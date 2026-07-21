@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny Flight — a pocket flight simulator</title>
+</head>
+<body>
+<style>
+  :root{
+    --hud-ink:#eaf6ef;
+    --hud-dim:#9db8ac;
+    --hud-panel:rgba(12,20,26,.55);
+    --amber:#ffb454;
+    --red:#ff6b5e;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:#6fb1e0}
+  canvas{display:block;width:100vw;height:100vh}
+  #overlay{
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:rgba(10,18,24,.45);backdrop-filter:blur(3px);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:var(--hud-ink);transition:opacity .35s;z-index:10;
+  }
+  #overlay.hidden{opacity:0;pointer-events:none}
+  #overlay .card{
+    background:rgba(12,20,26,.82);border:1px solid rgba(234,246,239,.18);
+    border-radius:10px;padding:34px 42px;max-width:520px;width:min(92vw,520px);
+    box-shadow:0 24px 60px rgba(0,0,0,.35);
+  }
+  #overlay h1{
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-weight:800;font-size:34px;letter-spacing:.24em;color:#fff;
+  }
+  #overlay h1 span{color:var(--amber)}
+  #overlay .sub{color:var(--hud-dim);font-size:13px;margin:6px 0 22px;letter-spacing:.08em}
+  #overlay table{width:100%;border-collapse:collapse;font-size:13px}
+  #overlay td{padding:5px 0;vertical-align:top}
+  #overlay td:first-child{width:130px;color:var(--amber);white-space:nowrap}
+  #overlay .grp td{padding-top:14px;color:var(--hud-dim);font-size:11px;letter-spacing:.18em}
+  #overlay .go{
+    margin-top:24px;padding-top:16px;border-top:1px solid rgba(234,246,239,.14);
+    font-size:13px;color:var(--hud-ink);line-height:1.6;
+  }
+  #overlay .go b{color:var(--amber);font-weight:600}
+  kbd{
+    display:inline-block;padding:1px 7px;border:1px solid rgba(234,246,239,.35);
+    border-bottom-width:2px;border-radius:4px;font:inherit;font-size:12px;background:rgba(255,255,255,.06);
+  }
+</style>
+
+<canvas id="cv"></canvas>
+
+<div id="overlay">
+  <div class="card">
+    <h1>TINY<span>&hairsp;·&hairsp;</span>FLIGHT</h1>
+    <p class="sub">a pocket flight simulator — no engines were harmed</p>
+    <table>
+      <tr class="grp"><td colspan="2">FLYING</td></tr>
+      <tr><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>pitch — climb / dive</td></tr>
+      <tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>bank — the plane turns the way you lean</td></tr>
+      <tr><td><kbd>SPACE</kbd></td><td>hold to throttle up</td></tr>
+      <tr><td><kbd>SHIFT</kbd></td><td>brake / air-brake</td></tr>
+      <tr class="grp"><td colspan="2">EVERYTHING ELSE</td></tr>
+      <tr><td><kbd>C</kbd></td><td>camera — chase / cockpit</td></tr>
+      <tr><td><kbd>R</kbd></td><td>back to the runway</td></tr>
+      <tr><td><kbd>P</kbd></td><td>pause</td></tr>
+      <tr><td><kbd>M</kbd></td><td>engine sound on / off</td></tr>
+      <tr><td><kbd>I</kbd></td><td>invert pitch axis</td></tr>
+      <tr><td><kbd>H</kbd></td><td>show this card again</td></tr>
+    </table>
+    <p class="go">Hold <b>SPACE</b> to roll. Past <b>120&nbsp;km/h</b>, hold <b>&uarr;</b> and you're flying.
+    Keep your speed above <b>115&nbsp;km/h</b> or you'll stall. Press any key to start.</p>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ============================== setup ============================== */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, CX = 0, CY = 0, FOCAL = 0, DPR = 1;
+function resize(){
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  CX = W / 2; CY = H / 2;
+  FOCAL = (H / 2) / Math.tan((62 * Math.PI / 180) / 2);
+}
+window.addEventListener('resize', resize); resize();
+
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp  = (a, b, t) => a + (b - a) * t;
+function angDiff(a, b){ let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; }
+
+/* deterministic world generation */
+function mulberry32(s){ return function(){ s |= 0; s = s + 0x6D2B79F5 | 0;
+  let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ============================== world ============================== */
+const WORLD = 9000;          // the world tiles every 9 km in x and z
+const NEAR  = 0.6;
+const FOG   = 6500;
+const FOG_RGB = [200, 216, 228];
+const STALL = 32;            // m/s — below this the wings give up
+
+const rng = mulberry32(20260721);
+const R = (a, b) => a + rng() * (b - a);
+
+const onRunwayStrip = (x, z) => Math.abs(x) < 130 && z > -350 && z < 1450;
+
+const fields = [];
+for (let i = 0; i < 42; i++){
+  const w = R(280, 850), d = R(280, 850);
+  fields.push({ x: R(-WORLD/2, WORLD/2), z: R(-WORLD/2, WORLD/2), w, d,
+    c: [[116,163,92],[134,180,107],[159,191,119],[185,201,138],[107,148,88]][(rng()*5)|0] });
+}
+
+const buildings = [];
+for (let i = 0; i < 46; i++){           // downtown cluster, north-east of the runway
+  const x = 1650 + R(-750, 750), z = 950 + R(-750, 750);
+  if (onRunwayStrip(x, z)) continue;
+  const tall = rng() < 0.25;
+  buildings.push({ x, z, w: R(20, 46), d: R(20, 46), h: tall ? R(60, 130) : R(18, 55),
+    c: [[184,151,127],[168,163,155],[143,154,166],[194,184,163],[150,137,123]][(rng()*5)|0] });
+}
+for (let i = 0; i < 16; i++){           // barns and farmhouses scattered around
+  const x = R(-WORLD/2, WORLD/2), z = R(-WORLD/2, WORLD/2);
+  if (onRunwayStrip(x, z)) continue;
+  buildings.push({ x, z, w: R(12, 22), d: R(12, 22), h: R(6, 11),
+    c: [[171,94,79],[184,151,127],[150,137,123]][(rng()*3)|0] });
+}
+
+const trees = [];
+while (trees.length < 130){
+  const x = R(-WORLD/2, WORLD/2), z = R(-WORLD/2, WORLD/2);
+  if (onRunwayStrip(x, z)) continue;
+  trees.push({ x, z, s: R(5, 11), g: rng() < 0.5 ? [78,122,61] : [96,138,70] });
+}
+
+const clouds = [];
+for (let i = 0; i < 34; i++)
+  clouds.push({ x: R(-WORLD/2, WORLD/2), z: R(-WORLD/2, WORLD/2), y: R(340, 720), s: R(90, 220) });
+
+const mountains = [];
+for (let i = 0; i < 9; i++){
+  const a = R(0, TAU), r = R(2600, 4300);
+  mountains.push({ x: Math.sin(a) * r, z: Math.cos(a) * r, s: R(800, 1600), h: R(280, 560) });
+}
+
+const RUNWAY = { x: 0, z0: -200, z1: 1200, w: 46 };
+
+const wrap = d => d - Math.round(d / WORLD) * WORLD;
+
+/* ============================ the plane ============================ */
+/* low-poly model, metres, model space: x right / y up / z forward */
+const M = {
+  N: [0, .15, 4.8], U: [0, .6, .4], L: [-.6, .05, .4], Rt: [.6, .05, .4], B: [0, -.42, .5], T: [0, .35, -4.4]
+};
+const CRIMSON = [214, 69, 65], CREAM = [242, 237, 226];
+const PLANE_POLYS = [
+  { p: [M.N, M.U, M.L],  c: CRIMSON }, { p: [M.N, M.Rt, M.U], c: CRIMSON },
+  { p: [M.N, M.L, M.B],  c: CRIMSON }, { p: [M.N, M.B, M.Rt], c: CRIMSON },
+  { p: [M.U, M.T, M.L],  c: CRIMSON }, { p: [M.U, M.Rt, M.T], c: CRIMSON },
+  { p: [M.L, M.T, M.B],  c: CRIMSON }, { p: [M.B, M.T, M.Rt], c: CRIMSON },
+  { p: [[-5.6,.1,-.6],[-1.2,.1,1.6],[1.2,.1,1.6],[5.6,.1,-.6]],      c: CREAM },   // wing
+  { p: [[-2.1,.45,-4.3],[-.9,.45,-3.4],[.9,.45,-3.4],[2.1,.45,-4.3]],c: CREAM },   // tailplane
+  { p: [[0,.45,-3.2],[0,1.7,-4.5],[0,.45,-4.5]],                     c: CRIMSON }, // fin
+];
+const LIGHT = (() => { const l = [.4, .8, .35], n = Math.hypot(...l); return l.map(v => v / n); })();
+
+/* ============================== state ============================== */
+const P = {};
+function reset(){
+  P.x = 0; P.y = 0; P.z = 0;
+  P.yaw = 0; P.pitch = 0; P.roll = 0;
+  P.v = 0; P.throttle = 0;
+  P.grounded = true; P.crashed = false; P.airborneEver = false;
+  P.vs = 0; P.prevY = 0;
+  cam.yaw = 0; cam.pitch = 0; cam.roll = 0; cam.shake = 0;
+  cam.R = rotYXZ(0, 0, 0);
+  const f = fwd(0, 0);
+  cam.eye = [P.x - f[0] * 17, P.y + 5.2, P.z - f[2] * 17];
+  particles.length = 0;
+  toastMsg = ''; toastT = 0; smokeAcc = 0;
+}
+const cam = { yaw: 0, pitch: 0, roll: 0, mode: 'chase', shake: 0, eye: [0, 5, -20], R: null };
+const particles = [];
+let paused = false, muted = false, invertY = false;
+let toastMsg = '', toastT = 0, smokeAcc = 0, time = 0;
+reset();
+
+/* ============================== input ============================== */
+const keys = new Set();
+const overlay = document.getElementById('overlay');
+let overlayOn = true;
+
+window.addEventListener('keydown', e => {
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+  if (!e.repeat){
+    initAudio();
+    if (e.code === 'KeyH'){ overlayOn = !overlayOn; }
+    else if (overlayOn){ overlayOn = false; }
+    if (e.code === 'KeyC') cam.mode = cam.mode === 'chase' ? 'cockpit' : 'chase';
+    if (e.code === 'KeyP') paused = !paused;
+    if (e.code === 'KeyM') muted = !muted;
+    if (e.code === 'KeyI'){ invertY = !invertY; toast(invertY ? 'Pitch axis: inverted' : 'Pitch axis: normal'); }
+    if (e.code === 'KeyR'){ reset(); paused = false; }
+    overlay.classList.toggle('hidden', !overlayOn);
+  }
+  keys.add(e.code);
+});
+window.addEventListener('keyup', e => keys.delete(e.code));
+window.addEventListener('blur', () => { keys.clear(); if (!P.crashed) paused = true; });
+
+const key = c => keys.has(c);
+const shiftDown = () => key('ShiftLeft') || key('ShiftRight');
+function toast(m){ toastMsg = m; toastT = 3.2; }
+
+/* ============================== sound ============================== */
+let AC = null, engGain = null, engOsc = null;
+function initAudio(){
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    engOsc = AC.createOscillator(); engOsc.type = 'sawtooth'; engOsc.frequency.value = 45;
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+    engGain = AC.createGain(); engGain.gain.value = 0;
+    engOsc.connect(lp); lp.connect(engGain); engGain.connect(AC.destination);
+    engOsc.start();
+  } catch (_) { AC = null; }
+}
+function updateAudio(){
+  if (!AC || !engGain) return;
+  const on = !muted && !paused && !P.crashed;
+  const g = on ? 0.012 + P.throttle * 0.05 + Math.min(P.v, 120) * 0.0002 : 0;
+  engGain.gain.setTargetAtTime(g, AC.currentTime, 0.08);
+  engOsc.frequency.setTargetAtTime(45 + P.throttle * 70 + P.v * 0.35, AC.currentTime, 0.08);
+}
+
+/* ============================== physics ============================== */
+function crash(){
+  if (P.crashed) return;
+  P.crashed = true; P.grounded = true; cam.shake = 1;
+  const n = 70;
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * TAU, sp = 4 + Math.random() * 26, up = Math.random() * 22;
+    particles.push({ x: P.x, y: Math.max(P.y, .5), z: P.z,
+      vx: Math.cos(a) * sp, vy: up, vz: Math.sin(a) * sp,
+      life: 1.2 + Math.random() * 1.4, r: 0.5 + Math.random() * 1.6,
+      c: Math.random() < .5 ? [255,140,60] : (Math.random() < .5 ? [230,70,50] : [70,66,62]) });
+  }
+  P.v = 0; P.y = Math.min(P.y, 0); P.throttle = 0;
+}
+
+function update(dt){
+  if (dt <= 0) return;
+  time += dt;
+  if (paused) return;
+
+  if (P.crashed){                                   // wreck smoulders; world stands still
+    smokeAcc += dt;
+    while (smokeAcc > 0.06){
+      smokeAcc -= 0.06;
+      particles.push({ x: P.x + R2(-2,2), y: .5, z: P.z + R2(-2,2),
+        vx: R2(-1,1), vy: 3 + Math.random()*3, vz: R2(-1,1),
+        life: 1.5 + Math.random()*1.5, r: 1.4 + Math.random()*1.8, c: [72,70,68], smoke: true });
+    }
+    stepParticles(dt); moveCamera(dt); return;
+  }
+
+  /* --- controls --- */
+  const up    = key(invertY ? 'ArrowDown' : 'ArrowUp');
+  const down  = key(invertY ? 'ArrowUp'   : 'ArrowDown');
+  const left  = key('ArrowLeft'), right = key('ArrowRight');
+
+  P.throttle = clamp(P.throttle + (key('Space') ? .7 : -.55) * dt, 0, 1);
+
+  if (P.grounded){
+    P.roll -= P.roll * Math.min(1, 8 * dt);
+    P.yaw += (right - left) * .7 * clamp(P.v / 40, 0, 1) * dt;   // nosewheel steering
+    const rotate = P.v > 33;                                     // ~120 km/h rotation speed
+    P.pitch += ((up && rotate) - down) * .9 * dt;
+    P.pitch  = clamp(P.pitch - (up ? 0 : P.pitch * 1.5 * dt), 0, .35);
+  } else {
+    P.roll  = clamp(P.roll + (right - left) * 2 * dt, -1.2, 1.2);
+    if (!left && !right) P.roll -= P.roll * Math.min(1, 1.1 * dt);
+    P.pitch = clamp(P.pitch + (up - down) * dt, -1.05, 1.05);
+    if (!up && !down) P.pitch -= P.pitch * .45 * dt;
+    P.yaw  += Math.sin(P.roll) * .95 * clamp(P.v / 60, .25, 1.2) * dt;    // banking turns the nose
+    if (P.v < STALL) P.pitch -= (1 - P.v / STALL) * .55 * dt;              // stall: the nose drops
+  }
+  if (P.yaw > Math.PI) P.yaw -= TAU; else if (P.yaw < -Math.PI) P.yaw += TAU;
+
+  /* --- speed along the flight path --- */
+  const thrust = 9 * P.throttle;
+  const drag   = 0.0006 * P.v * P.v + 0.01 * P.v;
+  const brake  = shiftDown() ? (P.grounded ? 8 : 3) : 0;
+  const wheels = P.grounded ? 0.5 : 0;
+  P.v = Math.max(0, P.v + (thrust - drag - brake - wheels - 9.81 * Math.sin(P.pitch)) * dt);
+
+  /* --- move --- */
+  const cp = Math.cos(P.pitch);
+  const fx = Math.sin(P.yaw) * cp, fy = Math.sin(P.pitch), fz = Math.cos(P.yaw) * cp;
+  P.x += fx * P.v * dt;
+  P.z += fz * P.v * dt;
+
+  let sink = 0;
+  if (!P.grounded){
+    if (P.v < STALL) sink += (1 - P.v / STALL) * 22;             // not enough lift
+    sink += Math.abs(Math.sin(P.roll)) * 4;                      // banking costs a little lift
+  }
+  P.prevY = P.y;
+  P.y += (fy * P.v - sink) * dt;
+  if (dt > 1e-4) P.vs = lerp(P.vs, (P.y - P.prevY) / dt, Math.min(1, 10 * dt));
+
+  /* --- ground contact --- */
+  if (P.y <= 0){
+    const vsHit = (P.y - P.prevY) / dt;
+    if (!P.grounded){
+      const gentle = vsHit > -7.5 && Math.abs(P.roll) < .32 && P.pitch > -.12 && P.v < 95;
+      if (!gentle){ P.y = 0; crash(); stepParticles(dt); moveCamera(dt); return; }
+      P.grounded = true;
+      const wx = wrap(P.x - RUNWAY.x), wz = wrap(P.z - (RUNWAY.z0 + RUNWAY.z1) / 2);
+      const onRwy = Math.abs(wx) < RUNWAY.w / 2 && Math.abs(wz) < (RUNWAY.z1 - RUNWAY.z0) / 2;
+      toast((onRwy ? 'Touchdown — on the runway! ' : 'Field landing. ') + vsHit.toFixed(1) + ' m/s');
+    }
+    P.y = 0;
+  } else if (P.y > 0.05 && P.grounded){
+    P.grounded = false; P.airborneEver = true;
+  }
+
+  /* --- hitting things --- */
+  for (const b of buildings){
+    if (P.y < b.h + 1 && Math.abs(wrap(P.x - b.x)) < b.w / 2 + 3 && Math.abs(wrap(P.z - b.z)) < b.d / 2 + 3){ crash(); break; }
+  }
+  if (!P.crashed) for (const m of mountains){
+    if (P.y < m.h * .75 && Math.abs(wrap(P.x - m.x)) < m.s * .38 && Math.abs(wrap(P.z - m.z)) < m.s * .38){ crash(); break; }
+  }
+
+  stepParticles(dt);
+  moveCamera(dt);
+}
+
+function R2(a, b){ return a + Math.random() * (b - a); }
+
+function stepParticles(dt){
+  for (let i = particles.length - 1; i >= 0; i--){
+    const p = particles[i];
+    p.life -= dt;
+    if (p.life <= 0){ particles.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    if (!p.smoke) p.vy -= 22 * dt;
+    if (p.y < 0 && !p.smoke){ p.y = 0; p.vy *= -0.3; p.vx *= .7; p.vz *= .7; }
+  }
+}
+
+function moveCamera(dt){
+  const k = Math.min(1, 5 * dt);
+  cam.yaw += angDiff(P.yaw, cam.yaw) * k;
+  cam.shake = Math.max(0, cam.shake - dt * 1.4);
+  if (cam.mode === 'cockpit' && !P.crashed){
+    cam.pitch = lerp(cam.pitch, P.pitch, Math.min(1, 10 * dt));
+    cam.roll  = lerp(cam.roll,  P.roll,  Math.min(1, 10 * dt));
+    const f = fwd(cam.yaw, 0);
+    cam.eye = [P.x + f[0] * 1.5, P.y + 1.7, P.z + f[2] * 1.5];
+  } else {
+    cam.pitch = lerp(cam.pitch, P.crashed ? -.32 : P.pitch * .45, k);
+    cam.roll  = lerp(cam.roll,  P.crashed ? 0 : P.roll * .35, k);
+    const f = fwd(cam.yaw, cam.pitch);
+    cam.eye = [P.x - f[0] * 17, Math.max(1.4, P.y + 5.2 - f[1] * 17), P.z - f[2] * 17];
+  }
+  if (cam.shake > 0){
+    const s = cam.shake * cam.shake * 1.6;
+    cam.eye[0] += R2(-s, s); cam.eye[1] += R2(-s, s); cam.eye[2] += R2(-s, s);
+  }
+  cam.R = rotYXZ(cam.yaw, cam.pitch, cam.roll);
+}
+
+/* ============================ 3d helpers ============================ */
+function fwd(yaw, pitch){ const c = Math.cos(pitch); return [Math.sin(yaw) * c, Math.sin(pitch), Math.cos(yaw) * c]; }
+
+function rotYXZ(yaw, pitch, roll){
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const cr = Math.cos(roll), sr = Math.sin(roll);
+  // Ry(yaw) · Rx(-pitch) · Rz(-roll); columns are the right / up / forward axes in world space
+  const A = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]];
+  const B = [[1, 0, 0], [0, cp, sp], [0, -sp, cp]];
+  const C = [[cr, sr, 0], [-sr, cr, 0], [0, 0, 1]];
+  const BC = mul3(B, C);
+  return mul3(A, BC);
+}
+function mul3(a, b){
+  const r = [[0,0,0],[0,0,0],[0,0,0]];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++)
+    r[i][j] = a[i][0]*b[0][j] + a[i][1]*b[1][j] + a[i][2]*b[2][j];
+  return r;
+}
+function apply3(m, v){
+  return [m[0][0]*v[0]+m[0][1]*v[1]+m[0][2]*v[2],
+          m[1][0]*v[0]+m[1][1]*v[1]+m[1][2]*v[2],
+          m[2][0]*v[0]+m[2][1]*v[1]+m[2][2]*v[2]];
+}
+function toCam(p){
+  const m = cam.R, dx = p[0]-cam.eye[0], dy = p[1]-cam.eye[1], dz = p[2]-cam.eye[2];
+  return [m[0][0]*dx + m[1][0]*dy + m[2][0]*dz,
+          m[0][1]*dx + m[1][1]*dy + m[2][1]*dz,
+          m[0][2]*dx + m[1][2]*dy + m[2][2]*dz];
+}
+function toCamDir(d){
+  const m = cam.R;
+  return [m[0][0]*d[0] + m[1][0]*d[1] + m[2][0]*d[2],
+          m[0][1]*d[0] + m[1][1]*d[1] + m[2][1]*d[2],
+          m[0][2]*d[0] + m[1][2]*d[1] + m[2][2]*d[2]];
+}
+function clipNear(pts){
+  const out = [];
+  for (let i = 0; i < pts.length; i++){
+    const a = pts[i], b = pts[(i+1) % pts.length];
+    const ain = a[2] >= NEAR, bin = b[2] >= NEAR;
+    if (ain) out.push(a);
+    if (ain !== bin){
+      const t = (NEAR - a[2]) / (b[2] - a[2]);
+      out.push([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, NEAR]);
+    }
+  }
+  return out;
+}
+const sx = p => CX + p[0] / p[2] * FOCAL;
+const sy = p => CY - p[1] / p[2] * FOCAL;
+
+function pathPoly(worldPts){
+  let c = worldPts.map(toCam);
+  if (!c.some(p => p[2] >= NEAR)) return false;
+  c = clipNear(c);
+  if (c.length < 3) return false;
+  ctx.beginPath();
+  ctx.moveTo(sx(c[0]), sy(c[0]));
+  for (let i = 1; i < c.length; i++) ctx.lineTo(sx(c[i]), sy(c[i]));
+  ctx.closePath();
+  return true;
+}
+function line3(a, b, style, width){
+  let A = toCam(a), Bc = toCam(b);
+  if (A[2] < NEAR && Bc[2] < NEAR) return;
+  if (A[2] < NEAR || Bc[2] < NEAR){
+    const t = (NEAR - A[2]) / (Bc[2] - A[2]);
+    const I = [A[0]+(Bc[0]-A[0])*t, A[1]+(Bc[1]-A[1])*t, NEAR];
+    if (A[2] < NEAR) A = I; else Bc = I;
+  }
+  ctx.strokeStyle = style; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(sx(A), sy(A)); ctx.lineTo(sx(Bc), sy(Bc)); ctx.stroke();
+}
+function fogT(d){ return Math.min(1, Math.pow(d / FOG, 1.4)); }
+function col(c, t, mul = 1){
+  const f = FOG_RGB;
+  return 'rgb(' + (lerp(c[0]*mul, f[0], t)|0) + ',' + (lerp(c[1]*mul, f[1], t)|0) + ',' + (lerp(c[2]*mul, f[2], t)|0) + ')';
+}
+function dist(x, y, z){ const a = x-cam.eye[0], b = y-cam.eye[1], c = z-cam.eye[2]; return Math.hypot(a, b, c); }
+
+/* ============================== render ============================== */
+function render(){
+  /* sky */
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#5ea7dc'); sky.addColorStop(.55, '#a7cdea'); sky.addColorStop(1, '#d4e5f2');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+  /* sun */
+  const sd = toCamDir([.5, .55, -.35]);
+  if (sd[2] > 0.05){
+    const sxp = CX + sd[0]/sd[2]*FOCAL, syp = CY - sd[1]/sd[2]*FOCAL;
+    const g = ctx.createRadialGradient(sxp, syp, 0, sxp, syp, 120);
+    g.addColorStop(0, 'rgba(255,244,214,.95)'); g.addColorStop(.25, 'rgba(255,236,190,.45)'); g.addColorStop(1, 'rgba(255,236,190,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sxp, syp, 120, 0, TAU); ctx.fill();
+  }
+
+  /* ground plane, shaded toward haze at the horizon */
+  const ex = cam.eye[0], ez = cam.eye[2], S = 26000;
+  if (pathPoly([[ex-S,0,ez-S],[ex+S,0,ez-S],[ex+S,0,ez+S],[ex-S,0,ez+S]])){
+    const f = fwd(cam.yaw, 0);
+    const hz = toCam([ex + f[0]*20000, 0, ez + f[2]*20000]);
+    const hy = hz[2] > 0 ? CY - hz[1]/hz[2]*FOCAL : 0;
+    const gg = ctx.createLinearGradient(0, hy, 0, Math.max(hy + H*.7, H));
+    gg.addColorStop(0, 'rgb(186,203,196)'); gg.addColorStop(.25, 'rgb(139,168,116)'); gg.addColorStop(1, 'rgb(112,150,90)');
+    ctx.fillStyle = gg; ctx.fill();
+  }
+
+  /* crop fields */
+  for (const fl of fields){
+    const x = ex + wrap(fl.x - ex), z = ez + wrap(fl.z - ez);
+    const d = dist(x, 0, z); if (d > FOG) continue;
+    if (pathPoly([[x-fl.w/2,.05,z-fl.d/2],[x+fl.w/2,.05,z-fl.d/2],[x+fl.w/2,.05,z+fl.d/2],[x-fl.w/2,.05,z+fl.d/2]])){
+      ctx.fillStyle = col(fl.c, fogT(d)); ctx.fill();
+    }
+  }
+
+  /* section-line grid — motion reference */
+  const GS = 300, EXT = 2700;
+  const bx = Math.round(ex / GS) * GS, bz = Math.round(ez / GS) * GS;
+  for (let i = -9; i <= 9; i++){
+    line3([bx + i*GS, .1, ez - EXT], [bx + i*GS, .1, ez + EXT], 'rgba(30,50,30,.08)', 1);
+    line3([ex - EXT, .1, bz + i*GS], [ex + EXT, .1, bz + i*GS], 'rgba(30,50,30,.08)', 1);
+  }
+
+  /* runway (nearest wrapped copy) */
+  const rx = ex + wrap(RUNWAY.x - ex);
+  const rzm = (RUNWAY.z0 + RUNWAY.z1) / 2;
+  const rz = ez + wrap(rzm - ez) - rzm;
+  const hw = RUNWAY.w / 2;
+  if (pathPoly([[rx-hw,.12,rz+RUNWAY.z0],[rx+hw,.12,rz+RUNWAY.z0],[rx+hw,.12,rz+RUNWAY.z1],[rx-hw,.12,rz+RUNWAY.z1]])){
+    ctx.fillStyle = col([74,79,85], fogT(dist(rx, 0, rz + rzm))); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(240,240,235,.85)';
+  for (let z = RUNWAY.z0 + 90; z < RUNWAY.z1 - 40; z += 70)
+    if (pathPoly([[rx-.8,.15,rz+z],[rx+.8,.15,rz+z],[rx+.8,.15,rz+z+32],[rx-.8,.15,rz+z+32]])) ctx.fill();
+  for (let i = -3; i <= 3; i++){ if (!i) continue;                     // threshold piano keys
+    const tx = rx + i * 5.4;
+    if (pathPoly([[tx-1.6,.15,rz+RUNWAY.z0+8],[tx+1.6,.15,rz+RUNWAY.z0+8],[tx+1.6,.15,rz+RUNWAY.z0+40],[tx-1.6,.15,rz+RUNWAY.z0+40]])) ctx.fill();
+  }
+
+  /* everything with height, painter-sorted far to near */
+  const list = [];
+
+  for (const b of buildings){
+    const x = ex + wrap(b.x - ex), z = ez + wrap(b.z - ez);
+    const d = dist(x, b.h/2, z); if (d > FOG) continue;
+    list.push({ d, f: () => drawBox(x, z, b.w, b.d, b.h, b.c, d) });
+  }
+  for (const m of mountains){
+    const x = ex + wrap(m.x - ex), z = ez + wrap(m.z - ez);
+    const d = dist(x, m.h/2, z); if (d > FOG * 1.05) continue;
+    list.push({ d, f: () => drawMountain(x, z, m.s, m.h, d) });
+  }
+  for (const t of trees){
+    const x = ex + wrap(t.x - ex), z = ez + wrap(t.z - ez);
+    const d = dist(x, t.s/2, z); if (d > 3600) continue;
+    list.push({ d, f: () => drawTree(x, z, t.s, t.g, d) });
+  }
+  for (const c of clouds){
+    const x = ex + wrap(c.x - ex), z = ez + wrap(c.z - ez);
+    const d = dist(x, c.y, z); if (d > FOG) continue;
+    list.push({ d, f: () => drawCloud(x, c.y, z, c.s, d) });
+  }
+
+  /* plane shadow */
+  if (!P.crashed && P.y < 140){
+    const d = dist(P.x, 0, P.z);
+    list.push({ d, f: () => {
+      const c = toCam([P.x, .2, P.z]); if (c[2] < NEAR) return;
+      const r = 6 * FOCAL / c[2];
+      ctx.fillStyle = 'rgba(20,30,20,' + (0.32 * (1 - P.y / 140)).toFixed(3) + ')';
+      ctx.beginPath(); ctx.ellipse(sx(c), sy(c), r, r * .32, 0, 0, TAU); ctx.fill();
+    }});
+  }
+  /* the plane itself */
+  if (!P.crashed && cam.mode !== 'cockpit'){
+    list.push({ d: dist(P.x, P.y, P.z), f: drawPlane });
+  }
+  if (P.crashed){
+    const d = dist(P.x, 0, P.z);
+    list.push({ d, f: () => {                                          // scorch mark
+      const c = toCam([P.x, .25, P.z]); if (c[2] < NEAR) return;
+      const r = 9 * FOCAL / c[2];
+      ctx.fillStyle = 'rgba(35,32,30,.75)';
+      ctx.beginPath(); ctx.ellipse(sx(c), sy(c), r, r * .3, 0, 0, TAU); ctx.fill();
+    }});
+  }
+  for (const p of particles){
+    const d = dist(p.x, p.y, p.z);
+    list.push({ d, f: () => {
+      const c = toCam([p.x, p.y, p.z]); if (c[2] < NEAR) return;
+      const r = Math.max(.6, p.r * FOCAL / c[2]);
+      const a = p.smoke ? Math.min(.5, p.life * .35) : Math.min(1, p.life);
+      ctx.fillStyle = 'rgba(' + p.c[0] + ',' + p.c[1] + ',' + p.c[2] + ',' + a.toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(sx(c), sy(c), r, 0, TAU); ctx.fill();
+    }});
+  }
+
+  list.sort((a, b) => b.d - a.d);
+  for (const it of list) it.f();
+
+  if (cam.mode === 'cockpit' && !P.crashed) drawCrosshair();
+  drawHUD();
+}
+
+function drawBox(x, z, w, d, h, c, dd){
+  const t = fogT(dd);
+  const x0 = x - w/2, x1 = x + w/2, z0 = z - d/2, z1 = z + d/2;
+  const faces = [];
+  if (cam.eye[2] < z0) faces.push({ p: [[x0,0,z0],[x1,0,z0],[x1,h,z0],[x0,h,z0]], m: .78 });
+  if (cam.eye[2] > z1) faces.push({ p: [[x0,0,z1],[x1,0,z1],[x1,h,z1],[x0,h,z1]], m: .9 });
+  if (cam.eye[0] < x0) faces.push({ p: [[x0,0,z0],[x0,0,z1],[x0,h,z1],[x0,h,z0]], m: .68 });
+  if (cam.eye[0] > x1) faces.push({ p: [[x1,0,z0],[x1,0,z1],[x1,h,z1],[x1,h,z0]], m: 1 });
+  if (cam.eye[1] > h)  faces.push({ p: [[x0,h,z0],[x1,h,z0],[x1,h,z1],[x0,h,z1]], m: .55 });
+  for (const f of faces) if (pathPoly(f.p)){ ctx.fillStyle = col(c, t, f.m); ctx.fill(); }
+}
+
+function drawMountain(x, z, s, h, dd){
+  const t = fogT(dd), hs = s / 2, c = [125, 138, 120];
+  const base = [[x-hs,0,z-hs],[x+hs,0,z-hs],[x+hs,0,z+hs],[x-hs,0,z+hs]], apex = [x, h, z];
+  const faces = [];
+  for (let i = 0; i < 4; i++){
+    const a = base[i], b = base[(i+1)%4];
+    const mx = (a[0]+b[0])/2, mz = (a[2]+b[2])/2;
+    faces.push({ p: [a, b, apex], d: dist(mx, h/3, mz), m: .6 + .12 * i });
+  }
+  faces.sort((a, b) => b.d - a.d);
+  for (const f of faces) if (pathPoly(f.p)){ ctx.fillStyle = col(c, t, f.m); ctx.fill(); }
+}
+
+function drawTree(x, z, s, g, dd){
+  const base = toCam([x, 0, z]); if (base[2] < NEAR) return;
+  const px = sx(base), py = sy(base), scale = FOCAL / base[2];
+  const t = fogT(dd);
+  ctx.strokeStyle = col([92, 70, 50], t); ctx.lineWidth = Math.max(1, s * .12 * scale);
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - s * .45 * scale); ctx.stroke();
+  ctx.fillStyle = col(g, t);
+  ctx.beginPath(); ctx.arc(px, py - s * .65 * scale, s * .42 * scale, 0, TAU); ctx.fill();
+}
+
+function drawCloud(x, y, z, s, dd){
+  const c = toCam([x, y, z]); if (c[2] < NEAR) return;
+  const px = sx(c), py = sy(c), r = s * FOCAL / c[2];
+  ctx.fillStyle = 'rgba(255,255,255,' + (0.82 * (1 - fogT(dd) * .55)).toFixed(2) + ')';
+  ctx.beginPath();
+  ctx.moveTo(px, py + r*.05);
+  ctx.ellipse(px - r*.5, py + r*.05, r*.5, r*.22, 0, 0, TAU);
+  ctx.moveTo(px + r*.9, py + r*.02);
+  ctx.ellipse(px + r*.35, py + r*.02, r*.55, r*.25, 0, 0, TAU);
+  ctx.moveTo(px + r*.45, py - r*.12);
+  ctx.ellipse(px, py - r*.12, r*.45, r*.24, 0, 0, TAU);
+  ctx.fill();
+}
+
+function drawPlane(){
+  const Rp = rotYXZ(P.yaw, P.pitch, P.roll);
+  const faces = [];
+  for (const poly of PLANE_POLYS){
+    const wpts = poly.p.map(v => { const r = apply3(Rp, v); return [r[0]+P.x, r[1]+P.y+1, r[2]+P.z]; });
+    const cams = wpts.map(toCam);
+    if (!cams.some(p => p[2] >= NEAR)) continue;
+    /* lambert-ish shading from the face normal */
+    const u = [wpts[1][0]-wpts[0][0], wpts[1][1]-wpts[0][1], wpts[1][2]-wpts[0][2]];
+    const v = [wpts[2][0]-wpts[0][0], wpts[2][1]-wpts[0][1], wpts[2][2]-wpts[0][2]];
+    const n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+    const nl = Math.hypot(...n) || 1;
+    const b = .55 + .45 * Math.abs((n[0]*LIGHT[0] + n[1]*LIGHT[1] + n[2]*LIGHT[2]) / nl);
+    let depth = 0; for (const c of cams) depth += c[2];
+    faces.push({ cams, depth: depth / cams.length, fill: col(poly.c, 0, b) });
+  }
+  faces.sort((a, b) => b.depth - a.depth);
+  for (const f of faces){
+    const c = clipNear(f.cams);
+    if (c.length < 3) continue;
+    ctx.beginPath(); ctx.moveTo(sx(c[0]), sy(c[0]));
+    for (let i = 1; i < c.length; i++) ctx.lineTo(sx(c[i]), sy(c[i]));
+    ctx.closePath(); ctx.fillStyle = f.fill; ctx.fill();
+  }
+}
+
+function drawCrosshair(){
+  ctx.strokeStyle = 'rgba(234,246,239,.7)'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(CX - 14, CY); ctx.lineTo(CX - 5, CY);
+  ctx.moveTo(CX + 5, CY);  ctx.lineTo(CX + 14, CY);
+  ctx.moveTo(CX, CY - 10); ctx.lineTo(CX, CY - 4);
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(CX, CY, 1.8, 0, TAU); ctx.fill();
+}
+
+/* ============================== HUD ============================== */
+const MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+function panel(x, y, w, h){
+  ctx.fillStyle = 'rgba(12,20,26,.55)';
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill();
+}
+function drawHUD(){
+  const kmh = Math.round(P.v * 3.6);
+  const alt = Math.max(0, Math.round(P.y));
+  const hdg = Math.round(((P.yaw * 180 / Math.PI) % 360 + 360) % 360);
+  const card = ['N','NE','E','SE','S','SW','W','NW'][Math.round(hdg / 45) % 8];
+
+  panel(14, 14, 196, 108);
+  ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  ctx.font = '11px ' + MONO; ctx.fillStyle = '#9db8ac';
+  ctx.fillText('SPD', 28, 26); ctx.fillText('ALT', 28, 50); ctx.fillText('HDG', 28, 74); ctx.fillText('V/S', 28, 98);
+  ctx.font = '15px ' + MONO; ctx.fillStyle = '#eaf6ef';
+  ctx.fillText(kmh + ' km/h', 76, 24);
+  ctx.fillText(alt + ' m', 76, 48);
+  ctx.fillText(hdg + '° ' + card, 76, 72);
+  const vs = P.grounded ? 0 : P.vs;
+  ctx.fillStyle = vs < -6 ? '#ffb454' : '#eaf6ef';
+  ctx.fillText((vs >= 0 ? '+' : '') + vs.toFixed(1) + ' m/s', 76, 96);
+
+  /* throttle */
+  panel(14, H - 64, 196, 50);
+  ctx.font = '11px ' + MONO; ctx.fillStyle = '#9db8ac';
+  ctx.fillText('THR', 28, H - 52);
+  ctx.fillStyle = 'rgba(234,246,239,.15)';
+  ctx.fillRect(70, H - 50, 120, 8);
+  ctx.fillStyle = '#ffb454';
+  ctx.fillRect(70, H - 50, 120 * P.throttle, 8);
+  ctx.fillStyle = '#eaf6ef'; ctx.font = '12px ' + MONO;
+  ctx.fillText(Math.round(P.throttle * 100) + '%', 70, H - 36);
+  if (shiftDown()){ ctx.fillStyle = '#ffb454'; ctx.fillText('BRAKE', 130, H - 36); }
+
+  /* key legend */
+  const legend = '↑↓ pitch  ←→ bank  SPACE thr  C cam  H help';
+  ctx.font = '11px ' + MONO; ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(234,246,239,.55)';
+  ctx.fillText(legend, W - 16, H - 24);
+  ctx.textAlign = 'left';
+
+  /* stall warning */
+  if (!P.grounded && !P.crashed && P.v < STALL * 1.12 && Math.floor(time * 4) % 2 === 0){
+    ctx.font = 'bold 26px ' + MONO; ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffb454';
+    ctx.fillText('STALL', CX, H * .24);
+    ctx.textAlign = 'left';
+  }
+
+  /* centre messages */
+  ctx.textAlign = 'center';
+  if (P.crashed){
+    ctx.font = 'bold 42px ' + MONO; ctx.fillStyle = '#ff6b5e';
+    ctx.fillText('CRASHED', CX, H * .38);
+    ctx.font = '15px ' + MONO; ctx.fillStyle = '#eaf6ef';
+    ctx.fillText('press R to fly again', CX, H * .38 + 52);
+  } else if (paused){
+    ctx.font = 'bold 30px ' + MONO; ctx.fillStyle = '#eaf6ef';
+    ctx.fillText('PAUSED', CX, H * .38);
+    ctx.font = '13px ' + MONO;
+    ctx.fillText('press P to resume', CX, H * .38 + 34);
+  }
+  if (toastT > 0){
+    ctx.globalAlpha = Math.min(1, toastT);
+    ctx.font = '15px ' + MONO; ctx.fillStyle = '#eaf6ef';
+    ctx.fillText(toastMsg, CX, H * .8);
+    ctx.globalAlpha = 1;
+  }
+  ctx.textAlign = 'left';
+}
+
+/* ============================== loop ============================== */
+let last = performance.now();
+function frame(now){
+  const dt = clamp((now - last) / 1000, 0, 0.05);
+  last = now;
+  if (toastT > 0) toastT -= dt;
+  update(dt);
+  updateAudio();
+  render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
