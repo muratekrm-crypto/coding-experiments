@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Baros — Hyperbaric Systems | Medicine, under pressure</title>
+  <meta name="description" content="Baros designs and manufactures hyperbaric oxygen chambers to international standards — from compact single-person systems to professional multi-person suites. Learn how the therapy works, explained simply." />
+  <meta name="theme-color" content="#06171f" />
+
+  <!-- Fonts: loaded on the live site; falls back to a curated system stack elsewhere -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============================ HEADER ============================ -->
+  <header class="site-header" data-header>
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Baros Hyperbaric Systems — home">
+        <svg class="brand-mark" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2" opacity="0.35"/>
+          <circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="20" cy="20" r="3.4" fill="currentColor"/>
+          <path d="M20 9 L20 4 M20 36 L20 31 M9 20 L4 20 M36 20 L31 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">Baros<span class="brand-sub">Hyperbaric Systems</span></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#how">How it works</a>
+        <a href="#lab">Pressure Lab</a>
+        <a href="#products">Chambers</a>
+        <a href="#standards">Standards</a>
+        <a href="#uses">Applications</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-toggle" data-theme-toggle aria-label="Switch colour theme" title="Switch light / dark">
+          <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></g></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg>
+        </button>
+        <a class="btn btn-primary header-cta" href="#contact">Request a quote</a>
+        <button class="nav-toggle" data-nav-toggle aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <span id="top"></span>
+
+    <!-- ============================ HERO ============================ -->
+    <section class="hero" id="hero">
+      <canvas class="hero-bubbles" data-bubbles aria-hidden="true"></canvas>
+      <div class="hero-glow" aria-hidden="true"></div>
+
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow" data-reveal>Hyperbaric oxygen systems · built to international standards</p>
+          <h1 class="hero-title" data-reveal>
+            Medicine,<br /><span class="grad">under pressure.</span>
+          </h1>
+          <p class="hero-lede" data-reveal>
+            A hyperbaric chamber lets you breathe oxygen at pressures greater than the air around us.
+            That simple idea pushes far more oxygen into the blood — helping tissue heal, recover and
+            resist infection. We build the chambers that make it possible: from a compact single seat
+            to a full clinical suite.
+          </p>
+          <div class="hero-cta" data-reveal>
+            <a class="btn btn-primary" href="#lab">See how it works</a>
+            <a class="btn btn-ghost" href="#products">Explore the chambers</a>
+          </div>
+
+          <ul class="hero-stats" data-reveal>
+            <li><b class="mono" data-count="3" data-suffix=" ATA">0</b><span>Working pressure</span></li>
+            <li><b class="mono" data-count="20" data-suffix="×">0</b><span>More O₂ in plasma</span></li>
+            <li><b class="mono" data-count="8" data-suffix="-seat">0</b><span>Up to, per suite</span></li>
+          </ul>
+        </div>
+
+        <!-- Animated chamber -->
+        <div class="hero-stage" data-reveal aria-hidden="true">
+          <div class="chamber">
+            <svg class="chamber-svg" viewBox="0 0 420 300" role="img" aria-label="Illustration of a hyperbaric chamber">
+              <defs>
+                <linearGradient id="acryl" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#7ff3e6" stop-opacity="0.28"/>
+                  <stop offset="0.5" stop-color="#33e1cf" stop-opacity="0.12"/>
+                  <stop offset="1" stop-color="#0b2a33" stop-opacity="0.5"/>
+                </linearGradient>
+                <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#dbe9ec"/>
+                  <stop offset="1" stop-color="#8ea6ac"/>
+                </linearGradient>
+                <radialGradient id="portGlow" cx="0.5" cy="0.4" r="0.7">
+                  <stop offset="0" stop-color="#8ff6e9" stop-opacity="0.7"/>
+                  <stop offset="1" stop-color="#8ff6e9" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <!-- end caps -->
+              <rect x="14" y="96" width="40" height="118" rx="14" fill="url(#steel)"/>
+              <rect x="366" y="96" width="40" height="118" rx="14" fill="url(#steel)"/>
+              <!-- body -->
+              <rect x="44" y="86" width="332" height="138" rx="64" fill="url(#steel)"/>
+              <rect x="60" y="98" width="300" height="114" rx="52" fill="#0c2730"/>
+              <!-- acrylic window -->
+              <rect x="74" y="104" width="272" height="102" rx="46" fill="url(#acryl)" stroke="#8ff6e9" stroke-opacity="0.35" stroke-width="1.5"/>
+              <ellipse cx="150" cy="128" rx="60" ry="16" fill="#ffffff" opacity="0.10"/>
+
+              <!-- patient silhouette -->
+              <g class="patient">
+                <circle cx="150" cy="158" r="13" fill="#bfeee8"/>
+                <rect x="150" y="150" width="150" height="18" rx="9" fill="#bfeee8"/>
+                <rect x="150" y="150" width="150" height="18" rx="9" fill="#33e1cf" opacity="0.25"/>
+              </g>
+
+              <!-- rising O2 bubbles inside window -->
+              <g class="o2-inside">
+                <circle class="ob ob1" cx="110" cy="196" r="3.5" fill="#8ff6e9"/>
+                <circle class="ob ob2" cx="200" cy="196" r="2.6" fill="#8ff6e9"/>
+                <circle class="ob ob3" cx="270" cy="196" r="3.1" fill="#8ff6e9"/>
+                <circle class="ob ob4" cx="320" cy="196" r="2.2" fill="#8ff6e9"/>
+                <circle class="ob ob5" cx="160" cy="196" r="2.4" fill="#8ff6e9"/>
+              </g>
+
+              <!-- port ring -->
+              <circle cx="34" cy="155" r="7" fill="#63d9cc"/>
+              <circle cx="34" cy="155" r="14" fill="url(#portGlow)"/>
+
+              <!-- feet -->
+              <rect x="96" y="224" width="24" height="20" rx="4" fill="#8ea6ac"/>
+              <rect x="300" y="224" width="24" height="20" rx="4" fill="#8ea6ac"/>
+            </svg>
+
+            <!-- Live pressure gauge overlay -->
+            <div class="gauge-badge">
+              <svg class="gauge" viewBox="0 0 120 120" data-gauge aria-hidden="true">
+                <circle cx="60" cy="60" r="52" fill="#06171f" stroke="#1c4048" stroke-width="2"/>
+                <g class="gauge-ticks" stroke="#5b8a90" stroke-width="2"></g>
+                <path class="gauge-arc" d="" fill="none" stroke="#33e1cf" stroke-width="5" stroke-linecap="round"/>
+                <line class="gauge-needle" x1="60" y1="60" x2="60" y2="20" stroke="#ffb14e" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="60" cy="60" r="6" fill="#ffb14e"/>
+              </svg>
+              <div class="gauge-read"><b class="mono" data-gauge-value>1.0</b><span>ATA</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- trust / standards strip -->
+      <div class="wrap trust-strip" data-reveal>
+        <span class="trust-label">Manufactured & tested to</span>
+        <ul class="trust-badges mono">
+          <li>ASME PVHO-1</li>
+          <li>EN 14931</li>
+          <li>ISO 13485</li>
+          <li>CE · EU MDR</li>
+          <li>FDA 510(k)</li>
+          <li>NFPA 99</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================ WHAT IS HBOT ============================ -->
+    <section class="band band-intro" id="what">
+      <div class="wrap intro-grid">
+        <div class="intro-head" data-reveal>
+          <p class="section-eyebrow">The idea in one minute</p>
+          <h2>What is hyperbaric oxygen therapy?</h2>
+          <p class="lead">
+            You sit or lie inside a sealed chamber. The air pressure is gently raised — a little like
+            diving a few metres underwater — while you breathe oxygen-rich air. Under pressure, oxygen
+            dissolves straight into your blood plasma, reaching places that normal breathing can't top up.
+            More oxygen means more fuel for repair.
+          </p>
+        </div>
+        <ul class="fact-cards">
+          <li class="fact-card" data-reveal>
+            <span class="fact-ico" aria-hidden="true">🫧</span>
+            <h3>It's just pressure + oxygen</h3>
+            <p>No needles, no medication. The tools are simply pressure and clean oxygen — the body does the rest.</p>
+          </li>
+          <li class="fact-card" data-reveal>
+            <span class="fact-ico" aria-hidden="true">⏱️</span>
+            <h3>A session is restful</h3>
+            <p>Most sessions run 60–90 minutes. People read, listen to music, or nap while the chamber does its work.</p>
+          </li>
+          <li class="fact-card" data-reveal>
+            <span class="fact-ico" aria-hidden="true">🩺</span>
+            <h3>Used in real clinics</h3>
+            <p>Hospitals use it for wounds, infections and diving injuries; wellness centres use lighter pressures for recovery.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================ PRESSURE LAB (interactive) ============================ -->
+    <section class="band band-lab" id="lab">
+      <div class="wrap">
+        <div class="lab-head" data-reveal>
+          <p class="section-eyebrow">Interactive · Pressure Lab</p>
+          <h2>See oxygen dissolve into the blood</h2>
+          <p class="lead">
+            This is the whole science, on one screen. Turn up the pressure and watch how much more oxygen
+            dissolves into the <em>plasma</em> — the clear liquid part of blood. Red cells are already
+            nearly full at the surface; pressure fills the plasma too. Scientists call this
+            <strong>Henry's Law</strong>: the more you press a gas onto a liquid, the more of it dissolves.
+          </p>
+        </div>
+
+        <div class="lab" data-lab>
+          <!-- Controls -->
+          <div class="lab-controls" data-reveal>
+            <div class="dial-wrap">
+              <svg class="dial" viewBox="0 0 220 220" data-dial aria-hidden="true">
+                <circle cx="110" cy="110" r="100" fill="none" stroke="var(--hairline)" stroke-width="1"/>
+                <circle cx="110" cy="110" r="86" fill="var(--dial-face)" stroke="var(--hairline)" stroke-width="1.5"/>
+                <g class="dial-ticks"></g>
+                <path class="dial-track" fill="none" stroke="var(--hairline-strong)" stroke-width="10" stroke-linecap="round"/>
+                <path class="dial-fill" fill="none" stroke="var(--oxygen)" stroke-width="10" stroke-linecap="round"/>
+                <line class="dial-needle" x1="110" y1="110" x2="110" y2="34" stroke="var(--signal)" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="110" cy="110" r="9" fill="var(--signal)"/>
+                <circle cx="110" cy="110" r="3.5" fill="var(--abyss)"/>
+              </svg>
+              <div class="dial-center">
+                <b class="mono" data-lab-ata>1.0</b>
+                <span>ATA pressure</span>
+              </div>
+            </div>
+
+            <label class="slider-label" for="pressure">Drag to change pressure</label>
+            <input class="slider" id="pressure" type="range" min="1" max="3" step="0.1" value="1"
+                   data-lab-slider aria-describedby="lab-hint" />
+            <div class="slider-scale mono" aria-hidden="true"><span>1.0</span><span>2.0</span><span>3.0</span></div>
+            <p id="lab-hint" class="lab-hint">Breathing 100% oxygen · 1.0 ATA is normal sea-level air</p>
+
+            <div class="lab-readouts">
+              <div class="readout">
+                <span class="readout-k">O₂ in plasma</span>
+                <b class="readout-v mono"><span data-lab-vol>2.0</span><small>vol%</small></b>
+              </div>
+              <div class="readout readout-accent">
+                <span class="readout-k">vs. normal air</span>
+                <b class="readout-v mono"><span data-lab-mult>7</span><small>×</small></b>
+              </div>
+              <div class="readout">
+                <span class="readout-k">Feels like a dive of</span>
+                <b class="readout-v mono"><span data-lab-depth>0</span><small>m</small></b>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vessel visualisation -->
+          <div class="lab-vessel" data-reveal>
+            <div class="vessel-frame">
+              <span class="vessel-tag mono">Blood vessel · cross-section</span>
+              <canvas data-lab-canvas></canvas>
+            </div>
+            <ul class="vessel-legend">
+              <li><span class="dot dot-rbc"></span> Red blood cells <em>(oxygen carried by haemoglobin)</em></li>
+              <li><span class="dot dot-o2"></span> Oxygen dissolved directly in plasma</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lab-explain">
+          <div class="ex-card" data-reveal>
+            <span class="ex-num mono">Normally</span>
+            <p>At sea level, your red cells are ~97% full and very little extra oxygen dissolves in the plasma. Blocked or swollen tissue can still starve.</p>
+          </div>
+          <div class="ex-card" data-reveal>
+            <span class="ex-num mono">Under pressure</span>
+            <p>Push the oxygen harder and it dissolves straight into the plasma — a liquid that flows even where red cells struggle to reach.</p>
+          </div>
+          <div class="ex-card" data-reveal>
+            <span class="ex-num mono">Why it matters</span>
+            <p>Plasma carries this oxygen into swollen, injured or poorly-supplied areas, giving cells the fuel to fight infection and rebuild.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ HOW A SESSION WORKS ============================ -->
+    <section class="band band-flow" id="how">
+      <div class="wrap">
+        <div class="flow-head" data-reveal>
+          <p class="section-eyebrow">Step by step</p>
+          <h2>What a session actually feels like</h2>
+          <p class="lead">Four calm phases, start to finish. The only thing you'll really notice is a soft
+            fullness in your ears — the same feeling as a plane taking off.</p>
+        </div>
+
+        <ol class="flow" data-flow>
+          <li class="flow-step" data-reveal>
+            <span class="flow-index mono">01</span>
+            <div class="flow-ico" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M24 6v20m0 0-7-7m7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="10" y="30" width="28" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+            </div>
+            <h3>Settle in</h3>
+            <p>You lie back on a cushioned bed or comfortable seat. The door seals with a reassuring, quiet click.</p>
+          </li>
+          <li class="flow-step" data-reveal>
+            <span class="flow-index mono">02</span>
+            <div class="flow-ico" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 24l9-6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 8v4M40 24h-4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+            </div>
+            <h3>Gentle pressure</h3>
+            <p>Over a few minutes the pressure rises. Swallow or yawn to clear your ears — just like a flight or a lift.</p>
+          </li>
+          <li class="flow-step" data-reveal>
+            <span class="flow-index mono">03</span>
+            <div class="flow-ico" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M24 40c-8-6-13-12-13-20a13 13 0 0 1 26 0c0 8-5 14-13 20z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="20" r="4" fill="currentColor"/></svg>
+            </div>
+            <h3>Breathe & relax</h3>
+            <p>At working pressure you simply breathe. Read, listen to music, or nap for 60–90 minutes while oxygen does its work.</p>
+          </li>
+          <li class="flow-step" data-reveal>
+            <span class="flow-index mono">04</span>
+            <div class="flow-ico" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M24 42V22m0 0-7 7m7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="10" y="8" width="28" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+            </div>
+            <h3>Easy return</h3>
+            <p>Pressure eases back to normal over a few minutes, the door opens, and you carry on with your day.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================ PRODUCTS ============================ -->
+    <section class="band band-products" id="products">
+      <div class="wrap">
+        <div class="products-head" data-reveal>
+          <p class="section-eyebrow">The range</p>
+          <h2>One chamber for every setting</h2>
+          <p class="lead">From a compact single seat for a clinic corner to a walk-in suite for a busy
+            hospital department — every unit is built on the same certified pressure-vessel engineering.</p>
+
+          <div class="filter" role="tablist" aria-label="Filter chambers">
+            <button class="filter-btn is-active" data-filter="all" role="tab" aria-selected="true">All chambers</button>
+            <button class="filter-btn" data-filter="single" role="tab" aria-selected="false">Single-person</button>
+            <button class="filter-btn" data-filter="multi" role="tab" aria-selected="false">Multi-person</button>
+            <button class="filter-btn" data-filter="mobile" role="tab" aria-selected="false">Transportable</button>
+          </div>
+        </div>
+
+        <div class="product-grid" data-products>
+
+          <!-- SOLO 90 -->
+          <article class="product-card" data-cat="single" data-reveal>
+            <div class="product-art">
+              <span class="product-badge mono">1 person</span>
+              <svg viewBox="0 0 260 150" aria-hidden="true" class="art-chamber art-mono">
+                <rect x="20" y="52" width="30" height="66" rx="10" fill="var(--art-steel)"/>
+                <rect x="42" y="46" width="176" height="78" rx="38" fill="var(--art-steel)"/>
+                <rect x="54" y="54" width="152" height="62" rx="30" fill="var(--art-glass)" stroke="var(--oxygen)" stroke-opacity="0.4"/>
+                <circle cx="112" cy="85" r="9" fill="var(--art-body)"/>
+                <rect x="112" y="80" width="70" height="10" rx="5" fill="var(--art-body)"/>
+                <rect x="70" y="124" width="16" height="14" rx="3" fill="var(--art-foot)"/>
+                <rect x="180" y="124" width="16" height="14" rx="3" fill="var(--art-foot)"/>
+              </svg>
+            </div>
+            <div class="product-body">
+              <h3>Solo&nbsp;90</h3>
+              <p class="product-tag">Compact seated monoplace</p>
+              <p class="product-desc">A one-person chamber small enough for a treatment room. You sit upright and breathe oxygen through a comfortable mask.</p>
+              <dl class="spec mono">
+                <div><dt>Capacity</dt><dd>1 seated</dd></div>
+                <div><dt>Max pressure</dt><dd>1.5 ATA</dd></div>
+                <div><dt>Pressurised with</dt><dd>Air + O₂ mask</dd></div>
+                <div><dt>Footprint</dt><dd>1.1 × 1.6 m</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <!-- SOLO 180 -->
+          <article class="product-card" data-cat="single" data-reveal>
+            <div class="product-art">
+              <span class="product-badge mono">1 person</span>
+              <svg viewBox="0 0 260 150" aria-hidden="true" class="art-chamber art-mono">
+                <rect x="14" y="58" width="26" height="46" rx="10" fill="var(--art-steel)"/>
+                <rect x="220" y="58" width="26" height="46" rx="10" fill="var(--art-steel)"/>
+                <rect x="30" y="52" width="200" height="58" rx="29" fill="var(--art-steel)"/>
+                <rect x="44" y="60" width="172" height="42" rx="21" fill="var(--art-glass)" stroke="var(--oxygen)" stroke-opacity="0.4"/>
+                <circle cx="70" cy="81" r="8" fill="var(--art-body)"/>
+                <rect x="70" y="76" width="120" height="10" rx="5" fill="var(--art-body)"/>
+                <rect x="64" y="110" width="18" height="12" rx="3" fill="var(--art-foot)"/>
+                <rect x="178" y="110" width="18" height="12" rx="3" fill="var(--art-foot)"/>
+              </svg>
+            </div>
+            <div class="product-body">
+              <h3>Solo&nbsp;180</h3>
+              <p class="product-tag">Lie-flat acrylic monoplace</p>
+              <p class="product-desc">A full-length clear chamber you lie down in. A wide acrylic window keeps it bright and open — no closed-in feeling.</p>
+              <dl class="spec mono">
+                <div><dt>Capacity</dt><dd>1 lying</dd></div>
+                <div><dt>Max pressure</dt><dd>3.0 ATA</dd></div>
+                <div><dt>Pressurised with</dt><dd>100% O₂</dd></div>
+                <div><dt>Window</dt><dd>Full-body acrylic</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <!-- DUO -->
+          <article class="product-card" data-cat="multi" data-reveal>
+            <div class="product-art">
+              <span class="product-badge mono">2 people</span>
+              <svg viewBox="0 0 260 150" aria-hidden="true" class="art-chamber">
+                <rect x="16" y="50" width="30" height="66" rx="10" fill="var(--art-steel)"/>
+                <rect x="214" y="50" width="30" height="66" rx="10" fill="var(--art-steel)"/>
+                <rect x="38" y="44" width="184" height="80" rx="30" fill="var(--art-steel)"/>
+                <rect x="50" y="54" width="160" height="60" rx="22" fill="var(--art-glass)" stroke="var(--oxygen)" stroke-opacity="0.4"/>
+                <circle cx="86" cy="84" r="8" fill="var(--art-body)"/><rect x="80" y="90" width="12" height="20" rx="4" fill="var(--art-body)"/>
+                <circle cx="150" cy="84" r="8" fill="var(--art-body)"/><rect x="144" y="90" width="12" height="20" rx="4" fill="var(--art-body)"/>
+                <rect x="72" y="124" width="18" height="14" rx="3" fill="var(--art-foot)"/>
+                <rect x="170" y="124" width="18" height="14" rx="3" fill="var(--art-foot)"/>
+              </svg>
+            </div>
+            <div class="product-body">
+              <h3>Duo&nbsp;Flex</h3>
+              <p class="product-tag">Two-seat multiplace</p>
+              <p class="product-desc">Two people share one session — a patient and a companion, or two clients together. Pressurised with air; oxygen through personal masks.</p>
+              <dl class="spec mono">
+                <div><dt>Capacity</dt><dd>2 seated</dd></div>
+                <div><dt>Max pressure</dt><dd>2.0 ATA</dd></div>
+                <div><dt>Pressurised with</dt><dd>Air + O₂ masks</dd></div>
+                <div><dt>Entry</dt><dd>Full stand-in door</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <!-- SUITE 4 -->
+          <article class="product-card" data-cat="multi" data-reveal>
+            <div class="product-art">
+              <span class="product-badge mono">4 people</span>
+              <svg viewBox="0 0 260 150" aria-hidden="true" class="art-chamber">
+                <rect x="12" y="44" width="30" height="78" rx="10" fill="var(--art-steel)"/>
+                <rect x="218" y="44" width="30" height="78" rx="10" fill="var(--art-steel)"/>
+                <rect x="34" y="38" width="192" height="92" rx="26" fill="var(--art-steel)"/>
+                <rect x="46" y="48" width="168" height="72" rx="18" fill="var(--art-glass)" stroke="var(--oxygen)" stroke-opacity="0.4"/>
+                <g fill="var(--art-body)">
+                  <circle cx="72" cy="78" r="7"/><rect x="67" y="84" width="10" height="20" rx="4"/>
+                  <circle cx="112" cy="78" r="7"/><rect x="107" y="84" width="10" height="20" rx="4"/>
+                  <circle cx="152" cy="78" r="7"/><rect x="147" y="84" width="10" height="20" rx="4"/>
+                  <circle cx="192" cy="78" r="7"/><rect x="187" y="84" width="10" height="20" rx="4"/>
+                </g>
+                <rect x="70" y="130" width="18" height="14" rx="3" fill="var(--art-foot)"/>
+                <rect x="172" y="130" width="18" height="14" rx="3" fill="var(--art-foot)"/>
+              </svg>
+            </div>
+            <div class="product-body">
+              <h3>Suite&nbsp;4</h3>
+              <p class="product-tag">Four-seat clinical multiplace</p>
+              <p class="product-desc">A walk-in room where up to four people are treated together, with space for a clinician to attend inside during the session.</p>
+              <dl class="spec mono">
+                <div><dt>Capacity</dt><dd>4 + attendant</dd></div>
+                <div><dt>Max pressure</dt><dd>3.0 ATA</dd></div>
+                <div><dt>Pressurised with</dt><dd>Air + O₂ hoods</dd></div>
+                <div><dt>Door</dt><dd>Walk-in, seated</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <!-- CLINIC 8 -->
+          <article class="product-card" data-cat="multi" data-reveal>
+            <div class="product-art">
+              <span class="product-badge mono">8 people</span>
+              <svg viewBox="0 0 260 150" aria-hidden="true" class="art-chamber">
+                <rect x="8" y="40" width="30" height="86" rx="10" fill="var(--art-steel)"/>
+                <rect x="222" y="40" width="30" height="86" rx="10" fill="var(--art-steel)"/>
+                <rect x="30" y="34" width="200" height="100" rx="22" fill="var(--art-steel)"/>
+                <rect x="42" y="44" width="176" height="80" rx="14" fill="var(--art-glass)" stroke="var(--oxygen)" stroke-opacity="0.4"/>
+                <g fill="var(--art-body)">
+                  <circle cx="64" cy="72" r="6"/><rect x="60" y="77" width="8" height="18" rx="3"/>
+                  <circle cx="96" cy="72" r="6"/><rect x="92" y="77" width="8" height="18" rx="3"/>
+                  <circle cx="128" cy="72" r="6"/><rect x="124" y="77" width="8" height="18" rx="3"/>
+                  <circle cx="160" cy="72" r="6"/><rect x="156" y="77" width="8" height="18" rx="3"/>
+                  <circle cx="192" cy="72" r="6"/><rect x="188" y="77" width="8" height="18" rx="3"/>
+                </g>
+                <rect x="66" y="134" width="18" height="12" rx="3" fill="var(--art-foot)"/>
+                <rect x="176" y="134" width="18" height="12" rx="3" fill="var(--art-foot)"/>
+              </svg>
+            </div>
+            <div class="product-body">
+              <h3>Clinic&nbsp;8</h3>
+              <p class="product-tag">Large hospital-grade suite</p>
+              <p class="product-desc">Our flagship room for high-volume departments — up to eight treated at once, with medical passthroughs, CCTV and a dedicated control console.</p>
+              <dl class="spec mono">
+                <div><dt>Capacity</dt><dd>8 + 2 staff</dd></div>
+                <div><dt>Max pressure</dt><dd>6.0 ATA</dd></div>
+                <div><dt>Pressurised with</dt><dd>Air + O₂ systems</dd></div>
+                <div><dt>Control</dt><dd>External console</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <!-- MOBILE -->
+          <article class="product-card" data-cat="mobile" data-reveal>
+            <div class="product-art">
+              <span class="product-badge mono">Transportable</span>
+              <svg viewBox="0 0 260 150" aria-hidden="true" class="art-chamber">
+                <rect x="24" y="60" width="22" height="40" rx="8" fill="var(--art-steel)"/>
+                <rect x="214" y="60" width="22" height="40" rx="8" fill="var(--art-steel)"/>
+                <rect x="40" y="56" width="180" height="48" rx="24" fill="var(--art-steel)"/>
+                <rect x="52" y="63" width="156" height="34" rx="17" fill="var(--art-glass)" stroke="var(--oxygen)" stroke-opacity="0.4"/>
+                <rect x="66" y="76" width="120" height="8" rx="4" fill="var(--art-body)"/>
+                <circle cx="80" cy="116" r="12" fill="var(--art-foot)"/><circle cx="80" cy="116" r="5" fill="var(--art-steel)"/>
+                <circle cx="180" cy="116" r="12" fill="var(--art-foot)"/><circle cx="180" cy="116" r="5" fill="var(--art-steel)"/>
+              </svg>
+            </div>
+            <div class="product-body">
+              <h3>Rescue&nbsp;Mobile</h3>
+              <p class="product-tag">Transportable emergency chamber</p>
+              <p class="product-desc">A rugged, wheeled chamber for dive centres, expeditions and field response — high pressure capability for treating decompression sickness on site.</p>
+              <dl class="spec mono">
+                <div><dt>Capacity</dt><dd>1 lying + tender</dd></div>
+                <div><dt>Max pressure</dt><dd>6.0 ATA</dd></div>
+                <div><dt>Pressurised with</dt><dd>Air + O₂ / BIBS</dd></div>
+                <div><dt>Mobility</dt><dd>Wheeled, air-freightable</dd></div>
+              </dl>
+            </div>
+          </article>
+
+        </div>
+
+        <p class="products-note" data-reveal>
+          Every model is engineered to order — viewport size, seating, gas systems and control layout
+          are configured for your space and clinical scope. <a href="#contact">Talk to our engineers →</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================ STANDARDS ============================ -->
+    <section class="band band-standards" id="standards">
+      <div class="wrap">
+        <div class="standards-head" data-reveal>
+          <p class="section-eyebrow">Built right, proven right</p>
+          <h2>What "international standards" actually means</h2>
+          <p class="lead">A hyperbaric chamber is a pressure vessel with a person inside — so it's held to
+            some of the strictest engineering and medical rules that exist. Here's what each badge
+            on our chambers really certifies, in plain terms.</p>
+        </div>
+
+        <div class="standards-grid" data-reveal>
+          <article class="std-card">
+            <span class="std-code mono">ASME PVHO-1</span>
+            <h3>Safe to hold a human under pressure</h3>
+            <p>The benchmark for “Pressure Vessels for Human Occupancy.” Governs the shell, the acrylic
+              windows, doors and seals — and how often they're inspected.</p>
+          </article>
+          <article class="std-card">
+            <span class="std-code mono">EN 14931</span>
+            <h3>The European equivalent</h3>
+            <p>Europe's harmonised standard for human-occupancy pressure vessels, closely aligned with
+              PVHO-1 so a chamber is accepted on both sides of the Atlantic.</p>
+          </article>
+          <article class="std-card">
+            <span class="std-code mono">ISO 13485</span>
+            <h3>A quality system you can audit</h3>
+            <p>The medical-device quality standard used in 100+ countries. It controls how we design,
+              document, build and trace every unit — not just the finished product.</p>
+          </article>
+          <article class="std-card">
+            <span class="std-code mono">CE · EU MDR</span>
+            <h3>Cleared for European clinics</h3>
+            <p>CE marking under the EU Medical Device Regulation (2017/745) confirms the chamber meets
+              European health, safety and performance law.</p>
+          </article>
+          <article class="std-card">
+            <span class="std-code mono">FDA 510(k)</span>
+            <h3>Cleared for the US market</h3>
+            <p>Demonstrates to the US Food &amp; Drug Administration that the device is as safe and
+              effective as an established, legally-marketed chamber.</p>
+          </article>
+          <article class="std-card">
+            <span class="std-code mono">NFPA 99</span>
+            <h3>Fire &amp; oxygen safety</h3>
+            <p>The health-care facilities code covering oxygen handling, materials and grounding — the
+              rules that keep an oxygen-rich space safe.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ APPLICATIONS ============================ -->
+    <section class="band band-uses" id="uses">
+      <div class="wrap">
+        <div class="uses-head" data-reveal>
+          <p class="section-eyebrow">Where it's used</p>
+          <h2>From hospital wards to recovery studios</h2>
+          <p class="lead">Some uses are long-established, evidence-backed medical treatments. Others are
+            newer wellness and recovery applications. We build chambers for the full spectrum.</p>
+        </div>
+
+        <div class="uses-cols">
+          <div class="uses-col" data-reveal>
+            <h3 class="uses-col-title"><span class="tag-approved">Established medical</span></h3>
+            <ul class="uses-list">
+              <li><b>Non-healing wounds</b><span>Diabetic foot ulcers &amp; radiation injury</span></li>
+              <li><b>Decompression sickness</b><span>“The bends” in divers</span></li>
+              <li><b>Carbon-monoxide poisoning</b><span>Clearing CO from the blood fast</span></li>
+              <li><b>Serious infections</b><span>Gas gangrene &amp; deep tissue infection</span></li>
+              <li><b>Compromised skin grafts</b><span>Helping grafts &amp; flaps survive</span></li>
+              <li><b>Crush injuries</b><span>Restoring oxygen to damaged tissue</span></li>
+            </ul>
+          </div>
+          <div class="uses-col" data-reveal>
+            <h3 class="uses-col-title"><span class="tag-wellness">Recovery &amp; wellness</span></h3>
+            <ul class="uses-list">
+              <li><b>Sports recovery</b><span>Reducing fatigue after hard training</span></li>
+              <li><b>Post-surgical support</b><span>Comfort and recovery under care</span></li>
+              <li><b>General wellbeing</b><span>Energy, sleep &amp; relaxation programmes</span></li>
+              <li><b>Anti-ageing &amp; skin</b><span>Popular in aesthetic clinics</span></li>
+            </ul>
+            <p class="uses-disclaimer">
+              Wellness applications are still being studied. Always use a chamber under qualified
+              supervision, and talk to a doctor about whether the therapy is right for you.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ ENGINEERING / STATS ============================ -->
+    <section class="band band-engineering" id="engineering">
+      <div class="wrap eng-grid">
+        <div class="eng-copy" data-reveal>
+          <p class="section-eyebrow">Under the skin</p>
+          <h2>Engineered to be trusted for decades</h2>
+          <p class="lead">A chamber earns its place in a clinic through the details you never see —
+            the seals, the sensors, the redundancy. Ours are designed to run every day, for years.</p>
+          <ul class="eng-list">
+            <li><span class="eng-check" aria-hidden="true">✓</span> Optically-clear cast acrylic viewports, pressure-tested well beyond working load</li>
+            <li><span class="eng-check" aria-hidden="true">✓</span> Redundant pressure relief and independent emergency venting</li>
+            <li><span class="eng-check" aria-hidden="true">✓</span> Continuous oxygen and pressure monitoring with automatic limits</li>
+            <li><span class="eng-check" aria-hidden="true">✓</span> Two-way intercom, interior lighting and full patient view at all times</li>
+            <li><span class="eng-check" aria-hidden="true">✓</span> Serviced through a global network with traceable parts</li>
+          </ul>
+        </div>
+        <ul class="eng-stats" data-reveal>
+          <li><b class="mono" data-count="100" data-suffix="%">0</b><span>Chambers pressure-tested before dispatch</span></li>
+          <li><b class="mono" data-count="40" data-suffix="+">0</b><span>Countries with installed chambers</span></li>
+          <li><b class="mono" data-count="15" data-suffix="k+">0</b><span>Sessions run on our fleet each month</span></li>
+          <li><b class="mono" data-count="10" data-suffix="-yr">0</b><span>Design service life, fully serviceable</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================ FAQ ============================ -->
+    <section class="band band-faq" id="faq">
+      <div class="wrap faq-grid">
+        <div class="faq-head" data-reveal>
+          <p class="section-eyebrow">Good questions</p>
+          <h2>The things people ask first</h2>
+          <p class="lead">New to hyperbaric therapy? These are the questions we hear most often.</p>
+        </div>
+        <div class="faq-list" data-faq data-reveal>
+          <details class="faq-item">
+            <summary>Is it safe? <span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-answer"><p>Used correctly and under supervision, hyperbaric therapy has a strong safety record. Our chambers are built to international pressure-vessel and medical standards, with layered safety systems and continuous monitoring. The most common side effect is temporary ear fullness from the pressure change.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Will I feel claustrophobic? <span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-answer"><p>Most people don't. Our acrylic chambers are clear and well-lit, you can see out the whole time, and there's a two-way intercom so you're never out of contact. Many people simply relax or fall asleep.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>What does the pressure feel like? <span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-answer"><p>Like taking off in a plane or driving up a mountain — a gentle fullness in the ears as the pressure rises. Swallowing, yawning or gently “popping” your ears clears it. It settles once you reach working pressure.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>How many sessions will I need? <span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-answer"><p>It depends entirely on the reason for treatment. A diving injury may need only a few, while wound healing protocols can run to twenty or more sessions. A qualified clinician sets the plan.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>What's the difference between single- and multi-person chambers? <span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-answer"><p>A single-person (monoplace) chamber treats one person and is often filled with pure oxygen. A multi-person (multiplace) chamber is a room filled with pressurised air where several people breathe oxygen through masks or hoods — and a clinician can be inside with them.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>What do I need to install one? <span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-answer"><p>Space, power, and an oxygen supply appropriate to the model. Our engineers survey your site, handle certification and installation, and train your staff. Transportable models need far less fixed infrastructure.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ CONTACT / CTA ============================ -->
+    <section class="band band-contact" id="contact">
+      <div class="wrap contact-card" data-reveal>
+        <div class="contact-copy">
+          <p class="section-eyebrow">Let's talk</p>
+          <h2>Find the right chamber for your space</h2>
+          <p class="lead">Tell us a little about your setting and goals. Our engineers will recommend a
+            configuration, walk you through certification, and prepare a quote — no pressure.</p>
+          <ul class="contact-points">
+            <li><span aria-hidden="true">◇</span> Free site &amp; requirements assessment</li>
+            <li><span aria-hidden="true">◇</span> Full certification &amp; installation support</li>
+            <li><span aria-hidden="true">◇</span> Operator training &amp; global servicing</li>
+          </ul>
+        </div>
+        <form class="contact-form" data-contact novalidate>
+          <div class="field">
+            <label for="c-name">Name</label>
+            <input id="c-name" name="name" type="text" autocomplete="name" required placeholder="Dr. Jordan Avery" />
+          </div>
+          <div class="field">
+            <label for="c-email">Email</label>
+            <input id="c-email" name="email" type="email" autocomplete="email" required placeholder="you@clinic.com" />
+          </div>
+          <div class="field">
+            <label for="c-use">What do you need it for?</label>
+            <select id="c-use" name="use">
+              <option value="">Choose one…</option>
+              <option>Hospital / clinical department</option>
+              <option>Private wellness &amp; recovery studio</option>
+              <option>Dive centre / emergency response</option>
+              <option>Research</option>
+              <option>Just exploring</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="c-msg">Anything else? <span class="optional">(optional)</span></label>
+            <textarea id="c-msg" name="message" rows="3" placeholder="Space available, number of people, timeline…"></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Request a quote</button>
+          <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================ FOOTER ============================ -->
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top">
+          <svg class="brand-mark" viewBox="0 0 40 40" width="30" height="30" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2" opacity="0.35"/>
+            <circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-width="2"/>
+            <circle cx="20" cy="20" r="3.4" fill="currentColor"/>
+          </svg>
+          <span class="brand-name">Baros<span class="brand-sub">Hyperbaric Systems</span></span>
+        </a>
+        <p>Hyperbaric oxygen chambers, engineered to international standards — from a single seat to a full clinical suite.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h4>Chambers</h4>
+          <a href="#products">Single-person</a>
+          <a href="#products">Multi-person</a>
+          <a href="#products">Transportable</a>
+        </div>
+        <div>
+          <h4>Learn</h4>
+          <a href="#lab">Pressure Lab</a>
+          <a href="#how">How a session works</a>
+          <a href="#uses">Applications</a>
+        </div>
+        <div>
+          <h4>Company</h4>
+          <a href="#standards">Standards</a>
+          <a href="#contact">Contact</a>
+          <a href="#faq">FAQ</a>
+        </div>
+      </nav>
+    </div>
+    <div class="wrap footer-base">
+      <p class="mono">© <span data-year>2026</span> Baros Hyperbaric Systems — concept demonstration site.</p>
+      <p class="footer-disclaimer">Educational content only, not medical advice. Hyperbaric therapy should be carried out under qualified supervision.</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
