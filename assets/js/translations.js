@@ -380,18 +380,20 @@ window.MODEL_DETAILS = {
       glance: "At a glance", capacity: "Capacity", format: "Format", config: "Configuration",
       setting: "Ideal setting", ideal: "Best suited for", user: "user", users: "users",
       note: "Detailed technical specifications — dimensions, working pressure, materials and power — are prepared per project and shared on request. A site survey is recommended before installation.",
+      glass: "Glass options",
       cta: "Request a consultation"
     },
     tr: {
       glance: "Özet", capacity: "Kapasite", format: "Format", config: "Konfigürasyon",
       setting: "Uygun ortam", ideal: "Şunlar için ideal", user: "kullanıcı", users: "kullanıcı",
       note: "Detaylı teknik özellikler — ölçüler, çalışma basıncı, malzeme ve güç — her proje için hazırlanır ve talep üzerine paylaşılır. Kurulumdan önce saha keşfi önerilir.",
+      glass: "Cam seçenekleri",
       cta: "Danışmanlık talep edin"
     }
   },
   items: {
     vega: {
-      cap: 1,
+      cap: 1, shot: true,
       en: { name: "Vega H1", tag: "Single · Standard", format: "Lie-down", config: "Standard", setting: "Home & personal wellness",
         desc: "A compact, lie-down single-person chamber. Vega H1 places privacy and calm rest at the centre of the experience — an accessible way into personal hyperbaric sessions.",
         ideal: ["Personal, at-home wellness routines", "First-time users who value privacy", "Calm, restful single sessions"] },
@@ -400,7 +402,7 @@ window.MODEL_DETAILS = {
         ideal: ["Kişisel, evde wellness rutinleri", "Mahremiyete önem veren yeni kullanıcılar", "Sakin, dinlendirici tek kişilik seanslar"] }
     },
     sirius: {
-      cap: 1,
+      cap: 1, shot: true,
       en: { name: "Sirius V1", tag: "Single · Premium", format: "Seated", config: "Premium", setting: "Premium spa & wellness rooms",
         desc: "A seated, spacious single-person experience. Sirius V1 is made for premium rooms and comfort-led use, pairing a relaxed upright position with a refined cabin.",
         ideal: ["Premium spa and wellness rooms", "Comfort-focused single sessions", "Guests who prefer an upright, seated position"] },
@@ -409,7 +411,11 @@ window.MODEL_DETAILS = {
         ideal: ["Premium spa ve wellness odaları", "Konfor odaklı tek kişilik seanslar", "Dik, koltuklu pozisyonu tercih eden misafirler"] }
     },
     nova: {
-      cap: 2,
+      cap: 2, shot: true,
+      variants: [
+        { img: "assets/img/photo-nova.jpg", en: "Double-glazed glass", tr: "Çift cam" },
+        { img: "assets/img/photo-nova-single.jpg", en: "Standard glass", tr: "Standart cam" }
+      ],
       en: { name: "Nova D2", tag: "Double", format: "Seated · 2 places", config: "Standard or double-glazed glass", setting: "Clinics & wellness centres",
         desc: "A two-person chamber for shared sessions. Nova D2 lets two users take a session together, with standard or double-glazed glass options for added comfort.",
         ideal: ["Couples or companions together", "Clinics and wellness centres", "Shared, social sessions"] },

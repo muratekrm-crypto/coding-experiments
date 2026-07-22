@@ -63,7 +63,7 @@
         <div class="hero__visual reveal" aria-hidden="true">
           <div class="hero__stage">
             <span class="hero__ring"></span>
-            <img class="hero__product" src="assets/img/photo-nova.png" alt="" fetchpriority="high"/>
+            <img class="hero__product" src="assets/img/photo-nova.jpg" alt="" fetchpriority="high"/>
             <svg class="hero__o2" viewBox="0 0 440 440" fill="none">
               <g class="o2" style="--x1:70px;--x2:40px;--d:7s;--delay:0s"><circle r="6"/><circle cx="12" r="6"/></g>
               <g class="o2" style="--x1:150px;--x2:180px;--d:9s;--delay:1.2s"><circle r="6"/><circle cx="12" r="6"/></g>
@@ -325,8 +325,8 @@
 
         <div class="models__grid">
           <!-- Vega H1 -->
-          <article class="model reveal" data-model="vega" role="button" tabindex="0" aria-haspopup="dialog">
-            <div class="model__media"><img src="assets/img/photo-vega.png" alt="Aurenqia Vega H1" loading="lazy"/></div>
+          <article class="model model--shot reveal" data-model="vega" role="button" tabindex="0" aria-haspopup="dialog">
+            <div class="model__media"><img src="assets/img/photo-vega.jpg" alt="Aurenqia Vega H1" loading="lazy"/></div>
             <div class="model__body">
               <div class="model__row"><h3>Vega H1</h3><span class="model__cap"><b>1</b><i data-i18n="models.user">user</i></span></div>
               <p class="model__tag" data-i18n="models.vega.tag">Single · Standard</p>
@@ -335,8 +335,8 @@
             </div>
           </article>
           <!-- Sirius V1 -->
-          <article class="model reveal" data-model="sirius" role="button" tabindex="0" aria-haspopup="dialog">
-            <div class="model__media"><img src="assets/img/photo-sirius.png" alt="Aurenqia Sirius V1" loading="lazy"/></div>
+          <article class="model model--shot reveal" data-model="sirius" role="button" tabindex="0" aria-haspopup="dialog">
+            <div class="model__media"><img src="assets/img/photo-sirius.jpg" alt="Aurenqia Sirius V1" loading="lazy"/></div>
             <div class="model__body">
               <div class="model__row"><h3>Sirius V1</h3><span class="model__cap"><b>1</b><i data-i18n="models.user">user</i></span></div>
               <p class="model__tag" data-i18n="models.sirius.tag">Single · Premium</p>
@@ -345,8 +345,8 @@
             </div>
           </article>
           <!-- Nova D2 -->
-          <article class="model reveal" data-model="nova" role="button" tabindex="0" aria-haspopup="dialog">
-            <div class="model__media"><img src="assets/img/photo-nova.png" alt="Aurenqia Nova D2" loading="lazy"/></div>
+          <article class="model model--shot reveal" data-model="nova" role="button" tabindex="0" aria-haspopup="dialog">
+            <div class="model__media"><img src="assets/img/photo-nova.jpg" alt="Aurenqia Nova D2" loading="lazy"/></div>
             <div class="model__body">
               <div class="model__row"><h3>Nova D2</h3><span class="model__cap"><b>2</b><i data-i18n="models.users">users</i></span></div>
               <p class="model__tag" data-i18n="models.nova.tag">Double</p>
@@ -539,6 +539,10 @@
           <span class="model__cap"><b id="mCapNum"></b><i id="mCapUnit"></i></span>
         </div>
         <p class="modal__desc" id="mDesc"></p>
+        <div class="modal__section" id="mVariantsSection" hidden>
+          <h4 id="mVariantsLabel"></h4>
+          <div class="modal__variants" id="mVariants"></div>
+        </div>
         <div class="modal__section">
           <h4 id="mGlanceLabel"></h4>
           <dl class="modal__glance" id="mGlance"></dl>

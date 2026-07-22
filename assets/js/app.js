@@ -174,7 +174,7 @@
   const modal = D.getElementById("modelModal");
   if (modal && MD) {
     const gid = (id) => D.getElementById(id);
-    let currentKey = null, lastFocus = null;
+    let currentKey = null, lastFocus = null, activeVariant = 0;
     const curLang = () => D.documentElement.getAttribute("data-lang") || "en";
     const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
     const row = (k, v) => "<div><dt>" + esc(k) + "</dt><dd>" + esc(v) + "</dd></div>";
@@ -195,13 +195,38 @@
       gid("mIdeal").innerHTML = c.ideal.map((x) => "<li>" + esc(x) + "</li>").join("");
       gid("mNote").textContent = L.note;
       gid("mCta").textContent = L.cta;
+      renderVariants(item, lang);
+    }
+
+    function renderVariants(item, lang) {
+      const sec = gid("mVariantsSection"), host = gid("mVariants");
+      if (!item.variants) { sec.hidden = true; host.innerHTML = ""; return; }
+      gid("mVariantsLabel").textContent = (MD.labels[lang] || MD.labels.en).glass;
+      sec.hidden = false;
+      host.innerHTML = item.variants.map((v, i) =>
+        '<button type="button" class="modal__variant' + (i === activeVariant ? " is-active" : "") +
+        '" data-vi="' + i + '">' + esc(v[lang] || v.en) + "</button>").join("");
+      host.querySelectorAll(".modal__variant").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeVariant = +btn.getAttribute("data-vi");
+          gid("mImg").src = item.variants[activeVariant].img;
+          host.querySelectorAll(".modal__variant").forEach((b) => b.classList.toggle("is-active", b === btn));
+        });
+      });
     }
 
     function openModal(key, card) {
       currentKey = key;
-      const cimg = card && card.querySelector(".model__media img");
+      const item = MD.items[key];
+      activeVariant = 0;
+      modal.classList.toggle("is-shot", !!item.shot);
       const mImg = gid("mImg");
-      if (cimg) { mImg.src = cimg.currentSrc || cimg.src; mImg.alt = cimg.alt || ""; }
+      if (item.variants) {
+        mImg.src = item.variants[0].img; mImg.alt = "";
+      } else {
+        const cimg = card && card.querySelector(".model__media img");
+        if (cimg) { mImg.src = cimg.currentSrc || cimg.src; mImg.alt = cimg.alt || ""; }
+      }
       renderModal(key, curLang());
       lastFocus = D.activeElement;
       modal.classList.add("is-open");
