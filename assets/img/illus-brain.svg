@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 470" fill="none" role="img" aria-label="Neural network and oxygen supporting cognitive vitality">
+  <defs>
+    <linearGradient id="bbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#efece3"/>
+    </linearGradient>
+    <radialGradient id="bglow" cx="52%" cy="45%" r="55%">
+      <stop offset="0" stop-color="#cfe4ea" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#cfe4ea" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="560" height="470" rx="18" fill="url(#bbg)"/>
+  <rect width="560" height="470" rx="18" fill="url(#bglow)"/>
+
+  <!-- brain silhouette -->
+  <path d="M300 92
+    c-40 -30 -104 -26 -132 8
+    c-40 -6 -72 26 -66 64
+    c-30 18 -32 62 -4 84
+    c-6 40 30 70 72 64
+    c14 26 58 30 78 8
+    c30 16 74 4 84 -26
+    c40 -2 62 -42 44 -78
+    c22 -30 8 -76 -28 -90
+    c-4 -34 -44 -56 -82 -46 z"
+    fill="none" stroke="#12130f" stroke-width="1.6" opacity=".85"/>
+
+  <!-- central fissure -->
+  <path d="M300 92 C298 180 306 250 292 330 C286 366 300 392 300 420" stroke="#9c7a45" stroke-width="1.2" opacity=".5"/>
+
+  <!-- neural nodes + links -->
+  <g stroke="#4f97ad" stroke-width="1.1" opacity=".55">
+    <path d="M196 168 L262 210 L232 286 L318 250 L360 176 L262 210"/>
+    <path d="M232 286 L300 340 L380 300 L360 176"/>
+    <path d="M196 168 L170 250 L232 286"/>
+    <path d="M300 340 L240 360"/>
+  </g>
+
+  <!-- nodes -->
+  <g fill="#b7935c">
+    <circle cx="196" cy="168" r="5"/>
+    <circle cx="360" cy="176" r="5"/>
+    <circle cx="232" cy="286" r="5"/>
+    <circle cx="380" cy="300" r="5"/>
+    <circle cx="240" cy="360" r="4"/>
+    <circle cx="170" cy="250" r="4"/>
+  </g>
+  <!-- lit oxygen nodes -->
+  <g fill="#4f97ad">
+    <circle cx="262" cy="210" r="7"/>
+    <circle cx="300" cy="340" r="7"/>
+    <circle cx="318" cy="250" r="6"/>
+  </g>
+
+  <!-- O2 molecules -->
+  <g fill="#4f97ad" opacity=".9">
+    <g transform="translate(410 120)"><circle r="6"/><circle cx="11" r="6"/></g>
+    <g transform="translate(120 320)"><circle r="6"/><circle cx="11" r="6"/></g>
+    <g transform="translate(430 380)"><circle r="5"/><circle cx="10" r="5"/></g>
+  </g>
+</svg>

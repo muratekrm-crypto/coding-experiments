@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 470" fill="none" role="img" aria-label="Vitality, cardiac performance and cellular renewal">
+  <defs>
+    <linearGradient id="abg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1f22"/>
+      <stop offset="1" stop-color="#14171a"/>
+    </linearGradient>
+    <radialGradient id="aglow" cx="50%" cy="55%" r="60%">
+      <stop offset="0" stop-color="#b7935c" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#b7935c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arc" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#9c7a45"/>
+      <stop offset="1" stop-color="#e9dcc4"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="560" height="470" rx="18" fill="url(#abg)"/>
+  <rect width="560" height="470" rx="18" fill="url(#aglow)"/>
+
+  <!-- ascending capacity arc (VO2) -->
+  <path d="M50 400 C180 380 300 300 510 90" stroke="url(#arc)" stroke-width="2" stroke-dasharray="1 9" stroke-linecap="round" opacity=".7"/>
+  <g fill="#e9dcc4" opacity=".8">
+    <circle cx="150" cy="372" r="3"/>
+    <circle cx="270" cy="316" r="3.5"/>
+    <circle cx="380" cy="220" r="4"/>
+    <circle cx="470" cy="132" r="4.5"/>
+  </g>
+
+  <!-- pulse / ECG line through the middle -->
+  <path d="M40 250 H150 l22 -46 l26 92 l22 -128 l24 174 l20 -92 H320
+           l22 -40 l24 80 l20 -40 H520"
+    stroke="#4f97ad" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>
+
+  <!-- telomere / helix motif -->
+  <g stroke="#b7935c" stroke-width="1.4" opacity=".7">
+    <path d="M120 120 C160 140 160 180 120 200 C80 220 80 260 120 280"/>
+    <path d="M170 120 C130 140 130 180 170 200 C210 220 210 260 170 280"/>
+    <path d="M126 140 H164 M132 200 H158 M126 262 H164"/>
+  </g>
+  <g fill="#e9dcc4"><circle cx="120" cy="120" r="4"/><circle cx="170" cy="120" r="4"/><circle cx="120" cy="280" r="4"/><circle cx="170" cy="280" r="4"/></g>
+
+  <!-- heart node -->
+  <path d="M430 350 c-16 -18 -46 -8 -46 16 c0 22 30 36 46 52 c16 -16 46 -30 46 -52 c0 -24 -30 -34 -46 -16 z"
+    fill="none" stroke="#c98f84" stroke-width="1.8" opacity=".85"/>
+
+  <!-- O2 molecules -->
+  <g fill="#cfe4ea">
+    <g transform="translate(300 120)"><circle r="6"/><circle cx="11" r="6"/></g>
+    <g transform="translate(470 300)"><circle r="6"/><circle cx="11" r="6"/></g>
+    <g transform="translate(250 400)"><circle r="5"/><circle cx="10" r="5"/></g>
+  </g>
+</svg>

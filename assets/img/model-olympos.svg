@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" fill="none" role="img" aria-label="Aurenqia Olympos XL1 multi-person walk-in hyperbaric suite">
+  <defs>
+    <linearGradient id="ol-shell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdfcf8"/><stop offset="1" stop-color="#e3ddd0"/>
+    </linearGradient>
+    <linearGradient id="ol-glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef5f7"/><stop offset="1" stop-color="#d1e2e9"/>
+    </linearGradient>
+    <linearGradient id="ol-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9dcc4"/><stop offset="1" stop-color="#b7935c"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="280" cy="266" rx="250" ry="14" fill="#12130f" opacity=".08"/>
+
+  <!-- room body -->
+  <rect x="58" y="70" width="404" height="168" rx="30" fill="url(#ol-shell)" stroke="#cdc6b8" stroke-width="1.5"/>
+  <path d="M92 76 H430" stroke="#e9dcc4" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>
+  <!-- base plinth -->
+  <rect x="72" y="232" width="376" height="12" rx="6" fill="#d3ccbe"/>
+
+  <!-- porthole row (multi-person) -->
+  <g>
+    <g transform="translate(110 132)"><circle r="30" fill="url(#ol-glass)" stroke="url(#ol-gold)" stroke-width="2.4"/><circle r="12" cy="4" fill="#12130f" opacity=".10"/></g>
+    <g transform="translate(190 132)"><circle r="30" fill="url(#ol-glass)" stroke="url(#ol-gold)" stroke-width="2.4"/><circle r="12" cy="4" fill="#12130f" opacity=".10"/></g>
+    <g transform="translate(270 132)"><circle r="30" fill="url(#ol-glass)" stroke="url(#ol-gold)" stroke-width="2.4"/><circle r="12" cy="4" fill="#12130f" opacity=".10"/></g>
+  </g>
+
+  <!-- entry door -->
+  <rect x="356" y="92" width="92" height="140" rx="20" fill="url(#ol-glass)" stroke="url(#ol-gold)" stroke-width="3"/>
+  <rect x="368" y="104" width="68" height="116" rx="14" fill="#dceaee" opacity=".7"/>
+  <polygon points="376,214 400,116 414,116 390,214" fill="#ffffff" opacity=".4"/>
+  <rect x="428" y="150" width="6" height="26" rx="3" fill="#9c7a45"/>
+  <!-- step -->
+  <rect x="360" y="240" width="84" height="8" rx="4" fill="#cfc7b7"/>
+
+  <!-- control panel -->
+  <rect x="96" y="196" width="150" height="18" rx="9" fill="#efece3" stroke="#d7cfbf" stroke-width="1"/>
+  <rect x="104" y="201" width="40" height="8" rx="4" fill="#c9a56a"/>
+  <circle cx="164" cy="205" r="3" fill="#4f97ad"/><circle cx="178" cy="205" r="3" fill="#9c7a45" opacity=".7"/>
+
+  <!-- O2 -->
+  <g fill="#4f97ad" opacity=".9">
+    <g transform="translate(150 44)"><circle r="6"/><circle cx="11" r="6"/></g>
+    <g transform="translate(268 34)"><circle r="5"/><circle cx="10" r="5"/></g>
+    <g transform="translate(372 48)"><circle r="4.5"/><circle cx="9" r="4.5"/></g>
+  </g>
+</svg>

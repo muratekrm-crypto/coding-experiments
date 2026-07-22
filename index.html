@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurenqia — Hyperbaric Oxygen Systems</title>
+  <meta name="description" data-i18n-attr="content:meta.description" content="Aurenqia designs hyperbaric oxygen systems to international standards — from compact single-person chambers to professional multi-person suites." />
+  <link rel="preconnect" href="/" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <!-- ============ PROGRESS + GRAIN ============ -->
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <div class="nav__inner">
+      <a class="brand" href="#top" aria-label="Aurenqia home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.2"/><circle cx="16" cy="16" r="6" stroke="currentColor" stroke-width="1.2"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg>
+        </span>
+        <span class="brand__word">AURENQIA</span>
+      </a>
+
+      <nav class="nav__links" aria-label="Primary">
+        <a href="#technology" data-i18n="nav.tech">Technology</a>
+        <a href="#benefits" data-i18n="nav.benefits">Benefits</a>
+        <a href="#models" data-i18n="nav.models">Models</a>
+        <a href="#experience" data-i18n="nav.experience">Experience</a>
+        <a href="#about" data-i18n="nav.about">About</a>
+      </nav>
+
+      <div class="nav__actions">
+        <div class="lang" role="group" aria-label="Language">
+          <button class="lang__btn is-active" data-lang-set="en" type="button">EN</button>
+          <span class="lang__sep" aria-hidden="true">/</span>
+          <button class="lang__btn" data-lang-set="tr" type="button">TR</button>
+        </div>
+        <a class="btn btn--pill" href="#contact" data-i18n="nav.cta">Request consultation</a>
+        <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="hero">
+      <div class="hero__aura" aria-hidden="true"></div>
+      <div class="hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow reveal" data-i18n="hero.eyebrow">Oxygen · Pressure · Tissue support</p>
+          <h1 class="hero__title reveal" data-i18n="hero.title">A deeper<br>breath of life.</h1>
+          <p class="hero__lead reveal" data-i18n="hero.lead">A precisely controlled hyperbaric environment, engineered to support tissue oxygenation, renewal and everyday wellbeing.</p>
+          <div class="hero__cta reveal">
+            <a class="btn btn--solid" href="#technology" data-i18n="hero.cta1">Explore the technology</a>
+            <a class="btn btn--ghost" href="#models" data-i18n="hero.cta2">View the collection</a>
+          </div>
+        </div>
+
+        <div class="hero__visual reveal" aria-hidden="true">
+          <!-- Animated chamber + oxygen field -->
+          <svg class="chamber-hero" viewBox="0 0 520 520" fill="none">
+            <defs>
+              <radialGradient id="glassG" cx="38%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+                <stop offset="45%" stop-color="#dfeaf0" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#0e2a33" stop-opacity="0.12"/>
+              </radialGradient>
+              <linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#c9a56a"/>
+                <stop offset="100%" stop-color="#e9d6ae"/>
+              </linearGradient>
+              <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+            </defs>
+            <circle class="halo" cx="260" cy="260" r="210" stroke="url(#ringG)" stroke-width="1" opacity="0.5"/>
+            <circle class="halo halo--2" cx="260" cy="260" r="170" stroke="url(#ringG)" stroke-width="1" opacity="0.35"/>
+            <!-- capsule -->
+            <g class="capsule">
+              <rect x="120" y="196" width="280" height="128" rx="64" fill="url(#glassG)" stroke="#9fb4bb" stroke-width="1.3"/>
+              <rect x="120" y="196" width="280" height="128" rx="64" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="0.6"/>
+              <ellipse cx="182" cy="260" rx="34" ry="52" fill="#ffffff" opacity="0.16"/>
+              <circle cx="366" cy="260" r="30" fill="none" stroke="url(#ringG)" stroke-width="2"/>
+              <circle cx="366" cy="260" r="30" fill="none" stroke="url(#ringG)" stroke-width="6" stroke-dasharray="4 190" class="gauge"/>
+            </g>
+            <!-- oxygen molecules -->
+            <g class="o2-field">
+              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
+              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
+              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
+              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
+              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
+              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
+              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
+              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="hero__scroll" aria-hidden="true">
+        <span data-i18n="hero.scroll">Scroll</span>
+        <i></i>
+      </div>
+    </section>
+
+    <!-- ============ MARQUEE ============ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span data-i18n="marquee.a">Tissue repair</span><i>·</i>
+        <span data-i18n="marquee.b">Cognitive vitality</span><i>·</i>
+        <span data-i18n="marquee.c">Energy</span><i>·</i>
+        <span data-i18n="marquee.d">Recovery</span><i>·</i>
+        <span data-i18n="marquee.a">Tissue repair</span><i>·</i>
+        <span data-i18n="marquee.b">Cognitive vitality</span><i>·</i>
+        <span data-i18n="marquee.c">Energy</span><i>·</i>
+        <span data-i18n="marquee.d">Recovery</span><i>·</i>
+      </div>
+    </div>
+
+    <!-- ============ TECHNOLOGY / HOW IT WORKS ============ -->
+    <section class="section technology" id="technology">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow" data-i18n="tech.eyebrow">The hyperbaric experience</p>
+          <h2 class="section__title" data-i18n="tech.title">More usable oxygen, delivered to the body</h2>
+          <p class="section__lead" data-i18n="tech.lead">Above-normal ambient pressure allows more of the oxygen you breathe to dissolve directly into blood plasma — so it can reach tissues that circulation struggles to serve.</p>
+        </header>
+
+        <!-- Animated 3-step mechanism -->
+        <div class="mechanism reveal">
+          <div class="mechanism__stage">
+            <svg class="mech-svg" viewBox="0 0 900 420" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="plasma" x1="0" x2="1">
+                  <stop offset="0" stop-color="#eaf3f6"/>
+                  <stop offset="1" stop-color="#cfe6ee"/>
+                </linearGradient>
+                <linearGradient id="vessel" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#f7d9d4"/>
+                  <stop offset="1" stop-color="#e7b3aa"/>
+                </linearGradient>
+              </defs>
+              <!-- vessel -->
+              <rect x="40" y="176" width="820" height="70" rx="35" fill="url(#vessel)" opacity="0.5"/>
+              <rect x="40" y="176" width="820" height="70" rx="35" fill="none" stroke="#d99e93" stroke-width="1"/>
+              <!-- plasma flow line -->
+              <path class="flow" d="M60 211 H840" stroke="#7fb8cb" stroke-width="2" stroke-dasharray="2 12" stroke-linecap="round"/>
+              <!-- tissue on right -->
+              <g class="tissue">
+                <circle cx="790" cy="120" r="26" fill="none" stroke="#c9a56a" stroke-width="1.4"/>
+                <circle cx="836" cy="150" r="20" fill="none" stroke="#c9a56a" stroke-width="1.4"/>
+                <circle cx="800" cy="300" r="22" fill="none" stroke="#c9a56a" stroke-width="1.4"/>
+                <circle cx="842" cy="286" r="16" fill="none" stroke="#c9a56a" stroke-width="1.4"/>
+              </g>
+              <!-- moving O2 molecules -->
+              <g class="mech-o2" id="mechMolecules"></g>
+            </svg>
+          </div>
+
+          <ol class="steps">
+            <li class="step is-active" data-step="0">
+              <span class="step__num">01</span>
+              <div>
+                <h3 data-i18n="tech.s1.t">Controlled pressure</h3>
+                <p data-i18n="tech.s1.d">The cabin is pressurised slowly and precisely. You may feel a gentle ear fullness, much like an aircraft descent.</p>
+              </div>
+            </li>
+            <li class="step" data-step="1">
+              <span class="step__num">02</span>
+              <div>
+                <h3 data-i18n="tech.s2.t">Oxygen breathing</h3>
+                <p data-i18n="tech.s2.d">You breathe oxygen through the system. Pressure and oxygen together raise the amount dissolved in plasma.</p>
+              </div>
+            </li>
+            <li class="step" data-step="2">
+              <span class="step__num">03</span>
+              <div>
+                <h3 data-i18n="tech.s3.t">Delivery to tissue</h3>
+                <p data-i18n="tech.s3.d">The elevated oxygen supports diffusion into low-oxygen regions and helps fuel cellular energy production.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Why it matters -->
+        <div class="two-col reveal">
+          <div class="two-col__lead">
+            <h3 data-i18n="tech.why.t">Why this mechanism matters</h3>
+            <p data-i18n="tech.why.d">Oxygen is one of the foundations of cellular energy — and of the body's own repair machinery.</p>
+          </div>
+          <ul class="ticks">
+            <li data-i18n="tech.why.1">Oxygen is a core input for cellular energy production.</li>
+            <li data-i18n="tech.why.2">Wound repair, collagen synthesis and new vessel formation all require oxygen.</li>
+            <li data-i18n="tech.why.3">Immune cells rely on adequate oxygen to counter certain microorganisms.</li>
+            <li data-i18n="tech.why.4">High-demand tissues — brain, muscle, connective tissue — are sensitive to changes in oxygen supply.</li>
+          </ul>
+        </div>
+
+        <!-- Important distinction -->
+        <aside class="callout reveal">
+          <span class="callout__tag" data-i18n="tech.note.tag">Important distinction</span>
+          <p data-i18n="tech.note.d">A wellness hyperbaric experience is not the same category of use as medical HBOT. Where illness or treatment is involved, physician assessment and a medically appropriate system are required.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ BENEFITS ============ -->
+    <section class="section benefits" id="benefits">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow" data-i18n="ben.eyebrow">Health advantages</p>
+          <h2 class="section__title" data-i18n="ben.title">The potential contributions of oxygen support</h2>
+          <p class="section__lead" data-i18n="ben.lead">Scientific studies suggest hyperbaric oxygen can support healing and recovery across different tissues. Outcomes vary by person, protocol and purpose.</p>
+        </header>
+
+        <div class="cards">
+          <article class="card reveal">
+            <svg class="card__icon" viewBox="0 0 24 24"><use href="#i-drop"/></svg>
+            <h3 data-i18n="ben.1.t">Tissue oxygenation</h3>
+            <p data-i18n="ben.1.d">More dissolved oxygen in plasma supports delivery to tissues where circulation is limited.</p>
+          </article>
+          <article class="card reveal">
+            <svg class="card__icon" viewBox="0 0 24 24"><use href="#i-mend"/></svg>
+            <h3 data-i18n="ben.2.t">Wound & tissue repair</h3>
+            <p data-i18n="ben.2.d">Oxygen plays a role in fibroblast activity, collagen production and new vessel formation.</p>
+          </article>
+          <article class="card reveal">
+            <svg class="card__icon" viewBox="0 0 24 24"><use href="#i-flow"/></svg>
+            <h3 data-i18n="ben.3.t">Circulation support</h3>
+            <p data-i18n="ben.3.d">Repeated, controlled sessions may stimulate biological responses linked to microvascular growth and perfusion.</p>
+          </article>
+          <article class="card reveal">
+            <svg class="card__icon" viewBox="0 0 24 24"><use href="#i-brain"/></svg>
+            <h3 data-i18n="ben.4.t">Cognitive vitality</h3>
+            <p data-i18n="ben.4.d">Some controlled research reports improvement in attention, processing speed and executive-function markers.</p>
+          </article>
+          <article class="card reveal">
+            <svg class="card__icon" viewBox="0 0 24 24"><use href="#i-bolt"/></svg>
+            <h3 data-i18n="ben.5.t">Energy & endurance</h3>
+            <p data-i18n="ben.5.d">In ageing adults, studies have reported favourable changes in physical capacity and cardiac perfusion markers.</p>
+          </article>
+          <article class="card reveal">
+            <svg class="card__icon" viewBox="0 0 24 24"><use href="#i-leaf"/></svg>
+            <h3 data-i18n="ben.6.t">Recovery & wellbeing</h3>
+            <p data-i18n="ben.6.d">Rest, sleep quality, pain perception and post-exercise recovery remain active areas of research.</p>
+          </article>
+        </div>
+
+        <aside class="callout callout--soft reveal">
+          <span class="callout__tag" data-i18n="ben.note.tag">The right expectation</span>
+          <p data-i18n="ben.note.d">Hyperbaric oxygen aims to support the body's natural repair capacity. It does not produce the same result in everyone, and does not replace diagnosis or treatment.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ DEEP DIVE: TISSUE ============ -->
+    <section class="section feature feature--dark" id="tissue">
+      <div class="wrap feature__grid">
+        <div class="feature__media reveal">
+          <img src="assets/img/illus-tissue.svg" alt="" loading="lazy" />
+        </div>
+        <div class="feature__copy reveal">
+          <p class="eyebrow" data-i18n="tissue.eyebrow">Tissue health</p>
+          <h2 class="section__title" data-i18n="tissue.title">Wound healing & renewal</h2>
+          <p class="section__lead" data-i18n="tissue.lead">One of the strongest scientific foundations for hyperbaric oxygen lies in selected wounds and tissue damage where a lack of oxygen limits healing.</p>
+          <div class="mini-grid">
+            <div class="mini"><h4 data-i18n="tissue.1.t">Fibroblast & collagen</h4><p data-i18n="tissue.1.d">The fibroblast activity and collagen formation that strengthen tissue are supported by adequate oxygen.</p></div>
+            <div class="mini"><h4 data-i18n="tissue.2.t">New vessel formation</h4><p data-i18n="tissue.2.d">Repeated oxygen-pressure cycles may support the growth of new capillaries in healing tissue.</p></div>
+            <div class="mini"><h4 data-i18n="tissue.3.t">Fighting infection</h4><p data-i18n="tissue.3.d">Adequate tissue oxygen can support the microbe-killing capacity of certain immune cells.</p></div>
+          </div>
+          <p class="fineprint" data-i18n="tissue.fine">In medical wound care, hyperbaric oxygen does not replace surgery, vascular assessment, infection control or standard wound care — it is considered in addition to them, in appropriate patients.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DEEP DIVE: BRAIN ============ -->
+    <section class="section feature" id="brain">
+      <div class="wrap feature__grid feature__grid--rev">
+        <div class="feature__copy reveal">
+          <p class="eyebrow" data-i18n="brain.eyebrow">Brain & mental performance</p>
+          <h2 class="section__title" data-i18n="brain.title">Cognitive vitality & neuro research</h2>
+          <p class="section__lead" data-i18n="brain.lead">The brain is a high-energy, high-oxygen organ. The effects of hyperbaric oxygen on neuroplasticity, blood flow and cognitive function are under active study.</p>
+          <div class="mini-grid">
+            <div class="mini"><h4 data-i18n="brain.1.t">Attention & speed</h4><p data-i18n="brain.1.d">A controlled study in ageing healthy adults reported gains in components of attention and processing speed.</p></div>
+            <div class="mini"><h4 data-i18n="brain.2.t">After chronic stroke</h4><p data-i18n="brain.2.d">One randomised study reported improvement in neurological function and quality-of-life markers in late-stage stroke.</p></div>
+            <div class="mini"><h4 data-i18n="brain.3.t">Sleep & mental energy</h4><p data-i18n="brain.3.d">Some chronic-symptom studies have shown positive results for sleep, energy and subjective cognitive performance.</p></div>
+          </div>
+          <p class="fineprint" data-i18n="brain.fine">Positive results do not mean the same effect occurs in every neurological condition. Definitive claims such as “renews the brain” or “treats neurological disease” should not be used.</p>
+        </div>
+        <div class="feature__media reveal">
+          <img src="assets/img/illus-brain.svg" alt="" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DEEP DIVE: ACTIVE LIFE ============ -->
+    <section class="section feature feature--dark" id="active">
+      <div class="wrap feature__grid">
+        <div class="feature__media reveal">
+          <img src="assets/img/illus-active.svg" alt="" loading="lazy" />
+        </div>
+        <div class="feature__copy reveal">
+          <p class="eyebrow" data-i18n="active.eyebrow">Active life</p>
+          <h2 class="section__title" data-i18n="active.title">Healthy ageing, energy & recovery</h2>
+          <p class="section__lead" data-i18n="active.lead">Hyperbaric oxygen is increasingly studied in healthy ageing, physical capacity and post-exercise recovery.</p>
+          <div class="mini-grid">
+            <div class="mini"><h4 data-i18n="active.1.t">Physical capacity</h4><p data-i18n="active.1.d">In adults over 64, a controlled study reported increases in VO₂max and cardiac perfusion markers.</p></div>
+            <div class="mini"><h4 data-i18n="active.2.t">Cellular ageing markers</h4><p data-i18n="active.2.d">A small study observed increased telomere length and a reduced share of senescent cells in certain immune cells.</p></div>
+            <div class="mini"><h4 data-i18n="active.3.t">Post-exercise recovery</h4><p data-i18n="active.3.d">Results in muscle recovery are mixed; it can offer a controlled rest routine, but not a performance guarantee.</p></div>
+          </div>
+          <p class="fineprint" data-i18n="active.fine">The goal is not to stop ageing, but to support energy, mobility, rest quality and overall wellbeing. Telomere research is promising, but is not clinical proof of “rejuvenation”.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ USE CASES ============ -->
+    <section class="section usecases" id="usecases">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow" data-i18n="use.eyebrow">Who it's for</p>
+          <h2 class="section__title" data-i18n="use.title">Who can benefit from the experience</h2>
+          <p class="section__lead" data-i18n="use.lead">Model and session plan are shaped by purpose, age, health history, daily capacity and comfort expectations.</p>
+        </header>
+        <div class="usecases__grid">
+          <div class="usecase reveal"><span class="usecase__no">01</span><h3 data-i18n="use.1.t">Active-life users</h3><p data-i18n="use.1.d">Adults who want to support energy, rest and a healthy-living routine with technology.</p></div>
+          <div class="usecase reveal"><span class="usecase__no">02</span><h3 data-i18n="use.2.t">Athletes</h3><p data-i18n="use.2.d">Amateur or professional athletes seeking controlled rest and recovery inside an intense training programme.</p></div>
+          <div class="usecase reveal"><span class="usecase__no">03</span><h3 data-i18n="use.3.t">Healthy-ageing focus</h3><p data-i18n="use.3.d">Older adults who value mobility, cognitive vitality and overall wellbeing.</p></div>
+          <div class="usecase reveal"><span class="usecase__no">04</span><h3 data-i18n="use.4.t">Wellness & spa</h3><p data-i18n="use.4.d">Guests seeking a premium, calm and repeatable oxygen experience.</p></div>
+          <div class="usecase reveal"><span class="usecase__no">05</span><h3 data-i18n="use.5.t">Clinical settings</h3><p data-i18n="use.5.d">Professional centres offering a technology experience alongside non-medical wellbeing services.</p></div>
+          <div class="usecase reveal"><span class="usecase__no">06</span><h3 data-i18n="use.6.t">Corporate facilities</h3><p data-i18n="use.6.d">Hotels, sports centres and longevity venues that need high user capacity.</p></div>
+        </div>
+        <aside class="callout callout--soft reveal">
+          <span class="callout__tag" data-i18n="use.note.tag">Assessment advised before a session</span>
+          <p data-i18n="use.note.d">Ear or sinus conditions · lung disease or history of pneumothorax · diabetes, cardiovascular disease or regular medication · pregnancy, implants or electronic medical devices · claustrophobia or difficulty equalising pressure.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ MODELS ============ -->
+    <section class="section models" id="models">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow" data-i18n="models.eyebrow">The collection</p>
+          <h2 class="section__title" data-i18n="models.title">The right capacity for every need</h2>
+          <p class="section__lead" data-i18n="models.lead">From a single-user personal experience to a twelve-person institutional suite — a system for every environment, built to international standards.</p>
+        </header>
+
+        <div class="models__grid">
+          <!-- Vega H1 -->
+          <article class="model reveal">
+            <div class="model__media"><img src="assets/img/model-vega.svg" alt="Aurenqia Vega H1" loading="lazy"/></div>
+            <div class="model__body">
+              <div class="model__row"><h3>Vega H1</h3><span class="model__cap"><b>1</b><i data-i18n="models.user">user</i></span></div>
+              <p class="model__tag" data-i18n="models.vega.tag">Single · Standard</p>
+              <p class="model__desc" data-i18n="models.vega.d">A compact lie-down system. Privacy and calm rest are at the heart of the experience.</p>
+            </div>
+          </article>
+          <!-- Sirius V1 -->
+          <article class="model reveal">
+            <div class="model__media"><img src="assets/img/model-sirius.svg" alt="Aurenqia Sirius V1" loading="lazy"/></div>
+            <div class="model__body">
+              <div class="model__row"><h3>Sirius V1</h3><span class="model__cap"><b>1</b><i data-i18n="models.user">user</i></span></div>
+              <p class="model__tag" data-i18n="models.sirius.tag">Single · Premium</p>
+              <p class="model__desc" data-i18n="models.sirius.d">A seated, spacious single experience. Suited to premium rooms and comfort-led use.</p>
+            </div>
+          </article>
+          <!-- Nova D2 -->
+          <article class="model reveal">
+            <div class="model__media"><img src="assets/img/model-nova.svg" alt="Aurenqia Nova D2" loading="lazy"/></div>
+            <div class="model__body">
+              <div class="model__row"><h3>Nova D2</h3><span class="model__cap"><b>2</b><i data-i18n="models.users">users</i></span></div>
+              <p class="model__tag" data-i18n="models.nova.tag">Double</p>
+              <p class="model__desc" data-i18n="models.nova.d">Two people in the same session, with standard or double-glazed glass options.</p>
+            </div>
+          </article>
+          <!-- Orion Q4 -->
+          <article class="model reveal">
+            <div class="model__media"><img src="assets/img/model-orion.svg" alt="Aurenqia Orion Q4" loading="lazy"/></div>
+            <div class="model__body">
+              <div class="model__row"><h3>Orion Q4</h3><span class="model__cap"><b>4</b><i data-i18n="models.users">users</i></span></div>
+              <p class="model__tag" data-i18n="models.orion.tag">Quad</p>
+              <p class="model__desc" data-i18n="models.orion.d">A four-person system delivering higher daily user capacity for busy environments.</p>
+            </div>
+          </article>
+          <!-- Orion Q4 XL -->
+          <article class="model reveal">
+            <div class="model__media"><img src="assets/img/model-orion-xl.svg" alt="Aurenqia Orion Q4 XL" loading="lazy"/></div>
+            <div class="model__body">
+              <div class="model__row"><h3>Orion Q4 XL</h3><span class="model__cap"><b>4</b><i data-i18n="models.users">users</i></span></div>
+              <p class="model__tag" data-i18n="models.orionxl.tag">Quad · Extended volume</p>
+              <p class="model__desc" data-i18n="models.orionxl.d">The generously proportioned Orion — extra interior volume for maximum comfort at capacity.</p>
+            </div>
+          </article>
+          <!-- Olympos XL1 -->
+          <article class="model model--wide reveal">
+            <div class="model__media"><img src="assets/img/model-olympos.svg" alt="Aurenqia Olympos XL1" loading="lazy"/></div>
+            <div class="model__body">
+              <div class="model__row"><h3>Olympos XL1</h3><span class="model__cap"><b>12</b><i data-i18n="models.users">users</i></span></div>
+              <p class="model__tag" data-i18n="models.olympos.tag">Multi · Walk-in</p>
+              <p class="model__desc" data-i18n="models.olympos.d">A walk-in suite for institutional projects that demand high capacity — designed for large centres and corporate facilities.</p>
+            </div>
+          </article>
+        </div>
+
+        <aside class="callout callout--soft reveal">
+          <span class="callout__tag" data-i18n="models.note.tag">Choosing a model</span>
+          <p data-i18n="models.note.d">User count, daily session target, footprint, accessibility and service model are considered together. A site survey is recommended before installation.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ EXPERIENCE ============ -->
+    <section class="section experience" id="experience">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow" data-i18n="exp.eyebrow">The session</p>
+          <h2 class="section__title" data-i18n="exp.title">Comfortable, controlled and safe</h2>
+          <p class="section__lead" data-i18n="exp.lead">A good hyperbaric experience is built on careful preparation, slow pressure change, continuous communication and regular maintenance.</p>
+        </header>
+
+        <div class="timeline reveal">
+          <div class="tl">
+            <span class="tl__num">01</span>
+            <h3 data-i18n="exp.1.t">Preparation</h3>
+            <p data-i18n="exp.1.d">User screening and safety check.</p>
+          </div>
+          <div class="tl">
+            <span class="tl__num">02</span>
+            <h3 data-i18n="exp.2.t">Pressurisation</h3>
+            <p data-i18n="exp.2.d">Slow ascent and ear equalisation.</p>
+          </div>
+          <div class="tl">
+            <span class="tl__num">03</span>
+            <h3 data-i18n="exp.3.t">Rest</h3>
+            <p data-i18n="exp.3.d">Oxygen breathing and a calm session.</p>
+          </div>
+          <div class="tl">
+            <span class="tl__num">04</span>
+            <h3 data-i18n="exp.4.t">Exit</h3>
+            <p data-i18n="exp.4.d">Gradual depressurisation and check.</p>
+          </div>
+        </div>
+
+        <div class="feels">
+          <h3 class="feels__title reveal" data-i18n="exp.feel.t">What you might feel</h3>
+          <div class="feels__grid">
+            <div class="feel reveal"><h4 data-i18n="exp.feel.1.t">Ear fullness</h4><p data-i18n="exp.feel.1.d">A pressure sensation like air travel. Swallowing and yawning help you equalise.</p></div>
+            <div class="feel reveal"><h4 data-i18n="exp.feel.2.t">Calm</h4><p data-i18n="exp.feel.2.d">Rest inside the cabin — music, or a screen on suitable systems, is possible.</p></div>
+            <div class="feel reveal"><h4 data-i18n="exp.feel.3.t">Afterwards</h4><p data-i18n="exp.feel.3.d">Some feel mild tiredness or hunger; most return to daily activity quickly.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section faq" id="faq">
+      <div class="wrap wrap--narrow">
+        <header class="section__head reveal">
+          <p class="eyebrow" data-i18n="faq.eyebrow">FAQ</p>
+          <h2 class="section__title" data-i18n="faq.title">What our clients ask most</h2>
+        </header>
+        <div class="accordion reveal">
+          <details class="acc">
+            <summary><span data-i18n="faq.1.q">How many sessions are needed?</span><i aria-hidden="true"></i></summary>
+            <p data-i18n="faq.1.a">It depends on the goal and the user assessment. Wellness programmes should be planned individually.</p>
+          </details>
+          <details class="acc">
+            <summary><span data-i18n="faq.2.q">Is a session painful?</span><i aria-hidden="true"></i></summary>
+            <p data-i18n="faq.2.a">Generally not. The most common sensation is ear fullness from the pressure change.</p>
+          </details>
+          <details class="acc">
+            <summary><span data-i18n="faq.3.q">Can everyone use it?</span><i aria-hidden="true"></i></summary>
+            <p data-i18n="faq.3.a">No. Some health conditions require a pre-assessment or a physician's opinion.</p>
+          </details>
+          <details class="acc">
+            <summary><span data-i18n="faq.4.q">When are results felt?</span><i aria-hidden="true"></i></summary>
+            <p data-i18n="faq.4.a">It varies from person to person. A single experience and a repeated programme do not share the same goals.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT (intentionally minimal) ============ -->
+    <section class="section about" id="about">
+      <div class="wrap wrap--narrow about__inner reveal">
+        <p class="eyebrow" data-i18n="about.eyebrow">About us</p>
+        <h2 class="about__word">AURENQIA</h2>
+        <!-- Content intentionally left blank per brief. Company story to be added later. -->
+        <p class="about__soon" data-i18n="about.soon">Our story — coming soon.</p>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT / CTA ============ -->
+    <section class="section contact" id="contact">
+      <div class="wrap contact__grid">
+        <div class="contact__copy reveal">
+          <p class="eyebrow" data-i18n="contact.eyebrow">Get in touch</p>
+          <h2 class="section__title" data-i18n="contact.title">Let's choose your Aurenqia model together</h2>
+          <p class="section__lead" data-i18n="contact.lead">Speak with an Aurenqia consultant for a needs analysis and detailed information. A site survey is recommended before installation.</p>
+        </div>
+        <form class="contact__form reveal" novalidate>
+          <label class="field">
+            <span data-i18n="contact.f.name">Full name</span>
+            <input type="text" name="name" autocomplete="name" required data-i18n-attr="placeholder:contact.f.name.ph" placeholder="Your name" />
+          </label>
+          <label class="field">
+            <span data-i18n="contact.f.email">Email</span>
+            <input type="email" name="email" autocomplete="email" required data-i18n-attr="placeholder:contact.f.email.ph" placeholder="you@example.com" />
+          </label>
+          <label class="field">
+            <span data-i18n="contact.f.msg">How can we help?</span>
+            <textarea name="message" rows="3" data-i18n-attr="placeholder:contact.f.msg.ph" placeholder="Tell us about your space and goals…"></textarea>
+          </label>
+          <button class="btn btn--solid btn--full" type="submit" data-i18n="contact.f.submit">Request consultation</button>
+          <p class="contact__ok" data-i18n="contact.f.ok" hidden>Thank you — a consultant will be in touch.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="wrap footer__grid">
+      <div class="footer__brand">
+        <span class="brand__word">AURENQIA</span>
+        <p data-i18n="footer.tagline">Hyperbaric oxygen systems, engineered to international standards.</p>
+      </div>
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="#technology" data-i18n="nav.tech">Technology</a>
+        <a href="#benefits" data-i18n="nav.benefits">Benefits</a>
+        <a href="#models" data-i18n="nav.models">Models</a>
+        <a href="#experience" data-i18n="nav.experience">Experience</a>
+        <a href="#contact" data-i18n="nav.contact">Contact</a>
+      </nav>
+    </div>
+    <div class="wrap footer__disc reveal">
+      <p data-i18n="footer.disclaimer">This site is for general information only; it is not diagnosis, treatment, prescription or personal medical advice. Users with a health condition should consult a physician before a session. Research results do not guarantee the same outcome for every user.</p>
+    </div>
+    <div class="wrap footer__base">
+      <span data-i18n="footer.rights">© 2026 Aurenqia. All rights reserved.</span>
+      <span class="footer__made" data-i18n="footer.made">Designed with care · Oxygen · Pressure · Tissue support</span>
+    </div>
+  </footer>
+
+  <!-- ============ ICON SPRITE ============ -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></symbol>
+    <symbol id="i-mend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 12h4l2-5 4 10 2-5h4"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 9c4 0 4-3 8-3s4 3 8 3M3 15c4 0 4 3 8 3s4-3 8-3"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M9 5a3 3 0 0 0-3 3 3 3 0 0 0-1 5 3 3 0 0 0 4 4 3 3 0 0 0 3-2V6a2 2 0 0 0-3-1ZM15 5a3 3 0 0 1 3 3 3 3 0 0 1 1 5 3 3 0 0 1-4 4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M13 3 5 13h5l-1 8 8-11h-5l1-7Z"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 19C4 12 9 5 19 5c0 10-7 15-14 14ZM9 15c3-3 5-4 8-5"/></symbol>
+  </svg>
+
+  <script src="assets/js/translations.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
