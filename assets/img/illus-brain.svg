@@ -1,62 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 470" fill="none" role="img" aria-label="Neural network and oxygen supporting cognitive vitality">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 470" fill="none" role="img" aria-label="Neural network and cognitive vitality">
   <defs>
-    <linearGradient id="bbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#efece3"/>
-    </linearGradient>
-    <radialGradient id="bglow" cx="52%" cy="45%" r="55%">
-      <stop offset="0" stop-color="#cfe4ea" stop-opacity=".7"/>
-      <stop offset="1" stop-color="#cfe4ea" stop-opacity="0"/>
-    </radialGradient>
+    <linearGradient id="b-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eee8dc"/></linearGradient>
+    <radialGradient id="b-halo" cx="50%" cy="46%" r="54%"><stop offset="0" stop-color="#cfe4ea" stop-opacity=".8"/><stop offset=".6" stop-color="#e9dcc4" stop-opacity=".4"/><stop offset="1" stop-color="#e9dcc4" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b-node" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#bfe6ee"/><stop offset="1" stop-color="#4f97ad"/></radialGradient>
+    <filter id="b-glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
 
-  <rect width="560" height="470" rx="18" fill="url(#bbg)"/>
-  <rect width="560" height="470" rx="18" fill="url(#bglow)"/>
+  <rect width="560" height="470" rx="18" fill="url(#b-bg)"/>
+  <ellipse cx="280" cy="230" rx="235" ry="205" fill="url(#b-halo)"/>
 
-  <!-- brain silhouette -->
-  <path d="M300 92
-    c-40 -30 -104 -26 -132 8
-    c-40 -6 -72 26 -66 64
-    c-30 18 -32 62 -4 84
-    c-6 40 30 70 72 64
-    c14 26 58 30 78 8
-    c30 16 74 4 84 -26
-    c40 -2 62 -42 44 -78
-    c22 -30 8 -76 -28 -90
-    c-4 -34 -44 -56 -82 -46 z"
-    fill="none" stroke="#12130f" stroke-width="1.6" opacity=".85"/>
+  <!-- concentric guides + ticks (shared instrument language) -->
+  <g stroke="#b7935c" fill="none" opacity=".26">
+    <circle cx="280" cy="235" r="140" stroke-dasharray="2 8"/><circle cx="280" cy="235" r="70" opacity=".5"/>
+  </g>
+  <g stroke="#9c7a45" stroke-width="1" opacity=".4"><path d="M280 75v10M280 385v10M140 235h10M420 235h10"/></g>
 
-  <!-- central fissure -->
-  <path d="M300 92 C298 180 306 250 292 330 C286 366 300 392 300 420" stroke="#9c7a45" stroke-width="1.2" opacity=".5"/>
-
-  <!-- neural nodes + links -->
-  <g stroke="#4f97ad" stroke-width="1.1" opacity=".55">
-    <path d="M196 168 L262 210 L232 286 L318 250 L360 176 L262 210"/>
-    <path d="M232 286 L300 340 L380 300 L360 176"/>
-    <path d="M196 168 L170 250 L232 286"/>
-    <path d="M300 340 L240 360"/>
+  <!-- links -->
+  <g stroke="#9c7a45" stroke-width="1.1" opacity=".45">
+    <!-- octagon ring -->
+    <path d="M280 95 L379 136 L420 235 L379 334 L280 375 L181 334 L140 235 L181 136 Z" opacity=".5"/>
+    <!-- center to inner pentagon -->
+    <path d="M280 235 L280 165 M280 235 L347 213 M280 235 L321 292 M280 235 L239 292 M280 235 L213 213"/>
+    <!-- inner to outer -->
+    <path d="M280 165 L280 95 M280 165 L181 136 M280 165 L379 136"/>
+    <path d="M347 213 L379 136 M347 213 L420 235"/>
+    <path d="M321 292 L379 334 M321 292 L280 375"/>
+    <path d="M239 292 L181 334 M239 292 L280 375"/>
+    <path d="M213 213 L140 235 M213 213 L181 136"/>
   </g>
 
-  <!-- nodes -->
+  <!-- outer nodes -->
   <g fill="#b7935c">
-    <circle cx="196" cy="168" r="5"/>
-    <circle cx="360" cy="176" r="5"/>
-    <circle cx="232" cy="286" r="5"/>
-    <circle cx="380" cy="300" r="5"/>
-    <circle cx="240" cy="360" r="4"/>
-    <circle cx="170" cy="250" r="4"/>
+    <circle cx="280" cy="95" r="5"/><circle cx="379" cy="136" r="5"/><circle cx="420" cy="235" r="5"/>
+    <circle cx="379" cy="334" r="5"/><circle cx="280" cy="375" r="5"/><circle cx="181" cy="334" r="5"/>
+    <circle cx="140" cy="235" r="5"/><circle cx="181" cy="136" r="5"/>
   </g>
-  <!-- lit oxygen nodes -->
-  <g fill="#4f97ad">
-    <circle cx="262" cy="210" r="7"/>
-    <circle cx="300" cy="340" r="7"/>
-    <circle cx="318" cy="250" r="6"/>
+  <!-- inner nodes -->
+  <g fill="#9c7a45">
+    <circle cx="280" cy="165" r="4.5"/><circle cx="347" cy="213" r="4.5"/><circle cx="321" cy="292" r="4.5"/>
+    <circle cx="239" cy="292" r="4.5"/><circle cx="213" cy="213" r="4.5"/>
+  </g>
+  <!-- luminous synapses -->
+  <g filter="url(#b-glow)">
+    <circle cx="280" cy="235" r="11" fill="url(#b-node)"/>
+    <circle cx="420" cy="235" r="7" fill="url(#b-node)"/>
+    <circle cx="181" cy="136" r="6.5" fill="url(#b-node)"/>
+    <circle cx="280" cy="375" r="6.5" fill="url(#b-node)"/>
   </g>
 
-  <!-- O2 molecules -->
-  <g fill="#4f97ad" opacity=".9">
-    <g transform="translate(410 120)"><circle r="6"/><circle cx="11" r="6"/></g>
-    <g transform="translate(120 320)"><circle r="6"/><circle cx="11" r="6"/></g>
-    <g transform="translate(430 380)"><circle r="5"/><circle cx="10" r="5"/></g>
+  <!-- oxygen molecules -->
+  <g fill="#4f97ad" filter="url(#b-glow)">
+    <g transform="translate(452 120)"><circle r="5.5"/><circle cx="11" r="5.5"/></g>
+    <g transform="translate(96 330)"><circle r="5.5"/><circle cx="11" r="5.5"/></g>
   </g>
 </svg>
