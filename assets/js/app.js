@@ -59,12 +59,21 @@
   const nav = D.getElementById("nav");
   const bar = D.querySelector(".scroll-progress span");
 
+  const parallax = Array.from(D.querySelectorAll("[data-parallax]"));
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   function onScroll() {
     const y = window.scrollY || window.pageYOffset;
     if (nav) nav.classList.toggle("is-scrolled", y > 24);
     if (bar) {
       const h = D.documentElement.scrollHeight - window.innerHeight;
       bar.style.width = (h > 0 ? (y / h) * 100 : 0) + "%";
+    }
+    if (!reduceMotion) {
+      for (const el of parallax) {
+        const f = parseFloat(el.getAttribute("data-parallax")) || 0.15;
+        if (y < window.innerHeight * 1.2) el.style.transform = "translate3d(0," + (y * f).toFixed(1) + "px,0)";
+      }
     }
   }
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -224,7 +233,7 @@
       if (item.variants) {
         mImg.src = item.variants[0].img; mImg.alt = "";
       } else {
-        const cimg = card && card.querySelector(".model__media img");
+        const cimg = card && card.querySelector("img");
         if (cimg) { mImg.src = cimg.currentSrc || cimg.src; mImg.alt = cimg.alt || ""; }
       }
       renderModal(key, curLang());
@@ -244,7 +253,7 @@
       if (lastFocus && lastFocus.focus) lastFocus.focus();
     }
 
-    D.querySelectorAll(".model[data-model]").forEach((card) => {
+    D.querySelectorAll("[data-model]").forEach((card) => {
       const key = card.getAttribute("data-model");
       card.addEventListener("click", () => openModal(key, card));
       card.addEventListener("keydown", (e) => {

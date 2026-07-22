@@ -48,33 +48,19 @@
   <main id="top">
     <!-- ============ HERO ============ -->
     <section class="hero" id="hero">
-      <div class="hero__aura" aria-hidden="true"></div>
-      <div class="hero__grid">
-        <div class="hero__copy">
-          <p class="eyebrow reveal" data-i18n="hero.eyebrow">Oxygen · Pressure · Tissue support</p>
-          <h1 class="hero__title reveal" data-i18n="hero.title">A deeper<br>breath of life.</h1>
-          <p class="hero__lead reveal" data-i18n="hero.lead">A precisely controlled hyperbaric environment, engineered to support tissue oxygenation, renewal and everyday wellbeing.</p>
-          <div class="hero__cta reveal">
-            <a class="btn btn--solid" href="#technology" data-i18n="hero.cta1">Explore the technology</a>
-            <a class="btn btn--ghost" href="#models" data-i18n="hero.cta2">View the collection</a>
-          </div>
-        </div>
-
-        <div class="hero__visual reveal" aria-hidden="true">
-          <div class="hero__stage">
-            <span class="hero__ring"></span>
-            <img class="hero__product" src="assets/img/photo-nova.jpg" alt="" fetchpriority="high"/>
-            <svg class="hero__o2" viewBox="0 0 440 440" fill="none">
-              <g class="o2" style="--x1:70px;--x2:40px;--d:7s;--delay:0s"><circle r="6"/><circle cx="12" r="6"/></g>
-              <g class="o2" style="--x1:150px;--x2:180px;--d:9s;--delay:1.2s"><circle r="6"/><circle cx="12" r="6"/></g>
-              <g class="o2" style="--x1:300px;--x2:270px;--d:8s;--delay:2.4s"><circle r="6"/><circle cx="12" r="6"/></g>
-              <g class="o2" style="--x1:380px;--x2:410px;--d:10s;--delay:3.2s"><circle r="6"/><circle cx="12" r="6"/></g>
-              <g class="o2" style="--x1:225px;--x2:210px;--d:8.5s;--delay:4.4s"><circle r="6"/><circle cx="12" r="6"/></g>
-            </svg>
-          </div>
+      <div class="hero__media" aria-hidden="true" data-parallax="0.18">
+        <img class="hero__img" src="assets/img/photo-nova.jpg" alt="" fetchpriority="high"/>
+        <div class="hero__scrim"></div>
+      </div>
+      <div class="hero__inner wrap">
+        <p class="eyebrow reveal" data-i18n="hero.eyebrow">Oxygen · Pressure · Tissue support</p>
+        <h1 class="hero__title reveal" data-delay="1" data-i18n="hero.title">A deeper breath of life.</h1>
+        <p class="hero__lead reveal" data-delay="2" data-i18n="hero.lead">A precisely controlled hyperbaric environment, engineered to support tissue oxygenation, renewal and everyday wellbeing.</p>
+        <div class="hero__cta reveal" data-delay="3">
+          <a class="btn btn--solid" href="#technology" data-i18n="hero.cta1">Explore the technology</a>
+          <a class="btn btn--ghost" href="#models" data-i18n="hero.cta2">View the collection</a>
         </div>
       </div>
-
       <div class="hero__scroll" aria-hidden="true">
         <span data-i18n="hero.scroll">Scroll</span>
         <i></i>
@@ -315,7 +301,7 @@
     </section>
 
     <!-- ============ MODELS ============ -->
-    <section class="section models" id="models">
+    <section class="section collection" id="models">
       <div class="wrap">
         <header class="section__head reveal">
           <p class="eyebrow" data-i18n="models.eyebrow">The collection</p>
@@ -323,65 +309,71 @@
           <p class="section__lead" data-i18n="models.lead">From a single-user personal experience to a twelve-person institutional suite — a system for every environment, built to international standards.</p>
         </header>
 
-        <div class="models__grid">
+        <div class="chapters">
           <!-- Vega H1 -->
-          <article class="model model--shot reveal" data-model="vega" role="button" tabindex="0" aria-haspopup="dialog">
-            <div class="model__media"><img src="assets/img/photo-vega.jpg" alt="Aurenqia Vega H1" loading="lazy"/></div>
-            <div class="model__body">
-              <div class="model__row"><h3>Vega H1</h3><span class="model__cap"><b>1</b><i data-i18n="models.user">user</i></span></div>
-              <p class="model__tag" data-i18n="models.vega.tag">Single · Standard</p>
-              <p class="model__desc" data-i18n="models.vega.d">A compact lie-down system. Privacy and calm rest are at the heart of the experience.</p>
-              <span class="model__more" data-i18n="models.details">View details</span>
+          <article class="chapter chapter--shot reveal" data-model="vega" role="button" tabindex="0" aria-haspopup="dialog">
+            <div class="chapter__media"><img src="assets/img/photo-vega.jpg" alt="Aurenqia Vega H1" loading="lazy"/></div>
+            <div class="chapter__body">
+              <p class="chapter__no">01 — <span data-i18n="models.vega.tag">Single · Standard</span></p>
+              <h3 class="chapter__name">Vega H1</h3>
+              <p class="chapter__cap"><b>1</b> <span data-i18n="models.user">user</span></p>
+              <p class="chapter__desc" data-i18n="models.vega.d">A compact lie-down system. Privacy and calm rest are at the heart of the experience.</p>
+              <span class="chapter__more" data-i18n="models.details">View details</span>
             </div>
           </article>
           <!-- Sirius V1 -->
-          <article class="model model--shot reveal" data-model="sirius" role="button" tabindex="0" aria-haspopup="dialog">
-            <div class="model__media"><img src="assets/img/photo-sirius.jpg" alt="Aurenqia Sirius V1" loading="lazy"/></div>
-            <div class="model__body">
-              <div class="model__row"><h3>Sirius V1</h3><span class="model__cap"><b>1</b><i data-i18n="models.user">user</i></span></div>
-              <p class="model__tag" data-i18n="models.sirius.tag">Single · Premium</p>
-              <p class="model__desc" data-i18n="models.sirius.d">A seated, spacious single experience. Suited to premium rooms and comfort-led use.</p>
-              <span class="model__more" data-i18n="models.details">View details</span>
+          <article class="chapter chapter--shot reveal" data-model="sirius" role="button" tabindex="0" aria-haspopup="dialog">
+            <div class="chapter__media"><img src="assets/img/photo-sirius.jpg" alt="Aurenqia Sirius V1" loading="lazy"/></div>
+            <div class="chapter__body">
+              <p class="chapter__no">02 — <span data-i18n="models.sirius.tag">Single · Premium</span></p>
+              <h3 class="chapter__name">Sirius V1</h3>
+              <p class="chapter__cap"><b>1</b> <span data-i18n="models.user">user</span></p>
+              <p class="chapter__desc" data-i18n="models.sirius.d">A seated, spacious single experience. Suited to premium rooms and comfort-led use.</p>
+              <span class="chapter__more" data-i18n="models.details">View details</span>
             </div>
           </article>
           <!-- Nova D2 -->
-          <article class="model model--shot reveal" data-model="nova" role="button" tabindex="0" aria-haspopup="dialog">
-            <div class="model__media"><img src="assets/img/photo-nova.jpg" alt="Aurenqia Nova D2" loading="lazy"/></div>
-            <div class="model__body">
-              <div class="model__row"><h3>Nova D2</h3><span class="model__cap"><b>2</b><i data-i18n="models.users">users</i></span></div>
-              <p class="model__tag" data-i18n="models.nova.tag">Double</p>
-              <p class="model__desc" data-i18n="models.nova.d">Two people in the same session, with standard or double-glazed glass options.</p>
-              <span class="model__more" data-i18n="models.details">View details</span>
+          <article class="chapter chapter--shot reveal" data-model="nova" role="button" tabindex="0" aria-haspopup="dialog">
+            <div class="chapter__media"><img src="assets/img/photo-nova.jpg" alt="Aurenqia Nova D2" loading="lazy"/></div>
+            <div class="chapter__body">
+              <p class="chapter__no">03 — <span data-i18n="models.nova.tag">Double</span></p>
+              <h3 class="chapter__name">Nova D2</h3>
+              <p class="chapter__cap"><b>2</b> <span data-i18n="models.users">users</span></p>
+              <p class="chapter__desc" data-i18n="models.nova.d">Two people in the same session, with standard or double-glazed glass options.</p>
+              <span class="chapter__more" data-i18n="models.details">View details</span>
             </div>
           </article>
           <!-- Orion Q4 -->
-          <article class="model reveal" data-model="orion" role="button" tabindex="0" aria-haspopup="dialog">
-            <div class="model__media"><img src="assets/img/photo-orion.png" alt="Aurenqia Orion Q4" loading="lazy"/></div>
-            <div class="model__body">
-              <div class="model__row"><h3>Orion Q4</h3><span class="model__cap"><b>4</b><i data-i18n="models.users">users</i></span></div>
-              <p class="model__tag" data-i18n="models.orion.tag">Quad</p>
-              <p class="model__desc" data-i18n="models.orion.d">A four-person system delivering higher daily user capacity for busy environments.</p>
-              <span class="model__more" data-i18n="models.details">View details</span>
+          <article class="chapter chapter--cut reveal" data-model="orion" role="button" tabindex="0" aria-haspopup="dialog">
+            <div class="chapter__media"><img src="assets/img/photo-orion.png" alt="Aurenqia Orion Q4" loading="lazy"/></div>
+            <div class="chapter__body">
+              <p class="chapter__no">04 — <span data-i18n="models.orion.tag">Quad</span></p>
+              <h3 class="chapter__name">Orion Q4</h3>
+              <p class="chapter__cap"><b>4</b> <span data-i18n="models.users">users</span></p>
+              <p class="chapter__desc" data-i18n="models.orion.d">A four-person system delivering higher daily user capacity for busy environments.</p>
+              <span class="chapter__more" data-i18n="models.details">View details</span>
             </div>
           </article>
           <!-- Orion Q4 XL -->
-          <article class="model reveal" data-model="orionxl" role="button" tabindex="0" aria-haspopup="dialog">
-            <div class="model__media"><img src="assets/img/photo-orion.png" alt="Aurenqia Orion Q4 XL" loading="lazy"/></div>
-            <div class="model__body">
-              <div class="model__row"><h3>Orion Q4 XL</h3><span class="model__cap"><b>4</b><i data-i18n="models.users">users</i></span></div>
-              <p class="model__tag" data-i18n="models.orionxl.tag">Quad · Extended volume</p>
-              <p class="model__desc" data-i18n="models.orionxl.d">The generously proportioned Orion — extra interior volume for maximum comfort at capacity.</p>
-              <span class="model__more" data-i18n="models.details">View details</span>
+          <article class="chapter chapter--cut reveal" data-model="orionxl" role="button" tabindex="0" aria-haspopup="dialog">
+            <div class="chapter__media"><img src="assets/img/photo-orion.png" alt="Aurenqia Orion Q4 XL" loading="lazy"/></div>
+            <div class="chapter__body">
+              <p class="chapter__no">05 — <span data-i18n="models.orionxl.tag">Quad · Extended volume</span></p>
+              <h3 class="chapter__name">Orion Q4 XL</h3>
+              <p class="chapter__cap"><b>4</b> <span data-i18n="models.users">users</span></p>
+              <p class="chapter__desc" data-i18n="models.orionxl.d">The generously proportioned Orion — extra interior volume for maximum comfort at capacity.</p>
+              <span class="chapter__more" data-i18n="models.details">View details</span>
             </div>
           </article>
           <!-- Olympos X12 -->
-          <article class="model model--wide reveal" data-model="olympos" role="button" tabindex="0" aria-haspopup="dialog">
-            <div class="model__media"><img src="assets/img/photo-olympos.png" alt="Aurenqia Olympos X12" loading="lazy"/></div>
-            <div class="model__body">
-              <div class="model__row"><h3>Olympos X12</h3><span class="model__cap"><b>12</b><i data-i18n="models.users">users</i></span></div>
-              <p class="model__tag" data-i18n="models.olympos.tag">Multi · Walk-in</p>
-              <p class="model__desc" data-i18n="models.olympos.d">A walk-in suite for institutional projects that demand high capacity — designed for large centres and corporate facilities.</p>
-              <span class="model__more" data-i18n="models.details">View details</span>
+          <article class="chapter chapter--cut reveal" data-model="olympos" role="button" tabindex="0" aria-haspopup="dialog">
+            <div class="chapter__media"><img src="assets/img/photo-olympos.png" alt="Aurenqia Olympos X12" loading="lazy"/></div>
+            <div class="chapter__body">
+              <p class="chapter__no">06 — <span data-i18n="models.olympos.tag">Multi · Walk-in</span></p>
+              <h3 class="chapter__name">Olympos X12</h3>
+              <p class="chapter__cap"><b>12</b> <span data-i18n="models.users">users</span></p>
+              <p class="chapter__desc" data-i18n="models.olympos.d">A walk-in suite for institutional projects that demand high capacity — designed for large centres and corporate facilities.</p>
+              <span class="chapter__more" data-i18n="models.details">View details</span>
             </div>
           </article>
         </div>
