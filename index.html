@@ -10,34 +10,75 @@
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
-  <!-- ============ PROGRESS + GRAIN ============ -->
+  <!-- ============ INTRO ============ -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <span class="intro__word"><b>A</b><b>U</b><b>R</b><b>E</b><b>N</b><b>Q</b><b>I</b><b>A</b></span>
+    <span class="intro__bar"><i></i></span>
+  </div>
+
+  <!-- ============ CUSTOM CURSOR ============ -->
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"></span></div>
+
+  <!-- ============ PROGRESS ============ -->
   <div class="scroll-progress" aria-hidden="true"><span></span></div>
 
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
     <div class="nav__inner">
-      <a class="brand" href="#top" aria-label="Aurenqia home">
+      <a class="brand magnetic" href="#top" aria-label="Aurenqia home" data-cursor>
         <span class="brand__mark" aria-hidden="true">
           <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.2"/><circle cx="16" cy="16" r="6" stroke="currentColor" stroke-width="1.2"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg>
         </span>
         <span class="brand__word">AURENQIA</span>
       </a>
 
-      <nav class="nav__links" aria-label="Primary">
-        <a href="#technology" data-i18n="nav.tech">Technology</a>
-        <a href="#benefits" data-i18n="nav.benefits">Benefits</a>
-        <a href="#models" data-i18n="nav.models">Models</a>
-        <a href="#experience" data-i18n="nav.experience">Experience</a>
-        <a href="#about" data-i18n="nav.about">About</a>
+      <nav class="nav__menu" aria-label="Primary">
+        <div class="nav__item has-menu">
+          <button class="nav__link" type="button" aria-haspopup="true" aria-expanded="false" data-i18n="nav.products">Products</button>
+          <div class="nav__panel">
+            <div class="nav__panel-grid">
+              <a class="nav__prod" data-model="vega" data-cursor><b>Vega H1</b><span data-i18n="models.vega.tag">Single · Standard</span></a>
+              <a class="nav__prod" data-model="sirius" data-cursor><b>Sirius V1</b><span data-i18n="models.sirius.tag">Single · Premium</span></a>
+              <a class="nav__prod" data-model="nova" data-cursor><b>Nova D2</b><span data-i18n="models.nova.tag">Double</span></a>
+              <a class="nav__prod" data-model="orion" data-cursor><b>Orion Q4</b><span data-i18n="models.orion.tag">Quad</span></a>
+              <a class="nav__prod" data-model="orionxl" data-cursor><b>Orion Q4 XL</b><span data-i18n="models.orionxl.tag">Quad · Extended</span></a>
+              <a class="nav__prod" data-model="olympos" data-cursor><b>Olympos X12</b><span data-i18n="models.olympos.tag">Multi · Walk-in</span></a>
+            </div>
+            <a class="nav__panel-all" href="#models" data-i18n="nav.viewall">View all models</a>
+          </div>
+        </div>
+
+        <div class="nav__item has-menu">
+          <button class="nav__link" type="button" aria-haspopup="true" aria-expanded="false" data-i18n="nav.solutions">Solutions</button>
+          <div class="nav__panel nav__panel--sol">
+            <div class="nav__panel-list">
+              <a href="#usecases" data-cursor data-i18n="use.1.t">Active-life users</a>
+              <a href="#usecases" data-cursor data-i18n="use.2.t">Athletes</a>
+              <a href="#usecases" data-cursor data-i18n="use.3.t">Healthy-ageing focus</a>
+              <a href="#usecases" data-cursor data-i18n="use.4.t">Wellness &amp; spa</a>
+              <a href="#usecases" data-cursor data-i18n="use.5.t">Clinical settings</a>
+              <a href="#usecases" data-cursor data-i18n="use.6.t">Corporate facilities</a>
+            </div>
+            <a class="nav__panel-all" href="#usecases" data-i18n="nav.solall">Explore use cases</a>
+          </div>
+        </div>
+
+        <a class="nav__link" href="#technology" data-cursor data-i18n="nav.tech">Technology</a>
+        <a class="nav__link" href="#about" data-cursor data-i18n="nav.about">About us</a>
+        <a class="nav__link" href="#contact" data-cursor data-i18n="nav.contact">Contact</a>
       </nav>
 
       <div class="nav__actions">
+        <button class="nav__theme" type="button" aria-label="Toggle night shift" data-i18n-attr="aria-label:nav.theme" data-cursor>
+          <svg class="nav__theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+          <svg class="nav__theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.4 6.4 0 0 0 10.5 10.5Z"/></svg>
+        </button>
         <div class="lang" role="group" aria-label="Language">
           <button class="lang__btn is-active" data-lang-set="en" type="button">EN</button>
           <span class="lang__sep" aria-hidden="true">/</span>
           <button class="lang__btn" data-lang-set="tr" type="button">TR</button>
         </div>
-        <a class="btn btn--pill" href="#contact" data-i18n="nav.cta">Request consultation</a>
+        <a class="btn btn--pill magnetic" href="#contact" data-cursor data-i18n="nav.cta">Request consultation</a>
         <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false">
           <span></span><span></span>
         </button>
