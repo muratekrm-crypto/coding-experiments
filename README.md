@@ -17,7 +17,7 @@ simply through animation rather than jargon.
   dissolving into plasma and reaching tissue; a breathing hero chamber; scroll
   reveals; a keyword marquee.
 - **The collection** — six chambers, each with a bespoke SVG illustration:
-  Vega H1, Sirius V1, Nova D2, Orion Q4, Orion Q4 XL, Olympos XL1.
+  Vega H1, Sirius V1, Nova D2, Orion Q4, Orion Q4 XL, Olympos X12.
 - **Accessible & responsive** — semantic HTML, keyboard-friendly, honours
   `prefers-reduced-motion`, and adapts from wide desktop to mobile.
 - **Self-contained** — no build step, no external requests, no frameworks.
