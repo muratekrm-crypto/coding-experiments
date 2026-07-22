@@ -61,42 +61,17 @@
         </div>
 
         <div class="hero__visual reveal" aria-hidden="true">
-          <!-- Animated chamber + oxygen field -->
-          <svg class="chamber-hero" viewBox="0 0 520 520" fill="none">
-            <defs>
-              <radialGradient id="glassG" cx="38%" cy="30%" r="75%">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
-                <stop offset="45%" stop-color="#dfeaf0" stop-opacity="0.35"/>
-                <stop offset="100%" stop-color="#0e2a33" stop-opacity="0.12"/>
-              </radialGradient>
-              <linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#c9a56a"/>
-                <stop offset="100%" stop-color="#e9d6ae"/>
-              </linearGradient>
-              <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
-            </defs>
-            <circle class="halo" cx="260" cy="260" r="210" stroke="url(#ringG)" stroke-width="1" opacity="0.5"/>
-            <circle class="halo halo--2" cx="260" cy="260" r="170" stroke="url(#ringG)" stroke-width="1" opacity="0.35"/>
-            <!-- capsule -->
-            <g class="capsule">
-              <rect x="120" y="196" width="280" height="128" rx="64" fill="url(#glassG)" stroke="#9fb4bb" stroke-width="1.3"/>
-              <rect x="120" y="196" width="280" height="128" rx="64" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="0.6"/>
-              <ellipse cx="182" cy="260" rx="34" ry="52" fill="#ffffff" opacity="0.16"/>
-              <circle cx="366" cy="260" r="30" fill="none" stroke="url(#ringG)" stroke-width="2"/>
-              <circle cx="366" cy="260" r="30" fill="none" stroke="url(#ringG)" stroke-width="6" stroke-dasharray="4 190" class="gauge"/>
-            </g>
-            <!-- oxygen molecules -->
-            <g class="o2-field">
-              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
-              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
-              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
-              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
-              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
-              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
-              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
-              <g class="o2"><circle r="5.5"/><circle r="5.5" cx="11"/></g>
-            </g>
-          </svg>
+          <div class="hero__stage">
+            <span class="hero__ring"></span>
+            <img class="hero__product" src="assets/img/photo-nova.png" alt="" fetchpriority="high"/>
+            <svg class="hero__o2" viewBox="0 0 440 440" fill="none">
+              <g class="o2" style="--x1:70px;--x2:40px;--d:7s;--delay:0s"><circle r="6"/><circle cx="12" r="6"/></g>
+              <g class="o2" style="--x1:150px;--x2:180px;--d:9s;--delay:1.2s"><circle r="6"/><circle cx="12" r="6"/></g>
+              <g class="o2" style="--x1:300px;--x2:270px;--d:8s;--delay:2.4s"><circle r="6"/><circle cx="12" r="6"/></g>
+              <g class="o2" style="--x1:380px;--x2:410px;--d:10s;--delay:3.2s"><circle r="6"/><circle cx="12" r="6"/></g>
+              <g class="o2" style="--x1:225px;--x2:210px;--d:8.5s;--delay:4.4s"><circle r="6"/><circle cx="12" r="6"/></g>
+            </svg>
+          </div>
         </div>
       </div>
 
@@ -351,7 +326,7 @@
         <div class="models__grid">
           <!-- Vega H1 -->
           <article class="model reveal">
-            <div class="model__media"><img src="assets/img/model-vega.svg" alt="Aurenqia Vega H1" loading="lazy"/></div>
+            <div class="model__media"><img src="assets/img/photo-vega.png" alt="Aurenqia Vega H1" loading="lazy"/></div>
             <div class="model__body">
               <div class="model__row"><h3>Vega H1</h3><span class="model__cap"><b>1</b><i data-i18n="models.user">user</i></span></div>
               <p class="model__tag" data-i18n="models.vega.tag">Single · Standard</p>
@@ -360,7 +335,7 @@
           </article>
           <!-- Sirius V1 -->
           <article class="model reveal">
-            <div class="model__media"><img src="assets/img/model-sirius.svg" alt="Aurenqia Sirius V1" loading="lazy"/></div>
+            <div class="model__media"><img src="assets/img/photo-sirius.png" alt="Aurenqia Sirius V1" loading="lazy"/></div>
             <div class="model__body">
               <div class="model__row"><h3>Sirius V1</h3><span class="model__cap"><b>1</b><i data-i18n="models.user">user</i></span></div>
               <p class="model__tag" data-i18n="models.sirius.tag">Single · Premium</p>
@@ -369,7 +344,7 @@
           </article>
           <!-- Nova D2 -->
           <article class="model reveal">
-            <div class="model__media"><img src="assets/img/model-nova.svg" alt="Aurenqia Nova D2" loading="lazy"/></div>
+            <div class="model__media"><img src="assets/img/photo-nova.png" alt="Aurenqia Nova D2" loading="lazy"/></div>
             <div class="model__body">
               <div class="model__row"><h3>Nova D2</h3><span class="model__cap"><b>2</b><i data-i18n="models.users">users</i></span></div>
               <p class="model__tag" data-i18n="models.nova.tag">Double</p>
@@ -378,7 +353,7 @@
           </article>
           <!-- Orion Q4 -->
           <article class="model reveal">
-            <div class="model__media"><img src="assets/img/model-orion.svg" alt="Aurenqia Orion Q4" loading="lazy"/></div>
+            <div class="model__media"><img src="assets/img/photo-orion.png" alt="Aurenqia Orion Q4" loading="lazy"/></div>
             <div class="model__body">
               <div class="model__row"><h3>Orion Q4</h3><span class="model__cap"><b>4</b><i data-i18n="models.users">users</i></span></div>
               <p class="model__tag" data-i18n="models.orion.tag">Quad</p>
@@ -387,7 +362,7 @@
           </article>
           <!-- Orion Q4 XL -->
           <article class="model reveal">
-            <div class="model__media"><img src="assets/img/model-orion-xl.svg" alt="Aurenqia Orion Q4 XL" loading="lazy"/></div>
+            <div class="model__media"><img src="assets/img/photo-orion.png" alt="Aurenqia Orion Q4 XL" loading="lazy"/></div>
             <div class="model__body">
               <div class="model__row"><h3>Orion Q4 XL</h3><span class="model__cap"><b>4</b><i data-i18n="models.users">users</i></span></div>
               <p class="model__tag" data-i18n="models.orionxl.tag">Quad · Extended volume</p>
@@ -396,7 +371,7 @@
           </article>
           <!-- Olympos XL1 -->
           <article class="model model--wide reveal">
-            <div class="model__media"><img src="assets/img/model-olympos.svg" alt="Aurenqia Olympos XL1" loading="lazy"/></div>
+            <div class="model__media"><img src="assets/img/photo-olympos.png" alt="Aurenqia Olympos XL1" loading="lazy"/></div>
             <div class="model__body">
               <div class="model__row"><h3>Olympos XL1</h3><span class="model__cap"><b>12</b><i data-i18n="models.users">users</i></span></div>
               <p class="model__tag" data-i18n="models.olympos.tag">Multi · Walk-in</p>

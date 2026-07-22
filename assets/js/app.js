@@ -11,8 +11,11 @@
   const T = window.TRANSLATIONS || {};
 
   /* ---------- i18n ---------- */
+  function safeGet() { try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; } }
+  function safeSet(v) { try { localStorage.setItem(STORE_KEY, v); } catch (e) { /* sandboxed */ } }
+
   function detectLang() {
-    const saved = localStorage.getItem(STORE_KEY);
+    const saved = safeGet();
     if (saved && SUPPORTED.includes(saved)) return saved;
     const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
     return SUPPORTED.includes(nav) ? nav : "en";
@@ -38,7 +41,7 @@
 
     D.documentElement.setAttribute("lang", lang);
     D.documentElement.setAttribute("data-lang", lang);
-    localStorage.setItem(STORE_KEY, lang);
+    safeSet(lang);
 
     D.querySelectorAll("[data-lang-set]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.getAttribute("data-lang-set") === lang);
