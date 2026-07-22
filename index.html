@@ -325,57 +325,63 @@
 
         <div class="models__grid">
           <!-- Vega H1 -->
-          <article class="model reveal">
+          <article class="model reveal" data-model="vega" role="button" tabindex="0" aria-haspopup="dialog">
             <div class="model__media"><img src="assets/img/photo-vega.png" alt="Aurenqia Vega H1" loading="lazy"/></div>
             <div class="model__body">
               <div class="model__row"><h3>Vega H1</h3><span class="model__cap"><b>1</b><i data-i18n="models.user">user</i></span></div>
               <p class="model__tag" data-i18n="models.vega.tag">Single · Standard</p>
               <p class="model__desc" data-i18n="models.vega.d">A compact lie-down system. Privacy and calm rest are at the heart of the experience.</p>
+              <span class="model__more" data-i18n="models.details">View details</span>
             </div>
           </article>
           <!-- Sirius V1 -->
-          <article class="model reveal">
+          <article class="model reveal" data-model="sirius" role="button" tabindex="0" aria-haspopup="dialog">
             <div class="model__media"><img src="assets/img/photo-sirius.png" alt="Aurenqia Sirius V1" loading="lazy"/></div>
             <div class="model__body">
               <div class="model__row"><h3>Sirius V1</h3><span class="model__cap"><b>1</b><i data-i18n="models.user">user</i></span></div>
               <p class="model__tag" data-i18n="models.sirius.tag">Single · Premium</p>
               <p class="model__desc" data-i18n="models.sirius.d">A seated, spacious single experience. Suited to premium rooms and comfort-led use.</p>
+              <span class="model__more" data-i18n="models.details">View details</span>
             </div>
           </article>
           <!-- Nova D2 -->
-          <article class="model reveal">
+          <article class="model reveal" data-model="nova" role="button" tabindex="0" aria-haspopup="dialog">
             <div class="model__media"><img src="assets/img/photo-nova.png" alt="Aurenqia Nova D2" loading="lazy"/></div>
             <div class="model__body">
               <div class="model__row"><h3>Nova D2</h3><span class="model__cap"><b>2</b><i data-i18n="models.users">users</i></span></div>
               <p class="model__tag" data-i18n="models.nova.tag">Double</p>
               <p class="model__desc" data-i18n="models.nova.d">Two people in the same session, with standard or double-glazed glass options.</p>
+              <span class="model__more" data-i18n="models.details">View details</span>
             </div>
           </article>
           <!-- Orion Q4 -->
-          <article class="model reveal">
+          <article class="model reveal" data-model="orion" role="button" tabindex="0" aria-haspopup="dialog">
             <div class="model__media"><img src="assets/img/photo-orion.png" alt="Aurenqia Orion Q4" loading="lazy"/></div>
             <div class="model__body">
               <div class="model__row"><h3>Orion Q4</h3><span class="model__cap"><b>4</b><i data-i18n="models.users">users</i></span></div>
               <p class="model__tag" data-i18n="models.orion.tag">Quad</p>
               <p class="model__desc" data-i18n="models.orion.d">A four-person system delivering higher daily user capacity for busy environments.</p>
+              <span class="model__more" data-i18n="models.details">View details</span>
             </div>
           </article>
           <!-- Orion Q4 XL -->
-          <article class="model reveal">
+          <article class="model reveal" data-model="orionxl" role="button" tabindex="0" aria-haspopup="dialog">
             <div class="model__media"><img src="assets/img/photo-orion.png" alt="Aurenqia Orion Q4 XL" loading="lazy"/></div>
             <div class="model__body">
               <div class="model__row"><h3>Orion Q4 XL</h3><span class="model__cap"><b>4</b><i data-i18n="models.users">users</i></span></div>
               <p class="model__tag" data-i18n="models.orionxl.tag">Quad · Extended volume</p>
               <p class="model__desc" data-i18n="models.orionxl.d">The generously proportioned Orion — extra interior volume for maximum comfort at capacity.</p>
+              <span class="model__more" data-i18n="models.details">View details</span>
             </div>
           </article>
           <!-- Olympos X12 -->
-          <article class="model model--wide reveal">
+          <article class="model model--wide reveal" data-model="olympos" role="button" tabindex="0" aria-haspopup="dialog">
             <div class="model__media"><img src="assets/img/photo-olympos.png" alt="Aurenqia Olympos X12" loading="lazy"/></div>
             <div class="model__body">
               <div class="model__row"><h3>Olympos X12</h3><span class="model__cap"><b>12</b><i data-i18n="models.users">users</i></span></div>
               <p class="model__tag" data-i18n="models.olympos.tag">Multi · Walk-in</p>
               <p class="model__desc" data-i18n="models.olympos.d">A walk-in suite for institutional projects that demand high capacity — designed for large centres and corporate facilities.</p>
+              <span class="model__more" data-i18n="models.details">View details</span>
             </div>
           </article>
         </div>
@@ -519,6 +525,33 @@
       <span class="footer__made" data-i18n="footer.made">Designed with care · Oxygen · Pressure · Tissue support</span>
     </div>
   </footer>
+
+  <!-- ============ MODEL DETAIL MODAL ============ -->
+  <div class="modal" id="modelModal" aria-hidden="true">
+    <div class="modal__scrim" data-close></div>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <button class="modal__close" type="button" data-close aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      <div class="modal__media"><img id="mImg" src="" alt="" /></div>
+      <div class="modal__body">
+        <p class="modal__tag" id="mTag"></p>
+        <div class="modal__head">
+          <h3 class="modal__title" id="mTitle"></h3>
+          <span class="model__cap"><b id="mCapNum"></b><i id="mCapUnit"></i></span>
+        </div>
+        <p class="modal__desc" id="mDesc"></p>
+        <div class="modal__section">
+          <h4 id="mGlanceLabel"></h4>
+          <dl class="modal__glance" id="mGlance"></dl>
+        </div>
+        <div class="modal__section">
+          <h4 id="mIdealLabel"></h4>
+          <ul class="modal__ideal" id="mIdeal"></ul>
+        </div>
+        <p class="modal__note" id="mNote"></p>
+        <a class="btn btn--solid btn--full" id="mCta" href="#contact"></a>
+      </div>
+    </div>
+  </div>
 
   <!-- ============ ICON SPRITE ============ -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">

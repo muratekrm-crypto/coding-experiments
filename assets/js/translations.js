@@ -131,6 +131,7 @@ window.TRANSLATIONS = {
     "models.orionxl.d": "The generously proportioned Orion — extra interior volume for maximum comfort at capacity.",
     "models.olympos.tag": "Multi · Walk-in",
     "models.olympos.d": "A walk-in suite for institutional projects that demand high capacity — designed for large centres and corporate facilities.",
+    "models.details": "View details",
     "models.note.tag": "Choosing a model",
     "models.note.d": "User count, daily session target, footprint, accessibility and service model are considered together. A site survey is recommended before installation.",
 
@@ -312,6 +313,7 @@ window.TRANSLATIONS = {
     "models.orionxl.d": "Orion'un geniş hacimli versiyonu — kapasitede maksimum konfor için ekstra iç hacim.",
     "models.olympos.tag": "Çoklu · Walk-in",
     "models.olympos.d": "Yüksek kapasite gerektiren kurumsal projeler için walk-in suite — büyük merkezler ve kurumsal tesisler için tasarlanmıştır.",
+    "models.details": "Detayları görün",
     "models.note.tag": "Model seçimi",
     "models.note.d": "Kullanıcı sayısı, günlük hedef seans adedi, yerleşim alanı, erişilebilirlik ve hizmet modeli birlikte değerlendirilir. Kurulumdan önce saha keşfi önerilir.",
 
@@ -364,5 +366,83 @@ window.TRANSLATIONS = {
     "footer.disclaimer": "Bu site yalnızca genel bilgilendirme amaçlıdır; tanı, tedavi, reçete veya kişisel tıbbi tavsiye değildir. Sağlık sorunu olan kullanıcılar seans öncesinde hekime danışmalıdır. Araştırma sonuçları her kullanıcıda aynı sonucun oluşacağını garanti etmez.",
     "footer.rights": "© 2026 Aurenqia. Tüm hakları saklıdır.",
     "footer.made": "Özenle tasarlandı · Oksijen · Basınç · Doku desteği"
+  }
+};
+
+/* =========================================================
+   Model detail content (adapted from the Aurenqia guide).
+   Rendered into the detail modal; images are read from the card.
+   ========================================================= */
+window.MODEL_DETAILS = {
+  order: ["vega", "sirius", "nova", "orion", "orionxl", "olympos"],
+  labels: {
+    en: {
+      glance: "At a glance", capacity: "Capacity", format: "Format", config: "Configuration",
+      setting: "Ideal setting", ideal: "Best suited for", user: "user", users: "users",
+      note: "Detailed technical specifications — dimensions, working pressure, materials and power — are prepared per project and shared on request. A site survey is recommended before installation.",
+      cta: "Request a consultation"
+    },
+    tr: {
+      glance: "Özet", capacity: "Kapasite", format: "Format", config: "Konfigürasyon",
+      setting: "Uygun ortam", ideal: "Şunlar için ideal", user: "kullanıcı", users: "kullanıcı",
+      note: "Detaylı teknik özellikler — ölçüler, çalışma basıncı, malzeme ve güç — her proje için hazırlanır ve talep üzerine paylaşılır. Kurulumdan önce saha keşfi önerilir.",
+      cta: "Danışmanlık talep edin"
+    }
+  },
+  items: {
+    vega: {
+      cap: 1,
+      en: { name: "Vega H1", tag: "Single · Standard", format: "Lie-down", config: "Standard", setting: "Home & personal wellness",
+        desc: "A compact, lie-down single-person chamber. Vega H1 places privacy and calm rest at the centre of the experience — an accessible way into personal hyperbaric sessions.",
+        ideal: ["Personal, at-home wellness routines", "First-time users who value privacy", "Calm, restful single sessions"] },
+      tr: { name: "Vega H1", tag: "Tek kişilik · Standart", format: "Uzanarak", config: "Standart", setting: "Ev & kişisel wellness",
+        desc: "Uzanarak kullanılan kompakt, tek kişilik kabin. Vega H1, mahremiyeti ve sakin dinlenmeyi deneyimin merkezine koyar — kişisel hiperbarik seanslara erişilebilir bir giriş.",
+        ideal: ["Kişisel, evde wellness rutinleri", "Mahremiyete önem veren yeni kullanıcılar", "Sakin, dinlendirici tek kişilik seanslar"] }
+    },
+    sirius: {
+      cap: 1,
+      en: { name: "Sirius V1", tag: "Single · Premium", format: "Seated", config: "Premium", setting: "Premium spa & wellness rooms",
+        desc: "A seated, spacious single-person experience. Sirius V1 is made for premium rooms and comfort-led use, pairing a relaxed upright position with a refined cabin.",
+        ideal: ["Premium spa and wellness rooms", "Comfort-focused single sessions", "Guests who prefer an upright, seated position"] },
+      tr: { name: "Sirius V1", tag: "Tek kişilik · Premium", format: "Koltuklu", config: "Premium", setting: "Premium spa & wellness odaları",
+        desc: "Koltuklu ve ferah tek kişilik deneyim. Sirius V1, premium odalar ve konfor odaklı kullanım için tasarlanmıştır; rahat, dik oturuşu zarif bir kabinle buluşturur.",
+        ideal: ["Premium spa ve wellness odaları", "Konfor odaklı tek kişilik seanslar", "Dik, koltuklu pozisyonu tercih eden misafirler"] }
+    },
+    nova: {
+      cap: 2,
+      en: { name: "Nova D2", tag: "Double", format: "Seated · 2 places", config: "Standard or double-glazed glass", setting: "Clinics & wellness centres",
+        desc: "A two-person chamber for shared sessions. Nova D2 lets two users take a session together, with standard or double-glazed glass options for added comfort.",
+        ideal: ["Couples or companions together", "Clinics and wellness centres", "Shared, social sessions"] },
+      tr: { name: "Nova D2", tag: "Çift kişilik", format: "Koltuklu · 2 kişilik", config: "Standart veya çift cam", setting: "Klinik & wellness merkezleri",
+        desc: "İki kişilik, paylaşımlı seanslar için kabin. Nova D2, iki kullanıcının aynı seansta yer almasını sağlar; standart veya çift cam seçenekleriyle ek konfor sunar.",
+        ideal: ["Birlikte çiftler veya yakınlar", "Klinik ve wellness merkezleri", "Paylaşımlı, sosyal seanslar"] }
+    },
+    orion: {
+      cap: 4,
+      en: { name: "Orion Q4", tag: "Quad", format: "Seated · 4 places", config: "Quad", setting: "Busy wellness & clinical centres",
+        desc: "A four-person system for higher daily throughput. Orion Q4 delivers greater daily user capacity for busy wellness and clinical environments.",
+        ideal: ["Busy wellness and spa centres", "Clinics with steady demand", "Group sessions"] },
+      tr: { name: "Orion Q4", tag: "Dört kişilik", format: "Koltuklu · 4 kişilik", config: "Dört kişilik", setting: "Yoğun wellness & klinik merkezleri",
+        desc: "Daha yüksek günlük kapasite için dört kişilik sistem. Orion Q4, yoğun wellness ve klinik ortamlarında daha fazla günlük kullanıcı kapasitesi sağlar.",
+        ideal: ["Yoğun wellness ve spa merkezleri", "Sürekli talep gören klinikler", "Grup seansları"] }
+    },
+    orionxl: {
+      cap: 4,
+      en: { name: "Orion Q4 XL", tag: "Quad · Extended volume", format: "Seated · 4 places", config: "Quad — extended volume", setting: "Premium high-capacity centres",
+        desc: "The generously proportioned Orion. Q4 XL adds extra interior volume for maximum comfort at full four-person capacity.",
+        ideal: ["Premium centres prioritising comfort", "High-capacity group sessions", "Facilities with room to showcase"] },
+      tr: { name: "Orion Q4 XL", tag: "Dört kişilik · Geniş hacim", format: "Koltuklu · 4 kişilik", config: "Dört kişilik — geniş hacim", setting: "Premium yüksek kapasiteli merkezler",
+        desc: "Orion'un geniş hacimli versiyonu. Q4 XL, dört kişilik tam kapasitede maksimum konfor için ekstra iç hacim ekler.",
+        ideal: ["Konforu önceleyen premium merkezler", "Yüksek kapasiteli grup seansları", "Sergilemeye alanı olan tesisler"] }
+    },
+    olympos: {
+      cap: 12,
+      en: { name: "Olympos X12", tag: "Multi · Walk-in", format: "Walk-in", config: "Multi · up to 12", setting: "Hotels, sports & longevity centres",
+        desc: "A walk-in suite for institutional projects. Olympos X12 is built for high-capacity settings — a multi-person chamber you enter and move within, designed for large centres and corporate facilities.",
+        ideal: ["Hotels and resorts", "Sports and longevity centres", "Corporate wellness facilities"] },
+      tr: { name: "Olympos X12", tag: "Çoklu · Walk-in", format: "Walk-in / içine girilebilir", config: "Çoklu · 12 kişiye kadar", setting: "Otel, spor & longevity merkezleri",
+        desc: "Kurumsal projeler için walk-in suite. Olympos X12 yüksek kapasiteli ortamlar için üretilir — içine girilip hareket edilebilen, büyük merkezler ve kurumsal tesisler için tasarlanmış çok kişilik bir kabin.",
+        ideal: ["Otel ve tatil köyleri", "Spor ve longevity merkezleri", "Kurumsal wellness tesisleri"] }
+    }
   }
 };

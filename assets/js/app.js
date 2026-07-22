@@ -169,6 +169,79 @@
     });
   }
 
-  /* ---------- Year in footer (keeps © current) ---------- */
-  // Static 2026 in copy; no dynamic date needed in this build.
+  /* ---------- Model detail modal ---------- */
+  const MD = window.MODEL_DETAILS;
+  const modal = D.getElementById("modelModal");
+  if (modal && MD) {
+    const gid = (id) => D.getElementById(id);
+    let currentKey = null, lastFocus = null;
+    const curLang = () => D.documentElement.getAttribute("data-lang") || "en";
+    const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+    const row = (k, v) => "<div><dt>" + esc(k) + "</dt><dd>" + esc(v) + "</dd></div>";
+
+    function renderModal(key, lang) {
+      const item = MD.items[key]; if (!item) return;
+      const L = MD.labels[lang] || MD.labels.en;
+      const c = item[lang] || item.en;
+      const unit = item.cap === 1 ? L.user : L.users;
+      gid("mTag").textContent = c.tag;
+      gid("mTitle").textContent = c.name;
+      gid("mCapNum").textContent = item.cap;
+      gid("mCapUnit").textContent = unit;
+      gid("mDesc").textContent = c.desc;
+      gid("mGlanceLabel").textContent = L.glance;
+      gid("mGlance").innerHTML = row(L.capacity, item.cap + " " + unit) + row(L.format, c.format) + row(L.config, c.config) + row(L.setting, c.setting);
+      gid("mIdealLabel").textContent = L.ideal;
+      gid("mIdeal").innerHTML = c.ideal.map((x) => "<li>" + esc(x) + "</li>").join("");
+      gid("mNote").textContent = L.note;
+      gid("mCta").textContent = L.cta;
+    }
+
+    function openModal(key, card) {
+      currentKey = key;
+      const cimg = card && card.querySelector(".model__media img");
+      const mImg = gid("mImg");
+      if (cimg) { mImg.src = cimg.currentSrc || cimg.src; mImg.alt = cimg.alt || ""; }
+      renderModal(key, curLang());
+      lastFocus = D.activeElement;
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      D.body.style.overflow = "hidden";
+      const cb = modal.querySelector(".modal__close");
+      if (cb) cb.focus();
+    }
+    function closeModal() {
+      if (!modal.classList.contains("is-open")) return;
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      D.body.style.overflow = "";
+      currentKey = null;
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    D.querySelectorAll(".model[data-model]").forEach((card) => {
+      const key = card.getAttribute("data-model");
+      card.addEventListener("click", () => openModal(key, card));
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal(key, card); }
+      });
+    });
+    modal.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", closeModal));
+    gid("mCta").addEventListener("click", closeModal);
+    D.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+    // keep focus inside the dialog
+    modal.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const f = modal.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])');
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && D.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && D.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+
+    // re-render open modal when the language changes
+    new MutationObserver(() => { if (currentKey) renderModal(currentKey, curLang()); })
+      .observe(D.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
+  }
 })();
