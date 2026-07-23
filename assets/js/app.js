@@ -20,6 +20,15 @@
     entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("is-in"); io.unobserve(e.target); } });
   }, { threshold:.14, rootMargin:"0px 0px -7% 0px" });
 
+  /* Media wipes reveal via an UNCLIPPED ancestor. A .rmedia element clips itself
+     to zero height (clip-path:inset(0 0 100%)), which also zeroes its own
+     IntersectionObserver ratio — so it can never cross a positive threshold to
+     trigger its own reveal (deadlock). Observing the parent, which keeps full
+     area, avoids that entirely. */
+  const ioMedia = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.querySelectorAll(".rmedia").forEach(m=> m.classList.add("is-in")); ioMedia.unobserve(e.target); } });
+  }, { threshold:.12, rootMargin:"0px 0px -6% 0px" });
+
   const HEAD_SEL = ".hero__title, .section__title, .chapter__name, .feels__title, .about__word";
   function splitHeadlines(){
     D.querySelectorAll(HEAD_SEL).forEach(el=>{
@@ -36,7 +45,12 @@
   }
   function initReveals(){
     D.querySelectorAll(".reveal").forEach(el=>{ if(!el.closest(".hero")) io.observe(el); });
-    D.querySelectorAll(".chapter__media, .feature__media, .mechanism__stage").forEach(el=>{ el.classList.add("rmedia"); io.observe(el); });
+    const mediaProxies = new Set();
+    D.querySelectorAll(".chapter__media, .feature__media, .mechanism__stage").forEach(el=>{
+      el.classList.add("rmedia");
+      mediaProxies.add(el.parentElement || el);          // parent keeps full area → reliable trigger
+    });
+    mediaProxies.forEach(px=> ioMedia.observe(px));
   }
 
   /* ---------- i18n ---------- */
