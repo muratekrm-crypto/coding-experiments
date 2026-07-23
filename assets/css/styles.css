@@ -43,24 +43,8 @@ button{ font:inherit; color:inherit; background:none; border:none; cursor:pointe
 :focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
 
 /* ---------- custom cursor ---------- */
-/* Two-tone cursor (light core + dark hairline halo) — NO mix-blend-mode.
-   difference-blending turned the cursor mid-grey (invisible) over any ~50%
-   luminance backdrop, e.g. the hero photo behind the nav near the round
-   night-shift button. A light-core/dark-halo pair stays legible on ANY
-   background: over dark the white core reads, over light the dark halo reads,
-   over mid-tones both edges contrast. */
-.cursor{ position:fixed; inset:0; z-index:9000; pointer-events:none; display:none; }
-body.has-cursor{ cursor:none; } body.has-cursor a,body.has-cursor button{ cursor:none; }
-.cursor__dot{ position:fixed; top:0; left:0; width:7px; height:7px; border-radius:50%; background:#fff;
-  box-shadow:0 0 0 1.5px rgba(0,0,0,.5), 0 1px 4px rgba(0,0,0,.4); transform:translate(-50%,-50%);
-  transition:width .3s var(--ease), height .3s var(--ease); }
-.cursor__ring{ position:fixed; top:0; left:0; width:38px; height:38px; border:1.5px solid rgba(255,255,255,.9); border-radius:50%;
-  box-shadow:0 0 0 1px rgba(0,0,0,.3), inset 0 0 0 1px rgba(0,0,0,.2);
-  transform:translate(-50%,-50%); transition:width .35s var(--ease), height .35s var(--ease), opacity .35s, border-color .35s; }
-.cursor.is-hover .cursor__ring{ width:64px; height:64px; border-color:#fff; }
-/* keep the precise dot visible on hover so the pointer never disappears over small UI
-   (e.g. the round night-shift button); grow it slightly as a "target lock" cue */
-.cursor.is-hover .cursor__dot{ width:11px; height:11px; }
+/* Custom cursor removed — the site uses the native OS pointer everywhere so it
+   is always visible, including over the small nav controls. */
 
 /* ---------- intro ---------- */
 .intro{ position:fixed; inset:0; z-index:8000; background:var(--paper); display:flex; flex-direction:column;
@@ -424,7 +408,7 @@ section[id],main[id]{ scroll-margin-top:96px; }
 @media (prefers-reduced-motion:reduce){
   .reveal,.rtext .w-i,.hero.is-ready .hero__media{ opacity:1 !important; transform:none !important; clip-path:none !important; transition:none !important; }
   .rmedia{ clip-path:none !important; } .hero__media{ clip-path:none !important; } .hero__img{ animation:none; transform:scale(1.05); }
-  .cursor{ display:none !important; } *{ animation-duration:.001s !important; animation-iteration-count:1 !important; }
+  *{ animation-duration:.001s !important; animation-iteration-count:1 !important; }
 }
 
 /* =========================================================
@@ -445,7 +429,6 @@ section[id],main[id]{ scroll-margin-top:96px; }
   .timeline{ grid-template-columns:1fr 1fr; gap:2.4rem 1.5rem; } .timeline::before{ display:none; }
   .chapter,.chapter:nth-child(even){ grid-template-columns:1fr; direction:ltr; gap:1.6rem; }
   .modal__panel{ grid-template-columns:1fr; max-height:92vh; } .modal__media{ min-height:240px; }
-  .cursor{ display:none !important; } body.has-cursor{ cursor:auto; }
 }
 @media (max-width:560px){
   .cards,.steps,.usecases__grid,.feels__grid,.timeline{ grid-template-columns:1fr; }

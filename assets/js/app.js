@@ -83,18 +83,13 @@
     menu.querySelectorAll("a[href]").forEach(a=> a.addEventListener("click", closeMenu));
   }
 
-  /* ---------- custom cursor ---------- */
-  const cursor = D.getElementById("cursor");
-  if(cursor && canHover && !reduce){
-    D.body.classList.add("has-cursor"); cursor.style.display = "block";
-    const dot = cursor.querySelector(".cursor__dot"), ring = cursor.querySelector(".cursor__ring");
-    let mx = innerWidth/2, my = innerHeight/2, rx = mx, ry = my;
-    window.addEventListener("mousemove", (e)=>{ mx = e.clientX; my = e.clientY; dot.style.transform = "translate("+mx+"px,"+my+"px) translate(-50%,-50%)"; }, { passive:true });
-    (function loop(){ rx += (mx-rx)*.18; ry += (my-ry)*.18; ring.style.transform = "translate("+rx.toFixed(1)+"px,"+ry.toFixed(1)+"px) translate(-50%,-50%)"; requestAnimationFrame(loop); })();
-    const HOVER = "a, button, [data-cursor], summary, .chapter, .field input, .field textarea";
-    D.addEventListener("mouseover", (e)=>{ if(e.target.closest(HOVER)) cursor.classList.add("is-hover"); });
-    D.addEventListener("mouseout", (e)=>{ if(e.target.closest(HOVER) && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(HOVER))) cursor.classList.remove("is-hover"); });
-  }
+  /* ---------- cursor ----------
+     The custom cursor (a dot + ring overlay that hid the native pointer) was
+     removed: over the nav's small controls it could read as low-contrast or
+     "transparent," and the reference brands (Apple, Mercedes) use the native
+     pointer anyway. We keep the standard OS cursor everywhere — it is always
+     visible. `has-cursor` is never added, so `#cursor` stays hidden and the
+     native pointer is never suppressed. */
 
   /* ---------- magnetic ---------- */
   if(canHover && !reduce){
