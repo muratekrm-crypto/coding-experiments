@@ -9,8 +9,9 @@ built around the Turkish car market with prices in Turkish lira.
 where you drive, how many people you carry, comfort vs. sportiness, acceleration,
 cabin quietness, fuel costs, hybrid/electric openness, parking, trunk space,
 seating height, tech, safety, and reliability. It then scores a built-in guide of
-39 cars on sale in Turkey (Fiat Egea, Renault Clio, Dacia Duster, Togg T10X/T10F,
-Toyota hybrids, BYD, Chery, and up to premium models) against your answers and
+46 cars on sale in Turkey (from the Fiat Egea, Renault Clio, Dacia Duster and
+Togg T10X/T10F through Toyota hybrids, BYD and Chery, up to Mercedes, BMW and
+Porsche models above 15 million TL) against your answers and
 shows a shortlist: your best match plus five more good fits, each with a match
 percentage and plain-language reasons why it suits you. Prices are approximate
 list ranges and shift with taxes and exchange rates — treat them as a guide.
