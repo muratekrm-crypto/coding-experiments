@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarMatch — Find the right car</title>
+<style>
+  :root {
+    --bg: #F7F6F4;
+    --card: #FFFFFF;
+    --ink: #161513;
+    --muted: #6F6D68;
+    --line: #E4E2DE;
+    --chip: #EFEEEB;
+    --shadow: 0 1px 2px rgba(22, 21, 19, 0.05), 0 8px 24px rgba(22, 21, 19, 0.06);
+    --serif: Georgia, "Times New Roman", "Iowan Old Style", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151413;
+      --card: #1E1D1B;
+      --ink: #F1EFEC;
+      --muted: #A3A099;
+      --line: #35332F;
+      --chip: #2A2926;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #F7F6F4;
+    --card: #FFFFFF;
+    --ink: #161513;
+    --muted: #6F6D68;
+    --line: #E4E2DE;
+    --chip: #EFEEEB;
+    --shadow: 0 1px 2px rgba(22, 21, 19, 0.05), 0 8px 24px rgba(22, 21, 19, 0.06);
+  }
+  :root[data-theme="dark"] {
+    --bg: #151413;
+    --card: #1E1D1B;
+    --ink: #F1EFEC;
+    --muted: #A3A099;
+    --line: #35332F;
+    --chip: #2A2926;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  .wrap { max-width: 680px; margin: 0 auto; padding: 24px 20px 48px; }
+
+  .top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 14px;
+  }
+  .wordmark {
+    font-family: var(--serif);
+    font-size: 22px;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    user-select: none;
+  }
+  .wordmark span { color: var(--muted); }
+  .step-count {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress {
+    height: 2px;
+    background: var(--line);
+    border-radius: 1px;
+    overflow: hidden;
+    margin-bottom: 36px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--ink);
+    transition: width 0.3s ease;
+  }
+
+  .fade-in { animation: rise 0.28s ease both; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fade-in { animation: none; }
+    .progress-fill { transition: none; }
+  }
+
+  /* ---------- Welcome ---------- */
+  .hero-kicker {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(34px, 6vw, 46px);
+    line-height: 1.12;
+    text-wrap: balance;
+    margin-bottom: 18px;
+  }
+  .lede {
+    color: var(--muted);
+    font-size: 17px;
+    max-width: 34em;
+    margin-bottom: 28px;
+  }
+  .hero-points {
+    list-style: none;
+    border-top: 1px solid var(--line);
+    margin-bottom: 32px;
+  }
+  .hero-points li {
+    display: flex;
+    gap: 14px;
+    padding: 13px 2px;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+  }
+  .hero-points .n {
+    font-family: var(--serif);
+    color: var(--muted);
+    min-width: 1.2em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-block;
+    font-family: var(--sans);
+    font-size: 16px;
+    padding: 14px 28px;
+    border-radius: 4px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+  }
+  .btn:focus-visible, .opt:focus-visible, .linklike:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .linklike {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+  .linklike:hover { color: var(--ink); }
+
+  /* ---------- Questions ---------- */
+  .q-title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(26px, 5vw, 32px);
+    line-height: 1.18;
+    text-wrap: balance;
+    margin-bottom: 8px;
+  }
+  .q-title:focus { outline: none; }
+  .q-sub { color: var(--muted); font-size: 15px; margin-bottom: 24px; max-width: 36em; }
+
+  .opts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 26px; }
+  .opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    text-align: left;
+    font-family: var(--sans);
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    padding: 15px 18px;
+    cursor: pointer;
+    color: var(--ink);
+    transition: border-color 0.12s ease, transform 0.12s ease;
+  }
+  .opt:hover { border-color: var(--ink); }
+  .opt:active { transform: scale(0.995); }
+  .opt .opt-label { font-size: 16px; }
+  .opt .opt-sub { display: block; font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+  .opt .tick {
+    visibility: hidden;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 13px;
+    line-height: 22px;
+    text-align: center;
+  }
+  .opt.selected { border-color: var(--ink); }
+  .opt.selected .tick { visibility: visible; }
+
+  /* ---------- Results ---------- */
+  .results-kicker {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .results-note {
+    background: var(--chip);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 22px;
+  }
+  .top-card {
+    background: var(--card);
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    padding: 26px 24px;
+    margin-bottom: 30px;
+  }
+  .match-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .pct {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+  }
+  .car-name {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(26px, 5vw, 34px);
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  .meter {
+    height: 4px;
+    background: var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .meter-fill { height: 100%; background: var(--ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip {
+    font-size: 13px;
+    background: var(--chip);
+    border-radius: 999px;
+    padding: 4px 12px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .blurb { color: var(--muted); font-size: 15px; margin-bottom: 16px; max-width: 38em; }
+  .why-h {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .why { list-style: none; }
+  .why li {
+    padding: 7px 0 7px 22px;
+    position: relative;
+    font-size: 15px;
+    border-top: 1px solid var(--line);
+  }
+  .why li::before { content: "—"; position: absolute; left: 0; color: var(--muted); }
+
+  .more-h {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+    margin-bottom: 34px;
+  }
+  .mini-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 20px 18px;
+  }
+  .mini-card .car-name { font-size: 21px; margin-bottom: 8px; }
+  .mini-card .pct { font-size: 17px; }
+  .mini-card .why li { font-size: 14px; padding: 6px 0 6px 20px; }
+
+  .foot {
+    color: var(--muted);
+    font-size: 12.5px;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <div class="wordmark" id="home" title="Start over">Car<span>Match</span></div>
+      <div class="step-count" id="stepCount"></div>
+    </div>
+    <div class="progress" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+  </header>
+  <main id="app"></main>
+  <footer class="foot">
+    Prices shown are typical new-car ranges in USD and vary by trim, options and region.
+    Always test-drive before you decide — this guide is a starting shortlist, not a final answer.
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------ */
+/*  Questions                                                          */
+/* ------------------------------------------------------------------ */
+
+var QUESTIONS = [
+  {
+    id: "budget",
+    title: "How much do you want to spend?",
+    sub: "A rough total for the car itself — we’ll match cars whose typical price fits.",
+    options: [
+      { label: "Under $20,000", value: [12000, 20000] },
+      { label: "$20,000 – $30,000", value: [20000, 30000] },
+      { label: "$30,000 – $45,000", value: [30000, 45000] },
+      { label: "$45,000 – $60,000", value: [45000, 60000] },
+      { label: "Over $60,000", value: [60000, 250000] }
+    ]
+  },
+  {
+    id: "use",
+    title: "Where will you drive it most?",
+    sub: "Different cars suit different roads.",
+    options: [
+      { label: "Mostly around town", sub: "Short trips, traffic, errands", value: "city" },
+      { label: "Mostly highway", sub: "Long trips at speed", value: "highway" },
+      { label: "A mix of both", value: "mixed" },
+      { label: "Rough roads or countryside", sub: "Dirt roads, snow, bad weather", value: "rough" }
+    ]
+  },
+  {
+    id: "people",
+    title: "How many people will usually be in the car?",
+    options: [
+      { label: "Mostly just me", value: 1 },
+      { label: "Me plus one", value: 2 },
+      { label: "Three to five", sub: "Small family, friends", value: 5 },
+      { label: "Six or more", sub: "Big family — needs a third row of seats", value: 7 }
+    ]
+  },
+  {
+    id: "character",
+    title: "What kind of drive do you prefer?",
+    options: [
+      { label: "Soft and comfortable", sub: "Smooth over bumps, relaxing", value: "comfort" },
+      { label: "A balance of both", value: "balanced" },
+      { label: "Sporty and fun", sub: "Sharp steering, feels alive", value: "sporty" }
+    ]
+  },
+  {
+    id: "speed",
+    title: "How much do you care about quick acceleration?",
+    sub: "How fast the car picks up speed when you press the pedal.",
+    options: [
+      { label: "Not at all", sub: "Getting there is enough", value: 0 },
+      { label: "A little", sub: "Enough power to overtake easily", value: 1 },
+      { label: "A lot", sub: "I want it to feel fast", value: 2 }
+    ]
+  },
+  {
+    id: "quiet",
+    title: "How quiet should the cabin be?",
+    sub: "The road, wind and engine noise you hear at highway speed.",
+    options: [
+      { label: "I’m not picky", value: 0 },
+      { label: "Reasonably quiet", value: 1 },
+      { label: "As hushed as possible", sub: "I want conversations at a whisper", value: 2 }
+    ]
+  },
+  {
+    id: "fuelcost",
+    title: "How important are low fuel or charging costs?",
+    options: [
+      { label: "Not a big deal", value: 0 },
+      { label: "Somewhat important", value: 1 },
+      { label: "Very important", sub: "I watch every fill-up", value: 2 }
+    ]
+  },
+  {
+    id: "fueltype",
+    title: "Would you consider a hybrid or electric car?",
+    sub: "Hybrids fuel up like any car but use less. Electric cars charge at home or at stations.",
+    options: [
+      { label: "Petrol or diesel only", sub: "Keep it familiar", value: "gas" },
+      { label: "A hybrid sounds good", value: "hybrid" },
+      { label: "I’d like to go electric", value: "ev" },
+      { label: "No preference", sub: "Whatever fits me best", value: "any" }
+    ]
+  },
+  {
+    id: "parking",
+    title: "What’s parking like where you live?",
+    options: [
+      { label: "Tight city parking", sub: "A smaller car would help", value: "tight" },
+      { label: "Average", value: "average" },
+      { label: "Space is no problem", sub: "Driveway or big parking lots", value: "easy" }
+    ]
+  },
+  {
+    id: "cargo",
+    title: "How much trunk space do you need?",
+    options: [
+      { label: "Just the groceries", value: 0 },
+      { label: "Weekend luggage now and then", value: 1 },
+      { label: "Loads of it", sub: "Strollers, sports gear, big trips", value: 2 }
+    ]
+  },
+  {
+    id: "seatpos",
+    title: "Do you like sitting up high, SUV-style?",
+    sub: "Some people love the tall view of the road; others prefer a lower seat.",
+    options: [
+      { label: "Yes, I like the high view", value: "high" },
+      { label: "No preference", value: "any" },
+      { label: "I prefer a lower, car-like feel", value: "low" }
+    ]
+  },
+  {
+    id: "tech",
+    title: "How much do you care about the latest tech?",
+    sub: "Big screens, phone mirroring, voice controls, driver aids.",
+    options: [
+      { label: "Keep it simple", sub: "Buttons I can understand", value: 0 },
+      { label: "Nice to have", value: 1 },
+      { label: "Very important", sub: "I want the modern stuff", value: 2 }
+    ]
+  },
+  {
+    id: "safety",
+    title: "How important are top safety ratings?",
+    options: [
+      { label: "Standard safety is fine", sub: "All new cars pass crash tests", value: 0 },
+      { label: "Important", value: 1 },
+      { label: "My top priority", value: 2 }
+    ]
+  },
+  {
+    id: "rel",
+    title: "How do you feel about maintenance and repairs?",
+    options: [
+      { label: "Must be rock-solid", sub: "Lowest chance of surprise bills", value: 2 },
+      { label: "Dependable, but character matters too", value: 1 },
+      { label: "I’ll trade some reliability for excitement", value: 0 }
+    ]
+  }
+];
+
+/* ------------------------------------------------------------------ */
+/*  Car guide                                                          */
+/*  Scores are 1 (poor) to 5 (excellent):                              */
+/*  c comfort, s speed, q quietness, e economy, sz size, cg cargo,     */
+/*  sf safety, te tech, rl reliability, hi seating height,             */
+/*  ru rough-road ability, ci ease in town                             */
+/* ------------------------------------------------------------------ */
+
+var CARS = [
+  { name: "Nissan Versa", type: "Sedan", fuel: "Petrol", price: [17000, 21000], seats: 5,
+    c: 2, s: 1, q: 2, e: 4, sz: 2, cg: 2, sf: 3, te: 2, rl: 4, hi: 1, ru: 1, ci: 4,
+    blurb: "The lowest-priced new car around — honest, frugal and easy to live with." },
+  { name: "Kia Soul", type: "Hatchback", fuel: "Petrol", price: [20000, 25000], seats: 5,
+    c: 3, s: 2, q: 2, e: 4, sz: 2, cg: 3, sf: 3, te: 3, rl: 4, hi: 3, ru: 1, ci: 5,
+    blurb: "Boxy and practical, with a surprisingly roomy cabin for the money." },
+  { name: "Chevrolet Trax", type: "SUV", fuel: "Petrol", price: [21000, 26000], seats: 5,
+    c: 3, s: 2, q: 2, e: 3, sz: 2, cg: 3, sf: 3, te: 4, rl: 3, hi: 3, ru: 1, ci: 4,
+    blurb: "A lot of SUV style and space for hatchback money." },
+  { name: "Toyota Corolla", type: "Sedan", fuel: "Petrol", price: [22000, 28000], seats: 5,
+    c: 3, s: 2, q: 3, e: 4, sz: 2, cg: 2, sf: 4, te: 3, rl: 5, hi: 1, ru: 1, ci: 4,
+    blurb: "The default sensible choice — cheap to run and nearly impossible to break." },
+  { name: "Hyundai Elantra", type: "Sedan", fuel: "Petrol", price: [22000, 29000], seats: 5,
+    c: 3, s: 2, q: 3, e: 4, sz: 2, cg: 3, sf: 4, te: 4, rl: 4, hi: 1, ru: 1, ci: 4,
+    blurb: "A lot of car and warranty for the money, with bold styling." },
+  { name: "Honda Civic", type: "Sedan", fuel: "Petrol", price: [24000, 32000], seats: 5,
+    c: 3, s: 3, q: 3, e: 4, sz: 2, cg: 3, sf: 4, te: 4, rl: 5, hi: 1, ru: 1, ci: 4,
+    blurb: "Polished, efficient and quietly good at everything." },
+  { name: "Mazda 3", type: "Hatchback", fuel: "Petrol", price: [24000, 32000], seats: 5,
+    c: 3, s: 3, q: 3, e: 3, sz: 2, cg: 2, sf: 4, te: 3, rl: 4, hi: 1, ru: 1, ci: 4,
+    blurb: "Feels a class more expensive inside, and genuinely fun on a winding road." },
+  { name: "Toyota Prius", type: "Hatchback", fuel: "Hybrid", price: [28000, 36000], seats: 5,
+    c: 3, s: 2, q: 3, e: 5, sz: 2, cg: 3, sf: 4, te: 4, rl: 5, hi: 1, ru: 1, ci: 4,
+    blurb: "Sips fuel like almost nothing else on sale, and looks sharp doing it." },
+  { name: "Volkswagen Golf GTI", type: "Hatchback", fuel: "Petrol", price: [33000, 41000], seats: 5,
+    c: 3, s: 4, q: 3, e: 3, sz: 2, cg: 3, sf: 4, te: 3, rl: 3, hi: 1, ru: 1, ci: 4,
+    blurb: "The classic do-it-all hot hatch — fast, practical and discreet." },
+  { name: "Toyota Camry", type: "Sedan", fuel: "Hybrid", price: [29000, 37000], seats: 5,
+    c: 4, s: 3, q: 4, e: 5, sz: 3, cg: 3, sf: 4, te: 4, rl: 5, hi: 1, ru: 1, ci: 3,
+    blurb: "Every Camry is now a hybrid — smooth, roomy and famously dependable." },
+  { name: "Honda Accord", type: "Sedan", fuel: "Hybrid", price: [29000, 39000], seats: 5,
+    c: 4, s: 3, q: 4, e: 4, sz: 3, cg: 4, sf: 4, te: 4, rl: 5, hi: 1, ru: 1, ci: 3,
+    blurb: "A big, refined family sedan that does everything well." },
+  { name: "Hyundai Sonata", type: "Sedan", fuel: "Petrol", price: [28000, 37000], seats: 5,
+    c: 4, s: 3, q: 3, e: 4, sz: 3, cg: 3, sf: 4, te: 4, rl: 4, hi: 1, ru: 1, ci: 3,
+    blurb: "A sleek family sedan with lots of equipment as standard." },
+  { name: "Mazda MX-5 Miata", type: "Sports car", fuel: "Petrol", price: [29000, 37000], seats: 2,
+    c: 2, s: 4, q: 1, e: 3, sz: 1, cg: 1, sf: 3, te: 2, rl: 4, hi: 1, ru: 1, ci: 4,
+    blurb: "A tiny two-seat convertible that exists purely for the joy of driving." },
+  { name: "Ford Mustang", type: "Sports car", fuel: "Petrol", price: [33000, 48000], seats: 4,
+    c: 2, s: 5, q: 2, e: 2, sz: 3, cg: 2, sf: 3, te: 3, rl: 3, hi: 1, ru: 1, ci: 2,
+    blurb: "Loud, fast and unmistakable — the definitive muscle car." },
+  { name: "Toyota RAV4", type: "SUV", fuel: "Hybrid", price: [30000, 40000], seats: 5,
+    c: 3, s: 3, q: 3, e: 4, sz: 3, cg: 4, sf: 4, te: 4, rl: 5, hi: 4, ru: 3, ci: 3,
+    blurb: "The world’s favourite family SUV — practical, efficient, dependable." },
+  { name: "Honda CR-V", type: "SUV", fuel: "Hybrid", price: [30000, 41000], seats: 5,
+    c: 4, s: 2, q: 3, e: 4, sz: 3, cg: 4, sf: 4, te: 4, rl: 5, hi: 4, ru: 2, ci: 3,
+    blurb: "Roomy, sensible and comfortable — a family default for good reason." },
+  { name: "Mazda CX-5", type: "SUV", fuel: "Petrol", price: [29000, 39000], seats: 5,
+    c: 4, s: 3, q: 4, e: 3, sz: 3, cg: 3, sf: 4, te: 3, rl: 4, hi: 3, ru: 2, ci: 3,
+    blurb: "The upscale-feeling SUV that doesn’t carry an upscale price." },
+  { name: "Hyundai Tucson", type: "SUV", fuel: "Petrol", price: [29000, 39000], seats: 5,
+    c: 4, s: 2, q: 3, e: 3, sz: 3, cg: 4, sf: 4, te: 4, rl: 4, hi: 4, ru: 2, ci: 3,
+    blurb: "Striking looks, a big cabin and a long warranty." },
+  { name: "Subaru Forester", type: "SUV", fuel: "Petrol", price: [28000, 38000], seats: 5,
+    c: 3, s: 2, q: 3, e: 3, sz: 3, cg: 4, sf: 5, te: 3, rl: 4, hi: 4, ru: 4, ci: 3,
+    blurb: "Standard all-wheel drive and superb visibility — built for bad weather." },
+  { name: "Subaru Outback", type: "Wagon", fuel: "Petrol", price: [30000, 42000], seats: 5,
+    c: 4, s: 2, q: 3, e: 3, sz: 4, cg: 4, sf: 5, te: 3, rl: 4, hi: 3, ru: 5, ci: 2,
+    blurb: "Half wagon, half SUV — shrugs off dirt roads and snow." },
+  { name: "Toyota Highlander", type: "SUV", fuel: "Hybrid", price: [41000, 53000], seats: 8,
+    c: 4, s: 3, q: 4, e: 4, sz: 4, cg: 4, sf: 4, te: 4, rl: 5, hi: 4, ru: 3, ci: 2,
+    blurb: "Three rows of seats with hybrid economy and Toyota dependability." },
+  { name: "Kia Telluride", type: "SUV", fuel: "Petrol", price: [37000, 53000], seats: 8,
+    c: 5, s: 3, q: 4, e: 2, sz: 5, cg: 5, sf: 4, te: 4, rl: 4, hi: 4, ru: 3, ci: 1,
+    blurb: "Feels like a luxury SUV without the luxury badge — huge inside." },
+  { name: "Honda Odyssey", type: "Minivan", fuel: "Petrol", price: [39000, 51000], seats: 8,
+    c: 5, s: 3, q: 4, e: 2, sz: 5, cg: 5, sf: 4, te: 4, rl: 5, hi: 3, ru: 1, ci: 1,
+    blurb: "Still the king of family haulers — sliding doors change your life." },
+  { name: "Toyota Sienna", type: "Minivan", fuel: "Hybrid", price: [40000, 56000], seats: 8,
+    c: 5, s: 2, q: 4, e: 4, sz: 5, cg: 5, sf: 4, te: 4, rl: 5, hi: 3, ru: 1, ci: 1,
+    blurb: "A hybrid minivan: eight seats with small-car fuel bills." },
+  { name: "Nissan Leaf", type: "Hatchback", fuel: "Electric", price: [29000, 37000], seats: 5,
+    c: 3, s: 3, q: 4, e: 5, sz: 2, cg: 2, sf: 3, te: 3, rl: 4, hi: 1, ru: 1, ci: 5,
+    blurb: "An affordable way into electric driving, best for shorter daily trips." },
+  { name: "Tesla Model 3", type: "Sedan", fuel: "Electric", price: [40000, 50000], seats: 5,
+    c: 3, s: 5, q: 4, e: 5, sz: 3, cg: 3, sf: 4, te: 5, rl: 3, hi: 1, ru: 1, ci: 3,
+    blurb: "Rapid, minimalist and packed with tech." },
+  { name: "Tesla Model Y", type: "SUV", fuel: "Electric", price: [45000, 55000], seats: 5,
+    c: 3, s: 5, q: 3, e: 5, sz: 3, cg: 4, sf: 4, te: 5, rl: 3, hi: 3, ru: 2, ci: 3,
+    blurb: "The Model 3 in family-SUV form — huge trunk, huge screen." },
+  { name: "Hyundai Ioniq 5", type: "SUV", fuel: "Electric", price: [43000, 56000], seats: 5,
+    c: 4, s: 4, q: 4, e: 5, sz: 3, cg: 4, sf: 4, te: 5, rl: 4, hi: 3, ru: 1, ci: 3,
+    blurb: "A retro-futurist EV with an airy, lounge-like cabin and very fast charging." },
+  { name: "BMW 3 Series", type: "Sedan", fuel: "Petrol", price: [45000, 58000], seats: 5,
+    c: 4, s: 4, q: 4, e: 3, sz: 3, cg: 3, sf: 4, te: 4, rl: 3, hi: 1, ru: 1, ci: 3,
+    blurb: "The benchmark sports sedan — sharp to drive, polished everywhere else." },
+  { name: "Mercedes-Benz C-Class", type: "Sedan", fuel: "Petrol", price: [48000, 60000], seats: 5,
+    c: 5, s: 3, q: 5, e: 3, sz: 3, cg: 3, sf: 4, te: 5, rl: 3, hi: 1, ru: 1, ci: 3,
+    blurb: "A small limousine — hushed, plush and beautifully finished." },
+  { name: "Lexus ES", type: "Sedan", fuel: "Hybrid", price: [43000, 55000], seats: 5,
+    c: 5, s: 2, q: 5, e: 4, sz: 3, cg: 3, sf: 4, te: 3, rl: 5, hi: 1, ru: 1, ci: 3,
+    blurb: "Whisper-quiet luxury with legendary reliability." },
+  { name: "Volvo XC60", type: "SUV", fuel: "Petrol", price: [48000, 62000], seats: 5,
+    c: 4, s: 3, q: 4, e: 3, sz: 3, cg: 4, sf: 5, te: 4, rl: 3, hi: 4, ru: 3, ci: 2,
+    blurb: "Scandinavian calm with class-leading safety." },
+  { name: "Lexus RX", type: "SUV", fuel: "Hybrid", price: [50000, 64000], seats: 5,
+    c: 5, s: 3, q: 5, e: 4, sz: 4, cg: 4, sf: 4, te: 4, rl: 5, hi: 4, ru: 2, ci: 2,
+    blurb: "The quiet, plush SUV that simply never goes wrong." },
+  { name: "Mercedes-Benz E-Class", type: "Sedan", fuel: "Petrol", price: [62000, 78000], seats: 5,
+    c: 5, s: 4, q: 5, e: 3, sz: 4, cg: 3, sf: 5, te: 5, rl: 3, hi: 1, ru: 1, ci: 2,
+    blurb: "Executive-class comfort with cutting-edge tech." },
+  { name: "BMW X5", type: "SUV", fuel: "Petrol", price: [66000, 82000], seats: 5,
+    c: 5, s: 4, q: 5, e: 2, sz: 4, cg: 4, sf: 4, te: 5, rl: 3, hi: 4, ru: 3, ci: 2,
+    blurb: "A big luxury SUV that’s genuinely good to drive." }
+];
+
+/* ------------------------------------------------------------------ */
+/*  Matching                                                           */
+/* ------------------------------------------------------------------ */
+
+function buildWeights(a) {
+  var W = {};
+  W.comfort = { comfort: 3, balanced: 2, sporty: 1 }[a.character] + (a.use === "highway" ? 0.5 : 0);
+  W.speed   = { comfort: 0.5, balanced: 1.5, sporty: 3 }[a.character] + [0, 0.75, 1.5][a.speed];
+  W.quiet   = [0.5, 1.5, 3][a.quiet] + (a.use === "highway" ? 0.5 : 0);
+  W.econ    = [0.5, 1.5, 3][a.fuelcost];
+  W.cargo   = [0.25, 1, 2.5][a.cargo];
+  W.safety  = [0.5, 1.5, 3][a.safety];
+  W.tech    = [0.25, 1, 2.5][a.tech];
+  W.rel     = [0.75, 1.5, 3][a.rel];
+  W.small   = { tight: 2, average: 0.75, easy: 0 }[a.parking];
+  W.high    = a.seatpos === "high" ? 2 : 0;
+  W.low     = a.seatpos === "low" ? 1.25 : 0;
+  W.city    = { city: 1.5, mixed: 0.5, highway: 0, rough: 0 }[a.use];
+  W.rugged  = a.use === "rough" ? 3.25 : 0;
+  return W;
+}
+
+function scoreCar(car, a, relax) {
+  relax = relax || {};
+  var bMin = a.budget[0], bMax = a.budget[1];
+  var stretch = relax.budget ? 1.35 : 1.08;
+  if (car.price[0] > bMax * stretch) return null;
+  if (!relax.seats && car.seats < a.people) return null;
+  if (a.fueltype === "gas" && car.fuel === "Electric") return null;
+
+  var W = buildWeights(a);
+  var score = 0, max = 0;
+  function add(w, v) {
+    if (w > 0) { score += w * Math.max(0, Math.min(1, v)); max += w; }
+  }
+  function n(x) { return (x - 1) / 4; }
+
+  add(W.comfort, n(car.c));
+  add(W.speed,   n(car.s));
+  add(W.quiet,   n(car.q));
+  add(W.econ,    n(car.e));
+  add(W.cargo,   n(car.cg));
+  add(W.safety,  n(car.sf));
+  add(W.tech,    n(car.te));
+  add(W.rel,     n(car.rl));
+  add(W.small,   n(6 - car.sz));
+  add(W.high,    n(car.hi));
+  add(W.low,     n(6 - car.hi));
+  add(W.city,    n(car.ci));
+  add(W.rugged,  n(car.ru));
+
+  var mid = (car.price[0] + car.price[1]) / 2;
+  var fit = 1;
+  if (mid < bMin) fit = Math.max(0.4, 1 - (bMin - mid) / bMin);
+  if (mid > bMax) fit = Math.max(0, 1 - (mid - bMax) / (bMax * 0.2));
+  add(2.5, fit);
+
+  if (a.fueltype === "hybrid") add(1.25, car.fuel === "Hybrid" ? 1 : (car.fuel === "Electric" ? 0.7 : 0.45));
+  if (a.fueltype === "ev")     add(2.5,  car.fuel === "Electric" ? 1 : (car.fuel === "Hybrid" ? 0.45 : 0.15));
+  if (a.fueltype === "gas")    add(0.5,  1);
+  if (relax.seats) add(2, car.seats >= a.people ? 1 : 0.2);
+
+  return {
+    car: car,
+    pct: Math.min(98, Math.round((score / max) * 100)),
+    reasons: buildReasons(car, W, a)
+  };
+}
+
+function buildReasons(car, W, a) {
+  var cands = [
+    [W.comfort, car.c >= 4, "Comfortable, relaxed ride"],
+    [W.speed, car.s >= 4, "Quick and genuinely fun to drive"],
+    [W.quiet, car.q >= 4, car.q >= 5 ? "One of the quietest cabins you can buy" : "Quiet cabin at speed"],
+    [W.econ, car.e >= 4, car.e >= 5 ? "Exceptionally low running costs" : "Low fuel bills"],
+    [W.cargo, car.cg >= 4, "Big trunk for luggage and gear"],
+    [W.safety, car.sf >= 4, car.sf >= 5 ? "Class-leading safety" : "Excellent safety ratings"],
+    [W.tech, car.te >= 4, "Modern tech: big screens, easy phone connection"],
+    [W.rel, car.rl >= 5, "Famously dependable, low maintenance"],
+    [W.small, car.sz <= 2, "Compact and easy to park"],
+    [W.high, car.hi >= 4, "High, commanding driving position"],
+    [W.low, car.hi <= 2, "Low, car-like driving feel"],
+    [W.city, car.ci >= 4, "Effortless in town traffic"],
+    [W.rugged, car.ru >= 4, "Copes with rough roads and bad weather"]
+  ];
+  var out = cands
+    .filter(function (x) { return x[1] && x[0] >= 0.75; })
+    .sort(function (x, y) { return y[0] - x[0]; })
+    .map(function (x) { return x[2]; });
+  if (a.people >= 6 && car.seats >= 7) out.unshift("Seats " + car.seats + " people");
+  if (!out.length) out.push("A well-rounded fit for your answers");
+  return out.slice(0, 3);
+}
+
+function getResults(a) {
+  var pool = CARS.map(function (c) { return scoreCar(c, a); }).filter(Boolean);
+  var relaxed = false;
+  if (!pool.length) {
+    pool = CARS.map(function (c) { return scoreCar(c, a, { budget: true }); }).filter(Boolean);
+    relaxed = true;
+  }
+  if (!pool.length) {
+    pool = CARS.map(function (c) { return scoreCar(c, a, { budget: true, seats: true }); }).filter(Boolean);
+    relaxed = true;
+  }
+  pool.sort(function (x, y) { return y.pct - x.pct; });
+  return { list: pool.slice(0, 6), relaxed: relaxed };
+}
+
+/* ------------------------------------------------------------------ */
+/*  UI                                                                 */
+/* ------------------------------------------------------------------ */
+
+var app = document.getElementById("app");
+var stepCount = document.getElementById("stepCount");
+var progressFill = document.getElementById("progressFill");
+var answers = {};
+var idx = 0;
+
+function money(v) { return "$" + v.toLocaleString("en-US"); }
+
+function setProgress(step) {
+  if (step === null) {
+    stepCount.textContent = "";
+    progressFill.style.width = "0%";
+  } else {
+    stepCount.textContent = "Question " + (step + 1) + " of " + QUESTIONS.length;
+    progressFill.style.width = (step / QUESTIONS.length) * 100 + "%";
+  }
+}
+
+function showWelcome() {
+  setProgress(null);
+  app.innerHTML =
+    '<section class="fade-in">' +
+      '<p class="hero-kicker">A guide for people who don’t speak car</p>' +
+      '<h1>Find the right car without learning the jargon.</h1>' +
+      '<p class="lede">Answer ' + QUESTIONS.length + " quick questions about your life, your roads and your budget. " +
+        "We’ll match you with the cars that actually fit — and explain why, in plain words.</p>" +
+      '<ul class="hero-points">' +
+        '<li><span class="n">1</span>Tell us what matters: comfort, price, quietness, space, speed.</li>' +
+        '<li><span class="n">2</span>We score ' + CARS.length + " well-known cars against your answers.</li>" +
+        '<li><span class="n">3</span>You get a shortlist with plain-language reasons.</li>' +
+      "</ul>" +
+      '<div class="btn-row">' +
+        '<button class="btn" id="startBtn">Start — about 2 minutes</button>' +
+      "</div>" +
+    "</section>";
+  document.getElementById("startBtn").addEventListener("click", function () {
+    idx = 0;
+    showQuestion();
+  });
+}
+
+function showQuestion() {
+  if (idx >= QUESTIONS.length) { showResults(); return; }
+  var q = QUESTIONS[idx];
+  setProgress(idx);
+
+  var html = '<section class="fade-in">';
+  html += '<h2 class="q-title" tabindex="-1" id="qTitle">' + q.title + "</h2>";
+  html += '<p class="q-sub">' + (q.sub || "") + "</p>";
+  html += '<div class="opts" role="group" aria-labelledby="qTitle">';
+  q.options.forEach(function (opt, i) {
+    var chosen = answers[q.id] === i;
+    html += '<button class="opt' + (chosen ? " selected" : "") + '" data-i="' + i + '">' +
+      "<span><span class=\"opt-label\">" + opt.label + "</span>" +
+      (opt.sub ? '<span class="opt-sub">' + opt.sub + "</span>" : "") + "</span>" +
+      '<span class="tick" aria-hidden="true">✓</span>' +
+      "</button>";
+  });
+  html += "</div>";
+  html += '<button class="linklike" id="backBtn">← ' + (idx === 0 ? "Back to start" : "Previous question") + "</button>";
+  html += "</section>";
+  app.innerHTML = html;
+
+  document.getElementById("qTitle").focus({ preventScroll: false });
+  window.scrollTo(0, 0);
+
+  Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (btn) {
+    btn.addEventListener("click", function () {
+      answers[q.id] = parseInt(btn.getAttribute("data-i"), 10);
+      Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b) { b.classList.remove("selected"); });
+      btn.classList.add("selected");
+      setTimeout(function () { idx += 1; showQuestion(); }, 180);
+    });
+  });
+  document.getElementById("backBtn").addEventListener("click", function () {
+    if (idx === 0) { showWelcome(); } else { idx -= 1; showQuestion(); }
+  });
+}
+
+function resolvedAnswers() {
+  var a = {};
+  QUESTIONS.forEach(function (q) { a[q.id] = q.options[answers[q.id]].value; });
+  return a;
+}
+
+function chipRow(car) {
+  return '<div class="chips">' +
+    '<span class="chip">' + car.type + "</span>" +
+    '<span class="chip">' + car.fuel + "</span>" +
+    '<span class="chip">' + car.seats + " seats</span>" +
+    '<span class="chip">' + money(car.price[0]) + " – " + money(car.price[1]) + "</span>" +
+    "</div>";
+}
+
+function whyList(reasons) {
+  return '<ul class="why">' + reasons.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ul>";
+}
+
+function showResults() {
+  setProgress(null);
+  stepCount.textContent = "Your results";
+  progressFill.style.width = "100%";
+
+  var res = getResults(resolvedAnswers());
+  var html = '<section class="fade-in">';
+
+  if (res.relaxed) {
+    html += '<div class="results-note">No car in our guide hits every one of your requirements exactly, ' +
+      "so some picks below stretch your budget or seating needs. The closest fits are first.</div>";
+  }
+
+  if (res.list.length) {
+    var top = res.list[0];
+    html += '<p class="results-kicker">Your best match</p>';
+    html += '<div class="top-card">' +
+      '<div class="match-line"><span class="badge">' + top.car.type + " · " + top.car.fuel + '</span>' +
+      '<span class="pct">' + top.pct + "% match</span></div>" +
+      '<div class="car-name">' + top.car.name + "</div>" +
+      '<div class="meter"><div class="meter-fill" style="width:' + top.pct + '%"></div></div>' +
+      chipRow(top.car) +
+      '<p class="blurb">' + top.car.blurb + "</p>" +
+      '<p class="why-h">Why it fits you</p>' + whyList(top.reasons) +
+      "</div>";
+
+    var rest = res.list.slice(1);
+    if (rest.length) {
+      html += '<h3 class="more-h">Also worth a look</h3><div class="grid">';
+      rest.forEach(function (r) {
+        html += '<div class="mini-card">' +
+          '<div class="match-line"><span class="badge">' + r.car.type + " · " + r.car.fuel + '</span>' +
+          '<span class="pct">' + r.pct + "%</span></div>" +
+          '<div class="car-name">' + r.car.name + "</div>" +
+          chipRow(r.car) +
+          whyList(r.reasons) +
+          "</div>";
+      });
+      html += "</div>";
+    }
+  }
+
+  html += '<div class="btn-row">' +
+    '<button class="btn" id="restartBtn">Start over</button>' +
+    '<button class="btn btn-ghost" id="editBtn">Change my answers</button>' +
+    "</div></section>";
+
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+  document.getElementById("restartBtn").addEventListener("click", function () {
+    answers = {}; idx = 0; showWelcome();
+  });
+  document.getElementById("editBtn").addEventListener("click", function () {
+    idx = 0; showQuestion();
+  });
+}
+
+document.getElementById("home").addEventListener("click", function () {
+  answers = {}; idx = 0; showWelcome();
+});
+
+showWelcome();
+</script>
+</body>
+</html>
