@@ -1,0 +1,288 @@
+import type { MallSide } from '../engine/types';
+
+/**
+ * Directory of Istanbul shopping malls covered by the app.
+ *
+ * The malls (names, districts, sides) are real. Floor counts approximate the
+ * real buildings, but the floor plans themselves are procedurally generated
+ * DEMO layouts — see `mallGenerator.ts`. Production replaces the generator
+ * with surveyed floor plans (e.g. IMDF) fed through the same `Mall` model.
+ */
+export type MallSize = 'S' | 'M' | 'L' | 'XL';
+
+export interface MallConfig {
+  id: string;
+  name: string;
+  district: string;
+  side: MallSide;
+  size: MallSize;
+  /** Floor levels, ascending (negative = basement). */
+  levels: number[];
+  blurb: string;
+}
+
+export const MALL_CONFIGS: MallConfig[] = [
+  // ── European side ────────────────────────────────────────────────
+  {
+    id: 'cevahir',
+    name: 'İstanbul Cevahir',
+    district: 'Şişli',
+    side: 'european',
+    size: 'XL',
+    levels: [-1, 0, 1, 2, 3],
+    blurb: 'One of the largest malls in Europe, right on the M2 metro line.',
+  },
+  {
+    id: 'istinye-park',
+    name: 'İstinyePark',
+    district: 'Sarıyer',
+    side: 'european',
+    size: 'XL',
+    levels: [-1, 0, 1, 2],
+    blurb: 'Upscale shopping with an open-air lifestyle section.',
+  },
+  {
+    id: 'zorlu',
+    name: 'Zorlu Center',
+    district: 'Beşiktaş',
+    side: 'european',
+    size: 'L',
+    levels: [-1, 0, 1, 2],
+    blurb: 'Luxury mall with the Zorlu PSM performance hall.',
+  },
+  {
+    id: 'kanyon',
+    name: 'Kanyon',
+    district: 'Levent',
+    side: 'european',
+    size: 'M',
+    levels: [-1, 0, 1, 2],
+    blurb: 'Iconic open-canyon architecture on Büyükdere Avenue.',
+  },
+  {
+    id: 'akmerkez',
+    name: 'Akmerkez',
+    district: 'Etiler',
+    side: 'european',
+    size: 'M',
+    levels: [0, 1, 2, 3],
+    blurb: 'Etiler classic, once voted the best mall in Europe.',
+  },
+  {
+    id: 'mall-of-istanbul',
+    name: 'Mall of İstanbul',
+    district: 'Başakşehir',
+    side: 'european',
+    size: 'XL',
+    levels: [-1, 0, 1, 2],
+    blurb: 'Mega mall with the MOİPARK indoor theme park.',
+  },
+  {
+    id: 'forum-istanbul',
+    name: 'Forum İstanbul',
+    district: 'Bayrampaşa',
+    side: 'european',
+    size: 'XL',
+    levels: [0, 1],
+    blurb: 'Home of the İstanbul Akvaryum and LEGOLAND Discovery Centre.',
+  },
+  {
+    id: 'marmara-forum',
+    name: 'Marmara Forum',
+    district: 'Bakırköy',
+    side: 'european',
+    size: 'L',
+    levels: [-1, 0, 1, 2],
+    blurb: 'Big family mall near the E-5 in Bakırköy.',
+  },
+  {
+    id: 'vadistanbul',
+    name: 'Vadistanbul',
+    district: 'Sarıyer',
+    side: 'european',
+    size: 'L',
+    levels: [-1, 0, 1, 2],
+    blurb: 'Valley development with a long open-air shopping street.',
+  },
+  {
+    id: 'citys-nisantasi',
+    name: "City's Nişantaşı",
+    district: 'Şişli',
+    side: 'european',
+    size: 'S',
+    levels: [-1, 0, 1, 2, 3],
+    blurb: 'Boutique vertical mall in the heart of Nişantaşı.',
+  },
+  {
+    id: 'historia',
+    name: 'Historia',
+    district: 'Fatih',
+    side: 'european',
+    size: 'M',
+    levels: [-1, 0, 1, 2],
+    blurb: 'Family mall overlooking the old city walls.',
+  },
+  {
+    id: 'metrocity',
+    name: 'Metrocity',
+    district: 'Levent',
+    side: 'european',
+    size: 'M',
+    levels: [-1, 0, 1, 2],
+    blurb: 'Connected directly to the Levent M2 metro station.',
+  },
+  {
+    id: 'capacity',
+    name: 'Capacity',
+    district: 'Bakırköy',
+    side: 'european',
+    size: 'L',
+    levels: [-1, 0, 1, 2],
+    blurb: 'Seaside-adjacent mall by the Bakırköy marina.',
+  },
+  {
+    id: 'marmara-park',
+    name: 'Marmara Park',
+    district: 'Esenyurt',
+    side: 'european',
+    size: 'L',
+    levels: [0, 1, 2],
+    blurb: 'Planet-themed mega mall on the E-5 in Esenyurt.',
+  },
+  {
+    id: 'venezia-mega-outlet',
+    name: 'Venezia Mega Outlet',
+    district: 'Gaziosmanpaşa',
+    side: 'european',
+    size: 'L',
+    levels: [0, 1, 2],
+    blurb: 'Venice-themed outlet with canals and gondolas.',
+  },
+  {
+    id: '212-istanbul',
+    name: '212 İstanbul Power Outlet',
+    district: 'Bağcılar',
+    side: 'european',
+    size: 'M',
+    levels: [0, 1, 2],
+    blurb: 'Outlet destination near the Basın Ekspres road.',
+  },
+  // ── Asian side ───────────────────────────────────────────────────
+  {
+    id: 'akasya',
+    name: 'Akasya',
+    district: 'Üsküdar',
+    side: 'asian',
+    size: 'L',
+    levels: [-1, 0, 1, 2, 3],
+    blurb: 'Acıbadem landmark with a huge KidZania play city.',
+  },
+  {
+    id: 'emaar-square',
+    name: 'Emaar Square Mall',
+    district: 'Üsküdar',
+    side: 'asian',
+    size: 'XL',
+    levels: [-2, -1, 0, 1, 2],
+    blurb: 'Luxury mall with an aquarium and underwater zoo.',
+  },
+  {
+    id: 'palladium',
+    name: 'Palladium',
+    district: 'Ataşehir',
+    side: 'asian',
+    size: 'M',
+    levels: [-1, 0, 1, 2, 3],
+    blurb: 'Ataşehir favourite with a distinctive glass dome.',
+  },
+  {
+    id: 'metropol-istanbul',
+    name: 'Metropol İstanbul',
+    district: 'Ataşehir',
+    side: 'asian',
+    size: 'L',
+    levels: [-1, 0, 1, 2],
+    blurb: 'At the foot of the tallest tower on the Asian side.',
+  },
+  {
+    id: 'hilltown',
+    name: 'Hilltown',
+    district: 'Küçükyalı',
+    side: 'asian',
+    size: 'L',
+    levels: [-1, 0, 1, 2],
+    blurb: 'Award-winning architecture above Küçükyalı marina.',
+  },
+  {
+    id: 'buyaka',
+    name: 'Buyaka',
+    district: 'Ümraniye',
+    side: 'asian',
+    size: 'M',
+    levels: [-1, 0, 1, 2],
+    blurb: 'Ümraniye mall known for its twisted towers.',
+  },
+  {
+    id: 'brandium',
+    name: 'Brandium',
+    district: 'Ataşehir',
+    side: 'asian',
+    size: 'M',
+    levels: [0, 1, 2],
+    blurb: 'Residence-and-retail complex on the D-100.',
+  },
+  {
+    id: 'tepe-nautilus',
+    name: 'Tepe Nautilus',
+    district: 'Kadıköy',
+    side: 'asian',
+    size: 'L',
+    levels: [0, 1, 2],
+    blurb: "Kadıköy's nautilus-shaped pioneer mall.",
+  },
+  {
+    id: 'optimum',
+    name: 'Optimum',
+    district: 'Ataşehir',
+    side: 'asian',
+    size: 'L',
+    levels: [0, 1, 2],
+    blurb: 'Outlet mall with an ice rink, near the Bosphorus bridge roads.',
+  },
+  {
+    id: 'viaport-asia',
+    name: 'Viaport Asia',
+    district: 'Pendik',
+    side: 'asian',
+    size: 'XL',
+    levels: [0, 1],
+    blurb: 'Sprawling outlet complex with the Viasea theme park.',
+  },
+  {
+    id: 'watergarden',
+    name: 'Watergarden',
+    district: 'Ataşehir',
+    side: 'asian',
+    size: 'M',
+    levels: [0, 1],
+    blurb: 'Food-and-entertainment mall around a giant dancing fountain.',
+  },
+  {
+    id: 'meydan-istanbul',
+    name: 'Meydan İstanbul',
+    district: 'Ümraniye',
+    side: 'asian',
+    size: 'L',
+    levels: [0, 1],
+    blurb: 'Open-square design with one of the city\'s biggest IKEA stores.',
+  },
+  {
+    id: 'capitol',
+    name: 'Capitol',
+    district: 'Üsküdar',
+    side: 'asian',
+    size: 'M',
+    levels: [-1, 0, 1, 2],
+    blurb: 'Altunizade classic, one of the first malls on the Asian side.',
+  },
+];
