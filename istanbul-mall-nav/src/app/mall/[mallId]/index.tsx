@@ -146,6 +146,11 @@ export default function MallPlannerScreen() {
                 <Text style={styles.storeSheetMeta}>
                   {CATEGORY_STYLE[tapped.category].label} · {floorName(mall, tapped.floor)}
                 </Text>
+                <Text style={styles.storeSheetAccuracy}>
+                  {tapped.floorVerified
+                    ? 'Floor verified from directory listings · unit position approximate'
+                    : 'Floor & position estimated — not yet source-verified'}
+                </Text>
               </View>
               <TouchableOpacity onPress={() => setTapped(null)} accessibilityLabel="Close">
                 <MaterialIcons name="close" size={20} color={Palette.textSecondary} />
@@ -315,6 +320,7 @@ const styles = StyleSheet.create({
   categoryDot: { width: 10, height: 10, borderRadius: 5 },
   storeSheetTitle: { fontSize: 15, fontWeight: '700', color: Palette.text },
   storeSheetMeta: { fontSize: 12, color: Palette.textSecondary, marginTop: 1 },
+  storeSheetAccuracy: { fontSize: 10.5, color: Palette.brass, marginTop: 2, fontStyle: 'italic' },
   storeSheetActions: { flexDirection: 'row', gap: Spacing.sm },
   sheetBtn: {
     flex: 1,

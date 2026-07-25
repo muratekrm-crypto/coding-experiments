@@ -61,6 +61,8 @@ export interface Store {
   anchor?: boolean;
   /** Present in the researched directory (vs. structural filler). */
   verified?: boolean;
+  /** The floor comes from an explicit source statement, not category logic. */
+  floorVerified?: boolean;
 }
 
 export interface Floor {

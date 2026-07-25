@@ -356,6 +356,7 @@ export function buildMall(config: MallConfig, research: ResearchedMall | null): 
         facing: slot.facing,
         anchor: spanOf(rs) > 1 || rs.anchor ? true : undefined,
         verified: verified || undefined,
+        floorVerified: rs.floorVerified && rs.floor === level ? true : undefined,
       };
       stores.push(store);
       const door = addNode({

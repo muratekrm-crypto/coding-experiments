@@ -110,6 +110,7 @@ export default function StorePickerScreen() {
                 </Text>
                 <Text style={styles.rowMeta}>
                   {CATEGORY_STYLE[item.category].label}
+                  {item.floorVerified ? '  ·  floor verified' : ''}
                   {disabled ? '  ·  already selected' : ''}
                 </Text>
               </View>

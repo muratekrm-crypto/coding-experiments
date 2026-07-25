@@ -49,7 +49,13 @@ for (const file of files.sort()) {
     seen.add(key);
     const floor = Number.isInteger(s.floor) && s.floor >= -3 && s.floor <= 6 ? s.floor : null;
     const category = CATEGORIES.has(s.category) ? s.category : 'services';
-    stores.push({ name, floor, category, anchor: s.anchor === true || undefined });
+    stores.push({
+      name,
+      floor,
+      floorVerified: s.floorVerified === true && floor !== null ? true : undefined,
+      category,
+      anchor: s.anchor === true || undefined,
+    });
   }
   stores.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 

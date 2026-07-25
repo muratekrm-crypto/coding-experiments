@@ -5,6 +5,8 @@ export interface ResearchedStore {
   name: string;
   /** Level integer when a source states the floor, else null. */
   floor: number | null;
+  /** True when a source explicitly states the floor (vs. carried over). */
+  floorVerified?: boolean;
   category: StoreCategory;
   anchor?: boolean;
 }
