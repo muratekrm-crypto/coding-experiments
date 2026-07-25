@@ -2,11 +2,11 @@ import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, G, Line, Path, Polyline, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Line, Path, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 
 import { CATEGORY_STYLE, Palette, mapLabel } from '@/constants/theme';
 import type { RouteFloorSegment } from '@/engine/directions';
-import type { Mall, NavNode, Store } from '@/engine/types';
+import type { Mall, NavNode, Point, Store } from '@/engine/types';
 
 interface FloorPlanViewProps {
   mall: Mall;
@@ -20,10 +20,31 @@ interface FloorPlanViewProps {
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 6;
 
+/** Convex-polygon hit test (y-down, either winding). */
+function pointInPoly(p: Point, poly: Point[]): boolean {
+  let sign = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i];
+    const b = poly[(i + 1) % poly.length];
+    const cross = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+    if (Math.abs(cross) < 1e-9) continue;
+    const s = Math.sign(cross);
+    if (sign === 0) sign = s;
+    else if (s !== sign) return false;
+  }
+  return true;
+}
+
+const centroid = (poly: Point[]): Point => ({
+  x: poly.reduce((s, p) => s + p.x, 0) / poly.length,
+  y: poly.reduce((s, p) => s + p.y, 0) / poly.length,
+});
+
 /**
  * Interactive floor plan: pinch to zoom, drag to pan, tap a store to
- * select it. Route polylines and origin/destination markers are drawn
- * for the currently visible floor.
+ * select it. Corridors are stroked centerline paths, stores are rotated
+ * slots hanging off them — which lets curved and angular floor plates
+ * (arc, triangle) render from the same code path.
  */
 export default function FloorPlanView({
   mall,
@@ -67,23 +88,17 @@ export default function FloorPlanView({
       savedTy.value = ty.value;
     });
 
-  // Store taps are resolved by hit-testing in floor coordinates rather than
-  // per-element SVG press handlers — one code path for iOS/Android/web that
-  // can't fight with the pan/pinch gestures.
+  // Store taps resolve via hit-testing in floor coordinates — one code
+  // path for iOS/Android/web that can't fight the pan/pinch gestures.
   const handleTap = (x: number, y: number) => {
     if (!onStorePress || box.w === 0) return;
     const cx = box.w / 2 + tx.value;
     const cy = box.h / 2 + ty.value;
-    const fx = (planW / 2 + (x - cx) / zoom.value) / fit;
-    const fy = (planH / 2 + (y - cy) / zoom.value) / fit;
-    const hit = mall.stores.find(
-      (s) =>
-        s.floor === floor.level &&
-        fx >= s.rect.x &&
-        fx <= s.rect.x + s.rect.w &&
-        fy >= s.rect.y &&
-        fy <= s.rect.y + s.rect.h,
-    );
+    const fp = {
+      x: (planW / 2 + (x - cx) / zoom.value) / fit,
+      y: (planH / 2 + (y - cy) / zoom.value) / fit,
+    };
+    const hit = mall.stores.find((s) => s.floor === floor.level && pointInPoly(fp, s.poly));
     if (hit) onStorePress(hit);
   };
 
@@ -113,7 +128,7 @@ export default function FloorPlanView({
 
   const stores = useMemo(() => mall.stores.filter((s) => s.floor === floor.level), [mall, floor]);
   const connectors = useMemo(
-    () => mall.nodes.filter((n) => n.floor === floor.level && n.kind !== 'junction' && n.kind !== 'store'),
+    () => mall.nodes.filter((n) => n.floor === floor.level && (n.kind === 'connector' || n.kind === 'entrance')),
     [mall, floor],
   );
   const segments = (routeSegments ?? []).filter((s) => s.floor === floor.level);
@@ -126,44 +141,45 @@ export default function FloorPlanView({
             <Animated.View style={[{ width: planW, height: planH }, animStyle]}>
               <Svg width="100%" height="100%" viewBox={`0 0 ${floor.width} ${floor.height}`}>
                 {/* floor plate */}
-                <Rect x={0} y={0} width={floor.width} height={floor.height} rx={2} fill={Palette.mapFloor} />
-                {/* corridors */}
-                {floor.corridors.map((c, i) => (
-                  <Rect key={`c${i}`} x={c.x} y={c.y} width={c.w} height={c.h} fill={Palette.mapCorridor} />
+                <Rect x={0} y={0} width={floor.width} height={floor.height} rx={3} fill={Palette.mapFloor} />
+                {/* corridors: stroked centerlines */}
+                {floor.corridorPaths.map((path, i) => (
+                  <Polyline
+                    key={`c${i}`}
+                    points={path.map((p) => `${p.x},${p.y}`).join(' ')}
+                    fill="none"
+                    stroke={Palette.mapCorridor}
+                    strokeWidth={floor.corridorWidth}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 ))}
                 {/* atrium voids */}
-                {floor.voids.map((v, i) => (
-                  <G key={`v${i}`}>
-                    <Rect
-                      x={v.x + 0.4}
-                      y={v.y + 0.4}
-                      width={v.w - 0.8}
-                      height={v.h - 0.8}
-                      rx={1}
-                      fill={Palette.mapVoid}
-                      stroke={Palette.border}
-                      strokeWidth={0.15}
-                      strokeDasharray="1 0.8"
-                    />
-                    {v.w >= 20 && (
-                      <SvgText
-                        x={v.x + v.w / 2}
-                        y={v.y + v.h / 2 + 1}
-                        fontSize={2.4}
-                        fill={Palette.textSecondary}
-                        textAnchor="middle"
-                      >
+                {floor.voids.map((v, i) => {
+                  const c = centroid(v);
+                  return (
+                    <G key={`v${i}`}>
+                      <Polygon
+                        points={v.map((p) => `${p.x},${p.y}`).join(' ')}
+                        fill={Palette.mapVoid}
+                        stroke={Palette.border}
+                        strokeWidth={0.18}
+                        strokeDasharray="1.2 1"
+                      />
+                      <SvgText x={c.x} y={c.y + 0.9} fontSize={2.6} fill={Palette.textSecondary} textAnchor="middle">
                         Atrium
                       </SvgText>
-                    )}
-                  </G>
-                ))}
+                    </G>
+                  );
+                })}
                 {/* stores */}
                 {stores.map((s) => {
                   const cat = CATEGORY_STYLE[s.category];
                   const isFrom = fromStore?.id === s.id;
                   const isTo = toStore?.id === s.id;
                   const highlighted = isFrom || isTo;
+                  const c = centroid(s.poly);
+                  const labelAngle = s.angle > 90 || s.angle < -90 ? s.angle + 180 : s.angle;
                   return (
                     <G key={s.id}>
                       <Rect
@@ -171,18 +187,21 @@ export default function FloorPlanView({
                         y={s.rect.y + 0.3}
                         width={s.rect.w - 0.6}
                         height={s.rect.h - 0.6}
-                        rx={0.8}
+                        rx={0.9}
+                        transform={`rotate(${s.angle} ${s.entrance.x} ${s.entrance.y})`}
                         fill={highlighted ? (isFrom ? Palette.originSoft : Palette.destinationSoft) : cat.fill}
                         stroke={highlighted ? (isFrom ? Palette.origin : Palette.destination) : Palette.mapStoreStroke}
-                        strokeWidth={highlighted ? 0.5 : 0.3}
+                        strokeWidth={highlighted ? 0.55 : 0.3}
                       />
                       <SvgText
-                        x={s.rect.x + s.rect.w / 2}
-                        y={s.rect.y + s.rect.h / 2 + (s.anchor ? 1.1 : 0.9)}
+                        x={c.x}
+                        y={c.y}
+                        dy={s.anchor ? 1.1 : 0.9}
                         fontSize={s.anchor ? 3 : 2.6}
                         fontWeight={s.anchor ? '700' : '400'}
                         fill={Palette.text}
                         textAnchor="middle"
+                        transform={`rotate(${labelAngle} ${c.x} ${c.y})`}
                       >
                         {mapLabel(s.name, Math.max(4, Math.floor(s.rect.w / 1.45)))}
                       </SvgText>
@@ -260,7 +279,7 @@ function ConnectorGlyph({ node }: { node: NavNode }) {
 
   return (
     <G>
-      <Rect x={x} y={y} width={s} height={s} rx={1} fill="#FFFFFF" stroke={Palette.border} strokeWidth={0.2} />
+      <Rect x={x} y={y} width={s} height={s} rx={1.1} fill="#FFFFFF" stroke={Palette.border} strokeWidth={0.2} />
       {node.connector === 'escalator' && (
         <G>
           <Line x1={x + 1} y1={y + s - 1.2} x2={x + s - 1.2} y2={y + 1} stroke={stroke} strokeWidth={0.45} strokeLinecap="round" />
@@ -318,7 +337,7 @@ const styles = StyleSheet.create({
     right: 10,
     bottom: 10,
     backgroundColor: '#FFFFFF',
-    borderRadius: 8,
+    borderRadius: 10,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Palette.border,
     overflow: 'hidden',

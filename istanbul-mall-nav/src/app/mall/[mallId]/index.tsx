@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import FloorPlanView from '@/components/FloorPlanView';
 import FloorSwitcher from '@/components/FloorSwitcher';
-import { CATEGORY_STYLE, Palette, Radius, Spacing } from '@/constants/theme';
+import { CATEGORY_STYLE, Fonts, Palette, Radius, Spacing } from '@/constants/theme';
 import { getMall } from '@/data/registry';
 import type { Store } from '@/engine/types';
 import { usePlanner } from '@/store/planner';
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { fontSize: 19, fontWeight: '700', color: Palette.text },
+  title: { fontFamily: Fonts.display, fontSize: 21, color: Palette.text },
   meta: { fontSize: 12.5, color: Palette.textSecondary, marginTop: 1 },
 
   tripCard: {
@@ -271,12 +271,12 @@ const styles = StyleSheet.create({
     marginLeft: Spacing.xs,
   },
   floorBadge: {
-    backgroundColor: Palette.primarySoft,
+    backgroundColor: Palette.brassSoft,
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
-  floorBadgeText: { fontSize: 11, fontWeight: '700', color: Palette.primary },
+  floorBadgeText: { fontSize: 11, fontWeight: '700', color: Palette.brass },
 
   mapCard: {
     flex: 1,
@@ -333,10 +333,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.sm,
-    backgroundColor: Palette.primary,
+    backgroundColor: Palette.ink,
     borderRadius: Radius.xl,
-    height: 50,
+    height: 52,
   },
-  ctaDisabled: { backgroundColor: '#A8C7F0' },
-  ctaText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
+  ctaDisabled: { backgroundColor: '#B9BFc7', opacity: 0.7 },
+  ctaText: { color: '#F5F3EE', fontSize: 16, fontWeight: '700', letterSpacing: 0.3 },
 });

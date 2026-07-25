@@ -1,0 +1,303 @@
+{
+  "id": "cevahir",
+  "name": "İstanbul Cevahir AVM",
+  "storeCountClaimed": 343,
+  "floors": [
+    {
+      "level": 0,
+      "name": "Zemin Kat"
+    },
+    {
+      "level": 1,
+      "name": "1. Kat"
+    },
+    {
+      "level": 2,
+      "name": "2. Kat"
+    },
+    {
+      "level": 3,
+      "name": "3. Kat"
+    },
+    {
+      "level": 4,
+      "name": "4. Kat"
+    },
+    {
+      "level": 5,
+      "name": "5. Kat"
+    }
+  ],
+  "shapeNotes": "Classic enclosed mega-mall: six retail floors (420,000 m2 total floor area, 110,000 m2 GLA) under a 2,500 m2 glass roof carrying a giant clock with three-metre digits. Sources explicitly place stores on katlar 1-5 (e.g. Toyzz Shop at A-Blok 5. Kat), so the six levels read as Zemin plus floors 1-5 (Zemin itself inferred as the sixth level). Houses an events stage, an 11-screen multiplex, bowling, a",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Istanbul_Cevahir",
+    "https://ipektatil.com/cevahir-avm-magazalar/",
+    "https://istanbulcevahir.com/en/shops/",
+    "https://istanbulcevahir.com/en/shops/lc-waikiki/",
+    "https://istanbulcevahir.com/en/shops/koton/",
+    "https://istanbulcevahir.com/en/shops/defacto/",
+    "https://istanbulcevahir.com/en/shops/sephora/",
+    "https://istanbulcevahir.com/en/shops/flo/",
+    "https://istanbulcevahir.com/en/shops/penti/",
+    "https://istanbulcevahir.com/en/shops/mavi/",
+    "https://istanbulcevahir.com/en/shops/samsung/",
+    "https://istanbulcevahir.com/en/shops/rossmann/"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Altınbaş",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Arby's",
+      "floor": 5,
+      "category": "food"
+    },
+    {
+      "name": "Atasay",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Bi Lokanta",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Big Chefs",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Boyner",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Burger King",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Colin's",
+      "floor": 4,
+      "category": "fashion"
+    },
+    {
+      "name": "Decathlon",
+      "floor": 1,
+      "category": "sports"
+    },
+    {
+      "name": "DeFacto",
+      "floor": 2,
+      "category": "fashion"
+    },
+    {
+      "name": "Derimod",
+      "floor": 4,
+      "category": "fashion"
+    },
+    {
+      "name": "Emirgan Sütiş",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "English Home",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Flo",
+      "floor": 2,
+      "category": "shoes"
+    },
+    {
+      "name": "GAP",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Green Salads",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Günaydın Köfte & Döner",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "H&M",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "HD İskender",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Kaşık-La",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Koton",
+      "floor": 2,
+      "category": "fashion"
+    },
+    {
+      "name": "Lacoste",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": 3,
+      "category": "fashion"
+    },
+    {
+      "name": "MAC",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Mango",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Marks & Spencer",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Mavi",
+      "floor": 4,
+      "category": "fashion"
+    },
+    {
+      "name": "MediaMarkt",
+      "floor": null,
+      "category": "electronics",
+      "anchor": true
+    },
+    {
+      "name": "Mudo Concept",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Paribu Cineverse",
+      "floor": 2,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Pehlivan Restaurant",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Penti",
+      "floor": 1,
+      "category": "fashion"
+    },
+    {
+      "name": "Polo Garage",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Rossmann",
+      "floor": 1,
+      "category": "beauty"
+    },
+    {
+      "name": "Samsung",
+      "floor": 1,
+      "category": "electronics"
+    },
+    {
+      "name": "Sephora",
+      "floor": 1,
+      "category": "beauty"
+    },
+    {
+      "name": "Serander",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Skechers",
+      "floor": 4,
+      "category": "shoes"
+    },
+    {
+      "name": "Starbucks",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Tavuk Dünyası",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Teknosa",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Toyzz Shop",
+      "floor": 5,
+      "category": "books-toys"
+    },
+    {
+      "name": "Upper West Side",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Vestel",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Vodafone",
+      "floor": 1,
+      "category": "services"
+    },
+    {
+      "name": "Watsons",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Yves Rocher",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    }
+  ]
+}

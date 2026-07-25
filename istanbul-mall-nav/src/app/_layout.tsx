@@ -1,3 +1,4 @@
+import { DMSerifDisplay_400Regular, useFonts } from '@expo-google-fonts/dm-serif-display';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -6,6 +7,9 @@ import { Palette } from '@/constants/theme';
 import { PlannerProvider } from '@/store/planner';
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({ DMSerifDisplay_400Regular });
+  if (!fontsLoaded && !fontError) return null;
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <PlannerProvider>

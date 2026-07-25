@@ -1,0 +1,256 @@
+{
+  "id": "vadistanbul",
+  "name": "Vadistanbul AVM",
+  "storeCountClaimed": 270,
+  "floors": null,
+  "shapeNotes": "Opened 2017 in the Cendere valley (Sarıyer); ~100,000 m2 GLA on four retail levels covered by Turkey's largest free-form steel-and-glass roof, which carries daylight down to the lowest level. Street-mall hybrid: outdoor retail streets are designed as part of the building and connect inside and outside; 3XKO interior concept themed on city, river and forest with organic ceiling forms. About 23% of ",
+  "sources": [
+    "https://www.vadistanbul.com/alisveris",
+    "https://emlakkulisi.com/guncel/vadistanbul-avm-magazalar-isim-listesi/1639530",
+    "https://emlakkulisi.com/vadistanbul-avmde-hangi-magazalar-var-vadistanbul-magaza-listesi/545861",
+    "https://www.eleman.net/avm/vadistanbul-avm/magazalar",
+    "https://www.avmgezgini.com/vadi-istanbul-avm-magazalari-285.html",
+    "https://www.avmgezgini.com/avmler/istanbul/vadi-istanbul-avm-285/cinemaximum-832.html",
+    "https://www.arkiv.com.tr/proje/vadistanbul-alisveris-merkezi/9823",
+    "https://www.ekoyapidergisi.org/vadistanbul-avm-ic-mimari-projesi-3xko-imzasiyla-hayata-gecirildi",
+    "https://istanbul.com/blog/vadistanbul-shopping-mall",
+    "http://www.alisverisrehberi.com/avm/vadistanbul-225-magazalari.html"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Altınyıldız Classics",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Ariş",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Atasay",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Beko",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Bernardo",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Bershka",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Beymen",
+      "floor": null,
+      "category": "department"
+    },
+    {
+      "name": "Cinemaximum",
+      "floor": 2,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Columbia",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Decathlon",
+      "floor": null,
+      "category": "sports",
+      "anchor": true
+    },
+    {
+      "name": "Divarese",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "English Home",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Flo",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Gratis",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "GS Store",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "H&M",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Hotiç",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Hummel",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Intimissimi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "İpekyol",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "L'Occitane",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Macro Center",
+      "floor": null,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "MediaMarkt",
+      "floor": null,
+      "category": "electronics",
+      "anchor": true
+    },
+    {
+      "name": "Network",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Oysho",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Pandora",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Penti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Pierre Cardin",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Rossmann",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Saat & Saat",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Samsung",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Sephora",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Skechers",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Stradivarius",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Teknosa",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Timberland",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Twist",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Victoria's Secret",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Yataş",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Yves Rocher",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    }
+  ]
+}

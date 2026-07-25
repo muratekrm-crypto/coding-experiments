@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { SectionList, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Palette, Radius, Spacing } from '@/constants/theme';
+import { Fonts, Palette, Radius, Spacing } from '@/constants/theme';
 import type { MallSummary } from '@/data/registry';
 import { getMallSummaries } from '@/data/registry';
 import { usePlanner } from '@/store/planner';
@@ -44,8 +44,8 @@ export default function HomeScreen() {
         <Text style={styles.kicker}>İSTANBUL</Text>
         <Text style={styles.title}>Mall Navigator</Text>
         <Text style={styles.subtitle}>
-          Pick a mall, tell us the store you&apos;re near, and we&apos;ll walk you to the one
-          you&apos;re looking for.
+          Tell us the store you&apos;re near and the one you&apos;re looking for — we&apos;ll walk
+          you there, floor by floor.
         </Text>
       </View>
 
@@ -72,12 +72,15 @@ export default function HomeScreen() {
         stickySectionHeadersEnabled={false}
         contentContainerStyle={styles.listContent}
         renderSectionHeader={({ section }) => (
-          <Text style={styles.sectionTitle}>{section.title}</Text>
+          <View style={styles.sectionHead}>
+            <Text style={styles.sectionTitle}>{section.title}</Text>
+            <View style={styles.sectionRule} />
+          </View>
         )}
         renderItem={({ item }) => (
           <TouchableOpacity style={styles.card} onPress={() => open(item)}>
             <View style={styles.cardIcon}>
-              <MaterialIcons name="local-mall" size={22} color={Palette.primary} />
+              <MaterialIcons name="local-mall" size={20} color={Palette.brass} />
             </View>
             <View style={styles.cardBody}>
               <Text style={styles.cardTitle}>{item.name}</Text>
@@ -88,13 +91,21 @@ export default function HomeScreen() {
                 {item.blurb}
               </Text>
             </View>
-            <MaterialIcons name="chevron-right" size={22} color={Palette.border} />
+            <View style={styles.cardRight}>
+              {item.confidence !== 'demo' && (
+                <View style={styles.badge}>
+                  <MaterialIcons name="storefront" size={10} color={Palette.brass} />
+                  <Text style={styles.badgeText}>directory</Text>
+                </View>
+              )}
+              <MaterialIcons name="chevron-right" size={22} color={Palette.border} />
+            </View>
           </TouchableOpacity>
         )}
         ListFooterComponent={
           <Text style={styles.footer}>
-            Store lists and floor plans are demo layouts for illustration — real mall data plugs
-            into the same app.
+            Store directories compiled from public web sources; floor plans are schematic
+            approximations of each building&apos;s form.
           </Text>
         }
       />
@@ -105,8 +116,8 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Palette.bg },
   header: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md },
-  kicker: { color: Palette.primary, fontWeight: '700', fontSize: 12, letterSpacing: 2 },
-  title: { fontSize: 28, fontWeight: '700', color: Palette.text, marginTop: 2 },
+  kicker: { color: Palette.brass, fontWeight: '700', fontSize: 11.5, letterSpacing: 3 },
+  title: { fontFamily: Fonts.display, fontSize: 34, color: Palette.text, marginTop: 4 },
   subtitle: { fontSize: 14, color: Palette.textSecondary, marginTop: 6, lineHeight: 20 },
   searchBox: {
     flexDirection: 'row',
@@ -124,15 +135,21 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, fontSize: 15, color: Palette.text },
   listContent: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xl },
-  sectionTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: Palette.textSecondary,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
+  sectionHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
     marginTop: Spacing.lg,
     marginBottom: Spacing.sm,
   },
+  sectionTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Palette.textSecondary,
+    letterSpacing: 1.6,
+    textTransform: 'uppercase',
+  },
+  sectionRule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: Palette.border },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -148,14 +165,25 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: Palette.primarySoft,
+    backgroundColor: Palette.brassSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardBody: { flex: 1 },
-  cardTitle: { fontSize: 16, fontWeight: '600', color: Palette.text },
+  cardTitle: { fontFamily: Fonts.display, fontSize: 17.5, color: Palette.text },
   cardMeta: { fontSize: 12.5, color: Palette.textSecondary, marginTop: 2 },
   cardBlurb: { fontSize: 12.5, color: Palette.textSecondary, marginTop: 2, fontStyle: 'italic' },
+  cardRight: { alignItems: 'flex-end', gap: 6 },
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: Palette.brassSoft,
+    borderRadius: 6,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+  },
+  badgeText: { fontSize: 9.5, fontWeight: '700', color: Palette.brass, letterSpacing: 0.4 },
   footer: {
     fontSize: 12,
     color: Palette.textSecondary,

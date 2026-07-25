@@ -1,0 +1,255 @@
+{
+  "id": "meydan-istanbul",
+  "name": "Meydan İstanbul AVM",
+  "storeCountClaimed": 170,
+  "floors": null,
+  "shapeNotes": "Opened 12 August 2007; designed by Foreign Office Architects (Alejandro Zaera-Polo) as an open-air center whose shops surround a large central public square ('meydan') instead of enclosed corridors, topped by a walkable ~30,000 m2 sloping green roof — billed as Europe's largest open-air green-roof mall and the world's first geothermally conditioned mall. One directory states 3 levels in total but ",
+  "sources": [
+    "https://tr.wikipedia.org/wiki/Meydan_%C4%B0stanbul_AVM",
+    "https://meydan-istanbul.com/hakkimizda?lang=tr",
+    "https://www.kariyer.net/avm-rehberi/meydan+istanbul+avm",
+    "http://avmmagazalistesi.blogspot.com/2012/05/meydan-umraniye.html",
+    "https://www.avmgezgini.com/meydan-umraniye-avm-magazalari-156.html",
+    "https://www.arkiv.com.tr/proje/m1-meydan-alisveris-merkezi/2010",
+    "https://cinewam.com/subelerimiz/2068",
+    "https://www.mediamarkt.com.tr/tr/store/istanbul-meydan-avm-191",
+    "https://www.zenpirlanta.com/magazalar/istanbul-Umraniye",
+    "https://www.bluediamond.com.tr/magazalar/Umraniye-Meydan-istanbul-AVM",
+    "https://www.yvesrocher.com.tr/magaza-ara/yves-rocher-meydan-istanbul-avm/S-TRYROC290",
+    "https://www.subway.com.tr/restoranlar-subeler/istanbul-asya/umraniye/istanbul-umraniye-meydan-avm"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "5M Migros",
+      "floor": null,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Aker",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Batik",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Big Chefs",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Blue Diamond",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Boyner",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Central Park",
+      "floor": null,
+      "category": "entertainment"
+    },
+    {
+      "name": "CINEWAM",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Cookshop",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "D&R",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Decathlon",
+      "floor": null,
+      "category": "sports",
+      "anchor": true
+    },
+    {
+      "name": "DeFacto",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Dockers",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Elle",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Flo",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Gap",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Gratis",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "H&M",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "IKEA",
+      "floor": null,
+      "category": "home",
+      "anchor": true
+    },
+    {
+      "name": "İntersport",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Joker",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Kemal Tanca",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Kuz Optik",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Levi's",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Madame Coco",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Mango",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Media Markt",
+      "floor": null,
+      "category": "electronics",
+      "anchor": true
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Opmar Optik",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Penti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Samsung",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Starbucks",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Subway",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Teknosa",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Toyzz Shop",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Turkcell",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "U.S. Polo Assn.",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Vakko",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Vodafone",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Yves Rocher",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "ZEN Pırlanta",
+      "floor": null,
+      "category": "jewelry"
+    }
+  ]
+}

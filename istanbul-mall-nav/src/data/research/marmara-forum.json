@@ -1,0 +1,243 @@
+{
+  "id": "marmara-forum",
+  "name": "Marmara Forum",
+  "storeCountClaimed": 300,
+  "floors": [
+    {
+      "level": 0,
+      "name": "Zemin Kat"
+    },
+    {
+      "level": 1,
+      "name": "1. Kat"
+    },
+    {
+      "level": 2,
+      "name": "2. Kat"
+    },
+    {
+      "level": 3,
+      "name": "3. Kat"
+    }
+  ],
+  "shapeNotes": "Compact 'festival marketplace' designed by Tabanlıoğlu Architects (~135,000 m2, about 300 shops) with retail on at least four levels from Zemin Kat up to 3. Kat, plus later-added garden/office and rooftop landscape areas. Very large-format anchors define the plan: Turkey's first CarrefourSA concept hypermarket (~13,000 m2) on the ground floor, Bauhaus, Decathlon and MediaMarkt, with the multiplex ",
+  "sources": [
+    "https://www.marmaraforum.com.tr/",
+    "https://marmaraforum.com.tr/hakkinda",
+    "https://www.marmaraforum.com.tr/magaza/carrefoursa",
+    "https://tr.wikipedia.org/wiki/Marmara_Forum",
+    "https://www.avm.gen.tr/magaza/marmara-forum-avm/",
+    "https://www.alisverisrehberi.com/avm/marmara_forum_avm-35-magazalari.html",
+    "https://www.avmgezgini.com/marmara-forum-avm-magazalari-20.html",
+    "https://www.eleman.net/avm/marmara-forum-avm/magazalar",
+    "https://www.sinemalar.com/sinemasalonu/1752/bakirkoy-marmara-forum-avm-world-cinezone",
+    "https://www.tabanlioglu.com/project/marmara-forum-shopping-office-gardens/",
+    "https://www.nike.com/tr/retail/s/nsp-forummarmara",
+    "https://www.altinbas.com/magazalar/marmara-forum-avm"
+  ],
+  "confidence": "medium",
+  "stores": [
+    {
+      "name": "Accessorize",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "ADL",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Aker",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Altınbaş",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Armağan Oyuncak",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Atasay",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Bauhaus",
+      "floor": null,
+      "category": "home",
+      "anchor": true
+    },
+    {
+      "name": "Benetton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Bershka",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Beymen",
+      "floor": null,
+      "category": "department"
+    },
+    {
+      "name": "Boyner",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "CarrefourSA",
+      "floor": 0,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "D&R",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Damat Tween",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Decathlon",
+      "floor": null,
+      "category": "sports",
+      "anchor": true
+    },
+    {
+      "name": "DeFacto",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Derimod",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Ecco",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Elle",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Fabrika",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Flo",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "H&M",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LG",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Mado",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Marks & Spencer",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "MediaMarkt",
+      "floor": null,
+      "category": "electronics",
+      "anchor": true
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Penti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Play Bowling",
+      "floor": null,
+      "category": "entertainment"
+    },
+    {
+      "name": "Sephora",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "SuperStep",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Teknosa",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Toyzz Shop",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "World CineZone",
+      "floor": 3,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    }
+  ]
+}

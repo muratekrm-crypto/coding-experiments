@@ -226,5 +226,16 @@ export const BRANDS: Record<StoreCategory, string[]> = {
     'LunaPark Zone',
   ],
   department: ['Boyner', 'Beymen', 'Marks & Spencer', 'Mudo', 'SuperStep XL'],
+  services: [
+    'Ziraat Bankası',
+    'İş Bankası',
+    'Garanti BBVA',
+    'Akbank',
+    'Eczane',
+    'Kuru Temizleme',
+    'Anahtarcı & Lostra',
+    'Döviz Bürosu',
+    'PTT',
+  ],
 };
 

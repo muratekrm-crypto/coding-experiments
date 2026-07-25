@@ -23,7 +23,8 @@ export type StoreCategory =
   | 'cafe'
   | 'market'
   | 'entertainment'
-  | 'department';
+  | 'department'
+  | 'services';
 
 export interface Point {
   x: number;
@@ -43,14 +44,23 @@ export interface Store {
   category: StoreCategory;
   /** Floor level the store is on (e.g. -1, 0, 1). */
   floor: number;
-  /** Physical footprint on the floor plate. */
+  /**
+   * Unrotated footprint. The rendered footprint is `rect` rotated by
+   * `angle` degrees around the door (`entrance`) point.
+   */
   rect: Rect;
+  /** Rotation in degrees around `entrance` (0 for axis-aligned layouts). */
+  angle: number;
+  /** Footprint corners after rotation — hit-testing and bounds. */
+  poly: Point[];
   /** Door location, on the corridor edge of the footprint. */
   entrance: Point;
   /** Unit normal at the door, pointing OUT of the store into the corridor. */
   facing: Point;
   /** Large flagship tenant (department store, hypermarket, cinema...). */
   anchor?: boolean;
+  /** Present in the researched directory (vs. structural filler). */
+  verified?: boolean;
 }
 
 export interface Floor {
@@ -61,10 +71,14 @@ export interface Floor {
   short: string;
   width: number;
   height: number;
-  /** Walkable corridor rectangles (used for rendering only). */
-  corridors: Rect[];
-  /** Open atrium voids (rendering only). */
-  voids: Rect[];
+  /**
+   * Corridor centerlines, rendered as thick strokes. `corridorWidth`
+   * is the stroke width in meters.
+   */
+  corridorPaths: Point[][];
+  corridorWidth: number;
+  /** Open atrium voids as polygons (rendering only). */
+  voids: Point[][];
 }
 
 export type NodeKind = 'junction' | 'store' | 'connector' | 'entrance';

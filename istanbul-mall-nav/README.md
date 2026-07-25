@@ -2,38 +2,48 @@
 
 **Google-Maps-style indoor navigation for Istanbul shopping malls.**
 
-You're standing somewhere inside İstanbul Cevahir and you need to find Cinemaximum. GPS doesn't
-work indoors — but *you can always see which store you're next to*. That observation is the whole
-product: tell the app the store you're near and the store you want, and it walks you there,
-turn by turn, floor by floor.
+You're standing somewhere inside Kanyon and you need to find Vakko. GPS doesn't work indoors —
+but *you can always see which store you're next to*. That observation is the whole product:
+tell the app the store you're near and the store you want, and it walks you there, turn by
+turn, floor by floor.
 
 | Home — pick a mall | Planner — from / to | Route — map + steps |
 | :---: | :---: | :---: |
 | ![Home](docs/screenshots/01-home.png) | ![Planner](docs/screenshots/06-planner-filled.png) | ![Route](docs/screenshots/07-route.png) |
 
 ```text
-1. [depart]    Exit Starbucks and turn right onto the corridor
-2. [walk]      Walk 35 m
-3. [turn]      Turn right at Cacharel
-4. [connector] Take the escalator up to Kat 3
-5. [turn]      Turn right at Popeyes
-6. [arrive]    You have arrived — Cinemaximum is on your left
-               ≈ 86 m · 2 min · Kat 2 → Kat 3
+1. [depart]    Exit Starbucks and turn left onto the corridor
+2. [walk]      Walk 20 m
+3. [connector] Take the elevator up to Kat 1
+4. [walk]      Walk 30 m
+5. [arrive]    You have arrived — Vakko is on your right
+               ≈ 54 m · 2 min · Zemin Kat → Kat 1
 ```
 
 ## Features
 
-- **29 real Istanbul malls** — Cevahir, İstinyePark, Zorlu Center, Kanyon, Akasya, Emaar Square,
-  Mall of İstanbul… European and Asian side, searchable by name or district.
+- **29 real Istanbul malls, researched directories** — ~1,285 real tenants compiled from public
+  web sources per mall (Cevahir, İstinyePark, Zorlu, Kanyon, Akasya, Emaar Square…), searchable
+  by name or district, with a per-mall data-confidence badge.
+- **Shape-matched floor plans** — each mall renders in its building's characteristic form:
+  Kanyon's curved canyon, Akmerkez's triangular atrium, Vadistanbul's covered street, the
+  classic corridor loop for the rest.
+
+| Kanyon — arc | Akmerkez — triangle | Vadistanbul — street | Cevahir — loop |
+| :---: | :---: | :---: | :---: |
+| ![arc](docs/screenshots/11-kanyon-arc.png) | ![triangle](docs/screenshots/12-akmerkez-triangle.png) | ![street](docs/screenshots/13-vadistanbul-linear.png) | ![loop](docs/screenshots/14-cevahir-racetrack.png) |
+
 - **Maps-style trip planner** — green "store you're near" + red "store you want", swap button,
   or just tap any store on the floor plan and choose *I'm near here* / *Take me here*.
 - **True shortest paths** — Dijkstra over a per-mall navigation graph; routes pick the shorter
-  way around the corridor loop and the cheapest connector (escalator vs. elevator vs. stairs).
-- **Turn-by-turn directions** — human steps with distances, landmark call-outs
-  ("Turn left at Kahve Dünyası"), floor changes, and arrival side ("on your right").
+  way around and the cheapest connector (escalator vs. elevator vs. stairs).
+- **Turn-by-turn directions** — human steps with distances, landmark call-outs, floor changes,
+  and arrival side ("on your right").
 - **Interactive floor plans** — pinch/zoom/pan SVG plans with color-coded categories, anchor
-  tenants, atrium voids, escalator/elevator/stairs glyphs and the route drawn as a dotted line.
+  tenants, atriums, connector glyphs and the route drawn as a dotted line along the corridors.
 - **Multi-floor routing UI** — floor switcher with route dots; tap a step to preview its floor.
+- **Quiet-luxury design** — ivory ground, ink chrome, antique brass accents, DM Serif Display
+  wordmark; functional map colors stay unmistakable.
 
 ## Running it
 
@@ -52,9 +62,10 @@ react-native-gesture-handler + reanimated. Runs on iOS, Android and web from one
 ```mermaid
 flowchart LR
     subgraph data ["src/data — data layer"]
-        CFG["malls.config.ts\n29 real malls"] --> GEN["mallGenerator.ts\ndeterministic demo layouts"]
-        BR["brands.ts\n~200 TR retail brands"] --> GEN
-        GEN --> REG["registry.ts\nmemoized getMall()"]
+        RES["research/*.json\nresearched directories\n(29 malls, ~1,285 tenants)"] --> BLD["mallBuilder.ts\nfloors, slots, nav graph"]
+        CFG["malls.config.ts\narchetype per mall"] --> BLD
+        LAY["layouts.ts\nloop · street · arc · triangle"] --> BLD
+        BLD --> REG["registry.ts\nmemoized getMall()"]
     end
     subgraph engine ["src/engine — pure TS, no RN imports"]
         REG --> GRAPH["graph.ts\nadjacency lists"]
@@ -74,7 +85,7 @@ flowchart LR
 
 | Layer | What it does | Key decision |
 | --- | --- | --- |
-| `src/data` | Mall directory + floor plans + nav graphs | Layouts are **procedurally generated demo data** (seeded, deterministic). Real surveyed plans (IMDF/CAD) drop into the same `Mall` model without touching anything downstream. |
+| `src/data` | Researched directories + shape-matched layouts + nav graphs | Corridors are **centerline paths** with store slots hanging off either side, so one engine renders loops, streets, arcs and triangles; researched tenants flow through a deterministic builder. |
 | `src/engine` | Graph build, shortest path, direction planning | **Pure TypeScript, zero React Native imports** — unit-testable in node, portable to a backend service unchanged. |
 | `src/app` | Screens (home → planner → picker → route) | expo-router file routes; planner state in one small React context. |
 | `FloorPlanView` | Zoomable SVG floor plan | Store taps are resolved by **hit-testing in floor coordinates** (inverse of the pan/zoom transform), not per-element SVG handlers — one reliable code path on iOS, Android and web. |
@@ -103,27 +114,37 @@ corners become `Turn left/right` via the y-down cross product; the nearest store
 store's facing normal to say "turn right onto the corridor" and "it's on your left". The
 handedness math is pinned by unit tests.
 
-### About the demo data — and honesty
+### Where the data comes from — and honesty
 
-Mall names, districts and floor counts are real; **the floor plans and tenant lists are
-generated placeholders** (the app says so on the home screen). Real mall onboarding is a data
-problem, not a code problem: survey → IMDF/GeoJSON → import into the `Mall` model. The test
-suite (`__tests__/data-integrity.test.ts`) enforces the contract any data source must meet —
-every store reachable from every other store, every adjacent floor pair linked by escalator +
-elevator + stairs, no overlapping footprints — across all 29 malls, all 3,216 stores.
+**Store directories are researched, not invented.** A research pipeline compiled each mall's
+tenant list from public web sources (mall websites as indexed by search, Turkish AVM
+directories, press listings) under a strict no-invention rule — only stores actually named in
+sources are included, deduplicated and normalized by `scripts/ingest-research.js` into
+`src/data/research/*.json` with per-mall sources and a confidence grade shown in the UI.
+Floors are pinned where sources state them; otherwise stores are placed by category logic
+(markets below, fashion mid, food courts up top).
+
+**Floor plans are schematic, matched to each building's real form** via four layout archetypes
+(loop, street, arc, triangle) — good enough to orient by, honest about not being survey data.
+Real survey-grade onboarding stays a data problem, not a code problem: IMDF/GeoJSON imports
+drop into the same `Mall` model. The test suite enforces the contract any data source must
+meet — every store reachable from every other store, every adjacent floor pair linked by
+escalator + elevator + stairs, researched floor pins respected, no dropped tenants — across
+all 29 malls.
 
 ## Testing
 
-`306 tests` across three suites:
+`364 tests` across three suites:
 
 - **pathfinding** — shortest way around a loop, cheapest connector choice, unreachable targets,
   identical endpoints.
 - **directions** — left/right handedness pinned with y-down fixtures, polyline simplification,
   same-floor / cross-floor / adjacent-store plans, determinism.
 - **data-integrity** — for *each* of the 29 malls: connected graph (any-to-any routability),
-  unique ids, no duplicate brand per mall, doors on footprint edges, stores inside floor plates,
-  no store/void overlap, vertical links per floor pair, deterministic regeneration, and an
-  actual end-to-end route between the two farthest floors.
+  every researched tenant present and floor pins respected, unique ids and names, doors on
+  corridor edges, footprints inside floor plates, no double-booked slots, vertical links per
+  floor pair, deterministic builds, and an actual end-to-end route between the two farthest
+  floors — across all four layout archetypes.
 
 ## Screens
 

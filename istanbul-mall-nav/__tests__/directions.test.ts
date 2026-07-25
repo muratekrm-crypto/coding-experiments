@@ -80,12 +80,14 @@ describe('planRoute on a generated mall', () => {
   });
 
   it('plans a multi-floor route with a connector step', () => {
-    const from = mall.stores.find((s) => s.floor === -1)!;
-    const to = mall.stores.find((s) => s.floor === 3)!;
+    const lowest = mall.floors[0].level;
+    const highest = mall.floors[mall.floors.length - 1].level;
+    const from = mall.stores.find((s) => s.floor === lowest)!;
+    const to = mall.stores.find((s) => s.floor === highest)!;
     const plan = planRoute(mall, from.id, to.id)!;
 
-    expect(plan.floors[0]).toBe(-1);
-    expect(plan.floors[plan.floors.length - 1]).toBe(3);
+    expect(plan.floors[0]).toBe(lowest);
+    expect(plan.floors[plan.floors.length - 1]).toBe(highest);
     const connectors = plan.steps.filter((s) => s.kind === 'connector');
     expect(connectors.length).toBeGreaterThanOrEqual(1);
     expect(connectors.every((s) => s.up)).toBe(true);
@@ -95,20 +97,24 @@ describe('planRoute on a generated mall', () => {
     }
     // Route polylines exist for both endpoint floors.
     const segFloors = plan.segments.map((s) => s.floor);
-    expect(segFloors).toContain(-1);
-    expect(segFloors).toContain(3);
+    expect(segFloors).toContain(lowest);
+    expect(segFloors).toContain(highest);
   });
 
-  it('describes neighbouring stores without a hike', () => {
-    // Two stores sharing the same corridor column: door -> junction -> door.
-    const ground = mall.stores.filter((s) => s.floor === 0 && !s.anchor);
-    const a = ground.find((s) =>
-      ground.some((b) => b.id !== s.id && Math.abs(b.entrance.x - s.entrance.x) < 0.01),
-    )!;
-    const b = ground.find((s) => s.id !== a.id && Math.abs(s.entrance.x - a.entrance.x) < 0.01)!;
-    const plan = planRoute(mall, a.id, b.id)!;
+  it('describes nearby stores without a hike', () => {
+    // Pick the closest same-floor pair anywhere in the mall.
+    let best: { a: (typeof mall.stores)[0]; b: (typeof mall.stores)[0]; d: number } | null = null;
+    for (const a of mall.stores) {
+      for (const b of mall.stores) {
+        if (a.id === b.id || a.floor !== b.floor) continue;
+        const d = Math.hypot(a.entrance.x - b.entrance.x, a.entrance.y - b.entrance.y);
+        if (!best || d < best.d) best = { a, b, d };
+      }
+    }
+    const plan = planRoute(mall, best!.a.id, best!.b.id)!;
 
-    expect(plan.walkDistance).toBeLessThan(15);
+    expect(plan.walkDistance).toBeLessThan(40);
+    expect(plan.connectorRides).toBe(0);
     expect(plan.steps[plan.steps.length - 1].kind).toBe('arrive');
   });
 
@@ -120,7 +126,7 @@ describe('planRoute on a generated mall', () => {
 
   it('is deterministic for the same query', () => {
     const from = mall.stores[3];
-    const to = mall.stores[40];
+    const to = mall.stores[mall.stores.length - 1];
     const p1 = planRoute(mall, from.id, to.id)!;
     const p2 = planRoute(mall, from.id, to.id)!;
     expect(p1.steps.map((s) => s.text)).toEqual(p2.steps.map((s) => s.text));

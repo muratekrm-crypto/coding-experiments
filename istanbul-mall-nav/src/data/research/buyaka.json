@@ -1,0 +1,290 @@
+{
+  "id": "buyaka",
+  "name": "Buyaka AVM",
+  "storeCountClaimed": 162,
+  "floors": null,
+  "shapeNotes": "Deconstructivist mixed-use complex in Ümraniye Tepeüstü: a 4-level shopping mall (approx. 42,000 m2 leasable, 32,499 m2 per another source) topped by three 21-storey office towers and one 22-storey residence tower, with a fragmented, algorithmically patterned and lit facade. Mall levels host shopping, dining, personal care, sports and entertainment; 6-screen CinemaPink cinema and a 4-level 1,200-c",
+  "sources": [
+    "https://www.avm.gen.tr/magaza/buyaka-avm/",
+    "https://www.kariyer.net/avm-rehberi/buyaka+avm",
+    "https://www.alisverisrehberi.com/avm/buyaka-54-magazalari.html",
+    "https://www.buyaka.com.tr/magazalar/",
+    "https://www.gzt.com/arkitekt/umraniyede-heyecan-uyandiran-bir-yapi-buyaka-alisveris-merkezi-3774163",
+    "https://www.arkitera.com/haber/tematik-alisveris-merkezi-anlayisina-karsi-bir-tavir-buyaka-avm/",
+    "https://www.avm.gen.tr/buyaka-avm-sinema/",
+    "https://www.istanbul.net.tr/umraniye-buyaka-cinemapink-by-maximum-sinema-salonu-553/",
+    "https://marmaraysaatdurak.com.tr/buyaka-restoranlari",
+    "https://www.tikla.com.tr/watsons-buyaka-avm.html",
+    "https://www.sephora.com.tr/magazalar-hakk%C4%B1nda?storeID=S14",
+    "https://www.gratis.com/magazalarimiz/istanbul/umraniye/ist-buyaka-avm"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Abooov Kebap",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Adidas Kids",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Aeropostale",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Afraze Cafe & Restaurant",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Altınbaş",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "American Eagle",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Apple",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Arçelik",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Atasun Optik",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "B&G Store",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Benetton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Bershka",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Beymen Club",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Bosch",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Burger House",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Burger King",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Bursa Kebap Evi",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Carlotta",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "CinemaPink",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Coffee Academy",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Dardenia",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "DeFacto",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Drops Kafe",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Gap",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Gap Kids",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Gratis",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Gymboree",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "H&M",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Happy Moon's",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Hut Sunglass",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Kahve Dünyası",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Kardak Balık",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "KFC",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Kirpi Kafe",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Lacoste",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Le Pain",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Mado",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "McDonald's",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Midpoint",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Nezih",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Paul",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Promod",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Samsung",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Sephora",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Starbucks",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Steak & Fries",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Superstep",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Sushico",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Swarovski",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Villa Italian Kitchen",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Watsons",
+      "floor": -1,
+      "category": "beauty"
+    }
+  ]
+}

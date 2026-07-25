@@ -1,0 +1,285 @@
+{
+  "id": "zorlu",
+  "name": "Zorlu Center",
+  "storeCountClaimed": 180,
+  "floors": [
+    {
+      "level": -2,
+      "name": "Metro Katı"
+    },
+    {
+      "level": -1,
+      "name": "Boğaz Katı"
+    },
+    {
+      "level": 0,
+      "name": "Meydan Katı"
+    },
+    {
+      "level": 1,
+      "name": "Köprü Katı"
+    }
+  ],
+  "shapeNotes": "Mixed-use complex where four towers ring a terraced retail podium shaped into the slope: shopping galleries wrap an approximately 10,000 m2 open-air central plaza (Meydan) beside a 12,000 m2 park, with the PSM performing arts center, Raffles hotel, offices and residences above. Retail is organized over four named levels - luxury flagships on Meydan Katı, ready-to-wear and the cinema on Boğaz Katı,",
+  "sources": [
+    "https://www.gezire.com/zorlu-center/",
+    "https://www.kariyer.net/avm-rehberi/zorlu+center+avm",
+    "https://www.zorlucenter.com.tr/avm/magazalar/",
+    "https://www.apple.com/tr/retail/zorlucenter/",
+    "https://www.kahramanugurlu.com/apple-store-zorlu-center/",
+    "https://en.wikipedia.org/wiki/Zorlu_Center",
+    "https://www.tabanlioglu.com/project/zorlu-center/",
+    "https://www.arch2o.com/zorlu-center-emre-arolat-architects-tabanlioglu-architects/",
+    "https://travelshelper.com/turkey/places-in-turkey/zorlu-center/",
+    "https://www.eleman.net/avm/zorlu-center-avm/magazalar",
+    "https://ipektatil.com/zorlu-center-magazalar/",
+    "https://www.emlakeki.com/zorlu-center-avmde-hangi-magazalar-var-haberi-18420"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Abdullah Kiğılı",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Apple Store",
+      "floor": -1,
+      "category": "electronics",
+      "anchor": true
+    },
+    {
+      "name": "Asics",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Balenciaga",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Beymen",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Beymen Club",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Bulgari",
+      "floor": 0,
+      "category": "jewelry"
+    },
+    {
+      "name": "Burberry",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Cavalli",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Cinemaximum",
+      "floor": -1,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "COS",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Dior",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Dolce & Gabbana",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Eataly",
+      "floor": null,
+      "category": "food",
+      "anchor": true
+    },
+    {
+      "name": "Far East",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Fendi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "GAP",
+      "floor": -2,
+      "category": "fashion"
+    },
+    {
+      "name": "Gucci",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Günaydın",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "H&M",
+      "floor": -2,
+      "category": "fashion"
+    },
+    {
+      "name": "Jamie's Italian",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Kısmet by Milka",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Köşebaşı",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Lacoste",
+      "floor": -1,
+      "category": "fashion"
+    },
+    {
+      "name": "Louis Vuitton",
+      "floor": 0,
+      "category": "fashion"
+    },
+    {
+      "name": "Mango",
+      "floor": -2,
+      "category": "fashion"
+    },
+    {
+      "name": "Massimo Dutti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mavi",
+      "floor": -2,
+      "category": "fashion"
+    },
+    {
+      "name": "Michael Kors",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Moncler",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mont Blanc",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Morini",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Network",
+      "floor": -1,
+      "category": "fashion"
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Prada",
+      "floor": 0,
+      "category": "fashion"
+    },
+    {
+      "name": "Ramsey",
+      "floor": -1,
+      "category": "fashion"
+    },
+    {
+      "name": "Saint Laurent",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Sephora",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Sevan Bıçakçı",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Sponza",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Tiffany & Co.",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Tom's Kitchen",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Tommy Hilfiger",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Vakko",
+      "floor": 1,
+      "category": "fashion"
+    },
+    {
+      "name": "Valentino",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Welldone",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Yargıcı",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    }
+  ]
+}

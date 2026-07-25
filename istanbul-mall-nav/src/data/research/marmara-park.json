@@ -1,0 +1,306 @@
+{
+  "id": "marmara-park",
+  "name": "Marmara Park AVM",
+  "storeCountClaimed": 250,
+  "floors": null,
+  "shapeNotes": "Turkey's first galaxy/space-themed mall (ECE, opened October 2012) on the E5 in Esenyurt/Beylikduzu: about 250 stores, cinema and food areas on 3 retail levels (some sources cite 4) over roughly 100,000 m2 of leasable area, with an attached Bauhaus DIY box, a hypermarket unit and parking for 4,000 cars.",
+  "sources": [
+    "https://www.marmarapark.com/avm/",
+    "https://en.wikipedia.org/wiki/Marmara_Park",
+    "http://www.alisverisrehberi.com/avm/marmara_park_avm-88-magazalari.html",
+    "http://www.alisverisrehberi.com/avm/marmara_park_alisveris_merkezi.88.html",
+    "https://ipektatil.com/marmara-park-avm/",
+    "https://www.avm.gen.tr/avm/marmara-park-avm/",
+    "http://www.uzaybilim.net/2012/10/uzay-konseptli-alsveris-merkezi-marmara.html",
+    "https://www.sephora.com.tr/magazalar-hakk%C4%B1nda?storeID=S17",
+    "https://www.zenpirlanta.com/magazalar/istanbul-Marmarapark-AVM",
+    "https://www.avmgezgini.com/marmara-park-avm-magazalari-60.html"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Accessorize",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "ADL",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Akyürek Mücevherat",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Altınbaş",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Altınyıldız",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Arçelik",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Arifoğlu",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Armağan Oyuncak",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Atalar",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Atasay",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Atasun Optik",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Athletic Zone",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Bambi",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Bath & Body Works",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Batik",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Bauhaus",
+      "floor": null,
+      "category": "home",
+      "anchor": true
+    },
+    {
+      "name": "Benetton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Bernardo",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Bershka",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Beta",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Beymen Club",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Biev",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Bosch",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Boyner",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Butik Şiir",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "C&A",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Calzedonia",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "CCC",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Ceyo",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Cinemaximum",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Colin's",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Collezione",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Columbia",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Coquet",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Çift Geyik Karaca",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "D&R",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Dagi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Damat",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "DeFacto",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Deichmann",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Gratis",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "MediaMarkt",
+      "floor": null,
+      "category": "electronics",
+      "anchor": true
+    },
+    {
+      "name": "Oysho",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Penti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Pull&Bear",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Sephora",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Stradivarius",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Vestel",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Watsons",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Yves Rocher",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "ZEN Pırlanta",
+      "floor": null,
+      "category": "jewelry"
+    }
+  ]
+}

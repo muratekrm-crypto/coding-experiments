@@ -1,0 +1,181 @@
+{
+  "id": "capitol",
+  "name": "Capitol AVM",
+  "storeCountClaimed": 157,
+  "floors": null,
+  "shapeNotes": "Opened 18 September 1993 as the Anatolian side's first shopping mall; postmodern building by architect Adnan Kazmaoğlu, ~73,000 m2 on 6 levels in a classic enclosed multi-level mall layout. MMM Migros supermarket sits on the ground floor (zemin); a 2017 renovation added two floors and remade the top level as 'The Loft' dining floor with open-air sky terraces, with the 8-10 screen cinema located ab",
+  "sources": [
+    "https://tr.wikipedia.org/wiki/Capitol_Al%C4%B1%C5%9Fveri%C5%9F_Merkezi",
+    "https://en.wikipedia.org/wiki/Capitol_Shopping_Center",
+    "https://onedio.com/haber/110-markayi-bunyesinde-barindiran-uskudar-daki-capitol-avm-ye-nasil-gidilir-icerisinde-hangi-markalar-var-1133564",
+    "https://geziplatformu.com/capitol-avm-magazalar",
+    "https://ipektatil.com/capitol-avm-magazalar/",
+    "https://www.avmgezgini.com/capitol-avm-magazalari-74.html",
+    "https://mekanlar.com/avm/capitol-avm",
+    "https://www.zenpirlanta.com/magazalar/istanbul-Capitol-AVM",
+    "https://www.beyazperde.com/sinemalar/sinema-T0142/",
+    "https://www.foodiestrip.com/restaurant/kitchenette-capitol-avm-altunizade-mahallesi-mahir-iz-cd-no-uskudar-istanbul-turkey-0",
+    "https://www.gvygayrimenkul.com.tr/yatirimlar-tesisler/capitol-alisveris-ve-eglence-merkezi/"
+  ],
+  "confidence": "medium",
+  "stores": [
+    {
+      "name": "Accessorize",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Atasun Optik",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Benetton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Beta",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Beymen Club",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Boyner",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Calzedonia",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Camper",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Derimod",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Desa",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Divarese",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "English Home",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Fabrika",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "FLO",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "GS Store",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Kipling-Birkenstock",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Kitchenette",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Lacoste",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Levi's",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mango",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Marks & Spencer",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Migros",
+      "floor": 0,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Oxxo",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Penti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Spectrum Cine Plex",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Tchibo",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Yves Rocher",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "ZEN Pırlanta",
+      "floor": null,
+      "category": "jewelry"
+    }
+  ]
+}

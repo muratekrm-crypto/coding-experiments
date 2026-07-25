@@ -1,0 +1,160 @@
+{
+  "id": "metropol-istanbul",
+  "name": "Metropol İstanbul AVM",
+  "storeCountClaimed": 250,
+  "floors": null,
+  "shapeNotes": "Mall section (opened 2019) of Turkey's largest mixed-use project, sitting directly above Ataşehir Bulvarı; the complex has three towers (main tower 280 m / 70 floors) designed by RMJM, while the AVM itself was designed by Roy Higgs International. Interior includes about 250 businesses plus a 5,000 m2 entertainment/performance area and children's play zones, with a 1 km open park strip and 4,000-ca",
+  "sources": [
+    "https://www.kariyer.net/avm-rehberi/metropol+istanbul+avm",
+    "https://www.eleman.net/avm/metropol-istanbul-avm/magazalar",
+    "https://imarpanosu.com/metropol-istanbul-avmde-hangi-magazalar-var/",
+    "https://www.emlakmetrekare.com/metropol-istanbul-avmde-hangi-magazalar-var/136766.html",
+    "https://tr.wikipedia.org/wiki/Metropol_%C4%B0stanbul",
+    "https://marmaraysaatdurak.com.tr/metropol-istanbul-hm-kat-kac",
+    "https://biletinial.com/tr-tr/mekan/cinematica-metropol-istanbul",
+    "https://www.aa.com.tr/tr/isdunyasi/guncel/metropol-istanbul-carrefoursa-hiper-atasehirde-acildi/652999",
+    "https://www.altinbas.com/magazalar/metropol-istanbul-avm",
+    "https://www.atasunoptik.com.tr/kurumsal/metropol-istanbul-avm",
+    "https://www.mediamarkt.com.tr/tr/store/istanbul-metropol-istanbul-avm-1967",
+    "https://www.gratis.com/magazalarimiz/istanbul/atasehir/ist-metropol-avm"
+  ],
+  "confidence": "medium",
+  "stores": [
+    {
+      "name": "adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Altınbaş",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Atasun Optik",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Beymen",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Beymen Club",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Boyner",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Burger King",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "CarrefourSA Hiper",
+      "floor": null,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Cinematica",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "ebebek",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "English Home",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Esteworld",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Evidea",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "FDR Oyun Cumhuriyeti",
+      "floor": null,
+      "category": "entertainment"
+    },
+    {
+      "name": "Gratis",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "H&M",
+      "floor": 1,
+      "category": "fashion"
+    },
+    {
+      "name": "John Reed Fitness & SPA",
+      "floor": null,
+      "category": "sports",
+      "anchor": true
+    },
+    {
+      "name": "Madame Coco",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "MediaMarkt",
+      "floor": null,
+      "category": "electronics",
+      "anchor": true
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Paşabahçe",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Skechers",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Suwen",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Watsons",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    }
+  ]
+}

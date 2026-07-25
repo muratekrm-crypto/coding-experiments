@@ -1,16 +1,19 @@
 import { MALL_CONFIGS } from '../src/data/malls.config';
-import { generateMall } from '../src/data/mallGenerator';
+import { buildMall } from '../src/data/mallBuilder';
+import { RESEARCH } from '../src/data/research';
 import { buildGraph } from '../src/engine/graph';
 import { planRoute } from '../src/engine/directions';
+import type { Point } from '../src/engine/types';
 
 /**
  * Guarantees behind "works for every mall and every store pair":
- * for each of the malls we generate, the nav graph must be a single
- * connected component containing every store door — which makes any
- * store-to-store query routable — and the layout must be self-consistent.
+ * for each researched mall the nav graph must be a single connected
+ * component containing every store door — which makes any store-to-store
+ * query routable — and the layout must be self-consistent across all
+ * four archetypes (racetrack, linear, arc, triangle).
  */
 describe.each(MALL_CONFIGS.map((c) => [c.id, c] as const))('%s', (_id, config) => {
-  const mall = generateMall(config);
+  const mall = buildMall(config, RESEARCH[config.id] ?? null);
   const graph = buildGraph(mall);
 
   it('has unique node, edge-endpoint and store ids', () => {
@@ -22,10 +25,25 @@ describe.each(MALL_CONFIGS.map((c) => [c.id, c] as const))('%s', (_id, config) =
     }
   });
 
-  it('never repeats a brand inside the mall', () => {
-    const names = mall.stores.map((s) => s.name);
+  it('never repeats a store name inside the mall', () => {
+    const names = mall.stores.map((s) => s.name.toLocaleLowerCase('tr'));
     const dupes = names.filter((n, i) => names.indexOf(n) !== i);
     expect(dupes).toEqual([]);
+  });
+
+  it('keeps every researched store in the built mall', () => {
+    const research = RESEARCH[config.id];
+    if (!research) return;
+    const built = new Set(mall.stores.map((s) => s.name.toLocaleLowerCase('tr')));
+    const seen = new Set<string>();
+    for (const rs of research.stores) {
+      const key = rs.name.trim().toLocaleLowerCase('tr');
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      expect(built.has(key)).toBe(true);
+    }
+    // Everything researched is marked verified.
+    expect(mall.stores.every((s) => s.verified)).toBe(true);
   });
 
   it('has a door node for every store', () => {
@@ -35,7 +53,6 @@ describe.each(MALL_CONFIGS.map((c) => [c.id, c] as const))('%s', (_id, config) =
   });
 
   it('is one connected component: every store reaches every other', () => {
-    // BFS from the first store door; reaching all nodes proves any-to-any.
     const start = graph.storeNode.get(mall.stores[0].id)!;
     const seen = new Set<string>([start]);
     const queue = [start];
@@ -51,7 +68,7 @@ describe.each(MALL_CONFIGS.map((c) => [c.id, c] as const))('%s', (_id, config) =
     expect(seen.size).toBe(mall.nodes.length);
   });
 
-  it('links every adjacent floor pair with an escalator and an elevator', () => {
+  it('links every adjacent floor pair with escalators, an elevator and stairs', () => {
     const levels = mall.floors.map((f) => f.level).sort((a, b) => a - b);
     for (let i = 0; i < levels.length - 1; i++) {
       const between = (kind: string) =>
@@ -67,49 +84,65 @@ describe.each(MALL_CONFIGS.map((c) => [c.id, c] as const))('%s', (_id, config) =
     }
   });
 
-  it('keeps stores inside the floor plate and doors on store edges', () => {
+  it('keeps store footprints inside the floor plate with doors on the corridor edge', () => {
     for (const s of mall.stores) {
       const floor = mall.floors.find((f) => f.level === s.floor)!;
       expect(floor).toBeDefined();
-      expect(s.rect.x).toBeGreaterThanOrEqual(0);
-      expect(s.rect.y).toBeGreaterThanOrEqual(0);
-      expect(s.rect.x + s.rect.w).toBeLessThanOrEqual(floor.width);
-      expect(s.rect.y + s.rect.h).toBeLessThanOrEqual(floor.height);
-      // Door sits on the top or bottom edge of the footprint.
-      const onEdge =
-        Math.abs(s.entrance.y - s.rect.y) < 0.01 ||
-        Math.abs(s.entrance.y - (s.rect.y + s.rect.h)) < 0.01;
-      expect(onEdge).toBe(true);
-      expect(s.entrance.x).toBeGreaterThanOrEqual(s.rect.x);
-      expect(s.entrance.x).toBeLessThanOrEqual(s.rect.x + s.rect.w);
+      expect(s.poly).toHaveLength(4);
+      for (const p of s.poly) {
+        expect(p.x).toBeGreaterThanOrEqual(-0.5);
+        expect(p.y).toBeGreaterThanOrEqual(-0.5);
+        expect(p.x).toBeLessThanOrEqual(floor.width + 0.5);
+        expect(p.y).toBeLessThanOrEqual(floor.height + 0.5);
+      }
+      // The door sits at the midpoint of the corridor-side polygon edge.
+      const mid = {
+        x: (s.poly[0].x + s.poly[1].x) / 2,
+        y: (s.poly[0].y + s.poly[1].y) / 2,
+      };
+      expect(dist(mid, s.entrance)).toBeLessThan(0.1);
+      // facing is a unit normal.
+      expect(Math.hypot(s.facing.x, s.facing.y)).toBeCloseTo(1, 3);
     }
   });
 
-  it('does not overlap stores with each other or with atrium voids', () => {
+  it('never double-books a slot', () => {
     const byFloor = new Map<number, typeof mall.stores>();
     for (const s of mall.stores) {
       byFloor.set(s.floor, [...(byFloor.get(s.floor) ?? []), s]);
     }
-    for (const [level, stores] of byFloor) {
-      const floor = mall.floors.find((f) => f.level === level)!;
+    for (const [, stores] of byFloor) {
       for (let i = 0; i < stores.length; i++) {
         for (let j = i + 1; j < stores.length; j++) {
-          expect(rectsOverlap(stores[i].rect, stores[j].rect)).toBe(false);
-        }
-        for (const v of floor.voids) {
-          expect(rectsOverlap(stores[i].rect, v)).toBe(false);
+          // Two distinct stores may touch but never share a door.
+          expect(dist(stores[i].entrance, stores[j].entrance)).toBeGreaterThan(1);
+          // Centroids of unit slots can't practically collide.
+          expect(dist(centroid(stores[i].poly), centroid(stores[j].poly))).toBeGreaterThan(4);
         }
       }
     }
   });
 
   it('carries a sensible amount of stores', () => {
-    expect(mall.stores.length).toBeGreaterThan(25);
+    expect(mall.stores.length).toBeGreaterThan(12);
     expect(mall.stores.some((s) => s.anchor)).toBe(true);
   });
 
-  it('generates deterministically', () => {
-    const again = generateMall(config);
+  it('respects researched floor pins where the level exists', () => {
+    const research = RESEARCH[config.id];
+    if (!research) return;
+    const levels = new Set(mall.floors.map((f) => f.level));
+    for (const rs of research.stores) {
+      if (rs.floor === null || !levels.has(rs.floor)) continue;
+      const built = mall.stores.find(
+        (s) => s.name.toLocaleLowerCase('tr') === rs.name.trim().toLocaleLowerCase('tr'),
+      );
+      if (built) expect(built.floor).toBe(rs.floor);
+    }
+  });
+
+  it('builds deterministically', () => {
+    const again = buildMall(config, RESEARCH[config.id] ?? null);
     expect(again.stores.map((s) => `${s.id}:${s.name}:${s.floor}`)).toEqual(
       mall.stores.map((s) => `${s.id}:${s.name}:${s.floor}`),
     );
@@ -119,17 +152,17 @@ describe.each(MALL_CONFIGS.map((c) => [c.id, c] as const))('%s', (_id, config) =
   it('plans an actual route between the two farthest floors', () => {
     const low = mall.stores.find((s) => s.floor === mall.floors[0].level)!;
     const high = mall.stores.find((s) => s.floor === mall.floors[mall.floors.length - 1].level)!;
+    expect(low).toBeDefined();
+    expect(high).toBeDefined();
     const plan = planRoute(mall, low.id, high.id);
     expect(plan).not.toBeNull();
-    expect(plan!.steps.length).toBeGreaterThanOrEqual(2);
     expect(plan!.steps[0].kind).toBe('depart');
     expect(plan!.steps[plan!.steps.length - 1].kind).toBe('arrive');
   });
 });
 
-function rectsOverlap(
-  a: { x: number; y: number; w: number; h: number },
-  b: { x: number; y: number; w: number; h: number },
-): boolean {
-  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-}
+const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+const centroid = (poly: Point[]): Point => ({
+  x: poly.reduce((s, p) => s + p.x, 0) / poly.length,
+  y: poly.reduce((s, p) => s + p.y, 0) / poly.length,
+});

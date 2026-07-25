@@ -1,12 +1,14 @@
 import type { MallSide } from '../engine/types';
+import type { ArchetypeKind } from './layouts';
 
 /**
  * Directory of Istanbul shopping malls covered by the app.
  *
- * The malls (names, districts, sides) are real. Floor counts approximate the
- * real buildings, but the floor plans themselves are procedurally generated
- * DEMO layouts — see `mallGenerator.ts`. Production replaces the generator
- * with surveyed floor plans (e.g. IMDF) fed through the same `Mall` model.
+ * Malls, districts and sides are real. Each mall is assigned the layout
+ * archetype matching its actual interior form (Kanyon's curved canyon,
+ * Akmerkez's triangular atrium, Vadistanbul's linear street...). Store
+ * directories come from web research (`src/data/research`); floor plans
+ * remain schematic approximations, not survey data.
  */
 export type MallSize = 'S' | 'M' | 'L' | 'XL';
 
@@ -16,8 +18,11 @@ export interface MallConfig {
   district: string;
   side: MallSide;
   size: MallSize;
-  /** Floor levels, ascending (negative = basement). */
+  /** Fallback floor levels when research has none. */
   levels: number[];
+  archetype: ArchetypeKind;
+  /** arc archetype: bend amount in degrees. */
+  sweepDeg?: number;
   blurb: string;
 }
 
@@ -30,6 +35,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'XL',
     levels: [-1, 0, 1, 2, 3],
+    archetype: 'racetrack',
     blurb: 'One of the largest malls in Europe, right on the M2 metro line.',
   },
   {
@@ -39,7 +45,8 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'XL',
     levels: [-1, 0, 1, 2],
-    blurb: 'Upscale shopping with an open-air lifestyle section.',
+    archetype: 'racetrack',
+    blurb: 'Upscale shopping around a central ring with an open-air bazaar.',
   },
   {
     id: 'zorlu',
@@ -48,6 +55,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'L',
     levels: [-1, 0, 1, 2],
+    archetype: 'racetrack',
     blurb: 'Luxury mall with the Zorlu PSM performance hall.',
   },
   {
@@ -57,7 +65,9 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'M',
     levels: [-1, 0, 1, 2],
-    blurb: 'Iconic open-canyon architecture on Büyükdere Avenue.',
+    archetype: 'arc',
+    sweepDeg: 150,
+    blurb: 'Iconic 26-meter-deep curved canyon on Büyükdere Avenue.',
   },
   {
     id: 'akmerkez',
@@ -66,7 +76,8 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'M',
     levels: [0, 1, 2, 3],
-    blurb: 'Etiler classic, once voted the best mall in Europe.',
+    archetype: 'triangle',
+    blurb: 'Etiler classic built around a triangular atrium.',
   },
   {
     id: 'mall-of-istanbul',
@@ -75,6 +86,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'XL',
     levels: [-1, 0, 1, 2],
+    archetype: 'racetrack',
     blurb: 'Mega mall with the MOİPARK indoor theme park.',
   },
   {
@@ -84,6 +96,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'XL',
     levels: [0, 1],
+    archetype: 'racetrack',
     blurb: 'Home of the İstanbul Akvaryum and LEGOLAND Discovery Centre.',
   },
   {
@@ -93,6 +106,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'L',
     levels: [-1, 0, 1, 2],
+    archetype: 'racetrack',
     blurb: 'Big family mall near the E-5 in Bakırköy.',
   },
   {
@@ -102,7 +116,8 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'L',
     levels: [-1, 0, 1, 2],
-    blurb: 'Valley development with a long open-air shopping street.',
+    archetype: 'linear',
+    blurb: 'A 500-meter covered shopping street in the valley.',
   },
   {
     id: 'citys-nisantasi',
@@ -111,6 +126,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'S',
     levels: [-1, 0, 1, 2, 3],
+    archetype: 'linear',
     blurb: 'Boutique vertical mall in the heart of Nişantaşı.',
   },
   {
@@ -120,6 +136,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'M',
     levels: [-1, 0, 1, 2],
+    archetype: 'racetrack',
     blurb: 'Family mall overlooking the old city walls.',
   },
   {
@@ -129,6 +146,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'M',
     levels: [-1, 0, 1, 2],
+    archetype: 'racetrack',
     blurb: 'Connected directly to the Levent M2 metro station.',
   },
   {
@@ -138,6 +156,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'L',
     levels: [-1, 0, 1, 2],
+    archetype: 'racetrack',
     blurb: 'Seaside-adjacent mall by the Bakırköy marina.',
   },
   {
@@ -147,6 +166,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'L',
     levels: [0, 1, 2],
+    archetype: 'racetrack',
     blurb: 'Planet-themed mega mall on the E-5 in Esenyurt.',
   },
   {
@@ -156,7 +176,8 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'L',
     levels: [0, 1, 2],
-    blurb: 'Venice-themed outlet with canals and gondolas.',
+    archetype: 'linear',
+    blurb: 'Venice-themed outlet laid out along canals with gondolas.',
   },
   {
     id: '212-istanbul',
@@ -165,6 +186,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'M',
     levels: [0, 1, 2],
+    archetype: 'racetrack',
     blurb: 'Outlet destination near the Basın Ekspres road.',
   },
   // ── Asian side ───────────────────────────────────────────────────
@@ -175,7 +197,9 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'L',
     levels: [-1, 0, 1, 2, 3],
-    blurb: 'Acıbadem landmark with a huge KidZania play city.',
+    archetype: 'arc',
+    sweepDeg: 120,
+    blurb: 'Acıbadem landmark curving around its garden, home to KidZania.',
   },
   {
     id: 'emaar-square',
@@ -184,6 +208,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'XL',
     levels: [-2, -1, 0, 1, 2],
+    archetype: 'racetrack',
     blurb: 'Luxury mall with an aquarium and underwater zoo.',
   },
   {
@@ -193,6 +218,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'M',
     levels: [-1, 0, 1, 2, 3],
+    archetype: 'racetrack',
     blurb: 'Ataşehir favourite with a distinctive glass dome.',
   },
   {
@@ -202,6 +228,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'L',
     levels: [-1, 0, 1, 2],
+    archetype: 'racetrack',
     blurb: 'At the foot of the tallest tower on the Asian side.',
   },
   {
@@ -211,6 +238,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'L',
     levels: [-1, 0, 1, 2],
+    archetype: 'racetrack',
     blurb: 'Award-winning architecture above Küçükyalı marina.',
   },
   {
@@ -220,6 +248,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'M',
     levels: [-1, 0, 1, 2],
+    archetype: 'racetrack',
     blurb: 'Ümraniye mall known for its twisted towers.',
   },
   {
@@ -229,6 +258,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'M',
     levels: [0, 1, 2],
+    archetype: 'racetrack',
     blurb: 'Residence-and-retail complex on the D-100.',
   },
   {
@@ -238,7 +268,9 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'L',
     levels: [0, 1, 2],
-    blurb: "Kadıköy's nautilus-shaped pioneer mall.",
+    archetype: 'arc',
+    sweepDeg: 190,
+    blurb: "Kadıköy's pioneer mall, coiled like its nautilus namesake.",
   },
   {
     id: 'optimum',
@@ -247,6 +279,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'L',
     levels: [0, 1, 2],
+    archetype: 'racetrack',
     blurb: 'Outlet mall with an ice rink, near the Bosphorus bridge roads.',
   },
   {
@@ -256,6 +289,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'XL',
     levels: [0, 1],
+    archetype: 'racetrack',
     blurb: 'Sprawling outlet complex with the Viasea theme park.',
   },
   {
@@ -265,7 +299,8 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'M',
     levels: [0, 1],
-    blurb: 'Food-and-entertainment mall around a giant dancing fountain.',
+    archetype: 'linear',
+    blurb: 'Food-and-entertainment promenade around a giant dancing fountain.',
   },
   {
     id: 'meydan-istanbul',
@@ -274,6 +309,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'L',
     levels: [0, 1],
+    archetype: 'linear',
     blurb: 'Open-square design with one of the city\'s biggest IKEA stores.',
   },
   {
@@ -283,6 +319,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'M',
     levels: [-1, 0, 1, 2],
+    archetype: 'racetrack',
     blurb: 'Altunizade classic, one of the first malls on the Asian side.',
   },
 ];

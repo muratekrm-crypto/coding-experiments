@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import FloorPlanView from '@/components/FloorPlanView';
 import FloorSwitcher from '@/components/FloorSwitcher';
-import { Palette, Radius, Spacing } from '@/constants/theme';
+import { Fonts, Palette, Radius, Spacing } from '@/constants/theme';
 import { getMall } from '@/data/registry';
 import type { RouteStep } from '@/engine/directions';
 import { planRoute } from '@/engine/directions';
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { fontSize: 19, fontWeight: '700', color: Palette.text },
+  title: { fontFamily: Fonts.display, fontSize: 21, color: Palette.text },
   meta: { fontSize: 12.5, color: Palette.textSecondary, marginTop: 1 },
   etaPill: {
     flexDirection: 'row',

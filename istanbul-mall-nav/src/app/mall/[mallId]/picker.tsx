@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { SectionList, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CATEGORY_STYLE, Palette, Radius, Spacing } from '@/constants/theme';
+import { CATEGORY_STYLE, Fonts, Palette, Radius, Spacing } from '@/constants/theme';
 import { getMall } from '@/data/registry';
 import type { Store } from '@/engine/types';
 import { usePlanner } from '@/store/planner';
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   endpointDotInner: { width: 8, height: 8, borderRadius: 4 },
-  title: { flex: 1, fontSize: 17, fontWeight: '700', color: Palette.text },
+  title: { flex: 1, fontFamily: Fonts.display, fontSize: 19, color: Palette.text },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
