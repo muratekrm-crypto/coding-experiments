@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensemble — Mall Stylist</title>
+<meta name="description" content="Upload the piece you just bought, tell us which mall you're in, and Ensemble finds the match — checked against live stock in that mall's stores.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%238C2F39'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='17' fill='%23FBF7F3' text-anchor='middle'%3EE%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="wordmark" href="#" aria-label="Ensemble home">ENSEMBLE<span class="wordmark__sub">mall stylist</span></a>
+    <nav class="steps" aria-label="Progress">
+      <span class="steps__item is-active" data-step-dot="1"><i>1</i>Your piece</span>
+      <span class="steps__item" data-step-dot="2"><i>2</i>Your mall</span>
+      <span class="steps__item" data-step-dot="3"><i>3</i>The look</span>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" aria-label="Switch colour theme">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path class="theme-toggle__moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><g class="theme-toggle__sun" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></g></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ACT 1 · HERO + UPLOAD -->
+  <section class="hero" id="stepPiece" data-step="1">
+    <div class="hero__copy">
+      <p class="eyebrow">In-mall personal styling</p>
+      <h1>One piece.<br>A whole <em>look</em>.</h1>
+      <p class="lede">You found something you love. Ensemble reads its colour, then scans the stores around you for the piece that completes it — showing only what's on the shelf in <strong>your</strong> mall, right now.</p>
+      <ul class="hero__points">
+        <li><span class="tick" aria-hidden="true"></span>Colour read straight from your photo</li>
+        <li><span class="tick" aria-hidden="true"></span>Stylist pairing rules, not random picks</li>
+        <li><span class="tick" aria-hidden="true"></span>Live stock check, store by store</li>
+      </ul>
+    </div>
+
+    <div class="hero__panel">
+      <div class="panel" id="uploadPanel">
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload a photo of your new piece">
+          <svg class="dropzone__icon" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M17 8l-3.5 4.5L5 16l5 7v17h28V23l5-7-8.5-3.5L31 8c-2 2.2-4.3 3.3-7 3.3S19 10.2 17 8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M24 21v12M19.5 25.5 24 21l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p class="dropzone__title">Drop a photo of your new piece</p>
+          <p class="dropzone__hint">or <span class="linklike">browse your camera roll</span> · JPG, PNG, HEIC-exported</p>
+          <input type="file" id="fileInput" accept="image/*" hidden>
+        </div>
+        <div class="samples">
+          <span class="samples__label">No photo handy? Try one:</span>
+          <div class="samples__row" id="sampleRow"></div>
+        </div>
+      </div>
+
+      <!-- Confirm card (appears after upload) -->
+      <div class="panel confirm is-hidden" id="confirmPanel" aria-live="polite">
+        <div class="confirm__preview">
+          <img id="previewImg" alt="Your uploaded piece">
+          <button class="confirm__retake" id="retakeBtn">Change photo</button>
+        </div>
+        <div class="confirm__form">
+          <div class="field">
+            <span class="field__label">Colour we read <em id="colorNameOut"></em></span>
+            <div class="swatches" id="swatchRow" role="radiogroup" aria-label="Detected colours"></div>
+          </div>
+          <div class="field">
+            <span class="field__label">What is it?</span>
+            <div class="chips" id="categoryRow" role="radiogroup" aria-label="Garment type"></div>
+          </div>
+          <div class="field">
+            <span class="field__label">Occasion <small>(optional)</small></span>
+            <div class="chips chips--ghost" id="styleRow" role="radiogroup" aria-label="Occasion"></div>
+          </div>
+          <button class="btn btn--primary" id="toMallBtn">Choose your mall <span class="btn__arrow" aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 2 · MALL -->
+  <section class="section is-locked" id="stepMall" data-step="2">
+    <div class="section__head">
+      <p class="eyebrow">Step two</p>
+      <h2>Where are you shopping?</h2>
+      <p class="section__sub">We'll only check stores inside the mall you pick — and only show you pieces they can hand you today.</p>
+    </div>
+    <div class="malls" id="mallGrid"></div>
+  </section>
+
+  <!-- ACT 3 · RESULTS -->
+  <section class="section is-locked" id="stepLook" data-step="3">
+    <div class="section__head">
+      <p class="eyebrow">Step three</p>
+      <h2>The look</h2>
+      <p class="section__sub" id="lookSub">Pick a mall and we'll do the legwork.</p>
+    </div>
+
+    <div class="stockbar is-hidden" id="stockbar">
+      <span class="stockbar__pulse" aria-hidden="true"></span>
+      <span id="stockbarText">Checking live stock…</span>
+    </div>
+
+    <div class="pairing is-hidden" id="pairingCard"></div>
+
+    <div class="results" id="resultsGrid" aria-live="polite"></div>
+
+    <div class="results__foot is-hidden" id="resultsFoot">
+      <button class="btn btn--ghost" id="restartBtn">Style another piece</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p><strong>ENSEMBLE</strong> · a styling concept app. Store inventory shown here is simulated demo data — brands and stock are fictional.</p>
+</footer>
+
+<script src="js/icons.js"></script>
+<script src="js/color.js"></script>
+<script src="js/data.js"></script>
+<script src="js/stock.js"></script>
+<script src="js/matcher.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
