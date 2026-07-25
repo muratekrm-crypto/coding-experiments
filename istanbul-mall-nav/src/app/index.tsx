@@ -44,8 +44,8 @@ export default function HomeScreen() {
         <Text style={styles.kicker}>İSTANBUL</Text>
         <Text style={styles.title}>Mall Navigator</Text>
         <Text style={styles.subtitle}>
-          Tell us the store you&apos;re near and the one you&apos;re looking for — we&apos;ll walk
-          you there, floor by floor.
+          Name the store beside you and the one you&apos;re after — we&apos;ll walk you there,
+          floor by floor.
         </Text>
       </View>
 
@@ -53,7 +53,7 @@ export default function HomeScreen() {
         <MaterialIcons name="search" size={20} color={Palette.textSecondary} />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search malls or districts…"
+          placeholder="Find your mall…"
           placeholderTextColor={Palette.textSecondary}
           value={query}
           onChangeText={setQuery}

@@ -47,9 +47,32 @@ for (const file of fs.readdirSync(patchDir).filter((f) => f.endsWith('.json')).s
       byNorm.get(norm(v.name)) ??
       base.stores.find((s) => norm(s.name).startsWith(norm(v.name)) || norm(v.name).startsWith(norm(s.name)));
     if (!hit) continue;
-    hit.floor = v.floor;
+    if (hit.floorVerified && hit.floor !== v.floor && ['department', 'fashion', 'sports', 'home'].includes(hit.category)) {
+      // Two independent source-stated floors for a big-format store is
+      // evidence it spans both levels, not that one source is wrong.
+      hit.floors = [...new Set([...(hit.floors ?? [hit.floor]), v.floor])].sort((a, b) => a - b);
+      hit.floor = hit.floors[0];
+    } else {
+      hit.floor = v.floor;
+      if (hit.floors && !hit.floors.includes(v.floor)) hit.floors = undefined;
+    }
     hit.floorVerified = true;
     verified++;
+  }
+
+  // Explicit multi-floor facts ("Boyner spans Zemin and Kat 1").
+  let multi = 0;
+  for (const m of patch.multiFloor ?? []) {
+    const floors = [...new Set((m.floors ?? []).filter(Number.isInteger))].sort((a, b) => a - b);
+    if (floors.length < 2) continue;
+    const hit =
+      byNorm.get(norm(m.name)) ??
+      base.stores.find((s) => norm(s.name).startsWith(norm(m.name)) || norm(m.name).startsWith(norm(s.name)));
+    if (!hit) continue;
+    hit.floors = floors;
+    hit.floor = floors[0];
+    hit.floorVerified = true;
+    multi++;
   }
 
   let added = 0;
@@ -80,6 +103,13 @@ for (const file of fs.readdirSync(patchDir).filter((f) => f.endsWith('.json')).s
   if (base.floors) {
     const levels = new Set(base.floors.map((f) => f.level));
     for (const s of base.stores) {
+      for (const l of s.floors ?? []) {
+        if (!levels.has(l)) {
+          const name = l < 0 ? `B${-l}` : l === 0 ? 'Zemin Kat' : `Kat ${l}`;
+          base.floors.push({ level: l, name });
+          levels.add(l);
+        }
+      }
       if (s.floor === null || levels.has(s.floor)) continue;
       if (s.floorVerified) {
         const name = s.floor < 0 ? `B${-s.floor}` : s.floor === 0 ? 'Zemin Kat' : `Kat ${s.floor}`;
@@ -96,7 +126,9 @@ for (const file of fs.readdirSync(patchDir).filter((f) => f.endsWith('.json')).s
   fs.writeFileSync(rawPath, JSON.stringify(base, null, 2) + '\n');
   totalVerified += verified;
   totalNew += added;
-  console.log(`${id}: +${verified} verified floors, +${added} new stores${patch.floors ? ', floor list updated' : ''}`);
+  console.log(
+    `${id}: +${verified} verified floors, +${added} new stores${multi ? `, ${multi} multi-floor` : ''}${patch.floors ? ', floor list updated' : ''}`,
+  );
 }
 
 console.log(`\nTOTAL: ${totalVerified} floors verified, ${totalNew} stores added, ${totalFloorLists} floor lists updated`);

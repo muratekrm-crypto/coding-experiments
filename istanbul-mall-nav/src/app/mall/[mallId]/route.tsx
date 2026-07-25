@@ -122,6 +122,11 @@ export default function RouteScreen() {
             {index < plan.steps.length - 1 && <View style={styles.stepRail} />}
           </TouchableOpacity>
         )}
+        ListFooterComponent={
+          <Text style={styles.stepsFooter}>
+            Floors verified where sources state them · unit positions approximate
+          </Text>
+        }
       />
     </SafeAreaView>
   );
@@ -265,5 +270,12 @@ const styles = StyleSheet.create({
     bottom: -9,
     width: 1.5,
     backgroundColor: Palette.divider,
+  },
+  stepsFooter: {
+    fontSize: 10.5,
+    color: Palette.textSecondary,
+    fontStyle: 'italic',
+    textAlign: 'center',
+    marginTop: Spacing.lg,
   },
 });

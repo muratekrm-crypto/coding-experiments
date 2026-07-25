@@ -4,10 +4,21 @@ import React, { useMemo, useState } from 'react';
 import { SectionList, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import BrandMark from '@/components/BrandMark';
 import { CATEGORY_STYLE, Fonts, Palette, Radius, Spacing } from '@/constants/theme';
 import { getMall } from '@/data/registry';
-import type { Store } from '@/engine/types';
+import type { Mall, Store } from '@/engine/types';
 import { usePlanner } from '@/store/planner';
+
+/** "Zemin + Kat 1" floor label for a multi-floor store's group. */
+function groupFloorsLabel(mall: Mall, store: Store): string | null {
+  if (!store.groupId) return null;
+  const units = mall.stores.filter((s) => s.groupId === store.groupId);
+  if (units.length < 2) return null;
+  return units
+    .map((u) => mall.floors.find((f) => f.level === u.floor)?.name ?? `${u.floor}`)
+    .join(' + ');
+}
 
 /**
  * Store picker (modal): search all stores in the mall, grouped by floor.
@@ -59,7 +70,7 @@ export default function StorePickerScreen() {
         ) : (
           <MaterialIcons name="place" size={20} color={Palette.destination} style={{ width: 20 }} />
         )}
-        <Text style={styles.title}>{isFrom ? 'Which store are you near?' : 'Where do you want to go?'}</Text>
+        <Text style={styles.title}>{isFrom ? 'Which store are you beside?' : 'Where are you headed?'}</Text>
         <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Close">
           <MaterialIcons name="close" size={22} color={Palette.textSecondary} />
         </TouchableOpacity>
@@ -69,7 +80,7 @@ export default function StorePickerScreen() {
         <MaterialIcons name="search" size={20} color={Palette.textSecondary} />
         <TextInput
           style={styles.searchInput}
-          placeholder={`Search ${mall.stores.length} stores…`}
+          placeholder={`Search ${new Set(mall.stores.map((s) => s.groupId ?? s.id)).size} stores…`}
           placeholderTextColor={Palette.textSecondary}
           value={query}
           onChangeText={setQuery}
@@ -102,14 +113,14 @@ export default function StorePickerScreen() {
               onPress={() => choose(item)}
               disabled={disabled}
             >
-              <View style={[styles.categoryDot, { backgroundColor: CATEGORY_STYLE[item.category].dot }]} />
+              <BrandMark name={item.name} category={item.category} size={36} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.rowTitle} numberOfLines={1}>
                   {item.name}
                   {item.anchor ? '  ★' : ''}
                 </Text>
                 <Text style={styles.rowMeta}>
-                  {CATEGORY_STYLE[item.category].label}
+                  {groupFloorsLabel(mall, item) ?? CATEGORY_STYLE[item.category].label}
                   {item.floorVerified ? '  ·  floor verified' : ''}
                   {disabled ? '  ·  already selected' : ''}
                 </Text>

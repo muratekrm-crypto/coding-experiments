@@ -25,10 +25,21 @@ describe.each(MALL_CONFIGS.map((c) => [c.id, c] as const))('%s', (_id, config) =
     }
   });
 
-  it('never repeats a store name inside the mall', () => {
-    const names = mall.stores.map((s) => s.name.toLocaleLowerCase('tr'));
-    const dupes = names.filter((n, i) => names.indexOf(n) !== i);
-    expect(dupes).toEqual([]);
+  it('never repeats a store name inside the mall (multi-floor units share a group)', () => {
+    const byName = new Map<string, typeof mall.stores>();
+    for (const s of mall.stores) {
+      const key = s.name.toLocaleLowerCase('tr');
+      byName.set(key, [...(byName.get(key) ?? []), s]);
+    }
+    for (const [, entries] of byName) {
+      if (entries.length === 1) continue;
+      // Duplicates are legal only as units of one multi-floor group,
+      // one per distinct floor.
+      const gid = entries[0].groupId;
+      expect(gid).toBeDefined();
+      expect(entries.every((e) => e.groupId === gid)).toBe(true);
+      expect(new Set(entries.map((e) => e.floor)).size).toBe(entries.length);
+    }
   });
 
   it('keeps every researched store in the built mall', () => {

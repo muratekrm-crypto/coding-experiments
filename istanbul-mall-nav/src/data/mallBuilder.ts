@@ -157,12 +157,29 @@ export function buildMall(config: MallConfig, research: ResearchedMall | null): 
   const raw = research?.stores?.length ? research.stores : fallbackStores(config, rng);
   const verified = Boolean(research?.stores?.length);
   const seen = new Set<string>();
-  const directory = raw.filter((s) => {
+  const deduped = raw.filter((s) => {
     const key = s.name.trim().toLocaleLowerCase('tr');
     if (!key || seen.has(key)) return false;
     seen.add(key);
     return true;
   });
+  // Multi-floor stores expand into one pinned unit per level, sharing a
+  // group so search shows one entry and routing picks the nearest unit.
+  const groupOf = new Map<ResearchedStore, string>();
+  const directory: ResearchedStore[] = [];
+  for (const s of deduped) {
+    const span = s.floors?.filter((l) => levels.includes(l)) ?? [];
+    if (span.length >= 2) {
+      const gid = `${config.id}-g${groupOf.size + 1}`;
+      for (const level of span) {
+        const unit: ResearchedStore = { ...s, floor: level, floors: undefined };
+        groupOf.set(unit, gid);
+        directory.push(unit);
+      }
+    } else {
+      directory.push(s);
+    }
+  }
 
   // Layout sizing: grow columns until every floor's slot demand fits.
   // Demand is span-weighted — a cinema takes 3 slots, anchors 2.
@@ -357,6 +374,7 @@ export function buildMall(config: MallConfig, research: ResearchedMall | null): 
         anchor: spanOf(rs) > 1 || rs.anchor ? true : undefined,
         verified: verified || undefined,
         floorVerified: rs.floorVerified && rs.floor === level ? true : undefined,
+        groupId: groupOf.get(rs),
       };
       stores.push(store);
       const door = addNode({

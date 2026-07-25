@@ -63,6 +63,11 @@ export interface Store {
   verified?: boolean;
   /** The floor comes from an explicit source statement, not category logic. */
   floorVerified?: boolean;
+  /**
+   * Multi-floor stores have one unit per floor sharing a groupId; routing
+   * uses the nearest unit and pickers collapse the group into one entry.
+   */
+  groupId?: string;
 }
 
 export interface Floor {

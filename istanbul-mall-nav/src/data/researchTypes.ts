@@ -7,6 +7,11 @@ export interface ResearchedStore {
   floor: number | null;
   /** True when a source explicitly states the floor (vs. carried over). */
   floorVerified?: boolean;
+  /**
+   * Levels a multi-floor store occupies (source-stated), e.g. a two-storey
+   * Boyner as [0, 1]. Takes precedence over `floor`.
+   */
+  floors?: number[];
   category: StoreCategory;
   anchor?: boolean;
 }

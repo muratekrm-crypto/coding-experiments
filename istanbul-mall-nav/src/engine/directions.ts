@@ -151,12 +151,24 @@ interface Ride {
  * Returns null when either store is unknown or no path exists.
  */
 export function planRoute(mall: Mall, fromStoreId: string, toStoreId: string): RoutePlan | null {
-  const from = mall.stores.find((s) => s.id === fromStoreId);
-  const to = mall.stores.find((s) => s.id === toStoreId);
+  let from = mall.stores.find((s) => s.id === fromStoreId);
+  let to = mall.stores.find((s) => s.id === toStoreId);
   if (!from || !to || from.id === to.id) return null;
+  if (from.groupId && from.groupId === to.groupId) return null;
 
   const route = routeBetweenStores(mall, fromStoreId, toStoreId);
   if (!route) return null;
+
+  // Multi-floor stores route via their nearest unit — rebind the plan's
+  // endpoints to the units the path actually starts and ends at.
+  const first = route.nodes[0];
+  const last = route.nodes[route.nodes.length - 1];
+  if (first.storeId && first.storeId !== from.id) {
+    from = mall.stores.find((s) => s.id === first.storeId) ?? from;
+  }
+  if (last.storeId && last.storeId !== to.id) {
+    to = mall.stores.find((s) => s.id === last.storeId) ?? to;
+  }
 
   // Edge kind lookup for consecutive path nodes.
   const edgeKind = new Map<string, ConnectorKind | 'walk'>();

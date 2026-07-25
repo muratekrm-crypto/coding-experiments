@@ -48,11 +48,15 @@ for (const file of files.sort()) {
     if (key.startsWith(mallName) || key === 'avm' || key.endsWith(' avm')) continue;
     seen.add(key);
     const floor = Number.isInteger(s.floor) && s.floor >= -3 && s.floor <= 6 ? s.floor : null;
+    const floors = Array.isArray(s.floors)
+      ? [...new Set(s.floors.filter((l) => Number.isInteger(l) && l >= -3 && l <= 6))].sort((a, b) => a - b)
+      : [];
     const category = CATEGORIES.has(s.category) ? s.category : 'services';
     stores.push({
       name,
-      floor,
-      floorVerified: s.floorVerified === true && floor !== null ? true : undefined,
+      floor: floors.length >= 2 ? floors[0] : floor,
+      floorVerified: s.floorVerified === true && (floor !== null || floors.length >= 2) ? true : undefined,
+      floors: floors.length >= 2 ? floors : undefined,
       category,
       anchor: s.anchor === true || undefined,
     });

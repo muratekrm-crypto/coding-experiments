@@ -4,6 +4,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, G, Line, Path, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 
+import { brandInitials } from '@/components/BrandMark';
 import { CATEGORY_STYLE, Palette, mapLabel } from '@/constants/theme';
 import type { RouteFloorSegment } from '@/engine/directions';
 import type { Mall, NavNode, Point, Store } from '@/engine/types';
@@ -175,8 +176,8 @@ export default function FloorPlanView({
                 {/* stores */}
                 {stores.map((s) => {
                   const cat = CATEGORY_STYLE[s.category];
-                  const isFrom = fromStore?.id === s.id;
-                  const isTo = toStore?.id === s.id;
+                  const isFrom = fromStore && (fromStore.id === s.id || (fromStore.groupId && fromStore.groupId === s.groupId));
+                  const isTo = toStore && (toStore.id === s.id || (toStore.groupId && toStore.groupId === s.groupId));
                   const highlighted = isFrom || isTo;
                   const c = centroid(s.poly);
                   const labelAngle = s.angle > 90 || s.angle < -90 ? s.angle + 180 : s.angle;
@@ -193,18 +194,44 @@ export default function FloorPlanView({
                         stroke={highlighted ? (isFrom ? Palette.origin : Palette.destination) : Palette.mapStoreStroke}
                         strokeWidth={highlighted ? 0.55 : 0.3}
                       />
-                      <SvgText
-                        x={c.x}
-                        y={c.y}
-                        dy={s.anchor ? 1.1 : 0.9}
-                        fontSize={s.anchor ? 3 : 2.6}
-                        fontWeight={s.anchor ? '700' : '400'}
-                        fill={Palette.text}
-                        textAnchor="middle"
-                        transform={`rotate(${labelAngle} ${c.x} ${c.y})`}
-                      >
-                        {mapLabel(s.name, Math.max(4, Math.floor(s.rect.w / 1.45)))}
-                      </SvgText>
+                      {s.anchor ? (
+                        <G transform={`rotate(${labelAngle} ${c.x} ${c.y})`}>
+                          {/* brand monogram medallion for flagship tenants */}
+                          <Circle cx={c.x} cy={c.y - 1.7} r={2} fill="#FFFFFF" stroke={cat.dot} strokeWidth={0.22} />
+                          <SvgText
+                            x={c.x}
+                            y={c.y - 1}
+                            fontSize={2}
+                            fontWeight="700"
+                            fill={cat.dot}
+                            textAnchor="middle"
+                          >
+                            {brandInitials(s.name)}
+                          </SvgText>
+                          <SvgText
+                            x={c.x}
+                            y={c.y + 2.6}
+                            fontSize={2.7}
+                            fontWeight="700"
+                            fill={Palette.text}
+                            textAnchor="middle"
+                          >
+                            {mapLabel(s.name, Math.max(4, Math.floor(s.rect.w / 1.45)))}
+                          </SvgText>
+                        </G>
+                      ) : (
+                        <SvgText
+                          x={c.x}
+                          y={c.y}
+                          dy={0.9}
+                          fontSize={2.6}
+                          fill={Palette.text}
+                          textAnchor="middle"
+                          transform={`rotate(${labelAngle} ${c.x} ${c.y})`}
+                        >
+                          {mapLabel(s.name, Math.max(4, Math.floor(s.rect.w / 1.45)))}
+                        </SvgText>
+                      )}
                     </G>
                   );
                 })}

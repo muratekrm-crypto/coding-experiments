@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import FloorPlanView from '@/components/FloorPlanView';
 import FloorSwitcher from '@/components/FloorSwitcher';
+import BrandMark from '@/components/BrandMark';
 import { CATEGORY_STYLE, Fonts, Palette, Radius, Spacing } from '@/constants/theme';
 import { getMall } from '@/data/registry';
 import type { Store } from '@/engine/types';
@@ -85,7 +86,7 @@ export default function MallPlannerScreen() {
               <View style={[styles.endpointDotInner, { backgroundColor: Palette.origin }]} />
             </View>
             <Text style={[styles.tripText, !fromStore && styles.tripPlaceholder]} numberOfLines={1}>
-              {fromStore ? fromStore.name : 'Which store are you near?'}
+              {fromStore ? fromStore.name : 'Which store are you beside?'}
             </Text>
             {fromStore && <FloorBadge mallLevelName={floorShort(mall, fromStore.floor)} />}
           </TouchableOpacity>
@@ -102,7 +103,7 @@ export default function MallPlannerScreen() {
           <TouchableOpacity style={styles.tripRow} onPress={() => openPicker('to')}>
             <MaterialIcons name="place" size={20} color={Palette.destination} style={{ width: 20 }} />
             <Text style={[styles.tripText, !toStore && styles.tripPlaceholder]} numberOfLines={1}>
-              {toStore ? toStore.name : 'Which store do you want to go to?'}
+              {toStore ? toStore.name : 'Where are you headed?'}
             </Text>
             {toStore && <FloorBadge mallLevelName={floorShort(mall, toStore.floor)} />}
           </TouchableOpacity>
@@ -129,22 +130,26 @@ export default function MallPlannerScreen() {
         <FloorSwitcher floors={mall.floors} level={level} onChange={setLevel} />
         <View style={styles.mapHint}>
           <Text style={styles.mapHintText}>
-            {mall.floors.find((f) => f.level === level)?.name} — tap a store to set it
+            {mall.floors.find((f) => f.level === level)?.name} · tap any store to begin
           </Text>
         </View>
 
         {tapped && (
           <View style={styles.storeSheet}>
             <View style={styles.storeSheetHead}>
-              <View
-                style={[styles.categoryDot, { backgroundColor: CATEGORY_STYLE[tapped.category].dot }]}
-              />
+              <BrandMark name={tapped.name} category={tapped.category} size={38} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.storeSheetTitle} numberOfLines={1}>
                   {tapped.name}
                 </Text>
                 <Text style={styles.storeSheetMeta}>
-                  {CATEGORY_STYLE[tapped.category].label} · {floorName(mall, tapped.floor)}
+                  {CATEGORY_STYLE[tapped.category].label} ·{' '}
+                  {tapped.groupId
+                    ? mall.stores
+                        .filter((s) => s.groupId === tapped.groupId)
+                        .map((s) => floorName(mall, s.floor))
+                        .join(' + ')
+                    : floorName(mall, tapped.floor)}
                 </Text>
                 <Text style={styles.storeSheetAccuracy}>
                   {tapped.floorVerified

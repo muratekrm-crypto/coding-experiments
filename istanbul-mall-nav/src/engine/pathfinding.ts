@@ -60,14 +60,24 @@ class MinHeap {
 }
 
 /**
- * Dijkstra shortest path over the mall graph. Graphs are small (a few hundred
- * nodes), so plain Dijkstra with a binary heap is more than fast enough.
+ * Multi-source / multi-target Dijkstra over the mall graph. Graphs are
+ * small (a few hundred nodes), so plain Dijkstra with a binary heap is
+ * more than fast enough. Multiple sources/targets exist because a store
+ * spanning several floors has one door per floor — the route naturally
+ * uses the nearest pair.
  */
-export function shortestPath(graph: Graph, fromId: string, toId: string): RouteResult | null {
-  if (!graph.nodes.has(fromId) || !graph.nodes.has(toId)) return null;
-  if (fromId === toId) {
-    const n = graph.nodes.get(fromId)!;
-    return { nodeIds: [fromId], nodes: [n], cost: 0 };
+export function shortestPath(
+  graph: Graph,
+  fromIds: string | string[],
+  toIds: string | string[],
+): RouteResult | null {
+  const sources = (Array.isArray(fromIds) ? fromIds : [fromIds]).filter((id) => graph.nodes.has(id));
+  const targets = new Set((Array.isArray(toIds) ? toIds : [toIds]).filter((id) => graph.nodes.has(id)));
+  if (sources.length === 0 || targets.size === 0) return null;
+  const trivial = sources.find((s) => targets.has(s));
+  if (trivial !== undefined) {
+    const n = graph.nodes.get(trivial)!;
+    return { nodeIds: [trivial], nodes: [n], cost: 0 };
   }
 
   const dist = new Map<string, number>();
@@ -75,14 +85,20 @@ export function shortestPath(graph: Graph, fromId: string, toId: string): RouteR
   const done = new Set<string>();
   const heap = new MinHeap();
 
-  dist.set(fromId, 0);
-  heap.push(fromId, 0);
+  for (const s of sources) {
+    dist.set(s, 0);
+    heap.push(s, 0);
+  }
 
+  let reached: string | null = null;
   while (heap.size > 0) {
     const u = heap.pop()!;
     if (done.has(u)) continue;
     done.add(u);
-    if (u === toId) break;
+    if (targets.has(u)) {
+      reached = u;
+      break;
+    }
 
     const du = dist.get(u)!;
     for (const e of graph.adj.get(u) ?? []) {
@@ -97,31 +113,43 @@ export function shortestPath(graph: Graph, fromId: string, toId: string): RouteR
     }
   }
 
-  if (!done.has(toId)) return null;
+  if (reached === null) return null;
 
+  const sourceSet = new Set(sources);
   const nodeIds: string[] = [];
-  for (let cur: string | undefined = toId; cur !== undefined; cur = prev.get(cur)) {
+  for (let cur: string | undefined = reached; cur !== undefined; cur = prev.get(cur)) {
     nodeIds.push(cur);
-    if (cur === fromId) break;
+    if (sourceSet.has(cur)) break;
   }
   nodeIds.reverse();
 
   return {
     nodeIds,
     nodes: nodeIds.map((id) => graph.nodes.get(id)!),
-    cost: dist.get(toId)!,
+    cost: dist.get(reached)!,
   };
 }
 
-/** Route between two stores' door nodes. */
+/** All door node ids of a store, including its other-floor group units. */
+function groupDoors(mall: Mall, graph: Graph, storeId: string): string[] {
+  const store = mall.stores.find((s) => s.id === storeId);
+  if (!store) return [];
+  const units = store.groupId ? mall.stores.filter((s) => s.groupId === store.groupId) : [store];
+  return units.map((u) => graph.storeNode.get(u.id)).filter((n): n is string => Boolean(n));
+}
+
+/**
+ * Route between two stores' doors. Stores spanning several floors route
+ * from/to their nearest unit.
+ */
 export function routeBetweenStores(
   mall: Mall,
   fromStoreId: string,
   toStoreId: string,
 ): RouteResult | null {
   const graph = getGraph(mall);
-  const a = graph.storeNode.get(fromStoreId);
-  const b = graph.storeNode.get(toStoreId);
-  if (!a || !b) return null;
+  const a = groupDoors(mall, graph, fromStoreId);
+  const b = groupDoors(mall, graph, toStoreId);
+  if (a.length === 0 || b.length === 0) return null;
   return shortestPath(graph, a, b);
 }
