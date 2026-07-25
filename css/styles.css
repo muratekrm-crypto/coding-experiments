@@ -291,6 +291,38 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
 /* ---------- malls ---------- */
 
+.mall-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+  margin-bottom: 14px;
+}
+.mall-search {
+  flex: 1 1 300px; display: flex; align-items: center; gap: 10px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  padding: 11px 18px; color: var(--muted);
+  transition: border-color .2s;
+}
+.mall-search:focus-within { border-color: var(--accent); }
+.mall-search input {
+  flex: 1; border: none; background: none; font: inherit; font-size: 14.5px;
+  color: var(--ink); outline: none; min-width: 0;
+}
+.mall-search input::placeholder { color: var(--muted); }
+.segs {
+  display: flex; gap: 4px; padding: 4px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px;
+}
+.seg {
+  font-size: 12.5px; letter-spacing: .04em; padding: 7px 15px;
+  border-radius: 999px; color: var(--muted); white-space: nowrap;
+  transition: all .18s;
+}
+.seg:hover { color: var(--ink); }
+.seg.is-active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.mall-count {
+  font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 16px;
+}
+
 .malls { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
 .mall {
   text-align: left; padding: 20px;

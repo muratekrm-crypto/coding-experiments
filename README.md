@@ -27,7 +27,7 @@ python3 -m http.server 8000   # → http://localhost:8000
 | `js/color.js` | Hex/HSL maths, photo palette extraction (centre-weighted, background-rejecting), and the colour-harmony rules (neutral anchor, tonal, analogous, complementary, triadic). |
 | `js/matcher.js` | The stylist brain. Score = 45% category pairing (what completes what) + 45% colour harmony + 10% occasion fit. Items not in the selected mall's inventory are never considered. |
 | `js/stock.js` | Simulated live inventory service. Per-mall stock is generated from a deterministic hash, so every mall genuinely differs and some pieces are sold out where you are. Async with per-store progress, as a real integration would be. |
-| `js/data.js` | Five Istanbul malls, eight fictional boutiques, ~40-piece catalogue. |
+| `js/data.js` | 56 İstanbul malls (European + Asian side), eight fictional boutiques, ~40-piece catalogue. Each mall gets a deterministic boutique lineup and floor plan of its own. |
 | `js/icons.js` | Garment glyphs and colour-tinted "fabric tile" visuals. |
 | `js/app.js` | Three-step flow, theming, upload/drag-drop, rendering. |
 
@@ -35,7 +35,8 @@ python3 -m http.server 8000   # → http://localhost:8000
 
 1. **Your piece** — drop a photo (or tap a sample). The dominant colour is detected;
    confirm the garment type and, optionally, the occasion.
-2. **Your mall** — pick where you are. Zorlu Center, İstinye Park, Kanyon, Akmerkez, Emaar Square.
+2. **Your mall** — pick where you are from all 56 major İstanbul malls, Zorlu Center to
+   Via Port Marina. Search by name or district, or filter by European / Asian side.
 3. **The look** — Ensemble checks each store's stock in that mall, then shows ranked matches:
    match %, why it works, price, sizes in stock, quantity, store and floor. Low stock is flagged.
 

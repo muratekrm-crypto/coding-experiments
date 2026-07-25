@@ -175,20 +175,61 @@
     unlock('#stepMall');
   });
 
-  /* ---------- malls ---------- */
+  /* ---------- malls: search + side filter over all of İstanbul ---------- */
 
   const mallGrid = $('#mallGrid');
-  for (const mall of MALLS) {
-    const btn = document.createElement('button');
-    btn.className = 'mall';
-    btn.dataset.mallId = mall.id;
-    btn.innerHTML =
-      `<span class="mall__district">${mall.district}</span>` +
-      `<span class="mall__name">${mall.name}</span>` +
-      `<span class="mall__meta">${mall.stores.length} partner stores</span>`;
-    btn.addEventListener('click', () => selectMall(mall.id));
-    mallGrid.appendChild(btn);
+  const mallSearch = $('#mallSearch');
+  const mallCount = $('#mallCount');
+  const sideTabs = $('#sideTabs');
+  const mallFilter = { q: '', side: 'all' };
+
+  const SIDE_LABEL = { european: 'European side', asian: 'Asian side' };
+
+  function trLower(s) { return s.toLocaleLowerCase('tr'); }
+
+  function renderMalls() {
+    const q = trLower(mallFilter.q.trim());
+    const shown = MALLS.filter((m) =>
+      (mallFilter.side === 'all' || m.side === mallFilter.side) &&
+      (!q || trLower(m.name).includes(q) || trLower(m.district).includes(q)));
+
+    mallCount.textContent = shown.length === MALLS.length
+      ? `${MALLS.length} malls across İstanbul`
+      : `${shown.length} of ${MALLS.length} malls`;
+
+    mallGrid.innerHTML = '';
+    if (!shown.length) {
+      mallGrid.innerHTML =
+        `<div class="results__empty"><h3>No mall by that name</h3>
+         <p>Try "Kanyon", "Akasya" — or a district like "Ataşehir".</p></div>`;
+      return;
+    }
+    for (const mall of shown) {
+      const btn = document.createElement('button');
+      btn.className = 'mall' + (mall.id === state.mallId ? ' is-active' : '');
+      btn.dataset.mallId = mall.id;
+      btn.innerHTML =
+        `<span class="mall__district">${mall.district} · ${SIDE_LABEL[mall.side]}</span>` +
+        `<span class="mall__name">${mall.name}</span>` +
+        `<span class="mall__meta">${mall.stores.length} partner stores</span>`;
+      btn.addEventListener('click', () => selectMall(mall.id));
+      mallGrid.appendChild(btn);
+    }
   }
+
+  mallSearch.addEventListener('input', () => { mallFilter.q = mallSearch.value; renderMalls(); });
+  sideTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg');
+    if (!btn) return;
+    mallFilter.side = btn.dataset.side;
+    sideTabs.querySelectorAll('.seg').forEach((s) => {
+      const on = s === btn;
+      s.classList.toggle('is-active', on);
+      s.setAttribute('aria-selected', String(on));
+    });
+    renderMalls();
+  });
+  renderMalls();
 
   function selectMall(mallId) {
     if (state.checking) return;
@@ -316,7 +357,9 @@
     pairingCard.classList.add('is-hidden');
     resultsFoot.classList.add('is-hidden');
     resultsGrid.innerHTML = '';
-    document.querySelectorAll('.mall').forEach((el) => el.classList.remove('is-active'));
+    mallFilter.q = '';
+    mallSearch.value = '';
+    renderMalls();
     $('#lookSub').textContent = 'Pick a mall and we’ll do the legwork.';
     setStep(1);
     $('#stepPiece').scrollIntoView({ behavior: 'smooth' });

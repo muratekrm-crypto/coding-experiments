@@ -15,48 +15,110 @@
     solstice: { name: 'Solstice',    vibe: 'accessories' },
   };
 
-  const MALLS = [
-    {
-      id: 'zorlu', name: 'Zorlu Center', district: 'Beşiktaş',
-      stores: [
-        { brand: 'loom', floor: 'L1' }, { brand: 'nord', floor: 'L2' },
-        { brand: 'vela', floor: 'G' }, { brand: 'forma', floor: 'L1' },
-        { brand: 'marais', floor: 'L2' }, { brand: 'solstice', floor: 'G' },
-      ],
-    },
-    {
-      id: 'istinye', name: 'İstinye Park', district: 'Sarıyer',
-      stores: [
-        { brand: 'loom', floor: 'GF' }, { brand: 'cinder', floor: '1F' },
-        { brand: 'vela', floor: 'GF' }, { brand: 'forma', floor: '1F' },
-        { brand: 'kestane', floor: '2F' }, { brand: 'solstice', floor: 'GF' },
-      ],
-    },
-    {
-      id: 'kanyon', name: 'Kanyon', district: 'Levent',
-      stores: [
-        { brand: 'nord', floor: 'B1' }, { brand: 'cinder', floor: '1F' },
-        { brand: 'vela', floor: 'GF' }, { brand: 'marais', floor: '2F' },
-        { brand: 'kestane', floor: '1F' },
-      ],
-    },
-    {
-      id: 'akmerkez', name: 'Akmerkez', district: 'Etiler',
-      stores: [
-        { brand: 'loom', floor: '1' }, { brand: 'nord', floor: '2' },
-        { brand: 'forma', floor: '1' }, { brand: 'kestane', floor: '3' },
-        { brand: 'solstice', floor: '2' },
-      ],
-    },
-    {
-      id: 'emaar', name: 'Emaar Square', district: 'Üsküdar',
-      stores: [
-        { brand: 'cinder', floor: 'GF' }, { brand: 'vela', floor: '1F' },
-        { brand: 'forma', floor: 'GF' }, { brand: 'marais', floor: '1F' },
-        { brand: 'solstice', floor: '2F' },
-      ],
-    },
+  /* Small deterministic PRNG seeded from a string (xmur3 + mulberry32).
+     Shared with stock.js so mall lineups and inventory stay stable
+     between visits — but genuinely differ mall to mall. */
+  function seeded(str) {
+    let h = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
+      h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+      h = (h << 13) | (h >>> 19);
+    }
+    let a = (h ^= h >>> 16) >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Istanbul's shopping malls — both sides of the Bosphorus. */
+  const MALL_LIST = [
+    // European side
+    { id: 'zorlu', name: 'Zorlu Center', district: 'Beşiktaş', side: 'european' },
+    { id: 'akmerkez', name: 'Akmerkez', district: 'Etiler', side: 'european' },
+    { id: 'istinye', name: 'İstinye Park', district: 'Sarıyer', side: 'european' },
+    { id: 'vadistanbul', name: 'Vadistanbul', district: 'Sarıyer', side: 'european' },
+    { id: 'skyland', name: 'Skyland İstanbul', district: 'Sarıyer', side: 'european' },
+    { id: 'kanyon', name: 'Kanyon', district: 'Levent', side: 'european' },
+    { id: 'metrocity', name: 'Metrocity', district: 'Levent', side: 'european' },
+    { id: 'ozdilekpark', name: 'Özdilek Park', district: 'Levent', side: 'european' },
+    { id: 'sapphire', name: 'Sapphire Çarşı', district: 'Levent', side: 'european' },
+    { id: 'cevahir', name: 'İstanbul Cevahir', district: 'Şişli', side: 'european' },
+    { id: 'citys', name: "City's Nişantaşı", district: 'Nişantaşı', side: 'european' },
+    { id: 'trump', name: 'Trump Towers Mall', district: 'Mecidiyeköy', side: 'european' },
+    { id: 'profilo', name: 'Profilo AVM', district: 'Mecidiyeköy', side: 'european' },
+    { id: 'astoria', name: 'Astoria', district: 'Esentepe', side: 'european' },
+    { id: 'galataport', name: 'Galataport', district: 'Karaköy', side: 'european' },
+    { id: 'demiroren', name: 'Demirören İstiklal', district: 'Beyoğlu', side: 'european' },
+    { id: 'historia', name: 'Historia', district: 'Fatih', side: 'european' },
+    { id: 'forumist', name: 'Forum İstanbul', district: 'Bayrampaşa', side: 'european' },
+    { id: 'isfanbul', name: 'İsfanbul', district: 'Eyüpsultan', side: 'european' },
+    { id: 'axis', name: 'Axis İstanbul', district: 'Kağıthane', side: 'european' },
+    { id: 'venezia', name: 'Venezia Mega Outlet', district: 'Gaziosmanpaşa', side: 'european' },
+    { id: 'moi', name: 'Mall of İstanbul', district: 'Başakşehir', side: 'european' },
+    { id: 'outlet212', name: '212 İstanbul Power Outlet', district: 'Bağcılar', side: 'european' },
+    { id: 'arenapark', name: 'ArenaPark', district: 'Güneşli', side: 'european' },
+    { id: 'galleria', name: 'Galleria Ataköy', district: 'Ataköy', side: 'european' },
+    { id: 'capacity', name: 'Capacity', district: 'Bakırköy', side: 'european' },
+    { id: 'carousel', name: 'Carousel', district: 'Bakırköy', side: 'european' },
+    { id: 'marmaraforum', name: 'Marmara Forum', district: 'Bakırköy', side: 'european' },
+    { id: 'aquaflorya', name: 'Aqua Florya', district: 'Florya', side: 'european' },
+    { id: 'olivium', name: 'Olivium Outlet Center', district: 'Zeytinburnu', side: 'european' },
+    { id: 'starcity', name: 'Starcity Outlet', district: 'Yenibosna', side: 'european' },
+    { id: 'akbati', name: 'Akbatı', district: 'Esenyurt', side: 'european' },
+    { id: 'marmarapark', name: 'Marmara Park', district: 'Esenyurt', side: 'european' },
+    { id: 'torium', name: 'Torium', district: 'Esenyurt', side: 'european' },
+    { id: 'perlavista', name: 'Perlavista', district: 'Beylikdüzü', side: 'european' },
+    // Asian side
+    { id: 'akasya', name: 'Akasya', district: 'Üsküdar', side: 'asian' },
+    { id: 'emaar', name: 'Emaar Square', district: 'Üsküdar', side: 'asian' },
+    { id: 'capitol', name: 'Capitol', district: 'Altunizade', side: 'asian' },
+    { id: 'nautilus', name: 'Tepe Nautilus', district: 'Kadıköy', side: 'asian' },
+    { id: 'optimum', name: 'Optimum Outlet', district: 'Ataşehir', side: 'asian' },
+    { id: 'watergarden', name: 'Watergarden', district: 'Ataşehir', side: 'asian' },
+    { id: 'brandium', name: 'Brandium', district: 'Ataşehir', side: 'asian' },
+    { id: 'metropol', name: 'Metropol İstanbul', district: 'Ataşehir', side: 'asian' },
+    { id: 'palladium', name: 'Palladium', district: 'Ataşehir', side: 'asian' },
+    { id: 'buyaka', name: 'Buyaka', district: 'Ümraniye', side: 'asian' },
+    { id: 'meydan', name: 'Meydan İstanbul', district: 'Ümraniye', side: 'asian' },
+    { id: 'canpark', name: 'Canpark', district: 'Ümraniye', side: 'asian' },
+    { id: 'hilltown', name: 'Hilltown', district: 'Küçükyalı', side: 'asian' },
+    { id: 'maltepepark', name: 'Maltepe Park', district: 'Maltepe', side: 'asian' },
+    { id: 'piazzamaltepe', name: 'Piazza Maltepe', district: 'Maltepe', side: 'asian' },
+    { id: 'istmarina', name: 'İstMarina', district: 'Kartal', side: 'asian' },
+    { id: 'anatolium', name: 'Anatolium Marmara', district: 'Kartal', side: 'asian' },
+    { id: 'pendorya', name: 'Pendorya', district: 'Pendik', side: 'asian' },
+    { id: 'neomarin', name: 'Neomarin', district: 'Pendik', side: 'asian' },
+    { id: 'viaport', name: 'Viaport Asia', district: 'Kurtköy', side: 'asian' },
+    { id: 'viamarina', name: 'Via Port Marina', district: 'Tuzla', side: 'asian' },
   ];
+
+  /* Each mall gets its own deterministic boutique lineup (5–8 of our
+     8 partner brands) and floor plan, so no two malls shop the same. */
+  const FLOOR_SCHEMES = [
+    ['B1', 'GF', '1F', '2F'],
+    ['G', 'L1', 'L2', 'L3'],
+    ['1', '2', '3'],
+    ['GF', '1F', '2F', '3F'],
+  ];
+  const BRAND_IDS = Object.keys(BRANDS);
+
+  const MALLS = MALL_LIST.map((m) => {
+    const rand = seeded('lineup|' + m.id);
+    const scheme = FLOOR_SCHEMES[Math.floor(rand() * FLOOR_SCHEMES.length)];
+    const shuffled = BRAND_IDS
+      .map((b) => ({ b, k: rand() }))
+      .sort((x, y) => x.k - y.k)
+      .map((x) => x.b);
+    const count = 5 + Math.floor(rand() * 4);
+    const stores = shuffled.slice(0, Math.min(count, BRAND_IDS.length)).map((brand) => ({
+      brand,
+      floor: scheme[Math.floor(rand() * scheme.length)],
+    }));
+    return Object.assign({}, m, { stores });
+  });
 
   /* category: top | bottom | dress | outerwear | shoes | bag | accessory
      styles:   casual | smart | evening | sport */
@@ -127,5 +189,5 @@
     { label: 'Oxblood dress', hex: '#722F37', category: 'dress' },
   ];
 
-  window.EnsembleData = { BRANDS, MALLS, CATALOG, CATEGORIES, STYLES, SAMPLES };
+  window.EnsembleData = { BRANDS, MALLS, CATALOG, CATEGORIES, STYLES, SAMPLES, seeded };
 })();
