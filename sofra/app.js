@@ -473,7 +473,7 @@ function renderResults() {
 
 /* ---------- wiring ---------- */
 
-document.addEventListener("DOMContentLoaded", () => {
+function init() {
   $("#stat-count").textContent = RESTAURANTS.length;
   $("#stat-areas").textContent = Object.keys(AREAS).length;
   $("#stat-questions").textContent = QUESTIONS.length;
@@ -488,4 +488,10 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#quiz-next").addEventListener("click", advance);
   $("#tweak-btn").addEventListener("click", () => startQuiz(false));
   $("#restart-btn").addEventListener("click", () => startQuiz(true));
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
