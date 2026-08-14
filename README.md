@@ -8,9 +8,11 @@ A pocket flight simulator that runs in the browser with no build step. Open
 vendored so everything works offline).
 
 Real-time 3D on WebGL: sun with dynamic shadows, image-based lighting with
-reflective paint and glass, distance fog, a procedural world — textured
-runway with markings and tyre rubber, a city with a street grid, window-lit
-facades and rooftop clutter, suburbs, crop fields, mixed forests, a lake,
+clearcoated paint and reflective glass, distance fog, a photographic
+vignette, and a procedural world — textured runway with markings and tyre
+rubber, a 9×9-block metropolis with a skyscraper core (two landmark
+supertalls with spires), glass curtain-wall facades, parks, crosswalks, a
+ring road and moving traffic, suburbs, crop fields, mixed forests, a lake,
 and slope-shaded terrain mountains. Renders at 2K (2560×1440 backbuffer)
 regardless of window size.
 
@@ -34,7 +36,7 @@ saved in your browser.
 | Key | Action |
 | --- | --- |
 | ↑ / ↓ | Pitch — climb / dive |
-| ← / → | Bank — the plane turns the way you lean |
+| ← / → | Bank — ← banks right, → banks left (intentionally swapped) |
 | Space | Hold to throttle up |
 | Shift | Brake / air-brake |
 | C | Camera: chase / cockpit |

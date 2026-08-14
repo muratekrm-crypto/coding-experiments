@@ -40,6 +40,8 @@
   #cross:before,#cross:after{content:"";position:absolute;background:rgba(234,246,239,.75)}
   #cross:before{left:0;right:0;top:12px;height:1.5px}
   #cross:after{top:0;bottom:0;left:12px;width:1.5px}
+  #vig{position:fixed;inset:0;pointer-events:none;z-index:4;
+       background:radial-gradient(ellipse at center,transparent 58%,rgba(8,12,16,.24) 100%)}
 
   /* ---------- hangar ---------- */
   #hangar{display:none;pointer-events:none}
@@ -93,6 +95,7 @@
       border-radius:4px;font:12px var(--mono);background:rgba(255,255,255,.06)}
 </style>
 
+<div id="vig"></div>
 <div id="hud" class="layer">
   <div id="readouts" class="panel">
     <div class="row"><span class="k">SPD</span><span class="v" id="vSpd">0 km/h</span></div>
@@ -134,7 +137,7 @@
     <table>
       <tr class="grp"><td colspan="2">FLYING</td></tr>
       <tr><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>pitch &mdash; climb / dive</td></tr>
-      <tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>bank &mdash; the plane turns the way you lean</td></tr>
+      <tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>bank &mdash; &larr; banks right, &rarr; banks left (swapped)</td></tr>
       <tr><td><kbd>SPACE</kbd></td><td>hold to throttle up</td></tr>
       <tr><td><kbd>SHIFT</kbd></td><td>brake / air-brake</td></tr>
       <tr class="grp"><td colspan="2">EVERYTHING ELSE</td></tr>
@@ -201,8 +204,8 @@ addEventListener('resize', resize); resize();
 
 /* ============================ sky + light ============================ */
 const SUN_DIR = new THREE.Vector3(-.48,.72,-.42).normalize();
-const HAZE = new THREE.Color(0xcfdde9);
-scene.fog = new THREE.Fog(HAZE, 2200, 12500);
+const HAZE = new THREE.Color(0xd8dee2);
+scene.fog = new THREE.Fog(HAZE, 2400, 13000);
 
 const sky = new THREE.Mesh(
   new THREE.SphereGeometry(20000, 32, 16),
@@ -213,10 +216,12 @@ const sky = new THREE.Mesh(
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
     fragmentShader:`varying vec3 vDir; uniform vec3 sunDir;
       void main(){
-        float t = pow(max(vDir.y, 0.), .5);
-        vec3 col = mix(vec3(.82,.88,.93), vec3(.23,.44,.72), t);
+        float t = pow(max(vDir.y, 0.), .45);
+        vec3 zen = vec3(.16,.37,.68), mid = vec3(.5,.68,.86), hor = vec3(.85,.87,.87);
+        vec3 col = mix(mix(hor, mid, smoothstep(0., .16, vDir.y)), zen, t);
         float s = max(dot(vDir, sunDir), 0.);
-        col += vec3(1.,.92,.75) * (pow(s, 1200.)*1.1 + pow(s, 20.)*.14);
+        col += vec3(.3,.2,.08) * pow(s, 3.) * .3 * (1.-t);          // warm haze towards the sun
+        col += vec3(1.,.93,.78) * (pow(s, 1400.)*1.2 + pow(s, 24.)*.16);
         gl_FragColor = vec4(col, 1.);
       }`
   }));
@@ -373,6 +378,10 @@ const puffTex = canvasTex(64,64,(g,w,h)=>{
   grd.addColorStop(0,'rgba(255,255,255,1)');grd.addColorStop(1,'rgba(255,255,255,0)');
   g.fillStyle=grd; g.fillRect(0,0,w,h);
 });
+const sunGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:0xffeec4,
+  transparent:true,opacity:.32,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
+sunGlow.scale.set(2400,2400,1);
+scene.add(sunGlow);
 
 /* ============================== terrain ============================== */
 const WORLD_R = 9000;                       // silent wrap far beyond the fog
@@ -412,6 +421,21 @@ const ground=new THREE.Mesh(
 ground.position.y=.06; ground.receiveShadow=true;
 scene.add(ground);
 
+/* large-scale tonal variation so the grass tiling never reads as a pattern */
+const macroTex=canvasTex(1024,1024,(g,w,h)=>{
+  const tones=['rgba(90,120,60,.11)','rgba(140,150,90,.08)','rgba(60,90,45,.11)',
+               'rgba(150,140,100,.06)','rgba(80,110,70,.09)'];
+  for(let i=0;i<70;i++){
+    g.fillStyle=tones[(rng()*tones.length)|0];
+    g.beginPath(); g.ellipse(rng()*w,rng()*h,40+rng()*170,30+rng()*120,rng()*3,0,TAU); g.fill();
+  }
+},4,4);
+const macro=new THREE.Mesh(new THREE.CircleGeometry(5100,64).rotateX(-Math.PI/2),
+  new THREE.MeshLambertMaterial({map:macroTex,transparent:true,depthWrite:false,
+    polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+macro.position.y=.09;
+scene.add(macro);
+
 /* ============================ the airport ============================ */
 const RUNWAY={x:0,z0:-200,z1:1200,w:46};
 {
@@ -448,7 +472,7 @@ const noBuild=(x,z)=> (Math.abs(x-RUNWAY.x)<140 && z>-380 && z<1500) || Math.hyp
 
 for(let i=0;i<58;i++){                                      // crop fields
   const x=R(-4300,4300), z=R(-4300,4300);
-  if(noBuild(x,z)||Math.hypot(x-1700,z-1000)<1400||Math.hypot(x+1700,z+1300)<900) continue;
+  if(noBuild(x,z)||Math.hypot(x-2100,z-1200)<2000||Math.hypot(x+1700,z+1300)<900) continue;
   const off=1+(i%4);                                        // stagger depth so overlaps don't flicker
   const f=new THREE.Mesh(new THREE.PlaneGeometry(R(220,680),R(220,680)).rotateX(-Math.PI/2),
     new THREE.MeshLambertMaterial({map:cropTexes[(rng()*cropTexes.length)|0],
@@ -486,7 +510,7 @@ for(let i=0;i<58;i++){                                      // crop fields
       x=gv[0]+Math.cos(a)*r; z=gv[1]+Math.sin(a)*r;
     }else{ x=R(-4400,4400); z=R(-4400,4400); }
     if(noBuild(x,z)) continue;
-    if(Math.hypot(x-1700,z-1000)<1250 && rng()<.8) continue;
+    if(Math.hypot(x-2100,z-1200)<1800 && rng()<.85) continue;
     if(Math.hypot(x+1700,z+1300)<640) continue;
     spots.push([x,z,R(.7,1.6),rng()<.55]);
   }
@@ -516,19 +540,68 @@ for(let i=0;i<58;i++){                                      // crop fields
 
 /* ============================== the city ============================== */
 const cityBoxes=[];                                   // AABBs for collision
+const cars=[];
+let roadA=null, roadB=null;
+/* glass curtain-wall textures for the high-rise core */
+const towerTexes=[];
+for(let i=0;i<8;i++){
+  const tint=[[96,120,148],[110,128,150],[84,104,128],[126,138,150]][(rng()*4)|0];
+  towerTexes.push(canvasTex(256,1024,(g,w,h)=>{
+    g.fillStyle=`rgb(${tint[0]},${tint[1]},${tint[2]})`; g.fillRect(0,0,w,h);
+    const floors=44+(rng()*18|0), cols=6+(rng()*5|0);
+    const fh=h/floors, cw=w/cols;
+    for(let f=0;f<floors;f++)for(let c=0;c<cols;c++){
+      const lit=rng()<.07;
+      const gr=g.createLinearGradient(0,f*fh,0,f*fh+fh);
+      gr.addColorStop(0,lit?'#f0dc96':'#6d87a6'); gr.addColorStop(1,lit?'#d8c070':'#2b3b4e');
+      g.fillStyle=gr; g.fillRect(c*cw+1.5,f*fh+1.5,cw-3,fh-3);
+    }
+    g.fillStyle='rgba(255,255,255,.08)';
+    for(let c=0;c<=cols;c++)g.fillRect(c*cw-1,0,2,h);
+  },1,1));
+}
+function towerAt(x,z,w,d,h,landmark){
+  const tex=towerTexes[(rng()*towerTexes.length)|0];
+  const tiers=landmark?3:(rng()<.5?2:3);
+  const fr=[1,.78,.6], fh=[.55,.3,.15];
+  let base=0;
+  for(let t=0;t<tiers;t++){
+    const tw=w*fr[t], td=d*fr[t], th=h*(tiers===2?[.68,.32][t]:fh[t]);
+    const m=tex.clone(); m.needsUpdate=true;
+    m.repeat.set(Math.max(1,Math.round(tw/22)), Math.max(1,Math.round(th/110)));
+    const mat=new THREE.MeshLambertMaterial({map:m});
+    const b=new THREE.Mesh(new THREE.BoxGeometry(tw,th,td),[mat,mat,roofMat,roofMat,mat,mat]);
+    b.position.set(x,base+th/2+.1,z);
+    b.castShadow=true; b.receiveShadow=true;
+    scene.add(b);
+    base+=th;
+  }
+  if(landmark||rng()<.5){
+    const spire=new THREE.Mesh(new THREE.CylinderGeometry(.5,1.1,h*.14,8),
+      new THREE.MeshLambertMaterial({color:0x8a8f95}));
+    spire.position.set(x,base+h*.07,z); spire.castShadow=true; scene.add(spire);
+  }
+  cityBoxes.push({x,z,w,d,h:base});
+}
 {
-  const CX=1700, CZ=1000, PITCH=150, BLOCKS=5, STREET=18;
+  const CX=2100, CZ=1200, PITCH=150, BLOCKS=9, STREET=20;
   const span=BLOCKS*PITCH+STREET;
+  const isPark=(bx,bz)=>(bx===2&&bz===5)||(bx===6&&bz===3);
   /* street-grid texture baked onto one ground plane */
-  const cityTex=canvasTex(1024,1024,(g,w,h)=>{
+  const cityTex=canvasTex(2048,2048,(g,w,h)=>{
     const u=w/span;
     g.fillStyle='#3d4045'; g.fillRect(0,0,w,h);        // streets base
-    shadeNoise(g,w,h,3000,.08);
+    shadeNoise(g,w,h,9000,.08);
     for(let bx=0;bx<BLOCKS;bx++)for(let bz=0;bz<BLOCKS;bz++){
       const x0=(STREET+bx*PITCH)*u, z0=(STREET+bz*PITCH)*u, bw=(PITCH-STREET)*u;
       g.fillStyle='#8e9196'; g.fillRect(x0,z0,bw,bw);  // sidewalk slab
-      g.fillStyle=(bx===2&&bz===2)?'#5d8348':'#75787c';// park in the middle
-      g.fillRect(x0+6,z0+6,bw-12,bw-12);
+      if(isPark(bx,bz)){
+        g.fillStyle='#5d8348'; g.fillRect(x0+5,z0+5,bw-10,bw-10);
+        g.fillStyle='#4d7899';                          // park pond
+        g.beginPath(); g.ellipse(x0+bw*.55,z0+bw*.45,bw*.2,bw*.14,.5,0,TAU); g.fill();
+      }else{
+        g.fillStyle='#75787c'; g.fillRect(x0+5,z0+5,bw-10,bw-10);
+      }
     }
     g.strokeStyle='rgba(230,230,220,.7)'; g.setLineDash([10,12]); g.lineWidth=2;
     for(let i=0;i<=BLOCKS;i++){
@@ -536,25 +609,45 @@ const cityBoxes=[];                                   // AABBs for collision
       g.beginPath(); g.moveTo(c,0); g.lineTo(c,h); g.stroke();
       g.beginPath(); g.moveTo(0,c); g.lineTo(w,c); g.stroke();
     }
+    g.setLineDash([]);
+    g.fillStyle='rgba(235,235,228,.8)';                 // crosswalk stripes
+    for(let i=1;i<BLOCKS;i++)for(let j=1;j<BLOCKS;j++){
+      const cx=(STREET/2+i*PITCH)*u, cz=(STREET/2+j*PITCH)*u, s=STREET*u;
+      for(let k=-2;k<=2;k++){
+        g.fillRect(cx-s*.45, cz+k*s*.16-s*.04, s*.9, s*.08*.6);
+      }
+    }
   });
   const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(span,span).rotateX(-Math.PI/2),
     new THREE.MeshLambertMaterial({map:cityTex,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
   cityGround.position.set(CX,.13,CZ); cityGround.receiveShadow=true;
   scene.add(cityGround);
 
-  const dCity=(bx,bz)=>Math.hypot(bx-2,bz-2)/2.9;      // 0 centre → 1 edge
+  const dCity=(bx,bz)=>Math.hypot(bx-(BLOCKS-1)/2,bz-(BLOCKS-1)/2)/((BLOCKS-1)*.72);
   for(let bx=0;bx<BLOCKS;bx++)for(let bz=0;bz<BLOCKS;bz++){
-    if(bx===2&&bz===2){                                 // central park trees
-      continue;
-    }
+    if(isPark(bx,bz)) continue;                         // parks get trees below
     const ox=CX-span/2+STREET+bx*PITCH, oz=CZ-span/2+STREET+bz*PITCH;
     const cell=PITCH-STREET;
-    const n=2+(rng()*2|0);
+    const tallness=clamp(1-dCity(bx,bz),0,1);
+    const core=tallness>.72;
+    const landmark=(bx===4&&bz===4)||(bx===5&&bz===4);
+    if(landmark){                                       // the two supertalls
+      towerAt(ox+cell/2,oz+cell/2,R(46,54),R(46,54),bx===4?330:265,true);
+      continue;
+    }
+    if(core&&rng()<.75){                                // high-rise core
+      const n=rng()<.5?1:2;
+      for(let k=0;k<n;k++){
+        const w=R(32,48), d=R(32,48);
+        towerAt(ox+R(w/2+4,cell-w/2-4),oz+R(d/2+4,cell-d/2-4),w,d,R(120,260),false);
+      }
+      continue;
+    }
+    const n=2+(rng()*2|0);                              // mid-rise blocks
     for(let k=0;k<n;k++){
       const w=R(26,52), d=R(26,52);
       const x=ox+R(w/2+4,cell-w/2-4), z=oz+R(d/2+4,cell-d/2-4);
-      const tallness=1-dCity(bx,bz);
-      const hgt=R(14,30)+tallness*tallness*R(40,120);
+      const hgt=R(14,30)+tallness*tallness*R(40,110);
       const fac=facadeTexes[(rng()*facadeTexes.length)|0].clone();
       fac.needsUpdate=true; fac.repeat.set(Math.max(1,Math.round(w/14)), Math.max(1,Math.round(hgt/24)));
       const mat=new THREE.MeshLambertMaterial({map:fac});
@@ -562,8 +655,7 @@ const cityBoxes=[];                                   // AABBs for collision
       b.position.set(x,hgt/2+.1,z);
       b.castShadow=true; b.receiveShadow=true;
       scene.add(b);
-      const nAc=1+(rng()*3|0);                       // rooftop units
-      for(let a=0;a<nAc;a++){
+      if(rng()<.7){                                     // rooftop units
         const ac=new THREE.Mesh(new THREE.BoxGeometry(R(2,5),R(1,2.4),R(2,5)),acMat);
         ac.position.set(x+R(-w/2+4,w/2-4),hgt+.7,z+R(-d/2+4,d/2-4));
         ac.castShadow=true; scene.add(ac);
@@ -571,12 +663,24 @@ const cityBoxes=[];                                   // AABBs for collision
       cityBoxes.push({x,z,w,d,h:hgt});
     }
   }
+  /* park trees */
+  for(let bx=0;bx<BLOCKS;bx++)for(let bz=0;bz<BLOCKS;bz++){
+    if(!isPark(bx,bz)) continue;
+    const ox=CX-span/2+STREET+bx*PITCH, oz=CZ-span/2+STREET+bz*PITCH, cell=PITCH-STREET;
+    for(let k=0;k<10;k++){
+      const s=R(.7,1.2);
+      const tr=new THREE.Mesh(new THREE.ConeGeometry(2.2*s,5.5*s,7),
+        new THREE.MeshLambertMaterial({color:new THREE.Color(0x42682f).lerp(new THREE.Color(0x68904c),rng())}));
+      tr.position.set(ox+R(10,cell-10),2.8*s,oz+R(10,cell-10));
+      tr.castShadow=true; scene.add(tr);
+    }
+  }
   /* suburbs — pitched-roof houses in a ring */
   const roofM=new THREE.MeshLambertMaterial({color:0x8a4a3a});
   const wallM=new THREE.MeshLambertMaterial({color:0xd8d2c4});
-  for(let i=0;i<44;i++){
-    const a=R(0,TAU), r=R(span*.62,span*.62+520);
-    const x=CX+Math.cos(a)*r, z=CZ+Math.sin(a)*r*.8;
+  for(let i=0;i<62;i++){
+    const a=R(0,TAU), r=R(span*.58,span*.58+620);
+    const x=CX+Math.cos(a)*r, z=CZ+Math.sin(a)*r*.85;
     if(noBuild(x,z)) continue;
     const hw=R(8,13), hd=R(7,10), hh=R(3.5,5);
     const g=new THREE.Group();
@@ -589,15 +693,51 @@ const cityBoxes=[];                                   // AABBs for collision
     scene.add(g);
     cityBoxes.push({x,z,w:hw+2,d:hd+2,h:hh*1.7});
   }
-  /* road from the airport to the city */
-  const rd=new THREE.Mesh(new THREE.PlaneGeometry(14,2300).rotateX(-Math.PI/2),
-    new THREE.MeshLambertMaterial({map:asphaltRoadTex.clone(),
-      polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
-  rd.material.map.repeat.set(1,40); rd.material.map.needsUpdate=true;
-  rd.position.set((130+CX-span/2)/2,.11,(0+CZ)/2);
-  rd.rotation.y=Math.atan2(CX-span/2-130, CZ-40);
+  /* road from the airport to the city, plus a ring road around downtown */
+  const roadMat=()=>{
+    const m=new THREE.MeshLambertMaterial({map:asphaltRoadTex.clone(),
+      polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+    return m;
+  };
+  roadA=new THREE.Vector3(130,.9,-20);
+  roadB=new THREE.Vector3(CX-span/2-24,.9,CZ);
+  const len=Math.hypot(roadB.x-roadA.x,roadB.z-roadA.z);
+  const rd=new THREE.Mesh(new THREE.PlaneGeometry(15,len).rotateX(-Math.PI/2),roadMat());
+  rd.material.map.repeat.set(1,Math.round(len/60)); rd.material.map.needsUpdate=true;
+  rd.position.set((roadA.x+roadB.x)/2,.11,(roadA.z+roadB.z)/2);
+  rd.rotation.y=Math.atan2(roadB.x-roadA.x,roadB.z-roadA.z);
   rd.receiveShadow=true;
   scene.add(rd);
+  const edge=span/2+18;
+  for(const [rx,rz,rot] of [[-edge,0,0],[edge,0,0],[0,-edge,1],[0,edge,1]]){
+    const seg=new THREE.Mesh(new THREE.PlaneGeometry(16,span+72).rotateX(-Math.PI/2),roadMat());
+    seg.material.map.repeat.set(1,Math.round(span/60)); seg.material.map.needsUpdate=true;
+    seg.position.set(CX+rx,.11,CZ+rz);
+    if(rot)seg.rotation.y=Math.PI/2;
+    seg.receiveShadow=true;
+    scene.add(seg);
+  }
+  /* traffic on the airport road */
+  const carCols=[0xdfe2e5,0xb8bcc0,0x2d3238,0x8e2f28,0x2f4d78,0xc7b46a];
+  for(let i=0;i<22;i++){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.2,4.2),
+      new THREE.MeshStandardMaterial({color:carCols[(rng()*carCols.length)|0],roughness:.4,metalness:.5}));
+    m.castShadow=true;
+    scene.add(m);
+    cars.push({m,t:rng(),dir:rng()<.5?1:-1,sp:R(16,24)/len});
+  }
+}
+function stepCars(dt){
+  if(!roadA)return;
+  const dx=roadB.x-roadA.x, dz=roadB.z-roadA.z, L=Math.hypot(dx,dz);
+  const ux=dx/L, uz=dz/L, px=uz, pz=-ux;                // unit dir + right-hand offset
+  for(const c of cars){
+    c.t+=c.sp*c.dir*dt;
+    if(c.t>1)c.t-=1; else if(c.t<0)c.t+=1;
+    const lane=c.dir>0?3.4:-3.4;
+    c.m.position.set(roadA.x+dx*c.t+px*lane,.75,roadA.z+dz*c.t+pz*lane);
+    c.m.rotation.y=Math.atan2(ux,uz)+(c.dir>0?0:Math.PI);
+  }
 }
 
 /* ============================== clouds ============================== */
@@ -659,7 +799,11 @@ function ellipWing(root,halfspan,thick,mat,dihedral=0){
   return grp;
 }
 function glassMat(){ return new THREE.MeshStandardMaterial({color:0x0e161d,roughness:.07,metalness:.9,envMapIntensity:1.1}); }
-function paint(color,rough=.4,metal=.2){ return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,envMapIntensity:.5}); }
+function paint(color,rough=.4,metal=.2){
+  /* clearcoated aircraft paint */
+  return new THREE.MeshPhysicalMaterial({color,roughness:rough,metalness:metal,
+    clearcoat:.55,clearcoatRoughness:.28,envMapIntensity:.5});
+}
 function wheelAt(x,y,z,r,parent){
   const tire=new THREE.Mesh(new THREE.TorusGeometry(r*.68,r*.34,10,16),
     new THREE.MeshStandardMaterial({color:0x181a1c,roughness:.92}));
@@ -938,14 +1082,15 @@ function update(dt){
   const left=key('ArrowLeft'), right=key('ArrowRight');
   P.throttle=clamp(P.throttle+(key('Space')?.7:-.55)*dt,0,1);
 
+  /* left/right are intentionally swapped (player preference) */
   if(P.grounded){
     P.roll-=P.roll*Math.min(1,8*dt);
-    P.yaw+=(right-left)*.65*clamp(P.v/40,0,1)*E.agil*dt;
+    P.yaw+=(left-right)*.65*clamp(P.v/40,0,1)*E.agil*dt;
     const canRotate=P.v>E.rotate;
     P.pitch+=(((up&&canRotate)?1:0)-(down?1:0))*.9*dt;
     P.pitch=clamp(P.pitch-(up?0:P.pitch*1.5*dt),0,.35);
   }else{
-    P.roll=clamp(P.roll+(right-left)*E.roll*dt,-1.2,1.2);
+    P.roll=clamp(P.roll+(left-right)*E.roll*dt,-1.2,1.2);
     if(!left&&!right)P.roll-=P.roll*Math.min(1,1.1*dt);
     P.pitch=clamp(P.pitch+((up?1:0)-(down?1:0))*E.pitch*dt,-1.05,1.05);
     if(!up&&!down)P.pitch-=P.pitch*.45*dt;
@@ -1044,6 +1189,7 @@ function setCamera(eye,yaw,pitch,roll){
     _v3.set(-m[0][2],-m[1][2],-m[2][2]));
   camera.quaternion.setFromRotationMatrix(_m4);
   sky.position.copy(camera.position);
+  sunGlow.position.copy(camera.position).addScaledVector(SUN_DIR,10000);
   sun.position.set(P.x+SUN_DIR.x*1400,SUN_DIR.y*1400,P.z+SUN_DIR.z*1400);
   sun.target.position.set(P.x,0,P.z);
 }
@@ -1189,6 +1335,7 @@ function hangarCamera(dt){
   camera.up.set(0,1,0);
   camera.lookAt(P.x,spec.gearY+1,P.z);
   sky.position.copy(camera.position);
+  sunGlow.position.copy(camera.position).addScaledVector(SUN_DIR,10000);
   sun.position.set(P.x+SUN_DIR.x*1400,SUN_DIR.y*1400,P.z+SUN_DIR.z*1400);
   sun.target.position.set(P.x,0,P.z);
 }
@@ -1231,6 +1378,7 @@ function frame(now){
   const dt=clamp((now-last)/1000,0,.05);
   last=now;
   update(dt);
+  stepCars(dt);
   if(mode==='hangar')hangarCamera(dt);
   updateAudio();
   updateHUD(dt);
