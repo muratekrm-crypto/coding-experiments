@@ -10,7 +10,14 @@ import { HUD } from './hud.js';
 // --------------------------------------------------------------------------
 // renderer + resolution management (2K Ultra renders a ≥2560×1440 buffer)
 const canvas = document.getElementById('gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+} catch (err) {
+  document.getElementById('glFail').style.display = 'flex';
+  document.getElementById('title').classList.remove('on');
+  throw err;
+}
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
