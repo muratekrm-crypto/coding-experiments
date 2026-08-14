@@ -1,0 +1,384 @@
+/* ============================================================
+   THE GREAT WAR · BÜYÜK HARP — classic archival stylesheet
+   ============================================================ */
+
+:root{
+  --paper:#f2ecdc;
+  --panel:#faf6ea;
+  --panel-deep:#efe4c9;
+  --ink:#2a221a;
+  --ink-soft:#5c4f40;
+  --rule:#cdbc92;
+  --rule-dark:#8d7a55;
+  --maroon:#77281f;
+  --maroon-dark:#571c15;
+  --gold:#96772a;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:Georgia,"Palatino Linotype",Palatino,"Book Antiqua","Times New Roman",serif;
+  font-size:17px;
+  line-height:1.68;
+}
+
+/* ---------- language switching ---------- */
+html[data-lang="en"] .tr{display:none !important}
+html[data-lang="tr"] .en{display:none !important}
+
+/* ---------- links ---------- */
+a{color:var(--maroon);text-decoration:none;border-bottom:1px dotted rgba(119,40,31,.45)}
+a:hover{color:var(--maroon-dark);border-bottom-style:solid}
+
+/* ---------- masthead ---------- */
+header.masthead{
+  position:relative;
+  text-align:center;
+  padding:2.4rem 1rem 1.2rem;
+  background:var(--panel);
+  border-bottom:4px double var(--rule-dark);
+}
+.masthead-dates{
+  margin:0;
+  font-size:.85rem;
+  letter-spacing:.55em;
+  color:var(--gold);
+  text-transform:uppercase;
+}
+.site-title{
+  margin:.18em 0 .05em;
+  font-size:clamp(2rem,5.5vw,3.2rem);
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.site-title a{color:var(--ink);border-bottom:none}
+.site-title a:hover{color:var(--maroon)}
+.site-sub{
+  margin:0;
+  font-style:italic;
+  color:var(--ink-soft);
+  font-size:1.02rem;
+}
+.orn{color:var(--gold);font-size:1.05rem;letter-spacing:.4em;display:block;margin:.5rem 0 0}
+
+nav.main{
+  margin:1rem auto 0;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:.15rem 1.35rem;
+  font-variant:small-caps;
+  letter-spacing:.09em;
+  font-size:1.03rem;
+}
+nav.main a{border-bottom:none;padding:.05em .1em;color:var(--ink)}
+nav.main a:hover{color:var(--maroon)}
+nav.main a.here{color:var(--maroon);border-bottom:2px solid var(--maroon)}
+
+/* ---------- language buttons ---------- */
+.lang-switch{
+  position:absolute;
+  top:14px;right:16px;
+  display:flex;
+  border:1px solid var(--rule-dark);
+  background:var(--panel);
+  z-index:5;
+}
+.lang-switch button{
+  font-family:inherit;
+  font-size:.8rem;
+  letter-spacing:.1em;
+  padding:.3em .75em;
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  cursor:pointer;
+}
+.lang-switch button + button{border-left:1px solid var(--rule-dark)}
+.lang-switch button.active{background:var(--maroon);color:#f7f1e3}
+
+/* ---------- main column ---------- */
+main{max-width:62rem;margin:0 auto;padding:2.2rem 1.2rem 4rem}
+
+.page-title{
+  text-align:center;
+  margin:1rem 0 .3rem;
+  font-size:clamp(1.7rem,4.2vw,2.4rem);
+  letter-spacing:.07em;
+  font-variant:small-caps;
+}
+.page-sub{
+  text-align:center;
+  font-style:italic;
+  color:var(--ink-soft);
+  margin:0 0 1.6rem;
+}
+.flourish{
+  text-align:center;
+  color:var(--gold);
+  margin:2.4rem 0;
+  font-size:1.15rem;
+  letter-spacing:.6em;
+}
+h2.section-head,
+h3.section-head{
+  font-variant:small-caps;
+  letter-spacing:.08em;
+  margin:2.2rem 0 .7rem;
+  color:var(--maroon-dark);
+}
+.dropcap::first-letter{
+  float:left;
+  font-size:3.5em;
+  line-height:.82;
+  padding:.06em .1em 0 0;
+  color:var(--maroon);
+  font-weight:700;
+}
+
+/* ---------- month quick navigation ---------- */
+.month-nav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.45rem .55rem;
+  justify-content:center;
+  margin:1.4rem 0 0;
+  font-variant:small-caps;
+  letter-spacing:.06em;
+  font-size:.92rem;
+}
+.month-nav a{
+  border:1px solid var(--rule);
+  background:var(--panel);
+  padding:.12em .68em;
+  color:var(--ink);
+}
+.month-nav a:hover{border-color:var(--maroon);color:var(--maroon)}
+
+/* ---------- month sections ---------- */
+section.month{
+  background:var(--panel);
+  border:1px solid var(--rule);
+  box-shadow:0 1px 0 rgba(0,0,0,.05);
+  margin:2.1rem 0;
+  padding:1.5rem 1.7rem 1.3rem;
+}
+.month-head h3{
+  display:flex;
+  align-items:center;
+  gap:.9rem;
+  margin:0 0 1rem;
+  font-size:1.22rem;
+  font-variant:small-caps;
+  letter-spacing:.06em;
+  text-align:center;
+  color:var(--maroon-dark);
+}
+.month-head h3::before,
+.month-head h3::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule-dark);
+}
+.narrative p{margin:.65em 0}
+
+.ev-h{
+  margin:1.15rem 0 .1rem;
+  font-variant:small-caps;
+  letter-spacing:.14em;
+  font-size:.88rem;
+  color:var(--gold);
+}
+ul.events{
+  list-style:none;
+  margin:.3rem 0 0;
+  padding:0;
+  font-size:.97rem;
+}
+ul.events li{padding:.4em 0;border-top:1px dotted var(--rule)}
+ul.events li:last-child{border-bottom:1px dotted var(--rule)}
+ul.events b{
+  color:var(--maroon);
+  font-variant:small-caps;
+  letter-spacing:.03em;
+  padding-right:.3em;
+  white-space:nowrap;
+}
+
+/* ---------- special asides ---------- */
+aside.ottoman{
+  background:var(--panel-deep);
+  border-left:4px solid var(--maroon);
+  padding:.95rem 1.15rem;
+  margin:1.25rem 0 0;
+  font-size:.97rem;
+}
+aside.ottoman h4{
+  margin:0 0 .35em;
+  font-variant:small-caps;
+  letter-spacing:.12em;
+  color:var(--maroon);
+  font-size:.95rem;
+}
+aside.ottoman h4::before{content:"☾ "}
+aside.ottoman p{margin:.4em 0}
+
+aside.hist{
+  border-top:1px solid var(--rule-dark);
+  border-bottom:1px solid var(--rule-dark);
+  padding:.85rem .3rem;
+  margin:1.25rem 0 0;
+  font-style:italic;
+  color:#493d2e;
+  font-size:.97rem;
+}
+aside.hist p{margin:.3em 0}
+aside.hist .who{
+  display:block;
+  text-align:right;
+  font-style:normal;
+  font-variant:small-caps;
+  letter-spacing:.09em;
+  color:var(--maroon);
+  margin-top:.45em;
+  font-size:.9rem;
+}
+
+.note-box{
+  border:1px dashed var(--rule-dark);
+  background:var(--panel);
+  padding:1rem 1.2rem;
+  margin:1.6rem 0;
+  font-size:.95rem;
+  color:var(--ink-soft);
+}
+
+/* ---------- tables ---------- */
+table.classic{
+  width:100%;
+  border-collapse:collapse;
+  margin:1.1rem 0;
+  font-size:.95rem;
+  background:var(--panel);
+}
+table.classic caption{
+  caption-side:top;
+  font-variant:small-caps;
+  letter-spacing:.1em;
+  color:var(--maroon-dark);
+  padding:.4em 0;
+}
+table.classic th{
+  font-variant:small-caps;
+  letter-spacing:.06em;
+  border-bottom:2px solid var(--rule-dark);
+  border-top:2px solid var(--rule-dark);
+  text-align:left;
+  padding:.45em .6em;
+}
+table.classic td{
+  border-bottom:1px dotted var(--rule);
+  padding:.45em .6em;
+  vertical-align:top;
+}
+.table-wrap{overflow-x:auto}
+
+/* ---------- year cards (home) ---------- */
+.year-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:1.15rem;
+  margin:1.5rem 0;
+}
+.year-card{
+  position:relative;
+  border:1px solid var(--rule-dark);
+  background:var(--panel);
+  padding:1.15rem 1.25rem 1.25rem;
+  text-align:center;
+}
+.year-card .yr{
+  font-size:2.5rem;
+  letter-spacing:.1em;
+  color:var(--maroon);
+  font-weight:700;
+  line-height:1.1;
+}
+.year-card h3{
+  margin:.25em 0 .35em;
+  font-variant:small-caps;
+  letter-spacing:.07em;
+  font-size:1.05rem;
+}
+.year-card p{margin:.2em 0 .9em;font-size:.93rem;color:var(--ink-soft)}
+.year-card a.go{
+  font-variant:small-caps;
+  letter-spacing:.1em;
+  border:1px solid var(--maroon);
+  padding:.22em .95em;
+  display:inline-block;
+}
+.year-card a.go:hover{background:var(--maroon);color:#f7f1e3}
+
+/* ---------- historian portraits page ---------- */
+.hist-entry{margin:1.8rem 0;padding-left:1.1rem;border-left:3px solid var(--rule-dark)}
+.hist-entry h4{margin:0 0 .3em;font-size:1.08rem;letter-spacing:.03em}
+.hist-entry .life{font-style:italic;color:var(--ink-soft);font-size:.92rem}
+.hist-entry p{margin:.5em 0}
+
+/* ---------- bibliography ---------- */
+ol.biblio{padding-left:1.5rem;font-size:.95rem}
+ol.biblio li{margin:.4em 0}
+
+/* ---------- pager ---------- */
+.pager{
+  display:flex;
+  justify-content:space-between;
+  gap:1rem;
+  margin-top:2.6rem;
+  font-variant:small-caps;
+  letter-spacing:.07em;
+}
+.pager a{border:1px solid var(--rule-dark);padding:.3em 1em;background:var(--panel)}
+.pager a:hover{background:var(--maroon);color:#f7f1e3;border-color:var(--maroon)}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:4px double var(--rule-dark);
+  background:var(--panel);
+  text-align:center;
+  padding:1.5rem 1rem 2.1rem;
+  font-size:.9rem;
+  color:var(--ink-soft);
+  margin-top:3rem;
+}
+footer p{margin:.35em 0}
+
+/* ---------- back to top ---------- */
+#totop{
+  position:fixed;
+  bottom:18px;right:18px;
+  display:none;
+  border:1px solid var(--rule-dark);
+  background:var(--panel);
+  color:var(--maroon);
+  font-family:inherit;
+  font-size:1.05rem;
+  padding:.25em .6em;
+  cursor:pointer;
+  box-shadow:0 1px 3px rgba(0,0,0,.15);
+}
+#totop.show{display:block}
+
+/* ---------- small screens ---------- */
+@media (max-width:640px){
+  body{font-size:16px}
+  section.month{padding:1.1rem 1rem 1rem}
+  .lang-switch{top:10px;right:10px}
+  header.masthead{padding-top:3rem}
+}
