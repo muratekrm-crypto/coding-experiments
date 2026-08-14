@@ -22,18 +22,20 @@ export const STORE_D = 10;
 export const CORR = 6;
 export const MARGIN = 3;
 
-export type ArchetypeKind = 'racetrack' | 'linear' | 'arc' | 'triangle';
+export type ArchetypeKind = 'racetrack' | 'linear' | 'arc' | 'triangle' | 'ring' | 'cross';
 
 export interface ArchetypeSpec {
   kind: ArchetypeKind;
-  /** Store columns (per side / per run as appropriate). */
+  /** Store columns (per side / per run / per arm as appropriate). */
   cols: number;
   /** racetrack only: island columns left open as atriums. */
   voidCols?: number[];
   /** racetrack only: central cross corridor. */
   crossCorridor?: boolean;
-  /** arc only: sweep in degrees (default 140). */
+  /** arc only: sweep in degrees (default 140; ~220 reads as a coil). */
   sweepDeg?: number;
+  /** ring only: store columns on the short (west/east) sides. */
+  sideCols?: number;
 }
 
 export interface Run {
@@ -357,6 +359,131 @@ function triangle(spec: ArchetypeSpec): Layout {
   return finalize({ runs, slots, structural: [...structural, entrance], voids, entranceSpur });
 }
 
+/**
+ * Ring-plaza: a full corridor circuit around ONE large central plaza —
+ * stores on the outer rim only (Zorlu's meydan, Watergarden's fountain
+ * hall, Meydan İstanbul's open square).
+ */
+function ring(spec: ArchetypeSpec): Layout {
+  const cols = spec.cols;
+  const sideCols = spec.sideCols ?? Math.max(3, Math.round(cols * 0.55));
+  const PAD = 5;
+  const xL = MARGIN + STORE_D + CORR / 2;
+  const xR = xL + cols * STORE_W + 2 * PAD;
+  const yT = MARGIN + STORE_D + CORR / 2;
+  const yB = yT + sideCols * STORE_W + 2 * PAD;
+
+  const runs: Run[] = [
+    { id: 'top', points: [{ x: xL, y: yT }, { x: xR, y: yT }] },
+    { id: 'bottom', points: [{ x: xL, y: yB }, { x: xR, y: yB }] },
+    { id: 'west', points: [{ x: xL, y: yT }, { x: xL, y: yB }] },
+    { id: 'east', points: [{ x: xR, y: yT }, { x: xR, y: yB }] },
+  ];
+  const pls = runs.map((r) => polyline(r.points));
+
+  const slots: Slot[] = [];
+  const hSlot = (ri: number, side: 'left' | 'right') => {
+    const t0 = (pls[ri].length - cols * STORE_W) / 2;
+    for (let i = 0; i < cols; i++) {
+      slots.push(makeSlot(runs[ri].id, pls[ri], side, i, t0 + i * STORE_W + STORE_W / 2));
+    }
+  };
+  const vSlot = (ri: number, side: 'left' | 'right') => {
+    const t0 = (pls[ri].length - sideCols * STORE_W) / 2;
+    for (let i = 0; i < sideCols; i++) {
+      slots.push(makeSlot(runs[ri].id, pls[ri], side, i, t0 + i * STORE_W + STORE_W / 2));
+    }
+  };
+  hSlot(0, 'left'); // north rim
+  hSlot(1, 'right'); // south rim
+  vSlot(2, 'right'); // west rim (southward travel: right = outside)
+  vSlot(3, 'left'); // east rim
+
+  const structural: StructuralNode[] = [
+    { id: 'esc-w', runId: 'west', t: pls[2].length / 2 - 5, at: pointAt(pls[2], pls[2].length / 2 - 5), kind: 'escalator', label: 'West Escalators' },
+    { id: 'stairs-w', runId: 'west', t: pls[2].length / 2 + 5, at: pointAt(pls[2], pls[2].length / 2 + 5), kind: 'stairs', label: 'West Stairs' },
+    { id: 'esc-e', runId: 'east', t: pls[3].length / 2 - 5, at: pointAt(pls[3], pls[3].length / 2 - 5), kind: 'escalator', label: 'East Escalators' },
+    { id: 'elev-e', runId: 'east', t: pls[3].length / 2 + 5, at: pointAt(pls[3], pls[3].length / 2 + 5), kind: 'elevator', label: 'East Elevator' },
+  ];
+
+  // The whole interior is one plaza.
+  const voids: Point[][] = [[
+    { x: xL + CORR / 2, y: yT + CORR / 2 },
+    { x: xR - CORR / 2, y: yT + CORR / 2 },
+    { x: xR - CORR / 2, y: yB - CORR / 2 },
+    { x: xL + CORR / 2, y: yB - CORR / 2 },
+  ]];
+
+  const H = yB + CORR / 2 + STORE_D + MARGIN;
+  const midT = pls[1].length / 2;
+  const ex = pointAt(pls[1], midT).x;
+  const entranceSpur: Point[] = [{ x: ex, y: yB }, { x: ex, y: H - 1 }];
+  structural.push({
+    id: 'entrance', runId: 'bottom', t: midT, at: { x: ex, y: H - 2 }, kind: 'entrance',
+    label: 'Ana Giriş (Main Entrance)',
+  });
+
+  return finalize({ runs, slots, structural, voids, entranceSpur });
+}
+
+/**
+ * Cross-grid: two shopping streets crossing at a central plaza — the
+ * open-air outlet-village form (Forum İstanbul, Venezia, Viaport).
+ */
+function crossGrid(spec: ArchetypeSpec): Layout {
+  const cols = spec.cols; // slots per side per street
+  const PAD = 10;
+  const CC = CORR + STORE_W * 0.75; // clearance around the crossing
+  const armLen = (cols / 2) * STORE_W + CC + PAD;
+  const len = armLen * 2;
+  const c = { x: len / 2, y: len / 2 };
+
+  const runs: Run[] = [
+    { id: 'h', points: [{ x: 0, y: c.y }, { x: len, y: c.y }] },
+    { id: 'v', points: [{ x: c.x, y: 0 }, { x: c.x, y: len }] },
+  ];
+  const pls = runs.map((r) => polyline(r.points));
+
+  const slots: Slot[] = [];
+  const fill = (ri: number, side: 'left' | 'right') => {
+    let idx = 0;
+    for (const [a, b] of [
+      [PAD, armLen - CC],
+      [armLen + CC, len - PAD],
+    ] as const) {
+      const n = Math.floor((b - a) / STORE_W);
+      const t0 = a + (b - a - n * STORE_W) / 2;
+      for (let i = 0; i < n; i++) {
+        slots.push(makeSlot(runs[ri].id, pls[ri], side, idx++, t0 + i * STORE_W + STORE_W / 2));
+      }
+    }
+  };
+  fill(0, 'left');
+  fill(0, 'right');
+  fill(1, 'left');
+  fill(1, 'right');
+
+  const structural: StructuralNode[] = [
+    // The crossing itself must be a junction on both streets.
+    { id: 'x-center', runId: 'h', t: c.x, at: { x: c.x, y: c.y }, kind: 'junction' },
+    { id: 'esc-w', runId: 'h', t: 4, at: pointAt(pls[0], 4), kind: 'escalator', label: 'West Escalators' },
+    { id: 'esc-e', runId: 'h', t: len - 4, at: pointAt(pls[0], len - 4), kind: 'escalator', label: 'East Escalators' },
+    { id: 'elev-c', runId: 'v', t: c.y - CC - 2, at: pointAt(pls[1], c.y - CC - 2), kind: 'elevator', label: 'Plaza Elevator' },
+    { id: 'stairs-n', runId: 'v', t: 4, at: pointAt(pls[1], 4), kind: 'stairs', label: 'North Stairs' },
+    { id: 'entrance', runId: 'v', t: len - 1, at: pointAt(pls[1], len), kind: 'entrance', label: 'Ana Giriş (Main Entrance)' },
+  ];
+
+  // Small plaza marker at the crossing.
+  const r = CORR * 0.9;
+  const voids: Point[][] = [[
+    { x: c.x - r, y: c.y - r / 2 }, { x: c.x - r / 2, y: c.y - r }, { x: c.x + r / 2, y: c.y - r },
+    { x: c.x + r, y: c.y - r / 2 }, { x: c.x + r, y: c.y + r / 2 }, { x: c.x + r / 2, y: c.y + r },
+    { x: c.x - r / 2, y: c.y + r }, { x: c.x - r, y: c.y + r / 2 },
+  ]];
+
+  return finalize({ runs, slots, structural, voids });
+}
+
 // ── shared finalization ───────────────────────────────────────────
 
 interface Draft {
@@ -438,5 +565,9 @@ export function buildLayout(spec: ArchetypeSpec): Layout {
       return arc(spec);
     case 'triangle':
       return triangle(spec);
+    case 'ring':
+      return ring(spec);
+    case 'cross':
+      return crossGrid(spec);
   }
 }

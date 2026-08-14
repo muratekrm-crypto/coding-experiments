@@ -12,6 +12,9 @@ import type { ArchetypeKind } from './layouts';
  */
 export type MallSize = 'S' | 'M' | 'L' | 'XL';
 
+/** Documented position of a big-format tenant on the floor plate. */
+export type AnchorHint = 'west-end' | 'east-end' | 'center' | 'near-entrance' | 'far-end';
+
 export interface MallConfig {
   id: string;
   name: string;
@@ -21,8 +24,13 @@ export interface MallConfig {
   /** Fallback floor levels when research has none. */
   levels: number[];
   archetype: ArchetypeKind;
-  /** arc archetype: bend amount in degrees. */
+  /** arc archetype: bend amount in degrees (~220 reads as a coil). */
   sweepDeg?: number;
+  /**
+   * Source-documented tenant placements (see shape dossiers), matched by
+   * name substring — e.g. { IKEA: 'far-end' }.
+   */
+  anchorHints?: Record<string, AnchorHint>;
   blurb: string;
 }
 
@@ -55,7 +63,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'L',
     levels: [-1, 0, 1, 2],
-    archetype: 'racetrack',
+    archetype: 'ring',
     blurb: 'Luxury mall with the Zorlu PSM performance hall.',
   },
   {
@@ -96,7 +104,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'XL',
     levels: [0, 1],
-    archetype: 'racetrack',
+    archetype: 'cross',
     blurb: 'Home of the İstanbul Akvaryum and LEGOLAND Discovery Centre.',
   },
   {
@@ -176,7 +184,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'L',
     levels: [0, 1, 2],
-    archetype: 'linear',
+    archetype: 'cross',
     blurb: 'Venice-themed outlet laid out along canals with gondolas.',
   },
   {
@@ -269,7 +277,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     size: 'L',
     levels: [0, 1, 2],
     archetype: 'arc',
-    sweepDeg: 190,
+    sweepDeg: 220,
     blurb: "Kadıköy's pioneer mall, coiled like its nautilus namesake.",
   },
   {
@@ -289,7 +297,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'XL',
     levels: [0, 1],
-    archetype: 'racetrack',
+    archetype: 'cross',
     blurb: 'Sprawling outlet complex with the Viasea theme park.',
   },
   {
@@ -299,7 +307,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'M',
     levels: [0, 1],
-    archetype: 'linear',
+    archetype: 'ring',
     blurb: 'Food-and-entertainment promenade around a giant dancing fountain.',
   },
   {
@@ -309,7 +317,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'L',
     levels: [0, 1],
-    archetype: 'linear',
+    archetype: 'ring',
     blurb: 'Open-square design with one of the city\'s biggest IKEA stores.',
   },
   {

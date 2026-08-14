@@ -10,7 +10,7 @@ import type {
 } from '../engine/types';
 import type { Layout, Polyline, Slot } from './layouts';
 import { STORE_D, STORE_W, buildLayout, makeSlot, polyline, slotPoly } from './layouts';
-import type { MallConfig } from './malls.config';
+import type { AnchorHint, MallConfig } from './malls.config';
 import type { ResearchedMall, ResearchedStore } from './researchTypes';
 import { BRANDS } from './brands';
 
@@ -191,8 +191,8 @@ export function buildMall(config: MallConfig, research: ResearchedMall | null): 
     }
   }
   // Street/canyon plates stretch further than loop plates can.
-  const rowsFactor = { racetrack: 3.4, linear: 2, arc: 1.7, triangle: 3 }[config.archetype];
-  const maxCols = { racetrack: 16, linear: 26, arc: 22, triangle: 16 }[config.archetype];
+  const rowsFactor = { racetrack: 3.4, linear: 2, arc: 1.7, triangle: 3, ring: 2.9, cross: 3.6 }[config.archetype];
+  const maxCols = { racetrack: 16, linear: 26, arc: 22, triangle: 16, ring: 18, cross: 14 }[config.archetype];
   let cols = Math.max(6, Math.min(maxCols, Math.ceil(totalWeight / levels.length / rowsFactor)));
   let layout: Layout = makeLayout(config, cols, rng);
   for (let guard = 0; guard < 24; guard++) {
@@ -293,8 +293,40 @@ export function buildMall(config: MallConfig, research: ResearchedMall | null): 
     const claims: { store: ResearchedStore; slot: Slot }[] = [];
     const bySeq = [...layout.slots];
     const runPl = new Map<string, Polyline>(layout.runs.map((r) => [r.id, polyline(r.points)]));
-    const claimSpan = (span: number): Slot | null => {
+
+    // Source-documented placements pull tenants toward the right part
+    // of the plate ("IKEA at the far end", "Migros by the entrance").
+    const entranceAt =
+      layout.structural.find((n) => n.kind === 'entrance')?.at ?? { x: layout.width / 2, y: layout.height };
+    const hintPoint = (hint: AnchorHint): Point => {
+      switch (hint) {
+        case 'west-end':
+          return { x: 0, y: layout.height / 2 };
+        case 'east-end':
+          return { x: layout.width, y: layout.height / 2 };
+        case 'center':
+          return { x: layout.width / 2, y: layout.height / 2 };
+        case 'near-entrance':
+          return entranceAt;
+        case 'far-end':
+          return { x: layout.width - entranceAt.x, y: layout.height - entranceAt.y };
+      }
+    };
+    const hintFor = (name: string): Point | null => {
+      if (!config.anchorHints) return null;
+      const n = name.toLocaleLowerCase('tr');
+      for (const [key, hint] of Object.entries(config.anchorHints)) {
+        if (n.includes(key.toLocaleLowerCase('tr'))) return hintPoint(hint);
+      }
+      return null;
+    };
+    const d2 = (a: Point, b: Point) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+
+    const claimSpan = (span: number, prefer: Point | null): Slot | null => {
+      let best: { siblings: Slot[]; score: number } | null = null;
+      let seq = 0;
       for (const s of bySeq) {
+        seq++;
         if (!free.has(s.key)) continue;
         const siblings: Slot[] = [s];
         for (let k = 1; k < span; k++) {
@@ -304,41 +336,56 @@ export function buildMall(config: MallConfig, research: ResearchedMall | null): 
           if (!sib) break;
           siblings.push(sib);
         }
-        if (siblings.length === span) {
-          siblings.forEach((o) => free.delete(o.key));
-          if (span === 1) return s;
-          // Rebuild the merged slot ON the centerline — a chord midpoint
-          // would drift off curved runs and orphan its junction.
-          const first = siblings[0];
-          const last = siblings[siblings.length - 1];
-          return makeSlot(s.runId, runPl.get(s.runId)!, s.side, first.index, (first.t + last.t) / 2, span * STORE_W);
-        }
+        if (siblings.length !== span) continue;
+        const mid = siblings[Math.floor(siblings.length / 2)].center;
+        const score = prefer ? d2(mid, prefer) : seq;
+        if (!best || score < best.score) best = { siblings, score };
+        if (!prefer) break; // first fit is fine without a preference
       }
-      return null;
+      if (!best) return null;
+      best.siblings.forEach((o) => free.delete(o.key));
+      if (span === 1) return best.siblings[0];
+      // Rebuild the merged slot ON the centerline — a chord midpoint
+      // would drift off curved runs and orphan its junction.
+      const first = best.siblings[0];
+      const last = best.siblings[best.siblings.length - 1];
+      return makeSlot(first.runId, runPl.get(first.runId)!, first.side, first.index, (first.t + last.t) / 2, span * STORE_W);
     };
 
-    // Wide tenants first (greedy from run ends), then singles spread evenly.
+    // Wide tenants first (hinted placements win), then hinted singles,
+    // then the rest spread evenly along the corridors.
     const singles: ResearchedStore[] = [];
     for (const s of ordered) {
       const span = spanOf(s);
       if (span > 1) {
-        const slot = claimSpan(span) ?? claimSpan(1);
+        const slot = claimSpan(span, hintFor(s.name)) ?? claimSpan(1, hintFor(s.name));
         if (slot) claims.push({ store: s, slot });
         else singles.push(s);
       } else {
         singles.push(s);
       }
     }
+    const plain: ResearchedStore[] = [];
+    for (const s of singles) {
+      const prefer = hintFor(s.name);
+      if (!prefer) {
+        plain.push(s);
+        continue;
+      }
+      const slot = claimSpan(1, prefer);
+      if (slot) claims.push({ store: s, slot });
+      else plain.push(s);
+    }
     const freeList = [...free.values()];
     const picked: Slot[] = [];
-    if (singles.length >= freeList.length) {
+    if (plain.length >= freeList.length) {
       picked.push(...freeList);
     } else {
-      for (let i = 0; i < singles.length; i++) {
-        picked.push(freeList[Math.floor((i + 0.5) * (freeList.length / singles.length))]);
+      for (let i = 0; i < plain.length; i++) {
+        picked.push(freeList[Math.floor((i + 0.5) * (freeList.length / plain.length))]);
       }
     }
-    singles.slice(0, picked.length).forEach((s, i) => claims.push({ store: s, slot: picked[i] }));
+    plain.slice(0, picked.length).forEach((s, i) => claims.push({ store: s, slot: picked[i] }));
 
     // Junction registry, coordinate-merged.
     const jByCoord = new Map<string, NavNode>();
@@ -481,6 +528,8 @@ function makeLayout(config: MallConfig, cols: number, rng: () => number): Layout
   }
   if (config.archetype === 'arc') return buildLayout({ kind: 'arc', cols: Math.max(cols, 8), sweepDeg: config.sweepDeg });
   if (config.archetype === 'triangle') return buildLayout({ kind: 'triangle', cols: Math.max(6, Math.ceil(cols)) });
+  if (config.archetype === 'ring') return buildLayout({ kind: 'ring', cols: Math.max(cols, 6) });
+  if (config.archetype === 'cross') return buildLayout({ kind: 'cross', cols: Math.max(cols, 6) });
   return buildLayout({ kind: 'linear', cols: Math.max(cols, 8) });
 }
 
