@@ -41,7 +41,7 @@
   #cross:before{left:0;right:0;top:12px;height:1.5px}
   #cross:after{top:0;bottom:0;left:12px;width:1.5px}
   #vig{position:fixed;inset:0;pointer-events:none;z-index:4;
-       background:radial-gradient(ellipse at center,transparent 58%,rgba(8,12,16,.24) 100%)}
+       background:radial-gradient(ellipse at center,transparent 78%,rgba(8,12,16,.1) 100%)}
 
   /* ---------- hangar ---------- */
   #hangar{display:none;pointer-events:none}
@@ -298,7 +298,7 @@ const grassTex = canvasTex(1024,1024,(g,w,h)=>{
     g.fillStyle=rng()<.5?'rgba(46,68,36,.35)':'rgba(120,146,80,.3)';
     g.beginPath(); g.arc(rng()*w, rng()*h, 1.2+rng()*2.4, 0, TAU); g.fill();
   }
-},56,56);
+},36,36);
 
 function cropTex(base, row){
   return canvasTex(256,256,(g,w,h)=>{
@@ -413,6 +413,7 @@ function terrainH(x,z){
   geo.computeVertexNormals();
   const terrain=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true}));
   terrain.receiveShadow=true;
+  terrain.position.y=-.8;          // flat interior sits well below the ground disc — no z-fighting
   scene.add(terrain);
 }
 const ground=new THREE.Mesh(
@@ -433,7 +434,7 @@ const macroTex=canvasTex(1024,1024,(g,w,h)=>{
 const macro=new THREE.Mesh(new THREE.CircleGeometry(5100,64).rotateX(-Math.PI/2),
   new THREE.MeshLambertMaterial({map:macroTex,transparent:true,depthWrite:false,
     polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
-macro.position.y=.09;
+macro.position.y=.18;
 scene.add(macro);
 
 /* ============================ the airport ============================ */
@@ -441,11 +442,11 @@ const RUNWAY={x:0,z0:-200,z1:1200,w:46};
 {
   const rw=new THREE.Mesh(new THREE.PlaneGeometry(RUNWAY.w,RUNWAY.z1-RUNWAY.z0).rotateX(-Math.PI/2),
     new THREE.MeshLambertMaterial({map:runwayTex}));
-  rw.position.set(RUNWAY.x,.14,(RUNWAY.z0+RUNWAY.z1)/2); rw.receiveShadow=true; scene.add(rw);
+  rw.position.set(RUNWAY.x,.22,(RUNWAY.z0+RUNWAY.z1)/2); rw.receiveShadow=true; scene.add(rw);
 
   const apron=new THREE.Mesh(new THREE.PlaneGeometry(90,70).rotateX(-Math.PI/2),
     new THREE.MeshLambertMaterial({color:0x7c7f83}));
-  apron.position.set(85,.12,-30); apron.receiveShadow=true; scene.add(apron);
+  apron.position.set(85,.18,-30); apron.receiveShadow=true; scene.add(apron);
 
   const tower=new THREE.Group();
   const shaft=new THREE.Mesh(new THREE.CylinderGeometry(3,3.6,22,10),new THREE.MeshLambertMaterial({color:0xd9d5cc}));
@@ -477,14 +478,14 @@ for(let i=0;i<58;i++){                                      // crop fields
   const f=new THREE.Mesh(new THREE.PlaneGeometry(R(220,680),R(220,680)).rotateX(-Math.PI/2),
     new THREE.MeshLambertMaterial({map:cropTexes[(rng()*cropTexes.length)|0],
       polygonOffset:true,polygonOffsetFactor:-off,polygonOffsetUnits:-off}));
-  f.position.set(x,.4+off*.06,z); f.rotation.y=R(0,TAU); f.receiveShadow=true;
+  f.position.set(x,.9+off*.3,z); f.rotation.y=R(0,TAU); f.receiveShadow=true;
   scene.add(f);
 }
 
 { /* lake with a sand shore */
   const shore=new THREE.Mesh(new THREE.CircleGeometry(590,48).rotateX(-Math.PI/2),
     new THREE.MeshLambertMaterial({color:0x9a8f72,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
-  shore.position.set(-1700,.25,-1300);
+  shore.position.set(-1700,.5,-1300);
   const waterTex=canvasTex(256,256,(g,w,h)=>{
     const gr=g.createRadialGradient(w/2,h/2,12,w/2,h/2,w/2);
     gr.addColorStop(0,'#102636'); gr.addColorStop(.7,'#1a3a50'); gr.addColorStop(1,'#234a63');
@@ -493,7 +494,7 @@ for(let i=0;i<58;i++){                                      // crop fields
   const water=new THREE.Mesh(new THREE.CircleGeometry(550,48).rotateX(-Math.PI/2),
     new THREE.MeshPhongMaterial({map:waterTex,shininess:260,specular:0x88aacc,
       polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));
-  water.position.set(-1700,.5,-1300);
+  water.position.set(-1700,.75,-1300);
   scene.add(shore,water);
 }
 
@@ -620,7 +621,7 @@ function towerAt(x,z,w,d,h,landmark){
   });
   const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(span,span).rotateX(-Math.PI/2),
     new THREE.MeshLambertMaterial({map:cityTex,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
-  cityGround.position.set(CX,.13,CZ); cityGround.receiveShadow=true;
+  cityGround.position.set(CX,.45,CZ); cityGround.receiveShadow=true;
   scene.add(cityGround);
 
   const dCity=(bx,bz)=>Math.hypot(bx-(BLOCKS-1)/2,bz-(BLOCKS-1)/2)/((BLOCKS-1)*.72);
@@ -704,7 +705,7 @@ function towerAt(x,z,w,d,h,landmark){
   const len=Math.hypot(roadB.x-roadA.x,roadB.z-roadA.z);
   const rd=new THREE.Mesh(new THREE.PlaneGeometry(15,len).rotateX(-Math.PI/2),roadMat());
   rd.material.map.repeat.set(1,Math.round(len/60)); rd.material.map.needsUpdate=true;
-  rd.position.set((roadA.x+roadB.x)/2,.11,(roadA.z+roadB.z)/2);
+  rd.position.set((roadA.x+roadB.x)/2,.3,(roadA.z+roadB.z)/2);
   rd.rotation.y=Math.atan2(roadB.x-roadA.x,roadB.z-roadA.z);
   rd.receiveShadow=true;
   scene.add(rd);
@@ -712,7 +713,7 @@ function towerAt(x,z,w,d,h,landmark){
   for(const [rx,rz,rot] of [[-edge,0,0],[edge,0,0],[0,-edge,1],[0,edge,1]]){
     const seg=new THREE.Mesh(new THREE.PlaneGeometry(16,span+72).rotateX(-Math.PI/2),roadMat());
     seg.material.map.repeat.set(1,Math.round(span/60)); seg.material.map.needsUpdate=true;
-    seg.position.set(CX+rx,.11,CZ+rz);
+    seg.position.set(CX+rx,.3,CZ+rz);
     if(rot)seg.rotation.y=Math.PI/2;
     seg.receiveShadow=true;
     scene.add(seg);
@@ -735,7 +736,7 @@ function stepCars(dt){
     c.t+=c.sp*c.dir*dt;
     if(c.t>1)c.t-=1; else if(c.t<0)c.t+=1;
     const lane=c.dir>0?3.4:-3.4;
-    c.m.position.set(roadA.x+dx*c.t+px*lane,.75,roadA.z+dz*c.t+pz*lane);
+    c.m.position.set(roadA.x+dx*c.t+px*lane,.95,roadA.z+dz*c.t+pz*lane);
     c.m.rotation.y=Math.atan2(ux,uz)+(c.dir>0?0:Math.PI);
   }
 }
@@ -755,47 +756,62 @@ function stepCars(dt){
 }
 
 /* ========================== aircraft factory ========================== */
-function lathe(profile, mat, segs=28){
-  /* profile: [ [radius, station z] ... ] nose first (z decreasing towards tail) */
-  const pts=profile.map(([r,z])=>new THREE.Vector2(Math.max(r,.01), z));
+function lathe(profile, mat, segs=36){
+  /* profile: [ [radius, station z] ... ] nose first; Catmull-Rom smoothed hull */
+  const cps=profile.map(([r,z])=>new THREE.Vector3(Math.max(r,.008), z, 0));
+  const curve=new THREE.CatmullRomCurve3(cps);
+  const pts=curve.getPoints(56).map(v=>new THREE.Vector2(Math.max(v.x,.008), v.y));
   const g=new THREE.LatheGeometry(pts,segs);
   g.rotateX(Math.PI/2);            // lathe axis Y → Z, nose towards +Z
   return new THREE.Mesh(g,mat);
 }
-function trapWing(root,tip,halfspan,sweep,thick,mat,dihedral=0,single=false){
-  const grp=new THREE.Group();
-  for(const side of (single?[1]:[1,-1])){
-    const sh=new THREE.Shape([
-      new THREE.Vector2(0, root/2), new THREE.Vector2(halfspan, root/2-sweep),
-      new THREE.Vector2(halfspan, root/2-sweep-tip), new THREE.Vector2(0,-root/2),
-    ]);
-    const geo=new THREE.ExtrudeGeometry(sh,{depth:thick,bevelEnabled:true,
-      bevelThickness:thick*.4,bevelSize:thick*.35,bevelSegments:2});
-    geo.rotateX(Math.PI/2);        // shape (x=span, y=chord) → (x=span, z=chord), thickness → y
-    const w=new THREE.Mesh(geo,mat);
-    w.scale.x=side;
-    w.rotation.z=-dihedral*side;
-    grp.add(w);
+/* lofted wing with a real NACA 4-digit airfoil section, taper, sweep and a
+   rounded tip — this is what makes the wings read as aircraft parts */
+function wingGeo(sign,halfspan,rootChord,tipChord,sweep,dihedral,tr,chordFn){
+  const XS=[0,.012,.04,.09,.18,.3,.45,.62,.8,1];
+  const yt=x=>5*tr*(.2969*Math.sqrt(x)-.126*x-.3516*x*x+.2843*x*x*x-.1015*x*x*x*x);
+  const ring=[];
+  for(const x of XS) ring.push([x, yt(x)]);
+  for(let i=XS.length-2;i>=1;i--) ring.push([XS[i], -yt(XS[i])]);
+  const N=ring.length;
+  const chord=s=>chordFn?chordFn(s):lerp(rootChord,tipChord,s);
+  const st=[0,.5,.85,1];
+  const pos=[],idx=[],ringStart=[];
+  for(const s01 of st){
+    const s=s01*halfspan;
+    const c=chord(s01)*(s01===1?.45:1);         // pinch the tip
+    const th=s01===1?.5:1;
+    const zle=rootChord*.5-sweep*s01;
+    const dy=Math.tan(dihedral)*s;
+    ringStart.push(pos.length/3);
+    for(const [x,y] of ring) pos.push(sign*s, y*c*th+dy, zle-x*c);
   }
-  return grp;
+  for(let r=0;r<st.length-1;r++){
+    const A=ringStart[r],B=ringStart[r+1];
+    for(let i=0;i<N;i++){
+      const j=(i+1)%N;
+      if(sign>0)idx.push(A+i,B+i,B+j, A+i,B+j,A+j);
+      else      idx.push(A+i,B+j,B+i, A+i,A+j,B+j);
+    }
+  }
+  const L=ringStart[st.length-1];               // tip cap
+  let cx=0,cy=0,cz=0;
+  for(let i=0;i<N;i++){cx+=pos[(L+i)*3];cy+=pos[(L+i)*3+1];cz+=pos[(L+i)*3+2];}
+  const ci=pos.length/3; pos.push(cx/N,cy/N,cz/N);
+  for(let i=0;i<N;i++){
+    const j=(i+1)%N;
+    if(sign>0)idx.push(L+i,ci,L+j); else idx.push(L+i,L+j,ci);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
 }
-function ellipWing(root,halfspan,thick,mat,dihedral=0){
-  /* rounded, warbird-style planform */
+function loftWing(root,tip,halfspan,sweep,thickR,mat,dihedral=0,single=false,chordFn=null){
   const grp=new THREE.Group();
-  for(const side of [1,-1]){
-    const sh=new THREE.Shape();
-    sh.moveTo(0,root*.55);
-    sh.quadraticCurveTo(halfspan*.6,root*.42,halfspan,root*.02);
-    sh.quadraticCurveTo(halfspan*1.04,-root*.12,halfspan*.85,-root*.2);
-    sh.quadraticCurveTo(halfspan*.35,-root*.45,0,-root*.45);
-    sh.closePath();
-    const geo=new THREE.ExtrudeGeometry(sh,{depth:thick,bevelEnabled:true,
-      bevelThickness:thick*.4,bevelSize:thick*.35,bevelSegments:2});
-    geo.rotateX(Math.PI/2);
-    const w=new THREE.Mesh(geo,mat);
-    w.scale.x=side; w.rotation.z=-dihedral*side;
-    grp.add(w);
-  }
+  for(const sign of (single?[1]:[1,-1]))
+    grp.add(new THREE.Mesh(wingGeo(sign,halfspan,root,tip,sweep,dihedral,thickR,chordFn),mat));
   return grp;
 }
 function glassMat(){ return new THREE.MeshStandardMaterial({color:0x0e161d,roughness:.07,metalness:.9,envMapIntensity:1.1}); }
@@ -837,7 +853,8 @@ function propAt(z,r,blades,parent,spinnerR){
   parent.userData.props.push({spin:prop, disc:disc.material});
 }
 function nacelleAt(x,y,z,r,len,parent){
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.8,len,18).rotateX(Math.PI/2),paint(0xd8dade,.3,.5));
+  const body=lathe([[r*.72,len/2],[r*.99,len*.22],[r,-len*.05],[r*.84,-len*.34],[r*.5,-len/2]],
+    paint(0xd8dade,.3,.5),26);
   body.position.set(x,y,z);
   const lip=new THREE.Mesh(new THREE.TorusGeometry(r*.9,r*.1,8,20),paint(0xb9bcc0,.25,.85));
   lip.position.set(x,y,z+len/2);
@@ -857,7 +874,7 @@ function buildSparrow(){
   const fus=lathe([[.03,4],[.44,3.2],[.62,1.6],[.6,.2],[.42,-1.6],[.16,-3.6],[.05,-4]],white); g.add(fus);
   const cowl=new THREE.Mesh(new THREE.CylinderGeometry(.5,.58,.7,18).rotateX(Math.PI/2),dark);
   cowl.position.set(0,0,3.62); g.add(cowl);
-  const wing=trapWing(1.55,1.05,5.5,.22,.14,white,.03); wing.position.set(0,.84,.9); g.add(wing);
+  const wing=loftWing(1.55,1.05,5.5,.22,.14,white,.03); wing.position.set(0,.84,.9); g.add(wing);
   for(const s of [1,-1]){
     const tip=new THREE.Mesh(new THREE.BoxGeometry(.16,.15,1.1),red);
     tip.position.set(s*5.42,.86,.32); g.add(tip);                 // red wingtips
@@ -868,10 +885,10 @@ function buildSparrow(){
     const ex=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.4,6).rotateX(Math.PI/2),paint(0x707478,.4,.7));
     ex.position.set(s*.3,-.5,3.2); g.add(ex);                     // exhaust stubs
   }
-  const tail=trapWing(.95,.62,1.7,.14,.09,white); tail.position.set(0,.15,-3.6); g.add(tail);
-  const fin=trapWing(1.15,.55,1.25,.55,.1,red,0,true); fin.rotation.z=Math.PI/2; fin.position.set(0,.5,-3.7); g.add(fin);
-  const canopy=new THREE.Mesh(new THREE.SphereGeometry(.6,18,12),glassMat());
-  canopy.scale.set(.72,.5,1.15); canopy.position.set(0,.48,1.45); g.add(canopy);
+  const tail=loftWing(.95,.62,1.7,.14,.1,white); tail.position.set(0,.15,-3.6); g.add(tail);
+  const fin=loftWing(1.15,.55,1.25,.55,.1,red,0,true); fin.rotation.z=Math.PI/2; fin.position.set(0,.5,-3.7); g.add(fin);
+  const shield=new THREE.Mesh(new THREE.BoxGeometry(1.0,.5,.06),glassMat());
+  shield.position.set(0,.52,2.12); shield.rotation.x=-.5; g.add(shield);   // raked windscreen
   const ant=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.5,6),dark);
   ant.position.set(0,.95,.3); ant.rotation.x=.35; g.add(ant);
   propAt(4.05,.95,2,g,.22);
@@ -888,11 +905,15 @@ function buildFalcon(){
   const fus=lathe([[.05,4.7],[.44,3.6],[.6,1.4],[.55,-.4],[.32,-2.6],[.1,-4.4],[.04,-4.7]],green); g.add(fus);
   const spine=new THREE.Mesh(new THREE.ConeGeometry(.32,2.4,12).rotateX(-Math.PI/2),green);
   spine.position.set(0,.34,-.9); g.add(spine);                    // razorback behind the canopy
-  const wing=ellipWing(2.3,5.4,.15,green,.07); wing.position.set(0,-.12,.7); g.add(wing);
-  const tail=ellipWing(1.05,1.9,.09,green); tail.position.set(0,.12,-3.9); g.add(tail);
-  const fin=trapWing(1.25,.5,1.35,.6,.09,green,0,true); fin.rotation.z=Math.PI/2; fin.position.set(0,.4,-4); g.add(fin);
-  const canopy=new THREE.Mesh(new THREE.SphereGeometry(.5,18,12),glassMat());
-  canopy.scale.set(.66,.56,1.5); canopy.position.set(0,.5,.9); g.add(canopy);
+  const wing=loftWing(2.3,.9,5.4,.6,.13,green,.07,false,
+    s=>2.3*Math.sqrt(Math.max(.03,1-.94*s*s)));                  // elliptical planform
+  wing.position.set(0,-.12,.7); g.add(wing);
+  const tail=loftWing(1.05,.5,1.9,.3,.11,green,0,false,
+    s=>1.05*Math.sqrt(Math.max(.05,1-.92*s*s)));
+  tail.position.set(0,.12,-3.9); g.add(tail);
+  const fin=loftWing(1.25,.5,1.35,.6,.11,green,0,true); fin.rotation.z=Math.PI/2; fin.position.set(0,.4,-4); g.add(fin);
+  const canopy=new THREE.Mesh(new THREE.SphereGeometry(.48,24,14,0,TAU,0,Math.PI/2),glassMat());
+  canopy.scale.set(.75,.62,1.75); canopy.position.set(0,.38,.9); g.add(canopy); // bubble canopy
   for(const s of [1,-1]) for(let i=0;i<3;i++){                    // exhaust stacks
     const ex=new THREE.Mesh(new THREE.BoxGeometry(.07,.09,.3),dark);
     ex.position.set(s*.52,.1,3.1-i*.45); g.add(ex);
@@ -908,15 +929,15 @@ function buildComet(){
   const g=new THREE.Group(); g.userData.props=[];
   const white=paint(0xf0f1f3,.32,.25), blue=paint(0x2b5f8e,.35,.3);
   const fus=lathe([[.06,8.5],[.66,7],[1,4.2],[1,-3.4],[.6,-6.6],[.16,-8.3],[.06,-8.5]],white); g.add(fus);
-  const wing=trapWing(3,1.1,7.4,1.9,.22,white,.09); wing.position.set(0,-.66,.4); g.add(wing);
+  const wing=loftWing(3,1.1,7.4,1.9,.11,white,.09); wing.position.set(0,-.66,.4); g.add(wing);
   const fair=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),white);
   fair.scale.set(.95,.55,3); fair.position.set(0,-.72,.2); g.add(fair);   // belly fairing
   for(const s of [1,-1]){                                          // raked winglets
     const wl=new THREE.Mesh(new THREE.BoxGeometry(.09,.85,.62),blue);
     wl.position.set(s*7.3,-.28,-1.4); wl.rotation.z=-s*.25; g.add(wl);
   }
-  const finG=trapWing(2.6,1.1,2.9,1.5,.15,blue,0,true); finG.rotation.z=Math.PI/2; finG.position.set(0,.9,-7.2); g.add(finG);
-  const ttail=trapWing(1.5,.7,2.9,.7,.11,white); ttail.position.set(0,3.75,-8.1); g.add(ttail);
+  const finG=loftWing(2.6,1.1,2.9,1.5,.12,blue,0,true); finG.rotation.z=Math.PI/2; finG.position.set(0,.9,-7.2); g.add(finG);
+  const ttail=loftWing(1.5,.7,2.9,.7,.1,white); ttail.position.set(0,3.75,-8.1); g.add(ttail);
   nacelleAt(1.6,.35,-5.6,.62,2.6,g); nacelleAt(-1.6,.35,-5.6,.62,2.6,g);
   const winMat=new THREE.MeshStandardMaterial({color:0x141c24,roughness:.2,metalness:.7});
   for(const s of [1,-1]){
@@ -927,8 +948,11 @@ function buildComet(){
     const cheat=new THREE.Mesh(new THREE.BoxGeometry(.03,.16,8),blue);
     cheat.position.set(s*.99,0,.3); g.add(cheat);                  // cheatline
   }
-  const shield=new THREE.Mesh(new THREE.BoxGeometry(1.24,.5,1.1),glassMat());
-  shield.position.set(0,.52,6.8); shield.rotation.x=-.3; g.add(shield);
+  for(const s of [1,-1]){                        // wrap-around windscreen panes
+    const pane=new THREE.Mesh(new THREE.BoxGeometry(.6,.36,.05),glassMat());
+    pane.position.set(s*.33,.56,6.85);
+    pane.rotation.set(-.42,s*.5,0,'YXZ'); g.add(pane);
+  }
   wheelAt(1.7,-1.42,-.4,.4,g); wheelAt(-1.7,-1.42,-.4,.4,g); wheelAt(0,-1.35,6,.3,g);
   return g;
 }
@@ -936,11 +960,11 @@ function buildAtlas(){
   const g=new THREE.Group(); g.userData.props=[];
   const white=paint(0xf2f3f4,.3,.25), teal=paint(0x1f7f78,.35,.3), gray=paint(0xb9bcc0,.32,.6);
   const fus=lathe([[.1,19],[1.3,15.6],[2,9],[2,-8],[1.4,-14],[.5,-18],[.12,-19]],white); g.add(fus);
-  const wing=trapWing(6.4,2.2,17.5,5.2,.5,gray,.1); wing.position.set(0,-1.25,-.5); g.add(wing);
+  const wing=loftWing(6.4,2.2,17.5,5.2,.11,gray,.1); wing.position.set(0,-1.25,-.5); g.add(wing);
   const fair=new THREE.Mesh(new THREE.SphereGeometry(2,16,12),white);
   fair.scale.set(1.05,.6,3.6); fair.position.set(0,-1.5,-.6); g.add(fair); // wing-body fairing
-  const tail=trapWing(2.9,1.1,6.4,2.1,.22,gray); tail.position.set(0,.6,-16.2); g.add(tail);
-  const fin=trapWing(4.6,1.7,6,3,.26,teal,0,true); fin.rotation.z=Math.PI/2; fin.position.set(0,1.5,-16.6); g.add(fin);
+  const tail=loftWing(2.9,1.1,6.4,2.1,.1,gray); tail.position.set(0,.6,-16.2); g.add(tail);
+  const fin=loftWing(4.6,1.7,6,3,.11,teal,0,true); fin.rotation.z=Math.PI/2; fin.position.set(0,1.5,-16.6); g.add(fin);
   nacelleAt(5.6,-2.3,3.4,1.15,4.4,g); nacelleAt(-5.6,-2.3,3.4,1.15,4.4,g);
   const winMat=new THREE.MeshStandardMaterial({color:0x141c24,roughness:.2,metalness:.7});
   for(const s of [1,-1]){
@@ -961,8 +985,11 @@ function buildAtlas(){
       dr.position.set(s*1.995,.1,7-d*7); g.add(dr);
     }
   }
-  const shield=new THREE.Mesh(new THREE.BoxGeometry(2.3,.75,1.7),glassMat());
-  shield.position.set(0,.8,15.5); shield.rotation.x=-.32; g.add(shield);
+  for(const s of [1,-1]){                        // wrap-around windscreen panes
+    const pane=new THREE.Mesh(new THREE.BoxGeometry(1.1,.55,.07),glassMat());
+    pane.position.set(s*.62,.9,15.35);
+    pane.rotation.set(-.4,s*.55,0,'YXZ'); g.add(pane);
+  }
   wheelAt(3,-3,-2,.75,g); wheelAt(-3,-3,-2,.75,g); wheelAt(0,-2.9,12,.6,g);
   return g;
 }
@@ -1387,7 +1414,7 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 
-window.SIM={P,cam,FLEET,renderer,step:d=>update(d),get mode(){return mode;},get sel(){return sel;},enterFlight,enterHangar};
+window.SIM={P,cam,FLEET,renderer,scene,step:d=>update(d),get mode(){return mode;},get sel(){return sel;},get plane(){return planeMesh;},enterFlight,enterHangar};
 </script>
 </body>
 </html>
