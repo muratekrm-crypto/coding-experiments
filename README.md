@@ -7,11 +7,12 @@ A pocket flight simulator that runs in the browser with no build step. Open
 (`three.min.js` in the same folder is the only other file — Three.js r150,
 vendored so everything works offline).
 
-Real-time 3D on WebGL: sun with dynamic shadows, distance fog, a procedural
-world — textured runway with markings, a city with a street grid and
-window-lit buildings, suburbs, crop fields, forests, a lake, and a ring of
-terrain mountains. Renders at 2K (2560×1440 backbuffer) regardless of window
-size.
+Real-time 3D on WebGL: sun with dynamic shadows, image-based lighting with
+reflective paint and glass, distance fog, a procedural world — textured
+runway with markings and tyre rubber, a city with a street grid, window-lit
+facades and rooftop clutter, suburbs, crop fields, mixed forests, a lake,
+and slope-shaded terrain mountains. Renders at 2K (2560×1440 backbuffer)
+regardless of window size.
 
 ### The fleet
 
