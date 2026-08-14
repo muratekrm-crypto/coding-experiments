@@ -20,7 +20,11 @@ compiled from.
 - Theatre tags on every entry (Eastern Front, Pacific, the Holocaust, Türkiye…),
   collapsible months, per-year month index, print-friendly stylesheet
 - Sections: The Road to War · 1939–1945 · Aftermath & Legacy ·
+  Voices from Türkiye (İlber Ortaylı & Celâl Şengör) ·
   The Human Cost (with scholarly ranges) · Sources & Historiography
+- **Voices from Türkiye**: paraphrased perspectives from the historian
+  İlber Ortaylı (1947–2026) and the geologist Celâl Şengör, drawn from their
+  books, columns and broadcast talks, with sources named per entry
 
 ## Running it
 

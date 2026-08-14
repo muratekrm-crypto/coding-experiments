@@ -123,7 +123,11 @@ WW2.years.push({
       { d: 27, tag: "h",
         t: { en: "An order concerning a place called Auschwitz", tr: "Auschwitz adlı bir yer hakkında bir emir" },
         x: { en: "Himmler orders a concentration camp built in former Polish army barracks at Oświęcim — Auschwitz in German — initially for Polish political prisoners. The first transport arrives in June. No one yet imagines what the name will come to mean.",
-             tr: "Himmler, Oświęcim'deki — Almanca adıyla Auschwitz — eski Polonya kışlasında, başlangıçta Polonyalı siyasi tutuklular için bir toplama kampı kurulmasını emreder. İlk kafile haziranda gelir. Bu adın neye dönüşeceğini henüz kimse hayal edemez." } }
+             tr: "Himmler, Oświęcim'deki — Almanca adıyla Auschwitz — eski Polonya kışlasında, başlangıçta Polonyalı siyasi tutuklular için bir toplama kampı kurulmasını emreder. İlk kafile haziranda gelir. Bu adın neye dönüşeceğini henüz kimse hayal edemez." } },
+      { d: 17, tag: "t",
+        t: { en: "Enlightenment under the blackout", tr: "Karartma altında aydınlanma" },
+        x: { en: "As Norway falls, Türkiye's parliament founds the Village Institutes — rural academies that will train some 17,000 teachers to carry literacy into Anatolia's villages. The same year, Education Minister Hasan-Âli Yücel's Translation Bureau begins rendering the world's classics into Turkish, hundreds of volumes within a decade. A neutral country spends its war years building schools; the geologist Celâl Şengör would later celebrate it as the Turkish Enlightenment.",
+             tr: "Norveç düşerken Türkiye Büyük Millet Meclisi, Köy Enstitüleri'ni kurar — Anadolu köylerine okuryazarlığı taşıyacak yaklaşık 17.000 öğretmeni yetiştirecek kır akademileridir bunlar. Aynı yıl Millî Eğitim Bakanı Hasan-Âli Yücel'in Tercüme Bürosu, dünya klasiklerini Türkçeye kazandırmaya başlar; on yıl içinde yüzlerce cilt yayımlanır. Tarafsız bir ülke, savaş yıllarını okul kurarak geçirir; yerbilimci Celâl Şengör bunu sonradan Türk Aydınlanması diye selamlayacaktır." } }
     ] },
 
   { m: 5,

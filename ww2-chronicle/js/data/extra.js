@@ -193,7 +193,11 @@ WW2.sources = {
         "Cemil Koçak — <em>Türkiye'de Millî Şef Dönemi 1938–1945</em> (1986)",
         "Onur İşçi — <em>Turkey and the Soviet Union During World War II</em> (2019)",
         "Corry Guttstadt — <em>Turkey, the Jews, and the Holocaust</em> (2013)",
-        "Erik J. Zürcher — <em>Turkey: A Modern History</em> (1993; rev. eds.)"
+        "Erik J. Zürcher — <em>Turkey: A Modern History</em> (1993; rev. eds.)",
+        "İlber Ortaylı — <em>Yakın Tarihin Gerçekleri</em> (2012); <em>Cumhuriyet'in İlk Yüzyılı</em> (with İ. Küçükkaya, 2012)",
+        "İlber Ortaylı — Hürriyet columns on the war years, incl. “İkinci Cihan Harbi'nde Türkiye'nin tarafsızlığı” (2021)",
+        "A. M. Celâl Şengör — <em>Hasan-Âli Yücel ve Türk Aydınlanması</em> (2016); <em>Bilgiyle Sohbet</em> (2013)",
+        "İlber Ortaylı &amp; Celâl Şengör — <em>Tarihin Arka Odası</em> and <em>Teke Tek / Teke Tek Bilim</em> broadcasts (Habertürk)"
       ] },
     { g: { en: "Official histories, memoirs and witnesses", tr: "Resmî tarihler, anılar ve tanıklar" },
       items: [

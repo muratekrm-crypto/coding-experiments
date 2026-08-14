@@ -24,6 +24,10 @@
     ],
     navPrelude:   { en: '1919–39', tr: '1919–39' },
     navAftermath: { en: 'Aftermath', tr: 'Savaş Sonrası' },
+    navVoices:    { en: 'Perspectives', tr: 'Bakışlar' },
+    voicesKicker: { en: 'Through two scholars’ eyes', tr: 'İki bilim insanının gözünden' },
+    voicesTitle:  { en: 'Voices from Türkiye', tr: 'Türkiye’den Sesler' },
+    viewSrc:      { en: 'Source', tr: 'Kaynak' },
     navCost:      { en: 'The Cost', tr: 'Kayıplar' },
     navSources:   { en: 'Sources', tr: 'Kaynaklar' },
     preludeKicker:   { en: 'Prologue · 1919–1939', tr: 'Giriş · 1919–1939' },
@@ -160,6 +164,7 @@
       links.push('<a href="#y' + yr.y + '" data-nav="y' + yr.y + '">' + yr.y + '</a>');
     });
     links.push('<a href="#aftermath" data-nav="aftermath">' + T(STR.navAftermath) + '</a>');
+    links.push('<a href="#voices" data-nav="voices">' + T(STR.navVoices) + '</a>');
     links.push('<a href="#cost" data-nav="cost">' + T(STR.navCost) + '</a>');
     links.push('<a href="#sources" data-nav="sources">' + T(STR.navSources) + '</a>');
     return '<nav class="navbar" aria-label="Chronicle"><div class="measure">' +
@@ -182,6 +187,28 @@
       '<p class="section-intro reading" style="margin-left:auto;margin-right:auto;">' + T(data.intro) + '</p>' +
       '<div class="panel plain-line reading" style="margin:0 auto;">' + rows + '</div>' +
       '</div></section>';
+  }
+
+  function voicesSection() {
+    var v = WW2.voices;
+    if (!v) return '';
+    var cards = v.people.map(function (p) {
+      var views = p.views.map(function (w) {
+        return '<div class="v-item"><div class="v-title">' + T(w.t) + '</div>' +
+          '<div class="ev-text">' + T(w.x) + '</div>' +
+          '<div class="v-src">' + T(STR.viewSrc) + ': ' + w.src + '</div></div>';
+      }).join('');
+      return '<article class="voice"><header class="voice-head">' +
+        '<h3>' + p.name + '</h3>' +
+        '<div class="voice-years">' + T(p.years) + ' · ' + T(p.role) + '</div></header>' +
+        '<p class="voice-bio">' + T(p.bio) + '</p>' + views + '</article>';
+    }).join('');
+    return '<section class="section" id="voices"><div class="measure">' +
+      '<div class="kicker">' + T(STR.voicesKicker) + '</div>' +
+      '<h2 class="section-title">' + T(STR.voicesTitle) + '</h2>' +
+      '<div class="section-rule"></div>' +
+      '<p class="section-intro reading" style="margin-left:auto;margin-right:auto;">' + T(v.intro) + '</p>' +
+      '<div class="voice-grid">' + cards + '</div></div></section>';
   }
 
   function costSection() {
@@ -232,6 +259,7 @@
     html += timelineSection('prelude', T(STR.preludeKicker), T(STR.preludeTitle), WW2.prelude || { events: [] });
     (WW2.years || []).forEach(function (yr, i) { html += yearSection(yr, i); });
     html += timelineSection('aftermath', T(STR.aftermathKicker), T(STR.aftermathTitle), WW2.aftermath || { events: [] });
+    html += voicesSection();
     html += costSection();
     html += sourcesSection();
     html += footer();
@@ -290,7 +318,7 @@
         Object.keys(links).forEach(function (k) { links[k].classList.toggle('active', k === id); });
       });
     }, { rootMargin: '-15% 0px -75% 0px' });
-    app.querySelectorAll('#prelude, .section-year, #aftermath, #cost, #sources').forEach(function (s) {
+    app.querySelectorAll('#prelude, .section-year, #aftermath, #voices, #cost, #sources').forEach(function (s) {
       navObserver.observe(s);
     });
   }

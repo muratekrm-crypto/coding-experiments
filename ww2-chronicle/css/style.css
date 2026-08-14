@@ -402,6 +402,50 @@ section[id], article[id]{ scroll-margin-top:3.6rem; }
   padding:.5rem 1.15rem .6rem;
 }
 
+/* ============ VOICES (scholar profiles) ============ */
+.voice-grid{
+  display:grid; grid-template-columns:1fr 1fr; gap:1.4rem;
+  align-items:start;
+}
+@media (max-width:860px){ .voice-grid{ grid-template-columns:1fr; } }
+.voice{
+  background:var(--card);
+  border:1px solid var(--rule-dark);
+  box-shadow:2px 3px 0 rgba(33,28,19,.14);
+  padding:1.3rem 1.4rem 1.05rem;
+}
+.voice-head h3{
+  font-size:1.35rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  border-bottom:3px double var(--ink);
+  display:inline-block;
+  padding-bottom:.15rem;
+}
+.voice-years{
+  font-family:var(--mono);
+  font-size:.7rem; letter-spacing:.1em;
+  color:var(--crimson-deep);
+  margin:.4rem 0 .65rem;
+}
+.voice-bio{
+  font-style:italic;
+  color:var(--ink-soft);
+  font-size:.96rem;
+  border-bottom:1px solid var(--rule);
+  padding-bottom:.85rem;
+  margin-bottom:.3rem;
+}
+.v-item{ padding:.8rem 0 .75rem; border-bottom:1px solid var(--rule); }
+.v-item:last-child{ border-bottom:none; padding-bottom:.3rem; }
+.v-title{ font-weight:700; font-size:1.02rem; margin-bottom:.2rem; }
+.v-src{
+  font-family:var(--mono);
+  font-size:.68rem; letter-spacing:.04em;
+  color:var(--ink-faint);
+  margin-top:.45rem;
+}
+
 /* ============ COST TABLE ============ */
 .cost-table{
   width:100%;

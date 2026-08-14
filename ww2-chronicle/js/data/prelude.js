@@ -39,6 +39,11 @@ WW2.prelude = {
       x: { en: "President Hindenburg appoints Hitler chancellor of a coalition government. Within months — using the Reichstag fire as pretext — the Nazis suspend civil liberties, pass the Enabling Act, ban all other parties and open the first concentration camp at Dachau.",
            tr: "Cumhurbaşkanı Hindenburg, Hitler'i koalisyon hükümetinin şansölyesi atar. Naziler birkaç ay içinde — Reichstag yangınını bahane ederek — temel hakları askıya alır, Yetki Yasası'nı geçirir, tüm partileri kapatır ve ilk toplama kampını Dachau'da açar." } },
 
+    { y: { en: "31 May 1933", tr: "31 Mayıs 1933" }, tag: "t",
+      t: { en: "Istanbul opens its doors to Hitler's exiles", tr: "İstanbul, Hitler'in sürgünlerine kapılarını açıyor" },
+      x: { en: "Weeks after Berlin begins purging “non-Aryan” academics, Türkiye's university reform founds Istanbul University — and invites the persecuted: some 82 German-speaking professors, most of them Jewish, take chairs there, among roughly 550 refugee academics and specialists who reach Türkiye by 1945. Ernst Hirsch helps draft law codes, Fritz Neumark trains a generation of economists, and Erich Auerbach writes his classic Mimesis in Istanbul.",
+           tr: "Berlin “Ari olmayan” akademisyenleri tasfiyeye başladıktan haftalar sonra Türkiye'nin üniversite reformu İstanbul Üniversitesi'ni kurar — ve zulme uğrayanları davet eder: çoğu Yahudi yaklaşık 82 Almanca konuşan profesör burada kürsü alır; 1945'e dek Türkiye'ye ulaşan mülteci akademisyen ve uzman sayısı 550'yi bulur. Ernst Hirsch yasa taslaklarına emek verir, Fritz Neumark bir kuşak iktisatçı yetiştirir, Erich Auerbach başyapıtı Mimesis'i İstanbul'da yazar." } },
+
     { y: { en: "16 Mar 1935", tr: "16 Mart 1935" }, tag: "d",
       t: { en: "Germany rearms openly", tr: "Almanya açıkça silahlanıyor" },
       x: { en: "Hitler announces conscription and a 550,000-man army, and unveils the Luftwaffe — tearing up the military clauses of Versailles. Britain and France protest but do nothing. German factories begin working around the clock for war.",
