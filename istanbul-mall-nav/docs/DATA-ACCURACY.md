@@ -16,7 +16,41 @@ in the dataset is invented.
 
 <!-- REGENERATE: node scripts/report-accuracy.js -->
 
-_Table inserted by the verification pipeline._
+| Mall | Stores | Floor-verified | Floor list | Sources |
+| --- | ---: | ---: | --- | ---: |
+| 212 İstanbul Power Outlet | 35 | 0 (0%) | 6 (sourced) | 9 |
+| Akasya AVM | 52 | 0 (0%) | 5 (sourced) | 9 |
+| Akmerkez | 66 | 38 (58%) | 4 (sourced) | 12 |
+| Brandium AVYM | 48 | 0 (0%) | default | 12 |
+| Buyaka AVM | 53 | 0 (0%) | default | 12 |
+| Capacity AVM | 37 | 0 (0%) | default | 9 |
+| Capitol AVM | 31 | 0 (0%) | default | 11 |
+| İstanbul Cevahir AVM | 57 | 22 (39%) | 6 (sourced) | 12 |
+| City's Nişantaşı | 18 | 0 (0%) | default | 12 |
+| Emaar Square Mall | 47 | 0 (0%) | default | 11 |
+| Forum İstanbul | 47 | 0 (0%) | 4 (sourced) | 12 |
+| Hilltown AVM (Hilltown Küçükyalı) | 38 | 0 (0%) | 4 (sourced) | 12 |
+| Historia AVM | 26 | 0 (0%) | default | 8 |
+| İstinyePark | 41 | 5 (12%) | 5 (sourced) | 12 |
+| Kanyon AVM | 39 | 0 (0%) | default | 12 |
+| Mall of İstanbul | 46 | 2 (4%) | 4 (sourced) | 12 |
+| Marmara Forum | 39 | 0 (0%) | 4 (sourced) | 12 |
+| Marmara Park AVM | 56 | 0 (0%) | default | 10 |
+| Metrocity AVM | 46 | 1 (2%) | default | 10 |
+| Metropol İstanbul AVM | 26 | 0 (0%) | default | 12 |
+| Meydan İstanbul AVM | 45 | 0 (0%) | default | 12 |
+| Optimum Outlet İstanbul | 45 | 3 (7%) | 3 (sourced) | 12 |
+| Palladium AVM (Palladium Ataşehir) | 33 | 0 (0%) | default | 10 |
+| Tepe Nautilus AVM | 55 | 8 (15%) | 4 (sourced) | 12 |
+| Vadistanbul AVM | 47 | 4 (9%) | 6 (sourced) | 12 |
+| Venezia Mega Outlet | 90 | 0 (0%) | default | 9 |
+| Viaport Asia Outlet | 53 | 0 (0%) | default | 10 |
+| Watergarden İstanbul | 59 | 0 (0%) | default | 9 |
+| Zorlu Center | 48 | 0 (0%) | 4 (sourced) | 12 |
+| **Total** | **1323** | **83 (6%)** | | |
+
+_Verification is ongoing — totals rise as agent reports merge._
+
 
 ## What it would take to make positions survey-grade
 

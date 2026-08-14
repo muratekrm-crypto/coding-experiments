@@ -53,7 +53,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'XL',
     levels: [-1, 0, 1, 2],
-    archetype: 'racetrack',
+    archetype: 'ring',
     blurb: 'Upscale shopping around a central ring with an open-air bazaar.',
   },
   {
@@ -64,6 +64,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     size: 'L',
     levels: [-1, 0, 1, 2],
     archetype: 'ring',
+    anchorHints: { Apple: 'center' },
     blurb: 'Luxury mall with the Zorlu PSM performance hall.',
   },
   {
@@ -95,6 +96,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     size: 'XL',
     levels: [-1, 0, 1, 2],
     archetype: 'racetrack',
+    anchorHints: { MOİPARK: 'center', Moipark: 'center' },
     blurb: 'Mega mall with the MOİPARK indoor theme park.',
   },
   {
@@ -105,6 +107,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     size: 'XL',
     levels: [0, 1],
     archetype: 'cross',
+    anchorHints: { IKEA: 'far-end', 'SEA LIFE': 'far-end', Akvaryum: 'far-end' },
     blurb: 'Home of the İstanbul Akvaryum and LEGOLAND Discovery Centre.',
   },
   {
@@ -134,7 +137,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'S',
     levels: [-1, 0, 1, 2, 3],
-    archetype: 'linear',
+    archetype: 'ring',
     blurb: 'Boutique vertical mall in the heart of Nişantaşı.',
   },
   {
@@ -154,7 +157,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'european',
     size: 'M',
     levels: [-1, 0, 1, 2],
-    archetype: 'racetrack',
+    archetype: 'ring',
     blurb: 'Connected directly to the Levent M2 metro station.',
   },
   {
@@ -276,8 +279,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'L',
     levels: [0, 1, 2],
-    archetype: 'arc',
-    sweepDeg: 220,
+    archetype: 'racetrack',
     blurb: "Kadıköy's pioneer mall, coiled like its nautilus namesake.",
   },
   {
@@ -298,6 +300,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     size: 'XL',
     levels: [0, 1],
     archetype: 'cross',
+    anchorHints: { Migros: 'near-entrance', '5M': 'near-entrance' },
     blurb: 'Sprawling outlet complex with the Viasea theme park.',
   },
   {
@@ -318,6 +321,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     size: 'L',
     levels: [0, 1],
     archetype: 'ring',
+    anchorHints: { IKEA: 'far-end', 'Media Markt': 'far-end', MediaMarkt: 'far-end' },
     blurb: 'Open-square design with one of the city\'s biggest IKEA stores.',
   },
   {
@@ -327,7 +331,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'M',
     levels: [-1, 0, 1, 2],
-    archetype: 'racetrack',
+    archetype: 'triangle',
     blurb: 'Altunizade classic, one of the first malls on the Asian side.',
   },
 ];

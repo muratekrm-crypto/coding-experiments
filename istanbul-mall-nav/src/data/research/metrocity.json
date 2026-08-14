@@ -12,7 +12,9 @@
     "https://www.avm.gen.tr/cafe-restorant/metrocity-avm/",
     "https://www.timeout.com/istanbul/tr/alisveris-stil/metro-city",
     "https://www.eleman.net/avm/metrocity-avm/magazalar",
-    "https://www.alisverisrehberi.com/avm/metrocity_alisveris_merkezi.132.html"
+    "https://www.alisverisrehberi.com/avm/metrocity_alisveris_merkezi.132.html",
+    "https://www.tikla.com.tr/migros-metro-city-avm.html",
+    "https://www.heradres.com/firma/Migros-Metrocity-AVM-MMM-_148111"
   ],
   "confidence": "high",
   "stores": [
@@ -157,6 +159,7 @@
     {
       "name": "MMM Migros",
       "floor": -3,
+      "floorVerified": true,
       "category": "market",
       "anchor": true
     },

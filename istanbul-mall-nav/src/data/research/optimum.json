@@ -2,7 +2,20 @@
   "id": "optimum",
   "name": "Optimum Outlet İstanbul",
   "storeCountClaimed": 132,
-  "floors": null,
+  "floors": [
+    {
+      "level": -2,
+      "name": "Kat -2"
+    },
+    {
+      "level": 2,
+      "name": "2. Kat"
+    },
+    {
+      "level": 3,
+      "name": "3. Kat"
+    }
+  ],
   "shapeNotes": "City-center outlet mall (İstanbul Optimum Premium Outlet) beside the E-5 in Ataşehir Yenisahra, opened November 2008 and hosting about 9 million visitors a year. Sources highlight a 2,500-seat food court, outdoor terraces, children's play areas and a 541 m2 ice-skating rink described as the first and only one on the Anatolian side; exact floor levels were not stated in search results.",
   "sources": [
     "https://www.avm.gen.tr/magaza/istanbul-optimum-outlet-avm/",
@@ -15,7 +28,8 @@
     "https://sarar.com/optimum-istanbul",
     "https://www.zenpirlanta.com/magazalar/istanbul-Goztepe-Optimum-AVM",
     "https://www.avm.gen.tr/optimum-5d-sinema/",
-    "https://www.avmgezgini.com/optimum-outlet-avm-magazalari-71.html"
+    "https://www.avmgezgini.com/optimum-outlet-avm-magazalari-71.html",
+    "https://optimumistanbul.com/tr/kat-plani/beymen-outlet"
   ],
   "confidence": "high",
   "stores": [
@@ -81,7 +95,8 @@
     },
     {
       "name": "Beymen Outlet",
-      "floor": null,
+      "floor": 2,
+      "floorVerified": true,
       "category": "department",
       "anchor": true
     },
@@ -178,13 +193,15 @@
     },
     {
       "name": "MediaMarkt",
-      "floor": null,
+      "floor": 3,
+      "floorVerified": true,
       "category": "electronics",
       "anchor": true
     },
     {
       "name": "Migros",
-      "floor": null,
+      "floor": -2,
+      "floorVerified": true,
       "category": "market",
       "anchor": true
     },

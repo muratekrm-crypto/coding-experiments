@@ -104,7 +104,8 @@
     },
     {
       "name": "Boyner",
-      "floor": null,
+      "floor": -1,
+      "floorVerified": true,
       "category": "department",
       "anchor": true
     },
@@ -191,11 +192,13 @@
     {
       "name": "Louis Vuitton",
       "floor": 1,
+      "floorVerified": true,
       "category": "fashion"
     },
     {
       "name": "Macrocenter",
-      "floor": null,
+      "floor": -2,
+      "floorVerified": true,
       "category": "market",
       "anchor": true
     },
@@ -206,7 +209,8 @@
     },
     {
       "name": "Nike",
-      "floor": null,
+      "floor": -1,
+      "floorVerified": true,
       "category": "sports"
     },
     {
@@ -222,7 +226,8 @@
     },
     {
       "name": "Sephora",
-      "floor": null,
+      "floor": 0,
+      "floorVerified": true,
       "category": "beauty"
     },
     {

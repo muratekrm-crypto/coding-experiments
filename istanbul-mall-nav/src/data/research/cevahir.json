@@ -58,12 +58,31 @@
     {
       "name": "Arby's",
       "floor": 5,
+      "floorVerified": true,
       "category": "food"
+    },
+    {
+      "name": "Arçelik",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "electronics"
     },
     {
       "name": "Atasay",
       "floor": null,
       "category": "jewelry"
+    },
+    {
+      "name": "Balon Dünyası",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "books-toys"
+    },
+    {
+      "name": "Bella Maison",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "home"
     },
     {
       "name": "Bi Lokanta",
@@ -77,7 +96,8 @@
     },
     {
       "name": "Boyner",
-      "floor": null,
+      "floor": 4,
+      "floorVerified": true,
       "category": "department",
       "anchor": true
     },
@@ -87,6 +107,18 @@
       "category": "food"
     },
     {
+      "name": "Cevahir Eczane",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "services"
+    },
+    {
+      "name": "Chakra",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "home"
+    },
+    {
       "name": "Colin's",
       "floor": 4,
       "category": "fashion"
@@ -94,17 +126,26 @@
     {
       "name": "Decathlon",
       "floor": 1,
+      "floorVerified": true,
       "category": "sports"
     },
     {
       "name": "DeFacto",
       "floor": 2,
+      "floorVerified": true,
       "category": "fashion"
     },
     {
       "name": "Derimod",
       "floor": 4,
+      "floorVerified": true,
       "category": "fashion"
+    },
+    {
+      "name": "Dry Center",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "services"
     },
     {
       "name": "Emirgan Sütiş",
@@ -138,13 +179,20 @@
     },
     {
       "name": "H&M",
-      "floor": null,
+      "floor": 2,
+      "floorVerified": true,
       "category": "fashion"
     },
     {
       "name": "HD İskender",
       "floor": null,
       "category": "food"
+    },
+    {
+      "name": "Home Sweet Home",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "home"
     },
     {
       "name": "Kaşık-La",
@@ -154,6 +202,7 @@
     {
       "name": "Koton",
       "floor": 2,
+      "floorVerified": true,
       "category": "fashion"
     },
     {
@@ -164,6 +213,7 @@
     {
       "name": "LC Waikiki",
       "floor": 3,
+      "floorVerified": true,
       "category": "fashion"
     },
     {
@@ -178,7 +228,8 @@
     },
     {
       "name": "Marks & Spencer",
-      "floor": null,
+      "floor": 2,
+      "floorVerified": true,
       "category": "department",
       "anchor": true
     },
@@ -189,7 +240,8 @@
     },
     {
       "name": "MediaMarkt",
-      "floor": null,
+      "floor": 2,
+      "floorVerified": true,
       "category": "electronics",
       "anchor": true
     },
@@ -206,6 +258,7 @@
     {
       "name": "Paribu Cineverse",
       "floor": 2,
+      "floorVerified": true,
       "category": "entertainment",
       "anchor": true
     },
@@ -237,6 +290,7 @@
     {
       "name": "Sephora",
       "floor": 1,
+      "floorVerified": true,
       "category": "beauty"
     },
     {
@@ -251,7 +305,8 @@
     },
     {
       "name": "Starbucks",
-      "floor": null,
+      "floor": 0,
+      "floorVerified": true,
       "category": "cafe"
     },
     {
@@ -267,6 +322,7 @@
     {
       "name": "Toyzz Shop",
       "floor": 5,
+      "floorVerified": true,
       "category": "books-toys"
     },
     {
@@ -296,7 +352,8 @@
     },
     {
       "name": "Zara",
-      "floor": null,
+      "floor": 2,
+      "floorVerified": true,
       "category": "fashion"
     }
   ]

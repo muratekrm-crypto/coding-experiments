@@ -2,7 +2,32 @@
   "id": "vadistanbul",
   "name": "Vadistanbul AVM",
   "storeCountClaimed": 270,
-  "floors": null,
+  "floors": [
+    {
+      "level": -2,
+      "name": "Kat -2"
+    },
+    {
+      "level": -1,
+      "name": "Kat -1"
+    },
+    {
+      "level": 0,
+      "name": "Zemin Kat"
+    },
+    {
+      "level": 1,
+      "name": "Kat 1"
+    },
+    {
+      "level": 2,
+      "name": "Kat 2"
+    },
+    {
+      "level": 3,
+      "name": "Kat 3"
+    }
+  ],
   "shapeNotes": "Opened 2017 in the Cendere valley (Sarıyer); ~100,000 m2 GLA on four retail levels covered by Turkey's largest free-form steel-and-glass roof, which carries daylight down to the lowest level. Street-mall hybrid: outdoor retail streets are designed as part of the building and connect inside and outside; 3XKO interior concept themed on city, river and forest with organic ceiling forms. About 23% of ",
   "sources": [
     "https://www.vadistanbul.com/alisveris",
@@ -14,7 +39,9 @@
     "https://www.arkiv.com.tr/proje/vadistanbul-alisveris-merkezi/9823",
     "https://www.ekoyapidergisi.org/vadistanbul-avm-ic-mimari-projesi-3xko-imzasiyla-hayata-gecirildi",
     "https://istanbul.com/blog/vadistanbul-shopping-mall",
-    "http://www.alisverisrehberi.com/avm/vadistanbul-225-magazalari.html"
+    "http://www.alisverisrehberi.com/avm/vadistanbul-225-magazalari.html",
+    "https://www.vadistanbul.com/kat-planlari",
+    "https://en.wikipedia.org/wiki/Vadistanbul_(Istanbul_Metro)"
   ],
   "confidence": "high",
   "stores": [
@@ -61,6 +88,7 @@
     {
       "name": "Cinemaximum",
       "floor": 2,
+      "floorVerified": true,
       "category": "entertainment",
       "anchor": true
     },
@@ -92,7 +120,8 @@
     },
     {
       "name": "Gratis",
-      "floor": null,
+      "floor": 1,
+      "floorVerified": true,
       "category": "beauty"
     },
     {
@@ -124,6 +153,12 @@
       "name": "İpekyol",
       "floor": null,
       "category": "fashion"
+    },
+    {
+      "name": "Jolly Joker",
+      "floor": 3,
+      "floorVerified": true,
+      "category": "entertainment"
     },
     {
       "name": "Koton",
@@ -249,7 +284,8 @@
     },
     {
       "name": "Zara",
-      "floor": null,
+      "floor": 3,
+      "floorVerified": true,
       "category": "fashion"
     }
   ]

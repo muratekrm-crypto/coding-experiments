@@ -2,7 +2,24 @@
   "id": "mall-of-istanbul",
   "name": "Mall of İstanbul",
   "storeCountClaimed": 350,
-  "floors": null,
+  "floors": [
+    {
+      "level": 0,
+      "name": "Zemin Kat"
+    },
+    {
+      "level": 1,
+      "name": "1. Kat"
+    },
+    {
+      "level": 2,
+      "name": "2. Kat"
+    },
+    {
+      "level": 3,
+      "name": "3. Kat"
+    }
+  ],
   "shapeNotes": "Part of a large mixed-use complex (mall + hotel + residence + office towers) with retail spread across four levels plus parking below; daylight-filled architecture with wide corridors and airy atriums. Anchored by the 16-screen / 3,050-seat Cinetech cinema, the MOİPark indoor theme park and the 700-seat MOİ Sahne performance hall.",
   "sources": [
     "https://www.mallofistanbul.com.tr/",
@@ -14,7 +31,9 @@
     "https://www.alisverisrehberi.com/avm/mall_of_istanbul-157-magazalari.html",
     "https://www.bluediamond.com.tr/magazalar/Basaksehir-Mall-of-istanbul-AVM",
     "https://www.altinbas.com/magazalar/mall-of-istanbul-avm",
-    "https://www.mallofistanbul.com.tr/en/stores/massimo-dutti"
+    "https://www.mallofistanbul.com.tr/en/stores/massimo-dutti",
+    "https://doyuyo.com/en/branch/doyuyo-mall-of-istanbul-branch",
+    "https://www.istanbul.net.tr/basaksehir-cinetech-mall-of-istanbul-sinema-salonu-513/"
   ],
   "confidence": "high",
   "stores": [
@@ -91,7 +110,8 @@
     },
     {
       "name": "Cinetech",
-      "floor": null,
+      "floor": 1,
+      "floorVerified": true,
       "category": "entertainment",
       "anchor": true
     },
@@ -125,6 +145,12 @@
       "name": "Dockers",
       "floor": null,
       "category": "fashion"
+    },
+    {
+      "name": "Doyuyo",
+      "floor": 3,
+      "floorVerified": true,
+      "category": "food"
     },
     {
       "name": "Dufy",

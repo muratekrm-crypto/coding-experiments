@@ -2,7 +2,24 @@
   "id": "forum-istanbul",
   "name": "Forum İstanbul",
   "storeCountClaimed": 265,
-  "floors": null,
+  "floors": [
+    {
+      "level": -1,
+      "name": "B1 Kat"
+    },
+    {
+      "level": 0,
+      "name": "Zemin Kat"
+    },
+    {
+      "level": 1,
+      "name": "1. Kat"
+    },
+    {
+      "level": 2,
+      "name": "2. Kat"
+    }
+  ],
   "shapeNotes": "Opened 2009; 'city within a city' concept by Dutch architects TCONCEPT — a low-rise urban-block complex with varied facades (aluminium, natural stone, wood, copper) and Turkish architectural elements such as domes, courtyards and cumba bays. About 175,000 m2 GLA with roughly 265 stores spread over five levels, with a direct internal connection to the IKEA big-box; anchors include Cinemaximum (10 s",
   "sources": [
     "https://forumistanbul.com.tr/magazalar",
@@ -15,7 +32,8 @@
     "https://www.alisverisrehberi.com/avm/forum_istanbul-22-magazalari.html",
     "https://2istanbul.com/shopping-general/forum-istanbul/",
     "https://isthaberler.com/forum-istanbul-avm-rehberi-2026-magazalar-sinema-seferleri-akvaryum-ve-calisma-saatleri/",
-    "https://www.arkiv.com.tr/proje/forum-istanbul-alisveris-merkezi/4485"
+    "https://www.arkiv.com.tr/proje/forum-istanbul-alisveris-merkezi/4485",
+    "https://forumistanbul.com.tr/kat-plani"
   ],
   "confidence": "high",
   "stores": [

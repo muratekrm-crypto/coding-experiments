@@ -2,7 +2,24 @@
   "id": "tepe-nautilus",
   "name": "Tepe Nautilus AVM",
   "storeCountClaimed": 116,
-  "floors": null,
+  "floors": [
+    {
+      "level": -1,
+      "name": "Kat -1"
+    },
+    {
+      "level": 0,
+      "name": "Zemin Kat"
+    },
+    {
+      "level": 1,
+      "name": "1. Kat"
+    },
+    {
+      "level": 2,
+      "name": "2. Kat"
+    }
+  ],
   "shapeNotes": "Turkey's first themed shopping mall (opened September 2002 in Kadıköy Acıbadem), designed entirely around a maritime/navigation concept: wide, spacious corridors, large compass motifs on the floors and architectural details evoking ship masts. Sources describe three retail levels within a total area of about 155,000-156,000 m2, a 16-unit food court, an 8-screen Paribu Cineverse cinema and a 2,675-",
   "sources": [
     "https://en.wikipedia.org/wiki/Tepe_Nautilus",
@@ -14,7 +31,9 @@
     "https://www.bluediamond.com.tr/magazalar/Kadikoy-Tepe-Nautilus-AVM",
     "https://www.paribucineverse.com/sinemalar/nautilus",
     "https://www.istanbul.net.tr/kadikoy-paribu-cineverse-nautilus-sinema-salonu-192/",
-    "https://www.avmgezgini.com/tepe-nautilus-avm-magazalari-75.html"
+    "https://www.avmgezgini.com/tepe-nautilus-avm-magazalari-75.html",
+    "https://www.avm.gen.tr/tepe-nautilus-avm/carrefoursa/",
+    "https://www.avm.gen.tr/tepe-nautilus-avm/teknosa/"
   ],
   "confidence": "high",
   "stores": [
@@ -65,7 +84,8 @@
     },
     {
       "name": "Boyner",
-      "floor": null,
+      "floor": 1,
+      "floorVerified": true,
       "category": "department",
       "anchor": true
     },
@@ -86,7 +106,8 @@
     },
     {
       "name": "Carrefour",
-      "floor": null,
+      "floor": -1,
+      "floorVerified": true,
       "category": "market",
       "anchor": true
     },
@@ -107,7 +128,8 @@
     },
     {
       "name": "D&R",
-      "floor": null,
+      "floor": -1,
+      "floorVerified": true,
       "category": "books-toys"
     },
     {
@@ -222,7 +244,8 @@
     },
     {
       "name": "Koton",
-      "floor": null,
+      "floor": 1,
+      "floorVerified": true,
       "category": "fashion"
     },
     {
@@ -256,13 +279,20 @@
       "category": "fashion"
     },
     {
+      "name": "Madame Coco",
+      "floor": 2,
+      "floorVerified": true,
+      "category": "home"
+    },
+    {
       "name": "Majori Çikolata",
       "floor": null,
       "category": "food"
     },
     {
       "name": "Mavi",
-      "floor": null,
+      "floor": 1,
+      "floorVerified": true,
       "category": "fashion"
     },
     {
@@ -273,12 +303,14 @@
     },
     {
       "name": "Sephora",
-      "floor": null,
+      "floor": 0,
+      "floorVerified": true,
       "category": "beauty"
     },
     {
       "name": "Teknosa",
-      "floor": null,
+      "floor": -1,
+      "floorVerified": true,
       "category": "electronics"
     },
     {
