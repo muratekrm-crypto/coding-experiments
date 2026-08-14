@@ -25,6 +25,9 @@ compiled from.
 - **Voices from Türkiye**: paraphrased perspectives from the historian
   İlber Ortaylı (1947–2026) and the geologist Celâl Şengör, drawn from their
   books, columns and broadcast talks, with sources named per entry
+- **Margin notes in the months**: 23 in-timeline commentary notes from
+  Ortaylı and Şengör attached to the months they wrote and spoke about
+  (Adana, Stalingrad, D-Day, the Sürgün, Trinity…), each with its source
 
 ## Running it
 

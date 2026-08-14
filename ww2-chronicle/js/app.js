@@ -28,6 +28,10 @@
     voicesKicker: { en: 'Through two scholars’ eyes', tr: 'İki bilim insanının gözünden' },
     voicesTitle:  { en: 'Voices from Türkiye', tr: 'Türkiye’den Sesler' },
     viewSrc:      { en: 'Source', tr: 'Kaynak' },
+    noteO:        { en: 'A margin note — İlber Ortaylı', tr: 'Kenar notu — İlber Ortaylı' },
+    noteS:        { en: 'A margin note — Celâl Şengör', tr: 'Kenar notu — Celâl Şengör' },
+    noteSing:     { en: 'note', tr: 'not' },
+    notePlur:     { en: 'notes', tr: 'not' },
     navCost:      { en: 'The Cost', tr: 'Kayıplar' },
     navSources:   { en: 'Sources', tr: 'Kaynaklar' },
     preludeKicker:   { en: 'Prologue · 1919–1939', tr: 'Giriş · 1919–1939' },
@@ -104,17 +108,29 @@
   }
 
   function monthCard(mo, year) {
-    var id = 'm-' + year + '-' + String(mo.m).padStart(2, '0');
+    var key = year + '-' + String(mo.m).padStart(2, '0');
+    var id = 'm-' + key;
     var open = openMonths[id] ? ' open' : '';
     var rows = mo.ev.map(function (e) { return evRow(e, mo.m); }).join('');
+    var notes = (WW2.notes && WW2.notes[key]) || [];
+    var noteHtml = notes.map(function (n) {
+      var label = n.who === 's' ? STR.noteS : STR.noteO;
+      return '<div class="m-note"><div class="m-note-head">❧ ' + T(label) + '</div>' +
+        '<div class="m-note-x">' + T(n.x) + '</div>' +
+        '<div class="v-src">' + T(STR.viewSrc) + ': ' + n.src + '</div></div>';
+    }).join('');
+    var meta = mo.ev.length + ' ' + T(STR.entries);
+    if (notes.length) {
+      meta += ' · ' + notes.length + ' ' + T(notes.length > 1 ? STR.notePlur : STR.noteSing);
+    }
     return '<article class="month' + open + '" id="' + id + '">' +
       '<button class="month-head" type="button" aria-expanded="' + (open ? 'true' : 'false') + '" data-toggle="' + id + '">' +
         '<span class="month-name">' + MONTHS[lang][mo.m - 1] + ' ' + year + '</span>' +
         '<span></span>' +
-        '<span class="month-meta">' + mo.ev.length + ' ' + T(STR.entries) + ' <span class="chev">▶</span></span>' +
+        '<span class="month-meta">' + meta + ' <span class="chev">▶</span></span>' +
         '<span class="month-sum">' + T(mo.sum) + '</span>' +
       '</button>' +
-      '<div class="month-body">' + rows + '</div></article>';
+      '<div class="month-body">' + rows + noteHtml + '</div></article>';
   }
 
   function yearSection(yr, idx) {

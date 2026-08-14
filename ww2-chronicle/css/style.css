@@ -391,6 +391,27 @@ section[id], article[id]{ scroll-margin-top:3.6rem; }
 .tag-t{ background:#9e1b3c; } /* türkiye */
 .tag-x{ background:#55603a; } /* home front & science */
 
+/* scholars' margin notes inside month cards */
+.m-note{
+  margin:1rem 0 .4rem;
+  background:var(--paper-deep);
+  border-left:4px double var(--brass);
+  padding:.8rem 1rem .7rem;
+}
+.m-note-head{
+  font-family:var(--mono);
+  font-size:.68rem; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--brass);
+  margin-bottom:.35rem;
+}
+.m-note-x{
+  font-size:.95rem;
+  font-style:italic;
+  color:#38321f;
+  line-height:1.6;
+}
+.m-note .v-src{ margin-top:.4rem; }
+
 /* ============ PRELUDE / AFTERMATH TIMELINE ============ */
 .plain-line{ position:relative; padding:0 0 1rem; }
 .plain-line .ev{ border-bottom:1px solid var(--rule); }
