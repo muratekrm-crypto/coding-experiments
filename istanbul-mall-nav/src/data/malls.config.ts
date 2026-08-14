@@ -239,7 +239,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'L',
     levels: [-1, 0, 1, 2],
-    archetype: 'racetrack',
+    archetype: 'linear',
     blurb: 'At the foot of the tallest tower on the Asian side.',
   },
   {
@@ -249,7 +249,7 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'L',
     levels: [-1, 0, 1, 2],
-    archetype: 'racetrack',
+    archetype: 'cross',
     blurb: 'Award-winning architecture above Küçükyalı marina.',
   },
   {
@@ -289,7 +289,8 @@ export const MALL_CONFIGS: MallConfig[] = [
     side: 'asian',
     size: 'L',
     levels: [0, 1, 2],
-    archetype: 'racetrack',
+    archetype: 'arc',
+    sweepDeg: 110,
     blurb: 'Outlet mall with an ice rink, near the Bosphorus bridge roads.',
   },
   {
