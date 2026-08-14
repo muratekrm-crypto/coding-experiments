@@ -1,15 +1,32 @@
 # coding-experiments
 
-## Tiny Flight — basic flight simulator
+## Tiny Flight — flight simulator
 
-A pocket flight simulator in a single self-contained HTML file — no dependencies,
-no build step. Open [`flight-simulator/index.html`](flight-simulator/index.html)
-in any browser and fly.
+A pocket flight simulator that runs in the browser with no build step. Open
+[`flight-simulator/index.html`](flight-simulator/index.html) and fly
+(`three.min.js` in the same folder is the only other file — Three.js r150,
+vendored so everything works offline).
 
-Pseudo-3D rendering on a 2D canvas (perspective projection, painter's algorithm,
-near-plane clipping, distance fog) over a procedurally generated world: a runway,
-crop fields, a small city, farms, trees, mountains, and clouds. The world wraps
-every 9 km, so you can fly forever.
+Real-time 3D on WebGL: sun with dynamic shadows, distance fog, a procedural
+world — textured runway with markings, a city with a street grid and
+window-lit buildings, suburbs, crop fields, forests, a lake, and a ring of
+terrain mountains. Renders at 2K (2560×1440 backbuffer) regardless of window
+size.
+
+### The fleet
+
+Pick your aircraft in the hangar before you fly:
+
+| Aircraft | Class | Character |
+| --- | --- | --- |
+| SK-12 Sparrow | Prop trainer | Slow, forgiving, easy to land |
+| F-7 Falcon | Warbird | Fast and very agile |
+| VJ-200 Comet | Business jet | Fast, needs speed on the runway |
+| TA-900 Atlas | Airliner | Huge, heavy, demands planning |
+
+Each aircraft can be tuned in the workshop — **engine, top speed,
+acceleration and handling only**; the airframe stays stock. Tuning levels are
+saved in your browser.
 
 ### Controls
 
@@ -21,14 +38,17 @@ every 9 km, so you can fly forever.
 | Shift | Brake / air-brake |
 | C | Camera: chase / cockpit |
 | R | Back to the runway |
+| Esc | Return to the hangar |
 | P | Pause |
 | M | Engine sound on / off |
 | I | Invert pitch axis |
 | H | Help card |
 
+Hangar: ← / → picks the aircraft, 1–4 upgrades a stat (Shift+1–4 downgrades),
+Enter flies.
+
 ### How to fly
 
-Hold **Space** to roll down the runway. Past **120 km/h**, hold **↑** to lift off.
-Keep your speed above **115 km/h** or you'll stall. Land gently (under ~7.5 m/s
-descent, wings level) on the runway — or any field — to touch down instead of
-crashing.
+Hold **Space** to roll. Past the rotation speed shown in the hangar, hold
+**↑** to lift off. Keep your speed above the stall speed. Land gently — wings
+level, under ~7.5 m/s descent — on the runway or any field.
