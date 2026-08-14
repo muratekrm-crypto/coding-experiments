@@ -1,0 +1,513 @@
+/* ============================================================
+   THE SECOND WORLD WAR — A MONTH-BY-MONTH CHRONICLE
+   Design: "wartime dispatch archive" — aged newsprint, letterpress
+   ink, typewriter datestamps, broadsheet masthead. One deliberate
+   visual world; every colour painted explicitly.
+   Faces: Georgia (text & display) · Courier New (dispatch labels)
+   ============================================================ */
+
+:root{
+  --paper:      #ebe4d1;   /* aged newsprint ground */
+  --paper-deep: #e3dbc5;   /* recessed panels */
+  --card:       #f3eddd;   /* raised card */
+  --ink:        #211c13;   /* letterpress black, warm */
+  --ink-soft:   #5b5340;   /* secondary text */
+  --ink-faint:  #8a8069;   /* tertiary, captions */
+  --rule:       #c8bda1;   /* hairline rules */
+  --rule-dark:  #9a8f74;
+  --crimson:    #8e1b1b;   /* war-poster red, spent sparingly */
+  --crimson-deep:#6f1414;
+  --steel:      #2e4a66;   /* staff-map blue */
+  --brass:      #8a6d2f;   /* muted brass details */
+  --serif: Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --mono: 'Courier New', Courier, 'Nimbus Mono PS', monospace;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *, *::before, *::after{ transition:none !important; animation:none !important; }
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--serif);
+  font-size:17px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  /* faint paper mottling */
+  background-image:
+    radial-gradient(ellipse 90rem 40rem at 50% -5rem, rgba(255,252,240,.55), rgba(255,252,240,0) 60%),
+    repeating-linear-gradient(0deg, rgba(120,105,75,.022) 0 2px, rgba(0,0,0,0) 2px 5px);
+}
+
+a{ color:var(--steel); text-decoration-color:rgba(46,74,102,.4); text-underline-offset:2px; }
+a:hover{ color:var(--crimson); text-decoration-color:var(--crimson); }
+a:focus-visible, button:focus-visible{ outline:2px solid var(--crimson); outline-offset:2px; }
+
+::selection{ background:#d9c9a3; }
+
+/* anchor jumps land below the sticky navbar */
+section[id], article[id]{ scroll-margin-top:3.6rem; }
+
+/* ---------- shared measure ---------- */
+.measure{ max-width:76rem; margin:0 auto; padding:0 1.25rem; }
+.reading{ max-width:47rem; }
+
+/* ============ MASTHEAD ============ */
+.masthead{
+  border-bottom:4px double var(--ink);
+  padding:2.6rem 0 0;
+  text-align:center;
+}
+.mast-topline{
+  display:flex; justify-content:space-between; align-items:center;
+  font-family:var(--mono); font-size:.72rem; letter-spacing:.14em;
+  color:var(--ink-soft);
+  border-bottom:1px solid var(--rule);
+  padding:0 0 .55rem;
+  margin-bottom:1.9rem;
+  text-transform:uppercase;
+}
+.mast-topline .measure{ display:flex; justify-content:space-between; align-items:center; width:100%; gap:1rem; }
+.brand-mark{ white-space:nowrap; }
+
+.masthead h1{
+  font-family:var(--serif);
+  font-weight:700;
+  font-size:clamp(2.1rem, 6.2vw, 4.4rem);
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  line-height:1.08;
+  text-wrap:balance;
+}
+.mast-dateline{
+  font-family:var(--mono);
+  font-size:clamp(.72rem, 1.6vw, .88rem);
+  letter-spacing:.32em;
+  color:var(--crimson);
+  margin:.9rem 0 .6rem;
+}
+.mast-sub{
+  font-style:italic;
+  color:var(--ink-soft);
+  font-size:1.02rem;
+  max-width:42rem;
+  margin:0 auto 1.6rem;
+  padding:0 1rem;
+  text-wrap:balance;
+}
+
+/* hero stats strip */
+.stats-strip{
+  border-top:1px solid var(--ink);
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  max-width:60rem;
+  margin:0 auto;
+}
+.stats-strip .stat{
+  padding:.85rem .5rem .95rem;
+  border-left:1px solid var(--rule-dark);
+}
+.stats-strip .stat:first-child{ border-left:none; }
+.stat b{
+  display:block;
+  font-size:1.45rem;
+  letter-spacing:.04em;
+  font-variant-numeric:tabular-nums;
+}
+.stat span{
+  font-family:var(--mono);
+  font-size:.68rem;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+}
+@media (max-width:640px){
+  .stats-strip{ grid-template-columns:repeat(2,1fr); border-bottom:1px solid var(--rule-dark); }
+  .stats-strip .stat:nth-child(3){ border-left:none; }
+  .stats-strip .stat:nth-child(n+3){ border-top:1px solid var(--rule-dark); }
+}
+
+/* language toggle */
+.lang-switch{
+  display:inline-flex;
+  border:1px solid var(--ink);
+  font-family:var(--mono);
+  font-size:.72rem;
+  letter-spacing:.1em;
+  background:var(--card);
+}
+.lang-switch button{
+  appearance:none; border:none; background:none;
+  font:inherit; color:var(--ink-soft);
+  padding:.34rem .7rem;
+  cursor:pointer;
+}
+.lang-switch button + button{ border-left:1px solid var(--ink); }
+.lang-switch button.on{
+  background:var(--crimson);
+  color:#f6efdd;
+  font-weight:bold;
+}
+.lang-switch button:not(.on):hover{ color:var(--ink); background:var(--paper-deep); }
+
+/* ============ NAV ============ */
+.navbar{
+  position:sticky; top:0; z-index:50;
+  background:rgba(235,228,209,.97);
+  border-bottom:1px solid var(--ink);
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset, 0 6px 14px -12px rgba(33,28,19,.55);
+}
+.navbar .measure{
+  display:flex; align-items:center; gap:.25rem;
+}
+.nav-scroll{
+  display:flex; align-items:stretch; gap:.25rem;
+  overflow-x:auto;
+  scrollbar-width:none;
+  flex:1;
+}
+.nav-scroll::-webkit-scrollbar{ display:none; }
+.navbar a{
+  font-family:var(--mono);
+  font-size:.74rem;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  text-decoration:none;
+  padding:.62rem .55rem .5rem;
+  border-bottom:3px solid transparent;
+  white-space:nowrap;
+}
+.navbar a:hover{ color:var(--ink); }
+.navbar a.active{ color:var(--crimson-deep); border-bottom-color:var(--crimson); font-weight:bold; }
+.navbar .lang-switch{ margin-left:auto; flex:none; }
+
+/* ============ SECTIONS ============ */
+.section{ padding:3.4rem 0 1rem; }
+.kicker{
+  font-family:var(--mono);
+  font-size:.72rem;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  color:var(--crimson);
+  text-align:center;
+}
+.section-title{
+  text-align:center;
+  font-size:clamp(1.5rem, 3.6vw, 2.2rem);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin:.4rem 0 .9rem;
+  text-wrap:balance;
+}
+.section-rule{
+  width:7rem; height:0;
+  border-top:3px double var(--ink);
+  margin:0 auto 1.6rem;
+}
+.section-intro{
+  font-size:1.04rem;
+  color:var(--ink-soft);
+  margin:0 auto 2.2rem;
+  text-align:center;
+  font-style:italic;
+  text-wrap:balance;
+}
+
+/* ============ YEAR (VOLUME) HEADER ============ */
+.year-head{
+  padding:3.6rem 0 1.4rem;
+  text-align:center;
+  border-top:4px double var(--ink);
+  margin-top:3rem;
+}
+#y1939 .year-head, .first-volume .year-head{ border-top:none; margin-top:0; }
+.vol-label{
+  font-family:var(--mono);
+  font-size:.72rem;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  color:var(--brass);
+}
+.year-num{
+  font-size:clamp(3.4rem, 9vw, 5.6rem);
+  font-weight:700;
+  letter-spacing:.1em;
+  line-height:1;
+  margin:.35rem 0 .2rem;
+  font-variant-numeric:tabular-nums;
+}
+.year-intro{
+  max-width:44rem;
+  margin:.7rem auto 1.4rem;
+  font-style:italic;
+  color:var(--ink-soft);
+  font-size:1.04rem;
+  text-wrap:balance;
+}
+.year-intro::first-letter{
+  font-size:1.9em; line-height:1; font-style:normal;
+  padding-right:.08em; color:var(--crimson-deep);
+}
+.year-tools{
+  display:flex; justify-content:center; gap:.6rem; flex-wrap:wrap;
+}
+.year-tools button{
+  appearance:none;
+  font-family:var(--mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase;
+  background:var(--card); color:var(--ink-soft);
+  border:1px solid var(--rule-dark);
+  padding:.32rem .75rem;
+  cursor:pointer;
+}
+.year-tools button:hover{ color:var(--crimson-deep); border-color:var(--crimson); }
+.month-index{
+  display:flex; justify-content:center; flex-wrap:wrap; gap:.35rem;
+  margin:1.1rem auto .2rem;
+}
+.month-index a{
+  font-family:var(--mono); font-size:.7rem; letter-spacing:.06em;
+  color:var(--ink-soft); text-decoration:none;
+  border:1px solid var(--rule);
+  background:var(--paper-deep);
+  padding:.18rem .5rem;
+}
+.month-index a:hover{ color:var(--crimson-deep); border-color:var(--crimson); background:var(--card); }
+
+/* ============ MONTH CARDS ============ */
+.months{ display:flex; flex-direction:column; gap:1.05rem; padding-bottom:1.5rem; }
+
+.month{
+  background:var(--card);
+  border:1px solid var(--rule-dark);
+  box-shadow:2px 3px 0 rgba(33,28,19,.14);
+}
+.month-head{
+  width:100%;
+  appearance:none; border:none; background:none; text-align:left;
+  font:inherit; color:inherit;
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  gap:.4rem 1rem;
+  align-items:baseline;
+  padding:1rem 1.15rem .95rem;
+  cursor:pointer;
+}
+.month-head:hover{ background:rgba(142,27,27,.045); }
+.month-name{
+  font-size:1.22rem;
+  font-weight:700;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.month-sum{
+  grid-column:1 / -1;
+  font-style:italic;
+  color:var(--ink-soft);
+  font-size:.98rem;
+  line-height:1.5;
+  margin-top:.1rem;
+}
+.month-meta{
+  font-family:var(--mono);
+  font-size:.7rem; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--ink-faint);
+  white-space:nowrap;
+  display:flex; align-items:center; gap:.55rem;
+}
+.month-meta .chev{
+  display:inline-block;
+  transition:transform .18s ease;
+  font-size:.85rem;
+  color:var(--crimson);
+}
+.month.open .month-meta .chev{ transform:rotate(90deg); }
+
+.month-body{ display:none; border-top:1px solid var(--rule); padding:.35rem 1.15rem 1.05rem; }
+.month.open .month-body{ display:block; }
+
+/* event rows */
+.ev{
+  display:grid;
+  grid-template-columns:8.4rem 1fr;
+  gap:.15rem 1.05rem;
+  padding:.78rem 0 .72rem;
+  border-bottom:1px solid var(--rule);
+}
+.ev:last-child{ border-bottom:none; }
+.ev-date{
+  font-family:var(--mono);
+  font-size:.76rem;
+  letter-spacing:.05em;
+  color:var(--crimson-deep);
+  font-weight:bold;
+  padding-top:.22rem;
+  overflow-wrap:break-word;
+}
+.ev-main{ min-width:0; }
+.ev-tag{
+  display:inline-block;
+  font-family:var(--mono);
+  font-size:.64rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:#f4eee0;
+  padding:.1rem .45rem .12rem;
+  margin-left:.55rem;
+  vertical-align:.12em;
+  background:var(--ink-soft);
+}
+.ev-title{
+  font-weight:700;
+  font-size:1.02rem;
+  display:inline;
+}
+.ev-text{
+  color:#38321f;
+  margin-top:.22rem;
+  font-size:.97rem;
+}
+@media (max-width:600px){
+  .ev{ grid-template-columns:1fr; gap:.05rem; padding:.7rem 0 .66rem; }
+  .ev-date{ padding-top:0; }
+  .month-head{ grid-template-columns:1fr auto; }
+}
+
+/* tag hues — letterpress-muted, one per theatre */
+.tag-w{ background:#2e4a66; } /* western front */
+.tag-e{ background:#8e2f23; } /* eastern front */
+.tag-p{ background:#1f5c50; } /* pacific & asia */
+.tag-m{ background:#7a5b21; } /* mediterranean & africa */
+.tag-s{ background:#256579; } /* war at sea */
+.tag-r{ background:#5e5a6e; } /* air war */
+.tag-h{ background:#413a2e; } /* the holocaust */
+.tag-d{ background:#6b3a62; } /* politics & diplomacy */
+.tag-t{ background:#9e1b3c; } /* türkiye */
+.tag-x{ background:#55603a; } /* home front & science */
+
+/* ============ PRELUDE / AFTERMATH TIMELINE ============ */
+.plain-line{ position:relative; padding:0 0 1rem; }
+.plain-line .ev{ border-bottom:1px solid var(--rule); }
+.plain-line .ev:last-child{ border-bottom:none; }
+.panel{
+  background:var(--card);
+  border:1px solid var(--rule-dark);
+  box-shadow:2px 3px 0 rgba(33,28,19,.14);
+  padding:.5rem 1.15rem .6rem;
+}
+
+/* ============ COST TABLE ============ */
+.cost-table{
+  width:100%;
+  border-collapse:collapse;
+  background:var(--card);
+  border:1px solid var(--rule-dark);
+  box-shadow:2px 3px 0 rgba(33,28,19,.14);
+  font-size:.96rem;
+}
+.cost-table caption{ display:none; }
+.cost-table th, .cost-table td{
+  padding:.6rem .9rem;
+  border-bottom:1px solid var(--rule);
+  text-align:left;
+  vertical-align:top;
+}
+.cost-table thead th{
+  font-family:var(--mono);
+  font-size:.7rem; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ink-soft);
+  border-bottom:2px solid var(--ink);
+}
+.cost-table td.num{
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  font-weight:700;
+  color:var(--crimson-deep);
+}
+.cost-table tr:last-child td{ border-bottom:none; }
+.table-wrap{ overflow-x:auto; }
+.fineprint{
+  font-size:.85rem;
+  color:var(--ink-faint);
+  font-style:italic;
+  margin-top:.9rem;
+}
+
+/* ============ SOURCES ============ */
+.src-group{ margin-bottom:1.7rem; }
+.src-group h3{
+  font-size:1rem;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  border-bottom:1px solid var(--rule-dark);
+  padding-bottom:.3rem;
+  margin-bottom:.6rem;
+}
+.src-group ul{ list-style:none; }
+.src-group li{
+  padding:.24rem 0 .24rem 1.1rem;
+  position:relative;
+  font-size:.95rem;
+  color:#38321f;
+}
+.src-group li::before{
+  content:"—";
+  position:absolute; left:0;
+  color:var(--brass);
+}
+.src-cols{
+  columns:2;
+  column-gap:2.6rem;
+  column-rule:1px solid var(--rule);
+}
+.src-cols .src-group{ break-inside:avoid; }
+@media (max-width:760px){ .src-cols{ columns:1; } }
+
+/* ============ FOOTER ============ */
+.footer{
+  margin-top:3.5rem;
+  border-top:4px double var(--ink);
+  padding:1.6rem 0 2.6rem;
+  text-align:center;
+  color:var(--ink-soft);
+  font-size:.9rem;
+}
+.footer .fleuron{ color:var(--crimson); font-size:1.05rem; margin-bottom:.5rem; }
+.footer p{ max-width:44rem; margin:.3rem auto; }
+.footer .mono{
+  font-family:var(--mono);
+  font-size:.68rem; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ink-faint);
+  margin-top:1rem;
+}
+
+/* back to top */
+.to-top{
+  position:fixed; right:1.1rem; bottom:1.1rem; z-index:60;
+  appearance:none; cursor:pointer;
+  border:1px solid var(--ink);
+  background:var(--card); color:var(--ink);
+  font-family:var(--mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase;
+  padding:.5rem .7rem;
+  box-shadow:2px 3px 0 rgba(33,28,19,.2);
+  opacity:0; pointer-events:none;
+  transition:opacity .2s ease;
+}
+.to-top.show{ opacity:1; pointer-events:auto; }
+.to-top:hover{ background:var(--crimson); color:#f6efdd; border-color:var(--crimson-deep); }
+
+/* ============ PRINT ============ */
+@media print{
+  body{ background:#fff; font-size:11pt; }
+  .navbar, .to-top, .year-tools, .lang-switch, .month-index{ display:none !important; }
+  .month{ box-shadow:none; break-inside:avoid-page; }
+  .month-body{ display:block !important; }
+  .month-head{ cursor:default; }
+  a{ color:inherit; text-decoration:none; }
+}
