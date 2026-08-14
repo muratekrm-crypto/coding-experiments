@@ -334,9 +334,9 @@ function updateCamera(dt) {
 function syncCarMesh(entity, mesh, dt) {
   const y = track.surfaceY(entity.s, clamp(entity.d, -APRON_W - 26, WALL_D));
   mesh.group.position.set(entity.x, y, entity.z);
-  const steerVis = entity.isPlayer ? entity.steer : clamp((entity.laneVel || 0) * 0.1, -0.5, 0.5);
+  const steerVis = entity.isPlayer ? entity.steer * 2.2 : clamp((entity.laneVel || 0) * 0.1, -0.5, 0.5);
   const roll = entity.isPlayer
-    ? clamp(-entity.steer * clamp(entity.v / 60, 0, 1) * 0.05 - (entity.slide || 0) * 0.01, -0.09, 0.09)
+    ? clamp(-(entity.latA || 0) * 0.0048, -0.085, 0.085)
     : clamp(-(entity.laneVel || 0) * 0.012 + (entity.bumped || 0) * 0.02, -0.08, 0.08);
   const pitch = entity.isPlayer ? clamp(entity._pitch || 0, -0.05, 0.05) : 0;
   setOrient(mesh.group, entity.heading, track, entity.s, entity.d, roll, pitch);
@@ -357,6 +357,11 @@ function simStep(dt) {
   input.throttle = (keys.KeyW || keys.ArrowUp) ? 1 : 0;
   input.brake = (keys.KeyS || keys.ArrowDown) ? 1 : 0;
   input.steer = ((keys.KeyA || keys.ArrowLeft) ? 1 : 0) - ((keys.KeyD || keys.ArrowRight) ? 1 : 0);
+  if (window.__auto && state === 'race') { // test-harness lap controller
+    const relH = ((player.heading - track.headingAt(player.s) + Math.PI) % (Math.PI * 2)) - Math.PI;
+    input.throttle = 1; input.brake = 0;
+    input.steer = clamp((player.d - 8) * 0.05 - relH * 2.4 - player.vLat * 0.02, -1, 1);
+  }
 
   const lapsBefore = player.laps;
   player.update(input, dt, entities, frozen || race.finished && false);

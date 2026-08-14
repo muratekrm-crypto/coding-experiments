@@ -4,6 +4,8 @@ import { WALL_D, APRON_W } from './track.js';
 import { WHEELBASE } from './car.js';
 
 const MASS = 1550;
+const IZ = 2650;                 // yaw inertia
+const A_F = 1.34, B_R = 1.45;    // CG → front / rear axle
 
 export function draftFactor(me, cars, coneLen = 32, coneWide = 2.4) {
   let tow = 0;
@@ -18,6 +20,9 @@ export function draftFactor(me, cars, coneLen = 32, coneWide = 2.4) {
   return tow;
 }
 
+// Dynamic single-track ("bicycle") model: slip angles at each axle produce
+// lateral tire forces with smooth saturation; yaw inertia integrates them.
+// Below ~9 m/s it blends to a kinematic model so parking speeds stay sane.
 export class PlayerCar {
   constructor(track, def) {
     this.track = track;
@@ -28,7 +33,9 @@ export class PlayerCar {
     this.gripMul = 0.965 + st.han * 0.06;
     this.draftMul = 0.85 + st.dra * 0.30;
     this.x = 0; this.z = 0; this.heading = 0;
-    this.v = 0; this.steer = 0; this.slide = 0;
+    this.v = 0; this.vLat = 0; this.yawRate = 0;
+    this.steer = 0; this.throttleS = 0; this.brakeS = 0;
+    this.latA = 0; this.slipRear = 0;
     this.s = 0; this.d = 0; this.sHint = 0;
     this.laps = -1; this.raceDist = 0; this.prevS = 0;
     this.scrape = 0; this.grassy = 0; this.towNow = 0;
@@ -42,94 +49,116 @@ export class PlayerCar {
     const p = t.worldFromTrack(s, d);
     this.x = p.x; this.z = p.z;
     this.heading = t.headingAt(s);
-    this.v = speed; this.slide = 0; this.steer = 0;
+    this.v = speed; this.vLat = 0; this.yawRate = 0; this.steer = 0;
     this.s = wrap(s, t.len); this.d = d; this.sHint = s; this.prevS = this.s;
   }
 
   update(input, dt, cars, frozen) {
     const t = this.track;
-    // steering ramp
-    const target = frozen ? 0 : input.steer;
-    const rampT = 0.13, rampR = 0.09;
-    const rate = (Math.sign(target - this.steer) === Math.sign(this.steer) || target === 0) ? rampR : rampT;
-    this.steer += clamp(target - this.steer, -dt / rate, dt / rate);
+
+    // --- driver inputs with realistic application rates ------------------
+    const thrTarget = frozen ? 0 : input.throttle;
+    const brkTarget = frozen ? 0 : input.brake;
+    this.throttleS += clamp(thrTarget - this.throttleS, -dt / 0.09, dt / 0.24);
+    this.brakeS += clamp(brkTarget - this.brakeS, -dt / 0.07, dt / 0.13);
+
+    const speedK = clamp(this.v / 90, 0, 1);
+    const dMax = lerp(0.24, 0.048, speedK);
+    const steerTarget = (frozen ? 0 : input.steer) * dMax;
+    // wheel gets heavier with speed; release is quicker than application
+    const tau = lerp(0.10, 0.42, speedK) * (Math.sign(steerTarget - this.steer) === Math.sign(this.steer) || steerTarget === 0 ? 0.6 : 1);
+    this.steer += clamp(steerTarget - this.steer, -dMax * dt / tau, dMax * dt / tau);
+    const delta = this.steer;
 
     const beta = this.d >= -0.5 ? t.bankAt(this.s) : t.apronBankAt(this.s);
     const kTrack = t.curvAt(this.s);
+    const phiT = t.headingAt(this.s);
     const onGrass = this.d < -APRON_W - 0.3;
     this.grassy = lerp(this.grassy, onGrass ? 1 : 0, 1 - Math.exp(-8 * dt));
 
-    // grip envelope
-    const df = 1 + this.v * this.v * 0.000105;
-    const surfGrip = onGrass ? 0.38 : 1.0;
-    const mu = 1.72 * this.gripMul * surfGrip;
-    const aTire = mu * GRAV * df;
-    const bankPush = GRAV * Math.sin(beta);
+    // --- loads + grip ----------------------------------------------------
+    const surfGrip = onGrass ? 0.34 : 1.0;
+    const downforce = this.v * this.v * 1.55;          // ~1550 N at 88 m/s per +0.1 g steps
+    const aPath = this.v * this.v * Math.abs(kTrack);
+    const N = MASS * (GRAV * Math.cos(beta) + aPath * Math.sin(beta)) + downforce;
+    const mu = 1.62 * this.gripMul * surfGrip;
+    const Nf = N * 0.485, Nr = N * 0.515;
+    const CfEff = (onGrass ? 0.35 : 1) * 122000;
+    const CrEff = (onGrass ? 0.35 : 1) * 148000;
 
-    // steering → demanded curvature
-    const dMax = lerp(0.21, 0.028, clamp(this.v / 88, 0, 1));
-    const delta = this.steer * dMax;
-    let kCar = Math.tan(delta) / WHEELBASE;
-    const vv = Math.max(this.v, 3);
-    const kPos = (aTire + bankPush * (kTrack > 1e-4 ? 1 : 0.25)) / (vv * vv);
-    const kNeg = Math.max(1e-4, (aTire - bankPush * 0.8) / (vv * vv));
-    let scrub = 0;
-    if (kCar > kPos) { scrub = (kCar - kPos) * vv * vv; kCar = kPos; }
-    else if (kCar < -kNeg) { scrub = (-kCar - kNeg) * vv * vv; kCar = -kNeg; }
-    this.v -= scrub * 0.22 * dt;
-    this.slide += Math.sign(this.steer || 1) * -scrub * 0.05 * dt;
+    // --- slip angles → lateral tire forces (smooth saturation) -----------
+    const vSafe = Math.max(Math.abs(this.v), 3);
+    const alphaF = delta - Math.atan2(this.vLat + A_F * this.yawRate, vSafe);
+    const alphaR = -Math.atan2(this.vLat - B_R * this.yawRate, vSafe);
+    const FfMax = mu * Nf, FrMax = mu * Nr;
+    const Ff = FfMax * Math.tanh(CfEff * alphaF / FfMax);
+    const Fr = FrMax * Math.tanh(CrEff * alphaR / FrMax);
+    this.slipRear = alphaR;
 
-    // low-speed banking slide + high-speed wash-up
-    const equil = bankPush - vv * vv * Math.abs(kTrack) * Math.cos(beta);
-    const hold = mu * GRAV * 0.9;
-    if (this.d > -0.5 && Math.abs(equil) > hold) {
-      this.slide += -Math.sign(equil) * (Math.abs(equil) - hold) * dt * (kTrack > 1e-4 ? 1 : 0.4);
-    }
-    this.slide *= Math.exp(-3.2 * dt);
+    // banking: gravity pulls down-slope (toward the infield = car's left
+    // when running the oval); load transfer is already inside N
+    const relH = wrapDelta(this.heading, phiT, Math.PI * 2);
+    const gLat = GRAV * Math.sin(beta) * Math.cos(relH);
 
-    // longitudinal
+    // --- longitudinal ----------------------------------------------------
     this.towNow = frozen ? 0 : draftFactor(this, cars) * clamp(this.draftMul, 0, 1.3);
     const kAero = 0.72 * (1 - 0.25 * this.towNow);
     const P = 545000 * this.powerMul;
-    const thr = frozen ? 0 : input.throttle;
     let force = 0;
-    if (this.v >= -0.5 && thr > 0) {
-      force = thr * Math.min(12200 * this.accelMul, P / Math.max(this.v, 6)) * surfGrip;
+    if (this.v >= -0.5 && this.throttleS > 0) {
+      const tractionCap = mu * Nr * 0.88;
+      force = this.throttleS * Math.min(12200 * this.accelMul, P / Math.max(this.v, 6), tractionCap);
     }
     let brake = 0;
-    if (input.brake > 0 && !frozen) {
-      if (this.v > 0.6) brake = input.brake * 23500;
-      else force = -input.brake * 3600; // reverse
+    if (this.brakeS > 0.02) {
+      if (this.v > 0.6) brake = this.brakeS * 23500;
+      else force = -this.brakeS * 3600; // reverse
     }
-    const drag = kAero * this.v * Math.abs(this.v) + (210 + 11.5 * Math.abs(this.v)) * Math.sign(this.v) + (onGrass ? 2600 * Math.sign(this.v) : 0);
-    const acc = (force - drag - brake * Math.sign(this.v)) / MASS;
-    this.v += acc * dt;
+    const drag = kAero * this.v * Math.abs(this.v)
+      + (210 + 11.5 * Math.abs(this.v)) * Math.sign(this.v)
+      + (onGrass ? 2600 * Math.sign(this.v) : 0)
+      + Math.abs(Ff * Math.sin(alphaF)) * 0.7 + Math.abs(Fr * Math.sin(alphaR)) * 0.7; // scrub
+    const accLong = (force - drag - brake * Math.sign(this.v)) / MASS + this.yawRate * this.vLat;
+    this.v += accLong * dt;
     if (this.v < -9) this.v = -9;
 
-    // integrate pose (+ gentle line assist so keyboard driving stays fair:
-    // covers most of the dogleg, still demands steering in the 31° turns)
-    const assist = clamp(1 - Math.abs(this.steer) * 2.2, 0, 1) * clamp(this.v / 30, 0, 1) * 0.62;
-    if (!onGrass && this.d > -APRON_W) this.heading += kTrack * this.v * dt * assist;
-    this.heading += kCar * this.v * dt;
+    // --- lateral + yaw dynamics, blended kinematic at low speed ----------
+    const dyn = smoothstep(4.5, 9.5, Math.abs(this.v));
+    const latAccel = (Ff + Fr) / MASS;
+    this.latA = latAccel;
+    if (dyn > 0) {
+      this.vLat += (latAccel - this.yawRate * this.v + gLat) * dt * dyn;
+      this.yawRate += ((A_F * Ff - B_R * Fr) / IZ) * dt * dyn;
+    }
+    // kinematic share
+    const kinYaw = Math.tan(delta) / WHEELBASE * this.v;
+    this.yawRate = this.yawRate * dyn + kinYaw * (1 - dyn);
+    this.vLat *= dyn > 0.99 ? 1 : Math.exp(-6 * (1 - dyn) * dt);
+
+    // gentle line assist so keyboard driving stays fair: fades with steering
+    const assist = clamp(1 - Math.abs(input.steer) * 1.9, 0, 1) * clamp(this.v / 30, 0, 1) * 0.5;
+    if (!onGrass && this.d > -APRON_W && !frozen) this.heading += kTrack * this.v * dt * assist;
+
+    this.heading += this.yawRate * dt;
     if (onGrass) this.heading += (Math.sin(this.s * 12.7) * 0.003) * clamp(this.v / 30, 0, 1);
+
     const fx = Math.cos(this.heading), fz = -Math.sin(this.heading);
-    const phiT = t.headingAt(this.s);
-    const rx = Math.sin(phiT), rz = Math.cos(phiT);
-    this.x += (fx * this.v + rx * this.slide) * dt;
-    this.z += (fz * this.v + rz * this.slide) * dt;
+    const lx = -Math.sin(this.heading), lz = -Math.cos(this.heading); // car left in world
+    this.x += (fx * this.v + lx * this.vLat) * dt;
+    this.z += (fz * this.v + lz * this.vLat) * dt;
 
     const tc = t.trackFromWorld(this.x, this.z, this.sHint);
     this.prevS = this.s;
     this.s = tc.s; this.d = tc.d; this.sHint = tc.s;
 
     // spotter keel: ease off the fence when the driver isn't steering
-    const nearWall = smoothstep(14.5, 17.6, this.d) * clamp(1 - Math.abs(this.steer) * 2.5, 0, 1);
-    if (nearWall > 0 && this.v > 8) {
+    const nearWall = smoothstep(14.5, 17.6, this.d) * clamp(1 - Math.abs(input.steer) * 2.5, 0, 1);
+    if (nearWall > 0 && this.v > 8 && !frozen) {
       const relW = wrapDelta(this.heading, t.headingAt(this.s), Math.PI * 2);
       this.heading += clamp(0.016 - relW, -0.5, 0.5) * nearWall * dt * 3;
     }
 
-    // walls
+    // --- walls -----------------------------------------------------------
     this.scrape = Math.max(0, this.scrape - dt * 4);
     const lim = WALL_D - 1.02;
     if (this.d > lim) {
@@ -141,7 +170,8 @@ export class PlayerCar {
       this.heading = phiT + clamp(rel, -0.035, 0.25);
       const sev = clamp(hit * 3 + Math.abs(Math.min(rel, 0)) * 2, 0.2, 1.6);
       this.v *= 1 - Math.min(0.9 * sev * dt, 0.035);
-      this.slide = Math.min(this.slide, -0.5);
+      this.vLat = Math.min(this.vLat, 0);   // kill drift into the wall (wall is on the right)
+      this.yawRate *= Math.exp(-6 * dt);
       this.scrape = Math.min(1.5, sev);
       this.crashJolt = Math.min(1, this.crashJolt + sev * 0.4);
     }
@@ -156,17 +186,17 @@ export class PlayerCar {
     }
     this.crashJolt = Math.max(0, this.crashJolt - dt * 2.2);
 
-    // laps
+    // --- laps ------------------------------------------------------------
     const L = t.len;
     if (this.prevS > L * 0.85 && this.s < L * 0.15 && this.v > 0) this.laps++;
     else if (this.prevS < L * 0.15 && this.s > L * 0.85 && this.v > 0) this.laps--;
     this.raceDist = this.laps * L + this.s;
 
-    // gear + rpm model (4-speed, top gear tops out ~208 mph solo-draft range)
+    // --- gear + rpm ------------------------------------------------------
     const edges = [0, 21, 38, 58, 97];
     let g = 1;
     for (let i = 1; i < 4; i++) if (this.v > edges[i]) g = i + 1;
-    this.gear = this.v < 0.4 && thr === 0 ? 0 : g;
+    this.gear = this.v < 0.4 && this.throttleS < 0.05 ? 0 : g;
     const lo = edges[g - 1], hi = edges[g];
     this.rpm = clamp(0.18 + 0.82 * (this.v - lo) / (hi - lo), 0.12, 1);
   }

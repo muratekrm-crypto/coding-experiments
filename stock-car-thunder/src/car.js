@@ -20,8 +20,8 @@ export const ROSTER = [
 
 // Longitudinal stations: x, floor, beltline, top, body half-width, top half-width
 const STATIONS = [
-  { x: -2.65, yB: 0.30, yM: 0.74, yT: 0.92, wB: 0.84, wT: 0.60 },
-  { x: -2.38, yB: 0.17, yM: 0.80, yT: 0.975, wB: 0.93, wT: 0.72 },
+  { x: -2.65, yB: 0.26, yM: 0.74, yT: 0.92, wB: 0.84, wT: 0.60 },
+  { x: -2.38, yB: 0.15, yM: 0.80, yT: 0.975, wB: 0.93, wT: 0.72 },
   { x: -1.90, yB: 0.11, yM: 0.83, yT: 1.00, wB: 0.965, wT: 0.76 },
   { x: -1.30, yB: 0.095, yM: 0.845, yT: 1.19, wB: 0.975, wT: 0.68 },
   { x: -0.80, yB: 0.09, yM: 0.85, yT: 1.325, wB: 0.975, wT: 0.625 },
@@ -29,61 +29,91 @@ const STATIONS = [
   { x: 0.45, yB: 0.09, yM: 0.86, yT: 1.29, wB: 0.97, wT: 0.62 },
   { x: 1.05, yB: 0.095, yM: 0.855, yT: 1.06, wB: 0.965, wT: 0.80 },
   { x: 1.45, yB: 0.10, yM: 0.81, yT: 0.95, wB: 0.95, wT: 0.81 },
-  { x: 1.95, yB: 0.13, yM: 0.72, yT: 0.875, wB: 0.91, wT: 0.80 },
-  { x: 2.38, yB: 0.16, yM: 0.62, yT: 0.80, wB: 0.84, wT: 0.71 },
-  { x: 2.65, yB: 0.20, yM: 0.48, yT: 0.66, wB: 0.66, wT: 0.52 },
+  { x: 1.95, yB: 0.12, yM: 0.72, yT: 0.875, wB: 0.91, wT: 0.80 },
+  { x: 2.38, yB: 0.125, yM: 0.62, yT: 0.80, wB: 0.85, wT: 0.71 },
+  { x: 2.65, yB: 0.13, yM: 0.46, yT: 0.66, wB: 0.64, wT: 0.52 },
 ];
 
-// Fixed ring topology: 23 points per half, mirrored → 44-pt ring.
+// Catmull-Rom through the design stations → smooth longitudinal surface.
+function crVal(a, b, c, d, t) {
+  const t2 = t * t, t3 = t2 * t;
+  return 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+}
+
+function smoothStations(per = 3) {
+  const fields = ['x', 'yB', 'yM', 'yT', 'wB', 'wT'];
+  const n = STATIONS.length;
+  const get = i => STATIONS[clamp(i, 0, n - 1)];
+  const out = [];
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = get(i - 1), p1 = get(i), p2 = get(i + 1), p3 = get(i + 2);
+    const steps = i === n - 2 ? per + 1 : per;
+    for (let k = 0; k < steps; k++) {
+      const u = k / per;
+      const st = {};
+      for (const f of fields) st[f] = crVal(p0[f], p1[f], p2[f], p3[f], u);
+      out.push(st);
+    }
+  }
+  return out;
+}
+
+// Half-ring with fixed texture landmarks: each profile segment always maps to
+// the same v-band regardless of point counts, so livery zones stay calibrated.
+const V_MARKS = [0, 0.0909, 0.1818, 0.2955, 0.3636, 0.4545, 0.5];
+
 function halfRing(st) {
-  const pts = [];
+  const pts = [], vs = [];
   const rB = 0.07, rSh = 0.10, rT = 0.09;
   const bulge = st.yT > 1.1 ? 0.012 : 0.006;
-  pts.push([0, st.yB]);
-  for (let i = 0; i < 4; i++) { // bottom corner
-    const a = (i + 1) / 4 * Math.PI / 2;
-    pts.push([st.wB - rB + Math.sin(a) * rB, st.yB + rB - Math.cos(a) * rB]);
-  }
-  for (let i = 0; i < 4; i++) { // door side, slight barrel bulge
-    const t = (i + 1) / 5;
-    const y = lerp(st.yB + rB, st.yM - rSh, t);
-    pts.push([st.wB + Math.sin(t * Math.PI) * bulge, y]);
-  }
-  for (let i = 0; i < 5; i++) { // shoulder roll-in
-    const a = (i + 1) / 5 * Math.PI / 2;
-    pts.push([st.wB - rSh + Math.cos(a) * rSh, st.yM - rSh + Math.sin(a) * rSh]);
-  }
+  const seg = (count, mark, fn) => {
+    for (let i = 0; i < count; i++) {
+      const t = (i + 1) / count;
+      pts.push(fn(t));
+      vs.push(lerp(V_MARKS[mark], V_MARKS[mark + 1], t));
+    }
+  };
+  pts.push([0, st.yB]); vs.push(0);
+  seg(6, 0, t => { // bottom corner
+    const a = t * Math.PI / 2;
+    return [st.wB - rB + Math.sin(a) * rB, st.yB + rB - Math.cos(a) * rB];
+  });
+  seg(6, 1, t => { // door side, slight barrel bulge
+    const tt = t * 5 / 6;
+    return [st.wB + Math.sin(tt * Math.PI) * bulge, lerp(st.yB + rB, st.yM - rSh, tt)];
+  });
+  seg(8, 2, t => { // shoulder roll-in
+    const a = t * Math.PI / 2;
+    return [st.wB - rSh + Math.cos(a) * rSh, st.yM - rSh + Math.sin(a) * rSh];
+  });
   const shx = st.wB - rSh, shy = st.yM;
   const rex = st.wT + rT * 0.5, rey = st.yT - rT;
-  for (let i = 0; i < 3; i++) { // greenhouse / hood slope
-    const t = (i + 1) / 4;
-    pts.push([lerp(shx, rex, t), lerp(shy, rey, t)]);
-  }
-  for (let i = 0; i < 4; i++) { // roof-edge round
-    const t = (i + 1) / 4;
-    pts.push([lerp(rex, st.wT * 0.62, t), lerp(rey, st.yT, Math.sin(t * Math.PI / 2))]);
-  }
-  pts.push([st.wT * 0.30, st.yT]);
-  pts.push([0, st.yT]);
-  return pts; // 23 points
+  seg(5, 3, t => { // greenhouse / hood slope
+    const tt = t * 3 / 4;
+    return [lerp(shx, rex, tt), lerp(shy, rey, tt)];
+  });
+  seg(6, 4, t => [lerp(rex, st.wT * 0.62, t), lerp(rey, st.yT, Math.sin(t * Math.PI / 2))]);
+  seg(3, 5, t => [lerp(st.wT * 0.62, 0, t), st.yT]);
+  return { pts, vs }; // 35 points per half
 }
 
 function buildBodyGeometry() {
-  const rings = STATIONS.map(st => {
-    const half = halfRing(st);
-    const ring = [];
-    for (let i = 0; i < half.length; i++) ring.push([half[i][0], half[i][1]]);
-    for (let i = half.length - 2; i >= 1; i--) ring.push([-half[i][0], half[i][1]]);
-    return ring; // 44 points
+  const stations = smoothStations(3);
+  const rings = stations.map(st => {
+    const { pts, vs } = halfRing(st);
+    const ring = [], rv = [];
+    for (let i = 0; i < pts.length; i++) { ring.push(pts[i]); rv.push(vs[i]); }
+    for (let i = pts.length - 2; i >= 1; i--) { ring.push([-pts[i][0], pts[i][1]]); rv.push(1 - vs[i]); }
+    return { ring, rv };
   });
-  const R = rings[0].length, S = rings.length;
+  const R = rings[0].ring.length, S = stations.length;
   const pos = [], uv = [], idx = [];
   for (let s = 0; s < S; s++) {
-    const st = STATIONS[s];
+    const st = stations[s];
     for (let r = 0; r <= R; r++) {
-      const p = rings[s][r % R];
+      const p = rings[s].ring[r % R];
       pos.push(st.x, p[1], p[0]);
-      uv.push((st.x + 2.65) / 5.3, r / R);
+      uv.push((st.x + 2.65) / 5.3, r === R ? 1 : rings[s].rv[r]);
     }
   }
   const C = R + 1;
@@ -94,9 +124,9 @@ function buildBodyGeometry() {
     }
   // end caps (fans)
   const capCenter = st => { pos.push(st.x, (st.yB + st.yT) / 2, 0); uv.push(st.x > 0 ? 0.999 : 0.001, 0.5); return pos.length / 3 - 1; };
-  const c0 = capCenter(STATIONS[0]);
+  const c0 = capCenter(stations[0]);
   for (let r = 0; r < R; r++) idx.push(c0, (r + 1) % R, r);
-  const cN = capCenter(STATIONS[S - 1]);
+  const cN = capCenter(stations[S - 1]);
   const base = (S - 1) * C;
   for (let r = 0; r < R; r++) idx.push(cN, base + r, base + (r + 1) % R);
   const g = new THREE.BufferGeometry();
@@ -168,31 +198,52 @@ function paintLivery(def) {
   ctx.fillStyle = 'rgba(16,16,18,0.96)';
   ctx.fillRect(0, 0, 1024, Yr(0.052)); ctx.fillRect(0, Yr(0.948), 1024, 1024 - Yr(0.948));
 
+  // shoulder pinstripes
+  ctx.globalAlpha = 0.8;
+  ctx.fillStyle = A;
+  ctx.fillRect(X(-2.2), Yr(0.287), X(2.35) - X(-2.2), 3);
+  ctx.fillRect(X(-2.2), Yr(0.713), X(2.35) - X(-2.2), 3);
+  ctx.globalAlpha = 1;
+
   // wheel arches
   ctx.fillStyle = '#0c0c0e';
   for (const ax of [AXLE_F, AXLE_R]) {
-    for (const yc of [Yr(0.048), Yr(0.952)]) {
+    for (const yc of [Yr(0.046), Yr(0.954)]) {
       ctx.beginPath();
-      ctx.ellipse(X(ax), yc, 88, 62, 0, 0, TAU);
+      ctx.ellipse(X(ax), yc, 74, 48, 0, 0, TAU);
       ctx.fill();
     }
   }
 
   // glass ------------------------------------------------------------------
-  const glass = '#18222e';
   const glassZone = (x0, x1, v0, v1) => {
-    ctx.fillStyle = glass;
-    ctx.fillRect(X(x0), Yr(v0), X(x1) - X(x0), Yr(v1) - Yr(v0));
-    const grd = ctx.createLinearGradient(0, Yr(v0), 0, Yr(v1));
-    grd.addColorStop(0, 'rgba(140,165,195,0.25)');
-    grd.addColorStop(0.4, 'rgba(140,165,195,0)');
-    ctx.fillStyle = grd;
-    ctx.fillRect(X(x0), Yr(v0), X(x1) - X(x0), Yr(v1) - Yr(v0));
+    const gx = X(x0), gy = Yr(v0), gw = X(x1) - X(x0), gh = Yr(v1) - Yr(v0);
+    // deep blue-gray base with a sky-reflection gradient
+    const base = ctx.createLinearGradient(gx, 0, gx + gw, 0);
+    base.addColorStop(0, '#141d28'); base.addColorStop(0.5, '#1c2836'); base.addColorStop(1, '#121a24');
+    ctx.fillStyle = base; ctx.fillRect(gx, gy, gw, gh);
+    // diagonal reflection streak
+    ctx.save();
+    ctx.beginPath(); ctx.rect(gx, gy, gw, gh); ctx.clip();
+    ctx.fillStyle = 'rgba(165,190,215,0.20)';
+    ctx.beginPath();
+    ctx.moveTo(gx + gw * 0.15, gy); ctx.lineTo(gx + gw * 0.42, gy);
+    ctx.lineTo(gx + gw * 0.20, gy + gh); ctx.lineTo(gx - gw * 0.07, gy + gh);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(165,190,215,0.10)';
+    ctx.fillRect(gx + gw * 0.55, gy, gw * 0.09, gh);
+    ctx.restore();
     ctx.strokeStyle = '#c6ccd6'; ctx.lineWidth = 5;
-    ctx.strokeRect(X(x0), Yr(v0), X(x1) - X(x0), Yr(v1) - Yr(v0));
+    ctx.strokeRect(gx, gy, gw, gh);
   };
   // windshield (cowl→A-pillar across the whole top)
   glassZone(0.45, 1.08, 0.30, 0.70);
+  // dash shadow at the cowl + subtle roll-cage bars behind the windshield
+  ctx.fillStyle = 'rgba(6,8,11,0.55)';
+  ctx.fillRect(X(0.96), Yr(0.31), X(1.08) - X(0.96), Yr(0.69) - Yr(0.31));
+  ctx.fillStyle = 'rgba(8,10,14,0.4)';
+  ctx.fillRect(X(0.45), Yr(0.492), X(0.94) - X(0.45), Yr(0.508) - Yr(0.492));
+  ctx.fillRect(X(0.52), Yr(0.325), X(0.55) - X(0.52), Yr(0.675) - Yr(0.325));
   // rear glass
   glassZone(-1.85, -1.28, 0.33, 0.67);
   // side windows
@@ -282,7 +333,7 @@ function paintLivery(def) {
 function paintRoughness(def) {
   const { cv, ctx } = makeCanvas(512, 512);
   const Y2 = v => v * 512, X2 = x => (x + 2.65) / 5.3 * 512;
-  ctx.fillStyle = 'rgb(105,105,105)'; ctx.fillRect(0, 0, 512, 512); // glossy paint
+  ctx.fillStyle = 'rgb(88,88,88)'; ctx.fillRect(0, 0, 512, 512); // glossy paint
   for (let i = 0; i < 2600; i++) { // orange-peel speckle
     const v = 92 + Math.random() * 26;
     ctx.fillStyle = `rgba(${v},${v},${v},0.5)`;
@@ -329,31 +380,52 @@ let _sidewallTex = null, _shadowTex = null;
 function buildWheel(defAccent) {
   const g = new THREE.Group();
   if (!_sidewallTex) _sidewallTex = tireSidewall();
-  const tireMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.92 });
-  const wallMat = new THREE.MeshStandardMaterial({ map: _sidewallTex, roughness: 0.9 });
-  const tire = new THREE.Mesh(new THREE.CylinderGeometry(TIRE_R, TIRE_R, 0.305, 24, 1, false), [tireMat, wallMat, wallMat]);
+  // tire: lathed profile with a real sidewall bulge and shoulder round
+  const tirePts = [
+    [0.225, -0.140], [0.298, -0.150], [0.324, -0.126], [0.335, -0.092],
+    [0.335, 0.092], [0.324, 0.126], [0.298, 0.150], [0.225, 0.140],
+  ].map(p => new THREE.Vector2(p[0], p[1]));
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.88, envMapIntensity: 0.4 });
+  const tire = new THREE.Mesh(new THREE.LatheGeometry(tirePts, 26), tireMat);
   tire.rotation.x = Math.PI / 2;
   g.add(tire);
-  const rimMat = new THREE.MeshStandardMaterial({ color: 0x484c55, roughness: 0.28, metalness: 0.9, envMapIntensity: 1.2 });
-  const lipMat = new THREE.MeshStandardMaterial({ color: 0xc8ccd4, roughness: 0.2, metalness: 1.0, envMapIntensity: 1.3 });
-  const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.222, 0.232, 0.30, 20), rimMat);
-  dish.rotation.x = Math.PI / 2;
-  g.add(dish);
-  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.222, 0.02, 6, 20), lipMat);
-  lip.position.z = 0.152;
+  // sidewall lettering rings
+  const wallMat = new THREE.MeshStandardMaterial({ map: _sidewallTex, roughness: 0.85, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 });
+  for (const z of [0.153, -0.153]) {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.226, 0.322, 24), wallMat);
+    ring.position.z = z;
+    if (z < 0) ring.rotation.y = Math.PI;
+    g.add(ring);
+  }
+  // rim: dished barrel + bright lip
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0x3e424b, roughness: 0.26, metalness: 0.92, envMapIntensity: 1.2 });
+  const lipMat = new THREE.MeshStandardMaterial({ color: 0xcdd1d9, roughness: 0.18, metalness: 1.0, envMapIntensity: 1.35 });
+  const rimPts = [
+    [0.052, 0.150], [0.185, 0.146], [0.216, 0.128], [0.224, 0.088],
+    [0.224, -0.100], [0.196, -0.126], [0.062, -0.126],
+  ].map(p => new THREE.Vector2(p[0], p[1]));
+  const rim = new THREE.Mesh(new THREE.LatheGeometry(rimPts, 22), rimMat);
+  rim.rotation.x = Math.PI / 2;
+  g.add(rim);
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.221, 0.014, 6, 22), lipMat);
+  lip.position.z = 0.146;
   g.add(lip);
-  const spokeG = new THREE.BoxGeometry(0.075, 0.21, 0.045);
+  const spokeG = new THREE.BoxGeometry(0.052, 0.180, 0.028);
   for (let i = 0; i < 7; i++) {
     const sp = new THREE.Mesh(spokeG, lipMat);
     const a = i / 7 * TAU;
-    sp.position.set(Math.cos(a) * 0.115, Math.sin(a) * 0.115, 0.155);
+    sp.position.set(Math.cos(a) * 0.118, Math.sin(a) * 0.118, 0.126);
     sp.rotation.z = a + Math.PI / 2;
-    sp.scale.y = 1.15;
+    sp.rotation.y = 0.10;
     g.add(sp);
   }
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.36, 12), lipMat);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.30, 14), rimMat);
   hub.rotation.x = Math.PI / 2;
   g.add(hub);
+  const lug = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.030, 0.05, 6), lipMat);
+  lug.rotation.x = Math.PI / 2;
+  lug.position.z = 0.158;
+  g.add(lug);
   return g;
 }
 
@@ -421,10 +493,10 @@ export function buildCar(def) {
     map: canvasTex(paintLivery(def), { aniso: 8, flipY: false }),
     roughnessMap: paintRoughness(def),
     roughness: 1.0,
-    metalness: 0.16,
-    clearcoat: 0.9,
-    clearcoatRoughness: 0.14,
-    envMapIntensity: 1.05,
+    metalness: 0.22,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.10,
+    envMapIntensity: 1.15,
   });
   const body = new THREE.Mesh(_bodyGeo, bodyMat);
   body.castShadow = true;
@@ -432,18 +504,18 @@ export function buildCar(def) {
   group.add(body);
 
   // splitter + floor
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x0e0e10, roughness: 0.7, metalness: 0.2 });
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.06, 1.70), darkMat);
-  floor.position.set(0, 0.09, 0);
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x131316, roughness: 0.7, metalness: 0.2 });
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.06, 1.55), darkMat);
+  floor.position.set(-0.05, 0.085, 0);
   group.add(floor);
-  const splitter = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.035, 1.5), darkMat);
-  splitter.position.set(2.55, 0.125, 0);
+  const splitter = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.03, 1.46), darkMat);
+  splitter.position.set(2.50, 0.11, 0);
   splitter.castShadow = true;
   group.add(splitter);
   // diffuser hint
-  const diff = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.05, 1.8), darkMat);
-  diff.position.set(-2.45, 0.16, 0);
-  diff.rotation.z = -0.18;
+  const diff = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 1.5), darkMat);
+  diff.position.set(-2.40, 0.14, 0);
+  diff.rotation.z = -0.16;
   group.add(diff);
 
   // spoiler
@@ -490,7 +562,7 @@ export function buildCar(def) {
   // wheels
   const wheels = [];
   const wPos = [
-    [AXLE_F, 0.80], [AXLE_F, -0.80], [AXLE_R, 0.82], [AXLE_R, -0.82],
+    [AXLE_F, 0.83], [AXLE_F, -0.83], [AXLE_R, 0.84], [AXLE_R, -0.84],
   ];
   for (let i = 0; i < 4; i++) {
     const steer = new THREE.Group();

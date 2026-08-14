@@ -166,8 +166,8 @@ export function resolveContacts(cars, track, dt, onBump) {
 
 function nudgeLat(c, amount, track) {
   if (c.isPlayer) {
-    c.slide += amount * 6;
-    c.heading += amount * 0.02;
+    c.vLat += amount * 5;
+    c.yawRate += amount * 0.6;
     c.crashJolt = Math.min(1, (c.crashJolt || 0) + Math.abs(amount) * 0.35);
   } else {
     c.d = clamp(c.d + amount, 0.8, WALL_D - 1.15);

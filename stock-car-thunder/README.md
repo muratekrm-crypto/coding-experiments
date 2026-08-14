@@ -47,15 +47,25 @@ countdown → race → results. You start P10 of 10.
 
 ## The driving
 
+- **Dynamic single-track model** — the player car simulates slip angles at
+  each axle, smoothly saturating tire forces, and yaw inertia (m=1550 kg,
+  Iz=2650, Cf/Cr front/rear cornering stiffness with an understeer-biased
+  balance). Turn-in is progressive, the car takes a set in the banking, and
+  bumps produce real yaw moments you catch with the wheel.
 - **Superspeedway model** — engine power vs. quadratic drag tops the car out
   around 200 mph alone; a tow (the DRAFT indicator) cuts drag up to 25% and
   is worth 15+ mph, so the way past the AI is the classic run-and-slingshot.
-- **Banking is grip** — 31° corner banking adds lateral capability, so the
-  turns are nearly flat-out on the high line at speed; the apron is not.
-- **Keyboard-fair assists** — a speed-scaled line assist follows a fraction
-  of the track's curvature when you aren't steering, and a "spotter keel"
-  eases the car off the fence. Both fade out the moment you steer; neither
-  drives the corners for you.
+  Slip scrub, rolling drag, and traction-capped launch torque are modeled.
+- **Banking is grip** — normal load grows with bank angle, cornering load,
+  and downforce, so the 31° turns are nearly flat-out at speed while the
+  flat apron is not; gravity pulls the car down-slope when it's slow.
+- **Realistic controls on a keyboard** — throttle and brake apply with
+  rise/fall rates instead of snapping 0→1, and the steering wheel gets
+  heavier with speed (full lock in ~0.1 s at pit speed, ~0.4 s at 200 mph)
+  with faster release than application. A speed-scaled line assist follows
+  a fraction of the track's curvature when you aren't steering, and a
+  "spotter keel" eases the car off the fence; both fade the moment you
+  steer.
 - **Contact** — car-to-car bumps transfer speed (bump drafting works), wall
   contact scrubs speed, throws sparks, and shakes the camera.
 
@@ -71,11 +81,13 @@ race stays alive without teleporting anyone.
 
 Everything is generated at load time — geometry and textures both:
 
-- **Cars** — each body is lofted from 12 cross-section stations (44-point
-  rings) into a smooth hull; the livery, glass, numbers, sponsor text, and
-  window net are painted onto per-car canvas textures (albedo + roughness
-  map), so glass is glossy-dark and paint is clearcoat under a PMREM
-  environment map.
+- **Cars** — 12 design stations are Catmull-Rom-interpolated into ~34
+  cross-sections of 68-point rings, lofted into a smooth hull with fixed
+  texture landmarks so livery zones stay put; tires are lathed profiles
+  with sidewall bulge and lettering rings, rims are dished lathes with
+  bright lips and seven spokes; glass gets reflection gradients, roll-cage
+  bars, and a dash shadow; paint is full clearcoat with a roughness map
+  under a PMREM environment.
 - **Track** — a palindromic arc/straight layout (20° dogleg, 160° turn pairs,
   31°/18°/4° banking, blur-smoothed transitions) swept into banked surface,
   wall, catch fence, and berm meshes; asphalt with a rubbered-in groove,
