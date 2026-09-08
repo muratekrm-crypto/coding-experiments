@@ -152,10 +152,14 @@
     <p class="go">Hold <b>SPACE</b> to roll. Past the rotation speed shown in the hangar,
     hold <b>&uarr;</b> and you're flying. Watch your stall speed. Land gently &mdash;
     wings level, soft descent. Press any key to close.</p>
+    <p class="go" style="font-size:10px;color:var(--dim)">Aircraft models: Aerobatic Plane &mdash; Babylon.js Assets (CC BY 4.0);
+    Cesium Air &mdash; CesiumGS (Apache-2.0). Jets are built in-engine.</p>
   </div>
 </div>
 
 <script src="./three.min.js"></script>
+<script src="./GLTFLoader.js"></script>
+<script src="./models.js"></script>
 <script>
 'use strict';
 /* =============================== utils =============================== */
@@ -539,6 +543,31 @@ for(let i=0;i<58;i++){                                      // crop fields
   scene.add(trunk,cone1,cone2,bulb);
 }
 
+/* farmsteads — barn, silo and a yard */
+{
+  const barnM=new THREE.MeshLambertMaterial({color:0x8e3a2e}), roofM=new THREE.MeshLambertMaterial({color:0x4a4d52});
+  const siloM=new THREE.MeshLambertMaterial({color:0xc9ccd0}), yardM=new THREE.MeshLambertMaterial({color:0x9a8b6a,
+    polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  let made=0;
+  while(made<12){
+    const x=R(-4000,4000), z=R(-4000,4000);
+    if(noBuild(x,z)||Math.hypot(x-2100,z-1200)<2100||Math.hypot(x+1700,z+1300)<800) continue;
+    const f=new THREE.Group();
+    const yard=new THREE.Mesh(new THREE.CircleGeometry(34,20).rotateX(-Math.PI/2),yardM); yard.position.y=.6; f.add(yard);
+    const barn=new THREE.Mesh(new THREE.BoxGeometry(16,6.5,9),barnM); barn.position.set(0,3.35,0); f.add(barn);
+    const shape=new THREE.Shape([new THREE.Vector2(-8.4,0),new THREE.Vector2(8.4,0),new THREE.Vector2(0,4.2)]);
+    const roof=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:9.6,bevelEnabled:false}),roofM);
+    roof.position.set(0,6.6,4.8); roof.rotateY(Math.PI); f.add(roof);
+    for(let k=0;k<2;k++){
+      const silo=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.1,10,14),siloM); silo.position.set(12+k*5,5,-2); f.add(silo);
+      const cap=new THREE.Mesh(new THREE.ConeGeometry(2.3,1.6,14),roofM); cap.position.set(12+k*5,10.8,-2); f.add(cap);
+    }
+    f.position.set(x,.1,z); f.rotation.y=R(0,TAU);
+    f.traverse(o=>{ if(o.isMesh&&o!==yard) o.castShadow=true; });
+    scene.add(f); made++;
+  }
+}
+
 /* ============================== the city ============================== */
 const cityBoxes=[];                                   // AABBs for collision
 const cars=[];
@@ -776,7 +805,7 @@ function wingGeo(sign,halfspan,rootChord,tipChord,sweep,dihedral,tr,chordFn){
   const N=ring.length;
   const chord=s=>chordFn?chordFn(s):lerp(rootChord,tipChord,s);
   const st=[0,.5,.85,1];
-  const pos=[],idx=[],ringStart=[];
+  const pos=[],idx=[],ringStart=[],uv=[];
   for(const s01 of st){
     const s=s01*halfspan;
     const c=chord(s01)*(s01===1?.45:1);         // pinch the tip
@@ -784,7 +813,7 @@ function wingGeo(sign,halfspan,rootChord,tipChord,sweep,dihedral,tr,chordFn){
     const zle=rootChord*.5-sweep*s01;
     const dy=Math.tan(dihedral)*s;
     ringStart.push(pos.length/3);
-    for(const [x,y] of ring) pos.push(sign*s, y*c*th+dy, zle-x*c);
+    for(const [x,y] of ring){ pos.push(sign*s, y*c*th+dy, zle-x*c); uv.push(x,s01); }
   }
   for(let r=0;r<st.length-1;r++){
     const A=ringStart[r],B=ringStart[r+1];
@@ -797,13 +826,14 @@ function wingGeo(sign,halfspan,rootChord,tipChord,sweep,dihedral,tr,chordFn){
   const L=ringStart[st.length-1];               // tip cap
   let cx=0,cy=0,cz=0;
   for(let i=0;i<N;i++){cx+=pos[(L+i)*3];cy+=pos[(L+i)*3+1];cz+=pos[(L+i)*3+2];}
-  const ci=pos.length/3; pos.push(cx/N,cy/N,cz/N);
+  const ci=pos.length/3; pos.push(cx/N,cy/N,cz/N); uv.push(.5,1);
   for(let i=0;i<N;i++){
     const j=(i+1)%N;
     if(sign>0)idx.push(L+i,ci,L+j); else idx.push(L+i,L+j,ci);
   }
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
@@ -925,28 +955,101 @@ function buildFalcon(){
   wheelAt(1.2,-.86,1.1,.32,g); wheelAt(-1.2,-.86,1.1,.32,g); wheelAt(0,-.52,-4,.16,g);
   return g;
 }
+/* ---- painted liveries for the in-engine jets ---- */
+function skinTex(cfg){
+  /* fuselage skin. canvas x runs around the hull (u: 0 belly → .25 right side → .5 top → .75 left side);
+     canvas y runs along it (tail at the top of the canvas, nose at the bottom) */
+  const {len,r}=cfg, circ=TAU*r, RIGHT=.25, LEFT=.75;
+  return canvasTex(1024,2048,(g,w,h)=>{
+    const X=x=>(1-x/len)*h, A=a=>((a%1)+1)%1;
+    const band=(x0,x1,a0,wid,style)=>{
+      g.fillStyle=style; const cy=X(x1), ch=X(x0)-X(x1); const s=A(a0), e=s+wid;
+      if(e<=1) g.fillRect(s*w,cy,wid*w,ch); else { g.fillRect(s*w,cy,(1-s)*w,ch); g.fillRect(0,cy,(e-1)*w,ch); }
+    };
+    const ang=m=>m/circ;                                          // metres around → fraction
+    g.fillStyle=cfg.base; g.fillRect(0,0,w,h);
+    band(0,len,-.13,.26,cfg.belly);                                // belly tone
+    for(const [x0,x1,a,wid,c] of cfg.stripes) band(x0,x1,a,wid,c); // cheatlines (both sides)
+    g.strokeStyle='rgba(0,0,0,.13)'; g.lineWidth=2;                // panel seams around the hull
+    for(let x=len*.08;x<len*.96;x+=cfg.seam){ g.beginPath(); g.moveTo(0,X(x)); g.lineTo(w,X(x)); g.stroke(); }
+    g.strokeStyle='rgba(0,0,0,.09)';
+    for(const a of [.12,.38,.62,.88]){ g.beginPath(); g.moveTo(a*w,0); g.lineTo(a*w,h); g.stroke(); }
+    g.fillStyle='rgba(0,0,0,.16)';                                  // rivet rows along the seams
+    for(let x=len*.08;x<len*.96;x+=cfg.seam) for(let px=4;px<w;px+=9) g.fillRect(px,X(x)+3,1.5,1.5);
+    const win=(x,a,ww,wh,fill)=>{ const cw=ww/circ*w, ch=wh/len*h;
+      g.fillStyle=fill; g.beginPath(); g.roundRect(A(a)*w-cw/2, X(x)-ch/2, cw, ch, cw*.35); g.fill(); };
+    const {windows:W}=cfg;
+    for(let i=0;i<W.n;i++){ const x=W.x0+(W.x1-W.x0)*i/(W.n-1);
+      win(x,RIGHT+ang(W.up),W.w,W.h,'#1a232d'); win(x,LEFT-ang(W.up),W.w,W.h,'#1a232d'); }
+    for(const x of cfg.cockpit){                                    // cockpit side panes
+      win(x,RIGHT+ang(W.up*1.4),W.w*2.2,W.h*1.5,'#111a22'); win(x,LEFT-ang(W.up*1.4),W.w*2.2,W.h*1.5,'#111a22'); }
+    g.strokeStyle='rgba(0,0,0,.35)'; g.lineWidth=2.5;               // door outlines
+    for(const x of cfg.doors) for(const a of [RIGHT,LEFT]){
+      const cw=cfg.doorW/circ*w, ch=cfg.doorH/len*h; g.strokeRect(A(a)*w-cw/2, X(x)-ch/2, cw, ch); }
+    /* the two sides present the skin with opposite handedness: left-side text is rotated 180° */
+    const MIR=window.SKIN_MIRROR||{right:{v:false,h:false},left:{v:true,h:true}};
+    const text=(x,a,t,size,col,side)=>{ g.save(); g.translate(A(a)*w,X(x)); g.rotate(-Math.PI/2);
+      g.scale(MIR[side].h?-1:1, MIR[side].v?-1:1);
+      g.fillStyle=col; g.font=`bold ${size/len*h}px system-ui,sans-serif`;
+      g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,0,0); g.restore(); };
+    text(cfg.titleX,RIGHT+ang(cfg.titleUp),cfg.title,cfg.titleSize,cfg.titleCol,'right');
+    text(cfg.titleX,LEFT-ang(cfg.titleUp),cfg.title,cfg.titleSize,cfg.titleCol,'left');
+    text(cfg.regX,RIGHT-ang(cfg.regDown),cfg.reg,cfg.regSize,'#2a2f36','right');
+    text(cfg.regX,LEFT+ang(cfg.regDown),cfg.reg,cfg.regSize,'#2a2f36','left');
+    const gr=g.createLinearGradient(0,X(len*.985),0,X(len*.9));   // exhaust staining at the tail
+    gr.addColorStop(0,'rgba(40,40,44,.45)'); gr.addColorStop(1,'rgba(40,40,44,0)');
+    g.fillStyle=gr; g.fillRect(0,X(len*.985),w,X(len*.9)-X(len*.985));
+  },1,1);
+}
+function finTex(base,emblem){
+  return canvasTex(512,512,(g,w,h)=>{
+    g.fillStyle=base; g.fillRect(0,0,w,h);
+    g.fillStyle=emblem; g.beginPath(); g.arc(w*.45,h*.55,w*.17,0,TAU); g.fill();
+    g.fillStyle=base; g.beginPath(); g.arc(w*.5,h*.55,w*.1,0,TAU); g.fill();
+    g.fillStyle=emblem; g.fillRect(0,h*.05,w,h*.03);
+    g.strokeStyle='rgba(0,0,0,.14)'; g.lineWidth=2;
+    g.beginPath(); g.moveTo(w*.68,0); g.lineTo(w*.68,h); g.stroke();      // rudder hinge
+  },1,1);
+}
+function wingTex(base,walkway){
+  return canvasTex(512,512,(g,w,h)=>{
+    g.fillStyle=base; g.fillRect(0,0,w,h); shadeNoise(g,w,h,900,.05);
+    g.strokeStyle='rgba(0,0,0,.16)'; g.lineWidth=2;
+    for(const u of [.3,.72]){ g.beginPath(); g.moveTo(u*w,0); g.lineTo(u*w,h); g.stroke(); }   // spar + flap hinge
+    g.strokeStyle='rgba(0,0,0,.08)';
+    for(let v=.1;v<1;v+=.1){ g.beginPath(); g.moveTo(0,v*h); g.lineTo(w,v*h); g.stroke(); }
+    g.fillStyle='rgba(0,0,0,.07)'; g.fillRect(w*.72,0,w*.28,h);                                 // control surfaces
+    if(walkway){ g.fillStyle='rgba(40,44,50,.55)'; g.fillRect(w*.05,0,w*.55,h*.14); }
+  },1,1);
+}
+function skinMat(map,rough=.36,metal=.2){
+  return new THREE.MeshPhysicalMaterial({map,roughness:rough,metalness:metal,clearcoat:.55,clearcoatRoughness:.28,envMapIntensity:.5});
+}
+
 function buildComet(){
   const g=new THREE.Group(); g.userData.props=[];
   const white=paint(0xf0f1f3,.32,.25), blue=paint(0x2b5f8e,.35,.3);
-  const fus=lathe([[.06,8.5],[.66,7],[1,4.2],[1,-3.4],[.6,-6.6],[.16,-8.3],[.06,-8.5]],white); g.add(fus);
-  const wing=loftWing(3,1.1,7.4,1.9,.11,white,.09); wing.position.set(0,-.66,.4); g.add(wing);
+  const skin=skinMat(skinTex({len:17,r:1,base:'#f2f3f5',belly:'#c9ccd1',seam:2.1,
+    stripes:[[2.2,15.2,.25-.055,.032,'#1f4f80'],[2.2,15.2,.75+.023,.032,'#1f4f80'],
+             [2.2,15.2,.25-.06,.006,'#c9a24a'],[2.2,15.2,.75+.054,.006,'#c9a24a']],
+    windows:{n:8,x0:5.2,x1:11.4,up:.36,w:.34,h:.28},cockpit:[2.1,2.75],doors:[3.9],doorW:.82,doorH:1.55,
+    title:'COMET',titleX:8.3,titleUp:.72,titleSize:.62,titleCol:'#1f4f80',reg:'VJ-200',regX:13.6,regDown:.6,regSize:.42}));
+  const fus=lathe([[.06,8.5],[.66,7],[1,4.2],[1,-3.4],[.6,-6.6],[.16,-8.3],[.06,-8.5]],skin); g.add(fus);
+  const wingM=skinMat(wingTex('#e6e8ea',false),.4,.2);
+  const wing=loftWing(3,1.1,7.4,1.9,.11,wingM,.09); wing.position.set(0,-.66,.4); g.add(wing);
   const fair=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),white);
   fair.scale.set(.95,.55,3); fair.position.set(0,-.72,.2); g.add(fair);   // belly fairing
-  for(const s of [1,-1]){                                          // raked winglets
+  for(const s of [1,-1]){                                          // raked winglets on the lofted tip
     const wl=new THREE.Mesh(new THREE.BoxGeometry(.09,.85,.62),blue);
-    wl.position.set(s*7.3,-.28,-1.4); wl.rotation.z=-s*.25; g.add(wl);
+    wl.position.set(s*7.3,-.66+Math.tan(.09)*7.4+.35,-.65); wl.rotation.z=-s*.25; g.add(wl);
   }
-  const finG=loftWing(2.6,1.1,2.9,1.5,.12,blue,0,true); finG.rotation.z=Math.PI/2; finG.position.set(0,.9,-7.2); g.add(finG);
-  const ttail=loftWing(1.5,.7,2.9,.7,.1,white); ttail.position.set(0,3.75,-8.1); g.add(ttail);
+  const finG=loftWing(2.6,1.1,2.9,1.5,.12,skinMat(finTex('#1f4f80','#f2f3f5')),0,true);
+  finG.rotation.z=Math.PI/2; finG.position.set(0,.9,-7.2); g.add(finG);
+  const ttail=loftWing(1.5,.7,2.9,.7,.1,wingM); ttail.position.set(0,3.75,-8.1); g.add(ttail);
   nacelleAt(1.6,.35,-5.6,.62,2.6,g); nacelleAt(-1.6,.35,-5.6,.62,2.6,g);
-  const winMat=new THREE.MeshStandardMaterial({color:0x141c24,roughness:.2,metalness:.7});
   for(const s of [1,-1]){
     const py=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,1.6),white);
     py.position.set(s*1.15,.35,-5.6); g.add(py);                   // nacelle pylons
-    const row=new THREE.Mesh(new THREE.BoxGeometry(.05,.2,7.5),winMat);
-    row.position.set(s*.985,.38,.4); g.add(row);                   // cabin windows
-    const cheat=new THREE.Mesh(new THREE.BoxGeometry(.03,.16,8),blue);
-    cheat.position.set(s*.99,0,.3); g.add(cheat);                  // cheatline
   }
   for(const s of [1,-1]){                        // wrap-around windscreen panes
     const pane=new THREE.Mesh(new THREE.BoxGeometry(.6,.36,.05),glassMat());
@@ -958,32 +1061,30 @@ function buildComet(){
 }
 function buildAtlas(){
   const g=new THREE.Group(); g.userData.props=[];
-  const white=paint(0xf2f3f4,.3,.25), teal=paint(0x1f7f78,.35,.3), gray=paint(0xb9bcc0,.32,.6);
-  const fus=lathe([[.1,19],[1.3,15.6],[2,9],[2,-8],[1.4,-14],[.5,-18],[.12,-19]],white); g.add(fus);
-  const wing=loftWing(6.4,2.2,17.5,5.2,.11,gray,.1); wing.position.set(0,-1.25,-.5); g.add(wing);
+  const white=paint(0xf2f3f4,.3,.25), teal=paint(0x1f7f78,.35,.3);
+  const skin=skinMat(skinTex({len:38,r:2,base:'#f3f4f5',belly:'#b9bdc3',seam:2.6,
+    stripes:[[4,35,.25-.05,.028,'#1f7f78'],[4,35,.75+.022,.028,'#1f7f78']],
+    windows:{n:26,x0:7.5,x1:29.5,up:.7,w:.36,h:.5},cockpit:[3.2,4.1],doors:[6,15.5,25],doorW:.95,doorH:1.9,
+    title:'ATLAS AIR',titleX:16,titleUp:1.45,titleSize:1.25,titleCol:'#1f7f78',reg:'TA-900',regX:31.5,regDown:1.15,regSize:.7}));
+  const fus=lathe([[.1,19],[1.3,15.6],[2,9],[2,-8],[1.4,-14],[.5,-18],[.12,-19]],skin); g.add(fus);
+  const wingM=skinMat(wingTex('#c8cbcf',true),.42,.35);
+  const wing=loftWing(6.4,2.2,17.5,5.2,.11,wingM,.1); wing.position.set(0,-1.25,-.5); g.add(wing);
   const fair=new THREE.Mesh(new THREE.SphereGeometry(2,16,12),white);
   fair.scale.set(1.05,.6,3.6); fair.position.set(0,-1.5,-.6); g.add(fair); // wing-body fairing
-  const tail=loftWing(2.9,1.1,6.4,2.1,.1,gray); tail.position.set(0,.6,-16.2); g.add(tail);
-  const fin=loftWing(4.6,1.7,6,3,.11,teal,0,true); fin.rotation.z=Math.PI/2; fin.position.set(0,1.5,-16.6); g.add(fin);
+  const tail=loftWing(2.9,1.1,6.4,2.1,.1,wingM); tail.position.set(0,.6,-16.2); g.add(tail);
+  const fin=loftWing(4.6,1.7,6,3,.11,skinMat(finTex('#1f7f78','#f3f4f5')),0,true);
+  fin.rotation.z=Math.PI/2; fin.position.set(0,1.5,-16.6); g.add(fin);
   nacelleAt(5.6,-2.3,3.4,1.15,4.4,g); nacelleAt(-5.6,-2.3,3.4,1.15,4.4,g);
-  const winMat=new THREE.MeshStandardMaterial({color:0x141c24,roughness:.2,metalness:.7});
   for(const s of [1,-1]){
     const py=new THREE.Mesh(new THREE.BoxGeometry(.42,1.1,3.2),white);
     py.position.set(s*5.6,-1.45,2.7); g.add(py);                   // engine pylons
-    for(let i=0;i<3;i++){                                          // flap track fairings
+    for(let i=0;i<3;i++){                                          // flap track fairings, hung off the trailing edge
+      const sx=3.2+i*3.4, f=sx/17.5, chord=lerp(6.4,2.2,f), te=3.2-5.2*f-chord;
       const ff=new THREE.Mesh(new THREE.ConeGeometry(.16,1.6,8).rotateX(-Math.PI/2),white);
-      ff.position.set(s*(3.2+i*3.4),-1.72,-2.7-i*.8); g.add(ff);
+      ff.position.set(s*sx,-1.25+Math.tan(.1)*sx-.22,te+.35); g.add(ff);
     }
     const tip=new THREE.Mesh(new THREE.BoxGeometry(.12,1.3,1),teal);
-    tip.position.set(s*17.2,-.72,-4.5); tip.rotation.z=-s*.5; g.add(tip); // raked wingtips
-    const row=new THREE.Mesh(new THREE.BoxGeometry(.07,.3,16),winMat);
-    row.position.set(s*1.97,.65,-.5); g.add(row);                  // cabin windows
-    const cheat=new THREE.Mesh(new THREE.BoxGeometry(.05,.34,17),teal);
-    cheat.position.set(s*1.99,-.15,-.5); g.add(cheat);             // cheatline
-    for(let d=0;d<3;d++){                                          // doors
-      const dr=new THREE.Mesh(new THREE.BoxGeometry(.03,1.1,.6),paint(0xd9dbdd,.35,.3));
-      dr.position.set(s*1.995,.1,7-d*7); g.add(dr);
-    }
+    tip.position.set(s*17.3,-1.25+Math.tan(.1)*17.5+.5,-2.5); tip.rotation.z=-s*.5; g.add(tip); // raked wingtips
   }
   for(const s of [1,-1]){                        // wrap-around windscreen panes
     const pane=new THREE.Mesh(new THREE.BoxGeometry(1.1,.55,.07),glassMat());
@@ -994,14 +1095,60 @@ function buildAtlas(){
   return g;
 }
 
+/* ======================== real aircraft models ======================== */
+const gltfLoader=new THREE.GLTFLoader();
+function b64buf(url){ const b=atob(url.split(',')[1]); const a=new Uint8Array(b.length); for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i); return a.buffer; }
+const glbCache={};
+function parseGLB(name){
+  return new Promise((res,rej)=>{
+    gltfLoader.parse(b64buf(MODELS[name]),'',async gltf=>{
+      /* the loader has no spec/gloss support: pull the diffuse texture out of the extension ourselves */
+      const mats=gltf.parser.json.materials||[], jobs=[];
+      mats.forEach(jm=>{
+        const ext=jm.extensions&&jm.extensions.KHR_materials_pbrSpecularGlossiness;
+        if(!ext||!ext.diffuseTexture)return;
+        jobs.push(gltf.parser.getDependency('texture',ext.diffuseTexture.index).then(tex=>{
+          tex.encoding=THREE.sRGBEncoding;
+          gltf.scene.traverse(o=>{ if(!o.isMesh)return;
+            for(const m of (Array.isArray(o.material)?o.material:[o.material]))
+              if(m.name===jm.name){ m.map=tex; m.metalness=.05; m.roughness=.5; m.needsUpdate=true; } });
+        }));
+      });
+      await Promise.all(jobs);
+      res(gltf);
+    },rej);
+  });
+}
+function fitModel(gltf,spec,g){
+  const inner=gltf.scene;
+  inner.traverse(o=>{ if(o.isMesh){ o.castShadow=true;
+    for(const m of (Array.isArray(o.material)?o.material:[o.material])){ m.envMapIntensity=.6; if(m.map)m.map.anisotropy=MAX_ANISO; } } });
+  const box=new THREE.Box3().setFromObject(inner), sz=new THREE.Vector3(); box.getSize(sz);
+  inner.scale.setScalar(spec.span/sz.x);
+  const b2=new THREE.Box3().setFromObject(inner), c=new THREE.Vector3(); b2.getCenter(c);
+  inner.position.set(-c.x, -spec.gearY-b2.min.y, -c.z);          // wheels at -gearY, centred
+  g.add(inner);
+  if(gltf.animations.length){
+    const mixer=new THREE.AnimationMixer(inner);
+    for(const clip of gltf.animations) if(/prop|idle/i.test(clip.name)) mixer.clipAction(clip).play();
+    g.userData.mixer=mixer;
+  }
+  g.userData.pending=false;
+}
+function buildModel(spec){
+  const g=new THREE.Group(); g.userData.props=[]; g.userData.pending=true;
+  parseGLB(spec.model).then(gltf=>fitModel(gltf,spec,g)).catch(e=>console.error('model',spec.model,e));
+  return g;
+}
+
 /* ======================== fleet + tuning specs ======================== */
 const FLEET=[
-  { id:'sparrow', name:'SK-12 Sparrow', cls:'PROP TRAINER', build:buildSparrow,
-    gearY:1.05, camDist:16, camUp:4.5,
-    base:{thrust:6.5, vmax:62, stall:24, rotate:26, roll:2.0, pitch:1.05, agil:1.0} },
-  { id:'falcon', name:'F-7 Falcon', cls:'WARBIRD', build:buildFalcon,
-    gearY:1.15, camDist:18, camUp:5,
-    base:{thrust:14, vmax:155, stall:38, rotate:45, roll:2.6, pitch:1.3, agil:1.15} },
+  { id:'kestrel', name:'AX-3 Kestrel', cls:'AEROBATIC', model:'aerobatic_plane', span:8.2, build:buildModel,
+    gearY:1.2, camDist:17, camUp:4.8,
+    base:{thrust:12, vmax:118, stall:28, rotate:32, roll:3.4, pitch:1.6, agil:1.3} },
+  { id:'skyvan', name:'CA-1 Skyvan', cls:'TWIN UTILITY', model:'cesium_air', span:16, build:buildModel,
+    gearY:2.0, camDist:28, camUp:7.5,
+    base:{thrust:9, vmax:100, stall:30, rotate:34, roll:1.4, pitch:.9, agil:.9} },
   { id:'comet', name:'VJ-200 Comet', cls:'BUSINESS JET', build:buildComet,
     gearY:1.85, camDist:30, camUp:8,
     base:{thrust:16, vmax:215, stall:52, rotate:62, roll:1.7, pitch:.9, agil:.85} },
@@ -1047,7 +1194,7 @@ let paused=false,muted=false,invertY=false,time=0,hangarSpin=0;
 function spawnPlane(){
   if(planeMesh){ scene.remove(planeMesh); }
   const spec=FLEET[sel];
-  planeMesh=spec.build();
+  planeMesh=spec.build(spec);
   planeMesh.traverse(o=>{ if(o.isMesh){ o.castShadow=true; } });
   scene.add(planeMesh);
   resetFlight();
@@ -1275,6 +1422,12 @@ function updateAudio(){
   engOsc.frequency.setTargetAtTime((jet?95:45)+P.throttle*(jet?120:70)+P.v*.2,AC.currentTime,.08);
   windGain.gain.setTargetAtTime(on?Math.min(.06,P.v*.00035):0,AC.currentTime,.15);
 }
+/* propeller / idle animations on the loaded models */
+const parked=[];
+function stepModelAnims(dt){
+  if(planeMesh&&planeMesh.userData.mixer) planeMesh.userData.mixer.update(dt*(.25+P.throttle*2.2));
+  for(const p of parked) if(p.userData.mixer) p.userData.mixer.update(dt*.15);
+}
 
 /* ================================ HUD ================================ */
 const $=id=>document.getElementById(id);
@@ -1398,6 +1551,36 @@ addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>{keys.clear();if(mode==='flight'&&!P.crashed)paused=true;});
 
 /* ================================ loop ================================ */
+/* parked aircraft on the apron, taxiway, terminal, windsock and runway lights */
+{
+  const park=(spec,x,z,heading)=>{
+    const g=buildModel(spec); g.position.set(x,spec.gearY+.18,z); g.rotation.y=heading; scene.add(g); parked.push(g);
+  };
+  park(FLEET[1],104,-42,2.3);
+  park(FLEET[0],58,-14,-.9);
+  const taxi=new THREE.Mesh(new THREE.PlaneGeometry(18,52).rotateX(-Math.PI/2),
+    new THREE.MeshLambertMaterial({map:canvasTex(128,512,(g,w,h)=>{
+      g.fillStyle='#4a4e54'; g.fillRect(0,0,w,h); shadeNoise(g,w,h,600,.1);
+      g.fillStyle='#d8b640'; g.fillRect(w/2-3,0,6,h);                     // taxiway centreline
+    })}));
+  taxi.rotation.y=Math.PI/2; taxi.position.set(44,.2,-30); taxi.receiveShadow=true; scene.add(taxi);
+  const term=new THREE.Mesh(new THREE.BoxGeometry(70,11,20),
+    [new THREE.MeshLambertMaterial({map:towerTexes[2]}),new THREE.MeshLambertMaterial({map:towerTexes[2]}),roofMat,roofMat,
+     new THREE.MeshLambertMaterial({map:towerTexes[2]}),new THREE.MeshLambertMaterial({map:towerTexes[2]})]);
+  term.position.set(160,5.6,-5); term.castShadow=true; term.receiveShadow=true; scene.add(term);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,7,6),new THREE.MeshLambertMaterial({color:0xdddddd}));
+  pole.position.set(40,3.5,-120); scene.add(pole);
+  const sock=new THREE.Mesh(new THREE.ConeGeometry(.5,3,8).rotateZ(-Math.PI/2),new THREE.MeshLambertMaterial({color:0xff7a1a}));
+  sock.position.set(41.5,6.6,-120); scene.add(sock);                         // windsock
+  const lightMat=new THREE.SpriteMaterial({map:puffTex,color:0xfff2c0,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false});
+  for(let z=RUNWAY.z0;z<=RUNWAY.z1;z+=60) for(const s of [-1,1]){
+    const l=new THREE.Sprite(lightMat); l.scale.set(.8,.8,1); l.position.set(RUNWAY.x+s*(RUNWAY.w/2+2),.45,z); scene.add(l);
+  }
+  for(let i=0;i<4;i++){                                                       // PAPI on final for 09
+    const l=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:i<2?0xff4040:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+    l.scale.set(2.2,2.2,1); l.position.set(-40-i*8,.8,RUNWAY.z0+120); scene.add(l);
+  }
+}
 spawnPlane();
 enterHangar();
 let last=performance.now();
@@ -1406,6 +1589,7 @@ function frame(now){
   last=now;
   update(dt);
   stepCars(dt);
+  stepModelAnims(dt);
   if(mode==='hangar')hangarCamera(dt);
   updateAudio();
   updateHUD(dt);
@@ -1414,7 +1598,8 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 
-window.SIM={P,cam,FLEET,renderer,scene,step:d=>update(d),get mode(){return mode;},get sel(){return sel;},get plane(){return planeMesh;},enterFlight,enterHangar};
+window.SIM={P,cam,FLEET,renderer,scene,step:d=>update(d),get mode(){return mode;},get sel(){return sel;},get plane(){return planeMesh;},
+  set spin(v){hangarSpin=v;},enterFlight,enterHangar};
 </script>
 </body>
 </html>

@@ -3,9 +3,9 @@
 ## Tiny Flight — flight simulator
 
 A pocket flight simulator that runs in the browser with no build step. Open
-[`flight-simulator/index.html`](flight-simulator/index.html) and fly
-(`three.min.js` in the same folder is the only other file — Three.js r150,
-vendored so everything works offline).
+[`flight-simulator/index.html`](flight-simulator/index.html) and fly. The
+folder is self-contained and works offline: `three.min.js` (Three.js r150),
+`GLTFLoader.js`, and `models.js` (the aircraft models, embedded as base64).
 
 Real-time 3D on WebGL: sun with dynamic shadows, image-based lighting with
 clearcoated paint and reflective glass, distance fog, a photographic
@@ -22,14 +22,20 @@ Pick your aircraft in the hangar before you fly:
 
 | Aircraft | Class | Character |
 | --- | --- | --- |
-| SK-12 Sparrow | Prop trainer | Slow, forgiving, easy to land |
-| F-7 Falcon | Warbird | Fast and very agile |
+| AX-3 Kestrel | Aerobatic | Quick, rolls like a top, lands short |
+| CA-1 Skyvan | Twin utility | Steady, forgiving, easy to land |
 | VJ-200 Comet | Business jet | Fast, needs speed on the runway |
 | TA-900 Atlas | Airliner | Huge, heavy, demands planning |
 
-Each aircraft can be tuned in the workshop — **engine, top speed,
-acceleration and handling only**; the airframe stays stock. Tuning levels are
-saved in your browser.
+The Kestrel and Skyvan are real 3D aircraft models; the two jets are built
+in-engine with airfoil-lofted wings and painted liveries. Each aircraft can be
+tuned in the workshop — **engine, top speed, acceleration and handling only**;
+the airframe stays stock. Tuning levels are saved in your browser.
+
+Model credits: *Aerobatic Plane* from
+[Babylon.js Assets](https://github.com/BabylonJS/Assets) (CC BY 4.0);
+*Cesium Air* from [CesiumGS/cesium](https://github.com/CesiumGS/cesium)
+sample data (Apache-2.0).
 
 ### Controls
 
