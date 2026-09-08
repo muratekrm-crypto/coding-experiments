@@ -100,6 +100,51 @@ Everything is generated at load time — geometry and textures both:
   Performance fallbacks in car select; the game auto-drops one step if the
   frame rate tanks and tells you.
 
+## Using real 3D car models (Sketchfab etc.)
+
+Any glTF/GLB car can replace one of the ten procedural cars. The game
+auto-fits it to the Cup-car footprint, turns its nose toward the track,
+puts it on the ground, upgrades paint-like materials to clearcoat under the
+track's environment lighting, and rigs its wheels (found by node name —
+wheel/tire/rim — or by shape and corner position) so they spin and steer.
+
+1. Download the model. On Sketchfab, open the model page while logged in and
+   use **Download 3D Model → glTF** (or GLB if offered). Check the license on
+   the page — most downloadable ones are Creative Commons (attribution
+   required); keep the author and link in the manifest.
+2. Unzip into `models/`. A Sketchfab glTF download unzips to
+   `scene.gltf` + `scene.bin` + `textures/` — put that in a subfolder, e.g.
+   `models/charger43/`.
+3. For the single-file build, pack it into one `.glb`:
+   `node tools/pack-glb.js models/charger43/scene.gltf models/charger43.glb`
+   (GLB downloads skip this step.)
+4. Describe it in `models/manifest.json`:
+
+   ```json
+   { "cars": [
+     { "slot": 4, "file": "charger43.glb", "forward": "+z", "up": "+y",
+       "length": 5.3, "num": 43, "sponsor": "STP", "team": "Petty Enterprises",
+       "driver": "Richard Petty", "make": "DODGE CHARGER",
+       "primary": "#1c5fd6", "secondary": "#d92d2d", "accent": "#ffffff",
+       "license": "CC BY 4.0", "author": "…", "source": "https://sketchfab.com/…" }
+   ] }
+   ```
+
+   `slot` is the roster car it replaces (0–9). `forward`/`up` are the
+   model's own axes (`+x`/`-x`/`+y`/`-y`/`+z`/`-z`); if the car drives
+   backwards or sideways, flip `forward`. `length` is the fitted length in
+   meters. Any roster field (number, sponsor, team, driver, make, colors,
+   stats) can be overridden so the HUD and minimap match the livery.
+5. `node build.js` — models are embedded in `dist/thunder-speedway.html`
+   (about 11 MB of raw model data fits; larger ones are skipped with a
+   warning and the procedural car stays in that slot). Serving the folder
+   directly has no size limit.
+
+Models load progressively: the procedural car shows until its replacement
+is ready. Realistic Sketchfab models are often 100k+ triangles with 4K
+textures — a few of those are fine, ten may need the Native or Performance
+graphics preset.
+
 ## Repository map
 
 ```

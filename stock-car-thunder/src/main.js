@@ -6,6 +6,7 @@ import { PlayerCar } from './physics.js';
 import { AICar, resolveContacts } from './ai.js';
 import { AudioSys } from './audio.js';
 import { HUD } from './hud.js';
+import { loadManifest, loadModelSource, loadCarModel } from './models.js';
 
 // --------------------------------------------------------------------------
 // renderer + resolution management (2K Ultra renders a ≥2560×1440 buffer)
@@ -45,11 +46,39 @@ const camera = new THREE.PerspectiveCamera(62, 1, 0.3, 9500);
 const track = buildTrack();
 const env = buildEnvironment(scene, track, 'high', renderer);
 
+// Each roster slot is a container so a real 3D model can replace the
+// procedural car once it finishes loading (see models/manifest.json).
 const carsMeshes = ROSTER.map(def => {
   const c = buildCar(def);
-  scene.add(c.group);
-  return c;
+  const container = new THREE.Group();
+  container.add(c.group);
+  scene.add(container);
+  return { group: container, inner: c.group, wheels: c.wheels, def };
 });
+
+const ROSTER_FIELDS = ['num', 'sponsor', 'team', 'driver', 'make', 'primary', 'secondary', 'accent', 'stats'];
+async function loadRealModels() {
+  const pack = await loadManifest();
+  if (!pack || !pack.manifest || !Array.isArray(pack.manifest.cars)) return;
+  for (const entry of pack.manifest.cars) {
+    const slot = carsMeshes[entry.slot];
+    if (!slot || !entry.file) continue;
+    try {
+      const source = await loadModelSource(pack, entry.file);
+      const model = await loadCarModel(entry, source);
+      slot.group.remove(slot.inner);
+      slot.group.add(model.group);
+      slot.inner = model.group;
+      slot.wheels = model.wheels;
+      slot.real = true;
+      for (const k of ROSTER_FIELDS) if (entry[k] !== undefined) ROSTER[entry.slot][k] = entry[k];
+      if (state === 'select') hud.showCar(selIdx, lapsTotal, resMode);
+      console.info(`[models] loaded ${entry.file} into slot ${entry.slot} (${model.wheels.length ? 'wheels rigged' : 'no wheel nodes found'})`);
+    } catch (err) {
+      console.warn('[models] failed to load', entry.file, err);
+    }
+  }
+}
 
 const hud = new HUD(ROSTER);
 hud.buildMinimap(track);
@@ -341,7 +370,7 @@ function syncCarMesh(entity, mesh, dt) {
   const pitch = entity.isPlayer ? clamp(entity._pitch || 0, -0.05, 0.05) : 0;
   setOrient(mesh.group, entity.heading, track, entity.s, entity.d, roll, pitch);
   const spin = entity.v * dt / TIRE_R;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < mesh.wheels.length; i++) {
     const w = mesh.wheels[i];
     w.spin.rotation.z -= spin;
     if (i < 2) w.steer.rotation.y = steerVis * 0.5;
@@ -487,6 +516,7 @@ parkShowroom();
 hud.show('title');
 fade(false);
 requestAnimationFrame(frame);
+loadRealModels();
 
 // automation hook for headless testing
 window.THUNDER = {
@@ -507,4 +537,5 @@ window.THUNDER = {
     camPos: camPos.toArray().map(v => +v.toFixed(1)),
     camLook: camLook.toArray().map(v => +v.toFixed(1)),
   }),
+  models: () => carsMeshes.map((c, i) => ({ slot: i, real: !!c.real, wheels: c.wheels.length })),
 };

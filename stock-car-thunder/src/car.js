@@ -470,7 +470,7 @@ function tailDecal(def) {
   return canvasTex(cv);
 }
 
-function contactShadowTex() {
+export function contactShadowTex() {
   if (_shadowTex) return _shadowTex;
   const { cv, ctx } = makeCanvas(128, 64);
   const g = ctx.createRadialGradient(64, 32, 4, 64, 32, 58);
