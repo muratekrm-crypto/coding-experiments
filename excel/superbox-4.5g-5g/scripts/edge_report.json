@@ -1,0 +1,400 @@
+{
+ "edges": [
+  {
+   "key": "25GB",
+   "input": "Superbox 25GB",
+   "expected": null
+  },
+  {
+   "key": "5G_basta",
+   "input": "5G Superbox 100 GB",
+   "expected": 2
+  },
+  {
+   "key": "kucuk_harf",
+   "input": "superbox 5g evinde 500 gb",
+   "expected": 2
+  },
+  {
+   "key": "kucuk_harf_45",
+   "input": "superbox 4.5g 300 gb",
+   "expected": 1
+  },
+  {
+   "key": "ikisi_de",
+   "input": "Superbox 4.5G ve 5G",
+   "expected": 1
+  },
+  {
+   "key": "bosluklu",
+   "input": "  Superbox 5G Evinde 1 TB  ",
+   "expected": 2
+  },
+  {
+   "key": "5_G",
+   "input": "Superbox 5 G",
+   "expected": null
+  },
+  {
+   "key": "yeni_ad",
+   "input": "Superbox 5G Yeni Paket 750 GB",
+   "expected": 2
+  },
+  {
+   "key": "virgul",
+   "input": "SB 4,5G",
+   "expected": 1
+  },
+  {
+   "key": "bitisik",
+   "input": "Superbox5G 500GB",
+   "expected": 2
+  },
+  {
+   "key": "hata",
+   "input": "#N/A",
+   "expected": null
+  },
+  {
+   "key": "bos",
+   "input": "",
+   "expected": null
+  }
+ ],
+ "methods": {
+  "F01": {
+   "num": 1,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "25GB": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "F03": {
+   "num": 2,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "25GB": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "F04": {
+   "num": 3,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 4,
+   "edge_fail": {
+    "25GB": 2,
+    "kucuk_harf": null,
+    "kucuk_harf_45": null,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "F15": {
+   "num": 4,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "25GB": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "F02": {
+   "num": 5,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 4,
+   "edge_fail": {
+    "5G_basta": null,
+    "ikisi_de": 2,
+    "virgul": null,
+    "bitisik": null
+   },
+   "real_fail_samples": []
+  },
+  "N01": {
+   "num": 6,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 4,
+   "edge_fail": {
+    "25GB": 2,
+    "kucuk_harf_45": 2,
+    "ikisi_de": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "F05": {
+   "num": 7,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "25GB": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "F06": {
+   "num": 8,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "25GB": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "N05": {
+   "num": 9,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "25GB": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "F16": {
+   "num": 10,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 4,
+   "edge_fail": {
+    "5G_basta": null,
+    "ikisi_de": null,
+    "virgul": null,
+    "bitisik": null
+   },
+   "real_fail_samples": []
+  },
+  "F17": {
+   "num": 11,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 4,
+   "edge_fail": {
+    "5G_basta": null,
+    "ikisi_de": 3,
+    "virgul": null,
+    "bitisik": null
+   },
+   "real_fail_samples": []
+  },
+  "F18": {
+   "num": 12,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 4,
+   "edge_fail": {
+    "5G_basta": null,
+    "ikisi_de": 3,
+    "virgul": null,
+    "bitisik": null
+   },
+   "real_fail_samples": []
+  },
+  "N03": {
+   "num": 13,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "25GB": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "C05": {
+   "num": 14,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "25GB": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "K01": {
+   "num": 15,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "25GB": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "N04": {
+   "num": 16,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "25GB": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "C06": {
+   "num": 17,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "25GB": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "F10": {
+   "num": 18,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 4,
+   "edge_fail": {
+    "25GB": 2,
+    "kucuk_harf": null,
+    "kucuk_harf_45": null,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "N02": {
+   "num": 19,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "25GB": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "N06": {
+   "num": 20,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "25GB": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "C07": {
+   "num": 21,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "virgul": null,
+    "bitisik": null
+   },
+   "real_fail_samples": []
+  },
+  "F09": {
+   "num": 22,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 4,
+   "edge_fail": {
+    "5G_basta": null,
+    "ikisi_de": 3,
+    "virgul": null,
+    "bitisik": null
+   },
+   "real_fail_samples": []
+  },
+  "F07": {
+   "num": 23,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "25GB": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "F08": {
+   "num": 24,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 3,
+   "edge_fail": {
+    "5G_basta": null,
+    "virgul": null,
+    "bitisik": null
+   },
+   "real_fail_samples": []
+  },
+  "F13": {
+   "num": 25,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 3,
+   "edge_fail": {
+    "5G_basta": null,
+    "virgul": null,
+    "bitisik": null
+   },
+   "real_fail_samples": []
+  },
+  "C03": {
+   "num": 26,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 2,
+   "edge_fail": {
+    "25GB": 2,
+    "virgul": 2
+   },
+   "real_fail_samples": []
+  },
+  "F11": {
+   "num": 27,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 6,
+   "edge_fail": {
+    "5G_basta": null,
+    "ikisi_de": null,
+    "bosluklu": null,
+    "yeni_ad": null,
+    "virgul": null,
+    "bitisik": null
+   },
+   "real_fail_samples": []
+  },
+  "F12": {
+   "num": 28,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 4,
+   "edge_fail": {
+    "5G_basta": null,
+    "ikisi_de": 2,
+    "virgul": null,
+    "bitisik": null
+   },
+   "real_fail_samples": []
+  },
+  "C04": {
+   "num": 29,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 8,
+   "edge_fail": {
+    "5G_basta": null,
+    "kucuk_harf": null,
+    "kucuk_harf_45": null,
+    "ikisi_de": null,
+    "bosluklu": null,
+    "yeni_ad": null,
+    "virgul": null,
+    "bitisik": null
+   },
+   "real_fail_samples": []
+  },
+  "K02": {
+   "num": 30,
+   "lo_status": "FAIL",
+   "lo_mismatch_count": 6,
+   "edge_fail": {
+    "5G_basta": null,
+    "ikisi_de": null,
+    "bosluklu": null,
+    "yeni_ad": null,
+    "virgul": null,
+    "bitisik": null
+   },
+   "real_fail_samples": []
+  }
+ }
+}
