@@ -559,7 +559,7 @@ export function buildEnvironment(scene, track, quality, renderer) {
     ctx.fillStyle = '#ffd214'; ctx.font = '900 italic 40px Arial'; ctx.textAlign = 'center';
     ctx.fillText('THUNDER', 64, 46);
     ctx.font = '700 22px Arial'; ctx.fillStyle = '#fff'; ctx.fillText('SPEEDWAY', 64, 76);
-    const nums = [24, 7, 48, 11, 3, 90, 17, 55, 31, 66];
+    const nums = [24, 3, 48, 11, 43, 18, 9, 22, 88, 20];
     nums.forEach((nu, i) => {
       ctx.fillStyle = '#101521'; ctx.fillRect(14, 96 + i * 40, 100, 34);
       ctx.fillStyle = i === 0 ? '#ffd214' : '#e8ecf4';

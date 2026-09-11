@@ -6897,7 +6897,7 @@ function buildEnvironment(scene, track, quality, renderer) {
     ctx.fillStyle = '#ffd214'; ctx.font = '900 italic 40px Arial'; ctx.textAlign = 'center';
     ctx.fillText('THUNDER', 64, 46);
     ctx.font = '700 22px Arial'; ctx.fillStyle = '#fff'; ctx.fillText('SPEEDWAY', 64, 76);
-    const nums = [24, 7, 48, 11, 3, 90, 17, 55, 31, 66];
+    const nums = [24, 3, 48, 11, 43, 18, 9, 22, 88, 20];
     nums.forEach((nu, i) => {
       ctx.fillStyle = '#101521'; ctx.fillRect(14, 96 + i * 40, 100, 34);
       ctx.fillStyle = i === 0 ? '#ffd214' : '#e8ecf4';
@@ -7191,16 +7191,16 @@ const CAR_LEN = 5.30, CAR_W = 1.95, WHEELBASE = 2.79;
 const AXLE_F = 1.40, AXLE_R = -1.39, TIRE_R = 0.335;
 
 const ROSTER = [
-  { num: 24, sponsor: 'VOLT ENERGY', team: 'Apex Motorsports', driver: 'Riley Vance', make: 'FALCON GT', style: 'stripes', primary: '#1450d8', secondary: '#ffd214', accent: '#ffffff', stats: { top: 0.92, acc: 0.78, han: 0.85, dra: 0.80 } },
-  { num: 7, sponsor: 'NIGHTHAWK TOOLS', team: 'Midnight Racing', driver: 'Dana Cole', make: 'STALLION V8', style: 'slash', primary: '#131317', secondary: '#e8342a', accent: '#c8ccd4', stats: { top: 0.97, acc: 0.72, han: 0.80, dra: 0.88 } },
-  { num: 48, sponsor: 'POWERPRO', team: 'Summit Racing', driver: 'Marcus Webb', make: 'FALCON GT', style: 'wave', primary: '#16368f', secondary: '#f2f4f8', accent: '#7ec3f0', stats: { top: 0.88, acc: 0.85, han: 0.92, dra: 0.72 } },
-  { num: 11, sponsor: 'SWIFTSHIP', team: 'Meridian Racing', driver: 'Kai Tanaka', make: 'COMET SS', style: 'block', primary: '#38176e', secondary: '#f26f0d', accent: '#ffffff', stats: { top: 0.90, acc: 0.88, han: 0.82, dra: 0.78 } },
-  { num: 3, sponsor: 'TRUESOUTH BANK', team: 'Boone Bros. Racing', driver: 'Wyatt Boone', make: 'STALLION V8', style: 'block', primary: '#0d5f34', secondary: '#f2e3c2', accent: '#d8a625', stats: { top: 0.94, acc: 0.75, han: 0.88, dra: 0.75 } },
-  { num: 90, sponsor: 'BOLT COLA', team: 'Vantage Motorsports', driver: 'Elena Cruz', make: 'COMET SS', style: 'wave', primary: '#7a1020', secondary: '#ffe9a8', accent: '#e8342a', stats: { top: 0.86, acc: 0.92, han: 0.86, dra: 0.70 } },
-  { num: 17, sponsor: 'SKYWAY AIR', team: 'Horizon Racing', driver: 'Jesse Hart', make: 'FALCON GT', style: 'slash', primary: '#1279c2', secondary: '#f2f4f8', accent: '#0d2c4a', stats: { top: 0.89, acc: 0.82, han: 0.90, dra: 0.74 } },
-  { num: 55, sponsor: 'APEX FUEL', team: 'Redline Racing', driver: 'Nova Reyes', make: 'STALLION V8', style: 'stripes', primary: '#c8102e', secondary: '#f2f4f8', accent: '#15151a', stats: { top: 0.95, acc: 0.80, han: 0.78, dra: 0.85 } },
-  { num: 31, sponsor: 'MEADOW FRESH', team: 'Prairie Motorsports', driver: 'Colt Maddox', make: 'COMET SS', style: 'block', primary: '#2f9e41', secondary: '#f6f7f2', accent: '#ffd214', stats: { top: 0.85, acc: 0.86, han: 0.94, dra: 0.68 } },
-  { num: 66, sponsor: 'GOLDEN GRILL', team: 'Blue Ridge Racing', driver: 'Sam Whitaker', make: 'FALCON GT', style: 'slash', primary: '#f2a007', secondary: '#241408', accent: '#fff4d8', stats: { top: 0.91, acc: 0.84, han: 0.83, dra: 0.82 } },
+  { num: 24, sponsor: 'VOLT ENERGY', team: 'Apex Motorsports', driver: 'Riley Vance', make: 'FALCON GT', style: 'rainbow', primary: '#1a4fd6', secondary: '#ffd214', accent: '#ffffff', stats: { top: 0.92, acc: 0.78, han: 0.85, dra: 0.80 } },
+  { num: 3, sponsor: 'NIGHTHAWK TOOLS', team: 'Midnight Racing', driver: 'Dana Cole', make: 'STALLION V8', style: 'intimidator', primary: '#0c0c0f', secondary: '#b9bcc4', accent: '#ffffff', numStroke: '#e8342a', stats: { top: 0.97, acc: 0.72, han: 0.80, dra: 0.88 } },
+  { num: 48, sponsor: 'POWERPRO', team: 'Summit Racing', driver: 'Marcus Webb', make: 'FALCON GT', style: 'swoosh', primary: '#0f3e9a', secondary: '#f2f4f8', accent: '#ffffff', numStroke: '#8fd0ff', stats: { top: 0.88, acc: 0.85, han: 0.92, dra: 0.72 } },
+  { num: 11, sponsor: 'SWIFTSHIP', team: 'Meridian Racing', driver: 'Kai Tanaka', make: 'COMET SS', style: 'split', primary: '#3f1a86', secondary: '#f26f0d', accent: '#ffffff', stats: { top: 0.90, acc: 0.88, han: 0.82, dra: 0.78 } },
+  { num: 43, sponsor: 'SUNTRACK OIL', team: 'Boone Bros. Racing', driver: 'Wyatt Boone', make: 'STALLION V8', style: 'petty', primary: '#1e60c4', secondary: '#ff3d1f', accent: '#ffffff', numStroke: '#ff3d1f', stats: { top: 0.94, acc: 0.75, han: 0.88, dra: 0.75 } },
+  { num: 18, sponsor: 'SUGAR RUSH', team: 'Vantage Motorsports', driver: 'Elena Cruz', make: 'COMET SS', style: 'candy', primary: '#ffd21c', secondary: '#ffffff', accent: '#ffffff', numStroke: '#e8342a', stats: { top: 0.86, acc: 0.92, han: 0.86, dra: 0.70 } },
+  { num: 9, sponsor: 'AUTOCORE', team: 'Horizon Racing', driver: 'Jesse Hart', make: 'FALCON GT', style: 'napa', primary: '#0a2a8a', secondary: '#ffd214', accent: '#ffffff', numStroke: '#ffd214', stats: { top: 0.89, acc: 0.82, han: 0.90, dra: 0.74 } },
+  { num: 22, sponsor: 'APEX FUEL', team: 'Redline Racing', driver: 'Nova Reyes', make: 'STALLION V8', style: 'shell', primary: '#ffcc00', secondary: '#d8141c', accent: '#ffffff', numStroke: '#d8141c', stats: { top: 0.95, acc: 0.80, han: 0.78, dra: 0.85 } },
+  { num: 88, sponsor: 'MEADOW FRESH', team: 'Prairie Motorsports', driver: 'Colt Maddox', make: 'COMET SS', style: 'amp', primary: '#1f9f3a', secondary: '#ffffff', accent: '#ffffff', numStroke: '#0a0a0a', stats: { top: 0.85, acc: 0.86, han: 0.94, dra: 0.68 } },
+  { num: 20, sponsor: 'BUILDMART', team: 'Blue Ridge Racing', driver: 'Sam Whitaker', make: 'FALCON GT', style: 'depot', primary: '#f96302', secondary: '#ffffff', accent: '#1a1a1a', numStroke: '#ffffff', stats: { top: 0.91, acc: 0.84, han: 0.83, dra: 0.82 } },
 ];
 
 // Longitudinal stations: x, floor, beltline, top, body half-width, top half-width
@@ -7225,11 +7225,24 @@ function crVal(a, b, c, d, t) {
   return 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
 }
 
-function smoothStations(per = 3) {
+// Real wheel openings and fender flares are sculpted into the stations, and
+// each manufacturer gets its own silhouette tweaks.
+const ARCH_R = 0.30, FLARE = 0.03;
+function makeTweak(make, st) {
+  const s = { ...st };
+  if (make === 'FALCON GT') { if (s.x > 1.0) s.yT += 0.015; if (s.x > 2.5) s.yT -= 0.02; }
+  else if (make === 'STALLION V8') { if (s.x > 1.9) { s.wB += 0.015; s.yT -= 0.025; } if (s.x < -1.9) s.yT += 0.02; }
+  else if (make === 'COMET SS') { if (s.x > -1.3 && s.x < 0.5) { s.yT += 0.02; s.wT += 0.02; } if (s.x > 2.3) { s.yT += 0.02; s.wB += 0.01; } }
+  return s;
+}
+
+function smoothStations(make, per = 6) {
   const fields = ['x', 'yB', 'yM', 'yT', 'wB', 'wT'];
-  const n = STATIONS.length;
-  const get = i => STATIONS[clamp(i, 0, n - 1)];
-  const out = [];
+  // beltline raised through the cabin: short Cup-car side glass, fender lip above the arch
+  const base = STATIONS.map(st => makeTweak(make, { ...st, yM: st.yM + (st.x > -1.95 && st.x < 1.5 ? 0.045 : 0) }));
+  const n = base.length;
+  const get = i => base[clamp(i, 0, n - 1)];
+  const dense = [];
   for (let i = 0; i < n - 1; i++) {
     const p0 = get(i - 1), p1 = get(i), p2 = get(i + 1), p3 = get(i + 2);
     const steps = i === n - 2 ? per + 1 : per;
@@ -7237,8 +7250,32 @@ function smoothStations(per = 3) {
       const u = k / per;
       const st = {};
       for (const f of fields) st[f] = crVal(p0[f], p1[f], p2[f], p3[f], u);
-      out.push(st);
+      dense.push(st);
     }
+  }
+  // extra stations at the arches so the openings come out round
+  const xs = dense.map(st => st.x);
+  for (const ax of [AXLE_F, AXLE_R])
+    for (const k of [-1, -0.92, -0.8, -0.65, -0.47, -0.25, 0, 0.25, 0.47, 0.65, 0.8, 0.92, 1]) xs.push(ax + k * ARCH_R);
+  xs.sort((a, b) => a - b);
+  const out = [];
+  let j = 0;
+  for (const x of xs) {
+    if (out.length && x - out[out.length - 1].x < 0.02) continue;
+    while (j < dense.length - 2 && dense[j + 1].x <= x) j++;
+    const a = dense[j], b = dense[Math.min(j + 1, dense.length - 1)];
+    const t = b.x === a.x ? 0 : clamp((x - a.x) / (b.x - a.x), 0, 1);
+    const st = {};
+    for (const f of fields) st[f] = lerp(a[f], b[f], t);
+    st.x = x;
+    for (const ax of [AXLE_F, AXLE_R]) {
+      const dx = Math.abs(x - ax);
+      if (dx < ARCH_R) {
+        st.yB = Math.max(st.yB, TIRE_R + Math.sqrt(ARCH_R * ARCH_R - dx * dx) - 0.03);
+        st.wB += FLARE * Math.cos(dx / ARCH_R * Math.PI / 2);
+      }
+    }
+    out.push(st);
   }
   return out;
 }
@@ -7282,8 +7319,8 @@ function halfRing(st) {
   return { pts, vs }; // 35 points per half
 }
 
-function buildBodyGeometry() {
-  const stations = smoothStations(3);
+function buildBodyGeometry(make) {
+  const stations = smoothStations(make);
   const rings = stations.map(st => {
     const { pts, vs } = halfRing(st);
     const ring = [], rv = [];
@@ -7322,7 +7359,7 @@ function buildBodyGeometry() {
   return g;
 }
 
-let _bodyGeo = null;
+const _bodyGeos = {};
 
 // ---------------------------------------------------------------------------
 // Livery painting. Texture X = tail→nose, Y = around the ring (0 = underbody
@@ -7337,47 +7374,98 @@ function paintLivery(def) {
 
   const sideBands = [[Yr(0.055), Yr(0.30)], [Yr(0.70), Yr(0.945)]];
 
-  // paint scheme per style, drawn on both side bands + roof/hood accents
-  for (const [y0, y1] of sideBands) {
-    const h = y1 - y0;
+  // paint scheme per style: side bands (clipped) + roof/hood zone
+  const rngDots = mulberry32(def.num * 7 + 3);
+  const SIDE = {
+    rainbow() {
+      const cols = ['#e8342a', '#f26f0d', '#ffd214', '#2fa84f', '#46b5ff'];
+      cols.forEach((c, i) => {
+        ctx.fillStyle = c;
+        const x = X(-0.55) - i * 60;
+        ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x + 46, y0); ctx.lineTo(x - 104, y1); ctx.lineTo(x - 150, y1); ctx.closePath(); ctx.fill();
+      });
+    },
+    intimidator() {
+      ctx.fillStyle = S; ctx.fillRect(0, y0 + h * 0.64, 1024, h * 0.36);
+      ctx.fillStyle = '#e8342a'; ctx.fillRect(0, y0 + h * 0.615, 1024, h * 0.025);
+    },
+    swoosh() {
+      ctx.fillStyle = S;
+      ctx.beginPath(); ctx.moveTo(0, y0 + h * 0.64);
+      ctx.bezierCurveTo(X(-1.2), y0 + h * 0.15, X(0.4), y1 + h * 0.15, 1024, y0 + h * 0.56);
+      ctx.lineTo(1024, y1); ctx.lineTo(0, y1); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#8fd0ff'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(0, y0 + h * 0.62);
+      ctx.bezierCurveTo(X(-1.2), y0 + h * 0.13, X(0.4), y1 + h * 0.13, 1024, y0 + h * 0.54); ctx.stroke();
+    },
+    split() {
+      ctx.fillStyle = S;
+      ctx.beginPath(); ctx.moveTo(X(-0.55), y0); ctx.lineTo(0, y0); ctx.lineTo(0, y1); ctx.lineTo(X(-0.95), y1); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = A;
+      ctx.beginPath(); ctx.moveTo(X(-0.55), y0); ctx.lineTo(X(-0.47), y0); ctx.lineTo(X(-0.87), y1); ctx.lineTo(X(-0.95), y1); ctx.closePath(); ctx.fill();
+    },
+    petty() {
+      ctx.fillStyle = S;
+      ctx.beginPath(); ctx.moveTo(X(0.85), y0); ctx.lineTo(1024, y0); ctx.lineTo(1024, y1); ctx.lineTo(X(0.55), y1); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = A; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(X(0.85), y0); ctx.lineTo(X(0.55), y1); ctx.stroke();
+    },
+    candy() {
+      const cols = ['#e8342a', '#2fa84f', '#1e60c4', '#f26f0d', '#6b3a1e', '#ffffff'];
+      for (let i = 0; i < 30; i++) {
+        ctx.fillStyle = cols[i % cols.length];
+        ctx.beginPath(); ctx.arc(X(-2.45 + rngDots() * 1.7), y0 + h * (0.12 + rngDots() * 0.8), 8 + rngDots() * 11, 0, TAU); ctx.fill();
+      }
+      for (let i = 0; i < 16; i++) {
+        ctx.fillStyle = cols[i % cols.length];
+        ctx.beginPath(); ctx.arc(X(1.25 + rngDots() * 1.25), y0 + h * (0.2 + rngDots() * 0.7), 7 + rngDots() * 9, 0, TAU); ctx.fill();
+      }
+    },
+    napa() {
+      ctx.fillStyle = S; ctx.fillRect(0, y0 + h * 0.74, 1024, h * 0.26);
+      ctx.beginPath(); ctx.moveTo(X(1.55), y0); ctx.lineTo(1024, y0); ctx.lineTo(1024, y1); ctx.lineTo(X(1.25), y1); ctx.closePath(); ctx.fill();
+    },
+    shell() {
+      ctx.fillStyle = S;
+      ctx.beginPath(); ctx.moveTo(0, y0 + h * 0.58); ctx.lineTo(X(1.9), y0 + h * 0.70); ctx.lineTo(1024, y0 + h * 0.62);
+      ctx.lineTo(1024, y1); ctx.lineTo(0, y1); ctx.closePath(); ctx.fill();
+    },
+    amp() {
+      ctx.fillStyle = S;
+      ctx.beginPath(); ctx.moveTo(0, y0 + h * 0.5); ctx.lineTo(1024, y0 + h * 0.66); ctx.lineTo(1024, y1); ctx.lineTo(0, y1); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#0a0a0a';
+      ctx.beginPath(); ctx.moveTo(0, y0 + h * 0.5); ctx.lineTo(1024, y0 + h * 0.66); ctx.lineTo(1024, y0 + h * 0.69); ctx.lineTo(0, y0 + h * 0.53); ctx.closePath(); ctx.fill();
+    },
+    depot() {
+      ctx.fillStyle = S;
+      ctx.beginPath(); ctx.moveTo(X(-0.95), y0 + h * 0.06); ctx.lineTo(X(0.6), y0 + h * 0.06); ctx.lineTo(X(0.4), y0 + h * 0.94); ctx.lineTo(X(-1.15), y0 + h * 0.94); ctx.closePath(); ctx.fill();
+    },
+  };
+  let y0 = 0, y1 = 0, h = 0;
+  for (const band of sideBands) {
+    [y0, y1] = band; h = y1 - y0;
     ctx.save();
     ctx.beginPath(); ctx.rect(0, y0, 1024, h); ctx.clip();
-    if (def.style === 'slash') {
-      ctx.fillStyle = S;
-      ctx.beginPath();
-      ctx.moveTo(X(-0.1), y0); ctx.lineTo(X(1.15), y0); ctx.lineTo(X(0.05), y1); ctx.lineTo(X(-1.2), y1);
-      ctx.closePath(); ctx.fill();
-      ctx.fillStyle = A;
-      ctx.beginPath();
-      ctx.moveTo(X(1.3), y0); ctx.lineTo(X(1.62), y0); ctx.lineTo(X(0.52), y1); ctx.lineTo(X(0.2), y1);
-      ctx.closePath(); ctx.fill();
-    } else if (def.style === 'wave') {
-      ctx.fillStyle = S;
-      ctx.beginPath();
-      ctx.moveTo(0, y0 + h * 0.55);
-      ctx.bezierCurveTo(X(-0.8), y0 + h * 0.1, X(0.6), y1 + h * 0.2, 1024, y0 + h * 0.62);
-      ctx.lineTo(1024, y1); ctx.lineTo(0, y1); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = A; ctx.lineWidth = 9;
-      ctx.beginPath();
-      ctx.moveTo(0, y0 + h * 0.52);
-      ctx.bezierCurveTo(X(-0.8), y0 + h * 0.07, X(0.6), y1 + h * 0.17, 1024, y0 + h * 0.59);
-      ctx.stroke();
-    } else if (def.style === 'block') {
-      ctx.fillStyle = S; ctx.fillRect(0, y0 + h * 0.55, 1024, h * 0.45);
-      ctx.fillStyle = A; ctx.fillRect(0, y0 + h * 0.50, 1024, h * 0.07);
-    } else { // stripes
-      ctx.fillStyle = S; ctx.fillRect(0, y0 + h * 0.80, 1024, h * 0.2);
-      ctx.fillStyle = A; ctx.fillRect(0, y0 + h * 0.74, 1024, h * 0.05);
-    }
+    (SIDE[def.style] || SIDE.napa)();
     ctx.restore();
   }
-  // roof / hood / deck accent stripes
-  if (def.style === 'stripes') {
-    ctx.fillStyle = S;
-    ctx.fillRect(0, Yr(0.435), 1024, Yr(0.13));
-    ctx.fillStyle = A;
-    ctx.fillRect(0, Yr(0.425), 1024, Yr(0.012)); ctx.fillRect(0, Yr(0.563), 1024, Yr(0.012));
-  }
+  // roof / hood zone
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, Yr(0.30), 1024, Yr(0.70) - Yr(0.30)); ctx.clip();
+  const TOP = {
+    rainbow() { y0 = Yr(0.30); y1 = Yr(0.70); h = y1 - y0; SIDE.rainbow(); },
+    petty() { ctx.fillStyle = S; ctx.fillRect(X(0.85), Yr(0.30), 1024, Yr(0.70) - Yr(0.30)); ctx.fillRect(X(-1.25), Yr(0.36), X(0.45) - X(-1.25), Yr(0.64) - Yr(0.36)); },
+    napa() { ctx.fillStyle = S; ctx.fillRect(X(1.25), Yr(0.30), 1024, Yr(0.70) - Yr(0.30)); },
+    split() { ctx.fillStyle = S; ctx.fillRect(0, Yr(0.30), X(-0.75), Yr(0.70) - Yr(0.30)); },
+    intimidator() { ctx.fillStyle = '#e8342a'; ctx.fillRect(0, Yr(0.30), 1024, 5); ctx.fillRect(0, Yr(0.70) - 5, 1024, 5); },
+    shell() { ctx.fillStyle = S; ctx.fillRect(0, Yr(0.46), 1024, Yr(0.54) - Yr(0.46)); },
+    swoosh() { ctx.fillStyle = S; ctx.fillRect(X(1.2), Yr(0.44), 1024, Yr(0.56) - Yr(0.44)); },
+    candy() { y0 = Yr(0.30); y1 = Yr(0.70); h = y1 - y0; SIDE.candy(); },
+    depot() { ctx.fillStyle = S; ctx.fillRect(X(1.25), Yr(0.40), X(2.3) - X(1.25), Yr(0.60) - Yr(0.40)); },
+    amp() {},
+  };
+  (TOP[def.style] || TOP.amp)();
+  ctx.restore();
 
   // rocker panels dark
   ctx.fillStyle = 'rgba(16,16,18,0.96)';
@@ -7390,13 +7478,12 @@ function paintLivery(def) {
   ctx.fillRect(X(-2.2), Yr(0.713), X(2.35) - X(-2.2), 3);
   ctx.globalAlpha = 1;
 
-  // wheel arches
-  ctx.fillStyle = '#0c0c0e';
+  // wheel-well shading on the fender lips (the openings are real geometry)
   for (const ax of [AXLE_F, AXLE_R]) {
     for (const yc of [Yr(0.046), Yr(0.954)]) {
-      ctx.beginPath();
-      ctx.ellipse(X(ax), yc, 74, 48, 0, 0, TAU);
-      ctx.fill();
+      const g = ctx.createRadialGradient(X(ax), yc, 46, X(ax), yc, 122);
+      g.addColorStop(0, 'rgba(0,0,0,0.45)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(X(ax) - 124, yc - 124, 248, 248);
     }
   }
 
@@ -7458,22 +7545,36 @@ function paintLivery(def) {
     ctx.beginPath(); ctx.moveTo(X(px), Yr(0.05)); ctx.lineTo(X(px), Yr(0.95)); ctx.stroke();
   }
 
+  // interior seen through the glass: seat, dash, driver's helmet
+  const helm = def.secondary === '#ffffff' || def.secondary === '#f2f4f8' ? def.primary : def.secondary;
+  ctx.fillStyle = 'rgba(12,14,18,0.55)';
+  ctx.fillRect(X(-1.05), Yr(0.618), X(0.50) - X(-1.05), Yr(0.702) - Yr(0.618));
+  ctx.fillStyle = 'rgba(22,24,30,0.75)';
+  ctx.fillRect(X(-0.62), Yr(0.622), X(-0.30) - X(-0.62), Yr(0.698) - Yr(0.622));
+  ctx.fillStyle = helm; ctx.beginPath(); ctx.arc(X(-0.05), Yr(0.66), 26, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(8,8,12,0.92)'; ctx.fillRect(X(-0.05) + 6, Yr(0.66) - 10, 14, 20);
+  ctx.fillStyle = helm; ctx.beginPath(); ctx.arc(X(0.62), Yr(0.585), 24, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(8,8,12,0.92)'; ctx.fillRect(X(0.62) + 8, Yr(0.585) - 9, 12, 18);
+  ctx.fillStyle = 'rgba(30,32,38,0.7)'; ctx.fillRect(X(0.45), Yr(0.31), X(0.49) - X(0.45), Yr(0.69) - Yr(0.31));
+
   // numbers. Top-surface text needs a reflection (not just rotation) to read
   // correctly from outside the car — `flip` mirrors across the baseline.
+  const numStroke = def.numStroke || (A === '#ffffff' ? '#0e0e12' : '#ffffff');
   const drawNum = (x, y, size, ang, flip = false) => {
     ctx.save();
     ctx.translate(x, y); ctx.rotate(ang);
     if (flip) ctx.scale(1, -1);
     ctx.font = `900 italic ${size}px "Arial Black", Arial`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = size * 0.11; ctx.strokeStyle = A === '#ffffff' ? '#0e0e12' : '#ffffff';
-    ctx.strokeText(def.num, 0, 0);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = size * 0.20; ctx.strokeStyle = 'rgba(10,10,14,0.8)'; ctx.strokeText(def.num, 3, 4);
+    ctx.lineWidth = size * 0.15; ctx.strokeStyle = numStroke; ctx.strokeText(def.num, 0, 0);
     ctx.fillStyle = A;
     ctx.fillText(def.num, 0, 0);
     ctx.restore();
   };
-  drawNum(X(-0.18), Yr(0.175), 140, Math.PI / 2);           // right door
-  drawNum(X(-0.18), Yr(0.825), 140, -Math.PI / 2);          // left door
+  drawNum(X(-0.18), Yr(0.178), 150, Math.PI / 2);           // right door
+  drawNum(X(-0.18), Yr(0.822), 150, -Math.PI / 2);          // left door
   drawNum(X(-0.62), Yr(0.5), 150, 0, true);                 // roof (reads from the right)
   // small nose / tail numbers
   drawNum(X(2.30), Yr(0.28), 44, Math.PI / 2, true);
@@ -7617,41 +7718,61 @@ function buildWheel(defAccent) {
 function noseDecal(def) {
   const { cv, ctx } = makeCanvas(512, 128);
   ctx.clearRect(0, 0, 512, 128);
-  // grille slot
+  const make = def.make;
+  // grille
   ctx.fillStyle = 'rgba(8,8,10,0.94)';
-  ctx.beginPath(); ctx.roundRect(96, 78, 320, 34, 10); ctx.fill();
+  ctx.beginPath();
+  if (make === 'COMET SS') ctx.roundRect(70, 66, 372, 50, 12);
+  else if (make === 'STALLION V8') { ctx.roundRect(120, 82, 272, 32, 8); ctx.roundRect(150, 40, 212, 14, 6); }
+  else ctx.roundRect(96, 76, 320, 38, 10);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(110,114,124,0.6)'; ctx.lineWidth = 2;
+  for (let x = 110; x < 410; x += 18) { ctx.beginPath(); ctx.moveTo(x, 78); ctx.lineTo(x + 8, 112); ctx.stroke(); }
   // headlight decals
   for (const [x, flip] of [[70, 1], [442, -1]]) {
     ctx.save(); ctx.translate(x, 40); ctx.scale(flip, 1);
     const grd = ctx.createLinearGradient(-52, 0, 60, 0);
-    grd.addColorStop(0, '#e9eef6'); grd.addColorStop(0.7, '#c9d4e4'); grd.addColorStop(1, '#8593ab');
+    grd.addColorStop(0, '#eaf0f8'); grd.addColorStop(0.7, '#c3cfdf'); grd.addColorStop(1, '#7f8ea6');
     ctx.fillStyle = grd;
-    ctx.beginPath(); ctx.moveTo(-56, -18); ctx.lineTo(58, -26); ctx.lineTo(46, 22); ctx.lineTo(-56, 16); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.beginPath(); ctx.ellipse(-20, -2, 16, 12, 0, 0, TAU); ctx.fill();
-    ctx.strokeStyle = 'rgba(10,10,14,0.8)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath();
+    if (make === 'STALLION V8') { ctx.moveTo(-56, -8); ctx.lineTo(64, -16); ctx.lineTo(58, 8); ctx.lineTo(-56, 10); }
+    else if (make === 'COMET SS') { ctx.moveTo(-56, -20); ctx.quadraticCurveTo(30, -30, 66, -6); ctx.lineTo(40, 20); ctx.lineTo(-56, 14); }
+    else { ctx.moveTo(-56, -18); ctx.lineTo(58, -28); ctx.lineTo(48, 20); ctx.lineTo(-56, 16); }
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(10,10,14,0.85)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.beginPath(); ctx.ellipse(-22, -2, 15, 10, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.beginPath(); ctx.ellipse(18, -4, 11, 8, 0, 0, TAU); ctx.fill();
     ctx.restore();
   }
   ctx.fillStyle = '#f2f4f8'; ctx.font = '900 italic 30px Arial'; ctx.textAlign = 'center';
-  ctx.fillText(String(def.num), 256, 52);
+  ctx.fillText(String(def.num), 256, 30);
   return canvasTex(cv);
 }
 
 function tailDecal(def) {
   const { cv, ctx } = makeCanvas(512, 128);
   ctx.clearRect(0, 0, 512, 128);
-  for (const x of [26, 396]) {
-    const grd = ctx.createLinearGradient(x, 0, x + 90, 0);
-    grd.addColorStop(0, '#5f0a10'); grd.addColorStop(0.5, '#c81420'); grd.addColorStop(1, '#5f0a10');
+  const make = def.make;
+  const lamp = (x, y, w, hh, r) => {
+    const grd = ctx.createLinearGradient(x, 0, x + w, 0);
+    grd.addColorStop(0, '#5f0a10'); grd.addColorStop(0.5, '#d21622'); grd.addColorStop(1, '#5f0a10');
     ctx.fillStyle = grd;
-    ctx.beginPath(); ctx.roundRect(x, 24, 90, 34, 8); ctx.fill();
-    ctx.fillStyle = 'rgba(255,180,180,0.5)';
-    ctx.fillRect(x + 8, 30, 74, 6);
+    ctx.beginPath(); ctx.roundRect(x, y, w, hh, r); ctx.fill();
+    ctx.fillStyle = 'rgba(255,190,190,0.5)'; ctx.fillRect(x + 6, y + 5, w - 12, Math.max(4, hh * 0.18));
+  };
+  if (make === 'FALCON GT') { // tri-bar
+    for (const base of [22, 398]) for (let i = 0; i < 3; i++) lamp(base + i * 32, 22, 24, 40, 5);
+  } else if (make === 'STALLION V8') { // quad
+    for (const base of [22, 396]) { lamp(base, 22, 44, 34, 8); lamp(base + 50, 22, 44, 34, 8); }
+  } else { // full-width bar
+    lamp(20, 26, 472, 22, 8);
   }
-  ctx.fillStyle = '#f2f4f8'; ctx.font = '900 italic 42px Arial'; ctx.textAlign = 'center';
-  ctx.fillText(def.make, 256, 56);
-  ctx.font = '700 24px Arial'; ctx.fillStyle = '#d0d5de';
-  ctx.fillText(def.team.toUpperCase(), 256, 96);
+  ctx.fillStyle = '#f2f4f8'; ctx.font = '900 italic 40px Arial'; ctx.textAlign = 'center';
+  ctx.fillText(def.make, 256, 82);
+  ctx.font = '700 22px Arial'; ctx.fillStyle = '#d0d5de';
+  ctx.fillText(def.team.toUpperCase(), 256, 112);
   return canvasTex(cv);
 }
 
@@ -7671,7 +7792,7 @@ function contactShadowTex() {
 }
 
 function buildCar(def) {
-  if (!_bodyGeo) _bodyGeo = buildBodyGeometry();
+  const geo = _bodyGeos[def.make] || (_bodyGeos[def.make] = buildBodyGeometry(def.make));
   const group = new THREE.Group();
 
   const bodyMat = new THREE.MeshPhysicalMaterial({
@@ -7683,7 +7804,7 @@ function buildCar(def) {
     clearcoatRoughness: 0.10,
     envMapIntensity: 1.15,
   });
-  const body = new THREE.Mesh(_bodyGeo, bodyMat);
+  const body = new THREE.Mesh(geo, bodyMat);
   body.castShadow = true;
   body.receiveShadow = false;
   group.add(body);
@@ -7728,6 +7849,35 @@ function buildCar(def) {
   tailM.position.set(-2.655, 0.62, 0);
   tailM.rotation.y = -Math.PI / 2; tailM.rotation.x = 0.1;
   group.add(tailM);
+
+  // inner fender walls: the dark surface seen behind each tire
+  for (const ax of [AXLE_F, AXLE_R]) for (const z of [-0.66, 0.66]) {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.50, 0.02), darkMat);
+    wall.position.set(ax, 0.36, z);
+    group.add(wall);
+  }
+
+  // roof rails, roof camera pod, hood pins, diffuser strakes
+  for (const z of [-0.46, 0.46]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.02, 0.035), darkMat);
+    rail.position.set(-0.35, 1.345, z);
+    group.add(rail);
+  }
+  const pod = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.10), darkMat);
+  pod.position.set(-1.05, 1.31, 0);
+  group.add(pod);
+  const pinMat = new THREE.MeshStandardMaterial({ color: 0xb8bcc4, roughness: 0.3, metalness: 0.9 });
+  for (const [x, z] of [[1.95, -0.55], [1.95, 0.55], [1.15, -0.62], [1.15, 0.62]]) {
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.02, 8), pinMat);
+    const st = STATIONS.reduce((a, b) => Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a);
+    pin.position.set(x, st.yT + 0.005, z);
+    group.add(pin);
+  }
+  for (const z of [-0.5, 0, 0.5]) {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.09, 0.012), darkMat);
+    fin.position.set(-2.35, 0.19, z);
+    group.add(fin);
+  }
 
   // mirror + antenna + exhaust
   const mir = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, 0.20), darkMat);
