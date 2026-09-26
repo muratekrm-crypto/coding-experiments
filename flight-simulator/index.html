@@ -1603,7 +1603,7 @@ const cabinLight=new THREE.PointLight(0xfff0d0,0,70,1.6); scene.add(cabinLight);
 function stepModelAnims(dt){
   if(planeMesh&&planeMesh.userData.mixer) planeMesh.userData.mixer.update(dt*(.25+P.throttle*2.2));
   for(const p of parked) if(p.userData.mixer) p.userData.mixer.update(dt*.15);
-  const t=performance.now()/1000, night=env.night, k=1+2.2*night;
+  const t=performance.now()/1000, night=env.night, k=1+1.1*night;
   const beaconOn=(t%1.1)<.12, strobeOn=((t%1.5)<.05)||((t%1.5)>.17&&(t%1.5)<.22);
   for(const g of [planeMesh,...parked]){ const L=g&&g.userData.lights; if(!L)continue;
     for(const s of L.nav){ s.scale.set(s.userData.base*k,s.userData.base*k,1); s.material.opacity=.55+.45*night; }
