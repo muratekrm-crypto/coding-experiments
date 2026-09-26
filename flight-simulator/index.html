@@ -910,9 +910,10 @@ function loftWing(root,tip,halfspan,sweep,thickR,mat,dihedral=0,single=false,cho
 }
 function glassMat(){ return new THREE.MeshStandardMaterial({color:0x0e161d,roughness:.06,metalness:.9,envMapIntensity:1.2}); }
 function paint(color,rough=.4,metal=.2){ return new THREE.MeshPhysicalMaterial({color,roughness:rough,metalness:metal,clearcoat:.6,clearcoatRoughness:.25,envMapIntensity:.7}); }
-function skinMat(map,rough=.36,metal=.2,nrm=null){ return new THREE.MeshPhysicalMaterial({map,normalMap:nrm,normalScale:new THREE.Vector2(.55,.55),roughness:rough,metalness:metal,clearcoat:.6,clearcoatRoughness:.25,envMapIntensity:.7}); }
+function skinMat(map,rough=.36,metal=.2,nrm=null,coat=.6){ return new THREE.MeshPhysicalMaterial({map,normalMap:nrm,normalScale:new THREE.Vector2(.55,.55),roughness:rough,metalness:metal,clearcoat:coat,clearcoatRoughness:.25,envMapIntensity:.7}); }
 function hull(cfg,rough=.36,metal=.2){ return skinMat(skinTex(cfg),rough,metal,skinNormal(cfg)); }
-function wingMat(base,walkway,rough=.4,metal=.2){ return skinMat(wingTex(base,walkway),rough,metal,TEX.wingN); }
+/* wings face the zenith: less clearcoat and metalness so they keep their paint colour instead of mirroring the bright sky */
+function wingMat(base,walkway,rough=.5,metal=.06){ return skinMat(wingTex(base,walkway),Math.max(rough,.45),Math.min(metal,.08),TEX.wingN,.28); }
 function at(o,x,y,z){ o.position.set(x,y,z); return o; }
 function gearGroup(g){ if(!g.userData.gear){ g.userData.gear=new THREE.Group(); g.add(g.userData.gear); } return g.userData.gear; }
 function wheelAt(x,y,z,r,g,fixed=false){
