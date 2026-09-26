@@ -18,9 +18,13 @@ First World War **month by month**, from the assassination at Sarajevo
 ## Features
 
 - **GW Cinema — an animated short for every month.** A ▶ play button beneath each
-  month opens a letterboxed, film-grain player in a dark-deco style inspired by
-  the classic *Batman* animated series: black silhouettes against blood-red and
-  midnight-blue skies, searchlights, rain and snow, slow camera pans. Dialogue
+  month opens a letterboxed player styled after a study of twenty benchmark
+  WWI works (see `docs/animation-style-notes.md` — from Winsor McCay's
+  *The Sinking of the Lusitania*, 1918, to *Valiant Hearts*, *11-11: Memories
+  Retold* and *Battlefield 1*): painterly turbulence-textured layers, five
+  parallax depth planes with haze veils, backlit rim-lit silhouettes, blooming
+  light sources, and silent-era artifacts — grain, hairline scratches, gate
+  weave, flicker and an iris-in on every shot. Dialogue
   is drawn from documents, memoirs and dispatches (Grey's "lamps", Enver Pasha's
   Sarıkamış proclamation, Mustafa Kemal's 57th Regiment order, the Zimmermann
   telegram, Haig's "backs to the wall", Mudros Article 7…); subtitles follow the
