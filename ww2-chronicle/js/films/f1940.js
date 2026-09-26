@@ -158,7 +158,7 @@ F["1940-12"] = { shots: [
           [.55, { en: "38,000 prisoners in three days — more than the attackers themselves number.", tr: "Üç günde 38.000 esir — saldıranların kendi sayısından fazla." }]] },
   { s: "noir", d: 7, p: { desk: 1 },
     sub: [[.08, { en: "Berlin, 18 December. Directive No. 21 is signed: Case BARBAROSSA —", tr: "Berlin, 18 Aralık. 21 No'lu Direktif imzalanıyor: BARBAROSSA Planı —" }],
-          [.5, { en: "“to crush Soviet Russia in a quick campaign.”", tr: "“Sovyet Rusya'yı hızlı bir seferle ezmek.”" }]] },
+          [.5, { en: "DIRECTIVE No. 21: “to crush Soviet Russia in a quick campaign.”", tr: "DİREKTİF No. 21: “Sovyet Rusya'yı hızlı bir seferle ezmek.”" }]] },
   { s: "city", d: 7, p: { burn: 1, searchlights: 1, planes: 4 },
     sub: [[.08, { en: "29 December: fire rains on the City of London at low tide.", tr: "29 Aralık: Cezir saatinde Londra'nın merkezine ateş yağıyor." }],
           [.55, { en: "In the morning, the dome of St Paul's still rides above the smoke.", tr: "Sabah olduğunda St Paul'ün kubbesi hâlâ dumanların üzerinde yükseliyor." }]] }

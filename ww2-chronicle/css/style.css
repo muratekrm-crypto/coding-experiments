@@ -629,6 +629,14 @@ html.cinema-lock, html.cinema-lock body{ overflow:hidden; }
   pointer-events:none;
   min-height:1.5em;
 }
+.cinema-who{
+  display:block;
+  font-style:normal; font-variant:small-caps;
+  font-size:.72em; letter-spacing:.18em;
+  color:#c9a96b;
+  margin-bottom:.12em;
+}
+.cinema-line{ display:block; }
 .cinema-replay{
   position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
   display:none;

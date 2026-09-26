@@ -2397,6 +2397,24 @@
     });
   }
 
+  /* A leading all-caps "SPEAKER:" in a subtitle becomes a styled name label.
+     The first word before the colon must be uppercase (Turkish letters included,
+     "Mc" tolerated) so timestamps ("17:00") and ordinary sentences never split. */
+  function splitWho(txt) {
+    var ci = txt.indexOf(':');
+    if (ci < 2 || ci > 44) return null;
+    var head = txt.slice(0, ci), rest = txt.slice(ci + 1).replace(/^\s+/, '');
+    if (!rest || /[“”"]/.test(head)) return null;
+    if (!/[A-ZÇĞİÖŞÜÂÎÛ]/.test(head)) return null;
+    if (/[a-zçğıöşüâîû]/.test(head)) {          /* mixed case: first word must be caps */
+      var fw = head.split(/[\s,]+/)[0];
+      if (fw.length < 2) return null;
+      if (!/^[A-Z0-9ÇĞİÖŞÜÂÎÛc.'’\-]+$/.test(fw)) return null;
+      if (!/[A-ZÇĞİÖŞÜÂÎÛ]/.test(fw)) return null;
+    }
+    return { who: head, text: rest };
+  }
+
   function compile(film, lang) {
     var shots = [], at = 0;
     var list = film.shots.slice();
@@ -2406,7 +2424,9 @@
       if (sh.t) p._text = tx(sh.t, lang);
       if (sh.st) p._sub = tx(sh.st, lang);
       var subs = (sh.sub || []).map(function (s, i, arr) {
-        return { start: s[0], end: (arr[i + 1] ? arr[i + 1][0] : 1.02), text: tx(s[1], lang) };
+        var raw = tx(s[1], lang), sp = splitWho(raw);
+        return { start: s[0], end: (arr[i + 1] ? arr[i + 1][0] : 1.02),
+                 text: sp ? sp.text : raw, who: sp ? sp.who : '' };
       });
       var R = makeR(seedFrom((film.key || '') + sh.s + idx));
       /* per-shot camera: push-in or lateral pan, gentler on cards/maps */
@@ -2475,10 +2495,16 @@
     }
     ctx.restore();
     filmPost(ctx, st.t, cur.at, cur.at + cur.d, idx === 0, idx === shots.length - 1, st.dur);
-    var subText = '';
+    var subText = '', subWho = '';
     for (var s2 = 0; s2 < cur.subs.length; s2++)
-      if (tt >= cur.subs[s2].start && tt < cur.subs[s2].end) subText = cur.subs[s2].text;
-    if (subText !== st.lastSub) { ui.subs.textContent = subText; st.lastSub = subText; }
+      if (tt >= cur.subs[s2].start && tt < cur.subs[s2].end) { subText = cur.subs[s2].text; subWho = cur.subs[s2].who || ''; }
+    var subKey = subWho + '\u0001' + subText;
+    if (subKey !== st.lastSub) {
+      st.lastSub = subKey;
+      ui.subs.textContent = '';
+      if (subWho) { var whoEl = document.createElement('span'); whoEl.className = 'cinema-who'; whoEl.textContent = subWho; ui.subs.appendChild(whoEl); }
+      if (subText) { var lineEl = document.createElement('span'); lineEl.className = 'cinema-line'; lineEl.textContent = subText; ui.subs.appendChild(lineEl); }
+    }
     ui.prog.style.width = (st.t / st.dur * 100).toFixed(2) + '%';
   }
 
