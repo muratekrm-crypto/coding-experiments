@@ -82,6 +82,8 @@
           background:var(--amber);color:#1a1206;border:none;border-radius:10px;
           font:700 15px var(--mono);letter-spacing:.12em}
   #hangarkeys{position:fixed;bottom:118px;left:26px;font-size:11px;color:rgba(234,246,239,.5)}
+  #modelnote{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;font-size:12px;letter-spacing:.22em;color:rgba(234,246,239,.75);
+             background:rgba(6,10,14,.55);padding:10px 16px;border:1px solid rgba(234,246,239,.18);border-radius:4px}
 
   /* ---------- help ---------- */
   #help{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
@@ -140,6 +142,7 @@
     structure and avionics. The airframe stays stock.</div>
   </div>
   <button id="flybtn">FLY &nbsp;&#9656;&nbsp; ENTER</button>
+  <div id="modelnote">LOADING 3D MODEL&hellip;</div>
   <div id="hangarkeys">&larr;&rarr; aircraft &middot; 1&ndash;8 upgrade (shift to downgrade) &middot; T/Y time of day &middot; ENTER fly</div>
 </div>
 
@@ -485,6 +488,8 @@ const TEX={};
       gr.addColorStop(0,`rgba(255,255,255,${a})`); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(0,0,w,h); };
     blob(w*.3,h*.62,46,.85); blob(w*.52,h*.46,58,.9); blob(w*.72,h*.6,42,.8); blob(w*.42,h*.68,36,.7); blob(w*.62,h*.72,30,.65); blob(w*.85,h*.68,24,.5); });
   TEX.puff=canvasTex(64,64,(g,w,h)=>{ const gr=g.createRadialGradient(w/2,h/2,2,w/2,h/2,w/2); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(0,0,w,h); });
+  /* aircraft lights: a hard bright core with a short halo, so they read as lamps rather than fog puffs */
+  TEX.lamp=canvasTex(64,64,(g,w,h)=>{ const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.16,'rgba(255,255,255,1)'); gr.addColorStop(.32,'rgba(255,255,255,.35)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(0,0,w,h); });
 }
 { /* one city block tile: streets around a block, sidewalks, lane dashes, crosswalks */
   TEX.block=canvasTex(1024,1024,(g,w,h)=>{
@@ -905,7 +910,9 @@ function loftWing(root,tip,halfspan,sweep,thickR,mat,dihedral=0,single=false,cho
 }
 function glassMat(){ return new THREE.MeshStandardMaterial({color:0x0e161d,roughness:.06,metalness:.9,envMapIntensity:1.2}); }
 function paint(color,rough=.4,metal=.2){ return new THREE.MeshPhysicalMaterial({color,roughness:rough,metalness:metal,clearcoat:.6,clearcoatRoughness:.25,envMapIntensity:.7}); }
-function skinMat(map,rough=.36,metal=.2){ return new THREE.MeshPhysicalMaterial({map,roughness:rough,metalness:metal,clearcoat:.6,clearcoatRoughness:.25,envMapIntensity:.7}); }
+function skinMat(map,rough=.36,metal=.2,nrm=null){ return new THREE.MeshPhysicalMaterial({map,normalMap:nrm,normalScale:new THREE.Vector2(.55,.55),roughness:rough,metalness:metal,clearcoat:.6,clearcoatRoughness:.25,envMapIntensity:.7}); }
+function hull(cfg,rough=.36,metal=.2){ return skinMat(skinTex(cfg),rough,metal,skinNormal(cfg)); }
+function wingMat(base,walkway,rough=.4,metal=.2){ return skinMat(wingTex(base,walkway),rough,metal,TEX.wingN); }
 function at(o,x,y,z){ o.position.set(x,y,z); return o; }
 function gearGroup(g){ if(!g.userData.gear){ g.userData.gear=new THREE.Group(); g.add(g.userData.gear); } return g.userData.gear; }
 function wheelAt(x,y,z,r,g,fixed=false){
@@ -962,22 +969,55 @@ function skinTex(cfg){
       g.fillStyle=col; g.font=`bold ${size/len*h}px system-ui,sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,0,0); g.restore(); };
     if(cfg.title){ text(cfg.titleX,RIGHT+ang(cfg.titleUp),cfg.title,cfg.titleSize,cfg.titleCol,'right'); text(cfg.titleX,LEFT-ang(cfg.titleUp),cfg.title,cfg.titleSize,cfg.titleCol,'left'); }
     if(cfg.reg){ text(cfg.regX,RIGHT-ang(cfg.regDown),cfg.reg,cfg.regSize,'#2a2f36','right'); text(cfg.regX,LEFT+ang(cfg.regDown),cfg.reg,cfg.regSize,'#2a2f36','left'); }
-    const gr=g.createLinearGradient(0,X(len*.985),0,X(len*.9)); gr.addColorStop(0,'rgba(40,40,44,.45)'); gr.addColorStop(1,'rgba(40,40,44,0)');
+    for(const e of (cfg.emblems||[])) for(const a of [RIGHT+ang(e.up||0),LEFT-ang(e.up||0)]){
+      const cx=A(a)*w, cy=X(e.x), rr=e.r/circ*w;
+      for(let k=0;k<e.rings.length;k++){ g.fillStyle=e.rings[k]; g.beginPath(); g.ellipse(cx,cy,rr*(1-k/e.rings.length),rr*(1-k/e.rings.length)*(circ/len)*(h/w),0,0,TAU); g.fill(); } }
+    for(const st of (cfg.stains||[])){ const gr=g.createLinearGradient(0,X(st[1]),0,X(st[0])); gr.addColorStop(0,'rgba(30,30,32,.5)'); gr.addColorStop(1,'rgba(30,30,32,0)');
+      g.fillStyle=gr; g.fillRect(A(st[2])*w-st[3]/circ*w/2,X(st[1]),st[3]/circ*w,X(st[0])-X(st[1])); }
+    const gr=g.createLinearGradient(0,X(len*.985),0,X(len*.9)); gr.addColorStop(0,cfg.noTailStain?'rgba(0,0,0,0)':'rgba(40,40,44,.45)'); gr.addColorStop(1,'rgba(40,40,44,0)');
     g.fillStyle=gr; g.fillRect(0,X(len*.985),w,X(len*.9)-X(len*.985));
   },1,1);
 }
-function finTex(base,emblem){ return canvasTex(512,512,(g,w,h)=>{ g.fillStyle=base; g.fillRect(0,0,w,h);
+function skinNormal(cfg){
+  /* panel seams, rivet rows, recessed windows and door outlines as a height map → normal map (same layout as skinTex) */
+  const {len,r}=cfg, circ=TAU*r, w=512, h=1024;
+  const hc=document.createElement('canvas'); hc.width=w; hc.height=h; const g=hc.getContext('2d');
+  const X=x=>(1-x/len)*h, A=a=>((a%1)+1)%1;
+  g.fillStyle='#808080'; g.fillRect(0,0,w,h);
+  g.fillStyle='#5c5c5c'; for(let x=len*.08;x<len*.96;x+=cfg.seam) g.fillRect(0,X(x)-1,w,2.2);
+  for(const a of [.12,.38,.62,.88]) g.fillRect(a*w-1,0,2.2,h);
+  g.fillStyle='#a2a2a2'; for(let x=len*.08;x<len*.96;x+=cfg.seam) for(let px=2;px<w;px+=5) g.fillRect(px,X(x)+3,1.6,1.6);
+  const W=cfg.windows;
+  if(W){ g.fillStyle='#525252'; for(let i=0;i<W.n;i++){ const x=W.x0+(W.x1-W.x0)*i/(W.n-1);
+    for(const a of [.25+W.up/circ,.75-W.up/circ]){ const cw=W.w/circ*w, ch=W.h/len*h; g.fillRect(A(a)*w-cw/2,X(x)-ch/2,cw,ch); } } }
+  g.strokeStyle='#585858'; g.lineWidth=2.2;
+  for(const x of (cfg.doors||[])) for(const a of [.25,.75]){ const cw=cfg.doorW/circ*w, ch=cfg.doorH/len*h; g.strokeRect(A(a)*w-cw/2,X(x)-ch/2,cw,ch); }
+  return normalFrom(hc,1.7);
+}
+function wingNormal(){
+  const S=1024, hc=document.createElement('canvas'); hc.width=S; hc.height=S; const g=hc.getContext('2d');
+  g.fillStyle='#808080'; g.fillRect(0,0,S,S);
+  g.fillStyle='#606060'; for(const u of [.3,.72]) g.fillRect(u*S-1.5,0,3.2,S);
+  for(let v=.1;v<1;v+=.1) g.fillRect(0,v*S-1.5,S,3);
+  g.fillStyle='#727272'; g.fillRect(.72*S,0,S*.28,S);
+  g.fillStyle='#9c9c9c'; for(let v=.1;v<1;v+=.1) for(let px=3;px<S;px+=10) g.fillRect(px,v*S+5,2.2,2.2);
+  return normalFrom(hc,1.5);
+}
+TEX.wingN=wingNormal();
+function finTex(base,emblem){ return canvasTex(1024,1024,(g,w,h)=>{ g.fillStyle=base; g.fillRect(0,0,w,h);
   g.fillStyle=emblem; g.beginPath(); g.arc(w*.45,h*.55,w*.17,0,TAU); g.fill(); g.fillStyle=base; g.beginPath(); g.arc(w*.5,h*.55,w*.1,0,TAU); g.fill();
   g.fillStyle=emblem; g.fillRect(0,h*.05,w,h*.03); g.strokeStyle='rgba(0,0,0,.14)'; g.lineWidth=2; g.beginPath(); g.moveTo(w*.68,0); g.lineTo(w*.68,h); g.stroke(); },1,1); }
-function wingTex(base,walkway){ return canvasTex(512,512,(g,w,h)=>{ g.fillStyle=base; g.fillRect(0,0,w,h); shadeNoise(g,w,h,900,.05);
-  g.strokeStyle='rgba(0,0,0,.16)'; g.lineWidth=2; for(const u of [.3,.72]){ g.beginPath(); g.moveTo(u*w,0); g.lineTo(u*w,h); g.stroke(); }
+function wingTex(base,walkway){ return canvasTex(1024,1024,(g,w,h)=>{ g.fillStyle=base; g.fillRect(0,0,w,h); shadeNoise(g,w,h,1800,.05);
+  g.strokeStyle='rgba(0,0,0,.16)'; g.lineWidth=3; for(const u of [.3,.72]){ g.beginPath(); g.moveTo(u*w,0); g.lineTo(u*w,h); g.stroke(); }
   g.strokeStyle='rgba(0,0,0,.08)'; for(let v=.1;v<1;v+=.1){ g.beginPath(); g.moveTo(0,v*h); g.lineTo(w,v*h); g.stroke(); }
   g.fillStyle='rgba(0,0,0,.07)'; g.fillRect(w*.72,0,w*.28,h); if(walkway){ g.fillStyle='rgba(40,44,50,.55)'; g.fillRect(w*.05,0,w*.55,h*.14); } },1,1); }
 
 /* ---- builders: model space x right / y up / z forward; origin at the CG; wheels at -gearY ---- */
 function buildBushmaster(){
   const g=new THREE.Group(); g.userData.props=[];
-  const yel=paint(0xe8b92c,.45,.1), dark=paint(0x2b2e33,.5,.3), olive=paint(0x4e5a3a,.5,.2);
+  const yel=hull({len:8.6,r:.66,base:'#e8b92c',belly:'#b8901e',seam:.85,noTailStain:true,
+    stripes:[[.5,8.4,.25-.025,.022,'#2b2e33'],[.5,8.4,.75+.003,.022,'#2b2e33'],[0,1.3,.5-.09,.18,'#2b2e33']],
+    stains:[[1.1,2.4,.25-.09,.5],[1.1,2.4,.75+.09,.5]],reg:'N-BX1',regX:6.3,regDown:.25,regSize:.45}), dark=paint(0x2b2e33,.5,.3), olive=wingMat('#4e5a3a',false,.5,.2);
   g.add(lathe([[.03,4.3],[.5,3.4],[.66,1.8],[.62,.2],[.42,-1.8],[.16,-3.9],[.05,-4.3]],yel));
   const cowl=new THREE.Mesh(new THREE.CylinderGeometry(.55,.62,.8,18).rotateX(Math.PI/2),dark); cowl.position.set(0,0,3.9); g.add(cowl);
   const wing=loftWing(1.7,1.2,5.4,.15,.15,olive,.02); wing.position.set(0,.86,.8); g.add(wing);
@@ -992,8 +1032,11 @@ function buildBushmaster(){
 }
 function buildFalcon(){
   const g=new THREE.Group(); g.userData.props=[];
-  const green=paint(0x3e4c30,.45,.25), silver=paint(0xb9bcc0,.3,.8), dark=paint(0x24272b,.5,.4);
-  g.add(lathe([[.05,4.7],[.44,3.6],[.6,1.4],[.55,-.4],[.32,-2.6],[.1,-4.4],[.04,-4.7]],green));
+  const camo=hull({len:9.4,r:.6,base:'#3e4c30',belly:'#8a97a2',seam:.8,noTailStain:true,
+    stripes:[[7.2,8.0,0,1,'#d8b84a'],[7.25,7.95,0,1,'#d8b84a']],stains:[[1.0,2.6,.25+.06,.45],[1.0,2.6,.75-.06,.45]],
+    emblems:[{x:5.6,r:.42,up:.05,rings:['#243e6a','#f2f3f5','#c23b32']}],reg:'F7-118',regX:8.4,regDown:.15,regSize:.3},.45,.25);
+  const green=wingMat('#3e4c30',false,.45,.25), silver=paint(0xb9bcc0,.3,.8), dark=paint(0x24272b,.5,.4);
+  g.add(lathe([[.05,4.7],[.44,3.6],[.6,1.4],[.55,-.4],[.32,-2.6],[.1,-4.4],[.04,-4.7]],camo));
   const spine=new THREE.Mesh(new THREE.ConeGeometry(.32,2.4,12).rotateX(-Math.PI/2),green); spine.position.set(0,.34,-.9); g.add(spine);
   const wing=loftWing(2.3,.9,5.4,.6,.13,green,.07,false,s=>2.3*Math.sqrt(Math.max(.03,1-.94*s*s))); wing.position.set(0,-.12,.7); g.add(wing);
   const tail=loftWing(1.05,.5,1.9,.3,.11,green,0,false,s=>1.05*Math.sqrt(Math.max(.05,1-.92*s*s))); tail.position.set(0,.12,-3.9); g.add(tail);
@@ -1007,8 +1050,11 @@ function buildFalcon(){
 }
 function buildLancer(){
   const g=new THREE.Group(); g.userData.props=[];
-  const white=paint(0xf0efe9,.38,.15), blue=paint(0x1f4f80,.4,.2);
-  g.add(lathe([[.04,4.6],[.5,3.6],[.68,1.4],[.66,-.6],[.4,-2.8],[.12,-4.4],[.04,-4.6]],white));
+  const skin=hull({len:9.2,r:.68,base:'#f0efe9',belly:'#c9ccd1',seam:.9,noTailStain:true,
+    stripes:[[1.4,8.6,.25-.03,.03,'#1f4f80'],[1.4,8.6,.75,.03,'#1f4f80'],[1.4,8.6,.25-.036,.006,'#c9a24a'],[1.4,8.6,.75+.03,.006,'#c9a24a']],
+    windows:{n:3,x0:2.7,x1:4.7,up:.3,w:.34,h:.3},cockpit:[1.7],reg:'LT-58',regX:6.6,regDown:.3,regSize:.4});
+  const white=wingMat('#f0efe9',false,.38,.15), blue=paint(0x1f4f80,.4,.2);
+  g.add(lathe([[.04,4.6],[.5,3.6],[.68,1.4],[.66,-.6],[.4,-2.8],[.12,-4.4],[.04,-4.6]],skin));
   const wing=loftWing(2.0,1.0,5.8,.25,.13,white,.08); wing.position.set(0,-.35,.5); g.add(wing);
   for(const s of [1,-1]){ const nac=lathe([[.1,1.9],[.42,1.2],[.46,-.3],[.28,-1.6],[.1,-1.9]],white,20); nac.position.set(s*2.1,-.1,1.2); g.add(nac); propAt(3.1,1.0,3,g,.2,-.1,s*2.1); }
   g.add(at(loftWing(1.1,.6,2.1,.25,.1,white),0,.2,-3.9));
@@ -1020,8 +1066,9 @@ function buildLancer(){
 }
 function buildZephyr(){
   const g=new THREE.Group(); g.userData.props=[];
-  const white=paint(0xf4f5f6,.3,.15), red=paint(0xc23b32,.4,.2);
-  g.add(lathe([[.04,4.2],[.36,3.0],[.42,1.2],[.32,-.6],[.14,-2.8],[.06,-4.2]],white));
+  const skin=hull({len:8.4,r:.42,base:'#f4f5f6',belly:'#e1e4e8',seam:1.1,noTailStain:true,stripes:[[0,1.5,0,1,'#c23b32']],reg:'ZG-17',regX:5.6,regDown:.15,regSize:.32},.3,.15);
+  const white=wingMat('#f4f5f6',false,.3,.15), red=paint(0xc23b32,.4,.2);
+  g.add(lathe([[.04,4.2],[.36,3.0],[.42,1.2],[.32,-.6],[.14,-2.8],[.06,-4.2]],skin));
   const wing=loftWing(1.15,.45,8.5,.15,.13,white,.05); wing.position.set(0,.28,.4); g.add(wing);
   const fin=loftWing(1.0,.5,1.35,.6,.1,red,0,true); fin.rotation.z=Math.PI/2; fin.position.set(0,.2,-3.8); g.add(fin);
   g.add(at(loftWing(.6,.35,1.5,.1,.09,white),0,1.5,-4.05));
@@ -1034,12 +1081,12 @@ function buildZephyr(){
 }
 function buildHeron(){
   const g=new THREE.Group(); g.userData.props=[];
-  const skin=skinMat(skinTex({len:27,r:1.45,base:'#f4f5f6',belly:'#c9ccd1',seam:2.2,
+  const skin=hull({len:27,r:1.45,base:'#f4f5f6',belly:'#c9ccd1',seam:2.2,emblems:[{x:4.2,r:.9,up:.55,rings:['#c8542a','#f4f5f6','#233e6a']}],
     stripes:[[3,25,.25-.05,.03,'#c8542a'],[3,25,.75+.02,.03,'#c8542a'],[3,25,.25-.057,.006,'#233e6a'],[3,25,.75+.051,.006,'#233e6a']],
     windows:{n:18,x0:6,x1:21,up:.5,w:.4,h:.45},cockpit:[2.4,3.2],doors:[4.6,22.5],doorW:.9,doorH:1.8,
-    title:'HERON',titleX:12,titleUp:1.05,titleSize:.95,titleCol:'#c8542a',reg:'RT-72',regX:23,regDown:.85,regSize:.5}));
+    title:'HERON',titleX:12,titleUp:1.05,titleSize:.95,titleCol:'#c8542a',reg:'RT-72',regX:23,regDown:.85,regSize:.5});
   g.add(lathe([[.08,13.5],[.9,11.5],[1.45,7],[1.45,-6],[1.0,-10],[.4,-13],[.08,-13.5]],skin));
-  const wm=skinMat(wingTex('#dfe2e5',false),.4,.2);
+  const wm=wingMat('#dfe2e5',false);
   const wing=loftWing(2.6,1.6,13.5,.3,.14,wm,.01); wing.position.set(0,1.35,.5); g.add(wing);
   for(const s of [1,-1]) turboprop(s*4.2,.55,1.6,.62,3.6,1.95,6,g);
   const fin=loftWing(3.6,1.8,4.2,2.2,.11,skinMat(finTex('#c8542a','#f4f5f6')),0,true); fin.rotation.z=Math.PI/2; fin.position.set(0,1.2,-11.5); g.add(fin);
@@ -1052,12 +1099,12 @@ function buildHeron(){
 function buildComet(){
   const g=new THREE.Group(); g.userData.props=[];
   const white=paint(0xf0f1f3,.32,.25), blue=paint(0x2b5f8e,.35,.3);
-  const skin=skinMat(skinTex({len:17,r:1,base:'#f2f3f5',belly:'#c9ccd1',seam:2.1,
+  const skin=hull({len:17,r:1,base:'#f2f3f5',belly:'#c9ccd1',seam:2.1,emblems:[{x:3.3,r:.5,up:.3,rings:['#1f4f80','#f2f3f5','#c9a24a']}],
     stripes:[[2.2,15.2,.25-.055,.032,'#1f4f80'],[2.2,15.2,.75+.023,.032,'#1f4f80'],[2.2,15.2,.25-.06,.006,'#c9a24a'],[2.2,15.2,.75+.054,.006,'#c9a24a']],
     windows:{n:8,x0:5.2,x1:11.4,up:.36,w:.34,h:.28},cockpit:[2.1,2.75],doors:[3.9],doorW:.82,doorH:1.55,
-    title:'COMET',titleX:8.3,titleUp:.72,titleSize:.62,titleCol:'#1f4f80',reg:'VJ-200',regX:13.6,regDown:.6,regSize:.42}));
+    title:'COMET',titleX:8.3,titleUp:.72,titleSize:.62,titleCol:'#1f4f80',reg:'VJ-200',regX:13.6,regDown:.6,regSize:.42});
   g.add(lathe([[.06,8.5],[.66,7],[1,4.2],[1,-3.4],[.6,-6.6],[.16,-8.3],[.06,-8.5]],skin));
-  const wingM=skinMat(wingTex('#e6e8ea',false),.4,.2);
+  const wingM=wingMat('#e6e8ea',false);
   const wing=loftWing(3,1.1,7.4,1.9,.11,wingM,.09); wing.position.set(0,-.66,.4); g.add(wing);
   const fair=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),white); fair.scale.set(.95,.55,3); fair.position.set(0,-.72,.2); g.add(fair);
   for(const s of [1,-1]){ const wl=new THREE.Mesh(new THREE.BoxGeometry(.09,.85,.62),blue); wl.position.set(s*7.3,-.66+Math.tan(.09)*7.4+.35,-.65); wl.rotation.z=-s*.25; g.add(wl); }
@@ -1072,12 +1119,12 @@ function buildComet(){
 function buildAtlas(){
   const g=new THREE.Group(); g.userData.props=[];
   const white=paint(0xf2f3f4,.3,.25), teal=paint(0x1f7f78,.35,.3);
-  const skin=skinMat(skinTex({len:38,r:2,base:'#f3f4f5',belly:'#b9bdc3',seam:2.6,
+  const skin=hull({len:38,r:2,base:'#f3f4f5',belly:'#b9bdc3',seam:2.6,emblems:[{x:6,r:1.2,up:.6,rings:['#1f7f78','#f3f4f5','#1f7f78']}],
     stripes:[[4,35,.25-.05,.028,'#1f7f78'],[4,35,.75+.022,.028,'#1f7f78']],
     windows:{n:26,x0:7.5,x1:29.5,up:.7,w:.36,h:.5},cockpit:[3.2,4.1],doors:[6,15.5,25],doorW:.95,doorH:1.9,
-    title:'ATLAS AIR',titleX:16,titleUp:1.45,titleSize:1.25,titleCol:'#1f7f78',reg:'TA-900',regX:31.5,regDown:1.15,regSize:.7}));
+    title:'ATLAS AIR',titleX:16,titleUp:1.45,titleSize:1.25,titleCol:'#1f7f78',reg:'TA-900',regX:31.5,regDown:1.15,regSize:.7});
   g.add(lathe([[.1,19],[1.3,15.6],[2,9],[2,-8],[1.4,-14],[.5,-18],[.12,-19]],skin));
-  const wingM=skinMat(wingTex('#c8cbcf',true),.42,.35);
+  const wingM=wingMat('#c8cbcf',true,.42,.35);
   const wing=loftWing(6.4,2.2,17.5,5.2,.11,wingM,.1); wing.position.set(0,-1.25,-.5); g.add(wing);
   const fair=new THREE.Mesh(new THREE.SphereGeometry(2,16,12),white); fair.scale.set(1.05,.6,3.6); fair.position.set(0,-1.5,-.6); g.add(fair);
   g.add(at(loftWing(2.9,1.1,6.4,2.1,.1,wingM),0,.6,-16.2));
@@ -1093,13 +1140,13 @@ function buildAtlas(){
 function buildTitan(){
   const g=new THREE.Group(); g.userData.props=[];
   const white=paint(0xf3f4f5,.3,.25), navy=paint(0x1c2f57,.35,.3);
-  const skin=skinMat(skinTex({len:70,r:3.3,base:'#f3f4f5',belly:'#aeb3ba',seam:3.2,
+  const skin=hull({len:70,r:3.3,base:'#f3f4f5',belly:'#aeb3ba',seam:3.2,emblems:[{x:9,r:1.8,up:.9,rings:['#1c2f57','#f3f4f5','#c9a24a']}],
     stripes:[[8,64,.25-.045,.03,'#1c2f57'],[8,64,.75+.015,.03,'#1c2f57'],[8,64,.25-.05,.006,'#c9a24a'],[8,64,.75+.044,.006,'#c9a24a']],
     windows:{n:44,x0:12,x1:60,up:1.1,w:.38,h:.5},cockpit:[5.5,6.8],doors:[10,25,42,58],doorW:1.1,doorH:2,
-    title:'TITAN',titleX:30,titleUp:2.3,titleSize:2.2,titleCol:'#1c2f57',reg:'TA-747',regX:60,regDown:1.9,regSize:1.2}));
+    title:'TITAN',titleX:30,titleUp:2.3,titleSize:2.2,titleCol:'#1c2f57',reg:'TA-747',regX:60,regDown:1.9,regSize:1.2});
   g.add(lathe([[.15,35],[2.2,29],[3.3,16],[3.3,-12],[2.3,-24],[.9,-33],[.15,-35]],skin));
   const hump=lathe([[.1,25],[1.6,20],[2.0,12],[1.8,2],[.6,-5],[.1,-8]],skin,24); hump.position.set(0,2.6,0); g.add(hump);   // upper deck
-  const wingM=skinMat(wingTex('#c8cbcf',true),.42,.35);
+  const wingM=wingMat('#c8cbcf',true,.42,.35);
   const wing=loftWing(13,3.6,31.5,11,.1,wingM,.12); wing.position.set(0,-2.2,-2); g.add(wing);
   const fair=new THREE.Mesh(new THREE.SphereGeometry(3.3,16,12),white); fair.scale.set(1.05,.6,4); fair.position.set(0,-2.4,-3); g.add(fair);
   g.add(at(loftWing(5.5,2.2,11,4,.1,wingM),0,1.2,-30));
@@ -1112,8 +1159,10 @@ function buildTitan(){
 }
 function buildVector(){
   const g=new THREE.Group(); g.userData.props=[];
-  const grey=paint(0x8d949c,.5,.35), dark=paint(0x2a2d31,.5,.5);
-  g.add(lathe([[.05,7.6],[.45,6.2],[.78,3.5],[.85,0],[.8,-4],[.62,-7.2],[.45,-7.6]],grey));
+  const skin=hull({len:15.2,r:.85,base:'#8d949c',belly:'#a9b0b7',seam:.75,stripes:[[0,1.7,0,1,'#2a2d31']],
+    emblems:[{x:6.2,r:.55,up:.1,rings:['#243e6a','#f2f3f5','#c23b32']}],reg:'042',regX:12.6,regDown:.35,regSize:.55},.5,.35);
+  const grey=wingMat('#8d949c',false,.5,.35), dark=paint(0x2a2d31,.5,.5);
+  g.add(lathe([[.05,7.6],[.45,6.2],[.78,3.5],[.85,0],[.8,-4],[.62,-7.2],[.45,-7.6]],skin));
   const wing=loftWing(7.5,.6,4.6,6.2,.05,grey,0); wing.position.set(0,-.25,-2.6); g.add(wing);        // delta
   const fin=loftWing(3.2,.8,2.6,2.4,.06,grey,0,true); fin.rotation.z=Math.PI/2; fin.position.set(0,.6,-5.6); g.add(fin);
   for(const s of [1,-1]){ const intake=new THREE.Mesh(new THREE.BoxGeometry(.7,.9,3.2),grey); intake.position.set(s*1.05,-.1,1.8); g.add(intake);
@@ -1129,32 +1178,58 @@ function buildVector(){
 
 /* ======================== real aircraft models ======================== */
 const gltfLoader=new THREE.GLTFLoader();
+const GLB_BUF={};
 function b64buf(url){ const b=atob(url.split(',')[1]); const a=new Uint8Array(b.length); for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i); return a.buffer; }
+function glbBuffer(name){ return GLB_BUF[name]||(GLB_BUF[name]=b64buf(MODELS[name])); }
 function parseGLB(name){
   return new Promise((res,rej)=>{
-    gltfLoader.parse(b64buf(MODELS[name]),'',async gltf=>{
+    gltfLoader.parse(glbBuffer(name),'',async gltf=>{
       const mats=gltf.parser.json.materials||[], jobs=[];
       mats.forEach(jm=>{ const ext=jm.extensions&&jm.extensions.KHR_materials_pbrSpecularGlossiness; if(!ext||!ext.diffuseTexture)return;
-        jobs.push(gltf.parser.getDependency('texture',ext.diffuseTexture.index).then(tex=>{ tex.encoding=THREE.sRGBEncoding;
+        jobs.push(gltf.parser.getDependency('texture',ext.diffuseTexture.index).catch(e=>{ console.warn('skin texture',e); return null; }).then(tex=>{ if(!tex)return; tex.encoding=THREE.sRGBEncoding;
           gltf.scene.traverse(o=>{ if(!o.isMesh)return; for(const m of (Array.isArray(o.material)?o.material:[o.material])) if(m.name===jm.name){ m.map=tex; m.metalness=.05; m.roughness=.5; m.needsUpdate=true; } }); })); });
-      await Promise.all(jobs); res(gltf);
+      try{ await Promise.all(jobs); }catch(e){ console.warn('model skins',e); }
+      res(gltf);
     },rej);
   });
 }
 function fitModel(gltf,spec,g){
   const inner=gltf.scene;
-  inner.traverse(o=>{ if(o.isMesh){ o.castShadow=true; for(const m of (Array.isArray(o.material)?o.material:[o.material])){ m.envMapIntensity=.7; if(m.map)m.map.anisotropy=MAX_ANISO; } } });
+  /* frustumCulled off: a skinned mesh keeps its bind-pose bounds, and a wrongly culled aircraft is an invisible aircraft */
+  inner.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.frustumCulled=false; for(const m of (Array.isArray(o.material)?o.material:[o.material])){ m.envMapIntensity=.7; if(m.map)m.map.anisotropy=MAX_ANISO; } } });
   const box=new THREE.Box3().setFromObject(inner), sz=new THREE.Vector3(); box.getSize(sz);
   inner.scale.setScalar(spec.span/sz.x);
   const b2=new THREE.Box3().setFromObject(inner), c=new THREE.Vector3(); b2.getCenter(c);
   inner.position.set(-c.x,-spec.gearY-b2.min.y,-c.z);
   g.add(inner);
-  if(gltf.animations.length){ const mixer=new THREE.AnimationMixer(inner); for(const clip of gltf.animations) if(/prop|idle/i.test(clip.name)) mixer.clipAction(clip).play(); g.userData.mixer=mixer; }
+  /* only the propeller spin is played: the aerobatic plane's "idle" clip also hovers the whole airframe ~2.7 m above its wheels */
+  if(gltf.animations.length){ const mixer=new THREE.AnimationMixer(inner);
+    for(const clip of gltf.animations){ if(!/prop|idle/i.test(clip.name))continue;
+      const tracks=clip.tracks.filter(t=>/prop/i.test(t.name)&&/\.quaternion$/.test(t.name)); if(!tracks.length)continue;
+      mixer.clipAction(new THREE.AnimationClip(clip.name,clip.duration,tracks)).play(); }
+    g.userData.mixer=mixer; }
+  if(inner.userData.props) g.userData.props=inner.userData.props; if(inner.userData.gear) g.userData.gear=inner.userData.gear;
   g.userData.pending=false;
+}
+/* if a real model cannot be decoded on this browser, fit an in-engine stand-in of the same span — never an empty slot */
+function standIn(spec,g,err){
+  console.error('model',spec.model,'failed to load — using a stand-in airframe',err);
+  const fb=FLEET.find(f=>f.id===spec.fallback)||FLEET.find(f=>!f.model);
+  fitModel({scene:fb.build(fb),animations:[]},spec,g); g.userData.standIn=true;
+  if(typeof setToast==='function') setToast(spec.name+': 3D model could not be decoded here, flying a stand-in airframe');
+}
+function addNavLights(g,spec){
+  const p=spec.phys, hs=p.b/2, L=p.len/2, wy=spec.wingY||0;
+  const mk=(x,y,z,col,sc)=>{ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.lamp,color:col,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+    s.scale.set(sc,sc,1); s.position.set(x,y,z); s.userData.base=sc; g.add(s); return s; };
+  const u=clamp(p.b/12,.6,2.2);   /* lamp size follows the airframe: a jumbo's lights must still read from a 110 m chase camera */
+  g.userData.lights={nav:[mk(-hs,wy,0,0xff2a2a,.55*u),mk(hs,wy,0,0x2aff55,.55*u),mk(0,.3,-L,0xffffff,.5*u)],
+    beacon:[mk(0,spec.gearY*.55,0,0xff3030,.8*u),mk(0,-spec.gearY*.85,0,0xff3030,.7*u)],
+    strobe:[mk(-hs,wy,0,0xffffff,1.3*u),mk(hs,wy,0,0xffffff,1.3*u)]};
 }
 function buildModel(spec){
   const g=new THREE.Group(); g.userData.props=[]; g.userData.pending=true;
-  parseGLB(spec.model).then(gltf=>fitModel(gltf,spec,g)).catch(e=>console.error('model',spec.model,e));
+  parseGLB(spec.model).then(gltf=>fitModel(gltf,spec,g)).catch(e=>{ try{ standIn(spec,g,e); }catch(e2){ console.error('stand-in',e2); g.userData.pending=false; } });
   return g;
 }
 
@@ -1162,27 +1237,27 @@ function buildModel(spec){
 /* phys: m kg · S wing area m² · b span m · CLmax clean · dCLflap added at full flap · CD0 · e Oswald
    eng: prop P watts per engine / jet T newtons per engine, n engines · len m · gear contact points (model space, y = -gearY) */
 const FLEET=[
-  { id:'kestrel', name:'AX-3 Kestrel', cls:'AEROBATIC', model:'aerobatic_plane', span:8.2, build:buildModel, gearY:1.2, camDist:17, camUp:4.8,
+  { id:'kestrel', wingY:0, name:'AX-3 Kestrel', cls:'AEROBATIC', model:'aerobatic_plane', fallback:'falcon', span:8.2, build:buildModel, gearY:1.2, camDist:17, camUp:4.8,
     phys:{m:950,S:10.7,b:8.2,CLmax:1.55,dCLflap:0,CD0:.03,e:.8,eng:{type:'prop',P:230e3,n:1},Vne:125,len:7,gear:{nose:[0,-2.8,.65],main:[1.0,.45]}} },
-  { id:'bush', name:'BX-1 Bushmaster', cls:'BUSH PLANE', build:buildBushmaster, gearY:1.35, camDist:17, camUp:4.8,
+  { id:'bush', wingY:0.86, name:'BX-1 Bushmaster', cls:'BUSH PLANE', build:buildBushmaster, gearY:1.35, camDist:17, camUp:4.8,
     phys:{m:1150,S:16.2,b:10.8,CLmax:1.9,dCLflap:.7,CD0:.036,e:.78,eng:{type:'prop',P:225e3,n:1},Vne:85,len:8.6,gear:{nose:[0,-3.6,.75],main:[1.15,1.0]}} },
-  { id:'falcon', name:'F-7 Falcon', cls:'WARBIRD', build:buildFalcon, gearY:1.4, camDist:18, camUp:5,
+  { id:'falcon', wingY:-0.1, name:'F-7 Falcon', cls:'WARBIRD', build:buildFalcon, gearY:1.4, camDist:18, camUp:5,
     phys:{m:3600,S:22.5,b:10.8,CLmax:1.45,dCLflap:.6,CD0:.022,e:.82,eng:{type:'prop',P:1100e3,n:1},Vne:210,len:9.4,gear:{nose:[0,-4,.8],main:[1.2,1.1]}} },
-  { id:'lancer', name:'LT-58 Lancer', cls:'LIGHT TWIN', build:buildLancer, gearY:1.5, camDist:18, camUp:5,
+  { id:'lancer', wingY:-0.35, name:'LT-58 Lancer', cls:'LIGHT TWIN', build:buildLancer, gearY:1.5, camDist:18, camUp:5,
     phys:{m:2500,S:18.5,b:11.6,CLmax:1.6,dCLflap:.6,CD0:.028,e:.8,eng:{type:'prop',P:220e3,n:2},Vne:115,len:9.2,gear:{nose:[0,3.6],main:[1.3,.6]}} },
-  { id:'zephyr', name:'ZG-17 Zephyr', cls:'MOTOR GLIDER', build:buildZephyr, gearY:.9, camDist:16, camUp:4,
+  { id:'zephyr', wingY:0.3, name:'ZG-17 Zephyr', cls:'MOTOR GLIDER', build:buildZephyr, gearY:.9, camDist:16, camUp:4,
     phys:{m:620,S:17.9,b:17,CLmax:1.5,dCLflap:0,CD0:.013,e:.92,eng:{type:'prop',P:38e3,n:1},Vne:75,len:8.4,gear:{nose:[0,-3.9,.58],main:[.3,.3]}} },
-  { id:'skyvan', name:'CA-1 Skyvan', cls:'TWIN UTILITY', model:'cesium_air', span:19.8, build:buildModel, gearY:2.1, camDist:28, camUp:7.5,
+  { id:'skyvan', wingY:1.2, name:'CA-1 Skyvan', cls:'TWIN UTILITY', model:'cesium_air', fallback:'heron', span:19.8, build:buildModel, gearY:2.1, camDist:28, camUp:7.5,
     phys:{m:5600,S:39,b:19.8,CLmax:1.8,dCLflap:.8,CD0:.032,e:.8,eng:{type:'prop',P:460e3,n:2},Vne:95,len:15.8,gear:{nose:[0,4.6],main:[2.2,-.6]}} },
-  { id:'heron', name:'RT-72 Heron', cls:'REGIONAL TURBOPROP', build:buildHeron, gearY:2.6, camDist:40, camUp:10,
+  { id:'heron', wingY:1.35, name:'RT-72 Heron', cls:'REGIONAL TURBOPROP', build:buildHeron, gearY:2.6, camDist:40, camUp:10,
     phys:{m:22000,S:61,b:27,CLmax:1.75,dCLflap:.9,CD0:.026,e:.82,eng:{type:'prop',P:1850e3,n:2},Vne:150,len:27,gear:{nose:[0,9],main:[1.3,-.2]}} },
-  { id:'comet', name:'VJ-200 Comet', cls:'BUSINESS JET', build:buildComet, gearY:1.85, camDist:30, camUp:8,
+  { id:'comet', wingY:0, name:'VJ-200 Comet', cls:'BUSINESS JET', build:buildComet, gearY:1.85, camDist:30, camUp:8,
     phys:{m:9700,S:28.9,b:14.8,CLmax:1.5,dCLflap:.75,CD0:.022,e:.8,eng:{type:'jet',T:15.6e3,n:2},Vne:250,len:17,gear:{nose:[0,6],main:[1.7,-.4]}} },
-  { id:'atlas', name:'TA-900 Atlas', cls:'AIRLINER', build:buildAtlas, gearY:3.7, camDist:62, camUp:16,
+  { id:'atlas', wingY:0.5, name:'TA-900 Atlas', cls:'AIRLINER', build:buildAtlas, gearY:3.7, camDist:62, camUp:16,
     phys:{m:70000,S:125,b:35.8,CLmax:1.5,dCLflap:1.1,CD0:.02,e:.82,eng:{type:'jet',T:120e3,n:2},Vne:280,len:38,gear:{nose:[0,12],main:[3,-2]}} },
-  { id:'titan', name:'TA-747 Titan', cls:'JUMBO', build:buildTitan, gearY:5.4, camDist:110, camUp:28,
+  { id:'titan', wingY:1.6, name:'TA-747 Titan', cls:'JUMBO', build:buildTitan, gearY:5.4, camDist:110, camUp:28,
     phys:{m:340000,S:525,b:64,CLmax:1.45,dCLflap:1.0,CD0:.019,e:.83,eng:{type:'jet',T:260e3,n:4},Vne:290,len:70,gear:{nose:[0,24],main:[3.2,-4]}} },
-  { id:'vector', name:'XF-9 Vector', cls:'DELTA FIGHTER', build:buildVector, gearY:1.75, camDist:24, camUp:6,
+  { id:'vector', wingY:-0.2, name:'XF-9 Vector', cls:'DELTA FIGHTER', build:buildVector, gearY:1.75, camDist:24, camUp:6,
     phys:{m:11000,S:41,b:9.2,CLmax:1.25,dCLflap:0,CD0:.021,e:.65,eng:{type:'jet',T:68e3,n:1,ab:1.45},Vne:420,len:15.2,gear:{nose:[0,4.2],main:[1.5,-1.5]}} },
 ];
 const TUNE_KEYS=[
@@ -1515,7 +1590,7 @@ function buildHangarUI(){
 function adjust(k,d){ const t=tuneOf(FLEET[sel].id); t[k]=clamp(t[k]+d,0,MAXLVL); saveTuning(); P.eff=effective(FLEET[sel]); buildHangarUI(); }
 function spawnPlane(){
   if(planeMesh)scene.remove(planeMesh);
-  const spec=FLEET[sel]; planeMesh=spec.build(spec); planeMesh.traverse(o=>{ if(o.isMesh)o.castShadow=true; }); scene.add(planeMesh);
+  const spec=FLEET[sel]; planeMesh=spec.build(spec); planeMesh.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.frustumCulled=false; } }); addNavLights(planeMesh,spec); scene.add(planeMesh);
   resetFlight();
 }
 function enterHangar(){ mode='hangar'; paused=false; hudEl.classList.remove('on'); hangarEl.classList.add('on'); resetFlight(); buildHangarUI(); }
@@ -1524,12 +1599,20 @@ $('flybtn').onclick=()=>{ initAudio(); enterFlight(); };
 
 /* parked aircraft at the gates, animated props on the loaded models */
 const parked=[];
+const cabinLight=new THREE.PointLight(0xfff0d0,0,70,1.6); scene.add(cabinLight);
 function stepModelAnims(dt){
   if(planeMesh&&planeMesh.userData.mixer) planeMesh.userData.mixer.update(dt*(.25+P.throttle*2.2));
   for(const p of parked) if(p.userData.mixer) p.userData.mixer.update(dt*.15);
+  const t=performance.now()/1000, night=env.night, k=1+2.2*night;
+  const beaconOn=(t%1.1)<.12, strobeOn=((t%1.5)<.05)||((t%1.5)>.17&&(t%1.5)<.22);
+  for(const g of [planeMesh,...parked]){ const L=g&&g.userData.lights; if(!L)continue;
+    for(const s of L.nav){ s.scale.set(s.userData.base*k,s.userData.base*k,1); s.material.opacity=.55+.45*night; }
+    for(const s of L.beacon){ s.material.opacity=beaconOn?1:0; s.scale.set(s.userData.base*k,s.userData.base*k,1); }
+    for(const s of L.strobe){ s.material.opacity=strobeOn?1:0; s.scale.set(s.userData.base*k,s.userData.base*k,1); } }
+  if(planeMesh){ cabinLight.position.copy(planeMesh.position); cabinLight.position.y+=P.spec.gearY*1.2; cabinLight.intensity=2.4*night; cabinLight.distance=Math.max(40,P.spec.phys.len*2.2); }
 }
 {
-  const park=(spec,x,z,heading)=>{ const g=spec.build(spec); g.traverse(o=>{ if(o.isMesh)o.castShadow=true; }); g.position.set(x,GROUND_Y+spec.gearY,z); g.rotation.y=heading; scene.add(g); parked.push(g); };
+  const park=(spec,x,z,heading)=>{ const g=spec.build(spec); g.traverse(o=>{ if(o.isMesh)o.castShadow=true; }); addNavLights(g,spec); g.position.set(x,GROUND_Y+spec.gearY,z); g.rotation.y=heading; scene.add(g); parked.push(g); };
   park(FLEET[8],560,820,Math.PI*.5); park(FLEET[6],560,960,Math.PI*.5); park(FLEET[7],330,1000,-.4); park(FLEET[0],250,830,2.3); park(FLEET[5],300,910,1.1); park(FLEET[9],420,1180,Math.PI*.55);
 }
 
@@ -1566,6 +1649,7 @@ addEventListener('blur',()=>{ keys.clear(); if(mode==='flight'&&!P.crashed)pause
 
 /* ================================ loop ================================ */
 spawnPlane(); enterHangar();
+renderer.domElement.addEventListener('webglcontextlost',e=>{ e.preventDefault(); const d=document.createElement('div'); d.id='loading'; d.textContent='GRAPHICS CONTEXT LOST \u2014 RELOAD THE PAGE (TRY A SMALLER WINDOW OR CLOSE OTHER 3D TABS)'; document.body.appendChild(d); });
 let last=performance.now(), frames=0;
 function frame(now){
   const rawMs=now-last; const dt=clamp(rawMs/1000,0,.05); last=now;
@@ -1574,13 +1658,13 @@ function frame(now){
   update(dt); traffic.step(dt); stepModelAnims(dt);
   for(const m of waterMats){ m.normalMap.offset.x+=dt*.004; m.normalMap.offset.y+=dt*.0025; }
   const night=env.night; for(const m of city.sideMats) m.emissiveIntensity=.7*night; city.lights.material.opacity=.95*night; airport.lightPts.material.opacity=.3+.7*(1-env.day);
-  if(mode==='hangar')hangarCamera();
+  if(mode==='hangar'){ hangarCamera(); $('modelnote').style.display=planeMesh.userData.pending?'block':'none'; }
   updateAudio(); updateHUD(dt); renderFrame();
   if(++frames===2)$('loading').remove();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.SIM={P,cam,FLEET,renderer,scene,env,city,sun,quality,applyQuality,step:d=>update(d),get mode(){return mode;},get sel(){return sel;},get plane(){return planeMesh;},
+window.SIM={P,cam,FLEET,renderer,scene,env,city,sun,quality,applyQuality,GROUND_Y,step:d=>update(d),get mode(){return mode;},get sel(){return sel;},get plane(){return planeMesh;},
   set spin(v){hangarSpin=v;},enterFlight,enterHangar,updateSun,effective};
 </script>
 </body>

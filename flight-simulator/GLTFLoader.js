@@ -1,5 +1,8 @@
 ( function () {
 
+	// Vendored from three.js r147 examples (UMD build). Local change: embedded images are decoded
+	// in memory (createImageBitmap on the Blob) instead of through blob: URLs — see loadImageSource.
+
 	class GLTFLoader extends THREE.Loader {
 
 		constructor( manager ) {
@@ -2564,10 +2567,13 @@
 
 				sourceURI = parser.getDependency( 'bufferView', sourceDef.bufferView ).then( function ( bufferView ) {
 
-					isObjectURL = true;
 					const blob = new Blob( [ bufferView ], {
 						type: sourceDef.mimeType
 					} );
+					// Decode embedded images in memory when possible: no blob: URL fetch, so a strict
+					// Content-Security-Policy (connect-src / img-src) cannot block the model's textures.
+					if ( typeof createImageBitmap !== 'undefined' ) return blob;
+					isObjectURL = true;
 					sourceURI = URL.createObjectURL( blob );
 					return sourceURI;
 
@@ -2580,6 +2586,40 @@
 			}
 
 			const promise = Promise.resolve( sourceURI ).then( function ( sourceURI ) {
+
+				if ( sourceURI instanceof Blob ) {
+
+					const blob = sourceURI;
+					const decode = function () {
+
+						return createImageBitmap( blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' } ).then( function ( imageBitmap ) {
+
+							const texture = new THREE.Texture( imageBitmap );
+							texture.needsUpdate = true;
+							return texture;
+
+						} );
+
+					};
+					return decode().catch( function () {
+
+						// Some browsers cannot decode this bitmap: fall back to a data: URL image element.
+						return new Promise( function ( resolve, reject ) {
+
+							const reader = new FileReader();
+							reader.onerror = reject;
+							reader.onload = function () {
+
+								new THREE.TextureLoader( options.manager ).load( reader.result, resolve, undefined, reject );
+
+							};
+							reader.readAsDataURL( blob );
+
+						} );
+
+					} );
+
+				}
 
 				return new Promise( function ( resolve, reject ) {
 
