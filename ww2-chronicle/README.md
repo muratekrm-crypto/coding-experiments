@@ -19,6 +19,11 @@ compiled from.
   no external dependencies, works fully offline
 - Theatre tags on every entry (Eastern Front, Pacific, the Holocaust, Türkiye…),
   collapsible months, per-year month index, print-friendly stylesheet
+- **73 animated month films (“The Cinema”)**: a ▶ button under every month
+  plays a ~50-second stylized short — dark-deco noir canvas animation
+  (black-paper skylines, blood-red skies, searchlights, film grain) with
+  bilingual subtitles built on documented quotations; Holocaust-related
+  scenes use a deliberately quiet memorial treatment
 - Sections: The Road to War · 1939–1945 · Aftermath & Legacy ·
   Voices from Türkiye (İlber Ortaylı & Celâl Şengör) ·
   The Human Cost (with scholarly ranges) · Sources & Historiography

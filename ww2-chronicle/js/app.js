@@ -32,6 +32,8 @@
     noteS:        { en: 'A margin note — Celâl Şengör', tr: 'Kenar notu — Celâl Şengör' },
     noteSing:     { en: 'note', tr: 'not' },
     notePlur:     { en: 'notes', tr: 'not' },
+    filmBtn:      { en: '▶ Watch this month’s film', tr: '▶ Bu ayın filmini izle' },
+    filmNote:     { en: 'animated chronicle · ~1 min', tr: 'canlandırılmış kronik · ~1 dk' },
     navCost:      { en: 'The Cost', tr: 'Kayıplar' },
     navSources:   { en: 'Sources', tr: 'Kaynaklar' },
     preludeKicker:   { en: 'Prologue · 1919–1939', tr: 'Giriş · 1919–1939' },
@@ -130,6 +132,10 @@
         '<span class="month-meta">' + meta + ' <span class="chev">▶</span></span>' +
         '<span class="month-sum">' + T(mo.sum) + '</span>' +
       '</button>' +
+      (window.WW2FILMS && window.WW2FILMS[key]
+        ? '<div class="month-film"><button type="button" class="film-btn" data-film="' + key + '" data-mname="' + MONTHS[lang][mo.m - 1] + ' ' + year + '">' + T(STR.filmBtn) + '</button>' +
+          '<span class="film-note">' + T(STR.filmNote) + '</span></div>'
+        : '') +
       '<div class="month-body">' + rows + noteHtml + '</div></article>';
   }
 
@@ -341,8 +347,12 @@
 
   /* ---------- events ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest ? e.target.closest('[data-lang],[data-toggle],[data-yearopen],[data-yearclose],[data-totop],.month-index a') : null;
+    var t = e.target.closest ? e.target.closest('[data-film],[data-lang],[data-toggle],[data-yearopen],[data-yearclose],[data-totop],.month-index a') : null;
     if (!t) return;
+    if (t.hasAttribute('data-film')) {
+      if (window.CINEMA) CINEMA.play(t.getAttribute('data-film'), { lang: lang, title: t.getAttribute('data-mname') || '' });
+      return;
+    }
     if (t.hasAttribute('data-lang')) { setLang(t.getAttribute('data-lang')); return; }
     if (t.hasAttribute('data-toggle')) {
       var id = t.getAttribute('data-toggle');

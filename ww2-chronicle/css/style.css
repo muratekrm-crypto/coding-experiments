@@ -567,10 +567,85 @@ section[id], article[id]{ scroll-margin-top:3.6rem; }
 .to-top.show{ opacity:1; pointer-events:auto; }
 .to-top:hover{ background:var(--crimson); color:#f6efdd; border-color:var(--crimson-deep); }
 
+/* ============ THE CINEMA (month films) ============ */
+.month-film{
+  display:flex; align-items:center; gap:.8rem;
+  border-top:1px solid var(--rule);
+  padding:.5rem 1.15rem .55rem;
+  background:rgba(33,28,19,.035);
+}
+.film-btn{
+  appearance:none; cursor:pointer;
+  font-family:var(--mono); font-size:.72rem; letter-spacing:.1em; text-transform:uppercase;
+  color:#f4eee0; background:var(--crimson-deep);
+  border:1px solid var(--crimson-deep);
+  padding:.38rem .8rem;
+}
+.film-btn:hover{ background:var(--crimson); border-color:var(--crimson); }
+.film-note{
+  font-family:var(--mono); font-size:.66rem; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--ink-faint);
+}
+html.cinema-lock, html.cinema-lock body{ overflow:hidden; }
+.cinema-overlay{
+  position:fixed; inset:0; z-index:200;
+  display:none; align-items:center; justify-content:center;
+  background:rgba(6,5,4,.93);
+  padding:1rem;
+}
+.cinema-overlay.open{ display:flex; }
+.cinema-frame{
+  width:min(96vw, 980px);
+  background:#050505;
+  border:1px solid #3a332a;
+  box-shadow:0 30px 80px rgba(0,0,0,.8);
+}
+.cinema-bar{
+  display:flex; align-items:center; gap:1rem;
+  padding:.5rem .8rem;
+  border-bottom:1px solid #26221c;
+}
+.cinema-title{
+  font-family:var(--mono); font-size:.74rem; letter-spacing:.18em; text-transform:uppercase;
+  color:#d8c9a4; flex:1;
+}
+.cinema-hint{ font-family:var(--mono); font-size:.62rem; letter-spacing:.1em; color:#6f6552; }
+.cinema-close{
+  appearance:none; background:none; border:1px solid #4a4136; color:#cbbd9c;
+  font-family:var(--mono); font-size:.8rem; padding:.15rem .5rem; cursor:pointer;
+}
+.cinema-close:hover{ color:#fff; border-color:#8e1b1b; background:#3a0f0f; }
+.cinema-stage{ position:relative; }
+.cinema-stage canvas{ display:block; width:100%; height:auto; background:#000; cursor:pointer; }
+.cinema-subs{
+  position:absolute; left:0; right:0; bottom:14px;
+  text-align:center;
+  font-family:Georgia, serif; font-style:italic;
+  font-size:clamp(.85rem, 1.9vw, 1.15rem);
+  line-height:1.45;
+  color:#f2e7c8;
+  text-shadow:0 2px 4px #000, 0 0 12px rgba(0,0,0,.9);
+  padding:0 3rem;
+  pointer-events:none;
+  min-height:1.5em;
+}
+.cinema-replay{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  display:none;
+  appearance:none; cursor:pointer;
+  width:76px; height:76px; border-radius:50%;
+  border:2px solid #cbbd9c; background:rgba(10,8,6,.75);
+  color:#f2e7c8; font-size:2rem;
+}
+.cinema-replay.show{ display:block; }
+.cinema-replay:hover{ border-color:#fff; color:#fff; }
+.cinema-progress{ height:3px; background:#1c1813; }
+.cinema-progress i{ display:block; height:100%; width:0; background:var(--crimson); }
+
 /* ============ PRINT ============ */
 @media print{
   body{ background:#fff; font-size:11pt; }
-  .navbar, .to-top, .year-tools, .lang-switch, .month-index{ display:none !important; }
+  .navbar, .to-top, .year-tools, .lang-switch, .month-index, .month-film, .cinema-overlay{ display:none !important; }
   .month{ box-shadow:none; break-inside:avoid-page; }
   .month-body{ display:block !important; }
   .month-head{ cursor:default; }
