@@ -12,9 +12,20 @@ First World War **month by month**, from the assassination at Sarajevo
 | `1914.html` – `1918.html` | Month-by-month chronicle of each year (narrative + dated event lists) |
 | `historians.html` | The historiographical debates, plus dedicated sections on İlber Ortaylı and Celâl Şengör |
 | `sources.html` | Bibliography (~100 principal works) and the fact-checking method |
+| `js/cinema.js` + `css/cinema.css` | **GW Cinema** — the animated-short engine (scenes, sprites, effects, player) |
+| `js/films/f1914.js` – `f1918.js` | 55 researched, subtitled screenplays — one per month section, plus the aftermath |
 
 ## Features
 
+- **GW Cinema — an animated short for every month.** A ▶ play button beneath each
+  month opens a letterboxed, film-grain player in a dark-deco style inspired by
+  the classic *Batman* animated series: black silhouettes against blood-red and
+  midnight-blue skies, searchlights, rain and snow, slow camera pans. Dialogue
+  is drawn from documents, memoirs and dispatches (Grey's "lamps", Enver Pasha's
+  Sarıkamış proclamation, Mustafa Kemal's 57th Regiment order, the Zimmermann
+  telegram, Haig's "backs to the wall", Mudros Article 7…); subtitles follow the
+  site language, and lines that are attributed rather than documented are
+  marked ⁘. Controls: play/pause, previous/next shot, Esc to close.
 - **EN / TR language toggle** — button in the top-right corner; the choice is
   remembered in `localStorage`, and first-time visitors with a Turkish browser
   locale get Turkish automatically.
