@@ -326,6 +326,7 @@
 .gw-dots{display:flex;gap:.45rem;margin:0 1rem}
 .gw-dots i{width:.5rem;height:.5rem;transform:rotate(45deg);background:#3a3018;display:block}
 .gw-dots i.on{background:#d2a84e}
+.gw-ctrl .tm{color:#a1803a;font-size:.85rem;letter-spacing:.12em;min-width:7.6em;text-align:center;font-variant:tabular-nums}
 .gw-close{position:absolute;top:10px;right:12px;z-index:60;background:rgba(10,8,5,.7);color:#d6c288;border:1px solid #63501f;font-size:1.05rem;padding:.15em .55em;cursor:pointer}
 .gw-close:hover{background:#5e2317;color:#fff}
 

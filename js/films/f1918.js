@@ -19,13 +19,17 @@ window.GW_FILMS = {
             en: "The Turkish portions of the present Ottoman Empire should be assured a secure sovereignty; the other nationalities, an absolutely unmolested opportunity of autonomous development.",
             tr: "Bugünkü Osmanlı İmparatorluğu'nun Türk kesimlerine güvenli bir egemenlik; öteki milletlere ise özerk gelişme için engellenmeyecek bir fırsat sağlanmalıdır." },
           { en: "Words that will echo in the partition schemes of 1920 — and in Turkey's National Pact.",
-            tr: "1920'nin paylaşım tasarılarında — ve Misak-ı Millî'de — yankılanacak sözler." } ] },
+            tr: "1920'nin paylaşım tasarılarında — ve Misak-ı Millî'de — yankılanacak sözler." },
+          { en: "Three days earlier, Lloyd George had quietly laid out much the same aims to Britain's trade unions. The idealism is coordinated — and aimed as much at Vienna as at Berlin.",
+            tr: "Üç gün önce Lloyd George, aşağı yukarı aynı hedefleri Britanya sendikalarına sessizce açıklamıştı. Bu idealizm eşgüdümlü — ve Berlin kadar Viyana'ya da nişan alıyor." } ] },
       { bg: "street", o: { mood: "night", crowd: 1, banners: 2 }, pan: "lr", fx: ["snow"],
         subs: [
           { en: "The same month, hunger drives a million workers into the January strikes of Berlin, Vienna and Budapest.",
             tr: "Aynı ay açlık; Berlin, Viyana ve Budapeşte'de bir milyon işçiyi ocak grevlerine sürüklüyor." },
           { en: "The strikes are suppressed. They are not forgotten.",
-            tr: "Grevler bastırılıyor. Ama unutulmuyor." } ] },
+            tr: "Grevler bastırılıyor. Ama unutulmuyor." },
+          { en: "In Berlin alone, 400,000 munitions workers down tools. The ringleaders' punishment is chosen with care: the trenches.",
+            tr: "Yalnız Berlin'de 400 bin mühimmat işçisi iş bırakıyor. Elebaşıların cezası özenle seçiliyor: siperler." } ] },
       { card: {
           en: { k: "IN THE AEGEAN", t: "Midilli — the old Breslau — strikes five mines and sinks", s: "Yavuz runs aground, but is saved. Continue with February." },
           tr: { k: "EGE'DE", t: "Midilli — eski Breslau — beş mayına çarpıp batıyor", s: "Yavuz karaya oturuyor ama kurtarılıyor. Şubat ile devam edin." } } }
@@ -50,13 +54,17 @@ window.GW_FILMS = {
             tr: "Formül sekiz gün dayanıyor. Ayın 18'inde Alman ordusu ilerlemeye kaldığı yerden başlıyor — ve karşısında hiçbir şey bulamıyor." },
           { who: { en: "Gen. Hoffmann · diary", tr: "Gen. Hoffmann · günlük" },
             en: "It is the most comical war I have ever known: a handful of infantry with a machine gun on a train, rushing from station to station.",
-            tr: "Gördüğüm en gülünç savaş bu: trene bindirilmiş, makineli tüfekli bir avuç piyade, gardan gara koşturuyor." } ] },
+            tr: "Gördüğüm en gülünç savaş bu: trene bindirilmiş, makineli tüfekli bir avuç piyade, gardan gara koşturuyor." },
+          { en: "In eleven days the 'railway war' covers 250 kilometres. Lenin calls it what it is — a knife at the revolution's throat — and forces the treaty through.",
+            tr: "'Demiryolu savaşı' on bir günde 250 kilometre alıyor. Lenin durumu adıyla çağırıyor — devrimin boğazına dayanmış bıçak — ve antlaşmayı zorla kabul ettiriyor." } ] },
       { bg: "mountain", o: { mood: "dawn", column: 12, fort: 1 }, pan: "rl", fx: ["snow"],
         subs: [
           { en: "In the Caucasus the Russian army has dissolved. Ottoman forces move east through the snow: Trabzon on 24 February, Erzurum within a fortnight.",
             tr: "Kafkasya'da Rus ordusu buharlaştı. Osmanlı kuvvetleri kar içinde doğuya yürüyor: 24 Şubat'ta Trabzon, iki hafta içinde Erzurum." },
           { en: "Amid the retreat, Muslim and Armenian irregulars massacre village by village — a tragedy that stains both sides of the front.",
-            tr: "Ricatın ortasında Müslüman ve Ermeni çeteler köy köy katliam yapıyor — cephenin iki yakasını da lekeleyen bir trajedi." } ] },
+            tr: "Ricatın ortasında Müslüman ve Ermeni çeteler köy köy katliam yapıyor — cephenin iki yakasını da lekeleyen bir trajedi." },
+          { en: "At Brest, the pen will confirm what the boots have taken: Kars, Ardahan and Batum return — subject to plebiscites that the wars to come never allow.",
+            tr: "Brest'te kalem, çizmelerin aldığını onaylayacak: Kars, Ardahan ve Batum geri dönüyor — gelecek savaşların asla izin vermeyeceği halk oylamaları şartıyla." } ] },
       { card: {
           en: { k: "IN BRITAIN", t: "Women over thirty gain the vote", s: "The war's quiet revolutions advance with its loud ones. Continue with March." },
           tr: { k: "BRİTANYA'DA", t: "Otuz yaş üstü kadınlar oy hakkı kazanıyor", s: "Savaşın sessiz devrimleri, gürültülü olanlarla birlikte ilerliyor. Mart ile devam edin." } } }
@@ -118,13 +126,17 @@ window.GW_FILMS = {
             en: "With our backs to the wall, and believing in the justice of our cause, each one of us must fight on to the end.",
             tr: "Sırtımız duvara dayalı ve davamızın haklılığına inanarak, her birimiz sonuna kadar dövüşmek zorundayız." },
           { en: "The line holds — at the price of every yard bought at Passchendaele.",
-            tr: "Hat tutunuyor — bedeli, Passchendaele'de kanla alınan her metrenin geri verilmesi." } ] },
+            tr: "Hat tutunuyor — bedeli, Passchendaele'de kanla alınan her metrenin geri verilmesi." },
+          { en: "The blow had landed first on the worn-out Portuguese 2nd Division: overrun in a morning, 7,000 of its men taken prisoner.",
+            tr: "Darbe önce yıpranmış Portekiz 2. Tümeni'ne inmişti: bir sabahta ezildi, 7 bin askeri esir düştü." } ] },
       { bg: "airsky", o: { mood: "steel", planes: 1, burn: 1 }, pan: "lr",
         subs: [
           { en: "Over the Somme on 21 April, the red triplane of Manfred von Richthofen — eighty victories — comes down behind British lines.",
             tr: "21 Nisan'da Somme üzerinde, seksen zaferli Manfred von Richthofen'in kırmızı üç kanatlısı İngiliz hatlarının gerisine düşüyor." },
           { en: "The Royal Air Force — the world's first independent air force, three weeks old — buries him with full military honours.",
-            tr: "Üç haftalık RAF — dünyanın ilk bağımsız hava kuvveti — onu tam askeri törenle defnediyor." } ] },
+            tr: "Üç haftalık RAF — dünyanın ilk bağımsız hava kuvveti — onu tam askeri törenle defnediyor." },
+          { en: "Who fired the fatal bullet — the pursuing Canadian pilot, or Australian machine-gunners on the ground — is argued to this day. The ground gunners have the better of the forensics.",
+            tr: "Ölümcül kurşunu kimin sıktığı — kovalayan Kanadalı pilot mu, yerdeki Avustralyalı makineli tüfekçiler mi — bugün hâlâ tartışılıyor. Adli incelemede üstünlük yerdeki nişancılarda." } ] },
       { card: {
           en: { k: "AND IN THE EAST", t: "Ottoman troops enter Van, Batum and Kars", s: "Four years of loss regained in weeks. Continue with May." },
           tr: { k: "VE DOĞUDA", t: "Osmanlı birlikleri Van'a, Batum'a ve Kars'a giriyor", s: "Dört yılın kaybı haftalar içinde geri alınıyor. Mayıs ile devam edin." } } }
@@ -147,14 +159,18 @@ window.GW_FILMS = {
           { en: "In three days the Germans reach the Marne at Château-Thierry: ninety kilometres from Paris. Panic touches the capital again.",
             tr: "Üç günde Almanlar Château-Thierry'de Marne'a ulaşıyor: Paris'e doksan kilometre. Başkente yine panik değiyor." },
           { en: "But at Cantigny, the American 1st Division takes and holds its first objective. A quarter of a million fresh Americans now land every month.",
-            tr: "Ama Cantigny'de Amerikan 1. Tümeni ilk hedefini alıp tutuyor. Artık her ay çeyrek milyon taze Amerikalı karaya çıkıyor." } ] },
+            tr: "Ama Cantigny'de Amerikan 1. Tümeni ilk hedefini alıp tutuyor. Artık her ay çeyrek milyon taze Amerikalı karaya çıkıyor." },
+          { en: "Paris lives under the long-range gun by day and the Gotha bombers by night; perhaps a million Parisians have left the city since March.",
+            tr: "Paris gündüz uzun menzilli topun, gece Gotha bombardıman uçaklarının altında yaşıyor; marttan beri belki bir milyon Parisli şehri terk etti." } ] },
       { bg: "map", o: { region: "anatolia", pins: [[1130, 300], [1180, 440]] }, pan: "zi",
         cast: [["kalpak_pt", 1150, 1, 1], ["fez", 480, 0.95]],
         subs: [
           { en: "In the Caucasus, the short-lived Transcaucasian Federation splits into three republics: Georgia, Armenia, Azerbaijan.",
             tr: "Kafkasya'da kısa ömürlü Mavera-yı Kafkas Federasyonu üç cumhuriyete bölünüyor: Gürcistan, Ermenistan, Azerbaycan." },
           { en: "By the Treaty of Batum the Ottomans impose hard terms — and push on toward one glittering object: Baku, and its oil.",
-            tr: "Batum Antlaşması'yla Osmanlılar ağır şartlar dayatıyor — ve parıltılı tek hedefe yöneliyor: Bakü ve petrolü." } ] },
+            tr: "Batum Antlaşması'yla Osmanlılar ağır şartlar dayatıyor — ve parıltılı tek hedefe yöneliyor: Bakü ve petrolü." },
+          { en: "The instrument is Nuri Pasha's 'Army of Islam': some 14,000 men, Ottoman regulars and Azerbaijani volunteers in roughly equal parts.",
+            tr: "Araç, Nuri Paşa'nın 'İslam Ordusu': yaklaşık 14 bin kişi — aşağı yukarı yarı yarıya Osmanlı muvazzafları ve Azerbaycanlı gönüllüler." } ] },
       { card: {
           en: { k: "GERMANY'S WINDOW", t: "is closing at the speed of the convoys", s: "Continue with June: Belleau Wood and the Piave." },
           tr: { k: "ALMANYA'NIN PENCERESİ", t: "konvoyların hızıyla kapanıyor", s: "Haziran ile devam edin: Belleau Korusu ve Piave." } } }
@@ -178,13 +194,18 @@ window.GW_FILMS = {
           { en: "For three weeks the Marine Brigade fights through Belleau Wood — attacked six times, counterattacking six times.",
             tr: "Üç hafta boyunca Deniz Piyade Tugayı, Belleau Korusu'nda dövüşüyor — altı taarruz, altı karşı taarruz." },
           { en: "10,000 casualties: America's costliest battle to date — and a legend the Corps still carries.",
-            tr: "10 bin zayiat: Amerika'nın o güne dek en pahalı muharebesi — ve Deniz Piyadesi'nin bugün de taşıdığı bir efsane." } ] },
+            tr: "10 bin zayiat: Amerika'nın o güne dek en pahalı muharebesi — ve Deniz Piyadesi'nin bugün de taşıdığı bir efsane." },
+          { who: { en: "German field report ⁘", tr: "Alman cephe raporu ⁘" }, a: 1,
+            en: "They fight like devil-dogs — Teufelshunde. France will rename the shattered wood 'Bois de la Brigade de Marine'.",
+            tr: "Şeytan köpekleri gibi savaşıyorlar — Teufelshunde. Fransa, parçalanmış koruya 'Deniz Piyade Tugayı Korusu' adını verecek." } ] },
       { bg: "field", o: { mood: "dawn", river: 1, bursts: 1, adv: { side: "de", n: 4 } }, pan: "rl", fx: ["rain"],
         subs: [
           { en: "On the Piave, Austria-Hungary's last great offensive is beaten in a week — 140,000 men lost in the flooded river bends.",
             tr: "Piave'de Avusturya-Macaristan'ın son büyük taarruzu bir haftada kırılıyor — taşan nehir kıvrımlarında 140 bin kayıp." },
           { en: "Vienna's army will never attack again.",
-            tr: "Viyana'nın ordusu bir daha asla taarruz etmeyecek." } ] },
+            tr: "Viyana'nın ordusu bir daha asla taarruz etmeyecek." },
+          { en: "It had attacked on half rations, in patched uniforms, across a river in flood. Courage was the one supply that had not run out.",
+            tr: "Yarım tayınla, yamalı üniformalarla, taşkın bir nehrin üzerinden taarruz etmişti. Tükenmemiş tek ikmal maddesi cesaretti." } ] },
       { card: {
           en: { k: "AND EVERYWHERE", t: "The influenza's first wave spreads, Bombay to Berlin", s: "Mild — compared with what October will bring. Continue with July." },
           tr: { k: "VE HER YERDE", t: "Gribin ilk dalgası Bombay'dan Berlin'e yayılıyor", s: "Ekimin getireceğinin yanında hafif. Temmuz ile devam edin." } } }
@@ -205,14 +226,20 @@ window.GW_FILMS = {
           { en: "East of Reims the French simply vacate their front line — and let the great bombardment fall on empty trenches.",
             tr: "Reims'in doğusunda Fransızlar ön hattı düpedüz boşaltıyor — ve büyük bombardımanı boş siperlere yağdırtıyor." },
           { en: "The offensive is read in advance. It is the last card in Ludendorff's hand.",
-            tr: "Taarruz önceden okundu. Bu, Ludendorff'un elindeki son kâğıt." } ] },
+            tr: "Taarruz önceden okundu. Bu, Ludendorff'un elindeki son kâğıt." },
+          { en: "Berlin's code-name drips with hope: 'Friedensturm' — the peace assault. Prisoners and a deserter have given away the exact hour.",
+            tr: "Berlin'in kod adı umut damlatıyor: 'Friedensturm' — barış taarruzu. Esirler ve bir asker kaçağı, saati saatine ele vermiş durumda." },
+          { en: "Ten minutes before the German barrage, the French guns open first — onto the packed assault trenches.",
+            tr: "Alman barajından on dakika önce, Fransız topçusu önce davranıyor — tıka basa dolu hücum siperlerinin üzerine." } ] },
       { bg: "field", o: { mood: "dawn", bursts: 1, adv: { side: "uk", n: 6 } }, pan: "lr", fx: ["fog"],
         cast: [["tank", 350, 0.8], ["tank", 800, 0.6]],
         subs: [
           { en: "Dawn, 18 July. Out of the forest of Villers-Cotterêts, behind 350 tanks and no preparatory fire at all, French and American divisions hit the flank of the salient.",
             tr: "18 Temmuz şafağı. Villers-Cotterêts ormanından, 350 tankın arkasında ve hiçbir hazırlık ateşi olmadan, Fransız ve Amerikan tümenleri çıkıntının yanına iniyor." },
           { en: "The initiative changes hands — for good. Even Ludendorff will mark this date as the turning point.",
-            tr: "İnisiyatif el değiştiriyor — bir daha dönmemek üzere. Dönüm noktası olarak bu tarihi Ludendorff bile işaretleyecek." } ] },
+            tr: "İnisiyatif el değiştiriyor — bir daha dönmemek üzere. Dönüm noktası olarak bu tarihi Ludendorff bile işaretleyecek." },
+          { en: "At the spearhead: Mangin's Moroccan Division, with the American 1st and 2nd flanking it — the new world and the empire of the old, attacking in one line.",
+            tr: "Taarruzun ucunda: Mangin'in Fas Tümeni; yanlarında Amerikan 1. ve 2. tümenleri — yeni dünya ile eski dünyanın imparatorluğu, aynı hatta hücumda." } ] },
       { card: {
           en: { k: "THE NIGHT OF 16–17 JULY", t: "In a cellar at Yekaterinburg", s: "the Bolsheviks murder Nicholas, Alexandra and their five children." },
           tr: { k: "16–17 TEMMUZ GECESİ", t: "Yekaterinburg'da bir bodrumda", s: "Bolşevikler; Nikola'yı, Aleksandra'yı ve beş çocuğunu öldürüyor." } } }
@@ -238,6 +265,16 @@ window.GW_FILMS = {
           { who: { en: "Ludendorff · in his memoirs", tr: "Ludendorff · hatıratında" },
             en: "August 8th was the black day of the German Army in the history of this war.",
             tr: "8 Ağustos, bu savaşın tarihinde Alman ordusunun kara günüdür." } ] },
+      { bg: "map", o: { region: "europe", pins: [[560, 330], [700, 300]] }, pan: "zi",
+        cast: [["officer_pt", 1160, 1, 1], ["officer", 460, 0.95]],
+        subs: [
+          { en: "Amiens costs Germany some 75,000 men — 50,000 of them prisoners. At headquarters, Ludendorff offers his resignation; the Kaiser refuses it.",
+            tr: "Amiens, Almanya'ya 75 bin dolayında insana mal oluyor — 50 bini esir. Karargâhta Ludendorff istifasını sunuyor; Kayzer reddediyor." },
+          { who: { en: "Kaiser Wilhelm II · at the Spa crown council, 14 August", tr: "Kayzer II. Wilhelm · Spa taç konseyinde, 14 Ağustos" },
+            en: "We have reached the limits of our capacity. The war must be ended.",
+            tr: "Gücümüzün sınırına vardık. Savaş bitirilmelidir." },
+          { en: "Yet no one dares say it to the enemy. So the armies fight on, toward a conclusion everyone at the top already knows.",
+            tr: "Ama kimse bunu düşmana söylemeye cesaret edemiyor. Ordular, tepedeki herkesin çoktan bildiği sona doğru savaşmayı sürdürüyor." } ] },
       { card: {
           en: { k: "THE HUNDRED DAYS BEGIN", t: "From now on, the Allies attack somewhere every day", s: "The defence is never allowed to reset. Continue with September." },
           tr: { k: "YÜZ GÜN BAŞLIYOR", t: "Bundan böyle Müttefikler her gün bir yerde saldırıyor", s: "Savunmaya toparlanma izni yok. Eylül ile devam edin." } } }
@@ -295,7 +332,9 @@ window.GW_FILMS = {
           { en: "The end comes fast. Talat Pasha's cabinet resigns on 8 October; Aleppo falls on the 26th; the CUP's war leadership is finished.",
             tr: "Son hızlı geliyor. Talat Paşa kabinesi 8 Ekim'de istifa ediyor; Halep 26'sında düşüyor; İttihatçı savaş liderliği bitti." },
           { en: "On the 27th a delegation led by Navy Minister Rauf Bey boards HMS Agamemnon in Mudros harbour.",
-            tr: "Ayın 27'sinde Bahriye Nazırı Rauf Bey başkanlığındaki heyet, Mondros limanında HMS Agamemnon'a çıkıyor." } ] },
+            tr: "Ayın 27'sinde Bahriye Nazırı Rauf Bey başkanlığındaki heyet, Mondros limanında HMS Agamemnon'a çıkıyor." },
+          { en: "The new grand vizier, the soldier Ahmed İzzet Pasha, hopes for a peace on Wilson's Point Twelve. His envoy is chosen with care: the British remember Rauf as the honourable captain of the raider Hamidiye.",
+            tr: "Yeni sadrazam, asker Ahmed İzzet Paşa, Wilson'ın 12. maddesine dayalı bir barış umuyor. Elçisi özenle seçilmiş: İngilizler Rauf Bey'i, akıncı gemi Hamidiye'nin şerefli süvarisi olarak hatırlıyor." } ] },
       { bg: "sea", o: { mood: "night", moonx: 350, ships: [{ t: "dread", x: 700, s: 1.05, big: 1 }, { t: "boat", x: 1250, s: 0.8 }] }, pan: "zi",
         subs: [
           { en: "On 30 October the armistice is signed. Twenty-five articles end the Ottoman Empire's war.",
@@ -305,7 +344,9 @@ window.GW_FILMS = {
             tr: "İtilaf Devletleri, güvenliklerini tehdit edecek bir durumun doğması hâlinde herhangi bir stratejik noktayı işgal etme hakkına sahip olacaktır." },
           { who: { en: "Rauf Bey · to the press, returning home", tr: "Rauf Bey · dönüşte basına" }, a: 1,
             en: "The independence of our state has been preserved intact.",
-            tr: "Devletimizin istiklâli tamamen kurtarılmıştır." } ] },
+            tr: "Devletimizin istiklâli tamamen kurtarılmıştır." },
+          { en: "Hostilities cease at noon on 31 October — four years, almost to the day, after the Black Sea raid that began them.",
+            tr: "Çarpışmalar 31 Ekim öğle vakti duruyor — her şeyi başlatan Karadeniz baskınından neredeyse günü gününe dört yıl sonra." } ] },
       { card: {
           en: { k: "ARTICLE 7", t: "will furnish the legal pretext for the occupations", s: "— and the occupations will ignite the national resistance. Continue with November." },
           tr: { k: "7. MADDE", t: "işgallerin hukuki bahanesini sağlayacak", s: "— işgaller de milli direnişi ateşleyecek. Kasım ile devam edin." } } }

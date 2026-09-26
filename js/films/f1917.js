@@ -23,7 +23,9 @@ window.GW_FILMS = {
             en: "We intend to begin unrestricted submarine warfare on the first of February… If we should not succeed in keeping the United States neutral, we make Mexico a proposal of alliance: to reconquer the lost territory in Texas, New Mexico and Arizona.",
             tr: "Bir Şubat'ta sınırsız denizaltı savaşına başlamak niyetindeyiz… Amerika'yı tarafsız tutmayı başaramazsak Meksika'ya ittifak öneriyoruz: Teksas, New Mexico ve Arizona'daki kayıp toprakların geri alınması." },
           { en: "British naval intelligence decodes it almost at once — and waits for the moment of greatest effect.",
-            tr: "İngiliz deniz istihbaratı telgrafı hemen hemen anında çözüyor — ve en etkili anı bekliyor." } ] },
+            tr: "İngiliz deniz istihbaratı telgrafı hemen hemen anında çözüyor — ve en etkili anı bekliyor." },
+          { en: "The final insolence: Berlin sends the telegram to Washington over the American State Department's own diplomatic cable — lent to Germany to help discuss peace.",
+            tr: "Küstahlığın son perdesi: Berlin telgrafı Washington'a, barış görüşmelerine yardım için Almanya'ya açılan Amerikan Dışişleri hattının ta kendisinden gönderiyor." } ] },
       { bg: "podium", o: {}, pan: "zo",
         cast: [["civ", 1230, 1, 1, 600]],
         subs: [
@@ -50,14 +52,20 @@ window.GW_FILMS = {
           { en: "February's toll: over 500,000 tons of shipping sunk. Admiral Jellicoe privately doubts Britain can last the year.",
             tr: "Şubatın bilançosu: 500 bin tonun üzerinde gemi batırıldı. Amiral Jellicoe, Britanya'nın yılı çıkarabileceğinden içten içe kuşkulu." },
           { en: "Washington breaks diplomatic relations on the 3rd. Wilson still hesitates.",
-            tr: "Washington ayın 3'ünde diplomatik ilişkileri kesiyor. Wilson hâlâ tereddütte." } ] },
+            tr: "Washington ayın 3'ünde diplomatik ilişkileri kesiyor. Wilson hâlâ tereddütte." },
+          { en: "Neutral ships cower in port for weeks; freight rates and bread prices climb together. The weapon is working exactly as designed.",
+            tr: "Tarafsız gemiler haftalarca limanlardan çıkamıyor; navlun ve ekmek fiyatı birlikte tırmanıyor. Silah, tam tasarlandığı gibi çalışıyor." },
+          { en: "By April, Britain will be counting six weeks' stock of wheat. What the ledger cannot show: how close the calculation is to coming true.",
+            tr: "Nisana gelindiğinde Britanya, altı haftalık buğday stoğunu sayıyor olacak. Defterin gösteremediği: hesabın gerçek olmaya ne kadar yaklaştığı." } ] },
       { bg: "ruins", o: { mood: "blood", fires: 1 }, pan: "lr", fx: ["embers"],
         cast: [["de", 1150, 0.9, 1], ["de", 1300, 0.85, 1]],
         subs: [
           { en: "On the Western Front the Germans begin Operation Alberich: a deliberate forty-kilometre retreat to the fortified Hindenburg Line.",
             tr: "Batı Cephesi'nde Almanlar Alberich Harekâtı'na başlıyor: tahkimli Hindenburg Hattı'na kırk kilometrelik bilinçli bir çekilme." },
           { en: "Behind them: dynamited villages, poisoned wells, booby-trapped cellars. A manufactured desert.",
-            tr: "Arkalarında: dinamitlenmiş köyler, zehirlenmiş kuyular, bubi tuzaklı mahzenler. İmal edilmiş bir çöl." } ] },
+            tr: "Arkalarında: dinamitlenmiş köyler, zehirlenmiş kuyular, bubi tuzaklı mahzenler. İmal edilmiş bir çöl." },
+          { en: "Some 125,000 French civilians are marched away to labour behind the German lines; the rest are left standing in the ruins with three days' food.",
+            tr: "125 bin dolayında Fransız sivil, Alman hatlarının gerisinde çalıştırılmak üzere götürülüyor; kalanlar üç günlük erzakla yıkıntıların ortasında bırakılıyor." } ] },
       { card: {
           en: { k: "ON THE TIGRIS", t: "Maude retakes Kut", s: "1916 is avenged; the road to Baghdad is open. Continue with March." },
           tr: { k: "DİCLE'DE", t: "Maude, Kût'u geri alıyor", s: "1916'nın rövanşı alındı; Bağdat yolu açık. Mart ile devam edin." } } }
@@ -156,13 +164,17 @@ window.GW_FILMS = {
             tr: "Bu bir isyandan çok grev: askerler siperlerini tutuyor — ama imkânsız hedeflere bir daha hücum etmeyecekler." },
           { who: { en: "Gen. Pétain · replacing Nivelle", tr: "Gen. Pétain · Nivelle'in yerine geçerken" }, a: 1,
             en: "We must wait for the Americans — and the tanks.",
-            tr: "Amerikalıları — ve tankları — beklemeliyiz." } ] },
+            tr: "Amerikalıları — ve tankları — beklemeliyiz." },
+          { en: "The ledger of the crisis: disorders touch half the army's divisions; 3,400 courts martial sit; some 550 death sentences are passed, and a few dozen carried out.",
+            tr: "Krizin bilançosu: karışıklıklar ordu tümenlerinin yarısına dokunuyor; 3.400 divan-ı harp kuruluyor; 550 dolayında idam kararı veriliyor, birkaç düzinesi infaz ediliyor." } ] },
       { bg: "sea", o: { mood: "steel", ships: [{ t: "liner", x: 420, s: 0.7 }, { t: "liner", x: 800, s: 0.65 }, { t: "small", x: 1150, s: 0.7 }, { t: "small", x: 1400, s: 0.6 }] }, pan: "lr",
         subs: [
           { en: "At sea, the Admiralty at last concedes the case for escorted convoys. The first experiment sails from Gibraltar on 10 May.",
             tr: "Denizde Amirallik, korumalı konvoy fikrini nihayet kabul ediyor. İlk deneme 10 Mayıs'ta Cebelitarık'tan yola çıkıyor." },
           { en: "Sinkings begin their long decline. The U-boat gamble is quietly failing.",
-            tr: "Batırmalar uzun düşüşüne başlıyor. Denizaltı kumarı sessizce kaybediliyor." } ] },
+            tr: "Batırmalar uzun düşüşüne başlıyor. Denizaltı kumarı sessizce kaybediliyor." },
+          { en: "The arithmetic the Admiralty had feared proves simple: the ocean is vast and a convoy is a speck in it — no easier for a submarine to find than a single ship, and far better defended.",
+            tr: "Amiralliğin korktuğu aritmetik basit çıkıyor: okyanus uçsuz bucaksız, konvoy ise içinde bir nokta — denizaltı için tek bir gemiden daha kolay bulunur değil, üstelik çok daha iyi korunuyor." } ] },
       { card: {
           en: { k: "ASTONISHINGLY", t: "The Germans never learn of the mutinies", s: "— until it is far too late to use them. Continue with June." },
           tr: { k: "ŞAŞIRTICI OLAN", t: "Almanlar isyanları hiç öğrenemiyor", s: "— kullanmak için çok geç olana dek. Haziran ile devam edin." } } }
@@ -186,14 +198,20 @@ window.GW_FILMS = {
           { en: "Four hundred and fifty tons of explosive, packed for two years into tunnels under the German lines, go off as one.",
             tr: "İki yıl boyunca Alman hatlarının altındaki tünellere yerleştirilen dört yüz elli ton patlayıcı, tek seferde ateşleniyor." },
           { en: "Perhaps 10,000 men die in seconds. The blast is said to be heard in London. By evening, the whole ridge is taken.",
-            tr: "Belki 10 bin insan saniyeler içinde ölüyor. Patlamanın Londra'dan duyulduğu söyleniyor. Akşama kadar bütün sırt alınıyor." } ] },
+            tr: "Belki 10 bin insan saniyeler içinde ölüyor. Patlamanın Londra'dan duyulduğu söyleniyor. Akşama kadar bütün sırt alınıyor." },
+          { en: "The tunnels were dug in silence for two years by 'clay-kickers' — London sewer men — working on their backs behind the German lines' feet.",
+            tr: "Tüneller iki yıl boyunca sessizlik içinde, 'kil tekmecileri' — Londra lağım işçileri — tarafından, sırtüstü yatarak, Alman hatlarının ayaklarının altında kazıldı." },
+          { en: "Two mines are never fired. One sleeps under Flanders still; its twin was set off by a lightning strike — in 1955.",
+            tr: "İki lağım hiç ateşlenmiyor. Biri hâlâ Flandre'ın altında uyuyor; ikizi bir yıldırımla infilak etti — 1955'te." } ] },
       { bg: "skyline", o: { mood: "dawn", harbor: 1, ships: [["liner", 500, 0.8], ["small", 1100, 0.7]] }, pan: "lr",
         subs: [
           { en: "That month the first American troops land in France, to delirious crowds.",
             tr: "O ay ilk Amerikan birlikleri, coşkun kalabalıklar eşliğinde Fransa'ya çıkıyor." },
           { who: { en: "Col. Stanton · at Lafayette's tomb, 4 July", tr: "Alb. Stanton · Lafayette'in mezarında, 4 Temmuz" },
             en: "Lafayette — we are here!",
-            tr: "Lafayette — biz geldik!" } ] },
+            tr: "Lafayette — biz geldik!" },
+          { en: "By the month's end, 14,000 Americans are ashore — the first trickle of the two million to come.",
+            tr: "Ay sonunda 14 bin Amerikalı karaya çıkmış durumda — gelecek iki milyonun ilk damlası." } ] },
       { card: {
           en: { k: "AND IN GREECE", t: "The pro-German king is forced out", s: "Greece joins the Entente on the 27th. Continue with July." },
           tr: { k: "VE YUNANİSTAN'DA", t: "Alman yanlısı kral tahttan indiriliyor", s: "Yunanistan 27'sinde İtilaf'a katılıyor. Temmuz ile devam edin." } } }
@@ -249,14 +267,20 @@ window.GW_FILMS = {
             en: "Shall the civilised world be nothing but a field of death? Must this useless slaughter go on?",
             tr: "Medeni dünya bir ölüm tarlasından ibaret mi kalacak? Bu beyhude kıyım sürmek zorunda mı?" },
           { en: "Both sides rebuff him — each certain that God and justice require one more campaign.",
-            tr: "İki taraf da onu geri çeviriyor — her biri, Tanrı'nın ve adaletin bir sefer daha istediğinden emin." } ] },
+            tr: "İki taraf da onu geri çeviriyor — her biri, Tanrı'nın ve adaletin bir sefer daha istediğinden emin." },
+          { en: "Wilson answers for the Allies: there can be no peace resting on the word of Germany's present rulers. The war is now against a system, not merely an army.",
+            tr: "Müttefikler adına cevabı Wilson veriyor: Almanya'nın bugünkü yöneticilerinin sözüne dayanan bir barış olamaz. Savaş artık yalnız bir orduya değil, bir düzene karşı." } ] },
       { bg: "trench", o: { mood: "steel" }, pan: "lr", fx: ["rain", "fog"],
         cast: [["uk", 520, 0.9], ["uk", 760, 0.85]],
         subs: [
           { en: "In Flanders, men, mules and guns drown in shell-crater swamps. Langemarck gains a few hundred yards of porridge.",
             tr: "Flandre'da insanlar, katırlar ve toplar mermi çukuru bataklıklarında boğuluyor. Langemarck birkaç yüz metrelik lapa kazandırıyor." },
           { en: "On the Isonzo, Italy's eleventh battle brings Austria closer to breaking than anyone yet knows. Vienna secretly tells Berlin: we cannot survive a twelfth.",
-            tr: "Isonzo'da İtalya'nın on birinci muharebesi, Avusturya'yı kimsenin bilmediği kadar kırılmaya yaklaştırıyor. Viyana gizlice Berlin'e diyor ki: on ikinciyi kaldıramayız." } ] },
+            tr: "Isonzo'da İtalya'nın on birinci muharebesi, Avusturya'yı kimsenin bilmediği kadar kırılmaya yaklaştırıyor. Viyana gizlice Berlin'e diyor ki: on ikinciyi kaldıramayız." },
+          { en: "In Flanders the Germans meet the mud with concrete: chains of pillboxes — the Flandern lines — that must be burned out one by one.",
+            tr: "Flandre'da Almanlar çamura betonla cevap veriyor: teker teker söndürülmesi gereken beton makineli yuvaları zincirleri — Flandern hatları." },
+          { en: "In this swamp it takes six bearers to carry one stretcher. Wounded men drown in shell-holes before help can wade to them.",
+            tr: "Bu bataklıkta bir sedyeyi altı kişi taşıyor. Yaralılar, yardım çamuru aşıp gelemeden mermi çukurlarında boğuluyor." } ] },
       { card: {
           en: { k: "AND FROM CHINA", t: "140,000 labourers for the Western Front", s: "The largest non-European contribution few histories remember. Continue with September." },
           tr: { k: "VE ÇİN'DEN", t: "Batı Cephesi'ne 140 bin işçi", s: "Pek az tarihin hatırladığı en büyük Avrupa dışı katkı. Eylül ile devam edin." } } }
@@ -277,7 +301,9 @@ window.GW_FILMS = {
           { en: "General Hutier takes Riga with the methods that will dominate 1918: a short, precise 'hurricane' bombardment — then storm troops who bypass strongpoints and strike deep.",
             tr: "General Hutier, Riga'yı 1918'e damga vuracak yöntemlerle alıyor: kısa ve hassas bir 'kasırga' bombardımanı — ardından güçlü noktaları es geçip derine vuran hücum kıtaları." },
           { en: "Petrograd panics; a confused coup collapses; and to defeat it, Kerensky arms the Bolsheviks — signing his own government's death warrant.",
-            tr: "Petrograd panikte; karmakarışık bir darbe çöküyor; ve onu yenmek için Kerenski Bolşevikleri silahlandırıyor — kendi hükûmetinin ölüm fermanını imzalayarak." } ] },
+            tr: "Petrograd panikte; karmakarışık bir darbe çöküyor; ve onu yenmek için Kerenski Bolşevikleri silahlandırıyor — kendi hükûmetinin ölüm fermanını imzalayarak." },
+          { en: "The artillerist of Riga earns a nickname the whole German army will use: 'Durchbruchmüller' — Breakthrough-Müller.",
+            tr: "Riga'nın topçusu, bütün Alman ordusunun kullanacağı bir lakap kazanıyor: 'Durchbruchmüller' — Yarma-Müller." } ] },
       { bg: "map", o: { region: "anatolia", pins: [[980, 430], [850, 480]] }, pan: "zi",
         cast: [["kalpak_pt", 1180, 1, 1], ["officer", 430, 0.95]],
         subs: [
@@ -287,7 +313,9 @@ window.GW_FILMS = {
             en: "The country is exhausted, the army starved of men and means. A command under German tutelage cannot save Syria.",
             tr: "Memleket bitkin, ordu insandan ve imkândan yoksun. Alman vesayetindeki bir komuta Suriye'yi kurtaramaz." },
           { en: "Overruled, he resigns his command — and waits.",
-            tr: "Sözü dinlenmeyince komutayı bırakıyor — ve bekliyor." } ] },
+            tr: "Sözü dinlenmeyince komutayı bırakıyor — ve bekliyor." },
+          { en: "Within three months, the fall of Jerusalem will prove the report right — line by line.",
+            tr: "Üç ay içinde Kudüs'ün düşüşü, raporu satır satır haklı çıkaracak." } ] },
       { card: {
           en: { k: "IN FLANDERS, DRY WEEKS", t: "Plumer's 'bite and hold' wins Menin Road and Polygon Wood", s: "Then the rains return. Continue with October." },
           tr: { k: "FLANDRE'DA KURU HAFTALAR", t: "Plumer'ın 'ısır ve tut' yöntemi Menin Yolu ile Polygon Korusu'nu kazanıyor", s: "Sonra yağmur geri dönüyor. Ekim ile devam edin." } } }
@@ -320,7 +348,9 @@ window.GW_FILMS = {
           { en: "31 October, Palestine. At dusk, the Australian Light Horse gallops four miles under fire — over the trenches of Beersheba — to seize the wells intact.",
             tr: "31 Ekim, Filistin. Alacakaranlıkta Avustralya Hafif Süvarisi, ateş altında altı kilometre dörtnala gidiyor — Birüssebi siperlerinin üzerinden — kuyuları sağlam ele geçirmek için." },
           { en: "The Gaza line unravels within a week. The road to Jerusalem is opening.",
-            tr: "Gazze hattı bir haftada söküyor. Kudüs yolu açılıyor." } ] },
+            tr: "Gazze hattı bir haftada söküyor. Kudüs yolu açılıyor." },
+          { en: "Eight hundred horsemen made the charge with bayonets in hand for sabres. The demolition charges in the wells were wired — and cut minutes too late to matter.",
+            tr: "Sekiz yüz atlı, kılıç yerine ellerinde süngülerle hücum etti. Kuyulardaki tahrip kalıpları bağlanmıştı — ama kablolar işe yaramayacak kadar geç, son dakikalarda kesildi." } ] },
       { card: {
           en: { k: "IN PETROGRAD", t: "The Bolshevik Central Committee votes: ten to two", s: "For armed insurrection. Continue with November." },
           tr: { k: "PETROGRAD'DA", t: "Bolşevik Merkez Komitesi oyluyor: ona karşı iki", s: "Silahlı ayaklanma için. Kasım ile devam edin." } } }
@@ -384,13 +414,17 @@ window.GW_FILMS = {
             en: "Every sacred building will be maintained and protected, according to the existing customs and beliefs of those to whose faiths they are sacred.",
             tr: "Her kutsal yapı, hangi inanca kutsal ise o inancın mevcut âdet ve itikatlarına göre korunacak ve sürdürülecektir." },
           { en: "'A Christmas present for the British nation' — as Lloyd George had ordered.",
-            tr: "Lloyd George'un istediği gibi: 'İngiliz milletine bir Noel hediyesi.'" } ] },
+            tr: "Lloyd George'un istediği gibi: 'İngiliz milletine bir Noel hediyesi.'" },
+          { en: "The mayor, Hussein al-Husseini, had walked out with his white flag at dawn — and needed six attempts to find soldiers senior enough to accept a city.",
+            tr: "Belediye başkanı Hüseyin el-Hüseyni beyaz bayrağıyla şafakta yola çıkmıştı — ve bir şehri teslim alacak kıdemde asker bulmak için altı deneme gerekti." } ] },
       { bg: "railcar", o: {}, pan: "lr", fx: ["snow"],
         subs: [
           { en: "At Brest-Litovsk, Bolshevik and Central Power delegations sign an armistice on the Eastern Front — and sit down to talk peace.",
             tr: "Brest-Litovsk'ta Bolşevik ve İttifak heyetleri Doğu Cephesi'nde mütareke imzalıyor — ve barış görüşmelerine oturuyor." },
           { en: "Germany can now begin moving a million men west, for one final gamble.",
-            tr: "Almanya artık son bir kumar için bir milyon askeri batıya kaydırmaya başlayabilir." } ] },
+            tr: "Almanya artık son bir kumar için bir milyon askeri batıya kaydırmaya başlayabilir." },
+          { en: "An Ottoman delegation sits at Brest too — Talat Pasha among them — pressing for the return of the eastern provinces Russia took in 1878.",
+            tr: "Brest'te bir Osmanlı heyeti de oturuyor — aralarında Talat Paşa — Rusya'nın 1878'de aldığı doğu vilayetlerinin iadesi için bastırıyor." } ] },
       { card: {
           en: { k: "THE YEAR OF REVOLUTIONS CLOSES", t: "The old war is becoming something else", s: "Wilson's world against Lenin's. Continue with 1918." },
           tr: { k: "DEVRİMLER YILI KAPANIYOR", t: "Eski savaş başka bir şeye dönüşüyor", s: "Wilson'ın dünyasına karşı Lenin'inki. 1918 ile devam edin." } } }

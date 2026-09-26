@@ -21,6 +21,16 @@ window.GW_FILMS = {
       { card: {
           en: { k: "A HISTORIAN'S NOTE ⁘", t: "“A cadre of well-schooled young officers carried this war beyond expectation — and would found a republic.”", s: "— after İlber Ortaylı. Mustafa Kemal's generation graduates from Gallipoli." },
           tr: { k: "TARİHÇİ NOTU ⁘", t: "“İyi yetişmiş genç subay kadrosu bu savaşı umulmayacak kadar başarıyla götürdü — ve bir cumhuriyet kuracaktı.”", s: "— İlber Ortaylı'dan naklen. Mustafa Kemal'in kuşağı Gelibolu'dan mezun oluyor." } } },
+      { bg: "trench", o: { mood: "dawn", flare: 0 }, pan: "zo", fx: ["fog"],
+        cast: [["tr", 540, 0.9], ["kalpak_pt", 380, 0.95]],
+        subs: [
+          { en: "At first light, Ottoman patrols walk down onto silent beaches: smoking dugouts, tinned rations, rifles rigged with water-cans — and not one enemy soldier.",
+            tr: "İlk ışıkla Osmanlı devriyeleri sessiz kumsallara iniyor: tüten sığınaklar, konserveler, su tenekeli tüfekler — ve tek bir düşman askeri yok." },
+          { who: { en: "attributed to Atatürk · words of 1934", tr: "Atatürk'e atfedilen · 1934 sözleri" }, a: 1,
+            en: "There is no difference between the Johnnies and the Mehmets to us where they lie side by side, here in this country of ours… they have become our sons as well.",
+            tr: "Bu memleketin toprakları üstünde kanlarını döken kahramanlar! Burada dost bir vatanın toprağındasınız… Sizler artık bizim de evlatlarımızsınız." },
+          { en: "Every 25 April since, at dawn, Australians and New Zealanders keep vigil on these shores. The whole peninsula is one memorial now.",
+            tr: "O günden beri her 25 Nisan şafağında Avustralyalılar ve Yeni Zelandalılar bu kıyılarda nöbet tutuyor. Bütün yarımada artık tek bir anıt." } ] },
       { card: {
           en: { k: "MEANWHILE AT VERDUN", t: "German railways stockpile shells in secret", s: "The operation's code-name: 'Gericht' — judgement. Continue with February." },
           tr: { k: "BU ARADA VERDUN'DE", t: "Alman demiryolları gizlice mermi yığıyor", s: "Harekâtın kod adı: 'Gericht' — hüküm. Şubat ile devam edin." } } }
@@ -82,6 +92,14 @@ window.GW_FILMS = {
             tr: "Toplar batıyor, askerler suda yürüyor, hiçbir şey ilerlemiyor. Belki 100 bin Rus, hiçbir kazanım olmadan kaybediliyor." },
           { en: "At Verdun the battle spreads to hills whose names need no translation: Le Mort-Homme — the Dead Man.",
             tr: "Verdun'de muharebe, adları çeviri istemeyen tepelere yayılıyor: Le Mort-Homme — Ölü Adam." } ] },
+      { bg: "field", o: { mood: "blood", bursts: 1 }, pan: "rl", fx: ["flashes", "rain"],
+        subs: [
+          { en: "On the Meuse's left bank the fight settles onto two hills for three months: Le Mort-Homme and Côte 304 change hands, crest by crest.",
+            tr: "Meuse'ün sol yakasında muharebe üç ay boyunca iki tepeye kilitleniyor: Mort-Homme ile 304 Rakımlı Tepe, sırt sırt el değiştiriyor." },
+          { en: "Pétain's 'noria' keeps France sane: divisions rotate through the furnace before they break. In the end, 259 of the army's 330 infantry regiments will have passed through Verdun.",
+            tr: "Pétain'in 'noria' düzeni Fransa'yı ayakta tutuyor: tümenler kırılmadan fırından nöbetleşe geçiriliyor. Sonunda ordunun 330 piyade alayından 259'u Verdun'den geçmiş olacak." },
+          { en: "It is this spring that a phrase enters the French language for good: 'They shall not pass.'",
+            tr: "Fransızcaya bir sözün kesin olarak yerleştiği bahar, bu bahar: 'Geçemeyecekler.'" } ] },
       { card: {
           en: { k: "AND AT KUT", t: "The relief attacks fail, one after another", s: "Inside the town, the food is nearly gone. Continue with April." },
           tr: { k: "VE KÛT'TA", t: "Kurtarma taarruzları birbiri ardına kırılıyor", s: "Kasabanın içinde yiyecek bitmek üzere. Nisan ile devam edin." } } }
@@ -116,7 +134,9 @@ window.GW_FILMS = {
             en: "Whatever has happened, my comrades, you can only be proud of yourselves.",
             tr: "Ne olmuş olursa olsun, silah arkadaşlarım, kendinizle ancak gurur duyabilirsiniz." },
           { en: "Thirteen thousand British and Indian troops go into captivity — the largest British surrender in history to that day. Nearly half will die on the marches into Anatolia.",
-            tr: "On üç bin İngiliz ve Hint askeri esarete gidiyor — o güne dek İngiliz tarihinin en büyük teslimiyeti. Yarıya yakını Anadolu'ya yürüyüşlerde ölecek." } ] },
+            tr: "On üç bin İngiliz ve Hint askeri esarete gidiyor — o güne dek İngiliz tarihinin en büyük teslimiyeti. Yarıya yakını Anadolu'ya yürüyüşlerde ölecek." },
+          { en: "Before the white flag, London had secretly offered two million pounds and captured guns for the garrison's release; Aubrey Herbert and T. E. Lawrence carried the offer upriver. Halil Pasha refused it.",
+            tr: "Beyaz bayraktan önce Londra, garnizonun salıverilmesi için gizlice iki milyon sterlin ve toplar önermişti; teklifi nehirden Aubrey Herbert ile T. E. Lawrence götürdü. Halil Paşa reddetti." } ] },
       { card: {
           en: { k: "VICTORY AND SHADOW", t: "Kut stands beside Çanakkale in Ottoman memory", s: "Its prisoners' fate stains the ledger. Honest history keeps both. Continue with May." },
           tr: { k: "ZAFER VE GÖLGESİ", t: "Kût, Osmanlı hafızasında Çanakkale'nin yanındadır", s: "Esirlerinin akıbeti deftere gölge düşürür. Dürüst tarih ikisini de tutar. Mayıs ile devam edin." } } }
@@ -141,7 +161,9 @@ window.GW_FILMS = {
           { en: "On 16 May, Sykes and Picot initial the secret agreement dividing the Ottoman Middle East into British and French spheres.",
             tr: "16 Mayıs'ta Sykes ile Picot, Osmanlı Ortadoğusu'nu İngiliz ve Fransız nüfuz alanlarına bölen gizli anlaşmayı paraflıyor." },
           { en: "The region still lives with the line.",
-            tr: "Bölge o çizgiyle hâlâ yaşıyor." } ] },
+            tr: "Bölge o çizgiyle hâlâ yaşıyor." },
+          { en: "Russia assents in a separate exchange of notes — its promised share is Constantinople and the Straits: the oldest dream of the Tsars, on paper at last.",
+            tr: "Rusya ayrı bir nota teatisiyle onay veriyor — vaat edilen payı İstanbul ve Boğazlar: Çarların en eski rüyası, nihayet kâğıt üzerinde." } ] },
       { bg: "sea", o: { mood: "steel", ships: [{ t: "dread", x: 350, s: 0.95, big: 1 }, { t: "dread", x: 800, s: 0.8 }, { t: "dread", x: 1250, s: 0.9, fire: 1 }] }, pan: "lr", fx: ["flashes", "quake"],
         subs: [
           { en: "31 May, Jutland: 250 warships — the only full battle of the dreadnought fleets. Beatty's battlecruisers begin exploding.",
@@ -150,7 +172,9 @@ window.GW_FILMS = {
             en: "There seems to be something wrong with our bloody ships today, Chatfield.",
             tr: "Bugün bizim kahrolası gemilerde bir terslik var, Chatfield." },
           { en: "Britain loses more ships and twice the men. Germany's fleet escapes — and never seriously comes out again.",
-            tr: "Britanya daha çok gemi ve iki kat insan kaybediyor. Alman filosu kurtuluyor — ve bir daha ciddi biçimde denize çıkmıyor." } ] },
+            tr: "Britanya daha çok gemi ve iki kat insan kaybediyor. Alman filosu kurtuluyor — ve bir daha ciddi biçimde denize çıkmıyor." },
+          { en: "Three battlecruisers — Indefatigable, Queen Mary, Invincible — vanish in magazine explosions, each taking a thousand men. Speed of fire had been bought at the price of safe ammunition handling.",
+            tr: "Üç muharebe kruvazörü — Indefatigable, Queen Mary, Invincible — cephanelik infilaklarıyla yok oluyor; her biri bin adamıyla. Atış hızı, güvenli cephane düzeninden çalınarak satın alınmıştı." } ] },
       { card: {
           en: { k: "AN AMERICAN VERDICT", t: "“The German fleet has assaulted its jailer — but it is still in jail.”", s: "Continue with June: Brusilov, Kitchener, and the Arab Revolt." },
           tr: { k: "BİR AMERİKAN HÜKMÜ", t: "“Alman filosu gardiyanına saldırdı — ama hâlâ hapiste.”", s: "Haziran ile devam edin: Brusilov, Kitchener ve Arap İsyanı." } } }
@@ -207,7 +231,9 @@ window.GW_FILMS = {
           { en: "The bombardment lifts. Thirteen divisions climb their ladders and walk — walk, as ordered — toward the German wire.",
             tr: "Bombardıman ileri kayıyor. On üç tümen merdivenlerden çıkıyor ve emredildiği gibi — yürüyerek — Alman tellerine ilerliyor." },
           { en: "Much of the wire is uncut. The deep dugouts have kept the machine-gunners alive. They are already running up the steps.",
-            tr: "Tellerin çoğu kesilmemiş. Derin sığınaklar makineli tüfekçileri sağ tutmuş. Merdivenleri şimdiden koşarak çıkıyorlar." } ] },
+            tr: "Tellerin çoğu kesilmemiş. Derin sığınaklar makineli tüfekçileri sağ tutmuş. Merdivenleri şimdiden koşarak çıkıyorlar." },
+          { en: "At 7.20 the great Hawthorn Ridge mine goes up — ten minutes early, and filmed by Geoffrey Malins: the most famous shot of the war, and a ten-minute warning handed to the defenders.",
+            tr: "7.20'de büyük Hawthorn Sırtı lağımı ateşleniyor — on dakika erken ve Geoffrey Malins'in kamerasıyla: savaşın en ünlü görüntüsü ve savunmacılara verilmiş on dakikalık bir ihbar." } ] },
       { bg: "field", o: { mood: "blood", bursts: 1, adv: { side: "uk", n: 6 } }, pan: "lr", fx: ["flashes"],
         subs: [
           { who: { en: "Siegfried Sassoon · diary, 1 July", tr: "Siegfried Sassoon · günlük, 1 Temmuz" },
@@ -216,7 +242,9 @@ window.GW_FILMS = {
           { en: "By nightfall the British Army has lost 57,470 men — 19,240 of them dead. The worst day in its history.",
             tr: "Gece olduğunda İngiliz ordusu 57.470 insan kaybetmiş durumda — 19.240'ı ölü. Tarihinin en kara günü." },
           { en: "The volunteer 'Pals' battalions' die street by street, workplace by workplace, together.",
-            tr: "Gönüllü 'ahbap taburları' sokak sokak, işyeri işyeri, hep birlikte ölüyor." } ] },
+            tr: "Gönüllü 'ahbap taburları' sokak sokak, işyeri işyeri, hep birlikte ölüyor." },
+          { en: "At Beaumont-Hamel the Newfoundland Regiment goes forward around 800 strong. At roll-call next morning, sixty-eight answer. An island grieves to this day.",
+            tr: "Beaumont-Hamel'de Newfoundland Alayı 800 dolayında mevcutla ileri atılıyor. Ertesi sabah yoklamada altmış sekiz kişi 'burada' diyor. Bir ada bugün hâlâ yas tutuyor." } ] },
       { card: {
           en: { k: "THE BATTLE DOES NOT END", t: "It grinds on until November", s: "Meanwhile in the east, Bayburt and Erzincan fall to Russia. Continue with August." },
           tr: { k: "MUHAREBE BİTMİYOR", t: "Kasıma kadar öğüterek sürüyor", s: "Bu arada doğuda Bayburt ile Erzincan Rusya'nın eline geçiyor. Ağustos ile devam edin." } } }
@@ -240,14 +268,18 @@ window.GW_FILMS = {
             en: "The war is lost!",
             tr: "Savaş kaybedilmiştir!" },
           { en: "It is not — but Falkenhayn is finished. Hindenburg and Ludendorff take command of Germany's war, and increasingly of Germany.",
-            tr: "Kaybedilmedi — ama Falkenhayn bitti. Almanya'nın savaşını, giderek Almanya'nın kendisini, Hindenburg ile Ludendorff devralıyor." } ] },
+            tr: "Kaybedilmedi — ama Falkenhayn bitti. Almanya'nın savaşını, giderek Almanya'nın kendisini, Hindenburg ile Ludendorff devralıyor." },
+          { en: "Romania marches with twenty-three divisions of brave infantry — and the artillery, doctrine and railways of a war forty years gone.",
+            tr: "Romanya, yirmi üç tümenlik cesur piyadeyle yürüyor — ama kırk yıl öncesinin topçusu, öğretisi ve demiryollarıyla." } ] },
       { bg: "mountain", o: { mood: "dawn", column: 10 }, pan: "rl",
         cast: [["kalpak_pt", 350, 1]],
         subs: [
           { en: "On the Caucasus front, a corps under Mustafa Kemal — fresh from Gallipoli — retakes Muş and Bitlis from the Russians.",
             tr: "Kafkas cephesinde, Çanakkale'den yeni gelen Mustafa Kemal'in kolordusu, Muş ile Bitlis'i Ruslardan geri alıyor." },
           { en: "One of the few Ottoman bright spots in a dark eastern year.",
-            tr: "Karanlık bir doğu yılında Osmanlı'nın az sayıdaki parlak anından biri." } ] },
+            tr: "Karanlık bir doğu yılında Osmanlı'nın az sayıdaki parlak anından biri." },
+          { en: "Promoted that spring at thirty-five, Mustafa Kemal is the army's youngest pasha. Bitlis and Muş are his answer, on a second front, to those who thought Anafartalar was luck.",
+            tr: "O bahar otuz beş yaşında paşalığa yükselen Mustafa Kemal, ordunun en genç paşası. Bitlis ile Muş; Anafartalar'ı şans sayanlara ikinci bir cepheden verdiği cevap." } ] },
       { card: {
           en: { k: "AND FOR ROMANIA", t: "The wager looks shrewd for two weeks", s: "Then Falkenhayn and Mackensen arrive. Continue with September." },
           tr: { k: "ROMANYA İÇİNSE", t: "Kumar iki hafta akıllıca görünüyor", s: "Sonra Falkenhayn ile Mackensen geliyor. Eylül ile devam edin." } } }
@@ -273,6 +305,15 @@ window.GW_FILMS = {
             tr: "Bir tank, Flers ana caddesinde yürüyor; ardında İngiliz ordusu tezahürat yapıyor." },
           { en: "The machine will need two more years to matter. But the future of land war has shown its face.",
             tr: "Makinenin kesin sonuç alması için iki yıl daha gerekecek. Ama kara savaşının geleceği yüzünü gösterdi." } ] },
+      { bg: "field", o: { mood: "steel", wrecks: 1 }, pan: "zo", fx: ["fog"],
+        cast: [["uk", 400, 0.9], ["officer_pt", 560, 0.95]],
+        subs: [
+          { en: "The ledger of the first tank day: of forty-nine machines, thirty-two reached the start line, nine crossed the German trenches. The rest lie ditched or broken in the mud.",
+            tr: "İlk tank gününün defteri: kırk dokuz makineden otuz ikisi başlangıç hattına ulaştı, dokuzu Alman siperlerini aştı. Gerisi çamurda saplanmış ya da arızalı yatıyor." },
+          { en: "Inside each: eight men, fifty degrees of heat, engine fumes — and carrier pigeons for a radio.",
+            tr: "Her birinin içinde: sekiz adam, elli derece sıcak, motor dumanı — ve telsiz yerine posta güvercinleri." },
+          { en: "Berlin reads the reports and is unimpressed: Germany will build barely twenty tanks of its own. The bill for that judgement falls due in 1918.",
+            tr: "Berlin raporları okuyor ve etkilenmiyor: Almanya kendi tankından topu topu yirmi tane üretecek. Bu hükmün faturası 1918'de kesilecek." } ] },
       { card: {
           en: { k: "IN THE DOBRUJA", t: "Mackensen's counterblow — Bulgarians, Germans, and an Ottoman corps", s: "Romania's nightmare begins. Continue with October." },
           tr: { k: "DOBRUCA'DA", t: "Mackensen'in karşı darbesi — Bulgarlar, Almanlar ve bir Osmanlı kolordusu", s: "Romanya'nın kâbusu başlıyor. Ekim ile devam edin." } } }
@@ -297,6 +338,14 @@ window.GW_FILMS = {
             tr: "Douaumont geri alınmıştır." },
           { en: "The counterstroke's author, General Nivelle, becomes a national hero overnight. France will pay for that in April.",
             tr: "Karşı darbenin mimarı General Nivelle bir gecede milli kahraman oluyor. Fransa bunun bedelini nisanda ödeyecek." } ] },
+      { bg: "skyline", o: { mood: "blood", harbor: 1, nomoon: 1, fires: 1, ships: [["small", 500, 0.8], ["dread", 1000, 0.7]] }, pan: "lr", fx: ["embers"],
+        subs: [
+          { en: "On the Black Sea the same week: Mackensen's Bulgarians, Germans and Ottomans storm into Constanța. The grain silos of Romania's great port burn along the waterfront.",
+            tr: "Aynı hafta Karadeniz'de: Mackensen'in Bulgarları, Almanları ve Osmanlıları Köstence'ye dalıyor. Romanya'nın büyük limanında tahıl siloları rıhtım boyunca yanıyor." },
+          { en: "Falkenhayn forces the mountain passes from the north-west, Mackensen presses from the south. Bucharest is caught between closing pincers.",
+            tr: "Falkenhayn kuzeybatıdan dağ geçitlerini zorluyor, Mackensen güneyden bastırıyor. Bükreş, kapanan bir kıskacın arasında." },
+          { en: "Romania's wheat and oil will feed the Central Powers through the blockade's leanest winters — the campaign's real prize.",
+            tr: "Romanya'nın buğdayı ve petrolü, ablukanın en kıt kışlarında İttifak devletlerini besleyecek — seferin asıl ganimeti bu." } ] },
       { card: {
           en: { k: "ON THE BLACK SEA COAST", t: "Constanța falls to Mackensen", s: "Romania is being dismembered. Continue with November." },
           tr: { k: "KARADENİZ KIYISINDA", t: "Köstence, Mackensen'in eline geçiyor", s: "Romanya parçalanıyor. Kasım ile devam edin." } } }
@@ -328,7 +377,9 @@ window.GW_FILMS = {
           { en: "21 November, Schönbrunn. Franz Joseph — Emperor of Austria for sixty-eight years — dies at his desk routines' end.",
             tr: "21 Kasım, Schönbrunn. Altmış sekiz yıldır Avusturya İmparatoru olan Franz Joseph ölüyor." },
           { en: "His great-nephew Karl inherits a monarchy already searching for a way out of the war.",
-            tr: "Tahtı devralan yeğeninin torunu Karl'a kalan, savaştan çıkış yolu arayan bir monarşi." } ] },
+            tr: "Tahtı devralan yeğeninin torunu Karl'a kalan, savaştan çıkış yolu arayan bir monarşi." },
+          { en: "Vienna gives the old emperor a funeral from another century — plumed horses, the Capuchin crypt, the knocking at the door. It buries an era with him.",
+            tr: "Viyana, yaşlı imparatora başka bir yüzyıldan kalma bir cenaze düzenliyor — sorguçlu atlar, Kapusen mahzeni, kapının üç kez vuruluşu. Onunla birlikte bir çağ gömülüyor." } ] },
       { card: {
           en: { k: "IN AMERICA", t: "Wilson is re-elected", s: "Slogan: 'He kept us out of war.' Give it five months. Continue with December." },
           tr: { k: "AMERİKA'DA", t: "Wilson yeniden seçiliyor", s: "Slogan: 'Bizi savaştan uzak tuttu.' Beş ay bekleyin. Aralık ile devam edin." } } }
@@ -350,7 +401,9 @@ window.GW_FILMS = {
           { en: "6 December: Mackensen enters Bucharest. Romania's oil and grain now feed the German war economy.",
             tr: "6 Aralık: Mackensen Bükreş'e giriyor. Romanya'nın petrolü ve tahılı artık Alman savaş ekonomisini besliyor." },
           { en: "Berlin, hungry in the 'turnip winter', floats a peace note — offering no terms. It is rejected within days.",
-            tr: "'Şalgam kışında' aç kalan Berlin, hiçbir şart içermeyen bir barış notası dolaştırıyor. Günler içinde reddediliyor." } ] },
+            tr: "'Şalgam kışında' aç kalan Berlin, hiçbir şart içermeyen bir barış notası dolaştırıyor. Günler içinde reddediliyor." },
+          { en: "Romania's oil, at least, is denied them for months: ahead of the advance, a British engineer — 'Empire Jack' Norton-Griffiths — wrecks the derricks of Ploiești with a sledgehammer.",
+            tr: "Hiç değilse Romanya petrolü aylarca onlara zehir ediliyor: ilerlemenin önünden giden İngiliz mühendis 'İmparatorluk Jack'i' Norton-Griffiths, Ploiești'nin sondaj kulelerini balyozla tahrip ediyor." } ] },
       { bg: "podium", o: { flag: 0 }, pan: "zi",
         cast: [["civ", 1230, 1, 1, 600]],
         subs: [

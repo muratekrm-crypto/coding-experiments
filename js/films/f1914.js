@@ -152,7 +152,9 @@ window.GW_FILMS = {
             en: "Troops that can advance no farther must hold the ground they have won — and die where they stand rather than give way.",
             tr: "Daha fazla ilerleyemeyen birlikler kazandıkları toprağı tutacak — ve geri çekilmektense oldukları yerde ölecektir." },
           { en: "For seven days, two million men fight along the Marne. The German armies, exhausted, their flank open, fall back.",
-            tr: "Yedi gün boyunca iki milyon insan Marne boyunca çarpışıyor. Yorgun düşen, yanı açılan Alman orduları geri çekiliyor." } ] },
+            tr: "Yedi gün boyunca iki milyon insan Marne boyunca çarpışıyor. Yorgun düşen, yanı açılan Alman orduları geri çekiliyor." },
+          { en: "The fatal gap between the German First and Second Armies was found from the air — reconnaissance aircraft, in the war's first weeks, have already changed how wars are seen.",
+            tr: "Alman Birinci ve İkinci orduları arasındaki ölümcül boşluğu havadan keşif uçakları buldu — savaşın ilk haftalarında uçak, savaşların görülme biçimini şimdiden değiştirdi." } ] },
       { bg: "trench", o: { mood: "night", flare: 1 }, pan: "zo",
         cast: [["uk", 560, 0.9], ["uk", 940, 0.85]],
         subs: [

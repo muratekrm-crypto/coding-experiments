@@ -600,17 +600,48 @@
 
   function lang() { return document.documentElement.getAttribute("data-lang") === "tr" ? "tr" : "en"; }
   function T(v) { return typeof v === "string" ? v : (v ? v[lang()] : ""); }
+  function fmt(ms) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+  }
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
+  /* Cinematic pacing: subtitle hold scales with reading length; every
+     scene gets an establishing lead-in and a tail hold; each film is
+     stretched to a minimum runtime that grows with its topic count
+     (2 minutes floor, ~38s per scene-topic). */
+  function subMs(sub) {
+    var len = Math.max((sub.en || "").length, (sub.tr || "").length) + (sub.who ? 30 : 10);
+    return Math.min(12500, Math.max(6200, 2800 + len * 46));
+  }
   function prepFilm(f) {
+    var scenes = 0, cards = 0;
     f.shots.forEach(function (s) {
-      if (s.card) { s._dur = s.dur || 5200; return; }
-      var n = (s.subs || []).length;
-      s._dur = s.dur || Math.max(6200, 1400 + n * 4300);
-      s._subT = [];
-      var slot = (s._dur - 1300) / Math.max(1, n);
-      for (var k = 0; k < n; k++) s._subT.push(650 + k * slot);
+      if (s.card) { s._dur = s.dur || 8000; cards++; return; }
+      scenes++;
+      var t = 3000; s._subT = [];
+      (s.subs || []).forEach(function (sub) { s._subT.push(t); t += subMs(sub); });
+      s._dur = s.dur || (t + 2600);
     });
+    var total = 0, sceneTime = 0;
+    f.shots.forEach(function (s) { total += s._dur; if (!s.card) sceneTime += s._dur; });
+    var target = Math.max(120000, scenes * 38000 + cards * 8000);
+    if (total < target) {
+      var need = target - total;
+      var cardX = Math.min(need * 0.15, cards * 4000);
+      if (cards) f.shots.forEach(function (s) { if (s.card) s._dur += cardX / cards; });
+      need -= cardX;
+      if (sceneTime > 0) {
+        var fct = Math.min(1.6, (sceneTime + need) / sceneTime);
+        f.shots.forEach(function (s) {
+          if (s.card) return;
+          s._dur = Math.round(s._dur * fct);
+          s._subT = s._subT.map(function (t) { return Math.round(t * fct); });
+        });
+      }
+    }
+    f._pre = []; f._tot = 0;
+    f.shots.forEach(function (s) { f._pre.push(f._tot); f._tot += s._dur; });
   }
 
   function ensureModal() {
@@ -632,7 +663,7 @@
       '</div>' +
       '<div class="gw-ctrl">' +
       '  <button class="pv" title="Previous">⏮</button><button class="pp" title="Play/Pause">❚❚</button><button class="nx" title="Next">⏭</button>' +
-      '  <div class="gw-dots"></div>' +
+      '  <div class="gw-dots"></div><span class="tm"></span>' +
       '</div>';
     document.body.appendChild(modal);
     frame = modal.querySelector(".gw-frame");
@@ -648,6 +679,14 @@
     btnPlay.addEventListener("click", togglePause);
     endOv.querySelector(".re").addEventListener("click", function () { go(0); });
     endOv.querySelector(".cl").addEventListener("click", close);
+    var tmEl = modal.querySelector(".gw-ctrl .tm");
+    setInterval(function () {
+      if (!modal.classList.contains("open") || !film || !film._pre) return;
+      var cur = shotElapsed + (playing ? (performance.now() - shotStart) : 0);
+      cur = Math.min(cur, film.shots[shotI]._dur);
+      var el = endOv.classList.contains("on") ? film._tot : (film._pre[shotI] + cur);
+      tmEl.textContent = fmt(el) + " / " + fmt(film._tot);
+    }, 400);
     modal.addEventListener("click", function (e) { if (e.target === modal) close(); });
     document.addEventListener("keydown", function (e) {
       if (!modal.classList.contains("open")) return;

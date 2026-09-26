@@ -47,7 +47,9 @@ window.GW_FILMS = {
           { en: "3 February. Cemal Pasha's expedition, having crossed Sinai in secret, storms the Suez Canal by night.",
             tr: "3 Şubat. Sina'yı gizlice aşan Cemal Paşa kuvvetleri, gece Süveyş Kanalı'na yükleniyor." },
           { en: "A few pontoons reach the far bank. The attack fails in two days — but it will pin an army to Egypt for years.",
-            tr: "Birkaç tombaz karşı kıyıya varıyor. Taarruz iki günde kırılıyor — ama yıllarca koca bir orduyu Mısır'a çivileyecek." } ] },
+            tr: "Birkaç tombaz karşı kıyıya varıyor. Taarruz iki günde kırılıyor — ama yıllarca koca bir orduyu Mısır'a çivileyecek." },
+          { en: "Some 25,000 men, with pontoons hauled in sections across two hundred kilometres of waterless desert — a feat of staff work even the enemy will salute.",
+            tr: "Yaklaşık 25 bin asker, parçalar halinde taşınan tombazlarla iki yüz kilometrelik susuz çölü aştı — düşmanın bile takdir edeceği bir kurmay başarısı." } ] },
       { bg: "sea", o: { mood: "steel", ships: [{ t: "dread", x: 420, s: 1, big: 1 }, { t: "dread", x: 900, s: 0.8 }, { t: "small", x: 1300, s: 0.7 }] }, pan: "zi", fx: ["flashes"],
         subs: [
           { en: "19 February. Anglo-French battleships open a methodical bombardment of the outer Dardanelles forts.",
@@ -55,7 +57,9 @@ window.GW_FILMS = {
           { en: "The plan: silence the guns, sweep the mines, anchor off Istanbul — and knock the Ottoman Empire out of the war.",
             tr: "Plan: topları susturmak, mayınları taramak, İstanbul önünde demirlemek — ve Osmanlı'yı savaştan çıkarmak." },
           { en: "The outer forts fall silent. It looks easy. It is the last thing about this campaign that will.",
-            tr: "Dış tabyalar susuyor. Kolay görünüyor. Bu seferde kolay görünecek son şey bu olacak." } ] },
+            tr: "Dış tabyalar susuyor. Kolay görünüyor. Bu seferde kolay görünecek son şey bu olacak." },
+          { en: "The newest battleship afloat, Queen Elizabeth, fires 15-inch shells over the peninsula; by night, fishing trawlers try to sweep the minefields against the current — under the searchlights, under the guns.",
+            tr: "Denizlerdeki en yeni zırhlı Queen Elizabeth, 38'lik mermilerini yarımadanın üzerinden aşırtıyor; geceleri ise balıkçı tekneleri akıntıya karşı mayın taramaya çalışıyor — ışıldakların ve topların altında." } ] },
       { card: {
           en: { k: "MEANWHILE", t: "Germany declares the seas a war zone", s: "Unrestricted submarine warfare begins around Britain — the seed of 1917." },
           tr: { k: "BU ARADA", t: "Almanya denizleri savaş bölgesi ilan ediyor", s: "Britanya çevresinde sınırsız denizaltı savaşı başlıyor — 1917'nin tohumu." } } }
@@ -196,14 +200,20 @@ window.GW_FILMS = {
           { en: "On the stony river Isonzo, Italian infantry attack Austrian positions dug into the Karst plateau.",
             tr: "Taşlık Isonzo boyunda İtalyan piyadesi, Karst yaylasına gömülü Avusturya mevzilerine saldırıyor." },
           { en: "This is the First Battle of the Isonzo. There will be twelve. The pattern never changes: frontal attack, small gains, long lists.",
-            tr: "Bu, Birinci Isonzo Muharebesi. Toplam on iki tane olacak. Desen hiç değişmiyor: cepheden taarruz, küçük kazanım, uzun listeler." } ] },
+            tr: "Bu, Birinci Isonzo Muharebesi. Toplam on iki tane olacak. Desen hiç değişmiyor: cepheden taarruz, küçük kazanım, uzun listeler." },
+          { en: "Italy fights for the 'unredeemed lands' — Trento and Trieste. Between them and Rome's armies stands the worst attacking country in Europe.",
+            tr: "İtalya, 'kurtarılmamış topraklar' — Trento ve Trieste — için savaşıyor. Onlarla Roma'nın orduları arasında, Avrupa'nın taarruza en elverişsiz arazisi duruyor." },
+          { en: "On the Karst, every shell-burst turns the limestone itself into shrapnel. Doctors here learn to dread stone as much as steel.",
+            tr: "Karst'ta her mermi, kireçtaşının kendisini şarapnele çeviriyor. Buradaki hekimler taştan da çelik kadar korkmayı öğreniyor." } ] },
       { bg: "field", o: { mood: "blood", bursts: 0 }, pan: "rl", fx: ["embers", "fog"],
         cast: [["woman", 400, 0.85], ["civ", 560, 0.85], ["woman", 720, 0.78]],
         subs: [
           { en: "In the east, the Central Powers retake Przemyśl and Lemberg. The Russian 'Great Retreat' gathers pace.",
             tr: "Doğuda İttifak kuvvetleri Przemyśl ile Lemberg'i geri alıyor. Rusların 'Büyük Ricatı' hız kazanıyor." },
           { en: "Crops burn behind the armies. Hundreds of thousands of refugees are driven east — misery that will ferment into revolution.",
-            tr: "Orduların ardında ekinler yanıyor. Yüz binlerce mülteci doğuya sürülüyor — devrime mayalanacak bir sefalet." } ] },
+            tr: "Orduların ardında ekinler yanıyor. Yüz binlerce mülteci doğuya sürülüyor — devrime mayalanacak bir sefalet." },
+          { en: "The Central Powers retake Przemyśl on 3 June and Lemberg on the 22nd. In six weeks, Russia has lost everything a year of blood had bought.",
+            tr: "İttifak kuvvetleri 3 Haziran'da Przemyśl'i, 22'sinde Lemberg'i geri alıyor. Altı haftada Rusya, bir yıllık kanın satın aldığı her şeyi kaybetti." } ] },
       { card: {
           en: { k: "AT GALLIPOLI", t: "June's battles gain yards of scrub", s: "Dysentery kills as surely as shrapnel. Continue with July." },
           tr: { k: "GELİBOLU'DA", t: "Haziran muharebeleri bir avuç çalılık kazandırıyor", s: "Dizanteri, şarapnel kadar öldürücü. Temmuz ile devam edin." } } }
@@ -225,14 +235,20 @@ window.GW_FILMS = {
           { en: "Three German and Austrian army groups squeeze Russian Poland from three sides.",
             tr: "Üç Alman-Avusturya ordular grubu, Rus Polonyası'nı üç yandan sıkıştırıyor." },
           { en: "Rather than lose his armies, the Grand Duke orders scorched earth and a general withdrawal. Warsaw's evacuation begins on the 22nd.",
-            tr: "Ordularını kaybetmemek için Grandük, yakıp yıkarak genel çekilme emri veriyor. Varşova'nın boşaltılması ayın 22'sinde başlıyor." } ] },
+            tr: "Ordularını kaybetmemek için Grandük, yakıp yıkarak genel çekilme emri veriyor. Varşova'nın boşaltılması ayın 22'sinde başlıyor." },
+          { en: "Perhaps a million refugees clog the roads east, driving cattle before them. Typhus and hunger travel with the columns.",
+            tr: "Belki bir milyon mülteci, önlerine kattıkları hayvanlarla doğu yollarını tıkıyor. Tifüs ve açlık, kafilelerle birlikte yolculuk ediyor." },
+          { en: "The great fortresses surrender one after another: at Novogeorgievsk alone, 90,000 men and 1,600 guns pass into German hands.",
+            tr: "Büyük kaleler birbiri ardına teslim oluyor: yalnız Novogeorgievsk'te 90 bin asker ve 1.600 top Almanların eline geçiyor." } ] },
       { bg: "trench", o: { mood: "gold" }, pan: "zi", fx: ["fog"],
         cast: [["tr", 480, 0.9], ["tr", 860, 0.85], ["uk", 1180, 0.8, 1]],
         subs: [
           { en: "At Helles and Anzac, July is siege war in furnace heat: mining, sniping, flies, dysentery.",
             tr: "Seddülbahir ve Arıburnu'nda temmuz, fırın sıcağında kuşatma savaşı: lağım, keskin nişancı, sinek, dizanteri." },
           { en: "Both armies sicken faster than they can be replaced. London quietly prepares one more throw — in August.",
-            tr: "İki ordu da yerine konabileceğinden hızlı eriyip hastalanıyor. Londra sessizce son bir hamle hazırlıyor — ağustosta." } ] },
+            tr: "İki ordu da yerine konabileceğinden hızlı eriyip hastalanıyor. Londra sessizce son bir hamle hazırlıyor — ağustosta." },
+          { en: "By high summer, four men in five at Anzac are unfit for duty by any peacetime standard. They stay in the line anyway.",
+            tr: "Yaz ortasında Anzak'taki her beş askerden dördü, barış zamanı ölçütlerine göre göreve elverişsiz. Yine de hatta kalıyorlar." } ] },
       { card: {
           en: { k: "THE HOME FRONTS", t: "Bread cards in Germany · a National Register in Britain", s: "The blockade and the casualty lists begin to govern daily life." },
           tr: { k: "CEPHE GERİSİ", t: "Almanya'da ekmek karnesi · Britanya'da Ulusal Kayıt", s: "Abluka ve kayıp listeleri gündelik hayatı yönetmeye başlıyor." } } }
@@ -255,7 +271,9 @@ window.GW_FILMS = {
           { en: "Above Anzac, columns claw through the ravines toward the Sarı Bayır crest. New Zealanders reach Chunuk Bair.",
             tr: "Anzak'ın yukarısında kollar, vadilerden Sarı Bayır sırtına tırmanıyor. Yeni Zelandalılar Conkbayırı'na ulaşıyor." },
           { en: "Liman von Sanders hands the whole burning sector to a colonel of thirty-four: Mustafa Kemal.",
-            tr: "Liman von Sanders, alev alev yanan bütün kesimi otuz dört yaşında bir albaya veriyor: Mustafa Kemal." } ] },
+            tr: "Liman von Sanders, alev alev yanan bütün kesimi otuz dört yaşında bir albaya veriyor: Mustafa Kemal." },
+          { en: "On Chunuk Bair, the Wellington Battalion holds the crest through a whole day of counterattacks: of its 760 men, 711 are killed or wounded.",
+            tr: "Conkbayırı'nda Wellington Taburu, bütün gün süren karşı taarruzlara karşı zirveyi tutuyor: 760 askerinden 711'i ölüyor ya da yaralanıyor." } ] },
       { bg: "field", o: { mood: "dawn", bursts: 1, adv: { side: "tr", n: 6 } }, pan: "zi", fx: ["flashes", "quake"],
         cast: [["kalpak_pt", 220, 1.05]],
         subs: [
@@ -265,7 +283,9 @@ window.GW_FILMS = {
           { en: "At dawn on 10 August the counterattack sweeps the summit clear. A shell splinter smashes the watch over his heart.",
             tr: "10 Ağustos şafağında karşı taarruz zirveyi süpürüyor. Bir şarapnel parçası, kalbinin üstündeki saati parçalıyor." },
           { en: "The campaign's fate is sealed on that ridge — and a name is made that will outlast the empire.",
-            tr: "Seferin kaderi o sırtta mühürleniyor — ve imparatorluğu aşacak bir isim doğuyor." } ] },
+            tr: "Seferin kaderi o sırtta mühürleniyor — ve imparatorluğu aşacak bir isim doğuyor." },
+          { en: "A shell splinter strikes him over the heart that morning — and shatters the pocket watch that stops it. He gives the watch to Liman von Sanders as a keepsake.",
+            tr: "O sabah bir şarapnel parçası tam kalbinin üstüne isabet ediyor — ve onu durduran cep saatini paramparça ediyor. Saati, hatıra olarak Liman von Sanders'e veriyor." } ] },
       { card: {
           en: { k: "THE SAME WEEK", t: "Warsaw falls", s: "Tsarist Russia has lost an area larger than France. Continue with September." },
           tr: { k: "AYNI HAFTA", t: "Varşova düşüyor", s: "Çarlık Rusyası, Fransa'dan büyük bir toprağı yitirdi. Eylül ile devam edin." } } }
@@ -286,7 +306,9 @@ window.GW_FILMS = {
           { en: "5 September. Nicholas II dismisses the Grand Duke and takes supreme command of the army himself.",
             tr: "5 Eylül. II. Nikola, Grandük'ü azledip ordunun başkomutanlığını bizzat üstleniyor." },
           { en: "From now on, every defeat is the Tsar's own. In the capital, the government drifts to the Empress — and to Rasputin.",
-            tr: "Bundan böyle her yenilgi doğrudan Çar'ın hanesine yazılacak. Başkentte hükûmet, Çariçe'nin — ve Rasputin'in — etkisine sürükleniyor." } ] },
+            tr: "Bundan böyle her yenilgi doğrudan Çar'ın hanesine yazılacak. Başkentte hükûmet, Çariçe'nin — ve Rasputin'in — etkisine sürükleniyor." },
+          { en: "The army's real work passes to his chief of staff, General Alexeyev. The Tsar reviews parades, writes tender letters home — and owns every disaster to come.",
+            tr: "Ordunun gerçek işi, kurmay başkanı General Alekseyev'e kalıyor. Çar geçit törenlerini denetliyor, eve sevgi dolu mektuplar yazıyor — ve gelecek her felaketin sahibi oluyor." } ] },
       { bg: "trench", o: { mood: "gas" }, pan: "lr", fx: ["gas", "flashes"],
         cast: [["uk", 460, 0.9], ["uk", 700, 0.85], ["uk", 950, 0.82]],
         subs: [
@@ -295,7 +317,9 @@ window.GW_FILMS = {
           { en: "The gains are villages; the cost, a quarter of a million men across the autumn offensives.",
             tr: "Kazanılan birkaç köy; bedel, sonbahar taarruzlarında çeyrek milyon insan." },
           { en: "Among the missing at Loos: Lieutenant John Kipling, eighteen — the poet's only son. 'Have you news of my boy Jack?'",
-            tr: "Loos'un kayıpları arasında: Teğmen John Kipling, on sekiz yaşında — şairin tek oğlu. 'Oğlum Jack'ten haber var mı?'" } ] },
+            tr: "Loos'un kayıpları arasında: Teğmen John Kipling, on sekiz yaşında — şairin tek oğlu. 'Oğlum Jack'ten haber var mı?'" },
+          { en: "Where the second day's attack failed, German machine-gunners watched ten thousand men walk toward them in parade order. Their own war diary named the ground 'the corpse field of Loos'.",
+            tr: "İkinci günün taarruzu kırıldığında Alman makineli tüfekçileri, on bin askerin tören düzeninde üzerlerine yürüyüşünü izledi. Kendi harp cerideleri o araziye 'Loos ceset tarlası' adını verdi." } ] },
       { card: {
           en: { k: "AND IN SOFIA", t: "Bulgaria signs with the Central Powers", s: "Serbia's hour is coming. Continue with October." },
           tr: { k: "VE SOFYA'DA", t: "Bulgaristan, İttifak'la imzalıyor", s: "Sırbistan'ın saati yaklaşıyor. Ekim ile devam edin." } } }
@@ -319,7 +343,9 @@ window.GW_FILMS = {
           { en: "On the 14th Bulgaria declares war and cuts the railway south. The road from Berlin to Istanbul will soon be open.",
             tr: "Ayın 14'ünde Bulgaristan savaş ilan edip güneydeki demiryolunu kesiyor. Berlin–İstanbul yolu yakında açık olacak." },
           { en: "An Anglo-French force lands at Salonika to help — and arrives too late to matter.",
-            tr: "Yardım için bir İngiliz-Fransız kuvveti Selanik'e çıkıyor — ama iş işten geçtikten sonra." } ] },
+            tr: "Yardım için bir İngiliz-Fransız kuvveti Selanik'e çıkıyor — ama iş işten geçtikten sonra." },
+          { en: "Against Serbia's 200,000 worn soldiers, Mackensen directs more than 300,000 — German, Austro-Hungarian and Bulgarian — from three directions at once.",
+            tr: "Sırbistan'ın 200 bin yorgun askerine karşı Mackensen; Alman, Avusturya-Macar ve Bulgar 300 binden fazla askeri aynı anda üç yönden sevk ediyor." } ] },
       { bg: "ruins", o: { mood: "night", fires: 0 }, pan: "zi", fx: ["fog"],
         cast: [["woman", 640, 0.95], ["de", 1150, 0.95, 1], ["de", 1300, 0.9, 1]],
         subs: [
@@ -327,7 +353,9 @@ window.GW_FILMS = {
             tr: "Brüksel, şafak, 12 Ekim. İki yüz Müttefik askerini saklayan İngiliz hemşire Edith Cavell, idam mangasının karşısında." },
           { who: { en: "Edith Cavell · her last recorded words", tr: "Edith Cavell · kayda geçen son sözleri" },
             en: "Patriotism is not enough. I must have no hatred or bitterness towards anyone.",
-            tr: "Vatanseverlik yetmez. Kimseye karşı ne nefret ne de kırgınlık duymalıyım." } ] },
+            tr: "Vatanseverlik yetmez. Kimseye karşı ne nefret ne de kırgınlık duymalıyım." },
+          { en: "She had nursed German wounded as carefully as Allied ones. At dawn she is shot at the Tir National rifle range — and becomes the war's most famous nurse.",
+            tr: "Alman yaralılarına da Müttefik yaralılar kadar özenle bakmıştı. Şafakta Tir National atış poligonunda kurşuna diziliyor — ve savaşın en ünlü hemşiresi oluyor." } ] },
       { card: {
           en: { k: "PROPAGANDA HAS ITS MARTYR", t: "Recruiting doubles within weeks", s: "Continue with November: the Albanian Golgotha." },
           tr: { k: "PROPAGANDA ŞEHİDİNİ BULDU", t: "Gönüllü sayısı haftalar içinde ikiye katlanıyor", s: "Kasım ile devam edin: Arnavutluk çilesi." } } }
@@ -350,14 +378,18 @@ window.GW_FILMS = {
           { en: "Cold, hunger and typhus take between 70,000 and 140,000 lives on the march. Allied ships carry the survivors to Corfu.",
             tr: "Yürüyüşte soğuk, açlık ve tifüs 70 ila 140 bin can alıyor. Müttefik gemileri sağ kalanları Korfu'ya taşıyor." },
           { en: "In proportion to its people, Serbia will lose more than any nation in this war.",
-            tr: "Nüfusuna oranla Sırbistan, bu savaşta her milletten çok kaybedecek." } ] },
+            tr: "Nüfusuna oranla Sırbistan, bu savaşta her milletten çok kaybedecek." },
+          { en: "King Peter, seventy-one and ailing, makes the crossing with his soldiers — carried at times in an ox-cart, at times walking in the snow like the rest.",
+            tr: "Yetmiş bir yaşındaki hasta Kral Petar da geçidi askerleriyle birlikte aşıyor — kimi zaman bir kağnıda, kimi zaman herkes gibi karda yürüyerek." } ] },
       { bg: "desert", o: { mood: "gold", walls: 1 }, pan: "rl", fx: ["flashes"],
         cast: [["tr", 380, 0.9], ["tr", 520, 0.85]],
         subs: [
           { en: "In Mesopotamia, Townshend's small army — pushed up the Tigris against all logistic sense — is fought to a standstill at Ctesiphon.",
             tr: "Irak'ta, her ikmal mantığına aykırı biçimde Dicle boyunca kuzeye sürülen Townshend'in küçük ordusu, Selman-ı Pak'ta durduruluyor." },
           { en: "He falls back on the river town of Kut al-Amara. In the first week of December, Nurettin Pasha's corps closes the ring.",
-            tr: "Ordu, nehir kasabası Kût'ül-Amâre'ye çekiliyor. Aralığın ilk haftasında Nurettin Paşa'nın kolordusu çemberi kapatıyor." } ] },
+            tr: "Ordu, nehir kasabası Kût'ül-Amâre'ye çekiliyor. Aralığın ilk haftasında Nurettin Paşa'nın kolordusu çemberi kapatıyor." },
+          { en: "Ctesiphon has cost each side some 4,600 men. The British wounded travel thirteen days downriver on open barges — a scandal that will shake India's government.",
+            tr: "Selman-ı Pak iki tarafa da 4.600 dolayında insana mal oldu. İngiliz yaralıları, üstü açık mavnalarda nehirden on üç gün taşınıyor — Hindistan hükûmetini sarsacak bir skandal." } ] },
       { card: {
           en: { k: "AT GALLIPOLI", t: "A November blizzard drowns and freezes the trenches", s: "The case for leaving is now unanswerable. Continue with December." },
           tr: { k: "GELİBOLU'DA", t: "Kasım tipisi siperleri boğuyor, donduruyor", s: "Gitme kararının artık cevabı yok. Aralık ile devam edin." } } }
@@ -379,13 +411,17 @@ window.GW_FILMS = {
           { en: "The trenches must seem full while they empty. So: rifles rigged to fire themselves — a tin of dripping water pulling the trigger.",
             tr: "Siperler boşalırken dolu görünmeli. Çare: kendi kendine ateş eden tüfekler — tetiği, damlayan su dolu bir teneke çekiyor." },
           { en: "For days, the garrison keeps deliberate silences, teaching the defenders that quiet means nothing.",
-            tr: "Günlerce bilinçli sessizlikler yaşatılıyor; savunmacılara sessizliğin bir anlam taşımadığı öğretiliyor." } ] },
+            tr: "Günlerce bilinçli sessizlikler yaşatılıyor; savunmacılara sessizliğin bir anlam taşımadığı öğretiliyor." },
+          { en: "The last parties — the self-named 'diehards' — hold the whole line in twos and threes, firing from different loopholes to sound like companies.",
+            tr: "Kendilerine 'ölene kadarcılar' diyen son müfrezeler bütün hattı ikişer üçer kişiyle tutuyor; bölük gibi duyulmak için farklı mazgallardan ateş ediyorlar." } ] },
       { bg: "sea", o: { mood: "night", moonx: 300, ships: [{ t: "boat", x: 750, s: 1 }, { t: "boat", x: 1000, s: 0.85 }, { t: "small", x: 1320, s: 0.75 }] }, pan: "lr", fx: ["fog"],
         subs: [
           { en: "By the morning of 20 December, 80,000 men, with guns and animals, have vanished from Anzac and Suvla — almost without loss.",
             tr: "20 Aralık sabahına kadar 80 bin asker, topları ve hayvanlarıyla Anzak ile Suvla'dan yok oluyor — neredeyse kayıpsız." },
           { en: "The best-run operation of the whole campaign is the one that ends it. Helles will follow in January.",
-            tr: "Bütün seferin en iyi yönetilen harekâtı, onu bitiren harekât oluyor. Seddülbahir ocakta izleyecek." } ] },
+            tr: "Bütün seferin en iyi yönetilen harekâtı, onu bitiren harekât oluyor. Seddülbahir ocakta izleyecek." },
+          { en: "Not a man of the rearguard is lost. Behind them stays a campaign of roughly half a million casualties, shared almost evenly by the two sides.",
+            tr: "Artçılardan tek bir asker bile kaybedilmiyor. Geride, iki tarafın hemen hemen eşit paylaştığı yarım milyon dolayında zayiatlık bir sefer kalıyor." } ] },
       { card: {
           en: { k: "IN FRANCE", t: "Haig takes command of the British armies", s: "His name will be written on the Somme. Continue with 1916." },
           tr: { k: "FRANSA'DA", t: "İngiliz ordularının komutasına Haig geçiyor", s: "Adı Somme'a yazılacak. 1916 ile devam edin." } } }
