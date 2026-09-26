@@ -733,10 +733,21 @@
   }
 
   function showSub(sub) {
-    var whoTxt = sub.who ? T(sub.who) + (sub.a ? " ⁘" : "") : "";
+    var L = lang();
+    var name = "", ctx = "";
+    if (sub.who) {
+      var w = T(sub.who);
+      var ix = w.search(/·|—/);
+      if (ix > -1) { name = w.slice(0, ix).trim(); ctx = w.slice(ix + 1).trim(); }
+      else name = w.trim();
+    } else {
+      name = L === "tr" ? "Anlatıcı" : "Narrator";
+    }
+    var mark = sub.a ? " ⁘" : "";
     subsBox.innerHTML =
-      (whoTxt ? '<span class="who">' + whoTxt + "</span>" : "") +
-      '<span class="line' + (sub.who ? "" : " narr") + '">' + (sub[lang()] || sub.en) + "</span>";
+      (ctx ? '<span class="who">' + ctx + mark + "</span>" : "") +
+      '<span class="line' + (sub.who ? "" : " narr") + '">' +
+      '<b class="spk">' + name + (ctx ? "" : mark) + ":</b> " + (sub[L] || sub.en) + "</span>";
   }
 
   function schedule() {
