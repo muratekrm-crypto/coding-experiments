@@ -20,10 +20,15 @@ compiled from.
 - Theatre tags on every entry (Eastern Front, Pacific, the Holocaust, Türkiye…),
   collapsible months, per-year month index, print-friendly stylesheet
 - **73 animated month films (“The Cinema”)**: a ▶ button under every month
-  plays a ~50-second stylized short — dark-deco noir canvas animation
-  (black-paper skylines, blood-red skies, searchlights, film grain) with
-  bilingual subtitles built on documented quotations; Holocaust-related
-  scenes use a deliberately quiet memorial treatment
+  plays a ~50-second stylized short rendered as a period film print —
+  rounded film gate with gate weave, silver grain, projector flicker, dust
+  and scratches, iris-in/out, per-mood colour grading, subject animation
+  on twos, multiplane skylines, drawn fire and searchlights, and
+  Capra-style parchment campaign maps — with bilingual subtitles built on
+  documented quotations. The look was defined by analysing twenty WWII-era
+  and WWII-themed animated works (see `CINEMA-STYLE.md`); Holocaust-related
+  scenes use a deliberately quiet memorial treatment and the atomic-bomb
+  shots follow the restrained *Barefoot Gen* convention
 - Sections: The Road to War · 1939–1945 · Aftermath & Legacy ·
   Voices from Türkiye (İlber Ortaylı & Celâl Şengör) ·
   The Human Cost (with scholarly ranges) · Sources & Historiography
