@@ -130,7 +130,10 @@ void main(){
       fragmentShader: `uniform sampler2D tScene, tCloud; uniform vec2 uTexel; varying vec2 vUv;
         void main(){ vec4 s = texture2D(tScene, vUv), c = vec4(0.); float w = 0.;
           for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { float k = (x == 0 ? 2. : 1.) * (y == 0 ? 2. : 1.); c += texture2D(tCloud, vUv + vec2(x, y) * uTexel * 1.2) * k; w += k; }
-          c /= w; gl_FragColor = vec4(s.rgb * c.a + c.rgb, s.a); }`,
+          c /= w;
+          // never let a NaN / Inf pixel reach the bloom chain, where it would spread into black blotches
+          if (!(s.r == s.r && s.g == s.g && s.b == s.b)) s.rgb = vec3(0.); if (!(c.r == c.r && c.g == c.g && c.b == c.b && c.a == c.a)) c = vec4(0., 0., 0., 1.);
+          gl_FragColor = vec4(min(s.rgb * clamp(c.a, 0., 1.) + max(c.rgb, 0.), vec3(6e4)), 1.); }`,
     }));
   }
   setSize(w, h) { const k = quality.cloudRes[quality.level]; this.rt.setSize(Math.max(4, Math.round(w * k)), Math.max(4, Math.round(h * k))); this.u.uRes.value.set(this.rt.width, this.rt.height); this.comp.material.uniforms.uTexel.value.set(1 / this.rt.width, 1 / this.rt.height); }

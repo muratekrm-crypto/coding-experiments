@@ -8,11 +8,11 @@ const g = cv.getContext('2d');
 let W = 0, H = 0, dpr = 1;
 function fit() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; }
 addEventListener('resize', fit); fit();
-export const hud = { visible: true, toast: '', toastT: 0, toastKind: '' };
+export const hud = { visible: true, map: true, toast: '', toastT: 0, toastKind: '' };
 export function toast(msg, kind = '', t = 3.5) { hud.toast = msg; hud.toastT = t; hud.toastKind = kind; }
 export function clearHud() { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); }
 
-const INK = 'rgba(236,244,240,0.92)', DIM = 'rgba(236,244,240,0.55)', GREEN = '#6ff0a8', AMBER = '#ffb547', RED = '#ff5b4f', PANEL = 'rgba(8,14,18,0.46)';
+const INK = 'rgba(236,244,240,0.95)', DIM = 'rgba(236,244,240,0.62)', GREEN = '#6ff0a8', AMBER = '#ffb547', RED = '#ff5b4f', PANEL = 'rgba(12,20,26,0.34)';
 const font = (px, w = 600) => `${w} ${px}px "Inter","Segoe UI",system-ui,sans-serif`;
 const mono = px => `600 ${px}px "JetBrains Mono","SFMono-Regular",Consolas,monospace`;
 
@@ -26,7 +26,8 @@ export function drawHud(P, x) {
   g.lineWidth = 1.6 * s; g.strokeStyle = INK; g.fillStyle = INK; g.textBaseline = 'middle';
   // ---- attitude: horizon and pitch ladder (rotated by bank)
   const pitch = P.pitchAngle * 180 / Math.PI, bank = P.bank;
-  if (x.mode === 'cockpit' || x.mode === 'chase') {
+  const full = x.mode === 'cockpit';       // the full head-up display belongs in the cockpit; outside views get a compact strip
+  if (full) {
     g.save(); g.translate(cx, cy); g.rotate(-bank);
     g.beginPath(); g.rect(-W * 0.22, -H * 0.3, W * 0.44, H * 0.6); g.clip();
     for (let d = -90; d <= 90; d += 5) {
@@ -53,16 +54,26 @@ export function drawHud(P, x) {
     const br = -bank - Math.PI / 2; g.fillStyle = Math.abs(bank) > 1.05 ? AMBER : INK;
     g.beginPath(); g.moveTo(cx + Math.cos(br) * (R - 2 * s), cy - 20 * s + Math.sin(br) * (R - 2 * s)); g.lineTo(cx + Math.cos(br - 0.04) * (R - 13 * s), cy - 20 * s + Math.sin(br - 0.04) * (R - 13 * s)); g.lineTo(cx + Math.cos(br + 0.04) * (R - 13 * s), cy - 20 * s + Math.sin(br + 0.04) * (R - 13 * s)); g.fill();
   }
-  // ---- speed tape (knots) and altitude tape (feet)
-  const kt = P.ias * 1.94384, ft = P.pos.y * 3.28084;
-  tape(W * 0.5 - 330 * s, cy, s, kt, 10, 'IAS KT', kt < P.perf.Vs * 1.94384 * 1.1 && !P.grounded ? AMBER : P.ias > P.perf.Vne ? RED : INK, true, [P.perf.Vs * 1.94384, P.perf.Vne * 1.94384]);
-  tape(W * 0.5 + 330 * s, cy, s, ft, 100, 'ALT FT', INK, false);
-  g.font = font(11 * s); g.fillStyle = DIM; g.textAlign = 'center';
-  g.fillText(`GS ${Math.round(P.groundSpeed * 1.94384)}   M ${P.mach.toFixed(2)}`, W * 0.5 - 330 * s, cy + 150 * s);
-  g.fillText(`RA ${Math.max(0, Math.round(P.agl * 3.28084))} FT   ${Math.round(P.pos.y)} M`, W * 0.5 + 330 * s, cy + 150 * s);
-  // vertical speed
-  const vsFpm = P.vs * 196.85; g.textAlign = 'left'; g.font = mono(12 * s); g.fillStyle = Math.abs(vsFpm) > 3000 ? AMBER : INK;
-  g.fillText(`${vsFpm >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(vsFpm / 10) * 10)} FPM`, W * 0.5 + 290 * s, cy - 150 * s);
+  // ---- speed tape (knots) and altitude tape (feet) in the cockpit; a compact readout strip in outside views
+  const kt = P.ias * 1.94384, ft = P.pos.y * 3.28084, vsFpm = P.vs * 196.85;
+  const spdCol = kt < P.perf.Vs * 1.94384 * 1.1 && !P.grounded ? AMBER : P.ias > P.perf.Vne ? RED : INK;
+  if (full) {
+    tape(W * 0.5 - 330 * s, cy, s, kt, 10, 'IAS KT', spdCol, true, [P.perf.Vs * 1.94384, P.perf.Vne * 1.94384]);
+    tape(W * 0.5 + 330 * s, cy, s, ft, 100, 'ALT FT', INK, false);
+    g.font = font(11 * s); g.fillStyle = DIM; g.textAlign = 'center';
+    g.fillText(`GS ${Math.round(P.groundSpeed * 1.94384)}   M ${P.mach.toFixed(2)}`, W * 0.5 - 330 * s, cy + 150 * s);
+    g.fillText(`RA ${Math.max(0, Math.round(P.agl * 3.28084))} FT   ${Math.round(P.pos.y)} M`, W * 0.5 + 330 * s, cy + 150 * s);
+    g.textAlign = 'left'; g.font = mono(12 * s); g.fillStyle = Math.abs(vsFpm) > 3000 ? AMBER : INK;
+    g.fillText(`${vsFpm >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(vsFpm / 10) * 10)} FPM`, W * 0.5 + 290 * s, cy - 150 * s);
+  } else {
+    const items = [['IAS KT', String(Math.round(kt)), spdCol], ['ALT FT', String(Math.round(ft)), INK], ['V/S FPM', (vsFpm >= 0 ? '+' : '−') + Math.abs(Math.round(vsFpm / 10) * 10), Math.abs(vsFpm) > 3000 ? AMBER : INK],
+      ['GS KT', String(Math.round(P.groundSpeed * 1.94384)), INK], ['RA FT', String(Math.max(0, Math.round(P.agl * 3.28084))), P.agl < 60 && !P.grounded ? AMBER : INK]];
+    const iw = 84 * s, sw = iw * items.length, sx0 = cx - sw / 2, sy = H - 62 * s;
+    g.fillStyle = 'rgba(12,20,26,0.34)'; round(sx0, sy, sw, 44 * s, 10 * s); g.fill();
+    items.forEach(([k, v, c], i) => { const ix = sx0 + iw * (i + 0.5);
+      g.textAlign = 'center'; g.font = font(9.5 * s, 700); g.fillStyle = DIM; g.fillText(k, ix, sy + 13 * s);
+      g.font = mono(16 * s); g.fillStyle = c; g.fillText(v, ix, sy + 30 * s); });
+  }
   // ---- heading tape
   const fw = P.headingDeg;
   g.save(); g.beginPath(); g.rect(cx - 170 * s, 16 * s, 340 * s, 40 * s); g.clip(); g.strokeStyle = DIM; g.fillStyle = INK; g.font = font(12 * s); g.textAlign = 'center';
@@ -91,10 +102,10 @@ export function drawHud(P, x) {
   if (!P.grounded && P.agl < 150 && P.vs < -12 && P.agl / -P.vs < 8) warn.push(['PULL UP', RED]);
   if (P.retractable && P.gearT > 0.5 && !P.grounded && P.agl < 120 && P.vs < -1 && P.ias < P.perf.Vs * 1.8) warn.push(['GEAR', AMBER]);
   if (Math.abs(P.g) > P.perf.gMax * 0.9) warn.push(['G LIMIT', AMBER]);
-  warn.forEach(([t, c], i) => { if ((performance.now() / 350 | 0) % 2 === 0 || c === AMBER) { g.font = font(20 * s, 800); g.fillStyle = c; g.textAlign = 'center'; g.fillText(t, cx, cy + 115 * s + i * 26 * s); } });
+  warn.forEach(([t, c], i) => { if ((performance.now() / 350 | 0) % 2 === 0 || c === AMBER) { g.font = font(20 * s, 800); g.fillStyle = c; g.textAlign = 'center'; g.fillText(t, cx, full ? cy + 115 * s + i * 26 * s : H - 86 * s - i * 26 * s); } });
   if (x.paused) { g.font = font(28 * s, 800); g.fillStyle = INK; g.textAlign = 'center'; g.fillText('PAUSED', cx, H * 0.3); }
   // ---- moving map
-  minimap(W - 190 * s, H - 190 * s, 170 * s, P, s);
+  if (hud.map) minimap(W - 138 * s, H - 138 * s, 118 * s, P, s);
   drawToast();
 }
 function drawToast() {
@@ -106,7 +117,7 @@ function drawToast() {
 }
 function tape(x, y, s, val, step, label, color, left, band) {
   const h = 240 * s, w = 66 * s, ppu = 5 * s / step * 10;
-  g.save(); g.fillStyle = PANEL; round(x - w / 2, y - h / 2, w, h, 8 * s); g.fill(); g.beginPath(); g.rect(x - w / 2, y - h / 2, w, h); g.clip();
+  g.save(); g.fillStyle = 'rgba(12,20,26,0.26)'; round(x - w / 2, y - h / 2, w, h, 8 * s); g.fill(); g.beginPath(); g.rect(x - w / 2, y - h / 2, w, h); g.clip();
   g.strokeStyle = DIM; g.fillStyle = DIM; g.font = font(11 * s); g.textAlign = left ? 'right' : 'left';
   const base = Math.floor(val / step) * step;
   for (let v = base - step * 8; v <= base + step * 8; v += step) { const yy = y - (v - val) * ppu; const major = v % (step * 2) === 0;
@@ -124,7 +135,7 @@ function kv(k, v, x, y, s, c = INK) { g.font = font(10 * s, 700); g.fillStyle = 
 function round(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 function minimap(x, y, r, P, s) {
   const range = 22000, k = r / range, hd = P.headingRad;
-  g.save(); g.translate(x, y); g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fillStyle = 'rgba(8,14,18,0.55)'; g.fill(); g.clip();
+  g.save(); g.translate(x, y); g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fillStyle = 'rgba(12,20,26,0.3)'; g.fill(); g.clip();
   g.rotate(-hd); // heading up
   const T = (wx, wz) => [(wx - P.pos.x) * k, (wz - P.pos.z) * k];
   // city
@@ -139,6 +150,6 @@ function minimap(x, y, r, P, s) {
   // own aircraft (always pointing up)
   g.save(); g.translate(x, y); g.fillStyle = AMBER; g.beginPath(); g.moveTo(0, -9 * s); g.lineTo(6 * s, 7 * s); g.lineTo(0, 3 * s); g.lineTo(-6 * s, 7 * s); g.closePath(); g.fill();
   g.strokeStyle = 'rgba(236,244,240,0.3)'; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke();
-  g.fillStyle = DIM; g.font = font(10 * s, 700); g.textAlign = 'center'; g.fillText('N', Math.sin(-hd) * (r - 10 * s), -Math.cos(-hd) * (r - 10 * s)); g.fillText('22 KM', 0, r - 10 * s);
+  g.fillStyle = DIM; g.font = font(10 * s, 700); g.textAlign = 'center'; g.fillText('N', Math.sin(-hd) * (r - 10 * s), -Math.cos(-hd) * (r - 10 * s)); g.fillText('22 KM · N hides', 0, r - 10 * s);
   g.restore();
 }

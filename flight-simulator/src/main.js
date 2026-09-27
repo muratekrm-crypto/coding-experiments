@@ -145,6 +145,7 @@ onKey(code => {
   if (code === 'KeyR') restart();
   if (code === 'KeyP') state.paused = !state.paused;
   if (code === 'KeyV') hud.visible = !hud.visible;
+  if (code === 'KeyN') { hud.map = !hud.map; toast(hud.map ? 'Map on' : 'Map off'); }
   if (code === 'KeyC') { cam.mode = CAMS[(CAMS.indexOf(cam.mode) + 1) % CAMS.length]; cam.init = false; cam.flyby = null; camera.fov = 55; toast('Camera: ' + cam.mode); }
   if (code === 'KeyI') { input.invert = !input.invert; toast('Pitch ' + (input.invert ? 'inverted' : 'normal')); }
   if (!P || P.crashed) return;
@@ -158,9 +159,28 @@ onKey(code => {
 });
 
 /* ---------------- main loop ---------------- */
+/* errors never stop the loop: show them on screen (so a problem is visible instead of a frozen or black view) */
+const errBox = document.createElement('div'); errBox.id = 'errbox'; errBox.hidden = true;
+errBox.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;max-width:min(680px,calc(100% - 32px));padding:10px 14px;border-radius:12px;background:rgba(90,16,14,.88);color:#fff;font:12px/1.4 system-ui,sans-serif;white-space:pre-wrap;pointer-events:none';
+document.body.appendChild(errBox);
+let errShown = '', errTimer = 0;
+export function showError(e) {
+  const msg = String((e && (e.stack || e.message)) || e).split('\n').slice(0, 3).join('\n');
+  console.error(e); if (msg === errShown) return; errShown = msg;
+  errBox.textContent = 'Something went wrong — the simulator keeps running.\n' + msg; errBox.hidden = false;
+  clearTimeout(errTimer); errTimer = setTimeout(() => { errBox.hidden = true; errShown = ''; }, 12000);
+}
+addEventListener('error', e => showError(e.error || e.message));
+addEventListener('unhandledrejection', e => showError(e.reason));
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); showError('The graphics card reset the 3D view (WebGL context lost). Reloading…'); setTimeout(() => location.reload(), 2500); });
+
 let last = performance.now();
 function frame(now) {
-  const ms = now - last, dt = Math.min(ms / 1000, 0.05); last = now;
+  requestAnimationFrame(frame);
+  try { frameBody(now); } catch (e) { showError(e); }
+}
+function frameBody(now) {
+  const ms = now - last, dt = Math.max(0, Math.min(ms / 1000, 0.05)); last = now;
   const mouse = consumeMouse();
   if (state.mode === 'free' && state.freeCam) {        // scripted / debug camera
     const f = state.freeCam; camera.position.set(f.x, Math.max(f.y, heightAt(f.x, f.z) + 1), f.z); camera.rotation.set(f.pitch, f.yaw, 0, 'YXZ'); camera.fov = 55; camera.near = 0.5; camera.updateProjectionMatrix(); clearHud();
@@ -171,7 +191,7 @@ function frame(now) {
     camera.fov = 45; camera.near = 0.3;
     camera.position.set(c.x + Math.sin(yaw) * d, Math.max(2, size * 0.22 + 1.5), c.z + Math.cos(yaw) * d);
     camera.lookAt(c.x, c.y + size * 0.03, c.z); camera.updateProjectionMatrix();
-    for (const pr of state.ac.parts.props) pr.spin.rotation.z += dt * 0.6;
+    for (const pr of state.ac.parts.props) pr.spin.rotation.z += dt * 0.25;
   } else if (state.mode === 'fly' && state.P) {
     const P = state.P, ac = state.ac;
     if (!state.paused && !P.crashed) {
@@ -195,7 +215,7 @@ function frame(now) {
     if (P.tailStrike && state.tailShown !== P.tailStrike) { state.tailShown = P.tailStrike; toast('Tail strike! Less pitch on rotation and flare', 'bad', 3); }
     if (P.crashed && !state.crashShown) { state.crashShown = true; toast('CRASH — ' + P.crashed + '.  R to restart · Esc for the hangar', 'bad', 1e9); }
     ac.root.position.copy(P.pos); ac.root.quaternion.copy(P.q);
-    animateAircraft(ac, { roll: P.surf.roll, pitch: P.surf.pitch, yaw: P.surf.yaw, flaps: P.flapsT, throttle: P.throttle, rpm: state.paused ? 0 : P.rpm, gearT: P.gearT, steer: P.steer, groundSpeed: P.groundSpeed, cockpit: cam.mode === 'cockpit' }, state.paused ? 0 : dt);
+    animateAircraft(ac, { roll: P.surf.roll, pitch: P.surf.pitch, yaw: P.surf.yaw, flaps: P.flapsT, throttle: P.throttle, rpm: state.paused ? 0 : P.rpm, gearT: P.gearT, steer: P.steer, groundSpeed: P.groundSpeed, cockpit: cam.mode === 'cockpit', engineOn: !P.crashed && (!P.spec.perf.glider || P.rpm > 0.02) }, state.paused ? 0 : dt);
     updateCamera(camera, P, ac, dt, mouse);
     const cockpit = cam.mode === 'cockpit';
     ac.root.traverse(o => { if (o.isMesh && o.geometry.type === 'CapsuleGeometry') o.visible = !cockpit; });
@@ -212,8 +232,7 @@ function frame(now) {
   city.night(env.night);
   render();
   trackFrameTime(ms, dt, lvl => setShadowQuality(lvl));
-  requestAnimationFrame(frame);
 }
 
-window.SIM = { THREE, renderer, scene, camera, quality, env, state, updateSky, updateTerrain, updateForest, heightAt, csm, resize, clouds, city, airport, countryside, batchStats, forestStats, LAND, landClass, FLEET, hangar, select, fly, enterHangar, cam, hud, estimate, stepFlight, dev: { createFlight, spawn, stepFlight, buildAircraft, getUpgrades, world } };
+window.SIM = { THREE, renderer, scene, camera, quality, env, state, updateSky, updateTerrain, updateForest, heightAt, csm, resize, clouds, city, airport, countryside, batchStats, forestStats, LAND, landClass, FLEET, hangar, select, fly, enterHangar, cam, hud, estimate, stepFlight, setShadowQuality, dev: { createFlight, spawn, stepFlight, buildAircraft, getUpgrades, world } };
 boot().catch(e => { console.error(e); el('loaderr').textContent = String(e && e.stack || e); });

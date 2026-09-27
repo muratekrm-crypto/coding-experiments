@@ -244,6 +244,8 @@ export function stepFlight(P, dt, env) {
     if (P.touchdown.vs > limit * 1.25) return crash(P, `landing gear collapsed (touchdown at ${P.touchdown.vs.toFixed(1)} m/s)`);
     if (P.gearT > 0.05 && P.retractable) { /* touched down with gear in transit */ }
   }
+  // numerical safety: never let a bad value into the state (it would put the aircraft and camera at NaN)
+  if (!Number.isFinite(force.x + force.y + force.z + torque.x + torque.y + torque.z + alpha.x + alpha.y + alpha.z)) { force.set(0, -perf.mass * G, 0); torque.set(0, 0, 0); alpha.set(0, 0, 0); }
   // --- integrate linear motion
   const acc = V3().copy(force).multiplyScalar(1 / perf.mass);
   P.vel.addScaledVector(acc, dt);
@@ -257,6 +259,9 @@ export function stepFlight(P, dt, env) {
   P.w.addScaledVector(alpha, dt);
   const wl = P.w.length();
   if (wl > 1e-6) { P.q.multiply(tmp.q.setFromAxisAngle(tmp.c.copy(P.w).multiplyScalar(1 / wl), wl * dt)); P.q.normalize(); }
+  if (!Number.isFinite(P.pos.x + P.pos.y + P.pos.z + P.vel.x + P.vel.y + P.vel.z + P.q.x + P.q.y + P.q.z + P.q.w + P.w.x + P.w.y + P.w.z)) {
+    if (P._good) { P.pos.copy(P._good.pos); P.vel.copy(P._good.vel); P.q.copy(P._good.q); } P.w.set(0, 0, 0);
+  } else { if (!P._good) P._good = { pos: V3(), vel: V3(), q: new THREE.Quaternion() }; P._good.pos.copy(P.pos); P._good.vel.copy(P.vel); P._good.q.copy(P.q); }
   // derived
   P.vs = P.vel.y; P.groundSpeed = Math.hypot(P.vel.x, P.vel.z);
   P.agl = P.pos.y - groundAt(P.pos.x, P.pos.z);

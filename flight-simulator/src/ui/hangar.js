@@ -68,7 +68,7 @@ const help = document.createElement('div'); help.id = 'help'; help.style.display
 <tr><td><kbd>A</kbd></td><td>Flight assist on/off (auto-level, turn coordination, stall and g protection)</td></tr>
 <tr><td><kbd>C</kbd> · mouse</td><td>Camera: chase · cockpit · orbit · fly-by — drag to look, wheel to zoom</td></tr>
 <tr><td><kbd>T</kbd> / <kbd>Y</kbd> · <kbd>W</kbd></td><td>Time of day +1 h / −1 h · cycle the weather</td></tr>
-<tr><td><kbd>P</kbd> <kbd>M</kbd> <kbd>V</kbd></td><td>Pause · mute · hide HUD</td></tr>
+<tr><td><kbd>P</kbd> <kbd>M</kbd> <kbd>V</kbd> <kbd>N</kbd></td><td>Pause · mute · hide HUD · hide map</td></tr>
 <tr><td><kbd>R</kbd> / <kbd>Esc</kbd></td><td>Restart / back to the hangar</td></tr></table>
 <p>Take-off: full throttle (hold Space), keep straight, gently pull ↑ at rotation speed. Landing: flaps full, gear down, about 3° glide path — the PAPI lights show four whites when high, two red + two white on slope.</p><p class="close">H to close</p></div>`;
 ui.appendChild(help);

@@ -234,7 +234,11 @@ export function updateSky(force) {
   if (force || stamp !== env.envStamp) { env.envStamp = stamp; refreshEnvironment(); }
 }
 
+let camKey = '';
 export function updateAtmosphere(dt) {
+  // the shadow cascades are fitted to the camera frustum: refit whenever the lens or the window changes
+  const key = camera.fov.toFixed(3) + ',' + camera.aspect.toFixed(4) + ',' + camera.near.toFixed(3) + ',' + camera.far;
+  if (key !== camKey && Number.isFinite(camera.aspect) && camera.aspect > 0) { camKey = key; csm.updateFrustums(); }
   sky.position.copy(camera.position); sky.updateMatrix();
   skyMat.uniforms.time.value += dt;
   GU.time.value += dt;

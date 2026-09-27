@@ -30,7 +30,7 @@ function mats() {
   const ft = new THREE.CanvasTexture(fan); ft.colorSpace = THREE.SRGBColorSpace; ft.anisotropy = MAX_ANISO;
   M.fan = phys({ map: ft, metalness: 0.8, roughness: 0.35 }, 'ac-fan');
   const blur = document.createElement('canvas'); blur.width = blur.height = 256; { const g = blur.getContext('2d'), gr = g.createRadialGradient(128, 128, 8, 128, 128, 128);
-    gr.addColorStop(0, 'rgba(30,30,30,0.0)'); gr.addColorStop(0.12, 'rgba(40,40,40,0.55)'); gr.addColorStop(0.8, 'rgba(60,60,60,0.28)'); gr.addColorStop(0.97, 'rgba(230,230,230,0.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    gr.addColorStop(0, 'rgba(120,120,120,0.0)'); gr.addColorStop(0.14, 'rgba(110,112,115,0.22)'); gr.addColorStop(0.8, 'rgba(140,142,145,0.1)'); gr.addColorStop(0.96, 'rgba(235,235,235,0.22)'); gr.addColorStop(1, 'rgba(235,235,235,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
   const bt = new THREE.CanvasTexture(blur); bt.colorSpace = THREE.SRGBColorSpace;
   M.disc = new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0 });
@@ -252,9 +252,11 @@ export function animateAircraft(ac, s, dt) {
   for (const r of p.rudders) r.pivot.userData.deflect(s.yaw * 0.45);
   for (const f of p.flaps) f.pivot.userData.deflect(s.flaps * 0.6);
   for (const pr of p.props) {
-    const rpm = s.rpm ?? s.throttle; pr.spin.rotation.z += dt * pr.dir * (8 + rpm * 150) ;
-    const blur = Math.min(1, Math.max(0, (rpm - 0.05) * 3));
-    pr.disc.material.opacity = blur * (s.cockpit ? 0.1 : 0.85); pr.blades.visible = blur < 0.9;
+    // a running engine turns the propeller fast even at idle (≈ 700 rpm): show the blur disc, not static blades
+    const rpm = s.rpm ?? s.throttle, on = !!s.engineOn;
+    pr.spin.rotation.z += dt * pr.dir * (on ? 70 + rpm * 150 : 0.6);
+    const blur = on ? 1 : 0;
+    pr.disc.material.opacity = blur * (s.cockpit ? 0.22 : 0.6 + 0.4 * rpm); pr.blades.visible = !on;
   }
   for (const f of p.fans) f.rotation.z += dt * (6 + (s.rpm ?? s.throttle) * 60);
   for (const b of p.burners) { const on = Math.max(0, (s.throttle - 0.92) / 0.08); b.material.opacity = on * (0.75 + 0.25 * Math.random()); b.scale.set(1, 1, 0.6 + 0.5 * on); }
