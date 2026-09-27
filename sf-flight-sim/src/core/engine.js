@@ -94,6 +94,8 @@ export class Engine {
     this._running = false;
     this._errCounts = new Map();
 
+    this._dynScale = 1;            // adaptive resolution multiplier (0.6..1)
+    this._perf = { acc: 0, n: 0 };
     this._resizeObs = new ResizeObserver(() => this.resize());
     this._resizeObs.observe(canvas);
     this.events.on('settings', ({ key }) => { if (key === 'renderScale' || key === 'quality') this.resize(); });
@@ -121,7 +123,12 @@ export class Engine {
     const ch = this.canvas.clientHeight || window.innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const scale = this.params.test ? 1 : this.settings.get('renderScale') ?? 1;
-    this.pixelRatio = dpr * scale;
+    // Cap the drawing-buffer size per quality preset (Retina screens would otherwise render
+    // 5+ MP with volumetric clouds), then apply the adaptive (frame-time driven) scale.
+    const maxPx = this.params.test ? Infinity : this.settings.get('maxPixels') ?? 2.6e6;
+    let pr = dpr * scale * (this.params.test ? 1 : this._dynScale);
+    pr = Math.min(pr, Math.sqrt(maxPx / Math.max(1, cw * ch)));
+    this.pixelRatio = Math.max(0.5, pr);
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(cw, ch, false);
     this.camera.aspect = cw / Math.max(1, ch);
@@ -195,6 +202,30 @@ export class Engine {
     this.stats.cpuMs += (cpu - this.stats.cpuMs) * 0.05;
     this.stats.frameMs += (dt * 1000 - this.stats.frameMs) * 0.05;
     this.stats.fps = 1000 / this.stats.frameMs;
+    this._adaptResolution(dt);
+  }
+
+  /** Keep the frame rate smooth: lower the render resolution when frames take > ~19.5 ms,
+   *  raise it again when there is headroom. Evaluated every 2.5 s with hysteresis. */
+  _adaptResolution(dt) {
+    if (this.params.test || !this.ready || this.time.paused || document.hidden) { this._perf.acc = 0; this._perf.n = 0; return; }
+    if (this.settings.get('adaptiveResolution') === false) {
+      if (this._dynScale !== 1) { this._dynScale = 1; this.resize(); }
+      return;
+    }
+    const p = this._perf;
+    p.acc += dt; p.n++;
+    if (p.acc < 2.5) return;
+    const avgMs = (p.acc / p.n) * 1000;
+    p.acc = 0; p.n = 0;
+    if (avgMs > 19.5 && this._dynScale > 0.6) {
+      this._dynScale = Math.max(0.6, this._dynScale - 0.1);
+      this.resize();
+    } else if (avgMs < 14.0 && this._dynScale < 1) {
+      this._dynScale = Math.min(1, this._dynScale + 0.05);
+      this.resize();
+    }
+    this.stats.dynScale = this._dynScale;
   }
 
   _safe(obj, method, a, b, c) {

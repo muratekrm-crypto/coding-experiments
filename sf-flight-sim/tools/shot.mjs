@@ -24,6 +24,7 @@ const framesAfter = Number(opt('frames', 4));
 const stepsFile = opt('steps');
 const evalCode = opt('eval');
 const quiet = flag('quiet');
+const waitPhase = opt('wait-phase'); // e.g. 'menu' to screenshot the main menu (no autostart)
 
 const CHROME = process.env.CHROME_PATH || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
@@ -73,7 +74,7 @@ try {
   page.on('pageerror', (e) => consoleLines.push(`[pageerror] ${e.message}\n${(e.stack || '').split('\n').slice(0, 4).join('\n')}`));
   const t0 = Date.now();
   await page.goto(`http://127.0.0.1:${server.port}${url.startsWith('/') ? url : '/' + url}`, { waitUntil: 'load', timeout });
-  await page.waitForFunction(() => window.__sim && (window.__sim.ready || window.__sim.phase === 'error'), null, { timeout, polling: 500 });
+  await page.waitForFunction((ph) => window.__sim && (window.__sim.ready || window.__sim.phase === 'error' || (ph && window.__sim.phase === ph)), waitPhase || null, { timeout, polling: 500 });
   summary.loadSeconds = (Date.now() - t0) / 1000;
 
   const frames = (n) => page.evaluate((n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
