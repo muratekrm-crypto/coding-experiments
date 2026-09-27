@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>data loaders sandbox</title>
+<style>body{font:14px monospace;background:#111;color:#ddd;margin:16px}canvas{max-width:100%;image-rendering:pixelated}</style></head>
+<body>
+<pre id="log">loading…</pre>
+<canvas id="c"></canvas>
+<script type="module">
+import { loadLandcover } from '../src/data/landcover.js';
+import { loadBuildings } from '../src/data/buildings.js';
+import { loadRoads } from '../src/data/roads.js';
+import { latLonToLocal } from '../src/core/geo.js';
+const log = (s) => (document.getElementById('log').textContent += '\n' + s);
+const out = {};
+try {
+  let t = performance.now();
+  const lc = await loadLandcover('/data/landcover.png');
+  out.landcoverMs = Math.round(performance.now() - t);
+  const p = latLonToLocal(37.7694, -122.47);
+  out.ggp = lc.sample(p.x, p.z);
+  out.sfo = lc.sample(0, 0);
+  t = performance.now();
+  const b = await loadBuildings('/data/buildings.bin');
+  out.buildingsMs = Math.round(performance.now() - t);
+  out.buildings = b.count;
+  let best = 0; for (let i = 1; i < b.count; i++) if (b.height[i] > b.height[best]) best = i;
+  out.tallest = [b.names.get(best), b.height[best]];
+  t = performance.now();
+  const r = await loadRoads('/data/roads.bin');
+  out.roadsMs = Math.round(performance.now() - t);
+  out.roads = r.count;
+  // draw landcover to canvas (half res) to check the decode visually
+  const c = document.getElementById('c');
+  c.width = lc.width; c.height = lc.height;
+  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(lc.data), lc.width, lc.height), 0, 0);
+  log(JSON.stringify(out, null, 1));
+  window.__done = out;
+} catch (e) { log('ERROR ' + e.stack); window.__done = { error: String(e) }; }
+</script>
+</body></html>

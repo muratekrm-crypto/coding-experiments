@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "file": "roads.bin",
+  "bytes": 388993,
+  "count": 11959,
+  "vertices": 87375,
+  "quant": 0.25,
+  "classes": [
+    "motorway",
+    "trunk",
+    "primary",
+    "secondary",
+    "tertiary",
+    "residential"
+  ],
+  "flags": {
+    "1": "bridge",
+    "2": "tunnel",
+    "4": "link (ramp)"
+  },
+  "classCounts": {
+    "motorway": 2747,
+    "trunk": 140,
+    "primary": 1097,
+    "secondary": 2304,
+    "tertiary": 2623,
+    "residential": 3048
+  },
+  "classLengthKm": {
+    "motorway": 1043.5,
+    "trunk": 87.6,
+    "primary": 571.8,
+    "secondary": 1144.5,
+    "tertiary": 1239.7,
+    "residential": 1171.1
+  },
+  "bridges": 1250,
+  "tunnels": 86,
+  "order": "sorted by class (motorway first), then Morton order of the polyline midpoint",
+  "coverage": "motorway..tertiary (+links) everywhere; residential inside San Francisco only",
+  "source": "Overture Maps 2026-09-23.1 transportation/segment (OSM ODbL)"
+}
