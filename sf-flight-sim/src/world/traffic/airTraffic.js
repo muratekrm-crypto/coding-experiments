@@ -262,5 +262,5 @@ export function createAirTraffic(engine) {
     for (const m of meshes) { m.geometry.dispose(); m.material.dispose(); }
     lights.dispose();
   }
-  return { update, onSettings, onSpawn, dispose };
+  return { update, onSettings, onSpawn, dispose, debugActive: active };
 }

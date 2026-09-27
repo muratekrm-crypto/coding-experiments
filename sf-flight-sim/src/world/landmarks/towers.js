@@ -92,7 +92,7 @@ function salesforce(ctx) {
   gr.prism(roundRect(hOf(272) - 1.5, hOf(272) - 1.5, 8, 4), 268, 272, 3);                  // mechanical roof inside the crown
   gr.prism(roundRect(hOf(TOP) - 0.6, hOf(TOP) - 0.6, 9, 4), TOP - 1.2, TOP, 2);           // crown top ring (open centre look)
   const C = [fr.o.x, fr.o.y, fr.o.z];
-  const mFac = facadeMaterial({ key: 'sft', base: '#ebe8e2', rough: 0.45, metal: 0.25, glass: '#3e4c58', glassRough: 0.06, glassMetal: 0.35, center: C, pitch: [1.52, 4.15], win: [0.14, 0.06, 0.97], lit: 0.45, yRange: [fr.o.y + 4, fr.o.y + 270], litColor: [0.95, 0.9, 0.8], flood: { color: [0.05, 0.05, 0.055], y0: 0, y1: 330, bottom: 1, top: 1 } });
+  const mFac = facadeMaterial({ key: 'sft', base: '#ebe8e2', rough: 0.45, metal: 0.25, glass: '#96a3ae', glassRough: 0.07, glassMetal: 0.85, center: C, pitch: [1.52, 4.15], win: [0.14, 0.06, 0.97], lit: 0.45, yRange: [fr.o.y + 4, fr.o.y + 270], litColor: [0.95, 0.9, 0.8], flood: { color: [0.05, 0.05, 0.055], y0: 0, y1: 330, bottom: 1, top: 1 } });
   // crown: same fins, open between them (discard), LED light art at night
   const mCrown = facadeMaterial({
     key: 'sftCrown', base: '#efece6', rough: 0.4, metal: 0.25, glass: '#10151a', center: C, pitch: [1.52, 4.15], win: [0.2, 0.0, 1.0], lit: 0, yRange: [270.5 + fr.o.y, 1e5], side: THREE.DoubleSide,

@@ -155,7 +155,7 @@ export function buildAirfieldLights(lb, runways, twSegs) {
       for (let s = 0; s <= rw.length; s += 60) {
         const cx = rw.A.x + rw.dir.x * s + l.x * sign * half, cz = rw.A.z + rw.dir.z * s + l.z * sign * half;
         const yellow = Math.min(s, rw.length - s) < 610;
-        lb.add({ x: cx, y: rw.elev + 0.3, z: cz }, { size: 0.32, colorA: yellow ? YELLOW : WHITE, intensity: 9, dayFloor: 0.035, grow: 0.0006 });
+        lb.add({ x: cx, y: rw.elev + 0.3, z: cz }, { size: 0.36, colorA: yellow ? YELLOW : WHITE, intensity: 13, dayFloor: 0.035, grow: 0.0008 });
       }
     }
     let i = 0;
@@ -163,7 +163,7 @@ export function buildAirfieldLights(lb, runways, twSegs) {
       const cx = rw.A.x + rw.dir.x * s, cz = rw.A.z + rw.dir.z * s;
       const dMin = Math.min(s, rw.length - s);
       const colorA = dMin < 305 ? RED : dMin < 914 ? (i % 2 === 0 ? RED : WHITE) : WHITE;
-      lb.add({ x: cx, y: rw.elev + 0.3, z: cz }, { size: 0.28, colorA, intensity: 10, dayFloor: 0.035, grow: 0.0006 });
+      lb.add({ x: cx, y: rw.elev + 0.3, z: cz }, { size: 0.3, colorA, intensity: 13, dayFloor: 0.035, grow: 0.0007 });
     }
     for (const end of rw.ends) {
       const el = leftOf(end.dir.x, end.dir.z);
@@ -172,7 +172,7 @@ export function buildAirfieldLights(lb, runways, twSegs) {
         const off = (k - (n - 1) / 2) * (rw.width / (n - 1));
         const cx = end.thresholdPos.x + el.x * off, cz = end.thresholdPos.z + el.z * off;
         lb.add({ x: cx, y: end.thresholdPos.y + 0.3, z: cz }, {
-          size: 0.4, colorA: GREEN, colorB: RED, facing: [-end.dir.x, 0, -end.dir.z], intensity: 15, dayFloor: 0.06, grow: 0.0009,
+          size: 0.42, colorA: GREEN, colorB: RED, facing: [-end.dir.x, 0, -end.dir.z], intensity: 17, dayFloor: 0.06, grow: 0.001,
         });
       }
       const halfLen = rw.length / 2 - 60;
@@ -207,16 +207,19 @@ export function buildAirfieldLights(lb, runways, twSegs) {
       }
     }
   }
+  // Sparser + dimmer than runway lights on purpose: at night the runways must read as the
+  // brightest, clearest feature, with the taxiway grid as quiet background texture (real airports
+  // look this way — dense taxiway lighting would otherwise turn the whole field into "confetti").
   for (const s of twSegs) {
     const dx = s.bx - s.ax, dz = s.bz - s.az, L = Math.hypot(dx, dz); if (L < 1) continue;
     const fx = dx / L, fz = dz / L; const l = leftOf(fx, fz);
-    const n = Math.max(1, Math.round(L / 30));
+    const n = Math.max(1, Math.round(L / 55));
     for (let k = 0; k <= n; k++) {
       const t = (k / n) * L; const cx = s.ax + fx * t, cz = s.az + fz * t;
-      lb.add({ x: cx, y: s.y + 0.25, z: cz }, { size: 0.24, colorA: GREEN, intensity: 6, dayFloor: 0.03, grow: 0.0005 });
+      lb.add({ x: cx, y: s.y + 0.25, z: cz }, { size: 0.18, colorA: GREEN, intensity: 4, dayFloor: 0.03, grow: 0.00035 });
       for (const side of [-1, 1]) {
         const ox = l.x * side * (s.width / 2 - 0.2), oz = l.z * side * (s.width / 2 - 0.2);
-        lb.add({ x: cx + ox, y: s.y + 0.25, z: cz + oz }, { size: 0.24, colorA: BLUE, intensity: 6, dayFloor: 0.03, grow: 0.0005 });
+        lb.add({ x: cx + ox, y: s.y + 0.25, z: cz + oz }, { size: 0.18, colorA: BLUE, intensity: 4, dayFloor: 0.03, grow: 0.00035 });
       }
     }
   }

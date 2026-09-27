@@ -210,7 +210,8 @@ export function smooth(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b
 export function coverageOf(w, cover) {
   if (cover <= 0.001) return 0;
   const lo = 1 - Math.min(1, cover * 1.12);
-  return Math.pow(Math.min(1, Math.max(0, (w - lo) / Math.max(0.05, 1 - lo))), 0.75) * Math.min(1, 0.35 + cover);
+  const cv = Math.pow(Math.min(1, Math.max(0, (w - lo) / Math.max(0.05, 1 - lo))), 0.75) * Math.min(1, 0.35 + cover);
+  return Math.max(cv, smooth(0.55, 1.0, cover) * (0.8 + 0.2 * w));
 }
 
 /** Height gradient (same as GLSL heightGradient). hf 0..1 inside the layer, type 0..1. */

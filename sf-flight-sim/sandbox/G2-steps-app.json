@@ -1,0 +1,4 @@
+[
+ { "eval": "engine.setPaused(true); return { model: !!engine.aircraft?.player?.model, ready: engine.aircraft?.player?.model?.ready, view: engine.aircraft?.player?.model?.view, cam: engine.cameraRig?.mode }", "frames": 3, "out": "shots/G2/app-a320-chase.png" },
+ { "eval": "engine.cameraRig?.setMode?.('cockpit', { instant: true }); return { view: engine.aircraft?.player?.model?.view }", "frames": 6, "out": "shots/G2/app-a320-cockpit.png" }
+]

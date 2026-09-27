@@ -43,6 +43,7 @@ export async function create(engine, { onProgress } = {}) {
   return {
     name: 'traffic',
     order: ORDER.TRAFFIC,
+    subs, // debug: [{label:'roads'|'boats'|'air', sub}], each sub may expose debugBoats/debugActive
     update(dt) {
       const camPos = engine.camera.position;
       for (const { label, sub } of subs) safe(`${label}.update`, () => sub.update(dt, camPos));

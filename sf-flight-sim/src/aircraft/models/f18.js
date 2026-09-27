@@ -47,10 +47,10 @@ export function buildF18(def, engine) {
     section: (z) => { const q = sec(z); return { ...q, w: q.w - 0.03, yt: q.yt - 0.03, yb: q.yb + 0.03 }; }, capStart: true, capEnd: true }));
   // canopy frame: windscreen base + bow arches + sill rails
   const arch = (z, r) => { const s = csec(z), pts = []; for (let i = 0; i <= 16; i++) { const p = sectionPoint(s, -Math.PI / 2 + (i / 16) * Math.PI); pts.push([p.x * 1.01, p.y + 0.004, z]); } for (let i = 15; i >= 0; i--) { const p = sectionPoint(s, -Math.PI / 2 + (i / 16) * Math.PI); pts.push([-p.x * 1.01, p.y + 0.004, z]); } return tube(pts.filter((p, i, a) => i === 0 || Math.abs(p[0] - a[i - 1][0]) + Math.abs(p[1] - a[i - 1][1]) > 1e-4), r, { segs: 8 }); };
-  B.add('paint', setUV(mergeGeoms([arch(-6.66, 0.03), arch(-6.22, 0.035)]), blue));
+  B.add('black', mergeGeoms([arch(-6.66, 0.018), arch(-6.22, 0.022)]));
   for (const s of [-1, 1]) {
     const rail = []; for (let z = -6.7; z <= -3.3; z += 0.1) rail.push([s * (csec(z).w + 0.01), 0.742, z]);
-    B.add('paint', setUV(tube(rail, 0.03, { segs: 8 }), blue));
+    B.add('black', tube(rail, 0.022, { segs: 8 }));
   }
   // caret intakes under the LEX
   for (const s of [-1, 1]) {
@@ -69,7 +69,7 @@ export function buildF18(def, engine) {
   const wings = {};
   for (const s of [1, -1]) {
     const nm = s > 0 ? 'R' : 'L';
-    const lex = new Surface([[0.25, -7.15, 7.6], [0.56, -6.85, 7.3], [0.78, -6.0, 6.5], [1.0, -5.0, 5.5], [1.25, -4.0, 4.5], [1.5, -3.0, 3.5], [1.78, -2.0, 2.5], [2.02, -1.3, 1.8], [2.1, -1.05, 1.5]]
+    const lex = new Surface([[0.25, -7.15, 7.6], [0.56, -6.85, 7.3], [0.78, -6.0, 6.5], [1.0, -5.0, 5.5], [1.3, -4.0, 4.5], [1.62, -3.0, 3.5], [1.92, -2.0, 2.5], [2.12, -1.3, 1.8], [2.18, -1.05, 1.5]]
       .map(([x, z, c]) => ({ le: [s * x, 0.1, z], chord: c, t: 0.028 })), { side: s });
     B.add('paint', patch(lex, 0, lex.n - 1, (fr) => sectionLoop(fr, 16), { uv: (P, tag) => A.uv(tag < 0 ? 'lexB' : 'lexT', Math.abs(P.x), -P.z) }));
     const wy = (x) => -(x - 1.3) * Math.tan(3 * DEG);

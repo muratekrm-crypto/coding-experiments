@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C2 clouds sandbox</title>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#gl{width:100%;height:100%;display:block}</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<script type="module">
+// Isolated test bench for src/render/clouds (does not need C1's pipeline or other world modules):
+// log-depth scene -> HDR target + DepthTexture -> engine.clouds.render() -> ACES blit.
+// URL: ?weather=scattered&time=15&pos=x,y,z&look=x,y,z&quality=high
+import * as THREE from 'three';
+import { Engine } from '../src/core/engine.js';
+import { create as createClouds } from '../src/render/clouds/index.js';
+
+const q = new URLSearchParams(location.search);
+const vec = (k, d) => (q.get(k) ? q.get(k).split(',').map(Number) : d);
+const engine = new Engine({ canvas: document.getElementById('gl'), uiRoot: document.body, params: { test: true } });
+window.__sim = { engine, THREE, ready: false };
+const env = engine.env;
+
+// --- simple sun/sky model (stand-in for C1): sun elevation from the hour
+function setTime(h) {
+  const el = Math.sin(((h - 7) / 12) * Math.PI) * 0.95 - 0.05, az = ((h - 12) / 12) * Math.PI;
+  env.sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el) * 0.6).normalize();
+  const s = Math.max(0, env.sunDir.y), red = Math.exp(-0.12 / Math.max(s, 0.02));
+  env.sunColor.setRGB(3.3 * red, 3.3 * Math.pow(red, 1.6), 3.3 * Math.pow(red, 2.6));
+  env.ambientColor.setRGB(0.1 + 0.2 * s, 0.13 + 0.25 * s, 0.2 + 0.3 * s);
+  env.hazeColor.setRGB(0.5 * red + 0.1, 0.6 * red + 0.1, 0.75 * red + 0.12);
+  env.nightFactor = s > 0.05 ? 0 : 1;
+}
+setTime(Number(q.get('time') ?? 15));
+
+// --- test scene: ground, water, towers, an "aircraft"
+const scene = engine.scene;
+scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x445544, 0.6));
+const sun = new THREE.DirectionalLight(0xffffff, 3); sun.position.copy(env.sunDir).multiplyScalar(1000); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200000, 200000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x55604a, roughness: 1 }));
+ground.position.set(0, 0, 0); scene.add(ground);
+const water = new THREE.Mesh(new THREE.PlaneGeometry(60000, 200000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0c2233, roughness: 0.3 }));
+water.position.set(-40000, 0.5, 0); scene.add(water);
+const orange = new THREE.MeshStandardMaterial({ color: 0xc0362c });
+for (const z of [-9700, -11100]) { const t = new THREE.Mesh(new THREE.BoxGeometry(30, 227, 30), orange); t.position.set(-8600, 113, z); scene.add(t); }
+const plane = new THREE.Mesh(new THREE.BoxGeometry(10, 2, 8), new THREE.MeshStandardMaterial({ color: 0xeeeeee }));
+scene.add(plane);
+scene.background = null;
+
+// --- minimal pipeline
+const depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
+const rtScene = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthTexture });
+const rtOut = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
+const blitMat = new THREE.MeshBasicMaterial({ map: rtOut.texture, toneMapped: true, depthTest: false, depthWrite: false });
+const blit = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), blitMat);
+const blitCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+engine.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const skyCol = new THREE.Color();
+engine.pipeline = {
+  name: 'sandbox-pipeline',
+  render(dt) {
+    const r = engine.renderer, w = engine.width, h = engine.height;
+    if (rtScene.width !== w || rtScene.height !== h) { rtScene.setSize(w, h); rtOut.setSize(w, h); }
+    plane.position.copy(engine.camera.position).add(new THREE.Vector3(0, -3, -25).applyQuaternion(engine.camera.quaternion));
+    skyCol.setRGB(0.25 + 0.3 * env.hazeColor.r, 0.4 + 0.3 * env.hazeColor.g, 0.8).multiplyScalar(0.6 + 0.4 * Math.max(env.sunDir.y, 0));
+    r.setClearColor(skyCol); r.setRenderTarget(rtScene); r.clear(); r.render(scene, engine.camera);
+    const ok = engine.clouds?.render(r, { inputColor: rtScene.texture, depth: depthTexture, output: rtOut, camera: engine.camera, width: w, height: h, dt, time: engine.time.t });
+    blitMat.map = ok ? rtOut.texture : rtScene.texture;
+    r.setRenderTarget(null); r.render(blit, blitCam);
+  },
+};
+
+const clouds = await createClouds(engine, {});
+if (clouds) { engine.addSystem(clouds); engine.clouds = clouds; clouds.setWeather(q.get('weather') || 'scattered', { transition: 0 }); }
+const pos = vec('pos', [0, 300, 8000]), look = vec('look', [-4000, 1200, 0]);
+engine.camera.position.set(...pos); engine.camera.lookAt(...look);
+engine.start();
+for (let i = 0; i < 4; i++) await new Promise((r) => requestAnimationFrame(r));
+window.__sim.ready = true;
+window.__sim.setTime = setTime;
+</script>
+</body>
+</html>

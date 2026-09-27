@@ -76,19 +76,22 @@ function makeMaterial(nightFade, floor, soft) {
   mat.customProgramCacheKey = () => `trafficLight_${nightFade}_${floor}_${soft}`;
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, sharedUniforms);
-    shader.vertexShader = shader.vertexShader.replace(
+    // NB: MeshBasicMaterial only declares `vUv` when a texture map is set, so this billboard
+    // (which has none) carries its own local-quad-coordinate varying instead.
+    shader.vertexShader = `varying vec2 vXY;\n${shader.vertexShader}`.replace(
       '#include <project_vertex>',
       `
       vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );
       float _billSize = length( instanceMatrix[0].xyz );
       mvPosition.xy += position.xy * _billSize;
       gl_Position = projectionMatrix * mvPosition;
+      vXY = position.xy;
       `
     );
-    shader.fragmentShader = shader.fragmentShader.replace(
+    shader.fragmentShader = `varying vec2 vXY;\n${shader.fragmentShader}`.replace(
       '#include <dithering_fragment>',
       `
-      float _d = length( vUv - 0.5 ) * 2.0;
+      float _d = length( vXY ) * 2.0;
       float _glow = pow( clamp( 1.0 - _d, 0.0, 1.0 ), ${soft.toFixed(2)} );
       float _nf = ${nightFade.toFixed(2)} > 0.5 ? max( smoothstep( 0.0, 0.6, uNight ), ${floor.toFixed(3)} ) : 1.0;
       gl_FragColor.rgb *= _glow;

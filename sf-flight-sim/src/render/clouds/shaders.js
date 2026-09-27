@@ -37,7 +37,9 @@ float heightGrad(float hf, float type) {
 float coverage(float w) {
   float c = uLayer.z;
   float lo = 1.0 - min(1.0, c * 1.12);
-  return pow(remap01(w, lo, max(lo + 0.05, 1.0)), 0.75) * min(1.0, 0.35 + c);
+  float cv = pow(remap01(w, lo, max(lo + 0.05, 1.0)), 0.75) * min(1.0, 0.35 + c);
+  // overcast: a coverage floor closes the deck (occasional thinner spots remain)
+  return max(cv, smoothstep(0.55, 1.0, c) * (0.8 + 0.2 * w));
 }
 float heightAt(vec3 p) { vec2 d = p.xz - uCamPos.xz; return p.y + dot(d, d) * (0.5 / R_EARTH_M); }
 
@@ -60,9 +62,9 @@ float mainDensity(vec3 p, float h, float lod, bool detail, out float hf, out flo
   if (detail) {
     float dn = textureLod(tDetail, (p + uDetailOff) * uScales.y, 0.0).r;
     float dm = mix(dn, 1.0 - dn, clamp(hf * 4.0, 0.0, 1.0));
-    d = remap01(d, dm * 0.5, 1.0);
+    d = remap01(d, dm * 0.55, 1.0);
   }
-  return d;
+  return min(d * 2.5, 1.0);
 }
 
 // Marine layer ("Karl") density; returns local fog top and city glow.

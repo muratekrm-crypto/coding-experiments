@@ -61,9 +61,9 @@ export function makeAfterburner(nozzles) {
     uniforms: { uAB: { value: 0 }, uTime: { value: 0 }, uGain: { value: gain }, uDiamonds: { value: dia }, uCore: { value: new THREE.Color(...core) }, uOuter: { value: new THREE.Color(...outer) } },
   });
   const layers = [
-    { mat: mk([0.75, 0.85, 1.0], [1.0, 0.55, 0.2], 26, 2.2), geo: (n) => cone(n.r * 0.72, n.r * 0.12, 2.1) },
-    { mat: mk([1.0, 0.72, 0.4], [1.0, 0.28, 0.05], 9, 1.2), geo: (n) => cone(n.r * 0.95, n.r * 0.28, 4.2) },
-    { mat: mk([1.0, 0.9, 0.75], [1.0, 0.5, 0.2], 30, 0), geo: (n) => { const g = new THREE.CircleGeometry(n.r * 0.92, 24); g.rotateY(Math.PI); g.translate(0, 0, 0.12); g.setAttribute('aT', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1)); return g; } },
+    { mat: mk([0.55, 0.7, 1.0], [1.0, 0.5, 0.18], 3.2, 2.4), geo: (n) => cone(n.r * 0.7, n.r * 0.1, 1.9) },
+    { mat: mk([1.0, 0.62, 0.3], [0.9, 0.22, 0.04], 0.9, 1.0), geo: (n) => cone(n.r * 0.92, n.r * 0.3, 3.8) },
+    { mat: mk([1.0, 0.78, 0.5], [1.0, 0.45, 0.15], 6, 0), geo: (n) => { const g = new THREE.CircleGeometry(n.r * 0.92, 24); g.rotateY(Math.PI); g.translate(0, 0, 0.12); g.setAttribute('aT', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1)); return g; } },
   ];
   const group = new THREE.Group(); group.name = 'afterburner';
   for (const L of layers) {

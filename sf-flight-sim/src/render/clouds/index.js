@@ -24,7 +24,7 @@ export { PRESETS as CLOUD_PRESETS, GLSL_CLOUD_SHADOW };
 const SHAPE_TILE = 4800;       // m per repeat of the 128^3 base-shape volume
 const DETAIL_TILE = 900;       // m per repeat of the 32^3 detail volume
 const MARINE_NOISE_TILE = 4200;
-const SIGMA_MAIN = 0.045;      // 1/m extinction at density 1 (cumulus ~0.03-0.1)
+const SIGMA_MAIN = 0.06;       // 1/m extinction at density 1 (cumulus ~0.03-0.1)
 const SIGMA_FOG = 0.011;       // 1/m (visibility ~350 m in the core of the marine layer)
 
 const QUALITY = {
@@ -201,12 +201,13 @@ class CloudRenderer {
     }
     if (u.uKeyDir.value.y < 0.02) u.uKeyDir.value.y = 0.02, u.uKeyDir.value.normalize();
     const a = env.ambientColor;
-    u.uAmbTop.value.set(a.r, a.g, a.b).multiplyScalar(0.95);
+    const nf0 = env.nightFactor || 0;
+    u.uAmbTop.value.set(a.r, a.g, a.b).multiplyScalar(0.95 * (1 - 0.45 * nf0));
     const bounce = Math.max(0, sd.y) * 0.05;
-    u.uAmbBottom.value.set(a.r * 0.32 + sc.r * bounce, a.g * 0.32 + sc.g * bounce * 0.95, a.b * 0.3 + sc.b * bounce * 0.85);
+    u.uAmbBottom.value.set(a.r * 0.32 + sc.r * bounce, a.g * 0.32 + sc.g * bounce * 0.95, a.b * 0.3 + sc.b * bounce * 0.85).multiplyScalar(1 - 0.5 * nf0);
     const nf = env.nightFactor || 0;
     const ng = env.nightGlowColor;
-    if (ng && (ng.r + ng.g + ng.b) > 1e-5) u.uGlow.value.set(ng.r, ng.g, ng.b).multiplyScalar(2.2 * nf);
+    if (ng && (ng.r + ng.g + ng.b) > 1e-5) u.uGlow.value.set(ng.r, ng.g, ng.b).multiplyScalar(4.0 * nf);
     else u.uGlow.value.set(0.03, 0.017, 0.009).multiplyScalar(nf);
 
     camera.updateMatrixWorld();

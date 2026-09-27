@@ -200,11 +200,13 @@ export function createBoats(engine) {
   const wakeMat = new THREE.MeshBasicMaterial({ color: 0xe8f0f2, transparent: true, depthWrite: false, toneMapped: false, fog: false });
   wakeMat.customProgramCacheKey = () => 'trafficWake';
   wakeMat.onBeforeCompile = (shader) => {
-    shader.vertexShader = 'attribute float aAlpha;\nvarying float vAlphaW;\n' + shader.vertexShader
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vAlphaW = aAlpha;');
-    shader.fragmentShader = 'varying float vAlphaW;\n' + shader.fragmentShader
+    // NB: MeshBasicMaterial only declares `vUv` when a texture map is set, so this quad (which
+    // has none) carries its own local-quad-coordinate + alpha varyings instead.
+    shader.vertexShader = 'attribute float aAlpha;\nvarying float vAlphaW;\nvarying vec2 vXY;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vAlphaW = aAlpha;\n vXY = position.xz;');
+    shader.fragmentShader = 'varying float vAlphaW;\nvarying vec2 vXY;\n' + shader.fragmentShader
       .replace('#include <dithering_fragment>', `
-        float _d = length( vUv - 0.5 ) * 2.0;
+        float _d = length( vXY ) * 2.0;
         float _edge = 1.0 - smoothstep( 0.45, 1.0, _d );
         gl_FragColor.a *= _edge * vAlphaW;
         #include <dithering_fragment>
@@ -326,5 +328,5 @@ export function createBoats(engine) {
     for (const k of kinds) { k.mesh.geometry.dispose(); k.mesh.material.dispose(); }
     nav.dispose(); wakeGeo.dispose(); wakeMat.dispose();
   }
-  return { update, onSettings, dispose };
+  return { update, onSettings, dispose, debugBoats: boats };
 }
