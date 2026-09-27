@@ -7,7 +7,7 @@
 // UI helpers:  import { setMode, cycleMode, getMode, CAMERA_MODES } from './camera/index.js'
 // or emit 'camera:set' {mode} on the bus.
 import * as THREE from 'three';
-import { CameraRig, CAMERA_MODES } from './rig.js';
+import { CameraRig, CAMERA_MODES, TOWER_SPOTS } from './rig.js';
 import { getAircraftVisual } from '../aircraft/index.js';
 
 export { CAMERA_MODES };
@@ -52,6 +52,7 @@ class CameraSystem {
     this.rig = new CameraRig({
       camera: ctx.camera,
       world: ctx.world,
+      spots: towerSpots(ctx),
       getTarget: () => {
         const a = ctx.aircraft;
         if (!a?.state) return null;
@@ -175,6 +176,13 @@ class CameraSystem {
     el.removeEventListener('contextmenu', this.onCtx);
     if (sys === this) sys = null;
   }
+}
+
+/** Tower viewpoints: the real SFO ATCT cab from the airport system when available. */
+function towerSpots(ctx) {
+  const cab = ctx.airports?.towerCab;
+  if (!cab || !Number.isFinite(cab.x + cab.y + cab.z)) return TOWER_SPOTS;
+  return TOWER_SPOTS.map((s) => (s.name === 'SFO Tower' ? { ...s, x: cab.x, z: cab.z, alt: cab.y } : s));
 }
 
 function fallbackInfo(config) {

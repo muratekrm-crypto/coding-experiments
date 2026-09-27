@@ -59,11 +59,14 @@ export class CameraRig {
   /**
    * @param {{camera:THREE.PerspectiveCamera, world:object, getTarget:()=>object|null}} o
    *   getTarget() -> { position, quaternion, velocity, state, info:{cockpitEye, cockpitFov, chase:{distance,height}, radius} }
+   *   spots: optional tower viewpoints (defaults to TOWER_SPOTS)
    */
-  constructor({ camera, world, getTarget }) {
+  constructor({ camera, world, getTarget, spots = null }) {
     this.camera = camera;
     this.world = world;
     this.getTarget = getTarget;
+    /** fixed viewpoints for the tower mode ({name, x, z, alt}) */
+    this.spots = spots || TOWER_SPOTS;
     this.mode = 'chase';
     this.time = 0;
     this.lastInput = -1e9;
@@ -310,10 +313,10 @@ export class CameraRig {
     const cam = this.camera;
     const t = this.t;
     const info = T.info;
-    const idx = pickSpot(TOWER_SPOTS, T.position.x, T.position.z, t.idx);
+    const idx = pickSpot(this.spots, T.position.x, T.position.z, t.idx);
     if (idx !== t.idx) {
       t.idx = idx;
-      const s = TOWER_SPOTS[idx];
+      const s = this.spots[idx];
       t.pos.set(s.x, s.alt, s.z);
       snap = true;
     }
