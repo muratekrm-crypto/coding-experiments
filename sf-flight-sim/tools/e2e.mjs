@@ -25,6 +25,7 @@ page.setDefaultTimeout(600000);
 const errors = [];
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 300)));
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+page.on('response', (r) => r.status() >= 400 && errors.push(`HTTP ${r.status()} ${r.url()}`));
 const log = (...a) => console.log(...a);
 const sim = (fn, arg) => page.evaluate(fn, arg);
 const state = () =>
