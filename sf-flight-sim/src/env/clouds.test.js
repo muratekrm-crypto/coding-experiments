@@ -22,8 +22,8 @@ describe('clouds', () => {
 
   it('coverage adds clouds within the puff budget of each quality level', () => {
     for (const [q, budget] of [
-      ['low', 900],
-      ['high', 3000],
+      ['low', 1200],
+      ['high', 4500],
     ]) {
       const { clouds, camera } = setup(q);
       clouds.update(0.016, camera, 0.35, { x: 0, z: 0 });

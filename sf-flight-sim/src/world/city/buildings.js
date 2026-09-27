@@ -511,7 +511,7 @@ export function createBuildings(ctx, B, { exclusions = [], kinds, nameOf, focus 
     return false;
   }
 
-  function update(camera, { unlimited = false, sync = false } = {}) {
+  function update(camera, { unlimited = false, sync = false, budgetMs = prepBudgetMs } = {}) {
     camera.getWorldPosition(cam);
     if (ctx.settings.quality !== lastQuality) {
       lastQuality = ctx.settings.quality;
@@ -541,7 +541,7 @@ export function createBuildings(ctx, B, { exclusions = [], kinds, nameOf, focus 
       if (lightChunks.delete(`${job.sup.s}:small`)) lightsVersion++;
     }
     // 3. schedule: keep the workers fed with the nearest wanted jobs
-    const deadline = performance.now() + (unlimited ? 1e9 : prepBudgetMs);
+    const deadline = performance.now() + (unlimited ? 1e9 : budgetMs);
     const maxInFlight = Math.max(2, workers.length * 2);
     for (;;) {
       if (!preparing) {

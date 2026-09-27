@@ -270,7 +270,8 @@ void main() {
 	col = mix( col, ( uAmbient + uKeyColor * max( uKeyDir.y, 0.0 ) ) * 0.33, foam * 0.75 );
 
 	// --- fog (under-deck dimming, Karl, haze)
-	col = envFogApply( col, vWorldPos - cameraPosition, 1.0 );
+	// shadows mostly dim the body colour and glitter, not the reflected sky: half strength
+	col = envFogApply( col, vWorldPos - cameraPosition, 0.5 );
 	gl_FragColor = vec4( col, 1.0 );
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>

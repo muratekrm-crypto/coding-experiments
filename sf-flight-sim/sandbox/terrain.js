@@ -8,6 +8,15 @@ import { createContext, startLoop } from '../src/core/context.js';
 import { latLonToLocal } from '../src/core/geo.js';
 
 const params = new URLSearchParams(location.search);
+// main-thread long tasks during init (reported by window.__terrainInfo())
+const longTasks = [];
+try {
+  new PerformanceObserver((list) => {
+    for (const e of list.getEntries()) longTasks.push(Math.round(e.duration));
+  }).observe({ type: 'longtask', buffered: true });
+} catch {
+  /* not supported */
+}
 const ctx = createContext();
 window.__ctx = ctx;
 ctx.manual = params.has('manual');
@@ -161,4 +170,4 @@ startLoop(ctx, systems, {
     hud.textContent = `calls ${ctx.renderer.info.render.calls}  tris ${ctx.renderer.info.render.triangles}\nterrain: ${s.instances} inst, ${s.triangles} tris, select ${s.selectMs.toFixed(2)} ms\ninit ${initMs.toFixed(0)} ms ${JSON.stringify(T.timings)}`;
   },
 });
-window.__terrainInfo = () => ({ initMs: Math.round(initMs), timings: T.timings, stats: { ...T.stats }, info: { ...ctx.renderer.info.render } });
+window.__terrainInfo = () => ({ initMs: Math.round(initMs), timings: T.timings, longTasks, stats: { ...T.stats }, info: { ...ctx.renderer.info.render } });

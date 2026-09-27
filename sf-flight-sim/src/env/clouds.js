@@ -16,7 +16,7 @@ import { rng, periodicGradient } from './noise.js';
 
 export const CLOUD_TILE = 48000;
 const GRID = 16; // slots per tile side (3 km cells)
-const BUDGET = { low: 900, medium: 1800, high: 3000 };
+const BUDGET = { low: 1200, medium: 2600, high: 4500 }; // puffs (one instanced draw call)
 
 /**
  * Procedural 2×2 atlas of cumulus "cauliflower" sprites: a smooth union of sphere bumps (more on
@@ -31,12 +31,12 @@ export function createPuffTexture(size = 128) {
   const Nf = new Float32Array(size * size);
   for (let variant = 0; variant < 4; variant++) {
     const r = rng(101 + variant * 31);
-    const bumps = [{ x: 0, y: -0.08, r: 0.5 }];
-    const nb = 5 + variant;
+    const bumps = [{ x: 0, y: -0.1, r: 0.42 }];
+    const nb = 9 + variant * 2;
     for (let b = 0; b < nb; b++) {
-      const a = Math.PI * (0.08 + 0.84 * r()) + (b % 3 === 2 ? Math.PI * 0.9 : 0); // mostly upper half
-      const d = 0.2 + r() * 0.24;
-      bumps.push({ x: Math.cos(a) * d, y: Math.sin(a) * d * 0.85, r: 0.2 + r() * 0.18 });
+      const a = Math.PI * (0.05 + 0.9 * r()) + (b % 4 === 3 ? Math.PI * 0.85 : 0); // mostly upper half
+      const d = 0.18 + r() * 0.34;
+      bumps.push({ x: Math.cos(a) * d, y: Math.sin(a) * d * 0.85 - 0.04, r: 0.12 + r() * 0.2 });
     }
     // height field: log-sum-exp smooth union of the bumps + fBm detail
     for (let j = 0; j < size; j++) {
@@ -58,7 +58,7 @@ export function createPuffTexture(size = 128) {
           amp *= 0.45;
           f *= 2;
         }
-        h += n * 0.08;
+        h += n * 0.1;
         Nf[j * size + i] = n;
         // keep the sprite inside its quad
         h -= Math.max(0, Math.hypot(x, y) - 0.72) * 0.9;
@@ -78,7 +78,7 @@ export function createPuffTexture(size = 128) {
         const nx = -gx * inv;
         const ny = -gy * inv;
         // crisp but finely eroded rim: the fine fBm bites into the edge (cauliflower texture)
-        const dens = Math.min(1, Math.max(0, (h + 0.03 + Nf[j * size + i] * 0.14) / 0.24));
+        const dens = Math.min(1, Math.max(0, (h + 0.03 + Nf[j * size + i] * 0.2) / 0.22));
         const a = dens * dens * (3 - 2 * dens);
         const o = ((oy + j) * S + ox + i) * 4;
         data[o] = Math.round((nx * 0.5 + 0.5) * 255);
@@ -323,7 +323,7 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
     const r = rng(slot.seed);
     const { width, height, strato } = cloudShape(slot, cov);
     const R = width / 2;
-    const n = Math.max(8, Math.min(maxPuffs, Math.round((width / 120) * (1.4 + strato))));
+    const n = Math.max(8, Math.min(maxPuffs, Math.round((width / 85) * (1.4 + strato))));
     const puffs = [];
     // 1) the base: wide, thin puffs sitting on the condensation level (the flat, darker bottom)
     const nBase = Math.max(3, Math.round(n * 0.22));
@@ -339,8 +339,8 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
       const d = Math.sqrt(r()) * R * 0.85;
       const prof = Math.pow(Math.max(0, 1 - (d / R) ** 2), 0.7);
       const hf = Math.min(1, (0.15 + 0.85 * Math.pow(r(), 0.8)) * prof);
-      const big = r() < 0.35;
-      const radius = width * (big ? 0.13 + 0.07 * r() : 0.07 + 0.06 * r()) * (1 - 0.1 * hf) + 50;
+      const big = r() < 0.3;
+      const radius = width * (big ? 0.12 + 0.06 * r() : 0.055 + 0.05 * r()) * (1 - 0.1 * hf) + 45;
       puffs.push({ x: Math.cos(a) * d, y: slot.base + radius * 0.6 + hf * height, z: Math.sin(a) * d * (1 - 0.2 * strato), radius, hf, stretch: 1, squash: 1, outer: 0 });
     }
     // outer-ness (for the silver lining): distance from the cloud's centre of mass, normalised
@@ -461,7 +461,7 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
       s.presence = target;
       if (target > 0.001) {
         if (regen || !s.puffs) {
-          s.puffs = buildPuffs(s, cov, Math.min(per, 44));
+          s.puffs = buildPuffs(s, cov, Math.min(per, 56));
           shadePuffs(s.puffs);
         }
       } else {

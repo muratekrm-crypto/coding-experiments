@@ -165,7 +165,7 @@ function createMaterials(desc, tex, env) {
     applyFlex(body, desc.flex, u);
     applyFlex(glass, desc.flex, u);
     // shadow pass bends too
-    const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+    const depth = new THREE.MeshDepthMaterial(); // same packing as three's own shadow depth material
     applyFlex(depth, desc.flex, u);
     materials.flexUniform = u;
     materials.depth = depth;
@@ -266,7 +266,7 @@ export class AircraftModel {
     };
     this.cockpit = undefined; // built lazily by AircraftVisual.setCockpitView (cockpit/index.js)
     this.charred = 0;
-    this.flex = 0;
+    this.flex = null; // snaps to its target on the first animate()
     this._baseColor = materials.body.color.clone();
   }
 
@@ -277,8 +277,8 @@ export class AircraftModel {
     if (u) {
       // lift bends the wings up (≈ load factor); resting on the gear they droop a little
       const target = vs.crashed ? 0 : vs.onGround ? -0.15 + 0.9 * Math.min(1, vs.airspeed / 90) : Math.min(Math.max(vs.gForce ?? 1, -1), 3);
-      const k = vs.dt > 0 ? Math.min(1, vs.dt * 4) : 1;
-      this.flex += (target - this.flex) * k;
+      if (this.flex === null || !(vs.dt > 0)) this.flex = target;
+      else this.flex += (target - this.flex) * Math.min(1, vs.dt * 4);
       u.value = this.flex;
     }
   }

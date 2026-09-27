@@ -453,7 +453,7 @@ export function createTrees(ctx, { landcover, buildings, roads, roadName }) {
   const sphere = new THREE.Sphere();
   let dirty = true;
   let frame = 0;
-  const stats = { cells: 0, near: 0, impostors: 0, trees: 0, genMs: 0 };
+  const stats = { cells: 0, near: 0, impostors: 0, trees: 0, genMs: 0, assembleMs: 0 };
   let lastQuality = ctx.settings.quality;
 
   function ensureCapacity() {
@@ -473,6 +473,7 @@ export function createTrees(ctx, { landcover, buildings, roads, roadName }) {
   }
 
   function assemble(camera) {
+    const tA = performance.now();
     camera.updateMatrixWorld();
     projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     frustum.setFromProjectionMatrix(projView);
@@ -577,6 +578,7 @@ export function createTrees(ctx, { landcover, buildings, roads, roadName }) {
     stats.near = near.reduce((a, s) => a + s.n, 0);
     stats.impostors = ni;
     stats.trees = total;
+    stats.assembleMs = Math.round((performance.now() - tA) * 100) / 100;
   }
 
   function update(camera, { dt = 0, unlimited = false, budgetMs = 2.5, night = 0 } = {}) {

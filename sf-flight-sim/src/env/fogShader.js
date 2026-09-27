@@ -313,7 +313,8 @@ vec3 envFogApply( vec3 color, vec3 offset, float surface ) {
 	vec3 cam = cameraPosition;
 	vec3 T = vec3( 1.0 );
 	vec3 L = vec3( 0.0 );
-	if ( surface > 0.0 ) color *= envSurfaceShade( cam + offset );
+	// surface: 0 = no shading, 1 = full light loss under the fog deck / cloud shadows
+	if ( surface > 0.0 ) color *= mix( 1.0, envSurfaceShade( cam + offset ), surface );
 	envMedia( cam, dir, dist, T, L );
 	envCloudFog( dist, T, L );
 	return color * T + L;

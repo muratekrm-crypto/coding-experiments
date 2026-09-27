@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { createBuildings, createBuildingWorkers } from './buildings.js';
 import { createRoads } from './roads.js';
+import { RC, roadWidth } from './roadGeometry.js';
 import { createStreetLights, createAviationLights, pointScale } from './lights.js';
 import { createTrees } from './trees.js';
 import { decodePNG } from '../../data/png.js';
@@ -250,10 +251,20 @@ export async function init(ctx, { allowMock = false } = {}) {
   progress('City: preparing buildings…', 0.75);
 
   // exclusions known now (static modules + systems that already initialised)
-  let runtimeKey = '';
   const runtimeList = () => normalizeExclusions([...(ctx.landmarks?.exclusions ?? []), ...(ctx.airports?.exclusions ?? [])]);
   const initial = [...staticExclusions, ...runtimeList()];
-  runtimeKey = exclusionKey(runtimeList());
+  let runtimeKey = exclusionKey(runtimeList());
+  let runtimeSrc = [ctx.landmarks?.exclusions, ctx.airports?.exclusions];
+
+  /** Runs `fn`, logging (not throwing) on failure: one broken part must not take the city down. */
+  const guard = (name, fn) => {
+    try {
+      return fn();
+    } catch (err) {
+      console.error(`[city] ${name} failed`, err);
+      return null;
+    }
+  };
 
   // besides the camera, build around the aircraft (or its spawn point before it exists)
   let spawnPt = null;
@@ -268,8 +279,9 @@ export async function init(ctx, { allowMock = false } = {}) {
     return p ? [p] : spawnPt ? [spawnPt] : [];
   };
   const buildings = B
-    ? createBuildings(ctx, B, { exclusions: initial, kinds: kindCodes(B), nameOf: makeNameOf(B), focus, pool, workersHaveData: bRes.inWorkers && B === B0 })
-    : (pool.terminate(), null);
+    ? guard('buildings', () => createBuildings(ctx, B, { exclusions: initial, kinds: kindCodes(B), nameOf: makeNameOf(B), focus, pool, workersHaveData: bRes.inWorkers && B === B0 }))
+    : null;
+  if (!buildings) pool.terminate();
   if (buildings) {
     ctx.scene.add(buildings.group);
     ctx.world.addObstacle(buildings.obstacles);
@@ -277,20 +289,20 @@ export async function init(ctx, { allowMock = false } = {}) {
 
   const tBuildings = performance.now();
   progress('City: roads…', 0.8);
-  const roads = R ? createRoads(ctx, R) : null;
+  const roads = R ? guard('roads', () => createRoads(ctx, R)) : null;
   if (roads) ctx.scene.add(roads.group);
   const blocked = buildings ? (x, y, z) => buildings.obstacles.query(x, y, z, 0.6) >= 0 : null;
-  const streetLights = roads ? createStreetLights(ctx, R, roads.classes, roads.draw, blocked) : null;
+  const streetLights = roads ? guard('street lights', () => createStreetLights(ctx, R, roads.classes, roads.draw, blocked)) : null;
   if (streetLights) ctx.scene.add(streetLights.points);
   const tRoads = performance.now();
-  const aviation = createAviationLights(ctx);
-  ctx.scene.add(aviation.points);
+  const aviation = guard('aviation lights', () => createAviationLights(ctx));
+  if (aviation) ctx.scene.add(aviation.points);
   const roadName = R ? makeNameOf(R) : null;
   let trees = null;
   const makeTrees = (landcover) => {
     if (trees || (!landcover && !R)) return;
-    trees = createTrees(ctx, { landcover, buildings, roads: R, roadName });
-    ctx.scene.add(trees.group);
+    trees = guard('trees', () => createTrees(ctx, { landcover, buildings, roads: R, roadName }));
+    if (trees) ctx.scene.add(trees.group);
   };
   if (ctx.manual) makeTrees(await landcoverPromise);
   else landcoverPromise.then(makeTrees);
@@ -308,24 +320,39 @@ export async function init(ctx, { allowMock = false } = {}) {
     litFractions(hour, lit);
     u.uLit.value.set(lit[0], lit[1], 1.5, lit[2]);
   }
+  // One main-thread budget per frame for all progressive work (terrain sampling of footprints,
+  // road draping, lamp placement, tree cells), shared in priority order.
+  const FRAME_BUDGET_MS = 5;
   function updateAll(dt, { unlimited = false } = {}) {
     clock += dt;
     updateUniforms();
     const n = night();
     const scale = pointScale(ctx);
-    if (buildings) buildings.update(ctx.camera, { unlimited, sync: unlimited });
-    if (roads) roads.update(ctx.camera, { night: n, unlimited });
+    const end = performance.now() + FRAME_BUDGET_MS;
+    const left = (min = 0.5) => Math.max(min, end - performance.now());
+    if (buildings) buildings.update(ctx.camera, { unlimited, sync: unlimited, budgetMs: left(1.5) });
+    if (trees) trees.update(ctx.camera, { dt, unlimited, night: n, budgetMs: left(0.8) });
+    if (roads) roads.update(ctx.camera, { night: n, unlimited, budgetMs: left() });
     if (streetLights) {
       streetLights.uniforms.uScale.value = scale;
-      streetLights.update(ctx.camera, { night: n, unlimited, time: clock });
+      streetLights.update(ctx.camera, { night: n, unlimited, time: clock, budgetMs: left(0.3) });
     }
-    aviation.uniforms.uScale.value = scale;
-    aviation.update(buildings, { night: n, time: clock });
-    if (trees) trees.update(ctx.camera, { dt, unlimited, night: n });
+    if (aviation) {
+      aviation.uniforms.uScale.value = scale;
+      aviation.update(buildings, { night: n, time: clock });
+    }
   }
 
   ctx.city = {
+    /** the loaded roads data (src/data/roads.js shape) — e.g. for ambient road traffic */
     roads: R,
+    /**
+     * per polyline: `classes` (RC codes, see roadGeometry.js), `drawn` (1 = rendered: not a
+     * tunnel, not a bridge over water, not a path), `width(i)` carriageway width (m)
+     */
+    roadInfo: roads
+      ? { classes: roads.classes, drawn: roads.draw, RC, width: (i) => roadWidth(roads.classes[i], R.lanes?.[i] ?? 0, R.isLink?.[i] ?? 0) }
+      : null,
     buildings: B,
     /** true per-frame cost for the current camera: { calls, triangles, points } per part */
     frameStats(camera = ctx.camera) {
@@ -334,7 +361,7 @@ export async function init(ctx, { allowMock = false } = {}) {
         roads: roads?.group,
         trees: trees?.group,
         lights: streetLights?.points,
-        aviation: aviation.points,
+        aviation: aviation?.points,
       };
       const res = { total: { calls: 0, triangles: 0 } };
       for (const [k, o] of Object.entries(parts)) {
@@ -413,11 +440,15 @@ export async function init(ctx, { allowMock = false } = {}) {
       if (buildings && (exclCheck -= 1) <= 0) {
         // landmarks / airports register their exclusion zones after the city initialised
         exclCheck = 30;
-        const list = runtimeList();
-        const key = exclusionKey(list);
-        if (key !== runtimeKey) {
-          runtimeKey = key;
-          buildings.addExclusions(list);
+        const src = [ctx.landmarks?.exclusions, ctx.airports?.exclusions];
+        if (src[0] !== runtimeSrc[0] || src[1] !== runtimeSrc[1]) {
+          runtimeSrc = src;
+          const list = runtimeList();
+          const key = exclusionKey(list);
+          if (key !== runtimeKey) {
+            runtimeKey = key;
+            buildings.addExclusions(list);
+          }
         }
       }
       // manual (test) mode: everything in range is completed synchronously every frame

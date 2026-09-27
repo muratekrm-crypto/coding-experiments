@@ -4,7 +4,6 @@
 import * as THREE from 'three';
 import { FLATTEN_ZONES } from '../airports/flatten.js';
 import { WORLD_BOUNDS } from '../../core/geo.js';
-import { decodeTerrain, bakeFlattenZones, blendGridEdges } from './data.js';
 import { buildTerrain } from './build.js';
 import { createHeightfield } from './heightfield.js';
 import { createMinMaxQuery, CDLODSelector, QUAD_QUADS, validateRanges, pyramidRelief } from './lod.js';
@@ -31,17 +30,17 @@ const LEVELS = 11; // 7.5 m … 7.68 km vertex spacing; level-10 nodes are 245 k
 const MAX_INSTANCES = 256 * 16;
 
 /**
- * Decodes terrain.bin and bakes flatten zones + grid-edge blends. Works in Node (tests) and browsers.
+ * Decodes terrain.bin (ArrayBuffer / Uint8Array, e.g. read from disk in Vitest) and bakes the flatten
+ * zones + grid-edge blends; returns the CPU query object. Main-thread / Node helper — init() does the
+ * same work in a worker.
  * @param {ArrayBuffer|Uint8Array} buffer terrain.bin
  * @param {object} meta terrain.json
- * @param {{zones?:object[]}} [opts]
- * @returns {Promise<import('./data.js').Grid[]>} [hi, base, far]
+ * @param {{zones?:object[], landcover?:object|null}} [opts] landcover: src/data/landcover.js object
+ * @returns {Promise<ReturnType<typeof createHeightfield>>} { getHeight, getNormal, isWater, grids, … }
  */
-export async function loadTerrainData(buffer, meta, { zones = FLATTEN_ZONES } = {}) {
-  const grids = await decodeTerrain(buffer, meta);
-  bakeFlattenZones(grids, zones);
-  blendGridEdges(grids);
-  return grids;
+export async function loadTerrainData(buffer, meta, { zones = FLATTEN_ZONES, landcover = null } = {}) {
+  const built = await buildTerrain(buffer, meta, zones, { normals: false, minmax: false });
+  return createHeightfield(built.grids, { zones, landcover });
 }
 
 /** Texel-edge bounds of a vertex-lattice grid texture (u = (x - minX) / (maxX - minX)). */
@@ -288,12 +287,17 @@ export async function init(ctx) {
   const camPos = new THREE.Vector3();
   const stats = { instances: 0, triangles: 0, drawCalls: 1, selectMs: 0, shadowInstances: 0 };
   let frozen = false;
+  let warnedOverflow = false;
   /** Selects nodes around `lodCamera` inside `cullCamera`'s frustum and uploads them. */
   const selectFor = (lodCamera, cullCamera) => {
     lodCamera.getWorldPosition(camPos);
     projScreen.multiplyMatrices(cullCamera.projectionMatrix, cullCamera.matrixWorldInverse);
     frustum.setFromProjectionMatrix(projScreen, cullCamera.coordinateSystem, cullCamera.reversedDepth);
     const n = selector.select(camPos, frustum.planes);
+    if (selector.overflow && !warnedOverflow) {
+      warnedOverflow = true;
+      console.warn(`[terrain] LOD selection exceeded ${MAX_INSTANCES} instances; distant terrain may be missing`);
+    }
     nodeData.set(selector.instances.subarray(0, n * 4));
     nodesTex.needsUpdate = true;
     geometry.instanceCount = n;

@@ -131,8 +131,6 @@ export function computeLighting(atm, sky, { camH = 10, fog = 0.35, params = LIGH
   // cloud tops are far from Lambertian: they stay bright under a grazing sun
   const sunOnTop = (0.22 + 0.78 * Math.max(s.y, 0)) * karlSunFade;
   const moonKarl = moonI * 0.8;
-  const litRaw = [0, 1, 2].map((i) => fa * (scale * (T400[i] * sunOnTop * 1.15 + Esky[i] * 1.3) + moonKarl * P.moonColor[i]));
-  const litLum = lum(litRaw);
   // isotropic part: desaturated (many scattering events); the sun's colour lives in a separate
   // forward-scattering lobe (golden glow toward a low sun) instead of tinting the whole fog
   const isoRaw = [0, 1, 2].map((i) => fa * (scale * (T400[i] * sunOnTop * 0.8 + Esky[i] * 1.3) + moonKarl * P.moonColor[i]));
@@ -142,7 +140,6 @@ export function computeLighting(atm, sky, { camH = 10, fog = 0.35, params = LIGH
     (v, i) => (v + (isoLum - v) * 0.7) * 0.5 + fa * scale * Esky[i] * 0.2 + night * (nightHorizon[i] * 0.9 + 0.0025),
   );
   const karlSun = T400.map((t) => t * scale * karlSunFade * fa * 0.9);
-  void litLum;
   const cityGlow = P.cityGlow.map((v) => v * night);
 
   // --- clouds: key light (sun at ~1.8 km, or the moon), sky light from above, bounce from below

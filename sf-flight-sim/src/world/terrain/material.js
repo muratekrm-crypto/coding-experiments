@@ -331,7 +331,7 @@ const FRAG_ALBEDO = /* glsl */ `
   // tree crowns: partial cover shows as scattered trees and clearings, not a texture edge
   float tTrees = clamp(tForest, 0.0, 1.0);
   float tCover = smoothstep(1.0 - tTrees - 0.12, 1.0 - tTrees + 0.12, 0.25 + 0.5 * tGm.r + 0.25 * tCrown);
-  tAlb *= mix(vec3(1.0), (0.78 + 0.44 * tCrown) * (1.0 + tTint * vec3(0.22, 0.1, -0.18)), tCover * tNearC);
+  tAlb *= mix(vec3(1.0), (0.78 + 0.44 * tCrown) * (1.0 + tTint * vec3(0.12, 0.1, -0.08)), tCover * tNearC);
   tAlb *= 1.0 + ((tGf.r - 0.5) * 0.3 + (tGm.r - 0.5) * 0.28) * tGrass * tNear;
   // every land surface gets some ground grain up close (dirt, gravel, dry grass between runways)
   float tLand = step(0.0, tH) * (1.0 - clamp(tForest + tGrass + tUrban, 0.0, 1.0));

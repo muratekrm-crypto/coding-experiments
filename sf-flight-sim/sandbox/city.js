@@ -34,7 +34,7 @@ const VIEWS = {
   'overview-night': { eye: P(37.7250, -122.4280, 1500), target: P(37.7880, -122.4150, 0), time: 21.5 },
   overview: { eye: P(37.7250, -122.4280, 1500), target: P(37.7880, -122.4150, 0), time: 15 },
   sfo: { eye: P(37.6040, -122.3620, 650), target: P(37.6500, -122.4150, 0), time: 14 },
-  freeway: { eye: P(37.7322, -122.4012, 70), agl: true, target: P(37.7420, -122.4060, 0), time: 15 },
+  freeway: { eye: P(37.7295, -122.4030, 45), agl: true, target: P(37.7345, -122.4062, 0), time: 15 },
   embarcadero: { eye: P(37.7890, -122.3860, 90), agl: true, target: P(37.7960, -122.3935, 0), time: 16 },
   'sfo-top': { eye: P(37.6120, -122.3790, 900), target: P(37.6180, -122.3860, 0), time: 13 },
   mission: { eye: P(37.7515, -122.4130, 300), target: P(37.7640, -122.4200, 0), time: 16 },
