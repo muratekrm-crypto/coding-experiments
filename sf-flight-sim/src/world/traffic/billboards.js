@@ -88,7 +88,7 @@ function makeMaterial(nightFade, floor, soft) {
       vXY = position.xy;
       `
     );
-    shader.fragmentShader = `varying vec2 vXY;\n${shader.fragmentShader}`.replace(
+    shader.fragmentShader = `varying vec2 vXY;\nuniform float uNight;\n${shader.fragmentShader}`.replace(
       '#include <dithering_fragment>',
       `
       float _d = length( vXY ) * 2.0;
