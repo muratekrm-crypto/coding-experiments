@@ -103,7 +103,8 @@
         { z: 0.05, res: 0.6, paint: function (g) {
           A.sky(g, P, { horizon: VY + 40, seed: S.seed, clouds: 6, cel: o.cel || (P.moon ? [800, 230, 34] : null) });
           g.fillStyle = c(mix(P.far, P.sky[2], 0.25));
-          var vista = o.vista || "spire", bx = VX, by = py(groundY, farD);
+          var vista = o.vista || "spire", bx = VX, by = py(groundY, farD) - 30;
+          g.save(); g.translate(bx, by); g.scale(1.6, 1.6); g.translate(-bx, -by);
           if (vista === "minaret") { B.minaret(g, bx - 60, by, 230, 12); B.dome(g, bx + 30, by - 40, 50, 16); A.rect(g, bx - 20, by - 40, 110, 40); }
           else if (vista === "mosque") B.mosque(g, bx, by, 0.7, 4);
           else if (vista === "eiffel") B.eiffel(g, bx + 40, by, 360);
@@ -112,6 +113,8 @@
           else if (vista === "clock") B.clocktower(g, bx - 20, by, 38, 190);
           else if (vista === "none") { }
           else B.spire(g, bx - 16, by, 32, 140, 120);
+          g.restore();
+          A.haze(g, by - 10, 70, P.fog, 0.3);
         } },
         { z: 0.55, paint: function (g) {
           var wall = c(mix(P.mid, P.far, 0.3)), wall2 = c(mix(P.mid, P.far, 0.18));
@@ -121,7 +124,8 @@
           g.fillStyle = wall2;
           A.poly(g, [nearR + M, roofY - 400, px(nearR, farD), py(roofY, farD), px(nearR, farD), py(groundY, farD), nearR + M, groundY + M]);
           g.fillStyle = c(mix(P.mid, P.far, 0.45));
-          A.rect(g, px(nearL, farD), py(roofY + 180, farD), px(nearR, farD) - px(nearL, farD), py(groundY, farD) - py(roofY + 180, farD));
+          A.rect(g, px(nearL, farD), py(roofY + 560, farD), px(nearR, farD) - px(nearL, farD), py(groundY, farD) - py(roofY + 560, farD));
+          g.fillStyle = c(mix(P.mid, P.far, 0.3)); B.houses(g, px(nearL, farD), px(nearR, farD), py(groundY, farD) - 40, S.seed + 5, "mixed", 16, 44);
           /* windows in perspective */
           [[nearL, 1], [nearR, -1]].forEach(function (side) {
             for (var d = 1.25; d < farD; d *= 1.22) {

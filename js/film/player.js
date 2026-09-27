@@ -127,6 +127,13 @@
     var P = A.mood(sh.mood || film.mood || "night");
     var S = (this.S = { P: P, seed: (GW.hash(film.id + ":" + seg.topic + ":" + seg.shot) % 100000) + 1, dur: seg.dur, darken: DARK[sh.mood || film.mood] || 0.76, ground: 842 });
     var o = {}; for (var key in (sh.o || {})) o[key] = sh.o[key];
+    /* let sets dress themselves for the people in them (e.g. an Ottoman ministry) */
+    var trn = 0, all = 0;
+    (sh.cast || []).forEach(function (d) {
+      if (ACT.isVehicle(d.k || "soldier")) return; all++;
+      if (d.side === "tr" || d.k === "pasha" || d.k === "sultan" || d.k === "imam" || d.hat === "fez" || d.hat === "kalpak") trn++;
+    });
+    S.ottoman = all > 0 && trn / all >= 0.5;
     var set = (this.set = (GW.SETS[sh.set] || GW.SETS.field)(o, S));
     set.layers = set.layers || []; set.dyn = set.dyn || [];
     if (!set.props && GW.SETS._withProps && sh.set !== "hall" && o.props) GW.SETS._withProps(set, o, S);

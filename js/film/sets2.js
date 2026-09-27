@@ -374,54 +374,115 @@
   };
   HALL.club = function (o, S) { o.plain = true; o.carpet = false; o.portraits = false; o.chandeliers = o.chandeliers || [[800, 190, 0.8]]; return HALL.palace(o, S); };
 
-  /* Minister's study: bookcases, a wall map, a window on the night city, green desk lamp. */
+  /* Offices and studies. Styles: ministry (bookcase, wall map), war (map room), salon (fireplace, mirror),
+     ottoman (arched lattice window over İstanbul, divan, tile dado, calligraphy panel, hanging lantern).
+     Chosen by o.style, else Ottoman when the cast is mostly Ottoman, else varied by the shot's seed. */
   HALL.office = function (o, S) {
-    var P = S.P, R = GW.rng(S.seed), fl = 700, winX = o.winX || 1060, winW = 300;
+    var P = S.P, R = GW.rng(S.seed), fl = 700;
+    var style = o.style || (S.ottoman ? "ottoman" : ["ministry", "war", "salon"][S.seed % 3]);
+    var winW = 300, winX = o.winX != null ? o.winX : (style === "salon" ? 170 : 1060);
+    var lantern = style === "ottoman" ? [560, 250] : null;
+    function damask(g, base, a) {
+      g.fillStyle = c(base, a);
+      for (var y = 120; y < fl - 180; y += 60) for (var x = -M + ((y / 60) % 2) * 30; x < W + M; x += 60) { g.beginPath(); g.ellipse(x, y, 7, 12, 0, 0, TAU); g.fill(); }
+    }
     return {
-      light: o.light || [winX + winW / 2, 330], ground: 842,
+      light: o.light || (lantern || [winX + winW / 2, 330]), ground: 842,
       layers: [
         { z: 0.8, paint: function (g) {
-          var wall = mix(P.mid, P.far, 0.35);
-          g.fillStyle = vgrad(g, -M, fl, c(mix(wall, P.ink, 0.5)), c(wall)); A.rect(g, -M, -M, W + 2 * M, fl + M);
-          /* damask wallpaper */
-          g.fillStyle = c(P.far, 0.12);
-          for (var y = 120; y < fl; y += 60) for (var x = -M + ((y / 60) % 2) * 30; x < W + M; x += 60) { g.beginPath(); g.ellipse(x, y, 7, 12, 0, 0, TAU); g.fill(); }
+          var wallCol = { ministry: mix(mix(P.mid, P.far, 0.35), "#3a4a3a", 0.18), war: mix(P.mid, P.far, 0.42), salon: mix(mix(P.mid, P.far, 0.3), "#5a1c18", 0.25), ottoman: mix(mix(P.mid, P.far, 0.45), "#8a6a3a", 0.25) }[style];
+          g.fillStyle = vgrad(g, -M, fl, c(mix(wallCol, P.ink, 0.5)), c(wallCol)); A.rect(g, -M, -M, W + 2 * M, fl + M);
+          if (style !== "war") damask(g, style === "ottoman" ? "#c9a23a" : P.far, style === "ottoman" ? 0.06 : 0.12);
           A.mottle(g, P.ink, 0.25, S.seed, 16, 300);
-          /* wainscot */
-          g.fillStyle = c(mix(P.ink, P.mid, 0.4)); A.rect(g, -M, fl - 190, W + 2 * M, 190);
-          g.strokeStyle = c(P.rim, 0.1); g.lineWidth = 2; for (var px = -M + 20; px < W + M; px += 170) g.strokeRect(px, fl - 170, 140, 150);
-          g.fillStyle = c(P.rim, 0.12); A.rect(g, -M, fl - 192, W + 2 * M, 3);
-          /* bookcase */
-          books(g, P, 60, 150, 430, fl - 150, R);
-          /* wall map */
-          if (o.map !== false) {
-            g.fillStyle = c(P.ink); A.rect(g, 560, 190, 380, 260);
-            miniMap(g, 572, 202, 356, 236, o.mapView || "europe", P);
-          }
-          clock(g, P, o.map === false ? 760 : 1000, 150, 30, o.hour);
-          /* window */
-          windowFlat(g, P, winX, 180, winW, 400, false, 4, function (h, x, y, w, hh) {
-            if (o.outside === "trees") { h.fillStyle = c(mix(P.far, P.sky[2], 0.4)); for (var t = 0; t < 5; t++) B.oak(h, x + t * 70, y + hh, 120 + t * 13, S.seed + t); }
-            else {
-              A.city(h, o.city || "london", y + hh + 10, c(mix(P.far, P.sky[2], 0.45)), S.seed);
-              h.fillStyle = c(P.light, 0.7); for (var k = 0; k < 14; k++) h.fillRect(x + R() * w, y + hh - 20 - R() * 90, 3, 4);
+          /* dado: wood wainscot, or İznik-style tiles */
+          if (style === "ottoman") {
+            g.fillStyle = c(mix("#2e4a5e", P.mid, 0.45)); A.rect(g, -M, fl - 200, W + 2 * M, 200);
+            for (var ty = fl - 190; ty < fl - 10; ty += 36) for (var tx = -M + ((ty / 36) % 2) * 18; tx < W + M; tx += 36) {
+              g.fillStyle = c(mix("#d8cfb8", P.mid, 0.45), 0.55); g.beginPath(); g.arc(tx, ty, 7, 0, TAU); g.fill();
+              g.fillStyle = c(mix("#8f2a22", P.mid, 0.4), 0.6); g.beginPath(); g.arc(tx, ty, 3, 0, TAU); g.fill();
             }
-          });
-          drape(g, winX - 60, 150, fl, 70, c(mix("#23303b", P.far, 0.35)), c(P.ink), -4);
-          drape(g, winX + winW - 10, 150, fl, 70, c(mix("#23303b", P.far, 0.35)), c(P.ink), 4);
-          /* floor */
+            g.fillStyle = c(mix("#c9a23a", P.mid, 0.4), 0.7); A.rect(g, -M, fl - 204, W + 2 * M, 5);
+          } else {
+            g.fillStyle = c(mix(P.ink, P.mid, 0.4)); A.rect(g, -M, fl - 190, W + 2 * M, 190);
+            g.strokeStyle = c(P.rim, 0.1); g.lineWidth = 2; for (var px = -M + 20; px < W + M; px += 170) g.strokeRect(px, fl - 170, 140, 150);
+            g.fillStyle = c(P.rim, 0.12); A.rect(g, -M, fl - 192, W + 2 * M, 3);
+          }
+          /* furniture and wall pieces by style */
+          if (style === "ministry") {
+            books(g, P, 60, 150, 430, fl - 150, R);
+            if (o.map !== false) { g.fillStyle = c(P.ink); A.rect(g, 560, 190, 380, 260); miniMap(g, 572, 202, 356, 236, o.mapView || "europe", P); }
+            clock(g, P, o.map === false ? 760 : 1000, 150, 30, o.hour);
+          } else if (style === "war") {
+            [[70, 170, 460, 300, o.mapView || "west"], [580, 150, 420, 330, o.mapView2 || "east"]].forEach(function (mp) {
+              g.fillStyle = c(P.ink); A.rect(g, mp[0] - 10, mp[1] - 10, mp[2] + 20, mp[3] + 20);
+              miniMap(g, mp[0], mp[1], mp[2], mp[3], mp[4], P);
+              for (var k = 0; k < 9; k++) { g.fillStyle = c(k % 3 ? "#8f2a22" : "#26324a"); g.beginPath(); g.arc(mp[0] + 40 + R() * (mp[2] - 80), mp[1] + 30 + R() * (mp[3] - 60), 4, 0, TAU); g.fill(); }
+            });
+            g.fillStyle = c(mix(P.ink, P.mid, 0.3)); A.rect(g, 60, 500, 180, 200); for (var d = 0; d < 4; d++) { g.fillStyle = c(P.rim, 0.12); A.rect(g, 70, 512 + d * 48, 160, 2); }
+            clock(g, P, 1010, 140, 28, o.hour);
+          } else if (style === "salon") {
+            portrait(g, P, 560, 200, 150, 200, o.portrait || true);
+            /* fireplace with mirror */
+            g.fillStyle = c(mix(P.ink, P.mid, 0.25)); A.rect(g, 1000, 470, 380, 230); A.rect(g, 980, 452, 420, 22);
+            g.fillStyle = c(P.ink); A.rect(g, 1080, 540, 220, 160);
+            g.fillStyle = c(mix(P.light, P.far, 0.5), 0.35); A.rect(g, 1030, 170, 320, 260); g.strokeStyle = c("#c9a23a", 0.5); g.lineWidth = 6; g.strokeRect(1030, 170, 320, 260);
+            clock(g, P, 1190, 430, 18, o.hour);
+          } else {
+            /* ottoman: calligraphy panel, sultan's portrait, divan */
+            g.fillStyle = c(mix("#1f3a2c", P.ink, 0.35)); A.rect(g, 120, 190, 300, 150); g.strokeStyle = c("#c9a23a", 0.55); g.lineWidth = 4; g.strokeRect(128, 198, 284, 134);
+            g.strokeStyle = c("#c9a23a", 0.6); g.lineWidth = 3;
+            for (var cs = 0; cs < 5; cs++) { g.beginPath(); g.moveTo(160 + cs * 50, 300 - (cs % 2) * 30); g.bezierCurveTo(190 + cs * 50, 220, 200 + cs * 44, 320, 230 + cs * 48, 250); g.stroke(); }
+            portrait(g, P, 1180 - (winX > 900 ? 700 : 0), 180, 120, 160, "fez");
+            g.fillStyle = c(mix("#5a1814", P.ink, 0.4)); A.rect(g, 60, 560, 520, 90); A.rect(g, 60, 520, 520, 44);
+            for (var cu = 0; cu < 5; cu++) { g.fillStyle = c(mix(cu % 2 ? "#8a6a2a" : "#6a1f18", P.ink, 0.35)); g.beginPath(); g.ellipse(110 + cu * 104, 520, 44, 30, 0, Math.PI, 0); g.fill(); }
+          }
+          /* window */
+          if (style === "ottoman") {
+            var wx = winX, wy = 170, ww = winW, wh = 420;
+            g.save(); g.beginPath(); g.moveTo(wx, wy + wh); g.lineTo(wx, wy + 110); g.quadraticCurveTo(wx + 10, wy + 20, wx + ww / 2, wy); g.quadraticCurveTo(wx + ww - 10, wy + 20, wx + ww, wy + 110); g.lineTo(wx + ww, wy + wh); g.closePath();
+            g.fillStyle = glass(g, P, wx, wy, ww, wh); g.fill(); g.clip();
+            A.city(g, "istanbul", wy + wh - 20, c(mix(P.far, P.sky[2], 0.45)), S.seed);
+            g.strokeStyle = c(P.ink, 0.75); g.lineWidth = 2.5;
+            for (var lt = -wh; lt < ww + wh; lt += 26) { g.beginPath(); g.moveTo(wx + lt, wy + wh * 0.45); g.lineTo(wx + lt + wh, wy + wh * 0.45 + wh); g.moveTo(wx + lt, wy + wh * 0.45); g.lineTo(wx + lt - wh, wy + wh * 0.45 + wh); g.stroke(); }
+            g.restore();
+            g.strokeStyle = c(P.ink); g.lineWidth = 12; g.beginPath(); g.moveTo(wx, wy + wh); g.lineTo(wx, wy + 110); g.quadraticCurveTo(wx + 10, wy + 20, wx + ww / 2, wy); g.quadraticCurveTo(wx + ww - 10, wy + 20, wx + ww, wy + 110); g.lineTo(wx + ww, wy + wh); g.stroke();
+          } else {
+            windowFlat(g, P, winX, 180, winW, 400, false, 4, function (h, x, y, w, hh) {
+              if (o.outside === "trees") { h.fillStyle = c(mix(P.far, P.sky[2], 0.4)); for (var tq = 0; tq < 5; tq++) B.oak(h, x + tq * 70, y + hh, 120 + tq * 13, S.seed + tq); }
+              else {
+                A.city(h, o.city || "london", y + hh + 10, c(mix(P.far, P.sky[2], 0.45)), S.seed);
+                h.fillStyle = c(P.light, 0.7); for (var k2 = 0; k2 < 14; k2++) h.fillRect(x + R() * w, y + hh - 20 - R() * 90, 3, 4);
+              }
+            });
+            var dc = style === "salon" ? "#5a1814" : style === "war" ? "#3a3a2a" : "#23303b";
+            drape(g, winX - 60, 150, fl, 70, c(mix(dc, P.far, 0.35)), c(P.ink), -4);
+            drape(g, winX + winW - 10, 150, fl, 70, c(mix(dc, P.far, 0.35)), c(P.ink), 4);
+          }
+          /* floor, rug */
           g.fillStyle = vgrad(g, fl, H + M, c(mix(P.mid, P.ink, 0.2)), c(P.ink)); A.rect(g, -M, fl, W + 2 * M, H + M - fl);
-          g.fillStyle = c(mix("#3b1510", P.ink, 0.5), 0.8); A.poly(g, [180, 760, 1420, 760, 1560, H + M, 40, H + M]);
+          if (style === "ottoman") {
+            g.fillStyle = c(mix("#6a1f18", P.ink, 0.45), 0.9); A.poly(g, [160, 760, 1440, 760, 1580, H + M, 20, H + M]);
+            g.strokeStyle = c(mix("#c9a23a", P.ink, 0.4), 0.7); g.lineWidth = 3;
+            for (var zz = 0; zz < 22; zz++) { g.beginPath(); g.moveTo(190 + zz * 58, 780); g.lineTo(219 + zz * 58, 800); g.lineTo(248 + zz * 58, 780); g.stroke(); }
+          } else { g.fillStyle = c(mix("#3b1510", P.ink, 0.5), 0.8); A.poly(g, [180, 760, 1420, 760, 1560, H + M, 40, H + M]); }
           g.fillStyle = vgrad(g, fl, fl + 200, c(P.light, 0.1), c(P.light, 0)); A.rect(g, winX + 10, fl, winW - 20, 200);
         } },
         { z: 0.84, blend: "lighter", paint: function (g) {
-          shaft(g, [winX + 20, 200, winX + winW - 20, 200], [winX - 360, H + 80, winX + 60, H + 80], P.light, 0.12);
+          var dir = winX < 800 ? 1 : -1;
+          shaft(g, [winX + 20, 200, winX + winW - 20, 200], dir > 0 ? [winX + 200, H + 80, winX + 620, H + 80] : [winX - 360, H + 80, winX + 60, H + 80], P.light, 0.12);
           A.glow(g, winX + winW / 2, 380, 380, P.glow, 0.12);
         } },
-        { z: 1.36, res: 0.5, blur: 6, paint: function (g) { if (o.occ !== "none") occluder(g, P, o.occ || "bl", S.seed); } }
+        { z: 1.36, res: 0.5, blur: 6, paint: function (g) { if (o.occ !== "none") occluder(g, P, o.occ || (winX < 800 ? "br" : "bl"), S.seed); } }
       ],
-      dyn: [{ z: 0.86, blend: "lighter", draw: function (g, t) { FX.motes(g, t, [winX - 300, 300, 500, 460], P.light); } }],
-      props: o.desk === false ? [] : [{ k: "desk", x: o.deskX || 820, w: 300, phone: o.phone, front: true }]
+      dyn: [{ z: 0.86, blend: "lighter", draw: function (g, t) {
+        FX.motes(g, t, winX < 800 ? [winX, 300, 600, 460] : [winX - 300, 300, 500, 460], P.light);
+        if (lantern) { var k = flicker(t, 3); A.glow(g, lantern[0], lantern[1] + 20, 520 * k, "#ffb562", 0.3 * k); A.glow(g, lantern[0], lantern[1] + 20, 16, "#fff3d2", 0.95); }
+      } }, { z: 0.9, draw: function (g) {
+        if (!lantern) return;
+        g.strokeStyle = c(P.ink); g.lineWidth = 2; g.beginPath(); g.moveTo(lantern[0], -M); g.lineTo(lantern[0], lantern[1]); g.stroke();
+        g.fillStyle = c(P.ink); g.beginPath(); g.moveTo(lantern[0] - 16, lantern[1]); g.lineTo(lantern[0] + 16, lantern[1]); g.lineTo(lantern[0] + 10, lantern[1] + 40); g.lineTo(lantern[0], lantern[1] + 50); g.lineTo(lantern[0] - 10, lantern[1] + 40); g.closePath(); g.fill();
+      } }],
+      props: o.desk === false ? [] : [{ k: "desk", x: o.deskX || (winX < 800 ? 900 : 820), w: 300, phone: o.phone, lamp: style !== "ottoman", front: true }]
     };
   };
 
