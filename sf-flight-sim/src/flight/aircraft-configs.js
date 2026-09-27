@@ -130,7 +130,7 @@ const B737 = {
   gearHeight: 3.15,
   cockpitEye: [-0.52, 1.25, -14.35], // captain's seat
   collisionRadius: 2.0,
-  vSpeeds: { vr: 147, vref: 142, vne: 340, stall: 115, stallClean: 150, cruise: 280 },
+  vSpeeds: { vr: 150, vref: 142, vne: 340, stall: 115, stallClean: 150, cruise: 280 },
   flapDetents: [0, 1, 5, 15, 30, 40],
   flapNames: ['UP', '1', '5', '15', '30', '40'],
   spawnFlaps: [0, 2, 4, 5],
@@ -224,7 +224,7 @@ const FA18 = {
   gearHeight: 1.9,
   cockpitEye: [0, 1.35, -5.1],
   collisionRadius: 1.1,
-  vSpeeds: { vr: 145, vref: 135, vne: 750, stall: 105, stallClean: 120, cruise: 450 },
+  vSpeeds: { vr: 140, vref: 135, vne: 750, stall: 105, stallClean: 120, cruise: 450 },
   flapDetents: [0, 30, 45],
   flapNames: ['AUTO', 'HALF', 'FULL'],
   spawnFlaps: [0, 1, 2, 2],
@@ -290,7 +290,7 @@ const FA18 = {
   ],
   laws: {
     fbw: true,
-    qMax: 0.45, qRot: 0.1, pMax: 220 * deg,
+    qMax: 0.45, qRot: 0.14, pMax: 220 * deg,
     nMax: 7.5, nMin: -3.0,
     alphaMargin: 2 * deg, alphaMax: 30 * deg,
     maxBank: null, maxBankHold: null,

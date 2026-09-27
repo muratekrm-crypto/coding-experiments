@@ -94,7 +94,9 @@ export function scriptedTakeoff(ctx, { rotatePitch, maxTime = 90 } = {}) {
   let cand = null;
   let maxLateral = 0;
   let maxPitchGround = -99;
+  let d35 = null;
   run(sim, controls, maxTime, (st, t) => {
+    if (d35 == null && st.altitudeAGL > 35 * 0.3048) d35 = Math.hypot(st.position.x - x0, st.position.z - z0);
     if (!liftoff) maxLateral = Math.max(maxLateral, Math.abs(st.position.x - x0));
     controls.pitch = st.ias >= vr && st.pitch < target && !liftoff ? 1 : 0;
     if (st.onGround) {
@@ -104,9 +106,9 @@ export function scriptedTakeoff(ctx, { rotatePitch, maxTime = 90 } = {}) {
       cand ??= { t, dist: Math.hypot(st.position.x - x0, st.position.z - z0), ias: st.ias / KT, lateral: maxLateral };
       if (t - cand.t > 1) liftoff = cand;
     }
-    return !!liftoff && t > liftoff.t + 5;
+    return !!liftoff && d35 != null && t > liftoff.t + 5;
   });
-  return { liftoff, maxLateral, maxPitchGround, crashed: s.crashed, crashReason: s.crashReason, scraped: false };
+  return { liftoff, distance35ft: d35, maxLateral, maxPitchGround, crashed: s.crashed, crashReason: s.crashReason, scraped: false };
 }
 
 /**
