@@ -353,6 +353,14 @@ export function createMap(ctx, deps) {
       reserved.push({ x0: 0, y0: H - 48, x1: Math.min(W, 560), y1: H }); // legend
     } else {
       reserved.push({ x0: 0, y0: H - 26, x1: 86, y1: H }); // scale bar
+      reserved.push({ x0: W - 22, y0: 0, x1: W, y1: 28 }); // north arrow
+    }
+    if (m && m.kind === 'rings' && !m.done) {
+      for (let i = m.index; i < m.rings.length; i++) {
+        const r = m.rings[i];
+        const rad = Math.max(big ? 5 : 3.5, r.radius / mpp) + 2;
+        reserved.push({ x0: sx(r.x) - rad, y0: sy(r.z) - rad, x1: sx(r.x) + rad, y1: sy(r.z) + rad });
+      }
     }
     const placed = placeLabels(items, { x0: 4, y0: 4, x1: W - 4, y1: H - 4 }, reserved, { maxLabels: big ? 40 : 7, gap: 3 });
     const placedSet = new Set(placed.map((p) => p.item));
@@ -383,6 +391,7 @@ export function createMap(ctx, deps) {
     g.save();
     g.translate(ppx, ppy);
     g.rotate((heading * Math.PI) / 180);
+    if (big) g.scale(1.3, 1.3);
     g.shadowColor = 'rgba(0,0,0,0.6)';
     g.shadowBlur = 4;
     g.beginPath();

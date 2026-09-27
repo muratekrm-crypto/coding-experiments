@@ -226,7 +226,8 @@ export function createContacts(cfg) {
 
         // lateral bristle with relaxation length (cornering stiffness ≈ cornering·N per rad)
         const kL = (G.cornering * N) / G.relaxation;
-        const cL = 1.4 * Math.sqrt(kL * (N / G0));
+        // bristle damping is only needed near standstill; rolling, the relaxation lag damps it
+        const cL = 1.4 * Math.sqrt(kL * (N / G0)) * Math.max(0, 1 - vAbs / 5);
         dLat[i] = (dLat[i] + vLat * h) / (1 + (vAbs * h) / G.relaxation);
         let Ft = -kL * dLat[i] - cL * vLat;
         const capT = mu * N;
@@ -235,8 +236,7 @@ export function createContacts(cfg) {
           const f = capT / tot;
           Fl *= f;
           Ft *= f;
-          dLat[i] = -(Ft + cL * vLat) / kL;
-          if (Ft * dLat[i] > 0) dLat[i] = -Ft / kL;
+          dLat[i] = -Ft / kL;
         }
         addForce(S, ox, oy, oz, Fl * ex + Ft * lx, N, Fl * ez + Ft * lz);
         S.wowAny = true;
