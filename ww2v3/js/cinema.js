@@ -335,7 +335,8 @@
     if (r <= 0 || a <= 0) { return; }
     var g = c.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, rgba(col, a)); g.addColorStop(0.35, rgba(col, a * 0.5)); g.addColorStop(1, rgba(col, 0));
-    c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+    var x0 = Math.max(x - r, -80), y0 = Math.max(y - r, -80), x1 = Math.min(x + r, CW + 80), y1 = Math.min(y + r, CH + 80);
+    if (x1 > x0 && y1 > y0) { c.fillStyle = g; c.fillRect(x0, y0, x1 - x0, y1 - y0); }
   }
   function addGlow(c, x, y, r, col, a) {
     var o = c.globalCompositeOperation; c.globalCompositeOperation = 'lighter'; glow(c, x, y, r, col, a); c.globalCompositeOperation = o;
@@ -464,7 +465,7 @@
   function flames(c, S, x, y, w, h, seed, a) {
     a = a == null ? 1 : a;
     if (w < 1 || h < 1 || a <= 0) { return; }
-    var n = Math.max(2, Math.round(w / 10)), i, L, bx, ph, th, tw, sw, ly, ls;
+    var n = Math.max(2, Math.round(w / (Q.lvl >= 2 ? 10 : 15))), i, L, bx, ph, th, tw, sw, ly, ls;
     var go = c.globalCompositeOperation;
     c.globalCompositeOperation = 'lighter';
     glow(c, x, y - h * 0.3, Math.max(w, h) * 1.6, [255, 110, 36], 0.28 * a);
@@ -523,7 +524,7 @@
   var FXB = null;
   function smoke(c, S, x, y, w, h, o) {
     o = o || {};
-    var seed = o.seed || 7, lean = o.lean || 0, a = o.a == null ? 0.85 : o.a, n = clamp(Math.max(o.n || 14, Math.ceil((h + Math.abs(lean) * 0.5) / Math.max(4, w * 0.5))), 6, 44);
+    var seed = o.seed || 7, lean = o.lean || 0, a = o.a == null ? 0.85 : o.a, n = clamp(Math.max(o.n || 14, Math.ceil((h + Math.abs(lean) * 0.5) / Math.max(4, w * 0.55))), 6, Q.lvl >= 2 ? 32 : 22), lobes = Q.lvl >= 2 ? 3 : 2;
     var col = o.col || [40, 36, 34], lit = o.lit || shade(col, 1.6), base = o.base || col, i, j, k, pr, px, py, P = [];
     var lx = o.lx == null ? 0 : o.lx, ly = o.ly == null ? -1 : o.ly, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (i = 0; i < n; i++) {
@@ -531,26 +532,26 @@
       pr = w * (0.36 + k * 1.2) * (0.8 + 0.4 * H(seed + i * 13));
       px = x + lean * k * k + (N1(i * 0.9 + seed * 0.1 + S.t * 0.05, seed) - 0.5) * w * (0.5 + k * 1.6);
       py = y - k * h;
-      for (j = 0; j < 3; j++) {
-        var an = H(seed + i * 7 + j) * TAU, d = pr * 0.5 * H(seed + i * 5 + j), rr = pr * (0.52 + 0.35 * H(seed + i * 3 + j));
+      for (j = 0; j < lobes; j++) {
+        var an = H(seed + i * 7 + j) * TAU, d = pr * 0.5 * H(seed + i * 5 + j), rr = pr * (0.52 + 0.35 * H(seed + i * 3 + j)) * (lobes < 3 ? 1.12 : 1);
         var qx = px + Math.cos(an) * d * (1 + k), qy = py + Math.sin(an) * d * 0.7;
         P.push(qx, qy, rr);
         if (qx - rr * 1.2 < x0) { x0 = qx - rr * 1.2; } if (qx + rr * 1.2 > x1) { x1 = qx + rr * 1.2; }
         if (qy - rr * 1.2 < y0) { y0 = qy - rr * 1.2; } if (qy + rr * 1.2 > y1) { y1 = qy + rr * 1.2; }
       }
     }
-    var bw = Math.min(CW, Math.ceil(x1 - x0) + 4), bh = Math.min(CH, Math.ceil(y1 - y0) + 4);
+    var bw = Math.min(CW * 2, Math.ceil(x1 - x0) + 4), bh = Math.min(CH * 2, Math.ceil(y1 - y0) + 4);
     if (bw < 2 || bh < 2) { return; }
     if (!FXB) { FXB = mk(CW, CH); }
     var g = FXB.getContext('2d');
-    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, bw, bh);
-    g.translate(2 - x0, 2 - y0);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, bw / 2 + 2, bh / 2 + 2);
+    g.setTransform(0.5, 0, 0, 0.5, (2 - x0) * 0.5, (2 - y0) * 0.5);
     function pass(style, kr, ox, oy) {
       g.fillStyle = style; g.beginPath();
       for (var q = 0; q < P.length; q += 3) { var r2 = P[q + 2] * kr; g.moveTo(P[q] + ox * r2 + r2, P[q + 1] + oy * r2); g.arc(P[q] + ox * r2, P[q + 1] + oy * r2, r2, 0, TAU); }
       g.fill();
     }
-    pass(rgba(col, 0.4), 1.16, 0, 0);
+    if (Q.lvl >= 2) { pass(rgba(col, 0.4), 1.16, 0, 0); }
     var gb = g.createLinearGradient(0, y, 0, y - h);
     gb.addColorStop(0, rgba(base)); gb.addColorStop(0.45, rgba(col)); gb.addColorStop(1, rgba(col));
     pass(gb, 1, 0, 0);
@@ -567,7 +568,7 @@
     gf.addColorStop(0, 'rgba(0,0,0,' + a + ')'); gf.addColorStop(0.5, 'rgba(0,0,0,' + (a * 0.8) + ')'); gf.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gf; g.fillRect(x0 - 4, y0 - 4, bw + 8, bh + 8);
     g.globalCompositeOperation = 'source-over';
-    c.drawImage(FXB, 0, 0, bw, bh, x0 - 2, y0 - 2, bw, bh);
+    c.drawImage(FXB, 0, 0, bw / 2, bh / 2, x0 - 2, y0 - 2, bw, bh);
   }
 
   /* a burst on the ground: flash, thrown earth, then a dark rising mass */
@@ -799,6 +800,10 @@
       limb2(c, shx, shy, shx + 0.1, shy + 0.12, shx + 0.26, shy + 0.08, aw, aw * 0.85, aw * 0.75); F();
       limb2(c, shx - 0.02, shy + 0.02, shx + 0.12, shy + 0.16, shx + 0.27, shy + 0.12, aw, aw * 0.85, aw * 0.75); F();
       c.rect(shx + 0.24, shy + 0.06, 0.14, 0.07); F(); c.rect(shx + 0.37, shy + 0.08, 0.05, 0.03); F();
+    } else if (arm === 'hold') {
+      limb2(c, shx, shy, shx + 0.05, shy + 0.17, shx + 0.2, shy + 0.07, aw, aw * 0.85, aw * 0.72); F();
+      c.save(); c.translate(shx + 0.2, shy + 0.07); c.rotate(-0.5); c.fillStyle = 'rgba(214,204,178,0.95)'; c.fillRect(-0.02, -0.12, 0.1, 0.14); c.restore(); c.beginPath();
+      c.arc(shx + 0.2, shy + 0.07, aw * 0.75, 0, TAU); F();
     } else if (arm === 'up') {
       limb2(c, shx, shy, shx + 0.08, shy - 0.14, shx + 0.12, shy - 0.29, aw, aw * 0.85, aw * 0.75); F();
       limb2(c, shx - 0.02, shy, shx + 0.04, shy - 0.14, shx + 0.1, shy - 0.28, aw, aw * 0.85, aw * 0.75); F();
@@ -2696,12 +2701,13 @@
     /* near roofs; fires and their smoke */
     plane(c, S, 0.62); drawSprite(c, S.C.mid, -180, hy + 40 - 320);
     c.fillStyle = rgba(night ? [16, 14, 15] : mixc(skyH, [24, 22, 22], 0.72)); c.fillRect(-180, hy + 39, CW + 360, CH);
+    var nf = Math.round(burn * (Q.lvl >= 2 ? 2 : (Q.lvl ? 1.5 : 1)));
     if (burn) {
-      for (i = 0; i < burn * 2; i++) {
+      for (i = 0; i < nf; i++) {
         var fx = 80 + fract(i * 0.382 + H(S.seed + i) * 0.3) * 800, fy = hy + 40 - 60 - H(S.seed + i * 5) * 90, fs = 26 + burn * 10 + H(i) * 20;
         smoke(c, S, fx, fy - fs * 0.5, fs * 0.7, 340, { seed: S.seed + i * 11, col: [30, 24, 24], lit: [230, 110, 50], base: [120, 50, 26], lean: 160, a: 0.9, rate: 0.03, lx: 0, ly: 1, litA: 0.8 });
       }
-      for (i = 0; i < burn * 2; i++) {
+      for (i = 0; i < nf; i++) {
         var fx2 = 80 + fract(i * 0.382 + H(S.seed + i) * 0.3) * 800, fy2 = hy + 40 - 60 - H(S.seed + i * 5) * 90, fs2 = 26 + burn * 10 + H(i) * 20;
         flames(c, S, fx2, fy2, fs2, fs2 * 0.9, S.seed + i * 3, 1);
         embers(c, S, fx2, fy2 - fs2, fs2 * 2, 160, 10, S.seed + i);
@@ -2807,7 +2813,7 @@
       c.fillStyle = '#5a1a14'; c.beginPath(); c.arc(700, 120, 10, 0, TAU); c.fill();
       plane(c, S, 1);
       addGlow(c, 470, 200, 380, [255, 200, 130], 0.22);
-      rimmed(c, function (cc) { person(c, 250, 700, 560, 1, { kind: 'man', hg: '', coat: false, sit: true, arm: 'reach' }, cc); }, [12, 10, 9], [236, 196, 146], 2.6, -1.2);
+      rimmed(c, function (cc) { person(c, 250, 700, 560, 1, { kind: 'man', hg: '', coat: false, sit: true, stoop: 0.15, arm: 'hold' }, cc); }, [12, 10, 9], [236, 196, 146], 2.6, -1.2);
       c.fillStyle = '#16100c'; c.fillRect(-60, 470, CW + 120, 100); c.fillStyle = 'rgba(255,210,150,0.3)'; c.fillRect(-60, 470, CW + 120, 2);
       c.fillStyle = '#0e0c0b'; c.fillRect(506, 250, 6, 300);
       c.strokeStyle = '#0e0c0b'; c.lineWidth = 5; c.beginPath(); c.arc(509, 222, 46, 0, TAU); c.stroke();
@@ -4385,7 +4391,7 @@
   function now() { return (WIN.performance && performance.now) ? performance.now() : Date.now(); }
   function govern(ms) {
     Q.n++; Q.ema = Q.n < 5 ? ms : Q.ema * 0.94 + ms * 0.06;
-    if (Q.n > 90 && Q.ema > 26 && Q.lvl > 0) { Q.lvl--; Q.n = 0; }
+    if (Q.n > 60 && Q.ema > 24 && Q.lvl > 0) { Q.lvl--; Q.n = 0; }
   }
   function loop(ts) {
     if (!st) { return; }
@@ -4492,6 +4498,7 @@
       if (!b) { return false; }
       ui(); textures();
       stop();
+      Q.lvl = 2; Q.n = 0; Q.ema = 0;
       var lang = opts.lang === 'tr' ? 'tr' : 'en', rate = (typeof opts.rate === 'number' && opts.rate > 0) ? clamp(opts.rate, 0.05, 64) : 1;
       st = { key: String(key), lang: lang, rate: rate, t: 0, dur: b.dur, done: false, paused: false, shots: b.shots, cur: -1, S: null,
         last: 0, raf: 0, subTxt: null, stock: STOCKS[strSeed(String(key)) % STOCKS.length] };
