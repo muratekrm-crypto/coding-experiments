@@ -144,11 +144,12 @@ export class CityLights {
     this.group.add(this.avi);
   }
 
-  update(camera, heightPx) {
+  update(camera, heightPx, warm = false) {
     this.uPx.value = heightPx / (2 * Math.tan((camera.fov * Math.PI) / 360));
     const night = this.engine.sharedUniforms.uNight.value;
-    if (this.lamps) this.lamps.visible = night > 0.01;
-    if (this.avi) this.avi.visible = night > 0.005;
+    // stay visible during the loading warm-up so renderer.compile() builds the programs
+    if (this.lamps) this.lamps.visible = warm || night > 0.01;
+    if (this.avi) this.avi.visible = warm || night > 0.005;
   }
 
   dispose() {

@@ -279,7 +279,6 @@ export class CityTrees {
       m.count = list.length;
       m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, 16 * list.length); m.instanceMatrix.needsUpdate = true;
       m.instanceColor.clearUpdateRanges(); m.instanceColor.addUpdateRange(0, 3 * list.length); m.instanceColor.needsUpdate = true;
-      m.visible = list.length > 0;
       total += list.length;
     }
     this.nearCount = total;

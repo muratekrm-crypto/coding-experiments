@@ -104,6 +104,21 @@ export async function create(engine, { onProgress } = {}) {
   };
   engine.events.on('settings', onSettings);
 
+  // ---------------------------------------------------------------- shader warm-up
+  // main.js calls renderer.compile(scene) during warm-up: keep one never-drawn proxy per material
+  // variant (dither-fade clones included) in the scene so no program compiles mid-flight.
+  const proxyGeo = new THREE.BufferGeometry();
+  proxyGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0], 3));
+  proxyGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -1e6, 0), 1);
+  const proxies = [mats.bDetail, mats.bFar, mats.road, mats.bDetailFade.get(0.5), mats.bFarFade.get(0.5), mats.roadFade.get(0.5)].map((m) => {
+    const p = new THREE.Mesh(proxyGeo, m);
+    p.receiveShadow = true; p.castShadow = true; p.name = 'city-shader-proxy';
+    group.add(p);
+    return p;
+  });
+  let warm = true;
+  engine.events.on('ready', () => { warm = false; });
+
   // ---------------------------------------------------------------- collision
   const collider = createBuildingCollider(engine, msg?.excluded);
   if (collider) engine.world.addColliderProvider(collider);
@@ -156,7 +171,7 @@ export async function create(engine, { onProgress } = {}) {
       const cam = engine.camera;
       streamer.update(dt, cam);
       trees.update(dt, cam, engine.height || 720);
-      lights.update(cam, engine.height || 720);
+      lights.update(cam, engine.height || 720, warm);
       // lit-window fractions by hour (offices empty late at night, homes until ~midnight)
       const h = engine.env.timeOfDay ?? 20;
       const hh = h < 12 ? h + 24 : h;           // 12..36
@@ -207,7 +222,7 @@ export async function create(engine, { onProgress } = {}) {
         visible: vis, meshes: streamer.stats.meshes, residentKTris: Math.round((streamer.stats.tris + skyTris) / 1000), jobs: streamer.stats.jobs,
         jobMs: Math.round(streamer.stats.jobMs), pending: streamer.pendingCount, inflight: pool.inflight,
         geoMB: +(streamer.stats.geoBytes / 1048576).toFixed(1), lamps: lights.count, nearTrees: trees.nearCount,
-        workers: pool.workers.length, updateMs: +updMs.toFixed(2), staticMs: Math.round(staticMs), prebuildMs: Math.round(prebuildMs),
+        workers: pool.workers.length, updateMs: +updMs.toFixed(2), excluded: info.excluded, skipRoads: info.skipRoads, staticMs: Math.round(staticMs), prebuildMs: Math.round(prebuildMs),
         skyline: skyMeshes.length, lastJobs: streamer.stats.lastJobs.slice(-6), sinceSpawn: lastSpawn ? Math.round(performance.now() - lastSpawn) : null,
       };
     },
@@ -216,6 +231,8 @@ export async function create(engine, { onProgress } = {}) {
       engine.events.off?.('spawn', onSpawn);
       streamer.reset();
       for (const m of skyMeshes) { group.remove(m); m.geometry.dispose(); }
+      for (const p of proxies) group.remove(p);
+      proxyGeo.dispose();
       lights.dispose(); trees.dispose(); pool.dispose();
       mats.bDetailFade.dispose(); mats.bFarFade.dispose(); mats.roadFade.dispose();
       bm.detail.dispose(); bm.far.dispose(); rm.material.dispose();
