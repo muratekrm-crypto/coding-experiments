@@ -118,7 +118,7 @@ async function boot() {
   let fpsAcc = 0;
   let fpsFrames = 0;
 
-  function update(dt, rawDt = dt) {
+  function update(dt, rawDt = dt, physics = true) {
     ctx.time.dt = dt;
     ctx.time.elapsed += dt;
     ctx.time.frame++;
@@ -133,7 +133,7 @@ async function boot() {
     const a = ctx.aircraft;
     if (!ctx.paused) {
       ctx.input.update(dt); // menus open: keys must not move the controls
-      if (a) {
+      if (a && physics) {
         a.sim.update(dt, ctx.input.controls);
         if (a.state.crashed && !wasCrashed) ctx.bus.emit('aircraft:crash', { reason: a.state.crashReason, state: a.state });
         wasCrashed = a.state.crashed;
@@ -152,18 +152,21 @@ async function boot() {
   }
 
   // Deterministic test hooks (used by tools/*.mjs):
-  //   await __sim.debug.advance(seconds, dt)  simulate without rendering
-  //   await __sim.debug.frame(n, dt)          update + render n frames
+  //   await __sim.debug.advance(seconds, dt, opts)  simulate without rendering
+  //   await __sim.debug.frame(n, dt, opts)          update + render n frames
+  // opts: { physics = true (false: the caller drives ctx.aircraft.state kinematically),
+  //         beforeRender(ctx) (e.g. a scripted cinematic camera) }
   ctx.debug = {
     systems: () => systems.map((s) => s.name),
-    async advance(seconds, dt = 1 / 60) {
+    async advance(seconds, dt = 1 / 60, { physics = true } = {}) {
       const n = Math.max(1, Math.round(seconds / dt));
-      for (let i = 0; i < n; i++) update(dt);
+      for (let i = 0; i < n; i++) update(dt, dt, physics);
       return ctx.time.frame;
     },
-    async frame(n = 1, dt = 1 / 60) {
+    async frame(n = 1, dt = 1 / 60, { physics = true, beforeRender } = {}) {
       for (let i = 0; i < n; i++) {
-        update(dt);
+        update(dt, dt, physics);
+        beforeRender?.(ctx);
         ctx.renderer.render(ctx.scene, ctx.camera);
       }
       return ctx.time.frame;
