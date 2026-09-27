@@ -187,7 +187,7 @@
       who: "s",
       x: {
         en: "The earthquake that struck Bolu and Gerede on 1 February 1944 was the westernmost of the great wartime shocks on the same fault. From the ruptures of 1939–1944, Şengör’s teacher İhsan Ketin concluded in 1948 that northern Anatolia is cut by one great strike-slip fault, whose two sides slide past each other horizontally, with Anatolia moving westward along it. In the review of the fault that Şengör led in 2005, that insight stands at the start of modern research on the North Anatolian Fault.",
-        tr: "1 Şubat 1944’te Bolu ve Gerede’yi sarsan deprem, aynı fay üzerindeki büyük savaş yılları depremlerinin en batıdakiydi. Şengör’ün hocası İhsan Ketin, 1939–1944 kırıklarından yola çıkarak 1948’de Kuzey Anadolu’nun, iki yakası birbirine göre yatay kayan tek bir büyük doğrultu atımlı fayla kesildiği ve Anadolu’nun bu fay boyunca batıya taşındığı sonucuna vardı. Şengör’ün ilk yazarı olduğu 2005 tarihli derlemede bu kavrayış, Kuzey Anadolu Fayı üzerine modern araştırmaların başlangıcında yer alır."
+        tr: "1 Şubat 1944’te Bolu ve Gerede’yi sarsan deprem, aynı fay üzerindeki büyük savaş yılları depremlerinin en batıdakiydi. Şengör’ün hocası İhsan Ketin, 1939–1944 kırıklarından yola çıkarak 1948’de Kuzey Anadolu’nun, iki yakası birbirine göre yatay kayan tek bir büyük doğrultu atımlı fayla kesildiği ve Anadolu’nun bu fay boyunca batıya kaydığı sonucuna vardı. Şengör’ün ilk yazarı olduğu 2005 tarihli derlemede bu kavrayış, Kuzey Anadolu Fayı üzerine modern araştırmaların başlangıcında yer alır."
       },
       src: S_J
     }],
@@ -268,7 +268,7 @@
       who: "o",
       x: {
         en: "Ortaylı traced the tensions that still divide China, Japan and Korea straight back to the war years. In 2017 he wrote that the crisis of the Far East stems entirely from the Second World War.",
-        tr: "Ortaylı, Çin, Japonya ve Kore’yi bugün hâlâ bölen gerginliklerin kökünü doğrudan savaş yıllarında görüyordu. 2017’de Uzak Doğu’daki krizin bütünüyle İkinci Dünya Savaşı’ndan kaynaklandığını yazdı."
+        tr: "Ortaylı, bugün hâlâ Çin’i, Japonya’yı ve Kore’yi birbirinden ayıran gerginliklerin kökünü doğrudan savaş yıllarında görüyordu. 2017’de Uzak Doğu’daki krizin bütünüyle İkinci Dünya Savaşı’ndan kaynaklandığını yazdı."
       },
       src: S_A
     }],

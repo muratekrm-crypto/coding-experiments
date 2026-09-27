@@ -251,9 +251,9 @@
              key: '#ffc48a', rim: '#f09a6a', haze: '#5e4470', far: '#3b2f55', mid2: '#231b38', near: '#110c1d',
              lit: '#72506a', win: '#ffc48a', cloud: '#2a2342', cloudLit: '#ea8d66', wTop: '#4c3760', wBot: '#0a0815',
              moon: '#f0e4d8', stars: 0.55, ground: '#1c1628' },
-    day:   { top: '#2c3b4a', mid: '#4b5e6f', low: '#6d808d', hor: '#8a9aa3', glow: '#dcdfd8',
-             key: '#e8e0cc', rim: '#cfd8dc', haze: '#8595a0', far: '#687985', mid2: '#46545f', near: '#222a33',
-             lit: '#a2aaa9', win: '#e8e0cc', cloud: '#6a7a86', cloudLit: '#ece6d8', wTop: '#5f7481', wBot: '#18242e',
+    day:   { top: '#2a4058', mid: '#3b4a57', low: '#6a8090', hor: '#9aa8aa', glow: '#efe2c0',
+             key: '#f0e2c2', rim: '#dfe4de', haze: '#8d9ca3', far: '#6f7f88', mid2: '#3d4852', near: '#1c2229',
+             lit: '#b8ab8e', win: '#e8e0cc', cloud: '#7d8a93', cloudLit: '#f4ecdc', wTop: '#5d7482', wBot: '#16222c',
              moon: '#f0f0ea', stars: 0, ground: '#3b4540' }
   };
   var MOOD_SKY = { night: 'night', fire: 'red', dawn: 'dawn', day: 'day', snow: 'day', sea: 'day', desert: 'day',
@@ -421,7 +421,47 @@
     }
     return { lobes: lobes, body: body };
   }
+  /* stratus: long tapered luminous streaks, broken, never sausages */
+  function paintStreaks(c, s, o) {
+    var w = o.w, h = o.h, R = rng(o.seed || 5), i, k, n = o.n || 7, T = temp(w, h, s), tg = T.g, M = temp(w, h, s), mg = M.g;
+    var lx = num(o.lx, 0), ly = num(o.ly, -1);
+    mg.fillStyle = '#fff';
+    for (i = 0; i < n; i++) {
+      var L = w * (0.12 + 0.3 * R()), cx = L + R() * (w - 2 * L), cy = h * (0.25 + 0.5 * R()), th = h * (0.03 + 0.09 * R() * R()), sk = (R() - 0.5) * 0.06;
+      mg.beginPath();
+      for (k = 0; k <= 24; k++) {
+        var u = -1 + k / 12, f = Math.pow(Math.max(0, 1 - u * u), 0.9) * (0.7 + 0.6 * fbm(u * 3 + i * 7, (o.seed || 1) + i, 2));
+        var x = cx + u * L, y = cy + u * L * sk - th * f;
+        if (k === 0) mg.moveTo(x, y); else mg.lineTo(x, y);
+      }
+      for (k = 24; k >= 0; k--) {
+        var u2 = -1 + k / 12, f2 = Math.pow(Math.max(0, 1 - u2 * u2), 1.2) * (0.5 + 0.5 * fbm(u2 * 4 + i * 3, (o.seed || 1) + i + 40, 2));
+        mg.lineTo(cx + u2 * L, cy + u2 * L * sk + th * 0.45 * f2);
+      }
+      mg.closePath(); mg.fill();
+    }
+    tg.drawImage(M.c, 0, 0, w, h);
+    tg.globalCompositeOperation = 'source-in'; tg.fillStyle = o.body; tg.fillRect(0, 0, w, h);
+    tg.globalCompositeOperation = 'source-atop';
+    var lg = tg.createLinearGradient(0, ly < 0 ? 0 : h, 0, ly < 0 ? h : 0);
+    lg.addColorStop(0, rgba(o.lit, 0.55)); lg.addColorStop(0.6, rgba(o.lit, 0.05)); lg.addColorStop(1, rgba(o.dark || o.body, 0.3));
+    tg.fillStyle = lg; tg.fillRect(0, 0, w, h);
+    if (o.glowX !== undefined) {
+      tg.fillStyle = rgrad(tg, o.glowX, ly < 0 ? 0 : h, 0, w * 0.45, [0, rgba(o.lit, 0.6), 1, rgba(o.lit, 0)]);
+      tg.fillRect(0, 0, w, h);
+    }
+    var Rm = temp(w, h, s), rg = Rm.g, rw = 1.2;
+    rg.drawImage(M.c, 0, 0, w, h);
+    rg.globalCompositeOperation = 'destination-out'; rg.drawImage(M.c, -lx * rw, -ly * rw, w, h);
+    rg.globalCompositeOperation = 'source-in'; rg.fillStyle = o.rim; rg.fillRect(0, 0, w, h);
+    tg.globalAlpha = num(o.rimA, 0.7); tg.drawImage(Rm.c, 0, 0, w, h); tg.globalAlpha = 1;
+    tg.globalCompositeOperation = 'source-over';
+    try { c.filter = 'blur(' + (o.soft === undefined ? 1.4 : o.soft) + 'px)'; } catch (e) { /* none */ }
+    c.globalAlpha = num(o.alpha, 0.92); c.drawImage(T.c, 0, 0, w, h); c.globalAlpha = 1;
+    try { c.filter = 'none'; } catch (e2) { /* ok */ }
+  }
   function paintCloudMass(c, s, o) {
+    if (o.type === 'stratus') { paintStreaks(c, s, o); return; }
     var w = o.w, h = o.h, R = rng(o.seed || 5), G = cloudLobes(o, R), lobes = G.lobes, i, k, L, T, tg, M, mg, type = o.type || 'cumulus';
     var lx = num(o.lx, 0), ly = num(o.ly, -1), ln = Math.sqrt(lx * lx + ly * ly) || 1;
     lx /= ln; ly /= ln;
@@ -516,9 +556,6 @@
       list.push({ sp: cloudSprite(g, env, key + 'c0', { type: 'ceiling', w: 1760, h: 320, n: 30, seed: o.seed + 1,
         body: mix(P.cloud, '#170908', 0.45), lit: mix(P.cloudLit, P.key, 0.45), rim: P.key, dark: '#080303', lx: 0, ly: 1, res: 0.45, soft: 1.4 }),
         x: XL - 90, y: YT - 30, f: 0.1, v: 2.5 });
-      if (dense > 0.4) list.push({ sp: cloudSprite(g, env, key + 'c1', { type: 'stratus', w: 1100, h: 150, bands: 2, seed: o.seed + 2,
-        body: mix(P.cloud, '#1a0a08', 0.3), lit: P.key, rim: P.key, dark: '#080303', lx: 0, ly: 1, res: 0.45, soft: 1.6 }),
-        x: 100 + R() * 200, y: y0 + 120, f: 0.16, v: 5 });
       C[k] = list;
       return list;
     }
@@ -532,14 +569,14 @@
       }
     } else {
       /* stratus: moonlit, sunlit from below at dawn / dusk, or storm */
-      n = 1 + Math.round(dense * 2.4);
+      n = 1 + Math.round(dense * 1.2);
       var warm = mode === 'dawn' || mode === 'dusk' || mode === 'red';
       for (i = 0; i < n; i++) {
-        w = 900 + R() * 700; h = 110 + R() * 90; y = lerp(y0, y1 - h * 0.7, n > 1 ? i / (n - 1) : 0.4) + (R() - 0.5) * 20;
-        list.push({ sp: cloudSprite(g, env, key + 's' + i, { type: 'stratus', w: w, h: h, bands: 1 + Math.floor(R() * 2), seed: o.seed + 21 + i,
+        w = 1100 + R() * 500; h = 120 + R() * 80; y = lerp(y0, y1 - h * 0.7, n > 1 ? i / (n - 1) : 0.4) + (R() - 0.5) * 20;
+        list.push({ sp: cloudSprite(g, env, key + 's' + i, { type: 'stratus', w: w, h: h, n: 4 + Math.floor(R() * 4), seed: o.seed + 21 + i, glowX: o.glowX !== undefined ? o.glowX - (XL - 100) : undefined,
           body: o.storm ? mix(P.cloud, P.top, 0.3) : mix(P.cloud, P.top, warm ? 0.1 : 0.25), lit: warm ? mix(P.cloudLit, P.glow, 0.3) : P.cloudLit,
           rim: warm ? P.glow : lt(P.rim, 0.25), dark: P.top, haze: null, lx: warm ? lx : lx * 0.4, ly: warm ? 0.8 : -1, res: 0.5, soft: 1.3 }),
-          x: XL - 100 + R() * (FW - w + 200), y: y, f: 0.08 + i * 0.05, v: (R() < 0.5 ? -1 : 1) * (2 + R() * 4) });
+          x: XL - 100, y: y, f: 0.08 + i * 0.05, v: (R() < 0.5 ? -1 : 1) * (2 + R() * 4) });
       }
     }
     C[k] = list;
@@ -2146,20 +2183,25 @@
     var P = o.P, y0 = o.y0, y1 = o.y1, tq = stepT(env), tm = timeOf(env), i, y, k, n, x, w, R;
     g.fillStyle = vgrad(g, y0, y1, [0, o.top || P.wTop, 0.45, mix(o.top || P.wTop, o.bot || P.wBot, 0.6), 1, o.bot || P.wBot]);
     g.fillRect(XL, y0, FW, y1 - y0);
-    /* mirrored skyline in strips */
+    /* mirrored skyline, darkened, broken by horizontal ripple lines */
     if (o.refl && o.refl.sp) {
-      var S = o.refl.sp, sy = o.refl.y, base = o.refl.base, sx = o.refl.x, sh = 4, depth = Math.min(y1 - y0, base - sy);
-      var ga = g.globalAlpha, scl = S.c.width / S.w;
-      for (k = 0; k * sh < depth; k++) {
-        var yy = y0 + k * sh, srcY = base - (k + 1) * sh - sy;
-        if (srcY < 0) break;
-        var off = Math.sin(yy * 0.19 + tq * 2.6) * (1 + k * 0.22) + Math.sin(yy * 0.07 - tq * 1.3) * 2;
-        g.globalAlpha = (o.refl.a || 0.5) * (1 - k * sh / depth) * (k % 3 === 2 ? 0.55 : 1);
-        g.drawImage(S.c, 0, srcY * scl, S.c.width, sh * scl, sx + off, yy, S.w, sh + 0.6);
-      }
+      var S = o.refl.sp, sy = o.refl.y, base = o.refl.base, sx = o.refl.x, ga = g.globalAlpha, scl = S.c.width / S.w, hh = base - sy;
+      g.save();
+      g.beginPath(); g.rect(XL, y0, FW, y1 - y0); g.clip();
+      g.translate(0, y0); g.scale(1, -0.72);
+      g.globalAlpha = o.refl.a || 0.4;
+      g.drawImage(S.c, 0, 0, S.c.width, hh * scl, sx, -hh, S.w, hh);
+      g.restore();
       g.globalAlpha = ga;
-      g.fillStyle = vgrad(g, y0, y1, [0, rgba(o.top || P.wTop, 0.25), 1, rgba(o.bot || P.wBot, 0.75)]);
+      g.fillStyle = vgrad(g, y0, y1, [0, rgba(o.top || P.wTop, 0.1), 0.5, rgba(o.top || P.wTop, 0.35), 1, rgba(o.bot || P.wBot, 0.85)]);
       g.fillRect(XL, y0, FW, y1 - y0);
+      var bc = mix(o.top || P.wTop, o.bot || P.wBot, 0.3);
+      for (k = 0, y = y0 + 3; y < y1; k++) {
+        var gap = 3 + (y - y0) * 0.05;
+        g.fillStyle = rgba(bc, 0.55);
+        g.fillRect(XL, y, FW, 1 + (y - y0) * 0.012);
+        y += gap + h2(k, 3) * 2;
+      }
     }
     /* light columns broken by ripples */
     var L = o.lights || [];

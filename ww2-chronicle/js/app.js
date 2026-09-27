@@ -124,9 +124,10 @@
     ppTitle: ['People', 'Kişiler'],
     ppIntro: ['Leaders, commanders, witnesses and victims: the people who appear most often in these pages.',
       'Liderler, komutanlar, tanıklar ve kurbanlar: bu sayfalarda adı en sık geçen insanlar.'],
-    sideAllied: ['The Allies', 'Müttefikler'],
-    sideAxis: ['The Axis', 'Mihver'],
-    sideNeutral: ['Neutral countries', 'Tarafsız ülkeler'],
+    ppNote: ['Grouped by the state each person served or lived under.', 'Kişiler, hizmet ettikleri ya da yaşadıkları devlete göre gruplanmıştır.'],
+    sideAllied: ['Allied states', 'Müttefik devletler'],
+    sideAxis: ['Axis states', 'Mihver devletleri'],
+    sideNeutral: ['Neutral states', 'Tarafsız devletler'],
     sideTr: ['Türkiye', 'Türkiye'],
     sideOther: ['Others', 'Diğerleri'],
     srcKicker: ['How we know', 'Nereden biliyoruz'],
@@ -324,7 +325,7 @@
     if (r !== undefined) return r;
     r = c.toLowerCase();
     if (r.normalize) { try { r = r.normalize('NFD'); } catch (e) { /* ignore */ } }
-    r = r.replace(/[̀-ͯ]/g, '');
+    r = r.replace(/[\u0300-\u036f]/g, '');
     if (hasOwn.call(FOLD_SPECIAL, r)) r = FOLD_SPECIAL[r];
     foldMemo[c] = r;
     return r;
@@ -616,13 +617,14 @@
     return s + '</ul>';
   }
 
-  function hallHead(id, kicker, title, intro) {
+  function hallHead(id, kicker, title, intro, note) {
     return '<header class="hall-head" data-a="' + id + '-head">' +
       '<span class="fan" aria-hidden="true"></span>' +
       '<p class="kicker">' + esc(kicker) + '</p>' +
       '<h2 class="hall-title" id="' + id + '-h">' + esc(title) + '</h2>' +
       '<span class="rule" aria-hidden="true"></span>' +
       (intro ? '<p class="hall-intro">' + esc(intro) + '</p>' : '') +
+      (note ? '<p class="hall-note">' + esc(note) + '</p>' : '') +
       '</header>';
   }
 
@@ -1061,32 +1063,55 @@
   /* ------------------------------------------------------------------ rendering: glossary, people, sources */
 
   function cmp(a, b) {
-    try { return a.localeCompare(b, lang === 'tr' ? 'tr' : 'en', { sensitivity: 'base', ignorePunctuation: true }); } catch (e) {
+    try { return a.localeCompare(b, lang === 'tr' ? 'tr' : 'en', { sensitivity: 'base', numeric: true }); } catch (e) {
       return a < b ? -1 : a > b ? 1 : 0;
     }
   }
 
-  function initialOf(s) {
-    var mt = /[A-Za-zÀ-ɏ]/.exec(plain(s));
-    if (!mt) return '#';
-    var c = upper(mt[0]);
-    if (lang !== 'tr' || 'ÇĞİÖŞÜ'.indexOf(c) < 0) {
-      if (c.normalize) { try { c = c.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) { /* ignore */ } }
+  /* A headword as it sorts: without *emphasis* marks and without leading quotes, brackets or dashes. */
+  function sortKey(s) {
+    return plain(s).replace(/^[^0-9A-Za-z\u00c0-\u024f]+/, '');
+  }
+
+  var TR_INITIALS = 'ÇĞİÖŞÜ';
+  var INITIAL_FOLD = { 'Ł': 'L', 'Ø': 'O', 'Æ': 'A', 'Œ': 'O', 'Đ': 'D', 'Þ': 'T' };
+
+  /* The index letter of a sort key: "0–9" for digit-led words, "#" for anything else unusual. */
+  function initialOf(key) {
+    var c = String(key || '').charAt(0);
+    if (!c) return '#';
+    if (/[0-9]/.test(c)) return '0–9';
+    c = upper(c);
+    if (lang !== 'tr' || TR_INITIALS.indexOf(c) < 0) {
+      if (c.normalize) { try { c = c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) { /* ignore */ } }
       if (c === 'İ') c = 'I';
+      if (hasOwn.call(INITIAL_FOLD, c)) c = INITIAL_FOLD[c];
     }
-    return c;
+    return /^[A-ZÇĞİÖŞÜ]$/.test(c) ? c : '#';
+  }
+
+  function cmpInitial(a, b) {
+    if (a === b) return 0;
+    if (a === '0–9') return -1;
+    if (b === '0–9') return 1;
+    if (a === '#') return 1;
+    if (b === '#') return -1;
+    return cmp(a, b) || (a < b ? -1 : 1);
   }
 
   function renderGlossary(m) {
     if (!m.glossary.length) return '';
-    var list = m.glossary.map(function (g) { return { k: plain(L(g.k)), raw: L(g.k), x: L(g.x), i: g.i }; })
-      .filter(function (g) { return g.k; });
-    list.sort(function (a, b) { return cmp(a.k, b.k) || (a.i - b.i); });
+    var list = m.glossary.map(function (g) {
+      var raw = L(g.k);
+      var key = sortKey(raw);
+      return { key: key, ini: initialOf(key), raw: raw, x: L(g.x), i: g.i };
+    }).filter(function (g) { return /\S/.test(g.raw); });
+    list.sort(function (a, b) { return cmpInitial(a.ini, b.ini) || cmp(a.key, b.key) || (a.i - b.i); });
     var s = '<section class="hall hall--glossary" id="glossary" data-spy="glossary" aria-labelledby="glossary-h">' +
       hallHead('glossary', t('glKicker'), t('glTitle'), t('glIntro')) + '<div class="gloss">';
     var cur = null;
     for (var i = 0; i < list.length; i++) {
-      var ini = initialOf(list[i].k);
+      var ini = list[i].ini;
       if (ini !== cur) {
         if (cur !== null) s += '</dl></div>';
         s += '<div class="gloss-group"><h3 class="gloss-l">' + esc(ini) + '</h3><dl class="gloss-dl">';
@@ -1103,7 +1128,7 @@
   function renderPeople(m) {
     if (!m.people.length) return '';
     var s = '<section class="hall hall--people" id="people" data-spy="people" aria-labelledby="people-h">' +
-      hallHead('people', t('ppKicker'), t('ppTitle'), t('ppIntro'));
+      hallHead('people', t('ppKicker'), t('ppTitle'), t('ppIntro'), t('ppNote'));
     for (var g = 0; g < SIDES.length; g++) {
       var side = SIDES[g][0];
       var group = m.people.filter(function (p) { return p.side === side; });
