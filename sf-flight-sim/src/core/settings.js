@@ -10,6 +10,7 @@ const DEFAULTS = {
   wind: { speedKt: 8, fromDeg: 280 }, // typical SFO westerlies
   quality: 'high', // 'low' | 'medium' | 'high'
   units: 'imperial', // 'imperial' (kt/ft) | 'metric'
+  lang: 'tr', // UI language: 'tr' | 'en' (aviation abbreviations stay English)
   showHud: true,
   volume: 0.7,
   invertPitch: false,

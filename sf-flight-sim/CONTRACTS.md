@@ -25,7 +25,7 @@ ctx.THREE, ctx.renderer (WebGLRenderer, logarithmicDepthBuffer ON, ACES tone map
 ctx.scene, ctx.camera (PerspectiveCamera near 0.1 far 120000; owned/driven by the camera system)
 ctx.bus       EventBus: on(type, fn) -> unsubscribe, emit(type, payload)
 ctx.settings  { aircraftId, spawnId, timeOfDay(0-24 h), fog(0-1), clouds(0-1), wind{speedKt,fromDeg},
-                quality('low'|'medium'|'high'), units('imperial'|'metric'), showHud, volume, invertPitch, set(key, value) }
+                quality('low'|'medium'|'high'), units('imperial'|'metric'), lang('tr'|'en'), showHud, volume, invertPitch, set(key, value) }
 ctx.world     World (src/core/world.js): terrain, surfaces, obstacles, groundAt(x,z,out), collide(x,y,z,r)
 ctx.aircraft  { id, config, sim, state } — the player aircraft (replaced on aircraft/spawn change)
 ctx.input     { controls, update(dt), bindings, reset(state) }
@@ -88,7 +88,11 @@ createFlightSim({ config, world, bus }) -> sim
   sim.state   (mutated in place, never replaced)
   sim.reset(spawn)          // spawn from src/world/airports/spawns.js
   sim.update(dt, controls)  // variable dt (0..0.1); substeps internally at fixed rate
-createInput(ctx) -> { controls, bindings, update(dt), reset(state) }
+createInput(ctx) -> { controls, bindings, update(dt), reset(state), setAxisOverride(axis, value|null), trigger(action) }
+  // bindings: [{ keys: ['KeyW','ArrowUp'], label: 'Pitch down', group: 'Flight controls' }, ...] (for the help screen)
+  // setAxisOverride('pitch'|'roll'|'yaw'|'throttle'|'brake', -1..1 | null): touch/on-screen controls (UI) drive axes;
+  //   null hands the axis back to keyboard/gamepad.
+  // trigger('gearToggle'|'flapsDown'|'flapsUp'|'parkingBrake'|'lights'): discrete actions from UI buttons.
 ```
 
 `state` fields (SI units unless noted):
@@ -151,6 +155,11 @@ Startup: main.js starts **paused** when the UI system exists (UI shows a start m
 | roads.bin (+ .json) | data | major road polylines (Overture Maps) |
 Loaders for data files live next to their owner (`src/data/*.js` for the data agent) and must be
 documented with JSDoc. Keep each file ≤ 12 MB (it must stay deployable as a static site).
+
+## Dev ports (one per agent, `npx vite --port <port> --strictPort`)
+
+data 5100 (if needed) · flight 5101 · terrain 5102 · atmosphere 5103 · city 5104 · airport 5105 ·
+aircraft-visuals 5106 · ui 5107 · integrator 5173
 
 ## Rules for all agents
 
