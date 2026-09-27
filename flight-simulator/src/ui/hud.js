@@ -71,15 +71,15 @@ export function drawHud(P, x) {
     if (dd % 30 === 0) g.fillText(dd === 0 ? 'N' : dd === 90 ? 'E' : dd === 180 ? 'S' : dd === 270 ? 'W' : String(dd / 10).padStart(2, '0'), x0, 27 * s); }
   g.restore(); g.fillStyle = PANEL; round(cx - 26 * s, 50 * s, 52 * s, 20 * s, 4 * s); g.fill(); g.fillStyle = INK; g.font = mono(13 * s); g.textAlign = 'center'; g.fillText(String(Math.round(((fw % 360) + 360) % 360)).padStart(3, '0') + '°', cx, 60 * s);
   // ---- bottom panel: engine and configuration
-  const px = 18 * s, py = H - 118 * s, pw = 330 * s, ph = 100 * s;
+  const px = 18 * s, py = H - 118 * s, pw = 372 * s, ph = 100 * s;
   g.fillStyle = PANEL; round(px, py, pw, ph, 10 * s); g.fill();
   g.font = font(11 * s, 700); g.textAlign = 'left'; g.fillStyle = DIM; g.fillText((x.spec.name + ' · ' + x.spec.like).toUpperCase(), px + 14 * s, py + 16 * s);
-  bar(px + 14 * s, py + 34 * s, 150 * s, 10 * s, P.throttle, P.burner ? '#ff8a3d' : GREEN, 'THR ' + Math.round(P.throttle * 100) + '%' + (P.burner ? ' AB' : ''), s);
-  bar(px + 14 * s, py + 58 * s, 150 * s, 10 * s, P.rpm, INK, (P.isJet ? 'N1 ' : 'RPM ') + Math.round(P.rpm * 100) + '%', s);
+  bar(px + 14 * s, py + 34 * s, 104 * s, 10 * s, P.throttle, P.burner ? '#ff8a3d' : GREEN, 'THR ' + Math.round(P.throttle * 100) + '%' + (P.burner ? ' AB' : ''), s);
+  bar(px + 14 * s, py + 58 * s, 104 * s, 10 * s, P.rpm, INK, (P.isJet ? 'N1 ' : 'RPM ') + Math.round(P.rpm * 100) + '%', s);
   g.font = mono(12 * s); g.fillStyle = INK;
   const flapsTxt = P.flaps === 0 ? 'UP' : P.flaps < 1 ? '½' : 'FULL';
   const gearTxt = !P.retractable ? 'FIXED' : P.gearT < 0.02 ? 'DOWN' : P.gearT > 0.98 ? 'UP' : 'TRANSIT';
-  const col2 = px + 190 * s;
+  const col2 = px + 222 * s;
   kv('FLAPS', flapsTxt, col2, py + 34 * s, s); kv('GEAR', gearTxt, col2, py + 52 * s, s, gearTxt === 'DOWN' || gearTxt === 'FIXED' ? GREEN : gearTxt === 'TRANSIT' ? AMBER : INK);
   kv('G', P.g.toFixed(1), col2, py + 70 * s, s, Math.abs(P.g) > P.perf.gMax * 0.9 ? RED : INK); kv('AOA', (P.alpha * 180 / Math.PI).toFixed(1) + '°', col2 + 70 * s, py + 70 * s, s, P.stall ? RED : INK);
   kv('ASSIST', P.assist ? 'ON' : 'OFF', px + 14 * s, py + 84 * s, s, P.assist ? GREEN : AMBER); kv('BRK', P.brake > 0 ? 'ON' : P.spoiler > 0 ? 'SPD' : '—', px + 110 * s, py + 84 * s, s, P.brake > 0 || P.spoiler > 0 ? AMBER : INK);

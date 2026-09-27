@@ -226,6 +226,7 @@ export function updateSky(force) {
     const key = (moonUp ? 0 : L.intensity * Math.max(env.sunDir.y, 0.03)) + (zen.r + zen.g + zen.b) * 6;
     renderer.toneMappingExposure = lerp(clamp(7.1 / Math.max(key, 1e-3), 2.2, 22), 4.6, env.night); }
   { const zen = skyRadiance(new THREE.Vector3(0, 1, 0), env.sunDir, env.turbidity, new THREE.Color()).multiplyScalar(3.2);
+    { const l = (zen.r + zen.g + zen.b) / 3; zen.lerp(new THREE.Color(l, l, l), 0.55); }   // multiple scattering greys the sky light inside clouds
     const nightAmb = new THREE.Color(0.0012, 0.0016, 0.0026); zen.lerp(nightAmb, env.night);
     const bot = new THREE.Color(0.1, 0.1, 0.09).multiplyScalar(lerp(0.004, 0.22, env.day)).add(zen.clone().multiplyScalar(0.35));
     const L = csm.lights[0]; updateCloudLighting(L.color, L.intensity, zen, bot, scene.fog.color, scene.fog.near, scene.fog.far); }
