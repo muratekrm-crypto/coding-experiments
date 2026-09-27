@@ -1707,66 +1707,147 @@
     p.closePath();
   }
   LIB._star = starPath;
-  /* side view in metres: nose at +x (x from -len/2 … +len/2), y down */
-  function planeSide(A, o, parts, pts) {
-    var ln = A.len, fr = A.fr, x0 = ln / 2, col = o.col || A.col;
-    /* fuselage profile: radius along length */
-    var top = [], bot = [], N = 14, i;
+  /* side view in metres (a slight three-quarter view from above: the near wing
+     shows its planform below the fuselage, the far wing peeks out behind it).
+     Nose at +x (x from -len/2 … +len/2), y down. */
+  var SIDE = {
+    spitfire: { nose: 'spin', fh: 1.05, nl: 0.24, top: '#4a5236', bot: '#9aa596', fin: 'ell', canopy: 'bubble', cpos: 0.42, cl: 0.13, ch: 0.42, rad: 'wing', tailUp: 0.15 },
+    hurricane: { nose: 'spin', fh: 1.3, nl: 0.2, top: '#4d5236', bot: '#9aa596', fin: 'round', canopy: 'hump', cpos: 0.4, cl: 0.15, ch: 0.5, rad: 'belly', tailUp: 0.2 },
+    bf109: { nose: 'spin', fh: 1.0, nl: 0.2, top: '#4c5446', bot: '#8a9cab', fin: 'angular', canopy: 'angular', cpos: 0.37, cl: 0.15, ch: 0.38, rad: 'wing', tailUp: 0.18 },
+    ju87: { nose: 'spin', fh: 1.35, nl: 0.16, top: '#4a5244', bot: '#8a9cab', fin: 'square', canopy: 'long', cpos: 0.3, cl: 0.3, ch: 0.45, tailUp: 0.1 },
+    he111: { nose: 'glazed', fh: 1.9, nl: 0.13, top: '#4a5244', bot: '#8a9cab', fin: 'round', canopy: 'none', gondola: 1, dorsal: 0.46, tailUp: 0.35 },
+    lancaster: { nose: 'lanc', fh: 2.2, nl: 0.1, top: '#3e4230', bot: '#161616', fin: 'twin', canopy: 'lanc', cpos: 0.16, cl: 0.12, ch: 0.55, turret: 0.55, tailGun: 1, tailUp: 0.25 },
+    b17: { nose: 'b17', fh: 2.3, nl: 0.1, top: '#5a5a3e', bot: '#8a8e8a', fin: 'b17', canopy: 'step', cpos: 0.15, cl: 0.08, ch: 0.45, turret: 0.24, ball: 0.5, tailGun: 1, tailUp: 0.25 },
+    b29: { nose: 'b29', fh: 2.9, nl: 0.1, top: '#a9afb3', bot: '#a9afb3', fin: 'b29', canopy: 'none', blisters: 1, tailGun: 1, tailUp: 0.3 },
+    b25: { nose: 'b25', fh: 1.75, nl: 0.1, top: '#5a5a3e', bot: '#8a8e8a', fin: 'twin2', canopy: 'step', cpos: 0.2, cl: 0.1, ch: 0.4, turret: 0.42, tailUp: 0.2 },
+    zero: { nose: 'radial', fh: 1.15, nl: 0.16, top: '#a3a58e', bot: '#a3a58e', fin: 'round', canopy: 'long', cpos: 0.38, cl: 0.26, ch: 0.42, tailUp: 0.15 },
+    c47: { nose: 'dc3', fh: 2.4, nl: 0.12, top: '#5a5a3e', bot: '#8a8e8a', fin: 'dc3', canopy: 'airliner', tailUp: 0.35, windows: 1, tailWheel: 1 },
+    ju52: { nose: 'radial', fh: 2.3, nl: 0.09, top: '#4c5446', bot: '#8a9cab', fin: 'square', canopy: 'airliner', tailUp: 0.2, windows: 1, corr: 1, fixed: 1 },
+    swordfish: { nose: 'radial', fh: 1.3, nl: 0.13, top: '#56604e', bot: '#b8bcb4', fin: 'round', canopy: 'open', cpos: 0.4, tailUp: 0.15, fixed: 1, bi: 1 },
+    p51: { nose: 'spin', fh: 1.15, nl: 0.22, top: '#a9afb3', bot: '#a9afb3', fin: 'angular', canopy: 'bubble', cpos: 0.42, cl: 0.14, ch: 0.45, rad: 'scoop', tailUp: 0.15 }
+  };
+  function planeSide(A, o, parts, pts, kind) {
+    var D = SIDE[kind] || SIDE.spitfire, ln = A.len, S = A.span / 2, x0 = ln / 2, fh = D.fh;
+    var top = o.col || D.top, bot = o.col || D.bot, dk = mix(top, '#000000', 0.25);
+    var el = 7 * D2R, se = Math.sin(el), glass = '#6f8796', i;
+    /* fuselage half-height profile */
+    function hh(f) {
+      var nl = D.nl, h;
+      if (f < nl) {
+        var k = f / nl;
+        if (D.nose === 'spin') { h = 0.18 + 0.82 * Math.sin(k * PI / 2); }
+        else if (D.nose === 'radial' || D.nose === 'dc3') { h = 0.62 + 0.38 * Math.sin(k * PI / 2); }
+        else { h = 0.5 + 0.5 * Math.sqrt(Math.sin(k * PI / 2)); }
+      } else if (f < 0.55) { h = 1; }
+      else { h = 1 - (f - 0.55) / 0.45 * 0.74; }
+      return h * fh / 2;
+    }
+    function cl(f) { return f < 0.45 ? 0 : -(f - 0.45) / 0.55 * D.tailUp * fh; }
+    var N = 24, tp = [], bt = [], mid = [];
     for (i = 0; i <= N; i++) {
-      var f = i / N, x = x0 - f * ln;
-      var r = f < 0.22 ? (0.5 + 0.5 * Math.sin(f / 0.22 * PI / 2)) : (f < 0.55 ? 1 : 1 - (f - 0.55) / 0.45 * 0.72);
-      if (A.canopy === 'glazed' || A.canopy === 'round' || A.canopy === 'turret') { r = f < 0.12 ? 0.62 + 0.38 * Math.sin(f / 0.12 * PI / 2) : r; }
-      var cy = -(f > 0.55 ? (f - 0.55) / 0.45 * fr * 0.55 : 0);
-      top.push(x, cy - r * fr * (A.corr ? 1.05 : 1)); bot.push(x, cy + r * fr * (A.corr ? 1.0 : 0.92));
+      var f = i / N, x = x0 - f * ln, h = hh(f), c = cl(f);
+      tp.push(x, c - h * (D.corr ? 1 : 0.98)); bt.push(x, c + h); mid.push(x, c + h * 0.12);
     }
-    var fp = NP(), arr = top.slice();
-    for (i = bot.length - 2; i >= 0; i -= 2) { arr.push(bot[i], bot[i + 1]); }
-    smooth(fp, arr); parts.push({ p: fp, c: col, s: fr * 0.7 });
-    /* wing root (airfoil, edge-on) */
-    var wx = x0 - A.pos * ln, wy = fr * (A.wingY - 0.5) * 1.6;
-    var wp = NP(); smooth(wp, [wx, wy, wx - A.root * 0.3, wy - A.root * 0.09, wx - A.root, wy + A.root * 0.01, wx - A.root * 0.35, wy + A.root * 0.05]);
-    parts.push({ p: wp, c: mix(col, '#000000', 0.15), s: 0.1 });
-    if (A.bi) { var up = NP(); smooth(up, [wx + 0.2, -fr * 2.2, wx - A.root * 0.3, -fr * 2.2 - 0.18, wx - A.root, -fr * 2.2, wx - A.root * 0.3, -fr * 2.2 + 0.1]); parts.push({ p: up, c: col, s: 0.1 });
-      var st = NP(); limb(st, wx - 0.3, -fr * 2.1, 0.05, wx - 0.4, wy, 0.05); limb(st, wx - A.root + 0.4, -fr * 2.1, 0.05, wx - A.root + 0.3, wy, 0.05); parts.push({ p: st, c: col, s: 0.02 }); }
-    /* engines on the wing (side view) */
-    for (i = 0; i < A.eng.length; i++) {
-      if (A.eng[i] === 0) { continue; }
-      var ex = wx + 0.9 - i * 0.25, ey = wy + fr * 0.15 - i * 0.12;
-      var np2 = NP(); limb(np2, ex, ey, fr * 0.42, ex - A.root * 0.85, ey + fr * 0.1, fr * 0.2); parts.push({ p: np2, c: mix(col, '#000000', 0.1 + i * 0.12), s: fr * 0.3 });
-      pts.props.push([ex + 0.15, ey, A.prop * 0.5]);
+    function outline(a, b) { var arr = a.slice(); for (var k = b.length - 2; k >= 0; k -= 2) { arr.push(b[k], b[k + 1]); } return arr; }
+    /* wing geometry */
+    var xr = x0 - A.pos * ln, wy = fh * (A.wingY - 0.5) * 0.95;
+    var cr = A.root, ct = A.tip, sw = cr * 0.18;
+    function chord(sv) { return A.ell > 0.5 ? cr * Math.sqrt(Math.max(0, 1 - sv * sv)) : cr + (ct - cr) * sv; }
+    function lex(sv) { return A.ell > 0.5 ? (xr - cr * 0.25) + chord(sv) * 0.25 : xr - sw * sv; }
+    function zz(sv) {
+      if (A.gull) { return sv < 0.3 ? -Math.tan(15 * D2R) * sv * S : -Math.tan(15 * D2R) * 0.3 * S + Math.tan(9 * D2R) * (sv - 0.3) * S; }
+      return Math.tan(A.dih * D2R) * sv * S;
     }
-    if (A.eng[0] === 0) { pts.props.push([x0 + 0.1, 0, A.prop * 0.5]); }
-    /* canopy */
-    var cp = NP(), cx = x0 - A.cpos * ln;
-    if (A.canopy === 'bubble' || A.canopy === 'hump' || A.canopy === 'angular' || A.canopy === 'long' || A.canopy === 'open') {
-      var cl = A.canopy === 'long' ? ln * 0.22 : ln * 0.13, ch = fr * (A.canopy === 'hump' ? 0.8 : 0.62);
-      if (A.canopy === 'angular') { poly(cp, [cx, -fr * 0.85, cx - cl * 0.3, -fr - ch, cx - cl, -fr - ch * 0.9, cx - cl * 1.1, -fr * 0.8]); }
-      else if (A.canopy !== 'open') { smooth(cp, [cx + cl * 0.1, -fr * 0.8, cx - cl * 0.3, -fr - ch, cx - cl * 0.8, -fr - ch * 0.8, cx - cl * 1.15, -fr * 0.75]); }
-      if (A.canopy !== 'open') { parts.push({ p: cp, c: '#6d8494', s: 0.12 }); pts.glass = [cx - cl * 0.4, -fr - ch * 0.7]; }
-    } else if (A.canopy === 'glazed' || A.canopy === 'round' || A.canopy === 'turret') {
-      smooth(cp, [x0 + 0.1, -fr * 0.1, x0 - 0.5, -fr * 0.75, x0 - 1.6, -fr * 0.55, x0 - 1.3, fr * 0.4, x0 - 0.2, fr * 0.45]);
-      parts.push({ p: cp, c: '#6d8494', s: 0.2 }); pts.glass = [x0 - 0.6, -fr * 0.3];
-      if (A.canopy !== 'round') { var ck = NP(); smooth(ck, [x0 - ln * 0.16, -fr * 0.9, x0 - ln * 0.2, -fr * 1.35, x0 - ln * 0.26, -fr * 1.3, x0 - ln * 0.28, -fr * 0.9]); parts.push({ p: ck, c: '#6d8494', s: 0.15 }); }
-    } else if (A.canopy === 'airliner') {
-      var ap = NP(); smooth(ap, [x0 - 0.8, -fr * 0.4, x0 - 1.3, -fr * 0.75, x0 - 2.0, -fr * 0.72, x0 - 1.9, -fr * 0.35]); parts.push({ p: ap, c: '#6d8494', s: 0.1 });
+    function wingPoly(sgn, y0, scale) {
+      var arr = [], n = 12, k, sv;
+      for (k = 0; k <= n; k++) { sv = Math.min(0.995, k / n); arr.push(lex(sv), y0 - zz(sv) + sgn * sv * S * se * scale); }
+      for (k = n; k >= 0; k--) { sv = Math.min(0.995, k / n); var tipR = A.ell > 0.1 && A.ell <= 0.5 && k === n ? 0.3 : 0; arr.push(lex(sv) - chord(sv) + tipR, y0 - zz(sv) + sgn * sv * S * se * scale); }
+      var p = NP(); smooth(p, arr); return p;
     }
-    if (A.windows) { var wn = NP(); for (i = 0; i < 7; i++) { rect(wn, x0 - ln * 0.28 - i * ln * 0.055, -fr * 0.45, ln * 0.02, fr * 0.3); } parts.push({ p: wn, fill: 'rgba(0,0,0,0.35)', norim: true }); pts.windows = 1; }
-    /* tail: fin + tailplane */
-    var tx = -ln / 2, ty = -fr * 0.55;
-    var fn = NP();
-    if (A.twin) { poly(fn, [tx + A.finC * 0.9, ty - fr * 0.2, tx + A.finC * 0.5, ty - A.fin, tx - 0.1, ty - A.fin * 0.95, tx + 0.1, ty + A.fin * 0.35, tx + A.finC * 0.9, ty + A.fin * 0.3]); }
-    else if (A.fillet) { poly(fn, [tx + A.finC * 1.6, ty - fr * 0.4, tx + A.finC * 0.6, ty - A.fin * 0.7, tx + A.finC * 0.25, ty - A.fin, tx - 0.15, ty - A.fin * 0.95, tx, ty - fr * 0.1]); }
-    else { smooth(fn, [tx + A.finC, ty - fr * 0.3, tx + A.finC * 0.45, ty - A.fin * 0.95, tx - 0.05, ty - A.fin, tx - 0.25, ty - A.fin * 0.5, tx, ty]); }
-    parts.push({ p: fn, c: col, s: 0.15 });
-    var tpp = NP(); smooth(tpp, [tx + A.tpC, ty + fr * 0.1, tx + A.tpC * 0.4, ty - 0.08, tx - 0.2, ty + fr * 0.05, tx + A.tpC * 0.4, ty + fr * 0.2]);
-    parts.push({ p: tpp, c: mix(col, '#000000', 0.1), s: 0.05 });
-    /* gear */
-    if (A.spats) { var sp = NP(); limb(sp, wx - A.root * 0.3, wy + 0.1, 0.18, wx - A.root * 0.28, wy + 1.6, 0.26); parts.push({ p: sp, c: col, s: 0.1 }); }
-    if (A.fixed) { var gp = NP(); limb(gp, wx - A.root * 0.3, wy + 0.1, 0.07, wx - A.root * 0.25, wy + 1.3, 0.07); ell(gp, wx - A.root * 0.25, wy + 1.35, 0.42, 0.42, 0); parts.push({ p: gp, c: '#222222', s: 0.1 }); }
-    if (A.scoop) { var sc = NP(); smooth(sc, [x0 - ln * 0.42, fr * 0.8, x0 - ln * 0.5, fr * 1.3, x0 - ln * 0.62, fr * 1.2, x0 - ln * 0.66, fr * 0.8]); parts.push({ p: sc, c: col, s: 0.1 }); }
-    if (o.marks !== false && A.marks) { markParts(parts, A.marks, x0 - ln * 0.62, -fr * 0.05, fr * 0.55); }
-    pts.nose = [x0, 0]; pts.tail = [-ln / 2, -fr * 0.5];
-    pts.exh = [x0 - ln * 0.2, -fr * 0.2];
+    function wingAt(sv, sgn, y0) { return [lex(sv) - chord(sv) * 0.3, y0 - zz(sv) + sgn * sv * S * se]; }
+    function nacelle(sgn, e, y0, far) {
+      var sv = e / S, cx = lex(sv), cy = y0 - zz(sv) + sgn * sv * S * se, r = Math.max(0.42, fh * 0.2);
+      var np2 = NP(); limb(np2, cx + 1.2, cy + r * 0.15, r, cx - chord(sv) * 0.8, cy + r * 0.25, r * 0.45);
+      parts.push({ p: np2, c: far ? mix(top, '#000000', 0.25) : top, s: r * 0.6 });
+      pts.props.push([cx + 1.35, cy + r * 0.15, A.prop * 0.5, 0]);
+    }
+    var twin = D.fin === 'twin' || D.fin === 'twin2';
+    var tx = -ln / 2, ty = cl(1);
+    /* far wing + far engines + far tailplane (behind) */
+    parts.push({ p: wingPoly(-1, wy, 0.8), c: mix(top, '#000000', 0.3), s: 0.3 });
+    for (i = 0; i < A.eng.length; i++) { if (A.eng[i] > 0) { nacelle(-1, A.eng[i], wy, true); } }
+    if (A.bi) { var ub = NP(); poly(ub, [xr + 0.3, -fh * 1.35, xr + 0.3, -fh * 1.35 - S * se * 0.8, xr + 0.3 - cr, -fh * 1.35 - S * se * 0.8, xr + 0.3 - cr, -fh * 1.35]); parts.push({ p: ub, c: mix(top, '#000000', 0.3), s: 0.2 }); }
+    var tS = A.tp / 2, tpc = A.tpC;
+    var ftp = NP(); poly(ftp, [tx + tpc * 1.1, ty, tx + tpc * 0.8, ty - tS * se * 0.8, tx + 0.1, ty - tS * se * 0.8, tx - 0.1, ty]); parts.push({ p: ftp, c: mix(top, '#000000', 0.3), s: 0.1 });
+    if (twin) { var ff = NP(); var fy = ty - tS * se * 0.8; if (D.fin === 'twin') { ell(ff, tx + tpc * 0.35, fy - A.fin * 0.25, tpc * 0.55, A.fin * 0.55, 0); } else { poly(ff, [tx + tpc * 0.8, fy, tx + tpc * 0.5, fy - A.fin * 0.8, tx - 0.1, fy - A.fin * 0.8, tx - 0.15, fy + A.fin * 0.2, tx + tpc * 0.7, fy + A.fin * 0.2]); } parts.push({ p: ff, c: mix(top, '#000000', 0.2), s: 0.15 }); }
+    /* fin (single) */
+    if (!twin) {
+      var fn = NP(), fH = A.fin * 1.05, fC = A.finC;
+      switch (D.fin) {
+        case 'ell': p0(fn, [tx + fC * 0.95, ty - fh * 0.12, tx + fC * 0.55, ty - fH * 0.8, tx + fC * 0.1, ty - fH, tx - 0.35, ty - fH * 0.6, tx - 0.3, ty + fh * 0.05]); break;
+        case 'angular': poly(fn, [tx + fC * 1.0, ty - fh * 0.1, tx + fC * 0.45, ty - fH * 0.95, tx - 0.05, ty - fH, tx - 0.25, ty - fH * 0.3, tx - 0.2, ty + fh * 0.05]); break;
+        case 'square': poly(fn, [tx + fC * 0.9, ty - fh * 0.1, tx + fC * 0.55, ty - fH, tx - 0.15, ty - fH, tx - 0.3, ty - fH * 0.2, tx - 0.2, ty + fh * 0.05]); break;
+        case 'b17': poly(fn, [tx + fC * 1.9, ty - fh * 0.3, tx + fC * 0.9, ty - fH * 0.55, tx + fC * 0.45, ty - fH, tx - 0.1, ty - fH * 0.98, tx - 0.35, ty - fH * 0.4, tx - 0.25, ty + fh * 0.05]); break;
+        case 'b29': poly(fn, [tx + fC * 1.2, ty - fh * 0.2, tx + fC * 0.5, ty - fH * 0.95, tx + fC * 0.2, ty - fH * 1.05, tx - 0.2, ty - fH * 0.95, tx - 0.4, ty - fH * 0.3, tx - 0.2, ty + fh * 0.05]); break;
+        case 'dc3': p0(fn, [tx + fC * 1.6, ty - fh * 0.3, tx + fC * 0.7, ty - fH * 0.6, tx + fC * 0.3, ty - fH, tx - 0.2, ty - fH * 0.95, tx - 0.4, ty - fH * 0.3, tx - 0.2, ty + fh * 0.05]); break;
+        default: p0(fn, [tx + fC * 0.95, ty - fh * 0.12, tx + fC * 0.5, ty - fH * 0.9, tx + fC * 0.05, ty - fH, tx - 0.3, ty - fH * 0.7, tx - 0.35, ty - fH * 0.1, tx - 0.2, ty + fh * 0.05]);
+      }
+      parts.push({ p: fn, c: top, s: 0.2 });
+    }
+    function p0(p, arr) { smooth(p, arr); }
+    /* fuselage + belly colour */
+    var fp = NP(); smooth(fp, outline(tp, bt)); parts.push({ p: fp, c: top, s: fh * 0.35 });
+    if (bot !== top) { var bp = NP(); smooth(bp, outline(mid, bt)); parts.push({ p: bp, c: bot, s: fh * 0.2 }); }
+    if (D.corr) { var cr2 = NP(); for (i = 0; i < 26; i++) { var cx2 = x0 - ln * 0.12 - i * ln * 0.032; cr2.moveTo(cx2, cl((x0 - cx2) / ln) - hh((x0 - cx2) / ln) * 0.9); cr2.lineTo(cx2, cl((x0 - cx2) / ln) + hh((x0 - cx2) / ln) * 0.9); } parts.push({ p: cr2, c: dk, stroke: 0.035, norim: true }); }
+    /* glazing, cockpits and turrets */
+    function glassPart(arr, sm) { var gp = NP(); if (sm) { smooth(gp, arr); } else { poly(gp, arr); } parts.push({ p: gp, c: glass, s: 0.15 }); return gp; }
+    var nh = hh(0.04);
+    if (D.nose === 'glazed') { glassPart([x0 + 0.05, 0, x0 - 0.4, -fh * 0.42, x0 - ln * 0.13, -fh * 0.5, x0 - ln * 0.13, fh * 0.1, x0 - 0.6, fh * 0.42], true); pts.glass = [x0 - 0.8, -fh * 0.2]; }
+    if (D.nose === 'b17' || D.nose === 'b25') { glassPart([x0 + 0.05, 0, x0 - 0.2, -nh * 0.9, x0 - ln * 0.08, -hh(0.08) * 0.95, x0 - ln * 0.08, hh(0.08) * 0.6, x0 - 0.3, nh * 0.8], true); }
+    if (D.nose === 'b29') { glassPart([x0 + 0.05, 0, x0 - 0.3, -nh * 0.95, x0 - ln * 0.07, -hh(0.07), x0 - ln * 0.075, -hh(0.07) * 0.1, x0 - 0.4, nh * 0.5], true); pts.glass = [x0 - 0.9, -fh * 0.3]; }
+    if (D.nose === 'lanc') { glassPart([x0 + 0.2, -fh * 0.05, x0 - 0.3, -fh * 0.5, x0 - 1.2, -fh * 0.45, x0 - 1.1, fh * 0.05], true); glassPart([x0 - 0.2, fh * 0.25, x0 - 0.5, fh * 0.6, x0 - 1.4, fh * 0.55, x0 - 1.3, fh * 0.2], true); }
+    if (D.nose === 'dc3') { glassPart([x0 - 0.7, -fh * 0.25, x0 - 1.2, -fh * 0.42, x0 - 1.9, -fh * 0.42, x0 - 1.85, -fh * 0.2], false); }
+    if (D.canopy === 'bubble' || D.canopy === 'hump' || D.canopy === 'long' || D.canopy === 'angular' || D.canopy === 'step' || D.canopy === 'lanc') {
+      var cx = x0 - D.cpos * ln, cln = D.cl * ln, cH = D.ch, cy = cl(D.cpos) - hh(D.cpos) * 0.9;
+      if (D.canopy === 'angular') { glassPart([cx + cln * 0.15, cy + 0.08, cx - cln * 0.2, cy - cH, cx - cln * 0.95, cy - cH * 0.92, cx - cln * 1.05, cy + 0.08], false); }
+      else if (D.canopy === 'step') { glassPart([cx + cln * 0.3, cy + 0.15, cx - cln * 0.15, cy - cH, cx - cln * 1.1, cy - cH * 0.9, cx - cln * 1.2, cy + 0.1], true); }
+      else { glassPart([cx + cln * 0.18, cy + 0.08, cx - cln * 0.25, cy - cH, cx - cln * 0.75, cy - cH * 0.95, cx - cln * 1.2, cy + 0.02], true); }
+      if (D.canopy === 'long' || D.canopy === 'angular') { var fr2 = NP(); for (i = 1; i < 4; i++) { var fx = cx - cln * i / 4; fr2.moveTo(fx, cy + 0.05); fr2.lineTo(fx, cy - cH * 0.95); } parts.push({ p: fr2, c: dk, stroke: 0.05, norim: true }); }
+      pts.glass = [cx - cln * 0.4, cy - cH * 0.7];
+    }
+    if (D.turret) { var tux = x0 - D.turret * ln, tuy = cl(D.turret) - hh(D.turret); glassPart([tux + 0.7, tuy + 0.1, tux + 0.4, tuy - 0.5, tux - 0.4, tuy - 0.5, tux - 0.7, tuy + 0.1], true); }
+    if (D.tailGun) { glassPart([tx + 0.9, ty - 0.35, tx - 0.25, ty - 0.2, tx - 0.35, ty + 0.2, tx + 0.8, ty + 0.35], true); }
+    if (D.ball) { var bx = x0 - D.ball * ln, by = cl(D.ball) + hh(D.ball); var bb = NP(); ell(bb, bx, by + 0.25, 0.55, 0.5, 0); parts.push({ p: bb, c: '#3a3a36', s: 0.2 }); }
+    if (D.gondola) { var gd = NP(); smooth(gd, [x0 - ln * 0.24, fh * 0.45, x0 - ln * 0.28, fh * 0.75, x0 - ln * 0.42, fh * 0.7, x0 - ln * 0.46, fh * 0.45]); parts.push({ p: gd, c: bot, s: 0.2 }); }
+    if (D.dorsal) { glassPart([x0 - D.dorsal * ln + 0.5, -fh * 0.45, x0 - D.dorsal * ln, -fh * 0.72, x0 - D.dorsal * ln - 0.9, -fh * 0.5], true); }
+    if (D.blisters) { glassPart([x0 - ln * 0.62, -fh * 0.1, x0 - ln * 0.64, -fh * 0.3, x0 - ln * 0.67, -fh * 0.1, x0 - ln * 0.64, fh * 0.05], true); }
+    if (D.windows) { var wn = NP(); for (i = 0; i < 7; i++) { var wx = x0 - ln * 0.24 - i * ln * 0.052; ell(wn, wx, -fh * 0.12, ln * 0.009, fh * 0.1, 0); } parts.push({ p: wn, fill: 'rgba(0,0,0,0.4)', norim: true }); pts.windows = 1; }
+    if (D.canopy === 'open') { var oc = NP(); ell(oc, x0 - 0.38 * ln, -fh * 0.5, 0.3, 0.14, 0); ell(oc, x0 - 0.5 * ln, -fh * 0.48, 0.3, 0.14, 0); parts.push({ p: oc, fill: 'rgba(0,0,0,0.6)', norim: true }); }
+    /* exhaust stubs on inline noses */
+    if (D.nose === 'spin' && ln < 12) { var ex = NP(); for (i = 0; i < 6; i++) { rect(ex, x0 - ln * 0.08 - i * ln * 0.022, -fh * 0.18, ln * 0.012, fh * 0.07); } parts.push({ p: ex, fill: 'rgba(0,0,0,0.5)', norim: true }); pts.exh = [x0 - ln * 0.12, -fh * 0.15]; }
+    if (A.marks && o.marks !== false) { markParts(parts, A.marks, x0 - ln * (twin ? 0.6 : 0.64), cl(0.64) - fh * 0.02, Math.min(fh * 0.34, 1.0)); }
+    /* spinner / nose engine */
+    if (A.eng[0] === 0) { var sp = NP(); if (D.nose === 'spin') { ell(sp, x0 + 0.08, 0, 0.32, hh(0.02) + 0.05, 0); } else { ell(sp, x0 + 0.02, 0, 0.14, nh * 0.95, 0); } parts.push({ p: sp, c: dk, s: 0.1 }); pts.props.push([x0 + 0.12, 0, A.prop * 0.5, 0]); }
+    /* near tailplane (in front) and near twin fin */
+    var ntp = NP(); poly(ntp, [tx + tpc * 1.1, ty + fh * 0.05, tx + tpc * 0.8, ty + tS * se + fh * 0.05, tx + 0.1, ty + tS * se + fh * 0.05, tx - 0.15, ty + fh * 0.05]); parts.push({ p: ntp, c: top, s: 0.15 });
+    if (twin) { var nf = NP(), nfy = ty + tS * se; if (D.fin === 'twin') { ell(nf, tx + tpc * 0.35, nfy - A.fin * 0.2, tpc * 0.6, A.fin * 0.62, 0); } else { poly(nf, [tx + tpc * 0.85, nfy + 0.1, tx + tpc * 0.5, nfy - A.fin * 0.85, tx - 0.15, nfy - A.fin * 0.85, tx - 0.2, nfy + A.fin * 0.25, tx + tpc * 0.75, nfy + A.fin * 0.25]); } parts.push({ p: nf, c: top, s: 0.2 }); }
+    /* near wing (in front) with radiators and engines */
+    parts.push({ p: wingPoly(1, wy, 1), c: top, s: 0.35 });
+    if (A.gull) { var kk = wingAt(0.3, 1, wy); var spt = NP(); limb(spt, kk[0] + 0.4, kk[1] + 0.2, 0.2, kk[0] + 0.5, kk[1] + 1.25, 0.3); ell(spt, kk[0] + 0.5, kk[1] + 1.35, 0.55, 0.32, 0); parts.push({ p: spt, c: top, s: 0.15 }); }
+    if (D.fixed) { var gk = wingAt(D.bi ? 0.12 : 0.2, 1, wy); var gp2 = NP(); limb(gp2, gk[0] + 0.5, gk[1], 0.07, gk[0] + 0.7, gk[1] + fh * 0.9, 0.07); ell(gp2, gk[0] + 0.7, gk[1] + fh * 0.95, 0.42, 0.42, 0); parts.push({ p: gp2, c: '#252523', s: 0.12 }); }
+    if (D.tailWheel) { var tw = NP(); ell(tw, tx + 1.2, ty + fh * 0.62, 0.22, 0.22, 0); parts.push({ p: tw, c: '#252523', s: 0.08 }); }
+    if (D.rad === 'wing') { var rk = wingAt(0.28, 1, wy); var rd = NP(); rrect(rd, rk[0] - 0.2, rk[1] + 0.05, 1.1, 0.28, 0.1); parts.push({ p: rd, c: bot, s: 0.08 }); }
+    if (D.rad === 'belly') { var rb = NP(); smooth(rb, [xr - cr * 0.2, fh * 0.45, xr - cr * 0.4, fh * 0.72, xr - cr * 0.9, fh * 0.68, xr - cr * 1.05, fh * 0.45]); parts.push({ p: rb, c: bot, s: 0.1 }); }
+    if (D.rad === 'scoop') { var sc = NP(); smooth(sc, [x0 - ln * 0.44, fh * 0.45, x0 - ln * 0.5, fh * 0.85, x0 - ln * 0.64, fh * 0.8, x0 - ln * 0.7, fh * 0.45]); parts.push({ p: sc, c: bot, s: 0.1 }); }
+    for (i = 0; i < A.eng.length; i++) { if (A.eng[i] > 0) { nacelle(1, A.eng[i], wy, false); } }
+    if (A.bi) {
+      var uy = -fh * 1.35, un = NP(); poly(un, [xr + 0.3, uy, xr + 0.3, uy + S * se * 0.95, xr + 0.3 - cr, uy + S * se * 0.95, xr + 0.3 - cr, uy]); parts.push({ p: un, c: top, s: 0.2 });
+      var st = NP(); limb(st, xr - 0.2, uy + 0.1, 0.05, xr - 0.2, -fh * 0.4, 0.05); limb(st, xr - cr + 0.6, uy + 0.1, 0.05, xr - cr + 0.6, -fh * 0.4, 0.05);
+      var sv6 = 0.62; limb(st, lex(sv6) - 0.3, uy + sv6 * S * se * 0.95, 0.05, lex(sv6) - 0.3, wy - zz(sv6) + sv6 * S * se, 0.05); limb(st, lex(sv6) - cr + 0.5, uy + sv6 * S * se * 0.95, 0.05, lex(sv6) - cr + 0.5, wy - zz(sv6) + sv6 * S * se, 0.05);
+      parts.push({ p: st, c: dk, s: 0.03 });
+    }
+    pts.nose = [x0, 0]; pts.tail = [tx, ty];
+    if (!pts.exh) { pts.exh = [x0 - ln * 0.2, -fh * 0.2]; }
   }
   /* plan view in metres: nose toward +x, span along y (from below) */
   function planePlan(A, o, parts, pts) {
@@ -1846,7 +1927,7 @@
     var A = AC[kind] || AC.spitfire, parts = [], pts = { props: [] };
     if (view === 'plan') { planePlan(A, o, parts, pts); }
     else if (view === 'front') { planeFront(A, o, parts, pts); }
-    else { planeSide(A, o, parts, pts); }
+    else { planeSide(A, o, parts, pts, kind); }
     return { parts: parts, pts: pts, A: A };
   }
   LIB.plane = function (g, x, y, span, o) {
@@ -1886,7 +1967,7 @@
         g.beginPath();
         if (pr[i][3] === 2) { g.arc(X, Y, rr, 0, TAU); }
         else if (pr[i][3] === 1) { g.ellipse(X, Y, rr * 0.12, rr, rot, 0, TAU); }
-        else { g.ellipse(X, Y, rr * 0.1, rr, rot, 0, TAU); }
+        else { g.ellipse(X, Y, rr * 0.2, rr, rot, 0, TAU); }
         g.fill();
       }
       g.restore();

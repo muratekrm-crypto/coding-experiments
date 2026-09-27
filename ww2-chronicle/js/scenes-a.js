@@ -222,6 +222,16 @@
     g.drawImage(sp.c, x - r, y - r, r * 2, r * 2);
     g.globalAlpha = 1;
   }
+  /* dev profiler: window.__SA_PROF = {} → per-section raster times */
+  var PF_T = 0;
+  function pf(g, name) {
+    var P = window.__SA_PROF;
+    if (!P) return;
+    try { g.getImageData(0, 0, 1, 1); } catch (e) { /* ignore */ }
+    var n = performance.now();
+    if (name && PF_T) P[name] = (P[name] || 0) + (n - PF_T);
+    PF_T = n;
+  }
   function stepT(env) { var tq = num(env && env.tq, NaN); return tq === tq ? tq : Math.floor(num(env && env.time, 0) * 12) / 12; }
   function timeOf(env) { return num(env && env.time, 0); }
   function durOf(env) { return Math.max(0.5, num(env && env.dur, 8)); }
@@ -251,7 +261,7 @@
              key: '#ffc48a', rim: '#f09a6a', haze: '#5e4470', far: '#3b2f55', mid2: '#231b38', near: '#110c1d',
              lit: '#72506a', win: '#ffc48a', cloud: '#2a2342', cloudLit: '#ea8d66', wTop: '#4c3760', wBot: '#0a0815',
              moon: '#f0e4d8', stars: 0.55, ground: '#1c1628' },
-    day:   { top: '#2a4058', mid: '#3b4a57', low: '#6a8090', hor: '#9aa8aa', glow: '#efe2c0',
+    day:   { top: '#233f5e', mid: '#3a5872', low: '#7890a0', hor: '#b3bab2', glow: '#f3e4c0',
              key: '#f0e2c2', rim: '#dfe4de', haze: '#8d9ca3', far: '#6f7f88', mid2: '#3d4852', near: '#1c2229',
              lit: '#b8ab8e', win: '#e8e0cc', cloud: '#7d8a93', cloudLit: '#f4ecdc', wTop: '#5d7482', wBot: '#16222c',
              moon: '#f0f0ea', stars: 0, ground: '#3b4540' }
@@ -1225,14 +1235,16 @@
       R_(c, u, 80, -36, 5.4, 23.2); O_(c, u, 82.7, -35.8, 4.2, 10.2); R_(c, u, 82.5, -49, 0.4, 3);
       R_(c, u, 60.5, -40, 4, 27.2); O_(c, u, 62.5, -39.8, 2.8, 7); R_(c, u, 76, -41, 4, 28.2); O_(c, u, 78, -40.8, 3, 7.6);
     },
+    upK: 0.45,
     det: function (c, u, L) {
-      var x, brick = mix(L.body, '#7a2a24', 0.4);
-      c.fillStyle = rgba(brick, 0.55); c.fillRect(-104 * u, -16 * u, 208 * u, 16 * u);
+      var x, brick = mix(L.body, '#6e1e1a', 0.6);
+      c.fillStyle = rgba(brick, 0.9); c.fillRect(-104 * u, -16 * u, 208 * u, 16 * u);
       c.fillRect(16 * u, -84 * u, 12 * u, 71 * u);
+      c.fillStyle = vgrad(c, -16 * u, 0, [0, rgba(L.lit, 0.22), 0.3, rgba(L.lit, 0), 1, rgba('#000000', 0.25)]); c.fillRect(-104 * u, -16 * u, 208 * u, 16 * u);
       litSide(c, u, L, 16, -84, 12, 71, 0.35);
       c.fillStyle = rgba(L.lit, 0.35); for (x = -104; x < 104; x += 26) c.fillRect(x * u, -12 * u, 0.5 * u, 12 * u);
       /* clock */
-      c.beginPath(); C_(c, u, 22, -45, 3); c.fillStyle = rgba(L.lights >= 1 ? '#f4e2b0' : mix(L.body, L.lit, 0.5), 0.9); c.fill();
+      c.beginPath(); C_(c, u, 22, -45, 2.4); c.fillStyle = rgba(L.lights >= 1 ? '#e8d49a' : mix(L.body, L.lit, 0.5), 0.75); c.fill();
       /* white bell tower */
       c.fillStyle = rgba(mix(L.lit, '#e8e0cc', 0.4), 0.28 + L.sideA * 0.3); c.fillRect(-44 * u, -72 * u, 12 * u, 60 * u);
       cylShade(c, u, L, -44, -72, 12, 60, 0.8);
@@ -1786,7 +1798,7 @@
     try { D.det(c, u, L, d); } catch (e) { LAST_ERR = e; }
     var bx0 = D.bb[0] * u, bx1 = D.bb[1] * u, top = D.bb[2] * u;
     if (L.upA > 0) {
-      c.fillStyle = vgrad(c, top * 0.55, 0, [0, rgba(L.upC, 0), 1, rgba(L.upC, L.upA)]);
+      c.fillStyle = vgrad(c, top * 0.55, 0, [0, rgba(L.upC, 0), 1, rgba(L.upC, L.upA * (D.upK || 1))]);
       c.fillRect(bx0, top, bx1 - bx0, -top + 2);
     }
     if (L.topA > 0) {
@@ -2115,7 +2127,7 @@
       r = lerp(o.w0, o.w1, Math.pow(f, 0.7)) * (0.75 + 0.5 * hash(sd * 7 + i)) / 2;
       py = y - f * h - r * 0.3;
       px = x + wind * h * 0.8 * Math.pow(f, 1.7) + Math.sin(tm * 0.45 + i * 1.9) * r * 0.16 + (hash(sd * 3 + i) - 0.5) * lerp(o.w0, o.w1, f) * 0.45;
-      a = A * sstep(0, 0.08, f) * (1 - sstep(0.62, 1, f));
+      a = A * sstep(0, 0.14, f) * (1 - sstep(0.62, 1, f));
       if (a <= 0.01) continue;
       sp = set[(i + sd) % set.length];
       g.globalAlpha = a * 0.92; g.drawImage(sp.d, px - r * 1.1, py - r, r * 2.2, r * 2);
@@ -2138,13 +2150,13 @@
 
   /* fireworks: bursts of falling stars (VE / liberation nights) */
   var FW_COL = ['#ffd27a', '#ff6a5a', '#a8d4ff', '#f4f0e0', '#c8f08a', '#ffb0d0'];
-  function fireworks(g, env, n, x0, x1, y0, y1) {
+  function fireworks(g, env, n, x0, x1, y0, y1, out) {
     var tm = timeOf(env), dur = durOf(env), sd = seedOf(env), gs;
     gs = glowSprite(g, env, '#fff0c8');
     g.save(); g.globalCompositeOperation = 'lighter';
     events(n, dur, 2.4, sd + 5, tm, function (i, age) {
       var x = lerp(x0, x1, h2(sd + i, 1)), y = lerp(y0, y1, h2(sd + i, 2)), col = FW_COL[(i + sd) % FW_COL.length];
-      var k, m = 26, ang, sp, px, py, e, R0 = 70 + h2(i, 5) * 60, al;
+      var k, m = 30, ang, sp, px, py, e, R0 = 100 + h2(i, 5) * 90, al;
       if (age < 0.16) {
         var ra = age / 0.16;
         g.strokeStyle = rgba('#ffe6b0', 0.8); g.lineWidth = 1.2;
@@ -2152,9 +2164,11 @@
         return;
       }
       e = (age - 0.16) / 0.84;
-      if (e < 0.12) glow(g, gs, x, y, 60 + 80 * e, (0.12 - e) * 6);
+      if (e < 0.12) glow(g, gs, x, y, 80 + 120 * e, (0.12 - e) * 6);
       al = (1 - e) * (1 - e);
-      g.strokeStyle = rgba(col, al); g.lineWidth = 1.5;
+      if (out) out.push({ x: x, col: col, a: al });
+      glow(g, glowSprite(g, env, col), x, y + 20 * e, R0 * 1.3, al * 0.25);
+      g.strokeStyle = rgba(col, al); g.lineWidth = 2;
       g.beginPath();
       for (k = 0; k < m; k++) {
         ang = k / m * TAU + h2(i, k) * 0.2;
@@ -2203,22 +2217,25 @@
         y += gap + h2(k, 3) * 2;
       }
     }
-    /* light columns broken by ripples */
+    /* light columns broken by ripples: scattered glints, widening with nearness */
     var L = o.lights || [];
+    g.save(); g.globalCompositeOperation = 'lighter';
     for (i = 0; i < L.length; i++) {
-      var li = L[i];
-      n = Math.floor((y1 - y0) / 5);
+      var li = L[i], span = y1 - y0;
+      n = Math.floor(span / 4.5);
       for (k = 0; k < n; k++) {
-        y = y0 + 2 + k * 5 + (k * k) * 0.02;
-        if (y > y1) break;
-        var fall = Math.pow(1 - (y - y0) / (y1 - y0), 1.4);
-        var j = h2(i * 97 + k, Math.floor(tq * 12) % 7);
-        if (j < 0.25) continue;
-        w = (li.w || 14) * (0.4 + j * 1.1) * (1 + (y - y0) / (y1 - y0));
-        g.fillStyle = rgba(li.col, (li.a || 0.5) * fall * (0.4 + 0.6 * j));
-        g.fillRect(li.x - w / 2 + Math.sin(y * 0.3 + tq * 3) * 3, y, w, 1.6 + (y - y0) / (y1 - y0) * 1.6);
+        var z = k / n;
+        y = y0 + 2 + span * Math.pow(z, 1.25);
+        var j = h2(i * 97 + k, Math.floor(tq * 6) + k);
+        if (j < 0.35) continue;
+        var spread = (li.w || 14) * (0.5 + z * 2.2);
+        var xo = (h2(k * 13 + i, Math.floor(tq * 4)) - 0.5) * spread * 1.4 + Math.sin(y * 0.21 + tq * 2.4) * 2;
+        w = (li.w || 14) * (0.15 + j * 0.7) * (0.6 + z * 1.6);
+        g.fillStyle = rgba(li.col, (li.a || 0.5) * (1 - z * 0.75) * (0.3 + 0.7 * j));
+        g.fillRect(li.x + xo - w / 2, y, w, 1 + z * 2);
       }
     }
+    g.restore();
     /* ripple strokes: sky light on wave backs */
     R = rng(777);
     n = lowQ(env) ? 60 : 130;
@@ -2295,7 +2312,7 @@
     var bx = lm ? landmarkBox(lm, sz[0]) : null;
     pl.lmX = lm ? (bx.x1 - bx.x0 > 520 ? 700 : (R() < 0.5 ? 820 : 470)) : 0;
     if (lm === 'fuji') { pl.lmX = 760; pl.baseLm = 412; }
-    if (lm === 'liberty') { pl.lmX = 860; pl.lmH = 360; pl.baseLm = 470; }
+    if (lm === 'liberty') { pl.lmX = 860; pl.lmH = 360; pl.baseLm = 470; pl.shore = pl.baseFar + 6; }
     pl.lmBox = lm ? landmarkBox(lm, pl.lmH) : null;
     /* light direction: fire from below and behind; moon; low sun */
     if (burn) { pl.lx = R() < 0.5 ? -0.35 : 0.35; pl.ly = -0.94; }
@@ -2321,7 +2338,7 @@
       if (lm && lm !== 'fuji') pl.smokes.push({ x: pl.lmX + (R() - 0.5) * 60, y: pl.baseLm - 10, back: 1, w0: 120, w1: 520, h: 520, n: 22, s: sd + 101 });
       for (i = 0; i < Math.min(pl.fires.length, [0, 2, 4, 5][burn]); i++) {
         var fi = pl.fires[i], bk = i % 2 === 0 || i > 3 ? 1 : 0;
-        pl.smokes.push({ x: fi.x, y: fi.y - 10, back: bk, w0: 44 + fi.w * 0.35, w1: (bk ? 220 : 150) + R() * 140, h: 380 + R() * 180, n: 15 + burn * 2, s: sd + 211 + i * 7 });
+        pl.smokes.push({ x: fi.x, y: fi.y - 26 - fi.h * 1.4, back: bk, w0: 44 + fi.w * 0.35, w1: (bk ? 220 : 150) + R() * 140, h: 360 + R() * 160, n: 15 + burn * 2, s: sd + 211 + i * 7 });
       }
     }
     pl.wind = burn ? (R() < 0.5 ? 0.35 : -0.35) : 0.1;
@@ -2344,23 +2361,23 @@
     /* the sky */
     var glows = [];
     if (burn) glows.push({ x: 640, y: pl.baseFar + 10, rx: 1150, ry: 210 + burn * 45, c: P.glow, a: 0.34 + burn * 0.14 });
-    if (P.mode === 'dawn' || P.mode === 'dusk') glows.push({ x: pl.sunX, y: pl.baseFar, rx: 650, ry: 190, c: P.glow, a: 0.6 });
+    if (P.mode === 'dawn' || P.mode === 'dusk') { glows.push({ x: pl.sunX, y: pl.baseFar, rx: 650, ry: 190, c: P.glow, a: 0.6 }); glows.push({ x: 640, y: pl.baseFar, rx: 1200, ry: 120, c: P.glow, a: 0.35 }); }
     if (pl.lights === 2 && !burn) glows.push({ x: 640, y: pl.baseFar + 20, rx: 900, ry: 130, c: P.win, a: 0.2 });
     if (pl.night && !burn) glows.push({ x: pl.moonX, y: 110, rx: 460, ry: 300, c: P.rim, a: pl.moon ? 0.16 : 0.07 });
     if (P.mode === 'day') glows.push({ x: pl.sunX, y: 60, rx: 700, ry: 300, c: P.glow, a: 0.25 });
     lay.sky = skyLayer(g, env, P, { hor: pl.baseFar + 24, seed: pl.sd, stars: pl.night ? (burn ? 0.12 : 1) * (pl.moon ? 0.6 : 1) : 0,
       moon: pl.moon && pl.night ? { x: pl.moonX, y: 104, r: 21 } : null, glows: glows, key: 'city' });
-    lay.deck = cloudDeck(g, env, 'city', P, { fire: burn > 0, mode: P.mode, lx: pl.lx, ly: pl.ly, y0: 30, y1: 300, seed: pl.sd, dense: burn ? burn / 3 : (pl.moon ? 0.5 : 0.7) });
+    lay.deck = cloudDeck(g, env, 'city', P, { fire: burn > 0, mode: P.mode, lx: pl.lx, ly: pl.ly, y0: 30, y1: 300, seed: pl.sd, glowX: pl.night ? pl.moonX : pl.sunX, dense: burn ? burn / 3 : (pl.moon ? 0.5 : 0.7) });
     /* far skyline (hazy), ground band under it */
     var ny = pl.style === 'newyork';
     var fh = ny ? [40, 120] : (pl.style === 'tokyo' || pl.style === 'hiroshima' ? [10, 36] : [22, 72]);
     lay.farTop = pl.baseFar - (ny ? 300 : fh[1] * 1.8 + 40);
     lay.far = sprite(g, env, 'cfar', FW + 120, pl.baseFar + 60 - lay.farTop, function (c) {
       c.translate(-XL + 60, -lay.farTop);
-      var bl = genSkyline(pl.style, XL - 60, XR + 60, pl.baseFar, fh[0], fh[1], pl.sd + 7, 3);
+      var bl = genSkyline(pl.style, XL - 60, XR + 60, pl.baseFar, fh[0], fh[1], pl.sd + 7, ny ? 26 : 3);
       if (ny) bl = bl.concat(nyIcons(lm === 'liberty' ? 250 : 520, pl.baseFar, 1.15));
-      var hz = lm === 'liberty' ? 0.3 : 0.42;
-      var L = planeL(P, pl.lx, pl.ly, { body: mix(P.far, P.haze, hz), lit: mix(mix(P.far, P.lit, 0.5), P.haze, hz * 0.6), rim: mix(P.rim, P.haze, 0.3),
+      var hz = lm === 'liberty' ? 0.12 : 0.42;
+      var L = planeL(P, pl.lx, pl.ly, { body: ny ? mix(P.mid2, P.far, 0.5) : mix(P.far, P.haze, hz), lit: mix(mix(P.far, P.lit, 0.5), P.haze, hz * 0.6), rim: mix(P.rim, P.haze, 0.3),
         rimW: 1, sideA: 0.3, lights: pl.lights === 2 || ny ? pl.lights : 0, glint: 0, upC: P.glow, upA: burn ? 0.35 : 0.12, topA: 0.1, snow: pl.snowy });
       paintPlane(c, bl, L);
       c.fillStyle = vgrad(c, pl.baseFar - 60, pl.baseFar + 4, [0, rgba(P.haze, 0), 1, rgba(P.haze, 0.8)]);
@@ -2371,7 +2388,7 @@
     if (lm) {
       var LL = planeL(P, pl.lx, pl.ly, { body: lm === 'fuji' ? mix(P.far, P.haze, 0.3) : mix(P.mid2, P.far, 0.35), lit: lm === 'fuji' ? mix(P.far, P.lit, 0.6) : lt(P.lit, 0.08),
         rim: burn ? lt(P.rim, 0.25) : lt(P.rim, 0.1), rimW: lm === 'fuji' ? 1.2 : 2.2, sideA: burn ? 0.35 : 0.6, lights: pl.lights, glint: burn ? 0.08 : 0,
-        upC: pl.lights === 2 ? P.win : P.key, upA: burn ? 0.5 : (pl.lights === 2 ? 0.6 : (pl.lights ? 0.16 : 0.05)), topA: 0.16 });
+        upC: pl.lights === 2 ? P.win : P.key, upA: burn ? 0.5 : (pl.lights === 2 ? 0.34 : (pl.lights ? 0.14 : 0.05)), topA: 0.16 });
       LL.haze = P.haze; LL.hazeA = lm === 'fuji' ? 0.25 : 0.04;
       lay.lmS = landmarkSprite(g, env, lm, pl.lmH, LL, 0, 'city');
       cap = WATERFRONT[lm] ? 0 : pl.lmHide + 6;
@@ -2407,7 +2424,7 @@
       /* ridged slate roofs, chimney stacks with pots, a parapet */
       c.beginPath();
       while (x < XR + 120) {
-        w = 110 + R() * 170; ry = 470 + R() * 36;
+        w = 110 + R() * 170; ry = 446 + R() * 34;
         c.moveTo(x, YB); c.lineTo(x, ry + 26); c.lineTo(x + 24, ry); c.lineTo(x + w - 24, ry); c.lineTo(x + w, ry + 26); c.lineTo(x + w, YB); c.closePath();
         if (R() < 0.8) {
           var sx = x + w * (0.2 + R() * 0.6), sw = 22 + R() * 18, sh = 44 + R() * 44, n = 3 + Math.floor(R() * 3);
@@ -2458,7 +2475,8 @@
     /* 1 sky */
     g.save(); plx(g, cam, 0.03); drawSkyLayer(g, lay.sky); g.restore();
     /* 2 fireworks, far in the sky */
-    if (pl.fireworks) { g.save(); plx(g, cam, 0.1); fireworks(g, env, lowQ(env) ? 6 : 11, 120, 1160, 70, 250); g.restore(); }
+    pl.bursts = [];
+    if (pl.fireworks) { g.save(); plx(g, cam, 0.1); fireworks(g, env, lowQ(env) ? 7 : 13, 120, 1160, 60, 240, pl.bursts); g.restore(); }
     /* 3 cloud deck / smoke ceiling */
     drawDeck(g, cam, lay.deck, tm);
     /* 4 searchlights, planes, flak */
@@ -2473,7 +2491,7 @@
     /* 6 smoke behind the landmark */
     if (burn) { g.save(); plx(g, cam, 0.42); citySmoke(g, env, pl, 1); g.restore(); }
     /* 7 the landmark */
-    if (lm && lay.lmS) {
+    if (lm && lay.lmS && lm !== 'liberty') {
       g.save(); plx(g, cam, lm === 'fuji' ? 0.28 : 0.46);
       if (burn) fireGlow(g, env, pl.lmX, pl.baseLm - pl.lmH * 0.2, pl.lmH * 0.9, P.glow, 0.28, 3);
       if (pl.lights === 2 && !burn) fireGlow(g, env, pl.lmX, pl.baseLm - pl.lmH * 0.3, pl.lmH * 0.8, P.win, 0.18, 4);
@@ -2481,8 +2499,9 @@
       cityFlags(g, env, pl, p, LLib, tm);
       g.restore();
     }
-    /* 8 mid skyline, fires, bombs */
+    /* 8 mid skyline, fires behind and before it, bombs */
     g.save(); plx(g, cam, 0.56);
+    cityFiresBack(g, env, pl, tq);
     if (lay.mid) put(g, lay.mid, XL - 80, lay.midTop);
     cityFires(g, env, pl, LLib, tq, tm, dur);
     g.restore();
@@ -2529,7 +2548,7 @@
         beams.push(b);
       }
       g.save();
-      for (i = 0; i < beams.length; i++) searchlight(g, beams[i].x, beams[i].y, beams[i].ang, 820, { w: 64, col: '#dfe9f4', a: pl.burn ? 0.55 : 0.75 });
+      for (i = 0; i < beams.length; i++) searchlight(g, beams[i].x, beams[i].y, beams[i].ang, 820, { w: 46, col: pl.burn ? '#fff0dc' : '#dfe9f4', a: pl.burn ? 0.26 : 0.34 });
       g.restore();
     }
     /* planes */
@@ -2569,19 +2588,36 @@
     }
   }
 
+  /* flames rise from behind the mid rooftops: the buildings stand in
+     silhouette against the fire (drawn before the mid plane) */
+  function cityFiresBack(g, env, pl, tq) {
+    var P = pl.P, i, f;
+    if (!pl.burn) return;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    var gsp = glowSprite(g, env, P.glow);
+    for (i = 0; i < pl.fires.length; i++) {
+      f = pl.fires[i];
+      glow(g, gsp, f.x, f.y - f.h * 0.8, f.w * 2.2, (0.3 + pl.burn * 0.07) * (0.85 + 0.15 * Math.sin(tq * 8 + i * 2.1)));
+    }
+    g.restore();
+    for (i = 0; i < pl.fires.length; i++) {
+      f = pl.fires[i];
+      fire(g, f.x, f.y - 26, f.w * 0.9, f.h * 1.5, { t: tq, seed: f.s, i: 0.55 + pl.burn * 0.12, glow: false });
+    }
+  }
   function cityFires(g, env, pl, LLib, tq, tm, dur) {
     var P = pl.P, i, f;
     if (pl.burn) {
       g.save(); g.globalCompositeOperation = 'lighter';
-      var gsp = glowSprite(g, env, P.glow);
-      for (i = 0; i < pl.fires.length; i++) {
+      var gsp = glowSprite(g, env, P.key);
+      for (i = 0; i < pl.fires.length; i += 2) {
         f = pl.fires[i];
-        glow(g, gsp, f.x, f.y - f.h * 0.3, f.w * 1.8, (0.34 + pl.burn * 0.06) * (0.85 + 0.15 * Math.sin(tq * 8 + i * 2.1)));
+        glow(g, gsp, f.x + 30, pl.baseMid - 4, f.w * 0.9, 0.3 * (0.8 + 0.2 * Math.sin(tq * 9 + i)));
       }
       g.restore();
-      for (i = 0; i < pl.fires.length; i++) {
+      for (i = 0; i < pl.fires.length; i += 3) {
         f = pl.fires[i];
-        fire(g, f.x, f.y, f.w, f.h, { t: tq, seed: f.s, i: 0.6 + pl.burn * 0.13, glow: false });
+        fire(g, f.x + 30, pl.baseMid + 2, f.w * 0.4, f.h * 0.55, { t: tq, seed: f.s + 5, i: 0.5 + pl.burn * 0.1, glow: false });
       }
     }
     /* bombs: flashes among the buildings */
@@ -2615,10 +2651,16 @@
       if (pl.lm === 'liberty') lights.push({ x: pl.lmX - 1.3 * pl.lmH / 100 * 3, col: '#ffd98a', a: 0.6, w: 10 });
       if (pl.moon && pl.night) lights.push({ x: pl.moonX, col: P.moon, a: 0.4, w: 26 });
       if (!pl.night) lights.push({ x: pl.sunX, col: P.glow, a: 0.35, w: 60 });
+      for (k = 0; k < (pl.bursts || []).length; k++) lights.push({ x: pl.bursts[k].x, col: pl.bursts[k].col, a: 0.5 * pl.bursts[k].a, w: 40 });
       if (pl.lights) for (k = 0; k < 5 * pl.lights; k++) lights.push({ x: 60 + h2(pl.sd, k) * 1160, col: P.win, a: 0.35, w: 6 });
       waterBand(g, env, { y0: pl.shore - 3, y1: YB + 40, P: P, lights: lights,
-        refl: lay.mid ? { sp: lay.mid, x: XL - 80, y: lay.midTop, base: pl.baseMid, a: 0.45 } : null,
+        refl: lay.mid ? { sp: lay.mid, x: XL - 80, y: lay.midTop, base: pl.baseMid, a: 0.3 } : null,
         top: burn ? mix(P.wTop, P.glow, 0.25) : P.wTop, rip: burn ? P.key : (pl.night ? P.rim : P.glow), ripA: burn ? 0.22 : 0.16 });
+      if (pl.lm === 'liberty' && lay.lmS) {
+        g.save(); plx(g, cam, 0.5 / 0.9);
+        put(g, lay.lmS.sp, pl.lmX + lay.lmS.ox, pl.baseLm + lay.lmS.oy);
+        g.restore();
+      }
       if (pl.lm === 'liberty' || pl.lm === 'galata' || pl.lm === 'hagia') {
         ship(g, 260, pl.shore + 40, 150, { kind: pl.lm === 'liberty' ? 'liberty' : 'small', face: 1, light: LLib, t: tq, wake: 0.2, lights: pl.lights ? 0.6 : 0 });
       }
@@ -2662,24 +2704,28 @@
     g.stroke();
     if (pl.lights || pl.fireworks) { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, glowSprite(g, env, P.win), 640, pl.baseMid + 30, 520, 0.16); g.restore(); }
     /* the orator's platform, right third */
-    var ox = pl.lmX > 640 ? 330 : 950, oy = pl.baseMid + 20;
-    libShape(g, function (c) { c.rect(ox - 70, oy - 58, 140, 58); c.rect(ox - 76, oy - 64, 152, 7); }, { col: mix(P.mid2, '#3a2a22', 0.3), light: LLib, depth: 5, rim: 1.5 });
-    if (flags.length) { g.fillStyle = rgba(P.near, 0.5); for (i = 0; i < 3; i++) { if (LB('banner')) { try { window.CINEMA_LIB.banner(g, ox - 64 + i * 44, oy - 56, 36, 44, flags[i % flags.length], { t: tm, light: LLib }); } catch (e) { LAST_ERR = e; } } } }
+    var ox = pl.lmX > 640 ? 330 : 960, oy = pl.baseMid - 6;
+    libShape(g, function (c) { c.rect(ox - 84, oy - 70, 168, 90); c.rect(ox - 92, oy - 78, 184, 9); }, { col: mix(P.mid2, '#3a2a22', 0.3), light: LLib, depth: 6, rim: 1.6 });
+    if (flags.length && LB('banner')) { for (i = 0; i < 3; i++) { try { window.CINEMA_LIB.banner(g, ox - 76 + i * 52, oy - 68, 44, 58, flags[i % flags.length], { t: tm, light: LLib }); } catch (e) { LAST_ERR = e; } } }
     var who = leaderFor(env.speaker || '');
-    var oh = 104;
-    if (who) leaderFig(g, ox, oy - 64, oh, who, { pose: 'speak', talk: !!env.speaking, t: tq, face: ox > 640 ? -1 : 1, light: LLib });
-    else fig(g, ox, oy - 64, oh, { nation: 'civ', dress: 'suit', hat: 'homburg', pose: env.speaking ? 'speak' : 'wave', talk: !!env.speaking, t: tq, face: ox > 640 ? -1 : 1, light: LLib, seed: pl.sd + 1 });
+    var oh = 150;
+    if (who) leaderFig(g, ox, oy - 78, oh, who, { pose: 'speak', talk: !!env.speaking, t: tq, face: ox > 640 ? -1 : 1, light: LLib });
+    else fig(g, ox, oy - 78, oh, { nation: 'civ', dress: 'suit', hat: 'homburg', pose: env.speaking ? 'speak' : 'stand', talk: !!env.speaking, t: tq, face: ox > 640 ? -1 : 1, light: LLib, seed: pl.sd + 1 });
     g.restore();
     /* the crowd: rows receding, cheering, hand flags */
     g.save(); plx(g, cam, 1.22);
     var celebrate = pl.fireworks || pl.lights === 2 || flags.length;
-    var mixes = [{ nation: 'civ', dress: 'coat' }, { nation: 'civ', dress: 'woman' }, { nation: 'civ', dress: 'suit' }, { nation: 'civ', dress: 'worker' }];
-    if (nat === 'fr') mixes.push({ nation: 'us', dress: 'field' }, { nation: 'fr', dress: 'field' });
-    else if (nat === 'uk') mixes.push({ nation: 'uk', dress: 'field' }, { nation: 'uk', dress: 'sailor' });
-    else if (nat === 'su') mixes.push({ nation: 'su', dress: 'field' });
-    else if (nat === 'us') mixes.push({ nation: 'us', dress: 'sailor' }, { nation: 'us', dress: 'field' });
-    else mixes.push({ nation: nat, dress: 'field' });
-    crowd(g, XL + 20, XR - 20, YB - 6, pl.crowd === 2 ? 190 : 170, { rows: pl.crowd === 2 ? 5 : 3, depth: 0.42, mix: mixes, pose: celebrate ? 'mixed' : 'stand',
+    /* explicit poses: both arms up, or standing; flag-holders wave their flags
+       (a bare one-arm wave is avoided: side-on it can read as a salute) */
+    var base = [{ nation: 'civ', dress: 'coat' }, { nation: 'civ', dress: 'woman' }, { nation: 'civ', dress: 'suit' }, { nation: 'civ', dress: 'worker' }];
+    if (nat === 'fr') base.push({ nation: 'us', dress: 'field' }, { nation: 'fr', dress: 'field' });
+    else if (nat === 'uk') base.push({ nation: 'uk', dress: 'field' }, { nation: 'uk', dress: 'sailor' });
+    else if (nat === 'su') base.push({ nation: 'su', dress: 'field' });
+    else if (nat === 'us') base.push({ nation: 'us', dress: 'sailor' }, { nation: 'us', dress: 'field' });
+    else base.push({ nation: nat === 'de' ? 'civ' : nat, dress: nat === 'de' ? 'coat' : 'field' });
+    var mixes = [], mi, poses = celebrate ? ['cheer', 'cheer', 'stand'] : ['stand', 'stand', 'grieve'];
+    for (mi = 0; mi < base.length * 3; mi++) { var q = copyObj(base[mi % base.length]); q.pose = poses[Math.floor(mi / base.length)]; mixes.push(q); }
+    crowd(g, XL + 20, XR - 20, YB - 6, pl.crowd === 2 ? 190 : 170, { rows: pl.crowd === 2 ? 5 : 3, depth: 0.42, mix: mixes, pose: 'stand',
       t: tq, face: 0, light: LLib, seed: pl.sd, flags: celebrate ? flags : [], hats: true, n: pl.crowd === 2 ? 64 : 34 });
     g.restore();
   }
@@ -2694,6 +2740,819 @@
       }, { col: mix(P.near, P.mid2, 0.3), light: LLib, depth: 6, rim: 2 });
     }
     rubbleL(g, 640, YB + 10, FW + 200, 110, { seed: pl.sd, light: LLib });
+  }
+
+  /* ------------------------------------------------------------------
+     10. AERO — a small 3-D aircraft painter for hero shots (local
+         addition: the library's side views are too flat at hero size).
+         Model space: x forward (nose), y up, z starboard; span = 1.
+         Parts are projected at any yaw / pitch / roll, flat-shaded in
+         two tones from the key light, sorted far → near, and finished
+         with an inner rim on the silhouette. German types carry no
+         insignia (§3).
+     ------------------------------------------------------------------ */
+  var AERO = {
+    b17: { fus: [[0.36, 0.012, 0.012, 0], [0.32, 0.028, 0.026, 0], [0.25, 0.036, 0.034, 0.002], [0.12, 0.04, 0.036, 0.003], [-0.04, 0.04, 0.036, 0.003], [-0.16, 0.035, 0.03, 0.005], [-0.26, 0.024, 0.02, 0.009], [-0.34, 0.012, 0.011, 0.012], [-0.37, 0.005, 0.005, 0.014]],
+      wing: { x: 0.13, c0: 0.25, c1: 0.1, xt: 0.06, b: 0.5, dih: 4.5, y: -0.012 }, ht: { x: -0.25, c0: 0.12, c1: 0.06, b: 0.21, y: 0.012, xt: -0.3 },
+      vt: [{ x: -0.13, c0: 0.24, c1: 0.08, h: 0.2, xt: -0.3, z: 0 }], eng: [[0.14, 0.2, 0.15, 0.018, 0.055], [0.27, 0.17, 0.14, 0.016, 0.052]],
+      can: [0.24, 0.07, 0.016], nose: 'glass', col: '#5c5d40', und: '#7d7f70', marks: 'us', turret: [[0.1, 1], [-0.02, -1]] },
+    b29: { fus: [[0.35, 0.008, 0.008, 0], [0.335, 0.024, 0.024, 0], [0.29, 0.034, 0.034, 0], [-0.18, 0.034, 0.034, 0], [-0.29, 0.024, 0.022, 0.006], [-0.36, 0.009, 0.009, 0.01]],
+      wing: { x: 0.08, c0: 0.18, c1: 0.07, xt: 0.02, b: 0.5, dih: 4.5, y: -0.008 }, ht: { x: -0.26, c0: 0.1, c1: 0.05, b: 0.16, y: 0.008, xt: -0.3 },
+      vt: [{ x: -0.16, c0: 0.2, c1: 0.07, h: 0.19, xt: -0.3, z: 0 }], eng: [[0.14, 0.16, 0.15, 0.016, 0.046], [0.27, 0.13, 0.14, 0.015, 0.044]],
+      can: null, nose: 'glass', col: '#a9aeb0', und: '#9aa0a2', marks: 'us' },
+    lancaster: { fus: [[0.34, 0.012, 0.012, -0.002], [0.3, 0.026, 0.022, 0], [0.22, 0.036, 0.026, 0], [0.08, 0.04, 0.028, 0], [-0.08, 0.036, 0.026, 0.002], [-0.22, 0.026, 0.02, 0.006], [-0.32, 0.016, 0.014, 0.01], [-0.35, 0.009, 0.009, 0.011]],
+      wing: { x: 0.12, c0: 0.24, c1: 0.09, xt: 0.07, b: 0.5, dih: 3, y: 0 }, ht: { x: -0.25, c0: 0.1, c1: 0.08, b: 0.17, y: 0.02, xt: -0.26 },
+      vt: [{ x: -0.26, c0: 0.085, c1: 0.07, h: 0.085, xt: -0.28, z: 0.17, dn: 0.03, oval: 1 }, { x: -0.26, c0: 0.085, c1: 0.07, h: 0.085, xt: -0.28, z: -0.17, dn: 0.03, oval: 1 }],
+      eng: [[0.12, 0.2, 0.17, 0.018, 0.05], [0.25, 0.18, 0.16, 0.017, 0.05]], can: [0.22, 0.07, 0.02], nose: 'glass', col: '#36382c', und: '#16181a', marks: 'uk', turret: [[0.06, 1]] },
+    he111: { fus: [[0.37, 0.018, 0.018, 0], [0.33, 0.034, 0.03, 0], [0.25, 0.042, 0.035, 0], [0.1, 0.044, 0.036, 0], [-0.08, 0.036, 0.03, 0.004], [-0.24, 0.024, 0.02, 0.01], [-0.34, 0.012, 0.01, 0.014], [-0.37, 0.006, 0.006, 0.015]],
+      wing: { x: 0.12, c0: 0.22, c1: 0.08, xt: 0.04, b: 0.5, dih: 5, y: -0.015, round: 1 }, ht: { x: -0.28, c0: 0.1, c1: 0.05, b: 0.16, y: 0.008, xt: -0.32 },
+      vt: [{ x: -0.25, c0: 0.13, c1: 0.06, h: 0.12, xt: -0.32, z: 0 }], eng: [[0.17, 0.24, 0.2, 0.024, 0.07]], can: null, nose: 'glass', col: '#4a5040', und: '#7d95a3', marks: 'none' },
+    c47: { fus: [[0.34, 0.012, 0.012, 0.004], [0.31, 0.03, 0.026, 0.004], [0.24, 0.042, 0.032, 0.004], [0.05, 0.044, 0.034, 0.004], [-0.12, 0.04, 0.03, 0.006], [-0.26, 0.026, 0.02, 0.012], [-0.33, 0.012, 0.01, 0.018], [-0.35, 0.006, 0.006, 0.02]],
+      wing: { x: 0.1, c0: 0.2, c1: 0.07, xt: 0.02, b: 0.5, dih: 5, y: -0.03 }, ht: { x: -0.27, c0: 0.1, c1: 0.05, b: 0.17, y: 0.012, xt: -0.31 },
+      vt: [{ x: -0.19, c0: 0.16, c1: 0.06, h: 0.13, xt: -0.3, z: 0 }], eng: [[0.14, 0.2, 0.16, 0.026, 0.058]], can: [0.3, 0.04, 0.012], col: '#5c5d40', und: '#7a7c6c', marks: 'us', windows: 1 },
+    ju52: { fus: [[0.33, 0.03, 0.03, 0], [0.3, 0.034, 0.032, 0.002], [0.22, 0.045, 0.034, 0.004], [0.0, 0.045, 0.034, 0.006], [-0.15, 0.035, 0.028, 0.01], [-0.28, 0.02, 0.016, 0.016], [-0.33, 0.008, 0.008, 0.018]],
+      wing: { x: 0.12, c0: 0.22, c1: 0.08, xt: 0.06, b: 0.5, dih: 4, y: -0.035 }, ht: { x: -0.25, c0: 0.1, c1: 0.06, b: 0.14, y: 0.016, xt: -0.28 },
+      vt: [{ x: -0.21, c0: 0.12, c1: 0.07, h: 0.11, xt: -0.28, z: 0 }], eng: [[0.14, 0.2, 0.1, 0.026, 0.055], [0, 0.33, 0.02, 0.03, 0.06]], can: [0.27, 0.05, 0.012], col: '#4f4e3e', und: '#6e7a82', marks: 'none', corr: 1, gear: 1, windows: 1 },
+    spitfire: { fus: [[0.44, 0.008, 0.008, 0], [0.42, 0.022, 0.022, 0], [0.36, 0.036, 0.03, 0], [0.2, 0.042, 0.032, 0.004], [0.05, 0.044, 0.032, 0.004], [-0.1, 0.036, 0.026, 0.004], [-0.25, 0.024, 0.016, 0.006], [-0.36, 0.012, 0.008, 0.01], [-0.38, 0.006, 0.004, 0.012]],
+      wing: { x: 0.2, c0: 0.23, c1: 0.0, xt: 0.14, b: 0.5, dih: 6, y: -0.02, ell: 1 }, ht: { x: -0.29, c0: 0.1, c1: 0.03, b: 0.17, y: 0.008, xt: -0.33, ell: 1 },
+      vt: [{ x: -0.27, c0: 0.12, c1: 0.05, h: 0.12, xt: -0.33, z: 0, oval: 1 }], eng: [], prop: [0.44, 0.15], can: [0.1, 0.1, 0.022], col: '#4b5a3a', und: '#b9baa4', marks: 'uk', fighter: 1 },
+    hurricane: { fus: [[0.43, 0.01, 0.01, 0], [0.41, 0.024, 0.024, 0], [0.33, 0.04, 0.034, 0], [0.15, 0.05, 0.034, 0.008], [0.0, 0.05, 0.032, 0.01], [-0.15, 0.04, 0.026, 0.01], [-0.3, 0.024, 0.014, 0.012], [-0.38, 0.01, 0.006, 0.014]],
+      wing: { x: 0.22, c0: 0.22, c1: 0.12, xt: 0.17, b: 0.5, dih: 3.5, y: -0.03, round: 1 }, ht: { x: -0.3, c0: 0.1, c1: 0.05, b: 0.17, y: 0.01, xt: -0.33 },
+      vt: [{ x: -0.28, c0: 0.13, c1: 0.07, h: 0.13, xt: -0.35, z: 0 }], eng: [], prop: [0.43, 0.15], can: [0.08, 0.1, 0.024], col: '#4b5a3a', und: '#b9baa4', marks: 'uk', fighter: 1 },
+    bf109: { fus: [[0.47, 0.008, 0.008, 0], [0.45, 0.024, 0.024, 0], [0.38, 0.042, 0.03, 0], [0.2, 0.048, 0.028, 0.002], [0.05, 0.046, 0.026, 0.004], [-0.15, 0.036, 0.02, 0.006], [-0.32, 0.022, 0.012, 0.008], [-0.44, 0.01, 0.006, 0.01]],
+      wing: { x: 0.18, c0: 0.2, c1: 0.11, xt: 0.14, b: 0.5, dih: 6, y: -0.035 }, ht: { x: -0.36, c0: 0.09, c1: 0.06, b: 0.16, y: 0.02, xt: -0.38 },
+      vt: [{ x: -0.34, c0: 0.1, c1: 0.06, h: 0.13, xt: -0.4, z: 0 }], eng: [], prop: [0.47, 0.15], can: [0.12, 0.12, 0.028], col: '#59624f', und: '#8ea6b4', marks: 'none', fighter: 1 },
+    ju87: { fus: [[0.42, 0.012, 0.012, 0], [0.4, 0.03, 0.03, 0], [0.3, 0.046, 0.034, 0], [0.12, 0.05, 0.034, 0.006], [-0.05, 0.046, 0.03, 0.01], [-0.2, 0.034, 0.022, 0.012], [-0.34, 0.018, 0.012, 0.014], [-0.4, 0.008, 0.006, 0.016]],
+      wing: { x: 0.16, c0: 0.2, c1: 0.1, xt: 0.12, b: 0.5, dih: 8, y: -0.03, gull: [0.16, -14] }, ht: { x: -0.33, c0: 0.1, c1: 0.06, b: 0.16, y: 0.016, xt: -0.36 },
+      vt: [{ x: -0.3, c0: 0.12, c1: 0.07, h: 0.12, xt: -0.37, z: 0 }], eng: [], prop: [0.42, 0.16], can: [0.14, 0.2, 0.03], col: '#4f5a44', und: '#8ea6b4', marks: 'none', spats: 1 },
+    zero: { fus: [[0.39, 0.036, 0.036, 0], [0.35, 0.044, 0.044, 0], [0.25, 0.046, 0.04, 0.002], [0.1, 0.044, 0.034, 0.006], [-0.1, 0.036, 0.026, 0.008], [-0.28, 0.02, 0.014, 0.01], [-0.36, 0.008, 0.006, 0.012]],
+      wing: { x: 0.2, c0: 0.22, c1: 0.1, xt: 0.14, b: 0.5, dih: 6, y: -0.03, round: 1 }, ht: { x: -0.27, c0: 0.09, c1: 0.05, b: 0.15, y: 0.01, xt: -0.3 },
+      vt: [{ x: -0.25, c0: 0.1, c1: 0.06, h: 0.11, xt: -0.32, z: 0, oval: 1 }], eng: [], prop: [0.4, 0.14], can: [0.12, 0.16, 0.026], col: '#b3b39c', und: '#a9a996', marks: 'jp', fighter: 1 },
+    p51: { fus: [[0.46, 0.01, 0.01, 0], [0.44, 0.024, 0.024, 0], [0.35, 0.04, 0.03, 0], [0.15, 0.046, 0.032, 0.002], [0.0, 0.05, 0.03, -0.004], [-0.15, 0.04, 0.024, 0], [-0.32, 0.02, 0.012, 0.008], [-0.41, 0.008, 0.006, 0.01]],
+      wing: { x: 0.2, c0: 0.22, c1: 0.1, xt: 0.15, b: 0.5, dih: 5, y: -0.03 }, ht: { x: -0.33, c0: 0.09, c1: 0.05, b: 0.16, y: 0.01, xt: -0.36 },
+      vt: [{ x: -0.3, c0: 0.12, c1: 0.06, h: 0.12, xt: -0.37, z: 0 }], eng: [], prop: [0.46, 0.15], can: [0.1, 0.1, 0.026], col: '#a9aeb0', und: '#9aa0a2', marks: 'us', fighter: 1 },
+    swordfish: { fus: [[0.38, 0.04, 0.04, 0], [0.33, 0.046, 0.04, 0], [0.2, 0.046, 0.036, 0.004], [0.0, 0.044, 0.032, 0.006], [-0.2, 0.032, 0.022, 0.01], [-0.35, 0.014, 0.01, 0.014], [-0.4, 0.006, 0.004, 0.016]],
+      wing: { x: 0.2, c0: 0.13, c1: 0.13, xt: 0.2, b: 0.5, dih: 2, y: 0.1, bi: -0.045 }, ht: { x: -0.33, c0: 0.08, c1: 0.06, b: 0.14, y: 0.01, xt: -0.35 },
+      vt: [{ x: -0.3, c0: 0.1, c1: 0.06, h: 0.12, xt: -0.36, z: 0 }], eng: [], prop: [0.39, 0.15], can: null, col: '#6d735f', und: '#9aa29a', marks: 'uk', gear: 1, torpedo: 1 },
+    glider: { fus: [[0.36, 0.02, 0.02, -0.005], [0.32, 0.045, 0.04, 0], [0.2, 0.052, 0.042, 0], [-0.1, 0.05, 0.04, 0], [-0.28, 0.03, 0.022, 0.01], [-0.38, 0.012, 0.01, 0.02]],
+      wing: { x: 0.12, c0: 0.16, c1: 0.07, xt: 0.06, b: 0.5, dih: 3, y: 0.045 }, ht: { x: -0.33, c0: 0.09, c1: 0.05, b: 0.14, y: 0.03, xt: -0.36 },
+      vt: [{ x: -0.3, c0: 0.1, c1: 0.06, h: 0.11, xt: -0.37, z: 0 }], eng: [], can: [0.31, 0.05, 0.014], nose: 'glass', col: '#4e5038', und: '#1c1e1e', marks: 'uk', stripes: 1 }
+  };
+  AERO.bomber = AERO.he111; AERO.stuka = AERO.ju87; AERO.fighter = AERO.spitfire; AERO.biplane = AERO.swordfish; AERO.horsa = AERO.glider; AERO.waco = AERO.glider;
+
+  function aeroM(yaw, pitch, roll) {
+    var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
+    return [cy * cp, -cy * sp * cr + sy * sr, cy * sp * sr + sy * cr,
+            sp, cp * cr, -cp * sr,
+            -sy * cp, sy * sp * cr + cy * sr, -sy * sp * sr + cy * cr];
+  }
+  function mv(M, x, y, z) { return [M[0] * x + M[1] * y + M[2] * z, M[3] * x + M[4] * y + M[5] * z, M[6] * x + M[7] * y + M[8] * z]; }
+  /* wing outline points (one side, sign s = ±1) in model space */
+  function wingPts(W, s, n) {
+    var pts = [], i, z, c, xl, k = n || 8, y, g1, zb, dy;
+    for (i = 0; i <= k; i++) {
+      var u = i / k;
+      z = u * W.b;
+      if (W.ell) { c = W.c0 * Math.sqrt(Math.max(0.02, 1 - u * u)); xl = W.x - (W.c0 - c) * 0.3; }
+      else { c = lerp(W.c0, W.c1, u); xl = lerp(W.x, W.xt, u); if ((W.round) && u > 0.85) { var q = (u - 0.85) / 0.15; c *= Math.sqrt(1 - q * q * 0.7); xl -= (1 - Math.sqrt(1 - q * q * 0.7)) * 0.02; } }
+      if (W.gull) { zb = W.gull[0]; g1 = Math.tan(W.gull[1] * PI / 180); dy = z < zb ? z * g1 : zb * g1 + (z - zb) * Math.tan(W.dih * PI / 180); }
+      else dy = z * Math.tan(W.dih * PI / 180);
+      y = W.y + dy;
+      pts.push([xl, y, s * z, c]);
+    }
+    return pts;
+  }
+  /* build the part list of an aircraft in model space */
+  function aeroParts(A) {
+    var parts = [], i, s, e, k;
+    parts.push({ t: 'tube', st: A.fus, zc: 0, yc: 0, col: A.col, und: A.und, main: 1 });
+    var wings = [A.wing];
+    if (A.wing.bi !== undefined) { var w2 = copyObj(A.wing); w2.y = A.wing.bi; w2.b = A.wing.b * 0.94; w2.dih = 0; wings.push(w2); }
+    for (k = 0; k < wings.length; k++) for (s = -1; s <= 1; s += 2) parts.push({ t: 'wing', pts: wingPts(wings[k], s, 8), col: A.col, und: A.und, s: s });
+    for (s = -1; s <= 1; s += 2) parts.push({ t: 'wing', pts: wingPts({ x: A.ht.x, c0: A.ht.c0, c1: A.ht.c1, xt: A.ht.xt, b: A.ht.b, dih: 0, y: A.ht.y, ell: A.ht.ell }, s, 4), col: A.col, und: A.und, s: s });
+    for (i = 0; i < A.vt.length; i++) parts.push({ t: 'fin', v: A.vt[i], col: A.col });
+    for (i = 0; i < A.eng.length; i++) {
+      e = A.eng[i];
+      for (s = -1; s <= 1; s += 2) {
+        if (e[0] === 0 && s > 0) continue;
+        var zz = s * e[0], W = A.wing, u = e[0] / W.b, xl = W.ell ? W.x : lerp(W.x, W.xt, u), dy = e[0] * Math.tan(W.dih * PI / 180);
+        var yy = e[0] === 0 ? 0 : W.y + dy - e[3] * 0.25, xf = e[0] === 0 ? e[1] : xl + e[1] - W.x + 0.04;
+        parts.push({ t: 'tube', st: [[xf, e[3] * 0.7, e[3] * 0.7, 0], [xf - 0.02, e[3], e[3], 0], [xf - e[2] * 0.6, e[3], e[3], 0], [xf - e[2], e[3] * 0.5, e[3] * 0.6, 0.004]], zc: zz, yc: yy, col: A.col, und: A.und, prop: [xf + 0.005, e[4]] });
+      }
+    }
+    if (A.can) parts.push({ t: 'tube', st: [[A.can[0] + A.can[1] / 2, 0.004, 0.006, 0], [A.can[0] + A.can[1] * 0.2, A.can[2], A.can[2] * 0.8, 0], [A.can[0] - A.can[1] / 2, A.can[2] * 0.6, A.can[2] * 0.6, 0], [A.can[0] - A.can[1] * 0.8, 0.002, 0.004, 0]], zc: 0, yc: aeroTopAt(A, A.can[0]), col: '#2a3440', glass: 1 });
+    if (A.spats) for (s = -1; s <= 1; s += 2) parts.push({ t: 'tube', st: [[0.2, 0.006, 0.006, 0], [0.17, 0.02, 0.012, 0], [0.12, 0.018, 0.012, 0], [0.08, 0.004, 0.004, 0]], zc: s * 0.15, yc: A.wing.y + 0.15 * Math.tan(A.wing.gull[1] * PI / 180) - 0.07, col: A.col, und: A.und, leg: 1 });
+    if (A.torpedo) parts.push({ t: 'tube', st: [[0.22, 0.004, 0.004, 0], [0.2, 0.01, 0.01, 0], [-0.12, 0.01, 0.01, 0], [-0.16, 0.004, 0.004, 0]], zc: 0, yc: -0.07, col: '#3a3c38', und: '#2a2c28' });
+    if (A.prop) parts.push({ t: 'prop', x: A.prop[0], r: A.prop[1], yc: 0, zc: 0 });
+    return parts;
+  }
+  function aeroTopAt(A, x) {
+    var st = A.fus, i;
+    for (i = 0; i < st.length - 1; i++) if (x <= st[i][0] && x >= st[i + 1][0]) { var f = (st[i][0] - x) / (st[i][0] - st[i + 1][0]); return lerp(st[i][3] + st[i][1], st[i + 1][3] + st[i + 1][1], f) - 0.004; }
+    return 0.04;
+  }
+  /* paint one aircraft centred at (0,0) into g; span px; pose; light */
+  function aeroPaint(g, A, span, yaw, pitch, roll, L, t, o) {
+    var M = aeroM(yaw, pitch, roll), parts = aeroParts(A), i, P, lw, li;
+    var lx = num(L.lx, -0.5), ly = num(L.ly, -0.8), ll = Math.sqrt(lx * lx + ly * ly + 0.3);
+    lw = [lx / ll, -ly / ll, 0.55 / ll];
+    var persp = num(o && o.persp, 0.35);
+    function prj(v) { var k = 1 / (1 - v[2] * persp); return [v[0] * span * k, -v[1] * span * k, v[2]]; }
+    function tone(n, base, und) {
+      var d = n[0] * lw[0] + n[1] * lw[1] + n[2] * lw[2];
+      var c0 = (und && n[1] < -0.15) ? und : base;
+      var sh = mix(mix(L.dark || '#0a0d14', c0, 0.56), L.amb || '#1b2a44', 0.2), lt2 = mix(c0, L.key || '#f3c77a', 0.3);
+      return mix(sh, lt2, sstep(-0.05, 0.4, d));
+    }
+    /* depth of each part */
+    for (i = 0; i < parts.length; i++) {
+      P = parts[i];
+      var cx = 0, cy2 = P.yc || 0, cz = P.zc || 0;
+      if (P.t === 'tube') cx = (P.st[0][0] + P.st[P.st.length - 1][0]) / 2;
+      else if (P.t === 'wing') { cx = P.pts[4][0]; cy2 = P.pts[4][1]; cz = P.pts[P.pts.length > 5 ? 5 : P.pts.length - 1][2] * 0.7; }
+      else if (P.t === 'fin') { cx = P.v.x - 0.05; cy2 = 0.06; cz = P.v.z; }
+      else if (P.t === 'prop') { cx = P.x; }
+      P.d = mv(M, cx, cy2, cz)[2] + (P.main ? 0.0001 : 0);
+    }
+    parts.sort(function (a, b) { return a.d - b.d; });
+    for (i = 0; i < parts.length; i++) {
+      P = parts[i];
+      if (P.t === 'tube') aeroTube(g, P, M, prj, tone, L, A);
+      else if (P.t === 'wing') aeroWing(g, P, M, prj, tone, L, A, span);
+      else if (P.t === 'fin') aeroFin(g, P.v, M, prj, tone, A, span);
+      else if (P.t === 'prop') aeroProp(g, P.x, P.r, 0, 0, M, prj, t, L);
+    }
+    if (A.gear) {
+      g.strokeStyle = mix(L.dark || '#0a0d14', A.col, 0.3); g.lineWidth = Math.max(1, span * 0.006);
+      for (var s2 = -1; s2 <= 1; s2 += 2) {
+        var a1 = prj(mv(M, 0.2, A.wing.bi !== undefined ? A.wing.bi : A.wing.y, s2 * 0.1)), a2 = prj(mv(M, 0.2, -0.09, s2 * 0.12));
+        g.beginPath(); g.moveTo(a1[0], a1[1]); g.lineTo(a2[0], a2[1]); g.stroke();
+        disc(g, a2[0], a2[1], span * 0.014, mix(L.dark || '#0a0d14', '#222', 0.3));
+      }
+    }
+    if (A.wing.bi !== undefined) {
+      g.strokeStyle = mix(L.dark || '#0a0d14', A.col, 0.4); g.lineWidth = Math.max(0.8, span * 0.004);
+      g.beginPath();
+      for (var zs = -1; zs <= 1; zs += 2) for (var q = 0.2; q < 0.5; q += 0.18) {
+        var b1 = prj(mv(M, 0.14, A.wing.bi, zs * q)), b2 = prj(mv(M, 0.14, A.wing.y + q * Math.tan(A.wing.dih * PI / 180), zs * q));
+        g.moveTo(b1[0], b1[1]); g.lineTo(b2[0], b2[1]);
+      }
+      g.stroke();
+    }
+    if (o && o.noProps) return;
+    for (i = 0; i < parts.length; i++) if (parts[i].prop) aeroProp(g, parts[i].prop[0], parts[i].prop[1], parts[i].yc, parts[i].zc, M, prj, t + i * 0.13, L);
+  }
+  /* just the propeller discs (drawn live over a cached airframe) */
+  function aeroProps(g, A, span, yaw, pitch, roll, L, t, o) {
+    var M = aeroM(yaw, pitch, roll), persp = num(o && o.persp, 0.35), i, e, s;
+    function prj(v) { var k = 1 / (1 - v[2] * persp); return [v[0] * span * k, -v[1] * span * k, v[2]]; }
+    if (A.prop) aeroProp(g, A.prop[0], A.prop[1], 0, 0, M, prj, t, L);
+    for (i = 0; i < A.eng.length; i++) {
+      e = A.eng[i];
+      for (s = -1; s <= 1; s += 2) {
+        if (e[0] === 0 && s > 0) continue;
+        var W = A.wing, u = e[0] / W.b, xl = W.ell ? W.x : lerp(W.x, W.xt, u), dy = e[0] * Math.tan(W.dih * PI / 180);
+        var yy = e[0] === 0 ? 0 : W.y + dy - e[3] * 0.25, xf = e[0] === 0 ? e[1] : xl + e[1] - W.x + 0.04;
+        aeroProp(g, xf + 0.005, e[4], yy, s * e[0], M, prj, t + i * 0.13 + s * 0.07, L);
+      }
+    }
+  }
+  /* the silhouette only (for a cheap outer rim on dynamic poses) */
+  function aeroSil(g, A, span, yaw, pitch, roll, col, o) {
+    var M = aeroM(yaw, pitch, roll), parts = aeroParts(A), i, k, q, P, persp = num(o && o.persp, 0.35);
+    function prj(v) { var kk = 1 / (1 - v[2] * persp); return [v[0] * span * kk, -v[1] * span * kk, v[2]]; }
+    g.fillStyle = col; g.beginPath();
+    for (i = 0; i < parts.length; i++) {
+      P = parts[i];
+      if (P.t === 'tube') {
+        var st = P.st, N = 8, rings = [];
+        for (q = 0; q < st.length; q++) { var ring = []; for (k = 0; k < N; k++) { var a = k / N * TAU; ring.push(prj(mv(M, st[q][0], (P.yc || 0) + st[q][3] + st[q][1] * Math.cos(a), (P.zc || 0) + st[q][2] * Math.sin(a)))); } rings.push(ring); }
+        for (q = 0; q < rings.length - 1; q++) for (k = 0; k < N; k++) { var p0 = rings[q][k], p1 = rings[q][(k + 1) % N], p2 = rings[q + 1][(k + 1) % N], p3 = rings[q + 1][k]; g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.closePath(); }
+      } else if (P.t === 'wing') {
+        var pts = P.pts, top = [], bot = [];
+        for (k = 0; k < pts.length; k++) { top.push(prj(mv(M, pts[k][0], pts[k][1], pts[k][2]))); bot.push(prj(mv(M, pts[k][0] - pts[k][3], pts[k][1], pts[k][2]))); }
+        g.moveTo(top[0][0], top[0][1]); for (k = 1; k < top.length; k++) g.lineTo(top[k][0], top[k][1]); for (k = bot.length - 1; k >= 0; k--) g.lineTo(bot[k][0], bot[k][1]); g.closePath();
+      }
+    }
+    g.fill('nonzero');
+  }
+  function aeroTube(g, P, M, prj, tone, L, A) {
+    var st = P.st, N = P.main ? 12 : 8, i, k, rings = [], nrm = [], a, v, q;
+    for (i = 0; i < st.length; i++) {
+      var ring = [], nr = [];
+      for (k = 0; k < N; k++) {
+        a = k / N * TAU;
+        v = mv(M, st[i][0], (P.yc || 0) + st[i][3] + st[i][1] * Math.cos(a), (P.zc || 0) + st[i][2] * Math.sin(a));
+        ring.push(prj(v));
+        nr.push(mv(M, 0, Math.cos(a) / Math.max(0.001, st[i][1]), Math.sin(a) / Math.max(0.001, st[i][2])));
+      }
+      rings.push(ring); nrm.push(nr);
+    }
+    var buckets = {}, order = [], base = P.glass ? '#26303c' : P.col;
+    for (i = 0; i < rings.length - 1; i++) {
+      for (k = 0; k < N; k++) {
+        var k2 = (k + 1) % N, n0 = nrm[i][k], n1 = nrm[i][k2];
+        var n = [n0[0] + n1[0], n0[1] + n1[1], n0[2] + n1[2]], nl = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) || 1;
+        n = [n[0] / nl, n[1] / nl, n[2] / nl];
+        if (n[2] < -0.05) continue;
+        var c = P.glass ? mix('#1c2430', '#9fb8cc', sstep(0.4, 0.9, n[0] * 0.3 + n[1] * 0.5 + n[2] * 0.4)) : tone(n, base, P.und);
+        if (!buckets[c]) { buckets[c] = []; order.push(c); }
+        buckets[c].push(rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]);
+      }
+    }
+    /* silhouette fill first (no seams), then tone buckets */
+    g.beginPath();
+    for (i = 0; i < rings.length - 1; i++) for (k = 0; k < N; k++) {
+      var p0 = rings[i][k], p1 = rings[i][(k + 1) % N], p2 = rings[i + 1][(k + 1) % N], p3 = rings[i + 1][k];
+      g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.closePath();
+    }
+    g.fillStyle = P.glass ? '#1c2430' : tone([0, 0, 1], base, null); g.fill();
+    for (q = 0; q < order.length; q++) {
+      var B = buckets[order[q]];
+      g.beginPath();
+      for (i = 0; i < B.length; i += 4) { g.moveTo(B[i][0], B[i][1]); g.lineTo(B[i + 1][0], B[i + 1][1]); g.lineTo(B[i + 2][0], B[i + 2][1]); g.lineTo(B[i + 3][0], B[i + 3][1]); g.closePath(); }
+      g.fillStyle = order[q]; g.fill();
+    }
+    if (P.main && A) aeroFusDetail(g, P, M, prj, A, L);
+  }
+  function aeroFusDetail(g, P, M, prj, A, L) {
+    var st = A.fus, i, v;
+    if (A.nose === 'glass') {
+      var tip = st[0], n1 = st[1];
+      g.fillStyle = rgba('#9fb8cc', 0.35);
+      g.beginPath();
+      for (i = 0; i < 10; i++) {
+        var a = i / 10 * TAU;
+        v = prj(mv(M, n1[0] + 0.004, n1[3] + n1[1] * 0.9 * Math.cos(a), n1[2] * 0.9 * Math.sin(a)));
+        if (i) g.lineTo(v[0], v[1]); else g.moveTo(v[0], v[1]);
+      }
+      g.closePath(); g.fill();
+    }
+    if (A.marks === 'us' || A.marks === 'uk' || A.marks === 'jp') {
+      var fx = st[Math.floor(st.length * 0.55)][0], side = mv(M, 0, 0, 1)[2] >= 0 ? 1 : -1, r = st[Math.floor(st.length * 0.55)][1] * 0.7;
+      aeroMark(g, A.marks, M, prj, fx, st[Math.floor(st.length * 0.55)][3], side * (st[Math.floor(st.length * 0.55)][2] + 0.001), r, 'side');
+    }
+    if (A.windows) {
+      var sd = mv(M, 0, 0, 1)[2] >= 0 ? 1 : -1;
+      g.fillStyle = rgba('#10141a', 0.7);
+      for (i = 0; i < 6; i++) {
+        var wx = 0.16 - i * 0.045, s0 = aeroStationAt(st, wx);
+        var c1 = prj(mv(M, wx, s0[3] + s0[1] * 0.3, sd * s0[2] * 0.98)), c2 = prj(mv(M, wx - 0.018, s0[3] + s0[1] * 0.3, sd * s0[2] * 0.98)), c3 = prj(mv(M, wx - 0.018, s0[3] + s0[1] * 0.05, sd * s0[2] * 0.98)), c4 = prj(mv(M, wx, s0[3] + s0[1] * 0.05, sd * s0[2] * 0.98));
+        g.beginPath(); g.moveTo(c1[0], c1[1]); g.lineTo(c2[0], c2[1]); g.lineTo(c3[0], c3[1]); g.lineTo(c4[0], c4[1]); g.closePath(); g.fill();
+      }
+    }
+    if (A.stripes || (P.stripes)) { /* invasion stripes on the rear fuselage */
+      var sd2 = mv(M, 0, 0, 1)[2] >= 0 ? 1 : -1, j;
+      for (j = 0; j < 5; j++) {
+        var x0 = -0.12 - j * 0.022, s1 = aeroStationAt(st, x0);
+        var d1 = prj(mv(M, x0, s1[3] + s1[1], sd2 * s1[2] * 0.2)), d2 = prj(mv(M, x0 - 0.02, s1[3] + s1[1], sd2 * s1[2] * 0.2)), d3 = prj(mv(M, x0 - 0.02, s1[3] - s1[1], sd2 * s1[2])), d4 = prj(mv(M, x0, s1[3] - s1[1], sd2 * s1[2]));
+        g.fillStyle = rgba(j % 2 ? '#141414' : '#d8d8d0', 0.75);
+        g.beginPath(); g.moveTo(d1[0], d1[1]); g.lineTo(d2[0], d2[1]); g.lineTo(d3[0], d3[1]); g.lineTo(d4[0], d4[1]); g.closePath(); g.fill();
+      }
+    }
+  }
+  function aeroStationAt(st, x) {
+    var i;
+    for (i = 0; i < st.length - 1; i++) if (x <= st[i][0] && x >= st[i + 1][0]) { var f = (st[i][0] - x) / (st[i][0] - st[i + 1][0]); return [x, lerp(st[i][1], st[i + 1][1], f), lerp(st[i][2], st[i + 1][2], f), lerp(st[i][3], st[i + 1][3], f)]; }
+    return st[st.length - 1];
+  }
+  /* national marking on a surface: 'side' (fuselage flank, plane z = const) or 'wing' (plane y = const) */
+  function aeroMark(g, kind, M, prj, cx, cy, cz, r, where) {
+    var rings = kind === 'uk' ? [[1, '#2a3a6e'], [0.66, '#d8d4c4'], [0.36, '#a8302a']] : (kind === 'jp' ? [[0.8, '#b02828']] : [[1, '#2a3a6e']]);
+    var i, k, v, a;
+    for (i = 0; i < rings.length; i++) {
+      g.beginPath();
+      for (k = 0; k < 16; k++) {
+        a = k / 16 * TAU;
+        v = where === 'side' ? prj(mv(M, cx + Math.cos(a) * r * rings[i][0], cy + Math.sin(a) * r * rings[i][0], cz)) : prj(mv(M, cx + Math.cos(a) * r * rings[i][0], cy, cz + Math.sin(a) * r * rings[i][0]));
+        if (k) g.lineTo(v[0], v[1]); else g.moveTo(v[0], v[1]);
+      }
+      g.closePath(); g.fillStyle = rgba(rings[i][1], 0.9); g.fill();
+    }
+    if (kind === 'us') {
+      g.beginPath();
+      for (k = 0; k < 10; k++) {
+        a = -PI / 2 + k * PI / 5; var rr = (k % 2 ? 0.38 : 0.95) * r;
+        v = where === 'side' ? prj(mv(M, cx + Math.cos(a) * rr, cy - Math.sin(a) * rr, cz)) : prj(mv(M, cx - Math.sin(a) * rr, cy, cz + Math.cos(a) * rr));
+        if (k) g.lineTo(v[0], v[1]); else g.moveTo(v[0], v[1]);
+      }
+      g.closePath(); g.fillStyle = rgba('#e8e4d8', 0.95); g.fill();
+    }
+  }
+  function aeroWing(g, P, M, prj, tone, L, A, span) {
+    var pts = P.pts, top = [], bot = [], i, n, v;
+    for (i = 0; i < pts.length; i++) {
+      top.push(prj(mv(M, pts[i][0], pts[i][1], pts[i][2])));
+      bot.push(prj(mv(M, pts[i][0] - pts[i][3], pts[i][1], pts[i][2])));
+    }
+    var e1 = mv(M, 0, 0, P.s), e2 = mv(M, -1, 0, 0);
+    n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    if (P.s < 0) n = [-n[0], -n[1], -n[2]];
+    var up = mv(M, 0, 1, 0), seeTop = up[2] >= 0, nn = seeTop ? up : [-up[0], -up[1], -up[2]];
+    var col = tone(nn, seeTop ? P.col : (P.und || P.col), null);
+    g.beginPath();
+    g.moveTo(top[0][0], top[0][1]);
+    for (i = 1; i < top.length; i++) g.lineTo(top[i][0], top[i][1]);
+    for (i = bot.length - 1; i >= 0; i--) g.lineTo(bot[i][0], bot[i][1]);
+    g.closePath();
+    g.fillStyle = col; g.fill();
+    /* leading edge catches light */
+    var le = tone([mv(M, 1, 0, 0)[0], mv(M, 1, 0, 0)[1], mv(M, 1, 0, 0)[2]], P.col, null);
+    g.strokeStyle = le; g.lineWidth = Math.max(0.8, span * 0.006); g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(top[0][0], top[0][1]); for (i = 1; i < top.length; i++) g.lineTo(top[i][0], top[i][1]); g.stroke();
+    /* roundels on the wing */
+    if (pts.length > 6 && (A.marks === 'us' || A.marks === 'uk' || A.marks === 'jp')) {
+      var pm = pts[Math.round(pts.length * 0.72)], ch = pm[3];
+      if (A.marks !== 'us' || (seeTop ? P.s < 0 : P.s > 0)) aeroMark(g, A.marks, M, prj, pm[0] - ch * 0.5, pm[1], pm[2], ch * 0.36, 'wing');
+    }
+    if (A.stripes && pts.length > 6) {
+      var j;
+      for (j = 0; j < 5; j++) {
+        var z0 = 0.16 + j * 0.03, z1 = z0 + 0.03, u0 = Math.round(z0 / A.wing.b * 8), u1 = Math.round(z1 / A.wing.b * 8);
+        if (u1 >= pts.length) break;
+        var q0 = pts[u0], q1 = pts[u1];
+        var s1 = prj(mv(M, q0[0], q0[1], q0[2])), s2 = prj(mv(M, q1[0], q1[1], q1[2])), s3 = prj(mv(M, q1[0] - q1[3], q1[1], q1[2])), s4 = prj(mv(M, q0[0] - q0[3], q0[1], q0[2]));
+        g.fillStyle = rgba(j % 2 ? '#141414' : '#d8d8d0', 0.7);
+        g.beginPath(); g.moveTo(s1[0], s1[1]); g.lineTo(s2[0], s2[1]); g.lineTo(s3[0], s3[1]); g.lineTo(s4[0], s4[1]); g.closePath(); g.fill();
+      }
+    }
+  }
+  function aeroFin(g, V, M, prj, tone, A, span) {
+    var pts = [], k, v;
+    if (V.oval) {
+      for (k = 0; k <= 12; k++) {
+        var a = PI + k / 12 * PI, cxf = V.x - V.c0 * 0.5, hh = V.h, dn = V.dn || 0;
+        pts.push([cxf + Math.cos(a) * V.c0 * 0.55, (Math.sin(a) < 0 ? -Math.sin(a) * hh : 0) + 0.01, V.z]);
+      }
+      if (V.dn) for (k = 0; k <= 6; k++) { var a2 = k / 6 * PI; pts.push([V.x - V.c0 * 0.5 + Math.cos(a2) * V.c0 * 0.5, -Math.sin(a2) * V.dn + 0.01, V.z]); }
+    } else {
+      var yb = 0.01 + (V.z ? 0.02 : 0);
+      pts = [[V.x, yb, V.z], [V.xt + (V.c0 - V.c1) * 0.1, yb + V.h, V.z], [V.xt - V.c1, yb + V.h * 0.96, V.z], [V.x - V.c0 - 0.03, yb, V.z]];
+    }
+    var side = mv(M, 0, 0, 1), n = side[2] >= 0 ? side : [-side[0], -side[1], -side[2]];
+    g.beginPath();
+    for (k = 0; k < pts.length; k++) { v = prj(mv(M, pts[k][0], pts[k][1], pts[k][2])); if (k) g.lineTo(v[0], v[1]); else g.moveTo(v[0], v[1]); }
+    g.closePath(); g.fillStyle = tone(n, A.col, null); g.fill();
+    g.strokeStyle = tone(mv(M, 0, 1, 0), A.col, null); g.lineWidth = Math.max(0.8, span * 0.005); g.stroke();
+  }
+  function aeroProp(g, x, r, yc, zc, M, prj, t, L) {
+    var k, v, a, pts = [];
+    for (k = 0; k < 16; k++) { a = k / 16 * TAU; v = prj(mv(M, x, yc + Math.cos(a) * r, zc + Math.sin(a) * r)); pts.push(v); }
+    g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (k = 1; k < 16; k++) g.lineTo(pts[k][0], pts[k][1]); g.closePath();
+    g.fillStyle = rgba(mix(L.key || '#f3c77a', '#c8c8c0', 0.5), 0.07); g.fill();
+    var b = Math.floor(num(t, 0) * 12) % 4, bl = (b * 0.8) % TAU;
+    g.strokeStyle = rgba('#141414', 0.2); g.lineWidth = 1.6;
+    g.beginPath();
+    for (k = 0; k < 3; k++) { a = bl + k * TAU / 3; var e = prj(mv(M, x, yc + Math.cos(a) * r * 0.95, zc + Math.sin(a) * r * 0.95)), c0 = prj(mv(M, x, yc, zc)); g.moveTo(c0[0], c0[1]); g.lineTo(e[0], e[1]); }
+    g.stroke();
+    var hub = prj(mv(M, x + 0.004, yc, zc));
+    disc(g, hub[0], hub[1], Math.max(1, r * 0.1 * Math.abs(prj(mv(M, 0, 1, 0))[1])), '#2a2a2a');
+  }
+  /* aero(g, env, x, y, span, o): o = { kind, yaw, pitch, roll (radians),
+     light {lx, ly, key, dark, amb, rim, id}, t, persp, dynamic }.
+     Static poses are cached as sprites (airframe with an inner rim);
+     dynamic poses are painted directly with an offset-silhouette rim.
+     Propellers are always drawn live. */
+  function aero(g, env, x, y, span, o) {
+    var A = AERO[o.kind] || AERO.he111, L = o.light || {}, C = store(env);
+    var yaw = num(o.yaw, 0), pitch = num(o.pitch, 0), roll = num(o.roll, 0), t = num(o.t, 0);
+    var lx = num(L.lx, -0.5), ly = num(L.ly, -0.8), ln = Math.sqrt(lx * lx + ly * ly) || 1, rimW = Math.max(1, span * 0.006);
+    if (o.dynamic || span < 70) {
+      g.save(); g.translate(x, y);
+      if (span >= 40) { g.save(); g.translate(lx / ln * rimW, ly / ln * rimW); aeroSil(g, A, span, yaw, pitch, roll, L.rim || '#f3c77a', o); g.restore(); }
+      aeroPaint(g, A, span, yaw, pitch, roll, L, t, o);
+      g.restore();
+      return;
+    }
+    var pad = span * 0.12, w = span * 1.4 + pad * 2, hgt = span * 1.1 + pad * 2;
+    var qy = Math.round(yaw * 40), qp = Math.round(pitch * 40), qr = Math.round(roll * 40);
+    var key = 'aero:' + (o.kind || 'x') + ':' + Math.round(span) + ':' + qy + ':' + qp + ':' + qr + ':' + (L.id || '');
+    var lru = C.__aeroLRU || (C.__aeroLRU = []), sp = C[key];
+    if (!sp) {
+      sp = sprite(g, env, key, w, hgt, function (c, ww, hh, s) {
+        var T = temp(ww, hh, s), tg = T.g;
+        tg.translate(ww / 2, hh / 2);
+        aeroPaint(tg, A, span, qy / 40, qp / 40, qr / 40, L, 0, { persp: o.persp, noProps: 1 });
+        var Rm = temp(ww, hh, s), rg = Rm.g;
+        rg.drawImage(T.c, 0, 0, ww, hh);
+        rg.globalCompositeOperation = 'destination-out'; rg.drawImage(T.c, -lx / ln * rimW, -ly / ln * rimW, ww, hh);
+        rg.globalCompositeOperation = 'source-in'; rg.fillStyle = L.rim || '#f3c77a'; rg.fillRect(0, 0, ww, hh);
+        c.drawImage(T.c, 0, 0, ww, hh);
+        c.globalAlpha = 0.9; c.drawImage(Rm.c, 0, 0, ww, hh); c.globalAlpha = 1;
+      }, span > 300 ? 1 : 0.9);
+      lru.push(key);
+      if (lru.length > 40) { var old = lru.shift(); if (old !== key) delete C[old]; }
+    }
+    put(g, sp, x - w / 2, y - hgt / 2);
+    g.save(); g.translate(x, y); aeroProps(g, A, span, qy / 40, qp / 40, qr / 40, L, t, o); g.restore();
+  }
+
+  /* ------------------------------------------------------------------
+     11. AIR — the air war
+     p: skyMode, bombers, fighters, kind (bomber·lancaster·b17·b29·
+        stuka·fighter·zero·biplane), tracers, flak, contrails,
+        cityBelow, fall
+     ------------------------------------------------------------------ */
+  var AIR_KIND = { bomber: 'he111', lancaster: 'lancaster', b17: 'b17', b29: 'b29', stuka: 'ju87', fighter: 'spitfire', zero: 'zero', biplane: 'swordfish' };
+  var AIR_FOE = { he111: 'hurricane', lancaster: 'bf109', b17: 'bf109', b29: 'zero', ju87: 'hurricane', spitfire: 'bf109', hurricane: 'bf109', zero: 'p51', swordfish: 'bf109', bf109: 'spitfire', p51: 'bf109' };
+  function airPlan(p, env) {
+    var C = store(env);
+    if (C.airPlan) return C.airPlan;
+    var kindP = str(p.kind, 'bomber'), kind = AIR_KIND[kindP] || (AERO[kindP] ? kindP : 'he111');
+    var city = flag01(p.cityBelow, false);
+    var night0 = kind === 'lancaster' || kind === 'he111' || (kind === 'b29' && city);
+    var P = scheme(p, env, night0 ? (kind === 'b29' ? 'red' : 'night') : 'day'), sd = seedOf(env), R = rng(sd * 7 + 11);
+    var bomberKinds = { he111: 1, lancaster: 1, b17: 1, b29: 1, c47: 1, ju52: 1 };
+    var mode = kind === 'ju87' ? 'dive' : (kind === 'swordfish' ? 'torpedo' : (bomberKinds[kind] ? 'formation' : 'dogfight'));
+    var night = P.night || P.mode === 'red';
+    var pl = {
+      kind: kind, mode: mode, P: P, sd: sd, night: night, city: city,
+      nB: inum(p.bombers, mode === 'formation' ? 6 : (mode === 'dive' ? 4 : (mode === 'torpedo' ? 3 : 0)), 0, 14),
+      nF: inum(p.fighters, mode === 'dogfight' ? 2 : 0, 0, 10),
+      tracers: flag01(p.tracers, mode === 'dogfight' || mode === 'torpedo'), flak: inum(p.flak, mode === 'formation' ? 2 : (mode === 'torpedo' ? 1 : 0), 0, 3),
+      contrails: flag01(p.contrails, mode === 'formation' && !night && !city), fall: flag01(p.fall, false), dir: R() < 0.5 ? 1 : -1
+    };
+    if (p.flak === true) pl.flak = 2;
+    if (p.bombers === true) pl.nB = 6;
+    if (p.fighters === true) pl.nF = 3;
+    pl.sea = !city && (kind === 'zero' || kind === 'swordfish');
+    pl.below = city || pl.sea || mode === 'dive';
+    pl.hor = !pl.below ? 520 : (mode === 'torpedo' ? 330 : 230);
+    pl.foe = AIR_FOE[kind] || 'bf109';
+    pl.lx = P.mode === 'dawn' || P.mode === 'dusk' ? 0.85 * -pl.dir : (night ? -0.3 : -0.5);
+    pl.ly = city && night ? 0.75 : (P.mode === 'dawn' || P.mode === 'dusk' ? -0.3 : -0.85);
+    pl.sunX = pl.lx > 0 ? 1080 : 200;
+    pl.aL = { lx: pl.lx, ly: pl.ly, key: city && night ? P.key : (night ? mix(P.rim, P.moon, 0.4) : P.key), dark: P.near, amb: P.mid,
+      rim: city && night ? lt(P.key, 0.1) : (night ? lt(P.rim, 0.3) : lt(P.cloudLit, 0.2)), id: 'a' + P.mode };
+    C.airPlan = pl;
+    return pl;
+  }
+
+  /* the world far below: a painted city (fires by night), fields, sea */
+  function airGround(g, env, pl) {
+    var P = pl.P, hor = pl.hor;
+    return sprite(g, env, 'airgr', FW, YB - hor + 8, function (c) {
+      c.translate(-XL, -hor);
+      var R = rng(pl.sd + 91), i, j, v, u, x, y;
+      if (pl.sea) {
+        c.fillStyle = vgrad(c, hor, YB, [0, mix(P.wTop, P.haze, 0.5), 0.3, P.wTop, 1, P.wBot]); c.fillRect(XL, hor, FW, YB - hor);
+        c.fillStyle = rgba(pl.night ? P.rim : P.glow, 0.1);
+        for (i = 0; i < 300; i++) { v = Math.pow(R(), 1.8); y = hor + 2 + v * (YB - hor); c.fillRect(XL + R() * FW, y, 6 + v * 60 * R(), 0.8 + v * 1.4); }
+        return;
+      }
+      var far = pl.night ? mix(P.ground, P.haze, 0.45) : mix(P.haze, '#7d8a6a', 0.3), near = pl.night ? dk(P.ground, 0.25) : mix('#56654a', P.mid2, 0.3);
+      c.fillStyle = vgrad(c, hor, YB, [0, far, 1, near]);
+      c.fillRect(XL, hor, FW, YB - hor);
+      var cx = 640 + (R() - 0.5) * 200, fz = 300, H0 = 160;
+      function prj(uu, vv) { return [cx + uu * fz / vv, hor + H0 / vv]; }
+      /* patchwork fields, rotated */
+      for (j = 0; j < 90; j++) {
+        v = 0.7 + Math.pow(R(), 1.3) * 11; u = (R() - 0.5) * 3 * v;
+        var a = prj(u, v), sz = (0.4 + R() * 0.9);
+        var b = prj(u + sz, v), d = prj(u, v * (1 + 0.08 * sz)), e = prj(u + sz, v * (1 + 0.08 * sz));
+        c.fillStyle = rgba(pl.night ? mix(P.ground, '#1e2a20', 0.4) : ['#5d6b4a', '#6d7554', '#566247', '#7a7d5c', '#4f5c44'][Math.floor(R() * 5)], 0.5 * (1 - clamp(v / 12, 0, 0.8)));
+        c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(e[0], e[1]); c.lineTo(d[0], d[1]); c.closePath(); c.fill();
+      }
+      /* the city: irregular blocks around a centre, denser inward */
+      if (pl.city) {
+        for (j = 0; j < 900; j++) {
+          var rr = Math.pow(R(), 0.7) * 4.2, ang = R() * TAU;
+          u = Math.cos(ang) * rr * 1.3; v = 3 + Math.sin(ang) * rr * 0.6;
+          if (v < 0.8) continue;
+          var bw = 0.1 + R() * 0.22, bd = 0.02 + R() * 0.04;
+          var p1 = prj(u, v), p2 = prj(u + bw, v), p3 = prj(u + bw, v + bd * v), p4 = prj(u, v + bd * v);
+          var lum0 = R();
+          c.fillStyle = pl.night ? mix(dk(P.mid2, 0.35), P.ground, lum0 * 0.6) : mix('#6c6c64', '#8c8a80', lum0);
+          c.beginPath(); c.moveTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); c.lineTo(p3[0], p3[1]); c.lineTo(p4[0], p4[1]); c.closePath(); c.fill();
+          if (!pl.night) { c.fillStyle = rgba('#2a2a28', 0.35); c.fillRect(p1[0], p1[1] - 1, p2[0] - p1[0], 1); }
+        }
+      }
+      /* a river: a filled band with a glint */
+      c.beginPath();
+      for (j = 0; j <= 40; j++) { v = 0.7 + j * 0.3; u = Math.sin(v * 0.7 + 1) * 1.8 - 0.8; var q1 = prj(u - 0.12, v); if (j) c.lineTo(q1[0], q1[1]); else c.moveTo(q1[0], q1[1]); }
+      for (j = 40; j >= 0; j--) { v = 0.7 + j * 0.3; u = Math.sin(v * 0.7 + 1) * 1.8 - 0.8; var q2 = prj(u + 0.12, v); c.lineTo(q2[0], q2[1]); }
+      c.closePath(); c.fillStyle = pl.night ? mix(P.wTop, P.haze, 0.3) : mix('#8fa6b0', P.haze, 0.3); c.fill();
+      c.fillStyle = vgrad(c, hor, hor + 80, [0, rgba(P.haze, 0.95), 1, rgba(P.haze, 0)]);
+      c.fillRect(XL, hor, FW, 80);
+    }, 0.7);
+  }
+  /* a soft contrail band from (x0,y0) to (x1,y1), widening */
+  function trail(g, x0, y0, x1, y1, w0, w1, a, col) {
+    var dx = x1 - x0, dy = y1 - y0, l = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / l, ny = dx / l, k;
+    var gr = g.createLinearGradient(x0, y0, x1, y1);
+    gr.addColorStop(0, rgba(col, 0)); gr.addColorStop(0.06, rgba(col, a)); gr.addColorStop(0.5, rgba(col, a * 0.55)); gr.addColorStop(1, rgba(col, 0));
+    g.fillStyle = gr;
+    for (k = 0; k < 2; k++) {
+      var m = k ? 0.45 : 1;
+      g.beginPath();
+      g.moveTo(x0 + nx * w0 * m, y0 + ny * w0 * m);
+      g.quadraticCurveTo(x0 + dx * 0.5 + nx * (w0 + w1) * 0.5 * m, y0 + dy * 0.5 + ny * (w0 + w1) * 0.5 * m, x1 + nx * w1 * m, y1 + ny * w1 * m);
+      g.lineTo(x1 - nx * w1 * m, y1 - ny * w1 * m);
+      g.quadraticCurveTo(x0 + dx * 0.5 - nx * (w0 + w1) * 0.5 * m, y0 + dy * 0.5 - ny * (w0 + w1) * 0.5 * m, x0 - nx * w0 * m, y0 - ny * w0 * m);
+      g.closePath(); g.fill();
+    }
+  }
+
+  SC.air = function (g, t, p, env) {
+    p = p || {};
+    var pl = airPlan(p, env), P = pl.P, cam = camOf(g), tm = timeOf(env), tq = stepT(env), dur = durOf(env), C = store(env);
+    var LLib = libLight(env, 'air', P, { x: pl.lx, y: pl.ly, k: pl.night ? 0.4 : 0.55, key: pl.aL.key, back: pl.night ? P.rim : P.cloudLit, bk: 0.5 });
+    if (!C.airSky) {
+      var gl = [];
+      if (!pl.night) gl.push({ x: pl.sunX, y: 30, rx: 760, ry: 380, c: P.glow, a: 0.45 });
+      if (P.mode === 'dawn' || P.mode === 'dusk') gl.push({ x: pl.sunX, y: pl.hor, rx: 820, ry: 240, c: P.glow, a: 0.65 });
+      if (pl.city && pl.night) gl.push({ x: 640, y: pl.hor, rx: 1100, ry: 220, c: P.mode === 'red' ? P.glow : '#c2461a', a: 0.4 });
+      C.airSky = skyLayer(g, env, P, { hor: Math.min(YB, pl.hor + 20), seed: pl.sd, stars: pl.night ? 0.9 : 0, glows: gl, key: 'air',
+        moon: pl.night && !pl.city ? { x: pl.dir > 0 ? 1030 : 250, y: 90, r: 18 } : null });
+      C.airDeck = cloudDeck(g, env, 'air', P, { mode: P.mode, fire: pl.city && P.mode === 'red', lx: pl.lx, ly: pl.ly, y0: 10, y1: Math.min(420, pl.hor - 40), seed: pl.sd, dense: pl.below ? 0.4 : 0.8, glowX: pl.night ? (pl.dir > 0 ? 1030 : 250) : pl.sunX });
+    }
+    pf(g, null);
+    g.save(); plx(g, cam, 0.02); drawSkyLayer(g, C.airSky); g.restore();
+    pf(g, 'sky');
+    drawDeck(g, cam, C.airDeck, tm);
+    pf(g, 'deck');
+    if (pl.below) {
+      g.save(); plx(g, cam, 0.25); put(g, airGround(g, env, pl), XL, pl.hor); g.restore();
+      if (pl.city) airCityLife(g, env, pl, cam, tm, tq, dur);
+      if (pl.sea) airSeaLife(g, env, pl, cam, LLib, tm, tq, dur);
+    }
+    pf(g, 'below');
+    if (pl.mode === 'formation') { if (pl.below) airOverTarget(g, env, pl, cam, LLib, tm, tq, dur); else airOverhead(g, env, pl, cam, LLib, tm, tq, dur); }
+    else if (pl.mode === 'dive') airDive(g, env, pl, cam, LLib, tm, tq, dur);
+    else if (pl.mode === 'torpedo') airTorpedo(g, env, pl, cam, LLib, tm, tq, dur);
+    else airDogfight(g, env, pl, cam, LLib, tm, tq, dur);
+    pf(g, 'planes');
+  };
+  SC.air.mood = function (p) {
+    p = p || {};
+    var k = str(p.kind, 'bomber');
+    if (p.skyMode) return skyMood(p, 'day');
+    if (k === 'lancaster' || k === 'bomber') return 'night';
+    if (k === 'b29' && p.cityBelow) return 'fire';
+    return 'day';
+  };
+
+  function airCityLife(g, env, pl, cam, tm, tq, dur) {
+    var P = pl.P, i, R = rng(pl.sd + 71), C = store(env);
+    g.save(); plx(g, cam, 0.3);
+    if (pl.night) {
+      if (!C.airFires) { C.airFires = []; for (i = 0; i < 14; i++) C.airFires.push({ x: 640 + (R() - 0.5) * 820, y: pl.hor + 70 + Math.pow(R(), 0.7) * 170, s: 0.6 + R() * 0.8 }); }
+      var F = C.airFires;
+      g.save(); g.globalCompositeOperation = 'lighter';
+      var gs = glowSprite(g, env, P.mode === 'red' ? P.glow : '#ff8a3d');
+      for (i = 0; i < F.length; i++) glow(g, gs, F[i].x, F[i].y, 70 * F[i].s, 0.45 * (0.85 + 0.15 * Math.sin(tq * 7 + i)));
+      g.restore();
+      for (i = 0; i < F.length; i++) fire(g, F[i].x, F[i].y + 3, 22 * F[i].s, 14 * F[i].s, { t: tq, seed: i + 7, i: 0.8, glow: false });
+      for (i = 0; i < F.length; i += 3) smokeColumn(g, env, F[i].x, F[i].y - 6, 190 * F[i].s, { w0: 18 * F[i].s, w1: 110 * F[i].s, wind: 0.8, time: tm, rate: 0.05, seed: pl.sd + i, n: 11,
+        dark: mix(P.near, '#241a16', 0.4), lit: P.key, top: mix(P.cloud, P.haze, 0.4), a: 0.7, litH: 0.4, topA: 0.2 });
+      for (i = 0; i < 4; i++) searchlight(g, 180 + i * 310 + R() * 60, pl.hor + 90 + R() * 70, (i - 1.5) * 14 + Math.sin(tm * 0.3 + i) * 12, 560, { w: 36, a: 0.24, col: '#dfe9f4' });
+      for (i = 0; i < 5; i++) {
+        var fx = 330 + i * 160 + Math.sin(i * 3) * 50, fy = pl.hor + 10 + fract(tm * 0.025 + i * 0.21) * 80;
+        lglow(g, fx, fy, 24, '#ffe8b0', 0.55); disc(g, fx, fy, 2, '#fff6dc');
+      }
+    } else {
+      events(12, dur, 3, pl.sd + 3, tm, function (j, age) {
+        var x = 640 + (h2(j, 1) - 0.5) * 640, y = pl.hor + 70 + h2(j, 2) * 150, r = 6 + age * 24;
+        if (age < 0.1) disc(g, x, y, r * 0.6, rgba('#fff2c8', (0.1 - age) * 8));
+        disc(g, x, y - age * 12, r, rgba('#dcdcd4', 0.6 * (1 - age)));
+      });
+    }
+    g.restore();
+  }
+  function airSeaLife(g, env, pl, cam, L, tm, tq, dur) {
+    var P = pl.P, i;
+    if (pl.mode === 'torpedo') return;
+    g.save(); plx(g, cam, 0.3);
+    var xs = [420, 700, 930];
+    for (i = 0; i < 3; i++) {
+      var x = xs[i] + (pl.dir < 0 ? 0 : 0), y = pl.hor + 60 + i * 34;
+      ship(g, x, y, 170 + i * 40, { kind: i === 1 ? 'battleship' : (i ? 'cruiser' : 'destroyer'), face: i % 2 ? 1 : -1, light: hazedL(env, 'airS' + i, L, 0.5 - i * 0.1), t: tq, burn: i === 1 ? 0.8 : 0.3 });
+      smokeColumn(g, env, x + 10, y - 20, 240, { w0: 26, w1: 150, wind: 0.6, time: tm, rate: 0.04, seed: pl.sd + 40 + i, n: 13,
+        dark: mix(P.near, '#262020', 0.4), lit: '#ff9a4a', top: mix(P.cloud, P.haze, 0.3), a: 0.8, litH: 0.3, topA: 0.3 });
+    }
+    g.restore();
+  }
+  function airFlak(g, env, pl, cx, cy, sx, sy, n, tm, dur, sizeK, seedK) {
+    events(n, dur, 1.6, pl.sd + 13 + (seedK || 0), tm, function (j, age) {
+      var x = cx + (h2(j, 1) - 0.5) * sx, y = cy + (h2(j, 2) - 0.5) * sy;
+      flak(g, x, y, (12 + h2(j, 3) * 14) * (sizeK || 1), { age: age, seed: j + pl.sd });
+    });
+  }
+
+  /* bombers overhead, flying away: contrails converge on them */
+  function airOverhead(g, env, pl, cam, L, tm, tq, dur) {
+    var P = pl.P, n = Math.max(1, pl.nB), i, dir = pl.dir, list = [];
+    var VP = [640 - dir * 420, 430], P0 = [640 + dir * 250, 120];
+    var ux = P0[0] - VP[0], uy = P0[1] - VP[1], ul = Math.sqrt(ux * ux + uy * uy); ux /= ul; uy /= ul;
+    for (i = 0; i < n; i++) {
+      var d = 1 + i * 0.75 + Math.floor(i / 2) * 0.2, lat = i === 0 ? 0 : (i % 2 ? 1 : -1) * (120 + 30 * (i % 3));
+      var bx = P0[0] - uy * lat, by = P0[1] + ux * lat * 0.6;
+      list.push({ x: VP[0] + (bx - VP[0]) / d, y: VP[1] + (by - VP[1]) / d, d: d, i: i });
+    }
+    list.sort(function (a, b) { return b.d - a.d; });
+    pf(g, null);
+    g.save(); plx(g, cam, 0.4);
+    if (pl.flak) airFlak(g, env, pl, VP[0] + ux * 300, VP[1] + uy * 300 - 60, 900, 360, [0, 8, 14, 22][pl.flak], tm, dur, 0.9);
+    g.restore();
+    pf(g, 'flakBack');
+    var yaw = dir > 0 ? PI - 1.05 : 1.05;
+    for (var k = 0; k < list.length; k++) {
+      var it = list[k], s = 1 / it.d, span = 600 * s, f = 0.4 + s * 0.7;
+      var bob = Math.sin(tq * 1.1 + it.i * 1.9) * 3 * s, px = it.x + Math.sin(tm * 0.17 + it.i) * 5 * s, py = it.y + bob;
+      g.save(); plx(g, cam, f);
+      if (pl.contrails) {
+        var cs = sprite(g, env, 'ctr' + it.i, FW, FH, (function (it2, s2, span2) { return function (c) {
+          c.translate(-XL, -YT);
+          var e, offs = [-0.27, -0.14, 0.14, 0.27];
+          for (e = 0; e < 4; e++) {
+            var ex = it2.x - uy * offs[e] * span2 * 0.5 * dir, ey = it2.y + ux * offs[e] * span2 * 0.22;
+            trail(c, ex + ux * span2 * 0.1, ey + uy * span2 * 0.1, ex + ux * 1400 * s2, ey + uy * 1400 * s2, 1 + 2 * s2, 12 + 60 * s2, 0.5, '#ffffff');
+          }
+        }; })(it, s, span), 0.4);
+        put(g, cs, XL + (px - it.x), YT + (py - it.y));
+        pf(g, 'contrails');
+      }
+      var falling = pl.fall && it.i === Math.min(2, n - 1);
+      if (falling) airStricken(g, env, pl, px, py, span, yaw, tm, tq, dur, it.i);
+      else aero(g, env, px, py, span, { kind: pl.kind, yaw: yaw + (it.i % 3 - 1) * 0.04, pitch: 0.22, roll: -0.42, light: pl.aL, t: tq });
+      g.restore();
+      pf(g, 'aero');
+    }
+    g.save(); plx(g, cam, 1.15);
+    if (pl.flak) airFlak(g, env, pl, 640, 200, 1400, 300, [0, 3, 5, 8][pl.flak], tm + 2.7, dur, 1.7, 5);
+    if (pl.nF) airFighterPasses(g, env, pl, tm, tq, dur);
+    g.restore();
+  }
+  /* bombers at their altitude over the target, the city far below */
+  function airOverTarget(g, env, pl, cam, L, tm, tq, dur) {
+    var n = Math.max(1, pl.nB), i, dir = pl.dir, list = [];
+    for (i = 0; i < n; i++) {
+      var d = 1 + i * 0.6;
+      list.push({ x: 640 + dir * 170 - dir * i * 170 / Math.sqrt(d) + (i % 2 ? 60 : -40) / d, y: 190 + i * 22 - (i % 2 ? 40 : 0) / d, d: d, i: i });
+    }
+    list.sort(function (a, b) { return b.d - a.d; });
+    g.save(); plx(g, cam, 0.45);
+    if (pl.flak) airFlak(g, env, pl, 640, 230, 1200, 240, [0, 8, 14, 22][pl.flak], tm, dur, 0.9);
+    g.restore();
+    var yaw = dir > 0 ? 0.3 : PI - 0.3;
+    for (var k = 0; k < list.length; k++) {
+      var it = list[k], s = 1 / it.d, span = 520 * s;
+      g.save(); plx(g, cam, 0.5 + s * 0.6);
+      var px = it.x + Math.sin(tm * 0.2 + it.i) * 4 * s, py = it.y + Math.sin(tq * 1.2 + it.i) * 3 * s;
+      if (pl.fall && it.i === Math.min(2, n - 1)) airStricken(g, env, pl, px, py, span, yaw, tm, tq, dur, it.i);
+      else aero(g, env, px, py, span, { kind: pl.kind, yaw: yaw, pitch: -0.06, roll: 0.28, light: pl.aL, t: tq });
+      if (pl.night) { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, glowSprite(g, env, '#ff9a4a'), px, py, span * 0.25, 0.08); g.restore(); }
+      g.restore();
+    }
+    g.save(); plx(g, cam, 1.15);
+    if (pl.flak) airFlak(g, env, pl, 640, 160, 1400, 260, [0, 3, 5, 8][pl.flak], tm + 2.7, dur, 1.6, 5);
+    if (pl.nF) airFighterPasses(g, env, pl, tm, tq, dur);
+    g.restore();
+  }
+  /* a stricken aircraft falls away trailing smoke; two parachutes open — no gore */
+  function airStricken(g, env, pl, x0, y0, span, yaw, tm, tq, dur, idx) {
+    var P = pl.P, f = clamp(tq / dur, 0, 1), dir = pl.dir;
+    var x = x0 - dir * f * 120, y = y0 + f * f * 240;
+    smokeColumn(g, env, x, y + 6, 240 + f * 140, { w0: span * 0.08, w1: span * 0.5 + 60, wind: -dir * 0.9, time: tm, rate: 0.09, seed: pl.sd + 700 + idx, n: 18,
+      dark: mix(P.near, '#221a18', 0.4), lit: '#ff9a4a', top: mix(P.cloud, P.haze, 0.4), a: 0.8, litH: 0.25, topA: 0.25 });
+    aero(g, env, x, y, span, { kind: pl.kind, yaw: yaw, pitch: -0.2 - f * 0.5, roll: 0.3 + f * 0.9, light: pl.aL, t: tq, dynamic: 1 });
+    fire(g, x - dir * span * 0.1, y, span * 0.1, span * 0.09, { t: tq, seed: 3, i: 0.9, glow: true });
+    var k;
+    for (k = 0; k < 2; k++) {
+      var pf = clamp((f - 0.3 - k * 0.15) / 0.55, 0, 1);
+      if (pf <= 0) continue;
+      chute(g, x0 - dir * (30 + k * 60), y0 + 40 + pf * 150 + k * 18, 11 + span * 0.02, P, tq, k);
+    }
+  }
+  function chute(g, x, y, r, P, tq, k) {
+    var sw = Math.sin(tq * 2 + k) * 0.08;
+    g.save(); g.translate(x, y); g.rotate(sw);
+    g.fillStyle = mix(P.cloudLit, '#d8d0bc', 0.5);
+    g.beginPath(); g.moveTo(-r, 0); g.quadraticCurveTo(-r, -r * 1.1, 0, -r * 1.15); g.quadraticCurveTo(r, -r * 1.1, r, 0);
+    g.quadraticCurveTo(r * 0.5, -r * 0.18, 0, -r * 0.1); g.quadraticCurveTo(-r * 0.5, -r * 0.18, -r, 0); g.closePath(); g.fill();
+    g.fillStyle = rgba('#000000', 0.28);
+    g.beginPath(); g.moveTo(0, -r * 1.15); g.quadraticCurveTo(r, -r * 1.1, r, 0); g.quadraticCurveTo(r * 0.5, -r * 0.18, 0, -r * 0.1); g.closePath(); g.fill();
+    g.strokeStyle = rgba(P.near, 0.7); g.lineWidth = 0.6;
+    g.beginPath(); g.moveTo(-r, 0); g.lineTo(0, r * 1.5); g.lineTo(r, 0); g.moveTo(0, -r * 0.1); g.lineTo(0, r * 1.5); g.stroke();
+    g.fillStyle = P.near; g.fillRect(-r * 0.12, r * 1.45, r * 0.24, r * 0.6);
+    g.restore();
+  }
+  /* fighters slash past the formation with tracers */
+  function airFighterPasses(g, env, pl, tm, tq, dur) {
+    var i, n = pl.nF;
+    for (i = 0; i < n; i++) {
+      var per = 3.2 + h2(i, 9) * 1.4, ph = fract(tm / per + i / n);
+      var dir = (i % 2 ? -1 : 1) * pl.dir;
+      var x = 640 - dir * 820 + dir * ph * 1640, y = 120 + h2(i, 3) * 280 + ph * (h2(i, 4) - 0.5) * 160;
+      var span = 110 + h2(i, 5) * 70;
+      aero(g, env, x, y, span, { kind: pl.foe === 'p51' ? 'p51' : (i % 3 === 2 ? AIR_FOE[pl.foe] || 'spitfire' : pl.foe), yaw: dir > 0 ? 0.35 : PI - 0.35, pitch: (h2(i, 4) - 0.5) * 0.5, roll: dir * 0.6, light: pl.aL, t: tq });
+      if (pl.tracers && ph > 0.15 && ph < 0.75) tracers(g, x + dir * span * 0.45, y, x + dir * 640, y + (h2(i, 4) - 0.5) * 140, { t: tm, n: 5, col: '#ffc860', speed: 1.8, w: 1.5 });
+    }
+  }
+
+  function airDogfight(g, env, pl, cam, L, tm, tq, dur) {
+    var P = pl.P, i, dir = pl.dir, f = tq / dur, n = Math.max(2, pl.nF);
+    /* broad soft contrail curves, high up */
+    g.save(); plx(g, cam, 0.25);
+    if (pl.contrails || (!pl.night && !pl.below)) {
+      for (i = 0; i < 3; i++) {
+        var k, a0 = h2(pl.sd, i) * TAU, cx = 250 + i * 380, cy = 120 + (i % 2) * 60, r = 90 + i * 40, px0 = 0, py0 = 0;
+        for (k = 0; k <= 30; k++) {
+          var a = a0 + k / 30 * (3 + i * 0.4), rr = r * (1 + k / 50);
+          var x = cx + Math.cos(a) * rr + k * 6, y = cy + Math.sin(a) * rr * 0.5;
+          if (k) trail(g, px0, py0, x, y, 3 + k * 0.25, 4 + k * 0.28, 0.1 + 0.2 * (k / 30), '#ffffff');
+          px0 = x; py0 = y;
+        }
+      }
+    }
+    if (pl.flak) airFlak(g, env, pl, 640, 180, 1100, 220, 8 * pl.flak, tm, dur, 0.7);
+    for (i = 0; i < pl.nB; i++) plane(g, 200 + i * 170 + tm * 5 * dir, 250 + (i % 2) * 26, 58, { kind: pl.foe === 'p51' ? 'b17' : 'he111', view: 'side', face: dir, t: tq, light: hazedL(env, 'airDB', L, 0.5) });
+    g.restore();
+    if (!pl.below) airCloudSea(g, env, pl, cam, tm);
+    /* the chase: pursued ahead, pursuer behind, banking through a turn */
+    for (i = n - 1; i >= 0; i--) {
+      var lead = i % 2 === 1, pair = Math.floor(i / 2), sc = pair ? 0.55 : 1;
+      var ph = f * 0.9 + pair * 0.3, base = 640 - dir * 520 + dir * ph * 900;
+      var x0 = base + (lead ? dir * 230 * sc : 0), y0 = 250 + pair * -90 + Math.sin(ph * 3 + (lead ? 0.6 : 0)) * 60 * sc;
+      var bank = (lead ? -0.95 : -0.75) * dir + Math.sin(ph * 4) * 0.2;
+      var kind = lead ? pl.foe : pl.kind, span = (lead ? 250 : 300) * sc;
+      g.save(); plx(g, cam, 0.8 + sc * 0.4);
+      if (lead && pl.fall && f > 0.45 && pair === 0) {
+        var ff = (f - 0.45) / 0.55, fx = x0 + dir * ff * 80, fy = y0 + ff * ff * 220;
+        smokeColumn(g, env, fx, fy + 4, 260, { w0: 16, w1: 130, wind: -dir * 1.1, time: tm, rate: 0.12, seed: pl.sd + 801, n: 16,
+          dark: mix(P.near, '#241c1a', 0.4), lit: '#ff9a4a', top: mix(P.cloud, P.haze, 0.4), a: 0.8, litH: 0.22, topA: 0.25 });
+        aero(g, env, fx, fy, span, { kind: kind, yaw: dir > 0 ? 0.5 : PI - 0.5, pitch: -0.5 - ff * 0.5, roll: dir * (1 + ff * 1.4), light: pl.aL, t: tq, dynamic: 1 });
+        fire(g, fx - dir * span * 0.1, fy, 20, 16, { t: tq, seed: 5, i: 0.9 });
+      } else {
+        aero(g, env, x0, y0, span, { kind: kind, yaw: dir > 0 ? 0.28 : PI - 0.28, pitch: 0.08, roll: bank, light: pl.aL, t: tq, dynamic: 1 });
+        if (!lead && pl.tracers && (f * 10) % 2 < 1.3) {
+          tracers(g, x0 + dir * span * 0.25, y0 + 6, x0 + dir * 260 * sc, y0 - 10, { t: tm, n: 4, col: '#ffc860', speed: 2.2, w: 1.4 });
+          tracers(g, x0 + dir * span * 0.2, y0 - 8, x0 + dir * 250 * sc, y0 - 22, { t: tm + 0.3, n: 4, col: '#ffc860', speed: 2.2, w: 1.4 });
+        }
+      }
+      g.restore();
+    }
+  }
+  function airCloudSea(g, env, pl, cam, tm) {
+    var P = pl.P, C = store(env), i;
+    if (!C.airSea) {
+      C.airSea = [];
+      for (i = 0; i < 2; i++) C.airSea.push({ sp: cloudSprite(g, env, 'airsea' + i, { type: 'cumulus', w: 1500, h: 120 + i * 50, n: 30, seed: pl.sd + 40 + i, banks: 3,
+        body: mix(pl.night ? P.cloud : '#a8b2b8', P.haze, 0.4 - i * 0.15), lit: pl.night ? P.cloudLit : '#f6f0e2', rim: pl.night ? P.rim : '#ffffff',
+        dark: mix(P.mid, P.haze, 0.4), haze: P.haze, lx: pl.lx, ly: -0.9, res: 0.45 }), y: 400 + i * 60, f: 0.4 + i * 0.4, v: -(10 + i * 22) * pl.dir });
+    }
+    for (i = 0; i < C.airSea.length; i++) {
+      var r = C.airSea[i], x = fract((r.v * tm) / 1500 + i * 0.37) * 1500;
+      g.save(); plx(g, cam, r.f); put(g, r.sp, XL - 1500 + x, r.y); put(g, r.sp, XL + x, r.y); g.restore();
+    }
+  }
+
+  function airDive(g, env, pl, cam, L, tm, tq, dur) {
+    var P = pl.P, n = Math.max(1, pl.nB), i, dir = pl.dir, f = tq / dur;
+    g.save(); plx(g, cam, 0.35);
+    events(5, dur, 2.2, pl.sd + 17, tm, function (j, age) {
+      var x = 640 + dir * (60 + h2(j, 1) * 380), y = pl.hor + 90 + h2(j, 2) * 120;
+      explosion(g, x, y, 50, { age: age, seed: j });
+    });
+    if (pl.flak) airFlak(g, env, pl, 640, 200, 1100, 240, 7 * pl.flak, tm, dur, 0.8);
+    g.restore();
+    /* the queue peeling off, then the lead in its dive */
+    for (i = n - 1; i >= 1; i--) {
+      var pf = clamp(f * 1.2 - (i - 1) * 0.22, 0, 1), s = 0.42 - i * 0.05;
+      g.save(); plx(g, cam, 0.6);
+      aero(g, env, 640 - dir * (330 - i * 110) + dir * pf * 160, 70 + i * 26 + pf * 120, 330 * s, { kind: 'ju87', yaw: dir > 0 ? 0.25 : PI - 0.25, pitch: -0.1 - pf * 0.95, roll: dir * pf * 0.5, light: pl.aL, t: tq, dynamic: 1 });
+      g.restore();
+    }
+    g.save(); plx(g, cam, 1.1);
+    var lx = 640 - dir * 330 + dir * f * 640, ly = 60 + f * 300;
+    aero(g, env, lx, ly, 420, { kind: 'ju87', yaw: dir > 0 ? 0.42 : PI - 0.42, pitch: -1.08, roll: dir * 0.18, light: pl.aL, t: tq });
+    if (pl.tracers) tracers(g, 640 + dir * 260, YB, lx, ly + 40, { t: tm, n: 6, col: '#ffc860', speed: 1.4, w: 1.6 });
+    g.restore();
+  }
+
+  function airTorpedo(g, env, pl, cam, L, tm, tq, dur) {
+    var P = pl.P, n = Math.max(1, pl.nB), i, dir = pl.dir, f = tm / dur;
+    g.save(); plx(g, cam, 0.35);
+    var sx = 640 + dir * 250, sy = pl.hor + 18;
+    ship(g, sx, sy, 330, { kind: 'battleship', face: -dir, light: hazedL(env, 'airT', L, 0.35), t: tq, wake: 0.3, fire: 0.6, smoke: 0 });
+    var k;
+    if (pl.tracers) for (k = 0; k < 5; k++) tracers(g, sx - dir * (60 - k * 30), sy - 20, 640 - dir * (60 + k * 150), 90 + k * 50, { t: tm + k * 0.4, n: 5, col: '#ffc860', speed: 1.1, w: 1.3 });
+    if (pl.flak) airFlak(g, env, pl, 640 - dir * 100, 170, 900, 200, 7 * pl.flak, tm, dur, 0.8);
+    g.restore();
+    for (i = n - 1; i >= 0; i--) {
+      var s = i === 0 ? 1 : 0.62 - i * 0.12;
+      g.save(); plx(g, cam, 0.6 + s * 0.6);
+      var x = 640 - dir * (420 - f * 240) - dir * i * 190, y = pl.hor + 90 - i * 44 + Math.sin(tq * 2 + i) * 3;
+      aero(g, env, x, y, 330 * s, { kind: 'swordfish', yaw: dir > 0 ? 0.55 : PI - 0.55, pitch: -0.03, roll: dir * 0.08, light: pl.aL, t: tq });
+      g.restore();
+    }
+    /* spray from the sea as the torpedo drops */
+    if (f > 0.55) {
+      g.save(); plx(g, cam, 1.1);
+      var sp = (f - 0.55) / 0.45, tx = 640 - dir * (420 - 0.55 * 240) + dir * 60;
+      disc(g, tx, pl.hor + 150 - sp * 6, 16 * (1 - sp) + 4, rgba('#e6eef2', 0.5 * (1 - sp)));
+      g.restore();
+    }
   }
   /* TEMP test scene */
   SC.zz_sky = function (g, t, p, env) {
@@ -2775,5 +3634,43 @@
     }
   };
   SC.zz_lib.mood = function (p) { return skyMood(p, 'night'); };
+  SC.zz_plane = function (g, t, p, env) {
+    var P = scheme(p, env, 'day'), Lb = window.CINEMA_LIB, tq = stepT(env);
+    g.fillStyle = vgrad(g, YT, YB, [0, P.top, 0.7, P.low, 1, P.hor]); g.fillRect(XL, YT, FW, FH);
+    var L = Lb.light(Lb.pal(env.mood), { x: -0.6, y: -0.6 });
+    Lb.plane(g, 330, 170, 520, { kind: p.k1, view: 'side', t: tq, light: L, pitch: p.pitch || 0 });
+    Lb.plane(g, 960, 170, 520, { kind: p.k2, view: 'side', t: tq, light: L, bank: 0 });
+    Lb.plane(g, 330, 420, 360, { kind: p.k1, view: 'plan', t: tq, light: L, bank: 20 });
+    Lb.plane(g, 960, 420, 300, { kind: p.k2, view: 'front', t: tq, light: L });
+  };
+  SC.zz_plane.mood = function (p) { return skyMood(p, 'day'); };
+  SC.zz_obl = function (g, t, p, env) {
+    var P = scheme(p, env, 'day'), Lb = window.CINEMA_LIB, tq = stepT(env);
+    g.fillStyle = vgrad(g, YT, YB, [0, P.top, 0.7, P.low, 1, P.hor]); g.fillRect(XL, YT, FW, FH);
+    var L = Lb.light(Lb.pal(env.mood), { x: -0.4, y: -0.8 }), i;
+    var sq = [0.3, 0.45, 0.6], rots = [-0.18, -0.1, 0];
+    for (i = 0; i < 3; i++) {
+      g.save(); g.translate(250 + i * 400, 200); g.rotate(rots[i]); g.scale(1, sq[i]);
+      Lb.plane(g, 0, 0, 340, { kind: p.k || 'b17', view: 'plan', t: tq, light: L, face: 1 });
+      g.restore();
+    }
+    for (i = 0; i < 4; i++) {
+      g.save(); g.translate(300 + i * 230, 440 - i * 30); g.rotate(-0.12); g.scale(1, 0.42);
+      Lb.plane(g, 0, 0, 200 * Math.pow(0.75, i), { kind: p.k || 'b17', view: 'plan', t: tq, light: L, face: 1 });
+      g.restore();
+    }
+  };
+  SC.zz_obl.mood = function (p) { return skyMood(p, 'day'); };
+  SC.zz_aero = function (g, t, p, env) {
+    var P = scheme(p, env, 'day'), tq = stepT(env), i;
+    g.fillStyle = vgrad(g, YT, YB, [0, P.top, 0.7, P.low, 1, P.hor]); g.fillRect(XL, YT, FW, FH);
+    var L = { lx: -0.5, ly: -0.8, key: P.key, dark: P.near, amb: P.mid, rim: lt(P.rim, 0.2), id: 'x' };
+    var ks = p.kinds || ['b17', 'lancaster', 'he111', 'b29'], poses = p.poses || [[0.5, 0.1, -0.5], [0.35, 0.05, -0.9], [-0.4, 0.1, 0.3], [0.9, -0.2, -0.4]];
+    for (i = 0; i < ks.length; i++) {
+      var q = poses[i % poses.length];
+      aero(g, env, 170 + (i % 4) * 315, 150 + Math.floor(i / 4) * 250, p.span || 280, { kind: ks[i], yaw: q[0], pitch: q[1], roll: q[2], light: L, t: tq });
+    }
+  };
+  SC.zz_aero.mood = function (p) { return skyMood(p, 'day'); };
 
 })();

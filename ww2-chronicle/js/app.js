@@ -317,8 +317,10 @@
 
   /* ------------------------------------------------------------------ folding (accent-insensitive search) */
 
+  /* Folding for search: case, diacritics, dotless i and apostrophes all fall away,
+     so "polonyayi" finds "Polonya’yı" and "inonu" finds "İnönü". */
   var FOLD_SPECIAL = { 'ı': 'i', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe', 'ø': 'o', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th',
-    '’': "'", '‘': "'", 'ʼ': "'", '“': '"', '”': '"', '–': '-', '—': '-', '‒': '-' };
+    '’': '', '‘': '', 'ʼ': '', "'": '', '`': '', '´': '', '“': '"', '”': '"', '–': '-', '—': '-', '‒': '-' };
   var foldMemo = {};
   function foldChar(c) {
     var r = foldMemo[c];
@@ -955,7 +957,7 @@
     if (pct) return lang === 'tr' ? '%' + fmtDec(v) : fmtDec(v) + '%';
     if (big) {
       if (v === 0) return '0';
-      return fmtDec(v / 1e6) + (lang === 'tr' ? ' mn' : 'M');
+      return fmtDec(v / 1e6) + (lang === 'tr' ? '\u00a0mn' : 'M');
     }
     return groupInt(v);
   }
@@ -1340,17 +1342,25 @@
 
   function captureAnchor() {
     if (!appEl) return null;
-    if (scrollY() < 2) return { top: true };
+    if (scrollY() < 2) return { atTop: true };
     var line = navBottom() + 8;
     var wide = false;
     try { wide = !!(window.matchMedia && window.matchMedia(WIDE_QUERY).matches); } catch (e) { wide = false; }
-    var list = appEl.querySelectorAll('[data-a]');
+    // Walk the top-level blocks and look inside only the month at the reading line.
+    var list;
+    try { list = appEl.querySelectorAll('.exhibit, [data-a]:not(.exhibit [data-a])'); } catch (e) { list = appEl.querySelectorAll('[data-a]'); }
     for (var i = 0; i < list.length; i++) {
       var el = list[i];
       if (wide && el.getAttribute('data-side')) continue;
       var r = el.getBoundingClientRect();
-      if (!r.height && !r.width) continue;
-      if (r.bottom > line) return { id: el.getAttribute('data-a'), top: r.top, h: r.height, line: line };
+      if ((!r.height && !r.width) || r.bottom <= line) continue;
+      if (!hasClass(el, 'exhibit')) return { id: el.getAttribute('data-a'), top: r.top, h: r.height, line: line };
+      var inner = el.querySelectorAll('[data-a]');
+      for (var j = 0; j < inner.length; j++) {
+        if (wide && inner[j].getAttribute('data-side')) continue;
+        var q = inner[j].getBoundingClientRect();
+        if ((q.height || q.width) && q.bottom > line) return { id: inner[j].getAttribute('data-a'), top: q.top, h: q.height, line: line };
+      }
     }
     return null;
   }
@@ -1364,7 +1374,7 @@
   function restoreAnchor(a) {
     if (!a) return;
     withInstantScroll(function () {
-      if (a.top) { window.scrollTo(0, 0); return; }
+      if (a.atTop) { window.scrollTo(0, 0); return; }
       var el = appEl.querySelector('[data-a="' + a.id + '"]');
       if (!el) return;
       var r = el.getBoundingClientRect();
@@ -1766,9 +1776,24 @@
 
   /* ------------------------------------------------------------------ navigation */
 
+  /* Near targets glide; far ones cut straight there (like a jump cut), then realign once
+     in case late layout (fonts, posters) nudged them. */
   function scrollToEl(el, instant) {
-    var behavior = (instant || reduceMotion) ? 'auto' : 'smooth';
-    try { el.scrollIntoView({ block: 'start', behavior: behavior }); } catch (e) { el.scrollIntoView(true); }
+    if (!el) return;
+    var vh = window.innerHeight || root.clientHeight || 800;
+    if (instant || reduceMotion || Math.abs(el.getBoundingClientRect().top) > vh * 1.5) {
+      withInstantScroll(function () { el.scrollIntoView(true); });
+      var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+      var y = el.getBoundingClientRect().top;
+      raf(function () {
+        raf(function () {
+          if (!appEl || !appEl.contains(el)) return;
+          if (Math.abs(el.getBoundingClientRect().top - y) > 1) withInstantScroll(function () { el.scrollIntoView(true); });
+        });
+      });
+      return;
+    }
+    try { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(true); }
   }
 
   function jumpTo(id, keepFind) {
@@ -1790,7 +1815,7 @@
     try { h = decodeURIComponent(String(window.location.hash || '').replace(/^#/, '')); } catch (e) { h = ''; }
     if (!h) return;
     var el = doc.getElementById(h);
-    if (el) withInstantScroll(function () { scrollToEl(el, true); });
+    if (el) scrollToEl(el, true);
   }
 
   /* ------------------------------------------------------------------ chart tooltip */

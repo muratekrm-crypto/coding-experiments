@@ -278,7 +278,13 @@ html {
   color: var(--ivory);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 14px);
+}
+
+/* Jump targets clear the sticky navigation. (A scroll-padding on the root would
+   make the browser scroll whenever a control inside the sticky bar takes focus.) */
+.main [id],
+.main [data-a] {
+  scroll-margin-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 14px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -912,6 +918,16 @@ button {
   color: var(--ivory-dim);
 }
 
+.hall-note {
+  display: inline-block;
+  max-width: 34rem;
+  margin: 22px auto 0;
+  padding: 9px 18px 8px;
+  border: 1px solid var(--gilt-a24);
+  font: 400 1rem/1.45 var(--f-serif);
+  color: var(--ivory);
+}
+
 .nodata {
   max-width: 40rem;
   margin: clamp(72px, 10vw, 140px) auto 0;
@@ -1098,8 +1114,8 @@ button {
 
 .ex-intro::first-letter {
   float: left;
-  margin: 0.06em 0.12em 0 0;
-  font: 400 3.4em/0.82 var(--f-display);
+  margin: 0.07em 0.1em 0 0;
+  font: 600 3.55em/0.8 var(--f-serif);
   color: var(--gilt);
 }
 
@@ -1194,7 +1210,6 @@ button {
   grid-template-columns: var(--day-w) minmax(0, 1fr);
   column-gap: 2.2rem;
   padding-bottom: 2rem;
-  scroll-margin-top: calc(var(--nav-h) + 24px);
 }
 
 .ev:last-child {
@@ -1377,16 +1392,16 @@ button {
   border: 1px solid var(--gilt);
   border-radius: 50%;
   background:
-    radial-gradient(circle, var(--lacquer) 0 56%, var(--gilt-dim) 56.5% 58%, transparent 58.5%),
+    radial-gradient(circle, var(--lacquer) 0 62%, var(--gilt-dim) 62.5% 64%, transparent 64.5%),
     repeating-conic-gradient(var(--gilt-a40) 0 3deg, transparent 3deg 12deg),
     var(--lacquer);
   box-shadow: 0 0 0 3px var(--ground), 0 0 0 4px var(--gilt-dim);
 }
 
 .medallion > span {
-  padding: 0.04em 0 0 0.04em;
-  font: 700 1.24rem/1 var(--f-serif);
-  letter-spacing: 0.04em;
+  padding: 0.08em 0.02em 0 0;
+  font: 700 1.6rem/1 var(--f-serif);
+  letter-spacing: -0.02em;
   color: var(--gilt);
 }
 
@@ -1701,10 +1716,9 @@ button {
   position: relative;
   max-width: 46rem;
   margin: 0 auto clamp(40px, 5vw, 60px);
-  padding: 28px clamp(22px, 4vw, 44px) 30px;
+  padding: 30px clamp(22px, 4.4vw, 52px) 32px;
   background: var(--lacquer);
   border: 1px solid var(--gilt-dim);
-  text-align: center;
 }
 
 .disclaimer-k {
@@ -1715,8 +1729,8 @@ button {
 }
 
 .disclaimer-x {
-  margin-top: 10px;
-  font: italic 400 clamp(1.14rem, 1.05rem + 0.35vw, 1.3rem)/1.55 var(--f-serif);
+  margin-top: 12px;
+  font: 400 clamp(1.1rem, 1.02rem + 0.3vw, 1.24rem)/1.6 var(--f-serif);
   color: var(--ivory);
 }
 
@@ -1748,7 +1762,7 @@ button {
 }
 
 .medallion--lg > span {
-  font-size: 1.9rem;
+  font-size: 2.5rem;
 }
 
 .voice-name {
@@ -2729,7 +2743,7 @@ button {
   position: relative;
   width: min(100%, 1320px, calc((100vh - 200px) * 2.35));
   width: min(100%, 1320px, calc((100dvh - 200px) * 2.35));
-  padding: clamp(10px, 1.6vw, 20px) clamp(10px, 1.6vw, 22px) clamp(12px, 1.6vw, 20px);
+  padding: clamp(10px, 1.6vw, 20px) clamp(10px, 1.6vw, 22px) clamp(12px, 2vw, 26px);
   background: var(--lacquer);
   border: 1px solid var(--gilt);
   box-shadow: 0 0 0 5px var(--night), 0 0 0 6px var(--gilt-dim), 0 50px 120px var(--black);
@@ -2903,7 +2917,7 @@ button {
   position: relative;
   z-index: 1;
   height: 3px;
-  margin: 8px 2px 0;
+  margin: 8px 8px 0;
   background: var(--gilt-a16);
 }
 
@@ -3106,7 +3120,7 @@ button {
   }
 
   .medallion--lg > span {
-    font-size: 1.55rem;
+    font-size: 2rem;
   }
 
   .find-head {
@@ -3119,6 +3133,21 @@ button {
 
   .cinema-hint {
     display: none;
+  }
+
+  .cinema-frame::before {
+    display: none;
+  }
+
+  .cinema-paused::before {
+    width: 54px;
+    height: 54px;
+    background-size: 6px 20px, 6px 20px, auto;
+    background-position: calc(50% - 6px) 50%, calc(50% + 6px) 50%, 0 0;
+  }
+
+  .tagchips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -3167,7 +3196,7 @@ button {
   }
 
   .ex-intro::first-letter {
-    font-size: 3em;
+    font-size: 3.2em;
   }
 
   .film-btn {
