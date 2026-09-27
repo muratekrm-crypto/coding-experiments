@@ -5,6 +5,7 @@
 //   params: model=c172|b737|fa18|all  cam=quarter|side|front|rear|top|chase|close|under|cockpit|gear|tail
 //           t=<anim seconds> anim=0|1 gear=<0..1> flaps=<deg> rpm=<0..1> ab=<0..1> time=<hour>
 //           spd=<speedbrake> crash=1 dist=<camera distance factor> yaw=<deg> pitch=<deg>
+//           cfg=0 → model default geometry instead of the flight configs (src/flight/aircraft-configs.js)
 //           system=1  → runs the real aircraft + camera systems with a scripted flight (see below)
 import * as THREE from 'three';
 import { createContext, startLoop } from '../src/core/context.js';
@@ -96,8 +97,17 @@ scene.add(ground);
 if (params.has('system')) runSystem();
 else runModels();
 
-function runModels() {
+async function runModels() {
 // ------------------------------------------------------------------ models
+// the flight agent's configs (wheel positions, gear height, eye) like the app uses; cfg=0 → defaults
+let CONFIGS = null;
+if (P('cfg', '1') !== '0') {
+  try {
+    CONFIGS = (await import('../src/flight/aircraft-configs.js')).AIRCRAFT ?? null;
+  } catch {
+    CONFIGS = null;
+  }
+}
 const which = P('model', 'all');
 const ids = which === 'all' ? ['c172', 'b737', 'fa18'] : which.split(',');
 const row = [];
@@ -105,7 +115,7 @@ let xCursor = 0;
 for (const id of ids) {
   let vis;
   try {
-    vis = new AircraftVisual(ctx, id, null);
+    vis = new AircraftVisual(ctx, id, CONFIGS?.[id] ?? null);
   } catch (err) {
     console.error(`[sandbox] ${id} failed`, err);
     continue;
