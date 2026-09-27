@@ -52,6 +52,16 @@ async function boot() {
   if (params.has('quality')) ctx.settings.set('quality', params.get('quality'));
   if (params.has('lang')) ctx.settings.set('lang', params.get('lang'));
   if (params.has('traffic')) ctx.settings.set('traffic', params.get('traffic') !== '0');
+  // First visit on a phone/tablet: start at low quality (the adaptive resolution and the settings
+  // menu can raise it); desktop keeps 'high'.
+  const touchDevice = (navigator.maxTouchPoints ?? 0) > 0 && window.matchMedia?.('(pointer: coarse)').matches;
+  if (ctx.settings.firstRun && touchDevice && !params.has('quality')) ctx.settings.set('quality', 'low');
+
+  ctx.canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    loadingEl?.classList.remove('hidden');
+    fatal(ctx.settings.lang === 'en' ? 'The graphics context was lost — please reload the page.' : 'Grafik bağlamı kayboldu — lütfen sayfayı yenileyin.');
+  });
 
   // loading bar: each system reports its own 0..1 progress inside its slice of the bar
   let slice = [0, 1];

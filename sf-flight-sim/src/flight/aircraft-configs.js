@@ -207,10 +207,10 @@ const B737 = {
 
 const FA18 = {
   id: 'fa18',
-  name: 'F/A-18 Hornet (Blue Angels)',
+  name: 'F/A-18 Hornet',
   description: {
-    tr: 'Blue Angels renklerinde çift motorlu, fly-by-wire kontrollü avcı (~16 t, art yakıcılı 2 × 79 kN). %95 gazın üzerinde art yakıcı devreye girer; g ve hücum açısı sınırlayıcıları sizi korur.',
-    en: 'Twin-engine fly-by-wire fighter in Blue Angels colours (~16 t, 2 × 79 kN with afterburner). Afterburner lights above 95 % throttle; g and AoA limiters keep you safe.',
+    tr: 'Blue Angels tarzı gösteri boyasında çift motorlu, fly-by-wire kontrollü avcı (~16 t, art yakıcılı 2 × 79 kN). %95 gazın üzerinde art yakıcı devreye girer; g ve hücum açısı sınırlayıcıları sizi korur.',
+    en: 'Twin-engine fly-by-wire fighter in a Blue Angels-style display scheme (~16 t, 2 × 79 kN with afterburner). Afterburner lights above 95 % throttle; g and AoA limiters keep you safe.',
   },
   engine: 'jet',
   engineCount: 2,

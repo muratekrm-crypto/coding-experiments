@@ -5,7 +5,8 @@
 //   warnIn ─ warning gain ───────────────────────────────────┤   (horn / shaker / clacker)
 //   worldIn ─ world LP (muffled in the cockpit) ─ gain ──────┤   (AI traffic, outdoor ambience)
 //   radioIn ─ radio gain ────────────────────────────────────┤   (squelch / static, "headset")
-//                                                            └─ sum ─ limiter ─ volume ─ mute ─ out
+//                                                            └─ sum ─ limiter ─ volume ─ mute ─┐
+//   uiIn ─ ui volume (master volume, but no view effects and no pause mute) ──────────────────┴─ clip ─ out
 //
 // View changes only move gains (smoothly) — filters are not swept abruptly — so switching
 // between cockpit and outside views cross-fades cleanly. The exterior, cockpit, warning and world
@@ -84,6 +85,10 @@ export class Mixer {
     this.clip = ac.createWaveShaper();
     this.clip.curve = safetyClipCurve();
     this.sum.connect(this.limiter).connect(this.volume).connect(this.mute).connect(this.clipPre).connect(this.clip).connect(destination);
+    // UI / mission sounds: same volume curve, but heard in every view and while paused.
+    this.uiIn = g(1);
+    this.uiVolume = g(0.49);
+    this.uiIn.connect(this.uiVolume).connect(this.clipPre);
 
     this.P = {
       extAir: new Param(this.extAir.frequency, { tau: 0.1, rel: 0.01 }),
@@ -96,6 +101,7 @@ export class Mixer {
       worldGain: new Gate(this.worldGain, [this.sum], { tau: 0.15, idle: 1 }),
       radioGain: new Param(this.radioGain.gain, { tau: 0.1 }),
       volume: new Param(this.volume.gain, { tau: 0.05 }),
+      uiVolume: new Param(this.uiVolume.gain, { tau: 0.05 }),
       mute: new Param(this.mute.gain, { tau: 0.05 }),
     };
   }
@@ -121,6 +127,7 @@ export class Mixer {
   setMaster(volume, muted, t, snap = false) {
     const v = Math.max(0, Math.min(1, volume));
     this.P.volume.set(v * v, t, snap);
+    this.P.uiVolume.set(v * v, t, snap);
     this.P.mute.set(muted ? 0 : 1, t, snap, muted ? 0.04 : 0.1);
   }
 }

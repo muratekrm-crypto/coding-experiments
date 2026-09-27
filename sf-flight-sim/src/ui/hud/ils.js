@@ -163,26 +163,48 @@ export function approachGuidance(rwy, x, y, z, out = {}) {
   return out;
 }
 
+/** Approach guidance is offered only inside this box (hysteresis: ×1.25 for the current runway). */
+export const APPROACH_LIMITS = Object.freeze({
+  distM: 12 * 1852, // ≤ 12 NM from the landing threshold
+  headingDeg: 35, // track within ±35° of the final course
+  centrelineDeg: 15, // within ±15° of the extended centreline, seen from the threshold
+  heightM: 6000 * 0.3048, // ≤ 6000 ft above the runway
+});
+
 /**
- * Picks the runway the aircraft is approaching: in front of it, roughly aligned (heading within
- * ±50°), inside the localizer coverage and not too high. Prefers ILS runways and keeps the
- * previous selection unless another is clearly better (hysteresis against 28L/28R flip-flop).
+ * Picks the runway the aircraft is approaching. A runway qualifies only when the aircraft is within
+ * APPROACH_LIMITS (distance, heading vs final course, angle off the extended centreline seen from
+ * the threshold, height) — or when it is the `preferred` runway (landing mission), which only needs a
+ * valid localizer. Prefers ILS runways and keeps the previous selection unless another is clearly
+ * better (hysteresis against 28L/28R flip-flop and against flicker at the limits).
  * @returns {null | object} guidance result (see approachGuidance) with `.runway`
  */
-export function selectApproach(runways, x, y, z, headingDeg, prevRunway = null, out = {}) {
+export function selectApproach(runways, x, y, z, headingDeg, prevRunway = null, out = {}, preferred = null) {
   if (!runways || !runways.length) return null;
   let best = null;
   let bestScore = Infinity;
   const tmp = {};
+  const L = APPROACH_LIMITS;
   for (const rwy of runways) {
     if (!rwy || !rwy.threshold || !Number.isFinite(rwy.threshold.x)) continue;
     const g = runwayGeometry(rwy);
     const hdgErr = Math.abs(((headingDeg - g.heading + 540) % 360) - 180);
-    if (hdgErr > 50) continue;
     approachGuidance(rwy, x, y, z, tmp);
-    if (!tmp.locValid || tmp.heightM > 1800 || tmp.alongM < -g.length) continue;
+    const isPref = rwy === preferred;
+    const k = rwy === prevRunway ? 1.25 : 1;
+    if (tmp.alongM < -g.lda - 50) continue; // beyond the far end
+    if (isPref) {
+      if (!tmp.locValid || hdgErr > 90) continue;
+    } else {
+      if (hdgErr > L.headingDeg * k || tmp.distM > L.distM * k || tmp.heightM > L.heightM * k) continue;
+      const lat = Math.abs(tmp.lateralM);
+      // angle off the extended centreline as seen from the threshold (over the runway: lateral only)
+      const clDeg = tmp.alongM > 60 ? Math.atan2(lat, tmp.alongM) * (180 / Math.PI) : lat < g.width / 2 + 60 ? 0 : 90;
+      if (clDeg > L.centrelineDeg * k) continue;
+    }
     let score = Math.abs(tmp.locDeg) + hdgErr * 0.05 + tmp.distM / 25000 + (rwy.ils ? 0 : 1.5);
     if (rwy === prevRunway) score -= 0.75;
+    if (isPref) score -= 1000;
     if (score < bestScore) {
       bestScore = score;
       best = rwy;

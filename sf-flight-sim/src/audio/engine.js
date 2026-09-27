@@ -13,6 +13,7 @@ import { createWarningsVoice } from './voices/warnings.js';
 import { createRadioVoice } from './voices/radio.js';
 import { createTrafficVoice, createAmbientVoice } from './voices/world.js';
 import { playTouchdown, playClunk, playWhump, playCrash } from './voices/oneshots.js';
+import { playRing, playMissionComplete, playMissionFail, nextRingStep, UI_SOUNDS } from './voices/ui.js';
 
 export const TRAFFIC_VOICES = 3;
 
@@ -45,6 +46,7 @@ export class AudioEngine {
     this.engineType = null;
     this.profile = null;
     this.duck = 1;
+    this.ringPrev = null;
   }
 
   /** Selects the aircraft profile; swaps the engine voice (old one fades out) when needed. */
@@ -95,10 +97,33 @@ export class AudioEngine {
     this.fadeVoices(1, tSnap + 0.005, false, 0.12);
   }
 
+  /**
+   * UI / mission sound on the UI bus: 'ring' ({step?} — omitted: consecutive rings climb a
+   * pentatonic scale), 'missionComplete', 'missionFail'. Returns the context time it ends.
+   */
+  ui(name, opts = {}, t = this.ac.currentTime) {
+    const dest = this.mixer.uiIn;
+    switch (name) {
+      case 'ring': {
+        this.ringPrev = Number.isInteger(opts.step) ? { step: opts.step, t } : nextRingStep(this.ringPrev, t);
+        return playRing(this.ac, dest, t, { ...opts, step: this.ringPrev.step });
+      }
+      case 'missionComplete':
+        this.ringPrev = null;
+        return playMissionComplete(this.ac, dest, t, opts);
+      case 'missionFail':
+        this.ringPrev = null;
+        return playMissionFail(this.ac, dest, t, opts);
+      default:
+        return t;
+    }
+  }
+
   /** Discrete sounds. opts depend on the event. */
   event(name, opts = {}, t = this.ac.currentTime) {
     const b = this.bank;
     const d = this.dests;
+    if (UI_SOUNDS.includes(name)) return this.ui(name, opts, t);
     switch (name) {
       case 'touchdown':
         return playTouchdown(this.ac, b, d, t, opts);

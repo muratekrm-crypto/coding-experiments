@@ -14,6 +14,7 @@ export function createAdaptiveResolution(ctx, { minRatio = 0.5, targetFps = 50 }
   let upBlockedFor = 0;
   let backoff = 8;
   let goodSeconds = 0;
+  let slowAtMin = 0; // seconds spent below ~28 fps while already at the minimum pixel ratio
 
   const apply = (r) => {
     ratio = Math.max(minRatio, Math.min(maxRatio(), r));
@@ -52,6 +53,20 @@ export function createAdaptiveResolution(ctx, { minRatio = 0.5, targetFps = 50 }
       const fps = frames / acc;
       acc = 0;
       frames = 0;
+      // last resort: if even the minimum resolution can't hold ~28 fps, step the quality down once per 8 s
+      if (ratio <= minRatio + 0.01 && fps < 28) {
+        slowAtMin++;
+        if (slowAtMin >= 8 && settings.quality !== 'low') {
+          const next = settings.quality === 'high' ? 'medium' : 'low';
+          slowAtMin = 0;
+          settings.set('quality', next);
+          const tr = settings.lang !== 'en';
+          ctx.ui?.toast?.(tr ? `Performans için grafik kalitesi düşürüldü (${next === 'medium' ? 'orta' : 'düşük'})` : `Graphics quality lowered to ${next} for performance`);
+          return;
+        }
+      } else {
+        slowAtMin = 0;
+      }
       if (fps < targetFps && ratio > minRatio) {
         apply(ratio * (fps < targetFps * 0.6 ? 0.75 : 0.87));
         upBlockedFor = backoff;

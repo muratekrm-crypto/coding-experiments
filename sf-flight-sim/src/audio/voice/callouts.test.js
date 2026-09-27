@@ -89,21 +89,13 @@ describe('altitude callouts (737)', () => {
     expect(out[0].supersede).toBe(true);
   });
 
-  it('"retard" from 20 ft only while thrust is above idle (737 only), repeating', () => {
+  it('no "retard" (an Airbus callout — the 737 has none): 20 and 10 are called even with thrust up', () => {
     const c = createCallouts('boeing');
     c.reset(1500);
     const said = approach(c, { throttle: 0.5 });
     const texts = said.map((s) => s[1]);
-    expect(texts).toContain('retard');
-    expect(texts).not.toContain('twenty');
-    expect(texts).not.toContain('ten');
-    expect(texts.filter((x) => x === 'retard').length).toBeGreaterThanOrEqual(2);
-    const f = createCallouts('betty');
-    f.reset(1500);
-    expect(approach(f, { throttle: 0.5 }).map((s) => s[1])).not.toContain('retard');
-    const up = createCallouts('boeing');
-    up.reset(1500);
-    expect(approach(up, { throttle: 0.5, gearDown: false }).map((s) => s[1])).not.toContain('retard');
+    expect(texts).not.toContain('retard');
+    expect(texts.slice(-2)).toEqual(['twenty', 'ten']);
   });
 });
 

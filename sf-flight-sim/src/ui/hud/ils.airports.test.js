@@ -28,6 +28,21 @@ describe.skipIf(!RUNWAYS?.length)('approach guidance on the real SFO / OAK runwa
     expect(selectApproach(RUNWAYS, x, y, z, g.heading).runway).not.toBe(r28r);
   });
 
+  it('shows nothing at the spawns that are not on an approach (Golden Gate, downtown, bay tour)', async () => {
+    const { SPAWNS } = await import('../../world/airports/spawns.js');
+    const nothing = ['golden-gate', 'downtown', 'bay-tour'];
+    for (const id of nothing) {
+      const sp = SPAWNS.find((s) => s.id === id);
+      if (!sp) continue;
+      expect(selectApproach(RUNWAYS, sp.x, sp.alt, sp.z, sp.heading), id).toBe(null);
+    }
+    for (const id of ['final-28r', 'final-28l']) {
+      const sp = SPAWNS.find((s) => s.id === id);
+      if (!sp) continue;
+      expect(selectApproach(RUNWAYS, sp.x, sp.alt, sp.z, sp.heading)?.runway?.id, id).toBe(id.slice(-3).toUpperCase());
+    }
+  });
+
   it('treats the whole pavement (incl. displaced threshold) as runway', () => {
     const g = runwayGeometry(r28l);
     const mid = runwayPosition(r28l, g.landX + g.dx * 800, g.landZ + g.dz * 800);

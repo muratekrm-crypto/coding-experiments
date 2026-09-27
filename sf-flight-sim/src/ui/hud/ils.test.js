@@ -65,7 +65,7 @@ describe('approach guidance', () => {
   });
   it('selects the aligned runway and ignores reciprocal headings', () => {
     const opp = { ...RWY, id: '09', threshold: { x: -3000, z: 0 }, end: { x: 0, z: 0 }, headingTrue: 90, ils: null };
-    const [x, y, z] = onApproach(9000);
+    const [x, y, z] = onApproach(8000);
     const r = selectApproach([opp, RWY], x, y, z, 270);
     expect(r?.runway).toBe(RWY);
     expect(selectApproach([opp, RWY], x, y, z, 90)).toBe(null); // flying away from both approaches
@@ -77,6 +77,22 @@ describe('approach guidance', () => {
     const [x2, y2] = onApproach(6000);
     expect(selectApproach([parallel, RWY], x2, y2, 230, 270).runway).toBe(parallel);
   });
+  it('offers guidance only inside the approach box (distance, heading, centreline, height)', () => {
+    const [x, y, z] = onApproach(20000); // 10.8 NM: inside
+    expect(selectApproach([RWY], x, y, z, 270)?.runway).toBe(RWY);
+    const [x2, y2, z2] = onApproach(24000); // 13 NM: outside
+    expect(selectApproach([RWY], x2, y2, z2, 270)).toBe(null);
+    expect(selectApproach([RWY], x, y, z, 270 - 40)).toBe(null); // 40° off the final course
+    expect(selectApproach([RWY], x, y, z - 6000, 270)).toBe(null); // ~17° off the centreline
+    expect(selectApproach([RWY], x, 2200, z, 270)).toBe(null); // above 6000 ft
+    // hysteresis: slightly outside the box keeps the current runway
+    const [x3, y3, z3] = onApproach(23000);
+    expect(selectApproach([RWY], x3, y3, z3, 270)).toBe(null);
+    expect(selectApproach([RWY], x3, y3, z3, 270, RWY)?.runway).toBe(RWY);
+    // a landing mission's runway only needs a valid localizer
+    expect(selectApproach([RWY], x2, y2, z2, 270, null, {}, RWY)?.runway).toBe(RWY);
+  });
+
   it('measures touchdown position against the aiming point', () => {
     const p = runwayPosition(RWY, g.gsX - 100, 3);
     expect(p.fromAimM).toBeCloseTo(100, 6);

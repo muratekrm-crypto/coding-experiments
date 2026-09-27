@@ -32,6 +32,8 @@ export function createSettings(bus) {
     ...SETTINGS_DEFAULTS,
     ...Object.fromEntries(Object.entries(stored).filter(([k]) => k in SETTINGS_DEFAULTS)),
     defaults: SETTINGS_DEFAULTS,
+    /** true on a browser's first visit (nothing stored yet) — main.js picks device-appropriate defaults */
+    firstRun: Object.keys(stored).length === 0,
     set(key, value) {
       if (!(key in SETTINGS_DEFAULTS)) console.warn(`[settings] unknown key "${key}"`);
       if (api[key] === value) return;

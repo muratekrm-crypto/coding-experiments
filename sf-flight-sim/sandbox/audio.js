@@ -112,8 +112,8 @@ const ctl = {
   rpm: 0.26, throttle: 0, ab: 0, speedKt: 0, vsFpm: 0, aoa: 2, flaps: 0, gear: 1, speedbrake: 0, bank: 0, pitch: 0,
   heading: RW.heading, onGround: true, groundType: 'runway', stallWarning: false, scraping: false,
   // sandbox "autoland" for the scripted approaches: 3° glide path to a point 300 m past the
-  // threshold, flare, optional thrust retard (ft), stall-horn chirp in the flare, roll-out braking
-  autoland: false, retardAt: 0, flareHorn: false, idleRpm: 0.25,
+  // threshold, flare, thrust to idle below idleAt (ft), stall-horn chirp in the flare, roll-out braking
+  autoland: false, idleAt: 0, flareHorn: false, idleRpm: 0.25,
 };
 let aircraftId = 'c172';
 let mesh = null;
@@ -201,7 +201,7 @@ function autoland(st, gh, terrain, v, dt) {
     let vs = -v * slope + (target - st.position.y) * 0.4;
     if (agl < 12) vs = Math.max(vs, -0.7 - agl * 0.12); // flare
     ctl.vsFpm = vs / FPM;
-    if (ctl.retardAt && agl / FT < ctl.retardAt) {
+    if (ctl.idleAt && agl / FT < ctl.idleAt) {
       ctl.throttle = Math.max(0, ctl.throttle - dt * 0.6);
       ctl.rpm = Math.max(ctl.idleRpm, ctl.rpm - dt * 0.15);
     }
@@ -307,14 +307,14 @@ const SCRIPTS = {
       [52, { rpm: 0.9 }],
     ],
     // then: a short final to 28R, landing with the stall horn chirping in the flare
-    do: [[56, () => spawnFinal('c172', 1500, 95, { rpm: 0.55, throttle: 0.25, speedKt: 66, flaps: 1, aoa: 5, onGround: false, autoland: true, retardAt: 40, flareHorn: true, idleRpm: 0.26 })]],
+    do: [[56, () => spawnFinal('c172', 1500, 95, { rpm: 0.55, throttle: 0.25, speedKt: 66, flaps: 1, aoa: 5, onGround: false, autoland: true, idleAt: 40, flareHorn: true, idleRpm: 0.26 })]],
     keys2: [],
     end: 120,
   },
   '737 approach & landing': {
     aircraft: 'b737',
     view: 'cockpit',
-    start: { final: [6600, 372], ctl: { rpm: 0.56, throttle: 0.5, speedKt: 152, flaps: 1, gear: 1, onGround: false, aoa: 4, autoland: true, retardAt: 16, idleRpm: 0.21 } },
+    start: { final: [6600, 372], ctl: { rpm: 0.56, throttle: 0.5, speedKt: 152, flaps: 1, gear: 1, onGround: false, aoa: 4, autoland: true, idleAt: 16, idleRpm: 0.21 } },
     keys: [],
     end: 128,
   },
@@ -402,7 +402,7 @@ function runScript(name) {
   const def = SCRIPTS[name];
   Object.assign(
     ctl,
-    { ab: 0, speedbrake: 0, bank: 0, pitch: 0, aoa: 2, stallWarning: false, scraping: false, groundType: 'runway', heading: RW.heading, autoland: false, retardAt: 0, flareHorn: false, idleRpm: 0.25 },
+    { ab: 0, speedbrake: 0, bank: 0, pitch: 0, aoa: 2, stallWarning: false, scraping: false, groundType: 'runway', heading: RW.heading, autoland: false, idleAt: 0, flareHorn: false, idleRpm: 0.25 },
     def.start.ctl,
   );
   script = { name, def, t: 0, keys: def.keys, done: new Set() };
@@ -550,7 +550,7 @@ const gpws = (text, priority = 2) => () => {
   ctx.audio.unlock();
   ctx.audio.say(text, { role: aircraftId === 'fa18' ? 'betty' : 'gpws', priority, radio: false });
 };
-for (const t of ['one thousand', 'five hundred', 'minimums', 'one hundred', 'retard']) button('gpwsBtns', t, gpws(t));
+for (const t of ['one thousand', 'five hundred', 'minimums', 'one hundred']) button('gpwsBtns', t, gpws(t));
 button('gpwsBtns', '50…10', () => {
   ['fifty', 'forty', 'thirty', 'twenty', 'ten'].forEach((t, i) => setTimeout(gpws(t), i * 900));
 });

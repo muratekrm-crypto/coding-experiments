@@ -2,8 +2,8 @@
 // small input snapshot; the speech queue decides how. Modelled on Boeing-style EGPWS:
 //   altitude callouts  1000, 500, "minimums" (200), 100, 50, 40, 30, 20, 10 — when descending
 //                      through them in landing configuration (gear down); a callout re-arms
-//                      once the aircraft is back above threshold + margin (bounces, go-arounds)
-//   "retard"           (737, as requested) from 20 ft while the thrust levers are not at idle
+//                      once the aircraft is back above threshold + margin (bounces, go-arounds).
+//                      (No "retard": that is an Airbus callout, real 737s do not have it.)
 //   "pull up"          predicted terrain/obstacle impact within a few seconds, or an excessive
 //                      sink rate for the height (mode 1); repeats while the condition persists
 //   "terrain, terrain" / "obstacle, obstacle"  impact predicted further out (caution)
@@ -27,7 +27,6 @@ const BOEING_ALTITUDES = [
 export const GPWS_PROFILES = {
   boeing: {
     altitudes: BOEING_ALTITUDES,
-    retard: true,
     bankAngle: 35,
     sinkRate: true,
     tooLowGear: true,
@@ -37,7 +36,6 @@ export const GPWS_PROFILES = {
   // Fighter ("Betty"): fewer, terser callouts; no bank-angle or sink-rate nagging during aerobatics.
   betty: {
     altitudes: BOEING_ALTITUDES.filter(([ft]) => ft !== 200 && ft !== 40 && ft !== 20),
-    retard: false,
     bankAngle: null,
     sinkRate: false,
     tooLowGear: false,
@@ -149,13 +147,8 @@ export function createCallouts(kind) {
           }
         }
       }
-      const retardDue = prof.retard && s.gearDown && ra <= 21 && descending && s.throttle > 0.12;
-      if (!warning) {
-        if (retardDue) {
-          if (every('retard', t, 1.3)) out.push({ ...item('retard', 'retard', PRIORITY.altitude, 0.5), supersede: true });
-        } else if (crossed) {
-          out.push({ ...item(`alt${crossed[0]}`, crossed[1], PRIORITY.altitude, 0.6), supersede: true });
-        }
+      if (!warning && crossed) {
+        out.push({ ...item(`alt${crossed[0]}`, crossed[1], PRIORITY.altitude, 0.6), supersede: true });
       }
       lastRa = ra;
       return out;
