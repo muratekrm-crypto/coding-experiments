@@ -530,7 +530,7 @@ function facadeLayer(name,o,draw){ o.name=name; o.i=FSL.length; o.tileH=o.tileH|
   /* ---- offices ---- */
   const curtain=(frame,vt,vb,st,sb)=>a=>{ a.fill(frame,0,.8);
     for(let s=0;s<4;s++){ const f=s*4; for(let c=0;c<8;c++){ const x0=c*1.5+.05, x1=(c+1)*1.5-.05;
-      a.rm(x0,f+.05,x1,f+1.05,[st,sb],.5,.6); a.rm(x0,f+1.12,x1,f+3.95,[vt,vb],1,.5); } }
+      a.rm(x0,f+.05,x1,f+1.05,[st,sb],0,.6); a.rm(x0,f+1.12,x1,f+3.95,[vt,vb],1,.5); } }
     a.noise(900,.035,2); };
   facadeLayer('cw_blue', {tileW:12,storey:4,lit:[8,4],rough:.32,metal:.7,litFrac:.34,warm:.25,wall:'#8e979f'},curtain('#8d969e','#6e8fae','#23374d','#3b4d5e','#2a3947'));
   facadeLayer('cw_dark', {tileW:12,storey:4,lit:[8,4],rough:.3,metal:.6,litFrac:.3,warm:.3,wall:'#34373b'},curtain('#2f3236','#5a5c5c','#15171a','#2c2d2f','#1c1d20'));
@@ -567,7 +567,7 @@ function facadeLayer(name,o,draw){ o.name=name; o.i=FSL.length; o.tileH=o.tileH|
     for(let s=0;s<4;s++){ const f=s*3.1; for(let c=0;c<4;c++){ const x=c*3.4+.35;
       a.rm(x,f+.12,x+2.7,f+2.75,'#3b3f44',0,.5); a.rm(x+.05,f+.17,x+2.65,f+2.7,glass('#6b8599','#223140'),1,.36);
       a.rm(x+1.32,f+.17,x+1.38,f+2.7,'#3b3f44',0,.5);
-      if(c%2===0){ a.rm(x-.2,f,x+6.3,f+.22,'#f2f2ef',0,.95); a.rm(x-.2,f+.22,x+6.3,f+1.15,'rgba(170,195,205,.55)',.5,.9); } } } });
+      if(c%2===0){ a.rm(x-.2,f,x+6.3,f+.22,'#f2f2ef',0,.95); a.rm(x-.2,f+.22,x+6.3,f+1.15,'rgba(170,195,205,.55)',0,.9); } } } });
   facadeLayer('res_yellow',{tileW:13.6,storey:3.1,lit:[4,4],rough:.88,metal:0,litFrac:.42,warm:.85,wall:'#b89a68'},a=>{
     brick(a,'#b99a66','rgba(235,228,210,.35)');
     for(let s=0;s<4;s++)for(let c=0;c<4;c++){ const f=s*3.1, x=c*3.4+1.12;
@@ -640,7 +640,7 @@ function facadeLayer(name,o,draw){ o.name=name; o.i=FSL.length; o.tileH=o.tileH|
     for(let k=0;k<6;k++){ const x=a.r()*22, y=a.r()*22; a.rm(x,y,x+.45,y+.45,'#2c2c2c',0,.3); }
     a.rm(0,11.97,24,12.05,'rgba(0,0,0,.18)',0,.55); a.rm(11.97,0,12.05,24,'rgba(0,0,0,.18)',0,.55); });
   facadeLayer('roof_light',{tileW:24,tileH:24,lit:[1,1],rough:.85,metal:0,litFrac:0,warm:0,wall:'#c9ccca'},a=>{
-    a.fill('#cfd2d0',0,.6); a.noise(12000,.05,3); for(let y=0;y<24;y+=2) a.rm(0,y,24,y+.05,'rgba(0,0,0,.09)',0,.75); });
+    a.fill('#b4b7b5',0,.6); a.noise(12000,.05,3); for(let y=0;y<24;y+=2) a.rm(0,y,24,y+.05,'rgba(0,0,0,.09)',0,.75); });
   facadeLayer('roof_dark',{tileW:24,tileH:24,lit:[1,1],rough:.9,metal:0,litFrac:0,warm:0,wall:'#3f4042'},a=>{
     a.fill('#434446',0,.6); a.noise(20000,.08,3); for(let y=0;y<24;y+=1) a.rm(0,y,24,y+.04,'rgba(255,255,255,.05)',0,.72); });
 
@@ -727,13 +727,15 @@ float fGlass=0.; vec3 fEmis=vec3(0.); float fRough=.9, fMetal=0.; vec3 fNrm=vec3
   vec4 tx=textureGrad(uFacD,vec3(uv,Lf),gx,gy), tn=textureGrad(uFacN,vec3(uv,Lf),gx,gy);
   vec4 M=uMat[L];
   if(!roof && !inG && vFP.y>H-par){ float cop=step(H-.22,vFP.y); tx=vec4(uWall[int(vFA.x+.5)]*(1.+.14*cop),0.); tn=vec4(.5,.5,1.,1.); }
-  fGlass=smoothstep(.3,.45,tx.a); float litMask=smoothstep(.8,.95,tx.a);
+  fGlass=tx.a;
   diffuseColor.rgb= tx.rgb*(roof ? mix(vec3(1.),vColor,.35) : mix(vColor,vec3(1.),fGlass)); diffuseColor.a=1.;
   fRough=mix(M.x,.07,fGlass); fMetal=mix(M.y,.2,fGlass); fNrm=tn.xyz*2.-1.;
-  vec2 cell=floor(uv*T.zw); float seed=vFB.y+Lf*13.;
-  float on=step(fHash(vec3(cell,seed)), M.z*(.35+1.3*fHash(vec3(cell.y,seed,7.1))));
-  vec3 lamp= fHash(vec3(seed,cell.y,3.3))<M.w ? vec3(1.,.62,.28) : vec3(.62,.74,1.);
-  fEmis=lamp*litMask*on*uNight*(.55+.6*fHash(vec3(cell.yx,seed+5.))); }`)
+  /* night: each window cell lights on its own; once a cell is smaller than a pixel, blend to the average so distant
+     facades glow at the right overall brightness instead of sparkling or going dark */
+  vec2 cu=uv*T.zw, cell=floor(cu), fw=fwidth(cu); float far=smoothstep(.3,.8,max(fw.x,fw.y)), seed=vFB.y+Lf*13.;
+  float on=mix(step(fHash(vec3(cell,seed)), M.z*(.35+1.3*fHash(vec3(cell.y,seed,7.1)))), M.z, far);
+  vec3 lamp=mix(fHash(vec3(seed,cell.y,3.3))<M.w ? vec3(1.,.62,.28) : vec3(.62,.74,1.), mix(vec3(.62,.74,1.),vec3(1.,.62,.28),M.w), far);
+  fEmis=lamp*fGlass*on*uNight*mix(.6+.6*fHash(vec3(cell.yx,seed+5.)),.9,far); }`)
       .replace('#include <color_fragment>','')
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=fRough;')
       .replace('#include <metalnessmap_fragment>','float metalnessFactor=fMetal;')
@@ -828,7 +830,7 @@ const BLD={
   asph:batch('parking',new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),groundMaterial(TEX.asphalt,TEX.asphaltN,20,.9),{cell:2000,dist:[14000,11000,8500],cast:false}),
   ac:batch('rooftop plant',new THREE.BoxGeometry(1,1,1).translate(0,.5,0),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7,metalness:.35}),{cell:1000,dist:[3500,2600,2000]}),
   mast:batch('spires',new THREE.CylinderGeometry(.35,1,1,8).translate(0,.5,0),new THREE.MeshStandardMaterial({color:0xb4b8bd,roughness:.35,metalness:.8}),{cell:2000}),
-  tree:batch('street trees',mergedProp([[new THREE.CylinderGeometry(.16,.24,3,5).translate(0,1.5,0),[.25,.2,.16]],[new THREE.IcosahedronGeometry(3,0).scale(1,.9,1).translate(0,5.6,0),[.25,.4,.17]]]),
+  tree:batch('street trees',mergedProp([[new THREE.CylinderGeometry(.16,.24,3,5).translate(0,1.5,0),[.09,.07,.055]],[new THREE.IcosahedronGeometry(3,0).scale(1,.9,1).translate(0,5.6,0),[.1,.17,.06]]]),
     new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0}),{cell:750,dist:[3200,2400,1800]}),
   car:batch('parked cars',mergedProp([[new THREE.BoxGeometry(4.4,.62,1.76).translate(0,.62,0),[1,1,1]],[new THREE.BoxGeometry(2.3,.5,1.6).translate(-.2,1.18,0),[.13,.15,.17]],[new THREE.BoxGeometry(3.9,.3,1.66).translate(0,.2,0),[.07,.07,.07]]]),
     new THREE.MeshStandardMaterial({vertexColors:true,roughness:.32,metalness:.55,envMapIntensity:.8}),{cell:750,dist:[2400,1800,1300]}),
@@ -1089,7 +1091,7 @@ const city={boxes:new Map(), key:(bx,bz)=>(bx+4096)*8192+(bz+4096), n:{blocks:0,
   const SIDING=[C(1,1,1),C(1,.96,.86),C(.98,.94,.74),C(.86,.87,.88),C(.72,.8,.88),C(.78,.86,.76),C(.92,.86,.76),C(.8,.76,.7),C(.62,.66,.7)];
   const ROOFC=[C(.44,.18,.11),C(.13,.13,.14),C(.26,.17,.12),C(.17,.19,.22),C(.36,.15,.1),C(.1,.1,.11),C(.32,.29,.25)];
   const CARC=[C(.9,.91,.92),C(.72,.74,.76),C(.12,.13,.15),C(.55,.08,.07),C(.12,.22,.45),C(.75,.65,.4),C(.94,.94,.95),C(.35,.38,.4),C(.2,.33,.25)];
-  const GREEN=()=>C(R(.8,1.15),R(.85,1.12),R(.72,1.05)), LAWN=()=>rng()<.12?C(1.05,1.02,.72):C(R(.86,1.05),R(.95,1.1),R(.82,.98));
+  const GREEN=()=>C(R(.8,1.15),R(.85,1.12),R(.72,1.05)), LAWN=()=>rng()<.12?C(.95,.9,.62):C(R(.72,.9),R(.8,.95),R(.68,.84));
   const RES=['res_brick','res_render','res_modern','res_yellow'];
   const resTint=f=>f==='res_render'?pick(PASTEL):jit(C(1,1,1),.07);
   const bayOf=(len,F)=>{ const b=F.tileW/4, n=Math.max(1,Math.round(len/b)); return len/n; };
@@ -1253,7 +1255,7 @@ const city={boxes:new Map(), key:(bx,bz)=>(bx+4096)*8192+(bz+4096), n:{blocks:0,
       : d<2900+900*n ? ZONE.INNER : d<Math.min(4900+1200*n,edge-900) ? ZONE.URBAN : ZONE.SUBURB;
     city.n.blocks++;
     const lm=landmarks[bx+','+bz]; if(lm){ landmark(bx,bz,X,Z,lm); streetside(X,Z,.3,24,cross); continue; }
-    const bigPark=fbm(bx*.11+71,bz*.11+5,2)>.69&&zone!==ZONE.CBD;
+    const bigPark=fbm(bx*.11+71,bz*.11+5,2)>.72&&zone!==ZONE.CBD&&d<edge-500;
     if(bigPark||rng()<(zone===ZONE.CBD?.04:.05)){ park(X,Z,bigPark); streetside(X,Z,zone===ZONE.SUBURB?0:.2,18,cross); continue; }
     if(zone===ZONE.CBD){ cbdBlock(bx,bz,X,Z); streetside(X,Z,.45,22,cross); }
     else if(zone===ZONE.INNER){ if(rng()<.12) pointTower(bx,bz,X,Z); else if(rng()<.06){ asphalt(X,Z,116,116); for(let k=0;k<70;k++) car(X-50+(k%10)*11,Z-44+Math.floor(k/10)*13,0); } else perimeter(bx,bz,X,Z,d,cross); streetside(X,Z,.4,15,cross); }

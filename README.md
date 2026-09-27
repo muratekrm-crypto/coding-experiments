@@ -40,14 +40,28 @@ rate drops.
 
 ### World
 
-- A 15 km metropolis of about 50,000 GPU-instanced buildings in districts:
-  a downtown core with tiered supertall towers and spires (up to 600 m),
-  mid-rise blocks, suburbs, parks; ragged city edge, lake, crop fields,
-  forests and terrain mountains.
-- Buildings, streets and aircraft share one real-world scale: a 70 m jumbo is
-  about the length of a mid-rise block face.
-- Airport with a marked runway, taxiways, apron and parked aircraft, ring road
-  with moving traffic.
+A city about 17 km across, built from real building types at real sizes, so
+aircraft and structures keep true proportions:
+
+| District | Buildings | Real-world size used |
+| --- | --- | --- |
+| Downtown | Office towers on podiums, older mid-rise blocks, plazas, four supertalls | 22–78 storeys at 4.0 m (95–320 m), 26–56 m wide; supertalls 380–520 m plus spires |
+| Inner city | Courtyard blocks of flats with shops on the street, residential towers | 5–10 storeys at 3.1 m (20–37 m), 13–17 m deep |
+| Urban ring | Terraced houses with back gardens, walk-up flats | 5.6–7.2 m wide, 10–13 m deep, 2–4 storeys |
+| Suburbs | Detached houses with pitched roofs, garages, lawns, driveways | 10–15 × 8–12 m, 1–2 storeys, 6–10 m to the ridge, on 18–24 m lots |
+| Industry | Warehouses with loading docks, truck parks | 60–110 × 40–100 m, 11–13 m |
+
+Streets are on a 150 m grid (22 m roadway, 6 m sidewalks), lined with parked
+cars (4.4 m) and street trees (8–10 m). Every building's height is a whole
+number of storeys plus a parapet, and facades show the matching number of
+windows, shopfronts, lobbies and front doors; windows light up individually at
+night. For scale: the Titan's 19 m tail is as tall as a six-storey building,
+and its 64 m wingspan covers about ten terraced houses.
+
+The airport is at real scale too: a 20 m terminal with a jet bridge at the
+parked airliner, a 26 m-door wide-body hangar (the Titan's tail is 19.4 m), a
+55 m control tower, apron floodlights and service vehicles. Around the city:
+highways with moving traffic, lakes, crop fields, forests and mountains.
 
 ### The fleet
 
