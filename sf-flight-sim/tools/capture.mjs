@@ -45,7 +45,7 @@ const SHOTS = [
     // perpendicular to the deck (axis ≈ 352°): starts 330 m EAST of mid-span (−8791, −22042) and flies
     // west under the deck toward a camera on the ocean side, with the low sun behind the camera
     line: { x: -8464, z: -22088, alt: 42, heading: 262, climb: 1.0, turn: 0 },
-    cameras: [[0, { type: 'fixedRel', along: 600, side: 45, up: -14, fov: 46 }]],
+    cameras: [[0, { type: 'fixedRel', along: 420, side: 32, up: -14, fov: 40 }]],
   },
   {
     name: 'downtown',
