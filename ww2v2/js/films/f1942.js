@@ -5,7 +5,10 @@
    EN/TR), so every shot reads at a steady pace.
    Speech and quoted documents carry an ALL-CAPS speaker head followed by
    ": " — plain narration never contains ": " and so can never be split.
-   Holocaust scenes use only the grim train or the candle-lit memorial. */
+   Holocaust scenes use only the grim train or the candle-lit memorial.
+   `flags` is given as a list of country codes ("us", "uk", "su", "tr" …):
+   still truthy for the SPEC contract, and it lets the engine draw the
+   nations actually present instead of generic flags. */
 window.WW2FILMS = window.WW2FILMS || {};
 (function (F) {
   "use strict";
@@ -34,7 +37,7 @@ window.WW2FILMS = window.WW2FILMS || {};
   /* ───────────────────────── JANUARY 1942 ───────────────────────── */
   F["1942-01"] = { shots: [
     title("JANUARY 1942", "OCAK 1942", "Two Tables", "İki Masa"),
-    shot("conf", 12, { n: 4, sign: 1, flags: 1, mood: "formal" }, [
+    shot("conf", 12, { n: 4, sign: 1, flags: ["us", "uk", "su", "cn"], mood: "formal" }, [
       ["1 January, Washington. Twenty-six nations sign the Declaration by United Nations.",
        "1 Ocak, Washington. Yirmi altı ülke Birleşmiş Milletler Beyannamesi'ni imzalıyor."],
       ["THE DECLARATION: “…complete victory over their enemies is essential to defend life, liberty, independence and religious freedom…”",
@@ -79,7 +82,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ["A humiliation for Britain — but the big ships have left the Atlantic for good.",
        "İngiltere için ağır bir utanç — ama büyük gemiler Atlantik'ten temelli çekiliyor."]
     ]),
-    shot("march", 8, { n: 7, mood: "weary" }, [
+    shot("train", 8, { dir: 1 }, [
       ["19 February. Executive Order 9066 opens the way to sending some 120,000 people of Japanese ancestry, most of them US citizens, to camps.",
        "19 Şubat. 9066 sayılı kararname, çoğu ABD vatandaşı 120.000 kadar Japon kökenli insanın kamplara gönderilmesinin yolunu açıyor."]
     ]),
@@ -206,7 +209,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ["Japan loses four carriers and some 3,000 men; the US, the Yorktown. The tide turns.",
        "Japonya dört uçak gemisi ve 3.000 kadar adam yitiriyor, ABD ise Yorktown'u. Rüzgâr dönüyor."]
     ]),
-    shot("noir", 12, { desk: 1, lamp: 1, papers: 1 }, [
+    shot("noir", 12, { desk: 1, lamp: 1 }, [
       ["12 June, Amsterdam. Anne Frank turns thirteen and begins a diary.",
        "12 Haziran, Amsterdam. On üç yaşına basan Anne Frank bir günlük tutmaya başlıyor."],
       ["ANNE FRANK: “I hope I will be able to confide everything to you, as I have never been able to confide in anyone, and I hope you will be a great source of comfort and support.”",
@@ -283,7 +286,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ["Over 1,000 Allied sailors die. The transports withdraw; the Marines are left short of supplies.",
        "1.000'i aşkın Müttefik denizci ölüyor. Nakliye gemileri çekiliyor; deniz piyadeleri ikmalsiz kalıyor."]
     ]),
-    shot("conf", 10, { n: 2, mood: "tense" }, [
+    shot("conf", 10, { n: 2, flags: ["uk", "su"], mood: "tense" }, [
       ["12–16 August, Moscow. Churchill meets Stalin for the first time — with no second front to offer in 1942.",
        "12–16 Ağustos, Moskova. Churchill, Stalin'le ilk kez görüşüyor — 1942'de ikinci cephe sözü veremeden."],
       ["CHURCHILL, later: “It was like carrying a large lump of ice to the North Pole.”",
@@ -386,7 +389,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ["HITLER: “I wanted to reach the Volga… at a particular city. By chance it bears the name of Stalin himself.”",
        "HİTLER: “Volga'ya ulaşmak istiyordum… belirli bir şehirde. Tesadüf bu ya, o şehir Stalin'in kendi adını taşıyor.”"]
     ]),
-    shot("city", 11, { skyMode: "day", landmark: "bigben", crowd: 1, flags: 1 }, [
+    shot("city", 11, { skyMode: "day", landmark: "bigben", crowd: 1, flags: ["uk"] }, [
       ["10 November, London. Rommel is in retreat and the Allies are ashore in Africa.",
        "10 Kasım, Londra. Rommel geri çekiliyor, Müttefikler Afrika'ya çıktı."],
       ["CHURCHILL: “Now this is not the end. It is not even the beginning of the end. But it is, perhaps, the end of the beginning.”",

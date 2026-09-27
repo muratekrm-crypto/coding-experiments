@@ -6,7 +6,10 @@
    Speech and quoted documents carry an ALL-CAPS speaker head followed by
    ": " — plain narration never contains ": " and so can never be split.
    Holocaust scenes use only the grim train or the candle-lit memorial;
-   the Warsaw ghetto fighters alone are shown at their barricade. */
+   the Warsaw ghetto fighters alone are shown at their barricade.
+   `flags` is given as a list of country codes ("us", "uk", "su", "tr" …):
+   still truthy for the SPEC contract, and it lets the engine draw the
+   nations actually present instead of generic flags. */
 window.WW2FILMS = window.WW2FILMS || {};
 (function (F) {
   "use strict";
@@ -35,7 +38,7 @@ window.WW2FILMS = window.WW2FILMS || {};
   /* ───────────────────────── JANUARY 1943 ───────────────────────── */
   F["1943-01"] = { shots: [
     title("JANUARY 1943", "OCAK 1943", "Unconditional", "Kayıtsız Şartsız"),
-    shot("conf", 11, { n: 4, flags: 1, mood: "formal" }, [
+    shot("conf", 11, { n: 4, flags: ["us", "uk"], mood: "formal" }, [
       ["14–24 January, Casablanca. Roosevelt and Churchill plan the next stage of the war.",
        "14–24 Ocak, Kazablanka. Roosevelt ve Churchill savaşın bir sonraki aşamasını planlıyor."],
       ["ROOSEVELT, to the press: “…the unconditional surrender by Germany, Italy, and Japan.”",
@@ -82,7 +85,7 @@ window.WW2FILMS = window.WW2FILMS || {};
     ]),
     shot("noir", 12, { figure: 1, lamp: 1, papers: 1 }, [
       ["18 February, Munich. Students Hans and Sophie Scholl scatter the White Rose's sixth leaflet in the university atrium.",
-       "18 Şubat, Münih. Öğrenci Hans ve Sophie Scholl, Beyaz Gül'ün altıncı bildirisini üniversitenin avlusuna saçıyor."],
+       "18 Şubat, Münih. Öğrenci Hans ve Sophie Scholl, Beyaz Gül'ün altıncı bildirisini üniversitenin iç avlusuna saçıyor."],
       ["A university caretaker seizes them. On the 22nd they are tried and executed the same day, with Christoph Probst.",
        "Bir üniversite hademesi onları yakalıyor. 22'sinde Christoph Probst'la birlikte yargılanıp aynı gün idam ediliyorlar."]
     ]),
@@ -144,7 +147,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ["P-38 fighters from Guadalcanal shoot down his plane over Bougainville. The architect of Pearl Harbor is dead.",
        "Guadalcanal'dan kalkan P-38 avcıları uçağını Bougainville üzerinde düşürüyor. Pearl Harbor'ın mimarı ölüyor."]
     ]),
-    shot("barricade", 12, { fires: 1, n: 5, flags: 1, ruins: 1 }, [
+    shot("barricade", 12, { fires: 1, n: 5, flags: ["pl"], ruins: 1 }, [
       ["19 April, the eve of Passover. When the SS enter the Warsaw ghetto to deport its last Jews, they are met with gunfire.",
        "19 Nisan, Hamursuz Bayramı arifesi. Son Yahudileri sürmek için Varşova gettosuna giren SS kurşunla karşılanıyor."],
       ["Several hundred young fighters led by Mordechai Anielewicz, with pistols and home-made bombs, hold out for almost four weeks.",
@@ -190,7 +193,7 @@ window.WW2FILMS = window.WW2FILMS || {};
   /* ───────────────────────── JUNE 1943 ───────────────────────── */
   F["1943-06"] = { shots: [
     title("JUNE 1943", "HAZİRAN 1943", "The Waiting Steppe", "Bekleyen Bozkır"),
-    shot("conf", 9, { n: 3, flags: 1, mood: "formal" }, [
+    shot("conf", 9, { n: 3, flags: ["fr", "fr"], mood: "formal" }, [
       ["3 June, Algiers. De Gaulle and Giraud form the French Committee of National Liberation.",
        "3 Haziran, Cezayir. De Gaulle ve Giraud, Fransız Ulusal Kurtuluş Komitesi'ni kuruyor."],
       ["Within months de Gaulle will edge Giraud aside.",
@@ -246,7 +249,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ["That afternoon the King dismisses him and has him arrested. Crowds tear down the symbols of Fascism.",
        "O öğleden sonra Kral onu görevden alıp tutuklatıyor. Kalabalıklar faşizmin simgelerini söküp atıyor."]
     ]),
-    shot("city", 12, { skyMode: "red", burn: 1, planes: 4, bombs: 1 }, [
+    shot("city", 12, { skyMode: "red", burn: 1, planes: 2 }, [
       ["24 July–3 August, Operation Gomorrah. On the night of 27–28 July the bombing of Hamburg raises a firestorm.",
        "24 Temmuz–3 Ağustos, Gomora Harekâtı. 27–28 Temmuz gecesi Hamburg'un bombalanması bir ateş fırtınası yaratıyor."],
       ["Hurricane-force winds feed the fire; many die in their cellars. An estimated 34,000–43,000 people are killed.",
@@ -269,7 +272,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ["On the 23rd Kharkov is liberated for good.",
        "23'ünde Harkov kesin olarak kurtarılıyor."]
     ]),
-    shot("march", 11, { n: 8, mood: "victory", flags: 1 }, [
+    shot("march", 11, { n: 8, mood: "victory", flags: ["us"] }, [
       ["17 August. Patton's troops enter Messina; Sicily has fallen in 38 days.",
        "17 Ağustos. Patton'ın birlikleri Messina'ya giriyor; Sicilya 38 günde düştü."],
       ["But more than 100,000 German and Italian troops have slipped across the strait to the mainland.",
@@ -281,7 +284,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ["The V-2 programme is delayed by weeks. Among the dead are hundreds of forced labourers.",
        "V-2 programı haftalarca gecikiyor. Ölenler arasında yüzlerce zorla çalıştırılan işçi de var."]
     ]),
-    shot("conf", 10, { n: 3, flags: 1, mood: "formal" }, [
+    shot("conf", 10, { n: 3, flags: ["us", "uk"], mood: "formal" }, [
       ["17–24 August, Quebec. Roosevelt and Churchill fix the invasion of France for May 1944.",
        "17–24 Ağustos, Quebec. Roosevelt ve Churchill Fransa çıkarmasını Mayıs 1944'e bağlıyor."],
       ["They also agree to pool their work on the atomic bomb.",
@@ -329,7 +332,7 @@ window.WW2FILMS = window.WW2FILMS || {};
   /* ───────────────────────── OCTOBER 1943 ───────────────────────── */
   F["1943-10"] = { shots: [
     title("OCTOBER 1943", "EKİM 1943", "Crossings", "Geçişler"),
-    shot("city", 9, { skyMode: "day", crowd: 1, flags: 1 }, [
+    shot("city", 9, { skyMode: "day", crowd: 1, flags: ["it"] }, [
       ["27–30 September, Naples. In four days of street fighting the people of Naples rise against the Germans.",
        "27–30 Eylül, Napoli. Napoli halkı dört gün süren sokak çatışmalarıyla Almanlara karşı ayaklanıyor."],
       ["On 1 October Allied troops enter the city.",
@@ -370,7 +373,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ["It is among the largest massacres of the Holocaust.",
        "Holokost'un en büyük katliamlarından biri."]
     ]),
-    shot("city", 9, { skyMode: "dawn", flags: 1 }, [
+    shot("city", 9, { skyMode: "dawn", flags: ["su"] }, [
       ["6 November. The Red Army liberates Kiev, the capital of Soviet Ukraine.",
        "6 Kasım. Kızıl Ordu, Sovyet Ukraynası'nın başkenti Kiev'i kurtarıyor."],
       ["Behind the retreating Germans lies scorched earth — and the ravine of Babi Yar.",
@@ -388,7 +391,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ["In 76 hours some 1,000 Americans die. Of about 4,700 defenders, fewer than 150 survive.",
        "76 saatte 1.000 kadar Amerikalı ölüyor. 4.700 kadar savunmacıdan 150'den azı sağ kalıyor."]
     ]),
-    shot("conf", 12, { n: 3, flags: 1, mood: "formal" }, [
+    shot("conf", 12, { n: 3, flags: ["su", "us", "uk"], mood: "formal" }, [
       ["28 November, Tehran. The Big Three meet for the first time.",
        "28 Kasım, Tahran. Üç Büyükler ilk kez bir arada."],
       ["They fix the invasion of France for May 1944.",
@@ -401,7 +404,7 @@ window.WW2FILMS = window.WW2FILMS || {};
   /* ───────────────────────── DECEMBER 1943 ───────────────────────── */
   F["1943-12"] = { shots: [
     title("DECEMBER 1943", "ARALIK 1943", "The Long Polar Night", "Uzun Kutup Gecesi"),
-    shot("conf", 12, { n: 3, flags: 1, mood: "formal" }, [
+    shot("conf", 12, { n: 3, flags: ["us", "tr", "uk"], mood: "formal" }, [
       ["4–6 December, Cairo. İnönü meets Roosevelt and Churchill.",
        "4–6 Aralık, Kahire. İnönü, Roosevelt ve Churchill'le görüşüyor."],
       ["They urge Türkiye into the war; İnönü asks for arms first and stays out.",
