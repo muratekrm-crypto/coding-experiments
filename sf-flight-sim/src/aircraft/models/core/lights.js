@@ -173,7 +173,10 @@ export class LightRig {
       const k = s.spec.kind;
       let on = k === 'landing' ? L.landing : k === 'taxi' ? L.taxi : 0;
       if (s.spec.gearLight && gear < 0.98) on = 0;
-      s.light.intensity = on ? s.spec.intensity * (0.04 + 0.96 * night) : 0;
+      // Real landing lights barely register on a sunlit runway: fade the actual illumination in
+      // only as the scene darkens (smoothstep on nightFactor), with a tiny daylight floor.
+      const dusk = Math.min(1, Math.max(0, (night - 0.12) / 0.7));
+      s.light.intensity = on ? s.spec.intensity * (0.004 + 0.996 * dusk * dusk * (3 - 2 * dusk)) : 0;
     }
   }
 

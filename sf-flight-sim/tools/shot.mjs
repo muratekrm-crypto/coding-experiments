@@ -89,7 +89,7 @@ try {
     if (s.wait) await page.waitForTimeout(s.wait);
     if (s.out) {
       fs.mkdirSync(path.dirname(path.resolve(s.out)), { recursive: true });
-      await page.screenshot({ path: s.out });
+      await page.screenshot({ path: s.out, timeout: 240000 });
       summary.shots.push({ out: s.out });
     }
   }

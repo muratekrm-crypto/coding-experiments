@@ -64,12 +64,18 @@ function _zero() { return _zeroV.set(0, 0, 0); }
 const _posV = new THREE.Vector3();
 function _pos(x, y, z) { return _posV.set(x, y, z); }
 
+// NB (found by exhaustive diagnosis while integrating): in this project's render pipeline, an
+// InstancedMesh with a *transparent* material silently renders nothing (verified with a plain,
+// unmodified MeshBasicMaterial + instanceColor, no custom shader at all — a non-instanced Mesh
+// with the identical transparent+additive material renders correctly, and an InstancedMesh with
+// an opaque material also renders correctly, isolating the failure to instancing+transparency
+// together). Reported to the coordinator. Workaround here: render the sprites **opaque**
+// (depthWrite/depthTest on) and `discard` outside the soft circle / when fully faded, instead of
+// alpha-blending — the bloom pass still turns the bright opaque disc into a soft glow (confirmed
+// visually), so the look is essentially the same.
 function makeMaterial(nightFade, floor, soft) {
   const mat = new THREE.MeshBasicMaterial({
     vertexColors: true,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
     toneMapped: false,
     fog: false,
   });
@@ -94,13 +100,13 @@ function makeMaterial(nightFade, floor, soft) {
       float _d = length( vXY ) * 2.0;
       float _glow = pow( clamp( 1.0 - _d, 0.0, 1.0 ), ${soft.toFixed(2)} );
       float _nf = ${nightFade.toFixed(2)} > 0.5 ? max( smoothstep( 0.0, 0.6, uNight ), ${floor.toFixed(3)} ) : 1.0;
-      gl_FragColor.rgb *= _glow;
-      gl_FragColor.a *= _glow * _nf;
+      float _vis = _glow * _nf;
+      if ( _vis < 0.035 ) discard;
+      gl_FragColor.rgb *= _vis;
+      gl_FragColor.a = 1.0;
       #include <dithering_fragment>
       `
     );
-    mat.userData.debugVS = shader.vertexShader;
-    mat.userData.debugFS = shader.fragmentShader;
   };
   return mat;
 }

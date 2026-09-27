@@ -197,7 +197,10 @@ export function createBoats(engine) {
   const wakeGeo = new THREE.PlaneGeometry(1, 1);
   wakeGeo.rotateX(-Math.PI / 2);
   wakeGeo.setAttribute('aAlpha', new THREE.InstancedBufferAttribute(new Float32Array(WAKE_CAP), 1));
-  const wakeMat = new THREE.MeshBasicMaterial({ color: 0xe8f0f2, transparent: true, depthWrite: false, toneMapped: false, fog: false });
+  // Opaque + discard cutout, not alpha blending: an InstancedMesh with a transparent material
+  // does not render in this pipeline (see the note in billboards.js); bloom still turns the
+  // bright disc into a soft glow, and fading is done by shrinking the discard radius with age.
+  const wakeMat = new THREE.MeshBasicMaterial({ color: 0xe8f0f2, toneMapped: false, fog: false });
   wakeMat.customProgramCacheKey = () => 'trafficWake';
   wakeMat.onBeforeCompile = (shader) => {
     // NB: MeshBasicMaterial only declares `vUv` when a texture map is set, so this quad (which
@@ -208,7 +211,10 @@ export function createBoats(engine) {
       .replace('#include <dithering_fragment>', `
         float _d = length( vXY ) * 2.0;
         float _edge = 1.0 - smoothstep( 0.45, 1.0, _d );
-        gl_FragColor.a *= _edge * vAlphaW;
+        float _vis = _edge * vAlphaW;
+        if ( _vis < 0.06 ) discard;
+        gl_FragColor.rgb *= clamp( _vis * 1.6, 0.0, 1.0 );
+        gl_FragColor.a = 1.0;
         #include <dithering_fragment>
       `);
   };
