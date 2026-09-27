@@ -81,7 +81,7 @@
       h: { en: "Displaced persons and the birth of Israel", tr: "Yurtsuzlar ve İsrail’in doğuşu" },
       x: {
         en: "In 1947 some 250,000 Jewish survivors were still living in displaced-persons camps in Germany, Austria and Italy, unwilling to return to countries where their families had been murdered and where, as in the Kielce pogrom of July 1946, violence against Jews went on; many tried to reach Palestine despite a British blockade. On 14 May 1948, after the United Nations had voted to partition the country, David Ben-Gurion proclaimed the State of Israel. In the war that followed some 700,000 Palestinian Arabs fled or were expelled — the Nakba, or catastrophe, as Palestinians call it. The last DP camp, Föhrenwald in Bavaria, closed only in 1957.",
-        tr: "1947’de Holokost’tan kurtulan 250.000 kadar Yahudi hâlâ Almanya, Avusturya ve İtalya’daki yerinden edilmiş kişiler (DP) kamplarında yaşıyordu; aileleri katledilmiş ve Temmuz 1946’daki Kielce pogromunda görüldüğü gibi Yahudilere yönelik şiddetin sürdüğü ülkelere dönmek istemiyorlardı; pek çoğu İngiliz ablukasına rağmen Filistin’e ulaşmaya çalıştı. Birleşmiş Milletler’in ülkenin bölünmesi yönünde oy vermesinin ardından 14 Mayıs 1948’de David Ben-Gurion İsrail Devleti’ni ilan etti. Ardından gelen savaşta 700.000 kadar Filistinli Arap kaçtı ya da sürüldü — Filistinlilerin Nakba, yani felaket dediği olay. Son DP kampı, Bavyera’daki Föhrenwald, ancak 1957’de kapandı."
+        tr: "1947’de Holokost’tan kurtulan 250.000 kadar Yahudi hâlâ Almanya, Avusturya ve İtalya’daki yerinden edilmiş kişiler (DP) kamplarında yaşıyordu; ailelerinin katledildiği ve Temmuz 1946’daki Kielce pogromunda görüldüğü gibi Yahudilere yönelik şiddetin sürdüğü ülkelere dönmek istemiyorlardı; pek çoğu İngiliz ablukasına rağmen Filistin’e ulaşmaya çalıştı. Birleşmiş Milletler’in ülkenin bölünmesi yönünde oy vermesinin ardından 14 Mayıs 1948’de David Ben-Gurion İsrail Devleti’ni ilan etti. Ardından gelen savaşta 700.000 kadar Filistinli Arap kaçtı ya da sürüldü — Filistinlilerin Nakba, yani felaket dediği olay. Son DP kampı, Bavyera’daki Föhrenwald, ancak 1957’de kapandı."
       },
       tags: ["hol", "dip"]
     },
@@ -256,5 +256,172 @@
     }
   ];
 
-  /*@@SOURCES@@*/
+  W.sources = [
+    {
+      g: { en: "General histories", tr: "Genel tarihler" },
+      n: { en: "The standard accounts of the whole war, and of the world it left behind.", tr: "Savaşın bütününü ve geride bıraktığı dünyayı anlatan temel eserler." },
+      items: [
+        { t: "Gerhard L. Weinberg, *A World at Arms* (1994)", n: { en: "The most complete single-volume global history, especially strong on diplomacy.", tr: "Diplomaside özellikle güçlü, en kapsamlı tek ciltlik küresel tarih." } },
+        { t: "Richard Overy, *Why the Allies Won* (1995)", n: { en: "How production, organisation and morale decided the outcome.", tr: "Savaşın sonucunu üretimin, örgütlenmenin ve moralin nasıl belirlediğini inceler." } },
+        { t: "Richard Overy, *Blood and Ruins* (2021)", n: { en: "The war as the last great imperial war, 1931–1945.", tr: "Savaşı 1931–1945 arasının son büyük emperyal savaşı olarak ele alır." } },
+        { t: "Antony Beevor, *The Second World War* (2012)", n: { en: "A vivid narrative from the viewpoint of soldiers and civilians.", tr: "Askerlerin ve sivillerin gözünden canlı bir anlatı." } },
+        { t: "Max Hastings, *All Hell Let Loose* (2011)", n: { en: "The human experience of the war across the world.", tr: "Dünyanın dört bir yanında savaşın insani deneyimi." } },
+        { t: "John Keegan, *The Second World War* (1989)", n: { en: "A classic military overview.", tr: "Klasik bir askerî genel bakış." } },
+        { t: "Tony Judt, *Postwar* (2005)", n: { en: "Europe from the ruins of 1945 to the end of the Cold War.", tr: "1945 yıkıntılarından Soğuk Savaş’ın sonuna Avrupa." } },
+        { t: "Keith Lowe, *Savage Continent* (2012)", n: { en: "The violent aftermath of the war in Europe, 1945–1949.", tr: "Avrupa’da savaşın şiddet dolu ardılı, 1945–1949." } }
+      ]
+    },
+    {
+      g: { en: "The Eastern Front", tr: "Doğu Cephesi" },
+      n: { en: "The Soviet–German war, the decisive theatre of the war in Europe.", tr: "Avrupa’daki savaşın belirleyici cephesi olan Sovyet–Alman savaşı." },
+      items: [
+        { t: "David M. Glantz & Jonathan M. House, *When Titans Clashed* (1995; rev. 2015)", n: { en: "The standard operational history of the Soviet–German war.", tr: "Sovyet–Alman savaşının temel harekât tarihi." } },
+        { t: "John Erickson, *The Road to Berlin* (1983)", n: { en: "The classic study of the Red Army’s advance, 1943–1945.", tr: "Kızıl Ordu’nun 1943–1945 ilerleyişine ilişkin klasik çalışma." } },
+        { t: "Richard Overy, *Russia’s War* (1997)", n: { en: "A concise history of the Soviet war effort.", tr: "Sovyet savaş çabasının özlü bir tarihi." } },
+        { t: "Catherine Merridale, *Ivan’s War* (2005)", n: { en: "The Red Army soldier’s war, from letters and interviews.", tr: "Mektuplar ve söyleşilerle Kızıl Ordu askerinin savaşı." } },
+        { t: "Antony Beevor, *Berlin. The Downfall 1945* (2002)", n: { en: "The final battle for Berlin and its human cost.", tr: "Berlin için verilen son muharebe ve insani bedeli." } },
+        { t: "Krisztián Ungváry, *The Siege of Budapest* (2005)", n: { en: "The siege of 1944–1945 and its civilian toll.", tr: "1944–1945 kuşatması ve sivil bedeli." } },
+        { t: "Timothy Snyder, *Bloodlands* (2010)", n: { en: "Mass killing in the lands between Berlin and Moscow, 1933–1945.", tr: "Berlin ile Moskova arasındaki topraklarda toplu katliamlar, 1933–1945." } }
+      ]
+    },
+    {
+      g: { en: "The Holocaust", tr: "Holokost" },
+      n: { en: "The persecution and murder of Europe’s Jews and of the other victims of Nazi genocide.", tr: "Avrupa Yahudilerine ve Nazi soykırımının öteki kurbanlarına yönelik zulüm ve katliam." },
+      items: [
+        { t: "Raul Hilberg, *The Destruction of the European Jews* (1961; 3rd ed. 2003)", n: { en: "The foundational study of how the destruction was organised.", tr: "İmhanın nasıl örgütlendiğine ilişkin temel çalışma." } },
+        { t: "Saul Friedländer, *The Years of Extermination* (2007)", n: { en: "The Holocaust told through the voices of its victims.", tr: "Holokost’u kurbanlarının sesleriyle anlatır." } },
+        { t: "Peter Longerich, *Holocaust* (2010)", n: { en: "How persecution turned into systematic murder.", tr: "Zulmün nasıl sistematik bir katliama dönüştüğünü inceler." } },
+        { t: "Christopher R. Browning, *Ordinary Men* (1992)", n: { en: "How ordinary German policemen became mass killers.", tr: "Sıradan Alman polislerinin nasıl toplu katillere dönüştüğü." } },
+        { t: "Daniel Blatman, *The Death Marches* (2011)", n: { en: "The final phase of the genocide, 1944–1945, and the source of the death-march figures used here.", tr: "Soykırımın 1944–1945’teki son evresi; burada kullanılan ölüm yürüyüşü rakamlarının kaynağı." } },
+        { t: "David Cesarani, *Final Solution* (2016)", n: { en: "A comprehensive history of the fate of the Jews, 1933–1949.", tr: "Yahudilerin 1933–1949 arasındaki kaderinin kapsamlı bir tarihi." } },
+        { t: "Guenter Lewy, *The Nazi Persecution of the Gypsies* (2000)", n: { en: "The persecution and murder of the Roma and Sinti.", tr: "Romanlara ve Sintilere yönelik zulüm ve katliam." } },
+        { t: "Nikolaus Wachsmann, *KL* (2015)", n: { en: "The history of the Nazi concentration camps, from 1933 to liberation.", tr: "1933’ten kurtuluşa Nazi toplama kamplarının tarihi." } }
+      ]
+    },
+    {
+      g: { en: "The Pacific and Asia", tr: "Büyük Okyanus ve Asya" },
+      n: { en: "Japan’s war, from China and Burma to the Pacific islands and the surrender.", tr: "Çin’den ve Birmanya’dan Büyük Okyanus adalarına ve teslime kadar Japonya’nın savaşı." },
+      items: [
+        { t: "Ronald H. Spector, *Eagle Against the Sun* (1985)", n: { en: "The American war with Japan in one volume.", tr: "Amerika’nın Japonya ile savaşı tek ciltte." } },
+        { t: "Ian W. Toll, *Twilight of the Gods* (2020)", n: { en: "The last year of the Pacific war, 1944–1945.", tr: "Büyük Okyanus savaşının son yılı, 1944–1945." } },
+        { t: "Richard B. Frank, *Downfall* (1999)", n: { en: "The end of the Japanese empire and the decision to surrender.", tr: "Japon imparatorluğunun sonu ve teslim kararı." } },
+        { t: "Tsuyoshi Hasegawa, *Racing the Enemy* (2005)", n: { en: "Stalin, Truman and the surrender of Japan.", tr: "Stalin, Truman ve Japonya’nın teslimi." } },
+        { t: "Rana Mitter, *Forgotten Ally* (2013)", n: { en: "China’s war with Japan, 1937–1945, and its place in the Allied victory.", tr: "Çin’in 1937–1945 Japonya savaşı ve Müttefik zaferindeki yeri." } },
+        { t: "Christopher Bayly & Tim Harper, *Forgotten Armies* (2004)", n: { en: "Britain’s Asian empire at war, from India to Singapore.", tr: "Hindistan’dan Singapur’a, Britanya’nın savaştaki Asya imparatorluğu." } },
+        { t: "George Feifer, *Tennozan* (1992)", n: { en: "The battle of Okinawa and the fate of its civilians.", tr: "Okinava muharebesi ve sivillerinin kaderi." } },
+        { t: "John W. Dower, *Embracing Defeat* (1999)", n: { en: "Japan under American occupation.", tr: "Amerikan işgali altındaki Japonya." } }
+      ]
+    },
+    {
+      g: { en: "Air and sea", tr: "Hava ve deniz" },
+      n: { en: "The bombing war, the war at sea and their victims.", tr: "Bombardıman savaşı, deniz savaşı ve kurbanları." },
+      items: [
+        { t: "Richard Overy, *The Bombing War* (2013)", n: { en: "The bombing of Europe, 1939–1945, and those who suffered it.", tr: "1939–1945 arasında Avrupa’nın bombalanması ve bunun acısını çekenler." } },
+        { t: "Max Hastings, *Bomber Command* (1979)", n: { en: "Britain’s strategic bombing offensive and its costs.", tr: "İngiltere’nin stratejik bombardıman taarruzu ve bedeli." } },
+        { t: "Frederick Taylor, *Dresden* (2004)", n: { en: "The raid of February 1945 and the myths around it.", tr: "Şubat 1945 baskını ve etrafındaki efsaneler." } },
+        { t: "Barrett Tillman, *Whirlwind* (2010)", n: { en: "The American air war against Japan, 1942–1945.", tr: "Japonya’ya karşı Amerikan hava savaşı, 1942–1945." } },
+        { t: "Clay Blair, *Hitler’s U-Boat War* (1996–1998)", n: { en: "The U-boat war, in two volumes.", tr: "İki ciltte denizaltı (U-botu) savaşı." } },
+        { t: "Craig L. Symonds, *World War II at Sea* (2018)", n: { en: "A global naval history of the war.", tr: "Savaşın küresel bir deniz tarihi." } },
+        { t: "Lynn Vincent & Sara Vladic, *Indianapolis* (2018)", n: { en: "The sinking of the cruiser and the ordeal of its survivors.", tr: "Kruvazörün batışı ve kurtulanların çilesi." } }
+      ]
+    },
+    {
+      g: { en: "Germany and the Nazi state", tr: "Almanya ve Nazi devleti" },
+      n: { en: "The regime, its economy, its empire and its end.", tr: "Rejim, ekonomisi, imparatorluğu ve sonu." },
+      items: [
+        { t: "Richard J. Evans, *The Third Reich at War* (2008)", n: { en: "German society and the Nazi regime in wartime.", tr: "Savaş yıllarında Alman toplumu ve Nazi rejimi." } },
+        { t: "Ian Kershaw, *Hitler* (1998–2000)", n: { en: "The standard biography, in two volumes.", tr: "İki ciltlik temel biyografi." } },
+        { t: "Ian Kershaw, *The End* (2011)", n: { en: "Why Germany fought on to the bitter end, 1944–1945.", tr: "Almanya’nın 1944–1945’te neden sonuna dek savaştığı." } },
+        { t: "Adam Tooze, *The Wages of Destruction* (2006)", n: { en: "The economics of the Nazi war.", tr: "Nazi savaşının ekonomisi." } },
+        { t: "Mark Mazower, *Hitler’s Empire* (2008)", n: { en: "How the Nazis ruled occupied Europe.", tr: "Nazilerin işgal altındaki Avrupa’yı nasıl yönettiği." } }
+      ]
+    },
+    {
+      g: { en: "Memoirs and primary sources", tr: "Anılar ve birincil kaynaklar" },
+      n: { en: "Diaries, memoirs and documents in which participants and witnesses speak for themselves.", tr: "Katılımcıların ve tanıkların kendi ağızlarından konuştuğu günlükler, anılar ve belgeler." },
+      items: [
+        { t: "Winston S. Churchill, *The Second World War* (1948–1953)", n: { en: "Six volumes of memoir and documents — indispensable, but an advocate’s account.", tr: "Altı ciltlik anı ve belge — vazgeçilmez, ama taraflı bir anlatı." } },
+        { t: "Primo Levi, *If This Is a Man* (1947)", n: { en: "Auschwitz as seen by a prisoner.", tr: "Bir tutsağın gözünden Auschwitz." } },
+        { t: "Primo Levi, *The Truce* (1963)", n: { en: "Liberation and the long road home from Auschwitz.", tr: "Kurtuluş ve Auschwitz’ten eve uzun dönüş yolu." } },
+        { t: "Anne Frank, *The Diary of a Young Girl* (1947)", n: { en: "The diary kept in hiding in Amsterdam, 1942–1944.", tr: "Amsterdam’daki saklanma yıllarında tutulan günlük, 1942–1944." } },
+        { t: "Victor Klemperer, *I Will Bear Witness* (1998–1999)", n: { en: "A Jewish scholar’s diaries of life in Nazi Dresden.", tr: "Nazi Dresden’inde bir Yahudi akademisyenin günlükleri." } },
+        { t: "Vasily Grossman, *A Writer at War* (2005)", n: { en: "A Soviet war correspondent’s notebooks, 1941–1945.", tr: "Bir Sovyet savaş muhabirinin defterleri, 1941–1945." } },
+        { t: "Michihiko Hachiya, *Hiroshima Diary* (1955)", n: { en: "A Hiroshima doctor’s diary of the weeks after the bomb.", tr: "Bir Hiroşima doktorunun bombadan sonraki haftalara ait günlüğü." } },
+        { t: "Dwight D. Eisenhower, *Crusade in Europe* (1948)", n: { en: "The Supreme Commander’s own account.", tr: "Başkomutanın kendi anlatımı." } },
+        { t: "Harry S. Truman, *Year of Decisions* (1955)", n: { en: "The first volume of his memoirs, covering Potsdam and the bomb.", tr: "Potsdam’ı ve bombayı da kapsayan anılarının ilk cildi." } },
+        { t: "U.S. Department of State, *Foreign Relations of the United States* (1955–1960)", n: { en: "The official records of the Yalta and Potsdam conferences.", tr: "Yalta ve Potsdam konferanslarının resmî kayıtları." } },
+        { t: "International Military Tribunal, *Trial of the Major War Criminals* (1947–1949)", n: { en: "The 42-volume record of the Nuremberg trial.", tr: "Nürnberg davasının 42 ciltlik kaydı." } }
+      ]
+    },
+    {
+      g: { en: "Official multi-volume histories", tr: "Çok ciltli resmî tarihler" },
+      n: { en: "Detailed histories commissioned by governments — indispensable, though each reflects the view of its time and country.", tr: "Hükümetlerin hazırlattığı ayrıntılı tarihler — vazgeçilmezdir, ama her biri kendi döneminin ve ülkesinin bakışını yansıtır." },
+      items: [
+        { t: "John Ehrman, *Grand Strategy* V–VI (1956)", n: { en: "The British official history of strategy, from August 1943 to the end of the war.", tr: "Ağustos 1943’ten savaşın sonuna İngiliz resmî strateji tarihi." } },
+        { t: "Stephen W. Roskill, *The War at Sea* (1954–1961)", n: { en: "The British official naval history.", tr: "İngiliz resmî deniz tarihi." } },
+        { t: "U.S. Army Center of Military History, *United States Army in World War II* (1947–1998)", n: { en: "The US Army’s official history, known as the green books.", tr: "“Yeşil kitaplar” diye bilinen ABD Ordusu resmî tarihi." } },
+        { t: "Samuel Eliot Morison, *History of United States Naval Operations in World War II* (1947–1962)", n: { en: "The US Navy’s semi-official history in fifteen volumes.", tr: "ABD Donanması’nın on beş ciltlik yarı resmî tarihi." } },
+        { t: "Wesley F. Craven & James L. Cate (eds.), *The Army Air Forces in World War II* (1948–1958)", n: { en: "The official history of the American air war.", tr: "Amerikan hava savaşının resmî tarihi." } },
+        { t: "Militärgeschichtliches Forschungsamt, *Das Deutsche Reich und der Zweite Weltkrieg* (1979–2008)", n: { en: "Germany’s official research history in ten volumes, published in English as Germany and the Second World War.", tr: "Almanya’nın on ciltlik resmî araştırma tarihi; İngilizcesi Germany and the Second World War adıyla yayımlandı." } },
+        { t: "Soviet Ministry of Defence, *Istoriya Vtoroi mirovoi voiny 1939–1945* (1973–1982)", n: { en: "The Soviet official history in twelve volumes — rich in detail, shaped by the politics of its time.", tr: "On iki ciltlik Sovyet resmî tarihi — ayrıntı bakımından zengin, döneminin siyasetiyle biçimlenmiş." } },
+        { t: "Russian Ministry of Defence, *Velikaya Otechestvennaya voina 1941–1945 godov* (2011–2015)", n: { en: "The Russian official history in twelve volumes.", tr: "On iki ciltlik Rus resmî tarihi." } },
+        { t: "Bōei Kenshūjo Senshishitsu, *Senshi Sōsho* (1966–1980)", n: { en: "Japan’s official war history in 102 volumes.", tr: "Japonya’nın 102 ciltlik resmî savaş tarihi." } }
+      ]
+    },
+    {
+      g: { en: "Türkiye and the war", tr: "Türkiye ve savaş" },
+      n: { en: "Türkiye’s diplomacy, home front and minorities in the war years, and the Soviet pressure that followed.", tr: "Savaş yıllarında Türkiye’nin diplomasisi, cephe gerisi ve azınlıkları ile ardından gelen Sovyet baskısı." },
+      items: [
+        { t: "Selim Deringil, *Turkish Foreign Policy during the Second World War* (1989)", n: { en: "The classic study of İnönü’s active neutrality; published in Turkish as Denge Oyunu.", tr: "İnönü’nün etkin tarafsızlık politikasına ilişkin klasik çalışma; Türkçesi Denge Oyunu adıyla yayımlandı." } },
+        { t: "Edward Weisband, *Turkish Foreign Policy 1943–1945* (1973)", n: { en: "Small-state diplomacy between the great powers.", tr: "Büyük güçler arasında küçük devlet diplomasisi." } },
+        { t: "Frank G. Weber, *The Evasive Neutral* (1979)", n: { en: "Germany, Britain and the contest for a Turkish alliance.", tr: "Almanya, İngiltere ve Türkiye ile ittifak için verilen yarış." } },
+        { t: "Cemil Koçak, *Türkiye’de Millî Şef Dönemi (1938–1945)* (1986)", n: { en: "The standard history of the National Chief era at home.", tr: "Millî Şef döneminin iç siyasetine ilişkin temel eser." } },
+        { t: "Erik Jan Zürcher, *Turkey. A Modern History* (1993; 4th ed. 2017)", n: { en: "The standard modern history, placing the war years in context.", tr: "Savaş yıllarını bağlamına oturtan temel modern tarih." } },
+        { t: "Baskın Oran (ed.), *Türk Dış Politikası* I (2001)", n: { en: "The standard Turkish reference work on foreign policy since 1919.", tr: "1919’dan bu yana dış politikaya ilişkin temel Türkçe başvuru eseri." } },
+        { t: "Jamil Hasanli, *Stalin and the Turkish Crisis of the Cold War, 1945–1953* (2011)", n: { en: "Soviet archives on the demands for Kars, Ardahan and the Straits.", tr: "Kars, Ardahan ve Boğazlar taleplerine ilişkin Sovyet arşivleri." } },
+        { t: "Corry Guttstadt, *Turkey, the Jews, and the Holocaust* (2013)", n: { en: "Turkish Jews in Nazi Europe and Ankara’s policy towards them.", tr: "Nazi Avrupası’ndaki Türk Yahudileri ve Ankara’nın onlara yönelik politikası." } },
+        { t: "Rıfat N. Bali, *Cumhuriyet Yıllarında Türkiye Yahudileri. Bir Türkleştirme Serüveni (1923–1945)* (1999)", n: { en: "Minorities and Turkification in the single-party era.", tr: "Tek parti döneminde azınlıklar ve Türkleştirme." } },
+        { t: "Ayhan Aktar, *Varlık Vergisi ve “Türkleştirme” Politikaları* (2000)", n: { en: "The Capital Tax and the policies behind it.", tr: "Varlık Vergisi ve arkasındaki politikalar." } },
+        { t: "Faik Ökte, *Varlık Vergisi Faciası* (1951)", n: { en: "A memoir by the Istanbul finance official who administered the tax.", tr: "Vergiyi uygulayan İstanbul defterdarının anıları." } },
+        { t: "Douglas Frantz & Catherine Collins, *Death on the Black Sea* (2003)", n: { en: "The story of the Struma.", tr: "Struma faciasının öyküsü." } }
+      ]
+    },
+    {
+      g: { en: "İlber Ortaylı and Celâl Şengör", tr: "İlber Ortaylı ve Celâl Şengör" },
+      n: { en: "Books by the two scholars whose views appear in the margin notes — the historian İlber Ortaylı (1947–2026) and the geologist Celâl Şengör (born 1955).", tr: "Görüşleri kenar notlarında yer alan iki bilim insanının kitapları — tarihçi İlber Ortaylı (1947–2026) ve jeolog Celâl Şengör (1955 doğumlu)." },
+      items: [
+        { t: "İlber Ortaylı, *İmparatorluğun En Uzun Yüzyılı* (1983)", n: { en: "The Ottoman nineteenth century and its reforms; his best-known book.", tr: "Osmanlı’nın 19. yüzyılı ve reformları; en tanınmış kitabı." } },
+        { t: "İlber Ortaylı, *Osmanlı’yı Yeniden Keşfetmek* (2006)", n: { en: "Essays that reconsider the Ottoman past.", tr: "Osmanlı geçmişini yeniden düşünen yazılar." } },
+        { t: "İlber Ortaylı, *Yakın Tarihin Gerçekleri* (2012)", n: { en: "Pieces on the controversies of recent history, from the last Ottoman years to the single-party era and the Second World War.", tr: "Son Osmanlı yıllarından tek parti dönemine ve İkinci Dünya Savaşı’na, yakın tarihin tartışmalı konuları üzerine yazılar." } },
+        { t: "İlber Ortaylı, *Cumhuriyet’in İlk Yüzyılı (1923–2023)* (2012)", n: { en: "A survey of the Republic’s first century.", tr: "Cumhuriyet’in ilk yüzyılına genel bir bakış." } },
+        { t: "İlber Ortaylı, *İmparatorluğun Son Nefesi* (2014)", n: { en: "The Ottoman legacy that lived on in the Republic.", tr: "Osmanlı’nın Cumhuriyet’te yaşayan mirası." } },
+        { t: "İlber Ortaylı, *Türklerin Tarihi* (2015)", n: { en: "A survey of Turkish history from its Central Asian beginnings.", tr: "Orta Asya’daki başlangıcından itibaren Türk tarihine genel bir bakış." } },
+        { t: "İlber Ortaylı, *Gazi Mustafa Kemal Atatürk* (2018)", n: { en: "A biography of Atatürk.", tr: "Bir Atatürk biyografisi." } },
+        { t: "A. M. Celâl Şengör, *Zümrütname* (1999)", n: { en: "Essays on science and society, collected from his column Zümrütten Akisler.", tr: "Zümrütten Akisler köşesinde yayımlanan bilim ve toplum yazılarından derleme." } },
+        { t: "A. M. Celâl Şengör, *Zümrüt Ayna* (2003)", n: { en: "Essays on scientific thinking.", tr: "Bilimsel düşünce üzerine denemeler." } },
+        { t: "A. M. Celâl Şengör, *Dahi Diktatör* (2014)", n: { en: "Atatürk as an intellectual and a reformer.", tr: "Bir aydın ve reformcu olarak Atatürk." } },
+        { t: "A. M. Celâl Şengör, *Aptalı Tanımak* (2015)", n: { en: "Essays on ignorance, reason and public life.", tr: "Cehalet, akıl ve kamusal hayat üzerine yazılar." } },
+        { t: "A. M. Celâl Şengör, *Cehaletten Kurtulma Sanatı* (2024)", n: { en: "Short essays against ignorance, in volumes on people and on ideas.", tr: "Cehalete karşı kısa yazılar; insanlara ve kavramlara ayrılmış ciltler hâlinde." } }
+      ]
+    },
+    {
+      g: { en: "Figures and reference", tr: "Rakamlar ve başvuru kaynakları" },
+      n: { en: "Where the casualty ranges on this site come from.", tr: "Bu sitedeki kayıp aralıklarının dayandığı kaynaklar." },
+      items: [
+        { t: "G. F. Krivosheev (ed.), *Soviet Casualties and Combat Losses in the Twentieth Century* (1997)", n: { en: "The Russian General Staff’s study of Soviet military losses.", tr: "Rus Genelkurmayı’nın Sovyet asker kayıplarına ilişkin çalışması." } },
+        { t: "Rüdiger Overmans, *Deutsche militärische Verluste im Zweiten Weltkrieg* (1999)", n: { en: "The standard modern count of German military dead.", tr: "Alman asker kayıplarının temel modern sayımı." } },
+        { t: "Wojciech Materski & Tomasz Szarota (eds.), *Polska 1939–1945. Straty osobowe i ofiary represji pod dwiema okupacjami* (2009)", n: { en: "The Institute of National Remembrance’s estimate of Poland’s losses.", tr: "Polonya Ulusal Anma Enstitüsü’nün Polonya kayıplarına ilişkin tahmini." } },
+        { t: "Franciszek Piper, *Die Zahl der Opfer von Auschwitz* (1993)", n: { en: "The study behind the figure of 1.1 million victims of Auschwitz.", tr: "Auschwitz’in 1,1 milyon kurbanı rakamının dayandığı çalışma." } },
+        { t: "Dresdner Historikerkommission, *Abschlussbericht* (2010)", n: { en: "The historians’ commission’s final report on the death toll of the Dresden raids.", tr: "Tarihçiler komisyonunun Dresden baskınlarındaki ölü sayısına ilişkin nihai raporu." } },
+        { t: "Committee for the Compilation of Materials on Damage Caused by the Atomic Bombs in Hiroshima and Nagasaki, *Hiroshima and Nagasaki. The Physical, Medical, and Social Effects of the Atomic Bombings* (1981)", n: { en: "The fullest study of the bombings’ human toll.", tr: "Bombaların insani bedeline ilişkin en kapsamlı çalışma." } },
+        { t: "Ben Shephard, *The Long Road Home* (2010)", n: { en: "Europe’s displaced persons after 1945.", tr: "1945 sonrasında Avrupa’nın yerinden edilmiş insanları." } },
+        { t: "United States Holocaust Memorial Museum, *Holocaust Encyclopedia* (online)", n: { en: "A reference for dates and victim figures.", tr: "Tarihler ve kurban sayıları için bir başvuru kaynağı." } }
+      ]
+    }
+  ];
+
+  W.method = {
+    en: "This chronicle was written from the consensus of the standard scholarly literature listed under Sources — general histories, the official multi-volume histories and specialist studies of each theatre, of the Holocaust and of Türkiye in the war. Dates, figures and quotations that were not beyond doubt were checked again against reference works and, wherever possible, against primary texts. Where historians disagree, above all over the numbers of the dead, the chronicle gives a range rather than a single figure, and it says so when a number is an estimate or the claim of one side.\n\nWords appear in quotation marks only when their wording could be traced to the original text or to a well-documented record; recollections are labelled as such, and everything else is paraphrased without quotation marks. After drafting, the text went through a separate fact-checking pass and a review of the Turkish, which was written as natural Turkish prose rather than translated line by line. The margin notes give the views of İlber Ortaylı and Celâl Şengör in paraphrase, each with its source named.\n\nThe chronicle is a reference work for learning, not a substitute for the books it rests on. Compression means simplification — every month here has filled whole libraries — and despite the checking, errors may remain. Readers who want to go further should turn to the works listed under Sources, and treat any single figure in a contested field with caution.",
+    tr: "Bu kronoloji, Kaynaklar bölümünde listelenen temel akademik literatürün ortak görüşüne dayanılarak yazıldı — genel tarihler, çok ciltli resmî tarihler ve her cepheye, Holokost’a ve savaş yıllarında Türkiye’ye ilişkin uzmanlık çalışmaları. Kesinliğinden emin olunamayan tarihler, rakamlar ve alıntılar başvuru eserlerine ve mümkün olan her yerde birincil metinlere karşı yeniden denetlendi. Tarihçilerin görüş ayrılığına düştüğü yerlerde, özellikle ölü sayılarında, tek bir rakam yerine bir aralık verildi; bir sayının tahmin ya da taraflardan birinin iddiası olduğu durumlarda bu açıkça belirtildi.\n\nSözler yalnızca özgün metne ya da iyi belgelenmiş bir kayda kadar izlenebildiklerinde tırnak içinde verildi; sonradan yapılan anlatımlar böyle olduğu belirtilerek aktarıldı, geri kalan her şey tırnaksız olarak özetlendi. Taslaktan sonra metinler ayrı bir doğruluk denetiminden ve Türkçe metinlerin gözden geçirilmesinden geçti; Türkçe metinler satır satır çeviri olarak değil, doğal bir Türkçe düzyazı olarak yazıldı. Kenar notları İlber Ortaylı ve Celâl Şengör’ün görüşlerini, her birinin kaynağını belirterek özetler.\n\nBu kronoloji öğrenmeye yönelik bir başvuru eseridir; dayandığı kitapların yerini tutmaz. Özetlemek basitleştirmek demektir — buradaki her ay üzerine kütüphaneler dolusu kitap yazıldı — ve bütün denetimlere rağmen hatalar kalmış olabilir. Daha ileri gitmek isteyen okurlar Kaynaklar bölümünde listelenen eserlere başvurmalı ve tartışmalı bir alandaki tek bir rakama her zaman ihtiyatla yaklaşmalıdır."
+  };
 })();

@@ -440,3 +440,347 @@
           }
         ]
       },
+      {
+        m: 6,
+        title: { en: "Barbarossa", tr: "Barbarossa" },
+        intro: {
+          en: "On 22 June more than three million German soldiers, with Romanian and soon Finnish, Hungarian, Italian and Slovak allies, invaded the Soviet Union. Four days earlier Türkiye had signed a treaty of friendship with Germany. Behind the advancing armies, SS killing squads and local mobs began murdering Jews, while in Baghdad a pogrom followed the collapse of the pro-Axis regime.",
+          tr: "22 Haziran’da üç milyonu aşkın Alman askeri, Romen ve kısa süre sonra Fin, Macar, İtalyan ve Slovak müttefikleriyle birlikte Sovyetler Birliği’ni işgale başladı. Dört gün önce Türkiye Almanya ile bir dostluk antlaşması imzalamıştı. İlerleyen orduların ardından SS ölüm mangaları ve yerel kalabalıklar Yahudileri öldürmeye başladı; Bağdat’ta ise Mihver yanlısı rejimin çöküşünü bir pogrom izledi."
+        },
+        why: {
+          en: "Barbarossa turned the war into a struggle for survival between two totalitarian empires, and the Eastern Front became by far its largest and deadliest theatre. It was also the moment the Nazi regime moved from persecution and ghettos to the mass murder of Jews, beginning with the shooting of men and soon of whole communities.",
+          tr: "Barbarossa savaşı iki totaliter imparatorluk arasında bir ölüm kalım mücadelesine çevirdi ve Doğu Cephesi açık ara savaşın en büyük ve en kanlı cephesi oldu. Aynı zamanda Nazi rejiminin zulüm ve gettolardan Yahudilerin toplu katline geçtiği andı; önce erkekler, çok geçmeden bütün topluluklar kurşuna dizildi."
+        },
+        events: [
+          {
+            d: "1–2",
+            h: { en: "The Farhud in Baghdad", tr: "Bağdat’ta Farhud" },
+            x: {
+              en: "In the power vacuum after Rashid Ali’s flight, on the Jewish festival of Shavuot, soldiers, police and mobs attacked the Jews of Baghdad. In two days about 180 Jews were killed by most counts, hundreds were injured, and hundreds of homes and shops were plundered. The Farhud, as it is remembered, shattered a community that had lived in Baghdad for some 2,500 years; within a decade almost all of Iraq’s Jews had left.",
+              tr: "Reşid Ali’nin kaçışının yarattığı iktidar boşluğunda, Yahudilerin Şavuot bayramında, askerler, polisler ve kalabalıklar Bağdat Yahudilerine saldırdı. İki günde, çoğu hesaba göre 180 kadar Yahudi öldürüldü, yüzlercesi yaralandı, yüzlerce ev ve dükkân yağmalandı. Farhud adıyla hatırlanan bu olay, 2.500 yıla yakın süredir Bağdat’ta yaşayan bir topluluğu derinden sarstı; on yıl içinde Irak Yahudilerinin neredeyse tamamı ülkeyi terk etmişti."
+            },
+            tags: ["hol", "med"]
+          },
+          {
+            d: "5",
+            h: { en: "Disaster in a Chongqing shelter", tr: "Chongqing’de sığınak faciası" },
+            x: {
+              en: "During a night raid on China’s wartime capital, thousands of people crowded into a large public air-raid tunnel; as the raid dragged on for hours, the air ran out and panic broke out at the exits. Estimates of the dead range from about 1,000 to several thousand. Japanese bombers had been striking Chongqing since 1938, trying to break Chinese resistance from the air.",
+              tr: "Çin’in savaş dönemi başkentine yapılan bir gece baskınında binlerce kişi büyük bir halka açık sığınak tüneline doluştu; saldırı saatlerce sürünce hava tükendi ve çıkışlarda panik başladı. Ölü sayısına ilişkin tahminler 1.000 civarından birkaç bine kadar uzanıyor. Japon bombardıman uçakları, Çin direnişini havadan kırmak için 1938’den beri Chongqing’i vuruyordu."
+            },
+            tags: ["asia", "air", "home"]
+          },
+          {
+            d: "8",
+            h: { en: "Into Syria and Lebanon", tr: "Suriye ve Lübnan’a giriş" },
+            x: {
+              en: "British, Australian, Indian and Free French troops invaded Vichy-held Syria and Lebanon, which had let German aircraft stop over on their way to Iraq. In five weeks of bitter fighting Frenchmen fought Frenchmen, until the Vichy commander signed an armistice at Acre on 14 July. The campaign, fought along Türkiye’s southern border, secured Britain’s flank in the Middle East.",
+              tr: "İngiliz, Avustralyalı, Hintli ve Hür Fransız birlikleri, Alman uçaklarının Irak yolunda konaklamasına izin vermiş olan Vişi yönetimindeki Suriye ve Lübnan’a girdi. Beş hafta süren çetin çarpışmalarda Fransızlar Fransızlarla savaştı; sonunda Vişi komutanı 14 Temmuz’da Akka’da mütareke imzaladı. Türkiye’nin güney sınırı boyunca yürütülen harekât, İngiltere’nin Orta Doğu’daki kanadını güvenceye aldı."
+            },
+            tags: ["med", "dip"]
+          },
+          {
+            d: "18",
+            h: { en: "A treaty of friendship with Germany", tr: "Almanya ile dostluk antlaşması" },
+            x: {
+              en: "In Ankara, Foreign Minister Şükrü Saracoğlu and Ambassador Franz von Papen signed a German–Turkish Treaty of Friendship and Non-Aggression, to last ten years. Each side promised to respect the other’s territory and to take no action aimed against it, but the treaty expressly left existing commitments intact, which meant Türkiye’s alliance with Britain. Four days later Germany invaded the Soviet Union, and Ankara declared its neutrality.",
+              tr: "Ankara’da Dışişleri Bakanı Şükrü Saracoğlu ile Büyükelçi Franz von Papen, on yıl geçerli olacak Türk-Alman Dostluk ve Saldırmazlık Antlaşması’nı imzaladı. Taraflar birbirlerinin topraklarına saygı göstereceklerini ve birbirlerine yönelik hiçbir harekete girişmeyeceklerini taahhüt ediyordu; ama antlaşma mevcut yükümlülükleri, yani Türkiye’nin İngiltere ile ittifakını açıkça saklı tutuyordu. Dört gün sonra Almanya Sovyetler Birliği’ne saldırdı; Ankara da tarafsızlığını ilan etti."
+            },
+            tags: ["tr", "dip"]
+          },
+          {
+            d: "22",
+            h: { en: "Operation Barbarossa", tr: "Barbarossa Harekâtı" },
+            x: {
+              en: "Shortly after 3 a.m. German guns opened fire from the Baltic to the Carpathians, and more than three million German soldiers with some 3,300–3,600 tanks poured into the Soviet Union, joined by Romanian and, within days, Finnish and Hungarian forces. The Luftwaffe destroyed some 1,200 Soviet aircraft on the first day, most of them on the ground. Stalin, who had ignored dozens of warnings, left it to Vyacheslav Molotov to speak to the nation by radio at noon; Molotov ended with the words “Our cause is just. The enemy will be defeated. Victory will be ours.”",
+              tr: "Saat 03.00’ü biraz geçe Alman topları Baltık’tan Karpatlar’a kadar ateş açtı ve 3.300–3.600 tankla üç milyonu aşkın Alman askeri Sovyetler Birliği’ne akın etti; Romen ve birkaç gün içinde Fin ve Macar kuvvetleri de onlara katıldı. Luftwaffe ilk gün, çoğu yerde olmak üzere 1.200 kadar Sovyet uçağını yok etti. Onlarca uyarıyı görmezden gelmiş olan Stalin, öğle vakti ulusa radyodan seslenmeyi Vyaçeslav Molotov’a bıraktı; Molotov sözlerini “Davamız haklıdır. Düşman yenilecek. Zafer bizim olacak.” diye bitirdi."
+            },
+            tags: ["east"]
+          },
+          {
+            d: "22–30",
+            h: { en: "The killing squads and the pogroms", tr: "Ölüm mangaları ve pogromlar" },
+            x: {
+              en: "Behind the front came four Einsatzgruppen, SS and police task forces totalling about 3,000 men, soon reinforced by police battalions, Waffen-SS brigades and local auxiliaries; at first they shot mainly Jewish men and Communist officials. In newly occupied towns pogroms broke out, encouraged and sometimes organised by the Germans; in Kaunas, from 25 June, Lithuanian nationalists murdered some 3,800 Jews, and in Białystok on 27 June a German police battalion burned hundreds of Jews alive in the Great Synagogue. In Lviv, from 30 June, the discovery of prisoners murdered by the retreating NKVD was used to incite a pogrom in which thousands of Jews were beaten and killed.",
+              tr: "Cephenin ardından toplam 3.000 kadar kişiden oluşan dört Einsatzgruppen, yani SS ve polis görev birlikleri geliyordu; kısa sürede polis taburları, Waffen-SS tugayları ve yerel yardımcılar onlara katıldı ve başlangıçta çoğunlukla Yahudi erkekleri ve Komünist yöneticileri kurşuna dizdiler. Yeni işgal edilen kasabalarda Almanların kışkırttığı, bazen de örgütlediği pogromlar patlak verdi; Kaunas’ta 25 Haziran’dan itibaren Litvanyalı milliyetçiler 3.800 kadar Yahudiyi öldürdü, Białystok’ta 27 Haziran’da bir Alman polis taburu yüzlerce Yahudiyi Büyük Sinagog’da diri diri yaktı. Lviv’de 30 Haziran’dan itibaren, geri çekilen NKVD’nin öldürdüğü mahkûmların cesetlerinin bulunması bir pogromu kışkırtmak için kullanıldı; binlerce Yahudi dövüldü ve öldürüldü."
+            },
+            tags: ["hol", "east"]
+          },
+          {
+            d: "24",
+            h: { en: "The factories go east", tr: "Fabrikalar doğuya taşınıyor" },
+            x: {
+              en: "Two days after the invasion Moscow set up an Evacuation Council to move industry out of the enemy’s path. Over the following months some 1,500 large factories were dismantled and shipped by rail to the Urals, the Volga, Siberia and Central Asia, together with millions of workers and their families, and many were producing again within weeks in unheated sheds. It was one of the great organisational feats of the war, achieved at an enormous human cost.",
+              tr: "İşgalden iki gün sonra Moskova, sanayiyi düşmanın yolundan çekmek için bir Tahliye Konseyi kurdu. Sonraki aylarda 1.500 kadar büyük fabrika sökülüp milyonlarca işçi ve aileleriyle birlikte demiryoluyla Urallar’a, Volga boyuna, Sibirya’ya ve Orta Asya’ya taşındı; birçoğu ısıtılmayan barakalarda birkaç hafta içinde yeniden üretime başladı. Bu, savaşın en büyük örgütlenme başarılarından biriydi ve korkunç bir insan bedeliyle gerçekleştirildi."
+            },
+            tags: ["sci", "east", "home"]
+          },
+          {
+            d: "29",
+            h: { en: "The Iași pogrom", tr: "Yaş pogromu" },
+            x: {
+              en: "In the Romanian city of Iași, close to the new front, Romanian soldiers and police, joined by German troops and local mobs, turned on the Jewish population. Thousands were shot in the streets and in the courtyard of the police headquarters, and thousands more were crammed into sealed freight trains that wandered for days in the summer heat. At least 8,000, and by some counts more than 13,000, Jews died.",
+              tr: "Yeni cepheye yakın Romanya şehri Yaş’ta Romen askerleri ve polisleri, Alman askerleri ve yerel kalabalıklarla birlikte Yahudi halka saldırdı. Binlerce kişi sokaklarda ve emniyet binasının avlusunda kurşuna dizildi; binlercesi de yaz sıcağında günlerce oradan oraya giden mühürlü yük vagonlarına tıkıldı. En az 8.000, bazı hesaplara göre 13.000’i aşkın Yahudi öldü."
+            },
+            tags: ["hol"]
+          }
+        ]
+      },
+      {
+        m: 7,
+        title: { en: "The War of Annihilation", tr: "İmha Savaşı" },
+        intro: {
+          en: "German armour closed huge pockets around Minsk and Smolensk, and Stalin, after days of silence, called his people to a patriotic war. Britain and the Soviet Union became allies. Behind the front the killing of Jews widened, and in Asia Japan’s move into southern Indochina brought an American freeze on its assets.",
+          tr: "Alman zırhlı birlikleri Minsk ve Smolensk çevresinde dev kuşatma çemberleri kapattı; günlerce susan Stalin ise halkını bir vatan savaşına çağırdı. İngiltere ile Sovyetler Birliği müttefik oldu. Cephe gerisinde Yahudilerin katli genişledi; Asya’da ise Japonya’nın Güney Çinhindi’ne girmesi, Amerika’nın Japon varlıklarını dondurmasına yol açtı."
+        },
+        why: {
+          en: "July 1941 seemed to confirm Hitler’s belief that the Soviet Union would collapse within weeks, yet the fighting around Smolensk cost the Germans time they would sorely miss. In the Pacific, the American freeze on Japanese assets, followed by an oil embargo, set Japan and the United States on the road to war.",
+          tr: "Temmuz 1941, Hitler’in Sovyetler Birliği’nin birkaç hafta içinde çökeceği inancını doğrular gibiydi; ama Smolensk çevresindeki çarpışmalar Almanlara, sonra çok arayacakları zamanı kaybettirdi. Pasifik’te Amerika’nın Japon varlıklarını dondurması ve ardından gelen petrol ambargosu, Japonya ile ABD’yi savaş yoluna soktu."
+        },
+        events: [
+          {
+            d: "1–31",
+            h: { en: "The Straits stay shut", tr: "Boğazlar kapalı kalıyor" },
+            x: {
+              en: "With Germany and the Soviet Union at war, Türkiye applied the Montreux Convention strictly; as a neutral it closed the Bosphorus and the Dardanelles to the warships of all belligerents. The Soviet Black Sea Fleet stayed inside, and the Axis could send no warships into the Black Sea past Istanbul, so that Germany later had to carry small submarines and motor torpedo boats overland and down the Danube.",
+              tr: "Almanya ile Sovyetler Birliği savaşa tutuşunca Türkiye Montrö Boğazlar Sözleşmesi’ni titizlikle uyguladı; tarafsız bir devlet olarak İstanbul ve Çanakkale boğazlarını bütün savaşan devletlerin savaş gemilerine kapattı. Sovyet Karadeniz Filosu içeride kaldı, Mihver de İstanbul önünden Karadeniz’e savaş gemisi geçiremedi; bu yüzden Almanya ileride küçük denizaltılarını ve hücumbotlarını karayoluyla ve Tuna üzerinden taşımak zorunda kalacaktı."
+            },
+            tags: ["tr", "sea"]
+          },
+          {
+            d: "3",
+            h: { en: "“Brothers and sisters!”", tr: "“Kardeşlerim!”" },
+            x: {
+              en: "Eleven days after the invasion Stalin finally spoke to the nation by radio, beginning “Comrades! Citizens! Brothers and sisters! Men of our army and navy!” He admitted that the enemy had seized wide territories, called for a patriotic war in which nothing of value would be left to the invader, and summoned partisans to fight behind the German lines. The unusually warm greeting showed that the regime would now appeal to patriotism, not only to Communism.",
+              tr: "İşgalden on bir gün sonra Stalin nihayet radyodan ulusa seslendi ve konuşmasına “Yoldaşlar! Yurttaşlar! Kardeşlerim! Ordumuzun ve donanmamızın askerleri!” diye başladı. Düşmanın geniş toprakları ele geçirdiğini kabul etti, işgalciye değerli hiçbir şeyin bırakılmayacağı bir vatan savaşı çağrısında bulundu ve Alman hatlarının gerisinde savaşacak partizanları göreve çağırdı. Alışılmadık ölçüde sıcak bu hitap, rejimin artık yalnız komünizme değil vatanseverliğe de başvuracağını gösteriyordu."
+            },
+            tags: ["east", "home"]
+          },
+          {
+            d: "10",
+            h: { en: "The battle of Smolensk", tr: "Smolensk Muharebesi" },
+            x: {
+              en: "German panzer groups crossed the Dnieper and drove on Smolensk, the historic gateway to Moscow; they had already taken some 300,000 prisoners in the Białystok–Minsk pocket. Smolensk fell on 16 July, but Soviet counter-attacks around the city went on for two months and cost the Germans men, tanks and, above all, time. At the end of the month Hitler ordered a pause on the road to Moscow and began to turn his armour south toward Kyiv and north toward Leningrad.",
+              tr: "Alman panzer grupları Dinyeper’i geçerek Moskova’nın tarihî kapısı Smolensk’e yöneldi; Białystok-Minsk kuşatma çemberinde şimdiden 300.000 kadar esir almışlardı. Smolensk 16 Temmuz’da düştü, ama şehrin çevresindeki Sovyet karşı taarruzları iki ay sürdü ve Almanlara asker, tank ve her şeyden önce zaman kaybettirdi. Ay sonunda Hitler, Moskova yolunda bir duraklama emretti ve zırhlı birliklerini güneyde Kiev’e, kuzeyde Leningrad’a çevirmeye başladı."
+            },
+            tags: ["east"]
+          },
+          {
+            d: "10",
+            h: { en: "Jedwabne", tr: "Jedwabne" },
+            x: {
+              en: "In the small Polish town of Jedwabne, Polish neighbours, encouraged by German police, beat their Jewish fellow townspeople and herded most of those still alive into a barn, which they set on fire. At least 340 people were murdered, according to a Polish state investigation, and other estimates are much higher. Similar massacres took place that summer in other towns of the region, such as Radziłów.",
+              tr: "Polonya’nın küçük kasabası Jedwabne’de Polonyalı komşular, Alman polisinin teşvikiyle Yahudi hemşerilerini dövdü ve hayatta kalanların çoğunu bir samanlığa doldurup ateşe verdi. Polonya devletinin soruşturmasına göre en az 340 kişi öldürüldü; başka tahminler çok daha yüksektir. O yaz bölgedeki başka kasabalarda da, örneğin Radziłów’da, benzer katliamlar yaşandı."
+            },
+            tags: ["hol"]
+          },
+          {
+            d: "12",
+            h: { en: "Britain and the Soviet Union become allies", tr: "İngiltere ile Sovyetler Birliği müttefik oluyor" },
+            x: {
+              en: "In Moscow, Britain and the Soviet Union signed an agreement for joint action, promising each other help of every kind and pledging not to make a separate peace with Germany. Churchill, a lifelong enemy of Communism, had declared on the evening of 22 June that any man or state fighting Nazism would have British aid. The first British supplies were soon on their way to Arkhangelsk.",
+              tr: "Moskova’da İngiltere ile Sovyetler Birliği bir ortak eylem anlaşması imzaladı; birbirlerine her türlü yardımı yapmayı ve Almanya ile ayrı barış imzalamamayı taahhüt ettiler. Ömrü boyunca komünizmin düşmanı olan Churchill, daha 22 Haziran akşamı Nazizme karşı savaşan her insanın ve her devletin İngiliz yardımı göreceğini ilan etmişti. İlk İngiliz malzemeleri kısa süre sonra Arhangelsk’e doğru yola çıktı."
+            },
+            tags: ["dip", "east"]
+          },
+          {
+            d: "20",
+            h: { en: "The Brest Fortress", tr: "Brest Kalesi" },
+            x: {
+              en: "Cut off since the first morning of the war, soldiers in the Brest Fortress on the Bug river fought on for weeks after the front had moved hundreds of kilometres east. An inscription scratched on a barracks wall, dated 20 July 1941, reads “I am dying, but I do not surrender. Farewell, Motherland.” Isolated defenders held out until late July.",
+              tr: "Savaşın ilk sabahından beri kuşatılmış olan, Bug kıyısındaki Brest Kalesi’nin askerleri, cephe yüzlerce kilometre doğuya kaydıktan sonra da haftalarca direndi. Kışlanın bir duvarına kazınmış, 20 Temmuz 1941 tarihli bir yazıda “Ölüyorum ama teslim olmuyorum. Elveda, Vatan.” diye okunuyor. Tek tük savunucular temmuzun sonlarına dek dayandı."
+            },
+            tags: ["east"]
+          },
+          {
+            d: "24–29",
+            h: { en: "Japan moves south; America freezes its assets", tr: "Japonya güneye iniyor; Amerika varlıklarını donduruyor" },
+            x: {
+              en: "Japan pressed Vichy France into letting Japanese forces occupy southern Indochina, bringing Japanese bombers within range of Malaya, Singapore and the Philippines. On 26 July Roosevelt froze Japanese assets in the United States, and Britain and the Netherlands followed; within days Japan found it could no longer buy the American oil that met most of its needs. Its leaders now faced a choice between retreat and seizing the oil of the Dutch East Indies by force.",
+              tr: "Japonya, Vişi Fransa’yı Güney Çinhindi’nin Japon kuvvetlerince işgaline razı etti; böylece Japon bombardıman uçakları Malaya’yı, Singapur’u ve Filipinler’i menzile aldı. 26 Temmuz’da Roosevelt ABD’deki Japon varlıklarını dondurdu, İngiltere ve Hollanda da aynı yolu izledi; birkaç gün içinde Japonya, ihtiyacının büyük kısmını karşılayan Amerikan petrolünü artık alamayacağını anladı. Japon yöneticiler, geri adım atmak ile Hollanda Doğu Hint Adaları’nın petrolünü zorla ele geçirmek arasında bir seçimle karşı karşıyaydı."
+            },
+            tags: ["pac", "dip"]
+          },
+          {
+            d: "31",
+            h: { en: "Heydrich’s commission", tr: "Heydrich’e verilen görev" },
+            x: {
+              en: "Hermann Göring signed a letter charging Reinhard Heydrich, head of the SS security apparatus, with preparing an overall solution of the so-called Jewish question in the German sphere of influence in Europe. Historians debate exactly what was intended at this point, but the killing in the east was already widening. In Vilnius the shootings at Ponary had begun, and from late July some SS and police units began to murder women and children as well as men.",
+              tr: "Hermann Göring, SS güvenlik aygıtının başındaki Reinhard Heydrich’i Avrupa’daki Alman nüfuz alanında sözde Yahudi meselesinin topyekûn bir çözümünü hazırlamakla görevlendiren bir yazı imzaladı. Bu aşamada tam olarak neyin kastedildiği tarihçiler arasında tartışmalıdır; ama doğudaki katliam zaten genişliyordu. Vilnius’ta Ponary’deki kurşuna dizmeler başlamıştı ve temmuz sonundan itibaren bazı SS ve polis birlikleri erkeklerin yanı sıra kadınları ve çocukları da öldürmeye başladı."
+            },
+            tags: ["hol", "east"]
+          }
+        ]
+      },
+      {
+        m: 8,
+        title: { en: "The Atlantic Charter", tr: "Atlantik Bildirisi" },
+        intro: {
+          en: "Churchill and Roosevelt met at sea off Newfoundland and set out common war aims, although America was not at war. Britain and the Soviet Union occupied Iran to secure its oil and a supply route to Russia. In Ukraine the massacres of Jews grew to five figures, while in Germany a bishop’s sermon pushed Hitler to halt the gassing of disabled people.",
+          tr: "Churchill ile Roosevelt Newfoundland açıklarında denizde buluştu ve Amerika savaşta olmadığı hâlde ortak savaş hedefleri açıkladı. İngiltere ile Sovyetler Birliği, petrolünü ve Rusya’ya giden bir ikmal yolunu güvenceye almak için İran’ı işgal etti. Ukrayna’da Yahudi katliamları beş haneli rakamlara ulaşırken Almanya’da bir piskoposun vaazı Hitler’i engellilerin gazla öldürülmesine ara vermeye itti."
+        },
+        why: {
+          en: "The Atlantic Charter became a founding text of the United Nations, and a promise that colonised peoples would later hold against its authors. The occupation of Iran opened the Persian Corridor, through which a large share of Western aid would reach the Soviet Union, and Kamianets-Podilskyi showed that the killing units now meant to destroy entire Jewish communities.",
+          tr: "Atlantik Bildirisi, Birleşmiş Milletler’in kurucu metinlerinden biri ve sömürge halklarının ileride yazarlarına hatırlatacağı bir söz oldu. İran’ın işgali, Batı yardımının büyük bir kısmının Sovyetler Birliği’ne ulaşacağı İran Koridoru’nu açtı; Kamenets-Podolski ise ölüm mangalarının artık bütün Yahudi topluluklarını yok etmeyi amaçladığını gösterdi."
+        },
+        events: [
+          {
+            d: "3",
+            h: { en: "A bishop speaks out", tr: "Bir piskopos sesini yükseltiyor" },
+            x: {
+              en: "In Münster Cathedral, Bishop Clemens August von Galen condemned the secret killing of mentally ill and disabled patients as murder, and copies of his sermon passed from hand to hand across Germany. On 24 August Hitler ordered the centralised gassing programme known as T4 to stop; by then it had killed some 70,000 people in six gassing centres. The murder of the disabled went on by starvation and lethal injection, and T4’s staff and methods were soon transferred to the death camps in occupied Poland.",
+              tr: "Münster Katedrali’nde Piskopos Clemens August von Galen, akıl hastalarının ve engellilerin gizlice öldürülmesini cinayet diye kınadı; vaazı elden ele kopyalanarak bütün Almanya’ya yayıldı. 24 Ağustos’ta Hitler, T4 adıyla bilinen merkezî gazla öldürme programının durdurulmasını emretti; program o güne kadar altı gaz merkezinde 70.000 kadar insanı öldürmüştü. Engellilerin katli açlık ve öldürücü iğnelerle sürdü; T4’ün personeli ve yöntemleri de kısa süre sonra işgal altındaki Polonya’daki ölüm kamplarına aktarıldı."
+            },
+            tags: ["home", "hol"]
+          },
+          {
+            d: "9–14",
+            h: { en: "The Atlantic Charter", tr: "Atlantik Bildirisi" },
+            x: {
+              en: "Aboard warships in Placentia Bay, Newfoundland, Churchill and Roosevelt met for the first time as national leaders. The joint declaration they published on 14 August renounced territorial gains, affirmed the right of all peoples to choose their own form of government and looked forward to a world free from fear and want. Churchill later insisted that its promise of self-government did not apply to the British Empire, but in India and Africa many read it differently.",
+              tr: "Newfoundland’daki Placentia Körfezi’nde savaş gemileri üzerinde buluşan Churchill ile Roosevelt, ilk kez devlet önderi sıfatıyla yüz yüze geldi. 14 Ağustos’ta yayımladıkları ortak bildiri toprak kazanımlarını reddediyor, bütün halkların kendi yönetim biçimlerini seçme hakkını onaylıyor ve korkudan ve yoksulluktan kurtulmuş bir dünya umuyordu. Churchill daha sonra kendi kendini yönetme vaadinin İngiliz İmparatorluğu için geçerli olmadığını söyledi; ama Hindistan’da ve Afrika’da pek çok kişi metni başka türlü okudu."
+            },
+            tags: ["dip", "sea"]
+          },
+          {
+            d: "10",
+            h: { en: "Assurances for Ankara", tr: "Ankara’ya güvenceler" },
+            x: {
+              en: "In a joint note, Britain and the Soviet Union assured Türkiye that they would respect the Montreux Convention and Turkish territory, and would come to its aid if it were attacked by a European power. The note was meant to calm Ankara’s long-standing fear of Soviet designs on the Straits. Turkish leaders, however, could not stop wondering what would happen if either Germany or the Soviet Union emerged from the war too strong.",
+              tr: "İngiltere ile Sovyetler Birliği ortak bir notayla Türkiye’ye Montrö Boğazlar Sözleşmesi’ne ve Türk topraklarına saygı göstereceklerini, Türkiye bir Avrupa devletinin saldırısına uğrarsa yardımına koşacaklarını bildirdi. Nota, Ankara’nın Sovyetlerin Boğazlar üzerindeki emellerine dair köklü kaygısını yatıştırmayı amaçlıyordu. Türk yöneticiler ise Almanya ya da Sovyetler Birliği savaştan fazlasıyla güçlü çıkarsa ne olacağını düşünmeden edemiyordu."
+            },
+            tags: ["tr", "dip"]
+          },
+          {
+            d: "12",
+            h: { en: "One vote keeps the army", tr: "Orduyu tek bir oy kurtarıyor" },
+            x: {
+              en: "The US House of Representatives voted by 203 to 202 to extend the service of the young men drafted in 1940. Had the vote gone the other way, the army would have begun to disband some of its new divisions only four months before Pearl Harbor. The result showed how divided America still was about the war.",
+              tr: "ABD Temsilciler Meclisi, 1940’ta askere alınan gençlerin hizmet süresinin uzatılmasını 202’ye karşı 203 oyla kabul etti. Oylama tersine sonuçlansaydı ordu, Pearl Harbor’dan yalnızca dört ay önce yeni tümenlerinin bir kısmını dağıtmaya başlayacaktı. Sonuç, Amerika’nın savaş konusunda hâlâ ne kadar bölünmüş olduğunu gösteriyordu."
+            },
+            tags: ["home", "dip"]
+          },
+          {
+            d: "18",
+            h: { en: "The Butt Report", tr: "Butt Raporu" },
+            x: {
+              en: "A study of photographs taken by bombers’ own cameras, made for the War Cabinet by the civil servant David Butt, found that of the aircraft claiming to have attacked their targets only one in three had come within 8 km of them, and over the Ruhr only one in ten. The report shattered the RAF’s faith in precise night bombing. It led to new navigation aids and, in 1942, to the deliberate bombing of whole German cities.",
+              tr: "Devlet memuru David Butt’ın Savaş Kabinesi için bombardıman uçaklarının kendi kameralarıyla çekilmiş fotoğrafları inceleyerek hazırladığı rapor, hedefine saldırdığını bildiren uçakların yalnızca üçte birinin hedefe 8 kilometre kadar yaklaşabildiğini, Ruhr üzerinde ise bu oranın onda bire düştüğünü ortaya koydu. Rapor, RAF’ın isabetli gece bombardımanına duyduğu inancı yıktı. Yeni seyrüsefer araçlarının geliştirilmesine ve 1942’de Alman şehirlerinin bütünüyle, bilerek bombalanmasına giden yolu açtı."
+            },
+            tags: ["air", "sci"]
+          },
+          {
+            d: "21",
+            h: { en: "The first Arctic convoy", tr: "İlk Kuzey Kutbu konvoyu" },
+            x: {
+              en: "A handful of merchant ships sailed from Iceland in a convoy code-named Dervish and reached Arkhangelsk without loss on 31 August, carrying rubber, wool, tin and crated Hurricane fighters. It opened the most dangerous supply route of the war, round the North Cape through ice, darkness and attacks by German aircraft and U-boats. Over the next four years some 1,400 merchant ships would sail in the Arctic convoys.",
+              tr: "Dervish kod adlı konvoydaki bir avuç ticaret gemisi İzlanda’dan yola çıktı ve 31 Ağustos’ta kayıpsız olarak Arhangelsk’e ulaştı; kauçuk, yün, kalay ve sandıklanmış Hurricane avcı uçakları taşıyordu. Bu konvoy, buz ve karanlık içinde, Alman uçaklarının ve denizaltılarının saldırıları arasında Nordkapp’ı dolaşan, savaşın en tehlikeli ikmal yolunu açtı. Sonraki dört yılda Kuzey Kutbu konvoylarında 1.400 kadar ticaret gemisi sefer yapacaktı."
+            },
+            tags: ["sea", "east"]
+          },
+          {
+            d: "25",
+            h: { en: "Iran occupied", tr: "İran işgal ediliyor" },
+            x: {
+              en: "British and Indian troops from Iraq and Soviet forces from the Caucasus invaded Iran, whose ruler Reza Shah had refused to expel German advisers and technicians. Iranian resistance collapsed within days, and on 16 September Reza Shah abdicated in favour of his son, Mohammad Reza. The occupation secured the oil of Abadan and opened a rail and road route from the Persian Gulf to the Caspian, along which Western aid would flow to the Soviet Union.",
+              tr: "Irak’tan gelen İngiliz ve Hint birlikleri ile Kafkasya’dan gelen Sovyet kuvvetleri, hükümdarı Rıza Şah’ın Alman danışmanları ve teknisyenleri sınır dışı etmeyi reddettiği İran’ı işgal etti. İran direnişi birkaç günde çöktü; Rıza Şah 16 Eylül’de oğlu Muhammed Rıza lehine tahttan çekildi. İşgal Abadan petrolünü güvenceye aldı ve Basra Körfezi’nden Hazar Denizi’ne uzanan, Batı yardımının Sovyetler Birliği’ne akacağı bir demiryolu ve karayolu hattı açtı."
+            },
+            tags: ["dip", "east"]
+          },
+          {
+            d: "26–28",
+            h: { en: "Kamianets-Podilskyi", tr: "Kamenets-Podolski" },
+            x: {
+              en: "Near the town of Kamianets-Podilskyi in western Ukraine, SS and police units under Friedrich Jeckeln shot some 23,600 Jews in three days. Many of the victims had been expelled from Hungary, which had pushed Jews it considered foreign across its border into German-held territory. It was the first massacre of the Holocaust to reach five figures, and a sign that whole communities were now to be destroyed.",
+              tr: "Batı Ukrayna’daki Kamenets-Podolski kasabası yakınlarında Friedrich Jeckeln komutasındaki SS ve polis birlikleri üç günde 23.600 kadar Yahudiyi kurşuna dizdi. Kurbanların çoğu, yabancı saydığı Yahudileri sınırın öte yanına, Alman denetimindeki topraklara süren Macaristan’dan kovulmuş insanlardı. Bu, Holokost’un beş haneli rakamlara ulaşan ilk katliamıydı ve artık bütün toplulukların yok edileceğinin işaretiydi."
+            },
+            tags: ["hol", "east"]
+          }
+        ]
+      },
+      {
+        m: 9,
+        title: { en: "Leningrad, Kyiv, Babi Yar", tr: "Leningrad, Kiev, Babi Yar" },
+        intro: {
+          en: "Leningrad was cut off from the rest of the country, beginning a siege of almost 900 days. Around Kyiv the Germans won the largest encirclement battle in history, and days after taking the city they murdered its Jews at Babi Yar. At Auschwitz the SS used poison gas on human beings for the first time.",
+          tr: "Leningrad’ın ülkenin geri kalanıyla bağlantısı kesildi ve yaklaşık 900 gün sürecek bir kuşatma başladı. Kiev çevresinde Almanlar tarihin en büyük kuşatma muharebesini kazandı; şehri aldıktan günler sonra da Yahudilerini Babi Yar’da katletti. Auschwitz’de SS zehirli gazı ilk kez insanlar üzerinde kullandı."
+        },
+        why: {
+          en: "September 1941 brought the Wehrmacht its greatest victories and turned two great Soviet cities into places of mass death, by hunger in Leningrad and by shooting at Babi Yar. The first gassings at Auschwitz marked the search for a way of killing that would be faster and less burdensome for the killers than shooting.",
+          tr: "Eylül 1941, Wehrmacht’a en büyük zaferlerini getirdi ve iki büyük Sovyet şehrini toplu ölüm yerlerine çevirdi; Leningrad’da açlıkla, Babi Yar’da kurşunla. Auschwitz’deki ilk gazla öldürmeler, katiller için kurşuna dizmekten daha hızlı ve daha az yıpratıcı bir öldürme yöntemi arayışına işaret ediyordu."
+        },
+        events: [
+          {
+            d: "1",
+            h: { en: "The yellow star in Germany", tr: "Almanya’da sarı yıldız" },
+            x: {
+              en: "A police decree ordered every Jew in the German Reich over the age of six to wear a yellow star marked “Jude” on the left breast from 19 September. Jews who had lived as neighbours were now marked out for everyone to see in the street, on trams and in shops. Within weeks the first deportations from German cities to the ghettos in the east began.",
+              tr: "Bir polis kararnamesi, Alman Reich’ında altı yaşından büyük her Yahudinin 19 Eylül’den itibaren göğsünün sol yanında üzerinde “Jude” yazan sarı bir yıldız taşımasını emretti. Yıllarca komşu olarak yaşamış Yahudiler artık sokakta, tramvayda ve dükkânlarda herkesin gözü önünde damgalanmıştı. Birkaç hafta içinde Alman şehirlerinden doğudaki gettolara ilk sürgünler başladı."
+            },
+            tags: ["hol", "home"]
+          },
+          {
+            d: "3",
+            h: { en: "Gas at Auschwitz", tr: "Auschwitz’de gaz" },
+            x: {
+              en: "In the cellars of Block 11 at Auschwitz, the SS killed some 600 Soviet prisoners of war and about 250 sick prisoners with Zyklon B, a pesticide used in the camp against lice. It was the first time poison gas was used to kill people at Auschwitz. In the following months the gassings moved to a room in the camp’s crematorium, and then to converted farmhouses at Birkenau.",
+              tr: "Auschwitz’in 11. Blok’unun bodrumlarında SS, 600 kadar Sovyet savaş esirini ve 250 kadar hasta tutukluyu, kampta bitlere karşı kullanılan bir haşere ilacı olan Zyklon B ile öldürdü. Auschwitz’de insanları öldürmek için ilk kez zehirli gaz kullanılıyordu. Sonraki aylarda gazla öldürmeler kampın krematoryumundaki bir odaya, ardından Birkenau’da dönüştürülmüş çiftlik evlerine taşındı."
+            },
+            tags: ["hol"]
+          },
+          {
+            d: "6",
+            h: { en: "Changsha holds", tr: "Changsha direniyor" },
+            x: {
+              en: "Japanese forces opened a major offensive toward Changsha, capital of Hunan province and a key to China’s rice-growing heartland. Japanese troops briefly broke into the city at the end of September but, short of supplies and harried by Chinese counter-attacks, pulled back in early October. Chinese Nationalist armies would defend Changsha successfully again that winter.",
+              tr: "Japon kuvvetleri, Hunan eyaletinin başkenti ve Çin’in pirinç ambarının kilidi sayılan Changsha’ya büyük bir taarruz başlattı. Japon birlikleri eylül sonunda kısa bir süre için şehre girdi, ama ikmali tükenen ve Çin karşı taarruzlarıyla hırpalanan kuvvetler ekim başında geri çekildi. Çin Milliyetçi orduları Changsha’yı o kış bir kez daha başarıyla savunacaktı."
+            },
+            tags: ["asia"]
+          },
+          {
+            d: "8",
+            h: { en: "Leningrad cut off", tr: "Leningrad’ın bağlantısı kesiliyor" },
+            x: {
+              en: "German troops took Shlisselburg on the southern shore of Lake Ladoga, severing Leningrad’s last land link with the rest of the country, while Finnish forces held the north. The same day bombs set fire to the Badayev warehouses and their food stocks. Hitler chose not to storm the city but to starve it, and the siege that followed would kill some 0.8–1.1 million civilians, most of them from hunger.",
+              tr: "Alman birlikleri Ladoga Gölü’nün güney kıyısındaki Şlisselburg’u alarak Leningrad’ın ülkenin geri kalanıyla son kara bağlantısını kesti; kuzeyi ise Fin kuvvetleri tutuyordu. Aynı gün bombalar Badayev depolarını ve içindeki gıda stoklarını ateşe verdi. Hitler şehri saldırıyla almak yerine açlıkla teslim almayı seçti; ardından gelen kuşatma, çoğu açlıktan olmak üzere 0,8–1,1 milyon kadar sivilin ölümüne yol açacaktı."
+            },
+            tags: ["east", "home"]
+          },
+          {
+            d: "11",
+            h: { en: "Roosevelt tells the navy to strike first", tr: "Roosevelt donanmaya önce ateş etmesini emrediyor" },
+            x: {
+              en: "After a German submarine fired torpedoes at the US destroyer Greer off Iceland on 4 September, Roosevelt told Americans in a radio talk that Axis warships entering waters vital to American defence would do so at their own peril, and compared the U-boats to rattlesnakes. The US Navy was now escorting convoys across much of the Atlantic and was in effect fighting an undeclared naval war with Germany. Roosevelt did not mention that the Greer had been tracking the submarine for hours and reporting its position to a British aircraft.",
+              tr: "4 Eylül’de İzlanda açıklarında bir Alman denizaltısı ABD destroyeri Greer’e torpido atınca Roosevelt bir radyo konuşmasında, Amerikan savunması için hayati sulara giren Mihver savaş gemilerinin bunun bedelini göze alması gerektiğini söyledi ve denizaltıları çıngıraklı yılanlara benzetti. ABD Donanması artık Atlas Okyanusu’nun büyük bölümünde konvoylara eşlik ediyor ve fiilen Almanya ile ilan edilmemiş bir deniz savaşı yürütüyordu. Roosevelt, Greer’in denizaltıyı saatlerdir izlediğini ve yerini bir İngiliz uçağına bildirdiğini ise söylemedi."
+            },
+            tags: ["sea", "dip"]
+          },
+          {
+            d: "15",
+            h: { en: "The Kyiv encirclement", tr: "Kiev kuşatma çemberi" },
+            x: {
+              en: "Guderian’s panzers, driving south, met Kleist’s, coming north, some 200 km east of Kyiv, trapping four Soviet armies that Stalin had forbidden to withdraw. Kyiv fell on 19 September, and by 26 September the Germans claimed some 665,000 prisoners, probably the largest haul of the war; the front commander, General Mikhail Kirponos, was killed trying to break out. From 24 September explosions set by the retreating Soviets destroyed much of Kyiv’s main street, the Khreshchatyk, and the Germans used the fires as a pretext for what followed.",
+              tr: "Güneye inen Guderian’ın panzerleri, kuzeye çıkan Kleist’inkilerle Kiev’in 200 kilometre kadar doğusunda birleşti ve Stalin’in geri çekilmesini yasakladığı dört Sovyet ordusunu kapana kıstırdı. Kiev 19 Eylül’de düştü; 26 Eylül’e gelindiğinde Almanlar 665.000 kadar esir aldıklarını açıkladı, bu muhtemelen savaşın en büyük esir sayısıydı; cephe komutanı General Mihail Kirponos çemberi yarmaya çalışırken öldü. 24 Eylül’den itibaren geri çekilen Sovyetlerin yerleştirdiği patlayıcılar Kiev’in ana caddesi Kreşçatik’in büyük kısmını yıktı; Almanlar bu yangınları ardından gelecek olanlar için bahane olarak kullandı."
+            },
+            tags: ["east"]
+          },
+          {
+            d: "27",
+            h: { en: "Liberty Fleet Day", tr: "Liberty Filosu Günü" },
+            x: {
+              en: "Fourteen new cargo ships slid down the ways in American yards on a single day, led by the first Liberty ship, the SS Patrick Henry, launched at Baltimore. Built from standard parts, largely welded instead of riveted, by a workforce that would soon include many women, the ships at first took months to complete and by the end of 1942 only weeks. America’s yards would soon launch ships faster than the U-boats could sink them.",
+              tr: "Amerikan tersanelerinde tek bir günde on dört yeni yük gemisi kızaktan indi; başı, Baltimore’da denize indirilen ilk Liberty gemisi SS Patrick Henry çekiyordu. Standart parçalarla, perçin yerine büyük ölçüde kaynakla ve kısa sürede pek çok kadının da katılacağı bir işgücüyle inşa edilen bu gemilerin yapımı başta aylar sürüyordu, 1942 sonunda ise birkaç haftaya indi. Amerikan tersaneleri çok geçmeden denizaltıların batırabildiğinden daha hızlı gemi yapacaktı."
+            },
+            tags: ["sci", "sea", "home"]
+          },
+          {
+            d: "29–30",
+            h: { en: "Babi Yar", tr: "Babi Yar" },
+            x: {
+              en: "Posters had ordered the Jews of Kyiv to assemble on 29 September with documents, money and warm clothing, as if for resettlement. They were marched to the Babi Yar ravine on the edge of the city, made to undress and shot in groups by Sonderkommando 4a of Einsatzgruppe C, aided by German police battalions and Ukrainian auxiliary police. In two days the killers reported 33,771 victims, one of the largest single massacres of the Holocaust; over the next two years tens of thousands more, Jews, Roma, Soviet prisoners and others, were murdered at the same place.",
+              tr: "Afişler Kiev Yahudilerine 29 Eylül’de belgeleri, paraları ve kalın giysileriyle, sanki başka bir yere yerleştirileceklermiş gibi toplanmalarını emretmişti. Şehrin kenarındaki Babi Yar vadisine yürütüldüler, soyunmaya zorlandılar ve Einsatzgruppe C’ye bağlı Sonderkommando 4a tarafından, Alman polis taburları ve Ukraynalı yardımcı polislerin desteğiyle gruplar hâlinde kurşuna dizildiler. Katiller iki günde 33.771 kurban bildirdi; bu, Holokost’un tek seferde gerçekleştirilen en büyük katliamlarından biriydi ve sonraki iki yılda aynı yerde on binlerce Yahudi, Roman, Sovyet esiri ve başka insan daha öldürüldü."
+            },
+            tags: ["hol", "east"]
+          }
+        ]
+      },
