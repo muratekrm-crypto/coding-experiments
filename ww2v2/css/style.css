@@ -91,8 +91,8 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 55% at 50% 38%, rgba(255,251,238,.28), rgba(255,251,238,0) 100%),
-    radial-gradient(ellipse 125% 105% at 50% 42%, rgba(96,70,28,0) 58%, rgba(96,70,28,.12) 100%);
+    radial-gradient(ellipse 75% 60% at 50% 38%, rgba(255,251,238,.2), rgba(255,251,238,0) 100%),
+    radial-gradient(ellipse 130% 110% at 50% 42%, rgba(96,70,28,0) 48%, rgba(96,70,28,.1) 100%);
 }
 
 ::selection { background: rgba(142,27,27,.2); color: var(--ink); }

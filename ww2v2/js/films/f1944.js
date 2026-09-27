@@ -41,4 +41,291 @@ F["1944-01"] = { shots: [
     ] }
 ] };
 
+/* --------------------------------------------------------------- FEBRUARY */
+F["1944-02"] = { shots: [
+  { s: "title", d: 3.6, p: {
+      t:    { en: "FEBRUARY 1944", tr: "ŞUBAT 1944" },
+      subT: { en: "The Abbey on the Mountain", tr: "Dağdaki Manastır" } } },
+  { s: "air", d: 12, p: { skyMode: "day", bombers: 9, fighters: 2, kind: "bomber" },
+    sub: [
+      [0.03, { en: "15 February. Monte Cassino — a 1,400-year-old abbey above the German line in Italy.",
+               tr: "15 Şubat. Monte Cassino — İtalya’daki Alman hattına bakan 1.400 yıllık bir manastır." }],
+      [0.35, { en: "229 bombers drop 1,150 tons of bombs on it. Some 230 civilians sheltering inside die.",
+               tr: "229 bombardıman uçağı üzerine 1.150 ton bomba bırakır. İçeri sığınan 230 kadar sivil ölür." }],
+      [0.68, { en: "No German troops were inside. Now paratroopers move into the ruins and make them a fortress.",
+               tr: "İçeride Alman askeri yoktu. Şimdi paraşütçüler yıkıntılara yerleşip orayı kaleye çevirir." }]
+    ] },
+  { s: "landing", d: 9, p: { craft: 3, smoke: 1, tracers: 1 },
+    sub: [
+      [0.04, { en: "16–20 February. At Anzio the Germans throw their full weight against the beachhead.",
+               tr: "16–20 Şubat. Almanlar Anzio’daki çıkarma bölgesine bütün güçleriyle yüklenir." }],
+      [0.52, { en: "The line bends, but holds — under the guns of the fleet and the bombers.",
+               tr: "Hat eğilir ama kırılmaz — donanmanın topları ve bombardıman uçakları onu korur." }]
+    ] },
+  { s: "naval", d: 10, p: { ships: 4, types: ["carrier", "warship", "carrier", "small"], skyMode: "day", planes: 8, flash: 1 },
+    sub: [
+      [0.04, { en: "17–18 February. US carrier planes strike Truk, Japan’s great fleet anchorage in the central Pacific.",
+               tr: "17–18 Şubat. ABD uçak gemilerinin uçakları, Japonya’nın Orta Pasifik’teki büyük donanma üssü Truk’u vurur." }],
+      [0.52, { en: "Some 250 aircraft are destroyed and more than 40 ships sunk. Truk is finished as a base.",
+               tr: "250 kadar uçak yok edilir, 40’tan fazla gemi batırılır. Truk artık üs olarak işe yaramaz." }]
+    ] },
+  { s: "air", d: 10, p: { skyMode: "day", bombers: 8, fighters: 6, contrails: 1, flak: 1, tracers: 1, kind: "bomber" },
+    sub: [
+      [0.04, { en: "20–25 February, Big Week. American bombers by day and the RAF by night hammer Germany’s aircraft factories.",
+               tr: "20–25 Şubat, Büyük Hafta. Gündüz Amerikan, gece İngiliz bombardıman uçakları Almanya’nın uçak fabrikalarını döver." }],
+      [0.54, { en: "Long-range Mustangs escort them all the way. The Luftwaffe’s fighter force starts to bleed out.",
+               tr: "Uzun menzilli Mustang’lar onlara hedefe dek eşlik eder. Luftwaffe’nin avcı gücü erimeye başlar." }]
+    ] },
+  { s: "train", d: 9, p: { grim: 1, snow: 1, dir: 1 },
+    sub: [
+      [0.04, { en: "23 February. The NKVD begins deporting the whole Chechen and Ingush nations to Central Asia.",
+               tr: "23 Şubat. NKVD, Çeçen ve İnguş halklarının tamamını Orta Asya’ya sürmeye başlar." }],
+      [0.55, { en: "Nearly half a million people. At least a quarter of them will die in exile.",
+               tr: "Yarım milyona yakın insan. En az dörtte biri sürgünde ölecek." }]
+    ] }
+] };
+
+/* ------------------------------------------------------------------ MARCH */
+F["1944-03"] = { shots: [
+  { s: "title", d: 3.6, p: {
+      t:    { en: "MARCH 1944", tr: "MART 1944" },
+      subT: { en: "Under the Wire", tr: "Tellerin Altından" } } },
+  { s: "train", d: 10, p: { grim: 1, dir: 1 },
+    sub: [
+      [0.04, { en: "19 March. German troops occupy Hungary, their wavering ally. Adolf Eichmann arrives with them.",
+               tr: "19 Mart. Alman birlikleri, kararsızlaşan müttefikleri Macaristan’ı işgal eder. Adolf Eichmann da onlarla gelir." }],
+      [0.52, { en: "Some 800,000 Jews live in Hungary — the last great Jewish community within Nazi reach.",
+               tr: "Macaristan’da yaklaşık 800.000 Yahudi yaşıyor — Nazilerin erişebildiği son büyük Yahudi topluluğu." }]
+    ] },
+  { s: "noir", d: 10, p: { desk: 1, lamp: 1, papers: 1, figure: 1 },
+    sub: [
+      [0.04, { en: "Stalag Luft III, Silesia. Allied airmen have secretly dug a tunnel, Harry — 9 m deep and 102 m long.",
+               tr: "Stalag Luft III esir kampı, Silezya. Havacı esirler gizlice Harry adlı bir tünel kazdı — 9 m derinde, 102 m boyunda." }],
+      [0.56, { en: "In the huts, forgers make identity papers and tailors turn uniforms into civilian suits.",
+               tr: "Barakalarda sahte evrak ustaları kimlik hazırlar, terziler üniformaları sivil kıyafete çevirir." }]
+    ] },
+  { s: "winter", d: 11, p: { n: 5, dir: 1 },
+    sub: [
+      [0.04, { en: "Night of 24–25 March. 76 men crawl out of the tunnel into the snow.",
+               tr: "24’ü 25 Mart’a bağlayan gece. 76 kişi tünelden karların içine sürünerek çıkar." }],
+      [0.36, { en: "73 are recaptured. On Hitler’s orders, 50 of them are shot by the Gestapo.",
+               tr: "73’ü yeniden yakalanır. Hitler’in emriyle bunlardan 50’si Gestapo tarafından kurşuna dizilir." }],
+      [0.7,  { en: "Only three reach freedom — two Norwegians and a Dutchman.",
+               tr: "Özgürlüğe yalnızca üç kişi ulaşır — iki Norveçli ve bir Hollandalı." }]
+    ] },
+  { s: "landing", d: 10, p: { jungle: 1, craft: 3 },
+    sub: [
+      [0.04, { en: "In Burma, three Japanese divisions cross the Chindwin, heading for Imphal and Kohima — the gates of India.",
+               tr: "Burma’da üç Japon tümeni Chindwin Nehri’ni geçip Hindistan’ın kapıları Imphal ve Kohima’ya yönelir." }],
+      [0.54, { en: "They carry food for three weeks, counting on captured British supplies. The monsoon is coming.",
+               tr: "Yanlarında üç haftalık erzak var; gerisini İngiliz depolarından ele geçirmeyi umuyorlar. Muson yaklaşıyor." }]
+    ] }
+] };
+
+/* ------------------------------------------------------------------ APRIL */
+F["1944-04"] = { shots: [
+  { s: "title", d: 3.6, p: {
+      t:    { en: "APRIL 1944", tr: "NİSAN 1944" },
+      subT: { en: "Warnings and Rehearsals", tr: "Uyarılar ve Provalar" } } },
+  { s: "tanks", d: 8, p: { n: 5, mud: 1, dir: -1 },
+    sub: [
+      [0.05, { en: "The spring thaw turns Ukraine to mud. The Soviet tanks keep rolling, and cross into Romania.",
+               tr: "Bahar erimesi Ukrayna’yı çamur deryasına çevirir. Sovyet tankları durmaz, Romanya topraklarına girer." }]
+    ] },
+  { s: "map", d: 11, p: {
+      compass: 1,
+      labels: [
+        { x: 0.30, y: 0.30, t: { en: "Odessa", tr: "Odessa" } },
+        { x: 0.12, y: 0.24, t: { en: "ROMANIA", tr: "ROMANYA" } },
+        { x: 0.56, y: 0.50, t: { en: "CRIMEA", tr: "KIRIM" }, s: 1.3 },
+        { x: 0.47, y: 0.71, t: { en: "Sevastopol", tr: "Sivastopol" } },
+        { x: 0.72, y: 0.47, t: { en: "Kerch", tr: "Kerç" } },
+        { x: 0.44, y: 0.87, t: { en: "BLACK SEA", tr: "KARADENİZ" }, s: 1.2 }
+      ],
+      arrows: [[0.46, 0.14, 0.32, 0.27], [0.30, 0.16, 0.16, 0.20], [0.54, 0.24, 0.55, 0.44],
+               [0.76, 0.52, 0.63, 0.56], [0.56, 0.58, 0.50, 0.66]],
+      dots: [[0.30, 0.34], [0.49, 0.67]] },
+    sub: [
+      [0.04, { en: "10 April. The Red Army retakes Odessa. Two days earlier it has broken into the Crimea.",
+               tr: "10 Nisan. Kızıl Ordu Odessa’yı geri alır. İki gün önce Kırım’a da girmiştir." }],
+      [0.52, { en: "By the end of the month German and Romanian troops are penned into Sevastopol, backs to the sea.",
+               tr: "Ay sonunda Alman ve Rumen birlikleri, sırtları denize dayalı hâlde Sivastopol’e sıkışmıştır." }]
+    ] },
+  { s: "noir", d: 12, p: { desk: 1, lamp: 1, papers: 1 },
+    sub: [
+      [0.03, { en: "7 April. Two Slovak Jews, Rudolf Vrba and Alfred Wetzler, escape from Auschwitz.",
+               tr: "7 Nisan. İki Slovak Yahudi, Rudolf Vrba ve Alfred Wetzler, Auschwitz’ten kaçar." }],
+      [0.33, { en: "In Žilina they write down what they saw, and warn that Hungary’s Jews are next.",
+               tr: "Žilina’da gördüklerini yazar ve sıranın Macaristan Yahudilerinde olduğunu bildirirler." }],
+      [0.63, { en: "The report reaches the free world only in June — after deportations from Hungary have begun.",
+               tr: "Rapor özgür dünyaya ancak Haziran’da ulaşır — Macaristan’dan sürgünler başladıktan sonra." }]
+    ] },
+  { s: "factory", d: 9, p: { sparks: 1, tanks: 1 },
+    sub: [
+      [0.05, { en: "21 April. Under Allied pressure, Türkiye halts its chrome exports to Germany.",
+               tr: "21 Nisan. Müttefiklerin baskısıyla Türkiye, Almanya’ya krom ihracatını durdurur." }],
+      [0.5,  { en: "Chrome goes into armour plate and machine tools. Germany must now live on its stockpiles.",
+               tr: "Krom, zırh levhası ve takım tezgâhı demektir. Almanya artık stoklarıyla idare edecek." }]
+    ] },
+  { s: "naval", d: 10, p: { skyMode: "night", ships: 5, types: ["small", "small", "small", "small", "small"], convoy: 1, flash: 1, burnIdx: 1, sink: 1, sinkIdx: 2 },
+    sub: [
+      [0.04, { en: "27–28 April, Lyme Bay. German torpedo boats catch American landing ships rehearsing the invasion.",
+               tr: "27–28 Nisan, Lyme Körfezi. Alman torpido botları çıkarma provası yapan Amerikan gemilerini yakalar." }],
+      [0.54, { en: "749 men die. The disaster is kept secret — nothing may endanger the real landings.",
+               tr: "749 kişi ölür. Felaket gizli tutulur — asıl çıkarmayı hiçbir şey tehlikeye atmamalıdır." }]
+    ] }
+] };
+
+/* -------------------------------------------------------------------- MAY */
+F["1944-05"] = { shots: [
+  { s: "title", d: 3.6, p: {
+      t:    { en: "MAY 1944", tr: "MAYIS 1944" },
+      subT: { en: "Ruins and Exile", tr: "Yıkıntılar ve Sürgün" } } },
+  { s: "barricade", d: 9, p: { ruins: 1, fires: 1, n: 6 },
+    sub: [
+      [0.04, { en: "9 May. After a final assault on the Sapun heights, Sevastopol falls to the Red Army.",
+               tr: "9 Mayıs. Sapun sırtlarına son saldırının ardından Sivastopol Kızıl Ordu’nun eline geçer." }],
+      [0.54, { en: "The Crimea is Soviet again. Thousands of Axis troops are lost at sea in the evacuation.",
+               tr: "Kırım yeniden Sovyet toprağıdır. Tahliye sırasında binlerce Mihver askeri denizde can verir." }]
+    ] },
+  { s: "train", d: 12, p: { grim: 1, dir: -1 },
+    sub: [
+      [0.03, { en: "18 May, before dawn. NKVD troops knock on every Crimean Tatar door. Families get minutes to pack.",
+               tr: "18 Mayıs, şafaktan önce. NKVD her Kırım Tatarı kapısını çalar; ailelere birkaç dakika verilir." }],
+      [0.36, { en: "The whole nation is accused of treason. In three days, more than 190,000 people are loaded into cattle cars.",
+               tr: "Bütün bir halk vatan hainliğiyle suçlanır. Üç günde 190.000’i aşkın insan hayvan vagonlarına bindirilir." }],
+      [0.74, { en: "Most are sent to Uzbekistan. The journey east lasts weeks.",
+               tr: "Çoğu Özbekistan’a gönderilir. Doğuya yolculuk haftalar sürer." }]
+    ] },
+  { s: "memorial", d: 12, p: { candles: 9 },
+    sub: [
+      [0.03, { en: "Thousands die on the way and in the first months, of hunger, thirst and disease.",
+               tr: "Binlercesi yolda ve ilk aylarda açlıktan, susuzluktan ve hastalıktan ölür." }],
+      [0.35, { en: "Estimates of the dead in the first years run from a fifth to nearly half of the deportees.",
+               tr: "İlk yıllardaki ölümlerin tahminleri, sürülenlerin beşte birinden neredeyse yarısına uzanır." }],
+      [0.67, { en: "Not until 1989 may Crimean Tatars return home. They remember it as Sürgün — the Exile.",
+               tr: "Kırım Tatarları ancak 1989’da yurtlarına dönebilecek. Bu acıyı Sürgün diye anarlar." }]
+    ] },
+  { s: "flagraise", d: 10, p: { hill: 1, ruins: 1, n: 3 },
+    sub: [
+      [0.04, { en: "18 May. After four months and four battles, Anders’ Polish soldiers enter the ruined abbey of Monte Cassino.",
+               tr: "18 Mayıs. Dört ay ve dört muharebeden sonra Anders’in Polonyalı askerleri Monte Cassino’nun yıkık manastırına girer." }],
+      [0.56, { en: "Over the ruins they raise the Polish flag. The road to Rome is open.",
+               tr: "Yıkıntıların üzerine Polonya bayrağını dikerler. Roma yolu açılmıştır." }]
+    ] },
+  { s: "naval", d: 8, p: { convoy: 1, ships: 7, types: ["warship", "small", "liner", "small", "small", "warship", "small"], skyMode: "dusk" },
+    sub: [
+      [0.05, { en: "In the ports of southern England, the invasion fleet gathers.",
+               tr: "Güney İngiltere limanlarında çıkarma filosu toplanıyor." }],
+      [0.5,  { en: "The date is set for early June. Everything now depends on the weather.",
+               tr: "Tarih Haziran başı olarak belirlendi. Artık her şey havaya bağlı." }]
+    ] }
+] };
+
+/* ------------------------------------------------------------------- JUNE */
+F["1944-06"] = { shots: [
+  { s: "title", d: 3.4, p: {
+      t:    { en: "JUNE 1944", tr: "HAZİRAN 1944" },
+      subT: { en: "The Longest Day", tr: "En Uzun Gün" } } },
+  { s: "noir", d: 11, p: { desk: 1, lamp: 1, papers: 1 },
+    sub: [
+      [0.03, { en: "4 June. Rome falls — the first Axis capital taken. Across the Channel, a greater blow is ready.",
+               tr: "4 Haziran. Roma düşer — ele geçirilen ilk Mihver başkenti. Manş’ın öte yakasında daha büyük darbe hazır." }],
+      [0.46, { en: "EISENHOWER, Order of the Day: “The eyes of the world are upon you. The hopes and prayers of liberty-loving people everywhere march with you.”",
+               tr: "EISENHOWER, günlük emrinde: “Dünyanın gözü üzerinizde. Her yerde özgürlüğü seven insanların umutları ve duaları sizinle birlikte yürüyor.”" }]
+    ] },
+  { s: "naval", d: 9, p: { convoy: 1, ships: 8, types: ["warship", "small", "small", "liner", "small", "warship", "small", "small"], skyMode: "night", moon: 1 },
+    sub: [
+      [0.04, { en: "Night of 5–6 June. Nearly 7,000 vessels cross the Channel through a break in the storm.",
+               tr: "5’i 6 Haziran’a bağlayan gece. Fırtınadaki kısa bir aralıkta 7.000’e yakın gemi Manş’ı geçer." }],
+      [0.54, { en: "After midnight, some 23,000 paratroopers and glider troops land behind the beaches.",
+               tr: "Gece yarısından sonra yaklaşık 23.000 paraşütçü ve planör askeri kıyıların gerisine iner." }]
+    ] },
+  { s: "landing", d: 12, p: { craft: 6, cliff: 1, tracers: 1, smoke: 1 },
+    sub: [
+      [0.03, { en: "From 06:30, wave after wave hits five beaches — Utah, Omaha, Gold, Juno, Sword.",
+               tr: "Saat 06.30’dan itibaren dalga dalga beş kıyıya çıkılır — Utah, Omaha, Gold, Juno, Sword." }],
+      [0.36, { en: "At Omaha the first waves are cut down at the water’s edge — and the survivors climb the bluffs anyway.",
+               tr: "Omaha’da ilk dalgalar su kıyısında biçilir — sağ kalanlar yine de yamaçlara tırmanır." }],
+      [0.72, { en: "Omaha alone costs some 2,400 casualties.",
+               tr: "Yalnız Omaha’nın bedeli 2.400 kadar kayıptır." }]
+    ] },
+  { s: "map", d: 12, p: {
+      compass: 1,
+      labels: [
+        { x: 0.13, y: 0.30, t: { en: "London", tr: "Londra" } },
+        { x: 0.10, y: 0.53, t: { en: "Normandy", tr: "Normandiya" } },
+        { x: 0.18, y: 0.63, t: { en: "Paris", tr: "Paris" } },
+        { x: 0.46, y: 0.36, t: { en: "Berlin", tr: "Berlin" } },
+        { x: 0.61, y: 0.45, t: { en: "Warsaw", tr: "Varşova" } },
+        { x: 0.75, y: 0.33, t: { en: "Minsk", tr: "Minsk" } },
+        { x: 0.92, y: 0.20, t: { en: "Moscow", tr: "Moskova" } },
+        { x: 0.70, y: 0.25, t: { en: "ARMY GROUP CENTRE", tr: "MERKEZ ORDULAR GRUBU" }, s: 0.9 }
+      ],
+      arrows: [[0.10, 0.40, 0.10, 0.49], [0.15, 0.41, 0.14, 0.50], [0.21, 0.49, 0.15, 0.34],
+               [0.88, 0.26, 0.77, 0.31], [0.87, 0.38, 0.77, 0.36], [0.84, 0.50, 0.74, 0.42]],
+      dots: [[0.13, 0.34], [0.46, 0.40], [0.75, 0.37], [0.92, 0.24]],
+      front: [[0.80, 0.08], [0.83, 0.22], [0.82, 0.36], [0.74, 0.50], [0.68, 0.64], [0.66, 0.82]],
+      frontShift: -40 },
+    sub: [
+      [0.03, { en: "By nightfall some 156,000 Allied troops are ashore. More than 4,000 have died.",
+               tr: "Akşama dek 156.000 kadar Müttefik askeri karaya çıkmıştır. 4.000’den fazlası ölmüştür." }],
+      [0.36, { en: "13 June. The first V-1 flying bombs fall on London.",
+               tr: "13 Haziran. İlk V-1 uçan bombaları Londra’ya düşer." }],
+      [0.6,  { en: "22 June — three years to the day after Barbarossa — Operation Bagration tears Army Group Centre apart.",
+               tr: "22 Haziran — Barbarossa’dan tam üç yıl sonra — Bagration Harekâtı Alman Merkez Ordular Grubu’nu parçalar." }]
+    ] },
+  { s: "naval", d: 9, p: { ships: 5, types: ["carrier", "warship", "carrier", "small", "warship"], skyMode: "day", planes: 9, flash: 1 },
+    sub: [
+      [0.04, { en: "19–20 June. The Philippine Sea — the largest carrier battle in history.",
+               tr: "19–20 Haziran. Filipin Denizi — tarihin en büyük uçak gemisi muharebesi." }],
+      [0.46, { en: "Japan loses three carriers and some 600 aircraft. American pilots liken it to a turkey shoot.",
+               tr: "Japonya üç uçak gemisi ve 600 kadar uçak yitirir. Amerikalı pilotlar bunu hindi avına benzetir." }]
+    ] }
+] };
+
+/* ------------------------------------------------------------------- JULY */
+F["1944-07"] = { shots: [
+  { s: "title", d: 3.6, p: {
+      t:    { en: "JULY 1944", tr: "TEMMUZ 1944" },
+      subT: { en: "The Briefcase", tr: "Evrak Çantası" } } },
+  { s: "march", d: 10, p: { n: 14, mood: "grim", city: 1, dir: 1 },
+    sub: [
+      [0.04, { en: "3 July. Minsk is liberated. East of the city, some 100,000 German soldiers are cut off.",
+               tr: "3 Temmuz. Minsk kurtarılır. Şehrin doğusunda yaklaşık 100.000 Alman askeri kuşatmada kalır." }],
+      [0.52, { en: "17 July. 57,000 of the prisoners are marched through Moscow. Behind them, water trucks wash the streets.",
+               tr: "17 Temmuz. Esirlerden 57.000’i Moskova sokaklarından geçirilir. Arkalarından arazözler yolları yıkar." }]
+    ] },
+  { s: "deck", d: 9, p: { guns: 1, planes: 4 },
+    sub: [
+      [0.04, { en: "9 July. Saipan falls. From its airfields, B-29s will be able to reach Tokyo.",
+               tr: "9 Temmuz. Saipan düşer. Adadaki havaalanlarından kalkan B-29’lar artık Tokyo’ya ulaşabilecek." }],
+      [0.56, { en: "18 July. In Tokyo, Prime Minister Tojo resigns.",
+               tr: "18 Temmuz. Tokyo’da Başbakan Tojo istifa eder." }]
+    ] },
+  { s: "noir", d: 12, p: { blinds: 1, lamp: 1, desk: 1, figure: 1 },
+    sub: [
+      [0.03, { en: "20 July, 12:42. At Hitler’s headquarters, the bomb in Colonel Stauffenberg’s briefcase explodes.",
+               tr: "20 Temmuz, 12.42. Hitler’in karargâhında Albay Stauffenberg’in çantasındaki bomba patlar." }],
+      [0.36, { en: "Hitler survives. By night the coup has failed; Stauffenberg is shot in Berlin after midnight.",
+               tr: "Hitler kurtulur. Darbe akşama çöker; Stauffenberg gece yarısı Berlin’de kurşuna dizilir." }],
+      [0.7,  { en: "STAUFFENBERG, as witnesses recalled: “Long live sacred Germany!”",
+               tr: "STAUFFENBERG, tanıkların aktardığına göre: “Yaşasın kutsal Almanya!”" }]
+    ] },
+  { s: "memorial", d: 11, p: { candles: 7, fence: 1 },
+    sub: [
+      [0.04, { en: "23–24 July. Soviet troops reach Majdanek, near Lublin — the first major Nazi camp the Allies enter.",
+               tr: "23–24 Temmuz. Sovyet askerleri Lublin yakınındaki Majdanek’e ulaşır — Müttefiklerin girdiği ilk büyük Nazi kampı." }],
+      [0.5,  { en: "Tens of thousands were murdered here, most of them Jews. Soon the cameras arrive; the world begins to see.",
+               tr: "Burada on binlerce insan öldürüldü, çoğu Yahudiydi. Kısa süre sonra kameralar gelir; dünya görmeye başlar." }]
+    ] },
+  { s: "city", d: 8, p: { skyMode: "dusk", landmark: "none", lights: 1 },
+    sub: [
+      [0.05, { en: "Late July. The Red Army nears Warsaw, and Moscow radio calls on the city to rise.",
+               tr: "Temmuz sonu. Kızıl Ordu Varşova’ya yaklaşır; Moskova radyosu şehri ayaklanmaya çağırır." }],
+      [0.55, { en: "The Home Army sets its hour — 17:00 on 1 August.",
+               tr: "Armia Krajowa saatini belirler — 1 Ağustos, saat 17.00." }]
+    ] }
+] };
+
 })(window.WW2FILMS);
