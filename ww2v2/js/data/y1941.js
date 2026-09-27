@@ -10,8 +10,8 @@
     y: 1941,
     title: { en: "The War Becomes a World War", tr: "Savaş Dünya Savaşına Dönüşüyor" },
     intro: {
-      en: "In 1941 a European war became a global one. Hitler turned east against the Soviet Union in the largest invasion in history, and behind his armies began the systematic mass murder of Europe’s Jews. In December Japan struck the United States, Britain and the Netherlands across the Pacific, and by the end of the year the Axis faced the combined power of the British Empire, the Soviet Union and the United States.",
-      tr: "1941’de bir Avrupa savaşı küresel bir savaşa dönüştü. Hitler, tarihin en büyük istilasıyla doğuya, Sovyetler Birliği’ne yöneldi; ordularının hemen ardından Avrupa Yahudilerinin sistemli biçimde toplu katli başladı. Aralık’ta Japonya Pasifik’in dört bir yanında ABD’ye, Britanya’ya ve Hollanda’ya saldırdı; yıl biterken Mihver, Britanya İmparatorluğu, Sovyetler Birliği ve ABD’nin birleşik gücüyle karşı karşıyaydı."
+      en: "In 1941 a European war became a global one. Hitler turned east against the Soviet Union in the largest invasion in history, and behind his armies began the systematic mass murder of Europe’s Jews. In December Japan struck the United States and the British Empire across the Pacific, and by the end of the year the Axis faced the combined power of the British Empire, the Soviet Union and the United States.",
+      tr: "1941’de bir Avrupa savaşı küresel bir savaşa dönüştü. Hitler, tarihin en büyük istilasıyla doğuya, Sovyetler Birliği’ne yöneldi; ordularının hemen ardından Avrupa Yahudilerinin sistemli biçimde toplu katli başladı. Aralık’ta Japonya Pasifik’in dört bir yanında ABD’ye ve Britanya İmparatorluğu’na saldırdı; yıl biterken Mihver, Britanya İmparatorluğu, Sovyetler Birliği ve ABD’nin birleşik gücüyle karşı karşıyaydı."
     },
     months: [
 

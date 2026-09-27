@@ -19,10 +19,10 @@ F["1940-01"] = { shots: [
                   tr: "Tarafsız Türkiye de tedbir alıyor. Millî Korunma Kanunu devlete fiyat, stok ve iş gücü üzerinde geniş yetki veriyor." }]] },
   { s: "noir", d: 12, p: { desk: 1, lamp: 1, papers: 1, figure: 1 },
     sub: [[.03, { en: "10 January. A lost German courier plane crash-lands in neutral Belgium, near Mechelen.",
-                  tr: "10 Ocak. Yolunu şaşıran bir Alman kurye uçağı tarafsız Belçika’da, Mechelen yakınına düşüyor." }],
-          [.37, { en: "On board, Major Reinberger carries the attack plans for the West. He tries to burn them — too late.",
+                  tr: "10 Ocak. Kaybolan bir Alman kurye uçağı tarafsız Belçika’da, Mechelen yakınına zorunlu iniş yapıyor." }],
+          [.39, { en: "On board, Major Reinberger carries the attack plans for the West. He tries to burn them — too late.",
                   tr: "Binbaşı Reinberger, Batı taarruzunun planlarını taşıyor. Yakmaya çalışıyor, ama geç kalıyor." }],
-          [.75, { en: "The offensive is postponed — and the plan will be rewritten.",
+          [.77, { en: "The offensive is postponed — and the plan will be rewritten.",
                   tr: "Taarruz erteleniyor; plan baştan yazılacak." }]] },
   { s: "city", d: 10, p: { skyMode: "night", snow: 1, landmark: "bigben", searchlights: 1, lights: 0 },
     sub: [[.05, { en: "In the West, the ‘Phoney War’ drags on. Britain’s blacked-out cities wait for bombers that do not yet come.",
@@ -88,7 +88,7 @@ F["1940-03"] = { shots: [
     sub: [[.05, { en: "Finland cedes a tenth of its land — the Karelian Isthmus, Viipuri, Ladoga’s shores — and leases Hanko to Moscow.",
                   tr: "Finlandiya toprağının onda birini, Karelya Kıstağı’nı, Viipuri’yi ve Ladoga kıyılarını bırakıyor; Hanko’yu kiraya veriyor." }],
           [.52, { en: "Rather than live under Soviet rule, some 420,000 Karelians — one Finn in nine — abandon their homes.",
-                  tr: "Sovyet yönetiminde yaşamaktansa yaklaşık 420.000 Karelyalı, yani her dokuz Finden biri, evini terk ediyor." }]] },
+                  tr: "Sovyet yönetiminde yaşamaktansa yaklaşık 420.000 Karelyalı, yani her dokuz Fin’den biri, evini terk ediyor." }]] },
   { s: "train", d: 10, p: { dir: 1 },
     sub: [[.05, { en: "18 March, the Brenner Pass. Hitler’s train meets Mussolini’s on the Alpine frontier.",
                   tr: "18 Mart, Brenner Geçidi. Hitler’in treni, Alp sınırında Mussolini’ninkiyle buluşuyor." }],
@@ -120,17 +120,17 @@ F["1940-04"] = { shots: [
     sub: [[.04, { en: "Oslofjord, 4.20 a.m. At the Drøbak narrows, the old guns of Oscarsborg fortress open fire on the heavy cruiser Blücher.",
                   tr: "Oslo Fiyordu, saat 04.20. Drøbak boğazında Oscarsborg kalesinin eski topları ağır kruvazör Blücher’e ateş açıyor." }],
           [.48, { en: "Shells, then torpedoes from the shore. Blücher capsizes and sinks — and the delay lets the King, the government and the gold escape.",
-                  tr: "Önce top mermileri, sonra kıyıdan torpidolar. Blücher devrilip batıyor; bu gecikme Kral’a, hükümete ve altın rezervine kaçma fırsatı veriyor." }]] },
+                  tr: "Önce top mermileri, sonra kıyıdan torpidolar. Blücher devrilip batıyor; bu gecikme krala, hükümete ve altın rezervine kaçma fırsatı veriyor." }]] },
   { s: "naval", d: 11, p: { ships: 5, types: ["warship", "small", "small", "small", "small"], skyMode: "day", ice: 1, flash: 1, burnIdx: 1, sink: 1, sinkIdx: 2 },
     sub: [[.04, { en: "10 April — five British destroyers raid Narvik in a snowstorm. Their leader, Captain Warburton-Lee, is killed.",
                   tr: "10 Nisan — beş İngiliz muhribi kar fırtınasında Narvik’e dalıyor. Komutanları Warburton-Lee öldürülüyor." }],
           [.5,  { en: "13 April — the battleship Warspite leads a second attack. All ten German destroyers sent to Narvik are lost.",
-                  tr: "13 Nisan — Warspite zırhlısı ikinci saldırıya öncülük ediyor. Narvik’e gönderilen on Alman muhribinin hepsi kayboluyor." }]] },
+                  tr: "13 Nisan — Warspite zırhlısı ikinci saldırıya öncülük ediyor. Narvik’e gönderilen on Alman muhribinin hepsi kaybediliyor." }]] },
   { s: "landing", d: 11, p: { craft: 3, cliff: 1, smoke: 1 },
     sub: [[.05, { en: "Mid-April — British and French troops land in Norway. Around Trondheim they are soon outfought.",
                   tr: "Nisan ortası — İngiliz ve Fransız birlikleri Norveç’e çıkıyor; Trondheim çevresinde çabucak geri püskürtülüyorlar." }],
-          [.52, { en: "By early May they are withdrawn. In London, the fiasco will bring down Chamberlain.",
-                  tr: "Mayıs başında geri çekiliyorlar. Londra’da bu fiyasko Chamberlain’i düşürecek." }]] }
+          [.52, { en: "By early May central Norway is evacuated. In London, the fiasco will bring down Chamberlain.",
+                  tr: "Mayıs başında orta Norveç boşaltılıyor. Londra’da bu fiyasko Chamberlain’i düşürecek." }]] }
 ] };
 
 F["1940-05"] = { shots: [
@@ -161,7 +161,7 @@ F["1940-05"] = { shots: [
     sub: [[.04, { en: "The real blow falls further south. Panzers thread the ‘impassable’ Ardennes and cross the Meuse at Sedan on 13 May.",
                   tr: "Asıl darbe daha güneyden geliyor. Panzerler ‘geçilmez’ sanılan Ardenler’i aşıp 13 Mayıs’ta Sedan’da Meuse’ü geçiyor." }],
           [.5,  { en: "On 20 May they reach the Channel at Abbeville. The Allied armies in Belgium are cut off — the ‘sickle cut’ has worked.",
-                  tr: "20 Mayıs’ta Abbeville’de Manş kıyısına varıyorlar. Belçika’daki Müttefik orduları kesilip ayrıldı; ‘orak darbesi’ başarılı." }]] },
+                  tr: "20 Mayıs’ta Abbeville’de Manş kıyısına varıyorlar. Belçika’daki Müttefik orduları ana güçlerden koparılıyor; ‘orak darbesi’ işe yaradı." }]] },
   { s: "tanks", d: 11, p: { n: 6, dir: 1, wrecks: 1 },
     sub: [[.05, { en: "24 May — Hitler halts his panzers short of Dunkirk. On the 26th the evacuation, Operation Dynamo, begins.",
                   tr: "24 Mayıs — Hitler panzerlerini Dunkerque önünde durduruyor. 26’sında tahliye, Dinamo Harekâtı, başlıyor." }],
@@ -238,7 +238,7 @@ F["1940-08"] = { shots: [
                   tr: "15 Ağustos — Norveç’ten güney kıyısına kadar akınlar. Almanlar 75 kadar uçak kaybediyor, RAF 30 kadar." }]] },
   { s: "air", d: 10, p: { skyMode: "day", fighters: 6, contrails: 1, tracers: 1, kind: "fighter" },
     sub: [[.05, { en: "Fighter pilots fly four and five sorties a day. Many are barely twenty.",
-                  tr: "Avcı pilotları günde dört beş kez havalanıyor. Pek çoğu daha yirmisinde bile değil." }],
+                  tr: "Avcı pilotları günde dört beş kez havalanıyor. Pek çoğu ancak yirmi yaşında." }],
           [.55, { en: "Among them are Poles, Czechs, Canadians, New Zealanders — and a handful of Americans.",
                   tr: "Aralarında Polonyalılar, Çekler, Kanadalılar, Yeni Zelandalılar, hatta birkaç Amerikalı da var." }]] },
   { s: "radio", d: 10, p: { mic: 1, family: 1 },
@@ -249,8 +249,8 @@ F["1940-08"] = { shots: [
   { s: "city", d: 11, p: { skyMode: "night", searchlights: 3, planes: 3, bombs: 1, landmark: "brandenburg", lights: 0 },
     sub: [[.04, { en: "24 August — German bombers, off course in the dark, drop bombs on central London.",
                   tr: "24 Ağustos — karanlıkta rotasını şaşıran Alman bombardıman uçakları Londra’nın merkezine bomba atıyor." }],
-          [.5,  { en: "The next night RAF bombers strike Berlin for the first time. Hitler vows to repay London many times over.",
-                  tr: "Ertesi gece RAF bombardıman uçakları ilk kez Berlin’i vuruyor. Hitler Londra’dan kat kat intikam alacağına yemin ediyor." }]] }
+          [.5,  { en: "The next night RAF bombers strike Berlin for the first time. Hitler vows revenge on Britain’s cities.",
+                  tr: "Ertesi gece RAF bombardıman uçakları ilk kez Berlin’i vuruyor. Hitler İngiliz şehirlerinden intikam alacağına yemin ediyor." }]] }
 ] };
 
 F["1940-09"] = { shots: [
@@ -277,7 +277,7 @@ F["1940-09"] = { shots: [
     sub: [[.04, { en: "17 September — with the RAF unbeaten, Hitler postpones the invasion of Britain indefinitely.",
                   tr: "17 Eylül — RAF yenilmediği için Hitler, İngiltere çıkarmasını süresiz erteliyor." }],
           [.5,  { en: "27 September, Berlin. Germany, Italy and Japan sign the Tripartite Pact — a warning aimed at the United States.",
-                  tr: "27 Eylül, Berlin. Almanya, İtalya ve Japonya Üçlü Pakt’ı imzalıyor; hedefteki uyarı Birleşik Devletler’e." }]] }
+                  tr: "27 Eylül, Berlin. Almanya, İtalya ve Japonya Üçlü Pakt’ı imzalıyor; uyarı Birleşik Devletler’e yönelik." }]] }
 ] };
 
 F["1940-10"] = { shots: [
