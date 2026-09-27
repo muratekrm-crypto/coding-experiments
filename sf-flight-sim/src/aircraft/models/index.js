@@ -36,7 +36,8 @@ export function createAircraftModel(typeId, engine) {
   const attach = (built) => {
     if (disposed) { built.dispose?.(); return; }
     impl = built;
-    fallback.visible = false;
+    object3d.remove(fallback);
+    fallback.geometry.dispose(); fallback.material.dispose();
     object3d.add(built.group);
     tryCockpit();
     applyView();
@@ -84,7 +85,6 @@ export function createAircraftModel(typeId, engine) {
       disposed = true;
       try { cockpit?.dispose?.(); } catch (e) { console.warn(e); }
       try { impl?.dispose?.(); } catch (e) { console.warn(e); }
-      fallback.geometry?.dispose?.();
       object3d.removeFromParent();
     },
   };

@@ -15,6 +15,7 @@ import { WireSet, wireMaterial } from './lib/wires.js';
 import { LIGHT_MODE } from './lib/lights.js';
 import { roadTexture, railingTexture, enhance, facadeMaterial, concreteTextures } from './lib/materials.js';
 import { Path, Axis, hermite } from './lib/path.js';
+import { DeckFrame } from './lib/bridge.js';
 
 export const GG_ORANGE = '#c0362c';
 const FALLBACK = { south: [-8630.0, -9879.0], heading: 354.69 };
@@ -118,7 +119,7 @@ export function buildGoldenGate(ctx) {
   });
   const railTex = railingTexture();
   const mRail = enhance(new THREE.MeshStandardMaterial({ color: new THREE.Color(GG_ORANGE), alphaMap: railTex, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6, alphaToCoverage: true }), { key: 'ggR', macro: 0.05 });
-  const mCable = wireMaterial({ color: '#b8402f', rough: 0.45, glow: [0.012, 0.004, 0.002] });
+  const mCable = wireMaterial({ color: '#b8402f', rough: 0.45, glow: [0.035, 0.012, 0.006] });
 
   // ------------------------------------------------------------------ towers (instanced x2)
   const towerGeo = buildTowerGeometry();
@@ -416,6 +417,11 @@ export function buildGoldenGate(ctx) {
   for (const [a, b] of [[R0, U0], [U1, R1]]) for (let u = a; u < b - 0.5; u += 20) {
     const e = Math.min(b, u + 20), poly = [W(u, -10, 0), W(e, -10, 0), W(e, 10, 0), W(u, 10, 0)].map((v) => [v.x, v.z]);
     ctx.addSurface({ name: 'Golden Gate Bridge', type: 'deck', polygon: poly, height: yRoad((u + e) / 2) + 0.02, friction: 0.8 });
+  }
+  // traffic: 3 + 3 lanes, northbound on the east side
+  if (ctx.traffic) {
+    const TF = new DeckFrame(path, { s0: sT }), dens = 22 * (ctx.trafficDensity ?? 1);
+    ctx.traffic.addDeck(TF, yRoad, R0 + 5, R1 - 5, [1.83, 4.88, 7.93].map((t) => ({ t, dir: 1 })).concat([-1.83, -4.88, -7.93].map((t) => ({ t, dir: -1 }))), { density: dens, speed: 20 });
   }
   // building exclusion corridor (removes the Overture tower parts; Fort Point stays)
   const left = [], right = [];

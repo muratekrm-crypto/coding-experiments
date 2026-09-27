@@ -386,5 +386,5 @@ export function createRoadTraffic(engine) {
     headlights.dispose(); taillights.dispose();
   }
 
-  return { update, onSpawn, onSettings, dispose, debugSlots: slots };
+  return { update, onSpawn, onSettings, dispose, debugSlots: slots, debugLights: { headlights, taillights } };
 }

@@ -9,7 +9,7 @@ import { instanced } from './lib/bridge.js';
 
 export function buildSites(ctx) {
   const out = [];
-  for (const fn of [alcatraz, ferryBuilding, cityHall, palaceOfFineArts, oraclePark, portCranes]) {
+  for (const fn of [alcatraz, fortPoint, ferryBuilding, cityHall, palaceOfFineArts, oraclePark, portCranes]) {
     try { const r = fn(ctx); if (r) out.push(r); } catch (e) { console.error('[landmarks] site failed', fn.name, e); }
   }
   return out;
@@ -89,6 +89,26 @@ function alcatraz(ctx) {
   });
   meshes(group, [[gw, mWall, 'alc-walls'], [gr, mRoof, 'alc-roofs'], [gl, mWhite, 'alc-lighthouse'], [gt, mTank, 'alc-watertower']]);
   return { key: 'alcatraz', name: 'Alcatraz', group, position: W(lf, 0, 26, 0) };
+}
+
+// ------------------------------------------------------------------------------ Fort Point (under the GG arch)
+function fortPoint(ctx) {
+  const f = ctx.data?.landmarks?.features?.fortPoint, B = ctx.data?.buildings;
+  if (!f || !B?.count || !(f.building >= 0) || f.building >= B.count) return null;
+  const i = f.building, s = B.ringStart[i], n = B.ringCount[i], ring = [];
+  for (let k = 0; k < n; k++) ring.push([B.verts[2 * (s + k)], B.verts[2 * (s + k) + 1]]);
+  const y0 = B.baseY[i] - 3, y1 = Math.max(B.baseY[i], 0.5) + 14.5;
+  const gw = new GeoBuilder(), gr = new GeoBuilder();
+  gw.prism(ring, y0, y1, 0);
+  gw.prism(expandPoly(ring, 0.3), y1, y1 + 1.1, 0);
+  gr.cap(expandPoly(ring, 0.3), 0, y1 + 1.1, 2);
+  const mW = facadeMaterial({ key: 'fortPoint', base: '#8c5a45', rough: 0.95, glass: '#1d1714', center: [f.x, Math.max(B.baseY[i], 0.5), f.z], pitch: [3.4, 3.9], win: [0.33, 0.28, 0.82], lit: 0.05, macro: 0.2 });
+  const mR = new THREE.MeshStandardMaterial({ color: new THREE.Color('#6b6259'), roughness: 0.95 });
+  const group = new THREE.Group(); group.name = 'fortPoint';
+  meshes(group, [[gw, mW, 'fort-walls'], [gr, mR, 'fort-roof']]);
+  ctx.addExclusion({ polygon: expandPoly(ring, 1), tag: 'landmark', name: 'Fort Point' });
+  ctx.colliders.obbFrame('Fort Point', new THREE.Vector3(f.x, 0, f.z), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), -40, y0, -30, 40, y1 + 1, 30);
+  return { key: 'fortPoint', name: 'Fort Point', group, position: new THREE.Vector3(f.x, y1, f.z) };
 }
 
 function pip(x, z, poly) {

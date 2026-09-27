@@ -13,7 +13,7 @@ const features = JSON.parse(fs.readFileSync(new URL('../data/features.json', imp
 const { World } = await import('../src/core/world.js');
 const { Emitter } = await import('../src/core/events.js');
 const engine = { scene: new THREE.Scene(), data: { landmarks: features.landmarks, sampleHeight }, world: null, events: new Emitter(),
-  settings: { get: () => 'high' }, camera: new THREE.PerspectiveCamera(60, 16 / 9, 0.25, 250000), sharedUniforms: { uResolution: { value: new THREE.Vector2(1920, 1080) } }, env: { nightFactor: 0 } };
+  settings: { get: (k) => (k === 'traffic' ? 0.85 : 'high') }, camera: new THREE.PerspectiveCamera(60, 16 / 9, 0.25, 250000), sharedUniforms: { uResolution: { value: new THREE.Vector2(1920, 1080) } }, env: { nightFactor: 0 } };
 engine.world = new World(engine);
 engine.world.setTerrain({ getHeight: sampleHeight, getNormal: (x, z, o) => o.set(0, 1, 0), isWater: (x, z) => sampleHeight(x, z) < 0 });
 const { create } = await import('../src/world/landmarks/index.js');

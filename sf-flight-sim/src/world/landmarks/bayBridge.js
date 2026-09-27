@@ -242,6 +242,11 @@ function buildWest(ctx) {
   deckPhysics(ctx, F, yU, uStart, uEnd, { name: 'Bay Bridge', hw: ROAD + 0.6, top: 1.2, bottom: -10.8 });
   for (let u = 0; u < uStart - 0.5; u += 20) { const e = Math.min(uStart, u + 20); ctx.addSurface({ name: 'Bay Bridge', type: 'deck', polygon: [F.W(u, -ROAD, 0), F.W(e, -ROAD, 0), F.W(e, ROAD, 0), F.W(u, ROAD, 0)].map((v) => [v.x, v.z]), height: yU((u + e) / 2) + 0.02 }); }
   deckPhysics(ctx, F, yL, uLow, uEnd, { name: 'Bay Bridge lower deck', hw: ROAD + 0.6, top: 0.3, bottom: -1.2 });
+  if (ctx.traffic) {
+    const L5 = [-7.08, -3.54, 0, 3.54, 7.08], dens = 24 * (ctx.trafficDensity ?? 1);
+    ctx.traffic.addDeck(F, yU, 5, uEnd - 4, L5.map((t) => ({ t, dir: -1 })), { density: dens, speed: 22 });   // upper deck: westbound
+    ctx.traffic.addDeck(F, yL, uLow + 5, uEnd - 4, L5.map((t) => ({ t, dir: 1 })), { density: dens, speed: 22 }); // lower deck: eastbound
+  }
   ctx.addExclusion({ polygon: corridor(F, uStart - 5, uEnd + 5, 16), tag: 'bridge', name: 'Bay Bridge' });
   for (const u of [...towersU, U.W4]) { const c = F.W(u, 0, 0); ctx.addExclusion({ x: c.x, z: c.z, radius: u === U.W4 ? 45 : 26, tag: 'bridge' }); }
   const segA = F.W(uStart, 0, 0), segB = F.W(uEnd, 0, 0);
@@ -462,6 +467,9 @@ function buildEast(ctx) {
   group.add(roadMesh, boxMesh, cMesh2);
   near.add(meshOf(gWalk.build(), mWalk, 'east-walk', false, true));
 
+  if (ctx.traffic) for (const dk of decks) {
+    ctx.traffic.addDeck(F, dk.y, 5, path.length - 5, [-7.3, -3.65, 0, 3.65, 7.3].map((t) => ({ t, dir: dk.key === 'N' ? -1 : 1 })), { tFn: dk.tc, density: 22 * (ctx.trafficDensity ?? 1), speed: 25 });
+  }
   ctx.addExclusion({ polygon: corridor(F, -5, uEnd + 5, 45), tag: 'bridge', name: 'Bay Bridge (East)' });
   const segA = F.W(0, 0, 0), segB = F.W(uEnd, 0, 0);
   return {

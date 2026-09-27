@@ -96,6 +96,7 @@ class CloudRenderer {
       uLight: { value: new THREE.Vector4(2.1, 1.0, 0.55, 0.42) },
       uHazeColor: su.uHazeColor, uHazeDensity: su.uHazeDensity,
       uMaxDist: { value: 100000 }, uDetailDist: { value: 14000 },
+      uSkyTex: { value: null }, uSkyOn: { value: 0 },
     };
     if (ap) Object.assign(this.traceUniforms, ap.uniforms);
     this.traceMat = rawMat(traceFrag(ap), this.traceUniforms, { MAX_STEPS: 72, LIGHT_STEPS: 5 });
@@ -212,6 +213,8 @@ class CloudRenderer {
     if (ng && (ng.r + ng.g + ng.b) > 1e-5) u.uGlow.value.set(ng.r, ng.g, ng.b).multiplyScalar(4.0 * nf);
     else u.uGlow.value.set(0.03, 0.017, 0.009).multiplyScalar(nf);
 
+    u.uSkyTex.value = env.skyEquirect || null;
+    u.uSkyOn.value = env.skyEquirect ? 1 : 0;
     camera.updateMatrixWorld();
     u.uCamPos.value.setFromMatrixPosition(camera.matrixWorld);
     u.uInvProj.value.copy(camera.projectionMatrixInverse);
@@ -263,7 +266,7 @@ class CloudRenderer {
     this._t.makeTranslation(camPos.x, camPos.y, camPos.z);
     this.reproj.multiplyMatrices(this.prevViewProj, this._t);
     r.uHistValid.value = this.histValid ? 1 : 0;
-    r.uBlendMin.value = T.C === 2 ? 0.3 : 0.12;
+    r.uBlendMin.value = T.C === 2 ? 0.2 : 0.1;
     this.fs.render(renderer, this.reconMat, cur);
 
     // 4) composite (full res) into ctx.output

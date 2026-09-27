@@ -17,6 +17,7 @@ import { LightSprites } from './lib/lights.js';
 import { ColliderSet } from './lib/collide.js';
 import { wireUniforms } from './lib/wires.js';
 import { buildGoldenGate } from './goldenGate.js';
+import { BridgeTraffic } from './lib/traffic.js';
 
 /** Optional builders loaded lazily so a failing file never takes the others down. */
 const BUILDERS = [
@@ -51,8 +52,10 @@ export async function create(engine, { onProgress } = {}) {
   const lods = [];
   const animators = [];
 
+  const traffic = new BridgeTraffic();
   const ctx = {
-    engine, data, kit, lights, colliders, H, root,
+    engine, data, kit, lights, colliders, H, root, traffic,
+    trafficDensity: Math.max(0, Math.min(1, engine.settings.get('traffic') ?? 0.85)),
     addSurface: (s) => world.addSurface(s),
     addExclusion: (z) => world.addBuildingExclusion(z),
     addAnimator: (fn) => animators.push(fn),
@@ -81,6 +84,11 @@ export async function create(engine, { onProgress } = {}) {
 
   const lightMesh = lights.build();
   if (lightMesh) root.add(lightMesh);
+  let tr = null;
+  try { tr = traffic.build(); if (tr) root.add(tr.bodies, tr.lights); } catch (e) { console.error('[landmarks] traffic failed', e); }
+  const trafficBase = ctx.trafficDensity;
+  const applyTraffic = () => { if (!tr) return; const d = engine.settings.get('traffic') ?? 0.85; tr.bodies.visible = tr.lights.visible = d > 0.05; const n = Math.round(tr.bodies.geometry.attributes.aLane.count * Math.min(1, d / Math.max(0.05, trafficBase))); tr.bodies.geometry.instanceCount = n; tr.lights.geometry.instanceCount = n * 2; };
+  applyTraffic();
 
   world.addColliderProvider((center, radius) => colliders.query(center, radius));
 
@@ -88,7 +96,7 @@ export async function create(engine, { onProgress } = {}) {
   let lodScale = 1;
   const applyQuality = () => { const q = engine.settings.get('quality'); lodScale = q === 'low' ? 0.6 : q === 'medium' ? 0.8 : q === 'ultra' ? 1.4 : 1; };
   applyQuality();
-  engine.events.on('settings', ({ key }) => { if (key === 'quality') applyQuality(); });
+  engine.events.on('settings', ({ key }) => { if (key === 'quality') applyQuality(); if (key === 'traffic' || key === 'quality') applyTraffic(); });
 
   const cam = new THREE.Vector3(), tmp = new THREE.Vector3(), ab = new THREE.Vector3();
   const segDist = (p, a, b) => { ab.subVectors(b, a); const t = Math.max(0, Math.min(1, tmp.subVectors(p, a).dot(ab) / (ab.lengthSq() || 1))); return tmp.copy(a).addScaledVector(ab, t).distanceTo(p); };
@@ -113,6 +121,7 @@ export async function create(engine, { onProgress } = {}) {
         if (l.obj.visible !== vis) l.obj.visible = vis;
       }
       if (lightMesh) lightMesh.visible = engine.env.nightFactor > 0.01 || lightMesh.userData.hasDay;
+      if (tr) tr.lights.visible = engine.env.nightFactor > 0.01 && tr.bodies.geometry.instanceCount > 0;
       for (const fn of animators) fn(dt, t, cam);
     },
     dispose() {

@@ -3,7 +3,7 @@
 //   traceFrag()    raymarch (main layer + marine layer), writes (L, T) + (repDistKm, sceneKm)
 //   RECON_FRAG     temporal reconstruction at half res (reprojection, neighbourhood clamp)
 //   COMPOSITE_FRAG depth-aware bilateral upsample + composite over the scene
-import { GLSL_LOGDEPTH } from '../../core/glsl.js';
+import { GLSL_LOGDEPTH, GLSL_SKY_UV } from '../../core/glsl.js';
 
 const HEAD = /* glsl */ `
 precision highp float;
@@ -139,7 +139,9 @@ uniform vec3 uHazeColor;
 uniform float uHazeDensity;
 uniform float uMaxDist;
 uniform float uDetailDist;
-
+uniform sampler2D uSkyTex;
+uniform float uSkyOn;
+${GLSL_SKY_UV}
 ${DENSITY_GLSL}
 float hgPhase(float c, float g) {
   float g2 = g * g;
@@ -229,30 +231,59 @@ void main() {
   float dsum = 0.0, wsum = 0.0;
   float cosT = dot(rd, uKeyDir);
   float jit = ign(tp + 5.588238 * mod(uFrame, 64.0));
-  float thick = uLayer.y - uLayer.x;
-  float stepMain = clamp(thick / 40.0, 12.0, 60.0);
-  int idx = 0;
-  float t = ni > 0 ? iv[0].x : 0.0;
-  float tIv = ni > 0 ? iv[0].y : 0.0;
-  bool fresh = true;
-  bool fogIv = ni > 0 && il[0] > 0.5;
-  float emptyRun = 0.0;
+  float stepMain = clamp((uLayer.y - uLayer.x) / 48.0, 12.0, 50.0);
 
-  for (int s = 0; s < MAX_STEPS; s++) {
-    if (idx >= ni || T < 0.015) break;
-    float dt = fogIv ? max(6.0, t * 0.012) : max(stepMain, t * 0.012);
-    dt = max(dt, (tIv - t) / float(MAX_STEPS - s));
-    if (fresh) { t += dt * jit; fresh = false; }
-    if (t >= tIv) {
+  // sky-driven ambient (twilight / sunset tint from the real sky), one lookup pair per pixel
+  vec3 ambTop = uAmbTop, ambBot = uAmbBottom;
+  if (uSkyOn > 0.5) {
+    vec3 sz = textureLod(uSkyTex, dirToSkyUV(vec3(0.0, 1.0, 0.0)), 0.0).rgb;
+    vec3 ss = textureLod(uSkyTex, dirToSkyUV(normalize(vec3(uKeyDir.x, 0.0, uKeyDir.z) + vec3(0.0, 0.3, 0.0))), 0.0).rgb;
+    vec3 skyAmb = PI * (0.6 * sz + 0.4 * ss) * uSkyOn;
+    float l0 = max(dot(uAmbTop, vec3(0.333)), 1e-6);
+    ambTop = mix(uAmbTop, skyAmb, 0.55);
+    ambBot = uAmbBottom * clamp(dot(ambTop, vec3(0.333)) / l0, 0.25, 4.0);
+  }
+
+  // Per-interval exponential step schedule: t(i) = t0 + L (e^{a i} - 1) / (e^{a N} - 1), with 'a'
+  // solved so the first step is ~s0; fine steps near the entry, coarse far away, the whole
+  // interval covered by the step budget N. Jitter = fractional start index.
+  int idx = -1;
+  float t0 = 0.0, L = 0.0, a = 0.0, Ni = 0.0, invDen = 1.0, fi = 0.0;
+  bool fogIv = false;
+  int used = 0;
+  float emptyRun = 0.0;
+  for (int s = 0; s < MAX_STEPS + 4; s++) {
+    if (T < 0.015) break;
+    if (idx < 0 || fi >= Ni) {
       idx++;
       if (idx >= ni) break;
-      t = iv[idx].x; tIv = iv[idx].y; fogIv = il[idx] > 0.5; fresh = true;
-      continue;
+      fogIv = il[idx] > 0.5;
+      t0 = iv[idx].x; L = min(iv[idx].y - iv[idx].x, 90000.0);
+      float budget = float(max(MAX_STEPS - used, 4));
+      if (idx + 1 < ni) budget = max(8.0, floor(budget * 0.55));
+      float s0 = fogIv ? max(5.0, t0 * 0.006) : max(stepMain, t0 * 0.008);
+      Ni = budget;
+      if (L / Ni <= s0) { a = 0.0; Ni = max(2.0, ceil(L / s0)); invDen = 1.0 / Ni; }
+      else {
+        float lo = 1e-5, hi = 0.6;
+        for (int b = 0; b < 12; b++) {
+          float m = 0.5 * (lo + hi);
+          if (L * m / (exp(Ni * m) - 1.0) > s0) lo = m; else hi = m;
+        }
+        a = 0.5 * (lo + hi); invDen = 1.0 / (exp(Ni * a) - 1.0);
+      }
+      fi = jit;
+      emptyRun = 0.0;
     }
+    float e = a > 0.0 ? exp(fi * a) : 1.0;
+    float t = a > 0.0 ? t0 + L * (e - 1.0) * invDen : t0 + L * fi * invDen;
+    float dt = a > 0.0 ? L * a * e * invDen : L * invDen;
+    used++;
     vec3 p = uCamPos + rd * t;
     float h = y0 + dy * t + k * t * t;
     float sigma = 0.0;
     vec3 S = vec3(0.0);
+    float adv = 1.0;
     if (fogIv) {
       float top, glow;
       float fd = fogDensity(p, h, top, glow);
@@ -267,7 +298,7 @@ void main() {
         od += fogDensity(p + uKeyDir * 100.0, h + uKeyDir.y * 100.0, t2, g2) * 90.0;
         od = od * uMarine.x + uMarine.x * 0.8 * max(below - uKeyDir.y * 145.0, 0.0) / max(uKeyDir.y, 0.05);
         vec3 sun = uKeyColor * multiScatter(od, cosT) * uLight.x * 0.85;
-        vec3 amb = uAmbTop * uLight.y * (0.3 + 0.7 * exp(-uMarine.x * below * 0.5));
+        vec3 amb = ambTop * uLight.y * (0.3 + 0.7 * exp(-uMarine.x * below * 0.5));
         vec3 gl = uGlow * glow * (0.6 + 0.4 * exp(-max(h, 0.0) / 250.0));
         S = sun + amb + gl;
       }
@@ -281,14 +312,16 @@ void main() {
         float od = lightOD(p, t < uDetailDist ? LIGHT_STEPS : min(3, LIGHT_STEPS));
         float ms = multiScatter(od, cosT);
         float powder = mix(1.0, 1.0 - exp(-sigma * 120.0), uPhase.w * (0.6 - 0.4 * cosT));
-        vec3 sun = uKeyColor * ms * powder * uLight.x;
-        vec3 amb = mix(uAmbBottom, uAmbTop, pow(clamp(hf, 0.0, 1.0), 0.6)) * uLight.y;
+        // deep multiple scattering (diffusion): thin parts of thick decks glow, thick parts darken
+        float td = 1.0 / (1.0 + 0.09 * od);
+        vec3 sun = uKeyColor * (ms * powder * uLight.x + clamp(uKeyDir.y, 0.1, 1.0) * td * 0.13);
+        vec3 amb = mix(ambBot, ambTop, pow(clamp(hf, 0.0, 1.0), 0.6)) * uLight.y * mix(0.5, 1.0, sqrt(td));
         vec4 m = textureLod(tMarine, (p.xz - uMarineXf.xy) * uMarineXf.zw, 0.0);
         vec3 gl = uGlow * m.b * exp(-max(h - uLayer.x, 0.0) / 500.0);
         S = sun + amb + gl;
       } else if (cov <= 0.003) {
         emptyRun += 1.0;
-        dt *= min(1.0 + emptyRun * 0.5, 3.0);        // empty-space skipping in clear columns
+        adv = min(1.0 + emptyRun * 0.5, 3.0);          // empty-space skipping in clear columns
       }
     }
     if (sigma > 0.0) {
@@ -298,7 +331,7 @@ void main() {
       dsum += t * dT; wsum += dT;
       T *= Ts;
     }
-    t += dt;
+    fi += adv;
   }
   if (T < 0.015) { Lr /= max(1.0 - T, 1e-3); T = 0.0; }   // renormalise early exit (avoids see-through cores)
   float rep = wsum > 1e-4 ? dsum / wsum : min(tEnd, 20000.0);

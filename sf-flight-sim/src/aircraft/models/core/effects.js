@@ -68,6 +68,8 @@ export function makeAfterburner(nozzles) {
   const group = new THREE.Group(); group.name = 'afterburner';
   for (const L of layers) {
     const geo = mergeGeomsAT(nozzles.map((n) => { const g = L.geo(n); g.translate(n.x, n.y, n.z - 0.1); return g; }));
+    // tiny bounds at the nozzles so Box3.setFromObject(aircraft) (camera framing) ignores the flame
+    geo.boundingBox = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(0, nozzles[0].y, nozzles[0].z), new THREE.Vector3(0.1, 0.1, 0.1));
     const m = new THREE.Mesh(geo, L.mat); m.renderOrder = 6; m.frustumCulled = false;
     group.add(m); L.mesh = m;
   }
