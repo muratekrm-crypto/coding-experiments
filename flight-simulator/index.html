@@ -1030,7 +1030,7 @@ const treeSpots=[];                                   // [x,z,scale,conifer] —
     if(!landFree(x,z))continue; treeSpots.push([x,z,R(.7,1.7),rng()<.55]); }
 }
 { /* farmsteads */
-  const barnM=new THREE.MeshStandardMaterial({color:0x8e3a2e,roughness:.85}), roofM=new THREE.MeshStandardMaterial({color:0x4a4d52,roughness:.8}), siloM=new THREE.MeshStandardMaterial({color:0xc9ccd0,roughness:.5,metalness:.4});
+  const barnM=new THREE.MeshStandardMaterial({color:new THREE.Color(0x8e3a2e).convertSRGBToLinear(),roughness:.85}), roofM=new THREE.MeshStandardMaterial({color:new THREE.Color(0x4a4d52).convertSRGBToLinear(),roughness:.8}), siloM=new THREE.MeshStandardMaterial({color:0xc9ccd0,roughness:.5,metalness:.4});
   const barn=inst(new THREE.BoxGeometry(18,6.5,10).translate(0,3.25,0),barnM,120);
   const roof=inst(new THREE.CylinderGeometry(7.4,7.4,10.6,3,1).rotateZ(Math.PI/2).rotateX(Math.PI/2).translate(0,6.5,0),roofM,120);
   const silo=inst(new THREE.CylinderGeometry(2.2,2.2,11,12).translate(0,5.5,0),siloM,240);
@@ -1300,11 +1300,11 @@ finishBatches();
 /* forests (instanced, mixed conifer / broadleaf, includes the park trees) */
 {
   const conif=treeSpots.filter(s=>s[3]), decid=treeSpots.filter(s=>!s[3]);
-  const trunk=inst(new THREE.CylinderGeometry(.22,.34,2.6,5).translate(0,1.3,0),new THREE.MeshStandardMaterial({color:0x6b4f32,roughness:.9}),treeSpots.length);
+  const trunk=inst(new THREE.CylinderGeometry(.22,.34,2.6,5).translate(0,1.3,0),new THREE.MeshStandardMaterial({color:new THREE.Color(0x6b4f32).convertSRGBToLinear(),roughness:.9}),treeSpots.length);
   const leaf=()=>new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9});
   const cone1=inst(new THREE.ConeGeometry(2.4,4.6,7).translate(0,4.7,0),leaf(),conif.length), cone2=inst(new THREE.ConeGeometry(1.7,3.4,7).translate(0,7,0),leaf(),conif.length);
   const bulb=inst(new THREE.SphereGeometry(2.4,8,6).translate(0,4.3,0),leaf(),decid.length);
-  const cA=new THREE.Color(0x42682f), cB=new THREE.Color(0x68904c), cc=new THREE.Color();
+  const cA=new THREE.Color(0x42682f).convertSRGBToLinear(), cB=new THREE.Color(0x68904c).convertSRGBToLinear(), cc=new THREE.Color();
   for(const [x,z,k] of treeSpots) place(trunk,x,.1,z,0,k,k,k);
   for(const [x,z,k] of conif){ cc.copy(cA).lerp(cB,rng()); place(cone1,x,.1,z,0,k,k,k,cc); place(cone2,x,.1,z,0,k,k,k,cc); }
   for(const [x,z,k] of decid){ cc.copy(cA).lerp(cB,rng()).offsetHSL(.02,0,.02); place(bulb,x,.1,z,0,k,k*.85,k,cc); }
