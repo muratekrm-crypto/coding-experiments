@@ -2,11 +2,11 @@ import * as THREE from 'three';
 
 export const TAU = Math.PI * 2;
 export const GRAV = 9.81;
+export const MPH = 2.23694;
 export const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const smoothstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const wrap = (v, m) => ((v % m) + m) % m;
-export const dampen = (cur, target, rate, dt) => lerp(target, cur, Math.exp(-rate * dt));
 
 export function wrapDelta(a, b, m) {
   let d = a - b;
@@ -36,23 +36,15 @@ export function canvasTex(cv, opt = {}) {
   if (opt.srgb !== false) t.colorSpace = THREE.SRGBColorSpace;
   if (opt.flipY === false) t.flipY = false;
   if (opt.repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(opt.repeat[0], opt.repeat[1]); }
+  if (opt.wrapS) t.wrapS = opt.wrapS;
+  if (opt.wrapT) t.wrapT = opt.wrapT;
   t.anisotropy = opt.aniso || 4;
-  t.generateMipmaps = true;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
   return t;
 }
 
-export function noiseFill(ctx, w, h, base, amp, rng, alpha = 1) {
-  const img = ctx.getImageData(0, 0, w, h);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const n = (rng() - 0.5) * 2 * amp;
-    d[i] = clamp(d[i] + n, 0, 255);
-    d[i + 1] = clamp(d[i + 1] + n, 0, 255);
-    d[i + 2] = clamp(d[i + 2] + n, 0, 255);
-    if (alpha < 1) d[i + 3] *= alpha;
-  }
-  ctx.putImageData(img, 0, 0);
+export function hexMul(hex, k) {
+  const c = new THREE.Color(hex).multiplyScalar(k);
+  return '#' + c.getHexString();
 }
 
 export function fmtTime(t) {
@@ -61,5 +53,3 @@ export function fmtTime(t) {
   const s = t - m * 60;
   return m + ':' + s.toFixed(3).padStart(6, '0');
 }
-
-export const MPH = 2.23694;
