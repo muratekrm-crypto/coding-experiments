@@ -4793,10 +4793,10 @@
     g.save(); plx(g, cam, 0.7);
     var sparks = [];
     if (pl.line) {
-      var zs = [10, 8, 6.2, 4.8, 3.6, 2.7], k;
+      var zs = pl.kind === 'planes' ? [9, 6.8, 5, 3.7, 2.7, 1.95, 1.42] : (pl.kind === 'tanks' ? [8, 6, 4.5, 3.3, 2.4, 1.75, 1.3] : [7, 5, 3.6, 2.6, 1.9, 1.4]), k;
       for (k = 0; k < zs.length; k++) {
         z = zs[k];
-        var side = k % 2 ? 1 : -1, base = fz(pl, 700 + side * (pl.kind === 'planes' ? 700 : 560), 470, z), sc = 1 / z;
+        var side = (zs.length - k) % 2 ? 1 : -1, base = fz(pl, 700 + side * (pl.kind === 'planes' ? 700 : (pl.kind === 'tanks' ? 560 : 420)), 470, z), sc = 1 / z;
         if (pl.kind === 'planes') {
           aero(g, env, base[0], base[1] - 140 * sc, 1000 * sc, { kind: pl.sd % 2 ? 'b17' : 'b29', yaw: side > 0 ? -1.05 : PI + 1.05, pitch: 0.03, roll: 0, light: aL, t: 0 });
           fig(g, base[0] - side * 230 * sc, base[1], 180 * sc, { nation: 'civ', dress: pl.women ? 'woman' : 'worker', hat: pl.women ? 'scarf' : 'cap', pose: 'stand', face: -side, t: tq, light: LLib, seed: pl.sd + k });
@@ -4855,35 +4855,346 @@
   function shipyard(g, t, p, env, pl, cam, LLib, aL, tm, tq, dur) {
     var P = pl.P, C = store(env), i;
     if (!C.faSky) {
-      C.faSky = skyLayer(g, env, P, { hor: 380, seed: pl.sd, stars: 0.6, glows: [{ x: 640, y: 380, rx: 900, ry: 200, c: P.glow, a: 0.35 }], key: 'fa' });
+      var PD = copyObj(SKIES.dusk);
+      C.faSky = skyLayer(g, env, PD, { hor: 480, seed: pl.sd, stars: 0.5, glows: [{ x: pl.dir > 0 ? 1050 : 230, y: 470, rx: 900, ry: 220, c: PD.glow, a: 0.55 }, { x: 640, y: 420, rx: 700, ry: 160, c: '#9fc4e8', a: 0.18 }], key: 'fa' });
     }
     g.save(); plx(g, cam, 0.03); drawSkyLayer(g, C.faSky); g.restore();
-    /* cranes against the sky */
+    /* cranes: steel lattice silhouettes, rim-lit by the arc light */
     g.save(); plx(g, cam, 0.3);
-    for (i = 0; i < 4; i++) {
-      var cx = 120 + i * 330, ch = 300 + (i % 2) * 40, arm = (i % 2 ? -1 : 1) * (180 + i * 10);
-      g.strokeStyle = mix(P.near, P.mid2, 0.3); g.lineWidth = 6;
-      g.beginPath(); g.moveTo(cx, 440); g.lineTo(cx, 440 - ch); g.lineTo(cx + arm, 440 - ch + 20); g.moveTo(cx, 440 - ch - 30); g.lineTo(cx + arm, 440 - ch + 20); g.moveTo(cx, 440 - ch - 30); g.lineTo(cx - arm * 0.3, 440 - ch + 10); g.stroke();
-      g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx + arm * 0.8, 440 - ch + 18); g.lineTo(cx + arm * 0.8, 440 - ch + 120 + Math.sin(tm * 0.4 + i) * 20); g.stroke();
-      g.strokeStyle = rgba(P.rim, 0.4); g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - 3, 440); g.lineTo(cx - 3, 440 - ch); g.stroke();
+    for (i = 0; i < 5; i++) {
+      var cx = 60 + i * 300, ch = 330 + (i % 2) * 50, arm = (i % 2 ? -1 : 1) * (200 + i * 10), by = 470;
+      g.strokeStyle = mix(P.near, '#1a1c22', 0.3); g.lineWidth = 9;
+      g.beginPath(); g.moveTo(cx - 8, by); g.lineTo(cx - 3, by - ch); g.moveTo(cx + 8, by); g.lineTo(cx + 3, by - ch); g.stroke();
+      g.lineWidth = 2; g.beginPath(); for (var q = 0; q < 12; q++) { g.moveTo(cx - 7, by - q * ch / 12); g.lineTo(cx + 7, by - (q + 1) * ch / 12); } g.stroke();
+      g.lineWidth = 6; g.beginPath(); g.moveTo(cx, by - ch); g.lineTo(cx + arm, by - ch + 16); g.moveTo(cx, by - ch - 40); g.lineTo(cx + arm, by - ch + 16); g.moveTo(cx, by - ch - 40); g.lineTo(cx - arm * 0.3, by - ch + 8); g.stroke();
+      g.strokeStyle = rgba('#cfe8ff', 0.5); g.lineWidth = 1.4; g.beginPath(); g.moveTo(cx - 8, by); g.lineTo(cx - 3, by - ch); g.lineTo(cx + arm, by - ch + 16); g.stroke();
+      g.strokeStyle = rgba('#000000', 0.7); g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx + arm * 0.8, by - ch + 16); g.lineTo(cx + arm * 0.8, by - ch + 140 + Math.sin(tm * 0.4 + i) * 20); g.stroke();
     }
     g.restore();
-    /* the hull on its slipway, with scaffolding */
+    /* the hull on its slipway, running out of frame, with scaffolding */
     g.save(); plx(g, cam, 0.6);
-    ship(g, 640, 450, 820, { kind: 'liberty', face: -pl.dir, light: LLib, t: tq, wake: 0, lights: 0.2 });
-    g.strokeStyle = rgba(mix('#6a5a3a', P.near, 0.3), 0.8); g.lineWidth = 2;
+    g.fillStyle = mix('#2a2622', P.near, 0.3); g.fillRect(XL, 470, FW, YB - 470);
+    g.fillStyle = mix('#4a3a2a', P.near, 0.35); for (i = 0; i < 30; i++) g.fillRect(XL + i * 56, 486, 40, 10);
+    ship(g, 640, 482, 1500, { kind: 'liberty', face: -pl.dir, light: LLib, t: tq, wake: 0, lights: 0.3 });
+    g.strokeStyle = rgba(mix('#8a7a5a', P.near, 0.2), 0.85); g.lineWidth = 2.4;
     g.beginPath();
-    for (i = 0; i < 16; i++) { var sx = 260 + i * 50; g.moveTo(sx, 470); g.lineTo(sx, 360); }
-    for (i = 0; i < 4; i++) { g.moveTo(250, 460 - i * 30); g.lineTo(1030, 460 - i * 30); }
+    for (i = 0; i < 26; i++) { var sx = XL + 40 + i * 60; g.moveTo(sx, 490); g.lineTo(sx, 330); }
+    for (i = 0; i < 5; i++) { g.moveTo(XL, 480 - i * 36); g.lineTo(XR, 480 - i * 36); }
     g.stroke();
-    g.fillStyle = mix('#3a3834', P.near, 0.3); g.fillRect(XL, 470, FW, YB - 470);
     g.restore();
     var sparks = [];
-    for (i = 0; i < 5; i++) sparks.push([320 + i * 150, 400 - (i % 2) * 40, 0.5]);
+    for (i = 0; i < 7; i++) sparks.push([140 + i * 170, 430 - (i % 3) * 36, 0.55]);
     if (pl.sparks) factorySparks(g, env, pl, cam, sparks, tq);
     g.save(); plx(g, cam, 1.25);
     fig(g, pl.dir > 0 ? 1080 : 200, 600, 340, { nation: 'civ', dress: 'suit', hat: 'fedora', pose: env.speaking ? 'speak' : 'stand', talk: !!env.speaking, face: pl.dir > 0 ? -1 : 1, t: tq, light: LLib, seed: pl.sd + 40 });
     fig(g, pl.dir > 0 ? 260 : 1020, 610, 320, { nation: 'civ', dress: pl.women ? 'woman' : 'worker', hat: pl.women ? 'scarf' : 'cap', pose: 'stand', face: pl.dir > 0 ? 1 : -1, t: tq, light: LLib, seed: pl.sd + 41 });
+    g.restore();
+  }
+
+  /* ------------------------------------------------------------------
+     17. TRAIN — trains
+     p: grim (deportation: silent, near-dark, an empty track —
+        restrained), snow, night, dir, kind freight·passenger·armoured
+     A tracking shot: a small 3-D train holds its place in frame while
+     sleepers and telegraph poles race past; wheels and rods turn on
+     twos; the steam plume streams back along the train.
+     ------------------------------------------------------------------ */
+  function trainPlan(p, env) {
+    var C = store(env);
+    if (C.trPlan) return C.trPlan;
+    var sd = seedOf(env), R = rng(sd * 31 + 9), grim = flag01(p.grim, false), night = flag01(p.night, false), snowy = flag01(p.snow, false);
+    var kind = str(p.kind, 'freight');
+    if (kind !== 'passenger' && kind !== 'armoured' && kind !== 'armored') kind = 'freight';
+    if (kind === 'armored') kind = 'armoured';
+    var P = scheme(p, env, grim ? 'night' : (night ? 'night' : (snowy ? 'day' : 'dusk')));
+    var dir = num(p.dir, 0) < 0 ? -1 : (num(p.dir, 0) > 0 ? 1 : (R() < 0.5 ? 1 : -1));
+    var pl = { P: P, sd: sd, grim: grim, night: night || P.night, snowy: snowy, kind: kind, dir: dir, hor: 318 };
+    pl.cars = [];
+    var i, n = kind === 'armoured' ? 3 : 6;
+    for (i = 0; i < n; i++) pl.cars.push(kind === 'freight' ? ['box', 'box', 'flat', 'tank', 'box', 'flat'][(i + sd) % 6] : (kind === 'passenger' ? 'coach' : (i === 1 ? 'aa' : 'turret')));
+    C.trPlan = pl;
+    return pl;
+  }
+
+  /* projector for the train: model metres, x along the track (front +),
+     y up, z toward the near side */
+  function trainProj(pl, S) {
+    var yaw = pl.dir > 0 ? -0.55 : PI + 0.55, M = aeroM(yaw, -0.12, 0), X0 = pl.dir > 0 ? 930 : 350, Y0 = 452, persp = 0.018;
+    return function (x, y, z) {
+      var v = mv(M, x, y, z), k = 1 / (1 - v[2] * persp);
+      return [X0 + v[0] * S * k, Y0 - v[1] * S * k, v[2], k];
+    };
+  }
+  function tQuad(g, pts, col) { g.beginPath(); for (var q = 0; q < pts.length; q++) g[q ? 'lineTo' : 'moveTo'](pts[q][0], pts[q][1]); g.closePath(); g.fillStyle = col; g.fill(); }
+  /* a box with the faces the camera sees: near side (z = z1), front or rear end, top */
+  function tBox(g, pr, x0, x1, y0, y1, z0, z1, T, endFront) {
+    tQuad(g, [pr(x0, y1, z0), pr(x1, y1, z0), pr(x1, y1, z1), pr(x0, y1, z1)], T.top);
+    if (endFront) tQuad(g, [pr(x1, y0, z0), pr(x1, y0, z1), pr(x1, y1, z1), pr(x1, y1, z0)], T.end);
+    tQuad(g, [pr(x0, y0, z1), pr(x1, y0, z1), pr(x1, y1, z1), pr(x0, y1, z1)], T.side);
+  }
+  function tWheel(g, pr, x, r, z, ang, T) {
+    var k, c = pr(x, r, z), e = [];
+    for (k = 0; k < 16; k++) { var a = k / 16 * TAU; e.push(pr(x + Math.cos(a) * r, r + Math.sin(a) * r, z)); }
+    tQuad(g, e, T.wheel);
+    g.strokeStyle = T.rimC; g.lineWidth = Math.max(1, c[3] * 1.4);
+    g.beginPath(); for (k = 0; k < 16; k++) g[k ? 'lineTo' : 'moveTo'](e[k][0], e[k][1]); g.closePath(); g.stroke();
+    g.strokeStyle = T.spoke; g.lineWidth = Math.max(0.6, c[3] * 0.8); g.beginPath();
+    for (k = 0; k < 6; k++) { var b = ang + k * PI / 3, sp = pr(x + Math.cos(b) * r * 0.85, r + Math.sin(b) * r * 0.85, z); g.moveTo(c[0], c[1]); g.lineTo(sp[0], sp[1]); }
+    g.stroke();
+  }
+  function trainTones(P, pl, base) {
+    var key = pl.night ? mix(P.key, P.rim, 0.3) : P.key;
+    return { side: mix(mix(P.near, base, 0.55), key, pl.dir > 0 ? 0.12 : 0.05), end: mix(mix(P.near, base, 0.4), key, 0.28), top: mix(mix(P.near, base, 0.5), P.rim, 0.3),
+      wheel: mix(P.near, '#1a1a1a', 0.3), rimC: mix(P.rim, key, 0.4), spoke: mix(P.near, '#2a2a2a', 0.2), key: key };
+  }
+
+  function trainDraw(g, env, pl, pr, tq, tm) {
+    var P = pl.P, i, T = trainTones(P, pl, pl.kind === 'armoured' ? '#4a5244' : '#3a3c3e'), ang = -tq * 7;
+    var carT = trainTones(P, pl, pl.kind === 'passenger' ? '#4a3a32' : (pl.kind === 'armoured' ? '#4a5244' : '#5a3e30'));
+    /* cars, last first */
+    for (i = pl.cars.length - 1; i >= 0; i--) {
+      var x1 = -23 - i * 15, x0 = x1 - 14, c = pl.cars[i];
+      [x0 + 2, x0 + 3.6, x1 - 3.6, x1 - 2].forEach(function (wx, q) { tWheel(g, pr, wx, 0.45, 1.25, ang * 1.6 + q, carT); });
+      if (c === 'flat') {
+        tBox(g, pr, x0, x1, 0.9, 1.3, -1.4, 1.4, carT, false);
+        var lump = [pr(x0 + 2, 1.3, 1.2), pr(x0 + 3, 3.1, 1.0), pr(x1 - 3, 3.2, 1.0), pr(x1 - 1.5, 1.3, 1.2)];
+        tQuad(g, lump, mix(carT.side, '#4a4a30', 0.35));
+      } else if (c === 'tank') {
+        tBox(g, pr, x0, x1, 0.9, 1.3, -1.4, 1.4, carT, false);
+        var k;
+        tQuad(g, [pr(x0 + 1, 1.35, 1.1), pr(x1 - 1, 1.35, 1.1), pr(x1 - 1, 3.45, 0.1), pr(x0 + 1, 3.45, 0.1)], mix(carT.side, '#2a2a2a', 0.3));
+        tQuad(g, [pr(x0 + 1, 3.45, -1.0), pr(x1 - 1, 3.45, -1.0), pr(x1 - 1, 3.45, 0.2), pr(x0 + 1, 3.45, 0.2)], carT.top);
+      } else if (c === 'turret' || c === 'aa') {
+        tBox(g, pr, x0, x1, 0.9, 3.2, -1.5, 1.5, carT, false);
+        tQuad(g, [pr(x0, 3.2, 1.5), pr(x1, 3.2, 1.5), pr(x1 - 0.6, 3.7, 1.0), pr(x0 + 0.6, 3.7, 1.0)], carT.end);
+        var tx = (x0 + x1) / 2, tc = pr(tx, 4.2, 0), tr = 1.1 * tc[3] * 20;
+        g.fillStyle = carT.side; g.beginPath(); g.ellipse(tc[0], tc[1], tr * 1.3, tr * 0.7, 0, 0, TAU); g.fill();
+        g.fillStyle = carT.top; g.beginPath(); g.ellipse(tc[0], tc[1] - tr * 0.3, tr * 1.2, tr * 0.5, 0, 0, TAU); g.fill();
+        var gb = pr(tx + 1, 4.3, 0.2), ge = pr(tx + (c === 'aa' ? 3 : 5), c === 'aa' ? 6.5 : 4.5, 0.4);
+        g.strokeStyle = mix(P.near, '#222', 0.3); g.lineWidth = Math.max(1.5, gb[3] * 5); g.beginPath(); g.moveTo(gb[0], gb[1]); g.lineTo(ge[0], ge[1]); g.stroke();
+        g.fillStyle = rgba('#000000', 0.5); for (k = 0; k < 4; k++) { var sl = pr(x0 + 2 + k * 3, 2.4, 1.51), sl2 = pr(x0 + 3.2 + k * 3, 2.1, 1.51); g.fillRect(sl[0], sl[1], sl2[0] - sl[0], Math.max(1, sl2[1] - sl[1])); }
+        if (pl.flag) flag(g, pr(x1 - 1, 3.8, 0)[0], pr(x1 - 1, 5.6, 0)[1], 26, 'su', { t: tm, wind: 0.9, face: -pl.dir, pole: 24, light: null });
+      } else {
+        tBox(g, pr, x0, x1, 0.9, 4.0, -1.45, 1.45, carT, false);
+        tQuad(g, [pr(x0, 4.0, 1.45), pr(x1, 4.0, 1.45), pr(x1, 4.35, 0.8), pr(x0, 4.35, 0.8)], carT.top);
+        if (c === 'coach') {
+          for (k = 0; k < 8; k++) {
+            var w0 = pr(x0 + 1 + k * 1.55, 3.3, 1.46), w1 = pr(x0 + 2.1 + k * 1.55, 2.4, 1.46);
+            g.fillStyle = pl.night ? rgba(P.win, 0.75 + 0.2 * h2(k, i)) : rgba(mix(P.hor, '#9fb4bd', 0.5), 0.55);
+            tQuad(g, [w0, pr(x0 + 2.1 + k * 1.55, 3.3, 1.46), w1, pr(x0 + 1 + k * 1.55, 2.4, 1.46)], g.fillStyle);
+            if (h2(k + i * 8, 3) < 0.45) { var hc = pr(x0 + 1.55 + k * 1.55, 2.75, 1.46); disc(g, hc[0], hc[1], 3.6 * hc[3] * 5, rgba(P.near, 0.8)); }
+          }
+        } else {
+          g.strokeStyle = rgba('#000000', 0.25); g.lineWidth = 1; g.beginPath();
+          for (k = 1; k < 12; k++) { var pa = pr(x0 + k * 14 / 12, 0.95, 1.46), pb = pr(x0 + k * 14 / 12, 3.95, 1.46); g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); }
+          g.stroke();
+          tQuad(g, [pr(x0 + 5.5, 1.0, 1.47), pr(x0 + 8.5, 1.0, 1.47), pr(x0 + 8.5, 3.8, 1.47), pr(x0 + 5.5, 3.8, 1.47)], mix(carT.side, '#000', 0.25));
+        }
+      }
+      var r0 = pr(x0, 4.0, 1.45), r1 = pr(x1, 4.0, 1.45);
+      g.strokeStyle = rgba(T.rimC, 0.8); g.lineWidth = 1.2; g.beginPath(); g.moveTo(r0[0], r0[1]); g.lineTo(r1[0], r1[1]); g.stroke();
+    }
+    /* the tender */
+    [-15, -17, -19.5, -21].forEach(function (wx, q) { tWheel(g, pr, wx, 0.5, 1.25, ang * 1.5 + q, T); });
+    tBox(g, pr, -22, -13.5, 1.0, 3.6, -1.45, 1.45, T, false);
+    tQuad(g, [pr(-22, 3.6, 1.45), pr(-13.5, 3.6, 1.45), pr(-13.5, 3.9, 0.6), pr(-22, 3.9, 0.6)], mix(T.top, '#1a1a1a', 0.4));
+    /* the locomotive */
+    tBox(g, pr, -13, -0.4, 0.9, 1.25, -1.4, 1.4, T, true);
+    var arm = pl.kind === 'armoured', wi;
+    var dw = [-3.4, -5.3, -7.2, -9.1];
+    tWheel(g, pr, -1.5, 0.45, 1.3, ang * 1.6, T);
+    for (wi = 0; wi < 4; wi++) tWheel(g, pr, dw[wi], 0.75, 1.32, ang, T);
+    /* coupling and connecting rods, on twos */
+    var cp = [], cpi;
+    for (wi = 0; wi < 4; wi++) cp.push(pr(dw[wi] + Math.cos(ang) * 0.38, 0.75 + Math.sin(ang) * 0.38, 1.4));
+    g.strokeStyle = mix(T.rimC, '#8a8a88', 0.4); g.lineWidth = Math.max(1.5, cp[0][3] * 5);
+    g.beginPath(); g.moveTo(cp[0][0], cp[0][1]); for (cpi = 1; cpi < 4; cpi++) g.lineTo(cp[cpi][0], cp[cpi][1]); g.stroke();
+    var xh = pr(-2.1 + Math.cos(ang) * 0.38, 0.95, 1.45);
+    g.beginPath(); g.moveTo(xh[0], xh[1]); g.lineTo(cp[1][0], cp[1][1]); g.stroke();
+    tBox(g, pr, -2.9, -1.3, 0.6, 1.35, 1.2, 1.6, T, true);
+    if (arm) {
+      /* armoured locomotive: plated, sloped */
+      tBox(g, pr, -12.5, -0.6, 1.25, 3.6, -1.5, 1.5, T, true);
+      tQuad(g, [pr(-12.5, 3.6, 1.5), pr(-0.6, 3.6, 1.5), pr(-1.2, 4.1, 0.9), pr(-12, 4.1, 0.9)], T.end);
+    } else {
+      /* boiler: a cylinder shaded across its girth */
+      var k2, bx0 = -9.6, bx1 = -0.8, by = 2.4, br = 0.9, sideP = [], topP = [];
+      for (k2 = 0; k2 <= 8; k2++) {
+        var a2 = -PI / 2 + k2 / 8 * PI, yy = by + Math.sin(a2) * br, zz = Math.cos(a2) * br;
+        sideP.push([a2, yy, zz]);
+      }
+      for (k2 = 0; k2 < 8; k2++) {
+        var s0 = sideP[k2], s1 = sideP[k2 + 1], lum2 = 0.3 + 0.6 * Math.max(0, Math.sin((s0[0] + s1[0]) / 2 + 0.6));
+        tQuad(g, [pr(bx0, s0[1], s0[2]), pr(bx1, s0[1], s0[2]), pr(bx1, s1[1], s1[2]), pr(bx0, s1[1], s1[2])], mix(T.side, T.key, lum2 * 0.35));
+      }
+      /* bands */
+      g.strokeStyle = rgba('#000000', 0.3); g.lineWidth = 1;
+      for (k2 = 1; k2 < 5; k2++) { var bxk = bx0 + k2 * (bx1 - bx0) / 5, q1 = pr(bxk, by - br, 0.05), q2 = pr(bxk, by, br), q3 = pr(bxk, by + br, 0); g.beginPath(); g.moveTo(q1[0], q1[1]); g.quadraticCurveTo(q2[0], q2[1], q3[0], q3[1]); g.stroke(); }
+      /* smokebox front and door */
+      var fr = [];
+      for (k2 = 0; k2 < 18; k2++) { var a3 = k2 / 18 * TAU; fr.push(pr(bx1 + 0.05, by + Math.sin(a3) * br * 1.02, Math.cos(a3) * br * 1.02)); }
+      tQuad(g, fr, mix(P.near, '#1a1a1a', 0.2));
+      var dr = [];
+      for (k2 = 0; k2 < 18; k2++) { var a4 = k2 / 18 * TAU; dr.push(pr(bx1 + 0.1, by + Math.sin(a4) * br * 0.7, Math.cos(a4) * br * 0.7)); }
+      tQuad(g, dr, mix(P.near, '#2a2a2a', 0.3));
+      g.strokeStyle = T.rimC; g.lineWidth = 1.2; g.beginPath(); for (k2 = 0; k2 < 18; k2++) g[k2 ? 'lineTo' : 'moveTo'](dr[k2][0], dr[k2][1]); g.closePath(); g.stroke();
+      /* chimney and dome */
+      var chb = pr(-1.9, 3.2, 0), cht = pr(-1.9, 4.1, 0), cw = 0.36 * chb[3] * 20;
+      g.fillStyle = T.side; g.fillRect(chb[0] - cw, cht[1], cw * 2, chb[1] - cht[1]);
+      g.fillStyle = T.end; g.fillRect(chb[0] - cw * 1.3, cht[1] - 3, cw * 2.6, 5);
+      var dm = pr(-5, 3.35, 0), dmw = 0.5 * dm[3] * 20;
+      g.fillStyle = mix(T.side, T.key, 0.2); g.beginPath(); g.ellipse(dm[0], dm[1], dmw, dmw * 0.9, 0, PI, TAU); g.fill();
+    }
+    /* cab with its windows; firebox glow at night */
+    tBox(g, pr, -13, -9.6, 1.25, 4.2, -1.5, 1.5, T, true);
+    tQuad(g, [pr(-13.3, 4.2, -1.6), pr(-9.3, 4.2, -1.6), pr(-9.3, 4.2, 1.6), pr(-13.3, 4.2, 1.6)], mix(T.top, '#111', 0.3));
+    var cw0 = pr(-12.2, 3.8, 1.51), cw1 = pr(-10.4, 2.8, 1.51);
+    tQuad(g, [cw0, pr(-10.4, 3.8, 1.51), cw1, pr(-12.2, 2.8, 1.51)], pl.night ? rgba('#ffb060', 0.85) : mix(T.side, '#1a1a1a', 0.5));
+    if (pl.night) { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, glowSprite(g, env, '#ff9a4a'), (cw0[0] + cw1[0]) / 2, (cw0[1] + cw1[1]) / 2, 90, 0.35 * (0.85 + 0.15 * Math.sin(tq * 9))); g.restore(); }
+    /* buffer beam, buffers, the headlamp */
+    tBox(g, pr, -0.4, 0, 0.55, 1.25, -1.45, 1.45, { top: T.top, end: mix(T.end, '#6a1a18', 0.45), side: T.side }, true);
+    var hl = pr(-0.6, 3.45, 0);
+    g.save(); g.globalCompositeOperation = 'lighter';
+    glow(g, glowSprite(g, env, '#fff0c8'), hl[0], hl[1], pl.night ? 70 : 34, pl.night ? 0.8 : 0.4);
+    g.restore();
+    disc(g, hl[0], hl[1], 4 * hl[3] * 3, '#fff6dc');
+    /* rim of the key light along the top edges */
+    var e0 = pr(-22, 3.6, 1.45), e1 = pr(-13.5, 3.6, 1.45), e2 = pr(-13, 4.2, 1.5), e3 = pr(-9.6, 4.2, 1.5);
+    g.strokeStyle = T.rimC; g.lineWidth = 1.6; g.beginPath(); g.moveTo(e0[0], e0[1]); g.lineTo(e1[0], e1[1]); g.moveTo(e2[0], e2[1]); g.lineTo(e3[0], e3[1]); g.stroke();
+  }
+
+  SC.train = function (g, t, p, env) {
+    p = p || {};
+    var pl = trainPlan(p, env);
+    if (pl.grim) return trainGrim(g, t, p, env, pl);
+    var P = pl.P, cam = camOf(g), tm = timeOf(env), tq = stepT(env), dur = durOf(env), C = store(env), i;
+    if (!C.trSky) {
+      var gl = [];
+      if (!pl.night) gl.push({ x: pl.dir > 0 ? 220 : 1060, y: pl.hor, rx: 800, ry: 220, c: P.glow, a: 0.6 });
+      C.trSky = skyLayer(g, env, P, { hor: pl.hor + 30, seed: pl.sd, stars: pl.night ? 0.8 : 0.1, glows: gl, key: 'tr', moon: pl.night ? { x: pl.dir > 0 ? 300 : 980, y: 90, r: 18 } : null });
+      C.trDeck = cloudDeck(g, env, 'tr', P, { mode: P.mode, lx: pl.dir > 0 ? -0.8 : 0.8, ly: -0.3, y0: 20, y1: 220, seed: pl.sd, dense: 0.6, glowX: pl.dir > 0 ? 220 : 1060 });
+      C.trLand = sprite(g, env, 'trland', FW, YB - pl.hor + 10, function (c) {
+        c.translate(-XL, -pl.hor);
+        var R = rng(pl.sd + 5), x, k;
+        var land = pl.snowy ? '#c9d6e2' : (pl.night ? mix(P.ground, P.haze, 0.3) : mix('#5a5a44', P.haze, 0.35));
+        c.fillStyle = vgrad(c, pl.hor, YB, [0, mix(land, P.haze, 0.5), 1, pl.snowy ? mix(land, P.near, 0.25) : dk(land, 0.4)]);
+        c.fillRect(XL, pl.hor, FW, YB - pl.hor);
+        /* a far treeline */
+        c.fillStyle = mix(P.far, P.haze, 0.4);
+        c.beginPath(); c.moveTo(XL, pl.hor + 4);
+        for (x = XL; x <= XR; x += 8) c.lineTo(x, pl.hor - 6 - fbm(x / 60, pl.sd, 3) * 22 - (fbm(x / 400, pl.sd + 3, 2) > 0.55 ? 14 : 0));
+        c.lineTo(XR, pl.hor + 4); c.closePath(); c.fill();
+        if (pl.snowy) { c.fillStyle = rgba('#ffffff', 0.25); for (k = 0; k < 200; k++) c.fillRect(XL + R() * FW, pl.hor + 10 + R() * 200, 20 + R() * 60, 1); }
+      }, 0.6);
+    }
+    pf(g, null);
+    g.save(); plx(g, cam, 0.03); drawSkyLayer(g, C.trSky); g.restore();
+    drawDeck(g, cam, C.trDeck, tm);
+    g.save(); plx(g, cam, 0.2); put(g, C.trLand, XL, pl.hor); g.restore();
+    pf(g, 'sky');
+    var S = 21, pr = trainProj(pl, S), speed = 16;
+    /* the track: ballast, sleepers racing back, rails */
+    g.save(); plx(g, cam, 0.8);
+    var b0 = pr(-110, 0, -2.4), b1 = pr(40, 0, -2.4), b2 = pr(40, 0, 2.4), b3 = pr(-110, 0, 2.4);
+    tQuad(g, [b0, b1, b2, b3], pl.snowy ? mix('#b8c6d4', P.near, 0.2) : mix('#4a4640', P.near, 0.4));
+    var off = (tq * speed) % 0.9, sx;
+    g.fillStyle = mix('#2a2420', P.near, 0.3);
+    for (sx = 40; sx > -110; sx -= 0.9) {
+      var xx = sx - off;
+      tQuad(g, [pr(xx, 0.02, -1.3), pr(xx + 0.26, 0.02, -1.3), pr(xx + 0.26, 0.02, 1.3), pr(xx, 0.02, 1.3)], g.fillStyle);
+    }
+    for (i = -1; i <= 1; i += 2) {
+      var ra = pr(-110, 0.15, i * 0.75), rb = pr(40, 0.15, i * 0.75);
+      g.strokeStyle = rgba(mix(P.key, '#c8c8c0', 0.4), 0.8); g.lineWidth = 2; g.beginPath(); g.moveTo(ra[0], ra[1]); g.lineTo(rb[0], rb[1]); g.stroke();
+    }
+    /* telegraph poles flick past */
+    var poff = (tq * speed) % 30;
+    for (sx = 40; sx > -110; sx -= 30) {
+      var px = sx - poff, pb = pr(px, 0, 4.2), pt = pr(px, 7.5, 4.2);
+      g.strokeStyle = mix(P.near, '#1a1410', 0.3); g.lineWidth = Math.max(1.5, pb[3] * 6); g.beginPath(); g.moveTo(pb[0], pb[1]); g.lineTo(pt[0], pt[1]); g.stroke();
+      var ca = pr(px, 7.0, 3.6), cb = pr(px, 7.0, 4.8); g.lineWidth = Math.max(1, pb[3] * 3); g.beginPath(); g.moveTo(ca[0], ca[1]); g.lineTo(cb[0], cb[1]); g.stroke();
+    }
+    g.restore();
+    pf(g, 'track');
+    /* steam: a white plume streaming back over the train, lit by the key */
+    g.save(); plx(g, cam, 0.8);
+    var SL = smokeLayerBegin(g, env, 'trsteam', 0.3), ch = pr(-1.9, 4.2, 0), back = pr(-60, 9, -2);
+    var sdx = back[0] - ch[0], sdy = back[1] - ch[1];
+    var k3, q = SL.g, set = puffSet(g, env, mix(P.cloud, '#9a9a98', pl.night ? 0.2 : 0.5), pl.night ? '#ff9a4a' : mix(P.key, '#ffffff', 0.4), mix('#e8eef2', P.haze, 0.3));
+    for (k3 = 18; k3 >= 0; k3--) {
+      var f = fract(tm * 0.9 + k3 / 19), fp = Math.pow(f, 1.2), r = (12 + fp * 120) * (0.8 + 0.4 * h2(k3, 5));
+      var qx = ch[0] + sdx * fp + Math.sin(tm * 2 + k3) * 6, qy = ch[1] + sdy * fp - Math.sin(fp * PI) * 40 - r * 0.2;
+      var sp2 = set[k3 % set.length], aa = (1 - fp) * sstep(0, 0.05, f);
+      q.globalAlpha = aa * 0.9; q.drawImage(sp2.d, qx - r, qy - r, r * 2, r * 2);
+      q.globalAlpha = aa * 0.6; q.drawImage(sp2.t, qx - r, qy - r, r * 2, r * 2);
+      if (fp < 0.4) { q.globalAlpha = aa * (pl.night ? 0.6 : 0.3); q.drawImage(sp2.l, qx - r, qy - r, r * 2, r * 2); }
+    }
+    q.globalAlpha = 1;
+    smokeLayerEnd(g, SL);
+    pl.flag = pl.kind === 'armoured';
+    trainDraw(g, env, pl, pr, tq, tm);
+    if (pl.night) {
+      /* sparks from the chimney */
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (k3 = 0; k3 < 14; k3++) {
+        var fs = fract(tm * 1.3 + k3 / 14), sx2 = ch[0] + sdx * fs * 0.4 + (h2(k3, 3) - 0.5) * 30, sy2 = ch[1] - 10 - fs * 60 + sdy * fs * 0.3;
+        g.fillStyle = rgba('#ffb347', 0.9 * (1 - fs)); g.fillRect(sx2, sy2, 2, 2);
+      }
+      g.restore();
+    }
+    g.restore();
+    pf(g, 'train');
+    g.save(); plx(g, cam, 1.3);
+    if (pl.snowy) snow(g, { t: tm, n: lowQ(env) ? 150 : 260, size: 2.2, wind: -pl.dir * 1.2, col: '#eef3f7', a: 0.85, seed: pl.sd });
+    g.restore();
+  };
+  SC.train.mood = function (p) {
+    p = p || {};
+    if (p.grim) return 'memorial';
+    if (p.night) return 'night';
+    if (p.snow) return 'snow';
+    return skyMood(p, 'dusk');
+  };
+
+  /* grim: silence. An empty track runs into fog and darkness; snow falls
+     slowly; colour drained. No train, no people. */
+  function trainGrim(g, t, p, env, pl) {
+    var P = pl.P, cam = camOf(g), tm = timeOf(env), C = store(env), i;
+    var sky = '#101112', mist = '#3a3a3a', ground = pl.snowy ? '#5e5f60' : '#262626';
+    if (!C.trGrim) C.trGrim = sprite(g, env, 'trgrim', FW, FH, function (c) {
+      c.translate(-XL, -YT);
+      var VPx = 640 + pl.dir * 90, VPy = 268, k, z, R = rng(pl.sd + 1);
+      c.fillStyle = vgrad(c, YT, YB, [0, sky, 0.42, '#1a1a1b', 0.5, mist, 0.56, '#1e1e1e', 1, '#0c0c0c']);
+      c.fillRect(XL, YT, FW, FH);
+      ellGlow(c, VPx, VPy, 520, 60, [0, rgba('#8a8a88', 0.28), 1, rgba('#8a8a88', 0)]);
+      /* the ground under snow or bare, fading into mist */
+      c.fillStyle = vgrad(c, VPy, YB, [0, rgba(ground, 0.2), 0.3, ground, 1, mix(ground, '#000', 0.45)]);
+      c.fillRect(XL, VPy, FW, YB - VPy);
+      /* sleepers and the two rails converging */
+      for (z = 1; z < 60; z *= 1.07) {
+        var y = VPy + 300 / z, hw = 560 / z, th = Math.max(0.6, 26 / z);
+        c.fillStyle = rgba('#141414', clamp(1.2 - z / 40, 0, 0.85));
+        c.fillRect(VPx - hw * 0.7, y, hw * 1.4, th);
+      }
+      c.strokeStyle = rgba('#9a9a96', 0.6); c.lineWidth = 3;
+      for (k = -1; k <= 1; k += 2) {
+        var g0 = c.createLinearGradient(0, YB, 0, VPy);
+        g0.addColorStop(0, rgba('#a6a6a2', 0.75)); g0.addColorStop(1, rgba('#a6a6a2', 0));
+        c.strokeStyle = g0; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(VPx + k * 330, YB + 60); c.lineTo(VPx + k * 2, VPy + 4); c.stroke();
+      }
+      /* a bare tree at the left, far off */
+      c.strokeStyle = rgba('#1a1a1a', 0.7); c.lineWidth = 2;
+      c.beginPath(); var tx = VPx - 380 * pl.dir, ty = VPy + 30;
+      c.moveTo(tx, ty); c.lineTo(tx + 2, ty - 70);
+      for (k = 0; k < 6; k++) { var by = ty - 30 - k * 8; c.moveTo(tx + 1, by); c.lineTo(tx + (k % 2 ? 1 : -1) * (14 + R() * 16), by - 16 - R() * 10); }
+      c.stroke();
+    }, 0.7);
+    g.save(); plx(g, cam, 0.5); put(g, C.trGrim, XL, YT); g.restore();
+    /* mist drifting across, very slowly */
+    g.save(); plx(g, cam, 0.7);
+    fog(g, 300, 90, { t: tm * 0.3, col: '#5a5a58', a: 0.35, seed: pl.sd });
+    if (p.snow !== false) snow(g, { t: tm * 0.6, n: lowQ(env) ? 60 : 110, size: 1.8, wind: 0.1, col: '#d8d8d4', a: 0.55, seed: pl.sd });
     g.restore();
   }
   /* TEMP test scene */

@@ -343,7 +343,7 @@
       rand: function (i) { return rnd(seed, i); }, cache: cache, speaking: !!(sp && sp.who), speaker: sp ? sp.who : '',
       speakers: sh.speakers, mood: mood, pal: LIB.pal(mood), quality: (o && o.q) || 1, font: LIB.font, lib: LIB,
       cam: { x: cam.x, y: cam.y, z: cam.z }, key: film.key, shot: idx, reel: film.reel, poster: !!(o && o.poster), t: lt,
-      end: !!sh.end, title: film.title
+      end: !!sh.end, title: film.title, cap: sh.cap || ''
     };
     var z = rs * cam.z;
     function arm() { g.setTransform(z, 0, 0, z, ox + rs * (W / 2) - (W / 2 + cam.x) * z, oy + rs * (H / 2) - (H / 2 + cam.y) * z); }
@@ -479,7 +479,7 @@
     var txt = String(sh.cap), n = Math.min(txt.length, Math.floor((age - 0.35) * 24));
     g.setTransform(rs, 0, 0, rs, ox, oy);
     var f = LIB.font('monoB', 17), tr = 1.5;
-    var tw = LIB.measure(g, txt, f, tr), x = 34, y = 26, w = tw + 48, h = 40;
+    var tw = LIB.measure(g, txt, f, tr), x = 34, y = 28, w = tw + 48, h = 40;
     LIB.plate(g, x, y, w, h, { a: 0.9 * a, step: 7 });
     if (n > 0) { LIB.text(g, txt.slice(0, n), x + 24, y + 26.5, { font: f, col: '#efe3c6', track: tr, a: a }); }
     var cur = n < txt.length || (Math.floor(age * 2.2) % 2 === 0 && age < hold - 0.5);
@@ -1144,62 +1144,58 @@
     var pal = env.pal, time = env.time, tq = env.tq;
     var nC = clamp(Math.round(num(p.candles, 7)), 0, 30), names = Object.prototype.toString.call(p.names) === '[object Array]' ? p.names : [];
     var stone = p.stone !== false, L = cached(env, 'L', function () { return LIB.light(pal, { x: 0, y: 1, k: 0.4, key: '#ffcf7a', back: '#8a8680', bk: 0.4 }); });
-    LIB.sky(g, pal, { hy: 380 });
-    LIB.haze(g, 200, 420, '#2c2926', 0.6);
-    if (p.fence) {
-      var Lh = LIB.hazed(L, 0.55);
-      LIB.wire(g, -150, 1450, 330, { h: 110, light: Lh });
-      LIB.fog(g, 300, 120, { t: time, col: '#3a3632', a: 0.35 });
-    }
-    vgrad(g, 380, H + 100, ['#1c1a18', '#0b0a0a']);
     var sx = W / 2, sw = 560, sh = 330, sy = 440;
-    if (stone) {
-      LIB.shape(g, function (pp) { pp.moveTo(sx - sw / 2, sy); pp.lineTo(sx - sw / 2, sy - sh + 30); pp.lineTo(sx - sw / 2 + 30, sy - sh); pp.lineTo(sx + sw / 2 - 30, sy - sh); pp.lineTo(sx + sw / 2, sy - sh + 30); pp.lineTo(sx + sw / 2, sy); pp.closePath(); }, { col: '#3a3834', light: L, depth: 14 });
-      LIB.shape(g, function (pp) { pp.rect(sx - sw / 2 - 30, sy, sw + 60, 30); }, { col: '#34322e', light: L, depth: 6 });
-      var tex = cached(env, 'tex', function () { var a = []; for (var i = 0; i < 70; i++) { a.push([rnd(env.seed, i) * sw, rnd(env.seed, i + 99) * sh, 1 + rnd(env.seed, i + 7) * 3]); } return a; });
-      g.fillStyle = 'rgba(0,0,0,0.18)';
-      for (var q = 0; q < tex.length; q++) { g.fillRect(sx - sw / 2 + tex[q][0], sy - sh + tex[q][1], tex[q][2], tex[q][2]); }
-      var cand = g.createRadialGradient(sx, sy + 40, 20, sx, sy, 520);
-      cand.addColorStop(0, 'rgba(255,190,110,0.22)'); cand.addColorStop(1, 'rgba(255,190,110,0)');
-      g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = cand; g.fillRect(sx - sw / 2, sy - sh, sw, sh); g.restore();
-      if (p.star) {
-        var syy = sy - sh + 70, R = 34;
-        g.save(); g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 5;
-        g.beginPath(); for (var k = 0; k < 3; k++) { var a0 = -PI / 2 + k * TAU / 3; g.lineTo(sx + Math.cos(a0) * R, syy + Math.sin(a0) * R); } g.closePath(); g.stroke();
-        g.beginPath(); for (var k2 = 0; k2 < 3; k2++) { var a1 = PI / 2 + k2 * TAU / 3; g.lineTo(sx + Math.cos(a1) * R, syy + Math.sin(a1) * R); } g.closePath(); g.stroke();
-        g.strokeStyle = 'rgba(255,214,150,0.35)'; g.lineWidth = 1.2;
-        g.beginPath(); for (var k3 = 0; k3 < 3; k3++) { var a2 = -PI / 2 + k3 * TAU / 3; g.lineTo(sx + Math.cos(a2) * R + 1, syy + Math.sin(a2) * R + 1.5); } g.closePath(); g.stroke();
-        g.beginPath(); for (var k4 = 0; k4 < 3; k4++) { var a3 = PI / 2 + k4 * TAU / 3; g.lineTo(sx + Math.cos(a3) * R + 1, syy + Math.sin(a3) * R + 1.5); } g.closePath(); g.stroke();
-        g.restore();
+    layer(g, env, 'back', function (g) {
+      LIB.sky(g, pal, { hy: 380 });
+      LIB.haze(g, 200, 420, '#2c2926', 0.6);
+      if (p.fence) {
+        LIB.wire(g, -150, 1450, 330, { h: 110, light: LIB.hazed(L, 0.55) });
+        LIB.fog(g, 300, 120, { t: 0, col: '#3a3632', a: 0.35 });
       }
-      var insc = p.inscription ? String(p.inscription) : '';
-      var ny = sy - sh + (p.star ? 138 : 70);
+      vgrad(g, 380, H + 100, ['#1c1a18', '#0b0a0a']);
+      if (stone) {
+        LIB.shape(g, function (pp) { pp.moveTo(sx - sw / 2, sy); pp.lineTo(sx - sw / 2, sy - sh + 30); pp.lineTo(sx - sw / 2 + 30, sy - sh); pp.lineTo(sx + sw / 2 - 30, sy - sh); pp.lineTo(sx + sw / 2, sy - sh + 30); pp.lineTo(sx + sw / 2, sy); pp.closePath(); }, { col: '#3a3834', light: L, depth: 14 });
+        LIB.shape(g, function (pp) { pp.rect(sx - sw / 2 - 30, sy, sw + 60, 30); }, { col: '#34322e', light: L, depth: 6 });
+        g.fillStyle = 'rgba(0,0,0,0.18)';
+        for (var q = 0; q < 70; q++) { var s3 = 1 + rnd(env.seed, q + 7) * 3; g.fillRect(sx - sw / 2 + rnd(env.seed, q) * sw, sy - sh + rnd(env.seed, q + 99) * sh, s3, s3); }
+        var cand = g.createRadialGradient(sx, sy + 40, 20, sx, sy, 520);
+        cand.addColorStop(0, 'rgba(255,190,110,0.22)'); cand.addColorStop(1, 'rgba(255,190,110,0)');
+        g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = cand; g.fillRect(sx - sw / 2, sy - sh, sw, sh); g.restore();
+        if (p.star) {
+          var syy = sy - sh + 70, R = 34, k, a0;
+          g.save(); g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 5;
+          g.beginPath(); for (k = 0; k < 3; k++) { a0 = -PI / 2 + k * TAU / 3; g.lineTo(sx + Math.cos(a0) * R, syy + Math.sin(a0) * R); } g.closePath(); g.stroke();
+          g.beginPath(); for (k = 0; k < 3; k++) { a0 = PI / 2 + k * TAU / 3; g.lineTo(sx + Math.cos(a0) * R, syy + Math.sin(a0) * R); } g.closePath(); g.stroke();
+          g.strokeStyle = 'rgba(255,214,150,0.35)'; g.lineWidth = 1.2;
+          g.beginPath(); for (k = 0; k < 3; k++) { a0 = -PI / 2 + k * TAU / 3; g.lineTo(sx + Math.cos(a0) * R + 1, syy + Math.sin(a0) * R + 1.5); } g.closePath(); g.stroke();
+          g.beginPath(); for (k = 0; k < 3; k++) { a0 = PI / 2 + k * TAU / 3; g.lineTo(sx + Math.cos(a0) * R + 1, syy + Math.sin(a0) * R + 1.5); } g.closePath(); g.stroke();
+          g.restore();
+        }
+      }
+      if (p.wreath) {
+        var wx = sx + sw / 2 - 64, wy = sy + 18;
+        for (var lf = 0; lf < 44; lf++) { var aa = lf / 44 * TAU, rr = 42 + (lf % 3) * 3; g.fillStyle = lf % 2 ? '#1f2a1c' : '#2a3a24'; g.beginPath(); g.ellipse(wx + Math.cos(aa) * rr, wy - 40 + Math.sin(aa) * rr * 0.9, 13, 6, aa + 0.6, 0, TAU); g.fill(); }
+        g.fillStyle = '#5a1a16'; g.beginPath(); g.moveTo(wx - 10, wy + 14); g.lineTo(wx - 24, wy + 50); g.lineTo(wx - 8, wy + 44); g.lineTo(wx, wy + 18); g.lineTo(wx + 8, wy + 44); g.lineTo(wx + 24, wy + 50); g.lineTo(wx + 10, wy + 14); g.closePath(); g.fill();
+      }
+    });
+    if (stone) {
+      var insc = p.inscription ? String(p.inscription) : '', ny = sy - sh + (p.star ? 138 : 70);
       if (insc) {
-        var fs = 26; g.font = LIB.font('serifI', fs);
-        while (fs > 13 && LIB.measure(g, insc, LIB.font('serifI', fs), 0) > sw - 70) { fs -= 1; }
+        var fs = cached(env, 'ifs', function () { var f0 = 26, c0 = document.createElement('canvas').getContext('2d'); while (f0 > 13 && LIB.measure(c0, insc, LIB.font('serifI', f0), 0) > sw - 70) { f0 -= 1; } return f0; });
         LIB.text(g, insc, sx, ny, { font: LIB.font('serifI', fs), col: 'rgba(236,227,207,0.82)', align: 'center', shadow: 'rgba(0,0,0,0.6)', a: smooth01(0.05, 0.3, t) });
         ny += 36;
       }
       var cols = names.length > 8 ? 2 : 1, per = Math.ceil(names.length / cols) || 1, lh = Math.min(30, (sy - 30 - ny) / per);
       for (var n = 0; n < names.length; n++) {
-        var col = Math.floor(n / per), row = n % per;
-        var nx = cols === 1 ? sx : sx + (col ? 130 : -130), yy = ny + row * lh + 12;
+        var col = Math.floor(n / per), row = n % per, nx = cols === 1 ? sx : sx + (col ? 130 : -130), yy = ny + row * lh + 12;
         var ap = smooth01(0.08 + n * 0.05, 0.25 + n * 0.05, t);
-        LIB.text(g, String(names[n]).toUpperCase(), nx, yy, { font: LIB.font('serif', Math.min(21, lh * 0.8)), col: 'rgba(225,212,186,0.9)', align: 'center', track: 3, shadow: 'rgba(0,0,0,0.7)', a: ap });
+        if (ap > 0) { LIB.text(g, upper(String(names[n]), env.lang), nx, yy, { font: LIB.font('serif', Math.min(21, lh * 0.8)), col: 'rgba(225,212,186,0.9)', align: 'center', track: 3, shadow: 'rgba(0,0,0,0.7)', a: ap }); }
       }
     }
-    if (p.wreath) {
-      var wx = sx + sw / 2 - 64, wy = sy + 18;
-      g.save();
-      for (var lf = 0; lf < 44; lf++) { var aa = lf / 44 * TAU, rr = 42 + (lf % 3) * 3; g.fillStyle = lf % 2 ? '#1f2a1c' : '#2a3a24'; g.beginPath(); g.ellipse(wx + Math.cos(aa) * rr, wy - 40 + Math.sin(aa) * rr * 0.9, 13, 6, aa + 0.6, 0, TAU); g.fill(); }
-      g.fillStyle = '#5a1a16'; g.beginPath(); g.moveTo(wx - 10, wy + 14); g.lineTo(wx - 24, wy + 50); g.lineTo(wx - 8, wy + 44); g.lineTo(wx, wy + 18); g.lineTo(wx + 8, wy + 44); g.lineTo(wx + 24, wy + 50); g.lineTo(wx + 10, wy + 14); g.closePath(); g.fill();
-      g.restore();
-    }
     for (var c = 0; c < nC; c++) {
-      var f = nC > 1 ? c / (nC - 1) : 0.5, cx = W / 2 + (f - 0.5) * Math.min(1000, 140 * nC), cy = 488 + ((c * 37) % 3) * 14;
-      var ch = 26 + ((c * 53) % 5) * 7;
-      LIB.candle(g, cx, cy, ch, { t: tq + c * 0.37, seed: c });
-      LIB.glow(g, cx, cy - ch, 90, '#ffcf7a', 0.12);
+      var f = nC > 1 ? c / (nC - 1) : 0.5, cx = W / 2 + (f - 0.5) * Math.min(1000, 140 * nC), cy = 488 + ((c * 37) % 3) * 14, chh = 26 + ((c * 53) % 5) * 7;
+      LIB.candle(g, cx, cy, chh, { t: tq + c * 0.37, seed: c });
+      LIB.glow(g, cx, cy - chh, 90, '#ffcf7a', 0.12);
     }
     if (p.snow !== false) { LIB.snow(g, { t: time, n: Math.round(110 * env.quality), size: 1.8, wind: 0.15, a: 0.55, col: '#dcdcd6', seed: 3 }); }
   };
@@ -1290,15 +1286,17 @@
     var standing = !!p.standing, sign = !!p.sign;
     var L = cached(env, 'L', function () { return LIB.light(pal, { x: -0.55, y: -0.55, k: p.mood === 'tense' ? 0.32 : 0.5, bk: 0.7 }); });
     var Lb = cached(env, 'Lb', function () { return LIB.hazed(L, 0.25); });
-    bg(g, pal.dark);
-    if (room === 'tent') { roomTent(g, env, L, pal, time); } else if (room === 'train') { roomTrain(g, env, L, pal, time); } else if (room === 'office') { roomOffice(g, env, L, pal, time); } else { roomPalace(g, env, L, pal, time); }
-    vgrad(g, 428, H + 100, [LIB.mix(pal.ground[0], '#2a1e14', 0.5), pal.dark]);
-    /* hanging banners */
-    for (i = 0; i < bn.length && i < 6; i++) {
-      var bx = bn.length === 1 ? 640 : 150 + i * (980 / Math.max(1, bn.length - 1));
-      LIB.banner(g, bx - 38, 30, 76, 220, bn[i], { light: Lb, t: time + i });
-    }
-    /* cast */
+    layer(g, env, 'room', function (g) {
+      bg(g, pal.dark);
+      if (room === 'tent') { roomTent(g, env, L, pal, 0); } else if (room === 'train') { roomTrain(g, env, L, pal, 0); } else if (room === 'office') { roomOffice(g, env, L, pal, 0); } else { roomPalace(g, env, L, pal, 0); }
+      vgrad(g, 428, H + 100, [LIB.mix(pal.ground[0], '#2a1e14', 0.5), pal.dark]);
+      for (var b1 = 0; b1 < bn.length && b1 < 6; b1++) {
+        var bx = bn.length === 1 ? 640 : 150 + b1 * (980 / Math.max(1, bn.length - 1));
+        LIB.banner(g, bx - 38, 30, 76, 220, bn[b1], { light: Lb, t: b1 });
+      }
+    });
+    if (room === 'tent') { var sw2 = Math.sin(time * 1.2) * 4; LIB.glow(g, 640 + sw2, 80, 220, '#ffb060', 0.12); }
+    /* cast: speakers first, then delegates by flag */
     var cast = castFromSpeakers(env), people = [], k;
     for (i = 0; i < cast.length && people.length < n; i++) { people.push(cast[i]); }
     for (k = 0; people.length < n; k++) {
@@ -1309,41 +1307,38 @@
     if (env.speaking) { talkIdx = talkLeader ? people.indexOf(talkLeader) : cast.length; if (talkIdx < 0 || talkIdx >= n) { talkIdx = 0; } }
     var signer = sign ? Math.floor((n - 1) / 2) : -1;
     var floor = standing ? 610 : 650, hh = standing ? 370 : 450;
-    /* standing flags behind the delegations */
     for (i = 0; i < fl.length && i < 5 && !bn.length; i++) {
       var fx = fl.length === 1 ? 1100 : 170 + i * (940 / Math.max(1, fl.length - 1));
       LIB.flag(g, fx, 150, 92, fl[i], { t: time * 0.6 + i, wind: 0.15, pole: 280, light: Lb, face: fx > 640 ? -1 : 1 });
     }
-    /* delegates */
     for (i = 0; i < n; i++) {
       var f = n > 1 ? i / (n - 1) : 0.5, x = 230 + f * 820, face = x < 640 ? 1 : -1;
       if (n % 2 && i === (n - 1) / 2) { face = sign ? 1 : (i % 2 ? -1 : 1); }
       var pose = i === signer ? 'write' : (standing ? (i === talkIdx ? 'speak' : 'stand') : 'sit');
-      if (i === talkIdx && !standing && i !== signer) { pose = 'sit'; }
       drawPerson(g, x + (standing ? 0 : -face * 20), floor, hh, people[i], { pose: pose, talk: i === talkIdx, t: tq, face: face, light: L, seed: env.seed + i });
     }
-    /* the table */
     var ty = 500;
-    LIB.shape(g, function (pp) { pp.moveTo(110, ty); pp.lineTo(170, ty - 56); pp.lineTo(1110, ty - 56); pp.lineTo(1170, ty); pp.closePath(); }, { col: room === 'train' ? '#3a4a3a' : '#2f4a38', light: L, depth: 8 });
-    LIB.shape(g, function (pp) { pp.rect(110, ty, 1060, 160); }, { col: room === 'train' ? '#2a3a2c' : '#243a2c', light: L, depth: 18 });
-    g.save(); g.globalAlpha = 0.3;
-    for (i = 0; i < 26; i++) { var gx = 120 + i * 40, gg = g.createLinearGradient(gx, 0, gx + 40, 0); gg.addColorStop(0, 'rgba(0,0,0,0.5)'); gg.addColorStop(0.5, 'rgba(255,255,255,0.06)'); gg.addColorStop(1, 'rgba(0,0,0,0.5)'); g.fillStyle = gg; g.fillRect(gx, ty + 4, 40, 150); }
-    g.restore();
-    g.fillStyle = 'rgba(201,163,82,0.35)'; g.fillRect(110, ty + 2, 1060, 2);
-    for (i = 0; i < n; i++) {
-      var f2 = n > 1 ? i / (n - 1) : 0.5, x2 = 230 + f2 * 820;
-      paper(g, x2 + (x2 < 640 ? 44 : -44), ty - 26, 84, 22, (i % 2 ? 0.05 : -0.04), L, null, 3);
-      if (i % 2 === 0) { LIB.shape(g, function (pp) { pp.rect(x2 - 7, ty - 58, 14, 30); }, { col: '#9ab0b8', light: L, depth: 2 }); }
-    }
-    if (sign) {
-      var sx = 230 + (n > 1 ? signer / (n - 1) : 0.5) * 820 + 70;
-      paper(g, sx, ty - 28, 130, 30, 0.02, L, null, 5);
-      LIB.glow(g, sx, ty - 30, 90, pal.key, 0.14);
-    }
-    for (i = 0; i < fl.length && i < 6; i++) { var dfx = fl.length === 1 ? 640 : 200 + i * (880 / Math.max(1, fl.length - 1)); LIB.flag(g, dfx, ty - 100, 40, fl[i], { t: time + i * 2, wind: 0.1, pole: 60, light: L, face: 1 }); }
-    /* foreground occluder: an aide at the frame edge, out of the light */
-    drawPerson(g, -60, 700, 560, { nation: 'civ', dress: 'suit', hat: 'none' }, { pose: 'stand', face: 1, light: LIB.light(pal, { x: 0.8, y: -0.4, k: 0.08, bk: 0.3 }), flat: true, t: 0 });
-    LIB.dust(g, 200, 60, 900, 300, { t: time, n: 30, col: pal.key, a: 0.25 });
+    layer(g, env, 'table', function (g) {
+      LIB.shape(g, function (pp) { pp.moveTo(110, ty); pp.lineTo(170, ty - 56); pp.lineTo(1110, ty - 56); pp.lineTo(1170, ty); pp.closePath(); }, { col: room === 'train' ? '#3a4a3a' : '#2f4a38', light: L, depth: 8 });
+      LIB.shape(g, function (pp) { pp.rect(110, ty, 1060, 160); }, { col: room === 'train' ? '#2a3a2c' : '#243a2c', light: L, depth: 18 });
+      g.save(); g.globalAlpha = 0.3;
+      for (var q = 0; q < 26; q++) { var gx = 120 + q * 40, gg = g.createLinearGradient(gx, 0, gx + 40, 0); gg.addColorStop(0, 'rgba(0,0,0,0.5)'); gg.addColorStop(0.5, 'rgba(255,255,255,0.06)'); gg.addColorStop(1, 'rgba(0,0,0,0.5)'); g.fillStyle = gg; g.fillRect(gx, ty + 4, 40, 150); }
+      g.restore();
+      g.fillStyle = 'rgba(201,163,82,0.35)'; g.fillRect(110, ty + 2, 1060, 2);
+      for (var j = 0; j < n; j++) {
+        var f2 = n > 1 ? j / (n - 1) : 0.5, x2 = 230 + f2 * 820;
+        if (j !== signer) { paper(g, x2 + (x2 < 640 ? 44 : -44), ty - 26, 84, 22, (j % 2 ? 0.05 : -0.04), L, null, 3); }
+        if (j % 2 === 0) { LIB.shape(g, function (pp) { pp.rect(x2 - 7, ty - 58, 14, 30); }, { col: '#9ab0b8', light: L, depth: 2 }); }
+      }
+      if (sign) {
+        var sx = 230 + (n > 1 ? signer / (n - 1) : 0.5) * 820 + 70;
+        paper(g, sx, ty - 28, 130, 30, 0.02, L, null, 5);
+        LIB.glow(g, sx, ty - 30, 90, pal.key, 0.14);
+      }
+      for (var d = 0; d < fl.length && d < 6; d++) { var dfx = fl.length === 1 ? 640 : 200 + d * (880 / Math.max(1, fl.length - 1)); LIB.flag(g, dfx, ty - 100, 40, fl[d], { t: d * 2, wind: 0.1, pole: 60, light: L, face: 1 }); }
+      drawPerson(g, -60, 700, 560, { nation: 'civ', dress: 'suit', hat: 'none' }, { pose: 'stand', face: 1, light: LIB.light(pal, { x: 0.8, y: -0.4, k: 0.08, bk: 0.3 }), flat: true, t: 0 });
+    });
+    LIB.dust(g, 200, 60, 900, 300, { t: time, n: Math.round(30 * env.quality), col: pal.key, a: 0.25 });
   };
   CORE.conf.mood = function (p) { return p && p.mood === 'tense' ? 'noir' : (p && p.room === 'tent' ? 'dusk' : 'deco'); };
 
@@ -1353,67 +1348,75 @@
     var carrier = p.kind === 'carrier';
     var L = cached(env, 'L', function () { return LIB.light(pal, { x: -0.7, y: -0.6, k: 0.5, bk: 0.5 }); });
     var Lf = cached(env, 'Lf', function () { return LIB.hazed(L, 0.55); });
-    var hy = 250;
-    LIB.sky(g, pal, { hy: hy });
-    LIB.clouds(g, { y: 90, h: 100, n: 8, t: time, light: L, col: LIB.mix(pal.sky[1], '#ffffff', 0.08), lit: pal.key, a: 0.55, seed: env.seed % 97 });
+    var hy = 250, dy0 = 330, vx = 640, vy = 150;
+    var lead = leaderOf(env) || castFromSpeakers(env)[0] || 'macarthur';
+    if (!LIB.leaders[lead]) { lead = 'macarthur'; }
+    layer(g, env, 'sky', function (g) {
+      LIB.sky(g, pal, { hy: hy });
+      LIB.clouds(g, { y: 90, h: 100, n: 8, t: 0, light: L, col: LIB.mix(pal.sky[1], '#ffffff', 0.08), lit: pal.key, a: 0.55, seed: env.seed % 97 });
+    });
     if (p.planes && !carrier) {
       for (i = 0; i < 4; i++) {
         var gx = -260 + ((time * 70 + i * 420) % 1800), gy = 60 + (i % 2) * 50;
         for (var k = 0; k < 5; k++) { LIB.plane(g, gx - (k % 3) * 46 - (k > 2 ? 23 : 0), gy + (k % 3) * 16 + (k > 2 ? 30 : 0), i % 2 ? 44 : 30, { kind: i % 2 ? 'b29' : 'p51', view: 'plan', heading: -6, light: Lf, t: tq }); }
       }
     }
-    LIB.sea(g, hy, { pal: LIB.pal('sea'), light: L, t: time, swell: 0.35, col: [LIB.mix(pal.sky[0], '#0b1622', 0.5), LIB.mix(pal.sky[2], '#1f3b52', 0.5)] });
-    LIB.haze(g, hy - 30, hy + 30, pal.haze, 0.5);
-    for (i = 0; i < 4; i++) { LIB.ship(g, 120 + i * 300 + (env.seed % 50), hy + 6, 90 + (i % 2) * 40, { kind: i % 2 ? 'destroyer' : 'cruiser', light: Lf, face: i % 2 ? 1 : -1 }); }
-    /* deck plane with planks converging */
-    var dy0 = 330, vx = 640, vy = 150;
-    LIB.shape(g, function (pp) { pp.moveTo(-200, dy0); pp.lineTo(W + 200, dy0); pp.lineTo(W + 200, H + 120); pp.lineTo(-200, H + 120); pp.closePath(); }, { col: carrier ? '#4a4d52' : '#8a7858', light: L, depth: 30 });
-    g.save(); g.strokeStyle = carrier ? 'rgba(0,0,0,0.25)' : 'rgba(40,30,20,0.35)'; g.lineWidth = 1;
-    for (i = -40; i <= 40; i++) { var xb = vx + i * 70, xt = vx + (xb - vx) * (dy0 - vy) / (H + 120 - vy); g.beginPath(); g.moveTo(xt, dy0); g.lineTo(xb, H + 120); g.stroke(); }
-    for (i = 0; i < 9; i++) { var yy = dy0 + Math.pow(i / 9, 1.8) * (H + 120 - dy0); g.globalAlpha = 0.5; g.beginPath(); g.moveTo(-200, yy); g.lineTo(W + 200, yy); g.stroke(); }
-    g.restore();
-    if (carrier) { g.fillStyle = 'rgba(230,226,210,0.5)'; g.beginPath(); g.moveTo(vx - 3, dy0); g.lineTo(vx + 3, dy0); g.lineTo(vx + 26, H + 120); g.lineTo(vx - 26, H + 120); g.closePath(); g.fill(); }
-    /* rail at the far deck edge */
-    g.save(); g.strokeStyle = LIB.tones('#3a3a3a', L).s; g.lineWidth = 2; g.beginPath(); g.moveTo(-200, dy0 - 22); g.lineTo(W + 200, dy0 - 22); g.moveTo(-200, dy0 - 11); g.lineTo(W + 200, dy0 - 11); g.stroke();
-    for (i = 0; i < 40; i++) { g.beginPath(); g.moveTo(-200 + i * 42, dy0 - 24); g.lineTo(-200 + i * 42, dy0); g.stroke(); }
-    g.restore();
-    if (p.crowd) { LIB.crowd(g, -100, 1380, dy0 - 2, 62, { rows: 2, mix: [{ nation: 'us', dress: 'sailor' }, { nation: 'us', dress: 'sailor' }, { nation: 'us', dress: 'officer', col: '#8a7d5a' }], pose: 'stand', light: Lf, seed: env.seed, t: tq, face: 0, depth: 0.4 }); }
-    /* superstructure (battleship) or island (carrier) */
-    if (carrier) {
-      LIB.shape(g, function (pp) { pp.rect(960, 150, 190, 190); pp.rect(975, 95, 150, 60); pp.rect(995, 50, 100, 48); pp.rect(1038, -40, 10, 92); pp.rect(1005, 0, 76, 6); pp.moveTo(1100, 95); pp.lineTo(1150, 95); pp.lineTo(1140, 40); pp.lineTo(1105, 40); pp.closePath(); }, { col: '#50565c', light: L, depth: 16 });
-      g.fillStyle = 'rgba(10,14,18,0.75)'; for (i = 0; i < 6; i++) { g.fillRect(982 + i * 23, 110, 15, 10); g.fillRect(1002 + i * 15, 62, 10, 8); }
-      if (p.planes) {
-        for (i = 0; i < 6; i++) { LIB.plane(g, 170 + i * 120, 380 + (i % 2) * 14, 130, { kind: i < 2 ? 'b25' : 'p51', view: 'side', face: 1, light: L, t: tq, marks: true }); }
-        for (i = 0; i < 4; i++) { LIB.figure(g, 220 + i * 190, 450, 110, { nation: 'us', dress: 'sailor', pose: i % 2 ? 'point' : 'walk', t: tq, face: -1, light: L, phase: i * 0.3 }); }
+    if (p.planes && carrier) { var px = -200 + ((time * 110) % 1700); LIB.plane(g, px, 120 - Math.min(80, time * 8), 120, { kind: 'b25', view: 'side', face: 1, pitch: 6, light: Lf, t: tq }); }
+    layer(g, env, 'ship', function (g) {
+      LIB.sea(g, hy, { pal: LIB.pal('sea'), light: L, t: 0, swell: 0.35, col: [LIB.mix(pal.sky[0], '#0b1622', 0.5), LIB.mix(pal.sky[2], '#1f3b52', 0.5)] });
+      LIB.haze(g, hy - 30, hy + 30, pal.haze, 0.5);
+      for (var s1 = 0; s1 < 4; s1++) { LIB.ship(g, 120 + s1 * 300 + (env.seed % 50), hy + 6, 90 + (s1 % 2) * 40, { kind: s1 % 2 ? 'destroyer' : 'cruiser', light: Lf, face: s1 % 2 ? 1 : -1 }); }
+      LIB.shape(g, function (pp) { pp.moveTo(-200, dy0); pp.lineTo(W + 200, dy0); pp.lineTo(W + 200, H + 120); pp.lineTo(-200, H + 120); pp.closePath(); }, { col: carrier ? '#4a4d52' : '#8a7858', light: L, depth: 30 });
+      g.save(); g.strokeStyle = carrier ? 'rgba(0,0,0,0.25)' : 'rgba(40,30,20,0.35)'; g.lineWidth = 1;
+      for (var q = -40; q <= 40; q++) { var xb = vx + q * 70, xt = vx + (xb - vx) * (dy0 - vy) / (H + 120 - vy); g.beginPath(); g.moveTo(xt, dy0); g.lineTo(xb, H + 120); g.stroke(); }
+      for (var q2 = 0; q2 < 9; q2++) { var yy = dy0 + Math.pow(q2 / 9, 1.8) * (H + 120 - dy0); g.globalAlpha = 0.5; g.beginPath(); g.moveTo(-200, yy); g.lineTo(W + 200, yy); g.stroke(); }
+      g.restore();
+      if (carrier) { g.fillStyle = 'rgba(230,226,210,0.5)'; g.beginPath(); g.moveTo(vx - 3, dy0); g.lineTo(vx + 3, dy0); g.lineTo(vx + 26, H + 120); g.lineTo(vx - 26, H + 120); g.closePath(); g.fill(); }
+      g.save(); g.strokeStyle = LIB.tones('#3a3a3a', L).s; g.lineWidth = 2; g.beginPath(); g.moveTo(-200, dy0 - 22); g.lineTo(W + 200, dy0 - 22); g.moveTo(-200, dy0 - 11); g.lineTo(W + 200, dy0 - 11); g.stroke();
+      for (var r = 0; r < 40; r++) { g.beginPath(); g.moveTo(-200 + r * 42, dy0 - 24); g.lineTo(-200 + r * 42, dy0); g.stroke(); }
+      g.restore();
+      if (p.crowd) { LIB.crowd(g, -100, 1380, dy0 - 2, 62, { rows: 2, mix: [{ nation: 'us', dress: 'sailor' }, { nation: 'us', dress: 'sailor' }, { nation: 'us', dress: 'officer', col: '#8a7d5a' }], pose: 'stand', light: Lf, seed: env.seed, t: 0, face: 0, depth: 0.4 }); }
+      if (carrier) {
+        LIB.shape(g, function (pp) { pp.rect(960, 150, 190, 190); pp.rect(975, 95, 150, 60); pp.rect(995, 50, 100, 48); pp.rect(1038, -40, 10, 92); pp.rect(1005, 0, 76, 6); pp.moveTo(1100, 95); pp.lineTo(1150, 95); pp.lineTo(1140, 40); pp.lineTo(1105, 40); pp.closePath(); }, { col: '#50565c', light: L, depth: 16 });
+        g.fillStyle = 'rgba(10,14,18,0.75)'; for (var w1 = 0; w1 < 6; w1++) { g.fillRect(982 + w1 * 23, 110, 15, 10); g.fillRect(1002 + w1 * 15, 62, 10, 8); }
+        if (p.planes) {
+          for (var pl = 0; pl < 6; pl++) { LIB.plane(g, 170 + pl * 120, 380 + (pl % 2) * 14, 130, { kind: pl < 2 ? 'b25' : 'p51', view: 'side', face: 1, light: L, t: 0 }); }
+          for (var cr = 0; cr < 4; cr++) { LIB.figure(g, 220 + cr * 190, 450, 110, { nation: 'us', dress: 'sailor', pose: cr % 2 ? 'point' : 'stand', t: 0, face: -1, light: L }); }
+        }
+      } else {
+        LIB.shape(g, function (pp) { pp.moveTo(880, 330); pp.lineTo(900, 170); pp.lineTo(1000, 150); pp.lineTo(1020, 60); pp.lineTo(1110, 60); pp.lineTo(1130, 150); pp.lineTo(1260, 170); pp.lineTo(1300, 330); pp.closePath(); pp.rect(1050, -40, 14, 110); pp.rect(1020, -10, 80, 6); }, { col: '#5f676d', light: L, depth: 20 });
+        g.fillStyle = 'rgba(0,0,0,0.45)'; for (var w2 = 0; w2 < 6; w2++) { g.fillRect(930 + w2 * 50, 200, 26, 12); }
+        if (p.crowd) { LIB.crowd(g, 900, 1260, 170, 46, { rows: 1, mix: [{ nation: 'us', dress: 'sailor' }], light: L, seed: env.seed + 3, t: 0, face: 0 }); LIB.crowd(g, 1010, 1130, 60, 40, { rows: 1, mix: [{ nation: 'us', dress: 'sailor' }], light: L, seed: env.seed + 5, t: 0, face: 0 }); }
       }
-    } else {
-      LIB.shape(g, function (pp) { pp.moveTo(880, 330); pp.lineTo(900, 170); pp.lineTo(1000, 150); pp.lineTo(1020, 60); pp.lineTo(1110, 60); pp.lineTo(1130, 150); pp.lineTo(1260, 170); pp.lineTo(1300, 330); pp.closePath(); pp.rect(1050, -40, 14, 110); pp.rect(1020, -10, 80, 6); }, { col: '#5f676d', light: L, depth: 20 });
-      g.fillStyle = 'rgba(0,0,0,0.45)'; for (i = 0; i < 6; i++) { g.fillRect(930 + i * 50, 200, 26, 12); }
-      LIB.flag(g, 1064, -30, 70, 'us', { t: time, wind: 0.8, pole: 0, light: L });
-      if (p.crowd) { LIB.crowd(g, 900, 1260, 170, 46, { rows: 1, mix: [{ nation: 'us', dress: 'sailor' }], light: L, seed: env.seed + 3, t: tq, face: 0 }); LIB.crowd(g, 1010, 1130, 60, 40, { rows: 1, mix: [{ nation: 'us', dress: 'sailor' }], light: L, seed: env.seed + 5, t: tq, face: 0 }); }
-    }
-    if (p.guns && !carrier) {
-      LIB.shape(g, function (pp) { pp.moveTo(20, 470); pp.lineTo(60, 340); pp.lineTo(380, 330); pp.lineTo(440, 470); pp.closePath(); }, { col: '#5f676d', light: L, depth: 22 });
-      for (i = 0; i < 3; i++) { LIB.shape(g, function (pp) { var bx0 = 110 + i * 70, by0 = 350; pp.moveTo(bx0 - 9, by0); pp.lineTo(bx0 - 150, by0 - 250); pp.lineTo(bx0 - 136, by0 - 256); pp.lineTo(bx0 + 9, by0 - 6); pp.closePath(); }, { col: '#565e64', light: L, depth: 5 }); }
-      if (p.crowd) { LIB.crowd(g, 70, 380, 334, 70, { rows: 1, mix: [{ nation: 'us', dress: 'sailor' }], light: L, seed: env.seed + 9, t: tq, face: 0 }); }
-    }
+      if (p.guns && !carrier) {
+        LIB.shape(g, function (pp) { pp.moveTo(20, 470); pp.lineTo(60, 340); pp.lineTo(380, 330); pp.lineTo(440, 470); pp.closePath(); }, { col: '#5f676d', light: L, depth: 22 });
+        for (var gu = 0; gu < 3; gu++) { LIB.shape(g, function (pp) { var bx0 = 110 + gu * 70, by0 = 350; pp.moveTo(bx0 - 9, by0); pp.lineTo(bx0 - 150, by0 - 250); pp.lineTo(bx0 - 136, by0 - 256); pp.lineTo(bx0 + 9, by0 - 6); pp.closePath(); }, { col: '#565e64', light: L, depth: 5 }); }
+        if (p.crowd) { LIB.crowd(g, 70, 380, 334, 70, { rows: 1, mix: [{ nation: 'us', dress: 'sailor' }], light: L, seed: env.seed + 9, t: 0, face: 0 }); }
+      }
+      if (p.table) {
+        LIB.figure(g, 470, 468, 190, { nation: 'civ', dress: 'morning', hat: 'top', props: ['cane', 'glasses'], pose: 'stand', face: 1, light: L, t: 0, seed: 2 });
+        LIB.figure(g, 420, 470, 186, { nation: 'jp', dress: 'officer', pose: 'stand', face: 1, light: L, t: 0, seed: 4 });
+        LIB.figure(g, 380, 466, 190, { nation: 'civ', dress: 'morning', hat: 'top', pose: 'stand', face: 1, light: LIB.hazed(L, 0.15), t: 0, seed: 6 });
+        for (var o2 = 0; o2 < 4; o2++) { LIB.figure(g, 900 + o2 * 55, 462, 180, { nation: o2 % 2 ? 'uk' : 'us', dress: 'officer', col: '#8a7d5a', pose: 'stand', face: -1, light: LIB.hazed(L, 0.1 + o2 * 0.05), t: 0, seed: 20 + o2 }); }
+      }
+    });
+    if (!carrier) { LIB.flag(g, 1064, -30, 70, 'us', { t: time, wind: 0.8, pole: 0, light: L }); }
     if (p.table) {
-      var ty = 430;
-      var lead = leaderOf(env) || castFromSpeakers(env)[0] || 'macarthur', tIdx = env.speaking ? 0 : -1;
-      LIB.figure(g, 470, 468, 190, { nation: 'civ', dress: 'morning', hat: 'top', props: ['cane', 'glasses'], pose: 'stand', face: 1, light: L, t: tq, seed: 2 });
-      LIB.figure(g, 420, 470, 186, { nation: 'jp', dress: 'officer', pose: 'stand', face: 1, light: L, t: tq, seed: 4 });
-      LIB.figure(g, 380, 466, 190, { nation: 'civ', dress: 'morning', hat: 'top', pose: 'stand', face: 1, light: LIB.hazed(L, 0.15), t: tq, seed: 6 });
-      for (i = 0; i < 4; i++) { LIB.figure(g, 900 + i * 55, 462, 180, { nation: i % 2 ? 'uk' : 'us', dress: 'officer', col: '#8a7d5a', pose: 'stand', face: -1, light: LIB.hazed(L, 0.1 + i * 0.05), t: tq, seed: 20 + i }); }
-      drawPerson(g, 760, 470, 200, LIB.leaders[lead] ? lead : 'macarthur', { pose: env.speaking ? 'mic' : 'stand', talk: env.speaking && tIdx === 0, t: tq, face: -1, light: L });
-      LIB.shape(g, function (pp) { pp.rect(706, 360, 4, 80); pp.arc(708, 356, 7, 0, TAU); }, { col: '#3a3a3c', light: L, depth: 2 });
-      LIB.shape(g, function (pp) { pp.moveTo(520, ty); pp.lineTo(540, ty - 12); pp.lineTo(760, ty - 12); pp.lineTo(780, ty); pp.closePath(); }, { col: '#2f4a38', light: L, depth: 4 });
-      LIB.shape(g, function (pp) { pp.rect(520, ty, 260, 60); }, { col: '#243a2c', light: L, depth: 10 });
-      paper(g, 610, ty - 6, 70, 12, 0.03, L, null, 2); paper(g, 690, ty - 6, 70, 12, -0.02, L, null, 2);
+      drawPerson(g, 760, 470, 200, lead, { pose: env.speaking ? 'mic' : 'stand', talk: env.speaking, t: tq, face: -1, light: L });
+      layer(g, env, 'front', function (g) {
+        var ty = 430;
+        LIB.shape(g, function (pp) { pp.rect(706, 360, 4, 80); pp.arc(708, 356, 7, 0, TAU); }, { col: '#3a3a3c', light: L, depth: 2 });
+        LIB.shape(g, function (pp) { pp.moveTo(520, ty); pp.lineTo(540, ty - 12); pp.lineTo(760, ty - 12); pp.lineTo(780, ty); pp.closePath(); }, { col: '#2f4a38', light: L, depth: 4 });
+        LIB.shape(g, function (pp) { pp.rect(520, ty, 260, 60); }, { col: '#243a2c', light: L, depth: 10 });
+        paper(g, 610, ty - 6, 70, 12, 0.03, L, null, 2); paper(g, 690, ty - 6, 70, 12, -0.02, L, null, 2);
+      });
     }
     if (p.crowd) {
-      var Ld = cached(env, 'Ldk', function () { return LIB.light(pal, { x: -0.7, y: -0.6, k: 0.1, bk: 0.35, flat: true }); });
-      LIB.crowd(g, -160, 250, 720, 280, { n: 3, rows: 1, mix: [{ nation: 'us', dress: 'sailor' }], pose: 'stand', light: Ld, seed: env.seed + 11, t: tq, face: 1 });
-      LIB.crowd(g, 1060, 1450, 720, 280, { n: 3, rows: 1, mix: [{ nation: 'us', dress: 'sailor' }], pose: 'stand', light: Ld, seed: env.seed + 13, t: tq, face: -1 });
+      layer(g, env, 'fg', function (g) {
+        var Ld = LIB.light(pal, { x: -0.7, y: -0.6, k: 0.1, bk: 0.35, flat: true });
+        LIB.crowd(g, -160, 250, 720, 280, { n: 3, rows: 1, mix: [{ nation: 'us', dress: 'sailor' }], pose: 'stand', light: Ld, seed: env.seed + 11, t: 0, face: 1 });
+        LIB.crowd(g, 1060, 1450, 720, 280, { n: 3, rows: 1, mix: [{ nation: 'us', dress: 'sailor' }], pose: 'stand', light: Ld, seed: env.seed + 13, t: 0, face: -1 });
+      });
     }
   };
   CORE.deck.mood = function () { return 'day'; };
@@ -1440,8 +1443,16 @@
     }
     g.restore();
   }
-  function flashCity(g, env, after, L, pal, t) {
+  function flashCity(g, env, after, L, pal, t, part) {
     var time = env.time, tq = env.tq, i;
+    if (part === 'live') {
+      if (!after) {
+        LIB.figure(g, 300 + (time * 14) % 60, 540, 150, { nation: 'civ', dress: 'woman', pose: 'walk', t: tq, face: 1, light: L, seed: 4 });
+        LIB.figure(g, 360 + (time * 14) % 60, 540, 96, { nation: 'civ', dress: 'child', pose: 'walk', t: tq, face: 1, light: L, seed: 9, phase: 0.3 });
+        LIB.figure(g, 980 - (time * 10) % 50, 540, 160, { nation: 'civ', dress: 'worker', pose: 'walk', t: tq, face: -1, light: L, seed: 2, phase: 0.6 });
+      }
+      return;
+    }
     LIB.sky(g, pal, { hy: 320, stops: after ? ['#6e6e6a', '#8a8a86', '#a4a49e'] : ['#7a8288', '#a2a8aa', '#c8cac4'] });
     if (!after) { LIB.clouds(g, { y: 120, h: 60, n: 5, t: time, light: L, col: '#b8bcbc', lit: '#e8e8e2', a: 0.35 }); }
     LIB.ridge(g, 330, 70, { light: LIB.hazed(L, 0.6), col: '#6a6e6e', rough: 0.2, seed: 7 });
@@ -1456,11 +1467,7 @@
     vgrad(g, 406, 470, after ? ['#5a5a58', '#4a4a48'] : ['#8a9294', '#6a7274']);
     if (!after) { g.save(); g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1; for (i = 0; i < 10; i++) { var yy = 414 + i * 6; g.beginPath(); g.moveTo(-200, yy); g.lineTo(W + 200, yy); g.stroke(); } g.restore(); }
     LIB.shape(g, function (pp) { pp.rect(-200, 470, W + 400, 200); }, { col: after ? '#4a4a46' : '#7a7a72', light: L, depth: 8 });
-    if (!after) {
-      LIB.figure(g, 300 + (time * 14) % 60, 540, 150, { nation: 'civ', dress: 'woman', pose: 'walk', t: tq, face: 1, light: L, seed: 4 });
-      LIB.figure(g, 360 + (time * 14) % 60, 540, 96, { nation: 'civ', dress: 'child', pose: 'walk', t: tq, face: 1, light: L, seed: 9, phase: 0.3 });
-      LIB.figure(g, 980 - (time * 10) % 50, 540, 160, { nation: 'civ', dress: 'worker', pose: 'walk', t: tq, face: -1, light: L, seed: 2, phase: 0.6 });
-    } else {
+    if (after) {
       LIB.figure(g, 420, 540, 160, { nation: 'civ', dress: 'woman', pose: 'grieve', t: 0, face: 1, light: L, seed: 4 });
       LIB.tree(g, 180, 470, 170, { kind: 'bare', light: L, col: '#2a2a28' });
       LIB.tree(g, 1100, 470, 140, { kind: 'bare', light: L, col: '#2a2a28', seed: 5 });
@@ -1475,8 +1482,9 @@
       LIB.rubble(g, 1040, 540, 200, 40, { light: L, seed: 3, col: '#4a4a46' });
     }
   }
-  function flashDesert(g, env, after, L, pal, t) {
+  function flashDesert(g, env, after, L, pal, t, part) {
     var time = env.time, i;
+    if (part === 'live') { if (after) { LIB.dust(g, -100, 0, 1480, 544, { t: time, n: Math.round(120 * env.quality), col: '#d8d8d0', a: 0.45 }); } return; }
     LIB.sky(g, pal, { hy: 330, stops: after ? ['#5e5e5a', '#8a8a84', '#b4b4ac'] : ['#1a1e26', '#3a4048', '#6a6e70'] });
     if (!after) { LIB.stars(g, { n: 60, a: 0.5, y1: 200, t: time }); }
     else { LIB.glow(g, 900, 330, 500, '#e8e8e0', 0.18); }
@@ -1488,13 +1496,16 @@
       if (after) { LIB.figure(g, 680 + i * 90, 500, 150, { nation: 'civ', dress: 'coat', hat: i % 2 ? 'fedora' : 'none', pose: 'stand', t: 0, face: 1, light: L, seed: i }); }
       else { LIB.figure(g, 640 + i * 110, 505, 150, { nation: 'civ', dress: 'coat', hat: 'none', pose: 'prone', gun: 'none', t: 0, face: -1, light: L, seed: i }); }
     }
-    if (after) { LIB.dust(g, -100, 0, 1480, 544, { t: time, n: 120, col: '#d8d8d0', a: 0.45 }); }
   }
   CORE.flash = function (g, t, p, env) {
     var desert = !!p.desert, pal = env.pal;
     var La = cached(env, 'La', function () { return LIB.light(LIB.pal('ash'), { x: -0.4, y: -0.8, k: 0.35, key: '#e8e8e2', back: '#c8c8c0', bk: 0.3 }); });
     var Lb = cached(env, 'Lb', function () { return LIB.light(LIB.pal('ash'), { x: 0.2, y: -1, k: 0.18, key: '#b8b8b0', back: '#8a8a84', bk: 0.2, amb: '#6a6a66', dark: '#1a1a18' }); });
-    function scene(after) { if (desert) { flashDesert(g, env, after, after ? Lb : La, pal, t); } else { flashCity(g, env, after, after ? Lb : La, pal, t); } }
+    function scene(after) {
+      var Lx = after ? Lb : La, fnx = desert ? flashDesert : flashCity;
+      layer(g, env, (desert ? 'd' : 'c') + (after ? 'a' : 'b'), function (g2) { fnx(g2, env, after, Lx, pal, t, 'static'); });
+      fnx(g, env, after, Lx, pal, t, 'live');
+    }
     if (t < 0.28) {
       scene(false);
       var pre = smooth01(0.24, 0.28, t);
@@ -2037,13 +2048,15 @@
     compass(g, W - 28 - 48, H - 28 - 48, 38);
     scaleBar(g, 38, H - 40, region);
     g.restore();
-    /* the hanging lamp: warm pool of light, darker edges */
-    var lp = g.createRadialGradient(W * 0.5, H * 0.42, 60, W * 0.5, H * 0.5, 820);
-    lp.addColorStop(0, 'rgba(255,226,168,0.16)'); lp.addColorStop(0.45, 'rgba(255,226,168,0.05)'); lp.addColorStop(1, 'rgba(255,226,168,0)');
-    g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = lp; g.fillRect(-170, -100, W + 340, H + 200); g.restore();
-    var dk = g.createRadialGradient(W * 0.5, H * 0.45, 380, W * 0.5, H * 0.5, 900);
-    dk.addColorStop(0, 'rgba(4,10,12,0)'); dk.addColorStop(1, 'rgba(4,10,12,0.62)');
-    g.fillStyle = dk; g.fillRect(-170, -100, W + 340, H + 200);
+    /* the hanging lamp: warm pool of light, darker edges (one cached overlay) */
+    layer(g, env, 'lamp', function (g) {
+      var lp = g.createRadialGradient(W * 0.5, H * 0.42, 60, W * 0.5, H * 0.5, 820);
+      lp.addColorStop(0, 'rgba(255,226,168,0.16)'); lp.addColorStop(0.45, 'rgba(255,226,168,0.05)'); lp.addColorStop(1, 'rgba(255,226,168,0)');
+      g.fillStyle = lp; g.fillRect(-170, -100, W + 340, H + 200);
+      var dk = g.createRadialGradient(W * 0.5, H * 0.45, 380, W * 0.5, H * 0.5, 900);
+      dk.addColorStop(0, 'rgba(4,10,12,0)'); dk.addColorStop(1, 'rgba(4,10,12,0.62)');
+      g.fillStyle = dk; g.fillRect(-170, -100, W + 340, H + 200);
+    });
     LIB.dust(g, 300, 0, 700, H, { t: time, n: 18, col: '#ffe2a8', a: 0.14 });
   };
   CORE.map.mood = function () { return 'warroom'; };

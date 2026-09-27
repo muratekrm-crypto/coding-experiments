@@ -2107,6 +2107,18 @@
       x.fill();
       x.strokeStyle = css(o.rim, 0.5); x.lineWidth = 1;
       x.beginPath(); x.moveTo(rd.sx(b0.s0, o.off), rd.sy(b0.s0, o.off, b0.h)); x.lineTo(rd.sx(b0.s0, o.off + 14), rd.sy(b0.s0, o.off + 14, b0.h)); x.stroke();
+      /* its windows, in the same perspective */
+      var fl2, wo;
+      x.fillStyle = css(mix(o.glass, o.wallSh, 0.3));
+      for (fl2 = 1; fl2 < b0.floors; fl2++) {
+        var wv = 1.2 + fl2 * 3.4 + 0.7;
+        for (wo = o.off + 1.6; wo < o.off + 13; wo += 2.8) {
+          x.beginPath();
+          x.moveTo(rd.sx(b0.s0, wo), rd.sy(b0.s0, wo, wv)); x.lineTo(rd.sx(b0.s0, wo + 1.2), rd.sy(b0.s0, wo + 1.2, wv));
+          x.lineTo(rd.sx(b0.s0, wo + 1.2), rd.sy(b0.s0, wo + 1.2, wv + 2)); x.lineTo(rd.sx(b0.s0, wo), rd.sy(b0.s0, wo, wv + 2));
+          x.closePath(); x.fill();
+        }
+      }
     }
     for (i = list.length - 1; i >= 0; i--) {
       var b = list[i], wallC = mix(o.wall, o.wallSh, b.tone * 0.35), top = b.h, rs = rng(b.seed);
@@ -2375,6 +2387,14 @@
           else if (kind2 < 0.3) { x.fillRect(bx + bw2 * 0.2, hor + 6 - bh2 - 8, 3, 8); x.fillRect(bx + bw2 * 0.6, hor + 6 - bh2 - 6, 3, 6); }
         }
         hazeBand(x, hor - 40, hor + 8, L.haze, 0, 0.5);
+        var lm = SC.city && typeof SC.city.landmark === 'function' ? SC.city.landmark : null, ymm = ymOf(env);
+        if (lm && (ymm === YM(1945, 6) || ymm === YM(1941, 11) || (mood === 'victory' && M.nation === 'su'))) {
+          /* Red Square: the Kremlin at the end of the street */
+          try {
+            lm(x, 'kremlin', rd.sx(118, 0), rd.sy(118, 0, 0) + 2, 170, { body: hazeC(L, darkC(L, '#6a2a24', 1.2), 0.35), lit: hazeC(L, litC(L, '#a0503a', 0.7), 0.3),
+              rim: mix(L.key, '#ffffff', 0.3), key: L.key, win: L.key, lx: 0.7, ly: -0.6 });
+          } catch (e) { /* the landmark is optional */ }
+        }
       } else {
         village(x, 1010, hor + 6, 0.8, hazeC(L, darkC(L, '#4a4040'), 0.55), L.key, hazeC(L, litC(L, '#b0a090'), 0.4), 44, true);
       }
@@ -2428,7 +2448,7 @@
       /* the far side: facades or a row of poplars; the near side far off */
       if (city) {
         var hole = mix(L.hor, L.key, 0.3);
-        facades(x, rd, { s0: 17, s1: 150, off: 7.5, seed: 5, wall: sLit, wallSh: sSh, trim: mix(sLit, '#ffffff', 0.25),
+        facades(x, rd, { s0: -2, s1: 150, off: 7.5, seed: 5, wall: sLit, wallSh: sSh, trim: mix(sLit, '#ffffff', 0.25),
           glass: mix(L.shade, L.zen, 0.35), door: L.shade, winCol: mix(L.key, '#ffb060', 0.3), winLit: night ? 0.35 : 0,
           hole: hole, ruin: mood === 'grim' && !snow, rim: rimC, roof: darkC(L, '#4a4a58', 1.1),
           shadowV: night ? null : 6, shadowK: 0.12, balcony: true });
@@ -2475,7 +2495,8 @@
           }
         }
       }
-      hazeBand(x, hor - 10, hor + 60, L.haze, 0.35, 0);
+      hazeBand(x, hor - 30, hor + 4, L.haze, 0, 0.3);
+      hazeBand(x, hor + 4, hor + 60, L.haze, 0.3, 0);
     });
     var pan = (t - 0.5) * 26 * dir;
     blit(g, planes, lay(env, pan, 0.3), 0);
