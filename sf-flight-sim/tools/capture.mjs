@@ -22,37 +22,44 @@ const only = opt('only', null)?.split(',');
 const stills = args.includes('--stills');
 const quality = opt('quality', 'high');
 
-// Shot list. Points are [lat, lon, altitude m MSL]; cameras are evaluated in the page.
+// Shot list. Each shot is flown at its real speed for `seconds`:
+//   line: { x, z | lat, lon, alt, heading (deg true), climb (m/s), turn (deg/s) } — integrated path
+//   runwayFinal: { airport, id, fromNm } — straight down the 3° glide path
+// Cameras (keyframed by u in 0..1):
+//   chase { back, up, side }                     yaw-only frame behind the aircraft
+//   orbit { radius, up, from, to }               degrees around the aircraft (0 = behind, 90 = right)
+//   fixedRel { along, side, up }                 fixed point relative to the path start frame
+//   fixed { lat, lon, alt }                      fixed world point
 const SHOTS = [
   {
     name: 'gg',
-    title: 'Golden Gate — under the deck at golden hour',
+    title: 'Hornet under the Golden Gate at golden hour',
     aircraft: 'fa18',
-    time: 18.25,
-    fog: 0.3,
-    seconds: 4,
-    speedKt: 260,
+    time: 18.1,
+    fog: 0.12,
+    seconds: 5,
+    speedKt: 200,
     throttle: 0.85,
     gear: 0,
-    path: [[37.8052, -122.5040, 70], [37.8132, -122.4880, 45], [37.8185, -122.4782, 38], [37.8228, -122.4660, 55], [37.8255, -122.4500, 130]],
-    // camera keyframes: [u, {type, ...}] — chase until 0.45, then a low shoreline camera watching it pass
-    cameras: [
-      [0, { type: 'chase', back: 22, up: 5, side: 7, fov: 55 }],
-      [0.45, { type: 'fixed', lat: 37.8150, lon: -122.4730, alt: 12, fov: 50 }],
-    ],
+    // perpendicular to the deck (axis ≈ 352°): starts 330 m EAST of mid-span (−8791, −22042) and flies
+    // west under the deck toward a camera on the ocean side, with the low sun behind the camera
+    line: { x: -8464, z: -22088, alt: 42, heading: 262, climb: 1.0, turn: 0 },
+    cameras: [[0, { type: 'fixedRel', along: 600, side: 45, up: -14, fov: 46 }]],
   },
   {
     name: 'downtown',
     title: 'Cessna along the Embarcadero skyline',
     aircraft: 'c172',
-    time: 16.6,
+    time: 11.5,
     fog: 0.2,
-    seconds: 4,
+    seconds: 5,
     speedKt: 105,
     throttle: 0.75,
     gear: 1,
-    path: [[37.7700, -122.3850, 330], [37.7810, -122.3860, 330], [37.7920, -122.3880, 335], [37.8030, -122.3960, 340], [37.8120, -122.4080, 345]],
-    cameras: [[0, { type: 'chase', back: 16, up: 2.5, side: -9, fov: 58 }]],
+    // over the water east of the Ferry Building; the camera swings round the right (east) side so the
+    // skyline stands behind the aircraft
+    line: { lat: 37.7885, lon: -122.3800, alt: 250, heading: 332, climb: 0, turn: -1.2 },
+    cameras: [[0, { type: 'orbit', radius: 24, up: -3, from: 70, to: 115, fov: 55 }]],
   },
   {
     name: 'night',
@@ -60,26 +67,26 @@ const SHOTS = [
     aircraft: 'b737',
     time: 20.7,
     fog: 0.1,
-    seconds: 4,
+    seconds: 5,
     speedKt: 145,
     throttle: 0.55,
     gear: 1,
     flaps: 1,
-    runwayFinal: { airport: 'SFO', id: '28R', fromNm: 2.6, toNm: 0.9 },
-    cameras: [[0, { type: 'chase', back: 60, up: 12, side: -22, fov: 50 }]],
+    runwayFinal: { airport: 'SFO', id: '28R', fromNm: 1.45 },
+    cameras: [[0, { type: 'chase', back: 58, up: 13, side: -26, fov: 50 }]],
   },
   {
     name: 'karl',
-    title: 'Above Karl the Fog, towers poking through',
+    title: 'Above Karl the Fog, the bridge towers poking through',
     aircraft: 'c172',
-    time: 9.2,
-    fog: 0.85,
-    seconds: 4,
+    time: 9.4,
+    fog: 0.9,
+    seconds: 5,
     speedKt: 110,
     throttle: 0.75,
     gear: 1,
-    path: [[37.7720, -122.5250, 520], [37.7880, -122.5120, 520], [37.8020, -122.4980, 520], [37.8120, -122.4850, 525]],
-    cameras: [[0, { type: 'chase', back: 20, up: 4, side: 10, fov: 60 }]],
+    line: { lat: 37.8045, lon: -122.4600, alt: 470, heading: 312, climb: 0, turn: 0.6 },
+    cameras: [[0, { type: 'orbit', radius: 22, up: 4, from: 25, to: -20, fov: 58 }]],
   },
 ].filter((s) => !only || only.includes(s.name));
 
@@ -117,6 +124,8 @@ await page.evaluate(() => {
       s.env?.setTimeOfDay?.(shot.time, { immediate: true });
       if (s.settings.aircraftId !== shot.aircraft) s.settings.set('aircraftId', shot.aircraft);
       let pts;
+      const V = shot.speedKt * KT;
+      const dist = V * shot.seconds;
       if (shot.runwayFinal) {
         const rf = shot.runwayFinal;
         const rw = (s.airports?.RUNWAYS || []).find((r) => r.airport === rf.airport && r.id === rf.id);
@@ -124,16 +133,26 @@ await page.evaluate(() => {
         const fx = Math.sin(hr), fz = -Math.cos(hr);
         const aimX = rw.threshold.x + fx * 300, aimZ = rw.threshold.z + fz * 300;
         pts = [];
-        for (let i = 0; i <= 4; i++) {
-          const d = (rf.fromNm + ((rf.toNm - rf.fromNm) * i) / 4) * 1852;
+        for (let i = 0; i <= 8; i++) {
+          const d = rf.fromNm * 1852 - (dist * i) / 8;
           pts.push(new T.Vector3(aimX - fx * d, rw.elevation + 2 + d * Math.tan((3 * Math.PI) / 180), aimZ - fz * d));
         }
       } else {
-        pts = shot.path.map(([lat, lon, alt]) => {
-          const p = toLocal(lat, lon);
-          return new T.Vector3(p.x, alt, p.z);
-        });
+        const L = shot.line;
+        const p0 = L.x !== undefined ? { x: L.x, z: L.z } : toLocal(L.lat, L.lon);
+        let x = p0.x, z = p0.z, y = L.alt, h = (L.heading * Math.PI) / 180;
+        const n = 24, dt = shot.seconds / n;
+        pts = [new T.Vector3(x, y, z)];
+        for (let i = 0; i < n; i++) {
+          h += (((L.turn ?? 0) * Math.PI) / 180) * dt;
+          x += Math.sin(h) * V * dt;
+          z -= Math.cos(h) * V * dt;
+          y += (L.climb ?? 0) * dt;
+          pts.push(new T.Vector3(x, y, z));
+        }
       }
+      this.start = pts[0].clone();
+      this.startHeading = Math.atan2(pts[1].x - pts[0].x, -(pts[1].z - pts[0].z));
       this.curve = new T.CatmullRomCurve3(pts, false, 'centripetal');
       this.shot = shot;
       this.length = this.curve.getLength();
@@ -142,6 +161,14 @@ await page.evaluate(() => {
         if (c.type === 'fixed') {
           const p = toLocal(c.lat, c.lon);
           cam.pos = new T.Vector3(p.x, c.alt, p.z);
+        } else if (c.type === 'fixedRel') {
+          const fx = Math.sin(this.startHeading), fz = -Math.cos(this.startHeading);
+          const rx = Math.cos(this.startHeading), rz = Math.sin(this.startHeading);
+          cam.pos = new T.Vector3(
+            this.start.x + fx * c.along + rx * c.side,
+            this.start.y + c.up,
+            this.start.z + fz * c.along + rz * c.side,
+          );
         }
         return cam;
       });
@@ -203,12 +230,23 @@ await page.evaluate(() => {
       c3.fov = cam.fov ?? 55;
       c3.near = 0.3;
       c3.updateProjectionMatrix();
-      if (cam.type === 'fixed') {
+      if (cam.type === 'fixed' || cam.type === 'fixedRel') {
         c3.position.copy(cam.pos);
         c3.lookAt(pose.p);
         return;
       }
-      // chase: offset in a yaw-only frame behind the aircraft (no roll), slight smoothing via look-at lead
+      if (cam.type === 'orbit') {
+        const a = ((cam.from + (cam.to - cam.from) * u) * Math.PI) / 180; // 0 = behind, 90 = right
+        const hdg = pose.heading;
+        // direction from the aircraft to the camera
+        const bx = -Math.sin(hdg), bz = Math.cos(hdg); // behind
+        const rx = Math.cos(hdg), rz = Math.sin(hdg); // right
+        const dx = bx * Math.cos(a) + rx * Math.sin(a), dz = bz * Math.cos(a) + rz * Math.sin(a);
+        c3.position.set(pose.p.x + dx * cam.radius, pose.p.y + (cam.up ?? 3), pose.p.z + dz * cam.radius);
+        c3.lookAt(pose.p);
+        return;
+      }
+      // chase: offset in a yaw-only frame behind the aircraft (no roll), looking slightly ahead
       const fx = Math.sin(pose.heading), fz = -Math.cos(pose.heading);
       const rx = Math.cos(pose.heading), rz = Math.sin(pose.heading);
       c3.position.set(pose.p.x - fx * cam.back + rx * (cam.side ?? 0), pose.p.y + (cam.up ?? 4), pose.p.z - fz * cam.back + rz * (cam.side ?? 0));
@@ -218,6 +256,11 @@ await page.evaluate(() => {
     async frame(u, dt) {
       const pose = this.pose(u);
       await s.debug.frame(1, dt, { physics: false, beforeRender: () => this.camera(u, pose) });
+    },
+    // advance the kinematic path without rendering (stills mode keeps motion continuous)
+    async step(u, dt) {
+      this.pose(u);
+      await s.debug.advance(dt, dt, { physics: false });
     },
     async settle(seconds) {
       // progressive systems (city tiles, trees, LOD, fog maps) catch up around the start point
@@ -239,7 +282,18 @@ for (const shot of SHOTS) {
   await page.evaluate(() => window.__shot.settle(6));
   const total = Math.round(shot.seconds * FPS);
   const idx = stills ? [0, Math.floor(total / 2), total - 1] : [...Array(total).keys()];
+  let prev = 0;
   for (const i of idx) {
+    if (stills && i > prev + 1) {
+      // walk the in-between frames without rendering so smoothing/snap logic sees continuous motion
+      await page.evaluate(
+        async ([a, b, total, dt]) => {
+          for (let k = a; k < b; k++) await window.__shot.step(k / (total - 1), dt);
+        },
+        [prev + 1, i, total, 1 / FPS],
+      );
+    }
+    prev = i;
     await page.evaluate(([u, dt]) => window.__shot.frame(u, dt), [i / (total - 1), 1 / FPS]);
     const file = stills ? `${outDir}/${shot.name}-${i}.jpg` : `${framesDir}/f${String(n++).padStart(5, '0')}.jpg`;
     await page.screenshot({ path: file, type: 'jpeg', quality: 92, timeout: 900000 });
