@@ -1,0 +1,170 @@
+/* WW2 Chronicle — data volume 1941 (months 1–12).
+   Figures follow the standard scholarly literature; contested numbers are
+   given as ranges. Quotations are limited to documented wording. */
+(function () {
+  "use strict";
+  var W = window.WW2 = window.WW2 || {};
+  W.years = W.years || [];
+
+  W.years.push({
+    y: 1941,
+    title: { en: "The War Becomes a World War", tr: "Savaş Dünya Savaşına Dönüşüyor" },
+    intro: {
+      en: "In 1941 a European war became a global one. Hitler turned east against the Soviet Union in the largest invasion in history, and behind his armies began the systematic mass murder of Europe’s Jews. In December Japan struck the United States, Britain and the Netherlands across the Pacific, and by the end of the year the Axis faced the combined power of the British Empire, the Soviet Union and the United States.",
+      tr: "1941’de bir Avrupa savaşı küresel bir savaşa dönüştü. Hitler, tarihin en büyük istilasıyla doğuya, Sovyetler Birliği’ne yöneldi; ordularının hemen ardından Avrupa Yahudilerinin sistemli biçimde toplu katli başladı. Aralık’ta Japonya Pasifik’in dört bir yanında ABD’ye, Britanya’ya ve Hollanda’ya saldırdı; yıl biterken Mihver, Britanya İmparatorluğu, Sovyetler Birliği ve ABD’nin birleşik gücüyle karşı karşıyaydı."
+    },
+    months: [
+
+      /* ───────────────────────── JANUARY 1941 ───────────────────────── */
+      {
+        m: 1,
+        title: { en: "Victory in the Desert", tr: "Çölde Zafer" },
+        intro: {
+          en: "While Britain’s desert army overran Italian Libya, Roosevelt set out the moral case for arming the democracies — and Germany moved south to rescue its faltering ally.",
+          tr: "Britanya’nın çöl ordusu İtalyan Libyası’nı silip süpürürken Roosevelt demokrasileri silahlandırmanın ahlaki gerekçesini ortaya koydu; Almanya ise bocalayan müttefikini kurtarmak için güneye yöneldi."
+        },
+        events: [
+          {
+            d: "3–5",
+            h: { en: "Bardia falls to the Australians", tr: "Bardiya Avustralyalıların eline geçiyor" },
+            x: {
+              en: "In its first battle, the 6th Australian Division broke into the fortified perimeter of Bardia at dawn on 3 January behind heavy Matilda tanks; by the morning of 5 January the garrison had surrendered. Some 36,000–40,000 Italian soldiers went into captivity, at a cost of 130 Australian dead. Newsreels of endless columns of prisoners made Operation Compass the first undisputed British land victory of the war.",
+              tr: "İlk muharebesine giren 6. Avustralya Tümeni, 3 Ocak şafağında ağır Matilda tanklarının ardından Bardiya’nın tahkimatlı hattını yardı; 5 Ocak sabahı garnizon teslim olmuştu. 36.000–40.000 kadar İtalyan askeri esir düştü; Avustralyalıların kaybı 130 ölüydü. Bitmek bilmeyen esir kafileleri gösteren haber filmleri, Pusula Harekâtı’nı savaşın tartışmasız ilk İngiliz kara zaferi hâline getirdi."
+            },
+            tags: ["med"]
+          },
+          {
+            d: "6",
+            h: { en: "Roosevelt’s “Four Freedoms”", tr: "Roosevelt’in “Dört Özgürlük”ü" },
+            x: {
+              en: "In his State of the Union address Roosevelt asked Congress for massive aid to the nations fighting the Axis and named four freedoms to be secured “everywhere in the world”: freedom of speech and expression, freedom of worship, freedom from want and freedom from fear. On 10 January the Lend-Lease bill was introduced as H.R. 1776 — a number chosen with intent. An arms policy had become a statement of war aims, eleven months before the United States itself was at war.",
+              tr: "Roosevelt, Kongre’ye yaptığı yıllık konuşmada Mihver’e karşı savaşan ülkelere büyük çaplı yardım istedi ve “dünyanın her yerinde” güvence altına alınması gereken dört özgürlüğü saydı: ifade özgürlüğü, inanç özgürlüğü, yoksulluktan kurtuluş ve korkudan kurtuluş. 10 Ocak’ta Ödünç Verme ve Kiralama (Lend-Lease) yasa tasarısı, bilinçli olarak seçilmiş H.R. 1776 numarasıyla Meclis’e sunuldu. ABD savaşa girmeden on bir ay önce, bir silah politikası savaş amaçlarının ilanına dönüşmüştü."
+            },
+            tags: ["dip", "home"]
+          },
+          {
+            d: "10",
+            h: { en: "Stukas over Malta: the Illustrious blitz", tr: "Malta semalarında Stukalar: Illustrious’a saldırı" },
+            x: {
+              en: "Dive-bombers of the German X Fliegerkorps, newly transferred to Sicily, caught the carrier HMS Illustrious escorting the Operation Excess convoys west of Malta and struck her with six heavy bombs, killing some 126 of her crew. She limped into Valletta’s Grand Harbour, where the Luftwaffe hunted her for two weeks before she slipped away to Alexandria and eventually to repairs in the United States. German air power had arrived in the Mediterranean — the first sign that Berlin would take over Italy’s war.",
+              tr: "Sicilya’ya yeni kaydırılan Alman X. Hava Kolordusu’nun pike bombardıman uçakları, Excess Harekâtı konvoylarına eşlik eden HMS Illustrious uçak gemisini Malta’nın batısında yakaladı; altı ağır bomba isabet etti ve mürettebattan 126 kadar kişi öldü. Gemi güçlükle Valletta’daki Büyük Liman’a sığındı; Luftwaffe iki hafta boyunca peşini bırakmadı, ama Illustrious sonunda İskenderiye’ye, oradan da onarım için ABD’ye kaçmayı başardı. Alman hava gücü Akdeniz’e gelmişti: Berlin’in İtalya’nın savaşını devralacağının ilk işaretiydi bu."
+            },
+            tags: ["sea", "air", "med"]
+          },
+          {
+            d: "19–20",
+            h: { en: "Mussolini at the Berghof: Axis frictions", tr: "Mussolini Berghof’ta: Mihver’de sürtüşmeler" },
+            x: {
+              en: "Mussolini came to Hitler’s mountain retreat humbled, his armies thrown back in Albania and routed in Libya. Hitler, who had already ordered German help in Directive No. 22 of 11 January, promised an armoured blocking force for Tripolitania and troops for the Balkans — ending Italy’s dream of a ‘parallel war’ of its own. Ten days earlier Berlin and Moscow had signed new frontier and trade agreements, yet beneath the surface the Axis and the Soviet Union were already competing for Bulgaria and the Straits.",
+              tr: "Mussolini, ordularının Arnavutluk’ta geri püskürtülmesi ve Libya’da bozguna uğramasının ardından Hitler’in dağ evine boynu bükük geldi. 11 Ocak tarihli 22 No’lu Direktif’le Alman yardımını zaten emretmiş olan Hitler, Trablusgarp için zırhlı bir önleme kuvveti ve Balkanlar için asker sözü verdi; İtalya’nın kendine ait bir “paralel savaş” hayali böylece sona erdi. On gün önce Berlin ile Moskova yeni sınır ve ticaret anlaşmaları imzalamıştı; ama perde arkasında Mihver ile Sovyetler Birliği, Bulgaristan ve Boğazlar üzerinde çoktan rekabete girmişti."
+            },
+            tags: ["dip"]
+          },
+          {
+            d: "19–20",
+            h: { en: "The Emperor returns to Ethiopia", tr: "İmparator Etiyopya’ya dönüyor" },
+            x: {
+              en: "British and Indian troops advancing from the Sudan retook Kassala on 19 January and pushed into Eritrea towards the mountain fortress of Keren. The next day Emperor Haile Selassie crossed the frontier into Ethiopia with Gideon Force, a guerrilla column led by Major Orde Wingate, five years after Mussolini’s invasion had driven him into exile. Cut off from Italy since June 1940, Mussolini’s East African empire was now attacked from three sides.",
+              tr: "Sudan’dan ilerleyen İngiliz ve Hint birlikleri 19 Ocak’ta Kassala’yı geri aldı ve Keren’in dağ kalesine doğru Eritre’ye girdi. Ertesi gün İmparator Hayle Selasiye, Binbaşı Orde Wingate’in yönettiği Gideon Kuvveti adlı gerilla koluyla sınırı geçip Etiyopya’ya girdi; Mussolini’nin istilası onu sürgüne göndereli beş yıl olmuştu. Haziran 1940’tan beri anavatandan kopuk olan İtalyan Doğu Afrikası artık üç yönden saldırı altındaydı."
+            },
+            tags: ["med", "dip"]
+          },
+          {
+            d: "21–23",
+            h: { en: "Rebellion and pogrom in Bucharest", tr: "Bükreş’te isyan ve pogrom" },
+            x: {
+              en: "When General Ion Antonescu moved to curb his partners in power, the fascist Iron Guard — the ‘Legionnaires’ — rose in revolt in Bucharest. For three days Legionnaire squads rampaged through the Jewish districts, burning synagogues and shops and murdering some 125 Jews, several of them at the city abattoir. Antonescu crushed the rising with the army, with Hitler’s approval — Berlin wanted order in its oil supplier more than ideological kinship — and about 9,000 Legionnaires were imprisoned.",
+              tr: "General Ion Antonescu iktidar ortaklarının gücünü kırmaya kalkışınca faşist Demir Muhafızlar, yani “Lejyonerler”, Bükreş’te ayaklandı. Üç gün boyunca Lejyoner çeteleri Yahudi mahallelerinde terör estirdi; sinagogları ve dükkânları yaktı, bir kısmı şehir mezbahasında olmak üzere 125 kadar Yahudiyi katletti. Antonescu isyanı orduyla ve Hitler’in onayıyla bastırdı; Berlin, petrol tedarikçisinde ideolojik yakınlıktan çok düzen istiyordu. Yaklaşık 9.000 Lejyoner hapse atıldı."
+            },
+            tags: ["hol", "dip"]
+          },
+          {
+            d: "22",
+            h: { en: "Tobruk taken", tr: "Tobruk alınıyor" },
+            x: {
+              en: "Australian and British troops stormed Tobruk’s 50-kilometre perimeter on 21 January and took the port the next day, with some 25,000 prisoners. Its harbour, soon to be the most fought-over anchorage in North Africa, gave the Western Desert Force a supply base well inside Libya. Derna fell on 30 January as the remnants of the Italian 10th Army fell back through the green hills of the Jebel Akhdar.",
+              tr: "Avustralyalı ve İngiliz birlikleri 21 Ocak’ta Tobruk’un 50 kilometrelik savunma hattına saldırdı ve ertesi gün limanı, 25.000 kadar esirle birlikte ele geçirdi. Kısa süre sonra Kuzey Afrika’nın en çok çekişilen demir yeri olacak bu liman, Batı Çölü Kuvveti’ne Libya’nın içlerinde bir ikmal üssü kazandırdı. İtalyan 10. Ordusu’nun artıkları Cebel-i Ahdar’ın yeşil tepeleri arasından çekilirken Derne de 30 Ocak’ta düştü."
+            },
+            tags: ["med"]
+          }
+        ]
+      },
+
+      /* ───────────────────────── FEBRUARY 1941 ───────────────────────── */
+      {
+        m: 2,
+        title: { en: "Enter Rommel", tr: "Sahneye Rommel Çıkıyor" },
+        intro: {
+          en: "Italy’s army in Libya was annihilated at Beda Fomm — but Britain turned towards Greece just as the first German troops and their commander landed in Tripoli.",
+          tr: "Libya’daki İtalyan ordusu Beda Fomm’da yok edildi; ama tam da ilk Alman birlikleri ve komutanları Trablus’a ayak basarken Britanya yüzünü Yunanistan’a çevirdi."
+        },
+        events: [
+          {
+            d: "5–7",
+            h: { en: "Beda Fomm: the Italian 10th Army destroyed", tr: "Beda Fomm: İtalyan 10. Ordusu yok ediliyor" },
+            x: {
+              en: "Racing across the open desert south of the Jebel Akhdar, a small British force cut the coast road at Beda Fomm on 5 February, just ahead of the retreating Italian 10th Army. For two days Italian columns battered at the roadblock while Australian troops entered Benghazi on 6 February; on 7 February the 10th Army surrendered, and General O’Connor signalled Wavell: “Fox killed in the open.” In two months Operation Compass had taken some 130,000 prisoners, 420 tanks and 845 guns, for fewer than 2,000 British and Commonwealth casualties.",
+              tr: "Cebel-i Ahdar’ın güneyindeki açık çölü baştan başa geçen küçük bir İngiliz kuvveti, 5 Şubat’ta geri çekilen İtalyan 10. Ordusu’nun hemen önünde, Beda Fomm’da sahil yolunu kesti. İtalyan kolları iki gün boyunca bu barikata yüklenirken Avustralyalılar 6 Şubat’ta Bingazi’ye girdi; 7 Şubat’ta 10. Ordu teslim oldu ve General O’Connor, Wavell’e “Tilki açık arazide vuruldu” diye telsiz çekti. Pusula Harekâtı iki ayda 2.000’den az kayıpla 130.000 kadar esir, 420 tank ve 845 top ele geçirmişti."
+            },
+            tags: ["med"]
+          },
+          {
+            d: "8–9",
+            h: { en: "Halt at El Agheila: Greece comes first", tr: "El Agheila’da duruş: öncelik Yunanistan’ın" },
+            x: {
+              en: "British armoured cars reached El Agheila on the Gulf of Sirte, the gateway to Tripolitania — and there the advance stopped. Fearing a German move into the Balkans, London ordered Wavell to strip Cyrenaica of his best units and prepare an expeditionary force for Greece, which Britain had guaranteed in 1939. Historians still debate the choice: Tripoli might have fallen within weeks, yet within weeks Rommel was there instead.",
+              tr: "İngiliz zırhlı otomobilleri Sirte Körfezi’nde, Trablusgarp’ın kapısı sayılan El Agheila’ya ulaştı ve ilerleyiş orada durdu. Almanların Balkanlara yöneleceğinden korkan Londra, Wavell’e Sirenayka’daki en iyi birliklerini çekmesini ve 1939’da güvence verdiği Yunanistan için bir sefer kuvveti hazırlamasını emretti. Tarihçiler bu tercihi hâlâ tartışıyor: Trablus birkaç hafta içinde düşebilirdi; oysa birkaç hafta sonra oraya gelen Rommel oldu."
+            },
+            tags: ["med", "dip"]
+          },
+          {
+            d: "9",
+            h: { en: "“Give us the tools”", tr: "“Bize araçları verin”" },
+            x: {
+              en: "As Congress debated Lend-Lease, Churchill used a world broadcast to speak over the heads of the isolationists to Roosevelt and the American public: “Give us the tools, and we will finish the job.” The same morning, Force H steamed into the Gulf of Genoa and shelled the port and its shipyards, a gesture meant to show Italians that their coast was not safe. The line was rhetoric — Britain alone could not win — but it made aid, not American soldiers, the question of the hour.",
+              tr: "Kongre Lend-Lease’i tartışırken Churchill bir dünya yayınında yalnızcılara aldırmadan doğrudan Roosevelt’e ve Amerikan kamuoyuna seslendi: “Bize araçları verin, işi biz bitiririz.” Aynı sabah H Kuvveti Cenova Körfezi’ne girip limanı ve tersaneleri topa tuttu; amaç İtalyanlara kıyılarının güvende olmadığını göstermekti. Söz bir retorikti —Britanya tek başına kazanamazdı— ama günün sorusunu Amerikan askerleri değil, Amerikan yardımı hâline getirdi."
+            },
+            tags: ["dip", "sea"]
+          },
+          {
+            d: "12",
+            h: { en: "Rommel lands in Tripoli", tr: "Rommel Trablus’ta" },
+            x: {
+              en: "Lieutenant-General Erwin Rommel, the panzer commander of the 1940 French campaign, flew into Tripoli on 12 February with orders to hold Tripolitania; the first units of the 5th Light Division followed on 14 February and were rushed to the front east of Sirte. His command, soon named the Deutsches Afrikakorps, was intended as a mere blocking force. Rommel read his orders as licence to attack, and within six weeks he did.",
+              tr: "1940 Fransa seferinin panzer komutanı Korgeneral Erwin Rommel, Trablusgarp’ı tutma emriyle 12 Şubat’ta Trablus’a indi; 5. Hafif Tümen’in ilk birlikleri 14 Şubat’ta geldi ve hemen Sirte’nin doğusundaki cepheye sevk edildi. Kısa süre sonra Alman Afrika Kolordusu adını alacak bu kuvvet yalnızca bir önleme gücü olarak düşünülmüştü. Rommel ise emirlerini saldırı izni olarak okudu ve altı hafta içinde saldırdı."
+            },
+            tags: ["med"]
+          },
+          {
+            d: "12",
+            h: { en: "Penicillin’s first patient", tr: "Penisilinin ilk hastası" },
+            x: {
+              en: "In Oxford, Howard Florey’s team gave the first injection of purified penicillin to a patient: Albert Alexander, a 43-year-old policeman dying of a spreading infection. He rallied within days, but the tiny supply ran out — the team even recovered the drug from his urine — and he died in March. The failure proved the drug worked; the problem was production, and that summer Florey and Norman Heatley flew to the United States to find it.",
+              tr: "Oxford’da Howard Florey’nin ekibi saflaştırılmış penisilini ilk kez bir hastaya enjekte etti: yayılan bir enfeksiyon yüzünden ölmek üzere olan 43 yaşındaki polis memuru Albert Alexander’a. Hasta birkaç günde toparlandı, ama avuç içi kadar stok tükendi —ekip ilacı hastanın idrarından bile geri kazanmaya çalıştı— ve Alexander Mart’ta öldü. Başarısızlık ilacın işe yaradığını kanıtlamıştı; mesele üretimdi. O yaz Florey ile Norman Heatley çözümü bulmak için ABD’ye uçtu."
+            },
+            tags: ["sci"]
+          },
+          {
+            d: "17",
+            h: { en: "Türkiye and Bulgaria sign a non-aggression declaration", tr: "Türkiye ile Bulgaristan saldırmazlık beyannamesi imzalıyor" },
+            x: {
+              en: "In Ankara, Türkiye and Bulgaria signed a declaration reaffirming non-aggression between them. For Sofia, already negotiating its entry into the Axis, it removed the danger of Turkish intervention; for Ankara, determined not to be dragged into a Balkan war it could not win, it bought time. London, which had hoped Türkiye would help deter a German advance, was dismayed — German troops crossed the Danube into Bulgaria less than two weeks later.",
+              tr: "Ankara’da Türkiye ile Bulgaristan aralarındaki saldırmazlığı teyit eden bir beyanname imzaladı. Mihver’e katılmak için çoktan pazarlığa girişmiş olan Sofya için bu, Türk müdahalesi tehlikesini ortadan kaldırıyordu; kazanamayacağı bir Balkan savaşına sürüklenmemeye kararlı Ankara içinse zaman kazandırıyordu. Türkiye’nin bir Alman ilerleyişini caydırmaya yardım edeceğini uman Londra hayal kırıklığına uğradı: iki hafta geçmeden Alman birlikleri Tuna’yı aşıp Bulgaristan’a girdi."
+            },
+            tags: ["tr", "dip"]
+          },
+          {
+            d: "25–26",
+            h: { en: "The February Strike in Amsterdam", tr: "Amsterdam’da Şubat Grevi" },
+            x: {
+              en: "After German police seized 425 young Jewish men in Amsterdam’s Jewish quarter on 22–23 February, the outlawed Communist Party called a general strike. On 25 February the trams stopped, shipyards and offices emptied, and the stoppage spread to neighbouring towns — the only mass protest by non-Jews against the persecution of the Jews in occupied Europe. It was crushed within days; the hostages were sent to Buchenwald and Mauthausen, where almost all were dead within a year.",
+              tr: "Alman polisi 22–23 Şubat’ta Amsterdam’ın Yahudi mahallesinde 425 genç Yahudi erkeği yakalayınca yasadışı Komünist Parti genel grev çağrısı yaptı. 25 Şubat’ta tramvaylar durdu, tersaneler ve bürolar boşaldı, grev çevre kentlere yayıldı: işgal altındaki Avrupa’da Yahudilere yönelik zulme karşı Yahudi olmayanların yaptığı tek kitlesel protestoydu bu. Grev birkaç gün içinde ezildi; rehineler Buchenwald ve Mauthausen’e gönderildi, neredeyse hiçbiri bir yıl sonrasını göremedi."
+            },
+            tags: ["hol", "west"]
+          }
+        ]
+      }
+      /*@@MONTHS@@*/
+    ]
+  });
+})();
