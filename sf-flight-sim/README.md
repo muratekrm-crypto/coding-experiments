@@ -11,6 +11,13 @@ görüntü ve his.
 
 ![Downtown](docs/screenshots/downtown.jpg)
 
+| | |
+|---|---|
+| ![Golden Gate gün batımı](docs/screenshots/golden-gate-sunset.jpg) | ![Alcatraz](docs/screenshots/alcatraz.jpg) |
+| ![SFO 28R, A320neo](docs/screenshots/sfo-a320.jpg) | ![Gece San Francisco](docs/screenshots/night-downtown.jpg) |
+| ![Bulut gölgeleri](docs/screenshots/overview-cloud-shadows.jpg) | ![Karl the Fog](docs/screenshots/karl-the-fog.jpg) |
+| ![C172 kokpit](docs/screenshots/cockpit-c172.jpg) | ![Ana menü](docs/screenshots/menu.jpg) |
+
 ## Öne çıkanlar
 
 - **Gerçek dünya verisi** (hepsi önceden işlenmiş, çalışma anında internet gerekmez):

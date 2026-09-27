@@ -194,7 +194,7 @@ export function buildF18(def, engine) {
   const ormTex = canvasTex(tex.orm, { srgb: false, aniso });
   const cm = commonMaterials({ gear: 0xf0f1f2, hub: 0xc8ccd0 });
   const mats = {
-    paint: paintMaterial({ map, normalMap, orm: ormTex, alphaTest: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.2, normalScale: 0.55 }),  // gloss, not a mirror: stays Blue-Angels blue in backlight
+    paint: paintMaterial({ map, normalMap, orm: ormTex, alphaTest: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.35, env: 0.6, normalScale: 0.55 }),  // gloss, not a mirror: stays Blue-Angels blue in backlight
     glass: glassMaterial({ color: 0x2c2a1c, opacity: 0.16, env: 1.5 }),
     tub: new THREE.MeshStandardMaterial({ color: 0x2b2f34, roughness: 0.8, side: THREE.BackSide, alphaMap: tex.tubAlpha, alphaTest: 0.5 }),
     ...cm,
