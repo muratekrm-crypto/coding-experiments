@@ -2124,18 +2124,43 @@
     var ga = g.globalAlpha;
     for (k = 0; k < list.length; k++) {
       f = list[k][0]; i = list[k][1];
-      r = lerp(o.w0, o.w1, Math.pow(f, 0.7)) * (0.75 + 0.5 * hash(sd * 7 + i)) / 2;
-      py = y - f * h - r * 0.3;
-      px = x + wind * h * 0.8 * Math.pow(f, 1.7) + Math.sin(tm * 0.45 + i * 1.9) * r * 0.16 + (hash(sd * 3 + i) - 0.5) * lerp(o.w0, o.w1, f) * 0.45;
+      var fp = Math.pow(f, 1.45);                                  /* dense near the source */
+      r = lerp(o.w0, o.w1, Math.pow(fp, 0.72)) * (0.85 + 0.5 * hash(sd * 7 + i)) / 2;
+      py = y - fp * h - r * 0.3;
+      px = x + wind * h * 0.8 * Math.pow(fp, 1.7) + Math.sin(tm * 0.45 + i * 1.9) * r * 0.16 + (hash(sd * 3 + i) - 0.5) * lerp(o.w0, o.w1, fp) * 0.4;
       a = A * sstep(0, 0.14, f) * (1 - sstep(0.62, 1, f));
       if (a <= 0.01) continue;
       sp = set[(i + sd) % set.length];
       g.globalAlpha = a * 0.92; g.drawImage(sp.d, px - r * 1.1, py - r, r * 2.2, r * 2);
       la = (1 - sstep(0, num(o.litH, 0.45), f)) * num(o.litA, 1);
       if (la > 0.02) { g.globalAlpha = a * la; g.drawImage(sp.l, px - r * 1.1, py - r, r * 2.2, r * 2); }
-      ta = num(o.topA, 0.35) * sstep(0.1, 0.6, f);
-      if (ta > 0.02) { g.globalAlpha = a * ta; g.drawImage(sp.t, px - r * 1.1, py - r, r * 2.2, r * 2); }
+      ta = num(o.topA, 0.35) * sstep(0.25, 0.7, f);
+      if (ta > 0.04) { g.globalAlpha = a * ta; g.drawImage(sp.t, px - r * 1.1, py - r, r * 2.2, r * 2); }
     }
+    g.globalAlpha = ga;
+  }
+
+  /* A low-resolution smoke layer: all puffs of one depth plane are drawn
+     into a small offscreen canvas each frame and blitted once (smoke is
+     soft; this keeps the pixel and draw-call cost low). Coordinates are
+     logical; the layer covers the overdrawn frame. */
+  function smokeLayerBegin(g, env, key, res) {
+    var C = store(env), k = '__sl' + key, L = C[k], s = cscale(g, env) * (res || 0.34);
+    if (!L) {
+      L = { c: mkc(FW * s, FH * s), s: s };
+      L.g = L.c.getContext('2d');
+      C[k] = L;
+    }
+    var q = L.g;
+    q.setTransform(1, 0, 0, 1, 0, 0);
+    q.clearRect(0, 0, L.c.width, L.c.height);
+    q.setTransform(L.c.width / FW, 0, 0, L.c.height / FH, -XL * L.c.width / FW, -YT * L.c.height / FH);
+    return L;
+  }
+  function smokeLayerEnd(g, L, a) {
+    var ga = g.globalAlpha;
+    if (a !== undefined) g.globalAlpha = a;
+    g.drawImage(L.c, XL, YT, FW, FH);
     g.globalAlpha = ga;
   }
 
@@ -2252,6 +2277,131 @@
   }
 
   /* ------------------------------------------------------------------
+     8b. The sea: a painted surface in perspective. Wave backs are lens
+         strokes scattered by hash (never a repeating scale pattern),
+         spacing and size grow toward the viewer, strokes drift with the
+         wind and breathe; a glitter path lies under the key light; big
+         foreground swells carry lit foam crests.
+         o: { hor, y1, P, lx (glitter x), glint 0..1, chop 0..1, wind,
+              deep, mid, hi, foam, key, seed, ice }
+     ------------------------------------------------------------------ */
+  function seaColors(P, o) {
+    return {
+      far: o.far || mix(P.hor, P.wTop, 0.55),
+      top: o.top || P.wTop,
+      deep: o.deep || P.wBot,
+      hi: o.hi || mix(P.hor, P.cloudLit, 0.35),
+      lo: o.lo || dk(P.wBot, 0.35),
+      foam: o.foam || mix('#e6eef2', P.cloudLit, 0.3),
+      key: o.key || P.key
+    };
+  }
+  function seaBase(g, env, key, o) {
+    var P = o.P, hor = o.hor, y1 = o.y1, K = seaColors(P, o);
+    return sprite(g, env, 'seab:' + key, FW, y1 - hor + 4, function (c) {
+      c.translate(-XL, -hor);
+      c.fillStyle = vgrad(c, hor, y1, [0, K.far, 0.12, mix(K.far, K.top, 0.6), 0.45, K.top, 1, K.deep]);
+      c.fillRect(XL, hor, FW, y1 - hor + 4);
+      /* horizon haze line and a fine far chop */
+      c.fillStyle = vgrad(c, hor, hor + 14, [0, rgba(P.haze, 0.6), 1, rgba(P.haze, 0)]);
+      c.fillRect(XL, hor, FW, 14);
+      var R = rng((o.seed || 1) + 5), i, z, y, x, len;
+      for (i = 0; i < 700; i++) {
+        z = Math.pow(R(), 2.2) * 0.35;
+        y = hor + 2 + z * (y1 - hor);
+        x = XL + R() * FW; len = 4 + z * 90 * (0.4 + R());
+        c.fillStyle = rgba(R() < 0.5 ? K.hi : K.lo, 0.1 + 0.2 * R());
+        c.fillRect(x, y, len, 0.6 + z * 2);
+      }
+      if (o.ice) {
+        /* floes: irregular flat plates in perspective, a lit top and a blue edge */
+        for (i = 0; i < 46; i++) {
+          z = Math.pow(R(), 1.5);
+          y = hor + 3 + z * (y1 - hor) * 0.92; x = XL + R() * FW;
+          var fw = 12 + z * 150 * (0.3 + R()), fh = fw * (0.05 + 0.09 * z), k2, pts = [], nn = 7 + Math.floor(R() * 4);
+          for (k2 = 0; k2 < nn; k2++) { var an = k2 / nn * TAU, rr2 = 0.65 + R() * 0.45; pts.push([x + Math.cos(an) * fw / 2 * rr2, y + Math.sin(an) * fh * rr2]); }
+          c.fillStyle = mix('#6f8ea3', P.haze, 0.3 * (1 - z));
+          c.beginPath(); for (k2 = 0; k2 < nn; k2++) c[k2 ? 'lineTo' : 'moveTo'](pts[k2][0], pts[k2][1] + 1.5 + z * 3); c.closePath(); c.fill();
+          c.fillStyle = mix('#e4ecf0', P.haze, 0.35 * (1 - z));
+          c.beginPath(); for (k2 = 0; k2 < nn; k2++) c[k2 ? 'lineTo' : 'moveTo'](pts[k2][0], pts[k2][1]); c.closePath(); c.fill();
+          c.fillStyle = rgba('#ffffff', 0.35); c.beginPath(); c.ellipse(x - fw * 0.1, y - fh * 0.2, fw * 0.25, fh * 0.35, 0, 0, TAU); c.fill();
+        }
+      }
+    }, 0.6);
+  }
+  function seaPaint(g, env, key, o) {
+    var P = o.P, hor = o.hor, y1 = o.y1, K = seaColors(P, o), tm = timeOf(env), tq = stepT(env), i, k, z, y, x, len, th, n;
+    var chop = num(o.chop, 0.4), wind = num(o.wind, 0.6), sd = o.seed || 1;
+    put(g, seaBase(g, env, key, o), XL, hor);
+    /* mid and near wave backs: lit tops (hi) and shadowed troughs (lo), batched */
+    var hiP = [], loP = [], glP = [], foamP = [];
+    n = lowQ(env) ? 130 : 240;
+    var gx = num(o.lx, 640), gw = num(o.glint, 0.5);
+    for (i = 0; i < n; i++) {
+      z = 0.2 + 0.8 * Math.pow(h2(sd + i, 1), 1.35);
+      y = hor + z * (y1 - hor) + Math.sin(tq * (0.9 + h2(i, 7)) + i) * z * 3 * (0.5 + chop);
+      len = (18 + z * 150) * (0.5 + h2(i, 2)) * (0.8 + 0.4 * Math.sin(tm * 0.6 + i * 1.7));
+      th = (1 + z * 7) * (0.5 + chop) * (0.6 + 0.4 * h2(i, 3));
+      x = XL - 100 + fract(h2(i, 4) + tm * wind * (0.004 + z * 0.012)) * (FW + 200);
+      var dist = Math.abs(x + len / 2 - gx) / (60 + z * 360);
+      var inGlint = gw > 0 && dist < 1 - 0.4 * h2(i, 8) && h2(i, Math.floor(tq * 6) % 5) > 0.2;
+      (inGlint ? glP : (h2(i, 5) < 0.55 ? hiP : loP)).push(x, y, len, th);
+      if (z > 0.65 && chop > 0.35 && h2(i, 6) < chop * 0.5) foamP.push(x + len * 0.3, y - th * 0.4, len * 0.4, th * 0.5);
+    }
+    seaStrokes(g, hiP, rgba(K.hi, 0.26));
+    seaStrokes(g, loP, rgba(K.lo, 0.45));
+    if (glP.length) { g.save(); g.globalCompositeOperation = 'lighter'; seaStrokes(g, glP, rgba(K.key, 0.8 * gw)); seaStrokes(g, glP, rgba(K.key, 0.35 * gw)); g.restore(); }
+    seaStrokes(g, foamP, rgba(K.foam, 0.55));
+  }
+  function seaStrokes(g, A, col) {
+    var i;
+    if (!A.length) return;
+    g.fillStyle = col; g.beginPath();
+    for (i = 0; i < A.length; i += 4) {
+      var x = A[i], y = A[i + 1], L = A[i + 2], T = A[i + 3];
+      g.moveTo(x, y); g.quadraticCurveTo(x + L * 0.5, y - T, x + L, y); g.quadraticCurveTo(x + L * 0.5, y - T * 0.25, x, y);
+    }
+    g.fill();
+  }
+  /* a foreground swell: a dark wave mass whose crest catches the light */
+  function seaSwell(g, env, o) {
+    var P = o.P, K = seaColors(P, o), tq = stepT(env), y0 = o.y, amp = num(o.amp, 26), i, x, n = 34, ph = tq * num(o.speed, 0.8) + (o.phase || 0);
+    var pts = [];
+    for (i = 0; i <= n; i++) {
+      x = XL - 40 + i * (FW + 80) / n;
+      pts.push([x, y0 - amp * (0.55 * Math.sin(x * 0.006 + ph) + 0.3 * Math.sin(x * 0.017 - ph * 1.3) + 0.15 * Math.sin(x * 0.041 + ph * 0.7))]);
+    }
+    g.beginPath(); g.moveTo(pts[0][0], YB + 20);
+    for (i = 0; i <= n; i++) g.lineTo(pts[i][0], pts[i][1]);
+    g.lineTo(pts[n][0], YB + 20); g.closePath();
+    g.fillStyle = vgrad(g, y0 - amp, YB, [0, mix(K.top, K.hi, 0.25), 0.25, K.top, 1, K.lo]);
+    g.fill();
+    /* crest: light through the lip of the wave, foam flecks */
+    g.strokeStyle = rgba(mix(K.hi, K.key, 0.3), 0.55); g.lineWidth = 2;
+    g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (i = 1; i <= n; i++) g.lineTo(pts[i][0], pts[i][1]); g.stroke();
+    g.fillStyle = rgba(K.foam, 0.6);
+    for (i = 1; i < n; i++) {
+      if (pts[i][1] < pts[i - 1][1] && pts[i][1] < pts[i + 1][1] && h2(i, Math.floor(tq * 4)) < 0.8) {
+        g.beginPath(); g.ellipse(pts[i][0], pts[i][1] + 2, 16 + h2(i, 2) * 20, 3, 0, 0, TAU); g.fill();
+      }
+    }
+  }
+  /* a white V of broken water at a bow, and the wake behind */
+  function bowWave(g, x, y, len, face, speed, col, tq) {
+    var i, a = clamp(speed, 0, 1);
+    if (a <= 0) return;
+    g.fillStyle = rgba(col, 0.6 * a);
+    g.beginPath();
+    g.moveTo(x + face * len * 0.5, y); g.quadraticCurveTo(x + face * len * 0.56, y - 5 * a, x + face * len * 0.62, y + 1);
+    g.lineTo(x + face * len * 0.3, y + 5); g.closePath(); g.fill();
+    for (i = 0; i < 6; i++) {
+      var wx = x - face * (len * 0.45 + i * len * 0.18), ww = len * 0.22 * (1 + i * 0.25);
+      g.fillStyle = rgba(col, 0.4 * a * (1 - i / 6));
+      g.beginPath(); g.ellipse(wx, y + 2 + i * 0.6, ww / 2, 1.6 + i * 0.4 + Math.sin(tq * 3 + i) * 0.4, 0, 0, TAU); g.fill();
+    }
+  }
+
+  /* ------------------------------------------------------------------
      9. Shared scene pieces: lights for planes, nation by landmark
      ------------------------------------------------------------------ */
   var LM_NATION = { eiffel: 'fr', bigben: 'uk', stpauls: 'uk', kremlin: 'su', brandenburg: 'de', reichstag: 'de', liberty: 'us',
@@ -2335,10 +2485,10 @@
     /* smoke columns: one behind the landmark (a bright backdrop), others flanking */
     pl.smokes = [];
     if (burn) {
-      if (lm && lm !== 'fuji') pl.smokes.push({ x: pl.lmX + (R() - 0.5) * 60, y: pl.baseLm - 10, back: 1, w0: 120, w1: 520, h: 520, n: 22, s: sd + 101 });
+      if (lm && lm !== 'fuji') pl.smokes.push({ x: pl.lmX + (R() - 0.5) * 60, y: pl.baseLm - 10, back: 1, w0: 120, w1: 480, h: 520, n: 16, s: sd + 101 });
       for (i = 0; i < Math.min(pl.fires.length, [0, 2, 4, 5][burn]); i++) {
         var fi = pl.fires[i], bk = i % 2 === 0 || i > 3 ? 1 : 0;
-        pl.smokes.push({ x: fi.x, y: fi.y - 26 - fi.h * 1.4, back: bk, w0: 44 + fi.w * 0.35, w1: (bk ? 220 : 150) + R() * 140, h: 360 + R() * 160, n: 15 + burn * 2, s: sd + 211 + i * 7 });
+        pl.smokes.push({ x: fi.x, y: fi.y - 26 - fi.h * 1.4, back: bk, w0: 44 + fi.w * 0.35, w1: (bk ? 220 : 150) + R() * 120, h: 360 + R() * 160, n: 11 + burn, s: sd + 211 + i * 7 });
       }
     }
     pl.wind = burn ? (R() < 0.5 ? 0.35 : -0.35) : 0.1;
@@ -2380,6 +2530,12 @@
       var L = planeL(P, pl.lx, pl.ly, { body: ny ? mix(P.mid2, P.far, 0.5) : mix(P.far, P.haze, hz), lit: mix(mix(P.far, P.lit, 0.5), P.haze, hz * 0.6), rim: mix(P.rim, P.haze, 0.3),
         rimW: 1, sideA: 0.3, lights: pl.lights === 2 || ny ? pl.lights : 0, glint: 0, upC: P.glow, upA: burn ? 0.35 : 0.12, topA: 0.1, snow: pl.snowy });
       paintPlane(c, bl, L);
+      if (burn) {
+        for (var fi2 = 0; fi2 < pl.fires.length; fi2++) {
+          var F2 = pl.fires[fi2];
+          ellGlow(c, F2.x, pl.baseFar, F2.w * 2.4, Math.min(120, pl.baseFar - lay.farTop - 10), [0, rgba(P.glow, 0.34 + burn * 0.06), 0.5, rgba(P.glow, 0.12), 1, rgba(P.glow, 0)]);
+        }
+      }
       c.fillStyle = vgrad(c, pl.baseFar - 60, pl.baseFar + 4, [0, rgba(P.haze, 0), 1, rgba(P.haze, 0.8)]);
       c.fillRect(XL - 60, pl.baseFar - 60, FW + 120, 64);
       c.fillStyle = mix(P.haze, P.far, 0.3); c.fillRect(XL - 60, pl.baseFar + 3, FW + 120, 60);
@@ -2473,23 +2629,29 @@
     var LLib = libLight(env, 'city', P, { x: pl.lx, y: burn ? 0.6 : pl.ly, key: burn ? P.key : (pl.night ? P.rim : P.key), back: burn ? P.glow : P.rim, k: burn ? 0.55 : 0.45 });
 
     /* 1 sky */
+    pf(g, null);
     g.save(); plx(g, cam, 0.03); drawSkyLayer(g, lay.sky); g.restore();
+    pf(g, 'sky');
     /* 2 fireworks, far in the sky */
     pl.bursts = [];
     if (pl.fireworks) { g.save(); plx(g, cam, 0.1); fireworks(g, env, lowQ(env) ? 7 : 13, 120, 1160, 60, 240, pl.bursts); g.restore(); }
     /* 3 cloud deck / smoke ceiling */
     drawDeck(g, cam, lay.deck, tm);
+    pf(g, 'deck');
     /* 4 searchlights, planes, flak */
     g.save(); plx(g, cam, 0.2);
     citySkyAction(g, env, pl, LLib, tm, tq, dur);
     g.restore();
+    pf(g, 'skyAction');
     /* 5 far skyline */
     g.save(); plx(g, cam, 0.3);
     put(g, lay.far, XL - 60, lay.farTop);
     for (i = 0; i < pl.fires.length; i++) if (i % 3 === 1) fireGlow(g, env, pl.fires[i].x * 0.9 + 60, pl.baseFar - 6, 120, P.glow, 0.25, i);
     g.restore();
+    pf(g, 'far');
     /* 6 smoke behind the landmark */
     if (burn) { g.save(); plx(g, cam, 0.42); citySmoke(g, env, pl, 1); g.restore(); }
+    pf(g, 'smokeBack');
     /* 7 the landmark */
     if (lm && lay.lmS && lm !== 'liberty') {
       g.save(); plx(g, cam, lm === 'fuji' ? 0.28 : 0.46);
@@ -2499,22 +2661,27 @@
       cityFlags(g, env, pl, p, LLib, tm);
       g.restore();
     }
+    pf(g, 'landmark');
     /* 8 mid skyline, fires behind and before it, bombs */
     g.save(); plx(g, cam, 0.56);
     cityFiresBack(g, env, pl, tq);
     if (lay.mid) put(g, lay.mid, XL - 80, lay.midTop);
     cityFires(g, env, pl, LLib, tq, tm, dur);
     g.restore();
+    pf(g, 'midFires');
     /* 9 smoke in front */
     if (burn) { g.save(); plx(g, cam, 0.62); citySmoke(g, env, pl, 0); g.restore(); }
+    pf(g, 'smokeFront');
     /* 10 foreground */
     cityForeground(g, env, pl, p, lay, cam, LLib, tm, tq);
+    pf(g, 'fg');
     /* 11 weather and embers */
     g.save(); plx(g, cam, 1.3);
     if (burn >= 2) embers(g, 640, pl.baseMid + 40, 1400, 420, { t: tq, n: burn * 20, seed: pl.sd });
     if (pl.rainy) rain(g, { t: tm, n: lowQ(env) ? 140 : 260, ang: 12, len: 26, col: pl.night ? '#9fb8cc' : '#c9d3d8', a: 0.32, seed: pl.sd });
     if (pl.snowy) snow(g, { t: tm, n: lowQ(env) ? 120 : 220, size: 2.2, wind: 0.3, col: '#eef3f7', a: 0.85, seed: pl.sd });
     g.restore();
+    pf(g, 'weather');
   };
   SC.city.mood = function (p) {
     p = p || {};
@@ -2578,14 +2745,18 @@
   }
 
   function citySmoke(g, env, pl, back) {
-    var P = pl.P, i, s, tm = timeOf(env);
+    var P = pl.P, i, s, tm = timeOf(env), any = false;
+    for (i = 0; i < pl.smokes.length; i++) if ((pl.smokes[i].back ? 1 : 0) === back) any = true;
+    if (!any) return;
     var dark = mix(P.near, '#1a1010', 0.4), lit = mix(P.key, P.glow, 0.5), top = mix(P.cloud, P.haze, 0.4);
+    var SL = smokeLayerBegin(g, env, 'city' + back, lowQ(env) ? 0.22 : 0.28), q = SL.g;
     for (i = 0; i < pl.smokes.length; i++) {
       s = pl.smokes[i];
       if ((s.back ? 1 : 0) !== back) continue;
-      smokeColumn(g, env, s.x, s.y, s.h, { w0: s.w0, w1: s.w1, wind: pl.wind * (s.back ? 0.7 : 1), time: tm, rate: 0.035, seed: s.s,
+      smokeColumn(q, env, s.x, s.y, s.h, { w0: s.w0, w1: s.w1, wind: pl.wind * (s.back ? 0.7 : 1), time: tm, rate: 0.035, seed: s.s,
         n: lowQ(env) ? Math.ceil(s.n * 0.6) : s.n, dark: dark, lit: lit, top: top, a: back ? 0.92 : 0.62, litH: 0.5, litA: pl.burn >= 2 ? 1 : 0.8, topA: 0.3 });
     }
+    smokeLayerEnd(g, SL);
   }
 
   /* flames rise from behind the mid rooftops: the buildings stand in
@@ -2597,7 +2768,7 @@
     var gsp = glowSprite(g, env, P.glow);
     for (i = 0; i < pl.fires.length; i++) {
       f = pl.fires[i];
-      glow(g, gsp, f.x, f.y - f.h * 0.8, f.w * 2.2, (0.3 + pl.burn * 0.07) * (0.85 + 0.15 * Math.sin(tq * 8 + i * 2.1)));
+      glow(g, gsp, f.x, f.y - f.h * 0.9, f.w * 1.1, (0.22 + pl.burn * 0.05) * (0.8 + 0.2 * Math.sin(tq * 8 + i * 2.1)));
     }
     g.restore();
     for (i = 0; i < pl.fires.length; i++) {
@@ -2610,9 +2781,9 @@
     if (pl.burn) {
       g.save(); g.globalCompositeOperation = 'lighter';
       var gsp = glowSprite(g, env, P.key);
-      for (i = 0; i < pl.fires.length; i += 2) {
+      for (i = 0; i < pl.fires.length; i += 3) {
         f = pl.fires[i];
-        glow(g, gsp, f.x + 30, pl.baseMid - 4, f.w * 0.9, 0.3 * (0.8 + 0.2 * Math.sin(tq * 9 + i)));
+        glow(g, gsp, f.x + 30, pl.baseMid - 4, f.w * 0.6, 0.3 * (0.8 + 0.2 * Math.sin(tq * 9 + i)));
       }
       g.restore();
       for (i = 0; i < pl.fires.length; i += 3) {
@@ -3356,22 +3527,24 @@
     g.restore();
     pf(g, 'flakBack');
     var yaw = dir > 0 ? PI - 1.05 : 1.05;
-    for (var k = 0; k < list.length; k++) {
-      var it = list[k], s = 1 / it.d, span = 600 * s, f = 0.4 + s * 0.7;
-      var bob = Math.sin(tq * 1.1 + it.i * 1.9) * 3 * s, px = it.x + Math.sin(tm * 0.17 + it.i) * 5 * s, py = it.y + bob;
-      g.save(); plx(g, cam, f);
-      if (pl.contrails) {
-        var cs = sprite(g, env, 'ctr' + it.i, FW, FH, (function (it2, s2, span2) { return function (c) {
-          c.translate(-XL, -YT);
-          var e, offs = [-0.27, -0.14, 0.14, 0.27];
+    if (pl.contrails) {
+      var cs = sprite(g, env, 'ctrails', FW, FH, function (c) {
+        c.translate(-XL, -YT);
+        for (var q = 0; q < list.length; q++) {
+          var it2 = list[q], s2 = 1 / it2.d, span2 = 600 * s2, e, offs = [-0.27, -0.14, 0.14, 0.27];
           for (e = 0; e < 4; e++) {
             var ex = it2.x - uy * offs[e] * span2 * 0.5 * dir, ey = it2.y + ux * offs[e] * span2 * 0.22;
             trail(c, ex + ux * span2 * 0.1, ey + uy * span2 * 0.1, ex + ux * 1400 * s2, ey + uy * 1400 * s2, 1 + 2 * s2, 12 + 60 * s2, 0.5, '#ffffff');
           }
-        }; })(it, s, span), 0.4);
-        put(g, cs, XL + (px - it.x), YT + (py - it.y));
-        pf(g, 'contrails');
-      }
+        }
+      }, 0.45);
+      g.save(); plx(g, cam, 0.7); put(g, cs, XL, YT); g.restore();
+    }
+    for (var k = 0; k < list.length; k++) {
+      var it = list[k], s = 1 / it.d, span = 600 * s, f = 0.4 + s * 0.7;
+      var bob = Math.sin(tq * 1.1 + it.i * 1.9) * 3 * s, px = it.x + Math.sin(tm * 0.17 + it.i) * 5 * s, py = it.y + bob;
+      g.save(); plx(g, cam, f);
+
       var falling = pl.fall && it.i === Math.min(2, n - 1);
       if (falling) airStricken(g, env, pl, px, py, span, yaw, tm, tq, dur, it.i);
       else aero(g, env, px, py, span, { kind: pl.kind, yaw: yaw + (it.i % 3 - 1) * 0.04, pitch: 0.22, roll: -0.42, light: pl.aL, t: tq });
@@ -3553,6 +3726,790 @@
       disc(g, tx, pl.hor + 150 - sp * 6, 16 * (1 - sp) + 4, rgba('#e6eef2', 0.5 * (1 - sp)));
       g.restore();
     }
+  }
+
+  /* ------------------------------------------------------------------
+     12. NAVAL — war at sea
+     p: ships, types [warship·carrier·uboat·liner·cargo·small], skyMode,
+        moon, flash, sink, sinkIdx, burnIdx, ice, little, convoy, planes
+     ------------------------------------------------------------------ */
+  AERO.sbd = { fus: [[0.44, 0.03, 0.03, 0], [0.4, 0.04, 0.036, 0], [0.3, 0.046, 0.034, 0.004], [0.1, 0.048, 0.032, 0.008], [-0.1, 0.04, 0.026, 0.008], [-0.28, 0.022, 0.014, 0.01], [-0.38, 0.008, 0.006, 0.012]],
+    wing: { x: 0.18, c0: 0.22, c1: 0.1, xt: 0.13, b: 0.5, dih: 6, y: -0.03, round: 1 }, ht: { x: -0.3, c0: 0.09, c1: 0.05, b: 0.15, y: 0.01, xt: -0.33 },
+    vt: [{ x: -0.27, c0: 0.12, c1: 0.06, h: 0.12, xt: -0.34, z: 0 }], eng: [], prop: [0.45, 0.14], can: [0.08, 0.26, 0.03], col: '#5f6d74', und: '#b8bec0', marks: 'us' };
+  AERO.val = { fus: [[0.4, 0.034, 0.034, 0], [0.36, 0.044, 0.042, 0], [0.26, 0.046, 0.036, 0.004], [0.08, 0.046, 0.032, 0.008], [-0.1, 0.038, 0.026, 0.01], [-0.28, 0.02, 0.014, 0.012], [-0.36, 0.008, 0.006, 0.014]],
+    wing: { x: 0.18, c0: 0.22, c1: 0.0, xt: 0.12, b: 0.5, dih: 6, y: -0.03, ell: 1 }, ht: { x: -0.29, c0: 0.09, c1: 0.03, b: 0.15, y: 0.01, xt: -0.32, ell: 1 },
+    vt: [{ x: -0.26, c0: 0.12, c1: 0.06, h: 0.12, xt: -0.33, z: 0 }], eng: [], prop: [0.41, 0.14], can: [0.08, 0.24, 0.028], col: '#8c8c78', und: '#b0b09c', marks: 'jp', spats: 1 };
+  AERO.val.wing.gull = [0.16, 6];
+
+  var NAV_KIND = { warship: 'battleship', battleship: 'battleship', cruiser: 'cruiser', destroyer: 'destroyer', carrier: 'carrier', uboat: 'uboat',
+                   submarine: 'uboat', liner: 'liner', cargo: 'liberty', liberty: 'liberty', merchant: 'liberty', tanker: 'tanker', small: 'small', lcvp: 'lcvp', mtb: 'mtb' };
+  function navalPlan(p, env) {
+    var C = store(env);
+    if (C.navPlan) return C.navPlan;
+    var sd = seedOf(env), R = rng(sd * 13 + 5), convoy = flag01(p.convoy, false), little = flag01(p.little, false), ice = flag01(p.ice, false);
+    var types = [], a = arr(p.types), i;
+    for (i = 0; i < a.length; i++) if (typeof a[i] === 'string') types.push(a[i]);
+    if (!types.length) types = convoy ? ['cargo', 'cargo', 'warship', 'cargo'] : (little ? ['small'] : ['warship', 'warship', 'cargo']);
+    var n = inum(p.ships, convoy ? 12 : (little ? 11 : Math.max(types.length, 3)), 1, 24);
+    var P = scheme(p, env, ice ? 'day' : 'day');
+    var night = P.night || P.mode === 'red';
+    var pl = { P: P, sd: sd, convoy: convoy, little: little, ice: ice, night: night, moon: flag01(p.moon, night && P.mode === 'night'),
+      flash: flag01(p.flash, false), hor: 292, dir: R() < 0.5 ? 1 : -1, ships: [], types: types };
+    var sink = p.sink;
+    pl.sinkIdx = inum(p.sinkIdx, 0, 0, n - 1);
+    pl.sink = sink === true ? 1 : num(sink, 0) > 0 ? 1 : 0;
+    var bi = arr(p.burnIdx), burn = {};
+    for (i = 0; i < bi.length; i++) if (typeof bi[i] === 'number') burn[bi[i]] = 1;
+    if (p.burnIdx === true) burn[0] = 1;
+    /* places at depth d: waterline y and length */
+    var hor = pl.hor, Yn = 530, Ln = 760;
+    function place(d, xo) { return { y: hor + (Yn - hor) / d, len: Ln / d, x: 640 + xo / d, d: d }; }
+    var wIdx = 0;
+    for (i = 0; i < n; i++) {
+      var ty = types[i % types.length], kind = NAV_KIND[ty] || 'destroyer', q;
+      if (ty === 'warship') { kind = ['battleship', 'cruiser', 'destroyer', 'destroyer'][wIdx % 4]; wIdx++; }
+      if (convoy) {
+        var row = Math.floor(i / 3), colI = i % 3;
+        q = place(2.2 + row * 1.6 + R() * 0.3, (colI - 1) * 880 + (R() - 0.5) * 120 - pl.dir * 200);
+        if (i % 5 === 4) kind = 'destroyer';
+        else if (ty === 'warship' && kind !== 'destroyer') kind = 'liberty';
+      } else if (little) {
+        q = place(1.25 + i * 0.55 + R() * 0.4, (R() - 0.5) * 1500);
+        kind = i % 4 === 3 ? 'destroyer' : 'small';
+      } else {
+        q = i === 0 ? place(1.7 + R() * 0.3, pl.dir * -260) : place(2.6 + (i - 1) * 1.4 + R() * 0.8, (R() - 0.5) * 1400);
+      }
+      if (kind === 'uboat' && i === 0) q = place(1.35, pl.dir * -240);
+      if (kind === 'small' || kind === 'mtb' || kind === 'lcvp') q.len *= kind === 'small' ? 0.32 : 0.25;
+      else if (kind === 'destroyer') q.len *= 0.62;
+      else if (kind === 'cruiser') q.len *= 0.8;
+      else if (kind === 'uboat') q.len *= 0.55;
+      q.kind = kind; q.i = i; q.face = little ? -pl.dir : pl.dir; q.burn = !!burn[i]; q.speed = kind === 'uboat' ? 0.3 : 0.5;
+      pl.ships.push(q);
+    }
+    pl.ships.sort(function (s1, s2) { return s2.d - s1.d; });
+    var pk = typeof p.planes === 'string' ? p.planes : '';
+    pl.nPlanes = pk ? 3 : inum(p.planes, 0, 0, 8);
+    if (p.planes === true) pl.nPlanes = 3;
+    pl.planeKind = AERO[pk] ? pk : (types.indexOf('carrier') >= 0 ? 'sbd' : (types.indexOf('uboat') >= 0 ? 'swordfish' : 'ju87'));
+    pl.lx = pl.moon ? 0.2 : (P.mode === 'dawn' || P.mode === 'dusk' ? 0.8 * pl.dir : -0.5);
+    pl.ly = pl.moon ? -0.9 : (P.mode === 'dawn' || P.mode === 'dusk' ? -0.35 : -0.85);
+    pl.lightX = pl.moon ? 640 + pl.dir * 260 : (P.mode === 'dawn' || P.mode === 'dusk' ? (pl.lx > 0 ? 1050 : 230) : 420);
+    pl.aL = { lx: pl.lx, ly: pl.ly, key: P.key, dark: P.near, amb: P.mid, rim: lt(P.rim, 0.2), id: 'n' + P.mode };
+    C.navPlan = pl;
+    return pl;
+  }
+
+  SC.naval = function (g, t, p, env) {
+    p = p || {};
+    var pl = navalPlan(p, env), P = pl.P, cam = camOf(g), tm = timeOf(env), tq = stepT(env), dur = durOf(env), C = store(env), i, s;
+    var LLib = libLight(env, 'naval', P, { x: pl.lx, y: pl.ly, k: pl.night ? 0.22 : 0.45, key: pl.moon ? mix(P.moon, P.rim, 0.4) : P.key, back: P.rim, bk: 0.55, dark: pl.night ? '#04060b' : undefined });
+    if (!C.navSky) {
+      var gl = [];
+      if (pl.moon) gl.push({ x: pl.lightX, y: 110, rx: 520, ry: 300, c: P.rim, a: 0.16 });
+      if (P.mode === 'dawn' || P.mode === 'dusk') gl.push({ x: pl.lightX, y: pl.hor, rx: 760, ry: 200, c: P.glow, a: 0.6 });
+      if (pl.ice) gl.push({ x: pl.lightX + 300, y: pl.hor + 4, rx: 900, ry: 120, c: '#f0b08a', a: 0.35 });
+      if (!pl.night && P.mode === 'day') gl.push({ x: pl.lightX, y: 80, rx: 700, ry: 300, c: P.glow, a: 0.3 });
+      C.navSky = skyLayer(g, env, P, { hor: pl.hor + 10, seed: pl.sd, stars: pl.night ? 0.9 : 0, glows: gl, key: 'nav',
+        moon: pl.moon ? { x: pl.lightX, y: 104, r: 20 } : null });
+      C.navDeck = cloudDeck(g, env, 'nav', P, { mode: P.mode, lx: pl.lx, ly: pl.ly, y0: 20, y1: 250, seed: pl.sd, dense: pl.ice ? 0.8 : 0.55, storm: pl.ice, glowX: pl.lightX });
+    }
+    pf(g, null);
+    g.save(); plx(g, cam, 0.03); drawSkyLayer(g, C.navSky); g.restore();
+    drawDeck(g, cam, C.navDeck, tm);
+    /* Dunkirk: the burning shore on the horizon under its pall of smoke */
+    if (pl.little) navalShore(g, env, pl, cam, tm, tq);
+    /* star shells hang over a night action */
+    if (pl.flash && pl.night) {
+      g.save(); plx(g, cam, 0.15);
+      for (i = 0; i < 3; i++) {
+        var sx = 300 + i * 330 + Math.sin(i * 2) * 60, sy = 90 + fract(tm * 0.02 + i * 0.3) * 60;
+        lglow(g, sx, sy, 90, '#fff1c8', 0.35); disc(g, sx, sy, 2.4, '#fffbe8');
+      }
+      g.restore();
+    }
+    pf(g, 'sky');
+    /* the sea */
+    g.save(); plx(g, cam, 0.5);
+    seaPaint(g, env, 'nav', { hor: pl.hor, y1: YB + 30, P: P, lx: pl.lightX, glint: pl.moon ? 0.8 : (P.mode === 'dawn' || P.mode === 'dusk' ? 0.9 : 0.35),
+      chop: pl.ice ? 0.75 : 0.45, wind: pl.dir * 0.7, seed: pl.sd, ice: pl.ice, key: pl.moon ? P.moon : P.key });
+    g.restore();
+    if (pl.ice || P.mode === 'day') { g.save(); plx(g, cam, 0.3); fog(g, pl.hor + 6, 40, { t: tm, col: P.haze, a: pl.ice ? 0.5 : 0.3, seed: pl.sd }); g.restore(); }
+    pf(g, 'sea');
+    /* ships, far to near */
+    for (i = 0; i < pl.ships.length; i++) navalShip(g, env, pl, pl.ships[i], cam, LLib, tm, tq, dur);
+    pf(g, 'ships');
+    /* aircraft attacking */
+    if (pl.nPlanes) navalPlanes(g, env, pl, cam, tm, tq, dur);
+    /* the foreground swell */
+    g.save(); plx(g, cam, 1.35);
+    seaSwell(g, env, { P: P, y: YB - 4, amp: pl.ice ? 30 : 22, speed: 0.7, key: pl.moon ? P.moon : P.key });
+    if (pl.ice) snow(g, { t: tm, n: lowQ(env) ? 100 : 200, size: 2, wind: 0.6, col: '#eef3f7', a: 0.8, seed: pl.sd });
+    g.restore();
+    pf(g, 'fg');
+  };
+  SC.naval.mood = function (p) {
+    p = p || {};
+    if (p.skyMode) { var m = skyMood(p, 'day'); return m === 'day' ? (p.ice ? 'snow' : 'sea') : m; }
+    if (p.ice) return 'snow';
+    return 'sea';
+  };
+
+  function navalShore(g, env, pl, cam, tm, tq) {
+    var P = pl.P, C = store(env);
+    g.save(); plx(g, cam, 0.12);
+    if (!C.navShore) C.navShore = sprite(g, env, 'navShore', FW, 60, function (c) {
+      c.translate(-XL, -(pl.hor - 40));
+      var R = rng(pl.sd + 3), x;
+      c.fillStyle = mix(P.far, P.haze, 0.3);
+      c.beginPath(); c.moveTo(XL, pl.hor + 2);
+      for (x = XL; x <= XR; x += 20) c.lineTo(x, pl.hor - 4 - R() * 6 - (Math.abs(x - 800) < 300 ? 8 + R() * 10 : 0));
+      c.lineTo(XR, pl.hor + 2); c.closePath(); c.fill();
+    }, 0.6);
+    put(g, C.navShore, XL, pl.hor - 40);
+    fireGlow(g, env, 800, pl.hor - 6, 180, '#ff8a3d', 0.35, 1);
+    var SL = smokeLayerBegin(g, env, 'navpall', 0.26);
+    smokeColumn(SL.g, env, 760, pl.hor - 8, 330, { w0: 70, w1: 520, wind: -0.9, time: tm, rate: 0.03, seed: pl.sd + 9, n: 16,
+      dark: '#171414', lit: '#ff8a3d', top: mix(P.cloud, P.haze, 0.3), a: 0.95, litH: 0.18, topA: 0.25 });
+    smokeColumn(SL.g, env, 900, pl.hor - 8, 280, { w0: 50, w1: 380, wind: -1, time: tm + 7, rate: 0.03, seed: pl.sd + 19, n: 12,
+      dark: '#1b1716', lit: '#ff8a3d', top: mix(P.cloud, P.haze, 0.3), a: 0.9, litH: 0.18, topA: 0.25 });
+    smokeLayerEnd(g, SL);
+    g.restore();
+  }
+
+  function navalShip(g, env, pl, s, cam, LLib, tm, tq, dur) {
+    var P = pl.P, f = 0.3 + 0.9 / s.d, haze = clamp((s.d - 1.5) / 9, 0, 0.75), L = s.d > 2.2 ? hazedL(env, 'nh' + Math.round(haze * 10), LLib, haze) : LLib;
+    var sinkF = (pl.sink && s.i === pl.sinkIdx) ? clamp((tq / dur - 0.08) / 0.85, 0, 1) : 0;
+    var bob = Math.sin(tq * 1.1 + s.i) * 1.2 / s.d;
+    g.save(); plx(g, cam, f);
+    var x = s.x + s.face * tm * (s.kind === 'small' ? 7 : 3) / s.d, y = s.y + bob;
+    /* reflection of fire / lights in the water under the ship */
+    if (s.burn) {
+      g.save(); g.globalCompositeOperation = 'lighter';
+      var gs = glowSprite(g, env, '#ff8a3d');
+      glow(g, gs, x, y - s.len * 0.05, s.len * 0.55, 0.35 * (0.85 + 0.15 * Math.sin(tq * 7 + s.i)));
+      g.restore();
+      var k;
+      for (k = 0; k < 8; k++) {
+        var ry = y + 4 + k * 5, rw = s.len * (0.18 + h2(k, Math.floor(tq * 6)) * 0.2);
+        g.fillStyle = rgba('#ffb060', 0.28 * (1 - k / 8)); g.fillRect(x - rw / 2 + Math.sin(k + tq * 3) * 4, ry, rw, 1.6);
+      }
+    }
+    ship(g, x, y, s.len, { kind: s.kind, face: s.face, light: L, t: tq, wake: sinkF > 0 ? 0 : s.speed, sink: sinkF, burn: 0,
+      smoke: 0, fire: pl.flash && (s.kind === 'battleship' || s.kind === 'cruiser') ? navalGunFire(tm, s.i) : 0, lights: 0, reflect: !pl.ice && P.mode !== 'day' });
+    if (s.burn) {
+      var fk, deck = s.kind === 'carrier' ? 0.075 : (s.kind === 'uboat' ? 0.03 : 0.055);
+      for (fk = 0; fk < 3; fk++) fire(g, x + (fk - 1) * s.len * 0.22 + s.face * s.len * 0.05, y - s.len * deck + sinkF * 8, s.len * (0.14 - fk * 0.02), s.len * (0.1 + (fk % 2) * 0.05), { t: tq, seed: s.i * 7 + fk, i: 0.85, glow: false });
+    }
+    if (s.kind !== 'small' && s.kind !== 'uboat' && sinkF === 0 && s.d < 3.5) bowWave(g, x, y, s.len, s.face, s.speed, mix('#e6eef2', P.cloudLit, 0.3), tq);
+    /* smoke from a burning ship: a heavy leaning column lit from below */
+    if (s.burn || sinkF > 0.1) {
+      var SL = smokeLayerBegin(g, env, 'nav' + s.i, 0.3);
+      smokeColumn(SL.g, env, x + s.face * s.len * 0.05, y - s.len * 0.08, s.len * 1.1 + 120, { w0: s.len * 0.12, w1: s.len * 0.7 + 60, wind: -pl.dir * 0.7, time: tm, rate: 0.045,
+        seed: pl.sd + s.i * 3, n: 15, dark: mix(P.near, '#221c1a', 0.4), lit: '#ff9a4a', top: mix(P.cloud, P.haze, 0.35), a: 0.88, litH: 0.3, topA: 0.3 });
+      smokeLayerEnd(g, SL);
+    }
+    /* broadside: flashes light the scene, gun smoke drifts */
+    if (pl.flash && (s.kind === 'battleship' || s.kind === 'cruiser')) {
+      var ff = navalGunFire(tm, s.i);
+      if (ff > 0) {
+        g.save(); g.globalCompositeOperation = 'lighter';
+        glow(g, glowSprite(g, env, '#ffe2a8'), x + s.face * s.len * 0.15, y - s.len * 0.06, s.len * 0.9, ff * 0.45);
+        g.restore();
+      }
+    }
+    if (sinkF > 0) {
+      g.fillStyle = rgba('#e6eef2', 0.35 * (1 - sinkF * 0.5));
+      g.beginPath(); g.ellipse(x, y + 2, s.len * 0.45, 3 + sinkF * 4, 0, 0, TAU); g.fill();
+      var lb;
+      for (lb = 0; lb < 2; lb++) ship(g, x + (lb ? 1 : -1) * s.len * (0.6 + sinkF * 0.2), y + 10 + lb * 6, s.len * 0.12, { kind: 'small', face: lb ? 1 : -1, light: L, t: tq, wake: 0.1 });
+    }
+    g.restore();
+  }
+  function navalGunFire(tm, i) {
+    var c = fract(tm / 2.3 + i * 0.37);
+    return c < 0.08 ? 1 - c / 0.08 : 0;
+  }
+
+  function navalPlanes(g, env, pl, cam, tm, tq, dur) {
+    var n = pl.nPlanes, i, dir = pl.dir, f = tq / dur;
+    for (i = 0; i < n; i++) {
+      var ph = fract(f * 0.8 + i / n), s = 0.5 + 0.5 * h2(i, 3);
+      var x = 640 + dir * (-560 + ph * 1120) + (h2(i, 1) - 0.5) * 200, y = 60 + ph * 200 + h2(i, 2) * 60;
+      g.save(); plx(g, cam, 0.7 + s * 0.4);
+      aero(g, env, x, y, 150 * s + 60, { kind: pl.planeKind, yaw: dir > 0 ? 0.35 : PI - 0.35, pitch: pl.planeKind === 'swordfish' ? -0.05 : -0.55 - ph * 0.3, roll: dir * 0.2, light: pl.aL, t: tq, dynamic: 1 });
+      g.restore();
+    }
+    /* anti-aircraft fire rising from the ships */
+    g.save(); plx(g, cam, 0.5);
+    var k, hs = pl.ships[pl.ships.length - 1];
+    for (k = 0; k < 4; k++) tracers(g, hs.x + (k - 2) * 40, hs.y - 20, 640 + dir * (-300 + k * 200), 80 + k * 30, { t: tm + k * 0.3, n: 5, col: '#ffc860', speed: 1.3, w: 1.3 });
+    events(8, dur, 1.5, pl.sd + 31, tm, function (j, age) { flak(g, 300 + h2(j, 1) * 700, 60 + h2(j, 2) * 180, 14 + h2(j, 3) * 10, { age: age, seed: j }); });
+    g.restore();
+  }
+
+  /* ------------------------------------------------------------------
+     13. LANDING — amphibious assault
+     p: night, craft, cliff, jungle, tracers, smoke, beach sand·shingle·
+        volcanic, obstacles
+     A local LCVP painter (3-D, seen from astern and above): the bow ramp
+     stands taller than the sides, the troop well holds rows of helmets
+     rim-lit by the key light, the coxswain stands at his shield aft.
+     ------------------------------------------------------------------ */
+  function lcvp(g, env, x, y, len, o) {
+    var yaw = num(o.yaw, 1.3), pitch = num(o.pitch, 0.3), M = aeroM(yaw, pitch, num(o.roll, 0)), persp = num(o.persp, 0.5);
+    var L = o.light, P = o.P, tq = num(o.t, 0), i, j;
+    var bob = Math.sin(tq * 2.2 + (o.phase || 0)) * 0.01, pitchBob = Math.sin(tq * 1.7 + (o.phase || 0)) * 0.012;
+    function prj(a, b, c) { var v = mv(M, a, b + a * pitchBob + bob, c), k = 1 / (1 - v[2] * persp); return [x + v[0] * len * k, y - v[1] * len * k, v[2], k]; }
+    function quad(pts, col) { g.beginPath(); for (var q = 0; q < pts.length; q++) g[q ? 'lineTo' : 'moveTo'](pts[q][0], pts[q][1]); g.closePath(); g.fillStyle = col; g.fill(); }
+    var hull = o.col || '#5a616a', dark = L.dark || '#101418', key = L.key || '#ffd9a0', rim = L.rim || '#f5b27a', foam = mix('#e8eef0', key, 0.12);
+    var shade = mix(mix(dark, hull, 0.5), L.amb || '#2a2438', 0.18), litc = mix(hull, key, 0.35), inner = mix(dark, hull, 0.32);
+    var B = 0.155, X0 = -0.5, X1 = 0.4, XR = 0.47;
+    function hs(xx) { return 0.1 + (xx - X0) * 0.03; }                 /* gunwale rises toward the bow */
+    var side = mv(M, 0, 0, 1)[2] >= 0 ? 1 : -1;
+    /* wake: two foam lines spreading astern, a churned centre */
+    var k;
+    g.lineCap = 'round';
+    for (k = -1; k <= 1; k += 2) {
+      var sg;
+      for (sg = 0; sg < 4; sg++) {
+        var wA = prj(X0 - sg * 0.1, 0, k * B * (1 + sg * 0.35)), wB = prj(X0 - (sg + 1) * 0.1, 0, k * B * (1 + (sg + 1) * 0.35));
+        g.strokeStyle = rgba(foam, 0.5 * (1 - sg / 4)); g.lineWidth = Math.max(1, len * 0.014 * (1 - sg * 0.15) * wA[3]);
+        g.beginPath(); g.moveTo(wA[0], wA[1]); g.lineTo(wB[0], wB[1]); g.stroke();
+      }
+    }
+    for (k = 0; k < 5; k++) {
+      var cw = prj(X0 - 0.06 - k * 0.09, 0, (h2(k, Math.floor(tq * 6)) - 0.5) * 0.1);
+      g.fillStyle = rgba(foam, 0.3 * (1 - k / 5)); g.beginPath(); g.ellipse(cw[0], cw[1], len * (0.03 + k * 0.01) * cw[3], len * (0.007 + k * 0.003) * cw[3], 0, 0, TAU); g.fill();
+    }
+    /* far wall inner face, ramp inner face */
+    quad([prj(X0, 0.02, -side * B), prj(X1, 0.02, -side * B), prj(X1, hs(X1), -side * B), prj(X0, hs(X0), -side * B)], inner);
+    var rampDown = clamp(num(o.ramp, 0), 0, 1), rh = 0.19, rtx = X1 + 0.05 + rampDown * 0.15, rty = rh * (1 - rampDown * 0.9);
+    var rA = prj(X1, 0.02, -B * 0.96), rB = prj(X1, 0.02, B * 0.96), rC = prj(rtx, rty, B * 0.92), rD = prj(rtx, rty, -B * 0.92);
+    quad([rA, rB, rC, rD], mix(inner, hull, 0.3));
+    g.strokeStyle = rgba('#000000', 0.22); g.lineWidth = Math.max(0.6, len * 0.003); g.beginPath();
+    for (i = 1; i < 5; i++) { var h1 = prj(X1 + (rtx - X1) * i / 5, rty * i / 5 + 0.02 * (1 - i / 5), -B * 0.93), h2p = prj(X1 + (rtx - X1) * i / 5, rty * i / 5 + 0.02 * (1 - i / 5), B * 0.93); g.moveTo(h1[0], h1[1]); g.lineTo(h2p[0], h2p[1]); }
+    g.stroke();
+    /* the troop well */
+    quad([prj(X0 + 0.1, 0.06, -B), prj(X1, 0.06, -B), prj(X1, 0.06, B), prj(X0 + 0.1, 0.06, B)], mix(dark, inner, 0.35));
+    if (o.men !== false) {
+      var rows = 8, cols = 3;
+      for (i = rows - 1; i >= 0; i--) {
+        for (j = 0; j < cols; j++) {
+          var hx = X0 + 0.16 + i * 0.09 + (h2(i, j) - 0.5) * 0.02, hz = (j - 1) * 0.088 + (h2(j, i) - 0.5) * 0.018, hy = hs(hx) + 0.014 + h2(i * 3, j) * 0.012;
+          var sway = Math.sin(tq * 2.2 + i * 0.7 + j) * 0.003;
+          var c0 = prj(hx, hy + sway, hz), cS = prj(hx - 0.01, hy - 0.035, hz);
+          var hr = len * 0.021 * c0[3];
+          g.fillStyle = mix(dark, '#3d4032', 0.35);
+          g.beginPath(); g.ellipse(cS[0], cS[1], hr * 1.5, hr * 1.1, 0, 0, TAU); g.fill();
+          g.fillStyle = rim;
+          g.beginPath(); g.ellipse(c0[0] + num(L.lx, -0.5) * hr * 0.16, c0[1] + num(L.ly, -0.6) * hr * 0.16, hr * 1.04, hr * 0.8, 0, PI, TAU); g.fill();
+          g.fillStyle = mix(shade, '#4a4e38', 0.45);
+          g.beginPath(); g.ellipse(c0[0], c0[1], hr, hr * 0.76, 0, PI, TAU); g.fill();
+          g.fillStyle = mix(litc, '#6a6c4c', 0.35);
+          g.beginPath(); g.ellipse(c0[0] + num(L.lx, -0.5) * hr * 0.32, c0[1] - hr * 0.28, hr * 0.5, hr * 0.32, 0, 0, TAU); g.fill();
+          g.fillStyle = mix(dark, '#2a2c22', 0.3); g.fillRect(c0[0] - hr * 1.12, c0[1] - hr * 0.05, hr * 2.24, Math.max(0.8, hr * 0.14));
+          if ((i * 3 + j) % 5 === 2) { var rm = prj(hx + 0.012, hy + 0.08, hz + 0.018); g.strokeStyle = mix(dark, '#3a3428', 0.4); g.lineWidth = Math.max(0.7, hr * 0.14); g.beginPath(); g.moveTo(c0[0] + hr * 0.5, c0[1]); g.lineTo(rm[0], rm[1]); g.stroke(); }
+        }
+      }
+    }
+    /* aft: the coxswain at his shield, two gunners at the rear mounts */
+    var ch = prj(X0 + 0.06, hs(X0) + 0.075, 0), chr = len * 0.022 * ch[3], cb = prj(X0 + 0.06, hs(X0) + 0.02, 0);
+    g.fillStyle = mix(dark, '#3d4032', 0.4); g.beginPath(); g.ellipse(cb[0], cb[1], chr * 1.4, chr * 1.7, 0, 0, TAU); g.fill();
+    g.fillStyle = shade; g.beginPath(); g.ellipse(ch[0], ch[1], chr, chr * 0.78, 0, PI, TAU); g.fill();
+    g.fillStyle = rim; g.fillRect(ch[0] - chr, ch[1] - chr * 0.9, chr * 2, Math.max(1, chr * 0.2));
+    quad([prj(X0 + 0.1, hs(X0), -0.055), prj(X0 + 0.1, hs(X0), 0.055), prj(X0 + 0.1, hs(X0) + 0.06, 0.055), prj(X0 + 0.1, hs(X0) + 0.06, -0.055)], mix(hull, dark, 0.3));
+    for (k = -1; k <= 1; k += 2) {
+      var gb = prj(X0 + 0.04, hs(X0) + 0.03, k * B * 0.8), gt = prj(X0 + 0.14, hs(X0) + 0.075, k * B * 0.85);
+      g.strokeStyle = mix(dark, '#2a2a28', 0.2); g.lineWidth = Math.max(1, len * 0.006); g.beginPath(); g.moveTo(gb[0], gb[1]); g.lineTo(gt[0], gt[1]); g.stroke();
+    }
+    /* near wall, transom, gunwales, the ramp's top edge in the key light */
+    var nb = side * B, litSide = num(L.lx, 0) * side > 0;
+    quad([prj(X0, -0.02, nb), prj(X1, -0.02, nb), prj(XR, 0.06, nb * 0.97), prj(X1 + 0.02, hs(X1), nb), prj(X0, hs(X0), nb)], mix(shade, litc, litSide ? 0.55 : 0.18));
+    quad([prj(X0, -0.02, -B), prj(X0, -0.02, B), prj(X0, hs(X0), B), prj(X0, hs(X0), -B)], mix(shade, litc, 0.28));
+    g.strokeStyle = rim; g.lineWidth = Math.max(1, len * 0.005);
+    var ga = prj(X0, hs(X0), -nb), gb2 = prj(X0, hs(X0), nb), gc = prj(X1, hs(X1), nb);
+    g.beginPath(); g.moveTo(ga[0], ga[1]); g.lineTo(gb2[0], gb2[1]); g.lineTo(gc[0], gc[1]); g.stroke();
+    g.beginPath(); g.moveTo(rD[0], rD[1]); g.lineTo(rC[0], rC[1]); g.stroke();
+    /* the bow throws spray, on twos */
+    var sp = prj(XR, 0.03, side * B * 0.9), f2 = Math.floor(tq * 12) % 3, sc = len * 0.1 * (0.8 + 0.2 * f2) * sp[3];
+    g.fillStyle = rgba(foam, 0.6);
+    g.beginPath(); g.moveTo(sp[0], sp[1]);
+    g.quadraticCurveTo(sp[0] + side * sc * 0.5, sp[1] - sc * 1.2, sp[0] + side * sc * 1.3, sp[1] - sc * 0.6);
+    g.quadraticCurveTo(sp[0] + side * sc * 0.7, sp[1] - sc * 0.25, sp[0] + side * sc * 1.1, sp[1] + sc * 0.15);
+    g.closePath(); g.fill();
+    for (i = 0; i < 7; i++) disc(g, sp[0] + side * sc * (0.3 + h2(i, f2) * 1.3), sp[1] - sc * (0.2 + h2(f2, i) * 1.1), Math.max(0.8, sc * 0.03 + h2(i, 9) * sc * 0.04), rgba(foam, 0.7));
+    var wl1 = prj(X0, 0, nb), wl2 = prj(XR, 0.02, nb);
+    g.strokeStyle = rgba(foam, 0.5); g.lineWidth = Math.max(1, len * 0.007);
+    g.beginPath(); g.moveTo(wl1[0], wl1[1]); g.lineTo(wl2[0], wl2[1]); g.stroke();
+  }
+
+  function landingPlan(p, env) {
+    var C = store(env);
+    if (C.landPlan) return C.landPlan;
+    var night = flag01(p.night, false), sd = seedOf(env), R = rng(sd * 17 + 3);
+    var P = scheme(p, env, night ? 'night' : 'dawn');
+    if (!night && P.mode === 'dawn' && !p.skyMode) mapPal(P, function (c, k) { return (k === 'key' || k === 'glow') ? c : mix(desat(c, 0.35), '#6d7f86', 0.22); });
+    var beach = str(p.beach, 'sand');
+    if (beach !== 'shingle' && beach !== 'volcanic') beach = 'sand';
+    var pl = { P: P, sd: sd, night: night || P.night, beach: beach, cliff: flag01(p.cliff, false), jungle: flag01(p.jungle, false),
+      tracers: flag01(p.tracers, true), smoke: flag01(p.smoke, true), obstacles: flag01(p.obstacles, beach === 'sand' && !flag01(p.jungle, false)),
+      nCraft: inum(p.craft, 5, 1, 12), dir: R() < 0.5 ? 1 : -1, hor: 250, beachY: 318 };
+    if (p.craft === true) pl.nCraft = 5;
+    pl.lx = pl.night ? -0.3 : 0.75 * -pl.dir; pl.ly = pl.night ? -0.8 : -0.4;
+    pl.sunX = pl.lx > 0 ? 1100 : 180;
+    pl.craftList = [];
+    var i;
+    for (i = 0; i < pl.nCraft; i++) {
+      var d = 3 + i * 1.1 + R() * 0.6;
+      pl.craftList.push({ d: d, xo: (i % 2 ? 1 : -1) * (260 + R() * 600) - pl.dir * 180, ph: R() * 6 });
+    }
+    pl.craftList.sort(function (a, b) { return b.d - a.d; });
+    C.landPlan = pl;
+    return pl;
+  }
+
+  function landingShore(g, env, pl) {
+    var P = pl.P;
+    return sprite(g, env, 'landShore', FW, pl.beachY + 40 - 60, function (c) {
+      c.translate(-XL, -60);
+      var R = rng(pl.sd + 7), x, k, by = pl.beachY, hor = pl.hor;
+      var land = pl.beach === 'volcanic' ? '#2a2624' : (pl.jungle ? '#24321f' : (pl.beach === 'shingle' ? '#6f7270' : '#4d5040'));
+      land = mix(land, P.haze, 0.35);
+      var sand = pl.beach === 'volcanic' ? '#1f1c1b' : (pl.beach === 'shingle' ? '#8a8c88' : '#b49a70');
+      sand = mix(sand, P.haze, pl.night ? 0.5 : 0.25);
+      /* the land mass: bluffs, cliffs, jungle hills or a volcano */
+      c.beginPath(); c.moveTo(XL, by);
+      if (pl.cliff || pl.beach === 'shingle') {
+        for (x = XL; x <= XR; x += 16) c.lineTo(x, by - 70 - fbm(x / 140, pl.sd, 3) * 40 - (pl.beach === 'shingle' && Math.abs(x - 640) < 260 ? -40 : 0));
+      } else if (pl.beach === 'volcanic') {
+        for (x = XL; x <= XR; x += 16) {
+          var vx = x - (pl.dir > 0 ? 180 : 1100), cone = Math.max(0, 1 - Math.abs(vx) / 260);
+          c.lineTo(x, by - 22 - fbm(x / 90, pl.sd, 2) * 10 - Math.pow(cone, 1.2) * 150);
+        }
+      } else {
+        for (x = XL; x <= XR; x += 16) c.lineTo(x, by - 34 - fbm(x / 160, pl.sd, 3) * 38 - (pl.jungle ? 30 : 0));
+      }
+      c.lineTo(XR, by); c.closePath();
+      var lg = c.createLinearGradient(0, by - 200, 0, by);
+      lg.addColorStop(0, mix(land, P.lit, 0.25)); lg.addColorStop(1, dk(land, 0.15));
+      c.fillStyle = lg; c.fill();
+      /* the lit face of the bluffs toward the key light, chalk for Dieppe */
+      c.save(); c.clip();
+      if (pl.cliff || pl.beach === 'shingle') {
+        var chalk = pl.beach === 'shingle' ? '#d8d4c6' : '#a2977f';
+        c.fillStyle = rgba(chalk, 0.5); c.fillRect(XL, by - 160, FW, 160);
+        for (k = 0; k < 90; k++) {
+          x = XL + R() * FW; var cy2 = by - 20 - R() * 110, cw2 = 10 + R() * 60, chh = 20 + R() * 70;
+          c.fillStyle = rgba(R() < 0.5 ? dk(chalk, 0.45) : lt(chalk, 0.2), 0.18 + R() * 0.2);
+          c.beginPath(); c.moveTo(x, cy2); c.lineTo(x + cw2 * 0.3, cy2 - chh); c.lineTo(x + cw2, cy2 - chh * 0.8); c.lineTo(x + cw2 * 0.8, cy2 + 4); c.closePath(); c.fill();
+        }
+        c.strokeStyle = rgba('#000000', 0.18); c.lineWidth = 1;
+        for (k = 0; k < 7; k++) { c.beginPath(); c.moveTo(XL, by - 24 - k * 16); for (x = XL; x <= XR; x += 30) c.lineTo(x, by - 24 - k * 16 + Math.sin(x * 0.013 + k) * 4); c.stroke(); }
+      }
+      c.fillStyle = vgrad(c, by - 180, by, [0, rgba(P.haze, 0.35), 1, rgba(P.haze, 0)]); c.fillRect(XL, by - 200, FW, 200);
+      if (pl.beach !== 'volcanic') {
+        c.strokeStyle = rgba(mix('#4a5a36', P.haze, 0.3), 0.5); c.lineWidth = 1;
+        for (k = 0; k < 400; k++) { x = XL + R() * FW; var gy = by - 20 - R() * 150; c.beginPath(); c.moveTo(x, gy); c.lineTo(x + (R() - 0.5) * 4, gy - 3 - R() * 5); c.stroke(); }
+      }
+      c.restore();
+      /* pillboxes and houses on the bluffs */
+      for (k = 0; k < 6; k++) {
+        x = XL + 120 + k * 250 + R() * 80;
+        var bh = by - 44 - R() * 20;
+        c.fillStyle = mix('#8c8a80', P.haze, 0.35); c.fillRect(x, bh - 8, 22, 9);
+        c.fillStyle = rgba('#000000', 0.55); c.fillRect(x + 4, bh - 5, 12, 2);
+      }
+      if (pl.jungle) {
+        for (k = 0; k < 40; k++) {
+          x = XL + R() * FW; var ty = by - 4 - R() * 10, th = 30 + R() * 40;
+          c.strokeStyle = mix('#3a3024', P.haze, 0.3); c.lineWidth = 2; c.beginPath(); c.moveTo(x, ty); c.quadraticCurveTo(x + 6, ty - th * 0.5, x + 3 + R() * 8, ty - th); c.stroke();
+          c.fillStyle = mix('#2a3a22', P.haze, 0.3);
+          for (var f = 0; f < 6; f++) { var a = -PI / 2 + (f - 2.5) * 0.55; c.beginPath(); c.ellipse(x + 5 + Math.cos(a) * 12, ty - th + Math.sin(a) * 6 + 4, 14, 3, a, 0, TAU); c.fill(); }
+        }
+      }
+      /* the beach strip */
+      c.fillStyle = vgrad(c, by - 6, by + 30, [0, sand, 1, mix(sand, P.wTop, 0.5)]);
+      c.beginPath(); c.moveTo(XL, by + 2); for (x = XL; x <= XR; x += 30) c.lineTo(x, by - 4 - R() * 3); c.lineTo(XR, by + 30); c.lineTo(XL, by + 30); c.closePath(); c.fill();
+      if (pl.beach === 'volcanic') { c.strokeStyle = rgba('#000000', 0.3); c.lineWidth = 2; for (k = 0; k < 3; k++) { c.beginPath(); c.moveTo(XL, by - 10 - k * 7); for (x = XL; x <= XR; x += 40) c.lineTo(x, by - 10 - k * 7 + Math.sin(x * 0.01 + k) * 2); c.stroke(); } }
+      /* obstacles: hedgehogs and stakes along the tide line */
+      if (pl.obstacles) {
+        c.strokeStyle = mix(P.near, '#2a2622', 0.3); c.lineCap = 'round';
+        for (k = 0; k < 34; k++) {
+          x = XL + 30 + k * FW / 34 + R() * 20; var oy = by + 6 + R() * 16, s = 5 + (oy - by) * 0.35;
+          c.lineWidth = 1.2 + s * 0.12;
+          if (k % 3) { c.beginPath(); c.moveTo(x - s, oy); c.lineTo(x + s, oy - s * 1.1); c.moveTo(x + s, oy); c.lineTo(x - s, oy - s * 1.1); c.moveTo(x, oy); c.lineTo(x, oy - s * 1.2); c.stroke(); }
+          else { c.beginPath(); c.moveTo(x, oy); c.lineTo(x + s * 0.8, oy - s * 1.8); c.stroke(); disc(c, x + s * 0.8, oy - s * 1.8, s * 0.22, mix(P.near, '#3a342c', 0.3)); }
+        }
+      }
+    }, 0.7);
+  }
+
+  SC.landing = function (g, t, p, env) {
+    p = p || {};
+    var pl = landingPlan(p, env), P = pl.P, cam = camOf(g), tm = timeOf(env), tq = stepT(env), dur = durOf(env), C = store(env), i;
+    var LLib = libLight(env, 'land', P, { x: pl.lx, y: pl.ly, k: pl.night ? 0.3 : 0.5, key: P.key, back: P.rim, bk: 0.5 });
+    var boatL = { lx: pl.lx, ly: pl.ly, key: P.key, dark: P.near, amb: P.mid, rim: pl.night ? lt(P.rim, 0.2) : lt(P.rim, 0.15) };
+    if (!C.landSky) {
+      var gl = [];
+      if (!pl.night) gl.push({ x: pl.sunX, y: pl.hor, rx: 800, ry: 220, c: P.glow, a: 0.55 });
+      C.landSky = skyLayer(g, env, P, { hor: pl.hor + 40, seed: pl.sd, stars: pl.night ? 0.8 : 0.1, glows: gl, key: 'land' });
+      C.landDeck = cloudDeck(g, env, 'land', P, { mode: P.mode, lx: pl.lx, ly: pl.ly, y0: 10, y1: 200, seed: pl.sd, dense: 0.9, glowX: pl.sunX });
+    }
+    pf(g, null);
+    g.save(); plx(g, cam, 0.03); drawSkyLayer(g, C.landSky); g.restore();
+    drawDeck(g, cam, C.landDeck, tm);
+    /* star shells over a night landing */
+    if (pl.night) {
+      g.save(); plx(g, cam, 0.12);
+      for (i = 0; i < 3; i++) { var fx = 260 + i * 380, fy = 70 + fract(tm * 0.025 + i * 0.33) * 90; lglow(g, fx, fy, 110, '#fff1c8', 0.35); disc(g, fx, fy, 2.4, '#fffbe8'); }
+      g.restore();
+    }
+    /* the shore */
+    g.save(); plx(g, cam, 0.3);
+    put(g, landingShore(g, env, pl), XL, 60);
+    landingShoreFire(g, env, pl, tm, tq, dur);
+    g.restore();
+    pf(g, 'shore');
+    /* the sea */
+    g.save(); plx(g, cam, 0.55);
+    seaPaint(g, env, 'land', { hor: pl.beachY + 14, y1: YB + 30, P: P, lx: pl.sunX, glint: pl.night ? 0.2 : 0.6, chop: 0.62, wind: pl.dir * 0.8, seed: pl.sd,
+      top: mix(P.wTop, '#3f5a52', 0.5), deep: mix(P.wBot, '#14221e', 0.45), far: mix(P.hor, '#7d8c86', 0.4), key: P.key });
+    g.restore();
+    pf(g, 'sea');
+    /* shell splashes and the wave of craft */
+    for (i = 0; i < pl.craftList.length; i++) {
+      var cr = pl.craftList[i], f = 0.5 + 0.8 / cr.d;
+      g.save(); plx(g, cam, f);
+      var hor2 = pl.beachY + 14, Yn = 600, dz = cr.d - tq / dur * 0.35;
+      var cy = hor2 + (Yn - hor2) / dz, cx = 640 + cr.xo / dz, clen = 820 / dz;
+      landingSplash(g, env, pl, cx, cy, clen, tm, i);
+      lcvp(g, env, cx, cy, clen, { yaw: pl.dir > 0 ? 1.38 : PI - 1.38, pitch: 0.16, light: boatL, P: P, t: tq, phase: cr.ph, persp: 0.4 });
+      g.restore();
+    }
+    pf(g, 'craft');
+    /* the hero craft, near, lower third */
+    g.save(); plx(g, cam, 1.3);
+    lcvp(g, env, 640 + pl.dir * 230, 520, 600, { yaw: pl.dir > 0 ? 1.36 : PI - 1.36, pitch: 0.3, light: boatL, P: P, t: tq, phase: 1, persp: 0.55 });
+    seaSwell(g, env, { P: P, y: YB + 18, amp: 20, speed: 0.9, top: mix(P.wTop, '#3f5a52', 0.35), key: P.key });
+    g.restore();
+    pf(g, 'hero');
+  };
+  SC.landing.mood = function (p) { p = p || {}; return p.night ? 'night' : 'dawn'; };
+
+  function landingShoreFire(g, env, pl, tm, tq, dur) {
+    var P = pl.P, by = pl.beachY, i;
+    /* naval shells burst on the bluffs */
+    events(3, dur, 1.8, pl.sd + 41, tm, function (j, age) {
+      var x = 160 + h2(j, 1) * 960, y = by - 40 - h2(j, 2) * 30;
+      explosion(g, x, y, 26 + h2(j, 3) * 14, { age: age, seed: j + pl.sd });
+    });
+    /* drifting bombardment smoke along the beach */
+    if (pl.smoke) {
+      var SL = smokeLayerBegin(g, env, 'landsmoke', 0.26);
+      for (i = 0; i < 4; i++) smokeColumn(SL.g, env, 180 + i * 300 + (i % 2) * 60, by - 18, 150, { w0: 60, w1: 260, wind: 1.1 * pl.dir, time: tm + i * 3, rate: 0.03, seed: pl.sd + i * 5, n: 10,
+        dark: mix('#5a5650', P.haze, 0.3), lit: mix(P.key, '#b0a090', 0.5), top: mix('#8a8680', P.haze, 0.3), a: 0.6, litH: 0.3, topA: 0.4 });
+      smokeLayerEnd(g, SL);
+    }
+    /* machine-gun fire from the bunkers */
+    if (pl.tracers) {
+      for (i = 0; i < 4; i++) {
+        var bx = 200 + i * 290 + h2(i, 5) * 60, bY = by - 44 - h2(i, 6) * 18;
+        var on = fract(tm * 0.7 + i * 0.29) < 0.55;
+        if (!on) continue;
+        muzzle(g, bx, bY, 7, { ang: 100 + i * 5, col: '#ffe0a0' });
+        tracers(g, bx, bY, 640 + (h2(i, 7) - 0.5) * 900, 480 + h2(i, 8) * 60, { t: tm, n: 6, col: '#ff9a50', speed: 1.3, w: 1.4 });
+      }
+    }
+  }
+  function landingSplash(g, env, pl, x, y, len, tm, i) {
+    var c = fract(tm / 2.9 + i * 0.41);
+    if (c > 0.35) return;
+    var a = c / 0.35, sx = x + (h2(i, 3) - 0.5) * len * 2.2, hgt = len * 0.9 * Math.sin(a * PI) + 4;
+    g.fillStyle = rgba('#e8eef0', 0.65 * (1 - a));
+    g.beginPath(); g.moveTo(sx - len * 0.08, y + 2);
+    g.quadraticCurveTo(sx - len * 0.1, y - hgt * 0.7, sx - len * 0.02, y - hgt); g.quadraticCurveTo(sx + len * 0.02, y - hgt * 1.05, sx + len * 0.05, y - hgt * 0.8);
+    g.quadraticCurveTo(sx + len * 0.12, y - hgt * 0.5, sx + len * 0.09, y + 2); g.closePath(); g.fill();
+  }
+
+  /* ------------------------------------------------------------------
+     14. SHELTER — air-raid shelters
+     p: kind tube·cellar, n, family, dust
+     ------------------------------------------------------------------ */
+  var BLANKETS = ['#7a2e28', '#3e5a3c', '#5a4a6a', '#6d5a3a', '#34465e', '#7d6a4a', '#5e2a36', '#4a5a5a'];
+  /* a sleeper under a blanket, lying along the view (lengthwise) */
+  function sleeper(g, x, y, s, col, P, L, flip, seed) {
+    var w = 120 * s, h = 26 * s, f = flip ? -1 : 1;
+    g.save(); g.translate(x, y); g.scale(f, 1);
+    g.fillStyle = rgba('#000000', 0.3); g.beginPath(); g.ellipse(0, 2 * s, w * 0.55, 6 * s, 0, 0, TAU); g.fill();
+    g.fillStyle = mix(col, P.near, 0.35);
+    g.beginPath(); g.moveTo(-w * 0.5, 0); g.bezierCurveTo(-w * 0.52, -h * 0.9, -w * 0.1, -h * 1.1, w * 0.18, -h * 0.9);
+    g.bezierCurveTo(w * 0.36, -h * 0.75, w * 0.42, -h * 0.5, w * 0.38, 0); g.closePath(); g.fill();
+    g.fillStyle = mix(col, L.key, 0.28);
+    g.beginPath(); g.moveTo(-w * 0.46, -h * 0.5); g.bezierCurveTo(-w * 0.4, -h * 1.02, -w * 0.05, -h * 1.12, w * 0.2, -h * 0.9);
+    g.bezierCurveTo(w * 0.05, -h * 0.72, -w * 0.25, -h * 0.66, -w * 0.46, -h * 0.5); g.closePath(); g.fill();
+    g.fillStyle = mix('#c8bfa8', P.near, 0.3); g.beginPath(); g.ellipse(w * 0.48, -h * 0.3, 13 * s, 8 * s, 0, 0, TAU); g.fill();
+    g.fillStyle = mix(['#2a1c14', '#4a3624', '#7a6a58', '#1c1a18'][seed % 4], P.near, 0.2);
+    g.beginPath(); g.ellipse(w * 0.43, -h * 0.5, 7 * s, 6 * s, 0, 0, TAU); g.fill();
+    g.fillStyle = rgba(L.rim, 0.8); g.fillRect(-w * 0.3, -h * 1.07, w * 0.4, Math.max(0.8, 1.2 * s));
+    g.restore();
+  }
+
+  function tubeLayer(g, env, pl) {
+    var P = pl.P;
+    return sprite(g, env, 'tube', FW, FH, function (c) {
+      c.translate(-XL, -YT);
+      var VP = pl.VP, i, z, R0 = 560, cx0 = 700, cy0 = 330, floor0 = 470, zN = 16;
+      var tile = mix('#d8cdb0', P.near, 0.55), tileDark = mix('#9a8f74', P.near, 0.7), band = mix(pl.band, P.near, 0.25);
+      c.fillStyle = mix(P.near, '#000000', 0.3); c.fillRect(XL, YT, FW, FH);
+      function ring(zz) { return { x: VP[0] + (cx0 - VP[0]) / zz, y: VP[1] + (cy0 - VP[1]) / zz, r: R0 / zz, fy: VP[1] + (floor0 - VP[1]) / zz }; }
+      /* vault segments, far to near */
+      for (z = zN; z >= 1; z -= 0.5) {
+        var A = ring(z), B2 = ring(Math.max(0.55, z - 0.5)), fog = clamp((z - 1) / 12, 0, 1);
+        var col = mix(mix(tile, tileDark, 0.4), mix(P.near, '#000000', 0.2), Math.pow(fog, 0.7));
+        c.fillStyle = col;
+        c.beginPath(); c.arc(B2.x, B2.y, B2.r, PI * 0.93, PI * 2.07); c.lineTo(A.x + A.r * Math.cos(PI * 2.07), A.y + A.r * Math.sin(PI * 2.07)); c.arc(A.x, A.y, A.r, PI * 2.07, PI * 0.93, true); c.closePath(); c.fill();
+        c.strokeStyle = rgba('#000000', 0.18 * (1 - fog)); c.lineWidth = 1.2 / Math.sqrt(z);
+        c.beginPath(); c.arc(A.x, A.y, A.r, PI * 0.93, PI * 2.07); c.stroke();
+      }
+      /* longitudinal tile courses and the coloured station band */
+      var angs = [1.02, 1.1, 1.18, 1.26, 1.5, 1.74, 1.82, 1.9, 1.98], k;
+      for (k = 0; k < angs.length; k++) {
+        var a = angs[k] * PI, n1 = ring(1), n2 = ring(zN);
+        c.strokeStyle = rgba('#000000', 0.12); c.lineWidth = 1;
+        c.beginPath(); c.moveTo(n1.x + n1.r * Math.cos(a), n1.y + n1.r * Math.sin(a)); c.lineTo(n2.x + n2.r * Math.cos(a), n2.y + n2.r * Math.sin(a)); c.stroke();
+      }
+      for (z = zN; z >= 1; z -= 0.25) {
+        var Aq = ring(z), Bq = ring(Math.max(0.55, z - 0.25)), fq = clamp((z - 1) / 12, 0, 1);
+        c.fillStyle = mix(band, mix(P.near, '#000000', 0.2), Math.pow(fq, 0.7));
+        var a0 = 0.975 * PI, a1 = 1.015 * PI;
+        c.beginPath(); c.arc(Bq.x, Bq.y, Bq.r, a0, a1); c.arc(Aq.x, Aq.y, Aq.r, a1, a0, true); c.closePath(); c.fill();
+      }
+      /* posters and roundels on the platform wall */
+      for (z = 1.5; z < 10; z += 1.4) {
+        var Pr = ring(z), pa = 1.03 * PI, px = Pr.x + Pr.r * Math.cos(pa), py = Pr.y + Pr.r * Math.sin(pa), fs = 1 / z, fp = clamp((z - 1) / 9, 0, 0.8);
+        c.fillStyle = mix(['#8a3a2a', '#2e4a6a', '#6a6a3a', '#7a5a2a'][Math.round(z * 3) % 4], P.near, 0.3 + fp * 0.5);
+        c.fillRect(px + 12 * fs, py - 150 * fs, 70 * fs, 100 * fs);
+        c.fillStyle = mix('#e8dcc0', P.near, 0.4 + fp * 0.5); c.fillRect(px + 16 * fs, py - 145 * fs, 62 * fs, 26 * fs);
+        if (Math.round(z * 10) % 3 === 0) {
+          var rx = px + 110 * fs, ry = py - 110 * fs, rr = 26 * fs;
+          c.strokeStyle = mix('#a8282a', P.near, 0.3 + fp * 0.5); c.lineWidth = 8 * fs; c.beginPath(); c.arc(rx, ry, rr, 0, TAU); c.stroke();
+          c.fillStyle = mix('#243c7a', P.near, 0.3 + fp * 0.5); c.fillRect(rx - rr * 1.5, ry - 5 * fs, rr * 3, 10 * fs);
+        }
+      }
+      /* the platform floor, its edge, and the track trench */
+      var fn = ring(1), ff = ring(zN), edgeN = 860, edgeF = VP[0] + (edgeN - VP[0]) / zN;
+      c.fillStyle = vgrad(c, ff.fy, fn.fy + 120, [0, mix(P.near, '#000000', 0.2), 1, mix('#6a5e4a', P.near, 0.5)]);
+      c.beginPath(); c.moveTo(XL, fn.fy + 110); c.lineTo(XL, fn.fy); c.lineTo(ff.x - ff.r, ff.fy); c.lineTo(edgeF, ff.fy); c.lineTo(edgeN, YB); c.lineTo(XL, YB); c.closePath(); c.fill();
+      c.strokeStyle = mix('#e8e0c8', P.near, 0.45); c.lineWidth = 3; c.beginPath(); c.moveTo(edgeN, YB); c.lineTo(edgeF, ff.fy); c.stroke();
+      c.fillStyle = mix(P.near, '#000000', 0.45);
+      c.beginPath(); c.moveTo(edgeN + 2, YB); c.lineTo(edgeF + 1, ff.fy); c.lineTo(ff.x + ff.r * 0.8, ff.fy); c.lineTo(XR, YB); c.closePath(); c.fill();
+      c.strokeStyle = rgba(P.key, 0.4); c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(1040, YB); c.lineTo(edgeF + 8, ff.fy + 2); c.moveTo(1220, YB); c.lineTo(edgeF + 16, ff.fy + 2); c.stroke();
+      /* pools of lamplight on the vault and the platform; darkness between */
+      c.globalCompositeOperation = 'lighter';
+      for (i = 0; i < pl.lamps.length; i++) {
+        var lz = pl.lamps[i], Lr = ring(lz), lx2 = Lr.x - Lr.r * 0.28, ly2 = Lr.fy - 2;
+        ellGlow(c, lx2, Lr.y - Lr.r * 0.55, 420 / lz, 330 / lz, [0, rgba(P.key, 0.28), 0.5, rgba(P.key, 0.1), 1, rgba(P.key, 0)]);
+        ellGlow(c, lx2, ly2, 260 / lz, 60 / lz, [0, rgba(P.key, 0.34), 1, rgba(P.key, 0)]);
+      }
+      c.globalCompositeOperation = 'source-over';
+      c.fillStyle = rgrad(c, VP[0], VP[1], 0, 180, [0, rgba('#000000', 0.85), 1, rgba('#000000', 0)]);
+      c.fillRect(VP[0] - 180, VP[1] - 180, 360, 360);
+    }, 0.7);
+  }
+
+  function shelterPlan(p, env) {
+    var C = store(env);
+    if (C.shPlan) return C.shPlan;
+    var sd = seedOf(env), R = rng(sd * 19 + 7), kind = str(p.kind, 'tube') === 'cellar' ? 'cellar' : 'tube';
+    var P = scheme(p, env, 'night');
+    var pl = { P: P, sd: sd, kind: kind, n: inum(p.n, kind === 'tube' ? 16 : 7, 0, 40), family: flag01(p.family, kind === 'cellar'), dust: flag01(p.dust, false),
+      VP: [760, 236], band: ['#3e6a4a', '#7a3a2a', '#2e4a7a', '#6a5a2a'][Math.floor(R() * 4)], R: R };
+    pl.lamps = [1.4, 2.6, 4.2, 6.3, 9.2];
+    pl.people = [];
+    var i;
+    for (i = 0; i < pl.n; i++) {
+      var z = 1.5 + Math.pow(i / Math.max(1, pl.n), 1.15) * 8 + R() * 0.25;
+      pl.people.push({ z: z, kind: R() < 0.55 ? 'lie' : (R() < 0.7 ? 'sit' : 'sitG'), col: BLANKETS[Math.floor(R() * BLANKETS.length)], off: R(), seed: (sd + i * 7) | 0, flip: R() < 0.5 });
+    }
+    pl.people.sort(function (a, b) { return b.z - a.z; });
+    C.shPlan = pl;
+    return pl;
+  }
+
+  SC.shelter = function (g, t, p, env) {
+    p = p || {};
+    var pl = shelterPlan(p, env);
+    if (pl.kind === 'cellar') return cellarScene(g, t, p, env, pl);
+    var P = pl.P, cam = camOf(g), tm = timeOf(env), tq = stepT(env), dur = durOf(env), i;
+    var LLib = libLight(env, 'tube', P, { x: 0.25, y: -0.9, k: 0.55, key: P.key, back: P.rim, bk: 0.35 });
+    var shake = pl.dust ? shelterShake(tm, dur, pl.sd) : 0;
+    pf(g, null);
+    g.save(); plx(g, cam, 0.35); put(g, tubeLayer(g, env, pl), XL, YT); g.restore();
+    pf(g, 'tube');
+    /* lamps: bulbs under the crown, swinging after a hit */
+    var VP = pl.VP, R0 = 560, cx0 = 700, cy0 = 330, floor0 = 470;
+    function ring(zz) { return { x: VP[0] + (cx0 - VP[0]) / zz, y: VP[1] + (cy0 - VP[1]) / zz, r: R0 / zz, fy: VP[1] + (floor0 - VP[1]) / zz }; }
+    g.save(); plx(g, cam, 0.5);
+    var gs = glowSprite(g, env, P.key);
+    for (i = 0; i < pl.lamps.length; i++) {
+      var lz = pl.lamps[i], Lr = ring(lz), sw = Math.sin(tq * 3.2 + i) * shake * 0.35;
+      var top = Lr.y - Lr.r * 0.93, bx = Lr.x - Lr.r * 0.28 + Math.sin(sw) * 60 / lz, by = top + 90 / lz;
+      g.strokeStyle = rgba('#000000', 0.5); g.lineWidth = 1.2 / Math.sqrt(lz); g.beginPath(); g.moveTo(Lr.x - Lr.r * 0.28, top); g.lineTo(bx, by); g.stroke();
+      g.save(); g.globalCompositeOperation = 'lighter';
+      glow(g, gs, bx, by, 150 / lz + 20, 0.5 * (0.9 + 0.1 * Math.sin(tq * 11 + i * 3)) * (1 - shake * 0.25 * h2(i, Math.floor(tq * 12))));
+      g.restore();
+      disc(g, bx, by, 5 / Math.sqrt(lz), lt(P.key, 0.5));
+      g.fillStyle = mix(P.near, '#222', 0.3); g.fillRect(bx - 9 / lz, by - 7 / lz, 18 / lz, 4 / lz);
+    }
+    g.restore();
+    /* the sheltering people along the platform wall */
+    g.save(); plx(g, cam, 0.7);
+    for (i = 0; i < pl.people.length; i++) {
+      var q = pl.people[i], Pr = ring(q.z), s = 1 / q.z, px = Pr.x - Pr.r * 0.78 + q.off * 60 * s, py = Pr.fy + 6 * s;
+      if (q.kind === 'lie') sleeper(g, px + 90 * s, py - 2 * s, s * 1.45, q.col, P, { key: P.key, rim: lt(P.key, 0.2) }, q.flip, q.seed);
+      else {
+        g.fillStyle = mix(['#5a3a2a', '#3a3a3a', '#6a5a3a'][q.seed % 3], P.near, 0.35);
+        g.fillRect(px - 20 * s, py - 38 * s, 44 * s, 38 * s);
+        fig(g, px, py, 150 * s, { nation: 'civ', dress: ['coat', 'woman', 'suit', 'worker', 'woman'][q.seed % 5], pose: q.kind === 'sitG' ? 'grieve' : 'sit', face: 1, t: tq, light: LLib, seed: q.seed, chair: false });
+      }
+    }
+    g.restore();
+    pf(g, 'people');
+    /* dust sifting from the vault in the lamplight after each hit */
+    if (pl.dust) shelterDust(g, env, pl, cam, tm, tq, dur, shake);
+    /* foreground: a warden (speaks) and a mother with her child, near and large */
+    g.save(); plx(g, cam, 1.25);
+    fig(g, 1040, 590, 330, { nation: 'uk', dress: 'coat', hat: 'brodie', pose: env.speaking ? 'speak' : 'stand', talk: !!env.speaking, face: -1, t: tq, light: LLib, seed: pl.sd + 3 });
+    if (pl.family) {
+      g.fillStyle = mix('#4a3424', P.near, 0.35); g.fillRect(110, 520, 220, 18); g.fillRect(122, 538, 10, 70); g.fillRect(308, 538, 10, 70);
+      fig(g, 170, 600, 300, { nation: 'civ', dress: 'woman', pose: 'sit', face: 1, t: tq, light: LLib, seed: pl.sd + 5 });
+      fig(g, 262, 600, 170, { nation: 'civ', dress: 'child', pose: 'sit', face: -1, t: tq, light: LLib, seed: pl.sd + 6 });
+      sleeper(g, 330, 590, 1.9, BLANKETS[pl.sd % 8], P, { key: P.key, rim: lt(P.key, 0.2) }, false, pl.sd);
+    }
+    g.restore();
+    pf(g, 'fg');
+  };
+  SC.shelter.mood = function () { return 'night'; };
+
+  /* a bomb strikes above: 0..1 shake envelope */
+  function shelterShake(tm, dur, sd) {
+    var hits = [0.22, 0.58], i, v = 0;
+    for (i = 0; i < hits.length; i++) { var d = tm - (hits[i] + h2(sd, i) * 0.1) * dur; if (d >= 0 && d < 2.2) v = Math.max(v, Math.exp(-d * 1.6) * (1 - Math.exp(-d * 30))); }
+    return v;
+  }
+  function shelterDust(g, env, pl, cam, tm, tq, dur, shake) {
+    var P = pl.P, i, k, VP = pl.VP;
+    g.save(); plx(g, cam, 0.6);
+    for (i = 0; i < 5; i++) {
+      var z = 1.6 + i * 1.5, x = VP[0] + (700 - VP[0]) / z - 150 / z + h2(pl.sd, i) * 300 / z, top = VP[1] + (330 - VP[1]) / z - 520 / z;
+      var a = 0.1 + shake * 0.45;
+      var gr = g.createLinearGradient(0, top, 0, top + 420 / z);
+      gr.addColorStop(0, rgba(mix(P.key, '#d8ccb0', 0.5), a)); gr.addColorStop(1, rgba(mix(P.key, '#d8ccb0', 0.5), 0));
+      g.fillStyle = gr;
+      g.beginPath(); g.moveTo(x - 4 / z, top); g.lineTo(x + 4 / z, top); g.lineTo(x + 30 / z, top + 420 / z); g.lineTo(x - 30 / z, top + 420 / z); g.closePath(); g.fill();
+      for (k = 0; k < 12; k++) {
+        var fy = top + fract(tm * 0.25 + k / 12 + i * 0.3) * 400 / z;
+        g.fillStyle = rgba('#e8dcc0', a * 1.4); g.fillRect(x + (h2(k, i) - 0.5) * 40 / z, fy, 1.4, 1.4);
+      }
+    }
+    dust(g, 640, 300, 1100, 400, { t: tm, n: 40 + Math.round(shake * 60), col: mix(P.key, '#e8dcc0', 0.5), a: 0.25 + shake * 0.4 });
+    g.restore();
+  }
+
+  /* the cellar: a brick barrel vault seen along its axis — the end wall
+     under its arch, the vault receding overhead, benches along the sides */
+  function cellarLayer(g, env, pl) {
+    var P = pl.P;
+    return sprite(g, env, 'cellar', FW, FH, function (c) {
+      c.translate(-XL, -YT);
+      var R = rng(pl.sd + 3), i, j, x, y, z;
+      var brick = mix('#7a4634', P.near, 0.5), mortar = mix('#2a1c16', P.near, 0.4), cx = 640, floor0 = 470;
+      c.fillStyle = mix(P.near, '#0a0605', 0.35); c.fillRect(XL, YT, FW, FH);
+      function arch(zz) { return { x: cx, y: floor0 - 190 / zz * 0 - 40 / zz, r: 760 / zz, fy: 250 + (floor0 - 250) / zz }; }
+      /* vault rings from near to the end wall, brick courses */
+      var A0 = arch(1);
+      c.fillStyle = rgrad(c, cx, arch(2.6).fy, 60, A0.r * 1.1, [0, mix(brick, '#c08a5a', 0.25), 0.5, brick, 1, mix(brick, P.near, 0.5)]);
+      c.beginPath(); c.arc(A0.x, A0.fy, A0.r, PI, TAU); c.lineTo(A0.x + A0.r, YB); c.lineTo(A0.x - A0.r, YB); c.closePath(); c.fill();
+      for (z = 1; z <= 2.6; z += 0.08) {
+        var A = arch(z);
+        c.strokeStyle = rgba('#000000', 0.22); c.lineWidth = 1.2 / z;
+        c.beginPath(); c.arc(A.x, A.fy, A.r, PI, TAU); c.stroke();
+        for (i = 0; i < 18; i++) { var an = PI + (i + (Math.round(z * 12.5) % 2) * 0.5) / 18 * PI; c.beginPath(); c.moveTo(A.x + Math.cos(an) * A.r, A.fy + Math.sin(an) * A.r); c.lineTo(A.x + Math.cos(an) * A.r * 0.97, A.fy + Math.sin(an) * A.r * 0.97); c.stroke(); }
+      }
+      var E = arch(2.6);
+      /* the end wall under the last arch */
+      c.save(); c.beginPath(); c.arc(E.x, E.fy, E.r, PI, TAU); c.lineTo(E.x + E.r, E.fy); c.lineTo(E.x - E.r, E.fy); c.closePath(); c.clip();
+      c.fillStyle = mix(brick, P.near, 0.15); c.fillRect(E.x - E.r, E.fy - E.r, E.r * 2, E.r);
+      for (j = 0; j < 26; j++) { y = E.fy - j * 9; c.fillStyle = mortar; c.fillRect(E.x - E.r, y, E.r * 2, 1.3); for (i = 0; i < 30; i++) { x = E.x - E.r + i * 20 + (j % 2) * 10; c.fillRect(x, y - 9, 1.3, 9); c.fillStyle = rgba(R() < 0.5 ? '#000000' : '#ffffff', 0.04 + R() * 0.05); c.fillRect(x + 2, y - 7, 16, 6); c.fillStyle = mortar; } }
+      /* a high window, sandbagged, light at its edges */
+      c.fillStyle = mix('#1a1c24', P.near, 0.2); c.fillRect(E.x + 60, E.fy - 200, 90, 50);
+      c.fillStyle = rgba(P.rim, 0.6); c.fillRect(E.x + 60, E.fy - 202, 90, 2.5);
+      for (i = 0; i < 6; i++) { c.fillStyle = mix('#7a6a4c', P.near, 0.4 + (i % 2) * 0.12); c.beginPath(); c.ellipse(E.x + 72 + (i % 3) * 32, E.fy - 160 - Math.floor(i / 3) * 14, 18, 8, 0, 0, TAU); c.fill(); }
+      c.restore();
+      /* floor */
+      c.fillStyle = vgrad(c, E.fy, YB, [0, mix('#3e3026', P.near, 0.45), 1, mix(P.near, '#000', 0.3)]);
+      c.beginPath(); c.moveTo(E.x - E.r, E.fy); c.lineTo(E.x + E.r, E.fy); c.lineTo(XR, YB); c.lineTo(XL, YB); c.closePath(); c.fill();
+      /* shelves with jars on the left wall, a stair and a door edged with light on the right */
+      c.fillStyle = mix('#4a3424', P.near, 0.4);
+      for (i = 0; i < 3; i++) {
+        var sy = 200 + i * 56, sx0 = 150 + i * 14;
+        c.fillRect(sx0, sy, 190 - i * 20, 7);
+        for (j = 0; j < 6; j++) { c.fillStyle = mix(['#6a7a4a', '#8a5a2a', '#7a6a5a', '#5a6a7a'][(i + j) % 4], P.near, 0.45); c.fillRect(sx0 + 8 + j * 28, sy - 20 - (j % 3) * 4, 16, 20 + (j % 3) * 4); c.fillStyle = mix('#4a3424', P.near, 0.4); }
+      }
+      c.fillStyle = mix('#3a2a20', P.near, 0.35);
+      for (i = 0; i < 8; i++) c.fillRect(930 + i * 26, 470 - i * 30, 190 - i * 12, 30);
+      c.fillStyle = mix('#241e1a', P.near, 0.2); c.fillRect(1110, 180, 80, 70);
+      c.fillStyle = rgba(P.rim, 0.55); c.fillRect(1108, 178, 3, 74); c.fillRect(1108, 178, 84, 3);
+      /* benches along the sides (seat height of a sitter 180 high at y 446) */
+      c.fillStyle = mix('#3a2a20', P.near, 0.35); c.fillRect(250, 395, 300, 10); c.fillRect(640, 395, 270, 10);
+      c.fillRect(262, 405, 8, 41); c.fillRect(530, 405, 8, 41); c.fillRect(652, 405, 8, 41); c.fillRect(890, 405, 8, 41);
+    }, 0.7);
+  }
+  function cellarScene(g, t, p, env, pl) {
+    var P = pl.P, cam = camOf(g), tm = timeOf(env), tq = stepT(env), dur = durOf(env), i;
+    var shake = pl.dust ? shelterShake(tm, dur, pl.sd) : 0;
+    var sw = Math.sin(tq * 2.6) * (0.05 + shake * 0.35);
+    var lampX = 640 + Math.sin(sw) * 70, lampY = 175;
+    var LLib = libLight(env, 'cellar', P, { x: 0, y: -1, k: 0.6, key: P.key, back: P.rim, bk: 0.5 });
+    pf(g, null);
+    g.save(); plx(g, cam, 0.5); put(g, cellarLayer(g, env, pl), XL, YT);
+    g.strokeStyle = rgba('#000000', 0.6); g.lineWidth = 1.2; g.beginPath(); g.moveTo(640, 20); g.lineTo(lampX, lampY - 14); g.stroke();
+    g.save(); g.globalCompositeOperation = 'lighter';
+    glow(g, glowSprite(g, env, P.key), lampX, lampY, 420, 0.5 * (0.92 + 0.08 * Math.sin(tq * 13)) * (1 - shake * 0.3 * h2(1, Math.floor(tq * 12))));
+    g.restore();
+    g.fillStyle = mix('#2a2622', P.near, 0.2); g.beginPath(); g.moveTo(lampX - 16, lampY - 4); g.lineTo(lampX + 16, lampY - 4); g.lineTo(lampX + 8, lampY - 16); g.lineTo(lampX - 8, lampY - 16); g.closePath(); g.fill();
+    disc(g, lampX, lampY + 2, 7, lt(P.key, 0.5));
+    g.restore();
+    /* the sheltering people on benches along the back wall */
+    g.save(); plx(g, cam, 0.8);
+    var n = Math.max(0, pl.n - (pl.family ? 4 : 0));
+    for (i = 0; i < n; i++) fig(g, 280 + i * 600 / Math.max(1, n), 446, 180, { nation: 'civ', dress: ['coat', 'woman', 'suit', 'worker'][i % 4], pose: i % 3 === 1 ? 'grieve' : 'sit', face: i % 2 ? -1 : 1, t: tq, light: LLib, seed: pl.sd + i });
+    g.restore();
+    if (pl.dust) {
+      g.save(); plx(g, cam, 0.7);
+      for (i = 0; i < 6; i++) {
+        var dx = 300 + i * 130 + h2(pl.sd, i) * 40, a = 0.08 + shake * 0.5;
+        var gr = g.createLinearGradient(0, 70, 0, 400); gr.addColorStop(0, rgba('#e0d0b0', a)); gr.addColorStop(1, rgba('#e0d0b0', 0));
+        g.fillStyle = gr; g.beginPath(); g.moveTo(dx - 3, 70); g.lineTo(dx + 3, 70); g.lineTo(dx + 26, 400); g.lineTo(dx - 26, 400); g.closePath(); g.fill();
+      }
+      dust(g, lampX, 260, 600, 360, { t: tm, n: 50 + Math.round(shake * 80), col: mix(P.key, '#e8dcc0', 0.5), a: 0.3 + shake * 0.4 });
+      g.restore();
+    }
+    /* the family in the foreground: mother holding a child, father, grandmother */
+    g.save(); plx(g, cam, 1.25);
+    if (pl.family) {
+      g.fillStyle = mix('#2a1e16', P.near, 0.3); g.fillRect(240, 500, 700, 16); g.fillRect(260, 516, 12, 90); g.fillRect(910, 516, 12, 90);
+      fig(g, 330, 590, 330, { nation: 'civ', dress: 'coat', pose: env.speaking ? 'speak' : 'sit', talk: !!env.speaking, face: 1, t: tq, light: LLib, seed: pl.sd + 11 });
+      fig(g, 520, 590, 310, { nation: 'civ', dress: 'woman', pose: 'hold', face: 1, t: tq, light: LLib, seed: pl.sd + 12 });
+      fig(g, 600, 590, 170, { nation: 'civ', dress: 'child', pose: 'sit', face: -1, t: tq, light: LLib, seed: pl.sd + 13 });
+      fig(g, 800, 590, 300, { nation: 'civ', dress: 'woman', pose: 'grieve', face: -1, t: tq, light: LLib, seed: pl.sd + 14, props: ['grey'] });
+    } else {
+      fig(g, 900, 600, 340, { nation: 'civ', dress: 'coat', pose: env.speaking ? 'speak' : 'sit', talk: !!env.speaking, face: -1, t: tq, light: LLib, seed: pl.sd + 15 });
+    }
+    g.restore();
+    pf(g, 'people');
   }
   /* TEMP test scene */
   SC.zz_sky = function (g, t, p, env) {

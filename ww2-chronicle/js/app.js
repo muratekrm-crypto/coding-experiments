@@ -20,7 +20,8 @@
   var root = doc.documentElement;
   var STORE_KEY = 'ww2.lang';
   var WIDE_QUERY = '(min-width: 1100px)';   // keep in step with css/style.css
-  var POSTER_MAX_W = 1600;
+  var POSTER_MAX_W = 1280;   // the films' own logical width
+  var POSTER_DPR = 1.25;     // a still needs no more, and each draw is a main-thread task
 
   var lang = 'en';
   var appEl = null;
@@ -66,6 +67,7 @@
     navPeople: ['People', 'Kişiler'],
     navSources: ['Sources', 'Kaynaklar'],
     volume: ['Volume {n}', 'Cilt {n}'],
+    monthsOf: ['Months of {y}', '{y} ayları'],
     why: ['Why it mattered', 'Neden önemliydi'],
     eventsOf: ['Events of {m}', '{m} olayları'],
     theatres: ['Theatres and themes', 'Cepheler ve konular'],
@@ -101,11 +103,15 @@
     costTitle: ['The Cost', 'Bedel'],
     costIntro: ['Numbers cannot hold the war, but they show its scale. Where historians disagree, a range is given rather than a false precision.',
       'Rakamlar savaşı anlatmaya yetmez ama boyutunu gösterir. Tarihçilerin uzlaşmadığı yerlerde sahte bir kesinlik yerine bir aralık verilmiştir.'],
-    chartTitle: ['The estimates, drawn to scale', 'Tahminler, ölçekli olarak'],
-    chartNote: ['Each bar starts at zero. The solid part reaches the lower estimate; the paler part runs on to the higher one. Each panel has its own scale.',
-      'Her çubuk sıfırdan başlar. Koyu kısım en düşük tahmine, açık kısım en yüksek tahmine uzanır. Her panelin ölçeği kendine aittir.'],
-    legendLo: ['Lower estimate', 'En düşük tahmin'],
-    legendHi: ['Up to the higher estimate', 'En yüksek tahmine kadar'],
+    chartTitle: ['The dead, drawn to scale', 'Ölüler, ölçekli olarak'],
+    chartNote: ['Each row is measured from zero along a fine line. The gilt bar runs from the lowest to the highest estimate; an upright mark stands for a single figure. Each panel has its own scale.',
+      'Her satır ince bir çizgiyle sıfırdan ölçülür. Yaldızlı çubuk en düşük tahminden en yükseğe uzanır; dik bir çizgi tek bir rakamı gösterir. Her panelin ölçeği kendine aittir.'],
+    legendRange: ['Range of estimates, lowest to highest', 'Tahmin aralığı, en düşükten en yükseğe'],
+    legendTick: ['A single figure', 'Tek bir rakam'],
+    notesH: ['Notes on the figures', 'Rakamlar üzerine notlar'],
+    apartH: ['Other measures of the war', 'Savaşın başka ölçüleri'],
+    apartX: ['These figures measure the war in other ways, so they are kept apart from the death tolls above.',
+      'Bu rakamlar savaşı başka biçimlerde ölçtüğü için yukarıdaki ölü sayılarından ayrı tutuldu.'],
     scale: ['Scale: 0 to {max}', 'Ölçek: 0 – {max}'],
     scalePct: ['Scale: 0 to {max}', 'Ölçek: 0 – {max}'],
     tableShow: ['Show the figures as a table', 'Rakamları tablo olarak göster'],
@@ -466,6 +472,14 @@
     return s.indexOf('%') >= 0 && hi <= 100;
   }
 
+  /* Rows that count something other than the war dead (people uprooted, soldiers lost
+     without a battle) stay off the death-toll axis. Judged from the label in both languages. */
+  var NOT_A_TOLL = /uproot|displac|refugee|evacuee|expellee|mobilis|mobiliz|no combat|without combat|non-combat|noncombat|under arms|yurdundan|yerinden|multeci|seferber|catismasiz|silah altinda/;
+  function isToll(k) {
+    var txt = isObj(k) ? (str(k.en) + ' ' + str(k.tr)) : str(k);
+    return !NOT_A_TOLL.test(fold(txt));
+  }
+
   function normStats(S) {
     var out = [];
     var src = arr(S);
@@ -477,7 +491,7 @@
       if (!isFinite(lo) && isFinite(hi)) lo = hi;
       if (!isFinite(hi) && isFinite(lo)) hi = lo;
       if (isFinite(lo) && isFinite(hi) && lo > hi) { var tmp = lo; lo = hi; hi = tmp; }
-      out.push({ k: r.k, lo: lo, hi: hi, v: r.v, note: r.note, i: i, pct: isFinite(hi) && isPct(r.v, hi) });
+      out.push({ k: r.k, lo: lo, hi: hi, v: r.v, note: r.note, i: i, pct: isFinite(hi) && isPct(r.v, hi), toll: isToll(r.k) });
     }
     return out;
   }
@@ -765,9 +779,19 @@
       (title ? '<span class="chapter-title">' + rich(title) + '</span>' : '') + '</h2>' +
       '<span class="rule" aria-hidden="true"></span>' +
       (intro ? '<p class="chapter-intro">' + rich(intro) + '</p>' : '') +
+      chapterMonths(y) +
       '</header><div class="exhibits">';
     for (var j = 0; j < y.months.length; j++) s += renderExhibit(y.months[j]);
     return s + '</div></section>';
+  }
+
+  function chapterMonths(y) {
+    if (y.months.length < 2) return '';
+    var s = '<ol class="chapter-months" aria-label="' + esc(fmt(t('monthsOf'), { y: y.y })) + '">';
+    for (var i = 0; i < y.months.length; i++) {
+      s += (i ? ' ' : '') + '<li><a href="#m-' + y.months[i].key + '">' + esc(monthName(y.months[i].m)) + '</a></li>';
+    }
+    return s + '</ol>';
   }
 
   function renderExhibit(mo) {
@@ -978,8 +1002,8 @@
   }
 
   function costPanels(rows) {
-    var counts = rows.filter(function (r) { return !r.pct && isFinite(r.hi) && r.hi > 0; });
-    var pcts = rows.filter(function (r) { return r.pct && r.hi > 0; });
+    var counts = rows.filter(function (r) { return r.toll && !r.pct && isFinite(r.hi) && r.hi > 0; });
+    var pcts = rows.filter(function (r) { return r.toll && r.pct && isFinite(r.hi) && r.hi > 0; });
     counts.sort(function (a, b) { return (b.hi - a.hi) || (b.lo - a.lo) || (a.i - b.i); });
     pcts.sort(function (a, b) { return (b.hi - a.hi) || (a.i - b.i); });
     var panels = [];
@@ -1005,18 +1029,36 @@
     return Math.max(0, Math.min(100, p));
   }
 
+  function costRow(R, P, n) {
+    var lo = pctOf(R.lo, P.max);
+    var hi = pctOf(R.hi, P.max);
+    var val = statValue(R);
+    var single = R.lo === R.hi;
+    return '<li class="cost-row' + (single ? ' is-single' : '') + '" tabindex="0" data-stat="' + R.i + '" aria-label="' +
+      esc(n + '. ' + plain(L(R.k)) + (val ? ': ' + val : '')) + '">' +
+      '<span class="cost-k"><span class="cost-n" aria-hidden="true">' + n + '</span>' + rich(L(R.k)) +
+      (val ? '<span class="cost-kv" aria-hidden="true">' + esc(val) + '</span>' : '') + '</span>' +
+      '<span class="cost-track"><span class="cost-lead" style="width:' + lo.toFixed(3) + '%"></span>' +
+      (single ? '<span class="cost-tick" style="left:' + lo.toFixed(3) + '%"></span>'
+        : '<span class="cost-range" style="left:' + lo.toFixed(3) + '%;width:' + (hi - lo).toFixed(3) + '%"></span>') +
+      '<span class="cost-v" style="left:' + hi.toFixed(3) + '%">' + esc(val) + '</span></span>' +
+      '<span class="cost-pad" aria-hidden="true"></span></li>';
+  }
+
   function renderCost(m) {
     var rows = m.stats;
     if (!rows.length) return '';
     var panels = costPanels(rows);
+    var apart = rows.filter(function (r) { return !r.toll; });
     var s = '<section class="hall hall--cost" id="cost" data-spy="cost" aria-labelledby="cost-h">' +
       hallHead('cost', t('costKicker'), t('costTitle'), t('costIntro'));
     if (panels.length) {
+      var charted = [];
       s += '<figure class="cost-fig" data-a="cost-fig">' +
         '<figcaption class="cost-cap"><span class="cost-cap-t">' + esc(t('chartTitle')) + '</span>' +
         '<span class="cost-cap-x">' + esc(t('chartNote')) + '</span></figcaption>' +
-        '<ul class="cost-legend" aria-hidden="true"><li><i class="sw sw--lo"></i>' + esc(t('legendLo')) + '</li>' +
-        '<li><i class="sw sw--hi"></i>' + esc(t('legendHi')) + '</li></ul>';
+        '<ul class="cost-legend" aria-hidden="true"><li><i class="sw sw--range"></i>' + esc(t('legendRange')) + '</li>' +
+        '<li><i class="sw sw--tick"></i>' + esc(t('legendTick')) + '</li></ul>';
       for (var p = 0; p < panels.length; p++) {
         var P = panels[p];
         var big = !P.pct && P.max >= 1e6;
@@ -1031,21 +1073,33 @@
         }
         s += '</span><span></span></div><ul class="cost-rows">';
         for (var r = 0; r < P.rows.length; r++) {
-          var R = P.rows[r];
-          var lo = pctOf(R.lo, P.max);
-          var hi = pctOf(R.hi, P.max);
-          var val = statValue(R);
-          var solo = hi - lo < 0.35;
-          s += '<li class="cost-row" tabindex="0" data-stat="' + R.i + '" aria-label="' + esc(plain(L(R.k)) + (val ? ': ' + val : '')) + '">' +
-            '<span class="cost-k">' + rich(L(R.k)) + '</span>' +
-            '<span class="cost-track"><span class="cost-lo' + (solo ? ' is-solo' : '') + '" style="width:' + lo.toFixed(3) + '%"></span>' +
-            (solo ? '' : '<span class="cost-hi" style="left:' + lo.toFixed(3) + '%;width:' + (hi - lo).toFixed(3) + '%"></span>') +
-            '<span class="cost-v" style="left:' + hi.toFixed(3) + '%">' + esc(val) + '</span></span>' +
-            '<span class="cost-pad" aria-hidden="true"></span></li>';
+          charted.push(P.rows[r]);
+          s += costRow(P.rows[r], P, charted.length);
         }
         s += '</ul></div>';
       }
-      s += '<div class="cost-tip" id="cost-tip" role="tooltip" hidden></div></figure>';
+      s += '<div class="cost-tip" id="cost-tip" role="tooltip" hidden></div>';
+      // every charted row's note stays visible, numbered like the rows
+      var notes = '';
+      for (var c = 0; c < charted.length; c++) {
+        var C = charted[c];
+        if (!hasText(C.note)) continue;
+        notes += '<li class="cn" value="' + (c + 1) + '"><span class="cn-n" aria-hidden="true">' + (c + 1) + '</span>' +
+          '<p><span class="cn-k">' + rich(L(C.k)) + '</span> <span class="cn-v">' + esc(statValue(C)) + '</span>' +
+          '<span class="cn-x">' + rich(L(C.note)) + '</span></p></li>';
+      }
+      if (notes) s += '<div class="cost-notes" data-a="cost-notes"><h3 class="cost-notes-h">' + esc(t('notesH')) + '</h3><ol class="cn-list">' + notes + '</ol></div>';
+      s += '</figure>';
+    }
+    if (apart.length) {
+      s += '<section class="cost-apart" data-a="cost-apart" aria-labelledby="cost-apart-h"><h3 class="cost-apart-h" id="cost-apart-h">' + esc(t('apartH')) + '</h3>' +
+        '<p class="cost-apart-x">' + esc(t('apartX')) + '</p><ul class="tiles">';
+      for (var a = 0; a < apart.length; a++) {
+        var A = apart[a];
+        s += '<li class="tile"><p class="tile-k">' + rich(L(A.k)) + '</p><p class="tile-v">' + esc(statValue(A)) + '</p>' +
+          (hasText(A.note) ? '<p class="tile-n">' + rich(L(A.note)) + '</p>' : '') + '</li>';
+      }
+      s += '</ul></section>';
     }
     s += '<details class="cost-table" data-a="cost-table"><summary>' + esc(t('tableShow')) + '</summary>' +
       '<div class="table-scroll"><table><thead><tr><th scope="col">' + esc(t('colK')) + '</th><th scope="col">' + esc(t('colV')) +
@@ -1484,7 +1538,7 @@
             queuePoster(entries[i].target);
           }
         }
-      }, { rootMargin: '360px 0px' });
+      }, { rootMargin: '600px 0px' });
       for (var i = 0; i < list.length; i++) posterIO.observe(list[i]);
     } else {
       for (var j = 0; j < list.length; j++) queuePoster(list[j]);
@@ -1527,7 +1581,7 @@
     var box = cv.parentNode;
     var w = box ? box.clientWidth : 0;
     if (!w) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var dpr = Math.min(window.devicePixelRatio || 1, POSTER_DPR);
     var pw = Math.max(320, Math.min(POSTER_MAX_W, Math.round(w * dpr)));
     cv.width = pw;
     cv.height = Math.round(pw / 2.35);
@@ -1846,7 +1900,7 @@
     var fr = fig.getBoundingClientRect();
     var rr = row.getBoundingClientRect();
     var tr = track.getBoundingClientRect();
-    var bar = row.querySelector('.cost-hi') || row.querySelector('.cost-lo');
+    var bar = row.querySelector('.cost-range') || row.querySelector('.cost-tick') || row.querySelector('.cost-lead');
     var br = bar ? bar.getBoundingClientRect() : tr;
     var x = Math.min(br.right - fr.left + 12, fr.width - tip.offsetWidth - 4);
     x = Math.max(4, x);

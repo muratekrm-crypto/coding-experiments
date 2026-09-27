@@ -22,7 +22,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.03, { en: "At 4.45 a.m. on 1 September, the battleship Schleswig-Holstein fires on Westerplatte.",
                 tr: "1 Eylül’de saat 04.45’te zırhlı Schleswig-Holstein, Westerplatte’ye ateş açar." }],
         [.50, { en: "Germany invades Poland. At the Danzig depot, about 200 Polish soldiers hold out for seven days.",
-                tr: "Almanya Polonya’yı işgal eder. Danzig’deki depoda 200 kadar Polonyalı asker yedi gün direnir." }]
+                tr: "Almanya Polonya’ya saldırır. Danzig’deki depoda 200 kadar Polonyalı asker yedi gün direnir." }]
       ] },
 
     { s: "radio", d: 12, trans: "wipe",
@@ -57,7 +57,7 @@ window.WW2FILMS = window.WW2FILMS || {};
            countries: ["poland", "germany"] },
       sub: [
         [.02, { en: "German armies strike from three sides. Britain and France do not attack.",
-                tr: "Alman orduları üç yönden saldırır. Britanya ile Fransa saldırmaz." }],
+                tr: "Alman orduları üç yönden saldırır. İngiltere ile Fransa saldırmaz." }],
         [.35, { en: "On the Bzura river, Poland’s largest counter-attack is surrounded.",
                 tr: "Bzura Irmağı’nda Polonya’nın en büyük karşı taarruzu kuşatılır." }],
         [.67, { en: "On 17 September, the Red Army invades from the east.",
@@ -274,14 +274,14 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.35, { en: "In the dark and the deep snow, 32,962 people die.",
                 tr: "Karanlıkta ve derin karda 32.962 kişi hayatını kaybeder." }],
         [.68, { en: "It opens a chain of great quakes along the North Anatolian Fault.",
-                tr: "Kuzey Anadolu Fayı’nda bir büyük depremler zincirini başlatır." }]
+                tr: "Kuzey Anadolu Fayı boyunca sürecek büyük depremler zincirinin ilkidir." }]
       ] },
 
     { s: "train", d: 9, trans: "dissolve", look: "snow",
       p: { kind: "freight", snow: true, dir: 1 },
       sub: [
         [.03, { en: "Soldiers, the Red Crescent and relief trains race through the frost.",
-                tr: "Askerler, Kızılay ve yardım trenleri ayazda yardıma koşar." }],
+                tr: "Askerler, Kızılay ve yardım trenleri ayazda bölgeye koşar." }],
         [.50, { en: "More than 116,000 buildings have been destroyed.",
                 tr: "116.000’den fazla bina yıkılmıştır." }]
       ] }

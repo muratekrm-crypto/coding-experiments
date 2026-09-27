@@ -20,7 +20,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       cap: { en: "THE RAATE ROAD · FINLAND · JANUARY 1940", tr: "RAATE YOLU · FİNLANDİYA · OCAK 1940" },
       sub: [
         [.02, { en: "Another Soviet division, the 44th, is strung out along the Raate road.",
-                tr: "Bir başka Sovyet tümeni, 44.’sü, Raate yolu boyunca uzanır." }],
+                tr: "Bir başka Sovyet tümeni, 44. Tümen, Raate yolu boyunca uzanır." }],
         [.35, { en: "In the first week of January, the Finns cut it into pieces.",
                 tr: "Ocağın ilk haftasında Finler onu parça parça böler." }],
         [.68, { en: "Thousands of Soviet soldiers die in the frost and the forest.",
@@ -29,10 +29,10 @@ window.WW2FILMS = window.WW2FILMS || {};
 
     { s: "city", d: 11, trans: "dissolve",
       p: { skyMode: "day", landmark: "bigben", crowd: 2, snow: true },
-      cap: { en: "BRITAIN · 8 JANUARY 1940", tr: "BRİTANYA · 8 OCAK 1940" },
+      cap: { en: "BRITAIN · 8 JANUARY 1940", tr: "İNGİLTERE · 8 OCAK 1940" },
       sub: [
         [.03, { en: "On 8 January, Britain rations bacon, butter and sugar.",
-                tr: "8 Ocak’ta Britanya’da domuz pastırması, tereyağı ve şeker karneye bağlanır." }],
+                tr: "8 Ocak’ta İngiltere’de domuz pastırması, tereyağı ve şeker karneye bağlanır." }],
         [.48, { en: "Each person may buy four ounces of bacon and butter, and twelve of sugar, a week.",
                 tr: "Kişi başına haftada 113’er gram pastırma ve tereyağı, 340 gram şeker düşer." }]
       ] },
@@ -44,7 +44,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.02, { en: "On 10 January, a German plane lost in fog lands in Belgium.",
                 tr: "10 Ocak’ta siste yolunu kaybeden bir Alman uçağı Belçika’ya iner." }],
         [.35, { en: "A staff officer aboard carries plans for the attack in the west.",
-                tr: "İçindeki bir kurmay subay, batıdaki saldırının planlarını taşımaktadır." }],
+                tr: "Uçaktaki bir kurmay subay, batıdaki saldırının planlarını taşımaktadır." }],
         [.68, { en: "He fails to burn them. Hitler postpones — and the plan is rewritten.",
                 tr: "Planları yakamaz. Hitler saldırıyı erteler; plan yeniden yazılır." }]
       ] },
@@ -96,12 +96,12 @@ window.WW2FILMS = window.WW2FILMS || {};
       sub: [
         [.02, { en: "On 16 February, in a Norwegian fjord, HMS Cossack boards the Altmark.",
                 tr: "16 Şubat’ta bir Norveç fiyordunda Cossack muhribi Altmark’a rampa eder." }],
-        [.36, { en: "A BOARDING SAILOR, as a prisoner recalled: “Any Englishmen here?”",
-                tr: "RAMPA EDEN BİR DENİZCİ, bir esirin anlatımıyla: “Burada İngiliz var mı?”" }],
+        [.36, { en: "BOARDING PARTY, as a prisoner recalled: “Any Englishmen here?”",
+                tr: "RAMPA EKİBİ, bir esirin anlatımıyla: “Burada İngiliz var mı?”" }],
         [.58, { en: "THE PRISONERS: “Yes! We are all British!”",
                 tr: "ESİRLER: “Evet! Hepimiz İngiliziz!”" }],
-        [.78, { en: "THE SAILOR: “Well, the Navy’s here!”",
-                tr: "DENİZCİ: “O halde, donanma geldi!”" }]
+        [.78, { en: "BOARDING PARTY: “Well, the Navy’s here!”",
+                tr: "RAMPA EKİBİ: “O halde, donanma geldi!”" }]
       ] },
 
     { s: "noir", d: 12, trans: "cut",
@@ -155,7 +155,7 @@ window.WW2FILMS = window.WW2FILMS || {};
            countries: ["finland", "ussr", "sweden"] },
       sub: [
         [.02, { en: "Finland gives up about a tenth of its land, with Viipuri and Karelia.",
-                tr: "Finlandiya, Viipuri ve Karelya dahil topraklarının onda birini bırakır." }],
+                tr: "Finlandiya, Viipuri ve Karelya dâhil topraklarının onda birini bırakır." }],
         [.36, { en: "It must also lease the Hanko peninsula to the Soviets for 30 years.",
                 tr: "Hanko Yarımadası’nı da 30 yıllığına Sovyetlere kiralamak zorundadır." }],
         [.68, { en: "More than 400,000 Karelians leave their homes rather than stay.",
@@ -248,7 +248,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.35, { en: "On 13 April, the battleship Warspite leads a second attack.",
                 tr: "13 Nisan’da zırhlı Warspite ikinci saldırıya öncülük eder." }],
         [.68, { en: "All ten German destroyers at Narvik are lost, half the navy’s total.",
-                tr: "Narvik’teki on Alman muhribinin hepsi kaybedilir; donanmanın yarısı." }]
+                tr: "Narvik’teki on Alman muhribinin hepsi, yani donanmanın yarısı, yok olur." }]
       ] },
 
     { s: "mountain", d: 11, trans: "dissolve",
@@ -256,7 +256,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       cap: { en: "CENTRAL NORWAY · APRIL 1940", tr: "ORTA NORVEÇ · NİSAN 1940" },
       sub: [
         [.03, { en: "From 14 April, British and French troops land at Namsos, Åndalsnes and near Narvik.",
-                tr: "14 Nisan’dan itibaren İngiliz ve Fransız askerleri Namsos, Åndalsnes ve Narvik’e çıkar." }],
+                tr: "14 Nisan’dan itibaren İngiliz ve Fransız askerleri Namsos, Åndalsnes ve Narvik yakınına çıkar." }],
         [.50, { en: "Without air cover or skis, they are driven back; by 3 May they have left central Norway.",
                 tr: "Hava desteği ve kayak olmadan geri püskürtülürler; 3 Mayıs’ta orta Norveç’ten çekilirler." }]
       ] }
@@ -282,7 +282,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       cap: { en: "HOUSE OF COMMONS · 13 MAY 1940", tr: "AVAM KAMARASI · 13 MAYIS 1940" },
       sub: [
         [.02, { en: "Churchill, prime minister since 10 May, faces the House of Commons.",
-                tr: "10 Mayıs’tan beri başbakan olan Churchill, Avam Kamarası’nın karşısında." }],
+                tr: "10 Mayıs’tan beri başbakan olan Churchill, Avam Kamarası’na çıkar." }],
         [.40, { en: "CHURCHILL: “I have nothing to offer but blood, toil, tears and sweat.”",
                 tr: "CHURCHILL: “Kan, zahmet, gözyaşı ve terden başka sunacak hiçbir şeyim yok.”" }]
       ] },
@@ -495,7 +495,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.33, { en: "It targets RAF airfields, radar stations and factories.",
                 tr: "Hedef RAF havaalanları, radar istasyonları ve fabrikalardır." }],
         [.63, { en: "From 24 August, the raids hit Fighter Command’s bases around London.",
-                tr: "24 Ağustos’tan itibaren saldırılar Londra çevresindeki üsleri vurur." }]
+                tr: "24 Ağustos’tan itibaren saldırılar Londra çevresindeki avcı üslerini vurur." }]
       ] },
 
     { s: "air", d: 12, trans: "cut",
@@ -504,7 +504,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.02, { en: "Spitfires and Hurricanes climb to meet them, day after day.",
                 tr: "Spitfire ve Hurricane’ler gün be gün onları karşılamaya yükselir." }],
         [.33, { en: "Many pilots are barely twenty and fly several times a day.",
-                tr: "Pilotların çoğu yirmi yaşındadır ve günde birkaç kez uçar." }],
+                tr: "Pilotların çoğu ancak yirmi yaşındadır; günde birkaç kez uçarlar." }],
         [.64, { en: "Poles, Czechs, Canadians and New Zealanders fly with them.",
                 tr: "Polonyalı, Çek, Kanadalı ve Yeni Zelandalı pilotlar da onlarla uçar." }]
       ] },
@@ -524,7 +524,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       cap: { en: "BERLIN · 25 AUGUST 1940", tr: "BERLİN · 25 AĞUSTOS 1940" },
       sub: [
         [.02, { en: "On 24 August, German bombs fall on central London, probably by mistake.",
-                tr: "24 Ağustos gecesi Londra’nın merkezine, belki de yanlışlıkla, bomba düşer." }],
+                tr: "24 Ağustos gecesi Londra’nın merkezine, muhtemelen yanlışlıkla, bomba düşer." }],
         [.36, { en: "The next night, the RAF bombs Berlin for the first time.",
                 tr: "Ertesi gece RAF ilk kez Berlin’i bombalar." }],
         [.68, { en: "Hitler, enraged, will turn the Luftwaffe on London.",
@@ -552,9 +552,9 @@ window.WW2FILMS = window.WW2FILMS || {};
       cap: { en: "LONDON · 7 SEPTEMBER 1940", tr: "LONDRA · 7 EYLÜL 1940" },
       sub: [
         [.02, { en: "On 7 September, some 350 bombers strike London’s docks.",
-                tr: "7 Eylül’de 350 kadar bombardıman uçağı Londra limanını vurur." }],
+                tr: "7 Eylül’de 350 kadar bombardıman uçağı Londra’nın rıhtımlarını vurur." }],
         [.35, { en: "The fires light the way for the night raiders. The Blitz has begun.",
-                tr: "Yangınlar gece gelenlere yol gösterir. Blitz başlamıştır." }],
+                tr: "Yangınlar gece bombardıman uçaklarına yol gösterir. Blitz başlamıştır." }],
         [.68, { en: "London will be bombed for 57 nights in a row.",
                 tr: "Londra 57 gece aralıksız bombalanacaktır." }]
       ] },
@@ -642,7 +642,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.02, { en: "At 3 a.m., Italy’s envoy Emanuele Grazzi hands Metaxas an ultimatum.",
                 tr: "Saat 03.00’te İtalyan elçi Emanuele Grazzi, Metaksas’a ültimatom verir." }],
         [.36, { en: "METAXAS, as reported: “Alors, c’est la guerre.” (“Then it is war.”)",
-                tr: "METAKSAS, aktarıldığına göre: “Alors, c’est la guerre.” (“Demek ki savaş.”)" }],
+                tr: "METAKSAS, aktarıldığına göre: “Alors, c’est la guerre.” (“Öyleyse savaş.”)" }],
         [.62, { en: "Greeks remember the answer as one word — ‘Ohi’, No.",
                 tr: "Yunanlar bu cevabı tek bir sözcükle hatırlar — ‘Ohi’, yani Hayır." }]
       ] },
@@ -690,7 +690,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       cap: { en: "TARANTO · 11 NOVEMBER 1940", tr: "TARANTO · 11 KASIM 1940" },
       sub: [
         [.02, { en: "On 11 November, 21 Swordfish biplanes fly from HMS Illustrious.",
-                tr: "11 Kasım gecesi Illustrious’tan 21 Swordfish çift kanatlısı kalkar." }],
+                tr: "11 Kasım gecesi Illustrious’tan 21 çift kanatlı Swordfish havalanır." }],
         [.36, { en: "Their torpedoes cripple three Italian battleships in harbour.",
                 tr: "Torpilleri limandaki üç İtalyan zırhlısını saf dışı bırakır." }],
         [.68, { en: "Two aircraft are lost. In Tokyo, naval planners take note.",
@@ -724,8 +724,8 @@ window.WW2FILMS = window.WW2FILMS || {};
       sub: [
         [.02, { en: "On 12 November, Molotov arrives in Berlin for talks with Hitler.",
                 tr: "12 Kasım’da Molotov, Hitler’le görüşmek için Berlin’e gelir." }],
-        [.34, { en: "He wants Finland, Bulgaria and bases on the Turkish Straits.",
-                tr: "Finlandiya’yı, Bulgaristan’ı ve Boğazlar’da üs ister." }],
+        [.34, { en: "He seeks a free hand in Finland and Bulgaria, and bases on the Straits.",
+                tr: "Finlandiya ve Bulgaristan’da serbestlik, Boğazlar’da üs ister." }],
         [.66, { en: "British bombs send the talks into a shelter; Stalin’s terms go unanswered.",
                 tr: "Görüşme, RAF baskını yüzünden sığınakta sürer; Stalin’e cevap verilmez." }]
       ] },
@@ -749,7 +749,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.03, { en: "On 16 November, the Warsaw ghetto is sealed.",
                 tr: "16 Kasım’da Varşova gettosu dış dünyaya kapatılır." }],
         [.40, { en: "About 400,000 Jews are shut behind its walls.",
-                tr: "400.000 kadar Yahudi duvarların ardına kapatılır." }],
+                tr: "400.000 kadar Yahudi duvarların ardına hapsedilir." }],
         [.70, { en: "Hunger and typhus will kill tens of thousands there.",
                 tr: "Açlık ve tifüs orada on binlerce kişiyi öldürecektir." }]
       ] }

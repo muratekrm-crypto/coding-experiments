@@ -1140,10 +1140,11 @@
     var dust = p.dust === true ? 1 : num(p.dust, 0), storm = dust >= 2;
     var hor = 302, sunX = night ? 1010 : 318, sunY = night ? 92 : 208;
     var wire = bool(p.wire), nT = countOf(p.tanks, 3, 6), nK = countOf(p.trucks, 4, 8), nG = countOf(p.guns, 3, 5);
-    var kind = str(p.kind) || (night ? 'sherman' : 'panzer4');
+    var dc = desertCtx(env, night), crew = str(p.nation) || dc.crew;
+    var kind = str(p.kind) || dc.tank;
     if (kind === 'panzer' || kind === 'mixed') { kind = 'panzer4'; }
     var pl = desertPlanes(g, env, L, { hor: hor, sunX: sunX, sunY: sunY, wire: wire });
-    var pan = (t - 0.5) * 34, pm = pan * 0.4, i, x, y, s, len, fl;
+    var pan = (t - 0.5) * 34, pm = lay(env, pan, 0.4), i, x, y, s, len, fl;
     var lav = night ? mix(L.amb, L.shade, 0.3) : mix(L.haze, '#9d8cc4', 0.55);
     /* the library light: backlit by the low sun, or moonlit from the right */
     var LL = libLight(env, L, 'd', {
@@ -1156,8 +1157,8 @@
     var LW = night ? libLight(env, L, 'dw', { x: 1, y: -0.2, key: '#ffcf8a', rim: '#ffe2b0', back: L.moon, bk: 0.4, k: 0.7,
       amb: L.amb, dark: L.shade }) : null;
     /* far plane (heat shimmer by day) */
-    if (!night && env.quality >= 0.5) { shimmer(g, pl.far, pan * 0.12, 0, hor - 34, hor + 14, time, 1.6); }
-    else { blit(g, pl.far, pan * 0.12, 0); }
+    if (!night && env.quality >= 0.5) { shimmer(g, pl.far, lay(env, pan, 0.12), 0, hor - 34, hor + 14, time, 1.6); }
+    else { blit(g, pl.far, lay(env, pan, 0.12), 0); }
     /* the barrage on the horizon: flashes under a lid of smoke */
     if (night && (nG || nT)) {
       g.save();
@@ -1165,13 +1166,13 @@
       for (i = 0; i < 16; i++) {
         fl = salvo(tq, 0.9 + hash(i * 3.3) * 0.9, hash(i * 7.1));
         if (fl <= 0) { continue; }
-        x = X0 + 100 + hash(i * 1.7) * (FW - 200) + pan * 0.12;
+        x = X0 + 100 + hash(i * 1.7) * (FW - 200) + lay(env, pan, 0.12);
         glow(g, x, hor - 2, 60 + 90 * hash(i), '#ffb25a', 0.55 * fl);
         glow(g, x, hor - 30, 260, '#ff7a3a', 0.14 * fl);
       }
       g.restore();
       for (i = 0; i < 2; i++) {
-        fx('searchlight', [g, 380 + i * 560 + pan * 0.12, hor, (i ? 6 : -4) + Math.sin(time * 0.2 + i) * 2, 420,
+        fx('searchlight', [g, 380 + i * 560 + lay(env, pan, 0.12), hor, (i ? 6 : -4) + Math.sin(time * 0.2 + i) * 2, 420,
           { w: 60, col: '#cfe3ef', a: 0.16 }], null);
       }
     }
@@ -1186,29 +1187,32 @@
       x = 1180 - i * 96 - tq * 16 + hash(i * 5.5) * 20;
       y = hor + 36 + i * 1.5;
       trail(g, puffD, x + 20, y - 4, s * 0.8, -1, tq + i * 0.37, 7, 70, 16, night ? 0.35 : 0.55, 40 + i);
-      veh(g, x, y, qh(62 * s * 2.2), { kind: 'truck', face: -1, light: LF, t: tq, move: true, col: '#8a7a5a', men: 'uk' });
+      veh(g, x, y, qh(62 * s * 2.2), { kind: 'truck', face: -1, light: LF, t: tq, move: true, col: '#8a7a5a', men: dc.truck });
     }
     /* tanks in echelon, moving right, dust trails glowing in the back-light */
     var tanks = [];
     for (i = 0; i < nT; i++) {
       var dz = nT > 1 ? i / (nT - 1) : 0;
       s = lerp(1, 0.42, dz);
-      tanks.push({ i: i, s: s, x: lerp(560, 930, dz) - (nT === 1 ? 0 : 0) + tq * 34 * s - 60, y: lerp(470, hor + 72, Math.pow(dz, 0.8)) });
+      tanks.push({ i: i, s: s, x: lerp(300, 800, dz) + tq * 26 * s, y: lerp(470, hor + 72, Math.pow(dz, 0.8)) });
     }
     for (i = tanks.length - 1; i >= 0; i--) {
       var tk = tanks[i];
       len = qh(250 * tk.s);
       trail(g, puffD, tk.x - len * 0.45, tk.y - len * 0.06, tk.s * 1.25, 1, tq + i * 0.53, 11, 230, 36, storm ? 0.75 : (night ? 0.4 : 0.62), 10 + i);
-      veh(g, tk.x, tk.y, len, { kind: kind, face: 1, light: tk.i === 0 ? LL : LM, t: tq, move: true, col: night ? '#5e6048' : '#b39561',
-        skirts: kind === 'panzer4' && !night ? false : undefined });
+      if (kind === 'matilda') {
+        matilda(g, env, tk.x, tk.y, len * 0.92, { face: 1, light: tk.i === 0 ? LL : LM, t: tq, move: true, col: night ? '#6a6a58' : '#b4a47a' });
+      } else {
+        veh(g, tk.x, tk.y, len, { kind: kind, face: 1, light: tk.i === 0 ? LL : LM, t: tq, move: true, col: dc.col || (night ? '#5e6048' : '#b39561') });
+      }
       if (LB('shadow')) { fx('shadow', [g, tk.x, tk.y + 2, len * 1.05, 0.45]); }
     }
     /* the gun battery */
     var crewLight = LL;
-    for (i = 0; i < nG; i++) {
-      s = lerp(0.8, 0.5, nG > 1 ? i / (nG - 1) : 0);
-      x = 700 + i * 150 * s + (nG === 1 ? 0 : 0);
-      y = 456 - i * 26;
+    for (i = nG - 1; i >= 0; i--) {
+      s = lerp(0.82, 0.55, nG > 1 ? i / (nG - 1) : 0);
+      x = 900 + i * 120;
+      y = 486 - i * 30;
       fl = salvo(tq, 2.2, 0.17 + i * 0.29);
       len = qh(170 * s);
       veh(g, x, y, len, { kind: 'fieldgun', face: 1, light: (fl > 0 && LW) ? LW : LL, t: tq, fire: fl, gun: 22 });
@@ -1220,16 +1224,16 @@
       fxSmoke(g, x + len * 0.62, y - len * 0.28, 22 * s, 60 * s, { t: time + i * 3, seed: 30 + i, col: night ? '#2a3040' : '#b8a488',
         lit: night ? hx(L.moon) : '#fff1d0', a: 0.35, wind: 0.6, n: 6 });
       var cl = (fl > 0 && LW) ? LW : crewLight;
-      fig(g, x - len * 0.42, y + 2, 118 * s, { nation: 'uk', pose: fl > 0 ? 'kneel' : 'kneel', face: 1, light: cl, t: tq, seed: 60 + i, gun: 'none' });
-      fig(g, x - len * 0.7, y + 4, 124 * s, { nation: 'uk', pose: 'carry', face: 1, light: cl, t: tq, seed: 70 + i, gun: 'none', phase: i * 0.3 });
+      fig(g, x - len * 0.42, y + 2, 118 * s, { nation: crew, pose: 'kneel', face: 1, light: cl, t: tq, seed: 60 + i, gun: 'none' });
+      fig(g, x - len * 0.7, y + 4, 124 * s, { nation: crew, pose: 'carry', face: 1, light: cl, t: tq, seed: 70 + i, gun: 'none', phase: i * 0.3 });
     }
     g.restore();
     /* the battery officer on the dune lip: binoculars, or speaking */
-    blit(g, pl.fore, pan * 1.15, 0);
+    blit(g, pl.fore, lay(env, pan, 1.15), 0);
     if (nG || nT) {
       g.save();
-      g.translate(pan * 1.15, 0);
-      fig(g, 206, 446, 158, { nation: 'uk', dress: 'officer', pose: env.speaking ? 'speak' : 'binoc', talk: !!env.speaking,
+      g.translate(lay(env, pan, 1.15), 0);
+      speaker(g, env, 'desert', 206, 446, 158, { nation: crew, dress: 'officer', pose: env.speaking ? 'speak' : 'binoc', idle: 'stand', talk: !!env.speaking,
         face: 1, light: LL, t: tq, seed: 3, gun: 'none' });
       g.restore();
     }
@@ -1437,10 +1441,89 @@
     var hor = 312, sunX = 860, sunY = 262, blizzard = bool(p.blizzard), forest = bool(p.forest);
     var pl = winterPlanes(g, env, L, { hor: hor, sunX: sunX, sunY: sunY, forest: forest, trackY0: 500, blizzard: blizzard });
     var pan = (t - 0.5) * 30 * dir;
-    blit(g, pl.far, pan * 0.1, 0);
-    blit(g, pl.mid, pan * 0.4, 0);
-    blit(g, pl.fore, pan * 1.2, 0);
-    var tq = env.tq, wx = blizzard ? -520 : -60, wy = blizzard ? 170 : 55;
+    blit(g, pl.far, lay(env, pan, 0.1), 0);
+    blit(g, pl.mid, lay(env, pan, 0.4), 0);
+    var tq = env.tq, time = env.time, wx = blizzard ? -520 : -60, wy = blizzard ? 170 : 55, i, k;
+    var n = nOf(p.n, 8, 0, 24), ski = bool(p.ski), rifles = p.rifles === undefined ? true : bool(p.rifles);
+    var wc = winterCtx(env), nT = countOf(p.tanks, 2, 4), nF = countOf(p.fires, 2, 4), nation = str(p.nation) || wc.nation;
+    var night = L.night, keyC = night ? L.moon : L.key, rimC = pl.rim;
+    var LL = libLight(env, L, 'w', { x: sunX > W / 2 ? 0.85 : -0.85, y: -0.3, key: keyC, rim: rimC, back: L.rim, bk: 0.4,
+      k: night ? 0.22 : 0.3, amb: L.amb, dark: L.shade });
+    var LF = libLight(env, L, 'wf', { x: 0, y: 1, key: '#ffb060', rim: '#ffcf8a', back: L.rim, bk: 0.35, k: 0.55, amb: L.amb, dark: L.shade });
+    /* the track as a curve: u → point; figures scale with their depth */
+    function tp(u) {
+      var a = [X0, 500], b = [300, 470], c = [760, hor + 64], d = [W + MX, hor + 36], v = 1 - u;
+      return [v * v * v * a[0] + 3 * v * v * u * b[0] + 3 * v * u * u * c[0] + u * u * u * d[0], v * v * v * a[1] + 3 * v * v * u * b[1] + 3 * v * u * u * c[1] + u * u * u * d[1]];
+    }
+    function depthK(y) { return clamp((y - hor) / (500 - hor), 0.05, 1.2); }
+    g.save();
+    g.translate(lay(env, pan, 0.4), 0);
+    /* everything on the snowfield goes into one list, drawn far to near */
+    var items = [];
+    for (i = 0; i < nF; i++) {
+      var fu = 0.2 + i * 0.24, fp = tp(fu), fk = depthK(fp[1]);
+      items.push({ y: fp[1] + (i % 2 ? -14 : 22) * fk, kind: 'fire', x: fp[0] + (i % 2 ? 110 : -130) * fk, k: fk, i: i });
+    }
+    for (i = 0; i < nT; i++) {
+      var tu = clamp(0.4 + i * 0.17 + (dir < 0 ? -1 : 1) * tq * 0.006, 0.05, 0.98), tpp = tp(tu), tk = depthK(tpp[1]);
+      items.push({ y: tpp[1], kind: 'tank', x: tpp[0], k: tk, i: i });
+    }
+    for (i = 0; i < n; i++) {
+      var u0 = fract(0.1 + i * (0.8 / Math.max(1, n)) + hash(i * 3.3) * 0.02 + dir * tq * (ski ? 0.012 : 0.005));
+      if (nT) { u0 = 0.1 + u0 * 0.26 + (i % 3 === 2 ? 0.55 : 0); }
+      var pp = tp(u0), kk = depthK(pp[1]);
+      items.push({ y: pp[1] + (hash(i * 5.3) - 0.5) * 10 * kk, kind: 'man', x: pp[0] + (hash(i * 7.1) - 0.5) * 30 * kk, k: kk, i: i });
+    }
+    items.sort(function (a, b) { return a.y - b.y; });
+    var spray = puffSprite(g, env, 'w.spray', mix(pl.snowLit, '#ffffff', 0.4), '#ffffff', sunX < W / 2);
+    for (k = 0; k < items.length; k++) {
+      var m = items[k];
+      if (m.kind === 'fire') {
+        /* a campfire: a warm pool on the snow, men warming their hands */
+        var fk2 = m.k, fxp = m.x, fyp = m.y;
+        g.save(); g.translate(fxp, fyp); g.scale(1, 0.32);
+        g.globalCompositeOperation = 'lighter';
+        glow(g, 0, 0, 260 * fk2, '#ff9a4a', 0.35);
+        g.restore();
+        fig(g, fxp + 58 * fk2, fyp - 4 * fk2, 184 * fk2, { nation: nation, dress: 'coat', pose: 'hold', props: [], face: -1, light: LF, t: tq, seed: 130 + m.i, gun: 'none' });
+        fig(g, fxp - 62 * fk2, fyp - 2 * fk2, 178 * fk2, { nation: nation, dress: 'coat', pose: 'hold', props: [], face: 1, light: LF, t: tq, seed: 120 + m.i, gun: 'none' });
+        fxFire(g, fxp, fyp + 2 * fk2, 30 * fk2, 46 * fk2, { t: tq, i: 1, seed: 5 + m.i, glow: true });
+        fx('embers', [g, fxp, fyp - 30 * fk2, 50 * fk2, 160 * fk2, { t: time, n: 12, seed: 9 + m.i }]);
+      } else if (m.kind === 'tank') {
+        trail(g, spray, m.x - dir * 150 * m.k, m.y - 10 * m.k, m.k * 1.2, dir, tq + m.i * 0.3, 8, 160, 20, 0.6, 50 + m.i);
+        veh(g, m.x, m.y, 330 * m.k, { kind: wc.tank, face: dir, light: LL, t: tq, move: true, snow: true, col: wc.tank === 't34' ? '#b4bab2' : undefined });
+      } else {
+        var h = 190 * m.k * (0.94 + hash(m.i) * 0.12);
+        if (h < 4) { continue; }
+        var o = { nation: nation, dress: ski ? 'winter' : (hash(m.i * 2.2) < 0.25 ? 'winter' : 'coat'), pose: 'walk', face: dir, light: LL, t: tq,
+          phase: hash(m.i * 1.3), seed: 60 + m.i, carry: 'slung' };
+        if (!rifles) { o.gun = 'none'; }
+        if (ski) {
+          /* skis and poles under a gliding skier */
+          g.strokeStyle = css(L.shade); g.lineWidth = Math.max(1, 3 * m.k); g.lineCap = 'round';
+          var sw2 = Math.sin((tq * 0.9 + hash(m.i * 1.3)) * Math.PI * 2) * 22 * m.k;
+          g.beginPath();
+          g.moveTo(m.x - 60 * m.k + sw2, m.y); g.lineTo(m.x + 70 * m.k + sw2, m.y - 2 * m.k);
+          g.moveTo(m.x - 64 * m.k - sw2, m.y + 3 * m.k); g.lineTo(m.x + 66 * m.k - sw2, m.y + 1 * m.k);
+          g.stroke();
+          g.lineWidth = Math.max(0.8, 1.6 * m.k);
+          g.beginPath();
+          g.moveTo(m.x + dir * 18 * m.k, m.y - h * 0.55); g.lineTo(m.x - dir * 30 * m.k + sw2, m.y);
+          g.moveTo(m.x - dir * 6 * m.k, m.y - h * 0.5); g.lineTo(m.x - dir * 50 * m.k - sw2, m.y + 2 * m.k);
+          g.stroke();
+        }
+        fig(g, m.x, m.y, h, o);
+      }
+    }
+    g.restore();
+    blit(g, pl.fore, lay(env, pan, 1.2), 0);
+    /* an officer on the bank, urging the column on */
+    if (n || nT) {
+      g.save(); g.translate(lay(env, pan, 1.2), 0);
+      speaker(g, env, 'winter', dir < 0 ? 990 : 250, dir < 0 ? 528 : 484, 236, { nation: nation, dress: 'officer', pose: env.speaking ? 'speak' : 'point', idle: 'point',
+        talk: !!env.speaking, face: dir, light: LL, t: tq, seed: 7 });
+      g.restore();
+    }
     drift(g, env, { n: blizzard ? 700 : 260, wx: wx, wy: wy, seed: 5, size: blizzard ? 2.6 : 2.2, sway: blizzard ? 2 : 6,
       col: css(mix(pl.snowLit, '#ffffff', 0.4), 0.85) });
     if (blizzard) {
@@ -1934,6 +2017,43 @@
     });
   }
 
+  /* Parallax: my own slow lateral drift (pan) scaled per plane, plus the
+     engine camera's pan (env.cam.x) so far planes lag and near ones lead. */
+  function lay(env, pan, f) {
+    var cx = (env && env.cam && typeof env.cam.x === 'number') ? env.cam.x : 0;
+    return pan * f + cx * (1 - f);
+  }
+  /* A named commander for the speaking figure, only where his presence in
+     such a scene is historically plausible; sticky for the whole shot.  */
+  var FIELD_LEADERS = {
+    desert: ['montgomery', 'churchill'], march: ['degaulle', 'eisenhower', 'zhukov'],
+    bridge: ['churchill', 'eisenhower', 'montgomery'], mountain: ['anders', 'tito'], winter: ['mannerheim', 'zhukov']
+  };
+  function fieldLeader(env, scene) {
+    var ca = cacheOf(env), k = 'lead:' + scene, l = LB('leaderFor'), list = FIELD_LEADERS[scene], i, who;
+    if (ca[k] !== undefined) { return ca[k]; }
+    ca[k] = null;
+    if (l && list && env.speakers && env.speakers.length) {
+      for (i = 0; i < env.speakers.length; i++) {
+        try { who = l.leaderFor(String(env.speakers[i])); } catch (e) { who = null; }
+        if (who && list.indexOf(who) >= 0) { ca[k] = who; break; }
+      }
+    }
+    return ca[k];
+  }
+  /* the speaking figure: a named commander when one fits, else the given figure */
+  function speaker(g, env, scene, x, y, h, o) {
+    var who = fieldLeader(env, scene), l = LB('leader'), q = {}, key, spk = null;
+    for (key in o) { if (o.hasOwnProperty(key)) { q[key] = o[key]; } }
+    if (who && l) {
+      try { spk = LB('leaderFor').leaderFor(String(env.speaker || '')); } catch (e) { spk = null; }
+      q.talk = !!env.speaking && spk === who;
+      q.pose = q.talk ? 'speak' : (o.idle || 'stand');
+      try { l.leader(g, x, y, qh(h), who, q); return; } catch (e2) { /* fall through */ }
+    }
+    fig(g, x, y, h, q);
+  }
+
   /* ------------------------------------------------------------------ *
    *  a road or street running diagonally into depth (ground camera)     *
    *  P(s) = P0 + s·d on the ground; the far kerb/wall is offset along n. *
@@ -1962,7 +2082,7 @@
   function facades(x, rd, o) {
     var r = rng(o.seed), s = o.s0, bw, bh, floors, i, j, cols, fw, winW = 1.25, winH = 2.0, list = [];
     while (s < o.s1) {
-      bw = 9 + r() * 10; floors = 4 + Math.floor(r() * 3); bh = floors * 3.4 + 1.2;
+      bw = 9 + r() * 10; floors = o.floors ? o.floors[0] + Math.floor(r() * (o.floors[1] - o.floors[0] + 1)) : 4 + Math.floor(r() * 3); bh = floors * 3.4 + 1.2;
       list.push({ s0: s, s1: s + bw, h: bh, floors: floors, tone: r(), ruin: o.ruin ? r() : 0, seed: Math.floor(r() * 1000) });
       s += bw;
     }
@@ -1991,11 +2111,14 @@
       x.fillStyle = wg;
       x.beginPath();
       x.moveTo(rd.sx(b.s0, o.off), rd.sy(b.s0, o.off, 0));
+      var jag = null, steps = 9;
       if (b.ruin > 0.35) {
-        var k2, steps = 9;
+        var k2;
+        jag = [];
+        for (k2 = 0; k2 <= steps; k2++) { jag.push(top * (0.45 + 0.55 * rs())); }
         for (k2 = 0; k2 <= steps; k2++) {
-          var ss = lerp(b.s0, b.s1, k2 / steps), hh = top * (0.45 + 0.55 * rs()) * (k2 === 0 || k2 === steps ? 1 : 1);
-          x.lineTo(rd.sx(ss, o.off), rd.sy(ss, o.off, hh));
+          var ss = lerp(b.s0, b.s1, k2 / steps);
+          x.lineTo(rd.sx(ss, o.off), rd.sy(ss, o.off, jag[k2]));
         }
       } else {
         x.lineTo(rd.sx(b.s0, o.off), rd.sy(b.s0, o.off, top));
@@ -2057,7 +2180,12 @@
         var v0 = 1.2 + j * 3.4 + 0.7;
         for (var c = 0; c < cols; c++) {
           var s0 = b.s0 + fw * c + (fw - winW) / 2;
-          var hole = b.ruin > 0.35 && (v0 > top * 0.4 || rs() < 0.3);
+          if (jag) {
+            /* no windows above the broken wall: take the lower of the two jag points around it */
+            var ja = Math.floor((s0 - b.s0) / (b.s1 - b.s0) * steps), jb = Math.min(steps, ja + 1);
+            if (v0 + winH + (o.arched ? winW * 0.5 : 0) > Math.min(jag[clamp(ja, 0, steps)], jag[jb]) - 0.4) { continue; }
+          }
+          var hole = b.ruin > 0.35 && (v0 > top * 0.3 || rs() < 0.3);
           var litW = !hole && rs() < (o.winLit || 0);
           if (j === 0) {
             x.fillStyle = css(o.door || o.glass);
@@ -2066,6 +2194,13 @@
           }
           x.fillStyle = css(hole ? o.hole : (litW ? o.winCol : o.glass));
           x.beginPath(); quadP(x, rd, s0, s0 + winW, o.off, v0, v0 + winH); x.fill();
+          if (o.arched) {
+            /* a round arch over the opening, and the brick voussoirs */
+            var acx = rd.sx(s0 + winW / 2, o.off), acy = rd.sy(s0 + winW / 2, o.off, v0 + winH), ark = rd.k(s0 + winW / 2, o.off);
+            x.beginPath(); x.ellipse(acx, acy + 0.5, winW * 0.5 * ark * 0.93, winW * 0.42 * ark, 0, Math.PI, 0); x.fill();
+            x.strokeStyle = css(o.trim, 0.7); x.lineWidth = Math.max(1, ark * 0.14);
+            x.beginPath(); x.ellipse(acx, acy + 0.5, winW * 0.5 * ark * 0.93 + ark * 0.1, winW * 0.42 * ark + ark * 0.1, 0, Math.PI, 0); x.stroke();
+          }
           if (!hole) {
             /* reveal: the jamb catching light, the head in shadow, a sill */
             x.fillStyle = css(o.trim, 0.55);
@@ -2174,26 +2309,31 @@
    *  params: n, mood grim·victory·weary·prisoners, snow, rain, flags,   *
    *          dir, city (+ nation, guards)                               *
    * ================================================================== */
-  function marchSetup(p) {
+  function marchSetup(p, env) {
     var mood = str(p.mood);
     if (mood !== 'victory' && mood !== 'weary' && mood !== 'prisoners') { mood = 'grim'; }
     var snow = bool(p.snow), city = bool(p.city), fl = p.flags;
-    var nation = str(p.nation), guards = str(p.guards);
+    var c = marchCtx(env, mood, snow, city);
+    var nation = str(p.nation) || c.nation, guards = str(p.guards) || c.guards;
+    var civ = nation === 'civ' || (!str(p.nation) && c.civ), refugees = bool(p.refugees) || c.refugees, mixed = !!c.mixed;
     if (!nation && fl && typeof fl !== 'boolean') {
       var c0 = typeof fl === 'string' ? fl : (fl.length ? fl[0] : '');
       if ({ us: 1, uk: 1, su: 1, fr: 1, pl: 1, tr: 1, gr: 1, yu: 1, au: 1, it: 1, jp: 1 }[c0]) { nation = c0; }
       if (c0 === 'fr_free') { nation = 'fr'; }
+      if (c0 === 'red') { nation = 'su'; }
+      if (c0 === 'dark') { nation = 'de'; }
+      if (c0 === 'ca') { nation = 'uk'; }
     }
     if (mood === 'prisoners') {
       if (!nation) { nation = (snow || city) ? 'de' : 'us'; }
       if (!guards) { guards = nation === 'de' ? 'su' : (nation === 'us' ? 'jp' : 'uk'); }
     }
-    if (!nation) { nation = snow ? 'su' : 'uk'; }
-    return { mood: mood, snow: snow, city: city, nation: nation, guards: guards };
+    if (!nation || nation === 'civ') { nation = civ ? (mixed ? 'uk' : 'civ') : (snow ? 'su' : 'uk'); }
+    return { mood: mood, snow: snow, city: city, nation: nation, guards: guards, civ: civ, refugees: refugees, mixed: mixed, sledges: !!c.sledges };
   }
   SC.march = function (g, t, p, env) {
     p = p || {};
-    var M = marchSetup(p), mood = M.mood, L = lightOf(env, SC.march.mood(p));
+    var M = marchSetup(p, env), mood = M.mood, L = lightOf(env, SC.march.mood(p));
     var rain = bool(p.rain) || L.mood === 'rain', snow = M.snow, city = M.city, dir = dirOf(p.dir, 1), tq = env.tq, time = env.time;
     var night = L.night, n = nOf(p.n, 36, 4, 90), i;
     var hor = 250, cm = cam(hor, 900, 3.2), sunX = 930, sunY = night ? 70 : hor - 30;
@@ -2319,21 +2459,24 @@
           }
         }
         for (i = 140; i >= 40; i -= 9) {
-          var k4 = rd.k(i, -6.5);
-          poplar(x, rd.sx(i, -6.5), rd.sy(i, -6.5, 0), 22 * k4, hazeC(L, trD, clamp((i - 20) / 110, 0.1, 0.75)),
-            hazeC(L, trL, clamp((i - 20) / 110, 0.1, 0.75)), rimC, sunX < rd.sx(i, -6.5), 170 + i);
+          var k4 = rd.k(i, -6.5), hz4 = clamp((i - 20) / 110, 0.1, 0.75);
+          if (snow) {
+            birch(x, rd.sx(i, -6.5), rd.sy(i, -6.5, 0), 12 * k4, hazeC(L, L.shade, hz4), hazeC(L, litC(L, '#d8dde0', 0.9), hz4), rimC, sunX < rd.sx(i, -6.5), 170 + i);
+          } else {
+            poplar(x, rd.sx(i, -6.5), rd.sy(i, -6.5, 0), 22 * k4, hazeC(L, trD, hz4), hazeC(L, trL, hz4), rimC, sunX < rd.sx(i, -6.5), 170 + i);
+          }
         }
       }
       hazeBand(x, hor - 10, hor + 60, L.haze, 0.35, 0);
     });
     var pan = (t - 0.5) * 26 * dir;
-    blit(g, planes, pan * 0.3, 0);
+    blit(g, planes, lay(env, pan, 0.3), 0);
     g.save();
-    g.translate(pan * 0.3, 0);
+    g.translate(lay(env, pan, 0.3), 0);
     /* the column */
     var files = mood === 'victory' ? 4 : (mood === 'weary' ? 2 : (mood === 'prisoners' ? 4 : 3));
     var ranks = Math.ceil(n / files), sA = -3, sB = 70;
-    var spacing = clamp((sB - sA) / ranks, 1.35, 7), v = mood === 'victory' ? 1.3 : (mood === 'grim' ? 1.2 : (mood === 'weary' ? 0.75 : 0.9));
+    var spacing = clamp((sB - sA) / ranks, 1.35, M.refugees ? 3.2 : 7), v = mood === 'victory' ? 1.3 : (mood === 'grim' ? 1.2 : (mood === 'weary' ? 0.75 : 0.9));
     var pose = (mood === 'victory' || mood === 'grim') ? 'march' : 'walk';
     var LL = libLight(env, L, 'm', { x: 0.92, y: -0.25, key: keyC, rim: rimC, back: night ? L.moon : mix(L.amb, L.rim, 0.5),
       bk: 0.35, k: night ? 0.22 : (L.mood === 'snow' || L.mood === 'day' ? 0.45 : 0.2), amb: L.amb, dark: L.shade });
@@ -2381,6 +2524,21 @@
         if (o.dress === 'child') { h *= 0.62; }
       } else if (m.guard) {
         o.nation = M.guards; o.pose = 'walk'; o.carry = 'slung'; o.dress = snow ? 'coat' : 'field';
+      } else if (M.civ && (!M.mixed || hash(m.i * 6.6) < 0.6)) {
+        /* civilians: students, strikers or refugees with what they can carry */
+        var cr2 = hash(m.i * 3.3);
+        o.nation = 'civ'; o.pose = 'walk';
+        if (M.refugees) {
+          o.dress = cr2 < 0.3 ? 'woman' : (cr2 < 0.5 ? 'coat' : (cr2 < 0.66 ? 'worker' : (cr2 < 0.8 ? 'child' : 'coat')));
+          if (hash(m.i * 4.7) < 0.45 && o.dress !== 'child') { o.pose = 'carry'; o.props = ['bag']; }
+          if (snow && o.dress !== 'woman') { o.hat = hash(m.i * 5.9) < 0.5 ? 'flatcap' : 'scarf'; }
+        } else if (mood === 'prisoners') {
+          o.dress = cr2 < 0.5 ? 'coat' : 'suit'; o.hat = 'none';
+        } else {
+          o.dress = cr2 < 0.6 ? 'worker' : (cr2 < 0.8 ? 'coat' : 'woman');
+        }
+        if (o.dress === 'child') { h *= 0.62; }
+        o.phase = hash(m.i * 1.3);
       } else if (mood === 'prisoners') {
         o.nation = M.nation; o.pose = 'walk'; o.gun = 'none'; o.dress = hash(m.i * 2.2) < 0.7 ? 'coat' : 'field';
         o.hat = hash(m.i * 4.4) < 0.5 ? 'none' : 'side';
@@ -2393,6 +2551,15 @@
         if (mood === 'weary' && hash(m.i * 8.8) < 0.2) { o.pose = 'walk'; o.phase += 0.37; }
       }
       if (h < 3) { continue; }
+      if (M.refugees && !m.crowd && !m.guard && m.i % (M.sledges ? 4 : 7) === 3) {
+        if (M.sledges) {
+          sledge(g, env, x - dir * h * 0.55, y, h / 190, dir, Lm, m.i);
+          o.pose = 'walk'; o.props = null; o.dress = hash(m.i) < 0.6 ? 'woman' : 'coat';
+        } else {
+          handcart(g, env, x + dir * h * 0.5, y, h / 190, dir, Lm, m.i);
+          o.pose = 'lean'; o.props = null;
+        }
+      }
       fig(g, x, y, h, o);
       /* the colour party carries the flags at the head of a parade */
       if (flags.length && mood !== 'prisoners' && !m.guard && !m.crowd && m.i < files && m.i < flags.length + 1 && m.i % 2 === 0) {
@@ -2401,12 +2568,14 @@
     }
     g.restore();
     /* the roadside figure: an officer who salutes a parade or speaks */
-    var ox = 250 + pan * 0.9, oy = 540;
+    var ox = 250 + lay(env, pan, 0.9), oy = 540;
     var LO = libLight(env, L, 'mo', { x: 0.92, y: -0.25, key: keyC, rim: rimC, back: L.rim, bk: 0.5, k: (L.mood === 'snow' || L.mood === 'day') ? 0.4 : 0.16, amb: L.amb, dark: L.shade });
-    if (mood !== 'prisoners' || env.speaking) {
+    if ((mood !== 'prisoners' && !M.civ) || env.speaking) {
       g.save();
-      fig(g, ox, oy, 262, { nation: mood === 'prisoners' ? M.guards : M.nation, dress: 'officer', face: 1,
-        pose: env.speaking ? 'speak' : (mood === 'victory' ? 'salute' : 'stand'), talk: !!env.speaking, light: LO, t: tq, seed: 9, gun: 'none' });
+      speaker(g, env, (mood === 'prisoners' || M.civ) ? 'none' : 'march', ox, oy, 262, { nation: M.civ && mood !== 'prisoners' ? 'civ' : (mood === 'prisoners' ? M.guards : M.nation),
+        dress: M.civ && mood !== 'prisoners' ? 'coat' : 'officer', face: 1,
+        pose: env.speaking ? 'speak' : (mood === 'victory' ? 'salute' : 'stand'), idle: mood === 'victory' ? 'salute' : 'stand',
+        talk: !!env.speaking, light: LO, t: tq, seed: 9, gun: 'none' });
       g.restore();
     }
     if (rain) {
@@ -2670,7 +2839,7 @@
       }
     });
     var pan = (t - 0.5) * 34 * dir;
-    blit(g, bg, pan * 0.25, 0);
+    blit(g, bg, lay(env, pan, 0.25), 0);
     var LL = libLight(env, L, 'k', { x: sunX < W / 2 ? -0.9 : 0.9, y: -0.3, key: keyC, rim: rimC, back: night ? L.moon : mix(L.amb, L.rim, 0.5),
       bk: 0.35, k: (snow || L.mood === 'day') ? 0.45 : 0.16, amb: L.amb, dark: L.shade });
     var smokeSpr = billowSprite(g, env, 'k.smk', night ? mix(L.shade, '#1a1418', 0.5) : mix(L.shade, '#2a2228', 0.5),
@@ -2678,7 +2847,7 @@
     var dustSpr = puffSprite(g, env, 'k.dust', snow ? mix(L.hor, '#ffffff', 0.4) : mix(litC(L, groundM, 0.9), L.haze, 0.4),
       snow ? '#ffffff' : rimC, sunX < W / 2);
     g.save();
-    g.translate(pan * 0.5, 0);
+    g.translate(lay(env, pan, 0.5), 0);
     /* burning wrecks far off, their smoke leaning downwind */
     for (i = 0; i < nW; i++) {
       var zw = 55 + i * 23 + hash(i * 3.1) * 12, xw = cm.x(-30 + i * 22 + hash(i) * 10, zw) , yw = cm.y(zw), lw = 6.2 * f / zw;
@@ -2750,7 +2919,7 @@
         phase: hash(i * 1.9), seed: 40 + i, dress: snow ? 'winter' : 'field' });
     }
     g.restore();
-    blit(g, fg, pan * 1.2, 0);
+    blit(g, fg, lay(env, pan, 1.2), 0);
     if (snow) { drift(g, env, { n: 260, wx: -60 * dir, wy: 60, seed: 11, size: 2.2, sway: 5, col: css('#ffffff', 0.85) }); }
     if (dust) {
       g.fillStyle = css(mix(L.haze, L.key, 0.2), 0.12);
@@ -2760,7 +2929,7 @@
     if (mud) { fx('rain', [g, { t: tq, n: env.quality < 0.6 ? 110 : 220, ang: 10, len: 20, col: '#cfd8dc', a: 0.25, seed: 4 }]); }
     if (night) {
       /* a parachute flare drifting down over the field */
-      flare(g, 700 + pan * 0.3 + Math.sin(time * 0.3) * 20, 120 + t * 90, 1, tq);
+      flare(g, 700 + lay(env, pan, 0.3) + Math.sin(time * 0.3) * 20, 120 + t * 90, 1, tq);
     }
   };
   SC.tanks.mood = function (p) {
@@ -2889,6 +3058,18 @@
     }
     /* the overturned tram on its side, left of centre, in front of the heap */
     var tA = lerp(off0, off1, 0.08), tB = lerp(off0, off1, 0.46), th = 2.1;
+    if (o.noTram) {
+      /* a fortress: broken masonry blocks and a line of sandbags instead */
+      for (i = 0; i < 16; i++) {
+        of = lerp(off0, off1, 0.05 + r() * 0.9);
+        var bq = P(of, r() * 0.7, -0.7), bs = rd.k(s0, of) * (0.25 + r() * 0.35);
+        x.fillStyle = css(mix(o.brick || o.dark, o.dark, r() * 0.5));
+        x.beginPath(); x.moveTo(bq[0] - bs, bq[1]); x.lineTo(bq[0] - bs * 0.7, bq[1] - bs * 0.8); x.lineTo(bq[0] + bs * 0.8, bq[1] - bs * 0.6); x.lineTo(bq[0] + bs, bq[1]); x.closePath(); x.fill();
+        x.strokeStyle = css(o.rim, 0.75); x.lineWidth = 1;
+        x.beginPath(); x.moveTo(bq[0] - bs * 0.7, bq[1] - bs * 0.8); x.lineTo(bq[0] + bs * 0.8, bq[1] - bs * 0.6); x.stroke();
+      }
+      return;
+    }
     var a0 = P(tA, 0, -0.9), a1 = P(tB, 0, -0.9), b0 = P(tA, th, -0.9), b1 = P(tB, th * 0.96, -0.9);
     x.fillStyle = css(o.tram);
     x.beginPath(); x.moveTo(a0[0], a0[1]); x.lineTo(a1[0], a1[1]); x.lineTo(b1[0], b1[1]);
@@ -2940,13 +3121,18 @@
     p = p || {};
     var L = lightOf(env, SC.barricade.mood(p)), tq = env.tq, time = env.time, i, k;
     var fires = p.fires === true ? 2 : nOf(p.fires, 2, 0, 3), n = nOf(p.n, 6, 1, 14), ruins = bool(p.ruins);
-    var flags = flagList(p.flags, 'pl'), code = flags[0] || (p.flags ? 'pl' : null);
-    var nation = str(p.nation) || FLAG_NAT[code] || 'pl';
-    var partisan = nation !== 'su' && nation !== 'us' && nation !== 'uk';
+    var bc = barricadeCtx(env) || {}, flags = flagList(p.flags, bc.nation || 'pl'), code = flags[0] || (p.flags ? 'pl' : null);
+    var nation = str(p.nation) || FLAG_NAT[code] || bc.nation || 'pl';
+    var partisan = bc.partisan !== undefined ? bc.partisan : (nation !== 'su' && nation !== 'us' && nation !== 'uk');
+    var fortress = bool(p.fortress) || !!bc.fortress, moscow = !!bc.moscow;
+    if (moscow) {
+      if (p.fires === undefined) { fires = 0; }
+      if (env.mood === SC.barricade.mood(p)) { L = lightOf({ mood: 'snow', pal: null }, 'snow'); }
+    }
     var hor = 300, cm = cam(hor, 900, 1.6);
     var rd = curvedRoad(cm, -1.6, 3, 0.36, 0.36, 0, 1, -6, 160);
-    var fireCol = L.night || L.fire ? '#ff8a3d' : mix(L.key, '#ff9a4a', 0.4);
-    var keyC = L.fire || fires ? C(fireCol) : L.key, rimC = mix(keyC, '#ffe0b0', 0.35);
+    var fireCol = moscow ? mix(L.key, L.hor, 0.4) : (L.night || L.fire ? '#ff8a3d' : mix(L.key, '#ff9a4a', 0.4));
+    var keyC = (L.fire || fires) && !moscow ? C(fireCol) : L.key, rimC = mix(keyC, moscow ? '#ffffff' : '#ffe0b0', 0.35);
     var wallM = C('#7a6a5e');
     var bgKey = 'b.bg';
     var holes = [], wins = [];
@@ -2971,7 +3157,7 @@
       x.fillRect(X0, hor, FW, H + MY - hor);
       x.strokeStyle = css(rimC, 0.5); x.lineWidth = 1.3;
       var rr2;
-      for (rr2 = -0.7; rr2 <= 0.8; rr2 += 1.5) {
+      for (rr2 = -0.7; rr2 <= (fortress ? -1 : 0.8); rr2 += 1.5) {
         x.beginPath();
         for (k = -6; k < 150; k += 0.5) { if (k === -6) { x.moveTo(rd.sx(k, rr2), rd.sy(k, rr2, 0)); } else { x.lineTo(rd.sx(k, rr2), rd.sy(k, rr2, 0)); } }
         x.stroke();
@@ -2982,24 +3168,36 @@
         k += 0.3;
       }
       /* both walls of the street */
+      if (fortress) { wallM = C('#9a4a36'); }
       var wall = litC(L, wallM, 0.5), wallSh = darkC(L, wallM, 1.2);
       facades(x, rd, { s0: -6, s1: 150, off: 7, seed: 3, wall: mix(wall, wallSh, 0.5), wallSh: wallSh, trim: mix(wall, rimC, 0.3),
         glass: L.shade, door: L.shade, winCol: fireCol, winLit: fires ? 0.12 + fires * 0.05 : 0, hole: mix(fireCol, L.hor, 0.5),
-        ruin: ruins, rim: rimC, roof: L.shade, windows: wins, holes: holes, balcony: true });
+        ruin: ruins, rim: rimC, roof: fortress ? null : L.shade, windows: wins, holes: holes, balcony: !fortress,
+        floors: fortress ? [2, 2] : null, arched: fortress });
       facades(x, rd, { s0: -6, s1: 150, off: -7.5, seed: 4, wall: mix(wall, wallSh, 0.3), wallSh: wallSh, trim: mix(wall, rimC, 0.35),
         glass: L.shade, door: L.shade, winCol: fireCol, winLit: fires ? 0.1 + fires * 0.05 : 0, hole: mix(fireCol, L.hor, 0.5),
-        ruin: ruins, rim: rimC, roof: L.shade, windows: wins, holes: holes, balcony: true, sideWall: false });
+        ruin: ruins, rim: rimC, roof: fortress ? null : L.shade, windows: wins, holes: holes, balcony: !fortress, sideWall: false,
+        floors: fortress ? [2, 3] : null, arched: fortress });
       hazeBand(x, hor - 60, hor + 40, mix(fireCol, L.haze, 0.5), 0.35, 0);
       /* the barricade */
       barricadeShape(x, rd, 10, 6.8, -7.2, L, { seed: 9, lit: litC(L, '#8a8078', 0.5), dark: darkC(L, '#4a4440', 1.3),
-        wood: darkC(L, '#5a4030', 1.2), tram: darkC(L, '#6a3a30', 1.1), sand: darkC(L, '#8a7a5a', 1.1), rim: rimC });
+        wood: darkC(L, '#5a4030', 1.2), tram: darkC(L, '#6a3a30', 1.1), sand: darkC(L, '#8a7a5a', 1.1), rim: rimC,
+        noTram: fortress || moscow, brick: darkC(L, '#9a4a36', 1.0) });
+      if (moscow) {
+        /* anti-tank hedgehogs across the street beyond the sandbags */
+        var hq;
+        for (hq = 0; hq < 7; hq++) {
+          var ho = lerp(6, -6.5, hq / 6), hs = 18 + hash(hq) * 3;
+          hedgehog(x, rd.sx(hs, ho), rd.sy(hs, ho, 0), 2.4 * rd.k(hs, ho), darkC(L, '#3a3a3e', 1.2), rimC);
+        }
+      }
     });
     cacheOf(env)['b.wins'] = cacheOf(env)['b.wins'] || wins;
     wins = cacheOf(env)['b.wins'];
     var pan = (t - 0.5) * 22;
-    blit(g, bg, pan * 0.35, 0);
+    blit(g, bg, lay(env, pan, 0.35), 0);
     g.save();
-    g.translate(pan * 0.35, 0);
+    g.translate(lay(env, pan, 0.35), 0);
     /* windows alight */
     for (i = 0; i < wins.length; i++) {
       var w0 = wins[i];
@@ -3021,20 +3219,26 @@
     }
     fig(g, leadX, leadY, leadH, { nation: nation, dress: partisan ? 'partisan' : 'field', pose: env.speaking ? 'speak' : 'point',
       talk: !!env.speaking, face: 1, light: LL, t: tq, seed: 11, gun: env.speaking ? 'none' : 'rifle' });
-    var poses = ['aim', 'kneel', 'aim', 'throw', 'kneelaim', 'aim', 'kneel', 'aim'];
+    var poses = moscow ? ['dig', 'carry', 'dig', 'dig', 'carry', 'dig', 'stand', 'dig'] : ['aim', 'kneel', 'aim', 'throw', 'kneelaim', 'aim', 'kneel', 'aim'];
     for (i = 0; i < n; i++) {
       var so = lerp(5.4, -6, (i + 0.5) / n) + (hash(i * 2.1) - 0.5) * 0.6, ss = 8.7 - hash(i * 3.9) * 0.9;
       var fx2 = rd.sx(ss, so), fy2 = rd.sy(ss, so, 0), fh = 1.78 * rd.k(ss, so) * (0.95 + hash(i) * 0.1);
       var ps = poses[i % poses.length];
+      if (moscow) {
+        fig(g, fx2, fy2, fh * (ps === 'stand' ? 1 : 0.94), { nation: ps === 'stand' ? 'su' : 'civ', dress: ps === 'stand' ? 'coat' : (hash(i * 3.1) < 0.75 ? 'woman' : 'worker'),
+          pose: ps, face: i % 3 === 2 ? -1 : 1, light: LL, t: tq, seed: 20 + i, phase: hash(i * 1.1), hat: ps === 'stand' ? 'ushanka' : undefined });
+        continue;
+      }
       fig(g, fx2, fy2, fh, { nation: nation, dress: partisan ? 'partisan' : 'field', pose: ps, face: 1, light: LL, t: tq, seed: 20 + i,
-        hat: partisan && hash(i * 5.5) < 0.35 ? 'stahl' : undefined, phase: hash(i * 1.1) });
+        hat: partisan && nation === 'pl' && hash(i * 5.5) < 0.35 ? 'stahl' : (!partisan && nation === 'su' ? (hash(i * 5.5) < 0.6 ? 'ssh40' : 'pilotka') : undefined),
+        phase: hash(i * 1.1) });
       if (ps === 'aim' && salvo(tq, 1.9, hash(i * 7.3)) > 0) {
         fx('muzzle', [g, fx2 + fh * 0.62, fy2 - fh * 0.8, fh * 0.12, { ang: 0, t: tq }]);
       }
     }
     g.restore();
     /* embers and ash in the hot wind */
-    fx('embers', [g, W * 0.7 + pan * 0.35, hor + 40, 700, 380, { t: time, n: env.quality < 0.6 ? 30 : 60, seed: 5 }]);
+    fx('embers', [g, W * 0.7 + lay(env, pan, 0.35), hor + 40, 700, 380, { t: time, n: env.quality < 0.6 ? 30 : 60, seed: 5 }]);
     drift(g, env, { n: 90, wx: -30, wy: -26, seed: 41, size: 1.6, sway: 6, col: css(mix(fireCol, '#ffe0a0', 0.4), 0.55) });
     /* foreground: a fallen lamp-post and rubble in silhouette */
     var fgp = plane(g, env, 'b.fg', function (x) {
@@ -3058,7 +3262,7 @@
       x.fillStyle = css(fc);
       x.beginPath(); x.moveTo(1225, 336); x.lineTo(1290, 318); x.lineTo(1300, 340); x.lineTo(1250, 352); x.closePath(); x.fill();
     });
-    blit(g, fgp, pan * 1.2, 0);
+    blit(g, fgp, lay(env, pan, 1.2), 0);
   };
   SC.barricade.mood = function (p) { return (p && p.fires === 0) ? 'night' : 'fire'; };
 
@@ -3083,28 +3287,41 @@
       }
       ca[key] = fc;
     }
-    var t = num(o.t, 0), wind = clamp(num(o.wind, 0.8), 0, 1), face = o.face === -1 ? -1 : 1, n = Math.max(12, Math.ceil(w / 2.2)), i;
-    var dark = o.dark || '#0a0808', lit = o.lit || '#fff0d0', lx = num(o.lx, -0.6) * face;
+    /* the waving cloth is composed offscreen: fine slices for the wave, one
+       gradient laid over them (source-atop) for the folds' light and shade */
+    var ck = 'cfw:' + Math.round(w), cw = ca[ck], amp0 = h * 0.5, bw = Math.ceil(w + 4), bh = Math.ceil(h + amp0 * 2 + 4);
+    if (!cw) { cw = ca[ck] = newCanvas(bw * s, bh * s); }
+    var cx = cw.getContext('2d');
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    cx.globalCompositeOperation = 'source-over';
+    cx.clearRect(0, 0, cw.width, cw.height);
+    cx.setTransform(s, 0, 0, s, 0, 0);
+    var t = num(o.t, 0), wind = clamp(num(o.wind, 0.8), 0, 1), face = o.face === -1 ? -1 : 1, n = Math.max(12, Math.ceil(w / 2.5)), i;
+    var dark = o.dark || '#0a0808', lit = o.lit || '#fff0d0', lx = num(o.lx, -0.6) * face, shorten = 0.8 + 0.2 * wind;
+    var gr = cx.createLinearGradient(0, 0, w * shorten, 0);
     for (i = 0; i < n; i++) {
       var f = i / n, f2 = (i + 1) / n;
       var ph = t * (2 + wind * 2.6) - f * 6.5;
       var amp = h * 0.09 * (0.3 + wind) * Math.pow(f, 0.8);
       var droop = (1 - wind) * h * 0.8 * Math.pow(f, 1.4);
-      var yy = y + Math.sin(ph) * amp + droop, slope = Math.cos(ph) * (0.3 + f);
-      var shorten = 0.8 + 0.2 * wind;
-      var xa = x + face * w * f * shorten, xb = x + face * w * f2 * shorten;
-      var dx = Math.min(xa, xb), dw = Math.abs(xb - xa) + 0.7;
-      if (face < 0) {
-        g.save(); g.translate(dx + dw, 0); g.scale(-1, 1);
-        g.drawImage(fc, fc.width * f, 0, fc.width / n, fc.height, 0, yy, dw, h);
-        g.restore();
-      } else {
-        g.drawImage(fc, fc.width * f, 0, fc.width / n, fc.height, dx, yy, dw, h);
-      }
-      var sh = clamp(0.22 + slope * lx * 0.22, 0, 0.6), ew = dw - 0.7;
-      g.fillStyle = css(dark, sh); g.fillRect(dx, yy, ew, h);
-      if (slope * lx < -0.15) { g.fillStyle = css(lit, clamp(-slope * lx * 0.22, 0, 0.3)); g.fillRect(dx, yy, ew, h); }
-      if (o.haze) { g.fillStyle = css(o.hazeCol || '#808080', o.haze); g.fillRect(dx, yy, ew, h); }
+      var yy = amp0 + 2 + Math.sin(ph) * amp + droop;
+      var xa = w * f * shorten, dw = w * (f2 - f) * shorten + 0.6;
+      cx.drawImage(fc, fc.width * f, 0, fc.width / n, fc.height, xa, yy, dw, h);
+      var slope = Math.cos(ph) * (0.3 + f), v = slope * lx;
+      gr.addColorStop(f, v < 0 ? css(lit, clamp(-v * 0.3, 0, 0.32)) : css(dark, clamp(0.14 + v * 0.3, 0, 0.55)));
+    }
+    cx.globalCompositeOperation = 'source-atop';
+    cx.fillStyle = css(dark, 0.18);
+    cx.fillRect(0, 0, bw, bh);
+    cx.fillStyle = gr;
+    cx.fillRect(0, 0, bw, bh);
+    if (o.haze) { cx.fillStyle = css(o.hazeCol || '#808080', o.haze); cx.fillRect(0, 0, bw, bh); }
+    if (face < 0) {
+      g.save(); g.translate(x, 0); g.scale(-1, 1);
+      g.drawImage(cw, 0, y - amp0 - 2, bw, bh);
+      g.restore();
+    } else {
+      g.drawImage(cw, x, y - amp0 - 2, bw, bh);
     }
   }
   function flagPole(g, x, y, len, col, rim, w) {
@@ -3427,9 +3644,9 @@
       }
     });
     var pan = (t - 0.5) * 24;
-    blit(g, bg, pan * 0.4, 0);
+    blit(g, bg, lay(env, pan, 0.4), 0);
     g.save();
-    g.translate(pan * 0.4, 0);
+    g.translate(lay(env, pan, 0.4), 0);
     /* river fog */
     var fogS = sprite(g, env, 'r.fog', 400, 70, 200, 35, function (x) {
       softFill(x, function (c) { c.ellipse(0, 0, 185, 18, 0, 0, Math.PI * 2); }, css(mix(L.haze, '#ffffff', night ? 0.1 : 0.35), 0.55), 16);
@@ -3465,7 +3682,7 @@
     }
     /* traffic on the deck: tanks, then men on foot */
     var LL = libLight(env, L, 'r', { x: sunX < W / 2 ? -0.85 : 0.85, y: -0.35, key: keyC, rim: rimC, back: L.rim, bk: 0.35, k: night ? 0.2 : 0.3, amb: L.amb, dark: L.shade });
-    var tkKind = kind === 'pontoon' ? 't34' : 'sherman';
+    var bn = str(p.nation) || bridgeCtx(env, kind), tkKind = { su: 't34', de: 'panzer4', uk: 'sherman', us: 'sherman' }[bn] || 'sherman';
     for (i = 0; i < nT; i++) {
       var u = 0.12 + i * 0.2 + tq * 0.012, onDeck = !(blown && u > 0.4 && u < 0.62);
       if (u > 0.97 || !onDeck) { continue; }
@@ -3477,22 +3694,22 @@
       var uf = 0.05 + i * 0.045 + tq * 0.02 + hash(i) * 0.02;
       if (uf > 0.97 || (blown && uf > 0.4 && uf < 0.62)) { continue; }
       var fp = bpt(cm, G, uf, -1 + hash(i * 3) * 2, G.deck, false), fz2 = G.A[1] + (G.B[1] - G.A[1]) * uf;
-      fig(g, fp[0], fp[1], 1.78 * cm.f / fz2, { nation: kind === 'pontoon' ? 'su' : 'us', pose: 'run', carry: 'port', face: 1, light: LL, t: tq, phase: hash(i * 1.7), seed: 30 + i });
+      fig(g, fp[0], fp[1], 1.78 * cm.f / fz2, { nation: bn, pose: 'run', carry: 'port', face: 1, light: LL, t: tq, phase: hash(i * 1.7), seed: 30 + i });
     }
     g.restore();
-    blit(g, front, pan * 0.4, 0);
+    blit(g, front, lay(env, pan, 0.4), 0);
     /* smoke from the demolition */
     if (blown) {
       var smk = billowSprite(g, env, 'r.smk', mix(L.shade, '#2a2a2e', 0.4), rimC, sunX < W / 2 ? -0.7 : 0.7, 0.3, 0.85);
       var sp2 = bpt(cm, G, 0.52, 0, 2, false);
-      smokeColumn(g, smk, sp2[0] + pan * 0.4, sp2[1], 300, 30, tq, { n: 10, wind: 0.3, seed: 61, a: 0.7, rise: 0.05 });
+      smokeColumn(g, smk, sp2[0] + lay(env, pan, 0.4), sp2[1], 300, 30, tq, { n: 10, wind: 0.3, seed: 61, a: 0.7, rise: 0.05 });
     }
     /* the near bank and the officer who waves the men on */
-    blit(g, fg, pan * 1.1, 0);
+    blit(g, fg, lay(env, pan, 1.1), 0);
     var LO = libLight(env, L, 'ro', { x: sunX < W / 2 ? -0.85 : 0.85, y: -0.35, key: keyC, rim: rimC, back: L.rim, bk: 0.4, k: 0.2, amb: L.amb, dark: L.shade });
-    g.save(); g.translate(pan * 1.1, 0);
-    fig(g, 170, 468, 190, { nation: kind === 'pontoon' ? 'su' : 'us', dress: 'officer', pose: env.speaking ? 'speak' : 'point', talk: !!env.speaking, face: 1, light: LO, t: tq, seed: 7 });
-    fig(g, 330, 474, 170, { nation: kind === 'pontoon' ? 'su' : 'us', pose: 'kneel', face: 1, light: LO, t: tq, seed: 8 });
+    g.save(); g.translate(lay(env, pan, 1.1), 0);
+    speaker(g, env, 'bridge', 170, 468, 190, { nation: bn, dress: 'officer', pose: env.speaking ? 'speak' : 'point', idle: 'point', talk: !!env.speaking, face: 1, light: LO, t: tq, seed: 7 });
+    fig(g, 330, 474, 170, { nation: bn, pose: 'kneel', face: 1, light: LO, t: tq, seed: 8 });
     g.restore();
     if (rain) {
       fx('rain', [g, { t: tq, n: env.quality < 0.6 ? 160 : 300, ang: 8, len: 22, col: hx(mix(keyC, '#ffffff', 0.3)), a: 0.32, seed: 6 }]);
@@ -3674,10 +3891,10 @@
       x.beginPath(); x.moveTo(1050, Y0); x.quadraticCurveTo(1010, 90, 1060, 210); x.stroke();
     });
     var pan = (t - 0.5) * 26;
-    blit(g, bg, pan * 0.3, 0);
+    blit(g, bg, lay(env, pan, 0.3), 0);
     /* light shafts through the canopy, dust hanging in them */
     if (!night) {
-      fx('dust', [g, sunX - 80 + pan * 0.3, 80, 240, 300, { t: time, n: 40, col: hx(keyC), a: 0.5 }]);
+      fx('dust', [g, sunX - 80 + lay(env, pan, 0.3), 80, 240, 300, { t: time, n: 40, col: hx(keyC), a: 0.5 }]);
     }
     /* the patrol, single file along the track (or wading the river) */
     var LL = libLight(env, L, 'j', { x: 0.4, y: -0.9, key: keyC, rim: rimC, back: L.rim, bk: 0.4, k: night ? 0.2 : 0.3, amb: L.amb, dark: L.shade });
@@ -3689,7 +3906,7 @@
       riverG.addColorStop(1, css(mix(darkC(L, '#3a4a30', 1.2), L.shade, 0.4)));
     }
     g.save();
-    g.translate(pan * 0.5, 0);
+    g.translate(lay(env, pan, 0.5), 0);
     for (i = n - 1; i >= 0; i--) {
       var z = 6.6 + i * 1.7 + hash(i * 2.9) * 0.5, gx = lerp(470, 1010, clamp((z - 6.6) / 18, 0, 1));
       var fx0 = gx - tq * 6 * (8 / z) + (river ? 0 : Math.sin(z) * 16), fy0 = cm.y(z) + (river ? 10 : 0), fh = 1.75 * cm.f / z;
@@ -3729,7 +3946,7 @@
         if (salvo(tq, 1.1, i * 0.5) > 0) { fxGlow(g, 1140 - i * 90, 330 + i * 20, 60, '#ffb060', 0.5); }
       }
     }
-    blit(g, fg, pan * 1.3, 0);
+    blit(g, fg, lay(env, pan, 1.3), 0);
     if (rain) {
       fx('rain', [g, { t: tq, n: env.quality < 0.6 ? 220 : 440, ang: 6, len: 30, col: hx(mix(keyC, '#ffffff', 0.4)), a: 0.4, seed: 8 }], function () {
         streakFx(g, env, { n: 440, vx: 120, vy: 1500, dx: 0.1, dy: 1, len: 30, seed: 8, w: 1, col: css(mix(keyC, '#ffffff', 0.4), 0.35) });
@@ -3893,7 +4110,7 @@
     var L = lightOf(env, SC.mountain.mood(p)), tq = env.tq, time = env.time, i, k;
     var snow = bool(p.snow) || L.mood === 'snow', night = L.night, mon = p.monastery;
     var monastery = !!mon && mon !== 'false', ruin = typeof mon === 'string' && /ruin|bomb|destroy|rubble/.test(mon.toLowerCase());
-    var n = nOf(p.n, 5, 0, 14), nG = countOf(p.guns, 2, 4), nM = countOf(p.mules, 3, 6), nation = str(p.nation) || 'uk';
+    var n = nOf(p.n, 5, 0, 14), nG = countOf(p.guns, 2, 4), nM = countOf(p.mules, 3, 6), nation = str(p.nation) || mountainCtx(env) || 'uk';
     var hor = 330, sunX = night ? 1060 : 250, sunY = night ? 70 : 200, sunLeft = sunX < W / 2;
     var keyC = night ? L.moon : L.key, rimC = mix(keyC, '#ffffff', 0.4);
     var rockM = C(snow ? '#7a7a80' : '#8a7058'), grassM = C(snow ? '#d7e1ea' : '#6a6a3a');
@@ -3974,8 +4191,8 @@
       }
     });
     var pan = (t - 0.5) * 24;
-    blit(g, bg, pan * 0.2, 0);
-    g.save(); g.translate(pan * 0.2, 0);
+    blit(g, bg, lay(env, pan, 0.2), 0);
+    g.save(); g.translate(lay(env, pan, 0.2), 0);
     /* shells bursting on the hillside and about the abbey */
     var smk = billowSprite(g, env, 'n.smk', mix(L.shade, '#3a3430', 0.4), rimC, sunLeft ? -0.7 : 0.7, 0.3, 0.85);
     for (i = 0; i < 3; i++) {
@@ -3985,10 +4202,10 @@
     if (monastery && ruin) { smokeColumn(g, smk, 880, hor - 120, 260, 34, tq, { n: 12, wind: 0.45, seed: 71, a: 0.7, rise: 0.05 }); }
     if (night) { flare(g, 820 + Math.sin(time * 0.3) * 20, 60 + t * 60, 0.9, tq); }
     g.restore();
-    blit(g, fg, pan * 0.9, 0);
+    blit(g, fg, lay(env, pan, 0.9), 0);
     /* on the path: soldiers and mules climbing toward the left */
     var LL = libLight(env, L, 'n', { x: sunLeft ? -0.8 : 0.8, y: -0.5, key: keyC, rim: rimC, back: L.rim, bk: 0.4, k: night ? 0.2 : 0.32, amb: L.amb, dark: L.shade });
-    g.save(); g.translate(pan * 0.9, 0);
+    g.save(); g.translate(lay(env, pan, 0.9), 0);
     function pathY(px) { return px < 520 ? lerp(345, 440, (px + 150) / 670) + 8 : lerp(440, 452, (px - 520) / 760) + 8; }
     var walkers = [], w0;
     for (i = 0; i < n; i++) { walkers.push({ kind: 'man', i: i }); if (i < nM) { walkers.push({ kind: 'mule', i: i }); } }
@@ -4013,7 +4230,7 @@
     }
     /* an officer at the path's head, speaking or scanning the heights */
     if (n || nG) {
-      fig(g, 190, pathY(190) + 2, 170, { nation: nation, dress: 'officer', pose: env.speaking ? 'speak' : 'binoc', talk: !!env.speaking, face: 1, light: LL, t: tq, seed: 3 });
+      speaker(g, env, 'mountain', 190, pathY(190) + 2, 170, { nation: nation, dress: 'officer', pose: env.speaking ? 'speak' : 'binoc', idle: 'stand', talk: !!env.speaking, face: 1, light: LL, t: tq, seed: 3 });
     }
     g.restore();
     if (snow) { drift(g, env, { n: 220, wx: -50, wy: 60, seed: 13, size: 2.2, sway: 5, col: css('#ffffff', 0.8) }); }
@@ -4055,7 +4272,6 @@
       if (!night) { sunDisc(x, sunX, sunY, 20, L, { halo: 14, haloA: 0.5 }); } else { moonDisc(x, sunX, 90, 15, L); }
       cloudsSoft(x, { seed: 21, n: 3, x0: X0, x1: X0 + FW, y: 170, w: 560, h: 90, lx: 0.8, ly: 0.3, spread: 1.2,
         body: mix(L.sky[1] || L.zen, L.zen, 0.35), shadow: mix(L.zen, L.shade, 0.3), lit: night ? mix(L.moon, L.zen, 0.4) : mix(L.key, L.hor, 0.25), a: 0.85 });
-      wisps(x, L, { seed: 22, n: 10, y0: 40, y1: 330, w: 600, h: 8, sunX: sunX, body: mix(L.zen, L.hor, 0.4), lit: night ? L.moon : L.key, a: 0.5 });
       if (place === 'hill') {
         /* the sea far below, a fleet lying off the island */
         var sy = 452;
@@ -4133,15 +4349,20 @@
           x.beginPath(); x.moveTo(X0, groundY + 20);
           for (k = X0; k <= X0 + FW; k += 30) { x.lineTo(k, groundY + 10 - hash(k * 0.3) * 30); }
           x.lineTo(X0 + FW, H + MY); x.lineTo(X0, H + MY); x.closePath(); x.fill();
-          /* broken arches of the cloister */
-          for (k = 0; k < 3; k++) {
-            var ax = 60 + k * 160, aw = 120, ah = 220 - k * 40;
+          /* the shattered arcade of a cloister: piers and broken arches */
+          var ar = rng(86);
+          for (k = 0; k < 4; k++) {
+            var ax = 20 + k * 118, aw = 118, ah = 250 - k * 34 - ar() * 30, jag = [], q2;
+            for (q2 = 0; q2 <= 8; q2++) { jag.push(ax + aw * q2 / 8, groundY - ah + (ar() - 0.3) * 60 + (q2 === 4 && k === 2 ? 90 : 0)); }
             x.fillStyle = css(fc);
-            x.beginPath(); x.moveTo(ax, groundY + 10); x.lineTo(ax, groundY - ah); x.lineTo(ax + aw * 0.4, groundY - ah - 18); x.lineTo(ax + aw, groundY - ah + 30);
-            x.lineTo(ax + aw, groundY + 10); x.lineTo(ax + aw * 0.8, groundY + 10); x.lineTo(ax + aw * 0.8, groundY - ah * 0.45);
-            x.arc(ax + aw * 0.5, groundY - ah * 0.45, aw * 0.3, 0, Math.PI, true); x.lineTo(ax + aw * 0.2, groundY + 10); x.closePath(); x.fill();
+            x.beginPath(); x.moveTo(ax, groundY + 10);
+            for (q2 = 0; q2 < jag.length; q2 += 2) { x.lineTo(jag[q2], jag[q2 + 1]); }
+            x.lineTo(ax + aw, groundY + 10); x.lineTo(ax + aw * 0.85, groundY + 10); x.lineTo(ax + aw * 0.85, groundY - ah * 0.42);
+            x.arc(ax + aw * 0.5, groundY - ah * 0.42, aw * 0.35, 0, Math.PI, true); x.lineTo(ax + aw * 0.15, groundY + 10); x.closePath(); x.fill();
             x.strokeStyle = css(rimC, 0.8); x.lineWidth = 1.5;
-            x.beginPath(); x.moveTo(ax, groundY - ah); x.lineTo(ax + aw * 0.4, groundY - ah - 18); x.lineTo(ax + aw, groundY - ah + 30); x.stroke();
+            x.beginPath(); x.moveTo(jag[0], jag[1]); for (q2 = 2; q2 < jag.length; q2 += 2) { x.lineTo(jag[q2], jag[q2 + 1]); } x.stroke();
+            x.strokeStyle = css(fl, 0.5); x.lineWidth = 1;
+            for (q2 = 1; q2 < 5; q2++) { x.beginPath(); x.moveTo(ax + 2, groundY - ah * q2 / 5.5); x.lineTo(ax + aw * 0.14, groundY - ah * q2 / 5.5); x.stroke(); }
           }
           var r3 = rng(85);
           for (k = 0; k < 10; k++) { rock(x, 520 + r3() * 700, groundY + 20 + r3() * 50, 40 + r3() * 80, 20 + r3() * 26, fc, fl, rimC, false, 300 + k); }
@@ -4149,29 +4370,38 @@
       }
     });
     var pan = (t - 0.5) * 18;
-    blit(g, bg, pan * 0.25, 0);
+    blit(g, bg, lay(env, pan, 0.25), 0);
     /* drifting smoke of the battle */
     var smk = billowSprite(g, env, 'f.smk', mix(L.shade, L.haze, 0.45), rimC, 0.8, 0.2, 0.6);
     smokeColumn(g, smk, place === 'reichstag' ? 260 : 120, 500, 420, 40, tq, { n: 12, wind: 0.9, seed: 91, a: 0.55, rise: 0.035 });
     if (place === 'reichstag') { smokeColumn(g, smk, 980, 520, 380, 34, tq, { n: 10, wind: 0.7, seed: 92, a: 0.5, rise: 0.04 }); }
-    blit(g, fg, pan * 0.9, 0);
+    blit(g, fg, lay(env, pan, 0.9), 0);
     /* the pole rises slowly; the raisers lean into it */
     var ease = sstep(0, 1, clamp(t * 1.05, 0, 1));
     var LL = libLight(env, L, 'f', { x: 0.85, y: -0.3, key: keyC, rim: rimC, back: L.rim, bk: 0.45, k: night ? 0.18 : 0.22, amb: L.amb, dark: L.shade });
-    g.save(); g.translate(pan * 0.9, 0);
+    g.save(); g.translate(lay(env, pan, 0.9), 0);
     var bx0, by0, plen, phi;
     if (place === 'reichstag') { bx0 = 700; by0 = groundY - 58; plen = 250; phi = lerp(38, 12, ease); }
-    else if (place === 'hill') { bx0 = 760; by0 = groundY + 6; plen = 390; phi = lerp(52, 24, ease); }
-    else { bx0 = 740; by0 = groundY + 8; plen = 340; phi = lerp(46, 16, ease); }
+    else if (place === 'hill') { bx0 = 700; by0 = groundY + 6; plen = 400; phi = lerp(44, 20, ease); }
+    else { bx0 = 700; by0 = groundY + 8; plen = 350; phi = lerp(42, 16, ease); }
     var pr = phi * Math.PI / 180, topX = bx0 - Math.sin(pr) * plen, topY = by0 - Math.cos(pr) * plen;
-    /* figures behind the pole first (odd), then the pole, then those in front */
+    /* the stance shuffles in small steps while the pole climbs, so hands stay on it */
+    var stepT = Math.floor(ease * 4 + 0.5) / 4, prS = lerp(place === 'reichstag' ? 38 : (place === 'hill' ? 44 : 42), place === 'reichstag' ? 12 : (place === 'hill' ? 20 : 16), stepT) * Math.PI / 180;
     var raisers = [];
     for (i = 0; i < n; i++) {
-      var fxp = place === 'reichstag' ? (i === 0 ? 690 : 752) : bx0 - 40 + i * 58 + (i % 2 ? 10 : -6);
-      var fyp = place === 'reichstag' ? by0 + (i === 0 ? 0 : 58) : by0 + (i % 2 ? -4 : 6) - (place === 'hill' ? Math.max(0, i - 2) * 2 : 0);
-      var fh = place === 'reichstag' ? 185 : 190 - (i % 2) * 8;
-      var ps = place === 'reichstag' ? (i === 0 ? (ease < 0.5 ? 'lean' : 'cheer') : 'hold') :
-        (i === n - 1 && n > 2 ? (ease < 0.6 ? 'lean' : 'cheer') : (i % 3 === 1 ? 'dig' : 'lean'));
+      var fh, fxp, fyp, ps, grip;
+      if (place === 'reichstag') {
+        fh = 185;
+        fxp = i === 0 ? 700 : (i === 1 ? 760 : 640 - i * 30); fyp = i === 0 ? by0 : groundY - (i === 1 ? 2 : 0);
+        ps = i === 0 ? (ease < 0.45 ? 'lean' : 'cheer') : (i === 1 ? 'lean' : 'stand');
+      } else {
+        fh = 186 + ((i * 7) % 3) * 6 - (i % 2) * 10;
+        ps = (i === n - 1 && n > 2) ? (ease < 0.55 ? 'lean' : 'cheer') : (i % 3 === 1 ? 'dig' : 'lean');
+        grip = (ps === 'dig' ? 0.5 : 0.66) * fh;
+        fyp = by0 + (i % 2 ? -8 : 8) - Math.floor(i / 2) * 3;
+        fxp = bx0 - Math.tan(prS) * (grip - (fyp - by0)) + (ps === 'dig' ? 0.6 : 0.56) * fh + Math.floor(i / 2) * 34 + (i % 2) * 14;
+        if (ps === 'cheer') { fxp = bx0 - Math.tan(prS) * 1.1 * fh + 0.08 * fh + 40; }
+      }
       raisers.push({ x: fxp, y: fyp, h: fh, pose: ps, back: i % 2 === 1, i: i });
     }
     function drawR(r0) {
@@ -4196,4 +4426,225 @@
     var F = flagSetup(p || {});
     return F.place === 'reichstag' ? 'dusk' : 'dawn';
   };
+
+  /* ------------------------------------------------------------------ *
+   *  historical context: the film's month (env.key "YYYY-MM") chooses    *
+   *  who is in the picture when the shot's params do not say            *
+   * ------------------------------------------------------------------ */
+  function ymOf(env) {
+    var m = /^(\d{4})-(\d{2})/.exec(String((env && env.key) || ''));
+    return m ? (+m[1]) * 12 + (+m[2]) - 1 : 0;
+  }
+  function YM(y, m) { return y * 12 + m - 1; }
+  function inR(v, a, b) { return v >= a && v <= b; }
+  /* marching columns */
+  function marchCtx(env, mood, snow, city) {
+    var v = ymOf(env), c = { nation: '', guards: '', civ: false, refugees: false };
+    if (!v) { return c; }
+    if (mood === 'prisoners') {
+      if (inR(v, YM(1939, 9), YM(1939, 10))) { c.nation = 'pl'; c.guards = 'de'; }
+      else if (v === YM(1939, 11) && city) { c.civ = true; c.guards = 'de'; }
+      else if (inR(v, YM(1940, 5), YM(1940, 7))) { c.nation = 'fr'; c.guards = 'de'; }
+      else if (inR(v, YM(1940, 12), YM(1941, 2))) { c.nation = 'it'; c.guards = 'au'; }
+      else if (inR(v, YM(1941, 6), YM(1942, 1))) { c.nation = 'su'; c.guards = 'de'; }
+      else if (inR(v, YM(1942, 2), YM(1942, 3))) { c.nation = 'uk'; c.guards = 'jp'; }
+      else if (inR(v, YM(1942, 4), YM(1942, 5))) { c.nation = 'us'; c.guards = 'jp'; }
+      else if (inR(v, YM(1942, 6), YM(1942, 12))) { c.nation = 'su'; c.guards = 'de'; }
+      else if (inR(v, YM(1943, 1), YM(1943, 3))) { c.nation = 'de'; c.guards = 'su'; }
+      else if (inR(v, YM(1943, 4), YM(1943, 6))) { c.nation = 'it'; c.guards = 'uk'; }
+      else if (inR(v, YM(1945, 8), YM(1945, 9))) { c.nation = 'jp'; c.guards = 'su'; }
+      else if (v >= YM(1943, 7)) { c.nation = 'de'; c.guards = (v === YM(1944, 7) || snow) ? 'su' : 'us'; }
+    } else if (mood === 'weary') {
+      if (v === YM(1939, 9) || v === YM(1940, 3) || inR(v, YM(1940, 5), YM(1940, 6)) || inR(v, YM(1944, 10), YM(1945, 3))) { c.civ = true; c.refugees = true; }
+      if (inR(v, YM(1940, 5), YM(1940, 6))) { c.nation = 'uk'; c.mixed = true; }
+      if (inR(v, YM(1941, 6), YM(1941, 8))) { c.nation = 'su'; }
+      if (inR(v, YM(1941, 9), YM(1942, 3)) && snow) { c.civ = true; c.refugees = true; c.sledges = true; }
+      if (inR(v, YM(1942, 3), YM(1942, 5))) { c.nation = 'uk'; }
+    } else if (mood === 'grim') {
+      if (v === YM(1941, 2) && city) { c.civ = true; }
+      else if (inR(v, YM(1939, 9), YM(1940, 6)) || inR(v, YM(1941, 4), YM(1941, 7)) || v === YM(1944, 3)) { c.nation = 'de'; }
+    } else if (mood === 'victory') {
+      if (inR(v, YM(1944, 8), YM(1944, 9))) { c.nation = 'fr'; }
+      else if (inR(v, YM(1945, 5), YM(1945, 6))) { c.nation = snow ? 'su' : ''; }
+    }
+    return c;
+  }
+  /* desert: which armour, which gun crews */
+  function desertCtx(env, night) {
+    var v = ymOf(env), c = { tank: night ? 'sherman' : 'panzer4', crew: 'uk', truck: 'uk' };
+    if (!v) { return c; }
+    if (inR(v, YM(1940, 6), YM(1940, 11))) { c = { tank: 'panzer4', crew: 'it', truck: 'it', col: '#7c7a5a' }; }
+    else if (inR(v, YM(1940, 12), YM(1941, 1))) { c = { tank: 'matilda', crew: v === YM(1941, 1) ? 'au' : 'uk', truck: 'uk' }; }
+    else if (inR(v, YM(1941, 11), YM(1941, 12))) { c = { tank: 'matilda', crew: 'uk', truck: 'uk' }; }
+    else if (inR(v, YM(1941, 2), YM(1942, 9))) { c = { tank: 'panzer4', crew: v === YM(1941, 4) ? 'au' : 'uk', truck: 'de' }; }
+    else if (inR(v, YM(1942, 10), YM(1943, 1))) { c = { tank: 'sherman', crew: 'uk', truck: 'uk' }; }
+    else if (v === YM(1943, 2)) { c = { tank: 'tiger', crew: 'us', truck: 'us' }; }
+    else if (inR(v, YM(1943, 3), YM(1943, 5))) { c = { tank: 'sherman', crew: 'uk', truck: 'us' }; }
+    return c;
+  }
+  function northAfrica(env) { var v = ymOf(env); return inR(v, YM(1940, 6), YM(1943, 5)); }
+  /* snowbound fronts */
+  function winterCtx(env) {
+    var v = ymOf(env), c = { nation: 'su', tank: 't34' };
+    if (inR(v, YM(1939, 11), YM(1940, 3))) { c.nation = 'fi'; }
+    else if (inR(v, YM(1944, 12), YM(1945, 1))) { c = { nation: 'us', tank: 'sherman' }; }
+    return c;
+  }
+  function mountainCtx(env) {
+    var v = ymOf(env);
+    if (inR(v, YM(1940, 4), YM(1940, 6))) { return 'uk'; }
+    if (inR(v, YM(1940, 10), YM(1941, 4))) { return 'gr'; }
+    if (inR(v, YM(1942, 7), YM(1942, 12))) { return 'de'; }
+    if (v === YM(1944, 5)) { return 'pl'; }
+    if (inR(v, YM(1943, 9), YM(1944, 6))) { return 'uk'; }
+    return '';
+  }
+  function abbeyRuined(env) { var v = ymOf(env); return v >= YM(1944, 3); }
+  function jungleCtx(env) {
+    var v = ymOf(env);
+    if (inR(v, YM(1942, 8), YM(1942, 10)) || v === YM(1943, 2) || v >= YM(1944, 6)) { return 'us'; }
+    if (inR(v, YM(1942, 1), YM(1942, 5)) || inR(v, YM(1943, 3), YM(1944, 5))) { return 'uk'; }
+    return 'au';
+  }
+  function barricadeCtx(env) {
+    var v = ymOf(env);
+    if (v === YM(1941, 6)) { return { nation: 'su', fortress: true, partisan: false }; }
+    if (inR(v, YM(1941, 10), YM(1941, 11))) { return { nation: 'su', moscow: true, partisan: false }; }
+    if (inR(v, YM(1942, 9), YM(1943, 1))) { return { nation: 'su', partisan: false }; }
+    if (v === YM(1943, 4) || v === YM(1943, 5)) { return { nation: 'pl', partisan: true, ghetto: true }; }
+    if (inR(v, YM(1944, 8), YM(1944, 10))) { return { nation: v === YM(1944, 8) ? '' : 'pl', partisan: true }; }
+    if (v === YM(1945, 5)) { return { nation: 'civ', partisan: true }; }
+    return null;
+  }
+  function bridgeCtx(env, kind) {
+    var v = ymOf(env);
+    if (inR(v, YM(1940, 5), YM(1941, 7))) { return 'de'; }
+    if (inR(v, YM(1943, 8), YM(1944, 8)) && kind === 'pontoon') { return 'su'; }
+    if (inR(v, YM(1944, 9), YM(1944, 10))) { return 'uk'; }
+    if (inR(v, YM(1945, 1), YM(1945, 5))) { return kind === 'pontoon' ? (v >= YM(1945, 4) ? 'su' : 'us') : 'us'; }
+    return kind === 'pontoon' ? 'su' : 'us';
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  local vehicles the library does not carry: the Matilda II ("Queen  *
+   *  of the Desert", 1940–41) and a refugee's handcart; both painted in  *
+   *  the library's two-tone look through LIB.shape                       *
+   * ------------------------------------------------------------------ */
+  function matildaPath(p, u) {
+    /* side view, unit = hull length, anchor at ground centre, facing right */
+    p.moveTo(-0.5 * u, -0.06 * u);
+    p.lineTo(-0.52 * u, -0.3 * u);
+    p.lineTo(-0.44 * u, -0.36 * u);
+    p.lineTo(0.3 * u, -0.36 * u);
+    p.lineTo(0.5 * u, -0.28 * u);
+    p.lineTo(0.52 * u, -0.1 * u);
+    p.lineTo(0.44 * u, -0.02 * u);
+    p.lineTo(-0.44 * u, -0.02 * u);
+    p.closePath();
+    /* the small cast turret, set well forward, and the short 2-pounder */
+    p.moveTo(-0.16 * u, -0.36 * u);
+    p.lineTo(-0.12 * u, -0.5 * u);
+    p.lineTo(0.14 * u, -0.5 * u);
+    p.lineTo(0.2 * u, -0.36 * u);
+    p.closePath();
+    p.rect(0.18 * u, -0.455 * u, 0.26 * u, 0.018 * u);
+    p.moveTo(-0.08 * u, -0.5 * u); p.ellipse(-0.04 * u, -0.5 * u, 0.05 * u, 0.02 * u, 0, Math.PI, 0);
+  }
+  function matildaDetail(p, u, ph) {
+    /* the armoured skirt with its five mud chutes, and the track below */
+    var i;
+    for (i = 0; i < 5; i++) {
+      var cx = -0.32 * u + i * 0.15 * u;
+      p.rect(cx - 0.03 * u, -0.2 * u, 0.06 * u, 0.1 * u);
+    }
+    for (i = 0; i < 12; i++) {
+      var lx = -0.44 * u + ((i + ph / 4) % 12) * 0.075 * u;
+      p.rect(lx, -0.035 * u, 0.03 * u, 0.018 * u);
+    }
+  }
+  function matilda(g, env, x, y, len, o) {
+    var face = o.face === -1 ? -1 : 1, ph = o.move ? Math.floor(num(o.t, 0) * 12) % 4 : 0, lq = Math.round(qh(len));
+    var key = 'mat:' + lq + ':' + face + ':' + ph + ':' + (o.col || '');
+    var l = LB('shape');
+    var spr = sprite(g, env, key, lq * 1.3, lq * 0.7, lq * 0.65, lq * 0.6, function (cx) {
+      if (face < 0) { cx.scale(-1, 1); }
+      if (l && typeof Path2D !== 'undefined') {
+        l.shape(cx, function (pp) { matildaPath(pp, lq); }, { col: o.col || '#8a8466', light: o.light, depth: lq * 0.05, rim: Math.max(1, lq * 0.006) });
+        l.shape(cx, function (pp) { matildaDetail(pp, lq, ph); }, { col: '#3a3830', light: o.light, depth: lq * 0.01, rim: 0.6 });
+      } else {
+        cx.fillStyle = '#2a2a24'; cx.beginPath(); matildaPath(cx, lq); cx.fill();
+      }
+    });
+    stamp(g, spr, x, y, len / lq);
+  }
+  function sledge(g, env, x, y, s, face, light, seed) {
+    var sq = Math.round(qh(s * 100)), key = 'sled:' + sq + ':' + face + ':' + seed % 2, l = LB('shape');
+    var spr = sprite(g, env, key, sq * 2.6, sq * 1.0, sq * 1.3, sq * 0.8, function (cx) {
+      var u = sq / 100;
+      if (face < 0) { cx.scale(-1, 1); }
+      function runners(pp) {
+        pp.moveTo(-55 * u, -4 * u); pp.lineTo(40 * u, -4 * u); pp.quadraticCurveTo(58 * u, -4 * u, 56 * u, -16 * u); pp.lineTo(52 * u, -15 * u);
+        pp.quadraticCurveTo(52 * u, -8 * u, 40 * u, -8 * u); pp.lineTo(-55 * u, -8 * u); pp.closePath();
+        pp.rect(-50 * u, -20 * u, 88 * u, 5 * u);
+        pp.rect(-44 * u, -16 * u, 4 * u, 9 * u); pp.rect(24 * u, -16 * u, 4 * u, 9 * u);
+        /* the tow rope, up to the puller's hand */
+        pp.moveTo(56 * u, -15 * u); pp.lineTo(118 * u, -62 * u); pp.lineTo(119 * u, -60 * u); pp.lineTo(57 * u, -13 * u); pp.closePath();
+      }
+      function load(pp) {
+        pp.moveTo(-46 * u, -20 * u); pp.quadraticCurveTo(-40 * u, -46 * u, -6 * u, -44 * u); pp.quadraticCurveTo(26 * u, -48 * u, 32 * u, -20 * u); pp.closePath();
+      }
+      if (l && typeof Path2D !== 'undefined') {
+        l.shape(cx, load, { col: seed % 2 ? '#5a4a40' : '#4a4a58', light: light, depth: 5 * u });
+        l.shape(cx, runners, { col: '#4a3a2a', light: light, depth: 2 * u });
+      } else {
+        cx.fillStyle = '#2a2018'; cx.beginPath(); load(cx); runners(cx); cx.fill();
+      }
+    });
+    stamp(g, spr, x, y, s * 100 / sq);
+  }
+  function hedgehog(x, cx, by, s, dark, rim) {
+    /* a Czech hedgehog: three steel girders crossed at right angles */
+    var bars = [[-0.62, 1], [0.62, 1], [1.45, 0.62]], i;
+    for (i = 0; i < bars.length; i++) {
+      var a = bars[i][0], L2 = s * bars[i][1], cy = by - s * 0.42;
+      var dx = Math.sin(a) * L2 * 0.5, dy = Math.cos(a) * L2 * 0.5, w = s * 0.07, nx = Math.cos(a) * w, ny = -Math.sin(a) * w;
+      x.fillStyle = css(dark);
+      x.beginPath();
+      x.moveTo(cx - dx - nx, cy + dy - ny); x.lineTo(cx + dx - nx, cy - dy - ny); x.lineTo(cx + dx + nx, cy - dy + ny); x.lineTo(cx - dx + nx, cy + dy + ny);
+      x.closePath(); x.fill();
+      x.strokeStyle = css(rim, 0.85); x.lineWidth = Math.max(1, s * 0.012);
+      x.beginPath(); x.moveTo(cx - dx - nx, cy + dy - ny); x.lineTo(cx + dx - nx, cy - dy - ny); x.stroke();
+    }
+  }
+  function handcart(g, env, x, y, s, face, light, seed) {
+    var sq = Math.round(qh(s * 100)), key = 'cart:' + sq + ':' + face + ':' + seed % 3, l = LB('shape'), r = rng(seed);
+    var spr = sprite(g, env, key, sq * 2.2, sq * 1.6, sq * 1.1, sq * 1.3, function (cx) {
+      var u = sq / 100;
+      if (face < 0) { cx.scale(-1, 1); }
+      function body(pp) {
+        pp.rect(-60 * u, -52 * u, 100 * u, 26 * u);
+        pp.moveTo(40 * u, -40 * u); pp.lineTo(95 * u, -58 * u); pp.lineTo(97 * u, -54 * u); pp.lineTo(42 * u, -35 * u); pp.closePath();
+      }
+      function load(pp) {
+        pp.moveTo(-58 * u, -52 * u);
+        pp.quadraticCurveTo(-50 * u, -90 * u, -20 * u, -88 * u);
+        pp.quadraticCurveTo(10 * u, -100 * u, 30 * u, -78 * u);
+        pp.quadraticCurveTo(44 * u, -64 * u, 38 * u, -52 * u);
+        pp.closePath();
+        pp.rect(-40 * u, -106 * u, 28 * u, 20 * u);
+      }
+      function wheel(pp) {
+        pp.moveTo(-6 * u, -26 * u); pp.arc(-20 * u, -26 * u, 24 * u, 0, Math.PI * 2);
+        pp.moveTo(-14 * u, -26 * u); pp.arc(-20 * u, -26 * u, 6 * u, 0, Math.PI * 2, true);
+      }
+      if (l && typeof Path2D !== 'undefined') {
+        l.shape(cx, load, { col: r() < 0.5 ? '#6a5a44' : '#5a4a5a', light: light, depth: 6 * u });
+        l.shape(cx, body, { col: '#5a4432', light: light, depth: 4 * u });
+        l.shape(cx, wheel, { col: '#3a2c22', light: light, depth: 3 * u });
+      } else {
+        cx.fillStyle = '#2a2018'; cx.beginPath(); load(cx); body(cx); wheel(cx); cx.fill();
+      }
+    });
+    stamp(g, spr, x, y, s * 100 / sq);
+  }
 })();
