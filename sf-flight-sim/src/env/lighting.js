@@ -133,13 +133,17 @@ export function computeLighting(atm, sky, { camH = 10, fog = 0.35, params = LIGH
   const moonKarl = moonI * 0.8;
   // isotropic part: desaturated (many scattering events); the sun's colour lives in a separate
   // forward-scattering lobe (golden glow toward a low sun) instead of tinting the whole fog
+  // Inside a thick deck the light has scattered many times: it keeps its BRIGHTNESS but loses the
+  // sun's hue (a dim, desaturated orange reads as brown), so the interior is a luminous neutral
+  // grey, faintly cool from the skylight; only the tops keep a soft tint of the light on them.
   const isoRaw = [0, 1, 2].map((i) => fa * (scale * (T400[i] * sunOnTop * 0.8 + Esky[i] * 1.3) + moonKarl * P.moonColor[i]));
-  const isoLum = lum(isoRaw);
-  const karlLit = isoRaw.map((v, i) => v + (isoLum - v) * 0.2 + night * (nightHorizon[i] * 1.5 + 0.004));
-  const karlDim = isoRaw.map(
-    (v, i) => (v + (isoLum - v) * 0.7) * 0.5 + fa * scale * Esky[i] * 0.2 + night * (nightHorizon[i] * 0.9 + 0.0025),
-  );
-  const karlSun = T400.map((t) => t * scale * karlSunFade * fa * 0.9);
+  const isoLum = Math.max(lum(isoRaw), 1e-6);
+  const skyLum = Math.max(lum(Esky), 1e-9);
+  const karlLit = isoRaw.map((v, i) => isoLum * (1 + (v / isoLum - 1) * 0.18) + night * (nightHorizon[i] * 1.5 + 0.004));
+  const karlDim = [0, 1, 2].map((i) => isoLum * 0.7 * (1 + (Esky[i] / skyLum - 1) * 0.12) + night * (nightHorizon[i] * 0.9 + 0.0025));
+  // forward-scattered sunlight (narrow golden glow toward the sun), a little desaturated
+  const T400lum = lum(T400);
+  const karlSun = T400.map((t) => (t + (T400lum - t) * 0.35) * scale * karlSunFade * fa * 0.9);
   const cityGlow = P.cityGlow.map((v) => v * night);
 
   // --- clouds: key light (sun at ~1.8 km, or the moon), sky light from above, bounce from below

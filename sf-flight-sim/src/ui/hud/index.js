@@ -7,87 +7,135 @@ import { icon } from '../art.js';
 import { kbd } from '../controls.js';
 import { headingFromDir } from '../../core/geo.js';
 import { toSpeed, toAlt, fmtVs, fmtHeading, fmtDist, fmtTime, unitLabels, MS_TO_KT, M_TO_FT, MS_TO_FPM, toDist } from '../units.js';
-import { drawPFD, PFD_W, PFD_H } from './pfd.js';
+import { drawPFD, drawDataStrip, PFD_W, PFD_H, STRIP_H } from './pfd.js';
 import { drawEnginePanel, drawEngineStrip, ENG_W, ENG_H } from './engine.js';
 import { evaluateWarnings, timeToImpact } from './warnings.js';
 import { selectApproach } from './ils.js';
 
 const MAP_BASE = 212;
 
+/** Width of the cockpit data strip (CSS px). */
+export const STRIP_W = 470;
+
 /**
- * Pure layout computation (unit-tested indirectly through screenshots).
- * @returns {{k:number, pfd:{x,y}, eng:{x,y,k,strip:boolean,w?:number,h?:number}|null, map:{x,y,size}|null,
- *   toast:{bottom?:number, top?:number}, warnTop:number, mhud:{top,compact}, fps:object, buttons:object, area:number}}
+ * Pure layout computation.
+ *   desktop external views : PFD bottom-centre (≈ 87 % scale at 1280×720), systems panel bottom-left,
+ *                            map bottom-right — together ≤ ~18 % of the screen
+ *   desktop cockpit ≥1100px: small PFD in the lower-left corner (over the side window) + minimal
+ *                            engine strip above it, map top-right: the 3D instrument panel stays clear
+ *   cockpit, narrow / touch: no PFD — a compact data strip at the top (IAS/ALT/VS/HDG/THR/ILS)
+ *   phones / small windows : portrait = PFD on top; landscape = PFD bottom-centre + top strips
+ * @returns {{k:number, pfd:{x,y}|null, strip:{x,y,w,h}|null, eng:object|null, map:{x,y,size}|null,
+ *   toast:{bottom?:number, top?:number}, warnTop:number, mhud:{top,compact}, fps:object, buttons:object,
+ *   hint:boolean, area:number}}
  */
-export function computeLayout(w, h, { cockpit = false, touch = false, mapLarge = false } = {}) {
+export function computeLayout(w, h, { cockpit = false, touch = false } = {}) {
   const portrait = h > w;
-  const phone = Math.min(w, h) < 560;
+  const small = Math.min(w, h) < 560;
+  const R = Math.round;
   const L = {
     k: 1,
-    pfd: { x: 0, y: 0 },
+    pfd: null,
+    strip: null,
     eng: null,
     map: null,
     toast: {},
-    warnTop: Math.round(h * 0.19),
+    warnTop: R(h * 0.19),
     mhud: { top: 12, compact: false },
     fps: { top: 10, right: 12 },
     buttons: { top: 10, right: 12 },
+    hint: !touch,
   };
-  if (phone && portrait) {
+  const topStrip = (y, maxW) => {
+    const sw = Math.max(300, Math.min(STRIP_W, maxW));
+    L.strip = { x: R((w - sw) / 2), y, w: sw, h: STRIP_H };
+    L.hint = false;
+    return y + STRIP_H;
+  };
+  if (small && portrait) {
     const k = Math.min(1, (w - 12) / PFD_W);
     L.k = k;
-    L.pfd = { x: Math.round((w - PFD_W * k) / 2), y: 8 };
-    const stripY = Math.round(8 + PFD_H * k + 6);
-    L.eng = { strip: true, x: L.pfd.x, y: stripY, w: Math.round(PFD_W * k), h: 34, k: 1 };
+    L.pfd = { x: R((w - PFD_W * k) / 2), y: 8 };
+    const stripY = R(8 + PFD_H * k + 6);
+    L.eng = { strip: true, x: L.pfd.x, y: stripY, w: R(PFD_W * k), h: 34, k: 1 };
     const rowY = stripY + 34 + 8;
     L.buttons = { top: rowY, right: 10 };
     L.fps = { top: rowY + 12, left: 12 };
     L.mhud = { top: rowY + (touch ? 52 : 0), compact: true };
     L.warnTop = L.mhud.top + 60;
-    L.toast = { top: Math.round(Math.max(h * 0.47, L.warnTop + 70)) };
-  } else if (phone) {
-    const k = clamp(((h - 20) / PFD_H) * 0.6, 0.62, 0.8);
-    L.k = k;
-    L.pfd = { x: Math.round((w - PFD_W * k) / 2), y: Math.round(h - PFD_H * k - 6) };
-    L.eng = { strip: true, x: 10, y: 8, w: Math.max(200, Math.min(330, Math.round((w - 290) / 2 - 14))), h: 32, k: 1 };
-    L.mhud = { top: 8, compact: true };
-    L.fps = { top: 46, left: 12 };
+    L.toast = { top: R(Math.max(h * 0.47, L.warnTop + 70)) };
+    L.hint = false;
+  } else if (small) {
     L.buttons = { top: 8, right: 12 };
-    L.warnTop = 52;
-    L.toast = { bottom: Math.round(PFD_H * k + 16) };
+    L.hint = false;
+    if (cockpit) {
+      const bottom = topStrip(8, w - (touch ? 330 : 190));
+      L.mhud = { top: bottom + 8, compact: true };
+      L.warnTop = L.mhud.top + 56;
+      L.fps = { top: 12, left: 12 };
+      if (!touch) {
+        const size = R(Math.min(h * 0.3, 150));
+        L.map = { x: w - size - 12, y: 12, size };
+      }
+      L.toast = { top: L.warnTop + 110 };
+    } else {
+      // phones keep a larger PFD (touch, arm's length); small desktop windows stay ≤ ~18 % coverage
+      const k = clamp(((h - 20) / PFD_H) * 0.6, 0.62, touch ? 0.8 : 0.74);
+      L.k = k;
+      L.pfd = { x: R((w - PFD_W * k) / 2), y: R(h - PFD_H * k - 6) };
+      L.eng = { strip: true, x: 10, y: 8, w: Math.max(200, Math.min(330, R((w - 290) / 2 - 14))), h: 32, k: 1 };
+      L.mhud = { top: 8, compact: true };
+      L.fps = { top: 46, left: 12 };
+      L.warnTop = 52;
+      L.toast = { bottom: R(PFD_H * k + 16) };
+      if (!touch) {
+        // small desktop window: map in the bottom-right corner when it fits beside the PFD
+        const room = w - (L.pfd.x + PFD_W * k) - 24;
+        const size = R(Math.min(150, room, h * 0.27));
+        if (size >= 110) L.map = { x: w - size - 12, y: h - size - 10, size };
+      }
+    }
+  } else if (cockpit) {
+    const base = clamp(Math.min(w / 1400, h / 790), 0.72, 1.25);
+    const size = R(MAP_BASE * base * 0.8);
+    L.map = { x: w - size - 14, y: 14, size };
+    L.fps = { top: 14 + size + 8, right: 14 };
+    if (w >= 1100 && !touch) {
+      const k = base * 0.74;
+      L.k = k;
+      L.pfd = { x: 14, y: R(h - PFD_H * k - 14) };
+      L.eng = { strip: true, x: 14, y: L.pfd.y - 32 - 6, w: R(PFD_W * k), h: 32, k: 1 };
+      L.toast = { top: L.warnTop + 120 };
+    } else {
+      const bottom = topStrip(12, w - 2 * size - 70);
+      L.mhud = { top: bottom + 8, compact: false };
+      L.warnTop = Math.max(L.warnTop, L.mhud.top + 62);
+      L.toast = { top: L.warnTop + 120 };
+      if (touch) L.map = null; // the touch buttons live in the top-right corner
+    }
   } else {
-    let base = clamp(Math.min(w / 1200, h / 700), 0.8, 1.35);
+    // external views (chase, orbit, tower, fly-by)
+    let base = clamp(Math.min(w / 1400, h / 790), 0.72, 1.25);
     // make sure PFD + engine panel + map fit side by side
     base = Math.min(base, (w - 64) / (PFD_W + ENG_W + MAP_BASE + 16));
-    if (cockpit) {
-      const k = base * 0.8;
-      const ke = base * 0.76;
-      L.k = k;
-      L.pfd = { x: 14, y: Math.round(h - PFD_H * k - 14) };
-      L.eng = { strip: false, k: ke, x: Math.round(14 + PFD_W * k + 10), y: Math.round(h - ENG_H * ke - 14) };
-      const size = Math.round(MAP_BASE * base * 0.85);
-      L.map = { x: w - size - 14, y: h - size - 14, size };
-      L.toast = { bottom: Math.round(PFD_H * k + 30) };
+    const k = base;
+    L.k = k;
+    L.pfd = { x: R((w - PFD_W * k) / 2), y: R(h - PFD_H * k - 14) };
+    const ke = base * 0.94;
+    const size = R(MAP_BASE * base * 0.95);
+    if (touch) {
+      L.eng = { strip: false, k: ke * 0.85, x: 14, y: 14 };
+      L.map = { x: w - size - 14, y: 70, size };
+      L.fps = { top: 14 + R(ENG_H * ke * 0.85) + 8, left: 16 };
     } else {
-      const k = base;
-      L.k = k;
-      L.pfd = { x: Math.round((w - PFD_W * k) / 2), y: Math.round(h - PFD_H * k - 14) };
-      const ke = base * 0.94;
-      const size = Math.round(MAP_BASE * base * 0.95);
-      if (touch) {
-        L.eng = { strip: false, k: ke * 0.85, x: 14, y: 14 };
-        L.map = { x: w - size - 14, y: 70, size };
-        L.fps = { top: 14 + Math.round(ENG_H * ke * 0.85) + 8, left: 16 };
-      } else {
-        L.eng = { strip: false, k: ke, x: 16, y: Math.round(h - ENG_H * ke - 14) };
-        L.map = { x: w - size - 16, y: h - size - 14, size };
-      }
-      L.toast = { bottom: Math.round(PFD_H * k + 30) };
+      L.eng = { strip: false, k: ke, x: 16, y: R(h - ENG_H * ke - 14) };
+      L.map = { x: w - size - 16, y: h - size - 14, size };
     }
+    L.toast = { bottom: R(PFD_H * k + 30) };
   }
-  if (mapLarge) L.map = null;
-  // screen coverage of the persistent HUD panels (for the ≤ 25 % budget)
-  let area = PFD_W * L.k * PFD_H * L.k;
+  // screen coverage of the persistent HUD panels
+  let area = L.pfd ? PFD_W * L.k * PFD_H * L.k : 0;
+  if (L.strip) area += L.strip.w * L.strip.h;
   if (L.eng) area += L.eng.strip ? L.eng.w * L.eng.h : ENG_W * L.eng.k * ENG_H * L.eng.k;
   if (L.map) area += L.map.size * L.map.size;
   L.area = area / (w * h);
@@ -107,6 +155,9 @@ export function createHud(ctx, deps) {
   const engWrap = h('div', { class: 'sf-glass' });
   const engCanvas = h('canvas');
   engWrap.appendChild(engCanvas);
+  const stripWrap = h('div', { class: 'sf-glass sf-hidden', style: { borderRadius: '12px' } });
+  const stripCanvas = h('canvas');
+  stripWrap.appendChild(stripCanvas);
   const warnBox = h('div', { class: 'sf-warnings', role: 'alert', 'aria-live': 'assertive' });
   const fpsEl = h('div', { class: 'sf-fps' });
   const hintEl = h('div', { class: 'sf-keyhint' });
@@ -134,7 +185,7 @@ export function createHud(ctx, deps) {
   </svg>`;
   target.appendChild(tLabel);
   const targetSvg = target.firstElementChild;
-  el.append(target, pfdWrap, engWrap, warnBox, mhud, fpsEl, hintEl);
+  el.append(target, pfdWrap, engWrap, stripWrap, warnBox, mhud, fpsEl, hintEl);
   deps.root.appendChild(el);
 
   let layout = null;
@@ -167,17 +218,21 @@ export function createHud(ctx, deps) {
   function relayout() {
     const w = window.innerWidth;
     const hh = window.innerHeight;
-    const L = computeLayout(w, hh, {
-      cockpit: ctx.cameraMode === 'cockpit',
-      touch: deps.touch(),
-      mapLarge: false,
-    });
+    const L = computeLayout(w, hh, { cockpit: ctx.cameraMode === 'cockpit', touch: deps.touch() });
     layout = L;
     engT = 0;
-    const pw = Math.round(PFD_W * L.k);
-    const ph = Math.round(PFD_H * L.k);
-    Object.assign(pfdWrap.style, { left: `${L.pfd.x}px`, top: `${L.pfd.y}px`, width: `${pw}px`, height: `${ph}px` });
-    fitCanvas(pfdCanvas, pw, ph);
+    if (L.pfd) {
+      pfdWrap.classList.remove('sf-hidden');
+      const pw = Math.round(PFD_W * L.k);
+      const ph = Math.round(PFD_H * L.k);
+      Object.assign(pfdWrap.style, { left: `${L.pfd.x}px`, top: `${L.pfd.y}px`, width: `${pw}px`, height: `${ph}px` });
+      fitCanvas(pfdCanvas, pw, ph);
+    } else pfdWrap.classList.add('sf-hidden');
+    if (L.strip) {
+      stripWrap.classList.remove('sf-hidden');
+      Object.assign(stripWrap.style, { left: `${L.strip.x}px`, top: `${L.strip.y}px`, width: `${L.strip.w}px`, height: `${L.strip.h}px` });
+      fitCanvas(stripCanvas, L.strip.w, L.strip.h);
+    } else stripWrap.classList.add('sf-hidden');
     if (L.eng) {
       engWrap.classList.remove('sf-hidden');
       const ew = L.eng.strip ? L.eng.w : Math.round(ENG_W * L.eng.k);
@@ -197,7 +252,7 @@ export function createHud(ctx, deps) {
     hintEl.textContent = '';
     const item = (key, txt) => h('span', null, kbd(key), txt);
     hintEl.append(item('I', t('hud.hint')), item('M', t('hud.hintMap')), item('Esc', t('hud.hintMenu')));
-    hintEl.classList.toggle('sf-hidden', deps.touch() || !layout || layout.eng?.strip);
+    hintEl.classList.toggle('sf-hidden', !layout?.hint);
   }
 
   // ---- data --------------------------------------------------------------------------------
@@ -484,14 +539,28 @@ export function createHud(ctx, deps) {
     if (ilsT <= 0) {
       ilsT = 0.2;
       const rw = deps.runways();
-      approach = rw?.length && !s.crashed ? selectApproach(rw, s.position.x, s.position.y, s.position.z, s.heading ?? 0, approach?.runway, approachOut) : null;
+      const m = deps.missions?.()?.active;
+      const preferred = m && m.kind === 'landing' && !m.done ? m.runway : null;
+      // track (not heading) decides alignment: a crab angle in a crosswind must not drop guidance
+      const v = s.velocity;
+      const trk = v && Math.hypot(v.x, v.z) > 15 ? headingFromDir(v.x, v.z) : (s.heading ?? 0);
+      approach = rw?.length && !s.crashed ? selectApproach(rw, s.position.x, s.position.y, s.position.z, trk, approach?.runway, approachOut, preferred) : null;
       if (approach && s.onGround && (s.groundSpeed ?? 0) < 15) approach = null;
     }
     if (visible) {
-      const g = pfdCanvas.getContext('2d');
-      const r = pfdCanvas.width / (PFD_W * layout.k);
-      g.setTransform(r, 0, 0, r, 0, 0);
-      drawPFD(g, makePfdData(s, info, dt), layout.k);
+      const d = makePfdData(s, info, dt);
+      if (layout.pfd) {
+        const g = pfdCanvas.getContext('2d');
+        const r = pfdCanvas.width / (PFD_W * layout.k);
+        g.setTransform(r, 0, 0, r, 0, 0);
+        drawPFD(g, d, layout.k);
+      }
+      if (layout.strip) {
+        const gs = stripCanvas.getContext('2d');
+        const rs = stripCanvas.width / layout.strip.w;
+        gs.setTransform(rs, 0, 0, rs, 0, 0);
+        drawDataStrip(gs, d, makeEngineData(s, info), layout.strip.w, layout.strip.h);
+      }
       engT -= dt > 0 ? dt : 1 / 60;
       if (layout.eng && engT <= 0) {
         engT = 1 / 30; // systems change slowly: 30 Hz is plenty
@@ -521,7 +590,7 @@ export function createHud(ctx, deps) {
 
   function setVisible(v) {
     visible = v;
-    for (const e of [pfdWrap, engWrap, fpsEl, hintEl]) e.style.visibility = v ? '' : 'hidden';
+    for (const e of [pfdWrap, engWrap, stripWrap, fpsEl, hintEl]) e.style.visibility = v ? '' : 'hidden';
     if (v && layout && !layout.eng) engWrap.classList.add('sf-hidden');
   }
 

@@ -545,6 +545,9 @@ button('shotBtns', 'AB light', () => ctx.audio.play('abLight'));
 button('shotBtns', 'Crash', () => ctx.bus.emit('aircraft:crash', { reason: 'Collided with Salesforce Tower', state: ctx.aircraft.state }));
 button('shotBtns', 'Ditch', () => ctx.bus.emit('aircraft:crash', { reason: 'Ditched in the Bay', state: ctx.aircraft.state }));
 button('shotBtns', 'Respawn', () => spawn(aircraftId, { along: 30 }));
+button('shotBtns', 'Ring', () => (ctx.audio.unlock(), ctx.audio.play('ring')));
+button('shotBtns', 'Mission complete', () => (ctx.audio.unlock(), ctx.audio.play('missionComplete')));
+button('shotBtns', 'Mission fail', () => (ctx.audio.unlock(), ctx.audio.play('missionFail')));
 
 const gpws = (text, priority = 2) => () => {
   ctx.audio.unlock();

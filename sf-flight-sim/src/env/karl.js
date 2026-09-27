@@ -13,60 +13,87 @@
 export const KARL_TOP_SCALE = 600; // meters represented by 1.0 in the map
 export const KARL_SOFT = 35; // soft edge of the fog top (m)
 
-/** Fog levels baked into the map channels: settings.fog value → inversion height (m). */
+/**
+ * Fog levels baked into the map channels. A deeper marine layer is also a stronger onshore flow,
+ * so each level has its own inversion height AND penetration (loss per m travelled):
+ *   0.35 "fog on the coast": offshore bank, Ocean Beach, Lands End, the western edge of the
+ *        Sunset/Richmond and a tongue into the strait west of the bridge; Bay and city clear.
+ *   0.6  pours through the Gate around/under the bridge (towers out), covers the Sunset/Richmond/
+ *        Presidio, reaches Alcatraz/Angel Island; downtown and SFO clear.
+ *   0.9  blanket over most of SF and the central Bay; Sutro Tower, the bridge towers and the
+ *        downtown towers poke through.
+ */
 export const KARL_LEVELS = Object.freeze([
-  { fog: 0.33, inversion: 190 },
-  { fog: 0.66, inversion: 300 },
-  { fog: 1.0, inversion: 430 },
+  { fog: 0.35, inversion: 190, lossWater: 0.045, lossLand: 0.11 },
+  { fog: 0.6, inversion: 240, lossWater: 0.022, lossLand: 0.035 },
+  { fog: 0.9, inversion: 220, lossWater: 0.009, lossLand: 0.018 },
 ]);
 
 /** Map extent (local meters): the whole modelled area plus open ocean to the west. */
 export const KARL_GRID = Object.freeze({ minX: -60000, minZ: -66000, cell: 300, nx: 320, nz: 360 });
 
+/** Defaults for levels that don't set their own. */
 export const KARL_PARAMS = Object.freeze({
-  lossWater: 0.0125, // m of fog top lost per m travelled over the Bay (cold water keeps it)
-  lossLand: 0.034, // … over sun-warmed land
+  lossWater: 0.02, // m of fog top lost per m travelled over the Bay (cold water keeps it)
+  lossLand: 0.04, // … over sun-warmed land
   lossDescent: 0.35, // extra loss per m the fog sinks down a lee slope (adiabatic warming)
   minThickness: 12, // thinner than this = no fog
 });
 
 /**
- * Open-Pacific test in local meters (SF-specific geography): south of the Golden Gate the coast
- * runs at x ≈ −12…−6 km with the Bay at x > −4 km; north of the Gate the Marin coast lies west of
- * x ≈ −13 km while Richardson/San Pablo Bay are east of it.
+ * Open-Pacific test in local meters (SF-specific geography). South of the Golden Gate the Pacific
+ * coast runs at x ≈ −12…−10.5 km (Lands End, Ocean Beach, Pacifica) while the Bay never reaches
+ * west of x ≈ −7.5 km (Crissy Field); north of the Gate the Marin coast lies west of x ≈ −13 km
+ * (Point Bonita) while the strait, Richardson Bay and San Pablo Bay are east of it. Everything
+ * else that is wet is Bay water that the fog has to reach by flowing in.
  */
 export function isOpenOcean(x, z) {
-  return z > -21000 ? x < -4500 : x < -13000;
+  if (z < -21000) return x < -13000; // Marin coast (Point Bonita); the strait is Bay water
+  if (z < -17000) return x < -11600; // Lands End / Point Lobos; Baker & China Beach are strait water
+  return x < -9800; // Ocean Beach, Pacifica, Montara
 }
 
-/** Linear interpolation weights over the three map levels for a settings.fog value 0..1. */
+/**
+ * Interpolation weights over the three map levels for a (time-modulated) fog value 0..1.2.
+ * Below the first level the coastal bank thins and lowers toward nothing; above the last it grows
+ * a little thicker (weights may exceed 1).
+ */
 export function karlLevelWeights(fog, out = [0, 0, 0]) {
-  const f = Math.min(Math.max(fog, 0), 1);
+  const f = Math.min(Math.max(fog, 0), 1.2);
   const L = KARL_LEVELS;
   out[0] = out[1] = out[2] = 0;
   if (f <= L[0].fog) {
-    // below the first level the whole layer thins/lowers toward nothing
     const t = f / L[0].fog;
     out[0] = t * t * (3 - 2 * t) * t;
   } else if (f <= L[1].fog) {
     const t = (f - L[0].fog) / (L[1].fog - L[0].fog);
     out[0] = 1 - t;
     out[1] = t;
-  } else {
+  } else if (f <= L[2].fog) {
     const t = (f - L[1].fog) / (L[2].fog - L[1].fog);
     out[1] = 1 - t;
     out[2] = t;
+  } else {
+    out[2] = 1 + (f - L[2].fog) * 0.8;
   }
   return out;
 }
 
 /**
- * Fog extinction coefficient (1/m) inside the layer for settings.fog: visibility ~450 m in light
- * fog down to ~170 m in thick Karl — optically thick from above (a 150 m deck has τ ≈ 2–3.5).
+ * Gentle diurnal cycle of the marine layer (PDT hours): thickest overnight/at dawn, burning back
+ * around 14:00, rolling in again in the evening — ±10 % of the slider value, so its meaning holds.
+ */
+export function karlDiurnal(hours) {
+  return 1 - 0.1 * Math.cos((2 * Math.PI * (hours - 14)) / 24);
+}
+
+/**
+ * Fog extinction coefficient (1/m) inside the layer for settings.fog: visibility ~320 m in the
+ * coastal bank down to ~200 m in thick Karl — optically thick from above (a 190 m bank has τ ≈ 2.4).
  */
 export function karlSigma(fog) {
-  const f = Math.min(Math.max(fog, 0), 1);
-  return 0.007 + 0.016 * f;
+  const f = Math.min(Math.max(fog, 0), 1.2);
+  return 0.009 + 0.01 * f;
 }
 
 // ---- binary max-heap keyed by Float32 values -------------------------------------------
@@ -168,6 +195,9 @@ export function* buildKarlMap(terrain, { grid = KARL_GRID, params = KARL_PARAMS,
   const heap = new MaxHeap(1 << 16);
   for (const level of levels) {
     const H = level.inversion;
+    const lossWater = level.lossWater ?? params.lossWater;
+    const lossLand = level.lossLand ?? params.lossLand;
+    const lossDescent = level.lossDescent ?? params.lossDescent;
     const top = new Float32Array(n).fill(-1e9);
     heap.size = 0;
     for (let c = 0; c < n; c++) {
@@ -191,8 +221,8 @@ export function* buildKarlMap(terrain, { grid = KARL_GRID, params = KARL_PARAMS,
         if (water[nb] === 2) continue; // ocean cells are seeds already at full height
         const hn = heights[nb];
         const d = cell * NEIGH[k][2];
-        let loss = d * (water[nb] ? params.lossWater : params.lossLand);
-        if (!water[nb] && hc > hn) loss += (hc - Math.max(hn, 0)) * params.lossDescent;
+        let loss = d * (water[nb] ? lossWater : lossLand);
+        if (!water[nb] && hc > hn) loss += (hc - Math.max(hn, 0)) * lossDescent;
         const cand = tc - loss;
         if (cand < Math.max(hn, 0) + params.minThickness) continue; // the ground stands above the fog here
         if (cand > top[nb] + 0.01) {

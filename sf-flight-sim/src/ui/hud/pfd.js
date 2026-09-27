@@ -762,3 +762,121 @@ function drawCorners(g, d) {
     }
   }
 }
+
+// ---- compact data strip (cockpit view on small screens) ---------------------------------------
+
+export const STRIP_H = 46;
+
+/**
+ * One-row instrument strip used instead of the PFD when the 3D cockpit panel must stay visible:
+ * IAS · ALT · V/S · HDG · (RA) · THR · (ILS mini deviation). Drawn in CSS px (no k scaling).
+ * @param {CanvasRenderingContext2D} g
+ * @param {object} d PFD display data   @param {object|null} e engine data   @param {number} w @param {number} h
+ */
+export function drawDataStrip(g, d, e, w, h = STRIP_H) {
+  g.clearRect(0, 0, w, h);
+  g.textBaseline = 'middle';
+  g.lineCap = 'round';
+  const cells = STRIP_CELLS;
+  cells.length = 0;
+  cells.push(cell(0, 'IAS', String(Math.max(0, Math.round(d.ias))), d.speedUnit, d.speedWarn ? C.red : C.white));
+  cells.push(cell(1, 'ALT', String(Math.round(d.alt)), d.altUnit, C.white));
+  cells.push(cell(2, 'V/S', d.vsText, d.vsUnit, d.vsWarn ? C.amber : C.white));
+  cells.push(cell(3, 'HDG', d.headingText, '', C.white));
+  if (d.ra != null) cells.push(cell(4, 'RA', String(d.ra), '', C.green));
+  if (e) cells.push(cell(5, 'THR', String(Math.round(e.throttle * 100)), '%', e.afterburner > 0.02 ? '#ff8a2b' : C.white));
+  const ilsW = d.ils ? 112 : 0;
+  const cw = (w - ilsW) / cells.length;
+  for (let i = 0; i < cells.length; i++) {
+    const c = cells[i];
+    const cx = cw * i + cw / 2;
+    if (i) {
+      g.fillStyle = 'rgba(255,255,255,0.09)';
+      g.fillRect(Math.round(cw * i), 8, 1, h - 16);
+    }
+    g.textAlign = 'center';
+    g.font = font(9, 800);
+    g.fillStyle = C.cyan;
+    g.fillText(c.k, cx, 12);
+    g.font = font(17, 800);
+    const vw = g.measureText(c.v).width;
+    g.font = font(9, 700);
+    const uw = c.u ? g.measureText(c.u).width + 3 : 0;
+    const x0 = cx - (vw + uw) / 2;
+    g.textAlign = 'left';
+    g.font = font(17, 800);
+    g.fillStyle = c.color;
+    g.fillText(c.v, x0, h / 2 + 7);
+    if (c.u) {
+      g.font = font(9, 700);
+      g.fillStyle = C.dim;
+      g.fillText(c.u, x0 + vw + 3, h / 2 + 9);
+    }
+  }
+  if (d.ils) drawStripIls(g, d.ils, w - ilsW, ilsW, h);
+}
+
+const STRIP_CELLS = [];
+const STRIP_POOL = Array.from({ length: 6 }, () => ({ k: '', v: '', u: '', color: '' }));
+function cell(i, k, v, u, color) {
+  const c = STRIP_POOL[i];
+  c.k = k;
+  c.v = v;
+  c.u = u;
+  c.color = color;
+  return c;
+}
+
+function drawStripIls(g, ils, x, w, h) {
+  g.fillStyle = 'rgba(255,255,255,0.09)';
+  g.fillRect(Math.round(x), 8, 1, h - 16);
+  const lx = x + 12;
+  g.textAlign = 'left';
+  g.font = font(9, 850);
+  g.fillStyle = C.magenta;
+  g.fillText(ils.hasIls ? 'ILS' : 'RNAV', lx, 12);
+  g.font = font(9, 700);
+  g.fillStyle = C.dim;
+  g.fillText(`${ils.dme} ${ils.dmeUnit}`, lx + 30, 12);
+  // localizer: horizontal mini scale
+  const cy = h / 2 + 8;
+  const cx = x + 50;
+  const dot = 11;
+  g.strokeStyle = C.white;
+  g.lineWidth = 1.2;
+  for (const i of [-2, -1, 1, 2]) {
+    g.beginPath();
+    g.arc(cx + i * dot, cy, 2.2, 0, Math.PI * 2);
+    g.stroke();
+  }
+  g.beginPath();
+  g.moveTo(cx, cy - 6);
+  g.lineTo(cx, cy + 6);
+  g.stroke();
+  if (ils.locValid) miniDiamond(g, cx - Math.max(-2.3, Math.min(2.3, ils.locDots)) * dot, cy);
+  // glideslope: vertical mini scale
+  const gx = x + w - 16;
+  const gy = h / 2 + 2;
+  const gd = 7;
+  for (const i of [-2, -1, 1, 2]) {
+    g.beginPath();
+    g.arc(gx, gy + i * gd, 2, 0, Math.PI * 2);
+    g.stroke();
+  }
+  g.beginPath();
+  g.moveTo(gx - 5, gy);
+  g.lineTo(gx + 5, gy);
+  g.stroke();
+  if (ils.gsValid) miniDiamond(g, gx, gy + Math.max(-2.3, Math.min(2.3, ils.gsDots)) * gd);
+}
+
+function miniDiamond(g, x, y) {
+  g.fillStyle = C.magenta;
+  g.beginPath();
+  g.moveTo(x, y - 5);
+  g.lineTo(x + 4.5, y);
+  g.lineTo(x, y + 5);
+  g.lineTo(x - 4.5, y);
+  g.closePath();
+  g.fill();
+}

@@ -162,6 +162,34 @@ describe('offline renders (headless Chromium)', () => {
     expect(close.peak).toBeLessThan(0.9);
   }, T);
 
+  it('mission sounds: ring chime climbs the scale, complete / fail stings, tasteful level, audible while paused', async (c) => {
+    if (!h) return c.skip();
+    const quiet = { engineRpm: 0 };
+    const rings = await run(
+      { aircraft: 'c172', state: quiet, view: { mode: 'cockpit' }, events: [{ at: 0.2, name: 'ring' }, { at: 1.0, name: 'ring' }], seconds: 2 },
+      { from: 0.2, segments: [[0.2, 0.7, 500, 900], [1.0, 1.5, 500, 900]] },
+    );
+    expect(rings.nonFinite).toBe(0);
+    expect(Math.abs(rings.segments[0].hz - 659.25)).toBeLessThan(6);
+    expect(Math.abs(rings.segments[1].hz - 659.25 * 2 ** (2 / 12))).toBeLessThan(6); // next pentatonic step
+    expect(rings.peak).toBeGreaterThan(0.04);
+    expect(rings.peak).toBeLessThan(0.3); // a chime, not a klaxon (default volume)
+    const win = await run({ aircraft: 'c172', state: quiet, view: { mode: 'chase' }, events: [{ at: 0.2, name: 'missionComplete' }], seconds: 3 }, { from: 0.2, envelope: 0.1, peaks: [['f', 400, 1200]] });
+    expect(win.peak).toBeGreaterThan(0.04);
+    expect(win.peak).toBeLessThan(0.35);
+    expect([523.25, 659.25, 783.99, 1046.5].some((f) => Math.abs(win.peaks.f.hz - f) < 8)).toBe(true);
+    expect(win.envelope[20]).toBeGreaterThan(win.envelope[2] * 0.02); // still ringing at ~2 s
+    const fail = await run({ aircraft: 'c172', state: quiet, view: { mode: 'chase' }, events: [{ at: 0.2, name: 'missionFail' }], seconds: 2.5 }, { from: 0.2, peaks: [['f', 200, 450]] });
+    expect([392, 311.13, 261.63].some((f) => Math.abs(fail.peaks.f.hz - f) < 6)).toBe(true);
+    expect(fail.peak).toBeLessThan(0.35);
+    // paused (master muted at 0.05 s, engine running): the sting still plays, the engine does not
+    const loud = { engineRpm: 0.9, throttle: 0.8 };
+    const paused = await run({ aircraft: 'c172', state: loud, view: { mode: 'cockpit' }, muteAt: 0.05, events: [{ at: 0.6, name: 'missionComplete' }], seconds: 2 }, { from: 0.6, to: 1.6 });
+    const silent = await run({ aircraft: 'c172', state: loud, view: { mode: 'cockpit' }, muteAt: 0.05, seconds: 2 }, { from: 0.6, to: 1.6 });
+    expect(silent.rms).toBeLessThan(1e-3);
+    expect(paused.rms).toBeGreaterThan(silent.rms * 20);
+  }, T);
+
   it('worst case (afterburner, 500 kt, scrape, shaker, crash + touchdown at full volume) never clips', async (c) => {
     if (!h) return c.skip();
     const r = await run(

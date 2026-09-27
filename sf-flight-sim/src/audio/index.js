@@ -28,6 +28,7 @@ import { probeTerrain } from './voice/lookahead.js';
 import { getRunwayFrames } from './voice/runways.js';
 import { clamp, finite } from './dsp.js';
 import { prewarmTasks, PREFERRED_RATE } from './buffers.js';
+import { UI_SOUNDS } from './voices/ui.js';
 import { prewarmWaveTasks } from './waves.js';
 
 const FPM = 0.00508;
@@ -90,6 +91,7 @@ export function createAudioSystem(ctx, { gestureTarget = globalThis.window, keep
   let replayState = null;
   const replayPrev = { valid: false, onGround: false, crashed: false, vs: 0, x: 0, y: 0, z: 0 };
   let suspendTimer = 0;
+  let uiUntil = 0; // context time until which a UI sound is playing (keeps a paused context awake)
 
   const speech = new SpeechQueue({
     onStart: (it) => it.radio && engine?.radioOpen(0.8),
@@ -153,14 +155,31 @@ export function createAudioSystem(ctx, { gestureTarget = globalThis.window, keep
     if (muted) {
       speech.cancel();
       engine.radioClose();
-      if (!keepAlive) {
-        suspendTimer = setTimeout(() => {
-          if (isMuted() && ac.state === 'running') ac.suspend().catch(() => {});
-        }, 500);
-      }
+      scheduleSuspend();
     } else if (ac.state !== 'running') {
       ac.resume().catch(() => {});
     }
+  }
+
+  /** While muted, suspend the context (saves CPU) — but not before a playing UI sound ends. */
+  function scheduleSuspend() {
+    clearTimeout(suspendTimer);
+    if (keepAlive || !ac) return;
+    const wait = Math.max(0.5, uiUntil - ac.currentTime + 0.2);
+    suspendTimer = setTimeout(() => {
+      if (!isMuted() || ac.state !== 'running') return;
+      if (ac.currentTime < uiUntil) scheduleSuspend();
+      else ac.suspend().catch(() => {});
+    }, wait * 1000);
+  }
+
+  /** UI / mission sound: plays in any view and even while paused (a result screen may pause). */
+  function playUi(name, opts) {
+    if (hidden) return;
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    const end = engine.ui(name, opts ?? {});
+    uiUntil = Math.max(uiUntil, Number.isFinite(end) ? end : 0);
+    if (isMuted()) scheduleSuspend();
   }
 
   function onAircraftChanged(a) {
@@ -577,9 +596,16 @@ export function createAudioSystem(ctx, { gestureTarget = globalThis.window, keep
     say(text, { role = 'tower', priority = 1, radio = role !== 'gpws' && role !== 'betty' } = {}) {
       return speech.say({ text, role, priority, radio, maxDelay: 20, interrupt: priority >= 2, retry: true });
     },
-    /** Play a one-shot: 'touchdown' | 'gearDownLock' | 'gearUpLock' | 'gearRelease' | 'abLight' | 'crash'. */
+    /**
+     * Play a sound by name.
+     * UI / missions (any view, even while paused, low level): 'ring' (opts.step optional —
+     * consecutive rings climb a pentatonic scale), 'missionComplete', 'missionFail'.
+     * Aircraft one-shots: 'touchdown' | 'gearDownLock' | 'gearUpLock' | 'gearRelease' | 'abLight' | 'crash'.
+     */
     play(name, opts) {
-      if (engine && !paused) engine.event(name, opts);
+      if (!engine) return;
+      if (UI_SOUNDS.includes(name)) playUi(name, opts);
+      else if (!paused) engine.event(name, opts);
     },
     /** Debug snapshot. */
     stats() {

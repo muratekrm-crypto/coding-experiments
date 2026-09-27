@@ -121,7 +121,7 @@ export function playMissionFail(ac, dest, t, { level = 1 } = {}) {
     [0.2, 311.13, 0.45],
     [0.42, 261.63, 1.1],
   ]) {
-    end = Math.max(end, bell(ac, dest, t + dt, f, { peak: 0.17 * level, decay: d, attack: 0.012, timbre: 'soft' }));
+    end = Math.max(end, bell(ac, dest, t + dt, f, { peak: 0.23 * level, decay: d, attack: 0.012, timbre: 'soft' }));
   }
   return end;
 }
