@@ -67,7 +67,7 @@ float mainDensity(vec3 p, float h, float lod, float detail, out float hf, out fl
     float dn = textureLod(tDetail, (p + uDetailOff) * uScales.y, 0.0).r;
     float dm = mix(dn, 1.0 - dn, clamp(hf * 4.0, 0.0, 1.0));
     // weaker erosion at the base -> flat, crisp cumulus bases; full erosion on the billowy upper part
-    d = remap01(d, dm * 0.85 * detail * mix(0.3, 1.0, clamp(hf * 3.0, 0.0, 1.0)), 1.0);
+    d = remap01(d, dm * 0.85 * detail * mix(0.45, 1.0, clamp(hf * 6.0, 0.0, 1.0)), 1.0);
   }
   return min(d * 2.5, 1.0);
 }

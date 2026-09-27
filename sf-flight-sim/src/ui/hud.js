@@ -357,7 +357,7 @@ export function createHud(engine, root) {
       const touchSafe = !!engine.input.virtual?.active;
       wrap.classList.toggle('touch-safe', touchSafe);
       if (!visible || !p?.state || !p?.def) {
-        canvas.style.display = 'none'; compact.style.display = 'none'; strip.style.display = 'none'; warnBox.style.display = 'none';
+        canvas.style.display = 'none'; strip.style.display = 'none'; warnBox.style.display = 'none';
         return;
       }
       // Cockpit view: G2's 3D panel has real instruments — the PFD overlay would just duplicate
