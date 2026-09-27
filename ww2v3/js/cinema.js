@@ -229,7 +229,15 @@
     return s.toUpperCase();
   }
   function wrapLines(c, s, maxW) {
-    var words = String(s).split(/\s+/), lines = [], cur = '', i, t;
+    var segs = String(s).split(' \u00b7 '), lines = [], cur = '', i, t;
+    if (segs.length > 1) {
+      for (i = 0; i < segs.length; i++) { t = cur ? cur + ' \u00b7 ' + segs[i] : segs[i]; if (c.measureText(t).width > maxW && cur) { lines.push(cur); cur = segs[i]; } else { cur = t; } }
+      if (cur) { lines.push(cur); }
+      var okAll = true; for (i = 0; i < lines.length; i++) { if (c.measureText(lines[i]).width > maxW) { okAll = false; } }
+      if (okAll) { return lines; }
+      lines = []; cur = '';
+    }
+    var words = String(s).split(/\s+/);
     for (i = 0; i < words.length; i++) {
       t = cur ? cur + ' ' + words[i] : words[i];
       if (c.measureText(t).width > maxW && cur) { lines.push(cur); cur = words[i]; } else { cur = t; }
@@ -515,7 +523,7 @@
   var FXB = null;
   function smoke(c, S, x, y, w, h, o) {
     o = o || {};
-    var seed = o.seed || 7, n = o.n || 14, lean = o.lean || 0, a = o.a == null ? 0.85 : o.a;
+    var seed = o.seed || 7, lean = o.lean || 0, a = o.a == null ? 0.85 : o.a, n = clamp(Math.max(o.n || 14, Math.ceil((h + Math.abs(lean) * 0.5) / Math.max(4, w * 0.5))), 6, 44);
     var col = o.col || [40, 36, 34], lit = o.lit || shade(col, 1.6), base = o.base || col, i, j, k, pr, px, py, P = [];
     var lx = o.lx == null ? 0 : o.lx, ly = o.ly == null ? -1 : o.ly, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (i = 0; i < n; i++) {
@@ -2400,7 +2408,7 @@
     }
     list.sort(function (a, b) { return a.d - b.d; });
     for (var q = 0; q < list.length; q++) {
-      var sh = list[q], d = sh.d, y = hy + 14 + d * d * 230, L = (sh.t === 'small' ? 110 : (sh.t === 'uboat' ? 300 : 250)) * (0.3 + d * 1.1) * (little ? 0.9 : 1);
+      var sh = list[q], d = sh.d, y = hy + 14 + d * d * 230, L = (sh.t === 'small' ? 110 : (sh.t === 'uboat' ? 320 : 250)) * (0.3 + d * 1.1) * (little ? 0.9 : 1) * (sh.i === 0 && !little ? 1.35 : 1);
       var x = sh.x + S.t * (4 + d * 10) * (sh.i % 3 === 2 ? -1 : 1), dir = sh.i % 3 === 2 ? -1 : 1;
       var sk = sinking && sh.i === sinkIdx ? sstep(0.05, 0.98, S.uc) : 0;
       var col = mixc(skyH, [14, 14, 16], 0.55 + d * 0.45), rim = mixc(lit, skyH, 0.2);
@@ -2579,8 +2587,10 @@
         c.fillStyle = 'rgba(14,12,11,0.95)'; spaced(c, txt, 480, y, sp, 'center');
       }
       if (ins) {
-        c.font = fnt(20, '', SERIF);
-        var lines = wrapLines(c, ins, sw - 70), f = lines.length > 2 ? 17 : 20;
+        var big = !names.length, f0 = big ? 25 : 20;
+        c.font = fnt(f0, '', SERIF);
+        var lines = wrapLines(c, ins, sw - 70), f = lines.length > 2 ? f0 - 4 : f0;
+        if (big) { ty = Math.max(ty, sy + sh * 0.42 - (Math.min(3, lines.length) - 1) * (f + 8) / 2); }
         c.font = fnt(f, '', SERIF); lines = wrapLines(c, ins, sw - 70);
         for (i = 0; i < Math.min(3, lines.length); i++) { carve(lines[i], ty + i * (f + 8), f, 1.5, ''); }
         ty += Math.min(3, lines.length) * (f + 8) + 10;
@@ -2608,10 +2618,10 @@
       var cxp = 480 + (i - (nc - 1) / 2) * Math.min(56, 700 / Math.max(1, nc)), cyp = gy + 34 + Math.abs(i - (nc - 1) / 2) * 3 + (i % 2) * 8, chh = 22 + H(S.seed + i) * 18;
       c.fillStyle = '#d8cfb8'; c.fillRect(cxp - 5, cyp - chh, 10, chh);
       c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(cxp + 1, cyp - chh, 4, chh);
-      var fk = 0.85 + 0.15 * H2(i, S.f), sway = Math.sin(S.t * 2.1 + i) * 1.2;
-      c.save(); c.globalCompositeOperation = 'lighter'; glow(c, cxp, cyp - chh - 8, 70, [255, 170, 80], 0.2 * fk); c.restore();
-      c.fillStyle = 'rgba(255,214,140,' + (0.95 * fk).toFixed(2) + ')'; c.beginPath(); c.moveTo(cxp - 3.2, cyp - chh - 2); c.quadraticCurveTo(cxp - 3.5, cyp - chh - 9, cxp + sway, cyp - chh - 15 * fk); c.quadraticCurveTo(cxp + 3.5, cyp - chh - 9, cxp + 3.2, cyp - chh - 2); c.closePath(); c.fill();
-      c.fillStyle = 'rgba(255,250,230,0.9)'; c.beginPath(); c.ellipse(cxp, cyp - chh - 5, 1.3, 3, 0, 0, TAU); c.fill();
+      var fk = 0.85 + 0.15 * H2(i, S.f), sway = Math.sin(S.t * 2.1 + i) * 1.4;
+      c.save(); c.globalCompositeOperation = 'lighter'; glow(c, cxp, cyp - chh - 10, 110, [255, 170, 80], 0.3 * fk); glow(c, cxp, cyp - chh - 9, 22, [255, 220, 150], 0.6 * fk); c.restore();
+      c.fillStyle = 'rgba(255,214,140,' + (0.98 * fk).toFixed(2) + ')'; c.beginPath(); c.moveTo(cxp - 4.5, cyp - chh - 2); c.quadraticCurveTo(cxp - 5, cyp - chh - 12, cxp + sway, cyp - chh - 22 * fk); c.quadraticCurveTo(cxp + 5, cyp - chh - 12, cxp + 4.5, cyp - chh - 2); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,252,236,0.95)'; c.beginPath(); c.ellipse(cxp, cyp - chh - 7, 1.8, 4.5, 0, 0, TAU); c.fill();
     }
     haze(c, [26, 24, 30], 0.2, 0, CH);
   });
@@ -4532,7 +4542,7 @@
       if (!st) { return null; }
       var out = [], i, s;
       for (i = 0; i < st.shots.length; i++) { s = st.shots[i]; out.push({ name: s.name, src: s.src, at: s.at, d: s.d, mood: s.mood, fin: !!s.fin }); }
-      return { t: st.t, dur: st.dur, done: st.done, paused: st.paused, key: st.key, lang: st.lang, shot: st.cur, quality: Q.lvl, shots: out };
+      return { t: st.t, dur: st.dur, done: st.done, paused: st.paused, key: st.key, lang: st.lang, shot: st.cur, quality: Q.lvl, ms: Math.round(Q.ema * 10) / 10, shots: out };
     },
     _split: split
   };
