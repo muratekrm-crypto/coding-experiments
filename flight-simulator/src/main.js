@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { renderer, scene, camera, quality, resize, render, trackFrameTime } from './core/engine.js';
 import { env, updateSky, updateAtmosphere, csm, setShadowQuality } from './render/atmosphere.js';
 import { updateLights } from './render/lights.js';
+import { initClouds, updateClouds, clouds, WEATHER } from './render/clouds.js';
 import { buildLandUse, LAND, landClass, SURF } from './world/landuse.js';
 import { buildHeightGrid, buildTerrain, updateTerrain, heightAt } from './world/terrain.js';
 import { planRoads, buildRoadMeshes, buildTraffic } from './world/roads.js';
@@ -46,6 +47,7 @@ function parkAircraft(id, x, z, yaw) {
 
 async function boot() {
   resize(true);
+  await step('clouds', 0.03, () => initClouds());
   await step('terrain heights', 0.06, () => buildHeightGrid());
   await step('land cover and roads', 0.18, () => buildLandUse(planRoads));
   await step('ground', 0.3, () => buildTerrain());
@@ -84,11 +86,12 @@ function enterHangar() {
 hangar.onSelect = spec => { if (state.mode === 'hangar') showDisplayAircraft(spec); };
 hangar.onTime = t => { env.time = t; updateSky(true); };
 hangar.onFly = () => fly();
+hangar.onWeather = w => { clouds.coverage = WEATHER[w]; };
 
 /* ---------------- flight ---------------- */
 function startPosition() {
   const s = hangar.start, spec = FLEET[hangar.sel];
-  if (s === 'approach') return { x: RUNWAY.x0 - 3000, z: 0, heading: 90, alt: 3000 * Math.tan(3 * Math.PI / 180) + 15, speed: spec.perf.Vs * 1.35, approach: true };
+  if (s === 'approach') return { x: RUNWAY.x0 - 3000, z: 0, heading: 90, alt: 3000 * Math.tan(3 * Math.PI / 180) + 15, speed: spec.perf.Vs * Math.sqrt(spec.perf.clmax / (spec.perf.clmax + 0.65)) * 1.3, approach: true };
   if (s === 'cruise') return { x: -6000, z: 3000, heading: 70, alt: 1500, speed: Math.min(spec.perf.Vcruise, spec.perf.Vne * 0.8) };
   if (s === 'city') return { x: CITY.cx - 9000, z: CITY.cz + 2500, heading: 80, alt: 900, speed: Math.min(spec.perf.Vcruise, spec.perf.Vne * 0.8) };
   return { x: RUNWAY.x0 + 30 + spec.dims.L * 0.5, z: 0, heading: 90, alt: 0 };
@@ -128,6 +131,7 @@ const world = {
 onKey(code => {
   if (code === 'KeyH') toggleHelp();
   if (code === 'KeyM') { setMuted(!isMuted()); toast(isMuted() ? 'Sound off' : 'Sound on'); }
+  if (code === 'KeyW') { const k = Object.keys(WEATHER), i = (k.findIndex(n => WEATHER[n] === clouds.coverage) + 1) % k.length; clouds.coverage = WEATHER[k[i]]; hangar.weather = k[i]; toast('Weather: ' + k[i]); }
   if (code === 'KeyT' || code === 'KeyY') { env.time = ((env.time + (code === 'KeyT' ? 1 : -1)) % 24 + 24) % 24; updateSky(true); toast('Time ' + String(Math.floor(env.time)).padStart(2, '0') + ':' + String(Math.round(env.time % 1 * 60)).padStart(2, '0')); }
   if (state.mode === 'hangar') {
     if (code === 'ArrowLeft') select(hangar.sel - 1);
@@ -158,7 +162,9 @@ let last = performance.now();
 function frame(now) {
   const ms = now - last, dt = Math.min(ms / 1000, 0.05); last = now;
   const mouse = consumeMouse();
-  if (state.mode === 'hangar' && state.ac) {
+  if (state.mode === 'free' && state.freeCam) {        // scripted / debug camera
+    const f = state.freeCam; camera.position.set(f.x, Math.max(f.y, heightAt(f.x, f.z) + 1), f.z); camera.rotation.set(f.pitch, f.yaw, 0, 'YXZ'); camera.fov = 55; camera.near = 0.5; camera.updateProjectionMatrix(); clearHud();
+  } else if (state.mode === 'hangar' && state.ac) {
     state.orbit += dt * 0.12;
     const size = sizeOf(state.ac.spec), d = size * 1.25 + 8, c = state.ac.root.position;
     const yaw = state.orbit + (mouse.dx || 0) * 0; cam.yaw = yaw;
@@ -186,9 +192,10 @@ function frame(now) {
         toast(`Touchdown ${vs.toFixed(1)} m/s · ${Math.round(vs * 196.85)} fpm — ${rating}${P.onRunway ? '' : ' (off-runway)'}`, vs < 2.6 ? 'good' : '', 4); chirp();
       }
     }
+    if (P.tailStrike && state.tailShown !== P.tailStrike) { state.tailShown = P.tailStrike; toast('Tail strike! Less pitch on rotation and flare', 'bad', 3); }
     if (P.crashed && !state.crashShown) { state.crashShown = true; toast('CRASH — ' + P.crashed + '.  R to restart · Esc for the hangar', 'bad', 1e9); }
     ac.root.position.copy(P.pos); ac.root.quaternion.copy(P.q);
-    animateAircraft(ac, { roll: P.surf.roll, pitch: P.surf.pitch, yaw: P.surf.yaw, flaps: P.flapsT, throttle: P.throttle, rpm: state.paused ? 0 : P.rpm, gearT: P.gearT, steer: P.steer, groundSpeed: P.groundSpeed }, state.paused ? 0 : dt);
+    animateAircraft(ac, { roll: P.surf.roll, pitch: P.surf.pitch, yaw: P.surf.yaw, flaps: P.flapsT, throttle: P.throttle, rpm: state.paused ? 0 : P.rpm, gearT: P.gearT, steer: P.steer, groundSpeed: P.groundSpeed, cockpit: cam.mode === 'cockpit' }, state.paused ? 0 : dt);
     updateCamera(camera, P, ac, dt, mouse);
     const cockpit = cam.mode === 'cockpit';
     ac.root.traverse(o => { if (o.isMesh && o.geometry.type === 'CapsuleGeometry') o.visible = !cockpit; });
@@ -201,11 +208,12 @@ function frame(now) {
   updateForest(camera.position);
   updateLights(camera, renderer);
   updateAtmosphere(state.paused ? 0 : dt);
+  updateClouds(state.paused ? 0 : dt);
   city.night(env.night);
   render();
   trackFrameTime(ms, dt, lvl => setShadowQuality(lvl));
   requestAnimationFrame(frame);
 }
 
-window.SIM = { THREE, renderer, scene, camera, quality, env, state, updateSky, updateTerrain, updateForest, heightAt, csm, resize, city, airport, countryside, batchStats, forestStats, LAND, landClass, FLEET, hangar, select, fly, enterHangar, cam, estimate, stepFlight, dev: { createFlight, spawn, stepFlight, buildAircraft, getUpgrades, world } };
+window.SIM = { THREE, renderer, scene, camera, quality, env, state, updateSky, updateTerrain, updateForest, heightAt, csm, resize, clouds, city, airport, countryside, batchStats, forestStats, LAND, landClass, FLEET, hangar, select, fly, enterHangar, cam, estimate, stepFlight, dev: { createFlight, spawn, stepFlight, buildAircraft, getUpgrades, world } };
 boot().catch(e => { console.error(e); el('loaderr').textContent = String(e && e.stack || e); });

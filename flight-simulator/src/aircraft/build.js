@@ -254,7 +254,7 @@ export function animateAircraft(ac, s, dt) {
   for (const pr of p.props) {
     const rpm = s.rpm ?? s.throttle; pr.spin.rotation.z += dt * pr.dir * (8 + rpm * 150) ;
     const blur = Math.min(1, Math.max(0, (rpm - 0.05) * 3));
-    pr.disc.material.opacity = blur * 0.85; pr.blades.visible = blur < 0.9;
+    pr.disc.material.opacity = blur * (s.cockpit ? 0.1 : 0.85); pr.blades.visible = blur < 0.9;
   }
   for (const f of p.fans) f.rotation.z += dt * (6 + (s.rpm ?? s.throttle) * 60);
   for (const b of p.burners) { const on = Math.max(0, (s.throttle - 0.92) / 0.08); b.material.opacity = on * (0.75 + 0.25 * Math.random()); b.scale.set(1, 1, 0.6 + 0.5 * on); }

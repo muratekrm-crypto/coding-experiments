@@ -49,7 +49,7 @@ export function createFlight(spec, upgrades, gearPoints) {
   if (spec.engines && spec.engines[0] && spec.engines[0].type !== 'jet' && spec.engines[0].type !== 'fan') for (const e of spec.engines) for (const s of e.x ? [1, -1] : [0]) hard.push({ name: 'propeller', pos: V3().set(e.x * s, e.y - e.R, (e.z || 0) + (e.propZ || 0) - cgz), prop: true });
 
   const P = {
-    spec, perf, K, AR, CLa, CL0, aStall, aBias, S, m, I, isJet,
+    spec, perf, K, AR, CLa, CL0, aStall, aBias, S, m, I, isJet, taildragger: gearPoints.some(g => g.tail),
     pos: V3(), vel: V3(), q: new THREE.Quaternion(), w: V3(),           // w: body rates (x pitch-up, y yaw-left, z roll-left)
     throttle: 0, rpm: 0, flaps: 0, flapsT: 0, gearDown: true, gearT: 0, retractable: spec.gear.legs.some(l => l.retract),
     brake: 0, spoiler: 0, parkBrake: false, ctrl: { pitch: 0, roll: 0, yaw: 0 }, surf: { pitch: 0, roll: 0, yaw: 0 }, steer: 0,
@@ -212,7 +212,7 @@ export function stepFlight(P, dt, env) {
     const surface = P.onRunway ? 1 : 0.75;
     const vl = vp.dot(side), vf = vp.dot(dir);
     const Flat = -Math.max(-0.85 * surface * N, Math.min(0.85 * surface * N, vl * perf.mass * 1.5));
-    const roll = (P.onRunway ? 0.015 : 0.06) * N, brk = g.main ? P.brake * 0.55 * perf.brakeK * surface * N : 0;
+    const roll = (P.onRunway ? 0.015 : 0.06) * N, brk = g.main ? P.brake * (P.taildragger ? 0.3 : 0.55) * perf.brakeK * surface * N : 0;
     const Flon = -Math.sign(vf) * Math.min(Math.abs(vf) * perf.mass * 2, roll + brk);
     const Fc = V3().set(0, N, 0).addScaledVector(side, Flat).addScaledVector(dir, Flon);
     force.add(Fc); torque.add(V3().crossVectors(rw, Fc));
@@ -224,6 +224,11 @@ export function stepFlight(P, dt, env) {
     const rw = V3().copy(h.pos).applyQuaternion(P.q), pw = V3().copy(P.pos).add(rw);
     const pen = groundAt(pw.x, pw.z) - pw.y; if (pen <= 0) continue;
     const vp = V3().copy(P.vel).add(V3().crossVectors(ww, rw)), speed = vp.length();
+    if (h.name === 'tail' && -vp.y < 2.5 && speed < 90) {                              // tail strike: scrape, don't crash
+      if (!P.tailStrike) P.tailStrike = P.time;
+      const Fc = V3().set(0, perf.mass * G * Math.min(pen / 0.2, 2), 0).addScaledVector(V3().copy(vp).setY(0), -perf.mass * 0.3);
+      force.add(Fc); torque.add(V3().crossVectors(rw, Fc)); continue;
+    }
     if (h.name === 'belly' && !gearOut && -vp.y < 3.5 && Math.abs(P.bank) < 0.35) {    // belly landing: slide
       P.belly = true; P.grounded = true;
       const N = perf.mass * G * 1.2 * Math.min(pen / 0.3, 3) - vp.y * perf.mass * 2;

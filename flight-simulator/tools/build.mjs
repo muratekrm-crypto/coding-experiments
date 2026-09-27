@@ -8,8 +8,8 @@ const out = path.join(root, 'dist', 'tiny-flight.js');
 await esbuild.build({
   entryPoints: [path.join(root, 'src', 'main.js')],
   bundle: true, format: 'iife', minify: true, target: 'es2020', outfile: out,
-  loader: { '.glb': 'base64' }, legalComments: 'none', logLevel: 'warning',
-  banner: { js: '/* Tiny Flight — bundled with three.js r186 (MIT). Cesium Air model: CesiumGS sample data (Apache-2.0). */' },
+  legalComments: 'none', logLevel: 'warning',
+  banner: { js: '/* Tiny Flight — bundled with three.js r186 (MIT). */' },
 });
 const js = fs.readFileSync(out, 'utf8').replace(/<\/script/gi, '<\\/script');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');

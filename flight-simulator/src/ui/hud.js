@@ -55,14 +55,14 @@ export function drawHud(P, x) {
   }
   // ---- speed tape (knots) and altitude tape (feet)
   const kt = P.ias * 1.94384, ft = P.pos.y * 3.28084;
-  tape(W * 0.5 - 250 * s, cy, s, kt, 10, 'IAS KT', kt < P.perf.Vs * 1.94384 * 1.1 && !P.grounded ? AMBER : P.ias > P.perf.Vne ? RED : INK, true, [P.perf.Vs * 1.94384, P.perf.Vne * 1.94384]);
-  tape(W * 0.5 + 250 * s, cy, s, ft, 100, 'ALT FT', INK, false);
+  tape(W * 0.5 - 330 * s, cy, s, kt, 10, 'IAS KT', kt < P.perf.Vs * 1.94384 * 1.1 && !P.grounded ? AMBER : P.ias > P.perf.Vne ? RED : INK, true, [P.perf.Vs * 1.94384, P.perf.Vne * 1.94384]);
+  tape(W * 0.5 + 330 * s, cy, s, ft, 100, 'ALT FT', INK, false);
   g.font = font(11 * s); g.fillStyle = DIM; g.textAlign = 'center';
-  g.fillText(`GS ${Math.round(P.groundSpeed * 1.94384)}   M ${P.mach.toFixed(2)}`, W * 0.5 - 250 * s, cy + 150 * s);
-  g.fillText(`RA ${Math.max(0, Math.round(P.agl * 3.28084))} FT   ${Math.round(P.pos.y)} M`, W * 0.5 + 250 * s, cy + 150 * s);
+  g.fillText(`GS ${Math.round(P.groundSpeed * 1.94384)}   M ${P.mach.toFixed(2)}`, W * 0.5 - 330 * s, cy + 150 * s);
+  g.fillText(`RA ${Math.max(0, Math.round(P.agl * 3.28084))} FT   ${Math.round(P.pos.y)} M`, W * 0.5 + 330 * s, cy + 150 * s);
   // vertical speed
   const vsFpm = P.vs * 196.85; g.textAlign = 'left'; g.font = mono(12 * s); g.fillStyle = Math.abs(vsFpm) > 3000 ? AMBER : INK;
-  g.fillText(`${vsFpm >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(vsFpm / 10) * 10)} FPM`, W * 0.5 + 300 * s, cy - 150 * s);
+  g.fillText(`${vsFpm >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(vsFpm / 10) * 10)} FPM`, W * 0.5 + 290 * s, cy - 150 * s);
   // ---- heading tape
   const fw = P.headingDeg;
   g.save(); g.beginPath(); g.rect(cx - 170 * s, 16 * s, 340 * s, 40 * s); g.clip(); g.strokeStyle = DIM; g.fillStyle = INK; g.font = font(12 * s); g.textAlign = 'center';
@@ -105,7 +105,7 @@ function drawToast() {
   g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(hud.toast, W / 2, H * 0.16); g.globalAlpha = 1;
 }
 function tape(x, y, s, val, step, label, color, left, band) {
-  const h = 260 * s, w = 74 * s, ppu = 5 * s / step * 10;
+  const h = 240 * s, w = 66 * s, ppu = 5 * s / step * 10;
   g.save(); g.fillStyle = PANEL; round(x - w / 2, y - h / 2, w, h, 8 * s); g.fill(); g.beginPath(); g.rect(x - w / 2, y - h / 2, w, h); g.clip();
   g.strokeStyle = DIM; g.fillStyle = DIM; g.font = font(11 * s); g.textAlign = left ? 'right' : 'left';
   const base = Math.floor(val / step) * step;

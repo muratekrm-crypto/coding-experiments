@@ -218,8 +218,8 @@ export function buildCity() {
     const u = w / 150, st = 22 * u, half = st / 2;
     g.fillStyle = '#4a4d51'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 9000; i++) { const v = Math.random() * 50 | 0; g.fillStyle = `rgba(${v},${v},${v},0.12)`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
-    g.fillStyle = '#8f9196'; g.fillRect(half, half, w - st, h - st);                                     // sidewalks
-    g.fillStyle = '#6f7275'; g.fillRect(half + 6 * u, half + 6 * u, w - st - 12 * u, h - st - 12 * u);   // lots (mostly covered)
+    g.fillStyle = '#7b7d80'; g.fillRect(half, half, w - st, h - st);                                     // sidewalks
+    g.fillStyle = '#5b5e5c'; g.fillRect(half + 6 * u, half + 6 * u, w - st - 12 * u, h - st - 12 * u);   // lots (mostly covered)
     g.strokeStyle = 'rgba(230,230,220,.8)'; g.setLineDash([3 * u, 6 * u]); g.lineWidth = 2;
     g.beginPath(); for (const p of [0, w]) { g.moveTo(0, p); g.lineTo(w, p); g.moveTo(p, 0); g.lineTo(p, h); } g.stroke();
     g.setLineDash([]); g.fillStyle = 'rgba(235,235,228,.85)';

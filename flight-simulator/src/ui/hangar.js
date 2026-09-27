@@ -17,12 +17,13 @@ const root = document.createElement('div'); root.id = 'hangar'; root.innerHTML =
   <footer class="hg-bar">
     <label>Start <select id="hg-start"><option value="runway">Runway 09 threshold</option><option value="approach">Final approach, 3 km out</option><option value="cruise">In flight, 1500 m</option><option value="city">Over the city, 900 m</option></select></label>
     <label>Time <input id="hg-time" type="range" min="4" max="23.5" step="0.25"><span id="hg-timev"></span></label>
+    <label>Weather <select id="hg-weather"><option value="clear">Clear</option><option value="few">Few clouds</option><option value="scattered" selected>Scattered</option><option value="broken">Broken</option><option value="overcast">Overcast</option></select></label>
     <button id="hg-fly" class="primary">Fly ▸</button>
     <span class="hint">←/→ choose aircraft · Enter to fly · H for controls</span>
   </footer>`;
 ui.appendChild(root);
 const $ = id => document.getElementById(id);
-export const hangar = { sel: 0, onSelect: null, onFly: null, onTime: null, start: 'runway' };
+export const hangar = { sel: 0, onSelect: null, onFly: null, onTime: null, onWeather: null, start: 'runway', weather: 'scattered' };
 const fmt = (v, d = 0) => v.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
 
 function cards() {
@@ -52,6 +53,7 @@ export function showHangar(v, time) { root.style.display = v ? '' : 'none'; if (
 const clock = t => `${String(Math.floor(t)).padStart(2, '0')}:${String(Math.round((t % 1) * 60)).padStart(2, '0')}`;
 $('hg-time').oninput = () => { const t = +$('hg-time').value; $('hg-timev').textContent = clock(t); hangar.onTime && hangar.onTime(t); };
 $('hg-start').onchange = () => { hangar.start = $('hg-start').value; };
+$('hg-weather').onchange = () => { hangar.weather = $('hg-weather').value; hangar.onWeather && hangar.onWeather(hangar.weather); };
 $('hg-fly').onclick = () => hangar.onFly && hangar.onFly();
 $('hg-resetupg').onclick = () => { const f = FLEET[hangar.sel]; for (const g of UPGRADES) setUpgrade(f.id, g.id, 0); detail(); };
 
@@ -65,7 +67,7 @@ const help = document.createElement('div'); help.id = 'help'; help.style.display
 <tr><td><kbd>F</kbd> / <kbd>G</kbd></td><td>Flaps (up · half · full) / landing gear</td></tr>
 <tr><td><kbd>A</kbd></td><td>Flight assist on/off (auto-level, turn coordination, stall and g protection)</td></tr>
 <tr><td><kbd>C</kbd> · mouse</td><td>Camera: chase · cockpit · orbit · fly-by — drag to look, wheel to zoom</td></tr>
-<tr><td><kbd>T</kbd> / <kbd>Y</kbd></td><td>Time of day +1 h / −1 h</td></tr>
+<tr><td><kbd>T</kbd> / <kbd>Y</kbd> · <kbd>W</kbd></td><td>Time of day +1 h / −1 h · cycle the weather</td></tr>
 <tr><td><kbd>P</kbd> <kbd>M</kbd> <kbd>V</kbd></td><td>Pause · mute · hide HUD</td></tr>
 <tr><td><kbd>R</kbd> / <kbd>Esc</kbd></td><td>Restart / back to the hangar</td></tr></table>
 <p>Take-off: full throttle (hold Space), keep straight, gently pull ↑ at rotation speed. Landing: flaps full, gear down, about 3° glide path — the PAPI lights show four whites when high, two red + two white on slope.</p><p class="close">H to close</p></div>`;

@@ -8,6 +8,8 @@ export const GU = {
   sunScatter: { value: new THREE.Color(1, 0.9, 0.7) }, // haze colour looking towards the sun
   time: { value: 0 },
   night: { value: 0 },
+  // cloud shadows (filled in by render/clouds.js)
+  cloudW: { value: null }, cloudN: { value: null }, cloudOff: { value: new THREE.Vector2() }, cloudCov: { value: 0 }, cloudBase: { value: 1500 }, cloudTop: { value: 3300 },
 };
 
 /* Height-dependent aerial perspective replaces three's distance fog for every material (built-in or custom):
@@ -76,6 +78,8 @@ export function reg(m, hook = null, key = '') {
   m.onBeforeCompile = (sh, r) => {
     sh.uniforms.uFogSun = GU.sunDir;
     sh.uniforms.uFogSunCol = GU.sunScatter;
+    sh.uniforms.uCloudW = GU.cloudW; sh.uniforms.uCloudN = GU.cloudN; sh.uniforms.uCloudOff = GU.cloudOff; sh.uniforms.uCloudCov = GU.cloudCov;
+    sh.uniforms.uCloudBase = GU.cloudBase; sh.uniforms.uCloudTop = GU.cloudTop;
     if (hook) hook(sh, r);
   };
   const k = 'reg:' + (key || (hook ? 'hook' + (++hookId) : 'plain'));

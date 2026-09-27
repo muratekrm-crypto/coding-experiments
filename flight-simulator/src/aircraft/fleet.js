@@ -178,7 +178,7 @@ export const FLEET = [
       doors: [{ x: 6.4, y: 0.0, w: 1.07, h: 1.93, win: true }, { x: 12.3, y: 0.0, w: 1.07, h: 1.93 }, { x: 23.0, y: 0.0, w: 1.07, h: 1.93 }, { x: 37.3, y: 0.0, w: 1.07, h: 1.93 }, { x: 50.7, y: 0.0, w: 1.07, h: 1.93, win: true }],
       cabin: [{ x: 3.2, y: 3.1, poly: [[0, 0], [1.0, 0.02], [1.05, 0.5], [0.3, 0.48]] }, { x: 4.3, y: 3.06, poly: [[0, 0.02], [0.8, 0.0], [0.7, 0.5], [0.08, 0.52]] }],
       upper: true, reg: T('N744TA', 63, -1.2, 0.8, '#1f3f8f'), fin: { color: '#1f3f8f', logo: 'bird', logoColor: '#f7f8fa', band: '#e2a62b', bandFrom: 0.0, bandTo: 0.06 } },
-    perf: { mass: 290000, S: 541, thrust: 252e3, engines: 4, Vne: 188, Vcruise: 185, Vs: 72, roll: 25, pitch: 0.3, gMax: 2.5, clmax: 1.55, cd0: 0.019, e: 0.82, ceiling: 13700 },
+    perf: { mass: 290000, S: 541, thrust: 252e3, engines: 4, Vne: 188, Vcruise: 185, Vs: 72, roll: 25, pitch: 0.38, gMax: 2.5, clmax: 1.55, cd0: 0.019, e: 0.82, ceiling: 13700 },
   },
   {
     id: 'vector', name: 'Vector Delta', role: 'Canard-delta fighter', like: 'Eurofighter Typhoon class',

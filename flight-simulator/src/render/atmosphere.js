@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { CSM } from 'three/addons/csm/CSM.js';
 import { renderer, scene, camera, quality } from '../core/engine.js';
 import { GU, attachCSM } from '../core/materials.js';
+import { updateCloudLighting } from './clouds.js';
 import { clamp, smoothstep, DEG, lerp } from '../core/util.js';
 
 export const env = { time: 15.5, day: 1, night: 0, dusk: 0, sunEl: 0, sunDir: new THREE.Vector3(0, 1, 0), moonDir: new THREE.Vector3(), turbidity: 2.6, envStamp: -1 };
@@ -12,7 +13,7 @@ const SKY = { rayleigh: 1.35, mie: 0.0042, g: 0.8, scale: 0.045 };   // scale br
 /* ---------- Preetham model, shared by the sky shader and the CPU (haze colour, sunlight colour) ---------- */
 const TOTAL_R = [5.804542996261093e-6, 1.3562911419845635e-5, 3.0265902468824876e-5];
 const MIE_K = [1.8399918514433978e14, 2.7798023919660528e14, 4.0790479543861094e14];
-function sunIntensity(cosZ) { return 1000 * Math.max(0, 1 - Math.exp(-((1.6110731556870734 - Math.acos(clamp(cosZ, -1, 1))) / 1.5))); }
+function sunIntensity(cosZ) { return 1000 * Math.max(0, 1 - Math.exp(-((1.6580627893946132 - Math.acos(clamp(cosZ, -1, 1))) / 1.5))); }
 function betas(turb) {
   const c = 0.2 * turb * 10e-18;
   return { R: TOTAL_R.map(v => v * SKY.rayleigh), M: MIE_K.map(v => 0.434 * c * v * SKY.mie) };
@@ -60,7 +61,7 @@ const skyMat = new THREE.ShaderMaterial({
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       gl_Position.z = gl_Position.w * 0.99999;
       float zc = clamp(sunDir.y, -1.0, 1.0);
-      vSunE = 1000.0 * max(0.0, 1.0 - exp(-((1.6110731556870734 - acos(zc)) / 1.5)));
+      vSunE = 1000.0 * max(0.0, 1.0 - exp(-((1.6580627893946132 - acos(zc)) / 1.5)));
       vBetaR = totalRayleigh * rayleigh;
       vBetaM = 0.434 * (0.2 * turbidity * 10E-18) * MieConst * mieCoefficient;
     }`,
@@ -122,6 +123,26 @@ export const csm = new CSM({
    multi-scattering setup, which silently zeroes all image-based lighting. Put the missing block back. */
 { const a = ORIG_LIGHTS_BEGIN.indexOf('#ifdef STANDARD'), b = ORIG_LIGHTS_BEGIN.indexOf('IncidentLight directLight;'), cur = THREE.ShaderChunk.lights_fragment_begin;
   if (a > 0 && b > a && !cur.includes('material.dfg')) THREE.ShaderChunk.lights_fragment_begin = cur.replace('IncidentLight directLight;', ORIG_LIGHTS_BEGIN.slice(a, b) + 'IncidentLight directLight;'); }
+/* cloud shadows: direct sun is dimmed by the cloud above each point (along the sun direction), same noise as the clouds */
+{ const pars = `
+#ifdef USE_FOG
+uniform sampler2D uCloudW; uniform highp sampler3D uCloudN; uniform vec2 uCloudOff; uniform float uCloudCov, uCloudBase, uCloudTop;
+float cloudShadow(vec3 p) {
+  if (uCloudCov < .01 || uFogSun.y < .02) return 1.;
+  float hm = mix(uCloudBase, uCloudTop, .3); if (p.y > hm) return 1.;
+  vec3 q = p + uFogSun * ((hm - p.y) / uFogSun.y);
+  vec4 w = texture2D(uCloudW, (q.xz + uCloudOff) / 36000.);
+  float cov = clamp(uCloudCov + (w.r - .32) * .8, 0., 1.);
+  vec4 n = texture(uCloudN, (q + vec3(uCloudOff.x, 0., uCloudOff.y) * .3) / 3800.);
+  float s = n.r * .7 + (n.g * .625 + n.b * .25 + n.a * .125) * .3;
+  float d = clamp((s * .9 - (1. - cov) * .85) / .16, 0., 1.);
+  return 1. - .78 * smoothstep(.0, .6, d);
+}
+#endif
+`;
+  THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin + pars;
+  THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replaceAll('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n#ifdef USE_FOG\ndirectLight.color *= cloudShadow( vFogWorld );\n#endif')
+    .replaceAll('getDirectionalLightInfo( directionalLights[0], directLight );', 'getDirectionalLightInfo( directionalLights[0], directLight );\n#ifdef USE_FOG\ndirectLight.color *= cloudShadow( vFogWorld );\n#endif'); }
 for (const l of csm.lights) { l.shadow.normalBias = 0.6; l.shadow.radius = 2; }
 csm.lights[0].shadow.normalBias = 0.12;
 attachCSM(csm);
@@ -200,7 +221,14 @@ export function updateSky(force) {
   hemi.groundColor.setRGB(0.3, 0.33, 0.24).multiplyScalar(lerp(0.03, 1, env.day));
   hemi.intensity = 0.08 + 0.1 * env.night;
   env.groundBall.material.color.setRGB(0.09, 0.1, 0.075).multiplyScalar(lerp(0.02, 1, env.day));
-  renderer.toneMappingExposure = lerp(2.2, 4.6, env.night);
+  // eye adaptation: expose for the light actually falling on the landscape (bright noon → dim sunset), night is fixed
+  { const L = csm.lights[0], zen = skyRadiance(new THREE.Vector3(0, 1, 0), env.sunDir, env.turbidity, new THREE.Color());
+    const key = (moonUp ? 0 : L.intensity * Math.max(env.sunDir.y, 0.03)) + (zen.r + zen.g + zen.b) * 6;
+    renderer.toneMappingExposure = lerp(clamp(7.1 / Math.max(key, 1e-3), 2.2, 22), 4.6, env.night); }
+  { const zen = skyRadiance(new THREE.Vector3(0, 1, 0), env.sunDir, env.turbidity, new THREE.Color()).multiplyScalar(3.2);
+    const nightAmb = new THREE.Color(0.0012, 0.0016, 0.0026); zen.lerp(nightAmb, env.night);
+    const bot = new THREE.Color(0.1, 0.1, 0.09).multiplyScalar(lerp(0.004, 0.22, env.day)).add(zen.clone().multiplyScalar(0.35));
+    const L = csm.lights[0]; updateCloudLighting(L.color, L.intensity, zen, bot, scene.fog.color, scene.fog.near, scene.fog.far); }
   const stamp = Math.round(t * 6);
   if (force || stamp !== env.envStamp) { env.envStamp = stamp; refreshEnvironment(); }
 }
