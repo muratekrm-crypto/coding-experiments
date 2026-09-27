@@ -148,6 +148,10 @@ export function createRoadTraffic(engine) {
     const length = cum[npts - 1];
     if (length < 8) continue;
     for (let k = 0; k < npts; k++) { cx += pts[(start + k) * 3]; cz += pts[(start + k) * 3 + 2]; }
+    // Landmark hero bridges (Golden Gate, Bay Bridge) animate their own deck traffic and
+    // register their corridor as a building exclusion; skip our traffic there to avoid doubling
+    // up (other bridges/viaducts, which are not excluded zones, keep using our traffic).
+    if ((flags & RFLAG.BRIDGE) && engine.world?.isBuildingExcluded?.(cx / npts, cz / npts)) continue;
     const lanes = Math.max(1, R.lanes[i] || 2);
     const oneway = !!(flags & RFLAG.ONEWAY);
     const width = R.width[i] > 0 ? R.width[i] : lanes * 3.3;
