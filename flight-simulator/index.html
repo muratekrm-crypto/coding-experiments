@@ -502,11 +502,11 @@ function terrainH(x,z){
   const terrain=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:TEX.rock,normalMap:TEX.rockN,normalScale:new THREE.Vector2(.9,.9),vertexColors:true,roughness:.96,metalness:0}));
   terrain.position.y=-1.2; terrain.receiveShadow=true; scene.add(terrain);
 }
-const ground=new THREE.Mesh(new THREE.CircleGeometry(WORLD.groundR,96).rotateX(-Math.PI/2),
+const ground=new THREE.Mesh(new THREE.RingGeometry(.01,WORLD.groundR,192,110).rotateX(-Math.PI/2),
   new THREE.MeshStandardMaterial({map:TEX.grass,normalMap:TEX.grassN,normalScale:new THREE.Vector2(.55,.55),roughness:.95,metalness:0}));
 TEX.grass.repeat.set(470,470); TEX.grassN.repeat.set(470,470);
 ground.position.y=.06; ground.receiveShadow=true; scene.add(ground);
-const macro=new THREE.Mesh(new THREE.CircleGeometry(WORLD.groundR,96).rotateX(-Math.PI/2),
+const macro=new THREE.Mesh(new THREE.RingGeometry(.01,WORLD.groundR,192,110).rotateX(-Math.PI/2),
   new THREE.MeshLambertMaterial({map:TEX.macro,transparent:true,depthWrite:false}));
 TEX.macro.repeat.set(5,5); macro.position.y=.18; scene.add(macro);
 
@@ -535,9 +535,9 @@ function facadeLayer(name,o,draw){ o.name=name; o.i=FSL.length; o.tileH=o.tileH|
     for(let s=0;s<4;s++){ const f=s*4; for(let c=0;c<8;c++){ const x0=c*1.5+.05, x1=(c+1)*1.5-.05;
       a.rm(x0,f+.05,x1,f+1.05,[st,sb],0,.6); a.rm(x0,f+1.12,x1,f+3.95,[vt,vb],1,.5); } }
     a.noise(900,.035,2); };
-  facadeLayer('cw_blue', {tileW:12,storey:4,lit:[8,4],rough:.32,metal:.7,litFrac:.34,warm:.25,wall:'#8e979f'},curtain('#8d969e','#6e8fae','#23374d','#3b4d5e','#2a3947'));
-  facadeLayer('cw_dark', {tileW:12,storey:4,lit:[8,4],rough:.3,metal:.6,litFrac:.3,warm:.3,wall:'#34373b'},curtain('#2f3236','#5a5c5c','#15171a','#2c2d2f','#1c1d20'));
-  facadeLayer('cw_green',{tileW:12,storey:4,lit:[8,4],rough:.3,metal:.7,litFrac:.34,warm:.25,wall:'#a7b0b3'},curtain('#aab3b6','#86a8ab','#2b4a52','#5a7577','#3c5658'));
+  facadeLayer('cw_blue', {tileW:12,storey:4,lit:[8,4],rough:.34,metal:.45,litFrac:.34,warm:.25,wall:'#8e979f'},curtain('#8d969e','#6e8fae','#23374d','#3b4d5e','#2a3947'));
+  facadeLayer('cw_dark', {tileW:12,storey:4,lit:[8,4],rough:.32,metal:.4,litFrac:.3,warm:.3,wall:'#34373b'},curtain('#2f3236','#5a5c5c','#15171a','#2c2d2f','#1c1d20'));
+  facadeLayer('cw_green',{tileW:12,storey:4,lit:[8,4],rough:.34,metal:.45,litFrac:.34,warm:.25,wall:'#a7b0b3'},curtain('#aab3b6','#86a8ab','#2b4a52','#5a7577','#3c5658'));
   facadeLayer('office_ribbon',{tileW:12,storey:3.9,lit:[8,4],rough:.8,metal:0,litFrac:.3,warm:.3,wall:'#c9c5bc'},a=>{
     a.fill('#cbc7be',0,.72); a.noise(5000,.06,3);
     for(let s=0;s<4;s++){ const f=s*3.9; a.rm(0,f+1,12,f+3.05,'#3a4046',0,.45);
@@ -849,7 +849,7 @@ const airport={lights:[]};
     const n=nrm?nrm.clone():null; if(n){ n.needsUpdate=true; n.repeat.set(rx,ry); }
     return new THREE.MeshStandardMaterial({map:m,normalMap:n,roughness:rough,metalness:0}); };
   const L=RUNWAY.z1-RUNWAY.z0, zc=(RUNWAY.z0+RUNWAY.z1)/2;
-  const rw=new THREE.Mesh(new THREE.PlaneGeometry(RUNWAY.w,L).rotateX(-Math.PI/2),std(TEX.asphalt,TEX.asphaltN,1,L/45));
+  const rw=new THREE.Mesh(new THREE.PlaneGeometry(RUNWAY.w,L,1,Math.ceil(L/40)).rotateX(-Math.PI/2),std(TEX.asphalt,TEX.asphaltN,1,L/45));
   rw.position.set(RUNWAY.x,.22,zc); rw.receiveShadow=true; scene.add(rw);
   const paintM=new THREE.MeshStandardMaterial({color:0xe8e8e0,roughness:.7,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   const strip=(w,l,x,z)=>{ const s=new THREE.Mesh(new THREE.PlaneGeometry(w,l).rotateX(-Math.PI/2),paintM); s.position.set(x,.26,z); scene.add(s); };
@@ -875,7 +875,7 @@ const airport={lights:[]};
   }
   /* taxiway, connectors, apron */
   const twM=std(TEX.concrete,TEX.concreteN,23/40,L/40,.85);
-  const tw=new THREE.Mesh(new THREE.PlaneGeometry(23,L).rotateX(-Math.PI/2),twM); tw.position.set(110,.2,zc); tw.receiveShadow=true; scene.add(tw);
+  const tw=new THREE.Mesh(new THREE.PlaneGeometry(23,L,1,Math.ceil(L/40)).rotateX(-Math.PI/2),twM); tw.position.set(110,.2,zc); tw.receiveShadow=true; scene.add(tw);
   const yellow=new THREE.MeshStandardMaterial({color:0xd6b23a,roughness:.7,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   const yl=new THREE.Mesh(new THREE.PlaneGeometry(.5,L).rotateX(-Math.PI/2),yellow); yl.position.set(110,.24,zc); scene.add(yl);
   for(const z of [RUNWAY.z0+60,RUNWAY.z0+900,RUNWAY.z0+1800,RUNWAY.z1-60]){
@@ -883,11 +883,11 @@ const airport={lights:[]};
     c.position.set(RUNWAY.x+RUNWAY.w/2+37,.2,z); c.receiveShadow=true; scene.add(c);
     const y=new THREE.Mesh(new THREE.PlaneGeometry(75,.5).rotateX(-Math.PI/2),yellow); y.position.set(RUNWAY.x+RUNWAY.w/2+37,.24,z); scene.add(y);
   }
-  const apron=new THREE.Mesh(new THREE.PlaneGeometry(560,280).rotateX(-Math.PI/2),std(TEX.concrete,TEX.concreteN,14,7,.85));
+  const apron=new THREE.Mesh(new THREE.PlaneGeometry(560,280,14,7).rotateX(-Math.PI/2),std(TEX.concrete,TEX.concreteN,14,7,.85));
   apron.position.set(430,.2,900); apron.receiveShadow=true; scene.add(apron);
   const stub=new THREE.Mesh(new THREE.PlaneGeometry(40,120).rotateX(-Math.PI/2),std(TEX.concrete,TEX.concreteN,1,3,.85)); stub.position.set(140,.2,900); scene.add(stub);
   /* terminal, pier, tower, hangars, fuel farm — real sizes, so the parked aircraft read true against them */
-  const apronX=new THREE.Mesh(new THREE.PlaneGeometry(320,240).rotateX(-Math.PI/2),std(TEX.concrete,TEX.concreteN,8,6,.85));
+  const apronX=new THREE.Mesh(new THREE.PlaneGeometry(320,240,8,6).rotateX(-Math.PI/2),std(TEX.concrete,TEX.concreteN,8,6,.85));
   apronX.position.set(440,.2,1160); apronX.receiveShadow=true; scene.add(apronX);                      // wide-body stand
   const T=(x,z,w,d,fac,gf,gH,floors,par,roof)=>{ const F=FS[fac], G=FS[gf], b=F.tileW/4;
     put(BLD.big,x,0,z,0,w,gH+floors*F.storey+par,d,new THREE.Color(1,1,1),{aFac:[F.i,G.i,gH,FS[roof].i],
@@ -1048,9 +1048,9 @@ function waterMat(scale){ const n=TEX.waterN.clone(); n.needsUpdate=true; n.repe
   const m=new THREE.MeshStandardMaterial({color:0x0b1c2c,roughness:.14,metalness:.15,normalMap:n,normalScale:new THREE.Vector2(1.2,1.2),envMapIntensity:.8,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   waterMats.push(m); return m; }
 for(const l of lakes){
-  const shore=new THREE.Mesh(new THREE.CircleGeometry(l.r*1.035,64).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x8c8266,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  const shore=new THREE.Mesh(new THREE.RingGeometry(.01,l.r*1.035,72,16).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x8c8266,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
   shore.position.set(l.x,.5,l.z); scene.add(shore);
-  const w=new THREE.Mesh(new THREE.CircleGeometry(l.r,64).rotateX(-Math.PI/2),waterMat(l.r/30)); w.position.set(l.x,.75,l.z); scene.add(w);
+  const w=new THREE.Mesh(new THREE.RingGeometry(.01,l.r,72,16).rotateX(-Math.PI/2),waterMat(l.r/30)); w.position.set(l.x,.75,l.z); scene.add(w);
 }
 { const pts=[[-19500,9500],[-16500,7800],[-13800,7300],[-11600,5200],[-9800,3500],[-8300,1200],[-7400,-1200],[-6000,-2900],[-4500,-3800]];
   ribbon(pts,110,new THREE.MeshStandardMaterial({color:0x9a8f72,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),.5,50);
@@ -1068,18 +1068,7 @@ for(const l of lakes){
 const city={boxes:new Map(), key:(bx,bz)=>(bx+4096)*8192+(bz+4096), n:{blocks:0,buildings:0,houses:0,terraces:0,towers:0,trees:0,cars:0}};
 {
   const {cx,cz,pitch}=CITY, HALF=58;
-  /* ground plate: streets and sidewalks; texture coordinates follow world metres, so every street runs exactly
-     between two rows of blocks (the grid lines sit 75 m either side of each block centre) */
-  const plateGeo=new THREE.CircleGeometry(1,720);
-  { const p=plateGeo.attributes.position, uv=plateGeo.attributes.uv;
-    for(let i=0;i<p.count;i++){ let x=p.getX(i), y=p.getY(i);
-      if(i>0){ const a=Math.atan2(-y,x), rr=cityLimit(a)+150; x=Math.cos(a)*rr; y=-Math.sin(a)*rr; p.setXY(i,x,y); }
-      uv.setXY(i,(x-75)/pitch,(-y-75)/pitch); } }
-  plateGeo.rotateX(-Math.PI/2);
-  TEX.block.repeat.set(1,1);
-  const plate=new THREE.Mesh(plateGeo,new THREE.MeshStandardMaterial({map:TEX.block,roughness:.92,metalness:0}));
-  plate.position.set(cx,.45,cz); plate.receiveShadow=true; scene.add(plate);
-
+  const plateCells=[];                                   // every built block gets one 150 m quad of street plate
   /* highways cut through the grid: nothing is built on their corridor */
   const HW=new Map(), hk=(i,j)=>i*65536+j;
   for(const rd of roads) for(const s of rd.samples){ const k=hk(Math.floor(s.x/100),Math.floor(s.z/100)); if(!HW.has(k))HW.set(k,[]); HW.get(k).push(s.x,s.z,rd.width); }
@@ -1256,7 +1245,7 @@ const city={boxes:new Map(), key:(bx,bz)=>(bx+4096)*8192+(bz+4096), n:{blocks:0,
     const edge=cityEdge(a), cross=nearHW(X,Z,HALF*1.42), n=fbm(bx*.06+3,bz*.06+11,3)-.5;
     let zone= d>edge-60 ? ZONE.SUBURB : d<1250+500*n ? ZONE.CBD : (d>2400&&fbm(bx*.05+31,bz*.05+17,3)>.64) ? ZONE.IND
       : d<2900+900*n ? ZONE.INNER : d<Math.min(4900+1200*n,edge-900) ? ZONE.URBAN : ZONE.SUBURB;
-    city.n.blocks++;
+    city.n.blocks++; plateCells.push(bx,bz);
     const lm=landmarks[bx+','+bz]; if(lm){ landmark(bx,bz,X,Z,lm); streetside(X,Z,.3,24,cross); continue; }
     const bigPark=fbm(bx*.11+71,bz*.11+5,2)>.72&&zone!==ZONE.CBD&&d<edge-500;
     if(bigPark||rng()<(zone===ZONE.CBD?.04:.05)){ park(X,Z,bigPark); streetside(X,Z,zone===ZONE.SUBURB?0:.2,18,cross); continue; }
@@ -1266,8 +1255,21 @@ const city={boxes:new Map(), key:(bx,bz)=>(bx+4096)*8192+(bz+4096), n:{blocks:0,
     else if(zone===ZONE.IND){ industrialBlock(bx,bz,X,Z,cross); streetside(X,Z,.1,0,cross); }
     else { suburbBlock(bx,bz,X,Z,d>edge+400,cross); streetside(X,Z,.06,20,cross); }
   }
+  /* ground plate: streets and sidewalks, one quad per built block (short triangles keep depth exact, so lawns and
+     paving a few centimetres above never flicker). Texture coordinates follow world metres: each quad maps to exactly
+     one tile, with the street centre lines on the quad edges, 75 m either side of the block centre. */
+  const PP=[], PU=[], PI=[], vid=new Map(), lp=[];
+  const V=(i,j)=>{ const k=(i+4096)*8192+(j+4096); let v=vid.get(k); if(v===undefined){ v=PP.length/3; vid.set(k,v);
+      const x=(i-.5)*pitch, z=(j-.5)*pitch; PP.push(x,0,z); PU.push((x-75)/pitch,(z-75)/pitch); lp.push(cx+x,9,cz+z); } return v; };
+  for(let k=0;k<plateCells.length;k+=2){ const bx=plateCells[k], bz=plateCells[k+1];
+    const a=V(bx,bz), b=V(bx+1,bz), c=V(bx+1,bz+1), d=V(bx,bz+1); PI.push(a,d,c,a,c,b); }
+  const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.Float32BufferAttribute(PP,3));
+  pg.setAttribute('normal',new THREE.Float32BufferAttribute(new Float32Array(PP.length).map((_,i)=>i%3===1?1:0),3));
+  pg.setAttribute('uv',new THREE.Float32BufferAttribute(PU,2)); pg.setIndex(PI); pg.computeBoundingSphere();
+  TEX.block.repeat.set(1,1);
+  const plate=new THREE.Mesh(pg,new THREE.MeshStandardMaterial({map:TEX.block,roughness:.92,metalness:0}));
+  plate.position.set(cx,.45,cz); plate.receiveShadow=true; scene.add(plate);
   /* street lights at every intersection (points, lit at night) */
-  const lp=[]; for(let bx=-N;bx<=N;bx++)for(let bz=-N;bz<=N;bz++){ const x=(bx-.5)*pitch, z=(bz-.5)*pitch; if(Math.hypot(x,z)<cityLimit(Math.atan2(z,x))) lp.push(cx+x,9,cz+z); }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));
   city.lights=new THREE.Points(g,new THREE.PointsMaterial({color:0xffd9a0,size:5,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,map:TEX.puff,sizeAttenuation:true}));
   scene.add(city.lights);
@@ -2096,7 +2098,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.SIM={P,cam,FLEET,renderer,scene,camera,env,city,BATCH,FS,sun,quality,applyQuality,GROUND_Y,step:d=>update(d),get mode(){return mode;},get sel(){return sel;},get plane(){return planeMesh;},
+window.SIM={P,cam,FLEET,renderer,scene,camera,post,env,city,BATCH,FS,sun,quality,applyQuality,GROUND_Y,step:d=>update(d),get mode(){return mode;},get sel(){return sel;},get plane(){return planeMesh;},
   set spin(v){hangarSpin=v;},enterFlight,enterHangar,updateSun,effective};
 </script>
 </body>
