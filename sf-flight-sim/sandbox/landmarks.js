@@ -35,12 +35,12 @@ setupOrbit(ctx, view);
 ctx.camera.updateMatrixWorld();
 if (params.get('city') === '1') {
   const city = await import('../src/world/city/index.js');
-  systems.push(await city.init(ctx, { focus: ctx.camera.position.clone() }));
+  systems.push(await city.init(ctx, { focus: ctx.camera.position.clone(), warmupMs: 20000 }));
 }
 const lm = await import('../src/world/landmarks/index.js');
 const t0 = performance.now();
 const only = params.get('only')?.split(',');
-const lmSys = await lm.init(ctx, { only });
+const lmSys = await lm.init(ctx, { only, sync: true });
 console.log('landmarks init ms', Math.round(performance.now() - t0), JSON.stringify(lmSys.info));
 window.__lm = lmSys;
 systems.push(lmSys);

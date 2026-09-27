@@ -31,23 +31,31 @@ export const LANDMARKS = [
   ['Oracle Park', buildOraclePark],
 ];
 
+/**
+ * @param {object} ctx
+ * @param {{only?:string[], sync?:boolean}} [opts] sync = build everything inside init (sandboxes);
+ *   otherwise init returns immediately and one landmark is built per frame in update().
+ */
 export async function init(ctx, opts = {}) {
   const mats = createLandmarkMaterials();
   const obs = new ObstacleSet(60);
   const lights = new LightPoints();
-  const terrain = ctx.world.terrain;
   const ground = (x, z) => {
-    const h = terrain ? terrain.getHeight(x, z) : 0;
+    const t = ctx.world.terrain;
+    const h = t ? t.getHeight(x, z) : 0;
     return Number.isFinite(h) ? h : 0;
   };
   const root = new THREE.Group();
   root.name = 'landmarks';
   ctx.scene.add(root);
   const only = opts.only ? new Set(opts.only) : null;
+  const queue = LANDMARKS.filter(([name]) => !only || only.has(name));
   const info = [];
   const shadows = ctx.settings?.quality !== 'low';
-  for (const [name, build] of LANDMARKS) {
-    if (only && !only.has(name)) continue;
+  let points = null;
+
+  function buildNext() {
+    const [name, build] = queue.shift();
     const kit = new Kit();
     try {
       const t0 = performance.now();
@@ -59,16 +67,20 @@ export async function init(ctx, opts = {}) {
     } catch (err) {
       console.error(`[landmarks] ${name} failed`, err);
     }
+    obs.finalize();
+    if (!queue.length) {
+      points = lights.build('landmark-lights');
+      root.add(points);
+    }
   }
-  obs.finalize();
+  if (opts.sync) while (queue.length) buildNext();
   const removeObstacle = ctx.world.addObstacle({ name: 'landmarks', test: (x, y, z, r) => obs.test(x, y, z, r) });
-  const points = lights.build('landmark-lights');
-  root.add(points);
 
   const glowMats = Object.values(mats).filter((m) => m.userData.glow > 0);
   let lastNight = -1;
   return {
     update(dt, c) {
+      if (queue.length) buildNext();
       const night = getNightFactor(c);
       updateLightUniforms(c, night);
       updateFacadeUniforms(c, night);
@@ -79,7 +91,12 @@ export async function init(ctx, opts = {}) {
     },
     info,
     obstacles: obs,
-    lights: lights.count,
+    get lights() {
+      return lights.count;
+    },
+    get pending() {
+      return queue.length;
+    },
     dispose() {
       removeObstacle();
       ctx.scene.remove(root);

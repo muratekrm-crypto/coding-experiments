@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { pchip, body, wing, profileFns, surfacePoint, merge, mirrorX, airfoil } from './geometry.js';
 
-/** Fraction of triangles whose normal points away from `inside(p)` direction. */
-function outwardFraction(g, inside) {
+/** Fraction of triangles whose normal points away from `inside(p)` (optionally skipping some). */
+function outwardFraction(g, inside, skip = null) {
   const P = g.attributes.position;
   const idx = g.index.array;
   const a = new THREE.Vector3();
@@ -19,6 +19,7 @@ function outwardFraction(g, inside) {
     n.subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a));
     if (n.lengthSq() < 1e-14) continue;
     const m = a.clone().add(b).add(c).multiplyScalar(1 / 3);
+    if (skip && skip(n, m)) continue;
     total++;
     if (n.dot(m.clone().sub(inside(m))) > 0) ok++;
   }
@@ -79,7 +80,9 @@ describe('aircraft geometry', () => {
       return new THREE.Vector3(m.x, le.y, THREE.MathUtils.clamp(m.z, le.z + 0.05 * c, le.z + 0.95 * c));
     };
     const full = wing(st);
-    expect(outwardFraction(full, mid)).toBeGreaterThan(0.9);
+    // skip the flat end caps (normal along the span)
+    const caps = (n) => Math.abs(n.x) > 0.7 * n.length();
+    expect(outwardFraction(full, mid, caps)).toBeGreaterThan(0.95);
     const main = wing(st, { f1: 0.7 });
     const flap = wing(st, { f0: 0.7 });
     main.computeBoundingBox();

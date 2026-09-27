@@ -34,13 +34,13 @@ if (params.get('mock') === '1') {
 }
 const city = await import('../src/world/city/index.js');
 const t0 = performance.now();
-const citySys = await city.init(ctx, { data: cityData, focus: ctx.camera.position.clone() });
+const citySys = await city.init(ctx, { data: cityData, focus: ctx.camera.position.clone(), warmupMs: 20000 });
 console.log('city init ms', Math.round(performance.now() - t0));
 window.__city = citySys;
 systems.push(citySys);
 if (params.get('landmarks') === '1') {
   const lm = await import('../src/world/landmarks/index.js');
-  systems.push(await lm.init(ctx));
+  systems.push(await lm.init(ctx, { sync: true }));
 }
 systems.push(statsOverlay(ctx, () => citySys.stats?.()));
 window.__ready = true;

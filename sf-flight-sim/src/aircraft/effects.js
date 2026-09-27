@@ -12,6 +12,9 @@ const _w = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _m = new THREE.Matrix4();
 const _s = new THREE.Vector3();
+const _c1 = new THREE.Vector3();
+const _c2 = new THREE.Vector3();
+const _c3 = new THREE.Vector3();
 const rand = mulberry(1234);
 const R = (a, b) => a + (b - a) * rand();
 const smooth = (a, b, x) => {
@@ -177,6 +180,32 @@ export class Effects {
             drag: 2.5, life: R(0.25, 0.5), size0: 0.6, size1: 2.8, r: 1, g: 1, b: 1, a: 0.35 * k,
           });
         }
+      }
+    }
+    // sparks + dust where the airframe scrapes the ground (belly landing, wingtip strike)
+    if (state.scraping && (state.groundSpeed ?? vel.length()) > 2) {
+      const gh = model.designGearHeight;
+      const L = info.length;
+      let low = null;
+      for (const c of [info.wingtips[0], info.wingtips[1], _c1.set(0, -gh * 0.7, 0), _c2.set(0, -gh * 0.35, L * 0.42), _c3.set(0, -gh * 0.55, -L * 0.42)]) {
+        _v.set(c.x, c.y, c.z).applyMatrix4(mw);
+        if (!low || _v.y < low.y) low = (this._low = this._low || new THREE.Vector3()).copy(_v);
+      }
+      const sp = state.groundSpeed ?? vel.length();
+      const n = Math.min(8, 2 + Math.round(sp / 10));
+      for (let i = 0; i < n; i++) {
+        this.fire.emit({
+          x: low.x + R(-0.4, 0.4), y: low.y + 0.1, z: low.z + R(-0.4, 0.4),
+          vx: vel.x * R(0.2, 0.6) + R(-3, 3), vy: R(1.5, 6), vz: vel.z * R(0.2, 0.6) + R(-3, 3),
+          buoy: -9.8, drag: 0.4, life: R(0.25, 0.7), size0: R(0.12, 0.3), size1: 0.05,
+          r: 1, g: R(0.55, 0.85), b: 0.25, a: 1, rot: 0, spin: 0,
+        });
+      }
+      if (rand() < 0.5) {
+        this.smoke.emit({
+          x: low.x, y: low.y + 0.3, z: low.z, vx: vel.x * 0.2, vy: R(0.5, 1.5), vz: vel.z * 0.2,
+          drag: 1.2, buoy: 0.3, life: R(1, 2), size0: 0.8 * s, size1: 4 * s, r: 0.55, g: 0.52, b: 0.48, a: 0.35,
+        });
       }
     }
     // subtle jet exhaust haze at high thrust (not in afterburner: flames handle that)
@@ -455,7 +484,7 @@ class Afterburner {
     const thr = s?.throttle ?? 0;
     const rpm = s?.engineRpm ?? 0;
     const alive = !s?.crashed;
-    const ab = alive ? smooth(0.93, 1.0, thr) * smooth(0.75, 0.95, rpm) : 0;
+    const ab = alive ? (typeof s?.afterburner === 'number' ? s.afterburner : smooth(0.93, 1.0, thr) * smooth(0.75, 0.95, rpm)) : 0;
     this.t += dt;
     const fl = 0.9 + 0.1 * Math.sin(this.t * 53) * Math.sin(this.t * 31.7) + (dt > 0 ? (rand() - 0.5) * 0.08 : 0);
     this.mesh.visible = ab > 0.01;

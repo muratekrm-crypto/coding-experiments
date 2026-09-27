@@ -447,8 +447,9 @@ export function buildStructures({ data, runways, surfaces, shared, tower: towerP
     if (!r.als) continue;
     const surf = surfaces[r.airport];
     const o = { x: -r.dir.x, z: -r.dir.z };
-    const maxK = r.als === 'ALSF-2' ? 24 : 24;
-    for (let k = 1; k <= maxK; k++) {
+    // ALSF-2: a station every 100 ft to 2,400 ft; MALSR: every 200 ft (barrettes + RAIL flashers)
+    const step = r.als === 'ALSF-2' ? 1 : 2;
+    for (let k = step; k <= 24; k += step) {
       const d = k * 30.48;
       const x = r.threshold.x + o.x * d;
       const z = r.threshold.z + o.z * d;

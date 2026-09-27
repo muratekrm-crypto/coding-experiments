@@ -90,8 +90,10 @@ export function buildC172(renderer) {
   bone('rudder', 0, h.y, h.z);
   bone('noseSteer', 0, 0.78, 1.24);
   bone('wheelN', 0, 0.18, 1.32, 'noseSteer');
-  bone('wheelR', 1.27, 0.21, 3.1);
-  bone('wheelL', -1.27, 0.21, 3.1);
+  bone('strutR', 1.27, 0.21, 3.1);
+  bone('strutL', -1.27, 0.21, 3.1);
+  bone('wheelR', 1.27, 0.21, 3.1, 'strutR');
+  bone('wheelL', -1.27, 0.21, 3.1, 'strutL');
   bone('yokeL', -0.3, 1.26, 1.62);
   bone('yokeR', 0.3, 1.26, 1.62);
   bone('throttle', 0, 1.1, 1.62);
@@ -191,7 +193,7 @@ export function buildC172(renderer) {
       ],
       { stations: 14, radial: 16, cluster: 0.2 }
     );
-    add(pant, { color: (p) => (p.y + CGY < 0.29 ? BLUE : WHITE) });
+    add(pant, { bone: s > 0 ? 'strutR' : 'strutL', color: (p) => (p.y + CGY < 0.29 ? BLUE : WHITE) });
     // brake line / step
     add(G.cylinderBetween(V(0.56 * s, 0.9, 2.95), V(0.72 * s, 0.9, 2.95), 0.012, 0.012, 6), { color: 0x9a9a9a, swatch: 'metal' });
   }
@@ -241,6 +243,7 @@ export function buildC172(renderer) {
     wingtips: [P(-5.45, 2.27, 2.9), P(5.45, 2.27, 2.9)],
     wheels: [P(-1.27, 0, 3.1), P(1.27, 0, 3.1), P(0, 0, 1.32)],
     mainWheels: [P(-1.27, 0, 3.1), P(1.27, 0, 3.1)],
+    suspension: { nose: 'noseSteer', left: 'strutL', right: 'strutR' },
     exhausts: [],
     engine: 'piston',
     landingLights: [{ pos: P(-1.9, 2.12, 1.93), dir: V(0, -0.06, -1).normalize() }],
@@ -262,17 +265,20 @@ export function buildC172(renderer) {
     const elev = clamp(sf.elevator ?? 0, -1, 1);
     const ail = clamp(sf.aileron ?? 0, -1, 1);
     const rud = clamp(sf.rudder ?? 0, -1, 1);
-    const flaps = clamp(s.flaps ?? 0, 0, 1);
+    const flapDeg = clamp(s.flapsAngle ?? (s.flaps ?? 0) * 30, 0, 40);
+    const flaps = flapDeg / 30;
     setRot(bn.elevR, elevAx, -elev * 25 * D2R);
     setRot(bn.elevL, mirAx(elevAx), -elev * 25 * D2R);
     setRot(bn.ailR, ailAx, -ail * 18 * D2R);
     setRot(bn.ailL, mirAx(ailAx), ail * 18 * D2R);
-    setRot(bn.flapR, flapAx, flaps * 30 * D2R);
-    setRot(bn.flapL, mirAx(flapAx), flaps * 30 * D2R);
+    setRot(bn.flapR, flapAx, flapDeg * D2R);
+    setRot(bn.flapL, mirAx(flapAx), flapDeg * D2R);
     setOffset(bn.flapR, fowler, flaps * 0.14);
     setOffset(bn.flapL, fowler, flaps * 0.14);
     setRot(bn.rudder, rudAx, rud * 22 * D2R);
-    setRot(bn.noseSteer, noseAx, s.onGround ? -rud * 12 * D2R : 0);
+    const steerMax = s.config?.gear?.steerMaxDeg ?? 30;
+    const steer = s.steering ?? (s.onGround ? rud * 0.4 : 0);
+    setRot(bn.noseSteer, noseAx, -clamp(steer, -1, 1) * steerMax * D2R);
     if (s.onGround) anim.wheel -= ((s.groundSpeed || 0) * dt) / 0.2;
     setRot(bn.wheelN, V(1, 0, 0), anim.wheel * 1.12);
     setRot(bn.wheelL, V(1, 0, 0), anim.wheel);

@@ -1,7 +1,7 @@
 // Geometry kit for the procedural landmarks: accumulates primitives per material key and merges
 // them into one mesh per key (draw calls = number of materials used).
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createFacadeMaterial } from '../city/material.js';
 
 const _m = new THREE.Matrix4();

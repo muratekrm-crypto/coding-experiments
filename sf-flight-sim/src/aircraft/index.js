@@ -55,6 +55,8 @@ class AircraftVisuals {
     this.aircraft = null;
     this.t = 0;
     this.dy = 0;
+    this.dz = 0;
+    this.wheels = [];
     this.cockpit = ctx.cameraMode === 'cockpit';
     this.lastVel = new THREE.Vector3();
     this.crashFx = null;
@@ -117,10 +119,24 @@ class AircraftVisuals {
       this.effects.attach(e.model);
     }
     const m = e.model;
-    const gh = Number(a.config?.gearHeight);
+    const cfg = a.config || {};
+    const gh = Number(cfg.gearHeight);
+    // vertical: wheels at rest touch y = -gearHeight; fore/aft: main wheels over the flight
+    // model's main-wheel contact points (config.gear.wheels), so tyres sit where physics touches.
     this.dy = gh > 0 ? m.designGearHeight - gh : 0;
+    this.dz = 0;
+    const cw = cfg.gear?.wheels?.filter((w) => !w.steer);
+    if (cw?.length && m.info.mainWheels?.length) {
+      const cz = cw.reduce((acc, w) => acc + w.z, 0) / cw.length;
+      const mz = m.info.mainWheels.reduce((acc, w) => acc + w.z, 0) / m.info.mainWheels.length;
+      this.dz = THREE.MathUtils.clamp(cz - mz, -2.5, 2.5);
+    }
+    this.wheels = (cfg.gear?.wheels || []).map((w) => {
+      const name = m.info.suspension?.[w.name];
+      return { bone: name ? m.bones[name] : null, stat: w.staticCompression ?? 0 };
+    });
     const mi = m.info;
-    const up = new THREE.Vector3(0, this.dy, 0);
+    const up = new THREE.Vector3(0, this.dy, this.dz);
     this.info = {
       id,
       cockpitEye: mi.cockpitEye.clone().add(up),
@@ -152,7 +168,7 @@ class AircraftVisuals {
     const m = this.entry?.model;
     if (!m) return;
     m.group.visible = true;
-    m.group.position.set(0, this.dy, 0);
+    m.group.position.set(0, this.dy, this.dz);
     m.group.quaternion.identity();
     m.materials.ext.color.setScalar(1);
     m.materials.ext.emissiveIntensity = 0.9;
@@ -201,19 +217,34 @@ class AircraftVisuals {
       c.t += dt;
       if (c.water) {
         const k = Math.min(1, c.t / 14);
-        m.group.position.set(0, this.dy - k * k * m.info.radius * 0.6, 0);
+        m.group.position.set(0, this.dy - k * k * m.info.radius * 0.6, this.dz);
         m.group.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -k * 0.35);
         if (c.t > 16) m.group.visible = false;
       }
     }
-    this.holder.updateMatrixWorld(true);
     m.animate(s, dt, this.t);
+    this.suspension(s);
+    this.holder.updateMatrixWorld(true);
     const dark = darkness(ctx);
     const landingOn = e.lights.update(this.t, s, ctx.camera, dark) && m.group.visible;
     updateLandingSpot(this.spot, m, landingOn, dark);
     this.effects.update(dt, this.t, s, m, this.holder, ctx.camera, { light: 0.22 + 0.78 * (1 - dark) });
     if (!s.crashed && s.velocity) this.lastVel.copy(s.velocity);
     this.applyEnv(m, dark);
+  }
+
+  /** Oleo/spring travel per wheel: at rest (static compression) the model is as authored. */
+  suspension(s) {
+    const comp = s.gearCompression;
+    if (!this.wheels?.length) return;
+    for (let i = 0; i < this.wheels.length; i++) {
+      const w = this.wheels[i];
+      if (!w.bone) continue;
+      const c = Array.isArray(comp) || ArrayBuffer.isView(comp) ? comp[i] ?? w.stat : w.stat;
+      const off = THREE.MathUtils.clamp(c - w.stat, -0.6, 0.6);
+      w.bone.position.copy(w.bone.userData.restPos);
+      w.bone.position.y += off;
+    }
   }
 
   applyEnv(m, dark) {

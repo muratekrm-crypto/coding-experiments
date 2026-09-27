@@ -199,9 +199,41 @@ async function runSystem() {
   } catch (err) {
     console.warn('flight module unavailable', err);
   }
-  const state = fakeState();
+  const path0 = params.get('path') || 'circle';
+  let state = fakeState();
   state.config = config;
-  const sim = { state, reset() {}, update() {} };
+  let sim = { state, reset() {}, update() {} };
+  let realStep = null;
+  if (path0 === 'sim' || path0 === 'simair') {
+    // the real flight model + a tiny autopilot (or keyboard with &keys=1)
+    const flight = await import('../src/flight/index.js');
+    sim = flight.createFlightSim({ config, world: ctx.world, bus: ctx.bus });
+    const air = path0 === 'simair';
+    sim.reset({ x: 0, z: 800, heading: 0, onGround: !air, alt: 400, speed: air ? undefined : 0, flaps: air ? 0 : 1, gearDown: !air, throttle: air ? 0.7 : 0 });
+    state = sim.state;
+    const input = flight.createInput(ctx);
+    ctx.input = input;
+    input.reset?.(state);
+    const auto = params.get('keys') !== '1';
+    const KT = 0.514444;
+    let was = false;
+    realStep = (dt) => {
+      input.update(dt);
+      const c = input.controls;
+      if (auto) {
+        const vr = (config.vSpeeds?.vr ?? 60) * KT;
+        c.throttle = 1;
+        c.roll = Math.max(-0.5, Math.min(0.5, -(state.roll ?? 0) * 0.04));
+        c.pitch = state.onGround ? (state.airspeed > vr ? 0.6 : 0) : Math.max(-0.6, Math.min(0.6, (10 - (state.pitch ?? 0)) * 0.06));
+        if ((state.altitudeAGL ?? 0) > 40) c.gearDown = false;
+        if ((state.altitudeAGL ?? 0) > 120) c.flapsDetent = 0;
+        c.lightsOn = true;
+      }
+      sim.update(dt, c);
+      if (state.crashed && !was) ctx.bus.emit('aircraft:crash', { reason: state.crashReason, state });
+      was = state.crashed;
+    };
+  }
   ctx.aircraft = { id, config, sim, state };
   if (params.has('cam')) ctx.cameraMode = params.get('cam');
   const aircraftSys = await (await import('../src/aircraft/index.js')).init(ctx);
@@ -221,6 +253,10 @@ async function runSystem() {
   const step = (dt) => {
     S.t += dt;
     const t = S.t;
+    if (realStep) {
+      realStep(dt);
+      return;
+    }
     state.lightsOn = time !== 'day' || params.get('lights') === '1' || path === 'land';
     switch (path) {
       case 'ground':

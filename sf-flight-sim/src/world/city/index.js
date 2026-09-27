@@ -49,6 +49,9 @@ export async function init(ctx, opts = {}) {
   ctx.scene.add(root);
   const material = getCityMaterial();
   const progress = (label, fraction) => ctx.bus?.emit('loading:progress', { label, fraction });
+  const tInit = performance.now();
+  const timings = {};
+  const mark = (k) => (timings[k] = Math.round(performance.now() - tInit));
 
   // --- data ---------------------------------------------------------------------------------
   let data = opts.data ?? null;
@@ -57,6 +60,7 @@ export async function init(ctx, opts = {}) {
       progress('Loading buildings…', 0.4);
       const mod = await import('../../data/buildings.js');
       data = await mod.loadBuildings(ctx.dataUrl('buildings.bin'));
+      mark('load');
     } catch (err) {
       console.warn('[city] buildings unavailable — city disabled:', err?.message ?? err);
       data = null;
@@ -99,6 +103,7 @@ export async function init(ctx, opts = {}) {
     const terrain = ctx.world.terrain;
     state.preparedWithTerrain = !!terrain;
     const getHeight = terrain ? (x, z) => terrain.getHeight(x, z) : null;
+    const t0 = performance.now();
     const prep = await prepareBuildings(data, {
       getHeight,
       exclusions: LANDMARK_EXCLUSIONS,
@@ -106,6 +111,7 @@ export async function init(ctx, opts = {}) {
       yieldFn: yieldToMain,
       onProgress: (f) => progress('Placing buildings…', 0.45 + 0.3 * f),
     });
+    timings.prepareMs = Math.round(performance.now() - t0);
     return prep;
   }
 
@@ -300,6 +306,7 @@ export async function init(ctx, opts = {}) {
   }
 
   await setup();
+  mark('setup');
 
   const quality = () => RANGES[ctx.settings?.quality] ?? RANGES.high;
   const cam = new THREE.Vector3();
@@ -343,14 +350,14 @@ export async function init(ctx, opts = {}) {
     return allowBuild ? best : null;
   }
 
-  // --- warm-up: build what is visible around the spawn before the first frame ----------------
-  {
+  // --- optional warm-up (sandboxes): build what is visible around a focus point first ---------
+  if (opts.warmupMs > 0) {
     const sp = opts.focus ?? getSpawn(ctx.settings?.spawnId);
     const px = sp?.x ?? 0;
     const pz = sp?.z ?? 0;
     const py = sp?.y ?? sp?.alt ?? 100;
     const t0 = performance.now();
-    const budget = opts.warmupMs ?? 6000;
+    const budget = opts.warmupMs ?? 0;
     let built = 0;
     for (;;) {
       const g = schedule(px, py, pz);
@@ -371,6 +378,8 @@ export async function init(ctx, opts = {}) {
     }
   }
 
+  mark('ready');
+  console.info('[city] init', JSON.stringify(timings), `${data.count} buildings, ${state.groups.length} groups`);
   let lastRecheck = 0;
   return {
     update(dt, c) {

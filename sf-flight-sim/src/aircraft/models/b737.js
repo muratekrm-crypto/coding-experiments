@@ -97,7 +97,8 @@ export function buildB737(renderer) {
   sym('fan', V(ENG_X, ENG_Y, 11.6));
   // gear
   sym('gear', V(2.55, 2.1, 20.9));
-  sym('wheels', V(2.86, 0.57, 20.9), 'gear');
+  sym('strut', V(2.86, 0.57, 20.9), 'gear');
+  sym('wheels', V(2.86, 0.57, 20.9), 'strut');
   bone('noseGear', 0, 1.95, 5.15);
   bone('noseSteer', 0, 1.2, 5.3, 'noseGear');
   bone('noseWheels', 0, 0.34, 5.3, 'noseSteer');
@@ -254,11 +255,12 @@ export function buildB737(renderer) {
   for (const s of [1, -1]) {
     const g = s > 0 ? 'gearR' : 'gearL';
     const w = s > 0 ? 'wheelsR' : 'wheelsL';
+    const st = s > 0 ? 'strutR' : 'strutL';
     const top = V(2.55 * s, 2.1, 20.9);
     const axle = V(2.86 * s, 0.57, 20.9);
     add(G.cylinderBetween(top, V(2.8 * s, 0.95, 20.9), 0.13, 0.12, 12), { bone: g, color: 0xc9cbce, swatch: 'metal' });
-    add(G.cylinderBetween(V(2.8 * s, 1.05, 20.9), axle, 0.09, 0.09, 10), { bone: g, color: 0xe8e8e8, swatch: 'chrome' });
-    add(G.cylinderBetween(V(2.86 * s - 0.45, 0.57, 20.9), V(2.86 * s + 0.45, 0.57, 20.9), 0.07, 0.07, 8), { bone: g, color: 0x777777, swatch: 'metal' });
+    add(G.cylinderBetween(V(2.8 * s, 1.25, 20.9), axle, 0.09, 0.09, 10), { bone: st, color: 0xe8e8e8, swatch: 'chrome' });
+    add(G.cylinderBetween(V(2.86 * s - 0.45, 0.57, 20.9), V(2.86 * s + 0.45, 0.57, 20.9), 0.07, 0.07, 8), { bone: st, color: 0x777777, swatch: 'metal' });
     // side brace to the wing
     add(G.cylinderBetween(V(2.72 * s, 1.35, 20.9), V(1.75 * s, 2.05, 21.5), 0.05, 0.05, 8), { bone: g, color: 0xb9bbbe, swatch: 'metal' });
     // strut door (outboard of the leg)
@@ -274,7 +276,7 @@ export function buildB737(renderer) {
   }
   // nose gear
   add(G.cylinderBetween(V(0, 1.95, 5.15), V(0, 0.9, 5.28), 0.09, 0.085, 10), { bone: 'noseGear', color: 0xc9cbce, swatch: 'metal' });
-  add(G.cylinderBetween(V(0, 1.0, 5.28), V(0, 0.34, 5.3), 0.06, 0.06, 10), { bone: 'noseSteer', color: 0xe8e8e8, swatch: 'chrome' });
+  add(G.cylinderBetween(V(0, 1.3, 5.27), V(0, 0.34, 5.3), 0.06, 0.06, 10), { bone: 'noseSteer', color: 0xe8e8e8, swatch: 'chrome' });
   add(G.cylinderBetween(V(-0.3, 0.34, 5.3), V(0.3, 0.34, 5.3), 0.045, 0.045, 8), { bone: 'noseSteer', color: 0x777777, swatch: 'metal' });
   add(G.cylinderBetween(V(0, 1.6, 5.2), V(0, 1.1, 4.3), 0.035, 0.035, 6), { bone: 'noseGear', color: 0xa0a0a0, swatch: 'metal' });
   add(G.box(V(0, 1.5, 5.62), 0.05, 0.18, 0.1), { bone: 'noseGear', color: 0xf8f4e0, swatch: 'lamp' });
@@ -313,6 +315,7 @@ export function buildB737(renderer) {
     wingtips: [P(-17.3, 3.9, 23.3), P(17.3, 3.9, 23.3)],
     wheels: [P(-2.86, 0, 20.9), P(2.86, 0, 20.9), P(0, 0, 5.3)],
     mainWheels: [P(-2.86, 0, 20.9), P(2.86, 0, 20.9)],
+    suspension: { nose: 'noseSteer', left: 'strutL', right: 'strutR' },
     exhausts: [
       { pos: P(-ENG_X, ENG_Y, 16.6), dir: V(0, 0, 1), radius: 0.5 },
       { pos: P(ENG_X, ENG_Y, 16.6), dir: V(0, 0, 1), radius: 0.5 },
@@ -342,14 +345,15 @@ export function buildB737(renderer) {
     const elev = clamp(sf.elevator ?? 0, -1, 1);
     const ail = clamp(sf.aileron ?? 0, -1, 1);
     const rud = clamp(sf.rudder ?? 0, -1, 1);
-    const flaps = clamp(s.flaps ?? 0, 0, 1);
+    const flapDeg = clamp(s.flapsAngle ?? (s.flaps ?? 0) * 40, 0, 45);
+    const flaps = flapDeg / 40;
     const gear = clamp(s.gearPosition ?? (s.gearDown ? 1 : 0), 0, 1);
     setRot(bn.elevR, elevAx, -elev * 22 * D2R);
     setRot(bn.elevL, mirAx(elevAx), -elev * 22 * D2R);
     setRot(bn.ailR, ailAx, -ail * 18 * D2R);
     setRot(bn.ailL, mirAx(ailAx), ail * 18 * D2R);
     setRot(bn.rudder, rudAx, rud * 22 * D2R);
-    const fa = flaps * 38 * D2R;
+    const fa = flapDeg * 0.95 * D2R;
     setRot(bn.flapInR, flapInAx, fa);
     setRot(bn.flapInL, mirAx(flapInAx), fa);
     setRot(bn.flapOutR, flapOutAx, fa);
@@ -369,7 +373,9 @@ export function buildB737(renderer) {
     const door = smoothstep(0, 0.25, gear);
     setRot(bn.doorNL, Z, -door * 80 * D2R);
     setRot(bn.doorNR, Z, door * 80 * D2R);
-    setRot(bn.noseSteer, V(0, 1, 0), s.onGround ? -rud * 20 * D2R : 0);
+    const steerMax = s.config?.gear?.steerMaxDeg ?? 40;
+    const steer = s.steering ?? (s.onGround ? rud * 0.3 : 0);
+    setRot(bn.noseSteer, V(0, 1, 0), -clamp(steer, -1, 1) * steerMax * D2R);
     if (s.onGround) anim.wheel -= ((s.groundSpeed || 0) * dt) / 0.56;
     setRot(bn.wheelsR, X, anim.wheel);
     setRot(bn.wheelsL, X, anim.wheel);

@@ -3,7 +3,7 @@
 //  - fallback terrain (decodes public/data/terrain.bin) when the terrain system is a placeholder
 //  - orbit camera, stats overlay, time-of-day / night factor from the URL
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { latLonToLocal } from '../src/core/geo.js';
 
 export const params = new URLSearchParams(location.search);

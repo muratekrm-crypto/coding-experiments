@@ -230,14 +230,14 @@ export function buildFA18(renderer) {
     const tw = s > 0 ? 'twistR' : 'twistL';
     const wh = s > 0 ? 'wheelR' : 'wheelL';
     add(G.cylinderBetween(V(1.2 * s, 1.35, 9.55), V(1.5 * s, 0.75, 9.85), 0.09, 0.08, 10), { bone: g, color: 0xd8d8d8, swatch: 'metal' });
-    add(G.cylinderBetween(V(1.5 * s, 0.8, 9.85), V(1.555 * s, 0.38, 9.92), 0.06, 0.06, 10), { bone: tw, color: 0xe8e8e8, swatch: 'chrome' });
+    add(G.cylinderBetween(V(1.47 * s, 1.02, 9.82), V(1.555 * s, 0.38, 9.92), 0.06, 0.06, 10), { bone: tw, color: 0xe8e8e8, swatch: 'chrome' });
     add(G.cylinderBetween(V(1.35 * s, 1.05, 9.0), V(1.18 * s, 1.3, 8.5), 0.035, 0.035, 6), { bone: g, color: 0xbbbbbb, swatch: 'metal' });
     add(G.box(V(1.42 * s, 1.0, 9.72), 0.03, 0.55, 0.5, [0, 0, 0.45 * s]), { bone: g, color: BLUE });
     add(G.tire(V(1.555 * s, 0.38, 9.92), 0.38, 0.28, { hub: 0.5, radial: 22 }), { bone: wh, color: 0x161616, swatch: 'rubber' });
     add(G.hubDisc(V(1.555 * s, 0.38, 9.92), 0.18, 0.24, 12), { bone: wh, color: 0xc8c8c8, swatch: 'metal' });
   }
   add(G.cylinderBetween(V(0, 1.75, 4.3), V(0, 0.95, 4.42), 0.07, 0.065, 10), { bone: 'noseGear', color: 0xd8d8d8, swatch: 'metal' });
-  add(G.cylinderBetween(V(0, 1.0, 4.42), V(0, 0.28, 4.45), 0.05, 0.05, 10), { bone: 'noseSteer', color: 0xe8e8e8, swatch: 'chrome' });
+  add(G.cylinderBetween(V(0, 1.3, 4.41), V(0, 0.28, 4.45), 0.05, 0.05, 10), { bone: 'noseSteer', color: 0xe8e8e8, swatch: 'chrome' });
   add(G.cylinderBetween(V(0, 1.45, 4.35), V(0, 1.2, 3.6), 0.03, 0.03, 6), { bone: 'noseGear', color: 0xbbbbbb, swatch: 'metal' });
   add(G.cylinderBetween(V(0, 0.55, 4.4), V(0, 0.18, 3.6), 0.02, 0.02, 6), { bone: 'noseSteer', color: 0xbbbbbb, swatch: 'metal' }); // launch bar
   add(G.box(V(0, 1.35, 4.55), 0.08, 0.1, 0.08), { bone: 'noseGear', color: 0xf8f4e0, swatch: 'lamp' });
@@ -272,6 +272,7 @@ export function buildFA18(renderer) {
     lex: [P(-1.2, 2.3, 7.4), P(1.2, 2.3, 7.4)],
     wheels: [P(-1.555, 0, 9.92), P(1.555, 0, 9.92), P(0, 0, 4.45)],
     mainWheels: [P(-1.555, 0, 9.92), P(1.555, 0, 9.92)],
+    suspension: { nose: 'noseSteer', left: 'twistL', right: 'twistR' },
     exhausts: [
       { pos: P(-0.52, 1.52, 17.07), dir: V(0, 0, 1), radius: 0.4, afterburner: true },
       { pos: P(0.52, 1.52, 17.07), dir: V(0, 0, 1), radius: 0.4, afterburner: true },
@@ -296,15 +297,16 @@ export function buildFA18(renderer) {
     const elev = clamp(sf.elevator ?? 0, -1, 1);
     const ail = clamp(sf.aileron ?? 0, -1, 1);
     const rud = clamp(sf.rudder ?? 0, -1, 1);
-    const flaps = clamp(s.flaps ?? 0, 0, 1);
+    const flapDeg = clamp(s.flapsAngle ?? (s.flaps ?? 0) * 45, 0, 45);
+    const flaps = flapDeg / 45;
     const gear = clamp(s.gearPosition ?? (s.gearDown ? 1 : 0), 0, 1);
     const up = 1 - gear;
     // stabilators (pitch + differential roll)
     setRot(bn.stabR, stabAx, (-elev * 20 - ail * 8) * D2R);
     setRot(bn.stabL, mirAx(stabAx), (-elev * 20 + ail * 8) * D2R);
     // flaps + drooped ailerons
-    setRot(bn.tefR, tefAx, flaps * 40 * D2R);
-    setRot(bn.tefL, mirAx(tefAx), flaps * 40 * D2R);
+    setRot(bn.tefR, tefAx, flapDeg * D2R);
+    setRot(bn.tefL, mirAx(tefAx), flapDeg * D2R);
     setRot(bn.ailR, ailAx, (-ail * 24 + flaps * 20) * D2R);
     setRot(bn.ailL, mirAx(ailAx), (ail * 24 + flaps * 20) * D2R);
     // leading-edge flaps scheduled with AoA
@@ -317,7 +319,8 @@ export function buildFA18(renderer) {
     setRot(bn.rudL, mirY(rudAx), rud * 30 * D2R);
     // nozzles open in afterburner
     const thr = clamp(s.throttle ?? 0, 0, 1);
-    const open = 1 + smoothstep(0.9, 1.0, thr) * 0.12 - smoothstep(0.1, 0.8, thr) * 0.06;
+    const ab = s.afterburner ?? smoothstep(0.93, 1.0, thr);
+    const open = 1 + ab * 0.12 - smoothstep(0.1, 0.8, thr) * 0.06;
     bn.nozzleR.scale.set(open, open, 1);
     bn.nozzleL.scale.set(open, open, 1);
     // gear: mains swing aft and twist, nose forward
@@ -329,7 +332,9 @@ export function buildFA18(renderer) {
     const door = smoothstep(0, 0.25, gear);
     setRot(bn.doorNL, Z, -door * 85 * D2R);
     setRot(bn.doorNR, Z, door * 85 * D2R);
-    setRot(bn.noseSteer, Y, s.onGround ? -rud * 25 * D2R : 0);
+    const steerMax = s.config?.gear?.steerMaxDeg ?? 30;
+    const steer = s.steering ?? (s.onGround ? rud * 0.5 : 0);
+    setRot(bn.noseSteer, Y, -clamp(steer, -1, 1) * steerMax * D2R);
     if (s.onGround) anim.wheel -= ((s.groundSpeed || 0) * dt) / 0.38;
     setRot(bn.wheelR, X, anim.wheel);
     setRot(bn.wheelL, X, anim.wheel);

@@ -288,6 +288,9 @@ describe('obstacles (tower, parked airliners, masts, piers)', async () => {
     expect(st.obstacles.test(p.x, 4.5, p.z, 1)?.name).toMatch(/pier/);
     expect(st.obstacles.test(p.x, 30, p.z, 1)).toBeNull();
   });
+  it('ground spawns are clear of obstacles (ramp stand between parked airliners)', () => {
+    for (const s of SPAWNS.filter((p) => p.onGround)) expect(st.obstacles.test(s.x, s.alt + 2, s.z, 8), s.id).toBeNull();
+  });
   it('windsocks were placed off the pavement', () => {
     expect(st.sockSites.length).toBeGreaterThanOrEqual(5);
     for (const s of st.sockSites) expect(surfaces.SFO.sample(s.x, s.z) ?? surfaces.OAK.sample(s.x, s.z)).toBeNull();
