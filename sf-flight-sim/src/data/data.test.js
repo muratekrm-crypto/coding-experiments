@@ -299,6 +299,52 @@ describe('roads', { timeout: 30000 }, () => {
     const bt = L(37.7970, -122.4150); // Broadway tunnel
     expect(nearest(bt.x, bt.z, (i) => R.isTunnel[i] === 1).d).toBeLessThan(60);
   });
+  it('has one-way flags that point along the traffic direction', () => {
+    let one = 0;
+    let bad = 0;
+    let mw = 0;
+    let mwOne = 0;
+    for (let i = 0; i < R.count; i++) {
+      if (R.oneway[i] > 2) bad++;
+      if (R.oneway[i]) one++;
+      if (R.cls[i] === ROAD_CLASS.motorway && !R.isLink[i]) {
+        mw++;
+        if (R.oneway[i]) mwOne++;
+      }
+    }
+    expect(bad).toBe(0);
+    expect(one).toBeGreaterThan(2000);
+    expect(mwOne / mw).toBeGreaterThan(0.9); // motorways are split one-way carriageways
+    // length-weighted travel direction of one-way polylines of a named street
+    const heading = (name) => {
+      let dx = 0;
+      let dz = 0;
+      for (let i = 0; i < R.count; i++) {
+        if (R.names[i] !== name || !R.oneway[i]) continue;
+        const s = R.start[i];
+        const e = s + R.length[i] - 1;
+        const sign = R.oneway[i] === 2 ? -1 : 1;
+        dx += sign * (R.xs[e] - R.xs[s]);
+        dz += sign * (R.zs[e] - R.zs[s]);
+      }
+      return { dx, dz };
+    };
+    expect(heading('Fell Street').dx).toBeLessThan(-500); // westbound
+    expect(heading('Oak Street').dx).toBeGreaterThan(500); // eastbound
+    expect(heading('Franklin Street').dz).toBeLessThan(-500); // northbound (north = -z)
+    expect(heading('Gough Street').dz).toBeGreaterThan(500); // southbound
+    expect(heading('Pine Street').dx).toBeLessThan(-500); // westbound
+    expect(heading('Bush Street').dx).toBeGreaterThan(500); // eastbound
+    // Bay Bridge west span: upper deck (level 2) westbound to SF, lower deck (level 1) eastbound
+    const bb = L(37.7985, -122.3775);
+    const up = nearest(bb.x, bb.z, (i) => R.isBridge[i] === 1 && R.cls[i] === ROAD_CLASS.motorway && R.level[i] === 2);
+    const lo = nearest(bb.x, bb.z, (i) => R.isBridge[i] === 1 && R.cls[i] === ROAD_CLASS.motorway && R.level[i] === 1);
+    const dir = (i) => R.xs[R.start[i] + R.length[i] - 1] - R.xs[R.start[i]];
+    expect(R.oneway[up.i]).toBe(1);
+    expect(R.oneway[lo.i]).toBe(1);
+    expect(dir(up.i)).toBeLessThan(0);
+    expect(dir(lo.i)).toBeGreaterThan(0);
+  });
   it('has SF residential streets, named streets and motorway links', () => {
     let res = 0;
     let links = 0;

@@ -29,6 +29,12 @@ export const ROAD_CLASS = Object.freeze({
  * @property {Uint8Array} isBridge   1 = on a bridge / viaduct
  * @property {Uint8Array} isTunnel   1 = in a tunnel
  * @property {Uint8Array} isLink     1 = ramp / slip road (motorway_link …)
+ * @property {Uint8Array} oneway     car directionality: 0 = two-way, 1 = one-way in the polyline's
+ *                                   vertex order, 2 = one-way against it. The pipeline stores one-way
+ *                                   polylines along the traffic direction, so the current file only
+ *                                   contains 0 and 1 (2 stays valid for consumers). Motorway / trunk
+ *                                   carriageways are one-way polylines, one per direction. Files written
+ *                                   before this field existed decode as all 0.
  * @property {Int8Array} level       vertical layer: 0 ground, 1 first overpass level, 2 …, −1 underground
  * @property {Uint8Array} lanes      estimated lanes of THIS polyline's carriageway (dual carriageways —
  *                                   most motorways/trunks — are two one-way polylines)
@@ -104,6 +110,7 @@ export function loadRoads(buffer) {
   const isBridge = new Uint8Array(N);
   const isTunnel = new Uint8Array(N);
   const isLink = new Uint8Array(N);
+  const oneway = new Uint8Array(N);
   const start = new Uint32Array(N);
   const names = new Array(N);
   const xs = new Float32Array(V);
@@ -116,6 +123,7 @@ export function loadRoads(buffer) {
     isBridge[i] = flags[i] & 1;
     isTunnel[i] = (flags[i] >> 1) & 1;
     isLink[i] = (flags[i] >> 2) & 1;
+    oneway[i] = (flags[i] >> 3) & 3; // bits 3-4 (older files: 0)
     names[i] = nameIdx[i] === 0xffffffff ? '' : dict[nameIdx[i]];
     start[i] = v;
     qx += fx[i];
@@ -133,5 +141,5 @@ export function loadRoads(buffer) {
     }
   }
   if (v !== V) throw new Error('roads.bin: vertex count mismatch');
-  return { count: N, cls, isBridge, isTunnel, isLink, level, lanes, start, length, xs, zs, names, bounds };
+  return { count: N, cls, isBridge, isTunnel, isLink, oneway, level, lanes, start, length, xs, zs, names, bounds };
 }
