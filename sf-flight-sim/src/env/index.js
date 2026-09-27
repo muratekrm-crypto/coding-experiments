@@ -9,6 +9,7 @@ import { createSky } from './sky.js';
 import { createWater } from './water.js';
 import { createClouds } from './clouds.js';
 import { createMarineLayer, fallbackHeight } from './marine.js';
+import { createEnvMap } from './envmap.js';
 
 const DEG = Math.PI / 180;
 const KT = 0.514444;
@@ -20,6 +21,8 @@ const QUALITY = {
 };
 const SHADOW_HALF = 300; // shadow frustum half-size (m) around the player aircraft
 const SHADOW_DIST = 1500; // light distance from the target along the sun direction (m)
+const HEMI_FRACTION = 0.15; // share of the ambient kept on the HemisphereLight once scene.environment exists
+const ENV_TOL = [0.3, 0.03, 0.03, 0.02]; // env-map regeneration thresholds: sun elevation (deg), fog, clouds, night
 
 /** Shortest signed difference b - a on a 24 h clock. */
 function hourDelta(a, b) {
@@ -81,6 +84,9 @@ export async function init(ctx) {
   lutTex.generateMipmaps = false;
   lutTex.colorSpace = THREE.NoColorSpace;
   envFogValue.skyLut = lutTex;
+
+  // image-based ambient + reflections for every MeshStandardMaterial (see envmap.js)
+  const envMap = createEnvMap(renderer, lutTex);
 
   // fog object (fallback formula for materials without the envFog uniform)
   const fogColor = new THREE.Color(0x9ec5e8);
@@ -257,7 +263,10 @@ export async function init(ctx) {
     const gAlb = [0.11, 0.105, 0.085];
     hemi.color.setRGB(sr, sg, sb);
     hemi.groundColor.setRGB(gAlb[0] * eDown[0] * HEMI_K, gAlb[1] * eDown[1] * HEMI_K, gAlb[2] * eDown[2] * HEMI_K);
-    hemi.intensity = 1;
+    // with scene.environment the PMREM sky carries most of the ambient (IBL diffuse + specular);
+    // the hemisphere light keeps a small share for materials without IBL.
+    hemi.intensity = scene.environment ? HEMI_FRACTION : 1;
+    scene.environmentIntensity = HEMI_K * (1 - HEMI_FRACTION) * 1.05;
     env.skyColor.setRGB(amb[0], amb[1], amb[2]);
     // night floor: moonlit / city-glow ambient so the world never goes pitch black
     ambient.color.setRGB(0.55, 0.62, 0.85);
@@ -338,6 +347,22 @@ export async function init(ctx) {
     wu.uCloudTint.value.setRGB(olum * 0.9 + sunIrr[0] * 0.03, olum * 0.92 + sunIrr[1] * 0.03, olum * 0.97 + sunIrr[2] * 0.03);
     wu.uCityGlow.value.setRGB(0.035 * night, 0.022 * night, 0.012 * night);
 
+    // --- environment map (regenerated only when the sky changed noticeably)
+    const eu = envMap.uniforms;
+    eu.skySunH.value.copy(envFogValue.sunH);
+    eu.sunDir.value.copy(sunDirection);
+    eu.sunGlow.value.setRGB(sunIrr[0] * 0.04 * sunDim, sunIrr[1] * 0.04 * sunDim, sunIrr[2] * 0.04 * sunDim);
+    eu.overcast.value.copy(su.overcast.value);
+    eu.overcastAmt.value = su.overcastAmt.value;
+    eu.groundColor.value.setRGB(
+      (gAlb[0] * eDown[0]) / Math.PI * 0.85 + amb[0] * 0.12,
+      (gAlb[1] * eDown[1]) / Math.PI * 0.85 + amb[1] * 0.12,
+      (gAlb[2] * eDown[2]) / Math.PI * 0.85 + amb[2] * 0.12,
+    );
+    eu.cityGlow.value.setRGB(0.03 * night, 0.019 * night, 0.01 * night);
+    envMap.update(realDt, [sunEl / DEG, cur.fog, cur.clouds, night], ENV_TOL, force);
+    if (envMap.texture && scene.environment !== envMap.texture) scene.environment = envMap.texture;
+
     // --- clouds lighting
     const cu = clouds.uniforms;
     cu.uSunDir.value.copy(sunDirection);
@@ -358,9 +383,11 @@ export async function init(ctx) {
       sun.target.position.copy(camPos);
       return;
     }
-    // shadow centre: the player aircraft, else a point in front of the camera
+    // shadow centre: the player aircraft (visual holder, else sim state), else in front of the camera
+    const holder = ctx.aircraftVisual?.holder;
     const st = ctx.aircraft?.state;
-    if (st?.position) tmpV.copy(st.position);
+    if (holder?.isObject3D) holder.getWorldPosition(tmpV);
+    else if (st?.position) tmpV.copy(st.position);
     else {
       ctx.camera.getWorldDirection(tmpV);
       tmpV.multiplyScalar(120).add(camPos);

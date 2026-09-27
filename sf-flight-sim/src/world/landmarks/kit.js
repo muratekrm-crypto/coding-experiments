@@ -83,12 +83,46 @@ function alongMatrix(a, b, sx, sz, lateralHint) {
   return _m;
 }
 
-const unitBox = new THREE.BoxGeometry(1, 1, 1);
+// unit box template (24 verts with face normals, 36 indices) for the fast box path
+const UB = new THREE.BoxGeometry(1, 1, 1);
+const UB_POS = UB.attributes.position.array;
+const UB_NOR = UB.attributes.normal.array;
+const UB_IDX = UB.index.array;
+const _nm = new THREE.Matrix3();
+const _e = new THREE.Vector3();
 
 export class Kit {
   constructor() {
     this.parts = new Map();
+    this.boxes = new Map(); // key -> { pos: number[], nor: number[], idx: number[] }
     this.tris = 0;
+  }
+
+  /** Append the unit box transformed by `m` straight into the per-key arrays (no allocations). */
+  _appendBox(key, m) {
+    let acc = this.boxes.get(key);
+    if (!acc) this.boxes.set(key, (acc = { pos: [], nor: [], idx: [] }));
+    const base = acc.pos.length / 3;
+    const e = m.elements;
+    _nm.getNormalMatrix(m);
+    const n = _nm.elements;
+    for (let i = 0; i < 24; i++) {
+      const x = UB_POS[i * 3];
+      const y = UB_POS[i * 3 + 1];
+      const z = UB_POS[i * 3 + 2];
+      acc.pos.push(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]);
+      const nx = UB_NOR[i * 3];
+      const ny = UB_NOR[i * 3 + 1];
+      const nz = UB_NOR[i * 3 + 2];
+      _e.set(n[0] * nx + n[3] * ny + n[6] * nz, n[1] * nx + n[4] * ny + n[7] * nz, n[2] * nx + n[5] * ny + n[8] * nz).normalize();
+      acc.nor.push(_e.x, _e.y, _e.z);
+    }
+    const flip = m.determinant() < 0;
+    for (let i = 0; i < 36; i += 3) {
+      if (flip) acc.idx.push(base + UB_IDX[i], base + UB_IDX[i + 2], base + UB_IDX[i + 1]);
+      else acc.idx.push(base + UB_IDX[i], base + UB_IDX[i + 1], base + UB_IDX[i + 2]);
+    }
+    this.tris += 12;
   }
 
   add(key, geo, matrix) {
@@ -104,7 +138,7 @@ export class Kit {
   box(key, x, y, z, sx, sy, sz, yaw = 0) {
     _q.setFromAxisAngle(UP, yaw);
     _m.compose(_v.set(x, y, z), _q, _s.set(sx, sy, sz));
-    return this.add(key, unitBox.clone(), _m);
+    this._appendBox(key, _m);
   }
 
   /** Box whose local axes are given (x: width dir, y: up dir, z: depth dir), centre c. */
@@ -115,12 +149,12 @@ export class Kit {
     _m.makeBasis(xAxis, yAxis, _z);
     _m.scale(_s.set(sx, sy, sz));
     _m.setPosition(c);
-    return this.add(key, unitBox.clone(), _m);
+    this._appendBox(key, _m);
   }
 
   /** Box stretched from a to b with cross-section w x d (lateralHint orients the w side). */
   beam(key, a, b, w, d, lateralHint) {
-    return this.add(key, unitBox.clone(), alongMatrix(a, b, w, d, lateralHint));
+    this._appendBox(key, alongMatrix(a, b, w, d, lateralHint));
   }
 
   /** Cylinder / cone from a to b (r0 at a, r1 at b). */
@@ -221,6 +255,15 @@ export class Kit {
   build(materials, { castShadow = true, receiveShadow = true, name = 'landmark' } = {}) {
     const group = new THREE.Group();
     group.name = name;
+    for (const [key, acc] of this.boxes) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(acc.pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(acc.nor, 3));
+      g.setIndex(acc.pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(acc.idx, 1) : new THREE.Uint16BufferAttribute(acc.idx, 1));
+      if (!this.parts.has(key)) this.parts.set(key, []);
+      this.parts.get(key).push(g);
+    }
+    this.boxes.clear();
     for (const [key, list] of this.parts) {
       const mat = materials[key];
       if (!mat) {
