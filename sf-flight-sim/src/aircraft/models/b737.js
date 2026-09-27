@@ -546,8 +546,8 @@ function buildInterior({ add, V, prof }) {
   const DARK = 0x2c2f33;
   // main panel + glareshield (MCP)
   add(place(panelPlane(1.9, 0.62), V(0, 3.86, 3.02), [-0.12, 0, 0]), { ...L, region: 'panel' });
-  add(G.box(V(0, 4.18, 2.93), 1.95, 0.08, 0.36), { ...L, color: DARK, swatch: 'matte' });
-  add(G.box(V(0, 4.13, 3.12), 1.0, 0.1, 0.04), { ...L, color: 0x44484e, swatch: 'plastic' });
+  add(G.box(V(0, 4.2, 2.93), 1.95, 0.08, 0.36), { ...L, color: DARK, swatch: 'matte' });
+  add(G.box(V(0, 4.19, 3.125), 1.0, 0.1, 0.04), { ...L, color: 0x44484e, swatch: 'plastic' });
   add(G.box(V(0, 3.86, 2.98), 2.2, 0.8, 0.04), { ...L, color: 0x33363b, swatch: 'matte' });
   // pedestal + thrust levers
   add(G.box(V(0, 3.62, 3.75), 0.5, 0.36, 1.2), { ...L, color: DARK, swatch: 'matte' });

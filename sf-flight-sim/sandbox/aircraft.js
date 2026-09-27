@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { createContext, startLoop } from '../src/core/context.js';
 import { createModel, MODEL_IDS } from '../src/aircraft/models/index.js';
 import { getFallbackEnv } from '../src/aircraft/materials.js';
+import { AircraftLights } from '../src/aircraft/lights.js';
 
 const params = new URLSearchParams(location.search);
 const num = (k, d) => (params.has(k) ? Number(params.get(k)) : d);
@@ -74,6 +75,11 @@ for (let i = 0; i < 12; i++) {
   scene.add(b);
 }
 
+// ?bare=1: hide all sandbox scenery so renderer.info counts only aircraft + effects
+if (params.get('bare') === '1') {
+  for (const o of [...scene.children]) if (o.isMesh || o.isInstancedMesh) o.visible = false;
+}
+
 ctx.world.terrain = {
   getHeight: () => 0,
   isWater: (x) => x > 400,
@@ -96,7 +102,7 @@ function runShowroom() {
     const pos = ids.length > 1 ? layout[id] : [0, 0, 0];
     m.group.position.set(pos[0], pos[1] + m.designGearHeight, pos[2]);
     scene.add(m.group);
-    models.push({ id, m, state: fakeState() });
+    models.push({ id, m, state: fakeState(), lights: new AircraftLights(m) });
   }
   const view = params.get('view') || '3q';
   const box = new THREE.Box3();
@@ -155,6 +161,8 @@ function runShowroom() {
           }
           m.animate(state, dt, t);
         }
+        const dark = time === 'night' ? 1 : time === 'dusk' ? 0.6 : 0;
+        for (const { lights, state } of models) lights.update(t, state, camera, dark);
         const ri = renderer.info.render;
         info.textContent = `calls ${ri.calls}  tris ${ri.triangles}\n` + models.map(({ id, m }) => `${id}: ${m.triangles} tris`).join('\n');
       },

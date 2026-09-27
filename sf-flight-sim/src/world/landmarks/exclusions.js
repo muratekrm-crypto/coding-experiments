@@ -5,7 +5,7 @@
 //                        building footprint centroid)
 //   LANDMARK_EXCLUDE_NAMES: Overture building names that are replaced by landmark models
 import { latLonToLocal } from '../../core/geo.js';
-import { FOOTPRINTS } from './refData.js';
+import { FOOTPRINTS, ROADS } from './refData.js';
 
 const toLocal = (ring) =>
   ring.map(([lat, lon]) => {
@@ -59,3 +59,30 @@ export const LANDMARK_EXCLUDE_NAMES = new Set([
   'Alcatraz Island Lighthouse',
   'Sutro Tower',
 ]);
+
+// SFO control tower (modelled by the airport system)
+LANDMARK_EXCLUSIONS.push(circle('SFO control tower', 37.6166, -122.3844, 25));
+
+// ------------------------------------------------------------------------------------------------
+// Corridors of the modelled bridges (the roads layer must not drape its own copy of these decks).
+const BRIDGE_LINES = [ROADS.ggA, ROADS.bbWestA, ROADS.bbTunnel, ROADS.bbYbiEastA, ROADS.bbEastA, ROADS.bbEastB, ROADS.smA, ROADS.smB].map(toLocal);
+
+/** True if (x, z) lies within `tol` metres of one of the landmark bridge alignments. */
+export function nearLandmarkBridge(x, z, tol = 45) {
+  const t2 = tol * tol;
+  for (const line of BRIDGE_LINES) {
+    for (let i = 1; i < line.length; i++) {
+      const [ax, az] = line[i - 1];
+      const [bx, bz] = line[i];
+      const dx = bx - ax;
+      const dz = bz - az;
+      const l2 = dx * dx + dz * dz || 1;
+      let t = ((x - ax) * dx + (z - az) * dz) / l2;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const px = ax + dx * t - x;
+      const pz = az + dz * t - z;
+      if (px * px + pz * pz < t2) return true;
+    }
+  }
+  return false;
+}

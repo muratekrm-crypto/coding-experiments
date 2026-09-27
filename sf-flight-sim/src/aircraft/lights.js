@@ -57,6 +57,16 @@ export class AircraftLights {
         fog: true,
         color: 0xfff1d6,
       });
+      // soft volumetric look: fade where the cone surface is seen edge-on (silhouette)
+      beamMat.onBeforeCompile = (shader) => {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vBeamN;\nvarying vec3 vBeamV;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvBeamN = normalize( normalMatrix * normal );\nvBeamV = -mvPosition.xyz;');
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vBeamN;\nvarying vec3 vBeamV;')
+          .replace('#include <color_fragment>', '#include <color_fragment>\nfloat beamF = abs( dot( normalize( vBeamN ), normalize( vBeamV ) ) );\ndiffuseColor.a *= beamF * beamF;');
+      };
+      beamMat.customProgramCacheKey = () => 'landing-beam';
       this.beamMaterial = beamMat;
       this.beamGeometry = cone;
       for (const l of ll) {
@@ -145,7 +155,7 @@ export class AircraftLights {
       const vis = beamOn && (!b.def.gear || gearOk);
       b.mesh.visible = vis && dark > 0.02;
     }
-    if (this.beamMaterial) this.beamMaterial.opacity = 0.16 * dark;
+    if (this.beamMaterial) this.beamMaterial.opacity = 0.12 * dark;
     return landingOn;
   }
 

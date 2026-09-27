@@ -28,7 +28,7 @@ const c172 = {
   wingArea: 16.2,
   chord: 1.49, // mean aerodynamic chord
   gearHeight: 1.05, // CG above ground when parked
-  cockpitEye: [-0.3, 0.55, -0.55], // pilot (left seat) eye position, body frame
+  cockpitEye: [-0.26, 0.66, -0.24], // pilot (left seat) eye position, body frame
   engine: 'piston',
   engineCount: 1,
   afterburner: false,
@@ -169,7 +169,7 @@ const b737 = {
   wingArea: 124.6,
   chord: 3.96,
   gearHeight: 3.0,
-  cockpitEye: [-0.55, 1.05, -16.9],
+  cockpitEye: [-0.53, 1.5, -15.7],
   engine: 'jet',
   engineCount: 2,
   afterburner: false,
@@ -309,7 +309,7 @@ const fa18 = {
   wingArea: 37.2,
   chord: 3.51,
   gearHeight: 1.85,
-  cockpitEye: [0, 0.95, -5.6],
+  cockpitEye: [0, 1.13, -4.12],
   engine: 'jet',
   engineCount: 2,
   afterburner: true,

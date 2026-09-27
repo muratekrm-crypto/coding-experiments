@@ -59,7 +59,7 @@ void main() {
   float px = aSize * uScale / dist;
   gl_PointSize = clamp(px, minPx, uMaxPx);
   // keep the energy of sub-pixel lights roughly constant instead of letting them vanish
-  vI = I * clamp(px / minPx, 0.25, 1.0);
+  vI = I * clamp(px / minPx, 0.12, 1.0);
   vColor = aColor;
   if (I <= 0.001) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // cull
   #include <logdepthbuf_vertex>

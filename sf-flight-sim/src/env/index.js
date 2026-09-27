@@ -309,7 +309,7 @@ export async function init(ctx) {
     su.sunHalo.value.setRGB(sunIrr[0] * haloK, sunIrr[1] * haloK, sunIrr[2] * haloK);
     su.moonDir.value.copy(moonDirection);
     atmo.transmittance(Math.max(mp.apparentAltitude, 0), tmp3);
-    const mb = 1.5 * (0.4 + 0.6 * night);
+    const mb = 0.42 / Math.max(1, exposure * 0.6) + 0.1 * (1 - night); // keep the maria readable under night exposure
     su.moonColor.value.setRGB(0.95 * mb * tmp3[0], 0.93 * mb * tmp3[1], 0.86 * mb * tmp3[2]);
     const mg = 0.05 * mp.illumination * night * (0.6 + cur.fog);
     su.moonGlow.value.setRGB(0.8 * mg * tmp3[0], 0.85 * mg * tmp3[1], 0.95 * mg * tmp3[2]);

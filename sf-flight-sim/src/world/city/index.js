@@ -15,6 +15,7 @@ import { createObstacleGrid } from './obstacleGrid.js';
 import { getCityMaterial, updateFacadeUniforms, getNightFactor } from './material.js';
 import { LANDMARK_EXCLUSIONS, LANDMARK_EXCLUDE_NAMES } from '../landmarks/exclusions.js';
 import { getSpawn } from '../airports/spawns.js';
+import { LightPoints, LIGHT_COLORS, updateLightUniforms } from './lightPoints.js';
 
 const LEVEL_SIZE = [500, 2000, 4000];
 /** Visible range (m) per LOD level and quality. */
@@ -77,6 +78,8 @@ export async function init(ctx, opts = {}) {
     rebuilding: false,
     removeObstacle: null,
     generation: 0,
+    glow: null,
+    avLights: null,
   };
 
   // --- roads (optional, stretch) ----------------------------------------------------------------
@@ -303,6 +306,34 @@ export async function init(ctx, opts = {}) {
       name: 'buildings',
       test: (x, y, z, r) => state.grid.test(x, y, z, r),
     });
+    buildCityLights(prep);
+  }
+
+  // distant-city glow (one point per small building, visible at night beyond the small-building
+  // range) + red obstruction lights on the tall towers
+  function buildCityLights(prep) {
+    for (const o of [state.glow, state.avLights]) {
+      if (!o) continue;
+      root.remove(o);
+      o.geometry.dispose();
+    }
+    const glow = new LightPoints();
+    const av = new LightPoints();
+    const warm = [0.5, 0.33, 0.17];
+    const neutral = [0.42, 0.4, 0.35];
+    for (let i = 0; i < prep.count; i++) {
+      const L = prep.lod[i];
+      if (L === LOD.SKIP) continue;
+      const sd = prep.seed[i];
+      const h = prep.top[i] - Math.max(prep.base[i] + 1.5, 0);
+      if (L === LOD.SMALL && (sd * 7) % 10 < 4) {
+        glow.add(prep.cx[i], prep.top[i] - 1, prep.cz[i], sd & 1 ? warm : neutral, 3, 3, 0);
+      }
+      if (h > 95) av.add(prep.cx[i], prep.top[i] + 1.5, prep.cz[i], LIGHT_COLORS.red, 2, sd & 1 ? 1 : 5, (sd % 7) / 7);
+    }
+    state.glow = glow.build('city-glow');
+    state.avLights = av.build('city-obstruction-lights');
+    root.add(state.glow, state.avLights);
   }
 
   await setup();
@@ -385,6 +416,8 @@ export async function init(ctx, opts = {}) {
     update(dt, c) {
       const night = getNightFactor(c);
       updateFacadeUniforms(c, night);
+      updateLightUniforms(c, night, quality()[0]);
+      if (state.glow) state.glow.visible = night > 0.01;
       roads?.update(dt, c, night);
       if (!state.prep || state.rebuilding) return;
       // terrain arrived after we placed the buildings: re-place them once

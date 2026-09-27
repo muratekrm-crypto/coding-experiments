@@ -14,7 +14,7 @@ export const facadeUniforms = {
   uNight: { value: 0 },
   uTime: { value: 0 },
   uSkyColor: { value: new THREE.Color(0x9ec5e8) },
-  uWindowGlow: { value: 1.35 },
+  uWindowGlow: { value: 0.62 },
 };
 
 const VERT_PARS = /* glsl */ `
@@ -57,6 +57,7 @@ float pulseAA(float x, float lo, float hi, float w) {
 const FRAG_MAIN = /* glsl */ `
 {
   vec3 wN = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
+  diffuseColor.rgb *= 1.0 - 0.55 * uNight;
   float style = floor(vInfo.x + 0.5);
   float seed = vInfo.y;
   float floorH = max(vInfo.z * 0.1, 2.4);
@@ -131,7 +132,7 @@ const FRAG_MAIN = /* glsl */ `
       float floorBias = fHash(vec2(cell.y, seed * 3.7)) * 0.9 + 0.3;
       float lit = step(h1, litFrac * floorBias);
       float far = smoothstep(0.35, 1.2, max(fwu, fwv));
-      lit = mix(lit, litFrac * 0.7, far);
+      lit = mix(lit, litFrac * 0.55, far);
       float tone = fHash(cell.yx + 17.0 + seed);
       vec3 lc = mix(warm, cool, step(1.0 - coolMix, tone));
       lc *= 0.55 + 0.9 * fHash(cell * 1.37 + 5.0);

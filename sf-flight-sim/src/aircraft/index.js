@@ -172,7 +172,6 @@ class AircraftVisuals {
     m.group.quaternion.identity();
     m.materials.ext.color.setScalar(1);
     m.materials.ext.emissiveIntensity = 0.9;
-    m.materials.glass.opacity = m.materials.glass.userData.opacity ?? m.materials.glass.opacity;
   }
 
   onCrash(p) {
