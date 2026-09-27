@@ -110,7 +110,11 @@ void cityFacade(float isRoof, out vec3 alb, out float rough, out float metal, ou
     } else {
       // flat roof: membrane / gravel with patches, seams and drains
       float seam = cPulse(wxz.x * 0.33 + r0, fwidth(wxz.x * 0.33), 0.0, 0.03) + cPulse(wxz.y * 0.5, fwidth(wxz.y * 0.5), 0.0, 0.03);
-      alb = roofC * (0.8 + 0.34 * n1) * (0.94 + 0.12 * n2) * (1.0 - 0.12 * clamp(seam, 0.0, 1.0));
+      // per-building membrane tone (white TPO / grey gravel / black tar) around the data colour,
+      // weathering blotches and darker drain spots
+      float tone = r1 < 0.18 ? 1.25 : r1 < 0.35 ? 0.7 : 1.0;
+      float blot = smoothstep(0.55, 0.8, cvn(wxz * 0.12 + seed));
+      alb = roofC * tone * (0.78 + 0.36 * n1) * (0.93 + 0.14 * n2) * (1.0 - 0.14 * clamp(seam, 0.0, 1.0)) * (1.0 - 0.22 * blot);
       rough = 0.93;
     }
     ao = 0.95;

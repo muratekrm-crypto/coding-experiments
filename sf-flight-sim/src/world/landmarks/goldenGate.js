@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import { GeoBuilder, beamWorld, cylinderWorld, superEllipse } from './lib/geom.js';
 import { WireSet, wireMaterial } from './lib/wires.js';
 import { LIGHT_MODE } from './lib/lights.js';
-import { roadTexture, railingTexture, enhance } from './lib/materials.js';
+import { roadTexture, railingTexture, enhance, facadeMaterial, concreteTextures } from './lib/materials.js';
 import { Path, Axis, hermite } from './lib/path.js';
 
 export const GG_ORANGE = '#c0362c';
@@ -68,7 +68,10 @@ export function buildGoldenGate(ctx) {
   for (let u = path.length - sT; u > L; u -= 5) { const p = path.at(sT + u); if (H(p.x, p.z) < dataY(u) - 2.5) { U1 = Math.min(path.length - sT, u + 12); break; } }
   const yA = dataY(U0), mA = clamp((dataY(U0 + 20) - dataY(U0)) / 20, 0, 0.05);
   const yB = dataY(U1), mB = clamp((dataY(U1) - dataY(U1 - 20)) / 20, -0.05, 0.05);
+  const R0 = -sT, R1 = path.length - sT;       // full extent of the baked deck (the city skips it all)
   const yRoad = (u) => {
+    if (u < U0) return dataY(u);
+    if (u > U1) return dataY(u);
     if (u < 0) return hermite(u, U0, yA, mA, 0, Y_T, SLOPE_T);
     if (u <= L) { const k = (u - L / 2) / (L / 2); return Y_T + CROWN * (1 - k * k); }
     return hermite(u, L, Y_T, -SLOPE_T, U1, yB, mB);
@@ -103,7 +106,9 @@ export function buildGoldenGate(ctx) {
   const mTower = kit.paint(GG_ORANGE, { key: 'ggT', flood: { color: [0.62, 0.62, 0.62], y0: 70, y1: 230, bottom: 1.0, top: 0.6 }, grime: { y0: 8, y1: 60, amount: 0.22 } });
   const mDeck = kit.paint(GG_ORANGE, { key: 'ggD', flood: { color: [0.16, 0.16, 0.16], y0: 0, y1: 80, bottom: 0.4, top: 1.0 }, grime: { y0: 20, y1: 70, amount: 0.12 } });
   const mFar = kit.paint('#8d2a22', { key: 'ggF', flood: { color: [0.12, 0.12, 0.12], y0: 0, y1: 80, bottom: 1, top: 1 } });
-  const mConc = kit.concrete('#b7b0a4', { key: 'ggC', grime: { y0: 0, y1: 14, amount: 0.35 }, flood: { color: [0.28, 0.24, 0.18], y0: 0, y1: 90, bottom: 0.5, top: 1.0 } });
+  const ct = concreteTextures();
+  // art-deco concrete: vertical flutes (facade shader 'windows' = recessed darker bands)
+  const mConc = facadeMaterial({ key: 'ggC', base: '#b9b2a6', rough: 0.92, map: ct.map, normalMap: ct.normalMap, glass: '#8a8479', glassRough: 0.95, center: [pS.x, 0, pS.z], pitch: [2.4, 4000], win: [0.34, 0.0, 1.0], lit: 0, macro: 0.14, flood: { color: [0.28, 0.24, 0.18], y0: 0, y1: 90, bottom: 0.5, top: 1.0 } });
   const mWalk = kit.concrete('#a9a49b', { key: 'ggW' });
   const roadTex = roadTexture({ lanes: 6, width: ROAD_HW * 2, key: 'ggRoad' }).clone();
   roadTex.repeat.set(1, 1 / 12.19); roadTex.needsUpdate = true;
@@ -192,11 +197,11 @@ export function buildGoldenGate(ctx) {
   };
   const gRoad = new GeoBuilder(), gWalk = new GeoBuilder(), gPaint = new GeoBuilder(), gRail = new GeoBuilder();
   const road = [[ROAD_HW, 0], [-ROAD_HW, 0]];
-  for (const [a, b] of sweepRanges(false)) sweep(gRoad, a, b, road, (s, tt) => [(ROAD_HW - tt) / (2 * ROAD_HW), sT + s]);
+  sweep(gRoad, R0, R1, road, (s, tt) => [(ROAD_HW - tt) / (2 * ROAD_HW), sT + s]);
   // median barrier + traffic barriers (concrete / steel)
   const median = [[0.3, 0], [0.22, 0.25], [0.1, 0.81], [-0.1, 0.81], [-0.22, 0.25], [-0.3, 0]];
   const barR = [[10.0, 0.18], [10.0, 1.05], [9.45, 1.05], [9.45, 0]], barL = [[-9.45, 0], [-9.45, 1.05], [-10.0, 1.05], [-10.0, 0.18]];
-  for (const [a, b] of sweepRanges(false)) { sweep(gWalk, a, b, median); sweep(gPaint, a, b, barR); sweep(gPaint, a, b, barL); }
+  sweep(gWalk, R0, R1, median); sweep(gPaint, R0, R1, barR); sweep(gPaint, R0, R1, barL);
   // sidewalks + outer railing (interrupted at the towers: walkways go around the legs)
   for (const [a, b] of sweepRanges(true)) {
     sweep(gWalk, a, b, [[13.25, 0.18], [10.0, 0.18]]); sweep(gWalk, a, b, [[-10.0, 0.18], [-13.25, 0.18]]);
@@ -406,6 +411,11 @@ export function buildGoldenGate(ctx) {
     const poly = [W(uS, -13.4, 0), W(uE, -13.4, 0), W(uE, 13.4, 0), W(uS, 13.4, 0)].map((v) => [v.x, v.z]);
     ctx.addSurface({ name: 'Golden Gate Bridge', type: 'deck', polygon: poly, height: yr + 0.02, friction: 0.8 });
     uS = uE;
+  }
+  // ground-level ends of the baked deck: drivable surfaces only
+  for (const [a, b] of [[R0, U0], [U1, R1]]) for (let u = a; u < b - 0.5; u += 20) {
+    const e = Math.min(b, u + 20), poly = [W(u, -10, 0), W(e, -10, 0), W(e, 10, 0), W(u, 10, 0)].map((v) => [v.x, v.z]);
+    ctx.addSurface({ name: 'Golden Gate Bridge', type: 'deck', polygon: poly, height: yRoad((u + e) / 2) + 0.02, friction: 0.8 });
   }
   // building exclusion corridor (removes the Overture tower parts; Fort Point stays)
   const left = [], right = [];

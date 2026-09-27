@@ -173,7 +173,7 @@ export class LightRig {
       const k = s.spec.kind;
       let on = k === 'landing' ? L.landing : k === 'taxi' ? L.taxi : 0;
       if (s.spec.gearLight && gear < 0.98) on = 0;
-      s.light.intensity = on ? s.spec.intensity * (0.08 + 0.92 * night) : 0;
+      s.light.intensity = on ? s.spec.intensity * (0.04 + 0.96 * night) : 0;
     }
   }
 

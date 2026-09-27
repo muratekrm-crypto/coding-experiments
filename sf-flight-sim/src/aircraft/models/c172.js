@@ -249,8 +249,8 @@ export function buildC172(def, engine) {
   for (const b of blades) B.add('paint', b, 'blades');
 
   // ---- cowl details
-  for (const s of [-1, 1]) B.add('black', ellipsoid([s * 0.255, 0.05, -1.925], [0.095, 0.07, 0.035], 16, 10));
-  B.add('black', ellipsoid([0, -0.235, -1.905], [0.085, 0.035, 0.03], 14, 8));
+  for (const s of [-1, 1]) B.add('black', ellipsoid([s * 0.2, 0.0, -1.962], [0.07, 0.055, 0.022], 16, 10));
+  B.add('black', ellipsoid([0, -0.2, -1.945], [0.075, 0.03, 0.02], 14, 8));
   B.add('dark', tube([[0.2, -0.46, -1.08], [0.21, -0.57, -1.02], [0.23, -0.63, -0.93]], 0.024, { segs: 10 }));
 
   // ---- wings
@@ -478,7 +478,7 @@ export function buildC172(def, engine) {
       const rpm = num(state.engine?.rpm);
       propAngle = (propAngle + rpm / 60 * Math.PI * 2 * dt) % (Math.PI * 2000);
       setRot(bones.prop, propAngle);
-      setScale(bones.blades, rpm > 650 ? 0 : 1);
+      setScale(bones.blades, rpm > 480 ? 0 : 1);
       disc.update(rpm, propAngle);
       // gear
       const W = state.wheels || [];

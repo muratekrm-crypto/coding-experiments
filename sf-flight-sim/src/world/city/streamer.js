@@ -26,6 +26,10 @@ function boxDist(p, x0, z0, size) {
   return Math.sqrt(dx * dx + dy * dy + dz * dz);
 }
 
+/** keep a layer resident while it is still (partly) visible */
+function keepVisible(L) { if (L.alpha > 0) { L.wanted = true; return true; } return false; }
+function holdVisible(L) { if (L.alpha > 0) { L.wanted = true; L.target = 1; } }
+
 class Layer {
   constructor(node, kind, lod) {
     this.node = node; this.kind = kind; this.lod = lod;
@@ -117,7 +121,6 @@ export class CityStreamer {
         }
         if (allReady) t.split = true;
       } else t.split = false;
-      const keepVisible = (L) => { if (L.alpha > 0) { L.wanted = true; return true; } return false; };
       if (t.split) {
         for (const c of t.chunks) {
           if (c.rCount > 0) {
@@ -146,10 +149,10 @@ export class CityStreamer {
         } else {
           if (B.alpha > 0) B.target = 1;
           if (t.roads.alpha > 0) t.roads.target = 1;
-          for (const c of t.chunks) for (const L of [c.lod0, c.lod1, c.roads, c.roads0]) if (keepVisible(L)) L.target = 1;
+          for (const c of t.chunks) { holdVisible(c.lod0); holdVisible(c.lod1); holdVisible(c.roads); holdVisible(c.roads0); }
         }
       } else {
-        for (const L of [t.lod2, t.lod3, t.roads]) keepVisible(L);
+        keepVisible(t.lod2); keepVisible(t.lod3); keepVisible(t.roads);
         for (const c of t.chunks) { keepVisible(c.lod0); keepVisible(c.lod1); keepVisible(c.roads); keepVisible(c.roads0); }
       }
     }
@@ -172,7 +175,8 @@ export class CityStreamer {
   _requestJobs(cam) {
     const maxInflight = this.pool.size * (this.boost > 0 ? 3 : 2);
     if (this.pool.inflight >= maxInflight) { this._pendingWanted = true; return; }
-    const cand = [];
+    const cand = this._cand || (this._cand = []);
+    cand.length = 0;
     this._pendingWanted = false;
     for (const L of this.layers) {
       if (!L.wanted || L.state !== 0) continue;
@@ -182,12 +186,13 @@ export class CityStreamer {
       const vis = this.frustum.intersectsSphere(this._sphere);
       // priority: distance, visible first, cheap coarse layers slightly earlier
       const pr = n.dist * (vis ? 1 : 2.5) + (L.lod === 0 ? 400 : 0) - (L.kind === 'road' ? 50 : 0);
-      cand.push([pr, L]);
+      L.prio = pr;
+      cand.push(L);
     }
     if (!cand.length) return;
     this._pendingWanted = true;
-    cand.sort((a, b) => a[0] - b[0]);
-    for (const [, L] of cand) {
+    cand.sort((a, b) => a.prio - b.prio);
+    for (const L of cand) {
       if (this.pool.inflight >= maxInflight) break;
       this._issue(L);
     }

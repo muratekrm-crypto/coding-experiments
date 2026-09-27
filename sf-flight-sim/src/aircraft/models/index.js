@@ -69,7 +69,7 @@ export function createAircraftModel(typeId, engine) {
         dt = Number.isFinite(dt) ? Math.min(Math.max(dt, 0), 0.25) : 0;
         t += dt;
         if (!impl || !state) return;
-        object3d.updateMatrixWorld(true);
+        object3d.updateMatrix();
         impl.animate(state, dt, t, view);
         cockpit?.update?.(state, dt, t, view);
       } catch (e) {

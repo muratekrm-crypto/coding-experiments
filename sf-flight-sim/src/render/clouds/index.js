@@ -25,7 +25,7 @@ const SHAPE_TILE = 4800;       // m per repeat of the 128^3 base-shape volume
 const DETAIL_TILE = 900;       // m per repeat of the 32^3 detail volume
 const MARINE_NOISE_TILE = 4200;
 const SIGMA_MAIN = 0.06;       // 1/m extinction at density 1 (cumulus ~0.03-0.1)
-const SIGMA_FOG = 0.011;       // 1/m (visibility ~350 m in the core of the marine layer)
+const SIGMA_FOG = 0.012;       // 1/m at the dense top; ~half near the ground (visibility ~400-600 m inside)
 
 const QUALITY = {
   low:    { checker: 2, steps: 40, light: 3, detailDist: 5000,  maxDist: 60000 },
@@ -71,6 +71,8 @@ class CloudRenderer {
     this._t = new THREE.Matrix4();
     this.weatherVersion = -1;
     this.sunBoost = 1;          // undo C1's global sun dimming for the clouds' own lighting
+    this.timer = engine.params?.c2timer === '1';
+    this.gpuMs = 0;
     this.qualityName = null;
     const su = engine.sharedUniforms;
     const mb = marine.bounds;
@@ -230,6 +232,7 @@ class CloudRenderer {
     const prevRT = renderer.getRenderTarget();
     const prevAutoClear = renderer.autoClear;
     renderer.autoClear = false;
+    const timing = this._timerBegin(renderer);
 
     // 0) cloud shadow map for other modules (every other frame)
     if ((this.frame & 1) === 0 || !this.histValid) this._renderShadow(renderer);
@@ -270,6 +273,7 @@ class CloudRenderer {
     cm.uFullSize.value.set(this.w, this.h); cm.uHalfSize.value.set(T.hw, T.hh);
     this.fs.render(renderer, this.compMat, ctx.output);
 
+    if (timing) this._timerEnd(renderer);
     renderer.autoClear = prevAutoClear;
     renderer.setRenderTarget(prevRT);
 
@@ -282,6 +286,24 @@ class CloudRenderer {
     this.frame++;
     return true;
   }
+
+  // Opt-in GPU timing (?c2timer=1 or debug.renderer.timer = true): smoothed ms in this.gpuMs.
+  _timerBegin(renderer) {
+    if (!this.timer) return false;
+    const gl = renderer.getContext();
+    const ext = this._tq ??= renderer.extensions.get('EXT_disjoint_timer_query_webgl2') || false;
+    if (!ext) return false;
+    if (this._query) {
+      if (!gl.getQueryParameter(this._query, gl.QUERY_RESULT_AVAILABLE)) return false;
+      if (!gl.getParameter(ext.GPU_DISJOINT_EXT)) {
+        const ms = gl.getQueryParameter(this._query, gl.QUERY_RESULT) / 1e6;
+        this.gpuMs = this.gpuMs ? this.gpuMs * 0.9 + ms * 0.1 : ms;
+      }
+    } else this._query = gl.createQuery();
+    gl.beginQuery(ext.TIME_ELAPSED_EXT, this._query);
+    return true;
+  }
+  _timerEnd(renderer) { renderer.getContext().endQuery(this._tq.TIME_ELAPSED_EXT); }
 
   dispose() {
     this._free();

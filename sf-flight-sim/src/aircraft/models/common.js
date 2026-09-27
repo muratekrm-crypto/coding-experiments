@@ -67,7 +67,7 @@ export function makePropDisc(o) {
   return {
     group,
     update(rpm, angle) {
-      const k = Math.min(1, Math.max(0, (rpm - 260) / 420));
+      const k = Math.min(1, Math.max(0, (rpm - 220) / 240));
       if (k !== vis) {
         vis = k;
         group.visible = k > 0.01;

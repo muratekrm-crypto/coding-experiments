@@ -143,10 +143,10 @@ function buildWest(ctx) {
   const roadUV = (u, t) => [(ROAD - t) / (2 * ROAD), u];
   const barR = [[ROAD + 0.5, 0], [ROAD + 0.5, 1.05], [ROAD, 1.05], [ROAD, 0]], barL = [[-ROAD, 0], [-ROAD, 1.05], [-ROAD - 0.5, 1.05], [-ROAD - 0.5, 0]];
   const slab = [[ROAD + 0.65, -0.45], [ROAD + 0.65, 0], [ROAD + 0.5, 0]], slabL = [[-ROAD - 0.5, 0], [-ROAD - 0.65, 0], [-ROAD - 0.65, -0.45], [ROAD + 0.65, -0.45]];
-  sweep(gRoad, F, yU, uStart, uEnd, [[ROAD, 0], [-ROAD, 0]], { uv: roadUV });
+  sweep(gRoad, F, yU, 0, uEnd, [[ROAD, 0], [-ROAD, 0]], { uv: roadUV });
   sweep(gRoad, F, yL, uLow, uEnd, [[ROAD, 0], [-ROAD, 0]], { uv: roadUV });
   for (const yf of [yU, yL]) {
-    const u0 = yf === yU ? uStart : uLow;
+    const u0 = yf === yU ? 0 : uLow;
     sweep(gSteel, F, yf, u0, uEnd, barR); sweep(gSteel, F, yf, u0, uEnd, barL);
     sweep(gSteel, F, yf, u0, uEnd, slab); sweep(gSteel, F, yf, u0, uEnd, slabL);
   }
@@ -240,6 +240,7 @@ function buildWest(ctx) {
 
   // ----------------------------------------------------------------- physics, exclusions, LOD
   deckPhysics(ctx, F, yU, uStart, uEnd, { name: 'Bay Bridge', hw: ROAD + 0.6, top: 1.2, bottom: -10.8 });
+  for (let u = 0; u < uStart - 0.5; u += 20) { const e = Math.min(uStart, u + 20); ctx.addSurface({ name: 'Bay Bridge', type: 'deck', polygon: [F.W(u, -ROAD, 0), F.W(e, -ROAD, 0), F.W(e, ROAD, 0), F.W(u, ROAD, 0)].map((v) => [v.x, v.z]), height: yU((u + e) / 2) + 0.02 }); }
   deckPhysics(ctx, F, yL, uLow, uEnd, { name: 'Bay Bridge lower deck', hw: ROAD + 0.6, top: 0.3, bottom: -1.2 });
   ctx.addExclusion({ polygon: corridor(F, uStart - 5, uEnd + 5, 16), tag: 'bridge', name: 'Bay Bridge' });
   for (const u of [...towersU, U.W4]) { const c = F.W(u, 0, 0); ctx.addExclusion({ x: c.x, z: c.z, radius: u === U.W4 ? 45 : 26, tag: 'bridge' }); }
@@ -353,9 +354,10 @@ function buildEast(ctx) {
   for (const dk of decks) {
     const yf = dk.y, tcf = dk.tc;
     const rel = (arr) => (u) => arr.map(([t, dy]) => [tcf(u) + t, dy]);
-    sweep(gRoad, F, yf, 0, uEnd, rel([[11.85, 0], [-11.85, 0]]), { uv: (u, t) => [(11.85 - (t - tcf(u))) / 23.7, u] });
-    sweep(gBox, F, yf, 0, uEnd, rel([[12.5, 0], [12.5, 1.1], [11.85, 1.1], [11.85, 0]]));
-    sweep(gBox, F, yf, 0, uEnd, rel([[-11.85, 0], [-11.85, 1.1], [-12.5, 1.1], [-12.5, 0]]));
+    const uRoadEnd = path.length;
+    sweep(gRoad, F, yf, 0, uRoadEnd, rel([[11.85, 0], [-11.85, 0]]), { uv: (u, t) => [(11.85 - (t - tcf(u))) / 23.7, u] });
+    sweep(gBox, F, yf, 0, uRoadEnd, rel([[12.5, 0], [12.5, 1.1], [11.85, 1.1], [11.85, 0]]));
+    sweep(gBox, F, yf, 0, uRoadEnd, rel([[-11.85, 0], [-11.85, 1.1], [-12.5, 1.1], [-12.5, 0]]));
     if (dk.hwR > 13) { sweep(gWalk, F, yf, u0, uEnd, rel([[17.2, 0.15], [12.5, 0.15]])); sweep(gBox, F, yf, u0, uEnd, rel([[17.2, -0.2], [17.2, 1.4]])); }
     // girders: steel trapezoid boxes on the SAS / YBI part, concrete haunched boxes on the Skyway
     const hwR = dk.hwR;
@@ -386,8 +388,8 @@ function buildEast(ctx) {
     }
     // physics
     let uS = 0;
-    while (uS < uEnd - 0.5) {
-      let uE = Math.min(uEnd, uS + 24);
+    while (uS < path.length - 0.5) {
+      let uE = Math.min(path.length, uS + 24);
       while (uE - uS > 4 && Math.abs(yf(uE) - yf(uS)) > 0.35) uE = uS + (uE - uS) / 2;
       const um = (uS + uE) / 2, tc = tcf(um), hwR2 = um >= u0 ? hwR : 12.5;
       const poly = [F.W(uS, tc - 12.5, 0), F.W(uE, tc - 12.5, 0), F.W(uE, tc + hwR2, 0), F.W(uS, tc + hwR2, 0)].map((v) => [v.x, v.z]);

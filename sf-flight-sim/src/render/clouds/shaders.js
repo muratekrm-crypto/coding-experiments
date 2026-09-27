@@ -76,12 +76,14 @@ float fogDensity(vec3 p, float h, out float top, out float glow) {
   vec3 q = (p + uMarineOff) * uScales.w;
   float n = textureLod(tShape, q * vec3(1.0, 2.0, 1.0), 0.0).r;              // ~1 km billows
   float n2 = textureLod(tShape, q * vec3(4.5, 5.0, 4.5) + 0.37, 0.0).r;      // ~250 m cells
+  float n3 = textureLod(tDetail, q * vec3(14.0, 10.0, 14.0), 0.0).r;        // ~60 m lumps
   float thin = smoothstep(0.0, 0.6, m.g);
-  top += ((n - 0.5) * 80.0 + (n2 - 0.5) * 34.0) * (0.4 + 0.6 * thin);
+  top += ((n - 0.5) * 110.0 + (n2 - 0.5) * 55.0 + (n3 - 0.5) * 22.0) * (0.35 + 0.65 * thin);
   if (h > top) return 0.0;
   float base = m.a * uMarine.y;
-  float d = smoothstep(top, top - 18.0 - 45.0 * n, h) * smoothstep(base - 2.0, base + 35.0, h);
-  return d * m.g * uLayer2.w * (0.5 + 0.8 * n * n2 + 0.3 * n2);
+  float d = smoothstep(top, top - 10.0 - 30.0 * n, h) * smoothstep(base - 2.0, base + 35.0, h);
+  d *= 0.5 + 0.5 * smoothstep(base, max(top, base + 1.0), h);                // denser near the top (stratus)
+  return d * m.g * uLayer2.w * (0.6 + 0.7 * n * n2 + 0.3 * n2);
 }
 
 `;
@@ -264,8 +266,8 @@ void main() {
         od += fogDensity(p + uKeyDir * 40.0, h + uKeyDir.y * 40.0, t2, g2) * 36.0;
         od += fogDensity(p + uKeyDir * 100.0, h + uKeyDir.y * 100.0, t2, g2) * 90.0;
         od = od * uMarine.x + uMarine.x * 0.8 * max(below - uKeyDir.y * 145.0, 0.0) / max(uKeyDir.y, 0.05);
-        vec3 sun = uKeyColor * multiScatter(od, cosT) * uLight.x;
-        vec3 amb = uAmbTop * uLight.y * (0.35 + 0.65 * exp(-uMarine.x * below * 0.35));
+        vec3 sun = uKeyColor * multiScatter(od, cosT) * uLight.x * 0.85;
+        vec3 amb = uAmbTop * uLight.y * (0.3 + 0.7 * exp(-uMarine.x * below * 0.5));
         vec3 gl = uGlow * glow * (0.6 + 0.4 * exp(-max(h, 0.0) / 250.0));
         S = sun + amb + gl;
       }

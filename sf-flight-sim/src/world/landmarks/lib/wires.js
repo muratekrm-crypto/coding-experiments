@@ -65,6 +65,7 @@ export function wireMaterial(opts = {}) {
     color: new THREE.Color(opts.color ?? '#b24a36'), roughness: opts.rough ?? 0.55, metalness: opts.metal ?? 0.0,
     transparent: true, depthWrite: true, side: THREE.DoubleSide,
   });
+  m.forceSinglePass = true;
   const led = opts.led;
   const uniforms = {
     uPixelAngle: wireUniforms.uPixelAngle, uMinPx: wireUniforms.uMinPx,

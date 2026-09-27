@@ -244,7 +244,7 @@ export class GaugeScheduler {
     for (const gg of this.list) gg.acc += dt;
     for (let k = 0; k < this.list.length && n < this.max; k++) {
       const gg = this.list[(this.i + k) % this.list.length];
-      const period = fast ? 1 / gg.rate : 0.35;
+      const period = fast ? 1 / gg.rate : 1.0;
       if (gg.acc >= period) { gg.acc = 0; gg.paint(state); n++; }
     }
     this.i = (this.i + 1) % this.list.length;

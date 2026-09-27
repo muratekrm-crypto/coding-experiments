@@ -320,6 +320,7 @@ export function createRoadTraffic(engine) {
     rightOf(facingX, facingZ, _r);
     const lat = lateralFor(v.road, v.dir, v.lane);
     const x = _samp.x + _r.x * lat, y = _samp.y, z = _samp.z + _r.z * lat;
+    v.x = x; v.y = y; v.z = z; v.heading = heading; // last written world pose (debugging / external queries)
     setHeadingPitchRoll(_q, heading, pitch, 0);
     _scale.set(v.scaleX, v.scaleY, 1);
     _m.compose(_pos.set(x, y, z), _q, _scale);
@@ -385,5 +386,5 @@ export function createRoadTraffic(engine) {
     headlights.dispose(); taillights.dispose();
   }
 
-  return { update, onSpawn, onSettings, dispose };
+  return { update, onSpawn, onSettings, dispose, debugSlots: slots };
 }

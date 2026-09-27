@@ -283,6 +283,8 @@ export function lin(hex, scale = 1) {
  */
 export function facadeMaterial(o) {
   const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(o.base || '#dcd8cf'), roughness: o.rough ?? 0.8, metalness: o.metal ?? 0, side: o.side || THREE.FrontSide });
+  if (o.map) m.map = o.map;
+  if (o.normalMap) { m.normalMap = o.normalMap; m.normalScale = new THREE.Vector2(0.5, 0.5); }
   const g = new THREE.Color(o.glass || '#1b2127');
   const uniforms = {
     uFacC: { value: new THREE.Vector3(...(o.center || [0, 0, 0])) },

@@ -141,7 +141,7 @@ export async function create(engine, { onProgress } = {}) {
   const onSpawn = () => { streamer.boost = 6; lastSpawn = performance.now(); trees.last.set(1e9, 0, 0); };
   engine.events.on('spawn', onSpawn);
 
-  let dbgT = 0;
+  let dbgT = 0, updMs = 0;
   const _m = new THREE.Matrix4(), _f = new THREE.Frustum(), _s = new THREE.Sphere();
   const system = {
     name: 'city',
@@ -152,6 +152,7 @@ export async function create(engine, { onProgress } = {}) {
     trees,
     info,
     update(dt) {
+      const tu = performance.now();
       const cam = engine.camera;
       streamer.update(dt, cam);
       trees.update(dt, cam, engine.height || 720);
@@ -162,6 +163,7 @@ export async function create(engine, { onProgress } = {}) {
       const office = hh < 17 ? 0.9 : hh < 19 ? 0.9 - (hh - 17) * 0.2 : hh < 23 ? 0.5 - (hh - 19) * 0.08 : hh < 29 ? 0.18 - (hh - 23) * 0.02 : 0.06 + (hh - 29) * 0.15;
       const home = hh < 18 ? 0.5 : hh < 22 ? 0.5 + (hh - 18) * 0.12 : hh < 25 ? 0.98 - (hh - 22) * 0.22 : hh < 29 ? 0.32 - (hh - 25) * 0.06 : 0.12 + (hh - 29) * 0.1;
       bm.common.uLit.value.set(Math.min(1, Math.max(0.05, office)), Math.min(1, Math.max(0.08, home)));
+      updMs += (performance.now() - tu - updMs) * 0.05;
       if (params.cityDebug && (dbgT += dt) > 5) { dbgT = 0; console.log('[city]', JSON.stringify(system.getStats())); }
     },
     /** Resolves once streaming around the camera is complete (or after timeoutMs). */
@@ -205,7 +207,7 @@ export async function create(engine, { onProgress } = {}) {
         visible: vis, meshes: streamer.stats.meshes, residentKTris: Math.round((streamer.stats.tris + skyTris) / 1000), jobs: streamer.stats.jobs,
         jobMs: Math.round(streamer.stats.jobMs), pending: streamer.pendingCount, inflight: pool.inflight,
         geoMB: +(streamer.stats.geoBytes / 1048576).toFixed(1), lamps: lights.count, nearTrees: trees.nearCount,
-        workers: pool.workers.length, staticMs: Math.round(staticMs), prebuildMs: Math.round(prebuildMs),
+        workers: pool.workers.length, updateMs: +updMs.toFixed(2), staticMs: Math.round(staticMs), prebuildMs: Math.round(prebuildMs),
         skyline: skyMeshes.length, lastJobs: streamer.stats.lastJobs.slice(-6), sinceSpawn: lastSpawn ? Math.round(performance.now() - lastSpawn) : null,
       };
     },
