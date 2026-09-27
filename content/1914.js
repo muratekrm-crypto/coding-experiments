@@ -496,7 +496,7 @@ module.exports = {
     {
       id: "1914-11",
       name: ["November 1914", "Kasım 1914"],
-      title: ["Holy War", "Kutsal Savaş"],
+      title: ["Holy War", "Cihad-ı Ekber"],
       lede: ["The Ottoman Empire is formally at war with Russia, Britain and France; the Sultan-Caliph calls Muslims everywhere to holy war; British-Indian troops take Basra; and at Ypres the old British army holds the line at a terrible cost while Germany invents the legend of Langemarck.",
         "Osmanlı Devleti resmen Rusya, Britanya ve Fransa ile savaştadır; Padişah-Halife bütün dünyadaki Müslümanları cihada çağırır; İngiliz-Hint birlikleri Basra'yı alır; Ypres'te ise eski İngiliz ordusu hattı korkunç bir bedelle tutarken Almanya Langemarck efsanesini yaratır."],
       narrative: [

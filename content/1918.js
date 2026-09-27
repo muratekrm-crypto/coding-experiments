@@ -395,7 +395,7 @@ module.exports = {
     {
       id: "1918-05",
       name: ["May 1918", "Mayıs 1918"],
-      title: ["The Aisne", "Aisne"],
+      title: ["The Aisne", "Aisne Taarruzu"],
       lede: ["Ludendorff strikes the French on the Chemin des Dames and his troops reach the Marne within days; American soldiers win their first offensive action at Cantigny; in the Caucasus the Transcaucasian federation breaks into three states as Armenians halt the Ottoman advance at Sardarapat; and a new, still mild influenza passes through the armies.",
         "Ludendorff Chemin des Dames'da Fransızlara saldırır ve askerleri birkaç günde Marne'a ulaşır; Amerikan askerleri Cantigny'de ilk taarruz başarılarını kazanır; Kafkasya'da Maverâ-yı Kafkas federasyonu üç devlete bölünürken Ermeniler Serdarabad'da Osmanlı ilerleyişini durdurur; henüz hafif seyreden yeni bir grip ordular arasında dolaşır."],
       narrative: [
@@ -578,7 +578,7 @@ module.exports = {
     {
       id: "1918-07",
       name: ["July 1918", "Temmuz 1918"],
-      title: ["The Tide Turns", "Rüzgâr Tersine Döner"],
+      title: ["The Tide Turns", "Rüzgâr Dönüyor"],
       lede: ["Germany's last offensive, on either side of Reims, fails within days, and on 18 July French and American troops strike back near Soissons; in Yekaterinburg the former tsar and his family are shot; in Istanbul Sultan Mehmed V Reşad dies and Vahideddin becomes the last Ottoman sultan.",
         "Almanya'nın Reims'in iki yanındaki son taarruzu birkaç günde başarısız olur ve 18 Temmuz'da Fransız ve Amerikan birlikleri Soissons yakınlarında karşı saldırıya geçer; Yekaterinburg'da eski çar ve ailesi kurşuna dizilir; İstanbul'da Sultan V. Mehmed Reşad ölür ve Vahdettin son Osmanlı padişahı olarak tahta çıkar."],
       narrative: [

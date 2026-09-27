@@ -26,7 +26,7 @@ module.exports = {
     monthsLabel: ["Months", "Aylar"],
     prevYear: ["Previous year", "Önceki yıl"], nextYear: ["Next year", "Sonraki yıl"],
     quote: ["Quotation", "Alıntı"], para: ["Paraphrase", "Özet"],
-    rel: { primary: ["own text", "kendi metni"], reported: ["reported", "aktarılan"], weak: ["unverified", "doğrulanmamış"] }
+    rel: { primary: ["own text", "kendi metni"], reported: ["reported", "aktarılan"], weak: ["unverified", "doğrulanmamış"], unreviewed: ["not reviewed", "incelenmedi"] }
   },
 
   home: {
@@ -153,13 +153,31 @@ module.exports = {
     ],
     sengorTitle: ["Prof. A. M. Celâl Şengör", "Prof. Dr. A. M. Celâl Şengör"],
     sengor: [
-      ["Celâl Şengör (b. 1955) is a geologist at Istanbul Technical University and one of Turkey's most prominent public intellectuals, known for lectures and interviews ranging from science to history and Atatürk.",
-        "You asked for his speeches and publications on the war to be included. We searched, but in this research pass we could not verify a single statement of his specifically about the First World War: the search budget ran out before the Şengör queries could run, and the news sites that would carry his interviews were blocked to our checking tools. Rather than put unverified words in his mouth, this page quotes nothing from him.",
-        "What remains to be done: search his books, columns and televised lectures for remarks on the Ottoman collapse, the Unionists, Enver, the German alliance, science in the war (for example Fritz Haber's gas warfare) and Atatürk at Çanakkale, and add each item here with its grade."],
-      ["Celâl Şengör (d. 1955), İstanbul Teknik Üniversitesi'nde jeoloji profesörü ve bilimden tarihe, Atatürk'e uzanan konferans ve söyleşileriyle tanınan, Türkiye'nin en önde gelen kamusal aydınlarından biridir.",
-        "Savaş üzerine konuşma ve yayınlarının siteye eklenmesini istediniz. Aradık, ancak bu araştırma turunda Birinci Dünya Savaşı hakkında onun tek bir ifadesini bile doğrulayamadık: Şengör aramaları yapılamadan arama bütçesi tükendi ve söyleşilerinin yayımlandığı haber sitelerine doğrulama araçlarımızla erişilemedi. Ağzına doğrulanmamış sözler koymak yerine bu sayfada ondan hiçbir alıntı yapmıyoruz.",
-        "Yapılması gerekenler: Osmanlı'nın çöküşü, İttihatçılar, Enver, Alman ittifakı, savaşta bilim (örneğin Fritz Haber'in gaz savaşı) ve Çanakkale'de Atatürk üzerine sözleri için kitaplarını, yazılarını ve televizyon konferanslarını taramak ve her maddeyi derecesiyle buraya eklemek."]
+      ["Celâl Şengör (b. 1955) is a geologist at Istanbul Technical University and one of Turkey's best-known public intellectuals; his lectures and interviews range from earth science to history and Atatürk.",
+        "This page was meant to present his talks and writings on the First World War. We found no text of his devoted to the war whose wording we could check against a transcript or the original, so none of the items below is a verified quotation. Each is graded by how we know it."],
+      ["Celâl Şengör (d. 1955), İstanbul Teknik Üniversitesi'nde jeoloji profesörü ve Türkiye'nin en tanınmış kamusal aydınlarından biridir; konferans ve söyleşileri yer biliminden tarihe ve Atatürk'e uzanır.",
+        "Bu sayfada onun Birinci Dünya Savaşı üzerine konuşma ve yazılarına yer verilmesi amaçlanmıştı. Savaşa ayrılmış ve sözlerini bir dökümle ya da aslıyla karşılaştırabildiğimiz bir metnini bulamadık; bu yüzden aşağıdaki maddelerin hiçbiri doğrulanmış bir alıntı değildir. Her biri, onu nereden bildiğimize göre derecelendirilmiştir."]
     ],
+    sengorItems: [
+      { kind: ["Talk", "Konuşma"], date: "18 Mar 2024", rel: "reported", t: ["Gallipoli, 1915, and the book that answered defeat", "Çanakkale 1915 ve yenilgiye cevap veren kitap"],
+        p: ["At TED Çanakkale Koleji, on the 109th anniversary of the naval victory of 18 March 1915, he spoke to students on “Çanakkale 1915, Atatürk and the Republic”. According to the local press, he explained the “spirit of Çanakkale” through Mustafa Kemal's short book Zabit ve Kumandan ile Hasbihal, written in 1914 and published in 1918: after the Balkan defeat his friend Nuri (later Conker) had written that the army was finished, and Mustafa Kemal answered, in effect, “No, it is not so.” Known from press summaries; the recording was not checked.",
+          "18 Mart 1915 deniz zaferinin 109. yıl dönümünde TED Çanakkale Koleji'nde öğrencilere “Çanakkale 1915, Atatürk ve Cumhuriyet” başlıklı bir konuşma yaptı. Yerel basına göre “Çanakkale ruhunu”, Mustafa Kemal'in 1914'te yazdığı ve 1918'de yayımlanan Zabit ve Kumandan ile Hasbihal adlı küçük kitabı üzerinden anlattı: Balkan yenilgisinden sonra arkadaşı Nuri (Conker) ordunun bittiğini yazmış, Mustafa Kemal ise özetle “Hayır, öyle değil” diye karşılık vermişti. Basın özetlerinden biliniyor; kayıt kontrol edilmedi."],
+        venue: "Çanakkale Boğaz Gazetesi · ÇanakkaleTV", url: "https://www.canakkaletv.com.tr/ted-canakkale-koleji-nde-canakkale-ruhu/34016/" },
+      { kind: ["Book", "Kitap"], date: "2014", rel: "primary", t: ["Dahi Diktatör", "Dahi Diktatör"],
+        p: ["An essay on Mustafa Kemal as a reformer and on the place of reason in government. Descriptions of the book say it also treats him as the commander at Anafartalar in 1915. It is his own text but not a history of the war, and we have not checked the passages ourselves.",
+          "Mustafa Kemal'i bir reformcu olarak ve aklın yönetimdeki yerini ele alan bir deneme. Kitabın tanıtımlarına göre 1915'te Anafartalar'daki komutan Mustafa Kemal'e de yer veriyor. Kendi metnidir ama bir savaş tarihi değildir; ilgili bölümleri kendimiz kontrol etmedik."],
+        venue: "1000Kitap", url: "https://1000kitap.com/kitap/dahi-diktator--23453" },
+      { kind: ["Background", "Arka plan"], date: "Dec 2019", rel: "reported", t: ["“The lowest point of Turkish history”", "“Türk tarihinin en alt noktası”"],
+        p: ["In a filmed conversation with students in Azerbaijan, published by T24, he said that in his opinion the Ottoman state was the lowest point of Turkish history, arguing that the Ottomans had neglected education. The remark was widely reported and strongly criticised. We include it because it shows how he reads the empire's end, not as a judgement on the war itself.",
+          "T24'ün yayımladığı, Azerbaycan'da öğrencilerle yapılmış bir söyleşide, kendi kanaatince Osmanlı Devleti'nin Türk tarihinin en alt noktası olduğunu söyledi ve Osmanlıların eğitime önem vermediğini savundu. Söz geniş yankı uyandırdı ve sert eleştirildi. Savaş hakkında bir yargı olarak değil, imparatorluğun sonunu nasıl okuduğunu gösterdiği için aktarıyoruz."],
+        venue: "T24 (video)", url: "https://t24.com.tr/video/prof-dr-celal-sengor-en-cahil-turkler-musluman-turklerdir-osmanli-devleti-turk-tarihinin-en-alt-noktasidir,24918" },
+      { kind: ["Programme", "Program"], date: "May 2023", rel: "unreviewed", t: ["“What if the Ottoman Empire had not collapsed?”", "“Osmanlı İmparatorluğu Yıkılmasaydı?”"],
+        p: ["An episode of his KAFA TV series Olmasaydı Ne Olurdu?, on the collapse of the empire. Found, but not yet reviewed, so nothing from it is used on this site.",
+          "KAFA TV'deki Olmasaydı Ne Olurdu? dizisinin imparatorluğun çöküşünü ele alan bölümü. Bulundu ama henüz incelenmedi; bu yüzden sitede ondan hiçbir şey kullanılmıyor."],
+        venue: "KAFA TV (YouTube)", url: "https://www.youtube.com/watch?v=V8ry57t88Xs" }
+    ],
+    sengorNotUsed: ["Not used: video clips and social-media posts circulating under his name whose date and context we could not establish.",
+      "Kullanılmadı: tarihi ve bağlamı belirlenemeyen, onun adıyla dolaşan video kesitleri ve sosyal medya paylaşımları."],
     debateTitle: ["The historians' debate", "Tarihçilerin tartışması"],
     debate: [
       { who: "Fritz Fischer", work: "Griff nach der Weltmacht (1961)", t: ["Germany's bid for power", "Almanya'nın güç arayışı"], p: ["Fischer argued that Germany's leaders sought European hegemony and bore the main responsibility for the war. His book set off the long 'Fischer controversy' in German history.", "Fischer, Alman liderlerinin Avrupa'da hegemonya peşinde olduğunu ve savaşın başlıca sorumluluğunu taşıdığını savundu. Kitabı, Alman tarih yazımında uzun sürecek 'Fischer tartışmasını' başlattı."] },

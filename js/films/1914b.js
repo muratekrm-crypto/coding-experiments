@@ -853,7 +853,7 @@ GW.film("1914-09", {
 
 /* ======================= OCTOBER 1914 ======================= */
 GW.film("1914-10", {
-  title: ["Into the Black Sea", "Karadeniz'e Doğru"],
+  title: ["Into the Black Sea", "Karadeniz'e Çıkış"],
   date: ["October 1914", "Ekim 1914"],
   mood: "dawn",
   poster: [0, 2, 0.45],

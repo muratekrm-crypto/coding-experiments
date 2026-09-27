@@ -307,6 +307,9 @@ p { margin: 0 0 1em; }
 .tag--primary, .tag--s, .tag--doc { color: var(--olive); }
 .tag--reported, .tag--para { color: var(--violet); }
 .tag--weak, .tag--u, .tag--att { color: var(--red); }
+.tag--unreviewed { color: var(--ink-3); border-style: dashed; }
+.sengor-intro { max-width: 68ch; }
+.card-grid--2 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }
 .q-tr { font-family: var(--f-display); font-style: italic; font-size: 1.08rem; line-height: 1.42; }
 .note { border: 1px dashed var(--rule-strong); padding: 16px 18px; background: var(--paper-2); font-size: 0.95rem; }
 .legend { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin-top: 16px; }

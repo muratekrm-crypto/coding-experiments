@@ -1944,7 +1944,7 @@ GW.film("1918-08", {
 
 /* ======================= SEPTEMBER 1918 ======================= */
 GW.film("1918-09", {
-  title: ["Collapse in the East", "Doğuda Çöküş"],
+  title: ["Collapse in the East", "Doğu'da Çöküş"],
   date: ["September 1918", "Eylül 1918"],
   mood: "desert",
   poster: [0, 2, 0.5],

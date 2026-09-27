@@ -219,11 +219,20 @@ YEARS.forEach((y, yi) => {
 })();
 
 /* ---------- perspectives ---------- */
+/* "5 Aug 2018", "April 2016", "c. 2022" → the same date in Turkish */
+const TR_MONTHS = { Jan: "Ocak", Feb: "Şubat", Mar: "Mart", Apr: "Nisan", May: "Mayıs", Jun: "Haziran", Jul: "Temmuz", Aug: "Ağustos", Sep: "Eylül", Oct: "Ekim", Nov: "Kasım", Dec: "Aralık" };
+function dateT(d) {
+  if (!d) return "";
+  const tr = String(d).replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/g, m => TR_MONTHS[m.slice(0, 3)]).replace(/^c\. /, "y. ");
+  return t([String(d), tr]);
+}
 (function () {
   const X = P.persp;
   const grades = X.grades.map(g => '<div><span class="tag tag--' + (g === X.grades[0] ? "primary" : g === X.grades[1] ? "reported" : "weak") + '">' + t([g[0][0], g[1][0]]) + "</span><p style=\"margin:8px 0 0\">" + t([g[0][1], g[1][1]]) + "</p></div>").join("");
-  const items = X.ortaylı.map(o => '<article class="card"><div class="card__meta">' + t(o.topic) + " · " + esc(o.date || "") + "</div>" +
+  const items = X.ortaylı.map(o => '<article class="card"><div class="card__meta">' + t(o.topic) + (o.date ? " · " + dateT(o.date) : "") + "</div>" +
     '<p class="q-tr" lang="tr">' + esc(o.tr) + "</p><p>" + esc(o.en) + "</p>" +
+    '<p class="card__meta" style="margin-top:auto"><span class="tag tag--' + o.rel + '">' + t(P.site.rel[o.rel]) + '</span> <a href="' + esc(o.url) + '" rel="noopener" target="_blank">' + esc(o.venue) + "</a></p></article>").join("");
+  const sengorItems = (X.sengorItems || []).map(o => '<article class="card"><div class="card__meta">' + t(o.kind) + " · " + dateT(o.date) + "</div><h3>" + t(o.t) + "</h3><p>" + t(o.p) + "</p>" +
     '<p class="card__meta" style="margin-top:auto"><span class="tag tag--' + o.rel + '">' + t(P.site.rel[o.rel]) + '</span> <a href="' + esc(o.url) + '" rel="noopener" target="_blank">' + esc(o.venue) + "</a></p></article>").join("");
   const debate = X.debate.map(d => '<article class="card"><div class="card__meta">' + esc(d.who) + " · " + esc(d.work) + "</div><h3>" + t(d.t) + "</h3><p>" + t(d.p) + "</p></article>").join("");
   const body =
@@ -232,7 +241,7 @@ YEARS.forEach((y, yi) => {
     '<section class="band"><div class="wrap"><div class="eyebrow">' + t(["Historian", "Tarihçi"]) + '</div><h2 class="h-section">' + t(X.ortaylıTitle) + '</h2><p class="lede">' + t(X.ortaylıIntro) + '</p><div class="card-grid">' + items + "</div>" +
     '<div class="cols" style="margin-top:40px"><div><h3 style="font-size:1.5rem;margin-bottom:12px">' + t(X.contestedTitle) + '</h3><div class="prose">' + paras(X.contested) + "</div></div>" +
     '<div><h3 style="font-size:1.5rem;margin-bottom:12px">' + t(X.overallTitle) + '</h3><div class="prose"><p>' + t(X.overall) + "</p></div></div></div></div></section>" +
-    '<section class="band band--alt"><div class="wrap"><div class="eyebrow">' + t(["Geologist · public intellectual", "Jeolog · kamusal aydın"]) + '</div><h2 class="h-section">' + t(X.sengorTitle) + '</h2><div class="note prose">' + paras(X.sengor) + "</div></div></section>" +
+    '<section class="band band--alt"><div class="wrap"><div class="eyebrow">' + t(["Geologist · public intellectual", "Jeolog · kamusal aydın"]) + '</div><h2 class="h-section">' + t(X.sengorTitle) + '</h2><div class="prose sengor-intro">' + paras(X.sengor) + '</div><div class="card-grid card-grid--2">' + sengorItems + '</div><p class="card__meta" style="margin-top:18px;text-transform:none;letter-spacing:0">' + t(X.sengorNotUsed) + "</p></div></section>" +
     '<section class="band"><div class="wrap"><div class="eyebrow">' + t(["Historiography", "Tarih yazımı"]) + '</div><h2 class="h-section">' + t(X.debateTitle) + '</h2><div class="card-grid">' + debate + "</div></div></section>";
   writePage("perspectives.html", { title: [X.title[0] + " — " + P.site.name[0], X.title[1] + " — " + P.site.name[1]], active: "perspectives.html", body, scripts: [] });
 })();

@@ -55,4 +55,4 @@ The page text is in `content/`: `1914.js` … `1918.js`, `pages.js` and `factche
 
 Each claim is marked as checked, not yet checked, or corrected. Quotations are graded as documented, attributed or legend. The subtitles mark documented quotations with ⁘, close paraphrases with ≈, and attributed sayings with ⁘?.
 
-The limits are stated on the site itself. A search cap and a network filter meant that much of the checking relied on search-result extracts rather than full pages. Unconfirmed items are worded cautiously, marked, or left out. No statement by Celâl Şengör about the war could be verified, so none is quoted.
+The limits are stated on the site itself. A search cap and a network filter meant that much of the checking relied on search-result extracts rather than full pages. Unconfirmed items are worded cautiously, marked, or left out. No statement by Celâl Şengör about the war could be verified word for word, so none is quoted. What was found is listed with grades: a 2024 talk on Gallipoli known from press reports, his 2014 book on Mustafa Kemal, a reported 2019 remark on the Ottoman state, and a programme not yet reviewed.

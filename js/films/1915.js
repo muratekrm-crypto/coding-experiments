@@ -1595,7 +1595,7 @@ GW.film("1915-06", {
 
 /* ======================= JULY 1915 ======================= */
 GW.film("1915-07", {
-  title: ["The Great Retreat", "Büyük Geri Çekilme"],
+  title: ["The Great Retreat", "Büyük Geri Çekiliş"],
   date: ["July 1915", "Temmuz 1915"],
   mood: "dusk",
   poster: [0, 1, 0.5],

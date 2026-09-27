@@ -4,7 +4,7 @@
 >
 > - **Web searches:** 27 completed. Three more were refused because the session-wide WebSearch cap (200 calls, shared with other agents in this session) ran out. That happened before the planned 40+ queries.
 > - **Page fetching:** every attempt to open a source page was refused by the environment's network egress proxy. That covers Hürriyet, Milliyet, T24, Diken, Sözcü, NTV, TTK, AVİM and both Wikipedias, through WebFetch and through curl. **No page cited here was read in full.** Each Turkish excerpt below is exactly what the search engine returned for the named page. Check each one against the page before publication.
-> - **Şengör section: not researched.** The search budget ran out before the first Şengör query. See section 2. No Şengör statement has been verified.
+> - **Şengör section: searched in a second pass (search extracts only).** See section 2. No Şengör statement on the war has been verified word for word; four items are listed with grades.
 > - Ledger: `perspectives-sources.tsv` lists every URL that came up in search results (fewer than the 300 target, for the reasons above).
 
 ## Legend
@@ -338,12 +338,17 @@ From background knowledge only, **not verified in this pass** (verify before lis
 
 ## 2. Prof. A. M. Celâl Şengör
 
-**Not researched in this pass. There are no items, no verified quotations and no verified book list.** The session's web search budget ran out after 27 Ortaylı queries, before any Şengör query could run. Page fetching was blocked throughout. Nothing may be written about Şengör's views on the war from this sheet.
+**Second pass (search results only; page fetching blocked).** No Şengör text devoted to the First World War was found whose wording could be checked against a transcript or original. Items found, with grades:
 
-What the next pass must cover (queries in the brief, not yet run):
-- Queries: "Celal Şengör Birinci Dünya Savaşı", "Celal Şengör Enver Paşa", "Celal Şengör İttihat ve Terakki", "Celal Şengör Talat Paşa", "Celal Şengör Fritz Haber", "Celal Şengör Wegener", "Celal Şengör Atatürk Çanakkale", "Celal Şengör Almanya bilim savaş", "Celal Şengör Osmanlı bilim geri kalmışlık", "Celal Şengör Teke Tek Atatürk", "Şengör Cumhuriyet Bilim Teknoloji yazısı savaş".
-- Also check his books on Atatürk and on science and enlightenment. Titles have to be confirmed by search; none are listed here to avoid unverified claims.
-- If there turn out to be few statements specifically about the war, the brief's fallback applies: his statements on the Ottoman collapse, on science and technology (Haber, Wegener, aviation, the Ottoman scientific gap) and on Atatürk.
+- **S1 · Talk, REPORTED.** "Çanakkale 1915, Atatürk ve Cumhuriyet", TED Çanakkale Koleji, 18 March 2024 (109th anniversary of 18 March 1915). Reported by Çanakkale Boğaz Gazetesi, ÇanakkaleTV and Akarsu Grup; recording on the school's YouTube channel. Gist from the reports: he explained the "Çanakkale ruhu" through Mustafa Kemal's *Zabit ve Kumandan ile Hasbihal* (written 1914, published 1918), his answer to Nuri (Conker)'s pessimistic *Zabit ve Kumandan* after the Balkan defeat ("Hayır, öyle değil", as summarised). Check type S (summary). Recording not checked. **Use as paraphrase only.**
+- **S2 · Book.** *Dahi Diktatör* (first edition 2014). An essay on Mustafa Kemal as reformer; publisher and reader descriptions say it treats him as the commander at Anafartalar. Passages not checked. **Use as a bibliographic item only.**
+- **S3 · Background view, REPORTED.** December 2019, filmed conversation with students in Azerbaijan, published by T24 (video headline: "Osmanlı Devleti, Türk tarihinin en alt noktasıdır"); the fuller wording "Osmanlı Devleti, benim kanaatimce Türk tarihinin en alt noktasıdır" and the point about neglected education appear in many newspaper reports (Sabah, Takvim, Akşam, Güneş; hostile framing). Not about the war. **Use as background, with the controversy stated.**
+- **S4 · Programme, found, not reviewed.** KAFA TV, *Celal Şengör ile Olmasaydı Ne Olurdu?*, episode "Osmanlı İmparatorluğu Yıkılmasaydı?" (YouTube, 5 May 2023). Content not reviewed.
+- **Not used.** The December 2023 news that his 1982 doctoral thesis (SUNY Albany) was dedicated to his family and members of the Ottoman dynasty: not about the war. tv100 clips and social-media posts with no date or context. His Habertürk columns on the history of geology (e.g. "Jeolojide devrim nasıl oldu?", 15 Jan 2018) were found, but no war content was established.
+
+Queries run in this pass: "Celal Şengör Birinci Dünya Savaşı Osmanlı Enver Paşa"; "Celal Şengör Çanakkale Savaşı açıklaması"; "Şengör Mondros … röportaj"; the TED Çanakkale talk (two queries); "Dahi Diktatör … Anafartalar"; "Celal Şengör Enver Paşa Sarıkamış"; "Cimmeride orogenic system dedication"; "doktora tezi ithaf"; "Birinci Dünya Savaşı konferans Atatürk Anafartalar"; "Tarihin Fay Hatları"; "Alfred Wegener … 1915"; "Fritz Haber"; "Osmanlı neden çöktü … Almanya ittifak"; "Jeolojide devrim nasıl oldu"; "Osmanlı İmparatorluğu Yıkılmasaydı"; "Sabah 8 Aralık 2019 …". No result gave a Şengör statement on Enver, Sarıkamış, Mudros, the German alliance or Haber.
+
+Still to do: review S1's recording and S4, and check *Dahi Diktatör* and his columns for passages on 1914–18.
 
 ---
 
