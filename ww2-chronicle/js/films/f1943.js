@@ -197,7 +197,7 @@ F["1943-04"] = { shots: [
          seas: true },
     sub: [
       [0.04, { en: "6 April. The Eighth Army breaks the Axis line at Wadi Akarit and drives north.",
-               tr: "6 Nisan. 8. Ordu, Vadi Akarit’te Mihver hattını yarıp kıyı boyunca kuzeye ilerliyor." }],
+               tr: "6 Nisan. 8. Ordu, Vadi Akarit’te Mihver hattını yarıp kuzeye ilerliyor." }],
       [0.5, { en: "British and American armies squeeze the Axis into the northeast corner of Tunisia.",
               tr: "İngiliz ve Amerikan orduları Mihver’i Tunus’un kuzeydoğu ucuna sıkıştırıyor." }]
     ] },
@@ -256,8 +256,8 @@ F["1943-05"] = { shots: [
     sub: [
       [0.04, { en: "7 May. British troops enter Tunis, Americans Bizerte. The Axis armies are cornered on Cape Bon.",
                tr: "7 Mayıs’ta İngilizler Tunus’a, Amerikalılar Bizerte’ye giriyor; Mihver Bon Burnu’nda kıstırılıyor." }],
-      [0.5, { en: "Some 230,000–250,000 Axis soldiers surrender. German troops will call it Tunisgrad.",
-              tr: "230.000–250.000 kadar Mihver askeri teslim oluyor. Alman askerleri buna “Tunisgrad” diyecek." }]
+      [0.5, { en: "Some 230,000–250,000 Axis soldiers surrender. The Germans will call it “Tunisgrad”.",
+              tr: "230.000–250.000 kadar Mihver askeri teslim oluyor. Almanlar buna “Tunisgrad” diyecek." }]
     ] },
 
   { s: "noir", d: 11, trans: "cut",
@@ -470,7 +470,7 @@ F["1943-08"] = { shots: [
                tr: "17–24 Ağustos. Quebec’te Roosevelt ve Churchill, Overlord’u Mayıs 1944 için onaylıyor." }],
       [0.42, { en: "THE QUEBEC AGREEMENT, signed in secret: “…we will never use this agency against each other.”",
                tr: "QUEBEC ANLAŞMASI, gizlice imzalanan: “…bu gücü asla birbirimize karşı kullanmayacağız.”" }],
-      [0.72, { en: "The ‘agency’ is the atomic bomb project.",
+      [0.72, { en: "The “agency” is the atomic bomb project.",
                tr: "Sözü edilen güç, atom bombası projesidir." }]
     ] },
 
@@ -572,8 +572,8 @@ F["1943-10"] = { shots: [
     sub: [
       [0.04, { en: "Warned by a German diplomat, Denmark’s Jews go into hiding before the round-up of 1–2 October.",
                tr: "Bir Alman diplomatın uyarısıyla Danimarka Yahudileri 1–2 Ekim baskınından önce saklanıyor." }],
-      [0.5, { en: "Fishing boats carry some 7,200 of them and 700 relatives across the sound to Sweden.",
-              tr: "Balıkçı tekneleri 7.200 kadar Yahudiyi ve 700 yakınını boğazın öte yanına, İsveç’e taşıyor." }]
+      [0.5, { en: "Fishing boats carry some 7,200 of them, with 700 non-Jewish relatives, across the sound to Sweden.",
+              tr: "Balıkçı tekneleri 7.200 kadar Yahudiyi ve Yahudi olmayan 700 yakınını boğazın öte yanına, İsveç’e taşıyor." }]
     ] },
 
   { s: "memorial", d: 11, trans: "dissolve",
@@ -678,7 +678,7 @@ F["1943-12"] = { shots: [
       [0.03, { en: "4–6 December. Back from Tehran, Roosevelt and Churchill meet President İnönü in Cairo.",
                tr: "4–6 Aralık. Tahran dönüşü Roosevelt ve Churchill, Kahire’de Cumhurbaşkanı İnönü’yle görüşüyor." }],
       [0.48, { en: "Pressed to enter the war, İnönü agrees in principle, but asks for arms first and sets no date.",
-               tr: "Savaşa girmesi için sıkıştırılan İnönü ilkede kabul ediyor, ama önce silah istiyor ve tarih vermiyor." }]
+               tr: "Savaşa girmesi için sıkıştırılan İnönü ilke olarak kabul ediyor, ama önce silah istiyor ve tarih vermiyor." }]
     ] },
 
   { s: "map", d: 10, trans: "wipe",
@@ -696,7 +696,7 @@ F["1943-12"] = { shots: [
     ] },
 
   { s: "barricade", d: 11, trans: "cut",
-    p: { fires: 2, n: 5, ruins: true },
+    p: { fires: 2, n: 5, ruins: true, nation: "uk" },
     cap: { en: "ORTONA · 20–28 DECEMBER 1943", tr: "ORTONA · 20–28 ARALIK 1943" },
     sub: [
       [0.04, { en: "20–28 December. Canadians and German paratroopers fight house to house through Ortona.",

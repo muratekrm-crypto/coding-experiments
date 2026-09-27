@@ -4511,6 +4511,381 @@
     g.restore();
     pf(g, 'people');
   }
+
+  /* ------------------------------------------------------------------
+     15. RUINS — the morning after
+     p: skyMode, smoke, n, snow, rain, landmark
+     ------------------------------------------------------------------ */
+  /* a gutted façade: jagged top, empty windows cut through to the sky */
+  function ruinShell(c, x, base, w, h, R, L, holesOut) {
+    var i, k, top = base - h, prof = [], n = Math.max(3, Math.floor(w / 14));
+    for (i = 0; i <= n; i++) prof.push([x + i * w / n, top + (R() < 0.35 ? R() * h * 0.45 : R() * h * 0.08)]);
+    function path(cc, dx, dy) {
+      cc.beginPath(); cc.moveTo(x + dx, base + dy);
+      for (var q = 0; q <= n; q++) cc.lineTo(prof[q][0] + dx, prof[q][1] + dy);
+      cc.lineTo(x + w + dx, base + dy); cc.closePath();
+    }
+    c.fillStyle = L.rim; path(c, L.lx * 1.8, L.ly * 1.8); c.fill();
+    c.fillStyle = L.body; path(c, 0, 0); c.fill();
+    c.save(); path(c, 0, 0); c.clip();
+    c.fillStyle = rgba(L.lit, L.sideA); c.fillRect(L.lx < 0 ? x : x + w * 0.82, top, w * 0.18, h);
+    c.fillStyle = vgrad(c, top, base, [0, rgba(L.lit, 0.12), 1, rgba('#000000', 0.2)]); c.fillRect(x, top, w, h);
+    /* scorch above windows */
+    var fh = 22 + R() * 6, cw = 16 + R() * 5, rows = Math.floor((h - 10) / fh), cols = Math.floor((w - 6) / cw);
+    for (i = 0; i < rows; i++) for (k = 0; k < cols; k++) {
+      var wx = x + 5 + k * cw + cw * 0.2, wy = base - 10 - (i + 1) * fh + fh * 0.2;
+      c.fillStyle = rgba('#000000', 0.25); c.fillRect(wx - 2, wy - 6, cw * 0.6 + 4, 6);
+      holesOut.push([wx, wy, cw * 0.6, fh * 0.62]);
+      c.fillStyle = rgba(L.lit, 0.25); c.fillRect(L.lx < 0 ? wx - 1.5 : wx + cw * 0.6, wy, 1.5, fh * 0.62);
+    }
+    c.restore();
+  }
+  function ruinsPlan(p, env) {
+    var C = store(env);
+    if (C.ruPlan) return C.ruPlan;
+    var sd = seedOf(env), R = rng(sd * 23 + 1), lm = LMK[p.landmark] ? p.landmark : '';
+    var genbaku = lm === 'genbaku';
+    var P = scheme(p, env, 'dawn');
+    var pl = { P: P, sd: sd, lm: lm, genbaku: genbaku, smoke: flag01(p.smoke, !genbaku), n: inum(p.n, genbaku ? 2 : 5, 0, 16),
+      snowy: flag01(p.snow, false), rainy: flag01(p.rain, genbaku), dir: R() < 0.5 ? 1 : -1, R: R };
+    pl.lx = P.mode === 'dawn' || P.mode === 'dusk' ? 0.8 * pl.dir : -0.5;
+    pl.ly = P.mode === 'dawn' || P.mode === 'dusk' ? -0.4 : -0.85;
+    pl.sunX = pl.lx > 0 ? 1060 : 220;
+    pl.style = LM_STYLE[lm] || 'generic';
+    pl.lmX = pl.dir > 0 ? 450 : 830;
+    var sz = LM_SIZE[lm] || [260, 0];
+    pl.lmH = lm === 'stpauls' ? 300 : sz[0] * 0.95;
+    pl.dmg = { stpauls: 0, bigben: 0.1, eiffel: 0, liberty: 0, capitol: 0, kremlin: 0.1, galata: 0.1, hagia: 0, ankara: 0, fuji: 0, pagoda: 0.2, diet: 0.15, colosseum: 0 }[lm];
+    if (pl.dmg === undefined) pl.dmg = 0.85;
+    C.ruPlan = pl;
+    return pl;
+  }
+  SC.ruins = function (g, t, p, env) {
+    p = p || {};
+    var pl = ruinsPlan(p, env), P = pl.P, cam = camOf(g), tm = timeOf(env), tq = stepT(env), dur = durOf(env), C = store(env), i;
+    var LLib = libLight(env, 'ruins', P, { x: pl.lx, y: pl.ly, k: pl.genbaku ? 0.3 : 0.5, key: P.key, back: P.rim, bk: 0.45 });
+    if (!C.ruSky) {
+      var gl = [{ x: pl.sunX, y: 300, rx: 700, ry: 260, c: P.glow, a: pl.genbaku ? 0.15 : 0.5 }];
+      C.ruSky = skyLayer(g, env, P, { hor: 430, seed: pl.sd, stars: 0, glows: gl, key: 'ru' });
+      C.ruDeck = cloudDeck(g, env, 'ru', P, { mode: P.mode, lx: pl.lx, ly: pl.ly, y0: 0, y1: 220, seed: pl.sd, dense: 0.7, storm: pl.genbaku || pl.rainy, glowX: pl.sunX });
+    }
+    pf(g, null);
+    g.save(); plx(g, cam, 0.03); drawSkyLayer(g, C.ruSky); g.restore();
+    drawDeck(g, cam, C.ruDeck, tm);
+    /* god rays from the low sun through the smoke */
+    if (!pl.genbaku && !pl.rainy) { g.save(); plx(g, cam, 0.1); godrays(g, pl.sunX, 250, { ang: pl.lx > 0 ? 200 : -20, spread: 44, n: 6, len: 1300, col: P.glow, a: 0.06, t: tm, w: 70 }); g.restore(); }
+    /* far: a hazy broken skyline and the landmark */
+    if (!C.ruFar) {
+      C.ruFar = sprite(g, env, 'rufar', FW + 120, 300, function (c) {
+        c.translate(-XL + 60, -140);
+        var bl = genSkyline(pl.style, XL - 60, XR + 60, 400, 20, 80, pl.sd + 5, 12);
+        var L = planeL(P, pl.lx, pl.ly, { body: mix(P.far, P.haze, 0.5), lit: mix(P.far, P.lit, 0.4), rim: mix(P.rim, P.haze, 0.4), rimW: 1, sideA: 0.25, lights: 0, snow: pl.snowy });
+        paintPlane(c, bl, L);
+        c.globalCompositeOperation = 'destination-out';
+        var R2 = rng(pl.sd + 77);
+        for (var q = 0; q < 50; q++) { var bx = XL + R2() * FW; c.beginPath(); c.moveTo(bx, 300); c.lineTo(bx + 10 + R2() * 30, 330 - R2() * 60); c.lineTo(bx + 40 + R2() * 30, 300); c.closePath(); c.fill(); }
+        c.globalCompositeOperation = 'source-over';
+        c.fillStyle = vgrad(c, 330, 406, [0, rgba(P.haze, 0), 1, rgba(P.haze, 0.85)]); c.fillRect(XL - 60, 330, FW + 120, 110);
+      }, 0.6);
+      if (pl.lm) {
+        var LL = planeL(P, pl.lx, pl.ly, { body: mix(P.mid2, P.far, 0.45), lit: P.lit, rim: lt(P.rim, 0.1), rimW: 1.8, sideA: 0.45, lights: 0, upA: 0, topA: 0.1 });
+        LL.haze = P.haze; LL.hazeA = 0.18;
+        C.ruLm = landmarkSprite(g, env, pl.lm, pl.lmH, LL, pl.dmg, 'ruins');
+      }
+      C.ruMid = sprite(g, env, 'rumid', FW + 200, 420, function (c) {
+        c.translate(-XL + 100, -(470 - 420));
+        var R3 = rng(pl.sd + 31), x = XL - 100, holes = [];
+        var L = { body: mix(P.mid2, P.near, 0.2), lit: P.lit, rim: lt(P.rim, 0.15), lx: pl.lx, ly: pl.ly, sideA: 0.35 };
+        while (x < XR + 100) {
+          var w = 70 + R3() * 120, hh = 90 + R3() * 180;
+          if (pl.lm && Math.abs(x + w / 2 - pl.lmX) < 170) { x += w * 0.6; continue; }
+          if (R3() < 0.75) ruinShell(c, x, 470, w, hh, R3, L, holes);
+          x += w + 20 + R3() * 90;
+        }
+        c.globalCompositeOperation = 'destination-out';
+        for (var q = 0; q < holes.length; q++) if (R3() < 0.85) c.fillRect(holes[q][0], holes[q][1], holes[q][2], holes[q][3]);
+        c.globalCompositeOperation = 'source-over';
+        /* a lone chimney stack and a leaning girder */
+        c.fillStyle = mix(P.mid2, P.near, 0.3); c.fillRect(pl.lmX + pl.dir * 330, 470 - 250, 18, 250);
+        c.fillStyle = vgrad(c, 400, 470, [0, rgba(P.haze, 0), 1, rgba(P.haze, 0.55)]); c.fillRect(XL - 100, 400, FW + 200, 70);
+      }, 0.7);
+    }
+    g.save(); plx(g, cam, 0.25); put(g, C.ruFar, XL - 60, 140); g.restore();
+    if (pl.lm && C.ruLm) { g.save(); plx(g, cam, 0.35); put(g, C.ruLm.sp, pl.lmX + C.ruLm.ox, 452 + C.ruLm.oy); g.restore(); }
+    pf(g, 'far');
+    /* lingering smoke from smouldering ruins */
+    if (pl.smoke) {
+      g.save(); plx(g, cam, 0.45);
+      var SL = smokeLayerBegin(g, env, 'rusmoke', 0.26);
+      for (i = 0; i < 3; i++) smokeColumn(SL.g, env, 200 + i * 420 + h2(pl.sd, i) * 80, 440, 380, { w0: 40, w1: 300, wind: 0.5 * pl.dir, time: tm + i * 4, rate: 0.025, seed: pl.sd + i, n: 12,
+        dark: mix('#4a4644', P.haze, 0.35), lit: mix(P.key, '#a09080', 0.5), top: mix(P.cloud, P.haze, 0.4), a: 0.55, litH: 0.25, topA: 0.4 });
+      smokeLayerEnd(g, SL);
+      g.restore();
+    }
+    g.save(); plx(g, cam, 0.6); put(g, C.ruMid, XL - 100, 50); g.restore();
+    /* the street: broken paving, scattered brick, puddles catching the sky */
+    if (!C.ruGround) C.ruGround = sprite(g, env, 'rugr', FW + 240, YB - 440, function (c) {
+      c.translate(-XL + 120, -440);
+      var R5 = rng(pl.sd + 91), q;
+      c.fillStyle = vgrad(c, 450, YB, [0, mix(P.mid2, P.haze, 0.4), 0.35, mix(P.mid2, P.near, 0.3), 1, P.near]);
+      c.fillRect(XL - 120, 440, FW + 240, YB - 440);
+      for (q = 0; q < 260; q++) {
+        var z = Math.pow(R5(), 1.3), y = 456 + z * (YB - 456), x = XL - 100 + R5() * (FW + 200), s = 2 + z * 12;
+        c.fillStyle = rgba(R5() < 0.6 ? '#6a4636' : (R5() < 0.5 ? '#000000' : P.lit), 0.12 + R5() * 0.22);
+        c.fillRect(x, y, s * (1 + R5()), s * 0.45);
+      }
+      for (q = 0; q < 6; q++) {
+        var py = 470 + R5() * 90, px = XL + R5() * FW, pw = 40 + (py - 460) * 1.2;
+        c.fillStyle = rgba(pl.genbaku ? '#8a8a86' : P.glow, 0.22); c.beginPath(); c.ellipse(px, py, pw, pw * 0.08, 0, 0, TAU); c.fill();
+      }
+    }, 0.6);
+    g.save(); plx(g, cam, 0.75); put(g, C.ruGround, XL - 120, 440); g.restore();
+    pf(g, 'mid');
+    /* survivors in the street */
+    g.save(); plx(g, cam, 0.85);
+    var n = pl.n, poses = pl.genbaku ? ['grieve', 'stand'] : ['walk', 'stand', 'grieve', 'hold', 'walk', 'stand'], k;
+    for (k = 0; k < n; k++) {
+      var fx = 240 + k * 820 / Math.max(1, n) + h2(pl.sd, k) * 40, fy = 500 + (k % 3) * 14, fh = 120 + (k % 3) * 14;
+      var pose = poses[k % poses.length], walk = pose === 'walk';
+      if (walk) fx += Math.sin(k) * 0 + (tq / dur) * 60 * (k % 2 ? -1 : 1);
+      fig(g, fx, fy, fh, { nation: pl.style === 'stalingrad' && !pl.genbaku ? (k % 2 ? 'su' : 'civ') : 'civ', dress: ['coat', 'woman', 'worker', 'coat', 'woman'][k % 5],
+        pose: (env.speaking && k === 0) ? 'speak' : pose, talk: !!env.speaking && k === 0, face: k % 2 ? -1 : 1, t: tq, phase: h2(k, 3), light: LLib, seed: pl.sd + k });
+    }
+    g.restore();
+    /* foreground rubble heaps, broken beams */
+    if (!C.ruFg) C.ruFg = sprite(g, env, 'rufg', FW + 280, 240, function (c) {
+      c.translate(-XL + 140, -(YB - 240));
+      var R4 = rng(pl.sd + 55), q, bx, heapCol = mix(P.near, '#3a2e28', 0.25);
+      for (q = 0; q < 5; q++) {
+        bx = XL - 60 + q * 380 + R4() * 120; var hw = 280 + R4() * 220, hh2 = 90 + R4() * 110;
+        c.fillStyle = lt(P.rim, 0.1);
+        c.beginPath(); c.moveTo(bx - hw / 2, YB); c.lineTo(bx - hw * 0.3, YB - hh2 * 0.6 - 2); c.lineTo(bx - hw * 0.05 + pl.lx * 2, YB - hh2 - 2 + pl.ly * 2); c.lineTo(bx + hw * 0.25, YB - hh2 * 0.7 - 2); c.lineTo(bx + hw / 2, YB); c.closePath(); c.fill();
+        c.fillStyle = heapCol;
+        c.beginPath(); c.moveTo(bx - hw / 2, YB); c.lineTo(bx - hw * 0.3, YB - hh2 * 0.6); c.lineTo(bx - hw * 0.05, YB - hh2); c.lineTo(bx + hw * 0.25, YB - hh2 * 0.7); c.lineTo(bx + hw / 2, YB); c.closePath(); c.fill();
+        for (var b = 0; b < 30; b++) { c.fillStyle = rgba(R4() < 0.5 ? '#7a4a38' : '#000000', 0.18 + R4() * 0.2); c.fillRect(bx + (R4() - 0.5) * hw * 0.8, YB - R4() * hh2 * 0.8, 6 + R4() * 8, 3 + R4() * 3); }
+        c.save(); c.translate(bx + (R4() - 0.5) * hw * 0.4, YB - hh2 * 0.6); c.rotate(-0.4 - R4() * 0.6);
+        c.fillStyle = mix(P.near, '#2a1e18', 0.3); c.fillRect(0, -5, 90 + R4() * 60, 10); c.fillStyle = rgba(P.rim, 0.6); c.fillRect(0, -5, 90, 1.5); c.restore();
+      }
+    }, 0.8);
+    g.save(); plx(g, cam, 1.3); put(g, C.ruFg, XL - 140, YB - 240); g.restore();
+    pf(g, 'fg');
+    g.save(); plx(g, cam, 1.3);
+    if (pl.rainy) rain(g, { t: tm, n: lowQ(env) ? 150 : 260, ang: 8, len: 24, col: pl.genbaku ? '#111111' : '#b8c4cc', a: pl.genbaku ? 0.5 : 0.35, seed: pl.sd });
+    if (pl.snowy) snow(g, { t: tm, n: lowQ(env) ? 120 : 220, size: 2.2, wind: 0.3, col: '#eef3f7', a: 0.85, seed: pl.sd });
+    if (!pl.genbaku && !pl.rainy && !pl.snowy) dust(g, pl.sunX, 300, 900, 400, { t: tm, n: 40, col: P.glow, a: 0.3 });
+    g.restore();
+  };
+  SC.ruins.mood = function (p) {
+    p = p || {};
+    if (p.landmark === 'genbaku') return 'ash';
+    if (p.snow) return 'snow';
+    return skyMood(p, 'dawn');
+  };
+
+  /* ------------------------------------------------------------------
+     16. FACTORY — war production
+     p: kind planes·tanks·ships·shells, women, sparks, line
+     ------------------------------------------------------------------ */
+  function factoryPlan(p, env) {
+    var C = store(env);
+    if (C.faPlan) return C.faPlan;
+    var sd = seedOf(env), R = rng(sd * 29 + 3), kind = str(p.kind, 'planes');
+    if (kind !== 'tanks' && kind !== 'ships' && kind !== 'shells') kind = 'planes';
+    var P = scheme(p, env, 'night');
+    var pl = { P: P, sd: sd, kind: kind, women: flag01(p.women, kind === 'shells'), sparks: flag01(p.sparks, true), line: flag01(p.line, true),
+      VP: [700, 250], dir: R() < 0.5 ? 1 : -1, R: R };
+    C.faPlan = pl;
+    return pl;
+  }
+  /* perspective helpers: depth z (1 = near) → screen */
+  function fz(pl, x0, y0, z) { return [pl.VP[0] + (x0 - pl.VP[0]) / z, pl.VP[1] + (y0 - pl.VP[1]) / z]; }
+
+  function factoryHall(g, env, pl) {
+    var P = pl.P;
+    return sprite(g, env, 'fahall', FW, FH, function (c) {
+      c.translate(-XL, -YT);
+      var z, i, VP = pl.VP, steel = mix('#2a3038', P.near, 0.3), glass = mix(P.rim, '#dfe8ee', 0.2);
+      c.fillStyle = vgrad(c, YT, YB, [0, mix(P.near, '#000', 0.2), 0.45, mix(P.mid2, P.near, 0.4), 1, mix(P.near, '#000', 0.25)]);
+      c.fillRect(XL, YT, FW, FH);
+      /* the far end wall, glowing with the furnace or doors */
+      var fa = fz(pl, -300, -200, 14), fb = fz(pl, 1700, 470, 14);
+      c.fillStyle = mix(P.key, P.mid2, 0.55); c.fillRect(fa[0], fa[1], fb[0] - fa[0], fb[1] - fa[1]);
+      ellGlow(c, VP[0], VP[1] + 20, 220, 90, [0, rgba(P.key, 0.45), 1, rgba(P.key, 0)]);
+      /* floor */
+      var fl1 = fz(pl, -600, 470, 1), fl2 = fz(pl, -600, 470, 14), fr1 = fz(pl, 2000, 470, 1), fr2 = fz(pl, 2000, 470, 14);
+      c.fillStyle = vgrad(c, fl2[1], YB, [0, mix('#4a4a44', P.near, 0.55), 1, mix('#2a2a26', P.near, 0.5)]);
+      c.beginPath(); c.moveTo(fl1[0], YB + 80); c.lineTo(fl2[0], fl2[1]); c.lineTo(fr2[0], fr2[1]); c.lineTo(fr1[0], YB + 80); c.closePath(); c.fill();
+      c.strokeStyle = rgba('#d8c060', 0.25); c.lineWidth = 2;
+      var s1 = fz(pl, 250, 470, 1), s2 = fz(pl, 250, 470, 14), s3 = fz(pl, 1150, 470, 1), s4 = fz(pl, 1150, 470, 14);
+      c.beginPath(); c.moveTo(s1[0], s1[1]); c.lineTo(s2[0], s2[1]); c.moveTo(s3[0], s3[1]); c.lineTo(s4[0], s4[1]); c.stroke();
+      /* side walls with windows */
+      for (z = 1; z < 14; z *= 1.22) {
+        var wl = fz(pl, -600, 380, z), wr = fz(pl, 2000, 380, z), wt = fz(pl, -600, 120, z), wtr = fz(pl, 2000, 120, z), ww = 60 / z;
+        c.fillStyle = rgba(glass, 0.16 * (1 - z / 16)); c.fillRect(wt[0] + 4 / z, wt[1], ww, wl[1] - wt[1]); c.fillRect(wtr[0] - ww - 4 / z, wtr[1], ww, wr[1] - wtr[1]);
+      }
+      /* sawtooth roof: glazed north lights between steel trusses */
+      for (z = 1; z < 14; z *= 1.16) {
+        var z2 = z * 1.16, a1 = fz(pl, -600, -40, z), a2 = fz(pl, 2000, -40, z), b1 = fz(pl, -600, -140, z2), b2 = fz(pl, 2000, -140, z2), c1 = fz(pl, -600, -40, z2), c2 = fz(pl, 2000, -40, z2);
+        var fog = clamp(z / 14, 0, 1);
+        c.fillStyle = mix(glass, P.near, 0.35 + fog * 0.5);
+        c.beginPath(); c.moveTo(a1[0], a1[1]); c.lineTo(a2[0], a2[1]); c.lineTo(b2[0], b2[1]); c.lineTo(b1[0], b1[1]); c.closePath(); c.fill();
+        c.fillStyle = mix(steel, P.near, fog * 0.4);
+        c.beginPath(); c.moveTo(b1[0], b1[1]); c.lineTo(b2[0], b2[1]); c.lineTo(c2[0], c2[1]); c.lineTo(c1[0], c1[1]); c.closePath(); c.fill();
+        /* truss web */
+        c.strokeStyle = mix(steel, '#000', 0.3); c.lineWidth = Math.max(0.6, 3 / z);
+        var t1 = fz(pl, -600, -40, z), t2 = fz(pl, 2000, -40, z);
+        c.beginPath(); c.moveTo(t1[0], t1[1]); c.lineTo(t2[0], t2[1]); c.stroke();
+        c.lineWidth = Math.max(0.4, 1.6 / z); c.beginPath();
+        for (i = 0; i < 12; i++) { var q1 = fz(pl, -600 + i * 217, -40, z), q2 = fz(pl, -600 + (i + 0.5) * 217, -100, z), q3 = fz(pl, -600 + (i + 1) * 217, -40, z); c.moveTo(q1[0], q1[1]); c.lineTo(q2[0], q2[1]); c.lineTo(q3[0], q3[1]); }
+        c.stroke();
+      }
+      /* columns */
+      for (z = 1.3; z < 14; z *= 1.45) {
+        for (i = -1; i <= 1; i += 2) {
+          var cb = fz(pl, 640 + i * 760, 470, z), ct = fz(pl, 640 + i * 760, -40, z);
+          c.fillStyle = mix(steel, P.near, clamp(z / 16, 0, 0.8)); c.fillRect(cb[0] - 9 / z, ct[1], 18 / z, cb[1] - ct[1]);
+          c.fillStyle = rgba(P.key, 0.2 * (1 - z / 16)); c.fillRect(cb[0] - 9 / z, ct[1], 3 / z, cb[1] - ct[1]);
+        }
+      }
+    }, 0.7);
+  }
+
+  SC.factory = function (g, t, p, env) {
+    p = p || {};
+    var pl = factoryPlan(p, env), P = pl.P, cam = camOf(g), tm = timeOf(env), tq = stepT(env), dur = durOf(env), i, z;
+    var LLib = libLight(env, 'fac', P, { x: 0.3, y: -0.9, k: 0.55, key: P.key, back: P.rim, bk: 0.5 });
+    var aL = { lx: 0.3, ly: -0.9, key: mix(P.key, P.mid2, 0.35), dark: P.near, amb: P.mid, rim: lt(P.rim, 0.1), id: 'fac' };
+    pf(g, null);
+    if (pl.kind === 'ships') return shipyard(g, t, p, env, pl, cam, LLib, aL, tm, tq, dur);
+    g.save(); plx(g, cam, 0.4); put(g, factoryHall(g, env, pl), XL, YT); g.restore();
+    /* shafts of cool light down through the north lights, dust in them */
+    g.save(); plx(g, cam, 0.45);
+    for (i = 0; i < 4; i++) {
+      z = 1.4 + i * 1.3;
+      var top = fz(pl, 200 + i * 260, -90, z), bot = fz(pl, 380 + i * 260, 470, z * 0.8), w0 = 80 / z, w1 = 240 / z;
+      var gr = g.createLinearGradient(top[0], top[1], bot[0], bot[1]);
+      gr.addColorStop(0, rgba(P.rim, 0.2)); gr.addColorStop(1, rgba(P.rim, 0));
+      g.fillStyle = gr; g.save(); g.globalCompositeOperation = 'lighter';
+      g.beginPath(); g.moveTo(top[0] - w0, top[1]); g.lineTo(top[0] + w0, top[1]); g.lineTo(bot[0] + w1, bot[1]); g.lineTo(bot[0] - w1, bot[1]); g.closePath(); g.fill();
+      g.restore();
+    }
+    dust(g, 640, 250, 1000, 400, { t: tm, n: 50, col: P.rim, a: 0.3 });
+    /* hanging lamps with their pools */
+    var gs = glowSprite(g, env, P.key);
+    for (z = 1.2; z < 10; z *= 1.5) {
+      for (i = -1; i <= 1; i += 2) {
+        var lp = fz(pl, 640 + i * 380, 60, z), fp = fz(pl, 640 + i * 380, 470, z);
+        g.strokeStyle = rgba('#000000', 0.5); g.lineWidth = 1; g.beginPath(); g.moveTo(lp[0], fz(pl, 0, -40, z)[1]); g.lineTo(lp[0], lp[1]); g.stroke();
+        g.save(); g.globalCompositeOperation = 'lighter'; glow(g, gs, lp[0], lp[1], 110 / z + 10, 0.45); glow(g, gs, fp[0], fp[1], 180 / z, 0.18); g.restore();
+        g.fillStyle = mix('#2a2e34', P.near, 0.2); g.beginPath(); g.moveTo(lp[0] - 14 / z, lp[1]); g.lineTo(lp[0] + 14 / z, lp[1]); g.lineTo(lp[0] + 5 / z, lp[1] - 8 / z); g.lineTo(lp[0] - 5 / z, lp[1] - 8 / z); g.closePath(); g.fill();
+      }
+    }
+    /* the travelling gantry crane */
+    var gz = 2.2 + Math.sin(tm * 0.25) * 0.3, g1 = fz(pl, -600, -20, gz), g2 = fz(pl, 2000, -20, gz);
+    g.fillStyle = mix('#3a3a30', P.near, 0.2); g.fillRect(g1[0], g1[1] - 10 / gz, g2[0] - g1[0], 22 / gz);
+    g.fillStyle = rgba('#d8b040', 0.35); g.fillRect(g1[0], g1[1] - 10 / gz, g2[0] - g1[0], 3 / gz);
+    var hx = fz(pl, 640 + Math.sin(tm * 0.3) * 300, -20, gz), hb = fz(pl, 640 + Math.sin(tm * 0.3) * 300, 200, gz);
+    g.strokeStyle = rgba('#000000', 0.6); g.lineWidth = 1.5; g.beginPath(); g.moveTo(hx[0], hx[1]); g.lineTo(hb[0], hb[1]); g.stroke();
+    g.fillStyle = mix('#3a3a30', P.near, 0.2); g.fillRect(hb[0] - 6, hb[1], 12, 10);
+    g.restore();
+    pf(g, 'hall');
+    /* the product line, far to near */
+    g.save(); plx(g, cam, 0.7);
+    var sparks = [];
+    if (pl.line) {
+      var zs = [10, 8, 6.2, 4.8, 3.6, 2.7], k;
+      for (k = 0; k < zs.length; k++) {
+        z = zs[k];
+        var side = k % 2 ? 1 : -1, base = fz(pl, 700 + side * (pl.kind === 'planes' ? 700 : 560), 470, z), sc = 1 / z;
+        if (pl.kind === 'planes') {
+          aero(g, env, base[0], base[1] - 140 * sc, 1000 * sc, { kind: pl.sd % 2 ? 'b17' : 'b29', yaw: side > 0 ? -1.05 : PI + 1.05, pitch: 0.03, roll: 0, light: aL, t: 0 });
+          fig(g, base[0] - side * 230 * sc, base[1], 180 * sc, { nation: 'civ', dress: pl.women ? 'woman' : 'worker', hat: pl.women ? 'scarf' : 'cap', pose: 'stand', face: -side, t: tq, light: LLib, seed: pl.sd + k });
+          sparks.push([base[0] - side * 120 * sc, base[1] - 150 * sc, sc]);
+        } else if (pl.kind === 'tanks') {
+          vehicle(g, base[0], base[1], 560 * sc, { kind: pl.sd % 2 ? 't34' : 'sherman', face: side > 0 ? -1 : 1, light: LLib, t: 0, move: false });
+          fig(g, base[0] - side * 330 * sc, base[1], 180 * sc, { nation: 'civ', dress: pl.women ? 'woman' : 'worker', hat: pl.women ? 'scarf' : 'cap', pose: k % 3 ? 'stand' : 'lean', face: -side, t: tq, light: LLib, seed: pl.sd + k });
+          sparks.push([base[0] + side * 40 * sc, base[1] - 120 * sc, sc]);
+        } else {
+          /* shells: a long bench of shells, inspectors in headscarves */
+          var b1 = fz(pl, 640 + side * 330 - 160, 400, z), b2 = fz(pl, 640 + side * 330 + 160, 400, z);
+          g.fillStyle = mix('#4a3a2a', P.near, 0.3); g.fillRect(b1[0], b1[1], b2[0] - b1[0], 14 * sc);
+          for (i = 0; i < 12; i++) {
+            var sx = b1[0] + (i + 0.5) * (b2[0] - b1[0]) / 12, sw = 11 * sc, sh = 46 * sc;
+            g.fillStyle = mix('#b08a4a', P.key, 0.2); g.fillRect(sx - sw / 2, b1[1] - sh, sw, sh);
+            g.beginPath(); g.moveTo(sx - sw / 2, b1[1] - sh); g.quadraticCurveTo(sx, b1[1] - sh - 26 * sc, sx + sw / 2, b1[1] - sh); g.fill();
+            g.fillStyle = rgba('#fff0c0', 0.5); g.fillRect(sx - sw / 2 + 1, b1[1] - sh, sw * 0.25, sh);
+          }
+          fig(g, (b1[0] + b2[0]) / 2, base[1], 175 * sc, { nation: 'civ', dress: 'woman', hat: 'scarf', pose: 'lean', face: -side, t: tq, light: LLib, seed: pl.sd + k });
+        }
+      }
+    }
+    g.restore();
+    pf(g, 'line');
+    /* welding arcs and their sparks, on twos */
+    if (pl.sparks && sparks.length) factorySparks(g, env, pl, cam, sparks, tq);
+    /* the foreman (speaks) and workers near the camera */
+    g.save(); plx(g, cam, 1.25);
+    fig(g, pl.dir > 0 ? 1080 : 200, 600, 340, { nation: 'civ', dress: 'suit', hat: 'fedora', pose: env.speaking ? 'speak' : 'stand', talk: !!env.speaking, face: pl.dir > 0 ? -1 : 1, t: tq, light: LLib, seed: pl.sd + 40 });
+    fig(g, pl.dir > 0 ? 250 : 1030, 610, 320, { nation: 'civ', dress: pl.women ? 'woman' : 'worker', hat: pl.women ? 'scarf' : 'cap', pose: 'stand', face: pl.dir > 0 ? 1 : -1, t: tq, light: LLib, seed: pl.sd + 41 });
+    g.restore();
+    pf(g, 'fg');
+  };
+  SC.factory.mood = function () { return 'night'; };
+
+  function factorySparks(g, env, pl, cam, pts, tq) {
+    var i, k, gs = glowSprite(g, env, '#cfe8ff'), fr = Math.floor(tq * 12);
+    g.save(); plx(g, cam, 0.72); g.globalCompositeOperation = 'lighter';
+    for (i = 0; i < pts.length; i++) {
+      var on = h2(i, Math.floor(fr / 3)) < 0.7;
+      if (!on) continue;
+      var x = pts[i][0], y = pts[i][1], s = pts[i][2] * 3;
+      glow(g, gs, x, y, 60 * s + 20, 0.6 + 0.4 * h2(i, fr));
+      spark(g, x, y, 8 * s + 4, '#ffffff', 0.9);
+      for (k = 0; k < 10; k++) {
+        var a = -PI / 2 + (h2(k, fr + i) - 0.5) * 2.4, sp = 20 + h2(k * 3, fr) * 60, age = h2(k + 7, fr);
+        var ex = x + Math.cos(a) * sp * s * age, ey = y + Math.sin(a) * sp * s * age + 40 * s * age * age;
+        g.strokeStyle = rgba('#ffb347', 0.8 * (1 - age)); g.lineWidth = 1.2;
+        g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex - Math.cos(a) * 5 * s, ey - Math.sin(a) * 5 * s - 3 * s); g.stroke();
+      }
+    }
+    g.restore();
+  }
+
+  /* the shipyard at night: a hull on the slipway under cranes, arc light */
+  function shipyard(g, t, p, env, pl, cam, LLib, aL, tm, tq, dur) {
+    var P = pl.P, C = store(env), i;
+    if (!C.faSky) {
+      C.faSky = skyLayer(g, env, P, { hor: 380, seed: pl.sd, stars: 0.6, glows: [{ x: 640, y: 380, rx: 900, ry: 200, c: P.glow, a: 0.35 }], key: 'fa' });
+    }
+    g.save(); plx(g, cam, 0.03); drawSkyLayer(g, C.faSky); g.restore();
+    /* cranes against the sky */
+    g.save(); plx(g, cam, 0.3);
+    for (i = 0; i < 4; i++) {
+      var cx = 120 + i * 330, ch = 300 + (i % 2) * 40, arm = (i % 2 ? -1 : 1) * (180 + i * 10);
+      g.strokeStyle = mix(P.near, P.mid2, 0.3); g.lineWidth = 6;
+      g.beginPath(); g.moveTo(cx, 440); g.lineTo(cx, 440 - ch); g.lineTo(cx + arm, 440 - ch + 20); g.moveTo(cx, 440 - ch - 30); g.lineTo(cx + arm, 440 - ch + 20); g.moveTo(cx, 440 - ch - 30); g.lineTo(cx - arm * 0.3, 440 - ch + 10); g.stroke();
+      g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx + arm * 0.8, 440 - ch + 18); g.lineTo(cx + arm * 0.8, 440 - ch + 120 + Math.sin(tm * 0.4 + i) * 20); g.stroke();
+      g.strokeStyle = rgba(P.rim, 0.4); g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - 3, 440); g.lineTo(cx - 3, 440 - ch); g.stroke();
+    }
+    g.restore();
+    /* the hull on its slipway, with scaffolding */
+    g.save(); plx(g, cam, 0.6);
+    ship(g, 640, 450, 820, { kind: 'liberty', face: -pl.dir, light: LLib, t: tq, wake: 0, lights: 0.2 });
+    g.strokeStyle = rgba(mix('#6a5a3a', P.near, 0.3), 0.8); g.lineWidth = 2;
+    g.beginPath();
+    for (i = 0; i < 16; i++) { var sx = 260 + i * 50; g.moveTo(sx, 470); g.lineTo(sx, 360); }
+    for (i = 0; i < 4; i++) { g.moveTo(250, 460 - i * 30); g.lineTo(1030, 460 - i * 30); }
+    g.stroke();
+    g.fillStyle = mix('#3a3834', P.near, 0.3); g.fillRect(XL, 470, FW, YB - 470);
+    g.restore();
+    var sparks = [];
+    for (i = 0; i < 5; i++) sparks.push([320 + i * 150, 400 - (i % 2) * 40, 0.5]);
+    if (pl.sparks) factorySparks(g, env, pl, cam, sparks, tq);
+    g.save(); plx(g, cam, 1.25);
+    fig(g, pl.dir > 0 ? 1080 : 200, 600, 340, { nation: 'civ', dress: 'suit', hat: 'fedora', pose: env.speaking ? 'speak' : 'stand', talk: !!env.speaking, face: pl.dir > 0 ? -1 : 1, t: tq, light: LLib, seed: pl.sd + 40 });
+    fig(g, pl.dir > 0 ? 260 : 1020, 610, 320, { nation: 'civ', dress: pl.women ? 'woman' : 'worker', hat: pl.women ? 'scarf' : 'cap', pose: 'stand', face: pl.dir > 0 ? 1 : -1, t: tq, light: LLib, seed: pl.sd + 41 });
+    g.restore();
+  }
   /* TEMP test scene */
   SC.zz_sky = function (g, t, p, env) {
     var P = scheme(p, env, 'night'), cam = camOf(g), hor = 380;

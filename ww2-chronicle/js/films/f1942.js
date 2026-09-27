@@ -301,7 +301,7 @@ F["1942-05"] = { shots: [
     p: { skyMode: "night", kind: "bomber", bombers: 7, flak: true, cityBelow: true },
     cap: { en: "COLOGNE · 30–31 MAY 1942", tr: "KÖLN · 30–31 MAYIS 1942" },
     sub: [
-      [0.04, { en: "Night of 30–31 May. Arthur Harris sends 1,047 bombers against Cologne, the first ‘thousand raid’.",
+      [0.04, { en: "Night of 30–31 May. Arthur Harris sends 1,047 bombers against Cologne, the first “thousand raid”.",
                tr: "30–31 Mayıs gecesi. Arthur Harris, Köln’e 1.047 bombardıman uçağı gönderiyor; ilk “bin uçak” akını." }],
       [0.5, { en: "Some 470–490 people are killed and about 45,000 lose their homes.",
               tr: "Yaklaşık 470–490 kişi ölüyor, 45.000 kadar kişi evsiz kalıyor." }]
@@ -398,7 +398,7 @@ F["1942-07"] = { shots: [
     ] },
 
   { s: "march", d: 12, trans: "wipe",
-    p: { n: 12, mood: "weary", dir: -1 },
+    p: { n: 12, mood: "weary", dir: -1, nation: "su" },
     cap: { en: "THE DON STEPPE · 28 JULY 1942", tr: "DON BOZKIRI · 28 TEMMUZ 1942" },
     sub: [
       [0.04, { en: "Rostov has fallen and the Germans race for the Don. Stalin signs Order No. 227.",
@@ -693,7 +693,7 @@ F["1942-12"] = { shots: [
     ] },
 
   { s: "winter", d: 11, trans: "cut",
-    p: { n: 6, rifles: true, blizzard: true, dir: -1, fires: 1 },
+    p: { n: 6, rifles: true, blizzard: true, dir: -1, fires: 1, nation: "de" },
     cap: { en: "THE STALINGRAD POCKET · CHRISTMAS 1942", tr: "STALİNGRAD ÇEMBERİ · NOEL 1942" },
     sub: [
       [0.04, { en: "In the pocket, rations shrink week by week. The airlift brings a fraction of what is needed.",

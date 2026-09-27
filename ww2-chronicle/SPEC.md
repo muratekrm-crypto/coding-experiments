@@ -407,7 +407,7 @@ y = 0.5 − (lat − lat0) / span
 | `north` | 22, 64 | 14 | Scandinavia, Finland, Arctic convoys |
 | `pacific` | 157, 12 | 52 | the Pacific war, Singapore to Hawaii |
 | `japan` | 134, 32 | 15 | Japan, Okinawa, Iwo Jima, Korea, China coast |
-| `asia` | 104, 28 | 28 | China–Burma–India, Manchuria |
+| `asia` | 106, 31 | 32 | China–Burma–India, Manchuria, Korea (≈15–47°N, 62–150°E) |
 
 ### 8.2 `window.WW2GEO`
 

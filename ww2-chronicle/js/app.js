@@ -154,7 +154,7 @@
     findKicker: ['Search every event', 'Bütün olaylarda ara'],
     findLabel: ['Search the events', 'Olaylarda ara'],
     findPh: ['A name, a place, a word…', 'Bir ad, bir yer, bir sözcük…'],
-    findFilter: ['Filter by ribbon', 'Kurdeleye göre süz'],
+    findFilter: ['Filter by ribbon', 'Kurdeleye göre filtrele'],
     findClear: ['Clear', 'Temizle'],
     findLegend: ['The medals behind the ribbons', 'Kurdelelerin ardındaki madalyalar'],
     findLegendIntro: ['Each theatre wears the ribbon of a campaign medal of the war. Most are British and Commonwealth stars; the Eastern Front wears the Soviet victory medal’s ribbon of St George.',
@@ -678,7 +678,7 @@
     if (first) {
       var mname = monthYear(first.m, first.y);
       screen = '<figure class="pros-screen">' +
-        '<a class="screen screen--hero" href="#m-' + first.key + '" aria-label="' + esc(fmt(t('beginWith'), { m: mname })) + '">' +
+        '<a class="screen screen--hero" href="#m-' + first.key + '" tabindex="-1" aria-hidden="true">' +
         '<span class="screen-ph" aria-hidden="true"><span class="ph-reel">' + esc(fmt(t('reel'), { n: first.no })) + '</span>' +
         '<span class="ph-title">' + esc(mname) + '</span><span class="ph-note">' + esc(t('phNote')) + '</span></span>' +
         '<canvas class="screen-cv" data-poster="' + first.key + '" width="470" height="200" aria-hidden="true"></canvas>' +
@@ -1531,10 +1531,10 @@
     var list = appEl.querySelectorAll('canvas[data-poster]');
     if (!list.length) return;
     if ('IntersectionObserver' in window) {
-      posterIO = new IntersectionObserver(function (entries) {
+      posterIO = new IntersectionObserver(function (entries, obs) {
         for (var i = 0; i < entries.length; i++) {
           if (entries[i].isIntersecting) {
-            posterIO.unobserve(entries[i].target);
+            obs.unobserve(entries[i].target);
             queuePoster(entries[i].target);
           }
         }
