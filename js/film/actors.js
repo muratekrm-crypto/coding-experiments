@@ -688,45 +688,75 @@
     return ft;
   };
   VEH.horse = function (g, v, t, S) {
-    var sp = Math.abs(v._speed || 0), ph = (v._dist || 0) / 42 + (v.seed || 0), gal = sp > 0.05;
-    g.beginPath(); g.ellipse(0, -96, 64, 24, 0, 0, TAU); g.fill();
-    A.poly(g, [34, -108, 70, -168, 88, -160, 54, -92]);
-    A.poly(g, [70, -168, 104, -150, 98, -140, 74, -150]);
-    A.poly(g, [82, -172, 88, -184, 92, -170]);
-    A.poly(g, [-60, -104, -84, -70, -78, -36, -70, -40, -74, -72, -54, -96]);
-    var legs = [[-44, 0], [-24, 1.2], [26, 2.4], [46, 3.6]];
+    var sp = Math.abs(v._speed || 0), ph = (v._dist || 0) / 42 + (v.seed || 0), gal = sp > 0.05, bob = gal ? Math.sin(ph * 2) * 3 : 0;
+    g.save(); g.translate(0, bob);
+    /* barrel, chest and quarters */
+    g.beginPath(); g.moveTo(62, -122);
+    g.bezierCurveTo(40, -134, -30, -132, -54, -124); g.bezierCurveTo(-72, -118, -74, -96, -62, -88);
+    g.bezierCurveTo(-30, -80, 20, -78, 50, -86); g.bezierCurveTo(66, -92, 72, -110, 62, -122); g.closePath(); g.fill();
+    /* arched neck and head */
+    g.beginPath(); g.moveTo(30, -126); g.bezierCurveTo(46, -150, 62, -176, 80, -184);
+    g.lineTo(90, -178); g.bezierCurveTo(100, -168, 110, -154, 114, -144); g.bezierCurveTo(114, -138, 106, -136, 100, -140);
+    g.bezierCurveTo(92, -146, 86, -150, 80, -150); g.bezierCurveTo(74, -140, 70, -120, 64, -104); g.closePath(); g.fill();
+    A.poly(g, [80, -182, 82, -196, 88, -184]); A.poly(g, [86, -180, 91, -192, 93, -178]);
+    /* mane and tail */
+    g.lineWidth = 4; g.beginPath(); g.moveTo(34, -130); for (var m = 0; m <= 8; m++) g.lineTo(34 + m * 5.5 - (m % 2) * 7, -132 - m * 6.2 - (m % 2) * 4); g.stroke();
+    g.lineWidth = 6; g.beginPath(); g.moveTo(-64, -114); g.bezierCurveTo(-92, -110, -90 - (gal ? 20 : 0), -78, -84 - (gal ? 26 : 0), -52 + (gal ? 12 : 0)); g.stroke();
+    g.restore();
+    var legs = [[-46, 0], [-30, 1.2], [36, 2.4], [52, 3.6]];
     g.lineCap = "round";
-    legs.forEach(function (l) {
-      var a = gal ? 0.55 * Math.sin(ph + l[1]) : 0.03;
-      var kx = l[0] + Math.sin(a) * 40, ky = -88 + Math.cos(a) * 40;
-      g.lineWidth = 10; g.beginPath(); g.moveTo(l[0], -92); g.lineTo(kx, ky); g.stroke();
-      var b = a + (gal ? -0.6 * Math.max(0, Math.sin(ph + l[1] + 1)) : 0);
-      g.lineWidth = 7; g.beginPath(); g.moveTo(kx, ky); g.lineTo(kx + Math.sin(b) * 44, ky + Math.cos(b) * 44); g.stroke();
+    legs.forEach(function (l, i) {
+      var a = gal ? 0.55 * Math.sin(ph + l[1]) : (i % 2 ? 0.06 : -0.04);
+      var kx = l[0] + Math.sin(a) * 38, ky = -90 + Math.cos(a) * 38;
+      g.lineWidth = 12; g.beginPath(); g.moveTo(l[0], -98); g.lineTo(kx, ky); g.stroke();
+      var b = a + (gal ? -0.7 * Math.max(0, Math.sin(ph + l[1] + 1)) : 0);
+      var fx = kx + Math.sin(b) * 46, fy = ky + Math.cos(b) * 46;
+      g.lineWidth = 7; g.beginPath(); g.moveTo(kx, ky); g.lineTo(fx, fy); g.stroke();
+      A.poly(g, [fx - 6, fy - 4, fx + 8, fy - 4, fx + 9, fy + 2, fx - 6, fy + 2]);
     });
     if (v.rider !== false) {
-      A.poly(g, [-10, -118, -6, -166, 14, -166, 18, -118]);
-      g.beginPath(); g.arc(4, -178, 10.5, 0, TAU); g.fill();
-      g.save(); g.translate(4, -178); hat(g, v.hat || "slouch"); g.restore();
-      g.lineWidth = 7; g.beginPath(); g.moveTo(10, -160); g.lineTo(44, gal ? -150 : -128); g.stroke();
-      g.lineWidth = 9; g.beginPath(); g.moveTo(0, -120); g.lineTo(18, -86); g.lineTo(12, -64); g.stroke();
-      if (v.weapon !== false) { g.lineWidth = 3; g.beginPath(); g.moveTo(40, -150); g.lineTo(gal ? 120 : 60, gal ? -164 : -214); g.stroke(); }
+      g.save(); g.translate(0, bob);
+      A.poly(g, [-14, -126, -8, -172, 14, -172, 20, -126]);
+      g.beginPath(); g.arc(4, -184, 10.5, 0, TAU); g.fill();
+      g.save(); g.translate(4, -184); hat(g, v.hat || "slouch"); g.restore();
+      g.lineWidth = 7; g.beginPath(); g.moveTo(10, -166); g.lineTo(46, gal ? -156 : -134); g.stroke();
+      g.lineWidth = 10; g.beginPath(); g.moveTo(0, -126); g.lineTo(20, -98); g.lineTo(14, -72); g.stroke();
+      if (v.weapon !== false) { g.lineWidth = 3; g.beginPath(); g.moveTo(42, -156); g.lineTo(gal ? 124 : 62, gal ? -170 : -220); g.stroke(); }
+      g.restore();
     }
   };
   VEH.camel = function (g, v, t, S) {
-    var sp = Math.abs(v._speed || 0), ph = (v._dist || 0) / 48 + (v.seed || 0), mv = sp > 0.02;
-    g.beginPath(); g.ellipse(0, -118, 56, 24, 0, 0, TAU); g.fill();
-    A.poly(g, [-22, -136, 0, -168, 22, -134]);
-    A.poly(g, [40, -126, 62, -160, 58, -200, 72, -198, 78, -154, 56, -114]);
-    A.poly(g, [58, -204, 90, -196, 86, -184, 60, -190]);
-    [[-40, 0], [-18, 1.5], [20, 3], [42, 4.5]].forEach(function (l) {
-      var a = mv ? 0.35 * Math.sin(ph + l[1]) : 0.02;
-      g.lineWidth = 8; g.lineCap = "round"; g.beginPath(); g.moveTo(l[0], -112); g.lineTo(l[0] + Math.sin(a) * 110, -112 + Math.cos(a) * 110); g.stroke();
+    var sp = Math.abs(v._speed || 0), ph = (v._dist || 0) / 50 + (v.seed || 0), mv = sp > 0.02, sway = mv ? Math.sin(ph * 2) * 2.5 : 0;
+    g.save(); g.translate(0, sway);
+    /* body with the hump */
+    g.beginPath(); g.moveTo(-66, -112);
+    g.bezierCurveTo(-60, -140, -36, -186, -6, -186); g.bezierCurveTo(22, -186, 34, -150, 46, -136);
+    g.bezierCurveTo(58, -130, 62, -114, 54, -104); g.bezierCurveTo(20, -92, -30, -90, -58, -98); g.closePath(); g.fill();
+    /* long S-curved neck and head */
+    g.beginPath(); g.moveTo(40, -132); g.bezierCurveTo(70, -124, 82, -120, 90, -150);
+    g.bezierCurveTo(94, -168, 100, -182, 112, -186); g.bezierCurveTo(126, -186, 136, -178, 140, -170);
+    g.bezierCurveTo(138, -164, 128, -164, 122, -166); g.bezierCurveTo(112, -160, 108, -150, 104, -136);
+    g.bezierCurveTo(96, -110, 76, -100, 52, -104); g.closePath(); g.fill();
+    A.poly(g, [110, -186, 112, -196, 116, -186]);
+    g.lineWidth = 5; g.beginPath(); g.moveTo(-64, -110); g.quadraticCurveTo(-76, -100, -72, -76); g.stroke();
+    g.restore();
+    [[-50, 0], [-34, 1.6], [30, 3.1], [44, 4.6]].forEach(function (l) {
+      var a = mv ? 0.34 * Math.sin(ph + l[1]) : 0.02;
+      var kx = l[0] + Math.sin(a) * 52, ky = -100 + Math.cos(a) * 52;
+      g.lineWidth = 11; g.lineCap = "round"; g.beginPath(); g.moveTo(l[0], -104); g.lineTo(kx, ky); g.stroke();
+      var b = a - (mv ? 0.3 * Math.max(0, Math.sin(ph + l[1] + 1)) : 0), fx = kx + Math.sin(b) * 50, fy = ky + Math.cos(b) * 50;
+      g.lineWidth = 7; g.beginPath(); g.moveTo(kx, ky); g.lineTo(fx, fy); g.stroke();
+      g.beginPath(); g.ellipse(fx + 3, fy - 1, 9, 4, 0, 0, TAU); g.fill();
     });
     if (v.rider !== false) {
-      A.poly(g, [-10, -160, -6, -206, 12, -206, 16, -160]);
-      g.beginPath(); g.arc(3, -218, 10, 0, TAU); g.fill();
-      g.save(); g.translate(3, -218); hat(g, "keffiyeh"); g.restore();
-      g.lineWidth = 3; g.beginPath(); g.moveTo(-6, -200); g.lineTo(-34, -262); g.stroke();
+      g.save(); g.translate(0, sway);
+      A.poly(g, [-30, -180, 20, -176, 16, -164, -26, -166]);
+      A.poly(g, [-12, -178, -8, -226, 12, -226, 16, -178]);
+      g.beginPath(); g.arc(3, -238, 10, 0, TAU); g.fill();
+      g.save(); g.translate(3, -238); hat(g, v.hat || "keffiyeh"); g.restore();
+      g.lineWidth = 8; g.beginPath(); g.moveTo(-2, -180); g.lineTo(20, -156); g.lineTo(14, -128); g.stroke();
+      g.lineWidth = 3; g.beginPath(); g.moveTo(-6, -220); g.lineTo(-34, -282); g.stroke();
+      g.restore();
     }
   };
   VEH.cart = function (g, v, t, S) {

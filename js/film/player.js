@@ -459,12 +459,14 @@
     return segs.length - 1;
   };
   /* Draw the film at time t. Returns the segment. */
+  var REDUCE = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   Renderer.prototype.frame = function (film, t, opts) {
     opts = opts || {};
+    if (REDUCE) opts.calm = true;
     var C = compile(film), g = this.g, scale = this.scale, i = this.segAt(C, t), seg = C.segs[i], u = GW.clamp((t - seg.t0) / (seg.t1 - seg.t0), 0, 1);
     var P = A.mood("night"), flash = 0, flare = 0, fade = 0, iris = null, weave = [0, 0];
     var fr = Math.floor(t / 83.333);
-    if (!opts.still) weave = [(hr(fr * 1.3) - 0.5) * 1.6, (hr(fr * 2.1) - 0.5) * 1.2];
+    if (!opts.still && !REDUCE) weave = [(hr(fr * 1.3) - 0.5) * 1.6, (hr(fr * 2.1) - 0.5) * 1.2];
     if (seg.kind === "shot") {
       var sh = this.shotFor(seg);
       if (!sh.ready) sh.build(0);
@@ -485,7 +487,7 @@
       else drawEndCard(g, scale, film, u);
       P = A.mood("amber");
     }
-    if (!opts.raw) finish(g, scale, { P: P, t: t, flash: flash, flare: flare, fade: fade, iris: iris, strength: opts.still ? 0.4 : 1 });
+    if (!opts.raw) finish(g, scale, { P: P, t: t, flash: REDUCE ? flash * 0.4 : flash, flare: flare, fade: fade, iris: iris, strength: opts.still ? 0.4 : REDUCE ? 0.3 : 1 });
     return { seg: seg, index: i, C: C };
   };
   GW.Renderer = Renderer;
@@ -675,7 +677,7 @@
       }
       if (seg.sh.where && st < 9000) { wk = seg.topic + ":" + seg.shot + ":" + l; wtxt = GW.upper(txt(seg.sh.where, l)); }
     }
-    if (key !== this.subKey) { this.subKey = key; this.sub.innerHTML = html ? "<p>" + html + "</p>" : ""; this.sub.classList.toggle("is-on", !!html); }
+    if (key !== this.subKey) { this.subKey = key; this.sub.setAttribute("lang", l); this.sub.innerHTML = html ? "<p>" + html + "</p>" : ""; this.sub.classList.toggle("is-on", !!html); }
     if (wk !== this.whereKey) { this.whereKey = wk; this.where.textContent = wtxt; this.where.classList.toggle("is-on", !!wtxt); }
   };
   Player.prototype.relang = function () {

@@ -513,94 +513,129 @@
     };
   };
 
-  /* Wardroom of a warship: riveted steel, portholes, a swinging lamp. */
+  /* Wardroom of a warship: steel deckhead and beams, wood panelling, portholes, a swinging lamp. */
   HALL.wardroom = function (o, S) {
-    var P = S.P, fl = 720, holes = [260, 620, 980, 1340];
+    var P = S.P, fl = 720, holes = [250, 560, 1040, 1350];
     return {
       light: o.light || [800, 250], ground: 842, sway: 0.006,
       layers: [
         { z: 0.8, paint: function (g) {
-          var steel = mix("#4b5550", P.mid, 0.5);
-          g.fillStyle = vgrad(g, -M, fl, c(mix(steel, P.ink, 0.5)), c(steel)); A.rect(g, -M, -M, W + 2 * M, fl + M);
-          for (var x = -M; x < W + M; x += 240) { g.fillStyle = c(P.ink, 0.35); A.rect(g, x, -M, 5, fl + M); for (var y = 140; y < fl; y += 34) { g.fillStyle = c(P.ink, 0.6); g.beginPath(); g.arc(x + 14, y, 2.4, 0, TAU); g.fill(); g.fillStyle = c(P.rim, 0.2); g.beginPath(); g.arc(x + 13, y - 1, 1, 0, TAU); g.fill(); } }
-          g.fillStyle = c(P.ink, 0.35); A.rect(g, -M, 420, W + 2 * M, 4);
-          /* pipes along the deckhead */
-          g.fillStyle = c(mix(P.ink, steel, 0.3)); A.rect(g, -M, 118, W + 2 * M, 22); A.rect(g, -M, 150, W + 2 * M, 12);
-          g.fillStyle = c(P.rim, 0.15); A.rect(g, -M, 120, W + 2 * M, 3);
+          var steel = mix("#8a8674", P.mid, 0.55), wood = mix("#5a3420", P.mid, 0.45);
+          g.fillStyle = vgrad(g, 150, 470, c(mix(steel, P.ink, 0.35)), c(steel)); A.rect(g, -M, -M, W + 2 * M, 480 + M);
+          /* deckhead beams and pipes */
+          g.fillStyle = c(mix(P.ink, steel, 0.25)); A.rect(g, -M, -M, W + 2 * M, 150 + M);
+          for (var bx = -M; bx < W + M; bx += 320) { g.fillStyle = c(mix(P.ink, steel, 0.4)); A.poly(g, [bx, 150, bx + 60, 150, bx + 40, 190, bx + 20, 190]); }
+          g.fillStyle = c(mix(steel, P.light, 0.12)); A.rect(g, -M, 128, W + 2 * M, 14); A.rect(g, -M, 160, W + 2 * M, 8);
+          g.fillStyle = c(P.rim, 0.2); A.rect(g, -M, 128, W + 2 * M, 2);
+          for (var x = -M; x < W + M; x += 44) { g.fillStyle = c(P.ink, 0.45); g.beginPath(); g.arc(x, 200, 2.2, 0, TAU); g.fill(); g.beginPath(); g.arc(x + 22, 460, 2.2, 0, TAU); g.fill(); }
+          /* wood panelling */
+          g.fillStyle = vgrad(g, 470, fl, c(mix(wood, P.light, 0.06)), c(mix(wood, P.ink, 0.35))); A.rect(g, -M, 470, W + 2 * M, fl - 470);
+          g.fillStyle = c(mix(wood, P.ink, 0.5)); A.rect(g, -M, 466, W + 2 * M, 10);
+          g.strokeStyle = c(P.rim, 0.14); g.lineWidth = 2; for (var px = -M + 30; px < W + M; px += 180) g.strokeRect(px, 500, 150, 190);
+          g.strokeStyle = c(P.ink, 0.4); g.lineWidth = 2; for (px = -M + 34; px < W + M; px += 180) g.strokeRect(px + 4, 504, 142, 182);
+          /* portholes onto the sea */
           holes.forEach(function (hx) {
-            g.fillStyle = c(P.ink); g.beginPath(); g.arc(hx, 330, 52, 0, TAU); g.fill();
-            g.save(); g.beginPath(); g.arc(hx, 330, 40, 0, TAU); g.clip();
-            g.fillStyle = vgrad(g, 290, 370, c(mix(P.sky[2], P.light, 0.3)), c(P.sky[1])); A.rect(g, hx - 45, 285, 90, 90);
+            g.fillStyle = c(mix(steel, P.ink, 0.6)); g.beginPath(); g.arc(hx, 320, 60, 0, TAU); g.fill();
+            g.fillStyle = c(mix(steel, P.light, 0.3)); g.beginPath(); g.arc(hx, 320, 52, 0, TAU); g.fill();
+            g.save(); g.beginPath(); g.arc(hx, 320, 44, 0, TAU); g.clip();
+            g.fillStyle = vgrad(g, 276, 364, c(mix(P.sky[2], P.light, 0.3)), c(P.sky[1])); A.rect(g, hx - 50, 270, 100, 100);
             g.restore();
-            g.fillStyle = c(P.rim, 0.25); g.beginPath(); g.arc(hx, 330, 46, -2.4, -1.2); g.lineTo(hx, 330); g.fill();
+            for (var r = 0; r < 8; r++) { var an = r * TAU / 8; g.fillStyle = c(P.ink, 0.6); g.beginPath(); g.arc(hx + Math.cos(an) * 56, 320 + Math.sin(an) * 56, 2.6, 0, TAU); g.fill(); }
           });
-          g.fillStyle = vgrad(g, fl, H + M, c(mix("#2e2a24", P.ink, 0.3)), c(P.ink)); A.rect(g, -M, fl, W + 2 * M, H + M - fl);
+          /* the King's portrait and a clock */
+          portrait(g, P, 740, 230, 120, 150, true);
+          clock(g, P, 1200, 262, 26, o.hour);
+          /* sideboard with decanters */
+          g.fillStyle = c(mix(wood, P.ink, 0.55)); A.rect(g, 1180, 560, 300, 160); A.rect(g, 1170, 548, 320, 14);
+          g.fillStyle = c(mix(P.ink, wood, 0.2)); [1210, 1250, 1300, 1420].forEach(function (dx, i) { A.poly(g, [dx - 10, 548, dx + 10, 548, dx + 6, 516 - (i % 2) * 8, dx + 3, 500 - (i % 2) * 8, dx - 3, 500 - (i % 2) * 8, dx - 6, 516 - (i % 2) * 8]); });
+          g.fillStyle = vgrad(g, fl, H + M, c(mix("#3a2418", P.ink, 0.35)), c(P.ink)); A.rect(g, -M, fl, W + 2 * M, H + M - fl);
+          g.fillStyle = c(mix("#5a1814", P.ink, 0.5), 0.8); A.poly(g, [220, 760, 1380, 760, 1520, H + M, 80, H + M]);
+          A.mottle(g, P.ink, 0.2, S.seed, 14, 260);
         } },
-        { z: 1.36, res: 0.5, blur: 6, paint: function (g) { if (o.occ !== "none") occluder(g, P, o.occ || "br", S.seed); } }
+        { z: 1.36, res: 0.5, blur: 6, paint: function (g) {
+          if (o.occ === "none") return;
+          g.fillStyle = c(P.ink); A.rect(g, -M, -M, 110 + M, H + 2 * M); A.rect(g, W - 90, -M, 90 + M, H + 2 * M);
+          g.fillStyle = c(mix(P.ink, "#8a8674", 0.25)); A.rect(g, 110, -M, 18, H + 2 * M); A.rect(g, W - 108, -M, 18, H + 2 * M);
+        } }
       ],
       dyn: [
         { z: 0.81, draw: function (g, t) {
           holes.forEach(function (hx, i) {
-            g.save(); g.beginPath(); g.arc(hx, 330, 40, 0, TAU); g.clip();
-            var hz = 336 + Math.sin(t * 0.0009 + i * 0.3) * 10;
-            g.fillStyle = c(P.sea[0]); A.rect(g, hx - 45, hz, 90, 60);
-            g.fillStyle = c(P.light, 0.3); A.rect(g, hx - 45, hz, 90, 2);
+            g.save(); g.beginPath(); g.arc(hx, 320, 44, 0, TAU); g.clip();
+            var hz = 328 + Math.sin(t * 0.0009 + i * 0.3) * 12;
+            g.fillStyle = c(P.sea[0]); A.rect(g, hx - 50, hz, 100, 70);
+            g.fillStyle = c(P.light, 0.35); A.rect(g, hx - 50, hz, 100, 2);
             g.restore();
           });
         } },
         { z: 0.9, draw: function (g, t) {
-          var sw = Math.sin(t * 0.0011) * 0.12, lx = 800 + Math.sin(sw) * 110, ly = 140 + Math.cos(sw) * 110;
-          g.strokeStyle = c(P.ink); g.lineWidth = 3; g.beginPath(); g.moveTo(800, 140); g.lineTo(lx, ly); g.stroke();
-          g.fillStyle = c(P.ink); g.beginPath(); g.ellipse(lx, ly + 10, 26, 14, sw, 0, TAU); g.fill();
-          A.glow(g, lx, ly + 18, 420, "#ffc98a", 0.26, "lighter"); A.glow(g, lx, ly + 20, 20, "#fff0cc", 0.9, "lighter");
-          S.lightAt = [lx, ly + 20];
+          var sw = Math.sin(t * 0.0011) * 0.12, lx = 800 + Math.sin(sw) * 130, ly = 190 + Math.cos(sw) * 130;
+          g.strokeStyle = c(P.ink); g.lineWidth = 3; g.beginPath(); g.moveTo(800, 190); g.lineTo(lx, ly); g.stroke();
+          g.fillStyle = c(P.ink); g.beginPath(); g.moveTo(lx - 34, ly + 20); g.quadraticCurveTo(lx, ly - 14, lx + 34, ly + 20); g.closePath(); g.fill();
+          A.glow(g, lx, ly + 26, 520, "#ffc98a", 0.3, "lighter"); A.glow(g, lx, ly + 24, 90, "#ffe2b0", 0.35, "lighter"); A.glow(g, lx, ly + 22, 16, "#fff0cc", 0.95, "lighter");
+          S.lightAt = [lx, ly + 24];
         } }
       ],
-      props: o.table === false ? [] : [{ k: "table", x: o.tableX || 800, w: 520, cloth: true, papers: 3, front: true }]
+      props: o.table === false ? [] : [{ k: "table", x: o.tableX || 780, w: 560, cloth: true, papers: 3, front: true }]
     };
   };
 
-  /* U-boat control room: hull ribs, pipes, gauges, periscope, red battle lamps. */
+  /* U-boat control room: curved pressure hull, pipes and valves, gauges, periscope, red battle lamps. */
   HALL.sub = function (o, S) {
-    var P = S.P, R = GW.rng(S.seed), gauges = [[300, 300, 30], [380, 250, 22], [1180, 280, 34], [1290, 330, 24], [1240, 420, 20]];
+    var P = S.P, gauges = [[250, 300, 34], [340, 250, 24], [330, 350, 20], [1180, 270, 36], [1290, 330, 26], [1230, 420, 20], [1120, 360, 18]];
     return {
       light: o.light || [800, 180], ground: 842, sway: 0.004,
       layers: [
         { z: 0.8, paint: function (g) {
-          var hull = mix("#3b3f38", P.mid, 0.4);
-          g.fillStyle = c(mix(hull, P.ink, 0.2)); A.rect(g, -M, -M, W + 2 * M, H + 2 * M);
-          /* curved hull ribs */
-          for (var k = 0; k < 9; k++) {
-            var x = 40 + k * 190;
-            g.strokeStyle = c(P.ink, 0.8); g.lineWidth = 16;
-            g.beginPath(); g.moveTo(x - 60, H + M); g.quadraticCurveTo(x - 20, 300, x + 40, -M); g.stroke();
-            g.strokeStyle = c(P.rim, 0.1); g.lineWidth = 2; g.beginPath(); g.moveTo(x - 52, H + M); g.quadraticCurveTo(x - 12, 300, x + 48, -M); g.stroke();
+          var hull = mix("#4a4c42", P.mid, 0.35);
+          var gr = g.createRadialGradient(800, 300, 80, 800, 360, 1000);
+          gr.addColorStop(0, c(mix(hull, P.light, 0.12))); gr.addColorStop(0.6, c(hull)); gr.addColorStop(1, c(mix(hull, P.ink, 0.7)));
+          g.fillStyle = gr; A.rect(g, -M, -M, W + 2 * M, H + 2 * M);
+          /* pressure-hull frames: curved ribs converging overhead */
+          for (var k = -1; k < 10; k++) {
+            var x = 40 + k * 180, bend = (x - 800) * 0.18;
+            g.strokeStyle = c(mix(P.ink, hull, 0.25)); g.lineWidth = 22;
+            g.beginPath(); g.moveTo(x - bend * 0.4, H + M); g.quadraticCurveTo(x + bend * 0.2, 360, x + bend, -M); g.stroke();
+            g.strokeStyle = c(P.rim, 0.12); g.lineWidth = 3;
+            g.beginPath(); g.moveTo(x - bend * 0.4 + 10, H + M); g.quadraticCurveTo(x + bend * 0.2 + 10, 360, x + bend + 10, -M); g.stroke();
           }
-          /* pipes */
-          [[110, 14], [150, 9], [176, 6]].forEach(function (pp) { g.fillStyle = c(mix(P.ink, hull, 0.3)); A.rect(g, -M, pp[0], W + 2 * M, pp[1]); g.fillStyle = c(P.rim, 0.14); A.rect(g, -M, pp[0], W + 2 * M, 2); });
-          for (var v = 0; v < 6; v++) { var vx0 = 120 + v * 260; g.fillStyle = c(P.ink); g.beginPath(); g.arc(vx0, 200, 16, 0, TAU); g.fill(); g.strokeStyle = c(P.rim, 0.2); g.lineWidth = 2; g.beginPath(); g.arc(vx0, 200, 12, 0, TAU); g.stroke(); }
-          gauges.forEach(function (q) {
-            g.fillStyle = c(P.ink); g.beginPath(); g.arc(q[0], q[1], q[2] + 6, 0, TAU); g.fill();
-            g.fillStyle = c(mix(P.light, P.far, 0.5)); g.beginPath(); g.arc(q[0], q[1], q[2], 0, TAU); g.fill();
+          /* pipe runs */
+          [[108, 16], [140, 10], [168, 7], [640, 12]].forEach(function (pp) { g.fillStyle = c(mix(P.ink, hull, 0.35)); A.rect(g, -M, pp[0], W + 2 * M, pp[1]); g.fillStyle = c(P.rim, 0.16); A.rect(g, -M, pp[0], W + 2 * M, 2); });
+          [[520, 12], [1060, 10], [140, 9], [1480, 12]].forEach(function (pp) { g.fillStyle = c(mix(P.ink, hull, 0.35)); A.rect(g, pp[0], 100, pp[1], 560); g.fillStyle = c(P.rim, 0.14); A.rect(g, pp[0], 100, 2, 560); });
+          /* valve wheels */
+          [[520, 470], [1066, 240], [146, 520], [1486, 470]].forEach(function (v) {
+            g.strokeStyle = c(P.ink); g.lineWidth = 6; g.beginPath(); g.arc(v[0] + 6, v[1], 26, 0, TAU); g.stroke();
+            g.lineWidth = 4; for (var s = 0; s < 4; s++) { var an = s * Math.PI / 4; g.beginPath(); g.moveTo(v[0] + 6 + Math.cos(an) * 26, v[1] + Math.sin(an) * 26); g.lineTo(v[0] + 6 - Math.cos(an) * 26, v[1] - Math.sin(an) * 26); g.stroke(); }
           });
-          /* periscope well */
-          g.fillStyle = c(P.ink); A.rect(g, 770, -M, 60, 700 + M); A.rect(g, 740, 560, 120, 70); A.rect(g, 700, 590, 40, 14); A.rect(g, 860, 590, 40, 14);
-          g.fillStyle = c(P.rim, 0.18); A.rect(g, 772, -M, 3, 700 + M);
+          /* gauges */
+          gauges.forEach(function (q) {
+            g.fillStyle = c(P.ink); g.beginPath(); g.arc(q[0], q[1], q[2] + 7, 0, TAU); g.fill();
+            g.fillStyle = c(mix(P.light, P.far, 0.4)); g.beginPath(); g.arc(q[0], q[1], q[2], 0, TAU); g.fill();
+            g.strokeStyle = c(P.ink, 0.6); g.lineWidth = 1.5; for (var tk = 0; tk < 9; tk++) { var ta = Math.PI * 0.75 + tk * Math.PI * 1.5 / 8; g.beginPath(); g.moveTo(q[0] + Math.cos(ta) * q[2] * 0.72, q[1] + Math.sin(ta) * q[2] * 0.72); g.lineTo(q[0] + Math.cos(ta) * q[2] * 0.9, q[1] + Math.sin(ta) * q[2] * 0.9); g.stroke(); }
+          });
+          /* periscope well and chart table */
+          g.fillStyle = c(P.ink); A.rect(g, 772, -M, 56, 690 + M); A.rect(g, 744, 560, 112, 64); A.rect(g, 700, 586, 44, 16); A.rect(g, 856, 586, 44, 16);
+          g.fillStyle = c(P.rim, 0.2); A.rect(g, 774, -M, 3, 690 + M);
+          g.fillStyle = c(mix(P.ink, hull, 0.2)); A.rect(g, 1180, 600, 280, 16); A.rect(g, 1190, 616, 12, 110); A.rect(g, 1436, 616, 12, 110);
+          g.fillStyle = c("#c9bb93", 0.35); A.rect(g, 1200, 590, 240, 10);
           /* hatch */
-          g.strokeStyle = c(P.ink); g.lineWidth = 14; g.beginPath(); g.ellipse(1450, 520, 70, 110, 0, 0, TAU); g.stroke();
-          g.fillStyle = vgrad(g, 720, H + M, c(mix(hull, P.ink, 0.5)), c(P.ink)); A.rect(g, -M, 720, W + 2 * M, H + M - 720);
+          g.strokeStyle = c(P.ink); g.lineWidth = 16; g.beginPath(); g.ellipse(1480, 520, 72, 112, 0, 0, TAU); g.stroke();
+          g.fillStyle = c(mix(P.ink, hull, 0.15)); g.beginPath(); g.ellipse(1480, 520, 60, 100, 0, 0, TAU); g.fill();
+          g.fillStyle = vgrad(g, 700, H + M, c(mix(hull, P.ink, 0.55)), c(P.ink)); A.rect(g, -M, 700, W + 2 * M, H + M - 700);
+          g.strokeStyle = c(P.ink, 0.6); g.lineWidth = 2; for (var gx = -M; gx < W + M; gx += 26) { g.beginPath(); g.moveTo(gx, 712); g.lineTo(gx + 10, H + M); g.stroke(); }
           A.mottle(g, P.ink, 0.3, S.seed, 16, 260);
         } },
-        { z: 1.36, res: 0.5, blur: 6, paint: function (g) { g.fillStyle = c(P.ink); A.poly(g, [-M, -M, 260, -M, 120, 300, 60, H + M, -M, H + M]); A.poly(g, [W + M, -M, W - 200, -M, W - 90, 400, W - 40, H + M, W + M, H + M]); } }
+        { z: 1.36, res: 0.5, blur: 6, paint: function (g) { g.fillStyle = c(P.ink); A.poly(g, [-M, -M, 280, -M, 130, 300, 70, H + M, -M, H + M]); A.poly(g, [W + M, -M, W - 220, -M, W - 100, 400, W - 40, H + M, W + M, H + M]); } }
       ],
       dyn: [
         { z: 0.81, draw: function (g, t) {
           g.strokeStyle = c(P.ink); g.lineWidth = 3;
-          gauges.forEach(function (q, i) { var a = -2.4 + 1.6 + Math.sin(t * 0.0006 + i * 2) * 0.35 + (i % 2 ? 0.02 * Math.sin(t * 0.03) : 0); g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0] + Math.cos(a) * q[2] * 0.85, q[1] + Math.sin(a) * q[2] * 0.85); g.stroke(); });
+          gauges.forEach(function (q, i) { var a = -0.8 + Math.sin(t * 0.0006 + i * 2) * 0.35 + (i % 2 ? 0.03 * Math.sin(t * 0.03) : 0); g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0] + Math.cos(a) * q[2] * 0.8, q[1] + Math.sin(a) * q[2] * 0.8); g.stroke(); });
         } },
         { z: 0.83, blend: "lighter", draw: function (g, t) {
           var k = 0.9 + 0.1 * Math.sin(t * 0.004);
-          [[420, 150], [1160, 150]].forEach(function (l) { A.glow(g, l[0], l[1], 460, o.red === false ? "#ffc98a" : "#e0442a", 0.3 * k); A.glow(g, l[0], l[1], 16, "#fff0dc", 0.9); });
+          [[420, 150], [1160, 150], [800, 110]].forEach(function (l, i) { A.glow(g, l[0], l[1], i === 2 ? 300 : 520, o.red === false ? "#ffc98a" : "#e0442a", (i === 2 ? 0.18 : 0.3) * k); A.glow(g, l[0], l[1], 14, "#fff0dc", 0.95); });
+          A.glow(g, 1320, 590, 200, "#ffd9a0", 0.12);
         } }
       ]
     };
