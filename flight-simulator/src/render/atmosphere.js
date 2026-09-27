@@ -182,7 +182,7 @@ export function updateSky(force) {
   const t = ((env.time % 24) + 24) % 24;
   sunDirection(t, env.sunDir);
   sunDirection(t + 12.4, env.moonDir);
-  env.moonDir.y = Math.abs(env.moonDir.y) * 0.8 + 0.12; env.moonDir.normalize();
+  env.moonDir.y = Math.abs(env.moonDir.y) * 0.5 + 0.55; env.moonDir.normalize();     // keep the moon high: low light breaks the shadow cascades
   const el = Math.asin(clamp(env.sunDir.y, -1, 1)); env.sunEl = el;
   env.day = smoothstep(-4 * DEG, 8 * DEG, el);
   env.night = 1 - smoothstep(-12 * DEG, -2 * DEG, el);
@@ -200,9 +200,9 @@ export function updateSky(force) {
     const T = sunTransmittance(env.sunDir, env.turbidity), m = Math.max(T[0], T[1], T[2]);
     tmpC.setRGB(T[0] / m, T[1] / m, T[2] / m, THREE.LinearSRGBColorSpace);
     const k = smoothstep(-2 * DEG, 6 * DEG, el);
-    for (const l of csm.lights) { l.color.copy(tmpC); l.intensity = 3.4 * k * (0.45 + 0.55 * m); }
+    for (const l of csm.lights) { l.color.copy(tmpC); l.intensity = 3.4 * k * (0.45 + 0.55 * m); l.shadow.intensity = 1; }
   } else {
-    for (const l of csm.lights) { l.color.setRGB(0.55, 0.65, 1.0); l.intensity = 0.085 * smoothstep(0.5, 1, env.night); }
+    for (const l of csm.lights) { l.color.setRGB(0.55, 0.65, 1.0); l.intensity = 0.085 * smoothstep(0.5, 1, env.night); l.shadow.intensity = 0.6; }
   }
   // haze colours: the sky's own horizon colour away from / towards the sun
   const away = tmpV.set(-env.sunDir.x, 0.02, -env.sunDir.z).normalize();

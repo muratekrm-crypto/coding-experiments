@@ -215,5 +215,5 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-window.SIM = { THREE, renderer, scene, camera, quality, env, state, updateSky, updateTerrain, updateForest, heightAt, csm, resize, clouds, city, airport, countryside, batchStats, forestStats, LAND, landClass, FLEET, hangar, select, fly, enterHangar, cam, estimate, stepFlight, dev: { createFlight, spawn, stepFlight, buildAircraft, getUpgrades, world } };
+window.SIM = { THREE, renderer, scene, camera, quality, env, state, updateSky, updateTerrain, updateForest, heightAt, csm, resize, clouds, city, airport, countryside, batchStats, forestStats, LAND, landClass, FLEET, hangar, select, fly, enterHangar, cam, hud, estimate, stepFlight, dev: { createFlight, spawn, stepFlight, buildAircraft, getUpgrades, world } };
 boot().catch(e => { console.error(e); el('loaderr').textContent = String(e && e.stack || e); });
