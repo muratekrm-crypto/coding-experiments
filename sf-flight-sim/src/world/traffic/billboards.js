@@ -78,6 +78,8 @@ function makeMaterial(nightFade, floor, soft) {
     vertexColors: true,
     toneMapped: false,
     fog: false,
+    reflectivity: 0, // scene.environment (IBL) must not tint/replace these emissive sprites
+    envMapIntensity: 0,
   });
   mat.customProgramCacheKey = () => `trafficLight_${nightFade}_${floor}_${soft}`;
   mat.onBeforeCompile = (shader) => {
