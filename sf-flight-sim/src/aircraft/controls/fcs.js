@@ -110,6 +110,7 @@ export class FlightControls {
           // with weight on wheels, and holds the attitude once airborne (law still blending)
           const dTheta = theta - m.groundPitch * DEG;
           qCmd = pilot.pitchHeld ? stick * f.qRot * DEG : wow ? clamp(-1.2 * dTheta, -3 * DEG, 0) : 0;
+          if (wow && c.maxRotPitch) qCmd = Math.min(qCmd, 1.5 * (c.maxRotPitch * DEG - theta));   // tail-strike protection
         } else { useIndi = false; elevCmd = stick >= 0 ? stick * elevUp : stick * elevDown; }
         this.gammaRef = gamma; this.pitchMode = 'release';
       } else if (apOn) {
@@ -162,10 +163,12 @@ export class FlightControls {
         this.stab = moveToward(this.stab, target, (f.trimRate || 0.5) * DEG * dt);
       }
     } else {
-      const auth = kbd && c.kbdPitchVref ? clamp((c.kbdPitchVref / Math.max(ias, 1)) ** 2, 0.4, 1) : 1;
+      // keyboard/touch: gentler at speed, and at most ~55 % elevator on the ground (rotation)
+      const auth = kbd && c.kbdPitchVref ? clamp((c.kbdPitchVref / Math.max(ias, 1)) ** 2, 0.4, 1) * (wow ? 0.55 : 1) : 1;
       const pil = stick >= 0 ? stick * elevUp * auth : stick * elevDown * auth;
       const trimMax = c.trimDeg * DEG;
-      const assisted = this.assist.autoTrim && inAir && !pilot.pitchHeld;
+      const noseUp = wow && !m.gear.wheels[0].contact && ias > 18;
+      const assisted = this.assist.autoTrim && (inAir || noseUp) && !pilot.pitchHeld;
       if (apOn) {
         this.mode = 'autopilot';
         const qCmd = clamp(1.0 * (ap.gammaCmd - gamma) * cphi + qTurnFull, -4 * DEG, 4 * DEG);
@@ -193,11 +196,17 @@ export class FlightControls {
         this.trimEl = moveToward(this.trimEl, clamp(elevCmd, -trimMax, trimMax), 2 * DEG * dt);
       } else {
         this.mode = 'direct';
+        if (!pilot.pitchHeld && !noseUp) this.pitchMode = this.pitchMode === 'none' ? 'none' : this.pitchMode;
         // take over from the assist/AP without a bump: trim absorbs the elevator they were holding
         if (this.pitchMode !== 'none') { this.trimEl = clamp(ctl.elevator, -trimMax, trimMax); this.pitchMode = 'none'; }
         this.trimEl = clamp(this.trimEl + pilot.trim * 0.7 * DEG * dt, -trimMax, trimMax);
         elevCmd = this.trimEl + pil;
       }
+    }
+    // tail-strike protection on the ground (all types): cap the rotation attitude
+    if (wow && c.maxRotPitch && !this.fbw) {
+      const thPred = theta + Math.max(0, q) * 0.35;
+      if (thPred > (c.maxRotPitch - 2) * DEG) elevCmd = Math.min(elevCmd, indiQ(Math.min(0, 2.0 * (c.maxRotPitch * DEG - thPred))));
     }
     elevCmd = clamp(elevCmd, -elevDown, elevUp);
 

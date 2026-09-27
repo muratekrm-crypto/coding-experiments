@@ -89,9 +89,9 @@ export function buildWaves(U, wx, wz, seed = 1337) {
   const ger = [];
   const gerVar = band.ger * norm;
   const lp = Math.max(30, 2 * Math.PI * Math.SQRT2 * Lw); // Phillips peak wavelength
-  const lams = [lp * 1.6, lp * 1.15, lp * 0.85, lp * 0.62, lp * 0.45].map((l) => Math.max(29, l));
-  const angs = [-8, 22, -30, 38, -16];
-  const w = [0.3, 0.26, 0.2, 0.14, 0.1];
+  const lams = [lp * 1.73, lp * 1.21, lp * 0.93, lp * 0.71, lp * 0.53].map((l) => Math.max(29, l));
+  const angs = [-6, 29, -34, 52, -61];
+  const w = [0.3, 0.25, 0.2, 0.14, 0.11];
   const base = Math.atan2(wz, wx);
   lams.forEach((lam, i) => {
     const a = base + (angs[i] * Math.PI) / 180;

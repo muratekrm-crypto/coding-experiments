@@ -15,6 +15,17 @@ function fallbackPlaces() {
   return FALLBACK_KEYS.map((k) => { const p = placeLocal(k); return p ? { name: PLACES[k].name, x: p.x, z: p.z } : null; }).filter(Boolean);
 }
 
+// engine.data.places also carries many Overture micro/neighborhood labels (kind: 'neighborhood' |
+// 'microhood' | 'macrohood' | 'locality' | 'landmark' | 'island' | 'peak' | 'water') — the big map
+// only shows the ones that read well at this scale.
+const MAP_KINDS = new Set(['landmark', 'island', 'locality', 'macrohood', 'peak']);
+function mapPlaces(engine) {
+  const list = engine.data?.places;
+  if (!list?.length) return fallbackPlaces();
+  const filtered = list.filter((p) => MAP_KINDS.has(p.kind));
+  return filtered.length ? filtered : fallbackPlaces();
+}
+
 function buildBase(engine) {
   const W = 640, H = 640;
   const canvas = document.createElement('canvas');
@@ -116,7 +127,7 @@ export function createMapOverlay(engine, root, { onClose } = {}) {
     const W = bigBase.width, H = bigBase.height;
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(base.canvas, 0, 0, W, H);
-    const places = engine.data?.places?.length ? engine.data.places : fallbackPlaces();
+    const places = mapPlaces(engine);
     const toPxBig = (x, z) => { const [bx, bz] = base.toPx(x, z); return [(bx / base.canvas.width) * W, (bz / base.canvas.height) * H]; };
     drawLabels(ctx, toPxBig, places, W, H);
   }
@@ -127,7 +138,7 @@ export function createMapOverlay(engine, root, { onClose } = {}) {
     const W = bigDyn.width, H = bigDyn.height;
     ctx.clearRect(0, 0, W, H);
     const p = engine.aircraft?.player;
-    if (!p || !base) return;
+    if (!p?.pose || !base) return;
     const pos = p.pose.position;
     const [bx, bz] = base.toPx(pos.x, pos.z);
     drawPlane(ctx, (bx / base.canvas.width) * W, (bz / base.canvas.height) * H, p.state.heading, 10, '#ffb066');
@@ -151,7 +162,7 @@ export function createMapOverlay(engine, root, { onClose } = {}) {
     ensureBase();
     const W = mmCanvas.width, H = mmCanvas.height;
     mmCtx.clearRect(0, 0, W, H);
-    const p = engine.aircraft?.player;
+    const p = engine.aircraft?.player?.pose ? engine.aircraft.player : null;
     const centerX = p ? p.pose.position.x : (base.bounds.minX + base.bounds.maxX) / 2;
     const centerZ = p ? p.pose.position.z : (base.bounds.minZ + base.bounds.maxZ) / 2;
     const bw = base.canvas.width, bh = base.canvas.height;
@@ -165,7 +176,7 @@ export function createMapOverlay(engine, root, { onClose } = {}) {
     mmCtx.beginPath(); mmCtx.arc(W / 2, H / 2, W / 2, 0, Math.PI * 2); mmCtx.clip();
     mmCtx.drawImage(base.canvas, sx, sy, sw, sh, 0, 0, W, H);
     mmCtx.restore();
-    if (p) drawPlane(mmCtx, W / 2, H / 2, p.state.heading, W * 0.09, '#ffb066');
+    if (p) drawPlane(mmCtx, W / 2, H / 2, p.state?.heading, W * 0.09, '#ffb066');
   }
 
   return {

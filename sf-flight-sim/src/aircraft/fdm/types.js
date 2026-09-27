@@ -44,7 +44,7 @@ export const FDM_TYPES = {
     controls: {
       elevUpDeg: 28, elevDownDeg: 23, ailUpDeg: 20, ailDownDeg: 15, rudderDeg: 17, trimDeg: 14, trimType: 'elevator',
       steerLowDeg: 25, steerHighDeg: 7, flapTime: 8, gearTime: 0, surfaceRate: 90,
-      kbdPitchVref: 75 * KT, kbdRollVref: 90 * KT,
+      kbdPitchVref: 75 * KT, kbdRollVref: 90 * KT, maxRotPitch: 10.5,
     },
     fcs: { type: 'direct', qMax: 14, pMax: 40, apBankMax: 22, apVsMax: 3.3, apPitchMax: 12, apPitchMin: -8, kIndiQ: 3.5, kIndiP: 5, alphaMax: 30 },
     limits: { nPos: 3.8, nNeg: -1.52, ultimate: 1.5, vne: 163 * KT, overspeedCrash: 1.3, mmo: 0 },
@@ -90,7 +90,7 @@ export const FDM_TYPES = {
     spheres: [[0, 0, -14, 2.1], [0, 0, -5, 2.1], [0, 0, 4, 2.1], [0, 0.3, 13, 1.8], [-8, -1.0, 1, 1.6], [8, -1.0, 1, 1.6], [-15, -0.2, 4, 1.0], [15, -0.2, 4, 1.0], [0, 5, 17, 1.6], [-5.75, -2.25, -5.2, 1.2], [5.75, -2.25, -5.2, 1.2]],
     controls: {
       elevUpDeg: 30, elevDownDeg: 17, ailUpDeg: 25, ailDownDeg: 25, rudderDeg: 30, trimType: 'stab', stabNoseUpDeg: 13.5, stabNoseDownDeg: 4,
-      steerLowDeg: 60, steerHighDeg: 6, flapTime: 16, gearTime: 9, surfaceRate: 50, spoilerInFlight: 0.5,
+      steerLowDeg: 60, steerHighDeg: 6, flapTime: 16, gearTime: 9, surfaceRate: 50, spoilerInFlight: 0.5, maxRotPitch: 10.5,
       kbdPitchVref: 0, kbdRollVref: 0,
     },
     fcs: {
@@ -142,7 +142,7 @@ export const FDM_TYPES = {
     spheres: [[0, 0, -6.5, 1.0], [0, 0, -1.5, 1.2], [0, 0.2, 4, 1.2], [-4, -0.2, 0.8, 0.9], [4, -0.2, 0.8, 0.9], [-6.2, -0.3, 1.4, 0.5], [6.2, -0.3, 1.4, 0.5], [-2.2, 2.8, 7.2, 0.7], [2.2, 2.8, 7.2, 0.7]],
     controls: {
       elevUpDeg: 24, elevDownDeg: 20, ailUpDeg: 25, ailDownDeg: 25, rudderDeg: 30, trimType: 'elevator', trimDeg: 10,
-      steerLowDeg: 55, steerHighDeg: 8, flapTime: 3, gearTime: 6, surfaceRate: 100,
+      steerLowDeg: 55, steerHighDeg: 8, flapTime: 3, gearTime: 6, surfaceRate: 100, maxRotPitch: 10.5,
       kbdPitchVref: 0, kbdRollVref: 0,
     },
     fcs: {

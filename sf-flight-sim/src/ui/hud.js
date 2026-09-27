@@ -344,7 +344,7 @@ export function createHud(engine, root) {
       const p = engine.aircraft?.player;
       const touchSafe = !!engine.input.virtual?.active;
       wrap.classList.toggle('touch-safe', touchSafe);
-      if (!visible || !p) {
+      if (!visible || !p?.state || !p?.def) {
         canvas.style.display = 'none'; compact.style.display = 'none'; strip.style.display = 'none'; warnBox.style.display = 'none';
         return;
       }

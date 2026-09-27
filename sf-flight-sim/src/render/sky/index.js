@@ -183,7 +183,8 @@ export async function create(engine, { onProgress } = {}) {
       moonE.setRGB(Tmoon[0] * 0.92, Tmoon[1] * 0.96, Tmoon[2] * 1.06).multiplyScalar(MOON_LIGHT * phase * sunDim * smooth(0.2, 0.8, night));
 
       // --- atmosphere uniforms
-      U.uSunIll.value.setScalar(SUN_ILLUMINANCE);
+      // Twilight 'eye adaptation' boost of the (physically very dark) twilight sky: x1 at -3 deg, x7 below -9 deg.
+      U.uSunIll.value.setScalar(SUN_ILLUMINANCE * (1 + 6 * smooth(-3, -9, env.sunElevation)));
       U.uMoonIll.value.set(0.92, 0.96, 1.06).multiplyScalar(MOON_SKY * phase * night);
       U.uSunDiskRadiance.value.setScalar(Math.min(SUN_ILLUMINANCE / (Math.PI * U.uSunRadius.value ** 2), SUN_DISK_CAP));
       U.uMoonRadiance.value.set(0.97, 0.97, 0.95).multiplyScalar(0.12 + 0.33 * night);
@@ -230,7 +231,8 @@ export async function create(engine, { onProgress } = {}) {
       else if (scene.environment !== envTex) scene.environment = envTex;
 
       // --- exposure (time-of-day based, partially compensating like a camera / the eye)
-      const Eh = Math.max(0, env.sunDir.y) * lum(sunE) + skyIrrL + Math.max(0, env.moonDir.y) * lum(moonE) + 0.004 * night;
+      const skyIrrNow = pr.valid ? lum(pr.skyIrr) : skyIrrL;
+      const Eh = Math.max(0, env.sunDir.y) * lum(sunE) + skyIrrNow + Math.max(0, env.moonDir.y) * lum(moonE) + 0.004 * night;
       // Night cap 7.5x (emissive calibration, ARCHITECTURE §5); the eye/camera opens up further in
       // deep civil/nautical twilight so the blue hour keeps its colour.
       const el = env.sunElevation;

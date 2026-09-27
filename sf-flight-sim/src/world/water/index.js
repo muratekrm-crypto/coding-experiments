@@ -47,7 +47,8 @@ export async function create(engine, { onProgress } = {}) {
   const quality = () => engine.settings.get('water') || 'high';
   const gridFor = (q) => (q === 'low' ? 16 : 32);
   let gridN = gridFor(quality());
-  const selector = new CDLODSelector({ leafSize: LEAF, levels: LEVELS, gridN, lodK: 2.5, bounds, maxInstances: MAX_PATCHES });
+  const LODK = 2.0;
+  const selector = new CDLODSelector({ leafSize: LEAF, levels: LEVELS, gridN, lodK: LODK, bounds, maxInstances: MAX_PATCHES });
   let geometry = createPatchGeometry(gridN, MAX_PATCHES);
   const { material, uniforms: u } = createWaterMaterial(tu, su);
   const mesh = new THREE.Mesh(geometry, material);
@@ -75,7 +76,7 @@ export async function create(engine, { onProgress } = {}) {
       old.dispose();
       gridN = g;
       selector.gridN = g;
-      selector.setLodK(2.5);
+      selector.setLodK(LODK);
     }
     for (let l = 0; l < 16; l++) {
       const o = Math.min(l, LEVELS - 1) * 4;
@@ -84,7 +85,7 @@ export async function create(engine, { onProgress } = {}) {
     if (patches) patches.enabledB = q !== 'low';
     u.wPatchCtl.value.x = q !== 'low' ? 1 : 0;
     // vertex density ~ d/(lodK*gridN/2) -> keep ~5 vertices per wavelength
-    u.wAmp.value.z = (2.5 * g) / 10;
+    u.wAmp.value.z = (LODK * g) / 10;
   };
   applyQuality();
   const offSettings = engine.events.on('settings', ({ key }) => { if (key === 'water' || key === 'quality') applyQuality(); });

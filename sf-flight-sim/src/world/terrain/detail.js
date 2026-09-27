@@ -13,7 +13,7 @@ export const MAT_COUNT = 8;
 // depth = bump height (m) represented by height 0..1 (normal strength).
 // far = multiplier of the second (mid-distance) sampling scale
 export const MAT_PARAMS = [
-  { period: 2.56, depth: 0.05, far: 5 },   // grass
+  { period: 2.56, depth: 0.05, far: 8 },   // grass
   { period: 25.6, depth: 5.0, far: 2 },    // forest canopy (tree crowns)
   { period: 8.0, depth: 0.9, far: 3 },     // shrub / chaparral
   { period: 2.56, depth: 0.025, far: 5 },  // sand

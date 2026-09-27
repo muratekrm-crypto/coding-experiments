@@ -184,7 +184,7 @@ class AudioSystem {
     const p = this.engine.aircraft?.player;
     const cockpitView = this.engine.cameraRig?.mode === 'cockpit';
     this.cockpitFilter.frequency.setTargetAtTime(cockpitView ? 1150 : 18000, this.ctx.currentTime, 0.25);
-    if (!p) { this._silence(dt); return; }
+    if (!p?.state || !p?.def) { this._silence(dt); return; }
     this._ensureVoices(p);
     const { state } = p;
     const t = this.ctx.currentTime;

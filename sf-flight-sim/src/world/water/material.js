@@ -27,6 +27,15 @@ uniform vec4 wExpo;               // exposure: dir.xy, start, end
 uniform vec3 wAmp;                // bay wind-wave scale, swell scale, vertex fade factor
 varying vec3 vWorld;
 float wExposure(vec2 xz) { return smoothstep(wExpo.z, wExpo.w, dot(xz, wExpo.xy)); }
+float wHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float wNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(wHash(i), wHash(i + vec2(1, 0)), u.x), mix(wHash(i + vec2(0, 1)), wHash(i + vec2(1, 1)), u.x), u.y);
+}
+// wave groups: slowly drifting amplitude envelope per component (breaks the lattice look)
+float wGroup(vec2 xz, float lam, float i, vec2 dir) {
+  return 0.35 + 1.3 * wNoise(xz / (lam * 3.1) - dir * wTime * 0.08 + i * 7.31);
+}
 void main() {
   vec2 p = aPatch.xy + position.xz * aPatch.z;
   vec4 M = wMorph[int(aPatch.w + 0.5)];
@@ -47,8 +56,9 @@ void main() {
     float sc = B.w > 0.5 ? expo * wAmp.y : mix(wAmp.x, 1.0, expo);
     float ph = A.z * dot(A.xy, q) - B.x * wTime + B.z;
     float c = cos(ph), s = sin(ph);
-    disp.y += A.w * sc * fade * c;
-    disp.xz -= A.xy * (B.y * sc * fade * s);
+    float grp = B.w > 0.5 ? 1.0 : wGroup(q, lam, float(i), A.xy);
+    disp.y += A.w * sc * fade * grp * c;
+    disp.xz -= A.xy * (B.y * sc * fade * grp * s);
   }
   vWorld = vec3(q.x + disp.x, disp.y, q.y + disp.z);
   gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0);
@@ -100,6 +110,9 @@ float wHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx
 float wNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(wHash(i), wHash(i + vec2(1, 0)), u.x), mix(wHash(i + vec2(0, 1)), wHash(i + vec2(1, 1)), u.x), u.y);
+}
+float wGroup(vec2 xz, float lam, float i, vec2 dir) {
+  return 0.35 + 1.3 * wNoise(xz / (lam * 3.1) - dir * wTime * 0.08 + i * 7.31);
 }
 vec3 wSkyRad(vec3 d, float rough) {
   d.y = abs(d.y);
@@ -158,9 +171,10 @@ void main() {
     float sc = B.w > 0.5 ? expo * wAmp.y : mix(wAmp.x, 1.0, expo);
     float vis = 1.0 - smoothstep(lam * 0.05, lam * 0.25, fp);
     float ph = A.z * dot(A.xy, xz) - B.x * wTime + B.z;
-    float amp = A.w * sc;
+    float grp = B.w > 0.5 ? 1.0 : wGroup(xz, lam, float(i), A.xy);
+    float amp = A.w * sc * grp;
     slope -= A.xy * (amp * A.z * sin(ph) * vis);
-    J -= B.y * sc * A.z * cos(ph) * vis;
+    J -= B.y * sc * grp * A.z * cos(ph) * vis;
     lost += 0.5 * (amp * A.z) * (amp * A.z) * (1.0 - vis);
   }
   // gusts / cat's paws: large-scale modulation of the small waves (also hides patch tiling)
@@ -228,17 +242,20 @@ void main() {
   float shoreW = 3.0 + 14.0 * expo;
   float shore = (1.0 - smoothstep(0.0, shoreW, -sdf)) * step(-40.0, -depth);
   shore *= mix(0.45, smoothstep(0.35, 0.75, foamN + 0.25 * (1.0 - smoothstep(0.0, shoreW, -sdf))), fpFade);
-  // Pacific surf: 2-3 broken break lines moving shoreward + white-water wash near the beach
+  // Pacific surf: shore-parallel breaking crests moving in, whitewater trailing seaward,
+  // broken into segments that change from wave to wave; white-water wash on the beach face
   float off = -sdf;
-  float along = wNoise(xz * 0.018 + 3.0);
-  float bandPh = off / 42.0 + t / 12.0 + along * 1.3;
-  float band = fract(bandPh);
-  float line = smoothstep(0.8, 0.94, band) * (1.0 - smoothstep(0.94, 1.0, band));
-  float trail = smoothstep(0.94, 0.45, band) * smoothstep(0.0, 0.94, band);
-  float brk = smoothstep(0.35, 0.65, wNoise(xz * vec2(0.035, 0.035) + vec2(floor(bandPh) * 7.1, 0.0)));
-  float zone = smoothstep(7.0, 2.5, depth) * (1.0 - smoothstep(60.0, 130.0, off));
-  float wash = (1.0 - smoothstep(0.0, 25.0, off)) * 0.6;
-  float surf = ((line * brk + trail * 0.35 * foamN * brk) * zone + wash * smoothstep(0.3, 0.7, foamN)) * expo;
+  float along = wNoise(xz * 0.0035 + 3.0) * 0.8 + wNoise(xz * 0.011 + 7.0) * 0.2;
+  float bandPh = off / 46.0 + t / 12.5 + along * 0.6;
+  float sb = fract(bandPh);
+  float idx = floor(bandPh);
+  float crest = (1.0 - smoothstep(0.0, 0.05, sb)) + smoothstep(0.975, 1.0, sb) * 0.5;
+  float trail = exp(-sb * 5.0) * 0.8;
+  float seg = smoothstep(0.38, 0.62, wNoise(xz * 0.009 + vec2(idx * 3.7, idx * 1.3))) * smoothstep(0.2, 0.5, wNoise(xz * 0.03 + idx * 5.1));
+  float bubbles = smoothstep(0.3, 0.72, foamN);
+  float zone = smoothstep(7.0, 2.5, depth) * (1.0 - smoothstep(70.0, 170.0, off)) * smoothstep(0.0, 8.0, off);
+  float wash = (1.0 - smoothstep(0.0, 28.0, off)) * (0.35 + 0.65 * smoothstep(0.55, 0.95, fract(-off / 14.0 + t / 6.0 + along)));
+  float surf = ((crest * 0.9 + trail * bubbles) * seg * zone + wash * bubbles * 0.7) * expo;
   surf *= mix(0.55, 1.0, fpFade);
   // whitecaps from the choppy Jacobian
   float wc = smoothstep(0.62, 0.2, JA) * wPatchCtl.w * mix(0.5, 1.0, expo);

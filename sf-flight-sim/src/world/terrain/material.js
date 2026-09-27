@@ -31,9 +31,9 @@ const CLASS2MAT = [
 ];
 // Per material: x = near strength, y = far strength, z = normal strength, w = roughness
 const MAT_LOOK = [
-  [0.9, 0.35, 1.0, 0.95],  // grass
-  [0.9, 0.45, 1.0, 0.92],  // forest
-  [0.9, 0.45, 1.0, 0.92],  // shrub
+  [0.9, 0.6, 1.0, 0.95],   // grass
+  [0.95, 0.5, 1.0, 0.92],  // forest
+  [0.9, 0.7, 1.0, 0.92],   // shrub
   [0.7, 0.3, 1.0, 0.9],    // sand
   [0.9, 0.4, 1.0, 0.8],    // rock
   [0.55, 0.25, 0.6, 0.82], // urban
@@ -386,7 +386,7 @@ export function createTerrainMaterial(td, detailTex, sel) {
     tMatPer: { value: MAT_PARAMS.map((p) => { const n = Math.round(1024 / p.period); return new THREE.Vector3(1024 / n, 1024 / Math.round(n / 1.2857), 1024 / Math.max(1, Math.round(n / p.far))); }) },
     tMatLook: { value: MAT_LOOK.map((a) => new THREE.Vector4(...a)) },
     tMatColor: { value: MAT_COLOR.map((a) => new THREE.Vector3(...a)) },
-    tDetailDist: { value: new THREE.Vector4(250, 700, 2500, 6000) },
+    tDetailDist: { value: new THREE.Vector4(600, 1500, 3000, 8000) },
     tExposure: { value: 1.0 },
     tDebug: { value: 0 },
   };
@@ -420,7 +420,7 @@ export function createTerrainMaterial(td, detailTex, sel) {
       const d = level >= 2 ? 2 : level;
       if (d !== detail) { detail = d; material.defines.T_DETAIL = d; material.needsUpdate = true; }
       const s = [0.6, 0.85, 1.0, 1.4][level];
-      u.tDetailDist.value.set(250 * s, 700 * s, 2500 * s, 6000 * s);
+      u.tDetailDist.value.set(600 * s, 1500 * s, 3000 * s, 8000 * s);
     },
   };
 }

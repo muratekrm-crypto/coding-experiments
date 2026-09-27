@@ -11,7 +11,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function updateCockpit(rig, dt) {
   const { engine, camera, scratch: S } = rig;
   const p = engine.aircraft?.player;
-  if (!p) return;
+  if (!p?.pose || !p?.state || !p?.def) return;
   const st = rig.cockpit;
   const input = engine.input;
   const sens = (engine.settings.get('mouseSensitivity') || 1) * 0.0026;
@@ -49,7 +49,7 @@ export function updateCockpit(rig, dt) {
 export function updateChase(rig, dt) {
   const { engine, camera, scratch: S } = rig;
   const p = engine.aircraft?.player;
-  if (!p) return;
+  if (!p?.pose || !p?.state) return;
   const st = rig.chase;
   const input = engine.input;
   if (input.cameraEnabled) {
@@ -84,7 +84,7 @@ export function updateChase(rig, dt) {
 export function updateOrbit(rig, dt) {
   const { engine, camera, scratch: S } = rig;
   const p = engine.aircraft?.player;
-  if (!p) return;
+  if (!p?.pose) return;
   const st = rig.orbit;
   const input = engine.input;
   if (input.cameraEnabled) {
@@ -110,7 +110,7 @@ export function updateOrbit(rig, dt) {
 export function updateFlyby(rig, dt) {
   const { engine, camera, scratch: S } = rig;
   const p = engine.aircraft?.player;
-  if (!p) return;
+  if (!p?.pose || !p?.state) return;
   const st = rig.flyby;
   const pos = p.pose.position;
   const vel = p.state.velocity;
