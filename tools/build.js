@@ -161,9 +161,20 @@ function monthHTML(m, i, n, year) {
 /* ---------- year pages ---------- */
 const CONTENT = {};
 YEARS.forEach(y => { const f = path.join(ROOT, "content", y + ".js"); if (fs.existsSync(f)) { delete require.cache[require.resolve(f)]; CONTENT[y] = require(f); } });
+/* Films that exist but whose month text is not written yet still get a section, so every film is reachable. */
+function withFilmStubs(y, c) {
+  const ids = Object.keys(FILMS).filter(id => id.slice(0, 4) === String(y) || (y === 1918 && id === "aftermath"));
+  if (!c) c = { year: y, title: [String(y), String(y)], lede: ["The chronicle for this year is being written; its films can already be watched below.", "Bu yılın kroniği yazılıyor; filmleri şimdiden aşağıda izlenebilir."], intro: null, glance: [], months: [], stub: true };
+  const have = new Set((c.months || []).map(m => m.id));
+  ids.filter(id => !have.has(id)).forEach(id => {
+    const f = FILMS[id];
+    c.months.push({ id: id, name: f.date, title: f.title, lede: ["The detailed chronicle for this month is being written.", "Bu ayın ayrıntılı kroniği yazılıyor."], stub: true });
+  });
+  c.months.sort((a, b) => (a.id === "aftermath") - (b.id === "aftermath") || a.id.localeCompare(b.id));
+  return c;
+}
 YEARS.forEach((y, yi) => {
-  const c = CONTENT[y];
-  if (!c) { console.log("skip " + y + " (no content yet)"); return; }
+  const c = CONTENT[y] = withFilmStubs(y, CONTENT[y]);
   const months = c.months || [];
   const idx = months.map(m => '<a href="#m-' + m.id + '">' + t(m.id === "aftermath" ? ["Aftermath", "Sonrası"] : [pick(m.name, "en").split(" ")[0].slice(0, 3), pick(m.name, "tr").split(" ")[0].slice(0, 3)]) + "</a>").join("");
   const glance = (c.glance || []).map(g => '<div><div class="tally__v">' + esc(g.v) + '</div><div class="tally__l">' + t(g.l) + "</div></div>").join("");

@@ -366,6 +366,7 @@
           }
           if (o.coast === "cliffs") { g.fillStyle = c(mix(P.far, P.sky[2], 0.3)); A.ridge(g, { y: hz - 60, amp: 120, freq: 0.003, seed: S.seed + 9, col: c(mix(P.far, P.sky[2], 0.3)) }); }
           A.haze(g, hz, 40, P.fog, 0.45);
+          A.haze(g, hz - 6, 26, P.glow, 0.28);
         } },
         { z: 0.45, paint: function (g) {
           var gr = g.createLinearGradient(0, hz, 0, H + M);
@@ -399,6 +400,26 @@
             var y = hz + 30 + k * 22 + Math.sin(t * 0.001 + k) * 3, x = ((k * 211 + t * 0.012 * (1 + k % 3)) % (W + 300)) - 150;
             g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 60, y - 4, x + 140, y); g.stroke();
           }
+        } },
+        { z: 0.93, draw: function (g, t) {
+          /* foreground swell: rolling crests with a catch of light on each */
+          var rows = [[H - 150, 0.55, 26, 0.0006], [H - 95, 0.75, 34, 0.0008], [H - 30, 1, 44, 0.001]];
+          rows.forEach(function (r, i) {
+            var y0 = r[0], amp = r[2], sp = r[3];
+            g.beginPath(); g.moveTo(-M, H + M);
+            for (var x = -M; x <= W + M; x += 12) {
+              var y = y0 + Math.sin(x * 0.006 + t * sp + i * 2) * amp * 0.5 + Math.sin(x * 0.017 - t * sp * 1.7 + i) * amp * 0.25;
+              g.lineTo(x, y);
+            }
+            g.lineTo(W + M, H + M); g.closePath();
+            g.fillStyle = c(mix(P.sea[1], P.sea[0], 0.35 - i * 0.12)); g.fill();
+            g.strokeStyle = c(P.light, 0.1 + i * 0.03); g.lineWidth = 2; g.beginPath();
+            for (var x2 = -M; x2 <= W + M; x2 += 12) {
+              var y2 = y0 + Math.sin(x2 * 0.006 + t * sp + i * 2) * amp * 0.5 + Math.sin(x2 * 0.017 - t * sp * 1.7 + i) * amp * 0.25;
+              if (Math.sin(x2 * 0.006 + t * sp + i * 2) > 0.55) g.lineTo(x2, y2 - 1); else g.moveTo(x2, y2 - 1);
+            }
+            g.stroke();
+          });
         } }
       ]
     };
