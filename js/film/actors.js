@@ -744,10 +744,16 @@
       g.restore();
     }
   };
-  VEH.taxi = function (g, v, t, S) {
+  /* A Renault AG-1 landaulet, the Paris "taxi of the Marne": closed rear body, driver open under the canopy,
+     the sloping coal-scuttle bonnet. */
+  VEH.taxi = function (g, v, t, S, light) {
     var ang = -(v._dist || 0) / 22;
-    A.poly(g, [-80, -20, -80, -96, -10, -100, 20, -70, 70, -60, 78, -20]);
-    wheel(g, -50, -18, 20, ang, 10); wheel(g, 50, -18, 20, ang, 10);
+    g.beginPath(); g.moveTo(-86, -24); g.lineTo(-88, -70); g.quadraticCurveTo(-88, -100, -60, -102); g.lineTo(30, -102); g.lineTo(32, -97);
+    g.lineTo(-2, -96); g.lineTo(-2, -60); g.lineTo(28, -58); g.quadraticCurveTo(72, -52, 90, -36); g.lineTo(90, -24); g.closePath(); g.fill();
+    A.rect(g, 27, -100, 3, 44); A.rect(g, -92, -27, 188, 5);
+    wheel(g, -50, -20, 21, ang, 10); wheel(g, 58, -20, 21, ang, 10);
+    if (v.rider !== false) { g.beginPath(); g.arc(14, -79, 9, 0, TAU); g.fill(); A.rect(g, 6, -71, 16, 14); g.save(); g.translate(14, -79); hat(g, v.hat || "cap"); g.restore(); }
+    if (light) { g.save(); g.fillStyle = "rgba(255,240,210,0.14)"; A.rect(g, -74, -90, 58, 26); g.restore(); }
   };
   VEH.gun = function (g, v, t, S) {
     var ft = v.fx.fire != null ? t - v.fx.fire : 99999, per = v.rate || 2600, since = v.fx.fire != null ? (t - v.fx.fire) % per : 99999;
