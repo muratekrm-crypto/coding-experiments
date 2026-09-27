@@ -11,7 +11,7 @@
 //   quality=low|medium|high|ultra
 //   test=1               deterministic-ish test mode (preserveDrawingBuffer, renderScale 1, no menu animations)
 //   pos=x,y,z  look=x,y,z   put the camera at a fixed world position looking at a point (free camera)
-//   only=terrain,city,...    debug: initialise only the listed world modules
+//   only=terrain,city,...    debug: initialise only the listed world modules (terrain,water,landmarks,airport,city,clouds,traffic)
 //   paused=1             start paused (frozen physics)
 
 import * as THREE from 'three';
@@ -92,7 +92,7 @@ async function boot() {
   // Progress bookkeeping: each stage gets a slice of the bar.
   const stages = [
     ['data', 0.40], ['pipeline', 0.03], ['sky', 0.04], ['terrain', 0.08], ['water', 0.03], ['landmarks', 0.06],
-    ['airport', 0.05], ['city', 0.14], ['clouds', 0.04], ['aircraft', 0.05], ['camera', 0.01], ['audio', 0.01], ['warmup', 0.06],
+    ['airport', 0.05], ['city', 0.14], ['clouds', 0.04], ['traffic', 0.02], ['aircraft', 0.05], ['camera', 0.01], ['audio', 0.01], ['warmup', 0.06],
   ];
   const total = stages.reduce((a, s) => a + s[1], 0);
   let base = 0;
@@ -129,6 +129,7 @@ async function boot() {
   await nextFrame();
   if (want('city')) await tryCreate('city', await tryImport('city', () => import('./world/city/index.js')), 'city', stageProgress('city')); else stageProgress('city');
   if (want('clouds')) await tryCreate('clouds', await tryImport('clouds', () => import('./render/clouds/index.js')), 'clouds', stageProgress('clouds')); else stageProgress('clouds');
+  if (want('traffic')) await tryCreate('traffic', await tryImport('traffic', () => import('./world/traffic/index.js')), 'traffic', stageProgress('traffic')); else stageProgress('traffic');
   await nextFrame();
 
   // 5) Player aircraft, camera, audio

@@ -36,5 +36,18 @@ const dataDir = path.join(ROOT, 'data');
 if (fs.existsSync(dataDir)) {
   fs.cpSync(dataDir, path.join(DIST, 'data'), { recursive: true, filter: (src) => !src.includes(`${path.sep}.`) && !src.endsWith('.md') });
 }
+// Web-artifact variant: the artifact host wraps the page in its own doctype/html/head/body
+// skeleton, so emit the page content only (title + styles + app markup + script).
+const bodyMatch = html.match(/<body>([\s\S]*)<\/body>/);
+const headStyles = [...html.matchAll(/<style>[\s\S]*?<\/style>/g)].map((m) => m[0]).join('\n');
+const title = (html.match(/<title>[\s\S]*?<\/title>/) || ['<title>San Francisco Flight</title>'])[0];
+const artifactHtml = `${title}\n${headStyles}\n<style>html,body{height:100%;margin:0;padding:0;background:#05070a;overflow:hidden}</style>\n${bodyMatch ? bodyMatch[1].trim() : ''}\n`;
+fs.writeFileSync(path.join(DIST, 'artifact.html'), artifactHtml);
+
 const size = fs.statSync(path.join(DIST, 'app.js')).size;
 console.log(`[build] dist/app.js ${(size / 1024).toFixed(0)} KB`);
+// Size report for data files (artifact limit: 15 MB per binary file, 64 MB per publish).
+let total = size;
+const walk = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); const st = fs.statSync(p); if (st.isDirectory()) walk(p); else { total += st.size; if (st.size > 15 * 1024 * 1024) console.warn(`[build] WARNING ${p} is ${(st.size / 1048576).toFixed(1)} MB (> 15 MB artifact limit)`); } } };
+if (fs.existsSync(path.join(DIST, 'data'))) walk(path.join(DIST, 'data'));
+console.log(`[build] total dist payload ${(total / 1048576).toFixed(1)} MB`);

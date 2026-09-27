@@ -25,6 +25,7 @@ sf-flight-sim/
   src/world/city/*        buildings, roads, trees, street lights          [D city]
   src/world/landmarks/*   Golden Gate, Bay Bridge, towers, ...            [E landmarks]
   src/world/airport/*     SFO runways, markings, lights, terminals        [F airport]
+  src/world/traffic/*     road traffic, boats, AI air traffic at SFO      [I living world]
   src/aircraft/index.js, fdm/*, controls/*, systems/*   flight model      [G1 flight]
   src/aircraft/defs/*     shared geometry/perf numbers (frozen contract)  [coordinator]
   src/aircraft/models/*, cockpit/*   3D aircraft + cockpits               [G2 aircraft art]
@@ -83,7 +84,7 @@ sf-flight-sim/
   add `&camera=free&pos=x,y,z&look=x,y,z` to the URL (works once the camera module supports
   `setFree`; otherwise the fallback sets `engine.camera` directly).
 * URL params (see `src/main.js`): `autostart, aircraft, spawn, time, weather, camera, quality, test,
-  pos, look, only (comma list of world modules to init: terrain,water,landmarks,airport,city,clouds), paused`.
+  pos, look, only (comma list of world modules to init: terrain,water,landmarks,airport,city,clouds,traffic), paused`.
   You may add your own namespaced params (e.g. `cityDebug=1`) read via `engine.params`.
 * Sandbox pages: you may create `sandbox/<ID>-something.html` + module(s) for isolated testing
   (copy the import map from `index.html`). Load them with the harness: `--url /sandbox/<ID>-x.html`
@@ -128,7 +129,7 @@ sf-flight-sim/
   Order constants `ORDER` in `engine.js`: INPUT 0, AIRCRAFT 100, AIRCRAFT_VIS 200, CAMERA 300, ENV 400,
   WORLD 500, EFFECTS 600, TRAFFIC 650, AUDIO 700, UI 800. `fixedUpdate` runs at 120 Hz while unpaused.
 * **Init order** (main.js): ui → data → pipeline → sky → terrain → water → landmarks → airport →
-  city → clouds → aircraft → camera → audio → warm-up → menu → `startFlight()`.
+  city → clouds → traffic → aircraft → camera → audio → warm-up → menu → `startFlight()`.
   So: landmarks & airport register building exclusions/colliders/surfaces **before** the city is
   created; the city must honour `engine.world.isBuildingExcluded(x, z)`.
 * Events (`engine.events.on(type, fn)`):

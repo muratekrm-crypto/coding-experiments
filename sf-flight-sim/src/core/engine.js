@@ -78,6 +78,7 @@ export class Engine {
     this.city = null;       // world/city
     this.landmarks = null;  // world/landmarks
     this.airport = null;    // world/airport
+    this.traffic = null;    // world/traffic (cars, boats, AI aircraft)
     this.aircraft = null;   // aircraft manager (FDM + model)
     this.cameraRig = null;  // camera modes
     this.audio = null;
