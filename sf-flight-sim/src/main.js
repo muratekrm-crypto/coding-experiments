@@ -3,6 +3,9 @@
 import * as THREE from 'three';
 import { createContext } from './core/context.js';
 import { createAdaptiveResolution } from './core/perf.js';
+import { installBase64BinFetch } from './core/bin-fetch.js';
+
+if (import.meta.env.VITE_BIN_AS_B64) installBase64BinFetch();
 import { getSpawn } from './world/airports/spawns.js';
 
 const SYSTEMS = [
