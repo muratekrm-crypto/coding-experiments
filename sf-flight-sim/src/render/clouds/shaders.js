@@ -83,7 +83,7 @@ vec3 fogNoise(vec2 wxz) {
               textureLod(tDetail, vec3(xz * (1.0 / 620.0), 0.25 + ev * 0.001), 0.0).r);     // ~150 m lumps
 }
 float fogRelief(vec3 n, float thin) {
-  return ((n.x - 0.5) * 46.0 + (n.y - 0.5) * 34.0 + (n.z - 0.5) * 14.0) * (0.45 + 0.55 * thin);
+  return ((n.x - 0.5) * 40.0 + (n.y - 0.5) * 40.0 + (n.z - 0.5) * 14.0) * (0.45 + 0.55 * thin);
 }
 float fogDensity(vec3 p, float h, out float top, out float glow, out float crest) {
   vec4 m = textureLod(tMarine, (p.xz - uMarineXf.xy) * uMarineXf.zw, 0.0);
@@ -354,10 +354,10 @@ void main() {
           float rz = fogRelief(fogNoise(p.xz + vec2(0.0, 24.0)), thn);
           vec3 nrm = normalize(vec3(-(rx - r0) / 24.0 * 2.2, 1.0, -(rz - r0) / 24.0 * 2.2));
           float lam = max(dot(nrm, uKeyDir), 0.0) / max(uKeyDir.y, 0.12);
-          slope = mix(1.0, clamp(lam, 0.2, 1.7), 1.0 - smoothstep(0.0, 40.0, below));
+          slope = mix(1.0, clamp(lam, 0.2, 1.25), 1.0 - smoothstep(0.0, 40.0, below));
         }
-        vec3 sun = uKeyColor * (multiScatter(od, cosT) * uLight.x * 0.5 + clamp(uKeyDir.y, 0.08, 1.0) * tdf * 0.06 / (1.0 + 0.3 * od)) * (0.35 + 0.65 * cr) * slope;
-        vec3 amb = ambTop * uLight.y * (0.35 + 0.65 * exp(-uMarine.x * below * 0.25)) * (0.5 + 0.5 * cr);
+        vec3 sun = uKeyColor * (multiScatter(od, cosT) * uLight.x * 0.42 + clamp(uKeyDir.y, 0.08, 1.0) * tdf * 0.05 / (1.0 + 0.3 * od)) * (0.22 + 0.78 * cr) * slope;
+        vec3 amb = ambTop * uLight.y * (0.35 + 0.65 * exp(-uMarine.x * below * 0.25)) * (0.42 + 0.58 * cr);
         vec3 gl = uGlow * glow * (0.6 + 0.4 * exp(-max(h, 0.0) / 250.0));
         S = sun + amb + gl;
       }

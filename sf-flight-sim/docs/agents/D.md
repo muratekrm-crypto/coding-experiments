@@ -40,8 +40,16 @@ broken reflections), masonry office, retail, industrial (corrugated, roll-up doo
 parking (open bands), residential tower, SoMa brick, ribbon windows, concrete. Floor height from
 `levels`; windows are box-filtered (no moiré), per-window random blinds/tints; ground-contact AO,
 cornice + shadow line, weathering noise. Roofs: data roof colour + membrane/gravel/shingle/tile
-patterns. Night: lit windows by hour (`uLit`: offices empty out after 19 h, homes until midnight),
-shops, crown lights on towers > 80 m, aviation lights (> 70 m, flashing), road light pools.
+patterns. Night (retuned after the coordinator's review): lit windows by hour (`uLit`: homes ~100 %
+of their base 48–55 % at 21–22 h, offices fade 70 %→30 % from 19 h to 23 h), warm 2700–3000 K home
+light, no distance averaging (sub-pixel lit cells alias into sparkle; far LOD uses pseudo columns
+from world position), warm street-light spill on lower facades, crown lights on some towers
+> 80 m, flashing aviation lights (> 70 m). Street lamps are placed deterministically
+(spacing 32/38.4/48/51.2 m dividing the 1536 m along-wrap, phase/side/type hashes) and the road
+shader reproduces the exact same placement, so light pools sit under each lamp sprite and fall
+off between them (no continuous stripes). Lamp mix: ≈60 % warm-white 3000 K, 35 % sodium 2100 K,
+5 % cool 4000 K (freeways sodium-heavy); far lamps keep a ≥ 1.7 px point with linear falloff →
+a carpet of warm points at 5–20 km. Verified: `shots/D/night_28l.png`, `shots/D/night_downtown.png`.
 
 ## Public API (`engine.city`)
 ```js
