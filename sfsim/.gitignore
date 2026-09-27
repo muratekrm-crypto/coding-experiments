@@ -6,3 +6,10 @@ tools/**/.cache/
 **/__pycache__/
 *.pyc
 .DS_Store
+# --- TEMPORARY (lead): large generated binaries are committed once final, not as WIP ---
+data/**/*.pak
+data/**/*.bin
+data/**/*.webp
+models/**/*.glb
+fdm/*.wasm
+audio/*.mp3
