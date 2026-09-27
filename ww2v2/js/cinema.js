@@ -2060,60 +2060,84 @@
   scMemorial.gentle = 1;
 
   /* ================================================ SCENE: landing ====== */
-  function craftBack(g, x, y, s, dark, rim, S, i) {
-    var t = S.t, bob = sin(t * 2 + i) * 2 * s;
-    g.save(); g.translate(x, y + bob); g.scale(s, s);
-    g.fillStyle = rim; poly(g, [[-41, -31], [41, -31], [37, 2], [-37, 2]]); g.fill();
-    g.fillStyle = dark; poly(g, [[-40, -30], [40, -30], [36, 3], [-36, 3]]); g.fill();
-    g.fillRect(-36, -40, 72, 12);
-    for (var k = 0; k < 7; k++) { g.beginPath(); g.ellipse(-27 + k * 9, -30, 4.4, 3.6, 0, PI, TAU); g.fill(); }
-    g.fillRect(14, -44, 12, 14); g.beginPath(); g.ellipse(20, -46, 5, 4, 0, PI, TAU); g.fill();
-    g.fillStyle = 'rgba(236,236,228,0.7)';
-    for (k = 0; k < 6; k++) { var a = hash(k + flo(t * 12), i) * PI; g.beginPath(); g.ellipse(-44 + hash(k, i) * 88, 0, 6 + hash(k, 3) * 6, 2.5, 0, 0, TAU); g.fill(); }
+  function craftBack(g, x, y, s, hull, rim, S, i) {  // LCVP from astern, ramp raised at the far end
+    var t = S.t, bob = sin(t * 2 + i) * 1.5 * s, rl = sin(t * 1.3 + i * 2) * 0.025, k, gr;
+    g.save(); g.translate(x, y + bob); g.rotate(rl); g.scale(s, s);
+    for (k = -1; k <= 1; k += 2) {                                    // wake fanning toward the camera
+      gr = g.createLinearGradient(0, 2, 0, 46); gr.addColorStop(0, 'rgba(232,234,228,0.5)'); gr.addColorStop(1, 'rgba(232,234,228,0)');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(k * 22, 2); g.quadraticCurveTo(k * 46, 18, k * 78, 46); g.lineTo(k * 58, 46); g.quadraticCurveTo(k * 34, 20, k * 12, 3); g.fill();
+    }
+    g.fillStyle = rim; poly(g, [[-27, -47], [27, -47], [31, -31], [-31, -31]]); g.fill();
+    g.fillStyle = mixh(hull, '#000000', 0.25); poly(g, [[-26, -46], [26, -46], [30, -31], [-30, -31]]); g.fill();
+    g.fillStyle = 'rgba(232,234,228,0.55)';                           // bow spray at the ramp corners
+    for (k = -1; k <= 1; k += 2) { var sp3 = 6 + 5 * abs(sin(t * 3 + i + k)); g.beginPath(); g.moveTo(k * 28, -33); g.quadraticCurveTo(k * (36 + sp3), -40 - sp3, k * (44 + sp3), -30); g.quadraticCurveTo(k * 36, -34, k * 28, -31); g.fill(); }
+    for (k = 0; k < 2; k++) for (var j = 0; j < 7; j++) {             // helmets over the gunwale
+      var hx = -27 + j * 9 + k * 4.5, hy2 = -31 + k * 3;
+      g.fillStyle = rim; g.beginPath(); g.ellipse(hx - 0.6, hy2 - 0.8, 4.3, 3.7, 0, PI, TAU); g.fill();
+      g.fillStyle = '#15191a'; g.beginPath(); g.ellipse(hx, hy2, 4.2, 3.5, 0, PI, TAU); g.fill();
+    }
+    g.fillStyle = rim; poly(g, [[-41, -31], [41, -31], [38, 4], [-38, 4]]); g.fill();
+    g.fillStyle = hull; poly(g, [[-40, -29.5], [40, -29.5], [37, 5], [-37, 5]]); g.fill();
+    g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(-37, -12, 74, 2); g.fillRect(-4, -26, 8, 30);
+    g.fillStyle = '#15191a'; g.fillRect(22, -45, 9, 16); g.beginPath(); g.ellipse(26.5, -46, 5, 4, 0, PI, TAU); g.fill();
+    g.fillStyle = rim; g.fillRect(22, -45, 1.2, 16);
     g.restore();
   }
-  function hedgehog(g, x, y, s) { g.lineWidth = 2.2 * s; line(g, x - 9 * s, y, x + 7 * s, y - 16 * s); line(g, x + 9 * s, y, x - 7 * s, y - 16 * s); line(g, x, y - 18 * s, x + 1 * s, y + 1 * s); }
+  function hedgehog(g, x, y, s, rim) {                // Czech hedgehog: three steel beams
+    g.lineCap = 'butt';
+    for (var k = 0; k < 2; k++) {
+      g.strokeStyle = k ? g.fillStyle : rim; g.lineWidth = 2.6 * s; var o = k ? 0 : -0.8;
+      line(g, x - 10 * s + o, y, x + 8 * s + o, y - 17 * s); line(g, x + 10 * s + o, y, x - 8 * s + o, y - 17 * s); line(g, x - 2 * s + o, y - 19 * s, x + 2 * s + o, y + 1 * s);
+    }
+  }
   function scLanding(g, S) {
     var p = S.p, night = bool(p.night), nC = int(p.craft, 5, 0, 16), cliff = bool(p.cliff), jungle = bool(p.jungle), trac = bool(p.tracers), smk = bool(p.smoke), t = S.t, i;
     var sky = night ? 'night' : (jungle ? 'day' : 'grey'), Lg = LIGHT[sky], hy = CH * 0.4, beachY = CH * 0.53;
+    var land = night ? '#1e1a16' : (jungle ? '#4a4a36' : '#5a5a54'), hull = night ? '#1c2220' : '#3a4440';
     S.look = night ? 'amber' : (jungle ? 'day' : 'winter');
     g.drawImage(skySprite(S, sky, hy), 0, 0);
     if (night) flares(g, S, 3, S.seed);
     clouds(g, S, { key: 'l' + sky, n: 5, y0: 20, y1: hy * 0.8, lit: Lg.rim, body: mixh(SKY[sky][1], SKY[sky][2], 0.5), shade: SKY[sky][0], alpha: 0.7, wide: true });
-    if (jungle) { g.fillStyle = mixh(Lg.far, '#000000', 0.1); poly(g, [[CW * 0.55, hy + 20], [CW * 0.72, hy - 90], [CW * 0.78, hy - 96], [CW * 0.95, hy + 20]]); g.fill(); }
-    if (cliff) {
-      g.fillStyle = Lg.mid; g.beginPath(); g.moveTo(-60, beachY);
-      for (i = 0; i <= 12; i++) g.lineTo(i * 50 - 60, hy - 60 + hash(i, S.seed) * 30 + (i > 9 ? (i - 9) * 30 : 0));
-      g.lineTo(560, beachY); g.fill();
-      g.strokeStyle = 'rgba(0,0,0,0.25)'; for (i = 0; i < 20; i++) line(g, hash(i, 2) * 520 - 40, hy - 40 + hash(i, 3) * 60, hash(i, 4) * 520 - 40, beachY - 10);
+    for (i = 0; i < 3; i++) { var sx0 = CW * (0.2 + i * 0.3), sa0 = fr(t / 3.1 + i * 0.4); g.drawImage(shipSprite(S, 'warship', 60, mixh(Lg.far, '#000000', 0.3), null, null, i), sx0 - 34, hy - 30); if (sa0 < 0.08) flash(g, sx0 + 18, hy - 12, 12, 1 - sa0 / 0.08); }
+    if (jungle) { g.fillStyle = mixh(Lg.far, '#000000', 0.15); poly(g, [[CW * 0.52, hy + 30], [CW * 0.7, hy - 96], [CW * 0.77, hy - 102], [CW * 0.96, hy + 30]]); g.fill(); }
+    if (cliff) {                                                           // headland with strata
+      var top = [], k;
+      for (k = 0; k <= 10; k++) top.push([k * 46 - 60, hy - 66 + hash(k, S.seed) * 22 + (k > 8 ? (k - 8) * 16 : 0)]);
+      var cg = g.createLinearGradient(-60, 0, 470, 0); cg.addColorStop(0, mixh(land, '#000000', 0.45)); cg.addColorStop(1, mixh(land, '#ffffff', 0.08));
+      g.fillStyle = cg; g.beginPath(); g.moveTo(-60, beachY - 16); for (k = 0; k < top.length; k++) g.lineTo(top[k][0], top[k][1]);
+      g.lineTo(480, beachY - 16); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,0.28)'; g.lineWidth = 1.4;
+      for (k = 0; k < 7; k++) { var yk = hy - 40 + k * 14; g.beginPath(); g.moveTo(-60, yk); g.quadraticCurveTo(200, yk + sin(k) * 8, 440 + k * 5, yk + 6); g.stroke(); }
+      g.strokeStyle = night ? '#2a2a1a' : '#3a4a2a'; g.lineWidth = 5; g.beginPath(); g.moveTo(top[0][0], top[0][1]); for (k = 1; k < top.length; k++) g.lineTo(top[k][0], top[k][1]); g.stroke();
+      g.strokeStyle = Lg.rim; g.globalAlpha = 0.4; g.lineWidth = 1; g.stroke(); g.globalAlpha = 1;
     } else {
-      g.fillStyle = Lg.mid; g.beginPath(); g.moveTo(-60, beachY - 20);
-      for (i = 0; i <= 20; i++) g.lineTo(i * 55 - 60, hy + 12 + sin(i * 0.9 + S.seed) * 10);
-      g.lineTo(CW + 60, beachY - 20); g.fill();
+      g.fillStyle = land; g.beginPath(); g.moveTo(-60, beachY - 14);
+      for (i = 0; i <= 20; i++) g.lineTo(i * 55 - 60, hy + 14 + sin(i * 0.9 + S.seed) * 10);
+      g.lineTo(CW + 60, beachY - 14); g.fill();
     }
-    if (jungle) { g.strokeStyle = g.fillStyle = Lg.dark; for (i = 0; i < 9; i++) palm(g, i * 118 + 20 + S.par * 12, beachY - 14, 60 + hash(i, S.seed) * 40, (hash(i, 7) - 0.5) * 0.8); }
-    g.fillStyle = sky === 'night' ? '#2a261e' : '#9c8e70'; g.fillRect(-60, beachY - 22, CW + 120, 30);
-    g.strokeStyle = Lg.dark; for (i = 0; i < 14; i++) hedgehog(g, i * 72 + 20 + S.par * 14, beachY - 4 + (i % 2) * 5, 0.9);
+    if (jungle) { g.strokeStyle = g.fillStyle = Lg.dark; for (i = 0; i < 9; i++) palm(g, i * 118 + 20 + S.par * 12, beachY - 16, 60 + hash(i, S.seed) * 40, (hash(i, 7) - 0.5) * 0.8); }
+    g.fillStyle = night ? '#3a3226' : '#a39478'; g.fillRect(-60, beachY - 18, CW + 120, 26);
+    g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(-60, beachY - 2, CW + 120, 10);
+    g.fillStyle = Lg.dark; for (i = 0; i < 16; i++) hedgehog(g, i * 64 + 16 + S.par * 14, beachY - 2 + (i % 2) * 5, 0.85, Lg.rim);
+    if (smk) for (i = 0; i < 6; i++) smoke(g, S, i * 180 + 40, beachY - 8, 80, 150, 8, S.seed + i * 5, night ? 'dark' : 'pale', 0.9);
     var sc = SEAC[sky] || SEAC.grey;
     var sea = sp(S, 'lsea' + sky, CW, CH, function (x) { var gr = x.createLinearGradient(0, beachY, 0, CH); gr.addColorStop(0, sc[0]); gr.addColorStop(1, sc[1]); x.fillStyle = gr; x.fillRect(0, beachY + 6, CW, CH); });
     g.drawImage(sea, 0, 0);
-    g.fillStyle = 'rgba(236,236,226,0.4)'; for (i = 0; i < 3; i++) g.fillRect(-60, beachY + 6 + i * 6 + sin(t + i) * 2, CW + 120, 1.4);
-    if (smk) for (i = 0; i < 6; i++) smoke(g, S, i * 180 + 40, beachY - 6, 80, 140, 8, S.seed + i * 5, night ? 'dark' : 'pale', 0.9);
-    for (i = 0; i < 3; i++) { var sa = fr(t / 1.7 + i * 0.33), sxp = CW * hash(flo(t / 1.7 + i * 0.33) + i * 9, S.seed), syp = beachY + 40 + hash(i, flo(t / 1.7)) * 120;
-      if (sa < 0.6) { var shh = sin(sa / 0.6 * PI) * 60; g.fillStyle = 'rgba(236,236,228,0.7)'; g.beginPath(); g.moveTo(sxp - 10, syp); g.quadraticCurveTo(sxp - 8, syp - shh, sxp, syp - shh * 1.1); g.quadraticCurveTo(sxp + 8, syp - shh, sxp + 10, syp); g.fill(); } }
+    g.fillStyle = 'rgba(236,236,226,0.35)'; for (i = 0; i < 3; i++) g.fillRect(-60, beachY + 6 + i * 6 + sin(t + i) * 2, CW + 120, 1.3);
+    waves(g, S, beachY + 8, '#e4e8e6', 0.32, null);
+    for (i = 0; i < 4; i++) { var sa = fr(t / 1.9 + i * 0.27), key2 = flo(t / 1.9 + i * 0.27);
+      splash(g, CW * hash(key2 + i * 9, S.seed), beachY + 40 + hash(i, key2) * 150, 60 + hash(key2, i) * 50, sa / 0.7, night ? '#c8c0b0' : '#e9ebe6'); }
     if (trac) {
       var o = g.globalCompositeOperation; g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#ffb060'; g.lineWidth = 1.6; g.beginPath();
       for (i = 0; i < 10; i++) { var ta = fr(t * 1.3 + i * 0.13), tx0 = CW * (0.1 + 0.8 * hash(i, S.seed)), ty0 = hy + 20, tx1 = tx0 + (hash(i, 3) - 0.5) * 300, ty1 = CH;
         var ax = lerp(tx0, tx1, ta), ay = lerp(ty0, ty1, ta); g.moveTo(ax, ay); g.lineTo(ax + (tx1 - tx0) * 0.05, ay + (ty1 - ty0) * 0.05); }
       g.stroke(); g.globalCompositeOperation = o;
     }
-    waves(g, S, beachY + 8, '#e4e8e6', 0.35, null);
-    for (i = nC - 1; i >= 0; i--) {
-      var u = nC === 1 ? 0.5 : i / (nC - 1), z = 0.35 + 0.65 * ((i * 7) % nC) / mx(1, nC - 1);
-      var cy = lerp(beachY + 60, CH + 30, z) - t * 5 * (0.5 + z), cxp = lerp(90, CW - 90, u) + S.par * 30 * z;
-      craftBack(g, cxp, cy, 0.8 + z * 1.6, Lg.dark, Lg.rim, S, i);
+    var order = memo(S, 'lorder', function () { var a = [], k2; for (k2 = 0; k2 < nC; k2++) a.push({ u: nC === 1 ? 0.5 : k2 / (nC - 1), z: 0.3 + 0.7 * hash(k2, S.seed + 3) }); a.sort(function (m, n) { return m.z - n.z; }); return a; });
+    for (i = 0; i < order.length; i++) {
+      var c = order[i], cy = lerp(beachY + 50, CH + 10, c.z) - t * 4 * (0.5 + c.z), cxp = lerp(100, CW - 100, c.u) + (hash(i, 5) - 0.5) * 60 + S.par * 30 * c.z;
+      craftBack(g, cxp, cy, 0.7 + c.z * 1.5, hull, Lg.rim, S, i);
     }
-    for (i = 0; i < 4; i++) { var ws = lerp(beachY, CH, i / 4); g.fillStyle = 'rgba(220,226,224,0.1)'; g.fillRect(-60, ws + sin(t + i) * 3, CW + 120, 2); }
   }
 
   /* ================================================== SCENE: flash ====== */
