@@ -1,0 +1,92 @@
+{
+ "format": "sf-flight-sim imagery v1",
+ "description": "Sentinel-2 L2A true colour, robust multi-date composite, colour graded for display. Row 0 = north edge (minZ), column 0 = west edge (minX), texel centres at +0.5. u = (x - minX) / (maxX - minX), v = (z - minZ) / (maxZ - minZ) with v = 0 at the TOP row. sRGB colour data (use SRGBColorSpace).",
+ "attribution": "Contains modified Copernicus Sentinel data 2025",
+ "source": "Sentinel-2 L2A COGs (s3://sentinel-cogs, MGRS 10SEG + 10SEH, relative orbit 113), bands B04/B03/B02",
+ "dates": [
+  "2025-08-06",
+  "2025-08-18",
+  "2025-08-31",
+  "2025-09-15",
+  "2025-09-20",
+  "2025-10-05",
+  "2025-10-10",
+  "2025-10-17",
+  "2025-10-20"
+ ],
+ "scenes": [
+  "S2C_10SEG_20250806_0_L2A",
+  "S2A_10SEG_20250818_0_L2A",
+  "S2B_10SEG_20250831_0_L2A",
+  "S2C_10SEG_20250915_0_L2A",
+  "S2B_10SEG_20250920_0_L2A",
+  "S2C_10SEG_20251005_0_L2A",
+  "S2B_10SEG_20251010_0_L2A",
+  "S2A_10SEG_20251017_0_L2A",
+  "S2B_10SEG_20251020_1_L2A"
+ ],
+ "images": {
+  "base": {
+   "file": "imagery-base.jpg",
+   "nominalResolution": 20,
+   "width": 2428,
+   "height": 2830,
+   "bounds": {
+    "minX": -23924.469,
+    "maxX": 24630.727,
+    "minZ": -37592.086,
+    "maxZ": 19012.472
+   },
+   "latlon": {
+    "south": 37.45,
+    "north": 37.96,
+    "west": -122.65,
+    "east": -122.1
+   },
+   "pixelSizeX": 19.99802,
+   "pixelSizeZ": 20.00161
+  },
+  "hi": {
+   "file": "imagery-hi.jpg",
+   "nominalResolution": 10,
+   "width": 1677,
+   "height": 2886,
+   "bounds": {
+    "minX": -13772.019,
+    "maxX": 3001.594,
+    "minZ": -24828.313,
+    "maxZ": 4028.913
+   },
+   "latlon": {
+    "south": 37.585,
+    "north": 37.845,
+    "west": -122.535,
+    "east": -122.345
+   },
+   "pixelSizeX": 10.00215,
+   "pixelSizeZ": 9.99904
+  }
+ },
+ "grade": {
+  "offset": [
+   0.005,
+   0.007,
+   0.01
+  ],
+  "gain": [
+   3.15,
+   3.0,
+   2.82
+  ],
+  "white": 1.6,
+  "contrast": 1.15,
+  "pivot": 0.42,
+  "saturation": 1.38,
+  "sharpen": 0.5,
+  "floor": [
+   0.004,
+   0.008,
+   0.011
+  ]
+ }
+}

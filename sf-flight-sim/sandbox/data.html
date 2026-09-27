@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data sandbox</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #202428; font: 12px/1.4 system-ui, sans-serif; }
+      #hud { position: fixed; left: 8px; top: 8px; padding: 6px 8px; background: #000a; color: #fff; border-radius: 4px; white-space: pre; pointer-events: none; }
+      #hud:empty { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="hud"></div>
+    <script type="module" src="./data.js"></script>
+  </body>
+</html>

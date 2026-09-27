@@ -40,6 +40,8 @@ DATASETS = {
                        ['id', 'geometry', 'building_id', 'names', 'height', 'min_height', 'num_floors', 'roof_shape',
                         'roof_height', 'is_underground', 'bbox']),
     'land_use': ('theme=base/type=land_use/', ['id', 'geometry', 'subtype', 'class', 'names', 'bbox']),
+    'water': ('theme=base/type=water/', ['id', 'geometry', 'subtype', 'class', 'names', 'is_salt', 'is_intermittent', 'bbox']),
+    'land': ('theme=base/type=land/', ['id', 'geometry', 'subtype', 'class', 'names', 'bbox']),
 }
 
 

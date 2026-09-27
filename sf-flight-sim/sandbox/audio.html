@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Audio sandbox — SF Flight Sim</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root { color-scheme: dark; --bg: #0b1016; --panel: #111a24e8; --line: #ffffff1c; --text: #e8eef5; --dim: #9fb0c2; --accent: #e0523f; --ok: #5ec27a; --warn: #f0b44c; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font: 12px/1.35 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      #panel { position: fixed; left: 10px; top: 10px; bottom: 10px; width: 390px; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; box-sizing: border-box; backdrop-filter: blur(6px); }
+      h1 { font-size: 14px; margin: 0 0 2px; letter-spacing: 0.04em; }
+      h1 span { color: var(--accent); }
+      h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); margin: 12px 0 6px; font-weight: 600; }
+      .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+      button { background: #1c2835; color: var(--text); border: 1px solid #ffffff26; border-radius: 6px; padding: 4px 8px; font: inherit; cursor: pointer; }
+      button:hover { background: #26374a; }
+      button.on { background: #7a2a20; border-color: var(--accent); }
+      button.big { padding: 7px 12px; font-weight: 600; background: var(--accent); border-color: var(--accent); }
+      label.sl { display: grid; grid-template-columns: 112px 1fr 52px; gap: 6px; align-items: center; margin: 2px 0; color: var(--dim); }
+      label.sl output { color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+      input[type='range'] { width: 100%; accent-color: var(--accent); }
+      label.ck { display: inline-flex; gap: 4px; align-items: center; color: var(--dim); margin-right: 8px; }
+      #status { color: var(--dim); font-variant-numeric: tabular-nums; white-space: pre-wrap; margin-top: 6px; font-size: 11px; }
+      #status b { color: var(--text); font-weight: 600; }
+      #scope { position: fixed; right: 10px; bottom: 10px; width: 420px; height: 150px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+      #tests { margin-top: 6px; font-size: 11px; }
+      #tests table { border-collapse: collapse; width: 100%; }
+      #tests td { padding: 2px 4px; border-bottom: 1px solid var(--line); }
+      .pass { color: var(--ok); } .fail { color: var(--accent); }
+      #hint { position: fixed; right: 10px; top: 10px; max-width: 420px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; color: var(--dim); }
+      #hint b { color: var(--text); }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <div id="panel">
+      <h1><span>SF</span> FLIGHT SIM · audio sandbox</h1>
+      <div class="row" style="margin: 6px 0">
+        <button id="start" class="big">▶ Start audio</button>
+        <button id="pause">Pause</button>
+        <label class="sl" style="grid-template-columns: 50px 1fr 36px; flex: 1"><span>Volume</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.7" /><output></output></label>
+      </div>
+
+      <h2>Aircraft · view</h2>
+      <div class="row" id="aircraftBtns"></div>
+      <div class="row" id="viewBtns" style="margin-top: 5px"></div>
+
+      <h2>Scripted flights</h2>
+      <div class="row" id="scriptBtns"></div>
+
+      <h2>Live controls</h2>
+      <div id="sliders"></div>
+      <div class="row" style="margin-top: 4px">
+        <label class="ck"><input type="checkbox" id="onGround" />on ground</label>
+        <select id="groundType"><option>runway</option><option>taxiway</option><option>apron</option><option value="ground">grass</option></select>
+        <label class="ck"><input type="checkbox" id="stallWarning" />stall warning</label>
+        <label class="ck"><input type="checkbox" id="scraping" />scraping</label>
+        <label class="ck"><input type="checkbox" id="traffic" />AI traffic</label>
+      </div>
+
+      <h2>One-shots</h2>
+      <div class="row" id="shotBtns"></div>
+
+      <h2>Voice · GPWS</h2>
+      <div class="row" id="gpwsBtns"></div>
+      <h2>Voice · ATC</h2>
+      <div class="row" id="atcBtns"></div>
+
+      <h2>Offline render self-test</h2>
+      <div class="row"><button id="selftest">Run checks</button><span id="selftestInfo" style="color: var(--dim)"></span></div>
+      <div id="tests"></div>
+      <div id="status"></div>
+    </div>
+    <div id="hint"><b>Audio sandbox.</b> Press <b>Start audio</b> (browsers need a click), pick an aircraft and a view, then try a scripted flight or drive the sliders. Speech needs a browser with English speechSynthesis voices.</div>
+    <canvas id="scope" width="840" height="300"></canvas>
+    <script type="module" src="./audio.js"></script>
+  </body>
+</html>

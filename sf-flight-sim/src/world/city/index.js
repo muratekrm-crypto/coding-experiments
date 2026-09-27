@@ -1,4 +1,396 @@
-// Placeholder system — replaced by the owning agent. Contract: CONTRACTS.md.
-export async function init(ctx) {
-  return { update(dt, ctx) {} };
+// City system: San Francisco's buildings, roads, street lights and trees.
+// Contract: CONTRACTS.md (system #4). Sets ctx.city = { roads, stats(), … }.
+//
+//   buildings.js   worker-built tile meshes + obstacle grid   (facadeMaterial.js, buildingMesh.js)
+//   roads.js       draped road ribbons with lane markings / night glow
+//   lights.js      street lights + aviation obstruction lights (night)
+//   trees.js       streamed instanced trees (3D near, impostors far)
+import * as THREE from 'three';
+import { createBuildings } from './buildings.js';
+import { createRoads } from './roads.js';
+import { createStreetLights, createAviationLights, pointScale } from './lights.js';
+import { createTrees } from './trees.js';
+import { decodePNG } from '../../data/png.js';
+import { parseBuildingsV1, parseRoadsV1 } from './buildingsFallback.js';
+import { getSpawn } from '../airports/spawns.js';
+import { loadStaticExclusions, normalizeExclusions, exclusionKey } from './exclusions.js';
+import { KIND } from './styles.js';
+import { createMockBuildings, createMockRoads } from './mock.js';
+
+// Loaders owned by the DATA agent. import.meta.glob keeps this module loadable when one is missing.
+const LOADERS = import.meta.glob(['../../data/buildings.js', '../../data/roads.js']);
+
+async function loader(name) {
+  const key = `../../data/${name}.js`;
+  if (!LOADERS[key]) return null;
+  try {
+    return await LOADERS[key]();
+  } catch (err) {
+    console.warn(`[city] loader ${name}.js failed to import`, err);
+    return null;
+  }
+}
+
+const parseMs = {};
+async function loadData(ctx, file, loaderName, fnName, onProgress, fallback = null) {
+  const mod = await loader(loaderName);
+  const fn = mod?.[fnName] ?? mod?.default ?? fallback;
+  if (typeof fn !== 'function') return null;
+  try {
+    const buf = await ctx.data.binary(file, { onProgress });
+    const t = performance.now();
+    const out = await fn(buf);
+    parseMs[file] = Math.round(performance.now() - t);
+    return out;
+  } catch (err) {
+    console.warn(`[city] ${file} unavailable`, err?.message ?? err);
+    return null;
+  }
+}
+
+/** The landcover raster the terrain system already decoded (avoids a second 150 ms decode). */
+function sharedLandcover(ctx) {
+  const t = ctx.world.terrain;
+  const lc = t?.landcover;
+  if (lc?.rgba && lc.bounds && lc.width) return { width: lc.width, height: lc.height, data: lc.rgba, bounds: lc.bounds };
+  const tex = t?.uniforms?.tLand?.value;
+  const r = t?.uniforms?.uLandR?.value;
+  if (tex?.image?.data && tex.image.width && r) {
+    return { width: tex.image.width, height: tex.image.height, data: tex.image.data, bounds: { minX: r.x, minZ: r.y, maxX: r.z, maxZ: r.w } };
+  }
+  return null;
+}
+
+/** Landcover raster { width, height, data (RGBA), bounds } — shared, or fetched + decoded in a worker. */
+async function loadLandcover(ctx) {
+  const shared = sharedLandcover(ctx);
+  if (shared) return shared;
+  try {
+    const [bytes, meta] = await Promise.all([ctx.data.binary('landcover.png'), ctx.data.json('landcover.json')]);
+    let img = null;
+    if (typeof Worker !== 'undefined') {
+      try {
+        img = await new Promise((resolve, reject) => {
+          const w = new Worker(new URL('./landcoverWorker.js', import.meta.url), { type: 'module' });
+          w.onmessage = (e) => {
+            w.terminate();
+            if (e.data.error) reject(new Error(e.data.error));
+            else resolve(e.data);
+          };
+          w.onerror = (e) => {
+            w.terminate();
+            reject(new Error(e.message ?? 'landcover worker failed'));
+          };
+          w.postMessage({ bytes }, [bytes]);
+        });
+      } catch (err) {
+        console.warn('[city] landcover worker failed, decoding on the main thread', err);
+      }
+    }
+    if (!img) img = decodePNG(await ctx.data.binary('landcover.png'));
+    return { ...img, bounds: meta.bounds };
+  } catch (err) {
+    console.warn('[city] landcover unavailable — no trees', err?.message ?? err);
+    return null;
+  }
+}
+
+/** Maps the data's building kinds onto styles.js KIND codes (tolerant of several encodings). */
+export function kindCodes(B) {
+  const out = new Uint8Array(B.count);
+  if (!B.kind) return out;
+  const names = B.kindNames ?? B.kinds ?? null;
+  const byName = (s) => {
+    s = String(s ?? '').toLowerCase();
+    if (!s || s === 'unknown') return KIND.UNKNOWN;
+    if (/resid|house|apart|dormitory|terrace|detached|bungalow|cabin|hut/.test(s)) return KIND.RESIDENTIAL;
+    if (/commerc|retail|office|hotel|supermarket|kiosk|entertain/.test(s)) return KIND.COMMERCIAL;
+    if (/indus|warehouse|factory|manufact|agric|farm|service/.test(s)) return KIND.INDUSTRIAL;
+    if (/civic|educ|school|univ|college|relig|church|temple|medical|hospital|government|public|military/.test(s)) return KIND.CIVIC;
+    if (/transport|station|hangar|terminal|parking|train/.test(s)) return KIND.TRANSPORT;
+    if (/outbuild|shed|garage|carport|roof|storage|^other$/.test(s)) return KIND.OUTBUILDING;
+    return KIND.UNKNOWN;
+  };
+  if (Array.isArray(names) && names.length) {
+    const map = names.map(byName);
+    for (let i = 0; i < B.count; i++) out[i] = map[B.kind[i]] ?? 0;
+  } else {
+    // mock / legacy numeric codes: 0 unknown, 1 residential, 2 commercial, 3 industrial, 4 civic,
+    // 5 transport, 6 outbuilding
+    for (let i = 0; i < B.count; i++) out[i] = Math.min(6, B.kind[i]);
+  }
+  return out;
+}
+
+/** Human name of building i from whichever names encoding the loader uses. */
+export function makeNameOf(B) {
+  const n = B.names;
+  if (!n) return () => undefined;
+  const idx = B.nameIndex ?? B.nameIdx;
+  if (idx && Array.isArray(n)) return (i) => (idx[i] === 0xffffffff ? undefined : n[idx[i]] || undefined);
+  if (Array.isArray(n)) return (i) => n[i] || undefined;
+  if (n instanceof Map) return (i) => n.get(i) ?? (B.id ? n.get(B.id[i]) : undefined);
+  if (typeof n === 'object') return (i) => n[i] ?? undefined;
+  return () => undefined;
+}
+
+const _frustum = new THREE.Frustum();
+const _m4 = new THREE.Matrix4();
+const _sphere = new THREE.Sphere();
+
+/**
+ * Draw calls / triangles the city actually submits for `camera` (visible AND in the frustum, the
+ * way three.js culls; instanced meshes count instanceCount × triangles; points count as calls).
+ */
+export function frustumStats(root, camera) {
+  camera.updateMatrixWorld();
+  _m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  _frustum.setFromProjectionMatrix(_m4);
+  const out = { calls: 0, triangles: 0, points: 0 };
+  root.traverseVisible((o) => {
+    if (!o.isMesh && !o.isPoints) return;
+    const g = o.geometry;
+    if (o.frustumCulled && g.boundingSphere) {
+      _sphere.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);
+      if (!_frustum.intersectsSphere(_sphere)) return;
+    }
+    const inst = g.isInstancedBufferGeometry ? g.instanceCount : 1;
+    if (!inst) return;
+    out.calls++;
+    if (o.isPoints) {
+      out.points += g.drawRange.count === Infinity ? g.attributes.position?.count ?? 0 : g.drawRange.count;
+      return;
+    }
+    const n = g.index ? g.index.count : g.attributes.position.count;
+    out.triangles += (n / 3) * inst;
+  });
+  return out;
+}
+
+// Share of windows lit at night by clock hour: [hour, residential, office, shops].
+const LIT_TABLE = [
+  [0, 0.2, 0.14, 0.15],
+  [2, 0.09, 0.1, 0.05],
+  [4, 0.06, 0.09, 0.04],
+  [6, 0.2, 0.3, 0.15],
+  [8, 0.18, 0.6, 0.5],
+  [12, 0.1, 0.7, 0.6],
+  [17, 0.3, 0.75, 0.85],
+  [19, 0.4, 0.55, 0.85],
+  [21, 0.36, 0.34, 0.6],
+  [23, 0.26, 0.2, 0.3],
+  [24, 0.2, 0.14, 0.15],
+];
+
+export function litFractions(hour, out = [0, 0, 0]) {
+  const h = ((hour % 24) + 24) % 24;
+  for (let k = 0; k < LIT_TABLE.length - 1; k++) {
+    const a = LIT_TABLE[k];
+    const b = LIT_TABLE[k + 1];
+    if (h >= a[0] && h <= b[0]) {
+      const t = (h - a[0]) / (b[0] - a[0]);
+      for (let c = 0; c < 3; c++) out[c] = a[c + 1] + (b[c + 1] - a[c + 1]) * t;
+      return out;
+    }
+  }
+  return out;
+}
+
+/**
+ * @param {object} ctx engine context
+ * @param {{allowMock?: boolean}} [opts] allowMock: use the built-in mock city when data files are
+ *   missing (sandbox only — the real app shows no buildings rather than fake ones)
+ */
+export async function init(ctx, { allowMock = false } = {}) {
+  const t0 = performance.now();
+  const progress = (label, fraction) => ctx.bus.emit('loading:progress', { label, fraction });
+  progress('City: loading…', 0);
+
+  let bFrac = 0;
+  let rFrac = 0;
+  const report = () => progress('City: loading buildings & roads…', 0.1 + 0.6 * (0.7 * bFrac + 0.3 * rFrac));
+  const landcoverPromise = loadLandcover(ctx); // not awaited: trees appear when it lands
+  const [B0, R0, staticExclusions] = await Promise.all([
+    loadData(ctx, 'buildings.bin', 'buildings', 'loadBuildings', (f) => ((bFrac = f), report()), parseBuildingsV1),
+    loadData(ctx, 'roads.bin', 'roads', 'loadRoads', (f) => ((rFrac = f), report()), parseRoadsV1),
+    loadStaticExclusions(),
+  ]);
+  const B = B0 ?? (allowMock ? createMockBuildings() : null);
+  const R = R0 ?? (allowMock ? createMockRoads() : null);
+  if (!B0) console.warn(`[city] buildings.bin not available${B ? ' — using the mock city' : ''}`);
+  const tData = performance.now();
+  progress('City: preparing buildings…', 0.75);
+
+  // exclusions known now (static modules + systems that already initialised)
+  let runtimeKey = '';
+  const runtimeList = () => normalizeExclusions([...(ctx.landmarks?.exclusions ?? []), ...(ctx.airports?.exclusions ?? [])]);
+  const initial = [...staticExclusions, ...runtimeList()];
+  runtimeKey = exclusionKey(runtimeList());
+
+  // besides the camera, build around the aircraft (or its spawn point before it exists)
+  let spawnPt = null;
+  try {
+    const sp = getSpawn(ctx.settings.spawnId);
+    if (sp && Number.isFinite(sp.x)) spawnPt = { x: sp.x, y: sp.alt ?? 100, z: sp.z };
+  } catch {
+    spawnPt = null;
+  }
+  const focus = () => {
+    const p = ctx.aircraft?.state?.position;
+    return p ? [p] : spawnPt ? [spawnPt] : [];
+  };
+  const buildings = B ? createBuildings(ctx, B, { exclusions: initial, kinds: kindCodes(B), nameOf: makeNameOf(B), focus }) : null;
+  if (buildings) {
+    ctx.scene.add(buildings.group);
+    ctx.world.addObstacle(buildings.obstacles);
+  }
+
+  const tBuildings = performance.now();
+  progress('City: roads…', 0.8);
+  const roads = R ? createRoads(ctx, R) : null;
+  if (roads) ctx.scene.add(roads.group);
+  const streetLights = roads ? createStreetLights(ctx, R, roads.classes, roads.draw) : null;
+  if (streetLights) ctx.scene.add(streetLights.points);
+  const tRoads = performance.now();
+  const aviation = createAviationLights(ctx);
+  ctx.scene.add(aviation.points);
+  const roadName = R ? makeNameOf(R) : null;
+  let trees = null;
+  const makeTrees = (landcover) => {
+    if (trees || (!landcover && !R)) return;
+    trees = createTrees(ctx, { landcover, buildings, roads: R, roadName });
+    ctx.scene.add(trees.group);
+  };
+  if (ctx.manual) makeTrees(await landcoverPromise);
+  else landcoverPromise.then(makeTrees);
+
+  const lit = [0, 0, 0];
+  let clock = 0;
+  function night() {
+    return ctx.env?.nightFactor ?? 0;
+  }
+  function updateUniforms() {
+    if (!buildings) return;
+    const u = buildings.uniforms;
+    u.uNight.value = night();
+    const hour = ctx.env?.timeOfDay ?? ctx.settings.timeOfDay ?? 12;
+    litFractions(hour, lit);
+    u.uLit.value.set(lit[0], lit[1], 1.5, lit[2]);
+  }
+  function updateAll(dt, { unlimited = false } = {}) {
+    clock += dt;
+    updateUniforms();
+    const n = night();
+    const scale = pointScale(ctx);
+    if (buildings) buildings.update(ctx.camera, { unlimited, sync: unlimited });
+    if (roads) roads.update(ctx.camera, { night: n, unlimited });
+    if (streetLights) {
+      streetLights.uniforms.uScale.value = scale;
+      streetLights.update(ctx.camera, { night: n, unlimited, time: clock });
+    }
+    aviation.uniforms.uScale.value = scale;
+    aviation.update(buildings, { night: n, time: clock });
+    if (trees) trees.update(ctx.camera, { dt, unlimited });
+  }
+
+  ctx.city = {
+    roads: R,
+    buildings: B,
+    /** true per-frame cost for the current camera: { calls, triangles, points } per part */
+    frameStats(camera = ctx.camera) {
+      const parts = {
+        buildings: buildings?.group,
+        roads: roads?.group,
+        trees: trees?.group,
+        lights: streetLights?.points,
+        aviation: aviation.points,
+      };
+      const res = { total: { calls: 0, triangles: 0 } };
+      for (const [k, o] of Object.entries(parts)) {
+        if (!o) continue;
+        const st = frustumStats(o, camera);
+        res[k] = st;
+        res.total.calls += st.calls;
+        res.total.triangles += st.triangles;
+      }
+      return res;
+    },
+    stats() {
+      const v = buildings?.visibleStats() ?? { meshes: 0, triangles: 0 };
+      const rv = roads?.visibleStats() ?? { meshes: 0, triangles: 0 };
+      const tv = trees?.visibleStats() ?? { meshes: 0, triangles: 0 };
+      const lights = (streetLights?.points.visible ? 1 : 0) + (aviation.points.visible ? 1 : 0);
+      return {
+        visible: { calls: v.meshes + rv.meshes + tv.meshes + lights, triangles: v.triangles + rv.triangles + tv.triangles },
+        roads: roads ? { polylines: roads.stats.polylines, drawn: roads.stats.drawn, tiles: `${roads.stats.tilesBuilt}/${roads.stats.tilesTotal}`, visibleMeshes: rv.meshes, visibleTriangles: rv.triangles, mock: !!R?.mock } : null,
+        lights: streetLights ? { street: `${streetLights.count}/${streetLights.total}` } : null,
+        trees: trees ? { ...trees.stats, genMs: Math.round(trees.stats.genMs), visibleTriangles: tv.triangles } : null,
+        buildings: buildings
+          ? {
+              count: buildings.stats.buildings,
+              excluded: buildings.stats.excluded,
+              jobs: `${buildings.jobsBuilt}/${buildings.stats.jobsTotal}`,
+              builtTriangles: v.builtTriangles,
+              visibleMeshes: v.meshes,
+              visibleTriangles: v.triangles,
+              workerMs: Math.round(buildings.stats.workerMs),
+              initMs: Math.round(buildings.stats.initMs),
+              fallback: buildings.stats.fallback(),
+              mock: !!B?.mock,
+            }
+          : null,
+        timings,
+      };
+    },
+    /** Resolves when every building tile is built (tests / manual mode). */
+    whenReady: () => (buildings ? buildings.whenComplete(ctx.camera) : Promise.resolve(true)),
+  };
+
+  // LOD visibility is refreshed right before three.js projects the scene, with the camera that
+  // actually renders: the city updates before the camera system moves the camera (main.js order),
+  // so after a teleport/spawn the per-mesh LOD would otherwise lag one frame. Chains any
+  // existing hook; only the main camera drives LOD.
+  const prevHook = ctx.scene.onBeforeRender;
+  ctx.scene.onBeforeRender = function (renderer, scene, camera, target) {
+    prevHook?.call(this, renderer, scene, camera, target);
+    if (camera !== ctx.camera) return;
+    buildings?.refreshVisibility(camera);
+    roads?.refreshVisibility(camera);
+  };
+
+  // main-thread cost of init (data fetch excluded): parsing + set-up of each part
+  const timings = {
+    fetchAndParseMs: Math.round(tData - t0),
+    parseMs,
+    buildingsSetupMs: Math.round(tBuildings - tData),
+    roadsAndLightsSetupMs: Math.round(performance.now() - tBuildings),
+    roadsSetupMs: Math.round(tRoads - tBuildings),
+    initMs: Math.round(performance.now() - t0),
+  };
+
+  // Deterministic test mode: finish the whole city before the first frame is driven.
+  if (ctx.manual && buildings) {
+    progress('City: building…', 0.85);
+    await buildings.whenComplete(ctx.camera);
+  }
+  updateUniforms();
+  progress('City ready', 1);
+
+  let exclCheck = 0;
+  return {
+    update(dt, ctx) {
+      if (buildings && (exclCheck -= 1) <= 0) {
+        // landmarks / airports register their exclusion zones after the city initialised
+        exclCheck = 30;
+        const list = runtimeList();
+        const key = exclusionKey(list);
+        if (key !== runtimeKey) {
+          runtimeKey = key;
+          buildings.addExclusions(list);
+        }
+      }
+      // manual (test) mode: everything in range is completed synchronously every frame
+      updateAll(dt, { unlimited: ctx.manual });
+    },
+  };
 }

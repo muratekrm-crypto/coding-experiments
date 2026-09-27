@@ -1,0 +1,65 @@
+{
+ "format": "sf-terrain",
+ "version": 1,
+ "encoding": {
+  "type": "int16-planar-zigzag-planes-zlib",
+  "scale": 0.1,
+  "note": "q=round(h*10); r=q-(left+up-upleft) (row0: left, col0: up); u=zigzag(r) uint16; bytes = [u & 255 for all] + [u >> 8 for all]; zlib stream per grid (DecompressionStream \"deflate\")"
+ },
+ "lattice": "sample (i,j) at x = x0 + i*dx, z = z0 + j*dx; row j=0 is the NORTH edge (minZ)",
+ "grids": [
+  {
+   "name": "far",
+   "x0": -144000.0,
+   "z0": -157680.0,
+   "dx": 240.0,
+   "nx": 1204,
+   "nz": 1238,
+   "byteOffset": 0,
+   "byteLength": 1045744,
+   "sourceZoom": 11,
+   "min": -300.0,
+   "max": 1414.5
+  },
+  {
+   "name": "base",
+   "x0": -23940.0,
+   "z0": -37620.0,
+   "dx": 30.0,
+   "nx": 1621,
+   "nz": 1889,
+   "byteOffset": 1045744,
+   "byteLength": 1628564,
+   "sourceZoom": 13,
+   "min": -113.9,
+   "max": 785.3
+  },
+  {
+   "name": "hi",
+   "x0": -13777.5,
+   "z0": -24832.5,
+   "dx": 7.5,
+   "nx": 2239,
+   "nz": 3850,
+   "byteOffset": 2674308,
+   "byteLength": 3159156,
+   "sourceZoom": 15,
+   "min": -114.9,
+   "max": 410.9
+  }
+ ],
+ "worldBounds": {
+  "minX": -23924.46915148202,
+  "maxX": 24630.72654340855,
+  "minZ": -37592.085999916206,
+  "maxZ": 19012.47219304815
+ },
+ "hiBounds": {
+  "minX": -13772.019142549761,
+  "maxX": 3001.593915684614,
+  "minZ": -24828.313074051424,
+  "maxZ": 4028.9126713812757
+ },
+ "source": "AWS Terrain Tiles (terrarium; 3DEP/NED, SRTM, GMTED, ETOPO1, NOAA coastal DEMs) \u2014 https://registry.opendata.aws/terrain-tiles/",
+ "generated": "2026-09-27T10:01:20Z"
+}

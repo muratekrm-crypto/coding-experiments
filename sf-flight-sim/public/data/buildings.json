@@ -1,0 +1,186 @@
+{
+ "format": "sf-flight-sim buildings v1 (see src/data/buildings.js)",
+ "count": 262000,
+ "vertexCount": 2237729,
+ "bytes": 8121035,
+ "inSanFrancisco": 161513,
+ "kinds": {
+  "generic": 96836,
+  "residential": 136378,
+  "commercial": 14854,
+  "industrial": 6055,
+  "civic": 6011,
+  "transport": 752,
+  "other": 1114
+ },
+ "heightPercentiles": {
+  "5": 4.7,
+  "25": 6.0,
+  "50": 9.0,
+  "75": 10.2,
+  "95": 13.0,
+  "99": 20.0
+ },
+ "sfHeightPercentiles": {
+  "5": 7.8,
+  "25": 8.9,
+  "50": 9.8,
+  "75": 10.6,
+  "95": 13.0
+ },
+ "named": 11219,
+ "tallest": [
+  {
+   "name": "Salesforce Tower",
+   "height": 326.0,
+   "minHeight": 0.0,
+   "x": -1602.9,
+   "z": -18692.2
+  },
+  {
+   "name": "Transamerica Pyramid",
+   "height": 260.0,
+   "minHeight": 30.0,
+   "x": -2099.9,
+   "z": -19297.3
+  },
+  {
+   "name": "181 Fremont Tower",
+   "height": 244.4,
+   "minHeight": 0.0,
+   "x": -1436.6,
+   "z": -18697.7
+  },
+  {
+   "name": "555 California Street",
+   "height": 237.0,
+   "minHeight": 0.0,
+   "x": -2187.3,
+   "z": -18957.4
+  },
+  {
+   "name": "California Center",
+   "height": 212.0,
+   "minHeight": 0.0,
+   "x": -1893.5,
+   "z": -19012.8
+  },
+  {
+   "name": "Millennium Tower",
+   "height": 197.0,
+   "minHeight": 0.0,
+   "x": -1520.1,
+   "z": -18776.8
+  },
+  {
+   "name": "One Rincon Hill",
+   "height": 195.0,
+   "minHeight": 0.0,
+   "x": -1164.4,
+   "z": -18257.6
+  },
+  {
+   "name": null,
+   "height": 188.0,
+   "minHeight": 0.0,
+   "x": -1373.6,
+   "z": -18474.1
+  },
+  {
+   "name": "50 Fremont Center",
+   "height": 183.0,
+   "minHeight": 0.0,
+   "x": -1610.4,
+   "z": -18780.5
+  },
+  {
+   "name": "101 California",
+   "height": 183.0,
+   "minHeight": 0.0,
+   "x": -1666.3,
+   "z": -19038.9
+  },
+  {
+   "name": "Park Tower at Transbay",
+   "height": 183.0,
+   "minHeight": 0.0,
+   "x": -1348.0,
+   "z": -18764.7
+  },
+  {
+   "name": "Chevron Tower",
+   "height": 175.0,
+   "minHeight": 0.0,
+   "x": -1894.5,
+   "z": -18676.7
+  },
+  {
+   "name": "Embarcadero Center 1",
+   "height": 173.0,
+   "minHeight": 0.0,
+   "x": -1822.2,
+   "z": -19221.9
+  },
+  {
+   "name": "One Market Plaza",
+   "height": 172.0,
+   "minHeight": 0.0,
+   "x": -1370.9,
+   "z": -19088.7
+  },
+  {
+   "name": "44 Montgomery Street",
+   "height": 172.0,
+   "minHeight": 0.0,
+   "x": -2017.7,
+   "z": -18688.6
+  },
+  {
+   "name": "One Sansome Street",
+   "height": 171.0,
+   "minHeight": 0.0,
+   "x": -1962.0,
+   "z": -18773.9
+  },
+  {
+   "name": "One Front Street",
+   "height": 171.0,
+   "minHeight": 0.0,
+   "x": -1744.5,
+   "z": -18911.7
+  },
+  {
+   "name": "First Market Tower",
+   "height": 169.0,
+   "minHeight": 0.0,
+   "x": -1779.6,
+   "z": -18780.2
+  },
+  {
+   "name": "McKesson Plaza",
+   "height": 161.0,
+   "minHeight": 0.0,
+   "x": -2088.6,
+   "z": -18588.8
+  },
+  {
+   "name": "Four Seasons Private Residences at 706 Mission Street",
+   "height": 160.0,
+   "minHeight": 0.0,
+   "x": -2104.0,
+   "z": -18290.3
+  }
+ ],
+ "winding": "outer rings counter-clockwise seen from above (x east, z south): signed area sum(x_i*z_(i+1) - x_(i+1)*z_i)/2 < 0; outward wall normal of edge i->i+1 = normalize(-(z_(i+1)-z_i), 0, x_(i+1)-x_i)",
+ "kindCodes": {
+  "generic": 0,
+  "residential": 1,
+  "commercial": 2,
+  "industrial": 3,
+  "civic": 4,
+  "transport": 5,
+  "other": 6
+ },
+ "source": "Overture Maps Foundation buildings theme release 2026-09-23.1 (ODbL; (c) OpenStreetMap contributors, Microsoft ML Buildings (ODbL), Esri Community Maps and others)",
+ "roofColourSource": "Contains modified Copernicus Sentinel data 2025 (imagery-hi/base)"
+}

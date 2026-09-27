@@ -1,0 +1,31 @@
+{
+ "format": "sf-flight-sim landcover v1",
+ "file": "landcover-hi.png",
+ "width": 1677,
+ "height": 2886,
+ "bounds": {
+  "minX": -13772.019,
+  "maxX": 3001.594,
+  "minZ": -24828.313,
+  "maxZ": 4028.913
+ },
+ "latlon": {
+  "south": 37.585,
+  "north": 37.845,
+  "west": -122.535,
+  "east": -122.345
+ },
+ "pixelSizeX": 10.00215,
+ "pixelSizeZ": 9.99904,
+ "channels": {
+  "r": "open water fraction (sea/bay from the OSM-coastline ocean polygon + lakes, reservoirs, lagoons, rivers, canals, tidal channels, docks, salt ponds)",
+  "g": "tree cover fraction (ESA WorldCover 2021 class 10), on land",
+  "b": "built-up fraction: max(WorldCover class 50, 0.6 x Overture developed land use), on land",
+  "a": "grass / shrub / park / golf fraction (WorldCover 20/30/40/90 + Overture parks, golf, pitches, lawns, cemeteries, gardens, minus trees), on land"
+ },
+ "encoding": "RGBA8 PNG, value/255 = coverage fraction of the texel. Row 0 = north edge (minZ), column 0 = west edge (minX), texel centres at +0.5. Alpha carries data: decode with src/data/landcover.js (never via canvas getImageData, which premultiplies).",
+ "sources": [
+  "Overture Maps Foundation base theme (ODbL, (c) OpenStreetMap contributors)",
+  "ESA WorldCover 10 m 2021 v200 (CC-BY 4.0, (c) ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium)"
+ ]
+}
