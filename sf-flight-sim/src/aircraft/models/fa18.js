@@ -99,8 +99,8 @@ export function buildFA18(renderer) {
   bone('noseGear', 0, 1.75, 4.3);
   bone('noseSteer', 0, 1.2, 4.42, 'noseGear');
   bone('noseWheels', 0, 0.28, 4.45, 'noseSteer');
-  bone('doorNL', -0.25, 1.28, 4.4);
-  bone('doorNR', 0.25, 1.28, 4.4);
+  bone('doorNL', -0.23, 1.46, 4.45);
+  bone('doorNR', 0.23, 1.46, 4.45);
   bone('pilot', 0, 2.6, 5.35);
   bone('stick', 0, 2.3, 4.95);
   bone('throttle', -0.36, 2.55, 5.3);
@@ -245,7 +245,7 @@ export function buildFA18(renderer) {
     add(G.tire(V(0.16 * k, 0.28, 4.45), 0.28, 0.17, { hub: 0.5, radial: 18 }), { bone: 'noseWheels', color: 0x161616, swatch: 'rubber' });
     add(G.hubDisc(V(0.16 * k, 0.28, 4.45), 0.13, 0.15, 10), { bone: 'noseWheels', color: 0xc8c8c8, swatch: 'metal' });
   }
-  for (const [n, k] of [['doorNL', -1], ['doorNR', 1]]) add(G.box(V(0.11 * k, 1.27, 4.45), 0.22, 0.03, 1.05), { bone: n, color: BLUE });
+  for (const [n, k] of [['doorNL', -1], ['doorNR', 1]]) add(G.box(V(0.115 * k, 1.455, 4.45), 0.23, 0.025, 1.05), { bone: n, color: BLUE });
 
   // ---------------------------------------------------------------- cockpit interior
   buildInterior({ add, V, cprof });
@@ -329,6 +329,11 @@ export function buildFA18(renderer) {
     setRot(bn.twistR, Y, up * 85 * D2R);
     setRot(bn.twistL, Y, -up * 85 * D2R);
     setRot(bn.noseGear, X, up * 95 * D2R);
+    // fully stowed: the legs live inside closed bays
+    const stowed = gear < 0.02;
+    setVisible(bn.noseGear, !stowed);
+    setVisible(bn.gearR, !stowed);
+    setVisible(bn.gearL, !stowed);
     const door = smoothstep(0, 0.25, gear);
     setRot(bn.doorNL, Z, -door * 85 * D2R);
     setRot(bn.doorNR, Z, door * 85 * D2R);

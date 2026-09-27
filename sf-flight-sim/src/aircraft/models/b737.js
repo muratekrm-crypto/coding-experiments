@@ -370,6 +370,7 @@ export function buildB737(renderer) {
     setRot(bn.gearR, Z, -up * 88 * D2R);
     setRot(bn.gearL, Z, up * 88 * D2R);
     setRot(bn.noseGear, X, up * 100 * D2R);
+    setVisible(bn.noseGear, gear > 0.02);
     const door = smoothstep(0, 0.25, gear);
     setRot(bn.doorNL, Z, -door * 80 * D2R);
     setRot(bn.doorNR, Z, door * 80 * D2R);
