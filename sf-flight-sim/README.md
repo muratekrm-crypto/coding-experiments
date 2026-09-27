@@ -8,6 +8,12 @@ Karl the Fog, or land at SFO at night on the ILS.
 kalkıp Golden Gate'in altından geçebilir, şehir merkezinin üzerinde uçabilir ya da gece ILS ile
 SFO'ya inebilirsin. Arayüz Türkçe ve İngilizce.*
 
+| | |
+|---|---|
+| ![Downtown San Francisco](docs/screenshots/downtown.jpg) | ![Golden Gate above the fog bank](docs/screenshots/golden-gate.jpg) |
+| ![Night ILS approach to SFO 28R](docs/screenshots/night-ils-28r.jpg) | ![Lined up on SFO 28R](docs/screenshots/sfo-28r.jpg) |
+| ![Cessna cockpit](docs/screenshots/cockpit.jpg) | ![Start menu](docs/screenshots/menu.jpg) |
+
 ## Run
 
 ```bash
