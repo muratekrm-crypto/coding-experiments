@@ -18,7 +18,7 @@ F["1942-01"] = { shots: [
               tr: "Roosevelt’in Birleşmiş Milletler dediği 26 ülke, birlikte savaşmaya ant içer." }],
       // Declaration by United Nations, 1 January 1942, preamble.
       [.47, { en: "THE DECLARATION: “…to preserve human rights and justice in their own lands as well as in other lands…”",
-              tr: "BİLDİRGE: “…kendi topraklarında olduğu kadar başka topraklarda da insan haklarını ve adaleti korumak…”" }]
+              tr: "BEYANNAME: “…kendi topraklarında olduğu kadar başka topraklarda da insan haklarını ve adaleti korumak…”" }]
     ] },
   { s: "map", d: 10,
     p: { region: "east",
@@ -57,7 +57,7 @@ F["1942-01"] = { shots: [
       [.04, { en: "A lakeside villa. Reinhard Heydrich chairs a meeting of fifteen senior officials.",
               tr: "Göl kıyısında bir villa. Reinhard Heydrich on beş kişilik bir toplantıyı yönetir." }],
       [.4, { en: "Their task is to coordinate the murder of Europe’s Jews, already under way.",
-             tr: "Görevleri, çoktan başlamış olan Avrupa Yahudilerinin katlini eşgüdüme bağlamak." }],
+             tr: "Görevleri, çoktan başlamış olan Avrupa Yahudilerinin katliamını eşgüdümlemek." }],
       [.74, { en: "The minutes list eleven million Jews, country by country.",
               tr: "Tutanak, ülke ülke on bir milyon Yahudi sayar." }]
     ] },
@@ -103,7 +103,7 @@ F["1942-02"] = { shots: [
     cap: { en: "SINGAPORE · 15 FEBRUARY 1942", tr: "SİNGAPUR · 15 ŞUBAT 1942" },
     sub: [
       [.05, { en: "Percival surrenders to Yamashita’s smaller army. About 80,000 soldiers become prisoners.",
-              tr: "Percival, Yamaşita’nın daha küçük ordusuna teslim olur. Yaklaşık 80.000 asker esir düşer." }],
+              tr: "Percival, Yamashita’nın daha küçük ordusuna teslim olur. Yaklaşık 80.000 asker esir düşer." }],
       // Churchill, The Hinge of Fate (1951): "the worst disaster and largest capitulation in British history".
       [.5, { en: "CHURCHILL, in his memoirs: “…the worst disaster and largest capitulation in British history.”",
              tr: "CHURCHILL, anılarında: “…İngiliz tarihinin en kötü felaketi ve en büyük teslimiyeti.”" }]
@@ -140,10 +140,10 @@ F["1942-03"] = { shots: [
          arrows: [{ from: "corregidor", to: "darwin", via: [[124.8, 8.3]], side: "allied" }] },
     sub: [
       [.05, { en: "On 11 March, on Roosevelt’s orders, MacArthur slips out of Corregidor by torpedo boat.",
-              tr: "11 Mart’ta Roosevelt’in emriyle MacArthur, bir torpido botuyla Corregidor’dan sıvışır." }],
+              tr: "11 Mart’ta Roosevelt’in emriyle MacArthur, torpido botuyla Corregidor’dan gizlice ayrılır." }],
       // MacArthur, statement at Terowie, South Australia, 20 March 1942.
       [.54, { en: "MacARTHUR, in Australia, 20 March: “I came through and I shall return.”",
-              tr: "MacARTHUR, Avustralya’da, 20 Mart: “Yarıp geçtim ve geri döneceğim.”" }]
+              tr: "MacARTHUR, Avustralya’da, 20 Mart: “Aşıp geldim ve geri döneceğim.”" }]
     ] },
   { s: "memorial", d: 9,
     p: { candles: 5, star: true, fence: true, stone: true, names: ["BEŁŻEC"],
@@ -177,10 +177,10 @@ F["1942-03"] = { shots: [
     p: { skyMode: "night", kind: "lancaster", bombers: 7, flak: true, cityBelow: true },
     cap: { en: "LÜBECK · 28–29 MARCH 1942", tr: "LÜBECK · 28–29 MART 1942" },
     sub: [
-      [.06, { en: "The RAF burns the medieval heart of Lübeck. Some 320 people die.",
-              tr: "RAF, Lübeck’in Orta Çağ’dan kalma merkezini yakar. Yaklaşık 320 kişi ölür." }],
+      [.06, { en: "The RAF burns the medieval heart of Lübeck. More than 300 people die.",
+              tr: "RAF, Lübeck’in Orta Çağ’dan kalma merkezini yakar. 300’ü aşkın kişi ölür." }],
       [.52, { en: "In April, Hitler will answer with the Baedeker raids on England’s historic towns.",
-              tr: "Hitler nisanda İngiltere’nin tarihî kentlerine Baedeker akınlarıyla karşılık verecek." }]
+              tr: "Hitler nisanda İngiltere’nin tarihî kentlerine Baedeker baskınlarıyla karşılık verecek." }]
     ] }
 ] };
 
@@ -192,8 +192,8 @@ F["1942-04"] = { shots: [
     p: { n: 12, mood: "prisoners", dir: 1 },
     cap: { en: "BATAAN, THE PHILIPPINES · 9 APRIL 1942", tr: "BATAAN, FİLİPİNLER · 9 NİSAN 1942" },
     sub: [
-      [.05, { en: "Starving and sick, some 75,000 American and Filipino troops on Bataan surrender.",
-              tr: "Aç ve hasta yaklaşık 75.000 Amerikalı ve Filipinli asker Bataan’da teslim olur." }],
+      [.05, { en: "Starving and sick, some 76,000 American and Filipino troops on Bataan surrender.",
+              tr: "Aç ve hasta yaklaşık 76.000 Amerikalı ve Filipinli asker Bataan’da teslim olur." }],
       [.5, { en: "On what becomes known as the Death March, thousands die of thirst, beatings and exhaustion.",
              tr: "Ölüm Yürüyüşü diye anılacak yolculukta binlercesi susuzluktan, dayaktan, bitkinlikten ölür." }]
     ] },
@@ -233,8 +233,8 @@ F["1942-04"] = { shots: [
          arrows: [{ from: [151.8, 35.4], to: "tokyo", side: "allied" },
                   { from: "tokyo", to: [119.6, 29.1], via: [[131.0, 31.2]], side: "allied" }] },
     sub: [
-      [.05, { en: "Out of fuel, the crews bail out or crash-land over China; eight are captured.",
-              tr: "Yakıtı biten ekipler Çin üzerinde atlar ya da zorunlu iniş yapar; sekizi esir düşer." }],
+      [.05, { en: "Out of fuel, 15 crews bail out or crash-land in China; eight airmen are captured.",
+              tr: "Yakıtı biten 15 ekip Çin’de paraşütle atlar ya da acil iniş yapar; 8 havacı esir düşer." }],
       [.48, { en: "Japan’s reprisals in eastern China will kill vast numbers of civilians, perhaps 250,000.",
               tr: "Japonya’nın Doğu Çin’deki misillemeleri çok sayıda sivilin, belki 250.000 kişinin canını alacak." }]
     ] }
@@ -309,7 +309,7 @@ F["1942-06"] = { shots: [
     cap: { en: "USS ENTERPRISE · 4 JUNE 1942", tr: "USS ENTERPRISE · 4 HAZİRAN 1942" },
     sub: [
       [.05, { en: "Codebreakers have read enough of Japan’s plan for Nimitz to lay an ambush.",
-              tr: "Şifre kırıcılar Japon planını, Nimitz’in pusu kurmasına yetecek kadar çözmüştür." }],
+              tr: "Şifre çözücüler Japon planını, Nimitz’in pusu kurmasına yetecek kadar çözmüştür." }],
       [.52, { en: "Off Midway, the American carriers send their planes to find the Japanese fleet.",
               tr: "Midway açıklarında Amerikan uçak gemileri, Japon filosunu bulmak için uçak kaldırır." }]
     ] },
@@ -446,8 +446,8 @@ F["1942-08"] = { shots: [
     p: { skyMode: "night", ships: 4, types: ["warship", "warship", "warship", "warship"], flash: true, sink: true, sinkIdx: 1, burnIdx: 2 },
     cap: { en: "SAVO ISLAND · NIGHT OF 8–9 AUGUST 1942", tr: "SAVO ADASI · 8–9 AĞUSTOS 1942 GECESİ" },
     sub: [
-      [.05, { en: "Two nights later, Japanese cruisers surprise the Allies off Savo Island.",
-              tr: "İki gece sonra Japon kruvazörleri Savo açıklarında Müttefikleri gafil avlar." }],
+      [.05, { en: "On the second night, Japanese cruisers surprise the Allies off Savo Island.",
+              tr: "İkinci gece Japon kruvazörleri Savo açıklarında Müttefikleri gafil avlar." }],
       [.5, { en: "Four Allied heavy cruisers are sunk; more than 1,000 sailors die.",
              tr: "Dört Müttefik ağır kruvazörü batar; 1.000’i aşkın denizci ölür." }]
     ] },
@@ -476,8 +476,8 @@ F["1942-08"] = { shots: [
     sub: [
       [.05, { en: "Hundreds of German bombers set Stalingrad ablaze. Thousands of civilians die.",
               tr: "Yüzlerce Alman bombardıman uçağı Stalingrad’ı ateşe verir. Binlerce sivil ölür." }],
-      [.48, { en: "That evening, German tanks reach the Volga just north of the city.",
-              tr: "Aynı akşam Alman tankları kentin hemen kuzeyinde Volga’ya ulaşır." }]
+      [.48, { en: "The same day, German tanks reach the Volga just north of the city.",
+              tr: "Aynı gün Alman tankları kentin hemen kuzeyinde Volga’ya ulaşır." }]
     ] }
 ] };
 
@@ -552,7 +552,7 @@ F["1942-10"] = { shots: [
       [.05, { en: "Axis power reaches its farthest limits, from the Volga to the Egyptian desert.",
               tr: "Mihver gücü en uç sınırlarına varmıştır; Volga’dan Mısır çölüne kadar." }],
       [.5, { en: "At Stalingrad, the Germans take the Tractor Factory, but the defenders cling to the riverbank.",
-             tr: "Stalingrad’da Almanlar Traktör Fabrikası’nı alır, ama savunmacılar nehir kıyısına tutunur." }]
+             tr: "Stalingrad’da Almanlar Traktör Fabrikası’nı alır, ama savunucular nehir kıyısına tutunur." }]
     ] },
   { s: "desert", d: 11,
     p: { night: true, guns: 6, dust: true },
@@ -614,7 +614,7 @@ F["1942-11"] = { shots: [
               tr: "Rommel geri çekiliyor. Yakında İngiltere’de çanlar El Alameyn için çalacak." }],
       // Churchill, Mansion House, 10 November 1942 (SPEC Appendix A), split over two cards.
       [.37, { en: "CHURCHILL: “Now this is not the end. It is not even the beginning of the end.”",
-              tr: "CHURCHILL: “Şimdi bu son değil. Sonun başlangıcı bile değil.”" }],
+              tr: "CHURCHILL: “Şimdi, bu son değil. Sonun başlangıcı bile değil.”" }],
       [.71, { en: "CHURCHILL: “But it is, perhaps, the end of the beginning.”",
               tr: "CHURCHILL: “Ama belki de başlangıcın sonu.”" }]
     ] },

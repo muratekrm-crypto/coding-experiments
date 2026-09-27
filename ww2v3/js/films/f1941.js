@@ -653,7 +653,7 @@ F["1941-11"] = { shots: [
       [0.05, { en: "Operation Crusader. The British Eighth Army attacks to relieve Tobruk.",
                tr: "Crusader Harekâtı. İngiliz 8. Ordusu Tobruk’u kurtarmak için saldırır." }],
       [0.47, { en: "Weeks of tank battles follow; by early December Rommel must pull back.",
-               tr: "Haftalarca tank savaşları sürer; Aralık başında Rommel geri çekilmek zorunda kalır." }]
+               tr: "Haftalarca tank savaşları sürer; aralık başında Rommel geri çekilmek zorunda kalır." }]
     ] },
   { s: "map", d: 11,
     p: { region: "east",

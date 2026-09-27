@@ -214,7 +214,7 @@ F["1940-04"] = { shots: [
       [0.06, { en: "In secret, the NKVD begins shooting captured Polish officers, police and professionals.",
                tr: "NKVD, esir Polonyalı subayları, polisleri ve aydınları gizlice kurşuna dizmeye başlar." }],
       [0.52, { en: "By May some 22,000 lie in mass graves at Katyn and other sites.",
-               tr: "Mayıs’a dek yaklaşık 22.000 kişi Katyn’de ve başka yerlerde toplu mezarlara gömülür." }]
+               tr: "Mayısa dek yaklaşık 22.000 kişi Katyn’de ve başka yerlerde toplu mezarlara gömülür." }]
     ] }
 ] };
 

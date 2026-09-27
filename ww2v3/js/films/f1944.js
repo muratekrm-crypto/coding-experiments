@@ -83,8 +83,8 @@ F["1944-02"] = { shots: [
     cap: { en: "CHECHNYA · 23 FEBRUARY 1944", tr: "ÇEÇENİSTAN · 23 ŞUBAT 1944" },
     sub: [[.05, { en: "On 23 February Stalin’s NKVD begins deporting the Chechen and Ingush peoples.",
                   tr: "23 Şubat’ta Stalin’in NKVD’si Çeçen ve İnguş halklarını sürmeye başlıyor." }],
-          [.52, { en: "Nearly half a million people are sent east in freight wagons. Tens of thousands die.",
-                  tr: "Yarım milyona yakın insan yük vagonlarıyla doğuya gönderiliyor. On binlercesi ölüyor." }]] }
+          [.52, { en: "Nearly half a million people are sent east in freight wagons. Over 100,000 will die.",
+                  tr: "Yarım milyona yakın insan yük vagonlarıyla doğuya gönderiliyor. 100.000’den fazlası ölecek." }]] }
 ] };
 
 F["1944-03"] = { shots: [
@@ -95,7 +95,7 @@ F["1944-03"] = { shots: [
     sub: [[.05, { en: "In Burma, Japanese divisions cross the Chindwin and march on India.",
                   tr: "Birmanya’da Japon tümenleri Chindwin’i geçip Hindistan’a yürüyor." }],
           [.52, { en: "At Imphal and Kohima, British and Indian troops will hold them into the summer.",
-                  tr: "İmphal ve Kohima’da İngiliz ve Hint birlikleri onları yaz boyunca durduracak." }]] },
+                  tr: "Imphal ve Kohima’da İngiliz ve Hint birlikleri onları yaz boyunca durduracak." }]] },
   { s: "map", d: 10,
     p: { region: "east",
          title: { en: "MARCH 1944 · TO THE PRUT", tr: "MART 1944 · PRUT’A DOĞRU" },
@@ -111,7 +111,7 @@ F["1944-03"] = { shots: [
                   tr: "Ukrayna’da Kızıl Ordu 26 Mart’ta Romanya sınırındaki Prut’a ulaşıyor." }]] },
   { s: "train", d: 10, p: { grim: true, kind: "freight", night: true },
     cap: { en: "HUNGARY · MARCH 1944", tr: "MACARİSTAN · MART 1944" },
-    sub: [[.05, { en: "With the occupiers comes Adolf Eichmann and his deportation specialists.",
+    sub: [[.05, { en: "With the occupiers come Adolf Eichmann and his deportation specialists.",
                   tr: "İşgalcilerle birlikte Adolf Eichmann ve onun sürgün uzmanları da geliyor." }],
           [.52, { en: "Hungary’s Jews are now the largest Jewish community left in Hitler’s Europe.",
                   tr: "Macaristan Yahudileri, Hitler Avrupası’nda ayakta kalan en büyük Yahudi topluluğu." }]] },
@@ -126,7 +126,7 @@ F["1944-03"] = { shots: [
     sub: [[.05, { en: "On a clear, moonlit night, 795 RAF bombers set out for Nuremberg.",
                   tr: "Açık, mehtaplı bir gecede 795 RAF bombardıman uçağı Nürnberg’e doğru yola çıkıyor." }],
           [.52, { en: "German night fighters find them. 95 bombers are lost — Bomber Command’s worst night.",
-                  tr: "Alman gece avcıları onları buluyor. 95 uçak düşüyor; Bomber Command’ın en ağır gecesi." }]] }
+                  tr: "Alman gece avcıları onları buluyor. 95 uçak düşüyor; Bombardıman Komutanlığı’nın en ağır gecesi." }]] }
 ] };
 
 F["1944-04"] = { shots: [
@@ -140,8 +140,8 @@ F["1944-04"] = { shots: [
                   tr: "KOHİMA KİTABESİ: “Evinize döndüğünüzde onlara bizden söz edin ve deyin ki, yarınınız için bugünümüzü verdik.”" }]] },
   { s: "noir", d: 11, p: { desk: true, lamp: true, typewriter: true, papers: true, figure: true },
     cap: { en: "ŽILINA, SLOVAKIA · LATE APRIL 1944", tr: "ŽİLİNA, SLOVAKYA · NİSAN SONU 1944" },
-    sub: [[.04, { en: "On 7 April two young prisoners, Rudolf Vrba and Alfred Wetzler, escape from Auschwitz.",
-                  tr: "7 Nisan’da iki genç tutsak, Rudolf Vrba ve Alfred Wetzler, Auschwitz’ten kaçıyor." }],
+    sub: [[.04, { en: "On 7 April two young prisoners, Rudolf Vrba and Alfréd Wetzler, escape from Auschwitz.",
+                  tr: "7 Nisan’da iki genç tutsak, Rudolf Vrba ve Alfréd Wetzler, Auschwitz’ten kaçıyor." }],
           [.5, { en: "In Slovakia they dictate a detailed report on the camp. It reaches the West in June.",
                  tr: "Slovakya’da kampı ayrıntısıyla anlatan bir rapor yazdırıyorlar. Rapor Haziran’da Batı’ya ulaşacak." }]] },
   { s: "map", d: 10,
@@ -155,7 +155,7 @@ F["1944-04"] = { shots: [
     sub: [[.05, { en: "On 10 April the Red Army retakes Odesa, after two and a half years of occupation.",
                   tr: "10 Nisan’da Kızıl Ordu, iki buçuk yıllık işgalin ardından Odessa’yı geri alıyor." }],
           [.52, { en: "In Crimea, attacks from the north and from Kerch drive Axis forces back to Sevastopol.",
-                  tr: "Kırım’da kuzeyden ve Kerç’ten gelen saldırılar Mihver kuvvetlerini Sivastopol’e sürüyor." }]] },
+                  tr: "Kırım’da kuzeyden ve Kerç’ten gelen saldırılar Mihver kuvvetlerini Sivastopol’a sürüyor." }]] },
   { s: "city", d: 10, p: { landmark: "ankara", skyMode: "day", flags: ["tr"] },
     cap: { en: "ANKARA · 20 APRIL 1944", tr: "ANKARA · 20 NİSAN 1944" },
     sub: [[.05, { en: "Under British and American pressure, Türkiye stops its chrome sales to Germany.",
@@ -181,7 +181,7 @@ F["1944-05"] = { shots: [
                   { from: [35.6, 46.4], to: "sevastopol", side: "allied" }],
          countries: ["italy", "hungary"], seas: true },
     sub: [[.05, { en: "On 9 May the Red Army retakes Sevastopol. By 12 May the fighting in Crimea is over.",
-                  tr: "9 Mayıs’ta Kızıl Ordu Sivastopol’ü alıyor. 12 Mayıs’ta Kırım’daki çarpışmalar bitiyor." }],
+                  tr: "9 Mayıs’ta Kızıl Ordu Sivastopol’u alıyor. 12 Mayıs’ta Kırım’daki çarpışmalar bitiyor." }],
           [.52, { en: "In Italy, on 11 May, the Allies attack the Gustav Line again, along its whole length.",
                   tr: "İtalya’da Müttefikler 11 Mayıs’ta Gustav Hattı’na bütün uzunluğunca yeniden saldırıyor." }]] },
   { s: "train", d: 10, p: { grim: true, kind: "freight", dir: 1 },
@@ -200,8 +200,8 @@ F["1944-05"] = { shots: [
     cap: { en: "CRIMEA · 18 MAY 1944", tr: "KIRIM · 18 MAYIS 1944" },
     sub: [[.05, { en: "Before dawn on 18 May, NKVD troops knock on Crimean Tatar doors. Families get minutes.",
                   tr: "18 Mayıs, şafak öncesi. NKVD, Kırım Tatarlarının kapısını çalıyor; ailelere dakikalar tanınıyor." }],
-          [.52, { en: "In three days, at least 191,000 people are packed into freight wagons for Central Asia.",
-                  tr: "Üç günde en az 191.000 kişi yük vagonlarına doldurulup Orta Asya’ya gönderiliyor." }]] },
+          [.52, { en: "In three days, some 191,000 people are packed into freight wagons for Central Asia.",
+                  tr: "Üç günde 191.000 kadar kişi yük vagonlarına doldurulup Orta Asya’ya gönderiliyor." }]] },
   { s: "memorial", d: 10, p: { candles: 12, stone: true, inscription: { en: "18 MAY 1944", tr: "18 MAYIS 1944" } },
     sub: [[.05, { en: "Estimates of those who die in the first eighteen months range from 18% to 46%.",
                   tr: "İlk on sekiz ayda ölenlerin oranına ilişkin tahminler %18 ile %46 arasında değişiyor." }],
@@ -215,9 +215,9 @@ F["1944-06"] = { shots: [
   { s: "airborne", d: 9.5, p: { skyMode: "night", planes: 7, chutes: 16, gliders: 2, flak: true, ground: "bocage" },
     cap: { en: "NORMANDY · NIGHT OF 5–6 JUNE 1944", tr: "NORMANDİYA · 5–6 HAZİRAN 1944 GECESİ" },
     sub: [[.04, { en: "EISENHOWER, to the invasion force: “You are about to embark upon the Great Crusade…”",
-                  tr: "EISENHOWER, çıkarma birliklerine: “Büyük Haçlı Seferi’ne atılmak üzeresiniz…”" }],
+                  tr: "EISENHOWER, çıkarma birliklerine: “Büyük Haçlı Seferi’ne çıkmak üzeresiniz…”" }],
           [.5, { en: "The Allies entered Rome on 4 June. Now 24,000 airborne troops drop into Normandy.",
-                 tr: "Müttefikler 4 Haziran’da Roma’ya girdi. Şimdi 24.000 hava indirme askeri iniyor." }]] },
+                 tr: "Müttefikler 4 Haziran’da Roma’ya girdi. Şimdi 24.000 hava indirme askeri Normandiya’ya iniyor." }]] },
   { s: "map", d: 9.5,
     p: { region: "normandy",
          title: { en: "OVERLORD · 6 JUNE 1944", tr: "OVERLORD · 6 HAZİRAN 1944" },
@@ -228,8 +228,8 @@ F["1944-06"] = { shots: [
                   { from: [-0.42, 49.72], to: "juno", side: "allied" },
                   { from: [-0.27, 49.72], to: "sword", side: "allied" }] },
     cap: { en: "NORMANDY · 6.30 A.M.", tr: "NORMANDİYA · 06.30" },
-    sub: [[.05, { en: "At 6.30 a.m. the first Americans land; British and Canadians follow within the hour.",
-                  tr: "06.30’da ilk Amerikalılar kıyıda. İngilizler ve Kanadalılar bir saat içinde geliyor." }],
+    sub: [[.05, { en: "At 6.30 a.m. the first Americans land; British and Canadians follow about an hour later.",
+                  tr: "06.30’da ilk Amerikalılar kıyıda. İngilizler ve Kanadalılar bir saat kadar sonra geliyor." }],
           [.52, { en: "By nightfall some 156,000 Allied troops are ashore or have landed from the air.",
                   tr: "Akşama dek 156.000 kadar Müttefik askeri denizden ya da havadan Fransa’ya ayak basıyor." }]] },
   { s: "landing", d: 9.5, p: { craft: 5, obstacles: true, tracers: true, smoke: true, beach: "sand", cliff: true },
@@ -337,8 +337,8 @@ F["1944-08"] = { shots: [
     cap: { en: "BLACK SEA, OFF İĞNEADA · 5 AUGUST 1944", tr: "KARADENİZ, İĞNEADA AÇIKLARI · 5 AĞUSTOS 1944" },
     sub: [[.05, { en: "The Mefküre, carrying Jewish refugees from Romania to Istanbul, is sunk in the night.",
                   tr: "Romanya’dan İstanbul’a Yahudi mültecileri taşıyan Mefküre, gece batırılıyor." }],
-          [.52, { en: "A Soviet submarine took her for a troop ship. About 300 die; five refugees survive.",
-                  tr: "Sovyet denizaltısı onu asker gemisi sanmış. 300 kadar kişi ölüyor; beş mülteci kurtuluyor." }]] },
+          [.52, { en: "The attacker is thought to be a Soviet submarine. About 300 die; five refugees survive.",
+                  tr: "Saldırgan büyük olasılıkla bir Sovyet denizaltısı. 300 kadar kişi ölüyor; beş mülteci kurtuluyor." }]] },
   { s: "map", d: 10,
     p: { region: "west",
          title: { en: "THE FALAISE POCKET · AUGUST 1944", tr: "FALAİSE CEBİ · AĞUSTOS 1944" },
@@ -379,7 +379,7 @@ F["1944-09"] = { shots: [
   { s: "city", d: 9, p: { skyMode: "dusk", landmark: "stpauls", rubble: true, lights: 1 },
     cap: { en: "CHISWICK, LONDON · 8 SEPTEMBER 1944 · 6.43 P.M.", tr: "CHİSWİCK, LONDRA · 8 EYLÜL 1944 · 18.43" },
     sub: [[.05, { en: "A new weapon, the V-2 rocket, falls on west London. Three people are killed.",
-                  tr: "Yeni bir silah, V-2 roketi, Batı Londra’ya düşüyor. Üç kişi ölüyor." }],
+                  tr: "Yeni bir silah, V-2 roketi, batı Londra’ya düşüyor. Üç kişi ölüyor." }],
           [.53, { en: "It comes without warning. More than 1,000 will strike England by March 1945.",
                   tr: "Uyarısız geliyor. Mart 1945’e dek İngiltere’ye 1.000’den fazlası düşecek." }]] },
   { s: "airborne", d: 10, p: { skyMode: "day", planes: 8, chutes: 18, gliders: 3, flak: true, ground: "fields" },
@@ -434,7 +434,7 @@ F["1944-10"] = { shots: [
     sub: [[.05, { en: "At Leyte Gulf, the largest naval battle of the war, Japan’s fleet is broken.",
                   tr: "Savaşın en büyük deniz muharebesi olan Leyte Körfezi’nde Japon filosu kırılıyor." }],
           [.52, { en: "Off Samar, US destroyers charge Japanese battleships. The first kamikaze attacks begin.",
-                  tr: "Samar açıklarında ABD muhripleri zırhlılara atılıyor. İlk kamikazeler ortaya çıkıyor." }]] }
+                  tr: "Samar açıklarında ABD muhripleri Japon zırhlılarına atılıyor. İlk kamikazeler ortaya çıkıyor." }]] }
 ] };
 
 F["1944-11"] = { shots: [
@@ -484,7 +484,7 @@ F["1944-12"] = { shots: [
          stains: [{ at: "bastogne", km: 12 }],
          rivers: ["meuse"] },
     sub: [[.05, { en: "At 5.30 a.m. on 16 December, three German armies strike through the snowy Ardennes.",
-                  tr: "16 Aralık sabahı 05.30’da üç Alman ordusu karlı Ardenler’den saldırıyor." }],
+                  tr: "16 Aralık sabahı 05.30’da üç Alman ordusu karlı Ardenlerden saldırıyor." }],
           [.52, { en: "Their goal is Antwerp. Caught by surprise, the Americans fall back but hold key towns.",
                   tr: "Hedef Anvers. Gafil avlanan Amerikalılar geriliyor, ama kilit kasabaları bırakmıyor." }]] },
   { s: "winter", d: 11, p: { n: 6, rifles: true, forest: true, fires: 1 },
@@ -494,7 +494,7 @@ F["1944-12"] = { shots: [
           [.42, { en: "GENERAL McAULIFFE, in writing: “NUTS!”",
                   tr: "GENERAL McAULIFFE, yazılı yanıtında: “NUTS!”" }],
           [.68, { en: "The Germans are told it means, roughly, go to hell.",
-                  tr: "Almanlara bunun kabaca defolun demek olduğu anlatılıyor." }]] },
+                  tr: "Almanlara bunun kabaca cehenneme gidin demek olduğu anlatılıyor." }]] },
   { s: "airborne", d: 9, p: { skyMode: "day", planes: 6, chutes: 14, flak: true, ground: "fields" },
     cap: { en: "BASTOGNE · 23 DECEMBER 1944", tr: "BASTOGNE · 23 ARALIK 1944" },
     sub: [[.05, { en: "On 23 December the skies clear, and Allied aircraft return in force.",
