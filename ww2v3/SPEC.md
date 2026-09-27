@@ -170,7 +170,7 @@ possible quality.
   İskenderiye, Trablusgarp, Bingazi, Tunus, Cezayir, Kazablanka, Cebelitarık,
   Sicilya, Kıbrıs, Tahran, Bağdat, Kudüs, Şam, Beyrut, Batum, Tiflis, Bakü,
   Kafkasya, Karadeniz, Akdeniz, Ege Denizi, Marmara Denizi, Manş Denizi,
-  Kuzey Denizi, Baltık Denizi, Atlas Okyanusu, Büyük Okyanus (Pasifik),
+  Kuzey Denizi, Baltık Denizi, Atlas Okyanusu, Pasifik (map label: Büyük Okyanus),
   Hint Okyanusu, Volga, Don, Dinyeper, Vistül, Oder, Ren, Tuna, Elbe, Nil.
 
 ---------------------------------------------------------------------------

@@ -14,7 +14,7 @@
     who: "o",
     x: {
       en: "Ortaylı read this war as the sequel to the last one. In a Milliyet column on the First World War he observed that twenty-five years after 1914, in September, the same country once again started a world war — this time with even more open aggression.",
-      tr: "Ortaylı bu savaşı bir öncekinin devamı olarak okudu. Milliyet’te Birinci Dünya Savaşı üzerine yazdığı bir yazıda, 1914’ten yirmi beş yıl sonra, Eylül ayında aynı ülkenin bir kez daha, üstelik çok daha açık bir saldırganlıkla dünya savaşı başlattığını hatırlattı."
+      tr: "Ortaylı bu savaşı bir öncekinin devamı olarak okudu. Milliyet’te Birinci Dünya Savaşı üzerine yazdığı bir yazıda, 1914’ten yirmi beş yıl sonra, eylül ayında aynı ülkenin bir kez daha, üstelik çok daha açık bir saldırganlıkla dünya savaşı başlattığını hatırlattı."
     },
     src: "Milliyet: I. Dünya Savaşı (2014)"
   }];

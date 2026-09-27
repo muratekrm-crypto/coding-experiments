@@ -122,7 +122,7 @@
     {
       k: { en: "Einsatzgruppen", tr: "Einsatzgruppen (seyyar ölüm mangaları)" },
       x: {
-        en: "Mobile SS and police units that followed the German army into Poland in 1939 and into the Soviet Union in 1941. With police battalions, army units and local auxiliaries, they shot well over a million Jews, as well as Roma, Soviet officials and others, in mass executions such as Babyn Yar near Kyiv in September 1941.",
+        en: "Mobile SS and police units that followed the German army into Poland in 1939 and into the Soviet Union in 1941. With police battalions, army units and local auxiliaries, they shot well over a million Jews, as well as Roma, Soviet officials and others, in mass executions such as Babi Yar near Kyiv in September 1941.",
         tr: "Alman ordusunu 1939’da Polonya’ya, 1941’de Sovyetler Birliği’ne kadar izleyen seyyar SS ve polis birlikleri. Polis taburları, ordu birlikleri ve yerel yardımcılarla birlikte, Eylül 1941’de Kiev yakınlarındaki Babi Yar’da olduğu gibi toplu katliamlarda bir milyonu çok aşkın Yahudiyi, ayrıca Romanları, Sovyet yetkililerini ve başkalarını kurşuna dizdiler."
       }
     },
@@ -312,7 +312,7 @@
       k: { en: "Phoney War", tr: "Garip Savaş (Phoney War)" },
       x: {
         en: "The quiet months from September 1939 to April 1940, when Britain and France were at war with Germany but there was almost no fighting on land in the West. The French called it the drôle de guerre, the strange war; it ended with the German invasions of Denmark and Norway in April 1940 and of France and the Low Countries in May.",
-        tr: "Eylül 1939’dan Nisan 1940’a kadar süren sakin aylar: İngiltere ve Fransa Almanya ile savaş hâlindeydi, ama Batı’da karada neredeyse hiç çatışma yaşanmadı. Fransızlar buna drôle de guerre (garip savaş) dedi; dönem, Almanya’nın Nisan 1940’ta Danimarka’yı ve Norveç’i, Mayıs’ta da Fransa’yı, Hollanda’yı, Belçika’yı ve Lüksemburg’u işgaliyle sona erdi."
+        tr: "Eylül 1939’dan Nisan 1940’a kadar süren sakin aylar: İngiltere ve Fransa Almanya ile savaş hâlindeydi, ama Batı’da karada neredeyse hiç çatışma yaşanmadı. Fransızlar buna drôle de guerre (garip savaş) dedi; dönem, Almanya’nın Nisan 1940’ta Danimarka’yı ve Norveç’i, mayısta da Fransa’yı, Hollanda’yı, Belçika’yı ve Lüksemburg’u işgaliyle sona erdi."
       }
     },
     {
@@ -396,7 +396,7 @@
       k: { en: "United Nations", tr: "Birleşmiş Milletler" },
       x: {
         en: "First the name of the wartime alliance, from the Declaration by United Nations of 1 January 1942; then the international organisation founded to keep the peace. Its Charter was signed in San Francisco on 26 June 1945 and came into force on 24 October 1945; Türkiye was one of its founding members.",
-        tr: "Önce savaş ittifakının adıydı (1 Ocak 1942 tarihli Birleşmiş Milletler Bildirisi); ardından barışı korumak için kurulan uluslararası örgütün adı oldu. Örgütün Şartı 26 Haziran 1945’te San Francisco’da imzalandı ve 24 Ekim 1945’te yürürlüğe girdi; Türkiye kurucu üyeler arasındaydı."
+        tr: "Önce savaş ittifakının adıydı (1 Ocak 1942 tarihli Birleşmiş Milletler Beyannamesi); ardından barışı korumak için kurulan uluslararası örgütün adı oldu. Örgütün Şartı 26 Haziran 1945’te San Francisco’da imzalandı ve 24 Ekim 1945’te yürürlüğe girdi; Türkiye kurucu üyeler arasındaydı."
       }
     },
     {
@@ -467,7 +467,7 @@
       role: { en: "Prime Minister of Britain, 1937–1940", tr: "İngiltere Başbakanı (1937–1940)" },
       x: {
         en: "He tried to keep the peace by meeting Hitler’s demands, above all at Munich in September 1938, and abandoned that policy only when German troops entered Prague in March 1939. He declared war on Germany on 3 September 1939, resigned in May 1940 and died that November.",
-        tr: "Barışı korumak için, başta Eylül 1938’deki Münih Anlaşması olmak üzere, Hitler’in taleplerini karşılama yolunu seçti; bu politikadan ancak Alman birlikleri Mart 1939’da Prag’a girince vazgeçti. 3 Eylül 1939’da Almanya’ya savaş ilan etti, Mayıs 1940’ta istifa etti ve aynı yılın Kasım ayında öldü."
+        tr: "Barışı korumak için, başta Eylül 1938’deki Münih Anlaşması olmak üzere, Hitler’in taleplerini karşılama yolunu seçti; bu politikadan ancak Alman birlikleri Mart 1939’da Prag’a girince vazgeçti. 3 Eylül 1939’da Almanya’ya savaş ilan etti, Mayıs 1940’ta istifa etti ve aynı yılın kasım ayında öldü."
       }
     },
     {
@@ -499,7 +499,7 @@
       role: { en: "Leader of the Chinese Communists", tr: "Çin komünistlerinin lideri" },
       x: {
         en: "From his base at Yan’an he directed the Communists’ guerrilla war against Japan while building up their strength for the coming struggle with Chiang’s Nationalists. He won the civil war and proclaimed the People’s Republic of China on 1 October 1949; his later policies caused a famine that killed tens of millions.",
-        tr: "Yenan’daki üssünden komünistlerin Japonya’ya karşı gerilla savaşını yönetirken, Chiang Kai-shek’in milliyetçileriyle yaklaşan mücadele için de güç topladı. İç savaşı kazanarak 1 Ekim 1949’da Çin Halk Cumhuriyeti’ni ilan etti; sonraki politikaları on milyonlarca insanın öldüğü bir kıtlığa yol açtı."
+        tr: "Yenan’daki üssünden komünistlerin Japonya’ya karşı gerilla savaşını yönetirken, Çan Kay-şek’in milliyetçileriyle yaklaşan mücadele için de güç topladı. İç savaşı kazanarak 1 Ekim 1949’da Çin Halk Cumhuriyeti’ni ilan etti; sonraki politikaları on milyonlarca insanın öldüğü bir kıtlığa yol açtı."
       }
     },
     {
@@ -549,7 +549,7 @@
       role: { en: "Head of the Reich Security Main Office; an architect of the Holocaust", tr: "Reich Güvenlik Ana Dairesi’nin başı; Holokost’un mimarlarından" },
       x: {
         en: "Himmler’s deputy and head of the Reich Security Main Office, he organised the Einsatzgruppen and chaired the Wannsee Conference of 20 January 1942, which coordinated the murder of Europe’s Jews. Czech and Slovak parachutists sent from Britain fatally wounded him in Prague in May 1942; in revenge the Nazis destroyed the village of Lidice.",
-        tr: "Himmler’in yardımcısı ve Reich Güvenlik Ana Dairesi’nin başı olarak Einsatzgruppen’i örgütledi ve Avrupa Yahudilerinin katlinin koordine edildiği 20 Ocak 1942 tarihli Wannsee Konferansı’na başkanlık etti. İngiltere’den gönderilen Çek ve Slovak paraşütçüler onu Mayıs 1942’de Prag’da ölümcül biçimde yaraladı; Naziler intikam için Lidice köyünü yerle bir etti."
+        tr: "Himmler’in yardımcısı ve Reich Güvenlik Ana Dairesi’nin başı olarak Einsatzgruppen’i örgütledi ve Avrupa Yahudilerinin katledilmesinin koordine edildiği 20 Ocak 1942 tarihli Wannsee Konferansı’na başkanlık etti. İngiltere’den gönderilen Çek ve Slovak paraşütçüler onu Mayıs 1942’de Prag’da ölümcül biçimde yaraladı; Naziler intikam için Lidice köyünü yerle bir etti."
       }
     },
     {
@@ -565,7 +565,7 @@
       role: { en: "Emperor of Japan, 1926–1989", tr: "Japonya İmparatoru (1926–1989)" },
       x: {
         en: "Japan’s wars in China and the Pacific were fought in his name, and historians still debate how far he shaped the decisions. On 15 August 1945 his recorded voice announced the surrender on the radio; the American occupation kept him on the throne.",
-        tr: "Japonya’nın Çin’deki ve Pasifik’teki savaşları onun adına yürütüldü; kararlarda ne ölçüde belirleyici olduğu tarihçiler arasında hâlâ tartışılıyor. 15 Ağustos 1945’te radyoda yayımlanan kayıtlı sesiyle teslimiyeti duyurdu; Amerikan işgal yönetimi onu tahtta bıraktı."
+        tr: "Japonya’nın Çin’deki ve Pasifik’teki savaşları onun adına yürütüldü; kararlarda ne ölçüde belirleyici olduğu tarihçiler arasında hâlâ tartışılıyor. 15 Ağustos 1945’te radyoda yayınlanan kayıtlı sesiyle teslimiyeti duyurdu; Amerikan işgal yönetimi onu tahtta bıraktı."
       }
     },
     {
@@ -573,7 +573,7 @@
       role: { en: "Japanese general; Prime Minister, 1941–1944", tr: "Japon general; Başbakan (1941–1944)" },
       x: {
         en: "An army general, he became Prime Minister in October 1941 and led Japan into war with the United States and Britain that December. He resigned after the loss of Saipan in July 1944; convicted of war crimes by the Tokyo tribunal, he was hanged in 1948.",
-        tr: "Ekim 1941’de başbakan olan bu ordu generali, aynı yılın Aralık ayında Japonya’yı ABD ve İngiltere’ye karşı savaşa soktu. Temmuz 1944’te Saipan’ın kaybedilmesinin ardından istifa etti; Tokyo’daki uluslararası mahkemede savaş suçlarından mahkûm edildi ve 1948’de idam edildi."
+        tr: "Ekim 1941’de başbakan olan bu ordu generali, aynı yılın aralık ayında Japonya’yı ABD ve İngiltere’ye karşı savaşa soktu. Temmuz 1944’te Saipan’ın kaybedilmesinin ardından istifa etti; Tokyo’daki uluslararası mahkemede savaş suçlarından mahkûm edildi ve 1948’de idam edildi."
       }
     },
     {
@@ -672,8 +672,8 @@
       n: "Erwin Rommel", life: "1891–1944", side: "axis",
       role: { en: "German field marshal", tr: "Alman mareşal" },
       x: {
-        en: "Led the Axis armies in the North African desert from 1941 until his defeat at El Alamein in late 1942, and in 1944 commanded the defence of the French coast against the Allied invasion. Suspected of links to the plot of 20 July 1944 against Hitler, he was forced to take poison in October 1944.",
-        tr: "1941’den, 1942 sonunda El Alameyn’de yenilgiye uğrayana dek Kuzey Afrika çölünde Mihver ordularına komuta etti; 1944’te Fransa kıyılarının Müttefik çıkarmasına karşı savunmasını yönetti. Hitler’e karşı 20 Temmuz 1944 suikast girişimiyle bağlantılı olduğundan şüphelenilince Ekim 1944’te zehir içmeye zorlandı."
+        en: "Led the Axis armies in the North African desert from 1941 to March 1943, suffering his decisive defeat at El Alamein in late 1942, and in 1944 commanded the defence of the French coast against the Allied invasion. Suspected of links to the plot of 20 July 1944 against Hitler, he was forced to take poison in October 1944.",
+        tr: "1941’den Mart 1943’e kadar Kuzey Afrika çölünde Mihver ordularına komuta etti ve asıl yenilgisini 1942 sonunda El Alameyn’de yaşadı; 1944’te Fransa kıyılarının Müttefik çıkarmasına karşı savunmasını yönetti. Hitler’e karşı 20 Temmuz 1944 suikast girişimiyle bağlantılı olduğundan şüphelenilince Ekim 1944’te zehir içmeye zorlandı."
       }
     },
     {
@@ -796,7 +796,7 @@
       n: "Irena Sendler", life: "1910–2008", side: "allied",
       role: { en: "Polish social worker; rescuer of Jewish children", tr: "Polonyalı sosyal hizmet görevlisi; Yahudi çocukların kurtarıcısı" },
       x: {
-        en: "Working with the underground Council to Aid Jews (Żegota), she and her network smuggled Jewish children out of the Warsaw ghetto and hid them with families and in convents under false names. Arrested and tortured by the Gestapo in October 1943, she survived; her network is credited with saving hundreds of children, by some estimates about 2,500.",
+        en: "Working with the underground Council for Aid to Jews (Żegota), she and her network smuggled Jewish children out of the Warsaw ghetto and hid them with families and in convents under false names. Arrested and tortured by the Gestapo in October 1943, she survived; her network is credited with saving hundreds of children, by some estimates about 2,500.",
         tr: "Yeraltındaki Yahudilere Yardım Konseyi (Żegota) ile birlikte çalışarak, kurduğu ağ sayesinde Yahudi çocukları Varşova gettosundan gizlice çıkardı ve sahte isimlerle ailelerin yanına ve manastırlara yerleştirdi. Ekim 1943’te Gestapo tarafından tutuklanıp işkence gördü ama hayatta kaldı; ağının yüzlerce, bazı tahminlere göre 2.500 kadar çocuğu kurtardığı kabul edilir."
       }
     },

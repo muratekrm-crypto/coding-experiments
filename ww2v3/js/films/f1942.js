@@ -180,7 +180,7 @@ F["1942-03"] = { shots: [
       [.06, { en: "The RAF burns the medieval heart of Lübeck. More than 300 people die.",
               tr: "RAF, Lübeck’in Orta Çağ’dan kalma merkezini yakar. 300’ü aşkın kişi ölür." }],
       [.52, { en: "In April, Hitler will answer with the Baedeker raids on England’s historic towns.",
-              tr: "Hitler nisanda İngiltere’nin tarihî kentlerine Baedeker baskınlarıyla karşılık verecek." }]
+              tr: "Hitler nisanda tarihî İngiliz kentlerine Baedeker baskınlarıyla karşılık verecek." }]
     ] }
 ] };
 
@@ -234,7 +234,7 @@ F["1942-04"] = { shots: [
                   { from: "tokyo", to: [119.6, 29.1], via: [[131.0, 31.2]], side: "allied" }] },
     sub: [
       [.05, { en: "Out of fuel, 15 crews bail out or crash-land in China; eight airmen are captured.",
-              tr: "Yakıtı biten 15 ekip Çin’de paraşütle atlar ya da acil iniş yapar; 8 havacı esir düşer." }],
+              tr: "Yakıtı biten 15 ekip Çin’de paraşütle atlar ya da zorunlu iner; 8 havacı esir düşer." }],
       [.48, { en: "Japan’s reprisals in eastern China will kill vast numbers of civilians, perhaps 250,000.",
               tr: "Japonya’nın Doğu Çin’deki misillemeleri çok sayıda sivilin, belki 250.000 kişinin canını alacak." }]
     ] }

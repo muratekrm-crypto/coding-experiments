@@ -35,8 +35,8 @@
       d: "3 May 1946", dTr: "3 Mayıs 1946",
       h: { en: "The Tokyo trial", tr: "Tokyo davası" },
       x: {
-        en: "On 3 May 1946 the International Military Tribunal for the Far East opened in Tokyo with 28 Japanese leaders in the dock, among them the wartime prime minister Tōjō Hideki. When it ended in November 1948 seven were sentenced to death and hanged, and most of the rest received long prison terms. The court was criticised as victors’ justice, most sharply by the Indian judge Radhabinod Pal, and Emperor Hirohito was never charged — a decision the Americans took to ease the occupation.",
-        tr: "3 Mayıs 1946’da Uzak Doğu Uluslararası Askerî Mahkemesi, aralarında savaş dönemi başbakanı Tōjō Hideki’nin de bulunduğu 28 Japon lideri sanık sandalyesine oturtarak Tokyo’da çalışmalarına başladı. Dava Kasım 1948’de sona erdiğinde yedi sanık ölüm cezasına çarptırılıp asıldı, geri kalanların çoğu uzun hapis cezaları aldı. Mahkeme galiplerin adaleti olmakla eleştirildi — en sert eleştiri Hintli yargıç Radhabinod Pal’den geldi — ve işgali kolaylaştırmak isteyen Amerikalıların kararıyla İmparator Hirohito hiç yargılanmadı."
+        en: "On 3 May 1946 the International Military Tribunal for the Far East opened in Tokyo with 28 Japanese leaders in the dock, among them the wartime prime minister Hideki Tojo. When it ended in November 1948 seven were sentenced to death and hanged, and most of the rest received long prison terms. The court was criticised as victors’ justice, most sharply by the Indian judge Radhabinod Pal, and Emperor Hirohito was never charged — a decision the Americans took to ease the occupation.",
+        tr: "3 Mayıs 1946’da Uzak Doğu Uluslararası Askerî Mahkemesi, aralarında savaş dönemi başbakanı Hideki Tojo’nun da bulunduğu 28 Japon lideri sanık sandalyesine oturtarak Tokyo’da çalışmalarına başladı. Dava Kasım 1948’de sona erdiğinde yedi sanık ölüm cezasına çarptırılıp asıldı, geri kalanların çoğu uzun hapis cezaları aldı. Mahkeme galiplerin adaleti olmakla eleştirildi — en sert eleştiri Hintli yargıç Radhabinod Pal’den geldi — ve işgali kolaylaştırmak isteyen Amerikalıların kararıyla İmparator Hirohito hiç yargılanmadı."
       },
       tags: ["dip", "pac"]
     },
@@ -108,7 +108,7 @@
       h: { en: "Two German states", tr: "İki Alman devleti" },
       x: {
         en: "On 23 May 1949 the Basic Law of the Federal Republic of Germany was proclaimed in the three western zones, and in September Konrad Adenauer became its first chancellor, with Bonn as the provisional capital. The Soviet zone answered on 7 October with the German Democratic Republic, ruled by the Socialist Unity Party. Germany would stay divided for forty-one years, until reunification in October 1990.",
-        tr: "23 Mayıs 1949’da üç batı bölgesinde Federal Almanya Cumhuriyeti’nin Temel Yasası ilan edildi; Eylül’de Konrad Adenauer, geçici başkenti Bonn olan yeni devletin ilk şansölyesi oldu. Sovyet bölgesi 7 Ekim’de, Sosyalist Birlik Partisi’nin yönettiği Alman Demokratik Cumhuriyeti ile karşılık verdi. Almanya, Ekim 1990’daki yeniden birleşmeye kadar kırk bir yıl bölünmüş kalacaktı."
+        tr: "23 Mayıs 1949’da üç batı bölgesinde Federal Almanya Cumhuriyeti’nin Temel Yasası ilan edildi; eylülde Konrad Adenauer, geçici başkenti Bonn olan yeni devletin ilk şansölyesi oldu. Sovyet bölgesi 7 Ekim’de, Sosyalist Birlik Partisi’nin yönettiği Alman Demokratik Cumhuriyeti ile karşılık verdi. Almanya, Ekim 1990’daki yeniden birleşmeye kadar kırk bir yıl bölünmüş kalacaktı."
       },
       tags: ["dip"]
     },
