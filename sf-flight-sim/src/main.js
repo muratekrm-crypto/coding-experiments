@@ -46,7 +46,7 @@ async function boot() {
   function spawnAircraft() {
     const id = flight.AIRCRAFT[ctx.settings.aircraftId] ? ctx.settings.aircraftId : 'c172';
     const config = flight.AIRCRAFT[id];
-    const sim = flight.createFlightSim({ config, world: ctx.world, bus: ctx.bus });
+    const sim = flight.createFlightSim({ config, world: ctx.world, bus: ctx.bus, settings: ctx.settings });
     sim.reset(getSpawn(ctx.settings.spawnId));
     ctx.aircraft = { id, config, sim, state: sim.state };
     ctx.input.reset?.(sim.state);

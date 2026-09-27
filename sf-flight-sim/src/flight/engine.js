@@ -66,6 +66,7 @@ function createPiston(pp) {
 
 function createJet(pp, count) {
   const hasAB = pp.abThrust > pp.thrust;
+  const installed = pp.installedFactor ?? 1;
   const idle = pp.idleN1;
   const e = {
     thrust: 0,
@@ -89,7 +90,7 @@ function createJet(pp, count) {
       const lapse = Math.pow(Math.max(sigma, 0.05), pp.lapseDensity) * Math.max(0.25, 1 - pp.lapseM1 * m + pp.lapseM2 * m * m);
       let T = pp.thrust * f;
       if (hasAB) T += (pp.abThrust - pp.thrust) * e.afterburner;
-      e.thrust = T * lapse * count;
+      e.thrust = T * lapse * count * installed;
       return e.thrust;
     },
     update(h, throttle, V, rho, sigma, mach) {

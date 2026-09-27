@@ -66,7 +66,7 @@ const c172 = {
     stallDecayDeg: 7, // how fast lift decays past the critical AoA
     CLq: 3.9,
     CLde: -0.12,
-    CD0: 0.028, // includes the fixed gear
+    CD0: 0.031, // includes the fixed gear
     oswald: 0.75,
     CDgear: 0,
     dragDivergenceMach: 0.6,
@@ -111,7 +111,7 @@ const c172 = {
   powerplant: {
     type: 'piston',
     power: 134000, // W at sea level
-    staticThrust: 2550, // N at full power, 0 kt
+    staticThrust: 2400, // N at full power, 0 kt
     propEfficiency: 0.82,
     idlePower: 0.04,
     idleRpm: 0.24, // fraction of 2700 rpm
@@ -130,7 +130,7 @@ const c172 = {
     steerMinDeg: 6, // at/above steerFadeKt
     steerFadeKt: 45,
     brakeMu: 0.5,
-    relaxationLength: 0.3,
+    relaxationLength: 0.5,
     wheels: [
       { name: 'nose', x: 0, z: -1.21, staticCompression: 0.08, maxCompression: 0.2, steer: true, brake: false },
       { name: 'left', x: -1.2, z: 0.44, staticCompression: 0.05, maxCompression: 0.16, steer: false, brake: true },
@@ -139,7 +139,7 @@ const c172 = {
   },
   // --- extra ground contact points (crash / scrape detection)
   contacts: [
-    { name: 'propeller', kind: 'prop', x: 0, y: -0.77, z: -2.35 },
+    { name: 'propeller', kind: 'prop', x: 0, y: -0.72, z: -2.35 },
     { name: 'cowling', kind: 'nose', x: 0, y: -0.55, z: -1.6 },
     { name: 'belly', kind: 'belly', x: 0, y: -0.55, z: 0.9 },
     { name: 'tail', kind: 'tail', x: 0, y: -0.08, z: 4.6 },
@@ -158,7 +158,7 @@ const c172 = {
   ],
 };
 
-/** Boeing 737-800 class airliner at a typical 65 t operating weight, 2 × CFM56-7B27. */
+/** Boeing 737-800 class airliner at a typical loaded take-off weight (70 t), 2 × CFM56-7B27. */
 const b737 = {
   id: 'b737',
   name: 'Boeing 737-800',
@@ -175,8 +175,8 @@ const b737 = {
   afterburner: false,
   retractableGear: true,
   vSpeeds: {
-    stall: 107, // Vs0: flaps 40
-    stallClean: 148, // Vs1: flaps up, 65 t
+    stall: 110, // Vs0: flaps 40
+    stallClean: 152, // Vs1: flaps up, 70 t
     vr: 145,
     v2: 152,
     vref: 140,
@@ -190,10 +190,10 @@ const b737 = {
   flapLabels: ['UP', '1', '5', '15', '30', '40'],
   spawnFlapMap: [0, 2, 3, 4],
   maxThrottleRate: 0.35,
-  mass: 65000,
+  mass: 70000, // OEW 41.4 t + ~160 passengers & bags + fuel for a 3 h trip
   mtow: 79010,
   emptyMass: 41413,
-  inertia: { roll: 1.25e6, pitch: 3.3e6, yaw: 4.4e6 },
+  inertia: { roll: 1.1e6, pitch: 2.7e6, yaw: 3.7e6 },
   aero: {
     CL0: 0.22,
     CLa: 5.3,
@@ -203,14 +203,14 @@ const b737 = {
     stallDecayDeg: 6,
     CLq: 5.0,
     CLde: -0.15,
-    CD0: 0.021,
+    CD0: 0.023,
     oswald: 0.8,
     CDgear: 0.018,
     dragDivergenceMach: 0.78,
     waveDrag: 0.045,
     flapCL0: [0, 0.05, 0.22, 0.42, 0.68, 0.85],
     flapCLmax: [0, 0.5, 0.65, 0.85, 1.15, 1.3], // slats extend from flaps 1
-    flapCD: [0, 0.002, 0.008, 0.02, 0.05, 0.08],
+    flapCD: [0, 0.01, 0.018, 0.03, 0.058, 0.085], // slats add drag from flaps 1
     flapCm: [0, 0, -0.02, -0.04, -0.07, -0.09],
     CYb: -0.85,
     CYdr: -0.09,
@@ -220,8 +220,8 @@ const b737 = {
     Clda: 0.035,
     Cldr: 0.005,
     Cm0: 0.05,
-    Cma: -1.2,
-    Cmq: -25,
+    Cma: -1.4,
+    Cmq: -28,
     Cmde: 0.45,
     stallCm: -0.2,
     stallRoll: 0.01,
@@ -237,6 +237,7 @@ const b737 = {
     aileronRate: 2.0,
     rudderRate: 1.5,
     trimGain: 1.0, // stabiliser trim
+    rudderLimitKt: 150, // rudder pressure limiter: travel ∝ (150 kt / V)² above 150 kt
     trimRate: 0.12,
     flapRateDeg: 3,
     refSpeed: 110,
@@ -245,16 +246,17 @@ const b737 = {
   },
   powerplant: {
     type: 'jet',
-    thrust: 121000, // N per engine, sea-level static
+    thrust: 121000, // N per engine, sea-level static (rated, uninstalled)
+    installedFactor: 0.92, // bleed air for packs + installation losses
     abThrust: 0,
     idleN1: 0.22,
     idleThrust: 0.035,
-    spoolUpLow: 3.2, // s time constant near idle
-    spoolUpHigh: 1.2,
+    spoolUpLow: 4.5, // s time constant near idle (idle → TOGA ≈ 6–7 s)
+    spoolUpHigh: 1.6,
     spoolDown: 2.0,
     lapseDensity: 0.75,
-    lapseM1: 0.95,
-    lapseM2: 0.7,
+    lapseM1: 1.1,
+    lapseM2: 0.75,
     thrustY: -1.3, // engines below CG: adding power pitches the nose up
     thrustZ: -3,
   },
@@ -374,6 +376,7 @@ const fa18 = {
     rudderRate: 3.0,
     trimGain: 0.3,
     trimRate: 0.25,
+    rudderLimitKt: 180,
     flapRateDeg: 20,
     refSpeed: 150,
     assist: { roll: 1, yaw: 1 },

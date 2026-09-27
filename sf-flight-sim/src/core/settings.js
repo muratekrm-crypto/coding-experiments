@@ -14,6 +14,7 @@ const DEFAULTS = {
   showHud: true,
   volume: 0.7,
   invertPitch: false,
+  flightAssist: true, // bank/attitude hold + auto-trim + yaw damper (flight model)
 };
 
 const KEY = 'sf-flight-sim:settings:v1';

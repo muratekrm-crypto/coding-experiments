@@ -23,19 +23,19 @@ export function stallAngles(CL0, CLa, CLmax, CLmin, delta, out = {}) {
 
 /**
  * Lift coefficient over the full ±180° AoA range:
- * linear → smooth quadratic cap (peak = CLmax at aPos) → lift break decaying (gaussian, `decay` rad)
- * onto flat-plate lift 1.05·sin 2α. Mirrored for negative AoA. C¹-continuous before the break.
+ * linear → smooth quadratic cap (peak = CLmax at aPos) → lift break: gaussian blend (`decay` rad)
+ * from CLmax onto flat-plate lift 1.05·sin 2α. Mirrored for negative AoA. C¹-continuous everywhere.
  */
 export function liftCurve(a, CL0, CLa, CLmax, CLmin, aPos, aNeg, delta, decay) {
   if (a >= aPos) {
     const x = (a - aPos) / decay;
     const g = Math.exp(-x * x);
-    return FLAT_PLATE_CL * Math.sin(2 * a) + (CLmax - FLAT_PLATE_CL * Math.sin(2 * aPos)) * g;
+    return CLmax * g + FLAT_PLATE_CL * Math.sin(2 * a) * (1 - g);
   }
   if (a <= aNeg) {
     const x = (aNeg - a) / decay;
     const g = Math.exp(-x * x);
-    return FLAT_PLATE_CL * Math.sin(2 * a) + (CLmin - FLAT_PLATE_CL * Math.sin(2 * aNeg)) * g;
+    return CLmin * g + FLAT_PLATE_CL * Math.sin(2 * a) * (1 - g);
   }
   if (a > aPos - delta) {
     const d = aPos - a;
@@ -90,7 +90,9 @@ export function prepareModel(config) {
     const load = w === nose ? noseLoad : mainLoad;
     const k = load / w.staticCompression;
     const m = load / G;
-    const cComp = 2 * 0.55 * Math.sqrt(k * m);
+    // damping on the rigid-body effective mass at the wheel (heave + pitch + roll)
+    const mEff = 1 / (1 / mass + (w.z * w.z) / config.inertia.pitch + (w.x * w.x) / config.inertia.roll);
+    const cComp = 2 * 0.6 * Math.sqrt(k * Math.max(m, mEff));
     // tyre "bristle" stiffness: ~2.5 Hz on the wheel's share of the mass (lateral & longitudinal)
     const kt = m * (2 * Math.PI * 2.5) ** 2;
     return {
@@ -160,6 +162,7 @@ export function prepareModel(config) {
     aileronRate: ctl.aileronRate ?? 2,
     rudderRate: ctl.rudderRate ?? 2,
     trimGain: ctl.trimGain ?? 0.5,
+    rudderLimit: (ctl.rudderLimitKt ?? 0) * 0.514444,
     flapRate: ctl.flapRateDeg ?? 5,
     refQbar: 0.5 * 1.225 * (ctl.refSpeed ?? 60) ** 2,
     assist: ctl.assist ?? { roll: 1, yaw: 1 },
