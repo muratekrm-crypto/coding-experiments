@@ -83,7 +83,7 @@ export function createHud(engine, root) {
   }
 
   // ---------------------------------------------------------------- generic vertical tape
-  function drawVTape(x, y, w, h, value, { step, bigStep, span, fmt, bands }) {
+  function drawVTape(x, y, w, h, value, { step, bigStep, span, fmt, bands, min = -Infinity }) {
     const pxPerUnit = h / span;
     const valueToY = (v) => y + h / 2 - (v - value) * pxPerUnit;
     ctx.save();
@@ -102,6 +102,7 @@ export function createHud(engine, root) {
     ctx.font = `600 ${Math.round(w * 0.19)}px ${FONT}`;
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     for (let v = start; v <= value + span / 2; v += step) {
+      if (v < min) continue;   // e.g. no negative airspeeds on the speed tape
       const yy = valueToY(v);
       const isBig = Math.abs(((v % bigStep) + bigStep) % bigStep) < step * 0.5;
       ctx.strokeStyle = 'rgba(234,241,251,0.9)';
@@ -271,7 +272,7 @@ export function createHud(engine, root) {
     const vs0 = def?.perf?.vs0Kt || def?.perf?.vrefKt * 0.75 || 45;
     const vne = def?.perf?.vneKt || def?.perf?.vmoKt || (def?.perf?.mmo && 380) || 250;
     drawVTape(spX, tapeY, spW, adiSize, iasKt, {
-      step: 5, bigStep: 20, span: 74, fmt: (v) => String(Math.round(v)),
+      step: 5, bigStep: 20, span: 74, min: 0, fmt: (v) => String(Math.round(v)),
       bands: [
         ...(state.onGround ? [] : [{ min: -100, max: vs0, color: 'rgba(214,40,40,.9)', edge: true }]),
         { min: vne * 0.94, max: vne, color: 'rgba(224,190,20,.9)', edge: true },
