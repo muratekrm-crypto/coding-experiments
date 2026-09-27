@@ -328,4 +328,46 @@ F["1944-07"] = { shots: [
     ] }
 ] };
 
+/* ----------------------------------------------------------------- AUGUST */
+F["1944-08"] = { shots: [
+  { s: "title", d: 3.6, p: {
+      t:    { en: "AUGUST 1944", tr: "AĞUSTOS 1944" },
+      subT: { en: "Cities Rise", tr: "Şehirler Ayaklanıyor" } } },
+  { s: "barricade", d: 11, p: { fires: 1, flags: 1, n: 8, ruins: 1 },
+    sub: [
+      [0.04, { en: "1 August, 17:00 — W-hour. Warsaw rises. Tens of thousands of Home Army fighters, most without weapons, attack the Germans.",
+               tr: "1 Ağustos, saat 17.00 — W saati. Varşova ayaklanır. Çoğu silahsız on binlerce Armia Krajowa savaşçısı Almanlara saldırır." }],
+      [0.52, { en: "They count on the Red Army across the Vistula. It halts — and Stalin denies Allied supply planes his airfields.",
+               tr: "Vistül’ün karşısındaki Kızıl Ordu’ya güvenirler. Ordu durur; Stalin, Müttefik ikmal uçaklarına havaalanlarını kapatır." }]
+    ] },
+  { s: "noir", d: 10, p: { desk: 1, lamp: 1, papers: 1, blinds: 1 },
+    sub: [
+      [0.04, { en: "2 August. In Ankara, the Grand National Assembly votes to break off relations with Germany.",
+               tr: "2 Ağustos. Ankara’da Türkiye Büyük Millet Meclisi, Almanya ile ilişkilerin kesilmesini onaylar." }],
+      [0.5,  { en: "23 August. In Bucharest, King Michael has Marshal Antonescu arrested. Romania changes sides — and Germany loses its oil.",
+               tr: "23 Ağustos. Bükreş’te Kral Mihai, Mareşal Antonescu’yu tutuklatır. Romanya saf değiştirir — Almanya petrolünü yitirir." }]
+    ] },
+  { s: "landing", d: 9, p: { craft: 5, smoke: 1 },
+    sub: [
+      [0.04, { en: "15 August. Operation Dragoon. Allied troops land on the French Riviera, between Toulon and Cannes.",
+               tr: "15 Ağustos. Dragoon Harekâtı. Müttefik askerleri Toulon ile Cannes arasında Fransız Rivierası’na çıkar." }],
+      [0.54, { en: "French divisions come ashore with them. Within two weeks, Toulon and Marseille are free.",
+               tr: "Fransız tümenleri de onlarla karaya çıkar. İki hafta içinde Toulon ve Marsilya kurtulur." }]
+    ] },
+  { s: "tanks", d: 9, p: { n: 3, wrecks: 1, dir: 1 },
+    sub: [
+      [0.04, { en: "21 August. Polish and Canadian troops close the Falaise pocket.",
+               tr: "21 Ağustos. Polonyalı ve Kanadalı birlikler Falaise cebini kapatır." }],
+      [0.46, { en: "Some 10,000 to 15,000 Germans die inside it; 40,000 to 50,000 are taken prisoner.",
+               tr: "Cepte 10.000 ile 15.000 arası Alman askeri ölür; 40.000 ile 50.000 arası esir düşer." }]
+    ] },
+  { s: "city", d: 11, p: { skyMode: "day", landmark: "eiffel", crowd: 1, flags: 1 },
+    sub: [
+      [0.04, { en: "25 August. Paris rose on the 19th; now Leclerc’s tanks and American infantry roll in.",
+               tr: "25 Ağustos. 19’unda ayaklanan Paris’e Leclerc’in zırhlıları ve Amerikan piyadeleri girer." }],
+      [0.44, { en: "DE GAULLE, at the Hôtel de Ville: “Paris! Paris outraged! Paris broken! Paris martyred! But Paris liberated!”",
+               tr: "DE GAULLE, Paris Belediye Sarayı’nda: “Paris! Aşağılanmış Paris! Kırılmış Paris! Şehit edilmiş Paris! Ama kurtulmuş Paris!”" }]
+    ] }
+] };
+
 })(window.WW2FILMS);
