@@ -259,12 +259,17 @@ void main() {
   // sky-driven ambient (twilight / sunset tint from the real sky), one lookup pair per pixel
   vec3 ambTop = uAmbTop, ambBot = uAmbBottom;
   if (uSkyOn > 0.5) {
-    vec3 sz = textureLod(uSkyTex, dirToSkyUV(vec3(0.0, 1.0, 0.0)), 0.0).rgb;
-    vec3 ss = textureLod(uSkyTex, dirToSkyUV(normalize(vec3(uKeyDir.x, 0.0, uKeyDir.z) + vec3(0.0, 0.3, 0.0))), 0.0).rgb;
-    vec3 skyAmb = PI * (0.6 * sz + 0.4 * ss) * uSkyOn;
-    float l0 = max(dot(uAmbTop, vec3(0.333)), 1e-6);
-    ambTop = mix(uAmbTop, skyAmb, 0.55);
-    ambBot = uAmbBottom * clamp(dot(ambTop, vec3(0.333)) / l0, 0.25, 4.0);
+    // hue from the real sky (zenith + 4 azimuths at 25 deg, avoids the sun aureole),
+    // magnitude from C1's sky irradiance (env.ambientColor)
+    const vec3 LW = vec3(0.2126, 0.7152, 0.0722);
+    vec3 sc = textureLod(uSkyTex, dirToSkyUV(vec3(0.0, 1.0, 0.0)), 0.0).rgb * 2.0;
+    sc += textureLod(uSkyTex, dirToSkyUV(vec3(0.906, 0.423, 0.0)), 0.0).rgb;
+    sc += textureLod(uSkyTex, dirToSkyUV(vec3(-0.906, 0.423, 0.0)), 0.0).rgb;
+    sc += textureLod(uSkyTex, dirToSkyUV(vec3(0.0, 0.423, 0.906)), 0.0).rgb;
+    sc += textureLod(uSkyTex, dirToSkyUV(vec3(0.0, 0.423, -0.906)), 0.0).rgb;
+    vec3 tint = sc / max(dot(sc, LW), 1e-6);
+    ambTop = mix(uAmbTop, dot(uAmbTop, LW) * tint, 0.6);
+    ambBot = mix(uAmbBottom, dot(uAmbBottom, LW) * tint, 0.35);
   }
 
   // Per-interval exponential step schedule: t(i) = t0 + L (e^{a i} - 1) / (e^{a N} - 1), with 'a'
@@ -352,12 +357,12 @@ void main() {
           float r0 = fogRelief(fogNoise(p.xz), thn);
           float rx = fogRelief(fogNoise(p.xz + vec2(24.0, 0.0)), thn);
           float rz = fogRelief(fogNoise(p.xz + vec2(0.0, 24.0)), thn);
-          vec3 nrm = normalize(vec3(-(rx - r0) / 24.0 * 2.2, 1.0, -(rz - r0) / 24.0 * 2.2));
+          vec3 nrm = normalize(vec3(-(rx - r0) / 24.0 * 3.5, 1.0, -(rz - r0) / 24.0 * 3.5));
           float lam = max(dot(nrm, uKeyDir), 0.0) / max(uKeyDir.y, 0.12);
-          slope = mix(1.0, clamp(lam, 0.2, 1.25), 1.0 - smoothstep(0.0, 40.0, below));
+          slope = mix(1.0, clamp(lam, 0.12, 1.3), 1.0 - smoothstep(0.0, 40.0, below));
         }
-        vec3 sun = uKeyColor * (multiScatter(od, cosT) * uLight.x * 0.42 + clamp(uKeyDir.y, 0.08, 1.0) * tdf * 0.05 / (1.0 + 0.3 * od)) * (0.22 + 0.78 * cr) * slope;
-        vec3 amb = ambTop * uLight.y * (0.35 + 0.65 * exp(-uMarine.x * below * 0.25)) * (0.42 + 0.58 * cr);
+        vec3 sun = uKeyColor * (multiScatter(od, cosT) * uLight.x * 0.6 + clamp(uKeyDir.y, 0.08, 1.0) * tdf * 0.06 / (1.0 + 0.3 * od)) * (0.3 + 0.7 * cr) * slope;
+        vec3 amb = ambTop * uLight.y * (0.35 + 0.65 * exp(-uMarine.x * below * 0.25)) * (0.45 + 0.55 * cr);
         vec3 gl = uGlow * glow * (0.6 + 0.4 * exp(-max(h, 0.0) / 250.0));
         S = sun + amb + gl;
       }

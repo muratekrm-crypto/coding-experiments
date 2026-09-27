@@ -90,8 +90,13 @@ export async function create(engine, { onProgress } = {}) {
         if (input.pressed('KeyM')) { openModal('map'); map.openBig(); }
         if (engine.ready && (input.pressed('Escape') || input.pressed('KeyP') || gp?.pressed(9))) { openModal('pause'); pause.open(); }
       }
-      hud.update(dt, t, pick(engine.settings.get('language')));
-      map.update(dt);
+      // While the main menu is open the flight HUD and minimap stay hidden (clean title screen).
+      const inMenu = modal === 'menu';
+      root.classList.toggle('menu-open', inMenu);
+      if (!inMenu) {
+        hud.update(dt, t, pick(engine.settings.get('language')));
+        map.update(dt);
+      }
     },
     dispose() { help.dispose?.(); },
     loading,

@@ -39,6 +39,7 @@ export class FlightControls {
     this.gammaRef = 0; this.thetaRef = 0; this.phiRef = 0;
     this.pitchMode = 'none'; this.rollRelease = false; this.flare = false; this.flareTheta = 0;
     this.psiRef = null;
+    this.rot = false; this.rotCap = 0;
     this.air = onGround ? 0 : 1;
     if (this.c.trimType === 'stab') { this.stab = trimValue; this.trimEl = 0; }
     else { this.trimEl = trimValue; this.stab = 0; }
@@ -96,7 +97,25 @@ export class FlightControls {
     // ------------------------------------------------------------------ pitch
     let elevCmd = 0;
     const stick = pilot.pitch;
-    if (this.fbw) {
+    // Keyboard/touch rotation law (all types): pulling with a wheel on the ground at speed gives a
+    // smooth rate-limited rotation to the type's rotation attitude; it stays latched after liftoff
+    // (cap eases to the climb attitude) until the pitch input is released -> no authority jump.
+    const wl = m.gear.wheels;
+    const anyWheel = wl[0].contact || wl[1].contact || wl[2].contact;
+    const kbdLike = pilot.source === 'keyboard' || pilot.source === 'touch';
+    if (!pilot.pitchHeld || stick <= 0.02) {
+      if (this.rot) { this.rot = false; this.captureT = 0; if (!this.fbw) this.pitchMode = anyWheel ? 'none' : 'capture'; else this.pitchMode = 'release'; }
+    } else if (kbdLike && anyWheel && ias > 13 && c.rotPitch) {
+      if (!this.rot) { this.rot = true; this.rotCap = Math.max(theta, m.groundPitch * DEG); }
+    }
+    if (this.rot) {
+      const cap = (anyWheel ? c.rotPitch : c.climbPitch) * DEG;
+      this.rotCap = moveToward(this.rotCap, cap, (anyWheel ? c.qRotKbd : 2) * DEG * dt);
+      const qCmd = clamp(Math.min(stick * c.qRotKbd * DEG, 1.5 * (this.rotCap - theta)), -2 * DEG, c.qRotKbd * DEG);
+      elevCmd = clamp(indiQ(qCmd), -elevDown, elevUp);
+      this.mode = 'rotation';
+      if (c.trimType === 'stab') this.stab = this.stab;   // THS frozen during rotation
+    } else if (this.fbw) {
       const flapsOut = st.controls.flapsPos > 0.1;
       const nMax = flapsOut ? f.nMaxFlaps : f.nMax, nMin = flapsOut ? f.nMinFlaps : f.nMin;
       const compLim = (f.bankHold || 60) * DEG;
@@ -203,8 +222,8 @@ export class FlightControls {
         elevCmd = this.trimEl + pil;
       }
     }
-    // tail-strike protection on the ground (all types): cap the rotation attitude
-    if (wow && c.maxRotPitch && !this.fbw) {
+    // tail-strike protection on the ground (direct law, e.g. gamepad): cap the rotation attitude
+    if ((wow || m.gear.anyContact) && c.maxRotPitch && !this.fbw && !this.rot) {
       const thPred = theta + Math.max(0, q) * 0.35;
       if (thPred > (c.maxRotPitch - 2) * DEG) elevCmd = Math.min(elevCmd, indiQ(Math.min(0, 2.0 * (c.maxRotPitch * DEG - thPred))));
     }

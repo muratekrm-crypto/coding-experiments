@@ -157,6 +157,7 @@ export class AircraftSystems {
     const events = fdm.gear.events;
     for (const ev of events) {
       if (ev.type === 'touchdown') { this.onTouchdown?.(ev); }
+      else if (ev.type === 'scrape') { this.onScrape?.(ev); }
       else if (ev.type === 'crash' && !this.crash) this.crash = { reason: ev.reason, part: ev.part || ev.wheel || '', detail: ev };
     }
     events.length = 0;

@@ -145,6 +145,7 @@ export class AircraftManager {
       prevPos: fdm.pos.clone(), prevQuat: fdm.quat.clone(),
     };
     systems.onTouchdown = (ev) => this._touchdown(player, ev);
+    systems.onScrape = (ev) => this._scrape(player, ev);
     this.player = player;
     if (onGround) this._settle(player, 0.6);
     player.prevPos.copy(fdm.pos); player.prevQuat.copy(fdm.quat);
@@ -192,6 +193,13 @@ export class AircraftManager {
     const s = pl.state;
     if (ev.wheel === 'nose' && pl.fdm.gear.wheels[1].contact) return;
     this.engine.events?.emit('touchdown', { vs: -ev.vs, wheel: ev.wheel, speed: s.gs, position: s.position.clone() });
+  }
+
+  _scrape(pl, ev) {
+    const e = this.engine;
+    e.events?.emit('tailstrike', { part: ev.part, speed: ev.speed, position: pl.state.position.clone() });
+    const tr = e.settings?.get?.('language') !== 'en';
+    try { e.ui?.toast?.(tr ? 'Kuyruk sürtmesi!' : 'Tail strike!', { ms: 2000, kind: 'warn' }); } catch { /* ignore */ }
   }
 
   _crash(pl, info) {

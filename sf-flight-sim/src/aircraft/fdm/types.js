@@ -32,11 +32,11 @@ export const FDM_TYPES = {
       hardPoints: [
         { name: 'prop', kind: 'prop', p: [0, -0.93, -2.18], maxImpact: 0.8, maxSlide: 1.0 },
         { name: 'belly', kind: 'belly', p: [0, -0.72, -0.4], maxImpact: 3, maxSlide: 22 },
-        { name: 'tail', kind: 'tail', p: [0, -0.25, 4.6], maxImpact: 3, maxSlide: 60 },
+        { name: 'tail', kind: 'tail', p: [0, -0.25, 4.6], maxImpact: 3, maxSlide: 90 },
         { name: 'wingL', kind: 'wing', p: [-5.5, 1.1, 0.1], maxImpact: 2, maxSlide: 6 },
         { name: 'wingR', kind: 'wing', p: [5.5, 1.1, 0.1], maxImpact: 2, maxSlide: 6 },
-        { name: 'stabL', kind: 'wing', p: [-1.72, 0.28, 5.4], maxImpact: 2, maxSlide: 6 },
-        { name: 'stabR', kind: 'wing', p: [1.72, 0.28, 5.4], maxImpact: 2, maxSlide: 6 },
+        { name: 'stabL', kind: 'stab', p: [-1.72, 0.28, 5.4], maxImpact: 3, maxSlide: 90 },
+        { name: 'stabR', kind: 'stab', p: [1.72, 0.28, 5.4], maxImpact: 3, maxSlide: 90 },
         { name: 'roof', kind: 'wing', p: [0, 1.05, -0.3], maxImpact: 1, maxSlide: 3 },
       ],
     },
@@ -44,7 +44,7 @@ export const FDM_TYPES = {
     controls: {
       elevUpDeg: 28, elevDownDeg: 23, ailUpDeg: 20, ailDownDeg: 15, rudderDeg: 17, trimDeg: 14, trimType: 'elevator',
       steerLowDeg: 25, steerHighDeg: 7, flapTime: 8, gearTime: 0, surfaceRate: 90,
-      kbdPitchVref: 75 * KT, kbdRollVref: 90 * KT, maxRotPitch: 10.5,
+      kbdPitchVref: 75 * KT, kbdRollVref: 90 * KT, maxRotPitch: 10.5, rotPitch: 9, climbPitch: 11, qRotKbd: 3.5,
     },
     fcs: { type: 'direct', qMax: 14, pMax: 40, apBankMax: 22, apVsMax: 3.3, apPitchMax: 12, apPitchMin: -8, kIndiQ: 3.5, kIndiP: 5, alphaMax: 30 },
     limits: { nPos: 3.8, nNeg: -1.52, ultimate: 1.5, vne: 163 * KT, overspeedCrash: 1.3, mmo: 0 },
@@ -79,7 +79,7 @@ export const FDM_TYPES = {
       hardPoints: [
         { name: 'nose', kind: 'belly', p: [0, -1.8, -16.8], maxImpact: 2, maxSlide: 10 },
         { name: 'belly', kind: 'belly', p: [0, -2.05, -2], maxImpact: 2.5, maxSlide: 20 },
-        { name: 'tail', kind: 'tail', p: [0, -1.2, 14.3], maxImpact: 2.5, maxSlide: 120 },
+        { name: 'tail', kind: 'tail', p: [0, -1.2, 14.3], maxImpact: 3, maxSlide: 120 },
         { name: 'engL', kind: 'engine', p: [-5.75, -3.42, -5.2], maxImpact: 1.5, maxSlide: 10 },
         { name: 'engR', kind: 'engine', p: [5.75, -3.42, -5.2], maxImpact: 1.5, maxSlide: 10 },
         { name: 'wingL', kind: 'wing', p: [-17.9, 0.15, 5.0], maxImpact: 1.5, maxSlide: 8 },
@@ -90,7 +90,7 @@ export const FDM_TYPES = {
     spheres: [[0, 0, -14, 2.1], [0, 0, -5, 2.1], [0, 0, 4, 2.1], [0, 0.3, 13, 1.8], [-8, -1.0, 1, 1.6], [8, -1.0, 1, 1.6], [-15, -0.2, 4, 1.0], [15, -0.2, 4, 1.0], [0, 5, 17, 1.6], [-5.75, -2.25, -5.2, 1.2], [5.75, -2.25, -5.2, 1.2]],
     controls: {
       elevUpDeg: 30, elevDownDeg: 17, ailUpDeg: 25, ailDownDeg: 25, rudderDeg: 30, trimType: 'stab', stabNoseUpDeg: 13.5, stabNoseDownDeg: 4,
-      steerLowDeg: 60, steerHighDeg: 6, flapTime: 16, gearTime: 9, surfaceRate: 50, spoilerInFlight: 0.5, maxRotPitch: 10.5,
+      steerLowDeg: 60, steerHighDeg: 6, flapTime: 16, gearTime: 9, surfaceRate: 50, spoilerInFlight: 0.5, maxRotPitch: 10.5, rotPitch: 10, climbPitch: 15, qRotKbd: 3.5,
       kbdPitchVref: 0, kbdRollVref: 0,
     },
     fcs: {
@@ -113,7 +113,7 @@ export const FDM_TYPES = {
       },
       lef: { dClMax: 0.75 },
       lex: { area: 3.2, chord: 3.8, x: 0.9, y: 0.1, z: -4.2, a0: 2.4, clMax: 1.35 },
-      htail: { strips: 3, a0: 5.5, eL: 0.9, clMax: 1.2, knee: 0.85, stallWidthDeg: 10, cd0: 0.007, eta: 0.95, incidenceDeg: 0, elevatorTau: 1.0, diffStab: 0.45 },
+      htail: { strips: 3, a0: 5.5, eL: 0.9, clMax: 1.4, knee: 0.85, stallWidthDeg: 10, cd0: 0.007, eta: 0.95, incidenceDeg: 0, elevatorTau: 1.0, diffStab: 0.45 },
       vtail: { strips: 3, a0: 5.0, eL: 0.9, clMax: 1.1, cd0: 0.007, eta: 0.9, rudderTau: 0.5 },
       fuselage: { dragArea: 0.42, sideArea: 22, cyBeta: 0.3, zSide: -3, cmAlpha: 1.2, cnBeta: 0.05, pitchDamp: 0.4, yawDamp: 0.01 },
       gearDragArea: 0.9, gearDragY: -1.6, miscDragArea: 0.12, buffet: 0.35, wave: { mcr: 0.8, peak: 0.042 }, downwash: 1.2,
@@ -131,18 +131,18 @@ export const FDM_TYPES = {
       hardPoints: [
         { name: 'nose', kind: 'belly', p: [0, -0.7, -9.2], maxImpact: 2, maxSlide: 8 },
         { name: 'belly', kind: 'belly', p: [0, -1.1, 0], maxImpact: 2.5, maxSlide: 20 },
-        { name: 'tail', kind: 'tail', p: [0, -0.55, 8.4], maxImpact: 3.5, maxSlide: 90 },
+        { name: 'tail', kind: 'tail', p: [0, -0.35, 8.4], maxImpact: 3.5, maxSlide: 120 },
         { name: 'wingL', kind: 'wing', p: [-6.81, -0.36, 1.2], maxImpact: 1.5, maxSlide: 8 },
         { name: 'wingR', kind: 'wing', p: [6.81, -0.36, 1.2], maxImpact: 1.5, maxSlide: 8 },
-        { name: 'stabL', kind: 'wing', p: [-3.45, 0.05, 8.0], maxImpact: 1.5, maxSlide: 8 },
-        { name: 'stabR', kind: 'wing', p: [3.45, 0.05, 8.0], maxImpact: 1.5, maxSlide: 8 },
+        { name: 'stabL', kind: 'stab', p: [-3.45, 0.05, 8.0], maxImpact: 3.5, maxSlide: 120 },
+        { name: 'stabR', kind: 'stab', p: [3.45, 0.05, 8.0], maxImpact: 3.5, maxSlide: 120 },
         { name: 'canopy', kind: 'wing', p: [0, 1.5, -5.5], maxImpact: 1, maxSlide: 3 },
       ],
     },
     spheres: [[0, 0, -6.5, 1.0], [0, 0, -1.5, 1.2], [0, 0.2, 4, 1.2], [-4, -0.2, 0.8, 0.9], [4, -0.2, 0.8, 0.9], [-6.2, -0.3, 1.4, 0.5], [6.2, -0.3, 1.4, 0.5], [-2.2, 2.8, 7.2, 0.7], [2.2, 2.8, 7.2, 0.7]],
     controls: {
       elevUpDeg: 24, elevDownDeg: 20, ailUpDeg: 25, ailDownDeg: 25, rudderDeg: 30, trimType: 'elevator', trimDeg: 10,
-      steerLowDeg: 55, steerHighDeg: 8, flapTime: 3, gearTime: 6, surfaceRate: 100, maxRotPitch: 10.5,
+      steerLowDeg: 55, steerHighDeg: 8, flapTime: 3, gearTime: 6, surfaceRate: 100, maxRotPitch: 11.5, rotPitch: 11, climbPitch: 18, qRotKbd: 5,
       kbdPitchVref: 0, kbdRollVref: 0,
     },
     fcs: {

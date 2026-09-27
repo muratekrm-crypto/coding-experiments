@@ -369,7 +369,11 @@ export function evaluate(model, c, o) {
     }
     const clMaxS = (s.clMax + dClMax) * machClMax * s.asym;
     const clMinS = s.clMin * machClMax;
-    section(alpha + dA, alpha, a, clMaxS, clMinS, s.knee, s.width, s.cd0, s.cdK, s.cm0 + dCm, s.cnMax, _sec);
+    // post-stall uses the physical chord angle: all-moving surfaces rotate fully, flap-type
+    // controls add roughly half their attached-flow shift
+    const ctrl = dA + s.alpha0;
+    const alphaPS = alpha + ctrl * (s.stab && elTau >= 0.99 ? 1 : 0.5);
+    section(alpha + dA, alphaPS, a, clMaxS, clMinS, s.knee, s.width, s.cd0, s.cdK, s.cm0 + dCm, s.cnMax, _sec);
     let cl = _sec.cl * clMult;
     const cd = _sec.cd + dCd + cl * cl * surf.kInd;
     const cm = _sec.cm + machCm * cl;

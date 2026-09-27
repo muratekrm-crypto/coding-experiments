@@ -215,13 +215,15 @@ export class GearSystem {
       const vn = vx * nx + vy * ny + vz * nz;
       const tx = vx - vn * nx, ty = vy - vn * ny, tz = vz - vn * nz;
       const vt = Math.hypot(tx, ty, tz);
+      const scrape = hp.kind === 'tail' || hp.kind === 'stab';
       if (!hp.contact) {
         const impact = Math.max(0, -vn);
         if (pl.water) this.events.push({ type: 'crash', reason: 'water', part: hp.name });
-        else if (impact > (hp.maxImpact ?? 3)) this.events.push({ type: 'crash', reason: hp.kind === 'belly' ? 'belly-landing' : 'terrain', part: hp.name, vs: impact });
+        else if (impact > (hp.maxImpact ?? 3)) this.events.push({ type: 'crash', reason: hp.kind === 'belly' ? 'belly-landing' : scrape ? 'tail-strike' : 'terrain', part: hp.name, vs: impact });
+        else if (scrape && simTime - (hp.lastScrape ?? -10) > 3) { hp.lastScrape = simTime; this.events.push({ type: 'scrape', part: hp.name, speed: vt, vs: impact }); }
       }
       if (pl.water) this.events.push({ type: 'crash', reason: 'water', part: hp.name });
-      if (vt > (hp.maxSlide ?? 15)) this.events.push({ type: 'crash', reason: hp.kind === 'belly' ? 'belly-landing' : hp.kind === 'prop' ? 'prop-strike' : hp.kind === 'engine' ? 'engine-strike' : hp.kind === 'tail' ? 'tail-strike' : 'wing-strike', part: hp.name });
+      if (vt > (hp.maxSlide ?? 15)) this.events.push({ type: 'crash', reason: hp.kind === 'belly' ? 'belly-landing' : hp.kind === 'prop' ? 'prop-strike' : hp.kind === 'engine' ? 'engine-strike' : scrape ? 'tail-strike' : 'wing-strike', part: hp.name });
       hp.contact = true;
       anyContact = true;
       const N = Math.max(0, this.kHard * delta - this.cHard * vn);
