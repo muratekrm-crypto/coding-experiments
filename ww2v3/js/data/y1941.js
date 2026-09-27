@@ -36,7 +36,7 @@
             h: { en: "America orders the Liberty ships", tr: "Amerika Liberty gemilerini sipariş ediyor" },
             x: {
               en: "Roosevelt announced an emergency programme to build 200 standard cargo ships, simple enough to be assembled by workers who had never built a ship before. Dismissed at first as ugly ducklings, the Liberty ships were turned out in their thousands, 2,710 of them by 1945, and carried much of the Allied war across the oceans.",
-              tr: "Roosevelt, daha önce hiç gemi yapmamış işçilerin bile birleştirebileceği kadar basit 200 standart yük gemisinin inşası için acil bir program açıkladı. Başta çirkin ördek yavrusu diye küçümsenen Liberty gemileri binlercesi birden üretildi, 1945’e kadar 2.710 tane, ve Müttefiklerin savaşının büyük bölümünü okyanusların öte yakasına taşıdı."
+              tr: "Roosevelt, daha önce hiç gemi yapmamış işçilerin bile birleştirebileceği kadar basit 200 standart yük gemisinin inşası için acil bir program açıkladı. Başta çirkin ördek yavrusu diye küçümsenen Liberty gemilerinden 1945’e kadar 2.710 tane üretildi; bu gemiler Müttefiklerin savaşının büyük bölümünü okyanusların öte yakasına taşıdı."
             },
             tags: ["sci", "sea"]
           },
@@ -131,7 +131,7 @@
             h: { en: "“Give us the tools”", tr: "“Bize aletleri verin”" },
             x: {
               en: "On 8 February the House of Representatives passed the Lend-Lease bill by 260 votes to 165. The next evening Churchill, in a broadcast heard on both sides of the Atlantic, told Americans that Britain did not need their armies but their weapons, “Give us the tools, and we will finish the job.” The Senate went on debating for another month.",
-              tr: "8 Şubat’ta Temsilciler Meclisi, Ödünç Verme ve Kiralama yasa tasarısını 165’e karşı 260 oyla kabul etti. Ertesi akşam Churchill, Atlantik’in iki yakasında dinlenen bir radyo konuşmasında Amerikalılara İngiltere’nin onların ordularına değil silahlarına ihtiyaç duyduğunu söyledi, “Bize aletleri verin, işi biz bitiririz.” Senato’daki tartışma bir ay daha sürdü."
+              tr: "8 Şubat’ta Temsilciler Meclisi, Ödünç Verme ve Kiralama yasa tasarısını 165’e karşı 260 oyla kabul etti. Ertesi akşam Churchill, Atlantik’in iki yakasında dinlenen bir radyo konuşmasında Amerikalılara İngiltere’nin onların ordularına değil silahlarına ihtiyaç duyduğunu söyledi ve “Bize aletleri verin, işi biz bitiririz.” diye seslendi. Senato’daki tartışma bir ay daha sürdü."
             },
             tags: ["dip", "home"]
           },
@@ -149,7 +149,7 @@
             h: { en: "Türkiye and Bulgaria pledge non-aggression", tr: "Türkiye ile Bulgaristan saldırmazlık sözü veriyor" },
             x: {
               en: "In Ankara, Türkiye and Bulgaria signed a declaration that they would not attack each other. For Sofia it removed the danger of a Turkish response when German troops crossed the Danube; for Ankara it promised to keep the war away from Thrace. Britain, which had hoped Türkiye would stand beside Greece, saw it as a blow, and within two weeks Bulgaria had joined the Axis.",
-              tr: "Ankara’da Türkiye ile Bulgaristan birbirlerine saldırmayacaklarını bildiren bir deklarasyon imzaladı. Sofya açısından bu, Alman birlikleri Tuna’yı geçtiğinde Türkiye’nin karşılık vermesi tehlikesini ortadan kaldırıyordu; Ankara açısından ise savaşı Trakya’dan uzak tutma umudu demekti. Türkiye’nin Yunanistan’ın yanında durmasını uman İngiltere bunu bir darbe saydı; iki hafta geçmeden Bulgaristan Mihver’e katıldı."
+              tr: "Ankara’da Türkiye ile Bulgaristan birbirlerine saldırmayacaklarını bildiren bir deklarasyon imzaladı. Sofya açısından bu, Alman birlikleri Tuna’yı geçtiğinde Türkiye’nin karşılık vermesi tehlikesini ortadan kaldırıyordu; Ankara açısından ise savaşı Trakya’dan uzak tutma umudu demekti. Türkiye’nin Yunanistan’ın yanında durmasını uman İngiltere bunu bir darbe saydı; iki hafta geçmeden Bulgaristan Mihvere katıldı."
             },
             tags: ["tr", "dip"]
           },
@@ -187,7 +187,7 @@
         title: { en: "Lend-Lease and the Balkan Knot", tr: "Lend-Lease ve Balkan Düğümü" },
         intro: {
           en: "America became the arsenal of the democracies in law as well as in words when Roosevelt signed Lend-Lease. In the Balkans the knot tightened, as Bulgaria joined the Axis, Hitler wrote to İnönü, and Yugoslavia signed with Hitler only to overthrow its own government two days later. At sea the Royal Navy won at Matapan and the U-boats lost their most famous captains.",
-          tr: "Roosevelt’in Lend-Lease yasasını imzalamasıyla Amerika, demokrasilerin cephaneliği olduğunu yalnız sözle değil yasayla da ilan etti. Balkanlarda düğüm sıkılaştı; Bulgaristan Mihver’e katıldı, Hitler İnönü’ye mektup yazdı, Yugoslavya ise Hitler’le anlaşma imzaladıktan iki gün sonra kendi hükümetini devirdi. Denizde Kraliyet Donanması Matapan’da kazandı, denizaltılar da en ünlü komutanlarını yitirdi."
+          tr: "Roosevelt’in Lend-Lease yasasını imzalamasıyla Amerika, demokrasilerin cephaneliği olduğunu yalnız sözle değil yasayla da ilan etti. Balkanlarda düğüm sıkılaştı; Bulgaristan Mihvere katıldı, Hitler İnönü’ye mektup yazdı, Yugoslavya ise Hitler’le anlaşma imzaladıktan iki gün sonra kendi hükümetini devirdi. Denizde Kraliyet Donanması Matapan’da kazandı, denizaltılar da en ünlü komutanlarını yitirdi."
         },
         why: {
           en: "Lend-Lease ended America’s pretence of even-handedness and would pour about 50 billion dollars of supplies into the Allied war. The Belgrade coup provoked Hitler into a Balkan campaign that brought German armies to the Turkish border; it was long blamed for delaying the invasion of the Soviet Union, though most historians now doubt that it mattered much.",
@@ -205,7 +205,7 @@
           },
           {
             d: "1–12",
-            h: { en: "Bulgaria joins the Axis; Hitler writes to İnönü", tr: "Bulgaristan Mihver’de; Hitler İnönü’ye yazıyor" },
+            h: { en: "Bulgaria joins the Axis; Hitler writes to İnönü", tr: "Bulgaristan Mihverde; Hitler İnönü’ye yazıyor" },
             x: {
               en: "On 1 March Bulgaria signed the Tripartite Pact, and the next day German troops crossed the Danube from Romania, bringing the Wehrmacht to the edge of Turkish Thrace. In the first days of March Ambassador Franz von Papen handed İnönü a personal letter from Hitler, dated 28 February, promising that German troops would keep away from the Turkish frontier as long as Ankara did nothing against Germany. İnönü replied on 12 March with a matching assurance, while making it clear that Türkiye would defend itself against any attack.",
               tr: "1 Mart’ta Bulgaristan Üçlü Pakt’ı imzaladı; ertesi gün Alman birlikleri Romanya’dan Tuna’yı geçti ve Wehrmacht Türk Trakyası’nın eşiğine dayandı. Mart’ın ilk günlerinde Büyükelçi Franz von Papen, İnönü’ye Hitler’in 28 Şubat tarihli özel bir mektubunu verdi; Hitler, Ankara Almanya’ya karşı bir adım atmadıkça Alman birliklerinin Türk sınırından uzak duracağına söz veriyordu. İnönü 12 Mart’ta benzer bir güvenceyle karşılık verdi, ama Türkiye’nin her saldırıya karşı kendini savunacağını da açıkça belirtti."

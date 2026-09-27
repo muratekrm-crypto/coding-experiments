@@ -167,7 +167,7 @@
             h: { en: "The Struma", tr: "Struma" },
             x: {
               en: "The Struma, a decrepit, overcrowded former cattle boat carrying Jewish refugees from Romania, had reached Istanbul on 15 December 1941 with a broken engine. For ten weeks its passengers were kept aboard in the harbour, because Britain refused them entry to Palestine and Türkiye would not let them land; only a handful were allowed ashore. On 23 February Turkish police towed the ship, still without power, out into the Black Sea, and early on 24 February the Soviet submarine Shch-213 torpedoed it off Şile. Some 780 refugees, about 100 of them children, and 10 crew died; there was a single survivor, 19-year-old David Stoliar.",
-              tr: "Romanya’dan Yahudi mültecileri taşıyan köhne ve aşırı kalabalık bir eski hayvan gemisi olan Struma, motoru arızalı hâlde 15 Aralık 1941’de İstanbul’a varmıştı. İngiltere Filistin’e girişlerine izin vermediği, Türkiye de karaya çıkmalarına göz yummadığı için yolcular on hafta boyunca limanda gemide tutuldu; yalnızca bir avuç kişinin karaya çıkmasına izin verildi. 23 Şubat’ta Türk polisi hâlâ motoru çalışmayan gemiyi Karadeniz’e çekip bıraktı ve 24 Şubat sabahı erken saatlerde Sovyet denizaltısı Shch-213 gemiyi Şile açıklarında torpilledi. Aralarında 100 kadar çocuğun bulunduğu yaklaşık 780 mülteci ve 10 mürettebat öldü; hayatta kalan tek kişi 19 yaşındaki David Stoliar’dı."
+              tr: "Romanya’dan Yahudi mültecileri taşıyan köhne ve aşırı kalabalık bir eski hayvan gemisi olan Struma, motoru arızalı hâlde 15 Aralık 1941’de İstanbul’a varmıştı. İngiltere Filistin’e girişlerine izin vermediği, Türkiye de karaya çıkmalarına izin vermediği için yolcular on hafta boyunca limanda gemide tutuldu; yalnızca bir avuç kişinin karaya çıkmasına izin verildi. 23 Şubat’ta Türk polisi hâlâ motoru çalışmayan gemiyi Karadeniz’e çekip bıraktı ve 24 Şubat sabahı erken saatlerde Sovyet denizaltısı Shch-213 gemiyi Şile açıklarında torpilledi. Aralarında 100 kadar çocuğun bulunduğu yaklaşık 780 mülteci ve 10 mürettebat öldü; hayatta kalan tek kişi 19 yaşındaki David Stoliar’dı."
             },
             tags: ["tr", "hol", "sea"]
           },
@@ -330,7 +330,7 @@
             h: { en: "The Doolittle raid", tr: "Doolittle baskını" },
             x: {
               en: "Sixteen B-25 bombers under Lieutenant-Colonel James Doolittle took off from the carrier USS Hornet more than 1,000 km from Japan and bombed Tokyo, Yokohama, Nagoya and other cities, killing about 50 people. None of the planes could land back on the carrier, and all were lost as their crews bailed out or crash-landed in China and the Soviet Union; most of the airmen survived with the help of Chinese civilians. In revenge, Japanese forces launched a campaign in Zhejiang and Jiangxi provinces in which an estimated 250,000 Chinese civilians were killed.",
-              tr: "Yarbay James Doolittle komutasındaki on altı B-25 bombardıman uçağı, Japonya’ya 1.000 kilometreden fazla uzaklıktaki USS Hornet uçak gemisinden havalanıp Tokyo’yu, Yokohama’yı, Nagoya’yı ve başka şehirleri bombaladı; yaklaşık 50 kişi öldü. Uçakların hiçbiri uçak gemisine geri inemezdi; mürettebatları Çin’de ve Sovyetler Birliği’nde paraşütle atlarken ya da zorunlu iniş yaparken hepsi kaybedildi, havacıların çoğu Çinli sivillerin yardımıyla kurtuldu. Japon kuvvetleri öç almak için Zhejiang ve Jiangxi eyaletlerinde bir sefer başlattı; bu seferde 250.000 kadar Çinli sivilin öldürüldüğü tahmin ediliyor."
+              tr: "Yarbay James Doolittle komutasındaki on altı B-25 bombardıman uçağı, Japonya’ya 1.000 kilometreden fazla uzaklıktaki USS Hornet uçak gemisinden havalanıp Tokyo’yu, Yokohama’yı, Nagoya’yı ve başka şehirleri bombaladı; yaklaşık 50 kişi öldü. Uçakların hiçbiri uçak gemisine geri inemezdi; mürettebatlar Çin’de ve Sovyetler Birliği’nde paraşütle atlayınca ya da zorunlu iniş yapınca uçakların hepsi kaybedildi, havacıların çoğu ise Çinli sivillerin yardımıyla kurtuldu. Japon kuvvetleri öç almak için Zhejiang ve Jiangxi eyaletlerinde bir sefer başlattı; bu seferde 250.000 kadar Çinli sivilin öldürüldüğü tahmin ediliyor."
             },
             tags: ["pac", "air", "asia"]
           },
@@ -861,3 +861,178 @@
           }
         ]
       },
+      {
+        m: 11,
+        title: { en: "The End of the Beginning", tr: "Başlangıcın Sonu" },
+        intro: {
+          en: "Rommel’s army broke at El Alamein, and days later American and British troops landed in French North Africa; Germany answered by occupying the rest of France, and the French fleet scuttled itself at Toulon. At Stalingrad the Red Army struck the weak flanks of the German Sixth Army and encircled it. In Ankara the Grand National Assembly passed the Capital Tax, which would fall hardest on the country’s non-Muslim citizens.",
+          tr: "Rommel’in ordusu El Alameyn’de çöktü; birkaç gün sonra Amerikan ve İngiliz birlikleri Fransız Kuzey Afrikası’na çıktı. Almanya Fransa’nın geri kalanını işgal ederek karşılık verdi, Fransız donanması da Toulon’da kendi gemilerini batırdı. Stalingrad’da Kızıl Ordu Alman 6. Ordusu’nun zayıf kanatlarına yüklenip onu kuşattı. Ankara’da ise Türkiye Büyük Millet Meclisi, en ağır yükü ülkenin gayrimüslim yurttaşlarına bindirecek Varlık Vergisi’ni kabul etti."
+        },
+        why: {
+          en: "November 1942 was the turning point of the war on three continents, as the Axis lost the initiative in North Africa, in Russia and, at Guadalcanal, in the Pacific. In Türkiye the Capital Tax showed how the pressures of war could turn a neutral state against its own minorities.",
+          tr: "Kasım 1942, Mihverin Kuzey Afrika’da, Rusya’da ve Guadalcanal’la birlikte Pasifik’te inisiyatifi yitirmesiyle savaşın üç kıtada dönüm noktası oldu. Türkiye’de ise Varlık Vergisi, savaşın baskılarının tarafsız bir devleti kendi azınlıklarına karşı nasıl çevirebildiğini gösterdi."
+        },
+        events: [
+          {
+            d: "2–4",
+            h: { en: "Rommel breaks; “the end of the beginning”", tr: "Rommel çöküyor; “başlangıcın sonu”" },
+            x: {
+              en: "Operation Supercharge broke through the Axis line on 2 November, and on 4 November Rommel, disregarding Hitler’s order to stand fast, began a retreat that would take his army more than 2,000 km back to Tunisia; some 30,000 Germans and Italians were taken prisoner. On 10 November, at the Mansion House in London, Churchill declared, “Now this is not the end. It is not even the beginning of the end. But it is, perhaps, the end of the beginning.” Church bells, silent since 1940, rang out across Britain on 15 November.",
+              tr: "Süperşarj Harekâtı 2 Kasım’da Mihver hattını yardı; 4 Kasım’da Rommel, Hitler’in olduğu yerde direnme emrine aldırmadan, ordusunu 2.000 kilometreyi aşan bir yolla Tunus’a kadar götürecek geri çekilmeyi başlattı ve 30.000 kadar Alman ve İtalyan esir düştü. 10 Kasım’da Churchill, Londra’daki Mansion House’ta “Şimdi, bu son değil. Sonun başlangıcı bile değil. Ama belki de başlangıcın sonu.” dedi. 1940’tan beri susan kilise çanları 15 Kasım’da İngiltere’nin dört bir yanında çaldı."
+            },
+            tags: ["med", "home"]
+          },
+          {
+            d: "8",
+            h: { en: "Operation Torch", tr: "Torch Harekâtı" },
+            x: {
+              en: "Under General Dwight D. Eisenhower, American and British troops landed at Casablanca, Oran and Algiers in French North Africa, the largest amphibious operation yet attempted. Vichy French forces resisted for up to three days, at the cost of hundreds of lives on both sides, until Admiral François Darlan, who happened to be in Algiers, ordered a general ceasefire on 10 November. Germany rushed troops by air into Tunisia, and the race for Tunis began.",
+              tr: "General Dwight D. Eisenhower komutasındaki Amerikan ve İngiliz birlikleri, o güne kadar denenmiş en büyük çıkarma harekâtıyla Fransız Kuzey Afrikası’nda Kazablanka’ya, Oran’a ve Cezayir’e çıktı. Vişi Fransız kuvvetleri üç güne kadar direndi ve iki tarafta da yüzlerce kişi öldü; sonunda tesadüfen Cezayir’de bulunan Amiral François Darlan 10 Kasım’da genel ateşkes emri verdi. Almanya Tunus’a havadan asker yığdı ve Tunus’a ilk kimin varacağı yarışı başladı."
+            },
+            tags: ["med", "sea", "dip"]
+          },
+          {
+            d: "11",
+            h: { en: "The Capital Tax", tr: "Varlık Vergisi" },
+            x: {
+              en: "Proposed by Saracoğlu’s government as a one-off levy on wealth and war profits to curb inflation and pay for the army, the Capital Tax (Varlık Vergisi) was passed unanimously by the 350 deputies present in the Grand National Assembly. The amounts were set not by any formula but by local commissions, and non-Muslim citizens, Greeks, Armenians and Jews, were typically assessed at several times the rate of Muslims of similar wealth, with foreigners in between. Those who could not pay by the deadline faced the seizure of their property and, from January 1943, forced labour in eastern Anatolia.",
+              tr: "Saracoğlu hükümetinin enflasyonu frenlemek ve orduyu finanse etmek için servete ve savaş kazançlarına bir defaya mahsus konacak bir vergi olarak önerdiği Varlık Vergisi, Türkiye Büyük Millet Meclisi’nde hazır bulunan 350 milletvekilinin oybirliğiyle kabul edildi. Vergi miktarlarını bir formül değil yerel komisyonlar belirliyordu; Rum, Ermeni ve Yahudi gayrimüslim yurttaşlara genellikle benzer servetteki Müslümanlardan kat kat yüksek vergi biçildi, yabancılar ise ikisinin arasında kaldı. Süresi içinde ödeyemeyenleri mallarına el konması ve Ocak 1943’ten itibaren Doğu Anadolu’da zorunlu çalışma bekliyordu."
+            },
+            tags: ["tr", "home"]
+          },
+          {
+            d: "11–27",
+            h: { en: "Vichy France occupied; the fleet at Toulon", tr: "Vişi Fransası işgal ediliyor; Toulon’daki filo" },
+            x: {
+              en: "In response to Torch, German and Italian troops marched into the unoccupied zone of France on 11 November, ending the fiction of Vichy independence. When German forces reached the naval base at Toulon on 27 November to seize the French fleet, the crews scuttled some 77 warships, among them three battleships and seven cruisers, rather than let them fall into German hands. The Jews who had found refuge in the south of France were now within the Germans’ reach, although the Italian zone protected many of them.",
+              tr: "Torch’a karşılık Alman ve İtalyan birlikleri 11 Kasım’da Fransa’nın işgal edilmemiş bölgesine girdi ve Vişi’nin bağımsızlık kurgusuna son verdi. Alman kuvvetleri 27 Kasım’da Fransız filosunu ele geçirmek için Toulon deniz üssüne ulaştığında mürettebatlar, aralarında üç muharebe gemisi ve yedi kruvazörün bulunduğu 77 kadar savaş gemisini Almanların eline geçmesin diye batırdı. Fransa’nın güneyine sığınmış Yahudiler artık Almanların erişimindeydi; ama İtalyan bölgesi birçoğunu korudu."
+            },
+            tags: ["west", "sea", "hol"]
+          },
+          {
+            d: "12–15",
+            h: { en: "The naval battle of Guadalcanal", tr: "Guadalcanal deniz muharebesi" },
+            x: {
+              en: "In three nights of close-range fighting around Guadalcanal, American cruisers and destroyers and then the battleships Washington and South Dakota turned back Japanese forces trying to bombard Henderson Field and land reinforcements. The Japanese lost the battleships Hiei and Kirishima and most of a transport convoy; the Americans lost two admirals, several destroyers and the cruiser Juneau, which went down with nearly 700 men, among them the five Sullivan brothers. After this defeat Japan could no longer reinforce the island in strength.",
+              tr: "Guadalcanal çevresinde üç gece süren yakın mesafe çarpışmalarında Amerikan kruvazörleri ve destroyerleri, ardından Washington ve South Dakota muharebe gemileri, Henderson Field’ı topa tutmaya ve takviye çıkarmaya çalışan Japon kuvvetlerini geri çevirdi. Japonlar Hiei ve Kirishima muharebe gemilerini ve bir nakliye konvoyunun çoğunu kaybetti; Amerikalılar ise iki amiralini, birkaç destroyerini ve aralarında beş Sullivan kardeşin de bulunduğu 700’e yakın kişiyle batan Juneau kruvazörünü yitirdi. Bu yenilgiden sonra Japonya adaya güçlü takviye gönderemez oldu."
+            },
+            tags: ["pac", "sea"]
+          },
+          {
+            d: "19",
+            h: { en: "Operation Uranus", tr: "Uranüs Harekâtı" },
+            x: {
+              en: "In fog and snow, Soviet armies north-west of Stalingrad smashed through the Romanian Third Army on the Don, and the next day a second blow fell on the Romanian Fourth Army south of the city. On 23 November the two pincers met at Kalach on the Don, trapping the German Sixth Army and part of the Fourth Panzer Army, some 250,000–300,000 men in all. Göring promised to supply them by air, and Hitler forbade Paulus to break out.",
+              tr: "Sis ve kar içinde Stalingrad’ın kuzeybatısındaki Sovyet orduları Don üzerinde Romen 3. Ordusu’nu yardı; ertesi gün ikinci bir darbe şehrin güneyinde Romen 4. Ordusu’na indi. 23 Kasım’da iki kıskaç Don kıyısındaki Kalaç’ta birleşti ve Alman 6. Ordusu ile 4. Panzer Ordusu’nun bir kısmını, toplam 250.000–300.000 askeri kuşatma çemberine aldı. Göring onları havadan ikmal edeceğine söz verdi, Hitler de Paulus’un çemberi yarmasını yasakladı."
+            },
+            tags: ["east"]
+          },
+          {
+            d: "24",
+            h: { en: "Two million dead", tr: "İki milyon ölü" },
+            x: {
+              en: "Having received confirmation from the State Department, Rabbi Stephen Wise told the press in Washington that the Nazis had already killed some two million Jews in a campaign of extermination. In the same days the Polish courier Jan Karski reached London with eyewitness accounts of the Warsaw ghetto and of the transit camp at Izbica, which he would soon report to Eden and, in 1943, to Roosevelt. Many newspapers still buried the story on their inside pages.",
+              tr: "Dışişleri Bakanlığı’ndan doğrulama alan Haham Stephen Wise, Washington’da basına Nazilerin bir imha kampanyasıyla şimdiden iki milyon kadar Yahudiyi öldürdüğünü açıkladı. Aynı günlerde Polonyalı kurye Jan Karski, Varşova gettosuna ve Izbica’daki geçiş kampına ilişkin tanıklıklarıyla Londra’ya ulaştı; bunları kısa süre sonra Eden’e, 1943’te de Roosevelt’e anlatacaktı. Pek çok gazete haberi hâlâ iç sayfalara gömüyordu."
+            },
+            tags: ["hol", "dip"]
+          },
+          {
+            d: "30",
+            h: { en: "Tassafaronga", tr: "Tassafaronga" },
+            x: {
+              en: "On the night of 30 November eight Japanese destroyers bringing supplies to Guadalcanal were surprised off Tassafaronga by an American cruiser squadron. The Japanese answered with a spread of long-range torpedoes that sank the cruiser Northampton and wrecked three others, at the cost of a single destroyer. Tactically the Americans had lost, but the Japanese still could not keep their troops on the island supplied.",
+              tr: "30 Kasım gecesi Guadalcanal’a ikmal getiren sekiz Japon destroyeri, Tassafaronga açıklarında bir Amerikan kruvazör filosunca gafil avlandı. Japonlar uzun menzilli torpidolardan oluşan bir yaylımla karşılık verdi; Northampton kruvazörünü batırdı, üç kruvazörü de ağır hasara uğrattı ve yalnızca bir destroyer kaybetti. Taktik açıdan Amerikalılar yenilmişti, ama Japonlar adadaki birliklerini yine de besleyemiyordu."
+            },
+            tags: ["pac", "sea"]
+          }
+        ]
+      },
+      {
+        m: 12,
+        title: { en: "Winter Storm", tr: "Kış Fırtınası" },
+        intro: {
+          en: "Manstein’s attempt to break through to the Sixth Army at Stalingrad stalled some 50 km short of the pocket, as new Soviet blows shattered the Italian army on the middle Don. In Chicago the first nuclear reactor was started up under a football stand, and in London the Beveridge Report promised a welfare state after the war. The Allies declared publicly that Germany was exterminating the Jews of Europe, and in Istanbul the lists of the Capital Tax were posted.",
+          tr: "Manstein’in Stalingrad’daki 6. Ordu’ya ulaşma girişimi çembere 50 kilometre kadar kala tıkandı; yeni Sovyet darbeleri Don’un orta kesimindeki İtalyan ordusunu dağıttı. Chicago’da bir futbol stadının tribünleri altında ilk nükleer reaktör çalıştırıldı, Londra’da Beveridge Raporu savaştan sonra bir refah devleti vaat etti. Müttefikler Almanya’nın Avrupa Yahudilerini yok ettiğini açıkça ilan etti; İstanbul’da ise Varlık Vergisi listeleri asıldı."
+        },
+        why: {
+          en: "By the end of 1942 the Sixth Army was doomed and the Axis was on the defensive everywhere, while American science and industry were only beginning to show their full power. The Allied declaration of 17 December named the Holocaust for what it was, but it brought no rescue, and 1942 remained the deadliest year of the genocide.",
+          tr: "1942 sonunda 6. Ordu’nun kaderi mühürlenmişti ve Mihver her yerde savunmadaydı; Amerikan bilimi ve sanayisi ise gücünü göstermeye daha yeni başlıyordu. 17 Aralık bildirisi Holokost’u adıyla andı, ama hiçbir kurtarma getirmedi; 1942 soykırımın en ölümcül yılı olarak kaldı."
+        },
+        events: [
+          {
+            d: "1–31",
+            h: { en: "Famine gathers in Bengal", tr: "Bengal’de kıtlık yaklaşıyor" },
+            x: {
+              en: "Through the winter the price of rice in Bengal climbed steeply, driven by the loss of Burmese imports, hoarding, army and industrial buying around Calcutta and wartime inflation, while the provincial and imperial authorities failed to control prices or to declare a famine. By the summer of 1943 the poorest villagers were starving and streaming into Calcutta; the famine would kill 2–3 million people.",
+              tr: "Kış boyunca Bengal’de pirinç fiyatı, Birmanya ithalatının kesilmesi, istifçilik, Kalküta çevresinde ordunun ve sanayinin yaptığı alımlar ve savaş enflasyonu yüzünden hızla tırmandı; eyalet ve imparatorluk yönetimleri ise fiyatları denetleyemedi ve kıtlık ilan etmedi. 1943 yazına gelindiğinde en yoksul köylüler açlık çekiyor ve Kalküta’ya akın ediyordu; kıtlık 2–3 milyon insanın ölümüne yol açacaktı."
+            },
+            tags: ["asia", "home"]
+          },
+          {
+            d: "1",
+            h: { en: "The Beveridge Report", tr: "Beveridge Raporu" },
+            x: {
+              en: "Sir William Beveridge’s report on social insurance proposed a single national scheme to protect every citizen from the cradle to the grave against what he called the five giants of want, disease, ignorance, squalor and idleness. People queued to buy it, and it sold hundreds of thousands of copies. It became the blueprint for Britain’s post-war welfare state and National Health Service.",
+              tr: "Sir William Beveridge’in sosyal sigorta raporu, her yurttaşı beşikten mezara kadar, kendi deyişiyle yoksulluk, hastalık, cehalet, sefalet ve işsizlikten oluşan beş devden koruyacak tek bir ulusal sistem önerdi. Raporu almak için kuyruklar oluştu ve yüz binlerce satıldı. Rapor, İngiltere’nin savaş sonrası refah devletinin ve Ulusal Sağlık Hizmeti’nin taslağı oldu."
+            },
+            tags: ["home"]
+          },
+          {
+            d: "2",
+            h: { en: "Chicago Pile-1", tr: "Chicago Pile-1" },
+            x: {
+              en: "At 3.25 p.m., in a squash court under the stands of a disused football stadium at the University of Chicago, Enrico Fermi’s team achieved the first self-sustaining nuclear chain reaction. Arthur Compton then telephoned James Conant with a prearranged code, “The Italian navigator has just landed in the new world.” The experiment opened the way to the great production reactors of the Manhattan Project.",
+              tr: "Saat 15.25’te, Chicago Üniversitesi’nde kullanılmayan bir futbol stadının tribünleri altındaki bir squash salonunda Enrico Fermi’nin ekibi, kendi kendini sürdüren ilk nükleer zincirleme tepkimeyi gerçekleştirdi. Arthur Compton ardından James Conant’ı telefonla arayıp önceden kararlaştırılmış bir şifreyle “İtalyan denizci az önce yeni dünyaya ayak bastı.” dedi. Deney, Manhattan Projesi’nin büyük üretim reaktörlerinin yolunu açtı."
+            },
+            tags: ["sci"]
+          },
+          {
+            d: "4–17",
+            h: { en: "The Allies name the crime", tr: "Müttefikler suçu adıyla anıyor" },
+            x: {
+              en: "On 4 December the underground Council for Aid to Jews, Żegota, was founded in occupied Poland, and on 10 December the Polish government-in-exile sent the Allied governments a note documenting the mass murder of Poland’s Jews. On 17 December Britain, the United States, the Soviet Union and eight other Allied governments, together with the French National Committee, declared that the German authorities were carrying out Hitler’s intention to exterminate the Jewish people of Europe and promised that those responsible would not escape retribution; when Anthony Eden read the declaration in the House of Commons, the members rose and stood in silence. An SS telegram of January 1943, intercepted by British codebreakers but not understood at the time, counted 1,274,166 people brought to the four Operation Reinhard camps by the end of 1942.",
+              tr: "4 Aralık’ta işgal altındaki Polonya’da yeraltı örgütü Yahudilere Yardım Konseyi Żegota kuruldu; 10 Aralık’ta sürgündeki Polonya hükümeti Müttefik hükümetlere Polonya Yahudilerinin toplu katlini belgeleyen bir nota gönderdi. 17 Aralık’ta İngiltere, ABD, Sovyetler Birliği ve sekiz Müttefik hükümet daha, Fransız Ulusal Komitesi ile birlikte, Alman makamlarının Hitler’in Avrupa Yahudilerini yok etme niyetini uygulamaya koyduğunu ilan etti ve sorumluların cezasız kalmayacağına söz verdi; Anthony Eden bildiriyi Avam Kamarası’nda okuduğunda milletvekilleri ayağa kalkıp sessizce saygı duruşunda bulundu. İngiliz şifre çözücülerin yakalayıp o sırada anlamlandıramadığı Ocak 1943 tarihli bir SS telgrafı, 1942 sonuna kadar dört Reinhard kampına 1.274.166 kişinin getirildiğini sayıyordu."
+            },
+            tags: ["hol", "dip"]
+          },
+          {
+            d: "12",
+            h: { en: "Operation Winter Storm", tr: "Kış Fırtınası Harekâtı" },
+            x: {
+              en: "Field Marshal Erich von Manstein launched a relief attack from the south-west toward the Stalingrad pocket, and by 19 December his panzers had fought their way to the Myshkova river, about 50 km from the trapped army. Paulus, forbidden by Hitler to abandon the city and short of fuel, did not break out to meet them. On 16 December the Red Army had opened Operation Little Saturn on the middle Don, shattering the Italian Eighth Army and threatening Manstein’s rear, and by 24 December the relief force was falling back.",
+              tr: "Mareşal Erich von Manstein Stalingrad çemberine güneybatıdan bir kurtarma taarruzu başlattı ve 19 Aralık’a gelindiğinde panzerleri, kuşatılmış ordunun 50 kilometre kadar yakınındaki Mişkova Irmağı’na ulaşmıştı. Hitler’in şehri terk etmesini yasakladığı ve yakıtı kıt olan Paulus onlara doğru çemberi yarmadı. 16 Aralık’ta Kızıl Ordu Don’un orta kesiminde Küçük Satürn Harekâtı’nı başlatarak İtalyan 8. Ordusu’nu dağıtmış ve Manstein’ın gerisini tehdit etmişti; 24 Aralık’ta kurtarma kuvveti geri çekiliyordu."
+            },
+            tags: ["east"]
+          },
+          {
+            d: "13",
+            h: { en: "Bletchley reads Shark again", tr: "Bletchley Shark’ı yeniden okuyor" },
+            x: {
+              en: "Using the codebooks recovered from U-559, the codebreakers at Bletchley Park broke back into the four-rotor U-boat cipher they called Shark after ten months of darkness. Convoys could once again be routed around the wolf packs, and the decrypts helped turn the Battle of the Atlantic in the spring of 1943. Meanwhile a growing fleet of Allied escorts, long-range aircraft and new radar was closing the gaps in which the U-boats hunted.",
+              tr: "U-559’dan kurtarılan şifre kitaplarını kullanan Bletchley Park’taki şifre çözücüler, on aylık karanlıktan sonra Shark (Köpekbalığı) adını verdikleri dört rotorlu denizaltı şifresini yeniden kırdı. Konvoylar yeniden kurt sürülerinin çevresinden dolaştırılabildi ve çözülen mesajlar 1943 baharında Atlantik Muharebesi’nin seyrinin değişmesine yardım etti. Bu arada büyüyen Müttefik refakat filosu, uzun menzilli uçaklar ve yeni radarlar da denizaltıların avlandığı boşlukları kapatıyordu."
+            },
+            tags: ["sci", "sea"]
+          },
+          {
+            d: "17–18",
+            h: { en: "The tax lists are posted", tr: "Vergi listeleri asılıyor" },
+            x: {
+              en: "In mid-December the commissions’ lists were posted in Istanbul, and taxpayers learned how much they owed and that they had 15 to 30 days to pay. Many non-Muslim merchants, shopkeepers and craftsmen faced demands far beyond their means; shops and houses were sold off at a fraction of their value, often to Muslim businessmen. The Istanbul finance director, Faik Ökte, later wrote a searing account of the process, and the first defaulters were sent to the labour camp at Aşkale in January 1943.",
+              tr: "Aralık ortasında komisyonların listeleri İstanbul’da asıldı; mükellefler ne kadar borçlu olduklarını ve ödemek için 15 ila 30 günleri bulunduğunu öğrendi. Pek çok gayrimüslim tüccar, esnaf ve zanaatkâr gücünü çok aşan taleplerle karşılaştı; dükkânlar ve evler değerinin çok altında, çoğu zaman Müslüman iş adamlarına satıldı. İstanbul Defterdarı Faik Ökte sürecin acı bir hikâyesini sonradan kaleme aldı; ödeyemeyenlerin ilk kafilesi Ocak 1943’te Aşkale çalışma kampına gönderildi."
+            },
+            tags: ["tr", "home"]
+          },
+          {
+            d: "24",
+            h: { en: "Darlan assassinated", tr: "Darlan’a suikast" },
+            x: {
+              en: "Admiral Darlan, whom Eisenhower had recognised as head of French North Africa in return for the ceasefire, a deal that caused outrage in Britain and America, was shot dead in Algiers by a young royalist, Fernand Bonnier de La Chapelle, who was executed two days later. His death cleared the way for General Henri Giraud and, in time, for de Gaulle to unite the French fighting on the Allied side.",
+              tr: "Ateşkes karşılığında Eisenhower’ın Fransız Kuzey Afrikası’nın başı olarak tanıdığı ve bu anlaşmayla İngiltere’de ve Amerika’da öfke uyandıran Amiral Darlan, Cezayir’de genç bir kralcı olan Fernand Bonnier de La Chapelle tarafından vurularak öldürüldü; katil iki gün sonra idam edildi. Darlan’ın ölümü General Henri Giraud’nun, zamanla da de Gaulle’ün Müttefiklerin yanında savaşan Fransızları birleştirmesinin önünü açtı."
+            },
+            tags: ["med", "dip"]
+          }
+        ]
+      }
+    ]
+  });
+})();
