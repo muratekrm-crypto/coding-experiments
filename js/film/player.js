@@ -75,6 +75,14 @@
       if (tok[0] === "+") { off = (parseFloat(tok.slice(1)) || 0) * 1000; return; }
       var p = tok.split(":"), t = t0 + off, id = p[0];
       if (id === "boom") { var bx = +p[1], by = +p[2], bs = +(p[3] || 1), bz = +(p[4] || 1), wat = p[5] === "w"; fx.at(t, function (f) { f.boom(bx, by, bs, { z: bz, water: wat }); }); return; }
+      if (id === "mine") { /* a great mine or ammunition explosion: blast, then a column of fire and earth for seconds */
+        var nx = +p[1], ny = +p[2], ns = +(p[3] || 2), nz = +(p[4] || 0.9);
+        fx.at(t, function (f) { f.boom(nx, ny, ns, { z: nz, flash: 0.95, shake: 1.4, smoke: "#2a241d" }); });
+        fx.add("fire", { x: nx, y: ny - 40 * ns, t0: t, t1: t + 4200, rate: 0.06, size: 70 * ns, w: 150 * ns, h: 110 * ns, z: nz });
+        fx.add("smoke", { x: nx, y: ny - 90 * ns, t0: t + 150, t1: t + 9000, rate: 0.03, size: 110 * ns, rise: 0.08, wind: 0.008, life: 9000, w: 190 * ns, h: 80 * ns, z: nz - 0.01, col: "#2a241d", a: 0.85, grow: 0.05 });
+        fx.add("embers", { x: nx, y: ny - 160 * ns, t0: t + 300, t1: t + 7000, rate: 0.02, w: 260 * ns, h: 140 * ns, z: nz });
+        return;
+      }
       if (id === "flash") { var fa = +(p[1] || 0.6); fx.at(t, function (f) { f.flash = Math.max(f.flash, fa); }); return; }
       if (id === "shake") { var sa = +(p[1] || 8); fx.at(t, function (f) { f.shake = Math.max(f.shake, sa); }); return; }
       if (id === "muzzle") { var mx = +p[1], my = +p[2], ms = +(p[3] || 1); fx.at(t, function (f) { f.muzzle(mx, my, ms, 1); }); return; }

@@ -90,14 +90,15 @@ topics: [{
 ### Exteriors
 
 - **`skyline`** — a city across water or roofs, at night or dusk.
-  - `city`: istanbul, paris, london, berlin, vienna, petrograd, sarajevo, belgrade, jerusalem, baghdad, washington, ypres, reims, kut, erzurum, damascus, town, village
+  - `city`: istanbul, paris, london, berlin, vienna, petrograd, sarajevo, belgrade, jerusalem, baghdad, washington, ypres, reims, kut, erzurum, damascus, town, village, eastvillage (flat roofs, a small mosque, palms)
   - `harbor`: true adds water in front
   - `lights`: n searchlight beams
   - `zeppelin`: true
   - `fires`: [[x,y],...] burning points with smoke
   - `occ`: bl | br | both | b | tl | tr | none (a blurred foreground corner)
 - **`street`** — a one-point perspective street.
-  - `vista`: spire | minaret | mosque | eiffel | admiralty | gate | clock | none
+  - `vista`: spire | minaret | mosque | eiffel | admiralty | gate (the Brandenburg Gate) | citywall (Jerusalem's walls, the Citadel and the Jaffa Gate) | clock | none
+  - `banners`: a colour ("#8f2a22") or `true` for red
   - `banners`, `lit` (0–1, fraction of lit windows), `vy` (horizon)
 - **`quay`** — Sarajevo's Appel Quay with the river, the Latin Bridge and a corner building on the right. It also works as any riverside boulevard.
 - **`trench`** — inside a trench, looking at the parados.
@@ -106,7 +107,7 @@ topics: [{
   - `dugout`: false, `ladders`: false, `water`: true
 - **`field`** — a battlefield panorama.
   - `bursts`: n (shell bursts that repeat), `every` (ms)
-  - `town`: city key on the horizon
+  - `town`: city key on the horizon; `true` gives a generic town, `"none"` or `false` nothing
   - `trees`: poplar, `river`: true, `wire`: false, `stumps`: false
   - `smoke`: [[x,y]...], `parapet`: true (a sandbag foreground)
 - **`nml`** — no man's land seen over a parapet (a field with a parapet).
@@ -119,7 +120,7 @@ topics: [{
   - `snow`: true, `fort`: true, `column`: true (a distant marching column)
   - `n` (the column's size), `period`
 - **`desert`**
-  - `palms`, `town`, `river`: true (Tigris/Euphrates), `wells`
+  - `palms`, `town` (`true` gives Baghdad, `"village"` an eastern village), `river`: true (Tigris/Euphrates), `wells`, `arch`: true or an x position (Taq Kasra, the great arch of Ctesiphon)
   - `column`: true (a caravan or army column), `n`
 - **`river`** — a riverbank with a town. Options: `town`, `trees`.
 - **`station`** — a railway-station hall. Put a `train` in the cast.
@@ -219,15 +220,18 @@ A crowd before a building, with a speaker on a balcony or on steps.
 
 **Figures: `k` (kind)**
 
-`soldier`, `officer`, `pasha` (kalpak, epaulettes), `kaiser`, `emperor` (Franz Joseph, Karl), `tsar`, `sultan` (fez and frock coat), `diplomat` (top hat), `minister` (bareheaded frock coat; fez if `side: "tr"`), `civ` (bowler), `worker` (flat cap), `lenin`, `woman`, `nurse`, `sailor`, `admiral`, `arab` (keffiyeh and robe), `imam`, `clerk`, `child`.
+`soldier`, `officer`, `pasha` (kalpak, epaulettes), `kaiser`, `emperor` (Franz Joseph, Karl), `tsar`, `sultan` (fez and frock coat), `diplomat` (top hat), `minister` (bareheaded frock coat; fez if `side: "tr"`), `civ` (bowler), `worker` (flat cap), `lenin`, `woman`, `nurse`, `sailor`, `admiral`, `arab` (keffiyeh and robe), `imam`, `clerk`, `child`, `pope` (white cassock), `priest` (black cassock, biretta), `orthodox` (black robe, kalimavkion, beard).
 
-- **`side`** chooses the uniform colour and, for soldiers, the helmet by year (`yr`): de, at, fr, uk, tr, ru, us, it, rs (Serbia), bg, au (Anzac), in (India), arab. The French in 1914 wear blue coats and red trousers automatically. Germans wear the Stahlhelm from 1916 and the British the Brodie from 1916.
+- **`side`** chooses the uniform colour and, for soldiers, the helmet by year (`yr`, which defaults to the film's year): de, at, fr, uk, tr, ru, us, it, rs (Serbia), bg, au (Anzac), in (India), arab, be (Belgium: dark blue in 1914, khaki from 1915), gr (Greece), pt (Portugal), ro (Romania), jp (Japan). The French in 1914 wear blue coats and red trousers automatically. Germans wear the Stahlhelm from 1916, the British the Brodie from 1916, the French, Italians and Belgians the Adrian from 1916, and the Austro-Hungarians the Stahlhelm from 1917.
 - **Costume overrides**
-  - `hat`: peak, cap, boater, pickel, stahl, brodie, adrian, kepi, kabalak, kalpak, fez, papakha, top, bowler, slouch, campaign, keffiyeh, turban, sailor, flatcap, nurse, womanhat, bun, bare
+  - `hat`: peak, cap, boater, pickel, stahl, brodie, adrian, kepi, kabalak, kalpak, fez, papakha, top, bowler, slouch, campaign, keffiyeh, turban, sailor, flatcap, nurse, womanhat, bun, bare, zucchetto, biretta, kalimavkion
   - `mus`: kaiser, walrus, brush, beard, goatee, mutton
   - `col`: "#hex" uniform or coat colour, `legs`: "#hex", `coat`: great | officer | frock | suit | dress | robe
   - `glasses`, `medals`, `cane`, `binoc`, `paper` (holds a sheet when reading), `flag`: "#hex" (carries a flag)
-  - `rifle`: false, `sword`: false, `pack`: false, `bag`, `bundle`, `lamp`, `shell` (carries a big shell, as Seyit Onbaşı did)
+  - `rifle`: false, `sword`: false, `pack`: false, `bag`, `bundle`, `lamp`, `shell` (carries a big shell on the shoulder, as Seyit Onbaşı did, with `act: "carry"`)
+  - `gasmask`: true (a respirator with goggles and hose), `camera`: true (a plate camera on a tripod; use with `act: "look"`)
+  - Seated figures (`sit`, `sitTalk`, `sign`, `type`) get a seat that suits the place: a chair indoors and in streets, a stool in cellars, tents and submarines, a crate in trenches and dugouts, a rock in the desert and mountains. No seat is added when a seat prop (chair, bench, crate, bunk…) stands within 70 px. Set `seat: "chair"|"stool"|"crate"|"rock"` to choose, or `noChair: true` for none.
+  - `yr` sets the year of the uniform (helmets and colours change over the war). It defaults to the film's year, so it only needs setting to show an earlier or later kit.
 
 **Vehicles: `k`**
 
@@ -270,13 +274,14 @@ A crowd before a building, with a speaker on a balcony or on steps.
 - **Moving:** `walk:x`, `march:x`, `run:x`, `charge:x`, `limp`, `carry:x` (holds something overhead; use with `shell: true` for Seyit), `stop`, `turn`, `face:1|-1`
 - **Paperwork:** `sign` (seated, writing), `type`, `read`
 - **Gestures:** `point[:angle]` (arm angle in radians; 1.75 is level, 2.4 raised, as in a throw), `salute`, `raise` (fist or arm up), `cheer`, `wave`, `shake` (hand held out; stage two actors facing each other), `look` (binoculars)
-- **Fighting:** `aim` (kneeling with rifle), `shoot` (pistol), `fall`, `dead`
+- **Fighting:** `aim` (kneeling with rifle), `shoot` (pistol), `fall` (falls and stays where he fell), `dead` (already lying on the ground; as a starting `act` or a cue)
 
 **Cue strings** hang on a beat (`cue: "..."`) or on the shot.
 
 - Tokens run left to right. `+2.5` sets the offset in seconds from the start of the beat for the tokens that follow it.
 - `id:action[:arg[:speed]]`, for example `enver:walk:900`, `car:move:1500:0.12`, `ship1:fire`, `ship2:sink`.
 - `boom:x:y[:size[:z[:w]]]` — an explosion. Size is around 0.5–1.5. z is the depth (1 is the actor plane, 0.6 is middle distance). A `w` at the end makes a water splash.
+- `mine:x:y[:size[:z]]` — a great mine or ammunition explosion (Messines, Haydarpaşa, Halifax): a blast, then a column of fire and earth that lasts about nine seconds. Size is around 1.5–3.
 - `flash[:0-1]` (a screen flash), `shake[:px]`, `muzzle:x:y[:size]`, `cheer` (the set's crowd cheers).
 
 Put action on the beat that talks about it: the signing on the line that says "signed", the explosion on "the bomb burst". Always check the timing in a contact sheet at several fractions.

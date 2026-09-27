@@ -394,6 +394,8 @@
 
   /* ---------- city skylines ---------- */
   A.city = function (g, key, base, col, seed) {
+    if (!key || key === "none") return [];
+    if (key === true) key = "town";
     g.fillStyle = col;
     var wins = [], R = GW.rng(seed || 9), s;
     function fill(x0, x1, style, a, b) { wins = wins.concat(B.houses(g, x0, x1, base, R() * 999 | 0, style, a, b)); }
@@ -497,6 +499,11 @@
       case "town":
         fill(-M, W + M, "flemish", 50, 110);
         B.spire(g, 820, base, 46, 170, 140);
+        break;
+      case "eastvillage":
+        fill(-M, W + M, "flat", 22, 52);
+        B.minaret(g, 760, base, 120, 10); B.dome(g, 840, base - 40, 30, 10); A.rect(g, 800, base - 40, 80, 40);
+        for (var ev = 0; ev < 6; ev++) B.palm(g, 90 + ev * 260 + R() * 70, base + 8, 110 + R() * 60, (R() - 0.5) * 0.5);
         break;
       case "village":
         fill(-M, W + M, "mixed", 30, 70);

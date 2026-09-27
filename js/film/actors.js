@@ -21,7 +21,7 @@
     var side = d.side || "uk", yr = d.yr || 1916, k = d.k || "soldier", C = { side: side };
     C.col = d.col || ACT.UNI[side] || ACT.UNI.civ;
     C.coat = "great";
-    var helmet = { de: yr >= 1916 ? "stahl" : "pickel", at: yr >= 1917 ? "stahl" : "kepi", fr: yr >= 1915 ? "adrian" : "kepi", uk: yr >= 1916 ? "brodie" : "cap", au: "slouch", tr: "kabalak", ru: "cap", us: "brodie", it: "adrian", rs: "cap", bg: "cap", in: "turban", be: yr >= 1916 ? "adrian" : "kepi", gr: "cap", pt: "brodie", ro: yr >= 1917 ? "adrian" : "cap", jp: "cap" };
+    var helmet = { de: yr >= 1916 ? "stahl" : "pickel", at: yr >= 1917 ? "stahl" : "kepi", fr: yr >= 1916 ? "adrian" : "kepi", uk: yr >= 1916 ? "brodie" : "cap", au: "slouch", tr: "kabalak", ru: "cap", us: "brodie", it: yr >= 1916 ? "adrian" : "kepi", rs: "cap", bg: "cap", in: "turban", be: yr >= 1916 ? "adrian" : "kepi", gr: "cap", pt: "brodie", ro: yr >= 1917 ? "adrian" : "cap", jp: "cap" };
     switch (k) {
       case "soldier": C.hat = helmet[side] || "cap"; C.rifle = true; C.pack = true;
         if (side === "fr" && yr < 1915) { C.col = ACT.UNI.fr14; C.legs = ACT.RED; }
@@ -46,8 +46,11 @@
       case "imam": C.hat = "turban"; C.col = ACT.UNI.robe; C.coat = "robe"; C.mus = "beard"; break;
       case "clerk": C.hat = "bare"; C.col = ACT.UNI.civ; C.coat = "suit"; break;
       case "child": C.hat = "bare"; C.col = "#3a302c"; C.coat = "suit"; C.small = true; break;
+      case "pope": C.hat = "zucchetto"; C.col = "#d6d0c2"; C.coat = "robe"; break;
+      case "priest": C.hat = d.hat || "biretta"; C.col = ACT.UNI.dark; C.coat = "robe"; break;
+      case "orthodox": C.hat = "kalimavkion"; C.col = ACT.UNI.dark; C.coat = "robe"; C.mus = "beard"; break;
     }
-    ["hat", "mus", "coat", "legs", "glasses", "medals", "paper", "flag", "pistol", "cane", "shell", "lamp", "bag", "bundle", "binoc"].forEach(function (p) { if (d[p] !== undefined) C[p] = d[p]; });
+    ["hat", "mus", "coat", "legs", "glasses", "medals", "paper", "flag", "pistol", "cane", "shell", "lamp", "bag", "bundle", "binoc", "camera", "gasmask"].forEach(function (p) { if (d[p] !== undefined) C[p] = d[p]; });
     if (d.rifle !== undefined) C.rifle = d.rifle;
     if (d.sword !== undefined) C.sword = d.sword;
     if (d.pack !== undefined) C.pack = d.pack;
@@ -116,6 +119,13 @@
         g.beginPath(); g.moveTo(-13, -9); g.lineTo(-15, -33);
         for (var j = 0; j <= 10; j++) g.lineTo(-15 + j * 3, -33 - (j % 2 ? 2.8 : 0));
         g.lineTo(13, -9); g.closePath(); g.fill(); break;
+      case "zucchetto":
+        g.beginPath(); g.ellipse(-2, -9.5, 8, 4, -0.1, Math.PI, 0); g.fill(); break;
+      case "biretta":
+        A.poly(g, [-11, -9, -11, -20, 11, -20, 11, -9]); A.poly(g, [-9, -20, -5, -26, -1, -20]); A.poly(g, [1, -20, 5, -26, 9, -20]);
+        g.beginPath(); g.arc(0, -23, 2.4, 0, TAU); g.fill(); break;
+      case "kalimavkion":
+        A.poly(g, [-11, -9, -12, -30, 12, -30, 11, -9]); A.rect(g, -14, -32, 28, 3); break;
       case "top":
         g.beginPath(); g.ellipse(0, -10.5, 16, 2.6, 0, 0, TAU); g.fill();
         A.poly(g, [-10, -10, -10.5, -38, 10.5, -38, 10, -10]); break;
@@ -253,7 +263,13 @@
     g.beginPath(); g.arc(0, 0, LEN.head, 0, TAU); g.fill();
     A.poly(g, [9.5, -3, 14.5, 3, 10, 5.5]);
     A.poly(g, [3, 8, 10, 9, 6, 12.5]);
-    if (C.mus) beard(g, C.mus);
+    if (C.mus && !C.gasmask) beard(g, C.mus);
+    if (C.gasmask) {
+      /* a 1916-pattern respirator: face piece, goggles, hose to the box on the chest */
+      A.poly(g, [-3, -7, 13, -8, 16.5, 1, 14, 10, 6, 14, -4, 9]);
+      g.lineWidth = 3.2; g.beginPath(); g.moveTo(12, 11); g.quadraticCurveTo(14, 22, 6, 30); g.stroke();
+      if (pass === "body") { g.fillStyle = "rgba(210,220,205,0.55)"; g.beginPath(); g.arc(9.5, -2.5, 3, 0, TAU); g.fill(); g.fillStyle = col; }
+    }
     hat(g, C.hat || "bare", pass);
     if (pass === "body" && C.glasses) { g.fillStyle = "rgba(255,245,220,0.8)"; g.beginPath(); g.arc(9, -2, 2.4, 0, TAU); g.fill(); g.fillStyle = col; }
     g.restore();
@@ -279,7 +295,20 @@
     if (C.sword && !P.sit) { limb(g, hip[0] - 4, hip[1] + 6, hip[0] - 26, hip[1] + 74, 3.2); }
     if (C.cane) limb(g, hF[0], hF[1], hF[0] + 8, 0, 3);
     if (C.pistol && P.pistol) { g.save(); g.translate(hF[0], hF[1]); g.rotate(P.pistolAng || 0); A.rect(g, 0, -4, 16, 5); A.rect(g, 0, -4, 5, 11); g.restore(); }
-    if (C.shell && P.carry) { g.save(); g.translate(sh[0] + 2, sh[1] - 16); g.rotate(-0.12); g.beginPath(); g.ellipse(0, 0, 38, 10, 0, 0, TAU); g.fill(); g.restore(); }
+    if (C.shell && P.carry) {
+      /* a heavy shell (≈ 1 m long, 24 cm across) across the shoulders, nose forward and up */
+      g.save(); g.translate(sh[0] - 4, sh[1] - 15); g.rotate(-0.3);
+      g.beginPath(); g.moveTo(-54, -12); g.lineTo(16, -12); g.quadraticCurveTo(40, -10, 46, 0); g.quadraticCurveTo(40, 10, 16, 12); g.lineTo(-54, 12); g.closePath(); g.fill();
+      if (pass === "body") { g.fillStyle = "rgba(255,226,170,0.28)"; A.rect(g, -46, -12, 6, 24); A.rect(g, -54, -12, 70, 4); }
+      g.restore();
+    }
+    if (C.camera) {
+      /* a plate camera on a tripod, in front of the figure at eye level */
+      var cx = 40, cy = -128;
+      limb(g, cx, cy + 12, cx - 16, 0, 3); limb(g, cx, cy + 12, cx + 20, 0, 3); limb(g, cx, cy + 12, cx + 3, 0, 3);
+      A.rect(g, cx - 12, cy - 12, 26, 24); A.poly(g, [cx + 14, cy - 8, cx + 26, cy - 5, cx + 26, cy + 5, cx + 14, cy + 8]);
+      if (pass === "body") { g.fillStyle = "rgba(255,240,210,0.35)"; g.beginPath(); g.arc(cx + 26, cy, 3, 0, TAU); g.fill(); }
+    }
     if (C.bag) { A.rect(g, hB[0] - 9, hB[1], 18, 14); }
     if (C.bundle) { g.beginPath(); g.ellipse(hd[0], hd[1] - 22, 16, 9, 0, 0, TAU); g.fill(); }
     if (C.binoc && P.binoc) { A.rect(g, hd[0] + 6, hd[1] - 6, 14, 9); }
@@ -386,7 +415,7 @@
     this.seed = (GW.hash(d.id || this.k + this.x0) % 1000) / 97;
     this.acts = [{ t0: -1, act: d.act || (this.k === "soldier" && d.march ? "march" : "stand"), arg: d.arg }];
     this.segs = [];
-    this.fallT = null; this.fx = {};
+    this.fallT = d.act === "dead" ? -1e9 : null; this.fx = {};
     if (d.move) {
       var mv = d.move, dur = S.dur;
       this.segs.push({ t0: (mv[2] || 0) * dur, t1: (mv[3] != null ? mv[3] : 1) * dur, x0: mv[0], x1: mv[1] });
@@ -431,6 +460,7 @@
       if (to !== x && a.k !== "tank") a.face = to > x ? 1 : -1;
     }
     if (act === "fall") a.fallT = t;
+    if (act === "dead" && a.fallT == null) a.fallT = t - 700;
     if (act === "turn") { a.face = -a.face; return; }
     if (act === "face") { a.face = +arg || 1; return; }
     if (ACT.isVehicle(a.k)) {

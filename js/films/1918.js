@@ -196,7 +196,7 @@ GW.film("1918-01", {
           ],
           beats: [
             { who: "nar", say: ["In Kusu Bay, on the east coast of Imbros, lay two British monitors: shallow ships with heavy guns, built to bombard coasts. They were caught at anchor.",
-              "İmroz'un doğu kıyısındaki Kusu Limanı'nda iki İngiliz monitörü demirliydi: kıyıları dövmek için yapılmış, ağır toplu, sığ gemiler. Demir üstünde yakalandılar."] },
+              "İmroz'un doğu kıyısındaki Kusu Limanı'nda iki İngiliz monitörü demirliydi: kıyıları dövmek için yapılmış, ağır toplu, sığ gemiler. Demirli hâldeyken gafil avlandılar."] },
             { who: "nar", say: ["Yavuz opened fire. The monitor Raglan was sunk with 127 dead. The small monitor M28 was hit and blew up; eleven of her crew were killed.",
               "Yavuz ateş açtı. Raglan monitörü battı; 127 kişi öldü. Küçük M28 monitörü de isabet alıp infilak etti; mürettebatından on bir kişi öldü."],
               cue: "yavuz:fire midilli:fire +1.6 boom:430:676:1:0.7:w +3 boom:400:670:1.3:0.7 flash:0.3 raglan:sink +5.2 boom:655:684:1.5:0.7 flash:0.45 shake:6 m28:sink", hold: 1500 },
@@ -274,8 +274,8 @@ GW.film("1918-02", {
             { id: "trotsky", k: "civ", hat: "bare", glasses: true, mus: "goatee", x: 1140, face: -1 }
           ],
           beats: [
-            { who: "nar", say: ["At Brest-Litovsk, peace talks between Soviet Russia and the Central Powers dragged on through the winter. Germany demanded vast lands in the west.",
-              "Brest-Litovsk'ta Sovyet Rusya ile İttifak Devletleri arasındaki barış görüşmeleri kış boyunca sürüncemede kaldı. Almanya batıda geniş topraklar istiyordu."] },
+            { who: "nar", say: ["At Brest-Litovsk, peace talks between Soviet Russia and the Central Powers dragged on through the winter. Germany demanded vast territories on Russia's western borders.",
+              "Brest-Litovsk'ta Sovyet Rusya ile İttifak Devletleri arasındaki barış görüşmeleri kış boyunca sürüncemede kaldı. Almanya, Rusya'nın batı sınır bölgelerinde geniş topraklar istiyordu."] },
             { who: "nar", say: ["On 9 February the Central Powers signed a separate peace with the new Ukrainian People's Republic. It promised them grain, and became known as the 'Bread Peace'.",
               "9 Şubat'ta İttifak Devletleri yeni Ukrayna Halk Cumhuriyeti ile ayrı bir barış imzaladı. Kendilerine tahıl vaat eden bu antlaşma 'Ekmek Barışı' diye anıldı."], cue: "kuhlmann:sign" },
             { who: "nar", say: ["Leon Trotsky, the Soviet commissar for foreign affairs, played for time. He hoped revolution would break out in Germany and Austria before Russia had to sign.",
@@ -302,7 +302,7 @@ GW.film("1918-02", {
             { who: "sovietgov", q: "doc", src: "Soviet statement received in London, 12 Feb 1918 (English wire text, Bisbee Daily Review, 13 Feb 1918)",
               say: ["The peace negotiations are at an end.", "Barış görüşmeleri sona ermiştir."] },
             { who: "sovietgov", q: "doc", src: "Soviet order to the troops, in the same dispatch (Bisbee Daily Review, 13 Feb 1918)",
-              say: ["No military operations must again take place.", "Artık hiçbir askerî harekât yapılmayacaktır."] },
+              say: ["No military operations must again take place.", "Bundan böyle hiçbir askerî harekât yapılmamalıdır."] },
             { who: "nar", say: ["All along the front, Russian soldiers were already going home. Whole sectors of trenches stood almost empty in the snow.",
               "Cephe boyunca Rus askerleri zaten evlerinin yolunu tutmuştu. Siperlerin koca kesimleri karın ortasında neredeyse bomboş duruyordu."] }
           ]
@@ -382,7 +382,7 @@ GW.film("1918-02", {
             { who: "nar", say: ["The Third Army, under Vehib Pasha, prepared to retake the lost provinces. On 28 January Kâzım Bey, later known as Karabekir, took over the I Caucasian Corps.",
               "Vehib Paşa komutasındaki 3. Ordu, kaybedilen vilayetleri geri almaya hazırlandı. 28 Ocak'ta, sonradan Karabekir soyadını alacak olan Kâzım Bey, 1. Kafkas Kolordusu'nun başına geçti."] },
             { who: "nar", say: ["The Ottoman command ordered the advance in the middle of February, in the depth of winter, with ragged and hungry troops.",
-              "Osmanlı komutanlığı, kışın tam ortasında, üstü başı perişan ve aç askerlerle şubat ortasında ilerleme emrini verdi."], cue: "vehib:point:1.75" },
+              "Osmanlı komutanlığı ilerleme emrini şubat ortasında, kışın en sert günlerinde, üstü başı perişan ve aç askerlerle verdi."], cue: "vehib:point:1.75" },
             { who: "nar", say: ["The Ottoman army had suffered terribly. Over the whole war, more of its soldiers died of disease, cold and hunger than in battle.",
               "Osmanlı ordusu korkunç kayıplar vermişti. Savaş boyunca askerlerinin daha büyük kısmı çarpışmalarda değil; hastalık, soğuk ve açlık yüzünden öldü."] }
           ]
@@ -739,8 +739,8 @@ GW.film("1918-03", {
           beats: [
             { who: "nar", say: ["On 14 March Ottoman and Transcaucasian delegates met at Trabzon to talk peace. The Transcaucasian side refused to accept Brest-Litovsk, and the talks stalled.",
               "14 Mart'ta Osmanlı ve Güney Kafkasya heyetleri barışı görüşmek üzere Trabzon'da bir araya geldi. Güney Kafkasya heyeti Brest-Litovsk'u tanımadı; görüşmeler tıkandı."] },
-            { who: "nar", say: ["At the end of March, in Baku on the Caspian, Bolshevik and Armenian Dashnak forces crushed the Muslim parties. Thousands of Muslim civilians were killed in the 'March Days'.",
-              "Mart sonunda Hazar kıyısındaki Bakü'de Bolşevik ve Ermeni Taşnak kuvvetleri Müslüman partileri ezdi. 'Mart Olayları'nda binlerce Müslüman sivil öldürüldü."] },
+            { who: "nar", say: ["At the end of March, in Baku on the Caspian, Bolshevik and Armenian Dashnak forces crushed the Musavat party and Muslim armed units. Thousands of Muslim civilians were killed in the 'March Days'.",
+              "Mart sonunda Hazar kıyısındaki Bakü'de Bolşevik ve Ermeni Taşnak kuvvetleri Müsavat Partisi'ni ve Müslüman silahlı birliklerini ezdi. 'Mart Olayları'nda binlerce Müslüman sivil öldürüldü."] },
             { who: "nar", say: ["Those killings would shape the Ottoman and Azerbaijani march on Baku later that year, and the violence that would follow it.",
               "Bu katliamlar, o yıl ilerleyen aylarda Osmanlı ve Azerbaycan kuvvetlerinin Bakü'ye yürüyüşünü ve ardından gelecek şiddeti derinden etkileyecekti."] }
           ]
@@ -833,7 +833,7 @@ GW.film("1918-04", {
                 "Sırtımız duvara dayalı ve davamızın haklılığına inanarak, her birimiz sonuna kadar savaşmalıyız."], by: "off" },
             { who: "haigFM", q: "doc", src: "Haig, Special Order of the Day, 11 Apr 1918",
               say: ["The safety of our homes and the Freedom of mankind alike depend upon the conduct of each one of us at this critical moment.",
-                "Yurtlarımızın güvenliği de insanlığın Özgürlüğü de bu kritik anda her birimizin nasıl davranacağına bağlıdır."], by: "off" },
+                "Yurtlarımızın güvenliği de insanlığın özgürlüğü de bu kritik anda her birimizin nasıl davranacağına bağlıdır."], by: "off" },
             { who: "nar", say: ["The line bent but did not break. On 25 April the Germans took Mount Kemmel, but by 29 April their offensive had ground to a halt.",
               "Hat eğildi ama kırılmadı. Almanlar 25 Nisan'da Kemmel Tepesi'ni aldı; ancak 29 Nisan'a gelindiğinde taarruzları durmuştu."] },
             { who: "nar", say: ["Haig's order became one of the best-known British documents of the war. Its most famous words are still quoted whenever Britain is hard pressed.",
@@ -1409,8 +1409,8 @@ GW.film("1918-06", {
           beats: [
             { who: "nar", say: ["On 4 June, at Batum, the Ottoman Empire signed peace treaties with Georgia and Armenia, and a separate treaty with Azerbaijan.",
               "4 Haziran'da Batum'da Osmanlı Devleti, Gürcistan ve Ermenistan ile barış antlaşmaları, Azerbaycan ile de ayrı bir antlaşma imzaladı."], cue: "+3 otm:sign" },
-            { who: "nar", say: ["Armenia was left with a small, landlocked territory around Erivan, and Georgia had to give up land in the south-west. It was the high-water mark of Ottoman power in the Caucasus.",
-              "Ermenistan'a Erivan çevresinde denize kıyısı olmayan küçük bir toprak kaldı; Gürcistan da güneybatıda toprak bırakmak zorunda kaldı. Bu, Osmanlı gücünün Kafkasya'daki en yüksek noktasıydı."], cue: "otm:sit" }
+            { who: "nar", say: ["Armenia was left with a small, landlocked territory around Erivan, and Georgia had to give up land in the south. It was the high-water mark of Ottoman power in the Caucasus.",
+              "Ermenistan'a Erivan çevresinde denize kıyısı olmayan küçük bir toprak kaldı; Gürcistan da güneyde toprak bırakmak zorunda kaldı. Bu, Osmanlı gücünün Kafkasya'daki en yüksek noktasıydı."], cue: "otm:sit" }
           ]
         },
         {
@@ -1510,8 +1510,8 @@ GW.film("1918-07", {
             arrows: [{ from: [49.2, 3.7], to: [48.98, 3.72], side: "c", at: [0.2, 0.42] }, { from: [49.25, 4.35], to: [49.08, 4.4], side: "c", at: [0.25, 0.45] },
               { from: [49.25, 3.05], to: [49.3, 3.45], side: "e", at: [0.7, 0.92], w: 30 }] },
           beats: [
-            { who: "nar", say: ["On 15 July Ludendorff attacked again, on both sides of Reims. His men called it the Friedensturm, the 'peace offensive': one last blow to force an end.",
-              "15 Temmuz'da Ludendorff, Reims'in iki yanında yeniden saldırdı. Askerleri buna 'Friedensturm', yani 'barış hücumu' diyordu: savaşı bitirmeye zorlayacak son bir darbe."] },
+            { who: "nar", say: ["On 15 July Ludendorff attacked again, on both sides of Reims. The Germans called it the Friedensturm, the 'peace offensive': one last blow to force an end.",
+              "15 Temmuz'da Ludendorff, Reims'in iki yanında yeniden saldırdı. Almanlar buna 'Friedensturm', yani 'barış hücumu' diyordu: savaşı bitirmeye zorlayacak son bir darbe."] },
             { who: "nar", say: ["This time the French knew it was coming. East of Reims they left their front line almost empty, and the German bombardment fell on nothing.",
               "Bu kez Fransızlar saldırının geleceğini biliyordu. Reims'in doğusunda ön hatlarını neredeyse boş bıraktılar; Alman topçusu boş mevzileri dövdü."] },
             { who: "nar", say: ["Ludendorff still meant to strike the British in Flanders afterwards. Once more, the attack on the Marne was supposed to pull the French reserves away.",
@@ -1647,8 +1647,8 @@ GW.film("1918-07", {
               "İstanbul'da Sultan V. Mehmed Reşad, 3 Temmuz 1918 Çarşamba gecesi vefat etti. 73 yaşındaydı ve 1909'dan beri tahttaydı."] },
             { who: "nar", say: ["He had been a gentle and largely powerless ruler. Real power lay with the leaders of the Committee of Union and Progress: Talat, Enver and Cemal.",
               "Yumuşak huylu ve büyük ölçüde yetkisiz bir hükümdardı. Asıl güç İttihat ve Terakki Cemiyeti'nin liderleri Talat, Enver ve Cemal'in elindeydi."] },
-            { who: "nar", say: ["He was buried at Eyüp, on the Golden Horn, as tradition required. He was the last Ottoman sultan to die on the throne.",
-              "Geleneğe uygun olarak Haliç kıyısındaki Eyüp'te toprağa verildi. Tahttayken ölen son Osmanlı padişahıydı."] }
+            { who: "nar", say: ["He was buried in his own tomb at Eyüp, on the Golden Horn. He was the last Ottoman sultan to die on the throne.",
+              "Haliç kıyısındaki Eyüp'te, kendi türbesine defnedildi. Tahttayken ölen son Osmanlı padişahıydı."] }
           ]
         },
         {
@@ -1840,7 +1840,7 @@ GW.film("1918-08", {
               "Başkan Wilson müdahaleye uzun süre direnmişti. Ağustos başında hükümeti, neden katılmayı kabul ettiğini kamuya açık bir açıklamayla anlattı."] },
             { who: "usgov", q: "doc", src: "Statement given to the press by the acting US Secretary of State, printed in the Bisbee Daily Review, 4 Aug 1918 (OCR checked); abridged",
               say: ["…military intervention in Russia would be more likely to add to the present sad confusion there than to cure it, and would injure Russia rather than help her…",
-                "…Rusya'ya askerî müdahale, oradaki acıklı karışıklığı gidermekten çok artırması, Rusya'ya yardım etmekten çok ona zarar vermesi daha olası bir şeydir…"] },
+                "…Rusya'ya askerî müdahalenin oradaki acıklı karışıklığı gidermekten çok artırması, Rusya'ya yardım etmekten çok ona zarar vermesi daha olasıdır…"] },
             { who: "usgov", q: "doc", src: "Same statement (Bisbee Daily Review, 4 Aug 1918); abridged",
               say: ["Whether from Vladivostok or from Murmansk and Archangel, the only present object for which American troops will be employed will be to guard military stores…",
                 "İster Vladivostok'tan ister Murmansk ve Arhangelsk'ten olsun, Amerikan askerlerinin şimdilik kullanılacağı tek amaç askerî depoları korumak olacaktır…"] },
@@ -1965,8 +1965,8 @@ GW.film("1918-09", {
           beats: [
             { who: "nar", say: ["In August Mustafa Kemal Pasha, recovered from his illness, was given command of the Ottoman Seventh Army in Palestine. He reached its headquarters at Nablus on 1 September.",
               "Ağustosta hastalığını atlatan Mustafa Kemal Paşa, Filistin'deki Osmanlı 7. Ordusu'nun komutanlığına getirildi. 1 Eylül'de Nablus'taki karargâhına ulaştı."], cue: "kemal:stand" },
-            { who: "nar", say: ["He found the front far weaker than Istanbul had been told. The divisions were understrength and hungry, and short of guns and ammunition.",
-              "Cepheyi, İstanbul'a bildirilenden çok daha zayıf buldu. Tümenlerin mevcudu eksikti; askerler açtı, top ve cephane yetersizdi."] },
+            { who: "nar", say: ["He found the front far weaker than Enver Pasha had reported. The divisions were understrength and hungry, and short of guns and ammunition.",
+              "Cepheyi, Enver Paşa'nın bildirdiğinden çok daha zayıf buldu. Tümenlerin mevcudu eksikti; askerler açtı, top ve cephane yetersizdi."] },
             { who: "nar", say: ["The Yıldırım Army Group, under the German general Liman von Sanders, held a line from the coast north of Jaffa across the hills to the Jordan.",
               "Alman General Liman von Sanders komutasındaki Yıldırım Orduları Grubu, Yafa'nın kuzeyindeki kıyıdan tepeler boyunca Ürdün'e uzanan bir hattı tutuyordu."] }
           ]
@@ -2001,8 +2001,8 @@ GW.film("1918-09", {
             { id: "pl1", k: "plane", x: -200, y: 260, s: 0.6, move: [-200, 1900, 0.3, 0.6] }, { id: "pl2", k: "plane", x: -420, y: 320, s: 0.55, move: [-420, 1800, 0.33, 0.63] }
           ],
           beats: [
-            { who: "nar", say: ["Mustafa Kemal's Seventh Army and parts of the Fourth fought their way back across the Jordan, under constant attack from the air.",
-              "Mustafa Kemal'in 7. Ordusu ve 4. Ordu'nun bazı birlikleri, sürekli hava saldırısı altında çarpışarak Ürdün'ün ötesine çekildi."] },
+            { who: "nar", say: ["Mustafa Kemal's Seventh Army fought its way back across the Jordan and then north towards Damascus, under constant attack from the air.",
+              "Mustafa Kemal'in 7. Ordusu, sürekli hava saldırısı altında çarpışarak Ürdün'ün ötesine geçti, ardından kuzeye, Şam'a doğru çekildi."] },
             { who: "nar", say: ["British aircraft caught the retreating columns in narrow valleys. Men, horses and wagons died together on the roads.",
               "İngiliz uçakları geri çekilen kolları dar vadilerde yakaladı. Askerler, atlar ve arabalar yollarda birlikte can verdi."],
               cue: "+2 boom:900:760:1:0.95 shake:5 +3.5 boom:600:770:0.9:0.95 +4.5 r1:fall" },
@@ -2242,8 +2242,8 @@ GW.film("1918-10", {
           o: { kind: "tent", outside: "none" },
           cast: [{ id: "kemal", k: "pasha", x: 640, act: "point", arg: 1.4 }, { id: "o1", k: "officer", side: "tr", x: 1000, face: -1, act: "attention" }],
           beats: [
-            { who: "nar", say: ["Haritan is remembered in Turkey as the last battle of the Syrian front. Mustafa Kemal's name was now known to every Ottoman soldier.",
-              "Haritan, Türkiye'de Suriye cephesinin son muharebesi olarak anılır. Mustafa Kemal'in adı artık her Osmanlı askerinin bildiği bir addı."] },
+            { who: "nar", say: ["Haritan is remembered in Turkey as the last battle of the Syrian front. On 31 October Mustafa Kemal took over the Yıldırım Army Group from Liman von Sanders.",
+              "Haritan, Türkiye'de Suriye cephesinin son muharebesi olarak anılır. 31 Ekim'de Mustafa Kemal, Yıldırım Orduları Grubu'nun komutanlığını Liman von Sanders'ten devraldı."] },
             { who: "nar", say: ["Most Arab officers and soldiers in the Ottoman army had stayed loyal to the end. The saying that 'the Arabs stabbed us in the back' is a later simplification.",
               "Osmanlı ordusundaki Arap subay ve askerlerin çoğu sonuna kadar sadık kalmıştı. 'Araplar bizi arkadan vurdu' sözü sonradan yapılmış bir basitleştirmedir."] }
           ]
@@ -2451,8 +2451,8 @@ GW.film("1918-11", {
               "7 Kasım'da Münih'te sosyalist Kurt Eisner bir Bavyera cumhuriyeti ilan etti. Bavyera kralı kaçtı."] },
             { who: "nar", say: ["In Berlin, Prince Max's government was losing control of events. The Social Democrats, its partners, demanded that the Kaiser go.",
               "Berlin'de Prens Max'ın hükümeti olayların denetimini yitiriyordu. Hükümet ortağı Sosyal Demokratlar Kayzer'in gitmesini istiyordu."] },
-            { who: "nar", say: ["That same day a premature report that the armistice had been signed set off celebrations in the United States. It was false; the fighting went on.",
-              "Aynı gün ateşkesin imzalandığını bildiren erken bir haber Birleşik Devletler'de kutlamalara yol açtı. Haber yanlıştı; savaş sürüyordu."] }
+            { who: "nar", say: ["On 7 November, too, a premature report that the armistice had been signed set off celebrations in the United States. It was false; the fighting went on.",
+              "Yine 7 Kasım'da, ateşkesin imzalandığını bildiren erken bir haber Birleşik Devletler'de kutlamalara yol açtı. Haber yanlıştı; savaş sürüyordu."] }
           ]
         },
         {
@@ -2652,6 +2652,275 @@ GW.film("1918-11", {
               "11 Kasım'da yeni sadrazam Ahmed Tevfik Paşa göreve başlamıştı. Hükümeti, galiplerle iş birliği yapmanın yumuşak bir barış getireceğini umuyordu."] },
             { who: "nar", say: ["In London there were already calls for the 'criminal Turkish ministers' to be tried. The empire's fate would be decided at the peace conference.",
               "Londra'da 'suçlu Türk nazırlarının' yargılanması şimdiden isteniyordu. İmparatorluğun kaderi barış konferansında belirlenecekti."] }
+          ]
+        }
+      ]
+    }
+  ]
+});
+
+/* ======================= AFTERMATH 1919–1923 ======================= */
+GW.film("aftermath", {
+  title: ["The Peace and Its Price", "Barış ve Bedeli"],
+  date: ["1919–1923", "1919–1923"],
+  mood: "amber",
+  poster: [0, 2, 0.5],
+  topics: [
+    {
+      title: ["Versailles", "Versay"],
+      when: ["Paris, 18 January – 28 June 1919", "Paris, 18 Ocak – 28 Haziran 1919"],
+      shots: [
+        {
+          set: "hall", mood: "amber", cam: { m: "push", at: [800, 540], k1: 1.1 },
+          where: ["Paris · the Peace Conference · 1919", "Paris · Barış Konferansı · 1919"],
+          o: { kind: "palace", windows: 3, chandeliers: [[800, 150, 0.9]], props: [{ k: "table", x: 800, w: 720, cloth: true, papers: 5, front: true }] },
+          cast: [
+            { id: "orlando", k: "minister", mus: "brush", x: 540, act: "sitTalk" },
+            { id: "lloydgeorge", k: "minister", mus: "walrus", x: 690, act: "sit" },
+            { id: "clemenceau", k: "minister", mus: "walrus", x: 910, act: "sit", face: -1 },
+            { id: "wilson", k: "minister", glasses: true, x: 1060, act: "sit", face: -1 }
+          ],
+          beats: [
+            { who: "nar", say: ["On 18 January 1919 the Paris Peace Conference opened. The victors met without the defeated: Germany and its allies were not invited to the talks.",
+              "18 Ocak 1919'da Paris Barış Konferansı açıldı. Galipler yenilenler olmadan toplandı: Almanya ve müttefikleri görüşmelere çağrılmadı."] },
+            { who: "nar", say: ["The decisions were made by the leaders of the great powers: Wilson of the United States, Lloyd George of Britain, Clemenceau of France and Orlando of Italy.",
+              "Kararları büyük devletlerin liderleri verdi: ABD'den Wilson, Britanya'dan Lloyd George, Fransa'dan Clemenceau ve İtalya'dan Orlando."] },
+            { who: "nar", say: ["Wilson wanted a peace built on his Fourteen Points and a League of Nations. Clemenceau wanted security for France, which had suffered most in the west.",
+              "Wilson, On Dört İlke'sine ve bir Milletler Cemiyeti'ne dayanan bir barış istiyordu. Clemenceau ise batıda en çok acı çeken Fransa için güvenlik istiyordu."] }
+          ]
+        },
+        {
+          set: "sea", mood: "storm", cam: { m: "pull", k0: 1.1 },
+          where: ["Scapa Flow, Orkney · 21 June 1919", "Scapa Flow, Orkney Adaları · 21 Haziran 1919"],
+          o: { coast: "both", clouds: 8 },
+          cast: [
+            { id: "g1", k: "ship", ship: "dread", x: 650, y: 735, s: 0.8, clip: 739, sinkDur: 16000, sinkDir: 1, wake: false },
+            { id: "g2", k: "ship", ship: "bc", x: 1150, y: 690, s: 0.55, depth: 0.8, clip: 694, sinkDur: 14000, sinkDir: -1, wake: false },
+            { id: "g3", k: "ship", ship: "cruiser", x: 300, y: 680, s: 0.4, depth: 0.7, clip: 684, sinkDur: 12000, wake: false }
+          ],
+          beats: [
+            { who: "nar", say: ["On 21 June, at Scapa Flow in the Orkneys, the crews of the interned German fleet opened the sea-cocks and scuttled their own ships rather than hand them over.",
+              "21 Haziran'da Orkney Adaları'ndaki Scapa Flow'da, gözetim altındaki Alman donanmasının mürettebatı, gemilerini teslim etmektense deniz musluklarını açıp onları batırdı."],
+              cue: "+2 g3:sink +4 g2:sink +6 g1:sink", hold: 3000 }
+          ]
+        },
+        {
+          set: "hall", mood: "day", cam: { m: "push", at: [620, 540], k1: 1.14 },
+          where: ["Versailles · the Hall of Mirrors · 28 June 1919", "Versay · Aynalı Salon · 28 Haziran 1919"],
+          o: { kind: "versailles", tableX: 640, tableW: 520 },
+          cast: [
+            { id: "germandel", k: "minister", mus: "brush", glasses: true, x: 560, act: "sit" },
+            { id: "clemenceau", k: "minister", mus: "walrus", x: 1010, face: -1 },
+            { id: "wilson", k: "minister", glasses: true, x: 1130, face: -1 },
+            { id: "lloydgeorge", k: "minister", mus: "walrus", x: 1250, face: -1 }
+          ],
+          beats: [
+            { who: "nar", say: ["On 28 June 1919, five years to the day after the shots at Sarajevo, the German delegates signed the treaty in the Hall of Mirrors at Versailles.",
+              "28 Haziran 1919'da, Saraybosna'daki kurşunlardan tam beş yıl sonra, Alman delegeler antlaşmayı Versay Sarayı'nın Aynalı Salonu'nda imzaladı."], cue: "+3 germandel:sign" },
+            { who: "nar", say: ["It was the hall where the German Empire had been proclaimed in 1871, after France's defeat. The choice was deliberate.",
+              "Burası, 1871'de Fransa'nın yenilgisinin ardından Alman İmparatorluğu'nun ilan edildiği salondu. Bu seçim bilinçliydi."], cue: "germandel:sit" },
+            { who: "treaty", q: "doc", src: "Treaty of Versailles, 28 Jun 1919, Art. 231 (text as transcribed from the Avalon Project)",
+              say: ["The Allied and Associated Governments affirm and Germany accepts the responsibility of Germany and her allies for causing all the loss and damage",
+                "Müttefik ve Ortak Hükümetler teyit eder, Almanya da kabul eder: Almanya ve müttefikleri, bütün kayıp ve zararlara yol açmaktan sorumludur;"] },
+            { who: "treaty", q: "doc", src: "Treaty of Versailles, Art. 231",
+              say: ["to which the Allied and Associated Governments and their nationals have been subjected as a consequence of the war imposed upon them by the aggression of Germany and her allies.",
+                "Müttefik ve Ortak Hükümetlerin ve vatandaşlarının, Almanya ve müttefiklerinin saldırısıyla kendilerine dayatılan savaşın sonucu olarak uğradıkları bütün kayıp ve zararlara."] },
+            { who: "nar", say: ["Article 231 never uses the words 'war guilt'. It was written as a legal basis for reparations, and similar articles appear in the treaties with Germany's allies.",
+              "231. Madde'de 'savaş suçu' sözü hiç geçmez. Tazminata hukuki bir temel olarak yazılmıştı; benzer maddeler Almanya'nın müttefikleriyle yapılan antlaşmalarda da vardır."] },
+            { who: "nar", say: ["Germany lost its colonies and a large part of its territory, and its army was limited to 100,000 men. In 1921 reparations were fixed at 132 billion gold marks.",
+              "Almanya sömürgelerini ve topraklarının önemli bir bölümünü yitirdi; ordusu 100.000 kişiyle sınırlandı. 1921'de savaş tazminatı 132 milyar altın mark olarak belirlendi."] }
+          ]
+        },
+        {
+          set: "map", mood: "amber", cam: { m: "pull", k0: 1.1 },
+          o: { view: "europe", title: ["Europe after the war", "Savaştan sonra Avrupa"], sub: ["New states, 1918–1920", "Yeni devletler, 1918–1920"],
+            places: ["warsaw", "belgrade", "vienna", "budapest", "riga"],
+            pins: [{ at: "warsaw", side: "n", t: 0.1, label: ["Poland", "Polonya"] }, { at: [50.08, 14.43], side: "n", t: 0.16, label: ["Czechoslovakia", "Çekoslovakya"] },
+              { at: "belgrade", side: "n", t: 0.22, label: ["Serbs, Croats, Slovenes", "Sırp-Hırvat-Sloven"] }, { at: "vienna", side: "n", t: 0.28, label: ["Austria", "Avusturya"] },
+              { at: "budapest", side: "n", t: 0.34 }, { at: "riga", side: "n", t: 0.4, label: ["Baltic states", "Baltık devletleri"] }] },
+          beats: [
+            { who: "nar", say: ["Other treaties followed with Austria, Hungary and Bulgaria. New states appeared on the map: Poland, Czechoslovakia and the Kingdom of Serbs, Croats and Slovenes.",
+              "Avusturya, Macaristan ve Bulgaristan ile başka antlaşmalar izledi. Haritada yeni devletler belirdi: Polonya, Çekoslovakya ve Sırp-Hırvat-Sloven Krallığı."] },
+            { who: "nar", say: ["The League of Nations was created. But the United States Senate refused to ratify the treaty, and America never joined the League.",
+              "Milletler Cemiyeti kuruldu. Ama ABD Senatosu antlaşmayı onaylamayı reddetti ve Amerika Cemiyet'e hiç katılmadı."] }
+          ]
+        }
+      ]
+    },
+    {
+      title: ["From Samsun to Lausanne", "Samsun'dan Lozan'a"],
+      when: ["1919–1923", "1919–1923"],
+      shots: [
+        {
+          set: "map", mood: "amber", cam: { m: "push", at: "samsun", k1: 1.1 },
+          o: { view: "turkey", title: ["Anatolia, 1919", "Anadolu, 1919"], sub: ["Occupation and resistance", "İşgal ve direniş"],
+            places: ["istanbul", "samsun", "ankara", "erzurum"],
+            areas: [{ pts: [[38.0, 26.3], [37.9, 27.9], [38.6, 28.6], [39.3, 28.1], [39.4, 26.8], [38.8, 26.3]], side: "e", at: [0.08, 0.25] }],
+            pins: [{ at: [38.42, 27.14], side: "e", t: 0.1, label: ["İzmir, 15 May", "İzmir, 15 Mayıs"] }, { at: "samsun", side: "k", t: 0.5, label: ["Samsun, 19 May", "Samsun, 19 Mayıs"] }],
+            routes: [{ pts: ["samsun", [40.65, 35.83], "erzurum", [39.75, 37.02], "ankara"], side: "k", ship: false, at: [0.6, 0.95] }],
+            rings: [{ at: "istanbul", t: 0.2, r: 30 }] },
+          beats: [
+            { who: "nar", say: ["The armistice was followed by occupation. Allied troops held the Straits and parts of Anatolia, and on 15 May 1919 Greek troops landed at İzmir.",
+              "Mütarekeyi işgal izledi. Müttefik askerleri Boğazları ve Anadolu'nun bazı bölgelerini tuttu; 15 Mayıs 1919'da da Yunan askerleri İzmir'e çıktı."] },
+            { who: "nar", say: ["Four days later, on 19 May 1919, Mustafa Kemal Pasha landed at Samsun on the Black Sea coast, officially as an army inspector, with a small staff.",
+              "Dört gün sonra, 19 Mayıs 1919'da Mustafa Kemal Paşa, resmen bir ordu müfettişi olarak, küçük bir kurmay heyetiyle Karadeniz kıyısındaki Samsun'a çıktı."] }
+          ]
+        },
+        {
+          set: "sea", mood: "dawn", cam: { m: "push", at: [700, 700], k1: 1.1 },
+          where: ["Samsun · 19 May 1919", "Samsun · 19 Mayıs 1919"],
+          o: { coast: "right", clouds: 6 },
+          cast: [
+            { id: "bandirma", k: "ship", ship: "steamer", x: 400, y: 715, s: 0.75, move: [150, 620, 0, 0.4] },
+            { id: "boat", k: "boat", x: 700, y: 772, s: 0.9, men: 5, move: [700, 1180, 0.4, 0.85] }
+          ],
+          beats: [
+            { who: "nar", say: ["He had crossed from Istanbul on an old steamer, the Bandırma. In Turkey this day marks the start of the War of Independence, and it is a national holiday.",
+              "İstanbul'dan eski bir vapur olan Bandırma ile gelmişti. Türkiye'de bu gün Kurtuluş Savaşı'nın başlangıcı sayılır ve ulusal bayram olarak kutlanır."] },
+            { who: "nar", say: ["Years later, in his great speech of 1927 known as Nutuk, Atatürk recalled the resolve he had reached on landing:",
+              "Yıllar sonra, Nutuk olarak bilinen 1927 tarihli büyük konuşmasında Atatürk, karaya çıktığında vardığı kararı şöyle anlatacaktı:"] },
+            { who: "kemal", q: "para", src: "Nutuk (speech of 15–20 Oct 1927), modern Turkish rendering as quoted in the TBMM record of 10 Jan 2019; the 1927 wording was not checked; a retrospective account of May 1919",
+              say: ["Such a nation had better perish than live in captivity.", "Böyle bir millet, esir yaşamaktansa mahvolsun, daha iyidir."] },
+            { who: "kemal", q: "doc", src: "Nutuk (1927), recalling his resolve in May 1919: documented as a 1927 text, not a verified 1919 utterance",
+              say: ["Either independence or death!", "Ya istiklâl ya ölüm!"], hold: 1000 }
+          ]
+        },
+        {
+          set: "hall", mood: "day", cam: { m: "push", at: [800, 480], k1: 1.1 },
+          where: ["Ankara · the Grand National Assembly · 23 April 1920", "Ankara · Büyük Millet Meclisi · 23 Nisan 1920"],
+          o: { kind: "parliament", flag: "tr", cheer: 0.7, hats: ["fez", "kalpak", "bare", "turban"] },
+          cast: [{ id: "dep", k: "minister", side: "tr", mus: "brush", x: 800 }],
+          beats: [
+            { who: "nar", say: ["Congresses at Erzurum and Sivas in the summer of 1919 united the resistance. On 23 April 1920 a Grand National Assembly opened in Ankara.",
+              "1919 yazında Erzurum ve Sivas kongreleri direnişi birleştirdi. 23 Nisan 1920'de Ankara'da Büyük Millet Meclisi açıldı."] },
+            { who: "nar", say: ["A month earlier, on 16 March 1920, the Allies had formally occupied Istanbul, raided the Ottoman parliament and arrested deputies.",
+              "Bir ay önce, 16 Mart 1920'de, müttefikler İstanbul'u resmen işgal etmiş, Osmanlı Meclis-i Mebusanı'nı basıp mebusları tutuklamıştı."] }
+          ]
+        },
+        {
+          set: "hall", mood: "amber", cam: { m: "push", at: [620, 560], k1: 1.12 },
+          where: ["Sèvres, near Paris · 10 August 1920", "Paris yakınlarında Sevr · 10 Ağustos 1920"],
+          o: { kind: "palace", plain: true, windows: 3, props: [{ k: "table", x: 640, w: 520, cloth: true, papers: 3, front: true }] },
+          cast: [
+            { id: "otd", k: "minister", side: "tr", mus: "brush", x: 560, act: "sit" },
+            { id: "a1", k: "diplomat", x: 1010, face: -1 }, { id: "a2", k: "diplomat", x: 1130, face: -1 }, { id: "a3", k: "officer", side: "fr", x: 1250, face: -1 }
+          ],
+          beats: [
+            { who: "nar", say: ["On 10 August 1920 the Sultan's government signed the Treaty of Sèvres. It left the Turks only part of Anatolia and put the Straits under international control.",
+              "10 Ağustos 1920'de Padişahın hükümeti Sevr Antlaşması'nı imzaladı. Antlaşma Türklere Anadolu'nun yalnızca bir bölümünü bırakıyor, Boğazları uluslararası denetime veriyordu."], cue: "+3 otd:sign" },
+            { who: "nar", say: ["The Ankara government rejected it, and Sèvres was never ratified. The war went on: against Armenia in the east, France in the south and, above all, Greece in the west.",
+              "Ankara hükümeti antlaşmayı reddetti; Sevr hiçbir zaman onaylanmadı. Savaş sürdü: doğuda Ermenistan'a, güneyde Fransa'ya ve her şeyden önce batıda Yunanistan'a karşı."], cue: "otd:sit" }
+          ]
+        },
+        {
+          set: "field", mood: "dawn", cam: { m: "panR", hand: 0.8 },
+          where: ["Western Anatolia · 26 August 1922", "Batı Anadolu · 26 Ağustos 1922"],
+          o: { bursts: 2, every: 2400, wire: false, trees: "poplar" },
+          cast: [
+            { id: "b1", k: "soldier", side: "tr", act: "charge", move: [60, 980, 0.1, 0.85] },
+            { id: "b2", k: "soldier", side: "tr", act: "charge", move: [-120, 820, 0.13, 0.88] },
+            { id: "b3", k: "officer", side: "tr", act: "run", move: [-300, 660, 0.16, 0.9] }
+          ],
+          beats: [
+            { who: "nar", say: ["On 26 August 1922 the Turkish army launched its Great Offensive. On 9 September it entered İzmir.",
+              "26 Ağustos 1922'de Türk ordusu Büyük Taarruz'u başlattı. 9 Eylül'de İzmir'e girdi."] },
+            { who: "nar", say: ["On 1 November 1922 the Grand National Assembly abolished the sultanate. Mehmed VI Vahdettin, the last sultan, left Istanbul aboard a British warship.",
+              "1 Kasım 1922'de Büyük Millet Meclisi saltanatı kaldırdı. Son padişah VI. Mehmed Vahdettin bir İngiliz savaş gemisiyle İstanbul'dan ayrıldı."] }
+          ]
+        },
+        {
+          set: "hall", mood: "day", cam: { m: "push", at: [620, 540], k1: 1.12 },
+          where: ["Lausanne, Switzerland · 24 July 1923", "Lozan, İsviçre · 24 Temmuz 1923"],
+          o: { kind: "palace", windows: 3, outside: "trees", props: [{ k: "table", x: 640, w: 520, cloth: true, papers: 4, front: true }] },
+          cast: [
+            { id: "ismet", k: "minister", hat: "bare", mus: "brush", x: 560, act: "sit" },
+            { id: "l1", k: "diplomat", hat: "bare", x: 1010, face: -1 }, { id: "l2", k: "diplomat", hat: "bare", x: 1130, face: -1 },
+            { id: "l3", k: "diplomat", hat: "bare", mus: "walrus", x: 1250, face: -1 }
+          ],
+          beats: [
+            { who: "nar", say: ["On 24 July 1923, at Lausanne in Switzerland, İsmet Pasha signed a new peace with the Allies. Turkey's independence and its frontiers were recognised.",
+              "24 Temmuz 1923'te İsviçre'nin Lozan şehrinde İsmet Paşa müttefiklerle yeni bir barış imzaladı. Türkiye'nin bağımsızlığı ve sınırları tanındı."], cue: "+3 ismet:sign" },
+            { who: "nar", say: ["The capitulations were abolished. On 29 October 1923 the Republic of Turkey was proclaimed. The Ottoman Empire had passed into history.",
+              "Kapitülasyonlar kaldırıldı. 29 Ekim 1923'te Türkiye Cumhuriyeti ilan edildi. Osmanlı Devleti tarihe karışmıştı."], cue: "ismet:sit" }
+          ]
+        }
+      ]
+    },
+    {
+      title: ["The Cost of the War and Its Memory", "Savaşın Bedeli ve Hafızası"],
+      when: ["1914–1918, and after", "1914–1918 ve sonrası"],
+      shots: [
+        {
+          set: "map", mood: "amber", cam: { m: "pull", k0: 1.12 },
+          o: { view: "europe", title: ["The cost", "Bedel"], sub: ["The war in numbers", "Rakamlarla savaş"],
+            notes: [{ at: [55, -6], t: 0.08, text: ["Mobilised: 65–70 million", "Seferber edilen: 65–70 milyon"] },
+              { at: [49, -7], t: 0.25, text: ["Soldiers dead: 8.5–10 million", "Ölen asker: 8,5–10 milyon"] },
+              { at: [43, -7], t: 0.45, text: ["Civilians dead: 6–13 million", "Ölen sivil: 6–13 milyon"] }] },
+          beats: [
+            { who: "nar", say: ["Between 65 and 70 million men were mobilised in the war. Some 8.5 to 10 million soldiers died, and more than 20 million were wounded.",
+              "Savaşta 65 ile 70 milyon arasında insan silah altına alındı. 8,5 ile 10 milyon arasında asker öldü, 20 milyondan fazlası yaralandı."] },
+            { who: "nar", say: ["Estimates of civilian deaths range from about 6 to 13 million, depending on how famine and disease are counted.",
+              "Sivil ölümlerin tahmini, kıtlık ve salgınların nasıl sayıldığına bağlı olarak 6 ile 13 milyon arasında değişir."] },
+            { who: "nar", say: ["Artillery, not the machine gun or gas, was the great killer. Gas harmed more than a million men but killed relatively few: some 90,000 to 100,000.",
+              "Asıl öldüren makineli tüfek ya da gaz değil, topçuydu. Gaz bir milyonu aşkın kişiye zarar verdi ama görece az kişiyi öldürdü: 90.000 ile 100.000 arası."] }
+          ]
+        },
+        {
+          set: "field", mood: "dusk", cam: { m: "push", k1: 1.08 },
+          where: ["Anatolia and the Levant", "Anadolu ve Doğu Akdeniz"],
+          o: { bursts: 0, wire: false, stumps: false, trees: "poplar" },
+          cast: [
+            { id: "m1", k: "woman", hat: "bun", col: "#2a2624", x: 620 }, { id: "m2", k: "child", x: 700 },
+            { id: "m3", k: "civ", hat: "fez", x: 980, face: -1, act: "bow" }
+          ],
+          beats: [
+            { who: "nar", say: ["The Ottoman Empire mobilised some 2.8 to 2.9 million men. By one detailed count, 771,844 of its soldiers died, more of them from disease than in battle.",
+              "Osmanlı Devleti 2,8 ile 2,9 milyon arasında asker seferber etti. Ayrıntılı bir hesaba göre askerlerinden 771.844'ü öldü; bunların çoğu çarpışmada değil, hastalıktan öldü."] },
+            { who: "nar", say: ["Ottoman civilian losses were far larger still. Famine struck Syria and Mount Lebanon, and epidemics, flight and deportation swept across Anatolia.",
+              "Osmanlı sivil kayıpları çok daha büyüktü. Suriye'yi ve Lübnan Dağı'nı kıtlık vurdu; Anadolu'yu salgınlar, göçler ve sürgünler kasıp kavurdu."] },
+            { who: "nar", say: ["Among civilians the Ottoman Armenians suffered most. Deportations and massacres from 1915 killed an estimated 600,000 to 1.5 million people.",
+              "Siviller arasında en ağır kaybı Osmanlı Ermenileri verdi. 1915'ten itibaren tehcir ve katliamlarda tahminen 600.000 ile 1,5 milyon arasında insan öldü."] },
+            { who: "nar", say: ["Most historians and many states call this a genocide. The Turkish state rejects the term, and the question remains bitterly contested.",
+              "Tarihçilerin çoğu ve pek çok devlet bunu soykırım olarak niteler. Türkiye devleti bu nitelendirmeyi reddeder; konu bugün de derin bir tartışma konusudur."] },
+            { who: "nar", say: ["Assyrian communities were devastated too, and after the war Greeks and Turks were uprooted in a vast exchange of populations. Perhaps 13 to 15 per cent of the empire's people died.",
+              "Süryani toplulukları da büyük yıkıma uğradı; savaştan sonra Rumlar ve Türkler büyük bir nüfus mübadelesiyle yurtlarından koparıldı. İmparatorluk nüfusunun belki yüzde 13–15'i öldü."] }
+          ]
+        },
+        {
+          set: "square", mood: "storm", cam: { m: "push", k1: 1.08 },
+          where: ["11 November, every year", "Her yıl 11 Kasım"],
+          o: { building: "townhall", steps: true, crowd: { hats: ["bowler", "bare", "womanhat", "flatcap", "cap"] } },
+          cast: [{ id: "bug", k: "soldier", side: "uk", yr: 1918, x: 800, y: 624, s: 0.6, depth: 0.46, act: "attention", rifle: false }],
+          beats: [
+            { who: "nar", say: ["After the war, nations built memorials and set aside days to remember. In Britain and France, 11 November became a day of silence.",
+              "Savaştan sonra uluslar anıtlar dikti ve anma günleri belirledi. Britanya'da ve Fransa'da 11 Kasım bir sessizlik günü oldu."] },
+            { pause: 4000 },
+            { who: "nar", say: ["In 1920 unknown soldiers were buried in London and in Paris, to stand for all the dead who had no known grave.",
+              "1920'de Londra'da ve Paris'te, mezarı bilinmeyen bütün ölüleri temsil etmek üzere kimliği belirsiz askerler toprağa verildi."] }
+          ]
+        },
+        {
+          set: "beach", mood: "dusk", cam: { m: "pull", k0: 1.1 },
+          where: ["Gallipoli · today", "Gelibolu · bugün"],
+          o: { sphinx: true },
+          beats: [
+            { who: "nar", say: ["In Australia and New Zealand, 25 April, the day of the Gallipoli landings, became Anzac Day. In Turkey, 18 March is marked as the day of the Çanakkale victory.",
+              "Avustralya ve Yeni Zelanda'da Gelibolu çıkarmalarının günü olan 25 Nisan, Anzak Günü oldu. Türkiye'de ise 18 Mart, Çanakkale Zaferi'nin yıl dönümü olarak anılır."] },
+            { who: "nar", say: ["Every year people from these countries meet on the beaches and hills where their great-grandparents fought. Memory can divide, but here it also brings people together.",
+              "Her yıl bu ülkelerden insanlar, büyük dedelerinin savaştığı sahillerde ve tepelerde buluşur. Hafıza insanları ayırabilir; ama burada bir araya da getirir."] }
+          ]
+        },
+        {
+          set: "map", mood: "amber", cam: { m: "pull", k0: 1.14 },
+          o: { view: "europe", title: ["Four empires", "Dört imparatorluk"], sub: ["Gone by 1922", "1922'ye kadar yok oldu"],
+            places: ["berlin", "vienna", "petrograd", "istanbul"],
+            pins: [{ at: "berlin", side: "k", t: 0.1, label: ["German Empire", "Alman İmparatorluğu"] }, { at: "vienna", side: "k", t: 0.16, label: ["Austria-Hungary", "Avusturya-Macaristan"] },
+              { at: "petrograd", side: "k", t: 0.22, label: ["Russian Empire", "Rus İmparatorluğu"] }, { at: "istanbul", side: "k", t: 0.28, label: ["Ottoman Empire", "Osmanlı Devleti"] }] },
+          beats: [
+            { who: "nar", say: ["The war destroyed four empires: the German, the Austro-Hungarian, the Russian and the Ottoman. From their ruins came new nations, new borders and new conflicts.",
+              "Savaş dört imparatorluğu yıktı: Alman, Avusturya-Macaristan, Rus ve Osmanlı. Yıkıntılarından yeni uluslar, yeni sınırlar ve yeni çatışmalar doğdu."] },
+            { who: "nar", say: ["Its survivors called it the Great War, and hoped there would never be another like it. Twenty-one years later, another world war began.",
+              "Hayatta kalanlar ona Büyük Savaş dedi ve bir benzerinin asla yaşanmamasını umdu. Yirmi bir yıl sonra yeni bir dünya savaşı başladı."] }
           ]
         }
       ]

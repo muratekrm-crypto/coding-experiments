@@ -204,7 +204,8 @@ GW.film("1917-01", {
           set: "map", mood: "desert", cam: { m: "push", at: "medina", k1: 1.2 },
           o: { view: "arabia", title: ["The Hejaz", "Hicaz"], sub: ["The Arab Revolt, January 1917", "Arap İsyanı, Ocak 1917"],
             places: ["medina", "mecca", "damascus", "maan", "aqaba"],
-            routes: [{ pts: ["damascus", "amman", "maan", [27.8, 36.9], "medina"], side: "c", ship: false, at: [0.05, 0.4], label: ["Hejaz Railway", "Hicaz Demiryolu"] }],
+            routes: [{ pts: ["damascus", "amman", "maan", [27.8, 36.9], "medina"], side: "c", ship: false, at: [0.05, 0.4] }],
+            notes: [{ at: [28.4, 37.0], t: 0.3, text: ["Hejaz Railway", "Hicaz Demiryolu"], dx: 24, dy: -6 }],
             pins: [{ at: [26.23, 36.47], side: "g", t: 0.66, label: ["Wejh · 24 Jan", "Vech · 24 Ocak"] }],
             rings: [{ at: "medina", t: 0.4, r: 40 }],
             stamp: ["January 1917", "Ocak 1917"] },
@@ -1069,8 +1070,8 @@ GW.film("1917-05", {
               "15 Mayıs'ta Verdun'ün savunucusu General Philippe Pétain, Nivelle'in yerine başkomutan oldu. General Ferdinand Foch da genelkurmay başkanlığına getirildi."] },
             { who: "nar", say: ["Pétain went from division to division. He listened to the men and promised regular leave, better food, proper rest camps and no more hopeless offensives.",
               "Pétain tümen tümen dolaştı. Askerleri dinledi; düzenli izin, daha iyi yemek, gerçek dinlenme kampları ve bir daha umutsuz taarruz yapılmayacağı sözü verdi."], cue: "petain:point:1.6" },
-            { who: "petain", q: "att", src: "Widely attributed to Pétain in 1917 ('J'attends les Américains et les chars'); no contemporary source located in the research session",
-              say: ["I am waiting for the Americans and the tanks.", "Amerikalıları ve tankları bekliyorum."] }
+            { who: "nar", say: ["His plan for the rest of 1917 was to defend, to make only small, well-prepared attacks, and to wait for the Americans and the new tanks.",
+              "1917'nin geri kalanı için planı savunmada kalmak, yalnızca küçük ve iyi hazırlanmış taarruzlar yapmak, Amerikalıları ve yeni tankları beklemekti."] }
           ]
         },
         {
@@ -1258,7 +1259,7 @@ GW.film("1917-06", {
   title: ["Messines", "Messines"],
   date: ["June 1917", "Haziran 1917"],
   mood: "night",
-  poster: [0, 3, 0.52],
+  poster: [0, 1, 0.5],
   topics: [
     {
       title: ["The Mines of Messines", "Messines Mayınları"],
@@ -1309,7 +1310,7 @@ GW.film("1917-06", {
           beats: [
             { who: "nar", say: ["On the eve of the battle, 6 June, Plumer's chief of staff, Major-General Charles 'Tim' Harington, briefed the war correspondents.",
               "Muharebenin arifesinde, 6 Haziran'da, Plumer'ın kurmay başkanı Tümgeneral Charles 'Tim' Harington savaş muhabirlerine bilgi verdi."] },
-            { who: "harington", q: "att", src: "Usually attributed to Maj-Gen C. H. Harington at the press briefing of 6 June 1917; sometimes credited to Plumer, and the wording varies (y1917.md)",
+            { who: "harington", q: "att", src: "Attributed to Maj-Gen C. H. Harington in later British accounts of his press briefing of 6 June 1917; sometimes credited to Plumer; the wording varies (research/y1917.md)",
               say: ["Gentlemen, we may not make history tomorrow, but we shall certainly change the geography.",
                 "Beyler, yarın tarih yazamayabiliriz, ama coğrafyayı kesinlikle değiştireceğiz."] }
           ]
@@ -1405,7 +1406,7 @@ GW.film("1917-06", {
           beats: [
             { who: "nar", say: ["On the other side, a new British commander reached Egypt. General Sir Edmund Allenby took over the Egyptian Expeditionary Force on 28 June.",
               "Öteki tarafta Mısır'a yeni bir İngiliz komutan geldi. General Sir Edmund Allenby, 28 Haziran'da Mısır Seferî Kuvvetleri'nin komutasını devraldı."] },
-            { who: "nar", q: "att", src: "Attributed to Lloyd George's instructions to Allenby, June 1917 (widely quoted; wording not verified in the research session)",
+            { who: "nar", q: "att", src: "Attributed by later historians, among them Allenby's biographer A. P. Wavell, to Lloyd George's instructions of June 1917; wording not verified in the research session",
               say: ["Prime Minister Lloyd George, it was said, wanted Jerusalem 'as a Christmas present for the British nation'.",
                 "Söylendiğine göre Başbakan Lloyd George, Kudüs'ü 'İngiliz milletine bir Noel hediyesi olarak' istiyordu."] }
           ]
@@ -1971,7 +1972,7 @@ GW.film("1917-09", {
   title: ["Explosions", "Patlamalar"],
   date: ["September 1917", "Eylül 1917"],
   mood: "dusk",
-  poster: [2, 1, 0.3],
+  poster: [2, 1, 0.12],
   topics: [
     {
       title: ["The Kornilov Affair", "Kornilov Olayı"],

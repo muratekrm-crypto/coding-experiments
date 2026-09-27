@@ -110,6 +110,12 @@
           else if (vista === "eiffel") B.eiffel(g, bx + 40, by, 360);
           else if (vista === "admiralty") { B.spire(g, bx - 16, by, 32, 120, 190); A.rect(g, bx - 200, by - 60, 400, 60); }
           else if (vista === "gate") B.brandenburg(g, bx, by, 0.8);
+          else if (vista === "citywall") { /* Jerusalem: Ottoman walls, the Citadel tower and the Jaffa Gate */
+            B.walls(g, bx - 330, bx + 330, by, 120); A.rect(g, bx - 70, by - 180, 110, 180);
+            for (var cw = bx - 70; cw < bx + 40; cw += 16) A.rect(g, cw, by - 192, 9, 12);
+            B.minaret(g, bx + 150, by - 110, 110, 10); B.dome(g, bx + 260, by - 130, 44, 12);
+            g.save(); g.fillStyle = c(mix(P.far, P.ink, 0.55)); g.beginPath(); g.moveTo(bx - 40, by); g.lineTo(bx - 40, by - 70); g.arc(bx - 15, by - 70, 25, Math.PI, 0); g.lineTo(bx + 10, by); g.fill(); g.restore();
+          }
           else if (vista === "clock") B.clocktower(g, bx - 20, by, 38, 190);
           else if (vista === "none") { }
           else B.spire(g, bx - 16, by, 32, 140, 120);
@@ -152,7 +158,7 @@
           if (o.banners) {
             for (var bnr = 0; bnr < 6; bnr++) {
               var bd = 1.4 + bnr * 0.6;
-              g.fillStyle = c(o.banners, 0.85);
+              g.fillStyle = c(typeof o.banners === "string" ? o.banners : "#8f2a22", 0.85);
               A.poly(g, [px(nearL, bd) + 4, py(300, bd), px(nearL, bd) + 60 / bd * 2, py(300, bd), px(nearL, bd) + 60 / bd * 2, py(600, bd), px(nearL, bd) + 30 / bd * 2, py(660, bd), px(nearL, bd) + 4, py(600, bd)]);
             }
           }
@@ -517,7 +523,20 @@
         } },
         { z: 0.3, paint: function (g) {
           A.ridge(g, { y: hz + 50, amp: 50, freq: 0.0022, seed: S.seed + 2, col: c(mix(P.far, P.sky[2], 0.3)) });
-          if (o.town) A.city(g, o.town === true ? "baghdad" : o.town, hz + 40, c(mix(P.mid, P.far, 0.35)), S.seed);
+          if (o.town) A.city(g, o.town === true ? "baghdad" : o.town === "village" ? "eastvillage" : o.town, hz + 40, c(mix(P.mid, P.far, 0.35)), S.seed);
+          if (o.arch) { /* Taq Kasra, the great arch of Ctesiphon: a parabolic vault and its one surviving facade wing */
+            var ax = o.arch === true ? 1060 : +o.arch, ab = hz + 52, stone = c(mix(P.mid, P.far, 0.3));
+            g.fillStyle = stone;
+            A.rect(g, ax - 330, ab - 236, 236, 236);
+            g.beginPath(); g.moveTo(ax - 112, ab); g.lineTo(ax - 112, ab - 60); g.quadraticCurveTo(ax, ab - 520, ax + 112, ab - 60); g.lineTo(ax + 112, ab); g.closePath(); g.fill();
+            g.fillStyle = c(mix(P.mid, P.ink, 0.45));
+            g.beginPath(); g.moveTo(ax - 80, ab); g.lineTo(ax - 80, ab - 40); g.quadraticCurveTo(ax, ab - 440, ax + 80, ab - 40); g.lineTo(ax + 80, ab); g.closePath(); g.fill();
+            g.fillStyle = c(mix(P.mid, P.ink, 0.3));
+            for (var bi = 0; bi < 4; bi++) for (var bj = 0; bj < 7; bj++) {
+              var bw = bi === 0 ? 22 : 16, bh = bi === 0 ? 58 : 36, bx = ax - 318 + bj * 31 + (bi % 2) * 6, by = ab - 20 - bi * 54;
+              g.beginPath(); g.moveTo(bx, by); g.lineTo(bx, by - bh + bw / 2); g.arc(bx + bw / 2, by - bh + bw / 2, bw / 2, Math.PI, 0); g.lineTo(bx + bw, by); g.closePath(); g.fill();
+            }
+          }
           if (o.palms) { g.fillStyle = c(mix(P.mid, P.far, 0.3)); for (var p = 0; p < 7; p++) B.palm(g, 80 + p * 230 + R() * 60, hz + 70, 120 + R() * 60, (R() - 0.5) * 0.4); }
           A.haze(g, hz + 60, 50, P.fog, 0.35);
         } },
@@ -545,7 +564,7 @@
         { z: 0.04, res: 0.6, paint: function (g) { A.sky(g, P, { horizon: 560, seed: S.seed, clouds: 7 }); } },
         { z: 0.3, paint: function (g) {
           A.ridge(g, { y: 610, amp: 36, freq: 0.002, seed: S.seed + 1, col: c(mix(P.far, P.sky[2], 0.35)) });
-          if (o.town) A.city(g, o.town === true ? (o.trees === "palm" ? "baghdad" : "town") : o.town, 610, c(mix(P.mid, P.far, 0.4)), S.seed);
+          if (o.town) A.city(g, o.town === true ? (o.trees === "palm" ? "baghdad" : "town") : (o.town === "village" && o.trees === "palm") ? "eastvillage" : o.town, 610, c(mix(P.mid, P.far, 0.4)), S.seed);
           g.fillStyle = c(mix(P.mid, P.far, 0.35));
           for (var i = 0; i < 12; i++) { var x = R() * W; if (o.trees === "palm") B.palm(g, x, 626, 110 + R() * 70, (R() - 0.5) * 0.4); else B.poplar(g, x, 626, 110 + R() * 60); }
         } },

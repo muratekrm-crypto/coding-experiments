@@ -12,7 +12,7 @@ ctx.window = ctx;
 ctx.document = { createElement: () => ({ getContext: () => stub() }), documentElement: { getAttribute: () => "en", classList: { add() {}, remove() {} } }, addEventListener() {}, querySelectorAll: () => [], fonts: null };
 ctx.MutationObserver = undefined; ctx.IntersectionObserver = undefined;
 vm.createContext(ctx);
-const load = (f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f });
+const load = (f) => vm.runInContext(fs.readFileSync(path.resolve(ROOT, f), "utf8"), ctx, { filename: f });
 ["js/film/core.js", "js/film/geo-land.js", "js/film/geo-places.js", "js/film/art.js", "js/film/actors.js", "js/film/fx.js", "js/film/sets.js", "js/film/sets2.js", "js/film/player.js"].forEach(load);
 const files = process.argv.slice(2).length ? process.argv.slice(2) : ["js/films/speakers.js"].concat(fs.readdirSync(path.join(ROOT, "js/films")).filter(f => /^(19\d\d|aftermath).*\.js$/.test(f)).sort().map(f => "js/films/" + f));
 if (files.indexOf("js/films/speakers.js") < 0) files.unshift("js/films/speakers.js");
@@ -20,13 +20,13 @@ files.forEach(load);
 const GW = ctx.GW;
 const MOODS = Object.keys(GW.A.MOODS), SETS = Object.keys(GW.SETS).filter(k => k[0] !== "_" && typeof GW.SETS[k] === "function");
 const HALLS = ["palace", "club", "office", "parliament", "carriage", "wardroom", "sub", "versailles", "court", "cellar", "hospital", "tent", "bridge", "dugout"];
-const KINDS = ["soldier", "officer", "pasha", "kaiser", "emperor", "tsar", "sultan", "diplomat", "minister", "civ", "worker", "lenin", "woman", "nurse", "sailor", "admiral", "arab", "imam", "clerk", "child"];
+const KINDS = ["soldier", "officer", "pasha", "kaiser", "emperor", "tsar", "sultan", "diplomat", "minister", "civ", "worker", "lenin", "woman", "nurse", "sailor", "admiral", "arab", "imam", "clerk", "child", "pope", "priest", "orthodox"];
 const VEH = Object.keys(GW.ACT.VEH);
 const ACTS = ["stand", "idle", "attention", "walk", "march", "limp", "run", "charge", "sit", "sign", "type", "sitTalk", "read", "point", "salute", "raise", "cheer", "wave", "shake", "bow", "kneel", "aim", "crouch", "carry", "look", "shoot", "fall", "dead", "turn", "face", "stop"];
 const VACTS = ["move", "fire", "sink", "dive", "stop"];
 const CAMS = ["still", "push", "pull", "panL", "panR", "rise", "sink", "track"];
 const Q = ["doc", "att", "para"];
-const HATS = ["peak", "cap", "boater", "pickel", "stahl", "brodie", "adrian", "kepi", "kabalak", "kalpak", "fez", "papakha", "top", "bowler", "slouch", "campaign", "keffiyeh", "turban", "sailor", "flatcap", "nurse", "womanhat", "bun", "bare"];
+const HATS = ["peak", "cap", "boater", "pickel", "stahl", "brodie", "adrian", "kepi", "kabalak", "kalpak", "fez", "papakha", "top", "bowler", "slouch", "campaign", "keffiyeh", "turban", "sailor", "flatcap", "nurse", "womanhat", "bun", "bare", "zucchetto", "biretta", "kalimavkion"];
 let errors = 0, warnings = 0;
 const err = (id, m) => { errors++; console.log("  ✗ " + id + ": " + m); };
 const warn = (id, m) => { warnings++; console.log("  ! " + id + ": " + m); };
@@ -95,8 +95,8 @@ ids.forEach(id => {
       cues.forEach(cs => String(cs).trim().split(/\s+/).forEach(tok => {
         if (!tok || tok[0] === "+") return;
         const p = tok.split(":");
-        if (["boom", "flash", "shake", "muzzle", "cheer"].indexOf(p[0]) >= 0) {
-          if ((p[0] === "boom" || p[0] === "muzzle") && (isNaN(+p[1]) || isNaN(+p[2]))) err(w, "bad cue " + tok);
+        if (["boom", "mine", "flash", "shake", "muzzle", "cheer"].indexOf(p[0]) >= 0) {
+          if ((p[0] === "boom" || p[0] === "mine" || p[0] === "muzzle") && (isNaN(+p[1]) || isNaN(+p[2]))) err(w, "bad cue " + tok);
           return;
         }
         if (!castIds[p[0]]) { err(w, "cue for unknown cast id '" + p[0] + "' (" + tok + ")"); return; }

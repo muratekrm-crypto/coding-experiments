@@ -2125,3 +2125,443 @@ GW.film("1916-09", {
     }
   ]
 });
+
+/* ======================= OCTOBER 1916 ======================= */
+GW.film("1916-10", {
+  title: ["Douaumont Retaken", "Douaumont Geri Alınıyor"],
+  date: ["October 1916", "Ekim 1916"],
+  mood: "dawn",
+  poster: [0, 1, 0.5],
+  topics: [
+    {
+      title: ["Douaumont Retaken", "Douaumont Geri Alınıyor"],
+      when: ["Verdun, 24 October 1916", "Verdun, 24 Ekim 1916"],
+      shots: [
+        {
+          set: "map", mood: "amber", cam: { m: "push", at: "douaumont", k1: 1.15 },
+          o: { view: [5.1, 5.75, 49.08, 49.32], title: ["Verdun, October 1916", "Verdun, Ekim 1916"], sub: ["The French counter-offensive", "Fransız karşı taarruzu"],
+            places: ["verdun", "douaumont"], stamp: ["24 October 1916", "24 Ekim 1916"],
+            fronts: [{ pts: [[49.25, 5.34], [49.225, 5.38], [49.205, 5.42], [49.198, 5.45], [49.19, 5.475], [49.16, 5.51]], side: "c", at: [0.04, 0.22] }],
+            pins: [{ at: [49.2, 5.47], side: "c", t: 0.3, label: ["Fort Vaux", "Vaux Kalesi"] }],
+            arrows: [{ from: [49.185, 5.4], to: "douaumont", side: "e", at: [0.72, 0.9] }, { from: [49.175, 5.45], to: [49.2, 5.47], side: "e", at: [0.78, 0.94] }] },
+          beats: [
+            { who: "nar", say: ["By autumn Verdun had been a battlefield for eight months. Now the French, under General Nivelle and General Charles Mangin, prepared to take back what they had lost.",
+              "Sonbahara gelindiğinde Verdun sekiz aydır bir savaş alanıydı. Şimdi General Nivelle ile General Charles Mangin komutasındaki Fransızlar kaybettiklerini geri almaya hazırlanıyordu."] },
+            { who: "nar", say: ["They had learned from the Somme and from Verdun itself: careful rehearsal, massive artillery and limited objectives.",
+              "Somme'dan ve Verdun'un kendisinden ders almışlardı: titiz provalar, yoğun topçu ateşi ve sınırlı hedefler."] },
+            { who: "nar", say: ["Their guns were massed as never before. Two huge 400-millimetre railway guns were brought up to smash the German-held forts.",
+              "Topları hiç olmadığı kadar yoğun biçimde toplanmıştı. Almanların elindeki kaleleri parçalamak için 400 milimetrelik iki dev demiryolu topu getirildi."] },
+            { who: "nar", say: ["On 23 October their shells pierced the concrete of Fort Douaumont. Fires broke out inside, and much of the German garrison pulled out.",
+              "23 Ekim'de mermiler Douaumont Kalesi'nin betonunu deldi. İçeride yangınlar çıktı ve Alman garnizonunun büyük kısmı kaleyi terk etti."] }
+          ]
+        },
+        {
+          set: "field", mood: "dawn", fx: "fog", cam: { m: "panR", hand: 1 },
+          where: ["Before Fort Douaumont · morning of 24 October 1916", "Douaumont Kalesi önü · 24 Ekim 1916 sabahı"],
+          o: { bursts: 0, wire: true, smoke: [[900, 640], [1300, 650]] },
+          cast: [
+            { id: "c1", k: "soldier", side: "fr", x: 260, act: "charge", move: [260, 1150, 0.06, 0.8] },
+            { id: "c2", k: "soldier", side: "fr", x: 110, act: "charge", move: [110, 1000, 0.09, 0.83] },
+            { id: "c3", k: "soldier", side: "fr", x: -40, act: "charge", move: [-40, 860, 0.12, 0.86], depth: 0.92 },
+            { id: "mangin", k: "officer", side: "fr", x: 400, act: "point", arg: 2.1, move: [400, 700, 0.1, 0.5], sword: false }
+          ],
+          beats: [
+            { who: "nar", say: ["On 24 October, in thick fog, the French infantry advanced behind a creeping barrage: a curtain of shells moving forward just ahead of them.",
+              "24 Ekim'de yoğun siste Fransız piyadesi yürüyen bir baraj ateşinin, yani hemen önlerinden ilerleyen bir mermi perdesinin arkasından ilerledi."],
+              cue: "+1 boom:750:760:1:0.95 +2.6 boom:950:755:1:0.95 +4.2 boom:1150:760:1:0.95 +5.8 boom:1350:750:1:0.95 +7.4 boom:1500:755:1:0.95" },
+            { who: "nar", say: ["Colonial troops of the Moroccan Colonial Infantry Regiment, with Senegalese and Somali battalions, reached Douaumont and retook the fort that afternoon.",
+              "Fas Sömürge Piyade Alayı'nın askerleri, Senegalli ve Somalili taburlarla birlikte Douaumont'a ulaştı ve o öğleden sonra kaleyi geri aldı."],
+              cue: "+2 boom:1400:740:1:0.9 +5 boom:1500:750:0.8:0.9" },
+            { who: "nar", say: ["In a single day the French recovered ground that had cost the Germans months to take. On 2 November the Germans abandoned Fort Vaux.",
+              "Fransızlar tek bir günde, Almanların aylarca uğraşarak aldığı toprakları geri kazandı. 2 Kasım'da Almanlar Vaux Kalesi'ni boşalttı."] },
+            { who: "nar", say: ["Thousands of German soldiers were taken prisoner that day, many of them dazed by the bombardment.",
+              "O gün, çoğu bombardımandan sersemlemiş binlerce Alman askeri esir alındı."] }
+          ]
+        },
+        {
+          set: "hall", mood: "amber", cam: { m: "push", at: [760, 560], k1: 1.12 },
+          where: ["Inside Fort Douaumont · 24 October 1916", "Douaumont Kalesi'nin içi · 24 Ekim 1916"],
+          o: { kind: "cellar", bulb: false, flicker: true },
+          cast: [
+            { id: "fd1", k: "soldier", side: "fr", x: 600, lamp: true, act: "walk", move: [400, 760, 0.05, 0.35] },
+            { id: "fd2", k: "soldier", side: "fr", x: 1000, face: -1, act: "look" }
+          ],
+          beats: [
+            { who: "nar", say: ["Inside, the fort was a wreck of concrete, smoke and bodies. In May an explosion in the fort had killed hundreds of German soldiers, who were walled up where they lay.",
+              "Kalenin içi beton yığını, duman ve cesetlerle doluydu. Mayısta kalede meydana gelen bir patlama yüzlerce Alman askerini öldürmüş, bu askerler yattıkları yerde duvarla kapatılmıştı."] },
+            { who: "nar", say: ["The success made Nivelle's name. He claimed to have found a method that could break any front, and Paris would soon give him the chance to prove it.",
+              "Bu başarı Nivelle'in şöhretini yaptı. Nivelle her cepheyi yarabilecek bir yöntem bulduğunu öne sürdü; Paris kısa süre sonra ona bunu kanıtlama fırsatı verecekti."] },
+            { who: "nar", say: ["Mangin's own soldiers judged him more harshly: for his readiness to spend lives, they called him 'the Butcher'.",
+              "Mangin'i kendi askerleri daha sert yargılıyordu: can harcamaktan çekinmediği için ona 'Kasap' diyorlardı."] },
+            { who: "nar", say: ["In France the recapture of Douaumont was celebrated as proof that Verdun had been worth its terrible price.",
+              "Fransa'da Douaumont'un geri alınması, Verdun'un korkunç bedeline değdiğinin kanıtı olarak kutlandı."] }
+          ]
+        }
+      ]
+    },
+    {
+      title: ["Lawrence Meets Faisal", "Lawrence Faysal'la Tanışıyor"],
+      when: ["The Hejaz, October 1916", "Hicaz, Ekim 1916"],
+      shots: [
+        {
+          set: "map", mood: "amber", cam: { m: "push", at: [23.4, 39.2], k1: 1.15 },
+          o: { view: [35.8, 42.6, 20.4, 26.6], title: ["The Hejaz, October 1916", "Hicaz, Ekim 1916"], sub: ["The revolt in the balance", "İsyan pamuk ipliğine bağlı"],
+            places: ["medina", "mecca"], stamp: ["October 1916", "Ekim 1916"],
+            pins: [{ at: "medina", side: "c", t: 0.12, label: ["Fahreddin Pasha", "Fahreddin Paşa"] }, { at: [21.49, 39.19], side: "g", t: 0.4, label: ["Jeddah", "Cidde"] },
+              { at: [22.8, 39.03], side: "g", t: 0.66, label: ["Rabigh", "Rabığ"] }, { at: [24.09, 38.06], side: "g", t: 0.7, label: ["Yanbu", "Yanbu"] }],
+            routes: [{ pts: [[21.49, 39.19], [22.8, 39.03], [23.4, 39.1], [23.9, 39.25]], side: "g", ship: false, at: [0.72, 0.95], label: ["Wadi Safra", "Vadi Safra"] }] },
+          beats: [
+            { who: "nar", say: ["By autumn the Arab Revolt was in trouble. Medina still held, and an Ottoman force from Medina threatened to march on Mecca itself.",
+              "Sonbahara gelindiğinde Arap İsyanı zor durumdaydı. Medine hâlâ dayanıyordu ve Medine'den çıkacak bir Osmanlı kuvveti Mekke'ye yürümekle tehdit ediyordu."] },
+            { who: "nar", say: ["Ottoman columns from Medina had pushed the tribesmen back toward the coast, and in Cairo and London the British argued over sending a brigade to Rabigh.",
+              "Medine'den çıkan Osmanlı kolları aşiretleri kıyıya doğru geri itmişti; Kahire'de ve Londra'da İngilizler Rabığ'a bir tugay gönderip göndermemeyi tartışıyordu."] },
+            { who: "nar", say: ["In October a young British intelligence officer from Cairo, Captain T. E. Lawrence, came to Jeddah with the diplomat Ronald Storrs.",
+              "Ekimde Kahire'den genç bir İngiliz istihbarat subayı, Yüzbaşı T. E. Lawrence, diplomat Ronald Storrs'la birlikte Cidde'ye geldi."] },
+            { who: "nar", say: ["Lawrence met Hussein's sons Abdullah and Ali, then rode inland by camel to find the third, Faisal, at his camp in Wadi Safra.",
+              "Lawrence, Hüseyin'in oğulları Abdullah ve Ali ile görüştü; ardından üçüncüsü Faysal'ı bulmak için deveyle iç kesimlere, Vadi Safra'daki karargâhına gitti."] }
+          ]
+        },
+        {
+          set: "desert", mood: "desert", cam: { m: "track", id: "camL", k: 1.05 },
+          where: ["Toward Wadi Safra · October 1916", "Vadi Safra yolunda · Ekim 1916"],
+          o: { palms: true },
+          cast: [
+            { id: "camL", k: "camel", x: 200, y: 792, s: 1.1, move: [200, 1300, 0.04, 0.96] },
+            { id: "camG", k: "camel", x: 20, y: 780, s: 1.0, depth: 0.94, move: [20, 1120, 0.04, 0.96] }
+          ],
+          beats: [
+            { who: "nar", say: ["The ride took him through the heat of the coastal plain and into the hills. At Hamra, among the palm groves of Wadi Safra, Faisal received him.",
+              "Yolculuk onu sıcak kıyı ovasından geçirip tepelere çıkardı. Vadi Safra'nın hurmalıkları arasındaki Hamra'da Faysal onu kabul etti."] },
+            { who: "nar", say: ["Faisal, Hussein's third son, was about thirty. Before the war he had sat in the Ottoman parliament in Istanbul as the deputy for Jeddah.",
+              "Hüseyin'in üçüncü oğlu Faysal otuz yaşlarındaydı. Savaştan önce İstanbul'daki Osmanlı Meclis-i Mebusanı'nda Cidde mebusu olarak bulunmuştu."] }
+          ]
+        },
+        {
+          set: "hall", mood: "amber", cam: { m: "push", at: [800, 560], k1: 1.12 },
+          where: ["Hamra, Wadi Safra · Faisal's camp, 23 October 1916", "Hamra, Vadi Safra · Faysal'ın karargâhı, 23 Ekim 1916"],
+          o: { kind: "tent" },
+          cast: [
+            { id: "faisal", k: "arab", x: 620, mus: "goatee", rifle: false },
+            { id: "lawrence", k: "officer", side: "uk", hat: "bare", x: 980, face: -1, sword: false }
+          ],
+          beats: [
+            { who: "nar", say: ["Lawrence later wrote that at first glance he felt Faisal was the leader he had come to Arabia to find.",
+              "Lawrence daha sonra, Faysal'ı ilk gördüğü anda Arabistan'a aramaya geldiği önderin o olduğunu hissettiğini yazdı."] },
+            { who: "faisal", q: "att", src: "Lawrence's own later account, Seven Pillars of Wisdom (1926), chapter 12",
+              say: ["And do you like our place here in Wadi Safra?", "Burayı, Vadi Safra'daki yerimizi beğendiniz mi?"] },
+            { who: "lawrence", q: "att", src: "Lawrence's own later account, Seven Pillars of Wisdom (1926), chapter 12",
+              say: ["Well; but it is far from Damascus.", "Güzel; ama Şam'dan çok uzak."] },
+            { who: "nar", say: ["Lawrence wrote his account years later and polished it for readers. But the meeting was real, and it began a partnership that shaped the revolt.",
+              "Lawrence bu anlatıyı yıllar sonra yazdı ve okurlar için süsledi. Ama görüşme gerçekti ve isyanın gidişini belirleyecek bir ortaklığı başlattı."] }
+          ]
+        },
+        {
+          set: "desert", mood: "dusk", cam: "panR",
+          where: ["The Hejaz · winter 1916–17", "Hicaz · 1916–17 kışı"],
+          o: { column: true, n: 12 },
+          cast: [
+            { id: "rd1", k: "camel", x: -200, y: 792, s: 1.05 },
+            { id: "rd2", k: "camel", x: -520, y: 776, s: 0.95, depth: 0.93 },
+            { id: "arabFighter", k: "arab", x: 900, face: -1, act: "look", binoc: true }
+          ],
+          cue: "rd1:move:1900:0.05 +1.5 rd2:move:1900:0.05",
+          beats: [
+            { who: "nar", say: ["He advised against sending British troops into the Hejaz. The Arabs should fight their own war of raids against the railway, with British supplies and advisers.",
+              "İngiliz askerlerinin Hicaz'a gönderilmesine karşı çıktı. Araplar, İngiliz malzemesi ve danışmanlarının desteğiyle, demiryoluna baskınlarla kendi savaşlarını vermeliydi."] },
+            { who: "nar", say: ["In December he returned as liaison officer to Faisal. Fahreddin Pasha's garrison, meanwhile, held Medina, and would hold it until January 1919.",
+              "Aralıkta Faysal'ın yanına irtibat subayı olarak döndü. Fahreddin Paşa'nın garnizonu ise Medine'yi tutuyordu; Ocak 1919'a kadar da tutacaktı."] }
+          ]
+        }
+      ]
+    },
+    {
+      title: ["A War of Exhaustion", "Bir Yıpratma Savaşı"],
+      when: ["The Somme, Romania and the home fronts, October 1916", "Somme, Romanya ve iç cepheler, Ekim 1916"],
+      shots: [
+        {
+          set: "nml", mood: "storm", fx: "rain", cam: { m: "panR", hand: 0.6 },
+          where: ["The Ancre heights · October 1916", "Ancre tepeleri · Ekim 1916"],
+          o: { bursts: 2, every: 3000 },
+          cast: [
+            { id: "cn1", k: "soldier", side: "uk", x: 380, y: 782, act: "limp", move: [380, 900, 0.1, 0.9] },
+            { id: "cn2", k: "soldier", side: "uk", x: 220, y: 786, act: "carry", move: [220, 740, 0.12, 0.92] }
+          ],
+          beats: [
+            { who: "nar", say: ["On the Somme, October brought more rain. The Canadians fought for Regina Trench, and the British for the heights above the River Ancre.",
+              "Somme'da ekim daha çok yağmur getirdi. Kanadalılar Regina Siperi için, İngilizler de Ancre Nehri'ne bakan tepeler için savaştı."] },
+            { who: "nar", say: ["Attacks were made again and again for a few hundred metres of mud. Guns sank to their axles, and it could take hours to carry one wounded man back.",
+              "Birkaç yüz metrelik çamur için tekrar tekrar saldırıldı. Toplar dingillerine kadar çamura gömüldü; tek bir yaralıyı geri taşımak saatler sürebiliyordu."] }
+          ]
+        },
+        {
+          set: "map", mood: "amber", cam: { m: "push", at: "constanta", k1: 1.15 },
+          o: { view: "balkans", title: ["The Balkans, October–November 1916", "Balkanlar, Ekim–Kasım 1916"], sub: ["Romania falls back; Monastir is threatened", "Romanya geriliyor, Manastır tehlikede"],
+            places: ["bucharest", "constanta", "monastir", "salonika", "sofia"], stamp: ["22 October 1916", "22 Ekim 1916"],
+            pins: [{ at: "constanta", side: "c", t: 0.2, label: ["22 October", "22 Ekim"] }, { at: [44.34, 28.03], side: "c", t: 0.35 },
+              { at: "monastir", side: "e", t: 0.75, label: ["Falls 19 Nov.", "19 Kasım'da düşer"] }],
+            fronts: [{ key: "macedonia", side: "c", at: [0.6, 0.8] }] },
+          beats: [
+            { who: "nar", say: ["In Romania, Mackensen took the port of Constanța on 22 October, and soon after the great railway bridge over the Danube at Cernavodă.",
+              "Romanya'da Mackensen 22 Ekim'de Köstence limanını, kısa süre sonra da Tuna üzerindeki büyük Çernavoda demiryolu köprüsünü aldı."] },
+            { who: "nar", say: ["In Macedonia, Serbian, French and Russian troops pushed north from Salonika toward Monastir, which would fall on 19 November.",
+              "Makedonya'da Sırp, Fransız ve Rus birlikleri Selanik'ten kuzeye, 19 Kasım'da düşecek olan Manastır'a doğru ilerledi."] },
+            { who: "nar", say: ["Everywhere the war had become a contest of endurance: of men and shells, but also of food, money and nerves.",
+              "Savaş her yerde bir dayanıklılık yarışına dönüşmüştü: insanların ve mermilerin olduğu kadar yiyeceğin, paranın ve sinirlerin de."] }
+          ]
+        },
+        {
+          set: "street", mood: "dusk", cam: "panR",
+          where: ["Berlin · a food queue, autumn 1916", "Berlin · bir yiyecek kuyruğu, 1916 sonbaharı"],
+          o: { vista: "gate", lit: 0.2 },
+          cast: [
+            { id: "q1", k: "woman", x: 520, act: "stand" }, { id: "q2", k: "woman", hat: "bun", x: 700, act: "stand" },
+            { id: "q3", k: "child", x: 820 }, { id: "q4", k: "civ", hat: "bowler", mus: "walrus", x: 980, cane: true },
+            { id: "q5", k: "woman", x: 1140 }
+          ],
+          beats: [
+            { who: "nar", say: ["In Germany and Austria, the British blockade and a poor potato harvest brought hunger. The coming winter would be remembered as the 'turnip winter'.",
+              "Almanya ve Avusturya'da İngiliz ablukası ve kötü geçen patates hasadı açlık getirdi. Gelen kış 'şalgam kışı' olarak hatırlanacaktı."] },
+            { who: "nar", say: ["Bread, meat and fat were rationed, and people queued for hours outside the shops. Many Germans began to blame their own government.",
+              "Ekmek, et ve yağ karneyle dağıtılıyor, insanlar dükkânların önünde saatlerce kuyrukta bekliyordu. Pek çok Alman kendi hükümetini suçlamaya başladı."] },
+            { who: "nar", say: ["In Vienna, too, bread and coal ran short, and anger grew in the queues.",
+              "Viyana'da da ekmek ve kömür kıtlaştı; kuyruklarda öfke büyüdü."] }
+          ]
+        },
+        {
+          set: "street", mood: "dusk", cam: "panL",
+          where: ["Constantinople · a bread queue, autumn 1916", "İstanbul · bir ekmek kuyruğu, 1916 sonbaharı"],
+          o: { vista: "minaret", lit: 0.15 },
+          cast: [
+            { id: "iq1", k: "woman", hat: "keffiyeh", col: "#2c2a2a", x: 560, act: "stand" }, { id: "iq2", k: "child", x: 680 },
+            { id: "iq3", k: "civ", hat: "fez", mus: "beard", x: 860, cane: true }, { id: "iq4", k: "woman", hat: "keffiyeh", col: "#3a3230", x: 1040 }
+          ],
+          beats: [
+            { who: "nar", say: ["In Istanbul prices had risen several times over since 1914. Bread was rationed, and war profiteers grew rich while soldiers' families went hungry.",
+              "İstanbul'da fiyatlar 1914'ten bu yana birkaç kat artmıştı. Ekmek karneye bağlanmıştı; asker aileleri aç kalırken harp zenginleri servet yapıyordu."] },
+            { who: "nar", say: ["The government had begun printing paper money in 1915. It lost value fast, and people hoarded gold and silver coins.",
+              "Hükümet 1915'te kâğıt para basmaya başlamıştı. Bu para hızla değer yitirdi; halk altın ve gümüş paraları saklamaya başladı."] },
+            { who: "nar", say: ["Across the empire, the call-up of farmers, requisitions and locusts cut the harvest. Hunger spread from Syria to the villages of Anatolia.",
+              "İmparatorluğun her yanında çiftçilerin askere alınması, el koymalar ve çekirge istilası hasadı düşürdü. Açlık Suriye'den Anadolu köylerine kadar yayıldı."] },
+            { who: "nar", say: ["In Britain and France, women took over millions of jobs in factories, offices and on the land. In Russia, queues and strikes were growing.",
+              "Britanya ve Fransa'da kadınlar fabrikalarda, bürolarda ve tarlalarda milyonlarca işi üstlendi. Rusya'da ise kuyruklar ve grevler çoğalıyordu."] }
+          ]
+        }
+      ]
+    }
+  ]
+});
+
+/* ======================= NOVEMBER 1916 ======================= */
+GW.film("1916-11", {
+  title: ["An Emperor Dies", "Bir İmparator Ölüyor"],
+  date: ["November 1916", "Kasım 1916"],
+  mood: "night",
+  poster: [0, 2, 0.5],
+  topics: [
+    {
+      title: ["The Death of Franz Joseph", "Franz Joseph'in Ölümü"],
+      when: ["Vienna, 21–30 November 1916", "Viyana, 21–30 Kasım 1916"],
+      shots: [
+        {
+          set: "skyline", mood: "night", fx: "snow", cam: { m: "push", k1: 1.1 },
+          where: ["Vienna · November 1916", "Viyana · Kasım 1916"],
+          o: { city: "vienna", lights: 0 },
+          beats: [
+            { who: "nar", say: ["Emperor Franz Joseph had reigned since 1848, for 68 years. Most of his subjects had never known another ruler.",
+              "İmparator Franz Joseph 1848'den beri, yani 68 yıldır tahttaydı. Tebaasının çoğu başka bir hükümdar görmemişti."] },
+            { who: "nar", say: ["He had ruled through revolutions and lost wars, and through the Compromise of 1867 that created the Dual Monarchy of Austria-Hungary.",
+              "Devrimler ve kaybedilen savaşlar boyunca hüküm sürmüş, Avusturya-Macaristan ikili monarşisini doğuran 1867 Uzlaşması'nı da yaşamıştı."] },
+            { who: "nar", say: ["He had outlived his brother, shot in Mexico, his son, dead at Mayerling, his wife, stabbed in Geneva, and his heir, killed at Sarajevo.",
+              "Meksika'da kurşuna dizilen kardeşinden, Mayerling'de ölen oğlundan, Cenevre'de bıçaklanan eşinden ve Saraybosna'da öldürülen veliahdından daha uzun yaşamıştı."] }
+          ]
+        },
+        {
+          set: "hall", mood: "amber", cam: { m: "push", at: [780, 560], k1: 1.15 },
+          where: ["Schönbrunn Palace · 21 November 1916", "Schönbrunn Sarayı · 21 Kasım 1916"],
+          o: { kind: "office", city: "vienna", outside: "trees", hour: 20, props: [{ k: "chair", x: 670 }] },
+          cast: [
+            { id: "fj", k: "emperor", x: 710, act: "sign" },
+            { id: "valet", k: "clerk", x: 1190, face: -1, act: "attention" }
+          ],
+          beats: [
+            { who: "nar", say: ["In November 1916 the 86-year-old emperor fell ill with pneumonia at Schönbrunn Palace. He kept working at his papers almost to the end.",
+              "Kasım 1916'da 86 yaşındaki imparator Schönbrunn Sarayı'nda zatürreye yakalandı. Neredeyse son ana kadar evrakıyla çalışmayı sürdürdü."] },
+            { who: "nar", say: ["He died on the evening of 21 November. In the trenches, soldiers of a dozen nations heard that the old emperor was gone.",
+              "21 Kasım akşamı öldü. Siperlerde, bir düzine milletten askerler yaşlı imparatorun artık olmadığını duydu."], cue: "valet:bow" }
+          ]
+        },
+        {
+          set: "street", mood: "storm", cam: { m: "push", k1: 1.08 },
+          where: ["Vienna · the funeral, 30 November 1916", "Viyana · cenaze töreni, 30 Kasım 1916"],
+          o: { vista: "spire", lit: 0 },
+          cast: [
+            { id: "hearse", k: "cart", x: -300, y: 800, s: 1.05 },
+            { id: "gd1", k: "soldier", side: "at", x: -80, act: "march", move: [-80, 700, 0.05, 0.9] },
+            { id: "gd2", k: "soldier", side: "at", x: -520, act: "march", move: [-520, 260, 0.05, 0.9] },
+            { id: "mw1", k: "woman", col: "#1d1a19", x: 1250, face: -1 }, { id: "mm1", k: "civ", hat: "top", x: 1400, face: -1 }
+          ],
+          cue: "hearse:move:1000:0.02",
+          beats: [
+            { who: "nar", say: ["On 30 November his coffin was carried through Vienna to the Capuchin Crypt, where the Habsburgs are buried. Kings and princes walked behind it.",
+              "30 Kasım'da tabutu Viyana sokaklarından geçirilerek Habsburgların gömüldüğü Kapuçin Mahzeni'ne götürüldü. Arkasından krallar ve prensler yürüdü."] },
+            { who: "nar", say: ["Behind the coffin walked the new emperor and his wife with their four-year-old son Otto, who would be the last crown prince of Austria-Hungary.",
+              "Tabutun arkasında yeni imparator ve eşi, dört yaşındaki oğulları Otto ile birlikte yürüdü; Otto, Avusturya-Macaristan'ın son veliahdı olacaktı."] },
+            { who: "nar", say: ["Many felt the old empire had been buried with him. His long reign had held a dozen peoples together; now the war was pulling them apart.",
+              "Pek çok kişi eski imparatorluğun da onunla birlikte gömüldüğünü hissetti. Uzun saltanatı bir düzine halkı bir arada tutmuştu; şimdi savaş onları birbirinden koparıyordu."] }
+          ]
+        },
+        {
+          set: "hall", mood: "amber", cam: { m: "push", at: [760, 540], k1: 1.1 },
+          where: ["Vienna · the Hofburg, December 1916", "Viyana · Hofburg Sarayı, Aralık 1916"],
+          o: { kind: "palace", portrait: true, throne: true, windows: 2, chandeliers: [[800, 170, 0.9]] },
+          cast: [
+            { id: "karl", k: "emperor", mus: "brush", x: 640 },
+            { id: "zita", k: "woman", col: "#2a2522", x: 860, face: -1 }
+          ],
+          beats: [
+            { who: "nar", say: ["His heir was Karl, the grandson of his brother, twenty-nine years old. On 30 December Karl and his wife Zita were crowned King and Queen of Hungary in Budapest.",
+              "Varisi, kardeşinin torunu olan yirmi dokuz yaşındaki Karl'dı. 30 Aralık'ta Karl ve eşi Zita, Budapeşte'de Macaristan kralı ve kraliçesi olarak taç giydi."] },
+            { who: "nar", say: ["Karl wanted peace. Within months he would secretly sound out France through Zita's brother, Prince Sixtus of Bourbon-Parma.",
+              "Karl barış istiyordu. Birkaç ay içinde Zita'nın kardeşi Bourbon-Parma Prensi Sixtus aracılığıyla Fransa'nın nabzını gizlice yoklayacaktı."] },
+            { who: "nar", say: ["But Austria-Hungary was now the weaker partner, held in the war by German troops and German officers.",
+              "Ama Avusturya-Macaristan artık zayıf ortaktı; savaşta Alman askerleri ve Alman subaylarının desteğiyle ayakta duruyordu."] }
+          ]
+        }
+      ]
+    },
+    {
+      title: ["The Somme Ends", "Somme Muharebesi Sona Eriyor"],
+      when: ["The Somme, 13–18 November 1916", "Somme, 13–18 Kasım 1916"],
+      shots: [
+        {
+          set: "nml", mood: "dawn", fx: "fog", cam: { m: "panR", hand: 0.8 },
+          where: ["Beaumont-Hamel · 13 November 1916", "Beaumont-Hamel · 13 Kasım 1916"],
+          o: { bursts: 2, every: 2800 },
+          cast: [
+            { id: "hl1", k: "soldier", side: "uk", x: 200, y: 780, act: "charge", move: [200, 1100, 0.08, 0.6] },
+            { id: "hl2", k: "soldier", side: "uk", x: 60, y: 784, act: "charge", move: [60, 960, 0.12, 0.64] },
+            { id: "hl3", k: "soldier", side: "uk", x: -80, y: 778, act: "charge", move: [-80, 820, 0.16, 0.68], depth: 0.94 }
+          ],
+          beats: [
+            { who: "nar", say: ["Haig made one last effort. On 13 November, in fog, Scottish troops of the 51st Highland Division took Beaumont-Hamel, an objective for 1 July.",
+              "Haig son bir deneme yaptı. 13 Kasım'da sisin içinde 51. İskoç Dağlı Tümeni'nin askerleri, 1 Temmuz'un hedeflerinden Beaumont-Hamel'i aldı."] },
+            { who: "nar", say: ["Nearby, the Royal Naval Division took Beaucourt. Then came sleet and snow, and on 18 November the offensive was stopped. The battle had lasted 141 days.",
+              "Yakınında Kraliyet Deniz Tümeni Beaucourt'u aldı. Ardından sulu kar ve kar başladı; 18 Kasım'da taarruz durduruldu. Muharebe 141 gün sürmüştü."] },
+            { who: "nar", say: ["Snow fell on a battlefield where many of the dead of July still lay unburied in no man's land.",
+              "Kar, temmuzda ölenlerin çoğunun hâlâ gömülmeden yattığı bir savaş alanına yağıyordu."] }
+          ]
+        },
+        {
+          set: "map", mood: "amber", cam: { m: "push", at: [50.02, 2.8], k1: 1.1 },
+          o: { view: [2.3, 3.3, 49.75, 50.25], title: ["The Somme, 18 November 1916", "Somme, 18 Kasım 1916"], sub: ["141 days", "141 gün"],
+            places: ["albert", "beaumonthamel", "flers", "peronne"], stamp: ["18 November 1916", "18 Kasım 1916"],
+            fronts: [{ key: "wf1914", side: "c", at: [0.03, 0.18], w: 0.8 },
+              { pts: [[50.14, 2.65], [50.1, 2.66], [50.09, 2.675], [50.08, 2.7], [50.07, 2.75], [50.07, 2.78], [50.06, 2.84], [50.04, 2.86], [50.03, 2.92], [49.99, 2.92], [49.96, 2.89], [49.93, 2.91], [49.9, 2.87], [49.86, 2.82], [49.82, 2.8]], side: "c", w: 1.3, at: [0.28, 0.55], label: ["18 Nov.", "18 Kasım"] }],
+            pins: [{ at: [50.1, 2.85], side: "c", t: 0.62, label: ["Bapaume", "Bapaume"] }] },
+          beats: [
+            { who: "nar", say: ["At its deepest the Allied advance was about ten kilometres. Bapaume, an objective for the first days, was still in German hands.",
+              "Müttefiklerin ilerleyişi en derin noktada yaklaşık on kilometreydi. İlk günlerin hedeflerinden Bapaume hâlâ Almanların elindeydi."] },
+            { who: "nar", say: ["The cost is still debated. British losses were around 420,000, French around 200,000, and German estimates run from about 430,000 to 600,000.",
+              "Bedeli hâlâ tartışılıyor. İngiliz kayıpları 420.000, Fransız kayıpları 200.000 civarındaydı; Alman kayıplarına dair tahminler ise yaklaşık 430.000 ile 600.000 arasında."] },
+            { who: "nar", say: ["The dead came from Britain and Ireland, Canada, Newfoundland, Australia, New Zealand, South Africa and India, from France and its colonies, and from every German state.",
+              "Ölenler Britanya ve İrlanda'dan, Kanada, Newfoundland, Avustralya, Yeni Zelanda, Güney Afrika ve Hindistan'dan, Fransa ve sömürgelerinden ve bütün Alman devletlerinden geliyordu."] }
+          ]
+        },
+        {
+          set: "field", mood: "snow", fx: "snow", cam: { m: "pull", k0: 1.12 },
+          where: ["The Somme battlefield · winter 1916", "Somme savaş alanı · 1916 kışı"],
+          o: { bursts: 0, wire: true },
+          cast: [
+            { id: "bp1", k: "soldier", side: "uk", x: 700, act: "kneel", rifle: false },
+            { id: "bp2", k: "soldier", side: "uk", x: 900, face: -1, act: "stand", rifle: false, pack: false }
+          ],
+          beats: [
+            { who: "nar", say: ["Many historians argue that the British army that came out of the Somme was more skilled and better armed than the one that went in. It had learned at a terrible price.",
+              "Pek çok tarihçiye göre Somme'dan çıkan İngiliz ordusu, oraya giren ordudan daha becerikli ve daha iyi silahlanmıştı. Ama bunu korkunç bir bedelle öğrenmişti."] },
+            { who: "nar", say: ["Germany had been badly hurt too. Its commanders began building a stronger line far behind the front, and turned their hopes toward the U-boat.",
+              "Almanya da ağır yara almıştı. Komutanları cephenin çok gerisinde daha güçlü bir hat kurmaya başladı ve umutlarını denizaltılara bağladı."] },
+            { who: "nar", say: ["The new line, the 'Siegfriedstellung', would become known to the Allies as the Hindenburg Line.",
+              "'Siegfriedstellung' adlı bu yeni hat, Müttefiklerce 'Hindenburg Hattı' olarak anılacaktı."] }
+          ]
+        },
+        {
+          set: "street", mood: "night", cam: { m: "push", k1: 1.08 },
+          where: ["London · autumn 1916", "Londra · 1916 sonbaharı"],
+          o: { vista: "clock", lit: 0.45 },
+          cast: [
+            { id: "lc1", k: "civ", hat: "bowler", x: 520, act: "walk", move: [520, 820, 0.05, 0.9] },
+            { id: "lw1", k: "woman", x: 660, act: "walk", move: [660, 960, 0.05, 0.9] },
+            { id: "lch", k: "child", x: 740, act: "walk", move: [740, 1040, 0.05, 0.9] },
+            { id: "lc2", k: "worker", x: 1250, face: -1, act: "read", paper: true }
+          ],
+          beats: [
+            { who: "nar", say: ["At home, the official film 'The Battle of the Somme', with Geoffrey Malins's footage, had been seen by millions. Civilians watched their soldiers in battle, and among the dead.",
+              "Yurtta ise Geoffrey Malins'in görüntülerini içeren resmî 'Somme Muharebesi' filmi milyonlarca kişi tarafından izlenmişti. Siviller askerlerini savaşın ve ölülerin arasında görüyordu."] },
+            { who: "nar", say: ["Some of its most famous scenes, such as men going 'over the top', had in fact been staged behind the lines.",
+              "Filmin en ünlü sahnelerinden bazıları, örneğin askerlerin siperden çıkıp hücuma kalktığı an, aslında cephe gerisinde canlandırılmıştı."] }
+          ]
+        }
+      ]
+    },
+    {
+      title: ["He Kept Us Out of War", "Bizi Savaştan Uzak Tuttu"],
+      when: ["The United States, November 1916", "ABD, Kasım 1916"],
+      shots: [
+        {
+          set: "skyline", mood: "night", cam: { m: "push", k1: 1.1 },
+          where: ["Washington · autumn 1916", "Washington · 1916 sonbaharı"],
+          o: { city: "washington", lights: 2 },
+          beats: [
+            { who: "nar", say: ["In the United States, President Woodrow Wilson, a Democrat, sought a second term against the Republican Charles Evans Hughes, a former Supreme Court justice.",
+              "ABD'de Demokrat Başkan Woodrow Wilson, eski Yüksek Mahkeme yargıcı Cumhuriyetçi Charles Evans Hughes'a karşı ikinci dönem için yarışıyordu."] },
+            { who: "poster", q: "doc", src: "Democratic Party campaign slogan, 1916 (used on posters and in speeches)",
+              say: ["He kept us out of war.", "Bizi savaştan uzak tuttu."] },
+            { who: "nar", say: ["Americans remembered the Lusitania, but most did not want to fight. In May, after the Channel steamer Sussex was torpedoed, Germany had promised to stop sinking merchant ships without warning.",
+              "Amerikalılar Lusitania'yı unutmamıştı, ama çoğu savaşmak istemiyordu. Mayısta Manş'taki Sussex vapuru torpillenince Almanya, ticaret gemilerini uyarmadan batırmayacağına söz vermişti."] },
+            { who: "nar", say: ["Yet America was already the Allies' great supplier of food, steel and munitions, and its banks had lent them huge sums.",
+              "Yine de Amerika şimdiden İtilaf devletlerinin büyük yiyecek, çelik ve cephane tedarikçisiydi; bankaları da onlara büyük krediler açmıştı."] },
+            { who: "nar", say: ["In 1916 Congress also voted to enlarge the army and to build a much bigger navy, a policy known as 'preparedness'.",
+              "1916'da Kongre ayrıca orduyu büyütmeye ve çok daha büyük bir donanma kurmaya karar verdi; bu politikaya 'hazırlıklı olma' deniyordu."] }
+          ]
+        },
+        {
+          set: "hall", mood: "amber", cam: { m: "push", at: [700, 560], k1: 1.12 },
+          where: ["A newspaper office · election night, 7 November 1916", "Bir gazete bürosu · 7 Kasım 1916 seçim gecesi"],
+          o: { kind: "office", city: "washington", outside: "city", hour: 23, desk: false, props: [{ k: "typewriter", x: 560 }, { k: "telegraph", x: 1150 }] },
+          cast: [
+            { id: "clerk", k: "clerk", x: 520, act: "type" },
+            { id: "ed1", k: "civ", hat: "bare", glasses: true, x: 900, face: -1, act: "read", paper: true }
+          ],
+          beats: [
+            { who: "nar", say: ["Election night, 7 November, was so close that Hughes went to bed believing he had won, and some newspapers declared him the winner.",
+              "7 Kasım seçim gecesi o kadar çekişmeliydi ki Hughes kazandığını düşünerek yattı; bazı gazeteler de onu kazanan ilan etti."] },
+            { who: "nar", say: ["The result turned on California, which Wilson carried by fewer than 4,000 votes. He won by 277 electoral votes to 254.",
+              "Sonucu Kaliforniya belirledi; Wilson orayı 4.000'den az oy farkıyla kazandı. Seçiciler kurulunda 254'e karşı 277 oy aldı."] },
+            { who: "nar", say: ["It took days to count the Californian votes. Wilson won most of the South and the West; Hughes took most of the industrial North-East.",
+              "Kaliforniya'daki oyların sayımı günler sürdü. Wilson Güney'in ve Batı'nın çoğunu, Hughes ise sanayileşmiş Kuzeydoğu'nun çoğunu kazandı."] },
+            { who: "nar", say: ["That same year American troops under General John J. Pershing had crossed into Mexico, chasing the revolutionary leader Pancho Villa.",
+              "Aynı yıl General John J. Pershing komutasındaki Amerikan birlikleri, devrimci lider Pancho Villa'nın peşinde Meksika'ya girmişti."] }
+          ]
+        },
+        {
+          set: "sea", mood: "storm", cam: "panL",
+          where: ["The Atlantic · winter 1916", "Atlas Okyanusu · 1916 kışı"],
+          o: { horizon: 620, clouds: 9 },
+          cast: [
+            { id: "ub", k: "ship", ship: "sub", x: 720, y: 735, s: 0.9 },
+            { id: "mer", k: "ship", ship: "steamer", x: 1300, y: 665, s: 0.5, face: -1 }
+          ],
+          cue: "mer:move:900:0.01",
+          beats: [
+            { who: "nar", say: ["Wilson hoped to end the war by mediation, as a neutral arbiter. In December he would ask both sides to state their terms.",
+              "Wilson savaşı tarafsız bir hakem olarak arabuluculukla bitirmeyi umuyordu. Aralıkta iki taraftan da barış şartlarını açıklamalarını isteyecekti."] },
+            { who: "nar", say: ["But in Germany the admirals were pressing for unrestricted U-boat warfare. The slogan's promise would not last: five months later, America would be at war.",
+              "Ama Almanya'da amiraller sınırsız denizaltı savaşı için baskı yapıyordu. Sloganın vaadi uzun sürmeyecekti: beş ay sonra Amerika savaşa girecekti."], cue: "+6 ub:dive" },
+            { who: "nar", say: ["Germany's leaders came to believe that the U-boats could starve Britain into surrender before American troops arrived in strength.",
+              "Alman liderler, Amerikan askerleri büyük sayıda gelmeden önce denizaltıların Britanya'yı açlıkla teslime zorlayabileceğine inanmaya başladı."] }
+          ]
+        }
+      ]
+    }
+  ]
+});
