@@ -143,14 +143,14 @@ export function makeCore(C) {
   // Per vertex: pos Int16×4 (x,y,z quantised, seed) · nrm Int8×4 (normal, kind) ·
   //             fac Int16×4 (u,v,L,H ×16) · col Uint8×4 (sRGB rgb, floorHeight/8·255)
   function makeBWriter() {
-    const w = { nv: 0, ni: 0, capV: 0, capI: 0, q: 32, ox: 0, oz: 0, seed: 0, H: 0, fh: 96, bb: [0, 0, 0, 0, 0, 0] };
+    const w = { nv: 0, ni: 0, capV: 0, capI: 0, q: 32, ox: 0, oz: 0, seed: 0, H: 0, fh: 96, far: false, rr: 0, rg: 0, rb: 0, bb: [0, 0, 0, 0, 0, 0] };
     function alloc(cv, ci) {
       w.capV = cv; w.capI = ci;
       w.pos = new Int16Array(cv * 4); w.nrm = new Int8Array(cv * 4); w.fac = new Int16Array(cv * 4); w.col = new Uint8Array(cv * 4);
       w.idx = new Uint32Array(ci);
     }
-    w.reset = function (q, ox, oz, cv, ci) {
-      w.nv = 0; w.ni = 0; w.q = q; w.ox = ox; w.oz = oz;
+    w.reset = function (q, ox, oz, cv, ci, far) {
+      w.nv = 0; w.ni = 0; w.q = q; w.ox = ox; w.oz = oz; w.far = !!far;
       if (!w.pos || w.capV < cv || w.capV > cv * 8) alloc(cv, ci);
       else if (w.capI < ci) w.idx = new Uint32Array((w.capI = ci));
       const b = w.bb; b[0] = b[1] = b[2] = Infinity; b[3] = b[4] = b[5] = -Infinity;
@@ -175,9 +175,17 @@ export function makeCore(C) {
     w.v = function (x, y, z, nx, ny, nz, kind, u, v, L, r, g, b) {
       const i = w.nv++, o = i * 4, q = w.q;
       const lx = x - w.ox, lz = z - w.oz;
-      w.pos[o] = clamp16(lx * q); w.pos[o + 1] = clamp16(y * q); w.pos[o + 2] = clamp16(lz * q); w.pos[o + 3] = w.seed;
-      w.nrm[o] = Math.round(nx * 127); w.nrm[o + 1] = Math.round(ny * 127); w.nrm[o + 2] = Math.round(nz * 127); w.nrm[o + 3] = kind;
-      w.fac[o] = clamp16(u * 16); w.fac[o + 1] = clamp16(v * 16); w.fac[o + 2] = clamp16(L * 16); w.fac[o + 3] = clamp16(w.H * 16);
+      w.pos[o] = clamp16(lx * q); w.pos[o + 1] = clamp16(y * q); w.pos[o + 2] = clamp16(lz * q);
+      if (w.far) {
+        // compact far format: no normal (derivative flat shading), kind packed with the seed,
+        // roof colour in the unused facade slots
+        w.pos[o + 3] = ((kind & 63) << 9) | (w.seed & 511);
+        w.fac[o] = w.rr; w.fac[o + 1] = clamp16(v * 16); w.fac[o + 2] = w.rg; w.fac[o + 3] = w.rb;
+      } else {
+        w.pos[o + 3] = w.seed;
+        w.nrm[o] = Math.round(nx * 127); w.nrm[o + 1] = Math.round(ny * 127); w.nrm[o + 2] = Math.round(nz * 127); w.nrm[o + 3] = kind;
+        w.fac[o] = clamp16(u * 16); w.fac[o + 1] = clamp16(v * 16); w.fac[o + 2] = clamp16(L * 16); w.fac[o + 3] = clamp16(w.H * 16);
+      }
       w.col[o] = r; w.col[o + 1] = g; w.col[o + 2] = b; w.col[o + 3] = w.fh;
       const bb = w.bb;
       if (lx < bb[0]) bb[0] = lx; if (lx > bb[3]) bb[3] = lx;
@@ -192,8 +200,8 @@ export function makeCore(C) {
       const nv = w.nv, ni = w.ni;
       const idx = nv < 65536 ? Uint16Array.from(w.idx.subarray(0, ni)) : w.idx.slice(0, ni);
       return {
-        q: w.q, ox: w.ox, oz: w.oz, nv, ni, bounds: w.bb.slice(),
-        pos: w.pos.slice(0, nv * 4), nrm: w.nrm.slice(0, nv * 4), fac: w.fac.slice(0, nv * 4), col: w.col.slice(0, nv * 4), idx,
+        q: w.q, ox: w.ox, oz: w.oz, nv, ni, bounds: w.bb.slice(), far: w.far,
+        pos: w.pos.slice(0, nv * 4), nrm: w.far ? null : w.nrm.slice(0, nv * 4), fac: w.fac.slice(0, nv * 4), col: w.col.slice(0, nv * 4), idx,
       };
     };
     return w;

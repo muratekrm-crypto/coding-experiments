@@ -21,7 +21,7 @@ import { DEPTH_FRAG, traceFrag, RECON_FRAG, COMPOSITE_FRAG } from './shaders.js'
 
 export { PRESETS as CLOUD_PRESETS };
 
-const SHAPE_TILE = 6000;       // m per repeat of the 128^3 base-shape volume
+const SHAPE_TILE = 4800;       // m per repeat of the 128^3 base-shape volume
 const DETAIL_TILE = 900;       // m per repeat of the 32^3 detail volume
 const MARINE_NOISE_TILE = 4200;
 const SIGMA_MAIN = 0.045;      // 1/m extinction at density 1 (cumulus ~0.03-0.1)
@@ -336,7 +336,7 @@ export async function create(engine, { onProgress } = {}) {
           sampleWeather(weatherMap, pos.x, pos.z, weather.offWeather.x, weather.offWeather.y, tmp4);
           const cov = coverageOf(tmp4[0], c.cloudCover);
           const type = Math.min(1, Math.max(0, c.cloudType + (tmp4[1] - 0.5) * 0.5));
-          const cellTop = 1 + ((0.4 + 0.6 * tmp4[2]) - 1) * c.topVar;
+          const cellTop = (1 + ((0.35 + 0.65 * tmp4[2]) - 1) * c.topVar) * (0.45 + 0.55 * Math.sqrt(cov));
           const hg = heightGradient(hf / cellTop, type);
           const v = cov > 0 ? Math.min(1, Math.max(0, (0.72 * hg - (1 - cov)) / Math.max(cov, 1e-3))) * cov : 0;
           d = Math.min(1, v * 2.2 * c.density);

@@ -107,7 +107,8 @@ float mainDensity(vec3 p, float h, float lod, bool detail, out float hf, out flo
   cov = coverage(w.r);
   if (cov <= 0.003) return 0.0;
   float type = clamp(uLayer.w + (w.g - 0.5) * 0.5, 0.0, 1.0);
-  float cellTop = mix(1.0, mix(0.4, 1.0, w.b), uLayer2.z);
+  // cloud tops: per-region variation + dome shape (thicker where coverage is high)
+  float cellTop = mix(1.0, mix(0.35, 1.0, w.b), uLayer2.z) * mix(0.45, 1.0, sqrt(cov));
   float hg = heightGrad(hf / cellTop, type);
   if (hg <= 0.0) return 0.0;
   float s = textureLod(tShape, (p + uShapeOff) * uScales.x, lod).r;
@@ -116,7 +117,7 @@ float mainDensity(vec3 p, float h, float lod, bool detail, out float hf, out flo
   if (detail) {
     float dn = textureLod(tDetail, (p + uDetailOff) * uScales.y, 0.0).r;
     float dm = mix(dn, 1.0 - dn, clamp(hf * 4.0, 0.0, 1.0));
-    d = remap01(d, dm * 0.38, 1.0);
+    d = remap01(d, dm * 0.5, 1.0);
   }
   return d;
 }

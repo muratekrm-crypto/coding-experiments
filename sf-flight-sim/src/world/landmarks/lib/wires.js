@@ -85,8 +85,7 @@ varying float vCover; varying float vAcross; varying vec3 vWS; varying vec3 vWV;
     fragPars: `varying float vCover; varying float vAcross; varying vec3 vWS; varying vec3 vWV; varying vec2 vWire; varying float vPixR;
 uniform vec3 uLedColor; uniform float uLedI; uniform vec2 uLedFacing;
 ${led ? LED_GLSL : ''}`,
-    fragEnd: `diffuseColor.a *= vCover * (1.0 - smoothstep(1.0 - 2.0 * fwidth(vAcross), 1.0, abs(vAcross)));
-gl_FragColor = vec4(outgoingLight, diffuseColor.a);`,
+    fragEnd: `diffuseColor.a *= vCover * (1.0 - smoothstep(1.0 - 2.0 * fwidth(vAcross), 1.0, abs(vAcross)));`,
     fragEmissive: led ? `{
   float lm = lmBayLights(vWire.x, vWire.y, uTime, vPixR);
   vec2 fdir = uLedFacing; float face = 1.0;

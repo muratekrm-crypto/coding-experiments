@@ -97,8 +97,35 @@ export function makeBuildings(core, earcut, C) {
   }
 
   // ------------------------------------------------------------------ emitters
+  let lastTop = 0;
+  /** Far format: shared bottom/top rings (flat shading from derivatives). */
+  function emitFarWalls(p, n, yBot, tops, yTop, vBase, kind, r, g, b) {
+    W.ensure(2 * n, 6 * n);
+    const b0 = W.nv;
+    for (let k = 0; k < n; k++) W.v(p[2 * k], yBot, p[2 * k + 1], 0, 0, 0, kind, 0, yBot - vBase, 0, r, g, b);
+    const t0 = W.nv;
+    for (let k = 0; k < n; k++) { const y = tops ? tops[k] : yTop; W.v(p[2 * k], y, p[2 * k + 1], 0, 0, 0, kind, 0, y - vBase, 0, r, g, b); }
+    for (let i = 0; i < n; i++) {
+      const j = i + 1 === n ? 0 : i + 1;
+      const dx = p[2 * j] - p[2 * i], dz = p[2 * j + 1] - p[2 * i + 1];
+      if (dx * dx + dz * dz < 4e-4) continue;
+      W.t(b0 + i, t0 + j, b0 + j); W.t(b0 + i, t0 + i, t0 + j);
+    }
+    lastTop = t0;
+  }
+  function emitFlatShared(p, n, top) {
+    const tri = earcut(p, n);
+    W.ensure(0, tri.length);
+    for (let t = 0; t < tri.length; t += 3) {
+      const a = tri[t], bb = tri[t + 1], c = tri[t + 2];
+      const cy = (p[2 * bb + 1] - p[2 * a + 1]) * (p[2 * c] - p[2 * a]) - (p[2 * bb] - p[2 * a]) * (p[2 * c + 1] - p[2 * a + 1]);
+      if (cy > 0) W.t(top + a, top + bb, top + c); else W.t(top + a, top + c, top + bb);
+    }
+  }
+
   /** Walls of a ring. tops: per-vertex top y (or null → yTop). v = y − vBase. Smooth corners (<25°) share normals & u. */
   function emitWalls(p, n, yBot, tops, yTop, vBase, kind, r, g, b) {
+    if (W.far) { emitFarWalls(p, n, yBot, tops, yTop, vBase, kind, r, g, b); return; }
     if (en.length < 2 * n) { en = new Float64Array(2 * n + 64); el = new Float64Array(n + 32); sharp = new Uint8Array(n + 32); }
     for (let i = 0; i < n; i++) {
       const j = i + 1 === n ? 0 : i + 1;
@@ -367,16 +394,6 @@ export function makeBuildings(core, earcut, C) {
     const rev = new Float64Array(2 * n);
     for (let k = 0; k < n; k++) { rev[2 * k] = ins[2 * (n - 1 - k)]; rev[2 * k + 1] = ins[2 * (n - 1 - k) + 1]; }
     emitWalls(rev, n, yRoof, null, yTop, vBase, K.CAP, cr, cg, cb);
-    W.ensure(4 * n, 6 * n);
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n;
-      const a = W.v(p[2 * i], yTop, p[2 * i + 1], 0, 1, 0, K.CAP, 0, yTop - vBase, 0, cr, cg, cb);
-      const b = W.v(p[2 * j], yTop, p[2 * j + 1], 0, 1, 0, K.CAP, 0, yTop - vBase, 0, cr, cg, cb);
-      const c = W.v(ins[2 * j], yTop, ins[2 * j + 1], 0, 1, 0, K.CAP, 0, yTop - vBase, 0, cr, cg, cb);
-      const d = W.v(ins[2 * i], yTop, ins[2 * i + 1], 0, 1, 0, K.CAP, 0, yTop - vBase, 0, cr, cg, cb);
-      const cy = (p[2 * j + 1] - p[2 * i + 1]) * (ins[2 * j] - p[2 * i]) - (p[2 * j] - p[2 * i]) * (ins[2 * j + 1] - p[2 * i + 1]);
-      if (cy > 0) { W.t(a, b, c); W.t(a, c, d); } else { W.t(a, c, b); W.t(a, d, c); }
-    }
     return yRoof;
   }
 
@@ -414,6 +431,7 @@ export function makeBuildings(core, earcut, C) {
     const style = pickStyle(B.cls[i], height, area, seed, shape !== 0);
     setWall(i, style, seed);
     setRoof(i, style, seed, shape !== 0);
+    W.rr = rr; W.rg = rg; W.rb = rb;
     const wallTop = shape ? height - R : height;
     const lv = B.levels[i];
     let fh = lv > 0 ? (wallTop - (style === S.RETAIL || style === S.OFFICE_GLASS || style === S.OFFICE_STONE ? 1 : 0)) / lv : FH[style] || 3.2;
@@ -434,10 +452,13 @@ export function makeBuildings(core, earcut, C) {
       emitDome(p, n, yTop - R, baseY, R, shape === 9, pitchedKind);
     } else if (shape && emitPitched(p, n, o, yTop - R, baseY, R, shape, yBot, style, pitchedKind)) {
       // done
+    } else if (W.far) {
+      emitFarWalls(p, n, yBot, null, yTop, baseY, style, cr, cg, cb);
+      emitFlatShared(p, n, lastTop);
     } else {
       emitWalls(p, n, yBot, null, yTop, baseY, style, cr, cg, cb);
       const isHouse = style === S.HOUSE || style === S.HOUSE_SUB;
-      const par = lod === 0 && area >= 40 && height >= 4 ? (isHouse ? 0.45 : height > 30 ? 1.1 : 0.8) : 0;
+      const par = lod === 0 && !isHouse && area >= 100 && height >= 6 ? (height > 30 ? 1.1 : 0.8) : 0;
       let yRoof = yTop;
       if (par > 0) yRoof = emitParapetRoof(p, n, yTop, baseY, par, area);
       else emitFlat(p, n, yTop, baseY, K.ROOF_FLAT, rr, rg, rb, false);
@@ -574,7 +595,7 @@ export function makeBuildings(core, earcut, C) {
   }
 
   // ------------------------------------------------------------------ jobs
-  function transfer(g) { return g ? [g.pos.buffer, g.nrm.buffer, g.fac.buffer, g.col.buffer, g.idx.buffer] : []; }
+  function transfer(g) { return g ? [g.pos.buffer, g.fac.buffer, g.col.buffer, g.idx.buffer].concat(g.nrm ? [g.nrm.buffer] : []) : []; }
 
   /** job = { lod 0..3, x0, z0, size, q, terr } */
   jobs.bld = function (job) {
@@ -588,8 +609,8 @@ export function makeBuildings(core, earcut, C) {
       if (c < 0 || r < 0 || c >= REG.cols || r >= REG.rows) continue;
       const ci = r * REG.cols + c; cnt += D.bIdx.start[ci + 1] - D.bIdx.start[ci];
     }
-    const per = lod === 0 ? 70 : lod === 1 ? 30 : 18;
-    W.reset(q, x0 + size / 2, z0 + size / 2, Math.max(4096, cnt * per), Math.max(8192, cnt * per * 1.6));
+    const per = lod === 0 ? 60 : lod === 1 ? 14 : 9;
+    W.reset(q, x0 + size / 2, z0 + size / 2, Math.max(4096, cnt * per), Math.max(8192, cnt * per * 1.6), lod >= 1);
     stats.buildings = 0;
     if (B) {
       for (let r = r0; r < r0 + m; r++) for (let c = c0; c < c0 + m; c++) {
@@ -617,7 +638,7 @@ export function makeBuildings(core, earcut, C) {
     for (const [key, list] of groups) {
       const [tc, trr] = key.split(',').map(Number);
       const x0 = -18000 + tc * C.TILE, z0 = -18000 + trr * C.TILE;
-      W.reset(job.q, x0 + C.TILE / 2, z0 + C.TILE / 2, list.length * 400, list.length * 800);
+      W.reset(job.q, x0 + C.TILE / 2, z0 + C.TILE / 2, list.length * 400, list.length * 800, false);
       for (const i of list) {
         building(i, 0);
         const top = B.baseY[i] + B.height[i];

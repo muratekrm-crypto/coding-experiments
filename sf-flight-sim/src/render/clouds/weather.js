@@ -182,16 +182,16 @@ export function generateWeatherMap(size = 256, seed = 7) {
       const i = y * size + x;
       cov[i] = c1 * 0.55 + c2 * 0.25 + f * 0.55;
       typ[i] = fbm2(u, v, 2, 3, seed + 3);
-      top[i] = Math.min(1, h1 * 0.75 + c2 * 0.35);
+      top[i] = fbm2(u, v, 6, 3, seed + 6);              // smooth per-cloud top variation
       big[i] = fbm2(u, v, 1, 3, seed + 4);
     }
   }
-  const eCov = equalize(cov), eTyp = equalize(typ);
+  const eCov = equalize(cov), eTyp = equalize(typ), eTop = equalize(top);
   const data = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
     data[i * 4] = Math.round(eCov[i] * 255);
     data[i * 4 + 1] = Math.round(eTyp[i] * 255);
-    data[i * 4 + 2] = Math.round(top[i] * 255);
+    data[i * 4 + 2] = Math.round(eTop[i] * 255);
     data[i * 4 + 3] = Math.round(big[i] * 255);
   }
   const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat, THREE.UnsignedByteType);
