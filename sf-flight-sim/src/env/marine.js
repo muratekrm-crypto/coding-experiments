@@ -42,9 +42,9 @@ export function createMarineField() {
     setMap(m) {
       map = m;
     },
-    /** settings.fog 0..1 (already smoothed by the caller). */
+    /** Effective fog amount 0..1.2 (settings.fog, smoothed and time-of-day modulated by the caller). */
     setFog(f) {
-      fog = Math.min(Math.max(f, 0), 1);
+      fog = Math.min(Math.max(f, 0), 1.2);
       karlLevelWeights(fog, weights);
       sigma = fog > 0.001 ? karlSigma(fog) : 0;
       billowAmp = 15 + 40 * fog;

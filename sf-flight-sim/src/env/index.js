@@ -29,7 +29,7 @@ import { createStars } from './stars.js';
 import { createWater } from './water.js';
 import { createClouds, CLOUD_TILE } from './clouds.js';
 import { createLights } from './lights.js';
-import { buildKarlMap, KARL_GRID, KARL_TOP_SCALE, KARL_SOFT } from './karl.js';
+import { buildKarlMap, karlDiurnal, KARL_GRID, KARL_TOP_SCALE, KARL_SOFT } from './karl.js';
 import { createMarineField } from './marine.js';
 import { tileableFbm } from './noise.js';
 import { dirFromHeading } from '../core/geo.js';
@@ -310,9 +310,11 @@ export async function init(ctx) {
   function updateFogUniforms(dt, realDt) {
     // Karl amount (smoothed), level weights, max top for early outs, billow drift
     karlFade = Math.min(1, karlFade + realDt / 1.5);
-    marine.setFog(karlMap ? fogAmount * karlFade : 0);
+    // slider value × gentle diurnal cycle (thicker at dawn/evening, thinner mid-afternoon)
+    const karlAmount = fogAmount * karlFade * karlDiurnal(curTime);
+    marine.setFog(karlMap ? karlAmount : 0);
     const w = marine.weights;
-    const sigma = karlMap && fogAmount * karlFade > 0.002 ? marine.sigma : 0;
+    const sigma = karlMap && karlAmount > 0.002 ? marine.sigma : 0;
     U('uEnvFog').z = sigma;
     U('uEnvKarlSel').set(w[0] * KARL_TOP_SCALE, w[1] * KARL_TOP_SCALE, w[2] * KARL_TOP_SCALE, marine.billowAmp);
     let maxTop = 0;
