@@ -183,14 +183,14 @@ export async function create(engine, { onProgress } = {}) {
       moonE.setRGB(Tmoon[0] * 0.92, Tmoon[1] * 0.96, Tmoon[2] * 1.06).multiplyScalar(MOON_LIGHT * phase * sunDim * smooth(0.2, 0.8, night));
 
       // --- atmosphere uniforms
-      // Twilight 'eye adaptation' boost of the (physically very dark) twilight sky: x1 at -3 deg, x7 below -9 deg.
-      U.uSunIll.value.setScalar(SUN_ILLUMINANCE * (1 + 6 * smooth(-3, -9, env.sunElevation)));
+      // Twilight 'eye adaptation' boost of the (physically very dark) twilight sky: x1 above -2.5 deg, x15 below -8.5 deg.
+      U.uSunIll.value.setScalar(SUN_ILLUMINANCE * (1 + 14 * smooth(-2.5, -8.5, env.sunElevation)));
       U.uMoonIll.value.set(0.92, 0.96, 1.06).multiplyScalar(MOON_SKY * phase * night);
       U.uSunDiskRadiance.value.setScalar(Math.min(SUN_ILLUMINANCE / (Math.PI * U.uSunRadius.value ** 2), SUN_DISK_CAP));
       U.uMoonRadiance.value.set(0.97, 0.97, 0.95).multiplyScalar(0.12 + 0.33 * night);
       U.uMoonAureole.value.copy(U.uMoonIll.value).multiplyScalar(atmo.params.mieScat * atmo.params.mieH * 1.6);
       const glow = 1 + 1.6 * cover + 1.2 * marine;
-      U.uNightZenith.value.set(0.00022, 0.00038, 0.00095);
+      U.uNightZenith.value.set(0.00016, 0.0003, 0.0008);
       U.uCityGlow.value.set(0.0105, 0.0062, 0.0032).multiplyScalar(glow * Math.min(1, (1 - smooth(-12, -3, env.sunElevation)) / Math.max(night, 1e-3)));
       U.uCityDir.value.copy(cityDir).sub(v1.set(cam.x, 0, cam.z));
       if (U.uCityDir.value.lengthSq() < 1e6) U.uCityDir.value.set(0.3, 0, -1);

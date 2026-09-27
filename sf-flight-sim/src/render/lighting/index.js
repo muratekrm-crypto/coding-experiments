@@ -233,6 +233,7 @@ export function createLighting(engine) {
     sun,
     quality: 'off',
     keyIsMoon: false,
+    shadowActive: false,
     /** Apply settings.shadows / settings.shadowDistance. */
     applySettings() {
       const q = QUALITY[settings.get('shadows')] ? settings.get('shadows') : 'off';
@@ -272,15 +273,17 @@ export function createLighting(engine) {
       tmp.copy(dirQ);
       if (tmp.y < 0.02) tmp.y = 0.02; // keep shadows sane when the light grazes the horizon
       sun.position.copy(tmp.normalize());
+      // castShadow stays constant per quality (toggling it would recompile every lit material);
+      // shadow maps are simply not refreshed while the key light is off.
       const cast = lighting.quality !== 'off' && I > 1e-3 && dir.y > -0.01;
-      sun.castShadow = cast;
+      lighting.shadowActive = cast;
       if (cast) {
         const base = sun.shadow.baseDistance || 2000;
         sun.shadow.distance = Math.max(base, Math.min((camAgl || 0) * 1.6, base * 2.5));
       }
     },
     /** Called by the pipeline right before the main scene render. */
-    beforeRender() { if (renderer.shadowMap.enabled && sun.castShadow) renderer.shadowMap.needsUpdate = true; },
+    beforeRender() { if (renderer.shadowMap.enabled && sun.castShadow && lighting.shadowActive) renderer.shadowMap.needsUpdate = true; },
     dispose() { engine.scene.remove(sun); sun.dispose?.(); },
   };
   lighting.applySettings();

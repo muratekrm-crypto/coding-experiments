@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { MAT, MAT_COUNT, MAT_PARAMS } from './detail.js';
 import { INNER_BLEND, OUTER_BLEND, DEEP_FLOOR, NO_SDF } from './tdata.js';
+import { TERRAIN_COMMON_GLSL, SUNVIS_GLSL } from './glsl.js';
 
 // LANDCLASS (ARCHITECTURE §7) -> detail material
 const CLASS2MAT = [
@@ -48,17 +49,7 @@ const MAT_COLOR = [
 
 const glslFloat = (v) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
 
-export const TERRAIN_COMMON_GLSL = /* glsl */`
-uniform sampler2D tHsI;
-uniform sampler2D tHsO;
-uniform vec4 tRectI;     // minX, minZ, 1/W, 1/H
-uniform vec4 tRectO;
-uniform vec2 tTexel;     // texel size (m) inner, outer
-uniform vec4 tHas;       // hasInner, hasOuter, innerBlend(m), outerBlend(m)
-float tEdge(vec2 xz, vec4 r) { vec2 a = xz - r.xy; vec2 m = min(a, 1.0 / r.zw - a); return min(m.x, m.y); }
-float tWInner(vec2 xz) { return tHas.x * smoothstep(0.0, tHas.z, tEdge(xz, tRectI) - tTexel.x); }
-float tWOuter(vec2 xz) { return tHas.y * smoothstep(0.0, tHas.w, tEdge(xz, tRectO) - tTexel.y); }
-`;
+
 
 const VERT_PARS = /* glsl */`
 attribute vec4 aPatch;
@@ -132,6 +123,7 @@ uniform float tExposure;   // coast exposure scale for wet band
 uniform float tDebug;
 
 const int T_CLASS2MAT[16] = int[16](${CLASS2MAT.join(', ')});
+${SUNVIS_GLSL}
 
 float tHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float tVnoise(vec2 p) {
@@ -356,6 +348,7 @@ const FRAG_MAP = /* glsl */`
   }
   diffuseColor.rgb = clamp(tAlbedo, 0.0, 1.0);
   float tAO = mix(1.0, tCav, 0.5);
+  float tSunVis = tSunVisAt(tXZ);
 `;
 
 /**
@@ -409,6 +402,8 @@ export function createTerrainMaterial(td, detailTex, sel) {
         float faceDirection = gl_FrontFacing ? 1.0 : -1.0;
         vec3 normal = normalize((viewMatrix * vec4(tNw, 0.0)).xyz);
         vec3 nonPerturbedNormal = normal;`)
+      .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
+        reflectedLight.directDiffuse *= tSunVis; reflectedLight.directSpecular *= tSunVis;`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
         reflectedLight.indirectDiffuse *= tAO; reflectedLight.indirectSpecular *= tAO;`);
   };

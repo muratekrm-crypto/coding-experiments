@@ -11,6 +11,7 @@ import { ORDER } from '../../core/engine.js';
 import { CDLODSelector, createPatchGeometry } from '../terrain/cdlod.js';
 import { createWaterMaterial, MAX_GER } from './material.js';
 import { buildWaves, swellWaves, WavePatches, PATCH_A, PATCH_B } from './waves.js';
+import { PlanarReflection } from './reflection.js';
 
 const LEAF = 64;
 const LEVELS = 14;           // root 64 * 2^13 = 524 km (horizon at 250 km far plane)
@@ -66,8 +67,14 @@ export async function create(engine, { onProgress } = {}) {
   u.wPatch.value.x = PATCH_A;
   u.wPatch.value.y = PATCH_B;
 
+  let refl = null;
   const applyQuality = () => {
     const q = quality();
+    if (q === 'ultra' && !refl) {
+      try { refl = new PlanarReflection(engine.renderer); refl.setSize(engine.width || 1280, engine.height || 720); } catch (e) { console.warn('[water] planar reflection unavailable', e); refl = null; }
+    } else if (q !== 'ultra' && refl) { refl.dispose(); refl = null; }
+    u.wRefl.value = refl ? refl.rt.texture : null;
+    u.wReflOn.value = 0;
     const g = gridFor(q);
     if (g !== gridN) {
       const old = geometry;
@@ -92,7 +99,8 @@ export async function create(engine, { onProgress } = {}) {
 
   // ------------------------------------------------------------------ waves from wind
   let waves = null;
-  let lastWind = { s: -1, dx: 0, dz: 0 };
+  const lastWind = { s: -1, dx: 0, dz: 0 };
+  const curWind = { s: 0, dx: 1, dz: 0 };
   const windNow = () => {
     const w = env.wind;
     let s = Math.hypot(w.x, w.z), dx, dz;
@@ -102,7 +110,8 @@ export async function create(engine, { onProgress } = {}) {
       const toDeg = ((env.weather?.windDir ?? 290) + 180) * Math.PI / 180; // meteorological "from" -> travels to
       dx = Math.sin(toDeg); dz = -Math.cos(toDeg);
     }
-    return { s, dx, dz };
+    curWind.s = s; curWind.dx = dx; curWind.dz = dz;
+    return curWind;
   };
   const rebuildWaves = (w) => {
     waves = buildWaves(w.s, w.dx, w.dz);
@@ -123,7 +132,7 @@ export async function create(engine, { onProgress } = {}) {
     u.wWindDir.value.set(w.dx, w.dz);
     // bay chop: fetch-limited, weaker than the open ocean
     u.wAmp.value.x = THREE.MathUtils.clamp(0.35 + w.s * 0.02, 0.35, 0.6);
-    lastWind = w;
+    lastWind.s = w.s; lastWind.dx = w.dx; lastWind.dz = w.dz;
     api.waves = waves;
   };
 
@@ -154,6 +163,11 @@ export async function create(engine, { onProgress } = {}) {
 
     // patches
     cam.updateMatrixWorld();
+    if (refl) {
+      const ok = refl.render(engine.scene, cam);
+      u.wReflOn.value = ok ? 1 : 0;
+      u.wReflMatrix.value.copy(refl.matrix);
+    }
     projScreen.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     frustum.setFromProjectionMatrix(projScreen);
     selector.recenter(cam.position.x, cam.position.z, 65536);
@@ -190,6 +204,7 @@ export async function create(engine, { onProgress } = {}) {
     waves: null,
     getWaveHeight,
     setFoam(v) { u.wFoamAmt.value = v; },
+    onResize(w, h) { refl?.setSize(w, h); },
     update,
     dispose() {
       offSettings?.();
@@ -197,6 +212,7 @@ export async function create(engine, { onProgress } = {}) {
       geometry.dispose();
       material.dispose();
       patches?.dispose();
+      refl?.dispose();
     },
   };
   onProgress?.(1, 'water');

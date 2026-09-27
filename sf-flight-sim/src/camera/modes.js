@@ -27,11 +27,14 @@ export function updateCockpit(rig, dt) {
     camera.fov = clamp(camera.fov - input.mouse.wheel * 2.2, 32, 80);
     camera.updateProjectionMatrix();
   }
-  const eye = p.def.geometry.eye;
-  S.v1.set(eye[0], eye[1], eye[2]).applyQuaternion(p.pose.quaternion).add(p.pose.position);
+  if (engine.aircraft.getEyePosition) engine.aircraft.getEyePosition(S.v1);
+  else { const eye = p.def.geometry.eye; S.v1.set(eye[0], eye[1], eye[2]).applyQuaternion(p.pose.quaternion).add(p.pose.position); }
   const turb = engine.env.weather?.turbulence || 0;
-  const gJit = Math.max(0, Math.abs((p.state.gLoad ?? 1) - 1) - 0.15);
-  const amp = turb * 0.012 + gJit * 0.012;
+  // state.accel = body specific-force (m/s^2, includes gravity) — deviation from 1 g is the
+  // "how hard is the seat pushing the pilot right now" signal for head jitter.
+  const accel = p.state.accel;
+  const gDev = accel ? Math.max(0, accel.length() / 9.81 - 1) : Math.max(0, (p.state.gLoad ?? 1) - 1);
+  const amp = turb * 0.012 + Math.min(gDev, 3) * 0.011;
   const t = engine.time.t;
   if (amp > 0.0005) {
     S.v1.x += Math.sin(t * 13.1) * amp * 0.5;

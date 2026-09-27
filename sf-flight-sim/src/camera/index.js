@@ -27,9 +27,19 @@ class CameraRig {
     this.free = { pos: new THREE.Vector3(0, 500, 0), yaw: 0, pitch: -0.2 };
     this.cinematic = { t: Math.random() * 60, ready: false };
 
+    this._bumpT = 0; this._bumpDur = 0.32; this._bumpMag = 0;
+
     this._onDblClick = () => this._recenter();
     engine.canvas.addEventListener('dblclick', this._onDblClick);
     this._offSpawn = engine.events.on('spawn', () => this._onSpawn());
+    this._offTouchdown = engine.events.on('touchdown', (info) => this._onTouchdown(info));
+  }
+
+  /** A brief, mode-agnostic camera jolt on main-gear contact (harder landing = bigger jolt). */
+  _onTouchdown(info) {
+    const vsAbs = Math.abs(info?.vs || 0);
+    this._bumpMag = clamp(vsAbs * 0.045, 0, 1.1);
+    this._bumpT = this._bumpDur;
   }
 
   _onSpawn() {
@@ -107,12 +117,20 @@ class CameraRig {
       case 'cinematic': updateCinematic(this, dt); break;
       default: updateChase(this, dt);
     }
+    if (this._bumpT > 0) {
+      const k = this._bumpT / this._bumpDur;
+      const s = Math.sin(k * Math.PI) * this._bumpMag;
+      this.camera.position.y -= s * 0.55;
+      this.camera.position.x += Math.sin(this.engine.time.t * 53) * s * 0.12;
+      this._bumpT = Math.max(0, this._bumpT - dt);
+    }
     this._instant = false;
   }
 
   dispose() {
     this.engine.canvas.removeEventListener('dblclick', this._onDblClick);
     this._offSpawn();
+    this._offTouchdown();
   }
 }
 

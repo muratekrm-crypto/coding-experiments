@@ -19,8 +19,6 @@ class AudioSystem {
     this._voiceKey = null;
     this._voices = [];
     this._pans = [];
-    this._prevOnGround = false;
-    this._prevVs = 0;
     this._prevGearPos = 1;
     this._gearMotorT = 0;
     this._prevFlapsPos = 0;
@@ -40,8 +38,8 @@ class AudioSystem {
     engine.events.on('pause', () => this._applyVolume());
     engine.events.on('resume', () => this._applyVolume());
     engine.events.on('crash', () => this._onCrash());
+    engine.events.on('touchdown', (info) => { if (this.ctx) this._touchdownChirp(clamp(Math.abs(info?.vs || 0) / 4, 0, 1)); });
     engine.events.on('spawn', () => {
-      this._prevOnGround = false;
       if (this.ctx) this.exteriorBus?.gain.setTargetAtTime(1, this.ctx.currentTime, 0.3);
     });
     document.addEventListener('visibilitychange', () => this._applyVolume());
@@ -197,12 +195,13 @@ class AudioSystem {
     this.windGain.gain.setTargetAtTime(0.02 + clamp(iasKt / 160, 0, 1) * 0.22 + flapGearNoise, t, 0.3);
     this.windFilter.frequency.setTargetAtTime(240 + clamp(iasKt / 160, 0, 1) * 2200, t, 0.35);
 
+    // Touchdown chirp is triggered by the 'touchdown' event (fires once, exactly on contact);
+    // here we only drive the continuous rolling rumble, textured a little by the surface type.
     const onGround = !!state.onGround;
     const gsKt = (state.gs || 0) / KT;
-    this.rumbleGain.gain.setTargetAtTime(onGround ? clamp(gsKt / 90, 0, 1) * 0.22 : 0, t, 0.15);
-    this.rumbleFilter.frequency.setTargetAtTime(90 + clamp(gsKt, 0, 150) * 1.3, t, 0.2);
-    if (onGround && !this._prevOnGround) this._touchdownChirp(clamp(Math.abs(this._prevVs) / 4, 0, 1));
-    this._prevOnGround = onGround; this._prevVs = state.vs || 0;
+    const paved = state.groundType === 'runway' || state.groundType === 'taxiway' || state.groundType === 'apron';
+    this.rumbleGain.gain.setTargetAtTime(onGround ? clamp(gsKt / 90, 0, 1) * (paved ? 0.2 : 0.28) : 0, t, 0.15);
+    this.rumbleFilter.frequency.setTargetAtTime((paved ? 90 : 65) + clamp(gsKt, 0, 150) * (paved ? 1.3 : 0.9), t, 0.2);
 
     const gearPos = c.gearPos ?? 1;
     if (Math.abs(gearPos - this._prevGearPos) > 0.0006) this._gearMotorT = 0.35;
@@ -217,7 +216,9 @@ class AudioSystem {
     this.flapGain.gain.setTargetAtTime(this._flapMotorT > 0 ? 0.09 : 0, t, 0.05);
 
     const w = state.warnings || {};
-    this.stallGain.gain.setTargetAtTime(w.stall ? 0.09 : 0, t, 0.06);
+    // stallWarning (0..1, "how close/insistent") gives a more authentic ramping horn than a flat bool.
+    const stallLevel = state.stallWarning ?? (w.stall ? 1 : 0);
+    this.stallGain.gain.setTargetAtTime(stallLevel * 0.09, t, 0.06);
     this.overspeed.gain.gain.setTargetAtTime(w.overspeed ? 0.055 : 0, t, 0.04);
     this.overspeed.lfoGain.gain.setTargetAtTime(w.overspeed ? 0.055 : 0, t, 0.04);
     this.gearWarn.gain.gain.setTargetAtTime(w.gear ? 0.05 : 0, t, 0.04);

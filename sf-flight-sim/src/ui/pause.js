@@ -18,6 +18,10 @@ export function createPause(engine, root, { onResume, onRequestHelp } = {}) {
 
   let open = false;
   let showFlight = false;
+  const ASSIST_KEYS = ['autoTrim', 'bankHold', 'autoRudder'];
+  const SETTING_KEY = { autoTrim: 'assistAutoTrim', bankHold: 'assistBankHold', autoRudder: 'assistAutoRudder' };
+  const assists = {};
+  for (const k of ASSIST_KEYS) assists[k] = engine.settings.get(SETTING_KEY[k]) !== false; // default on
   const flight = { aircraft: 'c172', spawn: 'sfo-01r', time: 17.25, weather: 'fewClouds' };
 
   function lang() { return engine.settings.get('language') || 'tr'; }
@@ -55,6 +59,7 @@ export function createPause(engine, root, { onResume, onRequestHelp } = {}) {
         <div class="pause-row vol-row"><span>${icon('speaker', 'icon')} ${L.pause.volume}</span><input type="range" min="0" max="1" step="0.05" value="${S.get('volume')}" data-volume></div>
         <div class="pause-row"><span>${L.pause.timeFlow}</span><div class="chip-row">${tfChips}</div></div>
         <div class="pause-row"><span>${L.pause.invertPitch}</span><button class="chip${invertOn ? ' on' : ''}" data-invert>${invertOn ? 'ON' : 'OFF'}</button></div>
+        <div class="pause-row"><span>${L.pause.assists}</span><div class="chip-row">${ASSIST_KEYS.map((k) => `<button class="chip${assists[k] ? ' on' : ''}" data-assist="${k}">${L.pause.assistNames[k]}</button>`).join('')}</div></div>
         <div class="pause-row"><span>${L.pause.language}</span><div class="chip-row">
           <button class="chip${lang() === 'tr' ? ' on' : ''}" data-lang="tr">TR</button>
           <button class="chip${lang() === 'en' ? ' on' : ''}" data-lang="en">EN</button>
@@ -92,6 +97,13 @@ export function createPause(engine, root, { onResume, onRequestHelp } = {}) {
     el.querySelector('[data-volume]')?.addEventListener('input', (e) => engine.settings.set('volume', Number(e.target.value)));
     el.querySelectorAll('[data-tf]').forEach((b) => b.addEventListener('click', () => { engine.settings.set('timeFlow', Number(b.dataset.tf)); build(); }));
     el.querySelector('[data-invert]')?.addEventListener('click', () => { engine.settings.set('invertPitch', !engine.settings.get('invertPitch')); build(); });
+    el.querySelectorAll('[data-assist]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.assist;
+      assists[k] = !assists[k];
+      engine.settings.set(SETTING_KEY[k], assists[k]);
+      engine.aircraft?.setAssist?.(k, assists[k]);
+      build();
+    }));
     el.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { engine.settings.set('language', b.dataset.lang); build(); }));
     el.querySelector('[data-help]')?.addEventListener('click', () => onRequestHelp?.());
   }

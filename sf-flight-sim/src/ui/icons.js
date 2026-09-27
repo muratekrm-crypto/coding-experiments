@@ -2,7 +2,10 @@
 // Chromium is unreliable) — everything is hand-drawn vector so it renders identically everywhere.
 // Every icon uses `currentColor`, so CSS `color` drives fill/stroke.
 
-const svg = (viewBox, body, extra = '') => `<svg viewBox="${viewBox}" ${extra}>${body}</svg>`;
+// Every icon always fills its container (width/height 100%) so a plain <span style="width:20px">
+// sizes it correctly with zero extra markup at the call site — an SVG with only a viewBox
+// otherwise renders at the browser's intrinsic default (300x150 CSS px) and blows up the layout.
+const svg = (viewBox, body, extra = '') => `<svg viewBox="${viewBox}" width="100%" height="100%" ${extra}>${body}</svg>`;
 
 export const ICONS = {
   sun: svg('0 0 24 24', `

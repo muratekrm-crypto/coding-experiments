@@ -21,6 +21,11 @@ export const env = {
   timeOfDay: 16.5,                           // local solar-clock hours 0..24 (PDT)
   sunDir: new THREE.Vector3(0, 1, 0),        // unit, world, pointing from ground TOWARD the sun
   moonDir: new THREE.Vector3(0, -1, 0),
+  moonColor: new THREE.Color(0, 0, 0),       // linear RGB of direct moonlight (× intensity)
+  moonIllumination: 1,                       // lit fraction of the moon disc 0..1
+  sunElevation: 30,                          // degrees above the horizon (negative at night)
+  nightGlowColor: new THREE.Color(0, 0, 0),  // city light-pollution glow near the horizon
+  whiteBalance: new THREE.Vector3(1, 1, 1),  // camera white-balance multipliers used by the pipeline
   sunColor: new THREE.Color(1, 1, 1),        // linear RGB of direct sun light at the camera (already × intensity)
   sunIntensity: 3.0,                         // scalar used for the DirectionalLight
   ambientColor: new THREE.Color(0.3, 0.35, 0.45), // average sky irradiance (linear)
@@ -42,6 +47,8 @@ export const sharedUniforms = {
   uTime:          { value: 0 },                       // seconds since start (wraps every 1e5 s)
   uSunDir:        { value: env.sunDir },
   uSunColor:      { value: new THREE.Vector3(1, 1, 1) }, // env.sunColor as vec3
+  uMoonDir:       { value: env.moonDir },
+  uMoonColor:     { value: new THREE.Vector3() },     // env.moonColor as vec3
   uAmbient:       { value: new THREE.Vector3(0.3, 0.35, 0.45) },
   uHazeColor:     { value: new THREE.Vector3(0.7, 0.8, 0.9) },
   uHazeDensity:   { value: env.hazeDensity },

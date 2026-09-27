@@ -20,6 +20,7 @@ import { prepareTerrainData, createSampler, boundsOf } from './tdata.js';
 import { CDLODSelector, createPatchGeometry } from './cdlod.js';
 import { createTerrainMaterial } from './material.js';
 import { generateDetailTextures } from './detail.js';
+import { TerrainShadows } from './shadow.js';
 
 const LEAF = 64;          // m, finest node size
 const LEVELS = 12;        // root = 64 * 2^11 = 131072 m (covers +-65536 m)
@@ -62,6 +63,12 @@ export async function create(engine, { onProgress } = {}) {
   let geometry = createPatchGeometry(cfg.gridN, MAX_PATCHES);
   const mat = createTerrainMaterial(td, detailTex, selector);
   const u = mat.uniforms;
+  let shadows = null;
+  try {
+    shadows = new TerrainShadows(engine.renderer, u, td);
+    Object.assign(u, shadows.uniforms);
+  } catch (e) { console.warn('[terrain] sun visibility maps unavailable', e); }
+  if (!shadows) Object.assign(u, { tSunVisI: { value: null }, tSunVisO: { value: null }, tSunVisRectI: { value: new THREE.Vector4() }, tSunVisRectO: { value: new THREE.Vector4() }, tSunVisOn: { value: 0 } });
   const mesh = new THREE.Mesh(geometry, mat.material);
   mesh.name = 'terrain';
   mesh.frustumCulled = false;
@@ -94,6 +101,8 @@ export async function create(engine, { onProgress } = {}) {
   };
   applyCfg();
   const offSettings = engine.events.on('settings', ({ key }) => { if (key === 'terrainDetail' || key === 'quality') applyCfg(); });
+  let forceSun = true;
+  const offSpawn = engine.events.on('spawn', () => { forceSun = true; });
 
   const frustum = new THREE.Frustum();
   const projScreen = new THREE.Matrix4();
@@ -116,6 +125,8 @@ export async function create(engine, { onProgress } = {}) {
     u.tDetailOrigin.value.set(Math.floor(p.x / 1024) * 1024, Math.floor(p.z / 1024) * 1024);
     stats.patches = n;
     stats.triangles = n * cfg.gridN * cfg.gridN * 2;
+    shadows?.update(engine.env.sunDir, forceSun);
+    forceSun = false;
   }
 
   progress(1, 'terrain');
@@ -128,6 +139,8 @@ export async function create(engine, { onProgress } = {}) {
     uniforms: u,
     stats,
     detailTextures: detailTex,
+    /** Terrain sun-visibility maps (hill shadows) for other modules: uniforms + GLSL (see shadow.js SUNVIS_GLSL). */
+    sunVisibility: shadows ? { uniforms: shadows.uniforms } : null,
     synthetic: !!engine.terrainSyntheticData,
     getHeight: sampler.getHeight,
     getNormal: sampler.getNormal,
@@ -156,10 +169,12 @@ export async function create(engine, { onProgress } = {}) {
     update,
     dispose() {
       offSettings?.();
+      offSpawn?.();
       engine.scene.remove(mesh);
       geometry.dispose();
       mat.material.dispose();
       detailTex?.dispose();
+      shadows?.dispose();
       for (const t of Object.values(td.tex || {})) t?.dispose?.();
     },
   };

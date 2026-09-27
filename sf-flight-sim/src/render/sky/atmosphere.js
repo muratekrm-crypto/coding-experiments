@@ -14,7 +14,7 @@ export const R_BOTTOM = 6360;
 // Rayleigh at effective sRGB-ish wavelengths (~630/550/455 nm): slightly lighter, less navy zenith
 // than the classic 680/550/440 nm triple.
 export const RAYLEIGH_SCAT = [6.9e-3, 13.558e-3, 30.2e-3];
-export const OZONE_ABS = [0.65e-3, 1.881e-3, 0.085e-3];
+export const OZONE_ABS = [0.65e-3 * 1.5, 1.881e-3 * 1.5, 0.085e-3 * 1.5]; // ~1.5x standard column: deeper twilight blue
 
 function lutTarget(w, h, opts = {}) {
   const rt = new THREE.WebGLRenderTarget(w, h, {
@@ -35,12 +35,12 @@ export function atmosphereParams(weather = {}, out = {}) {
   const marine = weather.marineLayer ?? 0;
   const cover = weather.cloudCover ?? 0;
   // Effective extinction at 550 nm (Koschmieder, 2% contrast), softened so "clear" still shows distant hills.
-  const effVisKm = (vis / 1000) * 1.7;
+  const effVisKm = (vis / 1000) * 2.3;
   const mieExt = Math.min(0.8, Math.max(0.006, 3.912 / effVisKm - 0.0116)) * (1 + 0.6 * marine);
   out.mieExt = mieExt;
   out.mieScat = mieExt * 0.93;
   out.mieH = 1.05 + 0.25 * cover - 0.35 * marine;
-  out.mieG = 0.76;
+  out.mieG = 0.8;
   out.rayleighH = 8.0;
   out.groundAlbedo = 0.12;
   return out;

@@ -9,8 +9,8 @@
 
 import * as THREE from 'three';
 import { GLSL_SKY_UV } from '../../core/glsl.js';
-import { TERRAIN_COMMON_GLSL } from '../terrain/material.js';
 import { DEEP_FLOOR, NO_SDF } from '../terrain/tdata.js';
+import { TERRAIN_COMMON_GLSL, SUNVIS_GLSL } from '../terrain/glsl.js';
 
 export const MAX_GER = 8;
 
@@ -70,6 +70,7 @@ const FRAG = /* glsl */`
 #include <logdepthbuf_pars_fragment>
 ${TERRAIN_COMMON_GLSL}
 ${GLSL_SKY_UV}
+${SUNVIS_GLSL}
 uniform vec4 wGerA[${MAX_GER}];
 uniform vec4 wGerB[${MAX_GER}];
 uniform int wGerN;
@@ -103,6 +104,11 @@ uniform vec4 tImgRectI;
 uniform vec4 tImgRectO;
 uniform vec4 tImgHas;
 uniform vec2 wImgBody;        // weight of the imagery water colour, gain
+uniform sampler2D wRefl;      // planar reflection (ultra), alpha = coverage
+uniform mat4 wReflMatrix;
+uniform float wReflOn;
+uniform vec3 uHazeColor;
+uniform float uHazeDensity;
 varying vec3 vWorld;
 
 float wExposure(vec2 xz) { return smoothstep(wExpo.z, wExpo.w, dot(xz, wExpo.xy)); }
@@ -206,9 +212,18 @@ void main() {
   F = min(F, 1.0 - alpha * 0.6);                  // rough surfaces never reach mirror Fresnel
   vec3 R = reflect(-V, N);
   vec3 sky = wSkyRad(R, alpha);
+  if (wReflOn > 0.5) {
+    vec4 rc = wReflMatrix * vec4(P.x, 0.0, P.z, 1.0);
+    vec2 ruv = rc.xy / rc.w + vec2(N.x, N.z) * (0.05 / (1.0 + dist / 120.0));
+    vec4 rf = texture(wRefl, clamp(ruv, vec2(0.001), vec2(0.999)));
+    // the pipeline's aerial perspective never sees the reflection: approximate haze (object is >= dist away)
+    vec3 rfc = mix(rf.rgb, uHazeColor, 1.0 - exp(-dist * uHazeDensity * 1.2));
+    sky = mix(sky, rfc, rf.a * (1.0 - smoothstep(0.08, 0.4, alpha)));
+  }
 
   // --- sun & moon glint (sun disk ~0.27 deg radius widens the lobe)
-  float sunUp = smoothstep(-0.03, 0.02, uSunDir.y);
+  float sunVis = tSunVisAt(xz);
+  float sunUp = smoothstep(-0.03, 0.02, uSunDir.y) * sunVis;
   float aS = sqrt(alpha * alpha + 0.0004);
   vec3 spec = wSpec(N, V, uSunDir, uSunColor, aS, NoV) * sunUp;
   spec += wSpec(N, V, wMoonDir, wMoonColor, sqrt(alpha * alpha + 0.0008), NoV) * step(0.0, wMoonDir.y);
@@ -227,7 +242,7 @@ void main() {
       bodyAlb = mix(bodyAlb, ci * wImgBody.y, wImg);
     }
   }
-  vec3 Ein = uSunColor * max(uSunDir.y, 0.0) + uAmbient * 1.6;
+  vec3 Ein = uSunColor * max(uSunDir.y, 0.0) * sunVis + uAmbient * 1.6;
   float cosT = sqrt(max(0.0, 1.0 - (1.0 - NoV * NoV) / 1.7778));
   float path = depth * (1.0 + 1.0 / max(cosT, 0.15));
   vec3 sig = mix(wBayExt, wOceanExt, expo);
@@ -261,8 +276,13 @@ void main() {
   float wc = smoothstep(0.62, 0.2, JA) * wPatchCtl.w * mix(0.5, 1.0, expo);
   wc *= mix(0.35, smoothstep(0.3, 0.7, foamN), fpFade);
   float foam = clamp(max(shore, surf) + wc, 0.0, 1.0) * wFoamAmt;
-  vec3 foamRad = vec3(0.8) * (uSunColor * max(dot(N, uSunDir), 0.0) + uAmbient * 2.0) * (1.0 / PI);
+  vec3 foamRad = vec3(0.8) * (uSunColor * max(dot(N, uSunDir), 0.0) * sunVis + uAmbient * 2.0) * (1.0 / PI);
 
+  // subsurface glow of wave crests when looking toward a low sun
+  vec3 Lh = normalize(vec3(uSunDir.x, 0.0, uSunDir.z) + 1e-5);
+  float fwd = max(0.0, dot(normalize(vec3(-V.x, 0.0, -V.z) + 1e-5), Lh));
+  float crest = clamp(pa.b * 2.5 * sA + (1.0 - J) * 2.0, 0.0, 1.0);
+  body += bodyAlb * uSunColor * (0.35 * fwd * fwd * fwd * crest * (1.0 - smoothstep(0.1, 0.6, uSunDir.y)) * sunUp);
   vec3 col = F * sky + spec + (1.0 - F) * body;
   float a = 1.0 - (1.0 - F) * Tl;
   col = mix(col, foamRad, foam);
@@ -306,6 +326,12 @@ export function createWaterMaterial(terrainUniforms, extra = {}) {
     tImgRectO: terrainUniforms.tImgRectO || { value: new THREE.Vector4(0, 0, 1, 1) },
     tImgHas: terrainUniforms.tImgHas || { value: new THREE.Vector4(0, 0, 1, 1) },
     wImgBody: { value: new THREE.Vector2(0.85, 1.0) },
+    tSunVisI: terrainUniforms.tSunVisI || { value: null }, tSunVisO: terrainUniforms.tSunVisO || { value: null },
+    tSunVisRectI: terrainUniforms.tSunVisRectI || { value: new THREE.Vector4() },
+    tSunVisRectO: terrainUniforms.tSunVisRectO || { value: new THREE.Vector4() },
+    tSunVisOn: terrainUniforms.tSunVisOn || { value: 0 },
+    wRefl: { value: null }, wReflMatrix: { value: new THREE.Matrix4() }, wReflOn: { value: 0 },
+    uHazeColor: extra.uHazeColor, uHazeDensity: extra.uHazeDensity,
   };
   const material = new THREE.ShaderMaterial({
     name: 'water',

@@ -19,6 +19,7 @@ function makeState() {
     ias: 0, tas: 0, gs: 0, mach: 0, vs: 0, altitude: 0, agl: 0,
     heading: 0, pitch: 0, roll: 0, aoa: 0, beta: 0, gLoad: 1,
     onGround: false, crashed: false, stall: false, overspeed: false,
+    accel: new THREE.Vector3(0, 9.81, 0), groundType: '', stallWarning: 0,
     controls: {
       pitch: 0, roll: 0, yaw: 0, throttle: 0.65, flaps: 0, flapsPos: 0, gear: 0, gearPos: 0, brakes: 0, parkingBrake: 0,
       spoilers: 0, trim: 0, autopilot: { on: false, altitude: 0, heading: 0 },
@@ -70,6 +71,11 @@ export function createFakeAircraft(engine, initialType = 'c172') {
       engine.events.emit('spawn', { aircraft: player.typeId, spawn: spawnInfo, silent: false });
     },
     reset() { manager.spawn(player.typeId, { position: state.position.clone() }); },
+    setAssist(name, on) { console.log(`[H-fake] setAssist(${name}, ${on})`); },
+    getEyePosition(out) {
+      const eye = player.def.geometry.eye;
+      return out.set(eye[0], eye[1], eye[2]).applyQuaternion(pose.quaternion).add(pose.position);
+    },
     // system hooks
     name: 'aircraft', order: ORDER.AIRCRAFT,
     update(dt) {
@@ -91,6 +97,7 @@ export function createFakeAircraft(engine, initialType = 'c172') {
       state.aoa = 3.2 + Math.sin(t * 0.4) * 1.2;
       state.beta = Math.sin(t * 0.5) * 0.4;
       state.gLoad = 1 + Math.sin(t * 0.8) * 0.12;
+      state.accel.set(Math.sin(t * 0.8) * 0.6, 9.81 * state.gLoad, Math.sin(t * 0.35) * 0.4);
       state.altitude = alt; state.agl = Math.max(0, alt - 2); state.onGround = false;
 
       const tasKt = def.perf.cruiseKt || (jet ? 260 : 105);

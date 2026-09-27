@@ -80,7 +80,7 @@ vec3 sunGhosts(vec2 uv) {
   vec2 dv = (uv - 0.5) * vec2(uAspect, 1.0);
   float ring = exp(-pow((length(dv) - 0.42) / 0.02, 2.0)) * 0.35;
   acc += vec3(0.8, 0.9, 1.0) * ring * smoothstep(0.2, 0.6, length(axis));
-  return acc * k * uSunTint * 0.05;
+  return acc * k * uSunTint * 0.1;
 }
 
 void main() {
