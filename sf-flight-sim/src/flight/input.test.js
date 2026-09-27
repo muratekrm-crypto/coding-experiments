@@ -163,3 +163,58 @@ describe('touch / API', () => {
     }
   });
 });
+
+describe('gamepad (standard mapping)', () => {
+  function withPad(pad, fn) {
+    const prev = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => [pad] }, configurable: true });
+    try {
+      fn();
+    } finally {
+      if (prev) Object.defineProperty(globalThis, 'navigator', prev);
+      else delete globalThis.navigator;
+    }
+  }
+  const makePad = () => ({
+    connected: true,
+    mapping: 'standard',
+    axes: [0, 0, 0, 0],
+    buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })),
+  });
+
+  it('sticks with deadzone + expo, triggers drive the throttle, LT at idle brakes, buttons are edge-triggered', () => {
+    const pad = makePad();
+    withPad(pad, () => {
+      const ctx = makeCtx('b737');
+      const input = createInput(ctx);
+      pad.axes[0] = 0.08; // inside the deadzone
+      pad.axes[1] = 1; // stick pulled back = nose up
+      input.update(1 / 60);
+      expect(input.controls.roll).toBe(0);
+      expect(input.controls.pitch).toBeCloseTo(1, 6);
+      pad.axes[1] = 0.5;
+      input.update(1 / 60);
+      expect(input.controls.pitch).toBeGreaterThan(0.1);
+      expect(input.controls.pitch).toBeLessThan(0.5); // expo: finer control near centre
+      pad.axes[1] = 0;
+      pad.buttons[7] = { pressed: true, value: 1 }; // RT
+      step(input, 1);
+      expect(input.controls.throttle).toBeGreaterThan(0.5);
+      pad.buttons[7] = { pressed: false, value: 0 };
+      pad.buttons[6] = { pressed: true, value: 1 }; // LT: throttle down, then brakes at idle
+      step(input, 2);
+      expect(input.controls.throttle).toBe(0);
+      input.update(1 / 60);
+      expect(input.controls.brake).toBeGreaterThan(0.9);
+      pad.buttons[6] = { pressed: false, value: 0 };
+      pad.buttons[13] = { pressed: true, value: 1 }; // D-pad down: flaps down once per press
+      step(input, 0.5);
+      expect(input.controls.flapsDetent).toBe(1);
+      pad.buttons[13] = { pressed: false, value: 0 };
+      input.update(1 / 60);
+      pad.buttons[1] = { pressed: true, value: 1 }; // B: gear toggle
+      input.update(1 / 60);
+      expect(input.controls.gearDown).toBe(false);
+    });
+  });
+});

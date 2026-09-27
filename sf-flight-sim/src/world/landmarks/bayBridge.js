@@ -320,10 +320,11 @@ export function bayBridgePaths(geo) {
     const pts = pl.sample(30).map((q) => ({ x: q.x, y: yFn(q.S), z: q.z }));
     return rev ? pts.reverse() : pts;
   };
-  east.push(mk(geo.eb, geo.ebY, false), mk(geo.wb, geo.wbY, true));
+  east.push(mk(geo.eb, (S) => geo.ebY(S) + 0.02, false), mk(geo.wb, (S) => geo.wbY(S) + 0.02, true));
   return {
-    bayBridgeWest: { lanes: west, speedKmh: 80 },
-    bayBridgeEast: { lanes: east, speedKmh: 88 },
+    // lanes[0]: lower deck eastbound, lanes[1]: upper deck westbound
+    bayBridgeWest: { lanes: west, speedKmh: 80, lanesPerDirection: 5 },
+    bayBridgeEast: { lanes: east, speedKmh: 88, lanesPerDirection: 5 },
   };
 }
 

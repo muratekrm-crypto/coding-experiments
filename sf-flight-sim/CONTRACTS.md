@@ -135,7 +135,8 @@ config.gear.wheels), `steering` −1..1, `brake` 0..1, `parkingBrake`, `speedbra
 "Ditched in the Bay"), `lightsOn`, `wind` (Vector3 world m/s), `time` (s since reset), `config`.
 
 `controls` (written by input): `{ pitch, roll, yaw (−1..1; +pitch = nose up, +roll = right bank, +yaw = nose right),
-throttle 0..1, brake 0..1, flapsDetent, gearDown, parkingBrake, speedbrake, lightsOn, trim }`.
+throttle 0..1, brake 0..1, flapsDetent, gearDown, parkingBrake, speedbrake 0..1, lightsOn, trim }` — `controls.trim` is a
+trim RATE (−1..1, PageDown = nose up); `state.trim` holds the actual trim. Binding codes may be combined, e.g. `'Shift+KeyR'`.
 `bindings`: `[{ keys: ['KeyW','ArrowUp'], label: {tr, en}, group }]` for the help screen.
 `setAxisOverride('pitch'|'roll'|'yaw'|'throttle'|'brake', value|null)` (touch UI; null returns the axis
 to keyboard/gamepad). `trigger('gearToggle'|'flapsDown'|'flapsUp'|'parkingBrake'|'lights'|'speedbrake'|'throttleFull'|'throttleIdle')`.

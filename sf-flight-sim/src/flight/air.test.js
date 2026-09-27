@@ -233,3 +233,29 @@ describe('flight assist', () => {
     expect(sim.state.surfaces.aileron).toBe(1);
   });
 });
+
+describe('systems', () => {
+  it('speedbrake adds drag on the jets only; lights and manual trim reach the state', () => {
+    const decel = (id, sb) => {
+      const { sim, controls } = makeSim(id, { flightAssist: true, spawn: airSpawn({ alt: 1500, speed: 250 * KT }) });
+      controls.throttle = 0;
+      controls.speedbrake = sb;
+      const v0 = sim.state.ias;
+      run(sim, controls, 8);
+      return { dv: v0 - sim.state.ias, sb: sim.state.speedbrake };
+    };
+    const off = decel('b737', 0);
+    const on = decel('b737', 1);
+    expect(on.sb).toBe(1);
+    expect(on.dv).toBeGreaterThan(off.dv * 1.2);
+    expect(decel('c172', 1).sb).toBe(0); // no speedbrake on the Cessna
+
+    const { sim, controls } = makeSim('c172', { flightAssist: false, spawn: airSpawn({ alt: 1500, speed: 100 * KT }) });
+    controls.lightsOn = false;
+    controls.trim = 1; // PageDown held: nose-up trim runs
+    const t0 = sim.state.trim;
+    run(sim, controls, 1);
+    expect(sim.state.lightsOn).toBe(false);
+    expect(sim.state.trim).toBeGreaterThan(t0 + 0.05);
+  });
+});

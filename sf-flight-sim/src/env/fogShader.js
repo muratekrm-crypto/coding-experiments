@@ -211,9 +211,10 @@ void envKarlC( vec3 cam, vec3 dir, float dist, float n, inout vec3 T, inout vec3
 		vec3 c = mix( uEnvKarlDim.rgb, uEnvKarlLit.rgb * relief, nearTop ) + lobe * mix( 0.25, 1.0, nearTop ) * relief;
 		// city light scattered up through the deck (strongest low down, a warm hint on the tops)
 		c += uEnvGlow.rgb * k.y * ( 0.3 + 0.7 * exp( -max( yEff, 0.0 ) * ( 1.0 / 170.0 ) ) );
+		// centroid weight: share of the light this segment removes, as seen from the camera
+		float w = T.g * ( 1.0 - ext );
 		L += T * c * ( 1.0 - ext );
 		T *= ext;
-		float w = tau * T.g;
 		tauSum += w;
 		tauT += w * ( ta + 0.5 * seg );
 	}

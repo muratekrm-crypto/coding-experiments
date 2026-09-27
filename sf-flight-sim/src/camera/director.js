@@ -42,11 +42,8 @@ export class ReplayDirector {
     if (crashT != null && !crashedAtStart) special.push({ type: 'crash', start: Math.max(t0, crashT - 4.5), end: t1 + 3, focus: crashT });
     for (const td of touchdowns) if (!crashT || td < crashT - 5) special.push({ type: 'low', start: Math.max(t0, td - 3.5), end: Math.min(end, td + 3), focus: td });
     special.sort((a, b) => a.start - b.start);
-    // fill the gaps with a rotating sequence (no distant vista shots in thick fog)
-    buffer.positionAt((t0 + t1) / 2, _a);
-    const foggy = visibility(rig, _a) < 2500;
-    this.maxStatic = Math.max(40, visibility(rig, _a) * 0.35);
-    const seq = foggy ? ['chase', 'flyby', 'orbit', 'chase', 'low', 'flyby'] : ['chase', 'flyby', 'tower', 'orbit', 'flyby', 'chase', 'low'];
+    // fill the gaps with a rotating sequence
+    const seq = ['chase', 'flyby', 'tower', 'orbit', 'flyby', 'chase', 'low'];
     let k = Math.floor(Math.random() * 3);
     let t = t0;
     const fill = (until) => {
@@ -70,10 +67,19 @@ export class ReplayDirector {
     // resolve static camera positions from the recorded path; a camera that cannot see the
     // aircraft (hill in between) is raised, and failing that the shot becomes a chase shot
     for (const s of shots) {
-      this._resolve(s, buffer, rig, R);
-      if (!s.pos) continue;
       const tf = s.focus ?? (s.start + s.end) / 2;
       buffer.positionAt(tf, _a);
+      // fog: keep cameras within ~30 % of the visibility at the aircraft; no distant vistas
+      const vis = visibility(rig, _a);
+      this.maxStatic = Math.max(25, vis * 0.3);
+      if (s.type === 'tower' && vis < 4000) s.type = 'orbit';
+      this._resolve(s, buffer, rig, R);
+      if (!s.pos) continue;
+      // the camera site itself may sit deeper in the fog: pull it in toward the aircraft
+      const vc = visibility(rig, s.pos);
+      const lim = Math.max(25, Math.min(vis, vc) * 0.3);
+      const d = s.pos.distanceTo(_a);
+      if (d > lim) s.pos.lerpVectors(_a, s.pos, lim / d);
       let ok = lineOfSight(rig, s.pos, _a);
       for (let k = 0; k < 3 && !ok; k++) {
         s.pos.y += R * 2 + 15;

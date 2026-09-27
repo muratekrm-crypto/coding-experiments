@@ -218,3 +218,46 @@ describe('camera rig', () => {
     expect(env.ctx.paused).toBe(true);
   });
 });
+
+describe('replay director', () => {
+  it('keeps replay cameras close and avoids distant vistas in thick fog', () => {
+    const env = makeCtx();
+    env.ctx.env = { visibilityAt: () => 300 };
+    const cam = createCameraRig(env.ctx);
+    for (let i = 0; i < 600; i++) {
+      stepAircraft(env, i / 30, 1 / 30);
+      env.buffer.record(env.state, 1 / 30);
+    }
+    expect(cam.startReplay()).toBe(true);
+    const shots = cam.director.shots;
+    expect(shots.length).toBeGreaterThan(2);
+    const p = new THREE.Vector3();
+    for (const s of shots) {
+      expect(s.type).not.toBe('tower');
+      if (!s.pos) continue;
+      env.buffer.positionAt(s.focus ?? (s.start + s.end) / 2, p);
+      expect(s.pos.distanceTo(p)).toBeLessThan(300 * 0.3 + 1);
+    }
+    cam.stopReplay();
+  });
+
+  it('plans a dedicated shot that holds on a crash', () => {
+    const env = makeCtx();
+    const cam = createCameraRig(env.ctx);
+    for (let i = 0; i < 300; i++) {
+      stepAircraft(env, i / 30, 1 / 30);
+      if (i === 250) {
+        env.state.crashed = true;
+        env.state.crashReason = 'Crashed into terrain';
+      }
+      env.buffer.record(env.state, 1 / 30);
+    }
+    expect(cam.startReplay()).toBe(true);
+    const crash = cam.director.shots.find((s) => s.type === 'crash');
+    expect(crash).toBeTruthy();
+    const tCrash = env.buffer.findFlagRise('crashed');
+    expect(crash.start).toBeLessThan(tCrash);
+    expect(crash.end).toBeGreaterThan(env.buffer.endTime);
+    cam.stopReplay();
+  });
+});

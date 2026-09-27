@@ -145,6 +145,26 @@ function paintLivery(atlas, R) {
     for (let z = 3.5; z <= 4.12; z += 0.02) top.push([z, c172TopAt(z) + 0.04]);
     for (let z = 4.12; z >= 3.5; z -= 0.02) top.push([z, c172TopAt(z) - 0.13 - 0.05 * Math.sin(((z - 3.5) / 0.62) * Math.PI)]);
     reg.poly(top, GLASS, GLASS_ORM);
+    // occupant silhouette behind the glass (pilot in the left seat; seen fainter from the right)
+    reg.paint((g) => {
+      const k = left ? 0.55 : 0.28;
+      const hx = reg.px(2.27);
+      const hy = reg.py(0.63);
+      const r = reg.pyLen(0.1);
+      g.fillStyle = `rgba(8,10,12,${k})`;
+      g.beginPath();
+      g.ellipse(hx, hy, r * 0.95, r * 1.12, 0, 0, Math.PI * 2);
+      g.fill();
+      g.beginPath();
+      g.ellipse(hx + reg.pxLen(0.06) * (left ? 1 : -1), reg.py(0.44), reg.pxLen(0.2), reg.pyLen(0.11), 0, 0, Math.PI * 2);
+      g.fill();
+      // headset band + ear cup
+      g.fillStyle = `rgba(40,40,44,${k})`;
+      g.beginPath();
+      g.ellipse(hx, hy + r * 0.1, r * 0.35, r * 0.45, 0, 0, Math.PI * 2);
+      g.fill();
+    });
+    for (const w of [C172_WINDOWS.door]) reg.poly(w, 'rgba(38,49,59,0.35)', null);
     // window frames (thin grey seal)
     for (const w of Object.values(C172_WINDOWS)) reg.line([...w, w[0]], 0.012, 'rgba(60,60,60,0.55)', [0.6, 0.5, 0]);
     // panel lines: cowl split, firewall joint, door, baggage door, tail cone frames

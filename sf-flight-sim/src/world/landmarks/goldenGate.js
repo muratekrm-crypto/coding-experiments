@@ -416,15 +416,14 @@ function fortPointArch(geo, n = 16) {
 // Traffic lanes
 // ------------------------------------------------------------------------------------------
 export function goldenGatePaths(geo) {
+  // carriageway centrelines (Overture), trimmed to the modelled deck, at road-surface height
   const mk = (list) =>
     Polyline.fromLatLon(list)
       .sample(25)
-      .map((q) => {
-        const loc = geo.frame.toLocal(q.x, q.z);
-        const s = Math.min(Math.max(loc.s, geo.sSouth), geo.sNorth);
-        return { x: q.x, y: geo.roadY(s) + 0.05, z: q.z };
-      });
-  return { lanes: [mk(G.northbound), mk(G.southbound)], speedKmh: 72 };
+      .map((q) => ({ q, s: geo.frame.toLocal(q.x, q.z).s }))
+      .filter(({ s }) => s >= geo.sSouth + 3 && s <= geo.sNorth - 3)
+      .map(({ q, s }) => ({ x: q.x, y: geo.roadY(s) + 0.02, z: q.z }));
+  return { lanes: [mk(G.northbound), mk(G.southbound)], speedKmh: 72, lanesPerDirection: 3 };
 }
 
 // ------------------------------------------------------------------------------------------
@@ -811,6 +810,34 @@ function* buildDeck(geo, paint, masonry, road, lat, ctx) {
         v0: 0,
         uFromS: true,
       });
+    }
+  }
+  yield;
+  // physical suicide-deterrent net (2024): stainless mesh ~6 m below the sidewalks, 6 m wide,
+  // on steel support arms every 15.24 m (suspended spans only)
+  lat.color(0x9ba1a4).glow(0.05).lattice(0.9, 6.1, 0.07, 1);
+  for (let i = 0; i < samples.length - 1; i++) {
+    const A = samples[i];
+    const B = samples[i + 1];
+    if (!suspended((A.s + B.s) / 2)) continue;
+    for (const side of [-1, 1]) {
+      const pts = [
+        [A, 14.6, 0],
+        [B, 14.6, 0],
+        [B, 20.7, 6.1],
+        [A, 20.7, 6.1],
+      ].map(([q, t, v]) => ({ p: at(q, side * t, -6.1 - v * 0.08), u: q.s + 10668, v }));
+      const ids = pts.map(({ p, u, v }) => lat.vert(p[0], p[1], p[2], 0, 1, 0, u, v));
+      if (side > 0) lat.quadIdx(ids[0], ids[3], ids[2], ids[1]);
+      else lat.quadIdx(ids[0], ids[1], ids[2], ids[3]);
+    }
+  }
+  paint.color(0x8d9396).glow(0.05);
+  for (let i = 0; i < samples.length; i += 4) {
+    const q = samples[i];
+    if (!suspended(q.s)) continue;
+    for (const side of [-1, 1]) {
+      paint.beam(at(q, side * 14.2, d.bottomChord + 0.2), at(q, side * 20.8, -6.1 - 0.5), 0.18, 0.25, [0, 1, 0]);
     }
   }
   yield;

@@ -6,9 +6,16 @@ Selection: motorway, trunk, primary, secondary, tertiary (+ their links) over WO
 living_street and unclassified inside San Francisco; SF service roads (no driveways / parking aisles)
 while the byte budget allows. Dropped: under construction, abandoned, indoor.
 
-Segments are split wherever Overture's linear-referenced flags change (is_bridge / is_tunnel / is_link
-and level_rules), then consecutive pieces with identical attributes are merged into long polylines and
-simplified (Douglas-Peucker, 1 m). Coordinates are local meters (tools/README.md projection).
+Segments are split wherever Overture's linear-referenced flags change (is_bridge / is_tunnel / is_link,
+level_rules and the one-way access rules), then consecutive pieces with identical attributes are merged
+into long polylines and simplified (Douglas-Peucker, 1 m). Coordinates are local meters
+(tools/README.md projection).
+
+One-way: Overture 2026-09 encodes directionality as access_restrictions rules
+{access_type: 'denied', when: {heading: 'backward'|'forward'}} (no mode, or a motor-vehicle mode, and
+no during/using/recognized/vehicle condition). Pieces that are one-way AGAINST their geometry are
+reversed, so every one-way polyline in the file runs along the traffic direction (oneway = 1); pieces
+are merged with a directed line merge so this is preserved.
 
 Binary format: see write_bin() / src/data/roads.js.
 Run:  python3 tools/data/roads.py
@@ -36,20 +43,49 @@ CLS = {'motorway': 0, 'trunk': 1, 'primary': 2, 'secondary': 3, 'tertiary': 4,
 CLS_NAMES = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'service']
 # estimated lanes on ONE polyline's carriageway (dual carriageways are two polylines in OSM/Overture)
 LANES = {0: 3, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 1}
-COLS = ['id', 'names', 'subtype', 'class', 'subclass', 'road_flags', 'level_rules', 'width_rules', 'routes', 'geometry']
+COLS = ['id', 'names', 'subtype', 'class', 'subclass', 'road_flags', 'level_rules', 'width_rules', 'routes',
+        'access_restrictions', 'geometry']
+CAR_MODES = {'motor_vehicle', 'vehicle', 'car', 'motorcar'}
 
 
 def _between(b):
     return (0.0, 1.0) if b is None else (float(b[0]), float(b[1]))
 
 
-def pieces(flags, levels, widths):
-    """Splits [0,1] at every flag/level change -> list of (t0, t1, bridge, tunnel, link, drop, level, width)."""
+def oneway_at(rules, tm):
+    """Car directionality at linear position tm: 0 two-way, 1 one-way along the geometry, 2 against it."""
+    fwd = bwd = False
+    for e in (rules or []):
+        w = e.get('when') or {}
+        h = w.get('heading')
+        if not h or e.get('access_type') != 'denied':
+            continue
+        a, b = _between(e.get('between'))
+        if not (a <= tm <= b):
+            continue
+        modes = set(w.get('mode') or [])
+        if modes and not (modes & CAR_MODES):
+            continue           # e.g. "no bicycles backwards" on a two-way street
+        if w.get('during') or w.get('using') or w.get('recognized') or w.get('vehicle'):
+            continue           # conditional (time windows, HOV, destination-only, vehicle size)
+        if h == 'backward':
+            bwd = True
+        elif h == 'forward':
+            fwd = True
+    return 1 if (bwd and not fwd) else 2 if (fwd and not bwd) else 0
+
+
+def pieces(flags, levels, widths, access=None):
+    """Splits [0,1] at every flag/level/one-way change ->
+    list of (t0, t1, bridge, tunnel, link, drop, level, width, oneway)."""
     cuts = {0.0, 1.0}
     for e in (flags or []):
         cuts.update(_between(e['between']))
     for e in (levels or []):
         cuts.update(_between(e['between']))
+    for e in (access or []):
+        if (e.get('when') or {}).get('heading'):
+            cuts.update(_between(e.get('between')))
     cuts = sorted(c for c in cuts if 0.0 <= c <= 1.0)
     out = []
     for t0, t1 in zip(cuts[:-1], cuts[1:]):
@@ -72,7 +108,7 @@ def pieces(flags, levels, widths):
             if a <= tm <= b and e['value']:
                 w = float(e['value'])
         drop = bool(f & {'is_under_construction', 'is_abandoned', 'is_indoor'})
-        out.append((t0, t1, 'is_bridge' in f, 'is_tunnel' in f, 'is_link' in f, drop, lv, w))
+        out.append((t0, t1, 'is_bridge' in f, 'is_tunnel' in f, 'is_link' in f, drop, lv, w, oneway_at(access, tm)))
     return out
 
 
@@ -100,7 +136,8 @@ def load():
     return dict(geom=g, cls=np.array(t.column('class').to_pylist(), dtype=object),
                 subclass=np.array(t.column('subclass').to_pylist(), dtype=object),
                 flags=t.column('road_flags').to_pylist(), levels=t.column('level_rules').to_pylist(),
-                widths=t.column('width_rules').to_pylist(), name=np.array(names, dtype=object))
+                widths=t.column('width_rules').to_pylist(), access=t.column('access_restrictions').to_pylist(),
+                name=np.array(names, dtype=object))
 
 
 def sf_polygon():
@@ -116,7 +153,7 @@ def build():
     shapely.prepare(sf)
     wb = WORLD_BOUNDS
     world = shapely.box(wb['minX'], wb['minZ'], wb['maxX'], wb['maxZ'])
-    rows = []  # (geom, cls, bridge, tunnel, link, level, lanes, name, priority)
+    rows = []  # (geom, cls, bridge, tunnel, link, level, lanes, name, priority, oneway)
     n = len(S['geom'])
     in_sf = shapely.intersects(sf, S['geom'])
     for i in range(n):
@@ -130,18 +167,22 @@ def build():
         geom = S['geom'][i]
         if geom is None or geom.is_empty:
             continue
-        for t0, t1, br, tu, lk, drop, lv, w in pieces(S['flags'][i], S['levels'][i], S['widths'][i]):
+        for t0, t1, br, tu, lk, drop, lv, w, ow in pieces(S['flags'][i], S['levels'][i], S['widths'][i],
+                                                          S['access'][i]):
             if drop:
                 continue
             part = geom if (t0 == 0.0 and t1 == 1.0) else shapely.ops.substring(geom, t0, t1, normalized=True)
             if part.is_empty or part.length < 0.5:
                 continue
+            if ow == 2:           # one-way against the geometry: store it along the traffic direction
+                part = shapely.reverse(part)
+                ow = 1
             link = lk or sc == 'link'
             lanes = LANES[code] if not link else 1
             if w and w > 2:
                 lanes = int(np.clip(round(w / 3.5), 1, 8))
             prio = 0 if code <= 4 else (1 if code == 5 else 2)
-            rows.append((part, code, br, tu, link, int(np.clip(lv, -8, 8)), lanes, S['name'][i], prio))
+            rows.append((part, code, br, tu, link, int(np.clip(lv, -8, 8)), lanes, S['name'][i], prio, ow))
     log(f'{len(rows)} uniform pieces')
     # merge pieces with identical attributes into long polylines
     groups = {}
@@ -149,12 +190,16 @@ def build():
         groups.setdefault(r[1:], []).append(r[0])
     lines = []
     for key, geoms in groups.items():
-        merged = shapely.line_merge(shapely.MultiLineString([np.asarray(g.coords) for g in geoms]))
+        oneway = bool(key[-1])
+        # one-way pieces only join head-to-tail (directed merge keeps the traffic direction)
+        merged = shapely.line_merge(shapely.MultiLineString([np.asarray(g.coords) for g in geoms]), directed=oneway)
         for p in getattr(merged, 'geoms', [merged]):
-            p = shapely.intersection(p, world)
-            for q in getattr(p, 'geoms', [p]):
+            clipped = p if world.contains(p) else shapely.intersection(p, world)
+            for q in getattr(clipped, 'geoms', [clipped]):
                 if q.geom_type != 'LineString' or q.length < 1.0:
                     continue
+                if oneway and q is not p and p.project(shapely.Point(q.coords[0])) > p.project(shapely.Point(q.coords[-1])):
+                    q = shapely.reverse(q)   # clipping may flip a line; keep the traffic direction
                 q = shapely.simplify(q, SIMPLIFY, preserve_topology=False)
                 lines.append((np.asarray(q.coords), key))
     log(f'{len(lines)} merged polylines, {sum(len(l[0]) for l in lines)} vertices')
@@ -191,7 +236,9 @@ def write_bin(path, lines):
        Payload (zlib), multi-byte arrays byte-plane shuffled:
          f32[4] bounds minX, maxX, minZ, maxZ
          u8[N]  class (0 motorway, 1 trunk, 2 primary, 3 secondary, 4 tertiary, 5 residential, 6 service)
-         u8[N]  flags: bit0 bridge, bit1 tunnel, bit2 link
+         u8[N]  flags: bit0 bridge, bit1 tunnel, bit2 link, bits3-4 oneway (0 two-way, 1 one-way in
+                polyline direction, 2 one-way against it; this pipeline only writes 0/1). Readers that
+                predate the one-way bits ignore them, so the layout and version stay 1.
          i8[N]  level (Overture level_rules: 1 = first overpass level, -1 = underground, 0 = ground)
          u8[N]  lanes (estimate, this polyline's carriageway)
          u16[N] vertex count
@@ -214,7 +261,8 @@ def write_bin(path, lines):
     allv = np.concatenate(q) * Q
     bounds = np.array([allv[:, 0].min(), allv[:, 0].max(), allv[:, 1].min(), allv[:, 1].max()], np.float32)
     cls = np.array([k[0] for _, k in lines], np.uint8)
-    flags = np.array([(1 if k[1] else 0) | (2 if k[2] else 0) | (4 if k[3] else 0) for _, k in lines], np.uint8)
+    flags = np.array([(1 if k[1] else 0) | (2 if k[2] else 0) | (4 if k[3] else 0) | ((k[8] & 3) << 3)
+                      for _, k in lines], np.uint8)
     level = np.array([k[4] for _, k in lines], np.int8)
     lanes = np.array([k[5] for _, k in lines], np.uint8)
     dict_names = sorted({k[6] for _, k in lines if k[6]})
@@ -272,6 +320,7 @@ def read_roads_bin(path):
         zs[s + 1:s + n] = fz[i] + np.cumsum(sz[k:k + n - 1])
         k += n - 1
     return dict(count=N, cls=cls, isBridge=(flags & 1) > 0, isTunnel=(flags & 2) > 0, isLink=(flags & 4) > 0,
+                oneway=(flags >> 3) & 3,
                 level=level, lanes=lanes, start=start.astype(np.uint32), length=length,
                 xs=(xs * Q).astype(np.float32), zs=(zs * Q).astype(np.float32),
                 names=[names[j] if j != 0xFFFFFFFF else '' for j in name], bounds=bounds)
@@ -298,9 +347,12 @@ def main():
         'kilometres': {k: round(v / 1000, 1) for k, v in lengths.items()},
         'bridges': int(sum(1 for _, k in lines if k[1])), 'tunnels': int(sum(1 for _, k in lines if k[2])),
         'links': int(sum(1 for _, k in lines if k[3])),
+        'oneway': int(sum(1 for _, k in lines if k[8])),
         'classCodes': {n: i for i, n in enumerate(CLS_NAMES)},
         'lanes': 'estimated lanes of this polyline carriageway (dual carriageways are two polylines); '
                  'from Overture width_rules when present (width / 3.5 m), else by class',
+        'onewayCodes': '0 two-way, 1 one-way along the polyline, 2 one-way against it (not written: one-way '
+                       'polylines are stored along the traffic direction)',
         'source': 'Overture Maps Foundation transportation theme release ' + __import__('common').OVERTURE_RELEASE +
                   ' (ODbL; (c) OpenStreetMap contributors)',
     }

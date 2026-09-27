@@ -101,10 +101,11 @@ startLoop(ctx, systems, {
     hudAcc = 0;
     const info = ctx.renderer.info.render;
     const s = ctx.city?.stats?.() ?? {};
+    const f = s.frame ?? { calls: 0, triangles: 0 };
     hud.textContent =
-      `view ${viewName}  t=${hour}h  quality ${ctx.settings.quality}  init ${initMs.toFixed(0)} ms\n` +
-      `calls ${info.calls}  tris ${(info.triangles / 1e3).toFixed(0)}k\n` +
-      JSON.stringify(s, null, 1).replace(/[{}"]/g, '').replace(/\n\s*\n/g, '\n');
+      `view ${viewName}  t=${hour}h  quality ${ctx.settings.quality}  city init ${initMs.toFixed(0)} ms\n` +
+      `frame: ${info.calls} calls, ${(info.triangles / 1e3).toFixed(0)}k tris — city ${f.calls} calls, ${(f.triangles / 1e3).toFixed(0)}k tris\n` +
+      JSON.stringify({ buildings: s.buildings, roads: s.roads, lights: s.lights, trees: s.trees }, null, 1).replace(/[{}"]/g, '').replace(/\n\s*\n/g, '\n');
   },
 });
 

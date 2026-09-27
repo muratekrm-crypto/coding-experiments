@@ -69,6 +69,17 @@ export async function init(ctx) {
       res.center = sph.center;
       res.radius ??= sph.radius;
     }
+    // solid meshes cast/receive the env's (aircraft-centred) sun shadows; see-through lattices
+    // and emissive details must not (their depth pass would ignore the lattice cut-outs)
+    for (const k of ['near', 'far', 'always']) {
+      res[k]?.traverse((o) => {
+        if (!o.isMesh) return;
+        const m = o.material;
+        const solid = m && !m.alphaToCoverage && !m.transparent && !m.isMeshBasicMaterial;
+        o.castShadow = solid;
+        o.receiveShadow = solid;
+      });
+    }
     const holder = new THREE.Group();
     holder.name = `landmark-${d.id}`;
     for (const k of ['near', 'far', 'always']) if (res[k]) holder.add(res[k]);

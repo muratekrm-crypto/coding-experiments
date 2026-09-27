@@ -627,13 +627,14 @@ export function createTrees(ctx, { landcover, buildings, roads, roadName }) {
       stats.genMs += performance.now() - t0;
       dirty = true;
     }
-    // evict far cells
-    if (cells.size > 4000) {
+    // evict far cells (bounded memory; ~R²π/CELL² ≈ 1000 cells are in range)
+    if (cells.size > 1600 && frame % 30 === 0) {
       for (const [k, c] of cells) {
         const dx = c.cx - cam.x;
         const dz = c.cz - cam.z;
-        if (dx * dx + dz * dz > (R + 1500) * (R + 1500)) cells.delete(k);
+        if (dx * dx + dz * dz > (R + 800) * (R + 800)) cells.delete(k);
       }
+      dirty = true;
     }
     stats.cells = cells.size;
     // rebuild instance buffers when the view changed enough

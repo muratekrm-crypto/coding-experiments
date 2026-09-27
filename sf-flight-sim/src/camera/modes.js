@@ -313,7 +313,12 @@ export class TowerMode {
     }
     const v = nearestVista(p.x, p.z, maxD);
     if (v) candidates.push({ ...v, y: rig.groundHeight(v.x, v.z) + v.agl, d: Math.hypot(v.x - p.x, v.z - p.z) });
-    let best = candidates.sort((a, b) => a.d - b.d).find((c) => lineOfSight(rig, _f.set(c.x, c.y, c.z), p)) ?? null;
+    // a site must see the aircraft: no terrain in between, and not deeper in fog than its range
+    const sees = (c) => {
+      _f.set(c.x, c.y, c.z);
+      return c.d < Math.min(vis, visibility(rig, _f)) * 0.75 && lineOfSight(rig, _f, p);
+    };
+    let best = candidates.sort((a, b) => a.d - b.d).find(sees) ?? null;
     if (!best) {
       // roadside spotter: off to the side of the track, ~500 m away, on the ground / shore
       const vel = rig.velocity;

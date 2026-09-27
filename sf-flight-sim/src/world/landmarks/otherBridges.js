@@ -422,13 +422,14 @@ export function otherBridgePaths(sm, rsr, dum) {
   const lane = (pl, yFn, off, step = 40) =>
     pl.sample(step).map((q) => ({ x: q.x - q.tz * off, y: yFn(q.S), z: q.z + q.tx * off }));
   return {
-    sanMateo: { lanes: [lane(sm.eb, sm.roadY, 0), lane(sm.wb, sm.roadY, 0).reverse()], speedKmh: 100 },
+    sanMateo: { lanes: [lane(sm.eb, sm.roadY, 0), lane(sm.wb, sm.roadY, 0).reverse()], speedKmh: 100, lanesPerDirection: 3 },
     richmond: {
       // upper deck westbound (toward Marin), lower deck eastbound
       lanes: [lane(rsr.path, rsr.lower, 0), lane(rsr.path, rsr.upper, 0).reverse()],
       speedKmh: 88,
+      lanesPerDirection: 2,
     },
-    dumbarton: { lanes: [lane(dum.path, dum.roadY, 5.4), lane(dum.path, dum.roadY, -5.4).reverse()], speedKmh: 88 },
+    dumbarton: { lanes: [lane(dum.path, dum.roadY, 5.4), lane(dum.path, dum.roadY, -5.4).reverse()], speedKmh: 88, lanesPerDirection: 3 },
   };
 }
 

@@ -203,9 +203,11 @@ if ( cityNW.y > 0.55 ) {
       float on0 = step( rF0, pOffice );
       float on1 = step( rF1, pOffice );
       float onF = step( rF, pOffice );
-      litCell = onF * step( rW, 0.88 ) + ( 1.0 - onF ) * step( rW, 0.05 ) * 0.35;
-      litFloor = mix( on1, on0, t0 ) * 0.86 + 0.02;
-      litAvg = pOffice * 0.86 + 0.02;
+      // lit floors are patchy: clusters of lit bays along the floor, not a uniform band
+      float cluster = cityH12( vec2( floor( ci / 5.0 ) * 1.3 + fi * 0.7, vSeed * 0.013 ) );
+      litCell = onF * step( rW, 0.25 + 0.7 * cluster ) + ( 1.0 - onF ) * step( rW, 0.05 ) * 0.35;
+      litFloor = mix( on1, on0, t0 ) * 0.6 + 0.02;
+      litAvg = pOffice * 0.6 + 0.02;
     } else {
       float p = min( pRes / 0.86, 1.0 );
       litCell = step( 0.14, rF ) * step( rW, p );
@@ -217,8 +219,8 @@ if ( cityNW.y > 0.55 ) {
     vec3 warm = vec3( 1.0, 0.64, 0.32 );
     vec3 cool = vec3( 0.74, 0.84, 1.0 );
     vec3 lc = mix( warm, cool, office ? step( 0.35, rC ) : step( 0.82, rC ) );
-    lc = mix( lc, office ? vec3( 0.86, 0.84, 0.78 ) : vec3( 1.0, 0.7, 0.42 ), aCell );
-    float inten = uLit.z * mix( 0.45 + 0.9 * rC, 0.85, aCell ) * ( office ? 1.0 : 0.75 );
+    lc = mix( lc, office ? vec3( 0.95, 0.86, 0.68 ) : vec3( 1.0, 0.7, 0.42 ), aCell );
+    float inten = uLit.z * mix( 0.45 + 0.9 * rC, 0.85, aCell ) * ( office ? 0.8 : 0.75 );
     if ( citySid == ${STYLE.GLASS} || citySid == ${STYLE.BANDED} ) {
       // interiors seen through curtain walls: bright ceiling strip, dimmer below
       float band = mix( 0.35 + 0.65 * ( 1.0 - smoothstep( 0.0, 0.45, fract( cFy ) - wr.z ) ), 0.55, aFloor );

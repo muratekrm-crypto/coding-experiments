@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { buildTerrain } from './build.js';
 import { createHeightfield } from './heightfield.js';
 import { landcoverFromPNG } from './landcover.js';
-import { unpredict, sampleGrid, pointInPolygon, computeNormalsRG8 } from './data.js';
+import { unpredict, sampleGrid, pointInPolygon, polygonBounds, computeNormalsRG8, decodeTerrain, SEAWALL_BLEND } from './data.js';
 import { FLATTEN_ZONES } from '../airports/flatten.js';
 import { latLonToLocal, WORLD_BOUNDS, HI_BOUNDS } from '../../core/geo.js';
 
@@ -140,6 +140,52 @@ describe('flatten zones', () => {
       expect(hf.isWater(x, z)).toBe(false);
     }
   });
+
+  it('over water the zone ends in a short seawall (no raised strip of imagery-water)', async () => {
+    const meta = JSON.parse(readFileSync(dataPath('terrain.json'), 'utf8'));
+    const raw = await decodeTerrain(readFileSync(dataPath('terrain.bin')), meta); // natural heights
+    const zone = FLATTEN_ZONES.find((z) => /SFO/i.test(z.name)) ?? FLATTEN_ZONES[0];
+    const hi = built.grids[0];
+    const rawHi = raw[0];
+    const distTo = (x, z) => {
+      let best = Infinity;
+      const p = zone.polygon;
+      for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+        const [ax, az] = p[j];
+        const [bx, bz] = p[i];
+        const dx = bx - ax;
+        const dz = bz - az;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        best = Math.min(best, Math.hypot(ax + dx * t - x, az + dz * t - z));
+      }
+      return best;
+    };
+    const zb = polygonBounds(zone.polygon);
+    let band = 0;
+    for (let j = 0; j < hi.nz; j++) {
+      for (let i = 0; i < hi.nx; i++) {
+        const k = j * hi.nx + i;
+        if (rawHi.h[k] > -0.5 || hi.h[k] <= 0.2) continue; // natural seabed that the bake raised above the sea
+        const x = hi.x0 + i * hi.dx;
+        const z = hi.z0 + j * hi.dx;
+        if (x < zb.minX - 500 || x > zb.maxX + 500 || z < zb.minZ - 500 || z > zb.maxZ + 500) continue;
+        if (pointInPolygon(zone.polygon, x, z)) continue;
+        band++;
+        // natural height <= -0.5 m: blend width <= seawall + 16 % of the land blend (smooth transition)
+        expect(distTo(x, z)).toBeLessThan(SEAWALL_BLEND + 0.16 * Math.max((zone.blend ?? 100) - SEAWALL_BLEND, 0) + 1);
+      }
+    }
+    expect(band).toBeGreaterThan(0);
+    // the zone mask marks the airfield
+    const zm = built.zoneMasks;
+    expect(zm.tiles.length).toBe(Math.min(FLATTEN_ZONES.length, 4));
+    const t = zm.tiles[FLATTEN_ZONES.indexOf(zone)];
+    const at28R = [1930, 862];
+    const u = Math.floor(((at28R[0] - t.minX) / (t.maxX - t.minX)) * t.uMax * zm.width);
+    const v = Math.floor((t.v0 + ((at28R[1] - t.minZ) / (t.maxZ - t.minZ)) * (t.v1 - t.v0)) * zm.height);
+    expect(zm.data[v * zm.width + u]).toBe(255);
+    expect(zm.data[t.v0 * zm.height * zm.width]).toBe(0); // tile corner: open bay / land far from the field
+  }, 60000);
 
   it('zones are dry land even with the height-only water test', () => {
     const sfo = at(37.6213, -122.379);

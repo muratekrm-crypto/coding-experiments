@@ -346,30 +346,30 @@ export async function init(ctx, { allowMock = false } = {}) {
       }
       return res;
     },
+    /** Summary for HUDs/tests: data sizes, streaming progress, init timings, this frame's cost. */
     stats() {
-      const v = buildings?.visibleStats() ?? { meshes: 0, triangles: 0 };
-      const rv = roads?.visibleStats() ?? { meshes: 0, triangles: 0 };
-      const tv = trees?.visibleStats() ?? { meshes: 0, triangles: 0 };
-      const lights = (streetLights?.points.visible ? 1 : 0) + (aviation.points.visible ? 1 : 0);
+      const v = buildings?.visibleStats() ?? { meshes: 0, triangles: 0, builtTriangles: 0 };
+      const f = ctx.city.frameStats();
       return {
-        visible: { calls: v.meshes + rv.meshes + tv.meshes + lights, triangles: v.triangles + rv.triangles + tv.triangles },
-        roads: roads ? { polylines: roads.stats.polylines, drawn: roads.stats.drawn, tiles: `${roads.stats.tilesBuilt}/${roads.stats.tilesTotal}`, visibleMeshes: rv.meshes, visibleTriangles: rv.triangles, mock: !!R?.mock } : null,
-        lights: streetLights ? { street: `${streetLights.count}/${streetLights.total}` } : null,
-        trees: trees ? { ...trees.stats, genMs: Math.round(trees.stats.genMs), visibleTriangles: tv.triangles } : null,
+        frame: f.total,
         buildings: buildings
           ? {
               count: buildings.stats.buildings,
               excluded: buildings.stats.excluded,
               jobs: `${buildings.jobsBuilt}/${buildings.stats.jobsTotal}`,
               builtTriangles: v.builtTriangles,
-              visibleMeshes: v.meshes,
-              visibleTriangles: v.triangles,
+              calls: f.buildings?.calls ?? 0,
+              triangles: f.buildings?.triangles ?? 0,
               workerMs: Math.round(buildings.stats.workerMs),
-              initMs: Math.round(buildings.stats.initMs),
               fallback: buildings.stats.fallback(),
               mock: !!B?.mock,
             }
           : null,
+        roads: roads
+          ? { polylines: roads.stats.polylines, drawn: roads.stats.drawn, tiles: `${roads.stats.tilesBuilt}/${roads.stats.tilesTotal}`, calls: f.roads?.calls ?? 0, triangles: f.roads?.triangles ?? 0, mock: !!R?.mock }
+          : null,
+        lights: streetLights ? { street: `${streetLights.count}/${streetLights.total}`, aviation: f.aviation?.points ?? 0, visible: streetLights.points.visible } : null,
+        trees: trees ? { ...trees.stats, genMs: Math.round(trees.stats.genMs), calls: f.trees?.calls ?? 0, triangles: f.trees?.triangles ?? 0 } : null,
         timings,
       };
     },

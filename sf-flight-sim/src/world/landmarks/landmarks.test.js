@@ -105,6 +105,7 @@ describe('ctx.landmarks contract', () => {
       const p = L.bridgePaths[key];
       expect(p, key).toBeTruthy();
       expect(p.speedKmh).toBeGreaterThan(30);
+      expect(Number.isInteger(p.lanesPerDirection) && p.lanesPerDirection >= 2).toBe(true);
       expect(p.lanes.length).toBeGreaterThanOrEqual(2);
       for (const lane of p.lanes) {
         expect(lane.length).toBeGreaterThan(5);

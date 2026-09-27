@@ -38,6 +38,8 @@ const VIEWS = {
   hiedge: [ll(37.6150, -122.4550, 450), ll(37.5600, -122.4200, 150)], // across the HI grid's south border (seam check)
   runway: [[1930 + 60, 5, 862 + 32], [1930 - 883, 4, 862 - 469]], // on SFO 28R, eye height, looking down the runway
   final: [ll(37.5793, -122.2757, 400), ll(37.6100, -122.3500, 0)], // 4 nm final 28R
+  eastbay: [ll(37.7900, -122.3300, 1800), ll(37.8200, -122.1500, 200)], // Oakland hills + ring beyond the map edge
+  south: [ll(37.5500, -122.3300, 2500), ll(37.3500, -122.1500, 0)], // down the Peninsula (map edge -> far ring)
   sfotop: [ll(37.6120, -122.3640, 700), ll(37.6150, -122.3630, 0)], // SFO 28L/28R east end from above
   sfoinfield: [ll(37.6100, -122.3600, 110), ll(37.6150, -122.3780, 0)], // SFO infield from 110 m
 };
