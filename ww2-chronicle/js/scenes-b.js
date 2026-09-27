@@ -2511,4 +2511,209 @@
     }
     g.globalAlpha = 1;
   }
+
+  /* the upper body of a commander standing in a turret hatch */
+  var HATCH = { panzer4: [-0.13, -0.47], tiger: [-0.1, -0.5], t34: [0.0, -0.405], sherman: [-0.05, -0.53], halftrack: [0.1, -0.4] };
+  function commander(g, x, y, len, kind, face, light, o) {
+    var hp = HATCH[kind] || HATCH.panzer4, hx2 = x + hp[0] * len * face, hy = y + hp[1] * len, h = len * 0.3;
+    g.save();
+    g.beginPath();
+    g.rect(hx2 - h, hy - h * 1.6, h * 2, h * 1.6 + 1);
+    g.clip();
+    fig(g, hx2, hy + h * 0.5, h, { nation: o.nation, dress: 'tanker', pose: o.pose || 'stand', talk: !!o.talk, face: face,
+      light: light, t: o.t, seed: 5, gun: 'none' });
+    g.restore();
+  }
+
+  /* ================================================================== *
+   *  TANKS — armour: Blitzkrieg, Kursk, the Ardennes, the rasputitsa    *
+   *  params: n, kind panzer·tiger·t34·sherman·mixed, snow, mud, dust,   *
+   *          night, dir, wrecks, infantry                               *
+   * ================================================================== */
+  var KIND = { panzer: 'panzer4', panzer4: 'panzer4', tiger: 'tiger', t34: 't34', sherman: 'sherman' };
+  var KIND_NAT = { panzer4: 'de', tiger: 'de', t34: 'su', sherman: 'us' };
+  SC.tanks = function (g, t, p, env) {
+    p = p || {};
+    var L = lightOf(env, SC.tanks.mood(p)), night = L.night, tq = env.tq, time = env.time;
+    var n = nOf(p.n, 3, 1, 7), dir = dirOf(p.dir, 1), mixed = str(p.kind) === 'mixed';
+    var kind = KIND[str(p.kind)] || 'panzer4';
+    var snow = bool(p.snow) || L.mood === 'snow', mud = bool(p.mud) && !snow, dust = bool(p.dust) && !snow && !mud;
+    var nW = countOf(p.wrecks, 2, 5), nI = countOf(p.infantry, 6, 14);
+    var hor = 392, f = 900, hc = 1.3, cm = cam(hor, f, hc), i, x, y, len, k;
+    var sunX = dir > 0 ? 250 : 1030, sunY = night ? 90 : hor - 64;
+    var keyC = night ? (nW ? L.key : L.moon) : L.key, rimC = mix(keyC, '#ffffff', 0.35);
+    var groundM = snow ? C('#d7e1ea') : (mud ? C('#4a3a2c') : C(dust ? '#a88c5c' : '#8a7a44'));
+    var bg = plane(g, env, 'k.bg', function (x) {
+      paintSky(x, L, hor, { stars: night ? 150 : 0, seed: 29 });
+      if (night) {
+        moonDisc(x, dir > 0 ? 1060 : 220, 76, 12, L, { phase: 0.35 });
+        if (nW) { glow(x, W / 2, hor, 900, '#ff6a2a', 0.35); hazeBand(x, hor - 120, hor, '#c2461a', 0, 0.35); }
+      } else if (!snow && L.mood !== 'day') {
+        glow(x, sunX, hor - 20, 900, L.key, 0.5);
+        sunDisc(x, sunX, sunY, 22, L, { halo: 14, haloA: 0.55 });
+      } else {
+        glow(x, sunX, hor - 90, 700, L.key, 0.3);
+      }
+      var cBody = night ? mix(L.zen, L.shade, 0.3) : mix(L.sky[1] || L.zen, L.zen, 0.45);
+      cumulusBank(x, { seed: 7, n: 5, x0: X0, x1: X0 + FW, y: hor - 190, w: 420, h: 110, lx: dir > 0 ? -0.8 : 0.8, ly: 0.3,
+        body: cBody, base: mix(cBody, L.hor, 0.35), lit: night ? mix(L.moon, cBody, 0.5) : mix(L.key, L.hor, 0.3), rim: night ? L.moon : mix(L.key, '#ffffff', 0.4), a: 0.92 });
+      cumulusBank(x, { seed: 9, n: 7, x0: X0, x1: X0 + FW, y: hor - 70, w: 260, h: 56, lx: dir > 0 ? -0.8 : 0.8, ly: 0.25,
+        body: mix(cBody, L.hor, 0.45), base: mix(cBody, L.hor, 0.65), lit: night ? mix(L.moon, L.hor, 0.5) : mix(L.key, L.hor, 0.2), rim: rimC, a: 0.85 });
+      wisps(x, L, { seed: 12, n: 8, y0: 20, y1: hor - 220, w: 500, h: 5, sunX: sunX, body: mix(L.zen, L.hor, 0.3), lit: night ? L.moon : L.key, a: 0.5 });
+      hazeBand(x, hor - 70, hor + 2, L.haze, 0, 0.55);
+      /* the far steppe, a tree line and a village */
+      var rp = ridge(41, hor + 2, 10, 0.0035, 3, 0, 8);
+      x.fillStyle = css(hazeC(L, darkC(L, groundM, 1.2), 0.55));
+      silhouette(x, rp, hor + 60); x.fill();
+      treeLine(x, L, { seed: 44, y: hor + 3, h: snow ? 18 : 14, sunLeft: sunX < W / 2, dark: hazeC(L, darkC(L, '#2c3a2a', 1.2), 0.62),
+        top: hazeC(L, darkC(L, '#3a4a30', 1.3), 0.62), snow: snow ? hazeC(L, '#e8eef2', 0.3) : null, rim: null });
+      var gg = x.createLinearGradient(0, hor, 0, H + MY);
+      gg.addColorStop(0, css(hazeC(L, litC(L, groundM, 0.9), 0.35)));
+      gg.addColorStop(0.35, css(mix(litC(L, groundM, 0.75), darkC(L, groundM, 1.2), 0.35)));
+      gg.addColorStop(1, css(darkC(L, groundM, 1.25)));
+      x.fillStyle = gg;
+      x.fillRect(X0, hor + 5, FW, H + MY - hor);
+      x.save(); x.translate(sunX, hor + 6); x.scale(1, 0.12);
+      glow(x, 0, 0, 900, night ? L.moon : L.key, mud ? 0.6 : 0.35);
+      x.restore();
+      /* tracks crossing the field */
+      x.strokeStyle = css(snow ? '#8ea3b9' : darkC(L, groundM, 1.4), 0.4);
+      x.lineWidth = 2;
+      for (i = 0; i < 4; i++) {
+        var za = 12 + i * 5;
+        x.beginPath(); x.moveTo(X0, cm.y(za)); x.bezierCurveTo(400, cm.y(za + 4), 800, cm.y(za + 10), X0 + FW, cm.y(za + 18)); x.stroke();
+      }
+      if (mud) {
+        /* water standing in the ruts mirrors the sky */
+        var r5 = rng(51);
+        for (i = 0; i < 26; i++) {
+          var zz = 10 + Math.pow(r5(), 1.4) * 70, wx = X0 + r5() * FW, ww = (60 + r5() * 220) * 20 / zz;
+          x.fillStyle = css(mix(L.hor, L.key, 0.25), 0.55 + r5() * 0.3);
+          x.beginPath(); x.ellipse(wx, cm.y(zz), ww, Math.max(1, 5 * 12 / zz), 0, 0, Math.PI * 2); x.fill();
+          x.fillStyle = css(darkC(L, groundM, 1.5), 0.6);
+          x.beginPath(); x.ellipse(wx, cm.y(zz) - 1.5 * 12 / zz, ww * 1.05, Math.max(0.8, 1.6 * 12 / zz), 0, Math.PI, 0); x.fill();
+        }
+      }
+      if (snow) { snowMounds(x, L, { seed: 52, n: 20, y0: hor + 10, y1: H + 30, sunX: sunX, lit: '#ffffff', shade: darkC(L, groundM, 1.4), rim: rimC }); }
+    });
+    var fg = plane(g, env, 'k.fg', function (x) {
+      /* the foreground: wheat, snow bank or a lip of churned mud */
+      var r6 = rng(61), fc = darkC(L, groundM, 1.1), q;
+      if (snow) {
+        x.fillStyle = css(mix(litC(L, groundM, 0.8), darkC(L, groundM, 1.4), 0.45));
+        x.beginPath(); x.moveTo(X0, 520); x.bezierCurveTo(300, 498, 700, 530, X0 + FW, 506); x.lineTo(X0 + FW, H + MY); x.lineTo(X0, H + MY); x.closePath(); x.fill();
+        x.strokeStyle = css(rimC, 0.8); x.lineWidth = 1.6;
+        x.beginPath(); x.moveTo(X0, 520); x.bezierCurveTo(300, 498, 700, 530, X0 + FW, 506); x.stroke();
+      } else if (mud) {
+        x.fillStyle = css(mix(fc, L.shade, 0.4));
+        x.beginPath(); x.moveTo(X0, 512); for (q = X0; q <= X0 + FW; q += 18) { x.lineTo(q, 506 + Math.sin(q * 0.05) * 8 + r6() * 6); } x.lineTo(X0 + FW, H + MY); x.lineTo(X0, H + MY); x.closePath(); x.fill();
+      } else {
+        /* standing grain, heavy ears, rim-lit against the light */
+        var stalkD = night ? L.shade : darkC(L, dust ? '#8a6a3a' : '#7a6a2a', 1.3), stalkL = night ? L.moon : rimC;
+        for (q = 0; q < 190; q++) {
+          var sx = X0 + r6() * FW, sy = 500 + r6() * 70, sh2 = 40 + r6() * 70, lean = (r6() - 0.5) * 0.3;
+          x.strokeStyle = css(stalkD); x.lineWidth = 1.3;
+          x.beginPath(); x.moveTo(sx, sy); x.quadraticCurveTo(sx + lean * sh2 * 0.5, sy - sh2 * 0.6, sx + lean * sh2, sy - sh2); x.stroke();
+          x.fillStyle = css(stalkD);
+          x.beginPath(); x.ellipse(sx + lean * sh2 + lean * 6, sy - sh2 - 7, 2.6, 8, lean, 0, Math.PI * 2); x.fill();
+          if (r6() < 0.7) {
+            x.strokeStyle = css(stalkL, 0.75); x.lineWidth = 0.9;
+            x.beginPath(); x.ellipse(sx + lean * sh2 + lean * 6, sy - sh2 - 7, 2.6, 8, lean, dir > 0 ? Math.PI * 0.6 : -Math.PI * 0.4, dir > 0 ? Math.PI * 1.4 : Math.PI * 0.4); x.stroke();
+          }
+        }
+        x.fillStyle = css(mix(stalkD, L.shade, 0.3));
+        x.fillRect(X0, 540, FW, 80);
+      }
+    });
+    var pan = (t - 0.5) * 34 * dir;
+    blit(g, bg, pan * 0.25, 0);
+    var LL = libLight(env, L, 'k', { x: sunX < W / 2 ? -0.9 : 0.9, y: -0.3, key: keyC, rim: rimC, back: night ? L.moon : mix(L.amb, L.rim, 0.5),
+      bk: 0.35, k: (snow || L.mood === 'day') ? 0.45 : 0.16, amb: L.amb, dark: L.shade });
+    var smokeSpr = billowSprite(g, env, 'k.smk', night ? mix(L.shade, '#1a1418', 0.5) : mix(L.shade, '#2a2228', 0.5),
+      night ? '#ff8a3d' : mix(L.key, '#ffb070', 0.3), sunX < W / 2 ? -0.7 : 0.7, 0.5, 0.9);
+    var dustSpr = puffSprite(g, env, 'k.dust', snow ? mix(L.hor, '#ffffff', 0.4) : mix(litC(L, groundM, 0.9), L.haze, 0.4),
+      snow ? '#ffffff' : rimC, sunX < W / 2);
+    g.save();
+    g.translate(pan * 0.5, 0);
+    /* burning wrecks far off, their smoke leaning downwind */
+    for (i = 0; i < nW; i++) {
+      var zw = 55 + i * 23 + hash(i * 3.1) * 12, xw = cm.x(-30 + i * 22 + hash(i) * 10, zw) , yw = cm.y(zw), lw = 6.2 * f / zw;
+      smokeColumn(g, smokeSpr, xw, yw - lw * 0.3, 300 + hash(i * 5) * 120, 26 + lw * 0.12, tq, { n: 16, wind: 0.35 * dir, seed: 20 + i, a: 0.85, rise: 0.06 });
+      veh(g, xw, yw, lw, { kind: mixed ? (i % 2 ? 'tiger' : 't34') : kind, face: i % 2 ? 1 : -1, light: hazedL(env, LL, 'k', 0.45), t: 0, wreck: true, snow: snow });
+      fxFire(g, xw + lw * 0.05, yw - lw * 0.3, lw * 0.5, lw * 0.5, { t: tq, i: 0.9, seed: 7 + i });
+    }
+    /* the armour */
+    var list = [];
+    if (mixed) {
+      for (i = 0; i < n; i++) {
+        var side = i % 2 === 0 ? 1 : -1, rank = Math.floor(i / 2);
+        var z = 17 + rank * 11 + (side < 0 ? 4 : 0);
+        list.push({ z: z, X: side > 0 ? 3.2 + rank * 3 : -4 - rank * 3, face: side > 0 ? -1 : 1, kind: side > 0 ? 't34' : (rank % 2 ? 'panzer4' : 'tiger'), i: i });
+      }
+    } else {
+      for (i = 0; i < n; i++) {
+        list.push({ z: 17 + i * 9 + hash(i * 7.1) * 3, X: dir * (2.5 - i * 5.5) + (hash(i * 4.3) - 0.5) * 1.5, face: dir, kind: kind, i: i });
+      }
+    }
+    list.sort(function (a, b) { return b.z - a.z; });
+    for (k = 0; k < list.length; k++) {
+      var tk = list[k], mv = mixed ? 0.6 : 1.4;
+      len = 6.2 * f / tk.z;
+      x = cm.x(tk.X, tk.z) + tk.face * tq * mv * f / tk.z * 0.9;
+      y = cm.y(tk.z);
+      var Lt = tk.z > 30 ? hazedL(env, LL, 'k', clamp((tk.z - 30) / 60, 0, 0.5)) : LL;
+      var fire = mixed ? salvo(tq, 2.6, 0.13 + tk.i * 0.37) : (night ? salvo(tq, 3.1, 0.2 + tk.i * 0.41) : 0);
+      trail(g, dustSpr, x - tk.face * len * 0.46, y - len * 0.05, len / 170, tk.face, tq + tk.i * 0.29, 9, 170, 30,
+        snow ? 0.5 : (dust ? 0.75 : (mud ? 0.35 : 0.5)), 30 + tk.i);
+      veh(g, x, y, len, { kind: tk.kind, face: tk.face, light: Lt, t: tq, move: true, snow: snow, fire: fire, gun: mixed ? 2 : 0,
+        riders: tk.kind === 't34' && nI && !mixed && tk.i > 0 ? 'su' : undefined, col: snow && tk.kind !== 'tiger' ? '#aeb4ac' : undefined });
+      fx('shadow', [g, x, y + 2, len * 1.05, 0.4]);
+      if (fire > 0) {
+        g.save(); g.globalCompositeOperation = 'lighter';
+        glow(g, x + tk.face * len * 0.9, y - len * 0.42, len * 0.9, '#ffb25a', 0.5 * fire);
+        g.restore();
+      }
+      if (tk.i === 0) {
+        commander(g, x, y, len, tk.kind, tk.face, Lt, { nation: KIND_NAT[tk.kind] || 'de', t: tq,
+          pose: env.speaking ? 'point' : 'binoc', talk: !!env.speaking });
+      }
+    }
+    /* armour-piercing tracer and shell bursts in a clash */
+    if (mixed) {
+      for (i = 0; i < 3; i++) {
+        var ph2 = fract(tq * 0.7 + i * 0.37);
+        if (ph2 < 0.25) {
+          var ax = 420 + i * 60, bx2 = 860 - i * 40, ay = hor - 20 - i * 6;
+          fx('tracers', [g, ax, ay, bx2, ay + 4, { t: tq, n: 2, col: '#ffe08a', speed: 1.5, w: 2 }]);
+        }
+        var ex = fract(tq * 0.45 + i * 0.29);
+        if (ex < 0.5) { fx('explosion', [g, 300 + i * 330 + hash(i) * 80, hor + 18 + i * 10, 26 + i * 6, { age: ex * 2, seed: i + Math.floor(tq * 0.45 + i * 0.29) }]); }
+      }
+    }
+    /* infantry: running with the tanks, rifles at the port */
+    var nat = mixed ? 'su' : (KIND_NAT[kind] || 'de');
+    for (i = 0; i < (mixed ? Math.min(nI, 5) : nI); i++) {
+      var zi = 11 + (i % 4) * 2.2 + hash(i * 2.7) * 2, xi = dir * (-3.5 - i * 2.4) + (hash(i * 5.9) - 0.5) * 2;
+      var fx0 = cm.x(xi, zi) + dir * tq * 3.2 * f / zi * 0.9;
+      fig(g, fx0, cm.y(zi), 1.8 * f / zi, { nation: nat, pose: 'run', carry: 'port', face: mixed ? -1 : dir, light: LL, t: tq,
+        phase: hash(i * 1.9), seed: 40 + i, dress: snow ? 'winter' : 'field' });
+    }
+    g.restore();
+    blit(g, fg, pan * 1.2, 0);
+    if (snow) { drift(g, env, { n: 260, wx: -60 * dir, wy: 60, seed: 11, size: 2.2, sway: 5, col: css('#ffffff', 0.85) }); }
+    if (dust) {
+      g.fillStyle = css(mix(L.haze, L.key, 0.2), 0.12);
+      g.fillRect(X0, Y0, FW, FH);
+      drift(g, env, { n: 180, wx: 160 * dir, wy: -8, seed: 13, size: 1.6, sway: 3, col: css(mix(L.key, '#e8c898', 0.5), 0.35) });
+    }
+    if (mud) { fx('rain', [g, { t: tq, n: env.quality < 0.6 ? 110 : 220, ang: 10, len: 20, col: '#cfd8dc', a: 0.25, seed: 4 }]); }
+  };
+  SC.tanks.mood = function (p) {
+    p = p || {};
+    if (bool(p.night)) { return 'night'; }
+    if (bool(p.snow)) { return 'snow'; }
+    if (bool(p.mud)) { return 'day'; }
+    if (bool(p.dust)) { return 'dusk'; }
+    return 'dawn';
+  };
 })();

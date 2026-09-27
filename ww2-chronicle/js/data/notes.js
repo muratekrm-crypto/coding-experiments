@@ -87,8 +87,8 @@
     "1939-12": [{
       who: "s",
       x: {
-        en: "The Erzincan earthquake of 26–27 December 1939 killed more than 32,000 people and opened a series of great shocks along one line across northern Anatolia. Şengör’s teacher İhsan Ketin went into the field to map its ground ruptures. The 2005 review of the North Anatolian Fault that Şengör led traces the modern understanding of the fault back to this wartime sequence.",
-        tr: "26–27 Aralık 1939 Erzincan depremi 32.000’den fazla insanın ölümüne yol açtı ve Kuzey Anadolu boyunca aynı hat üzerinde bir dizi büyük sarsıntıyı başlattı. Şengör’ün hocası İhsan Ketin, depremin yüzey kırıklarını haritalamak için araziye çıktı. Şengör’ün ilk yazarı olduğu 2005 tarihli Kuzey Anadolu Fayı derlemesi, fayın bugünkü anlaşılışının kökenini savaş yıllarının bu deprem dizisinde bulur."
+        en: "The Erzincan earthquake of 26–27 December 1939 killed more than 32,000 people. It was the first of the great shocks that struck one line across northern Anatolia during the war years, and Şengör’s teacher İhsan Ketin went into the field to map its ground ruptures. The 2005 review of the North Anatolian Fault that Şengör led traces the modern understanding of the fault back to this wartime sequence.",
+        tr: "26–27 Aralık 1939 Erzincan depremi 32.000’den fazla insanın ölümüne yol açtı. Savaş yıllarında Kuzey Anadolu’da aynı hat üzerinde art arda gelen büyük sarsıntıların ilkiydi; Şengör’ün hocası İhsan Ketin, depremin yüzey kırıklarını haritalamak için araziye çıktı. Şengör’ün ilk yazarı olduğu 2005 tarihli Kuzey Anadolu Fayı derlemesi, fayın bugünkü anlaşılışının kökenini savaş yıllarının bu deprem dizisinde bulur."
       },
       src: S_J
     }],
@@ -114,8 +114,8 @@
     "1941-06": [{
       who: "o",
       x: {
-        en: "Ortaylı retold how the news reached Ankara. When word of the German attack on the Soviet Union arrived early on the morning of 22 June 1941, İnönü reportedly laughed aloud and then danced a zeybek, an Aegean folk dance, because Türkiye’s anxious wait was over. The blow, Ortaylı noted, fell from Brest-Litovsk on an unprepared Soviet Union.",
-        tr: "Ortaylı, haberin Ankara’ya nasıl ulaştığını anlattı. Alman ordularının Sovyetler Birliği’ne saldırdığı haber 22 Haziran 1941 sabahı erkenden geldiğinde İnönü önce kahkahalarla gülmüş, ardından zeybek oynamıştı; çünkü Türkiye’nin kaygılı bekleyişi sona ermişti. Ortaylı’nın belirttiği gibi darbe, Brest-Litovsk’tan hazırlıksız bir Sovyetler Birliği’ne indirilmişti."
+        en: "Ortaylı retold how the news reached Ankara. When word of the German attack on the Soviet Union arrived early on the morning of 22 June 1941, İnönü reportedly laughed aloud and then danced a zeybek, an Aegean folk dance, because Türkiye’s anxious wait was over. The war in the East, Ortaylı noted, began with a German onslaught at Brest-Litovsk against an unprepared Soviet Union.",
+        tr: "Ortaylı, haberin Ankara’ya nasıl ulaştığını anlattı. Alman ordularının Sovyetler Birliği’ne saldırdığı haberi 22 Haziran 1941 sabahı erkenden geldiğinde İnönü önce kahkahalarla gülmüş, ardından zeybek oynamıştı; çünkü Türkiye’nin kaygılı bekleyişi sona ermişti. Ortaylı’nın belirttiği gibi Doğu’daki savaş, Brest-Litovsk’ta hazırlıksız bir Sovyetler Birliği’ne yönelen Alman saldırısıyla başlamıştı."
       },
       src: S_C
     }],
@@ -177,8 +177,8 @@
     "1943-11": [{
       who: "o",
       x: {
-        en: "At Tehran this month, Ortaylı noted, the Big Three fixed May 1944 for the landing in France. It was a second front planned since 1942 and pressed for above all by Stalin, whose armies had just won at Stalingrad.",
-        tr: "Ortaylı’nın hatırlattığı gibi Üç Büyükler bu ay Tahran’da, Fransa’ya yapılacak çıkarma için Mayıs 1944’ü kararlaştırdı. Bu, 1942’den beri planlanan ve en çok, orduları Stalingrad’ı yeni kazanmış olan Stalin’in istediği ikinci cepheydi."
+        en: "At Tehran this month, Ortaylı noted, the Big Three fixed May 1944 for the landing in France. It was a second front planned since 1942 and pressed for above all by Stalin, who came to Tehran as the victor of Stalingrad.",
+        tr: "Ortaylı’nın hatırlattığı gibi Üç Büyükler bu ay Tahran’da, Fransa’ya yapılacak çıkarma için Mayıs 1944’ü kararlaştırdı. Bu, 1942’den beri planlanan ve en çok, Tahran’a Stalingrad’ın galibi olarak gelen Stalin’in istediği ikinci cepheydi."
       },
       src: S_E
     }],
@@ -186,7 +186,7 @@
     "1944-02": [{
       who: "s",
       x: {
-        en: "The earthquake that struck Bolu and Gerede on 1 February 1944 was the westernmost of the great wartime shocks on the same fault. From the ruptures of 1939–1944, Şengör’s teacher İhsan Ketin concluded in 1948 that northern Anatolia is cut by one great strike-slip fault, whose two sides slide past each other horizontally, carrying Anatolia westward. In the review of the fault that Şengör led in 2005, that insight stands at the start of modern research on the North Anatolian Fault.",
+        en: "The earthquake that struck Bolu and Gerede on 1 February 1944 was the westernmost of the great wartime shocks on the same fault. From the ruptures of 1939–1944, Şengör’s teacher İhsan Ketin concluded in 1948 that northern Anatolia is cut by one great strike-slip fault, whose two sides slide past each other horizontally, with Anatolia moving westward along it. In the review of the fault that Şengör led in 2005, that insight stands at the start of modern research on the North Anatolian Fault.",
         tr: "1 Şubat 1944’te Bolu ve Gerede’yi sarsan deprem, aynı fay üzerindeki büyük savaş yılları depremlerinin en batıdakiydi. Şengör’ün hocası İhsan Ketin, 1939–1944 kırıklarından yola çıkarak 1948’de Kuzey Anadolu’nun, iki yakası birbirine göre yatay kayan tek bir büyük doğrultu atımlı fayla kesildiği ve Anadolu’nun bu fay boyunca batıya taşındığı sonucuna vardı. Şengör’ün ilk yazarı olduğu 2005 tarihli derlemede bu kavrayış, Kuzey Anadolu Fayı üzerine modern araştırmaların başlangıcında yer alır."
       },
       src: S_J
