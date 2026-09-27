@@ -122,7 +122,7 @@ export function bakeMarineMask(engine, size = 512) {
       // deeper offshore (inversion rises away from the cold upwelling coast)
       const off = Math.min(1, Math.max(0, (-sd[k] - 1200) / 11000));
       const zj = Math.floor(k / n);
-      top[k] = 212 + off * 190 + (fbm(i * 0.03, zj * 0.03) - 0.5) * 30;
+      top[k] = 188 + off * 200 + (fbm(i * 0.03, zj * 0.03) - 0.5) * 30;
       src[k] = 1;
       heap.push(top[k], k);
     }

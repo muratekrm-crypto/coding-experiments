@@ -75,7 +75,9 @@ class CameraRig {
     if (leavingFree) { this.engine.input.flightEnabled = this._savedFlightEnabled; }
     this.mode = mode;
     if (instant) this._instant = true;
-    this.engine.camera.near = mode === 'cockpit' ? 0.25 : 1.0;
+    // Cockpit surfaces sit ~0.3-0.8 m from the eye: a 5 cm near plane avoids clipping the
+    // door frames/glareshield (log depth keeps precision to the horizon).
+    this.engine.camera.near = mode === 'cockpit' ? 0.05 : 1.0;
     this.engine.camera.fov = 60;
     this.engine.camera.updateProjectionMatrix();
     this.engine.events.emit('camera-mode', { mode });

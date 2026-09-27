@@ -64,12 +64,48 @@ node tools/shot.mjs --url "/?autostart=1&test=1&only=terrain,water,city&time=15&
 The steps call `await engine.city.whenIdle()` before each shot and return `getStats()`.
 
 ## Performance (measured)
-See the table at the end (updated with the final numbers).
+Builders (Node, one thread, CPU shared with other agents — browser workers are similar):
+| job | output | time |
+|---|---|---|
+| chunk LOD0, downtown (1 496 bldgs) | 151 k verts / 79 k tris | 107–230 ms |
+| chunk LOD0, Sunset (2 558 bldgs) | 106 k / 58 k | 84–147 ms |
+| chunk LOD1 | 19–43 k verts / 24–36 k tris | 12–45 ms |
+| tile LOD2 (4 km, 25.7 k bldgs) / LOD3 | 211 k / 265 k tris · 2.6 k verts | 214–336 ms · 14–31 ms |
+| roads, chunk (main classes) / tile (majors) | 7–11 k tris / 9.5 k tris | 45–126 ms / 13–33 ms |
+| skyline (639 bldgs ≥ 48 m) · street lamps | 103 k verts · 259 674 lamps | 53–70 ms · 132 ms |
+| collider grid · query | 125 m cells | 124 ms · ≈1 µs at 30 m AGL, 0.1 µs at 800 m |
+
+Browser (headless SwiftShader, 960×540, quality high; `getStats().visible` = frustum-culled):
+| view | draw calls | visible tris | resident tris | geometry |
+|---|---|---|---|---|
+| FiDi 330 m | 62 | 0.85 M | 3.3 M | 143 MB |
+| Mission 175 m | 103 | 1.18 M | 4.2 M | 200 MB |
+| SoMa/Mission 650 m (before road split) | 122 | 2.4 M | 5.0 M | 206 MB |
+| Twin Peaks → downtown (before road split) | 147 | 2.0 M | 4.9 M | 201 MB |
+| Golden Gate Park 175 m | 55 | 0.90 M | 5.0 M | 201 MB |
+| whole city 3000 m | 77 | 1.37 M | 2.0 M | 172 MB |
+| full app, SFO 01R spawn | 97 | 0.61 M | 2.3 M | 70 MB |
+Prebuild around the spawn during loading: 3.0–3.7 s (2 workers). `update()` main-thread cost:
+0.76 ms in the full app under SwiftShader (the city itself does no per-frame allocation; geometry
+work is in workers; ≤ 3 meshes / 8 MB of uploads per frame). Estimated M1 cost ≈ 2.5–4 ms at
+~1–1.4 M visible triangles; knobs: `cityRadius` (chunk split at 0.75×), `cityFarRadius`, quality.
+
+Screenshots (`shots/D/`): `fidi_day2.png`, `fidi_night.png`, `soma_day.png`, `sunset_day.png`,
+`twinpeaks_day.png`, `marina_day.png`, `mission150_day.png`, `ggpark150.png`, `pier39_day.png`,
+`city3000_day.png`, `city3000_night.png`, `sfo_to_city.png`, `full_default.png` (all modules).
 
 ## Known issues / notes
-* Landmark buildings (Salesforce, Transamerica, ...) are drawn from data until agent E registers
-  building exclusions for them; exclusions are read once at create() (landmarks init first).
-* Building walls/roofs use the data colours; wall colours are rarely tagged → palettes per style.
+* Exclusions are read once at `create()` (landmarks/airport init first; full app: 156 buildings
+  excluded). In `only=terrain,water,city` runs landmark buildings (Salesforce, Transamerica, the
+  Golden Gate tower footprints) come from the data. Bridge-flagged roads within 70 m of the
+  `landmarks.bridges.*.deck` polylines are skipped (drawn by E).
+* Window columns only in LOD0 (< 1.1 km); farther away windows are filtered to floor bands/means.
+* Night wall brightness is set by the lighting/exposure (C1); the city only adds emission.
+* Paths/alleys/driveways (service, footway, track, parking aisles) are drawn only in LOD0 chunks.
+* Geometry memory 70–210 MB at `high`; `medium`/`low` shrink radii. Web Workers come from Blob
+  URLs; if a CSP forbids them the builders run on the main thread (works, with hitches).
+* Screenshot runs are slow (SwiftShader): a 4-view session takes ~10–15 min.
 
 ## Requests to coordinator
-* none yet
+* None blocking. E/F: keep registering `addBuildingExclusion` for every data building you replace
+  (terminals, landmark towers) before the city is created — the city honours them at create().

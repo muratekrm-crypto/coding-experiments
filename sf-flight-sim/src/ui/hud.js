@@ -363,6 +363,8 @@ export function createHud(engine, root) {
       // Cockpit view: G2's 3D panel has real instruments — the PFD overlay would just duplicate
       // and cover them, so only the bottom status strip + warnings stay on screen.
       const cockpitView = engine.cameraRig?.mode === 'cockpit';
+      // In the cockpit the 3D instrument panel fills the lower screen: move the strip to the top.
+      wrap.classList.toggle('cockpit-view', cockpitView);
       strip.style.display = 'flex'; warnBox.style.display = 'flex';
       canvas.style.display = cockpitView ? 'none' : 'block';
       const { state, def } = p;

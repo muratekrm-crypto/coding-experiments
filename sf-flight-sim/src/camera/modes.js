@@ -5,6 +5,9 @@
 import { placeLocal } from '../core/geo.js';
 
 const D2R = Math.PI / 180;
+// Resting head pitch in the cockpit (radians, negative = look down) so the instrument panel is
+// in view while the horizon stays in the upper part of the screen. The F/A-18 flies off its HUD.
+const COCKPIT_REST_PITCH = { c172: -0.15, a320: -0.15, f18: -0.03 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ------------------------------------------------------------------------------------ cockpit
@@ -20,8 +23,9 @@ export function updateCockpit(rig, dt) {
     st.pitch = clamp(st.pitch - input.mouse.dy * sens, -0.9, 0.9);
   } else {
     const k = 1 - Math.exp(-dt * 5);
+    const rest = COCKPIT_REST_PITCH[p.typeId] ?? -0.08;
     st.yaw += (0 - st.yaw) * k;
-    st.pitch += (0 - st.pitch) * k;
+    st.pitch += (rest - st.pitch) * k;
   }
   if (input.cameraEnabled && input.mouse.wheel) {
     camera.fov = clamp(camera.fov - input.mouse.wheel * 2.2, 32, 80);

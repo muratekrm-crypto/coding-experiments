@@ -249,3 +249,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 /* Touch layout: keep the HUD clear of the bottom-left stick / bottom-right throttle+buttons. */
 .hud-root.touch-safe { --hud-safe-b: 210px; }
 .hud-root.touch-safe .hud-strip { max-width: min(72vw, 480px); flex-wrap: wrap; justify-content: center; }
+
+/* Cockpit view: the 3D panel occupies the bottom of the screen, so the status strip moves to the
+   top edge (smaller, more transparent) and never covers the instruments. */
+.hud-root.cockpit-view .hud-strip { bottom: auto; top: calc(10px + env(safe-area-inset-top, 0px)); transform: translateX(-50%) scale(0.86); transform-origin: top center; opacity: 0.88; }

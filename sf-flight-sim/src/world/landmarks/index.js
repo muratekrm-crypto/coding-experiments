@@ -83,9 +83,9 @@ export async function create(engine, { onProgress } = {}) {
   }
 
   const lightMesh = lights.build();
-  if (lightMesh) root.add(lightMesh);
+  if (lightMesh) { lightMesh.layers.enable(2); root.add(lightMesh); }
   let tr = null;
-  try { tr = traffic.build(); if (tr) root.add(tr.bodies, tr.lights); } catch (e) { console.error('[landmarks] traffic failed', e); }
+  try { tr = traffic.build(); if (tr) { tr.lights.layers.enable(2); root.add(tr.bodies, tr.lights); } } catch (e) { console.error('[landmarks] traffic failed', e); }
   const trafficBase = ctx.trafficDensity;
   const applyTraffic = () => { if (!tr) return; const d = engine.settings.get('traffic') ?? 0.85; tr.bodies.visible = tr.lights.visible = d > 0.05; const n = Math.round(tr.bodies.geometry.attributes.aLane.count * Math.min(1, d / Math.max(0.05, trafficBase))); tr.bodies.geometry.instanceCount = n; tr.lights.geometry.instanceCount = n * 2; };
   applyTraffic();

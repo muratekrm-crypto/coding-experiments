@@ -39,12 +39,12 @@ float coverage(float w) {
   float lo = 1.0 - min(1.0, c * 1.12);
   float cv = pow(remap01(w, lo, max(lo + 0.05, 1.0)), 0.75) * min(1.0, 0.35 + c);
   // overcast: a coverage floor closes the deck (occasional thinner spots remain)
-  return max(cv, smoothstep(0.55, 1.0, c) * (0.8 + 0.2 * w));
+  return max(cv, smoothstep(0.55, 1.0, c) * (0.7 + 0.2 * w));
 }
 float heightAt(vec3 p) { vec2 d = p.xz - uCamPos.xz; return p.y + dot(d, d) * (0.5 / R_EARTH_M); }
 
 // Main cloud layer density (0..~1). 'lod' = shape mip, 'detail' = apply erosion noise.
-float mainDensity(vec3 p, float h, float lod, bool detail, out float hf, out float cov) {
+float mainDensity(vec3 p, float h, float lod, float detail, out float hf, out float cov) {
   hf = (h - uLayer.x) / (uLayer.y - uLayer.x);
   cov = 0.0;
   if (hf <= 0.0 || hf >= 1.0) return 0.0;
@@ -59,10 +59,11 @@ float mainDensity(vec3 p, float h, float lod, bool detail, out float hf, out flo
   float s = textureLod(tShape, (p + uShapeOff) * uScales.x, lod).r;
   float d = remap01(s * hg, 1.0 - cov, 1.0) * cov;
   if (d <= 0.0) return 0.0;
-  if (detail) {
+  if (detail > 0.0) {
     float dn = textureLod(tDetail, (p + uDetailOff) * uScales.y, 0.0).r;
     float dm = mix(dn, 1.0 - dn, clamp(hf * 4.0, 0.0, 1.0));
-    d = remap01(d, dm * 0.55, 1.0);
+    // weaker erosion at the base -> flat, crisp cumulus bases; full erosion on the billowy upper part
+    d = remap01(d, dm * 0.55 * detail * mix(0.35, 1.0, clamp(hf * 3.0, 0.0, 1.0)), 1.0);
   }
   return min(d * 2.5, 1.0);
 }
@@ -74,15 +75,16 @@ float fogDensity(vec3 p, float h, out float top, out float glow) {
   top = m.r * uMarine.y;
   if (top < 3.0 || m.g < 0.005) return 0.0;
   vec3 q = (p + uMarineOff) * uScales.w;
-  float n = textureLod(tShape, q * vec3(1.0, 2.0, 1.0), 0.0).r;              // ~1 km billows
-  float n2 = textureLod(tShape, q * vec3(4.5, 5.0, 4.5) + 0.37, 0.0).r;      // ~250 m cells
+  float n = textureLod(tShape, q * vec3(0.45, 2.0, 1.0), 0.0).r;             // ~1-2 km billows, stretched along the flow (E-W)
+  float n2 = textureLod(tShape, q * vec3(3.2, 5.0, 4.5) + 0.37, 0.0).r;      // ~250 m cells
   float n3 = textureLod(tDetail, q * vec3(14.0, 10.0, 14.0), 0.0).r;        // ~60 m lumps
   float thin = smoothstep(0.0, 0.6, m.g);
-  top += ((n - 0.5) * 110.0 + (n2 - 0.5) * 55.0 + (n3 - 0.5) * 22.0) * (0.35 + 0.65 * thin);
+  top += ((n - 0.5) * 90.0 + (n2 - 0.5) * 85.0 + (n3 - 0.5) * 32.0) * (0.35 + 0.65 * thin);
   if (h > top) return 0.0;
   float base = m.a * uMarine.y;
-  float d = smoothstep(top, top - 10.0 - 30.0 * n, h) * smoothstep(base - 2.0, base + 35.0, h);
-  d *= 0.5 + 0.5 * smoothstep(base, max(top, base + 1.0), h);                // denser near the top (stratus)
+  float d = smoothstep(top, top - 6.0 - 22.0 * n, h) * smoothstep(base - 2.0, base + 35.0, h);
+  float r = smoothstep(base, max(top, base + 1.0), h);
+  d *= 0.2 + 0.8 * r * r;                                                     // dense "skin" at the top, thin near the ground
   return d * m.g * uLayer2.w * (0.6 + 0.7 * n * n2 + 0.3 * n2);
 }
 
@@ -157,7 +159,7 @@ float lightOD(vec3 p, int n) {
   for (int i = 0; i < LIGHT_STEPS; i++) {
     if (i >= n) break;
     q += uKeyDir * ds;
-    od += mainDensity(q, heightAt(q), float(i) * 0.6, i < 2, hf, cv) * ds;
+    od += mainDensity(q, heightAt(q), float(i) * 0.6, i < 2 ? 1.0 : 0.0, hf, cv) * ds;
     ds *= 1.75;
   }
   return od * uLayer2.x * uLayer2.y;
@@ -258,7 +260,7 @@ void main() {
       idx++;
       if (idx >= ni) break;
       fogIv = il[idx] > 0.5;
-      t0 = iv[idx].x; L = min(iv[idx].y - iv[idx].x, 90000.0);
+      t0 = iv[idx].x; L = min(iv[idx].y - iv[idx].x, 70000.0);
       float budget = float(max(MAX_STEPS - used, 4));
       if (idx + 1 < ni) budget = max(8.0, floor(budget * 0.55));
       float s0 = fogIv ? max(5.0, t0 * 0.006) : max(stepMain, t0 * 0.008);
@@ -297,19 +299,20 @@ void main() {
         od += fogDensity(p + uKeyDir * 40.0, h + uKeyDir.y * 40.0, t2, g2) * 36.0;
         od += fogDensity(p + uKeyDir * 100.0, h + uKeyDir.y * 100.0, t2, g2) * 90.0;
         od = od * uMarine.x + uMarine.x * 0.8 * max(below - uKeyDir.y * 145.0, 0.0) / max(uKeyDir.y, 0.05);
-        vec3 sun = uKeyColor * multiScatter(od, cosT) * uLight.x * 0.85;
-        vec3 amb = ambTop * uLight.y * (0.3 + 0.7 * exp(-uMarine.x * below * 0.5));
+        float tdf = 1.0 / (1.0 + 0.09 * uMarine.x * 0.45 * below / max(uKeyDir.y, 0.08));
+        vec3 sun = uKeyColor * (multiScatter(od, cosT) * uLight.x * 0.62 + clamp(uKeyDir.y, 0.08, 1.0) * tdf * 0.2);
+        vec3 amb = ambTop * uLight.y * (0.35 + 0.65 * exp(-uMarine.x * below * 0.25));
         vec3 gl = uGlow * glow * (0.6 + 0.4 * exp(-max(h, 0.0) / 250.0));
         S = sun + amb + gl;
       }
     } else {
       float hf, cov;
       float lod = log2(1.0 + t / 9000.0);
-      float md = mainDensity(p, h, lod, t < uDetailDist, hf, cov);
+      float md = mainDensity(p, h, lod, 1.0 - smoothstep(uDetailDist * 0.55, uDetailDist, t), hf, cov);
       if (md > 0.002) {
         emptyRun = 0.0;
         sigma = md * uLayer2.x * uLayer2.y;
-        float od = lightOD(p, t < uDetailDist ? LIGHT_STEPS : min(3, LIGHT_STEPS));
+        float od = lightOD(p, LIGHT_STEPS);
         float ms = multiScatter(od, cosT);
         float powder = mix(1.0, 1.0 - exp(-sigma * 120.0), uPhase.w * (0.6 - 0.4 * cosT));
         // deep multiple scattering (diffusion): thin parts of thick decks glow, thick parts darken
@@ -477,7 +480,7 @@ void main() {
     float t0 = uLayer.x / L.y, t1 = uLayer.y / L.y, dt = (t1 - t0) / 10.0, od = 0.0, hf, cv;
     for (int i = 0; i < 10; i++) {
       vec3 p = vec3(xz.x, 0.0, xz.y) + L * (t0 + (float(i) + 0.5) * dt);
-      od += mainDensity(p, p.y, 1.0, false, hf, cv) * dt;
+      od += mainDensity(p, p.y, 1.0, 0.0, hf, cv) * dt;
     }
     Tm = exp(-od * uLayer2.x * uLayer2.y * 0.6);
   }

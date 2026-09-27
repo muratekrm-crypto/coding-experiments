@@ -25,13 +25,13 @@ const SHAPE_TILE = 4800;       // m per repeat of the 128^3 base-shape volume
 const DETAIL_TILE = 900;       // m per repeat of the 32^3 detail volume
 const MARINE_NOISE_TILE = 4200;
 const SIGMA_MAIN = 0.06;       // 1/m extinction at density 1 (cumulus ~0.03-0.1)
-const SIGMA_FOG = 0.012;       // 1/m at the dense top; ~half near the ground (visibility ~400-600 m inside)
+const SIGMA_FOG = 0.03;        // 1/m in the dense top skin; x0.2 near the ground (visibility ~500-700 m inside)
 
 const QUALITY = {
-  low:    { checker: 2, steps: 40, light: 3, detailDist: 5000,  maxDist: 60000 },
-  medium: { checker: 2, steps: 56, light: 4, detailDist: 9000,  maxDist: 80000 },
-  high:   { checker: 2, steps: 72, light: 5, detailDist: 14000, maxDist: 100000 },
-  ultra:  { checker: 1, steps: 96, light: 6, detailDist: 22000, maxDist: 120000 },
+  low:    { checker: 2, steps: 48,  light: 3, detailDist: 6000,  maxDist: 60000 },
+  medium: { checker: 2, steps: 72,  light: 4, detailDist: 10000, maxDist: 80000 },
+  high:   { checker: 2, steps: 104, light: 5, detailDist: 16000, maxDist: 100000 },
+  ultra:  { checker: 1, steps: 128, light: 6, detailDist: 24000, maxDist: 120000 },
 };
 const BAYER = [[0, 0], [1, 1], [1, 0], [0, 1]];
 const SHADOW_SIZE = 256, SHADOW_EXTENT = 24000;   // cloud shadow map: 94 m texels, 24 km around the camera
