@@ -379,16 +379,23 @@
       }
     });
   }
+  // painted chop: swell bands + scattered crest strokes that breathe on twos
   function waves(g, S, hy, crest, a, glitX, glitCol) {
-    var rows = 16, j, x, y, amp, k, t = S.t, step, ph, xx, yy, f, ww;
+    var rows = 22, j, i, n, x, y, k, t = S.t, len, yy, br, f, ww, span = CW + 240, bandH;
     g.lineCap = 'round';
+    for (j = 0; j < rows; j += 2) {
+      k = (j + 0.5) / rows; y = hy + (CH - hy) * pw(k, 1.8); bandH = (CH - hy) * (pw((j + 1.5) / rows, 1.8) - pw(k, 1.8));
+      g.fillStyle = 'rgba(0,0,0,' + (0.05 + k * 0.08) + ')'; g.fillRect(-80, y + sin(t * 0.6 + j) * 1.5, CW + 160, bandH);
+    }
     for (j = 0; j < rows; j++) {
-      k = j / rows; y = hy + (CH - hy) * pw(k + 0.04, 1.7); amp = 0.6 + k * 7; step = 10 + k * 34;
-      g.strokeStyle = rgba(crest, a * (0.22 + k * 0.78)); g.lineWidth = 0.6 + k * 2.2;
-      g.beginPath(); ph = t * (0.6 + k * 0.9) + j * 1.7;
-      for (x = -60 - (j * 23 % step); x < CW + 60; x += step) {
-        xx = x + S.par * k * 30; yy = y + sin(x * 0.02 + ph) * amp * 0.5;
-        g.moveTo(xx, yy); g.quadraticCurveTo(xx + step * 0.25, yy - amp, xx + step * 0.5, yy);
+      k = (j + 0.5) / rows; y = hy + (CH - hy) * pw(k, 1.8); n = 5 + (j % 3) * 2 + Math.round(k * 5);
+      g.strokeStyle = rgba(crest, a * (0.16 + k * 0.72)); g.lineWidth = 0.5 + k * 2.1; g.beginPath();
+      for (i = 0; i < n; i++) {
+        len = (12 + hash(i * 13 + j * 7, 3) * 64) * (0.3 + k * 1.5);
+        x = ((hash(i, j + 50) * span + t * (4 + k * 10) * (hash(i, j) > 0.5 ? 1 : -1) + S.par * k * 34) % span + span) % span - 120;
+        yy = y + (hash(i, j + 90) - 0.5) * (CH - hy) / rows * 0.9;
+        br = 0.55 + 0.45 * sin(t * 1.7 + i * 2.1 + j);
+        g.moveTo(x - len / 2 * br, yy); g.quadraticCurveTo(x, yy - (1 + k * 3.2) * br, x + len / 2 * br, yy);
       }
       g.stroke();
     }
@@ -405,13 +412,14 @@
     }
   }
   function wake(g, x, y, len, dir, s, t) {
-    var i, k, sg;
-    g.strokeStyle = 'rgba(228,226,214,0.45)'; g.lineWidth = 1.1 * s; g.beginPath();
+    var i, k, sg, gr = g.createLinearGradient(x, y, x - dir * len, y);
+    gr.addColorStop(0, 'rgba(232,230,218,0.42)'); gr.addColorStop(1, 'rgba(232,230,218,0)');
+    g.strokeStyle = gr; g.lineWidth = 1.2 * s; g.beginPath();
     for (i = 0; i < 2; i++) {
-      sg = i ? 1 : -0.4;
-      g.moveTo(x, y); g.quadraticCurveTo(x - dir * len * 0.5, y + sg * 3 * s + 2 * s, x - dir * len, y + sg * 8 * s + 5 * s);
+      sg = i ? 1 : -0.35;
+      g.moveTo(x, y); g.quadraticCurveTo(x - dir * len * 0.45, y + sg * 2 * s + 1.5 * s, x - dir * len, y + sg * 6 * s + 4 * s);
     }
-    g.stroke(); g.fillStyle = 'rgba(236,232,220,0.5)';
+    g.stroke(); g.fillStyle = 'rgba(236,232,220,0.4)';
     for (i = 0; i < 16; i++) {
       k = fr(i * 0.137 + t * 0.35);
       g.fillRect(x - dir * k * len, y + (hash(i, flo(t * 12)) - 0.3) * 6 * s * (0.3 + k) + 2 * s * k, 2.2 * s * (1 - k) + 0.8, 1);
@@ -457,18 +465,20 @@
     }
     g.globalAlpha = 1; g.globalCompositeOperation = o;
   }
+  // billowing blob smoke: one lifetime per column, evenly phased puffs drawn
+  // oldest-first so the column stays continuous; fire-lit puffs at the base [R8]
   function smoke(g, S, x, y, w, h, n, seed, kind, wind) {
-    var i, a, px, py, r, t = S.t, life, spl = kind === 'lit' ? puffSprite('lit') : null,
-        sd = puffSprite(kind === 'pale' ? 'pale' : 'dark');
+    var i, j, a, px, py, r, t = S.t, L = 7 + hash(seed, 1) * 3, N = Math.round(n * 1.8), top, u,
+        spl = kind === 'lit' ? puffSprite('lit') : null, sd = puffSprite(kind === 'pale' ? 'pale' : 'dark');
     wind = wind == null ? 0.35 : wind;
-    for (i = 0; i < n; i++) {
-      life = 5 + hash(i, seed) * 4;
-      a = fr(t / life + i / n);
-      px = x + (hash(i, seed + 1) - 0.5) * w * 0.6 + a * h * wind + sin(a * 4 + i) * w * 0.12;
+    u = fr(t / L); top = Math.ceil((1 - u) * N) - 1;
+    for (j = 0; j < N; j++) {
+      i = ((top - j) % N + N) % N; a = fr(u + i / N);
+      px = x + (hash(i, seed + 1) - 0.5) * w * 0.5 + pw(a, 1.3) * h * wind + sin(a * 5 + i * 1.3) * w * 0.1;
       py = y - a * h;
-      r = w * (0.35 + a * 1.15) * (0.8 + hash(i, seed + 2) * 0.4);
-      g.globalAlpha = clamp(sin(a * PI) * 1.4, 0, 1) * 0.85;
-      g.drawImage((spl && a < 0.38) ? spl : sd, px - r, py - r, r * 2, r * 2);
+      r = w * (0.42 + a * 1.3) * (0.85 + hash(i, seed + 2) * 0.3);
+      g.globalAlpha = sstep(0, 0.07, a) * (1 - sstep(0.5, 1, a)) * 0.82;
+      g.drawImage((spl && a < 0.3) ? spl : sd, px - r, py - r, r * 2, r * 2);
     }
     g.globalAlpha = 1;
   }
@@ -2463,3 +2473,296 @@
     if (spk) { sparks(g, S, 260, 400, 26, S.seed); sparks(g, S, 640, 360, 20, S.seed + 7); if (planes || tanks) sparks(g, S, 470, 330, 16, S.seed + 3); }
     haze(g, 60, CH, '#6a5a44', 0.08, 0.2);
   }
+
+  /* ======================================================= registry ===== */
+  var SCENES = {
+    title: scTitle, city: scCity, map: scMap, conf: scConf, naval: scNaval, desert: scDesert, winter: scWinter,
+    air: scAir, radio: scRadio, march: scMarch, memorial: scMemorial, landing: scLanding, flash: scFlash,
+    deck: scDeck, noir: scNoir, train: scTrain, flagraise: scFlagraise, tanks: scTanks, barricade: scBarricade, factory: scFactory
+  };
+  (function () {                                   // saturation of each look (for the no-filter fallback)
+    var k, m;
+    for (k in LOOKS) if (LOOKS.hasOwnProperty(k)) {
+      m = /grayscale\(([\d.]+)\)/.exec(LOOKS[k].f); LOOKS[k].sat = m ? 1 - (+m[1]) : 1;
+      m = /saturate\(([\d.]+)\)/.exec(LOOKS[k].f); if (m) LOOKS[k].sat *= +m[1];
+    }
+  })();
+
+  /* ============================================ speaker convention ===== */
+  // "CHURCHILL: “…”" → who + line. First word ALL-CAPS (Turkish letters, Mc/Mac
+  // prefix tolerated) of ≥2 letters, or a fully upper-case head. Clock times
+  // (17:00) and lower-case narration never split.
+  function lettersOf(s) { return s.replace(/[^A-Za-zÀ-ɏ]/g, ''); }
+  function isUpper(s) { var l = lettersOf(s); return l.length > 0 && l === l.toUpperCase() && l !== l.toLowerCase(); }
+  function splitSpeaker(s) {
+    s = String(s == null ? '' : s);
+    var re = /:/g, m, head, rest, h, first, fl;
+    while ((m = re.exec(s))) {
+      head = s.slice(0, m.index); rest = s.slice(m.index + 1);
+      if (/\d\s*$/.test(head) && /^\s*\d/.test(rest)) continue;
+      if (head.length > 72 || /[“"«„‘]/.test(head)) return null;
+      h = head.replace(/^\s+|\s+$/g, '');
+      if (!h || !/^[A-Za-zÀ-ɏ]/.test(h)) return null;
+      first = h.split(/[\s,]+/)[0].replace(/^(Mc|Mac)(?=[A-ZÀ-ÞİŞĞ])/, '');
+      fl = lettersOf(first);
+      if (isUpper(first) && (fl.length >= 2 || isUpper(h))) {
+        rest = rest.replace(/^\s+/, '');
+        return rest ? { who: h, line: rest } : null;
+      }
+      return null;
+    }
+    return null;
+  }
+
+  /* ================================================= player state ===== */
+  var ST = null, UI = null, RAF = 0, G = null, BUF = null, BX = null, SM = null, SMX = null, GRAINP = null;
+  function prepShots(film) {
+    var src = arr(film.shots), out = [], at = 0, i, s, d, subs, j, q, sa, name;
+    for (i = 0; i < src.length; i++) {
+      s = src[i]; if (!s || typeof s !== 'object') continue;
+      d = num(s.d, 5, 1, 30); subs = []; sa = arr(s.sub);
+      for (j = 0; j < sa.length; j++) { q = sa[j]; if (q && q.length >= 2 && q[1] != null) subs.push([num(q[0], 0, 0, 0.999), q[1]]); }
+      subs.sort(function (a, b) { return a[0] - b[0]; });
+      name = typeof s.s === 'string' ? s.s : 'noir';
+      out.push({ name: name, p: (s.p && typeof s.p === 'object') ? s.p : {}, d: d, at: at, sub: subs });
+      at += d;
+    }
+    out.push({ name: 'title', p: { end: true }, d: 3.6, at: at, sub: [], fin: true });
+    return { shots: out, dur: at + 3.6 };
+  }
+  function sceneFn(name) { var f = SCENES.hasOwnProperty(name) ? SCENES[name] : null; return typeof f === 'function' ? f : SCENES.noir; }
+  function shotAt(t) { var i, sh = ST.shots; for (i = sh.length - 1; i > 0; i--) if (t >= sh[i].at) return i; return 0; }
+  // per-shot state: seeded Ken Burns camera [R4], sprite cache [R24]
+  function shotState(i) {
+    var S = ST.states[i]; if (S) return S;
+    var sh = ST.shots[i], seed = shash(ST.key + ':' + i + ':' + sh.name), r = RNG(seed), fn = sceneFn(sh.name), gentle = !!(fn.gentle || sh.fin);
+    var z0 = gentle ? 1.0 + r() * 0.012 : 1.04 + r() * 0.03, z1 = z0 + (gentle ? 0.022 + r() * 0.016 : 0.05 + r() * 0.06), tmp;
+    if (!gentle && r() < 0.25) { tmp = z0; z0 = z1; z1 = tmp; }
+    var zm = mn(z0, z1), lx = (CW - CW / zm) / 2, ly = (CH - CH / zm) / 2;
+    var cam = { z0: z0, z1: z1, x0: (r() - 0.5) * 1.6 * lx, y0: (r() - 0.5) * 1.2 * ly, x1: (r() - 0.5) * 1.6 * lx, y1: (r() - 0.5) * 1.2 * ly };
+    var focus = null; try { focus = fn.focus ? fn.focus(sh.p) : null; } catch (e) { focus = null; }
+    if (focus) { cam.x1 = (0.5 - focus[0]) * CW; cam.y1 = (0.5 - focus[1]) * CH; }
+    S = { p: sh.p, seed: seed, C: { __list: [] }, idx: i, key: ST.key, fin: !!sh.fin, d: sh.d, reel: ST.reel, filmTitle: ST.title, cam: cam,
+      t: 0, tc: 0, f: 0, fq: 0, par: 0, look: 'night', hair: hash(i, seed % 997) < 0.3 };
+    ST.states[i] = S; return S;
+  }
+  function freeState(S) { var l = S.C.__list, k; for (k = 0; k < l.length; k++) freec(l[k]); S.C = { __list: [] }; }
+  function evict(i) { var k; for (k in ST.states) if (ST.states.hasOwnProperty(k) && abs(k - i) > 1) { freeState(ST.states[k]); delete ST.states[k]; } }
+  function freeAll() { var k; if (!ST) return; for (k in ST.states) if (ST.states.hasOwnProperty(k)) freeState(ST.states[k]); ST.states = {}; }
+  function unwind(g) {
+    var k; for (k = 0; k < 40; k++) g.restore();
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    if (HAS_FILTER) g.filter = 'none'; g.shadowBlur = 0; g.shadowColor = 'rgba(0,0,0,0)';
+    if (g.setLineDash) g.setLineDash([]);
+  }
+
+  /* ======================================== film-print pipeline [R1] ==== */
+  function draw() {
+    var g = G, T = ST.t, i = shotAt(T), sh = ST.shots[i], lt = clamp(T - sh.at, 0, sh.d), S = shotState(i), fn = sceneFn(sh.name);
+    LANG = ST.lang;
+    if (ST.cur !== i) { evict(i); ST.cur = i; }
+    S.tc = lt; S.t = flo(lt * 12) / 12; S.f = clamp(lt / S.d, 0, 1); S.fq = clamp(S.t / S.d, 0, 1);   // two clocks [R3]
+    var e = eio(S.f), cam = S.cam, z = lerp(cam.z0, cam.z1, e);
+    S.par = (e - 0.5) * (cam.x1 >= cam.x0 ? 1 : -1);
+    var lx = mx(0, (CW - CW / z) / 2 - 1.5), ly = mx(0, (CH - CH / z) / 2 - 1.5);
+    var cx = clamp(lerp(cam.x0, cam.x1, e), -lx, lx), cy = clamp(lerp(cam.y0, cam.y1, e), -ly, ly);
+    var w12 = flo(T * 12), wx = REDUCED ? 0 : (hash(w12, 71) - 0.5) * 1.8 + sin(T * 1.7) * 0.3, wy = REDUCED ? 0 : (hash(w12, 72) - 0.5) * 1.8;
+    var cut = (i > 0 && lt < 2 / 24) ? (lt < 1 / 24 ? 2 : 1) : 0;
+    unwind(g); g.fillStyle = '#000'; g.fillRect(0, 0, CW, CH);
+    g.save(); g.translate(CW / 2 + wx, CH / 2 + wy + (cut === 2 ? 8 : 0)); g.scale(z, z); g.translate(-CW / 2 + cx, -CH / 2 + cy);
+    try { fn(g, S); g.restore(); }
+    catch (err) {
+      ST.errors++; ST.lastError = sh.name + ': ' + (err && err.message);
+      unwind(g); g.fillStyle = '#000'; g.fillRect(0, 0, CW, CH);
+      try { g.save(); g.translate(CW / 2, CH / 2); g.scale(z, z); g.translate(-CW / 2, -CH / 2); SCENES.noir(g, S); } catch (e2) { /* black frame */ }
+      unwind(g);
+    }
+    try { post(g, S, lt, cut); } catch (e3) { unwind(g); }
+  }
+  function post(g, S, lt, cut) {
+    var look = LOOKS[S.look] || LOOKS.night, T = ST.t, fi = flo(T * 24), k;
+    unwind(g);
+    if (HAS_FILTER) {                                   // [R2] full-frame grade
+      BX.globalCompositeOperation = 'copy'; BX.drawImage(G.canvas, 0, 0);
+      g.filter = look.f; g.drawImage(BUF, 0, 0); g.filter = 'none';
+    } else if (HAS_BLEND && look.sat < 1) {
+      g.globalCompositeOperation = 'saturation'; g.globalAlpha = 1 - look.sat; g.fillStyle = '#808080'; g.fillRect(0, 0, CW, CH);
+    }
+    g.globalCompositeOperation = HAS_BLEND ? 'multiply' : 'source-over'; g.globalAlpha = HAS_BLEND ? look.ma : look.ma * 0.25; g.fillStyle = look.mul; g.fillRect(0, 0, CW, CH);
+    if (HAS_BLEND) { g.globalCompositeOperation = 'screen'; g.globalAlpha = look.la; g.fillStyle = look.lift; g.fillRect(0, 0, CW, CH); }
+    if (HAS_FILTER && HAS_BLEND) {                      // halation around highlights
+      SMX.globalCompositeOperation = 'copy'; SMX.filter = 'contrast(2.4) brightness(0.95) blur(2.2px)'; SMX.drawImage(G.canvas, 0, 0, 240, 135); SMX.filter = 'none';
+      SMX.globalCompositeOperation = 'multiply'; SMX.fillStyle = look.halo; SMX.fillRect(0, 0, 240, 135);
+      g.globalCompositeOperation = 'screen'; g.globalAlpha = look.ha; g.drawImage(SM, 0, 0, CW, CH);
+    }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.drawImage(vignetteSprite(), 0, 0);
+    if (HAS_BLEND) {
+      var mt = mottleTiles(), m3 = flo(T * 3);            // low-frequency mottle
+      g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.3;
+      g.drawImage(mt[m3 % mt.length], -24 + hash(m3, 5) * 24, -14 + hash(m3, 6) * 14, CW + 48, CH + 28);
+      var gi = fi % GRAINP.length, ox = flo(hash(fi, 11) * 256), oy = flo(hash(fi, 12) * 256);   // silver grain @24fps
+      g.globalAlpha = look.grain; g.fillStyle = GRAINP[gi]; g.save(); g.translate(-ox, -oy); g.fillRect(ox, oy, CW, CH); g.restore();
+    }
+    var fl = (hash(fi, 21) - 0.5) * 0.08 + sin(T * 2.3) * 0.015 + (hash(flo(T * 4), 22) > 0.94 ? 0.06 : 0);   // projector flicker
+    if (REDUCED) fl *= 0.4;
+    g.globalAlpha = 1;
+    if (fl > 0) { g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(0,0,0,' + fl.toFixed(3) + ')'; }
+    else { g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,244,222,' + (-fl * 0.5).toFixed(3) + ')'; }
+    g.fillRect(0, 0, CW, CH); g.globalCompositeOperation = 'source-over';
+    var ds = dustSprites(), nd = 2 + flo(hash(fi, 31) * 4) + (cut ? 7 : 0), q;          // dust, hair
+    for (k = 0; k < nd; k++) {
+      q = fi * 7 + k; var di = flo(hash(q, 32) * ds.length), dz = 0.45 + hash(q, 35) * 1.1;
+      g.globalAlpha = 0.45 + hash(q, 36) * 0.5; g.save(); g.translate(hash(q, 33) * CW, hash(q, 34) * CH); g.rotate(hash(q, 37) * TAU);
+      g.drawImage(ds[di], -24 * dz, -24 * dz, 48 * dz, 48 * dz); g.restore();
+    }
+    var seg = flo(T / 0.7), sx;                                                        // hairline scratch
+    if (hash(seg, 41) < 0.33) { sx = hash(seg, 42) * CW + (T - seg * 0.7) * 24 * (hash(seg, 43) - 0.5); g.globalAlpha = 0.3; g.fillStyle = hash(seg, 44) < 0.7 ? '#0b0906' : '#f4ecd8'; g.fillRect(sx, 0, 1, CH); }
+    var seg2 = flo(T / 1.9);                                                           // emulsion scratch
+    if (hash(seg2, 51) < 0.16) {
+      var ex = hash(seg2, 52) * CW, y0 = hash(seg2, 53) * CH * 0.5, y1 = y0 + CH * (0.3 + hash(seg2, 54) * 0.5);
+      g.globalAlpha = 0.5; g.strokeStyle = '#eef6e4'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(ex, y0);
+      for (k = 1; k <= 10; k++) g.lineTo(ex + sin(k * 1.3 + seg2) * 1.6 + (hash(fi, 55) - 0.5), lerp(y0, y1, k / 10)); g.stroke();
+    }
+    if (S.hair) {                                                                     // a hair caught in the gate
+      g.globalAlpha = 0.8; g.save(); g.translate(40 + (hash(fi, 61) - 0.5) * 1.2, CH - 40 + (hash(fi, 62) - 0.5) * 1.2); g.rotate(0.6); g.drawImage(ds[6], -40, -40, 80, 80); g.restore();
+    }
+    g.globalAlpha = 1;
+    if (cut === 2) { g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,246,226,0.42)'; g.fillRect(0, 0, CW, CH); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, CW, 9); }
+    else if (cut === 1) { g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,246,226,0.16)'; g.fillRect(0, 0, CW, CH); g.globalCompositeOperation = 'source-over'; }
+    var D0 = ST.dur, cue = (T > D0 - 8 && T < D0 - 8 + 4 / 24) || (T > D0 - 1.15 && T < D0 - 1.15 + 4 / 24);   // changeover cue dot
+    if (cue) { g.fillStyle = 'rgba(250,244,230,0.75)'; g.beginPath(); g.arc(CW - 74, 62, 11, 0, TAU); g.fill(); g.strokeStyle = 'rgba(0,0,0,0.4)'; g.lineWidth = 2; g.stroke(); }
+    var R = null;                                                                      // iris-in / iris-out
+    if (T < 1.25) R = eio(T / 1.25) * 565;
+    if (T > D0 - 1.45) R = (1 - eio((T - (D0 - 1.45)) / 1.3)) * 565;
+    if (R !== null && R < 565) {
+      g.fillStyle = '#000'; g.beginPath(); g.rect(0, 0, CW, CH); g.arc(CW / 2, CH / 2, mx(0.1, R), 0, TAU, true); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 8; g.beginPath(); g.arc(CW / 2, CH / 2, mx(0.1, R), 0, TAU); g.stroke();
+    }
+    g.drawImage(gateSprite(), 0, 0);                                                    // rounded film gate
+  }
+
+  /* ========================================================= player ===== */
+  var TXT = {
+    hint: { en: 'click to pause · Esc to close', tr: 'duraklat: tıkla · kapat: Esc' },
+    replay: { en: '↻ Replay', tr: '↻ Yeniden oynat' },
+    close: { en: 'Close', tr: 'Kapat' }
+  };
+  function injectCSS() {
+    if (D.getElementById('cinema-engine-css')) return;
+    var st = D.createElement('style'); st.id = 'cinema-engine-css';
+    st.textContent = '@keyframes cinema-sub-fade{from{opacity:0}to{opacity:1}}' +
+      '.cinema-subs.cinema-sub-in .cinema-who,.cinema-subs.cinema-sub-in .cinema-line{animation:cinema-sub-fade .32s ease-out both}' +
+      '.cinema-stage.cinema-paused::after{content:"\\275A\\275A";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);' +
+      'font:28px/1 Georgia,serif;color:rgba(239,230,207,.78);text-shadow:0 0 12px #000;pointer-events:none;letter-spacing:.1em}';
+    (D.head || D.documentElement).appendChild(st);
+  }
+  function el(tag, cls, parent) { var e = D.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
+  function build() {
+    if (UI && UI.ov.parentNode) return true;
+    if (!D.body) return false;
+    injectCSS();
+    var ov = el('div', 'cinema-overlay'); ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    var frm = el('div', 'cinema-frame', ov), bar = el('div', 'cinema-bar', frm);
+    var title = el('div', 'cinema-title', bar), hint = el('div', 'cinema-hint', bar), cl = el('button', 'cinema-close', bar);
+    cl.type = 'button'; cl.textContent = '✕';
+    var stage = el('div', 'cinema-stage', frm), cv = el('canvas', null, stage); cv.width = CW; cv.height = CH;
+    var subs = el('div', 'cinema-subs', stage), who = el('div', 'cinema-who', subs), ln = el('span', 'cinema-line', subs);
+    subs.setAttribute('aria-live', 'polite');
+    var rep = el('button', 'cinema-replay', stage); rep.type = 'button'; rep.hidden = true;
+    var prog = el('div', 'cinema-progress', frm), bi = el('i', null, prog);
+    D.body.appendChild(ov);
+    G = cv.getContext('2d', { alpha: false }) || cv.getContext('2d');
+    BUF = D.createElement('canvas'); BUF.width = CW; BUF.height = CH; BX = BUF.getContext('2d');
+    SM = D.createElement('canvas'); SM.width = 240; SM.height = 135; SMX = SM.getContext('2d');
+    GRAINP = []; var gt = grainTiles(), k; for (k = 0; k < gt.length; k++) GRAINP.push(G.createPattern(gt[k], 'repeat'));
+    UI = { ov: ov, title: title, hint: hint, close: cl, stage: stage, cv: cv, subs: subs, who: who, line: ln, rep: rep, prog: prog, bar: bi };
+    cl.addEventListener('click', function (ev) { ev.preventDefault(); close(); });
+    cv.addEventListener('click', function () { if (!ST) return; if (ST.done) replay(); else { ST.paused = !ST.paused; ST.dirty = true; } });
+    rep.addEventListener('click', function (ev) { ev.preventDefault(); replay(); });
+    prog.addEventListener('click', function (ev) { if (!ST) return; var r = prog.getBoundingClientRect(); if (r.width > 0) seek((ev.clientX - r.left) / r.width * ST.dur); });
+    if (!build.keys) {
+      build.keys = 1;
+      D.addEventListener('keydown', function (ev) {
+        if (!ST || !UI || UI.ov.hidden) return;
+        var k2 = ev.key || '';
+        if (k2 === 'Escape' || k2 === 'Esc' || ev.keyCode === 27) { ev.preventDefault(); close(); }
+        else if (k2 === ' ' || k2 === 'Spacebar' || k2 === 'k') { if (ev.target && ev.target.tagName === 'BUTTON' && k2 !== 'k') return; ev.preventDefault(); if (ST.done) replay(); else { ST.paused = !ST.paused; ST.dirty = true; } }
+        else if (k2 === 'ArrowRight') { ev.preventDefault(); seek(ST.t + 5); }
+        else if (k2 === 'ArrowLeft') { ev.preventDefault(); seek(ST.t - 5); }
+      });
+    }
+    return true;
+  }
+  function syncUI() {
+    if (!ST || !UI) return;
+    UI.bar.style.width = (ST.t / ST.dur * 100).toFixed(3) + '%';
+    UI.rep.hidden = !ST.done;
+    var pz = ST.paused && !ST.done;
+    if (pz !== ST.pz) { ST.pz = pz; if (pz) UI.stage.className = 'cinema-stage cinema-paused'; else UI.stage.className = 'cinema-stage'; }
+    var t = ST.t, i = shotAt(t), sh = ST.shots[i], f = (t - sh.at) / sh.d, j, cur = -1;
+    for (j = 0; j < sh.sub.length; j++) if (sh.sub[j][0] <= f) cur = j;
+    var key = (ST.done || cur < 0) ? '-' : i + ':' + cur;
+    if (key === ST.subKey) return;
+    ST.subKey = key; LANG = ST.lang;
+    var txt = key === '-' ? '' : L(sh.sub[cur][1]), sp2 = txt ? splitSpeaker(txt) : null;
+    UI.who.textContent = sp2 ? sp2.who : '';
+    UI.line.textContent = sp2 ? sp2.line : txt;
+    UI.subs.className = 'cinema-subs'; void UI.subs.offsetWidth;
+    if (txt) UI.subs.className = 'cinema-subs cinema-sub-in';
+  }
+  function frame(now) {
+    if (!ST || !ST.open) { RAF = 0; return; }
+    RAF = W.requestAnimationFrame(frame);                 // re-arm FIRST: a scene bug can never freeze playback [R24]
+    try {
+      var dt = ST.last ? mn(0.1, mx(0, (now - ST.last) / 1000)) : 0; ST.last = now;
+      if (!ST.paused && !ST.done) { ST.t += dt * ST.rate; if (ST.t >= ST.dur) { ST.t = ST.dur; ST.done = true; } ST.dirty = true; }
+    } catch (e0) { /* keep looping */ }
+    if (ST.dirty) { ST.dirty = false; try { draw(); } catch (e1) { ST.errors++; ST.lastError = String(e1 && e1.message); } }
+    try { syncUI(); } catch (e2) { /* keep looping */ }
+  }
+  function replay() { if (!ST) return; ST.t = 0; ST.done = false; ST.paused = false; ST.dirty = true; ST.subKey = ''; syncUI(); }
+  function play(key, opts) {
+    try {
+      opts = opts || {};
+      var films = W.WW2FILMS, film = films && films[key];
+      if (!film || !arr(film.shots).length) return false;
+      if (!build()) return false;
+      if (ST) freeAll();
+      LANG = opts.lang === 'tr' ? 'tr' : (opts.lang === 'en' ? 'en' : (/^tr/i.test(D.documentElement.lang || '') ? 'tr' : 'en'));
+      var prep = prepShots(film), m = /^(\d{4})-(\d{1,2})/.exec(String(key)), reel = m ? (+m[1] - 1939) * 12 + (+m[2]) - 8 : 1;
+      var title = opts.title ? L(opts.title) : (m ? MONTHS(+m[2] - 1) + ' ' + m[1] : String(key));
+      ST = { key: String(key), shots: prep.shots, dur: prep.dur, t: 0, paused: false, done: false, rate: num(opts.rate, 1, 0.05, 64), last: 0, open: true,
+        states: {}, cur: -1, subKey: '', lang: LANG, title: title, reel: reel > 0 ? reel : 1, dirty: true, errors: 0, lastError: '', pz: null };
+      UI.title.textContent = title; UI.ov.setAttribute('aria-label', title);
+      UI.hint.textContent = L(TXT.hint); UI.rep.textContent = L(TXT.replay); UI.close.setAttribute('aria-label', L(TXT.close)); UI.close.title = L(TXT.close);
+      UI.who.textContent = ''; UI.line.textContent = ''; UI.rep.hidden = true; UI.bar.style.width = '0%';
+      UI.ov.hidden = false; D.documentElement.classList.add('cinema-lock');
+      try { draw(); } catch (e) { /* the loop retries */ }
+      syncUI();
+      if (!RAF) RAF = W.requestAnimationFrame(frame);
+      try { UI.close.focus({ preventScroll: true }); } catch (e4) { /* no focus */ }
+      return true;
+    } catch (err) { return false; }
+  }
+  function close() {
+    if (ST) { ST.open = false; freeAll(); }
+    ST = null;
+    if (RAF) { try { W.cancelAnimationFrame(RAF); } catch (e) { /* ignore */ } RAF = 0; }
+    if (UI) { UI.ov.hidden = true; UI.who.textContent = ''; UI.line.textContent = ''; }
+    D.documentElement.classList.remove('cinema-lock');
+  }
+  function seek(sec) {
+    if (!ST) return;
+    ST.t = clamp(num(sec, 0), 0, ST.dur); ST.done = ST.t >= ST.dur; ST.dirty = true; ST.subKey = '';
+    try { draw(); ST.dirty = false; } catch (e) { /* loop retries */ }
+    try { syncUI(); } catch (e2) { /* ignore */ }
+  }
+  function state() {
+    if (!ST) return null;
+    var out = [], i;
+    for (i = 0; i < ST.shots.length; i++) out.push({ name: ST.shots[i].name, at: ST.shots[i].at, d: ST.shots[i].d });
+    return { t: ST.t, dur: ST.dur, done: ST.done, paused: ST.paused, shots: out, errors: ST.errors, lastError: ST.lastError };
+  }
+
+  W.CINEMA = { play: play, close: close, seek: seek, scenes: SCENES, _state: state, _split: splitSpeaker };
+})(window);
