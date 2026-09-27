@@ -57,6 +57,10 @@ float mainDensity(vec3 p, float h, float lod, float detail, out float hf, out fl
   float hg = heightGrad(hf / cellTop, type);
   if (hg <= 0.0) return 0.0;
   float s = textureLod(tShape, (p + uShapeOff) * uScales.x, lod).r;
+  if (detail > 0.5) {   // second, ~3x finer lobe octave on primary rays: cauliflower silhouettes
+    float s2 = textureLod(tShape, (p + uShapeOff * 1.3) * (uScales.x * 2.9) + 0.31, lod).r;
+    s = clamp((s * 0.62 + s2 * 0.38 - 0.5) * 1.3 + 0.5, 0.0, 1.0);
+  }
   float d = remap01(s * hg, 1.0 - cov, 1.0) * cov;
   if (d <= 0.0) return 0.0;
   if (detail > 0.0) {
