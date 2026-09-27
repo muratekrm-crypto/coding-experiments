@@ -44,7 +44,7 @@ export const FDM_TYPES = {
     controls: {
       elevUpDeg: 28, elevDownDeg: 23, ailUpDeg: 20, ailDownDeg: 15, rudderDeg: 17, trimDeg: 14, trimType: 'elevator',
       steerLowDeg: 25, steerHighDeg: 7, flapTime: 8, gearTime: 0, surfaceRate: 90,
-      kbdPitchVref: 75 * KT, kbdRollVref: 90 * KT, maxRotPitch: 10.5, rotPitch: 9, climbPitch: 11, qRotKbd: 3.5,
+      kbdPitchVref: 75 * KT, kbdRollVref: 90 * KT, maxRotPitch: 11, rotPitch: 10, climbPitch: 11, qRotKbd: 4,
     },
     fcs: { type: 'direct', qMax: 14, pMax: 40, apBankMax: 22, apVsMax: 3.3, apPitchMax: 12, apPitchMin: -8, kIndiQ: 3.5, kIndiP: 5, alphaMax: 30 },
     limits: { nPos: 3.8, nNeg: -1.52, ultimate: 1.5, vne: 163 * KT, overspeedCrash: 1.3, mmo: 0 },

@@ -348,21 +348,25 @@ void main() {
         od += fogDensity(p + uKeyDir * 90.0, h + uKeyDir.y * 90.0, t2, g2, c2) * 80.0;
         od = od * uMarine.x + uMarine.x * 0.8 * max(below - uKeyDir.y * 145.0, 0.0) / max(uKeyDir.y, 0.05);
         float tdf = 1.0 / (1.0 + 0.09 * uMarine.x * 0.45 * below / max(uKeyDir.y, 0.08));
-        // crest/trough shading: sunlit crests, blue-grey troughs (sky-lit, partly shadowed)
+        // Top skin: surface-like shading (albedo/pi * N.L, self-shadowed by the relief, AO in troughs,
+        // forward-scatter glow when back-lit). Deeper inside: diffusion (bright, directionless glow).
         float cr = crest * crest * (3.0 - 2.0 * crest);
-        float slope = 1.0;
-        if (below < 40.0) {   // surface normal of the (exaggerated) relief height field -> sun/lee slopes
+        float ws = 1.0 - smoothstep(0.0, 45.0, below);
+        float lamb = max(uKeyDir.y, 0.0);
+        if (ws > 0.0) {   // surface normal of the (exaggerated) relief height field
           vec4 mm = textureLod(tMarine, (p.xz - uMarineXf.xy) * uMarineXf.zw, 0.0);
           float thn = smoothstep(0.05, 0.7, mm.g);
           float r0 = fogRelief(fogNoise(p.xz), thn);
           float rx = fogRelief(fogNoise(p.xz + vec2(24.0, 0.0)), thn);
           float rz = fogRelief(fogNoise(p.xz + vec2(0.0, 24.0)), thn);
-          vec3 nrm = normalize(vec3(-(rx - r0) / 24.0 * 3.5, 1.0, -(rz - r0) / 24.0 * 3.5));
-          float lam = max(dot(nrm, uKeyDir), 0.0) / max(uKeyDir.y, 0.12);
-          slope = mix(1.0, clamp(lam, 0.12, 1.3), 1.0 - smoothstep(0.0, 40.0, below));
+          vec3 nrm = normalize(vec3(-(rx - r0) / 24.0 * 3.0, 1.0, -(rz - r0) / 24.0 * 3.0));
+          lamb = max(dot(nrm, uKeyDir), 0.0);
         }
-        vec3 sun = uKeyColor * (multiScatter(od, cosT) * uLight.x * 0.6 + clamp(uKeyDir.y, 0.08, 1.0) * tdf * 0.06 / (1.0 + 0.3 * od)) * (0.3 + 0.7 * cr) * slope;
-        vec3 amb = ambTop * uLight.y * (0.35 + 0.65 * exp(-uMarine.x * below * 0.25)) * (0.45 + 0.55 * cr);
+        float Tl = exp(-od * 0.6);
+        vec3 sunSurf = uKeyColor * (0.27 * lamb * (0.3 + 0.7 * Tl) + 0.8 * phase2(cosT, 1.0) * Tl) * (0.35 + 0.65 * cr);
+        vec3 sunDeep = uKeyColor * (multiScatter(od, cosT) * uLight.x * 0.4 + clamp(uKeyDir.y, 0.08, 1.0) * tdf * 0.05 / (1.0 + 0.3 * od));
+        vec3 sun = mix(sunDeep, sunSurf, ws);
+        vec3 amb = ambTop * uLight.y * mix(0.55 * (0.35 + 0.65 * exp(-uMarine.x * below * 0.25)), 0.3 * (0.35 + 0.65 * cr), ws);
         vec3 gl = uGlow * glow * (0.6 + 0.4 * exp(-max(h, 0.0) / 250.0));
         S = sun + amb + gl;
       }

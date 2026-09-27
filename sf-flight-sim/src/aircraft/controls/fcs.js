@@ -104,7 +104,7 @@ export class FlightControls {
     const anyWheel = wl[0].contact || wl[1].contact || wl[2].contact;
     const kbdLike = pilot.source === 'keyboard' || pilot.source === 'touch';
     if (!pilot.pitchHeld || stick <= 0.02) {
-      if (this.rot) { this.rot = false; this.captureT = 0; if (!this.fbw) this.pitchMode = anyWheel ? 'none' : 'capture'; else this.pitchMode = 'release'; }
+      if (this.rot) { this.rot = false; this.captureT = 0; this.holdT = 1.0; if (!this.fbw) this.pitchMode = anyWheel && wl[0].contact ? 'none' : 'capture'; else this.pitchMode = 'release'; }
     } else if (kbdLike && anyWheel && ias > 13 && c.rotPitch) {
       if (!this.rot) { this.rot = true; this.rotCap = Math.max(theta, m.groundPitch * DEG); }
     }
@@ -187,7 +187,9 @@ export class FlightControls {
       const pil = stick >= 0 ? stick * elevUp * auth : stick * elevDown * auth;
       const trimMax = c.trimDeg * DEG;
       const noseUp = wow && !m.gear.wheels[0].contact && ias > 18;
-      const assisted = this.assist.autoTrim && (inAir || noseUp) && !pilot.pitchHeld;
+      // right after a rotation-law release: hold/capture attitude, ignore the auto-centring residual
+      this.holdT = Math.max(0, (this.holdT || 0) - dt);
+      const assisted = this.assist.autoTrim && (inAir || noseUp || this.holdT > 0) && !pilot.pitchHeld;
       if (apOn) {
         this.mode = 'autopilot';
         const qCmd = clamp(1.0 * (ap.gammaCmd - gamma) * cphi + qTurnFull, -4 * DEG, 4 * DEG);

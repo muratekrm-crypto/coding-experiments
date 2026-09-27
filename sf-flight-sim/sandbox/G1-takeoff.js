@@ -25,9 +25,9 @@ const runTakeoff = (vr) => {
   inp.injectDown('ArrowDown', false);
   return { type: p.typeId, rotKt: rotKt && +rotKt.toFixed(1), liftKt, maxGroundPitch: +maxGnd.toFixed(1), climbFpm15s: climb, end: { agl: +s.agl.toFixed(0), kt: +(s.ias / 0.514444).toFixed(0), pitch: +s.pitch.toFixed(1), roll: +s.roll.toFixed(1), mode: s.fcsMode }, crashed: s.crashed, log: log.slice(0, 12) };
 };
-const res = [runTakeoff(57)];
-await engine.startFlight({ aircraft: 'a320', spawn: 'sfo-28r' }); engine.setPaused(true);
-res.push(runTakeoff(147));
-await engine.startFlight({ aircraft: 'f18', spawn: 'sfo-28r' }); engine.setPaused(true);
-res.push(runTakeoff(150));
+const only = engine.params.g1only;   // e.g. &g1only=c172 to run a single type
+const res = [];
+if (!only || only === 'c172') res.push(runTakeoff(57));
+if (!only || only === 'a320') { await engine.startFlight({ aircraft: 'a320', spawn: 'sfo-28r' }); engine.setPaused(true); res.push(runTakeoff(147)); }
+if (!only || only === 'f18') { await engine.startFlight({ aircraft: 'f18', spawn: 'sfo-28r' }); engine.setPaused(true); res.push(runTakeoff(150)); }
 return JSON.stringify(res);
