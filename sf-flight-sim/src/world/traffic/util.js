@@ -73,6 +73,16 @@ export function flatTriangle(a, b, c, color) {
   return paint(g, color);
 }
 
+/** A flat (double-sided) quad a-b-c-d in order, e.g. a wing or tail surface. */
+export function flatQuad(a, b, c, d, color) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([...a, ...b, ...c, ...d]), 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2));
+  g.setIndex([0, 1, 2, 0, 2, 3]);
+  g.computeVertexNormals();
+  return paint(g, color);
+}
+
 export function coloredBox(w, h, d, color, cx = 0, cy = 0, cz = 0, ry = 0) {
   const g = new THREE.BoxGeometry(Math.max(w, 1e-3), Math.max(h, 1e-3), Math.max(d, 1e-3));
   if (ry) g.rotateY(ry);
@@ -168,7 +178,7 @@ export function arcLengthOf(pts) {
   for (let i = 1; i < pts.length; i++) {
     cum[i] = cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z);
   }
-  return { cum, total: cum[cum.length - 1] || 0 };
+  return { points: pts, cum, total: cum[cum.length - 1] || 0 };
 }
 
 /** Sample a {x,z,tx,tz} point at arc length `s` along `pts`/`cum` (clamped), searching from hint segment `seg`. */

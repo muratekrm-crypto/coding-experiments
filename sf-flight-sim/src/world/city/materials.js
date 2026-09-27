@@ -75,6 +75,7 @@ varying float vKind;
 varying float vSeed;
 uniform float uNight;
 uniform float uWinBright;
+uniform vec2 uLit;   // lit-window fraction multipliers (offices, homes) by hour
 ${GLSL_COMMON}
 
 // Facade / roof evaluation. Returns albedo (linear), roughness, metalness, emissive, AO, and a
@@ -180,6 +181,7 @@ void cityFacade(float isRoof, out vec3 alb, out float rough, out float metal, ou
   } else if (kind == ${S.RIBBON}.0) {
     ribbon = 1.0; colW = 1.6; sill = 0.33; winH = 0.42; litP = 0.35; litC = vec3(0.9, 0.95, 1.0); glassT = vec3(0.05, 0.06, 0.07); gMetal = 0.2;
   }
+  litP *= resi > 0.5 ? uLit.y : uLit.x;
   float gh = ground > 0.5 ? (ground == 1.0 ? 2.9 : max(fh * 1.25, 4.2)) : fh;
   if (ground == 3.0) gh = max(fh * 1.3, 5.0);
 
@@ -272,7 +274,7 @@ void cityFacade(float isRoof, out vec3 alb, out float rough, out float metal, ou
       win = shop;
       // lit shops at night
       float litS = step(ch3(seed, floor(gx / 6.0), 3.0), ground == 2.0 ? 0.8 : 0.9);
-      emis += (vec3(1.0, 0.78, 0.5) * litS * shop * 1.1 + sign * band * 2.0 * step(0.5, ch1(seed + 44.0))) * uNight * uWinBright;
+      emis += (vec3(1.0, 0.78, 0.5) * litS * shop * 1.4 + sign * band * 2.5 * step(0.55, ch1(seed + 44.0))) * uNight * uWinBright * uLit.x;
     } else if (ground == 4.0) {
       float nd = max(1.0, floor(L / 14.0 + 0.5));
       float gx2 = L > 0.5 ? gx / (L / nd) : 0.5;
@@ -284,17 +286,17 @@ void cityFacade(float isRoof, out vec3 alb, out float rough, out float metal, ou
 
   // night: lit windows (warm homes, cool offices), filtered to the mean at distance
   float lit, li;
-  if (curtain > 0.5) { lit = step(ch3(seed * 2.0 + 1.0, floor(col / 4.0), fl), litP); li = mix(0.55, 1.0, ch3(seed, fl, 3.0)); }
-  else { lit = step(ch3(seed * 2.0 + 1.0, col + L * 5.0, fl), litP); li = mix(0.45, 1.15, ch3(seed + 3.0, col, fl * 3.0)); }
+  if (curtain > 0.5) { lit = step(ch3(seed * 2.0 + 1.0, floor(col / 3.0), fl), litP); li = mix(0.35, 0.9, ch3(seed, fl, 3.0)); }
+  else { lit = step(ch3(seed * 2.0 + 1.0, col + L * 5.0, fl), litP); li = mix(0.3, 1.2, ch3(seed + 3.0, col, fl * 3.0)); }
   vec3 lc = litC * li;
   if (resi > 0.5) lc = mix(lc, vec3(1.0, 0.85, 0.62) * li, step(0.8, ch3(seed, col * 3.0, fl)));
-  vec3 winE = mix(lc * lit, litC * litP * 0.8, lodF);
+  vec3 winE = mix(lc * lit, litC * litP * 0.7, lodF);
   emis += winE * win * uNight * uWinBright * (ribbon > 0.5 && kind == ${S.PARKING}.0 ? 0.6 : 1.0);
   // crown lighting on towers
   if (H > 80.0) {
     float crown = smoothstep(H - 7.0, H - 5.5, v);
     vec3 cc = r2 < 0.55 ? vec3(1.0, 0.9, 0.75) : r2 < 0.8 ? vec3(0.8, 0.9, 1.0) : r2 < 0.9 ? vec3(0.4, 0.7, 1.0) : vec3(1.0, 0.5, 0.3);
-    emis += cc * crown * 1.6 * uNight;
+    emis += cc * crown * 0.9 * uNight;
   }
   // ground contact AO + subtle vertical gradient
   ao = mix(0.45, 1.0, smoothstep(-0.8, 7.0, v));
@@ -308,7 +310,7 @@ void cityFacade(float isRoof, out vec3 alb, out float rough, out float metal, ou
  */
 export function createBuildingMaterials(engine) {
   const su = engine.sharedUniforms;
-  const common = { uNight: su.uNight, uWinBright: { value: 0.85 } };
+  const common = { uNight: su.uNight, uWinBright: { value: 0.32 }, uLit: { value: new THREE.Vector2(0.5, 0.8) } };
   const make = (far) => {
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0.0, flatShading: far });
     m.defines = far ? { CITY_FAR: '' } : {};

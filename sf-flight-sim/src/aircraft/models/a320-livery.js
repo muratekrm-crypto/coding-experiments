@@ -77,11 +77,8 @@ export function paintA320(A, def) {
       for (let z = 17.2; z >= z0; z -= 0.1) { const f = smoothstep(z0, z0 + 6, z); cg.lineTo(z, cable(z) + off - w * f); }
       cg.closePath(); cg.fillStyle = color; cg.fill();
     };
-    ribbon(-0.08, 0.5, navy, -3.0);
-    ribbon(0.06, 0.1, red, -7.0);
-    // suspenders (thin vertical lines hanging from the cable) near the tail
-    cg.strokeStyle = 'rgba(200,16,46,0.85)'; cg.lineWidth = 0.025;
-    for (let z = 9.5; z < 16.2; z += 0.55) { cg.beginPath(); cg.moveTo(z, cable(z) + 0.06); cg.lineTo(z, Math.max(bellyY(z) + 0.1, cable(z) - 0.8)); cg.stroke(); }
+    ribbon(-0.06, 0.34, navy, -1.0);
+    ribbon(0.05, 0.075, red, -7.0);
     // titles
     {
       const hT = 0.95, dir = side === 'fusL' ? 1 : -1, zc = -5.4, gap = 0.35;

@@ -415,7 +415,10 @@ export function makeBuildings(core, earcut, C) {
     if (lod === 3 && height < 15 && area < 2500) return;
     if (lod === 2 && height < 4.5 && area < 70) return;
     let o = null;
-    if (lod === 1 && n > 4) { const r = core.simplifyRing(p, n, 0.6); if (r) { p = r.p; n = r.n; } }
+    if (lod === 1 && n > 4) {
+      if (area < 170 && !shape) { o = core.obb(p, n); p = core.obbRing(o); n = 4; }
+      else { const r = core.simplifyRing(p, n, 1.0); if (r) { p = r.p; n = r.n; } }
+    }
     else if (lod >= 2) {
       if (area < (lod === 2 ? 400 : 1500) || n > 80) { o = core.obb(p, n); p = core.obbRing(o); n = 4; }
       else if (n > 4) { const r = core.simplifyRing(p, n, lod === 2 ? 1.5 : 3); if (r) { p = r.p; n = r.n; } }

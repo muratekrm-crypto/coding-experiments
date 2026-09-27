@@ -185,7 +185,7 @@ export function makeRoads(core, C) {
         if (D.roadSkip && D.roadSkip[ri]) continue;  // landmark bridge decks (drawn by landmarks)
         if (far && !(cls <= 4 || cls === 10)) continue;
         const bridge = (fl & 1) !== 0;
-        const m = densify(ri, far ? 60 : 10, terr, bridge);
+        const m = densify(ri, far ? 60 : 18, terr, bridge);
         if (m < 2) continue;
         const hw = roadWidth(cls, R.width[ri]) * 0.5;
         let sidewalk = false;

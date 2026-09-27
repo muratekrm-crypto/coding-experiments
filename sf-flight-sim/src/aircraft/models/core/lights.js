@@ -54,6 +54,9 @@ void main() {
   gl_FragColor = vec4(vCol * f, 1.0);
 }`;
 
+// [intensity factor by day, size factor by day] (x -> full value at night)
+const DAY = { nav: [0.5, 0.55], strobe: [0.65, 0.5], beacon: [0.6, 0.55], landing: [0.25, 0.5], taxi: [0.25, 0.5], logo: [0, 0.5] };
+
 const COLORS = {
   red: [1.0, 0.07, 0.03], green: [0.08, 1.0, 0.3], white: [1.0, 0.93, 0.85], strobe: [0.92, 0.95, 1.0],
   beacon: [1.0, 0.09, 0.03], landing: [1.0, 0.94, 0.84], logo: [1.0, 0.95, 0.9],
@@ -152,8 +155,10 @@ export class LightRig {
         default: on = 0;
       }
       const c = COLORS[s.color] || COLORS.white;
-      const I = s.intensity * on * (s.kind === 'nav' ? 0.6 + 0.4 * night : 1);
-      const size = s.size * (s.kind === 'nav' ? 0.8 + 0.5 * night : 1);
+      // daylight scaling (eye adaptation): lights read as small points by day, full glow at night
+      const k = DAY[s.kind] || DAY.nav;
+      const I = s.intensity * on * (k[0] + (1 - k[0]) * night);
+      const size = s.size * (k[1] + (1 - k[1]) * night);
       this.aCol.setXYZW(i, c[0] * I, c[1] * I, c[2] * I, size);
       if (s.bone && root) {
         s.bone.updateWorldMatrix(true, false);
@@ -168,7 +173,7 @@ export class LightRig {
       const k = s.spec.kind;
       let on = k === 'landing' ? L.landing : k === 'taxi' ? L.taxi : 0;
       if (s.spec.gearLight && gear < 0.98) on = 0;
-      s.light.intensity = on ? s.spec.intensity : 0;
+      s.light.intensity = on ? s.spec.intensity * (0.08 + 0.92 * night) : 0;
     }
   }
 

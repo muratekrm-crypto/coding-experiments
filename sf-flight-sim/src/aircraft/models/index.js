@@ -13,19 +13,12 @@
 import * as THREE from 'three';
 import { AIRCRAFT_DEFS } from '../defs/index.js';
 import { buildC172 } from './c172.js';
+import { buildA320 } from './a320.js';
+import { buildF18 } from './f18.js';
+import * as cockpitMod from '../cockpit/index.js';
 
-const BUILDERS = {
-  c172: buildC172,
-  a320: (def, engine) => import('./a320.js').then((m) => m.buildA320(def, engine)),
-  f18: (def, engine) => import('./f18.js').then((m) => m.buildF18(def, engine)),
-};
-
-let _cockpitMod = null;
-const _cockpitPromise = import('../cockpit/index.js').then((m) => { _cockpitMod = m; }).catch((e) => { console.warn('[aircraft-model] cockpit module unavailable', e); });
-const _typeMods = {};
-for (const k of ['a320', 'f18']) {
-  import(`./${k}.js`).then((m) => { _typeMods[k] = m; }).catch(() => { /* not built yet */ });
-}
+const BUILDERS = { c172: buildC172, a320: buildA320, f18: buildF18 };
+const _cockpitMod = cockpitMod;
 
 /**
  * Create the visual model for an aircraft type.
@@ -60,21 +53,7 @@ export function createAircraftModel(typeId, engine) {
     impl.setView?.(view);
     cockpit?.setView?.(view);
   };
-  const build = (mod) => {
-    try {
-      const fn = def.id === 'c172' ? buildC172 : mod?.[def.id === 'a320' ? 'buildA320' : 'buildF18'];
-      if (!fn) return false;
-      attach(fn(def, engine));
-      return true;
-    } catch (e) {
-      console.warn(`[aircraft-model] build ${def.id} failed`, e);
-      return true;
-    }
-  };
-  if (def.id === 'c172') build(null);
-  else if (_typeMods[def.id]) build(_typeMods[def.id]);
-  else BUILDERS[def.id]?.(def, engine)?.then?.((b) => attach(b)).catch((e) => console.warn(`[aircraft-model] build ${def.id} failed`, e));
-  if (!_cockpitMod) _cockpitPromise.then(() => tryCockpit() || applyView());
+  try { attach(BUILDERS[def.id](def, engine)); } catch (e) { console.warn(`[aircraft-model] build ${def.id} failed`, e); }
 
   return {
     object3d,

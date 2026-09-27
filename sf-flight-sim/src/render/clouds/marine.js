@@ -155,15 +155,17 @@ export function bakeMarineMask(engine, size = 512) {
     const i = k % n, j = (k - i) / n;
     const nz = fbm(i * 0.045 + 3.1, j * 0.045 + 8.7);          // ~2.8 km fingers
     const nz2 = fbm(i * 0.11 + 1.3, j * 0.11 + 4.2);
-    const pt = pathT[k] + (nz - 0.5) * 7000;
+    const pt = pathT[k] + (nz - 0.5) * 6000;
     const pl = pathL[k] + (nz2 - 0.5) * 2500;
-    const fBay = 1 - smooth(4500, 13500, pt);                   // dies out across the Bay
-    const fLand = 1 - smooth(3000, 7500, pl);                   // burns off inland
+    const fBay = 1 - smooth(3500, 10500, pt);                   // thins across the Bay (Alcatraz / Angel Island)
+    const fLand = 1 - smooth(2500, 6500, pl);                   // burns off inland (downtown clear)
     dens[k] = Math.max(0, Math.min(1, fBay * fLand * (0.8 + 0.4 * nz2)));
-    topF[k] = dens[k] > 0.02 ? top[k] : 0;
+    // thinning fog also sinks: the top drops toward the ground/water where the layer dies out
+    const floor = Math.max(0, terr[k]);
+    topF[k] = dens[k] > 0.02 ? floor + (top[k] - floor) * (0.35 + 0.65 * smooth(0.0, 0.7, dens[k])) : 0;
     base[k] = land[k] ? Math.min(Math.max(0, (pathL[k] - 1800) * 0.03), Math.max(0, top[k] - 80)) : 0;
   }
-  const topB = blur(topF, n, 2), densB = blur(dens, n, 2), baseB = blur(base, n, 3);
+  const topB = blur(topF, n, 3), densB = blur(dens, n, 4), baseB = blur(base, n, 3);
   const glowB = blur(glow, n, 6);
   let gmax = 0.001; for (let k = 0; k < N; k++) gmax = Math.max(gmax, glowB[k]);
 
@@ -190,7 +192,8 @@ export function bakeMarineMask(engine, size = 512) {
     out.top = bl(topB); out.dens = bl(densB); out.base = bl(baseB); out.glow = bl(glowN);
     return out;
   }
-  return { texture, size: n, bounds: B, sample };
+  let maxTop = 0; for (let k = 0; k < N; k++) maxTop = Math.max(maxTop, topB[k]);
+  return { texture, size: n, bounds: B, sample, maxTop };
 }
 
 function smooth(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }

@@ -23,6 +23,7 @@ varying vec3 vFacing;
 varying vec3 vCenter;
 varying float vIntensity;
 varying float vDayFloor;
+varying float vDist;
 varying vec2 vLocal;
 #include <common>
 #include <logdepthbuf_pars_vertex>
@@ -34,6 +35,7 @@ void main() {
   vCenter = center;
   float baseScale = length(vec3(instanceMatrix[0][0], instanceMatrix[1][0], instanceMatrix[2][0]));
   float dist = distance(uCamPos, center);
+  vDist = dist;
   float size = baseScale + dist * aGrow;
   vec3 right = normalize(vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]));
   vec3 up = normalize(vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]));
@@ -47,12 +49,14 @@ void main() {
 const FRAG = /* glsl */ `
 uniform vec3 uCamPos;
 uniform float uNight;
+uniform float uVisibility;
 varying vec3 vColorA;
 varying vec3 vColorB;
 varying vec3 vFacing;
 varying vec3 vCenter;
 varying float vIntensity;
 varying float vDayFloor;
+varying float vDist;
 varying vec2 vLocal;
 #include <common>
 #include <logdepthbuf_pars_fragment>
@@ -66,7 +70,12 @@ void main() {
     vec3 viewDir = normalize(uCamPos - vCenter);
     col = (dot(viewDir, vFacing) > 0.0) ? vColorA : vColorB;
   }
-  float dayFactor = mix(vDayFloor, 1.0, uNight);
+  // Daytime: fixtures read as tiny, barely-lit lenses, only close up, unless low visibility
+  // (fog / marine layer) makes them operationally relevant — then they fade toward full night look.
+  float fogBoost = smoothstep(8000.0, 1500.0, uVisibility);
+  float effNight = max(uNight, fogBoost);
+  float dayVis = smoothstep(300.0, 60.0, vDist);
+  float dayFactor = mix(vDayFloor * dayVis, 1.0, effNight);
   vec3 emissive = col * (vIntensity * dayFactor * falloff);
   gl_FragColor = vec4(emissive, 1.0);
 }
@@ -83,7 +92,7 @@ export function createLightBuilder() {
       colorB: opts.colorB || opts.colorA || [1, 1, 1],
       facing: opts.facing || [0, 0, 0],
       intensity: opts.intensity ?? 8,
-      dayFloor: opts.dayFloor ?? 0.16,
+      dayFloor: opts.dayFloor ?? 0.035,
       grow: opts.grow ?? 0.0006,
     });
     return defs.length - 1;
@@ -92,7 +101,7 @@ export function createLightBuilder() {
     const n = Math.max(1, defs.length);
     const geo = new THREE.PlaneGeometry(1, 1);
     const mat = new THREE.ShaderMaterial({
-      uniforms: { uCamPos: sharedUniforms.uCamPos, uNight: sharedUniforms.uNight },
+      uniforms: { uCamPos: sharedUniforms.uCamPos, uNight: sharedUniforms.uNight, uVisibility: { value: 60000 } },
       vertexShader: VERT, fragmentShader: FRAG,
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true,
       side: THREE.DoubleSide,
@@ -123,7 +132,7 @@ export function createLightBuilder() {
     g.setAttribute('aIntensity', intAttr);
     g.setAttribute('aDayFloor', new THREE.InstancedBufferAttribute(aDayFloor, 1));
     g.setAttribute('aGrow', new THREE.InstancedBufferAttribute(aGrow, 1));
-    return { mesh, intAttr, intensity: aIntensity, base };
+    return { mesh, intAttr, intensity: aIntensity, base, uVisibility: mat.uniforms.uVisibility };
   }
   return { add, build };
 }
@@ -146,7 +155,7 @@ export function buildAirfieldLights(lb, runways, twSegs) {
       for (let s = 0; s <= rw.length; s += 60) {
         const cx = rw.A.x + rw.dir.x * s + l.x * sign * half, cz = rw.A.z + rw.dir.z * s + l.z * sign * half;
         const yellow = Math.min(s, rw.length - s) < 610;
-        lb.add({ x: cx, y: rw.elev + 0.3, z: cz }, { size: 0.32, colorA: yellow ? YELLOW : WHITE, intensity: 9, dayFloor: 0.15, grow: 0.0006 });
+        lb.add({ x: cx, y: rw.elev + 0.3, z: cz }, { size: 0.32, colorA: yellow ? YELLOW : WHITE, intensity: 9, dayFloor: 0.035, grow: 0.0006 });
       }
     }
     let i = 0;
@@ -154,7 +163,7 @@ export function buildAirfieldLights(lb, runways, twSegs) {
       const cx = rw.A.x + rw.dir.x * s, cz = rw.A.z + rw.dir.z * s;
       const dMin = Math.min(s, rw.length - s);
       const colorA = dMin < 305 ? RED : dMin < 914 ? (i % 2 === 0 ? RED : WHITE) : WHITE;
-      lb.add({ x: cx, y: rw.elev + 0.3, z: cz }, { size: 0.28, colorA, intensity: 10, dayFloor: 0.15, grow: 0.0006 });
+      lb.add({ x: cx, y: rw.elev + 0.3, z: cz }, { size: 0.28, colorA, intensity: 10, dayFloor: 0.035, grow: 0.0006 });
     }
     for (const end of rw.ends) {
       const el = leftOf(end.dir.x, end.dir.z);
@@ -163,7 +172,7 @@ export function buildAirfieldLights(lb, runways, twSegs) {
         const off = (k - (n - 1) / 2) * (rw.width / (n - 1));
         const cx = end.thresholdPos.x + el.x * off, cz = end.thresholdPos.z + el.z * off;
         lb.add({ x: cx, y: end.thresholdPos.y + 0.3, z: cz }, {
-          size: 0.4, colorA: GREEN, colorB: RED, facing: [-end.dir.x, 0, -end.dir.z], intensity: 15, dayFloor: 0.35, grow: 0.0009,
+          size: 0.4, colorA: GREEN, colorB: RED, facing: [-end.dir.x, 0, -end.dir.z], intensity: 15, dayFloor: 0.06, grow: 0.0009,
         });
       }
       const halfLen = rw.length / 2 - 60;
@@ -171,7 +180,7 @@ export function buildAirfieldLights(lb, runways, twSegs) {
         const cx = end.thresholdPos.x + end.dir.x * s, cz = end.thresholdPos.z + end.dir.z * s;
         for (const side of [-1, 1]) {
           const ox = el.x * side * 9, oz = el.z * side * 9;
-          lb.add({ x: cx + ox, y: end.thresholdPos.y + 0.25, z: cz + oz }, { size: 0.28, colorA: WHITE, intensity: 10, dayFloor: 0.15, grow: 0.0006 });
+          lb.add({ x: cx + ox, y: end.thresholdPos.y + 0.25, z: cz + oz }, { size: 0.28, colorA: WHITE, intensity: 10, dayFloor: 0.035, grow: 0.0006 });
         }
       }
       for (let k = 0; k < 4; k++) {
@@ -179,7 +188,7 @@ export function buildAirfieldLights(lb, runways, twSegs) {
         const cx = end.thresholdPos.x + end.dir.x * 300 + el.x * off, cz = end.thresholdPos.z + end.dir.z * 300 + el.z * off;
         const th = (PAPI_DEG[k] * Math.PI) / 180;
         const facing = [end.dir.x * Math.sin(th), Math.cos(th), end.dir.z * Math.sin(th)];
-        lb.add({ x: cx, y: end.thresholdPos.y + 0.9, z: cz }, { size: 0.5, colorA: WHITE, colorB: RED, facing, intensity: 19, dayFloor: 0.65, grow: 0.0012 });
+        lb.add({ x: cx, y: end.thresholdPos.y + 0.9, z: cz }, { size: 0.5, colorA: WHITE, colorB: RED, facing, intensity: 19, dayFloor: 0.10, grow: 0.0012 });
       }
       if (end.ident === '28L' || end.ident === '28R') {
         const nStations = Math.round(900 / 30.5);
@@ -190,9 +199,9 @@ export function buildAirfieldLights(lb, runways, twSegs) {
           const spread = wide ? 9 : 3.2, count = wide ? 9 : 3;
           for (let k = 0; k < count; k++) {
             const off = (k - (count - 1) / 2) * (spread / (((count - 1) / 2) || 1));
-            lb.add({ x: cx + el.x * off, y: end.thresholdPos.y + 0.4, z: cz + el.z * off }, { size: 0.4, colorA: WHITE, intensity: 16, dayFloor: 0.55, grow: 0.0009 });
+            lb.add({ x: cx + el.x * off, y: end.thresholdPos.y + 0.4, z: cz + el.z * off }, { size: 0.4, colorA: WHITE, intensity: 16, dayFloor: 0.08, grow: 0.0009 });
           }
-          const idx = lb.add({ x: cx, y: end.thresholdPos.y + 0.6, z: cz }, { size: 0.55, colorA: WHITE, intensity: 10, dayFloor: 0.55, grow: 0.0014 });
+          const idx = lb.add({ x: cx, y: end.thresholdPos.y + 0.6, z: cz }, { size: 0.55, colorA: WHITE, intensity: 10, dayFloor: 0.08, grow: 0.0014 });
           flashers.push({ idx, stationT: s / 900 });
         }
       }
@@ -204,10 +213,10 @@ export function buildAirfieldLights(lb, runways, twSegs) {
     const n = Math.max(1, Math.round(L / 30));
     for (let k = 0; k <= n; k++) {
       const t = (k / n) * L; const cx = s.ax + fx * t, cz = s.az + fz * t;
-      lb.add({ x: cx, y: s.y + 0.25, z: cz }, { size: 0.24, colorA: GREEN, intensity: 6, dayFloor: 0.12, grow: 0.0005 });
+      lb.add({ x: cx, y: s.y + 0.25, z: cz }, { size: 0.24, colorA: GREEN, intensity: 6, dayFloor: 0.03, grow: 0.0005 });
       for (const side of [-1, 1]) {
         const ox = l.x * side * (s.width / 2 - 0.2), oz = l.z * side * (s.width / 2 - 0.2);
-        lb.add({ x: cx + ox, y: s.y + 0.25, z: cz + oz }, { size: 0.24, colorA: BLUE, intensity: 6, dayFloor: 0.12, grow: 0.0005 });
+        lb.add({ x: cx + ox, y: s.y + 0.25, z: cz + oz }, { size: 0.24, colorA: BLUE, intensity: 6, dayFloor: 0.03, grow: 0.0005 });
       }
     }
   }

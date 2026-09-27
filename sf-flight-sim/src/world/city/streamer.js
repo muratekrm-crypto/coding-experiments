@@ -87,6 +87,8 @@ export class CityStreamer {
     this.boost = 0;
     this.radii = { city: 4000, far: 20000, near: 1200, bigFrac: 0.5 };
     this.idle = false;
+    this.splitFrac = 0.75;
+    this.frame = 0;
   }
 
   setRadii(r) { Object.assign(this.radii, r); }
@@ -103,7 +105,7 @@ export class CityStreamer {
       t.dist = boxDist(cam, t.x0, t.z0, TILE);
       if (t.bCount === 0 && t.rCount === 0) continue;
       const inRange = t.dist < far * 1.05;
-      const wantSplit = inRange && t.dist < (t.split ? city * 1.12 : city);
+      const wantSplit = inRange && t.dist < (t.split ? city * 1.12 : city) * this.splitFrac;
       for (const c of t.chunks) c.dist = boxDist(cam, c.x0, c.z0, CHUNK);
       if (wantSplit) {
         let allReady = true;
@@ -159,6 +161,7 @@ export class CityStreamer {
     this._requestJobs(cam);
     this._integrate();
     this._fades(dt);
+    this.frame++;
     this.idle = this.pool.inflight === 0 && this.readyQueue.length === 0 && !this._pendingWanted && !this._fading;
   }
 
@@ -224,18 +227,18 @@ export class CityStreamer {
       L.state = 2;
       L.alpha = 0;
       if (!geo) { L.mesh = null; continue; }
-      L.mesh = type === 'road' ? this._roadMesh(geo) : this._buildingMesh(geo, L.lod >= 1, L.node.type === 'tile');
+      L.mesh = type === 'road' ? this._roadMesh(geo) : this._buildingMesh(geo, L.lod >= 1, L.node.type === 'tile', L.lod);
       L.mesh.visible = false;
       this.group.add(L.mesh);
       this.stats.meshes++;
     }
   }
 
-  _buildingMesh(g, far, isTile) {
+  _buildingMesh(g, far, isTile, lod) {
     const mesh = makeBuildingMesh(g, far ? this.mats.bFar : this.mats.bDetail);
     mesh.castShadow = !isTile;
     mesh.receiveShadow = true;
-    if (isTile) mesh.layers.enable(2);
+    if (lod === 3) mesh.layers.enable(2);   // water reflections: only big/tall far buildings (+ skyline)
     return mesh;
   }
 

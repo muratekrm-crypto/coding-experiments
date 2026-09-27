@@ -101,6 +101,7 @@ export async function create(engine, { onProgress } = {}) {
 
     const BEACON_PERIOD = 5.0;
     function update(dt, t) {
+      lights.uVisibility.value = engine.env?.weather?.visibility ?? 60000;
       const headT = (t * 1.05) % 1; // far->near sweep, ~1/s
       for (const f of flashers) {
         const d = Math.abs((1 - headT) - f.stationT);

@@ -12,51 +12,13 @@ precision highp sampler2D;
 precision highp sampler3D;
 `;
 
-export const DEPTH_FRAG = /* glsl */ `${HEAD}
-uniform sampler2D tDepth;
-uniform vec2 uFullSize;
-uniform float uLogDepthFC;
-${GLSL_LOGDEPTH}
-layout(location = 0) out vec4 oDepth;
-void main() {
-  ivec2 hp = ivec2(gl_FragCoord.xy);
-  ivec2 b = hp * 2, m = ivec2(uFullSize) - 1;
-  float d0 = texelFetch(tDepth, min(b, m), 0).x;
-  float d1 = texelFetch(tDepth, min(b + ivec2(1, 0), m), 0).x;
-  float d2 = texelFetch(tDepth, min(b + ivec2(0, 1), m), 0).x;
-  float d3 = texelFetch(tDepth, min(b + ivec2(1, 1), m), 0).x;
-  float d = ((hp.x + hp.y) & 1) == 0 ? min(min(d0, d1), min(d2, d3)) : max(max(d0, d1), max(d2, d3));
-  float km = d >= 0.99999 ? 10000.0 : logDepthToViewZ(d) * 0.001;
-  oDepth = vec4(km, 0.0, 0.0, 1.0);
-}
-`;
-
-/** Raymarch fragment shader. `ap` = { common, lookup } GLSL from the sky module, or null. */
-export function traceFrag(ap) {
-  return /* glsl */ `${HEAD}
-${ap ? '#define USE_AP 1\n' + ap.common + '\n' + ap.lookup : ''}
-#ifndef PI
-#define PI 3.14159265359
-#endif
+export const DENSITY_GLSL = /* glsl */ `
 #define R_EARTH_M 6371000.0
-
-layout(location = 0) out vec4 oColor;   // rgb = in-scattered radiance (incl. aerial perspective), a = transmittance
-layout(location = 1) out vec4 oAux;     // x = representative cloud distance (km), y = scene depth (km)
-
-uniform sampler2D tDepthHalf;
 uniform sampler3D tShape;
 uniform sampler3D tDetail;
 uniform sampler2D tWeather;
 uniform sampler2D tMarine;
-
-uniform vec2 uHalfSize;
-uniform vec2 uCheckerOffset;
-uniform float uChecker;
-uniform float uFrame;
-uniform mat4 uInvProj;
-uniform mat4 uCamWorld;
 uniform vec3 uCamPos;
-
 uniform vec4 uLayer;      // base (m), top (m), cloud cover, cloud-type bias
 uniform vec4 uLayer2;     // sigma (1/m), density multiplier, top variation, marine layer strength
 uniform vec4 uScales;     // 1/shape tile, 1/detail tile, 1/weather tile, 1/marine noise tile (1/m)
@@ -66,26 +28,7 @@ uniform vec2 uWeatherOff;
 uniform vec3 uMarineOff;
 uniform vec4 uMarineXf;   // minX, minZ, 1/sizeX, 1/sizeZ
 uniform vec4 uMarine;     // sigma (1/m), top scale (m), max top (m), 0
-
-uniform vec3 uKeyDir;     // sun (moon at night), toward the light
-uniform vec3 uKeyColor;   // irradiance of the key light
-uniform vec3 uAmbTop;     // sky light (radiance-ish) at cloud tops
-uniform vec3 uAmbBottom;  // at cloud bases (ground bounce)
-uniform vec3 uGlow;       // city light glow radiance (x nightFactor)
-uniform vec4 uPhase;      // g forward, g back, back weight, powder strength
-uniform vec4 uLight;      // sun scale, ambient scale, ms energy a, ms extinction b
-uniform vec3 uHazeColor;
-uniform float uHazeDensity;
-uniform float uMaxDist;
-uniform float uDetailDist;
-
 float remap01(float v, float a, float b) { return clamp((v - a) / (b - a), 0.0, 1.0); }
-float hgPhase(float c, float g) {
-  float g2 = g * g;
-  return (1.0 - g2) / (4.0 * PI * pow(max(1.0 + g2 - 2.0 * g * c, 1e-4), 1.5));
-}
-float phase2(float c, float k) { return mix(hgPhase(c, uPhase.x * k), hgPhase(c, uPhase.y * k), uPhase.z); }
-
 float heightGrad(float hf, float type) {
   vec4 st = vec4(0.0, 0.06, 0.14, 0.26), sc = vec4(0.0, 0.1, 0.32, 0.6), cu = vec4(0.0, 0.07, 0.55, 1.0);
   vec4 g = type < 0.5 ? mix(st, sc, type * 2.0) : mix(sc, cu, type * 2.0 - 1.0);
@@ -129,14 +72,76 @@ float fogDensity(vec3 p, float h, out float top, out float glow) {
   top = m.r * uMarine.y;
   if (top < 3.0 || m.g < 0.005) return 0.0;
   vec3 q = (p + uMarineOff) * uScales.w;
-  float n = textureLod(tShape, q * vec3(1.0, 2.2, 1.0), 0.0).r;
-  float n2 = textureLod(tShape, q * vec3(4.0, 5.0, 4.0) + 0.37, 0.0).r;
-  top += (n - 0.5) * 70.0 + (n2 - 0.5) * 22.0;
+  float n = textureLod(tShape, q * vec3(1.0, 2.0, 1.0), 0.0).r;              // ~1 km billows
+  float n2 = textureLod(tShape, q * vec3(4.5, 5.0, 4.5) + 0.37, 0.0).r;      // ~250 m cells
+  float thin = smoothstep(0.0, 0.6, m.g);
+  top += ((n - 0.5) * 80.0 + (n2 - 0.5) * 34.0) * (0.4 + 0.6 * thin);
   if (h > top) return 0.0;
   float base = m.a * uMarine.y;
-  float d = smoothstep(top, top - 25.0 - 55.0 * n, h) * smoothstep(base - 2.0, base + 35.0, h);
-  return d * m.g * uLayer2.w * (0.55 + 0.9 * n * n2 + 0.2 * n);
+  float d = smoothstep(top, top - 18.0 - 45.0 * n, h) * smoothstep(base - 2.0, base + 35.0, h);
+  return d * m.g * uLayer2.w * (0.5 + 0.8 * n * n2 + 0.3 * n2);
 }
+
+`;
+
+export const DEPTH_FRAG = /* glsl */ `${HEAD}
+uniform sampler2D tDepth;
+uniform vec2 uFullSize;
+uniform float uLogDepthFC;
+${GLSL_LOGDEPTH}
+layout(location = 0) out vec4 oDepth;
+void main() {
+  ivec2 hp = ivec2(gl_FragCoord.xy);
+  ivec2 b = hp * 2, m = ivec2(uFullSize) - 1;
+  float d0 = texelFetch(tDepth, min(b, m), 0).x;
+  float d1 = texelFetch(tDepth, min(b + ivec2(1, 0), m), 0).x;
+  float d2 = texelFetch(tDepth, min(b + ivec2(0, 1), m), 0).x;
+  float d3 = texelFetch(tDepth, min(b + ivec2(1, 1), m), 0).x;
+  float d = ((hp.x + hp.y) & 1) == 0 ? min(min(d0, d1), min(d2, d3)) : max(max(d0, d1), max(d2, d3));
+  float km = d >= 0.99999 ? 10000.0 : logDepthToViewZ(d) * 0.001;
+  oDepth = vec4(km, 0.0, 0.0, 1.0);
+}
+`;
+
+/** Raymarch fragment shader. `ap` = { common, lookup } GLSL from the sky module, or null. */
+export function traceFrag(ap) {
+  return /* glsl */ `${HEAD}
+${ap ? '#define USE_AP 1\n' + ap.common + '\n' + ap.lookup : ''}
+#ifndef PI
+#define PI 3.14159265359
+#endif
+
+layout(location = 0) out vec4 oColor;   // rgb = in-scattered radiance (incl. aerial perspective), a = transmittance
+layout(location = 1) out vec4 oAux;     // x = representative cloud distance (km), y = scene depth (km)
+
+uniform sampler2D tDepthHalf;
+
+uniform vec2 uHalfSize;
+uniform vec2 uCheckerOffset;
+uniform float uChecker;
+uniform float uFrame;
+uniform mat4 uInvProj;
+uniform mat4 uCamWorld;
+
+
+uniform vec3 uKeyDir;     // sun (moon at night), toward the light
+uniform vec3 uKeyColor;   // irradiance of the key light
+uniform vec3 uAmbTop;     // sky light (radiance-ish) at cloud tops
+uniform vec3 uAmbBottom;  // at cloud bases (ground bounce)
+uniform vec3 uGlow;       // city light glow radiance (x nightFactor)
+uniform vec4 uPhase;      // g forward, g back, back weight, powder strength
+uniform vec4 uLight;      // sun scale, ambient scale, ms energy a, ms extinction b
+uniform vec3 uHazeColor;
+uniform float uHazeDensity;
+uniform float uMaxDist;
+uniform float uDetailDist;
+
+${DENSITY_GLSL}
+float hgPhase(float c, float g) {
+  float g2 = g * g;
+  return (1.0 - g2) / (4.0 * PI * pow(max(1.0 + g2 - 2.0 * g * c, 1e-4), 1.5));
+}
+float phase2(float c, float k) { return mix(hgPhase(c, uPhase.x * k), hgPhase(c, uPhase.y * k), uPhase.z); }
 
 float lightOD(vec3 p, int n) {
   float thick = uLayer.y - uLayer.x;
@@ -250,7 +255,13 @@ void main() {
       if (fd > 0.002) {
         sigma = fd * uMarine.x;
         float below = max(top - h, 0.0);
-        float od = uMarine.x * 0.8 * below / max(uKeyDir.y, 0.05);
+        // short light march toward the key light through the billowy top (relief shading),
+        // plus an analytic remainder for the deep part of the layer
+        float t2, g2, od = 0.0;
+        od += fogDensity(p + uKeyDir * 12.0, h + uKeyDir.y * 12.0, t2, g2) * 24.0;
+        od += fogDensity(p + uKeyDir * 40.0, h + uKeyDir.y * 40.0, t2, g2) * 36.0;
+        od += fogDensity(p + uKeyDir * 100.0, h + uKeyDir.y * 100.0, t2, g2) * 90.0;
+        od = od * uMarine.x + uMarine.x * 0.8 * max(below - uKeyDir.y * 145.0, 0.0) / max(uKeyDir.y, 0.05);
         vec3 sun = uKeyColor * multiScatter(od, cosT) * uLight.x;
         vec3 amb = uAmbTop * uLight.y * (0.35 + 0.65 * exp(-uMarine.x * below * 0.35));
         vec3 gl = uGlow * glow * (0.6 + 0.4 * exp(-max(h, 0.0) / 250.0));
@@ -412,5 +423,45 @@ void main() {
   }
   vec4 cl = ws > 1e-3 ? acc / ws : best;
   oColor = vec4(sc.rgb * cl.a + cl.rgb, sc.a);
+}
+`;
+
+/** Cloud shadow map: sun transmittance for ground points (y = 0) around the camera. */
+export const SHADOW_FRAG = /* glsl */ `${HEAD}
+${DENSITY_GLSL}
+layout(location = 0) out vec4 oShadow;
+uniform vec3 uSunDirS;
+uniform vec4 uShadowXf;   // minX, minZ, size (m), texels
+void main() {
+  vec2 xz = uShadowXf.xy + gl_FragCoord.xy / uShadowXf.w * uShadowXf.z;
+  vec3 L = normalize(vec3(uSunDirS.x, max(uSunDirS.y, 0.06), uSunDirS.z));
+  float Tm = 1.0;
+  if (uLayer.z > 0.001) {
+    float t0 = uLayer.x / L.y, t1 = uLayer.y / L.y, dt = (t1 - t0) / 10.0, od = 0.0, hf, cv;
+    for (int i = 0; i < 10; i++) {
+      vec3 p = vec3(xz.x, 0.0, xz.y) + L * (t0 + (float(i) + 0.5) * dt);
+      od += mainDensity(p, p.y, 1.0, false, hf, cv) * dt;
+    }
+    Tm = exp(-od * uLayer2.x * uLayer2.y * 0.6);
+  }
+  vec4 m = textureLod(tMarine, (xz - uMarineXf.xy) * uMarineXf.zw, 0.0);
+  float Tf = exp(-uMarine.x * 0.4 * m.g * uLayer2.w * m.r * uMarine.y / L.y);
+  oShadow = vec4(Tm * Tf, Tm, Tf, 1.0);
+}
+`;
+
+/**
+ * GLSL helper for other modules (terrain, city, water, pipeline): multiply the direct sun term by
+ * cloudShadow(worldPos, sunDir). Needs engine.clouds.shadow.uniforms (tCloudShadow, uCloudShadowXf).
+ */
+export const GLSL_CLOUD_SHADOW = /* glsl */ `
+uniform sampler2D tCloudShadow;
+uniform vec4 uCloudShadowXf;   // minX, minZ, 1/size, enabled (0/1)
+float cloudShadow(vec3 p, vec3 sunDir) {
+  if (uCloudShadowXf.w < 0.5) return 1.0;
+  vec2 xz = p.xz - sunDir.xz / max(sunDir.y, 0.06) * max(p.y, 0.0);
+  vec2 uv = (xz - uCloudShadowXf.xy) * uCloudShadowXf.z;
+  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return 1.0;
+  return texture(tCloudShadow, uv).r;
 }
 `;

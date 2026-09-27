@@ -56,6 +56,18 @@ export class ModelBuilder {
     else for (let i = 0; i < p.count; i++) b.idx.push(base + i);
   }
 
+  /** Like add(), but chooses the bone per vertex: boneOf(x, y, z) -> bone name. */
+  addSplit(mat, geom, boneOf) {
+    const before = this.buckets.get(mat)?.bone.length || 0;
+    this.add(mat, geom, 'root');
+    const b = this.buckets.get(mat);
+    for (let i = before; i < b.bone.length; i++) {
+      const n = boneOf(b.pos[i * 3], b.pos[i * 3 + 1], b.pos[i * 3 + 2]);
+      const bi = this.boneIndex[n];
+      if (bi !== undefined) b.bone[i] = bi;
+    }
+  }
+
   /**
    * Emit meshes. materials: {key: Material}. Returns { group, meshes, bones, skeleton }.
    * opts: { radius (bounding sphere), shadow: {key: bool}, order: {key: renderOrder} }
@@ -88,12 +100,13 @@ export class ModelBuilder {
       g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
       g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
       g.setIndex(nv > 65535 ? new THREE.Uint32BufferAttribute(b.idx, 1) : new THREE.Uint16BufferAttribute(b.idx, 1));
-      g.boundingSphere = sphere.clone();
-      g.boundingBox = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(), new THREE.Vector3(1, 1, 1).multiplyScalar(sphere.radius * 2));
+      g.computeBoundingBox();                       // accurate rest-pose bounds (camera framing)
+      g.boundingSphere = sphere.clone();            // generous sphere for culling (moving parts)
       const mesh = new THREE.SkinnedMesh(g, mat);
       mesh.name = key;
       mesh.bind(skeleton, new THREE.Matrix4());
       mesh.boundingSphere = sphere.clone();
+      mesh.boundingBox = g.boundingBox.clone();
       const sh = opts.shadow?.[key] ?? !mat.transparent;
       mesh.castShadow = sh; mesh.receiveShadow = !mat.transparent;
       if (opts.order?.[key] !== undefined) mesh.renderOrder = opts.order[key];
@@ -118,6 +131,16 @@ export function setOffset(bone, x = 0, y = 0, z = 0) {
   if (!bone) return;
   _v.set(x, y, z).applyQuaternion(bone.userData.rq);
   bone.position.copy(bone.userData.rp).add(_v);
+}
+
+/**
+ * Sign so that a positive rotation about the bone axis moves point `p` (body space) along `dir`.
+ * Use: setRot(bone, teSign(...) * angle) to get sign-correct control-surface motion.
+ */
+export function teSign(pivot, axis, p, dir) {
+  const r = new THREE.Vector3().subVectors(p, pivot);
+  const v = new THREE.Vector3().crossVectors(axis, r);
+  return v.dot(dir) >= 0 ? 1 : -1;
 }
 
 /** Hide (s=0) / show (s=1) a bone subtree by scaling. */

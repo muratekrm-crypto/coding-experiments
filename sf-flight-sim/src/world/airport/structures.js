@@ -105,8 +105,8 @@ export function buildStructures(engine, data, lb, fallbackElev) {
     const t = buildTower(towerPos, tower.height);
     group.add(t.group);
     cabMat = t.cabMat;
-    beaconWhiteIdx = lb.add(t.topPos, { size: 0.7, colorA: [1, 1, 1], intensity: 8, dayFloor: 0.4, grow: 0.001 });
-    beaconGreenIdx = lb.add(t.topPos, { size: 0.7, colorA: [0.15, 1, 0.35], intensity: 8, dayFloor: 0.4, grow: 0.001 });
+    beaconWhiteIdx = lb.add(t.topPos, { size: 0.7, colorA: [1, 1, 1], intensity: 8, dayFloor: 0.08, grow: 0.001 });
+    beaconGreenIdx = lb.add(t.topPos, { size: 0.7, colorA: [0.15, 1, 0.35], intensity: 8, dayFloor: 0.08, grow: 0.001 });
   }
 
   const windsocks = [];

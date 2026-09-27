@@ -156,15 +156,21 @@ export async function create(engine, { onProgress } = {}) {
       streamer.update(dt, cam);
       trees.update(dt, cam, engine.height || 720);
       lights.update(cam, engine.height || 720);
+      // lit-window fractions by hour (offices empty late at night, homes until ~midnight)
+      const h = engine.env.timeOfDay ?? 20;
+      const hh = h < 12 ? h + 24 : h;           // 12..36
+      const office = hh < 17 ? 0.9 : hh < 19 ? 0.9 - (hh - 17) * 0.2 : hh < 23 ? 0.5 - (hh - 19) * 0.08 : hh < 29 ? 0.18 - (hh - 23) * 0.02 : 0.06 + (hh - 29) * 0.15;
+      const home = hh < 18 ? 0.5 : hh < 22 ? 0.5 + (hh - 18) * 0.12 : hh < 25 ? 0.98 - (hh - 22) * 0.22 : hh < 29 ? 0.32 - (hh - 25) * 0.06 : 0.12 + (hh - 29) * 0.1;
+      bm.common.uLit.value.set(Math.min(1, Math.max(0.05, office)), Math.min(1, Math.max(0.08, home)));
       if (params.cityDebug && (dbgT += dt) > 5) { dbgT = 0; console.log('[city]', JSON.stringify(system.getStats())); }
     },
     /** Resolves once streaming around the camera is complete (or after timeoutMs). */
     whenIdle(timeoutMs = 60000) {
       const t1 = performance.now();
       return new Promise((resolve) => {
-        let calm = 0;
+        let calm = 0, lastFrame = streamer.frame;
         const check = () => {
-          calm = streamer.idle ? calm + 1 : 0;
+          if (streamer.frame !== lastFrame) { lastFrame = streamer.frame; calm = streamer.idle ? calm + 1 : 0; }
           if (calm >= 3 || performance.now() - t1 > timeoutMs) resolve(system.getStats());
           else setTimeout(check, 50);
         };

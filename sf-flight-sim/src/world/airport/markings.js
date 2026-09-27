@@ -28,10 +28,10 @@ function buildGlyphAtlas() {
   const uv = {};
   GLYPHS.forEach((ch, i) => {
     const cx = (i % cols) * cell, cy = Math.floor(i / cols) * cell;
-    ctx.font = `900 ${Math.round(cell * 0.86)}px Arial Black, Arial, sans-serif`;
+    ctx.font = `900 ${Math.round(cell * 1.06)}px Arial Black, Arial, sans-serif`;
     ctx.save();
-    ctx.translate(cx + cell / 2, cy + cell / 2 + cell * 0.05);
-    ctx.scale(0.62, 1.0); // FAA numerals are narrower than tall (~3:5)
+    ctx.translate(cx + cell / 2, cy + cell / 2 + cell * 0.02);
+    ctx.scale(0.66, 1.0); // FAA numerals are narrower than tall (~3:5)
     ctx.fillText(ch, 0, 0);
     ctx.restore();
     uv[ch] = { u0: cx / cnv.width, v0: cy / cnv.height, u1: (cx + cell) / cnv.width, v1: (cy + cell) / cnv.height };
@@ -47,22 +47,28 @@ function buildGlyphAtlas() {
 }
 
 // ---------------------------------------------------------------------- runway end markings
-const THRESH_N = 16, THRESH_W = 2.6, THRESH_GAP = 0.6, THRESH_LEN = 45.0;
-const CHAR_W = 6.4, CHAR_H = 18.0, CHAR_GAP = 1.8;
+// FAA AC 150/5340-1: threshold bars 150 ft x 5.75 ft, 5.75 ft gaps, 8 per side of a wider
+// center gap (16 total for a 200 ft wide runway); designator 60 x ~20 ft, 20 ft beyond the
+// threshold bars; aiming point 150 x 30 ft at 1000 ft; centerline 120 ft stripe / 80 ft gap.
+const THRESH_PER_SIDE = 8, THRESH_W = 5.75 * FT, THRESH_GAP = 5.75 * FT, THRESH_LEN = 150 * FT;
+const THRESH_CENTER_GAP = THRESH_GAP * 3;
+const CHAR_W = 20 * FT, CHAR_H = 60 * FT, CHAR_GAP = 1.8, CHAR_BEYOND = 20 * FT;
 const TDZ_STATIONS_FT = [500, 1500, 2000, 2500];
 const TDZ_BARS = [3, 2, 2, 1];
-const TDZ_BAR_W = 1.8, TDZ_BAR_LEN = 22.5, TDZ_BAR_GAP = 1.5, TDZ_INNER = 9.0;
-const AIM_FT = 1000, AIM_LEN = 45.0, AIM_W = 6.0, AIM_OFFSET = 4.5;
+const TDZ_BAR_W = 5.75 * FT, TDZ_BAR_LEN = 75 * FT, TDZ_BAR_GAP = 1.5, TDZ_INNER = 9.0;
+const AIM_FT = 1000, AIM_LEN = 150 * FT, AIM_W = 30 * FT, AIM_OFFSET = 9.0;
 
 function paintThresholdAndDesignator(paint, glyph, atlas, rw, end, allPolys) {
   const { x: fx, z: fz } = end.dir;
   const base = end.thresholdPos;
-  for (let i = 0; i < THRESH_N; i++) {
-    const off = (i - (THRESH_N - 1) / 2) * (THRESH_W + THRESH_GAP);
-    const l = leftOf(fx, fz);
-    const cx = base.x + l.x * off, cz = base.z + l.z * off;
-    if (blocked(cx + fx * (THRESH_LEN / 2), cz + fz * (THRESH_LEN / 2), allPolys, rw.poly2D)) continue;
-    addRect(paint, cx + fx * (THRESH_LEN / 2), cz + fz * (THRESH_LEN / 2), fx, fz, THRESH_LEN, THRESH_W, base.y, WHITE);
+  const l0 = leftOf(fx, fz);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < THRESH_PER_SIDE; i++) {
+      const off = side * (THRESH_CENTER_GAP / 2 + i * (THRESH_W + THRESH_GAP) + THRESH_W / 2);
+      const cx = base.x + l0.x * off, cz = base.z + l0.z * off;
+      if (blocked(cx + fx * (THRESH_LEN / 2), cz + fz * (THRESH_LEN / 2), allPolys, rw.poly2D)) continue;
+      addRect(paint, cx + fx * (THRESH_LEN / 2), cz + fz * (THRESH_LEN / 2), fx, fz, THRESH_LEN, THRESH_W, base.y, WHITE);
+    }
   }
   // designator: 2 digits + side letter, centered on the runway centerline
   const digits = end.ident.replace(/[A-Z]/g, '').split('');
@@ -70,7 +76,7 @@ function paintThresholdAndDesignator(paint, glyph, atlas, rw, end, allPolys) {
   const chars = letter ? [...digits, letter] : digits;
   const rowLen = chars.length * CHAR_W + (chars.length - 1) * CHAR_GAP;
   const rowStart = -(rowLen / 2) + CHAR_W / 2;
-  const rowAlong = THRESH_LEN + 14 + CHAR_H / 2;
+  const rowAlong = THRESH_LEN + CHAR_BEYOND + CHAR_H / 2;
   const rowCx = base.x + fx * rowAlong, rowCz = base.z + fz * rowAlong;
   if (!blocked(rowCx, rowCz, allPolys, rw.poly2D)) {
     chars.forEach((ch, i) => {

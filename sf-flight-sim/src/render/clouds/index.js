@@ -17,9 +17,9 @@ import { ORDER } from '../../core/engine.js';
 import { FullscreenPass, FS_VERTEX, createNoiseVolumes } from './noise.js';
 import { WeatherController, PRESETS, generateWeatherMap, sampleWeather, coverageOf, heightGradient, smooth, WEATHER_TILE } from './weather.js';
 import { bakeMarineMask, TOP_SCALE } from './marine.js';
-import { DEPTH_FRAG, traceFrag, RECON_FRAG, COMPOSITE_FRAG } from './shaders.js';
+import { DEPTH_FRAG, traceFrag, RECON_FRAG, COMPOSITE_FRAG, SHADOW_FRAG, GLSL_CLOUD_SHADOW } from './shaders.js';
 
-export { PRESETS as CLOUD_PRESETS };
+export { PRESETS as CLOUD_PRESETS, GLSL_CLOUD_SHADOW };
 
 const SHAPE_TILE = 4800;       // m per repeat of the 128^3 base-shape volume
 const DETAIL_TILE = 900;       // m per repeat of the 32^3 detail volume
@@ -34,6 +34,7 @@ const QUALITY = {
   ultra:  { checker: 1, steps: 96, light: 6, detailDist: 22000, maxDist: 120000 },
 };
 const BAYER = [[0, 0], [1, 1], [1, 0], [0, 1]];
+const SHADOW_SIZE = 256, SHADOW_EXTENT = 24000;   // cloud shadow map: 94 m texels, 24 km around the camera
 
 function rawMat(frag, uniforms, defines) {
   return new THREE.RawShaderMaterial({
@@ -52,7 +53,7 @@ function halfTarget(w, h, count, format = THREE.RGBAFormat, filter = THREE.Neare
 const wrap = (v, m) => ((v % m) + m) % m;
 
 class CloudRenderer {
-  constructor(engine, { noise, weatherMap, marine, ap }) {
+  constructor(engine, { noise, weatherMap, marine, ap, shadowUniforms }) {
     this.engine = engine;
     this.fs = new FullscreenPass();
     this.noise = noise;
@@ -107,6 +108,28 @@ class CloudRenderer {
       uFullSize: { value: new THREE.Vector2() }, uHalfSize: { value: new THREE.Vector2() }, uLogDepthFC: su.uLogDepthFC,
     });
     this.targets = null;
+
+    // cloud shadow map (shares the density uniforms with the raymarcher)
+    this.shadowRT = new THREE.WebGLRenderTarget(SHADOW_SIZE, SHADOW_SIZE, {
+      type: THREE.UnsignedByteType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+      depthBuffer: false, stencilBuffer: false, generateMipmaps: false,
+    });
+    this.shadowRT.texture.colorSpace = THREE.NoColorSpace;
+    const tu = this.traceUniforms;
+    const dens = {};
+    for (const k of ['tShape', 'tDetail', 'tWeather', 'tMarine', 'uCamPos', 'uLayer', 'uLayer2', 'uScales', 'uShapeOff', 'uDetailOff', 'uWeatherOff', 'uMarineOff', 'uMarineXf', 'uMarine']) dens[k] = tu[k];
+    this.shadowMat = rawMat(SHADOW_FRAG, { ...dens, uSunDirS: { value: new THREE.Vector3(0, 1, 0) }, uShadowXf: { value: new THREE.Vector4(0, 0, SHADOW_EXTENT, SHADOW_SIZE) } });
+    this.shadowUniforms = shadowUniforms;
+    shadowUniforms.tCloudShadow.value = this.shadowRT.texture;
+  }
+
+  _renderShadow(renderer) {
+    const texel = SHADOW_EXTENT / SHADOW_SIZE, c = this.traceUniforms.uCamPos.value;
+    const minX = Math.floor((c.x - SHADOW_EXTENT / 2) / texel) * texel, minZ = Math.floor((c.z - SHADOW_EXTENT / 2) / texel) * texel;
+    this.shadowMat.uniforms.uShadowXf.value.set(minX, minZ, SHADOW_EXTENT, SHADOW_SIZE);
+    this.shadowMat.uniforms.uSunDirS.value.copy(this.engine.env.sunDir);
+    this.fs.render(renderer, this.shadowMat, this.shadowRT);
+    this.shadowUniforms.uCloudShadowXf.value.set(minX, minZ, 1 / SHADOW_EXTENT, 1);
   }
 
   setQuality(name) {
@@ -156,7 +179,7 @@ class CloudRenderer {
     const env = this.engine.env, u = this.traceUniforms, c = weather.cur;
     u.uLayer.value.set(c.cloudBase, c.cloudTop, c.cloudCover, c.cloudType);
     u.uLayer2.value.set(SIGMA_MAIN, c.density, c.topVar, c.marineLayer);
-    u.uMarine.value.z = Math.min(TOP_SCALE, c.cloudBase - 10);
+    u.uMarine.value.z = Math.min((this.marine.maxTop || TOP_SCALE) + 60, c.cloudBase - 10);
     const ow = weather.offWeather, os = weather.offShape, od = weather.offDetail, om = weather.offMarine;
     u.uWeatherOff.value.set(wrap(ow.x, WEATHER_TILE), wrap(ow.y, WEATHER_TILE));
     u.uShapeOff.value.set(wrap(os.x, SHAPE_TILE), wrap(os.y, SHAPE_TILE), wrap(os.z, SHAPE_TILE));
@@ -206,6 +229,9 @@ class CloudRenderer {
     const prevRT = renderer.getRenderTarget();
     const prevAutoClear = renderer.autoClear;
     renderer.autoClear = false;
+
+    // 0) cloud shadow map for other modules (every other frame)
+    if ((this.frame & 1) === 0 || !this.histValid) this._renderShadow(renderer);
 
     // 1) half-res depth
     this.depthMat.uniforms.tDepth.value = ctx.depth;
@@ -260,6 +286,7 @@ class CloudRenderer {
     this._free();
     this.fs.dispose();
     this.depthMat.dispose(); this.traceMat.dispose(); this.reconMat.dispose(); this.compMat.dispose();
+    this.shadowMat.dispose(); this.shadowRT.dispose();
     this.noise.shape.dispose(); this.noise.detail.dispose();
     this.weatherMap.texture.dispose(); this.marine.texture.dispose();
   }
@@ -281,6 +308,8 @@ async function loadAtmosphereGLSL(engine) {
 export async function create(engine, { onProgress } = {}) {
   const weather = new WeatherController(engine);
   let weatherMap = null, marine = null, cr = null;
+  // Stable uniform objects for other modules' materials (see GLSL_CLOUD_SHADOW / docs).
+  const shadowUniforms = { tCloudShadow: { value: null }, uCloudShadowXf: { value: new THREE.Vector4(0, 0, 1 / SHADOW_EXTENT, 0) } };
   const t0 = performance.now();
   try {
     weatherMap = generateWeatherMap(256, 7);
@@ -297,7 +326,7 @@ export async function create(engine, { onProgress } = {}) {
       fs.dispose();
       onProgress?.(0.85, 'clouds: noise');
       const ap = await loadAtmosphereGLSL(engine);
-      cr = new CloudRenderer(engine, { noise, weatherMap, marine, ap });
+      cr = new CloudRenderer(engine, { noise, weatherMap, marine, ap, shadowUniforms });
     }
   } catch (e) {
     console.warn('[clouds] GPU init failed; clouds disabled', e);
@@ -372,8 +401,11 @@ export async function create(engine, { onProgress } = {}) {
       if (cr) cr.sunBoost = 1 / Math.max(0.05, 1 - occUsed);
     },
 
+    /** Cloud shadow map for other modules: include `glsl`, merge `uniforms`, multiply the direct sun by cloudShadow(worldPos, sunDir). */
+    shadow: { uniforms: shadowUniforms, glsl: GLSL_CLOUD_SHADOW, get texture() { return shadowUniforms.tCloudShadow.value; } },
+
     render(renderer, ctx) {
-      if (!cr || !ctx?.depth || !ctx.output || !ctx.inputColor || qualityName() === 'off') return false;
+      if (!cr || !ctx?.depth || !ctx.output || !ctx.inputColor || qualityName() === 'off') { shadowUniforms.uCloudShadowXf.value.w = 0; return false; }
       return cr.render(renderer, ctx, weather);
     },
 

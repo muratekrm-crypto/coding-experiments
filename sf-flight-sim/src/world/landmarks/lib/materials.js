@@ -226,7 +226,7 @@ ${o.fragPars || ''}`)
   if (uLmGrime.z > 0.0) diffuseColor.rgb *= 1.0 - uLmGrime.z * (1.0 - smoothstep(uLmGrime.x, uLmGrime.y, vLmW.y)) * (0.6 + 0.4 * lmM);
 }
 ${o.fragDiffuse || ''}`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
 ${o.fragRough || ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 {
@@ -270,4 +270,56 @@ export function createMaterialKit() {
 export function lin(hex, scale = 1) {
   const c = new THREE.Color(hex);
   return [c.r * scale, c.g * scale, c.b * scale];
+}
+
+// ------------------------------------------------------------------------------ facade shader
+/**
+ * Window-grid facade on any flat-ish walls: facade coordinates come from the world position and
+ * the (horizontal) world normal, so no UVs are needed. Windows fade to their average at distance,
+ * a random fraction is lit at night.
+ * o: { base (sRGB hex), rough, metal, center: [x, baseY, z], pitch: [colW, floorH],
+ *      win: [marginX (0..0.5), v0, v1], lit: fraction, litColor: [r,g,b] (linear, x intensity),
+ *      glass: sRGB hex, glassRough, glassMetal, yRange: [y0, y1], key, flood, extraDiffuse, extraEmissive }
+ */
+export function facadeMaterial(o) {
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(o.base || '#dcd8cf'), roughness: o.rough ?? 0.8, metalness: o.metal ?? 0, side: o.side || THREE.FrontSide });
+  const g = new THREE.Color(o.glass || '#1b2127');
+  const uniforms = {
+    uFacC: { value: new THREE.Vector3(...(o.center || [0, 0, 0])) },
+    uFacP: { value: new THREE.Vector2(...(o.pitch || [1.8, 3.9])) },
+    uFacW: { value: new THREE.Vector4(...(o.win || [0.2, 0.25, 0.85]), o.lit ?? 0.35) },
+    uFacGlass: { value: new THREE.Vector3(g.r, g.g, g.b) },
+    uFacLit: { value: new THREE.Vector3(...(o.litColor || [1.0, 0.78, 0.5])) },
+    uFacR: { value: new THREE.Vector2(...(o.yRange || [-1e5, 1e5])) },
+    uFacRough: { value: new THREE.Vector2(o.glassRough ?? 0.12, o.glassMetal ?? 0.0) },
+    ...(o.uniforms || {}),
+  };
+  return enhance(m, {
+    key: 'fac:' + (o.key || ''), macro: o.macro ?? 0.06, flood: o.flood, uniforms,
+    fragPars: `uniform vec3 uFacC; uniform vec2 uFacP; uniform vec4 uFacW; uniform vec3 uFacGlass; uniform vec3 uFacLit; uniform vec2 uFacR; uniform vec2 uFacRough;
+${o.fragPars || ''}`,
+    fragDiffuse: `
+vec2 fth = vec2(-vLmN.z, vLmN.x); float ftl = length(fth); fth = ftl > 1e-3 ? fth / ftl : vec2(1.0, 0.0);
+float fu = dot(vLmW.xz - uFacC.xz, fth) / uFacP.x;
+float fv = (vLmW.y - uFacC.y) / uFacP.y;
+float fcol = floor(fu + 0.5), frow = floor(fv);
+float cu = fu + 0.5 - fcol, cv = fv - frow;
+float fwu = max(fwidth(fu), 1e-4), fwv = max(fwidth(fv), 1e-4);
+float wx = smoothstep(uFacW.x - fwu, uFacW.x + fwu, cu) * smoothstep(uFacW.x - fwu, uFacW.x + fwu, 1.0 - cu);
+float wy = smoothstep(uFacW.y - fwv, uFacW.y + fwv, cv) * (1.0 - smoothstep(uFacW.z - fwv, uFacW.z + fwv, cv));
+float fwin = wx * wy;
+float ffar = smoothstep(0.35, 0.9, max(fwu, fwv));
+fwin = mix(fwin, (1.0 - 2.0 * uFacW.x) * (uFacW.z - uFacW.y), ffar);
+fwin *= step(uFacR.x, vLmW.y) * step(vLmW.y, uFacR.y) * (1.0 - smoothstep(0.55, 0.7, abs(vLmN.y)));
+float fh = hash12(vec2(fcol, frow) + uFacC.xz * 0.013);
+diffuseColor.rgb = mix(diffuseColor.rgb, uFacGlass * (0.75 + 0.5 * fh), fwin);
+${o.extraDiffuse || ''}`,
+    fragRough: `roughnessFactor = mix(roughnessFactor, uFacRough.x, fwin); metalnessFactor = mix(metalnessFactor, uFacRough.y, fwin);`,
+    fragEmissive: `{
+  float flit = mix(step(1.0 - uFacW.w, fract(fh * 7.137 + 0.31)), uFacW.w, ffar);
+  totalEmissiveRadiance += uFacLit * mix(0.55, 1.35, fract(fh * 13.71)) * fwin * flit * uNight;
+}
+${o.extraEmissive || ''}`,
+    fragEnd: o.fragEnd,
+  });
 }
