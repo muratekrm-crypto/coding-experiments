@@ -303,7 +303,7 @@
         { z: 0.25, paint: function (g) {
           g.fillStyle = c(mix(P.far, P.sky[2], 0.22));
           A.ridge(g, { y: hz + 60, amp: 40, freq: 0.003, seed: S.seed + 4, col: c(mix(P.far, P.sky[2], 0.22)) });
-          if (o.town) { g.fillStyle = c(mix(P.far, P.sky[2], 0.3)); A.city(g, o.town, hz + 50, c(mix(P.far, P.sky[2], 0.3)), S.seed); }
+          if (o.town) { g.fillStyle = c(mix(P.far, P.sky[2], 0.3)); A.city(g, o.town === true ? "town" : o.town, hz + 50, c(mix(P.far, P.sky[2], 0.3)), S.seed); }
           g.fillStyle = c(mix(P.far, P.ink, 0.25));
           for (var i = 0; i < 10; i++) { var tx = R() * W; if (o.trees === "poplar") B.poplar(g, tx, hz + 60, 90 + R() * 40); else B.deadTree(g, tx, hz + 60, 60 + R() * 60, S.seed + i); }
           A.haze(g, hz + 50, 60, P.fog, 0.45);
@@ -435,7 +435,12 @@
         { z: 0.3, paint: function (g) {
           A.ridge(g, { y: 520, amp: 260, freq: 0.0032, seed: S.seed + 2, peaks: 160, col: c(mix(P.far, P.sky[2], 0.3)) });
           g.fillStyle = c(mix(P.far, P.ink, 0.3));
-          if (o.sphinx !== false) A.poly(g, [860, 330, 900, 250, 940, 236, 960, 260, 990, 330]);
+          if (o.sphinx !== false) { /* the Sphinx: an eroded spur of the same ridge, with gullies */
+            g.fillStyle = c(mix(P.far, P.sky[2], 0.3));
+            A.poly(g, [826, 600, 856, 486, 872, 462, 884, 404, 898, 384, 908, 330, 920, 312, 936, 308, 948, 324, 954, 352, 970, 368, 984, 420, 1004, 452, 1036, 600]);
+            g.strokeStyle = c(mix(P.far, P.ink, 0.25), 0.55); g.lineWidth = 2.5;
+            [[916, 330, 902, 420, 896, 520], [940, 322, 944, 410, 952, 520], [966, 372, 980, 450, 1000, 540]].forEach(function (q) { g.beginPath(); g.moveTo(q[0], q[1]); g.quadraticCurveTo(q[2], q[3], q[4], q[5]); g.stroke(); });
+          }
           A.haze(g, 480, 90, P.fog, 0.35);
         } },
         { z: 0.55, paint: function (g) {
@@ -512,7 +517,7 @@
         } },
         { z: 0.3, paint: function (g) {
           A.ridge(g, { y: hz + 50, amp: 50, freq: 0.0022, seed: S.seed + 2, col: c(mix(P.far, P.sky[2], 0.3)) });
-          if (o.town) A.city(g, o.town, hz + 40, c(mix(P.mid, P.far, 0.35)), S.seed);
+          if (o.town) A.city(g, o.town === true ? "baghdad" : o.town, hz + 40, c(mix(P.mid, P.far, 0.35)), S.seed);
           if (o.palms) { g.fillStyle = c(mix(P.mid, P.far, 0.3)); for (var p = 0; p < 7; p++) B.palm(g, 80 + p * 230 + R() * 60, hz + 70, 120 + R() * 60, (R() - 0.5) * 0.4); }
           A.haze(g, hz + 60, 50, P.fog, 0.35);
         } },
@@ -540,7 +545,7 @@
         { z: 0.04, res: 0.6, paint: function (g) { A.sky(g, P, { horizon: 560, seed: S.seed, clouds: 7 }); } },
         { z: 0.3, paint: function (g) {
           A.ridge(g, { y: 610, amp: 36, freq: 0.002, seed: S.seed + 1, col: c(mix(P.far, P.sky[2], 0.35)) });
-          if (o.town) A.city(g, o.town, 610, c(mix(P.mid, P.far, 0.4)), S.seed);
+          if (o.town) A.city(g, o.town === true ? (o.trees === "palm" ? "baghdad" : "town") : o.town, 610, c(mix(P.mid, P.far, 0.4)), S.seed);
           g.fillStyle = c(mix(P.mid, P.far, 0.35));
           for (var i = 0; i < 12; i++) { var x = R() * W; if (o.trees === "palm") B.palm(g, x, 626, 110 + R() * 70, (R() - 0.5) * 0.4); else B.poplar(g, x, 626, 110 + R() * 60); }
         } },

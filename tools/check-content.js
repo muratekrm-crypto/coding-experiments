@@ -3,7 +3,7 @@
 "use strict";
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..");
-const files = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync(path.join(ROOT, "content")).filter(f => /\.js$/.test(f)).map(f => "content/" + f);
+const files = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync(path.join(ROOT, "content")).filter(f => /^19\d\d\.js$/.test(f)).map(f => "content/" + f);
 let errors = 0, warnings = 0;
 const E = (w, m) => { errors++; console.log("  ✗ " + w + ": " + m); };
 const Wn = (w, m) => { warnings++; console.log("  ! " + w + ": " + m); };

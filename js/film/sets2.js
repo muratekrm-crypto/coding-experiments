@@ -769,11 +769,13 @@
   /* Courtroom / court-martial. */
   HALL.court = function (o, S) {
     var P = S.P, fl = 700;
+    /* a row of judges on the bench, unless the screenplay seats its own people up there */
+    var judges = o.judges != null ? o.judges : !(S.castDefs || []).some(function (d) { return d.y != null && d.y < 520; });
     return {
       light: o.light || [1300, 160], ground: 842,
       layers: [
-        { z: 0.8, paint: function (g) {
-          var wall = mix(P.mid, P.far, 0.35), wood = mix("#3d2618", P.mid, 0.4);
+        { z: 0.78, paint: function (g) {
+          var wall = mix(P.mid, P.far, 0.35);
           g.fillStyle = vgrad(g, -M, fl, c(mix(wall, P.ink, 0.45)), c(wall)); A.rect(g, -M, -M, W + 2 * M, fl + M);
           [150, 1250].forEach(function (x) { windowFlat(g, P, x, 130, 180, 230, true, 3); g.strokeStyle = c(P.ink); g.lineWidth = 5; for (var b = x + 20; b < x + 180; b += 26) { g.beginPath(); g.moveTo(b, 130); g.lineTo(b, 360); g.stroke(); } });
           /* emblem */
@@ -782,17 +784,20 @@
           g.fillStyle = c(P.ink);
           A.poly(g, [800, 176, 818, 190, 846, 170, 838, 206, 856, 204, 830, 226, 812, 222, 806, 244, 794, 244, 788, 222, 770, 226, 744, 204, 762, 206, 754, 170, 782, 190]);
           g.beginPath(); g.arc(786, 170, 7, 0, TAU); g.arc(814, 170, 7, 0, TAU); g.fill(); A.poly(g, [780, 168, 770, 164, 780, 172]); A.poly(g, [820, 168, 830, 164, 820, 172]);
-          /* bench */
+          g.fillStyle = vgrad(g, fl, H + M, c(mix(P.mid, P.ink, 0.3)), c(P.ink)); A.rect(g, -M, fl, W + 2 * M, H + M - fl);
+        } },
+        /* the judges' bench, in front of the judges (who are a dyn between the two layers) */
+        { z: 0.79, paint: function (g) {
+          var wood = mix("#3d2618", P.mid, 0.4);
           g.fillStyle = c(mix(wood, P.ink, 0.3)); A.rect(g, 380, 300, 840, 70); g.fillStyle = vgrad(g, 370, fl, c(wood), c(mix(wood, P.ink, 0.5))); A.rect(g, 360, 370, 880, fl - 370);
           g.strokeStyle = c(P.rim, 0.12); g.lineWidth = 2; for (var px = 380; px < 1220; px += 140) g.strokeRect(px, 400, 110, 250);
-          g.fillStyle = c(P.rim, 0.15); A.rect(g, 360, 368, 880, 3);
-          g.fillStyle = vgrad(g, fl, H + M, c(mix(P.mid, P.ink, 0.3)), c(P.ink)); A.rect(g, -M, fl, W + 2 * M, H + M - fl);
+          g.fillStyle = c(P.rim, 0.15); A.rect(g, 360, 368, 880, 3); A.rect(g, 380, 298, 840, 3);
         } },
         { z: 0.84, blend: "lighter", paint: function (g) { [150, 1250].forEach(function (x) { shaft(g, [x + 10, 200, x + 170, 200], [x - 260, H + 60, x + 60, H + 60], P.light, 0.1); }); } },
         { z: 1.36, res: 0.5, blur: 6, paint: function (g) { if (o.occ !== "none") occluder(g, P, o.occ || "bl", S.seed); } }
       ],
       dyn: [
-        { z: 0.79, draw: function (g, t) { if (o.judges !== false) ACT.drawCrowd(g, { x0: 470, x1: 1150, y: 318, rows: 1, s: 0.72, gap: 110, seed: S.seed + 3, hats: ["bare"] }, t, S); } },
+        { z: 0.785, draw: function (g, t) { if (judges) ACT.drawCrowd(g, { x0: 470, x1: 1150, y: 300, rows: 1, s: 0.72, gap: 110, seed: S.seed + 3, hats: ["bare"] }, t, S); } },
         { z: 0.86, blend: "lighter", draw: function (g, t) { FX.motes(g, t, [0, 260, 400, 500], P.light); FX.motes(g, t + 3000, [1000, 260, 400, 500], P.light); } }
       ],
       props: o.dock === false ? [] : [{ k: "dock", x: o.dockX || 330, w: 380, front: true }]
@@ -903,7 +908,7 @@
           g.fillStyle = vgrad(g, 230, 745, c(P.sky[1]), c(mix(P.sky[2], P.glow, 0.3))); A.rect(g, fx0 - 10, 220, 280, 540);
           if (P.moon) { g.fillStyle = c(P.light, 0.8); for (var s = 0; s < 14; s++) g.fillRect(fx0 + 20 + ((s * 53) % 200), 260 + ((s * 97) % 300), 2, 2); }
           A.ridge(g, { y: 700, amp: 30, freq: 0.012, seed: S.seed, col: c(mix(P.far, P.ink, 0.35)) });
-          if (o.outside !== "none") { g.fillStyle = c(P.ink); B.palm(g, fx0 + 190, 710, 190, -0.08); }
+          if (o.outside === "palms" || (o.outside == null && /desert/.test(S.moodName || ""))) { g.fillStyle = c(P.ink); B.palm(g, fx0 + 190, 710, 190, -0.08); }
           g.restore();
           g.fillStyle = c(mix(canvas, P.ink, 0.55));
           A.poly(g, [fx0 - 30, 745, fx0 + 100, 230, fx0 + 60, 470, fx0 + 20, 745]); A.poly(g, [fx0 + 280, 745, fx0 + 120, 230, fx0 + 170, 480, fx0 + 250, 745]);
@@ -1025,7 +1030,7 @@
   };
 
   /* ================= staff map ================= */
-  var SIDE = SETS.SIDE = { e: "#9e2b25", c: "#263049", n: "#8a6a2a", g: "#3f6a34", k: "#1d1b16", r: "#b8361f" };
+  var SIDE = SETS.SIDE = { e: "#9e2b25", c: "#263049", n: "#8a6a2a", g: "#3f6a34", k: "#1d1b16", r: "#b8361f", red: "#b8361f" };
   var COUNTRIES = [
     [46.8, 2.5, "FRANCE", "FRANSA", 1], [51.3, 10.4, "GERMAN EMPIRE", "ALMAN İMPARATORLUĞU", 1], [47.4, 18.5, "AUSTRIA-HUNGARY", "AVUSTURYA-MACARİSTAN", 1],
     [55.2, 36, "RUSSIAN EMPIRE", "RUS İMPARATORLUĞU", 1], [39.2, 33.5, "OTTOMAN EMPIRE", "OSMANLI DEVLETİ", 1], [42.9, 12.6, "ITALY", "İTALYA", 1],

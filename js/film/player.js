@@ -134,14 +134,26 @@
       if (d.side === "tr" || d.k === "pasha" || d.k === "sultan" || d.k === "imam" || d.hat === "fez" || d.hat === "kalpak") trn++;
     });
     S.ottoman = all > 0 && trn / all >= 0.5;
+    S.castDefs = sh.cast || []; S.moodName = sh.mood || film.mood || "night";
     var set = (this.set = (GW.SETS[sh.set] || GW.SETS.field)(o, S));
     set.layers = set.layers || []; set.dyn = set.dyn || [];
     if (!set.props && GW.SETS._withProps && sh.set !== "hall" && o.props) GW.SETS._withProps(set, o, S);
     S.ground = Math.min(set.ground || 842, set.actorY || 800);
     S.lightDir = function (x, y) { var L = S.lightAt || set.light || [800, 200], dx = L[0] - x, dy = L[1] - y, l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
     var cast = (this.cast = []), byId = (this.byId = {});
-    (sh.cast || []).forEach(function (d) {
+    /* soldiers are dressed for the film's year unless the screenplay says otherwise */
+    var year = parseInt(film.id, 10) || 1916;
+    /* seated figures get a seat that suits the place, unless one is already standing there */
+    var seatKind = set.seat || (sh.set === "hall" ? ({ dugout: "crate", sub: "stool", cellar: "stool", tent: "stool" }[o.kind] || "chair") : ({ street: "chair", square: "chair", desert: "rock", mountain: "rock" }[sh.set] || "crate"));
+    var seatProps = ((o.props || []).concat(set.props || [])).filter(function (p) { return p && /^(chair|armchair|throne|bench|bunk|bed|crate|dock)$/.test(p.k); });
+    (sh.cast || []).forEach(function (d0) {
+      var d = d0;
+      if (d0.yr == null && !ACT.isVehicle(d0.k || "soldier")) { d = {}; for (var k in d0) d[k] = d0[k]; d.yr = year; }
       var a = new ACT.Actor(d, S);
+      if (!ACT.isVehicle(a.k) && !d.noChair && d.seat !== false) {
+        var x0 = a.x0;
+        a.seat = d.seat || (seatProps.some(function (p) { return Math.abs((p.x || 0) - x0) < 70; }) ? null : seatKind);
+      }
       a.isVeh = ACT.isVehicle(a.k); a.talk = []; a.z = d.depth || d.z || 1;
       if (!a.isVeh && d.s == null) a.s = set.fig || 1.4;
       if (d.y == null) a.y = S.ground + (d.dy || 0);

@@ -10,7 +10,8 @@
   ACT.UNI = {
     de: "#6f7462", at: "#7c8391", fr14: "#2b3964", fr: "#7b8da6", uk: "#77683f", tr: "#7c714c", ru: "#707050",
     us: "#666240", it: "#707664", rs: "#6e6c57", bg: "#6c6b51", au: "#7a6b45", arab: "#9c8d6d", robe: "#b8ad93",
-    civ: "#2e2c2a", dark: "#1f1e1d", navy: "#242a3a", nurse: "#bcb6a9", rev: "#3b2f2a", in: "#7d6e4a"
+    civ: "#2e2c2a", dark: "#1f1e1d", navy: "#242a3a", nurse: "#bcb6a9", rev: "#3b2f2a", in: "#7d6e4a",
+    be: "#2f3446", be15: "#6f6a4f", gr: "#6d6a4c", pt: "#5c636b", ro: "#6c6c5c", jp: "#5b5a48"
   };
   ACT.RED = "#8f2a22";
   var LEN = { thigh: 44, shin: 42, ua: 31, fa: 29, torso: 58, neck: 7, head: 11.5 };
@@ -20,10 +21,11 @@
     var side = d.side || "uk", yr = d.yr || 1916, k = d.k || "soldier", C = { side: side };
     C.col = d.col || ACT.UNI[side] || ACT.UNI.civ;
     C.coat = "great";
-    var helmet = { de: yr >= 1916 ? "stahl" : "pickel", at: yr >= 1917 ? "stahl" : "kepi", fr: yr >= 1915 ? "adrian" : "kepi", uk: yr >= 1916 ? "brodie" : "cap", au: "slouch", tr: "kabalak", ru: "cap", us: "brodie", it: "adrian", rs: "cap", bg: "cap", in: "turban" };
+    var helmet = { de: yr >= 1916 ? "stahl" : "pickel", at: yr >= 1917 ? "stahl" : "kepi", fr: yr >= 1915 ? "adrian" : "kepi", uk: yr >= 1916 ? "brodie" : "cap", au: "slouch", tr: "kabalak", ru: "cap", us: "brodie", it: "adrian", rs: "cap", bg: "cap", in: "turban", be: yr >= 1916 ? "adrian" : "kepi", gr: "cap", pt: "brodie", ro: yr >= 1917 ? "adrian" : "cap", jp: "cap" };
     switch (k) {
       case "soldier": C.hat = helmet[side] || "cap"; C.rifle = true; C.pack = true;
         if (side === "fr" && yr < 1915) { C.col = ACT.UNI.fr14; C.legs = ACT.RED; }
+        if (side === "be" && yr >= 1915) C.col = ACT.UNI.be15;
         break;
       case "officer": C.hat = side === "tr" ? "kalpak" : side === "ru" ? "cap" : side === "fr" ? "kepi" : "peak"; C.sword = true; C.coat = "officer"; break;
       case "pasha": C.hat = "kalpak"; C.col = ACT.UNI.tr; C.coat = "officer"; C.epaul = true; C.sword = d.sword !== false; break;
@@ -162,6 +164,22 @@
       case "beard": A.poly(g, [-2, 3, 12, 4, 10.5, 14, 3, 17, -6, 10]); break;
       case "goatee": A.poly(g, [7, 7, 11.5, 16, 4.5, 11]); A.rect(g, 8, 2.2, 5, 2); break;
       case "mutton": A.poly(g, [-5, -2, 3, 2, 12, 3, 15, 8, 6, 11, -5, 8]); break;
+    }
+  }
+
+  /* A seat under a seated figure: figure units, facing right, the thighs rest at y ≈ -43. */
+  ACT.SEATS = { chair: "#3d2c20", stool: "#3d2c20", crate: "#5a4830", rock: "#5d564a" };
+  function drawSeat(g, k, pass) {
+    if (k === "crate") {
+      A.rect(g, -30, -42, 62, 42);
+      if (pass === "body") { g.save(); g.globalAlpha = 0.22; g.fillStyle = "#000"; A.rect(g, -30, -29, 62, 1.6); A.rect(g, -30, -15, 62, 1.6); A.rect(g, -2, -42, 1.6, 42); g.restore(); }
+    } else if (k === "rock") {
+      A.poly(g, [-36, 0, -32, -24, -18, -39, 6, -44, 26, -37, 37, -19, 40, 0]);
+    } else if (k === "stool") {
+      A.rect(g, -18, -44, 40, 6); A.poly(g, [-14, -40, -8, -40, -18, 0, -24, 0]); A.poly(g, [14, -40, 20, -40, 28, 0, 22, 0]);
+    } else {
+      A.rect(g, -20, -44, 42, 6); A.rect(g, -19, -40, 5, 40); A.rect(g, 16, -40, 5, 40); A.rect(g, -17, -17, 36, 3);
+      A.poly(g, [-23, -42, -18, -42, -13, -112, -20, -114]); A.rect(g, -21, -106, 10, 4);
     }
   }
 
@@ -383,6 +401,7 @@
     return c;
   };
   Actor.prototype.xAt = function (t) {
+    if (this.fallT != null && t > this.fallT) t = this.fallT; /* the fallen stay where they fell */
     var x = this.x0;
     for (var i = 0; i < this.segs.length; i++) {
       var s = this.segs[i];
@@ -449,6 +468,13 @@
     g.beginPath(); g.ellipse(x + 4 * f, y + 2, 26 * s, 5 * s, 0, 0, TAU); g.fill();
     g.restore();
     var bodyRGB = GW.mix(a.C.col, S.P.ink, S.darken);
+    if (P.sit && a.seat && !rot) {
+      var seatRGB = GW.mix(ACT.SEATS[a.seat] || ACT.SEATS.chair, S.P.ink, Math.max(0.3, S.darken - 0.06));
+      [["rim", GW.css(S.P.rim, 0.5), L[0] * off * 0.8, L[1] * off * 0.8], ["body", GW.css(seatRGB), 0, 0]].forEach(function (pass) {
+        g.save(); g.translate(x + pass[2], y + pass[3]); g.scale(s * f, s * (a.C.small ? 0.72 : 1));
+        g.fillStyle = pass[1]; drawSeat(g, a.seat, pass[0]); g.restore();
+      });
+    }
     [["rim", GW.css(GW.mix(S.P.rim, S.P.light, talk ? 0.4 : 0), rimA), L[0] * off, L[1] * off], ["body", base, 0, 0]].forEach(function (pass) {
       g.save();
       g.translate(x + pass[2], y + pass[3]);
