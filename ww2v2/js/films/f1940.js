@@ -19,7 +19,7 @@ F["1940-01"] = { shots: [
                   tr: "Tarafsız Türkiye de tedbir alıyor. Millî Korunma Kanunu devlete fiyat, stok ve iş gücü üzerinde geniş yetki veriyor." }]] },
   { s: "noir", d: 12, p: { desk: 1, lamp: 1, papers: 1, figure: 1 },
     sub: [[.03, { en: "10 January. A lost German courier plane crash-lands in neutral Belgium, near Mechelen.",
-                  tr: "10 Ocak. Kaybolan bir Alman kurye uçağı tarafsız Belçika’da, Mechelen yakınına zorunlu iniş yapıyor." }],
+                  tr: "10 Ocak. Kaybolan Alman kurye uçağı tarafsız Belçika’da Mechelen yakınına zorunlu iniş yapıyor." }],
           [.39, { en: "On board, Major Reinberger carries the attack plans for the West. He tries to burn them — too late.",
                   tr: "Binbaşı Reinberger, Batı taarruzunun planlarını taşıyor. Yakmaya çalışıyor, ama geç kalıyor." }],
           [.77, { en: "The offensive is postponed — and the plan will be rewritten.",

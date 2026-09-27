@@ -349,6 +349,174 @@
             tags: ["asia", "air"]
           }
         ]
+      },
+
+      /* ───────────────────────── MAY 1942 ───────────────────────── */
+      {
+        m: 5,
+        title: { en: "Coral Sea and Kharkov", tr: "Mercan Denizi ve Harkov" },
+        intro: {
+          en: "Japan’s advance was checked for the first time in the Coral Sea, while in Ukraine and the Crimea Soviet offensives ended in disaster; in Prague Heydrich was struck down, and a thousand bombers set Cologne ablaze.",
+          tr: "Japon ilerleyişi ilk kez Mercan Denizi’nde durduruldu; Ukrayna’da ve Kırım’da ise Sovyet taarruzları felaketle sonuçlandı. Prag’da Heydrich vuruldu, bin bombardıman uçağı Köln’ü ateşe verdi."
+        },
+        events: [
+          {
+            d: "4–8",
+            h: { en: "The Battle of the Coral Sea", tr: "Mercan Denizi Muharebesi" },
+            x: {
+              en: "Forewarned by codebreakers, two American carrier groups intercepted a Japanese force covering an invasion convoy bound for Port Moresby in New Guinea. On 7 May American aircraft sank the light carrier Shōhō — prompting the famous radio call “Scratch one flat top!” — and on 8 May the main carrier forces struck each other: the Lexington was lost and the Yorktown damaged, while the Shōkaku was badly hit and the Zuikaku lost much of her air group. It was the first naval battle in which the opposing ships never sighted each other; tactically a draw, it turned back the invasion of Port Moresby and kept two Japanese carriers out of the coming battle at Midway.",
+              tr: "Şifre çözücüler tarafından önceden uyarılan iki Amerikan uçak gemisi grubu, Yeni Gine’deki Port Moresby’ye giden bir çıkarma konvoyunu koruyan Japon kuvvetinin önünü kesti. 7 Mayıs’ta Amerikan uçakları hafif uçak gemisi Shōhō’yu batırdı —ünlü “Bir düz güverte eksildi!” telsiz anonsu bu anın ürünüdür— ve 8 Mayıs’ta ana uçak gemisi kuvvetleri birbirini vurdu: Lexington kaybedildi, Yorktown hasar gördü; Shōkaku ağır yara aldı, Zuikaku ise hava grubunun büyük kısmını yitirdi. Karşı tarafların gemilerinin birbirini hiç görmediği ilk deniz muharebesiydi bu; taktik açıdan berabere biten muharebe Port Moresby çıkarmasını geri çevirdi ve iki Japon uçak gemisini yaklaşan Midway muharebesinin dışında bıraktı."
+            },
+            tags: ["pac", "sea"]
+          },
+          {
+            d: "6",
+            h: { en: "Corregidor surrenders", tr: "Corregidor teslim oluyor" },
+            x: {
+              en: "After a month of relentless shelling and a Japanese landing on the night of 5–6 May, General Jonathan Wainwright surrendered the island fortress of Corregidor in Manila Bay — and, under Japanese pressure, all American and Filipino forces in the Philippines. Some 11,000 men on the island became prisoners. Wainwright spent the rest of the war in captivity, while Filipino guerrillas fought on in the mountains.",
+              tr: "Bir ay süren amansız bir bombardımanın ve 5–6 Mayıs gecesi yapılan Japon çıkarmasının ardından General Jonathan Wainwright, Manila Körfezi’ndeki ada kalesi Corregidor’u —ve Japon baskısı altında Filipinler’deki bütün Amerikan ve Filipinli kuvvetleri— teslim etti. Adadaki 11.000 kadar asker esir düştü. Wainwright savaşın geri kalanını esarette geçirdi; Filipinli gerillalar ise dağlarda savaşmayı sürdürdü."
+            },
+            tags: ["pac"]
+          },
+          {
+            d: "8–19",
+            h: { en: "Disaster on the Kerch Peninsula", tr: "Kerç Yarımadası’nda felaket" },
+            x: {
+              en: "Manstein’s 11th Army launched Operation Trappenjagd (“Bustard Hunt”) against three Soviet armies crowded onto the Kerch Peninsula in eastern Crimea. Driven by Stalin’s political watchdog Lev Mekhlis to prepare attacks rather than dig in, the Crimean Front collapsed within days, and by 19 May the Germans claimed some 170,000 prisoners; survivors who took refuge in the Adzhimushkay quarries held out underground for months. Manstein could now turn his whole strength against Sevastopol.",
+              tr: "Manstein’in 11. Ordusu, doğu Kırım’daki Kerç Yarımadası’na yığılmış üç Sovyet ordusuna karşı Trappenjagd (“Toy Avı”) Harekâtı’nı başlattı. Stalin’in siyasi bekçisi Lev Mehlis tarafından mevzi kazmak yerine saldırı hazırlamaya zorlanan Kırım Cephesi birkaç gün içinde çöktü; 19 Mayıs’a kadar Almanlar 170.000 kadar esir aldıklarını açıkladı. Acımuşkay taş ocaklarına sığınan hayatta kalanlar yer altında aylarca direndi. Manstein artık bütün gücünü Sivastopol’a yöneltebilirdi."
+            },
+            tags: ["east"]
+          },
+          {
+            d: "12–28",
+            h: { en: "The Second Battle of Kharkov", tr: "İkinci Harkov Muharebesi" },
+            x: {
+              en: "Marshal Timoshenko launched an offensive from the Izium salient south of Kharkov — straight into the flank of German forces massing for their own summer campaign. On 17 May Kleist’s panzers counter-attacked from the south, Stalin refused permission to halt until it was too late, and by 28 May three Soviet armies had been destroyed. The Germans claimed some 240,000 prisoners; Soviet archives record about 170,000 men killed, missing or captured — a catastrophe that opened the road to the Don and the Volga.",
+              tr: "Mareşal Timoşenko, Harkov’un güneyindeki İzyum çıkıntısından bir taarruz başlattı; ama bu taarruz kendi yaz seferi için yığınak yapan Alman kuvvetlerinin tam kanadına çarptı. 17 Mayıs’ta Kleist’in panzerleri güneyden karşı saldırıya geçti; Stalin taarruzun durdurulmasına iş işten geçene kadar izin vermedi ve 28 Mayıs’a gelindiğinde üç Sovyet ordusu yok edilmişti. Almanlar 240.000 kadar esir aldıklarını açıkladı; Sovyet arşivleri 170.000 kadar ölü, kayıp ya da esir kaydediyor. Bu felaket Don’a ve Volga’ya giden yolu açtı."
+            },
+            tags: ["east"]
+          },
+          {
+            d: "22–26",
+            h: { en: "Mexico goes to war; an Anglo-Soviet alliance", tr: "Meksika savaşa giriyor; İngiliz–Sovyet ittifakı" },
+            x: {
+              en: "After German U-boats sank the Mexican tankers Potrero del Llano and Faja de Oro, Mexico entered the war against the Axis on 22 May; its 201st Fighter Squadron would later fly in the Philippines. On 26 May in London, Molotov and Eden signed a twenty-year Anglo-Soviet treaty of alliance. Molotov flew on to Washington, where the joint communiqué spoke of a “full understanding” on the urgent task of creating a second front in Europe in 1942 — a promise that could not be kept.",
+              tr: "Alman denizaltıları Meksika tankerleri Potrero del Llano ile Faja de Oro’yu batırınca Meksika 22 Mayıs’ta Mihver’e karşı savaşa girdi; 201. Avcı Filosu ileride Filipinler’de uçacaktı. 26 Mayıs’ta Londra’da Molotov ile Eden yirmi yıllık bir İngiliz–Sovyet ittifak antlaşması imzaladı. Oradan Washington’a uçan Molotov’un ziyaretinin ardından yayımlanan ortak bildiri, 1942’de Avrupa’da ikinci bir cephe açılması yönündeki acil görev konusunda “tam bir anlayışa” varıldığından söz ediyordu; tutulamayacak bir sözdü bu."
+            },
+            tags: ["dip"]
+          },
+          {
+            d: "26",
+            h: { en: "Gazala and Bir Hakeim", tr: "Gazala ve Bir Hakeim" },
+            x: {
+              en: "On the night of 26–27 May Rommel swung his armour around the southern end of the British Gazala line, past the desert fort of Bir Hakeim. General Koenig’s Free French brigade held Bir Hakeim for two weeks against repeated assaults before breaking out on the night of 10–11 June, while Rommel, nearly trapped among the minefields of the “Cauldron”, fought his way out and destroyed the British armour piecemeal. The Eighth Army’s line collapsed, opening the road to Tobruk.",
+              tr: "26–27 Mayıs gecesi Rommel zırhlı birliklerini İngilizlerin Gazala hattının güney ucundan, Bir Hakeim çöl kalesinin yanından dolandırdı. General Koenig’in Hür Fransız tugayı Bir Hakeim’i tekrar tekrar gelen saldırılara karşı iki hafta tuttu ve 10–11 Haziran gecesi çemberi yarıp çıktı; “Kazan” denen mayın tarlaları arasında az kalsın kapana kısılan Rommel ise yolunu açarak İngiliz zırhlılarını parça parça yok etti. 8. Ordu’nun hattı çöktü ve Tobruk’un yolu açıldı."
+            },
+            tags: ["med"]
+          },
+          {
+            d: "27",
+            h: { en: "Heydrich assassinated in Prague", tr: "Heydrich Prag’da suikaste uğruyor" },
+            x: {
+              en: "Two Czechoslovak soldiers parachuted in from Britain, Jozef Gabčík and Jan Kubiš, ambushed Reinhard Heydrich’s open car on a bend in Prague; Gabčík’s Sten gun jammed, but Kubiš’s bomb wounded Heydrich, who died of his injuries on 4 June. Head of the Reich Security Main Office, Deputy Reich Protector of Bohemia and Moravia since September 1941 and chairman of the Wannsee Conference, Heydrich was one of the principal organisers of the Holocaust. The murder programme in the General Government came to be called “Operation Reinhard”, generally taken to be in his memory; its second camp, Sobibór, had begun gassing Jews that month.",
+              tr: "İngiltere’den paraşütle indirilmiş iki Çekoslovak asker, Jozef Gabčík ile Jan Kubiš, Prag’da bir virajda Reinhard Heydrich’in üstü açık otomobiline pusu kurdu; Gabčík’in Sten tabancası tutukluk yaptı, ama Kubiš’in bombası Heydrich’i yaraladı ve Heydrich 4 Haziran’da aldığı yaralardan öldü. Reich Güvenlik Ana Dairesi’nin şefi, Eylül 1941’den beri Bohemya ve Moravya Reich Koruyucu Vekili ve Wannsee Konferansı’nın başkanı olan Heydrich, Holokost’un başlıca örgütleyicilerinden biriydi. Genel Valilik’teki katliam programı, genellikle onun anısına verildiği kabul edilen “Reinhard Harekâtı” adıyla anılır oldu; programın ikinci kampı Sobibór o ay Yahudileri gazla öldürmeye başlamıştı."
+            },
+            tags: ["hol", "dip"]
+          },
+          {
+            d: "30–31",
+            h: { en: "The first thousand-bomber raid", tr: "İlk bin uçaklık bombardıman" },
+            x: {
+              en: "Harris scraped together training units to reach a symbolic figure and sent 1,047 bombers against Cologne in Operation Millennium. In some ninety minutes about 1,450 tons of bombs, two-thirds of them incendiaries, destroyed thousands of buildings; some 470 people were killed and 45,000 made homeless, while 41 bombers were lost. The raid showed that a concentrated “bomber stream” could swamp the German defences and secured Bomber Command’s future — though German war production scarcely faltered.",
+              tr: "Harris simgesel bir sayıya ulaşmak için eğitim birliklerini bile topladı ve Milenyum Harekâtı’nda 1.047 bombardıman uçağını Köln’e gönderdi. Yaklaşık doksan dakikada, üçte ikisi yangın bombası olan 1.450 ton kadar bomba binlerce binayı yok etti; 470 kadar kişi öldü, 45.000 kişi evsiz kaldı, 41 bombardıman uçağı kaybedildi. Baskın, yoğunlaştırılmış bir “bombardıman akını”nın Alman savunmasını boğabileceğini gösterdi ve Bombardıman Komutanlığı’nın geleceğini güvenceye aldı; oysa Alman savaş üretimi neredeyse hiç sekmedi."
+            },
+            tags: ["air"]
+          }
+        ]
+      },
+
+      /* ───────────────────────── JUNE 1942 ───────────────────────── */
+      {
+        m: 6,
+        title: { en: "Midway", tr: "Midway" },
+        intro: {
+          en: "In a few minutes off Midway the Pacific war turned; in North Africa Tobruk fell, in Russia the Germans launched their summer offensive — and the first reports of the murder of Europe’s Jews reached the Western public.",
+          tr: "Midway açıklarında birkaç dakika içinde Pasifik savaşı yön değiştirdi; Kuzey Afrika’da Tobruk düştü, Rusya’da Almanlar yaz taarruzunu başlattı. Avrupa Yahudilerinin katledildiğine dair ilk haberler de Batı kamuoyuna ulaştı."
+        },
+        events: [
+          {
+            d: "2",
+            h: { en: "The Bund report: “700,000 Jews murdered”", tr: "Bund raporu: “700.000 Yahudi öldürüldü”" },
+            x: {
+              en: "The BBC broadcast the core of a report smuggled out of Warsaw by the Jewish socialist Bund: the Germans, it said, had already murdered some 700,000 Polish Jews, and it described the gas vans of Chełmno. On 25 June the Daily Telegraph published it under the headline “Germans murder 700,000 Jews in Poland”. The true figure was already far higher, and the report’s central warning — that the Germans meant to kill every Jew in Europe — was widely disbelieved or ignored.",
+              tr: "BBC, Yahudi sosyalist Bund örgütünün Varşova’dan gizlice dışarı çıkardığı bir raporun özünü yayımladı: Rapora göre Almanlar 700.000 kadar Polonyalı Yahudiyi çoktan öldürmüştü; metin Chełmno’nun gaz kamyonlarını da anlatıyordu. 25 Haziran’da Daily Telegraph raporu “Almanlar Polonya’da 700.000 Yahudiyi katletti” başlığıyla yayımladı. Gerçek rakam çoktan çok daha yüksekti; raporun asıl uyarısı —Almanların Avrupa’daki bütün Yahudileri öldürmeye niyetli olduğu— ise geniş çevrelerde inanılmadan ya da görmezden gelinerek karşılandı."
+            },
+            tags: ["hol", "dip"]
+          },
+          {
+            d: "2",
+            h: { en: "The final assault on Sevastopol", tr: "Sivastopol’a son saldırı" },
+            x: {
+              en: "On 2 June German and Romanian artillery — among it the giant 80-centimetre railway gun “Dora” — and massed Luftwaffe squadrons began a five-day bombardment of Sevastopol, and on 7 June Manstein’s infantry attacked. For almost four weeks the defenders fought from forts, caves and ruins; the Soviet command evacuated its senior officers by submarine and aircraft at the end of June, and organised resistance ended on 4 July. Some 90,000 Soviet soldiers were captured, and Manstein was made a field marshal.",
+              tr: "2 Haziran’da aralarında 80 santimetrelik dev demiryolu topu “Dora”nın da bulunduğu Alman ve Romen topçusu ile yığınak hâlindeki Luftwaffe filoları Sivastopol’u beş gün sürecek bir bombardımana tuttu; 7 Haziran’da Manstein’in piyadesi saldırıya geçti. Savunanlar dört hafta kadar kalelerden, mağaralardan ve yıkıntılardan çarpıştı; Sovyet komutanlığı Haziran sonunda üst düzey subaylarını denizaltı ve uçaklarla tahliye etti, örgütlü direniş 4 Temmuz’da sona erdi. 90.000 kadar Sovyet askeri esir düştü, Manstein de mareşalliğe yükseltildi."
+            },
+            tags: ["east"]
+          },
+          {
+            d: "4–7",
+            h: { en: "The Battle of Midway", tr: "Midway Muharebesi" },
+            x: {
+              en: "Having broken much of the Japanese naval code, Admiral Nimitz knew that Yamamoto’s target was Midway — confirmed by a ruse in which the island reported its water plant broken — and set an ambush with the carriers Enterprise, Hornet and the hastily repaired Yorktown. On the morning of 4 June, as the Japanese carriers were rearming their aircraft, American dive-bombers struck within minutes and set Akagi, Kaga and Sōryū ablaze; Hiryū, whose aircraft crippled the Yorktown in reply, was sunk that afternoon. Japan lost four fleet carriers, a heavy cruiser, some 250 aircraft and about 3,000 men; the United States lost the Yorktown, a destroyer and 307 men. Six months after Pearl Harbor, the balance of naval power in the Pacific had shifted.",
+              tr: "Japon deniz şifresinin önemli bir kısmını çözmüş olan Amiral Nimitz, Yamamoto’nun hedefinin Midway olduğunu biliyordu —adanın su arıtma tesisinin bozulduğunu bildiren bir tuzak mesajla bu doğrulanmıştı— ve Enterprise, Hornet ve aceleyle onarılmış Yorktown uçak gemileriyle bir pusu kurdu. 4 Haziran sabahı Japon uçak gemileri uçaklarını yeniden silahlandırırken Amerikan pike bombardıman uçakları birkaç dakika içinde Akagi, Kaga ve Sōryū’yu alevler içinde bıraktı; uçakları karşılık olarak Yorktown’u ağır yaralayan Hiryū ise o öğleden sonra batırıldı. Japonya dört büyük uçak gemisi, bir ağır kruvazör, 250 kadar uçak ve yaklaşık 3.000 kişi kaybetti; ABD Yorktown’u, bir muhribi ve 307 kişiyi yitirdi. Pearl Harbor’dan altı ay sonra Pasifik’teki deniz gücü dengesi değişmişti."
+            },
+            tags: ["pac", "sea"]
+          },
+          {
+            d: "10",
+            h: { en: "Lidice", tr: "Lidice" },
+            x: {
+              en: "In reprisal for Heydrich’s death, and on the false pretext that the village had helped his assassins, German police surrounded Lidice near Kladno on the night of 9–10 June. All 173 men found there were shot; the women were sent to the Ravensbrück concentration camp, and 82 of the children were later murdered in gas vans at Chełmno, while a few judged “racially suitable” were handed to German families. The village was burned and levelled, and Ležáky suffered the same fate on 24 June; the regime publicised the crime, and around the world towns renamed themselves Lidice in answer.",
+              tr: "Heydrich’in ölümüne misilleme olarak ve köyün suikastçılara yardım ettiği yolundaki asılsız bir bahaneyle Alman polisi 9–10 Haziran gecesi Kladno yakınlarındaki Lidice’yi kuşattı. Orada bulunan 173 erkeğin hepsi kurşuna dizildi; kadınlar Ravensbrück toplama kampına gönderildi, çocuklardan 82’si daha sonra Chełmno’da gaz kamyonlarında öldürüldü, “ırken uygun” bulunan birkaçı ise Alman ailelere verildi. Köy yakılıp yerle bir edildi; 24 Haziran’da Ležáky de aynı akıbete uğradı. Rejim bu suçu ilan etti; dünyanın dört bir yanında kasabalar buna cevap olarak adlarını Lidice’ye çevirdi."
+            },
+            tags: ["home"]
+          },
+          {
+            d: "12",
+            h: { en: "Anne Frank’s diary begins", tr: "Anne Frank’ın günlüğü başlıyor" },
+            x: {
+              en: "On her thirteenth birthday Anne Frank, a German-Jewish refugee girl living in Amsterdam, received a red-and-white checked autograph book and began a diary in it. On 6 July, the day after her sister Margot was summoned for “labour service in the East”, the family went into hiding in the secret annex behind her father’s business at Prinsengracht 263. Her diary, kept until their arrest in August 1944, became the most widely read personal document of the Holocaust; Anne died in Bergen-Belsen in early 1945.",
+              tr: "Amsterdam’da yaşayan Alman-Yahudi mülteci bir kız olan Anne Frank, on üçüncü doğum gününde kırmızı-beyaz kareli bir hatıra defteri aldı ve ona günlük tutmaya başladı. Ablası Margot’nun “Doğu’da çalışma hizmeti” için çağrıldığı günün ertesinde, 6 Temmuz’da aile, babasının Prinsengracht 263’teki iş yerinin arkasındaki gizli bölmede saklanmaya başladı. Ağustos 1944’teki tutuklanmalarına kadar tutulan günlük, Holokost’un en çok okunan kişisel belgesi oldu; Anne 1945’in başlarında Bergen-Belsen’de öldü."
+            },
+            tags: ["hol", "home"]
+          },
+          {
+            d: "21",
+            h: { en: "Tobruk falls", tr: "Tobruk düşüyor" },
+            x: {
+              en: "After breaking the Gazala line, Rommel turned on Tobruk, which had withstood eight months of siege in 1941 but was now poorly prepared. The assault began at dawn on 20 June, and the next morning the South African General Klopper surrendered the fortress with some 33,000 men and huge stocks of fuel and supplies. Churchill heard the news in Roosevelt’s study in the White House; the President asked what he could do to help, and 300 Sherman tanks were soon on their way to Egypt. Hitler made Rommel a field marshal, and the Axis armies drove on into Egypt.",
+              tr: "Gazala hattını yaran Rommel, 1941’de sekiz ay kuşatmaya dayanmış ama bu kez hazırlıksız yakalanmış Tobruk’a yöneldi. Saldırı 20 Haziran şafağında başladı; ertesi sabah Güney Afrikalı General Klopper, 33.000 kadar askerle ve büyük yakıt ve ikmal stoklarıyla birlikte kaleyi teslim etti. Churchill haberi Beyaz Saray’da Roosevelt’in çalışma odasında aldı; Başkan nasıl yardım edebileceğini sordu ve çok geçmeden 300 Sherman tankı Mısır’a doğru yola çıktı. Hitler Rommel’i mareşalliğe yükseltti; Mihver orduları Mısır’ın içlerine doğru ilerledi."
+            },
+            tags: ["med"]
+          },
+          {
+            d: "28",
+            h: { en: "Case Blue: the German summer offensive", tr: "Mavi Plan: Alman yaz taarruzu" },
+            x: {
+              en: "Army Group South opened Operation Blue, the German summer offensive aimed at the oil of the Caucasus, striking east towards Voronezh, with the 6th Army joining the attack on 30 June. Soviet forces, fearing another encirclement after the Kharkov disaster, fell back across the open steppe, and within days German spearheads had reached the Don. Hitler believed the Red Army was finished; in fact it was trading space for time.",
+              tr: "Güney Ordular Grubu, Kafkasya petrolünü hedefleyen Alman yaz taarruzu Mavi Harekât’ı başlattı ve Voronej’e doğru doğuya yüklendi; 6. Ordu da 30 Haziran’da taarruza katıldı. Harkov felaketinin ardından yeni bir kuşatmadan korkan Sovyet kuvvetleri açık bozkır boyunca geri çekildi ve birkaç gün içinde Alman öncü birlikleri Don’a ulaştı. Hitler Kızıl Ordu’nun bittiğine inanıyordu; oysa Kızıl Ordu toprak vererek zaman kazanıyordu."
+            },
+            tags: ["east"]
+          },
+          {
+            d: "30",
+            h: { en: "Auschwitz-Birkenau becomes a death factory", tr: "Auschwitz-Birkenau bir ölüm fabrikasına dönüşüyor" },
+            x: {
+              en: "By the end of June a second converted farmhouse at Birkenau, “Bunker 2”, was working beside the first, as trains of Jews arrived from Slovakia, France and nearby Upper Silesia, with the Netherlands to follow in mid-July. From 4 July the SS subjected every transport to a “selection” on arrival: a minority judged fit for labour were registered as prisoners, and the rest — the old, the sick, mothers and children — were led straight to the gas chambers. Auschwitz was becoming the largest killing centre of the Holocaust, where some 1.1 million people, about a million of them Jews, would be murdered.",
+              tr: "Haziran sonuna gelindiğinde Birkenau’da gaz odasına çevrilmiş ikinci bir çiftlik evi, “Bunker 2”, ilkinin yanında çalışmaya başlamıştı; Yahudileri taşıyan trenler Slovakya’dan, Fransa’dan ve yakındaki Yukarı Silezya’dan geliyordu, Temmuz ortasından itibaren Hollanda da bunlara eklenecekti. 4 Temmuz’dan itibaren SS her treni varışta bir “seçme”den geçirdi: çalışmaya elverişli bulunan azınlık mahkûm olarak kaydediliyor, geri kalanlar —yaşlılar, hastalar, anneler ve çocuklar— doğrudan gaz odalarına götürülüyordu. Auschwitz, yaklaşık bir milyonu Yahudi olmak üzere 1,1 milyon kadar insanın katledileceği Holokost’un en büyük öldürme merkezi hâline geliyordu."
+            },
+            tags: ["hol"]
+          }
+        ]
       }
       /*@@MONTHS@@*/
     ]
