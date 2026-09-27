@@ -222,9 +222,11 @@ A crowd before a building, with a speaker on a balcony or on steps.
 
 `soldier`, `officer`, `pasha` (kalpak, epaulettes), `kaiser`, `emperor` (Franz Joseph, Karl), `tsar`, `sultan` (fez and frock coat), `diplomat` (top hat), `minister` (bareheaded frock coat; fez if `side: "tr"`), `civ` (bowler), `worker` (flat cap), `lenin`, `woman`, `nurse`, `sailor`, `admiral`, `arab` (keffiyeh and robe), `imam`, `clerk`, `child`, `pope` (white cassock), `priest` (black cassock, biretta), `orthodox` (black robe, kalimavkion, beard).
 
-- **`side`** chooses the uniform colour and, for soldiers, the helmet by year (`yr`, which defaults to the film's year): de, at, fr, uk, tr, ru, us, it, rs (Serbia), bg, au (Anzac), in (India), arab, be (Belgium: dark blue in 1914, khaki from 1915), gr (Greece), pt (Portugal), ro (Romania), jp (Japan). The French in 1914 wear blue coats and red trousers automatically. Germans wear the Stahlhelm from 1916, the British the Brodie from 1916, the French, Italians and Belgians the Adrian from 1916, and the Austro-Hungarians the Stahlhelm from 1917.
+Riders of `horse` and `camel` (and the driver of a `lorry`) take `hat` too, e.g. `hat: "kalpak"` for an Ottoman cavalryman; `rider: false` leaves the saddle empty.
+
+- **`side`** chooses the uniform colour and, for soldiers, the helmet by year (`yr`, which defaults to the film's year): de, at, fr, uk, tr, ru, us, it, rs (Serbia), bg, au (Anzac), in (India), arab, be (Belgium: dark blue in 1914, khaki from 1915), gr (Greece), pt (Portugal), ro (Romania), jp (Japan), ie (Irish Volunteers, 1916), me (Montenegro), cz (the Czechoslovak Legion). The French in 1914 wear blue coats and red trousers automatically. Germans wear the Stahlhelm from 1916, the British the Brodie from 1916, the French, Italians and Belgians the Adrian from 1916, and the Austro-Hungarians the Stahlhelm from 1917.
 - **Costume overrides**
-  - `hat`: peak, cap, boater, pickel, stahl, brodie, adrian, kepi, kabalak, kalpak, fez, papakha, top, bowler, slouch, campaign, keffiyeh, turban, sailor, flatcap, nurse, womanhat, bun, bare, zucchetto, biretta, kalimavkion
+  - `hat`: peak, cap, boater, pickel, stahl, brodie, adrian, kepi, kabalak, kalpak, fez, papakha, top, bowler, slouch, campaign, keffiyeh, turban, sailor, flatcap, nurse, womanhat, bun, bare, zucchetto, biretta, kalimavkion, scarf (a headscarf; `bun` is hair gathered at the back)
   - `mus`: kaiser, walrus, brush, beard, goatee, mutton
   - `col`: "#hex" uniform or coat colour, `legs`: "#hex", `coat`: great | officer | frock | suit | dress | robe
   - `glasses`, `medals`, `cane`, `binoc`, `paper` (holds a sheet when reading), `flag`: "#hex" (carries a flag)
@@ -247,6 +249,7 @@ A crowd before a building, with a speaker on a balcony or on steps.
 - **`car`** — an open staff car.
   - `occ: [[dx, "hat", plume?], ...]` gives the passengers.
   - **Put cars a little behind the people:** `y: 742, depth: 0.9, s: 1.7`. A car on the same line as the actors at scale 1.4 looks like a toy.
+- **`lorry`** — a lorry with a canvas tilt (the Voie Sacrée, supply columns). Same staging as `car`, at `s` 1.1–1.5.
 - **`taxi`**
 - **`gun`** — a field gun. Options: `elev` (radians), `rate`. Cue `id:fire` makes it recoil with a muzzle flash and smoke.
 - **`mg`** — a machine gun; `id:fire` gives continuous flashes.
@@ -267,6 +270,8 @@ A crowd before a building, with a speaker on a balcony or on steps.
 - **Parallax:** the camera moves the layers at different speeds.
 
 ## 8. Actions and cues
+
+Cues from the shot's own `cue` and from every beat are gathered and run in time order, so a move cued on the shot and a later move cued on a beat chain up correctly.
 
 **Actions** (cast `act`, or cues `id:action[:arg[:speed]]`)
 

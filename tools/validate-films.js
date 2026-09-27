@@ -26,7 +26,7 @@ const ACTS = ["stand", "idle", "attention", "walk", "march", "limp", "run", "cha
 const VACTS = ["move", "fire", "sink", "dive", "stop"];
 const CAMS = ["still", "push", "pull", "panL", "panR", "rise", "sink", "track"];
 const Q = ["doc", "att", "para"];
-const HATS = ["peak", "cap", "boater", "pickel", "stahl", "brodie", "adrian", "kepi", "kabalak", "kalpak", "fez", "papakha", "top", "bowler", "slouch", "campaign", "keffiyeh", "turban", "sailor", "flatcap", "nurse", "womanhat", "bun", "bare", "zucchetto", "biretta", "kalimavkion"];
+const HATS = ["peak", "cap", "boater", "pickel", "stahl", "brodie", "adrian", "kepi", "kabalak", "kalpak", "fez", "papakha", "top", "bowler", "slouch", "campaign", "keffiyeh", "turban", "sailor", "flatcap", "nurse", "womanhat", "bun", "bare", "zucchetto", "biretta", "kalimavkion", "scarf"];
 let errors = 0, warnings = 0;
 const err = (id, m) => { errors++; console.log("  ✗ " + id + ": " + m); };
 const warn = (id, m) => { warnings++; console.log("  ! " + id + ": " + m); };

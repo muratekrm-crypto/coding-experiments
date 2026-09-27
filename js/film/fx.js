@@ -52,6 +52,25 @@
       }
     }
   };
+  /* A great mine or ammunition explosion: a column of fire and thrown earth that climbs for seconds. */
+  Sys.prototype.mine = function (x, y, s, o) {
+    o = o || {}; s = s || 2;
+    var R = this.R, z = o.z == null ? 0.9 : o.z, i;
+    this.boom(x, y, s * 0.8, { z: z, flash: 0.95, shake: 1.4, smoke: "#2a241d" });
+    this.flashCol = [255, 180, 110];
+    for (i = 0; i < 34 * s; i++) {
+      this.spawn({ k: "flame", x: x + (R() - 0.5) * 46 * s, y: y - R() * 30 * s, vx: (R() - 0.5) * 0.03, vy: -(0.07 + R() * 0.2), life: 900 + R() * 1400, age: 0, z: z, r: (22 + R() * 26) * s });
+    }
+    for (i = 0; i < 26 * s; i++) {
+      var a = -Math.PI / 2 + (R() - 0.5) * 0.9, v = 0.22 + R() * 0.42;
+      this.spawn({ k: "debris", x: x + (R() - 0.5) * 40 * s, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.0006, life: 1800 + R() * 1400, age: 0, z: z, r: (2 + R() * 4) * Math.sqrt(s), rot: R() * 6 });
+    }
+    /* the column: a stream of puffs, released over seven seconds, that spread as they climb (so the top mushrooms) */
+    for (i = 0; i < 64; i++) {
+      var ox = (R() - 0.5) * 60 * s, late = i / 64;
+      this.spawn({ k: "smoke", x: x + ox, y: y - 30 * s, vx: ox * 0.0005 + (R() - 0.5) * 0.012, vy: -(0.06 + R() * 0.05) * (1 - late * 0.6), life: 6500 + R() * 3000, age: -i * 110, z: z, r: (34 + R() * 30) * s, gr: 0.06 * s * (1 - late * 0.5), col: i % 5 ? "#2a241d" : "#4a3d30", a: 0.8, sp: (R() * 4) | 0 });
+    }
+  };
   Sys.prototype.muzzle = function (x, y, s, z) {
     this.spawn({ k: "blast", x: x, y: y, life: 160, age: 0, z: z == null ? 1 : z, r: 70 * (s || 1) });
     this.flash = Math.max(this.flash, 0.12 * (s || 1));
@@ -86,6 +105,7 @@
     var ps = this.p, keep = [];
     for (var j = 0; j < ps.length; j++) {
       var p = ps[j];
+      if (p.age < 0) { p.age += dt; keep.push(p); continue; } /* not born yet */
       p.age += dt;
       if (p.age >= p.life) continue;
       p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt;
@@ -102,7 +122,7 @@
     var T = GW.tex(), S = this.S, ps = this.p;
     for (var i = 0; i < ps.length; i++) {
       var p = ps[i];
-      if (p.z < z0 || p.z >= z1) continue;
+      if (p.z < z0 || p.z >= z1 || p.age < 0) continue;
       var u = p.age / p.life;
       switch (p.k) {
         case "smoke": {
@@ -162,7 +182,7 @@
     g.globalAlpha = 1;
   };
   Sys.prototype.warm = function (tl) {
-    var start = Math.max(0, tl - 6000);
+    var start = Math.max(0, tl - 9000);
     this.p = []; this.scheduled.forEach(function (s) { s.done = s.t < start; });
     for (var t = start; t < tl; t += 60) this.update(60, t);
     this.flash = 0; this.shake = 0;

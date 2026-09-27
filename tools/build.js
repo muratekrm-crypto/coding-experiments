@@ -132,7 +132,8 @@ function monthHTML(m, i, n, year) {
   const thead = "<tr>" + cols[0].map((c, k) => '<th scope="col">' + t([c, cols[1][k]]) + "</th>").join("") + "</tr>";
   const nums = (m.numbers || []).map(x => "<div><b>" + esc(x.v) + "</b>" + t(x.l) + "</div>").join("");
   const voices = (m.voices || []).map(v => {
-    const rel = v.rel && P.site.rel[v.rel] ? '<span class="voice__rel">' + t(P.site.rel[v.rel]) + "</span>" : "";
+    const rk = v.rel ? String(v.rel).toLowerCase().split(/[\/ ,+]/)[0] : null; /* "PRIMARY", "primary", "PRIMARY/REPORTED" */
+    const rel = rk && P.site.rel[rk] ? '<span class="voice__rel">' + t(P.site.rel[rk]) + "</span>" : "";
     const who = v.src ? '<a href="' + esc(v.src) + '" rel="noopener" target="_blank">' + esc(v.who) + "</a>" : esc(v.who);
     return '<figure class="voice' + (v.k === "quote" ? " is-quote" : "") + '"><blockquote>' + t(v.q, "p") + "</blockquote><cite><b>" + who + "</b> · " + esc(v.work) + rel + "</cite></figure>";
   }).join("");

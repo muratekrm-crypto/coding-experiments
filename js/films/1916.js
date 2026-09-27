@@ -9,28 +9,22 @@ Object.assign(GW.SPEAKERS, {
   /* documents and anonymous voices */
   msAct: ["Military Service Act, 1916", "Askerlik Hizmeti Yasası, 1916"],
   falkMemoir: ["Falkenhayn, memoirs (1919)", "Falkenhayn, anıları (1919)"],
-  proclamation1916: ["Proclamation of the Irish Republic", "İrlanda Cumhuriyeti Bildirisi"],
   officerUk: ["A British officer", "Bir İngiliz subayı"], officerRu: ["A Russian officer", "Bir Rus subayı"],
   officerTr: ["An Ottoman officer", "Bir Osmanlı subayı"], soldierIn: ["An Indian soldier", "Hintli bir asker"],
   soldierRo: ["A Romanian soldier", "Bir Rumen askeri"], soldierNf: ["A Newfoundland soldier", "Newfoundlandlı bir asker"],
-  arabFighter: ["A Hejazi fighter", "Hicazlı bir savaşçı"], sailorUk: ["A British sailor", "Bir İngiliz denizci"],
-  sailorDe: ["A German sailor", "Bir Alman denizci"], refugee: ["A refugee", "Bir muhacir"],
+  arabFighter: ["A Hejazi fighter", "Hicazlı bir savaşçı"], sailorUk: ["A British sailor", "Bir İngiliz denizci"], refugee: ["A refugee", "Bir muhacir"],
   /* 1916 */
-  nikola: ["King Nikola I of Montenegro", "Karadağ Kralı I. Nikola"], vukotic: ["General Janko Vukotić", "General Janko Vukotiç"],
-  aylmer: ["General Fenton Aylmer", "General Fenton Aylmer"], gorringe: ["General George Gorringe", "General George Gorringe"],
-  yudenich: ["General Nikolai Yudenich", "General Nikolay Yudeniç"], vehip: ["Vehip Pasha", "Vehip Paşa"],
-  kemalPasa: ["Mustafa Kemal Pasha", "Mustafa Kemal Paşa"], crownprince: ["Crown Prince Wilhelm", "Veliaht Prens Wilhelm"],
+  nikola: ["King Nikola I of Montenegro", "Karadağ Kralı I. Nikola"], vukotic: ["General Janko Vukotić", "General Janko Vukotiç"], vehip: ["Vehip Pasha", "Vehip Paşa"],
+  kemalPasa: ["Mustafa Kemal Pasha", "Mustafa Kemal Paşa"],
   kunze: ["Sergeant Felix Kunze", "Çavuş Felix Kunze"], castelnau: ["General Édouard de Castelnau", "General Édouard de Castelnau"],
   driant: ["Lt-Col. Émile Driant", "Yarbay Émile Driant"], raynal: ["Major Sylvain Raynal", "Binbaşı Sylvain Raynal"],
   mangin: ["General Charles Mangin", "General Charles Mangin"], pearse: ["Patrick Pearse", "Patrick Pearse"],
   connolly: ["James Connolly", "James Connolly"], maxwell: ["General Sir John Maxwell", "General Sir John Maxwell"],
-  mcmahon: ["Sir Henry McMahon", "Sir Henry McMahon"], storrs: ["Ronald Storrs", "Ronald Storrs"],
-  abdullah: ["Emir Abdullah", "Emir Abdullah"], aliEmir: ["Emir Ali", "Emir Ali"],
-  kress: ["Colonel Kress von Kressenstein", "Albay Kress von Kressenstein"], sassoon: ["Siegfried Sassoon", "Siegfried Sassoon"],
+  mcmahon: ["Sir Henry McMahon", "Sir Henry McMahon"],
+  abdullah: ["Emir Abdullah", "Emir Abdullah"], sassoon16: ["Siegfried Sassoon", "Siegfried Sassoon"],
   ferdinandRo: ["King Ferdinand of Romania", "Romanya Kralı Ferdinand"], bratianu: ["Ion I. C. Brătianu", "Ion I. C. Brătianu"],
-  mackensen: ["Field Marshal August von Mackensen", "Mareşal August von Mackensen"], hughes: ["Charles Evans Hughes", "Charles Evans Hughes"],
-  rasputin: ["Grigori Rasputin", "Grigori Rasputin"], yusupov: ["Prince Felix Yusupov", "Prens Feliks Yusupov"],
-  alexandra: ["Empress Alexandra", "Çariçe Aleksandra"], zita: ["Empress Zita", "İmparatoriçe Zita"]
+  mackensen: ["Field Marshal August von Mackensen", "Mareşal August von Mackensen"],
+  rasputin: ["Grigori Rasputin", "Grigori Rasputin"], yusupov: ["Prince Felix Yusupov", "Prens Feliks Yusupov"], zita: ["Empress Zita", "İmparatoriçe Zita"]
 });
 
 /* ======================= JANUARY 1916 ======================= */
@@ -715,8 +709,8 @@ GW.film("1916-03", {
               "Silvan'daki karargâhında henüz tanımadığı bir cepheyi inceledi: çıplak dağlar, az sayıda yol, hiç demiryolu yok; üstelik düşmanın askeri de topu da daha fazlaydı."] },
             { who: "nar", say: ["His corps faced Muş and Bitlis, both in Russian hands. The Second Army was meant to attack together with the Third, but neither army was ready.",
               "Kolordusu, ikisi de Rusların elinde bulunan Muş ve Bitlis'in karşısındaydı. 2. Ordu'nun 3. Ordu'yla birlikte taarruz etmesi gerekiyordu, ama iki ordu da hazır değildi."] },
-            { who: "nar", say: ["The Russians would strike first, in the summer. Mustafa Kemal's own chance would come in August.",
-              "Önce Ruslar, yaz aylarında vuracaktı. Mustafa Kemal'e fırsat ise ağustosta doğacaktı."] }
+            { who: "nar", say: ["The Russians would strike again in the summer. Mustafa Kemal's own chance would come in August.",
+              "Ruslar yazın yeniden saldıracaktı. Mustafa Kemal'e fırsat ise ağustosta doğacaktı."] }
           ]
         },
         {
@@ -1029,8 +1023,8 @@ GW.film("1916-05", {
             { who: "nar", say: ["Shortly before 4 p.m. on 31 May, the battlecruisers of Beatty and of Vice-Admiral Franz Hipper opened fire on each other, racing south at full speed.",
               "31 Mayıs'ta saat 16.00'ya doğru Beatty'nin ve Koramiral Franz Hipper'in muharebe kruvazörleri, tam yolla güneye koşarken birbirine ateş açtı."],
               cue: "lion:fire +0.8 lutzow:fire +1.4 derff:fire +2 qmary:fire +2.5 indef:fire +3.2 boom:1250:640:0.7:0.6:w +4.2 boom:560:760:0.8:1:w +5.6 boom:1440:648:0.6:0.6:w" },
-            { who: "nar", say: ["German gunnery was deadly. HMS Indefatigable blew up and sank; of more than a thousand men aboard, two survived. Half an hour later HMS Queen Mary exploded too.",
-              "Alman topçuluğu ölümcüldü. HMS Indefatigable infilak edip battı; gemideki binden fazla denizciden yalnızca ikisi kurtuldu. Yarım saat sonra HMS Queen Mary de havaya uçtu."],
+            { who: "nar", say: ["German gunnery was deadly. HMS Indefatigable blew up and sank; of more than a thousand men aboard, two survived. Less than half an hour later HMS Queen Mary exploded too.",
+              "Alman topçuluğu ölümcüldü. HMS Indefatigable infilak edip battı; gemideki binden fazla denizciden yalnızca ikisi kurtuldu. Yarım saat geçmeden HMS Queen Mary de havaya uçtu."],
               cue: "+1.5 boom:1010:655:1.8:0.8 flash:0.6 shake:10 +1.8 indef:sink +7.5 boom:760:680:2:0.9 flash:0.7 shake:12 +7.8 qmary:sink" },
             { who: "beatty", q: "att", src: "Reported by his flag captain, Ernle Chatfield, in his memoirs, The Navy and Defence (1942)",
               say: ["There seems to be something wrong with our bloody ships today.", "Bugün bizim lanet gemilerimizde bir terslik var gibi."] },
@@ -1491,7 +1485,7 @@ GW.film("1916-07", {
               cue: "mgG:fire +2 uk2:fall +3.5 uk1:fall +5 boom:900:760:1:0.95" },
             { who: "nar", say: ["Watching from a trench near Fricourt, the officer and poet Siegfried Sassoon wrote in his diary:",
               "Fricourt yakınındaki bir siperden olanları izleyen subay ve şair Siegfried Sassoon günlüğüne şöyle yazdı:"] },
-            { who: "sassoon", q: "att", src: "Siegfried Sassoon, diary entry for 1 July 1916 (published in Diaries 1915–1918, 1983); wording not checked against the edition",
+            { who: "sassoon16", q: "att", src: "Siegfried Sassoon, diary entry for 1 July 1916 (published in Diaries 1915–1918, 1983); wording not checked against the edition",
               say: ["I am staring at a sunlit picture of Hell.", "Güneşle aydınlanmış bir cehennem tablosuna bakıyorum."] }
           ]
         },
@@ -1533,8 +1527,8 @@ GW.film("1916-07", {
             pins: [{ at: [40.26, 40.23], side: "e", t: 0.55, label: ["Bayburt", "Bayburt"] }],
             arrows: [{ from: [39.95, 40.9], to: [40.26, 40.28], side: "e", at: [0.36, 0.56] }, { from: [39.85, 40.6], to: "erzincan", side: "e", at: [0.52, 0.76] }] },
           beats: [
-            { who: "nar", say: ["In the Caucasus, the Third Army under Vehip Pasha was preparing an offensive of its own. Yudenich struck first, in the first days of July.",
-              "Kafkasya'da Vehip Paşa komutasındaki 3. Ordu kendi taarruzunu hazırlıyordu. Yudeniç temmuzun ilk günlerinde daha önce davrandı."] },
+            { who: "nar", say: ["In the Caucasus, the Third Army under Vehip Pasha had been trying to win back lost ground. In early July Yudenich launched a new offensive against it.",
+              "Kafkasya'da Vehip Paşa komutasındaki 3. Ordu kaybettiği toprakları geri almaya çalışıyordu. Temmuz başında Yudeniç ona karşı yeni bir taarruz başlattı."] },
             { who: "nar", say: ["The Ottoman front broke. The Russians took Bayburt in mid-July and Erzincan on 25 July, and the Third Army was once again badly mauled.",
               "Osmanlı cephesi yarıldı. Ruslar temmuz ortasında Bayburt'u, 25 Temmuz'da da Erzincan'ı aldı; 3. Ordu bir kez daha ağır darbe yedi."] },
             { who: "nar", say: ["By late summer the Russian line ran from the Black Sea west of Trabzon, through Erzincan, down to Muş and Bitlis.",
@@ -1555,7 +1549,7 @@ GW.film("1916-07", {
             { who: "nar", say: ["Again the roads west filled with retreating soldiers and fleeing civilians. Typhus and dysentery killed thousands more.",
               "Batıya giden yollar yine geri çekilen askerlerle ve kaçan sivillerle doldu. Tifüs ve dizanteri binlerce kişinin daha canını aldı."] },
             { who: "nar", say: ["Whole villages of Muslim refugees from the east were on the move. The government settled them where it could, in towns already short of food.",
-              "Doğudan kaçan Müslüman muhacirler köy köy yollardaydı. Hükümet onları, zaten yiyecek sıkıntısı çeken kasabalara, yerleştirebildiği yerlere yerleştirdi."] },
+              "Doğudan kaçan Müslüman muhacirler köy köy yollardaydı. Hükümet onları elinden geldiğince, zaten yiyecek sıkıntısı çeken kasabalara yerleştirdi."] },
             { who: "nar", say: ["Further south, the Second Army was still gathering for its own offensive. It would attack in August, too late to help the Third.",
               "Daha güneyde 2. Ordu kendi taarruzu için hâlâ toplanıyordu. Ağustosta saldıracaktı; 3. Ordu'ya yardım etmek için artık çok geçti."] }
           ]
@@ -1598,7 +1592,7 @@ GW.film("1916-07", {
       ]
     },
     {
-      title: ["The Somme Grinds On", "Somme Öğütmeye Devam Ediyor"],
+      title: ["The Somme Grinds On", "Somme Değirmeni Dönüyor"],
       when: ["The Somme, July 1916", "Somme, Temmuz 1916"],
       shots: [
         {
@@ -1878,7 +1872,7 @@ GW.film("1916-08", {
             { who: "nar", say: ["In Germany, Falkenhayn's credit was gone: Verdun had not broken France, the Somme was wearing down the army, and now Romania had joined the enemy.",
               "Almanya'da Falkenhayn'ın itibarı tükenmişti: Verdun Fransa'yı kıramamış, Somme orduyu yıpratıyordu, şimdi de Romanya düşman safına geçmişti."] },
             { who: "nar", say: ["On 29 August the Kaiser dismissed him. Field Marshal Paul von Hindenburg became Chief of the General Staff, with Erich Ludendorff at his side as First Quartermaster-General.",
-              "29 Ağustos'ta Kayzer onu görevden aldı. Mareşal Paul von Hindenburg Genelkurmay Başkanı oldu; Erich Ludendorff da Birinci Genel Levazım Başkanı unvanıyla onun yanına geçti."],
+              "29 Ağustos'ta Kayzer onu görevden aldı. Mareşal Paul von Hindenburg Genelkurmay Başkanı oldu; Erich Ludendorff da 'Erster Generalquartiermeister' unvanıyla onun baş yardımcısı oldu."],
               cue: "wilhelm:shake +1.5 hindenburg:shake" },
             { who: "nar", say: ["The pair, the victors of Tannenberg, formed the 'Third Supreme Command'. Over the next two years they gathered more and more power over Germany's politics and economy.",
               "Tannenberg'in galibi olan bu ikili 'Üçüncü Başkomutanlık'ı oluşturdu. Sonraki iki yılda Almanya'nın siyaseti ve ekonomisi üzerinde giderek daha fazla güç topladılar."] },
@@ -2069,7 +2063,7 @@ GW.film("1916-09", {
             { who: "nar", say: ["Then the autumn rains came. Shell holes filled with water, roads dissolved, and men drowned in the mud trying to bring up food and ammunition.",
               "Sonra sonbahar yağmurları başladı. Mermi çukurları suyla doldu, yollar eriyip gitti; yiyecek ve cephane taşımaya çalışan askerler çamurda boğuldu."] },
             { who: "nar", say: ["In October the British edged on toward Bapaume. Le Sars fell on 7 October, but Bapaume itself stayed out of reach.",
-              "Ekimde İngilizler Bapaume'a doğru adım adım ilerledi. Le Sars 7 Ekim'de düştü, ama Bapaume ulaşılamaz olarak kaldı."] }
+              "Ekimde İngilizler Bapaume'a doğru adım adım ilerledi. Le Sars 7 Ekim'de düştü, ama Bapaume'a ulaşılamadı."] }
           ]
         },
         {
@@ -2533,8 +2527,8 @@ GW.film("1916-11", {
             { id: "ed1", k: "civ", hat: "bare", glasses: true, x: 900, face: -1, act: "read", paper: true }
           ],
           beats: [
-            { who: "nar", say: ["Election night, 7 November, was so close that Hughes went to bed believing he had won, and some newspapers declared him the winner.",
-              "7 Kasım seçim gecesi o kadar çekişmeliydi ki Hughes kazandığını düşünerek yattı; bazı gazeteler de onu kazanan ilan etti."] },
+            { who: "nar", say: ["Election night, 7 November, was so close that some newspapers declared Hughes the winner, and Hughes, it is said, went to bed believing he had won.",
+              "7 Kasım seçim gecesi o kadar çekişmeliydi ki bazı gazeteler Hughes'u kazanan ilan etti; anlatıldığına göre Hughes da kazandığını düşünerek yattı."] },
             { who: "nar", say: ["The result turned on California, which Wilson carried by fewer than 4,000 votes. He won by 277 electoral votes to 254.",
               "Sonucu Kaliforniya belirledi; Wilson orayı 4.000'den az oy farkıyla kazandı. Seçiciler kurulunda 254'e karşı 277 oy aldı."] },
             { who: "nar", say: ["It took days to count the Californian votes. Wilson won most of the South and the West; Hughes took most of the industrial North-East.",
@@ -2559,6 +2553,217 @@ GW.film("1916-11", {
               "Ama Almanya'da amiraller sınırsız denizaltı savaşı için baskı yapıyordu. Sloganın vaadi uzun sürmeyecekti: beş ay sonra Amerika savaşa girecekti."], cue: "+6 ub:dive" },
             { who: "nar", say: ["Germany's leaders came to believe that the U-boats could starve Britain into surrender before American troops arrived in strength.",
               "Alman liderler, Amerikan askerleri büyük sayıda gelmeden önce denizaltıların Britanya'yı açlıkla teslime zorlayabileceğine inanmaya başladı."] }
+          ]
+        }
+      ]
+    }
+  ]
+});
+
+/* ======================= DECEMBER 1916 ======================= */
+GW.film("1916-12", {
+  title: ["Peace Notes", "Barış Notaları"],
+  date: ["December 1916", "Aralık 1916"],
+  mood: "snow",
+  poster: [0, 1, 0.5],
+  topics: [
+    {
+      title: ["Bucharest Falls", "Bükreş Düşüyor"],
+      when: ["Romania, November–December 1916", "Romanya, Kasım–Aralık 1916"],
+      shots: [
+        {
+          set: "map", mood: "amber", cam: { m: "push", at: "bucharest", k1: 1.2 },
+          o: { view: "romania", title: ["Romania, November–December 1916", "Romanya, Kasım–Aralık 1916"], sub: ["The road to Bucharest", "Bükreş yolu"],
+            places: ["bucharest", "ploiesti", "constanta", "tutrakan"], stamp: ["6 December 1916", "6 Aralık 1916"],
+            arrows: [{ from: [45.45, 23.35], to: [44.55, 24.4], side: "c", at: [0.1, 0.36], bend: -0.2, label: ["Falkenhayn", "Falkenhayn"] },
+              { from: [43.62, 25.35], to: [44.2, 25.85], side: "c", at: [0.4, 0.62], label: ["Mackensen", "Mackensen"] },
+              { from: [44.5, 24.9], to: "bucharest", side: "c", at: [0.66, 0.88] }],
+            pins: [{ at: [43.62, 25.35], side: "c", t: 0.42, label: ["Svishtov", "Ziştovi"] }, { at: "bucharest", side: "c", t: 0.9, label: ["6 December", "6 Aralık"] }] },
+          beats: [
+            { who: "nar", say: ["In November Falkenhayn's Ninth Army broke through the mountain passes of the Jiu valley and poured out into the plain of Wallachia.",
+              "Kasımda Falkenhayn'ın 9. Ordusu Jiu vadisindeki dağ geçitlerini yardı ve Eflak ovasına aktı."] },
+            { who: "nar", say: ["On 23 November Mackensen's troops crossed the Danube from Bulgaria at Svishtov. The two armies closed in on Bucharest from the west and the south.",
+              "23 Kasım'da Mackensen'in birlikleri Bulgaristan'dan Ziştovi'de (Svishtov) Tuna'yı geçti. İki ordu Bükreş'e batıdan ve güneyden yaklaştı."] },
+            { who: "nar", say: ["A Romanian counter-attack on the River Argeș in early December failed. On 6 December German troops entered Bucharest.",
+              "Aralık başında Argeş Nehri'nde yapılan Rumen karşı saldırısı başarısız oldu. 6 Aralık'ta Alman askerleri Bükreş'e girdi."] },
+            { who: "nar", say: ["Romania's long frontier had proved impossible to hold against enemies attacking from two directions at once.",
+              "Romanya'nın uzun sınırının, iki yönden birden saldıran düşmanlara karşı savunulamayacağı ortaya çıkmıştı."] }
+          ]
+        },
+        {
+          set: "ruins", mood: "fire", cam: { m: "push", hand: 0.5 },
+          where: ["The oilfields of Ploiești · late November 1916", "Ploieşti petrol sahaları · Kasım 1916 sonu"],
+          o: { town: "village", fires: [[380, 790], [800, 800], [1220, 790]] },
+          cast: [
+            { id: "ng", k: "officer", side: "uk", hat: "peak", mus: "walrus", x: 620, act: "point", arg: 1.6, sword: false },
+            { id: "rw1", k: "worker", x: 960, face: -1, act: "carry" }
+          ],
+          beats: [
+            { who: "nar", say: ["Before the enemy arrived, a British mission led by Colonel John Norton-Griffiths wrecked the oilfields around Ploiești, plugging wells and setting the oil tanks ablaze.",
+              "Düşman gelmeden önce Albay John Norton-Griffiths'in başındaki bir İngiliz heyeti Ploieşti çevresindeki petrol sahalarını tahrip etti; kuyuları tıkadı, petrol depolarını ateşe verdi."],
+              cue: "+3 boom:1200:640:1.4:0.4 flash:0.4 shake:6" },
+            { who: "nar", say: ["Huge fires burned for days. It took the Germans months to get the oil flowing again in large amounts.",
+              "Dev yangınlar günlerce sürdü. Almanların petrolü yeniden büyük miktarlarda akıtabilmesi aylar aldı."] },
+            { who: "nar", say: ["Romania's oil and grain were among the prizes the Central Powers wanted most. They seized huge stocks of wheat and maize to feed their hungry cities.",
+              "Romanya'nın petrolü ve tahılı, İttifak devletlerinin en çok istediği ganimetler arasındaydı. Aç şehirlerini beslemek için büyük buğday ve mısır stoklarına el koydular."] }
+          ]
+        },
+        {
+          set: "square", mood: "snow", fx: "snow", cam: { m: "push", k1: 1.08 },
+          where: ["Bucharest · 6 December 1916", "Bükreş · 6 Aralık 1916"],
+          o: { building: "townhall", crowd: { hats: ["bowler", "bare", "womanhat", "cap"] } },
+          cast: [
+            { id: "mackensen", k: "horse", hat: "papakha", x: -250, y: 800, s: 1.3, move: [-250, 760, 0.05, 0.4] },
+            { id: "gm1", k: "soldier", side: "de", x: -450, act: "march", move: [-450, 560, 0.06, 0.45] },
+            { id: "gm2", k: "soldier", side: "de", x: -600, act: "march", move: [-600, 410, 0.07, 0.46] }
+          ],
+          beats: [
+            { who: "nar", say: ["Mackensen rode into Bucharest on 6 December, his sixty-seventh birthday. It was the Central Powers' greatest success of the year.",
+              "Mackensen 6 Aralık'ta, altmış yedinci doğum gününde Bükreş'e girdi. Bu, İttifak devletlerinin o yılki en büyük başarısıydı."] },
+            { who: "nar", say: ["Ottoman and Bulgarian troops had fought in the campaign beside the Germans and the Austro-Hungarians.",
+              "Harekâtta Osmanlı ve Bulgar birlikleri de Almanlar ve Avusturya-Macaristanlılarla omuz omuza savaşmıştı."] }
+          ]
+        },
+        {
+          set: "road", mood: "snow", fx: "snow", cam: "panL",
+          where: ["The road to Moldavia · December 1916", "Moldova yolu · Aralık 1916"],
+          o: { snow: true, n: 20 },
+          cast: [
+            { id: "rf1", k: "woman", x: 1200, face: -1, bundle: true, act: "walk", move: [1200, 300, 0.04, 0.96] },
+            { id: "rf2", k: "child", x: 1300, face: -1, act: "walk", move: [1300, 400, 0.05, 0.97] },
+            { id: "soldierRo", k: "soldier", side: "rs", col: "#62675f", x: 1450, face: -1, act: "limp", move: [1450, 650, 0.03, 0.98] }
+          ],
+          beats: [
+            { who: "nar", say: ["The government, the court and what was left of the army fell back to Iași in Moldavia, behind the River Siret, where Russian troops helped to hold the line.",
+              "Hükümet, saray ve ordudan geriye kalanlar Moldova'daki Yaş'a (Iaşi), Siret Nehri'nin gerisine çekildi; orada Rus birlikleri hattın tutulmasına yardım etti."] },
+            { who: "nar", say: ["In just over three months Romania had lost most of its territory, with its capital, its grain and its oil. Refugees crowded into Moldavia.",
+              "Romanya üç aydan biraz fazla bir sürede, başkentiyle, tahılıyla ve petrolüyle birlikte topraklarının çoğunu kaybetmişti. Muhacirler Moldova'ya yığıldı."] },
+            { who: "nar", say: ["That winter, typhus and hunger killed many thousands of soldiers and civilians in Moldavia.",
+              "O kış Moldova'da tifüs ve açlık binlerce asker ve sivilin canını aldı."] }
+          ]
+        }
+      ]
+    },
+    {
+      title: ["New Men in London and Paris", "Londra ve Paris'te Yeni Adamlar"],
+      when: ["London, Paris and Verdun, December 1916", "Londra, Paris ve Verdun, Aralık 1916"],
+      shots: [
+        {
+          set: "hall", mood: "amber", cam: { m: "push", at: [760, 560], k1: 1.12 },
+          where: ["London · 10 Downing Street, December 1916", "Londra · Downing Caddesi 10 Numara, Aralık 1916"],
+          o: { kind: "office", city: "london", outside: "city", hour: 22 },
+          cast: [
+            { id: "lloydgeorge", k: "civ", hat: "bare", mus: "walrus", x: 600, act: "point", arg: 1.5 },
+            { id: "asquith", k: "civ", hat: "bare", x: 1180, face: -1, paper: true }
+          ],
+          beats: [
+            { who: "nar", say: ["In London, many blamed the Prime Minister, H. H. Asquith, for a war that seemed badly run and endless. After a political crisis, Asquith resigned on 5 December.",
+              "Londra'da pek çok kişi, kötü yönetilen ve bitmek bilmeyen bir savaş için Başbakan H. H. Asquith'i suçluyordu. Bir siyasi krizin ardından Asquith 5 Aralık'ta istifa etti."], cue: "asquith:read" },
+            { who: "nar", say: ["On 7 December David Lloyd George, the energetic Secretary of State for War, became Prime Minister at the head of a coalition.",
+              "7 Aralık'ta enerjik Savaş Bakanı David Lloyd George, bir koalisyonun başında Başbakan oldu."] },
+            { who: "nar", say: ["He set up a small War Cabinet of five men to run the war day by day, and promised to fight on to a decisive victory.",
+              "Savaşı gün gün yönetmek için beş kişilik küçük bir Savaş Kabinesi kurdu ve kesin bir zafere kadar savaşacağına söz verdi."] },
+            { who: "nar", say: ["His rise also split the Liberal Party between his followers and Asquith's, a division it never recovered from.",
+              "Onun yükselişi Liberal Parti'yi de kendi yandaşlarıyla Asquith'inkiler arasında böldü; parti bu bölünmeden bir daha hiç toparlanamadı."] }
+          ]
+        },
+        {
+          set: "hall", mood: "amber", cam: { m: "push", at: [760, 560], k1: 1.12 },
+          where: ["Chantilly · French headquarters, December 1916", "Chantilly · Fransız karargâhı, Aralık 1916"],
+          o: { kind: "office", city: "paris", outside: "trees", mapView: "west", hour: 11 },
+          cast: [
+            { id: "joffre", k: "officer", side: "fr", mus: "walrus", x: 600, sword: false },
+            { id: "nivelle", k: "officer", side: "fr", x: 1180, face: -1, sword: false }
+          ],
+          beats: [
+            { who: "nar", say: ["In France, Joffre was blamed for the near-disaster at Verdun and the costly Somme. In December he was eased out of command and made a Marshal of France.",
+              "Fransa'da Joffre, Verdun'daki felakete ramak kalan durum ve Somme'un ağır bedeli yüzünden suçlanıyordu. Aralıkta komutadan uzaklaştırıldı ve Fransa Mareşali yapıldı."] },
+            { who: "nar", say: ["His successor as commander-in-chief was Robert Nivelle, the hero of Douaumont. He promised a sudden breakthrough in the spring that would end the war.",
+              "Başkomutanlıkta yerine Douaumont'un kahramanı Robert Nivelle geçti. Nivelle, baharda savaşı bitirecek ani bir yarma vaat ediyordu."], cue: "nivelle:point:1.5" },
+            { who: "nar", say: ["The Germans, meanwhile, issued new rules for defence in depth, and prepared to meet the next Allied attacks with it.",
+              "Almanlar ise bu arada derinlemesine savunmaya dayanan yeni talimatlar yayımladı ve İtilaf'ın bir sonraki saldırılarını bu yöntemle karşılamaya hazırlandı."] }
+          ]
+        },
+        {
+          set: "field", mood: "snow", fx: "snow", cam: { m: "pull", k0: 1.12 },
+          where: ["Verdun · 18 December 1916", "Verdun · 18 Aralık 1916"],
+          o: { bursts: 0, wire: true, smoke: [[400, 650]] },
+          cast: [{ id: "vs1", k: "soldier", side: "fr", x: 760, act: "stand", pack: false }],
+          beats: [
+            { who: "nar", say: ["On 15 December, at Verdun, Nivelle and Mangin attacked again and won back more ground. On 18 December the battle of Verdun was over.",
+              "15 Aralık'ta Verdun'da Nivelle ve Mangin yeniden saldırdı ve biraz daha toprak geri aldı. 18 Aralık'ta Verdun Muharebesi sona erdi."] },
+            { who: "nar", say: ["In ten months Verdun had cost about 377,000 French and 337,000 German casualties, by one careful estimate. Roughly 300,000 men had died.",
+              "Verdun on ayda, dikkatli bir tahmine göre yaklaşık 377.000 Fransız ve 337.000 Alman kayba mal olmuştu. Ölü sayısı 300.000 civarındaydı."] },
+            { who: "nar", say: ["The front had moved only a few kilometres. Nine villages of the battlefield were wiped out; most were never rebuilt, and they are remembered as having 'died for France'.",
+              "Cephe yalnızca birkaç kilometre değişmişti. Savaş alanındaki dokuz köy yok oldu; çoğu hiç yeniden kurulmadı ve 'Fransa için ölmüş' köyler olarak anılıyor."] },
+            { who: "nar", say: ["After the war the Douaumont Ossuary was built on the battlefield. It holds the bones of some 130,000 unidentified soldiers, French and German together.",
+              "Savaştan sonra savaş alanına Douaumont Kemikliği yapıldı. Burada kimliği belirlenemeyen, Fransız ve Alman yaklaşık 130.000 askerin kemikleri bir arada yatıyor."] }
+          ]
+        }
+      ]
+    },
+    {
+      title: ["Peace Notes and a Murder", "Barış Notaları ve Bir Cinayet"],
+      when: ["Berlin, Washington and Petrograd, December 1916", "Berlin, Washington ve Petrograd, Aralık 1916"],
+      shots: [
+        {
+          set: "hall", mood: "day", cam: { m: "push", at: [800, 480], k1: 1.1 },
+          where: ["Berlin · the Reichstag, 12 December 1916", "Berlin · Reichstag, 12 Aralık 1916"],
+          o: { kind: "parliament", flag: "de", raised: 0.1 },
+          cast: [{ id: "bethmann", k: "civ", hat: "bare", mus: "walrus", x: 800, paper: true }],
+          beats: [
+            { who: "nar", say: ["On 12 December, after the fall of Bucharest, Chancellor Bethmann Hollweg told the Reichstag that Germany and its allies were ready to enter peace negotiations.",
+              "12 Aralık'ta, Bükreş'in düşüşünden sonra Şansölye Bethmann Hollweg Reichstag'da Almanya ve müttefiklerinin barış görüşmelerine girmeye hazır olduğunu açıkladı."], cue: "bethmann:read" },
+            { who: "nar", say: ["The note, sent through neutral governments, named no terms. The Allies saw it as a manoeuvre to divide them and turned it down at the end of December.",
+              "Tarafsız hükümetler aracılığıyla gönderilen notada hiçbir şart yoktu. İtilaf devletleri bunu kendilerini bölmeye yönelik bir manevra olarak gördü ve aralık sonunda reddetti."] },
+            { who: "nar", say: ["Many in Germany's leadership saw that refusal as the justification they needed for unrestricted U-boat warfare.",
+              "Alman yönetiminde pek çoğu, bu reddi sınırsız denizaltı savaşı için ihtiyaç duydukları gerekçe olarak gördü."] }
+          ]
+        },
+        {
+          set: "hall", mood: "amber", cam: { m: "push", at: [700, 560], k1: 1.12 },
+          where: ["Washington · the White House, December 1916", "Washington · Beyaz Saray, Aralık 1916"],
+          o: { kind: "office", city: "washington", outside: "city", hour: 21 },
+          cast: [{ id: "wilson", k: "civ", hat: "bare", glasses: true, x: 640, act: "read", paper: true }],
+          beats: [
+            { who: "nar", say: ["On 18 December President Wilson sent his own note to all the warring powers, asking each of them to state the terms on which it would make peace.",
+              "18 Aralık'ta Başkan Wilson bütün savaşan devletlere kendi notasını gönderdi ve her birinden hangi şartlarla barış yapacağını açıklamasını istedi."] },
+            { who: "wilson", q: "para", src: "Wilson's note to the belligerent governments, 18 December 1916 (Papers relating to the Foreign Relations of the United States, 1916, Supplement); close paraphrase",
+              say: ["The aims of both sides, as stated in general terms to their own peoples and to the world, are virtually the same.",
+                "İki tarafın kendi halklarına ve dünyaya genel hatlarıyla açıkladığı amaçlar hemen hemen aynıdır."] },
+            { who: "nar", say: ["The British were offended by that sentence. Neither side was ready to give up its war aims, and the peace moves of December came to nothing.",
+              "İngilizler bu cümleye gücendi. Hiçbir taraf savaş amaçlarından vazgeçmeye hazır değildi; aralıktaki barış girişimleri sonuçsuz kaldı."] }
+          ]
+        },
+        {
+          set: "hall", mood: "night", cam: { m: "push", at: [760, 580], k1: 1.12 },
+          where: ["Petrograd · the Yusupov Palace, night of 29–30 December 1916", "Petrograd · Yusupov Sarayı, 29–30 Aralık 1916 gecesi"],
+          o: { kind: "cellar", bulb: false, flicker: true, props: [{ k: "table", x: 900, w: 220, cloth: true }] },
+          cast: [
+            { id: "yusupov", k: "civ", hat: "bare", x: 560 },
+            { id: "rasputin", k: "civ", hat: "bare", mus: "beard", col: "#2b2724", x: 1060, face: -1, act: "stand" }
+          ],
+          beats: [
+            { who: "nar", say: ["In Petrograd, the Siberian peasant and mystic Grigori Rasputin had great influence over the Empress Alexandra, because he seemed able to ease her son's haemophilia.",
+              "Petrograd'da Sibiryalı köylü ve mistik Grigori Rasputin, oğlunun hemofilisini hafifletebiliyor gibi göründüğü için Çariçe Aleksandra üzerinde büyük nüfuz sahibiydi."] },
+            { who: "nar", say: ["Nobles and politicians believed he was ruining the monarchy. In the early hours of 30 December 1916 he was lured to Prince Felix Yusupov's palace.",
+              "Soylular ve politikacılar onun monarşiyi mahvettiğine inanıyordu. 30 Aralık 1916'nın ilk saatlerinde Prens Feliks Yusupov'un sarayına çekildi."] },
+            { who: "nar", say: ["According to Yusupov's own later account, poisoned cakes and wine had no effect. Rasputin was shot, and his body was pushed into the frozen river.",
+              "Yusupov'un sonradan anlattığına göre zehirli pastalar ve şarap işe yaramadı. Rasputin vuruldu ve cesedi donmuş nehre atıldı."],
+              cue: "+4.5 yusupov:shoot +5 flash:0.45 muzzle:646:604 +5.6 rasputin:fall" },
+            { who: "nar", say: ["The body was found on 1 January. The killers were hardly punished. Within three months the monarchy they had hoped to save would fall.",
+              "Ceset 1 Ocak'ta bulundu. Katiller neredeyse hiç cezalandırılmadı. Kurtarmak istedikleri monarşi üç ay içinde yıkılacaktı."] }
+          ]
+        },
+        {
+          set: "map", mood: "amber", cam: { m: "pull", k0: 1.15 },
+          o: { view: "europe", title: ["Europe, December 1916", "Avrupa, Aralık 1916"], sub: ["The end of the year of attrition", "Yıpratma yılının sonu"],
+            places: ["paris", "london", "berlin", "vienna", "petrograd", "istanbul", "rome"], stamp: ["31 December 1916", "31 Aralık 1916"],
+            fronts: [{ key: "wf1914", side: "c", at: [0.05, 0.3] }, { key: "ef1916", side: "c", at: [0.1, 0.35] }, { key: "it1915", side: "c", at: [0.15, 0.4] },
+              { key: "macedonia", side: "c", at: [0.2, 0.45] }, { key: "caucasus1916", side: "c", at: [0.25, 0.5] }] },
+          beats: [
+            { who: "nar", say: ["So ended 1916, the year of Verdun and the Somme, of Kut and Erzurum. The war that had begun in 1914 still had almost two years to run.",
+              "Böylece Verdun'un ve Somme'un, Kût'ün ve Erzurum'un yılı olan 1916 sona erdi. 1914'te başlayan savaşın bitmesine daha neredeyse iki yıl vardı."] }
           ]
         }
       ]

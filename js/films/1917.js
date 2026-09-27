@@ -1326,7 +1326,7 @@ GW.film("1917-06", {
           beats: [
             { who: "nar", say: ["At 03:10 on 7 June nineteen mines went off within seconds of each other. The ground heaved, and columns of fire and earth rose along the ridge.",
               "7 Haziran saat 03.10'da on dokuz mayın birkaç saniye arayla patladı. Yer sarsıldı; sırt boyunca ateş ve toprak sütunları yükseldi."],
-              cue: "+2 flash:0.9 shake:24 boom:260:640:1.5:0.55 boom:720:630:1.5:0.55 +2.4 boom:1120:640:1.5:0.55 boom:1480:650:1.4:0.55 +3.2 boom:520:650:1.3:0.55 boom:960:645:1.3:0.55 shake:14" },
+              cue: "+2 flash:0.9 shake:24 mine:720:640:2.4:0.55 boom:260:640:1.5:0.55 boom:720:630:1.5:0.55 +2.4 mine:1150:650:2:0.55 boom:1120:640:1.5:0.55 boom:1480:650:1.4:0.55 +3.2 boom:520:650:1.3:0.55 boom:960:645:1.3:0.55 shake:14" },
             { who: "nar", say: ["The blast was reportedly heard in London. How many Germans the mines killed is not known; the often-quoted figure of 10,000 has no firm basis.",
               "Patlamanın Londra'dan duyulduğu söylenir. Mayınların kaç Alman askerini öldürdüğü bilinmiyor; sık sık tekrarlanan 10.000 rakamının sağlam bir dayanağı yoktur."] },
             { who: "nar", say: ["Behind a huge barrage, nine divisions advanced with tanks in support. Stunned German survivors surrendered in their hundreds, and the crest of the ridge fell that morning.",
@@ -2150,7 +2150,7 @@ GW.film("1917-09", {
           beats: [
             { who: "nar", say: ["On 6 September a huge explosion tore through the station. Ammunition wagons blew up one after another, and fire spread along the quays.",
               "6 Eylül'de garda büyük bir patlama oldu. Cephane vagonları birbiri ardına infilak etti ve yangın rıhtımlar boyunca yayıldı."],
-              cue: "+3 flash:0.9 shake:24 boom:1150:700:1.6:0.8 guard1:fall clerkH:fall +3.6 boom:700:690:1.3:0.8 hamal:fall +5 boom:300:700:1.2:0.8 shake:14" },
+              cue: "+3 flash:0.9 shake:24 mine:1150:700:2.6:0.8 boom:1150:700:1.6:0.8 guard1:fall clerkH:fall +3.6 boom:700:690:1.3:0.8 hamal:fall +5 boom:300:700:1.2:0.8 shake:14" },
             { who: "nar", say: ["Many soldiers and railwaymen were killed; the exact number is uncertain. Stores meant for Yıldırım, and much of the station, were destroyed.",
               "Pek çok asker ve demiryolu işçisi öldü; kesin sayı belirsizdir. Yıldırım için toplanan malzeme ve garın büyük bölümü yok oldu."], cue: "+4 boom:1350:690:0.9:0.7" },
             { who: "nar", say: ["Sabotage by British agents was suspected, and some later claimed the credit, but it has never been proven. It may have been an accident.",
@@ -2835,7 +2835,7 @@ GW.film("1917-12", {
               cue: "+1 boom:810:690:0.5:0.8 +4 crewboat:move:120:0.06" },
             { who: "nar", say: ["At 09:04 the Mont-Blanc blew up. It was one of the largest man-made explosions before the atomic bomb.",
               "Saat 09.04'te Mont-Blanc infilak etti. Bu, atom bombasından önceki en büyük insan yapımı patlamalardan biriydi."],
-              cue: "+2.5 flash:1 shake:30 boom:760:640:2:0.8 boom:900:620:1.6:0.7 +2.7 montblanc:sink" }
+              cue: "+2.5 flash:1 shake:30 mine:800:640:3:0.75 boom:760:640:2:0.8 boom:900:620:1.6:0.7 +2.7 montblanc:sink" }
           ]
         },
         {

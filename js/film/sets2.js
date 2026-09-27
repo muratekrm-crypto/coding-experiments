@@ -1076,20 +1076,50 @@
       kmW: (bx[2] - bx[0])
     };
   }
-  function landPath(g, F, pad) {
-    var src, sc = 1, boxes;
-    if (F.detail) { src = GW.GEO.detail.land; sc = 1 / GW.GEO.detail.scale; boxes = src._b || (src._b = polyBoxes(src)); }
+  /* Land outlines as a canvas path. useDetail: the fine Straits data; forStroke: leave out the edges where that
+     data was cut to its box, so they are not drawn as coast. */
+  function landPath(g, F, pad, useDetail, forStroke) {
+    var src, sc = 1, boxes, cut = null;
+    if (useDetail) { src = GW.GEO.detail.land; sc = 1 / GW.GEO.detail.scale; boxes = src._b || (src._b = polyBoxes(src)); if (forStroke) cut = GW.GEO.detail.cut || null; }
     else { src = GW.GEO.land; boxes = BOXES || (BOXES = polyBoxes(src)); }
     var lim = [(-M - pad - F.ox) / F.k / sc, (-M - pad - F.oy) / F.k / sc, (W + M + pad - F.ox) / F.k / sc, (H + M + pad - F.oy) / F.k / sc];
     g.beginPath();
     for (var i = 0; i < src.length; i++) {
       var b = boxes[i];
       if (b[2] < lim[0] || b[0] > lim[2] || b[3] < lim[1] || b[1] > lim[3]) continue;
-      var p = src[i];
-      g.moveTo(F.ox + p[0] * sc * F.k, F.oy + p[1] * sc * F.k);
-      for (var j = 2; j < p.length; j += 2) g.lineTo(F.ox + p[j] * sc * F.k, F.oy + p[j + 1] * sc * F.k);
-      g.closePath();
+      var p = src[i], cs = cut && cut[i];
+      if (!cs) {
+        g.moveTo(F.ox + p[0] * sc * F.k, F.oy + p[1] * sc * F.k);
+        for (var j = 2; j < p.length; j += 2) g.lineTo(F.ox + p[j] * sc * F.k, F.oy + p[j + 1] * sc * F.k);
+        g.closePath();
+        continue;
+      }
+      var n = p.length / 2, skip = {};
+      cs.forEach(function (e) { skip[e] = 1; });
+      for (var v = 0; v <= n; v++) {
+        var q = (v % n) * 2, x = F.ox + p[q] * sc * F.k, y = F.oy + p[q + 1] * sc * F.k;
+        if (v === 0 || skip[v - 1]) g.moveTo(x, y); else g.lineTo(x, y);
+      }
     }
+  }
+  /* The Straits box as a clip, inside or outside (sampled along its parallels and meridians). */
+  function detailClip(g, F, inside) {
+    var b = GW.GEO.detail.box, pts = [], i;
+    for (i = 0; i <= 16; i++) pts.push(F.xy(b[2], b[0] + (b[1] - b[0]) * i / 16));
+    for (i = 0; i <= 16; i++) pts.push(F.xy(b[2] + (b[3] - b[2]) * i / 16, b[1]));
+    for (i = 0; i <= 16; i++) pts.push(F.xy(b[3], b[1] - (b[1] - b[0]) * i / 16));
+    for (i = 0; i <= 16; i++) pts.push(F.xy(b[3] - (b[3] - b[2]) * i / 16, b[0]));
+    g.beginPath();
+    if (!inside) g.rect(-M - 2000, -M - 2000, W + 2 * M + 4000, H + 2 * M + 4000);
+    pts.forEach(function (p, k) { if (k) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+    g.closePath(); g.clip("evenodd");
+  }
+  /* Build the land path and hand it to fn (which fills, strokes or clips). On a zoomed Straits map the fine
+     data is used inside its box and the ordinary data outside, so there is no seam at the box. */
+  function landDo(g, F, pad, fn, forStroke) {
+    if (!F.detail) { g.save(); landPath(g, F, pad, false, forStroke); fn(g); g.restore(); return; }
+    g.save(); detailClip(g, F, false); landPath(g, F, pad, false, forStroke); fn(g); g.restore();
+    g.save(); detailClip(g, F, true); landPath(g, F, pad, true, forStroke); fn(g); g.restore();
   }
   function linePath(g, F, pts) {
     g.beginPath();
@@ -1100,8 +1130,8 @@
     var F = fitView(viewBox(view), [x, y, w, h]);
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
     g.fillStyle = c(mix("#8f9489", P.far, 0.5)); A.rect(g, x, y, w, h);
-    landPath(g, F, 0); g.fillStyle = c(mix("#cbbd96", P.far, 0.45)); g.fill("evenodd");
-    g.strokeStyle = c(P.ink, 0.6); g.lineWidth = 1; g.stroke();
+    landDo(g, F, 0, function (g) { g.fillStyle = c(mix("#cbbd96", P.far, 0.45)); g.fill("evenodd"); });
+    landDo(g, F, 0, function (g) { g.strokeStyle = c(P.ink, 0.6); g.lineWidth = 1; g.stroke(); }, true);
     g.strokeStyle = c("#8f2a22", 0.7); g.lineWidth = 2.5; linePath(g, F, GW.FRONTS.wf1914 || []); g.stroke();
     g.restore();
   }
@@ -1225,25 +1255,27 @@
           g.fillStyle = c(paper); A.rect(g, -M, -M, W + 2 * M, H + 2 * M);
           /* sea with water-lining */
           g.save();
-          landPath(g, F, 80);
           g.fillStyle = c(sea); A.rect(g, -M, -M, W + 2 * M, H + 2 * M);
           g.strokeStyle = c(ink, 0.12); g.lineWidth = 1;
           g.beginPath(); for (var yy = -M; yy < H + M; yy += 5) { g.moveTo(-M, yy); g.lineTo(W + M, yy); } g.stroke();
           [30, 22, 15, 9].forEach(function (w, i) {
-            landPath(g, F, 80);
-            g.lineJoin = "round"; g.strokeStyle = c(ink, 0.2 + i * 0.05); g.lineWidth = w; g.stroke();
-            g.strokeStyle = c(sea); g.lineWidth = w - 2.2; g.stroke();
+            landDo(g, F, 80, function (g) {
+              g.lineJoin = "round"; g.strokeStyle = c(ink, 0.2 + i * 0.05); g.lineWidth = w; g.stroke();
+              g.strokeStyle = c(sea); g.lineWidth = w - 2.2; g.stroke();
+            }, true);
           });
-          landPath(g, F, 80);
-          g.fillStyle = c(mix(paper, "#e2d6b4", 0.4)); g.fill("evenodd");
+          landDo(g, F, 80, function (g) { g.fillStyle = c(mix(paper, "#e2d6b4", 0.4)); g.fill("evenodd"); });
           g.restore();
-          /* land relief mottling */
-          g.save(); landPath(g, F, 80); g.clip("evenodd");
+          /* land relief mottling (the same stamps in both halves of a Straits map) */
           var cl = GW.tinted(T.cloud[2], "#8a7a50", "mapc");
-          for (var m = 0; m < 26; m++) { var s = 200 + R() * 400; g.globalAlpha = 0.07 + R() * 0.08; g.drawImage(cl, -M + R() * (W + 2 * M), -M + R() * (H + 2 * M), s, s * 0.7); }
-          g.globalAlpha = 1; g.restore();
+          landDo(g, F, 80, function (g) {
+            g.clip("evenodd");
+            var R2 = GW.rng(S.seed + 78);
+            for (var m = 0; m < 26; m++) { var s = 200 + R2() * 400; g.globalAlpha = 0.07 + R2() * 0.08; g.drawImage(cl, -M + R2() * (W + 2 * M), -M + R2() * (H + 2 * M), s, s * 0.7); }
+            g.globalAlpha = 1;
+          });
           /* coast */
-          landPath(g, F, 80); g.strokeStyle = c(ink, 0.85); g.lineWidth = 1.5; g.lineJoin = "round"; g.stroke();
+          landDo(g, F, 80, function (g) { g.strokeStyle = c(ink, 0.85); g.lineWidth = 1.5; g.lineJoin = "round"; g.stroke(); }, true);
           /* graticule */
           var step = span > 2600 ? 5 : span > 900 ? 2 : span > 300 ? 1 : 0.25;
           g.strokeStyle = c(ink, 0.18); g.lineWidth = 0.9; g.setLineDash([5, 5]);
@@ -1361,6 +1393,8 @@
             g.fillStyle = c(SIDE[x.ar.side] || x.ar.side || SIDE.c, 0.16); g.fill();
             g.save(); g.clip(); g.strokeStyle = c(SIDE[x.ar.side] || SIDE.c, 0.45); g.lineWidth = 1.5; g.beginPath();
             for (var hx = -M - H; hx < W + M; hx += 11) { g.moveTo(hx, H + M); g.lineTo(hx + H + 2 * M, -M); } g.stroke(); g.restore();
+            /* the outline: rebuild the area's own path (the current path is the hatching) */
+            g.beginPath(); x.pts.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath();
             g.strokeStyle = c(SIDE[x.ar.side] || SIDE.c, 0.7); g.lineWidth = 1.5; g.setLineDash([6, 4]); g.stroke(); g.setLineDash([]);
             g.restore();
           });

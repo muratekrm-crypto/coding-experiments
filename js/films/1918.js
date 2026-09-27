@@ -12,7 +12,6 @@ Object.assign(GW.SPEAKERS, {
   diaz: ["General Armando Diaz", "General Armando Diaz"],
   cecil: ["Lord Robert Cecil", "Lord Robert Cecil"],
   guglielmotti: ["General Guglielmotti, Italian military attaché", "İtalyan askerî ataşesi General Guglielmotti"],
-  liebknecht: ["Karl Liebknecht", "Karl Liebknecht"],
   frenchwo: ["French War Office", "Fransız Harbiye Nezareti"],
   britsummary: ["British official summary", "İngiliz resmî özeti"],
   haigFM: ["Field Marshal Sir Douglas Haig", "Mareşal Sir Douglas Haig"],

@@ -11,7 +11,7 @@
     de: "#6f7462", at: "#7c8391", fr14: "#2b3964", fr: "#7b8da6", uk: "#77683f", tr: "#7c714c", ru: "#707050",
     us: "#666240", it: "#707664", rs: "#6e6c57", bg: "#6c6b51", au: "#7a6b45", arab: "#9c8d6d", robe: "#b8ad93",
     civ: "#2e2c2a", dark: "#1f1e1d", navy: "#242a3a", nurse: "#bcb6a9", rev: "#3b2f2a", in: "#7d6e4a",
-    be: "#2f3446", be15: "#6f6a4f", gr: "#6d6a4c", pt: "#5c636b", ro: "#6c6c5c", jp: "#5b5a48"
+    be: "#2f3446", be15: "#6f6a4f", gr: "#6d6a4c", pt: "#5c636b", ro: "#6c6c5c", jp: "#5b5a48", ie: "#4a5238", me: "#5d5a4a", cz: "#6a6a50"
   };
   ACT.RED = "#8f2a22";
   var LEN = { thigh: 44, shin: 42, ua: 31, fa: 29, torso: 58, neck: 7, head: 11.5 };
@@ -21,7 +21,7 @@
     var side = d.side || "uk", yr = d.yr || 1916, k = d.k || "soldier", C = { side: side };
     C.col = d.col || ACT.UNI[side] || ACT.UNI.civ;
     C.coat = "great";
-    var helmet = { de: yr >= 1916 ? "stahl" : "pickel", at: yr >= 1917 ? "stahl" : "kepi", fr: yr >= 1916 ? "adrian" : "kepi", uk: yr >= 1916 ? "brodie" : "cap", au: "slouch", tr: "kabalak", ru: "cap", us: "brodie", it: yr >= 1916 ? "adrian" : "kepi", rs: "cap", bg: "cap", in: "turban", be: yr >= 1916 ? "adrian" : "kepi", gr: "cap", pt: "brodie", ro: yr >= 1917 ? "adrian" : "cap", jp: "cap" };
+    var helmet = { de: yr >= 1916 ? "stahl" : "pickel", at: yr >= 1917 ? "stahl" : "kepi", fr: yr >= 1916 ? "adrian" : "kepi", uk: yr >= 1916 ? "brodie" : "cap", au: "slouch", tr: "kabalak", ru: "cap", us: "brodie", it: yr >= 1916 ? "adrian" : "kepi", rs: "cap", bg: "cap", in: "turban", be: yr >= 1916 ? "adrian" : "kepi", gr: "cap", pt: "brodie", ro: yr >= 1917 ? "adrian" : "cap", jp: "cap", ie: "slouch", me: "cap", cz: "cap" };
     switch (k) {
       case "soldier": C.hat = helmet[side] || "cap"; C.rifle = true; C.pack = true;
         if (side === "fr" && yr < 1915) { C.col = ACT.UNI.fr14; C.legs = ACT.RED; }
@@ -157,8 +157,11 @@
         g.beginPath(); g.ellipse(0, -12, 20, 3.5, -0.08, 0, TAU); g.fill();
         g.beginPath(); g.ellipse(-1, -16, 10, 6, 0, Math.PI, 0); g.fill();
         g.lineWidth = 1.8; g.beginPath(); g.moveTo(-6, -19); g.quadraticCurveTo(-14, -30, -4, -32); g.stroke(); break;
-      case "bun":
-        g.beginPath(); g.arc(-10, -6, 6, 0, TAU); g.fill(); break;
+      case "bun": /* hair drawn up over the crown, gathered in a bun at the back */
+        g.beginPath(); g.ellipse(-1.5, -4.5, 12.6, 9.8, 0, Math.PI, 0); g.fill();
+        g.beginPath(); g.arc(-11, -8, 5.6, 0, TAU); g.fill(); break;
+      case "scarf": /* a headscarf over the hair, wrapped under the chin, falling behind the neck */
+        A.poly(g, [-15, 8, -14, -8, -7, -16, 3, -17, 10, -12, 12.5, -4, 8, -3, 6, 7, 9, 12, 3, 16, -7, 24, -17, 22]); break;
       case "bare":
         g.beginPath(); g.ellipse(-1.5, -4.5, 12.4, 9.5, 0, Math.PI, 0); g.fill(); break;
     }
@@ -459,7 +462,7 @@
       a.segs.push({ t0: t, t1: t + Math.abs(to - x) / sp, x0: x, x1: to });
       if (to !== x && a.k !== "tank") a.face = to > x ? 1 : -1;
     }
-    if (act === "fall") a.fallT = t;
+    if (act === "fall" && a.fallT == null) a.fallT = t;
     if (act === "dead" && a.fallT == null) a.fallT = t - 700;
     if (act === "turn") { a.face = -a.face; return; }
     if (act === "face") { a.face = +arg || 1; return; }
@@ -724,6 +727,22 @@
       g.beginPath(); g.arc(o[0], -92, 11, 0, TAU); g.fill(); A.rect(g, o[0] - 12, -84, 24, 24);
       g.save(); g.translate(o[0], -92); hat(g, o[1]); if (o[2]) { g.lineWidth = 3; g.beginPath(); g.moveTo(-2, -18); g.quadraticCurveTo(-12, -34, -20, -28); g.stroke(); } g.restore();
     });
+  };
+  /* A 1914–18 lorry (Berliet CBA, Thornycroft J): bonnet, open cab, canvas tilt over the load. */
+  VEH.lorry = function (g, v, t, S, light) {
+    var ang = -(v._dist || 0) / 24;
+    A.rect(g, -170, -44, 322, 12);
+    g.beginPath(); g.moveTo(-170, -44); g.lineTo(-170, -112); g.quadraticCurveTo(-78, -146, 16, -112); g.lineTo(16, -44); g.closePath(); g.fill();
+    A.poly(g, [22, -44, 22, -120, 80, -122, 82, -114, 72, -112, 68, -76, 92, -72, 92, -44]);
+    A.poly(g, [88, -74, 142, -70, 152, -60, 152, -40, 88, -40]);
+    A.rect(g, 146, -72, 8, 34);
+    wheel(g, -112, -24, 26, ang, 10); wheel(g, -62, -24, 26, ang, 10); wheel(g, 112, -22, 23, ang, 10);
+    if (v.rider !== false) { g.beginPath(); g.arc(50, -98, 10, 0, TAU); g.fill(); g.save(); g.translate(50, -98); hat(g, v.hat || "cap"); g.restore(); }
+    if (light) {
+      g.save(); g.strokeStyle = "rgba(255,240,210,0.12)"; g.lineWidth = 2;
+      for (var r = -150; r < 10; r += 36) { g.beginPath(); g.moveTo(r, -44); g.lineTo(r, -118 - Math.sin((r + 170) / 186 * Math.PI) * 14); g.stroke(); }
+      g.restore();
+    }
   };
   VEH.taxi = function (g, v, t, S) {
     var ang = -(v._dist || 0) / 22;
