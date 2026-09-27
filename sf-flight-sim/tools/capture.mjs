@@ -2,7 +2,7 @@
 // frame in manual mode (kinematic aircraft paths + scripted cameras), then encodes MP4 + GIF.
 //
 //   node tools/capture.mjs [baseUrl] [--out shots/preview] [--size 1280x720] [--fps 24]
-//                          [--only gg,downtown] [--stills] [--quality high]
+//                          [--only gg,downtown] [--stills] [--quality high] [--seconds 3.5]
 //
 // --stills renders only the first/middle/last frame of each shot (fast framing check).
 import { chromium } from 'playwright';
@@ -21,6 +21,7 @@ const FPS = Number(opt('fps', 24));
 const only = opt('only', null)?.split(',');
 const stills = args.includes('--stills');
 const quality = opt('quality', 'high');
+const secondsOverride = opt('seconds', null); // shorten/lengthen every shot (paths scale with speed × seconds)
 
 // Shot list. Each shot is flown at its real speed for `seconds`:
 //   line: { x, z | lat, lon, alt, heading (deg true), climb (m/s), turn (deg/s) } — integrated path
@@ -88,7 +89,9 @@ const SHOTS = [
     line: { lat: 37.8045, lon: -122.4600, alt: 470, heading: 312, climb: 0, turn: 0.6 },
     cameras: [[0, { type: 'orbit', radius: 22, up: 4, from: 25, to: -20, fov: 58 }]],
   },
-].filter((s) => !only || only.includes(s.name));
+]
+  .filter((s) => !only || only.includes(s.name))
+  .map((s) => (secondsOverride ? { ...s, seconds: Number(secondsOverride) } : s));
 
 const browser = await chromium.launch({
   executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
