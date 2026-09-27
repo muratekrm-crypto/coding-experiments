@@ -129,7 +129,7 @@ export function createContacts(cfg) {
      * Wheel and hard-point contact forces for one substep. Sets S.wowAny/wowNose/wowMain,
      * S.scraping, S.contactType and calls S.crash(reason) on a crash.
      */
-    apply(S, h) {
+    apply(S, h = S.h) {
       const world = S.world;
       const R = S.R;
       const pos = S.pos;

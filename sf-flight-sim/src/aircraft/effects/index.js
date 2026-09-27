@@ -13,8 +13,9 @@ const _gnd = { height: 0, type: 'ground', friction: 0.8 };
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
-const FIRE0 = [1.6, 1.25, 0.7, 1];
-const FIRE1 = [1.1, 0.25, 0.04, 0];
+// additive: keep the core below white so the flames stay orange in daylight
+const FIRE0 = [1.0, 0.62, 0.22, 1];
+const FIRE1 = [0.75, 0.16, 0.03, 0];
 const SMOKE_DARK0 = [0.05, 0.045, 0.04, 0.85];
 const SMOKE_DARK1 = [0.28, 0.27, 0.26, 0];
 
@@ -114,7 +115,7 @@ export function createEffects(ctx) {
       return;
     }
     // flash
-    glow.spawn({ p, v: [0, 0, 0], life: 0.35, size0: 10 * s, size1: 22 * s, c0: [3, 2.6, 2, 1], c1: [2, 1, 0.3, 0], drag: 0, fadeIn: 0 });
+    glow.spawn({ p, v: [0, 0, 0], life: 0.35, size0: 10 * s, size1: 22 * s, c0: [1.6, 1.3, 0.9, 1], c1: [1.2, 0.5, 0.15, 0], drag: 0, fadeIn: 0 });
     // fireball
     for (let i = 0; i < 70; i++) {
       _v.set(rnd(-1, 1), rnd(-0.2, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(3, 16) * Math.sqrt(s));

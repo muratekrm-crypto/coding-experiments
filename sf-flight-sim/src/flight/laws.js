@@ -77,9 +77,9 @@ export function createLaws(cfg) {
      * @param {object} S simulator core
      * @param {object} c controls
      * @param {boolean} assist settings.flightAssist
-     * @param {number} h substep (s)
+     * @param {number} [h] substep (s); defaults to S.h
      */
-    run(S, c, assist, h) {
+    run(S, c, assist, h = S.h) {
       const up = clamp(c.pitch || 0, -1, 1);
       const ur = clamp(c.roll || 0, -1, 1);
       const uy = clamp(c.yaw || 0, -1, 1);

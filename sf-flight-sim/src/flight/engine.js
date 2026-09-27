@@ -52,9 +52,9 @@ export function createEngine(P, count) {
      * Advances the engine by h seconds. Reads S.throttle (0..1), S.V (TAS m/s), S.rho, S.mach and
      * S.alpha (P-factor) from the simulator core (a struct, so no doubles are boxed per call).
      * @param {object} S simulator core
-     * @param {number} h timestep (s); 0 = settle instantly (trim)
+     * @param {number} [h] timestep (s), defaults to S.h; 0 = settle instantly (trim)
      */
-    update(S, h) {
+    update(S, h = S.h) {
       const throttle = S.throttle;
       const V = S.V;
       const rho = S.rho;

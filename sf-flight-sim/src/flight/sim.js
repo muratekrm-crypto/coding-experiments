@@ -17,8 +17,6 @@ const DEG = Math.PI / 180;
 const RAD = 180 / Math.PI;
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
-const approach = (v, t, step) => (v < t ? (v + step > t ? t : v + step) : v - step < t ? t : v - step);
-const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const NEUTRAL = Object.freeze({ pitch: 0, roll: 0, yaw: 0, throttle: 0, brake: 0, flapsDetent: 0, gearDown: true, parkingBrake: false, speedbrake: 0, lightsOn: true, trim: 0 });
 const DEFAULT_SPAWN = Object.freeze({ x: 0, z: 0, alt: 0, heading: 0, onGround: true, speed: 0, flaps: 1, gearDown: true, throttle: 0 });
 
@@ -95,7 +93,7 @@ export function createFlightSim({ config, world = null, bus = null, settings = n
     Fx: 0, Fy: 0, Fz: 0, Mx: 0, My: 0, Mz: 0,
     wowAny: false, wowNose: false, wowMain: false, scraping: false, contactType: null,
     enginePos: cfg.propulsion.positions,
-    airTime: 0, t: 0, gF: 1,
+    airTime: 0, t: 0, h: 0.5 / 240, gF: 1,
     crashed: false, crashReason: null,
     collideDist: 0, collideT: 0,
     crash: null,
@@ -134,23 +132,32 @@ export function createFlightSim({ config, world = null, bus = null, settings = n
     S.trimRate = clamp(num(c.trim, 0), -1, 1);
   }
 
-  function actuators(h) {
+  function actuators() {
+    const h = S.h;
     const CT = cfg.controls;
     const G = cfg.gear;
-    S.de = approach(S.de, S.cmdE, CT.elevatorRate * h);
-    S.da = approach(S.da, S.cmdA, CT.aileronRate * h);
-    S.dr = approach(S.dr, S.cmdR, CT.rudderRate * h);
-    const f = smooth((S.gs - 3) / 22);
+    S.de += Math.max(-CT.elevatorRate * h, Math.min(CT.elevatorRate * h, S.cmdE - S.de));
+    S.da += Math.max(-CT.aileronRate * h, Math.min(CT.aileronRate * h, S.cmdA - S.da));
+    S.dr += Math.max(-CT.rudderRate * h, Math.min(CT.rudderRate * h, S.cmdR - S.dr));
+    const ft = Math.max(0, Math.min(1, (S.gs - 3) / 22));
+    const f = ft * ft * (3 - 2 * ft);
     S.steerMaxRad = (G.steerMaxDeg + (G.steerHighSpeedDeg - G.steerMaxDeg) * f) * DEG;
-    const target = S.wowAny ? clamp(S.cmdSteer, -1, 1) * S.steerMaxRad : 0;
-    S.steerAngle = approach(S.steerAngle, target, G.steerRate * DEG * h);
+    const target = S.wowAny ? Math.max(-1, Math.min(1, S.cmdSteer)) * S.steerMaxRad : 0;
+    const ss = G.steerRate * DEG * h;
+    S.steerAngle += Math.max(-ss, Math.min(ss, target - S.steerAngle));
     S.steer = S.steerAngle / (G.steerMaxDeg * DEG);
-    S.flapAngle = approach(S.flapAngle, cfg.flapDetents[S.flapIdx], cfg.flapRate * h);
-    if (cfg.retractableGear) S.gearPos = approach(S.gearPos, S.gearDown ? 1 : 0, h / cfg.gearTime);
-    S.sb = approach(S.sb, S.sbCmd, h / 1.5);
+    const fs = cfg.flapRate * h;
+    S.flapAngle += Math.max(-fs, Math.min(fs, cfg.flapDetents[S.flapIdx] - S.flapAngle));
+    if (cfg.retractableGear) {
+      const gs = h / cfg.gearTime;
+      S.gearPos += Math.max(-gs, Math.min(gs, (S.gearDown ? 1 : 0) - S.gearPos));
+    }
+    const bs = h / 1.5;
+    S.sb += Math.max(-bs, Math.min(bs, S.sbCmd - S.sb));
   }
 
-  function integrate(h) {
+  function integrate() {
+    const h = S.h;
     const m = S.m;
     const vel = S.vel;
     const pos = S.pos;
@@ -181,14 +188,17 @@ export function createFlightSim({ config, world = null, bus = null, settings = n
     let nz = qz + (qw * oz + qx * oy - qy * ox) * hh;
     let nw = qw + (-qx * ox - qy * oy - qz * oz) * hh;
     const inv = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz + nw * nw);
-    nx *= inv;
-    ny *= inv;
-    nz *= inv;
-    nw *= inv;
-    q.set(nx, ny, nz, nw);
+    // write the components directly: Quaternion.set(x, y, z, w) is too big to be inlined and
+    // passing 4 doubles to a non-inlined call boxes them (garbage every substep)
+    q._x = nx * inv;
+    q._y = ny * inv;
+    q._z = nz * inv;
+    q._w = nw * inv;
+    q._onChangeCallback();
   }
 
-  function checkObstacles(h) {
+  function checkObstacles() {
+    const h = S.h;
     if (!world || !world.obstacles || world.obstacles.length === 0) return;
     const vel = S.vel;
     S.collideDist += Math.sqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z) * h;
@@ -213,7 +223,8 @@ export function createFlightSim({ config, world = null, bus = null, settings = n
     }
   }
 
-  function step(h, c) {
+  function step(c) {
+    const h = S.h;
     S.t += h;
     updateKinematics(S);
     probeGround(S);
@@ -222,12 +233,12 @@ export function createFlightSim({ config, world = null, bus = null, settings = n
     S.gs = Math.sqrt(vel.x * vel.x + vel.z * vel.z);
     S.track = Math.atan2(vel.x, -vel.z);
     if (S.trimRate !== 0) S.trim = clamp(S.trim + S.trimRate * cfg.controls.trimRate * h, -1, 1);
-    laws.run(S, c, settings?.flightAssist !== false, h);
-    actuators(h);
+    laws.run(S, c, settings?.flightAssist !== false);
+    actuators();
     updateFlapAero(S);
-    engine.update(S, h);
+    engine.update(S);
     computeForces(S);
-    if (S.hAGL < contacts.reach) contacts.apply(S, h);
+    if (S.hAGL < contacts.reach) contacts.apply(S);
     else contacts.clear(S);
     if (S.crashed) return;
     if (S.hAGL < -0.5) {
@@ -242,8 +253,8 @@ export function createFlightSim({ config, world = null, bus = null, settings = n
       if (S.airTime > 0.5) bus?.emit('aircraft:touchdown', { verticalSpeed: vel.y, groundSpeed: S.gs, runway: S.contactType });
       S.airTime = 0;
     } else S.airTime += h;
-    integrate(h);
-    checkObstacles(h);
+    integrate();
+    checkObstacles();
   }
 
   function refresh() {
@@ -288,7 +299,9 @@ export function createFlightSim({ config, world = null, bus = null, settings = n
     state.crashed = S.crashed;
     state.crashReason = S.crashReason;
     state.lightsOn = S.lightsOn;
-    state.wind.set(S.windX, S.windY, S.windZ);
+    state.wind.x = S.windX;
+    state.wind.y = S.windY;
+    state.wind.z = S.windZ;
     state.time = S.t;
     // stall (with hysteresis) and warning
     const air = !S.wowAny && S.V > 10 && !S.crashed;
@@ -392,9 +405,9 @@ export function createFlightSim({ config, world = null, bus = null, settings = n
     }
     const d = dt > 0.1 ? 0.1 : dt;
     const n = Math.ceil(d / H_MAX - 1e-9);
-    const h = d / n;
+    S.h = d / n; // read by every stage (a double argument would be boxed per call)
     for (let i = 0; i < n; i++) {
-      step(h, c);
+      step(c);
       if (S.crashed) break;
     }
     if (!S.crashed && !S.wowAny) {
