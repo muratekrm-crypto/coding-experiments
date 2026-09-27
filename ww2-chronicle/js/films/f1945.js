@@ -1,406 +1,381 @@
-/* WW2 Chronicle — month films for 1945 (nine films, 1945-01 … 1945-09).
-   Film scripts for the cinema engine: scene names and params follow the
-   SPEC.md scene registry only. Speech and quoted documents carry an
-   ALL-CAPS speaker head in both languages; everything else is narration.
-   Holocaust passages use only the quiet memorial / empty-train treatment;
-   Trinity, Hiroshima and Nagasaki use only the "flash" protocol — silent,
-   drained, human, never triumphant. Contested figures are given as ranges. */
+/* ww2v3 · js/films/f1945.js — the silent, subtitled month films for 1945
+   (January to September). Sober educational commemoration: facts from the
+   standard literature, quotations only where documented (SPEC Appendix A),
+   contested figures as ranges. Trinity, Hiroshima and Nagasaki follow the
+   flash-scene protocol: time and place, a silent white-out, then quiet human
+   lines; no technical weapon detail. The engine appends FIN / SON itself. */
 window.WW2FILMS = window.WW2FILMS || {};
 (function (F) {
 
-/* ---------------------------------------------------------------- JANUARY */
 F["1945-01"] = { shots: [
-  { s: "title", d: 3.6, p: {
-      t:    { en: "JANUARY 1945", tr: "OCAK 1945" },
-      subT: { en: "Snow on the Rails", tr: "Raylarda Kar" } } },
-  { s: "tanks", d: 10, p: { n: 6, snow: 1, dir: -1 },
-    sub: [
-      [0.04, { en: "12 January. From its bridgeheads on the Vistula, the Red Army opens its winter offensive.",
-               tr: "12 Ocak. Kızıl Ordu, Vistül’deki köprübaşlarından kış taarruzunu başlatır." }],
-      [0.52, { en: "In under three weeks it drives some 480 kilometres, to the Oder — about 70 kilometres from Berlin.",
-               tr: "Üç haftadan kısa sürede 480 kilometre kadar ilerleyip Oder’e dayanır — Berlin’e 70 kilometre kala." }]
-    ] },
-  { s: "city", d: 9, p: { skyMode: "dawn", snow: 1, landmark: "none" },
-    sub: [
-      [0.04, { en: "17 January. Soviet and Polish troops enter Warsaw. They find ruins, and silence.",
-               tr: "17 Ocak. Sovyet ve Polonya birlikleri Varşova’ya girer. Buldukları yıkıntı ve sessizliktir." }],
-      [0.52, { en: "Some 85 percent of its buildings have been destroyed.",
-               tr: "Binalarının yaklaşık yüzde 85’i yok edilmiştir." }]
-    ] },
-  { s: "city", d: 8, p: { skyMode: "night", snow: 1, landmark: "none" },
-    sub: [
-      [0.05, { en: "18 January. In Budapest, Pest falls; Soviet troops free 50,000 to 70,000 Jews in the ghetto.",
-               tr: "18 Ocak. Budapeşte’de Peşte düşer; Sovyetler gettodaki 50.000 ile 70.000 arası Yahudiyi kurtarır." }],
-      [0.55, { en: "Buda, on its hills, holds out for another month.",
-               tr: "Tepelerdeki Buda bir ay daha direnir." }]
-    ] },
-  { s: "train", d: 10, p: { grim: 1, snow: 1, dir: 1 },
-    sub: [
-      [0.04, { en: "17–21 January. As the front nears, the SS drives some 58,000 prisoners out of Auschwitz, west through the snow.",
-               tr: "17–21 Ocak. Cephe yaklaşırken SS, 58.000 kadar tutsağı Auschwitz’ten çıkarıp karlar içinde batıya sürer." }],
-      [0.54, { en: "On foot, then in open freight wagons. Thousands die on these death marches.",
-               tr: "Önce yaya, sonra üstü açık yük vagonlarında. Bu ölüm yürüyüşlerinde binlerce kişi can verir." }]
-    ] },
-  { s: "memorial", d: 12, p: { candles: 12, names: 1, fence: 1 },
-    sub: [
-      [0.03, { en: "27 January. Soviet soldiers reach Auschwitz. About 7,000 prisoners are still alive there.",
-               tr: "27 Ocak. Sovyet askerleri Auschwitz’e ulaşır. Kampta hâlâ yaşayan 7.000 kadar tutsak vardır." }],
-      [0.37, { en: "Some 1.1 million people were murdered here. About one million of them were Jews.",
-               tr: "Burada yaklaşık 1,1 milyon insan öldürüldü. Bunların bir milyon kadarı Yahudiydi." }],
-      [0.69, { en: "Poles, Roma and Soviet prisoners of war were murdered here too.",
-               tr: "Polonyalılar, Romanlar ve Sovyet savaş esirleri de burada öldürüldü." }]
-    ] }
+  { s: "title", d: 3.8, p: { t: { en: "JANUARY 1945", tr: "OCAK 1945" },
+                             subT: { en: "Snow and Silence", tr: "Kar ve Sessizlik" } } },
+  { s: "map", d: 10,
+    p: { region: "east",
+         title: { en: "THE VISTULA–ODER OFFENSIVE · 12 JANUARY 1945", tr: "VİSTÜL-ODER TAARRUZU · 12 OCAK 1945" },
+         labels: ["warsaw", "krakow", "lodz", "berlin", "konigsberg"],
+         front: [[21.5, 53.0], [21.2, 52.5], [21.05, 52.25], [21.35, 51.8], [21.8, 51.45],
+                 [21.5, 51.0], [21.2, 50.6], [21.6, 50.1], [21.8, 49.6], [21.6, 49.3]],
+         frontTo: [[19.2, 53.5], [18.2, 53.2], [17.0, 53.1], [15.8, 52.9], [14.6, 52.65],
+                   [14.7, 52.2], [15.2, 51.7], [16.3, 51.4], [17.1, 51.1], [18.4, 50.4]],
+         arrows: [{ from: [21.3, 51.7], to: [14.8, 52.6], via: [[18.5, 52.3]], side: "allied" },
+                  { from: [21.4, 50.6], to: [17.2, 51.1], via: [[19.5, 50.9]], side: "allied" }],
+         rivers: ["vistula", "oder"] },
+    sub: [[.05, { en: "On 12 January the Red Army bursts out of its bridgeheads on the Vistula.",
+                  tr: "12 Ocak’ta Kızıl Ordu, Vistül üzerindeki köprübaşlarından taarruza geçiyor." }],
+          [.52, { en: "In under three weeks it advances nearly 500 km, reaching the Oder 70 km from Berlin.",
+                  tr: "Üç haftada 500 km’ye yakın ilerliyor; Berlin’e 70 km uzaktaki Oder’e varıyor." }]] },
+  { s: "ruins", d: 9, p: { skyMode: "day", snow: true, n: 2, landmark: "warsaw" },
+    cap: { en: "WARSAW · 17 JANUARY 1945", tr: "VARŞOVA · 17 OCAK 1945" },
+    sub: [[.05, { en: "On 17 January Soviet and Polish troops enter the ruins of Warsaw.",
+                  tr: "17 Ocak’ta Sovyet ve Polonya birlikleri yıkıntıya dönmüş Varşova’ya giriyor." }],
+          [.52, { en: "The left-bank city is almost empty — its people dead, deported or scattered.",
+                  tr: "Sol yakadaki şehir neredeyse bomboş; halkı ölmüş, sürülmüş ya da dağılmış." }]] },
+  { s: "noir", d: 10, p: { desk: true, lamp: true, papers: true, figure: true, blinds: true, phone: true },
+    cap: { en: "BUDAPEST · 17 JANUARY 1945", tr: "BUDAPEŞTE · 17 OCAK 1945" },
+    sub: [[.05, { en: "In Budapest, Swedish diplomat Raoul Wallenberg has sheltered thousands of Jews.",
+                  tr: "Budapeşte’de İsveçli diplomat Raoul Wallenberg binlerce Yahudiyi korumuş." }],
+          [.52, { en: "On 17 January Soviet officers take him away. He is never seen free again.",
+                  tr: "17 Ocak’ta Sovyet subayları onu götürüyor. Bir daha özgür görülmeyecek." }]] },
+  { s: "train", d: 10, p: { grim: true, snow: true, kind: "freight" },
+    cap: { en: "SILESIA · JANUARY 1945", tr: "SİLEZYA · OCAK 1945" },
+    sub: [[.05, { en: "As the front nears, the SS drives some 56,000 prisoners west from Auschwitz, through snow.",
+                  tr: "Cephe yaklaşırken SS, Auschwitz’teki 56.000 kadar tutsağı karda batıya doğru yürütüyor." }],
+          [.52, { en: "Thousands die on the roads and in open freight wagons.",
+                  tr: "Binlercesi yollarda ve üstü açık yük vagonlarında ölüyor." }]] },
+  { s: "memorial", d: 12, p: { candles: 16, star: true, fence: true, stone: true,
+      names: ["Edith Stein 1891–1942", "Irène Némirovsky 1903–1942", "Etty Hillesum 1914–1943",
+              "Petr Ginz 1928–1944", "Hana Brady 1931–1944"] },
+    cap: { en: "AUSCHWITZ · 27 JANUARY 1945", tr: "AUSCHWITZ · 27 OCAK 1945" },
+    sub: [[.04, { en: "On 27 January Soviet troops reach Auschwitz. Some 7,000 prisoners are still alive.",
+                  tr: "27 Ocak’ta Sovyet askerleri Auschwitz’e ulaşıyor. 7.000 kadar tutsak hâlâ hayatta." }],
+          [.4, { en: "About 1.1 million people were murdered here, most of them Jews.",
+                 tr: "Burada 1,1 milyon kadar insan öldürüldü; çoğu Yahudiydi." }],
+          [.7, { en: "27 January is now International Holocaust Remembrance Day.",
+                 tr: "27 Ocak bugün Uluslararası Holokost Anma Günü." }]] }
 ] };
 
-/* --------------------------------------------------------------- FEBRUARY */
 F["1945-02"] = { shots: [
-  { s: "title", d: 3.6, p: {
-      t:    { en: "FEBRUARY 1945", tr: "ŞUBAT 1945" },
-      subT: { en: "The Map Table", tr: "Harita Masası" } } },
-  { s: "conf", d: 12, p: { n: 3, mood: "formal", flags: ["us", "uk", "su"], sign: 1 },
-    sub: [
-      [0.03, { en: "4–11 February. At Yalta, Roosevelt, Churchill and Stalin shape the postwar world.",
-               tr: "4–11 Şubat. Yalta’da Roosevelt, Churchill ve Stalin savaş sonrası dünyayı biçimlendirir." }],
-      [0.33, { en: "Germany to be split into zones; Poland moved west; Moscow to enter the war on Japan.",
-               tr: "Almanya bölgelere ayrılacak, Polonya batıya kayacak, Moskova Japonya’ya savaş açacak." }],
-      [0.63, { en: "Only states at war by 1 March may found the UN. On 23 February, Türkiye declares war on Germany and Japan.",
-               tr: "BM’nin kurucuları 1 Mart’a dek savaşa girenler olacak. Türkiye 23 Şubat’ta Almanya ve Japonya’ya savaş açar." }]
-    ] },
-  { s: "city", d: 10, p: { skyMode: "red", burn: 1, landmark: "none" },
-    sub: [
-      [0.04, { en: "13–15 February. British and American bombers strike Dresden, crowded with refugees from the east.",
-               tr: "13–15 Şubat. İngiliz ve Amerikan bombardıman uçakları, doğudan kaçan mültecilerle dolu Dresden’i vurur." }],
-      [0.52, { en: "A firestorm engulfs the old city. A historians’ commission later puts the dead at 22,700 to 25,000.",
-               tr: "Eski şehri ateş fırtınası yutar. Tarihçiler komisyonuna göre 22.700 ile 25.000 kişi ölür." }]
-    ] },
-  { s: "memorial", d: 8, p: { candles: 6 },
-    sub: [
-      [0.05, { en: "3 February–3 March. The battle for Manila.",
-               tr: "3 Şubat–3 Mart. Manila muharebesi." }],
-      [0.36, { en: "Some 100,000 Filipino civilians die — in the crossfire, and in massacres by Japanese troops.",
-               tr: "Yaklaşık 100.000 Filipinli sivil ölür — çatışmaların arasında ve Japon askerlerinin katliamlarında." }]
-    ] },
-  { s: "landing", d: 10, p: { craft: 6, tracers: 1, smoke: 1 },
-    sub: [
-      [0.04, { en: "19 February. US Marines land on Iwo Jima — 21 square kilometres of black volcanic sand.",
-               tr: "19 Şubat. ABD deniz piyadeleri Iwo Jima’ya çıkar — 21 kilometrekarelik siyah volkanik kum." }],
-      [0.52, { en: "Some 21,000 Japanese defenders wait underground, in tunnels. Almost none will survive.",
-               tr: "Yaklaşık 21.000 Japon savunucu yeraltında, tünellerde beklemektedir. Neredeyse hiçbiri sağ kalmayacak." }]
-    ] },
-  { s: "flagraise", d: 11, p: { hill: 1, n: 6 },
-    sub: [
-      [0.04, { en: "23 February. Marines raise the Stars and Stripes on Mount Suribachi. The battle has a month still to run.",
-               tr: "23 Şubat. Deniz piyadeleri Suribachi Dağı’na ABD bayrağını diker. Muharebenin bitmesine daha bir ay var." }],
-      [0.5,  { en: "NIMITZ, after the battle: “Among the Americans who served on Iwo Island, uncommon valor was a common virtue.”",
-               tr: "NIMITZ, muharebeden sonra: “Iwo Adası’nda görev yapan Amerikalılar arasında olağanüstü cesaret olağan bir erdemdi.”" }]
-    ] }
+  { s: "title", d: 3.8, p: { t: { en: "FEBRUARY 1945", tr: "ŞUBAT 1945" },
+                             subT: { en: "Palace, Firestorm, Summit", tr: "Saray, Yangın, Zirve" } } },
+  { s: "conf", d: 11, p: { n: 3, flags: ["us", "uk", "su"], room: "palace", mood: "formal" },
+    cap: { en: "LIVADIA PALACE, YALTA · 4–11 FEBRUARY 1945", tr: "LİVADİYA SARAYI, YALTA · 4–11 ŞUBAT 1945" },
+    sub: [[.04, { en: "In a Crimean palace, Roosevelt, Churchill and Stalin shape the post-war world.",
+                  tr: "Kırım’da bir sarayda Roosevelt, Churchill ve Stalin savaş sonrasını biçimlendiriyor." }],
+          [.48, { en: "Germany is to be zoned; Stalin will turn on Japan within three months of Germany’s defeat.",
+                  tr: "Almanya bölgelere ayrılacak; Stalin, Almanya’nın yenilgisinden sonraki üç ay içinde Japonya’ya savaş açacak." }]] },
+  { s: "ruins", d: 10, p: { skyMode: "dawn", smoke: true, n: 3 },
+    cap: { en: "DRESDEN · 13–15 FEBRUARY 1945", tr: "DRESDEN · 13–15 ŞUBAT 1945" },
+    sub: [[.05, { en: "From 13 to 15 February Allied bombers strike Dresden. A firestorm engulfs the old city.",
+                  tr: "13–15 Şubat’ta Müttefik bombardımanı Dresden’de bir yangın fırtınası yaratıyor." }],
+          [.52, { en: "Between 22,700 and 25,000 people die in a city crowded with refugees from the east.",
+                  tr: "Doğudan kaçan mültecilerle dolu şehirde 22.700 ile 25.000 arasında insan ölüyor." }]] },
+  { s: "map", d: 10,
+    p: { region: "pacific", ink: "japan_1944_10",
+         title: { en: "IWO JIMA · 19 FEBRUARY 1945", tr: "IWO JİMA · 19 ŞUBAT 1945" },
+         labels: ["tokyo", "iwo_jima", "saipan", "manila"],
+         arrows: [{ from: "saipan", to: "iwo_jima", side: "allied" }],
+         seas: true },
+    sub: [[.05, { en: "On 19 February US Marines land on Iwo Jima, halfway between Saipan and Tokyo.",
+                  tr: "19 Şubat’ta ABD deniz piyadeleri, Saipan ile Tokyo’nun ortasındaki Iwo Jima’ya çıkıyor." }],
+          [.52, { en: "Its 21,000 defenders fight from tunnels; nearly all of them will die.",
+                  tr: "Adanın 21.000 savunucusu tünellerden savaşıyor; neredeyse hepsi ölecek." }]] },
+  { s: "flagraise", d: 11, p: { hill: true, n: 6, flag: "us" },
+    cap: { en: "MOUNT SURIBACHI · 23 FEBRUARY 1945", tr: "SURİBACHİ DAĞI · 23 ŞUBAT 1945" },
+    sub: [[.04, { en: "On 23 February Marines raise the flag on Suribachi. The fighting goes on for a month.",
+                  tr: "23 Şubat’ta deniz piyadeleri Suribachi’ye bayrak dikiyor. Çarpışmalar bir ay daha sürüyor." }],
+          [.48, { en: "NIMITZ, in March: “Among the Americans who served on Iwo Island, uncommon valor was a common virtue.”",
+                  tr: "NIMITZ, martta: “Iwo Adası’nda görev yapan Amerikalılar arasında olağanüstü yiğitlik olağan bir erdemdi.”" }]] },
+  { s: "city", d: 10, p: { landmark: "ankara", skyMode: "day", flags: ["tr"] },
+    cap: { en: "ANKARA · 23 FEBRUARY 1945", tr: "ANKARA · 23 ŞUBAT 1945" },
+    sub: [[.05, { en: "Nations at war with the Axis by 1 March will help found the United Nations.",
+                  tr: "1 Mart’a dek Mihver’e savaş açan ülkeler, Birleşmiş Milletler’i kuracak." }],
+          [.52, { en: "On 23 February Türkiye declares war on Germany and Japan. No Turkish troops fight.",
+                  tr: "23 Şubat’ta Türkiye, Almanya ve Japonya’ya savaş ilan ediyor; Türk askeri çarpışmıyor." }]] }
 ] };
 
-/* ------------------------------------------------------------------ MARCH */
 F["1945-03"] = { shots: [
-  { s: "title", d: 3.6, p: {
-      t:    { en: "MARCH 1945", tr: "MART 1945" },
-      subT: { en: "Bridges and Fire", tr: "Köprüler ve Ateş" } } },
-  { s: "tanks", d: 10, p: { n: 4, dir: 1 },
-    sub: [
-      [0.04, { en: "7 March. At Remagen, American troops find a Rhine bridge still standing, and rush across before it can be blown.",
-               tr: "7 Mart. Remagen’de Amerikalılar Ren üzerinde yıkılmamış bir köprü bulur ve havaya uçurulmadan karşıya atılır." }],
-      [0.52, { en: "The Ludendorff Bridge stands for ten days, then collapses into the river. By then the bridgehead is secure.",
-               tr: "Ludendorff Köprüsü on gün dayanır, sonra nehre çöker. O zamana dek köprübaşı sağlama alınmıştır." }]
-    ] },
-  { s: "city", d: 9, p: { skyMode: "red", burn: 1, landmark: "none" },
-    sub: [
-      [0.04, { en: "Night of 9–10 March. 279 B-29s fly low over Tokyo and drop incendiaries on its wooden districts.",
-               tr: "9–10 Mart gecesi. 279 B-29, Tokyo’nun ahşap mahallelerine alçaktan yangın bombaları yağdırır." }],
-      [0.52, { en: "Driven by the wind, the fire burns some 40 square kilometres in a single night.",
-               tr: "Rüzgârın körüklediği yangın tek gecede 40 kilometrekare kadar alanı yakar." }]
-    ] },
-  { s: "memorial", d: 10, p: { candles: 10 },
-    sub: [
-      [0.04, { en: "More than 90,000 people die, perhaps over 100,000, most of them civilians — the deadliest air raid in history.",
-               tr: "90.000’i aşkın, belki 100.000’den fazla insan ölür, çoğu sivil — tarihin en ölümcül hava saldırısı." }],
-      [0.52, { en: "A million people are left homeless.",
-               tr: "Bir milyon kişi evsiz kalır." }]
-    ] },
-  { s: "noir", d: 10, p: { desk: 1, lamp: 1, papers: 1, figure: 1 },
-    sub: [
-      [0.04, { en: "19 March. Hitler orders everything of use to the enemy — bridges, factories, power plants — destroyed.",
-               tr: "19 Mart. Hitler, düşmanın işine yarayacak her şeyin — köprü, fabrika, santral — yıkılmasını emreder." }],
-      [0.52, { en: "The Nero Decree. His armaments minister, Albert Speer, quietly works to keep it from being carried out.",
-               tr: "Nero Emri. Silahlanma Bakanı Albert Speer, emrin uygulanmaması için sessizce çalışır." }]
-    ] },
-  { s: "landing", d: 9, p: { craft: 5, smoke: 1 },
-    sub: [
-      [0.04, { en: "22–24 March. The Allies cross the Rhine in force — Patton at Oppenheim, Montgomery near Wesel.",
-               tr: "22–24 Mart. Müttefikler Ren’i büyük bir güçle geçer — Patton Oppenheim’da, Montgomery Wesel yakınında." }],
-      [0.54, { en: "Germany’s last great natural barrier in the West is gone.",
-               tr: "Almanya’nın batıdaki son büyük doğal engeli aşılmıştır." }]
-    ] }
+  { s: "title", d: 3.8, p: { t: { en: "MARCH 1945", tr: "MART 1945" },
+                             subT: { en: "Bridges and Fire", tr: "Köprüler ve Ateş" } } },
+  { s: "bridge", d: 10, p: { kind: "steel", tanks: 2, n: 4 },
+    cap: { en: "REMAGEN · 7 MARCH 1945", tr: "REMAGEN · 7 MART 1945" },
+    sub: [[.05, { en: "At Remagen, US troops find a railway bridge over the Rhine still standing.",
+                  tr: "Remagen’de Amerikan askerleri Ren üzerindeki bir demiryolu köprüsünü ayakta buluyor." }],
+          [.52, { en: "The Germans try to blow it up and fail. The Americans rush across.",
+                  tr: "Almanlar köprüyü havaya uçurmayı deniyor ama başaramıyor. Amerikalılar karşıya geçiyor." }]] },
+  { s: "ruins", d: 11, p: { skyMode: "dawn", smoke: true, n: 4 },
+    cap: { en: "TOKYO · NIGHT OF 9–10 MARCH 1945", tr: "TOKYO · 9–10 MART 1945 GECESİ" },
+    sub: [[.05, { en: "In one night, some 280 B-29s set Tokyo’s crowded wooden districts ablaze.",
+                  tr: "Tek bir gecede 280 kadar B-29, Tokyo’nun ahşap evlerle dolu mahallelerini ateşe veriyor." }],
+          [.52, { en: "Between 80,000 and over 100,000 people die — one of the deadliest air raids in history.",
+                  tr: "80.000 ile 100.000’i aşkın arasında insan ölüyor; tarihin en ölümcül hava saldırılarından biri." }]] },
+  { s: "noir", d: 10, p: { desk: true, lamp: true, papers: true, figure: true, wallmap: true },
+    cap: { en: "BERLIN · 19 MARCH 1945", tr: "BERLİN · 19 MART 1945" },
+    sub: [[.05, { en: "Hitler’s Nero Decree orders the destruction of everything in Germany of use to the enemy.",
+                  tr: "Hitler’in Nero Kararnamesi, düşmana yarayacak her şeyin yok edilmesini emrediyor." }],
+          [.52, { en: "Albert Speer, his armaments minister, quietly works to thwart it.",
+                  tr: "Silahlanma bakanı Albert Speer, kararnameyi sessizce baltalamaya çalışıyor." }]] },
+  { s: "city", d: 9.5, p: { skyMode: "dusk", landmark: "kremlin", snow: true },
+    cap: { en: "MOSCOW · 19 MARCH 1945", tr: "MOSKOVA · 19 MART 1945" },
+    sub: [[.05, { en: "The same day, Moscow tells Ankara it will not renew their 1925 treaty of friendship.",
+                  tr: "Aynı gün Moskova, Ankara’ya 1925 dostluk antlaşmasını yenilemeyeceğini bildiriyor." }],
+          [.53, { en: "For Türkiye it is a warning. Soviet demands will follow in June.",
+                  tr: "Türkiye için bu bir uyarı. Haziranda Sovyet talepleri gelecek." }]] },
+  { s: "map", d: 10,
+    p: { region: "west",
+         title: { en: "ACROSS THE RHINE · MARCH 1945", tr: "REN’İN ÖTESİNE · MART 1945" },
+         labels: ["remagen", "cologne", "berlin",
+                  { at: [6.62, 51.66], t: { en: "Wesel", tr: "Wesel" } },
+                  { at: [8.36, 49.86], t: { en: "Oppenheim", tr: "Oppenheim" } }],
+         arrows: [{ from: [6.1, 51.55], to: [7.2, 51.8], side: "allied" },
+                  { from: [8.0, 49.8], to: [9.0, 50.1], side: "allied" },
+                  { from: "remagen", to: [7.8, 50.7], side: "allied" }],
+         rivers: ["rhine"] },
+    sub: [[.05, { en: "On 22–24 March the Allies cross the Rhine in force, at Oppenheim and Wesel.",
+                  tr: "22–24 Mart’ta Müttefikler Oppenheim’da ve Wesel’de Ren’i büyük kuvvetlerle geçiyor." }],
+          [.52, { en: "Two airborne divisions land beyond the river. The road into Germany is open.",
+                  tr: "İki hava indirme tümeni nehrin ötesine iniyor. Almanya’nın içlerine giden yol açık." }]] }
 ] };
 
-/* ------------------------------------------------------------------ APRIL */
 F["1945-04"] = { shots: [
-  { s: "title", d: 3.6, p: {
-      t:    { en: "APRIL 1945", tr: "NİSAN 1945" },
-      subT: { en: "The Ring Closes", tr: "Çember Kapanıyor" } } },
-  { s: "naval", d: 10, p: { ships: 5, types: ["warship", "carrier", "small", "warship", "small"], skyMode: "day", planes: 6, flash: 1, burnIdx: 2 },
-    sub: [
-      [0.04, { en: "1 April, Easter Sunday. American troops land on Okinawa, 550 kilometres from Japan’s home islands.",
-               tr: "1 Nisan, Paskalya Pazarı. Amerikan birlikleri, Japon anayurduna 550 kilometre uzaklıktaki Okinava’ya çıkar." }],
-      [0.52, { en: "Offshore, kamikazes strike the fleet in waves. By June, 36 ships are sunk and nearly 5,000 sailors dead.",
-               tr: "Açıkta kamikazeler filoyu dalga dalga vurur. Haziran’a dek 36 gemi batar, 5.000’e yakın denizci ölür." }]
-    ] },
-  { s: "radio", d: 10, p: { mic: 1 },
-    sub: [
-      [0.04, { en: "12 April. At Warm Springs, Georgia, President Roosevelt dies. Harry Truman is sworn in that evening.",
-               tr: "12 Nisan. Başkan Roosevelt, Georgia’daki Warm Springs’te ölür. Harry Truman aynı akşam yemin eder." }],
-      [0.52, { en: "TRUMAN, to reporters the next day: “Boys, if you ever pray, pray for me now.”",
-               tr: "TRUMAN, ertesi gün gazetecilere: “Çocuklar, eğer dua ediyorsanız, şimdi benim için dua edin.”" }]
-    ] },
-  { s: "memorial", d: 11, p: { candles: 8, fence: 1 },
-    sub: [
-      [0.04, { en: "April. Allied troops enter Buchenwald, Bergen-Belsen, Dachau. What they find is filmed and photographed.",
-               tr: "Nisan. Müttefik askerleri Buchenwald’a, Bergen-Belsen’e, Dachau’ya girer. Buldukları filme alınır, fotoğraflanır." }],
-      [0.52, { en: "EISENHOWER, after Ohrdruf, to Marshall: “The things I saw beggar description.”",
-               tr: "EISENHOWER, Ohrdruf’tan sonra Marshall’a: “Gördüğüm şeyler tarifin ötesinde.”" }]
-    ] },
-  { s: "map", d: 12, p: {
-      compass: 1,
-      labels: [
-        { x: 0.50, y: 0.39, t: { en: "Berlin", tr: "Berlin" }, s: 1.2 },
-        { x: 0.67, y: 0.35, t: { en: "Seelow", tr: "Seelow" } },
-        { x: 0.76, y: 0.24, t: { en: "ODER", tr: "ODER" } },
-        { x: 0.26, y: 0.45, t: { en: "ELBE", tr: "ELBE" } },
-        { x: 0.40, y: 0.76, t: { en: "Torgau", tr: "Torgau" } }
-      ],
-      arrows: [[0.82, 0.34, 0.57, 0.40], [0.72, 0.14, 0.54, 0.33], [0.74, 0.66, 0.55, 0.48],
-               [0.64, 0.82, 0.44, 0.72], [0.16, 0.62, 0.37, 0.70]],
-      dots: [[0.50, 0.44], [0.40, 0.70]],
-      stain: { x: 0.50, y: 0.44, r: 0.12 } },
-    sub: [
-      [0.03, { en: "Vienna falls on the 13th. On the 16th, Soviet armies storm the Seelow Heights before Berlin.",
-               tr: "Viyana 13’ünde düşer. 16’sında Sovyet orduları Berlin önündeki Seelow Tepeleri’ne saldırır." }],
-      [0.4,  { en: "25 April. Berlin is encircled; Soviet and American troops meet on the Elbe at Torgau; and in San Francisco, the conference to found the United Nations opens.",
-               tr: "25 Nisan. Berlin kuşatılır; Sovyet ve Amerikan askerleri Elbe’de, Torgau’da buluşur; San Francisco’da ise Birleşmiş Milletler’i kuracak konferans açılır." }]
-    ] },
-  { s: "noir", d: 9, p: { desk: 1, lamp: 1 },
-    sub: [
-      [0.04, { en: "28 April. Mussolini, caught fleeing toward Switzerland, is shot by Italian partisans.",
-               tr: "28 Nisan. İsviçre’ye kaçarken yakalanan Mussolini, İtalyan partizanlarca kurşuna dizilir." }],
-      [0.5,  { en: "30 April. In his bunker beneath the Chancellery, with Soviet troops close by, Hitler kills himself.",
-               tr: "30 Nisan. Başbakanlık binasının altındaki sığınağında, Sovyet askerleri yakındayken Hitler intihar eder." }]
-    ] }
+  { s: "title", d: 3.6, p: { t: { en: "APRIL 1945", tr: "NİSAN 1945" },
+                             subT: { en: "What the World Saw", tr: "Dünyanın Gördükleri" } } },
+  { s: "landing", d: 9, p: { craft: 6, beach: "sand" },
+    cap: { en: "OKINAWA · 1 APRIL 1945", tr: "OKİNAVA · 1 NİSAN 1945" },
+    sub: [[.05, { en: "On Easter Sunday, 1 April, American troops land on Okinawa almost unopposed.",
+                  tr: "1 Nisan, Paskalya Pazarı. Amerikalılar Okinava’ya neredeyse direnişsiz çıkıyor." }],
+          [.52, { en: "The defenders wait inland. Offshore, kamikazes begin to strike the fleet.",
+                  tr: "Savunucular iç kesimlerde bekliyor. Açıkta kamikazeler filoyu vurmaya başlıyor." }]] },
+  { s: "radio", d: 10, p: { family: true, dial: true },
+    cap: { en: "WARM SPRINGS, GEORGIA · 12 APRIL 1945", tr: "WARM SPRİNGS, GEORGİA · 12 NİSAN 1945" },
+    sub: [[.05, { en: "President Roosevelt dies of a stroke. Harry Truman is sworn in that evening.",
+                  tr: "Başkan Roosevelt beyin kanamasından ölüyor. Harry Truman aynı akşam yemin ediyor." }],
+          [.52, { en: "TRUMAN, to reporters, next day: “Boys, if you ever pray, pray for me now.”",
+                  tr: "TRUMAN, ertesi gün gazetecilere: “Çocuklar, hiç dua ediyorsanız, şimdi benim için dua edin.”" }]] },
+  { s: "memorial", d: 12, p: { candles: 12, fence: true, star: true, stone: true },
+    cap: { en: "BUCHENWALD · BERGEN-BELSEN · DACHAU · APRIL 1945", tr: "BUCHENWALD · BERGEN-BELSEN · DACHAU · NİSAN 1945" },
+    sub: [[.04, { en: "American and British troops enter Buchenwald, Belsen and Dachau.",
+                  tr: "Amerikan ve İngiliz askerleri Buchenwald, Belsen ve Dachau’ya giriyor." }],
+          [.34, { en: "EISENHOWER, to Marshall, after Ohrdruf: “The things I saw beggar description.”",
+                  tr: "EISENHOWER, Ohrdruf’tan sonra Marshall’a: “Gördüğüm şeyler tarif edilemez.”" }],
+          [.7, { en: "Anne Frank had died at Belsen only weeks before.",
+                 tr: "Anne Frank, Belsen’de yalnızca birkaç hafta önce ölmüştü." }]] },
+  { s: "map", d: 10,
+    p: { region: "west", ink: "axis_1945_04",
+         title: { en: "BERLIN ENCIRCLED · 25 APRIL 1945", tr: "BERLİN KUŞATILDI · 25 NİSAN 1945" },
+         labels: ["berlin", "torgau", "hamburg", "prague"],
+         arrows: [{ from: [15.4, 52.6], to: "berlin", side: "allied" },
+                  { from: [15.0, 51.3], to: [13.3, 52.2], via: [[14.0, 51.8]], side: "allied" },
+                  { from: [11.2, 51.4], to: "torgau", side: "allied" }],
+         stains: [{ at: "berlin", km: 25 }],
+         rivers: ["elbe", "oder"] },
+    sub: [[.05, { en: "On 16 April the Red Army attacks across the Oder. By 25 April Berlin is surrounded.",
+                  tr: "16 Nisan’da Kızıl Ordu Oder’i aşarak saldırıyor. 25 Nisan’da Berlin kuşatılmış durumda." }],
+          [.52, { en: "The same day, at Torgau on the Elbe, American and Soviet soldiers meet.",
+                  tr: "Aynı gün Elbe kıyısındaki Torgau’da Amerikan ve Sovyet askerleri buluşuyor." }]] },
+  { s: "conf", d: 10, p: { n: 8, flags: ["us", "uk", "su", "cn", "fr", "tr"], room: "palace", mood: "formal" },
+    cap: { en: "SAN FRANCISCO · 25 APRIL 1945", tr: "SAN FRANCİSCO · 25 NİSAN 1945" },
+    sub: [[.05, { en: "Delegates of 46 nations, later 50, open the San Francisco conference.",
+                  tr: "46 ülkenin delegeleri San Francisco konferansını açıyor; sayı sonra 50’ye çıkacak." }],
+          [.52, { en: "Their task is to found the United Nations. Türkiye’s delegation is led by Hasan Saka.",
+                  tr: "Görevleri Birleşmiş Milletler’i kurmak. Türk heyetinin başında Hasan Saka var." }]] }
 ] };
 
-/* -------------------------------------------------------------------- MAY */
 F["1945-05"] = { shots: [
-  { s: "title", d: 3.6, p: {
-      t:    { en: "MAY 1945", tr: "MAYIS 1945" },
-      subT: { en: "Victory in Europe", tr: "Avrupa’da Zafer" } } },
-  { s: "flagraise", d: 9, p: { ruins: 1, n: 3 },
-    sub: [
-      [0.04, { en: "2 May. Berlin surrenders. Over the Reichstag flies the red banner of the Soviet army.",
-               tr: "2 Mayıs. Berlin teslim olur. Reichstag’ın üzerinde Sovyet ordusunun kızıl bayrağı dalgalanır." }],
-      [0.54, { en: "The Berlin operation has cost the Red Army some 80,000 dead.",
-               tr: "Berlin harekâtı Kızıl Ordu’ya 80.000 kadar ölüye mal olmuştur." }]
-    ] },
-  { s: "conf", d: 12, p: { n: 6, sign: 1, mood: "formal", flags: ["us", "uk", "su", "fr"] },
-    sub: [
-      [0.03, { en: "7 May, 02:41. At Reims, General Jodl signs Germany’s unconditional surrender.",
-               tr: "7 Mayıs, 02.41. Reims’te General Jodl kayıtsız şartsız teslim belgesini imzalar." }],
-      [0.33, { en: "Stalin insists on a second signing. At Karlshorst, Keitel signs late on 8 May — already the 9th in Moscow.",
-               tr: "Stalin ikinci bir imza töreni ister. Keitel, 8 Mayıs gecesi Karlshorst’ta imzalar — Moskova’da tarih 9 Mayıs’tır." }],
-      [0.72, { en: "9 May. The Red Army enters Prague, which rose against the Germans on the 5th.",
-               tr: "9 Mayıs. 5 Mayıs’ta ayaklanan Prag’a Kızıl Ordu girer." }]
-    ] },
-  { s: "city", d: 11, p: { skyMode: "dusk", landmark: "bigben", crowd: 1, lights: 2, fireworks: 1, flags: 1 },
-    sub: [
-      [0.04, { en: "8 May, Victory in Europe Day. After nearly six years of blackout, London is floodlit.",
-               tr: "8 Mayıs, Avrupa’da Zafer Günü. Altı yıla yakın karartmadan sonra Londra ışıl ışıl." }],
-      [0.4,  { en: "CHURCHILL, from a Whitehall balcony: “This is your victory.”",
-               tr: "CHURCHILL, Whitehall’da bir balkondan: “Bu sizin zaferiniz.”" }],
-      [0.7,  { en: "THE CROWD: “No — it is yours!”",
-               tr: "KALABALIK: “Hayır — sizin zaferiniz!”" }]
-    ] },
-  { s: "noir", d: 10, p: { desk: 1, lamp: 1, blinds: 1 },
-    sub: [
-      [0.04, { en: "The same day, in Sétif, in French Algeria, a victory march carrying Algerian flags ends in gunfire.",
-               tr: "Aynı gün Fransız Cezayiri’ndeki Sétif’te, Cezayir bayraklı bir zafer yürüyüşü silah sesleriyle biter." }],
-      [0.52, { en: "Rioters kill 102 Europeans; weeks of French reprisals follow. Estimates of the Algerian dead run from 3,000 to 45,000.",
-               tr: "Ayaklanmada 102 Avrupalı ölür; ardından haftalarca misilleme gelir. Cezayirli ölü tahminleri 3.000 ile 45.000 arası." }]
-    ] },
-  { s: "landing", d: 9, p: { night: 1, tracers: 1, craft: 2, smoke: 1 },
-    sub: [
-      [0.04, { en: "On Okinawa there is no victory yet. American troops grind against the Shuri Line in the May rains.",
-               tr: "Okinava’da henüz zafer yok. Amerikan birlikleri Mayıs yağmurları altında Shuri Hattı’nı zorluyor." }],
-      [0.56, { en: "For Japan, the war goes on — alone.",
-               tr: "Japonya için savaş sürüyor — artık tek başına." }]
-    ] }
+  { s: "title", d: 3.8, p: { t: { en: "MAY 1945", tr: "MAYIS 1945" },
+                             subT: { en: "The Guns Fall Silent", tr: "Silahlar Susuyor" } } },
+  { s: "flagraise", d: 10, p: { ruins: true, n: 3, flag: "red" },
+    cap: { en: "BERLIN · 2 MAY 1945", tr: "BERLİN · 2 MAYIS 1945" },
+    sub: [[.05, { en: "Hitler killed himself on 30 April. On 2 May Berlin’s garrison surrenders.",
+                  tr: "Hitler 30 Nisan’da intihar etti. 2 Mayıs’ta Berlin garnizonu teslim oluyor." }],
+          [.52, { en: "Over the ruined Reichstag, Soviet soldiers raise the red banner.",
+                  tr: "Yıkık Reichstag’ın üzerinde Sovyet askerleri kızıl bayrağı dalgalandırıyor." }]] },
+  { s: "conf", d: 11, p: { n: 6, sign: true, room: "office", mood: "tense", flags: ["us", "uk", "fr", "su"] },
+    cap: { en: "REIMS · 7 MAY 1945 · 2.41 A.M.", tr: "REİMS · 7 MAYIS 1945 · 02.41" },
+    sub: [[.04, { en: "In a Reims schoolhouse, General Jodl signs Germany’s unconditional surrender.",
+                  tr: "Reims’te bir okul binasında General Jodl, Almanya’nın kayıtsız şartsız teslimini imzalıyor." }],
+          [.5, { en: "Stalin insists on a second signing in Berlin. At Karlshorst, late on 8 May, Keitel signs.",
+                 tr: "Stalin Berlin’de ikinci bir imza istiyor. 8 Mayıs gecesi Karlshorst’ta Keitel imzalıyor." }]] },
+  { s: "city", d: 11, p: { landmark: "bigben", crowd: 2, flags: ["uk", "us", "su", "fr"], lights: 2, skyMode: "dusk" },
+    cap: { en: "LONDON, WHITEHALL · 8 MAY 1945", tr: "LONDRA, WHITEHALL · 8 MAYIS 1945" },
+    sub: [[.04, { en: "8 May, Victory in Europe Day. Churchill greets the crowd from a Whitehall balcony.",
+                  tr: "8 Mayıs, Avrupa’da Zafer Günü. Churchill kalabalığı bir Whitehall balkonundan selamlıyor." }],
+          [.48, { en: "CHURCHILL: “This is your victory.”",
+                  tr: "CHURCHILL: “Bu sizin zaferiniz.”" }],
+          [.72, { en: "THE CROWD: “No — it is yours!”",
+                  tr: "KALABALIK: “Hayır — sizin!”" }]] },
+  { s: "barricade", d: 10, p: { fires: 1, n: 5, flags: ["cz"] },
+    cap: { en: "PRAGUE · 5–9 MAY 1945", tr: "PRAG · 5–9 MAYIS 1945" },
+    sub: [[.05, { en: "Prague rises on 5 May. Its people build barricades against the German garrison.",
+                  tr: "Prag 5 Mayıs’ta ayaklanıyor. Halk, Alman garnizonuna karşı barikat kuruyor." }],
+          [.52, { en: "Soviet tanks arrive on 9 May. The war in Europe is over.",
+                  tr: "9 Mayıs’ta Sovyet tankları geliyor. Avrupa’da savaş bitti." }]] },
+  { s: "march", d: 10, p: { mood: "weary", n: 12, dir: 1 },
+    cap: { en: "GERMANY · MAY 1945", tr: "ALMANYA · MAYIS 1945" },
+    sub: [[.05, { en: "Across Germany, millions of freed prisoners and forced labourers set out for home.",
+                  tr: "Almanya’da serbest kalan milyonlarca tutsak ve zorla çalıştırılmış işçi evinin yolunu tutuyor." }],
+          [.52, { en: "For many there is no home left to return to.",
+                  tr: "Pek çoğunun dönecek bir evi kalmamış." }]] }
 ] };
 
-/* ------------------------------------------------------------------- JUNE */
 F["1945-06"] = { shots: [
-  { s: "title", d: 3.6, p: {
-      t:    { en: "JUNE 1945", tr: "HAZİRAN 1945" },
-      subT: { en: "The Price of Peace", tr: "Barışın Bedeli" } } },
-  { s: "noir", d: 12, p: { blinds: 1, lamp: 1, desk: 1, figure: 1 },
-    sub: [
-      [0.03, { en: "7 June, Moscow. Molotov tells Ambassador Selim Sarper the Soviet price for a new treaty.",
-               tr: "7 Haziran, Moskova. Molotov, Büyükelçi Selim Sarper’e yeni antlaşmanın bedelini bildirir." }],
-      [0.35, { en: "Kars and Ardahan handed back; Soviet bases on the Straits; the Montreux Convention revised.",
-               tr: "Kars ve Ardahan’ın iadesi, Boğazlarda Sovyet üsleri, Montrö Sözleşmesi’nin değiştirilmesi." }],
-      [0.68, { en: "Ankara refuses. Türkiye turns to the West — a choice that will shape its whole Cold War.",
-               tr: "Ankara reddeder. Türkiye yönünü Batı’ya çevirir — Soğuk Savaş boyunca sürecek bir tercih." }]
-    ] },
-  { s: "memorial", d: 11, p: { candles: 10 },
-    sub: [
-      [0.04, { en: "22 June. The battle for Okinawa ends. Both commanders are dead — Buckner by shellfire, Ushijima by his own hand.",
-               tr: "22 Haziran. Okinava muharebesi sona erer. İki komutan da ölmüştür — Buckner top ateşiyle, Ushijima kendi eliyle." }],
-      [0.52, { en: "Between 40,000 and 150,000 Okinawan civilians have died, out of some 450,000.",
-               tr: "Yaklaşık 450.000 kişilik ada halkından 40.000 ile 150.000 arası sivil hayatını kaybetmiştir." }]
-    ] },
-  { s: "conf", d: 12, p: { n: 8, sign: 1, flags: ["us", "uk", "su", "cn", "fr", "tr"], banners: 1, mood: "formal" },
-    sub: [
-      [0.03, { en: "26 June. In San Francisco, fifty nations sign the Charter of the United Nations. Türkiye is among the founders.",
-               tr: "26 Haziran. San Francisco’da elli ülke Birleşmiş Milletler Şartı’nı imzalar. Türkiye de kurucular arasındadır." }],
-      [0.42, { en: "THE UN CHARTER: “…to save succeeding generations from the scourge of war, which twice in our lifetime has brought untold sorrow to mankind…”",
-               tr: "BM ŞARTI, 1945 Türkçe metni: “…bir insan ömrü içinde iki kere beşeriyete tarif olunmaz acılar yükleyen harb belâsından, geleceğin nesillerini korumaya…”" }]
-    ] },
-  { s: "march", d: 10, p: { n: 10, mood: "weary", dir: -1 },
-    sub: [
-      [0.04, { en: "In Europe the armies begin to go home. Millions of soldiers, prisoners and displaced people crowd the roads.",
-               tr: "Avrupa’da ordular evlerine dönmeye başlar. Milyonlarca asker, esir ve yerinden edilmiş insan yollardadır." }],
-      [0.56, { en: "In the Pacific, the war goes on.",
-               tr: "Pasifik’te ise savaş sürüyor." }]
-    ] }
+  { s: "title", d: 3.8, p: { t: { en: "JUNE 1945", tr: "HAZİRAN 1945" },
+                             subT: { en: "Succeeding Generations", tr: "Gelecek Kuşaklar" } } },
+  { s: "conf", d: 9.5, p: { n: 2, room: "office", mood: "tense", flags: ["su", "tr"] },
+    cap: { en: "MOSCOW · 7 JUNE 1945", tr: "MOSKOVA · 7 HAZİRAN 1945" },
+    sub: [[.05, { en: "Molotov tells the Turkish ambassador, Selim Sarper, the price of a new treaty.",
+                  tr: "Molotov, Türk büyükelçisi Selim Sarper’e yeni bir antlaşmanın bedelini bildiriyor." }],
+          [.52, { en: "He wants Kars and Ardahan, and Soviet bases on the Straits. Ankara refuses.",
+                  tr: "Kars ve Ardahan’ı, Boğazlarda da Sovyet üsleri istiyor. Ankara reddediyor." }]] },
+  { s: "map", d: 9.5,
+    p: { region: "japan", ink: "japan_1945_08",
+         title: { en: "OKINAWA · 1 APRIL – 21 JUNE 1945", tr: "OKİNAVA · 1 NİSAN – 21 HAZİRAN 1945" },
+         labels: ["okinawa", "kyushu", "tokyo"],
+         arrows: [{ from: [129.3, 24.8], to: "okinawa", side: "allied" }],
+         seas: true },
+    sub: [[.05, { en: "After 82 days, organised resistance on Okinawa ends on 22–23 June.",
+                  tr: "82 günün sonunda Okinava’daki örgütlü direniş 22–23 Haziran’da sona eriyor." }],
+          [.52, { en: "It is the bloodiest battle of the Pacific war, fought on Japan’s own doorstep.",
+                  tr: "Pasifik Savaşı’nın en kanlı muharebesi bu; Japonya’nın kapısının eşiğinde." }]] },
+  { s: "memorial", d: 10, p: { candles: 10, stone: true, wreath: true, inscription: { en: "OKINAWA 1945", tr: "OKİNAVA 1945" } },
+    sub: [[.05, { en: "More than 12,000 Americans and 77,000–110,000 Japanese soldiers are dead.",
+                  tr: "12.000’i aşkın Amerikalı ve 77.000–110.000 Japon askeri ölmüş." }],
+          [.52, { en: "Estimates of Okinawan civilian dead run from about 40,000 to 150,000.",
+                  tr: "Ölen Okinavalı sivillerin sayısı 40.000 ile 150.000 arasında tahmin ediliyor." }]] },
+  { s: "march", d: 9, p: { mood: "victory", n: 14, flags: ["red"], rain: true, city: true },
+    cap: { en: "RED SQUARE, MOSCOW · 24 JUNE 1945", tr: "KIZIL MEYDAN, MOSKOVA · 24 HAZİRAN 1945" },
+    sub: [[.05, { en: "In pouring rain, the Victory Parade crosses Red Square.",
+                  tr: "Sağanak yağmur altında Zafer Geçidi Kızıl Meydan’dan geçiyor." }],
+          [.52, { en: "Soldiers cast 200 captured German standards at the foot of Lenin’s tomb.",
+                  tr: "Askerler ele geçirilen 200 Alman sancağını Lenin’in anıt mezarının önüne atıyor." }]] },
+  { s: "conf", d: 11, p: { n: 8, sign: true, flags: ["us", "uk", "su", "cn", "fr", "tr"], room: "palace", mood: "formal" },
+    cap: { en: "SAN FRANCISCO · 26 JUNE 1945", tr: "SAN FRANCİSCO · 26 HAZİRAN 1945" },
+    sub: [[.04, { en: "Fifty nations sign the Charter of the United Nations. Türkiye is among the founders.",
+                  tr: "Elli ülke Birleşmiş Milletler Şartı’nı imzalıyor. Türkiye de kurucular arasında." }],
+          [.48, { en: "THE CHARTER’S PREAMBLE: “…to save succeeding generations from the scourge of war…”",
+                  tr: "BM ŞARTI, başlangıç bölümü: “…gelecek kuşakları savaş belasından korumaya…”" }]] }
 ] };
 
-/* ------------------------------------------------------------------- JULY */
 F["1945-07"] = { shots: [
-  { s: "title", d: 3.6, p: {
-      t:    { en: "JULY 1945", tr: "TEMMUZ 1945" },
-      subT: { en: "Before Dawn", tr: "Şafaktan Önce" } } },
-  /* flash protocol: drained desert, silent white-out, negative beat, grey */
-  { s: "flash", d: 12, p: { desert: 1 },
-    sub: [
-      [0.02, { en: "16 July, 05:29:45. New Mexico. Trinity — the first atomic test.",
-               tr: "16 Temmuz, 05.29.45. New Mexico. Trinity — ilk atom denemesi." }],
-      [0.3,  { en: "…", tr: "…" }],
-      [0.58, { en: "OPPENHEIMER, recalling it in 1965: “Now I am become Death, the destroyer of worlds.”",
-               tr: "OPPENHEIMER, 1965’te o anı anarken: “Şimdi ben Ölüm oldum, dünyaların yok edicisi.”" }]
-    ] },
-  { s: "conf", d: 12, p: { n: 3, mood: "formal", flags: ["us", "uk", "su"] },
-    sub: [
-      [0.03, { en: "17 July. The Big Three meet at Potsdam, with new faces. Truman sits in Roosevelt’s place.",
-               tr: "17 Temmuz. Üç Büyükler Potsdam’da buluşur; Roosevelt’in yerinde artık Truman oturur." }],
-      [0.36, { en: "24 July. Truman tells Stalin of a new weapon. Stalin, informed by his spies, shows little surprise.",
-               tr: "24 Temmuz. Truman, Stalin’e yeni bir silahtan söz eder. Casuslarından haberdar olan Stalin şaşırmaz." }],
-      [0.7,  { en: "26 July. Churchill learns he has lost the election; Clement Attlee takes his seat.",
-               tr: "26 Temmuz. Churchill seçimi kaybettiğini öğrenir; masadaki yerini Clement Attlee alır." }]
-    ] },
-  { s: "noir", d: 11, p: { papers: 1, lamp: 1, desk: 1 },
-    sub: [
-      [0.04, { en: "26 July. The United States, Britain and China call on Japan to surrender unconditionally.",
-               tr: "26 Temmuz. ABD, İngiltere ve Çin, Japonya’yı kayıtsız şartsız teslim olmaya çağırır." }],
-      [0.4,  { en: "THE POTSDAM DECLARATION: “The alternative for Japan is prompt and utter destruction.”",
-               tr: "POTSDAM BİLDİRGESİ: “Japonya’nın önündeki diğer seçenek, derhal ve topyekûn yıkımdır.”" }],
-      [0.74, { en: "Prime Minister Suzuki says his government will ignore it.",
-               tr: "Başbakan Suzuki, hükümetinin bildiriyi görmezden geleceğini söyler." }]
-    ] },
-  { s: "naval", d: 11, p: { ships: 1, types: ["warship"], skyMode: "night", moon: 1, sink: 1, sinkIdx: 0 },
-    sub: [
-      [0.04, { en: "30 July, after midnight. The cruiser Indianapolis, which delivered the bomb’s parts to Tinian, is torpedoed.",
-               tr: "30 Temmuz, gece yarısından sonra. Bombanın parçalarını Tinian’a taşımış olan kruvazör Indianapolis torpillenir." }],
-      [0.52, { en: "Hundreds of men drift in the sea for four days before anyone looks for them. Only 316 of 1,195 survive.",
-               tr: "Yüzlerce denizci, onları arayan olmadan dört gün denizde sürüklenir. 1.195 kişiden yalnızca 316’sı kurtulur." }]
-    ] }
+  { s: "title", d: 3.8, p: { t: { en: "JULY 1945", tr: "TEMMUZ 1945" },
+                             subT: { en: "Before Dawn", tr: "Şafaktan Önce" } } },
+  { s: "flash", d: 12, p: { desert: true },
+    cap: { en: "NEW MEXICO · 16 JULY 1945 · 5.29 A.M.", tr: "NEW MEXİCO · 16 TEMMUZ 1945 · 05.29" },
+    sub: [[.02, { en: "New Mexico, before dawn. The first atomic test, Trinity.",
+                  tr: "New Mexico, şafaktan önce. İlk atom denemesi, Trinity." }, .27],
+          [.28, { en: "…", tr: "…" }, .45],
+          [.5, { en: "No one living nearby has been warned.",
+                 tr: "Yakınlarda yaşayanlara hiçbir uyarı yapılmamış." }],
+          [.74, { en: "The Army says an ammunition store has exploded.",
+                  tr: "Ordu, bir cephaneliğin patladığını açıklıyor." }]] },
+  { s: "noir", d: 9, p: { figure: true, lamp: true, smoke: true },
+    sub: [[.06, { en: "OPPENHEIMER, recalling it in 1965: “Now I am become Death, the destroyer of worlds.”",
+                  tr: "OPPENHEIMER, 1965’te hatırlarken: “Şimdi Ölüm oldum, dünyaların yok edicisi.”" }],
+          [.6, { en: "He was quoting a Hindu scripture, the Bhagavad Gita.",
+                 tr: "Bir Hindu kutsal metninden, Bhagavad Gita’dan alıntı yapıyordu." }]] },
+  { s: "conf", d: 10, p: { n: 3, flags: ["us", "uk", "su"], room: "palace", mood: "tense" },
+    cap: { en: "CECILIENHOF, POTSDAM · 17 JULY 1945", tr: "CECİLİENHOF, POTSDAM · 17 TEMMUZ 1945" },
+    sub: [[.05, { en: "At Potsdam, Truman, Churchill and Stalin meet to settle the fate of Germany.",
+                  tr: "Potsdam’da Truman, Churchill ve Stalin, Almanya’nın geleceğini belirlemek için buluşuyor." }],
+          [.52, { en: "Truman hints to Stalin of a powerful new weapon. Stalin, through his spies, already knows.",
+                  tr: "Truman, Stalin’e yeni ve güçlü bir silahı ima ediyor; Stalin casuslarından zaten biliyor." }]] },
+  { s: "city", d: 9, p: { landmark: "bigben", skyMode: "day", crowd: 1 },
+    cap: { en: "LONDON · 26 JULY 1945", tr: "LONDRA · 26 TEMMUZ 1945" },
+    sub: [[.05, { en: "Labour wins Britain’s election by a landslide. Churchill resigns.",
+                  tr: "Seçimi İşçi Partisi ezici farkla kazanıyor. Churchill istifa ediyor." }],
+          [.52, { en: "From 28 July, Clement Attlee takes his place at Potsdam.",
+                  tr: "28 Temmuz’dan itibaren Potsdam’da onun yerini Clement Attlee alıyor." }]] },
+  { s: "radio", d: 11, p: { mic: true, dial: true },
+    cap: { en: "POTSDAM · 26 JULY 1945", tr: "POTSDAM · 26 TEMMUZ 1945" },
+    sub: [[.04, { en: "The US, Britain and China call on Japan to surrender unconditionally.",
+                  tr: "ABD, İngiltere ve Çin, Japonya’yı kayıtsız şartsız teslime çağırıyor." }],
+          [.4, { en: "THE DECLARATION’S WARNING: “…prompt and utter destruction.”",
+                 tr: "BİLDİRİNİN UYARISI: “…derhal ve topyekûn yıkım.”" }],
+          [.7, { en: "Tokyo’s reply on 28 July is read as a rejection.",
+                 tr: "Tokyo’nun 28 Temmuz’daki yanıtı ret olarak algılanıyor." }]] }
 ] };
 
-/* ----------------------------------------------------------------- AUGUST */
 F["1945-08"] = { shots: [
-  { s: "title", d: 3.8, p: {
-      t:    { en: "AUGUST 1945", tr: "AĞUSTOS 1945" },
-      subT: { en: "Two Cities", tr: "İki Şehir" } } },
-  /* flash protocol: drained city, silent white-out, negative beat, grey + black rain */
-  { s: "flash", d: 12, p: {},
-    sub: [
-      [0.02, { en: "6 August 1945, 08:15. Hiroshima. A clear summer morning.",
-               tr: "6 Ağustos 1945, saat 08.15. Hiroşima. Berrak bir yaz sabahı." }],
-      [0.3,  { en: "…", tr: "…" }],
-      [0.6,  { en: "One bomb. Within the hour, a black rain begins to fall on the survivors.",
-               tr: "Tek bir bomba. Bir saat geçmeden sağ kalanların üzerine kara bir yağmur yağmaya başlar." }]
-    ] },
-  { s: "memorial", d: 11, p: { candles: 9 },
-    sub: [
-      [0.04, { en: "By the end of 1945, between 90,000 and 166,000 people in Hiroshima have died.",
-               tr: "1945’in sonuna dek Hiroşima’da 90.000 ile 166.000 arası insan hayatını kaybeder." }],
-      [0.5,  { en: "In the city’s Peace Memorial Museum stands a small, rusted tricycle. Its rider, Shinichi Tetsutani, was three.",
-               tr: "Şehrin Barış Anıtı Müzesi’nde küçük, paslı bir üç tekerlekli bisiklet durur. Sahibi Shinichi Tetsutani üç yaşındaydı." }]
-    ] },
-  { s: "tanks", d: 10, p: { n: 6, dir: -1 },
-    sub: [
-      [0.04, { en: "9 August, just after midnight. The Soviet Union attacks Japan in Manchuria with some 1.5 million men.",
-               tr: "9 Ağustos, gece yarısını az geçe. Sovyetler Birliği 1,5 milyon kadar askerle Mançurya’da Japonya’ya saldırır." }],
-      [0.52, { en: "Japan’s last hope — that Moscow might broker a peace — is gone.",
-               tr: "Japonya’nın son umudu — Moskova’nın barışa aracılık etmesi — sönmüştür." }]
-    ] },
-  /* flash protocol again: briefer, quieter still */
-  { s: "flash", d: 9, p: {},
-    sub: [
-      [0.02, { en: "9 August, 11:02. Nagasaki.",
-               tr: "9 Ağustos, saat 11.02. Nagazaki." }],
-      [0.28, { en: "…", tr: "…" }],
-      [0.6,  { en: "By the end of the year, between 60,000 and 80,000 are dead.",
-               tr: "Yıl sonuna dek 60.000 ile 80.000 arası insan ölür." }]
-    ] },
-  { s: "radio", d: 12, p: { family: 1, dial: 1 },
-    sub: [
-      [0.03, { en: "15 August, noon. Japan hears its emperor’s voice for the first time — on the radio.",
-               tr: "15 Ağustos, öğle. Japonya imparatorunun sesini ilk kez duyar — radyoda." }],
-      [0.33, { en: "HIROHITO: “…by enduring the unendurable and suffering what is insufferable.”",
-               tr: "HIROHITO: “…dayanılmaza dayanarak ve katlanılmaza katlanarak.”" }],
-      [0.62, { en: "Many bow before their radios. Few can follow the court language, but everyone understands.",
-               tr: "Radyoların başında eğilen insanlar saray dilini zor anlar — ama ne olduğunu herkes bilir." }]
-    ] }
+  { s: "title", d: 3.8, p: { t: { en: "AUGUST 1945", tr: "AĞUSTOS 1945" },
+                             subT: { en: "Enduring the Unendurable", tr: "Dayanılmaza Dayanmak" } } },
+  { s: "flash", d: 12, p: { landmark: "genbaku" },
+    cap: { en: "HIROSHIMA · 6 AUGUST 1945 · 8.15 A.M.", tr: "HİROŞİMA · 6 AĞUSTOS 1945 · 08.15" },
+    sub: [[.02, { en: "A clear morning. People are going to work and school.",
+                  tr: "Açık bir yaz sabahı. İnsanlar işe ve okula gidiyor." }, .27],
+          [.28, { en: "…", tr: "…" }, .45],
+          [.47, { en: "In the city’s museum, a pocket watch still reads 8.15.",
+                  tr: "Şehrin müzesinde bir cep saati hâlâ 08.15’i gösteriyor." }],
+          [.73, { en: "By the end of 1945, some 90,000–166,000 people have died.",
+                  tr: "1945 sonuna dek 90.000 ile 166.000 arasında insan ölüyor." }]] },
+  { s: "map", d: 10,
+    p: { region: "asia", ink: "japan_1945_08",
+         title: { en: "MANCHURIA · 9 AUGUST 1945", tr: "MANÇURYA · 9 AĞUSTOS 1945" },
+         labels: ["manchuria", "mukden", "vladivostok", "seoul", "beijing"],
+         arrows: [{ from: [114.5, 45.0], to: "mukden", via: [[120.0, 43.8]], side: "allied" },
+                  { from: [131.6, 43.6], to: [127.8, 44.6], side: "allied" },
+                  { from: [127.4, 48.0], to: [126.6, 45.6], side: "allied" }] },
+    sub: [[.05, { en: "The Soviet Union declares war on Japan on 8 August, and invades Manchuria hours later.",
+                  tr: "Sovyetler 8 Ağustos’ta Japonya’ya savaş açıyor ve saatler sonra Mançurya’ya giriyor." }],
+          [.52, { en: "More than a million and a half Soviet troops attack from three sides.",
+                  tr: "Bir buçuk milyonu aşkın Sovyet askeri üç yönden saldırıyor." }]] },
+  { s: "flash", d: 10, p: {},
+    cap: { en: "NAGASAKI · 9 AUGUST 1945 · 11.02 A.M.", tr: "NAGAZAKİ · 9 AĞUSTOS 1945 · 11.02" },
+    sub: [[.03, { en: "Three days after Hiroshima.",
+                  tr: "Hiroşima’dan üç gün sonra." }, .27],
+          [.28, { en: "…", tr: "…" }, .45],
+          [.5, { en: "Urakami and its cathedral are destroyed.",
+                 tr: "Urakami ve katedrali yok oluyor." }],
+          [.75, { en: "By year’s end, some 60,000–80,000 are dead.",
+                  tr: "Yıl sonuna dek 60.000–80.000 kişi ölüyor." }]] },
+  { s: "radio", d: 11, p: { family: true, dial: true },
+    cap: { en: "JAPAN · 15 AUGUST 1945 · NOON", tr: "JAPONYA · 15 AĞUSTOS 1945 · 12.00" },
+    sub: [[.04, { en: "At noon, Japanese families hear their Emperor’s voice for the first time.",
+                  tr: "Öğle vakti Japon aileleri, İmparatorlarının sesini ilk kez duyuyor." }],
+          [.46, { en: "EMPEROR HIROHITO, recorded rescript: “…by enduring the unendurable and suffering what is insufferable.”",
+                  tr: "İMPARATOR HIROHITO, kayda alınmış bildiride: “…dayanılmaza dayanarak ve çekilmezi çekerek…”" }]] },
+  { s: "ruins", d: 9.5, p: { skyMode: "dusk", n: 3 },
+    sub: [[.05, { en: "Many listeners cannot follow his court language. They grasp only that the war is over.",
+                  tr: "Dinleyenlerin çoğu saray dilini izleyemiyor; yalnızca savaşın bittiğini anlıyor." }],
+          [.52, { en: "In Hiroshima and Nagasaki, the survivors, the hibakusha, face years of sickness.",
+                  tr: "Hiroşima ve Nagazaki’de hayatta kalan hibakuşaları uzun yıllar hastalık bekliyor." }]] }
 ] };
 
-/* -------------------------------------------------------------- SEPTEMBER */
 F["1945-09"] = { shots: [
-  { s: "title", d: 3.8, p: {
-      t:    { en: "SEPTEMBER 1945", tr: "EYLÜL 1945" },
-      subT: { en: "Six Years and a Day", tr: "Altı Yıl ve Bir Gün" } } },
-  { s: "deck", d: 12, p: { table: 1, crowd: 1, guns: 1 },
-    sub: [
-      [0.03, { en: "2 September, Tokyo Bay. The battleship Missouri — under the flag Perry flew in 1853.",
-               tr: "2 Eylül, Tokyo Körfezi. Missouri zırhlısı — Perry’nin 1853’te taşıdığı bayrağın altında." }],
-      [0.34, { en: "MACARTHUR: “It is my earnest hope and indeed the hope of all mankind that from this solemn occasion a better world shall emerge out of the blood and carnage of the past…”",
-               tr: "MACARTHUR: “En içten umudum, hatta bütün insanlığın umudu, bu ciddi törenden geçmişin kanı ve kıyımı içinden daha iyi bir dünyanın doğmasıdır…”" }]
-    ] },
-  { s: "air", d: 10, p: { skyMode: "day", bombers: 9, fighters: 6, kind: "b29", contrails: 1 },
-    sub: [
-      [0.04, { en: "Japan’s envoys sign, then the Allied representatives, one by one.",
-               tr: "Önce Japon temsilciler imzalar, ardından Müttefik temsilciler, birer birer." }],
-      [0.36, { en: "MACARTHUR: “These proceedings are closed.”",
-               tr: "MACARTHUR: “Bu tören sona ermiştir.”" }],
-      [0.62, { en: "Overhead pass some 450 carrier planes and 462 B-29s.",
-               tr: "Tepeden 450 kadar uçak gemisi uçağı ve 462 B-29 geçer." }]
-    ] },
-  { s: "memorial", d: 12, p: { candles: 14, names: 1 },
-    sub: [
-      [0.03, { en: "From 1 September 1939 to 2 September 1945 — six years and one day.",
-               tr: "1 Eylül 1939’dan 2 Eylül 1945’e — altı yıl ve bir gün." }],
-      [0.36, { en: "Between 70 and 85 million people are dead. Most of them were civilians.",
-               tr: "70 ile 85 milyon arası insan hayatını kaybetmiştir. Çoğu sivildi." }],
-      [0.68, { en: "Among them, some six million Jews murdered in the Holocaust.",
-               tr: "Aralarında Holokost’ta öldürülen yaklaşık altı milyon Yahudi de var." }]
-    ] },
-  { s: "city", d: 10, p: { skyMode: "day", landmark: "none", crowd: 1 },
-    sub: [
-      [0.04, { en: "The survivors begin again — in ruined cities, in camps for displaced persons, in countries with new borders.",
-               tr: "Hayatta kalanlar yeniden başlar — yıkık şehirlerde, yerinden edilmişler kamplarında, sınırları değişmiş ülkelerde." }],
-      [0.52, { en: "On 24 October the UN Charter comes into force. The world they rebuild is, in large part, still ours.",
-               tr: "24 Ekim’de BM Şartı yürürlüğe girer. Yeniden kurdukları dünya, büyük ölçüde hâlâ bizim dünyamız." }]
-    ] }
+  { s: "title", d: 3.8, p: { t: { en: "SEPTEMBER 1945", tr: "EYLÜL 1945" },
+                             subT: { en: "Six Years and a Day", tr: "Altı Yıl ve Bir Gün" } } },
+  { s: "deck", d: 11, p: { kind: "battleship", table: true, crowd: true, guns: true },
+    cap: { en: "USS MISSOURI, TOKYO BAY · 2 SEPTEMBER 1945", tr: "USS MİSSOURİ, TOKYO KÖRFEZİ · 2 EYLÜL 1945" },
+    sub: [[.04, { en: "On the battleship Missouri, Shigemitsu and Umezu sign Japan’s surrender.",
+                  tr: "Missouri zırhlısında Shigemitsu ve Umezu, Japonya adına teslim belgesini imzalıyor." }],
+          [.48, { en: "MACARTHUR: “…a better world shall emerge out of the blood and carnage of the past…”",
+                  tr: "MACARTHUR: “…geçmişin kanından ve kıyımından daha iyi bir dünya doğacak…”" }]] },
+  { s: "air", d: 9, p: { kind: "b29", bombers: 6, fighters: 8, skyMode: "day" },
+    sub: [[.05, { en: "MACARTHUR: “These proceedings are closed.”",
+                  tr: "MACARTHUR: “Bu tören sona ermiştir.”" }],
+          [.42, { en: "Then several hundred carrier planes and B-29s pass low over the fleet.",
+                  tr: "Ardından yüzlerce uçak gemisi uçağı ve B-29 filonun üzerinden alçaktan geçiyor." }]] },
+  { s: "map", d: 10,
+    p: { region: "pacific", ink: "japan_1945_08",
+         title: { en: "SEPTEMBER 1945 · THE EMPIRE SURRENDERS", tr: "EYLÜL 1945 · İMPARATORLUK TESLİM OLUYOR" },
+         labels: ["tokyo", "nanjing", "singapore", "hong_kong", "manila", "seoul"],
+         seas: true },
+    sub: [[.05, { en: "Across Asia and the Pacific, Japanese garrisons lay down their arms.",
+                  tr: "Asya’da ve Pasifik’te Japon garnizonları silah bırakıyor." }],
+          [.52, { en: "Ceremonies follow at Nanjing on 9 September, Singapore on the 12th, Hong Kong on the 16th.",
+                  tr: "Törenler Nankin’de 9 Eylül’de, Singapur’da 12’sinde, Hong Kong’da 16’sında yapılıyor." }]] },
+  { s: "memorial", d: 12, p: { candles: 20, stone: true, wreath: true,
+      inscription: { en: "1 SEPTEMBER 1939 – 2 SEPTEMBER 1945", tr: "1 EYLÜL 1939 – 2 EYLÜL 1945" } },
+    sub: [[.04, { en: "The war has lasted six years and a day.",
+                  tr: "Savaş altı yıl ve bir gün sürdü." }],
+          [.34, { en: "Some 70–85 million people are dead, most of them civilians.",
+                  tr: "70–85 milyon insan öldü; çoğu sivildi." }],
+          [.66, { en: "Among them, about six million Jews murdered in the Holocaust.",
+                  tr: "Aralarında Holokost’ta öldürülen altı milyon kadar Yahudi var." }]] },
+  { s: "city", d: 10, p: { skyMode: "dawn", lights: 1, rubble: true },
+    sub: [[.05, { en: "The Soviet Union has lost 24–27 million people; China, 15–20 million.",
+                  tr: "Sovyetler Birliği 24–27 milyon, Çin 15–20 milyon insanını yitirdi." }],
+          [.52, { en: "In the ruins, the survivors begin to rebuild — and to remember.",
+                  tr: "Yıkıntıların arasında hayatta kalanlar yeniden kurmaya ve hatırlamaya başlıyor." }]] }
 ] };
 
 })(window.WW2FILMS);

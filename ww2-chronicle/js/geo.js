@@ -2430,7 +2430,7 @@
     rzhev: { ll: [34.33, 56.26], en: "Rzhev", tr: "Rjev", kind: "town" },
     tula: { ll: [37.62, 54.19], en: "Tula", tr: "Tula", kind: "city" },
     kalinin: { ll: [35.91, 56.86], en: "Kalinin", tr: "Kalinin", kind: "city" },
-    orel: { ll: [36.07, 52.97], en: "Orel", tr: "Oryol", kind: "city" },
+    orel: { ll: [36.07, 52.97], en: "Orel", tr: "Orel", kind: "city" },
     kursk: { ll: [36.19, 51.73], en: "Kursk", tr: "Kursk", kind: "city" },
     belgorod: { ll: [36.59, 50.6], en: "Belgorod", tr: "Belgorod", kind: "city" },
     voronezh: { ll: [39.18, 51.67], en: "Voronezh", tr: "Voronej", kind: "city" },

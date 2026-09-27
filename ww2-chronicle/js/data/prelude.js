@@ -1,273 +1,202 @@
-/* WW2 Chronicle — Prelude: from Versailles to the eve of war (1919 – August 1939).
-   Owner: AGENT-DATA-A. Schema: SPEC.md › Prelude. ES5, IIFE, no dependencies.
-   Contested figures are given as scholarly ranges; quotations are attested wording only. */
+/* The road to war, 1919 – August 1939 (W.prelude). */
 (function () {
   var W = window.WW2 = window.WW2 || {};
-
-  W.prelude = [
-    {
-      d: "28 June 1919", dTr: "28 Haziran 1919",
-      tags: ["dip", "west"],
-      h: {
-        en: "The Treaty of Versailles: a peace that bred resentment",
-        tr: "Versay Antlaşması: Kin tohumları eken barış"
-      },
-      x: {
-        en: "In the Hall of Mirrors, five years to the day after the Sarajevo assassination, Germany signed a peace it had not been allowed to negotiate. It lost about 13 percent of its European territory, some 10 percent of its population and all its colonies; its army was capped at 100,000 men with no tanks, submarines or air force, the Rhineland was demilitarised, and Article 231 laid responsibility for the war on Germany and its allies. Reparations, fixed in 1921 at 132 billion gold marks, became a national grievance, and the “war-guilt lie” a rallying cry for every nationalist agitator. Without the United States, whose Senate refused to ratify the treaty, the new League of Nations was weak from birth.",
-        tr: "Saraybosna suikastından tam beş yıl sonra, Aynalı Salon’da Almanya kendisine müzakere hakkı bile tanınmamış bir barışı imzaladı. Avrupa’daki topraklarının yaklaşık yüzde 13’ünü, nüfusunun yüzde 10 kadarını ve bütün sömürgelerini yitirdi; ordusu tanksız, denizaltısız ve hava kuvvetsiz 100.000 kişiyle sınırlandı, Ren bölgesi askerden arındırıldı, 231. madde de savaşın sorumluluğunu Almanya ve müttefiklerine yükledi. 1921’de 132 milyar altın mark olarak belirlenen tazminat ulusal bir yaraya, “savaş suçu yalanı” ise bütün milliyetçi kışkırtıcıların sloganına dönüştü. Senatosu antlaşmayı onaylamayan ABD’nin dışarıda kaldığı Milletler Cemiyeti daha doğarken güçsüzdü."
-      }
+  var P = [];
+  P.push({
+    d: "28 June 1919", dTr: "28 Haziran 1919",
+    h: { en: "The Treaty of Versailles", tr: "Versay Antlaşması" },
+    x: {
+      en: "Five years to the day after the assassination in Sarajevo, German delegates signed the peace treaty in the Hall of Mirrors at Versailles. Germany lost about 13% of its European territory and some 10% of its people, all its colonies, and the right to an army of more than 100,000 men; Article 231 laid the blame for the war on Germany and its allies, and reparations were later fixed at 132 billion gold marks. Most Germans called it a Diktat, a dictated peace, and nationalist politicians lived off that resentment for twenty years. The treaty also created the League of Nations, but the United States Senate never ratified it and America stayed outside.",
+      tr: "Saraybosna suikastının tam beşinci yıl dönümünde Alman delegeler barış antlaşmasını Versay Sarayı’nın Aynalı Salonu’nda imzaladı. Almanya Avrupa’daki topraklarının yaklaşık %13’ünü, nüfusunun %10 kadarını ve bütün sömürgelerini kaybetti; 100.000 kişiden büyük bir ordu kurması yasaklandı. 231. madde savaşın sorumluluğunu Almanya ile müttefiklerine yüklüyordu; savaş tazminatı 1921’de 132 milyar altın marka bağlandı. Almanların çoğu bu barışa “Diktat”, yani dayatılmış barış dedi ve milliyetçi politikacılar yirmi yıl boyunca bu öfkeden beslendi. Antlaşma Milletler Cemiyeti’ni de kurdu, ama ABD Senatosu onu onaylamadı ve Amerika Cemiyet’in dışında kaldı."
     },
-    {
-      d: "28 October 1922", dTr: "28 Ekim 1922",
-      tags: ["dip", "med"],
-      h: {
-        en: "The March on Rome: Mussolini takes power",
-        tr: "Roma Yürüyüşü: Mussolini iktidarda"
-      },
-      x: {
-        en: "As columns of Fascist Blackshirts converged on Rome, King Victor Emmanuel III refused to sign the martial-law decree that the army could easily have enforced. On 29 October he invited Benito Mussolini to form a government; the Duce arrived from Milan by sleeping car the next morning, and the “march” became a victory parade. Within four years Italy was a one-party dictatorship, and Fascism — its uniforms, rallies and open cult of violence — became a model studied closely by a young agitator in Munich.",
-        tr: "Faşist Kara Gömlekli kollar Roma’ya doğru akarken Kral III. Vittorio Emanuele, ordunun kolayca uygulayabileceği sıkıyönetim kararnamesini imzalamayı reddetti. 29 Ekim’de hükümeti kurma görevini Benito Mussolini’ye verdi; Duçe ertesi sabah Milano’dan yataklı vagonla geldi ve “yürüyüş” bir zafer geçidine dönüştü. Dört yıl içinde İtalya tek parti diktatörlüğü olmuştu; üniformaları, mitingleri ve açıkça yücelttiği şiddetle faşizm, Münih’teki genç bir kışkırtıcının dikkatle incelediği bir örneğe dönüştü."
-      }
+    tags: ["dip"]
+  }, {
+    d: "10 August 1920", dTr: "10 Ağustos 1920",
+    h: { en: "Sèvres, and the answer of the War of Independence", tr: "Sevr ve Kurtuluş Savaşı’nın cevabı" },
+    x: {
+      en: "The Ottoman Empire had signed the Armistice of Mudros on 30 October 1918, and Istanbul lay under Allied occupation. The Treaty of Sèvres, signed by the Sultan’s government on 10 August 1920, would have left the Turks only a small state in central and northern Anatolia, with the Straits under international control, a Greek-run zone around İzmir, an Armenian state and Kurdish autonomy in the east. It was never ratified. The national movement that Mustafa Kemal had led since landing at Samsun on 19 May 1919, and the Grand National Assembly opened in Ankara on 23 April 1920, answered it on the battlefield, from İnönü and Sakarya in 1921 to the Great Offensive of 26 August 1922, which reached İzmir on 9 September; the Armistice of Mudanya followed on 11 October.",
+      tr: "Osmanlı Devleti 30 Ekim 1918’de Mondros Mütarekesi’ni imzalamış, İstanbul İtilaf devletlerinin işgaline girmişti. Padişah hükümetinin 10 Ağustos 1920’de imzaladığı Sevr Antlaşması, Türklere Orta ve Kuzey Anadolu’da küçük bir devlet bırakıyordu; Boğazlar uluslararası denetime, İzmir çevresi Yunan yönetimine geçecek, doğuda bir Ermeni devleti ve Kürt özerkliği kurulacaktı. Antlaşma hiçbir zaman onaylanmadı. Mustafa Kemal’in 19 Mayıs 1919’da Samsun’a çıkmasıyla başlayan millî hareket ve 23 Nisan 1920’de Ankara’da açılan Büyük Millet Meclisi, Sevr’e cephede cevap verdi. 1921’deki İnönü ve Sakarya zaferlerinin ardından 26 Ağustos 1922’de başlayan Büyük Taarruz 9 Eylül’de İzmir’e ulaştı; 11 Ekim’de Mudanya Mütarekesi imzalandı."
     },
-    {
-      d: "24 July 1923", dTr: "24 Temmuz 1923",
-      tags: ["tr", "dip"],
-      h: {
-        en: "From Sèvres to Lausanne: the birth of the Republic of Türkiye",
-        tr: "Sevr’den Lozan’a: Türkiye Cumhuriyeti’nin doğuşu"
-      },
-      x: {
-        en: "The Treaty of Sèvres (10 August 1920) would have carved Anatolia into foreign zones, but it never came into force: the national resistance led by Mustafa Kemal drove out the invading Greek army in the Great Offensive of August–September 1922. The Treaty of Lausanne, signed on 24 July 1923, recognised the new Türkiye’s borders and abolished the capitulations, while a separate convention imposed a compulsory exchange of some 1.2 million Orthodox Christians and about 400,000 Muslims. The Republic was proclaimed on 29 October 1923 with Ankara as its capital — the only power defeated in 1918 to overturn its peace terms, by arms and at the conference table. The demilitarised Straits, Mosul and Hatay remained unfinished business that would shape Turkish policy on the eve of the next war.",
-        tr: "10 Ağustos 1920’de imzalanan Sevr Antlaşması Anadolu’yu yabancı nüfuz bölgelerine bölecekti; ama hiçbir zaman yürürlüğe girmedi: Mustafa Kemal önderliğindeki Millî Mücadele, Ağustos–Eylül 1922’deki Büyük Taarruz’la işgalci Yunan ordusunu Anadolu’dan attı. 24 Temmuz 1923’te imzalanan Lozan Antlaşması yeni Türkiye’nin sınırlarını tanıdı ve kapitülasyonları kaldırdı; ayrı bir sözleşmeyle de yaklaşık 1,2 milyon Ortodoks Hristiyan ile 400.000 kadar Müslümanı kapsayan zorunlu nüfus mübadelesi kararlaştırıldı. 29 Ekim 1923’te başkenti Ankara olan Cumhuriyet ilan edildi: 1918’in yenik devletleri arasında barış şartlarını hem silahla hem masada değiştirebilen tek ülke Türkiye oldu. Askerden arındırılmış Boğazlar, Musul ve Hatay ise çözülmeyi bekleyen dosyalar olarak kaldı ve yeni savaşın arifesinde Türk dış politikasını belirledi."
-      }
+    tags: ["tr", "dip"]
+  }, {
+    d: "28 October 1922", dTr: "28 Ekim 1922",
+    h: { en: "The March on Rome", tr: "Roma Yürüyüşü" },
+    x: {
+      en: "Benito Mussolini’s Fascist squads, the Blackshirts, had spent two years beating and burning their way through Italy’s socialist towns and trade-union halls. When tens of thousands of them converged on Rome, King Victor Emmanuel III refused to let the army stop them and on 30 October named Mussolini prime minister. After Fascists murdered the socialist deputy Giacomo Matteotti in 1924, Mussolini turned his government into an open dictatorship from January 1925. Fascism became the model of a new kind of state, and a young agitator in Munich was watching closely.",
+      tr: "Benito Mussolini’nin Kara Gömlekliler adı verilen faşist çeteleri iki yıldır İtalya’nın sosyalist kasabalarında ve sendika binalarında insanları dövüyor, binaları ateşe veriyordu. On binlercesi Roma’ya doğru yürüyünce Kral III. Vittorio Emanuele orduya onları durdurma izni vermedi ve 30 Ekim’de Mussolini’yi başbakan atadı. Faşistlerin 1924’te sosyalist milletvekili Giacomo Matteotti’yi öldürmesinin ardından Mussolini, Ocak 1925’ten itibaren hükümetini açık bir diktatörlüğe dönüştürdü. Faşizm yeni bir devlet türünün örneği oldu; Münih’teki genç bir kışkırtıcı da olanları dikkatle izliyordu."
     },
-    {
-      d: "November 1923", dTr: "Kasım 1923",
-      tags: ["home", "dip"],
-      h: {
-        en: "Hyperinflation: the German mark dies",
-        tr: "Hiperenflasyon: Alman markı ölüyor"
-      },
-      x: {
-        en: "When Germany fell behind with reparations, French and Belgian troops occupied the Ruhr on 11 January 1923; Berlin financed passive resistance by printing money, and the mark collapsed. By November one US dollar cost about 4.2 trillion marks, prices rose by the hour, and many workers were paid daily or even twice a day so they could shop before their wages lost their value. A new currency, the Rentenmark, halted the spiral from 15 November, but the savings of the middle classes had been wiped out — a trauma that left millions distrustful of the Republic and of democracy itself.",
-        tr: "Almanya tazminat ödemelerini aksatınca Fransız ve Belçika birlikleri 11 Ocak 1923’te Ruhr bölgesini işgal etti; Berlin pasif direnişi para basarak finanse etti ve mark çöktü. Kasım’a gelindiğinde bir ABD doları yaklaşık 4,2 trilyon mark ediyordu; fiyatlar saatten saate yükseliyor, pek çok işçi ücreti erimeden alışveriş yapabilsin diye her gün, hatta günde iki kez ödeme alıyordu. 15 Kasım’dan itibaren yeni para birimi Rentenmark sarmalı durdurdu; ama orta sınıfın birikimleri silinip gitmişti. Bu travma milyonlarca insanı Cumhuriyet’e, hatta demokrasinin kendisine karşı güvensiz bıraktı."
-      }
+    tags: ["dip"]
+  }, {
+    d: "24 July 1923", dTr: "24 Temmuz 1923",
+    h: { en: "Lausanne, and the Republic", tr: "Lozan ve Cumhuriyet" },
+    x: {
+      en: "At Lausanne, İsmet Pasha (later İnönü) won what Sèvres had denied. The treaty recognised an independent Turkish state within roughly its present borders and abolished the capitulations, the old legal and economic privileges of foreigners. The Straits stayed demilitarised under an international commission, a limit Türkiye would lift at Montreux in 1936; Mosul was left to later talks, and a convention of 30 January 1923 had already imposed a compulsory exchange of populations, about 1.2 million Orthodox Christians, most of whom had already fled Anatolia, for some 400,000 Muslims from Greece. On 29 October 1923 the Grand National Assembly proclaimed the Republic, with Mustafa Kemal as president and Ankara as capital; Lausanne was the one post-war settlement that the defeated side negotiated as an equal, and it still stood when the next war came.",
+      tr: "İsmet Paşa (sonraki adıyla İnönü) Lozan’da Sevr’in esirgediğini kazandı. Antlaşma, bugünkü sınırlarına yakın bağımsız bir Türk devletini tanıdı ve yabancılara tanınmış eski hukuki ve ekonomik ayrıcalıkları, yani kapitülasyonları kaldırdı. Boğazlar uluslararası bir komisyonun gözetiminde askersiz kaldı; Türkiye bu kısıtlamayı 1936’da Montrö’de kaldıracaktı. Musul sonraki görüşmelere bırakıldı. 30 Ocak 1923 tarihli bir sözleşme ise zorunlu nüfus mübadelesini karara bağlamıştı; çoğu Anadolu’yu zaten terk etmiş yaklaşık 1,2 milyon Ortodoks Hristiyan ile Yunanistan’daki 400.000 kadar Müslüman yer değiştirdi. 29 Ekim 1923’te Büyük Millet Meclisi Cumhuriyeti ilan etti; Mustafa Kemal cumhurbaşkanı, Ankara başkent oldu. Lozan, savaş sonrası antlaşmalar içinde yenilen tarafın eşit muhatap olarak müzakere ettiği tek antlaşmaydı ve yeni savaş geldiğinde hâlâ ayaktaydı."
     },
-    {
-      d: "8–9 November 1923", dTr: "8–9 Kasım 1923",
-      tags: ["dip"],
-      h: {
-        en: "The Beer Hall Putsch",
-        tr: "Birahane Darbesi"
-      },
-      x: {
-        en: "In Munich’s Bürgerbräukeller, Adolf Hitler, leader of the small National Socialist party, fired a pistol into the ceiling and proclaimed a “national revolution”, with the wartime commander General Ludendorff at his side. The next day some 2,000 marchers were stopped by Bavarian police at the Feldherrnhalle; four policemen and sixteen putschists died in the shooting. Tried for treason, Hitler turned the courtroom into a stage and received a mild five-year sentence, of which he served barely nine months — time he used to dictate Mein Kampf, where his racial hatred and his dream of “living space” in the East were set down in plain words.",
-        tr: "Münih’teki Bürgerbräukeller birahanesinde, küçük Nasyonal Sosyalist partinin lideri Adolf Hitler tavana ateş ederek bir “ulusal devrim” ilan etti; yanında Birinci Dünya Savaşı’nın ünlü komutanı General Ludendorff vardı. Ertesi gün 2.000 kadar kişilik yürüyüş kolu Feldherrnhalle önünde Bavyera polisi tarafından durduruldu; çatışmada dört polis ve on altı darbeci öldü. Vatana ihanetten yargılanan Hitler mahkeme salonunu bir sahneye çevirdi ve beş yıllık hafif bir ceza aldı, bunun da ancak dokuz ayını yattı. Bu süreyi, ırkçı nefretini ve Doğu’da “yaşam alanı” hayalini açık açık yazdığı Kavgam’ı (Mein Kampf) dikte ettirerek geçirdi."
-      }
+    tags: ["tr", "dip"]
+  }, {
+    d: "8–9 November 1923", dTr: "8–9 Kasım 1923",
+    h: { en: "Hyperinflation and the Beer Hall Putsch", tr: "Hiperenflasyon ve Birahane Darbesi" },
+    x: {
+      en: "When Germany fell behind with reparations, French and Belgian troops occupied the Ruhr in January 1923; the government paid the striking workers by printing money, and the mark collapsed. By November one US dollar cost 4.2 trillion marks, and a lifetime of middle-class savings would not buy a loaf of bread. On the evening of 8 November Adolf Hitler, leader of the small National Socialist party, burst into a Munich beer hall and proclaimed a national revolution; the next day police fire at the Feldherrnhalle broke up his march, and sixteen putschists and four policemen died. Sentenced to five years but freed after about nine months, Hitler wrote Mein Kampf in prison and resolved to take power through elections instead.",
+      tr: "Almanya savaş tazminatı ödemelerini aksatınca Fransız ve Belçika birlikleri Ocak 1923’te Ruhr bölgesini işgal etti; hükümet grevdeki işçilerin ücretlerini para basarak ödedi ve mark çöktü. Kasım ayında bir ABD doları 4,2 trilyon mark ediyordu; orta sınıfın ömür boyu biriktirdiği para bir somun ekmeğe yetmez olmuştu. 8 Kasım akşamı küçük Nasyonal Sosyalist partinin lideri Adolf Hitler Münih’te bir birahaneyi basarak millî devrim ilan etti. Ertesi gün Feldherrnhalle önünde polisin açtığı ateş yürüyüşü dağıttı; on altı darbeci ve dört polis öldü. Beş yıl hapis cezası alan ama dokuz ay kadar sonra salıverilen Hitler, hapiste Kavgam’ı (Mein Kampf) yazdı ve iktidara bundan böyle seçimler yoluyla yürümeye karar verdi."
     },
-    {
-      d: "24–29 October 1929", dTr: "24–29 Ekim 1929",
-      tags: ["home", "dip"],
-      h: {
-        en: "The Wall Street Crash and the Great Depression",
-        tr: "Wall Street Çöküşü ve Büyük Buhran"
-      },
-      x: {
-        en: "Panic selling on “Black Thursday” (24 October) and “Black Tuesday” (29 October) ended the boom of the 1920s and set off a worldwide depression, as the American loans that had kept Germany afloat were called home. World trade shrank by roughly two-thirds in value between 1929 and 1933; at the worst point about a quarter of American workers and some six million Germans were out of work. Despair fed the extremes: the Nazi vote rose from 2.6 percent in 1928 to 18.3 percent in 1930 and 37.3 percent in July 1932, while governments everywhere retreated behind tariff walls.",
-        tr: "24 Ekim’deki “Kara Perşembe” ve 29 Ekim’deki “Kara Salı” panik satışları 1920’lerin coşkulu büyümesine son verdi; Almanya’yı ayakta tutan Amerikan kredileri geri çağrılınca buhran bütün dünyaya yayıldı. Dünya ticaretinin değeri 1929–1933 arasında aşağı yukarı üçte iki oranında küçüldü; en kötü dönemde Amerikalı işçilerin dörtte biri, Almanya’da ise altı milyon kadar insan işsizdi. Çaresizlik aşırı uçları besledi: Nazilerin oyu 1928’deki yüzde 2,6’dan 1930’da yüzde 18,3’e, Temmuz 1932’de yüzde 37,3’e fırladı; hükümetler her yerde gümrük duvarlarının arkasına çekildi."
-      }
+    tags: ["home", "dip"]
+  }, {
+    d: "24–29 October 1929", dTr: "24–29 Ekim 1929",
+    h: { en: "The Wall Street Crash and the Great Depression", tr: "Wall Street Çöküşü ve Büyük Buhran" },
+    x: {
+      en: "The New York stock market broke on “Black Thursday”, 24 October 1929, and collapsed on 29 October. American banks called in the short-term loans that had kept Germany afloat, world trade shrank by about two-thirds in value by 1933, and unemployment reached a quarter of the workforce in the United States and some six million registered jobless in Germany by early 1932. Democracies looked helpless. Hitler’s party, which had won 2.6% of the vote in 1928, took 18.3% in September 1930 and 37.3% in July 1932, becoming the largest party in the Reichstag; in Japan, too, the slump discredited party government and strengthened the army’s case for an empire on the Asian mainland.",
+      tr: "New York borsası 24 Ekim 1929’daki “Kara Perşembe”de sarsıldı, 29 Ekim’de çöktü. Amerikan bankaları Almanya’yı ayakta tutan kısa vadeli kredileri geri çağırdı; dünya ticaretinin değeri 1933’e kadar yaklaşık üçte iki oranında eridi. İşsizlik ABD’de iş gücünün dörtte birine, Almanya’da 1932 başında altı milyon kayıtlı işsize ulaştı. Demokrasiler çaresiz görünüyordu. 1928’de oyların %2,6’sını alan Hitler’in partisi Eylül 1930’da %18,3’e, Temmuz 1932’de %37,3’e yükselerek Reichstag’ın en büyük partisi oldu; Japonya’da da bunalım partili hükümetleri itibarsızlaştırdı ve ordunun Asya anakarasında imparatorluk kurma tezini güçlendirdi."
     },
-    {
-      d: "18 September 1931", dTr: "18 Eylül 1931",
-      tags: ["asia", "dip"],
-      h: {
-        en: "The Mukden Incident: Japan seizes Manchuria",
-        tr: "Mukden Olayı: Japonya Mançurya’yı ele geçiriyor"
-      },
-      x: {
-        en: "Officers of Japan’s Kwantung Army set off a small explosion on the South Manchuria Railway near Mukden (Shenyang), blamed Chinese saboteurs and, without authority from Tokyo, overran the whole of Manchuria within months. In March 1932 they created the puppet state of Manchukuo, headed by Puyi, the last Qing emperor. When the League of Nations adopted the Lytton Report, which refused to recognise the new state, Japan walked out of the League in 1933 — the first great proof that aggression would go unpunished.",
-        tr: "Japonya’nın Kwantung Ordusu’ndaki subaylar Mukden (Şenyang) yakınlarında Güney Mançurya Demiryolu üzerinde küçük bir patlama düzenleyip suçu Çinli sabotajcılara attılar ve Tokyo’dan izin almadan birkaç ay içinde bütün Mançurya’yı işgal ettiler. Mart 1932’de son Çing imparatoru Puyi’nin başına getirildiği kukla devlet Mançukuo’yu kurdular. Milletler Cemiyeti bu devleti tanımayı reddeden Lytton Raporu’nu kabul edince Japonya 1933’te Cemiyet’i terk etti: saldırganlığın cezasız kalacağının ilk büyük kanıtıydı bu."
-      }
+    tags: ["home", "dip"]
+  });
+  P.push({
+    d: "18 September 1931", dTr: "18 Eylül 1931",
+    h: { en: "The Mukden Incident, and Japan seizes Manchuria", tr: "Mukden Olayı ve Japonya’nın Mançurya’yı ele geçirmesi" },
+    x: {
+      en: "On the night of 18 September 1931 officers of Japan’s Kwantung Army set off a small bomb on the Japanese-owned South Manchuria Railway near Mukden (today Shenyang), blamed Chinese soldiers and, without orders from Tokyo, began the conquest of Manchuria. In March 1932 they set up the puppet state of Manchukuo, with the last Qing emperor, Puyi, as its figurehead. The League of Nations sent the Lytton Commission, whose report condemned the invasion; when the League adopted it in February 1933, the Japanese delegation walked out, and on 27 March Japan announced its withdrawal. It was the first great test of collective security, and the League failed it.",
+      tr: "18 Eylül 1931 gecesi Japonya’nın Kwantung Ordusu subayları, Mukden (bugünkü Shenyang) yakınlarında Japonlara ait Güney Mançurya Demiryolu’nda küçük bir bomba patlattı, suçu Çinli askerlere yükledi ve Tokyo’dan emir almadan Mançurya’nın fethine girişti. Mart 1932’de son Qing imparatoru Puyi’yi göstermelik olarak başa geçirip kukla Mançukuo devletini kurdular. Milletler Cemiyeti’nin gönderdiği Lytton Komisyonu raporunda işgali kınadı; Cemiyet raporu Şubat 1933’te kabul edince Japon heyeti salonu terk etti ve Japonya 27 Mart’ta Cemiyet’ten çekildiğini duyurdu. Bu, ortak güvenlik sisteminin ilk büyük sınavıydı ve Cemiyet bu sınavı kaybetti."
     },
-    {
-      d: "30 January 1933", dTr: "30 Ocak 1933",
-      tags: ["dip", "hol"],
-      h: {
-        en: "Hitler becomes Chancellor — and dismantles democracy",
-        tr: "Hitler şansölye oluyor ve demokrasiyi tasfiye ediyor"
-      },
-      x: {
-        en: "Conservative power-brokers persuaded President Hindenburg to appoint Hitler Chancellor, believing they could tame him; within months he had destroyed the Weimar Republic. The Reichstag fire of 27 February was used to suspend civil liberties, the first concentration camp opened at Dachau on 22 March, and the Enabling Act of 23 March let Hitler rule by decree; by July the Nazi party was the only legal one. Persecution of Germany’s roughly 500,000 Jews began at once, with a nationwide boycott of Jewish shops on 1 April and a law of 7 April that drove Jews out of the civil service. When Hindenburg died in August 1934, Hitler made himself “Führer”, and the army swore an oath of loyalty to him personally.",
-        tr: "Hitler’i dizginleyebileceklerine inanan muhafazakâr güç odakları, Cumhurbaşkanı Hindenburg’u onu şansölye atamaya ikna etti; Hitler birkaç ay içinde Weimar Cumhuriyeti’ni yıktı. 27 Şubat’taki Reichstag yangını temel hakları askıya almak için bahane edildi, 22 Mart’ta Dachau’da ilk toplama kampı açıldı, 23 Mart’taki Yetki Yasası Hitler’e kararnameyle yönetme gücü verdi; Temmuz’a gelindiğinde Nazi partisi tek yasal partiydi. Almanya’daki yaklaşık 500.000 Yahudiye yönelik zulüm hemen başladı: 1 Nisan’da Yahudi dükkânlarına ülke çapında boykot uygulandı, 7 Nisan tarihli bir yasa Yahudileri devlet memurluğundan attı. Ağustos 1934’te Hindenburg ölünce Hitler kendini “Führer” ilan etti ve ordu doğrudan onun şahsına bağlılık yemini etti."
-      }
+    tags: ["asia", "dip"]
+  }, {
+    d: "30 January 1933", dTr: "30 Ocak 1933",
+    h: { en: "Hitler becomes chancellor, and builds a dictatorship", tr: "Hitler şansölye oluyor ve diktatörlüğünü kuruyor" },
+    x: {
+      en: "President Paul von Hindenburg appointed Hitler chancellor on 30 January 1933, on the advice of conservatives who thought they could control him. After the Reichstag fire of 27 February an emergency decree suspended civil liberties; the first regular concentration camp opened at Dachau on 22 March, and on 23 March the Enabling Act, passed by 444 votes to 94 with only the Social Democrats voting against, let Hitler make laws without parliament. A nationwide boycott of Jewish shops on 1 April was followed on 7 April by a law that drove Jews and political opponents out of the civil service and the universities, and by July every party except the Nazis had been banned or had dissolved itself. After the murders of the “Night of the Long Knives” (30 June – 2 July 1934) and Hindenburg’s death on 2 August 1934, Hitler became head of state as Führer, and every soldier swore an oath of loyalty to him in person.",
+      tr: "Cumhurbaşkanı Paul von Hindenburg, onu kontrol edebileceklerini sanan muhafazakârların tavsiyesiyle 30 Ocak 1933’te Hitler’i şansölye atadı. 27 Şubat’taki Reichstag yangınından sonra çıkarılan olağanüstü kararname temel hakları askıya aldı; ilk düzenli toplama kampı 22 Mart’ta Dachau’da açıldı. 23 Mart’ta yalnızca Sosyal Demokratların karşı çıktığı Yetki Yasası 94’e karşı 444 oyla kabul edildi ve Hitler’e meclise danışmadan yasa çıkarma yetkisi verdi. 1 Nisan’da Yahudi dükkânlarına ülke çapında boykot uygulandı; 7 Nisan’da çıkan bir yasa Yahudileri ve siyasi muhalifleri devlet memurluğundan ve üniversitelerden uzaklaştırdı. Temmuza gelindiğinde Naziler dışındaki bütün partiler yasaklanmış ya da kendini feshetmişti. “Uzun Bıçaklar Gecesi” cinayetlerinin (30 Haziran – 2 Temmuz 1934) ve Hindenburg’un 2 Ağustos 1934’teki ölümünün ardından Hitler “Führer” olarak devlet başkanlığını da üstlendi; her asker doğrudan onun şahsına bağlılık yemini etti."
     },
-    {
-      d: "16 March 1935", dTr: "16 Mart 1935",
-      tags: ["dip", "sci"],
-      h: {
-        en: "Hitler tears up the military clauses of Versailles",
-        tr: "Hitler Versay’ın askerî hükümlerini yırtıp atıyor"
-      },
-      x: {
-        en: "After the Saar voted by about 90 percent to return to Germany in January, Hitler unveiled the Luftwaffe and on 16 March reintroduced conscription, announcing a peacetime army of 36 divisions — an open breach of Versailles. Britain, France and Italy protested at Stresa in April, yet in June Britain itself signed a naval agreement allowing Germany a fleet of 35 percent of the Royal Navy’s surface tonnage and 45 percent in submarines, with a right to parity. Military spending climbed steeply, and within a few years rearmament dominated the whole German economy.",
-        tr: "Ocak ayında Saar halkının yaklaşık yüzde 90’ı Almanya’ya dönme yönünde oy verdikten sonra Hitler, Luftwaffe’nin varlığını açıkladı ve 16 Mart’ta zorunlu askerliği geri getirerek 36 tümenlik bir barış ordusu kuracağını duyurdu: Versay’ın açık bir ihlaliydi bu. İngiltere, Fransa ve İtalya Nisan’da Stresa’da tepki gösterdi; ama Haziran’da İngiltere’nin kendisi, Almanya’ya Kraliyet Donanması’nın su üstü tonajının yüzde 35’i, denizaltılarda ise yüzde 45’i oranında bir donanma ve eşitliğe ulaşma hakkı tanıyan bir deniz anlaşması imzaladı. Askerî harcamalar hızla tırmandı ve birkaç yıl içinde silahlanma bütün Alman ekonomisine damgasını vurdu."
-      }
+    tags: ["dip", "hol", "home"]
+  }, {
+    d: "1 August 1933", dTr: "1 Ağustos 1933",
+    h: { en: "Türkiye’s university reform, and a haven for exiled scholars", tr: "Üniversite reformu ve sürgün bilim insanlarına açılan kapı" },
+    x: {
+      en: "A law of 31 May 1933 abolished Istanbul’s old Darülfünun, and on 1 August Istanbul University opened in its place. The timing met a German tragedy. The April civil-service law had thrown Jewish and dissenting professors out of their chairs, and in July, in Ankara, the exiled pathologist Philipp Schwartz, together with the Swiss educator Albert Malche and Education Minister Reşit Galip, agreed the hiring of about thirty of them in a single round of talks. The new university opened with 38 foreign and 27 Turkish professors, and over the following years roughly 150–190 émigré academics taught in Türkiye, among them the economists Wilhelm Röpke and Fritz Neumark, the jurist Ernst Hirsch, the surgeon Rudolf Nissen, the philologists Leo Spitzer and Erich Auerbach, the mathematician Richard von Mises and, in Ankara, the city planner Ernst Reuter. They trained a generation of Turkish scholars and wrote textbooks in Turkish; Türkiye gave them work and a refuge from persecution.",
+      tr: "31 Mayıs 1933 tarihli bir yasa İstanbul’daki eski Darülfünun’u kapattı ve 1 Ağustos’ta yerine İstanbul Üniversitesi açıldı. Zamanlama bir Alman trajedisiyle çakıştı. Nisanda çıkan memurluk yasası Yahudi ve muhalif profesörleri kürsülerinden atmıştı. Temmuzda Ankara’da sürgündeki patolog Philipp Schwartz, İsviçreli eğitimci Albert Malche ve Maarif Vekili Reşit Galip’le tek bir görüşme turunda bu hocalardan yaklaşık otuzunun işe alınması üzerinde anlaştı. Yeni üniversite 38 yabancı ve 27 Türk profesörle açıldı; sonraki yıllarda Türkiye’de yaklaşık 150–190 göçmen akademisyen ders verdi. Aralarında iktisatçılar Wilhelm Röpke ile Fritz Neumark, hukukçu Ernst Hirsch, cerrah Rudolf Nissen, filologlar Leo Spitzer ile Erich Auerbach, matematikçi Richard von Mises ve Ankara’da şehir plancısı Ernst Reuter vardı. Bu hocalar bir kuşak Türk bilim insanı yetiştirdi ve Türkçe ders kitapları yazdı; Türkiye de onlara iş ve zulümden uzak bir sığınak sağladı."
     },
-    {
-      d: "3 October 1935", dTr: "3 Ekim 1935",
-      tags: ["med", "dip"],
-      h: {
-        en: "Italy invades Ethiopia",
-        tr: "İtalya Habeşistan’ı işgal ediyor"
-      },
-      x: {
-        en: "Mussolini sent a huge army from Eritrea and Italian Somaliland into Ethiopia (Abyssinia), one of Africa’s last independent states and a member of the League of Nations. The League named Italy the aggressor, but its sanctions left out oil and the Suez Canal stayed open; in December the leaked Hoare–Laval plan showed that London and Paris were ready to hand Mussolini much of the country. Using mustard gas against soldiers and civilians alike, the Italians entered Addis Ababa on 5 May 1936. Emperor Haile Selassie’s appeal in Geneva that June went unheeded, and the League never recovered its credibility.",
-        tr: "Mussolini, Eritre ve İtalyan Somalisi’nden Afrika’nın bağımsız kalmış son devletlerinden biri ve Milletler Cemiyeti üyesi olan Habeşistan’a (Etiyopya) büyük bir ordu sürdü. Cemiyet İtalya’yı saldırgan ilan etti, ama yaptırımlar petrolü kapsamadı ve Süveyş Kanalı açık kaldı; Aralık’ta basına sızan Hoare–Laval planı, Londra ile Paris’in ülkenin büyük bölümünü Mussolini’ye vermeye hazır olduğunu ortaya koydu. Askerlere olduğu kadar sivillere karşı da hardal gazı kullanan İtalyanlar 5 Mayıs 1936’da Addis Ababa’ya girdi. İmparator Haile Selasiye’nin Haziran’da Cenevre’de yaptığı çağrı karşılıksız kaldı ve Cemiyet itibarını bir daha toparlayamadı."
-      }
+    tags: ["tr", "sci", "hol"]
+  }, {
+    d: "15 September 1935", dTr: "15 Eylül 1935",
+    h: { en: "The Nuremberg Laws", tr: "Nürnberg Yasaları" },
+    x: {
+      en: "At the Nazi party rally in Nuremberg, the Reichstag passed two laws that stripped Germany’s Jews of full citizenship and banned marriage and sexual relations between Jews and people of “German or kindred blood”. A decree in November defined who counted as a Jew by the religion of a person’s grandparents, not by his or her own faith, so that even converts to Christianity were caught. Germany’s Jews, fewer than one person in a hundred, became second-class subjects in their own country. The laws turned years of street harassment into a legal system of exclusion, and they later served as the model for anti-Jewish laws in countries allied to Germany or occupied by it.",
+      tr: "Nazi partisinin Nürnberg kongresi sırasında toplanan Reichstag, Almanya’daki Yahudileri tam vatandaşlıktan çıkaran ve onlarla “Alman ya da soydaş kanından” kişiler arasında evliliği ve cinsel ilişkiyi yasaklayan iki yasa çıkardı. Kasımdaki bir kararname kimin Yahudi sayılacağını kişinin kendi inancına göre değil, büyükanne ve büyükbabalarının dinine göre belirledi; böylece Hristiyanlığa geçmiş olanlar bile bu tanımın içine düştü. Nüfusun yüzde birinden azını oluşturan Almanya Yahudileri kendi ülkelerinde ikinci sınıf tebaaya dönüştü. Yasalar, yıllardır sokakta süren tacizi hukuki bir dışlama sistemine çevirdi ve daha sonra Almanya’nın müttefiki olan ya da işgaline uğrayan ülkelerde çıkarılan Yahudi karşıtı yasalara örnek oldu."
     },
-    {
-      d: "7 March 1936", dTr: "7 Mart 1936",
-      tags: ["west", "dip"],
-      h: {
-        en: "German troops march into the Rhineland",
-        tr: "Alman birlikleri Ren bölgesine giriyor"
-      },
-      x: {
-        en: "Using the new Franco-Soviet pact as a pretext, Hitler sent troops into the demilitarised Rhineland; only a few battalions crossed to the west bank of the river, and their commanders were ready to fall back if the French army moved. France, in the middle of an election campaign and convinced it faced a far larger force, would not act without Britain — and in Britain Lord Lothian remarked that the Germans were “only going into their own back garden”. Hitler later admitted that these were among the most nerve-racking hours of his life; the gamble’s success convinced him the Western democracies would not fight, and Belgium soon retreated into neutrality.",
-        tr: "Hitler, yeni Fransız-Sovyet paktını bahane ederek askerden arındırılmış Ren bölgesine asker gönderdi; ırmağın batı yakasına yalnızca birkaç tabur geçti ve komutanları Fransız ordusu harekete geçerse geri çekilmeye hazırdı. Seçim kampanyasının ortasındaki ve çok daha büyük bir kuvvetle karşı karşıya olduğuna inanan Fransa İngiltere olmadan kılını kıpırdatmadı; İngiltere’de ise Lord Lothian’ın deyişiyle Almanlar “yalnızca kendi arka bahçelerine” giriyordu. Hitler sonradan bu saatlerin hayatının en gergin anları arasında olduğunu itiraf edecekti; kumarın tutması onu Batı demokrasilerinin savaşmayacağına inandırdı, Belçika da kısa süre sonra tarafsızlığa çekildi."
-      }
+    tags: ["hol"]
+  }, {
+    d: "3 October 1935", dTr: "3 Ekim 1935",
+    h: { en: "Mussolini invades Ethiopia", tr: "Mussolini Etiyopya’yı işgal ediyor" },
+    x: {
+      en: "Italy attacked Ethiopia, one of Africa’s last independent states and a member of the League of Nations, from its colonies in Eritrea and Somalia. The League named Italy the aggressor and imposed sanctions but left out oil, while the British and French foreign ministers even drafted the secret Hoare–Laval plan to hand Mussolini much of the country. Italian forces used aircraft and poison gas against soldiers and civilians alike, and took Addis Ababa on 5 May 1936. On 30 June Emperor Haile Selassie appealed to the League in person in Geneva, asking what answer he should take back to his people; the League was finished as a guardian of peace, and Mussolini drew closer to Hitler.",
+      tr: "İtalya, Afrika’nın bağımsız kalmış son devletlerinden biri olan ve Milletler Cemiyeti üyesi bulunan Etiyopya’ya Eritre ve Somali’deki sömürgelerinden saldırdı. Cemiyet İtalya’yı saldırgan ilan edip yaptırım uyguladı ama petrolü kapsam dışında bıraktı; İngiliz ve Fransız dışişleri bakanları ise ülkenin büyük bölümünü Mussolini’ye bırakacak gizli Hoare–Laval planını bile hazırladı. İtalyan kuvvetleri askerlere ve sivillere karşı uçaklar ve zehirli gaz kullandı, 5 Mayıs 1936’da Addis Ababa’ya girdi. İmparator Haile Selasiye 30 Haziran’da Cenevre’de Cemiyet’e bizzat seslenerek halkına hangi cevabı götüreceğini sordu. Cemiyet barışın koruyucusu olarak tükenmişti; Mussolini ise Hitler’e yaklaştı."
     },
-    {
-      d: "17–18 July 1936", dTr: "17–18 Temmuz 1936",
-      tags: ["med", "dip"],
-      h: {
-        en: "Civil war in Spain",
-        tr: "İspanya’da iç savaş"
-      },
-      x: {
-        en: "A military uprising against the elected Popular Front government, soon led by General Francisco Franco, split Spain in two. German Ju 52 transports flew Franco’s Army of Africa across the Strait of Gibraltar; Germany and Italy went on to send aircraft, tanks and men — the Condor Legion and some 70,000–80,000 Italians — while the Soviet Union armed the Republic and some 35,000 foreign volunteers fought in the International Brigades. Britain and France clung to a policy of “non-intervention” that only the dictators ignored. By the time Franco declared victory on 1 April 1939, the war had cost an estimated 350,000–500,000 lives, including well over 100,000 victims of political killings and executions on both sides, and it had given the Axis a testing ground for new weapons and tactics.",
-        tr: "Seçimle iş başına gelen Halk Cephesi hükümetine karşı başlayan ve kısa sürede General Francisco Franco’nun önderliğine geçen askerî ayaklanma İspanya’yı ikiye böldü. Alman Ju 52 nakliye uçakları Franco’nun Afrika Ordusu’nu Cebelitarık Boğazı’nın öte yakasına taşıdı; ardından Almanya ve İtalya uçak, tank ve asker yolladı (Kondor Lejyonu ve 70.000–80.000 kadar İtalyan), Sovyetler Birliği ise Cumhuriyet’i silahlandırdı; 35.000 kadar yabancı gönüllü de Enternasyonal Tugaylar’da savaştı. İngiltere ile Fransa, yalnızca diktatörlerin hiçe saydığı bir “karışmazlık” politikasına sarıldı. Franco 1 Nisan 1939’da zafer ilan ettiğinde savaş tahminen 350.000 ile 500.000 arasında insanın canına mal olmuştu —bunların 100.000’i epey aşan bölümü iki tarafın da gerçekleştirdiği siyasi cinayet ve infazların kurbanıydı— ve Mihver için yeni silah ve taktiklerin denendiği bir sahaya dönüşmüştü."
-      }
+    tags: ["med", "dip"]
+  }, {
+    d: "7 March 1936", dTr: "7 Mart 1936",
+    h: { en: "German troops march into the Rhineland", tr: "Alman askerleri Ren bölgesine giriyor" },
+    x: {
+      en: "The Treaty of Versailles and the Locarno treaties of 1925 had kept the Rhineland, Germany’s western border region, free of German troops. On 7 March 1936 about 20,000 soldiers marched in, only a few battalions of them crossing to the west bank of the Rhine. France, in the middle of an election campaign, would not act without Britain, and in Britain many agreed with Lord Lothian that the Germans were only walking into their own back garden. Hitler later called the forty-eight hours after the march the most nerve-racking of his life; the gamble made him look infallible at home, Belgium retreated into neutrality, and France’s allies in the east began to doubt that France would ever march.",
+      tr: "Versay Antlaşması ve 1925 Locarno antlaşmaları, Almanya’nın batı sınır bölgesi olan Ren bölgesini Alman askerinden arındırmıştı. 7 Mart 1936’da yaklaşık 20.000 asker bölgeye girdi; bunlardan yalnızca birkaç tabur Ren’in batı yakasına geçti. Seçim kampanyasının ortasındaki Fransa İngiltere olmadan harekete geçmedi; İngiltere’de ise birçok kişi Lord Lothian gibi Almanların yalnızca kendi arka bahçelerine girdiğini düşünüyordu. Hitler, harekâtın ardından geçen kırk sekiz saati hayatının en sinir bozucu anları olarak anacaktı. Kumar onu yurt içinde yanılmaz bir lider gibi gösterdi; Belçika tarafsızlığa çekildi, Fransa’nın doğudaki müttefikleri de Fransa’nın bir gün gerçekten yürüyeceğinden şüphe etmeye başladı."
     },
-    {
-      d: "20 July 1936", dTr: "20 Temmuz 1936",
-      tags: ["tr", "sea", "dip"],
-      h: {
-        en: "The Montreux Convention: the Straits return to Türkiye",
-        tr: "Montrö Sözleşmesi: Boğazlar yeniden Türkiye’nin"
-      },
-      x: {
-        en: "Pointing to the collapse of collective security, Türkiye asked for a revision of the Lausanne Straits regime — and won it by negotiation, not by force. The Montreux Convention abolished the international Straits Commission, allowed Türkiye to refortify the Bosphorus and the Dardanelles and limited the tonnage and length of stay of warships belonging to non-Black Sea powers, while merchant ships kept free passage. Its wartime rules proved decisive: if Türkiye stayed neutral, the warships of belligerents were barred from the Straits, and if Türkiye itself were at war or under imminent threat, passage was entirely at its discretion. The convention made Ankara the gatekeeper between the Mediterranean and the Black Sea — the strongest card of its wartime diplomacy — and it remains in force today.",
-        tr: "Kolektif güvenliğin çöktüğüne dikkat çeken Türkiye, Lozan’daki Boğazlar rejiminin değiştirilmesini istedi ve bunu zorla değil, müzakereyle elde etti. Montrö Sözleşmesi uluslararası Boğazlar Komisyonu’nu kaldırdı, Türkiye’ye İstanbul ve Çanakkale boğazlarını yeniden tahkim etme hakkı tanıdı, Karadeniz’e kıyısı olmayan devletlerin savaş gemilerine tonaj ve kalış süresi sınırı getirdi; ticaret gemilerinin serbest geçişi ise korundu. Savaş zamanına ilişkin hükümler belirleyici oldu: Türkiye tarafsız kalırsa savaşan devletlerin savaş gemileri Boğazlardan geçemeyecek, Türkiye savaşa girer ya da yakın bir tehditle karşılaşırsa geçiş tamamen onun takdirine kalacaktı. Ankara böylece Akdeniz ile Karadeniz arasındaki kapının bekçisi oldu: savaş yıllarındaki diplomasisinin en güçlü kozu olan bu sözleşme bugün de yürürlüktedir."
-      }
+    tags: ["west", "dip"]
+  });
+  P.push({
+    d: "17 July 1936", dTr: "17 Temmuz 1936",
+    h: { en: "The Spanish Civil War, and Guernica", tr: "İspanya İç Savaşı ve Guernica" },
+    x: {
+      en: "On 17–18 July 1936 army officers, soon led by General Francisco Franco, rose against Spain’s elected Republican government. Hitler and Mussolini sent Franco aircraft, troops and weapons, and in November Mussolini spoke of a Rome–Berlin “axis”; the Soviet Union armed the Republic and some 35,000 foreign volunteers joined the International Brigades, while Britain and France held to non-intervention. On 26 April 1937 German aircraft of the Condor Legion, with Italian support, bombed the Basque market town of Guernica; modern research puts the dead at roughly 150–300, and Picasso’s painting made the town the symbol of terror from the air. The war ended with Franco’s victory on 1 April 1939 after several hundred thousand deaths, and it had given German airmen a rehearsal for the war to come.",
+      tr: "17–18 Temmuz 1936’da, kısa süre sonra General Francisco Franco’nun önderliğine giren subaylar İspanya’nın seçilmiş Cumhuriyetçi hükümetine karşı ayaklandı. Hitler ve Mussolini Franco’ya uçak, asker ve silah gönderdi; Mussolini kasımda bir Roma–Berlin “mihveri”nden söz etti. Sovyetler Birliği Cumhuriyet’i silahlandırdı, yaklaşık 35.000 yabancı gönüllü Uluslararası Tugaylara katıldı; İngiltere ile Fransa ise müdahale etmeme politikasına sarıldı. 26 Nisan 1937’de Alman Condor Lejyonu’nun uçakları İtalyan desteğiyle Bask pazar kasabası Guernica’yı bombaladı; yeni araştırmalar ölü sayısını 150–300 dolayında gösteriyor; Picasso’nun tablosu ise kasabayı havadan gelen terörün simgesine dönüştürdü. Savaş 1 Nisan 1939’da Franco’nun zaferiyle ve yüz binlerce ölümle sona erdi; Alman havacıları gelecek savaşın provasını burada yapmıştı."
     },
-    {
-      d: "26 April 1937", dTr: "26 Nisan 1937",
-      tags: ["air", "med"],
-      h: {
-        en: "Guernica",
-        tr: "Guernica"
-      },
-      x: {
-        en: "On a Monday market day, bombers of the German Condor Legion, joined by Italian aircraft, attacked the Basque town of Guernica for some three hours and set its centre ablaze. The Basque government spoke of 1,654 dead; modern research puts the toll far lower — at least 126 and perhaps around 300 — but the deliberate burning of an undefended town horrified the world. Picasso’s vast canvas, shown in Paris that summer, made Guernica the universal symbol of civilians under the bombs and a warning of what air war would bring.",
-        tr: "Pazar yerinin kurulduğu bir pazartesi günü, Alman Kondor Lejyonu’nun bombardıman uçakları İtalyan uçaklarıyla birlikte Bask kasabası Guernica’yı üç saat kadar bombalayarak merkezini alevlere boğdu. Bask hükümeti 1.654 ölüden söz etmişti; güncel araştırmalar kaybı çok daha düşük, en az 126, belki de 300 dolayında görüyor. Ama savunmasız bir kasabanın bilerek yakılması dünyayı dehşete düşürdü. Picasso’nun o yaz Paris’te sergilenen dev tablosu Guernica’yı bombalar altındaki sivillerin evrensel simgesine ve hava savaşının getireceklerine dair bir uyarıya dönüştürdü."
-      }
+    tags: ["dip", "air"]
+  }, {
+    d: "20 July 1936", dTr: "20 Temmuz 1936",
+    h: { en: "The Montreux Convention returns the Straits to Türkiye", tr: "Montrö Boğazlar Sözleşmesi, Boğazları yeniden Türkiye’ye veriyor" },
+    x: {
+      en: "Pointing to the collapse of collective security, Türkiye asked the Lausanne powers to revise the Straits regime, and they met at Montreux in Switzerland. The convention signed on 20 July 1936 abolished the international commission, restored the Straits zone to full Turkish sovereignty and allowed Türkiye to remilitarise it; within days Turkish troops were back on the Dardanelles. Merchant ships kept free passage in peacetime, but warships, especially those of powers outside the Black Sea, faced strict limits, and in wartime, if Türkiye was at war or felt threatened by imminent war, it could decide on the passage of warships itself. Won by negotiation in the same year that Hitler tore up Locarno, Montreux became the legal backbone of Turkish neutrality during the war, and it still governs the Straits today.",
+      tr: "Ortak güvenlik sisteminin çöküşünü gerekçe gösteren Türkiye, Lozan’ı imzalayan devletlerden Boğazlar rejiminin yeniden düzenlenmesini istedi ve taraflar İsviçre’nin Montrö kentinde toplandı. 20 Temmuz 1936’da imzalanan Montrö Boğazlar Sözleşmesi uluslararası komisyonu kaldırdı, Boğazlar bölgesini tam Türk egemenliğine iade etti ve Türkiye’ye bölgeyi yeniden tahkim etme hakkı tanıdı; birkaç gün içinde Türk askeri yeniden Çanakkale kıyılarındaydı. Barış zamanında ticaret gemileri serbestçe geçmeye devam etti; savaş gemilerine, özellikle Karadeniz’e kıyısı olmayan devletlerinkilere sıkı sınırlar getirildi. Türkiye savaşta olduğunda ya da yakın bir savaş tehlikesi hissettiğinde savaş gemilerinin geçişine kendisi karar verecekti. Hitler’in Locarno’yu yırttığı yıl güç kullanmadan, müzakereyle kazanılan Montrö, Türkiye’nin savaş yıllarındaki tarafsızlık politikasının hukuki omurgası oldu ve Boğazlar bugün de bu sözleşmeyle yönetiliyor."
     },
-    {
-      d: "7 July – December 1937", dTr: "7 Temmuz – Aralık 1937",
-      tags: ["asia"],
-      h: {
-        en: "Marco Polo Bridge and the Nanjing Massacre",
-        tr: "Marco Polo Köprüsü ve Nankin Katliamı"
-      },
-      x: {
-        en: "A night skirmish between Japanese and Chinese troops at the Marco Polo Bridge near Beijing on 7 July escalated into full-scale war — for China, the Second World War began here. After three months of ferocious fighting at Shanghai, where Chiang Kai-shek sacrificed many of his best divisions, Japanese armies drove on the Nationalist capital, Nanjing, which fell on 13 December. For some six weeks Japanese soldiers murdered prisoners of war and civilians and raped tens of thousands of women; estimates of the dead range from about 40,000 to more than 300,000, and the postwar Tokyo tribunal spoke of over 200,000. Japan had expected a quick victory; instead it was sucked into a war it could neither win nor end.",
-        tr: "7 Temmuz gecesi Pekin yakınlarındaki Marco Polo Köprüsü’nde Japon ve Çin birlikleri arasında çıkan küçük bir çatışma topyekûn savaşa dönüştü: Çin için İkinci Dünya Savaşı burada başladı. Çan Kay-şek’in en iyi tümenlerinin çoğunu feda ettiği üç aylık kanlı Şanghay muharebesinin ardından Japon orduları Milliyetçi başkent Nankin’e yürüdü; şehir 13 Aralık’ta düştü. Altı hafta kadar Japon askerleri savaş esirlerini ve sivilleri katletti, on binlerce kadına tecavüz etti; ölü sayısına ilişkin tahminler 40.000 dolayından 300.000’in üzerine kadar uzanıyor, savaş sonrasındaki Tokyo mahkemesi ise 200.000’i aşkın kurbandan söz etti. Hızlı bir zafer bekleyen Japonya, ne kazanabileceği ne de bitirebileceği bir savaşın içine çekilmişti."
-      }
+    tags: ["tr", "dip", "sea"]
+  }, {
+    d: "7 July 1937", dTr: "7 Temmuz 1937",
+    h: { en: "Marco Polo Bridge and Nanjing, China’s war of resistance", tr: "Marco Polo Köprüsü ve Nankin, Çin’in direniş savaşı" },
+    x: {
+      en: "A night clash between Japanese and Chinese troops at the Marco Polo Bridge near Beijing on 7 July 1937 grew into full-scale war, and China dates its nationwide War of Resistance from that night. Chiang Kai-shek chose to fight at Shanghai from August to November, where his best divisions were destroyed, and on 13 December Japanese troops took the capital, Nanjing. In the weeks that followed they massacred prisoners and civilians and raped tens of thousands of women; estimates of the dead run from tens of thousands to 300,000, and many historians accept a toll of 100,000–200,000 or more. China did not surrender. The government moved to Wuhan and, when Wuhan fell in October 1938, to Chongqing, and in June 1938 Nationalist troops breached the Yellow River dykes to stop the Japanese, a flood that killed an estimated 400,000–900,000 Chinese civilians.",
+      tr: "7 Temmuz 1937 gecesi Pekin yakınlarındaki Marco Polo Köprüsü’nde Japon ve Çin birlikleri arasında çıkan çatışma topyekûn bir savaşa dönüştü; Çin, ülke çapındaki Direniş Savaşı’nı o geceden başlatır. Çan Kay-şek ağustos–kasım arasında Şanghay’da savaşmayı seçti ve en iyi tümenlerini orada yitirdi; 13 Aralık’ta Japon birlikleri başkent Nankin’i aldı. Sonraki haftalarda esirleri ve sivilleri katlettiler, on binlerce kadına tecavüz ettiler. Ölü sayısına ilişkin tahminler on binlerden 300.000’e kadar uzanıyor; pek çok tarihçi 100.000–200.000 ya da daha fazlasını kabul ediyor. Çin teslim olmadı. Hükümet önce Wuhan’a, Wuhan Ekim 1938’de düşünce de Chongqing’e taşındı; Haziran 1938’de Milliyetçi birlikler Japonları durdurmak için Sarı Irmak’ın setlerini yıktı ve yol açtıkları sel tahminen 400.000–900.000 Çinli sivilin ölümüne neden oldu."
     },
-    {
-      d: "12–13 March 1938", dTr: "12–13 Mart 1938",
-      tags: ["dip", "hol"],
-      h: {
-        en: "The Anschluss: Austria swallowed",
-        tr: "Anschluss: Avusturya yutuluyor"
-      },
-      x: {
-        en: "When Chancellor Kurt Schuschnigg called a snap plebiscite on Austrian independence, Hitler forced him out, and on 12 March the Wehrmacht crossed the border unopposed; the next day Austria was declared part of the Reich, and a stage-managed plebiscite in April returned 99.7 percent approval. Crowds cheered Hitler in Vienna while Jews were dragged from their homes and made to scrub pavements on their knees; thousands were arrested, and Adolf Eichmann set up an office to strip Austria’s Jews of their property and force them to emigrate. Britain and France protested and did nothing — and Czechoslovakia was now surrounded on three sides.",
-        tr: "Şansölye Kurt Schuschnigg Avusturya’nın bağımsızlığı için ani bir halkoylaması ilan edince Hitler onu istifaya zorladı ve 12 Mart’ta Wehrmacht hiçbir direnişle karşılaşmadan sınırı geçti; ertesi gün Avusturya Reich’ın parçası ilan edildi, Nisan’da düzenlenen göstermelik halkoylamasından da yüzde 99,7 “evet” çıktı. Viyana’da kalabalıklar Hitler’i alkışlarken Yahudiler evlerinden sürüklenip dizüstü kaldırım fırçalamaya zorlandı; binlercesi tutuklandı, Adolf Eichmann da Avusturya Yahudilerini mallarından mülklerinden edip göçe zorlayan bir büro kurdu. İngiltere ve Fransa protesto etmekle yetindi; Çekoslovakya artık üç yandan kuşatılmıştı."
-      }
+    tags: ["asia"]
+  }, {
+    d: "12 March 1938", dTr: "12 Mart 1938",
+    h: { en: "The Anschluss, Austria’s annexation", tr: "Anschluss, Avusturya’nın ilhakı" },
+    x: {
+      en: "When Austria’s chancellor Kurt Schuschnigg called a referendum on independence, Hitler forced him out, and on 12 March 1938 German troops crossed the border to cheering crowds. On 13 March Austria was declared part of the Reich, and a controlled plebiscite in April returned 99.7% approval. In Vienna, Austrian Nazis made Jews scrub the pavements with brushes while onlookers jeered, and that summer Adolf Eichmann set up an office that stripped Austria’s roughly 190,000 Jews of their property and pushed them to emigrate. In July delegates of 32 countries met at Évian in France to discuss the refugees; almost all of them, Britain and the United States included, declined to take in significantly more.",
+      tr: "Avusturya Şansölyesi Kurt Schuschnigg bağımsızlık için halk oylaması ilan edince Hitler onu istifaya zorladı; 12 Mart 1938’de Alman birlikleri alkışlayan kalabalıklar arasında sınırı geçti. 13 Mart’ta Avusturya Reich’ın parçası ilan edildi, nisandaki denetimli halk oylamasında %99,7 onay çıktı. Viyana’da Avusturyalı Naziler, yuhalayan seyircilerin önünde Yahudilere kaldırımları fırçayla ovdurdu; Adolf Eichmann’ın o yaz kurduğu büro, yaklaşık 190.000 Avusturya Yahudisini mallarından yoksun bırakıp göçe zorladı. Temmuzda 32 ülkenin temsilcileri mülteci sorununu görüşmek üzere Fransa’nın Évian kentinde toplandı; İngiltere ve ABD de dâhil neredeyse hepsi kayda değer sayıda mülteci kabul etmekten kaçındı."
     },
-    {
-      d: "29–30 September 1938", dTr: "29–30 Eylül 1938",
-      tags: ["dip"],
-      h: {
-        en: "Munich: “peace for our time”",
-        tr: "Münih: “Zamanımız için barış”"
-      },
-      x: {
-        en: "After a summer of manufactured crisis over the three million Germans of the Sudetenland, Chamberlain, Daladier, Hitler and Mussolini agreed in Munich that Czechoslovakia must hand over its border regions by 10 October; the Czechoslovaks were not even at the table. The country lost its mountain fortifications and much of its industry, and Poland and Hungary soon seized slices of their own. Chamberlain came home with a paper signed by Hitler and told the cheering crowd in Downing Street that he had brought back “peace for our time”; in the Commons, Churchill replied that Britain had “sustained a total and unmitigated defeat”.",
-        tr: "Südet bölgesindeki üç milyon Alman üzerinden bütün yaz tırmandırılan yapay bir krizin ardından Chamberlain, Daladier, Hitler ve Mussolini Münih’te Çekoslovakya’nın sınır bölgelerini 10 Ekim’e kadar teslim etmesini kararlaştırdı; Çekoslovaklar masada bile değildi. Ülke dağlardaki tahkimatını ve sanayisinin büyük bölümünü kaybetti, Polonya ile Macaristan da kısa süre sonra kendi paylarını kopardı. Hitler’in imzasını taşıyan bir kâğıtla dönen Chamberlain, Downing Street’teki coşkulu kalabalığa “zamanımız için barış” getirdiğini söyledi; Churchill ise Avam Kamarası’nda İngiltere’nin “tam ve katıksız bir yenilgiye” uğradığını söyleyerek karşılık verdi."
-      }
+    tags: ["dip", "hol"]
+  }, {
+    d: "29–30 September 1938", dTr: "29–30 Eylül 1938",
+    h: { en: "Munich", tr: "Münih" },
+    x: {
+      en: "Hitler next demanded the Sudetenland, the German-speaking border areas of Czechoslovakia, with some three million inhabitants and the country’s border fortifications. At Munich, Chamberlain, the French premier Édouard Daladier and Mussolini agreed with Hitler, with no Czechoslovak at the table, that Germany would occupy the region from 1 October; Poland and Hungary soon took slices of their own. Chamberlain came home saying he believed it was “peace for our time”, and cheering crowds greeted him, but on 5 October Churchill told the Commons that “we have sustained a total and unmitigated defeat”. Munich gave Britain and France a year to rearm, yet it taught Hitler that the Western powers would back down, and Stalin that they would not stand with him.",
+      tr: "Hitler bu kez Çekoslovakya’nın Almanca konuşulan, yaklaşık üç milyon kişinin yaşadığı ve ülkenin sınır tahkimatlarını barındıran Südet bölgesini istedi. Münih’te Chamberlain, Fransa Başbakanı Édouard Daladier ve Mussolini, masada tek bir Çekoslovak bulunmadan, Almanya’nın bölgeyi 1 Ekim’den itibaren işgal etmesini Hitler’le kararlaştırdı; kısa süre sonra Polonya ve Macaristan da kendi paylarını kopardı. Londra’ya dönen Chamberlain bunun “zamanımız için barış” olduğuna inandığını söyledi ve coşkulu kalabalıklarca karşılandı; oysa Churchill 5 Ekim’de Avam Kamarası’nda “tam ve kesin bir yenilgiye uğradık” dedi. Münih, İngiltere ile Fransa’ya silahlanmak için bir yıl kazandırdı; ama Hitler’e Batılı devletlerin geri adım atacağını, Stalin’e de onların kendisiyle birlikte durmayacağını öğretti."
     },
-    {
-      d: "9–10 November 1938", dTr: "9–10 Kasım 1938",
-      tags: ["hol"],
-      h: {
-        en: "Kristallnacht: the November pogrom",
-        tr: "Kristal Gece: Kasım pogromu"
-      },
-      x: {
-        en: "Three years after the Nuremberg Laws of September 1935 had stripped German Jews of their citizenship and banned their marriage to “Aryans”, the regime used the shooting of a German diplomat in Paris by a young Polish Jew, Herschel Grynszpan, to unleash a nationwide pogrom. Across Germany and Austria, SA men and party members burned or wrecked well over 1,000 synagogues and prayer rooms and smashed some 7,500 Jewish shops; the official count was 91 Jews murdered, but hundreds more died in the violence, by suicide or in the concentration camps to which some 30,000 Jewish men were sent. The Jewish community was then fined one billion Reichsmarks for the damage. Families fled if they could, and Britain’s Kindertransport rescued about 10,000 children.",
-        tr: "Eylül 1935’teki Nürnberg Yasaları Alman Yahudilerini vatandaşlıktan çıkarmış, “Ari” soydan kişilerle evlenmelerini yasaklamıştı. Üç yıl sonra rejim, Herschel Grynszpan adlı genç bir Polonyalı Yahudinin Paris’te bir Alman diplomatı vurmasını bahane ederek ülke çapında bir pogrom başlattı. Almanya ve Avusturya’nın dört bir yanında SA’lılar ve parti üyeleri 1.000’i aşkın sinagog ve ibadet yerini yaktı ya da yerle bir etti, 7.500 kadar Yahudi dükkânını parçaladı; resmî sayım 91 Yahudinin öldürüldüğünü söylüyordu, ama şiddet sırasında, intihar ederek ya da 30.000 kadar Yahudi erkeğin gönderildiği toplama kamplarında yüzlercesi daha can verdi. Ardından Yahudi topluluğuna hasar için bir milyar Reichsmark ceza kesildi. Gücü yeten aileler kaçıyordu; İngiltere’nin Kindertransport (Çocuk Taşımacılığı) programı yaklaşık 10.000 çocuğu kurtardı."
-      }
+    tags: ["dip"]
+  }, {
+    d: "9–10 November 1938", dTr: "9–10 Kasım 1938",
+    h: { en: "Kristallnacht", tr: "Kristal Gece" },
+    x: {
+      en: "In late October Germany expelled some 17,000 Jews of Polish citizenship across the Polish border. The son of one expelled family, Herschel Grynszpan, shot a German diplomat in Paris, and when the diplomat died on 9 November, Goebbels unleashed a pogrom across Germany, Austria and the Sudetenland. In one night SA men and party members burned or wrecked more than 1,000 synagogues (some counts reach 1,400), smashed about 7,500 Jewish shops and murdered at least 91 people; some 30,000 Jewish men were sent to Dachau, Buchenwald and Sachsenhausen, where hundreds more died, and the Jews themselves were fined one billion Reichsmarks and shut out of economic life. Britain now opened its doors to unaccompanied children, and from December the Kindertransport carried about 10,000 of them to safety; most never saw their parents again.",
+      tr: "Ekim sonunda Almanya, Polonya uyruklu yaklaşık 17.000 Yahudiyi Polonya sınırından öteye sürdü. Sürülen ailelerden birinin oğlu Herschel Grynszpan Paris’te bir Alman diplomatı vurdu; diplomat 9 Kasım’da ölünce Goebbels Almanya, Avusturya ve Südetler’de bir pogrom başlattı. Tek gecede SA’lılar ve parti üyeleri 1.000’den fazla sinagogu (bazı sayımlara göre 1.400’ü) yakıp yıktı, yaklaşık 7.500 Yahudi dükkânını tahrip etti ve en az 91 kişiyi öldürdü. Yaklaşık 30.000 Yahudi erkek Dachau, Buchenwald ve Sachsenhausen’e gönderildi, yüzlercesi orada öldü; üstüne bir de Yahudilere bir milyar Reichsmark ceza kesildi ve ekonomik hayattan tamamen dışlandılar. İngiltere bunun üzerine refakatsiz çocuklara kapılarını açtı; aralıktan itibaren Kindertransport (Çocuk Nakli) yaklaşık 10.000 çocuğu güvenli yere taşıdı, çoğu anne babasını bir daha hiç göremedi."
     },
-    {
-      d: "15 March 1939", dTr: "15 Mart 1939",
-      tags: ["dip"],
-      h: {
-        en: "Hitler takes Prague; Britain guarantees Poland",
-        tr: "Hitler Prag’ı alıyor, İngiltere Polonya’ya güvence veriyor"
-      },
-      x: {
-        en: "Having pushed Slovakia into declaring “independence” the day before, Hitler summoned the ailing Czechoslovak president Emil Hácha to Berlin and, threatening to bomb Prague, bullied him in the small hours into placing his people under German “protection”. That morning German troops entered Prague and the Czech lands became the Protectorate of Bohemia and Moravia, while Hungary seized Carpatho-Ukraine; a week later Lithuania was forced to cede Memel. This was the first conquest of a non-German people, and it destroyed the case for appeasement: on 31 March Chamberlain told the Commons that Britain and France would support Poland if its independence were threatened.",
-        tr: "Bir gün önce Slovakya’yı “bağımsızlık” ilan etmeye iten Hitler, hasta Çekoslovakya Cumhurbaşkanı Emil Hácha’yı Berlin’e çağırdı ve Prag’ı bombalamakla tehdit ederek sabaha karşı halkını Alman “himayesine” bırakmaya zorladı. Aynı sabah Alman birlikleri Prag’a girdi, Çek toprakları Bohemya-Moravya Himayesi’ne dönüştürüldü, Macaristan da Karpat Ukraynası’nı işgal etti; bir hafta sonra Litvanya Memel’i terk etmek zorunda kaldı. Alman olmayan bir halkın ilk kez fethedilmesiydi bu ve yatıştırma politikasının dayanağını yerle bir etti: 31 Mart’ta Chamberlain, Polonya’nın bağımsızlığı tehdit edilirse İngiltere ve Fransa’nın ona destek vereceğini Avam Kamarası’nda açıkladı."
-      }
+    tags: ["hol"]
+  });
+  P.push({
+    d: "10 November 1938", dTr: "10 Kasım 1938",
+    h: { en: "Atatürk dies, and İnönü becomes president", tr: "Atatürk’ün ölümü ve İnönü’nün cumhurbaşkanlığı" },
+    x: {
+      en: "Mustafa Kemal Atatürk died of cirrhosis of the liver at Dolmabahçe Palace in Istanbul at 9.05 a.m. on 10 November 1938, aged 57, on the morning after Kristallnacht in Germany. The next day the Grand National Assembly elected İsmet İnönü, his comrade of the War of Independence and long-serving prime minister, as president, and in December the Republican People’s Party named him “National Chief” (Millî Şef). İnönü inherited a country of about 17 million people with little industry and an army short of modern weapons. From the First World War, which had destroyed the empire, he drew one lesson above all, to keep Türkiye out of the new war if it was at all possible, and his cautious, suspicious diplomacy would set Türkiye’s course for the next seven years.",
+      tr: "Mustafa Kemal Atatürk 10 Kasım 1938 sabahı saat 09.05’te İstanbul’da Dolmabahçe Sarayı’nda, 57 yaşında siroz nedeniyle hayatını kaybetti; Almanya’da Kristal Gece’nin sabahıydı. Ertesi gün Büyük Millet Meclisi, Kurtuluş Savaşı’ndaki silah arkadaşı ve uzun yıllar başbakanlık yapmış İsmet İnönü’yü cumhurbaşkanı seçti; aralıkta Cumhuriyet Halk Partisi onu “Millî Şef” ilan etti. İnönü, yaklaşık 17 milyon nüfuslu, sanayisi zayıf, ordusu modern silahlardan yoksun bir ülke devraldı. İmparatorluğu yıkan Birinci Dünya Savaşı’ndan her şeyden önce tek bir ders çıkarmıştı; o da Türkiye’yi mümkün olduğunca yeni savaşın dışında tutmaktı. Temkinli ve kuşkucu diplomasisi Türkiye’nin sonraki yedi yıldaki yolunu belirleyecekti."
     },
-    {
-      d: "7 April – 22 May 1939", dTr: "7 Nisan – 22 Mayıs 1939",
-      tags: ["med", "dip", "tr"],
-      h: {
-        en: "Italy seizes Albania; Türkiye moves closer to Britain; the Pact of Steel",
-        tr: "İtalya Arnavutluk’u alıyor, Türkiye İngiltere’ye yaklaşıyor, Çelik Pakt imzalanıyor"
-      },
-      x: {
-        en: "On Good Friday, 7 April, Mussolini invaded Albania; King Zog fled, and within ten days Victor Emmanuel III had added the Albanian crown to his own. Britain and France answered with guarantees to Greece and Romania on 13 April, and on 12 May Türkiye signed a joint declaration with Britain pledging mutual aid in the Mediterranean; France followed on 23 June, the same day it agreed to cede the Sanjak of Alexandretta (Hatay), which joined Türkiye that summer. On 22 May Italy and Germany signed the Pact of Steel, binding each to support the other in any war, although Mussolini had insisted that Italy needed at least three more years of peace.",
-        tr: "Paskalya’dan önceki Kutsal Cuma günü, 7 Nisan’da, Mussolini Arnavutluk’u işgal etti; Kral Zogu ülkeden kaçtı ve on gün içinde III. Vittorio Emanuele Arnavut tacını da kendi tacına ekledi. İngiltere ile Fransa 13 Nisan’da Yunanistan ve Romanya’ya güvence vererek karşılık verdi; 12 Mayıs’ta da Türkiye, Akdeniz’de karşılıklı yardımı öngören ortak bir deklarasyonu İngiltere ile imzaladı. Fransa 23 Haziran’da, İskenderun Sancağı’nı (Hatay) Türkiye’ye bırakmayı kabul ettiği gün aynı adımı attı; Hatay o yaz Türkiye’ye katıldı. 22 Mayıs’ta İtalya ve Almanya, her türlü savaşta birbirlerini desteklemeyi öngören Çelik Pakt’ı imzaladı; oysa Mussolini İtalya’nın en az üç yıl daha barışa ihtiyacı olduğunu vurgulamıştı."
-      }
+    tags: ["tr"]
+  }, {
+    d: "15 March 1939", dTr: "15 Mart 1939",
+    h: { en: "Hitler destroys Czechoslovakia", tr: "Hitler Çekoslovakya’yı ortadan kaldırıyor" },
+    x: {
+      en: "On 30 January 1939 Hitler told the Reichstag that if the Jews, as he claimed, plunged the nations into another world war, the result would be “the annihilation of the Jewish race in Europe”. Six weeks later the ailing Czechoslovak president Emil Hácha travelled to Berlin to plead for his country; Hitler threatened to bomb Prague and, in the early hours of 15 March, made him sign it away. That day German troops entered Prague, Slovakia became a German satellite and Hungary seized Carpatho-Ukraine. For the first time Hitler had taken a land with no German majority, and appeasement collapsed. After Germany also took Memel from Lithuania on 23 March, Britain and France guaranteed Poland’s independence on 31 March.",
+      tr: "Hitler 30 Ocak 1939’da Reichstag’da, iddiasına göre Yahudiler milletleri yeni bir dünya savaşına sürüklerse bunun sonucunun “Avrupa’daki Yahudi ırkının yok edilmesi” olacağını söyledi. Altı hafta sonra hasta Çekoslovakya Cumhurbaşkanı Emil Hácha, ülkesini kurtarma umuduyla Berlin’e gitti; Hitler Prag’ı bombalamakla tehdit etti ve 15 Mart sabaha karşı ona ülkesini teslim eden belgeyi imzalattı. Aynı gün Alman birlikleri Prag’a girdi, Slovakya bir Alman uydusuna dönüştü, Macaristan da Karpat Ukraynası’nı ele geçirdi. Hitler ilk kez Alman çoğunluğu bulunmayan bir ülkeyi almıştı ve yatıştırma politikası çöktü. Almanya 23 Mart’ta Litvanya’dan Memel’i de alınca İngiltere ve Fransa 31 Mart’ta Polonya’nın bağımsızlığına güvence verdi."
     },
-    {
-      d: "11 May – 16 September 1939", dTr: "11 Mayıs – 16 Eylül 1939",
-      tags: ["asia", "east"],
-      h: {
-        en: "Nomonhan (Khalkhin Gol): the undeclared Soviet–Japanese war",
-        tr: "Nomonhan (Halhın Gol): İlan edilmemiş Sovyet-Japon savaşı"
-      },
-      x: {
-        en: "A border dispute on the Khalkhin Gol river, between Japanese-controlled Manchukuo and Soviet-backed Mongolia, grew over the summer into a real war fought with tanks, artillery and hundreds of aircraft. On 20 August a little-known Soviet commander, Georgy Zhukov, launched a combined-arms offensive that encircled and destroyed the Japanese 23rd Division; a ceasefire followed in mid-September. Japan admitted some 8,400 dead and 8,800 wounded, the Soviets about 9,700 dead and missing. The defeat helped turn Japan’s strategy away from the north and towards the south — and it made Zhukov’s name.",
-        tr: "Japon denetimindeki Mançukuo ile Sovyet destekli Moğolistan arasında Halhın Gol ırmağı üzerindeki sınır anlaşmazlığı, yaz boyunca tankların, topçunun ve yüzlerce uçağın katıldığı gerçek bir savaşa dönüştü. 20 Ağustos’ta henüz pek tanınmayan bir Sovyet komutanı, Georgi Jukov, Japon 23. Tümeni’ni kuşatıp yok eden birleşik silahlı bir taarruz başlattı; Eylül ortasında ateşkes geldi. Japonya 8.400 kadar ölü ve 8.800 yaralı verdiğini kabul etti, Sovyetlerin ölü ve kayıp sayısı ise 9.700 dolayındaydı. Bu yenilgi Japonya’nın stratejisini kuzeyden güneye çevirmesinde rol oynadı ve Jukov’un adını duyurdu."
-      }
+    tags: ["dip", "hol"]
+  }, {
+    d: "7 April 1939", dTr: "7 Nisan 1939",
+    h: { en: "Italy seizes Albania", tr: "İtalya Arnavutluk’u ele geçiriyor" },
+    x: {
+      en: "On Good Friday, 7 April 1939, Italian troops landed at Durrës and other Albanian ports; within days King Zog fled, and on 16 April the Albanian crown passed to King Victor Emmanuel III. Mussolini wanted to match Hitler’s conquests and to control the Adriatic, but the invasion brought Italian power to the borders of Greece and Yugoslavia. Britain and France answered on 13 April with guarantees to Greece and Romania and turned to Türkiye as the key to the eastern Mediterranean. On 22 May Italy and Germany signed the Pact of Steel, a full military alliance.",
+      tr: "7 Nisan 1939’da, Paskalya öncesindeki Kutsal Cuma günü, İtalyan birlikleri Draç ve diğer Arnavut limanlarına çıktı; birkaç gün içinde Kral Zog ülkeden kaçtı ve 16 Nisan’da Arnavutluk tacı Kral III. Vittorio Emanuele’ye geçti. Mussolini Hitler’in fetihlerine yetişmek ve Adriyatik’i denetlemek istiyordu; ama işgal İtalyan gücünü Yunanistan ve Yugoslavya sınırlarına dayadı. İngiltere ve Fransa 13 Nisan’da Yunanistan ile Romanya’ya güvence vererek karşılık verdi ve Doğu Akdeniz’in anahtarı olarak Türkiye’ye yöneldi. 22 Mayıs’ta İtalya ve Almanya tam bir askerî ittifak olan Çelik Pakt’ı imzaladı."
     },
-    {
-      d: "23 August 1939", dTr: "23 Ağustos 1939",
-      tags: ["dip", "east"],
-      h: {
-        en: "The Molotov–Ribbentrop Pact and its secret protocol",
-        tr: "Molotov–Ribbentrop Paktı ve gizli protokolü"
-      },
-      x: {
-        en: "While British and French military missions talked fruitlessly in Moscow, Ribbentrop flew in and, in Stalin’s presence, signed a ten-year German–Soviet non-aggression pact with Molotov. A secret protocol divided Eastern Europe: Finland, Estonia, Latvia and Bessarabia went to the Soviet sphere, and Poland was to be split along the Narew, Vistula and San rivers — the Soviet Union denied the protocol existed until 1989. Spared a two-front war, Hitler set the attack on Poland for 26 August, then postponed it by a few days when Britain signed a formal alliance with Poland on the 25th and Mussolini admitted he was not ready. On the evening of 31 August, SS men posing as Polish insurgents staged an “attack” on the German radio station at Gleiwitz, leaving a murdered prisoner behind as “evidence”.",
-        tr: "İngiliz ve Fransız askerî heyetleri Moskova’da sonuçsuz görüşmeler yaparken Ribbentrop uçakla geldi ve Stalin’in de hazır bulunduğu toplantıda Molotov ile on yıllık bir Alman-Sovyet saldırmazlık paktı imzaladı. Gizli bir protokol Doğu Avrupa’yı bölüşüyordu: Finlandiya, Estonya, Letonya ve Besarabya Sovyet nüfuz alanına bırakılıyor, Polonya da Narew, Vistül ve San ırmakları boyunca ikiye bölünüyordu. Sovyetler Birliği bu protokolün varlığını 1989’a dek inkâr etti. İki cepheli bir savaştan kurtulan Hitler Polonya’ya saldırıyı 26 Ağustos’a koydu; ama 25’inde İngiltere Polonya ile resmî bir ittifak imzalayınca ve Mussolini hazır olmadığını itiraf edince saldırıyı birkaç gün erteledi. 31 Ağustos akşamı Polonyalı isyancı kılığına girmiş SS’ler Gleiwitz’teki Alman radyo istasyonuna sahte bir “baskın” düzenledi ve “kanıt” olarak öldürülmüş bir tutsağı olay yerinde bıraktı."
-      }
-    }
-  ];
+    tags: ["med", "dip"]
+  }, {
+    d: "12 May 1939", dTr: "12 Mayıs 1939",
+    h: { en: "The Anglo-Turkish Declaration, and Hatay", tr: "Türk-İngiliz Ortak Deklarasyonu ve Hatay" },
+    x: {
+      en: "On 12 May 1939 Britain and Türkiye announced that, until a long-term agreement was concluded, they would cooperate and give each other all the aid in their power if an act of aggression led to war in the Mediterranean area. France signed a matching declaration with Türkiye on 23 June, the same day it agreed to cede the Sanjak of Alexandretta, which had been the autonomous Hatay State since September 1938. The Hatay assembly voted on 29 June to join Türkiye, and the province became formally Turkish on 23 July 1939 as the last French troops left; most of its Armenians and some Arab and Alawite inhabitants moved to Syria and Lebanon. Berlin, which had just sent Franz von Papen to Ankara as ambassador, began a long campaign to pull Türkiye back from the Western powers.",
+      tr: "12 Mayıs 1939’da İngiltere ve Türkiye, uzun vadeli bir antlaşma yapılıncaya kadar, Akdeniz bölgesinde savaşa yol açacak bir saldırı durumunda iş birliği yapacaklarını ve birbirlerine ellerinden gelen her türlü yardımı sağlayacaklarını açıkladı. Fransa da 23 Haziran’da Türkiye ile benzer bir deklarasyon imzaladı ve aynı gün, Eylül 1938’den beri özerk Hatay Devleti olan İskenderun Sancağı’nı Türkiye’ye bırakmayı kabul etti. Hatay Meclisi 29 Haziran’da Türkiye’ye katılma kararı aldı; son Fransız birlikleri de çekilince Hatay 23 Temmuz 1939’da resmen Türkiye’nin bir ili oldu. Ermenilerin çoğu ile bazı Arap ve Arap Alevi sakinler Suriye ve Lübnan’a göç etti. Ankara’ya büyükelçi olarak Franz von Papen’i yeni göndermiş olan Berlin ise Türkiye’yi Batılı devletlerden koparmak için uzun soluklu bir çabaya girişti."
+    },
+    tags: ["tr", "dip"]
+  }, {
+    d: "20 August 1939", dTr: "20 Ağustos 1939",
+    h: { en: "Khalkhin Gol, the undeclared Soviet–Japanese war", tr: "Halhin Gol, Sovyetler ile Japonya’nın ilan edilmemiş savaşı" },
+    x: {
+      en: "From May 1939 Soviet and Mongolian forces fought Japan’s Kwantung Army over a disputed stretch of the Mongolia–Manchukuo border along the Khalkhin Gol river. On 20 August the Soviet commander Georgy Zhukov launched a surprise offensive with massed tanks, artillery and aircraft and encircled the Japanese 23rd Division; a ceasefire agreed in Moscow took effect on 16 September. The Soviets lost, by their own count, nearly 10,000 killed and missing, the Japanese at least 8,000 dead. The defeat turned Tokyo’s strategists away from war with the Soviet Union and towards the south, and it freed Stalin’s hands in Europe.",
+      tr: "Mayıs 1939’dan itibaren Sovyet ve Moğol kuvvetleri, Moğolistan–Mançukuo sınırının Halhin Gol ırmağı boyunca uzanan tartışmalı bir kesiminde Japonya’nın Kwantung Ordusu ile çarpıştı. 20 Ağustos’ta Sovyet komutanı Georgi Jukov kitlesel tank, topçu ve uçak gücüyle beklenmedik bir taarruz başlattı ve Japon 23. Tümeni’ni kuşatma çemberine aldı; Moskova’da kararlaştırılan ateşkes 16 Eylül’de yürürlüğe girdi. Sovyetler kendi sayımlarına göre 10.000’e yakın ölü ve kayıp verdi, Japonlar en az 8.000 ölü. Yenilgi Tokyo’daki stratejistleri Sovyetler Birliği’yle savaştan uzaklaştırıp güneye yöneltti ve Stalin’in Avrupa’daki elini serbest bıraktı."
+    },
+    tags: ["asia", "east"]
+  }, {
+    d: "23 August 1939", dTr: "23 Ağustos 1939",
+    h: { en: "The Molotov–Ribbentrop Pact and its secret protocol", tr: "Molotov–Ribbentrop Paktı ve gizli protokolü" },
+    x: {
+      en: "While British and French military missions were still talking in Moscow, Hitler’s foreign minister Joachim von Ribbentrop flew there, and late on 23 August he and Vyacheslav Molotov signed a ten-year non-aggression pact in Stalin’s presence. A secret protocol divided Eastern Europe into spheres of interest. Eastern Poland, Latvia, Estonia, Finland and Bessarabia went to the Soviet sphere, western Poland and Lithuania to the German one, and the Soviet Union denied that the protocol existed until 1989. The pact left Poland alone, spared Hitler a war on two fronts and promised him Soviet raw materials; on the evening of 31 August SS men staged a fake Polish attack on the German radio station at Gleiwitz to give him his pretext.",
+      tr: "İngiliz ve Fransız askerî heyetleri Moskova’da hâlâ görüşürken Hitler’in dışişleri bakanı Joachim von Ribbentrop uçakla oraya gitti; 23 Ağustos gecesi Stalin’in huzurunda Vyaçeslav Molotov ile on yıllık bir saldırmazlık paktı imzaladı. Gizli bir protokol Doğu Avrupa’yı nüfuz bölgelerine ayırdı. Doğu Polonya, Letonya, Estonya, Finlandiya ve Besarabya Sovyet, Batı Polonya ve Litvanya Alman nüfuz alanına bırakıldı; Sovyetler Birliği bu protokolün varlığını 1989’a kadar inkâr etti. Pakt Polonya’yı yapayalnız bıraktı, Hitler’i iki cepheli bir savaştan kurtardı ve ona Sovyet hammaddeleri vaat etti. 31 Ağustos akşamı SS’ler, Hitler’e bahane yaratmak için Gleiwitz’deki Alman radyo istasyonuna sahte bir Polonya saldırısı düzenledi."
+    },
+    tags: ["dip", "east"]
+  });
+  W.prelude = P;
 })();

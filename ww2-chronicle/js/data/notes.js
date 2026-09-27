@@ -1,281 +1,233 @@
-/* WW2 Chronicle — js/data/notes.js
- * Margin notes inside the month cards: İlber Ortaylı (1947–2026) = "o",
- * Celâl Şengör (b. 1955) = "s".
- *
- * Rules (see SPEC.md): paraphrase only, never quotation; every note names its
- * source; 1–2 notes per month; Ortaylı is always written of in the past.
- * Sources and their URLs are listed in the header of js/data/voices.js.
- * A note sits on the month whose events its subject bears on; where a short
- * factual clause links the note to the month (e.g. who signed a treaty), it
- * is ordinary historical context, not attributed wording.
+/*
+ * notes.js — margin notes for the month cards (SPEC §6.4):
+ *   W.notes = { "YYYY-MM": [{ who: "o"|"s", x: {en,tr}, src: "…" }], … }
+ * who: "o" = İlber Ortaylı (1947–2026, always past tense), "s" = Celâl Şengör.
+ * Every note paraphrases (never quotes) something they demonstrably wrote or said and
+ * names its source; any sentence of context about the month is the chronicle's own.
+ * The evidence URLs behind every source are listed in the header of voices.js.
  */
 (function () {
-  var W = (window.WW2 = window.WW2 || {});
+  var W = window.WW2 = window.WW2 || {};
+  var N = W.notes = W.notes || {};
 
-  var HUR_NEUTRAL = "Hürriyet, 13.06.2021 · İkinci Cihan Harbi’nde Türkiye’nin tarafsızlığı";
-  var HUR_LEGACY = "Hürriyet, 07.05.2017 · 2. Dünya Savaşı bitti ama etkileri devam ediyor";
-  var HUR_POSTWAR = "Hürriyet, 2024 · 2. Dünya Savaşı sonrası dünya";
-  var HUR_80 = "Hürriyet, 2025 · 80. yıl";
-  var NAF = "Annual Review of Earth and Planetary Sciences 33 (2005) · Şengör et al., The North Anatolian Fault: A New Look";
-  var ZAMAN = "Zaman Kaybolmaz: İlber Ortaylı Kitabı · N. Uysal (İş Bankası Kültür Yayınları, 2006)";
+  N["1939-09"] = [{
+    who: "o",
+    x: {
+      en: "Ortaylı read this war as the sequel to the last one. In a Milliyet column on the First World War he observed that twenty-five years after 1914, in September, the same country once again started a world war — this time with even more open aggression.",
+      tr: "Ortaylı bu savaşı bir öncekinin devamı olarak okudu. Milliyet’te Birinci Dünya Savaşı üzerine yazdığı bir yazıda, 1914’ten yirmi beş yıl sonra, eylül ayında aynı ülkenin bir kez daha, üstelik çok daha açık bir saldırganlıkla dünya savaşı başlattığını hatırlattı."
+    },
+    src: "Milliyet: I. Dünya Savaşı (2014)"
+  }];
 
-  W.notes = {
-    "1939-09": [
-      {
-        who: "o",
-        x: {
-          en: "Ortaylı called the interwar decades an ominous dawn. In his account the economic ruin left by the Great War bred upheaval and fascism — Béla Kun’s short-lived revolution in Hungary, Mussolini’s March on Rome, the Spanish Civil War — until Hitler came to power in 1933 carried by genuine popular support. The war that began this month grew, in his telling, out of those years.",
-          tr: "Ortaylı iki savaş arası yılları uğursuz bir şafak olarak nitelendirdi. Onun anlatımında Büyük Savaş’ın bıraktığı ekonomik yıkım, Macaristan’da Béla Kun’un kısa ömürlü devriminden Mussolini’nin Roma Yürüyüşü’ne ve İspanya İç Savaşı’na uzanan çalkantıları ve faşizmi besledi; sonunda Hitler 1933’te gerçek bir halk desteğiyle iktidara geldi. Bu ay başlayan savaş, onun gözünde o yılların içinden doğdu."
-        },
-        src: "Hürriyet, 10.11.2018 · Uğursuz şafak"
-      }
-    ],
+  N["1939-10"] = [{
+    who: "s",
+    x: {
+      en: "In his book Cehaletten Kurtulma Sanatı, Şengör tells how the American bomb project began. Physicists who had fled Germany grew alarmed when the Reich stopped the export of uranium from occupied Czechoslovakia, and Leo Szilard drafted a warning to President Roosevelt for Albert Einstein to sign. The letter, dated 2 August 1939, was handed to Roosevelt on 11 October; the road to the Manhattan Project began there.",
+      tr: "Şengör, Cehaletten Kurtulma Sanatı adlı kitabında Amerikan atom bombası projesinin nasıl başladığını anlatır. Almanya’dan kaçmış fizikçiler, Nazi yönetiminin işgal altındaki Çekoslovakya’dan uranyum ihracatını durdurduğunu duyunca kaygıya kapılmış, Leo Szilard da Başkan Roosevelt’i uyarmak için Albert Einstein’ın imzalayacağı bir mektup kaleme almıştı. 2 Ağustos 1939 tarihli mektup 11 Ekim’de Roosevelt’e ulaştırıldı; Manhattan Projesi’ne giden yol orada açıldı."
+    },
+    src: "Cehaletten Kurtulma Sanatı"
+  }];
 
-    "1939-10": [
-      {
-        who: "o",
-        x: {
-          en: "Of all the countries that stayed out of the war, Ortaylı stressed, Türkiye alone kept a steady, courteous line toward Britain, never shifting it in trade, in diplomacy or even in military contacts. He also recalled that airmen who came down and sailors whose ships went down in Turkish territory were treated humanely — Axis crews exactly like Allied ones.",
-          tr: "Ortaylı’nın vurguladığı gibi, savaşın dışında kalan ülkeler arasında İngiltere’ye karşı nazik ve istikrarlı çizgisini ticarette, diplomaside, hatta askerî temaslarda hiç değiştirmeyen tek ülke Türkiye’ydi. Türk topraklarına ve sularına düşen havacılara, gemisi batan denizcilere insanca davranıldığını da hatırlattı; Mihver mürettebatı da Müttefiklerinkiyle aynı muameleyi gördü."
-        },
-        src: HUR_NEUTRAL
-      }
-    ],
+  N["1939-12"] = [{
+    who: "s",
+    x: {
+      en: "Şengör, a student of İhsan Ketin, recalls that after this earthquake Ketin and other scientists urged İnönü to rebuild Erzincan on safer ground. In 2023 he warned that the city still sits in the wrong place, on the floor of a sunken basin along the fault, and called it the riskiest city in the event of another disaster.",
+      tr: "İhsan Ketin’in öğrencisi olan Şengör, bu depremden sonra Ketin’in ve başka bilim insanlarının İnönü’ye Erzincan’ın daha güvenli bir yerde yeniden kurulmasını önerdiğini anlatır. 2023’te kentin hâlâ yanlış yerde, fay boyunca uzanan bir çöküntü ovasının tabanında durduğu uyarısında bulundu ve Erzincan’ı olası bir felakette en riskli şehir olarak niteledi."
+    },
+    src: "Hürriyet, Milliyet (2023)"
+  }];
 
-    "1939-12": [
-      {
-        who: "s",
-        x: {
-          en: "The earthquake that levelled Erzincan in the night of 26–27 December 1939, killing about 33,000 people in the first winter of the war, came from the North Anatolian Fault. In their 2005 review Şengör and his colleagues describe it as a right-lateral fault more than 1,000 km long — the northern boundary of the Anatolian block, which moves westward relative to Eurasia — and re-examine how it originated and grew. Erzincan opened a chain of great ruptures that marched west along the fault through the war years.",
-          tr: "26’yı 27 Aralık 1939’a bağlayan gece Erzincan’ı yerle bir eden ve savaşın ilk kışında yaklaşık 33.000 kişinin ölümüne yol açan deprem, Kuzey Anadolu Fayı’ndan geldi. Şengör ve çalışma arkadaşları 2005 tarihli derlemelerinde bu fayı, Avrasya’ya göre batıya hareket eden Anadolu blokunun kuzey sınırını oluşturan, 1.000 kilometreyi aşkın sağ yanal bir fay olarak tanımlar; kökenini ve nasıl büyüdüğünü de yeniden ele alır. Erzincan, savaş yıllarında fay hattı üzerinde batıya doğru ilerleyen büyük kırılmalar zincirinin ilk halkası oldu."
-        },
-        src: NAF
-      }
-    ],
+  N["1940-04"] = [{
+    who: "s",
+    x: {
+      en: "The law founding the Village Institutes passed on 17 April 1940, and Hasan-Âli Yücel’s Translation Bureau began its work the same year, putting the world’s classics into Turkish. In his book on Yücel, Şengör stresses that for the minister these translations were a policy to bring light to a horizon darkened for centuries, teaching people to think scientifically — and in the same spirit he rates the Village Institutes very highly.",
+      tr: "Köy Enstitüleri Kanunu 17 Nisan 1940’ta kabul edildi; Hasan-Âli Yücel’in Tercüme Bürosu da aynı yıl dünya klasiklerini Türkçeye kazandırma çalışmalarına başladı. Şengör, Yücel üzerine yazdığı kitapta bu çevirilerin bakan için yüzyıllardır kararmış bir ufku aydınlatacak, insanlara bilimsel düşünmeyi öğretecek bir politika olduğunu vurgular; aynı gözle Köy Enstitüleri’ni de çok değerli bulur."
+    },
+    src: "Hasan-Âli Yücel ve Türk Aydınlanması"
+  }];
 
-    "1940-01": [
-      {
-        who: "o",
-        x: {
-          en: "Neutrality, Ortaylı reminded his readers, came at a price. İnönü’s Türkiye lived through years of wartime scarcity: foreign trade was strangled, men were taken from productive work into the army, and requisitioned draught animals had to be stabled in derelict mosques for want of barns. In his judgment it was still a price worth paying to stay out of the fighting.",
-          tr: "Ortaylı, tarafsızlığın bir bedeli olduğunu okurlarına hatırlattı. İnönü Türkiyesi yıllarca savaşın getirdiği darlığı yaşadı: dış ticaret tıkandı, insanlar üretimden koparılıp askere alındı, el konulan çift hayvanları ahır bulunamadığı için harap camilerde barındırıldı. Yine de ona göre bu, savaşın dışında kalmak için ödenmeye değer bir bedeldi."
-        },
-        src: HUR_NEUTRAL
-      }
-    ],
+  N["1940-06"] = [{
+    who: "o",
+    x: {
+      en: "As France fell and Italy entered the war, many expected a German victory; Türkiye, allied to Britain and France since October 1939, stayed out as a non-belligerent. For Ortaylı, the chief merit of İnönü’s wartime diplomacy was sobriety; it fell for no illusions and, remembering 1914–18, kept its distance from Germany.",
+      tr: "Fransa çökerken ve İtalya savaşa girerken pek çok kişi Almanya’nın kazanacağını düşünüyordu; Ekim 1939’dan beri İngiltere ve Fransa’nın müttefiki olan Türkiye ise savaş dışı kaldı. Ortaylı’ya göre İnönü döneminin savaş diplomasisinin asıl erdemi soğukkanlılığıydı; hiçbir hayale kapılmadı ve 1914–18’in dersini unutmadan Almanya’ya mesafeli durdu."
+    },
+    src: "Hürriyet: İkinci Cihan Harbi’nde Türkiye’nin tarafsızlığı (13.6.2021)"
+  }];
 
-    "1940-06": [
-      {
-        who: "o",
-        x: {
-          en: "For Ortaylı the Great War really ended in the forest of Compiègne, with the armistice of 11 November 1918. The victors, he wrote, were as exhausted as the vanquished, nationalism and national hatred were at their height, and the peace then imposed on Germany at Versailles was France’s revenge for 1870 — one of the roots of the Second World War.",
-          tr: "Ortaylı’ya göre Büyük Savaş asıl olarak 11 Kasım 1918’de Compiègne Ormanı’nda imzalanan mütarekeyle bitti. Galipler de yenikler kadar tükenmişti, milliyetçilik ve milletler arası nefret doruktaydı; ardından Versay’da Almanya’ya dayatılan barış, Fransa’nın 1870’in rövanşını almasıydı ve İkinci Dünya Savaşı’nın köklerinden biri oldu."
-        },
-        src: "Milliyet, 13.11.2011 · Büyük savaşın bitişi"
-      }
-    ],
+  N["1941-06"] = [{
+    who: "o",
+    x: {
+      en: "For the Soviet Union, Ortaylı wrote, the war came suddenly, with the German attack across the frontier at Brest. For Türkiye the same news ended a long and tense wait, and Ortaylı passed on the story that İnönü laughed when it reached him.",
+      tr: "Ortaylı’nın yazdığına göre savaş Sovyetler Birliği’ne ansızın, Brest’te sınırı aşan Alman saldırısıyla geldi. Aynı haber Türkiye’de uzun ve gergin bir bekleyişi sona erdirdi; Ortaylı, haber geldiğinde İnönü’nün güldüğünü anlatan rivayeti de aktardı."
+    },
+    src: "Hürriyet: 80. yıl (2025)"
+  }];
 
-    "1941-06": [
-      {
-        who: "o",
-        x: {
-          en: "Looking back eighty years later, Ortaylı stressed how suddenly the war fell on the Soviet Union. German armies struck across the frontier at Brest into a country that was not ready, because Moscow had placed too much trust in its 1939 pact with Berlin.",
-          tr: "Ortaylı, seksen yıl sonra geriye bakarken savaşın Sovyetler Birliği’nin üzerine ne kadar ansızın çöktüğünü vurguladı. Alman orduları Brest’te sınırı aşarak hazırlıksız bir ülkeye girdi; çünkü Moskova 1939’da Berlin’le imzaladığı pakta fazlasıyla güvenmişti."
-        },
-        src: HUR_80
-      },
-      {
-        who: "o",
-        x: {
-          en: "On the Turkish side of the month, Ortaylı argued that the pro-German airs of statesmen such as Şükrü Saracoğlu — the foreign minister who signed the friendship treaty with Germany on 18 June — and Numan Menemencioğlu were not private sympathies but a role played on orders. İnönü, in his reading, was deliberately staging a piece of theatre as part of the balancing act that kept Türkiye out of the war.",
-          tr: "Ayın Türkiye cephesinde Ortaylı, 18 Haziran’da Almanya ile dostluk antlaşmasını imzalayan Dışişleri Bakanı Şükrü Saracoğlu’nun ve Numan Menemencioğlu’nun Alman yanlısı görüntüsünün kişisel bir sempati değil, emirle oynanan bir rol olduğunu savundu. Onun okumasıyla İnönü, Türkiye’yi savaşın dışında tutan denge oyununun bir parçası olarak bilinçli bir tiyatro sahneliyordu."
-        },
-        src: "Gündem Özel · CNN Türk, 15.02.2019"
-      }
-    ],
+  N["1942-01"] = [{
+    who: "o",
+    x: {
+      en: "Among the consequences of the war that still weighed on Europe, Ortaylı named the destruction of its Jews; European Jewry, he wrote, was subjected to an operation of extermination. On 20 January 1942, senior Nazi officials meeting at Wannsee, near Berlin, coordinated that murder across the continent.",
+      tr: "Ortaylı, savaşın Avrupa’nın üzerinde hâlâ ağırlığını hissettiren sonuçları arasında Yahudilerin yok edilişini saydı; yazdığına göre Avrupa Yahudileri bir imha operasyonuna maruz kaldı. 20 Ocak 1942’de Berlin yakınlarındaki Wannsee’de toplanan üst düzey Nazi yöneticileri, bu katliamın kıta çapında yürütülmesini eşgüdüme bağladı."
+    },
+    src: "Hürriyet: 2. Dünya Savaşı bitti ama etkileri devam ediyor (7.5.2017)"
+  }];
 
-    "1942-01": [
-      {
-        who: "o",
-        x: {
-          en: "Ortaylı counted the destruction of European Jewry — and of the Roma — among the war’s defining facts, and stressed what made it unprecedented: the Nazi camps were products of an advanced bureaucracy, of engineering, chemistry and technology. Nothing comparable, he wrote, had existed before in human history; millions were annihilated.",
-          tr: "Ortaylı, Avrupa Yahudilerinin ve Romanların yok edilişini savaşın belirleyici gerçekleri arasında saydı ve onu eşsiz kılan şeyin altını çizdi: Nazi kampları gelişmiş bir bürokrasinin, mühendisliğin, kimyanın ve teknolojinin ürünüydü. Yazdığına göre insanlık tarihinde benzeri daha önce görülmemişti; milyonlarca insan yok edildi."
-        },
-        src: HUR_LEGACY
-      }
-    ],
+  N["1942-08"] = [{
+    who: "o",
+    x: {
+      en: "Ortaylı stressed the material aims behind Hitler’s war in the East — the rich coal of Ukraine and the oil of Baku, since Romanian oil was not enough and German coal had to stretch to allies such as Italy. This month the German drive toward the Caucasus reached Maikop, the first of the oil towns, only to find its wells wrecked; Baku stayed out of reach.",
+      tr: "Ortaylı, Hitler’in Doğu’daki savaşının ardında Ukrayna’nın zengin kömürü ve Bakü’nün petrolü gibi maddi hedefler bulunduğunun altını çizdi. Ona göre Romanya petrolü yetmiyordu, Alman kömürü de İtalya gibi müttefiklerle paylaşılınca tükenecekti. Kafkasya’ya yönelen Alman taarruzu bu ay petrol kentlerinin ilki olan Maykop’a ulaştı, ama kuyuları tahrip edilmiş buldu; Bakü ise hiç ele geçirilemedi."
+    },
+    src: "Hürriyet: 80. yıl (2025)"
+  }];
 
-    "1942-09": [
-      {
-        who: "o",
-        x: {
-          en: "Stalingrad was family history for Ortaylı. As Murat Bardakçı’s guest on the television programme Tarihin Arka Odası he recounted how his mother Şefika, a young Crimean Tatar woman who had studied Russian language and literature in the city, lived through the battle for Stalingrad. After long, separate journeys out of Crimea, his parents met as refugees in wartime Austria, where he was born in 1947.",
-          tr: "Stalingrad, Ortaylı için bir aile hikâyesiydi. Murat Bardakçı’nın Tarihin Arka Odası programına konuk olduğunda, şehirde Rus dili ve edebiyatı okumuş genç bir Kırım Tatarı olan annesi Şefika Hanım’ın Stalingrad muharebesini nasıl yaşadığını anlattı. Anne babası Kırım’dan ayrı ayrı uzun yolculuklardan sonra savaş yıllarında Avusturya’da mülteci olarak tanıştı; Ortaylı 1947’de orada doğdu."
-        },
-        src: "Tarihin Arka Odası · Habertürk TV; " + ZAMAN
-      }
-    ],
+  N["1942-12"] = [{
+    who: "o",
+    x: {
+      en: "Ortaylı held that the war’s greatest loss for Europe, one even some Europeans failed to notice, lay in science and art. On 2 December 1942 the first controlled nuclear chain reaction was achieved in Chicago under Enrico Fermi, who had left Fascist Italy in 1938; Leo Szilard, who had fled Germany in 1933, was among his colleagues.",
+      tr: "Ortaylı, savaşın Avrupa’ya verdiği ve bazı Avrupalıların bile fark etmediği en büyük kaybın bilim ve sanat alanında olduğunu savundu. 2 Aralık 1942’de Chicago’da ilk denetimli nükleer zincirleme tepkime, 1938’de Faşist İtalya’dan ayrılan Enrico Fermi’nin yönetiminde gerçekleştirildi; 1933’te Almanya’dan kaçan Leo Szilard da ekibindeydi."
+    },
+    src: "Hürriyet: 2. Dünya Savaşı bitti ama etkileri devam ediyor (7.5.2017)"
+  }];
 
-    "1942-11": [
-      {
-        who: "o",
-        x: {
-          en: "The Capital Tax passed this month fell hardest on non-Muslim merchants. Ortaylı called it a plain disgrace, and insisted it should not be filed away as a quarrel between minority and majority: in provincial towns such as Bartın he had found old Muslim families, the Yirmibeşoğlu family among them, ruined by it too.",
-          tr: "Bu ay çıkarılan Varlık Vergisi’nin en ağır yükü gayrimüslim tüccarlara bindi. Ortaylı vergiyi düpedüz bir rezalet olarak niteledi ve bunun bir azınlık-çoğunluk meselesine indirgenmemesi gerektiğini söyledi: Bartın gibi taşra kentlerinde Yirmibeşoğulları gibi köklü Müslüman ailelerin de bu vergiyle çöktüğünü görmüştü."
-        },
-        src: ZAMAN
-      }
-    ],
+  N["1943-01"] = [{
+    who: "s",
+    x: {
+      en: "At Adana on 30–31 January, Churchill pressed İnönü to join the Allies, and failed. Şengör takes the opposite line to the usual praise of İnönü’s caution. In an episode of his online series of what-if conversations he argued that Atatürk, had he lived, would have taken Türkiye into the war without harm to the country and brought it out well — he would not have been surprised, he said, if Mosul and Kirkuk had been won.",
+      tr: "Churchill 30–31 Ocak’ta Adana’da İnönü’yü Müttefiklerin safında savaşa girmeye ikna etmeye çalıştı, ama başaramadı. Şengör, İnönü’nün temkinliliğine yöneltilen yaygın övgüye karşı çıkar. Varsayımsal tarih sorularını tartıştığı internet dizisinin bir bölümünde, Atatürk yaşasaydı Türkiye’yi ülkeye zarar vermeden savaşa sokacağını ve savaştan kazançlı çıkaracağını savundu; Musul ile Kerkük’ün alınmasına bile şaşırmayacağını söyledi."
+    },
+    src: "YouTube, Celâl Şengör ile Olmasaydı Ne Olurdu?: Atatürk 10 Yıl Daha Yaşasaydı Ne Olurdu? (ca. 2023); Aydınlık"
+  }];
 
-    "1943-01": [
-      {
-        who: "o",
-        x: {
-          en: "Ortaylı warned against reducing İnönü — the man Churchill came to Adana this month to win over — to the head of an authoritarian one-party republic. In his reading İnönü embodied the whole evolution that twentieth-century Turkish politics and administration went through.",
-          tr: "Ortaylı, Churchill’in bu ay Adana’ya gelip ikna etmeye çalıştığı İnönü’yü otoriter bir tek parti cumhuriyetinin başkanından ibaret görmeye karşı uyardı. Onun okumasıyla İnönü, 20. yüzyıl Türk siyasetinin ve devlet idaresinin geçirdiği bütün evrimi temsil ediyordu."
-        },
-        src: "Hürriyet, 07.01.2024 · Ölümünün 50. yılında İsmet İnönü"
-      }
-    ],
+  N["1943-02"] = [{
+    who: "o",
+    x: {
+      en: "Ortaylı wrote in Milliyet that Stalingrad truly deserved its title of hero city. The last German troops in the ruins surrendered on 2 February 1943; Stalin first named Stalingrad a hero city in May 1945, and the title became a formal Soviet honour in 1965, by which time the city had been renamed Volgograd.",
+      tr: "Ortaylı, Milliyet’teki bir yazısında Stalingrad’ın kahraman şehir unvanını gerçekten hak ettiğini yazdı. Harabelerdeki son Alman birlikleri 2 Şubat 1943’te teslim oldu; Stalin kente kahraman şehir adını ilk kez Mayıs 1945’te verdi, unvan 1965’te resmî bir Sovyet nişanına dönüştüğünde ise kentin adı çoktan Volgograd olmuştu."
+    },
+    src: "Milliyet: Stalingrad kahraman şehir unvanını hak eden bir yerdi (ca. 2010)"
+  }];
 
-    "1943-02": [
-      {
-        who: "o",
-        x: {
-          en: "When the German Sixth Army — which he put at some 250,000 men — surrendered on 2 February, Stalingrad had, in Ortaylı’s judgment, fully earned its title of hero city: its people had held out street by street. He added that the party’s political commissar there was Nikita Khrushchev, a stubborn and ruthless party man who made his career at Stalingrad — and who later renamed the city Volgograd, wiping Stalin’s name off the Soviet map.",
-          tr: "Ortaylı’ya göre, 250.000 kişilik olduğunu belirttiği Alman 6. Ordusu 2 Şubat’ta teslim olduğunda Stalingrad kahraman şehir unvanını sonuna kadar hak etmişti: halkı sokak sokak direnmişti. Şehirdeki parti siyasi komiserinin, kariyerini Stalingrad’da yapan inatçı ve acımasız Nikita Kruşçev olduğunu da hatırlattı; Kruşçev daha sonra şehrin adını Volgograd yapacak, Stalin’in adını Sovyet haritasından silecekti."
-        },
-        src: "Milliyet, 07.02.2010 · Stalingrad kahraman şehir unvanını hak eden bir yerdi"
-      }
-    ],
+  N["1943-11"] = [{
+    who: "o",
+    x: {
+      en: "Ortaylı linked the two fronts. Once the Soviets had won at Stalingrad, he wrote, Stalin, Churchill and Roosevelt met at Tehran, from 28 November to 1 December 1943, and fixed May 1944 for the invasion of France. The landing came about a month later than planned, on 6 June 1944.",
+      tr: "Ortaylı iki cepheyi birbirine bağladı. Yazdığına göre Sovyetler Stalingrad’ı kazandıktan sonra Stalin, Churchill ve Roosevelt 28 Kasım–1 Aralık 1943’te Tahran’da bir araya geldi ve Fransa’ya yapılacak çıkarmayı Mayıs 1944’e bağladı. Çıkarma, planlanandan yaklaşık bir ay sonra, 6 Haziran 1944’te gerçekleşti."
+    },
+    src: "Hürriyet: 80. yıl (2025)"
+  }];
 
-    "1943-11": [
-      {
-        who: "o",
-        x: {
-          en: "Ortaylı wrote that Germany’s post-war fate was decided at the Big Three meetings in Tehran and, later, Yalta. In those years Roosevelt put forward the idea of turning Germany into a purely agricultural country stripped of industry, while Stalin — against expectation — wanted a Germany left standing and brushed the American model aside.",
-          tr: "Ortaylı, Almanya’nın savaş sonrası kaderinin Üç Büyükler’in Tahran’daki ve ardından Yalta’daki buluşmalarında belirlendiğini yazdı. O yıllarda Roosevelt Almanya’yı sanayiden arındırılmış bir tarım ülkesine dönüştürme fikrini ortaya atarken Stalin, beklenenin aksine, ayakta kalan bir Almanya istedi ve Amerikan modelini bir kenara itti."
-        },
-        src: HUR_POSTWAR
-      }
-    ],
+  N["1943-12"] = [{
+    who: "o",
+    x: {
+      en: "At Cairo, from 4 to 6 December, İnönü met Roosevelt and Churchill and again avoided a commitment to enter the war. Ortaylı defended that refusal. Had Türkiye taken up Britain’s offer of a fighting alliance, he argued, Germany would have occupied its western coasts, and the Red Army would then have come in as well.",
+      tr: "İnönü 4–6 Aralık’ta Kahire’de Roosevelt ve Churchill’le görüştü ve savaşa girme taahhüdünden yine kaçındı. Ortaylı bu tutumu savundu. Ona göre Türkiye, İngiltere’nin kendisini savaşa sokacak ittifak teklifini kabul etseydi, Almanya batı kıyılarını işgal edecek, ardından Kızıl Ordu da devreye girecekti."
+    },
+    src: "Hürriyet: İkinci Cihan Harbi’nde Türkiye’nin tarafsızlığı (13.6.2021)"
+  }];
 
-    "1943-12": [
-      {
-        who: "o",
-        x: {
-          en: "At Cairo this month Roosevelt and Churchill pressed İnönü once more to bring Türkiye into the war. Whether his refusal was a great success or a blunder is still argued in Türkiye; Ortaylı took up the quarrel in a column on the distortions of recent history, and his own verdict, repeated across many columns, was that staying out had been right.",
-          tr: "Roosevelt ve Churchill bu ay Kahire’de Türkiye’yi savaşa sokması için İnönü’yü bir kez daha zorladı. İnönü’nün bu baskıyı geri çevirmesinin büyük bir başarı mı yoksa bir hata mı olduğu Türkiye’de hâlâ tartışılır; Ortaylı bu tartışmayı yakın tarihin çarpıtılmasını konu alan bir yazısında ele aldı. Pek çok yazısında tekrarladığı kendi hükmü ise savaşın dışında kalmanın doğru olduğuydu."
-        },
-        src: "Hürriyet, 14.01.2024 · Yakın tarih çarpıtmaları"
-      }
-    ],
+  N["1944-02"] = [{
+    who: "s",
+    x: {
+      en: "The Bolu–Gerede earthquake of 1 February 1944 was the fourth great shock in just over four years to move westward along northern Anatolia, after Erzincan (1939), Niksar–Erbaa (1942) and Tosya–Ladik (1943). From this sequence İhsan Ketin concluded in 1948 that one great fault crossed the whole region; Şengör and McKenzie later called his paper one of the most important forerunners of modern studies of how continents deform, and Şengör’s 2005 review of the North Anatolian Fault was dedicated to Ketin’s memory.",
+      tr: "1 Şubat 1944’teki Bolu–Gerede depremi, Erzincan (1939), Niksar–Erbaa (1942) ve Tosya–Ladik (1943) depremlerinin ardından, dört yılı biraz aşan bir sürede Kuzey Anadolu boyunca batıya doğru ilerleyen dördüncü büyük sarsıntıydı. İhsan Ketin 1948’de bu diziden, bütün bölgeyi kat eden tek bir büyük fay bulunduğu sonucunu çıkardı. Şengör ve McKenzie bu makaleyi sonradan kıtaların nasıl deforme olduğunu inceleyen modern çalışmaların en önemli habercilerinden biri saydı; Şengör’ün 2005 tarihli Kuzey Anadolu Fayı derlemesi de Ketin’in anısına ithaf edildi."
+    },
+    src: "Şengör & McKenzie (1997); Şengör et al., Annual Review of Earth and Planetary Sciences 33 (2005)"
+  }];
 
-    "1944-02": [
-      {
-        who: "s",
-        x: {
-          en: "Barely four years after Erzincan, the North Anatolian Fault broke again on 1 February 1944, around Bolu and Gerede — its fourth great rupture since 1939, after Erzincan, Erbaa–Niksar (1942) and Tosya–Ladik (1943). In the picture drawn by Şengör and his colleagues the fault is the northern boundary of the westward-moving Anatolian block; these wartime shocks were part of a westward march of ruptures that would reach İzmit and Düzce in 1999.",
-          tr: "Erzincan’dan ancak dört yıl sonra, 1 Şubat 1944’te Kuzey Anadolu Fayı Bolu ve Gerede çevresinde yeniden kırıldı: Erzincan, Erbaa–Niksar (1942) ve Tosya–Ladik’in (1943) ardından bu, 1939’dan beri dördüncü büyük kırılmaydı. Şengör ve çalışma arkadaşlarının çizdiği tabloda fay, batıya hareket eden Anadolu blokunun kuzey sınırıdır; savaş yıllarının bu sarsıntıları, 1999’da İzmit ve Düzce’ye ulaşacak olan, batıya doğru ilerleyen kırılmalar dizisinin parçasıydı."
-        },
-        src: NAF
-      }
-    ],
+  N["1944-05"] = [{
+    who: "o",
+    x: {
+      en: "The upheaval of May 1944 was family history for Ortaylı. His mother left Crimea by sea that month as the Red Army retook the peninsula, and reached a camp for displaced Crimeans in Austria, where he was born in 1947. In his book İmparatorluğun Son Nefesi he counted the Crimean Turks as part of the Ottoman world and held that their cultural continuity had to be preserved.",
+      tr: "Mayıs 1944’ün altüst oluşu Ortaylı için bir aile tarihiydi. Annesi, Kızıl Ordu yarımadayı geri alırken o ay Kırım’dan deniz yoluyla ayrıldı ve Avusturya’da yerinden edilmiş Kırımlıların kaldığı bir kampa ulaştı; Ortaylı 1947’de orada dünyaya geldi. İmparatorluğun Son Nefesi adlı kitabında Kırım Türklerini Osmanlı dünyasının bir parçası saydı ve kültürel sürekliliklerinin korunması gerektiğini savundu."
+    },
+    src: "İmparatorluğun Son Nefesi (T24, 2014); Nuriye Ortaylı, T24"
+  }];
 
-    "1944-05": [
-      {
-        who: "o",
-        x: {
-          en: "Ortaylı — himself born in 1947 to Crimean Tatar parents in an Austrian refugee camp — wrote that in May 1944 the Crimean peninsula was emptied of most of its people: the Tatars above all, together with its other small minorities, were removed by deportation and destruction. Seventy years on, as Crimea changed hands again, he was still pleading that the Tatars’ civil rights, schools and culture be protected, since they could not go back to the villages cleared in 1944.",
-          tr: "1947’de Avusturya’da bir mülteci kampında Kırım Tatarı bir anne babanın çocuğu olarak doğan Ortaylı, Mayıs 1944’te Kırım yarımadasının, halkının büyük kısmından boşaltıldığını yazdı: başta Tatarlar olmak üzere yarımadanın öteki küçük azınlıkları da sürgün ve imhayla yurtlarından koparıldı. Yetmiş yıl sonra, Kırım yeniden el değiştirirken, 1944’te boşaltılan köylerine dönemeyen Tatarların medeni haklarının, okullarının ve kültürlerinin korunması çağrısını yineliyordu."
-        },
-        src: "Milliyet, 2014 · Kırım olayları"
-      },
-      {
-        who: "o",
-        x: {
-          en: "Ortaylı also traced the long aftermath. Even after a later Soviet decree opened the way home on paper, return stayed blocked in practice for many years — and among the very few Muslims exceptionally allowed back were, tellingly, vine-growers and winemakers.",
-          tr: "Ortaylı sürgünün uzun süren sonrasını da anlattı. Sonraki bir Sovyet kararnamesi dönüşün yolunu kâğıt üzerinde açtıktan sonra bile geri dönüş uzun yıllar fiilen engellendi; istisnai olarak geri dönmesine izin verilen bir avuç Müslüman arasında, dikkat çekici biçimde, bağcılıktan ve şarapçılıktan anlayanlar vardı."
-        },
-        src: "Atlas dergisi · Kırım"
-      }
-    ],
+  N["1944-06"] = [{
+    who: "o",
+    x: {
+      en: "Ortaylı counted the Straits among the successes of Türkiye’s wartime diplomacy. The country, he wrote, applied the Montreux Convention well and opened the Straits to no belligerent’s navy. The rule was sorely tested this month, when British protests that armed German vessels had been let through in the guise of merchant ships cost Foreign Minister Numan Menemencioğlu his post.",
+      tr: "Ortaylı, Boğazlar meselesini Türkiye’nin savaş dönemi diplomasisinin başarıları arasında saydı. Yazdığına göre ülke Montrö Boğazlar Sözleşmesi’ni iyi uyguladı ve Boğazları hiçbir savaşan tarafın donanmasına açmadı. Bu kural bu ay ağır bir sınavdan geçti; silahlı Alman gemilerinin ticaret gemisi kılığında Boğazlardan geçirildiğine dair İngiliz protestoları, Dışişleri Bakanı Numan Menemencioğlu’na görevini kaybettirdi."
+    },
+    src: "Hürriyet: İkinci Cihan Harbi’nde Türkiye’nin tarafsızlığı (13.6.2021)"
+  }];
 
-    "1944-06": [
-      {
-        who: "o",
-        x: {
-          en: "Ortaylı gave the Red Army the main credit for beating the Nazis and driving them out of Russia and Eastern Europe. But he named two forces that freed Europe: Soviet fighting power, made effective by Allied weapons aid, and the Western armies that came in through Italy and — from this month — Normandy.",
-          tr: "Ortaylı, Nazileri yenip Rusya’dan ve Doğu Avrupa’dan söküp atmanın her şeyden önce Kızıl Ordu’nun eseri olduğunu söyledi. Ama Avrupa’yı Nazizmden kurtaran iki güçten söz etti: Müttefik silah yardımıyla etkili hâle gelen Sovyet savaş gücü ve İtalya’dan, bu aydan itibaren de Normandiya’dan giren Batılı ordular."
-        },
-        src: "Sputnik Türkiye, 07.05.2015"
-      }
-    ],
+  N["1944-08"] = [{
+    who: "o",
+    x: {
+      en: "Ortaylı named Europe’s Roma, alongside its Jews, among the peoples subjected to extermination in the war. On the night of 2–3 August 1944, the SS murdered the last prisoners of the Roma and Sinti family camp at Auschwitz-Birkenau; 2 August is now a day of remembrance for the Roma genocide.",
+      tr: "Ortaylı, savaşta imhaya maruz kalan halklar arasında Avrupa Yahudilerinin yanında Avrupa’nın Romanlarını da saydı. 2–3 Ağustos 1944 gecesi SS, Auschwitz-Birkenau’daki Roman ve Sinti aile kampının son tutsaklarını öldürdü; 2 Ağustos bugün Roman soykırımını anma günüdür."
+    },
+    src: "Hürriyet: 2. Dünya Savaşı bitti ama etkileri devam ediyor (7.5.2017)"
+  }];
 
-    "1944-08": [
-      {
-        who: "o",
-        x: {
-          en: "The heart of İnönü’s wartime diplomacy, Ortaylı argued, was that it harboured no illusions: remembering where the German alliance of 1914 had led, Ankara stayed clear of both a German alliance and German ideology. In another column he recalled that İsmet had already been a voice of reason in 1914, before the Ottoman plunge into the First World War.",
-          tr: "Ortaylı’ya göre İnönü’nün savaş dönemi diplomasisinin özü hiçbir hayale kapılmamasıydı: 1914’teki Alman ittifakının nereye vardığını unutmayan Ankara hem Almanya ile ittifaktan hem de Alman ideolojisinden uzak durdu. Başka bir yazısında da İsmet’in daha 1914’te, Osmanlı’nın Birinci Dünya Savaşı’na girişinden önce akıl sesi olduğunu hatırlattı."
-        },
-        src: HUR_NEUTRAL + "; Hürriyet, 2020 · Birinci Dünya Savaşı’na girişimizden evvelki akîl ses: İsmet Paşa"
-      }
-    ],
+  N["1945-02"] = [{
+    who: "s",
+    x: {
+      en: "Türkiye declared war on Germany and Japan on 23 February, in time to qualify for the founding conference of the United Nations. In Şengör’s view, İnönü was trying to do what Atatürk would have done, entering the war on terms that served Türkiye, but by February 1945 it was too late.",
+      tr: "Türkiye 23 Şubat’ta Almanya’ya ve Japonya’ya savaş ilan etti ve Birleşmiş Milletler’in kuruluş konferansına katılma hakkını son anda kazandı. Şengör’e göre İnönü, Atatürk’ün yapacağı şeyi, yani Türkiye’nin çıkarına olacak koşullarla savaşa girmeyi deniyordu, ama Şubat 1945’te artık çok geçti."
+    },
+    src: "YouTube, Celâl Şengör ile Olmasaydı Ne Olurdu?: Atatürk 10 Yıl Daha Yaşasaydı Ne Olurdu? (ca. 2023); Aydınlık"
+  }, {
+    who: "o",
+    x: {
+      en: "At Yalta this month the Big Three shaped Europe’s postwar order. Ortaylı counted the division of Europe among the war’s longest shadows. When the continent reunited after four decades of communist rule in the East, he wrote, the gap between East and West that had existed before 1940 turned out to have grown wider still.",
+      tr: "Üç Büyükler bu ay Yalta’da Avrupa’nın savaş sonrası düzenini biçimlendirdi. Ortaylı, Avrupa’nın bölünmesini savaşın en uzun gölgeleri arasında saydı. Yazdığına göre kıta, Doğu’daki kırk yıllık komünist yönetimin ardından yeniden birleştiğinde, Doğu ile Batı arasında 1940’tan önce de var olan uçurumun daha da derinleştiği görüldü."
+    },
+    src: "Hürriyet: 2. Dünya Savaşı bitti ama etkileri devam ediyor (7.5.2017)"
+  }];
 
-    "1945-02": [
-      {
-        who: "o",
-        x: {
-          en: "Writing about Yalta, Ortaylı argued that the conference proved İnönü right. Had Türkiye entered the war, he reasoned, it would not have come out of it like Greece: along with the other Balkan countries it would have been abandoned to the Soviet sphere.",
-          tr: "Ortaylı, Yalta üzerine yazarken konferansın İnönü’yü haklı çıkardığını savundu. Ona göre Türkiye savaşa girseydi Yunanistan gibi paçayı kurtaramaz, öteki Balkan ülkeleriyle birlikte Sovyet nüfuz alanına terk edilirdi."
-        },
-        src: "Hürriyet, 23.05.2021 · Yeni çizilen sınırlar"
-      }
-    ],
+  N["1945-04"] = [{
+    who: "o",
+    x: {
+      en: "In Ortaylı’s telling of the war’s last act, the Red Army took German territory up to the Elbe and then the capital itself. American and Soviet troops met on the Elbe at Torgau on 25 April; on 30 April Hitler killed himself in his Berlin bunker, and the city surrendered on 2 May.",
+      tr: "Ortaylı’nın anlattığı son perdede Kızıl Ordu Alman topraklarını Elbe’ye kadar ele geçirdi, ardından başkentin kendisini aldı. Amerikan ve Sovyet askerleri 25 Nisan’da Elbe kıyısındaki Torgau’da buluştu; Hitler 30 Nisan’da Berlin’deki sığınağında intihar etti, kent 2 Mayıs’ta teslim oldu."
+    },
+    src: "Hürriyet: 80. yıl (2025)"
+  }];
 
-    "1945-04": [
-      {
-        who: "o",
-        x: {
-          en: "Marking eighty years since the war’s end, Ortaylı described how the Red Army swept across German territory as far as the Elbe and took Berlin itself. That strength, he stressed, had been rebuilt above all from the winter of 1943, when the vast Soviet army was re-equipped around Stalingrad.",
-          tr: "Savaşın bitişinin 80. yılında Ortaylı, Kızıl Ordu’nun Alman topraklarını Elbe’ye kadar nasıl silip süpürdüğünü ve başkent Berlin’i ele geçirdiğini anlattı. Bu gücün her şeyden önce 1943 kışından itibaren, dev Sovyet ordusunun Stalingrad çevresinde yeniden donatılmasıyla toparlandığını vurguladı."
-        },
-        src: HUR_80
-      }
-    ],
+  N["1945-05"] = [{
+    who: "o",
+    x: {
+      en: "Ortaylı dated the end of the war in Europe to 7 May 1945, the day of the German surrender at Reims. Its effects, he argued, lived on, for no war had so devastated the continent that led the world in interpreting events and writing history.",
+      tr: "Ortaylı, Avrupa’daki savaşın sonunu Almanya’nın Reims’te teslim olduğu 7 Mayıs 1945’e tarihledi. Ona göre savaşın etkileri sürüyordu; çünkü hiçbir savaş, dünyayı yorumlamada ve tarih yazımında öncülük eden bu kıtayı bu kadar yıkmamıştı."
+    },
+    src: "Hürriyet: 2. Dünya Savaşı bitti ama etkileri devam ediyor (7.5.2017); Hürriyet: 80. yıl (2025)"
+  }, {
+    who: "s",
+    x: {
+      en: "Şengör has warned that ideologies discarded by history can come back — Nazism and Fascism among them, and in his view Marxism too. His remedy is to cling to Atatürk’s rationalism, which for him is simply another name for reason.",
+      tr: "Şengör, tarihin bir kenara attığı ideolojilerin geri dönebileceği uyarısında bulunuyor; bunların arasında Nazizm ve Faşizm var, ona göre Marksizm de. Çare olarak, aklın öbür adı saydığı Atatürk akılcılığına sımsıkı tutunmayı öneriyor."
+    },
+    src: "Şalom: Atatürk akılcılığına sıkı sıkı sarılalım (2019)"
+  }];
 
-    "1945-05": [
-      {
-        who: "o",
-        x: {
-          en: "The war in Europe ended on 7 May 1945, Ortaylı wrote, but its effects did not. Europe was split in two, and only when the communist regimes fell forty years later did it become clear how far East and West had drifted apart. The least noticed loss was in science and art: when Germans in the 1960s asked whether they were still a nation of poets and thinkers, the answer was no.",
-          tr: "Ortaylı’ya göre Avrupa’da savaş 7 Mayıs 1945’te bitti ama etkileri bitmedi. Avrupa ikiye bölündü; Doğu ile Batı’nın birbirinden ne kadar uzaklaştığı ancak kırk yıl sonra komünist rejimler çöktüğünde anlaşıldı. En az fark edilen kayıp bilimde ve sanattaydı: 1960’larda Almanlar hâlâ bir şairler ve düşünürler milleti olup olmadıklarını sorduğunda cevap hayırdı."
-        },
-        src: HUR_LEGACY
-      }
-    ],
+  N["1945-07"] = [{
+    who: "o",
+    x: {
+      en: "Ortaylı traced Germany’s postwar fate through three conferences of the Big Three — Tehran, Yalta and this month’s meeting at Potsdam. Roosevelt, he noted, had been drawn to the idea of an agrarian Germany stripped of its industry; Stalin wanted a Germany left standing and did not favour that model.",
+      tr: "Ortaylı, Almanya’nın savaş sonrası kaderini Üç Büyükler’in üç konferansı — Tahran, Yalta ve bu ay toplanan Potsdam — üzerinden izledi. Onun belirttiğine göre Roosevelt, sanayisinden arındırılmış bir tarım ülkesi Almanya fikrine ilgi duymuştu; Stalin ise ayakta kalan bir Almanya istiyordu ve bu modeli benimsemiyordu."
+    },
+    src: "Hürriyet: 2. Dünya Savaşı sonrası dünya (ca. 2024)"
+  }];
 
-    "1945-07": [
-      {
-        who: "o",
-        x: {
-          en: "Ortaylı considered the later legend of a new Germany built from zero an exaggeration. In war, he argued, the most important factor of production is people — and Germany had kept its engineers and scientists away from the front lines, which is why, in his view, the post-war country did not have to start from nothing.",
-          tr: "Ortaylı, yeni bir Almanya’nın sıfırdan kurulduğu yolundaki sonradan yaygınlaşan efsaneyi abartılı buldu. Ona göre savaşta en önemli üretim faktörü insandır ve Almanya mühendislerini, bilim insanlarını cepheden uzak tutmuştu; savaş sonrası Almanya’nın sıfırdan başlamak zorunda kalmamasının nedeni de buydu."
-        },
-        src: HUR_POSTWAR
-      }
-    ],
+  N["1945-08"] = [{
+    who: "s",
+    x: {
+      en: "Şengör condemns the atomic bombing of Japan without qualification. In a 2023 episode of his online series of what-if conversations he called the dropping of the bomb murder. Hiroshima was bombed on 6 August and Nagasaki on 9 August; by the end of 1945 about 90,000–166,000 people had died in Hiroshima and 60,000–80,000 in Nagasaki.",
+      tr: "Şengör, Japonya’ya atom bombası atılmasını hiçbir çekince koymadan mahkûm eder. Varsayımsal tarih sorularını tartıştığı internet dizisinin 2023’teki bir bölümünde bombanın atılmasını cinayet olarak niteledi. Hiroşima 6 Ağustos’ta, Nagazaki 9 Ağustos’ta bombalandı; 1945’in sonuna kadar Hiroşima’da yaklaşık 90.000–166.000, Nagazaki’de 60.000–80.000 kişi hayatını kaybetti."
+    },
+    src: "YouTube, Celâl Şengör ile Olmasaydı Ne Olurdu?: Atom Bombası Japonya’ya Atılmasaydı? (2023)"
+  }];
 
-    "1945-09": [
-      {
-        who: "o",
-        x: {
-          en: "Ortaylı traced the tensions of our own day among China, Japan and Korea straight back to the Second World War: the crisis of the Far East, he wrote, stems entirely from those years. It was one of his reasons for insisting that the war, though long over, never stopped producing effects.",
-          tr: "Ortaylı, günümüzde Çin, Japonya ve Kore arasındaki gerginlikleri doğrudan İkinci Dünya Savaşı’na bağladı; Uzakdoğu’daki krizin tümüyle o yıllardan kaynaklandığını yazdı. Savaşın çoktan bitmiş olsa da etkilerini üretmeyi hiç bırakmadığı yolundaki ısrarının gerekçelerinden biri buydu."
-        },
-        src: HUR_LEGACY
-      }
-    ]
-  };
+  N["1945-09"] = [{
+    who: "o",
+    x: {
+      en: "Ortaylı traced the tensions that still divide the Far East, between China, Japan and Korea, straight back to the war years. On 2 September Japan formally surrendered, and Korea, freed from Japanese rule, was divided at the 38th parallel between Soviet and American occupation.",
+      tr: "Ortaylı, Uzak Doğu’yu bugün de bölen Çin, Japonya ve Kore arasındaki gerilimlerin kökünü doğrudan savaş yıllarına bağladı. Japonya 2 Eylül’de resmen teslim oldu; Japon yönetiminden kurtulan Kore ise 38. paralel boyunca Sovyet ve Amerikan işgal bölgelerine ayrıldı."
+    },
+    src: "Hürriyet: 2. Dünya Savaşı bitti ama etkileri devam ediyor (7.5.2017)"
+  }];
 })();

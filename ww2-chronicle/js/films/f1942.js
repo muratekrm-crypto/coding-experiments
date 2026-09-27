@@ -1,450 +1,723 @@
-/* WW2 CHRONICLE — month films, 1942 (AGENT-FILMS-B)
-   Format per SPEC: a title card + 3–5 shots per month, 35–60 s in all.
-   sub = [fractionOfShot, {en,tr}], computed by A(): after a short lead-in,
-   each line is held on screen in proportion to its length (the longer of
-   EN/TR), so every shot reads at a steady pace.
-   Speech and quoted documents carry an ALL-CAPS speaker head followed by
-   ": " — plain narration never contains ": " and so can never be split.
-   Holocaust scenes use only the grim train or the candle-lit memorial.
-   `flags` is given as a list of country codes ("us", "uk", "su", "tr" …):
-   still truthy for the SPEC contract, and it lets the engine draw the
-   nations actually present instead of generic flags. */
+/* Month films, 1942 — FILMS-B.
+   Data only; js/cinema.js plays them (SPEC §9.3). Each film is a title card
+   followed by 4–6 scene shots. Subtitles narrate with dates and numbers;
+   documented speech carries an upper-case speaker head (SPEC §9.4).
+   Quotation sources are noted in comments beside each quoted line. */
 window.WW2FILMS = window.WW2FILMS || {};
 (function (F) {
-  "use strict";
 
-  function T(en, tr) { return { en: en, tr: tr }; }
-  function L(x, y, en, tr) { return { x: x, y: y, t: T(en, tr) }; }
+/* ---------------------------------------------------------------- JANUARY 1942 */
+F["1942-01"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "JANUARY 1942", tr: "OCAK 1942" },
+                             subT: { en: "Alliance and Abyss", tr: "İttifak ve Uçurum" } } },
+  { s: "conf", d: 10.5,
+    p: { n: 4, sign: true, flags: ["us", "uk", "su", "cn"], mood: "formal", room: "office" },
+    cap: { en: "WASHINGTON · 1 JANUARY 1942", tr: "WASHINGTON · 1 OCAK 1942" },
+    sub: [
+      [.05, { en: "Twenty-six nations, called the United Nations by Roosevelt, vow to fight on together.",
+              tr: "Roosevelt’in Birleşmiş Milletler dediği 26 ülke, birlikte savaşmaya ant içer." }],
+      // Declaration by United Nations, 1 January 1942, preamble.
+      [.47, { en: "THE DECLARATION: “…to preserve human rights and justice in their own lands as well as in other lands…”",
+              tr: "BEYANNAME: “…kendi topraklarında olduğu kadar başka topraklarda da insan haklarını ve adaleti korumak…”" }]
+    ] },
+  { s: "map", d: 10,
+    p: { region: "east",
+         title: { en: "GENERAL OFFENSIVE · JANUARY 1942", tr: "GENEL TAARRUZ · OCAK 1942" },
+         ink: "axis_1941_12",
+         labels: ["moscow", "leningrad", "rzhev", "vyazma", "kharkiv", "crimea"],
+         arrows: [["kalinin", "rzhev", "allied"],
+                  ["moscow", "vyazma", "allied"],
+                  { from: [38.4, 49.3], to: [36.3, 48.85], side: "allied" }] },
+    sub: [
+      [.06, { en: "On 5 January, Stalin orders an offensive along the whole front, from Leningrad to the Crimea.",
+              tr: "5 Ocak’ta Stalin, Leningrad’dan Kırım’a kadar bütün cephede taarruz emri verir." }],
+      [.53, { en: "The Red Army is too worn for so much. Around Rzhev and Vyazma, the attacks bog down.",
+              tr: "Kızıl Ordu bu kadarı için fazla yıpranmıştır. Rjev ve Vyazma çevresinde saldırılar tıkanır." }]
+    ] },
+  { s: "winter", d: 7,
+    p: { n: 6, rifles: true, blizzard: true, ski: true, forest: true, dir: -1 },
+    cap: { en: "RZHEV · JANUARY 1942", tr: "RJEV · OCAK 1942" },
+    sub: [
+      [.1, { en: "The Rzhev battles will last fifteen months and cost hundreds of thousands of Soviet lives.",
+             tr: "Rjev muharebeleri on beş ay sürecek, yüz binlerce Sovyet askerinin canına mal olacak." }]
+    ] },
+  { s: "desert", d: 9,
+    p: { tanks: 5, trucks: 2, dust: true },
+    cap: { en: "CYRENAICA · 21 JANUARY 1942", tr: "SİRENAYKA · 21 OCAK 1942" },
+    sub: [
+      [.06, { en: "Rommel strikes back, catching the overstretched British by surprise.",
+              tr: "Rommel karşı saldırıya geçer; hatları fazla uzamış İngilizleri gafil avlar." }],
+      [.5, { en: "He retakes Benghazi on 29 January. The front settles at Gazala, west of Tobruk.",
+             tr: "29 Ocak’ta Bingazi’yi geri alır. Cephe Tobruk’un batısında, Gazala’da durulur." }]
+    ] },
+  { s: "noir", d: 12, look: "winter",
+    p: { desk: true, lamp: true, papers: true, blinds: true, figure: true, typewriter: true },
+    cap: { en: "WANNSEE, BERLIN · 20 JANUARY 1942", tr: "WANNSEE, BERLİN · 20 OCAK 1942" },
+    sub: [
+      [.04, { en: "A lakeside villa. Reinhard Heydrich chairs a meeting of fifteen senior officials.",
+              tr: "Göl kıyısında bir villa. Reinhard Heydrich on beş kişilik bir toplantıyı yönetir." }],
+      [.4, { en: "Their task is to coordinate the murder of Europe’s Jews, already under way.",
+             tr: "Görevleri, çoktan başlamış olan Avrupa Yahudilerinin katliamını eşgüdümlemek." }],
+      [.74, { en: "The minutes list eleven million Jews, country by country.",
+              tr: "Tutanak, ülke ülke on bir milyon Yahudi sayar." }]
+    ] },
+  { s: "memorial", d: 8.5,
+    p: { candles: 6, star: true, stone: true,
+         names: ["CHEŁMNO", "BEŁŻEC", "SOBIBÓR", "TREBLINKA", "MAJDANEK", "AUSCHWITZ-BIRKENAU"],
+         inscription: { en: "In memory of the murdered Jews of Europe", tr: "Katledilen Avrupa Yahudilerinin anısına" } },
+    sub: [
+      [.08, { en: "The killing had already begun. Wannsee harnessed the state’s ministries to it.",
+              tr: "Katliam çoktan başlamıştı. Wannsee, devletin bakanlıklarını bu işe koştu." }],
+      [.55, { en: "Some six million Jewish men, women and children would be murdered.",
+              tr: "Yaklaşık altı milyon Yahudi erkek, kadın ve çocuk katledilecekti." }]
+    ] }
+] };
 
-  /* lines = [[en, tr], …] → [[fraction, {en,tr}], …] (ascending, < 1) */
-  function A(lines) {
-    var lead = 0.04, w = [], sum = 0, i, f = lead, out = [];
-    for (i = 0; i < lines.length; i++) {
-      w.push(Math.max(lines[i][0].length, lines[i][1].length) + 12);
-      sum += w[i];
-    }
-    for (i = 0; i < lines.length; i++) {
-      out.push([Math.round(f * 1000) / 1000, T(lines[i][0], lines[i][1])]);
-      f += (1 - lead) * w[i] / sum;
-    }
-    return out;
-  }
-  function shot(s, d, p, lines) { return { s: s, d: d, p: p, sub: A(lines) }; }
-  function title(en, tr, subEn, subTr) {
-    return { s: "title", d: 3.4, p: { t: T(en, tr), subT: T(subEn, subTr) } };
-  }
+/* --------------------------------------------------------------- FEBRUARY 1942 */
+F["1942-02"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "FEBRUARY 1942", tr: "ŞUBAT 1942" },
+                             subT: { en: "No Safe Harbour", tr: "Güvenli Liman Yok" } } },
+  { s: "air", d: 9.5,
+    p: { skyMode: "day", kind: "biplane", bombers: 6, fighters: 0, tracers: true, flak: true },
+    cap: { en: "STRAIT OF DOVER · 12 FEBRUARY 1942", tr: "DOVER BOĞAZI · 12 ŞUBAT 1942" },
+    sub: [
+      [.06, { en: "Three German warships run from Brest up the Channel, past Dover at midday.",
+              tr: "Üç Alman savaş gemisi Brest’ten çıkıp öğle vakti Dover’ın önünden geçer." }],
+      [.48, { en: "Six old Swordfish biplanes attack. All are shot down; 13 of their 18 airmen die.",
+              tr: "Altı eski Swordfish çift kanatlı uçağı saldırır. Hepsi düşürülür; 18 havacıdan 13’ü ölür." }]
+    ] },
+  { s: "map", d: 10,
+    p: { region: "pacific",
+         title: { en: "THE JAPANESE TIDE · DECEMBER 1941 – JULY 1942", tr: "JAPON SELİ · ARALIK 1941 – TEMMUZ 1942" },
+         ink: "japan_1941_12", inkTo: "japan_1942_07",
+         labels: ["singapore", "java", "borneo", "manila", "rabaul", "darwin"],
+         arrows: [{ from: [125.6, 7.1], to: "java", via: [[118.0, -1.0]], side: "axis" }] },
+    sub: [
+      [.06, { en: "In eight weeks, Japan has overrun Malaya. Next is Singapore, Britain’s naval fortress.",
+              tr: "Japonya sekiz haftada Malaya’yı ele geçirmiştir. Sırada İngiliz deniz kalesi Singapur var." }],
+      [.52, { en: "On 19 February, Japanese carrier planes bomb Darwin, in northern Australia.",
+              tr: "19 Şubat’ta Japon uçak gemilerinden kalkan uçaklar kuzey Avustralya’da Darwin’i bombalar." }]
+    ] },
+  { s: "city", d: 11,
+    p: { skyMode: "red", burn: 3, rubble: true },
+    cap: { en: "SINGAPORE · 15 FEBRUARY 1942", tr: "SİNGAPUR · 15 ŞUBAT 1942" },
+    sub: [
+      [.05, { en: "Percival surrenders to Yamashita’s smaller army. About 80,000 soldiers become prisoners.",
+              tr: "Percival, Yamashita’nın daha küçük ordusuna teslim olur. Yaklaşık 80.000 asker esir düşer." }],
+      // Churchill, The Hinge of Fate (1951): "the worst disaster and largest capitulation in British history".
+      [.5, { en: "CHURCHILL, in his memoirs: “…the worst disaster and largest capitulation in British history.”",
+             tr: "CHURCHILL, anılarında: “…İngiliz tarihinin en kötü felaketi ve en büyük teslimiyeti.”" }]
+    ] },
+  { s: "naval", d: 10,
+    p: { skyMode: "night", moon: true, ships: 1, types: ["small"] },
+    cap: { en: "ISTANBUL · DECEMBER 1941 – FEBRUARY 1942", tr: "İSTANBUL · ARALIK 1941 – ŞUBAT 1942" },
+    sub: [
+      [.05, { en: "Since December, the Struma has lain at Istanbul, packed with Jewish refugees from Romania.",
+              tr: "Struma, Romanya’dan kaçan Yahudi mültecilerle dolu, aralıktan beri İstanbul’da bekler." }],
+      [.52, { en: "Britain will not admit them to Palestine; Türkiye will not let them ashore.",
+              tr: "İngiltere onları Filistin’e kabul etmez; Türkiye de karaya çıkmalarına izin vermez." }]
+    ] },
+  { s: "memorial", d: 10,
+    p: { candles: 5, star: true, wreath: true,
+         inscription: { en: "STRUMA · 24 FEBRUARY 1942", tr: "STRUMA · 24 ŞUBAT 1942" } },
+    cap: { en: "THE BLACK SEA, OFF ŞİLE", tr: "KARADENİZ, ŞİLE AÇIKLARI" },
+    sub: [
+      [.06, { en: "On 23 February the boat, its engine dead, is towed out off Şile and left adrift.",
+              tr: "23 Şubat’ta motoru bozuk tekne Şile açıklarına çekilip kaderine terk edilir." }],
+      [.48, { en: "At dawn a Soviet submarine sinks it. Of some 770–790 aboard, only David Stoliar survives.",
+              tr: "Şafakta bir Sovyet denizaltısı tekneyi batırır. 770–790 kişiden yalnız David Stoliar kurtulur." }]
+    ] }
+] };
 
-  /* ───────────────────────── JANUARY 1942 ───────────────────────── */
-  F["1942-01"] = { shots: [
-    title("JANUARY 1942", "OCAK 1942", "Two Tables", "İki Masa"),
-    shot("conf", 12, { n: 4, sign: 1, flags: ["us", "uk", "su", "cn"], mood: "formal" }, [
-      ["1 January, Washington. Twenty-six nations sign the Declaration by United Nations.",
-       "1 Ocak, Washington. Yirmi altı ülke Birleşmiş Milletler Beyannamesi'ni imzalıyor."],
-      ["THE DECLARATION: “…complete victory over their enemies is essential to defend life, liberty, independence and religious freedom…”",
-       "BEYANNAME: “…düşmanlarına karşı tam zafer; yaşamı, özgürlüğü, bağımsızlığı ve din özgürlüğünü savunmak için zorunludur…”"]
-    ]),
-    shot("noir", 12, { desk: 1, lamp: 1, blinds: 1, papers: 1 }, [
-      ["20 January, a villa at Wannsee, Berlin. Fifteen senior officials meet for about ninety minutes.",
-       "20 Ocak, Berlin'de, Wannsee'de bir villa. On beş üst düzey yönetici doksan dakika kadar toplanıyor."],
-      ["The agenda is the “final solution of the Jewish question”. The minutes count eleven million people.",
-       "Gündem, “Yahudi sorununun nihai çözümü”. Tutanak on bir milyon insanı sayıyor."]
-    ]),
-    shot("memorial", 11, { candles: 5, names: 1 }, [
-      ["Even neutral countries are listed — among them 55,500 Jews in the European part of Türkiye.",
-       "Tarafsız ülkeler bile listede — aralarında Türkiye'nin Avrupa topraklarındaki 55.500 Yahudi de var."],
-      ["The killing has already begun. Here it becomes the business of the whole state.",
-       "Öldürme çoktan başlamıştı. Burada bütün devletin işine dönüşüyor."]
-    ]),
-    shot("desert", 11, { tanks: 4, dust: 1 }, [
-      ["21 January, Libya. Weeks after retreating, Rommel strikes back from El Agheila.",
-       "21 Ocak, Libya. Geri çekilişinden haftalar sonra Rommel, El Agheila'dan karşı saldırıya geçiyor."],
-      ["Benghazi falls again on the 29th; the British fall back to the Gazala line.",
-       "Bingazi 29'unda yeniden düşüyor; İngilizler Gazala hattına çekiliyor."]
-    ])
-  ] };
+/* ------------------------------------------------------------------ MARCH 1942 */
+F["1942-03"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "MARCH 1942", tr: "MART 1942" },
+                             subT: { en: "The Long Night", tr: "Uzun Gece" } } },
+  { s: "map", d: 9.5,
+    p: { region: "pacific",
+         title: { en: "FROM CORREGIDOR TO AUSTRALIA · MARCH 1942", tr: "CORREGIDOR’DAN AVUSTRALYA’YA · MART 1942" },
+         labels: ["corregidor", "manila", "java", "darwin", "rabaul"],
+         arrows: [{ from: "corregidor", to: "darwin", via: [[124.8, 8.3]], side: "allied" }] },
+    sub: [
+      [.05, { en: "On 11 March, on Roosevelt’s orders, MacArthur slips out of Corregidor by torpedo boat.",
+              tr: "11 Mart’ta Roosevelt’in emriyle MacArthur, torpido botuyla Corregidor’dan gizlice ayrılır." }],
+      // MacArthur, statement at Terowie, South Australia, 20 March 1942.
+      [.54, { en: "MacARTHUR, in Australia, 20 March: “I came through and I shall return.”",
+              tr: "MacARTHUR, Avustralya’da, 20 Mart: “Aşıp geldim ve geri döneceğim.”" }]
+    ] },
+  { s: "memorial", d: 9,
+    p: { candles: 5, star: true, fence: true, stone: true, names: ["BEŁŻEC"],
+         inscription: { en: "Bełżec · 17 March – December 1942", tr: "Bełżec · 17 Mart – Aralık 1942" } },
+    cap: { en: "BEŁŻEC, OCCUPIED POLAND · 17 MARCH 1942", tr: "BEŁŻEC, İŞGAL ALTINDAKİ POLONYA · 17 MART 1942" },
+    sub: [
+      [.06, { en: "At Bełżec, the Germans begin gassing the Jews of the Lublin ghetto.",
+              tr: "Bełżec’te Almanlar, Lublin gettosunun Yahudilerini gazla öldürmeye başlar." }],
+      [.5, { en: "By December, 430,000–500,000 people are murdered there. Only a handful survive.",
+             tr: "Aralığa dek orada 430.000–500.000 kişi öldürülür. Ancak bir avuç insan hayatta kalır." }]
+    ] },
+  { s: "city", d: 10,
+    p: { skyMode: "day", burn: 2, planes: 5, bombs: true, rubble: true },
+    cap: { en: "VALLETTA, MALTA · MARCH 1942", tr: "VALLETTA, MALTA · MART 1942" },
+    sub: [
+      [.06, { en: "Malta, Britain’s island base astride Rommel’s supply routes, is bombed day and night.",
+              tr: "Rommel’in ikmal yollarının ortasındaki İngiliz adası Malta, gece gündüz bombalanır." }],
+      [.52, { en: "The few ships that fight their way in are bombed and sunk in harbour.",
+              tr: "Adaya ulaşmayı başaran birkaç gemi de limanda bombalanıp batırılır." }]
+    ] },
+  { s: "naval", d: 10,
+    p: { skyMode: "night", ships: 3, types: ["warship", "small", "small"], flash: true, burnIdx: 0 },
+    cap: { en: "ST-NAZAIRE · 28 MARCH 1942 · 1.34 A.M.", tr: "SAINT-NAZAIRE · 28 MART 1942 · 01.34" },
+    sub: [
+      [.05, { en: "To deny the Tirpitz a dock, HMS Campbeltown, packed with explosives, rams the gate.",
+              tr: "Tirpitz’e havuz bırakmamak için patlayıcı dolu HMS Campbeltown havuz kapısına bindirir." }],
+      [.5, { en: "Hours later it explodes and wrecks the dock. Of 612 raiders, 169 are killed.",
+             tr: "Saatler sonra gemi patlar ve havuzu çökertir. Baskına katılan 612 kişiden 169’u ölür." }]
+    ] },
+  { s: "air", d: 9, look: "fire",
+    p: { skyMode: "night", kind: "lancaster", bombers: 7, flak: true, cityBelow: true },
+    cap: { en: "LÜBECK · 28–29 MARCH 1942", tr: "LÜBECK · 28–29 MART 1942" },
+    sub: [
+      [.06, { en: "The RAF burns the medieval heart of Lübeck. More than 300 people die.",
+              tr: "RAF, Lübeck’in Orta Çağ’dan kalma merkezini yakar. 300’ü aşkın kişi ölür." }],
+      [.52, { en: "In April, Hitler will answer with the Baedeker raids on England’s historic towns.",
+              tr: "Hitler nisanda tarihî İngiliz kentlerine Baedeker baskınlarıyla karşılık verecek." }]
+    ] }
+] };
 
-  /* ───────────────────────── FEBRUARY 1942 ───────────────────────── */
-  F["1942-02"] = { shots: [
-    title("FEBRUARY 1942", "ŞUBAT 1942", "The Fortress and the Ship", "Kale ve Gemi"),
-    shot("map", 12, {
-        labels: [L(.34, .2, "MALAYA", "MALAYA"), L(.6, .8, "SINGAPORE", "SİNGAPUR"), L(.8, .3, "SOUTH CHINA SEA", "GÜNEY ÇİN DENİZİ")],
-        arrows: [[.28, .1, .5, .66]], stain: { x: .58, y: .78, r: .1 }, compass: 1 }, [
-      ["15 February. Singapore, Britain's fortress in the East, surrenders.",
-       "15 Şubat. İngiltere'nin Doğu'daki kalesi Singapur teslim oluyor."],
-      ["Some 80,000 British, Indian and Australian troops go into captivity.",
-       "80.000 kadar İngiliz, Hintli ve Avustralyalı asker esir düşüyor."],
-      ["CHURCHILL, in his memoirs: “…the worst disaster and largest capitulation in British history.”",
-       "CHURCHILL, anılarında: “…İngiliz tarihinin en kötü felaketi ve en büyük teslimiyeti.”"]
-    ]),
-    shot("naval", 11, { ships: 3, types: ["warship", "warship", "warship"], skyMode: "day", planes: 3 }, [
-      ["11–12 February. Scharnhorst, Gneisenau and Prinz Eugen dash up the English Channel in daylight.",
-       "11–12 Şubat. Scharnhorst, Gneisenau ve Prinz Eugen güpegündüz Manş'tan geçip kaçıyor."],
-      ["A humiliation for Britain — but the big ships have left the Atlantic for good.",
-       "İngiltere için ağır bir utanç — ama büyük gemiler Atlantik'ten temelli çekiliyor."]
-    ]),
-    shot("train", 8, { dir: 1 }, [
-      ["19 February. Executive Order 9066 opens the way to sending some 120,000 people of Japanese ancestry, most of them US citizens, to camps.",
-       "19 Şubat. 9066 sayılı kararname, çoğu ABD vatandaşı 120.000 kadar Japon kökenli insanın kamplara gönderilmesinin yolunu açıyor."]
-    ]),
-    shot("naval", 12, { ships: 1, types: ["small"], skyMode: "night", little: 1 }, [
-      ["Istanbul. The Struma has lain at anchor for ten weeks with 781 Jewish refugees from Romania.",
-       "İstanbul. Struma, Romanya'dan kaçan 781 Yahudi mülteciyle on haftadır demirli."],
-      ["Britain will not admit them to Palestine; Türkiye will not let them land. On the 23rd the disabled ship is towed out to sea.",
-       "İngiltere onları Filistin'e almıyor, Türkiye karaya çıkarmıyor. 23'ünde makinesi bozuk gemi açık denize çekiliyor."]
-    ]),
-    shot("memorial", 10, { candles: 7 }, [
-      ["At dawn on the 24th a Soviet submarine torpedoes her. Of some 790 people aboard, one survives.",
-       "24'ünün şafağında bir Sovyet denizaltısı gemiyi torpilliyor. Gemideki 790 kadar kişiden yalnızca biri kurtuluyor."],
-      ["The dead of the Struma have no grave but the sea.",
-       "Struma'nın ölülerinin denizden başka mezarı yok."]
-    ])
-  ] };
+/* ------------------------------------------------------------------ APRIL 1942 */
+F["1942-04"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "APRIL 1942", tr: "NİSAN 1942" },
+                             subT: { en: "Defiance and Surrender", tr: "Direniş ve Teslimiyet" } } },
+  { s: "march", d: 10, look: "sepia",
+    p: { n: 12, mood: "prisoners", dir: 1 },
+    cap: { en: "BATAAN, THE PHILIPPINES · 9 APRIL 1942", tr: "BATAAN, FİLİPİNLER · 9 NİSAN 1942" },
+    sub: [
+      [.05, { en: "Starving and sick, some 76,000 American and Filipino troops on Bataan surrender.",
+              tr: "Aç ve hasta yaklaşık 76.000 Amerikalı ve Filipinli asker Bataan’da teslim olur." }],
+      [.5, { en: "On what becomes known as the Death March, thousands die of thirst, beatings and exhaustion.",
+             tr: "Ölüm Yürüyüşü diye anılacak yolculukta binlercesi susuzluktan, dayaktan, bitkinlikten ölür." }]
+    ] },
+  { s: "city", d: 10,
+    p: { skyMode: "dusk", burn: 1, rubble: true, crowd: 1, planes: 3 },
+    cap: { en: "MALTA · 15 APRIL 1942", tr: "MALTA · 15 NİSAN 1942" },
+    sub: [
+      [.05, { en: "Malta is bombed almost daily. Its people live in rock shelters and go hungry.",
+              tr: "Malta neredeyse her gün bombalanır. Halk kaya sığınaklarında yaşar, aç kalır." }],
+      // King George VI to the Governor of Malta, 15 April 1942.
+      [.45, { en: "KING GEORGE VI: “To honour her brave people I award the George Cross to the Island Fortress of Malta…”",
+              tr: "KRAL VI. GEORGE: “Cesur halkını onurlandırmak için Malta Kale Adası’na George Haçı’nı veriyorum…”" }]
+    ] },
+  { s: "deck", d: 10, look: "dawn",
+    p: { kind: "carrier", planes: 5, crowd: true },
+    cap: { en: "USS HORNET, WESTERN PACIFIC · 18 APRIL 1942", tr: "USS HORNET, BATI PASİFİK · 18 NİSAN 1942" },
+    sub: [
+      [.05, { en: "Spotted by a Japanese picket boat, the Hornet launches sixteen B-25s hours early.",
+              tr: "Bir Japon gözcü teknesine yakalanan Hornet, on altı B-25’i saatler erken havalandırır." }],
+      [.5, { en: "Lieutenant Colonel Doolittle takes off first, from a deck built for much smaller planes.",
+             tr: "İlk olarak Yarbay Doolittle, çok daha küçük uçaklar için yapılmış güverteden havalanır." }]
+    ] },
+  { s: "air", d: 8,
+    p: { skyMode: "day", kind: "b17", bombers: 4, fighters: 0, flak: true, cityBelow: true },
+    cap: { en: "TOKYO · 18 APRIL 1942", tr: "TOKYO · 18 NİSAN 1942" },
+    sub: [
+      [.06, { en: "At low level, the bombers hit Tokyo, Yokohama, Nagoya, Kobe and Osaka.",
+              tr: "Alçak irtifadan Tokyo, Yokohama, Nagoya, Kobe ve Osaka’yı bombalarlar." }],
+      [.52, { en: "The damage is slight. The shock, in Japan and in America, is immense.",
+              tr: "Verilen hasar küçüktür; ama Japonya’da da Amerika’da da sarsıntı büyüktür." }]
+    ] },
+  { s: "map", d: 10,
+    p: { region: "japan",
+         title: { en: "THE DOOLITTLE RAID · 18 APRIL 1942", tr: "DOOLITTLE AKINI · 18 NİSAN 1942" },
+         ink: "japan_1942_07",
+         labels: ["tokyo", "osaka", "korea", { at: [119.6, 29.1], t: { en: "Zhejiang", tr: "Zhejiang" } }],
+         arrows: [{ from: [151.8, 35.4], to: "tokyo", side: "allied" },
+                  { from: "tokyo", to: [119.6, 29.1], via: [[131.0, 31.2]], side: "allied" }] },
+    sub: [
+      [.05, { en: "Out of fuel, 15 crews bail out or crash-land in China; eight airmen are captured.",
+              tr: "Yakıtı biten 15 ekip Çin’de paraşütle atlar ya da zorunlu iner; 8 havacı esir düşer." }],
+      [.48, { en: "Japan’s reprisals in eastern China will kill vast numbers of civilians, perhaps 250,000.",
+              tr: "Japonya’nın Doğu Çin’deki misillemeleri çok sayıda sivilin, belki 250.000 kişinin canını alacak." }]
+    ] }
+] };
 
-  /* ───────────────────────── MARCH 1942 ───────────────────────── */
-  F["1942-03"] = { shots: [
-    title("MARCH 1942", "MART 1942", "Fire and Silence", "Ateş ve Sessizlik"),
-    shot("train", 11, { grim: 1 }, [
-      ["17 March. At Bełżec, in occupied Poland, a death camp begins its work.",
-       "17 Mart. İşgal altındaki Polonya'da, Bełżec'te bir ölüm kampı işlemeye başlıyor."],
-      ["The first trains come from Lublin and Lwów. Almost everyone who arrives is murdered within hours.",
-       "İlk trenler Lublin ve Lvov'dan geliyor. Gelenlerin neredeyse tamamı birkaç saat içinde öldürülüyor."]
-    ]),
-    shot("memorial", 9, { candles: 6, fence: 1 }, [
-      ["By December about 435,000 Jews have been murdered at Bełżec. Of the very few who escaped, two lived to testify.",
-       "Aralık ayına dek Bełżec'te yaklaşık 435.000 Yahudi öldürülüyor. Kaçabilen bir avuç insandan yalnızca ikisi yaşayıp tanıklık edecek."]
-    ]),
-    shot("naval", 12, { ships: 2, types: ["warship", "small"], skyMode: "night", flash: 1 }, [
-      ["28 March, St-Nazaire. HMS Campbeltown, packed with explosives, rams the gate of the only Atlantic dock that could take the Tirpitz.",
-       "28 Mart, Saint-Nazaire. Patlayıcı yüklü HMS Campbeltown, Atlantik'te Tirpitz'i alabilecek tek havuzun kapısına bindiriyor."],
-      ["She blows up hours later; the dock is out of action for the rest of the war. Of some 600 raiders, 169 are killed.",
-       "Gemi saatler sonra infilak ediyor; havuz savaş boyunca kullanılamıyor. 600 kadar akıncıdan 169'u ölüyor."]
-    ]),
-    shot("city", 12, { skyMode: "night", burn: 1, bombs: 1, planes: 3, searchlights: 1 }, [
-      ["28–29 March. 234 RAF bombers set the medieval heart of Lübeck ablaze.",
-       "28–29 Mart. 234 İngiliz bombardıman uçağı Lübeck'in ortaçağ merkezini tutuşturuyor."],
-      ["Arthur Harris now leads Bomber Command. The area bombing of German cities has become policy.",
-       "Bombardıman Komutanlığı'nın başında artık Arthur Harris var. Alman şehirlerinin toptan bombalanması resmî politika oldu."]
-    ])
-  ] };
+/* -------------------------------------------------------------------- MAY 1942 */
+F["1942-05"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "MAY 1942", tr: "MAYIS 1942" },
+                             subT: { en: "Beyond the Horizon", tr: "Ufkun Ötesinde" } } },
+  { s: "naval", d: 12,
+    p: { skyMode: "day", ships: 3, types: ["carrier", "warship", "warship"], planes: 5, burnIdx: 0 },
+    cap: { en: "CORAL SEA · 4–8 MAY 1942", tr: "MERCAN DENİZİ · 4–8 MAYIS 1942" },
+    sub: [
+      [.04, { en: "In the first carrier battle, the fleets never come within sight of each other.",
+              tr: "İlk uçak gemisi savaşında filolar birbirini hiç görmez; savaşı uçaklar yapar." }],
+      // Lt Cdr Robert Dixon, radio report after the sinking of the Shōhō, 7 May 1942.
+      [.38, { en: "DIXON, by radio, 7 May: “Scratch one flat top!”",
+              tr: "DIXON, telsizle, 7 Mayıs: “Bir uçak gemisini listeden silin!”" }],
+      [.64, { en: "The Lexington is lost, but the invasion of Port Moresby is called off.",
+              tr: "Lexington batar; ama Japonlar Port Moresby çıkarmasından vazgeçer." }]
+    ] },
+  { s: "map", d: 10,
+    p: { region: "east",
+         title: { en: "KERCH, 8–19 MAY · KHARKIV, 12–28 MAY 1942", tr: "KERÇ, 8–19 MAYIS · HARKOV, 12–28 MAYIS 1942" },
+         labels: ["kharkiv", "kerch", "sevastopol", "crimea", { at: [37.0, 48.9], t: { en: "Barvenkovo", tr: "Barvenkovo" } }],
+         rivers: ["donets"],
+         arrows: [{ from: [37.4, 49.1], to: "kharkiv", side: "allied" },
+                  { from: [37.8, 48.5], to: [36.9, 49.45], side: "axis" },
+                  { from: [35.3, 45.1], to: "kerch", side: "axis" }],
+         stains: [{ at: "kerch", km: 30 }, { at: [36.9, 49.0], km: 40 }] },
+    sub: [
+      [.04, { en: "From 8 May, Manstein smashes the Kerch front; the Red Army loses 160,000–175,000 men.",
+              tr: "8 Mayıs’tan itibaren Manstein Kerç cephesini ezer; Kızıl Ordu 160.000–175.000 asker yitirir." }],
+      [.52, { en: "At Kharkiv, Timoshenko attacks on 12 May, straight into a German trap.",
+              tr: "Harkov’da Timoşenko 12 Mayıs’ta taarruza geçer ve doğruca bir Alman tuzağına girer." }]
+    ] },
+  { s: "tanks", d: 9,
+    p: { kind: "panzer", n: 5, dust: true, dir: 1, infantry: true },
+    cap: { en: "SOUTH OF KHARKIV · 17–28 MAY 1942", tr: "HARKOV’UN GÜNEYİ · 17–28 MAYIS 1942" },
+    sub: [
+      [.06, { en: "German armour strikes the flank and closes the ring. Whole Soviet armies are trapped.",
+              tr: "Alman zırhlıları yandan vurup çemberi kapatır. Koca Sovyet orduları kıstırılır." }],
+      [.55, { en: "Germany reports 240,000 prisoners. The road to the Volga is opening.",
+              tr: "Almanya 240.000 esir aldığını bildirir. Volga’ya giden yol açılmaktadır." }]
+    ] },
+  { s: "noir", d: 11,
+    p: { desk: true, lamp: true, papers: true, figure: true, blinds: true, smoke: true },
+    cap: { en: "PRAGUE · 27 MAY 1942", tr: "PRAG · 27 MAYIS 1942" },
+    sub: [
+      [.04, { en: "Two Czechoslovak parachutists from Britain ambush Reinhard Heydrich in his open car.",
+              tr: "İngiltere’den gelen iki Çekoslovak paraşütçü, Heydrich’in üstü açık arabasına pusu kurar." }],
+      [.46, { en: "He dies on 4 June. In revenge, the Germans raze Lidice; its men are shot, its women and children deported.",
+              tr: "4 Haziran’da ölür. Almanlar Lidice’yi yerle bir eder; erkekleri kurşuna dizer, kadın ve çocukları sürer." }]
+    ] },
+  { s: "air", d: 9, look: "fire",
+    p: { skyMode: "night", kind: "lancaster", bombers: 9, flak: true, cityBelow: true },
+    cap: { en: "COLOGNE · 30–31 MAY 1942", tr: "KÖLN · 30–31 MAYIS 1942" },
+    sub: [
+      [.06, { en: "Harris sends more than 1,000 bombers against one city for the first time.",
+              tr: "Harris ilk kez tek bir kente 1.000’i aşkın bombardıman uçağı gönderir." }],
+      [.5, { en: "Much of Cologne burns in a single night. Some 470–490 die; 45,000 lose their homes.",
+             tr: "Köln tek gecede büyük ölçüde yanar. 470–490 kişi ölür; 45.000 kişi evsiz kalır." }]
+    ] }
+] };
 
-  /* ───────────────────────── APRIL 1942 ───────────────────────── */
-  F["1942-04"] = { shots: [
-    title("APRIL 1942", "NİSAN 1942", "The Long Road", "Uzun Yol"),
-    shot("march", 12, { n: 10, mood: "grim" }, [
-      ["9 April. On Bataan, in the Philippines, some 76,000 American and Filipino troops surrender.",
-       "9 Nisan. Filipinler'de, Bataan'da 76.000 kadar Amerikalı ve Filipinli asker teslim oluyor."],
-      ["They are marched about 100 km in tropical heat, beaten and denied water.",
-       "Tropik sıcakta dövülerek, susuz bırakılarak 100 km kadar yürütülüyorlar."],
-      ["Thousands die on the way — between 5,000 and 18,000 Filipinos, and some 500–650 Americans.",
-       "Binlercesi yolda ölüyor — 5.000 ile 18.000 arası Filipinli ve 500–650 kadar Amerikalı."]
-    ]),
-    shot("deck", 10, { planes: 4 }, [
-      ["18 April. Sixteen B-25 army bombers take off from the carrier Hornet.",
-       "18 Nisan. On altı B-25 kara bombardıman uçağı Hornet uçak gemisinden havalanıyor."],
-      ["Lieutenant Colonel James Doolittle leads them to Tokyo and other cities.",
-       "Yarbay James Doolittle onları Tokyo'ya ve başka şehirlere götürüyor."]
-    ]),
-    shot("air", 12, { skyMode: "day", bombers: 4, kind: "bomber", cityBelow: 1, flak: 1 }, [
-      ["The damage is slight, but the shock ends all debate in Tokyo over Yamamoto's plan to strike at Midway.",
-       "Hasar hafif; ama bu şok, Tokyo'da Yamamoto'nun Midway planına dair tartışmayı bitiriyor."],
-      ["Most crews bail out over China. Japanese reprisals there kill tens of thousands of civilians.",
-       "Mürettebatın çoğu Çin üzerinde paraşütle atlıyor. Japonların oradaki misillemeleri on binlerce sivili öldürüyor."]
-    ]),
-    shot("city", 12, { skyMode: "day", burn: 1, bombs: 1, planes: 3 }, [
-      ["Malta, the most bombed place on earth that spring. Food, fuel and fighters are running out.",
-       "Malta, o bahar dünyanın en çok bombalanan yeri. Yiyecek, yakıt ve avcı uçağı tükeniyor."],
-      ["GEORGE VI, 15 April: “To honour her brave people I award the George Cross to the Island Fortress of Malta…”",
-       "KRAL VI. GEORGE, 15 Nisan: “Cesur halkını onurlandırmak için Ada Kalesi Malta'ya George Haçı'nı veriyorum…”"]
-    ])
-  ] };
+/* ------------------------------------------------------------------- JUNE 1942 */
+F["1942-06"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "JUNE 1942", tr: "HAZİRAN 1942" },
+                             subT: { en: "The Diary and the Storm", tr: "Günlük ve Fırtına" } } },
+  { s: "deck", d: 9, look: "dawn",
+    p: { kind: "carrier", planes: 6, crowd: true },
+    cap: { en: "USS ENTERPRISE · 4 JUNE 1942", tr: "USS ENTERPRISE · 4 HAZİRAN 1942" },
+    sub: [
+      [.05, { en: "Codebreakers have read enough of Japan’s plan for Nimitz to lay an ambush.",
+              tr: "Şifre çözücüler Japon planını, Nimitz’in pusu kurmasına yetecek kadar çözmüştür." }],
+      [.52, { en: "Off Midway, the American carriers send their planes to find the Japanese fleet.",
+              tr: "Midway açıklarında Amerikan uçak gemileri, Japon filosunu bulmak için uçak kaldırır." }]
+    ] },
+  { s: "naval", d: 12,
+    p: { skyMode: "day", ships: 3, types: ["carrier", "carrier", "carrier"], burnIdx: 0, planes: 6, flash: true },
+    cap: { en: "MIDWAY · 4 JUNE 1942 · 10.20 A.M.", tr: "MIDWAY · 4 HAZİRAN 1942 · 10.20" },
+    sub: [
+      [.04, { en: "Within minutes, dive bombers set three Japanese carriers ablaze.",
+              tr: "Pike bombardımancılar dakikalar içinde üç Japon uçak gemisini ateşe verir." }],
+      [.37, { en: "The Hiryū is hit that afternoon. Four Japanese carriers are lost.",
+              tr: "Hiryū da öğleden sonra vurulur. Japonya dört uçak gemisini yitirir." }],
+      // Nimitz, CINCPAC communiqué of 6 June 1942.
+      [.68, { en: "NIMITZ, 6 June: “Pearl Harbor has now been partially avenged.”",
+              tr: "NIMITZ, 6 Haziran: “Pearl Harbor’ın öcü artık kısmen alınmıştır.”" }]
+    ] },
+  { s: "noir", d: 10.5, look: "sepia",
+    p: { desk: true, lamp: true, papers: true, figure: true },
+    cap: { en: "AMSTERDAM · 12 JUNE 1942", tr: "AMSTERDAM · 12 HAZİRAN 1942" },
+    sub: [
+      [.05, { en: "Anne Frank turns thirteen. Among her presents is a diary.",
+              tr: "Anne Frank on üç yaşına basar; hediyelerinden biri bir günlüktür." }],
+      // Anne Frank, diary, 12 June 1942 (SPEC Appendix A).
+      [.36, { en: "ANNE FRANK, in her diary: “I hope I will be able to confide everything to you, as I have never been able to confide in anyone…”",
+              tr: "ANNE FRANK, günlüğüne: “Umarım her şeyi sana açabileceğim; çünkü şimdiye dek hiç kimseye açılamadım…”" }]
+    ] },
+  { s: "desert", d: 12,
+    p: { tanks: 4, trucks: 3, dust: true, guns: 2 },
+    cap: { en: "TOBRUK · 21 JUNE 1942", tr: "TOBRUK · 21 HAZİRAN 1942" },
+    sub: [
+      [.04, { en: "Rommel storms Tobruk in a day. About 33,000 men go into captivity.",
+              tr: "Rommel Tobruk’u bir günde düşürür. Yaklaşık 33.000 asker esir düşer." }],
+      [.36, { en: "Churchill hears the news in Washington; Roosevelt asks how he can help.",
+              tr: "Churchill haberi Washington’da alır; Roosevelt nasıl yardım edebileceğini sorar." }],
+      // Churchill, The Hinge of Fate (1951), on the fall of Tobruk.
+      [.7, { en: "CHURCHILL, in his memoirs: “Defeat is one thing; disgrace is another.”",
+             tr: "CHURCHILL, anılarında: “Yenilgi bir şeydir, rezalet başka bir şey.”" }]
+    ] },
+  { s: "map", d: 10,
+    p: { region: "east",
+         title: { en: "CASE BLUE · 28 JUNE 1942", tr: "MAVİ HAREKÂTI · 28 HAZİRAN 1942" },
+         front: [[37.0, 53.3], [37.3, 52.3], [37.3, 51.4], [36.9, 50.4], [37.3, 49.3], [37.9, 48.7], [38.6, 47.9], [38.9, 47.3]],
+         arrows: [{ from: [37.5, 51.7], to: "voronezh", side: "axis" },
+                  { from: [37.6, 49.5], to: "stalingrad", via: [[41.5, 49.4]], side: "axis" },
+                  { from: [38.8, 47.6], to: "grozny", via: [[40.0, 46.0], [42.8, 44.6]], side: "axis" }],
+         labels: ["voronezh", "stalingrad", "rostov", "maikop", "grozny", "kharkiv"],
+         rivers: ["don", "volga"], seas: true },
+    sub: [
+      [.05, { en: "On 28 June, the Germans strike in the south, for the Volga and the oil of the Caucasus.",
+              tr: "28 Haziran’da Almanlar güneyde saldırıya geçer; hedef Volga ve Kafkasya petrolüdür." }],
+      [.5, { en: "Hitler has told his generals that without the oil of Maikop and Grozny, he must end the war.",
+             tr: "Hitler, Maykop ve Grozni petrolü olmadan savaşı bitirmek zorunda kalacağını söylemiştir." }]
+    ] }
+] };
 
-  /* ───────────────────────── MAY 1942 ───────────────────────── */
-  F["1942-05"] = { shots: [
-    title("MAY 1942", "MAYIS 1942", "Beyond the Horizon", "Ufkun Ötesinde"),
-    shot("naval", 12, { ships: 3, types: ["carrier", "carrier", "warship"], skyMode: "day", planes: 5, burnIdx: 1 }, [
-      ["4–8 May, the Coral Sea. The first carrier battle — the two fleets never sight each other.",
-       "4–8 Mayıs, Mercan Denizi. İlk uçak gemisi savaşı — filolar birbirini hiç görmüyor."],
-      ["LT CDR ROBERT DIXON, by radio, 7 May: “Scratch one flat top!”",
-       "BİNBAŞI ROBERT DIXON, telsizden, 7 Mayıs: “Listeden bir uçak gemisi silin!”"],
-      ["Shōhō is sunk, Lexington lost. The invasion fleet bound for Port Moresby turns back.",
-       "Shōhō batıyor, Lexington kaybediliyor. Port Moresby'ye giden çıkarma filosu geri dönüyor."]
-    ]),
-    shot("map", 11, {
-        labels: [L(.3, .24, "KHARKOV", "HARKOV"), L(.44, .46, "IZYUM", "İZYUM"), L(.62, .82, "KERCH", "KERÇ"), L(.2, .84, "CRIMEA", "KIRIM")],
-        arrows: [[.52, .56, .36, .32], [.18, .3, .4, .5], [.6, .36, .44, .52]],
-        stain: { x: .42, y: .46, r: .1 }, dots: [[.62, .8]], compass: 1 }, [
-      ["8–19 May, Crimea. Manstein's offensive at Kerch destroys three Soviet armies.",
-       "8–19 Mayıs, Kırım. Manstein'ın Kerç taarruzu üç Sovyet ordusunu yok ediyor."],
-      ["12–28 May, Kharkov. A Soviet offensive is encircled — over 170,000 men killed, missing or captured.",
-       "12–28 Mayıs, Harkov. Bir Sovyet taarruzu kuşatılıyor — 170.000'i aşkın asker ölü, kayıp ya da esir."]
-    ]),
-    shot("air", 10, { skyMode: "night", bombers: 6, kind: "bomber", cityBelow: 1, flak: 1 }, [
-      ["30–31 May. In the first thousand-bomber raid, 1,047 RAF aircraft strike Cologne.",
-       "30–31 Mayıs. İlk “bin uçaklık akın”da 1.047 İngiliz uçağı Köln'ü vuruyor."],
-      ["In ninety minutes about 470 people are killed and 45,000 made homeless.",
-       "Doksan dakikada 470 kadar kişi ölüyor, 45.000 kişi evsiz kalıyor."]
-    ]),
-    shot("noir", 12, { figure: 1, lamp: 1, papers: 1 }, [
-      ["27 May, Prague. Czechoslovak parachutists Jozef Gabčík and Jan Kubiš ambush Reinhard Heydrich's car.",
-       "27 Mayıs, Prag. Çekoslovak paraşütçüler Jozef Gabčík ve Jan Kubiš, Reinhard Heydrich'in arabasını pusuya düşürüyor."],
-      ["One of the architects of the Holocaust dies on 4 June. In reprisal, the village of Lidice is wiped out.",
-       "Holokost'un mimarlarından biri 4 Haziran'da ölüyor. Misilleme olarak Lidice köyü yeryüzünden siliniyor."]
-    ])
-  ] };
+/* ------------------------------------------------------------------- JULY 1942 */
+F["1942-07"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "JULY 1942", tr: "TEMMUZ 1942" },
+                             subT: { en: "The Hardest Summer", tr: "En Zor Yaz" } } },
+  { s: "naval", d: 12,
+    p: { skyMode: "day", ice: true, convoy: true, ships: 6, types: ["cargo", "cargo", "cargo", "cargo", "warship", "warship"],
+         sink: true, sinkIdx: 1, planes: 3 },
+    cap: { en: "BARENTS SEA · 4 JULY 1942", tr: "BARENTS DENİZİ · 4 TEMMUZ 1942" },
+    sub: [
+      [.04, { en: "Fearing the Tirpitz, the Admiralty sends an order to convoy PQ 17, bound for Russia.",
+              tr: "Tirpitz’ten korkan Amirallik, Rusya yolundaki PQ 17 konvoyuna bir emir gönderir." }],
+      // Admiralty signal to PQ 17, 4 July 1942 (SPEC Appendix A).
+      [.4, { en: "THE ADMIRALTY, 4 July: “Convoy is to scatter.”",
+             tr: "AMİRALLİK, 4 Temmuz: “Konvoy dağılsın.”" }],
+      [.62, { en: "Alone, the merchant ships are hunted by U-boats and bombers. 24 of 35 are sunk.",
+              tr: "Yalnız kalan ticaret gemileri denizaltılar ve uçaklarca avlanır. 35 gemiden 24’ü batar." }]
+    ] },
+  { s: "desert", d: 10,
+    p: { tanks: 3, guns: 3, dust: true, wire: true },
+    cap: { en: "EL ALAMEIN · 1–27 JULY 1942", tr: "EL ALAMEYN · 1–27 TEMMUZ 1942" },
+    sub: [
+      [.05, { en: "At El Alamein, 100 km from Alexandria, Auchinleck stops Rommel’s exhausted army.",
+              tr: "İskenderiye’ye 100 km kala, El Alameyn’de Auchinleck Rommel’in bitkin ordusunu durdurur." }],
+      [.5, { en: "Egypt and the Suez Canal are saved, for now. Both armies dig in.",
+             tr: "Mısır ve Süveyş Kanalı şimdilik kurtulmuştur. İki ordu da siper kazar." }]
+    ] },
+  { s: "map", d: 11.5,
+    p: { region: "east",
+         title: { en: "THE ROAD TO THE VOLGA · JULY 1942", tr: "VOLGA YOLU · TEMMUZ 1942" },
+         front: [[37.0, 53.3], [37.3, 52.3], [37.3, 51.4], [36.9, 50.4], [37.3, 49.3], [37.9, 48.7], [38.6, 47.9], [38.9, 47.3]],
+         frontTo: [[37.0, 53.3], [38.1, 52.5], [39.2, 51.75], [40.1, 50.5], [41.3, 49.8], [42.6, 49.4], [43.3, 48.7], [41.5, 46.6]],
+         arrows: [{ from: [41.6, 48.7], to: "stalingrad", side: "axis" },
+                  { from: "rostov", to: [41.3, 45.6], side: "axis" }],
+         labels: ["voronezh", "rostov", "stalingrad", "kharkiv"],
+         rivers: ["don", "volga"] },
+    sub: [
+      [.04, { en: "Rostov falls on 23–24 July. The Germans reach the great bend of the Don.",
+              tr: "Rostov 23–24 Temmuz’da düşer. Almanlar Don’un büyük dirseğine ulaşır." }],
+      [.38, { en: "As the Red Army retreats, Stalin issues Order No. 227 on 28 July.",
+              tr: "Kızıl Ordu geri çekilirken Stalin 28 Temmuz’da 227 sayılı emri yayımlar." }],
+      // Order No. 227, 28 July 1942 (SPEC Appendix A).
+      [.7, { en: "STALIN’S ORDER No. 227: “Not a step back!”",
+             tr: "STALİN’İN 227 SAYILI EMRİ: “Bir adım bile geri yok!”" }]
+    ] },
+  { s: "train", d: 8.5,
+    p: { grim: true, kind: "freight", dir: 1, snow: false },
+    cap: { en: "WARSAW · 22 JULY 1942", tr: "VARŞOVA · 22 TEMMUZ 1942" },
+    sub: [
+      [.06, { en: "The Germans begin deporting the Jews of the Warsaw ghetto.",
+              tr: "Almanlar Varşova gettosundaki Yahudileri sürgün etmeye başlar." }],
+      [.5, { en: "Adam Czerniaków, head of the Jewish council, takes his own life the next day.",
+             tr: "Yahudi Konseyi başkanı Adam Czerniaków ertesi gün canına kıyar." }]
+    ] },
+  { s: "memorial", d: 9,
+    p: { candles: 7, star: true, stone: true, names: ["TREBLINKA"],
+         inscription: { en: "The Warsaw ghetto · 1942", tr: "Varşova gettosu · 1942" } },
+    cap: { en: "TREBLINKA · FROM 23 JULY 1942", tr: "TREBLİNKA · 23 TEMMUZ 1942’DEN İTİBAREN" },
+    sub: [
+      [.06, { en: "The trains go to Treblinka, a new death camp 80 km away.",
+              tr: "Trenler 80 km ötedeki yeni ölüm kampı Treblinka’ya gider." }],
+      [.42, { en: "By late September, some 265,000 people from the ghetto have been murdered there.",
+              tr: "Eylül sonuna dek gettodan götürülen 265.000 kadar insan orada katledilir." }]
+    ] }
+] };
 
-  /* ───────────────────────── JUNE 1942 ───────────────────────── */
-  F["1942-06"] = { shots: [
-    title("JUNE 1942", "HAZİRAN 1942", "Six Minutes", "Altı Dakika"),
-    shot("deck", 10, { planes: 5, guns: 1 }, [
-      ["4 June, off Midway. Warned by codebreakers, three US carriers wait for Admiral Nagumo's four.",
-       "4 Haziran, Midway açıkları. Şifre çözücülerin uyardığı üç ABD uçak gemisi, Amiral Nagumo'nun dördünü bekliyor."],
-      ["All morning American torpedo planes attack and are shot down almost to the last.",
-       "Sabah boyunca saldıran Amerikan torpido uçakları neredeyse son uçağına dek düşürülüyor."]
-    ]),
-    shot("naval", 12, { ships: 4, types: ["carrier", "carrier", "carrier", "carrier"], skyMode: "day", flash: 1, burnIdx: 1, planes: 4 }, [
-      ["At 10.22 a.m., dive bombers from Enterprise and Yorktown fall out of the sky.",
-       "Saat 10.22'de Enterprise ve Yorktown'un pike bombardıman uçakları gökten dalıyor."],
-      ["In some six minutes Akagi, Kaga and Sōryū are ablaze. Hiryū follows that afternoon.",
-       "Altı dakikada Akagi, Kaga ve Sōryū alev alev. Hiryū da öğleden sonra vuruluyor."],
-      ["Japan loses four carriers and some 3,000 men; the US, the Yorktown. The tide turns.",
-       "Japonya dört uçak gemisi ve 3.000 kadar adam yitiriyor, ABD ise Yorktown'u. Rüzgâr dönüyor."]
-    ]),
-    shot("noir", 12, { desk: 1, lamp: 1 }, [
-      ["12 June, Amsterdam. Anne Frank turns thirteen and begins a diary.",
-       "12 Haziran, Amsterdam. On üç yaşına basan Anne Frank bir günlük tutmaya başlıyor."],
-      ["ANNE FRANK: “I hope I will be able to confide everything to you, as I have never been able to confide in anyone, and I hope you will be a great source of comfort and support.”",
-       "ANNE FRANK: “Umarım şimdiye dek kimseye açamadığım her şeyi sana açabilirim; umarım bana büyük bir teselli ve destek kaynağı olursun.”"]
-    ]),
-    shot("desert", 10, { tanks: 3, dust: 1, guns: 1 }, [
-      ["21 June. Tobruk falls to Rommel in a day; some 33,000 men surrender.",
-       "21 Haziran. Tobruk bir günde Rommel'in eline geçiyor; 33.000 kadar asker teslim oluyor."],
-      ["CHURCHILL, in his memoirs: “Defeat is one thing; disgrace is another.”",
-       "CHURCHILL, anılarında: “Yenilgi başka şeydir, rezillik başka.”"]
-    ]),
-    shot("map", 11, {
-        labels: [L(.2, .3, "KURSK", "KURSK"), L(.66, .4, "STALINGRAD", "STALİNGRAD"), L(.78, .2, "VOLGA", "VOLGA"),
-                 L(.6, .84, "CAUCASUS", "KAFKASYA"), L(.16, .8, "SEVASTOPOL", "SİVASTOPOL")],
-        arrows: [[.18, .36, .6, .42], [.3, .58, .56, .8]], dots: [[.14, .76]], compass: 1 }, [
-      ["28 June. Case Blue opens — the German drive toward the Volga and the oil of the Caucasus.",
-       "28 Haziran. Mavi Harekât başlıyor — Almanlar Volga'ya ve Kafkasya petrolüne yükleniyor."],
-      ["In Crimea, the last assault on Sevastopol began on 7 June. After some 250 days of siege the city falls on 4 July.",
-       "Kırım'da Sivastopol'a son saldırı 7 Haziran'da başladı. 250 gün kadar süren kuşatmanın ardından şehir 4 Temmuz'da düşüyor."]
-    ])
-  ] };
+/* ----------------------------------------------------------------- AUGUST 1942 */
+F["1942-08"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "AUGUST 1942", tr: "AĞUSTOS 1942" },
+                             subT: { en: "Fire on the Volga", tr: "Volga’da Yangın" } } },
+  { s: "landing", d: 10,
+    p: { jungle: true, craft: 4, beach: "sand" },
+    cap: { en: "GUADALCANAL · 7 AUGUST 1942", tr: "GUADALCANAL · 7 AĞUSTOS 1942" },
+    sub: [
+      [.05, { en: "In America’s first offensive of the war, US Marines land on Guadalcanal and Tulagi.",
+              tr: "ABD’nin savaştaki ilk taarruzunda deniz piyadeleri Guadalcanal ve Tulagi’ye çıkar." }],
+      [.5, { en: "They seize a half-built Japanese airfield and name it Henderson Field.",
+             tr: "Yarım kalmış bir Japon havaalanını ele geçirip adını Henderson Field koyarlar." }]
+    ] },
+  { s: "naval", d: 9,
+    p: { skyMode: "night", ships: 4, types: ["warship", "warship", "warship", "warship"], flash: true, sink: true, sinkIdx: 1, burnIdx: 2 },
+    cap: { en: "SAVO ISLAND · NIGHT OF 8–9 AUGUST 1942", tr: "SAVO ADASI · 8–9 AĞUSTOS 1942 GECESİ" },
+    sub: [
+      [.05, { en: "On the second night, Japanese cruisers surprise the Allies off Savo Island.",
+              tr: "İkinci gece Japon kruvazörleri Savo açıklarında Müttefikleri gafil avlar." }],
+      [.5, { en: "Four Allied heavy cruisers are sunk; more than 1,000 sailors die.",
+             tr: "Dört Müttefik ağır kruvazörü batar; 1.000’i aşkın denizci ölür." }]
+    ] },
+  { s: "conf", d: 10.5,
+    p: { n: 3, flags: ["uk", "su"], mood: "tense", room: "palace" },
+    cap: { en: "THE KREMLIN, MOSCOW · 12 AUGUST 1942", tr: "KREMLİN, MOSKOVA · 12 AĞUSTOS 1942" },
+    sub: [
+      [.04, { en: "Churchill flies to Moscow to tell Stalin there will be no second front in 1942.",
+              tr: "Churchill, 1942’de ikinci cephe olmayacağını Stalin’e söylemek için Moskova’ya uçar." }],
+      // Churchill, The Hinge of Fate (1951), on his mission to Moscow.
+      [.47, { en: "CHURCHILL, in his memoirs: “It was like carrying a large lump of ice to the North Pole.”",
+              tr: "CHURCHILL, anılarında: “Kuzey Kutbu’na kocaman bir buz kalıbı taşımak gibiydi.”" }]
+    ] },
+  { s: "landing", d: 10,
+    p: { beach: "shingle", craft: 5, cliff: true, smoke: true, tracers: true },
+    cap: { en: "DIEPPE · 19 AUGUST 1942", tr: "DIEPPE · 19 AĞUSTOS 1942" },
+    sub: [
+      [.05, { en: "About 6,000 men, most of them Canadians, raid the French port of Dieppe.",
+              tr: "Çoğu Kanadalı yaklaşık 6.000 asker, Fransa’nın Dieppe limanına baskın yapar." }],
+      [.48, { en: "Within hours it fails. Of 5,000 Canadians, over 900 are killed and nearly 2,000 captured.",
+              tr: "Birkaç saat içinde çöker. 5.000 Kanadalıdan 900’ü aşkın asker ölür, 2.000’e yakını esir düşer." }]
+    ] },
+  { s: "city", d: 10, look: "fire",
+    p: { skyMode: "red", landmark: "stalingrad", burn: 3, planes: 6, bombs: true, rubble: true },
+    cap: { en: "STALINGRAD · 23 AUGUST 1942", tr: "STALİNGRAD · 23 AĞUSTOS 1942" },
+    sub: [
+      [.05, { en: "Hundreds of German bombers set Stalingrad ablaze. Thousands of civilians die.",
+              tr: "Yüzlerce Alman bombardıman uçağı Stalingrad’ı ateşe verir. Binlerce sivil ölür." }],
+      [.48, { en: "The same day, German tanks reach the Volga just north of the city.",
+              tr: "Aynı gün Alman tankları kentin hemen kuzeyinde Volga’ya ulaşır." }]
+    ] }
+] };
 
-  /* ───────────────────────── JULY 1942 ───────────────────────── */
-  F["1942-07"] = { shots: [
-    title("JULY 1942", "TEMMUZ 1942", "Not a Step Back", "Bir Adım Bile Geri Yok"),
-    shot("desert", 9, { tanks: 3, guns: 1, dust: 1, wire: 1 }, [
-      ["1–27 July, El Alamein. Some 100 km from Alexandria, Auchinleck's Eighth Army stops Rommel.",
-       "1–27 Temmuz, El Alamein. İskenderiye'ye 100 km kadar mesafede Auchinleck'in 8. Ordusu Rommel'i durduruyor."],
-      ["Egypt and the Suez Canal are safe — for now.",
-       "Mısır ve Süveyş Kanalı şimdilik güvende."]
-    ]),
-    shot("naval", 12, { ships: 5, types: ["liner", "liner", "small", "liner", "warship"], skyMode: "day", ice: 1, convoy: 1, planes: 2, sink: 1, sinkIdx: 1 }, [
-      ["4 July, the Arctic Ocean. The Admiralty fears the Tirpitz is closing on Convoy PQ 17.",
-       "4 Temmuz, Kuzey Buz Denizi. Amirallik, Tirpitz'in PQ 17 konvoyuna yaklaştığından korkuyor."],
-      ["THE ADMIRALTY, that evening: “Convoy is to scatter.”",
-       "AMİRALLİK, o akşam: “Konvoy dağılacaktır.”"],
-      ["Alone in the endless Arctic day, 24 of 35 merchant ships are hunted down. The Tirpitz never comes.",
-       "Bitmeyen kutup gündüzünde yalnız kalan 35 gemiden 24'ü avlanıyor. Tirpitz ise hiç gelmiyor."]
-    ]),
-    shot("march", 12, { n: 9, mood: "weary" }, [
-      ["28 July. With the Germans on the Don, Stalin's Order No. 227 is read aloud to every unit.",
-       "28 Temmuz. Almanlar Don'a dayanmışken Stalin'in 227 sayılı emri her birliğe yüksek sesle okunuyor."],
-      ["ORDER No. 227: “Not a step back!”",
-       "STALİN'İN 227 SAYILI EMRİ: “Bir adım bile geri yok!”"],
-      ["Penal battalions and blocking detachments will enforce it.",
-       "Ceza taburları ve engelleme birlikleri emri zorla uygulatacak."]
-    ]),
-    shot("train", 11, { grim: 1 }, [
-      ["22 July, Warsaw. The “Great Action” begins — trains leave the ghetto every day.",
-       "22 Temmuz, Varşova. “Büyük Operasyon” başlıyor — gettodan her gün trenler kalkıyor."],
-      ["They go to Treblinka, a new death camp. Nearly all who arrive are murdered within hours.",
-       "Trenler yeni ölüm kampı Treblinka'ya gidiyor. Gelenlerin neredeyse tamamı birkaç saat içinde öldürülüyor."]
-    ]),
-    shot("memorial", 11, { candles: 6, names: 1 }, [
-      ["Adam Czerniaków, head of the ghetto's Jewish council, takes his own life rather than organise the deportations.",
-       "Gettonun Yahudi konseyinin başkanı Adam Czerniaków, sürgünleri örgütlemektense kendi canına kıyıyor."],
-      ["By 21 September some 265,000 people have been deported from the ghetto to their deaths.",
-       "21 Eylül'e dek gettodan 265.000 kadar insan ölüme gönderiliyor."]
-    ])
-  ] };
+/* -------------------------------------------------------------- SEPTEMBER 1942 */
+F["1942-09"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "SEPTEMBER 1942", tr: "EYLÜL 1942" },
+                             subT: { en: "House by House", tr: "Ev Ev, Sokak Sokak" } } },
+  { s: "desert", d: 9.5,
+    p: { tanks: 4, guns: 3, dust: true, wire: true },
+    cap: { en: "ALAM HALFA · 30 AUGUST – 5 SEPTEMBER 1942", tr: "ALAM HALFA · 30 AĞUSTOS – 5 EYLÜL 1942" },
+    sub: [
+      [.05, { en: "Rommel makes a last lunge for Egypt. Montgomery, new in command, waits on the ridge.",
+              tr: "Rommel Mısır’a son bir hamle yapar. Komutayı yeni alan Montgomery sırtta onu bekler." }],
+      [.5, { en: "Short of fuel and pounded from the air, the Afrika Korps pulls back.",
+             tr: "Yakıtı azalan ve havadan dövülen Afrika Kolordusu geri çekilir." }]
+    ] },
+  { s: "map", d: 10,
+    p: { region: "east",
+         title: { en: "STALINGRAD AND THE CAUCASUS · SEPTEMBER 1942", tr: "STALİNGRAD VE KAFKASYA · EYLÜL 1942" },
+         ink: "axis_1942_11",
+         labels: ["stalingrad", "novorossiysk", "maikop", "grozny", "rostov", "caucasus"],
+         arrows: [{ from: [43.2, 48.9], to: "stalingrad", side: "axis" },
+                  { from: [43.4, 44.0], to: "grozny", side: "axis" }],
+         rivers: ["volga", "don"], seas: true },
+    sub: [
+      [.05, { en: "In the Caucasus, the Germans take most of Novorossiysk but never reach Grozny’s oil.",
+              tr: "Kafkasya’da Almanlar Novorossiysk’in çoğunu alır, ama Grozni petrolüne hiç ulaşamaz." }],
+      [.5, { en: "Hitler’s eyes turn to Stalingrad. On 13 September, the assault on the city begins.",
+             tr: "Hitler’in gözü Stalingrad’dadır. 13 Eylül’de kente saldırı başlar." }]
+    ] },
+  { s: "barricade", d: 10,
+    p: { fires: 2, n: 6, ruins: true },
+    cap: { en: "STALINGRAD · 12 SEPTEMBER 1942", tr: "STALİNGRAD · 12 EYLÜL 1942" },
+    sub: [
+      [.04, { en: "General Chuikov takes command of the 62nd Army, holding a strip along the river.",
+              tr: "General Çuykov, nehir boyunca bir şeridi tutan 62. Ordu’nun komutasını alır." }],
+      // Chuikov's recollection of his appointment (memoirs, English translation).
+      [.47, { en: "CHUIKOV, in his memoirs: “We will defend the city or die in the attempt.”",
+              tr: "ÇUYKOV, anılarında: “Kenti savunacağız ya da bu uğurda öleceğiz.”" }]
+    ] },
+  { s: "naval", d: 9.5,
+    p: { skyMode: "night", ships: 4, types: ["small", "small", "small", "small"], little: true, flash: true },
+    cap: { en: "THE VOLGA · 14–15 SEPTEMBER 1942", tr: "VOLGA · 14–15 EYLÜL 1942" },
+    sub: [
+      [.05, { en: "Under fire, Rodimtsev’s Guards cross the Volga at night in barges and fishing boats.",
+              tr: "Rodimtsev’in muhafızları gece ateş altında mavnalarla, teknelerle Volga’yı geçer." }],
+      [.5, { en: "They reach the burning centre just in time. Many do not survive the first day.",
+             tr: "Yanan kent merkezine son anda yetişirler. Birçoğu ilk günden sağ çıkamaz." }]
+    ] },
+  { s: "ruins", d: 10,
+    p: { skyMode: "dusk", smoke: true, n: 2, landmark: "stalingrad" },
+    sub: [
+      [.06, { en: "Fighting moves from street to street, house to house, floor to floor.",
+              tr: "Çarpışmalar sokaktan sokağa, evden eve, kattan kata taşınır." }],
+      // Paraphrase (no quotation marks): Gen. Hans Doerr, Der Feldzug nach Stalingrad (1955).
+      [.45, { en: "General Hans Doerr later wrote that here the kilometre gave way to the metre as the measure of war.",
+              tr: "General Hans Doerr sonradan, burada savaşın ölçüsünün kilometreden metreye indiğini yazdı." }]
+    ] }
+] };
 
-  /* ───────────────────────── AUGUST 1942 ───────────────────────── */
-  F["1942-08"] = { shots: [
-    title("AUGUST 1942", "AĞUSTOS 1942", "Red Sky over the Volga", "Volga'da Kızıl Gök"),
-    shot("landing", 10, { jungle: 1, craft: 4 }, [
-      ["7 August. Some 11,000 US Marines land on Guadalcanal — the first major American offensive of the war.",
-       "7 Ağustos. 11.000 kadar ABD deniz piyadesi Guadalcanal'a çıkıyor — Amerika'nın savaştaki ilk büyük taarruzu."],
-      ["They take a half-built Japanese airfield and name it Henderson Field.",
-       "Yarım kalmış bir Japon havaalanını alıp adını Henderson Field koyuyorlar."]
-    ]),
-    shot("naval", 12, { ships: 4, types: ["warship", "warship", "warship", "warship"], skyMode: "night", flash: 1, sink: 1, sinkIdx: 1 }, [
-      ["8–9 August, Savo Island. In a night attack Japanese cruisers sink four Allied heavy cruisers.",
-       "8–9 Ağustos, Savo Adası. Japon kruvazörleri bir gece baskınında dört Müttefik ağır kruvazörünü batırıyor."],
-      ["Over 1,000 Allied sailors die. The transports withdraw; the Marines are left short of supplies.",
-       "1.000'i aşkın Müttefik denizci ölüyor. Nakliye gemileri çekiliyor; deniz piyadeleri ikmalsiz kalıyor."]
-    ]),
-    shot("conf", 10, { n: 2, flags: ["uk", "su"], mood: "tense" }, [
-      ["12–16 August, Moscow. Churchill meets Stalin for the first time — with no second front to offer in 1942.",
-       "12–16 Ağustos, Moskova. Churchill, Stalin'le ilk kez görüşüyor — 1942'de ikinci cephe sözü veremeden."],
-      ["CHURCHILL, later: “It was like carrying a large lump of ice to the North Pole.”",
-       "CHURCHILL, sonradan: “Kuzey Kutbu'na koca bir buz kütlesi taşımak gibiydi.”"]
-    ]),
-    shot("landing", 11, { cliff: 1, tracers: 1, smoke: 1, craft: 4 }, [
-      ["19 August, Dieppe. Some 6,000 men, most of them Canadian, raid the French coast.",
-       "19 Ağustos, Dieppe. Çoğu Kanadalı 6.000 kadar asker Fransız kıyısına baskın yapıyor."],
-      ["Within hours, over 3,300 of about 5,000 Canadians are dead, wounded or captured — a costly lesson.",
-       "Birkaç saatte 5.000 kadar Kanadalının 3.300'ü aşkını ölüyor, yaralanıyor ya da esir düşüyor — pahalı bir ders."]
-    ]),
-    shot("city", 12, { skyMode: "red", burn: 1, bombs: 1, planes: 5 }, [
-      ["23 August. German tanks reach the Volga north of Stalingrad, and the Luftwaffe sets the city on fire.",
-       "23 Ağustos. Alman tankları Stalingrad'ın kuzeyinde Volga'ya ulaşıyor; Luftwaffe şehri ateşe veriyor."],
-      ["Thousands of civilians die. By the river, young women of an anti-aircraft regiment turn their guns on the tanks.",
-       "Binlerce sivil ölüyor. Nehir kıyısında bir uçaksavar alayının genç kadın topçuları namlularını tanklara çeviriyor."]
-    ])
-  ] };
+/* ---------------------------------------------------------------- OCTOBER 1942 */
+F["1942-10"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "OCTOBER 1942", tr: "EKİM 1942" },
+                             subT: { en: "High-Water Mark", tr: "Sular En Yüksekte" } } },
+  { s: "map", d: 10,
+    p: { region: "europe",
+         title: { en: "THE AXIS AT ITS HEIGHT · AUTUMN 1942", tr: "MİHVER ZİRVEDE · 1942 SONBAHARI" },
+         ink: "axis_1942_11",
+         labels: ["leningrad", "moscow", "stalingrad", "grozny", "el_alamein", "malta"],
+         rivers: ["volga"] },
+    sub: [
+      [.05, { en: "Axis power reaches its farthest limits, from the Volga to the Egyptian desert.",
+              tr: "Mihver gücü en uç sınırlarına varmıştır; Volga’dan Mısır çölüne kadar." }],
+      [.5, { en: "At Stalingrad, the Germans take the Tractor Factory, but the defenders cling to the riverbank.",
+             tr: "Stalingrad’da Almanlar Traktör Fabrikası’nı alır, ama savunucular nehir kıyısına tutunur." }]
+    ] },
+  { s: "desert", d: 11,
+    p: { night: true, guns: 6, dust: true },
+    cap: { en: "EL ALAMEIN · 23 OCTOBER 1942 · 9.40 P.M.", tr: "EL ALAMEYN · 23 EKİM 1942 · 21.40" },
+    sub: [
+      // Montgomery, personal message to the Eighth Army, 23 October 1942.
+      [.04, { en: "MONTGOMERY, to his troops: “The battle which is now about to begin will be one of the decisive battles of history.”",
+              tr: "MONTGOMERY, askerlerine: “Şimdi başlamak üzere olan muharebe, tarihin belirleyici muharebelerinden biri olacak.”" }],
+      [.58, { en: "At 9.40 p.m., nearly 900 guns open fire along the whole front.",
+              tr: "Saat 21.40’ta 900’e yakın top bütün cephe boyunca ateş açar." }]
+    ] },
+  { s: "tanks", d: 10,
+    p: { kind: "sherman", n: 5, dust: true, dir: -1, wrecks: true },
+    cap: { en: "EL ALAMEIN · 24–31 OCTOBER 1942", tr: "EL ALAMEYN · 24–31 EKİM 1942" },
+    sub: [
+      [.05, { en: "Sappers clear lanes through the minefields; the tanks follow into a battle of attrition.",
+              tr: "İstihkâmcılar mayın tarlalarında yol açar; tanklar bir yıpratma savaşına dalar." }],
+      [.5, { en: "Among them are new American Shermans. Rommel hurries back from sick leave.",
+             tr: "Aralarında yeni Amerikan Sherman’ları da vardır. Rommel hastalık izninden koşa koşa döner." }]
+    ] },
+  { s: "jungle", d: 9,
+    p: { night: true, rain: true, n: 5, tracers: true, mud: true },
+    cap: { en: "GUADALCANAL · 23–26 OCTOBER 1942", tr: "GUADALCANAL · 23–26 EKİM 1942" },
+    sub: [
+      [.05, { en: "Night after night, in pouring rain, the Japanese attack Henderson Field.",
+              tr: "Japonlar gece gece, sağanak altında Henderson Field’a saldırır." }],
+      [.5, { en: "The Marines and the Army hold. The island has become a battle of exhaustion.",
+             tr: "Deniz piyadeleri ve kara askerleri direnir. Ada bir yıpranma savaşına dönmüştür." }]
+    ] },
+  { s: "naval", d: 9.5,
+    p: { skyMode: "day", ships: 3, types: ["carrier", "warship", "warship"], planes: 6, burnIdx: 0, flash: true },
+    cap: { en: "SANTA CRUZ ISLANDS · 26 OCTOBER 1942", tr: "SANTA CRUZ ADALARI · 26 EKİM 1942" },
+    sub: [
+      [.05, { en: "Carrier fleets clash again. The Hornet, which launched Doolittle’s raid, is sunk.",
+              tr: "Uçak gemisi filoları yine çatışır. Doolittle akınını başlatan Hornet batar." }],
+      [.5, { en: "Japan wins the day but loses many of its best remaining aircrews.",
+             tr: "Günü Japonya kazanır, ama elindeki en iyi pilotlarından birçoğunu yitirir." }]
+    ] }
+] };
 
-  /* ───────────────────────── SEPTEMBER 1942 ───────────────────────── */
-  F["1942-09"] = { shots: [
-    title("SEPTEMBER 1942", "EYLÜL 1942", "Measured in Metres", "Metreyle Ölçülen Savaş"),
-    shot("barricade", 12, { fires: 1, ruins: 1, n: 6 }, [
-      ["13 September. The Germans storm central Stalingrad; on the 14th Rodimtsev's Guards cross the Volga.",
-       "13 Eylül. Almanlar Stalingrad'ın merkezine yükleniyor; 14'ünde Rodimtsev'in muhafızları Volga'yı geçiyor."],
-      ["The grain elevator holds out for a week; Mamayev Kurgan changes hands again and again.",
-       "Tahıl ambarı bir hafta direniyor; Mamayev Kurgan tepesi defalarca el değiştiriyor."],
-      ["The Germans call it Rattenkrieg — the war of the rats.",
-       "Almanlar buna Rattenkrieg, “fare savaşı” diyor."]
-    ]),
-    shot("noir", 12, { desk: 1, lamp: 1, papers: 1 }, [
-      ["HANS DOERR, German general, 1955: “The mile, as a measure of distance, was replaced by the yard.”",
-       "ALMAN GENERAL HANS DOERR, 1955: “Mesafe ölçüsü olarak milin yerini yarda aldı.”"],
-      ["DOERR: “For every house, workshop, water-tower, railway embankment, wall, cellar and every pile of ruins, a bitter battle was waged.”",
-       "DOERR: “Her ev, her atölye, her su kulesi, her demiryolu seti, her duvar, her mahzen ve her yıkıntı yığını için çetin bir savaş verildi.”"]
-    ]),
-    shot("landing", 12, { jungle: 1, craft: 2, smoke: 1 }, [
-      ["New Guinea. At Milne Bay, Australians throw a Japanese landing back into the sea.",
-       "Yeni Gine. Milne Körfezi'nde Avustralyalılar bir Japon çıkarmasını denize döküyor."],
-      ["On the Kokoda Track the Japanese come within about 50 km of Port Moresby — then are ordered back.",
-       "Kokoda Yolu'nda Japonlar Port Moresby'ye 50 km kadar yaklaşıyor — sonra geri çekilme emri alıyorlar."]
-    ]),
-    shot("map", 12, {
-        labels: [L(.6, .3, "STALINGRAD", "STALİNGRAD"), L(.7, .5, "CAUCASUS", "KAFKASYA"), L(.42, .7, "EL ALAMEIN", "EL ALAMEIN"),
-                 L(.14, .32, "ATLANTIC", "ATLANTİK")],
-        front: [[.56, .06], [.58, .22], [.62, .32], [.68, .48], [.6, .56]],
-        stain: { x: .38, y: .36, r: .28 }, dots: [[.6, .32], [.42, .66]], compass: 1 }, [
-      ["The Axis reaches its high tide — on the Volga, in the Caucasus, at El Alamein, above Port Moresby.",
-       "Mihver en geniş sınırlarına ulaşıyor — Volga'da, Kafkasya'da, El Alamein'da, Port Moresby'nin kapısında."],
-      ["At Alam el Halfa, Rommel's last push toward the Nile fails.",
-       "Alam Halfa'da Rommel'in Nil'e son atılımı boşa çıkıyor."],
-      ["Germans have climbed Mount Elbrus, but will never reach Grozny or Baku.",
-       "Almanlar Elbruz'a tırmandı, ama Grozni'ye ve Bakü'ye asla ulaşamayacaklar."]
-    ])
-  ] };
+/* --------------------------------------------------------------- NOVEMBER 1942 */
+F["1942-11"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "NOVEMBER 1942", tr: "KASIM 1942" },
+                             subT: { en: "The End of the Beginning", tr: "Başlangıcın Sonu" } } },
+  { s: "landing", d: 10, look: "dawn",
+    p: { beach: "sand", craft: 6, smoke: true },
+    cap: { en: "NORTH AFRICA · 8 NOVEMBER 1942", tr: "KUZEY AFRİKA · 8 KASIM 1942" },
+    sub: [
+      [.05, { en: "Operation Torch lands American and British troops at Casablanca, Oran and Algiers.",
+              tr: "Meşale Harekâtı, Amerikan ve İngiliz askerlerini Kazablanka, Oran ve Cezayir’e çıkarır." }],
+      [.5, { en: "Vichy troops fight for three days, then stop. Germany marches into Vichy France.",
+             tr: "Vichy birlikleri üç gün savaşıp ateşi keser. Almanya, Vichy Fransası’nı işgal eder." }]
+    ] },
+  { s: "radio", d: 12,
+    p: { mic: true, family: true, dial: true },
+    cap: { en: "MANSION HOUSE, LONDON · 10 NOVEMBER 1942", tr: "MANSION HOUSE, LONDRA · 10 KASIM 1942" },
+    sub: [
+      [.04, { en: "Rommel is in retreat. Soon church bells will ring in Britain for El Alamein.",
+              tr: "Rommel geri çekiliyor. Yakında İngiltere’de çanlar El Alameyn için çalacak." }],
+      // Churchill, Mansion House, 10 November 1942 (SPEC Appendix A), split over two cards.
+      [.37, { en: "CHURCHILL: “Now this is not the end. It is not even the beginning of the end.”",
+              tr: "CHURCHILL: “Şimdi, bu son değil. Sonun başlangıcı bile değil.”" }],
+      [.71, { en: "CHURCHILL: “But it is, perhaps, the end of the beginning.”",
+              tr: "CHURCHILL: “Ama belki de başlangıcın sonu.”" }]
+    ] },
+  { s: "noir", d: 12,
+    p: { desk: true, lamp: true, papers: true, typewriter: true, figure: true, blinds: true },
+    cap: { en: "ANKARA · 11 NOVEMBER 1942", tr: "ANKARA · 11 KASIM 1942" },
+    sub: [
+      [.04, { en: "Türkiye passes a one-off Capital Tax to meet war costs.",
+              tr: "Türkiye, savaş giderleri için tek seferlik Varlık Vergisi çıkarır." }],
+      [.33, { en: "Non-Muslim citizens are assessed at many times the rate of Muslims.",
+              tr: "Gayrimüslim yurttaşlara, Müslümanların kat kat üstünde vergi biçilir." }],
+      [.62, { en: "Those who cannot pay lose their property; 1,200–1,400 are sent to labour camps at Aşkale.",
+              tr: "Ödeyemeyenlerin malı satılır; 1.200–1.400 kişi Aşkale’de çalışma kamplarına gönderilir." }]
+    ] },
+  { s: "naval", d: 10,
+    p: { skyMode: "night", ships: 5, types: ["warship", "warship", "warship", "warship", "warship"], flash: true, sink: true, sinkIdx: 2, burnIdx: 0 },
+    cap: { en: "GUADALCANAL · 12–15 NOVEMBER 1942", tr: "GUADALCANAL · 12–15 KASIM 1942" },
+    sub: [
+      [.05, { en: "Warships fight at point-blank range in the dark. Two American admirals are killed.",
+              tr: "Savaş gemileri karanlıkta çok yakından çarpışır. İki Amerikan amirali ölür." }],
+      [.5, { en: "On 15 November the Washington sinks the battleship Kirishima. Japan’s last big convoy is destroyed.",
+             tr: "15 Kasım’da Washington, Kirishima zırhlısını batırır. Japonya’nın son büyük konvoyu yok edilir." }]
+    ] },
+  { s: "map", d: 11,
+    p: { region: "east",
+         title: { en: "OPERATION URANUS · 19–23 NOVEMBER 1942", tr: "URANÜS HAREKÂTI · 19–23 KASIM 1942" },
+         ink: "axis_1942_11",
+         arrows: [{ from: [42.5, 49.8], to: [43.5, 48.75], side: "allied" },
+                  { from: [45.0, 48.0], to: [43.6, 48.65], side: "allied" }],
+         stains: [{ at: "stalingrad", km: 55 }],
+         labels: ["stalingrad", { at: [43.53, 48.69], t: { en: "Kalach", tr: "Kalaç" } }, "rostov", "voronezh"],
+         rivers: ["don", "volga"] },
+    sub: [
+      [.05, { en: "On 19 and 20 November, the Red Army strikes the Romanian armies guarding the German flanks.",
+              tr: "19 ve 20 Kasım’da Kızıl Ordu, Alman kanatlarını koruyan Romen ordularına yüklenir." }],
+      [.48, { en: "On 23 November the pincers meet at Kalach. Some 250,000–300,000 Axis troops are trapped.",
+              tr: "23 Kasım’da kıskaçlar Kalaç’ta birleşir. 250.000–300.000 Mihver askeri çembere girer." }]
+    ] }
+] };
 
-  /* ───────────────────────── OCTOBER 1942 ───────────────────────── */
-  F["1942-10"] = { shots: [
-    title("OCTOBER 1942", "EKİM 1942", "The Barrage", "Baraj Ateşi"),
-    shot("barricade", 12, { fires: 1, ruins: 1, n: 5 }, [
-      ["14 October, Stalingrad. The heaviest German assault yet takes the Tractor Factory.",
-       "14 Ekim, Stalingrad. Almanların en ağır saldırısı Traktör Fabrikası'nı düşürüyor."],
-      ["The defenders cling to a strip of riverbank; every night, boats bring men across the Volga.",
-       "Savunmacılar ince bir kıyı şeridine tutunuyor; her gece kayıklar Volga'nın öbür yakasından asker getiriyor."]
-    ]),
-    shot("desert", 12, { night: 1, guns: 1 }, [
-      ["23 October, El Alamein. At 9.40 p.m. nearly 900 British guns open fire at once.",
-       "23 Ekim, El Alamein. Saat 21.40'ta 900'e yakın İngiliz topu aynı anda ateş açıyor."],
-      ["Behind the barrage, sappers clear lanes through the minefields the Germans call the Devil's Gardens.",
-       "Ardından istihkâmcılar, Almanların “Şeytan Bahçeleri” dediği mayın tarlalarında geçit açıyor."]
-    ]),
-    shot("desert", 12, { tanks: 5, dust: 1, guns: 1 }, [
-      ["Montgomery has about twice Rommel's tanks. For twelve days the armies grind each other down.",
-       "Montgomery'nin tankları Rommel'inkilerin iki katı kadar. On iki gün boyunca iki ordu birbirini yıpratıyor."],
-      ["In early November the Axis line breaks, and Rommel retreats — never to return to Egypt.",
-       "Kasım başında Mihver hattı çöküyor; Rommel geri çekiliyor ve Mısır'a bir daha dönemeyecek."]
-    ]),
-    shot("naval", 12, { ships: 3, types: ["carrier", "warship", "carrier"], skyMode: "day", planes: 5, flash: 1, burnIdx: 0 }, [
-      ["23–26 October, Guadalcanal. Japanese attacks on Henderson Field are thrown back with heavy losses.",
-       "23–26 Ekim, Guadalcanal. Henderson Field'a yönelen Japon saldırıları ağır kayıplarla püskürtülüyor."],
-      ["26 October, Santa Cruz. The carrier Hornet is sunk. Japan wins the day but loses veteran aircrew it cannot replace.",
-       "26 Ekim, Santa Cruz. Hornet uçak gemisi batıyor. Japonya günü kazanıyor, ama yerine koyamayacağı deneyimli pilotlarını yitiriyor."]
-    ])
-  ] };
+/* --------------------------------------------------------------- DECEMBER 1942 */
+F["1942-12"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "DECEMBER 1942", tr: "ARALIK 1942" },
+                             subT: { en: "The Frozen Ring", tr: "Donmuş Çember" } } },
+  { s: "noir", d: 12,
+    p: { desk: true, lamp: true, phone: true, papers: true, figure: true },
+    cap: { en: "CHICAGO · 2 DECEMBER 1942", tr: "CHICAGO · 2 ARALIK 1942" },
+    sub: [
+      [.03, { en: "In Chicago, Fermi starts the first nuclear reactor.",
+              tr: "Chicago’da Fermi ilk nükleer reaktörü çalıştırır." }],
+      // Compton's coded call to Conant (SPEC Appendix A); the reply as given in Compton's account.
+      [.27, { en: "COMPTON, by telephone: “The Italian navigator has just landed in the new world.”",
+              tr: "COMPTON, telefonda: “İtalyan denizci az önce Yeni Dünya’ya ayak bastı.”" }],
+      [.61, { en: "CONANT: “Were the natives friendly?”",
+              tr: "CONANT: “Yerliler dost muydu?”" }],
+      [.8, { en: "COMPTON: “Everyone landed safe and happy.”",
+             tr: "COMPTON: “Herkes sağ salim ve mutlu indi.”" }]
+    ] },
+  { s: "map", d: 10,
+    p: { region: "east",
+         title: { en: "WINTER STORM · 12–23 DECEMBER 1942", tr: "KIŞ FIRTINASI · 12–23 ARALIK 1942" },
+         arrows: [{ from: [43.1, 47.6], to: [44.0, 48.25], side: "axis" },
+                  { from: [41.0, 49.9], to: [41.2, 48.4], side: "allied" }],
+         stains: [{ at: "stalingrad", km: 40 }],
+         labels: ["stalingrad", "rostov",
+                  { at: [43.14, 47.63], t: { en: "Kotelnikovo", tr: "Kotelnikovo" } },
+                  { at: [44.1, 48.35], t: { en: "Myshkova", tr: "Mışkova" } }],
+         rivers: ["don", "volga"] },
+    sub: [
+      [.05, { en: "On 12 December, Manstein’s panzers strike north from Kotelnikovo to break the ring.",
+              tr: "12 Aralık’ta Manstein’ın tankları çemberi kırmak için Kotelnikovo’dan kuzeye saldırır." }],
+      [.5, { en: "They get within 50 km of the pocket. Paulus, bound by Hitler’s orders, does not break out.",
+             tr: "Çemberin 50 km yakınına kadar gelirler. Hitler’in emirleriyle bağlı Paulus dışarı çıkmaz." }]
+    ] },
+  { s: "tanks", d: 10,
+    p: { kind: "panzer", n: 5, snow: true, dir: 1, wrecks: true },
+    cap: { en: "THE MYSHKOVA RIVER · 19–23 DECEMBER 1942", tr: "MIŞKOVA NEHRİ · 19–23 ARALIK 1942" },
+    sub: [
+      [.05, { en: "On 16 December the Red Army smashes the Italian army on the Don, far to the north-west.",
+              tr: "16 Aralık’ta Kızıl Ordu, çok daha kuzeybatıda Don’daki İtalyan ordusunu ezer." }],
+      [.5, { en: "Threatened from behind, the relief force turns back. The trapped army is on its own.",
+             tr: "Arkadan tehdit edilen kurtarma kuvveti geri döner. Kuşatılmış ordu kendi başına kalır." }]
+    ] },
+  { s: "winter", d: 8, look: "winter",
+    p: { n: 5, rifles: true, blizzard: true, fires: 2, dir: 1 },
+    cap: { en: "THE STALINGRAD POCKET · CHRISTMAS 1942", tr: "STALİNGRAD ÇEMBERİ · NOEL 1942" },
+    sub: [
+      [.06, { en: "In the pocket, soldiers starve and freeze. The airlift brings a fraction of what they need.",
+              tr: "Çemberde askerler açlıktan ve soğuktan kırılır. Hava köprüsü ihtiyacın ancak küçük bir kısmını getirir." }]
+    ] },
+  { s: "memorial", d: 12,
+    p: { candles: 8, star: true, stone: true,
+         inscription: { en: "17 December 1942", tr: "17 Aralık 1942" } },
+    cap: { en: "LONDON · MOSCOW · WASHINGTON · 17 DECEMBER 1942", tr: "LONDRA · MOSKOVA · WASHINGTON · 17 ARALIK 1942" },
+    sub: [
+      [.03, { en: "The Allies publicly condemn the murder of Europe’s Jews.",
+              tr: "Müttefikler, Avrupa Yahudilerinin katledilişini açıkça kınar." }],
+      // Joint Declaration by Members of the United Nations, 17 December 1942.
+      [.33, { en: "THE DECLARATION: “…Hitler’s oft-repeated intention to exterminate the Jewish people in Europe.”",
+              tr: "BİLDİRGE: “…Hitler’in defalarca dile getirdiği, Avrupa’daki Yahudi halkını yok etme niyeti…”" }],
+      [.73, { en: "In the Commons, the House rises and stands in silence.",
+              tr: "Avam Kamarası’nda milletvekilleri ayağa kalkıp saygıyla susar." }]
+    ] }
+] };
 
-  /* ───────────────────────── NOVEMBER 1942 ───────────────────────── */
-  F["1942-11"] = { shots: [
-    title("NOVEMBER 1942", "KASIM 1942", "The End of the Beginning", "Başlangıcın Sonu"),
-    shot("landing", 12, { craft: 5, smoke: 1 }, [
-      ["8 November. Operation Torch — US and British troops land in French North Africa.",
-       "8 Kasım. Meşale Harekâtı — ABD ve İngiliz birlikleri Fransız Kuzey Afrikası'na çıkıyor."],
-      ["Vichy troops resist, then stand down. Germany occupies the rest of France.",
-       "Vichy birlikleri direnip silah bırakıyor. Almanya Fransa'nın geri kalanını işgal ediyor."],
-      ["On the 27th the French fleet at Toulon scuttles itself rather than be seized.",
-       "27'sinde Toulon'daki Fransız filosu, Almanlara kalmamak için kendini batırıyor."]
-    ]),
-    shot("radio", 10, { mic: 1 }, [
-      ["8 November, Munich. Hitler boasts to the party's old guard about Stalingrad.",
-       "8 Kasım, Münih. Hitler partinin eski kadrosuna Stalingrad'la övünüyor."],
-      ["HITLER: “I wanted to reach the Volga… at a particular city. By chance it bears the name of Stalin himself.”",
-       "HİTLER: “Volga'ya ulaşmak istiyordum… belirli bir şehirde. Tesadüf bu ya, o şehir Stalin'in kendi adını taşıyor.”"]
-    ]),
-    shot("city", 11, { skyMode: "day", landmark: "bigben", crowd: 1, flags: ["uk"] }, [
-      ["10 November, London. Rommel is in retreat and the Allies are ashore in Africa.",
-       "10 Kasım, Londra. Rommel geri çekiliyor, Müttefikler Afrika'ya çıktı."],
-      ["CHURCHILL: “Now this is not the end. It is not even the beginning of the end. But it is, perhaps, the end of the beginning.”",
-       "CHURCHILL: “Bu son değil. Sonun başlangıcı bile değil. Ama belki de başlangıcın sonu.”"]
-    ]),
-    shot("naval", 10, { ships: 4, types: ["warship", "warship", "warship", "warship"], skyMode: "night", flash: 1, sink: 1, sinkIdx: 2 }, [
-      ["12–15 November, Guadalcanal. Two savage night battles turn back a Japanese reinforcement convoy.",
-       "12–15 Kasım, Guadalcanal. İki çetin gece çarpışması, takviye getiren bir Japon konvoyunu geri çeviriyor."],
-      ["Juneau sinks with the five Sullivan brothers; Japan loses the battleships Hiei and Kirishima.",
-       "Juneau beş Sullivan kardeşle batıyor; Japonya Hiei ve Kirishima zırhlılarını yitiriyor."]
-    ]),
-    shot("map", 12, {
-        labels: [L(.56, .44, "STALINGRAD", "STALİNGRAD"), L(.38, .54, "KALACH", "KALAÇ"), L(.24, .26, "DON", "DON"), L(.76, .26, "VOLGA", "VOLGA")],
-        arrows: [[.3, .14, .39, .48], [.64, .82, .42, .57]], dots: [[.4, .52]], stain: { x: .5, y: .47, r: .08 }, compass: 1 }, [
-      ["19 November. Operation Uranus — Soviet pincers crush the Romanian armies on Stalingrad's flanks.",
-       "19 Kasım. Uranüs Harekâtı — Sovyet kıskaçları Stalingrad'ın kanatlarındaki Rumen ordularını eziyor."],
-      ["On the 23rd they meet at Kalach — 250,000 to 300,000 Axis troops are trapped.",
-       "23'ünde Kalaç'ta birleşiyorlar — 250.000 ile 300.000 arası Mihver askeri çemberde."],
-      ["Hitler forbids a breakout. Göring promises an airlift.",
-       "Hitler çıkışı yasaklıyor. Göring hava köprüsü sözü veriyor."]
-    ])
-  ] };
-
-  /* ───────────────────────── DECEMBER 1942 ───────────────────────── */
-  F["1942-12"] = { shots: [
-    title("DECEMBER 1942", "ARALIK 1942", "A New World", "Yeni Bir Dünya"),
-    shot("winter", 11, { tanks: 4, blizzard: 1, n: 5, dir: 1 }, [
-      ["12 December. Operation Winter Storm — Manstein's panzers try to break through to the Sixth Army.",
-       "12 Aralık. Kış Fırtınası Harekâtı — Manstein'ın tankları 6. Ordu'ya ulaşmaya çalışıyor."],
-      ["They get within about 50 km of the pocket. The trapped army does not move to meet them.",
-       "Çembere 50 km kadar yaklaşıyorlar. Kuşatılmış ordu onlara doğru kıpırdamıyor."]
-    ]),
-    shot("factory", 12, { sparks: 1 }, [
-      ["2 December, Chicago. Fermi's pile achieves the first controlled nuclear chain reaction.",
-       "2 Aralık, Chicago. Fermi'nin reaktörü ilk denetimli nükleer zincirleme tepkimeyi başarıyor."],
-      ["COMPTON, phoning Conant in code: “…the Italian navigator has just landed in the new world.”",
-       "COMPTON, Conant'a şifreyle: “…İtalyan denizci az önce yeni dünyaya ayak bastı.”"],
-      ["COMPTON, asked about the natives: “Everyone landed safe and happy.”",
-       "COMPTON, yerliler sorulunca: “Herkes sağ salim ve mutlu karaya çıktı.”"]
-    ]),
-    shot("memorial", 12, { candles: 6, names: 1 }, [
-      ["17 December. The Allies publicly condemn the murder of Europe's Jews. The House of Commons stands in silence.",
-       "17 Aralık. Müttefikler, Avrupa Yahudilerinin katledilişini açıkça kınıyor. Avam Kamarası saygı duruşunda bulunuyor."],
-      ["THE ALLIED DECLARATION: “…this bestial policy of cold-blooded extermination.”",
-       "MÜTTEFİK BİLDİRİSİ: “…bu vahşi, soğukkanlı imha politikası.”"]
-    ]),
-    shot("noir", 8, { figure: 1, lamp: 1, blinds: 1 }, [
-      ["24 December, Algiers. Admiral Darlan, the Allies' awkward partner in North Africa, is shot dead by a young monarchist.",
-       "24 Aralık, Cezayir. Müttefiklerin Kuzey Afrika'daki tartışmalı ortağı Amiral Darlan, genç bir kralcı tarafından vuruluyor."]
-    ]),
-    shot("winter", 12, { fires: 1, n: 5 }, [
-      ["In the pocket, rations shrink. The airlift brings barely a third of the 300 tons a day the army needs.",
-       "Çemberde tayınlar giderek azalıyor. Hava köprüsü, günde gereken 300 tonun ancak üçte birini getiriyor."],
-      ["On Christmas Eve an army doctor, Kurt Reuber, draws a Madonna on a Soviet map and writes “Light, Life, Love.”",
-       "Noel arifesinde ordu doktoru Kurt Reuber bir Sovyet haritasına Meryem Ana'yı çizip “Işık, Hayat, Sevgi” yazıyor."]
-    ])
-  ] };
 })(window.WW2FILMS);

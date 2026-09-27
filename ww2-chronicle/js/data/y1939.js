@@ -1,346 +1,323 @@
-/* WW2 Chronicle — 1939 (September–December).
-   Owner: AGENT-DATA-A. Schema: SPEC.md › Years & months. ES5, IIFE, no dependencies.
-   Contested figures are given as scholarly ranges; quotations are attested wording only. */
+/* 1939, month by month (W.years). */
 (function () {
   var W = window.WW2 = window.WW2 || {};
   W.years = W.years || [];
-
+  var M = [];
+  M.push({
+    m: 9,
+    title: { en: "Poland Between Two Invaders", tr: "İki İstilacı Arasında Polonya" },
+    intro: {
+      en: "At dawn on 1 September Germany invaded Poland, and on 3 September Britain and France declared war on Germany. Poland fought for five weeks, attacked by Germany from the west, north and south and, from 17 September, by the Soviet Union from the east, while its Western allies did almost nothing to help. Behind the front, German SS and police units began shooting Polish civilians and humiliating and murdering Jews.",
+      tr: "1 Eylül şafağında Almanya Polonya’yı işgal etti, 3 Eylül’de İngiltere ve Fransa Almanya’ya savaş ilan etti. Polonya beş hafta direndi; batıdan, kuzeyden ve güneyden Almanya’nın, 17 Eylül’den itibaren de doğudan Sovyetler Birliği’nin saldırısına uğradı, Batılı müttefikleri ise ona neredeyse hiç yardım etmedi. Cephenin gerisinde Alman SS ve polis birlikleri Polonyalı sivilleri kurşuna dizmeye, Yahudileri aşağılamaya ve öldürmeye başladı."
+    },
+    why: {
+      en: "The attack on Poland turned a European crisis into the Second World War, and the Soviet invasion showed that the Nazi–Soviet pact was a partnership in conquest. From its first weeks the occupation of Poland was also a war against civilians, the testing ground of the racial policies that led to the Holocaust.",
+      tr: "Polonya’ya saldırı bir Avrupa bunalımını İkinci Dünya Savaşı’na dönüştürdü; Sovyet işgali de Nazi–Sovyet paktının bir fetih ortaklığı olduğunu gösterdi. Polonya’nın işgali daha ilk haftalarından itibaren sivillere karşı yürütülen bir savaştı ve Holokost’a varacak ırkçı politikaların deneme alanı oldu."
+    },
+    events: [{
+      d: "1",
+      h: { en: "Wieluń and Westerplatte, the first shots", tr: "Wieluń ve Westerplatte, ilk atışlar" },
+      x: {
+        en: "At about 4.40 a.m. German dive-bombers attacked Wieluń, a small Polish town with no military target of note; the hospital, marked with a red cross, was among the first buildings hit, and 26 patients died there. Estimates of the dead in the town range from 127 identified victims to about 1,200, and most of the centre lay in ruins. Minutes later, at about 4.45 a.m., the old German battleship Schleswig-Holstein opened fire on Westerplatte, the Polish military depot at the mouth of the harbour of the Free City of Danzig. Its garrison of some 200 men, expected to hold out for twelve hours, held out for seven days, until 7 September.",
+        tr: "Saat 04.40 sularında Alman pike bombardıman uçakları, kayda değer hiçbir askerî hedefi bulunmayan küçük Polonya kasabası Wieluń’a saldırdı; üzerinde kızılhaç işareti olan hastane ilk vurulan binalar arasındaydı ve orada 26 hasta öldü. Kasabadaki ölü sayısına ilişkin tahminler, kimliği belirlenmiş 127 kurbandan yaklaşık 1.200’e kadar uzanıyor; kasaba merkezinin büyük bölümü yerle bir oldu. Birkaç dakika sonra, 04.45 sularında, eski Alman zırhlısı Schleswig-Holstein, Danzig Serbest Şehri limanının ağzındaki Polonya askerî deposu Westerplatte’ye ateş açtı. On iki saat dayanması beklenen yaklaşık 200 kişilik garnizon yedi gün, 7 Eylül’e kadar direndi."
+      },
+      tags: ["east", "air"]
+    }, {
+      d: "1",
+      h: { en: "Germany invades Poland", tr: "Almanya Polonya’yı işgal ediyor" },
+      x: {
+        en: "About 1.5 million German troops, with some 2,500 tanks and nearly 2,000 aircraft, attacked from East Prussia, Pomerania, Silesia and Slovakia, and Slovak troops joined in from the south. Poland, only partly mobilised, fielded around a million men, but its armies were strung out along a very long border and its small air force was soon overwhelmed. Hitler justified the attack with the staged “Polish” raid at Gleiwitz, and the same day Danzig was proclaimed part of the Reich. German armour and aircraft broke through within days, and by 8 September the first tanks were at the edge of Warsaw.",
+        tr: "Yaklaşık 1,5 milyon Alman askeri, 2.500 kadar tank ve 2.000’e yakın uçakla Doğu Prusya, Pomeranya, Silezya ve Slovakya’dan saldırdı; güneyden Slovak birlikleri de katıldı. Seferberliğini ancak kısmen tamamlayabilmiş Polonya’nın yaklaşık bir milyon askeri vardı; ama orduları çok uzun bir sınır boyunca dağılmıştı ve küçük hava kuvvetleri kısa sürede ezildi. Hitler saldırıyı Gleiwitz’de sahnelenen “Polonya baskını”yla gerekçelendirdi; aynı gün Danzig’in Reich’a katıldığı ilan edildi. Alman zırhlı birlikleri ve uçakları birkaç gün içinde cepheyi yardı; 8 Eylül’de ilk tanklar Varşova’nın kapısına dayanmıştı."
+      },
+      tags: ["east"]
+    }, {
+      d: "3",
+      h: { en: "Britain and France declare war", tr: "İngiltere ve Fransa savaş ilan ediyor" },
+      x: {
+        en: "Britain’s ultimatum expired at 11 a.m., and at 11.15 a.m. Neville Chamberlain told the nation by radio, “…I have to tell you now that no such undertaking has been received, and that consequently this country is at war with Germany.” France followed at 5 p.m.; Australia, New Zealand and India were declared at war the same day, South Africa on 6 September and Canada on 10 September. In Britain the evacuation of children from the cities had begun on 1 September, about 1.5 million people in the first days, and the blackout darkened every street. Yet in the west the French army made only a brief, shallow advance into the Saar, and the Poles fought on alone.",
+        tr: "İngiltere’nin ültimatomunun süresi saat 11.00’de doldu; 11.15’te Neville Chamberlain radyodan ulusa, “…size şimdi böyle bir taahhüdün alınmadığını ve dolayısıyla bu ülkenin Almanya ile savaş hâlinde olduğunu bildirmek zorundayım” dedi. Fransa saat 17.00’de savaşa girdi; aynı gün Avustralya, Yeni Zelanda ve Hindistan adına da savaş ilan edildi, Güney Afrika 6 Eylül’de, Kanada 10 Eylül’de onları izledi. İngiltere’de çocukların büyük şehirlerden tahliyesi 1 Eylül’de başlamıştı; ilk günlerde yaklaşık 1,5 milyon kişi taşındı ve karartma bütün sokakları karanlığa gömdü. Yine de batıda Fransız ordusu Saar bölgesine yalnızca kısa ve sığ bir ilerleyiş yaptı; Polonyalılar yalnız savaşmaya devam etti."
+      },
+      tags: ["dip", "home"]
+    }, {
+      d: "3",
+      h: { en: "The liner Athenia is torpedoed", tr: "Athenia yolcu gemisi torpilleniyor" },
+      x: {
+        en: "That evening the German submarine U-30 torpedoed the British liner Athenia, bound from Glasgow and Liverpool to Montreal, northwest of Ireland; her commander later said he had taken her for an armed merchant cruiser. Of about 1,400 people aboard, 117 died, among them 28 Americans, and many of the passengers were refugees from Europe. Hitler had ordered his submarines to respect the rules of war, and Berlin claimed that Churchill, back at the Admiralty as First Lord, had sunk the ship himself to drag America into the war. Britain took the sinking as proof that unrestricted submarine warfare had returned, and within days its merchant ships began sailing in convoy.",
+        tr: "O akşam Alman denizaltısı U-30, Glasgow ve Liverpool’dan Montreal’e giden İngiliz yolcu gemisi Athenia’yı İrlanda’nın kuzeybatısında torpilledi; komutanı sonradan gemiyi silahlı bir yardımcı kruvazör sandığını söyledi. Gemideki yaklaşık 1.400 kişiden 117’si öldü, aralarında 28 Amerikalı vardı; yolcuların çoğu Avrupa’dan kaçan mültecilerdi. Hitler denizaltılarına savaş kurallarına uymalarını emretmişti; Berlin ise gemiyi, Deniz Bakanlığına yeniden getirilen Churchill’in Amerika’yı savaşa sürüklemek için bizzat batırdığını iddia etti. İngiltere bu batışı sınırsız denizaltı savaşının geri döndüğünün kanıtı saydı ve birkaç gün içinde ticaret gemilerini konvoy hâlinde yola çıkarmaya başladı."
+      },
+      tags: ["sea"]
+    }, {
+      d: "17",
+      h: { en: "The Red Army invades from the east", tr: "Kızıl Ordu doğudan saldırıyor" },
+      x: {
+        en: "Two days after a ceasefire with Japan was agreed at Khalkhin Gol, Stalin struck. At dawn on 17 September the Red Army crossed Poland’s eastern border, claiming that the Polish state had ceased to exist and that Ukrainians and Belarusians needed protection; the Polish commander-in-chief ordered his troops to fight the Soviets only in self-defence, and that night the government crossed into Romania, where it was interned. On 22 September German and Soviet officers held a joint handover ceremony at Brest-Litovsk. The Soviets took some 230,000–250,000 Polish prisoners, among them thousands of officers whom the NKVD would murder the following spring.",
+        tr: "Halhin Gol’de Japonya ile ateşkes kararlaştırıldıktan iki gün sonra Stalin harekete geçti. 17 Eylül şafağında Kızıl Ordu, Polonya devletinin artık var olmadığını ve Ukraynalılar ile Beyaz Rusların korunması gerektiğini ileri sürerek Polonya’nın doğu sınırını geçti. Polonya başkomutanı birliklerine Sovyetlerle yalnızca kendilerini savunmak için çarpışmalarını emretti; hükümet o gece Romanya’ya geçti ve orada enterne edildi. 22 Eylül’de Alman ve Sovyet subayları Brest-Litovsk’ta ortak bir devir teslim töreni düzenledi. Sovyetler 230.000–250.000 kadar Polonyalı esir aldı; aralarında NKVD’nin ertesi bahar öldüreceği binlerce subay vardı."
+      },
+      tags: ["east", "dip"]
+    }, {
+      d: "17",
+      h: { en: "China holds at Changsha", tr: "Çin Changsha’da direniyor" },
+      x: {
+        en: "In mid-September Japan’s 11th Army advanced south from Yueyang towards Changsha, the capital of Hunan province and a gateway to China’s rice-growing interior. General Xue Yue let the Japanese push deep, cut the roads behind them and struck their flanks, and by early October they had fallen back to their start lines. Chongqing hailed the first battle of Changsha as a great victory. It showed that, more than two years into the war, China was still fighting, and that Japan, with most of its army tied down on the mainland, could not end the war by force alone.",
+        tr: "Eylül ortasında Japon 11. Ordusu Yueyang’dan güneye, Hunan eyaletinin başkenti ve Çin’in pirinç üreten iç bölgelerinin kapısı olan Changsha’ya doğru ilerledi. General Xue Yue Japonların derinlere sokulmasına göz yumdu, arkalarındaki yolları kesti ve yanlarından vurdu; ekim başında Japonlar çıkış hatlarına geri çekilmişti. Chongqing birinci Changsha muharebesini büyük bir zafer olarak kutladı. Muharebe, savaşın üçüncü yılında Çin’in hâlâ savaştığını ve ordusunun büyük bölümü Çin anakarasına saplanıp kalmış Japonya’nın savaşı yalnızca zorla bitiremeyeceğini gösterdi."
+      },
+      tags: ["asia"]
+    }, {
+      d: "21",
+      h: { en: "Terror against Poles and Jews", tr: "Polonyalılara ve Yahudilere karşı terör" },
+      x: {
+        en: "Behind the troops came the Einsatzgruppen, SS and police task forces carrying lists of Polish teachers, priests, officials and landowners to arrest or kill; between 1 September and 25 October German units carried out some 700 mass executions of about 16,000 civilians, three-quarters of them in September. Jews were beaten, humiliated and murdered; at Będzin German troops set fire to the synagogue on 8 September, and in mid-September several hundred Jewish men were shot in Przemyśl and nearby towns. On 21 September Reinhard Heydrich ordered that Jews be concentrated in larger towns near railway lines, that Jewish councils be set up to carry out German orders, and that the whole programme serve a secret “final aim”, the first step on the road to the ghettos.",
+        tr: "Birliklerin ardından, tutuklanacak ya da öldürülecek Polonyalı öğretmen, rahip, memur ve toprak sahiplerinin listelerini taşıyan SS ve polis görev birlikleri, yani Einsatzgruppen geldi; 1 Eylül ile 25 Ekim arasında Alman birlikleri yaklaşık 700 toplu infazda 16.000 kadar sivili öldürdü, bunların dörtte üçü eylül ayındaydı. Yahudiler dövüldü, aşağılandı ve öldürüldü; Będzin’de Alman askerleri 8 Eylül’de sinagogu ateşe verdi, eylül ortasında Przemyśl ve çevresindeki kasabalarda yüzlerce Yahudi erkek kurşuna dizildi. 21 Eylül’de Reinhard Heydrich, Yahudilerin demiryolu hatlarına yakın büyük kasabalarda toplanmasını, Alman emirlerini uygulayacak Yahudi konseylerinin kurulmasını ve bütün bu programın gizli bir “nihai hedef”e hizmet etmesini emretti; bu, gettolara giden yoldaki ilk adımdı."
+      },
+      tags: ["hol"]
+    }, {
+      d: "27",
+      h: { en: "Warsaw surrenders", tr: "Varşova teslim oluyor" },
+      x: {
+        en: "The largest Polish counter-attack, launched on the Bzura river on 9 September, was crushed after heavy fighting, and Warsaw, defended by its soldiers and by civilians rallied by Mayor Stefan Starzyński, was besieged and bombed day and night. After a massive air and artillery bombardment on 25 September, with the water supply cut and the hospitals overflowing, the city capitulated on 27–28 September; estimates of its civilian dead run to 20,000–25,000. The fortress of Modlin fell on 29 September, and the last regular Polish force laid down its arms at Kock on 6 October. About 66,000 Polish soldiers had been killed, against some 16,000 Germans, but tens of thousands of Poles escaped through Romania and Hungary to fight on in France and Britain.",
+        tr: "Polonyalıların 9 Eylül’de Bzura ırmağı boyunca başlattığı en büyük karşı taarruz ağır çarpışmalardan sonra ezildi; askerlerin ve Belediye Başkanı Stefan Starzyński’nin seferber ettiği sivillerin savunduğu Varşova kuşatıldı ve gece gündüz bombalandı. 25 Eylül’deki yoğun hava ve topçu bombardımanından sonra, suyu kesilmiş ve hastaneleri dolup taşmış şehir 27–28 Eylül’de teslim oldu; sivil ölülerine ilişkin tahminler 20.000–25.000’i buluyor. Modlin kalesi 29 Eylül’de düştü, son düzenli Polonya birliği de 6 Ekim’de Kock’ta silahlarını bıraktı. Yaklaşık 66.000 Polonyalı asker ölmüştü, Alman kaybı ise 16.000 kadardı; ama on binlerce Polonyalı Romanya ve Macaristan üzerinden kaçarak Fransa’da ve İngiltere’de savaşmayı sürdürdü."
+      },
+      tags: ["east", "air"]
+    }]
+  });
+  M.push({
+    m: 10,
+    title: { en: "Poland Partitioned, Türkiye Chooses", tr: "Polonya Paylaşılıyor, Türkiye Seçimini Yapıyor" },
+    intro: {
+      en: "With Poland defeated, Hitler offered the West peace on his own terms and was turned down, while Germany and the Soviet Union carved up the conquered country. An eerie calm, the “Phoney War”, settled over the Western Front, but at sea the war was real, and a U-boat sank a British battleship at anchor in Scapa Flow. Türkiye, after weeks of fruitless talks in Moscow, signed an alliance with Britain and France.",
+      tr: "Polonya’yı yenen Hitler Batı’ya kendi şartlarıyla barış önerdi ve geri çevrildi; Almanya ile Sovyetler Birliği ise fethedilen ülkeyi paylaştı. Batı Cephesi’ne tekinsiz bir sessizlik, “Garip Savaş” çöktü; ama denizde savaş gerçekti ve bir Alman denizaltısı Scapa Flow’da demirli bir İngiliz zırhlısını batırdı. Türkiye, Moskova’da haftalarca süren sonuçsuz görüşmelerin ardından İngiltere ve Fransa ile ittifak imzaladı."
+    },
+    why: {
+      en: "October fixed the shape of the occupation of Poland, in which both occupiers set out to destroy Polish society, and it brought the first bureaucratic steps of Nazi mass murder, the “euthanasia” order and the first deportation of Jews. The Ankara treaty tied Türkiye to the Western powers while keeping it out of any war with the Soviet Union, a balance İnönü would hold for most of the war.",
+      tr: "Ekim ayı, iki işgalcinin de Polonya toplumunu yok etmeye giriştiği işgal düzenini belirledi; Nazi toplu katliamlarının ilk bürokratik adımları olan “ötanazi” emri ve Yahudilerin ilk sürgünü de bu ayda geldi. Ankara Antlaşması Türkiye’yi Batılı devletlere bağlarken onu Sovyetler Birliği ile her türlü savaşın dışında tuttu; İnönü savaşın büyük bölümünde bu dengeyi koruyacaktı."
+    },
+    events: [{
+      d: "1–31",
+      h: { en: "Hitler signs the “euthanasia” order", tr: "Hitler “ötanazi” emrini imzalıyor" },
+      x: {
+        en: "In October Hitler signed a short note on his private letterhead, backdated to 1 September, authorising his chancellery chief Philipp Bouhler and his physician Karl Brandt to grant a “mercy death” to patients judged incurable. Run from an office at Tiergartenstrasse 4 in Berlin and later known as T4, the programme used doctors, questionnaires and grey buses to select and kill people with mental illnesses and disabilities; by its own count its six killing centres had murdered 70,273 people by August 1941. In occupied Poland, SS units were already shooting the patients of psychiatric hospitals in Pomerania and the Warthe region that autumn. The staff, methods and gas chambers of this programme later passed to the death camps.",
+        tr: "Hitler ekim ayında, kendi özel antetli kâğıdına yazılmış ve 1 Eylül tarihine geri çekilmiş kısa bir notla kançılarya şefi Philipp Bouhler’i ve doktoru Karl Brandt’ı, tedavisi imkânsız görülen hastalara “merhamet ölümü” verme konusunda yetkilendirdi. Berlin’de Tiergartenstrasse 4’teki bir bürodan yönetildiği için sonradan T4 adıyla anılan program, doktorlar, anket formları ve gri otobüslerle ruh hastalığı ya da engeli olan insanları seçip öldürdü; kendi kayıtlarına göre altı öldürme merkezi Ağustos 1941’e kadar 70.273 kişiyi katletti. İşgal altındaki Polonya’da SS birlikleri o sonbahar Pomeranya’daki ve Warthe bölgesindeki psikiyatri hastanelerinin hastalarını çoktan kurşuna dizmeye başlamıştı. Bu programın personeli, yöntemleri ve gaz odaları daha sonra ölüm kamplarına aktarıldı."
+      },
+      tags: ["hol", "home"]
+    }, {
+      d: "6",
+      h: { en: "Hitler’s “peace offer” is rejected", tr: "Hitler’in “barış önerisi” reddediliyor" },
+      x: {
+        en: "In a Reichstag speech on 6 October Hitler offered Britain and France peace on the basis of the new situation in Poland, which, he said, they could not undo. Daladier rejected it on 10 October and Chamberlain on 12 October, telling the Commons that no reliance could be placed on the promises of the present German government. Hitler had not waited for their answers; his Directive No. 6 of 9 October ordered an offensive in the west through Luxembourg, Belgium and the Netherlands as soon as possible. Bad weather and his generals’ doubts would postpone it more than twenty times.",
+        tr: "Hitler 6 Ekim’deki Reichstag konuşmasında İngiltere ve Fransa’ya, artık geri alamayacaklarını söylediği Polonya’daki yeni durumu esas alan bir barış önerdi. Daladier öneriyi 10 Ekim’de, Chamberlain ise 12 Ekim’de reddetti; Chamberlain Avam Kamarası’nda mevcut Alman hükümetinin vaatlerine hiçbir şekilde güvenilemeyeceğini söyledi. Hitler cevapları beklememişti; 9 Ekim tarihli 6 Numaralı Direktifi, Lüksemburg, Belçika ve Hollanda üzerinden batıya yönelik bir taarruzun bir an önce hazırlanmasını emrediyordu. Kötü hava ve generallerinin kuşkuları bu taarruzu yirmi defadan fazla erteletecekti."
+      },
+      tags: ["dip", "west"]
+    }, {
+      d: "8",
+      h: { en: "Poland is carved up", tr: "Polonya parçalanıyor" },
+      x: {
+        en: "Under the German–Soviet Boundary and Friendship Treaty of 28 September the Soviets took about half of Poland, and on 8 October Hitler annexed its western provinces, including Poznań, Pomerania and Upper Silesia, to the Reich. The rest became the General Government, ruled from Kraków by Hans Frank from 26 October as a reservoir of cheap labour, where Polish universities and secondary schools were closed. In the east the Soviets staged rigged “elections” on 22 October and in early November annexed the region to Soviet Ukraine and Belarus, while the NKVD arrested officers, officials and “class enemies”. The same month, in Piotrków Trybunalski, the Germans set up the first ghetto in occupied Poland.",
+        tr: "28 Eylül’de imzalanan Alman–Sovyet Sınır ve Dostluk Antlaşması’yla Sovyetler Polonya’nın aşağı yukarı yarısını aldı; Hitler de 8 Ekim’de Poznań, Pomeranya ve Yukarı Silezya dâhil batı vilayetlerini Reich’a kattı. Geri kalan topraklar, 26 Ekim’den itibaren Krakov’dan Hans Frank tarafından bir ucuz iş gücü deposu olarak yönetilen Genel Valilik oldu; burada Polonya üniversiteleri ve liseleri kapatıldı. Doğuda Sovyetler 22 Ekim’de hileli “seçimler” düzenledi ve kasım başında bölgeyi Sovyet Ukraynası ile Beyaz Rusya’ya kattı; NKVD de subayları, memurları ve “sınıf düşmanları”nı tutukladı. Aynı ay Almanlar Piotrków Trybunalski’de işgal altındaki Polonya’nın ilk gettosunu kurdu."
+      },
+      tags: ["east", "dip", "hol"]
+    }, {
+      d: "10",
+      h: { en: "Stalin claims the Baltic states and turns to Finland", tr: "Stalin Baltık ülkelerini nüfuzu altına alıyor ve Finlandiya’ya yöneliyor" },
+      x: {
+        en: "Using the secret protocol, Moscow forced “mutual assistance” pacts on Estonia (28 September), Latvia (5 October) and Lithuania (10 October), which allowed Soviet garrisons and bases on their soil; Lithuania, now moved into the Soviet sphere, received the city of Vilnius as a sweetener. On 12 October a Finnish delegation in Moscow was asked to move the border on the Karelian Isthmus back from Leningrad and to lease the Hanko peninsula as a naval base, in exchange for forest land in Soviet Karelia. The Finns offered smaller concessions, and the talks broke down in November.",
+        tr: "Moskova gizli protokole dayanarak Estonya’ya (28 Eylül), Letonya’ya (5 Ekim) ve Litvanya’ya (10 Ekim), topraklarında Sovyet garnizonlarına ve üslerine izin veren “karşılıklı yardım” paktları dayattı; Sovyet nüfuz alanına aktarılan Litvanya’ya gönlü olsun diye Vilnius şehri verildi. 12 Ekim’de Moskova’daki Finlandiya heyetinden, Karelya Kıstağı’ndaki sınırı Leningrad’dan geri çekmesi ve Hanko yarımadasını deniz üssü olarak kiraya vermesi istendi; karşılığında Sovyet Karelyası’nda ormanlık topraklar öneriliyordu. Finler daha küçük tavizler önerdi ve görüşmeler kasımda çöktü."
+      },
+      tags: ["dip", "east"]
+    }, {
+      d: "11",
+      h: { en: "The Einstein–Szilárd letter reaches Roosevelt", tr: "Einstein–Szilárd mektubu Roosevelt’in elinde" },
+      x: {
+        en: "On 11 October the economist Alexander Sachs handed President Roosevelt a letter dated 2 August, drafted by the Hungarian-born physicist Leó Szilárd and signed by Albert Einstein, both of them refugees from Nazi Germany. It warned that recent work on uranium might make extremely powerful bombs possible, and that Germany might already be pursuing the idea. Roosevelt, as Sachs later recalled, ordered action, and an Advisory Committee on Uranium held its first meeting on 21 October with a tiny budget. It was a modest start, and the full-scale American project began only in 1942, but refugees whom Hitler had driven out had set it in motion.",
+        tr: "11 Ekim’de iktisatçı Alexander Sachs, Başkan Roosevelt’e 2 Ağustos tarihli bir mektup teslim etti; mektubu Macar asıllı fizikçi Leó Szilárd kaleme almış, Albert Einstein imzalamıştı ve ikisi de Nazi Almanyası’ndan kaçmış mültecilerdi. Mektup, uranyum üzerine yapılan son çalışmaların son derece güçlü bombaları mümkün kılabileceği ve Almanya’nın bu fikrin peşine çoktan düşmüş olabileceği uyarısında bulunuyordu. Sachs’ın sonradan anlattığına göre Roosevelt harekete geçilmesini emretti; küçücük bir bütçeyle kurulan Uranyum Danışma Komitesi 21 Ekim’de ilk toplantısını yaptı. Mütevazı bir başlangıçtı ve büyük ölçekli Amerikan projesi ancak 1942’de başladı; ama onu harekete geçirenler Hitler’in kovduğu mültecilerdi."
+      },
+      tags: ["sci"]
+    }, {
+      d: "14",
+      h: { en: "The Royal Oak is sunk in Scapa Flow", tr: "Royal Oak Scapa Flow’da batırılıyor" },
+      x: {
+        en: "In the early hours of 14 October Günther Prien’s U-47 slipped into Scapa Flow, the Home Fleet’s anchorage in Orkney, through a narrow gap beside the sunken blockships and torpedoed the old battleship Royal Oak. She capsized within minutes, and 835 of the roughly 1,230 men and boys aboard died, among them more than a hundred boy seamen under 18. Prien escaped the same way and was fêted as a hero in Berlin. The Admiralty moved the fleet to other bases until the anchorage could be sealed with new barriers.",
+        tr: "14 Ekim sabaha karşı Günther Prien komutasındaki U-47 denizaltısı, batırılmış engel gemilerinin yanındaki dar bir boşluktan Orkney Adaları’ndaki Ana Filo demir yeri Scapa Flow’a sızdı ve eski zırhlı Royal Oak’u torpilledi. Gemi dakikalar içinde alabora oldu; gemideki yaklaşık 1.230 denizciden 835’i öldü; ölenlerin yüzü aşkını 18 yaşından küçük çırak denizcilerdi. Prien aynı yoldan kaçtı ve Berlin’de kahraman gibi karşılandı. Amirallik, demir yeri yeni engellerle kapatılıncaya kadar filoyu başka üslere taşıdı."
+      },
+      tags: ["sea"]
+    }, {
+      d: "18",
+      h: { en: "The first deportations of Jews, to Nisko", tr: "Yahudilerin ilk sürgünü, Nisko’ya" },
+      x: {
+        en: "On 18 October a train left Mährisch-Ostrau (Ostrava) in the Protectorate carrying Jewish men to Nisko on the San river, in the Lublin district, where Adolf Eichmann planned a “reservation” for Jews; transports from Vienna and Kattowitz followed, and in all some 5,000 men were deported. Many were driven at gunpoint across the new border into the Soviet zone, and the rest were left to build a camp in the mud. The scheme was halted within weeks because the resettlement of ethnic Germans in the annexed lands took priority. But it was the first deportation of Jews from Central Europe, and Eichmann had learned how to organise one.",
+        tr: "18 Ekim’de Protektora’daki Mährisch-Ostrau’dan (Ostrava) kalkan bir tren, Yahudi erkekleri Lublin bölgesinde San ırmağı kıyısındaki Nisko’ya götürdü; Adolf Eichmann burada Yahudiler için bir “rezerv bölgesi” kurmayı planlıyordu. Viyana’dan ve Kattowitz’den kalkan trenler bunu izledi, toplam 5.000 kadar erkek sürgün edildi. Birçoğu silah zoruyla yeni sınırın öte yanına, Sovyet bölgesine sürüldü; kalanlar çamurun içinde bir kamp kurmaya bırakıldı. İlhak edilen topraklara etnik Almanların yerleştirilmesi öncelik kazanınca plan birkaç hafta içinde durduruldu. Ama bu, Orta Avrupa’dan Yahudilerin ilk sürgünüydü ve Eichmann bir sürgünün nasıl örgütleneceğini öğrenmişti."
+      },
+      tags: ["hol"]
+    }, {
+      d: "19",
+      h: { en: "Türkiye signs the Ankara treaty with Britain and France", tr: "Türkiye, İngiltere ve Fransa ile Ankara Antlaşması’nı imzalıyor" },
+      x: {
+        en: "Foreign Minister Şükrü Saracoğlu had spent more than three weeks in Moscow, but Stalin and Molotov demanded concessions on the Straits and a clause that would keep Türkiye out of any war with Germany, and he came home empty-handed. On 19 October in Ankara he signed a fifteen-year treaty of mutual assistance with the British and French ambassadors, Sir Hughe Knatchbull-Hugessen and René Massigli, under which Britain and France would help Türkiye if a European power attacked it, and Türkiye would help them if aggression led to war in the Mediterranean area. Protocol No. 2 stated that nothing in the treaty could oblige Türkiye to take action that would draw it into armed conflict with the Soviet Union. A special agreement promised credits and a gold loan for arms, but the Western powers, short of weapons themselves, delivered only part of what they had promised.",
+        tr: "Dışişleri Bakanı Şükrü Saracoğlu üç haftayı aşkın bir süre Moskova’da kalmıştı; ama Stalin ve Molotov Boğazlar konusunda tavizler ve Türkiye’yi Almanya ile her türlü savaşın dışında tutacak bir madde istedi ve Saracoğlu eli boş döndü. 19 Ekim’de Ankara’da İngiltere Büyükelçisi Sir Hughe Knatchbull-Hugessen ve Fransa Büyükelçisi René Massigli ile on beş yıllık bir karşılıklı yardım antlaşması imzaladı; buna göre bir Avrupa devleti Türkiye’ye saldırırsa İngiltere ve Fransa yardıma gelecek, bir saldırı Akdeniz bölgesinde savaşa yol açarsa Türkiye de onlarla iş birliği yapacaktı. 2 Numaralı Protokol, antlaşmadaki hiçbir hükmün Türkiye’yi Sovyetler Birliği ile silahlı bir çatışmaya sürükleyecek bir harekete zorlayamayacağını belirtiyordu. Özel bir anlaşma silah alımı için krediler ve altın borç öngörüyordu; ama kendileri de silah sıkıntısı çeken Batılı devletler vaatlerinin ancak bir kısmını yerine getirebildi."
+      },
+      tags: ["tr", "dip"]
+    }]
+  });
+  M.push({
+    m: 11,
+    title: { en: "A Bomb in Munich, a War in the Snow", tr: "Münih’te Bomba, Karlar Altında Savaş" },
+    intro: {
+      en: "In November a lone carpenter came within thirteen minutes of killing Hitler. Under German rule the persecution of Poles, Czechs and Jews became systematic, as professors were arrested, students shot and Jews marked with armbands. At the end of the month the Soviet Union, having failed to bully Finland into concessions, invaded it.",
+      tr: "Kasımda yalnız bir marangoz Hitler’i öldürmeye on üç dakika kadar yaklaştı. Alman yönetimi altında Polonyalılara, Çeklere ve Yahudilere yönelik zulüm sistemli bir hâl aldı; profesörler tutuklandı, öğrenciler kurşuna dizildi, Yahudiler kol bandıyla damgalandı. Ay sonunda Finlandiya’yı tavize zorlayamayan Sovyetler Birliği bu ülkeyi işgale girişti."
+    },
+    why: {
+      en: "Georg Elser’s bomb showed that an ordinary German could see where Hitler was leading, and how close chance came to changing history. The Winter War exposed the weakness of Stalin’s purged Red Army to the whole world, Hitler included, and turned the eyes of Britain and France towards Scandinavia.",
+      tr: "Georg Elser’in bombası, sıradan bir Almanın da Hitler’in ülkeyi nereye sürüklediğini görebildiğini ve tesadüfün tarihi değiştirmeye ne kadar yaklaştığını gösterdi. Kış Savaşı, Stalin’in tasfiyelerle zayıflamış Kızıl Ordusu’nun güçsüzlüğünü Hitler de dâhil bütün dünyanın gözleri önüne serdi ve İngiltere ile Fransa’nın gözünü İskandinavya’ya çevirdi."
+    },
+    events: [{
+      d: "1–5",
+      h: { en: "The Oslo Report", tr: "Oslo Raporu" },
+      x: {
+        en: "In the first days of November the British naval attaché in Oslo received an anonymous letter from a German scientist describing a range of secret German weapons projects and research on radio and radar. In London most officials dismissed it as a plant, but the young scientific intelligence officer R. V. Jones took it seriously, and much of it later proved accurate. Its author, the electronics engineer Hans Ferdinand Mayer, was identified only years after the war; he had been arrested in 1943 for listening to foreign radio and had survived Nazi concentration camps.",
+        tr: "Kasımın ilk günlerinde İngiltere’nin Oslo’daki deniz ataşesi, Alman bir bilim insanından gelen, Almanya’nın gizli silah projelerini ve radyo ile radar araştırmalarını anlatan imzasız bir mektup aldı. Londra’daki yetkililerin çoğu bunu bir tuzak sayıp önemsemedi; ama genç bilimsel istihbarat subayı R. V. Jones mektubu ciddiye aldı ve anlattıklarının büyük bölümü sonradan doğru çıktı. Mektubun yazarının elektronik mühendisi Hans Ferdinand Mayer olduğu ancak savaştan yıllar sonra anlaşıldı; Mayer 1943’te yabancı radyo dinlediği için tutuklanmış ve Nazi toplama kamplarından sağ çıkmıştı."
+      },
+      tags: ["sci"]
+    }, {
+      d: "4",
+      h: { en: "America’s “cash and carry”", tr: "Amerika’nın “peşin öde, kendin taşı” kuralı" },
+      x: {
+        en: "After weeks of debate Congress revised the Neutrality Acts, and on 4 November Roosevelt signed a law lifting the embargo on arms sales to countries at war. Belligerents could now buy American weapons if they paid in cash and carried the goods in their own ships, a rule that in practice favoured Britain and France, whose navies controlled the Atlantic. American ships, in return, were barred from the war zones. It was the first step on a long road that would turn the neutral United States into, in Roosevelt’s later words, “the great arsenal of democracy”.",
+        tr: "Haftalarca süren tartışmaların ardından Kongre Tarafsızlık Yasaları’nı değiştirdi ve Roosevelt 4 Kasım’da savaşan ülkelere silah satışı ambargosunu kaldıran yasayı imzaladı. Savaşan devletler artık Amerikan silahlarını peşin ödemek ve kendi gemileriyle taşımak şartıyla satın alabilecekti; bu kural, donanmaları Atlas Okyanusu’na hâkim olan İngiltere ile Fransa’nın işine yarıyordu. Buna karşılık Amerikan gemilerinin savaş bölgelerine girmesi yasaklandı. Bu, tarafsız ABD’yi Roosevelt’in sonraki sözleriyle “demokrasinin büyük cephaneliği”ne dönüştürecek uzun yolun ilk adımıydı."
+      },
+      tags: ["dip"]
+    }, {
+      d: "6",
+      h: { en: "The arrest of Kraków’s professors", tr: "Krakovlu profesörlerin tutuklanması" },
+      x: {
+        en: "On 6 November the SS summoned the staff of the Jagiellonian University, one of Europe’s oldest, to a lecture on German policy towards science, then arrested the 183 professors and lecturers present and sent most of them to the Sachsenhausen concentration camp. Protests from abroad won the release of many of the older men within months, but more than a dozen died as a result of their imprisonment. The operation, known as Sonderaktion Krakau, was part of a deliberate plan to destroy Poland’s educated class, so that Poles would be left, in the Nazi view, fit only for labour.",
+        tr: "6 Kasım’da SS, Avrupa’nın en eski üniversitelerinden Jagiellon Üniversitesi’nin öğretim kadrosunu Alman bilim politikası üzerine bir konferansa çağırdı; ardından salondaki 183 profesör ve öğretim üyesini tutuklayıp çoğunu Sachsenhausen toplama kampına gönderdi. Yurt dışından gelen protestolar yaşlıların birçoğunun birkaç ay içinde serbest bırakılmasını sağladı; ama bir düzineden fazlası tutsaklığın sonucu olarak hayatını kaybetti. Sonderaktion Krakau adıyla bilinen operasyon, Polonyalıları Nazilerin gözünde yalnızca iş gücü olarak kullanılacak bir kitleye indirgemek için eğitimli sınıfı yok etme planının parçasıydı."
+      },
+      tags: ["hol"]
+    }, {
+      d: "8",
+      h: { en: "Georg Elser’s bomb misses Hitler by thirteen minutes", tr: "Georg Elser’in bombası Hitler’i on üç dakikayla ıskalıyor" },
+      x: {
+        en: "Georg Elser, a carpenter from Württemberg who had seen that Hitler meant war, spent some thirty nights hollowing out a pillar in Munich’s Bürgerbräukeller and hid a time bomb inside it. On 8 November Hitler, speaking there on the anniversary of the 1923 putsch, cut his speech short to catch a train and left at 9.07 p.m.; the bomb went off at 9.20 p.m. and killed eight people. Elser had been arrested that evening at the Swiss border, and he was held for more than five years as Hitler’s “special prisoner” until the SS murdered him at Dachau on 9 April 1945. The next day SS agents kidnapped two British intelligence officers at Venlo on the Dutch border, and Nazi propaganda falsely blamed the bomb on the British secret service.",
+        tr: "Hitler’in savaş istediğini görmüş Württembergli bir marangoz olan Georg Elser, Münih’teki Bürgerbräukeller birahanesinde otuz kadar gece boyunca bir sütunu oyarak içine saatli bir bomba yerleştirdi. 8 Kasım’da 1923 darbesinin yıl dönümü için orada konuşan Hitler, trene yetişmek üzere konuşmasını kısa kesti ve salondan saat 21.07’de ayrıldı; bomba 21.20’de patladı ve sekiz kişiyi öldürdü. Elser o akşam İsviçre sınırında yakalanmıştı; beş yılı aşkın bir süre Hitler’in “özel tutuklusu” olarak tutuldu ve 9 Nisan 1945’te SS tarafından Dachau’da öldürüldü. Ertesi gün SS ajanları Hollanda sınırındaki Venlo’da iki İngiliz istihbarat subayını kaçırdı; Nazi propagandası da suikastı yalan yere İngiliz gizli servisine yükledi."
+      },
+      tags: ["home", "dip"]
+    }, {
+      d: "17",
+      h: { en: "Czech universities closed, students shot", tr: "Çek üniversiteleri kapatılıyor, öğrenciler kurşuna diziliyor" },
+      x: {
+        en: "Czech students had marched on 28 October, the anniversary of Czechoslovak independence, and a medical student, Jan Opletal, died of wounds from police fire; his funeral on 15 November turned into another protest. In the early hours of 17 November the Germans raided student hostels in Prague and Brno, shot nine student leaders without trial and sent some 1,200 students to Sachsenhausen. All Czech universities were closed and stayed closed until the end of the war. The date is still marked as International Students’ Day.",
+        tr: "Çek öğrenciler 28 Ekim’de, Çekoslovakya’nın bağımsızlık yıl dönümünde yürüyüş yapmıştı; polisin açtığı ateşte yaralanan tıp öğrencisi Jan Opletal hayatını kaybetti ve 15 Kasım’daki cenazesi yeni bir protestoya dönüştü. 17 Kasım sabaha karşı Almanlar Prag ve Brno’daki öğrenci yurtlarını bastı, dokuz öğrenci liderini yargılamadan kurşuna dizdi ve yaklaşık 1.200 öğrenciyi Sachsenhausen’e gönderdi. Bütün Çek üniversiteleri kapatıldı ve savaşın sonuna kadar kapalı kaldı. 17 Kasım bugün hâlâ Uluslararası Öğrenciler Günü olarak anılıyor."
+      },
+      tags: ["hol"]
+    }, {
+      d: "23",
+      h: { en: "Jews in the General Government are forced to wear armbands", tr: "Genel Valilik’te Yahudilere kol bandı zorunluluğu" },
+      x: {
+        en: "On 23 November Hans Frank ordered that from 1 December every Jew in the General Government over the age of ten wear a white armband with a blue Star of David on the right sleeve; some local commanders had already imposed such marks. Jews had been made liable to forced labour, their businesses were marked, their bank accounts blocked and their property left open to seizure. That autumn, while the new border was still porous, hundreds of thousands of Polish Jews fled east into the Soviet zone. The armband made those who stayed visible targets for beatings, round-ups and arrests in the street.",
+        tr: "Hans Frank 23 Kasım’da, 1 Aralık’tan itibaren Genel Valilik’teki on yaşından büyük her Yahudinin sağ koluna mavi Davut Yıldızlı beyaz bir bant takmasını emretti; bazı yerel komutanlar bu tür işaretleri daha önce dayatmıştı. Yahudiler zaten zorla çalıştırılmaya başlanmıştı; iş yerleri işaretlendi, banka hesapları donduruldu ve mallarına her an el konulabilir hâle geldi. O sonbahar, yeni sınır henüz geçirgenken yüz binlerce Polonyalı Yahudi doğuya, Sovyet bölgesine kaçtı. Kol bandı, geride kalanları sokakta dayağın, toplu yakalamaların ve tutuklamaların kolay hedefi hâline getirdi."
+      },
+      tags: ["hol"]
+    }, {
+      d: "24",
+      h: { en: "Japan takes Nanning in southern China", tr: "Japonya güney Çin’de Nanning’i alıyor" },
+      x: {
+        en: "To cut China’s supply routes from French Indochina, Japanese troops landed at Qinzhou Bay on 15 November and on 24 November captured Nanning, the capital of Guangxi province. The roads from Indochina through Nanning had been among the last routes by which foreign arms reached the Chinese armies. Chiang Kai-shek sent some of his best troops, including China’s only mechanised corps, to strike back, and the fight for the Kunlun Pass north of the city began in December.",
+        tr: "Çin’in Fransız Çinhindi’nden gelen ikmal yollarını kesmek isteyen Japon birlikleri 15 Kasım’da Qinzhou Körfezi’ne çıktı ve 24 Kasım’da Guangxi eyaletinin başkenti Nanning’i ele geçirdi. Çinhindi’nden Nanning üzerinden uzanan yollar, yabancı silahların Çin ordularına ulaşabildiği son güzergâhlar arasındaydı. Çan Kay-şek, Çin’in tek mekanize kolordusu da dâhil en iyi birliklerinden bazılarını karşı taarruza gönderdi; kentin kuzeyindeki Kunlun Geçidi için çarpışmalar aralıkta başladı."
+      },
+      tags: ["asia"]
+    }, {
+      d: "30",
+      h: { en: "The Soviet Union invades Finland", tr: "Sovyetler Birliği Finlandiya’yı işgale girişiyor" },
+      x: {
+        en: "On 26 November Moscow claimed that Finnish artillery had shelled the Soviet border village of Mainila, a provocation staged on the Soviet side of the frontier, and on 30 November the Red Army attacked along the whole border while its bombers struck Helsinki, killing dozens of civilians. The next day Moscow set up a puppet “Finnish Democratic Republic” under the Comintern veteran Otto Kuusinen at Terijoki, the first Finnish town it had taken. Stalin expected a quick victory, but Finland’s army of some 300,000 men under Marshal Carl Gustaf Mannerheim held the fortified line on the Karelian Isthmus and fought on skis in the forests of the north. The war that began that day would last 105 days.",
+        tr: "26 Kasım’da Moskova, Fin topçusunun sınırdaki Sovyet köyü Mainila’yı bombaladığını iddia etti; bu, sınırın Sovyet tarafında sahnelenmiş bir kışkırtmaydı. 30 Kasım’da Kızıl Ordu bütün sınır boyunca saldırıya geçti, bombardıman uçakları da Helsinki’yi vurarak onlarca sivili öldürdü. Ertesi gün Moskova, ele geçirdiği ilk Fin kasabası Terijoki’de, Komintern’in kıdemli isimlerinden Otto Kuusinen başkanlığında kukla bir “Finlandiya Demokratik Cumhuriyeti” kurdu. Stalin hızlı bir zafer bekliyordu; ama Mareşal Carl Gustaf Mannerheim komutasındaki 300.000 kadar askerden oluşan Fin ordusu Karelya Kıstağı’ndaki tahkimat hattını tuttu ve kuzeyin ormanlarında kayaklarla savaştı. O gün başlayan savaş 105 gün sürecekti."
+      },
+      tags: ["east", "air"]
+    }]
+  });
+  M.push({
+    m: 12,
+    title: { en: "Victories in the Cold, Ruin at Erzincan", tr: "Soğukta Zaferler, Erzincan’da Yıkım" },
+    intro: {
+      en: "The first winter of the war brought small but heartening successes against the aggressors, a naval victory off the River Plate and Finnish triumphs in the snowbound forests, while the League of Nations expelled the Soviet Union. Behind the German lines the deportation of Poles and Jews from the annexed lands began. In Türkiye, a catastrophic earthquake destroyed Erzincan in the last days of the year.",
+      tr: "Savaşın ilk kışı saldırganlara karşı küçük ama moral veren başarılar getirdi; La Plata açıklarında bir deniz zaferi kazanıldı, Finler karla kaplı ormanlarda üstünlük sağladı, Milletler Cemiyeti de Sovyetler Birliği’ni üyelikten çıkardı. Alman hatlarının gerisinde, ilhak edilen topraklardaki Polonyalıların ve Yahudilerin sürgünü başladı. Türkiye’de ise yılın son günlerinde korkunç bir deprem Erzincan’ı yerle bir etti."
+    },
+    why: {
+      en: "Suomussalmi and the River Plate showed that the aggressors could be beaten, while the air battle over the Heligoland Bight taught the RAF that unescorted bombers could not survive by day and pushed it towards bombing German cities at night. The Erzincan earthquake, the deadliest in Türkiye in the twentieth century, struck a country already straining to arm itself for war.",
+      tr: "Suomussalmi ve La Plata saldırganların yenilebileceğini gösterdi; Heligoland Körfezi üzerindeki hava muharebesi ise RAF’a refakatsiz bombardıman uçaklarının gündüz ayakta kalamayacağını öğretti ve onu Alman şehirlerini geceleri bombalamaya yöneltti. Türkiye’de yirminci yüzyılın en ölümcül depremi olan Erzincan depremi, savaş için silahlanmaya zaten güç yetiştiren bir ülkeyi vurdu."
+    },
+    events: [{
+      d: "1–17",
+      h: { en: "Mass deportations from the annexed lands", tr: "İlhak edilen topraklardan toplu sürgünler" },
+      x: {
+        en: "In the Warthegau, the part of western Poland annexed to the Reich, the SS set out to “Germanise” the land by force; between 1 and 17 December about 88,000 Poles and Jews were packed into unheated freight trains and dumped in the General Government, often with only what they could carry. Their homes, farms and shops went to ethnic Germans brought in from the Baltic states and the Soviet zone under the Nazi–Soviet agreements. Hundreds of thousands more would follow in 1940 and 1941. In the Soviet zone, the NKVD was preparing deportations of its own.",
+        tr: "Reich’a katılan Batı Polonya topraklarındaki Warthegau’da SS bölgeyi zorla “Almanlaştırmaya” girişti; 1–17 Aralık arasında yaklaşık 88.000 Polonyalı ve Yahudi ısıtılmayan yük vagonlarına tıkıştırılıp çoğu zaman yalnızca taşıyabildikleriyle Genel Valilik’e bırakıldı. Evleri, çiftlikleri ve dükkânları, Nazi–Sovyet anlaşmaları uyarınca Baltık ülkelerinden ve Sovyet bölgesinden getirilen etnik Almanlara verildi. 1940 ve 1941’de yüz binlercesi daha aynı yolu izleyecekti. Sovyet bölgesinde de NKVD kendi sürgünlerini hazırlıyordu."
+      },
+      tags: ["hol"]
+    }, {
+      d: "7",
+      h: { en: "Suomussalmi, the battle in the forests", tr: "Suomussalmi, ormanlardaki muharebe" },
+      x: {
+        en: "On 7 December the Soviet 163rd Division took the village of Suomussalmi in central Finland, aiming to drive on to Oulu and cut the country in two at its narrow waist. Colonel Hjalmar Siilasvuo’s outnumbered Finns, moving fast on skis through forests where the temperature fell below −30 °C, cut the road-bound Soviet columns into isolated pockets, which they called motti, and destroyed them one by one. By the end of December the 163rd Division had been broken, and the 44th Division, sent to its rescue, was trapped on the Raate road.",
+        tr: "7 Aralık’ta Sovyet 163. Tümeni, Oulu’ya ilerleyip Finlandiya’yı en dar yerinden ikiye bölmek amacıyla orta Finlandiya’daki Suomussalmi köyünü aldı. Albay Hjalmar Siilasvuo’nun sayıca az Fin birlikleri, sıcaklığın −30 °C’nin altına düştüğü ormanlarda kayaklarla hızla hareket ederek yollara bağımlı Sovyet kollarını “motti” adını verdikleri yalıtılmış ceplere böldü ve bunları teker teker yok etti. Aralık sonunda 163. Tümen dağılmıştı; onu kurtarmaya gönderilen 44. Tümen ise Raate yolunda kıstırılmıştı."
+      },
+      tags: ["east"]
+    }, {
+      d: "13",
+      h: { en: "The Battle of the River Plate", tr: "La Plata Muharebesi" },
+      x: {
+        en: "Off the estuary of the River Plate, the German “pocket battleship” Admiral Graf Spee, which had sunk nine merchant ships in the South Atlantic and the Indian Ocean without killing a single seaman, was cornered on 13 December by the British cruisers Exeter and Ajax and the New Zealand-manned Achilles under Commodore Henry Harwood. In a running fight Exeter was badly damaged, but Graf Spee, herself damaged and short of ammunition, took refuge in neutral Montevideo. Believing false reports that a much larger British force was waiting, Captain Hans Langsdorff scuttled his ship in the estuary on 17 December and shot himself three days later. Seventy-two British and 36 German sailors had died, and the victory lifted British spirits in the dull winter of the Phoney War.",
+        tr: "La Plata Halici’nin açıklarında, Güney Atlas ve Hint okyanuslarında tek bir denizciyi öldürmeden dokuz ticaret gemisi batırmış olan Alman “cep zırhlısı” Admiral Graf Spee, 13 Aralık’ta Komodor Henry Harwood komutasındaki İngiliz kruvazörleri Exeter ve Ajax ile mürettebatı Yeni Zelandalı Achilles tarafından sıkıştırıldı. Süren çatışmada Exeter ağır hasar aldı; ama kendisi de hasarlı ve cephanesi azalmış olan Graf Spee tarafsız Montevideo limanına sığındı. Çok daha büyük bir İngiliz filosunun beklediğine dair asılsız haberlere inanan Kaptan Hans Langsdorff 17 Aralık’ta gemisini haliçte batırdı ve üç gün sonra intihar etti. Çatışmalarda 72 İngiliz ve 36 Alman denizci ölmüştü; zafer, Garip Savaş’ın durgun kışında İngilizlerin moralini yükseltti."
+      },
+      tags: ["sea"]
+    }, {
+      d: "14",
+      h: { en: "The League of Nations expels the Soviet Union", tr: "Milletler Cemiyeti Sovyetler Birliği’ni üyelikten çıkarıyor" },
+      x: {
+        en: "Finland appealed to the League of Nations, and when Moscow refused mediation, claiming it was at peace with the “Finnish Democratic Republic”, the League expelled the Soviet Union on 14 December; it was the League’s last significant act. Sweden, officially non-belligerent, let some 8,000 volunteers go to fight for Finland and sent arms, while Britain, France, Italy and others dispatched aircraft and guns, too few and too late to change the war. In Moscow, the defeats led to a shake-up of the command and a massive build-up on the Karelian Isthmus.",
+        tr: "Finlandiya Milletler Cemiyeti’ne başvurdu; Moskova, “Finlandiya Demokratik Cumhuriyeti” ile barış içinde olduğunu ileri sürerek arabuluculuğu reddedince Cemiyet 14 Aralık’ta Sovyetler Birliği’ni üyelikten çıkardı; bu, Cemiyet’in son önemli kararıydı. Resmen savaş dışı kalan İsveç, Finlandiya için savaşmaya giden 8.000 kadar gönüllüye göz yumdu ve silah gönderdi; İngiltere, Fransa, İtalya ve başkaları da uçak ve top yolladı, ama bunlar savaşın gidişini değiştirmek için çok az ve çok geçti. Moskova’da ise yenilgiler komuta kademesinde köklü bir değişikliğe ve Karelya Kıstağı’nda büyük bir yığınağa yol açtı."
+      },
+      tags: ["dip"]
+    }, {
+      d: "18",
+      h: { en: "Slaughter over the Heligoland Bight", tr: "Heligoland Körfezi üzerinde kıyım" },
+      x: {
+        en: "On 18 December 22 Wellington bombers flew out in daylight and clear weather to attack German warships near Wilhelmshaven. Warned by an experimental radar station, German fighters caught them over the Heligoland Bight, and more than half the bombers were shot down or wrecked. The RAF had believed that tight formations of bombers could defend themselves by day. After this and similar losses, Bomber Command turned mainly to operations by night, a choice that would shape the whole bombing war against Germany.",
+        tr: "18 Aralık’ta 22 Wellington bombardıman uçağı, Wilhelmshaven yakınlarındaki Alman savaş gemilerine saldırmak için gündüz vakti ve açık havada yola çıktı. Deneme aşamasındaki bir radar istasyonunun uyardığı Alman avcıları onları Heligoland Körfezi üzerinde yakaladı; bombardıman uçaklarının yarısından fazlası düşürüldü ya da hurdaya döndü. RAF, sıkı düzende uçan bombardıman uçaklarının gündüz kendilerini savunabileceğine inanıyordu. Bu ve benzeri kayıplardan sonra Bombardıman Komutanlığı ağırlıkla gece harekâtına yöneldi; bu tercih Almanya’ya karşı yürütülecek bütün hava savaşını biçimlendirdi."
+      },
+      tags: ["air"]
+    }, {
+      d: "18",
+      h: { en: "Kunlun Pass and China’s Winter Offensive", tr: "Kunlun Geçidi ve Çin’in Kış Taarruzu" },
+      x: {
+        en: "That winter Chiang Kai-shek launched his largest counter-offensive of the war so far, the Winter Offensive, attacking Japanese positions from the north of China to the south. In Guangxi, General Du Yuming’s 5th Corps, China’s only mechanised formation, stormed the Kunlun Pass north of Nanning from 18 December and took it on 31 December; a Japanese brigade commander was among the dead. The wider offensive, which lasted into early 1940, cost China heavy losses and failed to drive the Japanese back, but it showed that the Nationalist army could still attack.",
+        tr: "Çan Kay-şek o kış, Çin’in kuzeyinden güneyine Japon mevzilerine saldırarak savaşın o güne kadarki en büyük karşı taarruzunu, Kış Taarruzu’nu başlattı. Guangxi’de General Du Yuming komutasındaki 5. Kolordu, yani Çin’in tek mekanize birliği, 18 Aralık’tan itibaren Nanning’in kuzeyindeki Kunlun Geçidi’ne hücum etti ve 31 Aralık’ta geçidi ele geçirdi; ölenler arasında bir Japon tugay komutanı da vardı. 1940 başına kadar süren genel taarruz Çin’e ağır kayıplar verdirdi ve Japonları geri püskürtemedi; ama Milliyetçi ordunun hâlâ saldırabildiğini gösterdi."
+      },
+      tags: ["asia"]
+    }, {
+      d: "27",
+      h: { en: "The Erzincan earthquake", tr: "Erzincan depremi" },
+      x: {
+        en: "At 1.57 a.m. on 27 December a magnitude 7.8 earthquake ruptured some 360 kilometres of the North Anatolian Fault and destroyed the city of Erzincan in eastern Türkiye. In a blizzard and bitter cold, with roads and railways blocked by snow, close to 33,000 people died, some 100,000 were injured and hundreds of thousands lost their homes; many survivors froze in the ruins before help could reach them. The government sent relief trains and organised a nationwide aid campaign, and help also came from abroad. It was the deadliest earthquake in Türkiye in the twentieth century.",
+        tr: "27 Aralık’ta saat 01.57’de 7,8 büyüklüğündeki bir deprem Kuzey Anadolu Fayı’nın yaklaşık 360 kilometrelik bir kesimini kırdı ve doğudaki Erzincan şehrini yerle bir etti. Tipi ve dondurucu soğuk altında, yollar ve demiryolları karla kapanmışken 33.000’e yakın kişi öldü, 100.000 kadar kişi yaralandı, yüz binlerce kişi evsiz kaldı; yardım ulaşamadan birçok kazazede enkazın içinde donarak can verdi. Hükümet yardım trenleri gönderdi ve ülke çapında bir yardım kampanyası başlattı; yurt dışından da yardım geldi. Bu, yirminci yüzyılda Türkiye’yi vuran en ölümcül depremdi."
+      },
+      tags: ["tr", "home"]
+    }, {
+      d: "27",
+      h: { en: "Reprisal killings at Wawer", tr: "Wawer’de misilleme katliamı" },
+      x: {
+        en: "In the Warsaw suburb of Wawer, after two German soldiers were killed by criminals in a local inn, German police and soldiers dragged men from their homes on the night of 26–27 December and shot 107 of them. It was one of the first mass reprisal executions of the occupation, a collective punishment meant to terrify the whole population. Such killings, along with the mass executions of the Polish elite in the forests of Pomerania that autumn, made plain that under German rule no Pole was safe.",
+        tr: "Varşova’nın Wawer semtinde iki Alman askerinin bir handa adi suçlular tarafından öldürülmesinin ardından, 26’yı 27 Aralık’a bağlayan gece Alman polisi ve askerleri erkekleri evlerinden sürükleyip çıkardı ve 107’sini kurşuna dizdi. Bu, işgalin ilk toplu misilleme infazlarından biriydi; bütün halkı dehşete düşürmeyi amaçlayan bir toplu cezalandırmaydı. Bu tür katliamlar, o sonbahar Pomeranya ormanlarında Polonyalı seçkinlere yönelik toplu infazlarla birlikte, Alman yönetimi altında hiçbir Polonyalının güvende olmadığını açıkça gösterdi."
+      },
+      tags: ["hol"]
+    }]
+  });
   W.years.push({
     y: 1939,
     title: { en: "The Storm Breaks", tr: "Fırtına Kopuyor" },
     intro: {
-      en: "In barely five weeks Poland was crushed between Germany and the Soviet Union, and behind the lines the occupiers launched a campaign of terror against Poles and Jews. Britain and France declared war but did almost nothing on land; the real fighting of the autumn was at sea, and in the snows of Finland, where a small nation humiliated the Red Army. Türkiye, bound to the Western Allies by treaty but determined not to be dragged into war with the Soviet Union, began the long balancing act that would keep it out of the conflict.",
-      tr: "Polonya topu topu beş haftada Almanya ile Sovyetler Birliği arasında ezildi; cephe gerisinde işgalciler Polonyalılara ve Yahudilere karşı bir terör seferberliği başlattı. İngiltere ve Fransa savaş ilan etti ama karada neredeyse hiçbir şey yapmadı; sonbaharın gerçek çatışmaları denizlerde ve küçük bir ulusun Kızıl Ordu’yu rezil ettiği Finlandiya karlarında yaşandı. Batılı Müttefiklere antlaşmayla bağlanan ama Sovyetler Birliği ile savaşa sürüklenmemeye kararlı olan Türkiye ise onu savaşın dışında tutacak uzun denge siyasetine başladı."
+      en: "Twenty years after Versailles, Europe went to war again, this time over Poland. In four months Germany and the Soviet Union destroyed the Polish state and began to terrorise its people, Britain and France declared war but hardly fought, and the Red Army invaded Finland. At sea and in the air the new war was already deadly, in China the war against Japan entered its third year, and Türkiye bound itself to the Western powers while staying out of the fighting.",
+      tr: "Versay’dan yirmi yıl sonra Avrupa, bu kez Polonya yüzünden yeniden savaşa girdi. Dört ay içinde Almanya ile Sovyetler Birliği Polonya devletini yıkıp halkını terörle sindirmeye başladı; İngiltere ve Fransa savaş ilan etti ama neredeyse hiç savaşmadı, Kızıl Ordu da Finlandiya’ya saldırdı. Denizde ve havada yeni savaş şimdiden ölümcüldü; Çin’de Japonya’ya karşı savaş üçüncü yılına girdi, Türkiye ise çatışmaların dışında kalarak kendini Batılı devletlere bağladı."
     },
-    months: [
-      {
-        m: 9,
-        title: { en: "Poland Stands Alone", tr: "Yapayalnız Polonya" },
-        intro: {
-          en: "Attacked from the west on the 1st and from the east on the 17th, Poland fought on for five weeks while its allies looked on. From the very first morning, the German invasion was also a war against civilians.",
-          tr: "Ayın 1’inde batıdan, 17’sinde doğudan saldırıya uğrayan Polonya, müttefikleri seyirci kalırken beş hafta direndi. Alman işgali daha ilk sabahtan sivillere karşı da açılmış bir savaştı."
-        },
-        events: [
-          {
-            d: "1",
-            tags: ["east", "air"],
-            h: { en: "Germany invades Poland", tr: "Almanya Polonya’yı işgal ediyor" },
-            x: {
-              en: "At dawn, without a declaration of war, about 1.5 million German troops with roughly 2,500 tanks, most of them light, and some 2,000 aircraft poured into Poland from the Reich, East Prussia and Slovakia. The pretext was the staged “Polish” raid on the Gleiwitz radio station the night before; in the Reichstag Hitler claimed that since 5.45 a.m. Germany had been “returning fire”. Among the first targets was Wieluń, a small town of no military importance: at about 4.40 a.m. dive bombers wrecked its hospital and much of its centre, killing hundreds of civilians — Polish estimates run as high as 1,200. Poland’s mobilisation, delayed at the urging of Britain and France, was still incomplete; it could field about a million men and some 400 combat aircraft, many of them obsolete.",
-              tr: "Şafak vakti, savaş ilan edilmeden, 1,5 milyon kadar Alman askeri, çoğu hafif olmak üzere 2.500 dolayında tank ve 2.000 kadar uçakla Reich’tan, Doğu Prusya’dan ve Slovakya’dan Polonya’ya akın etti. Bahane, önceki gece Gleiwitz radyo istasyonuna düzenlenen sahte “Polonya baskını”ydı; Hitler Reichstag’da Almanya’nın sabah 5.45’ten beri “karşılık verdiğini” ileri sürdü. İlk hedeflerden biri, askerî hiçbir önemi olmayan küçük Wieluń kasabasıydı: sabah 4.40 sularında pike bombardıman uçakları hastanesini ve merkezinin büyük bölümünü yerle bir etti, yüzlerce sivil öldü (Polonya tahminleri 1.200’e kadar çıkıyor). İngiltere ve Fransa’nın telkiniyle geciktirilen Polonya seferberliği henüz tamamlanmamıştı; ülke ancak bir milyon kadar asker ve çoğu eskimiş 400 dolayında savaş uçağıyla karşılık verebildi."
-            }
-          },
-          {
-            d: "1–7",
-            tags: ["east", "sea"],
-            h: { en: "Westerplatte and the Polish Post Office in Danzig", tr: "Westerplatte ve Danzig’deki Polonya Postanesi" },
-            x: {
-              en: "At about 4.45 a.m. the old German battleship Schleswig-Holstein, in Danzig on a “courtesy visit”, opened fire at point-blank range on Westerplatte, a Polish military depot on a spit of land at the harbour mouth. Some 180–210 defenders under Major Henryk Sucharski, expected to hold out for twelve hours, beat off assault after assault, dive-bomber raids and shelling for seven days before surrendering on 7 September; about 15 of them had been killed. In the city itself, Polish postal workers defended their post office for some fifteen hours; most of the survivors were condemned by a German court martial and shot in October.",
-              tr: "Sabah 4.45 sularında, Danzig’e “nezaket ziyareti” için gelmiş eski Alman zırhlısı Schleswig-Holstein, liman ağzındaki bir kara dilinde yer alan Polonya askerî deposu Westerplatte’yi çok yakın mesafeden ateşe tuttu. Yalnızca on iki saat dayanması beklenen, Binbaşı Henryk Sucharski komutasındaki 180–210 kadar savunucu, ardı ardına gelen hücumları, pike bombardımanlarını ve top ateşini yedi gün boyunca püskürttükten sonra 7 Eylül’de teslim oldu; aralarından 15 kadarı hayatını kaybetmişti. Şehrin içinde ise Polonyalı posta memurları postanelerini on beş saat kadar savundu; sağ kalanların çoğu bir Alman askerî mahkemesince ölüme mahkûm edildi ve Ekim’de kurşuna dizildi."
-            }
-          },
-          {
-            d: "3",
-            tags: ["dip", "home"],
-            h: { en: "Britain and France declare war", tr: "İngiltere ve Fransa savaş ilan ediyor" },
-            x: {
-              en: "Britain’s ultimatum expired at 11 a.m., and at 11.15 Neville Chamberlain told the nation by radio that “this country is at war with Germany”; France followed at 5 p.m., Australia and New Zealand the same day, and South Africa and Canada within a week. Churchill returned to the Admiralty, and minutes after the broadcast air-raid sirens wailed over London — a false alarm. Since 1 September some 1.5 million people, most of them schoolchildren, had been evacuated from British cities, and a total blackout was in force. Yet apart from a cautious French advance a few kilometres into the Saarland (7–16 September), no help reached Poland.",
-              tr: "İngiltere’nin ültimatomu saat 11.00’de doldu; 11.15’te Neville Chamberlain radyodan ulusa “bu ülkenin Almanya ile savaş hâlinde” olduğunu bildirdi. Fransa saat 17.00’de, Avustralya ve Yeni Zelanda aynı gün savaşa girdi; Güney Afrika ile Kanada da bir hafta içinde onları izledi. Churchill Deniz Bakanlığı’na geri döndü; yayından birkaç dakika sonra Londra’da hava saldırısı sirenleri öttü, ama alarm yanlıştı. 1 Eylül’den beri çoğu okul çocuğu olmak üzere 1,5 milyon kadar insan İngiliz şehirlerinden tahliye edilmiş, tam karartma uygulanmaya başlanmıştı. Ne var ki Fransızların Saar bölgesinde birkaç kilometre ilerleyen çekingen harekâtı (7–16 Eylül) dışında Polonya’ya hiçbir yardım ulaşmadı."
-            }
-          },
-          {
-            d: "3–17",
-            tags: ["sea"],
-            h: { en: "The war at sea begins: Athenia and Courageous", tr: "Denizde savaş başlıyor: Athenia ve Courageous" },
-            x: {
-              en: "Within hours of Britain’s declaration, U-30 torpedoed the liner Athenia north-west of Ireland, mistaking her for an armed merchant cruiser; 117 of the 1,400 or so people aboard died, among them 28 Americans. Berlin, anxious about opinion in the United States, denied responsibility and even claimed that Churchill had had the ship sunk. Britain introduced convoys at once, and on 17 September U-29 sank the aircraft carrier Courageous off Ireland with the loss of 519 men — a painful lesson in the danger of sending carriers to hunt submarines.",
-              tr: "İngiltere’nin savaş ilanından birkaç saat sonra U-30 denizaltısı, silahlı bir yardımcı kruvazör sandığı Athenia yolcu gemisini İrlanda’nın kuzeybatısında torpilledi; gemideki 1.400 kadar kişiden 117’si, aralarında 28 Amerikalı, hayatını kaybetti. Amerikan kamuoyunun tepkisinden çekinen Berlin sorumluluğu reddetti, hatta gemiyi Churchill’in batırttığını ileri sürdü. İngiltere hemen konvoy sistemine geçti; 17 Eylül’de U-29, İrlanda açıklarında uçak gemisi Courageous’u batırdı ve 519 denizci öldü: uçak gemilerini denizaltı avına göndermenin ne kadar tehlikeli olduğunu gösteren acı bir dersti bu."
-            }
-          },
-          {
-            d: "3–21",
-            tags: ["hol", "east"],
-            h: { en: "War on civilians: the first mass killings of Poles and Jews", tr: "Sivillere karşı savaş: Polonyalıların ve Yahudilerin ilk toplu katli" },
-            x: {
-              en: "Behind the advancing army came the Einsatzgruppen of the SS security police, carrying lists of some 61,000 Poles — teachers, priests, officials, community leaders — marked for arrest or death, while Wehrmacht units also shot hostages and burned villages. After ethnic German civilians were killed in Bydgoszcz (Bromberg) on 3 September — a toll Nazi propaganda inflated many times over — hundreds of Poles were executed in reprisal; in Przemyśl more than 500 Jews were shot between 16 and 19 September, and synagogues were set on fire in town after town. On 21 September Reinhard Heydrich ordered that Jews be concentrated in towns along railway lines and ruled through “Jewish councils” — the first step towards the ghettos. By the end of the year tens of thousands of Polish civilians, several thousand of them Jews, had been murdered.",
-              tr: "İlerleyen ordunun ardından SS güvenlik polisinin Einsatzgruppen (özel görev birlikleri) geliyordu; ellerinde tutuklanacak ya da öldürülecek öğretmen, rahip, memur ve toplum önderlerinden oluşan 61.000 kadar Polonyalının listesi vardı. Wehrmacht birlikleri de rehineleri kurşuna diziyor, köyleri yakıyordu. 3 Eylül’de Bydgoszcz’da (Bromberg) Alman asıllı sivillerin öldürülmesinin ardından —Nazi propagandası bu sayıyı kat kat şişirdi— misilleme olarak yüzlerce Polonyalı infaz edildi; Przemyśl’de 16–19 Eylül arasında 500’ü aşkın Yahudi kurşuna dizildi, kasabadan kasabaya sinagoglar ateşe verildi. 21 Eylül’de Reinhard Heydrich, Yahudilerin demiryolu hatları üzerindeki şehirlerde toplanmasını ve “Yahudi konseyleri” aracılığıyla yönetilmesini emretti: gettolara giden yolun ilk adımıydı bu. Yıl sonuna kadar, aralarında birkaç bin Yahudinin de bulunduğu on binlerce Polonyalı sivil öldürülmüştü."
-            }
-          },
-          {
-            d: "9–22",
-            tags: ["east"],
-            h: { en: "The Battle of the Bzura: Poland strikes back", tr: "Bzura Muharebesi: Polonya’nın karşı darbesi" },
-            x: {
-              en: "As German spearheads raced towards Warsaw, the Poznań and Pomorze armies, bypassed in the west, turned under General Tadeusz Kutrzeba and struck the exposed flank of the German 8th Army along the Bzura river west of the capital — the largest battle of the campaign. The attack took the Germans by surprise and forced them to divert whole corps and much of the Luftwaffe; for several days the outcome hung in the balance. Pounded from the air and encircled, the Polish armies broke up by 22 September and well over 100,000 men were taken prisoner, but several thousand fought their way into Warsaw and Modlin and prolonged the defence of the capital.",
-              tr: "Alman öncü kolları Varşova’ya doğru hızla ilerlerken batıda geride bırakılan Poznań ve Pomorze orduları, General Tadeusz Kutrzeba’nın önderliğinde geri dönüp başkentin batısında, Bzura ırmağı boyunca Alman 8. Ordusu’nun açıkta kalan kanadına yüklendi: seferin en büyük muharebesiydi bu. Saldırı Almanları gafil avladı; bütün kolorduları ve Luftwaffe’nin büyük bölümünü bu yöne çevirmek zorunda kaldılar ve birkaç gün boyunca sonuç belirsiz kaldı. Havadan dövülen ve kuşatılan Polonya orduları 22 Eylül’e kadar dağıldı, 100.000’i epey aşkın asker esir düştü; ama birkaç bin kişi yarıp Varşova ve Modlin’e ulaşarak başkentin savunmasını uzattı."
-            }
-          },
-          {
-            d: "17",
-            tags: ["east", "dip"],
-            h: { en: "The Soviet Union invades from the east", tr: "Sovyetler Birliği doğudan saldırıyor" },
-            x: {
-              en: "Declaring that the Polish state had “ceased to exist”, the Red Army crossed Poland’s thinly held eastern border before dawn with about half a million men, claiming to protect Ukrainians and Belarusians. Ordered not to fight the Soviets except in self-defence, most Polish units fell back towards Romania and Hungary, though Grodno and other places resisted; some 230,000–250,000 Polish soldiers ended up in Soviet captivity. That night the Polish president, government and high command crossed into Romania, where they were interned, and on 22 September German and Soviet officers held a joint ceremony in Brest-Litovsk as the town was handed over to the Red Army.",
-              tr: "Polonya devletinin “fiilen ortadan kalktığını” ilan eden Kızıl Ordu, Ukraynalıları ve Belarusları koruma bahanesiyle, şafaktan önce yarım milyon kadar askerle Polonya’nın zayıf tutulan doğu sınırını geçti. Kendilerini savunmak dışında Sovyetlerle çatışmama emri alan Polonya birliklerinin çoğu Romanya ve Macaristan’a doğru çekildi, ama Grodno gibi yerler direndi; 230.000–250.000 kadar Polonyalı asker Sovyet esaretine düştü. Aynı gece Polonya Cumhurbaşkanı, hükümeti ve başkomutanlığı Romanya’ya geçti ve orada enterne edildi; 22 Eylül’de Brest-Litovsk Kızıl Ordu’ya devredilirken Alman ve Sovyet subayları şehirde ortak bir tören düzenledi."
-            }
-          },
-          {
-            d: "27–28",
-            tags: ["east", "dip"],
-            h: { en: "Warsaw capitulates; Poland is partitioned", tr: "Varşova teslim oluyor, Polonya paylaşılıyor" },
-            x: {
-              en: "After nearly three weeks of siege, with the water supply cut, food running out and whole districts burning under artillery and air bombardment, Warsaw asked for a ceasefire on 27 September and signed its capitulation the next day; some 6,000 soldiers and an estimated 20,000–25,000 civilians had died in the city. On 28 September Ribbentrop and Molotov signed the German–Soviet Boundary and Friendship Treaty: secret protocols moved Lithuania into the Soviet sphere in exchange for more of central Poland, and bound both powers to suppress any “Polish agitation”. The last organised Polish forces fought on into early October; the campaign had cost Poland some 66,000–70,000 soldiers killed, and Germany about 16,000.",
-              tr: "Su şebekesi kesilen, yiyeceği tükenen, topçu ve hava bombardımanıyla bütün mahalleleri alevler içinde kalan Varşova, üç haftaya yakın süren kuşatmanın ardından 27 Eylül’de ateşkes istedi ve ertesi gün teslim belgesini imzaladı; şehirde 6.000 kadar asker ve tahminen 20.000–25.000 sivil hayatını kaybetmişti. 28 Eylül’de Ribbentrop ile Molotov Alman-Sovyet Sınır ve Dostluk Antlaşması’nı imzaladı: gizli protokoller, orta Polonya’dan daha büyük bir pay karşılığında Litvanya’yı Sovyet nüfuz alanına bırakıyor, iki devleti her türlü “Polonya kışkırtmasını” bastırmakla yükümlü kılıyordu. Son düzenli Polonya birlikleri Ekim başına kadar savaştı; sefer Polonya’ya 66.000–70.000, Almanya’ya ise 16.000 kadar askerin canına mal olmuştu."
-            }
-          }
-        ]
-      },
-      {
-        m: 10,
-        title: { en: "Poland Erased, the West Waits", tr: "Polonya Siliniyor, Batı Bekliyor" },
-        intro: {
-          en: "With Poland divided, Hitler offered peace on his own terms while secretly ordering an attack in the West. In the conquered lands deportation and murder became policy — and Türkiye signed an alliance with Britain and France that contained a careful escape clause.",
-          tr: "Polonya paylaşıldıktan sonra Hitler bir yandan kendi şartlarıyla barış önerirken öte yandan gizlice Batı’ya saldırı emri verdi. Fethedilen topraklarda sürgün ve katliam devlet politikasına dönüştü; Türkiye ise İngiltere ve Fransa ile özenle hazırlanmış bir kaçış maddesi içeren bir ittifak imzaladı."
-        },
-        events: [
-          {
-            d: "5–12",
-            tags: ["east", "dip"],
-            h: { en: "Stalin’s bases in the Baltic; Finland is summoned to Moscow", tr: "Stalin’in Baltık üsleri; Finlandiya Moskova’ya çağrılıyor" },
-            x: {
-              en: "Using the free hand the secret protocol had given him, Stalin forced “mutual assistance” pacts on Estonia (28 September), Latvia (5 October) and Lithuania (10 October), stationing Red Army garrisons on their soil; Lithuania was sweetened with the return of Vilnius. On 12 October a Finnish delegation led by Juho Kusti Paasikivi began talks in Moscow. Stalin demanded that the border on the Karelian Isthmus, only some 30 km from Leningrad, be pushed back, that Finland lease the Hanko peninsula as a naval base and cede islands in the Gulf of Finland, offering a larger but remote stretch of Soviet Karelia in exchange; the Finns, unwilling to give up their defensive line on the Isthmus, offered only minor concessions.",
-              tr: "Gizli protokolün kendisine tanıdığı serbestliği kullanan Stalin, Estonya (28 Eylül), Letonya (5 Ekim) ve Litvanya’ya (10 Ekim) “karşılıklı yardım” paktları dayatarak topraklarına Kızıl Ordu garnizonları yerleştirdi; Litvanya’nın gönlü Vilnius’un iadesiyle alındı. 12 Ekim’de Juho Kusti Paasikivi başkanlığındaki bir Fin heyeti Moskova’da görüşmelere başladı. Stalin, Leningrad’a yalnızca 30 km kadar uzaklıktaki Karelya Kıstağı sınırının geri çekilmesini, Hanko yarımadasının deniz üssü olarak kiralanmasını ve Finlandiya Körfezi’ndeki adaların verilmesini istiyor, karşılığında Sovyet Karelyası’ndan daha büyük ama ücra bir toprak parçası öneriyordu; Kıstaktaki savunma hattından vazgeçmek istemeyen Finler yalnızca küçük tavizler önerdi."
-            }
-          },
-          {
-            d: "6–12",
-            tags: ["dip", "west"],
-            h: { en: "Hitler’s “peace offer” — and his secret order to attack", tr: "Hitler’in “barış önerisi” ve gizli saldırı emri" },
-            x: {
-              en: "On 6 October, the day the last Polish field force surrendered at Kock, Hitler told the Reichstag that he had no quarrel with Britain and France and proposed a conference to settle Europe’s future — on the basis of his conquests. Daladier rejected the offer on 10 October and Chamberlain on the 12th, both demanding deeds rather than words. Hitler had not waited for their answer: his Directive No. 6 of 9 October ordered an offensive through Luxembourg, Belgium and the Netherlands at the earliest possible date, to the dismay of generals who believed the army was not ready.",
-              tr: "6 Ekim’de, son Polonya sahra birliğinin Kock’ta teslim olduğu gün, Hitler Reichstag’da İngiltere ve Fransa ile bir anlaşmazlığı olmadığını söyledi ve Avrupa’nın geleceğini —fetihlerini esas alarak— belirleyecek bir konferans önerdi. Daladier öneriyi 10 Ekim’de, Chamberlain 12 Ekim’de reddetti; ikisi de söz değil icraat istedi. Hitler zaten yanıtlarını beklememişti: 9 Ekim tarihli 6 numaralı direktifi, Lüksemburg, Belçika ve Hollanda üzerinden mümkün olan en kısa sürede bir taarruz yapılmasını emrediyordu; ordunun hazır olmadığını düşünen generaller dehşete düşmüştü."
-            }
-          },
-          {
-            d: "7–26",
-            tags: ["hol", "east"],
-            h: { en: "The first deportations: Nisko and the expulsion of Poles", tr: "İlk sürgünler: Nisko ve Polonyalıların kovulması" },
-            x: {
-              en: "On 7 October Hitler appointed Heinrich Himmler “Reich Commissioner for the Strengthening of German Nationhood”, charged with emptying the annexed lands of Poles and Jews to make room for ethnic German settlers. From 18 October Adolf Eichmann organised trains carrying some 4,000–5,000 Jewish men from Vienna, Moravská Ostrava and Katowice to Nisko on the San, where most were driven across the new border into Soviet territory before the scheme stalled. In Gdynia and other towns of the annexed zone, Poles were given minutes to leave their homes — the start of expulsions that would uproot hundreds of thousands of people.",
-              tr: "7 Ekim’de Hitler, Heinrich Himmler’i “Alman Ulusunun Güçlendirilmesi Reich Komiseri” olarak atadı; görevi ilhak edilen toprakları Polonyalılardan ve Yahudilerden arındırıp Alman soylu yerleşimcilere yer açmaktı. 18 Ekim’den itibaren Adolf Eichmann, Viyana, Moravská Ostrava ve Katowice’den 4.000–5.000 kadar Yahudi erkeği San ırmağı kıyısındaki Nisko’ya taşıyan trenler düzenledi; bunların çoğu, plan tıkanmadan önce yeni sınırdan Sovyet topraklarına sürüldü. Gdynia’da ve ilhak edilen bölgenin başka şehirlerinde Polonyalılara evlerini boşaltmaları için birkaç dakika veriliyordu: yüz binlerce insanı yerinden yurdundan edecek sürgünlerin başlangıcıydı bu."
-            }
-          },
-          {
-            d: "8–26",
-            tags: ["east", "dip"],
-            h: { en: "Poland wiped off the map", tr: "Polonya haritadan siliniyor" },
-            x: {
-              en: "By a decree of 8 October Hitler annexed western Poland directly to the Reich — the new provinces of Danzig-West Prussia and Posen (later Wartheland), plus districts added to East Prussia and Silesia — and on the 12th he turned the rest of the German zone into the “General Government” under the Nazi lawyer Hans Frank, with its seat in Kraków; both took effect on 26 October. In the Soviet zone, rigged elections on 22 October produced assemblies that begged to join the USSR, which annexed the region at the beginning of November, while Vilnius was handed to Lithuania. A Polish government-in-exile under General Władysław Sikorski formed in France and began rebuilding an army of tens of thousands, and at home an underground resistance was already taking shape.",
-              tr: "8 Ekim tarihli bir kararnameyle Hitler batı Polonya’yı doğrudan Reich’a kattı (yeni Danzig-Batı Prusya ve Posen —sonradan Wartheland— eyaletleri ile Doğu Prusya ve Silezya’ya eklenen bölgeler); 12 Ekim’de de Alman bölgesinin geri kalanını, Nazi hukukçu Hans Frank’ın yönetiminde ve merkezi Krakov olan “Genel Valilik”e dönüştürdü. Her iki düzenleme 26 Ekim’de yürürlüğe girdi. Sovyet bölgesinde 22 Ekim’de yapılan hileli seçimler SSCB’ye katılmak için yalvaran meclisler çıkardı; bölge Kasım başında ilhak edildi, Vilnius ise Litvanya’ya verildi. General Władysław Sikorski başkanlığında Fransa’da kurulan Polonya sürgün hükümeti on binlerce kişilik yeni bir ordu toplamaya koyuldu; ülke içinde ise yeraltı direnişi şimdiden filizleniyordu."
-            }
-          },
-          {
-            d: "11–21",
-            tags: ["sci", "dip"],
-            h: { en: "Einstein’s letter reaches Roosevelt", tr: "Einstein’ın mektubu Roosevelt’e ulaşıyor" },
-            x: {
-              en: "On 11 October the economist Alexander Sachs finally delivered to President Roosevelt a letter drafted by the Hungarian émigré physicist Leó Szilárd and signed by Albert Einstein on 2 August. It warned that a nuclear chain reaction in uranium might make possible “extremely powerful bombs of a new type”, and hinted that Germany was already interested in uranium. Roosevelt set up an Advisory Committee on Uranium, which first met on 21 October and soon recommended a grant of just $6,000 — a tiny beginning of the effort that would become the Manhattan Project in 1942.",
-              tr: "11 Ekim’de ekonomist Alexander Sachs, Macar göçmeni fizikçi Leó Szilárd’ın kaleme aldığı ve Albert Einstein’ın 2 Ağustos’ta imzaladığı mektubu nihayet Başkan Roosevelt’e ulaştırdı. Mektup, uranyumda bir nükleer zincirleme tepkimenin “yeni türden, son derece güçlü bombaların” yapımını mümkün kılabileceği uyarısını taşıyor ve Almanya’nın uranyumla şimdiden ilgilendiğini ima ediyordu. Roosevelt bir Uranyum Danışma Komitesi kurdu; 21 Ekim’de ilk kez toplanan komite kısa süre sonra yalnızca 6.000 dolarlık bir ödenek önerdi. 1942’de Manhattan Projesi’ne dönüşecek çabanın küçücük bir başlangıcıydı bu."
-            }
-          },
-          {
-            d: "14",
-            tags: ["sea"],
-            h: { en: "U-47 in Scapa Flow: the Royal Oak is sunk", tr: "U-47 Scapa Flow’da: Royal Oak batırılıyor" },
-            x: {
-              en: "In the early hours of 14 October Günther Prien took U-47 through a narrow gap between the blockships guarding Scapa Flow, the Home Fleet’s anchorage in Orkney, and torpedoed the battleship Royal Oak; she capsized within about a quarter of an hour and 835 of her crew died, more than 100 of them boy seamen still in their teens. Prien returned to a hero’s welcome in Berlin. Within days the German naval command authorised U-boats to attack enemy merchant ships without warning; the restraints of the first weeks were falling away one by one, and the Battle of the Atlantic had begun in earnest.",
-              tr: "14 Ekim’in ilk saatlerinde Günther Prien, U-47’yi Orkney Adaları’ndaki Ana Filo demirleme yeri Scapa Flow’u koruyan batık engel gemilerinin arasındaki dar bir aralıktan içeri soktu ve zırhlı Royal Oak’ı torpilledi; gemi on beş dakika kadar içinde alabora oldu, mürettebatından 835 kişi öldü, bunların 100’ü aşkını henüz yetişkinliğe adım atmamış genç çırak denizcilerdi. Prien Berlin’de kahraman gibi karşılandı. Birkaç gün içinde Alman deniz komutanlığı denizaltıların düşman ticaret gemilerine uyarısız saldırmasına izin verdi; ilk haftaların kısıtlamaları birer birer kalkıyordu ve Atlantik Muharebesi artık gerçekten başlamıştı."
-            }
-          },
-          {
-            d: "19",
-            tags: ["tr", "dip"],
-            h: { en: "The Ankara Treaty: Türkiye allies with Britain and France — with an escape clause", tr: "Ankara Antlaşması: Türkiye İngiltere ve Fransa ile ittifak kuruyor — bir kaçış maddesiyle" },
-            x: {
-              en: "Foreign Minister Şükrü Saracoğlu, back from three frustrating weeks in Moscow where Stalin and Molotov had pressed for a say over the Straits, signed a fifteen-year Treaty of Mutual Assistance in Ankara with the British and French ambassadors. Britain and France pledged to aid Türkiye if it were attacked by a European power; Türkiye promised help if aggression by a European power led to war in the Mediterranean area, or if the Allies went to war to honour their guarantees to Greece and Romania. But Protocol No. 2 stated that none of Türkiye’s obligations could compel it to take action leading to armed conflict with the Soviet Union — the clause that gave President İsmet İnönü room to keep his country out of the war. Accompanying agreements promised British and French credits for arms and a loan in gold.",
-              tr: "Stalin ve Molotov’un Boğazlar üzerinde söz hakkı talep ettiği Moskova’daki üç haftalık sonuçsuz görüşmelerden dönen Dışişleri Bakanı Şükrü Saracoğlu, Ankara’da İngiliz ve Fransız büyükelçileriyle on beş yıl süreli bir Karşılıklı Yardım Antlaşması imzaladı. İngiltere ve Fransa, Türkiye bir Avrupa devletinin saldırısına uğrarsa ona yardım edeceklerini taahhüt etti; Türkiye de bir Avrupa devletinin saldırganlığı Akdeniz bölgesinde bir savaşa yol açarsa ya da Müttefikler Yunanistan ve Romanya’ya verdikleri güvenceler gereği savaşa girerse yardım sözü verdi. Ama 2 numaralı protokol, Türkiye’nin hiçbir yükümlülüğünün onu Sovyetler Birliği ile silahlı çatışmaya sürükleyecek bir eyleme zorlayamayacağını hükme bağlıyordu: Cumhurbaşkanı İsmet İnönü’ye ülkesini savaşın dışında tutma imkânı veren madde buydu. Antlaşmaya eşlik eden anlaşmalarla İngiltere ve Fransa, silah alımı için kredi ve altın olarak borç vermeyi de üstlendi."
-            }
-          },
-          {
-            d: "1–31",
-            tags: ["hol", "home"],
-            h: { en: "The “euthanasia” order: the murder of the disabled begins", tr: "“Ötanazi” emri: Engellilerin katli başlıyor" },
-            x: {
-              en: "Sometime in October — the exact day is not known — Hitler signed a short note on his private letterhead, backdated to 1 September, authorising his escort physician Karl Brandt and Philipp Bouhler of his Chancellery to grant a “mercy death” to patients judged incurable. It was never a law, yet it launched a secret programme, later called T4 after its Berlin address at Tiergartenstraße 4, that gassed some 70,000 psychiatric patients and disabled people in six killing centres by August 1941. In occupied Poland the killing had already begun: SS units were shooting the patients of psychiatric hospitals in Pomerania, and in Fort VII in Poznań patients were murdered with bottled carbon monoxide — among the first gassings of the Nazi era. The staff, methods and gas chambers of this programme would later be carried over to the death camps.",
-              tr: "Ekim ayında —kesin günü bilinmiyor— Hitler, özel antetli kâğıdına yazılmış ve tarihi 1 Eylül’e çekilmiş kısa bir notla refakatçi hekimi Karl Brandt’ı ve Führer Kançılaryası’ndan Philipp Bouhler’i, tedavisi imkânsız görülen hastalara “merhamet ölümü” tanımakla yetkilendirdi. Bu hiçbir zaman bir yasa olmadı; ama Berlin’deki adresi Tiergartenstraße 4’ten ötürü sonradan T4 diye anılacak gizli bir programı başlattı ve bu program Ağustos 1941’e kadar altı öldürme merkezinde 70.000 kadar psikiyatri hastası ve engelliyi gazla öldürdü. İşgal altındaki Polonya’da katliam çoktan başlamıştı: SS birlikleri Pomeranya’daki akıl hastanelerinin hastalarını kurşuna diziyor, Poznań’daki VII. Kale’de hastalar tüplerden verilen karbonmonoksitle öldürülüyordu; Nazi döneminin ilk gazla öldürmeleri arasındaydı bu. Programın kadroları, yöntemleri ve gaz odaları daha sonra ölüm kamplarına taşınacaktı."
-            }
-          }
-        ]
-      },
-      {
-        m: 11,
-        title: { en: "The Winter War Begins", tr: "Kış Savaşı Başlıyor" },
-        intro: {
-          en: "In the West the armies waited through a cold, wet autumn; in Munich a lone carpenter came within minutes of killing Hitler; and at the end of the month the Soviet Union attacked Finland.",
-          tr: "Batı’da ordular soğuk ve yağışlı bir sonbaharı bekleyerek geçirdi; Münih’te yalnız bir marangoz Hitler’i öldürmeye birkaç dakika kala ıskaladı; ay sonunda da Sovyetler Birliği Finlandiya’ya saldırdı."
-        },
-        events: [
-          {
-            d: "3–4",
-            tags: ["sea", "dip"],
-            h: { en: "The City of Flint affair and America’s “cash and carry”", tr: "City of Flint olayı ve Amerika’nın “parayı öde, malı götür” yasası" },
-            x: {
-              en: "The American freighter City of Flint, seized in the Atlantic on 9 October by the pocket battleship Deutschland and sailed by a German prize crew to Murmansk and then down the Norwegian coast, was freed on 3 November when Norway interned the Germans at Haugesund and returned the ship to her American crew. The affair stoked anger in the United States just as Congress passed the Neutrality Act of 1939, signed by Roosevelt on 4 November: the arms embargo was lifted, and belligerents could buy weapons provided they paid cash and carried them away in their own ships — which, given British sea power, meant in practice Britain and France. In return, American ships were barred from the war zones.",
-              tr: "Cep zırhlısı Deutschland’ın 9 Ekim’de Atlantik’te el koyduğu ve bir Alman ganimet mürettebatının önce Murmansk’a, sonra Norveç kıyıları boyunca güneye götürdüğü Amerikan yük gemisi City of Flint, 3 Kasım’da Norveç’in Haugesund’da Almanları gözaltına alıp gemiyi Amerikalı mürettebatına iade etmesiyle kurtuldu. Olay ABD’deki öfkeyi körükledi; tam o sırada Kongre 1939 Tarafsızlık Yasası’nı kabul etti ve Roosevelt yasayı 4 Kasım’da imzaladı: silah ambargosu kalktı, savaşan devletler bedelini peşin ödeyip kendi gemileriyle taşımak şartıyla silah alabilecekti. İngiliz deniz gücü düşünüldüğünde bu, fiilen İngiltere ve Fransa demekti; buna karşılık Amerikan gemilerinin savaş bölgelerine girmesi yasaklandı."
-            }
-          },
-          {
-            d: "6–17",
-            tags: ["home", "east"],
-            h: { en: "War on the mind: the professors of Kraków and the students of Prague", tr: "Akla karşı savaş: Krakovlu profesörler ve Praglı öğrenciler" },
-            x: {
-              en: "On 6 November the Gestapo summoned the staff of Kraków’s Jagiellonian University to a “lecture” on German policy and arrested some 180 professors and lecturers, who were shipped to Sachsenhausen concentration camp; more than a dozen died before international protests won the release of most of them. In the Protectorate, after demonstrations on 28 October and the death of the wounded medical student Jan Opletal, the SS stormed student hostels on 17 November: nine student leaders were shot without trial, some 1,200 students were sent to Sachsenhausen, and all Czech universities were closed for the rest of the war. In both countries the occupiers’ aim was the same — to behead the nation by destroying its educated class.",
-              tr: "6 Kasım’da Gestapo, Krakov’daki Jagiellonian Üniversitesi’nin öğretim kadrosunu Alman politikası üzerine bir “konferansa” çağırdı ve 180 kadar profesör ve öğretim üyesini tutuklayarak Sachsenhausen toplama kampına gönderdi; uluslararası protestolar çoğunun serbest bırakılmasını sağlayana kadar içlerinden bir düzineyi aşkın kişi öldü. Himaye bölgesinde ise 28 Ekim’deki gösterilerin ve yaralanan tıp öğrencisi Jan Opletal’ın ölümünün ardından SS 17 Kasım’da öğrenci yurtlarını bastı: dokuz öğrenci önderi yargılanmadan kurşuna dizildi, 1.200 kadar öğrenci Sachsenhausen’e yollandı ve bütün Çek üniversiteleri savaş boyunca kapatıldı. İşgalcilerin iki ülkedeki amacı aynıydı: aydın sınıfını yok ederek ulusu başsız bırakmak."
-            }
-          },
-          {
-            d: "8–9",
-            tags: ["dip", "home"],
-            h: { en: "Georg Elser’s bomb misses Hitler by thirteen minutes", tr: "Georg Elser’in bombası Hitler’i on üç dakikayla ıskalıyor" },
-            x: {
-              en: "Working entirely alone, the Swabian carpenter Georg Elser had spent some 30 nights secretly hollowing out a pillar behind the rostrum in Munich’s Bürgerbräukeller, where Hitler spoke every year on the anniversary of the 1923 putsch. On 8 November the bomb went off at 9.20 p.m. exactly as timed — but Hitler, who wanted to return to Berlin by train because fog threatened flying, had cut his speech short and left thirteen minutes earlier; eight people were killed and dozens injured. Elser was caught that evening at the Swiss border and held as a “special prisoner” until he was murdered in Dachau in April 1945. The next day SD agents kidnapped two British intelligence officers at Venlo on the Dutch border, and Nazi propaganda falsely blamed the British secret service for the attack.",
-              tr: "Svabyalı marangoz Georg Elser, tamamen tek başına çalışarak 30 kadar gece boyunca Münih’teki Bürgerbräukeller’de, Hitler’in her yıl 1923 darbesinin yıldönümünde konuştuğu kürsünün arkasındaki sütunu gizlice oymuştu. 8 Kasım’da bomba tam ayarlandığı gibi saat 21.20’de patladı; ama sis yüzünden uçak yerine trenle Berlin’e dönmek isteyen Hitler konuşmasını kısa kesmiş ve on üç dakika önce salondan ayrılmıştı. Patlamada sekiz kişi öldü, onlarca kişi yaralandı. Elser aynı akşam İsviçre sınırında yakalandı ve Nisan 1945’te Dachau’da öldürülene kadar “özel tutuklu” olarak tutuldu. Ertesi gün SD ajanları Hollanda sınırındaki Venlo’da iki İngiliz istihbarat subayını kaçırdı; Nazi propagandası da suikastı yalan yere İngiliz gizli servisine yükledi."
-            }
-          },
-          {
-            d: "18–23",
-            tags: ["sea", "sci"],
-            h: { en: "The magnetic mine — and how Britain disarmed it", tr: "Manyetik mayın ve İngilizlerin onu etkisiz kılışı" },
-            x: {
-              en: "German aircraft and destroyers were sowing a new weapon in British coastal waters: a mine lying on the seabed that was set off by the magnetic field of a steel hull passing overhead. Losses mounted — the Dutch liner Simon Bolivar went down off Harwich on 18 November with more than 80 dead, and the new cruiser Belfast was crippled in the Firth of Forth on the 21st. On the night of 22–23 November a mine dropped by parachute landed on the mudflats at Shoeburyness, where Lieutenant-Commander John Ouvry and a colleague dismantled it by hand. Within weeks British scientists had devised “degaussing”: electric cables wound round ships’ hulls to cancel out their magnetism.",
-              tr: "Alman uçakları ve muhripleri İngiliz kıyı sularına yeni bir silah döşüyordu: deniz dibinde yatan ve üzerinden geçen çelik bir teknenin manyetik alanıyla patlayan bir mayın. Kayıplar hızla arttı: Hollanda yolcu gemisi Simon Bolivar 18 Kasım’da Harwich açıklarında batarak 80’i aşkın kişiye mezar oldu, yeni kruvazör Belfast da 21 Kasım’da Firth of Forth’ta ağır hasar gördü. 22’yi 23 Kasım’a bağlayan gece paraşütle atılan bir mayın Shoeburyness’teki çamurlu kıyıya düştü; Binbaşı John Ouvry ve bir arkadaşı onu elleriyle söktü. Birkaç hafta içinde İngiliz bilim insanları “degaussing” (manyetiksizleştirme) yöntemini geliştirdi: gemilerin gövdesine sarılan elektrik kablolarıyla teknenin manyetizmasını nötrlemek."
-            }
-          },
-          {
-            d: "23",
-            tags: ["sea"],
-            h: { en: "The last fight of the Rawalpindi", tr: "Rawalpindi’nin son savaşı" },
-            x: {
-              en: "Patrolling between Iceland and the Faroes, the armed merchant cruiser Rawalpindi — a converted P&O liner carrying a handful of old 6-inch guns — ran into the German battleships Scharnhorst and Gneisenau. Captain Edward Kennedy refused to surrender and fought until his ship was a blazing wreck; 238 men died, and only a few dozen survivors were picked up by the two sides. The German ships slipped back home, but in Britain the Rawalpindi became a byword for courage against hopeless odds.",
-              tr: "İzlanda ile Faroe Adaları arasında devriye gezen silahlı yardımcı kruvazör Rawalpindi —birkaç eski 6 pusluk topla donatılmış bir P&O yolcu gemisi— Alman zırhlıları Scharnhorst ve Gneisenau ile karşılaştı. Kaptan Edward Kennedy teslim olmayı reddetti ve gemisi alevler içinde bir enkaza dönene kadar savaştı; 238 kişi öldü, sağ kalan birkaç düzine denizciyi iki taraf sudan topladı. Alman gemileri sessizce yurda döndü; ama Rawalpindi İngiltere’de umutsuz koşullarda gösterilen cesaretin simgesi oldu."
-            }
-          },
-          {
-            d: "23",
-            tags: ["hol"],
-            h: { en: "The armband decree: Jews marked in the General Government", tr: "Kolluk kararnamesi: Genel Valilik’te Yahudiler damgalanıyor" },
-            x: {
-              en: "Hans Frank decreed that from 1 December every Jew over the age of ten in the General Government must wear a white armband bearing a blue Star of David; in parts of the annexed Warthegau, local officials were already forcing Jews to wear yellow badges. Jews were conscripted for forced labour, their businesses were seized, their bank accounts blocked and their movements restricted, and on 28 November Frank ordered a Jewish council (Judenrat) to be set up in every community to carry out German orders. In the first weeks of occupation, violence against Jews — beatings, the public cutting of religious men’s beards, the burning of synagogues — had become part of daily life.",
-              tr: "Hans Frank, 1 Aralık’tan itibaren Genel Valilik’teki on yaşından büyük her Yahudinin üzerinde mavi Davut yıldızı bulunan beyaz bir kolluk takmasını emretti; ilhak edilen Warthegau’nun bazı yerlerinde yerel yöneticiler Yahudileri şimdiden sarı işaretler taşımaya zorluyordu. Yahudiler zorla çalıştırılıyor, işyerlerine el konuluyor, banka hesapları bloke ediliyor ve hareketleri kısıtlanıyordu; 28 Kasım’da Frank, Alman emirlerini uygulamak üzere her toplulukta bir Yahudi konseyi (Judenrat) kurulmasını emretti. İşgalin ilk haftalarında Yahudilere yönelik şiddet —dayak, dindar erkeklerin sakallarının herkesin önünde kesilmesi, sinagogların yakılması— gündelik hayatın parçası olmuştu."
-            }
-          },
-          {
-            d: "26",
-            tags: ["east", "dip"],
-            h: { en: "The shots at Mainila", tr: "Mainila’daki atışlar" },
-            x: {
-              en: "Moscow announced that Finnish artillery had shelled the Soviet border village of Mainila on the Karelian Isthmus, killing four Red Army soldiers and wounding nine. Finnish border guards had in fact seen and heard the shells land on the Soviet side of the line, and Finland — whose own guns had been pulled back out of range — proposed a joint investigation; historians today agree that the incident was staged by the Soviet side. Moscow renounced its 1932 non-aggression treaty with Finland on 28 November and broke off diplomatic relations the following day.",
-              tr: "Moskova, Fin topçusunun Karelya Kıstağı’ndaki Sovyet sınır köyü Mainila’yı bombaladığını, dört Kızıl Ordu askerinin öldüğünü, dokuzunun yaralandığını duyurdu. Oysa Fin sınır muhafızları mermilerin sınırın Sovyet tarafına düştüğünü görmüş ve duymuştu; kendi toplarını menzil dışına çekmiş olan Finlandiya ortak bir soruşturma önerdi. Bugün tarihçiler olayın bizzat Sovyet tarafınca tezgâhlandığında birleşiyor. Moskova 28 Kasım’da Finlandiya ile 1932’de imzaladığı saldırmazlık paktını feshetti, ertesi gün de diplomatik ilişkileri kesti."
-            }
-          },
-          {
-            d: "30",
-            tags: ["east", "air"],
-            h: { en: "The Winter War begins", tr: "Kış Savaşı başlıyor" },
-            x: {
-              en: "Without a declaration of war, the Red Army attacked all along the Finnish border with some 450,000 men and more than 2,000 tanks, while Soviet bombers struck Helsinki and killed about 90 civilians. Finland, a nation of 3.7 million, mobilised about 300,000 men but had only a few dozen obsolete tanks and around 100 combat aircraft; its hopes rested on the fortified “Mannerheim Line” across the Karelian Isthmus and on soldiers at home in forest and snow. On 1 December Moscow installed a puppet “Finnish Democratic Republic” under the Comintern veteran Otto Kuusinen at Terijoki, the first town it had taken — which only united the Finns behind their own government. When Molotov claimed that Soviet aircraft were dropping bread, the Finns named the cluster bombs “Molotov’s bread baskets” and the petrol bombs they hurled at tanks “Molotov cocktails”.",
-              tr: "Savaş ilan etmeden, Kızıl Ordu 450.000 kadar asker ve 2.000’i aşkın tankla Fin sınırının tamamı boyunca saldırıya geçti; Sovyet bombardıman uçakları da Helsinki’yi vurarak 90 kadar sivili öldürdü. 3,7 milyon nüfuslu Finlandiya 300.000 kadar asker seferber etti, ama elinde yalnızca birkaç düzine eski tank ve 100 dolayında savaş uçağı vardı; umudu, Karelya Kıstağı’nı boydan boya kesen tahkimatlı “Mannerheim Hattı”na ve ormanı, karı evi bilen askerlerine bağlıydı. 1 Aralık’ta Moskova, ilk ele geçirdiği kasaba olan Terijoki’de Komintern’in kıdemli isimlerinden Otto Kuusinen başkanlığında kukla bir “Finlandiya Demokratik Cumhuriyeti” kurdu; bu adım Finleri kendi hükümetlerinin arkasında daha da kenetledi. Molotov Sovyet uçaklarının ekmek attığını ileri sürünce Finler misket bombalarına “Molotov’un ekmek sepetleri”, tanklara fırlattıkları benzin şişelerine de “Molotof kokteyli” adını taktı."
-            }
-          }
-        ]
-      },
-      {
-        m: 12,
-        title: { en: "Fire and Ice", tr: "Ateş ve Buz" },
-        intro: {
-          en: "In Finland’s forests the invaders were cut to pieces, and off the River Plate the Royal Navy cornered a German raider. The year ended with Poland under a double occupation — and with a catastrophe in eastern Anatolia.",
-          tr: "Finlandiya ormanlarında işgalciler lime lime edildi, La Plata açıklarında da Kraliyet Donanması bir Alman korsan gemisini köşeye sıkıştırdı. Yıl kapanırken Polonya çifte işgal altında inliyor, Doğu Anadolu ise büyük bir felaketle sarsılıyordu."
-        },
-        events: [
-          {
-            d: "1–17",
-            tags: ["hol", "east"],
-            h: { en: "Mass deportations from the Warthegau", tr: "Warthegau’dan toplu sürgünler" },
-            x: {
-              en: "In the first organised mass deportation from the annexed territories, between 1 and 17 December the SS forced some 88,000 Poles and Jews from the Warthegau into unheated freight trains and dumped them in the General Government, often in bitter cold and with only what they could carry. Their homes, farms and businesses were handed to ethnic German settlers brought in from the Baltic states and from Soviet-occupied eastern Poland under Hitler’s agreements with Stalin. Hans Frank’s administration, unprepared and unwilling, protested at the flood of destitute people — but more transports followed through the winter.",
-              tr: "İlhak edilen topraklardan yapılan ilk örgütlü toplu sürgünde, 1–17 Aralık arasında SS, Warthegau’daki 88.000 kadar Polonyalı ve Yahudiyi ısıtılmayan yük vagonlarına doldurup Genel Valilik’e boşalttı; insanlar çoğu zaman dondurucu soğukta ve yalnızca taşıyabildikleriyle yola çıkarılıyordu. Evleri, çiftlikleri ve işyerleri, Hitler’in Stalin’le yaptığı anlaşmalar uyarınca Baltık ülkelerinden ve Sovyet işgalindeki doğu Polonya’dan getirilen Alman soylu yerleşimcilere verildi. Hazırlıksız ve isteksiz Hans Frank yönetimi bu yoksul insan seline itiraz etti; ama kış boyunca yeni trenler gelmeye devam etti."
-            }
-          },
-          {
-            d: "7–31",
-            tags: ["east"],
-            h: { en: "Suomussalmi: an army lost in the snow", tr: "Suomussalmi: Karda kaybolan bir ordu" },
-            x: {
-              en: "The Soviet 163rd Division pushed into Finland’s narrow “waist” from the east, aiming for Oulu on the Gulf of Bothnia to cut the country in two, and took the village of Suomussalmi on 7 December. Finnish ski troops under Colonel Hjalmar Siilasvuo, at first heavily outnumbered, burned the village, cut the roads behind the invaders and harassed them day and night as temperatures fell below −30 °C. At the end of December the Finns attacked and the 163rd Division broke; its survivors fled across the frozen lakes, leaving behind thousands of dead, their guns and their vehicles. A second Soviet division, the 44th, was already stuck on the Raate road to the east — it would be next.",
-              tr: "Sovyet 163. Tümeni, Finlandiya’yı ikiye bölmek için ülkenin dar “bel” kısmına doğudan girerek Botni Körfezi’ndeki Oulu’ya yöneldi ve 7 Aralık’ta Suomussalmi köyünü aldı. Albay Hjalmar Siilasvuo komutasındaki, başlangıçta sayıca çok geride olan Fin kayaklı birlikleri köyü yakıp işgalcilerin arkasındaki yolları kesti ve sıcaklık −30 °C’nin altına düşerken onları gece gündüz hırpaladı. Aralık sonunda Finler saldırıya geçti ve 163. Tümen dağıldı; sağ kalanlar donmuş göllerin üzerinden kaçarken arkalarında binlerce ölü, top ve araç bıraktı. İkinci bir Sovyet tümeni, 44. Tümen, doğudaki Raate yolunda saplanıp kalmıştı: sıra ona gelecekti."
-            }
-          },
-          {
-            d: "9",
-            tags: ["west"],
-            h: { en: "The BEF in the line — and its first soldier killed", tr: "İngiliz Seferi Kuvveti cephede: İlk kayıp" },
-            x: {
-              en: "Since September the British Expeditionary Force had been crossing to France — some 158,000 men by mid-October — and it now held a sector of the Franco-Belgian border, where it spent a freezing winter digging anti-tank ditches and pillboxes. To give the troops a taste of action, British brigades took turns in the “Saar Force” in front of the Maginot Line, and there on 9 December Corporal Thomas Priday of the King’s Shropshire Light Infantry was killed on patrol — the first British soldier to die in action in the war. The quiet of this “Phoney War”, which the French called the drôle de guerre and the Germans the Sitzkrieg, lulled many into thinking that the real fighting might never come.",
-              tr: "Eylül’den beri Fransa’ya geçmekte olan İngiliz Seferi Kuvveti (BEF) Ekim ortasında 158.000 kişiye ulaşmıştı; artık Fransa-Belçika sınırında bir kesimi tutuyor, dondurucu kışı tanksavar hendekleri ve beton sığınaklar kazarak geçiriyordu. Askerler savaşın tadını alsın diye İngiliz tugayları sırayla Maginot Hattı’nın önündeki “Saar Kuvveti”nde görev yaptı; 9 Aralık’ta orada, King’s Shropshire Hafif Piyade Alayı’ndan Onbaşı Thomas Priday devriyede öldürüldü: savaşta çatışmada ölen ilk İngiliz askeriydi. Fransızların drôle de guerre (garip savaş), Almanların Sitzkrieg (oturan savaş) dediği bu “Sahte Savaş”ın sessizliği pek çok kişiye gerçek çatışmanın hiç gelmeyebileceğini düşündürdü."
-            }
-          },
-          {
-            d: "12–23",
-            tags: ["east"],
-            h: { en: "Motti: how the Finns fought", tr: "Motti: Finlerin savaş yöntemi" },
-            x: {
-              en: "Road-bound Soviet columns, stretched for kilometres along forest tracks, were cut into isolated pockets by Finnish ski patrols; the Finns called each pocket a motti — the word for a stack of cut firewood left to be dealt with later — and then froze, starved and destroyed them one by one. At Tolvajärvi on 12 December, a counter-attack led by Colonel Paavo Talvela and Lieutenant-Colonel Aaro Pajari routed a Soviet division: the first major Finnish victory. On the Karelian Isthmus, Soviet frontal assaults on the Mannerheim Line near Summa broke down with heavy losses in tanks and men, and a Finnish counter-offensive on 23 December failed in turn; the front froze into a deadly stalemate.",
-              tr: "Orman yolları boyunca kilometrelerce uzanan ve yoldan çıkamayan Sovyet kolları, Fin kayak devriyeleri tarafından birbirinden kopuk ceplere bölündü; Finler her cebe motti dediler (sonradan kesilmek üzere istiflenen odun yığınının adı) ve bu cepleri birer birer dondurup aç bırakarak yok ettiler. 12 Aralık’ta Tolvajärvi’de Albay Paavo Talvela ile Yarbay Aaro Pajari’nin yönettiği karşı taarruz bir Sovyet tümenini bozguna uğrattı: ilk büyük Fin zaferiydi bu. Karelya Kıstağı’nda ise Sovyetlerin Summa yakınlarında Mannerheim Hattı’na yaptığı cephe saldırıları tank ve insan bakımından ağır kayıplarla çöktü; 23 Aralık’taki Fin karşı taarruzu da sonuçsuz kaldı ve cephe ölümcül bir kilitlenmeye dondu."
-            }
-          },
-          {
-            d: "13–17",
-            tags: ["sea"],
-            h: { en: "The Battle of the River Plate and the end of the Graf Spee", tr: "La Plata Muharebesi ve Graf Spee’nin sonu" },
-            x: {
-              en: "For three months the pocket battleship Admiral Graf Spee had roamed the South Atlantic and the Indian Ocean, sinking nine merchant ships without killing a single crewman. On 13 December Commodore Henry Harwood’s three cruisers — the heavy Exeter and the light Ajax and Achilles — caught her off the River Plate; the Exeter was battered out of the fight, but the Graf Spee, hit some 20 times, took refuge in neutral Montevideo, and the battle cost 72 British and 36 German lives. Tricked into believing that a far stronger British force was waiting outside, Captain Hans Langsdorff scuttled his ship in the estuary on 17 December before crowds lining the shore, and three days later shot himself in Buenos Aires.",
-              tr: "Cep zırhlısı Admiral Graf Spee üç aydır Güney Atlantik’te ve Hint Okyanusu’nda dolaşıyor, tek bir denizcinin bile ölmediği baskınlarla dokuz ticaret gemisi batırmıştı. 13 Aralık’ta Komodor Henry Harwood’un üç kruvazörü —ağır kruvazör Exeter ile hafif kruvazörler Ajax ve Achilles— onu La Plata ağzı açıklarında yakaladı; Exeter ağır yara alıp muharebe dışı kaldı, ama 20 kadar isabet alan Graf Spee de tarafsız Montevideo limanına sığındı. Çatışma 72 İngiliz ve 36 Alman denizcinin canına mal oldu. Dışarıda çok daha güçlü bir İngiliz filosunun beklediğine inandırılan Kaptan Hans Langsdorff, 17 Aralık’ta kıyıya dizilen kalabalıkların gözü önünde gemisini halicin ortasında batırdı ve üç gün sonra Buenos Aires’te kendini vurdu."
-            }
-          },
-          {
-            d: "14",
-            tags: ["dip"],
-            h: { en: "The League of Nations expels the Soviet Union", tr: "Milletler Cemiyeti Sovyetler Birliği’ni ihraç ediyor" },
-            x: {
-              en: "Finland appealed to the League of Nations, and on 14 December the Assembly condemned the Soviet attack while the Council voted to expel the USSR — the only member ever expelled, and the League’s last significant act. Moscow shrugged it off, insisting that it was not at war with Finland at all but was helping the “Finnish Democratic Republic”. In Britain and France, where sympathy for “brave little Finland” ran high, plans to send help began to take shape — with one eye on the Swedish iron ore that fed German industry.",
-              tr: "Finlandiya Milletler Cemiyeti’ne başvurdu; 14 Aralık’ta Genel Kurul Sovyet saldırısını kınarken Konsey de SSCB’nin ihracına karar verdi. Sovyetler Birliği Cemiyet’ten ihraç edilen tek üye oldu; bu karar Cemiyet’in kayda değer son icraatıydı. Moskova kararı umursamadı; Finlandiya ile savaşmadığını, yalnızca “Finlandiya Demokratik Cumhuriyeti”ne yardım ettiğini iddia ediyordu. “Cesur küçük Finlandiya”ya sempatinin çok yüksek olduğu İngiltere ve Fransa’da ise yardım gönderme planları şekillenmeye başladı; bir gözleri de Alman sanayisini besleyen İsveç demir cevherindeydi."
-            }
-          },
-          {
-            d: "18",
-            tags: ["air", "sci"],
-            h: { en: "The Battle of the Heligoland Bight: daylight bombing fails", tr: "Helgoland Körfezi Hava Muharebesi: Gündüz bombardımanı iflas ediyor" },
-            x: {
-              en: "Twenty-four Wellington bombers set out in clear winter weather to attack German warships near Wilhelmshaven, trusting that tight formations and gun turrets would protect them without a fighter escort. Detected by an experimental German Freya radar, they were intercepted by Messerschmitt fighters; of the 22 that reached the target area, 12 were shot down and several more crashed or were written off on their return. Bomber Command drew a fateful conclusion: its bombers would henceforth fly mainly by night — which, with the navigation aids of the day, made it almost impossible to hit specific targets.",
-              tr: "Yirmi dört Wellington bombardıman uçağı, sıkı düzenin ve taret silahlarının onları avcı refakati olmadan da koruyacağına güvenerek, açık bir kış gününde Wilhelmshaven yakınlarındaki Alman savaş gemilerine saldırmak üzere havalandı. Deneme aşamasındaki bir Alman Freya radarının tespit ettiği uçaklar Messerschmitt avcılarının saldırısına uğradı; hedef bölgesine ulaşan 22 uçaktan 12’si düşürüldü, birkaçı da dönüşte düştü ya da hurdaya çıktı. Bombardıman Komutanlığı kaderini belirleyecek bir sonuç çıkardı: uçakları bundan sonra ağırlıkla geceleri uçacaktı; bu da dönemin seyir araçlarıyla belirli hedefleri vurmayı neredeyse imkânsız kılıyordu."
-            }
-          },
-          {
-            d: "27",
-            tags: ["tr", "home"],
-            h: { en: "The Erzincan earthquake", tr: "Erzincan depremi" },
-            x: {
-              en: "Shortly before 2 a.m. on a freezing winter night, an earthquake of magnitude 7.8 struck eastern Anatolia, levelling the city of Erzincan and hundreds of villages along the North Anatolian Fault. Nearly 33,000 people died — one of the deadliest earthquakes in the history of the Republic — and tens of thousands were left homeless in temperatures far below zero, with snow blocking roads and railways. President İsmet İnönü travelled to the stricken region, and aid arrived from across the country and from abroad; for a Türkiye already straining to arm itself, the disaster was a heavy additional burden.",
-              tr: "Dondurucu bir kış gecesinde, saat 2’ye doğru, 7,8 büyüklüğündeki bir deprem Doğu Anadolu’yu sarstı; Kuzey Anadolu Fayı boyunca Erzincan şehrini ve yüzlerce köyü yerle bir etti. 33.000’e yakın insan öldü; Cumhuriyet tarihinin en ölümcül depremlerinden biriydi bu. On binlerce kişi, yolları ve demiryollarını kapatan karın ortasında, sıfırın çok altındaki soğukta evsiz kaldı. Cumhurbaşkanı İsmet İnönü felaket bölgesine gitti; yardımlar yurdun dört bir yanından ve yurt dışından geldi. Silahlanmak için zaten zorlanan Türkiye için felaket ağır bir ek yük oldu."
-            }
-          }
-        ]
-      }
-    ]
+    months: M
   });
 })();

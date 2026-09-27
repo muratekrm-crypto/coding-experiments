@@ -1,75 +1,86 @@
-/* WW2 Chronicle — data volume 1943 (months 1–12). */
-(function (root) {
-  "use strict";
-  var W = root.WW2 = root.WW2 || {};
+(function () {
+  var W = window.WW2 = window.WW2 || {};
   W.years = W.years || [];
   W.years.push({
     y: 1943,
-    title: { en: "The Tide Turns", tr: "Savaşın Yönü Dönüyor" },
+    title: { en: "The Tide Turns", tr: "Dönüm Noktası" },
     intro: {
-      en: "In 1943 the initiative passed for good to the Allies. Stalingrad and Kursk broke the German army’s offensive power in the East, the U-boats were beaten in the Atlantic and Italy was knocked out of the war — while the killing centres in occupied Poland worked on, and Jews rose in armed revolt in Warsaw, Treblinka and Sobibor. Neutral Türkiye, courted by Churchill at Adana and Cairo, held on to its hard-won balance.",
-      tr: "1943’te inisiyatif kalıcı olarak Müttefiklere geçti. Stalingrad ve Kursk Alman ordusunun Doğu’daki taarruz gücünü kırdı, Atlantik’te denizaltılar yenildi, İtalya savaş dışı kaldı; ama işgal altındaki Polonya’da ölüm kampları çalışmayı sürdürdü, Varşova’da, Treblinka’da ve Sobibor’da Yahudiler silaha sarılıp ayaklandı. Churchill’in Adana’da ve Kahire’de ısrarla kur yaptığı tarafsız Türkiye ise güçlükle kurduğu dengeyi korudu."
+      en: "In 1943 the war turned against the Axis on every front. Germany lost an army at Stalingrad and its last great offensive in the east at Kursk; the Allies cleared North Africa, won the Battle of the Atlantic and knocked Italy out of the war. Yet the killing did not slow. The death camps of occupied Poland did their work, Bengal starved, and the bombing of cities reached a new scale in the firestorm of Hamburg, while Türkiye, courted by both camps, held to its neutrality with growing difficulty.",
+      tr: "1943’te savaş her cephede Mihver’in aleyhine döndü. Almanya Stalingrad’da bir orduyu, Kursk’ta da doğudaki son büyük taarruzunu kaybetti; Müttefikler Kuzey Afrika’yı temizledi, Atlas Okyanusu’ndaki savaşı kazandı ve İtalya’yı savaş dışı bıraktı. Yine de ölüm yavaşlamadı. İşgal altındaki Polonya’da ölüm kampları işlemeyi sürdürdü, Bengal açlıktan kırıldı ve şehirlerin bombalanması Hamburg’daki ateş fırtınasıyla yeni bir boyuta ulaştı; iki bloğun da kazanmaya çalıştığı Türkiye ise tarafsızlığını giderek artan güçlüklerle korudu."
     },
     months: [
       {
         m: 1,
-        title: { en: "Unconditional Surrender", tr: "Kayıtsız Şartsız Teslimiyet" },
+        title: { en: "Unconditional Surrender", tr: "Kayıtsız Şartsız Teslim" },
         intro: {
-          en: "While the Sixth Army died in the ruins of Stalingrad, Roosevelt and Churchill met at Casablanca to fix the terms of victory, and Churchill flew on to Adana to court İnönü.",
-          tr: "6. Ordu Stalingrad’ın yıkıntıları arasında can çekişirken Roosevelt ile Churchill zaferin şartlarını belirlemek üzere Kazablanka’da buluştu; Churchill oradan İnönü’nün gönlünü kazanmak için Adana’ya uçtu."
+          en: "January 1943 was the month the Allies began to plan for victory rather than survival. At Casablanca, Roosevelt and Churchill set the goal of the Axis powers’ unconditional surrender, while the Red Army broke the land blockade of Leningrad and forced Paulus to surrender at Stalingrad. Churchill then flew on to Adana to court Türkiye’s President İnönü.",
+          tr: "Ocak 1943, Müttefiklerin artık hayatta kalmayı değil zaferi planlamaya başladığı aydı. Kazablanka’da Roosevelt ile Churchill, Mihver devletlerinin kayıtsız şartsız teslimini hedef olarak koydu; Kızıl Ordu ise Leningrad’ın kara ablukasını yardı ve Stalingrad’da Paulus’u teslim olmaya zorladı. Churchill ardından Cumhurbaşkanı İnönü’yü Müttefik safına çekmek umuduyla Adana’ya uçtu."
+        },
+        why: {
+          en: "The Casablanca formula ruled out any negotiated peace with Hitler and shaped the rest of the war, for better and for worse. The end at Stalingrad destroyed the myth of German invincibility, and the Adana talks showed how much both camps now valued Türkiye’s position between them.",
+          tr: "Kazablanka formülü Hitler’le pazarlığa dayalı bir barışı tümden dışladı ve savaşın geri kalanını, iyisiyle kötüsüyle, biçimlendirdi. Stalingrad’daki son, Alman yenilmezliği efsanesini yıktı; Adana görüşmeleri ise iki bloğun da Türkiye’nin aradaki konumuna artık ne kadar değer verdiğini gösterdi."
         },
         events: [
           {
-            d: "12–18",
-            h: { en: "Operation Iskra breaks the Leningrad blockade", tr: "Iskra Harekâtı Leningrad ablukasını deliyor" },
+            d: "2–22",
+            h: { en: "Victory in the swamps of Papua", tr: "Papua bataklıklarında zafer" },
             x: {
-              en: "On 12 January the Leningrad and Volkhov Fronts attacked from both sides of the German-held bottleneck south of Lake Ladoga, and on 18 January their troops met near the Workers’ Settlements; Shlisselburg was retaken the same day. The land corridor was only 8–11 km wide and lay under German guns, yet a railway was laid across it in about two and a half weeks, and on 7 February the first train reached the starving city. The siege itself would last another year.",
-              tr: "12 Ocak günü Leningrad ve Volhov cepheleri, Ladoga Gölü’nün güneyinde Almanların tuttuğu dar boğaza iki yandan yüklendi; 18 Ocak günü iki cephenin askerleri İşçi Yerleşimleri yakınında birleşti, Şlisselburg da aynı gün geri alındı. Açılan kara koridoru yalnızca 8–11 km genişliğindeydi ve Alman toplarının menzilindeydi; yine de üzerine iki buçuk haftada bir demiryolu döşendi ve 7 Şubat günü ilk tren aç kalan şehre ulaştı. Kuşatmanın kendisi ise bir yıl daha sürecekti."
+              en: "Australian and American troops took Buna on 2 January and Sanananda on 22 January, ending Japan’s campaign in Papua. The fighting in jungle and swamp was among the most wretched of the war, and malaria and dysentery felled more men than bullets did. Together with Guadalcanal, the victory showed that the Japanese army could be beaten on land, and it opened General MacArthur’s long road back towards the Philippines.",
+              tr: "Avustralya ve ABD birlikleri 2 Ocak’ta Buna’yı, 22 Ocak’ta Sanananda’yı alarak Japonya’nın Papua harekâtına son verdi. Orman ve bataklıkta süren çarpışmalar savaşın en sefil muharebeleri arasındaydı; sıtma ve dizanteri kurşundan daha çok askeri saf dışı bıraktı. Guadalcanal’la birlikte bu zafer, Japon ordusunun karada da yenilebileceğini gösterdi ve General MacArthur’un Filipinler’e uzanan uzun dönüş yolunu açtı."
+            },
+            tags: ["pac"]
+          },
+          {
+            d: "11",
+            h: { en: "The West gives up its privileges in China", tr: "Batı, Çin’deki ayrıcalıklarından vazgeçiyor" },
+            x: {
+              en: "On 11 January the United States and Britain signed treaties with Chiang Kai-shek’s government giving up extraterritoriality, the century-old right of their citizens in China to be tried only by their own courts. The gesture honoured an ally that had been fighting Japan since 1937, for four years almost alone. Two days earlier, Wang Jingwei’s Japanese-backed regime in Nanjing had declared war on the Allies, so two rival Chinese governments now stood on opposite sides.",
+              tr: "11 Ocak’ta ABD ve İngiltere, Çan Kay-şek hükümetiyle imzaladıkları antlaşmalarla yüzyıllık bir ayrıcalıktan, yani vatandaşlarının Çin’de yalnızca kendi mahkemelerinde yargılanma hakkından vazgeçti. Bu jest, 1937’den beri Japonya’ya karşı savaşan ve dört yıl boyunca neredeyse yalnız kalan bir müttefike duyulan saygının ifadesiydi. İki gün önce Japonya’nın desteklediği Nankin’deki Wang Jingwei rejimi Müttefiklere savaş ilan etmişti; artık iki rakip Çin hükümeti karşı saflarda duruyordu."
+            },
+            tags: ["asia", "dip"]
+          },
+          {
+            d: "12–18",
+            h: { en: "Operation Iskra breaks the Leningrad blockade", tr: "İskra Harekâtı Leningrad ablukasını yarıyor" },
+            x: {
+              en: "On 12 January the Leningrad and Volkhov Fronts attacked from opposite sides of the narrow German-held corridor south of Lake Ladoga. On 18 January their troops met near Workers’ Settlement No. 1, opening a strip of land about 8–11 km wide. A railway was laid across it within weeks, and the first train reached the city on 7 February under German artillery fire. The siege was not over, but Leningrad was no longer completely cut off.",
+              tr: "12 Ocak’ta Leningrad ve Volhov cepheleri, Ladoga Gölü’nün güneyindeki dar Alman koridoruna iki yandan saldırdı. 18 Ocak’ta iki cephenin askerleri 1 Numaralı İşçi Yerleşimi yakınında birleşti ve 8–11 km genişliğinde bir kara şeridi açıldı. Birkaç hafta içinde bu şeritten bir demiryolu döşendi; ilk tren 7 Şubat’ta, Alman topçusunun ateşi altında şehre ulaştı. Kuşatma henüz bitmemişti ama Leningrad artık dünyadan tamamen kopuk değildi."
             },
             tags: ["east"]
           },
           {
             d: "14–24",
-            h: { en: "Casablanca: the Allies demand unconditional surrender", tr: "Kazablanka: Müttefikler kayıtsız şartsız teslimiyet istiyor" },
+            h: { en: "Casablanca and “unconditional surrender”", tr: "Kazablanka ve “kayıtsız şartsız teslim”" },
             x: {
-              en: "Roosevelt and Churchill conferred for ten days at the Anfa hotel outside Casablanca; Stalin, directing the battle on the Volga, declined to come. They agreed to invade Sicily once Tunisia was cleared, to launch a combined Anglo-American bomber offensive against Germany and to give first priority to defeating the U-boats, which meant postponing the cross-Channel invasion to 1944. At the closing press conference on 24 January Roosevelt announced that the war would end only with the “unconditional surrender” of Germany, Italy and Japan — a formula meant to reassure Stalin that there would be no separate peace.",
-              tr: "Roosevelt ile Churchill, Kazablanka dışındaki Anfa otelinde on gün boyunca görüştü; Volga’daki muharebeyi yöneten Stalin ise davete gelmedi. Tunus temizlenir temizlenmez Sicilya’ya çıkılması, Almanya’ya karşı ortak bir İngiliz-Amerikan bombardıman taarruzu başlatılması ve denizaltı tehdidinin her şeyden önce bertaraf edilmesi kararlaştırıldı; bu da Manş’ı aşan çıkarmanın 1944’e ertelenmesi demekti. 24 Ocak günkü kapanış basın toplantısında Roosevelt, savaşın ancak Almanya, İtalya ve Japonya’nın “kayıtsız şartsız teslimiyeti” ile biteceğini açıkladı; bu formül, ayrı bir barış yapılmayacağı konusunda Stalin’e verilmiş bir güvenceydi."
+              en: "Roosevelt and Churchill met with their military chiefs at Anfa, outside Casablanca, from 14 to 24 January. They agreed to invade Sicily next, to give first priority to defeating the U-boats, and to launch a combined bomber offensive against Germany; the landing in France was put off until 1944. At the closing press conference Roosevelt announced that the Allies would accept nothing less than the “unconditional surrender” of Germany, Italy and Japan. Stalin, fully occupied at Stalingrad, had declined to come.",
+              tr: "Roosevelt ile Churchill, 14–24 Ocak arasında Kazablanka yakınlarındaki Anfa’da kurmaylarıyla buluştu. Sıradaki hedefin Sicilya olmasına, Alman denizaltılarının (U-botlarının) yenilmesine öncelik verilmesine ve Almanya’ya karşı ortak bir bombardıman taarruzu başlatılmasına karar verdiler; Fransa’ya çıkarma 1944’e ertelendi. Kapanış basın toplantısında Roosevelt, Müttefiklerin Almanya, İtalya ve Japonya’nın “kayıtsız şartsız teslim”inden azını kabul etmeyeceğini açıkladı. Stalingrad’la meşgul olan Stalin ise davete uymamıştı."
             },
             tags: ["dip"]
           },
           {
-            d: "18–21",
-            h: { en: "Warsaw ghetto: the first armed resistance", tr: "Varşova Gettosu: ilk silahlı direniş" },
+            d: "18",
+            h: { en: "The Warsaw ghetto fights back for the first time", tr: "Varşova gettosu ilk kez karşılık veriyor" },
             x: {
-              en: "When SS and police units re-entered the Warsaw ghetto on 18 January to seize more people for Treblinka, fighters of the Jewish Combat Organization (ŻOB) under Mordechai Anielewicz opened fire on them for the first time, and many residents simply refused to report or hid. The Germans took several thousand people before breaking off the round-up after four days. The ghetto read the retreat as proof that resistance was possible and spent the next three months digging bunkers and gathering weapons.",
-              tr: "SS ve polis birlikleri 18 Ocak günü Treblinka’ya gönderilecek yeni insanları toplamak için Varşova Gettosu’na yeniden girdiğinde, Mordechai Anielewicz komutasındaki Yahudi Savaş Örgütü’nün (ŻOB) militanları ilk kez onlara ateş açtı; getto sakinlerinin çoğu da toplanma yerlerine gitmeyip saklandı. Almanlar birkaç bin kişiyi yakaladıktan sonra dördüncü gün baskına son verdi. Getto bu geri çekilişi direnişin mümkün olduğunun kanıtı saydı ve sonraki üç ayı sığınaklar kazarak, silah toplayarak geçirdi."
+              en: "When German police entered the Warsaw ghetto on 18 January to seize more Jews for deportation to the Treblinka death camp, fighters of the Jewish Combat Organisation (ŻOB), led by Mordechai Anielewicz, opened fire on them. Most of the ghetto’s remaining inhabitants refused to report and went into hiding. After four days the Germans broke off the round-up, having taken some 5,000–6,500 people. It was the first armed Jewish resistance in the ghetto, and it prepared the ground for the uprising in April.",
+              tr: "Alman polisi 18 Ocak’ta Treblinka ölüm kampına gönderilecek yeni insanları toplamak için Varşova gettosuna girdiğinde, Mordechai Anielewicz önderliğindeki Yahudi Savaş Örgütü (ŻOB) savaşçıları ateş açtı. Gettoda kalanların çoğu toplanma yerlerine gitmeyip saklandı. Dört gün sonra Almanlar, 5.000–6.500 kadar kişiyi götürdükten sonra baskını durdurdu. Bu, gettodaki ilk silahlı Yahudi direnişiydi ve nisandaki ayaklanmanın zeminini hazırladı."
             },
             tags: ["hol"]
           },
           {
-            d: "22",
-            h: { en: "Papua: Sanananda falls, the Buna–Gona campaign ends", tr: "Papua: Sanananda düşüyor, Buna-Gona harekâtı sona eriyor" },
+            d: "27",
+            h: { en: "Capital Tax defaulters sent to Aşkale", tr: "Varlık Vergisi borçluları Aşkale’ye gönderiliyor" },
             x: {
-              en: "The capture of Sanananda on 22 January, three weeks after Buna, ended Japan’s foothold on the north coast of Papua and with it the threat to Port Moresby. Australian and American troops had fought since November in swamp and jungle against defenders dug into log bunkers, and malaria, dysentery and scrub typhus felled more men than bullets did. It was the Allies’ first substantial land victory over the Japanese army in the Pacific war.",
-              tr: "Buna’dan üç hafta sonra, 22 Ocak günü Sanananda’nın alınması Japonların Papua’nın kuzey kıyısındaki varlığına ve dolayısıyla Port Moresby üzerindeki tehdide son verdi. Avustralyalı ve Amerikalı askerler kasımdan beri bataklık ve cengel içinde, kütük sığınaklara gömülmüş savunmacılara karşı çarpışmış; sıtma, dizanteri ve çalı tifüsü kurşundan daha çok asker yere sermişti. Bu, Müttefiklerin Pasifik savaşında Japon ordusuna karşı kara üzerindeki ilk büyük zaferiydi."
+              en: "On 27 January the first convoy of 32 men left Istanbul for a labour camp at Aşkale, near Erzurum, all of them non-Muslims who could not pay the Varlık Vergisi (Capital Tax) of November 1942. This one-off wealth tax was set by local commissions with no right of appeal, and Greeks, Armenians and Jews were often charged five to ten times as much as Muslim Turks of similar means. More than a thousand defaulters were eventually sent east to break stones and clear snow, while their shops and homes were sold at auction. Historians see the tax as a turning point that led many non-Muslim families to leave Türkiye.",
+              tr: "27 Ocak’ta, Kasım 1942’de çıkarılan Varlık Vergisi’ni ödeyemeyen 32 gayrimüslim erkekten oluşan ilk kafile İstanbul’dan Erzurum yakınlarındaki Aşkale çalışma kampına doğru yola çıktı. Bu olağanüstü servet vergisini itiraz hakkı tanınmayan yerel komisyonlar belirliyordu; Rumlara, Ermenilere ve Yahudilere çoğu zaman benzer servetteki Müslüman Türklerin beş ila on katı vergi biçildi. Binden fazla borçlu sonunda doğuda taş kırmaya ve kar temizlemeye gönderildi, dükkânları ve evleri ise açık artırmayla satıldı. Tarihçiler bu vergiyi, pek çok gayrimüslim ailenin Türkiye’den ayrılmasına yol açan bir kırılma noktası olarak görür."
             },
-            tags: ["pac"]
-          },
-          {
-            d: "23",
-            h: { en: "The Eighth Army enters Tripoli", tr: "8. Ordu Trablusgarp’a giriyor" },
-            x: {
-              en: "Exactly three months after the opening barrage at El Alamein, Montgomery’s Eighth Army entered Tripoli on 23 January, having advanced some 2,000 km across Egypt and Libya. With Tripolitania cleared, Mussolini’s African empire was gone. Rommel’s army fell back into southern Tunisia behind the old French fortifications of the Mareth Line, to join the Axis forces facing the Anglo-American armies coming from Algeria.",
-              tr: "El Alamein’deki ilk topçu ateşinden tam üç ay sonra, 23 Ocak günü Montgomery’nin 8. Ordusu Mısır ve Libya boyunca yaklaşık 2.000 km ilerledikten sonra Trablusgarp’a girdi. Trablusgarp’ın düşmesiyle Mussolini’nin Afrika imparatorluğu tarihe karıştı. Rommel’in ordusu Tunus’un güneyine, eski Fransız tahkimatı Mareth Hattı’nın gerisine çekilerek Cezayir’den gelen İngiliz-Amerikan ordularına karşı duran Mihver kuvvetleriyle birleşti."
-            },
-            tags: ["med"]
+            tags: ["tr", "home"]
           },
           {
             d: "30–31",
-            h: { en: "The Adana meeting: Churchill courts İnönü aboard a train", tr: "Adana Görüşmesi: Churchill trende İnönü’ye kur yapıyor" },
+            h: { en: "Churchill and İnönü meet at Adana", tr: "Churchill ile İnönü Adana’da buluşuyor" },
             x: {
-              en: "Flying on from Casablanca and Cairo, Churchill met President İsmet İnönü aboard the Turkish presidential train at Yenice station near Adana on 30–31 January; Prime Minister Şükrü Saracoğlu, Foreign Minister Numan Menemencioğlu and Marshal Fevzi Çakmak joined the talks. Churchill pressed Türkiye to move towards the Allies and, in time, to enter the war, promising modern arms and warning of the dangers of isolation at the peace. The Turkish leaders welcomed the weapons but stressed how ill-equipped their army was, and their fear of both German bombers and Soviet ambitions over the Straits; Ankara gave no commitment, and the balance held.",
-              tr: "Kazablanka ve Kahire’den uçakla gelen Churchill, 30–31 Ocak günlerinde Adana yakınlarındaki Yenice istasyonunda bekleyen Cumhurbaşkanlığı treninde İsmet İnönü ile görüştü; görüşmelere Başbakan Şükrü Saracoğlu, Dışişleri Bakanı Numan Menemencioğlu ve Mareşal Fevzi Çakmak da katıldı. Churchill, Türkiye’yi Müttefiklere yaklaşmaya ve zamanı gelince savaşa girmeye zorladı; modern silah sözü verdi, barış masasında yalnız kalmanın tehlikelerine dikkat çekti. Türk heyeti silahları memnuniyetle karşıladı ama ordunun donanım eksikliğini, Alman bombardıman uçaklarından ve Sovyetlerin Boğazlar üzerindeki emellerinden duyduğu kaygıyı vurguladı; Ankara hiçbir taahhüde girmedi, denge korundu."
+              en: "After Casablanca, Churchill flew by way of Cairo to southern Türkiye, and on 30–31 January he met President İsmet İnönü in railway carriages drawn up at Yenice station near Adana. Churchill hoped to draw Türkiye towards the Allies and offered modern weapons, while İnönü and his ministers stressed their country’s military weakness and their fear of Soviet power after the war. The two sides agreed on arms deliveries and staff talks, but İnönü made no promise to enter the war. The meeting set the pattern for the next two years, with steady Allied pressure met by careful Turkish caution.",
+              tr: "Kazablanka’dan sonra Kahire üzerinden güney Türkiye’ye uçan Churchill, 30–31 Ocak’ta Adana yakınlarındaki Yenice istasyonunda bekleyen tren vagonlarında Cumhurbaşkanı İsmet İnönü ile görüştü. Churchill Türkiye’yi Müttefiklere yakınlaştırmayı umuyor ve modern silah teklif ediyordu; İnönü ve bakanları ise ülkenin askerî zaafını ve savaştan sonra Sovyet gücünden duydukları kaygıyı öne çıkardı. Silah teslimatı ve kurmay görüşmeleri üzerinde anlaşıldı, ama İnönü savaşa girme sözü vermedi. Görüşme sonraki iki yılın kalıbını da belirledi; Müttefikler sürekli bastıracak, Ankara ise temkini elden bırakmayacaktı."
             },
             tags: ["tr", "dip"]
           },
@@ -77,8 +88,8 @@
             d: "31",
             h: { en: "Paulus surrenders at Stalingrad", tr: "Paulus Stalingrad’da teslim oluyor" },
             x: {
-              en: "After Paulus rejected a Soviet ultimatum, Operation Ring opened on 10 January; the Pitomnik airfield fell within a week and by 26 January the pocket had been split in two. On 30 January Hitler promoted Paulus to field marshal — an unspoken invitation to suicide, since no German field marshal had ever been taken alive. The next morning Soviet troops found him in the basement of the Univermag department store, and he went into captivity.",
-              tr: "Paulus’un Sovyet ültimatomunu reddetmesinin ardından 10 Ocak günü Halka (Koltso) Harekâtı başladı; bir hafta içinde Pitomnik havaalanı düştü, 26 Ocak’a gelindiğinde kuşatma cebi ikiye bölünmüştü. 30 Ocak günü Hitler, Paulus’u mareşalliğe terfi ettirdi; hiçbir Alman mareşali o güne dek canlı esir düşmediğinden bu, açıkça söylenmemiş bir intihar çağrısıydı. Ertesi sabah Sovyet askerleri onu Univermag mağazasının bodrumunda buldu ve Paulus esir alındı."
+              en: "On 30 January Hitler promoted Friedrich Paulus to field marshal, a hint that no German field marshal had ever been taken prisoner and that he was expected to die fighting or take his own life. The next morning Soviet troops reached his headquarters in the basement of the Univermag department store, and Paulus surrendered with the southern pocket. The northern pocket held out until 2 February. Of the roughly 91,000 German and allied soldiers captured at the end, only some 5,000–6,000 ever came home.",
+              tr: "Hitler 30 Ocak’ta Friedrich Paulus’u mareşalliğe yükseltti; bu, hiçbir Alman mareşalinin esir düşmediğini hatırlatan ve ondan savaşarak ölmesini ya da canına kıymasını bekleyen bir mesajdı. Ertesi sabah Sovyet askerleri Univermag mağazasının bodrumundaki karargâhına ulaştı ve Paulus güney cebiyle birlikte teslim oldu. Kuzey cebi 2 Şubat’a kadar direndi. Sonunda esir alınan 91.000 kadar Alman ve müttefik askerden ancak 5.000–6.000 kadarı yurduna dönebildi."
             },
             tags: ["east"]
           }
@@ -86,247 +97,259 @@
       },
       {
         m: 2,
-        title: { en: "After Stalingrad", tr: "Stalingrad’dan Sonra" },
+        title: { en: "Total War", tr: "Topyekûn Savaş" },
         intro: {
-          en: "For the first time a whole German army had been destroyed. Goebbels answered with the call for “total war”; in Munich a handful of students answered with leaflets, and paid with their lives.",
-          tr: "İlk kez koca bir Alman ordusu yok edilmişti. Goebbels buna “topyekûn savaş” çağrısıyla karşılık verdi; Münih’te ise bir avuç üniversite öğrencisi bildirilerle karşılık verdi ve bunu canlarıyla ödedi."
+          en: "February began with silence over Stalingrad and ended with the Americans bloodied at Kasserine. In Berlin, Goebbels answered defeat with a call for total war, while a handful of Munich students paid with their lives for saying that the war was lost and criminal. On the other side of the world, Japan quietly pulled its last troops off Guadalcanal.",
+          tr: "Şubat, Stalingrad’a çöken sessizlikle başladı ve Amerikalıların Kasserine’de kanlı bir ders almasıyla bitti. Berlin’de Goebbels yenilgiye topyekûn savaş çağrısıyla karşılık verirken, bir avuç Münihli öğrenci savaşın kaybedildiğini ve bir suç olduğunu söyledikleri için canlarıyla ödedi. Dünyanın öbür ucunda Japonya son askerlerini sessizce Guadalcanal’dan çekti."
+        },
+        why: {
+          en: "Stalingrad and Guadalcanal ended the Axis advance in both hemispheres within a single week. Germany’s leaders answered by mobilising society more ruthlessly than ever, and the few Germans who openly resisted, like the White Rose, showed what such courage cost.",
+          tr: "Stalingrad ve Guadalcanal, aynı hafta içinde iki yarımküredeki Mihver ilerleyişine son verdi. Almanya’nın yöneticileri toplumu her zamankinden daha acımasızca seferber ederek karşılık verdi; Beyaz Gül gibi açıkça direnen birkaç Alman da bu cesaretin bedelinin ne olduğunu gösterdi."
         },
         events: [
           {
-            d: "2",
-            h: { en: "Stalingrad: the last pocket surrenders", tr: "Stalingrad: son cep de teslim oluyor" },
+            d: "1–9",
+            h: { en: "Japan slips away from Guadalcanal", tr: "Japonya Guadalcanal’dan sessizce çekiliyor" },
             x: {
-              en: "On 2 February General Strecker’s XI Corps in the northern pocket laid down its arms, and the battle of Stalingrad was over. Of the roughly 250,000–290,000 German and allied soldiers trapped in November, about 25,000–30,000 had been flown out wounded; the rest were dead or among the 91,000 prisoners, more than twenty of them generals — and only some 5,000–6,000 of those prisoners ever came home, the last in 1955. Across the whole campaign the Axis lost perhaps 700,000–800,000 men killed, wounded or captured, and the Red Army more than 1.1 million; on 3 February German radio announced the defeat and three days of national mourning.",
-              tr: "2 Şubat günü General Strecker komutasındaki 11. Kolordu kuzeydeki cepte silahlarını bıraktı ve Stalingrad Muharebesi sona erdi. Kasımda kuşatılan yaklaşık 250.000–290.000 Alman ve müttefik askerden 25.000–30.000 kadarı yaralı olarak uçakla tahliye edilmişti; geri kalanlar ya ölmüştü ya da aralarında yirmiden fazla generalin bulunduğu 91.000 esirin arasındaydı — bu esirlerden yalnızca 5.000–6.000 kadarı, sonuncuları 1955’te olmak üzere, yurduna dönebildi. Harekâtın bütününde Mihver belki 700.000–800.000 ölü, yaralı ve esir kaybetti; Kızıl Ordu’nun kaybı ise 1,1 milyonu aştı. 3 Şubat günü Alman radyosu yenilgiyi ve üç günlük ulusal yası duyurdu."
+              en: "In three night runs on 1, 4 and 7 February, Japanese destroyers took 10,652 starving soldiers off Guadalcanal, an evacuation the Americans mistook for a reinforcement until it was over. On 9 February the island was declared secure. Six months of fighting had cost the Americans about 7,000 dead on land, at sea and in the air, while Japan lost some 20,000–25,000 men, many of them to hunger and disease. Japanese soldiers had called it Gatō, “Starvation Island”.",
+              tr: "Japon muhripleri 1, 4 ve 7 Şubat gecelerinde yaptıkları üç seferle açlıktan bitkin 10.652 askeri Guadalcanal’dan çıkardı; Amerikalılar bu tahliyeyi iş işten geçene kadar bir takviye sandı. 9 Şubat’ta ada güvence altına alınmış ilan edildi. Altı aylık çarpışmalar Amerikalılara karada, denizde ve havada 7.000 kadar ölüye mal olmuştu; Japonya ise çoğu açlık ve hastalık yüzünden olmak üzere 20.000–25.000 kadar asker kaybetti. Japon askerleri adaya Gatō, yani “Açlık Adası” adını takmıştı."
+            },
+            tags: ["pac", "sea"]
+          },
+          {
+            d: "2",
+            h: { en: "Silence at Stalingrad", tr: "Stalingrad’da sessizlik" },
+            x: {
+              en: "On 2 February the last German troops in the northern pocket of Stalingrad laid down their arms. In five months of fighting the Axis had lost an entire army, and the Soviet side had paid with about 1.1 million casualties, some 480,000 of them killed or missing. On 3 February German radio admitted the defeat, played solemn music and announced three days of national mourning. Across occupied Europe, people who heard the news took heart.",
+              tr: "2 Şubat’ta Stalingrad’ın kuzey cebindeki son Alman askerleri de silah bıraktı. Beş aylık çarpışmalarda Mihver bütün bir orduyu yitirmişti; Sovyet tarafının kaybı ise 480.000 kadarı ölü ya da kayıp olmak üzere yaklaşık 1,1 milyon kişiydi. 3 Şubat’ta Alman radyosu yenilgiyi kabul etti, ağır bir müzik çaldı ve üç günlük ulusal yas ilan etti. İşgal altındaki Avrupa’da haberi duyanlar umutlandı."
             },
             tags: ["east"]
           },
           {
-            d: "8–15",
-            h: { en: "Wingate’s Chindits cross into Burma", tr: "Wingate’in Çinditleri Burma’ya giriyor" },
+            d: "8",
+            h: { en: "Wingate’s Chindits march into Burma", tr: "Wingate’in Çinditleri Birmanya’ya giriyor" },
             x: {
-              en: "In mid-February some 3,000 men of the 77th Indian Infantry Brigade — Orde Wingate’s “Chindits” — crossed the Chindwin River to raid deep behind Japanese lines, supplied from the air. They cut the Mandalay–Myitkyina railway in several places, but by the time the columns straggled back in the spring about a third of the force had been lost, and many survivors were too wasted by disease ever to fight again. Militarily modest, the expedition was a great boost to morale in India and persuaded the Japanese that the jungle was no barrier — a lesson that helped inspire their own drive on India in 1944.",
-              tr: "Şubat ortasında 77. Hint Piyade Tugayı’ndan, yani Orde Wingate’in “Çinditleri”nden yaklaşık 3.000 asker, havadan ikmal edilerek Japon hatlarının derinliklerine akın yapmak üzere Chindwin Nehri’ni geçti. Mandalay-Myitkyina demiryolunu birkaç noktada kestiler; ancak kollar ilkbaharda perişan halde geri döndüğünde birliğin üçte biri kadarı yitirilmişti, hayatta kalanların çoğu da hastalıktan bir daha savaşamayacak kadar tükenmişti. Askerî sonucu mütevazı kalan bu sefer Hindistan’da moralleri yükseltti ve Japonları cengelin aşılmaz bir engel olmadığına inandırdı; bu ders, 1944’te Hindistan’a yönelik kendi taarruzlarına da ilham verecekti."
+              en: "On 8 February Brigadier Orde Wingate led about 3,000 British, Gurkha and Burmese troops out of Imphal on Operation Longcloth, a raid deep behind Japanese lines supplied entirely from the air. His Chindits cut railway lines and blew up bridges, but by April they had to split up and find their way back through the jungle, and about a third never returned. The raid achieved little militarily, yet the publicity lifted morale in India and Britain, and it persuaded the Japanese that armies could cross these hills, which fed their decision to invade India in 1944.",
+              tr: "Tuğgeneral Orde Wingate, 8 Şubat’ta yaklaşık 3.000 İngiliz, Gurka ve Birmanyalı askerle Imphal’den yola çıkarak Japon hatlarının çok gerisine uzanan ve ikmali tamamen havadan yapılan Longcloth Harekâtı’nı başlattı. Çindit adı verilen bu birlikler demiryollarını kesti, köprüleri havaya uçurdu; ama nisanda küçük gruplara ayrılıp ormanın içinden geri dönmek zorunda kaldılar ve yaklaşık üçte biri geri gelmedi. Askerî sonucu sınırlı kaldı, ama yarattığı yankı Hindistan’da ve İngiltere’de morali yükseltti; Japonları da orduların bu dağları aşabileceğine ikna ederek 1944’te Hindistan’ı işgal etme kararını besledi."
             },
             tags: ["asia"]
           },
           {
-            d: "9",
-            h: { en: "Guadalcanal is abandoned", tr: "Guadalcanal terk ediliyor" },
+            d: "14–16",
+            h: { en: "Rostov and Kharkiv freed, then a German counterblow", tr: "Rostov ve Harkov kurtuluyor, ardından Alman karşı darbesi" },
             x: {
-              en: "In three night runs between 1 and 7 February, Japanese destroyers slipped into the Solomons and took off about 10,600 exhausted soldiers so quietly that the Americans realised only afterwards that the island was empty; on 9 February General Patch declared Guadalcanal secure. Six months of fighting on land, at sea and in the air had cost Japan some 20,000–25,000 lives, most of them to hunger and disease — its soldiers called it “the island of starvation” — and the Americans roughly 7,000. After Midway and Guadalcanal the Pacific initiative lay with the United States.",
-              tr: "1–7 Şubat arasındaki üç gece seferinde Japon muhripleri Solomon Adaları’na sızıp bitkin düşmüş yaklaşık 10.600 askeri öyle sessizce tahliye etti ki Amerikalılar adanın boşaldığını ancak sonradan fark etti; 9 Şubat günü General Patch, Guadalcanal’ın tamamen ele geçirildiğini ilan etti. Karada, denizde ve havada altı ay süren çarpışmalar Japonya’ya çoğu açlık ve hastalıktan olmak üzere 20.000–25.000 cana mal olmuştu — Japon askerleri adaya “açlık adası” diyordu; Amerikalıların kaybı ise 7.000 civarındaydı. Midway ve Guadalcanal’dan sonra Pasifik’te inisiyatif artık ABD’deydi."
-            },
-            tags: ["pac"]
-          },
-          {
-            d: "14–22",
-            h: { en: "Kasserine Pass: the Americans’ hard lesson", tr: "Kasserine Geçidi: Amerikalılara ağır ders" },
-            x: {
-              en: "On 14 February German armour struck the inexperienced US II Corps at Sidi Bou Zid in central Tunisia, and on 19 February Rommel pushed through the Kasserine Pass towards the Allied supply base at Tébessa. The Americans lost more than 6,000 men and some 180 tanks before artillery and reinforcements halted the thrust on 22 February. The defeat led to sweeping changes: General Fredendall was replaced by George S. Patton, and US training, command and air–ground cooperation were overhauled.",
-              tr: "14 Şubat günü Alman zırhlıları orta Tunus’ta, Sidi Bou Zid’de deneyimsiz ABD 2. Kolordusu’na yüklendi; 19 Şubat’ta Rommel Kasserine Geçidi’ni aşarak Müttefiklerin Tébessa’daki ikmal üssüne yöneldi. Topçu ve takviye birlikler 22 Şubat günü taarruzu durdurana dek Amerikalılar 6.000’den fazla asker ve 180 kadar tank kaybetti. Yenilgi köklü değişikliklere yol açtı: General Fredendall’ın yerine George S. Patton getirildi; ABD ordusunun eğitimi, komuta yapısı ve kara-hava iş birliği baştan ele alındı."
-            },
-            tags: ["med"]
-          },
-          {
-            d: "16",
-            h: { en: "Kharkiv liberated — for the moment", tr: "Harkov kurtarılıyor — şimdilik" },
-            x: {
-              en: "Exploiting the collapse on the Don, the Red Army retook Kursk on 8 February, Rostov on 14 February and Kharkiv on 16 February, when the SS Panzer Corps pulled out of the city in defiance of Hitler’s order to hold it. Stalin’s commanders believed the Germans were falling back to the Dnieper and drove their tired, overstretched spearheads on. On 19 February Field Marshal von Manstein launched the counterstroke he had been preparing into their flank.",
-              tr: "Don’daki çöküşten yararlanan Kızıl Ordu 8 Şubat’ta Kursk’u, 14 Şubat’ta Rostov’u, 16 Şubat’ta da SS Panzer Kolordusu’nun Hitler’in “şehri tutun” emrine rağmen çekildiği Harkov’u geri aldı. Stalin’in komutanları Almanların Dinyeper’e doğru çekildiğine inanarak yorgun ve fazlasıyla uzamış öncü birliklerini ileri sürmeye devam etti. 19 Şubat günü Mareşal von Manstein, hazırladığı karşı darbeyi bu birliklerin kanadına indirdi."
+              en: "Pushing west after Stalingrad, the Red Army retook Rostov on 14 February and Kharkiv, Ukraine’s second city, on 16 February. Stalin believed the Germans were in full retreat to the Dnieper. But his armies were exhausted and at the end of long supply lines, and on 19 February Field Marshal Erich von Manstein struck their flank with fresh SS panzer divisions. Within days the Soviet spearheads were being cut off and thrown back.",
+              tr: "Stalingrad’dan sonra batıya ilerleyen Kızıl Ordu, 14 Şubat’ta Rostov’u, 16 Şubat’ta da Ukrayna’nın ikinci büyük şehri Harkov’u geri aldı. Stalin, Almanların Dinyeper’e doğru tam bir geri çekilme içinde olduğuna inanıyordu. Oysa orduları yorgundu ve ikmal hatları çok uzamıştı; Mareşal Erich von Manstein 19 Şubat’ta taze SS zırhlı tümenleriyle bu orduların kanadına yüklendi. Birkaç gün içinde Sovyet öncü birlikleri kuşatılmaya ve geri atılmaya başladı."
             },
             tags: ["east"]
           },
           {
             d: "18",
-            h: { en: "Goebbels proclaims “total war”", tr: "Goebbels “topyekûn savaş” ilan ediyor" },
+            h: { en: "Goebbels calls for total war", tr: "Goebbels topyekûn savaş çağrısı yapıyor" },
             x: {
-              en: "In a speech of nearly two hours to a hand-picked audience in Berlin’s Sportpalast, Goebbels turned the Stalingrad disaster into a call for the total mobilisation of German society, climaxing in a series of rhetorical questions: “Wollt ihr den totalen Krieg?” — “Do you want total war?” The hall roared its assent for the newsreel cameras. In practice the measures that followed — closing luxury shops and restaurants, conscripting more women for labour — were patchy, and full mobilisation came only in the summer of 1944.",
-              tr: "Goebbels, Berlin Sportpalast’ta özenle seçilmiş bir dinleyici kitlesine yaptığı yaklaşık iki saatlik konuşmada Stalingrad felaketini Alman toplumunun topyekûn seferberliği çağrısına dönüştürdü ve konuşmasını bir dizi retorik soruyla doruğa taşıdı: “Wollt ihr den totalen Krieg?” — “Topyekûn savaş istiyor musunuz?” Salon, haber filmi kameralarının önünde gürültüyle onay haykırdı. Uygulamada ardından gelen önlemler — lüks dükkânların ve lokantaların kapatılması, daha fazla kadının çalışma yükümlülüğüne alınması — yarım yamalak kaldı; tam seferberliğe ancak 1944 yazında geçildi."
+              en: "On 18 February Joseph Goebbels addressed a hand-picked crowd of Party loyalists in Berlin’s Sportpalast, in a staged performance broadcast across the Reich. He cast the war as a fight for survival against Bolshevism and the Jews, then put ten questions to the hall, above all “Do you want total war?”, and the audience roared its assent. The aim was to turn the shock of Stalingrad into sacrifice. Luxury restaurants and shops were closed and women aged 17 to 45 had already been ordered to register for war work, although in practice far fewer German women were mobilised than in Britain or the Soviet Union.",
+              tr: "Joseph Goebbels 18 Şubat’ta Berlin’deki Sportpalast’ta, özenle seçilmiş Nazi Partisi üyelerinden oluşan bir kalabalığa bütün Reich’a radyodan yayınlanan, adeta sahnelenmiş bir konuşma yaptı. Savaşı Bolşevizme ve Yahudilere karşı bir var olma mücadelesi olarak sundu, ardından salona on soru yöneltti; hepsinin başında “Topyekûn savaş istiyor musunuz?” sorusu geliyordu ve kalabalık coşkuyla onay verdi. Amaç, Stalingrad’ın yarattığı şoku fedakârlığa dönüştürmekti. Lüks lokantalar ve dükkânlar kapatıldı, 17 ile 45 yaş arasındaki kadınların savaş işlerine kaydolması da zaten emredilmişti; ama uygulamada İngiltere’ye ya da Sovyetler Birliği’ne göre çok daha az Alman kadını seferber edildi."
             },
             tags: ["home"]
           },
           {
-            d: "18–22",
-            h: { en: "The White Rose: Hans and Sophie Scholl executed", tr: "Beyaz Gül: Hans ve Sophie Scholl idam ediliyor" },
+            d: "19–22",
+            h: { en: "Kasserine, a hard lesson for the Americans", tr: "Kasserine, Amerikalılara ağır bir ders" },
             x: {
-              en: "On the morning of 18 February, Hans and Sophie Scholl scattered copies of the White Rose’s sixth leaflet — which mourned the soldiers sacrificed at Stalingrad and called on students to rise against the dictatorship — in the atrium of Munich University; a caretaker saw them and they were arrested. On 22 February Roland Freisler’s People’s Court sentenced them and their friend Christoph Probst to death after a hearing of a few hours, and all three were beheaded at Stadelheim prison that same afternoon; Sophie was 21, Hans 24, Probst 23. Hans Scholl is reported to have called out “Es lebe die Freiheit!” — “Long live freedom!” — before he died; other members of the group followed them to the scaffold later in the year.",
-              tr: "18 Şubat sabahı Hans ve Sophie Scholl, Stalingrad’da harcanan askerlerin yasını tutan ve öğrencileri diktatörlüğe karşı ayaklanmaya çağıran Beyaz Gül’ün altıncı bildirisini Münih Üniversitesi’nin avlusuna saçtı; onları gören bir hademe ihbar etti ve kardeşler tutuklandı. 22 Şubat günü Roland Freisler’in Halk Mahkemesi, birkaç saat süren bir duruşmanın ardından onları ve arkadaşları Christoph Probst’u ölüme mahkûm etti; üçü de aynı öğleden sonra Stadelheim cezaevinde giyotinle idam edildi. Sophie 21, Hans 24, Probst 23 yaşındaydı. Hans Scholl’un ölmeden önce “Es lebe die Freiheit!” — “Yaşasın özgürlük!” — diye haykırdığı aktarılır; grubun diğer üyeleri de o yıl içinde darağacına gönderildi."
+              en: "In Tunisia, Rommel and General Hans-Jürgen von Arnim struck at the inexperienced US II Corps, first at Sidi Bou Zid on 14 February and then through the Kasserine Pass from 19 February. American units broke and fell back up to about 80 km, losing more than 6,000 men and many tanks, before Allied reinforcements and massed artillery stopped the attack around 22 February. The US Army learned fast; within weeks General George S. Patton had taken over II Corps, and training, leadership and tactics were overhauled.",
+              tr: "Tunus’ta Rommel ile General Hans-Jürgen von Arnim, deneyimsiz Amerikan II. Kolordusu’na önce 14 Şubat’ta Sidi Bou Zid’de, sonra 19 Şubat’tan itibaren Kasserine Geçidi üzerinden saldırdı. Dağılan Amerikan birlikleri 80 km kadar geri çekildi ve 6.000’den fazla asker ile çok sayıda tank kaybetti; Müttefik takviyeleri ve yığınak hâlindeki topçu saldırıyı ancak 22 Şubat civarında durdurabildi. ABD ordusu dersini çabuk aldı; birkaç hafta içinde General George S. Patton II. Kolordu’nun komutasını devraldı; eğitim, komuta ve taktik baştan aşağı yenilendi."
             },
-            tags: ["home", "dip"]
+            tags: ["med"]
+          },
+          {
+            d: "22",
+            h: { en: "The White Rose executed", tr: "Beyaz Gül idam ediliyor" },
+            x: {
+              en: "On 18 February Hans and Sophie Scholl were caught scattering the sixth leaflet of their small resistance group, the White Rose, in the atrium of Munich University. Four days later the People’s Court under Roland Freisler sentenced them and their friend Christoph Probst to death, and all three were beheaded that same afternoon. Her cellmate Else Gebel later recalled Sophie saying, “Such a fine, sunny day, and I have to go. But what does my death matter, if through us thousands of people are awakened and stirred to action?” Their last leaflet was smuggled to Britain, and later that year RAF aircraft dropped copies of it over Germany.",
+              tr: "Hans ve Sophie Scholl, 18 Şubat’ta küçük direniş grupları Beyaz Gül’ün altıncı bildirisini Münih Üniversitesi’nin iç avlusuna saçarken yakalandı. Dört gün sonra Roland Freisler başkanlığındaki Halk Mahkemesi onları ve arkadaşları Christoph Probst’u ölüme mahkûm etti; üçü de aynı öğleden sonra giyotinle idam edildi. Hücre arkadaşı Else Gebel’in sonradan aktardığına göre Sophie, “Ne güzel, güneşli bir gün ve ben gitmek zorundayım. Ama bizim sayemizde binlerce insan uyanır ve harekete geçerse, ölümümün ne önemi var?” demişti. Son bildirileri İngiltere’ye ulaştırıldı ve o yıl RAF uçakları bu bildirinin kopyalarını Almanya üzerine attı."
+            },
+            tags: ["home"]
           },
           {
             d: "27",
-            h: { en: "Berlin’s “Factory Action” and the Rosenstrasse protest", tr: "Berlin’de “Fabrika Operasyonu” ve Rosenstrasse protestosu" },
+            h: { en: "The Rosenstrasse protest", tr: "Rosenstrasse protestosu" },
             x: {
-              en: "On 27 February the Gestapo and SS seized thousands of Berlin’s last Jewish forced labourers at their workbenches and in their homes, and most were deported to Auschwitz within days. Some 1,700–2,000 Jewish men married to non-Jewish women were held apart in a building on the Rosenstrasse, where their wives and relatives gathered in protest day after day. The men were released in early March; historians still debate whether the protest saved them or whether they had never been marked for deportation.",
-              tr: "27 Şubat günü Gestapo ve SS, Berlin’de zorla çalıştırılan son Yahudilerden binlercesini tezgâhlarının başında ve evlerinde yakaladı; bunların çoğu birkaç gün içinde Auschwitz’e gönderildi. Yahudi olmayan kadınlarla evli 1.700–2.000 kadar Yahudi erkek, Rosenstrasse’deki bir binada ayrı tutuldu; eşleri ve yakınları günlerce binanın önünde toplanıp protesto etti. Adamlar mart başında serbest bırakıldı; tarihçiler bu kişileri protestonun mu kurtardığını, yoksa zaten sürgün listesinde olmadıklarını mı hâlâ tartışıyor."
+              en: "On 27 February the Gestapo seized the last Jews still working in Berlin’s factories, and most were deported to Auschwitz within days. Some 1,700–2,000 men married to non-Jewish women were held apart in a Jewish community building on Rosenstrasse, and their wives and relatives gathered outside, coming back day after day to demand their release. From 6 March the men were let go. Historians still debate whether the protest forced the regime’s hand or whether these men had never been meant for deportation, but it remains the one sustained public protest by Germans against the deportation of Jews.",
+              tr: "Gestapo 27 Şubat’ta Berlin fabrikalarında hâlâ çalıştırılan son Yahudileri topladı; bunların çoğu birkaç gün içinde Auschwitz’e sürüldü. Yahudi olmayan kadınlarla evli 1.700–2.000 kadar erkek ise Rosenstrasse’deki bir Yahudi cemaati binasında ayrı tutuldu; eşleri ve yakınları binanın önünde toplandı ve gün be gün geri gelerek serbest bırakılmalarını istedi. 6 Mart’tan itibaren bu adamlar salıverildi. Tarihçiler protestonun rejimi geri adım atmaya zorlayıp zorlamadığını, yoksa bu adamların zaten sürülmesinin planlanmadığını hâlâ tartışıyor; ama olay, Almanların Yahudilerin sürgününe karşı sürdürdüğü tek açık ve kalabalık protesto olarak kalmıştır."
             },
-            tags: ["hol"]
+            tags: ["hol", "home"]
           }
         ]
       },
       {
         m: 3,
-        title: { en: "Crisis in the Atlantic", tr: "Atlantik’te Bunalım" },
+        title: { en: "The Atlantic on a Knife-Edge", tr: "Atlas Okyanusu’nda Bıçak Sırtı" },
         intro: {
-          en: "The U-boat packs came closer than ever to cutting Britain’s lifeline, Manstein retook Kharkiv, and from Thrace to Kraków the deportations went on; in Bengal, a man-made famine began to take hold.",
-          tr: "Denizaltı sürüleri İngiltere’nin can damarını kesmeye hiç olmadığı kadar yaklaştı, Manstein Harkov’u geri aldı; Trakya’dan Krakov’a sürgünler sürdü. Bengal’de ise insan eliyle derinleşen bir kıtlık baş gösterdi."
+          en: "In March the U-boats came closer than ever to cutting the lifeline between America and Britain, and Manstein retook Kharkiv. Deportations from Salonika and from Bulgarian-occupied Thrace and Macedonia sent tens of thousands to their deaths, even as protests in Sofia saved the Jews of Bulgaria proper. In Bengal, soaring rice prices announced one of the deadliest famines of the century.",
+          tr: "Martta Alman denizaltıları Amerika ile İngiltere arasındaki can damarını kesmeye hiç olmadığı kadar yaklaştı, Manstein de Harkov’u geri aldı. Selanik’ten ve Bulgaristan’ın işgal ettiği Trakya ile Makedonya’dan yapılan sürgünler on binlerce insanı ölüme gönderirken, Sofya’daki itirazlar Bulgaristan’ın asıl topraklarındaki Yahudileri kurtardı. Bengal’de pirinç fiyatlarının fırlaması, yüzyılın en ölümcül kıtlıklarından birinin habercisiydi."
+        },
+        why: {
+          en: "March 1943 was the last moment when Germany could still hope to win the Battle of the Atlantic; within weeks the balance tipped for good. The month also showed how much the fate of Jews under Axis rule depended on local politics, as the contrast between Salonika and Sofia made painfully clear.",
+          tr: "Mart 1943, Almanya’nın Atlas Okyanusu savaşını kazanmayı hâlâ umabildiği son andı; birkaç hafta içinde denge kalıcı olarak değişti. Bu ay, Mihver yönetimi altındaki Yahudilerin kaderinin ne ölçüde yerel siyasete bağlı olduğunu da gösterdi; Selanik ile Sofya arasındaki karşıtlık bunu acı biçimde ortaya koydu."
         },
         events: [
           {
             d: "2–4",
             h: { en: "The Battle of the Bismarck Sea", tr: "Bismarck Denizi Muharebesi" },
             x: {
-              en: "A Japanese convoy of eight transports and eight destroyers carrying about 6,900 troops to reinforce Lae in New Guinea was caught by American and Australian aircraft in the Bismarck Sea. Using newly practised low-level and “skip-bombing” attacks, they sank all eight transports and four of the destroyers; close to 3,000 soldiers and sailors died, many of them strafed in the water. Japan never again risked large troop convoys within range of Allied land-based air power in New Guinea.",
-              tr: "Yeni Gine’deki Lae garnizonunu takviye etmek üzere yaklaşık 6.900 asker taşıyan sekiz nakliye gemisi ve sekiz muhripten oluşan bir Japon konvoyu, Bismarck Denizi’nde Amerikan ve Avustralya uçaklarına yakalandı. Yeni denenen alçak irtifa ve “sektirme bombalama” teknikleriyle saldıran uçaklar sekiz nakliye gemisinin hepsini ve dört muhribi batırdı; çoğu suda makineli tüfek ateşine tutulan 3.000’e yakın asker ve denizci öldü. Japonya bundan sonra Yeni Gine’de Müttefiklerin karadan kalkan uçaklarının menziline bir daha büyük asker konvoyları sokmaya cesaret edemedi."
+              en: "A Japanese convoy of eight transports and eight destroyers left Rabaul to reinforce Lae in New Guinea. From 2 to 4 March, American and Australian aircraft attacked it at mast height, sinking all the transports and four of the destroyers. About 3,000 Japanese soldiers and sailors died, and in the following days Allied aircraft and patrol boats also fired on survivors in the water. Japan never again risked large troop convoys within range of the Allied air bases in New Guinea.",
+              tr: "Sekiz nakliye gemisi ve sekiz muhripten oluşan bir Japon konvoyu, Yeni Gine’deki Lae’yi takviye etmek için Rabaul’dan yola çıktı. 2–4 Mart arasında ABD ve Avustralya uçakları konvoya direk hizasından saldırarak bütün nakliye gemilerini ve dört muhribi batırdı. Yaklaşık 3.000 Japon askeri ve denizcisi öldü; sonraki günlerde Müttefik uçakları ve devriye botları sudaki kazazedelere de ateş açtı. Japonya bir daha Yeni Gine’deki Müttefik hava üslerinin menzili içinde büyük asker konvoyları yollamayı göze alamadı."
             },
-            tags: ["pac", "air"]
+            tags: ["pac", "sea", "air"]
           },
           {
-            d: "4–15",
-            h: { en: "Thrace, Macedonia, Salonika: the Balkan deportations", tr: "Trakya, Makedonya, Selanik: Balkan sürgünleri" },
+            d: "4–10",
+            h: { en: "Thrace and Macedonia deported, Bulgaria’s own Jews spared", tr: "Trakya ve Makedonya Yahudileri sürülüyor, Bulgaristan’ınkiler kurtuluyor" },
             x: {
-              en: "In early March Bulgarian authorities rounded up 11,343 Jews in the Greek and Yugoslav lands Bulgaria had occupied — Thrace and Macedonia — and handed them to the Germans; almost all were murdered at Treblinka. When the Jews of Bulgaria proper were also listed for deportation, protests led by deputy speaker Dimitar Peshev and the Orthodox metropolitans Stefan and Kiril stopped the plan, and Bulgaria’s roughly 48,000 Jews survived the war. On 15 March the first train left Salonika for Auschwitz; by August some 45,000–48,000 Jews of the city — a Sephardic community rooted there since the Ottoman welcome of 1492 — had been deported, and most were killed on arrival.",
-              tr: "Mart başında Bulgar makamları, Bulgaristan’ın işgal ettiği Yunan ve Yugoslav toprakları olan Trakya ile Makedonya’da 11.343 Yahudiyi toplayıp Almanlara teslim etti; bunların neredeyse tamamı Treblinka’da öldürüldü. Asıl Bulgaristan’daki Yahudiler de sürgün listelerine alınınca Meclis Başkanvekili Dimitır Peşev’in ve Ortodoks metropolitler Stefan ile Kiril’in öncülük ettiği protestolar planı durdurdu; Bulgaristan’ın yaklaşık 48.000 Yahudisi savaştan sağ çıktı. 15 Mart günü Selanik’ten Auschwitz’e ilk tren kalktı; ağustosa gelindiğinde, 1492’de Osmanlı’nın kucak açmasından beri orada yaşayan Sefarad cemaatinden 45.000–48.000 kişi sürülmüş, çoğu varır varmaz öldürülmüştü."
+              en: "In early March, Bulgarian police rounded up the Jews of the Greek and Yugoslav territories that Bulgaria had occupied in 1941, in Thrace and Macedonia. In all, 11,343 people were handed over to the Germans and sent to Treblinka, and almost none survived. The deportation of Jews from Bulgaria proper, planned for the same days, was halted on 9–10 March after protests by the deputy speaker of parliament, Dimitar Peshev, dozens of deputies and leaders of the Orthodox Church. Although the Jews of Sofia were expelled to the provinces in May, some 48,000 Bulgarian Jews survived the war.",
+              tr: "Mart başında Bulgar polisi, Bulgaristan’ın 1941’de işgal ettiği Yunan ve Yugoslav topraklarındaki, yani Trakya ve Makedonya’daki Yahudileri topladı. Toplam 11.343 kişi Almanlara teslim edilip Treblinka’ya gönderildi ve neredeyse hiçbiri kurtulamadı. Aynı günlerde Bulgaristan’ın asıl topraklarından yapılması planlanan sürgün ise Meclis Başkanvekili Dimitar Peşev’in, onlarca milletvekilinin ve Ortodoks Kilisesi önderlerinin itirazları üzerine 9–10 Mart’ta durduruldu. Sofya Yahudileri mayısta taşraya sürülse de, Bulgaristan’daki 48.000 kadar Yahudi savaştan sağ çıktı."
             },
-            tags: ["hol"]
+            tags: ["hol", "dip"]
           },
           {
-            d: "9–28",
-            h: { en: "Rommel leaves Africa; the Mareth Line is turned", tr: "Rommel Afrika’dan ayrılıyor; Mareth Hattı aşılıyor" },
+            d: "5",
+            h: { en: "Strikes in Turin shake Mussolini", tr: "Torino’daki grevler Mussolini’yi sarsıyor" },
             x: {
-              en: "Sick and pessimistic, Rommel flew out of Africa on 9 March, never to return, leaving General von Arnim in command of the Axis army group in Tunisia. On the night of 20–21 March Montgomery attacked the Mareth Line; when the frontal assault stalled, a New Zealand-led “left hook” through the Tebaga Gap outflanked it, and by 28 March the Axis had fallen back to Wadi Akarit. Meanwhile at El Guettar, on 23 March, the US 1st Infantry Division under Patton’s new command beat off the 10th Panzer Division.",
-              tr: "Hasta ve karamsar Rommel 9 Mart günü Afrika’dan uçakla ayrıldı ve bir daha dönmedi; Tunus’taki Mihver ordular grubunun komutası General von Arnim’e kaldı. 20’yi 21 Mart’a bağlayan gece Montgomery Mareth Hattı’na saldırdı; cepheden taarruz tıkanınca Yeni Zelandalıların öncülük ettiği bir “sol kroşe” Tebaga Geçidi üzerinden hattı kuşattı ve 28 Mart’a kadar Mihver kuvvetleri Vadi Akarit’e çekildi. Bu arada 23 Mart’ta El Guettar’da, artık Patton komutasındaki ABD 1. Piyade Tümeni 10. Panzer Tümeni’nin saldırısını püskürttü."
+              en: "On 5 March workers at Fiat’s Mirafiori plant in Turin downed tools over pay and food, and the strikes spread through the factories of Piedmont and Lombardy. By the end of the month some 100,000 workers had joined in, the first mass strike in any Axis country. Neither the police nor the Fascist Party could stop it, and the employers gave way on wages. Italy’s ruling circles drew their own conclusion, that Mussolini was losing control of the country.",
+              tr: "5 Mart’ta Torino’daki Fiat Mirafiori fabrikasının işçileri ücretler ve yiyecek için iş bıraktı; grevler Piyemonte ve Lombardiya’nın fabrikalarına yayıldı. Ay sonunda 100.000 kadar işçi greve katılmıştı; bu, bir Mihver ülkesindeki ilk kitlesel grevdi. Ne polis ne de Faşist Parti grevi durdurabildi ve işverenler ücretlerde geri adım attı. İtalya’nın yönetici çevreleri kendi sonucunu çıkardı; Mussolini ülkenin denetimini kaybediyordu."
             },
-            tags: ["med"]
+            tags: ["home"]
           },
           {
             d: "11",
-            h: { en: "Bengal: the famine takes hold", tr: "Bengal: kıtlık bastırıyor" },
+            h: { en: "Rice prices soar in Bengal", tr: "Bengal’de pirinç fiyatları fırlıyor" },
             x: {
-              en: "On 11 March the government of Bengal abandoned price controls on rice, and prices soared amid hoarding and speculation. The province had lost Burmese rice imports to the Japanese conquest, a cyclone had wrecked the autumn harvest of 1942, and the “denial policy” had seized boats and stocks along the coast, while wartime priorities in London and Delhi kept relief shipments scarce. By the end of 1944 some 2–3 million people had died of starvation and disease — one of the worst catastrophes of the war in Asia, in which natural disaster was compounded at every step by human decisions.",
-              tr: "11 Mart günü Bengal hükümeti pirinç üzerindeki fiyat denetimini kaldırdı; istifçilik ve spekülasyonla birlikte fiyatlar fırladı. Eyalet, Japonların Burma’yı fethiyle Burma pirincini yitirmişti; 1942 sonbaharında bir kasırga hasadı mahvetmiş, “inkâr politikası” adı verilen önlemlerle kıyı boyundaki teknelere ve stoklara el konulmuştu; Londra ile Delhi’nin savaş öncelikleri de yardım sevkiyatlarını kısıtlı tutuyordu. 1944 sonuna kadar 2–3 milyon kişi açlıktan ve salgınlardan öldü: Asya’daki savaşın en büyük felaketlerinden biriydi bu; doğal afetin açtığı yara, her adımda insan kararlarıyla derinleşmişti."
+              en: "On 11 March the government of Bengal lifted its controls on the price of rice, hoping that free trade would bring hidden stocks onto the market. Instead prices rose steeply, driven by hoarding, speculation and wartime inflation. Bengal had already lost its rice imports from Japanese-occupied Burma, a cyclone had ruined part of the 1942 harvest, and the British “denial policy” against a feared Japanese invasion had seized boats and rice in the coastal districts. By summer the rural poor could no longer buy food, and a famine that would kill 2–3 million people had begun.",
+              tr: "Bengal hükümeti 11 Mart’ta, saklanan stokların piyasaya çıkacağı umuduyla pirinç fiyatları üzerindeki denetimi kaldırdı. Oysa istifçilik, spekülasyon ve savaş enflasyonu yüzünden fiyatlar hızla yükseldi. Bengal, Japon işgalindeki Birmanya’dan gelen pirinci zaten kaybetmişti; bir kasırga 1942 hasadının bir kısmını mahvetmiş, İngilizlerin beklenen Japon istilasına karşı uyguladığı “yoksun bırakma politikası” da kıyı bölgelerinde tekneleri ve pirinci toplatmıştı. Yaz geldiğinde kırsaldaki yoksullar artık yiyecek alamıyordu ve 2–3 milyon insanın ölümüne yol açacak kıtlık başlamıştı."
             },
             tags: ["asia", "home"]
           },
           {
-            d: "13–14",
-            h: { en: "The Kraków ghetto is liquidated", tr: "Krakov Gettosu tasfiye ediliyor" },
-            x: {
-              en: "Over two days the SS officer Amon Göth directed the destruction of the Kraków ghetto. About 8,000 people judged fit for work were marched to the new Płaszów labour camp on the edge of the city; some 2,000 were shot in the streets and houses, among them the sick, the old and children, and about 2,000–3,000 more were deported to Auschwitz. Göth went on to rule Płaszów with notorious personal cruelty.",
-              tr: "İki gün boyunca SS subayı Amon Göth, Krakov Gettosu’nun yok edilişini yönetti. Çalışabilir görülen yaklaşık 8.000 kişi şehrin kenarındaki yeni Płaszów çalışma kampına yürütüldü; aralarında hastaların, yaşlıların ve çocukların da bulunduğu 2.000 kadar kişi sokaklarda ve evlerde kurşuna dizildi, 2.000–3.000 kişi de Auschwitz’e gönderildi. Göth daha sonra Płaszów’u, adını kötü bir üne kavuşturacak kişisel zalimliğiyle yönetecekti."
-            },
-            tags: ["hol"]
-          },
-          {
-            d: "13–21",
-            h: { en: "Two attempts on Hitler’s life fail", tr: "Hitler’e iki suikast girişimi başarısız" },
-            x: {
-              en: "On 13 March, after Hitler visited Army Group Centre at Smolensk, Colonel Henning von Tresckow and Lieutenant Fabian von Schlabrendorff smuggled a bomb disguised as a parcel of two bottles of Cointreau aboard his aircraft; the detonator failed, probably in the cold of the unheated hold, and the parcel was quietly retrieved. On 21 March Colonel Rudolf-Christoph von Gersdorff, carrying two primed bombs in his coat, meant to blow himself up beside Hitler at an exhibition of captured weapons in Berlin’s Zeughaus; Hitler hurried through in a few minutes, and Gersdorff barely managed to defuse the fuses in a lavatory.",
-              tr: "13 Mart günü Hitler’in Smolensk’teki Merkez Ordular Grubu’nu ziyaretinin ardından Albay Henning von Tresckow ile Teğmen Fabian von Schlabrendorff, iki şişe Cointreau likörü gibi paketlenmiş bir bombayı onun uçağına kaçırdı; fünye büyük olasılıkla ısıtılmayan bagaj bölmesinin soğuğunda çalışmadı ve paket sessizce geri alındı. 21 Mart’ta ise Albay Rudolf-Christoph von Gersdorff, paltosunun içinde kurulmuş iki bombayla Berlin’deki Zeughaus’ta açılan ele geçirilmiş silahlar sergisinde Hitler’in yanında kendini havaya uçurmayı planladı; Hitler sergiyi birkaç dakikada koşar adım geçince Gersdorff fünyeleri bir tuvalette son anda söküp kurtulabildi."
-            },
-            tags: ["dip"]
-          },
-          {
-            d: "15",
+            d: "14",
             h: { en: "Manstein retakes Kharkiv", tr: "Manstein Harkov’u geri alıyor" },
             x: {
-              en: "Manstein’s counterstroke, launched on 19 February into the flank of the overextended Soviet spearheads, destroyed or mauled several armies, and on 15 March the SS Panzer Corps recaptured Kharkiv after heavy street fighting; Belgorod fell on 18 March. Then the spring thaw turned the steppe to mud and the front froze. What remained was a great Soviet bulge around Kursk jutting westward into the German line — the obvious target for the summer.",
-              tr: "Manstein’ın 19 Şubat’ta aşırı uzamış Sovyet öncü birliklerinin kanadına indirdiği karşı darbe birkaç orduyu ya yok etti ya da ağır hırpaladı; 15 Mart günü SS Panzer Kolordusu çetin sokak çarpışmalarından sonra Harkov’u yeniden ele geçirdi, 18 Mart’ta Belgorod da düştü. Ardından ilkbahar çözülmesi bozkırı çamura çevirdi ve cephe dondu. Geriye, Alman hattına doğru batıya uzanan büyük bir Sovyet çıkıntısı kaldı: Kursk çıkıntısı — yazın apaçık hedefi."
+              en: "Manstein’s counteroffensive reached Kharkiv in early March, and after days of street fighting the SS Panzer Corps took the city on 14 March; Belgorod fell four days later. It was the last great German victory in the east. The spring thaw then turned the roads to mud and froze the front, leaving a huge Soviet bulge around the city of Kursk. Both sides began to plan for a summer battle there.",
+              tr: "Manstein’ın karşı taarruzu mart başında Harkov’a ulaştı ve günlerce süren sokak çatışmalarından sonra SS Zırhlı Kolordusu 14 Mart’ta şehri aldı; dört gün sonra Belgorod da düştü. Bu, Almanların doğudaki son büyük zaferiydi. Ardından gelen bahar çamuru yolları bataklığa çevirip cepheyi dondurdu ve Kursk şehri çevresinde büyük bir Sovyet çıkıntısı bıraktı. İki taraf da yazın orada yapılacak muharebeyi planlamaya koyuldu."
             },
             tags: ["east"]
           },
           {
-            d: "16–20",
-            h: { en: "Convoys HX 229 and SC 122: the Atlantic’s darkest hour", tr: "HX 229 ve SC 122 konvoyları: Atlantik’in en karanlık saati" },
+            d: "15",
+            h: { en: "The deportations from Salonika begin", tr: "Selanik’ten sürgünler başlıyor" },
             x: {
-              en: "In mid-March some forty U-boats converged on two eastbound convoys, HX 229 and SC 122, in the mid-Atlantic “air gap” beyond the reach of land-based aircraft. In four days of attacks they sank 22 merchant ships of about 146,000 tons for the loss of a single U-boat — the largest convoy battle of the war. The Admiralty later judged that the Germans never came closer to cutting the link between the New World and the Old than in the first twenty days of March 1943.",
-              tr: "Mart ortasında kırk kadar denizaltı, Atlantik’in ortasında karadan kalkan uçakların erişemediği “hava boşluğu”nda doğuya seyreden iki konvoyun, HX 229 ile SC 122’nin üzerine çullandı. Dört gün süren saldırılarda yaklaşık 146.000 tonluk 22 ticaret gemisini batırdılar; kendi kayıpları tek bir denizaltıydı. Bu, savaşın en büyük konvoy muharebesiydi. İngiliz Amiralliği daha sonra, Almanların Yeni Dünya ile Eski Dünya arasındaki bağı koparmaya hiçbir zaman Mart 1943’ün ilk yirmi günündeki kadar yaklaşmadığı yargısına varacaktı."
+              en: "On 15 March the first train left Salonika for Auschwitz with some 2,800 people aboard. The city’s Sephardi Jews, whose ancestors had been welcomed into the Ottoman Empire after their expulsion from Spain in 1492, had been forced into ghettos in February under the SS officers Alois Brunner and Dieter Wisliceny. By August about 45,000–48,000 had been deported in 19 trains, and the great majority were murdered on arrival. Within five months a community that had shaped the life of the city for four and a half centuries was almost wiped out.",
+              tr: "15 Mart’ta Selanik’ten Auschwitz’e ilk tren yaklaşık 2.800 kişiyle yola çıktı. Ataları 1492’de İspanya’dan sürüldükten sonra Osmanlı Devleti’nin kucak açtığı şehrin Sefarad Yahudileri, şubatta SS subayları Alois Brunner ve Dieter Wisliceny’nin yönetiminde gettolara kapatılmıştı. Ağustosa kadar 45.000–48.000 kadar kişi 19 trenle sürüldü ve büyük çoğunluğu varışta öldürüldü. Dört buçuk yüzyıl boyunca şehrin hayatına damgasını vurmuş bir topluluk beş ay içinde neredeyse yok edildi."
+            },
+            tags: ["hol"]
+          },
+          {
+            d: "16–20",
+            h: { en: "The greatest convoy battle", tr: "En büyük konvoy muharebesi" },
+            x: {
+              en: "Between 16 and 20 March about 40 U-boats attacked the eastbound convoys HX 229 and SC 122 in mid-Atlantic, sinking 22 merchant ships for the loss of one submarine. It was the largest convoy battle of the war. In the first twenty days of March the Allies lost nearly 100 ships, and some in the British Admiralty feared that the convoy system itself no longer worked. Yet more escort groups, escort carriers and very long-range Liberator aircraft were about to close the mid-ocean air gap, and the codebreakers of Bletchley Park were reading U-boat signals again.",
+              tr: "16–20 Mart arasında 40 kadar Alman denizaltısı Atlas Okyanusu’nun ortasında doğuya giden HX 229 ve SC 122 konvoylarına saldırdı ve tek bir denizaltı kaybı karşılığında 22 ticaret gemisini batırdı. Bu, savaşın en büyük konvoy muharebesiydi. Martın ilk yirmi gününde Müttefikler 100’e yakın gemi kaybetti ve İngiliz Amiralliği’nde bazıları konvoy sisteminin artık işe yaramadığından korkmaya başladı. Oysa yeni refakat grupları, refakat uçak gemileri ve çok uzun menzilli Liberator uçakları okyanusun ortasındaki hava boşluğunu kapatmak üzereydi; Bletchley Park’taki şifre çözücüler de denizaltıların telsiz trafiğini yeniden okuyordu."
             },
             tags: ["sea"]
+          },
+          {
+            d: "20–28",
+            h: { en: "Montgomery breaks the Mareth Line", tr: "Montgomery Mareth Hattı’nı yarıyor" },
+            x: {
+              en: "On 20 March Montgomery’s Eighth Army attacked the Mareth Line, old French fortifications in southern Tunisia now held by Axis troops. The frontal assault stalled, but New Zealand and British armour swung round through the Tebaga Gap to the west and forced the defenders to withdraw by 28 March. Further north, at El Guettar on 23 March, the Americans of II Corps beat back an attack by the 10th Panzer Division, a sign that they had recovered from Kasserine. The Axis bridgehead in Africa was shrinking fast.",
+              tr: "Montgomery’nin Sekizinci Ordusu 20 Mart’ta, güney Tunus’ta Mihver birliklerinin savunduğu eski Fransız tahkimatı Mareth Hattı’na saldırdı. Cepheden yapılan saldırı tıkandı, ama Yeni Zelanda ve İngiliz zırhlı birlikleri batıdaki Tebaga Geçidi’nden dolanarak savunmacıları 28 Mart’a kadar geri çekilmeye zorladı. Daha kuzeyde, El Guettar’da 23 Mart’ta II. Kolordu’nun Amerikalıları 10. Zırhlı Tümen’in saldırısını püskürttü; bu, Kasserine yarasının kapandığının işaretiydi. Mihver’in Afrika’daki köprübaşı hızla daralıyordu."
+            },
+            tags: ["med"]
           }
         ]
       },
       {
         m: 4,
-        title: { en: "The Ghetto Rises", tr: "Getto Ayaklanıyor" },
+        title: { en: "Uprising in the Ghetto", tr: "Gettoda Ayaklanma" },
         intro: {
-          en: "On the eve of Passover the last Jews of Warsaw took up arms, while in Bermuda Allied diplomats found reasons to do almost nothing; the graves of Katyn split the Allied camp.",
-          tr: "Hamursuz Bayramı’nın arifesinde Varşova’nın son Yahudileri silaha sarıldı; Bermuda’da ise Müttefik diplomatlar neredeyse hiçbir şey yapmamak için gerekçe buldu. Katyn’deki toplu mezarlar Müttefik cephesini böldü."
+          en: "April brought revelations and defiance. Germany announced the discovery of the Katyn graves in order to split the Allies, American fighters killed Admiral Yamamoto in the air over Bougainville, and the Jews of the Warsaw ghetto rose against their murderers. Meanwhile British and American officials meeting in Bermuda to discuss the refugees agreed to do almost nothing.",
+          tr: "Nisan hem ifşaların hem de meydan okumanın ayı oldu. Almanya, Müttefikleri bölmek için Katyn’deki toplu mezarların bulunduğunu duyurdu, Amerikan avcı uçakları Bougainville semalarında Amiral Yamamoto’yu öldürdü ve Varşova gettosunun Yahudileri katillerine karşı ayaklandı. Bu arada Bermuda’da mülteci sorununu görüşen İngiliz ve Amerikalı yetkililer neredeyse hiçbir şey yapmamaya karar verdi."
+        },
+        why: {
+          en: "The Warsaw Ghetto Uprising became a lasting symbol of Jewish resistance, while the Bermuda Conference exposed how little the Allies were prepared to do to rescue Jews. Katyn opened a rift between the Soviet Union and the Polish government in London that would shape Poland’s fate after the war.",
+          tr: "Varşova Gettosu Ayaklanması Yahudi direnişinin kalıcı bir simgesi hâline gelirken, Bermuda Konferansı Müttefiklerin Yahudileri kurtarmak için ne kadar az şey yapmaya hazır olduğunu gözler önüne serdi. Katyn ise Sovyetler Birliği ile Londra’daki Polonya hükümeti arasında, Polonya’nın savaş sonrasındaki kaderini belirleyecek bir yarık açtı."
         },
         events: [
           {
-            d: "5–14",
-            h: { en: "Los Alamos opens its doors", tr: "Los Alamos kapılarını açıyor" },
+            d: "6–7",
+            h: { en: "The Allied armies meet in Tunisia", tr: "Müttefik orduları Tunus’ta birleşiyor" },
             x: {
-              en: "In the first half of April the scientists recruited by J. Robert Oppenheimer gathered on a remote mesa in New Mexico, where a boys’ ranch school had been turned into a secret weapons laboratory. Robert Serber’s introductory lectures — later printed as the “Los Alamos Primer” — laid out what an atomic bomb would require: enough fissile uranium-235 or plutonium, brought together fast enough to explode rather than fizzle. Within two years the laboratory would grow from a few hundred people to several thousand.",
-              tr: "Nisanın ilk yarısında J. Robert Oppenheimer’ın bir araya getirdiği bilim insanları, New Mexico’da ıssız bir yaylada, erkek çocuklara yönelik bir yatılı çiftlik okulundan dönüştürülmüş gizli bir silah laboratuvarında toplandı. Robert Serber’in giriş dersleri — sonradan “Los Alamos El Kitabı” adıyla basılacaktı — bir atom bombasının neler gerektirdiğini ortaya koydu: yeterli miktarda bölünebilir uranyum-235 ya da plütonyum ve bunların fos yerine patlama üretecek hızda bir araya getirilmesi. İki yıl içinde laboratuvar birkaç yüz kişiden birkaç bin kişiye büyüyecekti."
+              en: "On 6 April the Eighth Army stormed the Axis line at Wadi Akarit, the last natural barrier on the Tunisian coast. The next day its patrols met American troops coming from the west on the road between Gafsa and Gabès, joining up two Allied armies that had set out thousands of kilometres apart, from El Alamein and from Morocco. The Axis forces fell back into a pocket around Tunis and Bizerte, whose supply lines Allied aircraft and ships were now strangling. Over the Sicilian Channel, dozens of Axis transport planes were shot down in April alone.",
+              tr: "Sekizinci Ordu 6 Nisan’da, Tunus kıyısındaki son doğal engel olan Wadi Akarit’teki Mihver hattını yardı. Ertesi gün öncü devriyeleri Gafsa ile Gabès arasındaki yolda batıdan gelen Amerikan birlikleriyle karşılaştı; böylece biri El Alameyn’den, öteki Fas’tan, birbirinden binlerce kilometre uzakta yola çıkmış iki Müttefik ordusu birleşti. Mihver kuvvetleri Tunus ve Bizerte çevresindeki bir cebe çekildi; Müttefik uçakları ve gemileri bu cebin ikmal hatlarını artık boğuyordu. Yalnızca nisan ayında Sicilya Boğazı üzerinde onlarca Mihver nakliye uçağı düşürüldü."
             },
-            tags: ["sci"]
+            tags: ["med"]
           },
           {
-            d: "6–30",
-            h: { en: "Tunisia: the vice closes", tr: "Tunus: mengene kapanıyor" },
+            d: "13",
+            h: { en: "Katyn revealed", tr: "Katyn gün yüzüne çıkıyor" },
             x: {
-              en: "On 6 April the Eighth Army broke the Wadi Akarit position, and the next day its patrols met the Americans advancing from the west; the Axis armies were now penned into the north-eastern corner of Tunisia. Allied fighters strangled the air bridge from Sicily: in the “Palm Sunday Massacre” of 18 April they shot down dozens of lumbering Ju 52 transports off Cape Bon. In the last week of the month British, American and French troops fought their way onto the hills guarding Tunis and Bizerte.",
-              tr: "6 Nisan’da 8. Ordu Vadi Akarit mevzilerini yardı; ertesi gün öncü devriyeleri batıdan ilerleyen Amerikalılarla buluştu. Mihver orduları artık Tunus’un kuzeydoğu köşesine sıkışmıştı. Müttefik avcı uçakları Sicilya’dan kurulan hava köprüsünü boğdu: 18 Nisan’daki “Palmiye Pazarı Katliamı”nda Bon Burnu açıklarında hantal Ju 52 nakliye uçaklarından onlarcasını düşürdüler. Ayın son haftasında İngiliz, Amerikan ve Fransız birlikleri Tunus şehriyle Bizerte’yi koruyan tepelere doğru çarpışarak ilerledi."
+              en: "On 13 April Berlin radio announced that German troops had found mass graves of Polish officers in the Katyn forest near Smolensk. The victims were among some 22,000 Polish officers, policemen and professionals whom the Soviet secret police, the NKVD, had shot in the spring of 1940. When the Polish government-in-exile in London asked the International Red Cross to investigate, Stalin used this as a pretext to break off relations with it on 25 April. Moscow blamed the Germans, and only in 1990 did the Soviet Union admit the truth.",
+              tr: "Berlin radyosu 13 Nisan’da Alman askerlerinin Smolensk yakınlarındaki Katyn ormanında Polonyalı subaylara ait toplu mezarlar bulduğunu duyurdu. Kurbanlar, Sovyet gizli polisi NKVD’nin 1940 baharında kurşuna dizdiği 22.000 kadar Polonyalı subay, polis ve meslek sahibinin bir bölümüydü. Londra’daki sürgün Polonya hükümeti Uluslararası Kızılhaç’tan soruşturma isteyince Stalin bunu bahane ederek 25 Nisan’da bu hükümetle ilişkileri kesti. Moskova suçu Almanlara attı; Sovyetler Birliği gerçeği ancak 1990’da kabul etti."
             },
-            tags: ["med", "air"]
-          },
-          {
-            d: "13–25",
-            h: { en: "Katyn: the graves are announced", tr: "Katyn: toplu mezarlar açıklanıyor" },
-            x: {
-              en: "On 13 April Berlin radio announced the discovery in the Katyn Forest near Smolensk of mass graves of Polish officers, and blamed the Soviets. In fact some 22,000 Polish officers, policemen and members of the educated elite had been shot by the NKVD in the spring of 1940 at Katyn and other sites. When the Polish government in London asked the International Red Cross to investigate, Stalin accused it of collaborating with Hitler and broke off relations on 25 April — a rupture that foreshadowed the fight over Poland’s future; Moscow admitted the crime only in 1990.",
-              tr: "13 Nisan günü Berlin radyosu, Smolensk yakınlarındaki Katyn Ormanı’nda Polonyalı subaylara ait toplu mezarlar bulunduğunu duyurdu ve suçu Sovyetlere yükledi. Gerçekte yaklaşık 22.000 Polonyalı subay, polis ve aydın, 1940 baharında Katyn’de ve başka yerlerde NKVD tarafından kurşuna dizilmişti. Londra’daki Polonya hükümeti Uluslararası Kızılhaç’tan soruşturma isteyince Stalin onu Hitler’le iş birliği yapmakla suçladı ve 25 Nisan’da ilişkileri kesti. Bu kopuş Polonya’nın geleceği üzerindeki kavganın habercisiydi; Moskova cinayeti ancak 1990’da kabul edecekti."
-            },
-            tags: ["east", "dip"]
-          },
-          {
-            d: "15",
-            h: { en: "Hitler orders Operation Citadel", tr: "Hitler Zitadelle Harekâtı’nı emrediyor" },
-            x: {
-              en: "Operational Order No. 6 set out Operation Citadel (Zitadelle): a pincer attack from north and south to cut off the Soviet salient around Kursk. Hitler declared that the victory at Kursk must shine like a beacon to the world, but he then postponed the attack again and again to wait for the new Panther and Tiger tanks. Every week of delay was used by the Red Army, forewarned by its intelligence, to dig itself in.",
-              tr: "6 numaralı Harekât Emri, Zitadelle (Kale) Harekâtı’nı belirledi: Kursk çevresindeki Sovyet çıkıntısını kuzeyden ve güneyden bir kıskaçla kesip almak. Hitler, Kursk zaferinin dünyaya bir işaret fişeği gibi parlaması gerektiğini bildirdi; ama ardından yeni Panther ve Tiger tanklarını beklemek için taarruzu defalarca erteledi. İstihbaratı sayesinde önceden uyarılan Kızıl Ordu, geçen her haftayı toprağa daha derin gömülmek için kullandı."
-            },
-            tags: ["east"]
+            tags: ["dip", "east"]
           },
           {
             d: "18",
-            h: { en: "Admiral Yamamoto is shot down", tr: "Amiral Yamamoto’nun uçağı düşürülüyor" },
+            h: { en: "Admiral Yamamoto shot down", tr: "Amiral Yamamoto düşürülüyor" },
             x: {
-              en: "American codebreakers had read the itinerary of Admiral Isoroku Yamamoto, architect of Pearl Harbor and commander of the Combined Fleet, on an inspection tour of the northern Solomons. On the morning of 18 April long-range P-38 Lightning fighters flying from Guadalcanal intercepted his bomber near Bougainville and shot it down into the jungle; he was killed. Japan withheld the news until 21 May and gave him a state funeral — a heavy blow to the navy’s morale.",
-              tr: "Amerikalı şifre çözücüler, Pearl Harbor baskınının mimarı ve Birleşik Filo komutanı Amiral İsoroku Yamamoto’nun kuzey Solomonlar’a yapacağı denetim gezisinin programını okumuştu. 18 Nisan sabahı Guadalcanal’dan kalkan uzun menzilli P-38 Lightning avcıları, Bougainville yakınlarında onun bombardıman uçağını yakalayıp cengele düşürdü; Yamamoto öldü. Japonya haberi 21 Mayıs’a dek gizledi ve ona devlet töreni düzenledi; donanmanın morali ağır bir darbe almıştı."
+              en: "American codebreakers learned that Admiral Isoroku Yamamoto, the architect of the attack on Pearl Harbor, would fly to inspect bases around Bougainville. On 18 April sixteen long-range P-38 fighters from Guadalcanal intercepted his bomber over the island’s jungle and shot it down, killing him. Tokyo kept his death secret for more than a month and then gave him a state funeral. Japan had lost its most able naval commander, and the operation showed how deeply Allied intelligence could now see into Japanese plans.",
+              tr: "Amerikalı şifre çözücüler, Pearl Harbor saldırısının mimarı Amiral Isoroku Yamamoto’nun Bougainville çevresindeki üsleri denetlemek için uçacağını öğrendi. 18 Nisan’da Guadalcanal’dan kalkan on altı uzun menzilli P-38 avcı uçağı, Yamamoto’yu taşıyan bombardıman uçağını adanın ormanları üzerinde yakalayıp düşürdü ve amiral hayatını kaybetti. Tokyo ölümünü bir aydan uzun süre gizledi, ardından onu devlet töreniyle toprağa verdi. Japonya en yetenekli deniz komutanını yitirmişti; harekât, Müttefik istihbaratının Japon planlarını artık ne kadar derinden okuyabildiğini de gösterdi."
             },
             tags: ["pac", "air"]
           },
           {
             d: "19",
-            h: { en: "The Warsaw Ghetto Uprising begins", tr: "Varşova Gettosu Ayaklanması başlıyor" },
+            h: { en: "The Warsaw Ghetto Uprising", tr: "Varşova Gettosu Ayaklanması" },
             x: {
-              en: "On 19 April, the eve of Passover, German troops and police entered the Warsaw ghetto to deport its remaining 50,000 or more inhabitants and met gunfire, grenades and petrol bombs. A few hundred poorly armed fighters of the Jewish Combat Organization (ŻOB) under the 23-year-old Mordechai Anielewicz, together with the Jewish Military Union (ŻZW), drove them back on the first day. SS General Jürgen Stroop, who took command, answered by burning the ghetto block by block and smoking or blasting people out of their bunkers — yet the resistance went on for nearly four weeks, longer than many national armies had held out in 1939–40.",
-              tr: "19 Nisan’da, Hamursuz Bayramı’nın arifesinde, Alman askerleri ve polisleri gettoda kalan 50.000’i aşkın insanı sürmek için içeri girdi ve kurşunla, el bombalarıyla, benzin şişeleriyle karşılandı. 23 yaşındaki Mordechai Anielewicz komutasındaki Yahudi Savaş Örgütü’nün (ŻOB) kötü silahlanmış birkaç yüz militanı, Yahudi Askerî Birliği (ŻZW) ile birlikte ilk gün Almanları geri püskürttü. Komutayı devralan SS generali Jürgen Stroop, gettoyu blok blok ateşe vererek ve insanları sığınaklarından dumanla, patlayıcıyla çıkararak karşılık verdi; buna rağmen direniş yaklaşık dört hafta sürdü: 1939–40’ta pek çok ulusal ordunun dayanabildiğinden daha uzun."
+              en: "At dawn on 19 April, the eve of Passover, German troops and police entered the Warsaw ghetto to deport its remaining 50,000 or so inhabitants. They were met by several hundred fighters of the ŻOB and the Jewish Military Union (ŻZW), armed with pistols, a few rifles and home-made bombs, and were driven back; that morning SS General Jürgen Stroop took over command. Unable to win street by street, Stroop began burning the ghetto down building by building. On 23 April Mordechai Anielewicz wrote to his comrade Yitzhak Zuckerman, outside the walls, that “the dream of my life has risen to become fact”.",
+              tr: "Pesah (Hamursuz) Bayramı’nın arifesi olan 19 Nisan’ın şafağında, Alman askerleri ve polisleri, gettoda kalan 50.000 kadar insanı sürmek için Varşova gettosuna girdi. Karşılarında tabancalar, birkaç tüfek ve el yapımı bombalarla silahlanmış, ŻOB ile Yahudi Askerî Birliği’ne (ŻZW) bağlı birkaç yüz savaşçı buldular ve geri püskürtüldüler; aynı sabah komutayı SS Generali Jürgen Stroop devraldı. Sokak sokak kazanamayan Stroop, gettoyu bina bina ateşe vermeye başladı. 23 Nisan’da Mordechai Anielewicz, getto duvarlarının dışındaki yoldaşı Yitzhak Zuckerman’a yazdığı mektupta “hayatımın düşü gerçeğe dönüştü” diyordu."
+            },
+            tags: ["hol"]
+          },
+          {
+            d: "19",
+            h: { en: "The attack on the twentieth convoy", tr: "Yirminci konvoya baskın" },
+            x: {
+              en: "On the evening of 19 April, three young members of the Belgian resistance, armed with a single pistol and a lantern covered in red paper, stopped the twentieth deportation train from the Mechelen camp to Auschwitz near Boortmeerbeek. They forced open a wagon, and later in the journey other deportees broke out too; more than 200 people jumped from the train. Some were shot or recaptured, but more than a hundred got away. It is remembered as one of the very few armed attacks on a Holocaust deportation train.",
+              tr: "19 Nisan akşamı Belçika direnişinden üç genç, tek bir tabanca ve kırmızı kâğıda sarılmış bir fenerle, Mechelen kampından Auschwitz’e giden yirminci sürgün trenini Boortmeerbeek yakınlarında durdurdu. Bir vagonu zorla açtılar; yolculuğun ilerleyen saatlerinde başka sürgünler de vagonlardan kaçtı ve 200’den fazla kişi trenden atladı. Bazıları vuruldu ya da yeniden yakalandı, ama yüzden fazlası kurtulmayı başardı. Olay, Holokost sürgün trenlerine yapılmış çok az sayıdaki silahlı saldırıdan biri olarak hatırlanır."
             },
             tags: ["hol"]
           },
           {
             d: "19–30",
-            h: { en: "The Bermuda Conference: rescue postponed", tr: "Bermuda Konferansı: kurtarma ertelendi" },
+            h: { en: "The Bermuda Conference fails the refugees", tr: "Bermuda Konferansı mültecileri yüzüstü bırakıyor" },
             x: {
-              en: "On the very day the ghetto rose, British and American delegates met in Bermuda to discuss the refugee problem. Constrained by immigration quotas, shipping priorities and the fear of appearing to wage the war on behalf of the Jews, they agreed only to move a few thousand refugees from Spain to North Africa and to revive a moribund intergovernmental committee. The conclusions were kept secret; critics at the time called the conference a mockery.",
-              tr: "Gettonun ayaklandığı gün, İngiliz ve Amerikan delegeleri mülteci sorununu görüşmek üzere Bermuda’da toplandı. Göç kotaları, gemi tahsisindeki öncelikler ve savaşı Yahudiler uğruna yürütüyor görünme kaygısıyla elleri bağlı olan delegeler, yalnızca İspanya’daki birkaç bin mültecinin Kuzey Afrika’ya taşınmasında ve can çekişen bir hükümetler arası komitenin canlandırılmasında anlaşabildi. Kararlar gizli tutuldu; dönemin eleştirmenleri konferansı bir alay konusu olarak nitelendirdi."
+              en: "From 19 to 30 April, British and American officials met on Bermuda, far from the press, to discuss the refugees of Nazi Europe. They ruled out negotiations with Germany, any change to American immigration quotas and any opening of Palestine beyond existing British limits, and they even avoided saying plainly that the Jews were Hitler’s chief victims. The meeting produced little beyond the revival of a largely powerless intergovernmental committee on refugees, and its conclusions were kept secret. On the day it opened, the Warsaw ghetto had risen.",
+              tr: "19–30 Nisan arasında İngiliz ve Amerikalı yetkililer, basından uzakta, Bermuda’da Nazi Avrupası’nın mültecilerini görüştü. Almanya’yla müzakereyi, ABD göç kotalarında herhangi bir değişikliği ve Filistin’e İngilizlerin koyduğu mevcut sınırların ötesinde göçmen kabul edilmesini baştan dışladılar; Hitler’in başlıca kurbanlarının Yahudiler olduğunu açıkça söylemekten bile kaçındılar. Toplantıdan, büyük ölçüde etkisiz bir hükümetlerarası mülteci komitesinin yeniden canlandırılması dışında pek bir şey çıkmadı ve kararları gizli tutuldu. Konferansın açıldığı gün Varşova gettosu ayaklanmıştı."
             },
-            tags: ["hol", "dip"]
+            tags: ["dip", "hol"]
+          },
+          {
+            d: "28",
+            h: { en: "Convoy ONS 5 turns the tide", tr: "ONS 5 konvoyu dengeyi değiştiriyor" },
+            x: {
+              en: "From 28 April to 6 May, some 40 U-boats attacked the slow westbound convoy ONS 5 in the stormy North Atlantic. They sank 13 merchant ships, but the escorts, using radar in fog and working as practised teams, destroyed at least six U-boats. For the first time a wolf pack had been clearly beaten in a long battle around a convoy. It was a sign of what was coming in May.",
+              tr: "28 Nisan–6 Mayıs arasında 40 kadar Alman denizaltısı, fırtınalı Kuzey Atlantik’te batıya giden yavaş ONS 5 konvoyuna saldırdı. 13 ticaret gemisini batırdılar; ama siste radar kullanan ve deneyimli ekipler hâlinde çalışan refakat gemileri en az altı denizaltıyı yok etti. İlk kez bir denizaltı “kurt sürüsü”, bir konvoy çevresinde süren uzun bir muharebede açıkça yenilmişti. Bu, mayısta olacakların habercisiydi."
+            },
+            tags: ["sea"]
           },
           {
             d: "30",
-            h: { en: "Operation Mincemeat: the man who never was", tr: "Mincemeat Harekâtı: hiç yaşamamış adam" },
+            h: { en: "Operation Mincemeat", tr: "Mincemeat Harekâtı" },
             x: {
-              en: "Before dawn on 30 April the British submarine HMS Seraph released a corpse dressed as a Royal Marines officer, “Major William Martin”, off the Spanish coast near Huelva, with a briefcase chained to his wrist. The forged letters inside suggested that the coming Allied landings would strike Greece and Sardinia, with Sicily only a feint; Spanish officials passed copies to German intelligence, and Hitler strengthened his defences in Greece and Sardinia. The body was that of a Welsh vagrant, Glyndwr Michael, whose name was made public only in 1996.",
-              tr: "30 Nisan şafağından önce İngiliz denizaltısı HMS Seraph, İspanya kıyısında Huelva açıklarında, bileğine zincirle bir evrak çantası bağlanmış ve Kraliyet Deniz Piyadeleri subayı kılığına sokulmuş bir cesedi, “Binbaşı William Martin”i denize bıraktı. Çantadaki sahte mektuplar Müttefik çıkarmasının Yunanistan’a ve Sardinya’ya yapılacağını, Sicilya’nın yalnızca bir aldatmaca olduğunu ima ediyordu; İspanyol yetkililer kopyaları Alman istihbaratına iletti, Hitler de Yunanistan’daki ve Sardinya’daki savunmasını güçlendirdi. Ceset, adı ancak 1996’da açıklanan Galli bir evsize, Glyndwr Michael’a aitti."
+              en: "Early on 30 April a British submarine released a corpse dressed as a Royal Marines officer into the sea off Huelva in Spain. Chained to it was a briefcase of forged letters hinting that the next Allied landings would come in Greece and Sardinia, not Sicily. The body was that of Glyndwr Michael, a homeless Welshman who had died in London, and the papers reached German intelligence as planned. Berlin took the bait and sent reinforcements to Greece, which helped the real invasion of Sicily in July.",
+              tr: "30 Nisan sabahının erken saatlerinde bir İngiliz denizaltısı, İspanya’da Huelva açıklarında denize Kraliyet Deniz Piyadeleri subayı kılığına sokulmuş bir ceset bıraktı. Cesede zincirle bağlı çantada, Müttefiklerin bir sonraki çıkarmasının Sicilya’ya değil Yunanistan ve Sardinya’ya yapılacağını ima eden sahte mektuplar vardı. Ceset, Londra’da ölmüş evsiz bir Galli olan Glyndwr Michael’a aitti ve belgeler planlandığı gibi Alman istihbaratının eline geçti. Berlin yemi yuttu ve Yunanistan’a takviye gönderdi; bu da temmuzdaki gerçek Sicilya çıkarmasına yardımcı oldu."
             },
-            tags: ["med", "dip"]
+            tags: ["med"]
           }
         ]
       },
@@ -334,70 +357,65 @@
         m: 5,
         title: { en: "Black May", tr: "Kara Mayıs" },
         intro: {
-          en: "The Axis armies in Africa surrendered, the U-boats were driven from the North Atlantic, and the Warsaw ghetto was burned to the ground.",
-          tr: "Afrika’daki Mihver orduları teslim oldu, denizaltılar Kuzey Atlantik’ten sürüldü ve Varşova Gettosu yerle bir edildi."
+          en: "In May the Axis lost Africa and the U-boats lost the Atlantic. Some 250,000 German and Italian soldiers surrendered in Tunisia, and Dönitz pulled his submarines out of the North Atlantic after losing 41 in a single month. In Warsaw the Germans finished off the ghetto, and above the Ruhr British bombers breached two great dams.",
+          tr: "Mayısta Mihver Afrika’yı, Alman denizaltıları da Atlas Okyanusu’nu kaybetti. Tunus’ta 250.000 kadar Alman ve İtalyan askeri teslim oldu; tek bir ayda 41 denizaltı yitiren Dönitz de denizaltılarını Kuzey Atlantik’ten çekti. Varşova’da Almanlar gettoyu tamamen yok etti, Ruhr bölgesinde ise İngiliz bombardıman uçakları iki büyük barajı yıktı."
+        },
+        why: {
+          en: "Victory in Tunisia opened the Mediterranean and prepared the invasion of Italy, while Black May secured the Atlantic route by which the armies for D-Day would cross. The destruction of the Warsaw ghetto showed that no resistance, however brave, could shake the Nazi resolve to murder every Jew within reach.",
+          tr: "Tunus zaferi Akdeniz’i açtı ve İtalya’nın işgalini hazırladı; Kara Mayıs ise D-Day (D-Günü) ordularının geçeceği Atlas yolunu güvenceye aldı. Varşova gettosunun yok edilmesi, ne kadar cesur olursa olsun hiçbir direnişin Nazilerin ulaşabildikleri her Yahudiyi öldürme kararlılığını sarsamayacağını gösterdi."
         },
         events: [
           {
-            d: "4–24",
-            h: { en: "Black May: the U-boats are beaten", tr: "Kara Mayıs: denizaltılar yeniliyor" },
+            d: "3–4",
+            h: { en: "Hitler postpones the Kursk offensive", tr: "Hitler Kursk taarruzunu erteliyor" },
             x: {
-              en: "Around convoy ONS 5, in the first days of May, escort groups sank six U-boats while losing 13 merchant ships — the sign that the balance had tipped. Very-long-range Liberators closing the air gap, escort carriers, centimetric radar, High-Frequency Direction Finding and the reading of German naval signals combined to turn the hunters into the hunted: in May the U-boat arm lost 41 boats, among them U-954 with Admiral Dönitz’s son Peter aboard. On 24 May Dönitz withdrew his packs from the North Atlantic; the U-boats would return, but they never again threatened to cut Britain’s lifeline.",
-              tr: "Mayısın ilk günlerinde ONS 5 konvoyu çevresinde refakat grupları 13 ticaret gemisi yitirirken altı denizaltı batırdı; bu, terazinin artık öbür yana eğildiğinin işaretiydi. Hava boşluğunu kapatan çok uzun menzilli Liberator uçakları, eskort uçak gemileri, santimetrik radar, yüksek frekanslı yön bulma sistemleri ve Alman deniz telsiz trafiğinin okunması bir araya gelince avcılar av durumuna düştü: denizaltı filosu mayıs ayında 41 tekne kaybetti; bunlardan biri, Amiral Dönitz’in oğlu Peter’in görev yaptığı U-954’tü. 24 Mayıs günü Dönitz sürülerini Kuzey Atlantik’ten çekti; denizaltılar geri dönecekti ama İngiltere’nin can damarını bir daha hiç bu kadar tehdit edemeyeceklerdi."
+              en: "At a conference in Munich on 3–4 May, Hitler heard his generals argue over Operation Citadel, the planned attack on the Kursk bulge. Some wanted to strike at once, before the Soviets could dig in, while Guderian doubted the whole plan. Hitler chose to wait until more of the new Panther and Tiger tanks reached the front, and the offensive was put off again and again until July. Every week of delay gave the Red Army more time to turn the salient into a fortress.",
+              tr: "Hitler 3–4 Mayıs’ta Münih’te yapılan bir toplantıda, generallerinin Kursk çıkıntısına yönelik planlanan Kale (Zitadelle) Harekâtı üzerine tartışmasını dinledi. Bazıları Sovyetler mevzilenmeden hemen saldırmak istiyordu, Guderian ise planın bütününden kuşkuluydu. Hitler yeni Panther ve Tiger tanklarının daha fazlası cepheye ulaşana kadar beklemeyi seçti ve taarruz temmuza kadar defalarca ertelendi. Geçen her hafta Kızıl Ordu’ya çıkıntıyı bir kaleye dönüştürmek için zaman kazandırdı."
             },
-            tags: ["sea"]
+            tags: ["east"]
           },
           {
-            d: "7",
-            h: { en: "Tunis and Bizerte fall", tr: "Tunus ve Bizerte düşüyor" },
+            d: "7–13",
+            h: { en: "The Axis surrenders in Tunisia", tr: "Mihver Tunus’ta teslim oluyor" },
             x: {
-              en: "Alexander’s final offensive broke through in the Medjerda valley on 6 May, and the next afternoon British armoured cars of the First Army drove into Tunis while the US II Corps entered Bizerte. The Axis front collapsed into pockets on the Cape Bon peninsula and in the hills south of Tunis. With the Royal Navy patrolling the straits, there was no Dunkirk for the Germans and Italians: almost nobody escaped to Sicily.",
-              tr: "Alexander’ın son taarruzu 6 Mayıs’ta Mecerde vadisinde cepheyi yardı; ertesi öğleden sonra 1. Ordu’nun İngiliz zırhlı araçları Tunus şehrine girerken ABD 2. Kolordusu da Bizerte’ye girdi. Mihver cephesi Bon Burnu yarımadasında ve Tunus’un güneyindeki tepelerde dağınık ceplere bölündü. Kraliyet Donanması boğazı tuttuğundan Almanlar ve İtalyanlar için bir Dunkirk olmadı: Sicilya’ya kaçabilen neredeyse hiç kimse yoktu."
+              en: "British troops entered Tunis and Americans took Bizerte on 7 May, and the Axis armies trapped on Cape Bon began to give up. General von Arnim was captured on 12 May, and the Italian Marshal Giovanni Messe surrendered the last units the next day; roughly 250,000 German and Italian soldiers went into captivity, more than at Stalingrad. General Alexander signalled Churchill, “Sir, it is my duty to report that the Tunisian campaign is over… We are masters of the North African shores.” To the very end, Hitler had poured men into Tunisia rather than evacuate them.",
+              tr: "7 Mayıs’ta İngiliz birlikleri Tunus’a, Amerikalılar Bizerte’ye girdi ve Bon Burnu’nda sıkışan Mihver orduları teslim olmaya başladı. General von Arnim 12 Mayıs’ta esir alındı, İtalyan Mareşal Giovanni Messe de ertesi gün son birlikleri teslim etti; Stalingrad’dakinden de fazla, 250.000 kadar Alman ve İtalyan askeri esir düştü. General Alexander Churchill’e “Efendim, Tunus harekâtının sona erdiğini bildirmek görevimdir… Kuzey Afrika kıyılarının hâkimiyiz.” diye telgraf çekti. Hitler, askerlerini tahliye etmek yerine son ana kadar Tunus’a yeni birlikler yığmıştı."
             },
             tags: ["med"]
           },
           {
-            d: "8–16",
-            h: { en: "The Warsaw ghetto is razed", tr: "Varşova Gettosu yerle bir ediliyor" },
-            x: {
-              en: "On 8 May the Germans reached the ŻOB command bunker at Miła 18, where Mordechai Anielewicz and dozens of fighters died; a few survivors, among them Marek Edelman, escaped through the sewers two days later. In London on 12 May Szmul Zygielbojm, the Jewish Bund’s representative on the Polish National Council, took his own life in protest at the world’s indifference. On 16 May Jürgen Stroop blew up the Great Synagogue on Tłomackie Street; his report, a leather-bound album of daily communiqués and photographs, bore the title “Es gibt keinen jüdischen Wohnbezirk in Warschau mehr!” — “There is no longer a Jewish quarter in Warsaw!” It counted 56,065 Jews captured or killed; thousands were shot on the spot or sent to Treblinka, and most of the rest died in the camps of the Lublin district that autumn.",
-              tr: "8 Mayıs’ta Almanlar ŻOB’un Miła 18’deki komuta sığınağına ulaştı; Mordechai Anielewicz ve onlarca militan orada öldü. Aralarında Marek Edelman’ın da bulunduğu bir avuç kişi iki gün sonra kanalizasyondan kaçmayı başardı. 12 Mayıs’ta Londra’da Yahudi Bund’un Polonya Ulusal Konseyi’ndeki temsilcisi Szmul Zygielbojm, dünyanın kayıtsızlığını protesto etmek için canına kıydı. 16 Mayıs günü Jürgen Stroop Tłomackie Sokağı’ndaki Büyük Sinagog’u havaya uçurdu; günlük raporlarla fotoğraflardan oluşan deri ciltli albümünün başlığı şuydu: “Es gibt keinen jüdischen Wohnbezirk in Warschau mehr!” — “Varşova’da artık bir Yahudi mahallesi yok!” Rapor, 56.065 Yahudinin yakalandığını ya da öldürüldüğünü sayıyordu; binlercesi olduğu yerde kurşuna dizilmiş ya da Treblinka’ya gönderilmişti, geri kalanların çoğu da o sonbahar Lublin bölgesindeki kamplarda can verdi."
-            },
-            tags: ["hol"]
-          },
-          {
             d: "11–30",
-            h: { en: "Attu: the first “gyokusai”", tr: "Attu: ilk “gyokusai”" },
+            h: { en: "Death on Attu", tr: "Attu’da ölüm" },
             x: {
-              en: "On 11 May the US 7th Infantry Division landed on Attu in the Aleutians, the American soil Japan had seized in June 1942. Fog, frozen tundra and poorly equipped troops turned a planned short campaign into nearly three weeks of misery; frostbite and exposure caused as many casualties as enemy fire. On 29 May the last Japanese defenders launched a suicidal charge; of a garrison of about 2,500, only 28 were taken prisoner — Japanese propaganda hailed the end as a “gyokusai”, a shattering of the jewel, the word later used for Saipan and Iwo Jima.",
-              tr: "11 Mayıs günü ABD 7. Piyade Tümeni, Aleut Adaları’nda Japonya’nın Haziran 1942’de ele geçirdiği Amerikan toprağı Attu’ya çıktı. Sis, donmuş tundra ve yetersiz donatılmış birlikler, kısa sürmesi planlanan harekâtı üç haftaya yakın bir çileye çevirdi; donma ve soğuk, düşman ateşi kadar kayba yol açtı. 29 Mayıs’ta son Japon savunmacılar intihar niteliğinde bir hücuma kalktı; yaklaşık 2.500 kişilik garnizondan yalnızca 28 kişi esir alınabildi. Japon propagandası bu sonu, sonradan Saipan ve Iwo Jima için de kullanılacak bir sözcükle, “gyokusai” — “mücevherin parçalanması” — diye yüceltti."
+              en: "On 11 May American troops landed on Attu in the Aleutian Islands, which Japan had seized in June 1942. They fought for nearly three weeks in freezing fog, and on 29 May the last Japanese defenders made a mass charge into the American lines rather than surrender. Of more than 2,000 Japanese on the island, only 28 were taken alive, and some 550 Americans died. Japanese newspapers called the garrison’s end gyokusai, a “shattered jewel”, a word soon used for such last stands all across the Pacific.",
+              tr: "11 Mayıs’ta Amerikan birlikleri, Japonya’nın Haziran 1942’de ele geçirdiği Aleut Adaları’ndan Attu’ya çıktı. Dondurucu siste yaklaşık üç hafta çarpıştılar; 29 Mayıs’ta son Japon savunmacılar teslim olmak yerine Amerikan hatlarına toplu bir hücum yaptı. Adadaki 2.000’i aşkın Japon askerinden yalnızca 28’i sağ ele geçirildi, Amerikalılar da 550 kadar ölü verdi. Japon gazeteleri garnizonun sonunu “kırılan mücevher” anlamına gelen gyokusai sözcüğüyle andı; bu sözcük kısa sürede Pasifik’teki benzer son direnişlerin adı oldu."
             },
             tags: ["pac"]
           },
           {
             d: "12–25",
-            h: { en: "The Trident Conference sets a date", tr: "Trident Konferansı bir tarih belirliyor" },
+            h: { en: "Trident, the Washington conference", tr: "Trident, Washington konferansı" },
             x: {
-              en: "Meeting in Washington, Roosevelt, Churchill and their chiefs of staff argued out the strategy for the next year. The Americans secured a firm commitment to a cross-Channel invasion with a target date of 1 May 1944; the British won agreement that Sicily would be followed by operations to knock Italy out of the war. The Pacific offensives against Japan were also to be expanded — a compromise that kept both allies’ priorities alive.",
-              tr: "Washington’da toplanan Roosevelt, Churchill ve genelkurmay başkanları gelecek yılın stratejisini tartışarak belirledi. Amerikalılar, hedef tarihi 1 Mayıs 1944 olan Manş ötesi çıkarma için kesin bir taahhüt kopardı; İngilizler ise Sicilya’nın ardından İtalya’yı savaş dışı bırakacak harekâtlar yapılması konusunda onay aldı. Japonya’ya karşı Pasifik taarruzları da genişletilecekti; iki müttefikin önceliklerini birlikte yaşatan bir uzlaşmaydı bu."
+              en: "From 12 to 25 May Churchill and Roosevelt met again in Washington. The Americans insisted on a firm date for the cross-Channel invasion, and the conference set it for 1 May 1944, while agreeing that after Sicily the war in the Mediterranean should go on with an attack on Italy. They also approved the plan for the combined bomber offensive and more supplies for China over the Himalayan air route known as the “Hump”. The tension between the American wish to concentrate on France and the British preference for the Mediterranean ran through the rest of the war.",
+              tr: "12–25 Mayıs arasında Churchill ile Roosevelt Washington’da yeniden bir araya geldi. Amerikalılar Manş Denizi’ni aşacak çıkarma için kesin bir tarih istedi ve konferans bu tarihi 1 Mayıs 1944 olarak belirledi; Sicilya’dan sonra İtalya’ya saldırılarak Akdeniz’deki savaşın sürdürülmesi de kabul edildi. Ortak bombardıman taarruzunun planı ve Himalayalar üzerinden “Tümsek” (Hump) adı verilen hava yoluyla Çin’e daha fazla yardım yapılması da onaylandı. Amerikalıların Fransa’ya yoğunlaşma isteği ile İngilizlerin Akdeniz tercihi arasındaki gerilim, savaşın sonuna kadar sürdü."
             },
             tags: ["dip"]
           },
           {
-            d: "13",
-            h: { en: "The Axis surrenders in Africa", tr: "Mihver Afrika’da teslim oluyor" },
+            d: "16",
+            h: { en: "The Warsaw ghetto is destroyed", tr: "Varşova gettosu yok ediliyor" },
             x: {
-              en: "General von Arnim was captured on 12 May, and on 13 May the Italian Marshal Messe surrendered the last Axis forces in Tunisia. Some 230,000–250,000 German and Italian soldiers went into captivity — a loss comparable to Stalingrad, including many of the veterans of the Afrika Korps. General Alexander signalled Churchill: “We are masters of the North African shores.”",
-              tr: "General von Arnim 12 Mayıs’ta esir düştü; 13 Mayıs günü İtalyan Mareşal Messe Tunus’taki son Mihver kuvvetleriyle teslim oldu. Aralarında Afrika Kolordusu’nun gazilerinin de bulunduğu 230.000–250.000 kadar Alman ve İtalyan asker esir alındı; kayıp Stalingrad’la kıyaslanacak boyuttaydı. General Alexander, Churchill’e şu telgrafı çekti: “Kuzey Afrika kıyılarının efendisi artık biziz.”"
+              en: "On 8 May the Germans found the ŻOB command bunker at 18 Miła Street, where Mordechai Anielewicz and many of his comrades died; a few fighters later escaped through the sewers. On 16 May Stroop blew up the Great Synagogue on Tłomackie Street and reported that the Jewish quarter of Warsaw no longer existed. By his own count some 56,000 Jews had been captured or killed, about 7,000 of them shot in the ghetto, and most of the rest were sent to Treblinka, Majdanek and labour camps. On 12 May in London, Szmul Zygielbojm of the Polish National Council had taken his own life, leaving a letter that condemned the world’s indifference.",
+              tr: "8 Mayıs’ta Almanlar ŻOB’un Miła Sokağı 18 numaradaki komuta sığınağını buldu; Mordechai Anielewicz ve pek çok yoldaşı orada öldü, birkaç savaşçı ise daha sonra kanalizasyon yoluyla kaçtı. 16 Mayıs’ta Stroop, Tłomackie Sokağı’ndaki Büyük Sinagog’u havaya uçurdu ve Varşova’daki Yahudi mahallesinin artık var olmadığını bildirdi. Kendi hesabına göre 56.000 kadar Yahudi yakalanmış ya da öldürülmüştü; bunların 7.000 kadarı gettoda kurşuna dizilmiş, kalanların çoğu Treblinka’ya, Majdanek’e ve çalışma kamplarına gönderilmişti. 12 Mayıs’ta Londra’da, Polonya Ulusal Konseyi üyesi Szmul Zygielbojm, dünyanın kayıtsızlığını kınayan bir mektup bırakarak canına kıymıştı."
             },
-            tags: ["med"]
+            tags: ["hol"]
           },
           {
             d: "16–17",
-            h: { en: "The Dambusters raid", tr: "Baraj Yıkıcılar akını" },
+            h: { en: "The Dambusters raid", tr: "Baraj Yıkıcılar baskını" },
             x: {
-              en: "On the night of 16–17 May, nineteen Lancasters of the RAF’s new 617 Squadron under Wing Commander Guy Gibson attacked the dams of the Ruhr with Barnes Wallis’s drum-shaped “bouncing bombs”, released at 60 feet over the water. The Möhne and Eder dams were breached and the Sorpe damaged; floodwaters killed some 1,300–1,600 people, many of them Soviet and other forced labourers in camps along the valleys. Eight aircraft and 53 of the 133 airmen were lost; the damage to industry was repaired within months, but the raid became a legend of the air war.",
-              tr: "16’yı 17 Mayıs’a bağlayan gece, Yarbay Guy Gibson komutasındaki yeni kurulmuş 617. Filo’nun on dokuz Lancaster’ı, Barnes Wallis’in tasarladığı ve suyun yalnızca 18 metre üzerinden bırakılan silindir biçimli “sekerek giden bombalar”la Ruhr’un barajlarına saldırdı. Möhne ve Eder barajları yıkıldı, Sorpe hasar gördü; sel suları, aralarında vadilerdeki kamplarda tutulan çok sayıda Sovyet ve başka ülkelerden getirilmiş zorunlu işçinin de bulunduğu 1.300–1.600 kişiyi boğdu. Sekiz uçak ve 133 havacıdan 53’ü kaybedildi; sanayideki hasar birkaç ayda onarıldı, ama akın hava savaşının efsanelerinden biri oldu."
+              en: "On the night of 16–17 May, 19 Lancasters of the newly formed No. 617 Squadron under Wing Commander Guy Gibson attacked the dams above the Ruhr with a special weapon designed by Barnes Wallis. They breached the Möhne and Eder dams and sent floods down the valleys, but lost 8 aircraft and 53 of their 133 airmen. On the ground some 1,300–1,600 people drowned, many of them forced labourers from the Soviet Union and other occupied countries. Industrial output recovered within weeks, yet the raid became a legend in Britain and was part of the months-long Battle of the Ruhr.",
+              tr: "16’yı 17 Mayıs’a bağlayan gece, yeni kurulan 617. Filo’nun 19 Lancaster uçağı, Yarbay Guy Gibson komutasında, Barnes Wallis’in tasarladığı özel bir silahla Ruhr havzasının yukarısındaki barajlara saldırdı. Möhne ve Eder barajlarını yıkıp vadilere sel saldılar, ama 8 uçak ve 133 kişilik uçuş personelinden 53’ünü kaybettiler. Yerde 1.300–1.600 kadar insan boğuldu; bunların çoğu Sovyetler Birliği’nden ve öteki işgal altındaki ülkelerden getirilip zorla çalıştırılan işçilerdi. Sanayi üretimi birkaç hafta içinde toparlandı, yine de baskın İngiltere’de efsaneleşti ve aylarca süren Ruhr Muharebesi’nin bir parçası oldu."
             },
             tags: ["air"]
           },
@@ -405,90 +423,103 @@
             d: "22",
             h: { en: "Stalin dissolves the Comintern", tr: "Stalin Komintern’i dağıtıyor" },
             x: {
-              en: "On 22 May Moscow announced the dissolution of the Communist International, the body founded in 1919 to direct the world revolution. The decision, taken the week before, was a gesture to Stalin’s Western allies, meant to calm fears of Soviet subversion while the Red Army still needed Lend-Lease and a second front. In practice the foreign communist parties remained closely tied to Moscow.",
-              tr: "22 Mayıs günü Moskova, dünya devrimini yönetmek üzere 1919’da kurulan Komünist Enternasyonal’in dağıtıldığını duyurdu. Bir hafta önce alınan bu karar, Stalin’in Batılı müttefiklerine yönelik bir jestti: Kızıl Ordu’nun hâlâ Ödünç Verme ve Kiralama yardımına ve ikinci cepheye ihtiyaç duyduğu bir dönemde Sovyet yıkıcılığına dair kaygıları yatıştırmayı amaçlıyordu. Uygulamada yabancı komünist partiler Moskova’ya sıkı sıkıya bağlı kaldı."
+              en: "On 22 May Moscow published the decision, taken on 15 May, to dissolve the Communist International, or Comintern, founded in 1919 to spread revolution around the world. The move was aimed at Stalin’s Western allies, to calm fears in Britain and the United States that local communist parties were simply Soviet agents. In practice Moscow kept close control of those parties through other channels. The gesture came while the Allies were quarrelling over Katyn and the date of a second front.",
+              tr: "Moskova 22 Mayıs’ta, 1919’da dünya devrimini yaymak için kurulan Komünist Enternasyonal’in (Komintern) feshedilmesine dair 15 Mayıs’ta alınan kararı yayımladı. Bu adım Stalin’in Batılı müttefiklerine yönelikti; İngiltere’de ve ABD’de yerel komünist partilerin yalnızca Sovyet ajanı olduğu yolundaki kaygıları yatıştırmayı amaçlıyordu. Uygulamada Moskova bu partileri başka kanallardan sıkı denetim altında tutmayı sürdürdü. Jest, Müttefiklerin Katyn’i ve ikinci cephenin tarihini tartıştığı günlere denk geldi."
             },
             tags: ["dip"]
+          },
+          {
+            d: "24",
+            h: { en: "Black May, Dönitz withdraws", tr: "Kara Mayıs, Dönitz geri çekiliyor" },
+            x: {
+              en: "In May 1943 the Allies sank 41 U-boats, about a quarter of those at sea, while merchant ship losses fell sharply. Long-range aircraft, escort carriers, radar, radio direction-finding and broken codes had come together, and the hunters had become the hunted. On 24 May Admiral Karl Dönitz withdrew his boats from the North Atlantic; five days earlier his own son Peter had died aboard U-954. The U-boats fought on until 1945, but they never again seriously threatened the convoys.",
+              tr: "Mayıs 1943’te Müttefikler, denizdeki Alman denizaltılarının yaklaşık dörtte biri olan 41 denizaltıyı batırdı, ticaret gemisi kayıpları ise hızla düştü. Uzun menzilli uçaklar, refakat uçak gemileri, radar, telsizle yön bulma ve çözülen şifreler bir araya gelmiş, avcılar av olmuştu. 24 Mayıs’ta Amiral Karl Dönitz denizaltılarını Kuzey Atlantik’ten çekti; beş gün önce kendi oğlu Peter da U-954’te ölmüştü. Denizaltılar 1945’e kadar savaşmayı sürdürdü, ama konvoyları bir daha ciddi biçimde tehdit edemedi."
+            },
+            tags: ["sea", "sci"]
           }
         ]
       },
       {
         m: 6,
-        title: { en: "Before the Storm", tr: "Fırtına Öncesi" },
+        title: { en: "Before the Storm", tr: "Fırtınadan Önce" },
         intro: {
-          en: "A month of preparation: both sides massed armour around Kursk, the Allies set the priorities of the bomber offensive and closed in on Italy, and in the East the SS emptied the last ghettos.",
-          tr: "Hazırlık ayı: iki taraf da Kursk çevresine zırhlı kuvvet yığdı, Müttefikler bombardıman taarruzunun önceliklerini belirleyip İtalya’ya yaklaştı; Doğu’da ise SS son gettoları boşalttı."
+          en: "June was a month of preparation. Both sides massed forces around the Kursk bulge, the Allies ordered their bombers to destroy the Luftwaffe and its factories, and American industry reached full stride. Repression and unrest went on all the same, from Himmler’s order to liquidate the last ghettos in the east to race riots in Detroit and the arrest of the French resistance leader Jean Moulin.",
+          tr: "Haziran bir hazırlık ayıydı. İki taraf da Kursk çıkıntısı çevresinde kuvvet yığdı, Müttefikler bombardıman uçaklarına Luftwaffe’yi ve onun fabrikalarını yok etme emri verdi, Amerikan sanayisi de tam kapasiteye ulaştı. Yine de baskı ve huzursuzluk sürdü; Himmler doğudaki son gettoların tasfiyesini emretti, Detroit’te ırk ayaklanması çıktı ve Fransız direnişinin önderi Jean Moulin tutuklandı."
+        },
+        why: {
+          en: "The military and industrial build-up of June decided much of what followed. At Kursk the Soviets were ready as never before, and the flood of American production meant that the Allies could now replace losses that the Axis could not.",
+          tr: "Hazirandaki askerî ve sınai yığınak, sonrasında olacakların önemli bir bölümünü belirledi. Sovyetler Kursk’ta hiç olmadığı kadar hazırdı; Amerikan üretiminin seli de Müttefiklerin, Mihver’in karşılayamayacağı kayıpları artık yerine koyabileceği anlamına geliyordu."
         },
         events: [
           {
-            d: "1–21",
-            h: { en: "The last ghettos of the East are destroyed", tr: "Doğu’nun son gettoları yok ediliyor" },
-            x: {
-              en: "In June the SS and police liquidated the Lwów ghetto: its last inhabitants were shot or taken to the Janowska camp, where most were later murdered. On 21 June Himmler ordered all the remaining ghettos of the Reichskommissariat Ostland — the Baltic states and western Belarus — to be dissolved, their able-bodied inmates moved to concentration camps and the rest killed. Over the following months the ghettos of Białystok, Vilna, Minsk and Riga were destroyed in turn.",
-              tr: "Haziranda SS ve polis Lvov Gettosu’nu tasfiye etti: son sakinleri ya kurşuna dizildi ya da Janowska kampına götürüldü; bunların çoğu da sonradan orada öldürüldü. 21 Haziran günü Himmler, Ostland Reich Komiserliği’nde — Baltık ülkeleri ile Batı Belarus’ta — kalan bütün gettoların dağıtılmasını, çalışabilecek durumdakilerin toplama kamplarına aktarılmasını, geri kalanların öldürülmesini emretti. Sonraki aylarda Białystok, Vilna, Minsk ve Riga gettoları sırayla yok edildi."
-            },
-            tags: ["hol"]
-          },
-          {
             d: "1–30",
-            h: { en: "Kursk: the waiting salient", tr: "Kursk: bekleyen çıkıntı" },
+            h: { en: "The Kursk bulge becomes a fortress", tr: "Kursk çıkıntısı bir kaleye dönüşüyor" },
             x: {
-              en: "While Hitler postponed Citadel to wait for new tanks, the Red Army turned the Kursk bulge into the deepest defensive system of the war: belt after belt of trenches, minefields and anti-tank strongpoints reaching back some 250–300 km. By early July about 780,000 German soldiers with some 2,500–3,000 tanks and assault guns faced close to 1.9 million Soviet soldiers and about 5,000 tanks, counting the Steppe Front held in reserve. Behind the German lines partisans stepped up attacks on the railways, while German anti-partisan sweeps such as Operation Cottbus in Belarus burned villages and killed thousands of civilians.",
-              tr: "Hitler yeni tankları beklemek için Zitadelle Harekâtı’nı ertelerken Kızıl Ordu, Kursk çıkıntısını savaşın en derin savunma sistemine dönüştürdü: siper, mayın tarlası ve tanksavar mevzilerinden oluşan kuşaklar, 250–300 km derinliğe kadar birbirini izliyordu. Temmuz başına gelindiğinde 2.500–3.000 tank ve taarruz topuyla yaklaşık 780.000 Alman askeri, yedekteki Bozkır Cephesi de sayılınca 1,9 milyona yakın Sovyet askeri ve 5.000 kadar tankla karşı karşıyaydı. Alman hatlarının gerisinde partizanlar demiryollarına saldırılarını artırdı; Belarus’taki Cottbus Harekâtı gibi Alman partizan avı operasyonları ise köyleri yakıp binlerce sivili öldürdü."
+              en: "Warned by their intelligence services, the Soviets spent the spring turning the Kursk salient into the most heavily fortified battlefield of the war. Soldiers and some 300,000 local civilians dug thousands of kilometres of trenches and anti-tank ditches in successive defence belts, laid hundreds of thousands of mines and massed their artillery, while the Steppe Front waited in reserve behind the front. By early July about 1.9 million Soviet troops and over 5,000 tanks faced some 780,000 Germans with about 2,900 tanks and assault guns.",
+              tr: "İstihbarat servislerinin uyarısıyla Sovyetler baharı, Kursk çıkıntısını savaşın en ağır tahkim edilmiş muharebe alanına dönüştürerek geçirdi. Askerler ve 300.000 kadar yerel sivil, art arda uzanan savunma kuşaklarında binlerce kilometre siper ve tanksavar hendeği kazdı, yüz binlerce mayın döşedi ve topçuyu yığdı; Bozkır Cephesi ise cephenin gerisinde yedekte bekliyordu. Temmuz başında yaklaşık 1,9 milyon Sovyet askeri ve 5.000’i aşkın tank, 2.900 kadar tank ve taarruz topuna sahip 780.000 kadar Alman askerinin karşısındaydı."
             },
             tags: ["east"]
           },
           {
-            d: "3",
-            h: { en: "The French Committee of National Liberation is formed", tr: "Fransız Ulusal Kurtuluş Komitesi kuruluyor" },
+            d: "1–30",
+            h: { en: "The arsenal of democracy at full stride", tr: "Demokrasinin cephaneliği tam kapasitede" },
             x: {
-              en: "In Algiers on 3 June the rival Free French leaders, Charles de Gaulle and General Henri Giraud — Washington’s favourite — agreed to form a single French Committee of National Liberation (CFLN) under their joint presidency. It brought the French empire in Africa and the Free French forces under one authority. By the autumn de Gaulle had outmanoeuvred Giraud and stood alone at its head, the unchallenged leader of fighting France.",
-              tr: "3 Haziran günü Cezayir’de, birbirine rakip iki Özgür Fransız lideri — Charles de Gaulle ve Washington’ın gözdesi General Henri Giraud — ortak başkanlıklarında tek bir Fransız Ulusal Kurtuluş Komitesi (CFLN) kurmakta anlaştı. Komite, Fransa’nın Afrika’daki imparatorluğunu ve Özgür Fransız kuvvetlerini tek bir otoritenin altında topladı. Sonbahara gelindiğinde de Gaulle, Giraud’yu siyasi manevralarla saf dışı bırakıp komitenin tek başkanı, savaşan Fransa’nın tartışmasız lideri olmuştu."
+              en: "By mid-1943 American war production was nearing its peak. The United States built about 86,000 aircraft that year, against some 25,000 in Germany, and its shipyards turned out the standard cargo vessels called Liberty ships in a matter of weeks. Millions of women took jobs in factories and shipyards, and Norman Rockwell’s “Rosie the Riveter” cover for the Saturday Evening Post of 29 May 1943 made one of them a national symbol. Soviet factories, many of them moved east to the Urals and beyond in 1941, were also out-producing Germany in tanks and aircraft.",
+              tr: "1943 ortasında Amerikan savaş üretimi zirvesine yaklaşıyordu. ABD o yıl yaklaşık 86.000 uçak üretti, Almanya ise 25.000 kadar; tersaneler de Liberty adlı standart yük gemilerini birkaç hafta içinde denize indiriyordu. Milyonlarca kadın fabrikalarda ve tersanelerde çalışmaya başladı; Norman Rockwell’in Saturday Evening Post dergisinin 29 Mayıs 1943 sayısı için çizdiği “Perçinci Rosie” kapağı bu kadınlardan birini ulusal bir simgeye dönüştürdü. Çoğu 1941’de Urallar’a ve ötesine taşınan Sovyet fabrikaları da tank ve uçak üretiminde Almanya’yı geride bırakıyordu."
+            },
+            tags: ["sci", "home"]
+          },
+          {
+            d: "3",
+            h: { en: "De Gaulle and Giraud form a French committee", tr: "De Gaulle ile Giraud bir Fransız komitesi kuruyor" },
+            x: {
+              en: "On 3 June in Algiers, Charles de Gaulle and General Henri Giraud, rivals for the leadership of the Free French, formed the French Committee of National Liberation. It brought the Free French and the former Vichy forces in North Africa under one authority. De Gaulle, by far the better politician, soon pushed Giraud aside and was its sole president by November. The committee grew into the provisional government that would return to Paris in 1944.",
+              tr: "3 Haziran’da Cezayir’de, Özgür Fransızların önderliği için rekabet eden Charles de Gaulle ile General Henri Giraud, Fransız Ulusal Kurtuluş Komitesi’ni kurdu. Komite, Özgür Fransızları ve Kuzey Afrika’daki eski Vichy kuvvetlerini tek bir otorite altında topladı. Çok daha usta bir politikacı olan de Gaulle kısa sürede Giraud’yu kenara itti ve kasıma gelindiğinde komitenin tek başkanı olmuştu. Komite, 1944’te Paris’e dönecek geçici hükümetin çekirdeğine dönüştü."
             },
             tags: ["dip"]
           },
           {
-            d: "3–22",
-            h: { en: "Los Angeles and Detroit: violence on the American home front", tr: "Los Angeles ve Detroit: Amerikan cephe gerisinde şiddet" },
+            d: "10",
+            h: { en: "The Pointblank directive", tr: "Pointblank direktifi" },
             x: {
-              en: "In early June, in the “Zoot Suit Riots”, US servicemen roamed Los Angeles beating young Mexican Americans and stripping them of their distinctive suits while police largely looked on. On 20–22 June Detroit — swollen by war workers, Black and white, competing for housing and jobs — exploded in one of the worst race riots of the century: 34 people were killed, 25 of them Black, and some 6,000 federal troops were sent in to restore order. The riots exposed the gap between the war’s democratic slogans and the segregation at home.",
-              tr: "Haziran başındaki “Zoot Suit Ayaklanmaları”nda ABD askerleri Los Angeles sokaklarında dolaşıp genç Meksika kökenli Amerikalıları dövdü, onları kendilerine özgü şık takımlarından soydu; polis çoğunlukla seyirci kaldı. 20–22 Haziran’da, konut ve iş için yarışan siyah ve beyaz savaş işçileriyle dolup taşan Detroit, yüzyılın en ağır ırk ayaklanmalarından birine sahne oldu: 25’i siyah 34 kişi öldü, düzeni sağlamak için 6.000 kadar federal asker gönderildi. Olaylar, savaşın demokratik sloganlarıyla ülke içindeki ırk ayrımcılığı arasındaki uçurumu gözler önüne serdi."
+              en: "On 10 June the Allied chiefs issued the Pointblank directive, ordering the British and American bomber forces to give first priority to destroying the German fighter force and the aircraft factories that fed it. The RAF went on bombing cities by night, while the US Eighth Air Force tried precision attacks by day. Without long-range escort fighters, the American daylight raids of 1943 would prove terribly costly. Pointblank nevertheless named the goal that had to be reached before any landing in France, command of the air.",
+              tr: "Müttefik kurmay başkanları 10 Haziran’da Pointblank direktifini yayımlayarak İngiliz ve Amerikan bombardıman kuvvetlerine öncelikle Alman avcı uçağı gücünü ve onu besleyen uçak fabrikalarını yok etme görevi verdi. RAF geceleri şehirleri bombalamayı sürdürürken ABD Sekizinci Hava Kuvvetleri gündüzleri hedefi tam isabetle vurmayı amaçlayan saldırılar yaptı. Uzun menzilli refakat avcıları olmadan, Amerikalıların 1943’teki gündüz baskınları korkunç biçimde pahalıya patlayacaktı. Yine de Pointblank, Fransa’ya herhangi bir çıkarma yapılmadan önce ulaşılması gereken hedefi, yani hava hâkimiyetini açıkça ortaya koydu."
+            },
+            tags: ["air"]
+          },
+          {
+            d: "20–22",
+            h: { en: "Race riots in Los Angeles and Detroit", tr: "Los Angeles ve Detroit’te ırk ayaklanmaları" },
+            x: {
+              en: "In early June, servicemen in Los Angeles roamed the streets attacking young Mexican-Americans in “zoot suits”, while the police mostly arrested the victims. On 20 June fighting between Black and white residents broke out in Detroit, a booming war-industry city with desperately short housing, and raged for three days until federal troops restored order. Thirty-four people were killed, 25 of them Black. The riots laid bare the gap between a war for freedom abroad and segregation at home, which Black Americans answered with the “Double V” campaign for victory over fascism abroad and racism at home.",
+              tr: "Haziran başında Los Angeles’ta askerler sokaklarda dolaşarak “zoot suit” giyen genç Meksika kökenli Amerikalılara saldırdı, polis ise çoğunlukla kurbanları tutukladı. 20 Haziran’da, konut sıkıntısının son derece ağır olduğu büyük savaş sanayi kenti Detroit’te siyah ve beyaz sakinler arasında çatışma çıktı ve federal birlikler düzeni sağlayana kadar üç gün sürdü. Otuz dört kişi öldü, bunların 25’i siyahtı. Ayaklanmalar dışarıda özgürlük için verilen savaş ile içerideki ırk ayrımı arasındaki uçurumu gözler önüne serdi; siyah Amerikalılar buna dışarıda faşizme, içeride ırkçılığa karşı zafer anlamına gelen “Çifte Zafer” (Double V) kampanyasıyla karşılık verdi."
             },
             tags: ["home"]
           },
           {
-            d: "10–25",
-            h: { en: "The Pointblank directive; Wuppertal burns", tr: "Pointblank direktifi; Wuppertal yanıyor" },
+            d: "21",
+            h: { en: "Himmler orders the last ghettos in the east cleared", tr: "Himmler doğudaki son gettoların boşaltılmasını emrediyor" },
             x: {
-              en: "On 10 June the Allied chiefs issued the Pointblank directive, which made the destruction of German fighter strength and the aircraft industry the first objective of the Combined Bomber Offensive — without air superiority there could be no invasion of France. Meanwhile RAF Bomber Command’s Battle of the Ruhr went on by night: raids on Wuppertal on 29–30 May and 24–25 June burned out the Barmen and Elberfeld districts and killed about 5,000 people. Such fire raids foreshadowed the catastrophe that would strike Hamburg in July.",
-              tr: "10 Haziran günü Müttefik genelkurmay başkanları Pointblank direktifini yayımladı: Birleşik Bombardıman Taarruzu’nun ilk hedefi artık Alman avcı gücünün ve uçak sanayiinin yok edilmesiydi, zira hava üstünlüğü olmadan Fransa’ya çıkarma yapılamazdı. Bu arada RAF Bombardıman Komutanlığı’nın geceleri sürdürdüğü Ruhr Muharebesi devam ediyordu: 29–30 Mayıs ve 24–25 Haziran gecelerinde Wuppertal’a yapılan akınlar Barmen ve Elberfeld semtlerini yakıp yıktı, yaklaşık 5.000 kişiyi öldürdü. Bu yangın akınları temmuzda Hamburg’u vuracak felaketin habercisiydi."
+              en: "On 21 June Heinrich Himmler ordered all remaining ghettos in the occupied Baltic states and Belorussia to be dissolved; Jews still able to work were to be moved to concentration camps, and the rest were to be murdered. That summer the ghettos of Lviv, Białystok and many smaller towns were destroyed, often in the face of desperate resistance. By the end of the year the ghettos of Vilnius, Minsk and Riga had also been liquidated. Only a few labour ghettos, such as Łódź, remained.",
+              tr: "Heinrich Himmler 21 Haziran’da işgal altındaki Baltık ülkeleri ve Beyaz Rusya’da kalan bütün gettoların dağıtılmasını emretti; çalışabilecek durumdaki Yahudiler toplama kamplarına taşınacak, geri kalanlar öldürülecekti. O yaz Lviv, Białystok ve pek çok küçük kasabanın gettoları, çoğu zaman umutsuz bir direnişle karşılaşılarak yok edildi. Yıl sonuna kadar Vilnius, Minsk ve Riga gettoları da tasfiye edildi. Geriye Łódź gibi yalnızca birkaç çalışma gettosu kaldı."
             },
-            tags: ["air", "home"]
-          },
-          {
-            d: "11",
-            h: { en: "Pantelleria surrenders to air power", tr: "Pantelleria hava gücüne teslim oluyor" },
-            x: {
-              en: "The fortified Italian island of Pantelleria, between Tunisia and Sicily, was pounded for weeks by Allied bombers and warships in Operation Corkscrew. On 11 June, as British landing craft approached, its garrison of some 11,000 men surrendered almost without a shot; neighbouring Lampedusa followed the next day. It was one of the first times an objective had been won essentially by bombing alone — and the airfields it offered would cover the coming invasion of Sicily.",
-              tr: "Tunus ile Sicilya arasındaki tahkimatlı İtalyan adası Pantelleria, Corkscrew (Tirbuşon) Harekâtı kapsamında haftalarca Müttefik bombardıman uçaklarının ve savaş gemilerinin ateşi altında kaldı. 11 Haziran’da İngiliz çıkarma gemileri yaklaşırken yaklaşık 11.000 kişilik garnizon neredeyse tek kurşun atmadan teslim oldu; komşu Lampedusa da ertesi gün onu izledi. Bir hedefin esas olarak yalnızca bombardımanla ele geçirildiği ilk örneklerden biriydi bu; adanın havaalanları da yaklaşan Sicilya çıkarmasına hava desteği sağlayacaktı."
-            },
-            tags: ["med", "air"]
+            tags: ["hol"]
           },
           {
             d: "21",
-            h: { en: "Jean Moulin is arrested at Caluire", tr: "Jean Moulin Caluire’de tutuklanıyor" },
+            h: { en: "Jean Moulin arrested", tr: "Jean Moulin tutuklanıyor" },
             x: {
-              en: "Jean Moulin, de Gaulle’s envoy in occupied France, had just united the main resistance movements, parties and trade unions in the National Council of the Resistance, which met secretly in Paris for the first time on 27 May. On 21 June the Gestapo arrested him with other resistance leaders at a doctor’s house in Caluire, near Lyon — whether through betrayal remains disputed. Tortured under the Lyon Gestapo chief Klaus Barbie, he died in early July on his way to Germany without revealing what he knew.",
-              tr: "De Gaulle’ün işgal altındaki Fransa’daki temsilcisi Jean Moulin, belli başlı direniş örgütlerini, partileri ve sendikaları, ilk gizli toplantısını 27 Mayıs’ta Paris’te yapan Ulusal Direniş Konseyi çatısı altında birleştirmeyi yeni başarmıştı. 21 Haziran günü Gestapo onu diğer direniş liderleriyle birlikte Lyon yakınlarındaki Caluire’de bir doktorun evinde tutukladı; bir ihanet olup olmadığı bugün de tartışmalıdır. Lyon Gestapo şefi Klaus Barbie’nin elinde işkence gören Moulin, bildiklerinden hiçbirini açıklamadan temmuz başında Almanya’ya götürülürken öldü."
+              en: "On 21 June the Gestapo in Lyon, led by Klaus Barbie, arrested Jean Moulin and other resistance leaders at a meeting in the suburb of Caluire. Moulin, de Gaulle’s envoy, had just completed his great task of uniting the rival movements of the French Resistance, whose National Council had first met in Paris on 27 May. He was tortured and died in early July while being taken to Germany, without betraying his comrades. Who betrayed the Caluire meeting is still disputed.",
+              tr: "21 Haziran’da Klaus Barbie yönetimindeki Lyon Gestaposu, Caluire banliyösündeki bir toplantıda Jean Moulin’i ve öteki direniş önderlerini tutukladı. De Gaulle’ün temsilcisi Moulin, Fransız Direnişi’nin birbirine rakip hareketlerini birleştirme görevini henüz tamamlamıştı; Direniş Ulusal Konseyi ilk kez 27 Mayıs’ta Paris’te toplanmıştı. İşkenceden geçirilen Moulin, yoldaşlarını ele vermeden, temmuz başında Almanya’ya götürülürken öldü. Caluire toplantısını kimin ihbar ettiği bugün de tartışmalıdır."
             },
-            tags: ["west"]
+            tags: ["home", "west"]
           },
           {
             d: "30",
-            h: { en: "Operation Cartwheel rolls towards Rabaul", tr: "Cartwheel Harekâtı Rabaul’a doğru ilerliyor" },
+            h: { en: "Operation Cartwheel begins", tr: "Cartwheel Harekâtı başlıyor" },
             x: {
-              en: "On 30 June American troops landed on Rendova in the New Georgia islands and at Nassau Bay in New Guinea, opening Operation Cartwheel: a twin advance by Admiral Halsey through the Solomons and General MacArthur along the New Guinea coast, converging on Japan’s great base at Rabaul. The fighting in New Georgia’s jungles proved slow and costly. In the end the Allies chose not to storm Rabaul at all but to isolate it and leap past — a lesson in bypassing strongholds that would shape the rest of the Pacific war.",
-              tr: "30 Haziran günü Amerikan birlikleri Yeni Georgia adalarındaki Rendova’ya ve Yeni Gine’deki Nassau Körfezi’ne çıkarak Cartwheel (Çark) Harekâtı’nı başlattı: Amiral Halsey’nin Solomonlar üzerinden, General MacArthur’un da Yeni Gine kıyısı boyunca yürüttüğü, Japonya’nın büyük Rabaul üssünde birleşecek ikili bir ilerleyiş. Yeni Georgia’nın cengellerindeki çarpışmalar ağır ve kanlı geçti. Sonunda Müttefikler Rabaul’a hiç saldırmadan onu yalıtıp üzerinden atlamayı seçti; güçlü mevzileri atlayıp geçme dersi, Pasifik savaşının geri kalanını biçimlendirecekti."
+              en: "On 30 June American troops landed on Rendova in the central Solomons and at Nassau Bay in New Guinea, opening Operation Cartwheel, a two-pronged advance under MacArthur and Admiral William Halsey against the great Japanese base at Rabaul. Rather than storm Rabaul itself, the Allies would surround it and let it wither. This strategy of bypassing strongpoints, often called island-hopping, became the pattern of the Pacific war. The jungle fighting that followed on New Georgia proved slow and costly.",
+              tr: "30 Haziran’da Amerikan birlikleri orta Solomon Adaları’ndaki Rendova’ya ve Yeni Gine’deki Nassau Körfezi’ne çıkarak, MacArthur ile Amiral William Halsey’nin yönettiği ve Rabaul’daki büyük Japon üssüne yönelen iki kollu Cartwheel Harekâtı’nı başlattı. Müttefikler Rabaul’a doğrudan saldırmak yerine onu kuşatıp kendi hâline bırakacak, zamanla etkisiz kalmasını bekleyecekti. Güçlü noktaları atlayıp geçmeye dayanan ve çoğu zaman adadan adaya atlama diye anılan bu strateji, Pasifik savaşının kalıbı oldu. Ardından Yeni Georgia’da başlayan orman çarpışmaları ise yavaş ve kanlı geçti."
             },
             tags: ["pac"]
           }
@@ -498,234 +529,255 @@
         m: 7,
         title: { en: "Kursk and the Fall of Mussolini", tr: "Kursk ve Mussolini’nin Düşüşü" },
         intro: {
-          en: "The last great German offensive in the East broke on the Soviet defences at Kursk; the Allies landed in Sicily, the Fascist Grand Council turned on Mussolini, and Hamburg burned in a firestorm.",
-          tr: "Doğu’daki son büyük Alman taarruzu Kursk’taki Sovyet savunmasına çarpıp dağıldı; Müttefikler Sicilya’ya çıktı, Faşist Büyük Konsey Mussolini’ye karşı döndü ve Hamburg bir ateş fırtınasında yandı."
+          en: "July 1943 was one of the decisive months of the war. Germany’s last great offensive in the east broke on the Soviet defences at Kursk, the Allies landed in Sicily, and Mussolini was overthrown by his own Grand Council and his King. In the last week of the month the RAF created a firestorm in Hamburg.",
+          tr: "Temmuz 1943 savaşın belirleyici aylarından biriydi. Almanya’nın doğudaki son büyük taarruzu Kursk’taki Sovyet savunmasına çarpıp dağıldı, Müttefikler Sicilya’ya çıktı ve Mussolini kendi Faşist Büyük Konseyi ve kralı tarafından devrildi. Ayın son haftasında RAF, Hamburg’da bir ateş fırtınası yarattı."
+        },
+        why: {
+          en: "After Kursk the strategic initiative in the east passed to the Red Army for good, and with Mussolini’s fall the Axis alliance began to come apart. The Hamburg firestorm revealed a new and terrible power of bombing to destroy much of a great city in a single night.",
+          tr: "Kursk’tan sonra doğudaki stratejik inisiyatif kalıcı olarak Kızıl Ordu’ya geçti; Mussolini’nin düşüşüyle de Mihver ittifakı çözülmeye başladı. Hamburg’daki ateş fırtınası, bombardımanın büyük bir şehrin önemli bir bölümünü tek gecede yok edebilecek yeni ve korkunç gücünü ortaya koydu."
         },
         events: [
           {
-            d: "4",
-            h: { en: "General Sikorski dies at Gibraltar", tr: "General Sikorski Cebelitarık’ta ölüyor" },
+            d: "2–4",
+            h: { en: "Subhas Chandra Bose takes up arms in Singapore", tr: "Subhas Chandra Bose Singapur’da silaha sarılıyor" },
             x: {
-              en: "Shortly before midnight on 4 July the Liberator carrying General Władysław Sikorski, prime minister and commander-in-chief of the Polish government in exile, crashed into the sea seconds after taking off from Gibraltar. Sikorski, his daughter and his staff were killed; only the Czech pilot survived. Rumours of sabotage have never died, but no investigation has found proof; what is certain is that the Poles lost, at the worst moment after Katyn, the one leader whom Churchill and Roosevelt truly listened to.",
-              tr: "4 Temmuz gece yarısına doğru, sürgündeki Polonya hükümetinin başbakanı ve başkomutanı General Władysław Sikorski’yi taşıyan Liberator uçağı Cebelitarık’tan kalktıktan saniyeler sonra denize düştü. Sikorski, kızı ve kurmayları öldü; yalnızca Çek pilot kurtuldu. Sabotaj söylentileri hiç dinmedi, ama hiçbir soruşturma bunu kanıtlayamadı. Kesin olan şu ki Polonyalılar, Katyn’den sonraki en kötü anda, Churchill’in ve Roosevelt’in gerçekten kulak verdiği tek liderlerini yitirmişti."
+              en: "Having travelled from Germany by submarine, the Indian nationalist Subhas Chandra Bose arrived in Singapore on 2 July and two days later took over the Indian independence movement in East Asia. He took command of the Indian National Army, recruited largely from Indian soldiers captured by the Japanese in Malaya and Singapore. To Britain he was a traitor serving Japan; to many Indians he became a hero of the fight for independence. In October he proclaimed a Provisional Government of Free India.",
+              tr: "Almanya’dan denizaltıyla yola çıkan Hint milliyetçisi Subhas Chandra Bose 2 Temmuz’da Singapur’a ulaştı ve iki gün sonra Doğu Asya’daki Hint bağımsızlık hareketinin başına geçti. Büyük ölçüde Japonların Malaya ve Singapur’da esir aldığı Hintli askerlerden oluşturulan Hindistan Ulusal Ordusu’nun komutasını üstlendi. İngiltere için Japonya’ya hizmet eden bir haindi; pek çok Hintli içinse bağımsızlık mücadelesinin bir kahramanı oldu. Ekimde Özgür Hindistan Geçici Hükümeti’ni ilan etti."
+            },
+            tags: ["asia"]
+          },
+          {
+            d: "4",
+            h: { en: "General Sikorski killed at Gibraltar", tr: "General Sikorski Cebelitarık’ta hayatını kaybediyor" },
+            x: {
+              en: "On 4 July the aircraft carrying General Władysław Sikorski, prime minister of the Polish government-in-exile and commander-in-chief of its forces, crashed into the sea moments after taking off from Gibraltar. Sikorski, his daughter and almost everyone else on board were killed; only the Czech pilot survived. A British inquiry found no sign of sabotage, but rumours of murder have never died. The Poles lost their most respected leader just as the quarrel over Katyn and the future Polish–Soviet border was growing.",
+              tr: "4 Temmuz’da, sürgündeki Polonya hükümetinin başbakanı ve silahlı kuvvetlerinin başkomutanı General Władysław Sikorski’yi taşıyan uçak, Cebelitarık’tan kalkışının hemen ardından denize düştü. Sikorski, kızı ve uçaktakilerin neredeyse tamamı öldü; yalnızca Çek pilot kurtuldu. Bir İngiliz soruşturması sabotaj izine rastlamadı, ama suikast söylentileri hiç dinmedi. Polonyalılar en saygın önderlerini, Katyn ve gelecekteki Polonya–Sovyet sınırı üzerindeki kavganın büyüdüğü bir anda yitirdi."
             },
             tags: ["dip"]
           },
           {
             d: "5",
-            h: { en: "Kursk: Operation Citadel begins", tr: "Kursk: Zitadelle Harekâtı başlıyor" },
+            h: { en: "The Battle of Kursk begins", tr: "Kursk Muharebesi başlıyor" },
             x: {
-              en: "In the early hours of 5 July, forewarned of the timing, Soviet artillery fired a spoiling barrage into the German assembly areas; then the Germans attacked the salient from north and south, supported by hundreds of aircraft and the first Panthers and Ferdinands. In the north General Model’s Ninth Army ground forward barely 10–12 km before bogging down in the minefields around Ponyri and the Olkhovatka heights. In the south Hoth’s Fourth Panzer Army and Army Detachment Kempf, the stronger pincer, pushed some 30–35 km towards Oboyan and Prokhorovka at heavy cost.",
-              tr: "5 Temmuz’un ilk saatlerinde, saldırı saatini önceden öğrenmiş olan Sovyet topçusu Alman toplanma bölgelerine bozucu bir baraj ateşi açtı; ardından Almanlar yüzlerce uçağın ve ilk Panther ile Ferdinand’ların desteğiyle çıkıntıya kuzeyden ve güneyden yüklendi. Kuzeyde General Model’in 9. Ordusu ancak 10–12 km ilerleyebildi ve Ponyri ile Olhovatka tepeleri çevresindeki mayın tarlalarında saplanıp kaldı. Güneyde daha güçlü kıskaç olan Hoth’un 4. Panzer Ordusu ile Kempf Ordu Müfrezesi ağır kayıplar pahasına Oboyan ve Prohorovka yönünde 30–35 km kadar ilerledi."
+              en: "Early on 5 July, after the Soviets had struck first with a heavy artillery barrage, the Germans launched Operation Citadel against the northern and southern faces of the Kursk bulge. In the north, General Walter Model’s Ninth Army gained only about 12 km in a week against the deep defences. In the south, Manstein’s panzers pushed some 35 km towards Prokhorovka at heavy cost. Everywhere the new German tanks were slowed by minefields, anti-tank guns and wave after wave of counterattacks.",
+              tr: "5 Temmuz’un erken saatlerinde, Sovyetlerin ağır bir topçu atışıyla ilk darbeyi vurmasının ardından Almanlar, Kursk çıkıntısının kuzey ve güney yüzlerine karşı Kale Harekâtı’nı başlattı. Kuzeyde General Walter Model’in Dokuzuncu Ordusu derin savunma karşısında bir haftada ancak 12 km kadar ilerleyebildi. Güneyde Manstein’ın zırhlı birlikleri ağır kayıplar pahasına Prohorovka yönünde 35 km kadar ilerledi. Yeni Alman tankları her yerde mayın tarlaları, tanksavar topları ve ardı arkası kesilmeyen karşı saldırılarla yavaşlatıldı."
             },
             tags: ["east"]
           },
           {
             d: "10",
-            h: { en: "Operation Husky: the Allies land in Sicily", tr: "Husky Harekâtı: Müttefikler Sicilya’ya çıkıyor" },
+            h: { en: "The Allies land in Sicily", tr: "Müttefikler Sicilya’ya çıkıyor" },
             x: {
-              en: "Before dawn on 10 July seven Allied divisions — Patton’s US Seventh Army on the south coast and Montgomery’s British Eighth Army in the south-east — came ashore in Sicily, the largest amphibious assault yet attempted. The airborne drops the night before were scattered by high winds, many British gliders came down in the sea, and on 11 July Allied ships and guns mistakenly shot down transports carrying American paratroopers. Yet the Italian coastal divisions largely melted away, German counter-attacks at Gela were beaten off with the help of naval gunfire, and Patton’s men were in Palermo by 22 July.",
-              tr: "10 Temmuz şafağından önce yedi Müttefik tümeni — güney kıyısında Patton’ın ABD 7. Ordusu, güneydoğuda Montgomery’nin İngiliz 8. Ordusu — o güne dek girişilmiş en büyük amfibi harekâtla Sicilya’ya çıktı. Önceki gece yapılan hava indirmeleri şiddetli rüzgârla dağılmış, pek çok İngiliz planörü denize düşmüştü; 11 Temmuz’da da Müttefik gemileri ve topları Amerikan paraşütçülerini taşıyan nakliye uçaklarını yanlışlıkla düşürdü. Yine de kıyıdaki İtalyan tümenleri büyük ölçüde dağıldı, Gela’daki Alman karşı taarruzları deniz topçusunun yardımıyla püskürtüldü ve Patton’ın askerleri 22 Temmuz’da Palermo’ya girdi."
-            },
-            tags: ["med"]
-          },
-          {
-            d: "12–13",
-            h: { en: "Prokhorovka, and Citadel called off", tr: "Prohorovka ve Zitadelle’nin durdurulması" },
-            x: {
-              en: "On 12 July General Rotmistrov’s Fifth Guards Tank Army was thrown against the II SS Panzer Corps near the rail station of Prokhorovka. Soviet legend long described a clash of some 1,500 tanks, but modern research, above all by Valeriy Zamulin and Karl-Heinz Frieser, shows a costly Soviet frontal attack: perhaps 300–400 Soviet tanks and self-propelled guns were knocked out, against German losses of a few dozen damaged and only a handful destroyed outright. Yet the SS advance was halted, and that same day the Red Army struck the Orel salient to the north; on 13 July Hitler, alarmed also by Sicily, told his commanders that Citadel would be stopped — the last German strategic offensive in the East had failed.",
-              tr: "12 Temmuz günü General Rotmistrov’un 5. Muhafız Tank Ordusu, Prohorovka tren istasyonu yakınlarında 2. SS Panzer Kolordusu’nun üzerine sürüldü. Sovyet efsanesi uzun süre yaklaşık 1.500 tankın çarpıştığını anlattı; ama başta Valeriy Zamulin ve Karl-Heinz Frieser olmak üzere yeni araştırmalar, pahalıya mal olan bir Sovyet cepheden taarruzunu ortaya koyuyor: belki 300–400 Sovyet tankı ve kundağı motorlu topu vurulmuş, Almanların ise birkaç düzine tankı hasar görmüş, pek azı tümüyle yok olmuştu. Yine de SS birliklerinin ilerleyişi durduruldu; aynı gün Kızıl Ordu kuzeyde Orel çıkıntısına saldırdı. 13 Temmuz’da Sicilya’dan da kaygılanan Hitler komutanlarına Zitadelle’nin durdurulacağını bildirdi: Doğu’daki son Alman stratejik taarruzu başarısız olmuştu."
-            },
-            tags: ["east"]
-          },
-          {
-            d: "19",
-            h: { en: "Rome is bombed", tr: "Roma bombalanıyor" },
-            x: {
-              en: "On 19 July some 500 American bombers struck the San Lorenzo and Littorio railway yards and airfields around Rome — the first Allied raid on the Eternal City. Bombs fell on the crowded working-class quarter of San Lorenzo and damaged its ancient basilica; estimates of the dead range from about 1,500 to 3,000, and Pope Pius XII went among the ruins that afternoon. The same day, at Feltre, Mussolini sat through a harangue from Hitler without daring to say that Italy could no longer fight.",
-              tr: "19 Temmuz günü 500 kadar Amerikan bombardıman uçağı Roma çevresindeki San Lorenzo ve Littorio demiryolu kavşaklarını ve havaalanlarını vurdu; bu, Ebedî Şehir’e yapılan ilk Müttefik akınıydı. Bombalar kalabalık işçi semti San Lorenzo’ya düştü ve semtin kadim bazilikasına zarar verdi; ölü sayısına ilişkin tahminler 1.500 ile 3.000 arasında değişiyor. Papa XII. Pius o öğleden sonra yıkıntıların arasına gitti. Aynı gün Feltre’de Mussolini, İtalya’nın artık savaşamayacağını söylemeye cesaret edemeden Hitler’in uzun bir nutkunu dinledi."
-            },
-            tags: ["med", "air"]
-          },
-          {
-            d: "24–25",
-            h: { en: "Mussolini is deposed", tr: "Mussolini devriliyor" },
-            x: {
-              en: "At a stormy night session of the Fascist Grand Council in Rome, Dino Grandi’s motion asking the king to resume command of the armed forces passed by 19 votes to 7 in the early hours of 25 July. That afternoon King Victor Emmanuel III received Mussolini at the Villa Savoia, dismissed him and had him arrested and driven away in an ambulance; Marshal Pietro Badoglio became prime minister. Badoglio’s first proclamation declared “La guerra continua” — “The war goes on” — but crowds were already tearing down Fascist emblems, and secret peace feelers soon followed.",
-              tr: "Faşist Büyük Konsey’in Roma’daki fırtınalı gece oturumunda Dino Grandi’nin, kraldan silahlı kuvvetlerin komutasını yeniden üstlenmesini isteyen önergesi 25 Temmuz’un ilk saatlerinde 7’ye karşı 19 oyla kabul edildi. O öğleden sonra Kral III. Vittorio Emanuele, Mussolini’yi Villa Savoia’da kabul edip görevden aldı, tutuklattı ve bir ambulansla götürülmesini sağladı; Mareşal Pietro Badoglio başbakan oldu. Badoglio’nun ilk bildirisi “La guerra continua” — “Savaş devam ediyor” — diyordu; ama kalabalıklar şimdiden Faşist simgeleri yıkıyordu ve çok geçmeden gizli barış yoklamaları başladı."
-            },
-            tags: ["med", "dip"]
-          },
-          {
-            d: "24–28",
-            h: { en: "Hamburg: Operation Gomorrah and the firestorm", tr: "Hamburg: Gomorra Harekâtı ve ateş fırtınası" },
-            x: {
-              en: "On the night of 24–25 July RAF Bomber Command opened Operation Gomorrah against Hamburg, blinding German radar for the first time with “Window” — clouds of aluminium foil strips. On the night of 27–28 July, in hot, dry weather, concentrated high-explosive and incendiary bombing created a firestorm: a column of superheated air sucked in hurricane-force winds that tore people from the streets and suffocated those in cellars. Between 34,000 and 43,000 people died in the raids, which went on until 3 August, and some 900,000 fled the city; Albert Speer warned Hitler that a few more such blows could cripple the German war economy.",
-              tr: "24’ü 25 Temmuz’a bağlayan gece RAF Bombardıman Komutanlığı Hamburg’a karşı Gomorra Harekâtı’nı başlattı ve Alman radarlarını ilk kez “Window” — bulut bulut alüminyum folyo şeritleri — ile kör etti. 27’yi 28 Temmuz’a bağlayan gece, sıcak ve kuru havada yoğunlaşan yüksek infilaklı ve yangın bombaları bir ateş fırtınası yarattı: aşırı ısınmış hava sütunu kasırga şiddetinde rüzgârları içine çekerek insanları sokaklardan kopardı, sığınaklardakileri havasız bıraktı. 3 Ağustos’a dek süren akınlarda 34.000 ile 43.000 arasında insan öldü, yaklaşık 900.000 kişi şehirden kaçtı; Albert Speer, Hitler’i bu türden birkaç darbenin daha Alman savaş ekonomisini felç edebileceği konusunda uyardı."
-            },
-            tags: ["air", "home"]
-          }
-        ]
-      },
-      {
-        m: 8,
-        title: { en: "The First Salutes", tr: "İlk Zafer Topları" },
-        intro: {
-          en: "Moscow fired its first victory salutes, Sicily fell, and the prisoners of Treblinka rose against their guards; at Quebec the Western Allies fixed the invasion of France and the terms of their atomic partnership.",
-          tr: "Moskova ilk zafer top atışlarını yaptı, Sicilya düştü ve Treblinka’nın mahkûmları gardiyanlarına karşı ayaklandı; Quebec’te Batılı Müttefikler Fransa çıkarmasını ve atom ortaklıklarının koşullarını karara bağladı."
-        },
-        events: [
-          {
-            d: "1",
-            h: { en: "Operation Tidal Wave: the low-level raid on Ploiești", tr: "Tidal Wave Harekâtı: Ploieşti’ye alçak irtifa akını" },
-            x: {
-              en: "On 1 August 177 American B-24 Liberators took off from Libya to bomb the oil refineries of Ploiești in Romania, which supplied much of Germany’s fuel, flying in at treetop height to achieve surprise. Navigation errors alerted the defences, and the bombers met a wall of flak, fighters and burning storage tanks; 53 aircraft were lost and several damaged bombers came down in neutral Türkiye, where their crews were interned. Five Medals of Honor were awarded — more than for any other single air action — but the refineries were back at full output within weeks.",
-              tr: "1 Ağustos günü 177 Amerikan B-24 Liberator bombardıman uçağı, Almanya’nın akaryakıtının büyük bölümünü sağlayan Romanya’daki Ploieşti rafinerilerini vurmak için Libya’dan havalandı; baskın etkisi yaratmak için ağaç tepesi yüksekliğinde uçuyorlardı. Seyrüsefer hataları savunmayı uyandırdı ve uçaklar uçaksavar ateşinden, avcılardan ve alev alev yanan depolardan bir duvarla karşılaştı; 53 uçak kaybedildi, hasarlı birkaç bombardıman uçağı da tarafsız Türkiye’ye inmek zorunda kaldı ve mürettebatı enterne edildi. Tek bir hava harekâtı için verilen en yüksek sayı olan beş Onur Madalyası dağıtıldı; ama rafineriler birkaç hafta içinde tam kapasiteye döndü."
-            },
-            tags: ["air"]
-          },
-          {
-            d: "2",
-            h: { en: "The Treblinka revolt", tr: "Treblinka isyanı" },
-            x: {
-              en: "On the afternoon of 2 August prisoners of the Treblinka death camp, who had secretly obtained weapons from the SS armoury with a copied key, rose against their guards, set fire to camp buildings and stormed the fences. Several hundred broke out, but most were hunted down; fewer than a hundred are known to have survived the war. Some 870,000–925,000 people, almost all of them Jews, had been murdered at Treblinka since July 1942; that autumn the SS demolished the camp, ploughed the site and built a farmhouse on it. On 16 August the Białystok ghetto also rose in a doomed revolt as the Germans came to destroy it.",
-              tr: "2 Ağustos öğleden sonra, kopyalanmış bir anahtarla SS cephaneliğinden gizlice silah temin etmiş olan Treblinka ölüm kampı mahkûmları gardiyanlarına karşı ayaklandı, kamp binalarını ateşe verdi ve tel örgülere hücum etti. Birkaç yüz kişi dışarı çıkmayı başardı ama çoğu kovalanıp yakalandı; savaşı sağ atlatan bilinen kişi sayısı yüzü bulmaz. Temmuz 1942’den bu yana Treblinka’da neredeyse tamamı Yahudi 870.000–925.000 kişi öldürülmüştü; o sonbahar SS kampı yıktı, arazisini sürdü ve üzerine bir çiftlik evi kurdu. 16 Ağustos’ta Białystok Gettosu da Almanlar onu yok etmeye geldiğinde umutsuz bir isyanla ayaklandı."
-            },
-            tags: ["hol"]
-          },
-          {
-            d: "3–5",
-            h: { en: "Orel and Belgorod freed; the first victory salute", tr: "Orel ve Belgorod kurtarılıyor; ilk zafer selamı" },
-            x: {
-              en: "On the night of 3 August Soviet partisans launched the “Rail War”, blowing up rails behind Army Group Centre on a massive scale, while the Red Army’s counter-offensives rolled on in the Orel bulge and south of Kursk. On 5 August Soviet troops liberated both Orel and Belgorod. That evening Moscow fired its first artillery salute of the war in their honour — a ritual that would be repeated hundreds of times before the war’s end.",
-              tr: "3 Ağustos gecesi Sovyet partizanları “Demiryolu Savaşı”nı başlatıp Merkez Ordular Grubu’nun gerisindeki rayları çok geniş çapta havaya uçururken Kızıl Ordu’nun karşı taarruzları Orel çıkıntısında ve Kursk’un güneyinde sürüyordu. 5 Ağustos günü Sovyet birlikleri hem Orel’i hem de Belgorod’u kurtardı. O akşam Moskova, bu şehirlerin onuruna savaşın ilk zafer top atışını yaptı; bu tören savaşın sonuna kadar yüzlerce kez tekrarlanacaktı."
-            },
-            tags: ["east"]
-          },
-          {
-            d: "17",
-            h: { en: "Sicily falls; the Axis escapes across the strait", tr: "Sicilya düşüyor; Mihver boğazdan kaçıyor" },
-            x: {
-              en: "On the morning of 17 August Patton’s troops entered Messina, just ahead of the British, ending the 38-day Sicilian campaign. But in a skilful evacuation across the narrow Strait of Messina the Germans and Italians had already brought out more than 100,000 men — some 40,000 of them German — with about 10,000 vehicles, to fight again on the mainland. The campaign was also marred by Patton’s slapping of two shell-shocked soldiers in hospital, which nearly ended his career.",
-              tr: "17 Ağustos sabahı Patton’ın askerleri İngilizlerin hemen önünde Messina’ya girdi ve 38 gün süren Sicilya harekâtı sona erdi. Ancak Almanlar ve İtalyanlar dar Messina Boğazı üzerinden ustalıkla yürüttükleri bir tahliyeyle, 40.000 kadarı Alman olmak üzere 100.000’den fazla askeri ve yaklaşık 10.000 aracı anakaraya geçirip yeniden savaşmak üzere kurtarmıştı. Harekâtın bir gölgesi de Patton’ın hastanede savaş travmalı iki askeri tokatlamasıydı; olay neredeyse kariyerine mal oluyordu."
-            },
-            tags: ["med"]
-          },
-          {
-            d: "17–18",
-            h: { en: "Schweinfurt–Regensburg and Peenemünde", tr: "Schweinfurt-Regensburg ve Peenemünde" },
-            x: {
-              en: "On 17 August, the anniversary of its first mission over Europe, the US Eighth Air Force sent 376 B-17s deep into Germany against the ball-bearing plants of Schweinfurt and the Messerschmitt works at Regensburg; 60 bombers were shot down. That night nearly 600 RAF bombers struck the secret rocket research centre at Peenemünde on the Baltic, losing 40 aircraft; the raid killed engineer Walter Thiel and some 180 other Germans, and also hundreds of foreign forced labourers in the nearby Trassenheide camp. The V-2 programme was set back by weeks or months and its production moved underground to the Mittelwerk, where thousands of concentration camp prisoners would die building the rockets; the next day the Luftwaffe’s chief of staff, Hans Jeschonnek, shot himself.",
-              tr: "17 Ağustos günü, Avrupa üzerindeki ilk görevinin yıl dönümünde ABD 8. Hava Kuvvetleri, 376 B-17’yi Almanya’nın derinliklerine, Schweinfurt’taki bilyeli rulman fabrikalarına ve Regensburg’daki Messerschmitt tesislerine gönderdi; 60 bombardıman uçağı düşürüldü. O gece 600’e yakın RAF bombardıman uçağı Baltık kıyısındaki gizli roket araştırma merkezi Peenemünde’yi vurdu ve 40 uçak kaybetti; akın mühendis Walter Thiel ile 180 kadar Alman’ı ve yakındaki Trassenheide kampında tutulan yüzlerce yabancı zorunlu işçiyi öldürdü. V-2 programı haftalarca, belki aylarca geriledi ve üretim yer altındaki Mittelwerk tesislerine taşındı; orada binlerce toplama kampı mahkûmu bu roketleri yaparken can verecekti. Ertesi gün Luftwaffe kurmay başkanı Hans Jeschonnek kendini vurdu."
-            },
-            tags: ["air", "sci"]
-          },
-          {
-            d: "17–24",
-            h: { en: "The Quebec Conference and the atomic agreement", tr: "Quebec Konferansı ve atom anlaşması" },
-            x: {
-              en: "At the Quadrant conference in Quebec, Roosevelt, Churchill and their staffs confirmed the cross-Channel invasion, now codenamed Overlord, for 1 May 1944, and created a South East Asia Command under Lord Louis Mountbatten. On 19 August the two leaders signed the secret Quebec Agreement, merging Britain’s atomic programme, Tube Alloys, into the American Manhattan Project. Each promised never to use the bomb against the other, nor against third parties without mutual consent, nor to pass atomic information to others — the Soviet Union was not told.",
-              tr: "Quebec’teki Quadrant Konferansı’nda Roosevelt, Churchill ve kurmayları artık Overlord kod adını taşıyan Manş ötesi çıkarmayı 1 Mayıs 1944 için teyit etti ve Lord Louis Mountbatten komutasında bir Güneydoğu Asya Komutanlığı kurdu. 19 Ağustos günü iki lider, İngiltere’nin atom programı Tube Alloys’u Amerikan Manhattan Projesi’yle birleştiren gizli Quebec Anlaşması’nı imzaladı. İki taraf da bombayı birbirine karşı ve karşılıklı rıza olmadan üçüncü taraflara karşı asla kullanmayacağını, atom bilgilerini de başkalarıyla paylaşmayacağını taahhüt etti; Sovyetler Birliği’ne bilgi verilmedi."
-            },
-            tags: ["dip", "sci"]
-          },
-          {
-            d: "23",
-            h: { en: "Kharkiv is liberated for good", tr: "Harkov kesin olarak kurtarılıyor" },
-            x: {
-              en: "After a month of fighting in Operation Polkovodets Rumyantsev, the Steppe Front under General Konev entered Kharkiv on 23 August; the city, fought over four times since 1941, had lost much of its population to evacuation, famine, forced-labour deportation and mass murder. Moscow again fired a victory salute. The Germans were now falling back all along the southern front towards the Dnieper, destroying as they went.",
-              tr: "Polkovodets Rumyantsev Harekâtı’nda bir ay süren çarpışmalardan sonra General Konev komutasındaki Bozkır Cephesi 23 Ağustos günü Harkov’a girdi; 1941’den bu yana dört kez el değiştiren şehir, nüfusunun büyük bölümünü tahliye, açlık, zorunlu çalışmaya sürgün ve toplu katliamlar yüzünden yitirmişti. Moskova yine zafer top atışı yaptı. Almanlar artık bütün güney cephesi boyunca geride bıraktıkları her şeyi yakıp yıkarak Dinyeper’e doğru çekiliyordu."
-            },
-            tags: ["east"]
-          },
-          {
-            d: "29",
-            h: { en: "Denmark defies the occupier", tr: "Danimarka işgalciye kafa tutuyor" },
-            x: {
-              en: "After a summer of strikes and sabotage, the Danish government refused German demands for a state of emergency and the death penalty for saboteurs, and on 29 August the Germans took direct control, disarming the Danish army and interning soldiers. The navy scuttled most of its ships in Copenhagen harbour rather than hand them over, and a few escaped to Sweden. The end of Denmark’s “model protectorate” left the country’s Jews exposed, and set the stage for their rescue a month later.",
-              tr: "Grevler ve sabotajlarla geçen bir yazın ardından Danimarka hükümeti Almanların olağanüstü hal ilan edilmesi ve sabotajcılara ölüm cezası verilmesi taleplerini reddetti; 29 Ağustos günü Almanlar yönetime doğrudan el koydu, Danimarka ordusunu silahsızlandırıp askerleri enterne etti. Donanma, gemilerini teslim etmek yerine çoğunu Kopenhag limanında batırdı; birkaçı İsveç’e kaçmayı başardı. Danimarka’nın “örnek himaye bölgesi” döneminin sona ermesi ülkedeki Yahudileri korumasız bıraktı ve bir ay sonraki kurtarılışlarının zeminini hazırladı."
-            },
-            tags: ["west"]
-          }
-        ]
-      },
-      {
-        m: 9,
-        title: { en: "Italy Changes Sides", tr: "İtalya Saf Değiştiriyor" },
-        intro: {
-          en: "Italy’s armistice set off a race for the peninsula: the Allies landed at Salerno, the Germans disarmed their former ally and freed Mussolini, and Britain gambled in the Aegean within sight of the Turkish coast.",
-          tr: "İtalya’nın ateşkesi yarımada için bir yarışı başlattı: Müttefikler Salerno’ya çıktı, Almanlar eski müttefiklerini silahsızlandırıp Mussolini’yi kurtardı, İngiltere ise Türkiye kıyılarından çıplak gözle görülebilen Ege adalarında kumar oynadı."
-        },
-        events: [
-          {
-            d: "3",
-            h: { en: "The secret armistice of Cassibile; the Eighth Army crosses to Italy", tr: "Gizli Cassibile ateşkesi; 8. Ordu İtalya’ya geçiyor" },
-            x: {
-              en: "In a tent in an olive grove at Cassibile in Sicily, General Giuseppe Castellano for Italy and General Walter Bedell Smith for Eisenhower signed a short armistice on 3 September, to be kept secret until the Allies were ready to land near Rome or Naples. That same morning, on the fourth anniversary of Britain’s declaration of war, Montgomery’s Eighth Army crossed the Strait of Messina into Calabria almost unopposed in Operation Baytown. The first Allied soldiers had set foot on the European mainland.",
-              tr: "3 Eylül günü Sicilya’daki Cassibile’de bir zeytinlikte kurulan çadırda İtalya adına General Giuseppe Castellano ile Eisenhower adına General Walter Bedell Smith kısa bir ateşkes metnini imzaladı; metin, Müttefikler Roma ya da Napoli yakınlarına çıkmaya hazır olana dek gizli tutulacaktı. Aynı sabah, İngiltere’nin savaş ilanının dördüncü yıl dönümünde, Montgomery’nin 8. Ordusu Baytown Harekâtı’yla neredeyse hiç direnişle karşılaşmadan Messina Boğazı’nı geçip Calabria’ya çıktı. Müttefik askerleri ilk kez Avrupa anakarasına ayak basmıştı."
-            },
-            tags: ["med", "dip"]
-          },
-          {
-            d: "8–9",
-            h: { en: "Italy’s surrender is announced; Operation Achse", tr: "İtalya’nın teslimi açıklanıyor; Achse Harekâtı" },
-            x: {
-              en: "On the evening of 8 September Eisenhower announced the armistice on Radio Algiers, and Badoglio confirmed it soon after; before dawn the king and Badoglio fled Rome for Brindisi, leaving the army without orders. The Germans, long prepared, carried out Operation Achse: within days they disarmed the Italian forces in Italy, France and the Balkans and sent more than 600,000 soldiers to Germany as “Italian Military Internees”, denied the protections due to prisoners of war; tens of thousands would die there. Where Italians resisted they were punished savagely — on the Greek island of Cephalonia several thousand men of the Acqui Division were killed in battle or shot after surrendering.",
-              tr: "8 Eylül akşamı Eisenhower ateşkesi Cezayir Radyosu’ndan duyurdu, kısa süre sonra Badoglio da doğruladı; şafaktan önce kral ile Badoglio orduyu emirsiz bırakarak Roma’dan Brindisi’ye kaçtı. Uzun süredir hazırlıklı olan Almanlar Achse Harekâtı’nı uyguladı: birkaç gün içinde İtalya’daki, Fransa’daki ve Balkanlar’daki İtalyan kuvvetlerini silahsızlandırdılar ve 600.000’den fazla askeri, savaş esirlerine tanınan korumalardan yoksun “İtalyan Askerî Enterneler” olarak Almanya’ya gönderdiler; bunlardan on binlercesi orada öldü. Direnen İtalyanlar acımasızca cezalandırıldı: Yunanistan’ın Kefalonya Adası’nda Acqui Tümeni’nden birkaç bin asker çarpışmalarda öldü ya da teslim olduktan sonra kurşuna dizildi."
-            },
-            tags: ["med"]
-          },
-          {
-            d: "9–11",
-            h: { en: "The Italian fleet sails to Malta", tr: "İtalyan filosu Malta’ya gidiyor" },
-            x: {
-              en: "Under the armistice terms the Italian battle fleet left La Spezia and Taranto to surrender to the Allies. On 9 September German bombers attacked the main squadron off Sardinia with a new radio-guided bomb, the Fritz X, and sank the flagship, the battleship Roma: some 1,390 men died, among them the fleet commander, Admiral Carlo Bergamini. The rest reached Malta, and on 11 September Admiral Cunningham signalled the Admiralty: “Be pleased to inform Their Lordships that the Italian Battle Fleet now lies at anchor under the guns of the fortress of Malta.”",
-              tr: "Ateşkes hükümlerine göre İtalyan muharebe filosu Müttefiklere teslim olmak için La Spezia ve Taranto’dan denize açıldı. 9 Eylül’de Alman bombardıman uçakları Sardinya açıklarında ana filoya yeni bir telsiz güdümlü bomba olan Fritz X ile saldırıp amiral gemisi Roma zırhlısını batırdı: aralarında filo komutanı Amiral Carlo Bergamini’nin de bulunduğu yaklaşık 1.390 denizci öldü. Geri kalan gemiler Malta’ya ulaştı ve 11 Eylül’de Amiral Cunningham Amiralliğe şu mesajı çekti: “Lordlar Heyeti’ne bildirilmesini rica ederim: İtalyan muharebe filosu şu anda Malta kalesinin toplarının altında demirli bulunmaktadır.”"
-            },
-            tags: ["sea", "med"]
-          },
-          {
-            d: "9–16",
-            h: { en: "Salerno: the beachhead on the brink", tr: "Salerno: uçurumun kenarındaki sahilbaşı" },
-            x: {
-              en: "Early on 9 September General Mark Clark’s US Fifth Army — the American VI Corps and British X Corps — landed in the Gulf of Salerno south of Naples, expecting little resistance after the news of the armistice. Instead the Germans had occupied the hills overlooking the beaches, and between 12 and 14 September their counter-attacks drove to within a few kilometres of the sea and nearly split the beachhead in two. Naval gunfire, massed air attacks and paratroopers dropped straight into the lodgement saved it; on 16 September patrols of the Eighth Army, coming up from Calabria, made contact.",
-              tr: "9 Eylül sabahı erken saatlerde General Mark Clark’ın ABD 5. Ordusu — Amerikan 6. Kolordusu ile İngiliz 10. Kolordusu — ateşkes haberinden sonra fazla direnç beklemeden Napoli’nin güneyindeki Salerno Körfezi’ne çıktı. Oysa Almanlar kumsallara hâkim tepeleri tutmuştu; 12–14 Eylül arasında karşı taarruzları denize birkaç kilometre kalana dek ilerleyip sahilbaşını neredeyse ikiye böldü. Deniz topçusu, yoğun hava saldırıları ve doğrudan sahilbaşına atılan paraşütçüler durumu kurtardı; 16 Eylül’de Calabria’dan gelen 8. Ordu devriyeleri bağlantı kurdu."
+              en: "In the early hours of 10 July, after parachute and glider drops scattered by high winds, American and British troops landed on the south-eastern coast of Sicily in Operation Husky. It was the largest amphibious operation yet attempted, with about 160,000 men put ashore in the first days. The Italian coastal divisions largely melted away, but German units fought a skilful delaying battle. Patton’s Seventh Army raced to Palermo by 22 July, while Montgomery’s Eighth Army ground its way up the east coast towards Messina.",
+              tr: "10 Temmuz’un ilk saatlerinde, şiddetli rüzgârın dağıttığı paraşüt ve planör indirmelerinin ardından Amerikan ve İngiliz birlikleri Husky Harekâtı’yla Sicilya’nın güneydoğu kıyılarına çıktı. Bu, o güne kadar denenmiş en büyük amfibi harekâttı; ilk günlerde yaklaşık 160.000 asker karaya çıkarıldı. İtalyan kıyı tümenleri büyük ölçüde dağıldı, ama Alman birlikleri ustaca bir oyalama muharebesi verdi. Patton’un Yedinci Ordusu 22 Temmuz’da Palermo’ya ulaştı, Montgomery’nin Sekizinci Ordusu ise doğu kıyısı boyunca Messina’ya doğru ağır ağır ilerledi."
             },
             tags: ["med"]
           },
           {
             d: "12",
-            h: { en: "Mussolini snatched from the Gran Sasso", tr: "Mussolini Gran Sasso’dan kaçırılıyor" },
+            h: { en: "Prokhorovka and the turn of the tide", tr: "Prohorovka ve dönüm noktası" },
             x: {
-              en: "Mussolini had been held since late August at the Campo Imperatore hotel, high in the Gran Sasso mountains of the Abruzzo. On 12 September German gliders landed beside the hotel with paratroopers under Major Harald Mors and SS commandos under Otto Skorzeny, who took the credit; the Italian guards surrendered without a shot, and Mussolini was flown out in a tiny Fieseler Storch. Hitler installed him as head of a puppet state in the German-occupied north, the Italian Social Republic, proclaimed on 23 September and known from its seat on Lake Garda as the Republic of Salò.",
-              tr: "Mussolini ağustos sonundan beri Abruzzo’daki Gran Sasso dağlarının yükseklerinde, Campo Imperatore otelinde tutuluyordu. 12 Eylül günü Alman planörleri, Binbaşı Harald Mors komutasındaki paraşütçüleri ve övgüyü üstlenecek olan Otto Skorzeny’nin SS komandolarını otelin yanına indirdi; İtalyan muhafızlar tek kurşun atmadan teslim oldu ve Mussolini minik bir Fieseler Storch uçağıyla kaçırıldı. Hitler onu, Alman işgali altındaki kuzeyde kurulan kukla devletin, 23 Eylül’de ilan edilen ve Garda Gölü kıyısındaki merkezi nedeniyle Salò Cumhuriyeti diye anılan İtalyan Sosyal Cumhuriyeti’nin başına geçirdi."
-            },
-            tags: ["med", "dip"]
-          },
-          {
-            d: "13–17",
-            h: { en: "The Dodecanese gamble off the Turkish coast", tr: "Türkiye kıyısı açıklarında Onikiadalar kumarı" },
-            x: {
-              en: "Churchill hoped Italy’s collapse would deliver the Dodecanese islands, a few miles off the Anatolian coast, and with them a chance to draw Türkiye into the war. But the Germans struck first on Rhodes, forcing its large Italian garrison to surrender by 11 September; the British nevertheless landed small forces on Kos, Leros and Samos between 13 and 17 September, with the Americans refusing to divert resources. Supplies and men moved in Greek caiques through Turkish territorial waters, which Ankara quietly tolerated — but without the airfields of Rhodes, the garrisons lay at the mercy of the Luftwaffe.",
-              tr: "Churchill, İtalya’nın çöküşüyle Anadolu kıyısına birkaç mil uzaklıktaki Onikiadalar’ın ele geçirilebileceğini ve bunun Türkiye’yi savaşa çekmek için bir fırsat yaratacağını umuyordu. Ancak Almanlar Rodos’ta önce davrandı ve oradaki kalabalık İtalyan garnizonunu 11 Eylül’e kadar teslim olmaya zorladı; İngilizler yine de, Amerikalıların kaynak ayırmayı reddetmesine rağmen, 13–17 Eylül arasında İstanköy’e, İleriye’ye (Leros) ve Sisam’a küçük kuvvetler çıkardı. İkmal ve takviye, Ankara’nın sessizce göz yumduğu Türk karasularından geçen kayıklarla taşındı; ama Rodos’un havaalanları olmadan adalardaki garnizonlar Luftwaffe’nin insafına kalmıştı."
-            },
-            tags: ["med", "tr"]
-          },
-          {
-            d: "21–25",
-            h: { en: "The race to the Dnieper; Smolensk liberated", tr: "Dinyeper’e koşu; Smolensk kurtarılıyor" },
-            x: {
-              en: "Retreating behind the Dnieper, the Germans laid waste to the land they left — burning villages and crops, driving off livestock and people — while the Red Army raced to reach the river before they could dig in. From about 21 September Soviet troops were crossing on rafts, fishing boats and barrels at many points, seizing bridgeheads such as Bukrin and Lyutezh; an airborne drop near Kaniv on 24–25 September went badly astray. On 25 September Smolensk was liberated; more than 2,000 soldiers would be named Heroes of the Soviet Union for the Dnieper crossings.",
-              tr: "Dinyeper’in gerisine çekilen Almanlar geride bıraktıkları toprakları çöle çevirdi: köyleri ve ekinleri yaktı, hayvanları ve insanları önüne katıp götürdü. Kızıl Ordu ise Almanlar mevzilenmeden nehre varmak için hızla ilerliyordu. 21 Eylül’den itibaren Sovyet askerleri pek çok noktada sallarla, balıkçı teknelerine ve fıçılara tutunarak nehri geçip Bukrin ve Lyutej gibi köprübaşları tuttu; 24–25 Eylül’de Kaniv yakınlarında yapılan hava indirmesi ise ağır bir başarısızlıkla sonuçlandı. 25 Eylül günü Smolensk kurtarıldı; Dinyeper geçişleri için 2.000’den fazla askere Sovyetler Birliği Kahramanı unvanı verilecekti."
+              en: "On 12 July the Soviet 5th Guards Tank Army counterattacked the SS panzer divisions near the village of Prokhorovka. Soviet legend long called it the largest tank battle in history, but current research based on the archives of both sides counts roughly 600 Soviet and fewer than 300 German tanks and assault guns in the main clash. The Soviets lost about 350 tanks destroyed or damaged, far more than the Germans, yet the German advance was stopped. The same day the Red Army attacked the Orel salient to the north, and on 13 July Hitler called Citadel off, partly because of the landings in Sicily.",
+              tr: "12 Temmuz’da Sovyet 5. Muhafız Tank Ordusu, Prohorovka köyü yakınlarında SS zırhlı tümenlerine karşı saldırıya geçti. Sovyet efsanesi bu çarpışmayı uzun süre tarihin en büyük tank muharebesi olarak anlattı; iki tarafın arşivlerine dayanan güncel araştırmalar ise ana çatışmada yaklaşık 600 Sovyet ve 300’den az Alman tankı ile taarruz topu sayıyor. Sovyetler, Almanlardan çok daha fazla olmak üzere 350 kadar tankını imha edilmiş ya da hasarlı olarak kaybetti; yine de Alman ilerleyişi durduruldu. Aynı gün Kızıl Ordu kuzeydeki Orel çıkıntısına saldırdı ve Hitler 13 Temmuz’da, kısmen Sicilya çıkarması yüzünden Kale Harekâtı’nı iptal etti."
             },
             tags: ["east"]
           },
           {
-            d: "23–24",
-            h: { en: "The Vilna ghetto is destroyed", tr: "Vilna Gettosu yok ediliyor" },
+            d: "20",
+            h: { en: "The last train from Westerbork to Sobibór", tr: "Westerbork’tan Sobibór’a son tren" },
             x: {
-              en: "On 23–24 September the Germans liquidated the Vilna ghetto, once the heart of Jewish learning in Eastern Europe. The underground United Partisan Organization (FPO) had called for revolt on 1 September, but the ghetto did not rise with it, and its fighters — among them the poet Abba Kovner — slipped away to the forests to fight as partisans. The remaining inhabitants were sent to labour camps in Estonia and Latvia or to their deaths at Ponary and in the camps of Poland. In the south, with Italy’s collapse, SS teams under Alois Brunner began hunting the Jews who had found shelter in the Italian zone around Nice.",
-              tr: "23–24 Eylül günlerinde Almanlar, bir zamanlar Doğu Avrupa’daki Yahudi ilminin kalbi olan Vilna Gettosu’nu tasfiye etti. Yeraltındaki Birleşik Partizan Örgütü (FPO) 1 Eylül’de ayaklanma çağrısı yapmış, ama getto ona katılmamıştı; aralarında şair Abba Kovner’in de bulunduğu militanlar partizan olarak savaşmak üzere ormanlara sızdı. Gettoda kalanlar Estonya ve Letonya’daki çalışma kamplarına ya da Ponar’da ve Polonya’daki kamplarda ölüme gönderildi. Güneyde ise İtalya’nın çöküşüyle birlikte Alois Brunner komutasındaki SS ekipleri, Nice çevresindeki İtalyan bölgesine sığınmış Yahudileri avlamaya başladı."
+              en: "On 20 July the last of 19 trains left the Westerbork transit camp in the Netherlands for Sobibór in occupied Poland. Between March and July 1943 these trains carried 34,313 Dutch Jews, among them thousands of children, and almost all were murdered on arrival; only 18 survived the war. Deportations from the Netherlands continued to Auschwitz, Theresienstadt and Bergen-Belsen. In all, about three-quarters of the country’s Jews were killed, one of the highest proportions in Western Europe.",
+              tr: "20 Temmuz’da Hollanda’daki Westerbork geçiş kampından işgal altındaki Polonya’da bulunan Sobibór’a giden 19 trenin sonuncusu yola çıktı. Mart ile Temmuz 1943 arasında bu trenler, aralarında binlerce çocuğun da bulunduğu 34.313 Hollandalı Yahudiyi taşıdı ve neredeyse hepsi varışta öldürüldü; yalnızca 18 kişi savaştan sağ çıktı. Hollanda’dan Auschwitz’e, Theresienstadt’a ve Bergen-Belsen’e sürgünler sürdü. Sonunda ülkedeki Yahudilerin yaklaşık dörtte üçü öldürüldü; bu, Batı Avrupa’daki en yüksek oranlardan biriydi."
+            },
+            tags: ["hol"]
+          },
+          {
+            d: "24",
+            h: { en: "The Hamburg firestorm", tr: "Hamburg’da ateş fırtınası" },
+            x: {
+              en: "From 24 July to 3 August, RAF night raids and American daylight attacks struck Hamburg in Operation Gomorrah, and for the first time the RAF scattered clouds of foil strips, codenamed Window, to blind German radar. On the night of 27–28 July, hot, dry weather and massed incendiaries created a firestorm in the crowded working-class districts east of the centre, with winds of hurricane force, and many of those who sheltered in cellars died of heat and fumes. Between about 34,000 and 42,000 people were killed, most of them in that single night, and some 900,000 fled the city. Albert Speer later recalled warning Hitler that half a dozen more such raids on other cities could bring German arms production to a halt.",
+              tr: "24 Temmuz–3 Ağustos arasında RAF’ın gece baskınları ve Amerikalıların gündüz saldırıları Gomorra Harekâtı adı altında Hamburg’u vurdu; RAF ilk kez Alman radarlarını kör etmek için Window kod adlı metal folyo şerit bulutları saçtı. 27’yi 28 Temmuz’a bağlayan gece sıcak ve kuru hava ile yoğun yangın bombaları, şehir merkezinin doğusundaki kalabalık işçi mahallelerinde kasırga şiddetinde rüzgârlar üreten bir ateş fırtınası yarattı; mahzenlere sığınanların çoğu sıcaktan ve dumandan öldü. Çoğu o tek gecede olmak üzere 34.000 ile 42.000 arasında insan hayatını kaybetti ve 900.000 kadar kişi şehirden kaçtı. Albert Speer sonradan, başka şehirlere yapılacak buna benzer yarım düzine saldırının Alman silah üretimini durdurabileceği konusunda Hitler’i uyardığını anlatacaktı."
+            },
+            tags: ["air", "home"]
+          },
+          {
+            d: "25",
+            h: { en: "Mussolini overthrown", tr: "Mussolini devriliyor" },
+            x: {
+              en: "On 19 July Allied bombers struck Rome for the first time, and that same day Mussolini met Hitler at Feltre without daring to ask for a way out of the war. In a stormy session that ran from the evening of 24 July into the early hours of the next day, the Fascist Grand Council voted for Dino Grandi’s motion to hand command of the armed forces back to the King. On the afternoon of 25 July King Victor Emmanuel III dismissed Mussolini and had him arrested as he left the royal villa. Marshal Pietro Badoglio became prime minister and announced that the war would go on, while crowds tore Fascist emblems from the walls.",
+              tr: "19 Temmuz’da Müttefik bombardıman uçakları Roma’yı ilk kez vurdu; aynı gün Feltre’de Hitler’le görüşen Mussolini savaştan çıkış yolu istemeye cesaret edemedi. 24 Temmuz akşamından ertesi günün ilk saatlerine kadar süren fırtınalı bir toplantıda Faşist Büyük Konsey, silahlı kuvvetlerin komutasının Kral’a iade edilmesini öngören Dino Grandi’nin önergesini kabul etti. 25 Temmuz öğleden sonra Kral III. Vittorio Emanuele, Mussolini’yi görevden aldı ve kraliyet villasından çıkarken tutuklattı. Başbakanlığa getirilen Mareşal Pietro Badoglio savaşın süreceğini açıkladı, kalabalıklar ise faşist amblemleri duvarlardan söküp attı."
+            },
+            tags: ["med", "dip"]
+          }
+        ]
+      },
+      {
+        m: 8,
+        title: { en: "Revolt and Liberation", tr: "İsyan ve Kurtuluş" },
+        intro: {
+          en: "In August the Red Army went over to a general offensive, freeing Orel, Belgorod and finally Kharkiv. The Allies took Sicily, though the Germans slipped away across the Strait of Messina, and Allied bombers struck Ploiești, Schweinfurt and the rocket base at Peenemünde. At Treblinka, prisoners rose against their guards and set the death camp on fire.",
+          tr: "Ağustosta Kızıl Ordu genel taarruza geçerek Orel’i, Belgorod’u ve sonunda Harkov’u kurtardı. Müttefikler Sicilya’yı aldı, ama Almanlar Messina Boğazı’ndan sıyrılıp kaçtı; Müttefik bombardıman uçakları da Ploieşti’yi, Schweinfurt’u ve Peenemünde’deki roket üssünü vurdu. Treblinka’da mahkûmlar gardiyanlarına karşı ayaklanıp ölüm kampını ateşe verdi."
+        },
+        why: {
+          en: "The summer offensives proved that the Red Army could now win in summer as well as in winter, and its advance did not stop until it reached Berlin. In the west, the Quebec Conference fixed the plan for the invasion of France and quietly turned the atomic project into a joint Anglo-American effort.",
+          tr: "Yaz taarruzları, Kızıl Ordu’nun artık yalnızca kışın değil yazın da kazanabildiğini kanıtladı ve bu ilerleyiş Berlin’e varana kadar durmadı. Batıda Quebec Konferansı, Fransa’nın işgal planını kesinleştirdi ve atom projesini sessizce ortak bir İngiliz–Amerikan girişimine dönüştürdü."
+        },
+        events: [
+          {
+            d: "1",
+            h: { en: "The low-level raid on Ploiești", tr: "Ploieşti’ye alçak irtifa baskını" },
+            x: {
+              en: "On 1 August, 177 American B-24 Liberators flew from Libya to attack the oil refineries of Ploiești in Romania, Germany’s chief source of natural oil, at treetop height. Navigation errors and strong defences made it one of the costliest raids of the war, with 53 bombers lost and 310 airmen killed. Several damaged aircraft made for neutral Türkiye, where 78 airmen were interned. The refineries were back at full output within weeks.",
+              tr: "1 Ağustos’ta 177 Amerikan B-24 Liberator uçağı Libya’dan kalkarak, Almanya’nın başlıca doğal petrol kaynağı olan Romanya’daki Ploieşti rafinerilerine ağaç tepesi yüksekliğinden saldırdı. Seyrüsefer hataları ve güçlü savunma yüzünden baskın savaşın en pahalı hava saldırılarından biri oldu; 53 bombardıman uçağı kaybedildi, 310 havacı öldü. Hasarlı uçaklardan birkaçı tarafsız Türkiye’ye yöneldi ve 78 havacı orada enterne edildi. Rafineriler birkaç hafta içinde yeniden tam kapasiteyle çalışmaya başladı."
+            },
+            tags: ["air", "tr"]
+          },
+          {
+            d: "1",
+            h: { en: "Japan grants Burma nominal independence", tr: "Japonya Birmanya’ya göstermelik bağımsızlık veriyor" },
+            x: {
+              en: "On 1 August Japan declared Burma independent under Ba Maw, who at once declared war on Britain and the United States. The new state was independent in name only, since Japanese troops, military police and economic demands ruled the country. Among Ba Maw’s ministers was the young nationalist Aung San, head of the Burma National Army, who would turn against the Japanese in 1945. In October the Philippines received the same kind of independence.",
+              tr: "Japonya 1 Ağustos’ta Ba Maw yönetimindeki Birmanya’yı bağımsız ilan etti; Ba Maw da hemen İngiltere ve ABD’ye savaş açtı. Yeni devlet yalnızca kâğıt üzerinde bağımsızdı, çünkü ülkeyi fiilen Japon askerleri, askerî polis ve Japonya’nın ekonomik talepleri yönetiyordu. Ba Maw’ın bakanları arasında, Birmanya Ulusal Ordusu’nun başındaki genç milliyetçi Aung San da vardı; 1945’te Japonlara karşı dönecekti. Ekimde Filipinler de aynı türden bir bağımsızlığa kavuştu."
+            },
+            tags: ["asia", "dip"]
+          },
+          {
+            d: "2",
+            h: { en: "Revolt at Treblinka", tr: "Treblinka’da isyan" },
+            x: {
+              en: "On the afternoon of 2 August, prisoners of the Treblinka death camp, where some 870,000–925,000 people were murdered in all, rose against their SS and Ukrainian guards. Armed with weapons taken from the camp armoury with a copied key, they set buildings on fire, and several hundred broke through the fences into the forests. Most were hunted down and killed, and only about 70–100 of them lived to see the end of the war. The Germans soon closed the camp, ploughed over the site and built a farmhouse there to hide what had been done.",
+              tr: "2 Ağustos öğleden sonra, toplam 870.000–925.000 kadar insanın öldürüldüğü Treblinka ölüm kampının mahkûmları SS’li ve Ukraynalı gardiyanlarına karşı ayaklandı. Kopyalanmış bir anahtarla kamp cephaneliğinden aldıkları silahlarla binaları ateşe verdiler ve birkaç yüz kişi tellerin arasından ormanlara kaçtı. Kaçanların çoğu yakalanıp öldürüldü; ancak 70–100 kadarı savaşın sonunu görebildi. Almanlar kısa süre sonra kampı kapattı, alanı sürüp üzerine bir çiftlik evi kurarak yapılanları gizlemeye çalıştı."
+            },
+            tags: ["hol"]
+          },
+          {
+            d: "5",
+            h: { en: "Orel and Belgorod freed, Moscow fires its first salute", tr: "Orel ve Belgorod kurtuluyor, Moskova ilk top selamını atıyor" },
+            x: {
+              en: "On 5 August Soviet troops liberated Orel and Belgorod, the first cities retaken in the great summer offensive that followed Kursk. That evening Moscow celebrated with its first artillery salute of the war, 12 salvos from 120 guns, a ritual repeated for every major victory until 1945. The Germans fell back towards the Dnieper, burning villages and crops and driving the population west before them. The Red Army’s losses remained enormous, but it now had the strength to attack along the whole southern half of the front.",
+              tr: "5 Ağustos’ta Sovyet birlikleri, Kursk’un ardından başlayan büyük yaz taarruzunda geri alınan ilk şehirler olan Orel ve Belgorod’u kurtardı. O akşam Moskova, savaşın ilk top selamıyla, 120 toptan 12 yaylım ateşiyle kutlama yaptı; bu tören 1945’e kadar her büyük zaferde tekrarlandı. Almanlar köyleri ve ekinleri yakarak, halkı da önlerine katarak Dinyeper’e doğru çekildi. Kızıl Ordu’nun kayıpları hâlâ muazzamdı, ama artık cephenin bütün güney yarısı boyunca saldırabilecek güce sahipti."
+            },
+            tags: ["east"]
+          },
+          {
+            d: "17",
+            h: { en: "Sicily taken, but the Germans escape", tr: "Sicilya alınıyor, ama Almanlar kaçıyor" },
+            x: {
+              en: "On 17 August American troops entered Messina, a few hours ahead of the British, ending the 38-day Sicilian campaign. In a well-organised evacuation over the previous week, some 40,000 German and 60,000 Italian troops had crossed the narrow strait to the mainland with much of their equipment, largely unhindered by Allied air and naval forces. The campaign was also marred by crimes, such as the killing of Italian and German prisoners by American soldiers at Biscari, and by General Patton’s slapping of two soldiers suffering from battle stress. The fall of Sicily opened the way to mainland Italy.",
+              tr: "17 Ağustos’ta Amerikan birlikleri, İngilizlerden birkaç saat önce Messina’ya girerek 38 gün süren Sicilya harekâtını bitirdi. Önceki hafta iyi örgütlenmiş bir tahliyeyle 40.000 kadar Alman ve 60.000 kadar İtalyan askeri, teçhizatının önemli bir bölümüyle birlikte, Müttefik hava ve deniz kuvvetlerinin pek engellemediği dar boğazdan anakaraya geçmişti. Harekât, Biscari’de Amerikan askerlerinin İtalyan ve Alman esirleri öldürmesi gibi suçlarla ve General Patton’un savaş stresi yaşayan iki askeri tokatlamasıyla da gölgelendi. Sicilya’nın düşüşü İtalya anakarasının yolunu açtı."
+            },
+            tags: ["med"]
+          },
+          {
+            d: "17–18",
+            h: { en: "Schweinfurt, Regensburg and Peenemünde", tr: "Schweinfurt, Regensburg ve Peenemünde" },
+            x: {
+              en: "On 17 August the US Eighth Air Force sent 376 B-17s deep into Germany against the ball-bearing plants of Schweinfurt and the Messerschmitt factory at Regensburg, and 60 bombers were shot down. That night nearly 600 RAF bombers attacked Peenemünde on the Baltic coast, where Germany was developing long-range rockets, for the loss of 40 aircraft. The raid killed one of the leading engineers, Walter Thiel, but also hundreds of foreign forced labourers in a nearby camp, and it set the rocket programme back by perhaps two months. Rocket production was then moved into tunnels under the Harz mountains, the Mittelwerk, where prisoners of the Mittelbau-Dora camp were worked to death.",
+              tr: "17 Ağustos’ta ABD Sekizinci Hava Kuvvetleri, Schweinfurt’taki bilyalı rulman fabrikalarına ve Regensburg’daki Messerschmitt fabrikasına saldırmak üzere 376 B-17’yi Almanya’nın içlerine gönderdi; 60 bombardıman uçağı düşürüldü. O gece 600’e yakın RAF bombardıman uçağı, Almanya’nın uzun menzilli roketler geliştirdiği Baltık kıyısındaki Peenemünde’ye saldırdı ve 40 uçak kaybetti. Baskın önde gelen mühendislerden Walter Thiel’i öldürdü, ama yakındaki bir kamptaki yüzlerce yabancı zorunlu işçi de hayatını kaybetti ve roket programı belki iki ay kadar gecikti. Roket üretimi bunun üzerine Harz dağlarının altındaki tünellere, Mittelwerk’e taşındı; orada Mittelbau-Dora kampının mahkûmları ölümüne çalıştırıldı."
+            },
+            tags: ["air", "sci"]
+          },
+          {
+            d: "17–24",
+            h: { en: "The Quebec Conference", tr: "Quebec Konferansı" },
+            x: {
+              en: "From 17 to 24 August Churchill and Roosevelt met in Quebec, with Canada’s prime minister Mackenzie King as host. They confirmed Operation Overlord, the invasion of France, as the main Allied effort for May 1944, planned a landing in southern France and created South East Asia Command under Lord Louis Mountbatten. In a secret agreement signed on 19 August, Britain and the United States agreed to pool their work on the atomic bomb, never to use it against each other, and not to use it against third parties without each other’s consent. The Soviet Union was told nothing.",
+              tr: "17–24 Ağustos arasında Churchill ile Roosevelt, Kanada Başbakanı Mackenzie King’in ev sahipliğinde Quebec’te buluştu. Fransa’nın işgali demek olan Overlord Harekâtı’nı Mayıs 1944 için Müttefiklerin ana çabası olarak teyit ettiler, güney Fransa’ya bir çıkarma planladılar ve Lord Louis Mountbatten komutasında Güneydoğu Asya Komutanlığı’nı kurdular. 19 Ağustos’ta imzalanan gizli bir anlaşmayla İngiltere ve ABD, atom bombası üzerindeki çalışmalarını birleştirmeyi, bu silahı birbirlerine karşı asla kullanmamayı ve birbirlerinin onayı olmadan üçüncü taraflara karşı da kullanmamayı kararlaştırdı. Sovyetler Birliği’ne hiçbir şey söylenmedi."
+            },
+            tags: ["dip", "sci"]
+          },
+          {
+            d: "23",
+            h: { en: "Kharkiv liberated for good", tr: "Harkov kesin olarak kurtuluyor" },
+            x: {
+              en: "On 23 August troops of the Soviet Steppe Front entered Kharkiv, which had changed hands four times during the war. Much of the city lay in ruins, and during the occupation tens of thousands of its people had died of hunger or been murdered, among them the city’s Jews, shot at Drobytsky Yar in the winter of 1941–42. The liberation of Kharkiv completed the victory of Kursk, and by the end of the month the Red Army had also retaken Taganrog on the Sea of Azov. Across the Donbas and left-bank Ukraine, the Germans were now retreating towards the Dnieper.",
+              tr: "23 Ağustos’ta Sovyet Bozkır Cephesi’nin birlikleri, savaş boyunca dört kez el değiştiren Harkov’a girdi. Şehrin büyük bölümü yıkıntı hâlindeydi; işgal sırasında sakinlerinden on binlercesi açlıktan ölmüş ya da öldürülmüştü, bunlar arasında 1941–42 kışında Drobitski Yar’da kurşuna dizilen şehrin Yahudileri de vardı. Harkov’un kurtuluşu Kursk zaferini tamamladı; ay sonunda Kızıl Ordu Azak Denizi kıyısındaki Taganrog’u da geri almıştı. Donbas’ta ve Dinyeper’in sol yakasındaki Ukrayna’da Almanlar artık nehre doğru çekiliyordu."
+            },
+            tags: ["east"]
+          }
+        ]
+      },
+      {
+        m: 9,
+        title: { en: "Italy Changes Sides", tr: "İtalya Taraf Değiştiriyor" },
+        intro: {
+          en: "Italy’s surrender was announced on 8 September, and Germany at once seized most of the country, disarming the Italian army and freeing Mussolini to head a puppet state. The Allies landed at Salerno and nearly lost the beachhead. In the Aegean, within sight of the Turkish coast, Britain gambled on seizing the Dodecanese islands, while in the east the Red Army reached the Dnieper.",
+          tr: "İtalya’nın teslim olduğu 8 Eylül’de açıklandı; Almanya hemen ülkenin büyük bölümünü ele geçirdi, İtalyan ordusunu silahsızlandırdı ve bir kukla devletin başına geçirmek üzere Mussolini’yi kurtardı. Müttefikler Salerno’ya çıktı ve köprübaşını neredeyse kaybetti. Türkiye kıyılarından görülebilen Ege’de İngiltere Oniki Ada’yı ele geçirmek için bir kumar oynadı, doğuda ise Kızıl Ordu Dinyeper’e ulaştı."
+        },
+        why: {
+          en: "Italy’s collapse cost Germany its main ally but turned the Italian peninsula into a long and bloody battlefield, and it left hundreds of thousands of Italian soldiers in German captivity. The Aegean gamble brought the war to Türkiye’s doorstep and tested its neutrality directly.",
+          tr: "İtalya’nın çöküşü Almanya’yı en önemli müttefikinden yoksun bıraktı, ama İtalya yarımadasını uzun ve kanlı bir savaş alanına çevirdi ve yüz binlerce İtalyan askerini Alman esaretine düşürdü. Ege’deki kumar ise savaşı Türkiye’nin kapısına getirdi ve tarafsızlığını doğrudan sınadı."
+        },
+        events: [
+          {
+            d: "3–8",
+            h: { en: "Italy’s armistice is signed and announced", tr: "İtalya’nın mütarekesi imzalanıyor ve açıklanıyor" },
+            x: {
+              en: "On 3 September, the fourth anniversary of Britain’s declaration of war, Montgomery’s troops crossed the Strait of Messina into Calabria, and at Cassibile in Sicily an Italian general secretly signed an armistice with the Allies. It was announced on the evening of 8 September, first by Eisenhower and then by Marshal Badoglio on the radio. The King and Badoglio fled Rome for Brindisi, leaving the army without orders. The next day the Italian battleship Roma, sailing with the fleet to surrender at Malta, was sunk by German aircraft with the loss of some 1,400 men.",
+              tr: "İngiltere’nin savaş ilanının dördüncü yıldönümü olan 3 Eylül’de Montgomery’nin birlikleri Messina Boğazı’nı geçerek Calabria’ya çıktı; aynı gün Sicilya’daki Cassibile’de bir İtalyan generali Müttefiklerle gizlice mütareke imzaladı. Mütareke 8 Eylül akşamı önce Eisenhower, ardından radyoda Mareşal Badoglio tarafından açıklandı. Kral ve Badoglio orduyu emirsiz bırakarak Roma’dan Brindisi’ye kaçtı. Ertesi gün, teslim olmak üzere donanmayla birlikte Malta’ya giden İtalyan zırhlısı Roma Alman uçaklarınca batırıldı ve 1.400 kadar denizci öldü."
+            },
+            tags: ["med", "dip"]
+          },
+          {
+            d: "5",
+            h: { en: "Paratroops at Nadzab, Lae retaken", tr: "Nadzab’a paraşütçüler iniyor, Lae geri alınıyor" },
+            x: {
+              en: "On 5 September American paratroopers dropped on Nadzab in New Guinea, the first American airborne operation in the Pacific, a day after Australian troops had landed by sea east of Lae. Caught between them, the Japanese abandoned Lae, which Australian forces entered on 16 September. The Allies now controlled the Huon Gulf, a key step in the encirclement of Rabaul. Australian soldiers carried much of the burden of the New Guinea campaign, a fact often forgotten outside their own country.",
+              tr: "5 Eylül’de Amerikalı paraşütçüler, ABD’nin Pasifik’teki ilk havadan indirme harekâtıyla Yeni Gine’deki Nadzab’a atladı; Avustralya birlikleri de bir gün önce Lae’nin doğusuna denizden çıkmıştı. İki kuvvet arasında sıkışan Japonlar Lae’yi terk etti ve Avustralya birlikleri 16 Eylül’de şehre girdi. Müttefikler artık Huon Körfezi’ni denetliyordu; bu, Rabaul’un kuşatılmasında kilit bir adımdı. Yeni Gine harekâtının yükünün büyük bölümünü Avustralyalı askerler taşıdı; bu gerçek, kendi ülkeleri dışında çoğu zaman unutulur."
+            },
+            tags: ["pac"]
+          },
+          {
+            d: "9",
+            h: { en: "Germany disarms its former ally", tr: "Almanya eski müttefikini silahsızlandırıyor" },
+            x: {
+              en: "Prepared for Italy’s defection, German forces carried out Operation Achse within days, occupying Rome and northern and central Italy and seizing the Italian-held zones of France, Yugoslavia, Albania and Greece. Leaderless Italian units were disarmed, and about 600,000–650,000 soldiers who refused to fight on for Germany were deported to camps in the Reich as military internees and used as forced labour. Where Italian troops resisted, the reprisals were savage; on the Greek island of Cephalonia, thousands of men of the Acqui Division were killed in battle or shot after surrendering. Others joined the partisans in Italy, Yugoslavia and Greece.",
+              tr: "İtalya’nın saf değiştirmesine hazırlıklı olan Alman kuvvetleri birkaç gün içinde Achse Harekâtı’nı uygulayarak Roma’yı ve İtalya’nın kuzeyini ve ortasını işgal etti, Fransa, Yugoslavya, Arnavutluk ve Yunanistan’daki İtalyan bölgelerini de ele geçirdi. Komutansız kalan İtalyan birlikleri silahsızlandırıldı; Almanya için savaşmayı reddeden 600.000–650.000 kadar asker “askerî enterne” olarak Reich’taki kamplara sürüldü ve zorla çalıştırıldı. İtalyan birliklerinin direndiği yerlerde misillemeler vahşiceydi; Yunanistan’ın Kefalonya adasında Acqui Tümeni’nin binlerce askeri çarpışmalarda ya da teslim olduktan sonra kurşuna dizilerek öldürüldü. Başkaları İtalya, Yugoslavya ve Yunanistan’da partizanlara katıldı."
+            },
+            tags: ["med"]
+          },
+          {
+            d: "9",
+            h: { en: "Salerno, a beachhead nearly lost", tr: "Salerno, neredeyse kaybedilen köprübaşı" },
+            x: {
+              en: "On 9 September the US Fifth Army under General Mark Clark landed at Salerno, south of Naples, expecting little resistance after the armistice. German divisions counterattacked fiercely, and on 13–14 September they came close to splitting the beachhead and reaching the sea. Naval gunfire from Allied warships, heavy bombing and paratroopers dropped as reinforcements saved the landing. On 16 September Clark’s troops linked up with the Eighth Army advancing from the south.",
+              tr: "9 Eylül’de General Mark Clark komutasındaki ABD Beşinci Ordusu, mütarekeden sonra pek direnç beklemeden Napoli’nin güneyindeki Salerno’ya çıktı. Alman tümenleri şiddetle karşı saldırıya geçti ve 13–14 Eylül’de köprübaşını ikiye bölüp denize ulaşmaya çok yaklaştı. Müttefik savaş gemilerinin topçu ateşi, yoğun bombardıman ve takviye olarak indirilen paraşütçüler çıkarmayı kurtardı. 16 Eylül’de Clark’ın birlikleri güneyden ilerleyen Sekizinci Ordu’yla birleşti."
+            },
+            tags: ["med"]
+          },
+          {
+            d: "12",
+            h: { en: "Mussolini rescued, the Salò Republic proclaimed", tr: "Mussolini kurtarılıyor, Salò Cumhuriyeti ilan ediliyor" },
+            x: {
+              en: "On 12 September German paratroopers and SS commandos landed by glider at the Campo Imperatore hotel on the Gran Sasso, where Mussolini was being held, and flew him out without a shot being fired. Hitler installed him at the head of the Italian Social Republic, proclaimed on 23 September and known from its seat on Lake Garda as the Republic of Salò. It was a puppet state that depended on German troops. Alongside the Allied–German war, Italy now faced 20 months of civil war between Fascists and a growing resistance movement.",
+              tr: "12 Eylül’de Alman paraşütçüleri ve SS komandoları, Mussolini’nin tutulduğu Gran Sasso’daki Campo Imperatore oteline planörlerle indi ve tek kurşun atılmadan onu uçakla kaçırdı. Hitler onu, 23 Eylül’de ilan edilen ve Garda Gölü kıyısındaki merkezi yüzünden Salò Cumhuriyeti diye anılan İtalyan Sosyal Cumhuriyeti’nin başına geçirdi. Bu, Alman askerlerine bağımlı bir kukla devletti. İtalya artık Müttefik–Alman savaşının yanı sıra, faşistler ile giderek büyüyen bir direniş hareketi arasında 20 ay sürecek bir iç savaşla karşı karşıyaydı."
+            },
+            tags: ["med", "dip"]
+          },
+          {
+            d: "13",
+            h: { en: "Britain gambles in the Dodecanese", tr: "İngiltere Oniki Ada’da kumar oynuyor" },
+            x: {
+              en: "After the Italian surrender, Churchill hoped to seize the Italian-held Dodecanese islands just off the Turkish coast and so draw Türkiye into the war. The Germans moved faster and overpowered the large Italian garrison of Rhodes by 11 September, but British troops landed on Kos, Leros and Samos between 13 and 16 September. Without Rhodes and its airfields the British had little air cover, and many of their supplies came in small boats that hugged the Turkish shore. Ankara, anxious not to provoke Germany, insisted on its neutrality while quietly tolerating this use of its waters.",
+              tr: "İtalya’nın teslim olmasından sonra Churchill, Türkiye kıyılarının hemen açığındaki, İtalyanların elindeki Oniki Ada’yı ele geçirerek Türkiye’yi savaşa çekmeyi umuyordu. Almanlar daha hızlı davrandı ve 11 Eylül’e kadar Rodos’taki kalabalık İtalyan garnizonunu etkisiz hâle getirdi; ama İngiliz birlikleri 13–16 Eylül arasında İstanköy’e, İleriye’ye (Leros) ve Sisam’a çıktı. Rodos ve onun havaalanları olmadan İngilizlerin hava desteği çok zayıf kaldı; ikmalin önemli bir bölümü Türk kıyılarına sokularak ilerleyen küçük teknelerle taşındı. Almanya’yı kışkırtmaktan çekinen Ankara, tarafsızlığını vurgularken karasularının bu şekilde kullanılmasına sessizce göz yumdu."
+            },
+            tags: ["tr", "med"]
+          },
+          {
+            d: "25",
+            h: { en: "Smolensk freed, the race to the Dnieper", tr: "Smolensk kurtuluyor, Dinyeper’e yarış" },
+            x: {
+              en: "On 25 September the Red Army liberated Smolensk, the gateway to Moscow that the Germans had taken in July 1941. Further south, Soviet troops reached the Dnieper along a front of hundreds of kilometres and crossed the wide river on rafts, boats and anything that floated, seizing bridgeheads before the Germans could settle into their planned “Eastern Wall”. An airborne landing at the Bukrin bend on 24–25 September went badly wrong. More than 2,000 soldiers were later made Heroes of the Soviet Union for the Dnieper crossings, a sign of how costly they had been.",
+              tr: "25 Eylül’de Kızıl Ordu, Almanların Temmuz 1941’de aldığı, Moskova’nın kapısı sayılan Smolensk’i kurtardı. Daha güneyde Sovyet birlikleri yüzlerce kilometrelik bir cephe boyunca Dinyeper’e ulaştı; geniş nehri sallarla, kayıklarla, yüzebilen her şeyle geçerek, Almanlar planladıkları “Doğu Duvarı”na yerleşemeden köprübaşları kurdu. 24–25 Eylül’de Bukrin kıvrımına yapılan havadan indirme ise ağır bir başarısızlıkla sonuçlandı. Dinyeper geçişleri için 2.000’den fazla askere sonradan Sovyetler Birliği Kahramanı unvanı verildi; bu, geçişlerin ne kadar kanlı olduğunun da bir göstergesiydi."
+            },
+            tags: ["east"]
+          },
+          {
+            d: "29",
+            h: { en: "Babi Yar, two years on", tr: "Babi Yar, iki yıl sonra" },
+            x: {
+              en: "As the Red Army neared Kyiv, the SS forced prisoners to dig up and burn the bodies of those murdered at Babi Yar, the ravine where 33,771 Jews had been shot on 29–30 September 1941 and where tens of thousands of other victims had been killed since. The work was part of Aktion 1005, a secret programme to erase the evidence of mass murder across the east. On the night of 29 September 1943, exactly two years after the massacre, the prisoners, knowing they would be killed next, broke out, and about 15 of them survived. Their testimony later helped to establish what had happened there.",
+              tr: "Kızıl Ordu Kiev’e yaklaşırken SS, mahkûmlara Babi Yar’da öldürülenlerin cesetlerini kazıp çıkarttırıp yaktırdı; bu vadide 29–30 Eylül 1941’de 33.771 Yahudi kurşuna dizilmiş, sonrasında da on binlerce kurban daha öldürülmüştü. Bu iş, doğudaki toplu katliamların izlerini silmeye yönelik gizli bir program olan 1005 Harekâtı’nın parçasıydı. Katliamdan tam iki yıl sonra, 29 Eylül 1943 gecesi, sıranın kendilerine geldiğini bilen mahkûmlar kaçtı ve bunlardan 15 kadarı hayatta kaldı. Tanıklıkları, orada yaşananların sonradan ortaya konmasına yardımcı oldu."
             },
             tags: ["hol"]
           }
@@ -733,81 +785,85 @@
       },
       {
         m: 10,
-        title: { en: "Across the Dnieper", tr: "Dinyeper’in Ötesine" },
+        title: { en: "Rescue and Revolt", tr: "Kurtarış ve İsyan" },
         intro: {
-          en: "The Red Army forced the Dnieper, American daylight bombing met disaster over Schweinfurt, and the war’s hidden fronts came into view — in the Danish fishing boats and the revolt at Sobibor, the round-up in Rome and the valet’s camera in Ankara.",
-          tr: "Kızıl Ordu Dinyeper’i aştı, Amerikalıların gündüz bombardımanı Schweinfurt üzerinde felakete uğradı ve savaşın gizli cepheleri görünür oldu: Danimarkalı balıkçı tekneleri, Sobibor isyanı, Roma’daki baskın ve Ankara’da bir uşağın fotoğraf makinesi."
+          en: "October showed the whole range of human choices under Nazi rule. Danish fishermen ferried almost all of Denmark’s Jews to safety in Sweden, while two weeks later the Jews of Rome were rounded up almost within sight of the Vatican. Prisoners at Sobibór rose and escaped, Naples was freed after a popular uprising, and in Ankara the British ambassador’s valet began selling his master’s secrets to the Germans.",
+          tr: "Ekim, Nazi yönetimi altında insanların yapabildiği seçimlerin bütün yelpazesini gösterdi. Danimarkalı balıkçılar ülkenin Yahudilerinin neredeyse tamamını İsveç’e taşıyarak kurtarırken, iki hafta sonra Roma Yahudileri Vatikan’ın neredeyse gözü önünde toplandı. Sobibór’da mahkûmlar ayaklanıp kaçtı, Napoli bir halk ayaklanmasının ardından kurtuldu ve Ankara’da İngiliz büyükelçisinin uşağı efendisinin sırlarını Almanlara satmaya başladı."
+        },
+        why: {
+          en: "The rescue of the Danish Jews proved that ordinary people and determined officials could save lives even under occupation, and the Sobibór revolt showed that resistance was possible even in a death camp. The Cicero affair, meanwhile, made neutral Ankara one of the busiest intelligence battlefields of the war.",
+          tr: "Danimarka Yahudilerinin kurtarılması, sıradan insanların ve kararlı görevlilerin işgal altında bile hayat kurtarabileceğini kanıtladı; Sobibór isyanı ise bir ölüm kampında bile direnişin mümkün olduğunu gösterdi. Çiçero olayı da tarafsız Ankara’yı savaşın en hareketli istihbarat alanlarından birine dönüştürdü."
         },
         events: [
           {
-            d: "1–2",
-            h: { en: "The rescue of Denmark’s Jews", tr: "Danimarka Yahudilerinin kurtarılışı" },
+            d: "1",
+            h: { en: "Naples freed, Italy declares war on Germany", tr: "Napoli kurtuluyor, İtalya Almanya’ya savaş açıyor" },
             x: {
-              en: "Warned of the coming round-up by the German shipping attaché Georg Ferdinand Duckwitz, Danish politicians spread the word, and on 29 September the Jewish community was told at synagogue to go into hiding. When the Germans struck on the night of 1–2 October, the eve of the Jewish New Year, they found few people at home; over the next weeks Danish fishermen, doctors, students and police ferried some 7,200 Jews and about 700 non-Jewish relatives across the Øresund to Sweden, which announced on 2 October that it would take them in. About 470 Danish Jews were caught and deported to Theresienstadt, where persistent Danish pressure helped most of them survive.",
-              tr: "Yaklaşan baskını Alman denizcilik ataşesi Georg Ferdinand Duckwitz’ten öğrenen Danimarkalı politikacılar haberi yaydı ve 29 Eylül’de Yahudi cemaatine sinagogda saklanmaları söylendi. Almanlar Yahudi Yeni Yılı’nın arifesinde, 1’i 2 Ekim’e bağlayan gece baskına geçtiğinde evlerde pek az kişi buldu. Sonraki haftalarda Danimarkalı balıkçılar, doktorlar, öğrenciler ve polisler yaklaşık 7.200 Yahudiyi ve Yahudi olmayan 700 kadar akrabalarını Øresund Boğazı üzerinden, 2 Ekim’de onları kabul edeceğini açıklayan İsveç’e taşıdı. Yakalanan yaklaşık 470 Danimarkalı Yahudi Theresienstadt’a sürüldü; Danimarka’nın ısrarlı baskısı sayesinde bunların çoğu hayatta kaldı."
-            },
-            tags: ["hol"]
-          },
-          {
-            d: "1–13",
-            h: { en: "Naples is freed; Italy declares war on Germany", tr: "Napoli kurtarılıyor; İtalya Almanya’ya savaş ilan ediyor" },
-            x: {
-              en: "After four days of popular revolt against the German occupiers at the end of September — the “Four Days of Naples” — Allied troops entered the city on 1 October. The Germans had wrecked the port, the water supply and the power stations, and left delayed-action mines that exploded for weeks. On 13 October Badoglio’s government, now at Brindisi, declared war on Germany, and the Allies recognised Italy as a “co-belligerent” — no longer an enemy, but not yet an ally.",
-              tr: "Eylül sonunda Alman işgalcilere karşı dört gün süren halk ayaklanmasının — “Napoli’nin Dört Günü”nün — ardından Müttefik birlikleri 1 Ekim’de şehre girdi. Almanlar limanı, su şebekesini ve santralleri tahrip etmiş, haftalarca patlamaya devam eden gecikmeli mayınlar bırakmıştı. 13 Ekim günü artık Brindisi’de bulunan Badoglio hükümeti Almanya’ya savaş ilan etti ve Müttefikler İtalya’yı “birlikte savaşan devlet” olarak tanıdı: artık düşman değildi, ama henüz müttefik de sayılmıyordu."
+              en: "On 1 October Allied troops entered Naples, where the citizens had risen against the German occupiers in the Four Days of Naples at the end of September. The retreating Germans had wrecked the port and much of the city’s water supply and utilities. On 13 October Badoglio’s government in the south declared war on Germany, and the Allies recognised Italy as a co-belligerent rather than a full ally. The Germans, meanwhile, dug in along the Volturno and then along the Gustav Line across the peninsula.",
+              tr: "1 Ekim’de Müttefik birlikleri, halkın eylül sonunda “Napoli’nin Dört Günü” diye anılan ayaklanmayla Alman işgalcilere karşı başkaldırdığı Napoli’ye girdi. Geri çekilen Almanlar limanı ve şehrin su şebekesiyle altyapısının büyük bölümünü tahrip etmişti. 13 Ekim’de Badoglio’nun güneydeki hükümeti Almanya’ya savaş ilan etti; Müttefikler İtalya’yı tam bir müttefik olarak değil, “birlikte savaşan devlet” olarak tanıdı. Almanlar ise önce Volturno Nehri boyunca, ardından yarımadayı enlemesine kesen Gustav Hattı’nda mevzilendi."
             },
             tags: ["med", "dip"]
           },
           {
-            d: "14",
-            h: { en: "The Sobibor uprising", tr: "Sobibor ayaklanması" },
+            d: "1–2",
+            h: { en: "Denmark’s Jews escape to Sweden", tr: "Danimarka Yahudileri İsveç’e kaçıyor" },
             x: {
-              en: "On 14 October prisoners of the Sobibor death camp, led by Alexander Pechersky, a Soviet-Jewish officer brought in with a transport of prisoners of war, and Leon Feldhendler, lured SS men one by one into workshops and killed eleven of them, then broke for the fences under fire. Some 300 of the roughly 600 prisoners escaped; many died in the minefields or were hunted down, and only about 50–60 lived to see the end of the war. Between 167,000 and 250,000 people, by differing estimates, had been murdered at Sobibor; Himmler ordered the camp closed and razed, and trees were planted over the site.",
-              tr: "14 Ekim günü Sobibor ölüm kampının mahkûmları, bir savaş esiri kafilesiyle kampa getirilmiş Sovyet Yahudisi subay Aleksandr Peçerski ile Leon Feldhendler’in önderliğinde SS’lileri birer birer atölyelere çekip on birini öldürdü, ardından ateş altında tel örgülere koştu. Yaklaşık 600 mahkûmdan 300 kadarı kaçmayı başardı; birçoğu mayın tarlalarında öldü ya da kovalanıp yakalandı, savaşın sonunu görebilenler ise yalnızca 50–60 kişi kadardı. Farklı tahminlere göre Sobibor’da 167.000 ile 250.000 arasında insan öldürülmüştü; Himmler kampın kapatılıp yerle bir edilmesini emretti ve arazinin üzerine ağaç dikildi."
+              en: "Warned by the German diplomat Georg Ferdinand Duckwitz that a round-up was planned for the night of 1–2 October, Danish Jews went into hiding with the help of friends, neighbours, doctors, clergy and resistance groups. On 2 October Sweden announced that it would take them in. Over the following weeks fishermen ferried some 7,200 Jews and about 700 non-Jewish relatives across the Øresund to Sweden. The Germans caught fewer than 500, who were deported to Theresienstadt, where most of them survived thanks in part to pressure from Danish officials.",
+              tr: "Alman diplomat Georg Ferdinand Duckwitz’in, 1–2 Ekim gecesi için bir toplama planlandığı uyarısı üzerine Danimarkalı Yahudiler dostlarının, komşularının, doktorların, din adamlarının ve direniş gruplarının yardımıyla saklandı. 2 Ekim’de İsveç onları kabul edeceğini açıkladı. Sonraki haftalarda balıkçılar 7.200 kadar Yahudiyi ve Yahudi olmayan 700 kadar akrabalarını Öresund Boğazı’ndan İsveç’e geçirdi. Almanlar 500’den az kişiyi yakalayabildi; Theresienstadt’a sürülen bu insanların çoğu, kısmen Danimarkalı yetkililerin baskısı sayesinde hayatta kaldı."
+            },
+            tags: ["hol", "home"]
+          },
+          {
+            d: "14",
+            h: { en: "The Sobibór uprising", tr: "Sobibór ayaklanması" },
+            x: {
+              en: "On 14 October prisoners at Sobibór, led by the Soviet Jewish officer Alexander Pechersky and the Polish Jew Leon Feldhendler, quietly killed eleven SS men and several guards one by one, then rushed the fences. About 300 of the camp’s roughly 600 prisoners got out, though many died in the minefields or were hunted down, and only about 50–60 survived the war. Some 170,000–250,000 people had been murdered at Sobibór. Himmler ordered the camp closed and its buildings torn down.",
+              tr: "14 Ekim’de Sobibór’daki mahkûmlar, Sovyet Yahudisi subay Aleksandr Peçerski ile Polonyalı Yahudi Leon Feldhendler önderliğinde, on bir SS’liyi ve birkaç gardiyanı sessizce birer birer öldürüp tellere koştu. Kamptaki yaklaşık 600 mahkûmdan 300 kadarı dışarı çıktı; ama birçoğu mayın tarlalarında öldü ya da yakalanıp öldürüldü ve ancak 50–60 kadarı savaştan sağ çıktı. Sobibór’da 170.000–250.000 kadar insan öldürülmüştü. Himmler kampın kapatılmasını ve binalarının yıkılmasını emretti."
             },
             tags: ["hol"]
           },
           {
             d: "14",
-            h: { en: "“Black Thursday” over Schweinfurt", tr: "Schweinfurt üzerinde “Kara Perşembe”" },
+            h: { en: "Black Thursday over Schweinfurt", tr: "Schweinfurt üzerinde Kara Perşembe" },
             x: {
-              en: "On 14 October the US Eighth Air Force returned to the ball-bearing factories of Schweinfurt with 291 B-17s. Once their short-range escorts turned back, German fighters attacked in relays with cannon and rockets; 60 bombers were shot down and many more wrecked, with some 600 airmen lost. The losses of that week forced the Americans to suspend unescorted deep raids into Germany until long-range escort fighters such as the P-51 Mustang arrived in numbers.",
-              tr: "14 Ekim günü ABD 8. Hava Kuvvetleri 291 B-17 ile Schweinfurt’taki bilyeli rulman fabrikalarına yeniden saldırdı. Kısa menzilli refakat avcıları geri döner dönmez Alman avcıları toplar ve roketlerle dalga dalga saldırdı; 60 bombardıman uçağı düşürüldü, çok sayıda uçak da hurdaya döndü ve 600 kadar havacı kaybedildi. O haftanın kayıpları Amerikalıları, P-51 Mustang gibi uzun menzilli refakat avcıları yeterli sayıda gelene dek Almanya’nın derinliklerine refakatsiz akınları askıya almaya zorladı."
+              en: "On 14 October the US Eighth Air Force returned to Schweinfurt with 291 B-17s. German fighters attacked from the moment the escorts turned back at the limit of their range, shooting down 60 bombers and wrecking or damaging many more, and some 600 airmen were lost. The ball-bearing plants were hit hard but recovered, helped by stockpiles and by imports from Sweden and Switzerland. Deep daylight raids were suspended until long-range escort fighters, above all the P-51 Mustang, arrived in numbers early in 1944.",
+              tr: "14 Ekim’de ABD Sekizinci Hava Kuvvetleri 291 B-17’yle Schweinfurt’a geri döndü. Refakat avcılarının menzil sınırında geri döndüğü andan itibaren saldıran Alman avcıları 60 bombardıman uçağını düşürdü, çok sayıda uçağı da hurdaya çevirdi ya da hasara uğrattı; 600 kadar havacı kaybedildi. Bilyalı rulman fabrikaları ağır darbe aldı, ama stoklar ve İsveç ile İsviçre’den yapılan ithalat sayesinde toparlandı. Derin gündüz baskınları, başta P-51 Mustang olmak üzere uzun menzilli refakat avcıları 1944 başında yeterli sayıda gelene kadar askıya alındı."
             },
             tags: ["air"]
           },
           {
-            d: "14–25",
-            h: { en: "Bridgeheads over the Dnieper", tr: "Dinyeper üzerinde köprübaşları" },
-            x: {
-              en: "Along a front of hundreds of kilometres the Red Army widened its footholds across the Dnieper, which Hitler had proclaimed the “East Wall”. Zaporizhzhia fell on 14 October, Melitopol on 23 October and Dnipropetrovsk on 25 October, and by the end of the month Soviet tanks had cut off the German and Romanian forces in the Crimea. North of Kyiv, the small Lyutezh bridgehead was quietly reinforced for the blow to come.",
-              tr: "Kızıl Ordu, Hitler’in “Doğu Duvarı” ilan ettiği Dinyeper üzerindeki tutunma noktalarını yüzlerce kilometrelik bir cephe boyunca genişletti. Zaporijya 14 Ekim’de, Melitopol 23 Ekim’de, Dnepropetrovsk 25 Ekim’de düştü; ay sonuna gelindiğinde Sovyet tankları Kırım’daki Alman ve Romen kuvvetlerinin kara bağlantısını kesmişti. Kiev’in kuzeyinde ise küçük Lyutej köprübaşı, gelecek darbe için sessizce takviye ediliyordu."
-            },
-            tags: ["east"]
-          },
-          {
             d: "16",
-            h: { en: "The round-up of the Jews of Rome", tr: "Roma Yahudilerine baskın" },
+            h: { en: "The round-up of Rome’s Jews", tr: "Roma Yahudilerinin toplanması" },
             x: {
-              en: "Barely three weeks after extorting 50 kg of gold from Rome’s Jewish community with a promise of safety, the SS struck at dawn on Saturday 16 October, raiding the old ghetto by the Tiber and homes across the city. They seized 1,259 people; after some were released, more than 1,000 were deported two days later to Auschwitz, where most were gassed on arrival — only 16 came back. Thousands of other Roman Jews found shelter in convents, monasteries and private homes; the public silence of Pope Pius XII remains a subject of historical debate.",
-              tr: "Roma’nın Yahudi cemaatinden güvenlik vaadiyle 50 kg altın koparan SS, bunun üzerinden üç hafta bile geçmeden, 16 Ekim Cumartesi şafağında Tiber kıyısındaki eski gettoya ve şehrin dört bir yanındaki evlere baskın düzenledi. 1.259 kişi yakalandı; bir kısmı serbest bırakıldıktan sonra 1.000’den fazlası iki gün sonra Auschwitz’e gönderildi; çoğu varır varmaz gaz odalarında öldürüldü, yalnızca 16’sı geri dönebildi. Binlerce Romalı Yahudi, rahibe ve keşiş manastırlarında ya da özel evlerde sığınak buldu; Papa XII. Pius’un kamuoyu önündeki suskunluğu ise tarihçiler arasında hâlâ tartışma konusudur."
+              en: "At dawn on 16 October, SS and police units under Theodor Dannecker sealed off the old ghetto of Rome and seized 1,259 people. After some were released, 1,023 were deported two days later to Auschwitz, where most were murdered on arrival; only 16 came back. Pope Pius XII made no public protest, although many Roman convents and church buildings hid Jews in the months that followed, and historians still debate what the Vatican did behind the scenes. Before the war ended, some 7,000–8,000 Jews were deported from Italy and the Italian islands of the Aegean, and few returned.",
+              tr: "16 Ekim şafağında Theodor Dannecker komutasındaki SS ve polis birlikleri Roma’nın eski gettosunu kuşattı ve 1.259 kişiyi topladı. Bir kısmı serbest bırakıldıktan sonra 1.023 kişi iki gün sonra Auschwitz’e sürüldü; çoğu varışta öldürüldü ve yalnızca 16’sı geri döndü. Papa XII. Pius açıkça protesto etmedi; ama sonraki aylarda Roma’daki pek çok manastır ve kilise binası Yahudileri sakladı ve tarihçiler Vatikan’ın perde arkasında ne yaptığını hâlâ tartışıyor. Savaş bitene kadar İtalya’dan ve İtalyan Ege adalarından 7.000–8.000 kadar Yahudi sürüldü ve pek azı geri dönebildi."
             },
             tags: ["hol", "med"]
           },
           {
-            d: "19–30",
-            h: { en: "The Moscow Conference of foreign ministers", tr: "Moskova Dışişleri Bakanları Konferansı" },
+            d: "17",
+            h: { en: "The Burma–Siam railway is completed", tr: "Birmanya–Siyam demiryolu tamamlanıyor" },
             x: {
-              en: "Cordell Hull, Anthony Eden and Vyacheslav Molotov met in Moscow for the first full-dress conference of the three Allied foreign ministers. With China’s ambassador they signed a declaration pledging a post-war international organisation to keep the peace — the seed of the United Nations; other declarations called for a free and independent Austria and warned that German war criminals would be sent back for trial to the countries where they had committed their crimes. At the closing banquet Stalin told Hull privately that the Soviet Union would join the war against Japan once Germany was beaten.",
-              tr: "Cordell Hull, Anthony Eden ve Vyaçeslav Molotov, üç Müttefik dışişleri bakanının ilk kapsamlı konferansı için Moskova’da buluştu. Çin büyükelçisiyle birlikte, barışı korumak üzere savaş sonrasında uluslararası bir örgüt kurulmasını öngören bir bildiri imzaladılar: Birleşmiş Milletler’in tohumu. Diğer bildiriler özgür ve bağımsız bir Avusturya istiyor, Alman savaş suçlularının suç işledikleri ülkelere iade edilip orada yargılanacaklarını ilan ediyordu. Kapanış ziyafetinde Stalin, Almanya yenilir yenilmez Sovyetler Birliği’nin Japonya’ya karşı savaşa gireceğini Hull’a özel olarak söyledi."
+              en: "On 17 October the two halves of the Burma–Siam railway met near Konkoita, completing a line of about 415 km through jungle and mountains that the Japanese needed to supply their army in Burma. It had been built in about a year by some 60,000 Allied prisoners of war and more than 200,000 Asian labourers, recruited or forced from Malaya, Burma, Thailand and the Dutch East Indies. Worked to exhaustion, starved and struck by cholera, about 12,000 of the prisoners and perhaps 70,000–100,000 of the Asian labourers died. It became known as the Death Railway.",
+              tr: "17 Ekim’de Birmanya–Siyam demiryolunun iki ucu Konkoita yakınlarında birleşti ve Japonların Birmanya’daki ordusunu beslemek için ihtiyaç duyduğu, ormanların ve dağların arasından geçen 415 km kadar uzunluktaki hat tamamlandı. Hat yaklaşık bir yılda, 60.000 kadar Müttefik savaş esiri ile Malaya, Birmanya, Tayland ve Hollanda Doğu Hint Adaları’ndan toplanan ya da zorla getirilen 200.000’i aşkın Asyalı işçi tarafından yapılmıştı. Tükenene kadar çalıştırılan, aç bırakılan ve koleraya yakalanan esirlerden 12.000 kadarı, Asyalı işçilerden ise belki 70.000–100.000’i öldü. Hat “Ölüm Demiryolu” diye anılır oldu."
             },
-            tags: ["dip"]
+            tags: ["asia"]
+          },
+          {
+            d: "20",
+            h: { en: "Wavell takes on the Bengal famine", tr: "Wavell Bengal kıtlığıyla mücadeleye girişiyor" },
+            x: {
+              en: "Field Marshal Archibald Wavell became Viceroy of India on 20 October, as the Bengal famine reached its peak; in August the Calcutta newspaper The Statesman had shocked its readers with photographs of the dying in the city’s streets. Within days Wavell went to Calcutta and ordered the army to move and distribute grain and to set up relief camps. Deaths from starvation fell after the winter rice harvest, but cholera, malaria and smallpox went on killing well into 1944. Historians still weigh the roles of war, markets and policy in London, Delhi and Calcutta, but most agree that the toll of 2–3 million dead could have been far smaller.",
+              tr: "Mareşal Archibald Wavell, Bengal kıtlığının doruğa ulaştığı günlerde, 20 Ekim’de Hindistan Genel Valisi oldu; ağustosta Kalküta gazetesi The Statesman, şehrin sokaklarında can çekişenlerin fotoğraflarını yayımlayarak okurlarını sarsmıştı. Wavell birkaç gün içinde Kalküta’ya gitti ve orduya tahıl taşıyıp dağıtma ve yardım kampları kurma emri verdi. Kış pirinç hasadından sonra açlıktan ölümler azaldı, ama kolera, sıtma ve çiçek hastalığı 1944’e kadar öldürmeyi sürdürdü. Tarihçiler savaşın, piyasaların ve Londra, Delhi ile Kalküta’daki politikaların payını hâlâ tartışıyor; ama çoğu, 2–3 milyon kişilik ölü sayısının çok daha küçük olabileceğinde birleşiyor."
+            },
+            tags: ["asia", "home"]
           },
           {
             d: "26",
-            h: { en: "Chrome and “Cicero”: the secret war in Ankara", tr: "Krom ve “Çiçero”: Ankara’daki gizli savaş" },
+            h: { en: "Cicero, the spy in the embassy", tr: "Çiçero, büyükelçilikteki casus" },
             x: {
-              en: "Neutral Ankara was a battlefield of diplomats and spies, and Türkiye’s chrome — indispensable for armour steel — was at the heart of it: under a 1941 agreement Türkiye had begun delivering chromite to Germany in 1943, while the Allies bought up all they could to deny it. On 26 October Elyesa Bazna, valet to the British ambassador Sir Hughe Knatchbull-Hugessen, offered the German embassy photographs of secret documents from the ambassador’s dispatch box; the SD officer Ludwig Moyzisch bought them, and Ambassador Franz von Papen named the source “Cicero”. Over the next months Bazna’s films revealed Allied pressure on Türkiye and even the codename Overlord, but Berlin, riven by rivalries, doubted they were genuine — and paid him largely in forged British banknotes.",
-              tr: "Tarafsız Ankara, diplomatların ve casusların savaş alanıydı; zırh çeliği için vazgeçilmez olan Türk kromu da bu savaşın merkezindeydi. Türkiye 1941’de imzalanan bir anlaşma uyarınca 1943’te Almanya’ya krom teslimatına başlamış, Müttefikler ise Almanların eline geçmesin diye alabildikleri kadar kromu satın alıyordu. 26 Ekim günü İngiliz Büyükelçisi Sir Hughe Knatchbull-Hugessen’in uşağı Elyesa Bazna, büyükelçinin evrak çantasındaki gizli belgelerin fotoğraflarını Alman Büyükelçiliği’ne satmayı önerdi; SD subayı Ludwig Moyzisch belgeleri satın aldı, Büyükelçi Franz von Papen de kaynağa “Çiçero” adını verdi. Sonraki aylarda Bazna’nın filmleri Müttefiklerin Türkiye üzerindeki baskısını, hatta Overlord kod adını ortaya çıkardı; ama iç çekişmelerle bölünmüş Berlin belgelerin gerçekliğinden kuşkulandı ve Bazna’ya büyük ölçüde sahte İngiliz banknotlarıyla ödeme yaptı."
+              en: "On 26 October Elyesa Bazna, the Albanian-born valet of the British ambassador in Ankara, Sir Hughe Knatchbull-Hugessen, offered the German embassy photographs of secret documents from his master’s safe. Code-named Cicero by Ambassador Franz von Papen, he went on supplying papers for several months, including material on the Allied conferences at Cairo and Tehran and on Allied pressure on Türkiye. Berlin paid him generously, largely in forged British banknotes, but never fully trusted what he delivered and made little use of it. The affair, later turned into books and films, showed how neutral Ankara had become a battlefield of spies.",
+              tr: "26 Ekim’de İngiltere’nin Ankara Büyükelçisi Sir Hughe Knatchbull-Hugessen’in Arnavut asıllı uşağı Elyesa (İlyas) Bazna, efendisinin kasasındaki gizli belgelerin fotoğraflarını Alman Büyükelçiliği’ne satmayı teklif etti. Büyükelçi Franz von Papen’in Çiçero kod adını verdiği Bazna aylarca belge sağlamayı sürdürdü; bunlar arasında Kahire ve Tahran’daki Müttefik konferanslarına ve Müttefiklerin Türkiye üzerindeki baskısına dair bilgiler de vardı. Berlin ona cömertçe, ama büyük ölçüde sahte İngiliz banknotlarıyla ödeme yaptı; yine de getirdiklerine hiçbir zaman tam güvenmedi ve onlardan pek yararlanmadı. Sonradan kitaplara ve filmlere konu olan bu olay, tarafsız Ankara’nın nasıl bir casusluk alanına dönüştüğünü gösterdi."
             },
             tags: ["tr", "dip"]
           }
@@ -815,168 +871,176 @@
       },
       {
         m: 11,
-        title: { en: "The Road to Tehran", tr: "Tahran Yolu" },
+        title: { en: "The Big Three at Tehran", tr: "Üç Büyükler Tahran’da" },
         intro: {
-          en: "Kyiv was liberated, the Marines paid dearly for Tarawa, and at Cairo and Tehran the Allied leaders fixed the shape of the last campaigns — while in the Lublin district the SS carried out the largest single massacre of the Holocaust.",
-          tr: "Kiev kurtarıldı, deniz piyadeleri Tarawa için ağır bir bedel ödedi, Müttefik liderler Kahire’de ve Tahran’da son harekâtların çerçevesini belirledi. Bu sırada Lublin bölgesinde SS, Holokost’un tek seferde gerçekleştirilen en büyük katliamını yaptı."
+          en: "In November the Red Army took Kyiv, the Americans stormed Tarawa, and the Germans drove the British from Leros, within sight of the Turkish coast. In occupied Poland the SS carried out one of the largest massacres of the Holocaust, the so-called Harvest Festival. At the end of the month Roosevelt, Churchill and Stalin met for the first time, in Tehran.",
+          tr: "Kasımda Kızıl Ordu Kiev’i aldı, Amerikalılar Tarawa’ya saldırdı ve Almanlar İngilizleri Türkiye kıyılarından görülebilen İleriye’den (Leros) söküp attı. İşgal altındaki Polonya’da SS, Holokost’un en büyük katliamlarından birini, “Hasat Bayramı” adı verilen harekâtı gerçekleştirdi. Ay sonunda Roosevelt, Churchill ve Stalin ilk kez Tahran’da bir araya geldi."
+        },
+        why: {
+          en: "At Tehran the Big Three agreed on the invasion of France for May 1944 and began to sketch the post-war map of Europe, including Poland’s borders. The Aegean defeat ended British hopes of drawing Türkiye into the war that year and showed the limits of Churchill’s Mediterranean strategy.",
+          tr: "Üç Büyükler Tahran’da Fransa’nın Mayıs 1944’te işgali üzerinde anlaştı ve Polonya’nın sınırları dâhil savaş sonrası Avrupa haritasını çizmeye başladı. Ege’deki yenilgi, İngilizlerin o yıl Türkiye’yi savaşa çekme umutlarını söndürdü ve Churchill’in Akdeniz stratejisinin sınırlarını gösterdi."
         },
         events: [
           {
-            d: "1",
-            h: { en: "The Marines land on Bougainville", tr: "Deniz piyadeleri Bougainville’e çıkıyor" },
+            d: "2",
+            h: { en: "The Karachays deported", tr: "Karaçaylar sürgün ediliyor" },
             x: {
-              en: "On 1 November the 3rd Marine Division landed at Empress Augusta Bay on Bougainville, the largest of the Solomon Islands, choosing a lightly held stretch of coast where airfields could be built within fighter range of Rabaul. That night a US cruiser force beat off a Japanese squadron sent to destroy the landing, and on 5 and 11 November American carrier aircraft struck the ships gathered in Rabaul’s harbour. The airstrips built in the Bougainville perimeter completed the encirclement of Rabaul from the air.",
-              tr: "1 Kasım günü 3. Deniz Piyade Tümeni, Solomon Adaları’nın en büyüğü olan Bougainville’de İmparatoriçe Augusta Körfezi’ne çıktı; Rabaul’u avcı uçaklarının menziline alacak havaalanlarının kurulabileceği, savunması zayıf bir kıyı şeridi seçilmişti. O gece bir ABD kruvazör filosu çıkarmayı yok etmeye gelen Japon deniz kuvvetini püskürttü; 5 ve 11 Kasım’da Amerikan uçak gemilerinden kalkan uçaklar Rabaul limanında toplanmış gemileri vurdu. Bougainville’deki savunma çemberinde yapılan pistler Rabaul’un havadan kuşatılmasını tamamladı."
+              en: "On 2 November NKVD troops rounded up the entire Karachay people of the North Caucasus, some 69,000 people, most of them women, children and old people, since many of the men were at the front. Accused collectively of collaborating with the German occupiers in 1942, they were put on trains to Kazakhstan and Kyrgyzstan. This opened a new wave of deportations of whole peoples accused of collaboration; the Kalmyks followed in December, and the Chechens, Ingush, Balkars, Crimean Tatars and Meskhetian Turks in 1944. Thousands died on the journey and in the first harsh years of exile.",
+              tr: "2 Kasım’da NKVD birlikleri Kuzey Kafkasya’daki Karaçay halkının tamamını, erkeklerin çoğu cephede olduğu için büyük bölümü kadın, çocuk ve yaşlılardan oluşan 69.000 kadar insanı topladı. 1942’deki Alman işgali sırasında toplu olarak işbirliği yapmakla suçlanan Karaçaylar, trenlerle Kazakistan ve Kırgızistan’a gönderildi. Bu, işbirliğiyle suçlanan bütün halkların sürgününde yeni bir dalga başlattı; aralıkta Kalmuklar, 1944’te de Çeçenler, İnguşlar, Balkarlar, Kırım Tatarları ve Ahıska Türkleri aynı akıbete uğradı. Binlercesi yolda ve sürgünün ilk ağır yıllarında öldü."
             },
-            tags: ["pac"]
+            tags: ["east", "home"]
           },
           {
             d: "3–4",
-            h: { en: "“Harvest Festival”: the largest massacre of the Holocaust", tr: "“Hasat Bayramı”: Holokost’un en büyük katliamı" },
+            h: { en: "Operation Harvest Festival", tr: "Hasat Bayramı Harekâtı" },
             x: {
-              en: "Alarmed by the revolts at Warsaw, Treblinka and Sobibor, Himmler ordered the Jewish labourers still alive in the Lublin district to be killed. On 3–4 November, in the operation cynically codenamed Erntefest — “Harvest Festival” — SS and police units shot some 42,000–43,000 Jews beside pits dug at Majdanek, Trawniki and Poniatowa, about 18,000 of them at Majdanek on the first day alone, while dance music blared from loudspeakers to drown out the shooting. It was the largest single killing operation of the Holocaust.",
-              tr: "Varşova, Treblinka ve Sobibor’daki ayaklanmalardan kaygılanan Himmler, Lublin bölgesinde hâlâ hayatta olan Yahudi işçilerin öldürülmesini emretti. 3–4 Kasım günlerinde, alaycı bir şekilde Erntefest — “Hasat Bayramı” — kod adı verilen harekâtta SS ve polis birlikleri Majdanek’te, Trawniki’de ve Poniatowa’da kazılan çukurların başında 42.000–43.000 kadar Yahudiyi kurşuna dizdi; bunların yaklaşık 18.000’i yalnızca ilk gün Majdanek’te öldürüldü. Silah seslerini bastırmak için hoparlörlerden yüksek sesle dans müziği çalınıyordu. Bu, Holokost’un tek seferde yürütülen en büyük öldürme harekâtıydı."
+              en: "Alarmed by the revolts at Treblinka and Sobibór and by resistance in the ghettos, Himmler ordered the killing of the Jews still held in the labour camps of the Lublin district. On 3–4 November SS and police units shot some 42,000 men, women and children at Majdanek, Trawniki and Poniatowa, beside trenches the prisoners had been made to dig, while music blared from loudspeakers to drown out the shooting. It was one of the largest massacres of the Holocaust. The Germans called it Aktion Erntefest, “Harvest Festival”.",
+              tr: "Treblinka ve Sobibór isyanlarından ve gettolardaki direnişten kaygılanan Himmler, Lublin bölgesindeki çalışma kamplarında hâlâ tutulan Yahudilerin öldürülmesini emretti. 3–4 Kasım’da SS ve polis birlikleri Majdanek’te, Trawniki’de ve Poniatowa’da, mahkûmlara kazdırılan hendeklerin başında 42.000 kadar erkek, kadın ve çocuğu kurşuna dizdi; silah seslerini bastırmak için hoparlörlerden yüksek sesle müzik çalındı. Bu, Holokost’un en büyük katliamlarından biriydi. Almanlar buna Aktion Erntefest, yani “Hasat Bayramı” adını verdi."
             },
             tags: ["hol"]
           },
           {
             d: "6",
-            h: { en: "Kyiv is liberated", tr: "Kiev kurtarılıyor" },
+            h: { en: "Kyiv liberated", tr: "Kiev kurtuluyor" },
             x: {
-              en: "Striking out of the small Lyutezh bridgehead north of the city on 3 November, General Vatutin’s 1st Ukrainian Front broke into Kyiv and cleared it on 6 November, on the eve of the anniversary of the October Revolution. The Ukrainian capital was a ruin, its population shrunk to a fraction of its pre-war size. Before leaving, the Germans had forced prisoners to dig up and burn the bodies at Babyn Yar, where more than 33,000 Jews had been shot in two days in September 1941, trying to erase the evidence of their crimes.",
-              tr: "3 Kasım’da şehrin kuzeyindeki küçük Lyutej köprübaşından taarruza geçen General Vatutin’in 1. Ukrayna Cephesi Kiev’e girdi ve 6 Kasım günü, Ekim Devrimi yıl dönümünün arifesinde şehri tamamen kurtardı. Ukrayna’nın başkenti bir harabeydi; nüfusu savaş öncesinin küçük bir kesrine inmişti. Almanlar çekilmeden önce, Eylül 1941’de iki günde 33.000’den fazla Yahudinin kurşuna dizildiği Babi Yar’da mahkûmlara cesetleri çıkarıp yaktırarak suçlarının izlerini silmeye çalışmıştı."
+              en: "Breaking out of a small bridgehead at Lyutezh, north of the city, troops of General Nikolai Vatutin’s 1st Ukrainian Front entered Kyiv on 6 November, on the eve of the anniversary of the Bolshevik Revolution. The Ukrainian capital had been under German occupation for more than two years, and much of its centre had been blown up or burned. Of a pre-war population of some 900,000, only a fraction remained. By the end of the year the Red Army held a broad front west of the Dnieper.",
+              tr: "General Nikolay Vatutin’in 1. Ukrayna Cephesi birlikleri, şehrin kuzeyindeki Lyutej’de tuttukları küçük köprübaşından çıkarak Bolşevik Devrimi’nin yıldönümü arifesinde, 6 Kasım’da Kiev’e girdi. Ukrayna’nın başkenti iki yıldan uzun süre Alman işgali altında kalmış, merkezinin büyük bölümü havaya uçurulmuş ya da yakılmıştı. Savaştan önceki 900.000 kadar nüfusun ancak küçük bir bölümü şehirde kalmıştı. Yıl sonunda Kızıl Ordu, Dinyeper’in batısında geniş bir cepheyi elinde tutuyordu."
             },
             tags: ["east"]
           },
           {
             d: "12–16",
-            h: { en: "Leros falls; the Aegean gamble ends", tr: "İleriye (Leros) düşüyor; Ege kumarı sona eriyor" },
+            h: { en: "The fall of Leros", tr: "İleriye’nin (Leros) düşüşü" },
             x: {
-              en: "Kos, with the only British-held airfield, had already fallen to a German assault on 3–4 October, after which the Germans shot scores of captured Italian officers. On 12 November German troops landed by sea and parachute on Leros, and after five days of fighting the garrison — more than 3,000 British and several thousand Italian soldiers — surrendered on 16 November; Samos was abandoned days later, its defenders escaping across the narrow strait to Türkiye. The campaign cost the Royal Navy several destroyers and submarines, and ended Churchill’s hope that the Aegean would open the door to Turkish belligerence.",
-              tr: "İngilizlerin elindeki tek havaalanına sahip İstanköy (Kos), 3–4 Ekim’de bir Alman saldırısıyla çoktan düşmüş, Almanlar ardından esir aldıkları onlarca İtalyan subayı kurşuna dizmişti. 12 Kasım’da Alman birlikleri denizden ve paraşütle İleriye’ye (Leros) indi; beş gün süren çarpışmalardan sonra 3.000’i aşkın İngiliz ve birkaç bin İtalyan askerden oluşan garnizon 16 Kasım’da teslim oldu. Birkaç gün sonra Sisam da terk edildi; savunucuları dar boğazı geçip Türkiye’ye kaçtı. Harekât Kraliyet Donanması’na birkaç muhrip ve denizaltıya mal oldu ve Churchill’in Ege’nin Türkiye’yi savaşa sokacak kapıyı aralayacağı umudunu söndürdü."
+              en: "After taking Kos on 3–4 October, the Germans landed paratroopers and seaborne troops on Leros on 12 November, backed by overwhelming air power. After four days of hard fighting the British garrison surrendered on 16 November; some 3,200 British and 5,350 Italian soldiers were captured, while on Kos about 100 captured Italian officers had been shot. Samos was abandoned days later, and by the end of the year thousands of soldiers and Greek civilians from the islands had fled across the narrow waters to the Turkish coast. The Dodecanese campaign was a costly British defeat that ended Churchill’s hopes of bringing Türkiye into the war by way of the Aegean.",
+              tr: "3–4 Ekim’de İstanköy’ü alan Almanlar, 12 Kasım’da ezici hava üstünlüğünün desteğiyle İleriye’ye (Leros) paraşütçü ve denizden asker çıkardı. Dört gün süren çetin çarpışmalardan sonra İngiliz garnizonu 16 Kasım’da teslim oldu; 3.200 kadar İngiliz ve 5.350 kadar İtalyan askeri esir alındı, İstanköy’de ele geçirilen 100 kadar İtalyan subayı ise kurşuna dizilmişti. Birkaç gün sonra Sisam da boşaltıldı ve yıl sonuna kadar adalardan binlerce asker ve Rum sivil, dar denizi aşarak Türkiye kıyılarına sığındı. Oniki Ada harekâtı, Churchill’in Ege üzerinden Türkiye’yi savaşa çekme umutlarını da bitiren pahalı bir İngiliz yenilgisiydi."
             },
-            tags: ["med", "tr"]
-          },
-          {
-            d: "18",
-            h: { en: "The Battle of Berlin begins", tr: "Berlin Muharebesi başlıyor" },
-            x: {
-              en: "On the night of 18–19 November RAF Bomber Command opened a winter-long offensive against the German capital. Harris had assured Churchill that, with American help, wrecking Berlin would cost 400–500 bombers and cost Germany the war. Sixteen major raids followed until March 1944, burning out large parts of the city; but Berlin did not break, and over the winter Bomber Command lost more than a thousand aircraft on all its operations — a rate of loss it could not sustain.",
-              tr: "18’i 19 Kasım’a bağlayan gece RAF Bombardıman Komutanlığı, Alman başkentine karşı bütün kış sürecek bir taarruz başlattı. Harris, Churchill’e Amerikalıların yardımıyla Berlin’i yerle bir etmenin 400–500 bombardıman uçağına mal olacağını, ama Almanya’ya savaşı kaybettireceğini söylemişti. Mart 1944’e kadar on altı büyük akın düzenlendi ve şehrin geniş bölümleri yanıp kül oldu; ne var ki Berlin çökmedi. O kış Bombardıman Komutanlığı bütün harekâtlarında binden fazla uçak kaybetti; bu, sürdürülemeyecek bir kayıp oranıydı."
-            },
-            tags: ["air"]
+            tags: ["tr", "med"]
           },
           {
             d: "20–23",
-            h: { en: "Tarawa: seventy-six hours on Betio", tr: "Tarawa: Betio’da yetmiş altı saat" },
+            h: { en: "Tarawa, the bloody reef", tr: "Tarawa, kanlı resif" },
             x: {
-              en: "On 20 November the 2nd Marine Division assaulted Betio, the tiny fortified island of Tarawa atoll in the Gilberts. An unexpectedly low tide left many landing craft stranded on the coral reef, and Marines had to wade hundreds of metres to the beach under point-blank fire. In 76 hours about 1,000 Americans were killed and some 2,000 wounded; of roughly 4,700 defenders, among them Korean labourers, only 17 Japanese and 129 Koreans were taken alive. Newsreels of the dead on the beaches shocked the American public, and the lessons learned reshaped every later amphibious assault.",
-              tr: "20 Kasım günü 2. Deniz Piyade Tümeni, Gilbert Adaları’ndaki Tarawa mercan adasının küçük ve tahkimatlı adacığı Betio’ya saldırdı. Beklenmedik bir alçak gelgit, çıkarma gemilerinin çoğunu mercan resifinde karaya oturttu; deniz piyadeleri yüzlerce metre boyunca suyun içinde, yakın mesafeden açılan ateş altında yürüyerek kumsala ulaşmak zorunda kaldı. 76 saatte yaklaşık 1.000 Amerikalı öldü, 2.000 kadarı yaralandı; aralarında Koreli işçilerin de bulunduğu yaklaşık 4.700 savunucudan yalnızca 17 Japon ve 129 Koreli sağ ele geçirildi. Kumsallardaki cesetleri gösteren haber filmleri Amerikan kamuoyunu sarstı; çıkarılan dersler sonraki bütün amfibi harekâtları yeniden biçimlendirdi."
+              en: "On 20 November US Marines landed on Betio, a tiny island in Tarawa atoll in the Gilberts, defended from concrete bunkers by some 4,700 Japanese troops and construction workers, many of them Korean. Many landing craft stuck on the coral reef at low tide, and Marines had to wade hundreds of metres under fire. In 76 hours of fighting about 1,000 Americans were killed and more than 2,000 wounded; of the defenders only 17 Japanese and 129 Koreans were taken alive. Pictures of the dead on the beach shocked the American public, and the lessons learned shaped every later landing in the Pacific.",
+              tr: "20 Kasım’da ABD deniz piyadeleri, Gilbert Adaları’ndaki Tarawa mercan adasının küçücük adacığı Betio’ya çıktı; adayı beton sığınaklarda mevzilenmiş 4.700 kadar Japon askeri ve çoğu Koreli inşaat işçisi savunuyordu. Çıkarma araçlarının çoğu cezirde mercan resifine takıldı ve piyadeler ateş altında yüzlerce metre suyun içinde yürümek zorunda kaldı. 76 saat süren çarpışmalarda 1.000 kadar Amerikalı öldü, 2.000’den fazlası yaralandı; savunmacılardan yalnızca 17 Japon ve 129 Koreli sağ ele geçirildi. Kumsaldaki ölülerin görüntüleri Amerikan kamuoyunu sarstı; çıkarılan dersler Pasifik’teki sonraki bütün çıkarmaları biçimlendirdi."
             },
             tags: ["pac"]
           },
           {
             d: "22–26",
-            h: { en: "The first Cairo Conference: Chiang joins the table", tr: "Birinci Kahire Konferansı: Çan Kay-şek masada" },
+            h: { en: "Chiang Kai-shek at Cairo", tr: "Çan Kay-şek Kahire’de" },
             x: {
-              en: "At the Mena House hotel beside the Pyramids, Roosevelt and Churchill met Chiang Kai-shek and his wife Soong Mei-ling — the only time the Chinese leader sat with them in conference. The talks on operations in Burma ended in frustration, but the Cairo Declaration, published on 1 December, pledged that Japan would be stripped of the Pacific islands it had seized since 1914, that Manchuria, Formosa and the Pescadores would be restored to China, and that Korea would become free and independent “in due course”.",
-              tr: "Piramitlerin yanı başındaki Mena House otelinde Roosevelt ve Churchill, Çan Kay-şek ve eşi Soong Mei-ling ile görüştü; Çinli lider onlarla aynı konferans masasına yalnızca bu kez oturacaktı. Burma harekâtına ilişkin görüşmeler hayal kırıklığıyla sona erdi; ama 1 Aralık’ta yayımlanan Kahire Bildirisi, Japonya’nın 1914’ten bu yana ele geçirdiği Pasifik adalarından arındırılacağını, Mançurya’nın, Formosa’nın ve Peskador Adaları’nın Çin’e iade edileceğini ve Kore’nin “zamanı geldiğinde” özgür ve bağımsız olacağını taahhüt etti."
+              en: "From 22 to 26 November Roosevelt and Churchill met Chiang Kai-shek and his wife Soong Mei-ling in Cairo, the only wartime summit attended by a Chinese leader. The Cairo Declaration, published on 1 December, stated that Japan would be stripped of all the Pacific islands it had seized since 1914, that Manchuria, Taiwan and the Pescadores would be returned to China, and that Korea would “in due course” become free and independent. Promises of a major Allied offensive in Burma, however, were soon scaled back. The conference raised China’s standing as one of the Allied great powers, at least on paper.",
+              tr: "22–26 Kasım arasında Roosevelt ile Churchill, Kahire’de Çan Kay-şek ve eşi Soong Mei-ling ile buluştu; bu, bir Çinli liderin katıldığı tek savaş dönemi zirvesiydi. 1 Aralık’ta yayımlanan Kahire Bildirisi, Japonya’nın 1914’ten beri ele geçirdiği bütün Pasifik adalarından yoksun bırakılacağını, Mançurya, Tayvan ve Peskador Adaları’nın Çin’e iade edileceğini ve Kore’nin “zamanı gelince” özgür ve bağımsız olacağını açıkladı. Ancak Birmanya’da büyük bir Müttefik taarruzu yapılacağı yolundaki vaatler kısa süre sonra küçültüldü. Konferans, Çin’in Müttefik büyük güçlerinden biri olarak itibarını, hiç değilse kâğıt üzerinde yükseltti."
             },
-            tags: ["dip", "asia"]
+            tags: ["asia", "dip"]
+          },
+          {
+            d: "26",
+            h: { en: "Earthquake at Tosya and Ladik", tr: "Tosya ve Ladik depremi" },
+            x: {
+              en: "On 26 November a powerful earthquake of magnitude 7.4–7.6 struck northern Anatolia along the North Anatolian Fault, devastating the districts of Tosya in Kastamonu and Ladik in Samsun. At least 2,800 people died, some counts put the toll close to 4,000, and thousands of houses collapsed at the start of winter. It was one link in a remarkable chain of great earthquakes that moved westward along the same fault, from Erzincan in 1939 to Niksar–Erbaa in 1942 and Bolu–Gerede in 1944. For a Türkiye already strained by wartime mobilisation and shortages, the relief effort was a heavy burden.",
+              tr: "26 Kasım’da Kuzey Anadolu Fayı üzerinde meydana gelen 7,4–7,6 büyüklüğündeki güçlü bir deprem, Kastamonu’nun Tosya ve Samsun’un Ladik ilçelerini yerle bir etti. En az 2.800 kişi öldü, bazı sayımlar ölü sayısını 4.000’e yaklaştırıyor; kışın başında binlerce ev yıkıldı. Deprem, aynı fay boyunca batıya doğru ilerleyen olağanüstü bir büyük depremler zincirinin halkasıydı; bu zincir 1939’da Erzincan’dan 1942’de Niksar–Erbaa’ya ve 1944’te Bolu–Gerede’ye uzandı. Savaş seferberliği ve kıtlıklarla zaten zorlanan Türkiye için yardım çalışmaları ağır bir yük oldu."
+            },
+            tags: ["tr", "home"]
           },
           {
             d: "28",
-            h: { en: "Tehran: the Big Three meet", tr: "Tahran: Üç Büyükler buluşuyor" },
+            h: { en: "The Big Three meet at Tehran", tr: "Üç Büyükler Tahran’da buluşuyor" },
             x: {
-              en: "From 28 November to 1 December Roosevelt, Stalin and Churchill met together for the first time, in the Soviet embassy compound in Tehran. Stalin was promised Overlord for May 1944, with a supporting landing in southern France, and pledged a simultaneous Soviet offensive and entry into the war against Japan after Germany’s defeat; the leaders also informally agreed to shift Poland’s borders westward. On 29 November Churchill presented Stalin with the Sword of Stalingrad, a gift from King George VI; and in their secret military conclusions the Big Three agreed that it was most desirable for Türkiye to enter the war on the Allied side before the end of the year.",
-              tr: "28 Kasım–1 Aralık tarihleri arasında Roosevelt, Stalin ve Churchill ilk kez bir araya geldi; görüşmeler Tahran’daki Sovyet büyükelçiliği yerleşkesinde yapıldı. Stalin’e Mayıs 1944’te gerçekleşecek Overlord çıkarması ve onu destekleyecek bir Güney Fransa çıkarması sözü verildi; Stalin de eş zamanlı bir Sovyet taarruzu ve Almanya’nın yenilgisinden sonra Japonya’ya karşı savaşa girme sözü verdi. Liderler Polonya’nın sınırlarının batıya kaydırılması konusunda da gayriresmî olarak anlaştı. 29 Kasım’da Churchill, Kral VI. George’un armağanı olan Stalingrad Kılıcı’nı Stalin’e sundu; Üç Büyükler gizli askerî kararlarına, Türkiye’nin yıl sonundan önce Müttefikler safında savaşa girmesinin son derece arzu edilir olduğunu da yazdı."
+              en: "From 28 November to 1 December Roosevelt, Churchill and Stalin met together for the first time, at the Soviet embassy in Tehran. Stalin won a firm promise of the invasion of France in May 1944, backed by a landing in southern France, and pledged in return that the Soviet Union would join the war against Japan once Germany was defeated. The leaders agreed in principle to move Poland westward, with its eastern border roughly on the Curzon Line, and discussed breaking up Germany and pressing Türkiye to enter the war by the end of the year. Churchill presented Stalin with a ceremonial sword from King George VI to honour the defenders of Stalingrad.",
+              tr: "28 Kasım–1 Aralık arasında Roosevelt, Churchill ve Stalin, Tahran’daki Sovyet Büyükelçiliği’nde ilk kez bir araya geldi. Stalin, güney Fransa’ya yapılacak bir çıkarmayla desteklenecek Fransa işgalinin Mayıs 1944’te gerçekleşeceğine dair kesin bir söz aldı; karşılığında Almanya yenildikten sonra Sovyetler Birliği’nin Japonya’ya karşı savaşa gireceğini taahhüt etti. Liderler Polonya’nın batıya kaydırılmasında ve doğu sınırının kabaca Curzon Hattı’na dayanmasında ilke olarak anlaştı; Almanya’nın parçalanmasını ve Türkiye’nin yıl sonuna kadar savaşa girmesi için bastırılmasını da görüştüler. Churchill, Stalingrad savunucularını onurlandırmak üzere Kral VI. George adına Stalin’e törensel bir kılıç armağan etti."
             },
-            tags: ["dip"]
+            tags: ["dip", "tr"]
           }
         ]
       },
       {
         m: 12,
-        title: { en: "Overlord Takes Shape", tr: "Overlord Şekilleniyor" },
+        title: { en: "Cairo and the North Cape", tr: "Kahire ve Kuzey Burnu" },
         intro: {
-          en: "Roosevelt and Churchill made one last joint attempt to bring İnönü into the war, Eisenhower was named to lead the invasion of France, and the Scharnhorst went down in the Arctic night.",
-          tr: "Roosevelt ile Churchill, İnönü’yü savaşa sokmak için birlikte son bir girişimde bulundu; Eisenhower Fransa çıkarmasının komutanı oldu ve Scharnhorst Kuzey Kutbu gecesinde battı."
+          en: "In December President İnönü flew to Cairo to meet Roosevelt and Churchill, who pressed him to bring Türkiye into the war. A German air raid on Bari caused one of the worst harbour disasters of the war, Canadian troops fought street by street for Ortona, and in the Arctic darkness the Royal Navy sank the battlecruiser Scharnhorst. In Italy, the Salò regime ordered the arrest of all Jews.",
+          tr: "Aralıkta Cumhurbaşkanı İnönü, Türkiye’yi savaşa sokması için kendisine baskı yapan Roosevelt ve Churchill’le görüşmek üzere Kahire’ye uçtu. Bari’ye yapılan bir Alman hava saldırısı savaşın en ağır liman felaketlerinden birine yol açtı, Kanadalı askerler Ortona için sokak sokak savaştı ve Kraliyet Donanması Arktik karanlığında Scharnhorst muharebe kruvazörünü batırdı. İtalya’da ise Salò rejimi bütün Yahudilerin tutuklanmasını emretti."
+        },
+        why: {
+          en: "İnönü’s caution at Cairo kept Türkiye out of the war until its last months and shaped its uneasy relations with both the Western Allies and the Soviet Union. The choice of Eisenhower to command the invasion of France marked the shift of the Allied effort from the Mediterranean to the decisive blow in the west.",
+          tr: "İnönü’nün Kahire’deki temkinli tutumu Türkiye’yi savaşın son aylarına kadar savaş dışında tuttu ve ülkenin hem Batılı Müttefikler hem de Sovyetler Birliği ile tedirgin ilişkilerini biçimlendirdi. Fransa çıkarmasına komuta etmek üzere Eisenhower’ın seçilmesi, Müttefik çabasının Akdeniz’den batıdaki belirleyici darbeye kaydığını gösterdi."
         },
         events: [
           {
-            d: "2",
-            h: { en: "The Bari raid and the hidden mustard gas", tr: "Bari baskını ve gizlenen hardal gazı" },
+            d: "1",
+            h: { en: "Salò orders the arrest of Italy’s Jews", tr: "Salò rejimi İtalya Yahudilerinin tutuklanmasını emrediyor" },
             x: {
-              en: "On the evening of 2 December about a hundred German bombers caught the crowded port of Bari, the main supply base for the Allied armies in Italy, with its lights blazing for night unloading; between 17 and 28 ships were sunk, depending on the count, and hundreds of seamen and civilians were killed. One of the wrecked ships, the American Liberty ship John Harvey, had been secretly carrying some 2,000 mustard-gas bombs, held in reserve in case Germany used chemical weapons; the gas mixed with the oil slick and the smoke. Doctors, not told what they were treating, watched hundreds of men develop terrible burns — more than 80 servicemen died of the exposure, and the civilian toll was never known. The episode was covered up for years, but the medical investigation contributed to the first chemotherapy research using nitrogen mustards.",
-              tr: "2 Aralık akşamı yüz kadar Alman bombardıman uçağı, İtalya’daki Müttefik ordularının ana ikmal üssü olan kalabalık Bari limanını, gece boşaltması için ışıkları yanarken yakaladı; sayımlara göre 17 ile 28 arasında gemi batırıldı, yüzlerce denizci ve sivil öldü. Batan gemilerden biri, Amerikan Liberty tipi yük gemisi John Harvey, Almanya’nın kimyasal silah kullanması ihtimaline karşı yedekte tutulan yaklaşık 2.000 hardal gazı bombasını gizlice taşıyordu; gaz, sudaki petrol tabakasına ve dumana karıştı. Neyi tedavi ettikleri kendilerine söylenmeyen doktorlar, yüzlerce adamda korkunç yanıklar belirdiğini gördü; askerlerden 80’den fazlası bu zehirlenmeden öldü, sivil kayıpların boyutu ise hiç bilinemedi. Olay yıllarca örtbas edildi; ancak yapılan tıbbi inceleme, azotlu hardal bileşikleriyle yürütülen ilk kemoterapi araştırmalarına katkıda bulundu."
+              en: "On 30 November the interior minister of Mussolini’s Salò republic ordered all Jews in Italy to be arrested and sent to concentration camps, and their property confiscated. From December Italian police as well as the SS carried out the arrests, and the prisoners were gathered in camps such as Fossoli, near Modena, before being deported to Auschwitz. Many Italians hid Jews, and about four-fifths of Italy’s Jews survived the war, but Italian Fascism now took a direct part in the Holocaust. Earlier, Italian officials had often protected Jews in the zones Italy occupied in France, Croatia and Greece.",
+              tr: "30 Kasım’da Mussolini’nin Salò cumhuriyetinin İçişleri Bakanı, İtalya’daki bütün Yahudilerin tutuklanıp toplama kamplarına gönderilmesini ve mallarına el konulmasını emretti. Aralıktan itibaren tutuklamaları SS’in yanı sıra İtalyan polisi de yaptı; tutuklananlar Modena yakınlarındaki Fossoli gibi kamplarda toplanıp oradan Auschwitz’e sürüldü. Pek çok İtalyan Yahudileri sakladı ve İtalya Yahudilerinin yaklaşık beşte dördü savaştan sağ çıktı; ama İtalyan faşizmi artık Holokost’a doğrudan katılıyordu. Oysa daha önce İtalyan yetkilileri, İtalya’nın Fransa, Hırvatistan ve Yunanistan’da işgal ettiği bölgelerde Yahudileri çoğu zaman korumuştu."
             },
-            tags: ["med", "sea"]
+            tags: ["hol", "med"]
+          },
+          {
+            d: "2",
+            h: { en: "Disaster in Bari harbour", tr: "Bari limanında felaket" },
+            x: {
+              en: "On the evening of 2 December about 100 German bombers struck the crowded port of Bari in southern Italy, the main supply base for the Allied armies there. Between 17 and 28 ships were sunk, depending on how they are counted, and the harbour was put out of action for weeks; more than 1,000 Allied servicemen and merchant seamen died, along with an unknown number of civilians. One of the sunken ships, the American John Harvey, carried a secret cargo of chemical weapons, stockpiled in case Germany used gas first, and its release added to the suffering of the wounded and of the townspeople. The Allies kept that part of the story secret for years.",
+              tr: "2 Aralık akşamı 100 kadar Alman bombardıman uçağı, güney İtalya’daki Müttefik ordularının ana ikmal üssü olan kalabalık Bari limanına saldırdı. Kaynaklara göre 17 ile 28 arasında gemi batırıldı ve liman haftalarca kullanılamaz hâle geldi; 1.000’den fazla Müttefik askeri ve ticaret gemisi denizcisi ile sayısı bilinmeyen siviller öldü. Batan gemilerden Amerikan John Harvey, Almanya’nın önce gaz kullanması ihtimaline karşı stoklanmış gizli bir kimyasal silah yükü taşıyordu; bu yükün yayılması yaralıların ve şehir halkının acılarını artırdı. Müttefikler olayın bu yönünü yıllarca gizli tuttu."
+            },
+            tags: ["med", "sea", "air"]
           },
           {
             d: "4–6",
-            h: { en: "The second Cairo Conference: İnönü keeps his balance", tr: "İkinci Kahire Konferansı: İnönü dengeyi koruyor" },
+            h: { en: "İnönü at the Second Cairo Conference", tr: "İnönü İkinci Kahire Konferansı’nda" },
             x: {
-              en: "Fresh from Tehran, Roosevelt and Churchill received President İnönü and Foreign Minister Numan Menemencioğlu in Cairo on 4–6 December, pressing Türkiye to enter the war early in 1944, or at least to open its airfields to British squadrons. İnönü replied that his army lacked modern aircraft, tanks and air defences, that Istanbul and Izmir lay open to German bombers, and that Türkiye must be fully equipped before it could act — and asked, too, what the Soviet Union intended. Roosevelt, less eager than Churchill for an Aegean front, showed sympathy for Turkish caution; the conference ended with warm words and a Turkish agreement in principle, but no date — and in the new year Britain, frustrated, suspended its arms deliveries.",
-              tr: "Tahran’dan henüz dönen Roosevelt ve Churchill, 4–6 Aralık günlerinde Kahire’de Cumhurbaşkanı İnönü’yü ve Dışişleri Bakanı Numan Menemencioğlu’nu ağırladı; Türkiye’yi 1944’ün başlarında savaşa girmeye ya da hiç değilse havaalanlarını İngiliz filolarına açmaya zorladılar. İnönü, ordusunun modern uçaklardan, tanklardan ve hava savunmasından yoksun olduğunu, İstanbul’un ve İzmir’in Alman bombardıman uçaklarına açık durduğunu, Türkiye’nin harekete geçmeden önce tam olarak donatılması gerektiğini söyledi; Sovyetler Birliği’nin niyetini de sordu. Ege’de bir cephe açılmasına Churchill kadar hevesli olmayan Roosevelt, Türk ihtiyatına anlayış gösterdi. Konferans sıcak sözlerle ve Türkiye’nin ilke olarak verdiği bir onayla, ama tarihsiz olarak sona erdi; yeni yılda hayal kırıklığına uğrayan İngiltere silah teslimatını askıya aldı."
+              en: "From 4 to 6 December President İsmet İnönü met Roosevelt and Churchill in Cairo, the only time the three leaders sat at the same table. Churchill pressed hard for Türkiye to enter the war early in 1944, open its air bases to the Allies and help drive the Germans from the Aegean. İnönü agreed in principle but insisted that his army must first receive large quantities of modern weapons and that Türkiye’s cities be protected against German bombing, conditions the Allies could not quickly meet. Roosevelt showed more understanding for Turkish caution than Churchill did, and the staff talks that followed in Ankara soon broke down.",
+              tr: "4–6 Aralık arasında Cumhurbaşkanı İsmet İnönü Kahire’de Roosevelt ve Churchill’le görüştü; üç lider ilk ve son kez aynı masada oturdu. Churchill, Türkiye’nin 1944 başında savaşa girmesi, hava üslerini Müttefiklere açması ve Almanların Ege’den atılmasına yardım etmesi için büyük baskı yaptı. İnönü ilke olarak kabul etti, ama önce ordusunun büyük miktarda modern silahla donatılmasını ve Türk şehirlerinin Alman bombardımanına karşı korunmasını şart koştu; bunlar Müttefiklerin kısa sürede karşılayamayacağı koşullardı. Roosevelt Türk temkinine Churchill’den daha anlayışlı yaklaştı; ardından Ankara’da yapılan kurmay görüşmeleri de kısa sürede çıkmaza girdi."
             },
             tags: ["tr", "dip"]
           },
           {
-            d: "15–19",
-            h: { en: "The Kharkiv trial: the first war crimes verdicts", tr: "Harkov davası: ilk savaş suçu kararları" },
+            d: "17",
+            h: { en: "America ends Chinese exclusion", tr: "ABD Çinlilere yönelik göç yasağını kaldırıyor" },
             x: {
-              en: "In liberated Kharkiv a Soviet military tribunal tried three Germans — an Abwehr officer, an SS man and a member of the Secret Field Police — together with a Soviet collaborator who had driven a gas van, for the mass murder of civilians and prisoners. It was the first trial of Axis war criminals by any Allied state, and witnesses described in detail the gas vans in which people had been asphyxiated. All four were sentenced to death and hanged in the city’s market square on 19 December before a vast crowd and the newsreel cameras.",
-              tr: "Kurtarılan Harkov’da bir Sovyet askerî mahkemesi, sivillerin ve esirlerin toplu katli suçlamasıyla üç Alman’ı — bir Abwehr subayını, bir SS mensubunu ve Gizli Sahra Polisi’nden bir görevliyi — gaz kamyonu kullanmış bir Sovyet işbirlikçisiyle birlikte yargıladı. Bu, herhangi bir Müttefik devletin Mihver savaş suçlularına karşı açtığı ilk davaydı; tanıklar insanların boğularak öldürüldüğü gaz kamyonlarını ayrıntılarıyla anlattı. Dört sanığın dördü de ölüme mahkûm edildi ve 19 Aralık’ta şehrin pazar meydanında büyük bir kalabalığın ve haber filmi kameralarının önünde asıldı."
+              en: "On 17 December President Roosevelt signed the Magnuson Act, repealing the Chinese Exclusion Act of 1882, which had barred almost all Chinese immigration to the United States. The new law allowed a token quota of 105 Chinese immigrants a year and, for the first time, let Chinese residents become American citizens. It was a gesture to a wartime ally, whose people Japanese propaganda kept reminding of American racism. Full equality in immigration came only in 1965.",
+              tr: "17 Aralık’ta Başkan Roosevelt, Çinlilerin ABD’ye göçünü neredeyse tamamen yasaklayan 1882 tarihli Çinlileri Dışlama Yasası’nı kaldıran Magnuson Yasası’nı imzaladı. Yeni yasa yılda 105 kişilik sembolik bir Çinli göçmen kotası tanıdı ve ülkede yaşayan Çinlilere ilk kez Amerikan vatandaşı olma hakkı verdi. Bu, Japon propagandasının halkına Amerikan ırkçılığını sürekli hatırlattığı bir savaş müttefikine yapılmış bir jestti. Göçte tam eşitlik ancak 1965’te geldi."
             },
-            tags: ["east", "dip"]
+            tags: ["asia", "home"]
           },
           {
             d: "20–28",
-            h: { en: "Ortona: “little Stalingrad”", tr: "Ortona: “küçük Stalingrad”" },
+            h: { en: "Ortona, the little Stalingrad", tr: "Ortona, küçük Stalingrad" },
             x: {
-              en: "On Italy’s Adriatic coast the 1st Canadian Division fought its way into the medieval town of Ortona, held by the elite German 1st Parachute Division. For eight days the Canadians advanced house by house, blasting “mouse-holes” through the walls between buildings rather than face the machine-guns in the streets, while the Germans dynamited whole blocks onto them; on Christmas Day soldiers took turns at a festive dinner in a ruined church a few streets from the front. The paratroopers slipped away on 28 December; the December battles along the Moro River and in Ortona had cost the Canadians some 2,300 casualties, more than 500 of them killed.",
-              tr: "İtalya’nın Adriyatik kıyısında 1. Kanada Tümeni, seçkin Alman 1. Paraşüt Tümeni’nin savunduğu Orta Çağ kasabası Ortona’ya çarpışarak girdi. Kanadalılar sekiz gün boyunca sokaklardaki makineli tüfeklerin karşısına çıkmak yerine binaların duvarlarını patlatıp açtıkları “fare delikleri”nden geçerek ev ev ilerledi; Almanlar ise koca blokları dinamitle üzerlerine yıktı. Noel günü askerler, cepheye birkaç sokak mesafedeki yıkık bir kilisede sırayla bayram yemeği yedi. Paraşütçüler 28 Aralık’ta sessizce çekildi; Moro Nehri boyunca ve Ortona’da aralık ayında verilen muharebeler Kanadalılara 500’ü aşkın ölü dahil yaklaşık 2.300 kayba mal olmuştu."
+              en: "On 20 December the 1st Canadian Infantry Division fought its way into Ortona, a small port on Italy’s Adriatic coast held by German paratroopers. For eight days the two sides fought house to house through the rubble, the Canadians blasting holes through walls to move from one building to the next without entering the streets. The Germans withdrew on 28 December. The battle, which the press called a “little Stalingrad”, cost the Canadians dearly and showed how slow and bloody the Italian campaign had become.",
+              tr: "20 Aralık’ta 1. Kanada Piyade Tümeni, İtalya’nın Adriyatik kıyısında Alman paraşütçülerinin savunduğu küçük liman kenti Ortona’ya girdi. İki taraf sekiz gün boyunca yıkıntıların arasında ev ev çarpıştı; Kanadalılar sokaklara çıkmamak için duvarları delerek bir binadan ötekine geçti. Almanlar 28 Aralık’ta çekildi. Basının “küçük Stalingrad” adını verdiği muharebe Kanadalılara çok pahalıya mal oldu ve İtalya harekâtının ne kadar yavaş ve kanlı bir hâl aldığını gösterdi."
             },
             tags: ["med"]
           },
           {
             d: "24",
-            h: { en: "Eisenhower is named to command Overlord", tr: "Eisenhower Overlord’un komutanı oluyor" },
+            h: { en: "Eisenhower named to command Overlord", tr: "Overlord’un komutanı Eisenhower oluyor" },
             x: {
-              en: "Roosevelt had hesitated to part with General George C. Marshall, the Army chief of staff, whom many expected to lead the invasion; he decided instead for Dwight D. Eisenhower, and on 7 December in Tunis told him simply: “Well, Ike, you are going to command Overlord.” The appointment was announced to the world in the president’s Christmas Eve radio address. Air Chief Marshal Tedder became Eisenhower’s deputy, and General Montgomery was brought back from Italy to command the invasion’s land forces.",
-              tr: "Roosevelt, birçoklarının çıkarmayı yöneteceğini düşündüğü Kara Kuvvetleri Kurmay Başkanı General George C. Marshall’dan vazgeçmekte duraksamıştı; sonunda Dwight D. Eisenhower’da karar kıldı ve 7 Aralık’ta Tunus’ta ona kısaca şöyle dedi: “Pekâlâ Ike, Overlord’u sen komuta edeceksin.” Atama, başkanın Noel arifesindeki radyo konuşmasıyla dünyaya duyuruldu. Hava Orgenerali Tedder, Eisenhower’ın yardımcısı oldu; General Montgomery ise çıkarmanın kara kuvvetlerine komuta etmek üzere İtalya’dan geri çağrıldı."
+              en: "In his Christmas Eve fireside chat on 24 December, Roosevelt announced that General Dwight D. Eisenhower would be Supreme Commander of the Allied invasion of Europe. Roosevelt had made up his mind earlier in the month, keeping General George Marshall in Washington because he felt he could not spare him. Eisenhower, who had learned to manage a coalition in North Africa and Italy, left for London in January, with Air Chief Marshal Arthur Tedder as his deputy and Montgomery commanding the land forces for the landing. Planning for Operation Overlord now moved into high gear.",
+              tr: "Roosevelt 24 Aralık’taki Noel arifesi radyo konuşmasında, General Dwight D. Eisenhower’ın Avrupa’ya yapılacak Müttefik çıkarmasının Başkomutanı olacağını açıkladı. Roosevelt kararını ay başında vermiş, General George Marshall’dan vazgeçemeyeceğini düşündüğü için onu Washington’da tutmuştu. Kuzey Afrika’da ve İtalya’da bir koalisyonu yönetmeyi öğrenen Eisenhower ocakta Londra’ya gitti; yardımcısı Hava Mareşali Arthur Tedder, çıkarmada kara kuvvetlerinin komutanı ise Montgomery olacaktı. Overlord Harekâtı’nın planlaması artık hız kazandı."
             },
             tags: ["west", "dip"]
           },
           {
             d: "26",
-            h: { en: "The Battle of North Cape: the Scharnhorst is sunk", tr: "Nordkapp Muharebesi: Scharnhorst batırılıyor" },
+            h: { en: "The Scharnhorst sunk off the North Cape", tr: "Scharnhorst Kuzey Burnu açıklarında batırılıyor" },
             x: {
-              en: "On Christmas Day the battleship Scharnhorst sailed from northern Norway to attack the Arctic convoy JW 55B bound for Murmansk. On 26 December, in the near-total darkness of the polar winter, British cruisers twice drove her off and knocked out her radar, and in the evening Admiral Fraser’s battleship Duke of York caught her with radar-directed gunfire; destroyers and cruisers finished her with torpedoes. Of about 1,970 men aboard, only 36 were rescued from the freezing sea. It was the last clash between capital ships in European waters.",
-              tr: "Noel günü Scharnhorst zırhlısı, Murmansk’a giden JW 55B Kuzey Kutbu konvoyuna saldırmak için kuzey Norveç’ten denize açıldı. 26 Aralık’ta, kutup kışının neredeyse zifirî karanlığında İngiliz kruvazörleri onu iki kez geri püskürttü ve radarını devre dışı bıraktı; akşam saatlerinde Amiral Fraser’ın Duke of York zırhlısı radar güdümlü toplarıyla onu yakaladı, muhripler ve kruvazörler de torpidolarla işini bitirdi. Gemideki yaklaşık 1.970 kişiden yalnızca 36’sı dondurucu denizden kurtarılabildi. Bu, Avrupa sularında büyük savaş gemileri arasındaki son çarpışmaydı."
+              en: "On the evening of Christmas Day the German battlecruiser Scharnhorst sailed from Norway to attack the Arctic convoy JW 55B, bound for Murmansk. Warned by codebreakers, British cruisers drove her off twice on 26 December, and in the polar darkness the battleship Duke of York under Admiral Bruce Fraser caught her off the North Cape and crippled her with her heavy guns. Destroyers and cruisers finished her with torpedoes that evening. Of a crew of nearly 2,000, only 36 men were pulled alive from the freezing sea.",
+              tr: "Noel günü akşamı Alman muharebe kruvazörü Scharnhorst, Murmansk’a giden JW 55B Arktik konvoyuna saldırmak için Norveç’ten denize açıldı. Şifre çözücülerin uyarısıyla hazırlıklı olan İngiliz kruvazörleri 26 Aralık’ta onu iki kez geri püskürttü; kutup karanlığında Amiral Bruce Fraser komutasındaki Duke of York zırhlısı Scharnhorst’u Kuzey Burnu açıklarında yakalayıp ağır toplarıyla felç etti. Muhripler ve kruvazörler o akşam gemiyi torpidolarla batırdı. Yaklaşık 2.000 kişilik mürettebatından yalnızca 36 kişi dondurucu denizden sağ çıkarıldı."
             },
             tags: ["sea"]
           },
           {
-            d: "26",
-            h: { en: "The Marines land at Cape Gloucester", tr: "Deniz piyadeleri Gloucester Burnu’na çıkıyor" },
-            x: {
-              en: "On 26 December the 1st Marine Division, veterans of Guadalcanal, landed at Cape Gloucester on the western tip of New Britain to seize its airfields and control the straits between New Britain and New Guinea. Monsoon rains, flooded swamps and falling trees in the rain forest made the campaign a byword for misery. With New Britain’s western end in Allied hands, the great Japanese garrison at Rabaul, at the island’s other end, was left to wither.",
-              tr: "26 Aralık günü Guadalcanal gazisi 1. Deniz Piyade Tümeni, havaalanlarını ele geçirmek ve Yeni Britanya ile Yeni Gine arasındaki boğazları denetim altına almak için Yeni Britanya’nın batı ucundaki Gloucester Burnu’na çıktı. Muson yağmurları, sular altında kalmış bataklıklar ve yağmur ormanında devrilen ağaçlar harekâtı sefaletin simgesi haline getirdi. Adanın batı ucu Müttefiklerin eline geçince, öbür uçtaki Rabaul’un kalabalık Japon garnizonu kendi haline, çürümeye terk edildi."
-            },
-            tags: ["pac"]
-          },
-          {
             d: "28–29",
-            h: { en: "The Kalmyks are deported", tr: "Kalmuklar sürgün ediliyor" },
+            h: { en: "The Kalmyks deported", tr: "Kalmuklar sürgün ediliyor" },
             x: {
-              en: "On 28–29 December the NKVD deported the entire Kalmyk people — some 93,000 men, women and children — from their steppe homeland on the lower Volga to Siberia, accusing the whole nation of collaboration with the Germans; Kalmyk soldiers serving in the Red Army were later pulled from the front and sent after them. The Karachays of the northern Caucasus had suffered the same fate in November. These were the first of Stalin’s wartime deportations of entire peoples, which in 1944 would engulf the Chechens, Ingush, Balkars, Crimean Tatars and Meskhetian Turks; many thousands died in transit and in the first years of exile.",
-              tr: "28–29 Aralık günlerinde NKVD, bütün bir halkı Almanlarla iş birliği yapmakla suçlayarak aşağı Volga’daki bozkır yurtlarından yaklaşık 93.000 Kalmuk kadını, erkeği ve çocuğu Sibirya’ya sürdü; Kızıl Ordu’da savaşan Kalmuk askerler de sonradan cepheden çekilip onların arkasından gönderildi. Kuzey Kafkasya’daki Karaçaylar aynı akıbete kasımda uğramıştı. Bunlar Stalin’in savaş döneminde bütün halkları hedef alan sürgünlerinin ilkleriydi; 1944’te bu sürgünler Çeçenleri, İnguşları, Balkarları, Kırım Tatarlarını ve Ahıska Türklerini de yutacaktı. Yolda ve sürgünün ilk yıllarında binlerce insan öldü."
+              en: "On 28–29 December NKVD troops deported the Kalmyks, a Buddhist people of Mongol origin living on the steppe west of the lower Volga, in an operation code-named Ulusy. Accused collectively of collaboration during the German occupation of 1942, some 93,000 people were loaded onto trains in the depth of winter and sent to Siberia and Central Asia, and thousands of Kalmyk soldiers were later removed from the Red Army and sent after them. Their autonomous republic was abolished. Many died of cold, hunger and disease in the first years of exile.",
+              tr: "28–29 Aralık’ta NKVD birlikleri, aşağı Volga’nın batısındaki bozkırda yaşayan Moğol kökenli Budist bir halk olan Kalmukları Ulusı kod adlı bir harekâtla sürgün etti. 1942’deki Alman işgali sırasında toplu olarak işbirliği yapmakla suçlanan 93.000 kadar insan kışın ortasında trenlere bindirilip Sibirya’ya ve Orta Asya’ya gönderildi; binlerce Kalmuk asker de sonradan Kızıl Ordu’dan çıkarılarak onların ardından yollandı. Özerk cumhuriyetleri kaldırıldı. Pek çoğu sürgünün ilk yıllarında soğuktan, açlıktan ve hastalıktan öldü."
             },
-            tags: ["east"]
+            tags: ["east", "home"]
           }
         ]
       }
     ]
   });
-})(typeof window !== "undefined" ? window : this);
+})();

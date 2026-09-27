@@ -1,1141 +1,1456 @@
 /*
- * The Second World War, Month by Month · İkinci Dünya Savaşı, Ay Ay
- * js/app.js — the bilingual (EN/TR) renderer.
+ * THE SECOND WORLD WAR, MONTH BY MONTH  ·  AY AY İKİNCİ DÜNYA SAVAŞI
+ * Application shell (app.js)
  *
- * Reads the data namespace filled by js/data/*.js (window.WW2) and the film
- * registry filled by js/films/*.js (window.WW2FILMS), and hands a month's film
- * to the engine in js/cinema.js (window.CINEMA). Every input is optional: any
- * file may be missing or malformed and the page still renders what it has.
+ * Renders the bilingual chronicle from the window.WW2 data namespace, adds a
+ * film strip under every month that has a film in window.WW2FILMS and hands
+ * playback to window.CINEMA. ES5, a single IIFE, no dependencies.
  *
- * ES5, a single IIFE, no dependencies.
+ * Missing or malformed data never throws: the page renders whatever exists.
+ * Public interface: window.WW2APP = { lang(), setLang(l), render() }
  */
-(function (window, document) {
+(function () {
   'use strict';
 
-  /* ------------------------------------------------------------------ *
-   * 1. Constants and bilingual strings
-   * ------------------------------------------------------------------ */
-
   var STORE_KEY = 'ww2.lang';
-  var LANGS = ['en', 'tr'];
-  var LANG_NAMES = { en: 'English', tr: 'Türkçe' };
+  var FIN_SECONDS = 2.8;            // the engine's closing FIN / SON card
+
+  /* ------------------------------------------------------------------ */
+  /* Interface strings: [English, Turkish]                               */
+  /* ------------------------------------------------------------------ */
+
+  var UI = {
+    docTitle:    ['The Second World War, Month by Month', 'Ay Ay İkinci Dünya Savaşı'],
+    skip:        ['Skip to the chronicle', 'Kroniğe geç'],
+    langGroup:   ['Language', 'Dil'],
+    earL:        ['<span>September 1939</span> – <span>September 1945</span>', '<span>Eylül 1939</span> – <span>Eylül 1945</span>'],
+    earR:        ['An educational edition', 'Eğitim amaçlı bir yayın'],
+    kicker:      ['A chronicle in plain words, checked against the standard histories',
+                  'Sade bir dille, temel kaynaklarla doğrulanarak yazılmış bir kronik'],
+    title:       ['The Second World War', 'İkinci Dünya Savaşı'],
+    sub:         ['Month by Month', 'Ay Ay'],
+    deck:        ['The war that remade the world, told one month at a time: what happened, where, and why it mattered.',
+                  'Dünyayı baştan aşağı değiştiren savaş, ay ay anlatılıyor: Ne oldu, nerede oldu, neden önemliydi?'],
+    deckNotes:   ['Margin notes after the historian İlber Ortaylı and the geologist Celâl Şengör deepen many months.',
+                  'Tarihçi İlber Ortaylı ile yerbilimci Celâl Şengör’ün eserlerinden derlenen kenar notları pek çok ayı derinleştiriyor.'],
+    deckFilms:   ['Every month has a short silent film, its speech carried by subtitles.',
+                  'Her ayın, konuşmaları altyazılarla aktarılan kısa ve sessiz bir filmi var.'],
+    deckSome:    ['Many months come with a short silent film, its speech carried by subtitles.',
+                  'Pek çok ayın, konuşmaları altyazılarla aktarılan kısa ve sessiz bir filmi var.'],
+
+    navLabel:    ['Sections', 'Bölümler'],
+    navTop:      ['Back to the top', 'Başa dön'],
+    navAfter:    ['Aftermath', 'Savaş Sonrası'],
+    navVoices:   ['Voices', 'Sesler'],
+    navCost:     ['Cost', 'Bedel'],
+    navGloss:    ['Glossary', 'Sözlük'],
+    navPeople:   ['People', 'Kim kimdir'],
+    navSources:  ['Sources', 'Kaynaklar'],
+    navSearch:   ['Search', 'Ara'],
+
+    contents:    ['Contents', 'İçindekiler'],
+    prologue:    ['Prologue', 'Giriş'],
+    prologueT:   ['The Road to War', 'Savaşa Giden Yol'],
+    prologueS:   ['Twenty years from the peace of 1919 to the eve of the invasion of Poland.',
+                  '1919 barışından Polonya’nın işgalinin arifesine uzanan yirmi yıl.'],
+    epilogue:    ['Epilogue', 'Sonsöz'],
+    aftermathT:  ['Aftermath', 'Savaşın Ardından'],
+    aftermathS:  ['What the war left behind: trials, borders, new powers and a divided world.',
+                  'Savaşın geride bıraktıkları: yargılamalar, yeni sınırlar, yeni güçler ve bölünmüş bir dünya.'],
+    volume:      ['Volume', 'Cilt'],
+    monthsOf:    ['Months of {y}', '{y} yılının ayları'],
+
+    findKicker:  ['Finding aid', 'Arama rehberi'],
+    findTitle:   ['Search the Chronicle', 'Kronikte Ara'],
+    findHelp:    ['Pick a theatre of war, type a word, or both. The search runs through every event, from the prologue to the aftermath, in the language you are reading.',
+                  'Bir cephe seçin, bir sözcük yazın ya da ikisini birlikte kullanın. Arama, girişten savaş sonrasına kadar bütün olaylarda ve okuduğunuz dilde yapılır.'],
+    findLabel:   ['Search', 'Ara'],
+    findPh:      ['e.g. Stalingrad, convoy, Ankara', 'örn. Stalingrad, konvoy, Ankara'],
+    theatre:     ['Theatre', 'Cephe'],
+    all:         ['All', 'Tümü'],
+    found:       ['{n} found', '{n} bulundu'],
+    foundIn:     ['{n} found in {m}', '{m} içinde {n} bulundu'],
+    none:        ['Nothing found. Try another word or another theatre.',
+                  'Sonuç bulunamadı. Başka bir sözcük ya da başka bir cephe deneyin.'],
+    showAll:     ['Show all', 'Tümünü göster'],
+    jump:        ['Go to the first', 'İlk sonuca git'],
+    filter:      ['Filter', 'Filtre'],
+    idle:        ['The chronicle holds {e}.', 'Kronikte toplam {e} var.'],
+
+    why:         ['Why it mattered', 'Neden önemliydi'],
+    events:      ['Events', 'Olaylar'],
+    noteLabel:   ['A margin note', 'Kenar notu'],
+    notesAria:   ['Margin notes', 'Kenar notları'],
+    paraphrase:  ['Paraphrase', 'Serbest aktarım'],
+    source:      ['Source', 'Kaynak'],
+    sengorLife:  ['born 1955', '1955 doğumlu'],
+    watch:       ['Watch this month’s film', 'Bu ayın filmini izle'],
+    reel:        ['Reel', 'Makara'],
+    secs:        ['sec', 'sn'],
+    mins:        ['min', 'dk'],
+    filmNote:    ['silent · English subtitles', 'sessiz · Türkçe altyazılı'],
+    noFilm:      ['The film could not be started in this browser.', 'Film bu tarayıcıda başlatılamadı.'],
+
+    voicesKick:  ['Voices', 'Sesler'],
+    voicesTitle: ['İlber Ortaylı and Celâl Şengör', 'İlber Ortaylı ve Celâl Şengör'],
+    voicesSub:   ['The war through the eyes of two Turkish scholars', 'İki Türk bilim insanının gözünden savaş'],
+    discH:       ['A note on these voices', 'Bu sesler hakkında'],
+    discFallback:['The views below are paraphrases, not quotations. Each is drawn from a named book, column or broadcast; the wording is ours.',
+                  'Aşağıdaki görüşler alıntı değil, serbest aktarımdır. Her biri adı verilen bir kitaptan, köşe yazısından ya da yayından derlenmiştir; ifadeler bize aittir.'],
+
+    costKick:    ['The Ledger', 'Kayıt Defteri'],
+    costTitle:   ['The Human Cost', 'Savaşın Bedeli'],
+    costSub:     ['Every figure here is an estimate. The dead of this war were never fully counted, so honest history gives ranges rather than false precision.',
+                  'Buradaki her rakam bir tahmindir. Bu savaşın ölüleri hiçbir zaman tam olarak sayılamadı; bu yüzden dürüst bir tarih, sahte bir kesinlik yerine aralıklar verir.'],
+    colK:        ['Entry', 'Kalem'],
+    colV:        ['Estimate', 'Tahmin'],
+    colN:        ['Note', 'Açıklama'],
+
+    glossKick:   ['Words of the war', 'Savaşın sözcükleri'],
+    glossTitle:  ['Glossary', 'Sözlük'],
+    glossSub:    ['Terms used in the chronicle, explained in plain words.', 'Kronikte geçen terimler, sade bir dille.'],
+
+    peopleKick:  ['People', 'Kişiler'],
+    peopleTitle: ['Who’s Who', 'Kim Kimdir'],
+    peopleSub:   ['Leaders, commanders and witnesses who appear in the chronicle, grouped by side.',
+                  'Kronikte adı geçen liderler, komutanlar ve tanıklar; taraflarına göre.'],
+
+    srcKick:     ['Sources and Method', 'Kaynaklar ve Yöntem'],
+    methodTitle: ['How This Chronicle Was Made', 'Bu Kronik Nasıl Hazırlandı'],
+    biblioTitle: ['The Works Relied On', 'Yararlanılan Eserler'],
+
+    colophon:    ['Colophon', 'Künye'],
+    col1:        ['Set in Georgia, with Courier New for datestamps and dispatch lines: typefaces already on your computer. The page downloads nothing and works offline.',
+                  'Metin Georgia, tarih damgaları ve telgraf satırları Courier New yazı karakteriyle dizildi; ikisi de bilgisayarınızda zaten bulunan yazı tipleridir. Sayfa hiçbir şey indirmez, çevrimdışı da çalışır.'],
+    col2:        ['Maps in the films are drawn from Natural Earth public-domain map data (naturalearthdata.com), projected and simplified for this chronicle.',
+                  'Filmlerdeki haritalar, kamu malı Natural Earth harita verilerinden (naturalearthdata.com) çizilmiş, bu kronik için uyarlanıp sadeleştirilmiştir.'],
+    col3:        ['The films are original silent animations, drawn live in your browser. Subtitles carry the speech, and every quoted line is headed by its speaker’s name. No hateful symbol is ever drawn; the Holocaust appears only in quiet, restrained images of remembrance; the atomic bombings are shown through silence and their human cost, never as spectacle.',
+                  'Filmler, tarayıcınızda anlık olarak çizilen özgün ve sessiz animasyonlardır. Konuşmaları altyazılar taşır; alıntılanan her satırın başında konuşanın adı yazar. Hiçbir nefret sembolü çizilmez; Holokost yalnızca sessiz ve ölçülü anma görüntüleriyle yer alır; atom bombaları ise bir gösteri olarak değil, sessizlik ve insani bedelleriyle anlatılır.'],
+    col4:        ['Margin notes and the Voices section paraphrase the published work and talks of İlber Ortaylı (1947–2026) and Celâl Şengör; every note names its source.',
+                  'Kenar notları ve “Sesler” bölümü, İlber Ortaylı (1947–2026) ile Celâl Şengör’ün yayımlanmış eserlerinden ve konuşmalarından serbestçe aktarılmıştır; her notun kaynağı belirtilmiştir.'],
+    col5:        ['Contested figures are given as ranges. Nothing about you is collected: only your choice of language is remembered, in this browser.',
+                  'Tartışmalı rakamlar aralık olarak verilmiştir. Hakkınızda hiçbir bilgi toplanmaz; bu tarayıcıda yalnızca dil tercihiniz saklanır.'],
+    credit:      ['Map data: Natural Earth (public domain).', 'Harita verisi: Natural Earth (kamu malı).'],
+
+    noData:      ['The chronicle’s data files could not be loaded. Keep the js folder next to index.html and reload the page.',
+                  'Kroniğin veri dosyaları yüklenemedi. js klasörünün index.html ile aynı yerde durduğundan emin olup sayfayı yeniden yükleyin.']
+  };
+
+  /* Counted nouns: [[EN singular, EN plural], TR] (Turkish never pluralises after a number). */
+  var NOUN = {
+    months:  [['month', 'months'], 'ay'],
+    events:  [['event', 'events'], 'olay'],
+    films:   [['film', 'films'], 'film'],
+    terms:   [['term', 'terms'], 'terim'],
+    people:  [['person', 'people'], 'kişi'],
+    entries: [['entry', 'entries'], 'kalem'],
+    works:   [['work', 'works'], 'eser']
+  };
 
   var MONTHS = {
-    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July',
-      'August', 'September', 'October', 'November', 'December'],
-    tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz',
-      'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
   };
-  var MONTHS_UPPER = {
-    en: ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY',
-      'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'],
-    tr: ['OCAK', 'ŞUBAT', 'MART', 'NİSAN', 'MAYIS', 'HAZİRAN', 'TEMMUZ',
-      'AĞUSTOS', 'EYLÜL', 'EKİM', 'KASIM', 'ARALIK']
+  var MONTHS_UP = {
+    en: ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'],
+    tr: ['OCAK', 'ŞUBAT', 'MART', 'NİSAN', 'MAYIS', 'HAZİRAN', 'TEMMUZ', 'AĞUSTOS', 'EYLÜL', 'EKİM', 'KASIM', 'ARALIK']
   };
-  var MONTHS_SHORT = {
+  var MONTHS_ABBR = {
     en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     tr: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
   };
+  var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
-  /* The canonical theatre tags (SPEC §Data schemas). */
-  var TAGS = {
-    west: { en: 'Western Front', tr: 'Batı Cephesi' },
-    east: { en: 'Eastern Front', tr: 'Doğu Cephesi' },
-    pac: { en: 'Pacific', tr: 'Pasifik' },
-    med: { en: 'Mediterranean & Africa', tr: 'Akdeniz ve Afrika' },
-    sea: { en: 'War at Sea', tr: 'Deniz Savaşı' },
-    air: { en: 'Air War', tr: 'Hava Savaşı' },
-    hol: { en: 'The Holocaust', tr: 'Holokost' },
-    tr: { en: 'Türkiye', tr: 'Türkiye' },
-    dip: { en: 'Politics & Diplomacy', tr: 'Siyaset ve Diplomasi' },
-    home: { en: 'Home Fronts', tr: 'Cephe Gerisi' },
-    sci: { en: 'Science & Production', tr: 'Bilim ve Üretim' },
-    asia: { en: 'China–Burma–India', tr: 'Çin-Burma-Hindistan' }
+  /* Canonical theatre tags (SPEC 6.1), in the order the filter offers them. */
+  var TAGS = [
+    ['west', 'Western Front', 'Batı Cephesi'],
+    ['east', 'Eastern Front', 'Doğu Cephesi'],
+    ['med',  'Mediterranean & Africa', 'Akdeniz ve Afrika'],
+    ['pac',  'Pacific', 'Pasifik'],
+    ['asia', 'China–Burma–India', 'Çin-Burma-Hindistan'],
+    ['sea',  'War at Sea', 'Deniz Savaşı'],
+    ['air',  'Air War', 'Hava Savaşı'],
+    ['hol',  'The Holocaust', 'Holokost'],
+    ['dip',  'Politics & Diplomacy', 'Siyaset ve Diplomasi'],
+    ['home', 'Home Fronts', 'Cephe Gerisi'],
+    ['sci',  'Science & Production', 'Bilim ve Üretim'],
+    ['tr',   'Türkiye', 'Türkiye']
+  ];
+  var TAGMAP = {};
+  (function () { for (var i = 0; i < TAGS.length; i++) { TAGMAP[TAGS[i][0]] = TAGS[i]; } })();
+
+  var SIDES = [
+    ['allied',  'The Allies', 'Müttefikler'],
+    ['axis',    'The Axis', 'Mihver'],
+    ['tr',      'Türkiye', 'Türkiye'],
+    ['neutral', 'Neutrals and Others', 'Tarafsızlar ve Diğerleri']
+  ];
+
+  var VOICE_DEFAULT = {
+    o: { id: 'ortayli', name: 'İlber Ortaylı' },
+    s: { id: 'sengor',  name: 'Celâl Şengör' }
   };
 
-  /* Authors of the margin notes (WW2.notes[key][i].who). */
-  var PEOPLE = {
-    o: { id: 'ortayli', name: 'İlber Ortaylı', life: { en: '1947–2026', tr: '1947–2026' } },
-    s: { id: 'sengor', name: 'Celâl Şengör', life: { en: 'b. 1955', tr: 'd. 1955' } }
-  };
+  /* ------------------------------------------------------------------ */
+  /* State                                                               */
+  /* ------------------------------------------------------------------ */
 
-  var UI = {
-    en: {
-      docTitle: 'The Second World War, Month by Month',
-      skip: 'Skip to the chronicle',
-      edition: 'Archive edition',
-      tally: function (months, vols, entries) {
-        var s = months + ' months · ' + vols + (vols === 1 ? ' volume' : ' volumes');
-        return entries ? s + ' · ' + fmtNum(entries) + ' entries' : s;
-      },
-      title: 'The Second World War',
-      subtitle: 'Month by Month, 1939–1945',
-      earL: { k: 'First day', d: '1 September 1939', c: 'Germany invades Poland' },
-      earR: { k: 'Last day', d: '2 September 1945', c: 'Japan signs the surrender' },
-      lede: 'From the invasion of Poland to the surrender in Tokyo Bay, the war told one month at a time. ' +
-        'Each month is a dispatch: an overview, the key events day by day, and a short silent film. ' +
-        'Where İlber Ortaylı or Celâl Şengör wrote or spoke about a month, their views appear in its margin, paraphrased and sourced.',
-      contents: 'Contents',
-      prologue: 'Prologue',
-      epilogue: 'Epilogue',
-      volume: 'Volume',
-      volShort: 'Vol.',
-      works: function (n) { return fmtNum(n) + (n === 1 ? ' work' : ' works'); },
-      preludeTitle: 'The Road to War',
-      preludeDek: '1919 – August 1939',
-      preludeRange: '1919–1939',
-      preludeIntro: 'Twenty years lie between the peace treaties of 1919 and the invasion of Poland. ' +
-        'In them the settlement of the First World War came apart, dictatorships rose, and aggression in Asia, Africa and Europe went unchecked.',
-      afterTitle: 'Aftermath',
-      afterDek: '1945–1957',
-      afterRange: '1945–1957',
-      afterIntro: 'Peace did not end the war’s consequences: the trials, the division of Europe, the retreat of empire and the first frost of the Cold War.',
-      voicesK: 'Commentary',
-      voicesTitle: 'Voices',
-      voicesDekPair: 'The war, its causes and Türkiye’s place in it, as seen by a historian and a geologist.',
-      voicesDek: 'Views on the war, paraphrased, with every source named.',
-      methodK: 'A note on method',
-      costK: 'The reckoning',
-      costTitle: 'The Human Cost',
-      costDek: 'Contested figures are given as scholarly ranges, never as false precision.',
-      costRange: '1939–1945',
-      costCols: ['Category', 'Estimate', 'Note'],
-      costCaption: 'Ranges reflect the spread of estimates in the scholarly literature; for many theatres an exact count will never be possible.',
-      sourcesK: 'Bibliography',
-      sourcesTitle: 'Sources',
-      sourcesDek: 'The chronicle was written and checked against the standard scholarly literature. The works are grouped by kind, each with a short note.',
-      nav: { prelude: '1919–39', aftermath: 'Aftermath', voices: 'Voices', cost: 'Cost', sources: 'Sources' },
-      navLabel: 'Sections',
-      monthsLabel: 'Months',
-      volMeta: function (months, entries) {
-        return months + (months === 1 ? ' month' : ' months') + ' · ' + fmtNum(entries) + (entries === 1 ? ' entry' : ' entries');
-      },
-      no: 'No.',
-      film: '▶ Watch this month\'s film',
-      filmNote: 'Silent film · speech in subtitles',
-      filmOff: 'The film player could not be loaded',
-      noteLabel: 'A margin note',
-      notesLabel: 'Margin notes',
-      source: 'Source',
-      paraphrased: 'paraphrased',
-      tagsLabel: 'Themes',
-      missing: 'The chronicle’s volumes could not be loaded. Check that the files in js/data/ are present.',
-      colophonK: 'Colophon',
-      colophon: [
-        'Set in Georgia and Courier New. No images, web fonts or outside scripts: the chronicle works offline, straight from its files.',
-        'The films are silent, stylised reconstructions. Subtitles carry the speech and name each speaker. ' +
-          'Third Reich insignia are never drawn; the Holocaust and the atomic bombings are treated with restraint.',
-        'İlber Ortaylı (1947–2026) and Celâl Şengör (b. 1955) appear in paraphrase, never inside quotation marks, and every note names its source.',
-        'Contested figures are given as scholarly ranges. Quotations are limited to documented, attested wording.'
-      ],
-      top: 'Back to top',
-      langGroup: 'Language · Dil'
-    },
-    tr: {
-      docTitle: 'İkinci Dünya Savaşı, Ay Ay',
-      skip: 'İçeriğe geç',
-      edition: 'Arşiv baskısı',
-      tally: function (months, vols, entries) {
-        var s = months + ' ay · ' + vols + ' cilt';
-        return entries ? s + ' · ' + fmtNum(entries) + ' kayıt' : s;
-      },
-      title: 'İkinci Dünya Savaşı',
-      subtitle: 'Ay Ay, 1939–1945',
-      earL: { k: 'İlk gün', d: '1 Eylül 1939', c: 'Almanya Polonya’yı işgal ediyor' },
-      earR: { k: 'Son gün', d: '2 Eylül 1945', c: 'Japonya teslim belgesini imzalıyor' },
-      lede: 'Polonya’nın işgalinden Tokyo Körfezi’ndeki teslime, savaşın ay ay hikâyesi. ' +
-        'Her ay bir dosya: genel bir bakış, gün gün başlıca olaylar ve kısa, sessiz bir film. ' +
-        'İlber Ortaylı ya da Celâl Şengör’ün üzerine yazıp konuştuğu aylarda, görüşleri özetlenerek ve kaynağıyla birlikte kenar notu olarak yer alır.',
-      contents: 'İçindekiler',
-      prologue: 'Giriş',
-      epilogue: 'Sonsöz',
-      volume: 'Cilt',
-      volShort: 'Cilt',
-      works: function (n) { return fmtNum(n) + ' eser'; },
-      preludeTitle: 'Savaşa Giden Yol',
-      preludeDek: '1919 – Ağustos 1939',
-      preludeRange: '1919–1939',
-      preludeIntro: '1919 barış antlaşmalarıyla Polonya’nın işgali arasında yirmi yıl var. ' +
-        'Bu yıllarda Birinci Dünya Savaşı’nın kurduğu düzen çözüldü, diktatörlükler yükseldi; Asya’da, Afrika’da ve Avrupa’da saldırganlığın önü alınamadı.',
-      afterTitle: 'Savaşın Ardından',
-      afterDek: '1945–1957',
-      afterRange: '1945–1957',
-      afterIntro: 'Barış, savaşın sonuçlarını ortadan kaldırmadı: yargılamalar, Avrupa’nın bölünmesi, imparatorlukların çekilişi ve Soğuk Savaş’ın ilk ayazı.',
-      voicesK: 'Yorum',
-      voicesTitle: 'Sesler',
-      voicesDekPair: 'Bir tarihçi ile bir yerbilimcinin gözünden savaş, nedenleri ve Türkiye’nin bu savaştaki yeri.',
-      voicesDek: 'Savaş üzerine görüşler; özetlenerek ve her birinin kaynağı belirtilerek.',
-      methodK: 'Yöntem notu',
-      costK: 'Bilanço',
-      costTitle: 'Savaşın İnsani Bedeli',
-      costDek: 'Tartışmalı rakamlar sahte bir kesinlikle değil, akademik tahmin aralıklarıyla verilmiştir.',
-      costRange: '1939–1945',
-      costCols: ['Kalem', 'Tahmin', 'Not'],
-      costCaption: 'Aralıklar, akademik literatürdeki tahminlerin dağılımını yansıtır; birçok cephe için kesin bir sayıya hiçbir zaman ulaşılamayacak.',
-      sourcesK: 'Kaynakça',
-      sourcesTitle: 'Kaynaklar',
-      sourcesDek: 'Kronoloji, savaş üzerine temel akademik literatür esas alınarak yazıldı ve denetlendi. Eserler türlerine göre gruplandı, her birine kısa bir not eklendi.',
-      nav: { prelude: '1919–39', aftermath: 'Sonrası', voices: 'Sesler', cost: 'Bedel', sources: 'Kaynaklar' },
-      navLabel: 'Bölümler',
-      monthsLabel: 'Aylar',
-      volMeta: function (months, entries) {
-        return months + ' ay · ' + fmtNum(entries) + ' kayıt';
-      },
-      no: 'Sayı',
-      film: '▶ Bu ayın filmini izle',
-      filmNote: 'Sessiz film · konuşmalar altyazıda',
-      filmOff: 'Film oynatıcısı yüklenemedi',
-      noteLabel: 'Kenar notu',
-      notesLabel: 'Kenar notları',
-      source: 'Kaynak',
-      paraphrased: 'özetlenmiştir',
-      tagsLabel: 'Konular',
-      missing: 'Kronolojinin ciltleri yüklenemedi. js/data/ klasöründeki dosyaların yerinde olduğundan emin olun.',
-      colophonK: 'Künye',
-      colophon: [
-        'Georgia ve Courier New yazı tipleriyle dizildi. Görsel, web yazı tipi ya da dış betik kullanılmadı: kronoloji, internet bağlantısı olmadan doğrudan kendi dosyalarından çalışır.',
-        'Filmler sessiz, stilize canlandırmalardır. Konuşmalar, konuşanın adıyla birlikte altyazıda verilir. ' +
-          'Üçüncü Reich amblemleri hiçbir zaman çizilmez; Holokost ve atom bombaları ölçülü bir dille işlenir.',
-        'İlber Ortaylı (1947–2026) ve Celâl Şengör’ün (d. 1955) görüşleri tırnak içinde alıntılanmaz, özetlenerek aktarılır; her notun kaynağı belirtilir.',
-        'Tartışmalı rakamlar akademik aralıklarla verilmiştir. Alıntılar yalnızca belgelenmiş, doğrulanmış ifadelerle sınırlıdır.'
-      ],
-      top: 'Başa dön',
-      langGroup: 'Language · Dil'
+  var lang = 'en';
+  var root = null;
+  var errors = [];
+  var state = { tag: '', q: '' };
+  var items = [];            // filterable entries of the current render
+  var itemsReady = false;
+  var filmKey = null;        // film last opened, for returning focus
+  var searchTimer = null;
+  var spyTargets = [];
+  var spyLinks = [];
+  var spyCurrent = -2;
+  var spyQueued = false;
+  var bound = false;
+  var navList = null;
+
+  /* ------------------------------------------------------------------ */
+  /* Small helpers                                                       */
+  /* ------------------------------------------------------------------ */
+
+  var TOS = Object.prototype.toString;
+  function isArr(a) { return TOS.call(a) === '[object Array]'; }
+  function isObj(o) { return !!o && typeof o === 'object' && !isArr(o); }
+  function arr(a) { return isArr(a) ? a : []; }
+  function str(v) {
+    if (typeof v === 'string') { return v; }
+    if (typeof v === 'number' && isFinite(v)) { return String(v); }
+    return '';
+  }
+  function trim(s) { return String(s).replace(/^\s+|\s+$/g, ''); }
+  function toInt(v) {
+    var n = typeof v === 'number' ? v : parseInt(str(v), 10);
+    return isFinite(n) ? Math.floor(n) : NaN;
+  }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function L() { return lang === 'tr' ? 1 : 0; }
+
+  function u(key, vars) {
+    var pair = UI[key];
+    var s = pair ? (pair[L()] || pair[0]) : '';
+    if (vars) {
+      for (var k in vars) {
+        if (Object.prototype.hasOwnProperty.call(vars, k)) { s = s.split('{' + k + '}').join(vars[k]); }
+      }
     }
-  };
+    return s;
+  }
 
-  /* ------------------------------------------------------------------ *
-   * 2. State
-   * ------------------------------------------------------------------ */
+  /* Localised text from {en, tr} (or a plain string). Never throws. */
+  function T(v) {
+    if (typeof v === 'string') { return v; }
+    if (typeof v === 'number') { return isFinite(v) ? String(v) : ''; }
+    if (isObj(v)) {
+      var a = v[lang], b = v.en, c = v.tr;
+      if (typeof a === 'string' && trim(a)) { return a; }
+      if (typeof b === 'string' && trim(b)) { return b; }
+      if (typeof c === 'string' && trim(c)) { return c; }
+    }
+    return '';
+  }
 
-  var state = { lang: 'en' };
-  var S = UI.en;          // strings of the current language (set by render)
-  var app = null;         // the #app element
-  var usedIds = {};       // ids handed out during the current render
-  var spyIds = [];        // section ids followed by the year navigation
-  var currentSpy = null;
-  var lastFilm = null;    // key of the film last opened (focus returns to its button)
-  var ticking = false;
-
-  var raf = window.requestAnimationFrame ||
-    function (fn) { return window.setTimeout(fn, 16); };
-
-  /* ------------------------------------------------------------------ *
-   * 3. Small helpers
-   * ------------------------------------------------------------------ */
-
-  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' };
-
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ESC[c]; });
   }
 
-  /* Escaped text in which *Title* becomes <em>Title</em> (bibliographic italics). */
-  function rich(s) {
-    return esc(s).replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
-  }
+  /* *Title* → <em>Title</em>, applied after escaping (asterisks survive escaping). */
+  var EMPH = /\*(?=\S)([^*\n]*?\S)\*/g;
+  function richS(s) { return esc(s).replace(EMPH, '<em>$1</em>'); }
+  function rich(v) { return richS(T(v)); }
 
-  function isArr(x) { return Object.prototype.toString.call(x) === '[object Array]'; }
-  function arr(x) { return isArr(x) ? x : []; }
-  function isObj(x) { return x !== null && typeof x === 'object' && !isArr(x); }
-
-  /* Pick the current language from an {en, tr} pair; fall back to the other
-   * language, and accept plain strings. */
-  function tx(o) {
-    if (o == null) return '';
-    if (typeof o !== 'object') return String(o);
-    var v = o[state.lang];
-    if (v != null && String(v) !== '') return String(v);
-    var alt = o[state.lang === 'tr' ? 'en' : 'tr'];
-    return alt == null ? '' : String(alt);
-  }
-
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
-
-  /* EN 127,000 · TR 127.000 */
-  function fmtNum(n) {
-    var s = String(Math.round(+n || 0));
-    return s.replace(/\B(?=(\d{3})+(?!\d))/g, state.lang === 'tr' ? '.' : ',');
-  }
-
-  function fmtDur(sec) {
-    sec = Math.round(sec);
-    return Math.floor(sec / 60) + ':' + pad2(sec % 60);
-  }
-
-  function roman(n) {
-    var map = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'],
-      [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
-    var out = '';
-    for (var i = 0; i < map.length; i++) {
-      while (n >= map[i][0]) { out += map[i][1]; n -= map[i][0]; }
+  function paras(v, cls) {
+    var s = T(v);
+    if (!s) { return ''; }
+    var parts = s.split(/\n\s*\n/), out = '';
+    for (var i = 0; i < parts.length; i++) {
+      var p = trim(parts[i]);
+      if (p) { out += '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + richS(p).replace(/\n/g, '<br>') + '</p>'; }
     }
     return out;
   }
 
-  function slug(s) {
-    return String(s == null ? '' : s).replace(/[^A-Za-z0-9_-]/g, '');
+  function num(n) {
+    var s = String(Math.round(n));
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'tr' ? '.' : ',');
+  }
+  function count(noun, n) {
+    var w = NOUN[noun];
+    if (!w) { return num(n); }
+    return num(n) + ' ' + (lang === 'tr' ? w[1] : w[0][n === 1 ? 0 : 1]);
+  }
+  function tagLabel(t) { var r = TAGMAP[t]; return r ? r[1 + L()] : t; }
+  function monthName(m) { return MONTHS[lang][m - 1] || ''; }
+
+  function safe(fn, a, b, c) {
+    try { return fn(a, b, c) || ''; } catch (e) { errors.push(e); return ''; }
   }
 
-  /* A document-unique id (duplicate data never produces duplicate ids). */
-  function uid(base) {
-    var id = base;
-    var n = 2;
-    while (usedIds[id]) { id = base + '-' + n; n += 1; }
-    usedIds[id] = true;
-    return id;
+  function raf(fn) {
+    return (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(fn);
   }
 
-  function closest(el, sel) {
-    if (el && el.nodeType !== 1) el = el.parentNode;
-    if (!el || el.nodeType !== 1) return null;
-    if (el.closest) return el.closest(sel);
-    var matches = el.matches || el.msMatchesSelector || el.webkitMatchesSelector;
-    while (el && el.nodeType === 1) {
-      if (matches.call(el, sel)) return el;
+  /* Accent- and case-insensitive folding that keeps a 1:1 character mapping,
+     so search matches can be highlighted in the original text. */
+  var foldMemo = {};
+  function foldChar(c) {
+    var f = foldMemo[c];
+    if (f === undefined) {
+      f = c;
+      try { if (f.normalize) { f = f.normalize('NFD'); } } catch (e) { f = c; }
+      f = f.replace(/[̀-ͯ]/g, '').toLowerCase();
+      if (f === 'ı') { f = 'i'; }
+      else if (f === '’' || f === '‘' || f === 'ʼ') { f = '\''; }
+      else if (f === '“' || f === '”') { f = '"'; }
+      else if (f === '–' || f === '—') { f = '-'; }
+      if (f.length !== 1) { f = f.charAt(0) || ' '; }
+      foldMemo[c] = f;
+    }
+    return f;
+  }
+  function fold(s) { return String(s).replace(/[^\x00-\x7f]/g, foldChar).toLowerCase(); }
+
+  function hasAttrUp(el, attr, stop) {
+    while (el && el !== stop && el.nodeType === 1) {
+      if (el.hasAttribute(attr)) { return el; }
       el = el.parentNode;
     }
     return null;
   }
 
-  function hasClass(el, c) {
-    return (' ' + (el.className || '') + ' ').indexOf(' ' + c + ' ') > -1;
-  }
+  /* ------------------------------------------------------------------ */
+  /* Data snapshot: normalise window.WW2 defensively                     */
+  /* ------------------------------------------------------------------ */
 
-  function focusNoScroll(el) {
-    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
-  }
-
-  function readStored() {
-    try {
-      var v = window.localStorage.getItem(STORE_KEY);
-      return v === 'en' || v === 'tr' ? v : null;
-    } catch (e) { return null; }
-  }
-
-  function store(v) {
-    try { window.localStorage.setItem(STORE_KEY, v); } catch (e) { /* private mode */ }
-  }
-
-  function browserLang() {
-    var n = window.navigator || {};
-    var l = String(n.language || n.userLanguage || '').toLowerCase();
-    return l.indexOf('tr') === 0 ? 'tr' : 'en';
-  }
-
-  /* An entry's date label: prelude/aftermath carry d (EN) and dTr (TR). */
-  function dateOf(e) {
-    if (isObj(e.d)) return tx(e.d);
-    if (state.lang === 'tr' && e.dTr != null && String(e.dTr) !== '') return String(e.dTr);
-    return e.d == null ? '' : String(e.d);
-  }
-
-  /* 'b. 1955' reads 'd. 1955' (doğumu) in Turkish. */
-  function lifeText(life) {
-    var s = tx(life);
-    if (state.lang === 'tr') s = s.replace(/^b\.\s*/, 'd. ');
-    return s;
-  }
-
-  function initials(name) {
-    var parts = String(name || '').replace(/^\s+|\s+$/g, '').split(/\s+/);
-    if (!parts[0]) return '';
-    var a = parts[0].charAt(0);
-    var b = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
-    return a + b;
-  }
-
-  function filmSeconds(film) {
-    var shots = film && arr(film.shots);
-    var total = 0;
-    for (var i = 0; shots && i < shots.length; i++) {
-      var d = shots[i] ? +shots[i].d : 0;
-      if (d > 0 && d < 600) total += d;
-    }
-    return total;
-  }
-
-  function playerReady() {
-    return !!(window.CINEMA && typeof window.CINEMA.play === 'function');
-  }
-
-  /* Render one section; a malformed data file must never blank the page. */
-  function safe(label, fn) {
-    try {
-      return fn() || '';
-    } catch (err) {
-      if (window.console && window.console.error) {
-        window.console.error('[chronicle] could not render ' + label, err);
-      }
-      return '';
-    }
-  }
-
-  /* ------------------------------------------------------------------ *
-   * 4. Data collection (defensive; load order never matters)
-   * ------------------------------------------------------------------ */
-
-  function notesFor(all, key) {
-    if (!isObj(all)) return [];
-    var v = all[key];
-    var list = isArr(v) ? v : (isObj(v) ? [v] : []);
-    var out = [];
-    for (var i = 0; i < list.length; i++) {
-      if (isObj(list[i]) && list[i].x) out.push(list[i]);
+  function normTags(t) {
+    if (typeof t === 'string') { t = t.split(/[\s,]+/); }
+    var out = [], a = arr(t);
+    for (var i = 0; i < a.length; i++) {
+      var k = str(a[i]).toLowerCase();
+      if (TAGMAP[k] && out.indexOf(k) < 0) { out.push(k); }
     }
     return out;
   }
 
-  function collect() {
+  function normEvents(list) {
+    var out = [], a = arr(list);
+    for (var i = 0; i < a.length; i++) {
+      var e = a[i];
+      if (!isObj(e) || !(T(e.h) || T(e.x))) { continue; }
+      out.push({ d: trim(str(e.d)), dTr: trim(str(e.dTr)), h: e.h, x: e.x, tags: normTags(e.tags) });
+    }
+    return out;
+  }
+
+  function normNotes(raw) {
+    var out = {};
+    if (!isObj(raw)) { return out; }
+    for (var k in raw) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) { continue; }
+      var m = /^\s*(\d{4})\s*-\s*(\d{1,2})\s*$/.exec(k);
+      if (!m) { continue; }
+      var key = m[1] + '-' + pad2(parseInt(m[2], 10));
+      var list = raw[k];
+      if (isObj(list)) { list = [list]; }
+      list = arr(list);
+      for (var i = 0; i < list.length; i++) {
+        var n = list[i];
+        if (!isObj(n) || !T(n.x)) { continue; }
+        (out[key] = out[key] || []).push(n);
+      }
+    }
+    return out;
+  }
+
+  function snapshot() {
     var W = isObj(window.WW2) ? window.WW2 : {};
     var D = {
-      years: [],
-      prelude: [],
-      aftermath: [],
-      voices: null,
-      people: [],
-      personIds: {},
-      stats: [],
-      sources: [],
-      notes: isObj(W.notes) ? W.notes : {},
+      years: [], prelude: normEvents(W.prelude), aftermath: normEvents(W.aftermath),
+      notes: normNotes(W.notes), voices: null, voiceBy: {}, stats: [], sources: [],
+      method: T(W.method) ? W.method : null, glossary: [], people: [],
       films: isObj(window.WW2FILMS) ? window.WW2FILMS : null,
-      player: playerReady(),
-      monthCount: 0,
-      eventCount: 0
+      monthCount: 0, eventCount: 0, filmCount: 0, noteCount: 0
     };
-    var i, j;
 
-    var srcYears = arr(W.years);
-    for (i = 0; i < srcYears.length; i++) {
-      var yr = srcYears[i];
-      if (!isObj(yr)) continue;
-      var y = parseInt(yr.y, 10);
-      if (!isFinite(y)) continue;
-      var months = [];
-      var srcMonths = arr(yr.months);
-      for (j = 0; j < srcMonths.length; j++) {
-        var mo = srcMonths[j];
-        if (!isObj(mo)) continue;
-        var m = parseInt(mo.m, 10);
-        if (!(m >= 1 && m <= 12)) continue;
-        months.push({ m: m, src: mo, order: j, events: arr(mo.events) });
+    var byYear = {}, ys = arr(W.years), i, j;
+    for (i = 0; i < ys.length; i++) {
+      var yr = ys[i];
+      if (!isObj(yr)) { continue; }
+      var y = toInt(yr.y);
+      if (!(y >= 1900 && y <= 2100)) { continue; }
+      var entry = byYear[y];
+      if (!entry) {
+        entry = byYear[y] = { y: y, title: yr.title, intro: yr.intro, months: [], seen: {} };
+        D.years.push(entry);
       }
-      months.sort(function (a, b) { return (a.m - b.m) || (a.order - b.order); });
-      D.years.push({ y: y, src: yr, months: months, order: i });
+      if (!T(entry.title) && T(yr.title)) { entry.title = yr.title; }
+      if (!T(entry.intro) && T(yr.intro)) { entry.intro = yr.intro; }
+      var ms = arr(yr.months);
+      for (j = 0; j < ms.length; j++) {
+        var mo = ms[j];
+        if (!isObj(mo)) { continue; }
+        var m = toInt(mo.m);
+        if (!(m >= 1 && m <= 12) || entry.seen[m]) { continue; }
+        entry.seen[m] = true;
+        entry.months.push({ m: m, y: y, key: y + '-' + pad2(m), title: mo.title, intro: mo.intro, why: mo.why, events: normEvents(mo.events) });
+      }
     }
-    D.years.sort(function (a, b) { return (a.y - b.y) || (a.order - b.order); });
-
+    D.years.sort(function (a, b) { return a.y - b.y; });
     for (i = 0; i < D.years.length; i++) {
-      var Y = D.years[i];
-      Y.id = uid('y' + Y.y);
-      Y.eventCount = 0;
-      for (j = 0; j < Y.months.length; j++) {
-        D.monthCount += 1;
-        Y.months[j].no = D.monthCount;
-        Y.eventCount += Y.months[j].events.length;
+      D.years[i].months.sort(function (a, b) { return a.m - b.m; });
+      for (j = 0; j < D.years[i].months.length; j++) {
+        var mm = D.years[i].months[j];
+        D.monthCount++;
+        D.eventCount += mm.events.length;
+        mm.film = filmFor(D.films, mm.y, mm.m);
+        if (mm.film) { D.filmCount++; mm.reel = D.filmCount; }
+        mm.notes = D.notes[mm.key] || [];
+        D.noteCount += mm.notes.length;
       }
-      D.eventCount += Y.eventCount;
     }
-
-    D.prelude = filterObjs(W.prelude);
-    D.aftermath = filterObjs(W.aftermath);
-    D.stats = filterObjs(W.stats);
-    D.sources = filterObjs(W.sources);
 
     if (isObj(W.voices)) {
-      D.voices = W.voices;
-      D.people = filterObjs(W.voices.people);
-      for (i = 0; i < D.people.length; i++) {
-        var pid = slug(D.people[i].id) || 'person';
-        D.people[i] = { src: D.people[i], id: uid('v-' + pid), key: pid };
-        if (!D.personIds[pid]) D.personIds[pid] = D.people[i].id;
+      var ppl = [], vp = arr(W.voices.people);
+      for (i = 0; i < vp.length; i++) {
+        var p = vp[i];
+        if (!isObj(p) || !(str(p.name) || T(p.name))) { continue; }
+        ppl.push(p);
+        var id = str(p.id).toLowerCase(), nm = fold(T(p.name));
+        if (id === 'ortayli' || nm.indexOf('ortayli') > -1) { D.voiceBy.o = p; }
+        if (id === 'sengor' || nm.indexOf('sengor') > -1) { D.voiceBy.s = p; }
       }
-      if (!D.people.length && !D.voices.disclaimer) D.voices = null;
+      if (ppl.length || T(W.voices.disclaimer)) { D.voices = { disclaimer: W.voices.disclaimer, people: ppl }; }
     }
+
+    var st = arr(W.stats);
+    for (i = 0; i < st.length; i++) { if (isObj(st[i]) && (T(st[i].k) || T(st[i].v))) { D.stats.push(st[i]); } }
+    var so = arr(W.sources);
+    for (i = 0; i < so.length; i++) { if (isObj(so[i]) && (T(so[i].g) || arr(so[i].items).length)) { D.sources.push(so[i]); } }
+    var gl = arr(W.glossary);
+    for (i = 0; i < gl.length; i++) { if (isObj(gl[i]) && T(gl[i].k)) { D.glossary.push(gl[i]); } }
+    var pe = arr(W.people);
+    for (i = 0; i < pe.length; i++) { if (isObj(pe[i]) && T(pe[i].n)) { D.people.push(pe[i]); } }
     return D;
   }
 
-  function filterObjs(x) {
-    var list = arr(x);
-    var out = [];
-    for (var i = 0; i < list.length; i++) if (isObj(list[i])) out.push(list[i]);
-    return out;
+  function filmFor(F, y, m) {
+    if (!F) { return null; }
+    var k1 = y + '-' + pad2(m), k2 = y + '-' + m;
+    try {
+      if (F[k1]) { return { key: k1, film: F[k1] }; }
+      if (k2 !== k1 && F[k2]) { return { key: k2, film: F[k2] }; }
+    } catch (e) { errors.push(e); }
+    return null;
   }
 
-  /* ------------------------------------------------------------------ *
-   * 5. Renderers
-   * ------------------------------------------------------------------ */
+  function filmSeconds(film) {
+    var shots = isObj(film) ? arr(film.shots) : [], s = 0;
+    for (var i = 0; i < shots.length; i++) {
+      var d = shots[i] && typeof shots[i].d === 'number' ? shots[i].d : parseFloat(shots[i] && shots[i].d);
+      if (isFinite(d) && d > 0) { s += d; }
+    }
+    return s > 0 ? s + FIN_SECONDS : 0;
+  }
+
+  function fmtDuration(sec) {
+    var t = Math.round(sec), m = Math.floor(t / 60), s = t % 60;
+    if (!m) { return s + ' ' + u('secs'); }
+    return m + ' ' + u('mins') + ' ' + s + ' ' + u('secs');
+  }
+
+  function yearsOf(list, first) {
+    var ys = [];
+    for (var i = 0; i < list.length; i++) {
+      var m = /(1[89]\d\d|20\d\d)/.exec(list[i].d || list[i].dTr || '');
+      if (m) { ys.push(parseInt(m[1], 10)); }
+    }
+    if (!ys.length) { return first || ''; }
+    var lo = Math.min.apply(Math, ys), hi = Math.max.apply(Math, ys);
+    return lo === hi ? String(lo) : lo + '–' + hi;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Renderers                                                           */
+  /* ------------------------------------------------------------------ */
 
   function langToggle(where) {
-    var h = ['<div class="lang" role="group" aria-label="', esc(S.langGroup), '">'];
-    for (var i = 0; i < LANGS.length; i++) {
-      var code = LANGS[i];
-      var on = code === state.lang;
-      if (i > 0) h.push('<span class="lang-sep" aria-hidden="true">|</span>');
-      h.push('<button type="button" class="lang-btn" data-lang="', code, '" data-where="', where,
-        '" lang="', code, '" title="', LANG_NAMES[code], '" aria-pressed="', on ? 'true' : 'false', '">',
-        code.toUpperCase(), '</button>');
+    return '<div class="lang-toggle lang-' + where + '" role="group" aria-label="' + esc(u('langGroup')) + '">' +
+      '<button type="button" class="lang-btn" data-lang="en" lang="en" title="English" aria-pressed="' + (lang === 'en') + '">EN</button>' +
+      '<span class="lang-sep" aria-hidden="true"></span>' +
+      '<button type="button" class="lang-btn" data-lang="tr" lang="tr" title="Türkçe" aria-pressed="' + (lang === 'tr') + '">TR</button>' +
+      '</div>';
+  }
+
+  function ornament() {
+    return '<div class="orn" aria-hidden="true"><i></i></div>';
+  }
+
+  function secHead(kicker, title, sub, id) {
+    return '<header class="sec-head">' +
+      (kicker ? '<p class="kicker">' + esc(kicker) + '</p>' : '') +
+      '<h2 class="sec-title" id="' + id + '-h">' + esc(title) + '</h2>' +
+      (sub ? '<p class="sec-sub">' + esc(sub) + '</p>' : '') +
+      ornament() + '</header>';
+  }
+
+  function tagLine(tags) {
+    if (!tags.length) { return ''; }
+    var h = '<p class="tags">';
+    for (var i = 0; i < tags.length; i++) {
+      h += '<span class="tag tag-' + tags[i] + '">' + esc(tagLabel(tags[i])) + '</span>';
     }
-    h.push('</div>');
-    return h.join('');
+    return h + '</p>';
   }
 
-  function ear(side, e) {
-    return '<p class="ear ear-' + side + '"><span class="ear-k">' + esc(e.k) + '</span>' +
-      '<span class="ear-d">' + esc(e.d) + '</span>' +
-      '<span class="ear-c">' + esc(e.c) + '</span></p>';
-  }
-
-  function renderMasthead(D) {
-    var tally = D.monthCount ? S.tally(D.monthCount, D.years.length, D.eventCount) : '';
-    return [
-      '<header class="masthead" id="top">',
-      '<div class="rule-dbl" aria-hidden="true"></div>',
-      '<div class="mast-strip">',
-      '<span class="mast-edition">', esc(S.edition), '</span>',
-      '<span class="mast-tally">', esc(tally), '</span>',
-      langToggle('mast'),
-      '</div>',
-      '<div class="nameplate">',
-      '<h1 class="site-title">', esc(S.title), '</h1>',
-      '<div class="mast-sub">',
-      ear('l', S.earL),
-      '<p class="site-sub">', esc(S.subtitle), '</p>',
-      ear('r', S.earR),
-      '</div>',
-      '</div>',
-      '<div class="rule-dbl" aria-hidden="true"></div>',
-      '<p class="lede">', esc(S.lede), '</p>',
-      '</header>'
-    ].join('');
+  function masthead(D) {
+    var line = [];
+    if (D.monthCount) { line.push(count('months', D.monthCount)); }
+    if (D.eventCount) { line.push(count('events', D.eventCount)); }
+    if (D.filmCount) { line.push(count('films', D.filmCount)); }
+    var deck = u('deck');
+    if (D.noteCount) { deck += ' ' + u('deckNotes'); }
+    if (D.filmCount) { deck += ' ' + u(D.filmCount >= D.monthCount ? 'deckFilms' : 'deckSome'); }
+    return '<header class="masthead" id="top" data-anchor>' +
+      '<div class="mast-ears">' +
+        '<p class="mast-ear">' + u('earL') + '</p>' +
+        '<p class="mast-ear mast-ear-r">' + esc(u('earR')) + '</p>' +
+        langToggle('mast') +
+      '</div>' +
+      '<div class="mast-plate">' +
+        '<p class="mast-kicker">' + esc(u('kicker')) + '</p>' +
+        '<h1 class="mast-title">' + (lang === 'tr' ?
+          '<span class="mast-sub mast-sub-pre">' + esc(u('sub')) + '</span> <span class="mast-main">' + esc(u('title')) + '</span>' :
+          '<span class="mast-main">' + esc(u('title')) + '</span><span class="vh">, </span><span class="mast-sub">' + esc(u('sub')) + '</span>') +
+        '</h1>' +
+      '</div>' +
+      (line.length ? '<p class="mast-dateline"><span>' + line.join('</span><i aria-hidden="true">·</i><span>') + '</span></p>' : '') +
+      '<p class="mast-deck">' + esc(deck) + '</p>' +
+      '</header>';
   }
 
   function navItems(D) {
-    var items = [];
-    var i;
-    if (D.prelude.length) items.push({ id: 'prelude', label: S.nav.prelude, cls: 'nav-pre' });
-    for (i = 0; i < D.years.length; i++) {
-      items.push({ id: D.years[i].id, label: String(D.years[i].y), cls: 'nav-y' + (i === 0 ? ' nav-group' : '') });
+    var it = [], i;
+    if (D.prelude.length) { it.push(['prologue', '1919–39']); }
+    for (i = 0; i < D.years.length; i++) { it.push(['y' + D.years[i].y, String(D.years[i].y)]); }
+    if (D.aftermath.length) { it.push(['aftermath', u('navAfter')]); }
+    if (D.voices) { it.push(['voices', u('navVoices')]); }
+    if (D.stats.length) { it.push(['cost', u('navCost')]); }
+    if (D.glossary.length) { it.push(['glossary', u('navGloss')]); }
+    if (D.people.length) { it.push(['people', u('navPeople')]); }
+    if (D.sources.length || D.method) { it.push(['sources', u('navSources')]); }
+    return it;
+  }
+
+  function nav(D) {
+    var it = navItems(D), list = '';
+    for (var i = 0; i < it.length; i++) {
+      list += '<li><a href="#' + it[i][0] + '" data-spy="' + it[i][0] + '"' +
+        (/^y\d/.test(it[i][0]) || it[i][0] === 'prologue' ? ' class="nav-year"' : '') + '>' + esc(it[i][1]) + '</a></li>';
     }
-    var first = true;
-    function back(id, label) {
-      items.push({ id: id, label: label, cls: 'nav-back' + (first ? ' nav-group' : '') });
-      first = false;
-    }
-    if (D.aftermath.length) back('aftermath', S.nav.aftermath);
-    if (D.voices) back('voices', S.nav.voices);
-    if (D.stats.length) back('cost', S.nav.cost);
-    if (D.sources.length) back('sources', S.nav.sources);
-    return items;
+    return '<nav class="nav" id="nav" aria-label="' + esc(u('navLabel')) + '">' +
+      '<div class="nav-inner">' +
+        '<a class="nav-brand" href="#top" title="' + esc(u('navTop')) + '">' + esc(u('title')) + '</a>' +
+        '<ul class="nav-list">' + list + '</ul>' +
+        (hasItems(D) ? '<a class="nav-find" href="#finder" data-action="find">' + esc(u('navSearch')) + '</a>' : '') +
+        langToggle('nav') +
+      '</div>' +
+      '<div class="nav-status" id="nav-status" hidden></div>' +
+      '</nav>';
   }
 
-  function renderNav(D) {
-    var items = navItems(D);
-    var h = ['<nav class="yearnav" aria-label="', esc(S.navLabel), '"><div class="yearnav-inner">',
-      '<ol class="yearnav-list">'];
-    for (var i = 0; i < items.length; i++) {
-      h.push('<li class="', items[i].cls, '"><a href="#', items[i].id, '">', esc(items[i].label), '</a></li>');
-    }
-    h.push('</ol>', langToggle('nav'), '</div></nav>');
-    return h.join('');
+  function hasItems(D) { return !!(D.eventCount || D.prelude.length || D.aftermath.length); }
+
+  function tocRow(num, title, right, href, cls) {
+    return '<li class="toc-row' + (cls ? ' ' + cls : '') + '">' +
+      '<a href="#' + href + '">' +
+        '<span class="toc-num">' + esc(num) + '</span>' +
+        '<span class="toc-t">' + title + '</span>' +
+        '<span class="toc-lead" aria-hidden="true"></span>' +
+        '<span class="toc-r">' + esc(right) + '</span>' +
+      '</a>';
   }
 
-  function tocRow(href, k, titleHtml, right) {
-    return '<li><a href="#' + href + '"><span class="toc-k">' + esc(k) + '</span>' +
-      '<span class="toc-t">' + titleHtml + '</span>' +
-      '<span class="toc-lead" aria-hidden="true"></span>' +
-      '<span class="toc-r">' + esc(right || '') + '</span></a></li>';
-  }
-
-  function monthRange(Y) {
-    if (!Y.months.length) return '';
-    var a = MONTHS_SHORT[state.lang][Y.months[0].m - 1];
-    var b = MONTHS_SHORT[state.lang][Y.months[Y.months.length - 1].m - 1];
-    return a === b ? a : a + '–' + b;
-  }
-
-  function renderContents(D) {
-    var rows = [];
-    var i;
+  function contents(D) {
+    var rows = '', i;
     if (D.prelude.length) {
-      rows.push(tocRow('prelude', S.prologue, '<i>' + esc(S.preludeTitle) + '</i>', S.preludeRange));
+      rows += tocRow('', '<em>' + esc(u('prologue')) + '</em> · ' + esc(u('prologueT')), yearsOf(D.prelude, '1919–1939'), 'prologue', 'toc-part') + '</li>';
     }
     for (i = 0; i < D.years.length; i++) {
-      var Y = D.years[i];
-      var t = tx(Y.src.title);
-      rows.push(tocRow(Y.id, S.volShort + ' ' + roman(i + 1),
-        '<span class="toc-y">' + Y.y + '</span>' + (t ? ' <i>' + esc(t) + '</i>' : ''), monthRange(Y)));
+      var yr = D.years[i], ms = yr.months, t = T(yr.title);
+      var right = ms.length ? MONTHS_ABBR[lang][ms[0].m - 1] + (ms.length > 1 ? '–' + MONTHS_ABBR[lang][ms[ms.length - 1].m - 1] : '') : '';
+      var sub = '';
+      if (ms.length) {
+        sub = '<p class="toc-months">';
+        for (var j = 0; j < ms.length; j++) {
+          sub += (j ? '<i aria-hidden="true"> · </i>' : '') + '<a href="#m-' + ms[j].key + '">' + esc(monthName(ms[j].m)) + '</a>';
+        }
+        sub += '</p>';
+      }
+      rows += tocRow(volNo(yr, i), '<b class="toc-year">' + yr.y + '</b>' + (t ? ' · ' + richS(t) : ''), right, 'y' + yr.y, 'toc-vol') + sub + '</li>';
     }
     if (D.aftermath.length) {
-      rows.push(tocRow('aftermath', S.epilogue, '<i>' + esc(S.afterTitle) + '</i>', S.afterRange));
+      rows += tocRow('', '<em>' + esc(u('epilogue')) + '</em> · ' + esc(u('aftermathT')), yearsOf(D.aftermath, '1945–1957'), 'aftermath', 'toc-part') + '</li>';
     }
-    var back = [];
-    if (D.voices) {
-      var names = [];
-      for (i = 0; i < D.people.length; i++) {
-        var nm = String(D.people[i].src.name || '').split(/\s+/);
-        if (nm.length && nm[nm.length - 1]) names.push(nm[nm.length - 1]);
-      }
-      back.push(tocRow('voices', S.voicesK, '<i>' + esc(S.voicesTitle) + '</i>', names.join(' · ')));
-    }
-    if (D.stats.length) {
-      back.push(tocRow('cost', S.costK, '<i>' + esc(S.costTitle) + '</i>', S.costRange));
-    }
-    if (D.sources.length) {
+    var back = '';
+    if (D.voices) { back += tocRow('', esc(u('voicesKick')), 'Ortaylı · Şengör', 'voices') + '</li>'; }
+    if (D.stats.length) { back += tocRow('', esc(u('costTitle')), count('entries', D.stats.length), 'cost') + '</li>'; }
+    if (D.glossary.length) { back += tocRow('', esc(u('glossTitle')), count('terms', D.glossary.length), 'glossary') + '</li>'; }
+    if (D.people.length) { back += tocRow('', esc(u('peopleTitle')), count('people', D.people.length), 'people') + '</li>'; }
+    if (D.sources.length || D.method) {
       var works = 0;
-      for (i = 0; i < D.sources.length; i++) works += arr(D.sources[i].items).length;
-      back.push(tocRow('sources', S.sourcesK, '<i>' + esc(S.sourcesTitle) + '</i>', works ? S.works(works) : ''));
+      for (i = 0; i < D.sources.length; i++) { works += arr(D.sources[i].items).length; }
+      back += tocRow('', esc(u('srcKick')), works ? count('works', works) : '', 'sources') + '</li>';
     }
-    if (!rows.length && !back.length) return '';
-    var h = ['<section class="contents" aria-labelledby="contents-h">',
-      '<h2 class="kicker contents-h" id="contents-h"><span>', esc(S.contents), '</span></h2>'];
-    if (rows.length) h.push('<ol class="toc">', rows.join(''), '</ol>');
-    if (back.length) h.push('<ol class="toc toc-back">', back.join(''), '</ol>');
-    h.push('</section>');
-    return h.join('');
-  }
-
-  function chapterHead(kicker, title, hid, dek, intro) {
-    var h = ['<header class="chapter-head">'];
-    if (kicker) h.push('<p class="kicker"><span>', esc(kicker), '</span></p>');
-    h.push('<h2 class="chapter-title" id="', hid, '">', esc(title), '</h2>');
-    if (dek) h.push('<p class="chapter-dek">', esc(dek), '</p>');
-    h.push('<div class="orn" aria-hidden="true"><i></i></div>');
-    if (intro) h.push('<p class="chapter-intro">', esc(intro), '</p>');
-    h.push('</header>');
-    return h.join('');
-  }
-
-  function renderTags(tags) {
-    var list = isArr(tags) ? tags : (typeof tags === 'string' && tags ? [tags] : []);
-    var h = [];
-    for (var i = 0; i < list.length; i++) {
-      if (list[i] == null || list[i] === '') continue;
-      var k = String(list[i]);
-      var label = TAGS[k] ? TAGS[k][state.lang] : k;
-      h.push('<li class="tag tag-', slug(k), '">', esc(label), '</li>');
-    }
-    if (!h.length) return '';
-    return '<ul class="tags" aria-label="' + esc(S.tagsLabel) + '">' + h.join('') + '</ul>';
-  }
-
-  function renderTimeline(list, prefix) {
-    var h = ['<ol class="timeline">'];
-    for (var i = 0; i < list.length; i++) {
-      var e = list[i];
-      var id = uid(prefix + '-' + (i + 1));
-      var head = tx(e.h);
-      var body = tx(e.x);
-      h.push('<li class="tl-item" id="', id, '" data-anchor>',
-        '<div class="tl-date">', esc(dateOf(e)), '</div>',
-        '<div class="tl-body">');
-      if (head) h.push('<h3 class="tl-h">', esc(head), '</h3>');
-      if (body) h.push('<p class="tl-x">', esc(body), '</p>');
-      h.push(renderTags(e.tags), '</div></li>');
-    }
-    h.push('</ol>');
-    return h.join('');
-  }
-
-  function renderPrelude(D) {
-    return '<section class="chapter prelude" id="prelude" data-anchor aria-labelledby="prelude-h">' +
-      chapterHead(S.prologue, S.preludeTitle, 'prelude-h', S.preludeDek, S.preludeIntro) +
-      renderTimeline(D.prelude, 'p') +
+    if (!rows && !back) { return ''; }
+    return '<section class="contents" id="contents" data-anchor aria-labelledby="contents-h">' +
+      '<h2 class="contents-h" id="contents-h">' + esc(u('contents')) + '</h2>' + ornament() +
+      (rows ? '<ol class="toc">' + rows + '</ol>' : '') +
+      (back ? '<ol class="toc toc-back">' + back + '</ol>' : '') +
       '</section>';
   }
 
-  function renderAftermath(D) {
-    return '<section class="chapter aftermath" id="aftermath" data-anchor aria-labelledby="aftermath-h">' +
-      chapterHead(S.epilogue, S.afterTitle, 'aftermath-h', S.afterDek, S.afterIntro) +
-      renderTimeline(D.aftermath, 'a') +
-      '</section>';
+  function volNo(yr, i) {
+    var n = yr.y >= 1939 && yr.y <= 1950 ? yr.y - 1939 : i;
+    return ROMAN[n] || String(n + 1);
   }
 
-  function renderEvent(ev, id) {
-    var d = isObj(ev.d) ? tx(ev.d) : (ev.d == null ? '' : String(ev.d));
-    var head = tx(ev.h);
-    var body = tx(ev.x);
-    var h = ['<li class="event" id="', id, '" data-anchor>',
-      '<div class="ev-d">', d ? esc(d) : '&middot;', '</div>',
-      '<div class="ev-main">'];
-    if (head) h.push('<h4 class="ev-h">', esc(head), '</h4>');
-    if (body) h.push('<p class="ev-x">', esc(body), '</p>');
-    h.push(renderTags(ev.tags), '</div></li>');
-    return h.join('');
+  function finder(D) {
+    if (!hasItems(D)) { return ''; }
+    var counts = {}, total = 0, i, j, k;
+    function add(list) {
+      for (var a = 0; a < list.length; a++) {
+        total++;
+        for (var b = 0; b < list[a].tags.length; b++) { counts[list[a].tags[b]] = (counts[list[a].tags[b]] || 0) + 1; }
+      }
+    }
+    add(D.prelude);
+    for (i = 0; i < D.years.length; i++) { for (j = 0; j < D.years[i].months.length; j++) { add(D.years[i].months[j].events); } }
+    add(D.aftermath);
+    var chips = '<button type="button" class="chip chip-all" data-tag="" aria-pressed="' + (!state.tag) + '">' +
+      esc(u('all')) + '<span class="chip-n">' + num(total) + '</span></button>';
+    for (k = 0; k < TAGS.length; k++) {
+      var t = TAGS[k][0];
+      if (!counts[t]) { continue; }
+      chips += '<button type="button" class="chip tag-' + t + '" data-tag="' + t + '" aria-pressed="' + (state.tag === t) + '">' +
+        '<i class="chip-mark" aria-hidden="true"></i>' + esc(tagLabel(t)) + '<span class="chip-n">' + num(counts[t]) + '</span></button>';
+    }
+    return '<section class="finder" id="finder" data-anchor aria-labelledby="finder-h">' +
+      '<div class="finder-in">' +
+        '<header class="finder-head"><p class="kicker">' + esc(u('findKicker')) + '</p>' +
+        '<h2 class="finder-h" id="finder-h">' + esc(u('findTitle')) + '</h2>' +
+        '<p class="finder-help">' + esc(u('findHelp')) + '</p></header>' +
+        '<div class="finder-q-row"><label class="finder-label" for="finder-q">' + esc(u('findLabel')) + '</label>' +
+        '<input class="finder-q" id="finder-q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="' +
+          esc(u('findPh')) + '" value="' + esc(state.q) + '"></div>' +
+        '<div class="finder-chips" role="group" aria-labelledby="finder-th"><p class="finder-label" id="finder-th">' + esc(u('theatre')) + '</p>' +
+          '<div class="chips">' + chips + '</div></div>' +
+        '<p class="finder-status" id="finder-status" role="status" aria-live="polite">' +
+          esc(u('idle', { e: count('events', total) })) + '</p>' +
+      '</div></section>';
   }
 
-  function renderNotes(list, D) {
-    var h = ['<aside class="month-notes" aria-label="', esc(S.notesLabel), '">'];
+  function timelineSection(D, list, id, kicker, title, sub, prefix) {
+    var h = '<section class="part timeline-part" id="' + id + '" data-anchor aria-labelledby="' + id + '-h">' +
+      secHead(kicker, title, sub, id) + '<ol class="timeline">';
     for (var i = 0; i < list.length; i++) {
-      var n = list[i];
-      var who = PEOPLE[n.who] || null;
-      var name = who ? who.name : (n.name ? String(n.name) : '');
-      var target = who && D.personIds[who.id];
-      var src = tx(n.src);
-      h.push('<div class="note', who ? ' note-' + n.who : '', '">',
-        '<p class="note-x">', esc(tx(n.x)), '</p>',
-        '<p class="note-sign"><span class="note-sig">', esc(S.noteLabel));
-      if (name) {
-        h.push(' — ', target ? '<a href="#' + target + '">' + esc(name) + '</a>' : esc(name));
-      }
-      h.push('</span>');
-      if (who) h.push(' <span class="note-life">(', esc(who.life[state.lang]), ')</span>');
-      h.push('</p>');
-      if (src) {
-        h.push('<p class="note-src"><span class="src-k">', esc(S.source), ':</span> ', rich(src),
-          ' <span class="src-p">· ', esc(S.paraphrased), '</span></p>');
-      }
-      h.push('</div>');
+      var it = list[i], iid = prefix + (i + 1);
+      var d = lang === 'tr' ? (it.dTr || it.d) : it.d;
+      items.push({ id: iid, h: T(it.h), x: T(it.x), tags: it.tags });
+      h += '<li class="tl-item" id="' + iid + '" data-anchor data-tags="' + it.tags.join(' ') + '">' +
+        '<p class="tl-date">' + esc(d) + '</p>' +
+        '<div class="tl-body">' +
+          '<h3 class="tl-head hl-h">' + rich(it.h) + '</h3>' + tagLine(it.tags) +
+          (T(it.x) ? '<p class="tl-text hl-x">' + rich(it.x) + '</p>' : '') +
+        '</div></li>';
     }
-    h.push('</aside>');
-    return h.join('');
+    return h + '</ol></section>';
   }
 
-  function renderMonth(Y, M, D) {
-    var L = state.lang;
-    var y = Y.y;
-    var m = M.m;
-    var mo = M.src;
-    var key = y + '-' + pad2(m);
-    var id = uid('m-' + key);
-    var mname = MONTHS[L][m - 1] + ' ' + y;
-    var title = tx(mo.title);
-    var intro = tx(mo.intro);
-    var h = [];
-
-    h.push('<article class="month" id="', id, '" data-anchor data-key="', key, '" aria-labelledby="', id, '-t">');
-
-    // The datestamp column.
-    h.push('<div class="month-stamp"><div class="stamp" aria-hidden="true">',
-      '<span class="stamp-m">', esc(MONTHS_UPPER[L][m - 1]), '</span> ',
-      '<span class="stamp-y">', y, '</span> ',
-      '<span class="stamp-n">', esc(S.no), '&nbsp;', M.no, '/', D.monthCount, '</span>',
-      '</div></div>');
-
-    // Headline, standfirst, events.
-    h.push('<div class="month-body"><header class="month-head">',
-      '<h3 class="month-title" id="', id, '-t"><span class="vh">', esc(mname), ': </span>',
-      esc(title || mname), '</h3>');
-    if (intro) h.push('<p class="month-intro">', esc(intro), '</p>');
-    h.push('</header>');
-    if (M.events.length) {
-      h.push('<ol class="events">');
-      for (var i = 0; i < M.events.length; i++) {
-        if (isObj(M.events[i])) h.push(renderEvent(M.events[i], uid('e-' + key + '-' + (i + 1))));
-      }
-      h.push('</ol>');
-    }
-    h.push('</div>');
-
-    // Marginalia (Ortaylı / Şengör) inside the card.
-    var notes = notesFor(D.notes, key);
-    if (notes.length) h.push(renderNotes(notes, D));
-
-    // The film strip, only when this month has a film.
-    var film = D.films && D.films[key];
-    if (film) {
-      var secs = D.player ? filmSeconds(film) : 0;
-      h.push('<div class="month-film">',
-        '<button type="button" class="film-btn" data-film="', key, '" data-mname="', esc(mname), '"',
-        ' aria-label="', esc(S.film.replace(/^▶\s*/, '') + ' — ' + mname), '"',
-        D.player ? '' : ' disabled', '>', esc(S.film), '</button>',
-        '<span class="film-note">', esc(D.player ? S.filmNote : S.filmOff),
-        secs ? ' · ≈&nbsp;' + fmtDur(secs) : '', '</span>',
-        '</div>');
-    }
-
-    h.push('</article>');
-    return h.join('');
+  function prologue(D) {
+    if (!D.prelude.length) { return ''; }
+    return timelineSection(D, D.prelude, 'prologue', u('prologue') + ' · ' + yearsOf(D.prelude, '1919–1939'),
+      u('prologueT'), u('prologueS'), 'p-');
   }
 
-  function renderVolume(Y, index, D) {
-    var title = tx(Y.src.title);
-    var intro = tx(Y.src.intro);
-    var h = ['<section class="volume" id="', Y.id, '" data-anchor data-year="', Y.y, '" aria-labelledby="', Y.id, '-h">',
-      '<header class="volume-head">',
-      '<p class="kicker"><span>', esc(S.volume + ' ' + roman(index + 1)), '</span></p>',
-      '<h2 class="volume-title" id="', Y.id, '-h"><span class="volume-year">', Y.y, '</span>'];
-    if (title) h.push(' <span class="volume-name">', esc(title), '</span>');
-    h.push('</h2>');
-    if (Y.months.length) h.push('<p class="volume-meta">', esc(S.volMeta(Y.months.length, Y.eventCount)), '</p>');
-    if (intro) h.push('<p class="volume-intro">', esc(intro), '</p>');
-    if (Y.months.length > 1) {
-      h.push('<ul class="month-index" aria-label="', esc(S.monthsLabel + ' — ' + Y.y), '">');
-      for (var i = 0; i < Y.months.length; i++) {
-        var mm = Y.months[i].m;
-        h.push('<li><a href="#m-', Y.y, '-', pad2(mm), '" title="', esc(MONTHS[state.lang][mm - 1] + ' ' + Y.y), '">',
-          esc(MONTHS_SHORT[state.lang][mm - 1]), '</a></li>');
-      }
-      h.push('</ul>');
-    }
-    h.push('</header><div class="months">');
-    for (var j = 0; j < Y.months.length; j++) {
-      h.push(safe('month ' + Y.y + '-' + pad2(Y.months[j].m), bindMonth(Y, Y.months[j], D)));
-    }
-    h.push('</div></section>');
-    return h.join('');
+  function aftermath(D) {
+    if (!D.aftermath.length) { return ''; }
+    return timelineSection(D, D.aftermath, 'aftermath', u('epilogue') + ' · ' + yearsOf(D.aftermath, '1945–1957'),
+      u('aftermathT'), u('aftermathS'), 'a-');
   }
 
-  function bindMonth(Y, M, D) {
-    return function () { return renderMonth(Y, M, D); };
+  function volume(D, yr, i) {
+    var id = 'y' + yr.y, ms = yr.months, h, j;
+    var links = '';
+    for (j = 0; j < ms.length; j++) {
+      links += '<li><a href="#m-' + ms[j].key + '" title="' + esc(monthName(ms[j].m) + ' ' + yr.y) + '" aria-label="' +
+        esc(monthName(ms[j].m) + ' ' + yr.y) + '">' + esc(MONTHS_ABBR[lang][ms[j].m - 1]) + '</a></li>';
+    }
+    h = '<section class="volume" id="' + id + '" data-anchor aria-labelledby="' + id + '-h">' +
+      '<header class="vol-head" id="' + id + '-head" data-anchor>' +
+        '<div class="vol-rule" aria-hidden="true"></div>' +
+        '<p class="vol-no">' + esc(u('volume')) + ' ' + volNo(yr, i) + '</p>' +
+        '<h2 class="vol-h" id="' + id + '-h"><span class="vol-year">' + yr.y + '</span>' +
+          (T(yr.title) ? '<span class="vol-title">' + rich(yr.title) + '</span>' : '') + '</h2>' +
+        (T(yr.intro) ? '<div class="vol-intro">' + paras(yr.intro) + '</div>' : '') +
+        (links ? '<nav class="vol-months" aria-label="' + esc(u('monthsOf', { y: yr.y })) + '"><ul>' + links + '</ul></nav>' : '') +
+        ornament() +
+      '</header>';
+    for (j = 0; j < ms.length; j++) { h += safe(month, D, ms[j]); }
+    return h + '</section>';
   }
 
-  function renderVoices(D) {
+  function month(D, mo) {
+    var key = mo.key, id = 'm-' + key, i;
+    var title = T(mo.title) ? rich(mo.title) : esc(monthName(mo.m) + ' ' + mo.y);
+    var h = '<article class="month' + (mo.notes.length ? ' has-notes' : '') + '" id="' + id + '" data-key="' + key +
+      '" data-anchor aria-labelledby="' + id + '-h">' +
+      '<p class="stamp" id="' + id + '-d"><span class="stamp-in">' + esc(MONTHS_UP[lang][mo.m - 1] + ' ' + mo.y) + '</span></p>' +
+      '<header class="month-head" id="' + id + '-head" data-anchor>' +
+        '<h3 class="month-title" id="' + id + '-h">' + title + '</h3>' +
+        paras(mo.intro, 'month-intro') +
+      '</header>';
+    if (T(mo.why)) {
+      h += '<aside class="why" id="' + id + '-why" data-anchor aria-labelledby="' + id + '-wh">' +
+        '<h4 class="why-h" id="' + id + '-wh">' + esc(u('why')) + '</h4>' + paras(mo.why, 'why-x') + '</aside>';
+    }
+    if (mo.events.length) {
+      h += '<ol class="events" aria-label="' + esc(u('events')) + '">';
+      for (i = 0; i < mo.events.length; i++) { h += eventItem(mo, mo.events[i], i); }
+      h += '</ol>';
+    }
+    if (mo.notes.length) { h += safe(notes, D, mo); }
+    if (mo.film) { h += safe(filmStrip, mo); }
+    return h + '</article>';
+  }
+
+  function eventItem(mo, e, i) {
+    var id = 'e-' + mo.key + '-' + (i + 1), d = e.d;
+    var day = /^\d{1,2}$/.test(d) && +d >= 1 && +d <= 31 ?
+      '<time datetime="' + mo.y + '-' + pad2(mo.m) + '-' + pad2(+d) + '">' + esc(d) + '</time>' : esc(d);
+    items.push({ id: id, h: T(e.h), x: T(e.x), tags: e.tags });
+    return '<li class="event" id="' + id + '" data-anchor data-tags="' + e.tags.join(' ') + '">' +
+      '<p class="ev-day' + (d.length > 5 ? ' ev-day-long' : (/\D/.test(d) ? ' ev-day-range' : '')) + '">' + day +
+        (d ? '<span class="vh"> ' + esc(monthName(mo.m)) + '</span>' : '') + '</p>' +
+      '<div class="ev-body">' +
+        '<h4 class="ev-head hl-h">' + rich(e.h) + '</h4>' + tagLine(e.tags) +
+        (T(e.x) ? '<p class="ev-text hl-x">' + rich(e.x) + '</p>' : '') +
+      '</div></li>';
+  }
+
+  function notes(D, mo) {
+    var h = '<aside class="notes" aria-label="' + esc(u('notesAria')) + '">';
+    for (var i = 0; i < mo.notes.length; i++) {
+      var n = mo.notes[i], who = str(n.who).toLowerCase().charAt(0) === 's' ? 's' : 'o';
+      var person = D.voiceBy[who];
+      var life = who === 'o' ? '1947–2026' : (T(person && person.life) || u('sengorLife'));
+      var src = T(n.src);
+      h += '<div class="note note-' + who + '">' +
+        '<p class="note-sig"><span class="note-label">' + esc(u('noteLabel')) + '</span> — ' +
+          '<span class="note-who">' + esc(VOICE_DEFAULT[who].name) + '</span> <span class="note-life">(' + esc(life) + ')</span></p>' +
+        paras(n.x, 'note-x') +
+        (src ? '<p class="note-src"><span class="note-src-l">' + esc(u('paraphrase')) + ' · ' + esc(u('source')) + ':</span> ' + richS(src) + '</p>' : '') +
+        '</div>';
+    }
+    return h + '</aside>';
+  }
+
+  function filmStrip(mo) {
+    var mname = monthName(mo.m) + ' ' + mo.y, secs = filmSeconds(mo.film.film);
+    var note = u('reel') + ' ' + mo.reel + (secs ? ' · ' + fmtDuration(secs) : '') + ' · ' + u('filmNote');
+    return '<div class="film-strip">' +
+      '<button type="button" class="film-btn" data-film="' + esc(mo.film.key) + '" data-mname="' + esc(mname) +
+        '" aria-describedby="m-' + mo.key + '-d"><span class="film-play" aria-hidden="true">▶</span> ' + esc(u('watch')) + '</button>' +
+      '<p class="film-note" data-note="' + esc(note) + '" aria-live="polite">' + esc(note) + '</p>' +
+      '</div>';
+  }
+
+  function voices(D) {
     var V = D.voices;
-    var ids = {};
-    for (var k = 0; k < D.people.length; k++) ids[D.people[k].key] = true;
-    var dek = ids.ortayli && ids.sengor ? S.voicesDekPair : S.voicesDek;
-    var h = ['<section class="chapter voices" id="voices" data-anchor aria-labelledby="voices-h">',
-      chapterHead(S.voicesK, S.voicesTitle, 'voices-h', dek, '')];
-    var disclaimer = tx(V.disclaimer);
-    if (disclaimer) {
-      h.push('<div class="disclaimer" role="note"><p class="disclaimer-k">', esc(S.methodK), '</p>',
-        '<p class="disclaimer-x">', esc(disclaimer), '</p></div>');
-    }
-    if (D.people.length) {
-      h.push('<div class="people', D.people.length === 1 ? ' people-one' : '', '">');
-      for (var i = 0; i < D.people.length; i++) h.push(renderPerson(D.people[i]));
-      h.push('</div>');
-    }
-    h.push('</section>');
-    return h.join('');
-  }
-
-  function renderPerson(P) {
-    var p = P.src;
-    var name = String(p.name || '');
-    var bio = tx(p.bio);
-    var views = filterObjs(p.views);
-    var h = ['<article class="person" id="', P.id, '" data-anchor aria-labelledby="', P.id, '-n">',
-      '<header class="person-head">',
-      '<span class="monogram" aria-hidden="true">', esc(initials(name)), '</span>',
-      '<h3 class="person-name" id="', P.id, '-n">', esc(name), '</h3>'];
-    if (p.life) h.push('<p class="person-life">', esc(lifeText(p.life)), '</p>');
-    h.push('</header>');
-    if (bio) h.push('<p class="person-bio">', esc(bio), '</p>');
-    if (views.length) {
-      h.push('<ol class="views">');
-      for (var i = 0; i < views.length; i++) {
-        var v = views[i];
-        var t = tx(v.t);
-        var src = tx(v.src);
-        h.push('<li class="view">');
-        if (t) h.push('<h4 class="view-t">', esc(t), '</h4>');
-        h.push('<p class="view-x">', esc(tx(v.x)), '</p>');
-        if (src) h.push('<p class="view-src"><span class="src-k">', esc(S.source), ':</span> ', rich(src), '</p>');
-        h.push('</li>');
+    if (!V) { return ''; }
+    var disc = T(V.disclaimer) ? paras(V.disclaimer) : '<p>' + esc(u('discFallback')) + '</p>';
+    var h = '<section class="back voices" id="voices" data-anchor aria-labelledby="voices-h">' +
+      secHead(u('voicesKick'), u('voicesTitle'), u('voicesSub'), 'voices') +
+      '<div class="disclaimer" role="note" id="voices-note" data-anchor><p class="disc-h">' + esc(u('discH')) + '</p>' + disc + '</div>';
+    for (var i = 0; i < V.people.length; i++) {
+      var p = V.people[i], vid = 'v-' + (str(p.id).replace(/[^a-z0-9_-]/gi, '') || (i + 1));
+      var views = arr(p.views), lis = '';
+      for (var j = 0; j < views.length; j++) {
+        var w = views[j];
+        if (!isObj(w) || !(T(w.t) || T(w.x))) { continue; }
+        lis += '<li class="view" id="' + vid + '-' + (j + 1) + '" data-anchor>' +
+          (T(w.t) ? '<h4 class="view-t">' + rich(w.t) + '</h4>' : '') + paras(w.x, 'view-x') +
+          (T(w.src) ? '<p class="view-src"><span class="note-src-l">' + esc(u('source')) + ':</span> ' + rich(w.src) + '</p>' : '') +
+          '</li>';
       }
-      h.push('</ol>');
+      h += '<article class="voice" id="' + vid + '" data-anchor>' +
+        '<header class="voice-head">' +
+          '<h3 class="voice-name">' + esc(T(p.name)) + '</h3>' +
+          (T(p.life) ? '<p class="voice-life">' + esc(T(p.life)) + '</p>' : '') +
+          (T(p.bio) ? '<div class="voice-bio">' + paras(p.bio) + '</div>' : '') +
+        '</header>' +
+        (lis ? '<ol class="views">' + lis + '</ol>' : '') +
+        '</article>';
     }
-    h.push('</article>');
-    return h.join('');
+    return h + '</section>';
   }
 
-  function renderCost(D) {
-    var c = S.costCols;
-    var h = ['<section class="chapter cost" id="cost" data-anchor aria-labelledby="cost-h">',
-      chapterHead(S.costK, S.costTitle, 'cost-h', S.costDek, ''),
-      '<div class="ledger-wrap"><table class="ledger">',
-      '<caption>', esc(S.costCaption), '</caption>',
-      '<thead><tr><th scope="col">', esc(c[0]), '</th><th scope="col">', esc(c[1]),
-      '</th><th scope="col">', esc(c[2]), '</th></tr></thead><tbody>'];
+  function cost(D) {
+    if (!D.stats.length) { return ''; }
+    var rows = '';
     for (var i = 0; i < D.stats.length; i++) {
-      var r = D.stats[i];
-      h.push('<tr><th scope="row">', esc(tx(r.k)), '</th>',
-        '<td class="ledger-v">', esc(tx(r.v)), '</td>',
-        '<td class="ledger-n">', esc(tx(r.note)), '</td></tr>');
+      var s = D.stats[i];
+      rows += '<tr id="c-' + (i + 1) + '" data-anchor><th scope="row">' + rich(s.k) + '</th>' +
+        '<td class="ledger-v">' + rich(s.v) + '</td><td class="ledger-n">' + rich(s.note) + '</td></tr>';
     }
-    h.push('</tbody></table></div></section>');
-    return h.join('');
+    return '<section class="back cost" id="cost" data-anchor aria-labelledby="cost-h">' +
+      secHead(u('costKick'), u('costTitle'), u('costSub'), 'cost') +
+      '<div class="ledger-wrap"><table class="ledger">' +
+        '<thead><tr><th scope="col">' + esc(u('colK')) + '</th><th scope="col">' + esc(u('colV')) + '</th><th scope="col">' + esc(u('colN')) + '</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody></table></div>' +
+      '</section>';
   }
 
-  function renderSources(D) {
-    var h = ['<section class="chapter sources" id="sources" data-anchor aria-labelledby="sources-h">',
-      chapterHead(S.sourcesK, S.sourcesTitle, 'sources-h', S.sourcesDek, ''),
-      '<div class="biblio">'];
-    for (var i = 0; i < D.sources.length; i++) {
-      var g = D.sources[i];
-      var items = filterObjs(g.items);
-      var gid = uid('src-' + (i + 1));
-      h.push('<section class="bib-group" id="', gid, '" data-anchor aria-labelledby="', gid, '-h">',
-        '<h3 class="bib-h" id="', gid, '-h">', esc(tx(g.g)), '</h3><ul class="bib-list">');
-      for (var j = 0; j < items.length; j++) {
-        var note = tx(items[j].n);
-        h.push('<li class="bib-item"><span class="bib-t">', rich(tx(items[j].t)), '</span>');
-        if (note) h.push(' <span class="bib-n">', esc(note), '</span>');
-        h.push('</li>');
-      }
-      h.push('</ul></section>');
-    }
-    h.push('</div></section>');
-    return h.join('');
+  function sortKey(s) { return trim(String(s).replace(/^[\s"'“”‘’(«»\[]+/, '')); }
+
+  function compare(a, b) {
+    try { return a.localeCompare(b, lang === 'tr' ? 'tr' : 'en', { sensitivity: 'base' }); } catch (e) { /* fall through */ }
+    try { return a.localeCompare(b); } catch (e2) { return a < b ? -1 : (a > b ? 1 : 0); }
   }
 
-  function renderColophon() {
-    var h = ['<footer class="colophon">',
-      '<div class="rule-dbl" aria-hidden="true"></div>',
-      '<p class="kicker"><span>', esc(S.colophonK), '</span></p>'];
-    for (var i = 0; i < S.colophon.length; i++) h.push('<p>', esc(S.colophon[i]), '</p>');
-    h.push('<p class="colophon-top"><a href="#top">↑ ', esc(S.top), '</a></p></footer>');
-    return h.join('');
-  }
-
-  function renderAll() {
-    var D = collect();
-    var h = [];
-    var i;
-
-    h.push('<a class="skip-link" href="#main">', esc(S.skip), '</a>');
-    h.push(safe('masthead', function () { return renderMasthead(D); }));
-    h.push(safe('navigation', function () { return renderNav(D); }));
-    h.push('<main id="main" class="main" tabindex="-1">');
-    h.push(safe('contents', function () { return renderContents(D); }));
-    if (D.prelude.length) h.push(safe('prelude', function () { return renderPrelude(D); }));
-
-    if (D.years.length) {
-      for (i = 0; i < D.years.length; i++) {
-        h.push(safe('volume ' + D.years[i].y, bindVolume(D.years[i], i, D)));
-      }
+  function initial(s) {
+    var c = s.charAt(0);
+    if (!c) { return '#'; }
+    if (lang === 'tr') {
+      try { c = c.toLocaleUpperCase('tr'); } catch (e) { c = c.toUpperCase(); }
+      if (c === 'Â') { c = 'A'; } else if (c === 'Î') { c = 'İ'; } else if (c === 'Û') { c = 'U'; }
     } else {
-      h.push('<p class="notice" role="status">', esc(S.missing), '</p>');
+      c = fold(c).toUpperCase();
     }
-
-    if (D.aftermath.length) h.push(safe('aftermath', function () { return renderAftermath(D); }));
-    if (D.voices) h.push(safe('voices', function () { return renderVoices(D); }));
-    if (D.stats.length) h.push(safe('the human cost', function () { return renderCost(D); }));
-    if (D.sources.length) h.push(safe('sources', function () { return renderSources(D); }));
-    h.push('</main>');
-    h.push(renderColophon());
-    return h.join('');
+    return /[0-9]/.test(c) ? '#' : c;
   }
 
-  function bindVolume(Y, i, D) {
-    return function () { return renderVolume(Y, i, D); };
+  function glossary(D) {
+    if (!D.glossary.length) { return ''; }
+    var rows = [], i;
+    for (i = 0; i < D.glossary.length; i++) {
+      var k = T(D.glossary[i].k);
+      if (k) { rows.push({ k: k, s: sortKey(k), x: D.glossary[i].x, i: i }); }
+    }
+    rows.sort(function (a, b) { return compare(a.s, b.s) || a.i - b.i; });
+    var h = '', cur = null;
+    for (i = 0; i < rows.length; i++) {
+      var letter = initial(rows[i].s);
+      if (letter !== cur) {
+        if (cur !== null) { h += '</dl></div>'; }
+        h += '<div class="gloss-group"><h3 class="gloss-letter">' + esc(letter) + '</h3><dl class="gloss-list">';
+        cur = letter;
+      }
+      h += '<div class="gloss-item"><dt>' + richS(rows[i].k) + '</dt><dd>' + rich(rows[i].x) + '</dd></div>';
+    }
+    if (cur !== null) { h += '</dl></div>'; }
+    return '<section class="back glossary" id="glossary" data-anchor aria-labelledby="glossary-h">' +
+      secHead(u('glossKick'), u('glossTitle'), u('glossSub'), 'glossary') +
+      '<div class="gloss">' + h + '</div></section>';
   }
 
-  function render() {
-    S = UI[state.lang];
-    usedIds = {};
-    var html = renderAll();
-    var root = document.documentElement;
-    root.lang = state.lang;
-    document.title = S.docTitle + ' · ' + UI[state.lang === 'tr' ? 'en' : 'tr'].docTitle;
-    // Should the engine ever mount its overlay inside #app, keep it alive.
-    var overlay = app.querySelector('.cinema-overlay');
-    if (overlay) overlay.parentNode.removeChild(overlay);
-    app.innerHTML = html;
-    if (overlay) app.appendChild(overlay);
-    buildSpy();
+  function people(D) {
+    if (!D.people.length) { return ''; }
+    var groups = {}, i, g, h = '';
+    for (i = 0; i < D.people.length; i++) {
+      var side = str(D.people[i].side).toLowerCase();
+      if (side !== 'allied' && side !== 'axis' && side !== 'tr') { side = 'neutral'; }
+      (groups[side] = groups[side] || []).push(D.people[i]);
+    }
+    for (g = 0; g < SIDES.length; g++) {
+      var list = groups[SIDES[g][0]];
+      if (!list) { continue; }
+      h += '<div class="people-group side-' + SIDES[g][0] + '" id="pg-' + SIDES[g][0] + '" data-anchor>' +
+        '<h3 class="people-side">' + esc(SIDES[g][1 + L()]) + '</h3><ul class="people-list">';
+      for (i = 0; i < list.length; i++) {
+        var p = list[i], life = T(p.life);
+        h += '<li class="person">' +
+          '<p class="person-n"><span class="person-name">' + esc(T(p.n)) + '</span>' +
+            (life ? ' <span class="person-life">' + esc(life) + '</span>' : '') + '</p>' +
+          (T(p.role) ? '<p class="person-role">' + rich(p.role) + '</p>' : '') +
+          (T(p.x) ? '<p class="person-x">' + rich(p.x) + '</p>' : '') +
+          '</li>';
+      }
+      h += '</ul></div>';
+    }
+    return '<section class="back people" id="people" data-anchor aria-labelledby="people-h">' +
+      secHead(u('peopleKick'), u('peopleTitle'), u('peopleSub'), 'people') + h + '</section>';
   }
 
-  /* ------------------------------------------------------------------ *
-   * 6. Reading position (kept across a language switch)
-   * ------------------------------------------------------------------ */
-
-  /* The line just under the sticky navigation: what sits there is "being read". */
-  function readingLine() {
-    var nav = app && app.querySelector('.yearnav');
-    if (!nav) return 0;
-    return Math.max(0, nav.getBoundingClientRect().bottom);
+  function sources(D) {
+    if (!D.sources.length && !D.method) { return ''; }
+    var h = '<section class="back sources" id="sources" data-anchor aria-labelledby="sources-h">' +
+      secHead(u('srcKick'), u('methodTitle'), '', 'sources');
+    if (D.method) { h += '<div class="method" id="method" data-anchor>' + paras(D.method) + '</div>'; }
+    if (D.sources.length) {
+      h += '<h3 class="biblio-h">' + esc(u('biblioTitle')) + '</h3><div class="biblio">';
+      for (var i = 0; i < D.sources.length; i++) {
+        var s = D.sources[i], its = arr(s.items), lis = '';
+        for (var j = 0; j < its.length; j++) {
+          var it = its[j];
+          if (typeof it === 'string') { it = { t: it }; }
+          if (!isObj(it) || !T(it.t)) { continue; }
+          lis += '<li><span class="src-t">' + rich(it.t) + '</span>' +
+            (T(it.n) ? '<span class="src-n">' + rich(it.n) + '</span>' : '') + '</li>';
+        }
+        h += '<section class="src-group" id="s-' + (i + 1) + '" data-anchor>' +
+          (T(s.g) ? '<h4 class="src-g">' + rich(s.g) + '</h4>' : '') +
+          (T(s.n) ? '<p class="src-gn">' + rich(s.n) + '</p>' : '') +
+          (lis ? '<ul class="src-list">' + lis + '</ul>' : '') + '</section>';
+      }
+      h += '</div>';
+    }
+    return h + '</section>';
   }
 
+  function colophon() {
+    return '<footer class="colophon" id="colophon" data-anchor aria-labelledby="colophon-h">' +
+      ornament() +
+      '<h2 class="colophon-h" id="colophon-h">' + esc(u('colophon')) + '</h2>' +
+      '<p>' + esc(u('col1')) + '</p><p>' + esc(u('col2')) + '</p><p>' + esc(u('col3')) + '</p>' +
+      '<p>' + esc(u('col4')) + '</p><p>' + esc(u('col5')) + '</p>' +
+      '<p class="colophon-credit">' + esc(u('credit')) + '</p>' +
+      '</footer>';
+  }
+
+  function build(D) {
+    var h = '<a class="skip-link" href="#chronicle">' + esc(u('skip')) + '</a>';
+    h += safe(masthead, D);
+    h += safe(nav, D);
+    h += '<main class="chronicle" id="chronicle" tabindex="-1">';
+    h += safe(contents, D);
+    h += safe(finder, D);
+    if (!D.years.length && !D.prelude.length) {
+      h += '<section class="nodata" role="note"><p>' + esc(u('noData')) + '</p></section>';
+    }
+    h += safe(prologue, D);
+    for (var i = 0; i < D.years.length; i++) { h += safe(volume, D, D.years[i], i); }
+    h += safe(aftermath, D);
+    h += safe(voices, D);
+    h += safe(cost, D);
+    h += safe(glossary, D);
+    h += safe(people, D);
+    h += safe(sources, D);
+    h += '</main>';
+    h += safe(colophon, D);
+    return h;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Rendering, reading position, language                               */
+  /* ------------------------------------------------------------------ */
+
+  function ensureRoot() {
+    root = document.getElementById('app');
+    if (!root && document.body) {
+      root = document.createElement('div');
+      root.id = 'app';
+      document.body.appendChild(root);
+    }
+    return root;
+  }
+
+  function doRender() {
+    if (!ensureRoot()) { return; }
+    var de = document.documentElement;
+    de.lang = lang;
+    de.setAttribute('data-lang', lang);
+    try {
+      document.title = lang === 'tr' ? UI.docTitle[1] + ' · ' + UI.docTitle[0] : UI.docTitle[0] + ' · ' + UI.docTitle[1];
+    } catch (e) { errors.push(e); }
+    items = [];
+    itemsReady = false;
+    var html = '';
+    try { html = build(snapshot()); } catch (e2) { errors.push(e2); html = safe(colophon); }
+    root.innerHTML = html;
+    spyTargets = [];
+    spyLinks = [];
+    spyCurrent = -2;
+    var links = root.querySelectorAll('.nav-list a[data-spy]');
+    for (var i = 0; i < links.length; i++) {
+      var t = document.getElementById(links[i].getAttribute('data-spy'));
+      if (t) { spyTargets.push(t); spyLinks.push(links[i]); }
+    }
+    navList = root.querySelector('.nav-list');
+    if (navList) { navList.addEventListener('scroll', navFades, false); }
+    if (state.tag || trim(state.q)) { applyFilter(); }
+    spy();
+    navFades();
+  }
+
+  /* Soft fades at whichever end of the navigation still has links to scroll to. */
+  function navFades() {
+    if (!navList) { return; }
+    var max = navList.scrollWidth - navList.clientWidth, x = navList.scrollLeft;
+    var c = navList.className.replace(/\s*\bfade-[lr]\b/g, '');
+    if (max > 2) {
+      if (x > 2) { c += ' fade-l'; }
+      if (x < max - 2) { c += ' fade-r'; }
+    }
+    if (c !== navList.className) { navList.className = c; }
+  }
+
+  function navBottom() {
+    var n = document.getElementById('nav');
+    if (!n) { return 0; }
+    var r = n.getBoundingClientRect();
+    return r.bottom > 0 ? r.bottom : 0;
+  }
+
+  function scrollInstant(y) {
+    var de = document.documentElement, prev = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';
+    try { window.scrollTo(0, y); } catch (e) { errors.push(e); }
+    de.style.scrollBehavior = prev;
+  }
+
+  /* [data-anchor] elements whose nearest [data-anchor] ancestor is the given parent. */
+  function anchorKids(parent) {
+    var all = parent.querySelectorAll('[data-anchor]'), out = [];
+    for (var i = 0; i < all.length; i++) {
+      var p = all[i].parentNode;
+      while (p && p !== parent && !(p.hasAttribute && p.hasAttribute('data-anchor'))) { p = p.parentNode; }
+      if (p === parent) { out.push(all[i]); }
+    }
+    return out;
+  }
+
+  /* The element being read: the deepest [data-anchor] crossing the reading line
+     just below the sticky navigation (or the first one after it). The search
+     descends level by level, so months far from the viewport are never laid out. */
   function captureAnchor() {
-    if ((window.pageYOffset || document.documentElement.scrollTop || 0) < 2) return null;
-    var line = readingLine() + 1;
-    var nodes = app.querySelectorAll('[data-anchor]');
-    var best = null;
-    var bestRect = null;
-    for (var i = 0; i < nodes.length; i++) {
-      var r = nodes[i].getBoundingClientRect();
-      if (!r.height || r.top > line) continue;
-      if (!bestRect || r.top >= bestRect.top) { best = nodes[i]; bestRect = r; }
+    if (!root) { return null; }
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var line = navBottom() + 8, parent = root, pick = null, depth = 0;
+    while (parent && depth++ < 8) {
+      var kids = anchorKids(parent), cross = null, below = null;
+      for (var i = 0; i < kids.length; i++) {
+        if (!kids[i].id) { continue; }
+        var r = kids[i].getBoundingClientRect();
+        if (!r.height) { continue; }
+        if (r.top <= line && r.bottom > line) { cross = kids[i]; break; }
+        if (r.top > line) { below = kids[i]; break; }
+      }
+      if (cross) { pick = cross; parent = cross; continue; }
+      if (below) { pick = below; }
+      break;
     }
-    if (!best || !best.id) return null;
-    var into = line - bestRect.top;
-    return {
-      id: best.id,
-      frac: Math.min(1, into / bestRect.height),
-      beyond: Math.max(0, into - bestRect.height)
-    };
+    if (!pick) { return { id: null, y: y }; }
+    var pr = pick.getBoundingClientRect();
+    /* frac: how far through the element the reading line falls; the same point of
+       the re-rendered (longer or shorter) text goes back onto the line */
+    return { id: pick.id, top: pr.top, line: line, y: y,
+      frac: pr.top <= line && pr.bottom > line && pr.height > 0 ? (line - pr.top) / pr.height : null };
   }
 
   function restoreAnchor(a) {
-    if (!a) return;
-    var el = document.getElementById(a.id);
-    if (!el) return;
-    var r = el.getBoundingClientRect();
-    var y = r.top + a.frac * r.height + a.beyond;
-    var delta = y - (readingLine() + 1);
-    if (Math.abs(delta) >= 1) window.scrollBy(0, Math.round(delta));
-  }
-
-  /* ------------------------------------------------------------------ *
-   * 7. Year navigation: current section + keep it visible in the strip
-   * ------------------------------------------------------------------ */
-
-  function buildSpy() {
-    spyIds = [];
-    currentSpy = null;
-    var links = app.querySelectorAll('.yearnav-list a');
-    for (var i = 0; i < links.length; i++) spyIds.push(links[i].getAttribute('href').slice(1));
-    var list = app.querySelector('.yearnav-list');
-    if (list) list.addEventListener('scroll', function () { edges(list); }, { passive: true });
-    spy();
-    edges(list);
-  }
-
-  /* Fade whichever edge of an overflowing strip hides further links. */
-  function edges(list) {
-    if (!list || !list.classList) return;
-    var max = list.scrollWidth - list.clientWidth;
-    list.classList.toggle('fade-l', max > 1 && list.scrollLeft > 1);
-    list.classList.toggle('fade-r', max > 1 && list.scrollLeft < max - 1);
-  }
-
-  function spy() {
-    if (!spyIds.length) return;
-    var line = readingLine() + 2;
-    var cur = null;
-    for (var i = 0; i < spyIds.length; i++) {
-      var el = document.getElementById(spyIds[i]);
-      if (el && el.getBoundingClientRect().top <= line) cur = spyIds[i];
+    if (!a) { return; }
+    var el = a.id ? document.getElementById(a.id) : null;
+    if (el && el.getClientRects().length) {
+      var r = el.getBoundingClientRect(), line = navBottom() + 8;
+      var want = a.frac !== null && a.frac !== undefined ? line - a.frac * r.height : line + (a.top - a.line);
+      var dy = r.top - want;
+      if (Math.abs(dy) >= 0.5) { scrollInstant((window.pageYOffset || 0) + dy); }
+    } else if (a.y) {
+      scrollInstant(a.y);
     }
-    if (cur === currentSpy) return;
-    currentSpy = cur;
-    var links = app.querySelectorAll('.yearnav-list a');
-    for (var j = 0; j < links.length; j++) {
-      if (cur && links[j].getAttribute('href') === '#' + cur) {
-        links[j].setAttribute('aria-current', 'true');
-        reveal(links[j]);
-      } else {
-        links[j].removeAttribute('aria-current');
+  }
+
+  function render() {
+    var a = null;
+    try { if ((window.pageYOffset || 0) > 0) { a = captureAnchor(); } } catch (e) { errors.push(e); }
+    doRender();
+    try { restoreAnchor(a); } catch (e2) { errors.push(e2); }
+  }
+
+  function setLang(l) {
+    l = str(l).toLowerCase();
+    if (l !== 'en' && l !== 'tr') { return lang; }
+    try { window.localStorage.setItem(STORE_KEY, l); } catch (e) { /* storage unavailable */ }
+    if (l === lang) { return lang; }
+    var active = document.activeElement, focusLang = null, focusWhere = null;
+    if (active && active.getAttribute && active.getAttribute('data-lang')) {
+      focusLang = active.getAttribute('data-lang');
+      focusWhere = active.parentNode && /lang-nav/.test(active.parentNode.className) ? 'nav' : 'mast';
+    }
+    var a = null;
+    try { a = captureAnchor(); } catch (e2) { errors.push(e2); }
+    lang = l;
+    doRender();
+    try { restoreAnchor(a); } catch (e3) { errors.push(e3); }
+    if (focusLang) {
+      var b = root.querySelector('.lang-' + focusWhere + ' [data-lang="' + focusLang + '"]');
+      if (b) { try { b.focus({ preventScroll: true }); } catch (e4) { b.focus(); } }
+    }
+    return lang;
+  }
+
+  function initialLang() {
+    var l = null;
+    try { l = window.localStorage.getItem(STORE_KEY); } catch (e) { l = null; }
+    if (l === 'en' || l === 'tr') { return l; }
+    var n = '';
+    try { n = navigator.language || (navigator.languages && navigator.languages[0]) || navigator.userLanguage || ''; } catch (e2) { n = ''; }
+    return /^tr/i.test(n) ? 'tr' : 'en';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Theatre filter and search                                           */
+  /* ------------------------------------------------------------------ */
+
+  function prepareIndex() {
+    if (itemsReady) { return; }
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i], labels = '';
+      it.el = document.getElementById(it.id);
+      it.hEl = it.el ? it.el.querySelector('.hl-h') : null;
+      it.xEl = it.el ? it.el.querySelector('.hl-x') : null;
+      for (var j = 0; j < it.tags.length; j++) { labels += ' ' + tagLabel(it.tags[j]); }
+      it.f = fold(it.h + '\n' + it.x + '\n' + labels);
+      it.hl = '';
+      it.shown = true;
+    }
+    itemsReady = true;
+  }
+
+  function markTerms(s, terms) {
+    var f = fold(s), marks = [], i, at, from;
+    for (i = 0; i < terms.length; i++) {
+      from = 0;
+      while (terms[i] && (at = f.indexOf(terms[i], from)) > -1) {
+        marks.push([at, at + terms[i].length]);
+        from = at + terms[i].length;
       }
     }
-  }
-
-  /* Scroll the (horizontally scrolling) strip, never the page. */
-  function reveal(link) {
-    var list = closest(link, '.yearnav-list');
-    if (!list || list.scrollWidth <= list.clientWidth) return;
-    var lr = list.getBoundingClientRect();
-    var ar = link.getBoundingClientRect();
-    var pad = 24;
-    if (ar.left < lr.left + pad) list.scrollLeft -= (lr.left + pad - ar.left);
-    else if (ar.right > lr.right - pad) list.scrollLeft += (ar.right - (lr.right - pad));
-  }
-
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    raf(function () {
-      ticking = false;
-      spy();
-    });
-  }
-
-  function onResize() {
-    onScroll();
-    edges(app.querySelector('.yearnav-list'));
-  }
-
-  /* ------------------------------------------------------------------ *
-   * 8. Language switch and the single delegated click handler
-   * ------------------------------------------------------------------ */
-
-  function setLang(lang, where) {
-    if (LANGS.indexOf(lang) < 0) return false;
-    store(lang);
-    if (lang === state.lang) return true;
-    var anchor = captureAnchor();
-    state.lang = lang;
-    render();
-    restoreAnchor(anchor);
-    spy();
-    if (where) {
-      var btn = app.querySelector('.lang-btn[data-lang="' + lang + '"][data-where="' + where + '"]');
-      if (btn) focusNoScroll(btn);
+    if (!marks.length) { return esc(s); }
+    marks.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
+    var merged = [marks[0]];
+    for (i = 1; i < marks.length; i++) {
+      var last = merged[merged.length - 1];
+      if (marks[i][0] <= last[1]) { if (marks[i][1] > last[1]) { last[1] = marks[i][1]; } }
+      else { merged.push(marks[i]); }
     }
+    var out = '', pos = 0;
+    for (i = 0; i < merged.length; i++) {
+      out += esc(s.slice(pos, merged[i][0])) + '<mark>' + esc(s.slice(merged[i][0], merged[i][1])) + '</mark>';
+      pos = merged[i][1];
+    }
+    return out + esc(s.slice(pos));
+  }
+
+  function highlight(text, terms) {
+    var out = '', last = 0, m, re = new RegExp(EMPH.source, 'g');
+    while ((m = re.exec(text))) {
+      out += markTerms(text.slice(last, m.index), terms) + '<em>' + markTerms(m[1], terms) + '</em>';
+      last = re.lastIndex;
+    }
+    return out + markTerms(text.slice(last), terms);
+  }
+
+  function searchTerms() {
+    var q = trim(state.q);
+    if (!q) { return []; }
+    var parts = fold(q).split(/\s+/), out = [];
+    for (var i = 0; i < parts.length; i++) { if (parts[i] && out.indexOf(parts[i]) < 0) { out.push(parts[i]); } }
+    return out;
+  }
+
+  function allTerms(f, terms) {
+    for (var i = 0; i < terms.length; i++) { if (f.indexOf(terms[i]) < 0) { return false; } }
     return true;
   }
 
-  function onClick(e) {
-    var el = closest(e.target, '[data-film], [data-lang]');
-    if (!el || !app.contains(el)) return;
+  function applyFilter() {
+    if (!root) { return; }
+    var tag = state.tag, terms = searchTerms(), active = !!(tag || terms.length), key = terms.join('\u0001');
+    prepareIndex();
+    var shown = 0, first = null, i;
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it.el) { continue; }
+      var ok = !active || ((!tag || it.tags.indexOf(tag) > -1) && allTerms(it.f, terms));
+      if (ok !== it.shown) { it.el.hidden = !ok; it.shown = ok; }
+      if (ok && active) { shown++; if (!first) { first = it.el; } }
+      var want = ok && terms.length ? key : '';
+      if (want !== it.hl) {
+        if (it.hEl) { it.hEl.innerHTML = want ? highlight(it.h, terms) : richS(it.h); }
+        if (it.xEl) { it.xEl.innerHTML = want ? highlight(it.x, terms) : richS(it.x); }
+        it.hl = want;
+      }
+    }
+    var months = 0, groups = root.querySelectorAll('.month'), g;
+    for (i = 0; i < groups.length; i++) {
+      g = groups[i];
+      var any = !active || !!g.querySelector('.event:not([hidden])');
+      if (g.hidden === any) { g.hidden = !any; }
+      if (any && active) { months++; }
+    }
+    groups = root.querySelectorAll('.volume');
+    for (i = 0; i < groups.length; i++) {
+      g = groups[i];
+      var anyM = !active || !!g.querySelector('.month:not([hidden])');
+      if (g.hidden === anyM) { g.hidden = !anyM; }
+    }
+    groups = root.querySelectorAll('.timeline-part');
+    for (i = 0; i < groups.length; i++) {
+      g = groups[i];
+      var anyT = !active || !!g.querySelector('.tl-item:not([hidden])');
+      if (g.hidden === anyT) { g.hidden = !anyT; }
+    }
+    var cls = root.className.replace(/\s*\bis-filtering\b/g, '');
+    root.className = active ? trim(cls + ' is-filtering') : cls;
+    updateFilterUi(active, shown, months, first);
+  }
 
-    if (el.hasAttribute('data-film')) {
+  function updateFilterUi(active, shown, months, first) {
+    var chips = root.querySelectorAll('.chip[data-tag]'), i;
+    for (i = 0; i < chips.length; i++) {
+      var on = chips[i].getAttribute('data-tag') === state.tag;
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var st = document.getElementById('finder-status');
+    var ns = document.getElementById('nav-status');
+    var q = trim(state.q);
+    var summary = '';
+    if (active) {
+      summary = !shown ? u('none') : months ? u('foundIn', { n: count('events', shown), m: count('months', months) }) :
+        u('found', { n: count('events', shown) });
+    }
+    if (st) {
+      if (active) {
+        st.innerHTML = esc(summary) + (shown ? ' <a href="#' + first.id + '" class="finder-jump">' + esc(u('jump')) + '</a>' : '') +
+          ' <button type="button" class="finder-clear" data-action="clear">' + esc(u('showAll')) + '</button>';
+      } else {
+        st.innerHTML = esc(u('idle', { e: count('events', items.length) }));
+      }
+    }
+    if (ns) {
+      if (active) {
+        ns.innerHTML = '<div class="nav-status-in"><span class="ns-l">' + esc(u('filter')) + '</span> ' +
+          (state.tag ? '<b>' + esc(tagLabel(state.tag)) + '</b>' : '') +
+          (state.tag && q ? ' · ' : '') + (q ? '<q>' + esc(q) + '</q>' : '') +
+          ' <span class="ns-n">— ' + esc(summary) + '</span>' +
+          ' <button type="button" class="ns-clear" data-action="clear">' + esc(u('showAll')) + '</button></div>';
+        ns.hidden = false;
+      } else {
+        ns.hidden = true;
+        ns.innerHTML = '';
+      }
+    }
+  }
+
+  function withAnchor(fn) {
+    var a = null;
+    try { a = captureAnchor(); } catch (e) { errors.push(e); }
+    fn();
+    try { restoreAnchor(a); } catch (e2) { errors.push(e2); }
+  }
+
+  function setTag(t) {
+    t = str(t);
+    if (t && !TAGMAP[t]) { t = ''; }
+    state.tag = state.tag === t ? '' : t;
+    withAnchor(applyFilter);
+  }
+
+  function clearFilter() {
+    state.tag = '';
+    state.q = '';
+    var inp = document.getElementById('finder-q');
+    if (inp) { inp.value = ''; }
+    withAnchor(applyFilter);
+  }
+
+  function focusSearch() {
+    var f = document.getElementById('finder'), inp = document.getElementById('finder-q');
+    if (!f || !inp) { return; }
+    try { f.scrollIntoView({ block: 'start' }); } catch (e) { f.scrollIntoView(true); }
+    try { inp.focus({ preventScroll: true }); } catch (e2) { inp.focus(); }
+  }
+
+  function jumpFirst() {
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].el && !items[i].el.hidden) {
+        try { items[i].el.scrollIntoView({ block: 'start' }); } catch (e) { items[i].el.scrollIntoView(true); }
+        return;
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Films                                                               */
+  /* ------------------------------------------------------------------ */
+
+  function playFilm(btn) {
+    var key = btn.getAttribute('data-film'), ok = false;
+    filmKey = key;
+    try {
       var C = window.CINEMA;
-      if (el.disabled || !C || typeof C.play !== 'function') return;
-      e.preventDefault();
-      lastFilm = el.getAttribute('data-film');
-      C.play(lastFilm, {
-        lang: state.lang,
-        title: el.dataset ? el.dataset.mname : el.getAttribute('data-mname')
-      });
+      if (C && typeof C.play === 'function') {
+        ok = C.play(key, { lang: lang, title: btn.getAttribute('data-mname') }) !== false;
+      }
+    } catch (e) { errors.push(e); ok = false; }
+    var note = btn.parentNode && btn.parentNode.querySelector('.film-note');
+    var text = ok ? note && note.getAttribute('data-note') || '' : u('noFilm');
+    if (note && note.textContent !== text) { note.textContent = text; }
+  }
+
+  function returnFocus() {
+    if (!filmKey || !root) { return; }
+    var btns = root.querySelectorAll('[data-film]');
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute('data-film') === filmKey) {
+        try { btns[i].focus({ preventScroll: true }); } catch (e) { btns[i].focus(); }
+        return;
+      }
+    }
+  }
+
+  function watchCinemaLock() {
+    var de = document.documentElement;
+    if (!window.MutationObserver) { return; }
+    var locked = /\bcinema-lock\b/.test(de.className);
+    try {
+      new MutationObserver(function () {
+        var now = /\bcinema-lock\b/.test(de.className);
+        if (locked && !now) { returnFocus(); }
+        locked = now;
+      }).observe(de, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) { errors.push(e); }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Events: one delegated click handler, plus search input and spy       */
+  /* ------------------------------------------------------------------ */
+
+  function onClick(e) {
+    if (!root || e.defaultPrevented || e.button > 0) { return; }
+    var t = e.target;
+    if (!t || !root.contains(t)) { return; }
+    var el;
+    if ((el = hasAttrUp(t, 'data-film', root))) { e.preventDefault(); playFilm(el); return; }
+    if ((el = hasAttrUp(t, 'data-lang', root))) { e.preventDefault(); setLang(el.getAttribute('data-lang')); return; }
+    if ((el = hasAttrUp(t, 'data-tag', root))) { e.preventDefault(); setTag(el.getAttribute('data-tag')); return; }
+    if ((el = hasAttrUp(t, 'data-action', root))) {
+      var act = el.getAttribute('data-action');
+      if (act === 'clear') { e.preventDefault(); clearFilter(); }
+      else if (act === 'find') { e.preventDefault(); focusSearch(); }
       return;
     }
-
-    e.preventDefault();
-    setLang(el.getAttribute('data-lang'), el.getAttribute('data-where'));
+    if ((el = hasAttrUp(t, 'href', root)) && el.className === 'finder-jump') { e.preventDefault(); jumpFirst(); }
   }
 
-  /* When the cinema closes (html.cinema-lock goes away), give focus back to
-   * the ▶ button that opened it. */
-  function watchCinema() {
-    if (!window.MutationObserver) return;
-    var root = document.documentElement;
-    var locked = hasClass(root, 'cinema-lock');
-    new window.MutationObserver(function () {
-      var now = hasClass(root, 'cinema-lock');
-      if (locked && !now && lastFilm) {
-        var btn = app.querySelector('[data-film="' + lastFilm + '"]');
-        var active = document.activeElement;
-        if (btn && (!active || active === document.body || closest(active, '.cinema-overlay'))) {
-          focusNoScroll(btn);
-        }
-        lastFilm = null;
-      }
-      locked = now;
-    }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  function onInput(e) {
+    var t = e.target;
+    if (!t || t.id !== 'finder-q') { return; }
+    state.q = t.value;
+    if (searchTimer) { clearTimeout(searchTimer); }
+    searchTimer = setTimeout(function () { searchTimer = null; withAnchor(applyFilter); }, 140);
   }
 
-  /* ------------------------------------------------------------------ *
-   * 9. Boot
-   * ------------------------------------------------------------------ */
-
-  function init() {
-    if (app) return;
-    app = document.getElementById('app');
-    if (!app) {
-      app = document.createElement('div');
-      app.id = 'app';
-      document.body.appendChild(app);
+  function onKey(e) {
+    var t = e.target;
+    if (!t || t.id !== 'finder-q') { return; }
+    var k = e.key || e.keyCode;
+    if (k === 'Enter' || k === 13) {
+      if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; state.q = t.value; applyFilter(); }
+      e.preventDefault();
+      jumpFirst();
+    } else if ((k === 'Escape' || k === 'Esc' || k === 27) && (t.value || state.tag)) {
+      e.preventDefault();
+      clearFilter();
     }
-    state.lang = readStored() || browserLang();
-    render();
-    app.addEventListener('click', onClick, false);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize, false);
-    watchCinema();
   }
 
-  /* A small public handle (handy for tests and the console). */
+  function spy() {
+    spyQueued = false;
+    if (!spyTargets.length) { return; }
+    var line = navBottom() + 32, cur = -1;
+    for (var i = 0; i < spyTargets.length; i++) {
+      var t = spyTargets[i];
+      if (t.hidden) { continue; }
+      if (t.getBoundingClientRect().top <= line) { cur = i; } else { break; }
+    }
+    if (cur === spyCurrent) { return; }
+    for (var j = 0; j < spyLinks.length; j++) {
+      if (j === cur) { spyLinks[j].setAttribute('aria-current', 'location'); }
+      else { spyLinks[j].removeAttribute('aria-current'); }
+    }
+    spyCurrent = cur;
+    var a = spyLinks[cur], list = a && a.parentNode && a.parentNode.parentNode;
+    if (list && list.scrollWidth > list.clientWidth) {
+      var li = a.parentNode, want = li.offsetLeft - (list.clientWidth - li.offsetWidth) / 2;
+      list.scrollLeft = Math.max(0, want);
+    }
+  }
+
+  function onScroll() {
+    if (!spyQueued) { spyQueued = true; raf(spy); }
+  }
+
+  function bind() {
+    if (bound) { return; }
+    bound = true;
+    document.addEventListener('click', onClick, false);
+    document.addEventListener('input', onInput, false);
+    document.addEventListener('keydown', onKey, false);
+    window.addEventListener('scroll', onScroll, supportsPassive() ? { passive: true } : false);
+    window.addEventListener('resize', function () { onScroll(); navFades(); }, false);
+    watchCinemaLock();
+  }
+
+  function supportsPassive() {
+    var ok = false;
+    try {
+      var o = Object.defineProperty({}, 'passive', { get: function () { ok = true; return true; } });
+      window.addEventListener('ww2-probe', null, o);
+      window.removeEventListener('ww2-probe', null, o);
+    } catch (e) { ok = false; }
+    return ok;
+  }
+
+  function jumpToHash() {
+    var h = '';
+    try { h = decodeURIComponent((location.hash || '').slice(1)); } catch (e) { h = ''; }
+    if (!h) { return; }
+    var el = document.getElementById(h), de = document.documentElement, prev = de.style.scrollBehavior;
+    if (!el) { return; }
+    de.style.scrollBehavior = 'auto';
+    try { el.scrollIntoView(true); } catch (e2) { errors.push(e2); }
+    de.style.scrollBehavior = prev;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Boot                                                                */
+  /* ------------------------------------------------------------------ */
+
   window.WW2APP = {
-    lang: function () { return state.lang; },
-    setLang: function (lang) { return app ? setLang(lang, null) : false; },
-    render: function () {
-      if (!app) return;
-      var a = captureAnchor();
-      render();
-      restoreAnchor(a);
-      spy();
-    }
+    lang: function () { return lang; },
+    setLang: function (l) { try { return setLang(l); } catch (e) { errors.push(e); return lang; } },
+    render: function () { try { render(); } catch (e) { errors.push(e); } },
+    _errors: errors,
+    _anchor: function () { try { return captureAnchor(); } catch (e) { return null; } }
   };
 
-  // #app sits above this script, so render at once: the chronicle exists
-  // before parsing ends and a #fragment in the URL still lands on its target.
-  if (document.getElementById('app') || document.readyState !== 'loading') {
-    init();
-  } else {
-    document.addEventListener('DOMContentLoaded', init, false);
+  function boot() {
+    try {
+      lang = initialLang();
+      doRender();
+      bind();
+      jumpToHash();
+    } catch (e) { errors.push(e); }
   }
-}(window, document));
+
+  if (document.getElementById('app') || document.readyState !== 'loading') { boot(); }
+  else { document.addEventListener('DOMContentLoaded', boot, false); }
+})();

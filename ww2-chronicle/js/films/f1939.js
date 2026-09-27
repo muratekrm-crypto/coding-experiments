@@ -1,151 +1,260 @@
-/* WW2 CHRONICLE — month films, September–December 1939.
-   Film data only (see SPEC.md, "Film data format"). Quotations are documented
-   wording; everything else is unquoted narration. */
+/* THE SECOND WORLD WAR, MONTH BY MONTH — month films, September–December 1939.
+   Film data only (SPEC §9.3): silent, subtitled; speech carries a speaker label (§9.4).
+   Quotations are documented wording (SPEC Appendix A or checked sources), trimmed with “…” only. */
 window.WW2FILMS = window.WW2FILMS || {};
 (function (F) {
 
+/* ---------------------------------------------------------------- SEPTEMBER 1939 */
 F["1939-09"] = { shots: [
-  { s: "title", d: 3.6, p: { t: { en: "SEPTEMBER 1939", tr: "EYLÜL 1939" },
-                             subT: { en: "Poland Stands Alone", tr: "Polonya Yalnız Direniyor" } } },
-  { s: "tanks", d: 11, p: { n: 6, dir: 1 },
-    sub: [[.05, { en: "1 September, 4.45 a.m. The battleship Schleswig-Holstein shells the Polish depot at Westerplatte, Danzig.",
-                  tr: "1 Eylül, saat 04.45. Schleswig-Holstein zırhlısı, Danzig’de Westerplatte’deki Polonya deposunu topa tutuyor." }],
-          [.5,  { en: "Some 1.5 million German troops pour across the border on three sides. Westerplatte’s 200 defenders hold out for a week.",
-                  tr: "Yaklaşık 1,5 milyon Alman askeri sınırı üç yandan aşıyor. Westerplatte’nin 200 kadar savunucusu bir hafta dayanıyor." }]] },
-  { s: "radio", d: 12, p: { mic: 1, family: 1, dial: 1 },
-    sub: [[.03, { en: "3 September, 11.15 a.m. Britain’s ultimatum has expired.",
-                  tr: "3 Eylül, saat 11.15. İngiltere’nin ültimatomunun süresi doldu." }],
-          [.28, { en: "CHAMBERLAIN, on the BBC: “…no such undertaking has been received, and that consequently this country is at war with Germany.”",
-                  tr: "CHAMBERLAIN, BBC’de: “…böyle bir taahhüt gelmemiştir ve dolayısıyla bu ülke Almanya ile savaş hâlindedir.”" }],
-          [.68, { en: "France follows at 5 p.m. That evening U-30 torpedoes the liner Athenia; 117 die.",
-                  tr: "Fransa 17.00’de savaşa giriyor. Akşam U-30 Athenia yolcu gemisini torpilliyor; 117 ölü." }]] },
-  { s: "map", d: 11, p: {
-      labels: [{ x: .14, y: .4, t: { en: "Berlin", tr: "Berlin" } },
-               { x: .4, y: .12, t: { en: "Danzig", tr: "Danzig" } },
-               { x: .55, y: .44, t: { en: "Warsaw", tr: "Varşova" } },
-               { x: .47, y: .78, t: { en: "Kraków", tr: "Krakov" } },
-               { x: .74, y: .47, t: { en: "Brest", tr: "Brest" } },
-               { x: .74, y: .79, t: { en: "Lwów", tr: "Lvov" } },
-               { x: .6, y: .08, t: { en: "EAST PRUSSIA", tr: "DOĞU PRUSYA" } },
-               { x: .9, y: .28, t: { en: "USSR", tr: "SSCB" } }],
-      dots: [[.14, .43], [.4, .15], [.55, .47], [.47, .81], [.74, .5], [.74, .82]],
-      arrows: [[.08, .46, .46, .48], [.56, .12, .56, .38], [.38, .96, .5, .64],
-               [.97, .4, .79, .47], [.97, .72, .79, .76]],
-      front: [[.66, .04], [.68, .3], [.7, .55], [.68, .8], [.66, .97]],
-      stain: { x: .52, y: .52, r: .16 }, compass: 1 },
-    sub: [[.05, { en: "17 September. The Red Army invades from the east, as the secret protocol of the Nazi–Soviet Pact foresaw.",
-                  tr: "17 Eylül. Kızıl Ordu, Nazi-Sovyet Paktı’nın gizli protokolünde öngörüldüğü gibi doğudan saldırıyor." }],
-          [.52, { en: "Caught between two invaders, Poland’s leaders cross into Romania. On 28 September Berlin and Moscow divide the country.",
-                  tr: "İki işgalcinin arasında kalan Polonya yönetimi Romanya’ya geçiyor. 28 Eylül’de Berlin ile Moskova ülkeyi paylaşıyor." }]] },
-  { s: "city", d: 11, p: { skyMode: "red", burn: 1, planes: 3, bombs: 1, landmark: "none" },
-    sub: [[.05, { en: "Warsaw, besieged and bombed for three weeks, has no water and no power. Its defenders hold out regardless.",
-                  tr: "Üç haftadır kuşatılan ve bombalanan Varşova’da ne su kaldı ne elektrik. Savunucular yine de direniyor." }],
-          [.5,  { en: "Warsaw capitulates on 28 September. The last battle, at Kock, ends on 6 October — but the Polish state never surrenders.",
-                  tr: "Varşova 28 Eylül’de teslim oluyor. Son muharebe 6 Ekim’de Kock’ta bitiyor; ama Polonya devleti asla teslim olmuyor." }]] }
+  { s: "title", d: 4, p: {
+      t: { en: "SEPTEMBER 1939", tr: "EYLÜL 1939" },
+      subT: { en: "The Storm Breaks", tr: "Fırtına Kopuyor" } } },
+  { s: "naval", d: 10, look: "dawn",
+    p: { ships: 1, types: ["warship"], skyMode: "dawn", flash: true },
+    cap: { en: "DANZIG · 1 SEPTEMBER 1939", tr: "DANZİG · 1 EYLÜL 1939" },
+    sub: [
+      [0.05, { en: "4.45 a.m. The battleship Schleswig-Holstein shells the Polish depot at Westerplatte.",
+               tr: "Saat 04.45. Schleswig-Holstein zırhlısı Westerplatte’deki Polonya deposunu topa tutar." }],
+      [0.52, { en: "HITLER, TO THE REICHSTAG: “Since 5.45 a.m. we have been returning the fire!”",
+               tr: "HİTLER, REICHSTAG’DA: “Saat 05.45’ten beri ateşe karşılık veriyoruz!”" }]
+    ] },
+  { s: "radio", d: 10,
+    p: { mic: true, family: true, dial: true },
+    cap: { en: "LONDON · 3 SEPTEMBER · 11.15 A.M.", tr: "LONDRA · 3 EYLÜL · 11.15" },
+    sub: [
+      [0.04, { en: "At 11 a.m. Britain’s ultimatum to Berlin runs out unanswered.",
+               tr: "İngiltere’nin ültimatomu saat 11.00’de cevapsız dolar." }],
+      [0.38, { en: "CHAMBERLAIN, ON THE BBC: “…this country is at war with Germany.”",
+               tr: "CHAMBERLAIN, BBC’DE: “…bu ülke Almanya ile savaş hâlindedir.”" }],
+      [0.75, { en: "France follows at 5 p.m.",
+               tr: "Fransa da saat 17.00’de savaşa girer." }]
+    ] },
+  { s: "map", d: 12,
+    p: { region: "east",
+         title: { en: "POLAND · SEPTEMBER 1939", tr: "POLONYA · EYLÜL 1939" },
+         ink: "axis_1939_08", inkTo: "axis_1939_10",
+         labels: ["berlin", "danzig", "warsaw", "krakow", "lviv", "brest_litovsk", "vilnius"],
+         arrows: [
+           { from: [16.4, 53.7], to: [18.9, 53.3], side: "axis" },
+           { from: [20.6, 53.9], to: "warsaw", side: "axis" },
+           { from: [18.2, 50.9], to: "warsaw", via: [[19.9, 51.6]], side: "axis" },
+           { from: [19.3, 49.6], to: "lviv", via: [[22.3, 49.9]], side: "axis" },
+           { from: [28.2, 54.4], to: "vilnius", side: "soviet" },
+           { from: [27.8, 53.0], to: "brest_litovsk", via: [[25.4, 52.7]], side: "soviet" },
+           { from: [27.4, 49.7], to: "lviv", side: "soviet" }
+         ],
+         rivers: ["vistula", "bug"] },
+    sub: [
+      [0.05, { en: "Some 1.5 million German troops invade from the north, west and south.",
+               tr: "Yaklaşık 1,5 milyon Alman askeri kuzeyden, batıdan ve güneyden saldırır." }],
+      [0.40, { en: "On 17 September the Red Army strikes from the east, under the secret Nazi–Soviet protocol.",
+               tr: "17 Eylül’de Kızıl Ordu, Nazi–Sovyet Paktı’nın gizli protokolü uyarınca doğudan saldırır." }]
+    ] },
+  { s: "city", d: 12, look: "fire",
+    p: { skyMode: "red", landmark: "warsaw", burn: 3, planes: 4, bombs: true, searchlights: 1, rubble: true },
+    cap: { en: "WARSAW · 8–28 SEPTEMBER", tr: "VARŞOVA · 8–28 EYLÜL" },
+    sub: [
+      [0.04, { en: "In besieged Warsaw, Mayor Stefan Starzyński speaks on the radio every day.",
+               tr: "Kuşatılan Varşova’da Belediye Başkanı Starzyński her gün radyodan seslenir." }],
+      [0.39, { en: "STARZYŃSKI, 23 SEPTEMBER: “I wanted Warsaw to be great… And Warsaw is great.”",
+               tr: "STARZYŃSKI, 23 EYLÜL: “Varşova’nın büyük olmasını istemiştim… Ve Varşova büyüktür.”" }],
+      [0.76, { en: "Burning, Warsaw surrenders on 28 September.",
+               tr: "Yanan Varşova 28 Eylül’de teslim olur." }]
+    ] },
+  { s: "march", d: 10,
+    p: { n: 14, mood: "prisoners", dir: -1 },
+    sub: [
+      [0.06, { en: "Hundreds of thousands of Polish soldiers go into captivity, west and east.",
+               tr: "Yüz binlerce Polonyalı asker, batıda ve doğuda esir düşer." }],
+      [0.52, { en: "On 28 September Germany and the USSR sign a treaty that carves Poland in two.",
+               tr: "28 Eylül’de Almanya ile SSCB, Polonya’yı ikiye bölen bir antlaşma imzalar." }]
+    ] }
 ] };
 
+/* ---------------------------------------------------------------- OCTOBER 1939 */
 F["1939-10"] = { shots: [
-  { s: "title", d: 3.6, p: { t: { en: "OCTOBER 1939", tr: "EKİM 1939" },
-                             subT: { en: "The Long Night Begins", tr: "Uzun Gece Başlıyor" } } },
-  { s: "map", d: 12, p: {
-      labels: [{ x: .24, y: .3, t: { en: "Annexed to the Reich", tr: "Reich’a ilhak edilen" } },
-               { x: .46, y: .66, t: { en: "General Government", tr: "Genel Valilik" } },
-               { x: .82, y: .44, t: { en: "Annexed by the USSR", tr: "SSCB’ye ilhak edilen" } },
-               { x: .5, y: .47, t: { en: "Warsaw", tr: "Varşova" } },
-               { x: .44, y: .83, t: { en: "Kraków", tr: "Krakov" } },
-               { x: .77, y: .8, t: { en: "Lwów", tr: "Lvov" } },
-               { x: .33, y: .1, t: { en: "Danzig", tr: "Danzig" } }],
-      dots: [[.5, .5], [.44, .86], [.77, .83], [.33, .13]],
-      front: [[.64, .04], [.66, .3], [.69, .55], [.66, .8], [.63, .97]],
-      stain: { x: .3, y: .32, r: .15 }, compass: 1 },
-    sub: [[.05, { en: "Poland is carved up. The west is annexed to the Reich; the rest becomes the ‘General Government’ on 26 October.",
-                  tr: "Polonya parçalanıyor. Batısı Reich’a ilhak ediliyor; geri kalanı 26 Ekim’de ‘Genel Valilik’ oluyor." }],
-          [.52, { en: "The Soviets stage ‘elections’ and annex the east. On both sides, officers, priests and teachers are arrested or shot.",
-                  tr: "Sovyetler göstermelik ‘seçimlerle’ doğuyu ilhak ediyor. İki yanda da subaylar, rahipler, öğretmenler tutuklanıyor ya da vuruluyor." }]] },
-  { s: "train", d: 11, p: { grim: 1, dir: 1 },
-    sub: [[.05, { en: "From 18 October, the first deportation trains carry Jews from Ostrava, Vienna and Katowice to Nisko, near Lublin.",
-                  tr: "18 Ekim’den itibaren ilk sürgün trenleri Ostrava, Viyana ve Katowice’deki Yahudileri Lublin yakınında Nisko’ya götürüyor." }],
-          [.54, { en: "That autumn, Hitler signs an order for the killing of disabled people, backdated to 1 September.",
-                  tr: "Aynı sonbaharda Hitler, engellilerin öldürülmesine dair bir emri, tarihini 1 Eylül’e çekerek imzalıyor." }]] },
-  { s: "naval", d: 12, p: { ships: 2, types: ["warship", "uboat"], skyMode: "night", flash: 1, sink: 1, sinkIdx: 0, burnIdx: 0 },
-    sub: [[.04, { en: "14 October, 1 a.m. Under the northern lights, U-47 slips into the fleet anchorage at Scapa Flow.",
-                  tr: "14 Ekim, gece saat bir. Kuzey ışıklarının altında U-47, Scapa Flow’daki filo demir yerine sızıyor." }],
-          [.45, { en: "Her torpedoes tear open the battleship Royal Oak. She capsizes within minutes; 835 of the 1,234 men and boys aboard die.",
-                  tr: "Torpidolar Royal Oak zırhlısını yarıyor; gemi dakikalar içinde devriliyor. 1.234 kişiden 835’i ölüyor, aralarında çocuk yaşta denizciler de var." }]] },
-  { s: "conf", d: 12, p: { n: 5, sign: 1, flags: ["tr", "uk", "fr"], mood: "formal" },
-    sub: [[.03, { en: "Foreign Minister Şükrü Saracoğlu spends three weeks in Moscow and returns empty-handed.",
-                  tr: "Dışişleri Bakanı Şükrü Saracoğlu Moskova’da üç hafta kalıyor, eli boş dönüyor." }],
-          [.35, { en: "19 October, Ankara. Türkiye signs a treaty of mutual assistance with Britain and France.",
-                  tr: "19 Ekim, Ankara. Türkiye, İngiltere ve Fransa ile karşılıklı yardım antlaşması imzalıyor." }],
-          [.68, { en: "A protocol guarantees Türkiye will never be dragged into war with the Soviet Union.",
-                  tr: "Ek protokol, Türkiye’yi Sovyetler’le bir savaşa sürüklenmekten koruyor." }]] }
+  { s: "title", d: 4, p: {
+      t: { en: "OCTOBER 1939", tr: "EKİM 1939" },
+      subT: { en: "A Riddle Wrapped in a Mystery", tr: "Esrara Sarılmış Bir Bilmece" } } },
+  { s: "radio", d: 10,
+    p: { mic: true, family: true, dial: true },
+    cap: { en: "LONDON · 1 OCTOBER 1939", tr: "LONDRA · 1 EKİM 1939" },
+    sub: [
+      [0.05, { en: "CHURCHILL, ON RUSSIA: “It is a riddle, wrapped in a mystery, inside an enigma…”",
+               tr: "CHURCHILL, RUSYA ÜZERİNE: “Bir muammanın içinde, esrara sarılmış bir bilmecedir…”" }],
+      [0.50, { en: "CHURCHILL: “…but perhaps there is a key. That key is Russian national interest.”",
+               tr: "CHURCHILL: “…ama belki bir anahtarı vardır. O anahtar, Rusya’nın ulusal çıkarıdır.”" }]
+    ] },
+  { s: "map", d: 11,
+    p: { region: "east",
+         title: { en: "THE PARTITION · OCTOBER 1939", tr: "PAYLAŞIM · EKİM 1939" },
+         ink: "axis_1939_10",
+         labels: ["warsaw", "krakow", "lviv", "vilnius", "kaunas", "riga", "tallinn"],
+         front: [[22.9, 54.3], [22.0, 53.1], [22.6, 52.4], "brest_litovsk", [24.1, 51.0], [24.2, 50.4],
+                 [22.8, 49.8], [22.6, 49.1]],
+         arrows: [
+           { from: [30.2, 59.1], to: "tallinn", side: "soviet" },
+           { from: [29.0, 56.4], to: "riga", side: "soviet" }
+         ],
+         rivers: ["bug"] },
+    sub: [
+      [0.05, { en: "Germany annexes western Poland and rules the rest as the General Government.",
+               tr: "Almanya batı Polonya’yı ilhak eder, kalanını Genel Valilik olarak yönetir." }],
+      [0.46, { en: "Moscow forces Estonia, Latvia and Lithuania to accept Soviet garrisons.",
+               tr: "Moskova, Estonya, Letonya ve Litvanya’ya Sovyet garnizonlarını kabul ettirir." }]
+    ] },
+  { s: "naval", d: 10, look: "noir",
+    p: { ships: 2, types: ["warship", "uboat"], skyMode: "night", sink: true, sinkIdx: 0, flash: true },
+    cap: { en: "SCAPA FLOW · 14 OCTOBER 1939", tr: "SCAPA FLOW · 14 EKİM 1939" },
+    sub: [
+      [0.04, { en: "At night Prien’s U-47 slips into Scapa Flow, the fleet’s great anchorage.",
+               tr: "Gece, Prien’in U-47 denizaltısı filonun büyük demir yeri Scapa Flow’a sızar." }],
+      [0.46, { en: "Its torpedoes sink the battleship Royal Oak in minutes. 835 men and boys die.",
+               tr: "Torpiller Royal Oak zırhlısını dakikalar içinde batırır; 835 kişi ölür." }]
+    ] },
+  { s: "conf", d: 12,
+    p: { n: 3, sign: true, flags: ["tr", "uk", "fr"], mood: "formal", room: "palace" },
+    cap: { en: "ANKARA · 19 OCTOBER 1939", tr: "ANKARA · 19 EKİM 1939" },
+    sub: [
+      [0.04, { en: "Foreign Minister Saracoğlu returns empty-handed from three weeks in Moscow.",
+               tr: "Dışişleri Bakanı Saracoğlu, Moskova’da geçen üç haftanın ardından eli boş döner." }],
+      [0.40, { en: "On 19 October Türkiye signs an alliance with Britain and France.",
+               tr: "Türkiye 19 Ekim’de İngiltere ve Fransa ile ittifak antlaşması imzalar." }],
+      [0.72, { en: "A protocol exempts Türkiye from any war with the USSR.",
+               tr: "Ek bir protokol, Türkiye’yi SSCB’ye karşı savaştan muaf tutar." }]
+    ] },
+  { s: "memorial", d: 11,
+    p: { candles: 9, stone: true,
+         inscription: { en: "POLAND · AUTUMN 1939", tr: "POLONYA · 1939 SONBAHARI" } },
+    cap: { en: "OCCUPIED POLAND", tr: "İŞGAL ALTINDAKİ POLONYA" },
+    sub: [
+      [0.06, { en: "Behind the front, German killing squads shoot teachers, priests, officials and Jews.",
+               tr: "Cephe gerisinde Alman ölüm mangaları öğretmen, rahip, memur ve Yahudileri kurşuna dizer." }],
+      [0.52, { en: "By the end of the year tens of thousands of Polish citizens have been murdered.",
+               tr: "Yıl sonuna dek on binlerce Polonya vatandaşı öldürülür." }]
+    ] }
 ] };
 
+/* ---------------------------------------------------------------- NOVEMBER 1939 */
 F["1939-11"] = { shots: [
-  { s: "title", d: 3.6, p: { t: { en: "NOVEMBER 1939", tr: "KASIM 1939" },
-                             subT: { en: "Thirteen Minutes", tr: "On Üç Dakika" } } },
-  { s: "naval", d: 10, p: { ships: 4, types: ["liner", "small", "small", "warship"], convoy: 1, skyMode: "dusk" },
-    sub: [[.05, { en: "4 November — Congress amends the Neutrality Act. Britain and France may now buy American arms.",
-                  tr: "4 Kasım — Kongre Tarafsızlık Yasası’nı değiştiriyor; İngiltere ve Fransa artık Amerikan silahı alabilir." }],
-          [.52, { en: "‘Cash and carry’ — they must pay on the nail and ship it themselves. It favours whoever rules the sea.",
-                  tr: "‘Nakit öde, kendin taşı’ kuralı (peşin ödeme, kendi gemileriyle taşıma) denizlere hâkim olanın işine yarıyor." }]] },
-  { s: "noir", d: 12, p: { desk: 1, lamp: 1, papers: 1, figure: 1 },
-    sub: [[.03, { en: "8 November, Munich. Hitler leaves the beer hall early, at 9.07 p.m.",
-                  tr: "8 Kasım, Münih. Hitler birahaneden erken, saat 21.07’de ayrılıyor." }],
-          [.32, { en: "At 9.20 the bomb that the carpenter Georg Elser built alone explodes in a pillar. Eight die.",
-                  tr: "21.20’de marangoz Georg Elser’in tek başına yaptığı bomba bir sütunda patlıyor. Sekiz kişi ölüyor." }],
-          [.68, { en: "GEORG ELSER, under Gestapo interrogation: “I wanted, through my deed, to prevent even greater bloodshed.”",
-                  tr: "GEORG ELSER, Gestapo sorgusunda: “Bu eylemimle daha da büyük bir kan dökülmesini önlemek istedim.”" }]] },
-  { s: "winter", d: 12, p: { n: 8, rifles: 1, blizzard: 1, dir: -1, tanks: 2 },
-    sub: [[.04, { en: "26 November. Shells strike near the Soviet border village of Mainila — fired, it later emerges, by Soviet guns.",
-                  tr: "26 Kasım. Sovyet sınır köyü Mainila yakınına top mermileri düşüyor; sonradan anlaşılacağı gibi, Sovyet toplarından." }],
-          [.5,  { en: "Moscow blames Finland. On 30 November, without declaring war, the Red Army attacks. Helsinki is bombed that same day.",
-                  tr: "Moskova suçu Finlandiya’ya yüklüyor. 30 Kasım’da Kızıl Ordu savaş ilan etmeden saldırıyor; Helsinki aynı gün bombalanıyor." }]] },
-  { s: "map", d: 12, p: {
-      labels: [{ x: .86, y: .93, t: { en: "Leningrad", tr: "Leningrad" } },
-               { x: .28, y: .85, t: { en: "Helsinki", tr: "Helsinki" } },
-               { x: .55, y: .67, t: { en: "Viipuri", tr: "Viipuri" } },
-               { x: .6, y: .76, t: { en: "Mannerheim Line", tr: "Mannerheim Hattı" } },
-               { x: .74, y: .86, t: { en: "Terijoki", tr: "Terijoki" } },
-               { x: .6, y: .29, t: { en: "Suomussalmi", tr: "Suomussalmi" } },
-               { x: .86, y: .58, t: { en: "Lake Ladoga", tr: "Ladoga Gölü" } },
-               { x: .36, y: .46, t: { en: "FINLAND", tr: "FİNLANDİYA" } },
-               { x: .9, y: .2, t: { en: "USSR", tr: "SSCB" } }],
-      dots: [[.86, .9], [.28, .88], [.55, .7], [.6, .32], [.74, .84]],
-      arrows: [[.92, .86, .68, .76], [.97, .55, .8, .5], [.97, .32, .66, .31], [.97, .12, .76, .12]],
-      front: [[.74, .02], [.76, .25], [.78, .45], [.76, .62], [.72, .76], [.7, .84]],
-      compass: 1 },
-    sub: [[.05, { en: "Stalin expects a swift victory. Over 400,000 Soviet troops attack about 300,000 Finns, who have almost no tanks.",
-                  tr: "Stalin hızlı bir zafer bekliyor. 400.000’i aşkın Sovyet askeri, neredeyse hiç tankı olmayan 300.000 kadar Fin askerine saldırıyor." }],
-          [.53, { en: "1 December — Moscow sets up a puppet ‘Finnish Democratic Republic’ at Terijoki. The Finns dig in on the Mannerheim Line.",
-                  tr: "1 Aralık — Moskova, Terijoki’de kukla bir ‘Finlandiya Demokratik Cumhuriyeti’ kuruyor. Finler Mannerheim Hattı’nda mevzileniyor." }]] }
+  { s: "title", d: 4, p: {
+      t: { en: "NOVEMBER 1939", tr: "KASIM 1939" },
+      subT: { en: "Thirteen Minutes", tr: "On Üç Dakika" } } },
+  { s: "factory", d: 10,
+    p: { kind: "planes", line: true, sparks: true },
+    cap: { en: "WASHINGTON · 4 NOVEMBER 1939", tr: "WASHINGTON · 4 KASIM 1939" },
+    sub: [
+      [0.06, { en: "A new US Neutrality Act lets Britain and France buy American arms.",
+               tr: "Yeni ABD Tarafsızlık Yasası, İngiltere ve Fransa’ya silah satışına izin verir." }],
+      [0.52, { en: "The rule is cash and carry — pay up front, ship it yourself.",
+               tr: "Kural basit — peşin öde, kendi gemilerinle taşı." }]
+    ] },
+  { s: "noir", d: 12,
+    p: { desk: true, lamp: true, figure: true, papers: true, smoke: true },
+    cap: { en: "MUNICH · 8 NOVEMBER 1939", tr: "MÜNİH · 8 KASIM 1939" },
+    sub: [
+      [0.04, { en: "9.20 p.m. A bomb kills eight in the Bürgerbräukeller. Hitler had left 13 minutes earlier.",
+               tr: "Saat 21.20. Bürgerbräukeller’de bomba sekiz kişiyi öldürür; Hitler 13 dakika önce çıkmıştı." }],
+      [0.47, { en: "GEORG ELSER, UNDER INTERROGATION: “I also wanted to prevent even greater bloodshed through my deed.”",
+               tr: "GEORG ELSER, SORGUDA: “Eylemimle daha da büyük bir kan dökülmesini de önlemek istedim.”" }]
+    ] },
+  { s: "march", d: 10,
+    p: { n: 10, mood: "prisoners", city: true, dir: 1 },
+    cap: { en: "PRAGUE · 17 NOVEMBER 1939", tr: "PRAG · 17 KASIM 1939" },
+    sub: [
+      [0.06, { en: "After student protests, the occupiers close all Czech universities.",
+               tr: "Öğrenci gösterilerinin ardından işgalciler tüm Çek üniversitelerini kapatır." }],
+      [0.50, { en: "Nine student leaders are shot; some 1,200 students go to Sachsenhausen.",
+               tr: "Dokuz öğrenci önderi kurşuna dizilir; 1.200 kadar öğrenci Sachsenhausen’e gönderilir." }]
+    ] },
+  { s: "map", d: 12,
+    p: { region: "north",
+         title: { en: "THE WINTER WAR · 30 NOVEMBER 1939", tr: "KIŞ SAVAŞI · 30 KASIM 1939" },
+         labels: ["helsinki", "viipuri", "leningrad", "lake_ladoga", "suomussalmi", "petsamo", "murmansk"],
+         arrows: [
+           { from: "leningrad", to: "viipuri", side: "soviet" },
+           { from: [33.6, 62.2], to: [30.9, 62.0], side: "soviet" },
+           { from: [32.2, 65.1], to: "suomussalmi", side: "soviet" },
+           { from: "murmansk", to: "petsamo", side: "soviet" }
+         ],
+         countries: ["finland", "ussr"] },
+    cap: { en: "KARELIAN ISTHMUS · 26–30 NOVEMBER", tr: "KARELYA KISTAĞI · 26–30 KASIM" },
+    sub: [
+      [0.04, { en: "Soviet guns shell Mainila, a Soviet border village; Moscow blames Finland.",
+               tr: "Sovyet topları kendi sınır köyleri Mainila’yı döver; Moskova Finlandiya’yı suçlar." }],
+      [0.42, { en: "On 30 November the Red Army invades Finland; bombs fall on Helsinki.",
+               tr: "30 Kasım’da Kızıl Ordu Finlandiya’ya girer; Helsinki bombalanır." }],
+      [0.74, { en: "Finland, a nation of 3.7 million, fights alone.",
+               tr: "3,7 milyonluk Finlandiya tek başına savaşır." }]
+    ] },
+  { s: "winter", d: 10, look: "winter",
+    p: { n: 8, ski: true, forest: true, rifles: true, dir: 1 },
+    sub: [
+      [0.05, { en: "Finnish ski troops in white strike from the forests, then vanish.",
+               tr: "Beyazlar giymiş Fin kayakçıları ormandan vurur, sonra gözden kaybolur." }],
+      [0.48, { en: "The main line of defence, the Mannerheim Line, bars the Karelian Isthmus.",
+               tr: "Asıl savunma hattı olan Mannerheim Hattı, Karelya Kıstağı’nı boydan boya keser." }]
+    ] }
 ] };
 
+/* ---------------------------------------------------------------- DECEMBER 1939 */
 F["1939-12"] = { shots: [
-  { s: "title", d: 3.6, p: { t: { en: "DECEMBER 1939", tr: "ARALIK 1939" },
-                             subT: { en: "Forty Below", tr: "Eksi Kırk Derece" } } },
-  { s: "winter", d: 12, p: { n: 10, rifles: 1, fires: 1, dir: 1 },
-    sub: [[.03, { en: "Suomussalmi, December. Finnish ski troops cut a road-bound Soviet division into isolated pockets.",
-                  tr: "Aralık, Suomussalmi. Kayaklı Fin birlikleri yola mahkûm bir Sovyet tümenini ceplere bölüyor." }],
-          [.4,  { en: "They call them ‘motti’ — a woodcutter’s pile of logs. At forty below, the trapped men freeze.",
-                  tr: "Bunlara ‘motti’ diyorlar, yani oduncunun kütük yığını. Eksi kırkta kuşatılanlar donuyor." }],
-          [.76, { en: "14 December — the League of Nations expels the USSR.",
-                  tr: "14 Aralık — Milletler Cemiyeti SSCB’yi ihraç ediyor." }]] },
-  { s: "naval", d: 11, p: { ships: 4, types: ["warship", "warship", "warship", "warship"], skyMode: "day", flash: 1, burnIdx: 1 },
-    sub: [[.04, { en: "13 December, off the River Plate. The cruisers Exeter, Ajax and Achilles engage the pocket battleship Graf Spee.",
-                  tr: "13 Aralık, La Plata açıkları. Exeter, Ajax ve Achilles kruvazörleri cep zırhlısı Graf Spee ile çatışıyor." }],
-          [.5,  { en: "Exeter is shattered, but the raider is hit too. Graf Spee makes for neutral Montevideo.",
-                  tr: "Exeter ağır yara alıyor ama Alman gemisi de isabet alıyor. Graf Spee tarafsız Montevideo’ya sığınıyor." }]] },
-  { s: "naval", d: 10, p: { ships: 1, types: ["warship"], skyMode: "dusk", sink: 1, sinkIdx: 0, burnIdx: 0 },
-    sub: [[.05, { en: "17 December. Tricked into believing a larger British force waits outside, Captain Langsdorff scuttles his ship.",
-                  tr: "17 Aralık. Dışarıda daha büyük bir İngiliz filosunun beklediğine inandırılan Kaptan Langsdorff gemisini batırıyor." }],
-          [.55, { en: "Three days later, in Buenos Aires, Langsdorff takes his own life.",
-                  tr: "Üç gün sonra Langsdorff, Buenos Aires’te canına kıyıyor." }]] },
-  { s: "city", d: 11, p: { skyMode: "night", snow: 1, landmark: "none", lights: 0 },
-    sub: [[.05, { en: "27 December, just before 2 a.m. A magnitude 7.8 earthquake destroys Erzincan in eastern Türkiye.",
-                  tr: "27 Aralık, saat ikiye doğru. 7,8 büyüklüğünde bir deprem Doğu Anadolu’da Erzincan’ı yerle bir ediyor." }],
-          [.5,  { en: "Nearly 33,000 people die in the snow and the cold — one of the deadliest disasters in the Republic’s history.",
-                  tr: "Kar ve ayazın ortasında yaklaşık 33.000 kişi hayatını kaybediyor; Cumhuriyet tarihinin en büyük felaketlerinden biri." }]] }
+  { s: "title", d: 4, p: {
+      t: { en: "DECEMBER 1939", tr: "ARALIK 1939" },
+      subT: { en: "The Cruel Winter", tr: "Acımasız Kış" } } },
+  { s: "naval", d: 11,
+    p: { ships: 4, types: ["warship", "warship", "warship", "warship"], skyMode: "day", flash: true, burnIdx: 1 },
+    cap: { en: "RIVER PLATE · 13 DECEMBER 1939", tr: "LA PLATA · 13 ARALIK 1939" },
+    sub: [
+      [0.05, { en: "Three British cruisers catch the raider Admiral Graf Spee off the River Plate.",
+               tr: "Üç İngiliz kruvazörü, akıncı gemisi Admiral Graf Spee’yi La Plata açıklarında yakalar." }],
+      [0.47, { en: "Exeter is battered; the damaged Graf Spee runs for neutral Montevideo.",
+               tr: "Exeter ağır yara alır; hasarlı Graf Spee tarafsız Montevideo’ya sığınır." }]
+    ] },
+  { s: "noir", d: 12,
+    p: { desk: true, lamp: true, papers: true, figure: true, blinds: true },
+    cap: { en: "BUENOS AIRES · 19–20 DECEMBER", tr: "BUENOS AIRES · 19–20 ARALIK" },
+    sub: [
+      [0.04, { en: "On 17 December Captain Langsdorff scuttles his ship to spare his crew.",
+               tr: "17 Aralık’ta Kaptan Langsdorff, mürettebatını kurtarmak için gemisini batırır." }],
+      [0.40, { en: "LANGSDORFF, LAST LETTER: “…his personal fate cannot be separated from that of his ship.”",
+               tr: "LANGSDORFF, SON MEKTUBU: “…kişisel kaderi, gemisinin kaderinden ayrı düşünülemez.”" }],
+      [0.82, { en: "Then he shoots himself.",
+               tr: "Sonra kendini vurur." }]
+    ] },
+  { s: "map", d: 11, look: "winter",
+    p: { region: "north",
+         title: { en: "SUOMUSSALMI · DECEMBER 1939", tr: "SUOMUSSALMI · ARALIK 1939" },
+         labels: ["suomussalmi", "helsinki", "viipuri", "leningrad", "lake_ladoga"],
+         arrows: [{ from: [32.2, 65.1], to: "suomussalmi", side: "soviet" }],
+         stains: [{ at: "suomussalmi", km: 35 }],
+         front: [[28.7, 60.33], [29.2, 60.45], [29.8, 60.5], [30.5, 60.56]],
+         countries: ["finland", "ussr"] },
+    sub: [
+      [0.05, { en: "At Suomussalmi the Finns chop a Soviet division into pockets and destroy it.",
+               tr: "Suomussalmi’de Finler bir Sovyet tümenini ceplere bölüp yok eder." }],
+      [0.46, { en: "They call each pocket a motti — a stack of firewood waiting to be cut.",
+               tr: "Her cebe motti derler — kesilmeyi bekleyen bir odun yığını." }]
+    ] },
+  { s: "winter", d: 9, look: "winter",
+    p: { n: 6, blizzard: true, forest: true, fires: 2, dir: -1 },
+    sub: [
+      [0.06, { en: "On 14 December the League of Nations expels the Soviet Union.",
+               tr: "14 Aralık’ta Milletler Cemiyeti Sovyetler Birliği’ni üyelikten çıkarır." }],
+      [0.50, { en: "It is the League’s last act of any weight. Finland still fights alone.",
+               tr: "Bu, Cemiyet’in son önemli kararıdır. Finlandiya ise hâlâ yalnız savaşır." }]
+    ] },
+  { s: "ruins", d: 12, look: "winter",
+    p: { skyMode: "night", snow: true, n: 3 },
+    cap: { en: "ERZINCAN · 27 DECEMBER 1939", tr: "ERZİNCAN · 27 ARALIK 1939" },
+    sub: [
+      [0.04, { en: "Just before 2 a.m. an earthquake of magnitude 7.8 destroys Erzincan.",
+               tr: "Saat 02.00’ye doğru 7,8 büyüklüğünde bir deprem Erzincan’ı yerle bir eder." }],
+      [0.40, { en: "Nearly 33,000 die in the rubble, the snow and the freezing night.",
+               tr: "Enkazda, karda ve dondurucu gecede 33.000’e yakın kişi ölür." }],
+      [0.72, { en: "The North Anatolian Fault has torn open along some 360 km.",
+               tr: "Kuzey Anadolu Fayı yaklaşık 360 km boyunca kırılmıştır." }]
+    ] }
 ] };
 
 })(window.WW2FILMS);

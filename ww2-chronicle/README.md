@@ -1,97 +1,114 @@
-# The Second World War, Month by Month · İkinci Dünya Savaşı, Ay Ay
+# The Second World War, Month by Month · Ay Ay İkinci Dünya Savaşı
 
 A bilingual (English / Turkish) educational chronicle of the Second World War,
-told one month at a time — from the invasion of Poland on 1 September 1939 to
-the surrender signed in Tokyo Bay on 2 September 1945. It is set as a classic
-“wartime dispatch archive”: aged newsprint, letterpress headings, typewritten
-datestamps, and a short silent film under every month.
+told one month at a time from September 1939 to September 1945: what
+happened, where, and why it mattered. It is written in plain language from the
+consensus of the standard histories, set like a fine printed book, and every
+month comes with a short animated film.
+
+The site is a single static page. It needs no server, no installation and no
+network: open it and read.
 
 ## Features
 
-- **73 monthly dispatches** (September 1939 – September 1945) in seven volumes.
-  Each month has a headline, a short overview and 5–8 dated events, every event
-  tagged by theatre (Western/Eastern Front, Pacific, Mediterranean & Africa,
-  War at Sea, Air War, the Holocaust, Türkiye, Politics & Diplomacy, Home
-  Fronts, Science & Production, China–Burma–India).
-- **Prologue and epilogue**: *The Road to War* (1919 – August 1939) and
-  *Aftermath* (1945–1957).
-- **EN | TR toggle** in the masthead and in the sticky year navigation. The
-  choice is remembered (`localStorage`, key `ww2.lang`); the first visit follows
-  the browser language. Switching re-renders in place and keeps your reading
-  position.
-- **A film for every month** — press **▶** under a month card. The films are
-  silent, stylised period animations drawn live on a canvas; the subtitles carry
-  the speech, and whenever a line is spoken or quoted the **speaker's name**
-  appears in brass small caps above it. Their look — film-print grain, gate
-  weave, grading, animation on twos, multiplane silhouettes — follows an
-  analysis of twenty WWII-era and WWII-themed animated works, documented in
-  [`CINEMA-STYLE.md`](CINEMA-STYLE.md).
-- **İlber Ortaylı (1947–2026) and Celâl Şengör (b. 1955)**: their views appear
-  as margin notes *inside* the month cards they illuminate, and in a *Voices*
-  section with short biographies. Every item is a paraphrase — never inside
-  quotation marks — and names its source (book, column or broadcast).
-- **The Human Cost**: contested figures are given as scholarly ranges (for
-  example 70–85 million dead in total), never with false precision.
-- **Sources**: a grouped bibliography of the standard scholarly literature,
-  each work with a one-line note.
-- Print stylesheet; responsive down to 360 px; keyboard accessible.
+- **73 months, seven volumes.** Each year opens like the title page of a
+  volume; each month is a card with a datestamp, a short introduction, a
+  **Why it mattered / Neden önemliydi** box and six to eight dated events
+  tagged by theatre of war.
+- **English and Turkish.** One button switches every word on the page (and the
+  films' subtitles). The Turkish is written as natural Turkish prose, not
+  translated line by line. Your choice is remembered in this browser; on a
+  first visit the page follows your browser's language. Switching keeps your
+  place on the page.
+- **A film for every month.** Each month has a ▶ button that plays a silent
+  animated film of about a minute on its agreements, conferences and battles.
+  Subtitles carry the speech, and every spoken or quoted line is headed by its
+  speaker's name (for example `CHURCHILL, to the Commons`). The animation is
+  dark-toned, stylised and deliberately period in feel: film grain, gate
+  weave, iris transitions and silhouettes lit like an animated noir series,
+  following the style analysis of twenty wartime and war-themed animated works
+  in `CINEMA-STYLE.md`.
+- **Real maps.** The briefing maps in the films are drawn from Natural Earth
+  coastlines, rivers and lakes, with occupation zones that spread like ink.
+- **İlber Ortaylı and Celâl Şengör.** Margin notes set beside the months, and a
+  Voices section, paraphrase the historian İlber Ortaylı (1947–2026) and the
+  geologist Celâl Şengör. Each note names its source, and nothing is presented
+  as a quotation.
+- **Reference.** A theatre filter and a full-text search over every event (in
+  the language you are reading, accent-insensitive), a prologue from 1919 and
+  an aftermath to 1957, the human cost as a ledger of scholarly ranges, a
+  glossary, a who's who grouped by side, and the sources with a statement of
+  method.
+- **Made to be read anywhere.** Works offline and from `file://`; readable on a
+  phone (down to 360 px wide); keyboard accessible with visible focus;
+  respects reduced-motion settings; prints cleanly.
 
-## Running it
+## How to run
 
-No build step and no dependencies. Either open `index.html` directly in a
-browser (it works offline from `file://`), or serve the folder:
+Open `index.html` in a current browser (Chrome, Edge, Firefox or Safari). That
+is all.
+
+If your browser is strict about local files, serve the folder instead:
 
 ```sh
 cd ww2-chronicle
 python3 -m http.server 8000
-# then visit http://localhost:8000/
 ```
+
+and visit <http://localhost:8000/>.
 
 ## Structure
 
 ```
 ww2-chronicle/
-  index.html            page shell; loads data, engine, films, then the renderer
-  css/style.css         design system (archive / letterpress), cinema overlay, print
-  js/app.js             bilingual renderer, language toggle, ▶ film buttons
-  js/cinema.js          the animation engine (canvas 960×540, film-print treatment)
-  CINEMA-STYLE.md       the period-animation study and the rules the engine follows
-  js/data/prelude.js    The Road to War, 1919 – August 1939
-  js/data/y1939.js …    one file per year, 1939–1945 (73 months in all)
-  js/data/y1945.js
-  js/data/voices.js     Ortaylı and Şengör: biographies and paraphrased views
-  js/data/notes.js      margin notes, keyed by month ("1943-07")
-  js/data/extra.js      aftermath (1945–1957), the human cost, sources
-  js/films/f1939.js …   one film per month, grouped by year
-  js/films/f1945.js
-  SPEC.md               the data formats and the engine contract
+  index.html            the page: loads the data, the maps, the film engine and the films
+  css/style.css         the design system: typography, layout, print, the film overlay
+  js/app.js             the renderer: builds the bilingual page from the data
+  js/data/prelude.js    the road to war, 1919 – August 1939
+  js/data/y1939.js …    one file per year of the war (1939 … 1945)
+  js/data/voices.js     İlber Ortaylı and Celâl Şengör: portraits and paraphrased views
+  js/data/notes.js      the margin notes, keyed by month
+  js/data/extra.js      the aftermath, the human cost, sources and method
+  js/data/reference.js  glossary and who's who
+  js/geo.js             Natural Earth geography, gazetteer and occupation zones
+  js/cinema.js          the animation engine (canvas, no audio)
+  js/films/f1939.js …   the films, one file per year, written as shot lists
+  CINEMA-STYLE.md       the style analysis behind the animation
+  SPEC.md               the build specification: data formats, engine and map contracts
+  review/               the fact-check and Turkish review logs
 ```
 
-Scripts load in a fixed order (data, then `cinema.js`, then the films, then
-`app.js`), but the renderer sorts years and months itself, so the order of the
-data never matters. Every data and film file is optional: if one is missing or
-malformed, the page still renders everything else (a month without a film simply
-shows no ▶ button). All JavaScript is plain ES5 in self-contained modules, with
-no build step. For tests and the console, `window.WW2APP` exposes `lang()`,
-`setLang('en' | 'tr')` and `render()`.
+All content lives in plain JavaScript data files that fill a shared
+`window.WW2` object (films fill `window.WW2FILMS`), so the text can be
+corrected without touching the code. Every visible string exists in both
+languages as `{ en: "…", tr: "…" }`. There is no build step and no third-party
+code; every script is plain ES5 and passes `node --check`.
 
-## A note on accuracy
+## Accuracy and review
 
-The text was written and checked against the standard scholarly literature on
-the war (Weinberg, Overy, Beevor, Evans, Kershaw, Friedländer, Hastings, Toll,
-Frank, Snyder, Tooze, Mazower, the official multi-volume histories, and Turkish
-scholarship — see *Sources* on the page). A few principles apply throughout:
+The chronicle rests on the consensus of the standard scholarly literature
+(among others Weinberg, Overy, Beevor, Evans, Kershaw, Friedländer, Hilberg,
+Snyder, Tooze, Hastings, Glantz and House, Mitter, Deringil, Zürcher and
+Koçak, and the official histories); the full list is in the Sources section of
+the page. Dates, figures and quotations that were not beyond doubt were checked
+again. Contested figures are given as ranges rather than false precision (for
+example 70–85 million dead in all). Words appear in quotation marks only where
+the wording is documented; everything else is paraphrased. After drafting, the
+text went through a separate review of facts and of the Turkish; every factual
+and quotation correction is logged, with its reason, in `review/R1.md`–`R3.md`.
 
-- Quotations are limited to documented, attested wording; anything less certain
-  is given as unquoted narration.
-- Ortaylı and Şengör are paraphrased, never quoted, and each note names its
-  source. The alleged 1932 Atatürk–MacArthur “prophecy” interview, a later
-  fabrication, is deliberately left out.
-- Contested totals (overall dead, Soviet losses, Dresden, the Leningrad siege,
-  the Bengal famine, China, Hiroshima and Nagasaki) are given as ranges.
-- The Holocaust is described in sober, factual prose and never omitted; in the
-  films it is shown only through quiet, restrained imagery. The atomic bombings
-  are shown without spectacle. Third Reich insignia are never drawn.
+The films follow the same rules, and a few more: no hateful symbol is ever
+drawn; the Holocaust appears only in quiet, restrained images of remembrance;
+the atomic bombings are shown through silence and their human cost, never as
+spectacle; and no technical weapon details appear anywhere.
 
-The films are interpretive reconstructions for teaching, not documentary
-footage. Corrections are welcome.
+This is a summary for learning, not original research. Errors may remain;
+readers who want to go further should turn to the books listed under Sources.
+
+## Credits
+
+- Map data: [Natural Earth](https://www.naturalearthdata.com/), public domain.
+- Typefaces: Georgia and Courier New (or your system's equivalents); nothing is
+  downloaded.
+- The margin notes and the Voices section paraphrase published books, columns
+  and recorded talks of İlber Ortaylı and Celâl Şengör; each is cited in place.
