@@ -244,8 +244,11 @@ function setupPost(){
   const s=new THREE.Vector2(); renderer.getDrawingBufferSize(s);
   if(post.w===s.x&&post.h===s.y)return;
   post.w=s.x; post.h=s.y;
-  for(const k of ['rtScene','rtA','rtB','rtLdr']) if(post[k]) post[k].dispose();
+  for(const k of ['rtScene','rtA','rtB','rtLdr']) if(post[k]){ if(post[k].depthTexture) post[k].depthTexture.dispose(); post[k].dispose(); }
   post.rtScene=makeRT(s.x,s.y,{depthBuffer:true});
+  /* 32-bit float depth: render-target depth buffers default to 16 bits, too coarse for ground layers (lawns, paving,
+     runway paint) a few centimetres apart once they are more than a few hundred metres away */
+  post.rtScene.depthTexture=new THREE.DepthTexture(s.x,s.y,THREE.FloatType);
   post.rtA=makeRT(s.x>>1,s.y>>1); post.rtB=makeRT(s.x>>1,s.y>>1);
   post.rtLdr=makeRT(s.x,s.y,{type:THREE.UnsignedByteType});
   blurMat.uniforms.px.value.set(1/(s.x>>1),1/(s.y>>1));
@@ -735,7 +738,7 @@ float fGlass=0.; vec3 fEmis=vec3(0.); float fRough=.9, fMetal=0.; vec3 fNrm=vec3
   vec2 cu=uv*T.zw, cell=floor(cu), fw=fwidth(cu); float far=smoothstep(.3,.8,max(fw.x,fw.y)), seed=vFB.y+Lf*13.;
   float on=mix(step(fHash(vec3(cell,seed)), M.z*(.35+1.3*fHash(vec3(cell.y,seed,7.1)))), M.z, far);
   vec3 lamp=mix(fHash(vec3(seed,cell.y,3.3))<M.w ? vec3(1.,.62,.28) : vec3(.62,.74,1.), mix(vec3(.62,.74,1.),vec3(1.,.62,.28),M.w), far);
-  fEmis=lamp*fGlass*on*uNight*mix(.6+.6*fHash(vec3(cell.yx,seed+5.)),.9,far); }`)
+  fEmis=lamp*fGlass*on*uNight*mix(.6+.6*fHash(vec3(cell.yx,seed+5.)),.55,far); }`)
       .replace('#include <color_fragment>','')
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=fRough;')
       .replace('#include <metalnessmap_fragment>','float metalnessFactor=fMetal;')
