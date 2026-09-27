@@ -70,7 +70,7 @@ function buildWest(ctx) {
     fragEmissive: 'totalEmissiveRadiance += vec3(1.0, 0.72, 0.42) * 0.035 * uNight;',
   });
   const mCable = wireMaterial({ color: '#8d9499', rough: 0.5 });
-  const mLED = wireMaterial({ color: '#7d8388', rough: 0.5, led: { color: [1.0, 0.97, 0.9], intensity: 38, facing: [-F.right(U.W4).x, -F.right(U.W4).z] } });
+  const mLED = wireMaterial({ color: '#7d8388', rough: 0.5, led: { color: [1.0, 0.97, 0.9], intensity: 14, facing: [-F.right(U.W4).x, -F.right(U.W4).z] } });
 
   // ----------------------------------------------------------------- towers (instanced x4) + piers
   const tGeo = buildWestTower();

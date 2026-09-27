@@ -22,7 +22,10 @@ function buildGlyphAtlas() {
   const cell = 128, cols = 4, rows = 2;
   const cnv = document.createElement('canvas'); cnv.width = cell * cols; cnv.height = cell * rows;
   const ctx = cnv.getContext('2d');
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cnv.width, cnv.height);
+  // Leave the canvas fully transparent (alpha 0) — only the glyph strokes get painted (alpha 1,
+  // white). A previous version filled the background opaque black, which alphaTest can't cut
+  // (alpha was 1 everywhere), so every designator showed as a solid black tile over the asphalt.
+  ctx.clearRect(0, 0, cnv.width, cnv.height);
   ctx.fillStyle = '#fff';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const uv = {};

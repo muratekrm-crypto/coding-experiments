@@ -140,7 +140,7 @@ function ferryBuilding(ctx) {
     }
   }
   const C = [fr.o.x, fr.o.y, fr.o.z];
-  const mF = facadeMaterial({ key: 'ferry', base: '#dbcfb6', rough: 0.85, glass: '#23262a', center: C, pitch: [6.4, 7.6], win: [0.2, 0.16, 0.86], lit: 0.55, litColor: [1.0, 0.72, 0.42], yRange: [fr.o.y + 0.5, fr.o.y + 16.4], flood: { color: [0.22, 0.2, 0.16], y0: 0, y1: 80, bottom: 1, top: 1 } });
+  const mF = facadeMaterial({ key: 'ferry', base: '#dbcfb6', rough: 0.85, glass: '#23262a', center: C, pitch: [6.4, 7.6], win: [0.2, 0.16, 0.86], lit: 0.45, litColor: [0.55, 0.4, 0.24], yRange: [fr.o.y + 0.5, fr.o.y + 16.4], flood: { color: [0.22, 0.2, 0.16], y0: 0, y1: 80, bottom: 1, top: 1 } });
   const mT = facadeMaterial({ key: 'ferryT', base: '#ddd1b8', rough: 0.85, glass: '#24272b', center: C, pitch: [2.2, 5.0], win: [0.3, 0.2, 0.8], lit: 0.0, yRange: [fr.o.y + 55, fr.o.y + 62], flood: { color: [0.5, 0.46, 0.38], y0: 0, y1: 80, bottom: 0.7, top: 1.0 } });
   const mR = new THREE.MeshStandardMaterial({ color: new THREE.Color('#7b817e'), roughness: 0.7, metalness: 0.2 });
   const mClock = enhance(new THREE.MeshStandardMaterial({ color: new THREE.Color('#f1ede2'), roughness: 0.5 }), {
@@ -196,7 +196,7 @@ function cityHall(ctx) {
   gg.cylinder([0, 93.4, 0], [0, 94.8, 0], 0.25, 0.05, 6);
   gg.lathe([[17.3, 41], [17.3, 41.6]], 40);
   const C = [fr.o.x, fr.o.y, fr.o.z];
-  const mB = facadeMaterial({ key: 'cityhall', base: '#dcd8ce', rough: 0.8, glass: '#2a2d30', center: C, pitch: [3.6, 6.0], win: [0.26, 0.2, 0.78], lit: 0.25, yRange: [fr.o.y + 1, fr.o.y + 25], flood: { color: [0.26, 0.25, 0.22], y0: 0, y1: 100, bottom: 1, top: 1 } });
+  const mB = facadeMaterial({ key: 'cityhall', base: '#dcd8ce', rough: 0.8, glass: '#2a2d30', center: C, pitch: [3.6, 6.0], win: [0.26, 0.2, 0.78], lit: 0.22, litColor: [0.45, 0.36, 0.25], yRange: [fr.o.y + 1, fr.o.y + 25], flood: { color: [0.26, 0.25, 0.22], y0: 0, y1: 100, bottom: 1, top: 1 } });
   const mS = stone('#e0dcd2', 'chStone', [0.4, 0.38, 0.34]);
   const mD = enhance(new THREE.MeshStandardMaterial({ color: new THREE.Color('#5b716b'), roughness: 0.45, metalness: 0.55 }), { key: 'chDome', macro: 0.08, macroScale: 0.2, flood: { color: [0.55, 0.55, 0.5], y0: 60, y1: 90, bottom: 1, top: 0.7 } });
   const mG = metal('#e0b458', 'gold', 0.28, [0.5, 0.36, 0.12]);
@@ -289,7 +289,7 @@ function oraclePark(ctx) {
   gb.lathe([[3.2, 0], [3.4, 3], [4.1, 7.5], [3.2, 11.5], [3.5, 14.5], [2.2, 19], [1.4, 22.5], [1.5, 24.4]], 20, { a: bx, c: bz });
   gb.lathe([[0.01, 0], [5.5, 3], [6.5, 7], [5.4, 10.5], [2.5, 12.5], [0.2, 13]], 16, { a: bx + 14, c: bz - 8 });
   const C = [fr.o.x, fr.o.y, fr.o.z];
-  const mBrick = facadeMaterial({ key: 'oracle', base: '#8f5a45', rough: 0.9, glass: '#2d2a28', center: C, pitch: [7.5, 9], win: [0.18, 0.1, 0.72], lit: 0.5, litColor: [1, 0.85, 0.6], flood: { color: [0.05, 0.05, 0.05], y0: 0, y1: 60, bottom: 1, top: 1 } });
+  const mBrick = facadeMaterial({ key: 'oracle', base: '#8f5a45', rough: 0.9, glass: '#2d2a28', center: C, pitch: [7.5, 9], win: [0.18, 0.1, 0.72], lit: 0.5, litColor: [0.5, 0.42, 0.3], flood: { color: [0.05, 0.05, 0.05], y0: 0, y1: 60, bottom: 1, top: 1 } });
   const mSeats = enhance(new THREE.MeshStandardMaterial({ color: new THREE.Color('#2a4f41'), roughness: 0.75, side: THREE.DoubleSide }), { key: 'seats', macro: 0.25, macroScale: 0.3, fragDiffuse: 'diffuseColor.rgb *= 0.8 + 0.3 * step(0.5, fract(vLmW.y * 1.1));' });
   const mField = enhance(new THREE.MeshStandardMaterial({ color: new THREE.Color('#3f7a35'), roughness: 0.9 }), {
     key: 'field', macro: 0.08, uniforms: { uHP: { value: W(fr, hp, 0, 0) }, uAx: { value: new THREE.Vector2(fr.ex.x, fr.ex.z) } },

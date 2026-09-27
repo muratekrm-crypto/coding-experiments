@@ -61,7 +61,7 @@ function transamerica(ctx) {
   gs.loft([{ b: 212, pts: sq(half(212)) }, { b: 236, pts: sq(half(236)) }, { b: APEX - 2.5, pts: sq(0.45) }], { capTop: true });
   gs.cylinder([0, APEX - 2.6, 0], [0, APEX, 0], 0.35, 0.08, 6);
 
-  const mFac = facadeMaterial({ key: 'tam', base: '#ece8df', rough: 0.72, glass: '#15191c', center: [fr.o.x, fr.o.y, fr.o.z], pitch: [1.83, 3.92], win: [0.22, 0.2, 0.78], lit: 0.4, yRange: [fr.o.y + 9, fr.o.y + 212], litColor: [1.0, 0.8, 0.55], flood: { color: [0.16, 0.15, 0.13], y0: 0, y1: 212, bottom: 1, top: 0.6 } });
+  const mFac = facadeMaterial({ key: 'tam', base: '#ece8df', rough: 0.72, glass: '#15191c', center: [fr.o.x, fr.o.y, fr.o.z], pitch: [1.83, 3.92], win: [0.22, 0.2, 0.78], lit: 0.3, yRange: [fr.o.y + 9, fr.o.y + 212], litColor: [0.42, 0.34, 0.24], flood: { color: [0.06, 0.058, 0.052], y0: 0, y1: 212, bottom: 1, top: 0.5 } });
   const mSpire = enhance(new THREE.MeshStandardMaterial({ color: new THREE.Color('#cfd3d6'), metalness: 0.75, roughness: 0.32 }), { key: 'spire', emissiveNight: [0.55, 0.5, 0.42], macro: 0.05 });
   const mDark = enhance(new THREE.MeshStandardMaterial({ color: new THREE.Color('#2a2c2e'), roughness: 0.25, metalness: 0.2 }), { key: 'lobby', emissiveNight: [0.35, 0.3, 0.22] });
   const group = new THREE.Group(); group.name = 'transamerica';
@@ -92,7 +92,7 @@ function salesforce(ctx) {
   gr.prism(roundRect(hOf(272) - 1.5, hOf(272) - 1.5, 8, 4), 268, 272, 3);                  // mechanical roof inside the crown
   gr.prism(roundRect(hOf(TOP) - 0.6, hOf(TOP) - 0.6, 9, 4), TOP - 1.2, TOP, 2);           // crown top ring (open centre look)
   const C = [fr.o.x, fr.o.y, fr.o.z];
-  const mFac = facadeMaterial({ key: 'sft', base: '#ebe8e2', rough: 0.45, metal: 0.25, glass: '#96a3ae', glassRough: 0.07, glassMetal: 0.85, center: C, pitch: [1.52, 4.15], win: [0.14, 0.06, 0.97], lit: 0.45, yRange: [fr.o.y + 4, fr.o.y + 270], litColor: [0.95, 0.9, 0.8], flood: { color: [0.05, 0.05, 0.055], y0: 0, y1: 330, bottom: 1, top: 1 } });
+  const mFac = facadeMaterial({ key: 'sft', base: '#ebe8e2', rough: 0.45, metal: 0.25, glass: '#96a3ae', glassRough: 0.07, glassMetal: 0.85, center: C, pitch: [1.52, 4.15], win: [0.14, 0.06, 0.97], lit: 0.28, yRange: [fr.o.y + 4, fr.o.y + 270], litColor: [0.42, 0.4, 0.36], flood: { color: [0.05, 0.05, 0.055], y0: 0, y1: 330, bottom: 1, top: 1 } });
   // crown: same fins, open between them (discard), LED light art at night
   const mCrown = facadeMaterial({
     key: 'sftCrown', base: '#efece6', rough: 0.4, metal: 0.25, glass: '#10151a', center: C, pitch: [1.52, 4.15], win: [0.2, 0.0, 1.0], lit: 0, yRange: [270.5 + fr.o.y, 1e5], side: THREE.DoubleSide,
@@ -101,7 +101,7 @@ function salesforce(ctx) {
       float w = 0.5 + 0.5 * sin(a * 3.0 + uTime * 0.35 + sin(yy * 0.11 - uTime * 0.6) * 1.8);
       float b = smoothstep(0.55, 1.0, 0.5 + 0.5 * sin(yy * 0.23 + a * 5.0 - uTime * 0.9));
       float band = smoothstep(0.0, 6.0, yy) * (1.0 - smoothstep(50.0, 56.0, yy));
-      totalEmissiveRadiance += vec3(0.95, 0.97, 1.0) * (0.25 + 1.6 * w * w + 1.2 * b) * band * (1.0 - fwin * (1.0 - ffar)) * uNight; }`,
+      totalEmissiveRadiance += vec3(0.95, 0.97, 1.0) * (0.1 + 0.75 * w * w + 0.55 * b) * band * (1.0 - fwin * (1.0 - ffar)) * uNight; }`,
   });
   const mRoof = new THREE.MeshStandardMaterial({ color: new THREE.Color('#5d6164'), roughness: 0.8 });
   const group = new THREE.Group(); group.name = 'salesforce';

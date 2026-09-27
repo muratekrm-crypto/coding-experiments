@@ -68,7 +68,7 @@ export function buildA320(def, engine) {
   const inset = (d) => (z) => { const s = sec(z); return { ...s, w: Math.max(0, s.w - d), yt: s.yt - d, yb: s.yb + d }; };
   B.add('glass', loft({ zs: stations([{ a: -16.35, b: -13.95, n: 36 }]), section: inset(0.006), seg: 18 }));
   const IN = paintInterior();
-  B.add('interior', loft({ zs: stations([{ a: -17.15, b: -13.1, n: 44 }]), section: inset(0.03), seg: 18, uv: IN.atlas.loftUV('fusL', 'fusR'), capEnd: true }));
+  B.add('interior', loft({ zs: stations([{ a: -17.15, b: -13.1, n: 44 }]), section: inset(0.03), seg: 18, uv: IN.atlas.loftUV('fusL', 'fusR'), capStart: true, capEnd: true }));
   // windshield centre post along the crown
   const crown = pchip(LINES.top);
   const post = [];
@@ -337,8 +337,8 @@ export function buildA320(def, engine) {
   ], {
     radius: 22,
     spots: [
-      { kind: 'landing', pos: [0, -2.0, -3.4], dir: [0, -0.075, -1], intensity: 150000, angle: 12, penumbra: 0.45 },
-      { kind: 'taxi', pos: [0, -2.62, -11.62], dir: [0, -0.16, -1], intensity: 45000, angle: 26, penumbra: 0.6, gearLight: true, bone: bones.noleo },
+      { kind: 'landing', pos: [0, -2.0, -3.4], dir: [0, -0.075, -1], intensity: 90000, angle: 12, penumbra: 0.45 },
+      { kind: 'taxi', pos: [0, -2.62, -11.62], dir: [0, -0.16, -1], intensity: 28000, angle: 26, penumbra: 0.6, gearLight: true, bone: bones.noleo },
     ],
   });
   lights.attach(built.group);
@@ -394,7 +394,7 @@ export function buildA320(def, engine) {
       setRot(bones.nwheel, wheelAng.nose); setRot(bones.mwheelR, wheelAng.mainR); setRot(bones.mwheelL, wheelAng.mainL);
       // logo lights (emissive fin) at night with nav lights on
       const night = engine?.env?.nightFactor ?? 0;
-      mats.paint.emissiveIntensity = state.lights?.nav ? 0.35 * night : 0;
+      mats.paint.emissiveIntensity = state.lights?.nav ? 0.2 * night : 0;
       lights.update(state, t, built.group);
     },
     setView() { },
