@@ -160,10 +160,10 @@ void cityFacade(float isRoof, out vec3 alb, out float rough, out float metal, ou
     // coated curtain-wall glass: base colour acts as the specular (F0) tint via high metalness
     glassT = t < 0.2 ? vec3(0.2, 0.3, 0.33) : t < 0.4 ? vec3(0.2, 0.25, 0.33) : t < 0.6 ? vec3(0.28, 0.29, 0.3) : t < 0.72 ? vec3(0.31, 0.25, 0.19) : t < 0.9 ? vec3(0.46, 0.48, 0.5) : vec3(0.16, 0.22, 0.2);
     gMetal = mix(0.78, 0.95, r2); gRough = mix(0.035, 0.1, r0);
-    litP = 0.42; litC = vec3(0.86, 0.92, 1.0);
+    litP = 0.42; litC = mix(vec3(1.0, 0.9, 0.74), vec3(0.85, 0.92, 1.0), step(0.65, r0));
   } else if (kind == ${S.OFFICE_STONE}.0) {
     colW = mix(1.5, 2.6, r0); winW = mix(0.45, 0.72, r1); sill = 0.24; winH = mix(0.5, 0.62, r2); ground = 3.0; frameW = 0.04; frameC = wallC * 0.7;
-    litP = 0.38; litC = mix(vec3(0.9, 0.93, 1.0), vec3(1.0, 0.82, 0.6), step(0.6, r2)); glassT = vec3(0.04, 0.05, 0.06); gMetal = 0.15;
+    litP = 0.38; litC = mix(vec3(1.0, 0.88, 0.7), vec3(1.0, 0.8, 0.58), step(0.5, r2)); glassT = vec3(0.04, 0.05, 0.06); gMetal = 0.15;
   } else if (kind == ${S.RETAIL}.0) {
     colW = 3.0; winW = 0.5; sill = 0.3; winH = 0.45; ground = 2.0; litP = 0.3;
   } else if (kind == ${S.INDUSTRIAL}.0) {
@@ -289,11 +289,13 @@ void cityFacade(float isRoof, out vec3 alb, out float rough, out float metal, ou
   if (curtain > 0.5) { lit = step(ch3(seed * 2.0 + 1.0, floor(col / 3.0), fl), litP); li = mix(0.35, 0.9, ch3(seed, fl, 3.0)); }
   else { lit = step(ch3(seed * 2.0 + 1.0, col + L * 5.0, fl), litP); li = mix(0.3, 1.2, ch3(seed + 3.0, col, fl * 3.0)); }
   vec3 lc = litC * li;
+  float wtint = ch3(seed + 9.0, col, fl);
+  lc *= wtint < 0.12 ? vec3(0.75, 0.85, 1.1) : wtint > 0.9 ? vec3(1.1, 0.85, 0.6) : vec3(1.0);
   if (resi > 0.5) lc = mix(lc, vec3(1.0, 0.85, 0.62) * li, step(0.8, ch3(seed, col * 3.0, fl)));
   vec3 winE = mix(lc * lit, litC * litP * 0.7, lodF);
   emis += winE * win * uNight * uWinBright * (ribbon > 0.5 && kind == ${S.PARKING}.0 ? 0.6 : 1.0);
   // crown lighting on towers
-  if (H > 80.0) {
+  if (H > 80.0 && r1 < 0.45) {
     float crown = smoothstep(H - 7.0, H - 5.5, v);
     vec3 cc = r2 < 0.55 ? vec3(1.0, 0.9, 0.75) : r2 < 0.8 ? vec3(0.8, 0.9, 1.0) : r2 < 0.9 ? vec3(0.4, 0.7, 1.0) : vec3(1.0, 0.5, 0.3);
     emis += cc * crown * 0.9 * uNight;

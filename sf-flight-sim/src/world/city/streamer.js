@@ -67,7 +67,7 @@ export class CityStreamer {
           const ci = cz * this.cols + cx;
           const c = { type: 'chunk', ci, x0: REGION.minX + cx * CHUNK, z0: REGION.minZ + cz * CHUNK, size: CHUNK, dist: 1e9, tile: t,
             bCount: counts?.bCount?.[ci] || 0, rCount: counts?.rCount?.[ci] || 0, useLod0: false };
-          c.lod0 = new Layer(c, 'bld', 0); c.lod1 = new Layer(c, 'bld', 1); c.roads = new Layer(c, 'road', 1);
+          c.lod0 = new Layer(c, 'bld', 0); c.lod1 = new Layer(c, 'bld', 1); c.roads = new Layer(c, 'road', 1); c.roads0 = new Layer(c, 'road', 0);
           t.chunks.push(c);
           t.bCount += c.bCount; t.rCount += c.rCount;
         }
@@ -77,7 +77,7 @@ export class CityStreamer {
     this.layers = [];
     for (const t of this.tiles) {
       this.layers.push(t.lod2, t.lod3, t.roads);
-      for (const c of t.chunks) this.layers.push(c.lod0, c.lod1, c.roads);
+      for (const c of t.chunks) this.layers.push(c.lod0, c.lod1, c.roads, c.roads0);
     }
     this.frustum = new THREE.Frustum();
     this._m = new THREE.Matrix4();
@@ -113,14 +113,18 @@ export class CityStreamer {
           c.useLod0 = c.bCount > 0 && c.dist < (c.useLod0 ? near * 1.15 : near);
           if (c.bCount > 0) { c.lod1.wanted = true; if (!c.lod1.ready) allReady = false; }
           if (c.rCount > 0) { c.roads.wanted = true; if (!c.roads.ready) allReady = false; }
-          if (c.useLod0) c.lod0.wanted = true;
+          if (c.useLod0) { c.lod0.wanted = true; if (c.rCount > 0) c.roads0.wanted = true; }
         }
         if (allReady) t.split = true;
       } else t.split = false;
       const keepVisible = (L) => { if (L.alpha > 0) { L.wanted = true; return true; } return false; };
       if (t.split) {
         for (const c of t.chunks) {
-          if (c.rCount > 0) c.roads.target = 1;
+          if (c.rCount > 0) {
+            const r0 = c.useLod0 && c.roads0.ready;
+            c.roads0.target = r0 ? 1 : 0; c.roads.target = r0 ? 0 : 1;
+            keepVisible(c.roads0);
+          }
           if (c.bCount > 0) {
             const l0 = c.useLod0 && c.lod0.ready;
             c.lod0.target = l0 ? 1 : 0;
@@ -138,15 +142,15 @@ export class CityStreamer {
         const tileReady = (t.bCount === 0 || A.ready) && (t.rCount === 0 || t.roads.ready);
         if (tileReady) {
           A.target = 1; t.roads.target = 1;
-          for (const c of t.chunks) { keepVisible(c.lod0); keepVisible(c.lod1); keepVisible(c.roads); }
+          for (const c of t.chunks) { keepVisible(c.lod0); keepVisible(c.lod1); keepVisible(c.roads); keepVisible(c.roads0); }
         } else {
           if (B.alpha > 0) B.target = 1;
           if (t.roads.alpha > 0) t.roads.target = 1;
-          for (const c of t.chunks) for (const L of [c.lod0, c.lod1, c.roads]) if (keepVisible(L)) L.target = 1;
+          for (const c of t.chunks) for (const L of [c.lod0, c.lod1, c.roads, c.roads0]) if (keepVisible(L)) L.target = 1;
         }
       } else {
         for (const L of [t.lod2, t.lod3, t.roads]) keepVisible(L);
-        for (const c of t.chunks) { keepVisible(c.lod0); keepVisible(c.lod1); keepVisible(c.roads); }
+        for (const c of t.chunks) { keepVisible(c.lod0); keepVisible(c.lod1); keepVisible(c.roads); keepVisible(c.roads0); }
       }
     }
     for (const L of this.layers) if (L.state === 2 && L.alpha !== L.target) { fading = true; break; }
@@ -199,7 +203,7 @@ export class CityStreamer {
     const transfer = terr ? [terr.data.buffer] : [];
     let type;
     if (L.kind === 'bld') { type = 'bld'; job.lod = L.lod; } else {
-      type = 'road'; job.kind = isTile ? 'tile' : 'chunk';
+      type = 'road'; job.kind = isTile ? 'tile' : L.lod === 0 ? 'near' : 'chunk';
       const lc = rasterPatch(data?.landclass?.inner, n.x0, n.z0, n.x0 + n.size, n.z0 + n.size, 2);
       if (lc) { job.lc = lc; transfer.push(lc.data.buffer); }
     }
@@ -217,8 +221,9 @@ export class CityStreamer {
 
   /** Turn finished jobs into meshes (bounded per frame). */
   _integrate() {
-    let budget = this.boost > 0 ? 64 : 3;
-    while (this.readyQueue.length && budget-- > 0) {
+    // bounded per frame: mesh count and bytes (GPU upload happens on the next render)
+    let budget = this.boost > 0 ? 64 : 3, bytes = this.boost > 0 ? 1e12 : 8 * 1048576;
+    while (this.readyQueue.length && budget-- > 0 && bytes > 0) {
       const { L, res, type } = this.readyQueue.shift();
       this.stats.jobMs += res.ms || 0;
       this.stats.lastJobs.push(`${type}${L.lod}:${Math.round(res.ms || 0)}ms`);
@@ -229,6 +234,7 @@ export class CityStreamer {
       if (!geo) { L.mesh = null; continue; }
       L.mesh = type === 'road' ? this._roadMesh(geo) : this._buildingMesh(geo, L.lod >= 1, L.node.type === 'tile', L.lod);
       L.mesh.visible = false;
+      bytes -= L.mesh.userData.bytes;
       this.group.add(L.mesh);
       this.stats.meshes++;
     }

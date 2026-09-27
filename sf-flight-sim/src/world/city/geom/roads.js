@@ -167,7 +167,7 @@ export function makeRoads(core, C) {
     const terr = core.makeSampler(job.terr);
     const lcs = core.makeClassSampler(job.lc);
     const { x0, z0, size, q } = job;
-    const far = job.kind === 'tile';
+    const far = job.kind === 'tile', nearK = job.kind === 'near';
     const REG = core.REG, CH = C.CHUNK;
     const c0 = Math.floor((x0 - REG.minX) / CH), r0 = Math.floor((z0 - REG.minZ) / CH), mm = Math.round(size / CH);
     reset(q, x0 + size / 2, z0 + size / 2, 65536, 131072);
@@ -184,8 +184,10 @@ export function makeRoads(core, C) {
         if (fl & 2) continue;                       // tunnel
         if (D.roadSkip && D.roadSkip[ri]) continue;  // landmark bridge decks (drawn by landmarks)
         if (far && !(cls <= 4 || cls === 10)) continue;
+        const minor = cls === 6 || cls === 8 || cls === 9 || cls === 13;
+        if (minor && !nearK) continue;           // alleys, driveways, paths: near chunks only
         const bridge = (fl & 1) !== 0;
-        const m = densify(ri, far ? 60 : 18, terr, bridge);
+        const m = densify(ri, far ? 60 : nearK ? 12 : cls >= 5 ? 24 : 18, terr, bridge);
         if (m < 2) continue;
         const hw = roadWidth(cls, R.width[ri]) * 0.5;
         let sidewalk = false;

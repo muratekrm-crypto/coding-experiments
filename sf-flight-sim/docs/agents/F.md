@@ -95,6 +95,8 @@ glidepath: `dist=6*1852; alt=p.y+Math.tan(3*Math.PI/180)*dist; camera.position.s
   1.2 NM final, ALSF-2 + PAPI close enough to read (a single frame can't show the "rabbit" chase
   itself — that's a temporal effect, verified numerically instead, see Known issues).
 - `holdshort2.png` — taxiway close-up, low daytime light visibility check.
+- `chase_01r_day_glyphfix.png` — same framing as `chase_01r_day.png`, after fixing the
+  designator's opaque-black-background bug (glyphs now show as paint only, no tile behind them).
 
 ## Known issues / limitations
 - Terminal buildings are rendered by D (city), not by F — no special materials applied to them
@@ -112,10 +114,14 @@ glidepath: `dist=6*1852; alt=p.y+Math.tan(3*Math.PI/180)*dist; camera.position.s
 - Hold-short detection samples each taxiway polyline segment independently (2 m steps); a
   crossing that lands exactly on a segment boundary could in principle be missed, not observed
   at SFO's actual layout.
-- Addressed a coordinator review mid-task: daytime light "confetti" (fixed: near-zero day
+- Addressed two coordinator reviews mid-task: daytime light "confetti" (fixed: near-zero day
   visibility beyond ~300 m, full brightness only at night or low visibility; taxiway lights also
-  thinned out and dimmed relative to runway lights) and designator/threshold-bar proportions
-  (fixed: exact FAA dimensions + a bigger glyph fill in the atlas).
+  thinned out and dimmed relative to runway lights), designator/threshold-bar proportions (fixed:
+  exact FAA dimensions + a bigger glyph fill in the atlas), and designator glyphs rendering as
+  solid black tiles (fixed: the glyph atlas canvas was filled opaque black before drawing the
+  white glyphs, so every pixel had alpha = 1 and `alphaTest` had nothing to cut — the canvas is
+  now left transparent and only the white glyph strokes are painted; verified in
+  `chase_01r_day_glyphfix.png`).
 
 ## Requests to coordinator
 - City (D): please render `engine.data.buildings` normally for `flags & BFLAG.AIRPORT` — F does

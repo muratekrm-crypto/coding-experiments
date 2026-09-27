@@ -71,7 +71,7 @@ void main() {
   // tall masts / towers: slow red flash (steady for mid-height markers)
   float ph = fract(uTime / 1.6 + fract(position.x * 0.0131 + position.z * 0.0071));
   float flash = aH > 0.0 ? smoothstep(0.0, 0.05, ph) * (1.0 - smoothstep(0.35, 0.45, ph)) : 1.0;
-  vI = I * flash * max(uNight, 0.15);
+  vI = I * flash * max(uNight, 0.04);
   #include <logdepthbuf_vertex>
 }
 `;

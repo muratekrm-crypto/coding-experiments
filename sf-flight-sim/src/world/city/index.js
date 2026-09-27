@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { ORDER } from '../../core/engine.js';
 import { resolveSpawn } from '../../core/spawns.js';
-import { LOD_BY_QUALITY, TILE_QUANT } from './config.js';
+import { LOD_BY_QUALITY } from './config.js';
 import { BuildPool } from './workers.js';
 import { prepareCityData } from './source.js';
 import { createBuildingMaterials, createRoadMaterial, FadePool } from './materials.js';
@@ -67,9 +67,9 @@ export async function create(engine, { onProgress } = {}) {
   const piersIn = (data.piers || []).filter((p) => Array.isArray(p.poly) && p.poly.length >= 3)
     .map((p) => ({ poly: p.poly.flat(), y: p.y }));
   const [skyRes, lampRes, pierRes] = await Promise.all([
-    counts ? pool.run('sky', { q: TILE_QUANT }).catch((e) => { console.warn('[city] skyline failed', e); return null; }) : null,
+    counts ? pool.run('sky', { q: 6 }).catch((e) => { console.warn('[city] skyline failed', e); return null; }) : null,
     counts ? pool.run('lights', {}).catch((e) => { console.warn('[city] lights failed', e); return null; }) : null,
-    counts && piersIn.length ? pool.run('piers', { piers: piersIn, q: TILE_QUANT }).catch((e) => { console.warn('[city] piers failed', e); return null; }) : null,
+    counts && piersIn.length ? pool.run('piers', { piers: piersIn, q: 6 }).catch((e) => { console.warn('[city] piers failed', e); return null; }) : null,
   ]);
   for (const g of skyRes?.groups || []) {
     const m = makeBuildingMesh(g.geo, mats.bDetail);

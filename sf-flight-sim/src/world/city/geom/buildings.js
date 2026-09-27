@@ -13,7 +13,7 @@ export function makeBuildings(core, earcut, C) {
 
   // ------------------------------------------------------------------ palettes (sRGB bytes)
   const PAL = [];
-  PAL[S.HOUSE] = [[244, 242, 234], [240, 230, 206], [228, 216, 190], [188, 206, 220], [170, 192, 210], [238, 224, 166],
+  PAL[S.HOUSE] = [[244, 242, 234], [240, 230, 206], [228, 216, 190], [188, 206, 220], [170, 192, 210], [238, 224, 166], [226, 196, 172], [196, 214, 226], [238, 214, 150], [202, 222, 206], [232, 190, 180],
     [198, 220, 198], [178, 202, 182], [236, 204, 198], [216, 206, 224], [206, 206, 202], [234, 208, 178], [150, 164, 176],
     [216, 198, 170], [250, 247, 240], [190, 178, 162], [226, 232, 236], [200, 186, 150], [174, 196, 196], [240, 236, 214]];
   PAL[S.HOUSE_SUB] = [[228, 216, 192], [216, 202, 178], [238, 232, 218], [192, 188, 178], [204, 192, 170], [172, 162, 152], [226, 220, 206], [186, 196, 204]];
@@ -633,15 +633,15 @@ export function makeBuildings(core, earcut, C) {
     const D = core.D, B = D.b;
     const groups = new Map();
     for (const i of D.sky) {
-      const key = Math.floor((B.cx[i] + 18000) / C.TILE) + ',' + Math.floor((B.cz[i] + 18000) / C.TILE);
+      const key = Math.floor((B.cx[i] + 18000) / (2 * C.TILE)) + ',' + Math.floor((B.cz[i] + 18000) / (2 * C.TILE));
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(i);
     }
     const out = [], tr = [], lights = [];
     for (const [key, list] of groups) {
       const [tc, trr] = key.split(',').map(Number);
-      const x0 = -18000 + tc * C.TILE, z0 = -18000 + trr * C.TILE;
-      W.reset(job.q, x0 + C.TILE / 2, z0 + C.TILE / 2, list.length * 400, list.length * 800, false);
+      const x0 = -18000 + tc * 2 * C.TILE, z0 = -18000 + trr * 2 * C.TILE;
+      W.reset(job.q, x0 + C.TILE, z0 + C.TILE, list.length * 400, list.length * 800, false);
       for (const i of list) {
         building(i, 0);
         const top = B.baseY[i] + B.height[i];
@@ -664,15 +664,15 @@ export function makeBuildings(core, earcut, C) {
     for (const p of job.piers) {
       let cx = 0, cz = 0; const n = p.poly.length >> 1;
       for (let k = 0; k < n; k++) { cx += p.poly[2 * k]; cz += p.poly[2 * k + 1]; }
-      const key = Math.floor((cx / n + 18000) / C.TILE) + ',' + Math.floor((cz / n + 18000) / C.TILE);
+      const key = Math.floor((cx / n + 18000) / (2 * C.TILE)) + ',' + Math.floor((cz / n + 18000) / (2 * C.TILE));
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(p);
     }
     const out = [], tr = [];
     for (const [key, list] of groups) {
       const [tc, trr] = key.split(',').map(Number);
-      const x0 = -18000 + tc * C.TILE, z0 = -18000 + trr * C.TILE;
-      W.reset(job.q, x0 + C.TILE / 2, z0 + C.TILE / 2, list.length * 64, list.length * 128, false);
+      const x0 = -18000 + tc * 2 * C.TILE, z0 = -18000 + trr * 2 * C.TILE;
+      W.reset(job.q, x0 + C.TILE, z0 + C.TILE, list.length * 64, list.length * 128, false);
       for (const p of list) {
         let poly = Float64Array.from(p.poly), n = poly.length >> 1;
         if (n < 3) continue;
