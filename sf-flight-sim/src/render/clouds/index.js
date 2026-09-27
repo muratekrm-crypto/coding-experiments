@@ -21,7 +21,7 @@ import { DEPTH_FRAG, traceFrag, RECON_FRAG, COMPOSITE_FRAG, SHADOW_FRAG, GLSL_CL
 
 export { PRESETS as CLOUD_PRESETS, GLSL_CLOUD_SHADOW };
 
-const SHAPE_TILE = 4800;       // m per repeat of the 128^3 base-shape volume
+const SHAPE_TILE = 3200;       // m per repeat of the 128^3 base-shape volume
 const DETAIL_TILE = 720;       // m per repeat of the 32^3 detail volume
 const MARINE_NOISE_TILE = 4200;
 const SIGMA_MAIN = 0.06;       // 1/m extinction at density 1 (cumulus ~0.03-0.1)

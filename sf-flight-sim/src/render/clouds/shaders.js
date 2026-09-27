@@ -63,7 +63,7 @@ float mainDensity(vec3 p, float h, float lod, float detail, out float hf, out fl
     float dn = textureLod(tDetail, (p + uDetailOff) * uScales.y, 0.0).r;
     float dm = mix(dn, 1.0 - dn, clamp(hf * 4.0, 0.0, 1.0));
     // weaker erosion at the base -> flat, crisp cumulus bases; full erosion on the billowy upper part
-    d = remap01(d, dm * 0.72 * detail * mix(0.3, 1.0, clamp(hf * 3.0, 0.0, 1.0)), 1.0);
+    d = remap01(d, dm * 0.85 * detail * mix(0.3, 1.0, clamp(hf * 3.0, 0.0, 1.0)), 1.0);
   }
   return min(d * 2.5, 1.0);
 }
@@ -372,6 +372,19 @@ uniform mat4 uCamWorld;
 uniform mat4 uReproj;
 uniform float uHistValid;
 uniform float uBlendMin;
+// 5-tap Catmull-Rom history fetch: keeps the accumulated clouds sharp under motion
+vec4 historyCR(vec2 uv) {
+  vec2 sp = uv * uHalfSize, tp1 = floor(sp - 0.5) + 0.5, f = sp - tp1;
+  vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f)), w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+  vec2 w2 = f * (0.5 + f * (2.0 - 1.5 * f)), w3 = f * f * (-0.5 + 0.5 * f);
+  vec2 w12 = w1 + w2, t12 = (tp1 + w2 / w12) / uHalfSize;
+  vec2 t0 = (tp1 - 1.0) / uHalfSize, t3 = (tp1 + 2.0) / uHalfSize;
+  vec4 r = texture(tHist, vec2(t12.x, t0.y)) * (w12.x * w0.y) + texture(tHist, vec2(t0.x, t12.y)) * (w0.x * w12.y)
+         + texture(tHist, t12) * (w12.x * w12.y) + texture(tHist, vec2(t3.x, t12.y)) * (w3.x * w12.y)
+         + texture(tHist, vec2(t12.x, t3.y)) * (w12.x * w3.y);
+  float ws = w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y;
+  return max(r / ws, vec4(0.0));
+}
 void main() {
   ivec2 hp = ivec2(gl_FragCoord.xy);
   vec2 uv = (vec2(hp) + 0.5) / uHalfSize;
@@ -407,7 +420,7 @@ void main() {
   bool valid = uHistValid > 0.5 && pc.w > 0.0 && puv.x >= 0.0 && puv.y >= 0.0 && puv.x <= 1.0 && puv.y <= 1.0;
   vec4 hist = vec4(0.0, 0.0, 0.0, 1.0), hAux = vec4(0.0);
   if (valid) {
-    hist = texture(tHist, puv);
+    hist = historyCR(puv);
     hAux = texelFetch(tHistAux, clamp(ivec2(puv * uHalfSize), ivec2(0), ivec2(uHalfSize) - 1), 0);
     float dd = abs(hAux.y - sceneKm) / max(min(hAux.y, sceneKm), 1e-3);
     if (dd > 0.15) valid = false;

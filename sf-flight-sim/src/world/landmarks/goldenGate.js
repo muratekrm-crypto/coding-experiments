@@ -105,7 +105,7 @@ export function buildGoldenGate(ctx) {
 
   // ------------------------------------------------------------------ materials
   const mTower = kit.paint(GG_ORANGE, { key: 'ggT', flood: { color: [0.62, 0.62, 0.62], y0: 70, y1: 230, bottom: 1.0, top: 0.6 }, grime: { y0: 8, y1: 60, amount: 0.22 } });
-  const mDeck = kit.paint(GG_ORANGE, { key: 'ggD', flood: { color: [0.16, 0.16, 0.16], y0: 0, y1: 80, bottom: 0.4, top: 1.0 }, grime: { y0: 20, y1: 70, amount: 0.12 } });
+  const mDeck = kit.paint(GG_ORANGE, { key: 'ggD', flood: { color: [0.06, 0.05, 0.04], y0: 0, y1: 80, bottom: 0.4, top: 1.0 }, grime: { y0: 20, y1: 70, amount: 0.12 } });
   const mFar = kit.paint('#8d2a22', { key: 'ggF', flood: { color: [0.12, 0.12, 0.12], y0: 0, y1: 80, bottom: 1, top: 1 } });
   const ct = concreteTextures();
   // art-deco concrete: vertical flutes (facade shader 'windows' = recessed darker bands)

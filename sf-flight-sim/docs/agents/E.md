@@ -64,7 +64,7 @@ Probes: `sandbox/E-probe.mjs` (terrain along a deck), `E-probe-bld.mjs` (buildin
 
 Screenshots (`shots/E/`): `gg1.png` (first GG pass), `v2.png` (GG/Bay Bridge/downtown/SAS day), `v3.png` (Salesforce+Transamerica, Alcatraz,
 Ferry Building, City Hall), `v4.png` (night: GG, Bay Lights, downtown, Sutro), `v5.png` (GG close-ups: under deck, tower top, roadway, Fort Point arch),
-`v6.png` (Oracle Park, Palace of Fine Arts, cranes, GG twilight from Battery Spencer), `v7.png` (traffic day/night, Fort Point + arch, SAS close-up; city on).
+`v6.png` (Oracle Park, Palace of Fine Arts, cranes, GG twilight from Battery Spencer), `v7.png` (traffic, Fort Point + arch, SAS close-up; city on), `v8.png` (night with the city: Bay Lights, downtown, GG from the water, Sutro).
 
 ## Performance
 * CPU per frame: LOD toggles (distance to each bridge segment) + one uniform — ≪ 0.1 ms. No per-frame allocations.
@@ -79,6 +79,10 @@ Ferry Building, City Hall), `v4.png` (night: GG, Bay Lights, downtown, Sutro), `
 * Port cranes use hand-read wharf lines snapped to the SDF (27–29 cranes depending on snapping).
 * Alcatraz water tower position is approximate (north end of the island).
 * In SwiftShader test mode `renderer.info` read by the harness shows 0 calls (pipeline resets info before the summary).
+* Not done (optional list): St. Mary's Cathedral (A's `stMarysCathedral` feature is actually "Cathedral Hill Tower"), de Young
+  Hamon tower, Painted Ladies — the city renders those buildings generically.
+* A's generic bridge interpolation gives some YBI ramps odd heights; inside my east corridor the city skips them (zones),
+  ramps outside it are drawn by the city as baked.
 
 ## Requests to coordinator / other agents
 * **D (city)**: already skips bridge-flagged roads within 70 m of `landmarks.bridges.*.deck` — good; my decks now cover the
