@@ -14,7 +14,7 @@
     who: "o",
     x: {
       en: "Ortaylı read this war as the sequel to the last one. In a Milliyet column on the First World War he observed that twenty-five years after 1914, in September, the same country once again started a world war — this time with even more open aggression.",
-      tr: "Ortaylı bu savaşı bir öncekinin devamı olarak okudu. Milliyet’te Birinci Dünya Savaşı üzerine yazdığı bir yazıda, 1914’ten yirmi beş yıl sonra, eylül ayında aynı ülkenin bir kez daha, üstelik çok daha açık bir saldırganlıkla dünya savaşı başlattığını hatırlattı."
+      tr: "Ortaylı bu savaşı bir öncekinin devamı olarak okudu. Milliyet’te Birinci Dünya Savaşı üzerine yazdığı bir yazıda, 1914’ten yirmi beş yıl sonra, Eylül ayında aynı ülkenin bir kez daha, üstelik çok daha açık bir saldırganlıkla dünya savaşı başlattığını hatırlattı."
     },
     src: "Milliyet: I. Dünya Savaşı (2014)"
   }];
@@ -22,8 +22,8 @@
   N["1939-10"] = [{
     who: "s",
     x: {
-      en: "In his book Cehaletten Kurtulma Sanatı, Şengör tells how the American bomb project began: physicists who had fled Germany grew alarmed when the Reich stopped the export of uranium from occupied Czechoslovakia, and Leo Szilard drafted a warning to President Roosevelt for Albert Einstein to sign. The letter, dated 2 August 1939, was handed to Roosevelt on 11 October; the road to the Manhattan Project began there.",
-      tr: "Şengör, Cehaletten Kurtulma Sanatı adlı kitabında Amerikan atom bombası projesinin nasıl başladığını anlatır: Almanya’dan kaçmış fizikçiler, Nazi yönetiminin işgal altındaki Çekoslovakya’dan uranyum ihracatını durdurduğunu duyunca kuşkuya düşmüş, Leo Szilard da Başkan Roosevelt’i uyarmak için Albert Einstein’ın imzalayacağı bir mektup kaleme almıştı. 2 Ağustos 1939 tarihli mektup 11 Ekim’de Roosevelt’e ulaştırıldı; Manhattan Projesi’ne giden yol orada açıldı."
+      en: "In his book Cehaletten Kurtulma Sanatı, Şengör tells how the American bomb project began. Physicists who had fled Germany grew alarmed when the Reich stopped the export of uranium from occupied Czechoslovakia, and Leo Szilard drafted a warning to President Roosevelt for Albert Einstein to sign. The letter, dated 2 August 1939, was handed to Roosevelt on 11 October; the road to the Manhattan Project began there.",
+      tr: "Şengör, Cehaletten Kurtulma Sanatı adlı kitabında Amerikan atom bombası projesinin nasıl başladığını anlatır. Almanya’dan kaçmış fizikçiler, Nazi yönetiminin işgal altındaki Çekoslovakya’dan uranyum ihracatını durdurduğunu duyunca kaygıya kapılmış, Leo Szilard da Başkan Roosevelt’i uyarmak için Albert Einstein’ın imzalayacağı bir mektup kaleme almıştı. 2 Ağustos 1939 tarihli mektup 11 Ekim’de Roosevelt’e ulaştırıldı; Manhattan Projesi’ne giden yol orada açıldı."
     },
     src: "Cehaletten Kurtulma Sanatı"
   }];
@@ -49,8 +49,8 @@
   N["1940-06"] = [{
     who: "o",
     x: {
-      en: "As France fell and Italy entered the war, many expected a German victory; Türkiye, allied to Britain and France since October 1939, stayed out as a non-belligerent. For Ortaylı, the chief merit of İnönü’s wartime diplomacy was sobriety: it fell for no illusions and, remembering 1914–18, kept its distance from Germany.",
-      tr: "Fransa çökerken ve İtalya savaşa girerken pek çok kişi Almanya’nın kazanacağını düşünüyordu; Ekim 1939’dan beri İngiltere ve Fransa’nın müttefiki olan Türkiye ise savaş dışı kaldı. Ortaylı’ya göre İnönü döneminin savaş diplomasisinin asıl erdemi soğukkanlılığıydı: hiçbir hayale kapılmadı ve 1914–18’in dersini unutmadan Almanya’ya mesafeli durdu."
+      en: "As France fell and Italy entered the war, many expected a German victory; Türkiye, allied to Britain and France since October 1939, stayed out as a non-belligerent. For Ortaylı, the chief merit of İnönü’s wartime diplomacy was sobriety; it fell for no illusions and, remembering 1914–18, kept its distance from Germany.",
+      tr: "Fransa çökerken ve İtalya savaşa girerken pek çok kişi Almanya’nın kazanacağını düşünüyordu; Ekim 1939’dan beri İngiltere ve Fransa’nın müttefiki olan Türkiye ise savaş dışı kaldı. Ortaylı’ya göre İnönü döneminin savaş diplomasisinin asıl erdemi soğukkanlılığıydı; hiçbir hayale kapılmadı ve 1914–18’in dersini unutmadan Almanya’ya mesafeli durdu."
     },
     src: "Hürriyet: İkinci Cihan Harbi’nde Türkiye’nin tarafsızlığı (13.6.2021)"
   }];
@@ -67,7 +67,7 @@
   N["1942-01"] = [{
     who: "o",
     x: {
-      en: "Among the consequences of the war that still weighed on Europe, Ortaylı named the destruction of its Jews: European Jewry, he wrote, was subjected to an operation of extermination. On 20 January 1942, senior Nazi officials meeting at Wannsee, near Berlin, coordinated that murder across the continent.",
+      en: "Among the consequences of the war that still weighed on Europe, Ortaylı named the destruction of its Jews; European Jewry, he wrote, was subjected to an operation of extermination. On 20 January 1942, senior Nazi officials meeting at Wannsee, near Berlin, coordinated that murder across the continent.",
       tr: "Ortaylı, savaşın Avrupa’nın üzerinde hâlâ ağırlığını hissettiren sonuçları arasında Yahudilerin yok edilişini saydı; yazdığına göre Avrupa Yahudileri bir imha operasyonuna maruz kaldı. 20 Ocak 1942’de Berlin yakınlarındaki Wannsee’de toplanan üst düzey Nazi yöneticileri, bu katliamın kıta çapında yürütülmesini eşgüdüme bağladı."
     },
     src: "Hürriyet: 2. Dünya Savaşı bitti ama etkileri devam ediyor (7.5.2017)"
@@ -76,8 +76,8 @@
   N["1942-08"] = [{
     who: "o",
     x: {
-      en: "Ortaylı stressed the material aims behind Hitler’s war in the East: the rich coal of Ukraine and the oil of Baku, since Romanian oil was not enough and German coal had to stretch to allies such as Italy. This month the German drive toward the Caucasus reached Maikop, the first of the oil towns, only to find its wells wrecked; Baku stayed out of reach.",
-      tr: "Ortaylı, Hitler’in Doğu’daki savaşının maddi hedeflerinin altını çizdi: Ukrayna’nın zengin kömürü ve Bakü’nün petrolü. Ona göre Romanya petrolü yetmiyordu, Alman kömürü de İtalya gibi müttefiklerle paylaşılınca tükenecekti. Kafkasya’ya yönelen Alman taarruzu bu ay petrol kentlerinin ilki olan Maykop’a ulaştı, ama kuyuları tahrip edilmiş buldu; Bakü ise hiç ele geçirilemedi."
+      en: "Ortaylı stressed the material aims behind Hitler’s war in the East — the rich coal of Ukraine and the oil of Baku, since Romanian oil was not enough and German coal had to stretch to allies such as Italy. This month the German drive toward the Caucasus reached Maikop, the first of the oil towns, only to find its wells wrecked; Baku stayed out of reach.",
+      tr: "Ortaylı, Hitler’in Doğu’daki savaşının ardında Ukrayna’nın zengin kömürü ve Bakü’nün petrolü gibi maddi hedefler bulunduğunun altını çizdi. Ona göre Romanya petrolü yetmiyordu, Alman kömürü de İtalya gibi müttefiklerle paylaşılınca tükenecekti. Kafkasya’ya yönelen Alman taarruzu bu ay petrol kentlerinin ilki olan Maykop’a ulaştı, ama kuyuları tahrip edilmiş buldu; Bakü ise hiç ele geçirilemedi."
     },
     src: "Hürriyet: 80. yıl (2025)"
   }];
@@ -94,8 +94,8 @@
   N["1943-01"] = [{
     who: "s",
     x: {
-      en: "At Adana on 30–31 January, Churchill pressed İnönü to join the Allies, and failed. Şengör takes the opposite line to the usual praise of İnönü’s caution: in an episode of his online series of what-if conversations he argued that Atatürk, had he lived, would have taken Türkiye into the war without harm to the country and brought it out well — he would not have been surprised, he said, if Mosul and Kirkuk had been won.",
-      tr: "Churchill 30–31 Ocak’ta Adana’da İnönü’yü Müttefiklerin safında savaşa girmeye ikna etmeye çalıştı, ama başaramadı. Şengör, İnönü’nün temkinliliğine yöneltilen yaygın övgüye karşı çıkar: varsayımsal tarih sorularını tartıştığı internet dizisinin bir bölümünde, Atatürk yaşasaydı Türkiye’yi ülkeye zarar vermeden savaşa sokacağını ve savaştan kazançlı çıkaracağını savundu; Musul ile Kerkük’ün alınmasına bile şaşırmayacağını söyledi."
+      en: "At Adana on 30–31 January, Churchill pressed İnönü to join the Allies, and failed. Şengör takes the opposite line to the usual praise of İnönü’s caution. In an episode of his online series of what-if conversations he argued that Atatürk, had he lived, would have taken Türkiye into the war without harm to the country and brought it out well — he would not have been surprised, he said, if Mosul and Kirkuk had been won.",
+      tr: "Churchill 30–31 Ocak’ta Adana’da İnönü’yü Müttefiklerin safında savaşa girmeye ikna etmeye çalıştı, ama başaramadı. Şengör, İnönü’nün temkinliliğine yöneltilen yaygın övgüye karşı çıkar. Varsayımsal tarih sorularını tartıştığı internet dizisinin bir bölümünde, Atatürk yaşasaydı Türkiye’yi ülkeye zarar vermeden savaşa sokacağını ve savaştan kazançlı çıkaracağını savundu; Musul ile Kerkük’ün alınmasına bile şaşırmayacağını söyledi."
     },
     src: "YouTube, Celâl Şengör ile Olmasaydı Ne Olurdu?: Atatürk 10 Yıl Daha Yaşasaydı Ne Olurdu? (ca. 2023); Aydınlık"
   }];
@@ -112,8 +112,8 @@
   N["1943-11"] = [{
     who: "o",
     x: {
-      en: "Ortaylı linked the two fronts: once the Soviets had won at Stalingrad, he wrote, Stalin, Churchill and Roosevelt met at Tehran, from 28 November to 1 December 1943, and fixed May 1944 for the invasion of France. The landing came about a month later than planned, on 6 June 1944.",
-      tr: "Ortaylı iki cepheyi birbirine bağladı: yazdığına göre Sovyetler Stalingrad’ı kazandıktan sonra Stalin, Churchill ve Roosevelt 28 Kasım–1 Aralık 1943’te Tahran’da bir araya geldi ve Fransa’ya yapılacak çıkarmayı Mayıs 1944’e bağladı. Çıkarma, planlanandan yaklaşık bir ay sonra, 6 Haziran 1944’te gerçekleşti."
+      en: "Ortaylı linked the two fronts. Once the Soviets had won at Stalingrad, he wrote, Stalin, Churchill and Roosevelt met at Tehran, from 28 November to 1 December 1943, and fixed May 1944 for the invasion of France. The landing came about a month later than planned, on 6 June 1944.",
+      tr: "Ortaylı iki cepheyi birbirine bağladı. Yazdığına göre Sovyetler Stalingrad’ı kazandıktan sonra Stalin, Churchill ve Roosevelt 28 Kasım–1 Aralık 1943’te Tahran’da bir araya geldi ve Fransa’ya yapılacak çıkarmayı Mayıs 1944’e bağladı. Çıkarma, planlanandan yaklaşık bir ay sonra, 6 Haziran 1944’te gerçekleşti."
     },
     src: "Hürriyet: 80. yıl (2025)"
   }];
@@ -121,8 +121,8 @@
   N["1943-12"] = [{
     who: "o",
     x: {
-      en: "At Cairo, from 4 to 6 December, İnönü met Roosevelt and Churchill and again avoided a commitment to enter the war. Ortaylı defended that refusal: had Türkiye taken up Britain’s offer of a fighting alliance, he argued, Germany would have occupied its western coasts, and the Red Army would then have come in as well.",
-      tr: "İnönü 4–6 Aralık’ta Kahire’de Roosevelt ve Churchill’le görüştü ve savaşa girme taahhüdünden yine kaçındı. Ortaylı bu tutumu savundu: ona göre Türkiye, İngiltere’nin kendisini savaşa sokacak ittifak teklifini kabul etseydi, Almanya batı kıyılarını işgal edecek, ardından Kızıl Ordu da devreye girecekti."
+      en: "At Cairo, from 4 to 6 December, İnönü met Roosevelt and Churchill and again avoided a commitment to enter the war. Ortaylı defended that refusal. Had Türkiye taken up Britain’s offer of a fighting alliance, he argued, Germany would have occupied its western coasts, and the Red Army would then have come in as well.",
+      tr: "İnönü 4–6 Aralık’ta Kahire’de Roosevelt ve Churchill’le görüştü ve savaşa girme taahhüdünden yine kaçındı. Ortaylı bu tutumu savundu. Ona göre Türkiye, İngiltere’nin kendisini savaşa sokacak ittifak teklifini kabul etseydi, Almanya batı kıyılarını işgal edecek, ardından Kızıl Ordu da devreye girecekti."
     },
     src: "Hürriyet: İkinci Cihan Harbi’nde Türkiye’nin tarafsızlığı (13.6.2021)"
   }];
@@ -131,7 +131,7 @@
     who: "s",
     x: {
       en: "The Bolu–Gerede earthquake of 1 February 1944 was the fourth great shock in just over four years to move westward along northern Anatolia, after Erzincan (1939), Niksar–Erbaa (1942) and Tosya–Ladik (1943). From this sequence İhsan Ketin concluded in 1948 that one great fault crossed the whole region; Şengör and McKenzie later called his paper one of the most important forerunners of modern studies of how continents deform, and Şengör’s 2005 review of the North Anatolian Fault was dedicated to Ketin’s memory.",
-      tr: "1 Şubat 1944’teki Bolu-Gerede depremi, Erzincan (1939), Niksar-Erbaa (1942) ve Tosya-Ladik (1943) depremlerinin ardından, dört yılı biraz aşan bir sürede Kuzey Anadolu boyunca batıya doğru ilerleyen dördüncü büyük sarsıntıydı. İhsan Ketin 1948’de bu diziden, bütün bölgeyi kat eden tek bir büyük fay bulunduğu sonucunu çıkardı. Şengör ve McKenzie bu makaleyi sonradan kıtaların nasıl deforme olduğunu inceleyen modern çalışmaların en önemli habercilerinden biri saydı; Şengör’ün 2005 tarihli Kuzey Anadolu Fayı derlemesi de Ketin’in anısına ithaf edildi."
+      tr: "1 Şubat 1944’teki Bolu–Gerede depremi, Erzincan (1939), Niksar–Erbaa (1942) ve Tosya–Ladik (1943) depremlerinin ardından, dört yılı biraz aşan bir sürede Kuzey Anadolu boyunca batıya doğru ilerleyen dördüncü büyük sarsıntıydı. İhsan Ketin 1948’de bu diziden, bütün bölgeyi kat eden tek bir büyük fay bulunduğu sonucunu çıkardı. Şengör ve McKenzie bu makaleyi sonradan kıtaların nasıl deforme olduğunu inceleyen modern çalışmaların en önemli habercilerinden biri saydı; Şengör’ün 2005 tarihli Kuzey Anadolu Fayı derlemesi de Ketin’in anısına ithaf edildi."
     },
     src: "Şengör & McKenzie (1997); Şengör et al., Annual Review of Earth and Planetary Sciences 33 (2005)"
   }];
@@ -148,8 +148,8 @@
   N["1944-06"] = [{
     who: "o",
     x: {
-      en: "Ortaylı counted the Straits among the successes of Türkiye’s wartime diplomacy: the country, he wrote, applied the Montreux Convention well and opened the Straits to no belligerent’s navy. The rule was sorely tested this month, when British protests that armed German vessels had been let through in the guise of merchant ships cost Foreign Minister Numan Menemencioğlu his post.",
-      tr: "Ortaylı, Boğazlar meselesini Türkiye’nin savaş dönemi diplomasisinin başarıları arasında saydı: yazdığına göre ülke Montrö Boğazlar Sözleşmesi’ni iyi uyguladı ve Boğazları hiçbir savaşan tarafın donanmasına açmadı. Bu kural bu ay ağır bir sınavdan geçti: silahlı Alman gemilerinin ticaret gemisi kılığında Boğazlardan geçirildiğine dair İngiliz protestoları, Dışişleri Bakanı Numan Menemencioğlu’na görevini kaybettirdi."
+      en: "Ortaylı counted the Straits among the successes of Türkiye’s wartime diplomacy. The country, he wrote, applied the Montreux Convention well and opened the Straits to no belligerent’s navy. The rule was sorely tested this month, when British protests that armed German vessels had been let through in the guise of merchant ships cost Foreign Minister Numan Menemencioğlu his post.",
+      tr: "Ortaylı, Boğazlar meselesini Türkiye’nin savaş dönemi diplomasisinin başarıları arasında saydı. Yazdığına göre ülke Montrö Boğazlar Sözleşmesi’ni iyi uyguladı ve Boğazları hiçbir savaşan tarafın donanmasına açmadı. Bu kural bu ay ağır bir sınavdan geçti; silahlı Alman gemilerinin ticaret gemisi kılığında Boğazlardan geçirildiğine dair İngiliz protestoları, Dışişleri Bakanı Numan Menemencioğlu’na görevini kaybettirdi."
     },
     src: "Hürriyet: İkinci Cihan Harbi’nde Türkiye’nin tarafsızlığı (13.6.2021)"
   }];
@@ -173,8 +173,8 @@
   }, {
     who: "o",
     x: {
-      en: "At Yalta this month the Big Three shaped Europe’s postwar order. Ortaylı counted the division of Europe among the war’s longest shadows: when the continent reunited after four decades of communist rule in the East, he wrote, the gap between East and West that had existed before 1940 turned out to have grown wider still.",
-      tr: "Üç Büyükler bu ay Yalta’da Avrupa’nın savaş sonrası düzenini biçimlendirdi. Ortaylı, Avrupa’nın bölünmesini savaşın en uzun gölgeleri arasında saydı: yazdığına göre kıta, Doğu’daki kırk yıllık komünist yönetimin ardından yeniden birleştiğinde, Doğu ile Batı arasında 1940’tan önce de var olan uçurumun daha da derinleştiği görüldü."
+      en: "At Yalta this month the Big Three shaped Europe’s postwar order. Ortaylı counted the division of Europe among the war’s longest shadows. When the continent reunited after four decades of communist rule in the East, he wrote, the gap between East and West that had existed before 1940 turned out to have grown wider still.",
+      tr: "Üç Büyükler bu ay Yalta’da Avrupa’nın savaş sonrası düzenini biçimlendirdi. Ortaylı, Avrupa’nın bölünmesini savaşın en uzun gölgeleri arasında saydı. Yazdığına göre kıta, Doğu’daki kırk yıllık komünist yönetimin ardından yeniden birleştiğinde, Doğu ile Batı arasında 1940’tan önce de var olan uçurumun daha da derinleştiği görüldü."
     },
     src: "Hürriyet: 2. Dünya Savaşı bitti ama etkileri devam ediyor (7.5.2017)"
   }];
@@ -191,8 +191,8 @@
   N["1945-05"] = [{
     who: "o",
     x: {
-      en: "Ortaylı dated the end of the war in Europe to 7 May 1945, the day of the German surrender at Reims. Its effects, he argued, lived on: no war had so devastated the continent that led the world in interpreting events and writing history.",
-      tr: "Ortaylı, Avrupa’daki savaşın sonunu Almanya’nın Reims’te teslim olduğu 7 Mayıs 1945’e tarihledi. Ona göre savaşın etkileri sürüyordu: hiçbir savaş, dünyayı yorumlamada ve tarih yazımında öncülük eden bu kıtayı bu kadar yıkmamıştı."
+      en: "Ortaylı dated the end of the war in Europe to 7 May 1945, the day of the German surrender at Reims. Its effects, he argued, lived on, for no war had so devastated the continent that led the world in interpreting events and writing history.",
+      tr: "Ortaylı, Avrupa’daki savaşın sonunu Almanya’nın Reims’te teslim olduğu 7 Mayıs 1945’e tarihledi. Ona göre savaşın etkileri sürüyordu; çünkü hiçbir savaş, dünyayı yorumlamada ve tarih yazımında öncülük eden bu kıtayı bu kadar yıkmamıştı."
     },
     src: "Hürriyet: 2. Dünya Savaşı bitti ama etkileri devam ediyor (7.5.2017); Hürriyet: 80. yıl (2025)"
   }, {
@@ -207,8 +207,8 @@
   N["1945-07"] = [{
     who: "o",
     x: {
-      en: "Ortaylı traced Germany’s postwar fate through three conferences of the Big Three: Tehran, Yalta and this month’s meeting at Potsdam. Roosevelt, he noted, had been drawn to the idea of an agrarian Germany stripped of its industry; Stalin wanted a Germany left standing and did not favour that model.",
-      tr: "Ortaylı, Almanya’nın savaş sonrası kaderini Üç Büyükler’in üç konferansı üzerinden izledi: Tahran, Yalta ve bu ay toplanan Potsdam. Onun belirttiğine göre Roosevelt, sanayisinden arındırılmış bir tarım ülkesi Almanya fikrine ilgi duymuştu; Stalin ise ayakta kalan bir Almanya istiyordu ve bu modeli benimsemiyordu."
+      en: "Ortaylı traced Germany’s postwar fate through three conferences of the Big Three — Tehran, Yalta and this month’s meeting at Potsdam. Roosevelt, he noted, had been drawn to the idea of an agrarian Germany stripped of its industry; Stalin wanted a Germany left standing and did not favour that model.",
+      tr: "Ortaylı, Almanya’nın savaş sonrası kaderini Üç Büyükler’in üç konferansı — Tahran, Yalta ve bu ay toplanan Potsdam — üzerinden izledi. Onun belirttiğine göre Roosevelt, sanayisinden arındırılmış bir tarım ülkesi Almanya fikrine ilgi duymuştu; Stalin ise ayakta kalan bir Almanya istiyordu ve bu modeli benimsemiyordu."
     },
     src: "Hürriyet: 2. Dünya Savaşı sonrası dünya (ca. 2024)"
   }];
@@ -216,8 +216,8 @@
   N["1945-08"] = [{
     who: "s",
     x: {
-      en: "Şengör condemns the atomic bombing of Japan without qualification: in a 2023 episode of his online series of what-if conversations he called the dropping of the bomb murder. Hiroshima was bombed on 6 August and Nagasaki on 9 August; by the end of 1945 about 90,000–166,000 people had died in Hiroshima and 60,000–80,000 in Nagasaki.",
-      tr: "Şengör, Japonya’ya atom bombası atılmasını hiçbir çekince koymadan mahkûm eder: varsayımsal tarih sorularını tartıştığı internet dizisinin 2023’teki bir bölümünde bombanın atılmasını cinayet olarak niteledi. Hiroşima 6 Ağustos’ta, Nagazaki 9 Ağustos’ta bombalandı; 1945’in sonuna kadar Hiroşima’da yaklaşık 90.000–166.000, Nagazaki’de 60.000–80.000 kişi hayatını kaybetti."
+      en: "Şengör condemns the atomic bombing of Japan without qualification. In a 2023 episode of his online series of what-if conversations he called the dropping of the bomb murder. Hiroshima was bombed on 6 August and Nagasaki on 9 August; by the end of 1945 about 90,000–166,000 people had died in Hiroshima and 60,000–80,000 in Nagasaki.",
+      tr: "Şengör, Japonya’ya atom bombası atılmasını hiçbir çekince koymadan mahkûm eder. Varsayımsal tarih sorularını tartıştığı internet dizisinin 2023’teki bir bölümünde bombanın atılmasını cinayet olarak niteledi. Hiroşima 6 Ağustos’ta, Nagazaki 9 Ağustos’ta bombalandı; 1945’in sonuna kadar Hiroşima’da yaklaşık 90.000–166.000, Nagazaki’de 60.000–80.000 kişi hayatını kaybetti."
     },
     src: "YouTube, Celâl Şengör ile Olmasaydı Ne Olurdu?: Atom Bombası Japonya’ya Atılmasaydı? (2023)"
   }];

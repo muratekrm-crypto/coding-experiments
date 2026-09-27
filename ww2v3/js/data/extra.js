@@ -108,7 +108,7 @@
       h: { en: "Two German states", tr: "İki Alman devleti" },
       x: {
         en: "On 23 May 1949 the Basic Law of the Federal Republic of Germany was proclaimed in the three western zones, and in September Konrad Adenauer became its first chancellor, with Bonn as the provisional capital. The Soviet zone answered on 7 October with the German Democratic Republic, ruled by the Socialist Unity Party. Germany would stay divided for forty-one years, until reunification in October 1990.",
-        tr: "23 Mayıs 1949’da üç batı bölgesinde Federal Almanya Cumhuriyeti’nin Temel Yasası ilan edildi; eylülde Konrad Adenauer, geçici başkenti Bonn olan yeni devletin ilk şansölyesi oldu. Sovyet bölgesi 7 Ekim’de, Sosyalist Birlik Partisi’nin yönettiği Alman Demokratik Cumhuriyeti ile karşılık verdi. Almanya, Ekim 1990’daki yeniden birleşmeye kadar kırk bir yıl bölünmüş kalacaktı."
+        tr: "23 Mayıs 1949’da üç batı bölgesinde Federal Almanya Cumhuriyeti’nin Temel Yasası ilan edildi; Eylül’de Konrad Adenauer, geçici başkenti Bonn olan yeni devletin ilk şansölyesi oldu. Sovyet bölgesi 7 Ekim’de, Sosyalist Birlik Partisi’nin yönettiği Alman Demokratik Cumhuriyeti ile karşılık verdi. Almanya, Ekim 1990’daki yeniden birleşmeye kadar kırk bir yıl bölünmüş kalacaktı."
       },
       tags: ["dip"]
     },
@@ -117,7 +117,7 @@
       h: { en: "Türkiye joins NATO", tr: "Türkiye NATO’ya giriyor" },
       x: {
         en: "Twelve Western states founded the North Atlantic Treaty Organization in Washington on 4 April 1949, but Türkiye’s first requests to join were not accepted. When the Korean War broke out in June 1950, the Menderes government sent a brigade of some 5,000 men to fight under the United Nations flag; at Kunu-ri in November 1950 it helped to cover the retreat of American forces, and in all more than 700 Turkish soldiers died in Korea. The sacrifice changed minds in Washington and London, and on 18 February 1952 Türkiye and Greece became members of NATO.",
-        tr: "On iki Batılı devlet 4 Nisan 1949’da Washington’da Kuzey Atlantik Antlaşması Örgütü’nü kurdu; ama Türkiye’nin ilk üyelik başvuruları kabul görmedi. Haziran 1950’de Kore Savaşı çıkınca Menderes hükümeti Birleşmiş Milletler bayrağı altında savaşmak üzere 5.000 kişilik bir tugay gönderdi; tugay Kasım 1950’de Kunuri’de Amerikan kuvvetlerinin geri çekilmesini korumaya yardım etti ve Kore’de toplam 700’ü aşkın Türk askeri şehit oldu. Bu fedakârlık Washington’da ve Londra’da görüşleri değiştirdi; 18 Şubat 1952’de Türkiye ve Yunanistan NATO üyesi oldu."
+        tr: "On iki Batılı devlet 4 Nisan 1949’da Washington’da Kuzey Atlantik Antlaşması Örgütü’nü kurdu; ama Türkiye’nin ilk üyelik başvuruları kabul görmedi. Haziran 1950’de Kore Savaşı çıkınca Menderes hükümeti Birleşmiş Milletler bayrağı altında savaşmak üzere 5.000 kişilik bir tugay gönderdi; tugay Kasım 1950’de Kunuri’de Amerikan kuvvetlerinin geri çekilmesini korumaya yardım etti ve Kore’de toplam 700’ü aşkın Türk askeri hayatını kaybetti. Bu fedakârlık Washington’da ve Londra’da görüşleri değiştirdi; 18 Şubat 1952’de Türkiye ve Yunanistan NATO üyesi oldu."
       },
       tags: ["tr", "dip"]
     },
@@ -299,11 +299,11 @@
       ]
     },
     {
-      g: { en: "The Pacific and Asia", tr: "Büyük Okyanus ve Asya" },
-      n: { en: "Japan’s war, from China and Burma to the Pacific islands and the surrender.", tr: "Çin’den ve Birmanya’dan Büyük Okyanus adalarına ve teslime kadar Japonya’nın savaşı." },
+      g: { en: "The Pacific and Asia", tr: "Pasifik ve Asya" },
+      n: { en: "Japan’s war, from China and Burma to the Pacific islands and the surrender.", tr: "Çin’den ve Birmanya’dan Pasifik adalarına ve teslime kadar Japonya’nın savaşı." },
       items: [
         { t: "Ronald H. Spector, *Eagle Against the Sun* (1985)", n: { en: "The American war with Japan in one volume.", tr: "Amerika’nın Japonya ile savaşı tek ciltte." } },
-        { t: "Ian W. Toll, *Twilight of the Gods* (2020)", n: { en: "The last year of the Pacific war, 1944–1945.", tr: "Büyük Okyanus savaşının son yılı, 1944–1945." } },
+        { t: "Ian W. Toll, *Twilight of the Gods* (2020)", n: { en: "The last year of the Pacific war, 1944–1945.", tr: "Pasifik Savaşı’nın son yılı, 1944–1945." } },
         { t: "Richard B. Frank, *Downfall* (1999)", n: { en: "The end of the Japanese empire and the decision to surrender.", tr: "Japon imparatorluğunun sonu ve teslim kararı." } },
         { t: "Tsuyoshi Hasegawa, *Racing the Enemy* (2005)", n: { en: "Stalin, Truman and the surrender of Japan.", tr: "Stalin, Truman ve Japonya’nın teslimi." } },
         { t: "Rana Mitter, *Forgotten Ally* (2013)", n: { en: "China’s war with Japan, 1937–1945, and its place in the Allied victory.", tr: "Çin’in 1937–1945 Japonya savaşı ve Müttefik zaferindeki yeri." } },

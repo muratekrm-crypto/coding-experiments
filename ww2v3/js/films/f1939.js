@@ -23,7 +23,7 @@ F["1939-09"] = { shots: [
     cap: { en: "LONDON · 3 SEPTEMBER · 11.15 A.M.", tr: "LONDRA · 3 EYLÜL · 11.15" },
     sub: [
       [0.04, { en: "At 11 a.m. Britain’s ultimatum to Berlin runs out unanswered.",
-               tr: "Saat 11.00’de İngiltere’nin Berlin’e ültimatomu cevapsız kalır." }],
+               tr: "İngiltere’nin ültimatomu saat 11.00’de cevapsız dolar." }],
       [0.38, { en: "CHAMBERLAIN, ON THE BBC: “…this country is at war with Germany.”",
                tr: "CHAMBERLAIN, BBC’DE: “…bu ülke Almanya ile savaş hâlindedir.”" }],
       [0.75, { en: "France follows at 5 p.m.",
@@ -109,15 +109,15 @@ F["1939-10"] = { shots: [
     sub: [
       [0.04, { en: "At night Prien’s U-47 slips into Scapa Flow, the fleet’s great anchorage.",
                tr: "Gece, Prien’in U-47 denizaltısı filonun büyük demir yeri Scapa Flow’a sızar." }],
-      [0.46, { en: "Its torpedoes sink the battleship Royal Oak in minutes. 835 men die.",
-               tr: "Torpidolar Royal Oak zırhlısını dakikalar içinde batırır; 835 kişi ölür." }]
+      [0.46, { en: "Its torpedoes sink the battleship Royal Oak in minutes. 835 men and boys die.",
+               tr: "Torpiller Royal Oak zırhlısını dakikalar içinde batırır; 835 kişi ölür." }]
     ] },
   { s: "conf", d: 12,
     p: { n: 3, sign: true, flags: ["tr", "uk", "fr"], mood: "formal", room: "palace" },
     cap: { en: "ANKARA · 19 OCTOBER 1939", tr: "ANKARA · 19 EKİM 1939" },
     sub: [
       [0.04, { en: "Foreign Minister Saracoğlu returns empty-handed from three weeks in Moscow.",
-               tr: "Dışişleri Bakanı Saracoğlu, Moskova’dan üç hafta sonra eli boş döner." }],
+               tr: "Dışişleri Bakanı Saracoğlu, Moskova’da geçen üç haftanın ardından eli boş döner." }],
       [0.40, { en: "On 19 October Türkiye signs an alliance with Britain and France.",
                tr: "Türkiye 19 Ekim’de İngiltere ve Fransa ile ittifak antlaşması imzalar." }],
       [0.72, { en: "A protocol exempts Türkiye from any war with the USSR.",
@@ -193,7 +193,7 @@ F["1939-11"] = { shots: [
       [0.05, { en: "Finnish ski troops in white strike from the forests, then vanish.",
                tr: "Beyazlar giymiş Fin kayakçıları ormandan vurur, sonra gözden kaybolur." }],
       [0.48, { en: "The main line of defence, the Mannerheim Line, bars the Karelian Isthmus.",
-               tr: "Asıl savunma hattı Mannerheim Hattı, Karelya Kıstağı’nı keser." }]
+               tr: "Asıl savunma hattı olan Mannerheim Hattı, Karelya Kıstağı’nı boydan boya keser." }]
     ] }
 ] };
 
@@ -204,16 +204,16 @@ F["1939-12"] = { shots: [
       subT: { en: "The Cruel Winter", tr: "Acımasız Kış" } } },
   { s: "naval", d: 11,
     p: { ships: 4, types: ["warship", "warship", "warship", "warship"], skyMode: "day", flash: true, burnIdx: 1 },
-    cap: { en: "RIVER PLATE · 13 DECEMBER 1939", tr: "RİO DE LA PLATA · 13 ARALIK 1939" },
+    cap: { en: "RIVER PLATE · 13 DECEMBER 1939", tr: "LA PLATA · 13 ARALIK 1939" },
     sub: [
       [0.05, { en: "Three British cruisers catch the raider Admiral Graf Spee off the River Plate.",
-               tr: "Üç İngiliz kruvazörü, Admiral Graf Spee’yi La Plata ağzında yakalar." }],
+               tr: "Üç İngiliz kruvazörü, akıncı gemisi Admiral Graf Spee’yi La Plata açıklarında yakalar." }],
       [0.47, { en: "Exeter is battered; the damaged Graf Spee runs for neutral Montevideo.",
                tr: "Exeter ağır yara alır; hasarlı Graf Spee tarafsız Montevideo’ya sığınır." }]
     ] },
   { s: "noir", d: 12,
     p: { desk: true, lamp: true, papers: true, figure: true, blinds: true },
-    cap: { en: "BUENOS AIRES · 19 DECEMBER", tr: "BUENOS AIRES · 19 ARALIK" },
+    cap: { en: "BUENOS AIRES · 19–20 DECEMBER", tr: "BUENOS AIRES · 19–20 ARALIK" },
     sub: [
       [0.04, { en: "On 17 December Captain Langsdorff scuttles his ship to spare his crew.",
                tr: "17 Aralık’ta Kaptan Langsdorff, mürettebatını kurtarmak için gemisini batırır." }],
@@ -242,7 +242,7 @@ F["1939-12"] = { shots: [
       [0.06, { en: "On 14 December the League of Nations expels the Soviet Union.",
                tr: "14 Aralık’ta Milletler Cemiyeti Sovyetler Birliği’ni üyelikten çıkarır." }],
       [0.50, { en: "It is the League’s last act of any weight. Finland still fights alone.",
-               tr: "Cemiyet’in son ciddi kararıdır bu. Finlandiya ise hâlâ yalnız savaşır." }]
+               tr: "Bu, Cemiyet’in son önemli kararıdır. Finlandiya ise hâlâ yalnız savaşır." }]
     ] },
   { s: "ruins", d: 12, look: "winter",
     p: { skyMode: "night", snow: true, n: 3 },

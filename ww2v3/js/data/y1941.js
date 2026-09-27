@@ -6,8 +6,8 @@
     y: 1941,
     title: { en: "The War Becomes a World War", tr: "Savaş Dünya Savaşına Dönüşüyor" },
     intro: {
-      en: "In 1941 the war burst out of Europe. Britain, alone at the start of the year, gained two giant partners when Hitler invaded the Soviet Union in June and Japan attacked the United States in December. Behind the German lines in the east, the murder of Europe’s Jews became systematic, first with bullets and then with gas. Türkiye, squeezed between the warring blocs, signed treaties with both sides and stayed out of the fighting.",
-      tr: "1941’de savaş Avrupa’nın sınırlarını aştı. Yılın başında yalnız kalan İngiltere, haziranda Hitler’in Sovyetler Birliği’ne, aralıkta da Japonya’nın Amerika Birleşik Devletleri’ne saldırmasıyla iki dev ortak kazandı. Doğuda Alman cephesinin gerisinde Avrupa Yahudilerinin katli önce kurşunla, sonra gazla sistemli bir hâl aldı. Savaşan iki blok arasında sıkışan Türkiye her iki tarafla da anlaşmalar imzaladı ve savaşın dışında kalmayı başardı."
+      en: "In 1941 the war burst out of Europe. Britain, alone at the start of the year, gained two giant partners when Hitler invaded the Soviet Union in June and Japan attacked the United States in December. Behind the German lines in the east, the murder of Europe’s Jews became systematic, first with bullets and then with gas. Türkiye, squeezed between the warring blocs, kept its alliance with Britain, signed a treaty of friendship with Germany and stayed out of the fighting.",
+      tr: "1941’de savaş Avrupa’nın sınırlarını aştı. Yılın başında yalnız kalan İngiltere, haziranda Hitler’in Sovyetler Birliği’ne, aralıkta da Japonya’nın Amerika Birleşik Devletleri’ne saldırmasıyla iki dev ortak kazandı. Doğuda Alman cephesinin gerisinde Avrupa Yahudilerinin katli önce kurşunla, sonra gazla sistemli bir hâl aldı. Savaşan iki blok arasında sıkışan Türkiye, İngiltere ile ittifakını korurken Almanya ile bir dostluk antlaşması imzaladı ve savaşın dışında kalmayı başardı."
     },
     months: [
       {
@@ -63,7 +63,7 @@
             h: { en: "Chinese against Chinese in Anhui", tr: "Anhui’de Çinliler Çinlilere karşı" },
             x: {
               en: "In southern Anhui, Nationalist troops surrounded the headquarters column of the Communist New Fourth Army, some 9,000 people, as it moved north on Chiang Kai-shek’s orders. After a week of fighting most were killed, scattered or captured, the commander Ye Ting was taken prisoner, and on 17 January Chiang declared the army dissolved. The incident ended real cooperation between Nationalists and Communists against Japan, although open civil war was put off until after Japan’s defeat.",
-              tr: "Anhui’nin güneyinde Milliyetçi birlikler, Çan Kay-şek’in emriyle kuzeye çekilen Komünist Yeni Dördüncü Ordu’nun yaklaşık 9.000 kişilik karargâh kolunu kuşattı. Bir haftalık çarpışmada bunların çoğu öldürüldü, dağıtıldı ya da esir alındı; komutan Ye Ting tutsak düştü ve Çan 17 Ocak’ta ordunun lağvedildiğini ilan etti. Olay, Japonya’ya karşı Milliyetçilerle Komünistler arasındaki gerçek işbirliğini sona erdirdi; yine de açık iç savaş Japonya’nın yenilgisinin sonrasına ertelendi."
+              tr: "Anhui’nin güneyinde Milliyetçi birlikler, Çan Kay-şek’in emriyle kuzeye çekilen Komünist Yeni Dördüncü Ordu’nun yaklaşık 9.000 kişilik karargâh kolunu kuşattı. Bir haftalık çarpışmada bunların çoğu öldürüldü, dağıtıldı ya da esir alındı; komutan Ye Ting tutsak düştü ve Çan 17 Ocak’ta ordunun lağvedildiğini ilan etti. Olay, Japonya’ya karşı Milliyetçilerle Komünistler arasındaki gerçek iş birliğini sona erdirdi; yine de açık iç savaş Japonya’nın yenilgisinin sonrasına ertelendi."
             },
             tags: ["asia"]
           },
@@ -110,10 +110,10 @@
         events: [
           {
             d: "3–4",
-            h: { en: "Battleships loose in the Atlantic", tr: "Muharebe gemileri Atlas Okyanusu’nda" },
+            h: { en: "Battleships loose in the Atlantic", tr: "Zırhlılar Atlas Okyanusu’na açılıyor" },
             x: {
-              en: "The battleships Scharnhorst and Gneisenau slipped through the gap between Iceland and the Faroes into the open Atlantic. In eight weeks of raiding, Operation Berlin, they sank or captured 22 merchant ships before reaching Brest on 22 March. Together with the U-boats and long-range Focke-Wulf Condor bombers, they made early 1941 one of the most dangerous periods of the Battle of the Atlantic.",
-              tr: "Scharnhorst ve Gneisenau muharebe gemileri İzlanda ile Faroe Adaları arasındaki geçitten açık Atlas Okyanusu’na sızdı. Berlin Harekâtı adı verilen sekiz haftalık akınlarında 22 ticaret gemisini batırdılar ya da ele geçirdiler ve 22 Mart’ta Brest’e ulaştılar. Denizaltılar (U-botları) ve uzun menzilli Focke-Wulf Condor uçaklarıyla birlikte 1941’in ilk aylarını Atlantik Muharebesi’nin en tehlikeli dönemlerinden biri hâline getirdiler."
+              en: "The battleships Scharnhorst and Gneisenau slipped through the Denmark Strait, between Iceland and Greenland, into the open Atlantic. In eight weeks of raiding, Operation Berlin, they sank or captured 22 merchant ships before reaching Brest on 22 March. Together with the U-boats and long-range Focke-Wulf Condor bombers, they made early 1941 one of the most dangerous periods of the Battle of the Atlantic.",
+              tr: "Scharnhorst ve Gneisenau zırhlıları, İzlanda ile Grönland arasındaki Danimarka Boğazı’ndan açık Atlas Okyanusu’na sızdı. Berlin Harekâtı adı verilen sekiz haftalık akınlarında 22 ticaret gemisini batırdılar ya da ele geçirdiler ve 22 Mart’ta Brest’e ulaştılar. Denizaltılar (U-botları) ve uzun menzilli Focke-Wulf Condor uçaklarıyla birlikte 1941’in ilk aylarını Atlantik Muharebesi’nin en tehlikeli dönemlerinden biri hâline getirdiler."
             },
             tags: ["sea"]
           },
@@ -131,13 +131,13 @@
             h: { en: "“Give us the tools”", tr: "“Bize aletleri verin”" },
             x: {
               en: "On 8 February the House of Representatives passed the Lend-Lease bill by 260 votes to 165. The next evening Churchill, in a broadcast heard on both sides of the Atlantic, told Americans that Britain did not need their armies but their weapons, “Give us the tools, and we will finish the job.” The Senate went on debating for another month.",
-              tr: "8 Şubat’ta Temsilciler Meclisi, Ödünç Verme ve Kiralama yasa tasarısını 165’e karşı 260 oyla kabul etti. Ertesi akşam Churchill, Atlantik’in iki yakasında dinlenen bir radyo konuşmasında Amerikalılara İngiltere’nin onların ordularına değil silahlarına ihtiyaç duyduğunu söyledi ve “Bize aletleri verin, işi biz bitiririz.” diye seslendi. Senato’daki tartışma bir ay daha sürdü."
+              tr: "8 Şubat’ta Temsilciler Meclisi, Ödünç Verme ve Kiralama yasa tasarısını 165’e karşı 260 oyla kabul etti. Ertesi akşam Churchill, Atlantik’in iki yakasında dinlenen bir radyo konuşmasında Amerikalılara İngiltere’nin onların ordularına değil silahlarına ihtiyaç duyduğunu söyledi ve “Bize aletleri verin, işi biz bitiririz” diye seslendi. Senato’daki tartışma bir ay daha sürdü."
             },
             tags: ["dip", "home"]
           },
           {
             d: "12",
-            h: { en: "Rommel lands at Tripoli", tr: "Rommel Trablusgarp’a çıkıyor" },
+            h: { en: "Rommel lands at Tripoli", tr: "Rommel Trablusgarp’a geliyor" },
             x: {
               en: "Lieutenant-General Erwin Rommel landed at Tripoli, and two days later the first units of the German 5th Light Division followed him ashore. His orders were to block any further British advance, but he soon resolved to attack instead. Churchill, meanwhile, had halted the British at El Agheila and was preparing to send troops to Greece, leaving the desert front dangerously thin.",
               tr: "Korgeneral Erwin Rommel Trablusgarp’a indi; iki gün sonra Alman 5. Hafif Tümeni’nin ilk birlikleri onu izleyerek karaya çıktı. Aldığı emir İngilizlerin daha fazla ilerlemesini önlemekti, ama çok geçmeden saldırmaya karar verdi. Bu arada Churchill İngiliz ilerleyişini El Agheila’da durdurmuş, Yunanistan’a asker göndermeye hazırlanıyordu; çöl cephesi tehlikeli biçimde incelmişti."
@@ -149,7 +149,7 @@
             h: { en: "Türkiye and Bulgaria pledge non-aggression", tr: "Türkiye ile Bulgaristan saldırmazlık sözü veriyor" },
             x: {
               en: "In Ankara, Türkiye and Bulgaria signed a declaration that they would not attack each other. For Sofia it removed the danger of a Turkish response when German troops crossed the Danube; for Ankara it promised to keep the war away from Thrace. Britain, which had hoped Türkiye would stand beside Greece, saw it as a blow, and within two weeks Bulgaria had joined the Axis.",
-              tr: "Ankara’da Türkiye ile Bulgaristan birbirlerine saldırmayacaklarını bildiren bir deklarasyon imzaladı. Sofya açısından bu, Alman birlikleri Tuna’yı geçtiğinde Türkiye’nin karşılık vermesi tehlikesini ortadan kaldırıyordu; Ankara açısından ise savaşı Trakya’dan uzak tutma umudu demekti. Türkiye’nin Yunanistan’ın yanında durmasını uman İngiltere bunu bir darbe saydı; iki hafta geçmeden Bulgaristan Mihvere katıldı."
+              tr: "Ankara’da Türkiye ile Bulgaristan birbirlerine saldırmayacaklarını bildiren bir deklarasyon imzaladı. Sofya açısından bu, Alman birlikleri Tuna’yı geçtiğinde Türkiye’nin karşılık vermesi tehlikesini ortadan kaldırıyordu; Ankara açısından ise savaşı Trakya’dan uzak tutma umudu demekti. Türkiye’nin Yunanistan’ın yanında durmasını uman İngiltere bunu bir darbe saydı; iki hafta geçmeden Bulgaristan Mihver’e katıldı."
             },
             tags: ["tr", "dip"]
           },
@@ -187,7 +187,7 @@
         title: { en: "Lend-Lease and the Balkan Knot", tr: "Lend-Lease ve Balkan Düğümü" },
         intro: {
           en: "America became the arsenal of the democracies in law as well as in words when Roosevelt signed Lend-Lease. In the Balkans the knot tightened, as Bulgaria joined the Axis, Hitler wrote to İnönü, and Yugoslavia signed with Hitler only to overthrow its own government two days later. At sea the Royal Navy won at Matapan and the U-boats lost their most famous captains.",
-          tr: "Roosevelt’in Lend-Lease yasasını imzalamasıyla Amerika, demokrasilerin cephaneliği olduğunu yalnız sözle değil yasayla da ilan etti. Balkanlarda düğüm sıkılaştı; Bulgaristan Mihvere katıldı, Hitler İnönü’ye mektup yazdı, Yugoslavya ise Hitler’le anlaşma imzaladıktan iki gün sonra kendi hükümetini devirdi. Denizde Kraliyet Donanması Matapan’da kazandı, denizaltılar da en ünlü komutanlarını yitirdi."
+          tr: "Roosevelt’in Ödünç Verme ve Kiralama (Lend-Lease) Yasası’nı imzalamasıyla Amerika, demokrasilerin cephaneliği olduğunu yalnız sözle değil yasayla da ilan etti. Balkanlarda düğüm sıkılaştı; Bulgaristan Mihver’e katıldı, Hitler İnönü’ye mektup yazdı, Yugoslavya ise Hitler’le anlaşma imzaladıktan iki gün sonra kendi hükümetini devirdi. Denizde Kraliyet Donanması Matapan’da kazandı, denizaltılar da en ünlü komutanlarını yitirdi."
         },
         why: {
           en: "Lend-Lease ended America’s pretence of even-handedness and would pour about 50 billion dollars of supplies into the Allied war. The Belgrade coup provoked Hitler into a Balkan campaign that brought German armies to the Turkish border; it was long blamed for delaying the invasion of the Soviet Union, though most historians now doubt that it mattered much.",
@@ -199,13 +199,13 @@
             h: { en: "Himmler orders Auschwitz enlarged", tr: "Himmler Auschwitz’in büyütülmesini emrediyor" },
             x: {
               en: "On his first visit to Auschwitz, Heinrich Himmler ordered the camp expanded to hold 30,000 prisoners, a second camp for 100,000 prisoners of war to be built at nearby Birkenau, and prisoners to be supplied as labour for a new synthetic rubber and fuel plant of the chemical giant IG Farben. What was still a brutal concentration camp, mainly for Poles, was being turned into a vast complex. Birkenau would become the largest killing centre of the Holocaust.",
-              tr: "Heinrich Himmler, Auschwitz’e yaptığı ilk ziyarette kampın 30.000 tutukluyu alacak biçimde genişletilmesini, yakındaki Birkenau’da 100.000 savaş esiri için ikinci bir kamp kurulmasını ve kimya devi IG Farben’in yeni sentetik kauçuk ve yakıt fabrikasına tutuklulardan işgücü sağlanmasını emretti. O güne dek ağırlıkla Polonyalıların tutulduğu acımasız bir toplama kampı olan Auschwitz, devasa bir komplekse dönüştürülüyordu. Birkenau, Holokost’un en büyük öldürme merkezi olacaktı."
+              tr: "Heinrich Himmler, Auschwitz’e yaptığı ilk ziyarette kampın 30.000 tutukluyu alacak biçimde genişletilmesini, yakındaki Birkenau’da 100.000 savaş esiri için ikinci bir kamp kurulmasını ve kimya devi IG Farben’in yeni sentetik kauçuk ve yakıt fabrikasına tutuklulardan iş gücü sağlanmasını emretti. O güne dek ağırlıkla Polonyalıların tutulduğu acımasız bir toplama kampı olan Auschwitz, devasa bir komplekse dönüştürülüyordu. Birkenau, Holokost’un en büyük öldürme merkezi olacaktı."
             },
             tags: ["hol", "sci"]
           },
           {
             d: "1–12",
-            h: { en: "Bulgaria joins the Axis; Hitler writes to İnönü", tr: "Bulgaristan Mihverde; Hitler İnönü’ye yazıyor" },
+            h: { en: "Bulgaria joins the Axis; Hitler writes to İnönü", tr: "Bulgaristan Mihver’de; Hitler İnönü’ye yazıyor" },
             x: {
               en: "On 1 March Bulgaria signed the Tripartite Pact, and the next day German troops crossed the Danube from Romania, bringing the Wehrmacht to the edge of Turkish Thrace. In the first days of March Ambassador Franz von Papen handed İnönü a personal letter from Hitler, dated 28 February, promising that German troops would keep away from the Turkish frontier as long as Ankara did nothing against Germany. İnönü replied on 12 March with a matching assurance, while making it clear that Türkiye would defend itself against any attack.",
               tr: "1 Mart’ta Bulgaristan Üçlü Pakt’ı imzaladı; ertesi gün Alman birlikleri Romanya’dan Tuna’yı geçti ve Wehrmacht Türk Trakyası’nın eşiğine dayandı. Mart’ın ilk günlerinde Büyükelçi Franz von Papen, İnönü’ye Hitler’in 28 Şubat tarihli özel bir mektubunu verdi; Hitler, Ankara Almanya’ya karşı bir adım atmadıkça Alman birliklerinin Türk sınırından uzak duracağına söz veriyordu. İnönü 12 Mart’ta benzer bir güvenceyle karşılık verdi, ama Türkiye’nin her saldırıya karşı kendini savunacağını da açıkça belirtti."
@@ -217,7 +217,7 @@
             h: { en: "The U-boat aces fall", tr: "Denizaltı asları düşüyor" },
             x: {
               en: "In ten days the U-boat arm lost its three most famous commanders. Günther Prien, who had sunk the Royal Oak at Scapa Flow, vanished with U-47 around 7 March; on 17 March, in a convoy battle south of Iceland, Joachim Schepke was killed when a destroyer rammed U-100, and Otto Kretschmer, the highest-scoring U-boat captain of the war, was captured with most of the crew of U-99. British escorts, with better tactics and the first ship-borne radar, were learning to strike back.",
-              tr: "On gün içinde denizaltı filosu en ünlü üç komutanını yitirdi. Scapa Flow’da Royal Oak’u batıran Günther Prien, 7 Mart sıralarında U-47’yle birlikte kayboldu; 17 Mart’ta İzlanda’nın güneyindeki bir konvoy muharebesinde bir destroyer U-100’e bindirdi ve Joachim Schepke öldü, savaşın en çok gemi batıran denizaltı komutanı Otto Kretschmer ise U-99’un mürettebatının çoğuyla birlikte esir düştü. Daha iyi taktiklerle ve ilk gemi radarlarıyla donanan İngiliz refakat gemileri karşılık vermeyi öğreniyordu."
+              tr: "On gün içinde denizaltı filosu en ünlü üç komutanını yitirdi. Scapa Flow’da Royal Oak’u batıran Günther Prien, 7 Mart sıralarında U-47’yle birlikte kayboldu; 17 Mart’ta İzlanda’nın güneyindeki bir konvoy muharebesinde bir muhrip U-100’e bindirdi ve Joachim Schepke öldü, savaşın en çok gemi batıran denizaltı komutanı Otto Kretschmer ise U-99’un mürettebatının çoğuyla birlikte esir düştü. Daha iyi taktiklerle ve ilk gemi radarlarıyla donanan İngiliz refakat gemileri karşılık vermeyi öğreniyordu."
             },
             tags: ["sea"]
           },
@@ -235,7 +235,7 @@
             h: { en: "The Clydebank Blitz", tr: "Clydebank bombardımanı" },
             x: {
               en: "On two moonlit nights German bombers struck the shipbuilding town of Clydebank, near Glasgow. At least 528 people were killed, some 35,000 were made homeless, and of about 12,000 houses only seven were left undamaged. The Blitz went on across Britain, from Plymouth to Belfast, until the Luftwaffe began moving east in May.",
-              tr: "Mehtaplı iki gece boyunca Alman bombardıman uçakları Glasgow yakınlarındaki gemi yapım kasabası Clydebank’ı vurdu. En az 528 kişi öldü, 35.000 kadar kişi evsiz kaldı; yaklaşık 12.000 evden yalnızca yedisi hasarsız kurtuldu. Blitz, Plymouth’tan Belfast’a kadar İngiltere’nin dört bir yanında, Luftwaffe mayısta doğuya kaymaya başlayana dek sürdü."
+              tr: "Mehtaplı iki gece boyunca Alman bombardıman uçakları Glasgow yakınlarındaki gemi yapım kasabası Clydebank’i vurdu. En az 528 kişi öldü, 35.000 kadar kişi evsiz kaldı; yaklaşık 12.000 evden yalnızca yedisi hasarsız kurtuldu. Blitz, Plymouth’tan Belfast’a kadar İngiltere’nin dört bir yanında, Luftwaffe mayısta doğuya kaymaya başlayana dek sürdü."
             },
             tags: ["home", "air"]
           },
@@ -253,7 +253,7 @@
             h: { en: "Night battle off Cape Matapan", tr: "Matapan Burnu açıklarında gece muharebesi" },
             x: {
               en: "Alerted by British codebreakers, Admiral Andrew Cunningham’s Mediterranean Fleet caught the Italian navy south of Greece. After torpedo aircraft crippled the heavy cruiser Pola, Cunningham’s battleships found her and her sister ships Zara and Fiume in the dark and destroyed them at close range, together with two destroyers. Some 2,300 Italian sailors died, and the Italian fleet never again seriously challenged the Royal Navy in the eastern Mediterranean.",
-              tr: "İngiliz şifre çözücülerinin uyarısıyla Amiral Andrew Cunningham’ın Akdeniz Filosu, İtalyan donanmasını Yunanistan’ın güneyinde yakaladı. Torpido uçakları ağır kruvazör Pola’yı hareketsiz bıraktıktan sonra Cunningham’ın muharebe gemileri karanlıkta onu ve kardeş gemileri Zara ile Fiume’yi buldu ve iki destroyerle birlikte yakın mesafeden yok etti. 2.300 kadar İtalyan denizci öldü; İtalyan filosu bir daha Doğu Akdeniz’de Kraliyet Donanması’na ciddi biçimde meydan okuyamadı."
+              tr: "İngiliz şifre çözücülerinin uyarısıyla Amiral Andrew Cunningham’ın Akdeniz Filosu, İtalyan donanmasını Yunanistan’ın güneyinde yakaladı. Torpil uçakları ağır kruvazör Pola’yı hareketsiz bıraktıktan sonra Cunningham’ın zırhlıları karanlıkta onu ve kardeş gemileri Zara ile Fiume’yi buldu ve iki muhriple birlikte yakın mesafeden yok etti. 2.300 kadar İtalyan denizci öldü; İtalyan filosu bir daha Doğu Akdeniz’de Kraliyet Donanması’na ciddi biçimde meydan okuyamadı."
             },
             tags: ["sea", "med"]
           },
@@ -262,7 +262,7 @@
             h: { en: "Hitler briefs his generals", tr: "Hitler generallerine talimat veriyor" },
             x: {
               en: "In the Reich Chancellery Hitler told some 200–250 senior officers that the coming war against the Soviet Union would be a clash of two world-views, a war of annihilation in which the usual laws of war would not apply, and that Communist commissars were to be killed rather than taken prisoner. Few of the generals objected. In the same weeks the army agreed that SS task forces, the Einsatzgruppen, would operate freely behind the front, and the words soon became written orders.",
-              tr: "Hitler, Başbakanlık binasında 200–250 kadar üst düzey subaya Sovyetler Birliği’ne karşı açılacak savaşın iki dünya görüşünün çatışması, olağan savaş hukukunun geçerli olmayacağı bir imha savaşı olacağını, Komünist komiserlerin esir alınmayıp öldürüleceğini söyledi. Generallerin pek azı itiraz etti. Aynı haftalarda ordu, Einsatzgruppen adlı SS görev birliklerinin cephe gerisinde serbestçe çalışmasını kabul etti ve bu sözler kısa sürede yazılı emirlere dönüştü."
+              tr: "Hitler, Reich Şansölyeliği’nde 200–250 kadar üst düzey subaya Sovyetler Birliği’ne karşı açılacak savaşın iki dünya görüşünün çatışması, olağan savaş hukukunun geçerli olmayacağı bir imha savaşı olacağını, Komünist komiserlerin esir alınmayıp öldürüleceğini söyledi. Generallerin pek azı itiraz etti. Aynı haftalarda ordu, Einsatzgruppen adlı SS görev birliklerinin cephe gerisinde serbestçe çalışmasını kabul etti ve bu sözler kısa sürede yazılı emirlere dönüştü."
             },
             tags: ["east", "hol"]
           }
@@ -284,8 +284,8 @@
             d: "1–30",
             h: { en: "Germans on the Turkish border; the twenty classes", tr: "Almanlar Türk sınırında; yirmi kur’a ihtiyatlar" },
             x: {
-              en: "With Salonika taken and the Aegean islands of Lemnos, Lesbos and Chios soon occupied, German troops stood on Türkiye’s Thracian border along the Meriç (Evros) and within sight of its Aegean coast. Fearing an attack, Ankara reinforced Thrace and called up reservists. Non-Muslim men of twenty age classes, Armenians, Greeks and Jews among them, were drafted into unarmed labour battalions and sent to build roads in Anatolia, a discriminatory measure that lasted until July 1942.",
-              tr: "Selanik’in düşmesi ve kısa süre sonra Limni, Midilli ve Sakız adalarının işgaliyle Alman birlikleri Meriç boyunca Türkiye’nin Trakya sınırına ve Ege kıyılarının karşısına dayandı. Bir saldırıdan çekinen Ankara Trakya’yı takviye etti ve yedekleri silah altına aldı. Aralarında Rum, Ermeni ve Yahudilerin bulunduğu yirmi yaş sınıfından gayrimüslim erkekler, yirmi kur’a ihtiyatlar adıyla silahsız işçi taburlarına alınıp Anadolu’da yol yapımına gönderildi; Temmuz 1942’ye kadar süren ayrımcı bir uygulamaydı bu."
+              en: "With Salonika taken and the Aegean islands of Lemnos, Lesbos and Chios soon occupied, German troops stood on Türkiye’s Thracian border along the Meriç (Evros) and within sight of its Aegean coast. Fearing an attack, Ankara reinforced Thrace and called up reservists. In April and May non-Muslim men of twenty age classes, Armenians, Greeks and Jews among them, were drafted into unarmed labour battalions and sent to build roads in Anatolia, a discriminatory measure that lasted until July 1942.",
+              tr: "Selanik’in düşmesi ve kısa süre sonra Limni, Midilli ve Sakız adalarının işgaliyle Alman birlikleri Meriç boyunca Türkiye’nin Trakya sınırına ve Ege kıyılarının karşısına dayandı. Bir saldırıdan çekinen Ankara Trakya’yı takviye etti ve yedekleri silah altına aldı. Nisan ve mayıs aylarında, aralarında Rum, Ermeni ve Yahudilerin bulunduğu yirmi yaş sınıfından gayrimüslim erkekler “yirmi kur’a ihtiyatlar” adıyla silahsız işçi taburlarına alınıp Anadolu’da yol yapımına gönderildi; bu ayrımcı uygulama Temmuz 1942’ye kadar sürdü."
             },
             tags: ["tr", "home"]
           },
@@ -320,8 +320,8 @@
             d: "6–27",
             h: { en: "Greece falls", tr: "Yunanistan düşüyor" },
             x: {
-              en: "German armour broke through the Metaxas Line and took Salonika on 9 April, cutting off the Greek forces in Thrace. The Greek army in Epirus, which had held the Italians all winter, surrendered on 20 April, and between 24 and 30 April the Royal Navy evacuated some 50,000 British, Australian and New Zealand troops from beaches and small ports under air attack. On 27 April German troops entered Athens and raised their flag over the Acropolis.",
-              tr: "Alman zırhlı birlikleri Metaksas Hattı’nı yardı ve 9 Nisan’da Selanik’i alarak Trakya’daki Yunan kuvvetlerini kuşattı. Bütün kış İtalyanlara geçit vermeyen Epir’deki Yunan ordusu 20 Nisan’da teslim oldu; 24–30 Nisan arasında Kraliyet Donanması, hava saldırıları altında plajlardan ve küçük limanlardan 50.000 kadar İngiliz, Avustralyalı ve Yeni Zelandalı askeri tahliye etti. 27 Nisan’da Alman birlikleri Atina’ya girdi ve bayraklarını Akropolis’e çekti."
+              en: "German armour outflanked the Metaxas Line by way of Yugoslavia and took Salonika on 9 April, cutting off the Greek forces in Thrace. The Greek army in Epirus, which had held the Italians all winter, surrendered on 20 April, and between 24 and 30 April the Royal Navy evacuated some 50,000 British, Australian and New Zealand troops from beaches and small ports under air attack. On 27 April German troops entered Athens and raised their flag over the Acropolis.",
+              tr: "Alman zırhlı birlikleri Metaksas Hattı’nı Yugoslavya üzerinden dolandı ve 9 Nisan’da Selanik’i alarak Trakya’daki Yunan kuvvetlerinin arkasını kesti. Bütün kış İtalyanlara geçit vermeyen Epir’deki Yunan ordusu 20 Nisan’da teslim oldu; 24–30 Nisan arasında Kraliyet Donanması, hava saldırıları altında plajlardan ve küçük limanlardan 50.000 kadar İngiliz, Avustralyalı ve Yeni Zelandalı askeri tahliye etti. 27 Nisan’da Alman birlikleri Atina’ya girdi ve bayraklarını Akropolis’e çekti."
             },
             tags: ["med", "sea"]
           },
@@ -363,7 +363,7 @@
         },
         why: {
           en: "May 1941 ended the Blitz as the Luftwaffe turned east, and showed that sea power could still humble the most modern battleship. Crete cost Britain a large part of its Mediterranean fleet, but the paratroopers’ losses ended Germany’s great airborne operations, and the collapse of the Iraqi revolt kept the Middle East and its oil in British hands.",
-          tr: "Mayıs 1941’de Luftwaffe doğuya yönelirken Blitz sona erdi; deniz gücünün en modern muharebe gemisini bile dize getirebildiği görüldü. Girit, İngiltere’ye Akdeniz filosunun önemli bir kısmına mal oldu; ama paraşütçülerin kayıpları Almanya’nın büyük hava indirme harekâtlarına son verdi. Irak ayaklanmasının çökmesi de Orta Doğu’yu ve petrolünü İngilizlerin elinde tuttu."
+          tr: "Mayıs 1941’de Luftwaffe doğuya yönelirken Blitz sona erdi; deniz gücünün en modern zırhlıyı bile dize getirebildiği görüldü. Girit, İngiltere’ye Akdeniz filosunun önemli bir kısmına mal oldu; ama paraşütçülerin kayıpları Almanya’nın büyük hava indirme harekâtlarına son verdi. Irak ayaklanmasının çökmesi de Orta Doğu’yu ve petrolünü İngilizlerin elinde tuttu."
         },
         events: [
           {
@@ -380,7 +380,7 @@
             h: { en: "The siege of Habbaniya", tr: "Habbaniye kuşatması" },
             x: {
               en: "On 30 April Iraqi troops and guns had occupied the plateau overlooking the RAF training base at Habbaniya, west of Baghdad. On 2 May the base struck first, as instructors and pupils flying old training aircraft bombed the Iraqi positions day after day, and by 6 May the besiegers had withdrawn. German aircraft sent through Vichy-held Syria came too late and too few; a relief column from Palestine reached the outskirts of Baghdad at the end of the month, an armistice was signed on 31 May, and Rashid Ali fled.",
-              tr: "30 Nisan’da Irak birlikleri ve topları, Bağdat’ın batısındaki Habbaniye RAF eğitim üssüne tepeden bakan platoyu tutmuştu. 2 Mayıs’ta üs ilk darbeyi vurdu; eski eğitim uçaklarıyla uçan eğitmenler ve öğrenciler Irak mevzilerini günlerce bombaladı ve 6 Mayıs’a gelindiğinde kuşatanlar çekilmişti. Vişi yönetimindeki Suriye üzerinden gönderilen Alman uçakları çok geç ve çok az geldi; Filistin’den yola çıkan bir kurtarma kolu ay sonunda Bağdat önlerine ulaştı, 31 Mayıs’ta mütareke imzalandı ve Reşid Ali kaçtı."
+              tr: "30 Nisan’da Irak birlikleri ve topları, Bağdat’ın batısındaki Habbaniye RAF eğitim üssüne tepeden bakan platoyu tutmuştu. 2 Mayıs’ta üs ilk darbeyi vurdu; eski eğitim uçaklarıyla uçan eğitmenler ve öğrenciler Irak mevzilerini günlerce bombaladı ve 6 Mayıs’a gelindiğinde kuşatanlar çekilmişti. Vichy yönetimindeki Suriye üzerinden gönderilen Alman uçakları çok geç ve çok az geldi; Filistin’den yola çıkan bir kurtarma kolu ay sonunda Bağdat önlerine ulaştı, 31 Mayıs’ta mütareke imzalandı ve Reşid Ali kaçtı."
             },
             tags: ["med", "air"]
           },
@@ -389,7 +389,7 @@
             h: { en: "The Emperor returns", tr: "İmparator dönüyor" },
             x: {
               en: "Exactly five years after Italian troops had entered his capital, Emperor Haile Selassie rode back into Addis Ababa. British, Commonwealth, Ethiopian, Belgian and Free French forces had broken Italy’s East African empire in a few months, and in mid-May the Duke of Aosta surrendered at Amba Alagi. Ethiopia became the first country occupied by the Axis to be freed.",
-              tr: "İtalyan birliklerinin başkentine girmesinden tam beş yıl sonra İmparator Haile Selasiye Addis Ababa’ya geri döndü. İngiliz, Commonwealth, Etiyopyalı, Belçikalı ve Hür Fransız kuvvetleri İtalya’nın Doğu Afrika imparatorluğunu birkaç ayda dağıtmıştı; mayıs ortasında Aosta Dükü Amba Alagi’de teslim oldu. Etiyopya, Mihver işgalinden kurtulan ilk ülke oldu."
+              tr: "İtalyan birliklerinin başkentine girmesinden tam beş yıl sonra İmparator Haile Selasiye Addis Ababa’ya geri döndü. İngiliz, Commonwealth, Etiyopyalı, Belçikalı ve Özgür Fransız kuvvetleri İtalya’nın Doğu Afrika imparatorluğunu birkaç ayda dağıtmıştı; mayıs ortasında Aosta Dükü Amba Alagi’de teslim oldu. Etiyopya, Mihver işgalinden kurtulan ilk ülke oldu."
             },
             tags: ["med"]
           },
@@ -425,7 +425,7 @@
             h: { en: "Crete", tr: "Girit" },
             x: {
               en: "On 20 May thousands of German paratroopers dropped on Crete in the first great airborne invasion in history. They suffered terrible losses but seized Maleme airfield, where transport planes landed mountain troops, and the British, Australian, New Zealand and Greek defenders, joined by armed Cretan civilians, were driven back; between 28 May and 1 June the Royal Navy evacuated some 16,000–18,000 men. About 12,000 Commonwealth soldiers were captured, the navy lost three cruisers and six destroyers to air attack, and some 4,000 Germans were killed, after which Hitler reportedly concluded that the day of the paratrooper was over.",
-              tr: "20 Mayıs’ta binlerce Alman paraşütçü, tarihin ilk büyük hava indirme istilasıyla Girit’e atladı. Korkunç kayıplar verdiler, ama nakliye uçaklarının dağ birlikleri indirdiği Maleme havaalanını ele geçirdiler; silahlanmış Giritli sivillerin de katıldığı İngiliz, Avustralyalı, Yeni Zelandalı ve Yunan savunucular geri atıldı ve 28 Mayıs–1 Haziran arasında Kraliyet Donanması 16.000–18.000 kadar askeri tahliye etti. 12.000 kadar Commonwealth askeri esir düştü, donanma hava saldırılarında üç kruvazör ile altı destroyer kaybetti ve 4.000 kadar Alman öldü; anlatıldığına göre Hitler bunun üzerine paraşütçülerin devrinin kapandığı sonucuna vardı."
+              tr: "20 Mayıs’ta binlerce Alman paraşütçü, tarihin ilk büyük hava indirme istilasıyla Girit’e atladı. Korkunç kayıplar verdiler, ama nakliye uçaklarının dağ birlikleri indirdiği Maleme havaalanını ele geçirdiler; silahlanmış Giritli sivillerin de katıldığı İngiliz, Avustralyalı, Yeni Zelandalı ve Yunan savunucular geri atıldı ve 28 Mayıs–1 Haziran arasında Kraliyet Donanması 16.000–18.000 kadar askeri tahliye etti. 12.000 kadar Commonwealth askeri esir düştü, donanma hava saldırılarında üç kruvazör ile altı muhrip kaybetti ve 4.000 kadar Alman öldü; anlatıldığına göre Hitler bunun üzerine paraşütçülerin devrinin kapandığı sonucuna vardı."
             },
             tags: ["med", "air", "sea"]
           },
@@ -433,8 +433,8 @@
             d: "24–27",
             h: { en: "The Hood and the Bismarck", tr: "Hood ve Bismarck" },
             x: {
-              en: "In the Denmark Strait the new battleship Bismarck and the heavy cruiser Prinz Eugen met the battlecruiser HMS Hood and the battleship Prince of Wales. Within minutes a shell from Bismarck set off Hood’s magazines, and she sank with 1,415 men; only three survived. The whole Home Fleet then hunted Bismarck, and on 26 May a torpedo from a Swordfish biplane jammed her rudder; on the morning of 27 May British battleships battered her into a wreck, and she sank with about 2,100 men, of whom 114 survived.",
-              tr: "Danimarka Boğazı’nda yeni muharebe gemisi Bismarck ile ağır kruvazör Prinz Eugen, muharebe kruvazörü HMS Hood ve muharebe gemisi Prince of Wales ile karşılaştı. Birkaç dakika içinde Bismarck’tan gelen bir mermi Hood’un cephaneliğini infilak ettirdi; gemi 1.415 kişiyle battı, yalnızca üç kişi kurtuldu. Bunun üzerine bütün Ana Filo Bismarck’ın peşine düştü ve 26 Mayıs’ta bir Swordfish çift kanatlısının torpidosu dümenini kilitledi; 27 Mayıs sabahı İngiliz muharebe gemileri onu bir enkaza çevirdi ve Bismarck yaklaşık 2.100 kişiyle battı, yalnızca 114 kişi kurtuldu."
+              en: "In the Denmark Strait the new battleship Bismarck and the heavy cruiser Prinz Eugen met the battlecruiser HMS Hood and the battleship Prince of Wales. Within minutes a shell from Bismarck set off Hood’s magazines, and she sank with 1,415 men; only three survived. The whole Home Fleet then hunted Bismarck, and on 26 May a torpedo from a Swordfish biplane jammed her rudder; on the morning of 27 May British battleships battered her into a wreck, and she sank; of the 2,200 or so men aboard, only 114 survived.",
+              tr: "Danimarka Boğazı’nda yeni zırhlı Bismarck ile ağır kruvazör Prinz Eugen, muharebe kruvazörü HMS Hood ve zırhlı Prince of Wales ile karşılaştı. Birkaç dakika içinde Bismarck’tan gelen bir mermi Hood’un cephaneliğini infilak ettirdi; gemi 1.415 kişiyle battı, yalnızca üç kişi kurtuldu. Bunun üzerine bütün Ana Filo Bismarck’ın peşine düştü ve 26 Mayıs’ta bir Swordfish çift kanatlısının torpili dümenini kilitledi; 27 Mayıs sabahı İngiliz zırhlıları onu bir enkaza çevirdi ve Bismarck battı; gemideki 2.200 kadar kişiden yalnızca 114’ü kurtuldu."
             },
             tags: ["sea"]
           }
@@ -475,7 +475,7 @@
             h: { en: "Into Syria and Lebanon", tr: "Suriye ve Lübnan’a giriş" },
             x: {
               en: "British, Australian, Indian and Free French troops invaded Vichy-held Syria and Lebanon, which had let German aircraft stop over on their way to Iraq. In five weeks of bitter fighting Frenchmen fought Frenchmen, until the Vichy commander signed an armistice at Acre on 14 July. The campaign, fought along Türkiye’s southern border, secured Britain’s flank in the Middle East.",
-              tr: "İngiliz, Avustralyalı, Hintli ve Hür Fransız birlikleri, Alman uçaklarının Irak yolunda konaklamasına izin vermiş olan Vişi yönetimindeki Suriye ve Lübnan’a girdi. Beş hafta süren çetin çarpışmalarda Fransızlar Fransızlarla savaştı; sonunda Vişi komutanı 14 Temmuz’da Akka’da mütareke imzaladı. Türkiye’nin güney sınırı boyunca yürütülen harekât, İngiltere’nin Orta Doğu’daki kanadını güvenceye aldı."
+              tr: "İngiliz, Avustralyalı, Hintli ve Özgür Fransız birlikleri, Alman uçaklarının Irak yolunda konaklamasına izin vermiş olan Vichy yönetimindeki Suriye ve Lübnan’a girdi. Beş hafta süren çetin çarpışmalarda Fransızlar Fransızlarla savaştı; sonunda Vichy komutanı 14 Temmuz’da Akka’da mütareke imzaladı. Türkiye’nin güney sınırı boyunca yürütülen harekât, İngiltere’nin Orta Doğu’daki kanadını güvenceye aldı."
             },
             tags: ["med", "dip"]
           },
@@ -493,7 +493,7 @@
             h: { en: "Operation Barbarossa", tr: "Barbarossa Harekâtı" },
             x: {
               en: "Shortly after 3 a.m. German guns opened fire from the Baltic to the Carpathians, and more than three million German soldiers with some 3,300–3,600 tanks poured into the Soviet Union, joined by Romanian and, within days, Finnish and Hungarian forces. The Luftwaffe destroyed some 1,200 Soviet aircraft on the first day, most of them on the ground. Stalin, who had ignored dozens of warnings, left it to Vyacheslav Molotov to speak to the nation by radio at noon; Molotov ended with the words “Our cause is just. The enemy will be defeated. Victory will be ours.”",
-              tr: "Saat 03.00’ü biraz geçe Alman topları Baltık’tan Karpatlar’a kadar ateş açtı ve 3.300–3.600 tankla üç milyonu aşkın Alman askeri Sovyetler Birliği’ne akın etti; Romen ve birkaç gün içinde Fin ve Macar kuvvetleri de onlara katıldı. Luftwaffe ilk gün, çoğu yerde olmak üzere 1.200 kadar Sovyet uçağını yok etti. Onlarca uyarıyı görmezden gelmiş olan Stalin, öğle vakti ulusa radyodan seslenmeyi Vyaçeslav Molotov’a bıraktı; Molotov sözlerini “Davamız haklıdır. Düşman yenilecek. Zafer bizim olacak.” diye bitirdi."
+              tr: "Saat 03.00’ü biraz geçe Alman topları Baltık’tan Karpatlar’a kadar ateş açtı ve 3.300–3.600 tankla üç milyonu aşkın Alman askeri Sovyetler Birliği’ne akın etti; Romen ve birkaç gün içinde Fin ve Macar kuvvetleri de onlara katıldı. Luftwaffe ilk gün, çoğu yerde olmak üzere 1.200 kadar Sovyet uçağını yok etti. Onlarca uyarıyı görmezden gelmiş olan Stalin, öğle vakti ulusa radyodan seslenmeyi Vyaçeslav Molotov’a bıraktı; Molotov sözlerini “Davamız haklıdır. Düşman yenilecek. Zafer bizim olacak” diye bitirdi."
             },
             tags: ["east"]
           },
@@ -542,7 +542,7 @@
             d: "1–31",
             h: { en: "The Straits stay shut", tr: "Boğazlar kapalı kalıyor" },
             x: {
-              en: "With Germany and the Soviet Union at war, Türkiye applied the Montreux Convention strictly; as a neutral it closed the Bosphorus and the Dardanelles to the warships of all belligerents. The Soviet Black Sea Fleet stayed inside, and the Axis could send no warships into the Black Sea past Istanbul, so that Germany later had to carry small submarines and motor torpedo boats overland and down the Danube.",
+              en: "With Germany and the Soviet Union at war, Türkiye applied the Montreux Convention strictly; as a neutral it closed the Bosporus and the Dardanelles to the warships of all belligerents. The Soviet Black Sea Fleet stayed inside, and the Axis could send no warships into the Black Sea past Istanbul, so that Germany later had to carry small submarines and motor torpedo boats overland and down the Danube.",
               tr: "Almanya ile Sovyetler Birliği savaşa tutuşunca Türkiye Montrö Boğazlar Sözleşmesi’ni titizlikle uyguladı; tarafsız bir devlet olarak İstanbul ve Çanakkale boğazlarını bütün savaşan devletlerin savaş gemilerine kapattı. Sovyet Karadeniz Filosu içeride kaldı, Mihver de İstanbul önünden Karadeniz’e savaş gemisi geçiremedi; bu yüzden Almanya ileride küçük denizaltılarını ve hücumbotlarını karayoluyla ve Tuna üzerinden taşımak zorunda kalacaktı."
             },
             tags: ["tr", "sea"]
@@ -588,7 +588,7 @@
             h: { en: "The Brest Fortress", tr: "Brest Kalesi" },
             x: {
               en: "Cut off since the first morning of the war, soldiers in the Brest Fortress on the Bug river fought on for weeks after the front had moved hundreds of kilometres east. An inscription scratched on a barracks wall, dated 20 July 1941, reads “I am dying, but I do not surrender. Farewell, Motherland.” Isolated defenders held out until late July.",
-              tr: "Savaşın ilk sabahından beri kuşatılmış olan, Bug kıyısındaki Brest Kalesi’nin askerleri, cephe yüzlerce kilometre doğuya kaydıktan sonra da haftalarca direndi. Kışlanın bir duvarına kazınmış, 20 Temmuz 1941 tarihli bir yazıda “Ölüyorum ama teslim olmuyorum. Elveda, Vatan.” diye okunuyor. Tek tük savunucular temmuzun sonlarına dek dayandı."
+              tr: "Savaşın ilk sabahından beri kuşatılmış olan, Bug kıyısındaki Brest Kalesi’nin askerleri, cephe yüzlerce kilometre doğuya kaydıktan sonra da haftalarca direndi. Kışlanın bir duvarına kazınmış, 20 Temmuz 1941 tarihli bir yazıda “Ölüyorum ama teslim olmuyorum. Elveda, Vatan” sözleri okunuyor. Tek tük savunucular temmuzun sonlarına dek dayandı."
             },
             tags: ["east"]
           },
@@ -597,7 +597,7 @@
             h: { en: "Japan moves south; America freezes its assets", tr: "Japonya güneye iniyor; Amerika varlıklarını donduruyor" },
             x: {
               en: "Japan pressed Vichy France into letting Japanese forces occupy southern Indochina, bringing Japanese bombers within range of Malaya, Singapore and the Philippines. On 26 July Roosevelt froze Japanese assets in the United States, and Britain and the Netherlands followed; within days Japan found it could no longer buy the American oil that met most of its needs. Its leaders, who at an imperial conference on 2 July had chosen to go south while massing some 700,000 troops in Manchuria in case the Soviet Union collapsed, now faced a choice between retreat and seizing the oil of the Dutch East Indies by force.",
-              tr: "Japonya, Vişi Fransa’yı Güney Çinhindi’nin Japon kuvvetlerince işgaline razı etti; böylece Japon bombardıman uçakları Malaya’yı, Singapur’u ve Filipinler’i menzile aldı. 26 Temmuz’da Roosevelt ABD’deki Japon varlıklarını dondurdu, İngiltere ve Hollanda da aynı yolu izledi; birkaç gün içinde Japonya, ihtiyacının büyük kısmını karşılayan Amerikan petrolünü artık alamayacağını anladı. 2 Temmuz’daki imparatorluk konferansında güneye yönelmeyi seçen, ama Sovyetler Birliği çökerse diye Mançurya’da 700.000 kadar asker toplayan Japon yöneticiler, artık geri adım atmak ile Hollanda Doğu Hint Adaları’nın petrolünü zorla ele geçirmek arasında bir seçimle karşı karşıyaydı."
+              tr: "Japonya, Vichy Fransası’nı Güney Çinhindi’nin Japon kuvvetlerince işgaline razı etti; böylece Japon bombardıman uçakları Malaya’yı, Singapur’u ve Filipinler’i menzile aldı. 26 Temmuz’da Roosevelt ABD’deki Japon varlıklarını dondurdu, İngiltere ve Hollanda da aynı yolu izledi; birkaç gün içinde Japonya, ihtiyacının büyük kısmını karşılayan Amerikan petrolünü artık alamayacağını anladı. 2 Temmuz’daki imparatorluk konferansında güneye yönelmeyi seçen, ama Sovyetler Birliği çökerse diye Mançurya’da 700.000 kadar asker toplayan Japon yöneticiler, artık geri adım atmak ile Hollanda Doğu Hint Adaları’nın petrolünü zorla ele geçirmek arasında bir seçimle karşı karşıyaydı."
             },
             tags: ["pac", "dip", "asia"]
           },
@@ -628,8 +628,8 @@
             d: "3",
             h: { en: "A bishop speaks out", tr: "Bir piskopos sesini yükseltiyor" },
             x: {
-              en: "In Münster Cathedral, Bishop Clemens August von Galen condemned the secret killing of mentally ill and disabled patients as murder, and copies of his sermon passed from hand to hand across Germany. On 24 August Hitler ordered the centralised gassing programme known as T4 to stop; by then it had killed some 70,000 people in six gassing centres. The murder of the disabled went on by starvation and lethal injection, and T4’s staff and methods were soon transferred to the death camps in occupied Poland.",
-              tr: "Münster Katedrali’nde Piskopos Clemens August von Galen, akıl hastalarının ve engellilerin gizlice öldürülmesini cinayet diye kınadı; vaazı elden ele kopyalanarak bütün Almanya’ya yayıldı. 24 Ağustos’ta Hitler, T4 adıyla bilinen merkezî gazla öldürme programının durdurulmasını emretti; program o güne kadar altı gaz merkezinde 70.000 kadar insanı öldürmüştü. Engellilerin katli açlık ve öldürücü iğnelerle sürdü; T4’ün personeli ve yöntemleri de kısa süre sonra işgal altındaki Polonya’daki ölüm kamplarına aktarıldı."
+              en: "In St Lambert’s Church in Münster, Bishop Clemens August von Galen condemned the secret killing of mentally ill and disabled patients as murder, and copies of his sermon passed from hand to hand across Germany. On 24 August Hitler ordered the centralised gassing programme known as T4 to stop; by then it had killed some 70,000 people in six gassing centres. The murder of the disabled went on by starvation and lethal injection, and T4’s staff and methods were soon transferred to the death camps in occupied Poland.",
+              tr: "Münster’deki St. Lambert Kilisesi’nde Piskopos Clemens August von Galen, akıl hastalarının ve engellilerin gizlice öldürülmesini cinayet diye kınadı; vaazı elden ele kopyalanarak bütün Almanya’ya yayıldı. 24 Ağustos’ta Hitler, T4 adıyla bilinen merkezî gazla öldürme programının durdurulmasını emretti; program o güne kadar altı gaz merkezinde 70.000 kadar insanı öldürmüştü. Engellilerin katli açlık ve öldürücü iğnelerle sürdü; T4’ün personeli ve yöntemleri de kısa süre sonra işgal altındaki Polonya’daki ölüm kamplarına aktarıldı."
             },
             tags: ["home", "hol"]
           },
@@ -692,7 +692,7 @@
             h: { en: "Kamianets-Podilskyi", tr: "Kamenets-Podolski" },
             x: {
               en: "Near the town of Kamianets-Podilskyi in western Ukraine, SS and police units under Friedrich Jeckeln shot some 23,600 Jews in three days. Many of the victims had been expelled from Hungary, which had pushed Jews it considered foreign across its border into German-held territory. It was the first massacre of the Holocaust to reach five figures, and a sign that whole communities were now to be destroyed.",
-              tr: "Batı Ukrayna’daki Kamenets-Podolski kasabası yakınlarında Friedrich Jeckeln komutasındaki SS ve polis birlikleri üç günde 23.600 kadar Yahudiyi kurşuna dizdi. Kurbanların çoğu, yabancı saydığı Yahudileri sınırın öte yanına, Alman denetimindeki topraklara süren Macaristan’dan kovulmuş insanlardı. Bu, Holokost’un beş haneli rakamlara ulaşan ilk katliamıydı ve artık bütün toplulukların yok edileceğinin işaretiydi."
+              tr: "Batı Ukrayna’daki Kamenets-Podolski (Kamaniçe) kasabası yakınlarında Friedrich Jeckeln komutasındaki SS ve polis birlikleri üç günde 23.600 kadar Yahudiyi kurşuna dizdi. Kurbanların çoğu, yabancı saydığı Yahudileri sınırın öte yanına, Alman denetimindeki topraklara süren Macaristan’dan kovulmuş insanlardı. Bu, Holokost’un beş haneli rakamlara ulaşan ilk katliamıydı ve artık bütün toplulukların yok edileceğinin işaretiydi."
             },
             tags: ["hol", "east"]
           }
@@ -724,7 +724,7 @@
             h: { en: "Gas at Auschwitz", tr: "Auschwitz’de gaz" },
             x: {
               en: "In the cellars of Block 11 at Auschwitz, the SS killed some 600 Soviet prisoners of war and about 250 sick prisoners with Zyklon B, a pesticide used in the camp against lice. It was the first time poison gas was used to kill people at Auschwitz. In the following months the gassings moved to a room in the camp’s crematorium, and then to converted farmhouses at Birkenau.",
-              tr: "Auschwitz’in 11. Blok’unun bodrumlarında SS, 600 kadar Sovyet savaş esirini ve 250 kadar hasta tutukluyu, kampta bitlere karşı kullanılan bir haşere ilacı olan Zyklon B ile öldürdü. Auschwitz’de insanları öldürmek için ilk kez zehirli gaz kullanılıyordu. Sonraki aylarda gazla öldürmeler kampın krematoryumundaki bir odaya, ardından Birkenau’da dönüştürülmüş çiftlik evlerine taşındı."
+              tr: "Auschwitz’deki 11 numaralı blokun bodrumlarında SS, 600 kadar Sovyet savaş esirini ve 250 kadar hasta tutukluyu, kampta bitlere karşı kullanılan bir haşere ilacı olan Zyklon B ile öldürdü. Auschwitz’de insanları öldürmek için ilk kez zehirli gaz kullanılıyordu. Sonraki aylarda gazla öldürmeler kampın krematoryumundaki bir odaya, ardından Birkenau’da dönüştürülmüş çiftlik evlerine taşındı."
             },
             tags: ["hol"]
           },
@@ -751,7 +751,7 @@
             h: { en: "Roosevelt tells the navy to strike first", tr: "Roosevelt donanmaya önce ateş etmesini emrediyor" },
             x: {
               en: "After a German submarine fired torpedoes at the US destroyer Greer off Iceland on 4 September, Roosevelt told Americans in a radio talk that Axis warships entering waters vital to American defence would do so at their own peril, and compared the U-boats to rattlesnakes. The US Navy was now escorting convoys across much of the Atlantic and was in effect fighting an undeclared naval war with Germany. Roosevelt did not mention that the Greer had been tracking the submarine for hours and reporting its position to a British aircraft.",
-              tr: "4 Eylül’de İzlanda açıklarında bir Alman denizaltısı ABD destroyeri Greer’e torpido atınca Roosevelt bir radyo konuşmasında, Amerikan savunması için hayati sulara giren Mihver savaş gemilerinin bunun bedelini göze alması gerektiğini söyledi ve denizaltıları çıngıraklı yılanlara benzetti. ABD Donanması artık Atlas Okyanusu’nun büyük bölümünde konvoylara eşlik ediyor ve fiilen Almanya ile ilan edilmemiş bir deniz savaşı yürütüyordu. Roosevelt, Greer’in denizaltıyı saatlerdir izlediğini ve yerini bir İngiliz uçağına bildirdiğini ise söylemedi."
+              tr: "4 Eylül’de İzlanda açıklarında bir Alman denizaltısı ABD muhribi Greer’e torpil atınca Roosevelt bir radyo konuşmasında, Amerikan savunması için hayati sulara giren Mihver savaş gemilerinin bunun bedelini göze alması gerektiğini söyledi ve denizaltıları çıngıraklı yılanlara benzetti. ABD Donanması artık Atlas Okyanusu’nun büyük bölümünde konvoylara eşlik ediyor ve fiilen Almanya ile ilan edilmemiş bir deniz savaşı yürütüyordu. Roosevelt, Greer’in denizaltıyı saatlerdir izlediğini ve yerini bir İngiliz uçağına bildirdiğini ise söylemedi."
             },
             tags: ["sea", "dip"]
           },
@@ -769,7 +769,7 @@
             h: { en: "Liberty Fleet Day", tr: "Liberty Filosu Günü" },
             x: {
               en: "Fourteen new cargo ships slid down the ways in American yards on a single day, led by the first Liberty ship, the SS Patrick Henry, launched at Baltimore. Built from standard parts, largely welded instead of riveted, by a workforce that would soon include many women, the ships at first took months to complete and by the end of 1942 only weeks. America’s yards would soon launch ships faster than the U-boats could sink them.",
-              tr: "Amerikan tersanelerinde tek bir günde on dört yeni yük gemisi kızaktan indi; başı, Baltimore’da denize indirilen ilk Liberty gemisi SS Patrick Henry çekiyordu. Standart parçalarla, perçin yerine büyük ölçüde kaynakla ve kısa sürede pek çok kadının da katılacağı bir işgücüyle inşa edilen bu gemilerin yapımı başta aylar sürüyordu, 1942 sonunda ise birkaç haftaya indi. Amerikan tersaneleri çok geçmeden denizaltıların batırabildiğinden daha hızlı gemi yapacaktı."
+              tr: "Amerikan tersanelerinde tek bir günde on dört yeni yük gemisi kızaktan indi; başı, Baltimore’da denize indirilen ilk Liberty gemisi SS Patrick Henry çekiyordu. Standart parçalarla, perçin yerine büyük ölçüde kaynakla ve kısa sürede pek çok kadının da katılacağı bir iş gücüyle inşa edilen bu gemilerin yapımı başta aylar sürüyordu, 1942 sonunda ise birkaç haftaya indi. Amerikan tersaneleri çok geçmeden denizaltıların batırabildiğinden daha hızlı gemi yapacaktı."
             },
             tags: ["sci", "sea", "home"]
           },
@@ -788,8 +788,8 @@
         m: 10,
         title: { en: "Typhoon", tr: "Tayfun" },
         intro: {
-          en: "Germany launched Operation Typhoon against Moscow and destroyed two more Soviet army groups at Vyazma and Bryansk, and for a few days in mid-October the Soviet capital panicked. Romania took Odesa and massacred its Jews. Türkiye signed a trade agreement with Germany that promised chrome, while a Turkish ship carried food to starving Greece.",
-          tr: "Almanya Moskova’ya karşı Tayfun Harekâtı’nı başlattı ve Vyazma ile Bryansk’ta iki Sovyet ordu grubunu daha yok etti; ekim ortasında birkaç gün boyunca Sovyet başkenti paniğe kapıldı. Romanya Odessa’yı aldı ve Yahudilerini katletti. Türkiye Almanya ile krom vaat eden bir ticaret anlaşması imzalarken bir Türk gemisi açlık çeken Yunanistan’a yiyecek taşıdı."
+          en: "Germany launched Operation Typhoon against Moscow and destroyed huge Soviet forces in two pockets at Vyazma and Bryansk, and for a few days in mid-October the Soviet capital panicked. Romania took Odesa and massacred its Jews. Türkiye signed a trade agreement with Germany that promised chrome, while a Turkish ship carried food to starving Greece.",
+          tr: "Almanya Moskova’ya karşı Tayfun Harekâtı’nı başlattı ve Vyazma ile Bryansk’taki iki kuşatma çemberinde büyük Sovyet kuvvetlerini yok etti; ekim ortasında birkaç gün boyunca Sovyet başkenti paniğe kapıldı. Romanya Odessa’yı aldı ve Yahudilerini katletti. Türkiye Almanya ile krom vaat eden bir ticaret anlaşması imzalarken bir Türk gemisi açlık çeken Yunanistan’a yiyecek taşıdı."
         },
         why: {
           en: "In October 1941 Germany came closer than ever to taking Moscow, and Hitler’s press chief announced that the war in the east was decided. Yet autumn rain and mud, stubborn resistance and fresh reserves slowed the advance. In the same weeks the deportation of German Jews to the east began, and the regime banned Jewish emigration from its territory.",
@@ -816,10 +816,10 @@
           },
           {
             d: "13",
-            h: { en: "The Kurtuluş sails for Piraeus", tr: "Kurtuluş vapuru Pire’ye doğru" },
+            h: { en: "The Kurtuluş reaches Piraeus", tr: "Kurtuluş vapuru Pire’de" },
             x: {
-              en: "The Turkish steamer Kurtuluş sailed from Istanbul with food aid organised by the Turkish Red Crescent for occupied Greece, and reached Piraeus two days later. Axis requisitioning and the British blockade had brought famine to Greece, and Britain, which blockaded occupied Europe, made an exception for these Turkish ships. That winter tens of thousands of people died of hunger in Athens and Piraeus alone.",
-              tr: "Türk vapuru Kurtuluş, Kızılay’ın düzenlediği yiyecek yardımıyla İstanbul’dan işgal altındaki Yunanistan’a doğru yola çıktı ve iki gün sonra Pire’ye ulaştı. Mihverin gıdalara el koyması ve İngiliz ablukası Yunanistan’da kıtlığa yol açmıştı; işgal altındaki Avrupa’yı abluka altında tutan İngiltere, bu Türk gemileri için bir istisna tanıdı. O kış yalnız Atina ve Pire’de on binlerce kişi açlıktan öldü."
+              en: "The Turkish steamer Kurtuluş, which had sailed from Istanbul on 6 October with food aid organised by the Turkish Red Crescent, unloaded its first cargo for occupied Greece at Piraeus. Axis requisitioning and the British blockade had brought famine to Greece, and Britain, which blockaded occupied Europe, made an exception for these Turkish ships. That winter tens of thousands of people died of hunger in Athens and Piraeus alone.",
+              tr: "Kızılay’ın düzenlediği yiyecek yardımıyla 6 Ekim’de İstanbul’dan yola çıkan Türk vapuru Kurtuluş, işgal altındaki Yunanistan için taşıdığı ilk yükü Pire’de boşalttı. Mihver’in gıdalara el koyması ve İngiliz ablukası Yunanistan’da kıtlığa yol açmıştı; işgal altındaki Avrupa’yı abluka altında tutan İngiltere, bu Türk gemileri için bir istisna tanıdı. O kış yalnız Atina ve Pire’de on binlerce kişi açlıktan öldü."
             },
             tags: ["tr", "home"]
           },
@@ -837,7 +837,7 @@
             h: { en: "Panic in Moscow", tr: "Moskova’da panik" },
             x: {
               en: "On 15 October the State Defence Committee ordered the government and foreign embassies to leave for Kuibyshev on the Volga. The next day rumours that Stalin had fled set off panic; officials burned files, factories closed, shops were looted and crowds jammed the roads and stations leading east. Stalin stayed in the Kremlin, a state of siege was declared on 19 October, and order was restored by the NKVD and by the sight of fresh troops, among them divisions brought from the Far East.",
-              tr: "15 Ekim’de Devlet Savunma Komitesi hükümetin ve yabancı büyükelçiliklerin Volga kıyısındaki Kuybişev’e taşınmasını emretti. Ertesi gün Stalin’in kaçtığı söylentisi paniğe yol açtı; memurlar evrak yaktı, fabrikalar kapandı, dükkânlar yağmalandı, doğuya giden yollar ve istasyonlar insanla doldu. Stalin Kremlin’de kaldı, 19 Ekim’de sıkıyönetim ilan edildi; düzeni NKVD ile aralarında Uzak Doğu’dan getirilen tümenlerin de bulunduğu taze birliklerin görüntüsü yeniden sağladı."
+              tr: "15 Ekim’de Devlet Savunma Komitesi hükümetin ve yabancı büyükelçiliklerin Volga kıyısındaki Kuybişev’e taşınmasını emretti. Ertesi gün Stalin’in kaçtığı söylentisi paniğe yol açtı; memurlar evrak yaktı, fabrikalar kapandı, dükkânlar yağmalandı, doğuya giden yollar ve istasyonlar insanla doldu. Stalin Kremlin’de kaldı, 19 Ekim’de kuşatma hâli ilan edildi; düzeni NKVD ile aralarında Uzak Doğu’dan getirilen tümenlerin de bulunduğu taze birliklerin görüntüsü yeniden sağladı."
             },
             tags: ["east", "home"]
           },
@@ -864,7 +864,7 @@
             h: { en: "The Reuben James", tr: "Reuben James" },
             x: {
               en: "On 17 October a U-boat had torpedoed the US destroyer Kearny while she was escorting a convoy south of Iceland, killing 11 sailors. On 31 October U-552 sank the destroyer Reuben James west of Iceland, the first American warship lost in the war, and 100 of her crew died. The United States was still officially at peace.",
-              tr: "17 Ekim’de bir denizaltı, İzlanda’nın güneyinde bir konvoya eşlik eden ABD destroyeri Kearny’yi torpillemiş ve 11 denizci ölmüştü. 31 Ekim’de U-552, İzlanda’nın batısında Reuben James destroyerini batırdı; savaşta kaybedilen ilk Amerikan savaş gemisiydi bu ve mürettebattan 100 kişi öldü. Birleşik Devletler resmen hâlâ barış içindeydi."
+              tr: "17 Ekim’de bir denizaltı, İzlanda’nın güneyinde bir konvoya eşlik eden ABD muhribi Kearny’yi torpillemiş ve 11 denizci ölmüştü. 31 Ekim’de U-552, İzlanda’nın batısında Reuben James muhribini batırdı; savaşta kaybedilen ilk Amerikan savaş gemisiydi bu ve mürettebattan 100 kişi öldü. Birleşik Devletler resmen hâlâ barış içindeydi."
             },
             tags: ["sea", "dip"]
           }
@@ -887,7 +887,7 @@
             h: { en: "The parade in Red Square", tr: "Kızıl Meydan’da geçit töreni" },
             x: {
               en: "On the eve of the anniversary of the revolution, Stalin spoke to party leaders in the Mayakovskaya metro station, deep underground. The next morning, in falling snow, he reviewed a parade in Red Square and urged the troops to take heart from the great commanders of Russia’s past, from Alexander Nevsky to Kutuzov; many units marched straight on to the front. Filmed and shown across the country, the parade told Soviet citizens and the world that Moscow would be defended.",
-              tr: "Devrimin yıldönümü arifesinde Stalin, yerin derinliklerindeki Mayakovskaya metro istasyonunda parti yöneticilerine seslendi. Ertesi sabah yağan kar altında Kızıl Meydan’da bir geçit törenini selamladı ve askerlere Aleksandr Nevski’den Kutuzov’a Rusya’nın geçmişteki büyük komutanlarından güç almaları çağrısında bulundu; birliklerin çoğu meydandan doğrudan cepheye yürüdü. Filme alınıp bütün ülkede gösterilen tören, Sovyet yurttaşlarına ve dünyaya Moskova’nın savunulacağını söylüyordu."
+              tr: "Devrimin yıl dönümü arifesinde Stalin, yerin derinliklerindeki Mayakovskaya metro istasyonunda parti yöneticilerine seslendi. Ertesi sabah yağan kar altında Kızıl Meydan’da bir geçit törenini selamladı ve askerlere Aleksandr Nevski’den Kutuzov’a Rusya’nın geçmişteki büyük komutanlarından güç almaları çağrısında bulundu; birliklerin çoğu meydandan doğrudan cepheye yürüdü. Filme alınıp bütün ülkede gösterilen tören, Sovyet yurttaşlarına ve dünyaya Moskova’nın savunulacağını söylüyordu."
             },
             tags: ["east", "home"]
           },
@@ -896,7 +896,7 @@
             h: { en: "Lend-Lease for the Soviet Union", tr: "Sovyetler Birliği’ne Lend-Lease" },
             x: {
               en: "Roosevelt declared the defence of the Soviet Union vital to the defence of the United States, making it eligible for Lend-Lease; an interest-free credit of one billion dollars had already been offered. The aid followed the protocol signed in Moscow on 1 October by Lord Beaverbrook and Averell Harriman, which promised the Soviets some 400 aircraft and 500 tanks a month. On 10 November, speaking in London, Churchill called Lend-Lease “the most unsordid act in the whole of recorded history”.",
-              tr: "Roosevelt, Sovyetler Birliği’nin savunmasını ABD’nin savunması için hayati ilan ederek onu Ödünç Verme ve Kiralama (Lend-Lease) kapsamına aldı; bir milyar dolarlık faizsiz bir kredi zaten teklif edilmişti. Yardım, 1 Ekim’de Lord Beaverbrook ile Averell Harriman’ın Moskova’da imzaladığı ve Sovyetlere ayda 400 kadar uçak ile 500 tank vaat eden protokolün ardından geliyordu. 10 Kasım’da Londra’da konuşan Churchill, Lend-Lease’i “kayıtlı tarihin bütünündeki en çıkar gözetmeyen eylem” diye niteledi."
+              tr: "Roosevelt, Sovyetler Birliği’nin savunmasını ABD’nin savunması için hayati ilan ederek onu Ödünç Verme ve Kiralama (Lend-Lease) kapsamına aldı; bir milyar dolarlık faizsiz bir kredi zaten teklif edilmişti. Yardım, 1 Ekim’de Lord Beaverbrook ile Averell Harriman’ın Moskova’da imzaladığı ve Sovyetlere ayda 400 kadar uçak ile 500 tank vaat eden protokolün ardından geliyordu. 10 Kasım’da Londra’da konuşan Churchill, Lend-Lease’i “kayda geçmiş bütün tarihin en çıkar gözetmeyen eylemi” diye niteledi."
             },
             tags: ["dip", "sci", "east"]
           },
@@ -905,7 +905,7 @@
             h: { en: "Three blows at sea", tr: "Denizde üç darbe" },
             x: {
               en: "The carrier Ark Royal, torpedoed by U-81 near Gibraltar, sank on 14 November with the loss of one man. Off Western Australia on 19 November the cruiser HMAS Sydney and the disguised German raider Kormoran sank each other; all 645 men aboard Sydney were lost, while most of Kormoran’s crew survived. On 25 November U-331 torpedoed the battleship Barham off Egypt, and she capsized and blew up, killing 862 men.",
-              tr: "Cebelitarık yakınlarında U-81’in torpillediği Ark Royal uçak gemisi 14 Kasım’da battı; yalnızca bir kişi öldü. 19 Kasım’da Batı Avustralya açıklarında HMAS Sydney kruvazörü ile kılık değiştirmiş Alman akıncı gemisi Kormoran birbirini batırdı; Sydney’deki 645 kişinin tamamı kaybolurken Kormoran mürettebatının çoğu kurtuldu. 25 Kasım’da U-331 Mısır açıklarında Barham muharebe gemisini torpilledi; gemi alabora olup infilak etti ve 862 kişi öldü."
+              tr: "Cebelitarık yakınlarında U-81’in torpillediği Ark Royal uçak gemisi 14 Kasım’da battı; yalnızca bir kişi öldü. 19 Kasım’da Batı Avustralya açıklarında HMAS Sydney kruvazörü ile kılık değiştirmiş Alman akıncı gemisi Kormoran birbirini batırdı; Sydney’deki 645 kişinin tamamı kaybolurken Kormoran mürettebatının çoğu kurtuldu. 25 Kasım’da U-331 Mısır açıklarında Barham zırhlısını torpilledi; gemi alabora olup infilak etti ve 862 kişi öldü."
             },
             tags: ["sea", "med"]
           },
@@ -950,7 +950,7 @@
             h: { en: "The Hull note; the carriers sail", tr: "Hull notası; uçak gemileri yola çıkıyor" },
             x: {
               en: "Secretary of State Cordell Hull handed Japan’s envoys a note setting out American terms for a settlement, including the withdrawal of all Japanese forces from China and Indochina. Tokyo treated it as an ultimatum. The same day six Japanese aircraft carriers sailed in secret from Hitokappu Bay in the Kuril Islands toward Hawaii, under orders that could still be recalled if the talks succeeded, and on 1 December an imperial conference confirmed the decision for war.",
-              tr: "Dışişleri Bakanı Cordell Hull, Japon elçilerine bir uzlaşma için Amerikan koşullarını, bu arada bütün Japon kuvvetlerinin Çin’den ve Çinhindi’nden çekilmesini öngören bir nota verdi. Tokyo bunu bir ültimatom olarak gördü. Aynı gün altı Japon uçak gemisi, görüşmeler başarılı olursa geri çağrılabilecekleri bir emirle Kuril Adaları’ndaki Hitokappu Körfezi’nden gizlice Hawaii’ye doğru yola çıktı; 1 Aralık’ta bir imparatorluk konferansı savaş kararını onayladı."
+              tr: "Dışişleri Bakanı Cordell Hull, Japon elçilerine bir uzlaşma için Amerikan koşullarını, bu arada bütün Japon kuvvetlerinin Çin’den ve Çinhindi’nden çekilmesini öngören bir nota verdi. Tokyo bunu bir ültimatom olarak gördü. Aynı gün altı Japon uçak gemisi, görüşmeler başarılı olursa geri çağrılabilecekleri bir emirle Kuril Adaları’ndaki Hitokappu Körfezi’nden gizlice Havai’ye doğru yola çıktı; 1 Aralık’ta bir imparatorluk konferansı savaş kararını onayladı."
             },
             tags: ["pac", "dip", "asia"]
           }
@@ -960,12 +960,12 @@
         m: 12,
         title: { en: "The World at War", tr: "Dünya Savaşta" },
         intro: {
-          en: "In the first week of December the Red Army struck back before Moscow, and Japan attacked the United States, Britain and the Netherlands across the Pacific in a single day. Hitler declared war on the United States. In occupied Poland the first death camp began killing with gas at Chełmno.",
-          tr: "Aralığın ilk haftasında Kızıl Ordu Moskova önünde karşı taarruza geçti, Japonya da tek bir günde Pasifik’in dört bir yanında ABD’ye, İngiltere’ye ve Hollanda’ya saldırdı. Hitler ABD’ye savaş ilan etti. İşgal altındaki Polonya’da ilk ölüm kampı Chełmno’da gazla öldürmeye başladı."
+          en: "In the first week of December the Red Army struck back before Moscow, and Japan attacked the United States and the British Empire across the Pacific in a single day. Hitler declared war on the United States. In occupied Poland the first death camp began killing with gas at Chełmno.",
+          tr: "Aralığın ilk haftasında Kızıl Ordu Moskova önünde karşı taarruza geçti, Japonya da tek bir günde Pasifik’in dört bir yanında ABD’ye ve İngiliz İmparatorluğu’na saldırdı. Hitler ABD’ye savaş ilan etti. İşgal altındaki Polonya’da ilk ölüm kampı Chełmno’da gazla öldürmeye başladı."
         },
         why: {
-          en: "December 1941 turned a European war into a truly global one and brought together the American industry, Soviet manpower and British determination that would eventually defeat the Axis. For Europe’s Jews it was a turning point too; the start of gassing at Chełmno and Hitler’s words to his party leaders a week after Pearl Harbor mark, for many historians, the decision to murder them all.",
-          tr: "Aralık 1941, bir Avrupa savaşını gerçekten küresel bir savaşa dönüştürdü ve eninde sonunda Mihveri yenecek olan Amerikan sanayisini, Sovyet insan gücünü ve İngiliz kararlılığını bir araya getirdi. Avrupa Yahudileri için de bir dönüm noktasıydı; Chełmno’da gazla öldürmenin başlaması ve Hitler’in Pearl Harbor’dan bir hafta sonra parti yöneticilerine söyledikleri, birçok tarihçiye göre hepsini öldürme kararına işaret eder."
+          en: "December 1941 turned a European war into a truly global one and brought together the American industry, Soviet manpower and British determination that would eventually defeat the Axis. For Europe’s Jews it was a turning point too; the start of gassing at Chełmno and Hitler’s words to his party leaders days after Pearl Harbor mark, for many historians, the decision to murder them all.",
+          tr: "Aralık 1941, bir Avrupa savaşını gerçekten küresel bir savaşa dönüştürdü ve eninde sonunda Mihver’i yenecek olan Amerikan sanayisini, Sovyet insan gücünü ve İngiliz kararlılığını bir araya getirdi. Avrupa Yahudileri için de bir dönüm noktasıydı; Chełmno’da gazla öldürmenin başlaması ve Hitler’in Pearl Harbor’dan birkaç gün sonra parti yöneticilerine söyledikleri, birçok tarihçiye göre hepsini öldürme kararına işaret eder."
         },
         events: [
           {
@@ -991,7 +991,7 @@
             h: { en: "Pearl Harbor", tr: "Pearl Harbor" },
             x: {
               en: "Shortly before 8 a.m. on Sunday, local time, some 350 aircraft from six Japanese carriers attacked the US Pacific Fleet at Pearl Harbor in two waves. They sank or disabled eight battleships, among them the Arizona, which blew up with 1,177 of her crew, destroyed some 188 aircraft and killed 2,403 Americans. But the fleet’s aircraft carriers were at sea, and the oil tanks and repair yards were left largely intact. The next day Roosevelt began his address to Congress with the words “Yesterday, December 7th, 1941—a date which will live in infamy—the United States of America was suddenly and deliberately attacked…”",
-              tr: "Pazar sabahı yerel saatle 08.00’den kısa süre önce, altı Japon uçak gemisinden kalkan 350 kadar uçak iki dalga hâlinde Pearl Harbor’daki ABD Pasifik Filosu’na saldırdı. Sekiz muharebe gemisini batırdılar ya da saf dışı bıraktılar, bunlardan Arizona mürettebatından 1.177 kişiyle birlikte infilak etti; 188 kadar uçak yok edildi ve 2.403 Amerikalı öldü. Ama filonun uçak gemileri denizdeydi, akaryakıt tankları ve tersaneler de büyük ölçüde sağlam kaldı. Ertesi gün Roosevelt Kongre’deki konuşmasına “Dün, 7 Aralık 1941 —utançla anılacak bir tarih— Amerika Birleşik Devletleri ani ve kasıtlı bir saldırıya uğradı…” sözleriyle başladı."
+              tr: "Pazar sabahı yerel saatle 08.00’den kısa süre önce, altı Japon uçak gemisinden kalkan 350 kadar uçak iki dalga hâlinde Pearl Harbor’daki ABD Pasifik Filosu’na saldırdı. Sekiz zırhlıyı batırdılar ya da saf dışı bıraktılar, bunlardan Arizona mürettebatından 1.177 kişiyle birlikte infilak etti; 188 kadar uçak yok edildi ve 2.403 Amerikalı öldü. Ama filonun uçak gemileri denizdeydi, akaryakıt tankları ve tersaneler de büyük ölçüde sağlam kaldı. Ertesi gün Roosevelt Kongre’deki konuşmasına “Dün, 7 Aralık 1941 —utançla anılacak bir tarih— Amerika Birleşik Devletleri ani ve kasıtlı bir saldırıya uğradı…” sözleriyle başladı."
             },
             tags: ["pac", "sea", "air"]
           },
@@ -999,8 +999,8 @@
             d: "8",
             h: { en: "Japan strikes across Asia", tr: "Japonya Asya’nın dört bir yanında saldırıyor" },
             x: {
-              en: "Hours before the planes reached Hawaii, Japanese troops were already landing at Kota Bharu in northern Malaya and in southern Thailand; on the same day, across the date line, Japanese aircraft bombed Hong Kong, Singapore, Guam, Wake and the Philippines, where they caught most American bombers on the ground at Clark Field. Hong Kong surrendered on Christmas Day after a fierce defence by British, Canadian, Indian and local troops, and atrocities against the wounded and nurses followed. Wake fell on 23 December, and in the Philippines Japanese armies landed at Lingayen Gulf on 22 December, forcing MacArthur to pull back into the Bataan peninsula.",
-              tr: "Uçaklar Hawaii’ye varmadan saatler önce Japon birlikleri Malaya’nın kuzeyindeki Kota Bharu’ya ve Tayland’ın güneyine çıkarma yapıyordu; tarih değiştirme çizgisinin öte yanında aynı gün Japon uçakları Hong Kong’u, Singapur’u, Guam’ı, Wake’i ve Filipinler’i bombaladı, Clark Field’da Amerikan bombardıman uçaklarının çoğunu yerde yakaladı. İngiliz, Kanadalı, Hintli ve yerel birliklerin çetin savunmasının ardından Hong Kong Noel günü teslim oldu; bunu yaralılara ve hemşirelere karşı işlenen vahşet izledi. Wake 23 Aralık’ta düştü; Filipinler’de ise Japon orduları 22 Aralık’ta Lingayen Körfezi’ne çıktı ve MacArthur’u Bataan Yarımadası’na çekilmeye zorladı."
+              en: "About an hour before the first bombs fell on Pearl Harbor, Japanese troops began landing at Kota Bharu in northern Malaya, and soon afterwards in southern Thailand; on the same day, across the date line, Japanese aircraft bombed Hong Kong, Singapore, Guam, Wake and the Philippines, where they destroyed much of the American air force on the ground at Clark Field. Hong Kong surrendered on Christmas Day after a fierce defence by British, Canadian, Indian and local troops, and atrocities against the wounded and nurses followed. Wake fell on 23 December, and in the Philippines Japanese armies landed at Lingayen Gulf on 22 December, forcing MacArthur to pull back into the Bataan peninsula.",
+              tr: "Pearl Harbor’a ilk bombalar düşmeden yaklaşık bir saat önce Japon birlikleri Malaya’nın kuzeyindeki Kota Bharu’ya, kısa süre sonra da Tayland’ın güneyine çıkarma yapmaya başladı; tarih değiştirme çizgisinin öte yanında aynı gün Japon uçakları Hong Kong’u, Singapur’u, Guam’ı, Wake’i ve Filipinler’i bombaladı, Clark Field’da Amerikan hava gücünün büyük kısmını yerde yok etti. İngiliz, Kanadalı, Hintli ve yerel birliklerin çetin savunmasının ardından Hong Kong Noel günü teslim oldu; bunu yaralılara ve hemşirelere karşı işlenen vahşet izledi. Wake 23 Aralık’ta düştü; Filipinler’de ise Japon orduları 22 Aralık’ta Lingayen Körfezi’ne çıktı ve MacArthur’u Bataan Yarımadası’na çekilmeye zorladı."
             },
             tags: ["pac", "asia"]
           },
@@ -1018,7 +1018,7 @@
             h: { en: "Prince of Wales and Repulse sunk", tr: "Prince of Wales ve Repulse batırılıyor" },
             x: {
               en: "Off the east coast of Malaya, Japanese naval bombers and torpedo planes flying from Indochina sank the battleship Prince of Wales and the battlecruiser Repulse, which had sailed without air cover to attack the invasion convoys; 840 men died. It was the first time capital ships at sea had been sunk by air attack alone. Churchill later wrote that in all the war he never received a more direct shock.",
-              tr: "Malaya’nın doğu kıyısı açıklarında, Çinhindi’nden kalkan Japon deniz bombardıman ve torpido uçakları, çıkarma konvoylarına saldırmak üzere hava koruması olmadan yola çıkmış olan Prince of Wales muharebe gemisini ve Repulse muharebe kruvazörünü batırdı; 840 kişi öldü. Denizdeki büyük savaş gemileri ilk kez yalnızca hava saldırısıyla batırılıyordu. Churchill daha sonra bütün savaş boyunca bundan daha doğrudan bir sarsıntı yaşamadığını yazacaktı."
+              tr: "Malaya’nın doğu kıyısı açıklarında, Çinhindi’nden kalkan Japon deniz bombardıman ve torpil uçakları, çıkarma konvoylarına saldırmak üzere hava koruması olmadan yola çıkmış olan Prince of Wales zırhlısını ve Repulse muharebe kruvazörünü batırdı; 840 kişi öldü. Denizdeki büyük savaş gemileri ilk kez yalnızca hava saldırısıyla batırılıyordu. Churchill daha sonra bütün savaş boyunca bundan daha doğrudan bir sarsıntı yaşamadığını yazacaktı."
             },
             tags: ["sea", "pac", "air"]
           },

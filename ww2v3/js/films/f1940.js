@@ -11,7 +11,7 @@ F["1940-01"] = { shots: [
       subT: { en: "Forty Below", tr: "Eksi Kırk" } } },
   { s: "map", d: 12, look: "winter",
     p: { region: "north",
-         title: { en: "THE RAATE ROAD · 1–8 JANUARY 1940", tr: "RAATE YOLU · 1–8 OCAK 1940" },
+         title: { en: "THE RAATE ROAD · 1–7 JANUARY 1940", tr: "RAATE YOLU · 1–7 OCAK 1940" },
          labels: ["suomussalmi", { at: [29.95, 64.8], t: { en: "Raate", tr: "Raate" } },
                   "helsinki", "viipuri", "leningrad"],
          arrows: [{ from: [31.4, 64.85], to: [29.5, 64.83], side: "soviet" }],
@@ -20,15 +20,15 @@ F["1940-01"] = { shots: [
     sub: [
       [0.05, { en: "On the Raate road the Finns trap a second Soviet division, strung out in the forest.",
                tr: "Raate yolunda Finler, ormanda uzayıp giden ikinci bir Sovyet tümenini kuşatır." }],
-      [0.48, { en: "By 8 January it is destroyed, in cold that falls to minus 40.",
-               tr: "8 Ocak’a dek tümen, eksi 40 dereceye varan soğukta yok edilir." }]
+      [0.48, { en: "By 7 January it is destroyed, in cold that falls to minus 40.",
+               tr: "7 Ocak’a dek tümen, eksi 40 dereceye varan soğukta yok edilir." }]
     ] },
   { s: "city", d: 10,
     p: { skyMode: "day", landmark: "bigben", crowd: 2 },
     cap: { en: "LONDON · 8 JANUARY 1940", tr: "LONDRA · 8 OCAK 1940" },
     sub: [
       [0.06, { en: "Britain rations bacon, butter and sugar. Ration books go into every home.",
-               tr: "İngiltere’de domuz pastırması, tereyağı ve şeker karneye bağlanır." }],
+               tr: "İngiltere’de domuz pastırması, tereyağı ve şeker karneye bağlanır; karne her eve girer." }],
       [0.50, { en: "In the West it is still the Phoney War, in the coldest winter in decades.",
                tr: "Batı’da, onlarca yılın en soğuk kışında Garip Savaş sürer." }]
     ] },
@@ -68,8 +68,8 @@ F["1940-02"] = { shots: [
     sub: [
       [0.05, { en: "On 1 February the Red Army opens a massive bombardment of the Mannerheim Line.",
                tr: "1 Şubat’ta Kızıl Ordu, Mannerheim Hattı’nı ağır bir bombardımana tutar." }],
-      [0.42, { en: "It breaks through at Summa on 13 February; the Finns fall back on Viipuri.",
-               tr: "13 Şubat’ta Summa’da hattı yarar; Finler Viipuri’ye doğru çekilir." }],
+      [0.42, { en: "In mid-February it breaks through at Summa; the Finns fall back on Viipuri.",
+               tr: "Şubat ortasında Summa’da hattı yarar; Finler Viipuri’ye doğru çekilir." }],
       [0.76, { en: "London and Paris plan aid — via Narvik.",
                tr: "Londra ve Paris, Narvik üzerinden yardım planlar." }]
     ] },
@@ -88,12 +88,12 @@ F["1940-02"] = { shots: [
     sub: [
       [0.03, { en: "HMS Cossack boards the Altmark, which holds 299 British seamen.",
                tr: "HMS Cossack, 299 İngiliz denizciyi tutan Altmark’ı borda eder." }],
-      [0.33, { en: "BOARDERS, AS REPORTED: “Any Englishmen here?”",
-               tr: "BORDA EKİBİ, AKTARILANA GÖRE: “İngiliz var mı?”" }],
-      [0.54, { en: "PRISONERS: “Yes! We are all British!”",
+      [0.33, { en: "BOARDERS, AS REPORTED: “Any British down there?”",
+               tr: "BORDA EKİBİ, AKTARILANA GÖRE: “Aşağıda İngiliz var mı?”" }],
+      [0.54, { en: "PRISONERS: “Yes! We’re all British!”",
                tr: "ESİRLER: “Evet! Hepimiz İngiliz’iz!”" }],
-      [0.74, { en: "BOARDERS: “Well, the Navy’s here!”",
-               tr: "BORDA EKİBİ: “Öyleyse Donanma geldi!”" }]
+      [0.74, { en: "BOARDERS: “Come on up then. The Navy’s here!”",
+               tr: "BORDA EKİBİ: “Çıkın o zaman. Donanma geldi!”" }]
     ] },
   { s: "noir", d: 11,
     p: { wallmap: true, lamp: true, desk: true, figure: true },
@@ -120,18 +120,18 @@ F["1940-03"] = { shots: [
          front: [[27.8, 60.55], [28.6, 60.95], [29.3, 61.25], [30.2, 61.6], [30.7, 62.1]],
          countries: ["finland", "ussr", "sweden"] },
     sub: [
-      [0.04, { en: "Peace is signed in Moscow on 12 March. The guns fall silent.",
-               tr: "12 Mart’ta Moskova’da barış imzalanır. Silahlar susar." }],
+      [0.04, { en: "Peace is signed in Moscow on 12 March; the guns fall silent next morning.",
+               tr: "12 Mart’ta Moskova’da barış imzalanır; silahlar ertesi sabah susar." }],
       [0.36, { en: "Finland cedes Viipuri and Karelia, about a tenth of its land.",
-               tr: "Finlandiya, Viipuri ve Karelya ile toprağının onda birini kaybeder." }],
+               tr: "Finlandiya, Viipuri ve Karelya’yla topraklarının onda birini bırakır." }],
       [0.68, { en: "Some 420,000 people leave the ceded lands.",
                tr: "Terk edilen topraklardan yaklaşık 420.000 kişi göç eder." }]
     ] },
   { s: "winter", d: 10, look: "winter",
     p: { n: 6, forest: true, rifles: true, dir: -1 },
     sub: [
-      [0.06, { en: "About 25,000 Finns have died. Soviet dead number at least 126,000.",
-               tr: "Yaklaşık 25.000 Fin ölmüştür. Sovyet ölüleri en az 126.000’dir." }],
+      [0.06, { en: "About 26,000 Finns have died; Soviet dead number 127,000 or more.",
+               tr: "Yaklaşık 26.000 Fin ölmüştür; Sovyet ölüleri en az 127.000’dir." }],
       [0.50, { en: "Mannerheim tells his troops the peace has given away the battlefields where they bled.",
                tr: "Mannerheim, askerlerine barışın kan döktükleri savaş alanlarını verdiğini söyler." }]
     ] },
@@ -186,7 +186,7 @@ F["1940-04"] = { shots: [
       [0.05, { en: "In the Drøbak narrows, the old guns of Oscarsborg fortress hit the cruiser Blücher.",
                tr: "Drøbak boğazında Oscarsborg kalesinin eski topları Blücher kruvazörünü vurur." }],
       [0.47, { en: "She sinks with hundreds aboard. The delay lets the king and government escape Oslo.",
-               tr: "Gemi yüzlerce kişiyle batar. Gecikme, kral ve hükûmetin Oslo’dan kaçmasını sağlar." }]
+               tr: "Gemi yüzlerce kişiyle batar. Gecikme, kral ve hükümetin Oslo’dan kaçmasını sağlar." }]
     ] },
   { s: "radio", d: 11,
     p: { mic: true, dial: true },
@@ -214,7 +214,7 @@ F["1940-04"] = { shots: [
       [0.06, { en: "In secret, the NKVD begins shooting captured Polish officers, police and professionals.",
                tr: "NKVD, esir Polonyalı subayları, polisleri ve aydınları gizlice kurşuna dizmeye başlar." }],
       [0.52, { en: "By May some 22,000 lie in mass graves at Katyn and other sites.",
-               tr: "Mayısa dek yaklaşık 22.000 kişi Katyn’de ve başka yerlerde toplu mezarlara gömülür." }]
+               tr: "Mayıs’a dek yaklaşık 22.000 kişi Katyn’de ve başka yerlerde toplu mezarlara gömülür." }]
     ] }
 ] };
 
@@ -239,7 +239,7 @@ F["1940-05"] = { shots: [
       [0.06, { en: "On 10 May Churchill becomes prime minister. Three days later he faces the Commons.",
                tr: "Churchill 10 Mayıs’ta başbakan olur. Üç gün sonra Avam Kamarası’nın karşısındadır." }],
       [0.50, { en: "CHURCHILL: “I have nothing to offer but blood, toil, tears and sweat.”",
-               tr: "CHURCHILL: “Kan, emek, gözyaşı ve terden başka sunacak hiçbir şeyim yok.”" }]
+               tr: "CHURCHILL: “Kan, emek, gözyaşı ve terden başka sunabileceğim hiçbir şey yok.”" }]
     ] },
   { s: "map", d: 12,
     p: { region: "west",
@@ -270,8 +270,8 @@ F["1940-05"] = { shots: [
     sub: [
       [0.05, { en: "During surrender talks, German bombers destroy the heart of Rotterdam.",
                tr: "Teslim görüşmeleri sürerken Alman bombardıman uçakları Rotterdam’ın merkezini yok eder." }],
-      [0.47, { en: "Between 600 and 900 die; 80,000 are left homeless. The Dutch capitulate next day.",
-               tr: "600 ile 900 arası kişi ölür, 80.000 kişi evsiz kalır. Hollanda ertesi gün teslim olur." }]
+      [0.47, { en: "Some 700 to 900 die; 80,000 are left homeless. The Dutch capitulate next day.",
+               tr: "700 ile 900 arası kişi ölür, 80.000 kişi evsiz kalır. Hollanda ertesi gün teslim olur." }]
     ] },
   { s: "march", d: 10,
     p: { n: 14, mood: "weary", dir: -1 },
@@ -279,7 +279,7 @@ F["1940-05"] = { shots: [
       [0.06, { en: "Belgium capitulates on 28 May. British and French troops fall back on Dunkirk.",
                tr: "Belçika 28 Mayıs’ta teslim olur. İngiliz ve Fransız birlikleri Dunkerque’e çekilir." }],
       [0.52, { en: "Since 26 May, Operation Dynamo — the evacuation by sea — has been under way.",
-               tr: "26 Mayıs’tan beri denizden tahliye, Dynamo Harekâtı sürmektedir." }]
+               tr: "26 Mayıs’tan beri Dinamo Harekâtı, yani denizden tahliye sürmektedir." }]
     ] }
 ] };
 
@@ -335,7 +335,7 @@ F["1940-06"] = { shots: [
       [0.04, { en: "The armistice splits France — the north and west occupied, the south ruled from Vichy.",
                tr: "Mütareke Fransa’yı böler — kuzey ve batı işgal altında, güney Vichy’den yönetilir." }],
       [0.44, { en: "DE GAULLE, BBC, 18 JUNE: “Whatever happens, the flame of French resistance must not and shall not die.”",
-               tr: "DE GAULLE, BBC, 18 HAZİRAN: “Ne olursa olsun, Fransız direnişinin ateşi sönmemeli ve sönmeyecektir.”" }]
+               tr: "DE GAULLE, BBC, 18 HAZİRAN: “Ne olursa olsun, Fransız direnişinin alevi sönmemeli ve sönmeyecektir.”" }]
     ] }
 ] };
 
@@ -368,7 +368,7 @@ F["1940-07"] = { shots: [
     cap: { en: "THE CHANNEL · 10 JULY 1940", tr: "MANŞ DENİZİ · 10 TEMMUZ 1940" },
     sub: [
       [0.05, { en: "The Luftwaffe attacks convoys in the Channel. The Battle of Britain has begun.",
-               tr: "Luftwaffe, Manş’taki konvoylara saldırır. Britanya Muharebesi başlamıştır." }],
+               tr: "Luftwaffe, Manş’taki konvoylara saldırır. Britanya Savaşı başlamıştır." }],
       [0.47, { en: "Radar stations and control rooms guide Fighter Command’s Spitfires and Hurricanes.",
                tr: "Radar istasyonları ve harekât odaları Spitfire ve Hurricane’leri yönlendirir." }]
     ] },
@@ -386,7 +386,7 @@ F["1940-07"] = { shots: [
     cap: { en: "BERLIN · 16 JULY 1940", tr: "BERLİN · 16 TEMMUZ 1940" },
     sub: [
       [0.05, { en: "Directive No. 16 orders preparations to invade Britain — Operation Sea Lion.",
-               tr: "Hitler’in 16 numaralı direktifi İngiltere’ye çıkarmayı hazırlatır — Deniz Aslanı." }],
+               tr: "Hitler’in 16 Numaralı Direktifi İngiltere’ye çıkarmayı hazırlatır — Deniz Aslanı." }],
       [0.46, { en: "On 19 July Hitler offers peace on his terms; Britain refuses.",
                tr: "19 Temmuz’da Hitler kendi koşullarıyla barış önerir; İngiltere reddeder." }]
     ] },
@@ -411,9 +411,9 @@ F["1940-08"] = { shots: [
     cap: { en: "SOUTHERN ENGLAND · 13 AUGUST 1940", tr: "GÜNEY İNGİLTERE · 13 AĞUSTOS 1940" },
     sub: [
       [0.05, { en: "Eagle Day. The Luftwaffe turns on the RAF’s airfields and radar stations.",
-               tr: "Kartal Günü. Luftwaffe, RAF’ın hava alanlarına ve radar istasyonlarına yüklenir." }],
+               tr: "Kartal Günü. Luftwaffe, RAF’ın havaalanlarına ve radar istasyonlarına yüklenir." }],
       [0.47, { en: "For weeks the airfields of Kent and Sussex are bombed day after day.",
-               tr: "Haftalarca Kent ve Sussex’teki hava alanları gün be gün bombalanır." }]
+               tr: "Haftalarca Kent ve Sussex’teki havaalanları gün be gün bombalanır." }]
     ] },
   { s: "radio", d: 11,
     p: { family: true, dial: true },
@@ -468,7 +468,7 @@ F["1940-09"] = { shots: [
     cap: { en: "LONDON · 7 SEPTEMBER 1940", tr: "LONDRA · 7 EYLÜL 1940" },
     sub: [
       [0.05, { en: "Some 350 bombers hit London’s docks by day. The East End burns into the night.",
-               tr: "350 kadar uçak gündüz Londra limanını bombalar; Doğu Yakası gece boyu yanar." }],
+               tr: "350 kadar bombardıman uçağı gündüz Londra rıhtımlarını vurur; Doğu Yakası gece boyu yanar." }],
       [0.47, { en: "About 430 Londoners die. London will be bombed for 57 nights in a row.",
                tr: "Yaklaşık 430 Londralı ölür. Londra art arda 57 gece bombalanacaktır." }]
     ] },
@@ -485,9 +485,9 @@ F["1940-09"] = { shots: [
     cap: { en: "UXBRIDGE, NO. 11 GROUP · 15 SEPTEMBER", tr: "UXBRIDGE, 11. GRUP · 15 EYLÜL" },
     sub: [
       [0.04, { en: "In his memoirs Churchill recalls a visit to Keith Park’s operations room.",
-               tr: "Churchill, anılarında Park’ın harekât odasındaki o anı anlatır." }],
+               tr: "Churchill, anılarında Keith Park’ın harekât odasındaki o anı anlatır." }],
       [0.38, { en: "CHURCHILL: “What other reserves have we?”",
-               tr: "CHURCHILL: “Başka ne yedeğimiz var?”" }],
+               tr: "CHURCHILL: “Başka hangi yedeklerimiz var?”" }],
       [0.63, { en: "PARK: “There are none.”",
                tr: "PARK: “Hiç yok.”" }]
     ] },
@@ -531,7 +531,7 @@ F["1940-10"] = { shots: [
       [0.05, { en: "On 24 October Pétain shakes Hitler’s hand at Montoire.",
                tr: "24 Ekim’de Pétain, Montoire’da Hitler’in elini sıkar." }],
       [0.40, { en: "PÉTAIN, BY RADIO, 30 OCTOBER: “…today I enter upon the path of collaboration.”",
-               tr: "PÉTAIN, RADYODA, 30 EKİM: “…bugün işbirliği yoluna giriyorum.”" }]
+               tr: "PÉTAIN, RADYODA, 30 EKİM: “…bugün iş birliği yoluna giriyorum.”" }]
     ] },
   { s: "noir", d: 11,
     p: { lamp: true, figure: true, desk: true, papers: true },
@@ -564,7 +564,7 @@ F["1940-10"] = { shots: [
       [0.05, { en: "Italian divisions attack at dawn, into mountains and autumn rain.",
                tr: "İtalyan tümenleri şafakta dağlara, güz yağmurunun içine doğru saldırır." }],
       [0.47, { en: "The Greeks hold in the Pindus and on the Kalamas, and prepare to strike back.",
-               tr: "Yunanlar Pindos’ta ve Kalamas’ta direnir, karşı saldırıya hazırlanır." }]
+               tr: "Yunanlılar Pindos’ta ve Kalamas’ta direnir, karşı saldırıya hazırlanır." }]
     ] }
 ] };
 
@@ -588,8 +588,8 @@ F["1940-11"] = { shots: [
     sub: [
       [0.05, { en: "In Berlin Hitler offers Molotov a share of the British Empire.",
                tr: "Berlin’de Hitler, Molotov’a İngiliz İmparatorluğu’ndan pay önerir." }],
-      [0.44, { en: "Molotov wants Finland, Bulgaria and bases on the Turkish Straits instead.",
-               tr: "Molotov bunun yerine Finlandiya, Bulgaristan ve Boğazlarda üs ister." }]
+      [0.44, { en: "Molotov presses instead on Finland, Bulgaria and the Turkish Straits.",
+               tr: "Molotov ise Finlandiya, Bulgaristan ve Türk Boğazları üzerinde ısrar eder." }]
     ] },
   { s: "city", d: 11, look: "fire",
     p: { skyMode: "red", burn: 3, planes: 5, bombs: true, searchlights: 2, moon: true },
@@ -613,7 +613,7 @@ F["1940-11"] = { shots: [
          inscription: { en: "WARSAW · 16 NOVEMBER 1940", tr: "VARŞOVA · 16 KASIM 1940" } },
     sub: [
       [0.06, { en: "The Warsaw ghetto is sealed. Some 400,000 Jews are walled in.",
-               tr: "Varşova gettosu mühürlenir. 400.000 kadar Yahudi duvarların ardına hapsedilir." }],
+               tr: "Varşova gettosu dış dünyaya kapatılır. 400.000 kadar Yahudi duvarların ardına hapsedilir." }],
       [0.50, { en: "Nearly a third of the city’s people, crowded into less than 3% of its area.",
                tr: "Kentin nüfusunun üçte birine yakını, alanının %3’ünden azına sıkıştırılmıştır." }]
     ] }
@@ -630,8 +630,8 @@ F["1940-12"] = { shots: [
     sub: [
       [0.05, { en: "Operation Compass. O’Connor’s small force attacks the Italian army in Egypt.",
                tr: "Compass Harekâtı. O’Connor’ın küçük kuvveti Mısır’daki İtalyan ordusuna saldırır." }],
-      [0.47, { en: "Sidi Barrani falls within days; some 38,000 Italians surrender.",
-               tr: "Sidi Barrani birkaç günde düşer; 38.000 kadar İtalyan teslim olur." }]
+      [0.47, { en: "Sidi Barrani falls on 10 December; in three days some 38,000 Italians surrender.",
+               tr: "Sidi Barrani 10 Aralık’ta düşer; üç günde 38.000 kadar İtalyan teslim olur." }]
     ] },
   { s: "memorial", d: 11,
     p: { candles: 5, star: true, stone: true,
@@ -639,7 +639,7 @@ F["1940-12"] = { shots: [
     cap: { en: "SEA OF MARMARA · 12 DECEMBER 1940", tr: "MARMARA DENİZİ · 12 ARALIK 1940" },
     sub: [
       [0.06, { en: "The Salvador, an overcrowded boat of Jewish refugees from Bulgaria, founders in a storm.",
-               tr: "Bulgaristan’dan kaçan Yahudi göçmenlerle dolu Salvador, fırtınada batar." }],
+               tr: "Bulgaristan’dan yola çıkan Yahudi mültecilerle dolu Salvador, fırtınada batar." }],
       [0.52, { en: "Off Silivri more than 200 drown, many of them children.",
                tr: "Silivri açıklarında, aralarında çok sayıda çocuk, 200’ü aşkın kişi boğulur." }]
     ] },
@@ -649,15 +649,15 @@ F["1940-12"] = { shots: [
     sub: [
       [0.05, { en: "DIRECTIVE NO. 21: “The German Armed Forces must be prepared… to crush Soviet Russia in a rapid campaign…”",
                tr: "21 NUMARALI DİREKTİF: “Alman Silahlı Kuvvetleri… Sovyet Rusya’yı hızlı bir seferle ezmeye hazır olmalıdır…”" }],
-      [0.60, { en: "Its code name is Barbarossa. The target date is May 1941.",
-               tr: "Kod adı Barbarossa’dır. Hedef tarih Mayıs 1941’dir." }]
+      [0.60, { en: "Its code name is Barbarossa. Preparations must be complete by 15 May 1941.",
+               tr: "Kod adı Barbarossa’dır. Hazırlıklar 15 Mayıs 1941’e kadar tamamlanmalıdır." }]
     ] },
   { s: "city", d: 11, look: "fire",
     p: { skyMode: "red", landmark: "stpauls", burn: 3, planes: 3, bombs: true, searchlights: 2 },
     cap: { en: "THE CITY OF LONDON · 29 DECEMBER 1940", tr: "LONDRA CITY · 29 ARALIK 1940" },
     sub: [
       [0.05, { en: "Firebombs set the City of London ablaze — the Second Great Fire of London.",
-               tr: "Yangın bombaları Londra City’sini tutuşturur — ikinci Büyük Londra Yangını." }],
+               tr: "Yangın bombaları Londra City’sini tutuşturur — Londra’nın İkinci Büyük Yangını." }],
       [0.47, { en: "St Paul’s stands amid the flames, saved by its fire-watchers.",
                tr: "St Paul Katedrali, yangın nöbetçilerinin çabasıyla alevlerin ortasında ayakta kalır." }]
     ] },

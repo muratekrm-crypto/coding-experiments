@@ -11,12 +11,12 @@ F["1941-01"] = { shots: [
       subT: { en: "Four Freedoms", tr: "Dört Özgürlük" } } },
   { s: "desert", d: 11,
     p: { tanks: 3, trucks: 2, dust: true, wire: true, guns: true },
-    cap: { en: "BARDIA, LIBYA · 3–5 JANUARY 1941", tr: "BARDİYA, LİBYA · 3–5 OCAK 1941" },
+    cap: { en: "BARDIA, LIBYA · 3–5 JANUARY 1941", tr: "BARDİA, LİBYA · 3–5 OCAK 1941" },
     sub: [
       [0.05, { en: "The Australian 6th Division storms the Italian fortress of Bardia.",
-               tr: "Avustralya 6. Tümeni, İtalyanların Bardiya kalesine hücum eder." }],
-      [0.47, { en: "In three days some 40,000 Italians are taken prisoner.",
-               tr: "Üç günde 40.000 kadar İtalyan esir alınır." }]
+               tr: "Avustralya 6. Tümeni, İtalyanların Bardia kalesine hücum eder." }],
+      [0.47, { en: "In three days 36,000–40,000 Italians are taken prisoner.",
+               tr: "Üç günde 36.000–40.000 İtalyan esir alınır." }]
     ] },
   { s: "radio", d: 12,
     p: { mic: true, family: true, dial: true },
@@ -25,7 +25,7 @@ F["1941-01"] = { shots: [
       [0.04, { en: "ROOSEVELT, TO CONGRESS: “…freedom of speech and expression…”",
                tr: "ROOSEVELT, KONGRE’DE: “…konuşma ve ifade özgürlüğü…”" }],
       [0.33, { en: "ROOSEVELT: “…freedom of every person to worship God in his own way…”",
-               tr: "ROOSEVELT: “…herkesin Tanrı’ya kendi bildiği gibi ibadet etme özgürlüğü…”" }],
+               tr: "ROOSEVELT: “…herkesin Tanrı’ya kendi yolunca ibadet etme özgürlüğü…”" }],
       [0.66, { en: "ROOSEVELT: “…freedom from want… freedom from fear…”",
                tr: "ROOSEVELT: “…yoksunluktan kurtulma özgürlüğü… korkudan kurtulma özgürlüğü…”" }]
     ] },
@@ -70,13 +70,13 @@ F["1941-01"] = { shots: [
 F["1941-02"] = { shots: [
   { s: "title", d: 4, p: {
       t: { en: "FEBRUARY 1941", tr: "ŞUBAT 1941" },
-      subT: { en: "Give Us the Tools", tr: "Bize Araçları Verin" } } },
+      subT: { en: "Give Us the Tools", tr: "Bize Aletleri Verin" } } },
   { s: "desert", d: 11,
     p: { tanks: 4, trucks: 4, dust: true, guns: true },
     cap: { en: "BEDA FOMM, LIBYA · 5–7 FEBRUARY 1941", tr: "BEDA FOMM, LİBYA · 5–7 ŞUBAT 1941" },
     sub: [
       [0.05, { en: "British armour cuts across the desert and blocks the Italian retreat at Beda Fomm.",
-               tr: "İngiliz zırhlıları çölü keserek Beda Fomm’da İtalyan geri çekilişinin önünü tıkar." }],
+               tr: "İngiliz zırhlı birlikleri çölü keserek Beda Fomm’da İtalyan geri çekilişinin önünü tıkar." }],
       [0.47, { en: "The Italian Tenth Army is destroyed. In two months Compass has taken 130,000 prisoners.",
                tr: "İtalyan 10. Ordusu yok edilir. Compass iki ayda 130.000 esir almıştır." }]
     ] },
@@ -85,9 +85,9 @@ F["1941-02"] = { shots: [
     cap: { en: "LONDON · 9 FEBRUARY 1941", tr: "LONDRA · 9 ŞUBAT 1941" },
     sub: [
       [0.05, { en: "As Congress debates Lend-Lease, Churchill speaks to America by radio.",
-               tr: "Kongre Ödünç Verme ve Kiralama Yasası’nı tartışırken Churchill radyodan Amerika’ya seslenir." }],
+               tr: "Kongre Ödünç Verme ve Kiralama yasa tasarısını tartışırken Churchill radyodan Amerika’ya seslenir." }],
       [0.50, { en: "CHURCHILL: “Give us the tools, and we will finish the job.”",
-               tr: "CHURCHILL: “Bize araçları verin, işi biz bitiririz.”" }]
+               tr: "CHURCHILL: “Bize aletleri verin, işi biz bitiririz.”" }]
     ] },
   { s: "map", d: 10,
     p: { region: "med",
@@ -121,8 +121,8 @@ F["1941-02"] = { shots: [
     sub: [
       [0.06, { en: "After 425 Jewish men are seized in raids, Amsterdam goes on strike.",
                tr: "Baskınlarda 425 Yahudi erkeğin yakalanması üzerine Amsterdam genel greve gider." }],
-      [0.50, { en: "It is the first mass protest against the persecution of Jews in occupied Europe.",
-               tr: "İşgal altındaki Avrupa’da Yahudilere yapılan zulme karşı ilk kitlesel protestodur." }]
+      [0.50, { en: "It is the only mass strike against the persecution of Jews in occupied Europe.",
+               tr: "İşgal altındaki Avrupa’da Yahudilere yapılan zulme karşı yapılmış tek kitlesel grevdir." }]
     ] }
 ] };
 
@@ -170,7 +170,7 @@ F["1941-03"] = { shots: [
     cap: { en: "BELGRADE · 27 MARCH 1941", tr: "BELGRAD · 27 MART 1941" },
     sub: [
       [0.04, { en: "Two days after joining the Axis pact, Yugoslavia’s government is overthrown.",
-               tr: "Mihver paktına katılışından iki gün sonra Yugoslav hükûmeti devrilir." }],
+               tr: "Mihver paktına katılışından iki gün sonra Yugoslav hükümeti devrilir." }],
       [0.38, { en: "THE CROWDS: “Bolje rat nego pakt!” (“Better war than the pact!”)",
                tr: "KALABALIK: “Bolje rat nego pakt!” (“Pakttansa savaş!”)" }],
       [0.68, { en: "CHURCHILL: “Early this morning the Yugoslav nation found its soul.”",
@@ -289,11 +289,11 @@ F["1941-05"] = { shots: [
     cap: { en: "NORTH ATLANTIC · 26–27 MAY 1941", tr: "KUZEY ATLANTİK · 26–27 MAYIS 1941" },
     sub: [
       [0.04, { en: "A Swordfish torpedo from the Ark Royal jams the Bismarck’s rudder.",
-               tr: "Ark Royal’in bir Swordfish’i, torpidoyla Bismarck’ın dümenini kilitler." }],
+               tr: "Ark Royal’den kalkan bir Swordfish’in torpili Bismarck’ın dümenini kilitler." }],
       [0.36, { en: "LÜTJENS, BY RADIO: “Ship unmanoeuvrable. We will fight to the last shell…”",
                tr: "LÜTJENS, TELSİZLE: “Gemi manevra yapamıyor. Son mermiye kadar savaşacağız…”" }],
-      [0.70, { en: "She sinks on 27 May; of some 2,200 men, about 115 survive.",
-               tr: "27 Mayıs’ta batar; 2.200 kişiden 115 kadarı kurtulur." }]
+      [0.70, { en: "She sinks on 27 May; of some 2,200 men, only 114 survive.",
+               tr: "27 Mayıs’ta batar; 2.200 kadar kişiden yalnızca 114’ü kurtulur." }]
     ] },
   { s: "mountain", d: 10,
     p: { n: 6 },
@@ -301,8 +301,8 @@ F["1941-05"] = { shots: [
     sub: [
       [0.06, { en: "Cretan civilians fight beside the soldiers. By 1 June the island has fallen.",
                tr: "Giritli siviller askerlerle omuz omuza savaşır. 1 Haziran’da ada düşmüştür." }],
-      [0.50, { en: "Airborne losses are so heavy that Hitler never again risks such an operation.",
-               tr: "Paraşütçü kayıpları öyle ağırdır ki Hitler bir daha böyle bir harekâta girişmez." }]
+      [0.50, { en: "Airborne losses are so heavy that Hitler never again risks a large airborne invasion.",
+               tr: "Paraşütçü kayıpları öyle ağırdır ki Hitler bir daha büyük bir hava indirme harekâtına girişmez." }]
     ] }
 ] };
 
@@ -364,7 +364,7 @@ F["1941-06"] = { shots: [
       [0.05, { en: "On the border, the garrison of the Brest Fortress fights on, cut off, for weeks.",
                tr: "Sınırdaki Brest Kalesi’nin garnizonu, kuşatma altında haftalarca direnir." }],
       [0.47, { en: "A WALL INSCRIPTION, DATED 20 JULY: “I am dying, but I do not surrender. Farewell, Motherland.”",
-               tr: "DUVARDAKİ BİR YAZI, 20 TEMMUZ TARİHLİ: “Ölüyorum ama teslim olmuyorum. Elveda, Anayurt.”" }]
+               tr: "DUVARDAKİ BİR YAZI, 20 TEMMUZ TARİHLİ: “Ölüyorum ama teslim olmuyorum. Elveda, Vatan.”" }]
     ] }
 ] };
 
@@ -436,10 +436,10 @@ F["1941-07"] = { shots: [
 F["1941-08"] = { shots: [
   { s: "title", d: 4, p: {
       t: { en: "AUGUST 1941", tr: "AĞUSTOS 1941" },
-      subT: { en: "The Atlantic Charter", tr: "Atlantik Bildirgesi" } } },
+      subT: { en: "The Atlantic Charter", tr: "Atlantik Bildirisi" } } },
   { s: "deck", d: 11,
     p: { kind: "battleship", crowd: true, guns: true },
-    cap: { en: "PLACENTIA BAY · 9–12 AUGUST 1941", tr: "PLACENTIA KOYU · 9–12 AĞUSTOS 1941" },
+    cap: { en: "PLACENTIA BAY · 9–12 AUGUST 1941", tr: "PLACENTIA KÖRFEZİ · 9–12 AĞUSTOS 1941" },
     sub: [
       [0.05, { en: "Off Newfoundland, Churchill and Roosevelt meet for the first time as leaders.",
                tr: "Newfoundland açıklarında Churchill ile Roosevelt ilk kez lider olarak buluşur." }],
@@ -450,9 +450,9 @@ F["1941-08"] = { shots: [
     p: { papers: true, typewriter: true, lamp: true, desk: true },
     sub: [
       [0.05, { en: "ATLANTIC CHARTER: “…the right of all peoples to choose the form of government under which they will live…”",
-               tr: "ATLANTİK BİLDİRGESİ: “…bütün halkların, altında yaşayacakları yönetim biçimini seçme hakkı…”" }],
+               tr: "ATLANTİK BİLDİRİSİ: “…bütün halkların, altında yaşayacakları yönetim biçimini seçme hakkı…”" }],
       [0.58, { en: "Published on 14 August, it will become a founding text of the United Nations.",
-               tr: "14 Ağustos’ta yayımlanan bildirge, Birleşmiş Milletler’in temellerinden biri olur." }]
+               tr: "14 Ağustos’ta yayımlanan bildiri, Birleşmiş Milletler’in temel metinlerinden biri olur." }]
     ] },
   { s: "map", d: 12,
     p: { region: "east",
@@ -472,8 +472,8 @@ F["1941-08"] = { shots: [
                tr: "Hitler generallerini dinlemez. Guderian’ın panzerleri güneye, Kiev’e döner." }],
       [0.38, { en: "Stalin forbids any retreat from Kyiv.",
                tr: "Stalin Kiev’den her türlü geri çekilmeyi yasaklar." }],
-      [0.70, { en: "In the south, Odesa is besieged from 8 August.",
-               tr: "Güneyde Odessa 8 Ağustos’tan beri kuşatma altındadır." }]
+      [0.70, { en: "In the south, Odesa is under siege from early August.",
+               tr: "Güneyde Odessa ağustos başından beri kuşatma altındadır." }]
     ] },
   { s: "tanks", d: 11,
     p: { n: 4, kind: "mixed", dust: true, dir: -1, infantry: true },
@@ -486,10 +486,10 @@ F["1941-08"] = { shots: [
     ] },
   { s: "memorial", d: 10,
     p: { candles: 9, star: true, stone: true,
-         inscription: { en: "KAMIANETS-PODILSKYI · 27–28 AUGUST 1941", tr: "KAMİANETS-PODİLSKİ · 27–28 AĞUSTOS 1941" } },
+         inscription: { en: "KAMIANETS-PODILSKYI · 26–28 AUGUST 1941", tr: "KAMENETS-PODOLSKİ · 26–28 AĞUSTOS 1941" } },
     sub: [
-      [0.06, { en: "At Kamianets-Podilskyi, in two days, German units murder some 23,600 Jews.",
-               tr: "Kamianets-Podilski’de Alman birlikleri iki günde 23.600 kadar Yahudi’yi katleder." }],
+      [0.06, { en: "At Kamianets-Podilskyi, in three days, German units murder some 23,600 Jews.",
+               tr: "Kamenets-Podolski’de Alman birlikleri üç günde 23.600 kadar Yahudiyi katleder." }],
       [0.52, { en: "Many were refugees just expelled from Hungary. It is the largest massacre yet.",
                tr: "Çoğu Macaristan’dan yeni sürülmüş mültecilerdir. O güne dek en büyük katliamdır." }]
     ] }
@@ -605,8 +605,8 @@ F["1941-10"] = { shots: [
     p: { figure: true, desk: true, lamp: true, blinds: true },
     cap: { en: "TOKYO · 18 OCTOBER 1941", tr: "TOKYO · 18 EKİM 1941" },
     sub: [
-      [0.06, { en: "In Tokyo, General Tojo Hideki becomes prime minister.",
-               tr: "Tokyo’da General Tojo Hideki başbakan olur." }],
+      [0.06, { en: "In Tokyo, General Hideki Tōjō becomes prime minister.",
+               tr: "Tokyo’da General Hideki Tōjō başbakan olur." }],
       [0.50, { en: "Japan edges closer to war with America.",
                tr: "Japonya, Amerika ile savaşa bir adım daha yaklaşır." }]
     ] },
@@ -644,7 +644,7 @@ F["1941-11"] = { shots: [
       [0.06, { en: "American aid now flows to Britain — and, from 7 November, to the Soviet Union too.",
                tr: "Amerikan yardımı İngiltere’ye akar; 7 Kasım’dan itibaren Sovyetler Birliği’ne de." }],
       [0.50, { en: "CHURCHILL, ON LEND-LEASE: “…the most unsordid act in the whole of recorded history.”",
-               tr: "CHURCHILL, ÖDÜNÇ VERME VE KİRALAMA İÇİN: “…kayda geçmiş tüm tarihin en çıkarsız eylemi.”" }]
+               tr: "CHURCHILL, ÖDÜNÇ VERME VE KİRALAMA İÇİN: “…kayda geçmiş bütün tarihin en çıkar gözetmeyen eylemi.”" }]
     ] },
   { s: "desert", d: 10,
     p: { tanks: 5, trucks: 2, dust: true, guns: true },
@@ -695,8 +695,8 @@ F["1941-12"] = { shots: [
     sub: [
       [0.05, { en: "In deep frost, Zhukov’s fresh reserves strike back before Moscow.",
                tr: "Dondurucu soğukta Jukov’un taze yedekleri Moskova önünde karşı saldırıya geçer." }],
-      [0.44, { en: "Kalinin, Klin and Tikhvin are retaken. For the first time the Wehrmacht is thrown back.",
-               tr: "Kalinin, Klin ve Tihvin geri alınır. Wehrmacht ilk kez geri atılır." }]
+      [0.44, { en: "Kalinin, Klin and Tikhvin are retaken. The Wehrmacht suffers its first great defeat.",
+               tr: "Kalinin, Klin ve Tihvin geri alınır. Wehrmacht ilk büyük yenilgisini yaşar." }]
     ] },
   { s: "naval", d: 12, look: "dawn",
     p: { ships: 5, types: ["warship", "warship", "warship", "warship", "small"], skyMode: "dawn", planes: 4,
