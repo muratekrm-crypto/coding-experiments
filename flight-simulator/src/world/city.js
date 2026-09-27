@@ -263,7 +263,7 @@ export function buildCity() {
   for (const [key, [a, b]] of lines) {
     if (b - a < 3) continue; const idx = +key.slice(1), c0 = (a - .5) * pitch, c1 = (b + .5) * pitch;
     const pts = key[0] === 'z' ? [[cx + c0, cz + (idx - .5) * pitch], [cx + c1, cz + (idx - .5) * pitch]] : [[cx + (idx - .5) * pitch, cz + c0], [cx + (idx - .5) * pitch, cz + c1]];
-    city.streets.push({ pts, width: 22, kind: 'street', traffic: 9, y: Y.plate + .02 });
+    city.streets.push({ pts, width: 22, kind: 'street', traffic: 4.5, y: Y.plate + .02 });
   }
   city.count = city.n.buildings;
   return city;

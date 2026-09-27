@@ -333,8 +333,8 @@ function prismGeometry(n) {
 export const BATCHES = [], LOD = [];
 export const stats = { meshes: 0, instances: 0 };
 export class Batch {
-  constructor(name, geo, mat, { cell = 2000, dist = null, cast = true, recv = true, attrs = {} } = {}) {
-    Object.assign(this, { name, geo, mat, cell, dist, cast, recv, attrs, cells: new Map(), n: 0 }); BATCHES.push(this);
+  constructor(name, geo, mat, { cell = 2000, dist = null, cast = true, recv = true, attrs = {}, castDist = null, lo = null, loDist = 0 } = {}) {
+    Object.assign(this, { name, geo, mat, cell, dist, cast, recv, attrs, castDist, lo, loDist, cells: new Map(), n: 0 }); BATCHES.push(this);
   }
   add(x, y, z, ry, sx, sy, sz, col, av) {
     const key = Math.floor((x + 1e5) / this.cell) * 8192 + Math.floor((z + 1e5) / this.cell);
@@ -346,14 +346,14 @@ export class Batch {
   finish() {
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color();
     for (const c of this.cells.values()) {
-      const n = c.t.length / 7, geo = this.geo.clone(), mesh = new THREE.InstancedMesh(geo, this.mat, n);
+      const n = c.t.length / 7, geo = Object.keys(this.attrs).length ? this.geo.clone() : this.geo, mesh = new THREE.InstancedMesh(geo, this.mat, n);
       for (let i = 0; i < n; i++) { const o = i * 7; p.set(c.t[o], c.t[o + 1], c.t[o + 2]); s.set(c.t[o + 4], c.t[o + 5], c.t[o + 6]); q.setFromEuler(e.set(0, c.t[o + 3], 0));
         mesh.setMatrixAt(i, m4.compose(p, q, s)); mesh.setColorAt(i, col.setRGB(c.c[i * 3], c.c[i * 3 + 1], c.c[i * 3 + 2])); }
       for (const k in this.attrs) geo.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(c.a[k]), this.attrs[k]));
       mesh.computeBoundingSphere(); mesh.frustumCulled = true;
       mesh.castShadow = this.cast; mesh.receiveShadow = this.recv; mesh.matrixAutoUpdate = false; mesh.name = this.name;
       scene.add(mesh); stats.meshes++; stats.instances += n;
-      if (this.dist) LOD.push({ mesh, x: mesh.boundingSphere.center.x, z: mesh.boundingSphere.center.z, r: mesh.boundingSphere.radius, dist: this.dist });
+      if (this.dist || this.castDist) LOD.push({ mesh, x: mesh.boundingSphere.center.x, z: mesh.boundingSphere.center.z, r: mesh.boundingSphere.radius, dist: this.dist || 1e9, castDist: this.cast ? this.castDist : null, hi: this.geo, lo: this.lo, loDist: this.loDist });
     }
     this.cells = null;
   }
@@ -361,7 +361,7 @@ export class Batch {
 export function finishBatches() { for (const b of BATCHES) if (b.cells) b.finish(); }
 export function updateBatchLOD(pos) {
   const f = quality.detail[quality.level];
-  for (const e of LOD) { const d = Math.hypot(pos.x - e.x, pos.z - e.z) - e.r; e.mesh.visible = d < e.dist * f; }
+  for (const e of LOD) { const d = Math.hypot(pos.x - e.x, pos.z - e.z) - e.r; e.mesh.visible = d < e.dist * f; if (e.castDist) e.mesh.castShadow = d < e.castDist * f; if (e.lo) { const g = d < e.loDist * f ? e.hi : e.lo; if (e.mesh.geometry !== g) e.mesh.geometry = g; } }
 }
 
 /* ======================= the shared batches ======================= */
@@ -375,15 +375,15 @@ const tex = {
 const attrsB = { aFac: 4, aFac2: 4, aFac3: 2 };
 export const B = {
   big: new Batch('buildings', box, matBox, { cell: 2000, attrs: attrsB }),
-  small: new Batch('houses', box, matBox, { cell: 1500, dist: 9000, attrs: attrsB }),
+  small: new Batch('houses', box, matBox, { cell: 1500, dist: 9000, attrs: attrsB, castDist: 2500 }),
   oct: new Batch('octagonal towers', prismGeometry(8), matPrism, { cell: 3000, attrs: attrsB }),
   round: new Batch('round towers', prismGeometry(20), matPrism, { cell: 3000, attrs: attrsB }),
-  gable: new Batch('gable roofs', gableGeometry(), roofMaterial(), { cell: 1500, dist: 9000, attrs: { aRf: 4, aWall: 3 } }),
-  hip: new Batch('hip roofs', hipGeometry(), null, { cell: 1500, dist: 9000, attrs: { aRf: 4, aWall: 3 } }),
+  gable: new Batch('gable roofs', gableGeometry(), roofMaterial(), { cell: 1500, dist: 9000, attrs: { aRf: 4, aWall: 3 }, castDist: 2500 }),
+  hip: new Batch('hip roofs', hipGeometry(), null, { cell: 1500, dist: 9000, attrs: { aRf: 4, aWall: 3 }, castDist: 2500 }),
   lawn: new Batch('lawns', new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), groundMaterial(tex.grass, null, 9, .95, 'lawn'), { cell: 1500, dist: 12000, cast: false }),
   pave: new Batch('paving', new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), groundMaterial(tex.paving, null, 12, .88, 'pave'), { cell: 2000, dist: 12000, cast: false }),
   asphalt: new Batch('parking', new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), groundMaterial(tex.asphalt, null, 16, .9, 'asph'), { cell: 2000, dist: 12000, cast: false }),
-  plant: new Batch('rooftop plant', box, reg(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .7, metalness: .35 })), { cell: 1000, dist: 3500 }),
+  plant: new Batch('rooftop plant', box, reg(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .7, metalness: .35 })), { cell: 1000, dist: 3500, castDist: 1200 }),
   mast: new Batch('spires', new THREE.CylinderGeometry(.35, 1, 1, 8).translate(0, .5, 0), reg(new THREE.MeshStandardMaterial({ color: 0xb4b8bd, roughness: .35, metalness: .8 })), { cell: 3000 }),
 };
 B.hip.mat = B.gable.mat;

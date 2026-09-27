@@ -98,7 +98,7 @@ vec3 pav; float pRough = .85, paint = 0.; vec3 paintCol = vec3(.62);
     pRough = .84;
   } else {                              // apron: concrete slabs with joints, taxilane and stand markings
     vec2 slabI = floor(vW / 5.); float slab = fract(sin(dot(slabI, vec2(12.9898, 78.233))) * 43758.5453);
-    pav = vec3(.27, .265, .25) * (.9 + .14 * slab) * (.94 + .12 * d2.b);
+    pav = vec3(.2, .197, .188) * (.9 + .14 * slab) * (.94 + .12 * d2.b);
     float nearStand = cov1(vW.y, 20., ${STOP_Z}., ${STOP_Z + 70}.);
     pav *= 1. - .35 * nearStand * smoothstep(.45, .75, d1.g) ;                                       // oil and tyre stains on the stands
     float wx = max(fwidth(vW.x) * .5, .004), wz = max(fwidth(vW.y) * .5, .004);
@@ -109,7 +109,7 @@ vec3 pav; float pRough = .85, paint = 0.; vec3 paintCol = vec3(.62);
     paint = clamp(m, 0., 1.); paintCol = vec3(.78, .52, .04);
     pRough = .9;
   }
-  pav *= det * (.92 + .16 * stain);
+  pav *= det * (.95 + .1 * stain);
   diffuseColor.rgb = mix(pav, paintCol * (.9 + .1 * det), paint * .92);
   pRough = mix(pRough, .6, paint);
 }`)

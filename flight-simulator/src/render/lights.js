@@ -8,7 +8,8 @@ import { scene } from '../core/engine.js';
 const all = [];
 const scaleU = { value: 800 };
 /** list: flat arrays { pos, col, size, papi?, seq? }; col is linear HDR colour */
-export function makeLightPoints(name, { pos, col, size, papi, seq }, { day = 0.18, maxPx = 48, minPx = 2 } = {}) {
+/** seq: -1 steady, -2 anti-collision beacon (1 Hz), -3 strobe (double flash), >= 0 sequenced flasher index */
+export function makeLightPoints(name, { pos, col, size, papi, seq }, { day = 0.18, maxPx = 48, minPx = 2, parent = scene, fade = 1.4e-5 } = {}) {
   const n = pos.length / 3, g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setAttribute('aSize', new THREE.Float32BufferAttribute(size, 1));
@@ -27,9 +28,11 @@ export function makeLightPoints(name, { pos, col, size, papi, seq }, { day = 0.1
         if (aPapi > 0.) { float ang = degrees(atan(cameraPosition.y - position.y, length(cameraPosition.xz - position.xz))); c = ang > aPapi ? vec3(5., 4.7, 4.2) : vec3(5., .2, .1); }
         float on = mix(uDay, 1., uNight);
         if (aSeq >= 0.) { float ph = fract(uTime * .5) * 60. - aSeq; on = ph > 0. && ph < 1.2 ? 2.5 : 0.; }
+        else if (aSeq < -2.5) { float ph = fract(uTime * .85 + position.x * .013); on = (ph < .04 || (ph > .1 && ph < .14)) ? 3. : 0.; }
+        else if (aSeq < -1.5) { float ph = fract(uTime + .3); on = ph < .12 ? 1.6 : 0.; }
         float px = aSize * uScale / d;
         gl_PointSize = clamp(px * 3., ${minPx.toFixed(1)}, ${maxPx.toFixed(1)});
-        vCol = c * on * clamp(px * 1.5, .1, 1.) * exp(-d * 1.4e-5);
+        vCol = c * on * clamp(px * 1.5, .1, 1.) * exp(-d * ${fade.toExponential(3)});
         #include <logdepthbuf_vertex>
       }`,
     fragmentShader: /* glsl */`
@@ -42,8 +45,8 @@ export function makeLightPoints(name, { pos, col, size, papi, seq }, { day = 0.1
       }`,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   });
-  const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.name = name; pts.renderOrder = 10; pts.matrixAutoUpdate = false;
-  scene.add(pts); all.push(pts);
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.name = name; pts.renderOrder = 10; pts.matrixAutoUpdate = parent !== scene;
+  parent.add(pts); all.push(pts);
   return pts;
 }
 /** keep sprites at their physical size for the current resolution and field of view */
