@@ -61,8 +61,8 @@ F["1943-01"] = { shots: [
     sub: [
       [.05, { en: "Churchill hopes to bring Türkiye into the war. İnönü asks for arms and guarantees.",
               tr: "Churchill, Türkiye’yi savaşa sokmayı umar. İnönü silah ve güvence ister." }],
-      [.5, { en: "Britain promises weapons. Türkiye stays out of the war, and nothing is signed.",
-             tr: "İngiltere silah sözü verir. Türkiye savaş dışı kalır; hiçbir şey imzalanmaz." }]
+      [.5, { en: "Britain promises weapons, but İnönü makes no promise to enter the war.",
+             tr: "İngiltere silah sözü verir, ama İnönü savaşa girme sözü vermez." }]
     ] }
 ] };
 
@@ -109,7 +109,7 @@ F["1943-02"] = { shots: [
     sub: [
       [.04, { en: "Hans and Sophie Scholl of the White Rose scatter anti-Nazi leaflets at their university.",
               tr: "Beyaz Gül’den Hans ve Sophie Scholl, üniversitelerinde Nazi karşıtı bildiriler saçar." }],
-      [.48, { en: "Arrested with their friend Christoph Probst, they are tried and beheaded on 22 February.",
+      [.48, { en: "With their friend Christoph Probst, they are tried and beheaded on 22 February.",
               tr: "Arkadaşları Christoph Probst’la birlikte yargılanıp 22 Şubat’ta idam edilirler." }]
     ] },
   { s: "memorial", d: 12,
@@ -118,16 +118,16 @@ F["1943-02"] = { shots: [
     sub: [
       // Sophie Scholl's words as recorded by her cellmate Else Gebel (letter to the family, 1945).
       [.04, { en: "SOPHIE SCHOLL, as her cellmate recalled: “Such a fine, sunny day, and I have to go…”",
-              tr: "SOPHIE SCHOLL, hücre arkadaşına göre: “Böyle güzel, güneşli bir gün ve ben gitmek zorundayım…”" }],
+              tr: "SOPHIE SCHOLL, hücre arkadaşına göre: “Ne güzel, güneşli bir gün ve ben gitmek zorundayım…”" }],
       [.44, { en: "SOPHIE SCHOLL: “…what does my death matter, if through us thousands of people are awakened and stirred to action?”",
-              tr: "SOPHIE SCHOLL: “…bizim sayemizde binlerce insan uyanır ve harekete geçerse, benim ölümümün ne önemi var?”" }]
+              tr: "SOPHIE SCHOLL: “…bizim sayemizde binlerce insan uyanır ve harekete geçerse, ölümümün ne önemi var?”" }]
     ] },
   { s: "desert", d: 9.5,
     p: { tanks: 5, guns: 2, dust: true },
-    cap: { en: "KASSERINE PASS, TUNISIA · 19–22 FEBRUARY 1943", tr: "KASSERİN GEÇİDİ, TUNUS · 19–22 ŞUBAT 1943" },
+    cap: { en: "KASSERINE PASS, TUNISIA · 19–22 FEBRUARY 1943", tr: "KASSERİNE GEÇİDİ, TUNUS · 19–22 ŞUBAT 1943" },
     sub: [
       [.05, { en: "In Tunisia, Rommel strikes the green American troops and breaks through at Kasserine.",
-              tr: "Tunus’ta Rommel deneyimsiz Amerikalılara saldırır ve Kasserin’de cepheyi yarar." }],
+              tr: "Tunus’ta Rommel deneyimsiz Amerikalılara saldırır ve Kasserine’de cepheyi yarar." }],
       [.5, { en: "The Allies rush in reinforcements and hold. The US Army learns fast from its first defeat.",
              tr: "Müttefikler takviye yetiştirip tutunur. ABD ordusu ilk yenilgisinden hızla ders çıkarır." }]
     ] }
@@ -151,8 +151,8 @@ F["1943-03"] = { shots: [
     sub: [
       [.05, { en: "Manstein lets the Soviet spearheads overreach, then strikes them from the flank.",
               tr: "Manstein, Sovyet öncü birliklerinin fazla uzamasını bekler, sonra yandan vurur." }],
-      [.48, { en: "The SS Panzer Corps retakes Kharkiv on 15 March and Belgorod three days later.",
-              tr: "SS Panzer Kolordusu 15 Mart’ta Harkov’u, üç gün sonra Belgorod’u geri alır." }]
+      [.48, { en: "The SS Panzer Corps retakes Kharkiv on 14 March and Belgorod four days later.",
+              tr: "SS Panzer Kolordusu 14 Mart’ta Harkov’u, dört gün sonra Belgorod’u geri alır." }]
     ] },
   { s: "tanks", d: 9,
     p: { kind: "tiger", n: 4, snow: true, mud: true, dir: 1 },
@@ -179,7 +179,7 @@ F["1943-03"] = { shots: [
     p: { grim: true, kind: "freight", dir: -1 },
     cap: { en: "THRACE AND MACEDONIA · MARCH 1943", tr: "TRAKYA VE MAKEDONYA · MART 1943" },
     sub: [
-      [.05, { en: "Bulgaria hands over some 11,000 Jews from the Thrace and Macedonia it occupies.",
+      [.05, { en: "Bulgaria hands over some 11,000 Jews from the parts of Thrace and Macedonia it occupies.",
               tr: "Bulgaristan, işgal ettiği Trakya ve Makedonya’dan 11.000 kadar Yahudiyi teslim eder." }],
       [.5, { en: "They are murdered at Treblinka. The Jews of Bulgaria itself, some 48,000, are spared.",
              tr: "Treblinka’da katledilirler. Bulgaristan’ın kendi Yahudileri, 48.000 kadar kişi, kurtulur." }]
@@ -205,7 +205,7 @@ F["1943-04"] = { shots: [
     cap: { en: "BERLIN RADIO · 13 APRIL 1943", tr: "BERLİN RADYOSU · 13 NİSAN 1943" },
     sub: [
       [.04, { en: "Berlin radio announces mass graves of Polish officers in the Katyn forest.",
-              tr: "Berlin radyosu Katin ormanında Polonyalı subayların toplu mezarlarını duyurur." }],
+              tr: "Berlin radyosu Katyn ormanında Polonyalı subayların toplu mezarlarını duyurur." }],
       [.46, { en: "The Soviet NKVD shot some 22,000 Polish prisoners in 1940. Moscow will admit it only in 1990.",
               tr: "Sovyet NKVD’si 1940’ta 22.000 kadar Polonyalı esiri kurşuna dizmişti. Moskova bunu ancak 1990’da kabul edecek." }]
     ] },
@@ -214,7 +214,7 @@ F["1943-04"] = { shots: [
     cap: { en: "BOUGAINVILLE · 18 APRIL 1943", tr: "BOUGAINVILLE · 18 NİSAN 1943" },
     sub: [
       [.04, { en: "Codebreakers learn the flight plan of Admiral Yamamoto, architect of Pearl Harbor.",
-              tr: "Şifre kırıcılar, Pearl Harbor baskınının mimarı Amiral Yamamoto’nun uçuş planını öğrenir." }],
+              tr: "Şifre çözücüler, Pearl Harbor baskınının mimarı Amiral Yamamoto’nun uçuş planını öğrenir." }],
       [.48, { en: "American P-38s shoot down his plane over Bougainville, a year to the day after Doolittle’s raid.",
               tr: "Amerikan P-38’leri, Doolittle akınından tam bir yıl sonra, uçağını Bougainville üzerinde düşürür." }]
     ] },
@@ -233,7 +233,7 @@ F["1943-04"] = { shots: [
     sub: [
       [.04, { en: "On the eve of Passover, German troops enter the ghetto to deport the last Jews.",
               tr: "Hamursuz Bayramı arifesinde Alman birlikleri son Yahudileri sürmek için gettoya girer." }],
-      [.44, { en: "Young fighters of the Jewish Combat Organization open fire. They hold out for almost a month.",
+      [.44, { en: "Young fighters of the Jewish Combat Organisation open fire. They hold out for almost a month.",
               tr: "Yahudi Savaş Örgütü’nün genç savaşçıları ateş açar. Yaklaşık bir ay direnirler." }]
     ] },
   { s: "memorial", d: 12,
@@ -243,7 +243,7 @@ F["1943-04"] = { shots: [
     sub: [
       // Mordechai Anielewicz to Yitzhak Zuckerman, 23 April 1943 (Yad Vashem translation).
       [.04, { en: "ANIELEWICZ, in his last letter: “The dream of my life has risen to become fact… Jewish armed resistance and revenge are facts.”",
-              tr: "ANIELEWICZ, son mektubunda: “Hayatımın düşü gerçeğe dönüştü… Yahudi silahlı direnişi ve intikamı artık birer gerçek.”" }],
+              tr: "ANIELEWICZ, son mektubunda: “Hayatımın düşü gerçeğe dönüştü… Yahudi silahlı direnişi ve intikamı birer gerçektir.”" }],
       [.58, { en: "He dies on 8 May in the bunker at Miła 18. On 16 May, the Germans blow up the Great Synagogue.",
               tr: "8 Mayıs’ta Miła 18’deki sığınakta ölür. 16 Mayıs’ta Almanlar Büyük Sinagog’u havaya uçurur." }]
     ] }
@@ -274,7 +274,7 @@ F["1943-05"] = { shots: [
     sub: [
       // General Alexander to Churchill, 13 May 1943 (SPEC Appendix A).
       [.04, { en: "ALEXANDER, to Churchill: “Sir, it is my duty to report that the Tunisian campaign is over…”",
-              tr: "ALEXANDER, Churchill’e: “Efendim, Tunus seferinin sona erdiğini bildirmek görevimdir…”" }],
+              tr: "ALEXANDER, Churchill’e: “Efendim, Tunus harekâtının sona erdiğini bildirmek görevimdir…”" }],
       [.52, { en: "ALEXANDER: “We are masters of the North African shores.”",
               tr: "ALEXANDER: “Kuzey Afrika kıyılarının hâkimiyiz.”" }]
     ] },
@@ -359,7 +359,7 @@ F["1943-06"] = { shots: [
     cap: { en: "RENDOVA AND NEW GEORGIA · 30 JUNE 1943", tr: "RENDOVA VE YENİ GEORGIA · 30 HAZİRAN 1943" },
     sub: [
       [.05, { en: "In the Pacific, Operation Cartwheel begins, a two-pronged drive on Rabaul.",
-              tr: "Pasifik’te Rabaul’u iki koldan hedef alan Çark Harekâtı başlar." }],
+              tr: "Pasifik’te Rabaul’u iki koldan hedef alan Cartwheel Harekâtı başlar." }],
       [.5, { en: "US troops land in New Georgia; MacArthur’s forces advance in New Guinea.",
              tr: "ABD birlikleri Yeni Georgia’ya çıkar; MacArthur’un kuvvetleri Yeni Gine’de ilerler." }]
     ] }
@@ -403,7 +403,7 @@ F["1943-07"] = { shots: [
       [.05, { en: "British and American armies land in Sicily, the largest seaborne assault yet.",
               tr: "İngiliz ve Amerikan orduları Sicilya’ya çıkar; o güne dek yapılmış en büyük çıkarmadır." }],
       [.5, { en: "Palermo falls on 22 July. By mid-August the Germans slip across to the mainland.",
-             tr: "Palermo 22 Temmuz’da düşer. Ağustos ortasında Almanlar anakaraya sıvışır." }]
+             tr: "Palermo 22 Temmuz’da düşer. Ağustos ortasında Almanlar anakaraya geçip kurtulur." }]
     ] },
   { s: "conf", d: 12,
     p: { n: 8, flags: ["it"], mood: "tense", room: "palace" },
@@ -437,10 +437,10 @@ F["1943-08"] = { shots: [
          inscription: { en: "Treblinka · 2 August 1943", tr: "Treblinka · 2 Ağustos 1943" } },
     cap: { en: "TREBLINKA · 2 AUGUST 1943", tr: "TREBLİNKA · 2 AĞUSTOS 1943" },
     sub: [
-      [.05, { en: "Prisoners at Treblinka seize weapons and set the camp ablaze. Some 200 escape.",
-              tr: "Treblinka’daki mahkûmlar silah ele geçirip kampı ateşe verir. 200 kadarı kaçmayı başarır." }],
-      [.5, { en: "About 70 survive the war. In all, 700,000–900,000 people were murdered at Treblinka.",
-             tr: "Savaştan 70 kadarı sağ çıkacak. Treblinka’da toplam 700.000–900.000 kişi katledildi." }]
+      [.05, { en: "Prisoners at Treblinka seize weapons and set the camp ablaze. Several hundred break out.",
+              tr: "Treblinka’daki mahkûmlar silah ele geçirip kampı ateşe verir; birkaç yüzü kaçar." }],
+      [.5, { en: "About 70 survive the war. In all, some 870,000–925,000 people were murdered at Treblinka.",
+             tr: "Savaştan 70 kadarı sağ çıkacak. Treblinka’da toplam 870.000–925.000 kadar kişi katledildi." }]
     ] },
   { s: "map", d: 10,
     p: { region: "east",
@@ -482,7 +482,7 @@ F["1943-08"] = { shots: [
     cap: { en: "QUEBEC · 17–24 AUGUST 1943", tr: "QUEBEC · 17–24 AĞUSTOS 1943" },
     sub: [
       [.05, { en: "At Quebec, Roosevelt and Churchill confirm the invasion of France for May 1944.",
-              tr: "Quebec’te Roosevelt ve Churchill, Fransa çıkarmasını 1944 Mayısı için onaylar." }],
+              tr: "Quebec’te Roosevelt ve Churchill, Fransa çıkarmasını Mayıs 1944 için onaylar." }],
       [.5, { en: "Canada’s Mackenzie King is the host. In Sicily, the campaign ends on 17 August.",
              tr: "Ev sahibi Kanada Başbakanı Mackenzie King’dir. Sicilya’da harekât 17 Ağustos’ta sona erer." }]
     ] }
@@ -518,7 +518,7 @@ F["1943-09"] = { shots: [
       [.05, { en: "Allied troops land at Salerno. The Germans are waiting for them.",
               tr: "Müttefik birlikleri Salerno’ya çıkar. Almanlar onları beklemektedir." }],
       [.45, { en: "German counterattacks nearly throw them back into the sea before the beachhead holds.",
-              tr: "Alman karşı saldırıları onları neredeyse denize döker; sonunda çıkarma başı tutunur." }]
+              tr: "Alman karşı saldırıları onları neredeyse denize döker; sonunda köprübaşı dayanır." }]
     ] },
   { s: "airborne", d: 8.5,
     p: { skyMode: "day", planes: 2, gliders: 8, chutes: 0, ground: "mountain" },
@@ -542,8 +542,8 @@ F["1943-09"] = { shots: [
               tr: "İngilizler, Türkiye kıyısının hemen açığında İstanköy, İleriye ve Sisam’a çıkar." }],
       [.38, { en: "Germany holds Rhodes and rules the air. Kos falls on 4 October, Leros on 16 November.",
               tr: "Almanya Rodos’u tutar, havaya hâkimdir. İstanköy 4 Ekim’de, İleriye 16 Kasım’da düşer." }],
-      [.74, { en: "Hundreds of survivors escape to the Turkish shore.",
-              tr: "Yüzlerce hayatta kalan, Türkiye kıyılarına kaçar." }]
+      [.74, { en: "Thousands flee across the water to the Turkish shore.",
+              tr: "Binlercesi karşıdaki Türkiye kıyılarına kaçar." }]
     ] }
 ] };
 
@@ -571,11 +571,11 @@ F["1943-10"] = { shots: [
     ] },
   { s: "memorial", d: 10,
     p: { candles: 6, star: true, stone: true, fence: true, names: ["SOBIBÓR"],
-         inscription: { en: "Sobibór · 14 October 1943", tr: "Sobibor · 14 Ekim 1943" } },
-    cap: { en: "SOBIBÓR · 14 OCTOBER 1943", tr: "SOBİBOR · 14 EKİM 1943" },
+         inscription: { en: "Sobibór · 14 October 1943", tr: "Sobibór · 14 Ekim 1943" } },
+    cap: { en: "SOBIBÓR · 14 OCTOBER 1943", tr: "SOBİBÓR · 14 EKİM 1943" },
     sub: [
       [.05, { en: "Led by Alexander Pechersky and Leon Feldhendler, prisoners at Sobibór rise up.",
-              tr: "Aleksandr Peçerski ve Leon Feldhendler önderliğinde Sobibor’daki mahkûmlar ayaklanır." }],
+              tr: "Aleksandr Peçerski ve Leon Feldhendler önderliğinde Sobibór’daki mahkûmlar ayaklanır." }],
       [.5, { en: "About 300 break out; some 50 live to see the end of the war. The camp is then razed.",
              tr: "300 kadarı kaçar; savaşın sonunu 50 kadarı görebilecek. Kamp ardından yerle bir edilir." }]
     ] },
@@ -584,16 +584,16 @@ F["1943-10"] = { shots: [
     cap: { en: "SCHWEINFURT · 14 OCTOBER 1943", tr: "SCHWEINFURT · 14 EKİM 1943" },
     sub: [
       [.05, { en: "291 B-17s fly deep into Germany to bomb the ball-bearing factories of Schweinfurt.",
-              tr: "291 B-17, Schweinfurt’taki bilye fabrikalarını vurmak için Almanya’nın içlerine dalar." }],
-      [.5, { en: "Without escort, 60 are shot down. Deep raids stop until long-range fighters arrive.",
-             tr: "Refakatsiz uçaklardan 60’ı düşürülür. Uzun menzilli avcılar gelene dek derin akınlar durur." }]
+              tr: "291 B-17, Schweinfurt’un rulman fabrikalarını vurmak için Almanya içlerine dalar." }],
+      [.5, { en: "Beyond escort range, 60 are shot down. Deep raids stop until long-range fighters arrive.",
+             tr: "Refakat menzili dışında 60’ı düşürülür. Uzun menzilli avcılar gelene dek derin akınlar durur." }]
     ] },
   { s: "noir", d: 11,
     p: { desk: true, lamp: true, papers: true, figure: true, blinds: true, smoke: true },
     cap: { en: "THE BRITISH EMBASSY, ANKARA · OCTOBER 1943", tr: "İNGİLİZ BÜYÜKELÇİLİĞİ, ANKARA · EKİM 1943" },
     sub: [
-      [.04, { en: "In Ankara, the British ambassador’s valet, Elyesa Bazna, photographs secret papers in his safe.",
-              tr: "Ankara’da İngiliz büyükelçisinin uşağı Elyesa Bazna, kasadaki gizli belgeleri fotoğraflar." }],
+      [.04, { en: "In Ankara, Elyesa Bazna, the British ambassador’s valet, photographs papers from his master’s safe.",
+              tr: "Ankara’da İngiliz büyükelçisinin uşağı Elyesa Bazna, efendisinin kasasındaki belgeleri fotoğraflar." }],
       [.5, { en: "Code-named Cicero, he sells them to the Germans, who pay him largely in forged pounds.",
              tr: "Çiçero kod adıyla belgeleri Almanlara satar; Almanlar ona büyük ölçüde sahte sterlinle öder." }]
     ] }
@@ -633,8 +633,8 @@ F["1943-11"] = { shots: [
     sub: [
       [.04, { en: "At Tarawa the tide is too low. Landing craft stick on the reef; Marines wade in under fire.",
               tr: "Tarawa’da sular çok alçaktır. Çıkarma araçları resife takılır; piyadeler ateş altında suda yürür." }],
-      [.5, { en: "In 76 hours, about 1,000 Marines die. Of some 4,700 defenders, only 17 Japanese survive.",
-             tr: "76 saatte 1.000 kadar deniz piyadesi ölür. 4.700 kadar savunucudan yalnızca 17 Japon sağ kalır." }]
+      [.5, { en: "In 76 hours, about 1,000 Marines die. Of some 4,700 defenders, only 17 Japanese and 129 Koreans survive.",
+             tr: "76 saatte 1.000 kadar deniz piyadesi ölür. 4.700 kadar savunucudan yalnızca 17 Japon ve 129 Koreli sağ kalır." }]
     ] },
   { s: "conf", d: 10,
     p: { n: 3, flags: ["su", "us", "uk"], mood: "formal", room: "palace" },
@@ -643,7 +643,7 @@ F["1943-11"] = { shots: [
       [.05, { en: "The Big Three meet for the first time, at the Soviet embassy in Tehran.",
               tr: "Üç Büyükler ilk kez Tahran’daki Sovyet büyükelçiliğinde buluşur." }],
       [.45, { en: "They fix the invasion of France for May 1944; Stalin will fight Japan once Germany is beaten.",
-              tr: "Fransa çıkarması 1944 Mayısı’na bağlanır; Stalin, Almanya yenilince Japonya’yla savaşacaktır." }]
+              tr: "Fransa çıkarması Mayıs 1944’e bağlanır; Stalin, Almanya yenilince Japonya’yla savaşacaktır." }]
     ] },
   { s: "conf", d: 10,
     p: { n: 3, flags: ["su", "us", "uk"], mood: "formal", room: "palace", standing: true },
@@ -683,9 +683,9 @@ F["1943-12"] = { shots: [
     ] },
   { s: "naval", d: 12,
     p: { skyMode: "night", ice: true, ships: 3, types: ["warship", "warship", "warship"], flash: true, sink: true, sinkIdx: 0 },
-    cap: { en: "NORTH CAPE · 26 DECEMBER 1943", tr: "NORDKAPP · 26 ARALIK 1943" },
+    cap: { en: "NORTH CAPE · 26 DECEMBER 1943", tr: "KUZEY BURNU · 26 ARALIK 1943" },
     sub: [
-      [.03, { en: "The battleship Scharnhorst sails to attack a convoy bound for Russia.",
+      [.03, { en: "The battlecruiser Scharnhorst sails to attack a convoy bound for Russia.",
               tr: "Scharnhorst, Rusya’ya giden bir konvoyu vurmak için denize açılır." }],
       [.36, { en: "In the polar night, British cruisers and the Duke of York trap and sink her.",
               tr: "Kutup gecesinde İngiliz kruvazörleri ve Duke of York onu kıstırıp batırır." }],
@@ -710,7 +710,7 @@ F["1943-12"] = { shots: [
          countries: ["turkiye"] },
     sub: [
       [.05, { en: "The Axis has lost North Africa, Sicily, southern Italy and much of Ukraine.",
-              tr: "Mihver; Kuzey Afrika, Sicilya, güney İtalya ve Ukrayna’nın çoğunu yitirmiştir." }],
+              tr: "Mihver, Kuzey Afrika’yı, Sicilya’yı, güney İtalya’yı ve Ukrayna’nın çoğunu yitirmiştir." }],
       [.5, { en: "On 24 December, Roosevelt names Eisenhower to command the invasion of France.",
              tr: "24 Aralık’ta Roosevelt, Fransa çıkarmasının komutanı olarak Eisenhower’ı açıklar." }]
     ] }
