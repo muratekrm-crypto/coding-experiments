@@ -596,10 +596,10 @@
             d: "24–29",
             h: { en: "Japan moves south; America freezes its assets", tr: "Japonya güneye iniyor; Amerika varlıklarını donduruyor" },
             x: {
-              en: "Japan pressed Vichy France into letting Japanese forces occupy southern Indochina, bringing Japanese bombers within range of Malaya, Singapore and the Philippines. On 26 July Roosevelt froze Japanese assets in the United States, and Britain and the Netherlands followed; within days Japan found it could no longer buy the American oil that met most of its needs. Its leaders now faced a choice between retreat and seizing the oil of the Dutch East Indies by force.",
-              tr: "Japonya, Vişi Fransa’yı Güney Çinhindi’nin Japon kuvvetlerince işgaline razı etti; böylece Japon bombardıman uçakları Malaya’yı, Singapur’u ve Filipinler’i menzile aldı. 26 Temmuz’da Roosevelt ABD’deki Japon varlıklarını dondurdu, İngiltere ve Hollanda da aynı yolu izledi; birkaç gün içinde Japonya, ihtiyacının büyük kısmını karşılayan Amerikan petrolünü artık alamayacağını anladı. Japon yöneticiler, geri adım atmak ile Hollanda Doğu Hint Adaları’nın petrolünü zorla ele geçirmek arasında bir seçimle karşı karşıyaydı."
+              en: "Japan pressed Vichy France into letting Japanese forces occupy southern Indochina, bringing Japanese bombers within range of Malaya, Singapore and the Philippines. On 26 July Roosevelt froze Japanese assets in the United States, and Britain and the Netherlands followed; within days Japan found it could no longer buy the American oil that met most of its needs. Its leaders, who at an imperial conference on 2 July had chosen to go south while massing some 700,000 troops in Manchuria in case the Soviet Union collapsed, now faced a choice between retreat and seizing the oil of the Dutch East Indies by force.",
+              tr: "Japonya, Vişi Fransa’yı Güney Çinhindi’nin Japon kuvvetlerince işgaline razı etti; böylece Japon bombardıman uçakları Malaya’yı, Singapur’u ve Filipinler’i menzile aldı. 26 Temmuz’da Roosevelt ABD’deki Japon varlıklarını dondurdu, İngiltere ve Hollanda da aynı yolu izledi; birkaç gün içinde Japonya, ihtiyacının büyük kısmını karşılayan Amerikan petrolünü artık alamayacağını anladı. 2 Temmuz’daki imparatorluk konferansında güneye yönelmeyi seçen, ama Sovyetler Birliği çökerse diye Mançurya’da 700.000 kadar asker toplayan Japon yöneticiler, artık geri adım atmak ile Hollanda Doğu Hint Adaları’nın petrolünü zorla ele geçirmek arasında bir seçimle karşı karşıyaydı."
             },
-            tags: ["pac", "dip"]
+            tags: ["pac", "dip", "asia"]
           },
           {
             d: "31",
@@ -640,7 +640,7 @@
               en: "Aboard warships in Placentia Bay, Newfoundland, Churchill and Roosevelt met for the first time as national leaders. The joint declaration they published on 14 August renounced territorial gains, affirmed the right of all peoples to choose their own form of government and looked forward to a world free from fear and want. Churchill later insisted that its promise of self-government did not apply to the British Empire, but in India and Africa many read it differently.",
               tr: "Newfoundland’daki Placentia Körfezi’nde savaş gemileri üzerinde buluşan Churchill ile Roosevelt, ilk kez devlet önderi sıfatıyla yüz yüze geldi. 14 Ağustos’ta yayımladıkları ortak bildiri toprak kazanımlarını reddediyor, bütün halkların kendi yönetim biçimlerini seçme hakkını onaylıyor ve korkudan ve yoksulluktan kurtulmuş bir dünya umuyordu. Churchill daha sonra kendi kendini yönetme vaadinin İngiliz İmparatorluğu için geçerli olmadığını söyledi; ama Hindistan’da ve Afrika’da pek çok kişi metni başka türlü okudu."
             },
-            tags: ["dip", "sea"]
+            tags: ["dip", "sea", "asia"]
           },
           {
             d: "10",
@@ -784,3 +784,264 @@
           }
         ]
       },
+      {
+        m: 10,
+        title: { en: "Typhoon", tr: "Tayfun" },
+        intro: {
+          en: "Germany launched Operation Typhoon against Moscow and destroyed two more Soviet army groups at Vyazma and Bryansk, and for a few days in mid-October the Soviet capital panicked. Romania took Odesa and massacred its Jews. Türkiye signed a trade agreement with Germany that promised chrome, while a Turkish ship carried food to starving Greece.",
+          tr: "Almanya Moskova’ya karşı Tayfun Harekâtı’nı başlattı ve Vyazma ile Bryansk’ta iki Sovyet ordu grubunu daha yok etti; ekim ortasında birkaç gün boyunca Sovyet başkenti paniğe kapıldı. Romanya Odessa’yı aldı ve Yahudilerini katletti. Türkiye Almanya ile krom vaat eden bir ticaret anlaşması imzalarken bir Türk gemisi açlık çeken Yunanistan’a yiyecek taşıdı."
+        },
+        why: {
+          en: "In October 1941 Germany came closer than ever to taking Moscow, and Hitler’s press chief announced that the war in the east was decided. Yet autumn rain and mud, stubborn resistance and fresh reserves slowed the advance. In the same weeks the deportation of German Jews to the east began, and the regime banned Jewish emigration from its territory.",
+          tr: "Ekim 1941’de Almanya Moskova’yı almaya hiç olmadığı kadar yaklaştı; Hitler’in basın şefi doğudaki savaşın kazanıldığını ilan etti. Oysa sonbahar yağmurları ve çamur, inatçı direniş ve taze yedekler ilerleyişi yavaşlattı. Aynı haftalarda Alman Yahudilerinin doğuya sürülmesi başladı ve rejim kendi topraklarından Yahudi göçünü yasakladı."
+        },
+        events: [
+          {
+            d: "2",
+            h: { en: "Operation Typhoon", tr: "Tayfun Harekâtı" },
+            x: {
+              en: "Army Group Centre, built up to almost 2 million men, attacked toward Moscow, while further south Guderian had struck already on 30 September. Within a week German pincers closed around Vyazma and Bryansk, trapping seven Soviet armies, and the Germans claimed more than 600,000 prisoners. For a moment the road to Moscow lay almost open.",
+              tr: "Neredeyse 2 milyon askere çıkarılan Merkez Ordular Grubu Moskova’ya taarruz etti; daha güneyde Guderian 30 Eylül’de saldırıya geçmişti bile. Bir hafta içinde Alman kıskaçları Vyazma ve Bryansk çevresinde kapanarak yedi Sovyet ordusunu kuşattı; Almanlar 600.000’i aşkın esir aldıklarını açıkladı. Bir an için Moskova yolu neredeyse açık kaldı."
+            },
+            tags: ["east"]
+          },
+          {
+            d: "9",
+            h: { en: "The Clodius chrome agreement", tr: "Clodius krom anlaşması" },
+            x: {
+              en: "In Ankara, Türkiye signed a trade agreement with a German delegation led by the trade negotiator Karl Clodius. Once its contract to sell all its chrome to Britain expired in January 1943, Türkiye would sell Germany up to 90,000 tons of chrome ore a year in 1943 and 1944, a raw material vital to the German arms industry, in exchange for German weapons and industrial goods. In the same weeks two Turkish generals, Hüseyin Hüsnü Emir Erkilet and Ali Fuat Erden, toured occupied Ukraine and the Crimea as guests of the Wehrmacht and were received by Hitler, a visit that fed Allied suspicions.",
+              tr: "Ankara’da Türkiye, Alman ticaret müzakerecisi Karl Clodius başkanlığındaki bir heyetle bir ticaret anlaşması imzaladı. Bütün kromunu İngiltere’ye satmayı öngören sözleşmesi Ocak 1943’te sona erdikten sonra Türkiye, Alman silah sanayii için hayati bir hammadde olan krom cevherinden 1943 ve 1944’te Almanya’ya yılda 90.000 tona kadar satacak, karşılığında Alman silahları ve sanayi malları alacaktı. Aynı haftalarda iki Türk generali, Hüseyin Hüsnü Emir Erkilet ile Ali Fuat Erden, Wehrmacht’ın konuğu olarak işgal altındaki Ukrayna’yı ve Kırım’ı gezdi ve Hitler tarafından kabul edildi; bu ziyaret Müttefiklerin kuşkularını besledi."
+            },
+            tags: ["tr", "sci", "dip"]
+          },
+          {
+            d: "13",
+            h: { en: "The Kurtuluş sails for Piraeus", tr: "Kurtuluş vapuru Pire’ye doğru" },
+            x: {
+              en: "The Turkish steamer Kurtuluş sailed from Istanbul with food aid organised by the Turkish Red Crescent for occupied Greece, and reached Piraeus two days later. Axis requisitioning and the British blockade had brought famine to Greece, and Britain, which blockaded occupied Europe, made an exception for these Turkish ships. That winter tens of thousands of people died of hunger in Athens and Piraeus alone.",
+              tr: "Türk vapuru Kurtuluş, Kızılay’ın düzenlediği yiyecek yardımıyla İstanbul’dan işgal altındaki Yunanistan’a doğru yola çıktı ve iki gün sonra Pire’ye ulaştı. Mihverin gıdalara el koyması ve İngiliz ablukası Yunanistan’da kıtlığa yol açmıştı; işgal altındaki Avrupa’yı abluka altında tutan İngiltere, bu Türk gemileri için bir istisna tanıdı. O kış yalnız Atina ve Pire’de on binlerce kişi açlıktan öldü."
+            },
+            tags: ["tr", "home"]
+          },
+          {
+            d: "15",
+            h: { en: "Deportations from the Reich", tr: "Reich’tan sürgünler" },
+            x: {
+              en: "The first train left Vienna for the Łódź ghetto, followed by trains from Prague, Berlin, Cologne, Frankfurt, Hamburg and Luxembourg; within three weeks some 20,000 Jews, and about 5,000 Roma from Austria, had been deported there. On 23 October Himmler banned all Jewish emigration from German-controlled territory. The deportees arrived in an overcrowded, starving ghetto, and many of them were murdered at Chełmno in 1942.",
+              tr: "İlk tren Viyana’dan Łódź gettosuna hareket etti; onu Prag’dan, Berlin’den, Köln’den, Frankfurt’tan, Hamburg’dan ve Lüksemburg’dan kalkan trenler izledi ve üç hafta içinde oraya 20.000 kadar Yahudi ile Avusturya’dan 5.000 kadar Roman sürüldü. 23 Ekim’de Himmler, Alman denetimindeki topraklardan her türlü Yahudi göçünü yasakladı. Sürgünler aşırı kalabalık ve açlık çeken bir gettoya vardı; birçoğu 1942’de Chełmno’da öldürüldü."
+            },
+            tags: ["hol", "home"]
+          },
+          {
+            d: "15–16",
+            h: { en: "Panic in Moscow", tr: "Moskova’da panik" },
+            x: {
+              en: "On 15 October the State Defence Committee ordered the government and foreign embassies to leave for Kuibyshev on the Volga. The next day rumours that Stalin had fled set off panic; officials burned files, factories closed, shops were looted and crowds jammed the roads and stations leading east. Stalin stayed in the Kremlin, a state of siege was declared on 19 October, and order was restored by the NKVD and by the sight of fresh troops, among them divisions brought from the Far East.",
+              tr: "15 Ekim’de Devlet Savunma Komitesi hükümetin ve yabancı büyükelçiliklerin Volga kıyısındaki Kuybişev’e taşınmasını emretti. Ertesi gün Stalin’in kaçtığı söylentisi paniğe yol açtı; memurlar evrak yaktı, fabrikalar kapandı, dükkânlar yağmalandı, doğuya giden yollar ve istasyonlar insanla doldu. Stalin Kremlin’de kaldı, 19 Ekim’de sıkıyönetim ilan edildi; düzeni NKVD ile aralarında Uzak Doğu’dan getirilen tümenlerin de bulunduğu taze birliklerin görüntüsü yeniden sağladı."
+            },
+            tags: ["east", "home"]
+          },
+          {
+            d: "16",
+            h: { en: "Odesa", tr: "Odessa" },
+            x: {
+              en: "After a 73-day siege, Soviet forces evacuated Odesa by sea, and Romanian troops entered the city on 16 October. When a delayed-action bomb destroyed the Romanian headquarters on 22 October, killing dozens of officers, Antonescu ordered savage reprisals; over the following days Romanian troops, with German help, shot, hanged or burned alive between 25,000 and 34,000 Jews, many of them locked in warehouses at Dalnik that were set on fire. Most of the city’s surviving Jews were later deported to camps in Transnistria, where tens of thousands more died.",
+              tr: "73 günlük bir kuşatmanın ardından Sovyet kuvvetleri Odessa’yı deniz yoluyla tahliye etti ve Romen birlikleri 16 Ekim’de şehre girdi. 22 Ekim’de gecikmeli bir bomba Romen karargâhını havaya uçurup onlarca subayı öldürünce Antonescu vahşi misillemeler emretti; sonraki günlerde Romen birlikleri Alman yardımıyla 25.000 ile 34.000 arasında Yahudiyi kurşuna dizdi, astı ya da diri diri yaktı, birçoğu Dalnik’te ateşe verilen depolara kilitlenmişti. Şehirde hayatta kalan Yahudilerin çoğu daha sonra Transnistria’daki kamplara sürüldü ve orada on binlercesi daha öldü."
+            },
+            tags: ["hol", "east"]
+          },
+          {
+            d: "18",
+            h: { en: "Tōjō takes power in Tokyo", tr: "Tokyo’da Tōjō iktidarda" },
+            x: {
+              en: "After Prince Konoe failed to reach a settlement with Washington, General Hideki Tōjō, the army minister who opposed any withdrawal from China, became prime minister of Japan. The same day Tokyo police arrested Richard Sorge, a German journalist who had spied for the Soviet Union for eight years; his reports that Japan would strike south rather than attack Siberia had reached Moscow in the preceding weeks. Stalin was already moving divisions from the Far East to defend Moscow.",
+              tr: "Prens Konoe Washington’la bir uzlaşmaya varamayınca, Çin’den her türlü çekilmeye karşı çıkan Ordu Bakanı General Hideki Tōjō Japonya başbakanı oldu. Aynı gün Tokyo polisi, sekiz yıldır Sovyetler Birliği için casusluk yapan Alman gazeteci Richard Sorge’yi tutukladı; Japonya’nın Sibirya’ya saldırmak yerine güneye yöneleceğini bildiren raporları önceki haftalarda Moskova’ya ulaşmıştı. Stalin, Moskova’yı savunmak için Uzak Doğu’dan tümenler getirmeye zaten başlamıştı."
+            },
+            tags: ["pac", "dip", "asia"]
+          },
+          {
+            d: "31",
+            h: { en: "The Reuben James", tr: "Reuben James" },
+            x: {
+              en: "On 17 October a U-boat had torpedoed the US destroyer Kearny while she was escorting a convoy south of Iceland, killing 11 sailors. On 31 October U-552 sank the destroyer Reuben James west of Iceland, the first American warship lost in the war, and 100 of her crew died. The United States was still officially at peace.",
+              tr: "17 Ekim’de bir denizaltı, İzlanda’nın güneyinde bir konvoya eşlik eden ABD destroyeri Kearny’yi torpillemiş ve 11 denizci ölmüştü. 31 Ekim’de U-552, İzlanda’nın batısında Reuben James destroyerini batırdı; savaşta kaybedilen ilk Amerikan savaş gemisiydi bu ve mürettebattan 100 kişi öldü. Birleşik Devletler resmen hâlâ barış içindeydi."
+            },
+            tags: ["sea", "dip"]
+          }
+        ]
+      },
+      {
+        m: 11,
+        title: { en: "At the Gates of Moscow", tr: "Moskova Kapılarında" },
+        intro: {
+          en: "Stalin reviewed a parade in Red Square with German armies less than 100 km away, and the troops marched straight to the front. The frost came, the German advance crept to within some 30 km of the Kremlin, and in the south the Red Army took back Rostov. In the desert Britain launched Crusader to relieve Tobruk, and the United States extended Lend-Lease to the Soviet Union.",
+          tr: "Alman orduları 100 kilometreden daha yakındayken Stalin Kızıl Meydan’da bir geçit törenini selamladı ve birlikler meydandan doğrudan cepheye yürüdü. Kış bastırdı, Alman ilerleyişi sürüne sürüne Kremlin’in 30 kilometre kadar yakınına ulaştı; güneyde Kızıl Ordu Rostov’u geri aldı. Çölde İngiltere Tobruk’u kurtarmak için Crusader Harekâtı’nı başlattı, ABD de Ödünç Verme ve Kiralama kapsamını Sovyetler Birliği’ne genişletti."
+        },
+        why: {
+          en: "November 1941 was the month the German offensive ran out of strength; frost, exhaustion and failing supplies left Army Group Centre stranded at Moscow’s edge, and at Rostov the Wehrmacht made its first significant retreat. In Berlin the armaments minister warned Hitler that the war could no longer be won militarily, while in the east the shooting of German Jews deported to the Baltic began.",
+          tr: "Kasım 1941, Alman taarruzunun gücünün tükendiği aydı; don, bitkinlik ve aksayan ikmal Merkez Ordular Grubu’nu Moskova’nın eşiğinde çaresiz bıraktı ve Rostov’da Wehrmacht ilk ciddi geri çekilmesini yaşadı. Berlin’de Silahlanma Bakanı Hitler’i savaşın artık askerî yollarla kazanılamayacağı konusunda uyarırken doğuda Baltık’a sürülen Alman Yahudilerinin kurşuna dizilmesi başladı."
+        },
+        events: [
+          {
+            d: "6–7",
+            h: { en: "The parade in Red Square", tr: "Kızıl Meydan’da geçit töreni" },
+            x: {
+              en: "On the eve of the anniversary of the revolution, Stalin spoke to party leaders in the Mayakovskaya metro station, deep underground. The next morning, in falling snow, he reviewed a parade in Red Square and urged the troops to take heart from the great commanders of Russia’s past, from Alexander Nevsky to Kutuzov; many units marched straight on to the front. Filmed and shown across the country, the parade told Soviet citizens and the world that Moscow would be defended.",
+              tr: "Devrimin yıldönümü arifesinde Stalin, yerin derinliklerindeki Mayakovskaya metro istasyonunda parti yöneticilerine seslendi. Ertesi sabah yağan kar altında Kızıl Meydan’da bir geçit törenini selamladı ve askerlere Aleksandr Nevski’den Kutuzov’a Rusya’nın geçmişteki büyük komutanlarından güç almaları çağrısında bulundu; birliklerin çoğu meydandan doğrudan cepheye yürüdü. Filme alınıp bütün ülkede gösterilen tören, Sovyet yurttaşlarına ve dünyaya Moskova’nın savunulacağını söylüyordu."
+            },
+            tags: ["east", "home"]
+          },
+          {
+            d: "7",
+            h: { en: "Lend-Lease for the Soviet Union", tr: "Sovyetler Birliği’ne Lend-Lease" },
+            x: {
+              en: "Roosevelt declared the defence of the Soviet Union vital to the defence of the United States, making it eligible for Lend-Lease; an interest-free credit of one billion dollars had already been offered. The aid followed the protocol signed in Moscow on 1 October by Lord Beaverbrook and Averell Harriman, which promised the Soviets some 400 aircraft and 500 tanks a month. On 10 November, speaking in London, Churchill called Lend-Lease “the most unsordid act in the whole of recorded history”.",
+              tr: "Roosevelt, Sovyetler Birliği’nin savunmasını ABD’nin savunması için hayati ilan ederek onu Ödünç Verme ve Kiralama (Lend-Lease) kapsamına aldı; bir milyar dolarlık faizsiz bir kredi zaten teklif edilmişti. Yardım, 1 Ekim’de Lord Beaverbrook ile Averell Harriman’ın Moskova’da imzaladığı ve Sovyetlere ayda 400 kadar uçak ile 500 tank vaat eden protokolün ardından geliyordu. 10 Kasım’da Londra’da konuşan Churchill, Lend-Lease’i “kayıtlı tarihin bütünündeki en çıkar gözetmeyen eylem” diye niteledi."
+            },
+            tags: ["dip", "sci", "east"]
+          },
+          {
+            d: "13",
+            h: { en: "Three blows at sea", tr: "Denizde üç darbe" },
+            x: {
+              en: "The carrier Ark Royal, torpedoed by U-81 near Gibraltar, sank on 14 November with the loss of one man. Off Western Australia on 19 November the cruiser HMAS Sydney and the disguised German raider Kormoran sank each other; all 645 men aboard Sydney were lost, while most of Kormoran’s crew survived. On 25 November U-331 torpedoed the battleship Barham off Egypt, and she capsized and blew up, killing 862 men.",
+              tr: "Cebelitarık yakınlarında U-81’in torpillediği Ark Royal uçak gemisi 14 Kasım’da battı; yalnızca bir kişi öldü. 19 Kasım’da Batı Avustralya açıklarında HMAS Sydney kruvazörü ile kılık değiştirmiş Alman akıncı gemisi Kormoran birbirini batırdı; Sydney’deki 645 kişinin tamamı kaybolurken Kormoran mürettebatının çoğu kurtuldu. 25 Kasım’da U-331 Mısır açıklarında Barham muharebe gemisini torpilledi; gemi alabora olup infilak etti ve 862 kişi öldü."
+            },
+            tags: ["sea", "med"]
+          },
+          {
+            d: "15",
+            h: { en: "The offensive runs out of strength; Rostov lost", tr: "Taarruzun gücü tükeniyor; Rostov elden çıkıyor" },
+            x: {
+              en: "When the ground froze, Army Group Centre resumed its advance on Moscow, and by the end of the month panzer spearheads north-west of the city were within about 30 km of the Kremlin, though in the south Guderian failed to take Tula. Further south Kleist’s panzers captured Rostov-on-Don on 21 November, only to be driven out by a Soviet counter-attack across the frozen Don on 29 November; it was the first time the Wehrmacht had given up a major city, and Field Marshal Gerd von Rundstedt, who ordered the retreat against Hitler’s wishes, was dismissed. German soldiers still lacked winter clothing, and on 29 November the armaments minister Fritz Todt told Hitler that the war could no longer be won by military means.",
+              tr: "Toprak donunca Merkez Ordular Grubu Moskova’ya ilerleyişini yeniden başlattı ve ay sonunda şehrin kuzeybatısındaki panzer öncüleri Kremlin’e 30 kilometre kadar yaklaştı; ama güneyde Guderian Tula’yı alamadı. Daha güneyde Kleist’in panzerleri 21 Kasım’da Rostov’u ele geçirdi, fakat 29 Kasım’da donmuş Don’u aşan bir Sovyet karşı taarruzuyla şehirden atıldı; Wehrmacht ilk kez büyük bir şehri bırakıyordu ve geri çekilmeyi Hitler’in isteğine rağmen emreden Mareşal Gerd von Rundstedt görevden alındı. Alman askerlerinin hâlâ kışlık giysileri yoktu; 29 Kasım’da Silahlanma Bakanı Fritz Todt Hitler’e savaşın artık askerî yollarla kazanılamayacağını söyledi."
+            },
+            tags: ["east", "sci"]
+          },
+          {
+            d: "18",
+            h: { en: "Operation Crusader", tr: "Crusader Harekâtı" },
+            x: {
+              en: "The new British Eighth Army attacked in Libya to relieve Tobruk. Weeks of confused and costly tank battles followed around Sidi Rezegh, and Rommel’s raid toward the Egyptian frontier briefly threw the British command into turmoil. The Tobruk garrison linked up with New Zealand troops on 27 November, and in early December Rommel, short of tanks and fuel, fell back westward and the siege was lifted.",
+              tr: "Yeni kurulan İngiliz 8. Ordusu Tobruk’u kurtarmak için Libya’da taarruza geçti. Sidi Rezegh çevresinde haftalarca karmakarışık ve kanlı tank muharebeleri yaşandı; Rommel’in Mısır sınırına doğru yaptığı akın İngiliz komutanlığını bir süre kargaşaya sürükledi. Tobruk garnizonu 27 Kasım’da Yeni Zelandalı birliklerle birleşti; aralık başında tankı ve yakıtı azalan Rommel batıya çekildi ve kuşatma kalktı."
+            },
+            tags: ["med"]
+          },
+          {
+            d: "20",
+            h: { en: "125 grams of bread", tr: "125 gram ekmek" },
+            x: {
+              en: "In besieged Leningrad the bread ration fell to 250 grams a day for workers and 125 grams for everyone else, and the bread itself was bulked out with cellulose and other fillers. On 22 November the first lorries crossed the newly frozen Lake Ladoga on the ice road that people called the Road of Life. In December some 50,000 people died in the city, most of them from hunger.",
+              tr: "Kuşatma altındaki Leningrad’da ekmek tayını işçiler için günde 250 grama, geri kalan herkes için 125 grama düştü; ekmeğin kendisi de selüloz ve başka katkılarla hacimlendiriliyordu. 22 Kasım’da ilk kamyonlar, yeni donmuş Ladoga Gölü üzerinde halkın Hayat Yolu adını verdiği buz yolundan geçti. Aralıkta şehirde, çoğu açlıktan olmak üzere 50.000 kadar insan öldü."
+            },
+            tags: ["east", "home"]
+          },
+          {
+            d: "24–30",
+            h: { en: "Theresienstadt, Kaunas, Rumbula", tr: "Theresienstadt, Kaunas, Rumbula" },
+            x: {
+              en: "On 24 November the first transport of Czech Jews reached Theresienstadt, a garrison town north of Prague that the SS would present to the world as a model ghetto for the elderly and privileged. The next day, and again on 29 November, nearly 5,000 Jews deported from Berlin, Munich, Frankfurt, Vienna and Breslau were shot on arrival at the Ninth Fort in Kaunas. On 30 November and 8 December SS and police units under Friedrich Jeckeln, with Latvian auxiliaries, marched some 25,000 Jews from the Riga ghetto to the Rumbula forest and shot them, together with about 1,000 Jews who had just arrived from Berlin.",
+              tr: "24 Kasım’da Çek Yahudilerinin ilk kafilesi, Prag’ın kuzeyinde, SS’in dünyaya yaşlılar ve ayrıcalıklılar için örnek bir getto diye tanıtacağı Theresienstadt garnizon kasabasına vardı. Ertesi gün ve 29 Kasım’da Berlin’den, Münih’ten, Frankfurt’tan, Viyana’dan ve Breslau’dan sürülen 5.000’e yakın Yahudi, Kaunas’taki Dokuzuncu Kale’de varır varmaz kurşuna dizildi. 30 Kasım’da ve 8 Aralık’ta Friedrich Jeckeln komutasındaki SS ve polis birlikleri, Letonyalı yardımcılarla birlikte Riga gettosundan 25.000 kadar Yahudiyi Rumbula ormanına yürütüp kurşuna dizdi; aralarında Berlin’den yeni gelmiş 1.000 kadar Yahudi de vardı."
+            },
+            tags: ["hol", "east"]
+          },
+          {
+            d: "26",
+            h: { en: "The Hull note; the carriers sail", tr: "Hull notası; uçak gemileri yola çıkıyor" },
+            x: {
+              en: "Secretary of State Cordell Hull handed Japan’s envoys a note setting out American terms for a settlement, including the withdrawal of all Japanese forces from China and Indochina. Tokyo treated it as an ultimatum. The same day six Japanese aircraft carriers sailed in secret from Hitokappu Bay in the Kuril Islands toward Hawaii, under orders that could still be recalled if the talks succeeded, and on 1 December an imperial conference confirmed the decision for war.",
+              tr: "Dışişleri Bakanı Cordell Hull, Japon elçilerine bir uzlaşma için Amerikan koşullarını, bu arada bütün Japon kuvvetlerinin Çin’den ve Çinhindi’nden çekilmesini öngören bir nota verdi. Tokyo bunu bir ültimatom olarak gördü. Aynı gün altı Japon uçak gemisi, görüşmeler başarılı olursa geri çağrılabilecekleri bir emirle Kuril Adaları’ndaki Hitokappu Körfezi’nden gizlice Hawaii’ye doğru yola çıktı; 1 Aralık’ta bir imparatorluk konferansı savaş kararını onayladı."
+            },
+            tags: ["pac", "dip", "asia"]
+          }
+        ]
+      },
+      {
+        m: 12,
+        title: { en: "The World at War", tr: "Dünya Savaşta" },
+        intro: {
+          en: "In the first week of December the Red Army struck back before Moscow, and Japan attacked the United States, Britain and the Netherlands across the Pacific in a single day. Hitler declared war on the United States. In occupied Poland the first death camp began killing with gas at Chełmno.",
+          tr: "Aralığın ilk haftasında Kızıl Ordu Moskova önünde karşı taarruza geçti, Japonya da tek bir günde Pasifik’in dört bir yanında ABD’ye, İngiltere’ye ve Hollanda’ya saldırdı. Hitler ABD’ye savaş ilan etti. İşgal altındaki Polonya’da ilk ölüm kampı Chełmno’da gazla öldürmeye başladı."
+        },
+        why: {
+          en: "December 1941 turned a European war into a truly global one and brought together the American industry, Soviet manpower and British determination that would eventually defeat the Axis. For Europe’s Jews it was a turning point too; the start of gassing at Chełmno and Hitler’s words to his party leaders a week after Pearl Harbor mark, for many historians, the decision to murder them all.",
+          tr: "Aralık 1941, bir Avrupa savaşını gerçekten küresel bir savaşa dönüştürdü ve eninde sonunda Mihveri yenecek olan Amerikan sanayisini, Sovyet insan gücünü ve İngiliz kararlılığını bir araya getirdi. Avrupa Yahudileri için de bir dönüm noktasıydı; Chełmno’da gazla öldürmenin başlaması ve Hitler’in Pearl Harbor’dan bir hafta sonra parti yöneticilerine söyledikleri, birçok tarihçiye göre hepsini öldürme kararına işaret eder."
+        },
+        events: [
+          {
+            d: "3",
+            h: { en: "Lend-Lease for Türkiye", tr: "Türkiye’ye Lend-Lease" },
+            x: {
+              en: "Roosevelt declared the defence of Türkiye vital to the defence of the United States, making it directly eligible for Lend-Lease aid. For Ankara, American weapons offered a way to modernise its army without entering the war. Four days later the United States itself was at war.",
+              tr: "Roosevelt, Türkiye’nin savunmasını ABD’nin savunması için hayati ilan ederek onu Ödünç Verme ve Kiralama yardımından doğrudan yararlanabilir hâle getirdi. Ankara için Amerikan silahları, savaşa girmeden ordusunu modernleştirmenin bir yoluydu. Dört gün sonra ABD’nin kendisi savaştaydı."
+            },
+            tags: ["tr", "dip"]
+          },
+          {
+            d: "5–6",
+            h: { en: "The counter-offensive before Moscow", tr: "Moskova önünde karşı taarruz" },
+            x: {
+              en: "In temperatures that fell below −30 °C, Soviet forces under Georgy Zhukov attacked both flanks of the German salient around Moscow with fresh divisions, some of them brought from Siberia and Central Asia. Over the following weeks the exhausted Germans were thrown back by 100–250 km in places; Kalinin was retaken on 16 December and Kaluga on 30 December. On 19 December Hitler dismissed the army’s commander-in-chief, Walther von Brauchitsch, took command of the army himself and forbade further retreats.",
+              tr: "Sıcaklığın −30 °C’nin altına düştüğü günlerde Georgi Jukov komutasındaki Sovyet kuvvetleri, bir kısmı Sibirya’dan ve Orta Asya’dan getirilmiş taze tümenlerle Moskova çevresindeki Alman çıkıntısının iki kanadına saldırdı. Bitkin Almanlar sonraki haftalarda yer yer 100–250 kilometre geri atıldı; Kalinin 16 Aralık’ta, Kaluga 30 Aralık’ta geri alındı. 19 Aralık’ta Hitler, Kara Kuvvetleri Başkomutanı Walther von Brauchitsch’i görevden aldı, ordunun komutasını bizzat üstlendi ve yeni geri çekilmeleri yasakladı."
+            },
+            tags: ["east"]
+          },
+          {
+            d: "7",
+            h: { en: "Pearl Harbor", tr: "Pearl Harbor" },
+            x: {
+              en: "Shortly before 8 a.m. on Sunday, local time, some 350 aircraft from six Japanese carriers attacked the US Pacific Fleet at Pearl Harbor in two waves. They sank or disabled eight battleships, among them the Arizona, which blew up with 1,177 of her crew, destroyed some 188 aircraft and killed 2,403 Americans. But the fleet’s aircraft carriers were at sea, and the oil tanks and repair yards were left largely intact. The next day Roosevelt began his address to Congress with the words “Yesterday, December 7th, 1941—a date which will live in infamy—the United States of America was suddenly and deliberately attacked…”",
+              tr: "Pazar sabahı yerel saatle 08.00’den kısa süre önce, altı Japon uçak gemisinden kalkan 350 kadar uçak iki dalga hâlinde Pearl Harbor’daki ABD Pasifik Filosu’na saldırdı. Sekiz muharebe gemisini batırdılar ya da saf dışı bıraktılar, bunlardan Arizona mürettebatından 1.177 kişiyle birlikte infilak etti; 188 kadar uçak yok edildi ve 2.403 Amerikalı öldü. Ama filonun uçak gemileri denizdeydi, akaryakıt tankları ve tersaneler de büyük ölçüde sağlam kaldı. Ertesi gün Roosevelt Kongre’deki konuşmasına “Dün, 7 Aralık 1941 —utançla anılacak bir tarih— Amerika Birleşik Devletleri ani ve kasıtlı bir saldırıya uğradı…” sözleriyle başladı."
+            },
+            tags: ["pac", "sea", "air"]
+          },
+          {
+            d: "8",
+            h: { en: "Japan strikes across Asia", tr: "Japonya Asya’nın dört bir yanında saldırıyor" },
+            x: {
+              en: "Hours before the planes reached Hawaii, Japanese troops were already landing at Kota Bharu in northern Malaya and in southern Thailand; on the same day, across the date line, Japanese aircraft bombed Hong Kong, Singapore, Guam, Wake and the Philippines, where they caught most American bombers on the ground at Clark Field. Hong Kong surrendered on Christmas Day after a fierce defence by British, Canadian, Indian and local troops, and atrocities against the wounded and nurses followed. Wake fell on 23 December, and in the Philippines Japanese armies landed at Lingayen Gulf on 22 December, forcing MacArthur to pull back into the Bataan peninsula.",
+              tr: "Uçaklar Hawaii’ye varmadan saatler önce Japon birlikleri Malaya’nın kuzeyindeki Kota Bharu’ya ve Tayland’ın güneyine çıkarma yapıyordu; tarih değiştirme çizgisinin öte yanında aynı gün Japon uçakları Hong Kong’u, Singapur’u, Guam’ı, Wake’i ve Filipinler’i bombaladı, Clark Field’da Amerikan bombardıman uçaklarının çoğunu yerde yakaladı. İngiliz, Kanadalı, Hintli ve yerel birliklerin çetin savunmasının ardından Hong Kong Noel günü teslim oldu; bunu yaralılara ve hemşirelere karşı işlenen vahşet izledi. Wake 23 Aralık’ta düştü; Filipinler’de ise Japon orduları 22 Aralık’ta Lingayen Körfezi’ne çıktı ve MacArthur’u Bataan Yarımadası’na çekilmeye zorladı."
+            },
+            tags: ["pac", "asia"]
+          },
+          {
+            d: "8",
+            h: { en: "Chełmno", tr: "Chełmno" },
+            x: {
+              en: "At Chełmno, a village north-west of Łódź, an SS unit began murdering Jews brought from the surrounding towns in specially built gas vans. It was the first fixed site in occupied Poland set up for killing with gas. In January the victims would include Roma from the Łódź ghetto and then the ghetto’s Jews; by 1945 at least 150,000 people had been murdered there.",
+              tr: "Łódź’un kuzeybatısındaki Chełmno köyünde bir SS birliği, çevre kasabalardan getirilen Yahudileri özel olarak yapılmış gaz kamyonlarında öldürmeye başladı. Burası, işgal altındaki Polonya’da gazla öldürmek için kurulan ilk sabit tesisti. Ocakta kurbanlar arasına Łódź gettosundaki Romanlar, ardından gettonun Yahudileri katılacaktı; 1945’e kadar burada en az 150.000 kişi öldürüldü."
+            },
+            tags: ["hol"]
+          },
+          {
+            d: "10",
+            h: { en: "Prince of Wales and Repulse sunk", tr: "Prince of Wales ve Repulse batırılıyor" },
+            x: {
+              en: "Off the east coast of Malaya, Japanese naval bombers and torpedo planes flying from Indochina sank the battleship Prince of Wales and the battlecruiser Repulse, which had sailed without air cover to attack the invasion convoys; 840 men died. It was the first time capital ships at sea had been sunk by air attack alone. Churchill later wrote that in all the war he never received a more direct shock.",
+              tr: "Malaya’nın doğu kıyısı açıklarında, Çinhindi’nden kalkan Japon deniz bombardıman ve torpido uçakları, çıkarma konvoylarına saldırmak üzere hava koruması olmadan yola çıkmış olan Prince of Wales muharebe gemisini ve Repulse muharebe kruvazörünü batırdı; 840 kişi öldü. Denizdeki büyük savaş gemileri ilk kez yalnızca hava saldırısıyla batırılıyordu. Churchill daha sonra bütün savaş boyunca bundan daha doğrudan bir sarsıntı yaşamadığını yazacaktı."
+            },
+            tags: ["sea", "pac", "air"]
+          },
+          {
+            d: "11",
+            h: { en: "Hitler declares war on America", tr: "Hitler Amerika’ya savaş ilan ediyor" },
+            x: {
+              en: "In a speech to the Reichstag, Hitler declared war on the United States, and Mussolini followed the same day. The Tripartite Pact did not oblige him to do so, since Japan had attacked rather than been attacked, and the decision spared Roosevelt the task of persuading Americans to fight Germany as well as Japan. The next day, according to Goebbels’s diary, Hitler told the party’s regional leaders that, since the world war had come, the destruction of the Jews must be its necessary consequence.",
+              tr: "Hitler Reichstag’da yaptığı konuşmada ABD’ye savaş ilan etti; Mussolini de aynı gün onu izledi. Japonya saldırıya uğramamış, bizzat saldırmış olduğu için Üçlü Pakt Hitler’i buna zorlamıyordu; karar, Roosevelt’i Amerikalıları Japonya’nın yanı sıra Almanya ile de savaşmaya ikna etme zahmetinden kurtardı. Goebbels’in günlüğüne göre Hitler ertesi gün parti bölge liderlerine, dünya savaşı geldiğine göre Yahudilerin yok edilmesinin bunun zorunlu sonucu olması gerektiğini söyledi."
+            },
+            tags: ["dip", "hol"]
+          },
+          {
+            d: "18–20",
+            h: { en: "Home fronts in winter", tr: "Kışın cephe gerisi" },
+            x: {
+              en: "On 18 December Britain’s parliament passed a law making unmarried women aged 20 to 30 liable to be called up for the auxiliary services, civil defence or war industry, a step no other Western democracy took during the war. In Germany, on 20 December, Goebbels appealed for fur and woollen clothing for soldiers freezing on the Eastern Front, an admission that the army had not been equipped for winter. In Leningrad, in the Warsaw ghetto and in occupied Greece, meanwhile, people were dying of hunger.",
+              tr: "18 Aralık’ta İngiliz parlamentosu, 20–30 yaş arasındaki bekâr kadınları yardımcı askerî hizmetlere, sivil savunmaya ya da savaş sanayisine çağrılabilir kılan bir yasa çıkardı; savaş boyunca başka hiçbir Batılı demokrasi bu adımı atmadı. Almanya’da ise 20 Aralık’ta Goebbels, Doğu Cephesi’nde donan askerler için kürk ve yün giysi bağışı çağrısında bulundu; bu, ordunun kışa hazırlıksız yakalandığının itirafıydı. Bu sırada Leningrad’da, Varşova gettosunda ve işgal altındaki Yunanistan’da insanlar açlıktan ölüyordu."
+            },
+            tags: ["home"]
+          }
+        ]
+      }
+    ]
+  });
+})();

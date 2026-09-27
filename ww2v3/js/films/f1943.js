@@ -24,7 +24,7 @@ F["1943-01"] = { shots: [
     ] },
   { s: "map", d: 10,
     p: { region: "east",
-         title: { en: "THE TIDE TURNS · JANUARY 1943", tr: "DÖNÜM · OCAK 1943" },
+         title: { en: "THE TIDE TURNS · JANUARY 1943", tr: "DÖNÜM NOKTASI · OCAK 1943" },
          arrows: [{ from: [43.2, 47.8], to: "rostov", via: [[41.5, 47.3]], side: "allied" },
                   { from: [43.9, 44.0], to: "krasnodar", side: "axis" }],
          stains: [{ at: "stalingrad", km: 30 }],
@@ -52,8 +52,8 @@ F["1943-01"] = { shots: [
     sub: [
       [.05, { en: "Churchill flies to Adana to meet President İnönü.",
               tr: "Churchill, Cumhurbaşkanı İnönü ile görüşmek için Adana’ya uçar." }],
-      [.45, { en: "At Yenice station, they talk for two days in İnönü’s train.",
-              tr: "Yenice istasyonunda, İnönü’nün treninde iki gün görüşürler." }]
+      [.45, { en: "At Yenice station, the two delegations talk for two days in their trains.",
+              tr: "Yenice istasyonunda iki heyet, trenlerinde iki gün boyunca görüşür." }]
     ] },
   { s: "conf", d: 10,
     p: { n: 6, flags: ["uk", "tr"], mood: "formal", room: "train" },
@@ -210,7 +210,7 @@ F["1943-04"] = { shots: [
               tr: "Sovyet NKVD’si 1940’ta 22.000 kadar Polonyalı esiri kurşuna dizmişti. Moskova bunu ancak 1990’da kabul edecek." }]
     ] },
   { s: "air", d: 10.5,
-    p: { skyMode: "day", kind: "fighter", fighters: 6, bombers: 1, tracers: true },
+    p: { skyMode: "day", kind: "zero", fighters: 6, tracers: true },
     cap: { en: "BOUGAINVILLE · 18 APRIL 1943", tr: "BOUGAINVILLE · 18 NİSAN 1943" },
     sub: [
       [.04, { en: "Codebreakers learn the flight plan of Admiral Yamamoto, architect of Pearl Harbor.",
@@ -295,7 +295,7 @@ F["1943-05"] = { shots: [
               tr: "İki baraj yıkılır. Sel 1.300–1.600 kişiyi öldürür; aralarında çok sayıda zorla çalıştırılan işçi var." }]
     ] },
   { s: "naval", d: 12,
-    p: { skyMode: "day", convoy: true, ships: 5, types: ["cargo", "cargo", "warship", "warship", "uboat"], sink: true, sinkIdx: 4, planes: 2 },
+    p: { skyMode: "day", convoy: true, ships: 5, types: ["cargo", "cargo", "warship", "warship", "uboat"], sink: true, sinkIdx: 4 },
     cap: { en: "NORTH ATLANTIC · MAY 1943", tr: "KUZEY ATLANTİK · MAYIS 1943" },
     sub: [
       [.03, { en: "Escort groups, long-range aircraft and broken codes turn the battle of the Atlantic.",
@@ -313,7 +313,7 @@ F["1943-06"] = { shots: [
                              subT: { en: "The Calm Before Kursk", tr: "Kursk’tan Önceki Sessizlik" } } },
   { s: "map", d: 11,
     p: { region: "east",
-         title: { en: "OPERATION CITADEL, THE PLAN · JUNE 1943", tr: "KALE HAREKÂTI PLANI · HAZİRAN 1943" },
+         title: { en: "OPERATION CITADEL, THE PLAN · JUNE 1943", tr: "ZİTADELLE HAREKÂTI PLANI · HAZİRAN 1943" },
          front: [[34.2, 54.5], [35.9, 53.9], [36.9, 53.3], [36.4, 52.4], [35.1, 52.4], [34.5, 52.1],
                  [34.7, 51.5], [35.3, 51.0], [36.3, 50.8], [36.7, 50.5], [36.9, 49.8], [37.4, 49.2]],
          arrows: [{ from: [36.2, 52.8], to: "kursk", side: "axis" },
@@ -371,7 +371,7 @@ F["1943-07"] = { shots: [
                              subT: { en: "Steel and Fire", tr: "Çelik ve Ateş" } } },
   { s: "map", d: 10.5,
     p: { region: "east",
-         title: { en: "THE BATTLE OF KURSK · 5–23 JULY 1943", tr: "KURSK MUHAREBESİ · 5–23 TEMMUZ 1943" },
+         title: { en: "THE BATTLE OF KURSK · JULY 1943", tr: "KURSK MUHAREBESİ · TEMMUZ 1943" },
          front: [[34.2, 54.5], [35.9, 53.9], [36.9, 53.3], [36.4, 52.4], [35.1, 52.4], [34.5, 52.1],
                  [34.7, 51.5], [35.3, 51.0], [36.3, 50.8], [36.7, 50.5], [36.9, 49.8], [37.4, 49.2]],
          arrows: [{ from: [36.2, 52.8], to: [36.35, 52.25], side: "axis" },
@@ -401,7 +401,7 @@ F["1943-07"] = { shots: [
     cap: { en: "SICILY · 10 JULY 1943", tr: "SİCİLYA · 10 TEMMUZ 1943" },
     sub: [
       [.05, { en: "British and American armies land in Sicily, the largest seaborne assault yet.",
-              tr: "İngiliz ve Amerikan orduları Sicilya’ya çıkar; bugüne dek en büyük denizden çıkarma." }],
+              tr: "İngiliz ve Amerikan orduları Sicilya’ya çıkar; o güne dek yapılmış en büyük çıkarmadır." }],
       [.5, { en: "Palermo falls on 22 July. By mid-August the Germans slip across to the mainland.",
              tr: "Palermo 22 Temmuz’da düşer. Ağustos ortasında Almanlar anakaraya sıvışır." }]
     ] },
@@ -521,7 +521,7 @@ F["1943-09"] = { shots: [
               tr: "Alman karşı saldırıları onları neredeyse denize döker; sonunda çıkarma başı tutunur." }]
     ] },
   { s: "airborne", d: 8.5,
-    p: { skyMode: "day", planes: 2, gliders: 8, ground: "mountain" },
+    p: { skyMode: "day", planes: 2, gliders: 8, chutes: 0, ground: "mountain" },
     cap: { en: "GRAN SASSO · 12 SEPTEMBER 1943", tr: "GRAN SASSO · 12 EYLÜL 1943" },
     sub: [
       [.06, { en: "German glider troops free Mussolini from a mountain hotel on the Gran Sasso.",
@@ -540,10 +540,179 @@ F["1943-09"] = { shots: [
     sub: [
       [.04, { en: "British troops land on Kos, Leros and Samos, islands just off the Turkish coast.",
               tr: "İngilizler, Türkiye kıyısının hemen açığında İstanköy, İleriye ve Sisam’a çıkar." }],
-      [.38, { en: "Germany holds Rhodes and rules the air. Kos falls on 3 October, Leros on 16 November.",
-              tr: "Almanya Rodos’u tutar, havaya hâkimdir. İstanköy 3 Ekim’de, İleriye 16 Kasım’da düşer." }],
+      [.38, { en: "Germany holds Rhodes and rules the air. Kos falls on 4 October, Leros on 16 November.",
+              tr: "Almanya Rodos’u tutar, havaya hâkimdir. İstanköy 4 Ekim’de, İleriye 16 Kasım’da düşer." }],
       [.74, { en: "Hundreds of survivors escape to the Turkish shore.",
               tr: "Yüzlerce hayatta kalan, Türkiye kıyılarına kaçar." }]
+    ] }
+] };
+
+/* ---------------------------------------------------------------- OCTOBER 1943 */
+F["1943-10"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "OCTOBER 1943", tr: "EKİM 1943" },
+                             subT: { en: "Escapes and Secrets", tr: "Kaçışlar ve Sırlar" } } },
+  { s: "city", d: 10,
+    p: { skyMode: "day", crowd: 2, flags: ["us", "uk"], rubble: true, burn: 1 },
+    cap: { en: "NAPLES · 1 OCTOBER 1943", tr: "NAPOLİ · 1 EKİM 1943" },
+    sub: [
+      [.05, { en: "After four days of street fighting by its own people, Naples greets Allied troops.",
+              tr: "Halkının dört günlük sokak çatışmasının ardından Napoli, Müttefik askerlerini karşılar." }],
+      [.5, { en: "The retreating Germans have wrecked the port. On 13 October, Italy declares war on Germany.",
+             tr: "Çekilen Almanlar limanı yerle bir etmiştir. 13 Ekim’de İtalya Almanya’ya savaş ilan eder." }]
+    ] },
+  { s: "naval", d: 11,
+    p: { skyMode: "night", moon: true, ships: 5, types: ["small", "small", "small", "small", "small"] },
+    cap: { en: "THE ØRESUND, DENMARK TO SWEDEN · OCTOBER 1943", tr: "ØRESUND, DANİMARKA’DAN İSVEÇ’E · EKİM 1943" },
+    sub: [
+      [.04, { en: "Warned of a German round-up, Danes hide their Jewish neighbours and ferry them to Sweden.",
+              tr: "Alman baskınını önceden öğrenen Danimarkalılar, Yahudi komşularını saklayıp İsveç’e kaçırır." }],
+      [.48, { en: "Fishing boats carry some 7,200 Jews to safety. About 470 are caught; most of them survive.",
+              tr: "Balıkçı tekneleri 7.200 kadar Yahudiyi kurtarır. Yakalanan 470 kadarının çoğu hayatta kalır." }]
+    ] },
+  { s: "memorial", d: 10,
+    p: { candles: 6, star: true, stone: true, fence: true, names: ["SOBIBÓR"],
+         inscription: { en: "Sobibór · 14 October 1943", tr: "Sobibor · 14 Ekim 1943" } },
+    cap: { en: "SOBIBÓR · 14 OCTOBER 1943", tr: "SOBİBOR · 14 EKİM 1943" },
+    sub: [
+      [.05, { en: "Led by Alexander Pechersky and Leon Feldhendler, prisoners at Sobibór rise up.",
+              tr: "Aleksandr Peçerski ve Leon Feldhendler önderliğinde Sobibor’daki mahkûmlar ayaklanır." }],
+      [.5, { en: "About 300 break out; some 50 live to see the end of the war. The camp is then razed.",
+             tr: "300 kadarı kaçar; savaşın sonunu 50 kadarı görebilecek. Kamp ardından yerle bir edilir." }]
+    ] },
+  { s: "air", d: 10,
+    p: { skyMode: "day", kind: "b17", bombers: 7, fighters: 5, contrails: true, flak: true, tracers: true },
+    cap: { en: "SCHWEINFURT · 14 OCTOBER 1943", tr: "SCHWEINFURT · 14 EKİM 1943" },
+    sub: [
+      [.05, { en: "291 B-17s fly deep into Germany to bomb the ball-bearing factories of Schweinfurt.",
+              tr: "291 B-17, Schweinfurt’taki bilye fabrikalarını vurmak için Almanya’nın içlerine dalar." }],
+      [.5, { en: "Without escort, 60 are shot down. Deep raids stop until long-range fighters arrive.",
+             tr: "Refakatsiz uçaklardan 60’ı düşürülür. Uzun menzilli avcılar gelene dek derin akınlar durur." }]
+    ] },
+  { s: "noir", d: 11,
+    p: { desk: true, lamp: true, papers: true, figure: true, blinds: true, smoke: true },
+    cap: { en: "THE BRITISH EMBASSY, ANKARA · OCTOBER 1943", tr: "İNGİLİZ BÜYÜKELÇİLİĞİ, ANKARA · EKİM 1943" },
+    sub: [
+      [.04, { en: "In Ankara, the British ambassador’s valet, Elyesa Bazna, photographs secret papers in his safe.",
+              tr: "Ankara’da İngiliz büyükelçisinin uşağı Elyesa Bazna, kasadaki gizli belgeleri fotoğraflar." }],
+      [.5, { en: "Code-named Cicero, he sells them to the Germans, who pay him largely in forged pounds.",
+             tr: "Çiçero kod adıyla belgeleri Almanlara satar; Almanlar ona büyük ölçüde sahte sterlinle öder." }]
+    ] }
+] };
+
+/* --------------------------------------------------------------- NOVEMBER 1943 */
+F["1943-11"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "NOVEMBER 1943", tr: "KASIM 1943" },
+                             subT: { en: "The Big Three", tr: "Üç Büyükler" } } },
+  { s: "map", d: 9,
+    p: { region: "east",
+         title: { en: "THE BATTLE OF THE DNIEPER · NOVEMBER 1943", tr: "DİNYEPER MUHAREBESİ · KASIM 1943" },
+         ink: "axis_1943_12",
+         arrows: [{ from: [31.3, 51.4], to: "kyiv", via: [[30.45, 50.85]], side: "allied" },
+                  { from: "kyiv", to: [28.7, 50.25], side: "allied" }],
+         labels: ["kyiv", "smolensk", "minsk", "dnipro", "zaporizhzhia", "crimea"],
+         rivers: ["dnieper"] },
+    sub: [
+      [.05, { en: "The Red Army crosses the Dnieper. On 6 November, it liberates Kyiv.",
+              tr: "Kızıl Ordu Dinyeper’i geçer. 6 Kasım’da Kiev’i kurtarır." }],
+      [.45, { en: "The city has lived through 778 days of German occupation.",
+              tr: "Kent, 778 gün süren Alman işgalinden kurtulmuştur." }]
+    ] },
+  { s: "memorial", d: 10,
+    p: { candles: 7, star: true, stone: true, names: ["MAJDANEK", "TRAWNIKI", "PONIATOWA"],
+         inscription: { en: "3–4 November 1943", tr: "3–4 Kasım 1943" } },
+    cap: { en: "LUBLIN DISTRICT · 3–4 NOVEMBER 1943", tr: "LUBLİN BÖLGESİ · 3–4 KASIM 1943" },
+    sub: [
+      [.05, { en: "At Majdanek, Trawniki and Poniatowa, the Germans shoot some 42,000 Jewish prisoners in two days.",
+              tr: "Majdanek, Trawniki ve Poniatowa’da Almanlar iki günde 42.000 kadar Yahudi tutsağı kurşuna dizer." }],
+      [.55, { en: "They call it Operation Harvest Festival.",
+              tr: "Buna Hasat Bayramı Harekâtı adını verirler." }]
+    ] },
+  { s: "landing", d: 11,
+    p: { beach: "sand", craft: 6, smoke: true, tracers: true, obstacles: true },
+    cap: { en: "TARAWA · 20–23 NOVEMBER 1943", tr: "TARAWA · 20–23 KASIM 1943" },
+    sub: [
+      [.04, { en: "At Tarawa the tide is too low. Landing craft stick on the reef; Marines wade in under fire.",
+              tr: "Tarawa’da sular çok alçaktır. Çıkarma araçları resife takılır; piyadeler ateş altında suda yürür." }],
+      [.5, { en: "In 76 hours, about 1,000 Marines die. Of some 4,700 defenders, only 17 Japanese survive.",
+             tr: "76 saatte 1.000 kadar deniz piyadesi ölür. 4.700 kadar savunucudan yalnızca 17 Japon sağ kalır." }]
+    ] },
+  { s: "conf", d: 10,
+    p: { n: 3, flags: ["su", "us", "uk"], mood: "formal", room: "palace" },
+    cap: { en: "TEHRAN · 28 NOVEMBER – 1 DECEMBER 1943", tr: "TAHRAN · 28 KASIM – 1 ARALIK 1943" },
+    sub: [
+      [.05, { en: "The Big Three meet for the first time, at the Soviet embassy in Tehran.",
+              tr: "Üç Büyükler ilk kez Tahran’daki Sovyet büyükelçiliğinde buluşur." }],
+      [.45, { en: "They fix the invasion of France for May 1944; Stalin will fight Japan once Germany is beaten.",
+              tr: "Fransa çıkarması 1944 Mayısı’na bağlanır; Stalin, Almanya yenilince Japonya’yla savaşacaktır." }]
+    ] },
+  { s: "conf", d: 10,
+    p: { n: 3, flags: ["su", "us", "uk"], mood: "formal", room: "palace", standing: true },
+    cap: { en: "TEHRAN · 29 NOVEMBER 1943", tr: "TAHRAN · 29 KASIM 1943" },
+    sub: [
+      [.04, { en: "Churchill presents the Sword of Stalingrad, a gift from King George VI to the city.",
+              tr: "Churchill, Kral VI. George’un kente armağanı Stalingrad Kılıcı’nı sunar." }],
+      // Declaration of the Three Powers, Tehran, 1 December 1943 (closing sentence).
+      [.46, { en: "THE TEHRAN DECLARATION: “…We leave here, friends in fact, in spirit and in purpose.”",
+              tr: "TAHRAN BİLDİRGESİ: “…Buradan fiilen, ruhen ve amaçta dost olarak ayrılıyoruz.”" }]
+    ] }
+] };
+
+/* --------------------------------------------------------------- DECEMBER 1943 */
+F["1943-12"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "DECEMBER 1943", tr: "ARALIK 1943" },
+                             subT: { en: "Closing In", tr: "Çember Daralıyor" } } },
+  { s: "conf", d: 12,
+    p: { n: 3, flags: ["us", "tr", "uk"], mood: "formal", room: "palace" },
+    cap: { en: "CAIRO · 4–6 DECEMBER 1943", tr: "KAHİRE · 4–6 ARALIK 1943" },
+    sub: [
+      [.04, { en: "Straight from Tehran, Roosevelt and Churchill meet President İnönü in Cairo.",
+              tr: "Tahran dönüşü Roosevelt ve Churchill, Kahire’de Cumhurbaşkanı İnönü’yle görüşür." }],
+      [.38, { en: "They press Türkiye to join the war and open its airfields. İnönü first asks for arms.",
+              tr: "Türkiye’nin savaşa girip havaalanlarını açmasını isterler. İnönü önce silah ister." }],
+      [.78, { en: "No date is agreed. Türkiye stays out of the war.",
+              tr: "Bir tarih belirlenmez. Türkiye savaş dışı kalır." }]
+    ] },
+  { s: "barricade", d: 10,
+    p: { fires: 2, n: 5, ruins: true },
+    cap: { en: "ORTONA, ITALY · 20–28 DECEMBER 1943", tr: "ORTONA, İTALYA · 20–28 ARALIK 1943" },
+    sub: [
+      [.05, { en: "Canadian troops fight house by house through Ortona, on Italy’s Adriatic coast.",
+              tr: "Kanadalı askerler, İtalya’nın Adriyatik kıyısındaki Ortona’da evden eve çarpışır." }],
+      [.5, { en: "They take the town on 28 December. Reporters call it a little Stalingrad.",
+             tr: "28 Aralık’ta kasabayı alırlar. Muhabirler buraya küçük Stalingrad der." }]
+    ] },
+  { s: "naval", d: 12,
+    p: { skyMode: "night", ice: true, ships: 3, types: ["warship", "warship", "warship"], flash: true, sink: true, sinkIdx: 0 },
+    cap: { en: "NORTH CAPE · 26 DECEMBER 1943", tr: "NORDKAPP · 26 ARALIK 1943" },
+    sub: [
+      [.03, { en: "The battleship Scharnhorst sails to attack a convoy bound for Russia.",
+              tr: "Scharnhorst, Rusya’ya giden bir konvoyu vurmak için denize açılır." }],
+      [.36, { en: "In the polar night, British cruisers and the Duke of York trap and sink her.",
+              tr: "Kutup gecesinde İngiliz kruvazörleri ve Duke of York onu kıstırıp batırır." }],
+      [.7, { en: "Of nearly 2,000 men aboard, 36 are rescued.",
+             tr: "Gemideki 2.000’e yakın kişiden 36’sı kurtarılır." }]
+    ] },
+  { s: "memorial", d: 10, look: "sepia",
+    p: { candles: 5, stone: true,
+         inscription: { en: "Bengal · 1943–1944", tr: "Bengal · 1943–1944" } },
+    cap: { en: "BENGAL · 1943", tr: "BENGAL · 1943" },
+    sub: [
+      [.04, { en: "In Bengal, war, the loss of Burma’s rice, hoarding and official failure bring famine.",
+              tr: "Bengal’de savaş, Birmanya pirincinin kesilmesi, istifçilik ve yönetim hataları kıtlık getirir." }],
+      [.55, { en: "In 1943–44, some 2–3 million people die of hunger and disease.",
+              tr: "1943–44’te 2–3 milyon kişi açlıktan ve hastalıktan ölür." }]
+    ] },
+  { s: "map", d: 10,
+    p: { region: "europe",
+         title: { en: "EUROPE AT THE END OF 1943", tr: "1943 SONUNDA AVRUPA" },
+         ink: "axis_1943_12",
+         labels: ["leningrad", "kyiv", "berlin", "rome", "ortona", "ankara"],
+         countries: ["turkiye"] },
+    sub: [
+      [.05, { en: "The Axis has lost North Africa, Sicily, southern Italy and much of Ukraine.",
+              tr: "Mihver; Kuzey Afrika, Sicilya, güney İtalya ve Ukrayna’nın çoğunu yitirmiştir." }],
+      [.5, { en: "On 24 December, Roosevelt names Eisenhower to command the invasion of France.",
+             tr: "24 Aralık’ta Roosevelt, Fransa çıkarmasının komutanı olarak Eisenhower’ı açıklar." }]
     ] }
 ] };
 

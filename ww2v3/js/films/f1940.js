@@ -131,7 +131,7 @@ F["1940-03"] = { shots: [
     p: { n: 6, forest: true, rifles: true, dir: -1 },
     sub: [
       [0.06, { en: "About 25,000 Finns have died. Soviet dead number at least 126,000.",
-               tr: "Yaklaşık 25.000 Fin ölmüştür. Sovyet kayıpları en az 126.000 ölüdür." }],
+               tr: "Yaklaşık 25.000 Fin ölmüştür. Sovyet ölüleri en az 126.000’dir." }],
       [0.50, { en: "Mannerheim tells his troops the peace has given away the battlefields where they bled.",
                tr: "Mannerheim, askerlerine barışın kan döktükleri savaş alanlarını verdiğini söyler." }]
     ] },
@@ -165,12 +165,12 @@ F["1940-04"] = { shots: [
          title: { en: "WESERÜBUNG · 9 APRIL 1940", tr: "WESERÜBUNG · 9 NİSAN 1940" },
          labels: ["oslo", "bergen", "trondheim", "narvik", "stockholm"],
          arrows: [
-           { from: [10.4, 56.3], to: "oslo", via: [[10.6, 58.8]], side: "axis" },
-           { from: [6.4, 56.6], to: "bergen", side: "axis" },
+           { from: [10.6, 57.4], to: "oslo", via: [[10.6, 58.8]], side: "axis" },
+           { from: [5.8, 57.7], to: "bergen", side: "axis" },
            { from: [5.2, 58.6], to: "trondheim", via: [[4.2, 62.0]], side: "axis" },
            { from: [4.6, 60.8], to: "narvik", via: [[8.6, 65.6], [13.2, 67.9]], side: "axis" }
          ],
-         countries: ["norway", "sweden", "denmark"] },
+         countries: ["norway", "sweden"] },
     sub: [
       [0.04, { en: "CHAMBERLAIN, ON HITLER, 4 APRIL: “…he missed the bus.”",
                tr: "CHAMBERLAIN, HİTLER İÇİN, 4 NİSAN: “…treni kaçırdı.”" }],
@@ -398,6 +398,277 @@ F["1940-07"] = { shots: [
                tr: "Hitler generallerine, İngiltere’nin son umudunun Rusya olduğunu söyler." }],
       [0.48, { en: "So Russia is to be destroyed — in a campaign in spring 1941.",
                tr: "Rusya bu yüzden 1941 baharında bir seferle yok edilecektir." }]
+    ] }
+] };
+
+/* ---------------------------------------------------------------- AUGUST 1940 */
+F["1940-08"] = { shots: [
+  { s: "title", d: 4, p: {
+      t: { en: "AUGUST 1940", tr: "AĞUSTOS 1940" },
+      subT: { en: "The Few", tr: "Bir Avuç İnsan" } } },
+  { s: "air", d: 11,
+    p: { skyMode: "day", bombers: 5, fighters: 4, kind: "bomber", contrails: true, tracers: true, flak: true },
+    cap: { en: "SOUTHERN ENGLAND · 13 AUGUST 1940", tr: "GÜNEY İNGİLTERE · 13 AĞUSTOS 1940" },
+    sub: [
+      [0.05, { en: "Eagle Day. The Luftwaffe turns on the RAF’s airfields and radar stations.",
+               tr: "Kartal Günü. Luftwaffe, RAF’ın hava alanlarına ve radar istasyonlarına yüklenir." }],
+      [0.47, { en: "For weeks the airfields of Kent and Sussex are bombed day after day.",
+               tr: "Haftalarca Kent ve Sussex’teki hava alanları gün be gün bombalanır." }]
+    ] },
+  { s: "radio", d: 11,
+    p: { family: true, dial: true },
+    cap: { en: "LONDON · 20 AUGUST 1940", tr: "LONDRA · 20 AĞUSTOS 1940" },
+    sub: [
+      [0.05, { en: "CHURCHILL, TO THE COMMONS: “Never in the field of human conflict…”",
+               tr: "CHURCHILL, AVAM KAMARASI’NDA: “İnsan çatışmalarının alanında hiçbir zaman…”" }],
+      [0.42, { en: "CHURCHILL: “…was so much owed by so many to so few.”",
+               tr: "CHURCHILL: “…bu kadar çok kişi bu kadar az kişiye bu kadar çok şey borçlu olmamıştı.”" }]
+    ] },
+  { s: "air", d: 11,
+    p: { skyMode: "dusk", fighters: 3, kind: "fighter", contrails: true, fall: true },
+    sub: [
+      [0.05, { en: "The Few are some 3,000 airmen — Britons, Poles, Czechs, Canadians, New Zealanders and more.",
+               tr: "Bu bir avuç insan, 3.000 kadar havacıdır — İngiliz, Polonyalı, Çek, Kanadalı, Yeni Zelandalı…" }],
+      [0.52, { en: "Polish No. 303 Squadron becomes one of the highest-scoring units of the battle.",
+               tr: "Polonyalı 303. Filo, muharebenin en başarılı birliklerinden biri olur." }]
+    ] },
+  { s: "map", d: 11,
+    p: { region: "west",
+         title: { en: "THE AIR WAR · AUGUST 1940", tr: "HAVA SAVAŞI · AĞUSTOS 1940" },
+         ink: "axis_1940_07",
+         labels: ["london", "berlin", "dover", "calais"],
+         arrows: [
+           { from: [2.0, 50.0], to: "london", side: "axis" },
+           { from: [0.8, 52.6], to: "berlin", via: [[6.5, 53.3]], side: "allied" }
+         ] },
+    sub: [
+      [0.05, { en: "On the night of 24 August stray German bombs fall on central London.",
+               tr: "24 Ağustos gecesi yolunu şaşıran Alman bombaları Londra’nın merkezine düşer." }],
+      [0.46, { en: "The next night the RAF bombs Berlin for the first time.",
+               tr: "Ertesi gece RAF Berlin’i ilk kez bombalar." }]
+    ] },
+  { s: "conf", d: 10,
+    p: { n: 4, room: "palace", mood: "tense", sign: true, flags: ["dark", "it", "hu", "ro"] },
+    cap: { en: "VIENNA · 30 AUGUST 1940", tr: "VİYANA · 30 AĞUSTOS 1940" },
+    sub: [
+      [0.06, { en: "Berlin and Rome force Romania to hand northern Transylvania to Hungary.",
+               tr: "Berlin ve Roma, Romanya’yı Kuzey Transilvanya’yı Macaristan’a vermeye zorlar." }],
+      [0.50, { en: "Meanwhile the USSR formally annexes Estonia, Latvia and Lithuania.",
+               tr: "Bu arada SSCB, Estonya, Letonya ve Litvanya’yı resmen ilhak eder." }]
+    ] }
+] };
+
+/* ---------------------------------------------------------------- SEPTEMBER 1940 */
+F["1940-09"] = { shots: [
+  { s: "title", d: 4, p: {
+      t: { en: "SEPTEMBER 1940", tr: "EYLÜL 1940" },
+      subT: { en: "The Blitz Begins", tr: "Blitz Başlıyor" } } },
+  { s: "city", d: 11, look: "fire",
+    p: { skyMode: "red", landmark: "stpauls", burn: 3, searchlights: 3, planes: 6, bombs: true },
+    cap: { en: "LONDON · 7 SEPTEMBER 1940", tr: "LONDRA · 7 EYLÜL 1940" },
+    sub: [
+      [0.05, { en: "Some 350 bombers hit London’s docks by day. The East End burns into the night.",
+               tr: "350 kadar uçak gündüz Londra limanını bombalar; Doğu Yakası gece boyu yanar." }],
+      [0.47, { en: "About 430 Londoners die. London will be bombed for 57 nights in a row.",
+               tr: "Yaklaşık 430 Londralı ölür. Londra art arda 57 gece bombalanacaktır." }]
+    ] },
+  { s: "shelter", d: 11,
+    p: { kind: "tube", n: 12, family: true },
+    sub: [
+      [0.06, { en: "Londoners take to the Underground. On 27 September some 177,000 sleep on its platforms.",
+               tr: "Londralılar metroya sığınır. 27 Eylül gecesi 177.000 kadar kişi perronlarda uyur." }],
+      [0.52, { en: "Most people shelter at home, in cellars or in garden shelters.",
+               tr: "Çoğu insan ise evinde, bodrumlarda ya da bahçe sığınaklarında kalır." }]
+    ] },
+  { s: "noir", d: 12,
+    p: { wallmap: true, figure: true, phone: true, lamp: true, smoke: true },
+    cap: { en: "UXBRIDGE, NO. 11 GROUP · 15 SEPTEMBER", tr: "UXBRIDGE, 11. GRUP · 15 EYLÜL" },
+    sub: [
+      [0.04, { en: "In his memoirs Churchill recalls a visit to Keith Park’s operations room.",
+               tr: "Churchill, anılarında Park’ın harekât odasındaki o anı anlatır." }],
+      [0.38, { en: "CHURCHILL: “What other reserves have we?”",
+               tr: "CHURCHILL: “Başka ne yedeğimiz var?”" }],
+      [0.63, { en: "PARK: “There are none.”",
+               tr: "PARK: “Hiç yok.”" }]
+    ] },
+  { s: "air", d: 10,
+    p: { skyMode: "day", bombers: 6, fighters: 5, kind: "fighter", contrails: true, tracers: true, fall: true },
+    sub: [
+      [0.05, { en: "By dusk the great daylight raids have been beaten off.",
+               tr: "Akşama dek büyük gündüz akınları püskürtülmüştür." }],
+      [0.47, { en: "On 17 September Hitler postpones Sea Lion indefinitely.",
+               tr: "17 Eylül’de Hitler, Deniz Aslanı’nı süresiz erteler." }]
+    ] },
+  { s: "conf", d: 11,
+    p: { n: 3, sign: true, flags: ["dark", "it", "jp"], mood: "formal", room: "palace" },
+    cap: { en: "BERLIN · 27 SEPTEMBER 1940", tr: "BERLİN · 27 EYLÜL 1940" },
+    sub: [
+      [0.05, { en: "Germany, Italy and Japan sign the Tripartite Pact in Berlin.",
+               tr: "Almanya, İtalya ve Japonya Berlin’de Üçlü Pakt’ı imzalar." }],
+      [0.40, { en: "Each will aid the others if attacked by a power not yet at war — a warning to America.",
+               tr: "Henüz savaşa girmemiş bir güç saldırırsa birbirlerine yardım edecekler — bu, Amerika’ya bir uyarıdır." }]
+    ] }
+] };
+
+/* ---------------------------------------------------------------- OCTOBER 1940 */
+F["1940-10"] = { shots: [
+  { s: "title", d: 4, p: {
+      t: { en: "OCTOBER 1940", tr: "EKİM 1940" },
+      subT: { en: "Then It Is War", tr: "Öyleyse Savaş" } } },
+  { s: "conf", d: 11,
+    p: { n: 4, room: "train", mood: "tense", flags: ["dark", "gen"] },
+    cap: { en: "HENDAYE · 23 OCTOBER 1940", tr: "HENDAYE · 23 EKİM 1940" },
+    sub: [
+      [0.05, { en: "At the Spanish border Hitler meets Franco, who wants too much for joining the war.",
+               tr: "İspanya sınırında Hitler, savaşa girmek için çok şey isteyen Franco ile buluşur." }],
+      [0.47, { en: "Hitler later says he would rather have three or four teeth pulled than meet him again.",
+               tr: "Hitler sonradan, onunla yeniden görüşmektense üç dört dişini çektirmeyi yeğleyeceğini söyler." }]
+    ] },
+  { s: "radio", d: 11,
+    p: { mic: true, family: true, dial: true },
+    cap: { en: "VICHY · 30 OCTOBER 1940", tr: "VİCHY · 30 EKİM 1940" },
+    sub: [
+      [0.05, { en: "On 24 October Pétain shakes Hitler’s hand at Montoire.",
+               tr: "24 Ekim’de Pétain, Montoire’da Hitler’in elini sıkar." }],
+      [0.40, { en: "PÉTAIN, BY RADIO, 30 OCTOBER: “…today I enter upon the path of collaboration.”",
+               tr: "PÉTAIN, RADYODA, 30 EKİM: “…bugün işbirliği yoluna giriyorum.”" }]
+    ] },
+  { s: "noir", d: 11,
+    p: { lamp: true, figure: true, desk: true, papers: true },
+    cap: { en: "ATHENS · 28 OCTOBER 1940 · 3 A.M.", tr: "ATİNA · 28 EKİM 1940 · 03.00" },
+    sub: [
+      [0.05, { en: "The Italian envoy wakes Metaxas with an ultimatum. Italy demands strategic points.",
+               tr: "İtalyan elçisi Metaksas’ı bir ültimatomla uyandırır; İtalya stratejik noktalar ister." }],
+      [0.47, { en: "METAXAS, AS REPORTED: “Alors, c’est la guerre.” (“Then it is war.”)",
+               tr: "METAKSAS, AKTARILDIĞINA GÖRE: “Alors, c’est la guerre.” (“Öyleyse savaş.”)" }]
+    ] },
+  { s: "map", d: 10,
+    p: { region: "med",
+         title: { en: "ITALY INVADES GREECE · 28 OCTOBER 1940", tr: "İTALYA YUNANİSTAN’A SALDIRIYOR · 28 EKİM 1940" },
+         labels: ["athens", "tirana", "salonika", "rome", "crete"],
+         arrows: [
+           { from: [20.1, 40.6], to: [20.85, 39.7], side: "axis" },
+           { from: [20.7, 40.45], to: [21.2, 40.0], side: "axis" }
+         ],
+         countries: ["greece", "albania", "italy", "turkiye"] },
+    sub: [
+      [0.05, { en: "From Albania, which Italy seized in 1939, Mussolini invades Greece.",
+               tr: "Mussolini, 1939’da ele geçirdiği Arnavutluk’tan Yunanistan’a saldırır." }],
+      [0.47, { en: "Hitler is told only at the last moment.",
+               tr: "Hitler’e ancak son anda haber verilir." }]
+    ] },
+  { s: "mountain", d: 11,
+    p: { n: 8, mules: true, guns: true },
+    cap: { en: "EPIRUS AND THE PINDUS", tr: "EPİR VE PİNDOS DAĞLARI" },
+    sub: [
+      [0.05, { en: "Italian divisions attack at dawn, into mountains and autumn rain.",
+               tr: "İtalyan tümenleri şafakta dağlara, güz yağmurunun içine doğru saldırır." }],
+      [0.47, { en: "The Greeks hold in the Pindus and on the Kalamas, and prepare to strike back.",
+               tr: "Yunanlar Pindos’ta ve Kalamas’ta direnir, karşı saldırıya hazırlanır." }]
+    ] }
+] };
+
+/* ---------------------------------------------------------------- NOVEMBER 1940 */
+F["1940-11"] = { shots: [
+  { s: "title", d: 4, p: {
+      t: { en: "NOVEMBER 1940", tr: "KASIM 1940" },
+      subT: { en: "Father Forgive", tr: "Baba, Bağışla" } } },
+  { s: "air", d: 11,
+    p: { skyMode: "night", kind: "biplane", bombers: 6, flak: true, tracers: true },
+    cap: { en: "TARANTO · 11 NOVEMBER 1940", tr: "TARANTO · 11 KASIM 1940" },
+    sub: [
+      [0.05, { en: "Twenty-one Swordfish biplanes from HMS Illustrious attack the Italian fleet at night.",
+               tr: "HMS Illustrious’tan kalkan 21 Swordfish çift kanatlısı İtalyan filosuna gece saldırır." }],
+      [0.47, { en: "Three battleships are hit in harbour. Navies everywhere take note — Japan’s too.",
+               tr: "Limanda üç zırhlı vurulur. Japonya dâhil bütün donanmalar bundan ders çıkarır." }]
+    ] },
+  { s: "conf", d: 11,
+    p: { n: 4, room: "office", mood: "tense", flags: ["dark", "su"] },
+    cap: { en: "BERLIN · 12–13 NOVEMBER 1940", tr: "BERLİN · 12–13 KASIM 1940" },
+    sub: [
+      [0.05, { en: "In Berlin Hitler offers Molotov a share of the British Empire.",
+               tr: "Berlin’de Hitler, Molotov’a İngiliz İmparatorluğu’ndan pay önerir." }],
+      [0.44, { en: "Molotov wants Finland, Bulgaria and bases on the Turkish Straits instead.",
+               tr: "Molotov bunun yerine Finlandiya, Bulgaristan ve Boğazlarda üs ister." }]
+    ] },
+  { s: "city", d: 11, look: "fire",
+    p: { skyMode: "red", burn: 3, planes: 5, bombs: true, searchlights: 2, moon: true },
+    cap: { en: "COVENTRY · 14 NOVEMBER 1940", tr: "COVENTRY · 14 KASIM 1940" },
+    sub: [
+      [0.05, { en: "Under a bright moon some 500 bombers pound Coventry for eleven hours.",
+               tr: "Parlak ay ışığında 500 kadar bombardıman uçağı Coventry’yi on bir saat döver." }],
+      [0.47, { en: "568 people die. The medieval cathedral burns to a shell.",
+               tr: "568 kişi ölür. Orta Çağ’dan kalma katedral yanıp yıkılır." }]
+    ] },
+  { s: "ruins", d: 10, look: "sepia",
+    p: { skyMode: "dawn", smoke: true, n: 2 },
+    sub: [
+      [0.06, { en: "In the ruins Provost Richard Howard later has two words carved on the wall.",
+               tr: "Katedral başrahibi Richard Howard sonradan yıkık duvara iki kelime kazıtır." }],
+      [0.55, { en: "THE CHANCEL WALL: “Father Forgive”",
+               tr: "SUNAK DUVARI: “Baba, Bağışla”" }]
+    ] },
+  { s: "memorial", d: 11,
+    p: { candles: 7, fence: true, star: true, stone: true,
+         inscription: { en: "WARSAW · 16 NOVEMBER 1940", tr: "VARŞOVA · 16 KASIM 1940" } },
+    sub: [
+      [0.06, { en: "The Warsaw ghetto is sealed. Some 400,000 Jews are walled in.",
+               tr: "Varşova gettosu mühürlenir. 400.000 kadar Yahudi duvarların ardına hapsedilir." }],
+      [0.50, { en: "Nearly a third of the city’s people, crowded into less than 3% of its area.",
+               tr: "Kentin nüfusunun üçte birine yakını, alanının %3’ünden azına sıkıştırılmıştır." }]
+    ] }
+] };
+
+/* ---------------------------------------------------------------- DECEMBER 1940 */
+F["1940-12"] = { shots: [
+  { s: "title", d: 4, p: {
+      t: { en: "DECEMBER 1940", tr: "ARALIK 1940" },
+      subT: { en: "The Arsenal of Democracy", tr: "Demokrasinin Cephaneliği" } } },
+  { s: "desert", d: 11,
+    p: { tanks: 4, trucks: 3, dust: true, guns: true },
+    cap: { en: "SIDI BARRANI, EGYPT · 9 DECEMBER 1940", tr: "SİDİ BARRANİ, MISIR · 9 ARALIK 1940" },
+    sub: [
+      [0.05, { en: "Operation Compass. O’Connor’s small force attacks the Italian army in Egypt.",
+               tr: "Compass Harekâtı. O’Connor’ın küçük kuvveti Mısır’daki İtalyan ordusuna saldırır." }],
+      [0.47, { en: "Sidi Barrani falls within days; some 38,000 Italians surrender.",
+               tr: "Sidi Barrani birkaç günde düşer; 38.000 kadar İtalyan teslim olur." }]
+    ] },
+  { s: "memorial", d: 11,
+    p: { candles: 5, star: true, stone: true,
+         inscription: { en: "SALVADOR · SILIVRI · 12 DECEMBER 1940", tr: "SALVADOR · SİLİVRİ · 12 ARALIK 1940" } },
+    cap: { en: "SEA OF MARMARA · 12 DECEMBER 1940", tr: "MARMARA DENİZİ · 12 ARALIK 1940" },
+    sub: [
+      [0.06, { en: "The Salvador, an overcrowded boat of Jewish refugees from Bulgaria, founders in a storm.",
+               tr: "Bulgaristan’dan kaçan Yahudi göçmenlerle dolu Salvador, fırtınada batar." }],
+      [0.52, { en: "Off Silivri more than 200 drown, many of them children.",
+               tr: "Silivri açıklarında, aralarında çok sayıda çocuk, 200’ü aşkın kişi boğulur." }]
+    ] },
+  { s: "noir", d: 11,
+    p: { desk: true, lamp: true, typewriter: true, papers: true, wallmap: true },
+    cap: { en: "BERLIN · 18 DECEMBER 1940", tr: "BERLİN · 18 ARALIK 1940" },
+    sub: [
+      [0.05, { en: "DIRECTIVE NO. 21: “The German Armed Forces must be prepared… to crush Soviet Russia in a rapid campaign…”",
+               tr: "21 NUMARALI DİREKTİF: “Alman Silahlı Kuvvetleri… Sovyet Rusya’yı hızlı bir seferle ezmeye hazır olmalıdır…”" }],
+      [0.60, { en: "Its code name is Barbarossa. The target date is May 1941.",
+               tr: "Kod adı Barbarossa’dır. Hedef tarih Mayıs 1941’dir." }]
+    ] },
+  { s: "city", d: 11, look: "fire",
+    p: { skyMode: "red", landmark: "stpauls", burn: 3, planes: 3, bombs: true, searchlights: 2 },
+    cap: { en: "THE CITY OF LONDON · 29 DECEMBER 1940", tr: "LONDRA CITY · 29 ARALIK 1940" },
+    sub: [
+      [0.05, { en: "Firebombs set the City of London ablaze — the Second Great Fire of London.",
+               tr: "Yangın bombaları Londra City’sini tutuşturur — ikinci Büyük Londra Yangını." }],
+      [0.47, { en: "St Paul’s stands amid the flames, saved by its fire-watchers.",
+               tr: "St Paul Katedrali, yangın nöbetçilerinin çabasıyla alevlerin ortasında ayakta kalır." }]
+    ] },
+  { s: "radio", d: 11,
+    p: { family: true, dial: true },
+    cap: { en: "WASHINGTON · 29 DECEMBER 1940", tr: "WASHINGTON · 29 ARALIK 1940" },
+    sub: [
+      [0.05, { en: "The same night, Roosevelt speaks to Americans by radio.",
+               tr: "Aynı gece Roosevelt, radyodan Amerikalılara seslenir." }],
+      [0.40, { en: "ROOSEVELT: “We must be the great arsenal of democracy.”",
+               tr: "ROOSEVELT: “Demokrasinin büyük cephaneliği olmalıyız.”" }]
     ] }
 ] };
 

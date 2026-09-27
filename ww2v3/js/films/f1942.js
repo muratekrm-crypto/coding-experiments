@@ -78,7 +78,7 @@ F["1942-02"] = { shots: [
   { s: "title", d: 3.6, p: { t: { en: "FEBRUARY 1942", tr: "ŞUBAT 1942" },
                              subT: { en: "No Safe Harbour", tr: "Güvenli Liman Yok" } } },
   { s: "air", d: 9.5,
-    p: { skyMode: "day", kind: "biplane", bombers: 6, fighters: 4, tracers: true, flak: true },
+    p: { skyMode: "day", kind: "biplane", bombers: 6, fighters: 0, tracers: true, flak: true },
     cap: { en: "STRAIT OF DOVER · 12 FEBRUARY 1942", tr: "DOVER BOĞAZI · 12 ŞUBAT 1942" },
     sub: [
       [.06, { en: "Three German warships run from Brest up the Channel, past Dover at midday.",
@@ -94,12 +94,12 @@ F["1942-02"] = { shots: [
          arrows: [{ from: [125.6, 7.1], to: "java", via: [[118.0, -1.0]], side: "axis" }] },
     sub: [
       [.06, { en: "In eight weeks, Japan has overrun Malaya. Next is Singapore, Britain’s naval fortress.",
-              tr: "Japonya sekiz haftada Malaya’yı geçmiştir. Sırada İngiltere’nin deniz kalesi Singapur var." }],
+              tr: "Japonya sekiz haftada Malaya’yı ele geçirmiştir. Sırada İngiliz deniz kalesi Singapur var." }],
       [.52, { en: "On 19 February, Japanese carrier planes bomb Darwin, in northern Australia.",
               tr: "19 Şubat’ta Japon uçak gemilerinden kalkan uçaklar kuzey Avustralya’da Darwin’i bombalar." }]
     ] },
   { s: "city", d: 11,
-    p: { skyMode: "red", burn: 3, rubble: true, planes: 2 },
+    p: { skyMode: "red", burn: 3, rubble: true },
     cap: { en: "SINGAPORE · 15 FEBRUARY 1942", tr: "SİNGAPUR · 15 ŞUBAT 1942" },
     sub: [
       [.05, { en: "Percival surrenders to Yamashita’s smaller army. About 80,000 soldiers become prisoners.",
@@ -174,7 +174,7 @@ F["1942-03"] = { shots: [
              tr: "Saatler sonra gemi patlar ve havuzu çökertir. Baskına katılan 612 kişiden 169’u ölür." }]
     ] },
   { s: "air", d: 9, look: "fire",
-    p: { skyMode: "night", kind: "bomber", bombers: 7, flak: true, cityBelow: true },
+    p: { skyMode: "night", kind: "lancaster", bombers: 7, flak: true, cityBelow: true },
     cap: { en: "LÜBECK · 28–29 MARCH 1942", tr: "LÜBECK · 28–29 MART 1942" },
     sub: [
       [.06, { en: "The RAF burns the medieval heart of Lübeck. Some 320 people die.",
@@ -217,7 +217,7 @@ F["1942-04"] = { shots: [
              tr: "İlk olarak Yarbay Doolittle, çok daha küçük uçaklar için yapılmış güverteden havalanır." }]
     ] },
   { s: "air", d: 8,
-    p: { skyMode: "day", kind: "bomber", bombers: 4, flak: true, cityBelow: true },
+    p: { skyMode: "day", kind: "b17", bombers: 4, fighters: 0, flak: true, cityBelow: true },
     cap: { en: "TOKYO · 18 APRIL 1942", tr: "TOKYO · 18 NİSAN 1942" },
     sub: [
       [.06, { en: "At low level, the bombers hit Tokyo, Yokohama, Nagoya, Kobe and Osaka.",
@@ -258,7 +258,7 @@ F["1942-05"] = { shots: [
     ] },
   { s: "map", d: 10,
     p: { region: "east",
-         title: { en: "KERCH AND KHARKIV · MAY 1942", tr: "KERÇ VE HARKOV · MAYIS 1942" },
+         title: { en: "KERCH, 8–19 MAY · KHARKIV, 12–28 MAY 1942", tr: "KERÇ, 8–19 MAYIS · HARKOV, 12–28 MAYIS 1942" },
          labels: ["kharkiv", "kerch", "sevastopol", "crimea", { at: [37.0, 48.9], t: { en: "Barvenkovo", tr: "Barvenkovo" } }],
          rivers: ["donets"],
          arrows: [{ from: [37.4, 49.1], to: "kharkiv", side: "allied" },
@@ -266,8 +266,8 @@ F["1942-05"] = { shots: [
                   { from: [35.3, 45.1], to: "kerch", side: "axis" }],
          stains: [{ at: "kerch", km: 30 }, { at: [36.9, 49.0], km: 40 }] },
     sub: [
-      [.04, { en: "From 8 May, Manstein smashes the Kerch front; the Red Army loses 160,000–170,000 men.",
-              tr: "8 Mayıs’tan itibaren Manstein Kerç cephesini ezer; Kızıl Ordu 160.000–170.000 asker yitirir." }],
+      [.04, { en: "From 8 May, Manstein smashes the Kerch front; the Red Army loses 160,000–175,000 men.",
+              tr: "8 Mayıs’tan itibaren Manstein Kerç cephesini ezer; Kızıl Ordu 160.000–175.000 asker yitirir." }],
       [.52, { en: "At Kharkiv, Timoshenko attacks on 12 May, straight into a German trap.",
               tr: "Harkov’da Timoşenko 12 Mayıs’ta taarruza geçer ve doğruca bir Alman tuzağına girer." }]
     ] },
@@ -280,17 +280,17 @@ F["1942-05"] = { shots: [
       [.55, { en: "Germany reports 240,000 prisoners. The road to the Volga is opening.",
               tr: "Almanya 240.000 esir aldığını bildirir. Volga’ya giden yol açılmaktadır." }]
     ] },
-  { s: "noir", d: 10,
+  { s: "noir", d: 11,
     p: { desk: true, lamp: true, papers: true, figure: true, blinds: true, smoke: true },
     cap: { en: "PRAGUE · 27 MAY 1942", tr: "PRAG · 27 MAYIS 1942" },
     sub: [
-      [.05, { en: "Two Czechoslovak parachutists from Britain ambush Reinhard Heydrich in his open car.",
+      [.04, { en: "Two Czechoslovak parachutists from Britain ambush Reinhard Heydrich in his open car.",
               tr: "İngiltere’den gelen iki Çekoslovak paraşütçü, Heydrich’in üstü açık arabasına pusu kurar." }],
-      [.5, { en: "He dies on 4 June. In revenge, the Germans raze Lidice and murder its people.",
-             tr: "Heydrich 4 Haziran’da ölür. Almanlar öç almak için Lidice köyünü yerle bir eder, halkını katleder." }]
+      [.46, { en: "He dies on 4 June. In revenge, the Germans raze Lidice; its men are shot, its women and children deported.",
+              tr: "4 Haziran’da ölür. Almanlar Lidice’yi yerle bir eder; erkekleri kurşuna dizer, kadın ve çocukları sürer." }]
     ] },
   { s: "air", d: 9, look: "fire",
-    p: { skyMode: "night", kind: "bomber", bombers: 9, flak: true, cityBelow: true },
+    p: { skyMode: "night", kind: "lancaster", bombers: 9, flak: true, cityBelow: true },
     cap: { en: "COLOGNE · 30–31 MAY 1942", tr: "KÖLN · 30–31 MAYIS 1942" },
     sub: [
       [.06, { en: "Harris sends more than 1,000 bombers against one city for the first time.",
@@ -329,10 +329,10 @@ F["1942-06"] = { shots: [
     p: { desk: true, lamp: true, papers: true, figure: true },
     cap: { en: "AMSTERDAM · 12 JUNE 1942", tr: "AMSTERDAM · 12 HAZİRAN 1942" },
     sub: [
-      [.05, { en: "Anne Frank turns thirteen. Her present is a diary.",
-              tr: "Anne Frank on üç yaşına basar; hediyesi bir günlüktür." }],
+      [.05, { en: "Anne Frank turns thirteen. Among her presents is a diary.",
+              tr: "Anne Frank on üç yaşına basar; hediyelerinden biri bir günlüktür." }],
       // Anne Frank, diary, 12 June 1942 (SPEC Appendix A).
-      [.34, { en: "ANNE FRANK, in her diary: “I hope I will be able to confide everything to you, as I have never been able to confide in anyone…”",
+      [.36, { en: "ANNE FRANK, in her diary: “I hope I will be able to confide everything to you, as I have never been able to confide in anyone…”",
               tr: "ANNE FRANK, günlüğüne: “Umarım her şeyi sana açabileceğim; çünkü şimdiye dek hiç kimseye açılamadım…”" }]
     ] },
   { s: "desert", d: 12,
@@ -400,8 +400,8 @@ F["1942-07"] = { shots: [
          labels: ["voronezh", "rostov", "stalingrad", "kharkiv"],
          rivers: ["don", "volga"] },
     sub: [
-      [.04, { en: "Rostov falls on 23 July. The Germans reach the great bend of the Don.",
-              tr: "Rostov 23 Temmuz’da düşer. Almanlar Don’un büyük dirseğine ulaşır." }],
+      [.04, { en: "Rostov falls on 23–24 July. The Germans reach the great bend of the Don.",
+              tr: "Rostov 23–24 Temmuz’da düşer. Almanlar Don’un büyük dirseğine ulaşır." }],
       [.38, { en: "As the Red Army retreats, Stalin issues Order No. 227 on 28 July.",
               tr: "Kızıl Ordu geri çekilirken Stalin 28 Temmuz’da 227 sayılı emri yayımlar." }],
       // Order No. 227, 28 July 1942 (SPEC Appendix A).
@@ -409,7 +409,7 @@ F["1942-07"] = { shots: [
              tr: "STALİN’İN 227 SAYILI EMRİ: “Bir adım bile geri yok!”" }]
     ] },
   { s: "train", d: 8.5,
-    p: { grim: true, kind: "freight", dir: 1 },
+    p: { grim: true, kind: "freight", dir: 1, snow: false },
     cap: { en: "WARSAW · 22 JULY 1942", tr: "VARŞOVA · 22 TEMMUZ 1942" },
     sub: [
       [.06, { en: "The Germans begin deporting the Jews of the Warsaw ghetto.",
@@ -589,7 +589,7 @@ F["1942-10"] = { shots: [
       [.05, { en: "Carrier fleets clash again. The Hornet, which launched Doolittle’s raid, is sunk.",
               tr: "Uçak gemisi filoları yine çatışır. Doolittle akınını başlatan Hornet batar." }],
       [.5, { en: "Japan wins the day but loses many of its best remaining aircrews.",
-             tr: "Günü Japonya kazanır, ama elindeki en iyi pilotların çoğunu yitirir." }]
+             tr: "Günü Japonya kazanır, ama elindeki en iyi pilotlarından birçoğunu yitirir." }]
     ] }
 ] };
 

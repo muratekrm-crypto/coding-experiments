@@ -253,7 +253,7 @@ F["1939-12"] = { shots: [
       [0.40, { en: "Nearly 33,000 die in the rubble, the snow and the freezing night.",
                tr: "Enkazda, karda ve dondurucu gecede 33.000’e yakın kişi ölür." }],
       [0.72, { en: "The North Anatolian Fault has torn open along some 360 km.",
-               tr: "Kuzey Anadolu Fayı yaklaşık 360 km boyunca yırtılmıştır." }]
+               tr: "Kuzey Anadolu Fayı yaklaşık 360 km boyunca kırılmıştır." }]
     ] }
 ] };
 

@@ -713,7 +713,7 @@
       '<p class="stamp" id="' + id + '-d"><span class="stamp-in">' + esc(MONTHS_UP[lang][mo.m - 1] + ' ' + mo.y) + '</span></p>' +
       '<header class="month-head" id="' + id + '-head" data-anchor>' +
         '<h3 class="month-title" id="' + id + '-h">' + title + '</h3>' +
-        (T(mo.intro) ? '<p class="month-intro">' + rich(mo.intro) + '</p>' : '') +
+        paras(mo.intro, 'month-intro') +
       '</header>';
     if (T(mo.why)) {
       h += '<aside class="why" id="' + id + '-why" data-anchor aria-labelledby="' + id + '-wh">' +
@@ -1014,7 +1014,7 @@
     de.style.scrollBehavior = prev;
   }
 
-  /* [data-anchor] elements whose nearest [data-anchor] ancestor is `parent`. */
+  /* [data-anchor] elements whose nearest [data-anchor] ancestor is the given parent. */
   function anchorKids(parent) {
     var all = parent.querySelectorAll('[data-anchor]'), out = [];
     for (var i = 0; i < all.length; i++) {
@@ -1045,15 +1045,22 @@
       if (below) { pick = below; }
       break;
     }
-    return { id: pick ? pick.id : null, top: pick ? pick.getBoundingClientRect().top : 0, y: y };
+    if (!pick) { return { id: null, y: y }; }
+    var pr = pick.getBoundingClientRect();
+    /* frac: how far through the element the reading line falls; the same point of
+       the re-rendered (longer or shorter) text goes back onto the line */
+    return { id: pick.id, top: pr.top, line: line, y: y,
+      frac: pr.top <= line && pr.bottom > line && pr.height > 0 ? (line - pr.top) / pr.height : null };
   }
 
   function restoreAnchor(a) {
     if (!a) { return; }
     var el = a.id ? document.getElementById(a.id) : null;
     if (el && el.getClientRects().length) {
-      var dy = el.getBoundingClientRect().top - a.top;
-      if (Math.abs(dy) >= 1) { scrollInstant((window.pageYOffset || 0) + dy); }
+      var r = el.getBoundingClientRect(), line = navBottom() + 8;
+      var want = a.frac !== null && a.frac !== undefined ? line - a.frac * r.height : line + (a.top - a.line);
+      var dy = r.top - want;
+      if (Math.abs(dy) >= 0.5) { scrollInstant((window.pageYOffset || 0) + dy); }
     } else if (a.y) {
       scrollInstant(a.y);
     }
@@ -1294,7 +1301,8 @@
       }
     } catch (e) { errors.push(e); ok = false; }
     var note = btn.parentNode && btn.parentNode.querySelector('.film-note');
-    if (note) { note.textContent = ok ? note.getAttribute('data-note') || '' : u('noFilm'); }
+    var text = ok ? note && note.getAttribute('data-note') || '' : u('noFilm');
+    if (note && note.textContent !== text) { note.textContent = text; }
   }
 
   function returnFocus() {
@@ -1430,7 +1438,8 @@
     lang: function () { return lang; },
     setLang: function (l) { try { return setLang(l); } catch (e) { errors.push(e); return lang; } },
     render: function () { try { render(); } catch (e) { errors.push(e); } },
-    _errors: errors
+    _errors: errors,
+    _anchor: function () { try { return captureAnchor(); } catch (e) { return null; } }
   };
 
   function boot() {
