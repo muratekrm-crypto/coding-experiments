@@ -1,22 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Second World War — A Month-by-Month Chronicle</title>
-<meta name="description" content="A bilingual (English/Turkish) month-by-month chronicle of the Second World War, 1939–1945, grounded in the work of leading historians.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ece5d4'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='18' font-weight='bold' text-anchor='middle' fill='%231d1a14'%3EII%3C/text%3E%3Crect x='4' y='27' width='24' height='2' fill='%238e1b1b'/%3E%3C/svg%3E">
+<title>The Second World War, Month by Month · İkinci Dünya Savaşı, Ay Ay</title>
+<meta name="description" content="A bilingual chronicle of the Second World War, month by month, 1939–1945, with a silent film for every month. · İkinci Dünya Savaşı’nın ay ay, iki dilli kronolojisi (1939–1945); her ay için sessiz bir film.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ebe4d1">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="app">
   <noscript>
-    <p style="max-width:40rem;margin:4rem auto;font-family:Georgia,serif;text-align:center;">
-      This chronicle needs JavaScript to render its timeline. Please enable JavaScript.<br>
-      Bu kroniğin zaman çizelgesi için JavaScript gereklidir. Lütfen JavaScript'i etkinleştirin.
-    </p>
+    <p lang="en">This chronicle assembles its pages with JavaScript. Please enable it to read on.</p>
+    <p lang="tr">Bu kronolojinin sayfaları JavaScript ile oluşturulur. Okumak için lütfen JavaScript’i etkinleştirin.</p>
   </noscript>
 </div>
+
+<!-- Data: prelude, the seven volumes, voices, margin notes, aftermath/stats/sources -->
 <script src="js/data/prelude.js"></script>
 <script src="js/data/y1939.js"></script>
 <script src="js/data/y1940.js"></script>
@@ -28,6 +30,8 @@
 <script src="js/data/voices.js"></script>
 <script src="js/data/notes.js"></script>
 <script src="js/data/extra.js"></script>
+
+<!-- The animation engine, then one film per month -->
 <script src="js/cinema.js"></script>
 <script src="js/films/f1939.js"></script>
 <script src="js/films/f1940.js"></script>
@@ -36,6 +40,8 @@
 <script src="js/films/f1943.js"></script>
 <script src="js/films/f1944.js"></script>
 <script src="js/films/f1945.js"></script>
+
+<!-- The renderer -->
 <script src="js/app.js"></script>
 </body>
 </html>
