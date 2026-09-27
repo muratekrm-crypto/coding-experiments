@@ -184,7 +184,7 @@ void envKarlC( vec3 cam, vec3 dir, float dist, float n, inout vec3 T, inout vec3
 	float cs4 = cs2 * cs2;
 	vec3 lobe = uEnvKarlSun.rgb * ( 0.06 * cs4 * cs4 + pow( cosS, uEnvKarlSun.w ) );
 	// light comes from the top of the deck: looking up inside the fog is brighter than looking down
-	float upLight = 0.84 + 0.28 * clamp( dir.y * 0.5 + 0.5, 0.0, 1.0 );
+	float upLight = 0.8 + 0.4 * clamp( dir.y * 0.5 + 0.5, 0.0, 1.0 );
 	float pen = 0.5 * min( seg, 1.0 / sigma );
 	// sun direction across the fog top, for billow relief lighting
 	vec2 sh = uEnvSunDir.xz;
@@ -208,7 +208,7 @@ void envKarlC( vec3 cam, vec3 dir, float dist, float n, inout vec3 T, inout vec3
 		float yNear = dir.y < 0.0 ? min( ya, k.x ) : ya;
 		float yEff = yNear + dir.y * pen;
 		float depth = max( k.x - yEff, 0.0 );
-		float nearTop = exp( -depth * ( 1.0 / 60.0 ) );
+		float nearTop = exp( -depth * ( 1.0 / 90.0 ) );
 		// billow relief: slopes facing the sun are brighter, lee sides darker (strong at low sun)
 		float relief = 1.0;
 		if ( nearTop > 0.2 && reliefGain > 0.0 && n > 3.5 ) {
@@ -222,12 +222,15 @@ void envKarlC( vec3 cam, vec3 dir, float dist, float n, inout vec3 T, inout vec3
 		vec3 c = mix( uEnvKarlDim.rgb * upLight, uEnvKarlLit.rgb * relief, nearTop ) + lobe * mix( 0.25, 1.0, nearTop ) * relief;
 		// city light scattered up through the deck (strongest low down, a warm hint on the tops)
 		c += uEnvGlow.rgb * k.y * ( 0.3 + 0.7 * exp( -max( yEff, 0.0 ) * ( 1.0 / 170.0 ) ) );
-		// centroid weight: share of the light this segment removes, as seen from the camera
+		// centroid weight: share of the light this segment removes, as seen from the camera, placed
+		// at the mean extinction distance inside the segment (≈ one mean free path in thick fog)
 		float w = T.g * ( 1.0 - ext );
+		float kx = sigma * frac;
+		float tIn = tau > 1e-3 ? 1.0 / kx - seg * ext / max( 1.0 - ext, 1e-6 ) : 0.5 * seg;
 		L += T * c * ( 1.0 - ext );
 		T *= ext;
 		tauSum += w;
-		tauT += w * ( ta + 0.5 * seg );
+		tauT += w * ( ta + clamp( tIn, 0.0, seg ) );
 	}
 	if ( tauSum > 0.0 ) tC = tauT / tauSum;
 }
