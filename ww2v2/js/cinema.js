@@ -532,6 +532,20 @@
     }
   }
   function flash(g, x, y, r, a) { glow(g, '#ffd27a', x, y, r * 3, a * 0.6); glow(g, '#fff6dc', x, y, r, a); }
+  // shell/bomb splash: layered spray plumes that rise and collapse
+  function splash(g, x, y, h, age, col) {
+    if (age <= 0 || age >= 1) return;
+    var k, s = sin(age * PI), hh = h * (age < 0.5 ? eio(age * 2) : 1 - (age - 0.5) * 0.8), w = h * 0.14, a = (1 - sstep(0.55, 1, age)) * 0.75, c = col || '#e9ebe6';
+    for (k = 0; k < 4; k++) {
+      var ox = (k - 1.5) * w * 0.7, ph = hh * (0.6 + 0.4 * hash(k, 3)), gr = g.createLinearGradient(0, y - ph, 0, y);
+      gr.addColorStop(0, rgba(c, 0)); gr.addColorStop(0.25, rgba(c, a * 0.8)); gr.addColorStop(1, rgba(c, a));
+      g.fillStyle = gr; g.beginPath(); g.moveTo(x + ox - w * 0.6, y); g.quadraticCurveTo(x + ox - w * 0.3, y - ph * 0.7, x + ox + (k - 1.5) * 3, y - ph);
+      g.quadraticCurveTo(x + ox + w * 0.3, y - ph * 0.7, x + ox + w * 0.6, y); g.fill();
+    }
+    g.fillStyle = rgba(c, a * 0.8);
+    for (k = 0; k < 10; k++) g.fillRect(x + (hash(k, 7) - 0.5) * w * 4 * s, y - hh * (0.5 + hash(k, 8) * 0.6), 1.6, 1.6);
+    g.fillStyle = rgba(c, a * 0.5); g.beginPath(); g.ellipse(x, y, w * 2.2 * (0.6 + age), 2 + w * 0.15, 0, 0, TAU); g.fill();
+  }
 
   /* ============================================================ flags ===== */
   // Allied & Soviet flags may be drawn; Axis/Reich banners are abstract dark
@@ -657,32 +671,39 @@
     g.save(); g.rotate(o.lean || 0); g.translate(0, -bob);
     g.lineCap = 'round'; g.lineJoin = 'round';
     if (o.crouch) {                                    // kneeling firer
-      g.lineWidth = 7; g.beginPath(); g.moveTo(0, -30); g.lineTo(12, -30); g.lineTo(12, 0); g.stroke();
-      g.beginPath(); g.moveTo(-2, -30); g.lineTo(-6, 0); g.lineTo(-20, -1); g.stroke();
+      g.lineWidth = 8.4; line(g, 0, -30, 12, -30); g.lineWidth = 6.4; line(g, 12, -30, 12, -3);
+      g.lineWidth = 8.4; line(g, -2, -30, -6, -2); g.lineWidth = 6; line(g, -6, -2, -20, -1);
+      g.beginPath(); g.ellipse(14.5, -2, 5.2, 2.6, 0, 0, TAU); g.fill();
       g.translate(0, 16);
     } else {
-      g.lineWidth = k === 'woman' ? 4.6 : 7;
-      for (i = 0; i < 2; i++) {
+      for (i = 0; i < 2; i++) {                        // tapered thigh + shin, boots & puttees
         s1 = i ? -1 : 1; fx = sw * 13 * s1; lift = mx(0, cw * s1) * 5;
-        kx = fx * 0.5 + 2.5 + lift * 0.7; ky = (hip - lift + bob) * 0.5;
-        g.beginPath(); g.moveTo(i ? -1.5 : 1.5, hip); g.lineTo(kx, ky); g.lineTo(fx, -lift + bob); g.stroke();
-        g.beginPath(); g.ellipse(fx + 2.4, -lift + bob - 1.8, 4.6, 2.4, 0, 0, TAU); g.fill();
+        kx = fx * 0.5 + 2.5 + lift * 0.8; ky = (hip - lift + bob) * 0.5 - 1;
+        var fy = -lift + bob;
+        g.lineWidth = k === 'woman' ? 4.8 : 8.6; line(g, i ? -1.8 : 1.8, hip, kx, ky);
+        g.lineWidth = k === 'woman' ? 4 : 6.4; line(g, kx, ky, fx, fy - 3);
+        if (mil) g.fillRect(fx - 3.3, fy - 10, 6.6, 8);
+        g.beginPath(); g.ellipse(fx + 2.6, fy - 2, 5.2, 2.6, 0, 0, TAU); g.fill();
       }
     }
     g.beginPath();                                     // torso & coat
     if (k === 'woman') {
       g.moveTo(-8, -78); g.lineTo(8, -78); g.quadraticCurveTo(10, -62, 7, -50);
       g.lineTo(14 + sw * 1.5, -22); g.lineTo(-14 + sw * 1.5, -22); g.lineTo(-7, -50); g.quadraticCurveTo(-10, -64, -8, -78);
-    } else {
-      var hem = mil ? -26 : (k === 'child' ? -48 : -40), fl = mil ? 4.5 : 1.5;
-      g.moveTo(-10, -79); g.quadraticCurveTo(-3, -82.5, 9, -79); g.quadraticCurveTo(12.5, -68, 10, -52);
-      g.lineTo(11 + fl + sw * 2, hem); g.lineTo(-12 - fl + sw * 2, hem + 1); g.lineTo(-11, -52); g.quadraticCurveTo(-13.5, -68, -10, -79);
+    } else {                                           // belted greatcoat with back vent
+      var hem = mil ? -26 : (k === 'child' ? -48 : -40), fl = mil ? 4.5 : 1.5, vent = 3.5 * st * abs(s0);
+      g.moveTo(-9.5, -80); g.quadraticCurveTo(-2, -84.5, 8.6, -80.5); g.quadraticCurveTo(12.8, -70, 10.6, -58); g.lineTo(9.2, -54);
+      g.lineTo(11.5 + fl + sw * 2.2, hem); g.lineTo(2 + sw * 2, hem + 1.2); g.lineTo(-1 + sw * 1.4, hem - vent); g.lineTo(-4 + sw * 2, hem + 1.2);
+      g.lineTo(-12.5 - fl + sw * 2.2, hem + 0.5); g.lineTo(-10.6, -54); g.quadraticCurveTo(-14, -68, -9.5, -80);
     }
     g.closePath(); g.fill();
-    if (o.pack) { rrect(g, -19.5, -77, 10, 24, 3); g.fill(); g.beginPath(); g.ellipse(-13.5, -79.5, 7, 3.4, 0, 0, TAU); g.fill(); }
-    g.fillRect(-2.5, -85, 5.5, 7);                     // neck, head, profile nose
-    g.beginPath(); g.ellipse(1.5, -88.5, 6, 7, 0, 0, TAU); g.fill();
-    g.beginPath(); g.moveTo(7, -91); g.lineTo(9.8, -87.5); g.lineTo(7, -86); g.fill();
+    if (o.pack) {
+      rrect(g, -20.5, -77.5, 11, 23.5, 3.5); g.fill(); g.beginPath(); g.ellipse(-14, -80.8, 7.8, 3.7, 0, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(-17.5, -57, 3.6, 2.8, 0, 0, TAU); g.fill(); g.lineWidth = 1.6; line(g, -19, -55, -24.5, -45);
+    }
+    g.fillRect(-2.6, -86, 5.8, 8);                     // neck, head, jaw, profile nose
+    g.beginPath(); g.ellipse(1.8, -88.8, 6.2, 7.3, 0, 0, TAU); g.fill();
+    g.beginPath(); g.moveTo(7.2, -91.5); g.lineTo(10, -87.6); g.lineTo(7.4, -86.4); g.lineTo(7.6, -84); g.lineTo(3, -82); g.fill();
     switch (o.hat) {
       case 'm1': g.beginPath(); g.ellipse(1, -91, 8.8, 6.8, 0, PI, TAU); g.fill(); g.fillRect(-8.6, -91.6, 18.8, 1.9); break;
       case 'brodie': g.beginPath(); g.ellipse(1, -93, 6.2, 4.8, 0, PI, TAU); g.fill(); g.beginPath(); g.ellipse(1, -92.6, 12.6, 1.9, 0, 0, TAU); g.fill(); break;
@@ -702,8 +723,8 @@
     var sy0 = -76;
     function arm(a1, a2) {
       var ex = 1 + sin(a1) * 15, ey = sy0 + cos(a1) * 15, hx2 = ex + sin(a2) * 15, hy2 = ey + cos(a2) * 15;
-      g.lineWidth = 6; g.beginPath(); g.moveTo(1, sy0); g.lineTo(ex, ey); g.lineTo(hx2, hy2); g.stroke();
-      g.beginPath(); g.arc(hx2, hy2, 2.7, 0, TAU); g.fill();
+      g.lineWidth = 7; line(g, 1, sy0, ex, ey); g.lineWidth = 5.8; line(g, ex, ey, hx2, hy2);
+      g.beginPath(); g.arc(hx2, hy2, 2.9, 0, TAU); g.fill();
     }
     if (gun === 1) rifle(g, -12, -44, 5, -113);
     if (gun === 2) { rifle(g, -5, -46, 21, -101); arm(0.5, 1.9); arm(-0.2, 1.2); }
@@ -765,15 +786,16 @@
     g.restore();
     g.lineWidth = 0.7; line(g, -32, T.hull[2][1], -41, T.hull[2][1] - 38);
     if (!det) return;
-    g.strokeStyle = det; g.fillStyle = det; g.lineWidth = 1;
-    for (i = 0; i < T.wh; i++) {                                           // road wheels
+    g.strokeStyle = det; g.fillStyle = det; g.lineWidth = 0.9;
+    for (i = 0; i < T.wh; i++) {                                           // road wheels: top-lit rims, turning hubs
       cx = -46 + sp2 * (i + 0.5); wx = -T.tr * 0.46;
-      g.beginPath(); g.arc(cx, wx, T.wr, 0, TAU); g.stroke();
-      a = ph * TAU + i;
-      g.fillRect(cx + cos(a) * T.wr * 0.5 - 0.7, wx + sin(a) * T.wr * 0.5 - 0.7, 1.4, 1.4);
-      g.fillRect(cx - cos(a) * T.wr * 0.5 - 0.7, wx - sin(a) * T.wr * 0.5 - 0.7, 1.4, 1.4);
+      g.globalAlpha = 0.5; g.beginPath(); g.arc(cx, wx, T.wr, PI * 1.05, PI * 1.95); g.stroke();
+      g.globalAlpha = 0.16; g.beginPath(); g.arc(cx, wx, T.wr, 0, TAU); g.stroke();
+      a = ph * TAU + i; g.globalAlpha = 0.45;
+      g.fillRect(cx + cos(a) * T.wr * 0.5 - 0.6, wx + sin(a) * T.wr * 0.5 - 0.6, 1.2, 1.2);
+      g.fillRect(cx - cos(a) * T.wr * 0.5 - 0.6, wx - sin(a) * T.wr * 0.5 - 0.6, 1.2, 1.2);
     }
-    g.globalAlpha = 0.6;                                                   // track links
+    g.globalAlpha = 0.35;                                                  // track links
     for (i = 0; i < 22; i++) g.fillRect(-47 + ((i * 4.4 + ph * 4.4) % 96), -T.tr + 0.2, 1, 1.4);
     for (i = 0; i < 14; i++) {                                             // rivets
       a = T.hull[2][0] + 4 + i * (T.hull[3][0] - T.hull[2][0] - 8) / 13;
@@ -851,8 +873,8 @@
     g.drawImage(spr, -spr.width / 2, -spr.height * (view === 'plan' ? 0.46 : 0.6));
     if (view !== 'plan') {
       var L = spr.width / 1.3, px = L * 0.52;
-      g.fillStyle = 'rgba(200,196,184,' + (flo(S.t * 12) % 2 ? 0.16 : 0.26) + ')';
-      g.beginPath(); g.ellipse(px, 0, L * 0.018 + 0.5, L * 0.15, 0, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(200,196,184,' + (flo(S.t * 12) % 2 ? 0.1 : 0.18) + ')';
+      g.beginPath(); g.ellipse(px, 0, L * 0.014 + 0.5, L * 0.11, 0, 0, TAU); g.fill();
       if (exhaust) glow(g, '#ff9a40', L * 0.36, L * 0.02, L * 0.07, 0.7);
     }
     g.restore();
@@ -927,7 +949,7 @@
       g.lineTo(x + 0.13 * h, b); g.lineTo(x + 0.075 * h, b - 0.1 * h); g.quadraticCurveTo(x, b - 0.2 * h, x - 0.075 * h, b - 0.1 * h); g.lineTo(x - 0.13 * h, b);
       g.closePath(); g.fill();
       if (det) {                                  // lattice cross-bracing
-        g.save(); g.clip(); g.strokeStyle = det; g.lineWidth = 0.6; g.globalAlpha = 0.35; g.beginPath();
+        g.save(); g.clip(); g.strokeStyle = det; g.lineWidth = 0.55; g.globalAlpha = 0.2; g.beginPath();
         for (var k = -h; k < h; k += h * 0.022) { g.moveTo(x - h * 0.3, b + k); g.lineTo(x + h * 0.3, b + k - h * 0.34); g.moveTo(x - h * 0.3, b + k - h * 0.34); g.lineTo(x + h * 0.3, b + k); }
         g.stroke(); g.restore();
       }
@@ -1009,6 +1031,7 @@
       var r = RNG(S.seed + shash(key)), bx = 0, B = o.base, list = [], w, h, i, j, q, bl, pass;
       while (bx < CW + 160) {
         w = o.wmin + r() * (o.wmax - o.wmin); h = o.hmin + pw(r(), 1.4) * (o.hmax - o.hmin);
+        if (o.lm && abs(bx + w / 2 - o.lmx - 80) < o.lmh * 0.34) h = mn(h, o.lmh * 0.1 + r() * 10);   // clear the landmark
         list.push({ x: bx, w: w, h: h, rs: o.ruins ? 2 : r(), s: r() * 1000 }); bx += w - 1 + r() * 3;
       }
       function shape(bl) {
@@ -1231,7 +1254,7 @@
     S.look = burn ? 'fire' : lookFor(mode);
     if (snowOn && !burn && mode === 'day') S.look = 'winter';
     g.drawImage(skySprite(S, mode, hy), 0, 0);
-    if (burn) { glow(g, '#ff6a24', CW * 0.5, hy, CW * 0.75, 0.55); glow(g, '#ff9a40', CW * 0.3, hy + 10, CW * 0.35, 0.45); }
+    if (burn) { glow(g, '#ff6a24', CW * 0.5, hy + 40, CW * 0.52, 0.34); glow(g, '#ff9a40', CW * 0.3, hy + 24, CW * 0.24, 0.3); glow(g, '#ff9a40', CW * 0.75, hy + 24, CW * 0.2, 0.28); }
     if (moonOn) moon(g, CW * (0.2 + 0.6 * hash(1, S.seed)) + S.par * 4, CH * 0.17, 1);
     if (mode === 'day') sun(g, CW * 0.78, CH * 0.14, 16, '#fff0c8');
     clouds(g, S, { key: 'c' + mode, n: mode === 'day' ? 7 : 5, y0: 40, y1: hy * 0.55, lit: burn ? '#ffa45c' : Lg.rim, body: mixh(SKY[mode][1], SKY[mode][2], 0.5), shade: SKY[mode][0], alpha: mode === 'day' ? 0.9 : 0.75, par: 6, wide: mode !== 'day' });
@@ -1295,7 +1318,7 @@
         x = i / cols * CW; y = j / rows * CH;
         v = (fbm(i / cols * 3.4, j / rows * 1.9, S.seed % 991) - 0.47) * 1.9 + 0.12;
         for (k = 0; k < land.length; k++) { dx = x - land[k][0]; dy = y - land[k][1]; v += 0.85 * Math.exp(-(dx * dx + dy * dy) / 2600); }
-        for (k = 0; k < sea.length; k++) { dx = x - sea[k][0]; dy = y - sea[k][1]; v -= 1.5 * Math.exp(-(dx * dx + dy * dy) / 14000); }
+        for (k = 0; k < sea.length; k++) { dx = x - sea[k][0]; dy = y - sea[k][1]; v -= 1.6 * Math.exp(-(dx * dx + dy * dy) / 26000); }
         F.push(v);
       }
       return { F: F, cols: cols, rows: rows, land: land, sea: sea };
@@ -1370,14 +1393,14 @@
       x.imageSmoothingEnabled = true; x.drawImage(sea, 0, 0, M.cols + 1, M.rows + 1, -CW / M.cols / 2, -CH / M.rows / 2, CW + CW / M.cols, CH + CH / M.rows);
       var lv = [-0.07, -0.15, -0.25], k, sg;                            // water-lining
       for (k = 0; k < lv.length; k++) {
-        sg = isoSegs(M, lv[k]); x.strokeStyle = 'rgba(55,78,86,' + (0.42 - k * 0.1) + ')'; x.lineWidth = 0.7; x.beginPath();
+        sg = isoSegs(M, lv[k]); x.strokeStyle = 'rgba(50,72,82,' + (0.6 - k * 0.14) + ')'; x.lineWidth = 0.85; x.beginPath();
         for (i = 0; i < sg.length; i += 2) { x.moveTo(sg[i][0], sg[i][1]); x.lineTo(sg[i + 1][0], sg[i + 1][1]); }
         x.stroke();
       }
-      x.strokeStyle = 'rgba(70,50,28,0.5)'; x.lineWidth = 0.8;           // relief hachures
+      x.strokeStyle = 'rgba(70,50,28,0.32)'; x.lineWidth = 0.7;          // relief hachures (sparse ridges)
       for (i = 0; i < M.F.length; i++) {
-        var gx = (i % (M.cols + 1)) / M.cols * CW, gy = ((i / (M.cols + 1)) | 0) / M.rows * CH;
-        if (M.F[i] > 0.95 && hash(i, S.seed) < 0.45) { x.beginPath(); x.moveTo(gx - 5, gy + 3); x.lineTo(gx, gy - 3); x.lineTo(gx + 5, gy + 3); x.stroke(); }
+        var gx = (i % (M.cols + 1)) / M.cols * CW, gy = ((i / (M.cols + 1)) | 0) / M.rows * CH, hh;
+        if (M.F[i] > 1.2 && hash(i, S.seed) < 0.3) for (hh = -1; hh <= 1; hh++) { x.beginPath(); x.moveTo(gx + hh * 5 - 4, gy + 3 - abs(hh)); x.lineTo(gx + hh * 5, gy - 3 - abs(hh)); x.lineTo(gx + hh * 5 + 4, gy + 3 - abs(hh)); x.stroke(); }
       }
       x.strokeStyle = 'rgba(60,40,20,0.13)'; x.lineWidth = 0.7; x.setLineDash && x.setLineDash([4, 5]);    // graticule
       for (i = 1; i < 10; i++) line(x, i * CW / 10, 26, i * CW / 10, CH - 26);
@@ -1419,12 +1442,20 @@
       if (R > 2) {
         var inkc = sp(S, 'stain', CW, CH, function () {}), sx = inkc.getContext('2d');
         sx.setTransform(1, 0, 0, 1, 0, 0); sx.globalCompositeOperation = 'source-over'; sx.clearRect(0, 0, CW, CH);
-        sx.beginPath();
-        for (i = 0; i <= 72; i++) {
-          var an = i / 72 * TAU, rr = R * (0.72 + 0.5 * vn2(cos(an) * 1.7 + 9, sin(an) * 1.7 + 9, S.seed) + (hash(i, S.seed) > 0.86 ? 0.22 * grow : 0));
-          if (i) sx.lineTo(cx + cos(an) * rr, cy + sin(an) * rr); else sx.moveTo(cx + cos(an) * rr, cy + sin(an) * rr);
+        var sd = S.seed % 997, an, rr, tx, ty;
+        function edge(a2) { return R * (0.8 + 0.3 * vn2(cos(a2) * 1.3 + 9, sin(a2) * 1.3 + 9, sd) + 0.1 * vn2(cos(a2) * 4.2 + 3, sin(a2) * 4.2 + 3, sd + 1)); }
+        sx.lineCap = 'round';
+        for (i = 0; i < 16; i++) {                       // ink bleeding along paper fibres
+          an = hash(i, sd + 7) * TAU; rr = edge(an); var tl = R * (0.1 + hash(i, sd + 8) * 0.18) * grow;
+          tx = cx + cos(an) * rr; ty = cy + sin(an) * rr;
+          sx.strokeStyle = 'rgba(24,17,12,0.8)'; sx.lineWidth = 1 + hash(i, sd + 9) * 2.4;
+          sx.beginPath(); sx.moveTo(cx + cos(an) * rr * 0.9, cy + sin(an) * rr * 0.9);
+          sx.quadraticCurveTo(tx + cos(an + 0.4) * tl * 0.5, ty + sin(an + 0.4) * tl * 0.5, tx + cos(an + 0.15) * tl, ty + sin(an + 0.15) * tl); sx.stroke();
         }
-        sx.closePath(); sx.fillStyle = 'rgba(70,46,26,0.35)'; sx.lineWidth = 7; sx.strokeStyle = 'rgba(70,46,26,0.22)'; sx.stroke();
+        sx.beginPath();
+        for (i = 0; i <= 90; i++) { an = i / 90 * TAU; rr = edge(an); if (i) sx.lineTo(cx + cos(an) * rr, cy + sin(an) * rr); else sx.moveTo(cx + cos(an) * rr, cy + sin(an) * rr); }
+        sx.closePath(); sx.lineWidth = 14; sx.strokeStyle = 'rgba(70,46,26,0.08)'; sx.stroke();
+        sx.lineWidth = 6; sx.strokeStyle = 'rgba(60,40,24,0.2)'; sx.stroke();
         sx.fillStyle = 'rgba(20,14,10,0.9)'; sx.fill();
         var cg = sx.createRadialGradient(cx - R * 0.2, cy - R * 0.2, 1, cx, cy, R); cg.addColorStop(0, 'rgba(0,0,0,0.35)'); cg.addColorStop(1, 'rgba(0,0,0,0)');
         sx.globalCompositeOperation = 'source-atop'; sx.fillStyle = cg; sx.fillRect(0, 0, CW, CH);
@@ -1582,7 +1613,7 @@
   }
 
   /* ================================================= SCENE: naval ======= */
-  var SEAC = { night: ['#1a2a3e', '#03060a'], day: ['#8a979a', '#243238'], dusk: ['#b0603a', '#120a0b'], dawn: ['#ad8676', '#131720'],
+  var SEAC = { night: ['#3a4c66', '#03060a'], day: ['#8a979a', '#243238'], dusk: ['#b0603a', '#120a0b'], dawn: ['#ad8676', '#131720'],
     red: ['#8a3418', '#0b0505'], winter: ['#a7afb2', '#283036'], grey: ['#9aa2a4', '#252c31'] };
   function scNaval(g, S) {
     var p = S.p, mode = pick(p.skyMode, SKYMODES, 'night'), ice = bool(p.ice), little = bool(p.little), convoy = bool(p.convoy);
@@ -1597,7 +1628,8 @@
     clouds(g, S, { key: 'n' + sky, n: 5, y0: 30, y1: hy * 0.6, lit: Lg.rim, body: mixh(SKY[sky][1], SKY[sky][2], 0.5), shade: SKY[sky][0], alpha: 0.7, wide: true, par: 5 });
     var sc = SEAC[sky] || SEAC.night;
     g.drawImage(seaSprite(S, hy, sc[0], sc[1]), 0, 0);
-    haze(g, hy - 30, hy + 6, SKY[sky][3], 0, 0.5);
+    var hz = sky === 'night' ? '#7088ae' : (sky === 'day' || sky === 'winter' ? '#dcdad0' : SKY[sky][3]);   // luminous horizon band
+    haze(g, hy - 56, hy, hz, 0, 0.42); haze(g, hy, hy + 48, hz, 0.42, 0);
     if (flashOn && sky !== 'day') for (i = 0; i < 3; i++) { var hf = hash(flo(t * 12) + i * 31, S.seed); if (hf > 0.8) flash(g, CW * hash(i + flo(t * 3), S.seed + 2), hy - 2, 30, (hf - 0.8) * 4); }
     var list = memo(S, 'ships', function () {
       var a = [], k, z, ty;
@@ -1631,7 +1663,7 @@
       if (flashOn && (s.ty === 'warship' || s.ty === 'carrier')) {
         var ga = fr(t / 2.6 + hash(s.k, S.seed)), fx0 = sx + dir * s.L * 0.28, fy0 = wy - s.L * 0.1;
         if (ga < 0.1) { flash(g, fx0 + dir * s.L * 0.12, fy0, s.L * 0.09, 1 - ga * 10); if (sky !== 'day') { g.fillStyle = 'rgba(255,190,110,' + (0.08 * (1 - ga * 10)) + ')'; g.fillRect(-80, -80, CW + 160, CH + 160); } }
-        if (ga < 0.55) { g.globalAlpha = 0.6 * (1 - ga / 0.55); g.drawImage(puffSprite('pale'), fx0 + dir * s.L * (0.14 + ga * 0.2) - s.L * 0.08, fy0 - s.L * 0.08 - ga * 20, s.L * 0.16, s.L * 0.16); g.globalAlpha = 1; }
+        if (ga < 0.55) { g.globalAlpha = 0.55 * (1 - ga / 0.55); g.drawImage(puffSprite(sky === 'day' || sky === 'winter' ? 'pale' : 'dark'), fx0 + dir * s.L * (0.14 + ga * 0.2) - s.L * 0.1, fy0 - s.L * 0.1 - ga * 20, s.L * 0.2, s.L * 0.2); g.globalAlpha = 1; }
       }
     }
     for (i = 0; i < nPl; i++) {                                     // attacking aircraft & bomb splashes
@@ -1640,8 +1672,7 @@
       var sa = fr(t / 2.3 + i * 0.37), tgt = list.length ? list[(i * 7) % list.length] : null;
       if (tgt && sa < 0.5) {
         var spx = ((tgt.x0 + dir * t * tgt.v) % (CW + tgt.L * 1.4) + CW + tgt.L * 1.4) % (CW + tgt.L * 1.4) - tgt.L * 0.7 + (hash(i, flo(t / 2.3)) - 0.5) * tgt.L;
-        var sh2 = sin(sa / 0.5 * PI) * tgt.L * 0.4;
-        g.fillStyle = 'rgba(232,230,220,0.75)'; g.beginPath(); g.moveTo(spx - 8, tgt.y); g.quadraticCurveTo(spx - 6, tgt.y - sh2, spx, tgt.y - sh2 * 1.05); g.quadraticCurveTo(spx + 6, tgt.y - sh2, spx + 8, tgt.y); g.fill();
+        splash(g, spx, tgt.y + 2, tgt.L * 0.42, sa / 0.5, sky === 'night' ? '#b9c6d8' : '#e9ebe6');
       }
     }
     waves(g, S, hy, sky === 'day' || ice ? '#e8ecec' : '#b8c6d6', sky === 'day' ? 0.35 : 0.3, moonOn ? mx0 : null);
@@ -1682,9 +1713,9 @@
     g.drawImage(skySprite(S, night ? 'night' : 'day', hy), 0, 0);
     if (!night) { sun(g, CW * 0.72, CH * 0.16, 22, '#fff2cc'); g.fillStyle = 'rgba(240,214,160,0.25)'; g.fillRect(0, 0, CW, hy); }
     if (night) { flares(g, S, bool(p.flares, true) ? 3 : 0, S.seed); if (guns) for (i = 0; i < 6; i++) { var bf = hash(flo(t * 12) + i * 17, S.seed); if (bf > 0.7) flash(g, CW * hash(i, S.seed + flo(t * 2)), hy - 4, 40, (bf - 0.7) * 3); } }
-    g.drawImage(duneSprite(S, 'f' + night, hy + 8, 40, night ? '#1d1920' : '#c9a877', night ? '#3a2e2a' : '#e7cfa0', 3), -80 + S.par * 8, 0);
+    g.drawImage(duneSprite(S, 'f' + night, hy + 8, 40, night ? '#3a2c26' : '#c9a877', night ? '#7a5838' : '#e7cfa0', 3), -80 + S.par * 8, 0);
     haze(g, hy - 40, hy + 40, night ? '#3a2a1e' : '#e2caa0', 0, 0.45);
-    g.drawImage(duneSprite(S, 'm' + night, hy + 60, 50, night ? '#141014' : '#a9814f', night ? '#5a3e24' : '#d8b27a', 7), -80 + S.par * 18, 0);
+    g.drawImage(duneSprite(S, 'm' + night, hy + 60, 50, night ? '#4a3424' : '#a9814f', night ? '#a07040' : '#d8b27a', 7), -80 + S.par * 18, 0);
     if (guns) for (i = 0; i < 3; i++) {
       var gx = CW * (0.2 + i * 0.28) + S.par * 18, ga = fr(t / 1.9 + i * 0.33), rec = ga < 0.12 ? 1 - ga / 0.12 : 0;
       g.fillStyle = g.strokeStyle = Lg.dark; fieldGun(g, gx, hy + 70, 1.2, dir, rec);
@@ -1697,7 +1728,7 @@
       if (dust) smoke(g, S, tx - dir * Lp * 0.45, tyy - 6, Lp * 0.5, Lp * 0.9, 7, S.seed + i * 9, night ? 'dark' : 'pale', -0.7 * dir);
       drawSheet(g, tankSheet(S, ty, Lp, Lg.dark, Lg.det, Lg.rim), t * 3 * dir, tx, tyy, dir, 1);
     }
-    g.drawImage(duneSprite(S, 'n' + night, CH - 30, 34, night ? '#0b0809' : '#6d4f2e', night ? '#4a3018' : '#9a7446', 11), -80 + S.par * 34, 0);
+    g.drawImage(duneSprite(S, 'n' + night, CH - 30, 34, night ? '#1a120c' : '#6d4f2e', night ? '#6a4420' : '#9a7446', 11), -80 + S.par * 34, 0);
     if (dust) {
       g.fillStyle = night ? 'rgba(120,90,60,0.08)' : 'rgba(236,214,170,0.14)';
       for (i = 0; i < 9; i++) { var dy = hy + 20 + i * 30, dx = ((t * 60 * (1 + i * 0.2) + i * 200) % (CW + 600)) - 300; g.beginPath(); g.ellipse(dx, dy, 260, 8 + i, 0, 0, TAU); g.fill(); }
@@ -1710,7 +1741,7 @@
     return sp(S, 'pr' + key, CW + 160, CH, function (x) {
       var k, r = RNG(S.seed + shash(key)); x.fillStyle = col;
       for (k = -10; k < CW + 170; k += gap * (0.5 + r())) pine(x, k, base + r() * 6, hmin + r() * (hmax - hmin));
-      x.fillRect(0, base, CW + 160, CH - base);
+      x.fillRect(0, base - 2, CW + 160, 9);
     });
   }
   function scWinter(g, S) {
@@ -1728,7 +1759,6 @@
     haze(g, hy - 60, hy + 30, '#cfd3d4', 0, 0.55);
     ground(g, hy + 14, '#d9dcdc', '#aeb3b6');
     g.drawImage(pineRow(S, 'mid', hy + 30, 40, 80, '#2c3136', 38), -80 + S.par * 16, 0);
-    ground(g, hy + 60, '#e2e4e4', '#b9bec1');
     g.strokeStyle = 'rgba(80,86,92,0.35)'; g.lineWidth = 1.2;
     line(g, -60, hy + 108, CW + 60, hy + 100); line(g, -60, CH - 34, CW + 60, CH - 44);
     var far = figSheet(S, 'wf', 58, { kind: 'sol', hat: 'ushanka', gun: rifles ? 1 : 0, pack: 1, lean: 0.12, stride: 0.8 }, '#1f2226', '#eef2f6');
@@ -1752,25 +1782,38 @@
     if (mode === 'day') sun(g, CW * 0.82, CH * 0.12, 18, '#fff4d0');
     clouds(g, S, { key: 'af' + mode, n: 6, y0: 60, y1: hy - 30, lit: Lg.rim, body: mixh(SKY[mode][2], SKY[mode][3], 0.4), shade: mixh(SKY[mode][1], '#000000', 0.2), alpha: 0.75, scale: 0.7, speed: 8, par: 10 });
     if (city) {
-      var gy = hy, cg = g.createLinearGradient(0, gy, 0, CH);
-      cg.addColorStop(0, night ? '#10141a' : '#7d7a70'); cg.addColorStop(1, night ? '#050608' : '#4a473f');
-      g.fillStyle = cg; g.fillRect(-60, gy, CW + 120, CH - gy + 40);
-      g.strokeStyle = night ? 'rgba(255,180,90,0.25)' : 'rgba(40,36,30,0.3)'; g.lineWidth = 1;
-      for (i = -16; i < 17; i++) line(g, CW / 2 + i * 26 + S.par * 20, gy, CW / 2 + i * 120 + S.par * 40, CH);
-      for (i = 0; i < 6; i++) line(g, -60, gy + pw(i / 6, 1.8) * (CH - gy), CW + 60, gy + pw(i / 6, 1.8) * (CH - gy));
-      for (i = 0; i < 5; i++) { var cx0 = CW * (0.1 + i * 0.2) + hash(i, S.seed) * 50; if (night) fire(g, S, cx0, gy + 18 + i * 5, 14, 9, S.seed + i, { sh: 120, sn: 6, en: 4 }); else smoke(g, S, cx0, gy + 14, 22, 150, 8, S.seed + i, 'dark', 0.2); }
+      var gy = hy;                                       // the ground from altitude: fields, river, city
+      var gnd = sp(S, 'agnd' + mode, CW + 160, CH, function (x) {
+        var cg = x.createLinearGradient(0, gy, 0, CH), r = RNG(S.seed + 61), k, v, yy, sc2;
+        cg.addColorStop(0, night ? '#0f1217' : '#8c8878'); cg.addColorStop(1, night ? '#06070a' : '#58543f');
+        x.fillStyle = cg; x.fillRect(0, gy, CW + 160, CH - gy);
+        for (k = 0; k < 170; k++) {
+          v = r(); yy = gy + pw(r(), 1.5) * (CH - gy); sc2 = 0.25 + (yy - gy) / (CH - gy);
+          x.fillStyle = night ? 'rgba(0,0,0,' + (0.12 + r() * 0.2) + ')' : (v < 0.33 ? 'rgba(92,102,66,0.38)' : (v < 0.66 ? 'rgba(156,134,92,0.32)' : 'rgba(68,72,58,0.32)'));
+          x.fillRect(r() * (CW + 160), yy, (18 + r() * 64) * sc2 * 2, (3 + r() * 9) * sc2);
+        }
+        x.strokeStyle = night ? 'rgba(110,130,160,0.3)' : 'rgba(176,184,180,0.6)'; x.lineWidth = 3; x.beginPath();
+        for (k = 0; k <= 14; k++) { if (k) x.lineTo(k * (CW + 160) / 14, gy + 16 + sin(k * 1.1 + S.seed) * 10 + k * 5); else x.moveTo(0, gy + 16); }
+        x.stroke();
+        for (k = 0; k < 190; k++) {
+          var bx0 = (CW + 160) * (0.3 + 0.4 * (r() + r()) / 2), by0 = gy + 20 + r() * 50 * (0.5 + r());
+          x.fillStyle = night ? (r() < 0.07 ? 'rgba(255,186,100,0.7)' : 'rgba(0,0,0,0.4)') : 'rgba(214,208,192,' + (0.22 + r() * 0.3) + ')';
+          x.fillRect(bx0, by0, 2 + r() * 6, 1.5 + r() * 3);
+        }
+      });
+      g.drawImage(gnd, -80 + S.par * 20, 0);
+      for (i = 0; i < 5; i++) { var cx0 = CW * (0.3 + i * 0.1) + hash(i, S.seed) * 40 + S.par * 20; if (night) { glow(g, '#ff8a30', cx0, gy + 34 + i * 6, 40, 0.5); flames(g, cx0, gy + 36 + i * 6, 12, 7, S, S.seed + i, 0.4); } smoke(g, S, cx0, gy + 30 + i * 6, 20, 170, 8, S.seed + i, night ? 'lit' : 'dark', 0.25); }
       if (night) { var bs = beamSet(S, 3, gy + 6); for (i = 0; i < 3; i++) beam(g, bs[i].x, bs[i].y, bs[i].a, 700, 3, 30, 0.16); }
     }
     haze(g, hy - 120, hy, SKY[mode][3], 0, 0.35);
     function fpos(j, tt) {
       var w = 0.32 + hash(j, S.seed) * 0.12, ph = hash(j, S.seed + 1) * TAU;
-      return [CW * 0.5 + cos(tt * w + ph) * CW * 0.42, CH * 0.42 + sin(2 * (tt * w + ph)) * CH * 0.2];
+      return [CW * 0.5 + cos(tt * w + ph) * CW * 0.36, CH * 0.4 + sin(2 * (tt * w + ph)) * CH * 0.16];
     }
     if (con) {                                                           // contrails
       for (i = 0; i < nF; i++) {
-        g.strokeStyle = 'rgba(245,246,248,0.28)'; g.lineWidth = 3; g.beginPath();
-        for (var k = 0; k < 40; k++) { var q = fpos(i, t - k * 0.09); if (k) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }
-        g.stroke();
+        g.lineWidth = 2.6; g.lineCap = 'round';
+        for (var k = 0; k < 16; k++) { var q = fpos(i, t - k * 0.08), q2 = fpos(i, t - (k + 1) * 0.08); g.strokeStyle = 'rgba(245,246,248,' + (0.3 * (1 - k / 16)) + ')'; line(g, q[0], q[1], q2[0], q2[1]); }
       }
       g.strokeStyle = 'rgba(245,246,248,0.22)'; g.lineWidth = 2;
       for (i = 0; i < 3; i++) line(g, -50, 40 + i * 22, CW + 50, 30 + i * 18 + sin(i) * 20);
@@ -1778,14 +1821,14 @@
     var bl = kind === 'fighter' ? 'bomber' : kind, form = nB;
     for (i = 0; i < form; i++) {                                         // formation
       var far = i >= 6, r2 = far ? (((i - 6) / 2) | 0) + 1 : ((i + 1) / 2 | 0), sd = i % 2 ? 1 : -1, s2 = far ? 0.55 : 1;
-      var bx = CW * 0.5 + (S.tc * 0 + t - S.d / 2) * 18 * dir - r2 * 70 * dir * s2 + (far ? -160 * dir : 0), by = (far ? CH * 0.2 : CH * 0.38) + r2 * 20 * sd * s2 + sin(t * 0.9 + i) * 2;
-      var Lp = Math.round((bl === 'b29' ? 118 : (bl === 'biplane' ? 70 : 100)) * s2), ang = 0;
+      var bx = CW * 0.5 + (S.tc * 0 + t - S.d / 2) * 18 * dir - r2 * 98 * dir * s2 + (far ? -160 * dir : 0), by = (far ? CH * 0.2 : CH * 0.36) + r2 * 30 * sd * s2 - r2 * 4 + sin(t * 0.9 + i) * 2;
+      var Lp = Math.round((bl === 'b29' ? 108 : (bl === 'biplane' ? 70 : 86)) * s2), ang = 0;
       if (bl === 'stuka') {                                              // peel off and dive
         var st0 = 1 + i * 1.3, da = clamp((t - st0) / 0.9, 0, 1);
         ang = da * 1.15 * dir; if (t > st0) { var dt2 = t - st0; bx += dir * dt2 * 90 * da; by += dt2 * dt2 * 60 * da + dt2 * 40 * da; }
       }
       if (flak && hash(i, S.seed + 3) > 0.7 && fr(t / 3 + i * 0.3) < 0.06) flash(g, bx, by, 20, 0.8);
-      drawPlane(g, planeSprite(S, bl, Lp, Lg.dark, bl === 'b29' ? '#f4f5f8' : Lg.rim, 'side'), bx, by, ang, dir, 1, S, 'side', night);
+      drawPlane(g, planeSprite(S, bl, Lp, Lg.dark, Lg.rim, 'side'), bx, by, ang, dir, 1, S, 'side', night);
     }
     for (i = 0; i < nF; i++) {                                           // dogfighters
       var q0 = fpos(i, t), q1 = fpos(i, t + 0.05), an = atan2(q1[1] - q0[1], q1[0] - q0[0]), fd = q1[0] >= q0[0] ? 1 : -1;
@@ -1807,7 +1850,7 @@
         g.globalAlpha = 1;
       }
     }
-    clouds(g, S, { key: 'an' + mode, n: 2, y0: CH * 0.3, y1: CH * 0.9, lit: Lg.rim, body: mixh(SKY[mode][2], SKY[mode][3], 0.5), shade: SKY[mode][1], alpha: 0.85, scale: 2.2, speed: 34, par: 50 });
+    clouds(g, S, { key: 'an' + mode, n: 2, y0: CH * 0.3, y1: CH * 0.9, lit: Lg.rim, body: mixh(SKY[mode][2], SKY[mode][3], 0.5), shade: SKY[mode][1], alpha: 0.55, scale: 1.8, speed: 34, par: 50 });
   }
 
   /* ================================================= SCENE: radio ======= */
