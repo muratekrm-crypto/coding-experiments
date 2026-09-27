@@ -30,6 +30,8 @@ ctx.world     World (src/core/world.js): terrain, surfaces, obstacles, groundAt(
 ctx.aircraft  { id, config, sim, state } — the player aircraft (replaced on aircraft/spawn change)
 ctx.input     { controls, update(dt), bindings, reset(state) }
 ctx.env       set by env system: { sun: DirectionalLight, sunDirection: Vector3 (unit, towards sun), ... }
+ctx.airports  set by airports system: { RUNWAYS, SPAWNS, surfaces, lights, towerCab, obstacles }
+ctx.ui        set by ui system (debug/scripting): { toast, showStart, fly, pause, resume, openMap, closeMap, crash, mode, hud, map }
 ctx.cameraMode 'chase' | 'cockpit' | 'orbit' | 'tower' | 'flyby' (set by camera system)
 ctx.paused, ctx.time {elapsed, dt, frame}, ctx.fps
 ctx.dataUrl('terrain.bin') -> URL of public/data/terrain.bin (works in dev + build)
@@ -42,6 +44,8 @@ The renderer uses `logarithmicDepthBuffer: true`. Prefer built-in materials
 `#include <logdepthbuf_pars_vertex>` + `#include <logdepthbuf_vertex>` (after gl_Position) in the
 vertex shader and `#include <logdepthbuf_pars_fragment>` + `#include <logdepthbuf_fragment>` in
 the fragment shader, otherwise depth sorting against the rest of the world breaks.
+**polygonOffset does nothing** under the log depth buffer (shaders write gl_FragDepth). For decals/draped
+geometry use `applyDepthBias` from src/world/airports/pavement.js or lift the geometry.
 Fog: respect `scene.fog` (use `fog: true` + fog chunks) so distant things fade consistently.
 
 ## System modules

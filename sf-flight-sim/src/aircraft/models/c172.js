@@ -143,8 +143,8 @@ export function buildC172(renderer) {
   // wing struts + fairings
   addSym(G.strut(V(0.52, 0.93, 2.3), V(2.6, 2.03, 2.3), 0.13, 0.045, V(1, 0, 0)), { color: WHITE });
   // wingtip lens housings (nav lights)
-  add(G.ellipsoid(V(-5.5, 2.27, 2.06), 0.04, 0.035, 0.06, 8, 6), { color: 0xff2020, swatch: 'lampRed' });
-  add(G.ellipsoid(V(5.5, 2.27, 2.06), 0.04, 0.035, 0.06, 8, 6), { color: 0x20ff40, swatch: 'lampGreen' });
+  add(G.ellipsoid(V(-5.47, 2.27, 2.5), 0.04, 0.035, 0.06, 8, 6), { color: 0xff2020, swatch: 'lampRed' });
+  add(G.ellipsoid(V(5.47, 2.27, 2.5), 0.04, 0.035, 0.06, 8, 6), { color: 0x20ff40, swatch: 'lampGreen' });
   // landing light in the left wing leading edge
   add(G.ellipsoid(V(-1.9, 2.12, 1.955), 0.09, 0.05, 0.02, 10, 6), { color: 0xf8f4e0, swatch: 'lamp' });
   // pitot tube under the left wing
@@ -248,11 +248,11 @@ export function buildC172(renderer) {
     engine: 'piston',
     landingLights: [{ pos: P(-1.9, 2.12, 1.93), dir: V(0, -0.06, -1).normalize() }],
     lights: [
-      { kind: 'nav', side: 'left', pos: P(-5.52, 2.27, 2.06), color: 0xff2a1a },
-      { kind: 'nav', side: 'right', pos: P(5.52, 2.27, 2.06), color: 0x2aff55 },
+      { kind: 'nav', side: 'left', pos: P(-5.5, 2.27, 2.48), color: 0xff2a1a },
+      { kind: 'nav', side: 'right', pos: P(5.5, 2.27, 2.48), color: 0x2aff55 },
       { kind: 'nav', side: 'tail', pos: P(0, 1.41, 8.27), color: 0xffffff },
-      { kind: 'strobe', pos: P(-5.52, 2.27, 2.16), color: 0xffffff, phase: 0 },
-      { kind: 'strobe', pos: P(5.52, 2.27, 2.16), color: 0xffffff, phase: 0 },
+      { kind: 'strobe', pos: P(-5.5, 2.27, 2.62), color: 0xffffff, phase: 0 },
+      { kind: 'strobe', pos: P(5.5, 2.27, 2.62), color: 0xffffff, phase: 0 },
       { kind: 'beacon', pos: P(0, 2.79, 7.62), color: 0xff2a1a, phase: 0 },
       { kind: 'landing', pos: P(-1.9, 2.12, 1.93), color: 0xfff4dd },
     ],
