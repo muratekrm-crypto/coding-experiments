@@ -640,8 +640,9 @@ export function createTrees(ctx, { landcover, buildings, roads, roadName }) {
     }
     stats.cells = cells.size;
     // rebuild instance buffers when the view changed enough
-    const moved = cam.distanceToSquared(lastCam) > 20 * 20;
-    const turned = dir.dot(lastDir) < 0.9985;
+    // (cells are culled with generous spheres, so small moves/turns need no rebuild)
+    const moved = cam.distanceToSquared(lastCam) > 32 * 32;
+    const turned = dir.dot(lastDir) < 0.9975;
     if (dirty || moved || turned) {
       assemble(camera);
       lastCam.copy(cam);

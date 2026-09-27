@@ -76,18 +76,18 @@ function lampShader(ctx, { blink = false } = {}) {
         float glow = exp( -r2 * 7.0 ) * 2.4 + exp( -r2 * 2.5 ) * 0.35;
         vec3 col = vCol * vCol * glow * vA * uGain;
         #include <logdepthbuf_fragment>
+        // fog must DIM additive lights, never add to them: transmittance only
         vec3 cityFogT = vec3( 1.0 );
         #ifdef USE_FOG
-        {
-          gl_FragColor = vec4( 1.0 );
-          #include <fog_fragment>
-          vec3 w1 = gl_FragColor.rgb;
-          gl_FragColor = vec4( 0.0, 0.0, 0.0, 1.0 );
-          {
-            #include <fog_fragment>
-          }
-          cityFogT = clamp( w1 - gl_FragColor.rgb, 0.0, 1.0 );
-        }
+          #ifdef ENV_FOG_DISPLAY
+            cityFogT = envFogTransmittance( vEnvFogOffset ); // env system's fog (Karl, haze)
+          #else
+            #ifdef FOG_EXP2
+              cityFogT = vec3( exp( - fogDensity * fogDensity * vFogDepth * vFogDepth ) );
+            #else
+              cityFogT = vec3( 1.0 - smoothstep( fogNear, fogFar, vFogDepth ) );
+            #endif
+          #endif
         #endif
         gl_FragColor = vec4( col * cityFogT, 1.0 );
       }`,

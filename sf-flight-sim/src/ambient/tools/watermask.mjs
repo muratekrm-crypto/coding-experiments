@@ -2,15 +2,14 @@
 // terrain + landcover data, with a clearance (distance-to-land) field. Used by plan-boat-routes.mjs.
 import { readFileSync } from 'node:fs';
 import { loadTerrainData } from '../../world/terrain/index.js';
-import { createHeightfield } from '../../world/terrain/heightfield.js';
 import { loadLandcover } from '../../data/landcover.js';
 import { FLATTEN_ZONES } from '../../world/airports/flatten.js';
 import { latLonToLocal, localToLatLon } from '../../core/geo.js';
 
 export async function loadWaterGrid({ root = new URL('../../../', import.meta.url).pathname, cell = 20, bounds = { minX: -26000, maxX: 24000, minZ: -40000, maxZ: 8000 } } = {}) {
   const meta = JSON.parse(readFileSync(`${root}public/data/terrain.json`, 'utf8'));
-  const grids = await loadTerrainData(readFileSync(`${root}public/data/terrain.bin`), meta, { zones: FLATTEN_ZONES });
-  const hf = createHeightfield(grids, { zones: FLATTEN_ZONES });
+  // loadTerrainData returns the ready heightfield (same getHeight as the app's world.terrain)
+  const hf = await loadTerrainData(readFileSync(`${root}public/data/terrain.bin`), meta, { zones: FLATTEN_ZONES });
   const lcHi = loadLandcover(readFileSync(`${root}public/data/landcover-hi.png`));
   const lcBase = loadLandcover(readFileSync(`${root}public/data/landcover.png`));
   const isWater = (x, z) => {
