@@ -62,6 +62,7 @@ export function crashReasonText(reason, t) {
   const exact = REASONS[r.toLowerCase()];
   if (exact) return t(exact);
   const m = /^(?:collided with|collision with|hit|crashed into|struck)\s+(.+)$/i.exec(r);
+  if (m && /^(an?\s+)?building$/i.test(m[1])) return t('reason_building');
   if (m && !/^(terrain|the ground|ground|the runway)$/i.test(m[1])) {
     const name = m[1].replace(/^(an?|the)\s+obstacle$/i, '?');
     return name === '?' ? t('reason_generic') : t('reason_obstacle', { name: name.charAt(0).toUpperCase() + name.slice(1) });

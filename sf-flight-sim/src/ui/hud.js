@@ -136,6 +136,8 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
     let s;
     if (!touch) {
       s = clamp(Math.min((W * 0.47) / PFD_W, (H * 0.4) / PFD_H), 0.45, 1.25);
+      // cockpit view: the 3D panel carries the instruments, so keep the glass PFD compact
+      if (ctx.cameraMode === 'cockpit') s = Math.max(0.45, s * 0.68);
       const fitsSide = (PFD_W + SYS_W) * s + m * 3 + 40 < W;
       sysMode = fitsSide ? 'vertical' : 'strip';
       sizeCanvas(pfd, PFD_W, PFD_H, s);

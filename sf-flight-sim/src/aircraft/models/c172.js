@@ -228,7 +228,7 @@ export function buildC172(renderer) {
   const Y = V(0, 1, 0);
   const noseAx = V(0, 0.4, 0.06).normalize();
   const fowler = V(0, -0.3, 1).normalize();
-  const anim = { prop: 0, wheel: 0, ghost: 0 };
+  const anim = { prop: 0, wheel: 0, ghost: 0, cockpit: false };
 
   model.id = 'c172';
   model.designGearHeight = CGY;
@@ -289,7 +289,8 @@ export function buildC172(renderer) {
     setRot(bn.prop, Z, anim.prop % (Math.PI * 2));
     const blur = smoothstep(0.1, 0.3, rpm);
     setVisible(bn.blades, blur < 0.95);
-    disc.material.opacity = blur * 0.85;
+    // from the pilot's seat a spinning prop is barely visible — keep the disc faint there
+    disc.material.opacity = blur * (anim.cockpit ? 0.12 : 0.85);
     disc.visible = blur > 0.01;
     anim.ghost += dt * (0.7 + rpm);
     disc.rotation.z = -anim.prop + anim.ghost; // cancel the real spin, strobe slowly
@@ -302,6 +303,7 @@ export function buildC172(renderer) {
     setOffset(bn.throttle, Z, -(s.throttle ?? 0) * 0.06);
   };
   model.setCockpitView = (on) => {
+    anim.cockpit = !!on;
     if (model.meshes.int) model.meshes.int.visible = on;
   };
   return model;

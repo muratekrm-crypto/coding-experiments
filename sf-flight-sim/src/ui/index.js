@@ -304,6 +304,7 @@ export async function init(ctx, opts = {}) {
     toasts.show([`${t('touchdown')} `, h('b', val), ' — ', h('em', t(key))], { key: 'td', color, ms: 4000 });
   });
   bus.on('camera:mode', ({ mode: m } = {}) => {
+    relayout(); // HUD is compact in cockpit view
     if (mode !== 'flying' || !m) return;
     const name = t(`cam_${m}`);
     toasts.show(t('camera', { m: name.startsWith('cam_') ? m : name }), { key: 'cam', color: '#c9d3de', ms: 1400 });

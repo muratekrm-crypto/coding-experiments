@@ -727,7 +727,7 @@ export function createFlightSim({ config, world, bus = null, settings = null, ge
       const z = pz + m20 * s.x + m21 * s.y + m22 * s.z;
       const hit = world.collide(x, y, z, s.r);
       if (hit) {
-        crash(`Collided with ${hit.name ?? 'an obstacle'}`);
+        crash(`Collided with ${hit.label ?? (hit.name === 'building' ? 'a building' : hit.name) ?? 'an obstacle'}`);
         return;
       }
     }
