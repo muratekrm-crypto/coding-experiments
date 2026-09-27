@@ -481,4 +481,243 @@ F["1942-08"] = { shots: [
     ] }
 ] };
 
+/* -------------------------------------------------------------- SEPTEMBER 1942 */
+F["1942-09"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "SEPTEMBER 1942", tr: "EYLÜL 1942" },
+                             subT: { en: "House by House", tr: "Ev Ev, Sokak Sokak" } } },
+  { s: "desert", d: 9.5,
+    p: { tanks: 4, guns: 3, dust: true, wire: true },
+    cap: { en: "ALAM HALFA · 30 AUGUST – 5 SEPTEMBER 1942", tr: "ALAM HALFA · 30 AĞUSTOS – 5 EYLÜL 1942" },
+    sub: [
+      [.05, { en: "Rommel makes a last lunge for Egypt. Montgomery, new in command, waits on the ridge.",
+              tr: "Rommel Mısır’a son bir hamle yapar. Komutayı yeni alan Montgomery sırtta onu bekler." }],
+      [.5, { en: "Short of fuel and pounded from the air, the Afrika Korps pulls back.",
+             tr: "Yakıtı azalan ve havadan dövülen Afrika Kolordusu geri çekilir." }]
+    ] },
+  { s: "map", d: 10,
+    p: { region: "east",
+         title: { en: "STALINGRAD AND THE CAUCASUS · SEPTEMBER 1942", tr: "STALİNGRAD VE KAFKASYA · EYLÜL 1942" },
+         ink: "axis_1942_11",
+         labels: ["stalingrad", "novorossiysk", "maikop", "grozny", "rostov", "caucasus"],
+         arrows: [{ from: [43.2, 48.9], to: "stalingrad", side: "axis" },
+                  { from: [43.4, 44.0], to: "grozny", side: "axis" }],
+         rivers: ["volga", "don"], seas: true },
+    sub: [
+      [.05, { en: "In the Caucasus, the Germans take most of Novorossiysk but never reach Grozny’s oil.",
+              tr: "Kafkasya’da Almanlar Novorossiysk’in çoğunu alır, ama Grozni petrolüne hiç ulaşamaz." }],
+      [.5, { en: "Hitler’s eyes turn to Stalingrad. On 13 September, the assault on the city begins.",
+             tr: "Hitler’in gözü Stalingrad’dadır. 13 Eylül’de kente saldırı başlar." }]
+    ] },
+  { s: "barricade", d: 10,
+    p: { fires: 2, n: 6, ruins: true },
+    cap: { en: "STALINGRAD · 12 SEPTEMBER 1942", tr: "STALİNGRAD · 12 EYLÜL 1942" },
+    sub: [
+      [.04, { en: "General Chuikov takes command of the 62nd Army, holding a strip along the river.",
+              tr: "General Çuykov, nehir boyunca bir şeridi tutan 62. Ordu’nun komutasını alır." }],
+      // Chuikov's recollection of his appointment (memoirs, English translation).
+      [.47, { en: "CHUIKOV, in his memoirs: “We will defend the city or die in the attempt.”",
+              tr: "ÇUYKOV, anılarında: “Kenti savunacağız ya da bu uğurda öleceğiz.”" }]
+    ] },
+  { s: "naval", d: 9.5,
+    p: { skyMode: "night", ships: 4, types: ["small", "small", "small", "small"], little: true, flash: true },
+    cap: { en: "THE VOLGA · 14–15 SEPTEMBER 1942", tr: "VOLGA · 14–15 EYLÜL 1942" },
+    sub: [
+      [.05, { en: "Under fire, Rodimtsev’s Guards cross the Volga at night in barges and fishing boats.",
+              tr: "Rodimtsev’in muhafızları gece ateş altında mavnalarla, teknelerle Volga’yı geçer." }],
+      [.5, { en: "They reach the burning centre just in time. Many do not survive the first day.",
+             tr: "Yanan kent merkezine son anda yetişirler. Birçoğu ilk günden sağ çıkamaz." }]
+    ] },
+  { s: "ruins", d: 10,
+    p: { skyMode: "dusk", smoke: true, n: 2, landmark: "stalingrad" },
+    sub: [
+      [.06, { en: "Fighting moves from street to street, house to house, floor to floor.",
+              tr: "Çarpışmalar sokaktan sokağa, evden eve, kattan kata taşınır." }],
+      // Paraphrase (no quotation marks): Gen. Hans Doerr, Der Feldzug nach Stalingrad (1955).
+      [.45, { en: "General Hans Doerr later wrote that here the kilometre gave way to the metre as the measure of war.",
+              tr: "General Hans Doerr sonradan, burada savaşın ölçüsünün kilometreden metreye indiğini yazdı." }]
+    ] }
+] };
+
+/* ---------------------------------------------------------------- OCTOBER 1942 */
+F["1942-10"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "OCTOBER 1942", tr: "EKİM 1942" },
+                             subT: { en: "High-Water Mark", tr: "Sular En Yüksekte" } } },
+  { s: "map", d: 10,
+    p: { region: "europe",
+         title: { en: "THE AXIS AT ITS HEIGHT · AUTUMN 1942", tr: "MİHVER ZİRVEDE · 1942 SONBAHARI" },
+         ink: "axis_1942_11",
+         labels: ["leningrad", "moscow", "stalingrad", "grozny", "el_alamein", "malta"],
+         rivers: ["volga"] },
+    sub: [
+      [.05, { en: "Axis power reaches its farthest limits, from the Volga to the Egyptian desert.",
+              tr: "Mihver gücü en uç sınırlarına varmıştır; Volga’dan Mısır çölüne kadar." }],
+      [.5, { en: "At Stalingrad, the Germans take the Tractor Factory, but the defenders cling to the riverbank.",
+             tr: "Stalingrad’da Almanlar Traktör Fabrikası’nı alır, ama savunmacılar nehir kıyısına tutunur." }]
+    ] },
+  { s: "desert", d: 11,
+    p: { night: true, guns: 6, dust: true },
+    cap: { en: "EL ALAMEIN · 23 OCTOBER 1942 · 9.40 P.M.", tr: "EL ALAMEYN · 23 EKİM 1942 · 21.40" },
+    sub: [
+      // Montgomery, personal message to the Eighth Army, 23 October 1942.
+      [.04, { en: "MONTGOMERY, to his troops: “The battle which is now about to begin will be one of the decisive battles of history.”",
+              tr: "MONTGOMERY, askerlerine: “Şimdi başlamak üzere olan muharebe, tarihin belirleyici muharebelerinden biri olacak.”" }],
+      [.58, { en: "At 9.40 p.m., nearly 900 guns open fire along the whole front.",
+              tr: "Saat 21.40’ta 900’e yakın top bütün cephe boyunca ateş açar." }]
+    ] },
+  { s: "tanks", d: 10,
+    p: { kind: "sherman", n: 5, dust: true, dir: -1, wrecks: true },
+    cap: { en: "EL ALAMEIN · 24–31 OCTOBER 1942", tr: "EL ALAMEYN · 24–31 EKİM 1942" },
+    sub: [
+      [.05, { en: "Sappers clear lanes through the minefields; the tanks follow into a battle of attrition.",
+              tr: "İstihkâmcılar mayın tarlalarında yol açar; tanklar bir yıpratma savaşına dalar." }],
+      [.5, { en: "Among them are new American Shermans. Rommel hurries back from sick leave.",
+             tr: "Aralarında yeni Amerikan Sherman’ları da vardır. Rommel hastalık izninden koşa koşa döner." }]
+    ] },
+  { s: "jungle", d: 9,
+    p: { night: true, rain: true, n: 5, tracers: true, mud: true },
+    cap: { en: "GUADALCANAL · 23–26 OCTOBER 1942", tr: "GUADALCANAL · 23–26 EKİM 1942" },
+    sub: [
+      [.05, { en: "Night after night, in pouring rain, the Japanese attack Henderson Field.",
+              tr: "Japonlar gece gece, sağanak altında Henderson Field’a saldırır." }],
+      [.5, { en: "The Marines and the Army hold. The island has become a battle of exhaustion.",
+             tr: "Deniz piyadeleri ve kara askerleri direnir. Ada bir yıpranma savaşına dönmüştür." }]
+    ] },
+  { s: "naval", d: 9.5,
+    p: { skyMode: "day", ships: 3, types: ["carrier", "warship", "warship"], planes: 6, burnIdx: 0, flash: true },
+    cap: { en: "SANTA CRUZ ISLANDS · 26 OCTOBER 1942", tr: "SANTA CRUZ ADALARI · 26 EKİM 1942" },
+    sub: [
+      [.05, { en: "Carrier fleets clash again. The Hornet, which launched Doolittle’s raid, is sunk.",
+              tr: "Uçak gemisi filoları yine çatışır. Doolittle akınını başlatan Hornet batar." }],
+      [.5, { en: "Japan wins the day but loses many of its best remaining aircrews.",
+             tr: "Günü Japonya kazanır, ama elindeki en iyi pilotların çoğunu yitirir." }]
+    ] }
+] };
+
+/* --------------------------------------------------------------- NOVEMBER 1942 */
+F["1942-11"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "NOVEMBER 1942", tr: "KASIM 1942" },
+                             subT: { en: "The End of the Beginning", tr: "Başlangıcın Sonu" } } },
+  { s: "landing", d: 10, look: "dawn",
+    p: { beach: "sand", craft: 6, smoke: true },
+    cap: { en: "NORTH AFRICA · 8 NOVEMBER 1942", tr: "KUZEY AFRİKA · 8 KASIM 1942" },
+    sub: [
+      [.05, { en: "Operation Torch lands American and British troops at Casablanca, Oran and Algiers.",
+              tr: "Meşale Harekâtı, Amerikan ve İngiliz askerlerini Kazablanka, Oran ve Cezayir’e çıkarır." }],
+      [.5, { en: "Vichy troops fight for three days, then stop. Germany marches into Vichy France.",
+             tr: "Vichy birlikleri üç gün savaşıp ateşi keser. Almanya, Vichy Fransası’nı işgal eder." }]
+    ] },
+  { s: "radio", d: 12,
+    p: { mic: true, family: true, dial: true },
+    cap: { en: "MANSION HOUSE, LONDON · 10 NOVEMBER 1942", tr: "MANSION HOUSE, LONDRA · 10 KASIM 1942" },
+    sub: [
+      [.04, { en: "Rommel is in retreat. Soon church bells will ring in Britain for El Alamein.",
+              tr: "Rommel geri çekiliyor. Yakında İngiltere’de çanlar El Alameyn için çalacak." }],
+      // Churchill, Mansion House, 10 November 1942 (SPEC Appendix A), split over two cards.
+      [.37, { en: "CHURCHILL: “Now this is not the end. It is not even the beginning of the end.”",
+              tr: "CHURCHILL: “Şimdi bu son değil. Sonun başlangıcı bile değil.”" }],
+      [.71, { en: "CHURCHILL: “But it is, perhaps, the end of the beginning.”",
+              tr: "CHURCHILL: “Ama belki de başlangıcın sonu.”" }]
+    ] },
+  { s: "noir", d: 12,
+    p: { desk: true, lamp: true, papers: true, typewriter: true, figure: true, blinds: true },
+    cap: { en: "ANKARA · 11 NOVEMBER 1942", tr: "ANKARA · 11 KASIM 1942" },
+    sub: [
+      [.04, { en: "Türkiye passes a one-off Capital Tax to meet war costs.",
+              tr: "Türkiye, savaş giderleri için tek seferlik Varlık Vergisi çıkarır." }],
+      [.33, { en: "Non-Muslim citizens are assessed at many times the rate of Muslims.",
+              tr: "Gayrimüslim yurttaşlara, Müslümanların kat kat üstünde vergi biçilir." }],
+      [.62, { en: "Those who cannot pay lose their property; 1,200–1,400 are sent to labour camps at Aşkale.",
+              tr: "Ödeyemeyenlerin malı satılır; 1.200–1.400 kişi Aşkale’de çalışma kamplarına gönderilir." }]
+    ] },
+  { s: "naval", d: 10,
+    p: { skyMode: "night", ships: 5, types: ["warship", "warship", "warship", "warship", "warship"], flash: true, sink: true, sinkIdx: 2, burnIdx: 0 },
+    cap: { en: "GUADALCANAL · 12–15 NOVEMBER 1942", tr: "GUADALCANAL · 12–15 KASIM 1942" },
+    sub: [
+      [.05, { en: "Warships fight at point-blank range in the dark. Two American admirals are killed.",
+              tr: "Savaş gemileri karanlıkta çok yakından çarpışır. İki Amerikan amirali ölür." }],
+      [.5, { en: "On 15 November the Washington sinks the battleship Kirishima. Japan’s last big convoy is destroyed.",
+             tr: "15 Kasım’da Washington, Kirishima zırhlısını batırır. Japonya’nın son büyük konvoyu yok edilir." }]
+    ] },
+  { s: "map", d: 11,
+    p: { region: "east",
+         title: { en: "OPERATION URANUS · 19–23 NOVEMBER 1942", tr: "URANÜS HAREKÂTI · 19–23 KASIM 1942" },
+         ink: "axis_1942_11",
+         arrows: [{ from: [42.5, 49.8], to: [43.5, 48.75], side: "allied" },
+                  { from: [45.0, 48.0], to: [43.6, 48.65], side: "allied" }],
+         stains: [{ at: "stalingrad", km: 55 }],
+         labels: ["stalingrad", { at: [43.53, 48.69], t: { en: "Kalach", tr: "Kalaç" } }, "rostov", "voronezh"],
+         rivers: ["don", "volga"] },
+    sub: [
+      [.05, { en: "On 19 and 20 November, the Red Army strikes the Romanian armies guarding the German flanks.",
+              tr: "19 ve 20 Kasım’da Kızıl Ordu, Alman kanatlarını koruyan Romen ordularına yüklenir." }],
+      [.48, { en: "On 23 November the pincers meet at Kalach. Some 250,000–300,000 Axis troops are trapped.",
+              tr: "23 Kasım’da kıskaçlar Kalaç’ta birleşir. 250.000–300.000 Mihver askeri çembere girer." }]
+    ] }
+] };
+
+/* --------------------------------------------------------------- DECEMBER 1942 */
+F["1942-12"] = { shots: [
+  { s: "title", d: 3.6, p: { t: { en: "DECEMBER 1942", tr: "ARALIK 1942" },
+                             subT: { en: "The Frozen Ring", tr: "Donmuş Çember" } } },
+  { s: "noir", d: 12,
+    p: { desk: true, lamp: true, phone: true, papers: true, figure: true },
+    cap: { en: "CHICAGO · 2 DECEMBER 1942", tr: "CHICAGO · 2 ARALIK 1942" },
+    sub: [
+      [.03, { en: "In Chicago, Fermi starts the first nuclear reactor.",
+              tr: "Chicago’da Fermi ilk nükleer reaktörü çalıştırır." }],
+      // Compton's coded call to Conant (SPEC Appendix A); the reply as given in Compton's account.
+      [.27, { en: "COMPTON, by telephone: “The Italian navigator has just landed in the new world.”",
+              tr: "COMPTON, telefonda: “İtalyan denizci az önce Yeni Dünya’ya ayak bastı.”" }],
+      [.61, { en: "CONANT: “Were the natives friendly?”",
+              tr: "CONANT: “Yerliler dost muydu?”" }],
+      [.8, { en: "COMPTON: “Everyone landed safe and happy.”",
+             tr: "COMPTON: “Herkes sağ salim ve mutlu indi.”" }]
+    ] },
+  { s: "map", d: 10,
+    p: { region: "east",
+         title: { en: "WINTER STORM · 12–23 DECEMBER 1942", tr: "KIŞ FIRTINASI · 12–23 ARALIK 1942" },
+         arrows: [{ from: [43.1, 47.6], to: [44.0, 48.25], side: "axis" },
+                  { from: [41.0, 49.9], to: [41.2, 48.4], side: "allied" }],
+         stains: [{ at: "stalingrad", km: 40 }],
+         labels: ["stalingrad", "rostov",
+                  { at: [43.14, 47.63], t: { en: "Kotelnikovo", tr: "Kotelnikovo" } },
+                  { at: [44.1, 48.35], t: { en: "Myshkova", tr: "Mışkova" } }],
+         rivers: ["don", "volga"] },
+    sub: [
+      [.05, { en: "On 12 December, Manstein’s panzers strike north from Kotelnikovo to break the ring.",
+              tr: "12 Aralık’ta Manstein’ın tankları çemberi kırmak için Kotelnikovo’dan kuzeye saldırır." }],
+      [.5, { en: "They get within 50 km of the pocket. Paulus, bound by Hitler’s orders, does not break out.",
+             tr: "Çemberin 50 km yakınına kadar gelirler. Hitler’in emirleriyle bağlı Paulus dışarı çıkmaz." }]
+    ] },
+  { s: "tanks", d: 10,
+    p: { kind: "panzer", n: 5, snow: true, dir: 1, wrecks: true },
+    cap: { en: "THE MYSHKOVA RIVER · 19–23 DECEMBER 1942", tr: "MIŞKOVA NEHRİ · 19–23 ARALIK 1942" },
+    sub: [
+      [.05, { en: "On 16 December the Red Army smashes the Italian army on the Don, far to the north-west.",
+              tr: "16 Aralık’ta Kızıl Ordu, çok daha kuzeybatıda Don’daki İtalyan ordusunu ezer." }],
+      [.5, { en: "Threatened from behind, the relief force turns back. The trapped army is on its own.",
+             tr: "Arkadan tehdit edilen kurtarma kuvveti geri döner. Kuşatılmış ordu kendi başına kalır." }]
+    ] },
+  { s: "winter", d: 8, look: "winter",
+    p: { n: 5, rifles: true, blizzard: true, fires: 2, dir: 1 },
+    cap: { en: "THE STALINGRAD POCKET · CHRISTMAS 1942", tr: "STALİNGRAD ÇEMBERİ · NOEL 1942" },
+    sub: [
+      [.06, { en: "In the pocket, soldiers starve and freeze. The airlift brings a fraction of what they need.",
+              tr: "Çemberde askerler açlıktan ve soğuktan kırılır. Hava köprüsü ihtiyacın ancak küçük bir kısmını getirir." }]
+    ] },
+  { s: "memorial", d: 12,
+    p: { candles: 8, star: true, stone: true,
+         inscription: { en: "17 December 1942", tr: "17 Aralık 1942" } },
+    cap: { en: "LONDON · MOSCOW · WASHINGTON · 17 DECEMBER 1942", tr: "LONDRA · MOSKOVA · WASHINGTON · 17 ARALIK 1942" },
+    sub: [
+      [.03, { en: "The Allies publicly condemn the murder of Europe’s Jews.",
+              tr: "Müttefikler, Avrupa Yahudilerinin katledilişini açıkça kınar." }],
+      // Joint Declaration by Members of the United Nations, 17 December 1942.
+      [.33, { en: "THE DECLARATION: “…Hitler’s oft-repeated intention to exterminate the Jewish people in Europe.”",
+              tr: "BİLDİRGE: “…Hitler’in defalarca dile getirdiği, Avrupa’daki Yahudi halkını yok etme niyeti…”" }],
+      [.73, { en: "In the Commons, the House rises and stands in silence.",
+              tr: "Avam Kamarası’nda milletvekilleri ayağa kalkıp saygıyla susar." }]
+    ] }
+] };
+
 })(window.WW2FILMS);

@@ -1014,26 +1014,38 @@
     de.style.scrollBehavior = prev;
   }
 
-  /* The deepest [data-anchor] crossing the reading line (just below the sticky
-     navigation), or the first one below it. */
+  /* [data-anchor] elements whose nearest [data-anchor] ancestor is `parent`. */
+  function anchorKids(parent) {
+    var all = parent.querySelectorAll('[data-anchor]'), out = [];
+    for (var i = 0; i < all.length; i++) {
+      var p = all[i].parentNode;
+      while (p && p !== parent && !(p.hasAttribute && p.hasAttribute('data-anchor'))) { p = p.parentNode; }
+      if (p === parent) { out.push(all[i]); }
+    }
+    return out;
+  }
+
+  /* The element being read: the deepest [data-anchor] crossing the reading line
+     just below the sticky navigation (or the first one after it). The search
+     descends level by level, so months far from the viewport are never laid out. */
   function captureAnchor() {
     if (!root) { return null; }
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-    var line = navBottom() + 8, best = null, below = null;
-    var list = root.querySelectorAll('[data-anchor]');
-    for (var i = 0; i < list.length; i++) {
-      var el = list[i];
-      if (!el.id) { continue; }
-      var r = el.getBoundingClientRect();
-      if (!r.height) { continue; }
-      if (r.top <= line && r.bottom > line) { best = el; }
-      else if (r.top > line) {
-        if (!below) { below = el; }
-        if (best) { break; }
+    var line = navBottom() + 8, parent = root, pick = null, depth = 0;
+    while (parent && depth++ < 8) {
+      var kids = anchorKids(parent), cross = null, below = null;
+      for (var i = 0; i < kids.length; i++) {
+        if (!kids[i].id) { continue; }
+        var r = kids[i].getBoundingClientRect();
+        if (!r.height) { continue; }
+        if (r.top <= line && r.bottom > line) { cross = kids[i]; break; }
+        if (r.top > line) { below = kids[i]; break; }
       }
+      if (cross) { pick = cross; parent = cross; continue; }
+      if (below) { pick = below; }
+      break;
     }
-    var a = best || below;
-    return { id: a ? a.id : null, top: a ? a.getBoundingClientRect().top : 0, y: y };
+    return { id: pick ? pick.id : null, top: pick ? pick.getBoundingClientRect().top : 0, y: y };
   }
 
   function restoreAnchor(a) {
@@ -1403,8 +1415,11 @@
     var h = '';
     try { h = decodeURIComponent((location.hash || '').slice(1)); } catch (e) { h = ''; }
     if (!h) { return; }
-    var el = document.getElementById(h);
-    if (el) { try { el.scrollIntoView(true); } catch (e2) { errors.push(e2); } }
+    var el = document.getElementById(h), de = document.documentElement, prev = de.style.scrollBehavior;
+    if (!el) { return; }
+    de.style.scrollBehavior = 'auto';
+    try { el.scrollIntoView(true); } catch (e2) { errors.push(e2); }
+    de.style.scrollBehavior = prev;
   }
 
   /* ------------------------------------------------------------------ */
