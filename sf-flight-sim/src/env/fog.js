@@ -180,10 +180,13 @@ vec4 envMarineE( vec3 ro, vec3 rd, float tMax, out float tEntry ) {
 					float cx;
 					float ce;
 					float topE = envMarineTop( pe, lod, ce );
-					float topS = envMarineTop( pe + envFog.sunH * 90.0, lod, cx );
-					float g = ( topS - topE ) / 90.0;
+					float off = max( 90.0, exp2( lod ) / lodK * 1.5 );
+					float topS = envMarineTop( pe + envFog.sunH * off, lod, cx );
+					float g = 2.5 * ( topS - topE ) / off; // exaggerated: stands in for self-shadowing
 					float ndl = ( sd.y - g * sunHl ) * inversesqrt( 1.0 + g * g );
-					shade = clamp( 1.0 + ( ndl - sd.y ) / max( sd.y, 0.35 ) * 0.9, 0.5, 1.4 );
+					// billow peaks catch more light than the troughs between them
+					float hRel = clamp( ( topE / ( envFog.marineA.y * mix( 0.5, 1.0, ce ) ) - 0.68 ) / 0.45, 0.0, 1.0 );
+					shade = clamp( ( 1.0 + ( ndl - sd.y ) / max( sd.y, 0.35 ) * 0.9 ) * ( 0.78 + 0.36 * hRel ), 0.45, 1.45 );
 				}
 				// light is scattered about one mean free path into the medium
 				float mfp = min( len, 1.0 / rho );

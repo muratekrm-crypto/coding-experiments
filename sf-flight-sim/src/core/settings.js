@@ -4,7 +4,7 @@
 const DEFAULTS = {
   aircraftId: 'c172', // 'c172' | 'b737' | 'fa18'
   spawnId: 'sfo-28r', // see src/world/airports/spawns.js
-  timeOfDay: 16.5, // local solar-ish hours, 0..24
+  timeOfDay: 16.5, // Pacific Daylight clock time (hours, 0..24) on 2026-09-27
   fog: 0.35, // 0 = crystal clear, 1 = Karl the Fog rolls in thick
   clouds: 0.4, // 0..1 coverage
   wind: { speedKt: 8, fromDeg: 280 }, // typical SFO westerlies

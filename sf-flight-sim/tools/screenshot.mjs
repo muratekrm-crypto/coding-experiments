@@ -51,6 +51,6 @@ if (evalExpr) {
   await page.waitForTimeout(1500);
 }
 mkdirSync(dirname(out), { recursive: true });
-await page.screenshot({ path: out });
+await page.screenshot({ path: out, timeout: 240000 });
 console.log('saved', out);
 await browser.close();

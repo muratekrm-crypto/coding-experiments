@@ -291,21 +291,22 @@ export async function init(ctx) {
 
     // marine layer colours (HDR)
     const sinEl = Math.max(0, sunDirection.y);
-    const glow = [0.07, 0.042, 0.022];
+    const glow = [0.055, 0.042, 0.03]; // city light scattered in the fog/cloud bases (LED + sodium mix)
     const litK = (0.12 + 0.2 * sinEl) * sunDim;
     const fs = sunIrrFog;
+    const moonTop = moonLightK * 0.22 * Math.max(moonDirection.y, 0.2); // moonlit fog tops at night
     envFogValue.marineLit.set(
-      fs[0] * litK + amb[0] * 1.3 + glow[0] * night * 0.4,
-      fs[1] * litK + amb[1] * 1.3 + glow[1] * night * 0.4,
-      fs[2] * litK + amb[2] * 1.3 + glow[2] * night * 0.4,
+      fs[0] * litK + amb[0] * 1.3 + glow[0] * night * 0.35 + moonTop * 0.72,
+      fs[1] * litK + amb[1] * 1.3 + glow[1] * night * 0.35 + moonTop * 0.82,
+      fs[2] * litK + amb[2] * 1.3 + glow[2] * night * 0.35 + moonTop,
     );
     // inside the layer: multiply-scattered light is nearly neutral grey (desaturated sky + sun)
     const ambLum = 0.2126 * amb[0] + 0.7152 * amb[1] + 0.0722 * amb[2];
     const shK = 0.07 * sunDim * Math.min(1, sinEl * 3 + 0.15);
     envFogValue.marineShade.set(
-      (ambLum + (amb[0] - ambLum) * 0.3) * 1.15 + fs[0] * shK + glow[0] * night,
-      (ambLum + (amb[1] - ambLum) * 0.3) * 1.15 + fs[1] * shK + glow[1] * night,
-      (ambLum + (amb[2] - ambLum) * 0.3) * 1.15 + fs[2] * shK + glow[2] * night,
+      (ambLum + (amb[0] - ambLum) * 0.3) * 1.15 + fs[0] * shK + glow[0] * night * 0.75,
+      (ambLum + (amb[1] - ambLum) * 0.3) * 1.15 + fs[1] * shK + glow[1] * night * 0.75,
+      (ambLum + (amb[2] - ambLum) * 0.3) * 1.15 + fs[2] * shK + glow[2] * night * 0.75,
     );
 
     // --- sky dome

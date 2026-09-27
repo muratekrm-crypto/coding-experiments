@@ -282,7 +282,7 @@ export function createMarineLayer(fogValue) {
       const amount = smoothstep(0.16, 0.95, fog);
       const reach = 0.52 + 0.34 * Math.sqrt(amount); // ~0.64 ≈ Ocean Beach, ~0.8 = mid-Bay
       const edgeW = 0.03;
-      fogValue.marineA.set(amount > 0.001 ? (1 / 150 + (1 / 38 - 1 / 150) * amount) * Math.min(1, amount * 8) : 0, 185 + 300 * amount, reach, edgeW);
+      fogValue.marineA.set(amount > 0.001 ? (1 / 150 + (1 / 38 - 1 / 150) * amount) * Math.min(1, amount * 8) : 0, 150 + 300 * amount, reach, edgeW);
       fogValue.marineB.x = steps;
       fogValue.marineB.z = windDrift.x;
       fogValue.marineB.w = windDrift.y;

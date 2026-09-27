@@ -72,7 +72,7 @@ for (const spawn of spawns) {
     };
   });
   const file = `${outDir}/${aircraft}-${spawn}.png`;
-  await page.screenshot({ path: file });
+  await page.screenshot({ path: file, timeout: 240000 });
   console.log(`\n=== ${spawn} (${aircraft}) boot ${bootMs} ms -> ${file}`);
   console.log(JSON.stringify(info));
   if (errors.length) {

@@ -27,9 +27,14 @@ ctx.bus       EventBus: on(type, fn) -> unsubscribe, emit(type, payload)
 ctx.settings  { aircraftId, spawnId, timeOfDay(0-24 h), fog(0-1), clouds(0-1), wind{speedKt,fromDeg},
                 quality('low'|'medium'|'high'), units('imperial'|'metric'), lang('tr'|'en'), showHud, volume, invertPitch, set(key, value) }
 ctx.world     World (src/core/world.js): terrain, surfaces, obstacles, groundAt(x,z,out), collide(x,y,z,r)
-ctx.aircraft  { id, config, sim, state } — the player aircraft (replaced on aircraft/spawn change)
+ctx.aircraft  { id, config, sim, state }
+ctx.aircraftVisual set by aircraft system: { holder (Object3D at the aircraft), info: {cockpitEye, chase, radius}, ... } — the player aircraft (replaced on aircraft/spawn change)
 ctx.input     { controls, update(dt), bindings, reset(state) }
-ctx.env       set by env system: { sun: DirectionalLight, sunDirection: Vector3 (unit, towards sun), ... }
+ctx.env       set by env system: { sun (key light; becomes the moon at night), sunDirection, moonDirection, lightDirection,
+              hemi, ambient, nightFactor 0..1, sunElevation, timeOfDay, exposure, fogColor, skyColor, sunColor,
+              fogUniforms, skyTexture, setTimeOfDay(h,{immediate}), marineDensityAt(x,y,z), visibilityAt(x,y,z) }
+              The env system OWNS scene.fog, scene.background, scene.environment and renderer.toneMappingExposure,
+              and replaces three's fog shader chunks (altitude haze + Karl the Fog for every material).
 ctx.airports  set by airports system: { RUNWAYS, SPAWNS, surfaces, lights, towerCab, obstacles }
 ctx.ui        set by ui system (debug/scripting): { toast, showStart, fly, pause, resume, openMap, closeMap, crash, mode, hud, map }
 ctx.cameraMode 'chase' | 'cockpit' | 'orbit' | 'tower' | 'flyby' (set by camera system)
@@ -46,7 +51,9 @@ vertex shader and `#include <logdepthbuf_pars_fragment>` + `#include <logdepthbu
 the fragment shader, otherwise depth sorting against the rest of the world breaks.
 **polygonOffset does nothing** under the log depth buffer (shaders write gl_FragDepth). For decals/draped
 geometry use `applyDepthBias` from src/world/airports/pavement.js or lift the geometry.
-Fog: respect `scene.fog` (use `fog: true` + fog chunks) so distant things fade consistently.
+Fog: respect `scene.fog` (use `fog: true` + fog chunks) so distant things fade consistently. Custom ShaderMaterials
+with `fog: true` must include the `fog_vertex` chunk and merge `ctx.env.fogUniforms` into their uniforms (otherwise
+they get plain FogExp2 without Karl).
 
 ## System modules
 
