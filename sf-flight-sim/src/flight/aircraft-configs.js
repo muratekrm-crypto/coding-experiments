@@ -72,7 +72,7 @@ const C172 = {
     propDiameter: 1.93,
     slipstreamTail: 0.5, // share of the propwash dynamic pressure the tail sees
     idlePower: 0.06,
-    rpmIdle: 0.26, rpmStatic: 0.86, rpmMax: 2700, cruiseSpeed: 62,
+    rpmIdle: 0.25, rpmStatic: 0.9, rpmMax: 2700, cruiseSpeed: 62, // engineRpm = fraction of 2700 rpm
     spoolTime: 0.3,
     torqueRig: 0.7, // aircraft rigged for no roll at 70 % power
     pFactor: 0.12, // m: thrust-line offset at high AoA (left yaw)
@@ -86,7 +86,7 @@ const C172 = {
       { name: 'left', x: -1.27, y: -1.25, z: 0.4, radius: 0.24, steerable: false, brakes: true, compression: 0.05, stroke: 0.15 },
       { name: 'right', x: 1.27, y: -1.25, z: 0.4, radius: 0.24, steerable: false, brakes: true, compression: 0.05, stroke: 0.15 },
     ],
-    steerMaxDeg: 30, steerHighSpeedDeg: 8, steerRate: 90,
+    steerMaxDeg: 25, steerHighSpeedDeg: 8, steerRate: 90,
     rollingResistance: 0.02, breakaway: 0.035, brakeMu: 0.5,
     cornering: 7, relaxation: 0.3, damping: 0.55,
   },
@@ -168,7 +168,7 @@ const B737 = {
   propulsion: {
     type: 'jet',
     thrustMax: 121000, // per engine, sea-level static
-    idleN: 0.22, idleThrust: 0.035,
+    idleN: 0.22, idleThrust: 0.035, // engineRpm = N1 fraction
     spoolUp: 7.0, spoolDown: 4.0,
     lapseM: 0.85, lapseM2: 0.5,
     positions: [[-4.9, -1.0, -4.5], [4.9, -1.0, -4.5]],
@@ -248,7 +248,7 @@ const FA18 = {
     geLift: 0.2,
     CDgear: 0.022, CDsb: 0.05, CLsb: 0, Cmgear: 0, Cmsb: 0,
     flaps: {
-      dCL0: [0, 0.42, 0.55],
+      dCL0: [0, 0.5, 0.8],
       clMax: [1.85, 2.15, 2.35],
       dCD: [0, 0.035, 0.07],
       dCm: [0, -0.02, -0.04],
@@ -264,7 +264,7 @@ const FA18 = {
     thrustMax: 49000, // per engine, military (dry)
     thrustAB: 79000, // per engine, max afterburner
     abThreshold: 0.95,
-    idleN: 0.62, idleThrust: 0.03,
+    idleN: 0.28, idleThrust: 0.03, // engineRpm = N1 fraction
     spoolUp: 3.0, spoolDown: 2.5,
     lapseM: 0.2, lapseM2: 0.4,
     positions: [[-0.55, -0.1, 6.0], [0.55, -0.1, 6.0]],

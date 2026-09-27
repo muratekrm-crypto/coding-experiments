@@ -160,7 +160,7 @@ export async function init(ctx) {
       for (const code of AIRPORT_CODES) perAirport[code].pavement.userData.uniforms.uNight.value = night;
       structMat.userData.uniforms.uNight.value = night;
       const w = c.settings?.wind ?? wind;
-      socks.update(dt, w);
+      socks.update(dt, w, night);
     },
   };
 }

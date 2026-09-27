@@ -173,6 +173,8 @@ export async function init(ctx) {
   renderReplayBanner();
   touch.renderText();
   hud.relayout();
+  hud.setVisible(ctx.settings.showHud);
+  map.setVisible(ctx.settings.showHud);
 
   // ---- flows -----------------------------------------------------------------------------------
   function layoutLargeMap() {
@@ -410,6 +412,29 @@ export async function init(ctx) {
     replayBanner.classList.toggle('sf-hidden', !replaying || crash.open);
     if (replaying) closeMap();
   });
+  // mission radio (English phraseology via the audio system's speech, when available + callouts on)
+  const say = (text, role = 'tower') => {
+    if (ctx.settings.callouts) ctx.audio?.say?.(text, { role });
+  };
+  const DIGITS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'niner'];
+  const spell = (v) => String(v).split('').map((c) => DIGITS[+c] ?? c).join(' ');
+  const rwySpoken = (id) => `${spell(parseInt(id, 10))}${/L$/.test(id) ? ' left' : /R$/.test(id) ? ' right' : ''}`;
+  bus.on('mission:start', ({ id } = {}) => {
+    const w = ctx.settings.wind ?? { fromDeg: 280, speedKt: 8 };
+    const wind = `wind ${spell(String(Math.round(w.fromDeg / 10) * 10).padStart(3, '0'))} at ${spell(Math.round(w.speedKt))}`;
+    const lines = {
+      'gg-under': 'Golden Gate run, cleared. Descend through the gates and pass under mid-span.',
+      alcatraz: 'Alcatraz circuit, cleared. Keep the island on your left.',
+      'bay-bridge': 'Bay Bridge run, cleared. Under the west spans, watch the U-turn.',
+      downtown: 'Downtown slalom, cleared. Mind the towers.',
+      'sfo-28l': `Runway ${rwySpoken('28L')}, cleared to land, ${wind}.`,
+    };
+    if (lines[id]) say(lines[id], id === 'sfo-28l' ? 'tower' : 'approach');
+  });
+  bus.on('mission:complete', ({ id, result } = {}) => {
+    if (id === 'sfo-28l') say(result?.stars >= 2 ? 'Nice landing. Welcome to San Francisco.' : 'Welcome to San Francisco.');
+    else say(result?.stars >= 3 ? 'Course complete. Outstanding flying!' : 'Course complete. Nice flying!');
+  });
   bus.on('viewport:resize', () => hud.relayout());
   window.addEventListener('resize', () => hud.relayout());
 
@@ -503,6 +528,40 @@ export async function init(ctx) {
     }
   });
 
+  // ---- gamepad: Start = pause / resume, A or Start = FLY / retry, B closes help (edge-detected) -----
+  const padPrev = new Uint8Array(17);
+  function pollGamepad() {
+    const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : null;
+    if (!pads) return;
+    let a = false;
+    let start = false;
+    let b = false;
+    for (const p of pads) {
+      if (!p || p.mapping !== 'standard') continue;
+      a ||= !!p.buttons[0]?.pressed;
+      b ||= !!p.buttons[1]?.pressed;
+      start ||= !!p.buttons[9]?.pressed;
+    }
+    const edge = (i, v) => {
+      const e = v && !padPrev[i];
+      padPrev[i] = v ? 1 : 0;
+      return e;
+    };
+    const aE = edge(0, a);
+    const bE = edge(1, b);
+    const sE = edge(9, start);
+    if (help.open) {
+      if (bE || sE) closeHelp();
+    } else if (results.open) {
+      if (aE || sE) results.el.querySelector('[data-focus-id="r-retry"]')?.click();
+    } else if (menu.open) {
+      if (aE || sE) menu.fly();
+    } else if (crash.open && !crash.replaying) {
+      if (aE || sE) ctx.bus.emit('sim:reset');
+    } else if (sE) togglePause();
+    // (B is the gear button in flight: never used to leave a dialog, it would toggle the gear)
+  }
+
   // ---- per-frame toasts from state polling ------------------------------------------------------
   function pollState(s) {
     const flag = (key, now, on, off, ic) => {
@@ -569,6 +628,8 @@ export async function init(ctx) {
     menu,
   };
 
+  syncTouch();
+
   // ---- system -------------------------------------------------------------------------------------
   return {
     update(dt) {
@@ -579,6 +640,7 @@ export async function init(ctx) {
         lastVs = s.verticalSpeed ?? 0;
         lastFlightTime = s.time ?? 0;
       }
+      pollGamepad();
       missions.update(dt);
       if (!menu.open) {
         hud.update(dt);

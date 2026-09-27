@@ -320,7 +320,9 @@ export function buildC172(spec) {
     green: atlas.swatch('greenlens', '#1f9a3a', 0.2, 0),
     antenna: atlas.swatch('antenna', '#1c1c1c', 0.5, 0),
   };
+  const tPaint0 = performance.now();
   paintLivery(atlas, R);
+  const tPaint = performance.now() - tPaint0;
 
   // ---- bones ----------------------------------------------------------------------------
   const P = C172.prop;
@@ -523,7 +525,9 @@ export function buildC172(spec) {
     { type: 'strobe', color: 0xffffff, pos: [5.56, 1.26, 2.0] },
     { type: 'beacon', color: 0xff1a0a, pos: [0, 1.56, 7.72] },
   ];
+  const timings = { paint: tPaint };
   return {
+    timings,
     id: 'c172',
     mb,
     atlas,
@@ -559,7 +563,7 @@ function buildGear(mb, sw, spec) {
   for (const leg of spec.legs) {
     const i = leg.index;
     if (leg.kind === 'nose') {
-      const r = C172.tyre.nose.r;
+      const r = clampR(leg.radius, C172.tyre.nose.r);
       const cy = leg.y + r;
       const top = [0, -0.44, Math.min(leg.z - 0.1, 0.9)];
       const steer = mb.addBone(`steer${i}`, { parent: 'root', pivot: top, axis: [0, 1, 0] });
@@ -576,7 +580,7 @@ function buildGear(mb, sw, spec) {
       out.wheels.push({ index: i, kind: 'nose', bone: `wheel${i}`, steer: `steer${i}`, oleo: `oleo${i}`, radius: r, center: [leg.x, cy, leg.z], contact: [leg.x, leg.y, leg.z], indices: leg.indices });
     } else {
       const side = leg.side;
-      const r = C172.tyre.main.r;
+      const r = clampR(leg.radius, C172.tyre.main.r);
       const cy = leg.y + r;
       const root = [side * 0.42, -0.5, leg.z - 0.08];
       const legBone = mb.addBone(`leg${i}`, { parent: 'root', pivot: root, axis: [0, 0, side] });
@@ -594,6 +598,11 @@ function buildGear(mb, sw, spec) {
     }
   }
   return out;
+}
+
+/** Config tyre radius, kept within ±35 % of the design so fairings still fit. */
+function clampR(r, design) {
+  return Number.isFinite(r) ? Math.min(Math.max(r, design * 0.8), design * 1.35) : design;
 }
 
 function pantProfile(h) {
@@ -657,7 +666,7 @@ function animateC172(b, v, gear) {
   for (const w of gear.wheels) {
     const comp = v.compression[w.index] ?? 0;
     if (w.kind === 'nose') {
-      hinge(b[w.steer], -v.steer * C172.maxSteerDeg * DEG);
+      hinge(b[w.steer], -v.steerDeg * DEG);
       pose(b[w.oleo], b[w.oleo].userData.axis, 0, 0, Math.min(comp, 0.14), 0);
     } else {
       // spring leg: compression bends the leg up

@@ -92,9 +92,15 @@ void main() {
     gl_PointSize = 0.0;
     return;
   }
-  // pull toward the camera so in-pavement lights are not swallowed by the pavement at grazing angles
+  // Pull the sprite toward the camera so the ground just in front of a light does not cut the lower
+  // half of its screen-aligned sprite at grazing angles. The pull is what the sprite's core needs at
+  // this viewing angle (tiny when looking down from above, so terminals and aircraft still occlude
+  // the lights behind them) and never more than 60 m (hills still occlude distant lights).
   vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-  float pull = min(0.4 + dist * 0.006, 40.0);
+  float below = asin(clamp(e.y, -1.0, 1.0));          // light's angle below the eye's horizon
+  float coreRad = 0.75 * px / uProjScale;             // radius of the core + inner glare (radians)
+  float pull = below > 0.0 ? dist * coreRad / (max(below, 0.002) + coreRad) : dist * 0.01;
+  pull = min(0.4 + pull, 60.0);
   mvPosition.xyz *= max(1.0 - pull / dist, 0.02);
   gl_Position = projectionMatrix * mvPosition;
   // the sprite is larger than the light: the outer part carries a faint glare halo (distant lights)

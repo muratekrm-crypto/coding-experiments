@@ -312,15 +312,16 @@ function paintCockpitBand(atlas, R) {
     const dstO = o.getImageData(reg.x, reg.y, W, H);
     const srcC = g.getImageData(src.x, src.y, src.w, src.h);
     const srcO = o.getImageData(src.x, src.y, src.w, src.h);
-    for (let j = 0; j < H; j++) {
-      for (let i = 0; i < W; i++) {
-        const z = reg.a0 + ((i + 0.5) / W) * (reg.a1 - reg.a0);
+    for (let i = 0; i < W; i++) {
+      // one section per column (z is constant down a column)
+      const z = reg.a0 + ((i + 0.5) / W) * (reg.a1 - reg.a0);
+      section(z, S);
+      const sx = Math.min(src.w - 1, Math.max(0, Math.floor(src.px(z) - src.x)));
+      const e = 2 / S.nt;
+      for (let j = 0; j < H; j++) {
         const t = reg.b1 + ((j + 0.5) / H) * (reg.b0 - reg.b1);
-        const th = t * Math.PI * 2;
-        section(z, S);
-        const c = Math.abs(Math.cos(th));
-        const y = S.yc + (S.yt - S.yc) * Math.pow(c, 2 / S.nt);
-        const sx = Math.min(src.w - 1, Math.max(0, Math.floor(src.px(z) - src.x)));
+        const c = Math.abs(Math.cos(t * Math.PI * 2));
+        const y = S.yc + (S.yt - S.yc) * Math.pow(c, e);
         const sy = Math.min(src.h - 1, Math.max(0, Math.floor(src.py(y) - src.y)));
         const si = (sy * src.w + sx) * 4;
         const di = (j * W + i) * 4;
@@ -428,8 +429,10 @@ export function buildB737(spec) {
     }
     g.stroke();
   });
+  const tPaint0 = performance.now();
   paintLivery(atlas, R);
   paintCockpitBand(atlas, R);
+  const tPaint = performance.now() - tPaint0;
 
   // ---- bones ------------------------------------------------------------------------------
   const wingSpanS = (x) => x / WING.tip; // stations are laid out ~ linearly in x
@@ -764,7 +767,9 @@ export function buildB737(spec) {
     { type: 'beacon', color: 0xff1a0a, pos: [0, 2.12, 18.5] },
     { type: 'beacon', color: 0xff1a0a, pos: [0, -2.33, 20.95] },
   ];
+  const timings = { paint: tPaint };
   return {
+    timings,
     id: 'b737',
     mb,
     atlas,
@@ -803,7 +808,7 @@ function buildGear(mb, sw, spec) {
   for (const leg of spec.legs) {
     const i = leg.index;
     if (leg.kind === 'nose') {
-      const r = 0.345;
+      const r = Number.isFinite(leg.radius) ? leg.radius : 0.345;
       const cy = leg.y + r;
       const pivot = [0, -1.3, leg.z + 0.45];
       mb.addBone(`nose${i}`, { parent: 'root', pivot, axis: [1, 0, 0] });
@@ -841,7 +846,7 @@ function buildGear(mb, sw, spec) {
       out.wheels.push({ index: i, kind: 'nose', bone: `wheel${i}`, leg: `nose${i}`, steer: `steer${i}`, oleo: `oleo${i}`, radius: r, center: [leg.x, cy, leg.z], contact: [leg.x, leg.y, leg.z], indices: leg.indices, doors: [`ndoorL${i}`, `ndoorR${i}`] });
     } else {
       const side = leg.side;
-      const r = 0.565;
+      const r = Number.isFinite(leg.radius) ? leg.radius : 0.565;
       const cy = leg.y + r;
       const pivot = [side * 2.3, -1.55, leg.z];
       mb.addBone(`main${i}`, { parent: 'root', pivot, axis: [0, 0, -side] }); // + = retract inboard
@@ -912,7 +917,7 @@ function animate737(b, v, gear, spoilerDefs) {
     if (w.kind === 'nose') {
       const ext = smooth(0.15, 1, g);
       hinge(b[w.leg], (1 - ext) * 98 * DEG); // swings forward/up into the well
-      hinge(b[w.steer], g > 0.99 ? -v.steer * B737.maxSteerDeg * DEG * 0.4 : 0);
+      hinge(b[w.steer], g > 0.99 ? -v.steerDeg * DEG : 0);
       pose(b[w.oleo], b[w.oleo].userData.axis, 0, 0, g > 0.99 ? comp : 0, 0);
       const door = g < 0.02 ? 0 : smooth(0, 0.18, g);
       hinge(b[w.doors[0]], door * 82 * DEG);

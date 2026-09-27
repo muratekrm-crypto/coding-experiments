@@ -116,7 +116,7 @@ describe('sanity heights (real DEM)', () => {
 
 describe('flatten zones', () => {
   it('SFO airfield is baked flat at the zone height', { timeout: 30000 }, () => {
-    const zone = FLATTEN_ZONES[0];
+    const zone = FLATTEN_ZONES.find((z) => /SFO/i.test(z.name)) ?? FLATTEN_ZONES[0];
     const sfo = at(37.6213, -122.379);
     expect(pointInPolygon(zone.polygon, sfo.x, sfo.z)).toBe(true);
     expect(hf.getHeight(sfo.x, sfo.z)).toBeCloseTo(zone.height, 3);

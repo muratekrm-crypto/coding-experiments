@@ -65,7 +65,7 @@ uniform vec4 uFade; // minor fade start/end, major fade start/end (m)
 const vec3 ROAD_COL[9] = vec3[9](
   vec3(0.2, 0.2, 0.19), vec3(0.17, 0.17, 0.165), vec3(0.075, 0.075, 0.073), vec3(0.08, 0.08, 0.078),
   vec3(0.085, 0.085, 0.083), vec3(0.085, 0.085, 0.083), vec3(0.11, 0.11, 0.105), vec3(0.09, 0.09, 0.088), vec3(0.2));
-const float ROAD_GLOW[9] = float[9](0.55, 0.5, 0.45, 0.42, 0.36, 0.3, 0.0, 0.26, 0.0);
+const float ROAD_GLOW[9] = float[9](0.3, 0.28, 0.22, 0.2, 0.17, 0.14, 0.0, 0.12, 0.0);
 const float ROAD_SPACING[9] = float[9](${LAMP_SPACING.map((v) => (v || 40).toFixed(1)).join(', ')});
 float roadStep( float e, float x, float w ) { return clamp( ( x - e ) / max( w, 1e-4 ) + 0.5, 0.0, 1.0 ); }
 float roadPulseInt( float x, float a, float b ) { return floor( x ) * ( b - a ) + clamp( fract( x ), a, b ) - a; }
@@ -124,10 +124,11 @@ diffuseColor.a *= ( 1.0 - smoothstep( rFade.x, rFade.y, rDist ) ) * mix( 0.35, 1
 vec3 rEmit = vec3( 0.0 );
 if ( uNight > 0.001 ) {
   float sp = ROAD_SPACING[ rc ];
-  float pool = pow( 0.5 + 0.5 * cos( 6.2831853 * ( rV / sp - 0.5 ) ), 3.0 );
-  pool = mix( pool, 0.3125, smoothstep( 0.02, 0.12, rFwV / sp ) );
+  // pools of light under the lamps (v = (k + ½)·spacing, see lights.js), averaged when unresolved
+  float pool = pow( 0.5 + 0.5 * cos( 6.2831853 * ( rV / sp - 0.5 ) ), 4.0 );
+  pool = mix( pool, 0.273, smoothstep( 0.02, 0.12, rFwV / sp ) );
   vec3 lampCol = rc <= ${RC.TRUNK} ? vec3( 1.0, 0.78, 0.5 ) : vec3( 1.0, 0.56, 0.22 );
-  rEmit = lampCol * ( 0.06 + 0.94 * pool ) * ROAD_GLOW[ rc ] * uNight;
+  rEmit = lampCol * ( 0.04 + 1.25 * pool ) * ROAD_GLOW[ rc ] * uNight;
   rEmit += rAlb * rMark * 0.4 * uNight; // retro-reflective paint
 }
 `;

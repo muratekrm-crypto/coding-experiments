@@ -151,7 +151,7 @@ function namedPalms(R, nameOf) {
 }
 
 // ---- materials -----------------------------------------------------------------------------------
-const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
+const lin = (hex) => new THREE.Color(hex); // sRGB hex → linear working space (ColorManagement)
 const glslVec3Array = (name, arr) => `const vec3 ${name}[${arr.length}] = vec3[${arr.length}](${arr.map((h) => {
   const c = lin(h);
   return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`;
@@ -336,7 +336,7 @@ export function createTrees(ctx, { landcover, buildings, roads, roadName }) {
   const lc = landcover ? createLandcoverSampler(landcover) : null;
   let lod = TREE_LOD[ctx.settings.quality] ?? TREE_LOD.medium;
   // uLeafGlow: foliage translucency / multiple scattering — lifts the shaded side (day only)
-  const uniforms = { uTime: { value: 0 }, uLeafGlow: { value: 0.45 } };
+  const uniforms = { uTime: { value: 0 }, uLeafGlow: { value: 0.22 } };
   const group = new THREE.Group();
   group.name = 'city-trees';
 
@@ -580,7 +580,7 @@ export function createTrees(ctx, { landcover, buildings, roads, roadName }) {
   function update(camera, { dt = 0, unlimited = false, budgetMs = 2.5, night = 0 } = {}) {
     frame++;
     uniforms.uTime.value += dt;
-    uniforms.uLeafGlow.value = 0.45 * (1 - night);
+    uniforms.uLeafGlow.value = 0.22 * (1 - night);
     if (ctx.settings.quality !== lastQuality) {
       lastQuality = ctx.settings.quality;
       lod = TREE_LOD[lastQuality] ?? TREE_LOD.medium;

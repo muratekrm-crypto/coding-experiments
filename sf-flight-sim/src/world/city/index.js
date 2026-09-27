@@ -176,8 +176,8 @@ const LIT_TABLE = [
   [8, 0.18, 0.6, 0.5],
   [12, 0.1, 0.7, 0.6],
   [17, 0.3, 0.75, 0.85],
-  [19, 0.4, 0.55, 0.85],
-  [21, 0.36, 0.34, 0.6],
+  [19, 0.4, 0.55, 0.75],
+  [21, 0.36, 0.34, 0.45],
   [23, 0.26, 0.2, 0.3],
   [24, 0.2, 0.14, 0.15],
 ];
@@ -279,7 +279,8 @@ export async function init(ctx, { allowMock = false } = {}) {
   progress('City: roads…', 0.8);
   const roads = R ? createRoads(ctx, R) : null;
   if (roads) ctx.scene.add(roads.group);
-  const streetLights = roads ? createStreetLights(ctx, R, roads.classes, roads.draw) : null;
+  const blocked = buildings ? (x, y, z) => buildings.obstacles.query(x, y, z, 0.6) >= 0 : null;
+  const streetLights = roads ? createStreetLights(ctx, R, roads.classes, roads.draw, blocked) : null;
   if (streetLights) ctx.scene.add(streetLights.points);
   const tRoads = performance.now();
   const aviation = createAviationLights(ctx);

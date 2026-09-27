@@ -7,6 +7,8 @@ import { buildB737, B737 } from './b737.js';
 import { buildFA18, FA18 } from './fa18.js';
 import { createPropDisc } from '../effects/propdisc.js';
 
+const WARNED = new Set();
+
 const BUILDERS = {
   c172: { build: buildC172, def: C172 },
   b737: { build: buildB737, def: B737 },
@@ -64,10 +66,27 @@ export function resolveSpec(id, config = null) {
   const designEye = new THREE.Vector3(def.eye[0], def.eye[1] - cg.y, def.eye[2] - cg.z);
   let eye = designEye.clone();
   if (Array.isArray(config?.cockpitEye) || config?.cockpitEye?.isVector3) {
+    // use the config eye, clamped per axis to the modelled cockpit (a head must stay inside the
+    // canopy/cabin whatever CG the physics assumes)
     const c = config.cockpitEye.isVector3 ? config.cockpitEye.clone() : new THREE.Vector3(...config.cockpitEye);
-    if (c.distanceTo(designEye) < (def.eyeTolerance ?? 0.45)) eye = c;
-    else if (typeof console !== 'undefined') console.warn(`[aircraft] ${id}: config cockpitEye ${c.toArray().map((v) => v.toFixed(2))} is outside the modelled cockpit; using ${designEye.toArray().map((v) => v.toFixed(2))}`);
+    const tol = def.eyeClamp ?? [0.15, 0.12, 0.25];
+    const clamped = new THREE.Vector3(
+      Math.min(Math.max(c.x, designEye.x - tol[0]), designEye.x + tol[0]),
+      Math.min(Math.max(c.y, designEye.y - tol[1]), designEye.y + tol[1]),
+      Math.min(Math.max(c.z, designEye.z - tol[2]), designEye.z + tol[2]),
+    );
+    if (clamped.distanceTo(c) > 0.01 && !WARNED.has(id)) {
+      WARNED.add(id);
+      console.info(`[aircraft] ${id}: config cockpitEye ${c.toArray().map((v) => v.toFixed(2))} clamped to the modelled cockpit → ${clamped.toArray().map((v) => v.toFixed(2))}`);
+    }
+    eye = clamped;
   }
+  // per-leg tyre radius from the config (the physics rolls on it)
+  for (const leg of legs) {
+    const rs = leg.indices.map((i) => config?.gear?.wheels?.[i]?.radius).filter((r) => Number.isFinite(r));
+    if (rs.length) leg.radius = rs.reduce((a, b) => a + b, 0) / rs.length;
+  }
+  const steerMaxDeg = Number.isFinite(config?.gear?.steerMaxDeg) ? config.gear.steerMaxDeg : def.maxSteerDeg ?? 30;
   const flapDetents = config?.flapDetents ?? def.flapDetents ?? [0, 10, 20, 30];
   return {
     id: BUILDERS[id] ? id : 'c172',
@@ -79,6 +98,7 @@ export function resolveSpec(id, config = null) {
     wheelCount: wheels.length,
     eye,
     maxFlapDeg: Math.max(...flapDetents),
+    steerMaxDeg,
     retractableGear: config?.retractableGear ?? def.retractableGear ?? false,
   };
 }
@@ -121,13 +141,19 @@ function createMaterials(desc, tex, env) {
  * @returns {AircraftModel}
  */
 export function buildAircraftModel(id, config = null, { renderer = null, env = null } = {}) {
+  const t0 = performance.now();
   const spec = resolveSpec(id, config);
   const entry = BUILDERS[spec.id];
   const desc = entry.build(spec);
+  const t1 = performance.now();
   const tex = desc.atlas.toTextures(renderer);
   const materials = createMaterials(desc, tex, env);
   const built = desc.mb.build(materials);
-  return new AircraftModel(desc, spec, built, materials, tex, env);
+  const model = new AircraftModel(desc, spec, built, materials, tex, env);
+  const t2 = performance.now();
+  const paint = desc.timings?.paint ?? 0;
+  model.timings = { paint: Math.round(paint), geometry: Math.round(t1 - t0 - paint), assemble: Math.round(t2 - t1), total: Math.round(t2 - t0) };
+  return model;
 }
 
 const CHAR = new THREE.Color(0.075, 0.068, 0.062);
@@ -197,6 +223,7 @@ export class AircraftModel {
       length: desc.length,
       gearHeight: spec.gearHeight,
       maxFlapDeg: spec.maxFlapDeg,
+      steerMaxDeg: spec.steerMaxDeg,
       retractableGear: spec.retractableGear,
     };
     this.cockpit = undefined; // built lazily by AircraftVisual.setCockpitView (cockpit/index.js)

@@ -226,7 +226,7 @@ const VIEWS_MOCK = {
 const VIEWS_REAL = {
   gg: { cam: [-6400, 170, -21400], look: [-20000, 40, -23500] },
   low: { cam: [3500, 8, -17500], look: [-9000, 40, -22500] },
-  sunrise: { cam: [-6000, 60, -19000], look: [10000, 60, -16000] },
+  sunrise: { cam: [2500, 30, -14000], look: [20000, 80, -13000] },
   high: { cam: [4000, 3200, 1500], look: [-9000, 0, -20500] },
   inside: { cam: [-16000, 45, -14000], look: [-6000, 40, -16000] },
   above: { cam: [-17000, 800, -9000], look: [-8000, 150, -20000] },
@@ -286,6 +286,24 @@ ctx.world.terrain = terrain; // env polls for it (Karl map + water depth)
 const bmesh = ctx.scene.children.find((o) => o.isInstancedMesh);
 
 applyView(viewName);
+if (viewName === 'incloud') {
+  // park the camera inside the nearest well-formed cloud (after the cloud field exists)
+  env.update(1 / 60);
+  const cl = ctx.env.debug.clouds;
+  let best = null;
+  for (const sl of cl.slots) {
+    if (!sl.puffs || sl.presence < 0.9 || sl.puffs.length < 12) continue;
+    const d = Math.hypot(sl.x, sl.z);
+    if (!best || d < best.d) best = { sl, d };
+  }
+  if (best) {
+    const px = best.sl.puffs.proxy;
+    const x = best.sl.x + cl.drift.x + px.x;
+    const z = best.sl.z + cl.drift.z + px.z;
+    ctx.camera.position.set(x, px.y, z + px.r * 0.2);
+    ctx.camera.lookAt(x + 4000, px.y - 100, z - 3000);
+  }
+}
 
 const TIMES = [7.1, 9, 12, 16.5, 18.3, 18.6, 18.95, 19.4, 21, 2];
 window.addEventListener('keydown', (e) => {

@@ -4,12 +4,6 @@
 const NS = 'http://www.w3.org/2000/svg';
 let uid = 0;
 
-function svgEl(markup, cls = '') {
-  const tpl = document.createElementNS(NS, 'svg');
-  tpl.innerHTML = markup;
-  return tpl;
-}
-
 // ---- icons ----------------------------------------------------------------------------------
 const P = (d, extra = '') => `<path d="${d}" ${extra}/>`;
 const ICONS = {
@@ -269,4 +263,3 @@ export function missionArt(id) {
   return el;
 }
 
-export { svgEl };

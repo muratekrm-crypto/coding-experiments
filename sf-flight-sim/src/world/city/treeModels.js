@@ -9,8 +9,8 @@ export const SPECIES = Object.freeze({ CYPRESS: 0, PINE: 1, EUCALYPTUS: 2, OAK: 
 export const SPECIES_COUNT = 6;
 
 /** Foliage colour per species (sRGB) — shared with the impostor shader. */
-export const FOLIAGE = [0x41603a, 0x3c5a35, 0x86977c, 0x5f7040, 0x65873f, 0x6a8a3e];
-export const TRUNK = [0x5a4a3b, 0x5d4a38, 0xc3b6a3, 0x5b4e40, 0x6a5a48, 0x857560];
+export const FOLIAGE = [0x2f4a2a, 0x2d4828, 0x5c6a55, 0x4a5a2f, 0x4f6e33, 0x557030];
+export const TRUNK = [0x4a3b2e, 0x4d3a2a, 0xa89a88, 0x4b3f32, 0x5a4a3a, 0x7a6a55];
 /** Model height (m); crown radius / height; crown centre height / height (impostors use these). */
 export const MODEL_HEIGHT = [18, 22, 34, 11, 9, 14];
 export const CROWN = [
@@ -43,7 +43,7 @@ class ModelBuilder {
   }
   /** vertical prism (trunk) with `sides` sides from y0 to y1, radius r0 → r1 */
   trunk(x, z, y0, y1, r0, r1, sides, color, lean = [0, 0]) {
-    tmpColor.set(color).convertSRGBToLinear();
+    tmpColor.set(color); // Color.set() already converts sRGB hex to linear (ColorManagement)
     const c = tmpColor.clone();
     const base = this.n;
     for (let k = 0; k < sides; k++) {
@@ -79,7 +79,7 @@ class ModelBuilder {
     }
     ico.dispose();
     const base = this.n;
-    tmpColor.set(color).convertSRGBToLinear();
+    tmpColor.set(color); // Color.set() already converts sRGB hex to linear (ColorManagement)
     for (let k = 0; k < verts.length; k++) {
       const [ux, uy, uz] = verts[k];
       const j = 0.78 + 0.44 * hash01(seed * 31 + k, 5);
@@ -95,7 +95,7 @@ class ModelBuilder {
   }
   /** a palm frond: an arched, double-faced strip from the crown outwards */
   frond(x, y, z, ang, len, droop, width, color, seed) {
-    tmpColor.set(color).convertSRGBToLinear();
+    tmpColor.set(color); // Color.set() already converts sRGB hex to linear (ColorManagement)
     const c = tmpColor.clone().multiplyScalar(0.85 + 0.3 * hash01(seed, 4));
     const dx = Math.cos(ang);
     const dz = Math.sin(ang);

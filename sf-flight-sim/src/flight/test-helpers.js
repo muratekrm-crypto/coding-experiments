@@ -128,8 +128,10 @@ export function scriptedLanding(ctx, { vsTarget = -0.762, brakeAfter = 2 } = {})
     if (!td) {
       const V = Math.max(st.airspeed, 20);
       const gamma = st.verticalSpeed / V;
-      const flare = st.altitudeAGL < 5;
-      controls.pitch = Math.max(-1, Math.min(1, (1.5 * (vsTarget / V - gamma)) / config.laws.qMax));
+      const flare = st.altitudeAGL < 2;
+      // exponential flare: the commanded sink shrinks with height (never steeper than vsTarget)
+      const vsCmd = Math.max(vsTarget, -(0.1 * st.altitudeAGL + 0.3));
+      controls.pitch = Math.max(-1, Math.min(1, (2.5 * ((vsTarget < -1.5 ? vsTarget : vsCmd) / V - gamma)) / config.laws.qMax));
       if (flare) controls.throttle = Math.max(0, controls.throttle - 0.5 / 60);
       else {
         thrI = Math.max(0, Math.min(1, thrI + (0.02 * (vref - st.ias)) / 60));

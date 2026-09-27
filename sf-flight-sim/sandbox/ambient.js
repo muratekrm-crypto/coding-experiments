@@ -307,7 +307,10 @@ function placeFollow() {
   if (!a) return;
   const h = (a.heading * Math.PI) / 180;
   followPos.set(a.x, a.y + 3, a.z);
-  camera.position.set(a.x + Math.cos(h) * follow.side - Math.sin(h) * 25, a.y + 8, a.z + Math.sin(h) * follow.side + Math.cos(h) * 25);
+  const side = Number(params.get('side') ?? follow.side);
+  const back = Number(params.get('back') ?? 25);
+  const up = Number(params.get('up') ?? 8);
+  camera.position.set(a.x + Math.cos(h) * side - Math.sin(h) * back, a.y + up, a.z + Math.sin(h) * side + Math.cos(h) * back);
   camera.lookAt(followPos);
   controls.target.copy(followPos);
 }

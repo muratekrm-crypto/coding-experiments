@@ -21,13 +21,13 @@ const ll = (lat, lon, y) => {
 };
 // [camera position, look-at target]
 const VIEWS = {
-  gg: [ll(37.8085, -122.5105, 230), ll(37.8199, -122.4783, 60)], // Golden Gate from the Pacific side
+  gg: [ll(37.8060, -122.5160, 330), ll(37.8150, -122.4700, 20)], // Golden Gate from the Pacific side
   sfo: [ll(37.5905, -122.3385, 260), ll(37.6213, -122.379, 0)], // SFO from the south-east approach
   downtown: [ll(37.7985, -122.3685, 520), ll(37.7880, -122.4100, 60)], // over the Bay, looking at downtown
   marin: [ll(37.8495, -122.4930, 480), ll(37.8050, -122.4650, 0)], // Marin Headlands -> Golden Gate + city
   tam: [ll(37.9010, -122.5350, 620), ll(37.9291, -122.5780, 700)], // Mt Tamalpais
   headlands: [ll(37.8240, -122.5150, 130), ll(37.8290, -122.4900, 60)], // along the Headlands cliffs
-  baybridge: [ll(37.8060, -122.3440, 380), ll(37.7920, -122.4000, 20)], // Treasure Island -> SF
+  baybridge: [ll(37.8140, -122.3500, 420), ll(37.7900, -122.4050, 20)], // Treasure Island -> SF
   top: [ll(37.6600, -122.3600, 14000), ll(37.6800, -122.3700, 0)], // map view
   low: [ll(37.7700, -122.5080, 95), ll(37.7690, -122.4700, 40)], // 100 m over Golden Gate Park
   diablo: [ll(37.7700, -122.3200, 2600), ll(37.8816, -121.9142, 900)], // horizon: Mt Diablo
@@ -35,6 +35,7 @@ const VIEWS = {
   twinpeaks: [ll(37.7400, -122.4250, 330), ll(37.7530, -122.4478, 260)],
   tpshadow: [ll(37.7535, -122.4405, 120), ll(37.7520, -122.4478, 230)], // just east of Twin Peaks (low sun test)
   sunset: [ll(37.7900, -122.4950, 1500), ll(37.7300, -122.4300, 0)], // golden hour over SF, looking SE
+  hiedge: [ll(37.6150, -122.4550, 450), ll(37.5600, -122.4200, 150)], // across the HI grid's south border (seam check)
   runway: [[1930 + 60, 5, 862 + 32], [1930 - 883, 4, 862 - 469]], // on SFO 28R, eye height, looking down the runway
   final: [ll(37.5793, -122.2757, 400), ll(37.6100, -122.3500, 0)], // 4 nm final 28R
 };

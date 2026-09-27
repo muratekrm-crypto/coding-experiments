@@ -77,7 +77,8 @@ export function createFlightSim({ config, world = null, bus = null, settings = n
     Iz: cfg.inertia.Ixx,
     pos: state.position, vel: state.velocity, quat: state.quaternion, w: state.angularVelocity,
     R: new Float64Array(9), wwx: 0, wwy: 0, wwz: 0, theta: 0, phi: 0, psi: 0,
-    gnd: { height: 0, type: 'ground', friction: 0.8 }, groundH: 0, groundType: 'ground', hAGL: 0,
+    gnd: { height: 0.5, type: 'ground', friction: 0.8 }, groundH: 0, groundType: 'ground', hAGL: 0,
+    windProbe: { x: 0.5, y: 0.5, z: 0.5, agl: 0.5, t: 0.5 },
     rho: RHO0, pres: 101325, sos: 340.3, windX: 0, windY: 0, windZ: 0,
     vbx: 0, vby: 0, vbz: 0, V: 0, alpha: 0, beta: 0, pA: 0, qA: 0, rA: 0, qbar: 0, mach: 0, ias: 0,
     gs: 0, track: 0,
@@ -224,7 +225,7 @@ export function createFlightSim({ config, world = null, bus = null, settings = n
     laws.run(S, c, settings?.flightAssist !== false, h);
     actuators(h);
     updateFlapAero(S);
-    engine.update(S.throttle, S.V, S.rho, S.mach, S.alpha, h);
+    engine.update(S, h);
     computeForces(S);
     if (S.hAGL < contacts.reach) contacts.apply(S, h);
     else contacts.clear(S);
@@ -308,7 +309,7 @@ export function createFlightSim({ config, world = null, bus = null, settings = n
     S.crashed = false;
     S.crashReason = null;
     S.t = 0;
-    S.airTime = 0;
+    S.airTime = spawn?.onGround === false ? 10 : 0;
     S.collideDist = 0;
     S.collideT = 0;
     state.stall = false;
@@ -351,7 +352,7 @@ export function createFlightSim({ config, world = null, bus = null, settings = n
       probeGround(S);
       updateAirData(S);
       updateFlapAero(S);
-      engine.update(S.throttle, 0, S.rho, 0, 0, 0);
+      engine.update(S, 0);
       computeForces(S);
     } else {
       S.pos.set(x, Math.max(num(sp.alt, 300), gh + cfg.gearHeight + 10), z);

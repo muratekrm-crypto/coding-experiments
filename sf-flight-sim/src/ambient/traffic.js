@@ -7,6 +7,7 @@ import { patchVehicleMaterial } from './materials.js';
 import { buildRoadVehicles } from './models/misc.js';
 import { DEPTH_BIAS_GLSL } from '../core/depth.js';
 import { LOOP_GAP } from './roads.js';
+import { markRange } from './fleet.js';
 
 const vehicleGlsl = (width) => /* glsl */ `
 uniform sampler2D uPaths;
@@ -65,7 +66,7 @@ void main() {
   vec3 toCam = normalize(cameraPosition - transformed);
   float facing = dot(toCam, vFwd * front);
   float dirF = 0.06 + 0.94 * smoothstep(-0.25, 0.55, facing);
-  vec3 col = aWhich < 0.5 ? vec3(1.0, 0.86, 0.66) * 2.4 : vec3(1.0, 0.06, 0.025) * 1.7;
+  vec3 col = aWhich < 0.5 ? vec3(1.0, 0.86, 0.66) * 3.0 : vec3(1.0, 0.06, 0.025) * 2.3;
   vColor = col * dim * dirF * vVis * uNight;
   gl_PointSize = size;
   if (vVis < 0.5 || uNight < 0.01) gl_Position = vec4(0.0, 0.0, -2.0, 1.0);
@@ -107,7 +108,8 @@ void main() {
 `;
 
 /**
- * @param {{pack: object, alloc: object, fogUniforms?: object}} opts from roads.packPaths / allocateVehicles
+ * @param {{pack: object, alloc: object, fogUniforms?: object}} opts pack from roads.packPaths; alloc = a
+ *   vehicle selector (roads.createVehicleSelector) or a one-shot allocation ({count, path, car, look}).
  */
 export function createTrafficRenderer({ pack, alloc, fogUniforms = null }) {
   const tex = new THREE.DataTexture(pack.data, pack.width, pack.height, THREE.RGBAFormat, THREE.FloatType);
@@ -123,9 +125,9 @@ export function createTrafficRenderer({ pack, alloc, fogUniforms = null }) {
     uDensity: { value: 1 },
     uNight: { value: 0 },
   };
-  const aVPath = new THREE.InstancedBufferAttribute(alloc.path, 4);
-  const aVCar = new THREE.InstancedBufferAttribute(alloc.car, 4);
-  const aVLook = new THREE.InstancedBufferAttribute(alloc.look, 4);
+  const aVPath = new THREE.InstancedBufferAttribute(alloc.path, 4).setUsage(THREE.DynamicDrawUsage);
+  const aVCar = new THREE.InstancedBufferAttribute(alloc.car, 4).setUsage(THREE.DynamicDrawUsage);
+  const aVLook = new THREE.InstancedBufferAttribute(alloc.look, 4).setUsage(THREE.DynamicDrawUsage);
 
   // --- vehicles
   const base = buildRoadVehicles();
@@ -212,12 +214,24 @@ export function createTrafficRenderer({ pack, alloc, fogUniforms = null }) {
   group.name = 'ambient-traffic';
   group.add(mesh, lights);
 
-  return {
+  const api = {
     group,
     mesh,
     lights,
     uniforms: shared,
     count: alloc.count,
+    /** The selector's arrays changed (camera moved): upload the used range and draw `alloc.count`. */
+    refresh() {
+      const n = alloc.count;
+      api.count = n;
+      geo.instanceCount = n;
+      lgeo.instanceCount = n;
+      if (n > 0) {
+        markRange(aVPath, n * 4);
+        markRange(aVCar, n * 4);
+        markRange(aVLook, n * 4);
+      }
+    },
     /**
      * @param {number} drive accumulated drive time (s)
      * @param {number} density share of vehicles shown 0..1
@@ -240,4 +254,5 @@ export function createTrafficRenderer({ pack, alloc, fogUniforms = null }) {
       base.dispose();
     },
   };
+  return api;
 }

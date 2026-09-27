@@ -52,7 +52,7 @@ describe('i18n table', () => {
       ...['easy', 'medium', 'hard'].map((d) => `menu.difficulty.${d}`),
       ...['runway', 'gate', 'air', 'approach'].map((k) => `menu.kind.${k}`),
       ...['low', 'medium', 'high'].map((q) => `q.${q}`),
-      ...['flight', 'engine', 'systems', 'camera', 'ui', 'sim', 'other'].map((g) => `group.${g}`),
+      ...['flight', 'engine', 'systems', 'ground', 'camera', 'ui', 'sim', 'other', 'gamepad'].map((g) => `group.${g}`),
       ...['butter', 'smooth', 'good', 'firm', 'hard'].map((g) => `td.${g}`),
       ...Array.from({ length: 97 }, (_, i) => todPhaseKey(i / 4)),
       ...[0, 0.1, 0.4, 0.7, 0.95].map(fogLabelKey),
@@ -101,6 +101,16 @@ describe('translation helpers', () => {
     expect(tr('Hard landing (1450 fpm)')).toBe('Sert iniş (1450 fpm)');
     expect(tr('Gear-up landing')).toBe('İniş takımları kapalı iniş');
     expect(tr('Flew into terrain')).toBe('Araziye çarptı');
+    expect(tr('Crashed into terrain')).toBe('Araziye çarptı');
+    expect(tr('Tipped over')).toBe('Uçak devrildi');
+    expect(tr('Crashed inverted')).toBe('Ters dönmüş halde düştü');
+    expect(tr('Prop strike')).toBe('Pervane yere çarptı');
+    expect(tr('Nose-first impact')).toBe('Burun yere çarptı');
+    expect(tr('Engine pod struck the ground')).toBe('Motor yere sürttü');
+    expect(tr('Wingtip struck the ground')).toBe('Kanat ucu yere çarptı');
+    expect(tr('Structural failure (over-g)')).toBe('Yapısal hasar (aşırı yük)');
+    expect(tr('Structural failure (overspeed)')).toBe('Aşırı hız — yapısal hasar');
+    expect(tr('Tail strike')).toBe('Kuyruk yere sürttü');
     expect(tr('Something unexpected')).toContain('Something unexpected');
     setLang('en');
     expect(translateCrashReason('Collided with Golden Gate Bridge')).toBe('Collided with Golden Gate Bridge');

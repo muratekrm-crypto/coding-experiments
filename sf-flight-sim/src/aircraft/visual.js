@@ -58,6 +58,7 @@ export function updateVisualState(vs, state, model, dt, cockpitView = false) {
   vs.flapDeg = clamp(deg, 0, 60);
   vs.gear = model.info.retractableGear ? clamp(Number.isFinite(state.gearPosition) ? state.gearPosition : state.gearDown === false ? 0 : 1, 0, 1) : 1;
   vs.steer = clamp(num(state.steering), -1, 1);
+  vs.steerDeg = vs.steer * (model.info.steerMaxDeg ?? 30);
   vs.rpm = clamp(num(state.engineRpm, num(state.throttle)), 0, 1.1);
   vs.throttle = clamp(num(state.throttle), 0, 1);
   vs.speedbrake = clamp(num(state.speedbrake), 0, 1);

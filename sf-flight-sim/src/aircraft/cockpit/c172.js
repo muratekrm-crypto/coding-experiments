@@ -14,9 +14,9 @@ const DEG = Math.PI / 180;
 
 export function buildC172Cockpit(model, ctx) {
   const renderer = ctx?.renderer;
-  const atlas = new Atlas(1024);
-  const shellL = atlas.region('shellL', 0, 0, 1024, 330, 0.95, 3.85, -0.62, 1.06);
-  const shellR = atlas.region('shellR', 0, 330, 1024, 330, 3.85, 0.95, -0.62, 1.06);
+  const atlas = new Atlas(2048);
+  const shellL = atlas.region('shellL', 0, 0, 2048, 680, 0.95, 3.85, -0.62, 1.06);
+  const shellR = atlas.region('shellR', 0, 680, 2048, 680, 3.85, 0.95, -0.62, 1.06);
   const sw = {
     seat: atlas.swatch('seat', '#4f535a', 0.9, 0),
     seatDark: atlas.swatch('seatDark', '#3a3d42', 0.9, 0),

@@ -2,7 +2,7 @@
 // motorway / trunk / primary polylines, see src/data/roads.js via ctx.city.roads) into long drivable
 // paths, packs them into a float texture (uniform ~10 m resampling → O(1) lookup on the GPU) and
 // allocates up to a budget of vehicles (lanes, spacing, speeds, colours). Pure JS: no three.js, testable.
-import { latLonToLocal, HI_BOUNDS } from '../core/geo.js';
+import { latLonToLocal } from '../core/geo.js';
 import { mulberry32 } from './rng.js';
 
 const KMH = 1 / 3.6;
@@ -10,8 +10,9 @@ const KMH = 1 / 3.6;
 /** Road classes the traffic uses (codes follow the city's RC order: motorway 0, trunk 1, primary 2). */
 export const ROAD_CLASS = { MOTORWAY: 0, TRUNK: 1, PRIMARY: 2 };
 const CLASS_SPEED = [100 * KMH, 80 * KMH, 50 * KMH];
-const CLASS_PER_KM = [26, 15, 6]; // desired vehicles per km per direction before budget scaling
-const BRIDGE_PER_KM = 34;
+const CLASS_PER_KM = [36, 20, 10]; // vehicles per km per direction of travel
+const BRIDGE_PER_KM = 44;
+export const PIECE_MAX_LEN = 4000; // long paths are split so the allocation can follow the camera
 /** Lanes per direction of the landmark bridges (ctx.landmarks.bridgePaths keys). */
 const BRIDGE_LANES = { goldenGate: 3, bayBridgeWest: 5, bayBridgeEast: 5, sanMateo: 3, richmond: 2, dumbarton: 3 };
 export const LOOP_GAP = 90; // hidden run-out (m) between a path's end and its start
@@ -130,15 +131,6 @@ export function bridgeLanePaths(bridgePaths) {
     }
   }
   return out;
-}
-
-/** Keeps the traffic dense where the player usually flies (SF core / SFO), thinner elsewhere. */
-function zoneWeight(x, z) {
-  const B = HI_BOUNDS;
-  const dx = x < B.minX ? B.minX - x : x > B.maxX ? x - B.maxX : 0;
-  const dz = z < B.minZ ? B.minZ - z : z > B.maxZ ? z - B.maxZ : 0;
-  const d = Math.hypot(dx, dz);
-  return 0.3 + 0.7 * Math.exp(-d / 6000);
 }
 
 /**
@@ -389,6 +381,50 @@ export function roadDataPaths(R, { getHeight = () => 0, isWater = () => false, m
 }
 
 /**
+ * Splits paths longer than `maxLen` into near-equal pieces (vehicles loop within a piece; pieces are the
+ * unit of camera-centred allocation).
+ */
+export function splitLongPaths(paths, maxLen = PIECE_MAX_LEN) {
+  const out = [];
+  for (const p of paths) {
+    const n = p.x.length;
+    const cum = new Float64Array(n);
+    for (let k = 1; k < n; k++) cum[k] = cum[k - 1] + Math.hypot(p.x[k] - p.x[k - 1], p.z[k] - p.z[k - 1]);
+    const L = cum[n - 1];
+    const pieces = Math.max(1, Math.ceil(L / maxLen));
+    if (pieces === 1) {
+      out.push(p);
+      continue;
+    }
+    const at = (sv, arr) => {
+      let k = 1;
+      while (k < n - 1 && cum[k] < sv) k++;
+      const f = (sv - cum[k - 1]) / Math.max(1e-9, cum[k] - cum[k - 1]);
+      return arr[k - 1] + (arr[k] - arr[k - 1]) * f;
+    };
+    for (let q = 0; q < pieces; q++) {
+      const s0 = (L * q) / pieces;
+      const s1 = (L * (q + 1)) / pieces;
+      const xs = [at(s0, p.x)];
+      const ys = [at(s0, p.y)];
+      const zs = [at(s0, p.z)];
+      for (let k = 0; k < n; k++) {
+        if (cum[k] > s0 + 0.5 && cum[k] < s1 - 0.5) {
+          xs.push(p.x[k]);
+          ys.push(p.y[k]);
+          zs.push(p.z[k]);
+        }
+      }
+      xs.push(at(s1, p.x));
+      ys.push(at(s1, p.y));
+      zs.push(at(s1, p.z));
+      out.push({ ...p, x: Float64Array.from(xs), y: Float64Array.from(ys), z: Float64Array.from(zs) });
+    }
+  }
+  return out;
+}
+
+/**
  * Resamples every path uniformly (≈ `step` m) and packs x, y, z into an RGBA float array (texture rows
  * of `width` texels). Ground paths get `lift` added (vehicle origin = road surface).
  * @returns {{data: Float32Array, width: number, height: number, entries: Array<object>}}
@@ -443,11 +479,14 @@ export function packPaths(paths, { step = 10, width = 1024, getHeight = null, li
     e.cls = p.cls;
     e.bridge = p.bridge;
     e.name = p.name;
-    // centre of the path (for the zone weighting)
-    const mid = (e.start + Math.floor(e.count / 2)) * 4;
-    e.cx = data[mid];
-    e.cz = data[mid + 2];
+    // coarse samples (every ~200 m) for camera-distance queries
+    const every = Math.max(1, Math.round(200 / e.step));
+    const samp = [];
+    for (let i = 0; i < e.count; i += every) samp.push(data[(e.start + i) * 4], data[(e.start + i) * 4 + 2]);
+    samp.push(data[(e.start + e.count - 1) * 4], data[(e.start + e.count - 1) * 4 + 2]);
+    e.samples = Float32Array.from(samp);
   }
+  entries.forEach((e, i) => (e.index = i));
   return { data, width, height, entries };
 }
 
@@ -459,86 +498,132 @@ const PAINT = [
 const PAINT_TOTAL = PAINT.reduce((a, [, w]) => a + w, 0);
 
 /**
- * Allocates vehicles over the packed paths. Per vehicle (4 floats each):
+ * The fixed vehicles of one packed path (deterministic per path index + seed). Per vehicle (4 floats each):
  *   path: (start texel, sample count, step m, length m)
  *   car:  (s0 m, speed m/s, lateral offset m, rank 0..1 — hidden when rank > density)
  *   look: (r, g, b, type 0 car / 1 truck)
- * @returns {{count:number, path:Float32Array, car:Float32Array, look:Float32Array}}
  */
-export function allocateVehicles(pack, { budget = 3000, seed = 7, srgbToLinear = (c) => c } = {}) {
-  const rnd = mulberry32(seed);
-  const E = pack.entries;
-  const desired = E.map((e) => (e.length / 1000) * (e.bridge ? BRIDGE_PER_KM * (0.4 + 0.6 * zoneWeight(e.cx, e.cz)) : (CLASS_PER_KM[e.cls] ?? 4) * zoneWeight(e.cx, e.cz)));
-  // bridges first (≤ 55 % of the budget), then everything else scaled to fit
-  let bridgeSum = 0;
-  let roadSum = 0;
-  E.forEach((e, i) => (e.bridge ? (bridgeSum += desired[i]) : (roadSum += desired[i])));
-  const bridgeScale = bridgeSum > 0 ? Math.min(1, (budget * 0.55) / bridgeSum) : 1;
-  const bridgeUsed = bridgeSum * bridgeScale;
-  const roadScale = roadSum > 0 ? Math.min(1, Math.max(0, budget - bridgeUsed) / roadSum) : 1;
-  const counts = E.map((e, i) => {
-    const x = desired[i] * (e.bridge ? bridgeScale : roadScale);
-    return Math.floor(x) + (rnd() < x - Math.floor(x) ? 1 : 0);
-  });
-  let total = counts.reduce((a, b) => a + b, 0);
-  while (total > budget) {
-    const i = Math.floor(rnd() * counts.length);
-    if (counts[i] > 0) {
-      counts[i]--;
-      total--;
+export function pieceVehicles(e, seed = 7, srgbToLinear = (c) => c) {
+  const rnd = mulberry32((seed * 7919 + e.index * 104729) >>> 0);
+  const perKm = e.bridge ? BRIDGE_PER_KM : CLASS_PER_KM[e.cls] ?? 6;
+  const x = (e.length / 1000) * perKm;
+  const n = Math.floor(x) + (rnd() < x - Math.floor(x) ? 1 : 0);
+  const path = new Float32Array(n * 4);
+  const car = new Float32Array(n * 4);
+  const look = new Float32Array(n * 4);
+  const lanes = Math.max(1, e.lanes);
+  const loopLen = e.length + LOOP_GAP;
+  const truckP = e.bridge ? 0.06 : e.cls === 0 ? 0.13 : e.cls === 1 ? 0.07 : 0.03;
+  // per-lane speeds (outer lanes a little slower), shared by every vehicle in the lane → no overtaking
+  const laneSpeed = [];
+  for (let k = 0; k < lanes; k++) laneSpeed.push(e.speed * (0.9 + 0.2 * (lanes > 1 ? k / (lanes - 1) : 0.5)) * (0.95 + 0.1 * rnd()));
+  const perLane = new Array(lanes).fill(0);
+  for (let j = 0; j < n; j++) perLane[j % lanes]++;
+  let v = 0;
+  for (let k = 0; k < lanes; k++) {
+    const m = perLane[k];
+    const phase = rnd();
+    for (let j = 0; j < m; j++) {
+      const o = v * 4;
+      path[o] = e.start;
+      path[o + 1] = e.count;
+      path[o + 2] = e.step;
+      path[o + 3] = e.length;
+      car[o] = ((j + phase + (rnd() - 0.5) * 0.5) / m) * loopLen;
+      car[o + 1] = laneSpeed[k];
+      // lane centre offset (m, + = right of travel): centred carriageway or right of a two-way centreline
+      const lw = e.laneWidth;
+      car[o + 2] = e.centred ? (k - (lanes - 1) / 2) * lw : (k + 0.5) * lw;
+      car[o + 3] = rnd();
+      let r = rnd() * PAINT_TOTAL;
+      let hex = PAINT[0][0];
+      for (const [h, w] of PAINT) {
+        r -= w;
+        if (r <= 0) {
+          hex = h;
+          break;
+        }
+      }
+      look[o] = srgbToLinear(((hex >> 16) & 255) / 255);
+      look[o + 1] = srgbToLinear(((hex >> 8) & 255) / 255);
+      look[o + 2] = srgbToLinear((hex & 255) / 255);
+      look[o + 3] = rnd() < truckP ? 1 : 0;
+      v++;
     }
   }
-  const path = new Float32Array(total * 4);
-  const car = new Float32Array(total * 4);
-  const look = new Float32Array(total * 4);
-  let v = 0;
-  const color = (out, o) => {
-    let r = rnd() * PAINT_TOTAL;
-    let hex = PAINT[0][0];
-    for (const [h, w] of PAINT) {
-      r -= w;
-      if (r <= 0) {
-        hex = h;
-        break;
-      }
-    }
-    out[o] = srgbToLinear(((hex >> 16) & 255) / 255);
-    out[o + 1] = srgbToLinear(((hex >> 8) & 255) / 255);
-    out[o + 2] = srgbToLinear((hex & 255) / 255);
+  // order by rank: any prefix is a uniform random subset (partial pieces, density culling)
+  const idx = Array.from({ length: n }, (_, i) => i).sort((a, b) => car[a * 4 + 3] - car[b * 4 + 3]);
+  const reorder = (arr) => {
+    const out = new Float32Array(arr.length);
+    idx.forEach((from, to) => out.set(arr.subarray(from * 4, from * 4 + 4), to * 4));
+    return out;
   };
-  E.forEach((e, i) => {
-    const n = counts[i];
-    if (!n) return;
-    const lanes = Math.max(1, e.lanes);
-    const loopLen = e.length + LOOP_GAP;
-    const truckP = e.bridge ? 0.06 : e.cls === 0 ? 0.13 : e.cls === 1 ? 0.07 : 0.03;
-    // per-lane speeds (outer lanes a little slower), shared by every vehicle in the lane → no overtaking
-    const laneSpeed = [];
-    for (let k = 0; k < lanes; k++) laneSpeed.push(e.speed * (0.9 + 0.2 * (lanes > 1 ? k / (lanes - 1) : 0.5)) * (0.95 + 0.1 * rnd()));
-    const perLane = new Array(lanes).fill(0);
-    for (let j = 0; j < n; j++) perLane[j % lanes]++;
-    for (let k = 0; k < lanes; k++) {
-      const m = perLane[k];
-      const phase = rnd();
-      for (let j = 0; j < m; j++) {
-        const o = v * 4;
-        path[o] = e.start;
-        path[o + 1] = e.count;
-        path[o + 2] = e.step;
-        path[o + 3] = e.length;
-        car[o] = ((j + phase + (rnd() - 0.5) * 0.5) / m) * loopLen;
-        car[o + 1] = laneSpeed[k];
-        // lane centre offset (m, + = right of travel): centred carriageway or right of a two-way centreline
-        const lw = e.laneWidth;
-        car[o + 2] = e.centred ? (k - (lanes - 1) / 2) * lw : (k + 0.5) * lw;
-        car[o + 3] = rnd();
-        color(look, o);
-        look[o + 3] = rnd() < truckP ? 1 : 0;
-        v++;
+  return { n, path: reorder(path), car: reorder(car), look: reorder(look) };
+}
+
+/**
+ * Camera-centred vehicle allocation: every path piece has a fixed set of vehicles; the pieces nearest the
+ * camera (bridges count as 40 % nearer — they're seen from afar) are active until the budget is full.
+ * Re-selects only after the camera moved `moveThreshold` m, so vehicles near the player never pop; only
+ * the farthest pieces come and go.
+ */
+export function createVehicleSelector(pack, { budget = 3000, seed = 7, srgbToLinear = (c) => c, moveThreshold = 500 } = {}) {
+  const E = pack.entries;
+  const cache = new Array(E.length);
+  const dist = new Float64Array(E.length);
+  const order = E.map((_, i) => i);
+  const sel = {
+    budget,
+    path: new Float32Array(budget * 4),
+    car: new Float32Array(budget * 4),
+    look: new Float32Array(budget * 4),
+    count: 0,
+    pieces: 0,
+    lastX: NaN,
+    lastZ: NaN,
+    /** Re-selects around (x, z) if the camera moved enough (or `force`). Returns true when changed. */
+    update(x, z, force = false) {
+      if (!force && Math.hypot(x - sel.lastX, z - sel.lastZ) < moveThreshold) return false;
+      sel.lastX = x;
+      sel.lastZ = z;
+      for (let i = 0; i < E.length; i++) {
+        const sm = E[i].samples;
+        let d = Infinity;
+        for (let k = 0; k < sm.length; k += 2) {
+          const dx = sm[k] - x;
+          const dz = sm[k + 1] - z;
+          const q = dx * dx + dz * dz;
+          if (q < d) d = q;
+        }
+        dist[i] = Math.sqrt(d) * (E[i].bridge ? 0.6 : 1);
       }
-    }
-  });
-  return { count: v, path, car, look };
+      order.sort((a, b) => dist[a] - dist[b]);
+      let n = 0;
+      let pieces = 0;
+      for (const i of order) {
+        const v = cache[i] ?? (cache[i] = pieceVehicles(E[i], seed, srgbToLinear));
+        // the last piece may be taken partially (vehicles are rank-ordered: a prefix is a uniform subset)
+        const take = Math.min(v.n, budget - n);
+        if (take <= 0) break;
+        sel.path.set(v.path.subarray(0, take * 4), n * 4);
+        sel.car.set(v.car.subarray(0, take * 4), n * 4);
+        sel.look.set(v.look.subarray(0, take * 4), n * 4);
+        n += take;
+        pieces++;
+      }
+      sel.count = n;
+      sel.pieces = pieces;
+      return true;
+    },
+  };
+  return sel;
+}
+
+/** One-shot allocation around (x, z) (tests / tools): { count, path, car, look }. */
+export function allocateVehicles(pack, { budget = 3000, seed = 7, srgbToLinear, x = 0, z = 0 } = {}) {
+  const sel = createVehicleSelector(pack, { budget, seed, srgbToLinear });
+  sel.update(x, z, true);
+  return { count: sel.count, path: sel.path, car: sel.car, look: sel.look };
 }
 
 /**

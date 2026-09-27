@@ -177,11 +177,11 @@ void main() {
 	vec3 nSprite = normalize( ( vec4( nV, 0.0 ) * viewMatrix ).xyz );
 	// lighting proxy: the whole cloud as a soft ellipsoid — one smooth terminator and one smooth
 	// self-shadow across all of its puffs (no per-puff "balls")
-	vec3 psurf = vWorld + V * ( tex.b * vRadius * 0.6 );
+	vec3 psurf = vWorld + V * ( tex.b * vRadius * 0.35 );
 	vec3 radii = vec3( vCloud.w, vCloudH, vCloud.w );
 	vec3 q = ( psurf - vCloud.xyz ) / radii;
 	vec3 nE = normalize( q / radii );
-	vec3 nW = normalize( nE * 1.5 + nSprite * 0.55 );
+	vec3 nW = normalize( nE * 1.5 + nSprite * 0.28 );
 	vec3 dq = uCloudSunDir / radii;
 	float qa = dot( dq, dq );
 	float qb = dot( q, dq );
@@ -329,9 +329,9 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
     const nBase = Math.max(3, Math.round(n * 0.22));
     for (let k = 0; k < nBase; k++) {
       const a = (k / nBase) * Math.PI * 2 + r() * 0.8;
-      const d = R * (0.1 + 0.42 * Math.sqrt(r()));
+      const d = R * (0.05 + 0.38 * Math.sqrt(r()));
       const radius = width * (0.1 + 0.05 * r()) + 50;
-      puffs.push({ x: Math.cos(a) * d, y: slot.base + radius * 0.35, z: Math.sin(a) * d * (1 - 0.2 * strato), radius, hf: 0.04 * r(), stretch: 1.5, squash: 0.55, outer: 0 });
+      puffs.push({ x: Math.cos(a) * d, y: slot.base + radius * 0.4, z: Math.sin(a) * d * (1 - 0.2 * strato), radius, hf: 0.04 * r(), stretch: 1.3, squash: 0.65, outer: 0 });
     }
     // 2) the body: a dome of cauliflower puffs, tallest in the middle
     for (let k = nBase; k < n; k++) {
@@ -619,26 +619,26 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
       }
       mesh.visible = geo.instanceCount > 0;
     },
-    /** Cloud extinction coefficient (1/m) at a world point (CPU; 0 outside clouds). */
+    /**
+     * Cloud extinction coefficient (1/m) at a world point (CPU; 0 outside clouds). Uses each
+     * cloud's lighting-proxy ellipsoid, so flying between puffs of one cloud is still "in cloud"
+     * (visibility inside a cumulus ≈ 100 m).
+     */
     densityAt(x, y, z) {
-      if (y < 900 || y > 4000) return 0;
+      if (y < 900 || y > 4500) return 0;
       let sigma = 0;
       for (const s of slots) {
-        if (!s.puffs || s.presence <= 0.01) continue;
-        const wx = wrap(s.x + drift.x, x);
-        const wz = wrap(s.z + drift.z, z);
-        const dx0 = x - wx;
-        const dz0 = z - wz;
-        if (dx0 * dx0 + dz0 * dz0 > 4000 * 4000) continue;
-        for (const p of s.puffs) {
-          const dx = (dx0 - p.x) / p.stretch;
-          const dy = (y - p.y) / p.squash;
-          const dz = (dz0 - p.z) / p.stretch;
-          const d2 = (dx * dx + dy * dy + dz * dz) / (p.radius * p.radius * 0.72);
-          if (d2 < 1 && y > s.base - 10) sigma += 0.035 * (1 - d2) * s.presence;
-        }
+        if (!s.puffs || s.presence <= 0.01 || y < s.base - 5) continue;
+        const px = s.puffs.proxy;
+        const wx = wrap(s.x + drift.x + px.x, x);
+        const wz = wrap(s.z + drift.z + px.z, z);
+        const qx = (x - wx) / px.r;
+        const qy = (y - px.y) / px.h;
+        const qz = (z - wz) / px.r;
+        const q = Math.sqrt(qx * qx + qy * qy + qz * qz);
+        if (q < 1) sigma += 0.04 * s.presence * smooth(1, 0.55, q);
       }
-      return Math.min(sigma, 0.08);
+      return Math.min(sigma, 0.06);
     },
     dispose() {
       geo.dispose();

@@ -69,7 +69,8 @@ export function salesforce(ctx) {
     glass.color(0x9fa3a3).lattice(9, 3.2, 0.14, 0.05);
     glass.loft(ringAt(halfAt(0)), 0, ringAt(halfAt(18)), 18);
     // office shaft
-    glass.color(0xe9e7e0).lattice(4.4, 1.52, 0.3, 0.07);
+    // pearl-white horizontal sunshades dominate the facade at oblique angles
+    glass.color(0xf1efe9).lattice(4.4, 1.52, 0.52, 0.11);
     const steps = [18, 80, 140, 200, 250, crown0];
     for (let i = 0; i < steps.length - 1; i++) {
       glass.loft(ringAt(halfAt(steps[i])), steps[i], ringAt(halfAt(steps[i + 1])), steps[i + 1]);

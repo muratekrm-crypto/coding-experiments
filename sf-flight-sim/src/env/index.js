@@ -264,7 +264,7 @@ export async function init(ctx) {
     U('uEnvMoon').set(L.moonDir.x, L.moonDir.y, L.moonDir.z, 0);
     U('uEnvMoonGlow').set(L.haze.moonGlow[0], L.haze.moonGlow[1], L.haze.moonGlow[2], 0);
     U('uEnvKarlLit').set(L.karl.lit[0], L.karl.lit[1], L.karl.lit[2], 0);
-    U('uEnvKarlSun').set(L.karl.sun[0], L.karl.sun[1], L.karl.sun[2], 8);
+    U('uEnvKarlSun').set(L.karl.sun[0], L.karl.sun[1], L.karl.sun[2], 48);
     const dim = U('uEnvKarlDim');
     dim.x = L.karl.dim[0];
     dim.y = L.karl.dim[1];
@@ -285,7 +285,7 @@ export async function init(ctx) {
     C.uAmbTop.value.setRGB(...L.clouds.ambTop);
     C.uAmbBottom.value.setRGB(...L.clouds.ambBottom);
     C.uCloudParams.value.set(0.92, 1, L.nightFactor, 1 / 380);
-    clouds.setSun(L.keyIsSun ? L.sunDir : L.moonDir);
+    clouds.setSun(L.clouds.sunLit ? L.sunDir : L.moonDir);
     const under = L.clouds.ambBottom;
     W.uCloudColor.value.setRGB(under[0] * 0.55, under[1] * 0.55, under[2] * 0.55);
     U('uEnvCloudFog').set(

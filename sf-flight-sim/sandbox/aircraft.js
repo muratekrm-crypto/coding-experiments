@@ -245,6 +245,12 @@ async function runSystem() {
   const { init: initCamera } = await import('../src/camera/index.js');
   const id = P('model', 'c172');
   const sc = P('sc', 'circuit');
+  let config = null;
+  try {
+    config = (await import('../src/flight/aircraft-configs.js')).AIRCRAFT?.[id] ?? null;
+  } catch {
+    config = null;
+  }
   // world: flat land, water east of x = 400 (for ditching), a runway surface along -Z
   ctx.world.terrain = {
     getHeight: () => 0,
@@ -290,7 +296,7 @@ async function runSystem() {
       scenario(sc, fake, state, dt);
     },
   };
-  ctx.aircraft = { id, config: null, sim, state };
+  ctx.aircraft = { id, config, sim, state };
   sim.reset();
   scenario(sc, fake, state, 0);
   ctx.bus.on('sim:pause', () => (ctx.paused = true));

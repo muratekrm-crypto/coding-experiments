@@ -41,7 +41,9 @@ describe('ring course score', () => {
     expect(scoreRings({ timeS: 1000, parS: 60 }).total).toBe(10);
     const m = scoreRings({ timeS: 40, parS: 60, missed: 1 });
     expect(m.effectiveTimeS).toBe(45);
+    expect(m.total).toBe(92);
     expect(m.stars).toBe(2);
+    expect(m.grade).toBe('A');
   });
   it('isBetter compares score then time', () => {
     expect(isBetter({ total: 80, timeS: 50 }, null)).toBe(true);

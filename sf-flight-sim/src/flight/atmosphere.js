@@ -59,6 +59,26 @@ const DEG = Math.PI / 180;
  *   σ ≈ 9 % of the wind; the vertical part fades out near the ground.
  */
 export function windAt(wind, x, y, z, agl, t, out) {
+  _p.x = x;
+  _p.y = y;
+  _p.z = z;
+  _p.agl = agl;
+  _p.t = t;
+  return windAtPoint(wind, _p, out);
+}
+
+const _p = { x: 0.5, y: 0.5, z: 0.5, agl: 0.5, t: 0.5 };
+
+/**
+ * Same as windAt, reading the sample point from `p` { x, y, z, agl, t } (hot path: no double
+ * arguments to box when the call is not inlined).
+ */
+export function windAtPoint(wind, p, out) {
+  const x = p.x;
+  const y = p.y;
+  const z = p.z;
+  const agl = p.agl;
+  const t = p.t;
   const spd = (wind?.speedKt ?? 0) * KT;
   if (!(spd > 0.01)) {
     out.x = 0;
@@ -66,14 +86,13 @@ export function windAt(wind, x, y, z, agl, t, out) {
     out.z = 0;
     return out;
   }
+  // (written without reassigned locals / constant-vs-computed ternaries: keeps doubles unboxed)
   const to = ((wind.fromDeg ?? 0) + 180) * DEG; // direction the air moves toward
   const dx = Math.sin(to);
   const dz = -Math.cos(to);
-  const h = agl > 0.5 ? agl : 0.5;
-  let prof = Math.pow(h / 10, 0.14);
-  prof = prof < 0.55 ? 0.55 : prof > 1.5 ? 1.5 : prof;
+  const prof = Math.min(1.5, Math.max(0.55, Math.pow(Math.max(agl, 0.5) / 10, 0.14)));
   const g = Math.sin(t * 0.21 + 0.7) * Math.sin(t * 0.057 + 2.1);
-  const U = spd * prof * (1 + 0.22 * (g > 0 ? g : 0));
+  const U = spd * prof * (1 + 0.22 * Math.max(g, 0));
   const sig = 0.09 * spd * prof;
   const tu =
     0.6 * Math.sin(0.0123 * x + 0.9 * t) + 0.4 * Math.sin(0.031 * z - 1.7 * t + 1.3) + 0.3 * Math.sin(0.052 * (x + z) + 2.3 * t + 0.4);
@@ -81,7 +100,7 @@ export function windAt(wind, x, y, z, agl, t, out) {
     0.6 * Math.sin(0.0147 * z + 0.8 * t + 2.2) + 0.4 * Math.sin(0.027 * x + 1.5 * t + 0.3) + 0.3 * Math.sin(0.061 * (x - z) - 2.1 * t + 1.1);
   const tv =
     0.6 * Math.sin(0.017 * (x + 0.5 * z) + 1.1 * t + 0.9) + 0.4 * Math.sin(0.043 * (z - 0.3 * x) - 1.9 * t) + 0.25 * Math.sin(0.009 * y + 0.37 * t);
-  const vfade = agl < 40 ? (agl > 0 ? agl / 40 : 0) : 1;
+  const vfade = Math.min(1, Math.max(0, agl / 40));
   out.x = dx * U + sig * tu;
   out.y = 0.6 * sig * tv * vfade;
   out.z = dz * U + sig * tw;

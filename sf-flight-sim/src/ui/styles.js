@@ -297,13 +297,14 @@ export const CSS = /* css */ `
 .sf-pause-mission b { display: block; font-size: 13.5px; margin-top: 2px; }
 .sf-pause-body { min-width: 0; max-height: min(64vh, 560px); overflow-y: auto; padding-right: 4px; }
 
-.sf-help { width: min(980px, 100%); }
-.sf-help-grid { columns: 3 250px; column-gap: 26px; }
+.sf-help { width: min(1200px, 100%); }
+.sf-help-grid { columns: 4 230px; column-gap: 24px; }
 .sf-help-group { break-inside: avoid; margin-bottom: 18px; }
 .sf-help-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .sf-help-row:last-child { border-bottom: 0; }
 .sf-help-keys { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; align-items: center; flex: none; max-width: 55%; }
 .sf-help-keys .sf-or { font-size: 11px; color: var(--text-3); margin: 0 2px; }
+.sf-kbd.pad { border-radius: 999px; padding: 0 9px; background: rgba(95, 211, 255, 0.14); border-color: rgba(95, 211, 255, 0.35); }
 .sf-help-foot { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; font-size: 12.5px; color: var(--text-2); }
 .sf-help-foot span { display: inline-flex; align-items: center; gap: 6px; }
 .sf-help-foot svg { width: 16px; height: 16px; opacity: 0.8; }

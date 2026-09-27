@@ -143,40 +143,74 @@ export function noseFactor(z, z0, z1, p = 2) {
 
 export class GeoBuf {
   constructor() {
-    this.pos = [];
-    this.nrm = [];
-    this.uv = [];
-    this.bone = [];
-    this.idx = [];
+    // growable typed arrays: no per-vertex allocations / GC while building
+    this.cap = 4096;
+    this.n = 0; // vertices
+    this.pos = new Float32Array(this.cap * 3);
+    this.nrm = new Float32Array(this.cap * 3);
+    this.uv = new Float32Array(this.cap * 2);
+    this.bone = new Uint16Array(this.cap);
+    this.icap = 8192;
+    this.ni = 0; // indices
+    this.idx = new Uint32Array(this.icap);
   }
 
   get vertexCount() {
-    return this.pos.length / 3;
+    return this.n;
   }
 
   get triangleCount() {
-    return this.idx.length / 3;
+    return this.ni / 3;
+  }
+
+  _grow() {
+    const cap = this.cap * 2;
+    const g = (a, k, T) => {
+      const b = new T(cap * k);
+      b.set(a);
+      return b;
+    };
+    this.pos = g(this.pos, 3, Float32Array);
+    this.nrm = g(this.nrm, 3, Float32Array);
+    this.uv = g(this.uv, 2, Float32Array);
+    this.bone = g(this.bone, 1, Uint16Array);
+    this.cap = cap;
   }
 
   vertex(x, y, z, nx, ny, nz, u, v, bone) {
-    this.pos.push(x, y, z);
-    this.nrm.push(nx, ny, nz);
-    this.uv.push(u, v);
-    this.bone.push(bone);
-    return this.pos.length / 3 - 1;
+    if (this.n >= this.cap) this._grow();
+    const i = this.n++;
+    this.pos[i * 3] = x;
+    this.pos[i * 3 + 1] = y;
+    this.pos[i * 3 + 2] = z;
+    this.nrm[i * 3] = nx;
+    this.nrm[i * 3 + 1] = ny;
+    this.nrm[i * 3 + 2] = nz;
+    this.uv[i * 2] = u;
+    this.uv[i * 2 + 1] = v;
+    this.bone[i] = bone;
+    return i;
   }
 
   tri(a, b, c) {
-    this.idx.push(a, b, c);
+    if (this.ni + 3 > this.icap) {
+      this.icap *= 2;
+      const n = new Uint32Array(this.icap);
+      n.set(this.idx);
+      this.idx = n;
+    }
+    this.idx[this.ni++] = a;
+    this.idx[this.ni++] = b;
+    this.idx[this.ni++] = c;
   }
 
   /** Builds an indexed BufferGeometry with skinIndex/skinWeight (one bone per vertex). */
   toGeometry() {
     const g = new THREE.BufferGeometry();
-    const n = this.bone.length;
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nrm, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    const n = this.n;
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos.slice(0, n * 3), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(this.nrm.slice(0, n * 3), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(this.uv.slice(0, n * 2), 2));
     const si = new Uint16Array(n * 4);
     const sw = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
@@ -185,7 +219,8 @@ export class GeoBuf {
     }
     g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
     g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
-    g.setIndex(this.idx);
+    const idx = n > 65535 ? this.idx.slice(0, this.ni) : Uint16Array.from(this.idx.subarray(0, this.ni));
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
     g.computeBoundingBox();
     g.computeBoundingSphere();
     return g;
@@ -342,10 +377,21 @@ export function emitCap(buf, pts, { uv = [0, 0], bone = 0, flip = false, outward
  * t: angle 2πt from the top (+Y) toward the right wing (+X), so [0, .5] = right half, [.5, 1] = left.
  */
 export function loftFn(z0, z1, section, zOfS) {
-  const S = { w: 1, yc: 0, yt: 1, yb: -1, nt: 2, nb: 2, taper: 0, x: 0 };
+  // small cache of evaluated sections (a row + its ±ε normal stencil use three distinct z)
+  const cache = [0, 1, 2, 3].map(() => ({ z: NaN, S: { w: 1, yc: 0, yt: 1, yb: -1, nt: 2, nb: 2, taper: 0, btaper: 0, x: 0 } }));
+  let next = 0;
+  const get = (z) => {
+    for (let i = 0; i < 4; i++) if (cache[i].z === z) return cache[i].S;
+    const c = cache[next];
+    next = (next + 1) & 3;
+    c.z = z;
+    c.S.btaper = 0;
+    section(z, c.S);
+    return c.S;
+  };
   return (s, t, out) => {
     const z = zOfS ? zOfS(s) : z0 + (z1 - z0) * s;
-    section(z, S);
+    const S = get(z);
     const th = t * TAU;
     const sn = Math.sin(th);
     const cs = Math.cos(th);
@@ -427,8 +473,9 @@ function curveParam(points) {
 
 /** NACA 4-digit half-thickness at x/c for thickness ratio tc (closed trailing edge). */
 export function nacaThickness(x, tc) {
-  const xx = Math.min(Math.max(x, 0), 1);
-  return 5 * tc * (0.2969 * Math.sqrt(xx) - 0.126 * xx - 0.3516 * xx * xx + 0.2843 * xx ** 3 - 0.1036 * xx ** 4);
+  const xx = x < 0 ? 0 : x > 1 ? 1 : x;
+  const x2 = xx * xx;
+  return 5 * tc * (0.2969 * Math.sqrt(xx) - 0.126 * xx - 0.3516 * x2 + 0.2843 * x2 * xx - 0.1036 * x2 * x2);
 }
 
 /** NACA 4-digit mean camber line (m = max camber, p = position) at x/c. */
@@ -459,7 +506,36 @@ export function stationSampler(stations) {
   const u = len.map((l) => l / L);
   const tmpAxis = new THREE.Vector3();
   const q = new THREE.Quaternion();
-  const fn = (s, out) => {
+  // tiny cache: a sample row and its ±ε normal stencil hit the same few s values
+  const cache = [0, 1, 2, 3].map(() => ({ s: NaN, st: newStation() }));
+  let next = 0;
+  const cached = (s, out) => {
+    for (let i = 0; i < 4; i++) {
+      const c = cache[i];
+      if (c.s === s) {
+        const st = c.st;
+        out.le.copy(st.le);
+        out.chord = st.chord;
+        out.tc = st.tc;
+        out.camber = st.camber;
+        out.dir.copy(st.dir);
+        out.up.copy(st.up);
+        return out;
+      }
+    }
+    compute(s, out);
+    const c = cache[next];
+    next = (next + 1) & 3;
+    c.s = s;
+    c.st.le.copy(out.le);
+    c.st.chord = out.chord;
+    c.st.tc = out.tc;
+    c.st.camber = out.camber;
+    c.st.dir.copy(out.dir);
+    c.st.up.copy(out.up);
+    return out;
+  };
+  const compute = (s, out) => {
     let i = 0;
     while (i < n - 2 && s > u[i + 1]) i++;
     const a = S[i];
@@ -482,8 +558,8 @@ export function stationSampler(stations) {
     }
     return out;
   };
-  fn.knots = u;
-  return fn;
+  cached.knots = u;
+  return cached;
 }
 
 export function newStation() {

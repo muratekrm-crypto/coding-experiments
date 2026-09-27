@@ -1,10 +1,9 @@
 // Hornet cockpit: tub with side consoles, two DDIs + centre display, UFC, stick and throttles,
 // canopy frames seen from inside, and a collimated green HUD on the combiner glass.
 import * as THREE from 'three';
-import { ModelBuilder, emitSurface, loftFn, linspace, emitBox, patchFn, pose } from '../build/geom.js';
+import { ModelBuilder, emitSurface, linspace, emitBox, patchFn, pose } from '../build/geom.js';
 import { Atlas } from '../build/atlas.js';
 import { strut } from '../build/parts.js';
-import { fa18Section } from '../models/fa18.js';
 import { drawDDI, drawHUD, makeCanvas } from './instruments.js';
 import { interiorMaterials, canvasTexture } from './common.js';
 
@@ -64,14 +63,7 @@ export function buildFA18Cockpit(model, ctx) {
 
   const mb = new ModelBuilder();
   const inner = mb.buf('interior');
-  // tub: fuselage section below the canopy sill, seen from inside
-  const shell = loftFn(4.3, 7.3, fa18Section);
-  const inward = (p) => {
-    const S = fa18Section(p.z, {});
-    return new THREE.Vector3(-p.x, S.yc - p.y, 0);
-  };
-  emitSurface(inner, shell, linspace(20), linspace(33), { uv: sw.tub, expect: { s: 0.5, t: 0.5, dir: inward } });
-  emitSurface(inner, patchFn([-0.45, 0.28, 4.6], [0.45, 0.28, 4.6], [0.45, 0.28, 7.0], [-0.45, 0.28, 7.0]), linspace(2), linspace(2), { uv: sw.floor, expect: { s: 0.5, t: 0.5, dir: [0, 1, 0] } });
+  // (the cockpit well — walls, floor, bulkheads — is part of the exterior model)
   // side consoles
   for (const sx of [-1, 1]) {
     emitSurface(inner, patchFn([sx * 0.26, 0.66, 5.05], [sx * 0.52, 0.66, 5.05], [sx * 0.52, 0.66, 6.3], [sx * 0.26, 0.66, 6.3]), linspace(2), linspace(2), { uv: sw.console, expect: { s: 0.5, t: 0.5, dir: [0, 1, 0] } });
@@ -122,7 +114,9 @@ export function buildFA18Cockpit(model, ctx) {
   const g = panelCanvas?.getContext('2d');
   const hg = hudCanvas?.getContext('2d');
   // HUD scale: the glass spans 0.2 m at ~0.45 m from the eye
-  const eye = model.desc.eye;
+  // actual eye in MODEL coordinates (config eye, clamped) → HUD scale and boresight
+  const e = model.info.cockpitEye.clone().sub(model.offset);
+  const eye = [e.x, e.y, e.z];
   const dist = Math.abs(eye[2] - (HUD.z0 + HUD.z1) / 2);
   const pxPerRad = (512 / (HUD.x1 - HUD.x0)) * dist;
   const boresightY = (HUD.y1 - eye[1]) / (HUD.y1 - HUD.y0);

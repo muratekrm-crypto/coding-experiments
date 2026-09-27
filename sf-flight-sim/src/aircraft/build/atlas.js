@@ -199,8 +199,10 @@ export class Atlas {
     this.size = size;
     this.colorCanvas = makeCanvas(size, size);
     this.ormCanvas = this.colorCanvas ? makeCanvas(size, size) : null;
-    this.g = this.colorCanvas?.getContext('2d') ?? null;
-    this.o = this.ormCanvas?.getContext('2d') ?? null;
+    // willReadFrequently: CPU-backed canvases (the livery is drawn once; some regions are
+    // re-projected with getImageData)
+    this.g = this.colorCanvas?.getContext('2d', { willReadFrequently: true }) ?? null;
+    this.o = this.ormCanvas?.getContext('2d', { willReadFrequently: true }) ?? null;
     this.regions = {};
     this.swatches = {};
     // swatch strip: 32 px cells along the bottom rows of the atlas

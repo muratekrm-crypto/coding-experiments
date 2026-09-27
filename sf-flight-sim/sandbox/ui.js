@@ -110,7 +110,7 @@ const LANDMARKS = [
   ['san-bruno', 'San Bruno Dağı', 'San Bruno Mountain', 37.6879, -122.4337, 400],
 ].map(([id, tr, en, lat, lon, height]) => ({ id, name: { tr, en }, ...L(lat, lon), y: 0, height }));
 
-const AIRCRAFT = {
+const FAKE_AIRCRAFT = {
   c172: {
     id: 'c172', name: 'Cessna 172S Skyhawk', engine: 'piston', engineCount: 1, gearHeight: 1.2, wingspan: 11, length: 8.28,
     vSpeeds: { vr: 55, vref: 65, vne: 163, stall: 48, stallClean: 53 }, flapDetents: [0, 10, 20, 30], retractableGear: false,
@@ -128,7 +128,11 @@ const AIRCRAFT = {
   },
 };
 
-const BINDINGS = [
+// prefer the real flight module's catalogue / bindings when it is available
+const flightMod = await import('../src/flight/index.js').catch(() => null);
+const AIRCRAFT = Object.keys(flightMod?.AIRCRAFT ?? {}).length >= 3 ? flightMod.AIRCRAFT : FAKE_AIRCRAFT;
+
+const FAKE_BINDINGS = [
   { keys: ['KeyW', 'ArrowUp'], label: { tr: 'Burun aşağı', en: 'Pitch down' }, group: 'flight' },
   { keys: ['KeyS', 'ArrowDown'], label: { tr: 'Burun yukarı', en: 'Pitch up' }, group: 'flight' },
   { keys: ['KeyA', 'ArrowLeft'], label: { tr: 'Sola yatış', en: 'Roll left' }, group: 'flight' },
@@ -332,7 +336,9 @@ function spawnAircraft() {
 
 ctx.input = {
   controls: { pitch: 0, roll: 0, yaw: 0, throttle: 0, brake: 0, flapsDetent: 0, gearDown: true, parkingBrake: false, speedbrake: 0, lightsOn: true, trim: 0 },
-  bindings: BINDINGS,
+  bindings: flightMod?.BINDINGS ?? FAKE_BINDINGS,
+  groups: flightMod?.BINDING_GROUPS,
+  gamepadBindings: flightMod?.GAMEPAD_BINDINGS,
   overrides: {},
   update() {},
   reset() {},

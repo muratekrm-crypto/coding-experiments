@@ -64,6 +64,11 @@ export function computeLighting(atm, sky, { camH = 10, fog = 0.35, params = LIGH
   // --- key light: the sun, fading out just after sunset; then the moon fades in (direction swaps
   // while both are dark, so shadows never jump)
   const sunFade = smooth(-1, 2.5, e);
+  // things high up still see the sun after it set on the ground (horizon dip): afterglow on the
+  // fog tops (~400 m) and the clouds (~1.8 km)
+  const dip = (h) => (Math.acos(atm.params.Rg / (atm.params.Rg + h)) * 180) / Math.PI;
+  const karlSunFade = smooth(-1, 2.5, e + dip(400));
+  const cloudSunFade = smooth(-1.2, 2.5, e + dip(1800));
   const tMax = Math.max(Tcam[0], Tcam[1], Tcam[2], 1e-6);
   const sunColor = Tcam.map((t) => t / tMax);
   const sunI = scale * tMax * sunFade;
@@ -124,7 +129,7 @@ export function computeLighting(atm, sky, { camH = 10, fog = 0.35, params = LIGH
   const fa = P.fogAlbedo / Math.PI;
   const T400 = atm.sunTransmittance(400, s.y);
   // cloud tops are far from Lambertian: they stay bright under a grazing sun
-  const sunOnTop = (0.22 + 0.78 * Math.max(s.y, 0)) * sunFade;
+  const sunOnTop = (0.22 + 0.78 * Math.max(s.y, 0)) * karlSunFade;
   const moonKarl = moonI * 0.8;
   const litRaw = [0, 1, 2].map((i) => fa * (scale * (T400[i] * sunOnTop * 1.15 + Esky[i] * 1.3) + moonKarl * P.moonColor[i]));
   const litLum = lum(litRaw);
@@ -136,13 +141,13 @@ export function computeLighting(atm, sky, { camH = 10, fog = 0.35, params = LIGH
   const karlDim = isoRaw.map(
     (v, i) => (v + (isoLum - v) * 0.7) * 0.5 + fa * scale * Esky[i] * 0.2 + night * (nightHorizon[i] * 0.9 + 0.0025),
   );
-  const karlSun = T400.map((t) => t * scale * sunFade * fa * 0.9);
+  const karlSun = T400.map((t) => t * scale * karlSunFade * fa * 0.9);
   void litLum;
   const cityGlow = P.cityGlow.map((v) => v * night);
 
   // --- clouds: key light (sun at ~1.8 km, or the moon), sky light from above, bounce from below
   const T1800 = atm.sunTransmittance(1800, s.y);
-  const cloudSun = keyIsSun ? T1800.map((t) => t * scale * sunFade) : P.moonColor.map((c) => c * moonI * 1.1);
+  const cloudSun = keyIsSun || cloudSunFade > 0.01 ? T1800.map((t) => t * scale * cloudSunFade) : P.moonColor.map((c) => c * moonI * 1.1);
   const cloudAmbTop = [0, 1, 2].map((i) => Esky[i] * scale * 1.1 + moonI * 0.06 * P.moonColor[i] + night * P.nightZenith[i] * 2.5);
   const cloudAmbBottom = [0, 1, 2].map((i) => groundIrr[i] * 0.9 + Esky[i] * scale * 0.35 + night * (P.cityGlow[i] * 0.3 + P.nightHorizon[i] * 0.8));
 
@@ -169,7 +174,7 @@ export function computeLighting(atm, sky, { camH = 10, fog = 0.35, params = LIGH
     sky: { scale, nightZenith, nightHorizon, sunDisc, discLum, ground: groundRad },
     haze: { a: hazeA, b: fit.b, c: fit.c, g: atm.params.mieG, sigma: hazeSigma, moonGlow },
     karl: { lit: karlLit, dim: karlDim, sun: karlSun, glow: cityGlow },
-    clouds: { sun: cloudSun, ambTop: cloudAmbTop, ambBottom: cloudAmbBottom },
+    clouds: { sun: cloudSun, ambTop: cloudAmbTop, ambBottom: cloudAmbBottom, sunLit: keyIsSun || cloudSunFade > 0.01 },
     horizon: avgHorizon,
     zenith,
   };

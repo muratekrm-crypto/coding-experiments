@@ -5,7 +5,7 @@ import { icon } from './art.js';
 import { kbd } from './controls.js';
 import { keyLabel } from './catalog.js';
 
-const GROUP_ORDER = ['flight', 'engine', 'systems', 'camera', 'ui', 'sim'];
+const GROUP_ORDER = ['flight', 'engine', 'systems', 'ground', 'camera', 'ui', 'sim', 'gamepad'];
 const GROUP_ALIASES = {
   controls: 'flight',
   flight: 'flight',
@@ -21,7 +21,8 @@ const GROUP_ALIASES = {
   config: 'systems',
   configuration: 'systems',
   gear: 'systems',
-  brakes: 'systems',
+  brakes: 'ground',
+  ground: 'ground',
   camera: 'camera',
   view: 'camera',
   ui: 'ui',
@@ -67,8 +68,12 @@ export function extraBindings() {
   ];
 }
 
-/** Groups bindings: returns [{id, title, rows:[{label, keys[] | text}]}] in display order. */
-export function groupBindings(bindings, lang) {
+/**
+ * Groups bindings: returns [{id, title, rows:[{label, keys[] | text}]}] in display order.
+ * `titles` (optional) = the flight input's own group titles {id: {tr, en}}; `gamepad` = its
+ * gamepad bindings [{control, label}].
+ */
+export function groupBindings(bindings, lang, titles = null, gamepad = null) {
   const groups = new Map();
   const seen = new Set();
   const add = (gid, row) => {
@@ -87,13 +92,19 @@ export function groupBindings(bindings, lang) {
     if (b.optional && b.keys.length && b.keys.every((k) => seen.has(k))) continue;
     add(b.group, { label: t(b.labelKey), keys: b.keys, text: b.text?.() });
   }
+  if (Array.isArray(gamepad) && gamepad.length) {
+    for (const g of gamepad) if (g?.control) add('gamepad', { label: tl(g.label, lang), keys: [], pad: g.control });
+  }
   const order = [...GROUP_ORDER, ...[...groups.keys()].filter((g) => !GROUP_ORDER.includes(g))];
-  return order
-    .filter((g) => groups.has(g))
-    .map((g) => ({ id: g, title: STRING_GROUPS.includes(g) ? t(`group.${g}`) : g.charAt(0).toUpperCase() + g.slice(1), rows: groups.get(g) }));
+  const title = (g) => {
+    if (titles?.[g]) return tl(titles[g], lang);
+    if (STRING_GROUPS.includes(g)) return t(`group.${g}`);
+    return g.charAt(0).toUpperCase() + g.slice(1);
+  };
+  return order.filter((g) => groups.has(g)).map((g) => ({ id: g, title: title(g), rows: groups.get(g) }));
 }
 
-const STRING_GROUPS = ['flight', 'engine', 'systems', 'camera', 'ui', 'sim', 'other'];
+const STRING_GROUPS = ['flight', 'engine', 'systems', 'ground', 'camera', 'ui', 'sim', 'other', 'gamepad'];
 
 export function createHelp(ctx, deps) {
   const el = h('div', { class: 'sf-overlay sf-hidden', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sf-help-title' });
@@ -104,7 +115,7 @@ export function createHelp(ctx, deps) {
   function render() {
     clear(el);
     const b = ctx.input?.bindings;
-    const groups = groupBindings(Array.isArray(b) && b.length ? b : FALLBACK_FLIGHT_BINDINGS, ctx.settings.lang);
+    const groups = groupBindings(Array.isArray(b) && b.length ? b : FALLBACK_FLIGHT_BINDINGS, ctx.settings.lang, ctx.input?.groups, ctx.input?.gamepadBindings);
     const grid = h('div', { class: 'sf-help-grid' });
     for (const g of groups) {
       grid.appendChild(
@@ -121,6 +132,7 @@ export function createHelp(ctx, deps) {
                 'span',
                 { class: 'sf-help-keys' },
                 r.text ? h('span', { style: { color: 'var(--text-2)', fontSize: '12px', textAlign: 'right' } }, r.text) : null,
+                r.pad ? h('kbd', { class: 'sf-kbd pad' }, r.pad) : null,
                 r.keys.flatMap((k, i) => [i ? h('span', { class: 'sf-or' }, '/') : null, kbd(keyLabel(k, t))]),
               ),
             ),

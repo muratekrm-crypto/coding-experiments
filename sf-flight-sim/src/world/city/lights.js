@@ -56,7 +56,7 @@ function lampShader(ctx, { blink = false } = {}) {
         float s = aLamp.w * 8.0 * uScale / d;           // projected glow diameter (px)
         gl_PointSize = clamp( s, uPx.x, uPx.y );
         // far: dim slowly below the minimum size (keeps the glitter); near: fade instead of growing
-        vA = uNight * clamp( pow( s / uPx.x, 0.45 ), 0.3, 1.0 ) * smoothstep( 6.0, 45.0, d );
+        vA = uNight * clamp( pow( s / uPx.x, 0.45 ), 0.3, 1.0 ) * smoothstep( 3.0, 14.0, d );
         ${blink ? 'float ph = fract( uTime * 0.5 + fract( sin( dot( position.xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5 ) * 0.15 ); vA *= smoothstep( 0.0, 0.08, ph ) * ( 1.0 - smoothstep( 0.3, 0.45, ph ) ) * 0.9 + 0.1;' : ''}
         vCol = aLamp.rgb;
         #include <logdepthbuf_vertex>
@@ -100,8 +100,11 @@ function lampShader(ctx, { blink = false } = {}) {
  * @param {object} R roads data
  * @param {Uint8Array} cls RC class per polyline
  * @param {Uint8Array} draw 1 = polyline is drawn (not a tunnel / bridge over water / path)
+ * @param {(x:number, y:number, z:number)=>boolean} [blocked] true when a point is inside a building
+ *   (lamps are pulled towards the road until they are clear — the data's carriageway widths are
+ *   estimates, so a kerb-side lamp can otherwise end up inside a façade)
  */
-export function createStreetLights(ctx, R, cls, draw) {
+export function createStreetLights(ctx, R, cls, draw, blocked = null) {
   const terrain = ctx.world.terrain;
   const heightAt = terrain ? (x, z) => terrain.getHeight(x, z) : () => 0;
 
@@ -161,9 +164,19 @@ export function createStreetLights(ctx, R, cls, draw) {
       if (L < 1e-3) continue;
       while (next <= v + L && count < total) {
         const t = (next - v) / L;
-        const x = ax + dx * t + (-dz / L) * hw * side;
-        const z = az + dz * t + (dx / L) * hw * side;
-        const g = heightAt(x, z);
+        const bx = ax + dx * t;
+        const bz = az + dz * t;
+        let x = bx + (-dz / L) * hw * side;
+        let z = bz + (dx / L) * hw * side;
+        let g = heightAt(x, z);
+        if (blocked) {
+          for (const f of [0.6, 0.25]) {
+            if (!blocked(x, g + LAMP_HEIGHT[c] * 0.5, z)) break;
+            x = bx + (-dz / L) * hw * side * f;
+            z = bz + (dx / L) * hw * side * f;
+            g = heightAt(x, z);
+          }
+        }
         if (g > -1) {
           const r = hash01(i * 131 + count, 7);
           const col = r < led ? (c <= RC.TRUNK || r < led * 0.5 ? LED : LED_WARM) : r < led + (1 - led) * 0.3 ? SODIUM_DEEP : SODIUM;

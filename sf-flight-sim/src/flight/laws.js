@@ -117,7 +117,10 @@ export function createLaws(cfg) {
         } else {
           let qc;
           if (up > 0.01 || up < -0.01) {
-            qc = up * (onGround ? L.qRot : L.qMax);
+            // full pitch-rate authority blends in over 3 s after lift-off (no over-rotation)
+            const at = S.airTime / 3;
+            const blend = onGround ? 0 : at >= 1 ? 1 : at * at * (3 - 2 * at);
+            qc = up * (L.qRot + (L.qMax - L.qRot) * blend);
             st.holdPitch = false;
           } else {
             const thetaDot = S.qA * cphi - S.rA * sphi;
@@ -126,10 +129,11 @@ export function createLaws(cfg) {
               st.thetaHold = clamp(S.theta + 0.15 * thetaDot, -0.35, 0.45);
             }
             if (cphi > 0.27) {
-              // in a bank the wing needs more AoA for the same flight path: raise the target pitch
-              const cb = cphi > 0.5 ? cphi : 0.5;
-              const dAlpha = ((S.m * G0) / (qb * Sw) / A.CLa) * (1 / cb - 1);
-              const td = clamp(L.kTheta * (st.thetaHold + dAlpha - S.theta), -0.5 * L.qMax, 0.5 * L.qMax);
+              // Same flight path in a bank: γ ≈ θ − α·cosφ with α = α0L + CL1g/(CLα·cosφ), so the
+              // pitch attitude must change by α0L·(cosφ − 1) (α0L = zero-lift AoA of the configuration).
+              const a0L = -(A.CL0 + S.dCL0) / A.CLa;
+              const dTheta = a0L * ((cphi > 0.5 ? cphi : 0.5) - 1);
+              const td = clamp(L.kTheta * (st.thetaHold + dTheta - S.theta), -0.5 * L.qMax, 0.5 * L.qMax);
               qc = (td + S.rA * sphi) / cphi;
             } else {
               qc = 0;
@@ -211,7 +215,7 @@ export function createLaws(cfg) {
             st.holdRoll = true;
             let ph = S.phi + 0.15 * S.pA;
             if (assist) {
-              if (Math.abs(ph) < 7 * DEG) ph = 0;
+              if (Math.abs(ph) < 7 * DEG || Math.abs(S.phi) < 5 * DEG) ph = 0;
               if (L.maxBankHold != null) ph = clamp(ph, -L.maxBankHold, L.maxBankHold);
             }
             st.phiHold = ph;
@@ -240,6 +244,11 @@ export function createLaws(cfg) {
           cmdR = uy;
           cmdS = uy;
           st.holdLine = false;
+        } else if (!st.holdLine && (S.rA > 0.05 || S.rA < -0.05)) {
+          // pedals just released mid-turn: stop the yaw first, then capture the line
+          const er = -S.rA;
+          cmdR = (L.bwYaw / Ndr) * er;
+          cmdS = clamp(er / S.steerMaxRad, -1, 1);
         } else {
           if (!st.holdLine) captureLine(S);
           const rx = Math.cos(st.linePsi); // right of the line direction (sinψ, −cosψ)
@@ -250,7 +259,7 @@ export function createLaws(cfg) {
           const eps = wrap(psiT - S.psi);
           const rDes = clamp(0.8 * eps, -0.25, 0.25);
           const er = rDes - S.rA;
-          st.rI = clamp(st.rI + 0.5 * eps * h, -0.5, 0.5);
+          if (eps < 0.1 && eps > -0.1) st.rI = clamp(st.rI + 0.5 * eps * h, -0.5, 0.5);
           cmdR = (L.bwYaw / Ndr) * er + st.rI;
           const geo = Math.atan((rDes * S.wheelbase) / Math.max(S.gs, 1));
           cmdS = clamp((geo + er + 0.5 * eps) / S.steerMaxRad, -1, 1);

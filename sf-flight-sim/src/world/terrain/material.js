@@ -151,6 +151,7 @@ vec3 tImg(sampler2D t, vec4 r, vec2 p, vec2 dx, vec2 dy, float magnify) {
   vec2 s = 1.0 / (r.zw - r.xy);
   vec2 uv = (p - r.xy) * s;
   vec3 c = textureGrad(t, uv, dx * s, dy * s).rgb;
+#if T_QUALITY > 0
   if (magnify > 0.0) {
     vec2 sz = vec2(textureSize(t, 0));
     vec2 st = uv * sz - 0.5;
@@ -170,6 +171,7 @@ vec3 tImg(sampler2D t, vec4 r, vec2 p, vec2 dx, vec2 dy, float magnify) {
            + g1.y * (g0.x * textureLod(t, vec2(h0.x, h1.y), 0.0).rgb + g1.x * textureLod(t, vec2(h1.x, h1.y), 0.0).rgb);
     c = mix(c, b, magnify);
   }
+#endif
   return c;
 }
 float tLuma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
@@ -189,7 +191,6 @@ const FRAG_ALBEDO = /* glsl */ `
   float tH = vTPos.y;
   vec2 tDx = dFdx(tP);
   vec2 tDy = dFdy(tP);
-  float tDist = length(vTPos - cameraPosition);
   // pixel footprint in metres: the minor axis decides what detail is resolvable (anisotropic
   // filtering takes care of the stretched major axis at grazing angles)
   float tFoot = min(length(tDx), length(tDy));
@@ -199,8 +200,13 @@ const FRAG_ALBEDO = /* glsl */ `
   // --- detail samples (tileable, mip-mapped; canopy sampled twice, rotated, against tiling)
   const mat2 tRot = mat2(0.7986, 0.6018, -0.6018, 0.7986);   // 37 degrees
   vec4 tCa = texture(tCanopy, tP / 397.0);                  // crowns 8-16 m
+#if T_QUALITY > 0
   vec4 tCb = texture(tCanopy, (tRot * tP) / 311.0);
   float tSel = smoothstep(0.38, 0.62, texture(tGround, tP / 2900.0).r);
+#else
+  vec4 tCb = tCa;
+  float tSel = 0.0;
+#endif
   vec2 tCgA = (tCa.ba - 0.5) * (2.0 / T_GGAIN) * (512.0 / 397.0);
   vec2 tCgB = transpose(tRot) * ((tCb.ba - 0.5) * (2.0 / T_GGAIN) * (512.0 / 311.0));
   float tCrown = mix(tCa.g, tCb.g, tSel);
@@ -257,17 +263,17 @@ const FRAG_ALBEDO = /* glsl */ `
   vec3 tAlb = tProc;
   float tImgW = 0.0;
   if (uImgOn.y > 0.0 && tInWorld) {
-    float magB = smoothstep(18.0, 6.0, tFoot);
-    vec3 img = tImg(tImgBase, uImgBaseR, tP, tDx, tDy, magB);
-    if (uImgOn.x > 0.0 && tInRect(tP, uImgHiR)) {
-      float magH = smoothstep(9.0, 3.0, tFoot);
-      img = mix(img, tImg(tImgHi, uImgHiR, tP, tDx, tDy, magH), uImgOn.x * tEdgeW(tP, uImgHiR, 400.0));
-    }
+    // hi imagery wins inside HI_BOUNDS; the 20 m base is only sampled where it shows
+    float wHi = uImgOn.x > 0.0 && tInRect(tP, uImgHiR) ? uImgOn.x * tEdgeW(tP, uImgHiR, 400.0) : 0.0;
+    vec3 img = vec3(0.0);
+    if (wHi < 1.0) img = tImg(tImgBase, uImgBaseR, tP, tDx, tDy, smoothstep(18.0, 6.0, tFoot));
+    if (wHi > 0.0) img = mix(img, tImg(tImgHi, uImgHiR, tP, tDx, tDy, smoothstep(9.0, 3.0, tFoot)), wHi);
     // undo part of the terrain shading baked into the imagery (sun of the acquisitions)
     float s2 = (0.3 + 0.7 * max(dot(tNg, uS2Sun), 0.0)) / (0.3 + 0.7 * uS2Sun.y);
     img /= clamp(mix(1.0, s2, 0.55), 0.75, 1.35);
-    float edge = tEdgeDist(tP, uImgBaseR) + 1100.0 * (tMacro + 0.35 * (tGm.r - 0.5));
-    tImgW = uImgOn.y * smoothstep(250.0, 1500.0, edge);
+    float edgeD = tEdgeDist(tP, uImgBaseR);
+    float edge = edgeD + 1100.0 * (tMacro + 0.35 * (tGm.r - 0.5));  // irregular, not a straight seam
+    tImgW = uImgOn.y * smoothstep(250.0, 1500.0, edge) * smoothstep(0.0, 300.0, edgeD);
     tAlb = mix(tProc, img * uAlbedoGain, tImgW);
   }
 
@@ -278,13 +284,16 @@ const FRAG_ALBEDO = /* glsl */ `
   // tree crowns: partial cover shows as scattered trees and clearings, not a texture edge
   float tTrees = clamp(tForest, 0.0, 1.0);
   float tCover = smoothstep(1.0 - tTrees - 0.12, 1.0 - tTrees + 0.12, 0.25 + 0.5 * tGm.r + 0.25 * tCrown);
-  tAlb *= mix(vec3(1.0), (0.74 + 0.52 * tCrown) * (1.0 + tTint * vec3(0.22, 0.1, -0.18)), tCover * tNearC);
+  tAlb *= mix(vec3(1.0), (0.78 + 0.44 * tCrown) * (1.0 + tTint * vec3(0.22, 0.1, -0.18)), tCover * tNearC);
   tAlb *= 1.0 + ((tGf.r - 0.5) * 0.3 + (tGm.r - 0.5) * 0.28) * tGrass * tNear;
   // every land surface gets some ground grain up close (dirt, gravel, dry grass between runways)
   float tLand = step(0.0, tH) * (1.0 - clamp(tForest + tGrass + tUrban, 0.0, 1.0));
   tAlb *= 1.0 + ((tGf.r - 0.5) * 0.22 + (tGm.r - 0.5) * 0.2) * tLand * tNear;
   // eye-level close-ups (taxiing, landing): blades / clods at centimetre scale
   float tMicroW = uDetail * (1.0 - smoothstep(0.015, 0.12, tFoot)) * step(0.0, tH) * (1.0 - 0.7 * tForest);
+#if T_QUALITY == 0
+  tMicroW = 0.0;
+#endif
   if (tMicroW > 0.0) {
     float tGx = texture(tGround, (tRot * tP) / 6.3).r + texture(tGround, tP / 2.7).r - 1.0;
     tAlb *= 1.0 + tGx * 0.3 * tMicroW;
@@ -303,7 +312,8 @@ const FRAG_ALBEDO = /* glsl */ `
   }
 
   // --- detail normals: canopy relief, grass/soil grain, rock
-  vec2 tG = tCrownG * (1.1 * tCover * tNearC);
+  // crown relief: strongest in closed canopy, gentle for scattered scrub
+  vec2 tG = tCrownG * ((0.35 + 0.45 * tTrees) * tCover * tNearC);
   tG += tGfG * (0.05 * tGrass + 0.35 * tRockW + 0.02 * tSandW) * tNear;
   vec3 tNw = tBump(tNg, tG);
   // detail relief cannot catch light on slopes that face away from it (ridge self-shadowing)
@@ -352,10 +362,12 @@ const FRAG_NORMAL = /* glsl */ `
 /**
  * @param {object} p
  * @param {object} p.grids { hi, base, far } Grid objects (for the uniforms)
- * @param {object} p.textures { hiH, baseH, farH, hiN, baseN, farN, detail }
+ * @param {object} p.textures { nodes, hiH, baseH, farH, hiN, baseN, farN, canopy, ground }
+ * @param {object} [p.ranges] CDLOD ranges (createRanges)
+ * @param {'low'|'medium'|'high'} [p.quality]
  * @returns {{material: THREE.MeshStandardMaterial, uniforms: object}}
  */
-export function createTerrainMaterial({ grids, textures, ranges }) {
+export function createTerrainMaterial({ grids, textures, ranges, quality = 'high' }) {
   const gvec = (g) => new THREE.Vector4(g.x0, g.z0, 1 / g.dx, g.dx);
   const rect = (g) => new THREE.Vector4(g.x0, g.z0, g.x0 + (g.nx - 1) * g.dx, g.z0 + (g.nz - 1) * g.dx);
   const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
@@ -405,6 +417,7 @@ export function createTerrainMaterial({ grids, textures, ranges }) {
 
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.93, metalness: 0, envMapIntensity: 0.6 });
   material.name = 'terrain';
+  setMaterialQuality(material, quality);
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -419,8 +432,15 @@ export function createTerrainMaterial({ grids, textures, ranges }) {
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += tEmissive;')
       .replace('#include <lights_fragment_begin>', keyLightPatched());
   };
-  material.customProgramCacheKey = () => 'sf-terrain-v1';
+  material.customProgramCacheKey = () => `sf-terrain-v1-q${material.defines.T_QUALITY}`;
   return { material, uniforms };
+}
+
+/** 'low' compiles a cheaper fragment shader (no bicubic imagery, single canopy sample, no micro layer). */
+export function setMaterialQuality(material, quality) {
+  const q = quality === 'low' ? 0 : quality === 'medium' ? 1 : 2;
+  material.defines = { ...(material.defines ?? {}), T_QUALITY: q };
+  material.needsUpdate = true;
 }
 
 /** lights_fragment_begin with the key light (first directional / sun light) scaled by tSunVis. */

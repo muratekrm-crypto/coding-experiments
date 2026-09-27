@@ -1,6 +1,6 @@
 // Terrain-scale sun shadows ("horizon shadows"): a GPU pass ray-marches the height textures toward
 // the key light (the env's sun, which is the moon at night) and stores the visibility of the light
-// in R8 textures — near: the whole map at ~25 m, far: the ±120 km ring at ~280 m. The terrain
+// in R8 textures — near: the whole map at ~35 m, far: the ±120 km ring at ~280 m. The terrain
 // material multiplies its key light by it, so ridges cast long shadows at golden hour everywhere,
 // not just inside the env's 600 m shadow-map box (which still adds crisp contact shadows).
 // Recomputed only when the light moves by more than ~0.3°, in strips spread over a few frames.

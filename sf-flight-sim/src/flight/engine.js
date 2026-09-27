@@ -49,15 +49,17 @@ export function createEngine(P, count) {
     },
 
     /**
-     * Advances the engine by h seconds.
-     * @param {number} throttle 0..1
-     * @param {number} V true airspeed (m/s)
-     * @param {number} rho air density
-     * @param {number} mach
-     * @param {number} alpha angle of attack (rad) — P-factor
+     * Advances the engine by h seconds. Reads S.throttle (0..1), S.V (TAS m/s), S.rho, S.mach and
+     * S.alpha (P-factor) from the simulator core (a struct, so no doubles are boxed per call).
+     * @param {object} S simulator core
      * @param {number} h timestep (s); 0 = settle instantly (trim)
      */
-    update(throttle, V, rho, mach, alpha, h) {
+    update(S, h) {
+      const throttle = S.throttle;
+      const V = S.V;
+      const rho = S.rho;
+      const mach = S.mach;
+      const alpha = S.alpha;
       const k = h > 0 ? h : 1e9;
       if (piston) {
         const pfT = P.idlePower + (1 - P.idlePower) * throttle;
@@ -124,7 +126,7 @@ export function createEngine(P, count) {
         this.yawMoment = 0;
         this.washQ = 0;
       }
-      return this.thrust;
+      // (no return value: a returned double would be boxed on every non-inlined call)
     },
   };
   return eng;

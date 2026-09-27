@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bridgeLanePaths, roadDataPaths, packPaths, allocateVehicles, vehicleAt, fallbackBridgePaths, roadDensity, roadSpeedFactor, LOOP_GAP } from './roads.js';
+import { bridgeLanePaths, roadDataPaths, packPaths, allocateVehicles, vehicleAt, fallbackBridgePaths, roadDensity, roadSpeedFactor, LOOP_GAP, splitLongPaths, createVehicleSelector } from './roads.js';
 
 /** Synthetic roads data in the src/data/roads.js shape. */
 function makeRoads(polys) {
@@ -146,5 +146,37 @@ describe('road network', () => {
     expect(roadDensity(17.5)).toBeGreaterThan(0.9);
     expect(roadSpeedFactor(17.5)).toBeLessThan(0.7);
     expect(roadSpeedFactor(13)).toBeGreaterThan(0.8);
+  });
+});
+
+describe('camera-centred vehicle selection', () => {
+  const east = { x: Float64Array.from([20000, 20000]), y: new Float64Array(2), z: Float64Array.from([0, -3000]), speed: 25, lanes: 2, laneWidth: 3.5, centred: true, cls: 0, bridge: false, name: '' };
+  const west = { ...east, x: Float64Array.from([-20000, -20000]) };
+  const pack = packPaths(splitLongPaths([east, west]), { step: 10 });
+
+  it('fills the budget with the pieces nearest the camera, and keeps a piece’s vehicles identical', () => {
+    const sel = createVehicleSelector(pack, { budget: 100, seed: 1 });
+    sel.update(19000, -1500, true);
+    expect(sel.count).toBeGreaterThan(90);
+    const out = {};
+    for (let i = 0; i < sel.count; i++) expect(vehicleAt(pack, sel, i, 0, out).x).toBeGreaterThan(19000);
+    const snap = Array.from(sel.car.slice(0, sel.count * 4));
+    // small camera moves do not re-select (no pops near the player)
+    expect(sel.update(19300, -1400)).toBe(false);
+    // flying across the Bay switches to the other road …
+    expect(sel.update(-19000, -1500)).toBe(true);
+    for (let i = 0; i < sel.count; i++) expect(vehicleAt(pack, sel, i, 0, out).x).toBeLessThan(-19000);
+    // … and coming back restores exactly the same vehicles
+    sel.update(19000, -1500);
+    expect(Array.from(sel.car.slice(0, sel.count * 4))).toEqual(snap);
+  });
+
+  it('splits long paths into ≤ 4 km pieces that join end to start', () => {
+    const long = { ...east, z: Float64Array.from([0, -9500]) };
+    const pieces = splitLongPaths([long]);
+    expect(pieces.length).toBe(3);
+    for (let k = 1; k < pieces.length; k++) {
+      expect(pieces[k].z[0]).toBeCloseTo(pieces[k - 1].z.at(-1), 6);
+    }
   });
 });

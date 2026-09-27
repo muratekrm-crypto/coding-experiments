@@ -10,7 +10,7 @@ import { ShapeSet, obb, deckTest } from './lib/collide.js';
 
 const ASPHALT = 0x3c3d40;
 const CONCRETE = 0xb1ada3;
-const RSR_STEEL = 0x8b9491;
+const RSR_STEEL = 0x7c8481;
 const SM_STEEL = 0x8595a0;
 
 function add(group, b, mat, name) {
@@ -246,14 +246,14 @@ export function* buildRichmond(g, mats, lights, ctx) {
     strips.box(steel, all, tc - 0.45, tc + 0.45, -0.8, 0.2, RSR_STEEL, { glow: 0.2 });
     strips.box(steel, all, tc - 0.45, tc + 0.45, -gap - 2.4, -gap - 1.4, RSR_STEEL, { glow: 0.2 });
     // web between the chords (lattice)
-    strips.wall(lat, all, tc + side * 0.4, -gap - 1.9, -0.3, side, RSR_STEEL, { lattice: [8.8, gap + 1.6, 0.5, 0], glow: 0.2 });
+    strips.wall(lat, all, tc + side * 0.4, -gap - 1.9, -0.3, side, RSR_STEEL, { lattice: [8.8, gap + 1.6, 0.8, 0], glow: 0.2 });
     // cantilever humps: through-truss above the upper deck (top chord follows humpHeight)
     const inHump = (S) => humpHeight(g, S) > 0.5;
     strips.wall(lat, inHump, tc + side * 0.4, 0.2, (S) => humpHeight(g, S), side, RSR_STEEL, {
-      lattice: [11, 25, 0.55, 3],
+      lattice: [11, 25, 1.25, 3],
       glow: 0.25,
     });
-    strips.box(steel, inHump, tc - 0.45, tc + 0.45, (S) => humpHeight(g, S) - 0.9, (S) => humpHeight(g, S), RSR_STEEL, {
+    strips.box(steel, inHump, tc - 0.7, tc + 0.7, (S) => humpHeight(g, S) - 1.5, (S) => humpHeight(g, S), RSR_STEEL, {
       glow: 0.25,
     });
     // far LOD: the same outline, coarse
@@ -291,7 +291,7 @@ export function* buildRichmond(g, mats, lights, ctx) {
   const ff = new PathStrips(g.path, g.upper, 40);
   ff.box(fs, all, -9.8, 9.8, -gap - 2.4, 0.3, 0x6d7472, { glow: 0.1 });
   for (const side of [-1, 1]) {
-    ff.wall(fl, (S) => humpHeight(g, S) > 0.5, side * 9.8, 0.3, (S) => humpHeight(g, S), side, RSR_STEEL, { lattice: [11, 25, 0.55, 3] });
+    ff.wall(fl, (S) => humpHeight(g, S) > 0.5, side * 9.8, 0.3, (S) => humpHeight(g, S), side, RSR_STEEL, { lattice: [11, 25, 1.5, 3] });
   }
   for (let S = 60; S < g.path.length - 40; S += 176) {
     const q = g.path.at(S);

@@ -77,7 +77,7 @@ export function createContacts(cfg) {
   for (const w of W) reach = Math.max(reach, Math.hypot(w.x, w.y, w.z) + (w.compression ?? 0.1));
   for (const p of HP) reach = Math.max(reach, Math.hypot(p.x, p.y, p.z));
 
-  const gnd = { height: 0, type: 'ground', friction: 0.8 };
+  const gnd = { height: 0.5, type: 'ground', friction: 0.8 };
 
   /** Adds a world force (fx,fy,fz) acting at world offset (ox,oy,oz) from the CG. */
   function addForce(S, ox, oy, oz, fx, fy, fz) {

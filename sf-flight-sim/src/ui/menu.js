@@ -30,7 +30,6 @@ export function createStartMenu(ctx, deps) {
   const cond = conditionsPanel(ctx);
   const sets = settingsPanel(ctx);
   let flyBtn = null;
-  let flyNote = null;
   let hintList = null;
 
   function render() {
@@ -113,7 +112,6 @@ export function createStartMenu(ctx, deps) {
     const hint = h('section', { class: 'sf-panel sf-hintcard' }, h('h2', { class: 'sf-hint-title' }, icon('info'), t('menu.firstFlight')), hintList);
     fillHint();
     flyBtn = h('button', { type: 'button', class: 'sf-fly', dataset: { focusId: 'fly' }, on: { click: fly } });
-    flyNote = h('div', { class: 'sf-flynote' });
     const summary = h('div', { class: 'sf-summary' });
     fillSummary(summary);
     const cont = deps.canContinue()
@@ -137,7 +135,6 @@ export function createStartMenu(ctx, deps) {
     if (!flyBtn) return;
     flyBtn.textContent = '';
     flyBtn.append(icon('play'), missionId ? t('menu.flyMission') : t('menu.fly'), kbd('Enter'));
-    flyNote.textContent = '';
   }
 
   function fillSummary(box) {

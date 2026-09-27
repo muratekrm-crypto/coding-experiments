@@ -46,6 +46,15 @@ function sockGeometry() {
 export function createWindsocks(positions) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide });
   mat.name = 'windsocks';
+  // windsocks are floodlit at night
+  const uNight = { value: 0 };
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uNight = uNight;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uNight;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uNight * 0.35;');
+  };
+  mat.customProgramCacheKey = () => 'windsocks-v1';
   const mesh = new THREE.InstancedMesh(sockGeometry(), mat, Math.max(positions.length, 1));
   mesh.count = positions.length;
   mesh.name = 'windsocks';
@@ -59,9 +68,10 @@ export function createWindsocks(positions) {
   let time = 0;
   return {
     mesh,
-    /** wind: { speedKt, fromDeg } */
-    update(dt, wind) {
+    /** wind: { speedKt, fromDeg }; night 0..1 */
+    update(dt, wind, night = 0) {
       time += dt;
+      uNight.value = night;
       const kt = wind?.speedKt ?? 0;
       const from = wind?.fromDeg ?? 0;
       // sock points downwind: direction = from + 180

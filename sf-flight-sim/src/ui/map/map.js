@@ -32,7 +32,7 @@ export function createMap(ctx, deps) {
   const bOut = btn('minus', 'map.zoomOut', () => zoom(1));
   const bCenter = btn('crosshair', 'map.recenter', () => {
     pan = null;
-    draw(true);
+    draw();
   });
   const bClose = btn('close', 'map.close', () => deps.onClose?.());
   const legend = h('div', { class: 'sf-map-legend' });
@@ -82,7 +82,7 @@ export function createMap(ctx, deps) {
     if (!drag || drag.id !== e.pointerId) return;
     const mpp = mppLarge();
     pan = { x: drag.start.x - (e.clientX - drag.x) * mpp, z: drag.start.z - (e.clientY - drag.y) * mpp };
-    draw(true);
+    draw();
   });
   const endDrag = () => (drag = null);
   large.addEventListener('pointerup', endDrag);
@@ -100,7 +100,7 @@ export function createMap(ctx, deps) {
     rangeIdx = clamp(rangeIdx + dir, 0, RANGES.length - 1);
     bIn.disabled = rangeIdx === 0;
     bOut.disabled = rangeIdx === RANGES.length - 1;
-    draw(true);
+    draw();
   }
 
   function player() {
@@ -479,7 +479,7 @@ export function createMap(ctx, deps) {
     g.closePath();
   }
 
-  function draw(force = false) {
+  function draw() {
     if (isLarge) {
       const r = large.getBoundingClientRect();
       if (r.width < 10) return;
@@ -492,7 +492,6 @@ export function createMap(ctx, deps) {
       const p = player();
       drawMap(g, s, s, p.x, p.z, (SMALL_RANGE * 2) / s, false);
     }
-    void force;
   }
 
   function recordTrail(dt) {
@@ -523,8 +522,8 @@ export function createMap(ctx, deps) {
       setClass(small, 'sf-hidden', isLarge || !smallBox);
       if (isLarge) {
         pan = null;
-        requestAnimationFrame(() => draw(true));
-        draw(true);
+        requestAnimationFrame(() => draw());
+        draw();
       }
     },
     /** Positions the small map (null hides it). */

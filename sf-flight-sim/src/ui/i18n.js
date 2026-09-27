@@ -130,6 +130,8 @@ export const STRINGS = {
   'group.camera': { tr: 'Kamera', en: 'Camera' },
   'group.ui': { tr: 'Arayüz', en: 'Interface' },
   'group.sim': { tr: 'Simülasyon', en: 'Simulation' },
+  'group.ground': { tr: 'Yerde', en: 'On the ground' },
+  'group.gamepad': { tr: 'Gamepad', en: 'Gamepad' },
   'group.other': { tr: 'Diğer', en: 'Other' },
   'key.hud': { tr: 'HUD aç / kapat', en: 'HUD on / off' },
   'key.map': { tr: 'Harita küçük / büyük', en: 'Map small / large' },
@@ -166,6 +168,10 @@ export const STRINGS = {
   'crash.wingStrike': { tr: 'Kanat ucu yere çarptı', en: 'Wingtip strike' },
   'crash.noseStrike': { tr: 'Burun yere çarptı', en: 'Nose strike' },
   'crash.structural': { tr: 'Yapısal hasar (aşırı yük)', en: 'Structural failure (overstressed)' },
+  'crash.tippedOver': { tr: 'Uçak devrildi', en: 'Tipped over' },
+  'crash.inverted': { tr: 'Ters dönmüş halde düştü', en: 'Crashed inverted' },
+  'crash.propStrike': { tr: 'Pervane yere çarptı', en: 'Prop strike' },
+  'crash.enginePod': { tr: 'Motor yere sürttü', en: 'Engine pod struck the ground' },
   'crash.overspeed': { tr: 'Aşırı hız — yapısal hasar', en: 'Overspeed — structural failure' },
   'crash.runway': { tr: 'Pistten çıktı', en: 'Ran off the runway' },
   'crash.bounds': { tr: 'Harita sınırının dışına çıktı', en: 'Left the map' },
@@ -325,10 +331,14 @@ const CRASH_RULES = [
   [/ditched in (?:the )?pacific|\bpacific\b/i, () => ['crash.ditchedPacific']],
   [/ditched in (?:the )?(.+?)\.?$/i, (m) => ['crash.ditched', { place: m[1] }]],
   [/gear[- ]?up|belly/i, () => ['crash.gearUp']],
+  [/tipped|overturn|flipped|nose.?over/i, () => ['crash.tippedOver']],
+  [/inverted|upside/i, () => ['crash.inverted']],
+  [/prop(?:eller)? ?strike/i, () => ['crash.propStrike']],
+  [/engine (?:pod|nacelle)/i, () => ['crash.enginePod']],
   [/hard landing/i, () => ['crash.hardLanding']],
   [/tail ?strike/i, () => ['crash.tailStrike']],
   [/wing ?(?:tip)? ?strike|wingtip/i, () => ['crash.wingStrike']],
-  [/nose|prop(?:eller)? ?strike/i, () => ['crash.noseStrike']],
+  [/nose/i, () => ['crash.noseStrike']],
   [/overspeed|vne/i, () => ['crash.overspeed']],
   [/structur|overstress|over-?g|g[- ]?limit|wing(?:s)? (?:failed|broke|folded)/i, () => ['crash.structural']],
   [/runway|overrun|excursion/i, () => ['crash.runway']],
@@ -346,6 +356,8 @@ const CRASH_RULES = [
 export function translateCrashReason(reason, localizeName = (n) => n) {
   if (!reason || typeof reason !== 'string') return t('crash.unknown');
   const r = reason.trim();
+  // English UI: the flight model's sentence is already English (and the most precise wording)
+  if (current === 'en') return r;
   for (const [re, fn] of CRASH_RULES) {
     const m = r.match(re);
     if (!m) continue;

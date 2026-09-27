@@ -8,7 +8,7 @@ import { decodeTerrain, bakeFlattenZones, blendGridEdges } from './data.js';
 import { buildTerrain } from './build.js';
 import { createHeightfield } from './heightfield.js';
 import { createMinMaxQuery, CDLODSelector, QUAD_QUADS, validateRanges, pyramidRelief } from './lod.js';
-import { createTerrainMaterial, createTerrainDepthMaterial, setMorphUniforms } from './material.js';
+import { createTerrainMaterial, createTerrainDepthMaterial, setMorphUniforms, setMaterialQuality } from './material.js';
 import { generateCanopyTexture, generateGroundTexture } from './detail.js';
 import { createSunShadow } from './sunshadow.js';
 import { decodeLandcover, landcoverFromPixels } from './landcover.js';
@@ -256,7 +256,7 @@ export async function init(ctx) {
   const problems = validateRanges(selector.ranges, relief);
   if (problems.length) console.warn('[terrain] LOD ranges violate the CDLOD morph condition', problems);
 
-  const { material, uniforms } = createTerrainMaterial({ grids: { hi, base, far }, textures, ranges: selector.ranges });
+  const { material, uniforms } = createTerrainMaterial({ grids: { hi, base, far }, textures, ranges: selector.ranges, quality: quality() });
   const geometry = createQuadrantGeometry();
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'terrain';
@@ -347,7 +347,7 @@ export async function init(ctx) {
     uniforms.uLandR.value.set(b.minX, b.minZ, b.maxX, b.maxZ);
     uniforms.uLandOn.value = 1;
   }
-  const imagery = { hi: 0, base: 0, target: [0, 0] };
+  const imagery = { target: [0, 0] }; // fade targets (hi, base)
   if (ctx.terrainConfig?.imagery !== false) {
     loadImagery(ctx, renderer, uniforms, imagery).catch((err) => {
       console.warn('[terrain] imagery unavailable, procedural colouring only', err);
@@ -356,7 +356,7 @@ export async function init(ctx) {
   }
 
   // terrain-scale sun shadows (off on 'low')
-  const SUN_QUALITY = { low: null, medium: { nearSize: 1024, farSize: 512, steps: 40 }, high: { nearSize: 2048, farSize: 1024, steps: 56 } };
+  const SUN_QUALITY = { low: null, medium: { nearSize: 1024, farSize: 512, steps: 36 }, high: { nearSize: 1536, farSize: 1024, steps: 48 } };
   let sunShadow = null;
   let sunShadowsEnabled = true;
   terrain.setSunShadows = (v) => {
@@ -385,6 +385,7 @@ export async function init(ctx) {
   const applyQuality = () => {
     selector.setRanges(LOD_R0[quality()] ?? LOD_R0.high, LEVELS);
     setMorphUniforms(uniforms, selector.ranges);
+    setMaterialQuality(material, quality());
     setupSunShadow();
   };
   ctx.bus.on('settings:changed', ({ key }) => {

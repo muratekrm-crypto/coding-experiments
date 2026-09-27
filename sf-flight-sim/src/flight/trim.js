@@ -32,7 +32,8 @@ export function trimLevelFlight(S, Vtas, psi) {
     S.de = de;
     S.da = 0;
     S.dr = 0;
-    S.engine.update(thr, S.V, S.rho, S.mach, S.alpha, 0);
+    S.throttle = thr;
+    S.engine.update(S, 0);
     computeForces(S);
     out[0] = S.Fx * dx + S.Fz * dz;
     out[1] = S.Fy;

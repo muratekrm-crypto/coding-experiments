@@ -15,13 +15,15 @@ const GOLD = '#e7b52a';
 const PAINT = [1, 0.28, 0.05];
 const GOLD_ORM = [1, 0.3, 0.35];
 const DEG = Math.PI / 180;
+const _tmp = new THREE.Vector3();
 
 export const FA18 = {
   id: 'fa18',
   cg: { z: 10.1, y: 0.05 },
   groundY: -1.62,
   eye: [0, 1.12, 5.1],
-  eyeTolerance: 0.5,
+  // the pilot's eye must stay ~0.25 m under the canopy: allow the config's x/z but hardly any y shift
+  eyeClamp: [0.1, 0.03, 0.2],
   wingspan: 12.3,
   length: 17.1,
   mainGear: { x: 1.555, z: 10.6 },
@@ -47,7 +49,9 @@ const YB = curve([
   [13.5, -0.6], [15.0, -0.48], [16.2, -0.38],
 ]);
 const YC = curve([[0.9, 0.12], [3.0, 0.18], [5.0, 0.22], [7.0, 0.2], [9.0, 0.12], [13.0, 0.08], [16.2, 0.04]]);
-const NT = curve([[0.9, 2.0], [3.0, 2.2], [5.0, 2.4], [8.0, 3.0], [10.0, 3.6], [14.0, 3.4], [16.2, 3.0]]);
+// boxy, flat top around the cockpit so the canopy sits on real sills
+const NT = curve([[0.9, 2.0], [3.0, 2.3], [3.9, 4.2], [4.5, 5.5], [6.6, 5.5], [7.6, 3.8], [10.0, 3.6], [14.0, 3.4], [16.2, 3.0]]);
+const COCKPIT = { z0: 4.4, z1: 6.5, tOpen: 0.13 }; // opening in the top skin under the canopy
 const NB = curve([[0.9, 2.0], [3.0, 2.3], [6.0, 2.6], [9.0, 3.2], [14.0, 3.0], [16.2, 2.8]]);
 const Z_END = 16.3;
 
@@ -59,7 +63,7 @@ function section(z, S) {
   S.yc = YC(zc);
   S.nt = NT(zc);
   S.nb = NB(zc);
-  S.taper = 0.08;
+  S.taper = 0.08 * (1 - Math.max(0, Math.min(1, (z - 3.6) / 0.8)) * Math.max(0, Math.min(1, (7.4 - z) / 0.8)));
   S.btaper = 0.05;
   S.x = 0;
   if (z < 0.9) {
@@ -230,6 +234,7 @@ export function buildFA18(spec) {
     gearWhite: atlas.swatch('gearWhite', '#dcdedf', 0.4, 0.1),
     dark: atlas.swatch('dark', '#1d1f22', 0.6, 0.2),
     black: atlas.swatch('black', '#060708', 0.9, 0),
+    well2: atlas.swatch('well2', '#2b2e33', 0.85, 0.05),
     well: atlas.swatch('well', '#c9cccf', 0.6, 0.1),
     seat: atlas.swatch('seat', '#2b2d2a', 0.8, 0.1),
     helmet: atlas.swatch('helmet', '#d9a92a', 0.25, 0.6),
@@ -243,7 +248,9 @@ export function buildFA18(spec) {
     glare: atlas.swatch('glare', '#0c0d0e', 0.9, 0),
   };
   const wingLE = (x) => (x < 1.75 ? lexLE(x) : 8.9 + (x - 1.0) * Math.tan(26.7 * DEG));
+  const tPaint0 = performance.now();
   paintLivery(atlas, R, wingLE);
+  const tPaint = performance.now() - tPaint0;
 
   // ---- bones -------------------------------------------------------------------------------
   const mirror = (v) => [-v[0], v[1], v[2]];
@@ -290,7 +297,7 @@ export function buildFA18(spec) {
   // ---- fuselage -------------------------------------------------------------------------------
   const body = mb.buf('body');
   const fus = loftFn(0, Z_END, section);
-  const zs = mergeSamples(powspace(14, 0, 0.9, 1.6), linspace(16, 0.9, 7.0), linspace(26, 7.0, 16.2), linspace(4, 16.2, Z_END));
+  const zs = mergeSamples(powspace(14, 0, 0.9, 1.6), linspace(18, 0.9, 7.0), [COCKPIT.z0, COCKPIT.z1], linspace(26, 7.0, 16.2), linspace(4, 16.2, Z_END));
   const ss = zs.map((z) => z / Z_END);
   const outward = (p) => {
     const S = section(p.z, {});
@@ -298,25 +305,77 @@ export function buildFA18(spec) {
   };
   const uvTopF = (p, s, t, out) => R.top.uv(p.z, p.x, out);
   const uvBelly = (p, s, t, out) => R.belly.uv(p.z, p.x, out);
+  const tO = COCKPIT.tOpen;
   const parts = [
-    [0, 0.12, uvTopF],
-    [0.12, 0.38, uvSide(R.fusR)],
+    [0, tO, uvTopF, true],
+    [tO, 0.38, uvSide(R.fusR)],
     [0.38, 0.5, uvBelly],
     [0.5, 0.62, uvBelly],
-    [0.62, 0.88, uvSide(R.fusL)],
-    [0.88, 1.0, uvTopF],
+    [0.62, 1 - tO, uvSide(R.fusL)],
+    [1 - tO, 1.0, uvTopF, true],
   ];
-  for (const [t0, t1, uv] of parts) {
-    emitSurface(body, fus, ss, linspace(Math.max(4, Math.round((t1 - t0) * 64)), t0, t1), { uv, expect: { s: 0.5, t: (t0 + t1) / 2, dir: outward } });
+  // the top skin is left open under the canopy (the pilot sits in a cockpit well)
+  const sOpen0 = COCKPIT.z0 / Z_END;
+  const sOpen1 = COCKPIT.z1 / Z_END;
+  const ssFwd = ss.filter((v) => v <= sOpen0 + 1e-9);
+  const ssAft = ss.filter((v) => v >= sOpen1 - 1e-9);
+  for (const [t0, t1, uv, top] of parts) {
+    const ts = linspace(Math.max(4, Math.round((t1 - t0) * 64)), t0, t1);
+    for (const part of top ? [ssFwd, ssAft] : [ss]) emitSurface(body, fus, part, ts, { uv, expect: { s: 0.5, t: (t0 + t1) / 2, dir: outward } });
+  }
+  // cockpit well walls, floor, front and rear bulkheads (dark)
+  {
+    const S = {};
+    const edge = (z) => {
+      fus(z / Z_END, tO, _tmp);
+      return _tmp.clone();
+    };
+    const zA = COCKPIT.z0;
+    const zB = COCKPIT.z1;
+    const floorY = 0.32;
+    for (const side of [-1, 1]) {
+      const wall = (s2, t, out) => {
+        const z = zA + (zB - zA) * s2;
+        const e = edge(z);
+        const xTop = side * Math.abs(e.x);
+        out.set(xTop + (side * 0.45 - xTop) * t, e.y + (floorY - e.y) * t, z);
+      };
+      emitSurface(body, wall, linspace(6), linspace(2), { uv: sw.well2, expect: { s: 0.5, t: 0.5, dir: [-side, 0, 0] } });
+    }
+    emitSurface(body, patchFn([-0.45, floorY, zA], [0.45, floorY, zA], [0.45, floorY, zB], [-0.45, floorY, zB]), linspace(2), linspace(2), { uv: sw.well2, expect: { s: 0.5, t: 0.5, dir: [0, 1, 0] } });
+    for (const [z, dir] of [[zA, 1], [zB, -1]]) {
+      const e = edge(z);
+      const x = Math.abs(e.x);
+      section(z, S);
+      emitSurface(body, (s2, t, out) => out.set((t - 0.5) * 2 * (x + (0.45 - x) * (1 - s2)), floorY + (S.yt + 0.01 - floorY) * s2, z), linspace(2), linspace(2), { uv: sw.well2, expect: { s: 0.5, t: 0.5, dir: [0, 0, dir] } });
+    }
   }
 
   // ---- canopy (glass) + frame + cockpit contents ------------------------------------------------
   const glass = mb.buf('glass');
   const cz0 = 3.75;
   const cz1 = 7.4;
-  const cW = curve([[3.75, 0.36], [4.3, 0.5], [5.0, 0.54], [5.9, 0.53], [6.6, 0.45], [7.1, 0.32], [7.4, 0.12]]);
+  const cW = curve([[3.75, 0.36], [4.25, 0.525], [4.42, 0.55], [6.48, 0.55], [6.9, 0.44], [7.2, 0.3], [7.4, 0.12]]);
   const cT = curve([[3.75, 0.9], [4.3, 1.18], [5.0, 1.36], [5.8, 1.38], [6.6, 1.27], [7.1, 1.1], [7.4, 0.96]]);
-  const sill = (z) => YT(z) - 0.03;
+  // canopy base sits on the fuselage surface where its width meets the skin
+  const sillCache = new Map();
+  const sill = (z) => {
+    const key = Math.round(z * 1000);
+    if (sillCache.has(key)) return sillCache.get(key);
+    const w = cW(z);
+    let lo = 0;
+    let hi = 0.25;
+    for (let i = 0; i < 30; i++) {
+      const mid = (lo + hi) / 2;
+      fus(z / Z_END, mid, _tmp);
+      if (Math.abs(_tmp.x) < w) lo = mid;
+      else hi = mid;
+    }
+    fus(z / Z_END, lo, _tmp);
+    const y = _tmp.y - 0.005;
+    sillCache.set(key, y);
+    return y;
+  };
   const canopyFn = (s, t, out) => {
     const z = cz0 + (cz1 - cz0) * s;
     const a = (t - 0.5) * Math.PI; // -90° (left sill) … +90° (right sill)
@@ -499,7 +558,9 @@ export function buildFA18(spec) {
     { type: 'strobe', color: 0xffffff, pos: [1.43, 3.12, 13.9] },
     { type: 'beacon', color: 0xff1a0a, pos: [0, 1.0, 8.2] },
   ];
+  const timings = { paint: tPaint };
   return {
+    timings,
     id: 'fa18',
     mb,
     atlas,
@@ -556,7 +617,7 @@ function buildGear(mb, sw, spec) {
   for (const leg of spec.legs) {
     const i = leg.index;
     if (leg.kind === 'nose') {
-      const r = 0.28;
+      const r = Number.isFinite(leg.radius) ? leg.radius : 0.28;
       const cy = leg.y + r;
       const pivot = [0, -0.45, leg.z + 0.35];
       mb.addBone(`nose${i}`, { parent: 'root', pivot, axis: [1, 0, 0] });
@@ -588,7 +649,7 @@ function buildGear(mb, sw, spec) {
       out.wheels.push({ index: i, kind: 'nose', bone: `wheel${i}`, leg: `nose${i}`, steer: `steer${i}`, oleo: `oleo${i}`, radius: r, center: [leg.x, cy, leg.z], contact: [leg.x, leg.y, leg.z], indices: leg.indices, doors: [`ndoorL${i}`, `ndoorR${i}`] });
     } else {
       const side = leg.side;
-      const r = 0.38;
+      const r = Number.isFinite(leg.radius) ? leg.radius : 0.38;
       const cy = leg.y + r;
       const pivot = [side * 0.82, -0.5, leg.z - 0.35];
       mb.addBone(`main${i}`, { parent: 'root', pivot, axis: [1, 0, 0] });
@@ -649,7 +710,7 @@ function animateFA18(b, v, gear, ab) {
     const ext = smooth(0.1, 0.95, g);
     if (w.kind === 'nose') {
       hinge(b[w.leg], (1 - ext) * 95 * DEG);
-      hinge(b[w.steer], g > 0.99 ? -v.steer * FA18.maxSteerDeg * DEG : 0);
+      hinge(b[w.steer], g > 0.99 ? -v.steerDeg * DEG : 0);
       pose(b[w.oleo], b[w.oleo].userData.axis, 0, 0, g > 0.99 ? comp : 0, 0);
       const door = g < 0.02 ? 0 : smooth(0, 0.15, g);
       hinge(b[w.doors[0]], door * 85 * DEG);
@@ -666,4 +727,4 @@ function animateFA18(b, v, gear, ab) {
   ab.update(v.ab, v.rpm, v.dt ?? 0.016);
 }
 
-export { section as fa18Section };
+export { section as fa18Section, COCKPIT as FA18_COCKPIT };

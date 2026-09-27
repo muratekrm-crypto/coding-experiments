@@ -398,7 +398,8 @@ function drawSpeedTape(g, d, x, y, w, h) {
   g.textAlign = 'left';
   for (const bug of d.bugs ?? []) {
     const yy = yOf(bug.v);
-    if (yy < y + 6 || yy > y + h - 6) continue;
+    // skip off-scale bugs and those hidden behind the readout box
+    if (yy < y + 6 || yy > y + h - 6 || Math.abs(yy - cy) < 21) continue;
     g.fillStyle = C.cyan;
     g.beginPath();
     g.moveTo(bx - 1, yy);

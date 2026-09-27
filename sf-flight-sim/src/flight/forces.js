@@ -5,7 +5,7 @@
 // S.R is the row-major body→world rotation matrix; its columns are the body axes in world.
 // Forces accumulate in WORLD axes (S.Fx, S.Fy, S.Fz); moments in BODY three axes (S.Mx pitch-up,
 // S.My yaw-left, S.Mz roll-left) — aero-convention L/M/N are converted on the way in.
-import { isa, windAt, casFromTas, G0 } from './atmosphere.js';
+import { isa, windAtPoint, casFromTas, G0 } from './atmosphere.js';
 import { aeroCoefficients, groundEffectFactor } from './aero.js';
 
 const env = { T: 0, p: 0, rho: 0, a: 0 };
@@ -63,7 +63,13 @@ export function updateAirData(S) {
   S.rho = env.rho;
   S.pres = env.p;
   S.sos = env.a;
-  windAt(S.settings?.wind, pos.x, pos.y, pos.z, S.hAGL, S.t, wind);
+  const wp = S.windProbe;
+  wp.x = pos.x;
+  wp.y = pos.y;
+  wp.z = pos.z;
+  wp.agl = S.hAGL;
+  wp.t = S.t;
+  windAtPoint(S.settings?.wind, wp, wind);
   S.windX = wind.x;
   S.windY = wind.y;
   S.windZ = wind.z;

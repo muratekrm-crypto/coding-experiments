@@ -9,6 +9,7 @@
 //   --advance s       manual mode: simulate s seconds without rendering (full app only)
 //   --frames n        manual mode: update+render n frames before the capture (default 3)
 //   --settle ms       non-manual pages: wait this long after ready (default 3000)
+//   --dpr n           device pixel ratio (default 1; 2 = check HiDPI crispness)
 //
 // Prefer MANUAL mode (add manual=1 to the URL): nothing renders until the tool asks for frames,
 // so captures are deterministic and don't burn CPU. Console errors/warnings are printed.
@@ -35,6 +36,7 @@ const evalExpr = opt('eval', null);
 const advance = Number(opt('advance', 0));
 const frames = Number(opt('frames', 3));
 const settle = Number(opt('settle', 3000));
+const dpr = Number(opt('dpr', 1));
 
 const browser = await chromium.launch({
   executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
@@ -42,7 +44,7 @@ const browser = await chromium.launch({
 });
 const seen = new Set();
 try {
-  const page = await browser.newPage({ viewport: { width: w, height: h } });
+  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });
   page.setDefaultTimeout(wait);
   page.on('console', (m) => {
     if (!['error', 'warning'].includes(m.type())) return;

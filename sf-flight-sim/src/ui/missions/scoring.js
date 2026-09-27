@@ -62,13 +62,13 @@ export const MISSED_RING_PENALTY_S = 5;
 
 /**
  * Ring course score from the completion time against par (+5 s per missed ring):
- * 100 at or under par, −50 points per extra par, never below 10 for a finished course.
- * A missed ring caps the result at two stars.
+ * 100 at or under par, −50 points per extra par, −8 points per missed ring, never below 10 for a
+ * finished course. A missed ring also caps the result at two stars.
  */
 export function scoreRings({ timeS, parS, missed = 0 }) {
   const eff = timeS + missed * MISSED_RING_PENALTY_S;
   const ratio = eff / Math.max(parS, 1);
-  const total = Math.round(Math.max(10, Math.min(100, 100 - 50 * Math.max(0, ratio - 1))));
+  const total = Math.round(Math.max(10, Math.min(100, 100 - 50 * Math.max(0, ratio - 1) - 8 * missed)));
   let stars = starsFor(total);
   if (missed > 0) stars = Math.min(stars, 2);
   return { total, stars, grade: gradeFor(total), effectiveTimeS: eff };

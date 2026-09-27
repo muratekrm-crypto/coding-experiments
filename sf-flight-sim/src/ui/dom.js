@@ -1,7 +1,5 @@
 // Tiny DOM helpers for the UI (no framework). Everything the UI creates lives under #ui-root.
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
-
 /**
  * Creates an element. attrs: plain attributes, plus
  *   class / className, style (string or object), dataset (object), on:{event: fn}, text, html.
@@ -11,14 +9,6 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 export function h(tag, attrs = null, ...children) {
   const el = document.createElement(tag);
   applyAttrs(el, attrs);
-  append(el, children);
-  return el;
-}
-
-/** Same as h() for SVG elements. */
-export function s(tag, attrs = null, ...children) {
-  const el = document.createElementNS(SVG_NS, tag);
-  applyAttrs(el, attrs, true);
   append(el, children);
   return el;
 }
@@ -74,7 +64,6 @@ export function setClass(el, cls, on) {
 }
 
 export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
-export const lerp = (a, b, t) => a + (b - a) * t;
 
 /** Angle difference a - b wrapped to (-180, 180]. */
 export function angleDiff(a, b) {
@@ -82,9 +71,6 @@ export function angleDiff(a, b) {
   if (d === -180) d = 180;
   return d;
 }
-
-/** Wraps degrees into [0, 360). */
-export const wrap360 = (a) => ((a % 360) + 360) % 360;
 
 /** True when a keyboard event comes from a text-like form field (keys must not drive the sim). */
 export function isFormField(target) {
@@ -112,18 +98,6 @@ export function fitCanvas(canvas, cssW, cssH, dpr = window.devicePixelRatio || 1
   const g = canvas.getContext('2d');
   g.setTransform(r, 0, 0, r, 0, 0);
   return g;
-}
-
-/** Moves keyboard focus inside `container` to the first focusable element (or `preferred`). */
-export function focusFirst(container, preferred) {
-  const el = preferred || container.querySelector('[data-autofocus]') || container.querySelector(FOCUSABLE);
-  if (el) {
-    try {
-      el.focus({ preventScroll: true });
-    } catch {
-      /* ignore */
-    }
-  }
 }
 
 export const FOCUSABLE =

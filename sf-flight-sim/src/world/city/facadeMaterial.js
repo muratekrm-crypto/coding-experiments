@@ -226,9 +226,13 @@ if ( cityNW.y > 0.55 ) {
     }
     // unresolved windows glow a little less than the sum of their parts (reads as glitter, not haze)
     inten *= mix( 1.0, 0.7, aCell );
+    // interiors: brighter towards the ceiling, curtains/furniture break up some panes (near only)
+    float wyIn = clamp( ( fract( cFy ) - wr.z ) / max( wr.w - wr.z, 0.01 ), 0.0, 1.0 ); // 0 top … 1 sill
+    float interior = mix( 1.0, 0.55 + 0.45 * ( 1.0 - wyIn ) * ( 0.6 + 0.4 * rC ), ( 1.0 - aCell ) * ( 1.0 - aFloor ) );
+    inten *= interior;
     cityEmit += lc * lit * winM * inten;
     // shops: mostly lit in the evening
-    cityEmit += vec3( 1.0, 0.8, 0.55 ) * shop * step( rW, uLit.w ) * uLit.z * 1.1;
+    cityEmit += vec3( 1.0, 0.74, 0.46 ) * shop * step( rW, uLit.w ) * uLit.z * 0.55;
     // street-light glow on the lowest storeys
     cityEmit += wall * vec3( 1.0, 0.62, 0.3 ) * 0.045 * ( 1.0 - smoothstep( 2.0, 12.0, cHb ) );
     cityEmit *= uNight;

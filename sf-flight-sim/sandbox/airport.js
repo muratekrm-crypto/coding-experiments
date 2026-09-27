@@ -1,7 +1,8 @@
 // Airport sandbox: flat ground at the flatten height + water at 0 m, the airports system, a stand-in
 // env (day / dusk / night) and camera presets.
-//   /sandbox/airport.html?view=28r-threshold|overhead|approach-3nm|papi|gates|tower|oak|runway|tdz|ils-night
-//                        &t=day|dusk|night&manual=1&fov=55
+//   /sandbox/airport.html?view=<preset>&t=day|dusk|night&manual=1&fov=55
+//   presets: 28r-threshold (default) | overhead | approach-3nm | approach-1nm | papi | gates | tower | oak |
+//            runway | tdz | rubber | numbers | 01r | pier | itb | signs | windsock | intersection
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createContext, startLoop } from '../src/core/context.js';
@@ -89,12 +90,10 @@ const views = {
     place(p, { x: h.x + lx * 10, y: sfo.elevation + 0.5, z: h.z + lz * 10 });
   },
   windsock: () => {
-    const w = sys.debugWindsocks?.[0];
     const p = at(rw28r, 290, 0);
     const left = { x: rw28r.dir.z, z: -rw28r.dir.x };
     const ws = { x: p.x + left.x * 115, y: rw28r.elevation + 5, z: p.z + left.z * 115 };
     place({ x: ws.x - 14, y: ws.y + 2, z: ws.z + 9 }, ws);
-    void w;
   },
   rubber: () => place(at(rw28r, 150, 70), at(rw28r, 520, 0)),
   intersection: () => {

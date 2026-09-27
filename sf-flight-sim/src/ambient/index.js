@@ -24,7 +24,7 @@ import { createBirdFlocks } from './birds.js';
 import { buildAirliner, buildRegional, buildGA, buildHeli, AIRCRAFT_LIGHTS } from './models/aircraft.js';
 import { buildFerry, buildSailboat, buildContainerShip, buildTug, BOAT_LIGHTS } from './models/boats.js';
 import { buildGull } from './models/misc.js';
-import { bridgeLanePaths, roadDataPaths, packPaths, allocateVehicles, fallbackBridgePaths, roadDensity, roadSpeedFactor } from './roads.js';
+import { bridgeLanePaths, roadDataPaths, packPaths, splitLongPaths, createVehicleSelector, fallbackBridgePaths, roadDensity, roadSpeedFactor, vehicleAt } from './roads.js';
 import { createTrafficRenderer } from './traffic.js';
 
 const DEG = Math.PI / 180;
@@ -120,6 +120,7 @@ export function createAmbient(ctx, opts = {}) {
 
   // --- road traffic (GPU) ------------------------------------------------------------------------------
   let traffic = null;
+  let trafficData = null; // { pack, alloc } for the CPU mirror (debug)
   let trafficStats = { paths: 0, vehicles: 0, texels: 0, buildMs: 0 };
   const terrain = ctx.world?.terrain ?? null;
   const getHeight = terrain ? (x, z) => terrain.getHeight(x, z) : () => 0;
@@ -129,14 +130,17 @@ export function createAmbient(ctx, opts = {}) {
     const t0 = performance.now();
     const bp = ctx.landmarks?.bridgePaths ?? (opts.fallbackBridges ? fallbackBridgePaths() : null);
     const R = opts.roads ?? ctx.city?.roads ?? null;
-    const paths = [...bridgeLanePaths(bp), ...roadDataPaths(R, { getHeight, isWater })];
+    const paths = splitLongPaths([...bridgeLanePaths(bp), ...roadDataPaths(R, { getHeight, isWater })]);
     if (!paths.length) return false;
     const pack = packPaths(paths, { getHeight: terrain ? getHeight : null });
     const budget = VEHICLE_BUDGET[settings.quality] ?? 3000;
-    const alloc = allocateVehicles(pack, { budget, seed: seed + 11, srgbToLinear: (v) => _c.setRGB(v, v, v, THREE.SRGBColorSpace).r });
+    const alloc = createVehicleSelector(pack, { budget, seed: seed + 11, srgbToLinear: (v) => _c.setRGB(v, v, v, THREE.SRGBColorSpace).r });
+    const p0 = ctx.aircraft?.state?.position ?? ctx.camera?.position;
+    alloc.update(p0?.x ?? 0, p0?.z ?? 0, true);
     traffic?.dispose();
     if (traffic) root.remove(traffic.group);
     traffic = createTrafficRenderer({ pack, alloc, fogUniforms });
+    trafficData = { pack, alloc };
     root.add(traffic.group);
     trafficStats = { paths: pack.entries.length, vehicles: alloc.count, texels: pack.width * pack.height, buildMs: Math.round(performance.now() - t0) };
     return true;
@@ -176,6 +180,19 @@ export function createAmbient(ctx, opts = {}) {
         for (const st of flights.streams) for (const s of st.ring) s.k = -2147483648;
       },
       rebuildTraffic: buildTraffic,
+      /** CPU mirror of the GPU road traffic: vehicles within `r` m of (x, z) right now (debug / tests). */
+      vehiclesNear(x, z, r = 300) {
+        if (!trafficData) return [];
+        const out = [];
+        const o = {};
+        const density = roadDensity(ctx.env?.timeOfDay ?? settings.timeOfDay ?? 12);
+        for (let i = 0; i < trafficData.alloc.count; i++) {
+          vehicleAt(trafficData.pack, trafficData.alloc, i, drive, o);
+          if (!o.visible || trafficData.alloc.car[i * 4 + 3] > density) continue;
+          if (Math.hypot(o.x - x, o.z - z) < r) out.push({ i, x: +o.x.toFixed(1), y: +o.y.toFixed(2), z: +o.z.toFixed(1) });
+        }
+        return out;
+      },
     },
   };
   ctx.ambient = api;
@@ -382,8 +399,12 @@ export function createAmbient(ctx, opts = {}) {
     const scale = lightScale();
     lights.material.uniforms.uScale.value = scale;
 
-    // road traffic
+    // road traffic: follow the camera (re-selects only after it moved ~500 m)
     if (traffic) {
+      if (cam && trafficData.alloc.update(cam.x, cam.z)) {
+        traffic.refresh();
+        trafficStats.vehicles = trafficData.alloc.count;
+      }
       drive += dt * roadSpeedFactor(hour);
       traffic.update(drive, roadDensity(hour), night, scale);
     }

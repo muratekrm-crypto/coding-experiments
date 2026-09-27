@@ -21,8 +21,6 @@ export function createTouchControls(ctx, deps) {
   const knob = h('div', { class: 'sf-knob' });
   const stick = h('div', { class: 'sf-stick', role: 'application', 'aria-label': t('touch.stick') }, knob);
   let stickId = null;
-  let sx = 0;
-  let sy = 0;
   const stickMove = (e) => {
     const r = stick.getBoundingClientRect();
     const R = r.width / 2;
@@ -33,8 +31,6 @@ export function createTouchControls(ctx, deps) {
       dx /= m;
       dy /= m;
     }
-    sx = dx;
-    sy = dy;
     knob.style.transform = `translate(${(dx * R * 0.62).toFixed(1)}px, ${(dy * R * 0.62).toFixed(1)}px)`;
     // gentle expo curve for fine control around the centre
     const expo = (v) => Math.sign(v) * (0.35 * Math.abs(v) + 0.65 * v * v);
@@ -56,7 +52,6 @@ export function createTouchControls(ctx, deps) {
   const stickEnd = (e) => {
     if (e.pointerId !== stickId) return;
     stickId = null;
-    sx = sy = 0;
     knob.style.transform = '';
     override('pitch', null);
     override('roll', null);
@@ -214,8 +209,6 @@ export function createTouchControls(ctx, deps) {
       buttons.speedbrake.style.display = info.engine === 'jet' ? '' : 'none';
       setClass(buttons.speedbrake, 'on', (s?.speedbrake ?? 0) > 0.05);
       setClass(buttons.brake, 'on', !!s?.parkingBrake);
-      void sx;
-      void sy;
     },
   };
 }

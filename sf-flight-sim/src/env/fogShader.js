@@ -170,7 +170,10 @@ void envKarlC( vec3 cam, vec3 dir, float dist, float n, inout vec3 T, inout vec3
 	tB = min( tB, tA + 30000.0 );
 	if ( tB <= tA ) return;
 	float seg = ( tB - tA ) / n;
-	vec3 lobe = uEnvKarlSun.rgb * pow( max( dot( dir, uEnvSunDir.xyz ), 0.0 ), uEnvKarlSun.w );
+	// droplet forward scattering: a narrow bright glow around the sun plus a faint broad halo
+	float cosS = max( dot( dir, uEnvSunDir.xyz ), 0.0 );
+	float cs2 = cosS * cosS;
+	vec3 lobe = uEnvKarlSun.rgb * ( 0.22 * cs2 * cs2 * cs2 + pow( cosS, uEnvKarlSun.w ) );
 	float pen = 0.5 * min( seg, 1.0 / sigma );
 	// sun direction across the fog top, for billow relief lighting
 	vec2 sh = uEnvSunDir.xz;
@@ -206,7 +209,8 @@ void envKarlC( vec3 cam, vec3 dir, float dist, float n, inout vec3 T, inout vec3
 			relief = clamp( 1.0 - d * uEnvKarlSel.w * reliefGain, 0.62, 1.38 );
 		}
 		vec3 c = mix( uEnvKarlDim.rgb, uEnvKarlLit.rgb * relief, nearTop ) + lobe * mix( 0.25, 1.0, nearTop ) * relief;
-		c += uEnvGlow.rgb * k.y * exp( -max( yEff, 0.0 ) * ( 1.0 / 170.0 ) );
+		// city light scattered up through the deck (strongest low down, a warm hint on the tops)
+		c += uEnvGlow.rgb * k.y * ( 0.3 + 0.7 * exp( -max( yEff, 0.0 ) * ( 1.0 / 170.0 ) ) );
 		L += T * c * ( 1.0 - ext );
 		T *= ext;
 		float w = tau * T.g;
