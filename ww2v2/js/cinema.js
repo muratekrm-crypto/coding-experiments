@@ -68,7 +68,7 @@
   }
   function mixh(a, b, k) { return tohex(mixc(a, b, k)); }
 
-  /* ================================================ canvas pool [R24] ==== */
+  /* ================================================ canvas pool [R12] ==== */
   // Shots borrow offscreen canvases from a size-keyed pool and return them when
   // evicted, so steady-state playback never allocates a canvas per frame.
   var POOL = {}, GC = {};
@@ -84,7 +84,7 @@
     }
     c = D.createElement('canvas'); c.width = w; c.height = h; return c;
   }
-  function freec(c) { var k = c.width + 'x' + c.height; (POOL[k] = POOL[k] || []).push(c); }
+  function freec(c) { var k = c.width + 'x' + c.height, a = POOL[k] = POOL[k] || []; if (a.length < 4) a.push(c); }   // bounded pool
   function gsprite(key, w, h, fn) {
     var c = GC[key]; if (c) return c;
     c = D.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h);
@@ -221,6 +221,7 @@
   }
 
   /* ======================================================= looks [R2] ==== */
+  // [R24] amber (flares) and sepia (elegy) are two of the looks.
   // f: full-frame ctx.filter; mul: multiply tint; lift: screen lift of blacks
   // (a printed black is never #000); halo: halation tint around highlights.
   var LOOKS = {
@@ -255,7 +256,7 @@
       x.fillStyle = g; x.fillRect(0, 0, CW, hy + 1);
       g = x.createLinearGradient(0, hy, 0, CH); g.addColorStop(0, c[3]); g.addColorStop(1, c[1]);
       x.fillStyle = g; x.fillRect(0, hy, CW, CH - hy);
-      for (i = 0; i < 24; i++) {         // airbrushed light-on-dark variation [R5]
+      for (i = 0; i < 24; i++) {         // airbrushed light painted onto dark (BTAS black paper) [R13]
         px = r() * CW; py = r() * hy; rr = 60 + r() * 170;
         gg = x.createRadialGradient(px, py, 0, px, py, rr);
         gg.addColorStop(0, rgba(c[r() < 0.5 ? 2 : 3], 0.08 + r() * 0.08)); gg.addColorStop(1, rgba(c[2], 0));
@@ -288,7 +289,7 @@
     glow(g, col || '#ffe2a8', x, y, r * 6, 0.5);
     g.fillStyle = 'rgba(255,244,216,0.92)'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
   }
-  // painterly cloud sprites: soft masses + lit crown + dry-brush streaks [R5]
+  // painterly cloud sprites: soft masses + lit crown + dry-brush streaks [R5][R21]
   function cloudSprite(S, key, lit, body, shade, wide) {
     return sp(S, 'cl' + key + lit + body + shade + (wide ? 'w' : ''), 360, 150, function (x) {
       var r = RNG(shash(key) + S.seed * 7 + 5), k, n = 16 + (r() * 10 | 0), cx, cy, rad, g, span = wide ? 150 : 105;
@@ -337,7 +338,7 @@
     g.fillStyle = gr; g.fillRect(-80, y, CW + 160, CH - y + 40);
   }
 
-  /* ========================================================== weather ==== */
+  /* ================================================ weather [R20] ======== */
   function rain(g, S, n, col, a, len, slant, speed) {
     var i, x, y, t = S.t, Ln = len || 18, sl = slant == null ? 0.22 : slant, v = speed || 720, vv;
     g.strokeStyle = rgba(col, a); g.lineWidth = 1; g.beginPath();
@@ -476,8 +477,8 @@
       i = ((top - j) % N + N) % N; a = fr(u + i / N);
       px = x + (hash(i, seed + 1) - 0.5) * w * 0.5 + pw(a, 1.3) * h * wind + sin(a * 5 + i * 1.3) * w * 0.1;
       py = y - a * h;
-      r = w * (0.42 + a * 1.3) * (0.85 + hash(i, seed + 2) * 0.3);
-      g.globalAlpha = sstep(0, 0.07, a) * (1 - sstep(0.5, 1, a)) * 0.82;
+      r = w * (0.62 + a * 1.25) * (0.85 + hash(i, seed + 2) * 0.3);
+      g.globalAlpha = sstep(0, 0.14, a) * (1 - sstep(0.5, 1, a)) * 0.8;
       g.drawImage(sd, px - r, py - r, r * 2, r * 2);
       if (spl && a < 0.3) { g.globalAlpha *= (1 - a / 0.3) * 0.8; g.drawImage(spl, px - r * 1.1, py - r * 1.1, r * 2.2, r * 2.2); }
     }
@@ -518,7 +519,7 @@
     }
     return false;
   }
-  // parachute flares — amber light on black (Waltz with Bashir) [R6]
+  // parachute flares — amber light on black (Waltz with Bashir) [R6][R24]
   function flares(g, S, n, seed) {
     var i, a, px, py, t = S.t, life = 7, fl;
     for (i = 0; i < n; i++) {
@@ -739,7 +740,7 @@
     g.restore();
   }
   // Walk-cycle sheet: 8 drawings per cycle with the shot's rim light baked in,
-  // played back on twos [R3][R6][R24].
+  // played back on twos [R3][R6][R12].
   function figSheet(S, key, h, o, dark, rim, rdx) {
     return memo(S, 'fsd' + key + h, function () {
       var n = o.frames || 8, fw = Math.ceil(h * 0.95), fh = Math.ceil(h * 1.62), sc = h / 100;
@@ -754,7 +755,7 @@
       return { c: c, fw: fw, fh: fh, n: n, ox: 0.46 };
     });
   }
-  function drawSheet(g, sh, ph, x, y, dir, s) {
+  function drawSheet(g, sh, ph, x, y, dir, s) {     // anonymous silhouettes only — never caricature [R23]
     var i = ((flo(ph * sh.n) % sh.n) + sh.n) % sh.n, fw = sh.fw, fh = sh.fh;
     s = s || 1;
     g.save(); g.translate(x, y); g.scale(dir < 0 ? -s : s, s);
@@ -1072,6 +1073,7 @@
   }
 
   /* ============================================ scene infrastructure ==== */
+  // Five-tone palette per light (rim/dark/haze/far/mid): poster economy [R18]
   var LIGHT = {
     night:  { rim: '#7d93b8', dark: '#07080b', haze: '#22324a', det: '#8da0bf', far: '#141c2a', mid: '#0b0f16' },
     fire:   { rim: '#ff8c42', dark: '#0b0605', haze: '#6a2412', det: '#ffb070', far: '#3a1510', mid: '#170907' },
@@ -1216,15 +1218,19 @@
     g.globalAlpha = 1; g.globalCompositeOperation = o;
   }
   function backFig(g, x, y, s, hat, armUp, ph) {   // crowd seen from behind
+    var waveHat = hat >= 10; hat = hat % 10;
     g.beginPath(); g.moveTo(x - 22 * s, y); g.quadraticCurveTo(x - 23 * s, y - 40 * s, x - 12 * s, y - 46 * s); g.lineTo(x + 12 * s, y - 46 * s);
     g.quadraticCurveTo(x + 23 * s, y - 40 * s, x + 22 * s, y); g.fill();
     g.beginPath(); g.ellipse(x, y - 55 * s, 8.5 * s, 10 * s, 0, 0, TAU); g.fill();
     if (hat === 1) { g.beginPath(); g.ellipse(x, y - 61 * s, 14 * s, 3 * s, 0, 0, TAU); g.fill(); g.fillRect(x - 8 * s, y - 70 * s, 16 * s, 9 * s); }
     else if (hat === 2) { g.beginPath(); g.ellipse(x, y - 56 * s, 10.5 * s, 12 * s, 0, 0, TAU); g.fill(); }
     else if (hat === 3) { g.beginPath(); g.ellipse(x, y - 60 * s, 10 * s, 7 * s, 0, PI, TAU); g.fill(); g.fillRect(x - 10.5 * s, y - 61 * s, 21 * s, 2.5 * s); }
-    if (armUp) {
-      var sw = sin(ph * TAU) * 0.3; g.lineWidth = 5 * s; g.lineCap = 'round';
-      line(g, x + 14 * s, y - 42 * s, x + (20 + sw * 20) * s, y - 78 * s); g.beginPath(); g.arc(x + (20 + sw * 20) * s, y - 80 * s, 4 * s, 0, TAU); g.fill();
+    if (armUp) {                                   // a raised arm; every other one waves a hat
+      var sw = sin(ph * TAU) * 0.3, hx = x + (19 + sw * 18) * s, hy = y - 80 * s;
+      g.lineWidth = 4.2 * s; g.lineCap = 'round';
+      line(g, x + 13 * s, y - 42 * s, x + (17 + sw * 8) * s, y - 62 * s); line(g, x + (17 + sw * 8) * s, y - 62 * s, hx, hy);
+      g.beginPath(); g.arc(hx, hy, 3 * s, 0, TAU); g.fill();
+      if (waveHat && hat !== 1) { g.save(); g.translate(hx, hy - 4 * s); g.rotate(sw); g.beginPath(); g.ellipse(0, 0, 8 * s, 2 * s, 0, 0, TAU); g.fill(); g.fillRect(-4.5 * s, -6 * s, 9 * s, 6 * s); g.restore(); }
     }
   }
   function crowdRow(g, S, y, n, s, dark, rim, festive, seed) {
@@ -1233,8 +1239,9 @@
       x = (i + 0.5) * (CW + 120) / n - 60 + (hash(i, seed) - 0.5) * 30 + S.par * 40;
       h = s * (0.85 + hash(i, seed + 1) * 0.3); up2 = festive && hash(i, seed + 2) < 0.45; ph = S.t * (0.9 + hash(i, seed + 3)) + i;
       var yy = y + (festive ? abs(sin(ph * 2.2)) * -3 : 0);
-      g.fillStyle = g.strokeStyle = rim; g.save(); g.translate(-1.4, -1.2); backFig(g, x, yy, h, (hash(i, seed + 4) * 4) | 0, up2, ph); g.restore();
-      g.fillStyle = g.strokeStyle = dark; backFig(g, x, yy, h, (hash(i, seed + 4) * 4) | 0, up2, ph);
+      var hc = ((hash(i, seed + 4) * 4) | 0) + (hash(i, seed + 5) < 0.45 ? 10 : 0);
+      g.fillStyle = g.strokeStyle = rim; g.save(); g.translate(-1.4, -1.2); backFig(g, x, yy, h, hc, up2, ph); g.restore();
+      g.fillStyle = g.strokeStyle = dark; backFig(g, x, yy, h, hc, up2, ph);
     }
   }
   function bunting(g, S, y0, n, seed) {
@@ -1493,7 +1500,7 @@
         }
       }
     }
-    var ar = arr(p.arrows), na = ar.length;                                      // brush arrows
+    var ar = arr(p.arrows), na = ar.length;                                      // brush arrows, staggered flow [R17]
     for (i = 0; i < na; i++) {
       var A = ar[i]; if (!A || A.length < 4) continue;
       var s0 = 0.06 + (na > 1 ? i * 0.46 / (na - 1) : 0), u = eio((fq - s0) / 0.36);
@@ -1637,7 +1644,7 @@
     clouds(g, S, { key: 'n' + sky, n: 5, y0: 30, y1: hy * 0.6, lit: Lg.rim, body: mixh(SKY[sky][1], SKY[sky][2], 0.5), shade: SKY[sky][0], alpha: 0.7, wide: true, par: 5 });
     var sc = SEAC[sky] || SEAC.night;
     g.drawImage(seaSprite(S, hy, sc[0], sc[1]), 0, 0);
-    var hz = sky === 'night' ? '#7088ae' : (sky === 'day' || sky === 'winter' ? '#dcdad0' : SKY[sky][3]);   // luminous horizon band
+    var hz = sky === 'night' ? '#7088ae' : (sky === 'day' || sky === 'winter' ? '#dcdad0' : SKY[sky][3]);   // luminous horizon band [R13]
     haze(g, hy - 56, hy, hz, 0, 0.42); haze(g, hy, hy + 48, hz, 0.42, 0);
     if (flashOn && sky !== 'day') for (i = 0; i < 3; i++) { var hf = hash(flo(t * 12) + i * 31, S.seed); if (hf > 0.8) flash(g, CW * hash(i + flo(t * 3), S.seed + 2), hy - 2, 30, (hf - 0.8) * 4); }
     var list = memo(S, 'ships', function () {
@@ -1656,7 +1663,7 @@
     });
     for (i = 0; i < list.length; i++) {
       var s = list[i], span = CW + s.L * 1.4, sx = ((s.x0 + dir * t * s.v) % span + span) % span - s.L * 0.7;
-      var sinking = sink && s.k === sinkIdx, sf = sinking ? eio(S.fq * 1.1) : 0, burning = s.k === burnIdx || sinking;
+      var sinking = sink && s.k === sinkIdx, sf = sinking ? eio(S.fq * 1.1) : 0, burning = s.k === burnIdx || sinking;   // list, settle, clip at the waterline [R19]
       var spr = shipSprite(S, s.ty, s.L, Lg.dark, Lg.rim, (sky === 'night' && (s.ty === 'liner' || s.ty === 'warship')) ? '#ffd08a' : null, S.seed + s.k);
       var wy = s.y + sin(t * 1.1 + s.k) * 1.2 * s.z;
       wake(g, sx + dir * s.L * 0.45, wy, s.L * (s.ty === 'small' ? 1.2 : 0.8), dir, s.L / 140, t + s.k);
@@ -1689,7 +1696,9 @@
       var fl = memo(S, 'floes', function () { var a = [], k; for (k = 0; k < 14; k++) a.push([hash(k, S.seed + 8) * (CW + 200) - 100, hy + pw(hash(k, S.seed + 9), 1.3) * (CH - hy), 10 + hash(k, 3) * 50]); return a; });
       for (i = 0; i < fl.length; i++) {
         var z2 = (fl[i][1] - hy) / (CH - hy), fxx = fl[i][0] + S.par * 30 * z2 - t * 3 * dir;
-        g.fillStyle = 'rgba(226,232,236,0.85)'; g.beginPath(); g.ellipse(((fxx % (CW + 200)) + CW + 200) % (CW + 200) - 100, fl[i][1], fl[i][2] * (0.5 + z2), fl[i][2] * 0.16 * (0.5 + z2), 0, 0, TAU); g.fill();
+        var fcx = ((fxx % (CW + 200)) + CW + 200) % (CW + 200) - 100, frx = fl[i][2] * (0.5 + z2), fry = frx * 0.16, fk;   // irregular floe slab
+        g.fillStyle = 'rgba(60,70,80,0.55)'; g.beginPath(); for (fk = 0; fk < 9; fk++) { var fa = fk / 9 * TAU, fr3 = 0.75 + 0.35 * hash(fk + i * 9, 5); g.lineTo(fcx + cos(fa) * frx * fr3, fl[i][1] + 2 + sin(fa) * fry * fr3); } g.fill();
+        g.fillStyle = 'rgba(214,224,232,0.9)'; g.beginPath(); for (fk = 0; fk < 9; fk++) { var fb = fk / 9 * TAU, fr4 = 0.75 + 0.35 * hash(fk + i * 9, 5); g.lineTo(fcx + cos(fb) * frx * fr4, fl[i][1] + sin(fb) * fry * fr4); } g.fill();
       }
       snow(g, S, 120, 30, 1);
     }
@@ -1793,7 +1802,7 @@
     var hy = city ? CH * 0.8 : CH * 0.92;
     g.drawImage(skySprite(S, mode, hy), 0, 0);
     if (mode === 'day') sun(g, CW * 0.82, CH * 0.12, 18, '#fff4d0');
-    if (night) { moon(g, CW * 0.8, CH * 0.14, 1); glow(g, '#6f88b4', CW * 0.5, CH * 0.42, CW * 0.6, 0.35); }
+    if (night) { moon(g, CW * 0.8, CH * 0.14, 1); glow(g, '#6f88b4', CW * 0.5, CH * 0.42, CW * 0.6, 0.35); }   // moonlit deck behind the stream [R13]
     clouds(g, S, { key: 'af' + mode, n: 6, y0: 60, y1: hy - 30, lit: night ? '#b4c4dc' : Lg.rim, body: night ? '#44546e' : mixh(SKY[mode][2], SKY[mode][3], 0.4), shade: night ? '#1c2434' : mixh(SKY[mode][1], '#000000', 0.2), alpha: night ? 0.9 : 0.75, scale: night ? 1.1 : 0.7, speed: 8, par: 10 });
     if (city) {
       var gy = hy;                                       // the ground from altitude: fields, river, city
@@ -1854,7 +1863,7 @@
         g.stroke(); g.globalCompositeOperation = o;
       }
     }
-    if (flak) {                                                           // flak: dark puffs + painted daubs
+    if (flak) {                                                           // flak: dark puffs + coloured paint daubs [R21]
       var daub = ['#2a2420', '#2a2420', '#2a2420', '#7a5a2a', '#5a3a2a', '#3a4450'];
       for (i = 0; i < 12; i++) {
         var id = flo(t / 2.8 + i / 12), fa = fr(t / 2.8 + i / 12), fx = CW * (0.08 + 0.84 * hash(id * 13 + i, S.seed)), fy = CH * (0.1 + 0.5 * hash(id * 7 + i, S.seed + 1));
@@ -1994,7 +2003,7 @@
     var hat = snowOn ? 'ushanka' : (vic ? 'm1' : (weary ? 'brodie' : 'stahl'));
     var o1 = { kind: 'sol', hat: hat, gun: vic ? 3 : (weary ? 1 : 1), pack: 1, lean: weary ? 0.2 : (vic ? -0.02 : 0.03), stride: weary ? 0.7 : 1 };
     var far = figSheet(S, 'mf' + mood, 70, o1, Lg.mid, Lg.rim), near = figSheet(S, 'mn' + mood, 150, o1, Lg.dark, Lg.rim);
-    var shd = mood === 'grim' ? figSheet(S, 'ms' + mood, 150, o1, '#000000', null) : null;
+    var shd = mood === 'grim' ? figSheet(S, 'ms' + mood, 150, o1, '#000000', null) : null;   // lockstep column, raking shadows [R16]
     var nf = Math.ceil(n * 0.55), nn = n - nf, sp1 = weary ? 9 : 16, ph0;
     for (i = 0; i < nf; i++) {
       ph0 = weary ? hash(i, S.seed) : 0;
@@ -2030,7 +2039,7 @@
     glow(g, '#fff0c0', fx, fy - fh2 * 0.4, 12 * s, 0.7);
   }
   function davidStar(g, cx, cy, r) { var k, a; for (k = 0; k < 2; k++) { g.beginPath(); for (var j = 0; j < 3; j++) { a = -PI / 2 + k * PI + j * TAU / 3; if (j) g.lineTo(cx + cos(a) * r, cy + sin(a) * r); else g.moveTo(cx + cos(a) * r, cy + sin(a) * r); } g.closePath(); g.stroke(); } }
-  function scMemorial(g, S) {
+  function scMemorial(g, S) {                        // quiet candles only [R11]
     var p = S.p, nC = int(p.candles, 7, 1, 30), names = bool(p.names), fence = bool(p.fence), star = p.star, i;
     S.look = 'mono';
     if (fence) {
@@ -2078,14 +2087,14 @@
   function craftBack(g, x, y, s, hull, rim, S, i) {  // LCVP from astern, ramp raised at the far end
     var t = S.t, bob = sin(t * 2 + i) * 1.5 * s, rl = sin(t * 1.3 + i * 2) * 0.025, k, gr;
     g.save(); g.translate(x, y + bob); g.rotate(rl); g.scale(s, s);
-    for (k = -1; k <= 1; k += 2) {                                    // wake fanning toward the camera
-      gr = g.createLinearGradient(0, 2, 0, 40); gr.addColorStop(0, 'rgba(232,234,228,0.32)'); gr.addColorStop(1, 'rgba(232,234,228,0)');
-      g.fillStyle = gr; g.beginPath(); g.moveTo(k * 30, 3); g.quadraticCurveTo(k * 40, 20, k * 52, 40); g.lineTo(k * 12, 40); g.quadraticCurveTo(k * 14, 18, k * 8, 3); g.fill();
-    }
+    gr = g.createLinearGradient(0, 4, 0, 44); gr.addColorStop(0, 'rgba(230,232,226,0.3)'); gr.addColorStop(1, 'rgba(230,232,226,0)');   // trailing wake
+    g.fillStyle = gr; poly(g, [[-22, 4], [22, 4], [40, 44], [-40, 44]]); g.fill();
+    g.strokeStyle = 'rgba(236,236,228,0.22)'; g.lineWidth = 1.2;
+    for (k = 0; k < 5; k++) { var wy0 = 8 + ((k * 9 + t * 30) % 36); line(g, -24 - wy0 * 0.4 + hash(k, i) * 8, wy0, 24 + wy0 * 0.4 - hash(k, i + 3) * 8, wy0); }
     g.fillStyle = rim; poly(g, [[-27, -47], [27, -47], [31, -31], [-31, -31]]); g.fill();
     g.fillStyle = mixh(hull, '#000000', 0.25); poly(g, [[-26, -46], [26, -46], [30, -31], [-30, -31]]); g.fill();
-    g.fillStyle = 'rgba(232,234,228,0.55)';                           // bow spray at the ramp corners
-    for (k = -1; k <= 1; k += 2) { var sp3 = 6 + 5 * abs(sin(t * 3 + i + k)); g.beginPath(); g.moveTo(k * 28, -33); g.quadraticCurveTo(k * (36 + sp3), -40 - sp3, k * (44 + sp3), -30); g.quadraticCurveTo(k * 36, -34, k * 28, -31); g.fill(); }
+    g.strokeStyle = 'rgba(232,234,228,0.42)'; g.lineWidth = 1.6;         // bow spray at the ramp corners
+    for (k = -1; k <= 1; k += 2) { var sp3 = 4 + 4 * abs(sin(t * 3 + i + k)); g.beginPath(); g.moveTo(k * 29, -32); g.quadraticCurveTo(k * (34 + sp3), -37 - sp3, k * (40 + sp3), -30); g.stroke(); }
     for (k = 0; k < 2; k++) for (var j = 0; j < 7; j++) {             // helmets over the gunwale
       var hx = -27 + j * 9 + k * 4.5, hy2 = -31 + k * 3;
       g.fillStyle = rim; g.beginPath(); g.ellipse(hx - 0.6, hy2 - 0.8, 4.3, 3.7, 0, PI, TAU); g.fill();
@@ -2094,7 +2103,7 @@
     g.fillStyle = rim; poly(g, [[-41, -31], [41, -31], [34, 2], [-34, 2]]); g.fill();
     var hg = g.createLinearGradient(-40, 0, 40, 0); hg.addColorStop(0, mixh(hull, '#000000', 0.35)); hg.addColorStop(0.55, hull); hg.addColorStop(1, mixh(hull, '#000000', 0.5));
     g.fillStyle = hg; g.beginPath(); g.moveTo(-40, -29.5); g.lineTo(40, -29.5); g.lineTo(35, 1); g.quadraticCurveTo(0, 9, -35, 1); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(236,236,228,0.45)'; g.beginPath(); g.ellipse(0, 4, 36, 3.2, 0, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(236,236,228,0.24)'; g.beginPath(); g.ellipse(0, 4, 34, 2.6, 0, 0, TAU); g.fill();
     g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(-37, -12, 74, 2); g.fillRect(-4, -26, 8, 30);
     g.fillStyle = '#15191a'; g.fillRect(22, -45, 9, 16); g.beginPath(); g.ellipse(26.5, -46, 5, 4, 0, PI, TAU); g.fill();
     g.fillStyle = rim; g.fillRect(22, -45, 1.2, 16);
@@ -2203,7 +2212,7 @@
     flashBase(g, S, desert, true);
     g.fillStyle = 'rgba(120,120,118,' + (0.35 * (1 - sstep(0.6, 0.75, f))) + ')'; g.fillRect(-80, -80, CW + 160, CH + 160);
     var ra = sstep(0.63, 0.75, f);
-    if (desert) { g.globalAlpha = ra; snow(g, S, 140, 8, 0.8, '#2a2a2a'); g.globalAlpha = 1; }
+    if (desert) snow(g, S, Math.round(220 * ra), 8, 1.5, '#161616');
     else { rain(g, S, Math.round(200 * ra), '#141414', 0.6, 22, 0.06, 380); g.fillStyle = 'rgba(20,20,20,' + (0.12 * ra) + ')'; for (var i = 0; i < 40; i++) g.fillRect(hash(i, 3) * CW, CH * 0.72 + hash(i, 4) * 150, 2, 4 + hash(i, 5) * 10); }
   }
   scFlash.gentle = 1;
@@ -2275,10 +2284,10 @@
     var room = sp(S, 'noir', CW, CH, function (x) {
       x.fillStyle = '#120f0c'; x.fillRect(0, 0, CW, CH);
       var k; x.fillStyle = 'rgba(255,220,180,0.018)'; for (k = 0; k < CW; k += 22) x.fillRect(k, 0, 9, CH);
-      var wg = x.createLinearGradient(0, 40, 0, 300); wg.addColorStop(0, '#0b1526'); wg.addColorStop(1, '#1d2c44');
+      var wg = x.createLinearGradient(0, 40, 0, 300); wg.addColorStop(0, '#26395a'); wg.addColorStop(1, '#5a6f92');
       x.fillStyle = wg; x.fillRect(560, 40, 300, 260);
       var r = RNG(S.seed + 4);
-      for (k = 0; k < 14; k++) { var bw = 18 + r() * 30, bh = 60 + r() * 140, bx = 560 + r() * 280; x.fillStyle = '#070a10'; x.fillRect(bx, 300 - bh, bw, bh);
+      for (k = 0; k < 14; k++) { var bw = 18 + r() * 30, bh = 24 + r() * 60, bx = 560 + r() * 280; x.fillStyle = '#0b0f18'; x.fillRect(bx, 300 - bh, bw, bh);
         x.fillStyle = 'rgba(255,200,120,0.6)'; for (var q = 0; q < 6; q++) if (r() < 0.4) x.fillRect(bx + 3 + r() * (bw - 6), 300 - bh + 6 + r() * (bh - 12), 2, 3); }
       x.fillStyle = '#090705'; x.fillRect(552, 32, 316, 10); x.fillRect(552, 296, 316, 12); x.fillRect(552, 32, 10, 276); x.fillRect(858, 32, 10, 276); x.fillRect(706, 32, 8, 276);
       x.strokeStyle = 'rgba(255,220,170,0.12)'; x.lineWidth = 2; x.strokeRect(120, 90, 220, 150);
@@ -2308,7 +2317,7 @@
     if (lamp) {
       var lx = 250, ly = 380;
       g.save(); g.globalCompositeOperation = 'lighter';
-      var pg = g.createRadialGradient(lx + 60, ly + 60, 10, lx + 60, ly + 60, 330); pg.addColorStop(0, 'rgba(255,196,110,0.55)'); pg.addColorStop(1, 'rgba(255,196,110,0)');
+      var pg = g.createRadialGradient(lx + 40, ly + 50, 10, lx + 60, ly + 60, 250); pg.addColorStop(0, 'rgba(255,196,110,0.5)'); pg.addColorStop(1, 'rgba(255,196,110,0)');
       g.fillStyle = pg; g.fillRect(lx - 300, ly - 60, 720, 300); g.restore();
       beam(g, lx + 10, ly - 88, PI / 2 + 0.25, 200, 26, 140, 0.1, '#ffd08a');
       g.fillStyle = '#6a5a2a'; g.fillRect(lx - 3, ly - 80, 6, 76); g.fillRect(lx - 26, ly - 8, 52, 8);
@@ -2357,7 +2366,7 @@
   function scTrain(g, S) {
     var p = S.p, grim = bool(p.grim), snowOn = bool(p.snow), dir = num(p.dir, 1) < 0 ? -1 : 1, t = S.t, i;
     var sky = grim ? 'grey' : (snowOn ? 'winter' : 'dusk'), Lg = LIGHT[sky], hy = CH * 0.56, night = false, det = mixh(Lg.dark, Lg.rim, grim ? 0.28 : 0.45);
-    S.look = grim ? 'mono' : (snowOn ? 'winter' : 'dusk');
+    S.look = grim ? 'mono' : (snowOn ? 'winter' : 'dusk');   // grim: no people, drained, dim [R11]
     g.drawImage(skySprite(S, sky, hy), 0, 0);
     if (grim) { g.fillStyle = 'rgba(16,17,20,0.5)'; g.fillRect(0, 0, CW, CH); }
     clouds(g, S, { key: 't' + sky, n: 5, y0: 30, y1: hy * 0.7, lit: Lg.rim, body: mixh(SKY[sky][1], SKY[sky][2], 0.5), shade: SKY[sky][0], alpha: grim ? 0.32 : 0.7, wide: true, speed: -6 * dir });
@@ -2400,12 +2409,19 @@
     if (ruins && !hill) {
       g.drawImage(skyline(S, 'rr', { base: hy + 20, hmin: 20, hmax: 90, wmin: 30, wmax: 80, col: Lg.far, ruins: 1 }), -80 + S.par * 8, 0);
       for (i = 0; i < 3; i++) smoke(g, S, CW * (0.15 + i * 0.3), hy + 10, 50, 300, 10, S.seed + i, 'lit', 0.3);
-      by = CH * 0.6; g.fillStyle = Lg.dark;
-      g.fillRect(-40, by, CW + 80, CH - by);
-      for (i = 0; i < 9; i++) { g.fillRect(40 + i * 110, by - 70, 26, 70); g.fillStyle = Lg.rim; g.fillRect(40 + i * 110, by - 70, 2, 70); g.fillStyle = Lg.dark; }
-      g.fillRect(-40, by - 90, CW + 80, 22); poly(g, [[CW * 0.1, by - 90], [CW * 0.1 + 40, by - 130], [CW * 0.1 + 60, by - 110], [CW * 0.1 + 90, by - 90]]); g.fill();
-      g.fillRect(CW * 0.8, by - 150, 30, 60); g.beginPath(); g.ellipse(CW * 0.8 + 15, by - 160, 20, 14, 0, 0, TAU); g.fill();
-      by -= 90;
+      var ry = CH * 0.62, dx0 = CW * 0.66, dr = 104, k3;             // burnt-out parliament: skeletal dome, towers, portico
+      g.fillStyle = Lg.dark; g.fillRect(dx0 - dr - 6, ry - 62, dr * 2 + 12, 62);
+      g.strokeStyle = Lg.dark; g.lineWidth = 3.2;
+      for (k3 = -3; k3 <= 3; k3++) { g.beginPath(); g.ellipse(dx0, ry - 62, abs(k3) / 3 * dr + 0.5, dr * 0.8, 0, PI, TAU); g.stroke(); }
+      for (k3 = 1; k3 <= 3; k3++) { var yy3 = ry - 62 - dr * 0.8 * k3 / 3.6, rx3 = dr * sqrt(1 - pw(k3 / 3.6, 2)); line(g, dx0 - rx3, yy3, dx0 + rx3, yy3); }
+      g.strokeStyle = Lg.rim; g.lineWidth = 1; g.globalAlpha = 0.6; g.beginPath(); g.ellipse(dx0, ry - 62, dr, dr * 0.8, 0, PI * 1.05, PI * 1.5); g.stroke(); g.globalAlpha = 1;
+      g.fillStyle = Lg.dark; g.fillRect(-40, ry, CW + 80, CH - ry); g.fillRect(20, ry - 80, 110, 80); g.fillRect(CW - 150, ry - 80, 110, 80);
+      g.fillStyle = mixh(Lg.dark, '#ff7a30', 0.2);
+      for (i = 0; i < 7; i++) g.fillRect(CW * 0.34 + i * 44, ry + 40, 18, 90);
+      for (i = 0; i < 12; i++) if (hash(i, S.seed) > 0.4) g.fillRect(150 + i * 62, ry + 150, 20, 26);
+      g.fillStyle = Lg.rim; g.fillRect(-40, ry, CW + 80, 1.5); g.fillRect(20, ry - 80, 110, 1.5); g.fillRect(CW - 150, ry - 80, 110, 1.5);
+      poly(g, [[CW * 0.32, ry + 30], [CW * 0.5, ry - 4], [CW * 0.68, ry + 30]]); g.fillStyle = Lg.dark; poly(g, [[CW * 0.32, ry + 32], [CW * 0.5, ry - 2], [CW * 0.68, ry + 32]]); g.fill();
+      by = ry; bx = CW * 0.3;
     } else {
       by = CH * 0.62;
       g.fillStyle = Lg.dark; g.beginPath(); g.moveTo(-60, CH + 10); g.lineTo(-60, by + 120);
@@ -2415,7 +2431,7 @@
       for (i = 0; i < 12; i++) { var rx0 = bx - 140 + hash(i, 1) * 300, rs0 = 5 + hash(i, 2) * 12; g.fillStyle = Lg.rim; poly(g, [[rx0 - rs0 - 1, by + 4], [rx0 - rs0 * 0.6 - 1, by - rs0 * 0.7 - 1], [rx0 + rs0 * 0.3, by - rs0 - 1], [rx0 + rs0, by + 4]]); g.fill();
         g.fillStyle = Lg.dark; poly(g, [[rx0 - rs0, by + 5], [rx0 - rs0 * 0.6, by - rs0 * 0.7], [rx0 + rs0 * 0.3, by - rs0], [rx0 + rs0 + 1, by + 5]]); g.fill(); }
     }
-    var raise = hill ? eio((S.fq - 0.05) / 0.55) : 1, ang = lerp(-0.62, -1.42, raise), pl = 230, ptx = bx + cos(ang) * pl, pty = by + sin(ang) * pl;
+    var raise = hill ? eio((S.fq - 0.05) / 0.55) : 1, ang = lerp(-0.62, -1.42, raise), pl = hill ? 230 : 180, ptx = bx + cos(ang) * pl, pty = by + sin(ang) * pl;
     g.strokeStyle = Lg.dark; g.lineWidth = 5; line(g, bx, by, ptx, pty); g.strokeStyle = Lg.rim; g.lineWidth = 1; line(g, bx - 2, by, ptx - 2, pty);
     flagCloth(g, code, ptx, pty, 96, 60, S, 0, (1 - raise) * 0.6);
     var hat = code === 'su' ? 'ssh' : (code === 'pl' ? 'brodie' : 'm1');
@@ -2495,15 +2511,22 @@
       smoke(g, S, vpx, vpy + 40, 80, 300, 10, S.seed + 3, 'lit', 0.2);
     }
     var by = CH * 0.78;                                                // the barricade heap
-    var heap = sp(S, 'heap' + fires, CW + 120, 220, function (x, w, h) {
-      var r = RNG(S.seed + 30), k;
-      x.fillStyle = Lg.dark; x.beginPath(); x.moveTo(0, h);
-      for (k = 0; k <= 24; k++) x.lineTo(k * w / 24, 90 + sin(k * 0.7) * 16 + r() * 26 - (k > 8 && k < 16 ? 30 : 0)); x.lineTo(w, h); x.fill();
-      x.fillStyle = Lg.rim; x.globalAlpha = 0.5;
-      for (k = 0; k < 160; k++) { var sx0 = r() * w, sy0 = 80 + r() * 90; x.fillRect(sx0, sy0, 5 + r() * 7, 1.2); }
-      x.globalAlpha = 1; x.strokeStyle = Lg.dark; x.lineWidth = 6; line(x, w * 0.2, 60, w * 0.34, 130); line(x, w * 0.66, 50, w * 0.58, 140);
-      x.lineWidth = 3; x.beginPath(); x.arc(w * 0.78, 96, 30, 0, TAU); x.stroke(); for (k = 0; k < 8; k++) line(x, w * 0.78, 96, w * 0.78 + cos(k) * 30, 96 + sin(k) * 30);
+    var heap = sp(S, 'heap' + fires, CW + 120, 220, function (x, w, h) {   // cobbles, sandbags, beams, a cart wheel
+      var r = RNG(S.seed + 30), k, top = [];
+      for (k = 0; k <= 30; k++) top.push([k * w / 30, 84 + sin(k * 0.55) * 14 + r() * 16 - (k > 10 && k < 20 ? 22 : 0)]);
+      x.lineWidth = 6; x.strokeStyle = Lg.dark; line(x, w * 0.2, 40, w * 0.34, 130); line(x, w * 0.66, 34, w * 0.58, 140); line(x, w * 0.45, 50, w * 0.52, 120);
+      x.lineWidth = 4; x.beginPath(); x.arc(w * 0.8, 84, 34, 0, TAU); x.stroke(); x.lineWidth = 2.5; for (k = 0; k < 10; k++) line(x, w * 0.8, 84, w * 0.8 + cos(k * 0.63) * 34, 84 + sin(k * 0.63) * 34);
+      x.fillStyle = Lg.dark; x.beginPath(); x.moveTo(0, h); for (k = 0; k < top.length; k++) x.lineTo(top[k][0], top[k][1]); x.lineTo(w, h); x.closePath(); x.fill();
+      x.strokeStyle = Lg.rim; x.globalAlpha = 0.85; x.lineWidth = 1.6; x.beginPath(); x.moveTo(top[0][0], top[0][1]); for (k = 1; k < top.length; k++) x.lineTo(top[k][0], top[k][1]); x.stroke();
+      x.strokeStyle = Lg.rim; x.globalAlpha = 0.6; x.lineWidth = 1.2; line(x, w * 0.2 - 2, 40, w * 0.34 - 2, 130); line(x, w * 0.66 - 2, 34, w * 0.58 - 2, 140); x.beginPath(); x.arc(w * 0.8, 84, 35.5, PI * 1.1, PI * 1.7); x.stroke();
+      for (k = 0; k < 26; k++) {                                        // sandbags & cobbles along the crest, top-lit
+        var bx0 = r() * w, i0 = Math.min(29, (bx0 / w * 30) | 0), by0 = top[i0][1] + 4 + r() * 22, bw0 = 10 + r() * 14;
+        x.globalAlpha = 1; x.fillStyle = Lg.dark; rrect(x, bx0, by0, bw0, 7, 3); x.fill();
+        x.globalAlpha = 0.45; x.fillStyle = Lg.rim; x.fillRect(bx0 + 2, by0, bw0 - 4, 1.2);
+      }
+      x.globalAlpha = 1;
     });
+    glow(g, '#ff7a30', vpx, by - 70, 460, fires ? 0.42 : 0.2);                // backlight so the heap reads [R13]
     var fsA = figSheet(S, 'ba', 110, { kind: 'sol', hat: 'ssh', gun: 4, crouch: 1, still: 1 }, Lg.dark, Lg.rim);
     var fsB = figSheet(S, 'bb', 120, { kind: 'man', hat: 'cap', gun: 2, still: 1, lean: -0.05 }, Lg.dark, Lg.rim);
     for (i = 0; i < n; i++) {
@@ -2532,7 +2555,7 @@
     }
     g.stroke(); g.globalCompositeOperation = o;
   }
-  function scFactory(g, S) {
+  function scFactory(g, S) {        // default line = shells (assembly staging only; tone of Der Fuehrer's Face rejected) [R23]
     var p = S.p, planes = bool(p.planes), tanks = bool(p.tanks), women = bool(p.women), spk = bool(p.sparks, true), t = S.t, i, vpx = CW * 0.5, vpy = CH * 0.42;
     S.look = 'lamp';
     var hall = sp(S, 'hall', CW, CH, function (x) {
@@ -2560,12 +2583,12 @@
     }
     if (planes) for (i = 0; i < 4; i++) {
       var pz = i / 4, pxx = lerp(CW * 0.66, CW * 0.2, pz) + S.par * 20 * (1 - pz), pyy = lerp(300, 450, 1 - pz), ps = lerp(0.55, 1.2, 1 - pz);
-      drawPlane(g, planeSprite(S, 'bomber', 220, '#1a1612', '#e0c89a', 'side'), pxx, pyy, 0, -1, ps, S, 'side');
+      drawPlane(g, planeSprite(S, 'bomber', 220, '#302c26', '#f0dcae', 'side'), pxx, pyy, 0, -1, ps, S, 'side');
       g.strokeStyle = '#0c0a08'; g.lineWidth = 2; line(g, pxx - 40 * ps, pyy + 20 * ps, pxx - 40 * ps, pyy + 60 * ps); line(g, pxx + 40 * ps, pyy + 20 * ps, pxx + 40 * ps, pyy + 60 * ps);
     }
     if (tanks) for (i = 0; i < 4; i++) {
       var tz = i / 4, txx = lerp(CW * 0.4, CW * 0.86, 1 - tz) + t * 3 - 20, tyy = lerp(330, 500, 1 - tz), tl = Math.round(lerp(80, 220, (1 - tz) * (1 - tz)) / 4) * 4;
-      drawSheet(g, tankSheet(S, 't34', tl, '#1c1712', '#d8b88a', '#e8c890'), 0, txx, tyy, 1, 1);
+      drawSheet(g, tankSheet(S, 't34', tl, '#2a2620', '#a8927a', '#f0d49c'), 0, txx, tyy, 1, 1);
     }
     var wk = figSheet(S, 'wk' + women, 120, { kind: women ? 'man' : 'man', hat: women ? 'scarf' : 'cap', arm: 'rivet', still: 1 }, '#0e0b08', '#ffcf8a');
     for (i = 0; i < 5; i++) { var wx = 120 + i * 180 + S.par * 30, wy = 470 + (i % 2) * 30; drawSheet(g, wk, t * 1.5 + i * 0.3, wx, wy, i % 2 ? -1 : 1, 1 + (i % 2) * 0.15); }
@@ -2615,6 +2638,10 @@
 
   /* ================================================= player state ===== */
   var ST = null, UI = null, RAF = 0, G = null, BUF = null, BX = null, SM = null, SMX = null, GRAINP = null;
+  // adaptive quality for slow devices during real playback (never under automation): 1 = no halation, 2 = no filter pass [R12]
+  var QUAL = 0, QN = 0, QACC = 0, AUTOQ = !(W.navigator && W.navigator.webdriver);
+  function clockMs() { return (W.performance && W.performance.now) ? W.performance.now() : +new Date(); }
+  function govern(ms) { if (!AUTOQ || QUAL >= 2) return; QN++; QACC += ms; if (QN >= 45) { if (QACC / QN > 22) QUAL++; QN = 0; QACC = 0; } }
   function prepShots(film) {
     var src = arr(film.shots), out = [], at = 0, i, s, d, subs, j, q, sa, name;
     for (i = 0; i < src.length; i++) {
@@ -2631,7 +2658,7 @@
   }
   function sceneFn(name) { var f = SCENES.hasOwnProperty(name) ? SCENES[name] : null; return typeof f === 'function' ? f : SCENES.noir; }
   function shotAt(t) { var i, sh = ST.shots; for (i = sh.length - 1; i > 0; i--) if (t >= sh[i].at) return i; return 0; }
-  // per-shot state: seeded Ken Burns camera [R4], sprite cache [R24]
+  // per-shot state: seeded Ken Burns camera [R4], sprite cache [R12]
   function shotState(i) {
     var S = ST.states[i]; if (S) return S;
     var sh = ST.shots[i], seed = shash(ST.key + ':' + i + ':' + sh.name), r = RNG(seed), fn = sceneFn(sh.name), gentle = !!(fn.gentle || sh.fin);
@@ -2681,7 +2708,7 @@
   function post(g, S, lt, cut) {
     var look = LOOKS[S.look] || LOOKS.night, T = ST.t, fi = flo(T * 24), k;
     unwind(g);
-    if (HAS_FILTER) {                                   // [R2] full-frame grade
+    if (HAS_FILTER && QUAL < 2) {                       // [R2] full-frame grade
       BX.globalCompositeOperation = 'copy'; BX.drawImage(G.canvas, 0, 0);
       g.filter = look.f; g.drawImage(BUF, 0, 0); g.filter = 'none';
     } else if (HAS_BLEND && look.sat < 1) {
@@ -2689,7 +2716,7 @@
     }
     g.globalCompositeOperation = HAS_BLEND ? 'multiply' : 'source-over'; g.globalAlpha = HAS_BLEND ? look.ma : look.ma * 0.25; g.fillStyle = look.mul; g.fillRect(0, 0, CW, CH);
     if (HAS_BLEND) { g.globalCompositeOperation = 'screen'; g.globalAlpha = look.la; g.fillStyle = look.lift; g.fillRect(0, 0, CW, CH); }
-    if (HAS_FILTER && HAS_BLEND) {                      // halation around highlights
+    if (HAS_FILTER && HAS_BLEND && QUAL < 1) {          // halation around highlights
       SMX.globalCompositeOperation = 'copy'; SMX.filter = 'contrast(2.4) brightness(0.95) blur(2.2px)'; SMX.drawImage(G.canvas, 0, 0, 240, 135); SMX.filter = 'none';
       SMX.globalCompositeOperation = 'multiply'; SMX.fillStyle = look.halo; SMX.fillRect(0, 0, 240, 135);
       g.globalCompositeOperation = 'screen'; g.globalAlpha = look.ha; g.drawImage(SM, 0, 0, CW, CH);
@@ -2708,7 +2735,7 @@
     if (fl > 0) { g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(0,0,0,' + fl.toFixed(3) + ')'; }
     else { g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,244,222,' + (-fl * 0.5).toFixed(3) + ')'; }
     g.fillRect(0, 0, CW, CH); g.globalCompositeOperation = 'source-over';
-    var ds = dustSprites(), nd = 2 + flo(hash(fi, 31) * 4) + (cut ? 7 : 0), q;          // dust, hair
+    var ds = dustSprites(), nd = 2 + flo(hash(fi, 31) * 4) + (cut ? 7 : 0), q;          // restored, not ruined: sparse dust [R14]
     for (k = 0; k < nd; k++) {
       q = fi * 7 + k; var di = flo(hash(q, 32) * ds.length), dz = 0.45 + hash(q, 35) * 1.1;
       g.globalAlpha = 0.45 + hash(q, 36) * 0.5; g.save(); g.translate(hash(q, 33) * CW, hash(q, 34) * CH); g.rotate(hash(q, 37) * TAU);
@@ -2726,7 +2753,8 @@
       g.globalAlpha = 0.8; g.save(); g.translate(40 + (hash(fi, 61) - 0.5) * 1.2, CH - 40 + (hash(fi, 62) - 0.5) * 1.2); g.rotate(0.6); g.drawImage(ds[6], -40, -40, 80, 80); g.restore();
     }
     g.globalAlpha = 1;
-    if (cut === 2) { g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,246,226,0.42)'; g.fillRect(0, 0, CW, CH); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, CW, 9); }
+    if (cut === 2) { g.globalCompositeOperation = 'lighter';   // splice flash + frame-line jump [R15]
+      g.fillStyle = 'rgba(255,246,226,0.42)'; g.fillRect(0, 0, CW, CH); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, CW, 9); }
     else if (cut === 1) { g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,246,226,0.16)'; g.fillRect(0, 0, CW, CH); g.globalCompositeOperation = 'source-over'; }
     var D0 = ST.dur, cue = (T > D0 - 8 && T < D0 - 8 + 4 / 24) || (T > D0 - 1.15 && T < D0 - 1.15 + 4 / 24);   // changeover cue dot
     if (cue) { g.fillStyle = 'rgba(250,244,230,0.75)'; g.beginPath(); g.arc(CW - 74, 62, 11, 0, TAU); g.fill(); g.strokeStyle = 'rgba(0,0,0,0.4)'; g.lineWidth = 2; g.stroke(); }
@@ -2811,12 +2839,16 @@
   }
   function frame(now) {
     if (!ST || !ST.open) { RAF = 0; return; }
-    RAF = W.requestAnimationFrame(frame);                 // re-arm FIRST: a scene bug can never freeze playback [R24]
+    RAF = W.requestAnimationFrame(frame);                 // re-arm FIRST: a scene bug can never freeze playback [R12]
     try {
       var dt = ST.last ? mn(0.1, mx(0, (now - ST.last) / 1000)) : 0; ST.last = now;
       if (!ST.paused && !ST.done) { ST.t += dt * ST.rate; if (ST.t >= ST.dur) { ST.t = ST.dur; ST.done = true; } ST.dirty = true; }
     } catch (e0) { /* keep looping */ }
-    if (ST.dirty) { ST.dirty = false; try { draw(); } catch (e1) { ST.errors++; ST.lastError = String(e1 && e1.message); } }
+    if (ST.dirty) {
+      ST.dirty = false; var t0 = clockMs();
+      try { draw(); } catch (e1) { ST.errors++; ST.lastError = String(e1 && e1.message); }
+      try { if (!ST.paused) govern(clockMs() - t0); } catch (e3) { /* never block the loop */ }
+    }
     try { syncUI(); } catch (e2) { /* keep looping */ }
   }
   function replay() { if (!ST) return; ST.t = 0; ST.done = false; ST.paused = false; ST.dirty = true; ST.subKey = ''; syncUI(); }
