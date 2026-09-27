@@ -1,3 +1,0 @@
-[
- { "eval": "__sim.grid([{cam:'front34', az:-38, el:14, d:0.95},{cam:'side', d:1.0},{cam:'rear34', az:-155, el:9, d:0.8},{cam:'cockpit', ly:-0.05, fov:65}])", "frames": 4, "out": "shots/G2/f18-grid1.png" }
-]

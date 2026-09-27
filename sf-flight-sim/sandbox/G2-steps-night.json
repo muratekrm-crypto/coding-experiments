@@ -1,3 +1,0 @@
-[
- { "eval": "__sim.grid([{cam:'front34', az:-25, el:8, d:0.9},{cam:'rear34', az:-150, el:12, d:0.8},{cam:'cockpit', ly:-0.35, fov:70},{cam:'side', az:-70, el:4, d:0.75}])", "frames": 4, "out": "shots/G2/a320-night.png" }
-]

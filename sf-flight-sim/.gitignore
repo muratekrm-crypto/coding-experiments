@@ -1,7 +1,0 @@
-node_modules/
-dist/
-shots/
-tools/data/.cache/
-tools/data/**/__pycache__/
-*.pyc
-.DS_Store

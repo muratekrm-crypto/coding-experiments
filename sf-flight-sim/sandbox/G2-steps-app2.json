@@ -1,4 +1,0 @@
-[
- { "eval": "engine.setPaused(true); return { t: engine.aircraft?.player?.typeId, errs: engine.errors.length }", "frames": 3, "out": "shots/G2/app-c172-chase.png" },
- { "eval": "engine.cameraRig?.setMode?.('cockpit', { instant: true }); return { view: engine.aircraft?.player?.model?.view, near: engine.camera.near }", "frames": 8, "out": "shots/G2/app-c172-cockpit.png" }
-]

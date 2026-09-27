@@ -1,5 +1,0 @@
-[
- { "eval": "__sim.shot({cam:'front34'})", "frames": 3, "out": "shots/G2/c172-front34.png" },
- { "eval": "__sim.shot({cam:'side'})", "frames": 3, "out": "shots/G2/c172-side.png" },
- { "eval": "__sim.shot({cam:'rear34'})", "frames": 3, "out": "shots/G2/c172-rear34.png" }
-]
