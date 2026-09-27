@@ -131,6 +131,13 @@ function style(name, o, draw) { o.name = name; o.i = FSL.length; o.tileH = o.til
     for (let s = 0; s < 4; s++) { const f = s * 6; a.rm(0, f + 5.9, 12, f + 6, 'rgba(0,0,0,.2)', 0, .6);
       for (const c of [1, 3]) a.rm(c * 3 + .2, f + 4.5, c * 3 + 2.8, f + 5.3, glass('#8fa5b5', '#34444f'), 1, .45); } });
   style('terminal', { tileW: 12, storey: 4.5, lit: [8, 4], rough: .3, metal: .5, litFrac: .7, warm: .5, wall: '#c5ccd2' }, curtain('#c9d0d6', '#9ab7c9', '#35505f', '#6c8594', '#4d6574', 1.5));
+  style('gf_hangar', { tileW: 24, tileH: 20, lit: [12, 1], rough: .5, metal: .5, litFrac: .6, warm: .3, wall: '#9aa3aa' }, a => {
+    a.fill('#8e979e', 0, .55);
+    for (let x = 0; x < 24; x += 4) { a.rm(x, 0, x + .1, 17.4, 'rgba(0,0,0,.4)', 0, .4); a.rm(x + .1, 0, x + .2, 17.4, 'rgba(255,255,255,.14)', 0, .8); }
+    for (let y = .9; y < 17.4; y += .9) a.rm(0, y, 24, y + .05, 'rgba(0,0,0,.12)', 0, .55);
+    a.rm(0, 17.4, 24, 20, '#5d646a', 0, .6); a.rm(0, 17.4, 24, 17.6, '#c9a227', 0, .8);
+    for (let x = .5; x < 24; x += 2) a.rm(x, 18.1, x + 1.5, 19.4, glass('#9fb3c2', '#3a4a55'), 1, .4);
+    a.noise(3000, .04, 3); });
   // flat roofs, 24 m tiles
   style('roof_gravel', { tileW: 24, tileH: 24, lit: [1, 1], rough: .95, metal: 0, litFrac: 0, warm: 0, wall: '#6b6b69' }, a => {
     a.fill('#72726f', 0, .6); a.noise(26000, .09, 2);
@@ -232,7 +239,7 @@ float fGlass = 0.; vec3 fEmis = vec3(0.); float fRough = .9, fMetal = 0.; vec3 f
   vec2 cu = uv * T.zw, cell = floor(cu), fw = fwidth(cu); float far = smoothstep(.3, .8, max(fw.x, fw.y)), seed = vFB.y + Lf * 13.;
   float on = mix(step(fHash(vec3(cell, seed)), M.z * (.35 + 1.3 * fHash(vec3(cell.y, seed, 7.1)))), M.z, far);
   vec3 lamp = mix(fHash(vec3(seed, cell.y, 3.3)) < M.w ? vec3(1., .62, .28) : vec3(.62, .74, 1.), mix(vec3(.62, .74, 1.), vec3(1., .62, .28), M.w), far);
-  fEmis = lamp * fGlass * on * uNight * mix(.6 + .6 * fHash(vec3(cell.yx, seed + 5.)), .55, far) * 1.6; }`)
+  fEmis = lamp * fGlass * on * uNight * mix(.6 + .6 * fHash(vec3(cell.yx, seed + 5.)), .55, far) * .42; }`)
       .replace('#include <color_fragment>', '')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = fRough;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = fMetal;')

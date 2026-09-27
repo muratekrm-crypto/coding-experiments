@@ -99,7 +99,7 @@ const skyMat = new THREE.ShaderMaterial({
       col += disc * vSunE * Fex * 0.35 * (0.6 + 0.4 * smoothstep(0.999955, 1.0, ct));
       // night: deep blue sky glow, stars, moon
       float up = max(d.y, 0.0);
-      col += night * (vec3(0.0035, 0.006, 0.013) * (1.0 - up * 0.6) + stars(d) * smoothstep(0.0, 0.12, d.y) * 0.05) / 0.045 * 0.02;
+      col += night * (vec3(0.009, 0.014, 0.03) * (1.0 - up * 0.6) + stars(d) * smoothstep(0.0, 0.12, d.y) * 0.05) / 0.045 * 0.02;
       float mc = dot(d, moonDir);
       float moon = smoothstep(0.99992, 0.99996, mc);
       col += night * (moon * vec3(0.95, 0.97, 1.0) * 0.9 + vec3(0.02, 0.025, 0.04) * pow(max(mc, 0.0), 180.0)) / 0.045 * 0.06;
@@ -111,12 +111,17 @@ sky.renderOrder = -1000; sky.frustumCulled = false; sky.matrixAutoUpdate = false
 scene.add(sky);
 
 /* ---------- lights: cascaded-shadow sun, sky/ground ambient ---------- */
+const ORIG_LIGHTS_BEGIN = THREE.ShaderChunk.lights_fragment_begin;
 export const csm = new CSM({
   camera, parent: scene, cascades: 3, maxFar: 7000, mode: 'custom',
   customSplitsCallback: (n, near, far, target) => { target.push(140 / far, 1100 / far, 1); },
   shadowMapSize: quality.shadow[0], lightDirection: new THREE.Vector3(-1, -1, -1).normalize(),
   lightIntensity: 3.2, lightNear: 1, lightFar: 16000, lightMargin: 1400, shadowBias: -0.00006,
 });
+/* The CSM add-on swaps in an older copy of lights_fragment_begin that lacks this three.js version's DFG /
+   multi-scattering setup, which silently zeroes all image-based lighting. Put the missing block back. */
+{ const a = ORIG_LIGHTS_BEGIN.indexOf('#ifdef STANDARD'), b = ORIG_LIGHTS_BEGIN.indexOf('IncidentLight directLight;'), cur = THREE.ShaderChunk.lights_fragment_begin;
+  if (a > 0 && b > a && !cur.includes('material.dfg')) THREE.ShaderChunk.lights_fragment_begin = cur.replace('IncidentLight directLight;', ORIG_LIGHTS_BEGIN.slice(a, b) + 'IncidentLight directLight;'); }
 for (const l of csm.lights) { l.shadow.normalBias = 0.6; l.shadow.radius = 2; }
 csm.lights[0].shadow.normalBias = 0.12;
 attachCSM(csm);
@@ -134,7 +139,9 @@ envSky.renderOrder = -1; envScene.add(envSky);
   envScene.add(g); env.groundBall = g;
 }
 let envRT = null;
-function refreshEnvironment() {
+export { envScene };
+export const debugEnvRT = () => envRT;
+export function refreshEnvironment() {
   const rt = pmrem.fromScene(envScene, 0, 1, 2000);
   if (envRT) envRT.dispose();
   envRT = rt; scene.environment = rt.texture;
@@ -174,7 +181,7 @@ export function updateSky(force) {
     const k = smoothstep(-2 * DEG, 6 * DEG, el);
     for (const l of csm.lights) { l.color.copy(tmpC); l.intensity = 3.4 * k * (0.45 + 0.55 * m); }
   } else {
-    for (const l of csm.lights) { l.color.setRGB(0.55, 0.65, 1.0); l.intensity = 0.18 * smoothstep(0.5, 1, env.night); }
+    for (const l of csm.lights) { l.color.setRGB(0.55, 0.65, 1.0); l.intensity = 0.085 * smoothstep(0.5, 1, env.night); }
   }
   // haze colours: the sky's own horizon colour away from / towards the sun
   const away = tmpV.set(-env.sunDir.x, 0.02, -env.sunDir.z).normalize();
@@ -193,7 +200,7 @@ export function updateSky(force) {
   hemi.groundColor.setRGB(0.3, 0.33, 0.24).multiplyScalar(lerp(0.03, 1, env.day));
   hemi.intensity = 0.08 + 0.1 * env.night;
   env.groundBall.material.color.setRGB(0.09, 0.1, 0.075).multiplyScalar(lerp(0.02, 1, env.day));
-  renderer.toneMappingExposure = lerp(2.2, 5.5, env.night);
+  renderer.toneMappingExposure = lerp(2.2, 4.6, env.night);
   const stamp = Math.round(t * 6);
   if (force || stamp !== env.envStamp) { env.envStamp = stamp; refreshEnvironment(); }
 }

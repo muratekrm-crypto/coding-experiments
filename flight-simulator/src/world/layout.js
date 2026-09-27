@@ -25,6 +25,18 @@ export const LAKES = [
 /** river centre line (from the northern mountains to the south), half width in metres */
 export const RIVER = { level: 0.3, pts: [[-9800, -30000], [-9000, -21000], [-7200, -14000], [-8600, -8000], [-6800, -2500], [-7400, 2600], [-6100, 5200], [-3900, 11000], [-5200, 17500], [-2600, 24000], [-3600, 32000]], half: 55 };
 
+/** the river's smooth centre line (Catmull-Rom through RIVER.pts, a point every ~40 m): shared by the map and the mesh */
+RIVER.path = (() => {
+  const P = RIVER.pts, out = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+    const n = Math.max(2, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 40));
+    for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t;
+      const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]); }
+  }
+  out.push(P[P.length - 1]); return out;
+})();
 /** distance from (x,z) to a polyline, with the index of the nearest segment */
 export function polyDist(pts, x, z) {
   let best = 1e12, seg = 0, t = 0;

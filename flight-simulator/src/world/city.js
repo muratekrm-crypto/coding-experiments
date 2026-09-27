@@ -6,7 +6,8 @@
 //   warehouse 60–110 × 40–100 m, 11–13 m                                  block grid 150 m: 22 m street, 6 m sidewalks
 import * as THREE from 'three';
 import { scene } from '../core/engine.js';
-import { reg } from '../core/materials.js';
+import { reg, GU } from '../core/materials.js';
+import { makeLightPoints } from '../render/lights.js';
 import { canvasTex } from '../render/textures.js';
 import { CITY, cityEdge, cityLimit } from './layout.js';
 import { FS, FAC_U, B } from './buildings.js';
@@ -230,12 +231,31 @@ export function buildCity() {
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(PP, 3));
   pg.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(PP.length).map((_, i) => i % 3 === 1 ? 1 : 0), 3));
   pg.setAttribute('uv', new THREE.Float32BufferAttribute(PU, 2)); pg.setIndex(PI); pg.computeBoundingSphere();
-  const plate = new THREE.Mesh(pg, reg(new THREE.MeshStandardMaterial({ map: plateTex, roughness: .9, metalness: 0 }), null, 'plate'));
+  // at night the street lamps (every 30 m, both kerbs) light the road and sidewalks around them
+  const plateMat = reg(new THREE.MeshStandardMaterial({ map: plateTex, roughness: .9, metalness: 0 }), sh => {
+    sh.uniforms.uNight = GU.night;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+{ vec2 pm = vMapUv * ${pitch.toFixed(1)}; float pool = 0.;
+  for (int a = 0; a < 2; a++) { vec2 q = a == 0 ? pm : pm.yx; float across = q.y - floor(q.y / ${pitch.toFixed(1)} + .5) * ${pitch.toFixed(1)};
+    float along = q.x - (floor((q.x - 15.) / 30. + .5) * 30. + 15.); float dk = abs(across) - 11.;
+    pool += exp(-(along * along + dk * dk) / 55.); }
+  pool *= mix(1., .45, smoothstep(4500., 6500., length(pm + 75.)));
+  totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .78, .5) * min(pool, 1.2) * uNight * .3; }`);
+  }, 'plate');
+  const plate = new THREE.Mesh(pg, plateMat);
   plate.position.set(cx, Y.plate, cz); plate.receiveShadow = true; plate.name = 'city-plate'; scene.add(plate);
-  /* street lights (lit at night) */
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
-  city.lights = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffc98a, size: 6, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
-  city.lights.name = 'street-lights'; scene.add(city.lights);
+  /* street lamps: every 30 m along both kerbs of every street, sodium and LED mixed by district */
+  { const pos = [], col = [], size = [], seen = new Set();
+    for (let k = 0; k < cells.length; k += 2) { const bx = cells[k], bz = cells[k + 1], X = cx + bx * pitch, Z = cz + bz * pitch;
+      const warm = fbm(bx * .07 + 40, bz * .07 - 3, 2) > .38, c = warm ? [1.6, .78, .24] : [1.1, 1.1, 1.05];
+      for (const [side, key] of [[-1, 'n'], [1, 's'], [-1, 'w'], [1, 'e']]) {
+        const id = key === 'n' || key === 's' ? 'h' + (bz + (side > 0 ? 1 : 0)) + ',' + bx : 'v' + (bx + (side > 0 ? 1 : 0)) + ',' + bz; if (seen.has(id)) continue; seen.add(id);
+        const sub = Math.hypot(bx, bz) * pitch > 5200;
+        for (let s = -60; s <= 60; s += 30) for (const kerb of [-11, 11]) { if (sub && kerb > 0) continue;
+          const along = key === 'n' || key === 's', x = along ? X + s : X + side * 75 + kerb, z = along ? Z + side * 75 + kerb : Z + s;
+          pos.push(x, 8.5, z); col.push(...c); size.push(0.7); } } }
+    city.lights = makeLightPoints('street-lamps', { pos, col, size }, { day: 0, maxPx: 14, minPx: 1.2 }); }
   /* city streets for GPU traffic: every grid line inside the city, clipped to the built area */
   const lines = new Map();
   for (let k = 0; k < cells.length; k += 2) { const bx = cells[k], bz = cells[k + 1];
@@ -248,7 +268,7 @@ export function buildCity() {
   city.count = city.n.buildings;
   return city;
 }
-city.night = v => { FAC_U.uNight.value = v; if (city.lights) city.lights.material.opacity = 0.95 * v; };
+city.night = v => { FAC_U.uNight.value = v; };
 city.hit = (x, y, z) => {
   const bx = Math.round((x - CITY.cx) / CITY.pitch), bz = Math.round((z - CITY.cz) / CITY.pitch);
   const list = city.boxes.get(city.key(bx, bz)); if (!list) return false;

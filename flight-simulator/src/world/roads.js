@@ -33,6 +33,13 @@ export function planRoads(villages) {
     const way = []; for (let k = 0; k <= 5; k++) { const d = ringR + k * 3600; way.push([cx + Math.cos(a) * d + Math.sin(k * 1.7) * 350, cz + Math.sin(a) * d + Math.cos(k * 1.3) * 350]); }
     addRoad(way, 24, 'hw', 55);
   }
+  // village streets: a main street along the village axis and a side street across it
+  for (const v of villages) {
+    v.len = v.r * 1.7; v.side = v.r * 0.9;
+    const ca = Math.cos(v.ang), sa = Math.sin(v.ang);
+    addRoad([[v.x - ca * v.len / 2, v.z - sa * v.len / 2], [v.x + ca * v.len / 2, v.z + sa * v.len / 2]], 7, 'road', 2);
+    addRoad([[v.x + sa * v.side, v.z - ca * v.side], [v.x - sa * v.side, v.z + ca * v.side]], 6, 'road', 1);
+  }
   // country roads: each village to the nearest point of the trunk network, meandering a little
   const rng = new Rng(99);
   const trunk = ROADS.filter(r => r.kind === 'hw');

@@ -43,7 +43,7 @@ export function buildLandUse(planRoads = () => []) {
   const clsStyle = (forest, angle, surf) => `rgb(${forest},${Math.round(((angle % Math.PI) + Math.PI) % Math.PI / Math.PI * 255)},${surf * 28})`;
 
   // 1. meadow base with broad tonal variation
-  g.fillStyle = '#56693c'; g.fillRect(0, 0, N, N);
+  g.fillStyle = '#4f6237'; g.fillRect(0, 0, N, N);
   c.fillStyle = clsStyle(0, 0, SURF.MEADOW); c.fillRect(0, 0, N, N);
   { const n = 256, nc = document.createElement('canvas'); nc.width = nc.height = n; const ng = nc.getContext('2d'), id = ng.createImageData(n, n);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = fbm(x / 24 + 3, y / 24 + 9, 4), w = fbm(x / 9 + 30, y / 9 - 4, 3), i = (y * n + x) * 4;
@@ -101,7 +101,12 @@ export function buildLandUse(planRoads = () => []) {
   }
   // 4. airfield grass, city ground, villages
   { const [x0, z0] = W2P(RUNWAY.x0 - 700, APRON.z0 - 500), [x1, z1] = W2P(RUNWAY.x1 + 700, 520);
-    g.fillStyle = '#7c9a55'; g.fillRect(x0, z0, x1 - x0, z1 - z0); c.fillStyle = clsStyle(0, 0, SURF.AIRFIELD); c.fillRect(x0, z0, x1 - x0, z1 - z0); }
+    const rr = (ctx) => { ctx.beginPath(); ctx.roundRect(x0, z0, x1 - x0, z1 - z0, 14); };
+    rr(g); g.fillStyle = '#5c6f3a'; g.fill(); rr(c); c.fillStyle = clsStyle(0, 0, SURF.AIRFIELD); c.fill();
+    g.save(); rr(g); g.clip();                       // mottled mown grass: patches of lusher and drier turf
+    for (let k = 0; k < 900; k++) { const px = rng.range(x0, x1), pz = rng.range(z0, z1), r = rng.range(1, 6);
+      g.fillStyle = rng.pick(['rgba(92,112,58,.35)', 'rgba(128,132,78,.3)', 'rgba(78,98,50,.35)', 'rgba(140,138,90,.22)']); g.beginPath(); g.arc(px, pz, r, 0, TAU); g.fill(); }
+    g.restore(); }
   { const pts = []; for (let i = 0; i < 180; i++) { const a = i / 180 * TAU; pts.push([CITY.cx + Math.cos(a) * (cityLimit(a) + 100), CITY.cz + Math.sin(a) * (cityLimit(a) + 100)]); }
     pathW(g, pts); g.fillStyle = '#8a8c84'; g.fill(); pathW(c, pts); c.fillStyle = clsStyle(0, 0, SURF.URBAN); c.fill(); }
   for (let i = 0; i < 400 && LAND.villages.length < 16; i++) {
@@ -118,7 +123,7 @@ export function buildLandUse(planRoads = () => []) {
   };
   for (const L of LAKES) { const shape = blob(new Rng(L.x | 0), L.x, L.z, L.r, 40, 0.06); L.shape = shape;
     water((ctx, pad) => { pathW(ctx, blob(new Rng(L.x | 0), L.x, L.z, L.r + pad, 40, 0.06)); ctx.fill(); }, 28); }
-  water((ctx, pad) => { ctx.lineWidth = toPx((RIVER.half + pad) * 2); ctx.beginPath(); RIVER.pts.forEach(([x, z], i) => { const [px, pz] = W2P(x, z); i ? ctx.lineTo(px, pz) : ctx.moveTo(px, pz); }); ctx.stroke(); }, 18);
+  water((ctx, pad) => { ctx.lineWidth = toPx((RIVER.half + pad) * 2); ctx.beginPath(); RIVER.path.forEach(([x, z], i) => { const [px, pz] = W2P(x, z); i ? ctx.lineTo(px, pz) : ctx.moveTo(px, pz); }); ctx.stroke(); }, 18);
   // 6. roads (so they read from altitude where the thin road meshes vanish)
   for (const rd of planRoads(LAND.villages)) {
     g.strokeStyle = rd.width > 15 ? '#5b5d60' : '#6e6b66'; g.lineWidth = Math.max(0.7, toPx(rd.width)); g.lineJoin = 'round';

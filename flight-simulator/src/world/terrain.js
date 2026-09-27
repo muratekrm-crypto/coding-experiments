@@ -72,16 +72,17 @@ let groundMat = null;
 function makeGroundMaterial() {
   const detD = bakeArray(1024, 10, DETAIL_GLSL, { srgb: true, uniforms: { uMode: { value: 0 } } });
   const detN = bakeArray(512, 10, DETAIL_GLSL, { uniforms: { uMode: { value: 1 } } });
-  const macro = bake2D(512, `vec4 bake(vec2 uv){ return vec4(fbmP(uv*6., 6., 6), fbmP(uv*23.+7., 23., 4), fbmP(uv*3.+2., 3., 3), 1.); }`);
-  const land = new THREE.CanvasTexture(LAND.colorCanvas); land.colorSpace = THREE.SRGBColorSpace; land.anisotropy = MAX_ANISO; land.generateMipmaps = true;
-  const cls = new THREE.CanvasTexture(LAND.classCanvas); cls.colorSpace = THREE.NoColorSpace; cls.magFilter = THREE.NearestFilter; cls.minFilter = THREE.NearestFilter; cls.generateMipmaps = false;
+  const macro = bake2D(512, `vec4 bake(vec2 uv){ return vec4(fbmP(uv*6., 6., 6), fbmP(uv*23.+7., 23., 4), fbmP(uv*3.+2., 3., 3), 1.); }`, { readback: true });
+  MACRO.px = macro.userData.pixels; MACRO.n = macro.userData.size;
+  const land = new THREE.CanvasTexture(LAND.colorCanvas); land.colorSpace = THREE.SRGBColorSpace; land.flipY = false; land.anisotropy = MAX_ANISO; land.generateMipmaps = true;
+  const cls = new THREE.CanvasTexture(LAND.classCanvas); cls.colorSpace = THREE.NoColorSpace; cls.flipY = false; cls.magFilter = THREE.NearestFilter; cls.minFilter = THREE.NearestFilter; cls.generateMipmaps = false;
   const U = {
     uLand: { value: land }, uClass: { value: cls }, uDetD: { value: detD }, uDetN: { value: detN }, uMacro: { value: macro },
     uLandRect: { value: new THREE.Vector4(LAND.x0, LAND.z0, LAND.size, LAND.px) },
     uMeans: { value: DETAIL_MEANS.map(c => new THREE.Vector3(...c)) },
   };
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0 });
-  m.name = 'ground';
+  m.name = 'ground'; m.userData.U = U;
   reg(m, sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader
@@ -113,6 +114,9 @@ vec3 dmod = det / uMeans[L];
 vec3 mac = texture2D(uMacro, wp / 2400.).rgb;
 float fade = 1. - smoothstep(L == 9 ? 4000. : 1500., L == 9 ? 14000. : 6000., camD);
 vec3 valley = landCol * mix(vec3(1.), dmod, fade * .85) * (.9 + .2 * mac.r);
+if (!rows && L != 9) valley *= .86 + .28 * texture2D(uMacro, wp / 330.).g;          // patchiness within meadows
+if (surf == 8) { float sw = max(fwidth(wp.y) * .5, .01), st = (floor((wp.y + sw) / 24.) * 12. + min(mod(wp.y + sw, 24.), 12.) - floor((wp.y - sw) / 24.) * 12. - min(mod(wp.y - sw, 24.), 12.)) / (2. * sw);
+  valley *= .95 + .07 * st; }                                                       // mowing stripes along the runway
 // mountains: grass / rock / snow by altitude and slope
 float hgt = vGP.y, slope = 1. - gN.y;
 float snowLine = 2250. + (mac.g - .5) * 700.;
@@ -142,6 +146,29 @@ float gRough = dn.a;`)
 }`);
   }, 'ground');
   return m;
+}
+
+/* CPU copy of the macro-variation texture, so object placement (mountain forests) matches what the ground shader paints */
+export const MACRO = { px: null, n: 512 };
+function macroAt(x, z, out) {
+  const n = MACRO.n, fx = (x / 2400) * n - 0.5, fz = (z / 2400) * n - 0.5, i = Math.floor(fx), j = Math.floor(fz), tx = fx - i, tz = fz - j;
+  for (let c = 0; c < 3; c++) {
+    const P = (a, b) => MACRO.px[((((b % n) + n) % n) * n + (((a % n) + n) % n)) * 4 + c] / 255;
+    out[c] = (P(i, j) * (1 - tx) + P(i + 1, j) * tx) * (1 - tz) + (P(i, j + 1) * (1 - tx) + P(i + 1, j + 1) * tx) * tz;
+  }
+  return out;
+}
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const _m = [0, 0, 0], _n = new THREE.Vector3();
+/** 0..1: how much conifer forest the ground shader paints on the mountains here (0 in the valley) */
+export function mountainForest(x, z) {
+  if (!MACRO.px) return 0;
+  const h = heightAt(x, z); if (h < 250) return 0;
+  const luv = [(x - LAND.x0) / LAND.size, (z - LAND.z0) / LAND.size];
+  const edge = (luv[0] < 0 || luv[0] > 1 || luv[1] < 0 || luv[1] > 1) ? 0 : sstep(0, 0.035, Math.min(luv[0], 1 - luv[0], luv[1], 1 - luv[1]));
+  if (Math.max(1 - edge, sstep(140, 420, h)) < 0.5) return 0;
+  normalAt(x, z, _n); const slope = 1 - _n.y, m = macroAt(x, z, _m);
+  return sstep(0.45, 0.6, m[0] + m[1] * 0.3) * (1 - sstep(1300, 1650, h + (m[2] - 0.5) * 300)) * sstep(90, 220, h) * (1 - sstep(0.5, 0.7, slope));
 }
 
 /* ---------------- LOD tiles ---------------- */

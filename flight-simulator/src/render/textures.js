@@ -71,11 +71,12 @@ function withTarget(rt, fn) {
   renderer.autoClear = false; fn(); renderer.setRenderTarget(prev); renderer.autoClear = prevAuto;
 }
 /** bake one 2D texture; body defines `vec4 bake(vec2 uv)` */
-export function bake2D(size, body, { srgb = false, uniforms = {}, type = THREE.UnsignedByteType } = {}) {
+export function bake2D(size, body, { srgb = false, uniforms = {}, type = THREE.UnsignedByteType, readback = false } = {}) {
   const rt = new THREE.WebGLRenderTarget(size, size, { type, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping });
   rt.texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; rt.texture.anisotropy = MAX_ANISO;
   const mat = bakeMaterial(body, uniforms); quad.material = mat;
-  withTarget(rt, () => { renderer.setRenderTarget(rt); renderer.render(quadScene, quadCam); });
+  withTarget(rt, () => { renderer.setRenderTarget(rt); renderer.render(quadScene, quadCam);
+    if (readback) { const px = new Uint8Array(size * size * 4); renderer.readRenderTargetPixels(rt, 0, 0, size, size, px); rt.texture.userData.pixels = px; rt.texture.userData.size = size; } });
   mat.dispose();
   return rt.texture;
 }
@@ -85,9 +86,13 @@ export function bakeArray(size, layers, body, { srgb = false, uniforms = {} } = 
   const rt = new THREE.WebGLArrayRenderTarget(size, size, layers, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
   const tex = rt.texture; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; tex.anisotropy = MAX_ANISO;
   const mat = bakeMaterial(body, uniforms); quad.material = mat;
+  tex.generateMipmaps = false;            // no per-layer regeneration while other layers are still empty
   withTarget(rt, () => {
     for (let l = 0; l < layers; l++) { mat.uniforms.uLayer.value = l; renderer.setRenderTarget(rt, l); renderer.render(quadScene, quadCam); }
   });
+  renderer.setRenderTarget(null);
+  { const gl = renderer.getContext(), st = renderer.state; st.bindTexture(gl.TEXTURE_2D_ARRAY, renderer.properties.get(tex).__webglTexture); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); st.unbindTexture(); }
+  tex.generateMipmaps = true;
   mat.dispose();
   return tex;
 }

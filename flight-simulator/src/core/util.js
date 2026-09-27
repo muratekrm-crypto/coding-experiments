@@ -49,6 +49,7 @@ export function ridged(x, y, oct = 5) {
   return a / t;
 }
 /** integer hash → 0..1 */
-export function hash1(n) { n = (n << 13) ^ n; return ((n * (n * n * 15731 + 789221) + 1376312589) & 0x7fffffff) / 0x7fffffff; }
+/** integer hash → [0, 1) (lowbias32) */
+export function hash1(n) { n |= 0; n = Math.imul(n ^ (n >>> 16), 0x7feb352d); n = Math.imul(n ^ (n >>> 15), 0x846ca68b); n ^= n >>> 16; return (n >>> 0) / 4294967296; }
 
 export function el(id) { return document.getElementById(id); }
