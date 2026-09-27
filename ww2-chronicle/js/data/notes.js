@@ -71,8 +71,8 @@
     "1939-11": [{
       who: "o",
       x: {
-        en: "Ortaylı counted the ruin of learning among the war’s gravest losses, and among the least noticed. German, Polish and other European universities, he wrote, never regained their former strength, and neither did Europe’s literature.",
-        tr: "Ortaylı, bilimin ve kültürün uğradığı yıkımı savaşın en ağır ama en az fark edilen kayıpları arasında sayıyordu. Alman, Polonya ve öteki Avrupa üniversitelerinin de, Avrupa edebiyatının da eski güçlerine bir daha kavuşamadığını yazdı."
+        en: "Ortaylı counted the damage to science and art among the war’s gravest losses, and among the least noticed. German, Polish and other European universities, he wrote, never regained their former strength, and neither did Europe’s literature.",
+        tr: "Ortaylı, bilimin ve sanatın uğradığı yıkımı savaşın en ağır ama en az fark edilen kayıpları arasında sayıyordu. Alman, Polonya ve öteki Avrupa üniversitelerinin de, Avrupa edebiyatının da eski güçlerine bir daha kavuşamadığını yazdı."
       },
       src: S_A
     }, {

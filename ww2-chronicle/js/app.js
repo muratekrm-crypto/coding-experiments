@@ -1021,7 +1021,8 @@
           '<div class="cost-axis" aria-hidden="true"><span></span><span class="cost-ticks">';
         for (var k = 0; k <= P.n; k++) {
           var tv = P.step * k;
-          s += '<span class="tick' + (k === 0 ? ' tick--first' : k === P.n ? ' tick--last' : '') + '" style="left:' +
+          var minor = (k % 2 === 1 && k !== P.n) || (P.n % 2 === 1 && k === P.n - 1);
+          s += '<span class="tick' + (k === 0 ? ' tick--first' : k === P.n ? ' tick--last' : '') + (minor ? ' tick--minor' : '') + '" style="left:' +
             pctOf(tv, P.max).toFixed(3) + '%">' + esc(tickLabel(tv, big, P.pct)) + '</span>';
         }
         s += '</span><span></span></div><ul class="cost-rows">';

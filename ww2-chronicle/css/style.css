@@ -1384,9 +1384,9 @@ button {
 }
 
 .medallion > span {
-  padding: 0.22em 0 0 0.08em;
-  font: 700 1rem/1 var(--f-caps);
-  letter-spacing: 0.08em;
+  padding: 0.04em 0 0 0.04em;
+  font: 700 1.24rem/1 var(--f-serif);
+  letter-spacing: 0.04em;
   color: var(--gilt);
 }
 
@@ -1748,7 +1748,7 @@ button {
 }
 
 .medallion--lg > span {
-  font-size: 1.5rem;
+  font-size: 1.9rem;
 }
 
 .voice-name {
@@ -2072,8 +2072,39 @@ button {
   margin: 22px auto 0;
 }
 
+.cost-table summary,
+.find-legend summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+}
+
+.cost-table summary::-webkit-details-marker,
+.find-legend summary::-webkit-details-marker {
+  display: none;
+}
+
+.cost-table summary::before,
+.find-legend summary::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: -3px 0 0 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s ease;
+}
+
+.cost-table[open] > summary::before,
+.find-legend[open] > summary::before {
+  margin-top: -6px;
+  transform: rotate(45deg);
+}
+
 .cost-table summary {
-  display: inline-block;
   padding: 10px 0;
   font: 600 0.72rem/1.4 var(--f-caps);
   letter-spacing: 0.16em;
@@ -2557,7 +2588,6 @@ button {
 }
 
 .find-legend summary {
-  display: inline-block;
   padding: 8px 0;
   font: 600 0.68rem/1.4 var(--f-caps);
   letter-spacing: 0.16em;
@@ -3048,7 +3078,8 @@ button {
     column-gap: 12px;
   }
 
-  .cost-axis > span:first-child {
+  .cost-axis > span:first-child,
+  .tick--minor {
     display: none;
   }
 
@@ -3075,7 +3106,7 @@ button {
   }
 
   .medallion--lg > span {
-    font-size: 1.2rem;
+    font-size: 1.55rem;
   }
 
   .find-head {
@@ -3095,6 +3126,44 @@ button {
   .chapter-num::before,
   .chapter-num::after {
     display: none;
+  }
+
+  .exhibit {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .screen {
+    box-shadow: 0 0 0 4px var(--ground), 0 0 0 5px var(--gilt-dim), 0 24px 50px -24px var(--black);
+  }
+
+  .pros-screen {
+    margin-left: 6px;
+    margin-right: 6px;
+  }
+
+  .events {
+    --spine: 0.3rem;
+  }
+
+  .ev {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+    padding-left: 1.55rem;
+  }
+
+  .ev::before {
+    top: 0.66rem;
+  }
+
+  .ev-day {
+    padding-top: 0;
+    font-size: 0.84rem;
+    text-align: left;
+  }
+
+  .ev--hol .ev-body {
+    padding-left: 0.85rem;
   }
 
   .ex-intro::first-letter {
