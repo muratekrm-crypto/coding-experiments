@@ -39,7 +39,14 @@ export class ReplayDirector {
     const end = crashT ?? t1;
     // special shots first
     const special = [];
-    if (crashT != null && !crashedAtStart) special.push({ type: 'crash', start: Math.max(t0, crashT - 4.5), end: t1 + 3, focus: crashT });
+    if (crashT != null && !crashedAtStart) {
+      // hold on the impact: start earlier in clear air, later in fog (the aircraft only emerges
+      // from the murk a moment before it hits)
+      buffer.positionAt(crashT, _a);
+      buffer.velocityAt(Math.max(t0, crashT - 0.5), _b);
+      const lead = Math.min(4.5, Math.max(1.8, (visibility(rig, _a) * 0.6) / Math.max(_b.length(), 10)));
+      special.push({ type: 'crash', start: Math.max(t0, crashT - lead), end: t1 + 3, focus: crashT });
+    }
     for (const td of touchdowns) if (!crashT || td < crashT - 5) special.push({ type: 'low', start: Math.max(t0, td - 3.5), end: Math.min(end, td + 3), focus: td });
     special.sort((a, b) => a.start - b.start);
     // fill the gaps with a rotating sequence

@@ -34,7 +34,7 @@ Network: the agent proxy + CA bundle are picked up from the environment (`HTTPS_
 | `landcover.png` + `.json` | 2428×2830 RGBA, ~1.8 MB | coverage fractions: R water, G trees, B built-up, A grass/scrub/park |
 | `landcover-hi.png` + `.json` | 1677×2886 RGBA, ~0.9 MB | same channels at 10 m over HI_BOUNDS (tree placement in the city) |
 | `buildings.bin` + `.json` | ~8.1 MB | 262 000 footprints (all of SF + SFO + OAK, big/tall/named + a sample elsewhere) |
-| `roads.bin` + `.json` | ~0.35 MB | 16 000 merged polylines, class / bridge / tunnel / link / level / lanes / name |
+| `roads.bin` + `.json` | ~0.35 MB | 15 500 merged polylines, class / bridge / tunnel / link / one-way / level / lanes / name |
 
 Loaders (synchronous, accept an `ArrayBuffer`, also used by Vitest): `src/data/landcover.js`
 (`loadLandcover`), `src/data/buildings.js` (`loadBuildings`), `src/data/roads.js` (`loadRoads`); they
@@ -111,6 +111,18 @@ residential/living_street/unclassified and service (no driveways/parking aisles)
 are split wherever `road_flags` (bridge/tunnel/link) or `level_rules` change along them, pieces with
 identical attributes are merged (`line_merge`) and simplified 1 m. Under construction / abandoned /
 indoor pieces are dropped. Lanes are estimated per carriageway (width_rules / 3.5 m, else by class).
+
+One-way (`oneway`, flags bits 3–4 of roads.bin — older readers ignore them, the layout stays v1):
+Overture 2026-09 encodes car directionality as `access_restrictions` rules
+`{access_type: 'denied', when: {heading: 'backward' | 'forward'}}` (30 942 backward / 64 forward rules
+in the world box). A piece is one-way when an unconditional rule (no `during` / `using` / `recognized` /
+`vehicle`, mode empty or a motor-vehicle mode) denies exactly one heading; bicycle/foot-only heading
+rules are ignored. Segments are also split at the rules' `between` ranges. Pieces that are one-way
+against their geometry are reversed and one-way groups use a directed `line_merge` (clipped lines are
+re-oriented), so every one-way polyline runs along the traffic direction: the file holds 0/1 only
+(7 343 one-way polylines; motorways, trunks and divided boulevards are one-way carriageway pairs).
+Checked against Fell/Oak, Franklin/Gough, Pine/Bush and the Bay Bridge decks (upper westbound, lower
+eastbound) in `src/data/data.test.js`; `quicklook.py roads` draws arrows on one-way polylines.
 
 ## Sources & licences
 

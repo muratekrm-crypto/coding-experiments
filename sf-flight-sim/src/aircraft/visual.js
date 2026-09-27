@@ -145,7 +145,7 @@ export class AircraftVisual {
     for (const d of m.discs) {
       const u = d.mesh.material.uniforms;
       const blur = vs.crashed ? 0 : clamp((vs.propRate - 5) / 6, 0, 1);
-      const base = d.def.opacity ?? 0.42;
+      const base = d.def.opacity ?? 0.3;
       u.uOpacity.value = blur * base * (opts.cockpitView ? d.def.cockpitOpacity ?? 0.12 : 1);
       u.uAngle.value = vs.discAngle;
       d.mesh.visible = blur > 0.001;

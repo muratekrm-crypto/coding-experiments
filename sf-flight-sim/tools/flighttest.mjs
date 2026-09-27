@@ -81,13 +81,15 @@ const results = await page.evaluate(async () => {
     const vapp = (a.config.vSpeeds.vref + 5) * KT;
     const c = { ...baseControls(), throttle: st.throttle, flapsDetent: a.config.flapDetents.length - 1, gearDown: true };
     let touchdown = null;
-    const td = s.bus.once('aircraft:touchdown', (e) => (touchdown = { vsFpm: Math.round((e.verticalSpeed / 0.00508)), gsKt: Math.round(e.groundSpeed / KT) }));
+    let crossNow = 0;
+    const td = s.bus.once('aircraft:touchdown', (e) => (touchdown = { vsFpm: Math.round(e.verticalSpeed / 0.00508), gsKt: Math.round(e.groundSpeed / KT), offCenterlineM: +crossNow.toFixed(1) }));
     let t = 0, stopped = null, maxOff = 0;
     const dt = 1 / 60;
     for (; t < 400; t += dt) {
       const dx = st.position.x - aim.x, dz = st.position.z - aim.z;
       const along = -(dx * fx + dz * fz); // distance before the aiming point
       const cross = dx * rx + dz * rz; // + = right of centreline
+      crossNow = cross;
       const gsAlt = rw.elevation + Math.max(along, 0) * Math.tan(3 * DEG) + (a.config.gearHeight ?? 2);
       if (st.onGround) {
         c.throttle = 0; c.pitch = 0; c.roll = 0; c.brake = st.groundSpeed > 3 ? 0.7 : 1; c.speedbrake = 1;
@@ -95,9 +97,10 @@ const results = await page.evaluate(async () => {
         if (st.groundSpeed < 0.5) { stopped = { t: +t.toFixed(1), rolloutM: Math.round(-along) }; break; }
       } else {
         const agl = st.altitudeAGL;
-        // lateral: intercept course, bank-limited
-        const hdgCmd = hdg - clamp(cross * 0.06, -20, 20);
-        const bankCmd = clamp(wrap(hdgCmd - st.heading) * 1.5, -20, 20);
+        // lateral: track (not heading) toward the centreline, so the wind drift is corrected
+        const trk = (Math.atan2(st.velocity.x, -st.velocity.z) * 180) / Math.PI;
+        const trkCmd = hdg - clamp(cross * 0.35, -25, 25);
+        const bankCmd = clamp(wrap(trkCmd - trk) * 2.5, -25, 25);
         c.roll = clamp((bankCmd - st.roll) * 0.06, -1, 1);
         // vertical: follow the 3° path, flare below ~12 m
         let vsCmd = clamp((gsAlt - st.position.y) * 0.25 - Math.tan(3 * DEG) * st.groundSpeed, -8, 4);

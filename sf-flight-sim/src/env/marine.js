@@ -22,7 +22,6 @@ export function createMarineField() {
   let noiseSin = 0;
   let haze0 = 2.5e-5;
   let hazeInvH = 1 / 900;
-  let extraSigma = 0; // e.g. inside a cloud at the camera (set by the cloud system)
 
   const api = {
     get map() {
@@ -69,9 +68,6 @@ export function createMarineField() {
       haze0 = sigma0;
       hazeInvH = invH;
     },
-    setExtraSigma(s) {
-      extraSigma = s;
-    },
     /** Fog-top height (m MSL) at (x, z), 0 where Karl is absent. */
     topAt(x, z) {
       if (!map || sigma === 0) return 0;
@@ -97,7 +93,7 @@ export function createMarineField() {
     },
     /** Meteorological visibility (m, 5 % contrast) at a world point, capped at 80 km. */
     visibilityAt(x, y, z) {
-      const s = api.densityAt(x, y, z) + api.hazeAt(y) + extraSigma;
+      const s = api.densityAt(x, y, z) + api.hazeAt(y);
       return Math.min(3.912 / Math.max(s, 1e-9), 80000);
     },
   };

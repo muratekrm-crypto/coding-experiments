@@ -84,7 +84,7 @@ def roads_lines(box):
         xs, zs = r['xs'][s:s + n], r['zs'][s:s + n]
         if xs.max() < box[0] or xs.min() > box[2] or zs.max() < box[1] or zs.min() > box[3]:
             continue
-        out.append((np.column_stack([xs, zs]), int(r['cls'][i])))
+        out.append((np.column_stack([xs, zs]), int(r['cls'][i]), int(r['oneway'][i])))
     return out
 
 
@@ -112,9 +112,22 @@ def main(layers):
                 d.line(pts + [pts[0]], fill=(255, 0, 255), width=1)
         if 'roads' in layers:
             colors = {0: (255, 40, 40), 1: (255, 140, 0), 2: (255, 140, 0), 3: (255, 230, 0), 4: (255, 230, 0)}
-            for line, cls in roads_lines(box):
+            for line, cls, oneway in roads_lines(box):
                 px, pz = to_px(line[:, 0], line[:, 1])
-                d.line(list(zip(px.tolist(), pz.tolist())), fill=colors.get(cls, (255, 255, 160)), width=1)
+                col = colors.get(cls, (255, 255, 160))
+                d.line(list(zip(px.tolist(), pz.tolist())), fill=col, width=1)
+                if oneway:  # arrowhead every ~40 px along the polyline, pointing in the traffic direction
+                    seg = np.hypot(np.diff(px), np.diff(pz))
+                    cum = np.concatenate([[0], np.cumsum(seg)])
+                    for t in np.arange(20, cum[-1], 40):
+                        k = min(np.searchsorted(cum, t) - 1, len(seg) - 1)
+                        if k < 0 or seg[k] < 1e-6:
+                            continue
+                        f = (t - cum[k]) / seg[k]
+                        x, y = px[k] + f * (px[k + 1] - px[k]), pz[k] + f * (pz[k + 1] - pz[k])
+                        ux, uy = (px[k + 1] - px[k]) / seg[k], (pz[k + 1] - pz[k]) / seg[k]
+                        d.polygon([(x + 5 * ux, y + 5 * uy), (x - 3 * ux + 3 * uy, y - 3 * uy - 3 * ux),
+                                   (x - 3 * ux - 3 * uy, y - 3 * uy + 3 * ux)], fill=(0, 255, 120))
         if 'coast' in layers:
             for line in coast_lines(box):
                 px, pz = to_px(line[:, 0], line[:, 1])

@@ -238,7 +238,7 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
       slots.push({
         x: (i + 0.15 + rand() * 0.7) * cell - CLOUD_TILE / 2,
         z: (j + 0.15 + rand() * 0.7) * cell - CLOUD_TILE / 2,
-        threshold: rand(),
+        threshold: 0.03 + rand() * 0.97, // coverage at which this cloud appears (0 = clear sky)
         size: 0.75 + rand() * 0.5,
         tall: rand(),
         seed: Math.floor(rand() * 1e9),
@@ -457,7 +457,7 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
     for (const s of slots) if (s.threshold < cov + 0.03) nActive++;
     const per = Math.max(7, Math.floor(budget / Math.max(nActive, 1)));
     for (const s of slots) {
-      const target = smooth(s.threshold - 0.04, s.threshold + 0.02, cov);
+      const target = cov <= 0.005 ? 0 : smooth(s.threshold - 0.04, s.threshold + 0.02, cov);
       s.presence = target;
       if (target > 0.001) {
         if (regen || !s.puffs) {

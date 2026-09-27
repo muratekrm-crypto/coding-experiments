@@ -169,6 +169,14 @@ void envKarlC( vec3 cam, vec3 dir, float dist, float n, inout vec3 T, inout vec3
 	if ( dir.y > 1e-4 ) tB = min( tB, ( yMax - cam.y ) / dir.y );
 	tB = min( tB, tA + 30000.0 );
 	if ( tB <= tA ) return;
+	// cheap early out: a short ray whose both ends are fog-free (fog regions are kilometres wide)
+	if ( tB - tA < 6000.0 ) {
+		vec2 pa = cam.xz + dir.xz * tA;
+		vec2 pb = cam.xz + dir.xz * tB;
+		float ta0 = dot( textureLod( uEnvKarlMap, ( pa - uEnvKarlXf.xy ) * uEnvKarlXf.zw, 0.0 ).rgb, uEnvKarlSel.xyz );
+		float tb0 = dot( textureLod( uEnvKarlMap, ( pb - uEnvKarlXf.xy ) * uEnvKarlXf.zw, 0.0 ).rgb, uEnvKarlSel.xyz );
+		if ( max( ta0, tb0 ) < 0.5 ) return;
+	}
 	float seg = ( tB - tA ) / n;
 	// droplet forward scattering: a narrow bright glow around the sun plus a faint broad halo
 	float cosS = max( dot( dir, uEnvSunDir.xyz ), 0.0 );
@@ -200,7 +208,7 @@ void envKarlC( vec3 cam, vec3 dir, float dist, float n, inout vec3 T, inout vec3
 		float nearTop = exp( -depth * ( 1.0 / 60.0 ) );
 		// billow relief: slopes facing the sun are brighter, lee sides darker (strong at low sun)
 		float relief = 1.0;
-		if ( nearTop > 0.2 && reliefGain > 0.0 ) {
+		if ( nearTop > 0.2 && reliefGain > 0.0 && n > 3.5 ) {
 			// coarse octave only: broad swells, not wool
 			float lodC = lod + 0.7;
 			vec4 q0 = textureLod( uEnvNoise, envBillowUv( pm ), lodC );
@@ -323,6 +331,22 @@ vec3 envToDisplay( vec3 c ) {
 	c = toneMapping( c );
 	#endif
 	return linearToOutputTexel( vec4( c, 1.0 ) ).rgb;
+}
+
+// Fog transmittance only (rgb) for additive light sprites: fog must dim them, never add light.
+// Usage in a custom ShaderMaterial with fog: true and ctx.env.fogUniforms spread in:
+//   #ifdef USE_FOG
+//     col *= envFogTransmittance( vEnvFogOffset );
+//   #endif
+vec3 envFogTransmittance( vec3 offset ) {
+	if ( uEnvFog.x < 0.5 ) return vec3( 1.0 );
+	float dist = length( offset );
+	vec3 dir = offset / max( dist, 1e-4 );
+	vec3 T;
+	vec3 L;
+	envMedia( cameraPosition, dir, dist, T, L );
+	envCloudFog( dist, T, L );
+	return T;
 }
 
 vec3 envFogApplyDisplay( vec3 colorDisplay, vec3 offset ) {
