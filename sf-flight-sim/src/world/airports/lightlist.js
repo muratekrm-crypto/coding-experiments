@@ -234,7 +234,7 @@ export function generateLights(L) {
             B.push({
               x: px + ox * k * 9, y: y0 + 0.9, z: pz + oz * k * 9, color: [1.0, 0.93, 0.85], i: 6,
               color2: [1.0, 0.0, 0.0], i2: 3.2, dir: [toApp[0], 0.05, toApp[2]], mode: EMIT.UNI, beam: 0.9,
-              type: LIGHT_TYPE.PAPI, phase: ang, size: 1.6, day: 0.85,
+              type: LIGHT_TYPE.PAPI, phase: ang, size: 1.1, day: 0.7,
             });
           });
         });

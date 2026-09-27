@@ -256,57 +256,15 @@ export function sutro(ctx) {
     const WHITE = 0xe9e9df;
     const band = (y) => (Math.floor(y / 26) % 2 === 0 ? WHITE : RED);
     const legPt = (lg, y) => [b.x + lg.ux * L.r(y), b.y + y, b.z + lg.uz * L.r(y)];
-    // legs: lattice box segments with alternating colour bands
+    // legs: solid tapered members (2.9 x 3.3 m) in 26 m red/white bands, plus a light lattice
+    // skin that adds the diagonal bracing texture when close
     for (const lg of L.legs) {
       for (let y = 0; y < 232; y += 26) {
-        const y1 = Math.min(232, y + 26);
+        const y1 = Math.min(232.3, y + 26);
         const a = legPt(lg, y);
         const c = legPt(lg, y1);
         p.color(band(y)).glow(0.15);
-        // chords (4 corner members) as thin beams + lattice faces
-        const dirx = c[0] - a[0];
-        const dirz = c[2] - a[2];
-        const len = Math.hypot(dirx, c[1] - a[1], dirz);
-        const hw = 1.45;
-        // side vector (horizontal, perpendicular to the leg's radial direction)
-        const sx = -lg.uz;
-        const sz = lg.ux;
-        for (const [ss, rr] of [
-          [1, 1],
-          [1, -1],
-          [-1, 1],
-          [-1, -1],
-        ]) {
-          const off = [sx * ss * hw + lg.ux * rr * hw, 0, sz * ss * hw + lg.uz * rr * hw];
-          p.beam([a[0] + off[0], a[1], a[2] + off[2]], [c[0] + off[0], c[1], c[2] + off[2]], 0.45, 0.45, null, true);
-        }
-        void len;
-        // lattice faces (X bracing) on the 4 sides
-        lat.color(band(y)).glow(0.15).lattice(6.5, 2 * hw, 0.22, 1);
-        for (const [fx, fz, px, pz] of [
-          [sx, sz, lg.ux, lg.uz],
-          [lg.ux, lg.uz, sx, sz],
-        ]) {
-          for (const sgn of [-1, 1]) {
-            const o = [fx * sgn * hw, fz * sgn * hw];
-            const q0 = [a[0] + o[0] - px * hw, a[1], a[2] + o[1] - pz * hw];
-            const q1 = [a[0] + o[0] + px * hw, a[1], a[2] + o[1] + pz * hw];
-            const q2 = [c[0] + o[0] + px * hw, c[1], c[2] + o[1] + pz * hw];
-            const q3 = [c[0] + o[0] - px * hw, c[1], c[2] + o[1] - pz * hw];
-            const nrm = [fx * sgn, 0, fz * sgn];
-            const i0 = lat.vert(...q0, ...nrm, y, 0);
-            const i1 = lat.vert(...q1, ...nrm, y, 2 * hw);
-            const i2 = lat.vert(...q2, ...nrm, y1, 2 * hw);
-            const i3 = lat.vert(...q3, ...nrm, y1, 0);
-            // wind consistently with the normal (double-sided lighting uses gl_FrontFacing)
-            const ex = [q1[0] - q0[0], q1[1] - q0[1], q1[2] - q0[2]];
-            const ey = [q3[0] - q0[0], q3[1] - q0[1], q3[2] - q0[2]];
-            const gx = ex[1] * ey[2] - ex[2] * ey[1];
-            const gz = ex[0] * ey[1] - ex[1] * ey[0];
-            if (gx * nrm[0] + gz * nrm[2] >= 0) lat.quadIdx(i0, i1, i2, i3);
-            else lat.quadIdx(i0, i3, i2, i1);
-          }
-        }
+        p.beam(a, c, 2.9, 3.3, [lg.ux, 0, lg.uz]);
       }
     }
     // crossarms / platforms between the legs
@@ -334,13 +292,13 @@ export function sutro(ctx) {
       for (let y = 232.25; y < H; y += 13) {
         const y1 = Math.min(H, y + 13);
         const k = (y - 232) / (H - 232);
-        const w = 1.9 - 1.2 * k;
+        const w = 2.2 - 1.3 * k;
         p.color(Math.floor((y - 232) / 13) % 2 === 0 ? WHITE : RED).glow(0.15);
-        p.box(t0[0] - w / 2, y, t0[2] - w / 2, t0[0] + w / 2, y1, t0[2] + w / 2);
+        p.box(t0[0] - w / 2, b.y + y, t0[2] - w / 2, t0[0] + w / 2, b.y + y1, t0[2] + w / 2);
       }
       // antenna arrays (small horizontal arms)
       p.color(0x9c9f9d);
-      for (let y = 250; y < H - 4; y += 9) p.box(t0[0] - 2.6, y, t0[2] - 0.15, t0[0] + 2.6, y + 0.3, t0[2] + 0.15);
+      for (let y = 250; y < H - 4; y += 9) p.box(t0[0] - 2.6, b.y + y, t0[2] - 0.15, t0[0] + 2.6, b.y + y + 0.3, t0[2] + 0.15);
     }
     // concrete footings
     p.color(0xb0aca2);

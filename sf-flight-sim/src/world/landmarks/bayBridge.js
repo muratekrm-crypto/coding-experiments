@@ -933,8 +933,22 @@ function buildSasSuspenders(geo, material) {
 }
 
 export function bayBridgeInfo(geo) {
-  const c = geo.frame.toWorld(0, 0, 0);
-  return { x: c.x, y: 0, z: c.z, height: 160 };
+  const f = geo.frame;
+  const c = f.toWorld(0, 0, 0);
+  const axis = ((Math.atan2(f.ux, -f.uz) * 180) / Math.PI + 360) % 360;
+  const gate = (s) => {
+    const p = f.toWorld(s, 0, 0);
+    const bottom = geo.lower(s) - 1.9;
+    return { x: p.x, y: Math.round(bottom / 2), z: p.z, headingDeg: (axis + 90) % 360, maxY: bottom, halfWidth: 320 };
+  };
+  return {
+    x: c.x,
+    y: 0,
+    z: c.z,
+    height: 160,
+    axisHeadingDeg: axis,
+    flyUnder: [gate((geo.S.W2 + geo.S.W3) / 2), gate((geo.S.W5 + geo.S.W6) / 2)],
+  };
 }
 
 export function bayBridgeEastInfo(geo) {

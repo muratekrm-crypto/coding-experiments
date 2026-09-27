@@ -423,7 +423,19 @@ if (scene === 'crash') {
     ctx.bus.emit('aircraft:crash', { reason: s.crashReason, state: s });
   });
 }
-if (scene === 'results') {
+if (scene === 'results' && params.get('kind') === 'rings') {
+  const def = ctx.ui.missions.find((m) => m.id === 'gg-under');
+  ctx.ui.showResults({
+    def,
+    success: true,
+    newBest: false,
+    prevBest: { total: 100, grade: 'S', stars: 3, timeS: 74.2 },
+    result: { total: 91, stars: 2, grade: 'A', timeS: 81.6, missed: 1, rings: 6, parS: 78.5 },
+  });
+} else if (scene === 'results' && params.get('kind') === 'fail') {
+  const def = ctx.ui.missions.find((m) => m.id === 'sfo-28l');
+  ctx.ui.showResults({ def, success: false, reason: { key: 'fail.wrongRunway', params: { rwy: '28R' } } });
+} else if (scene === 'results') {
   const def = ctx.ui.missions.find((m) => m.id === 'sfo-28l');
   ctx.ui.showResults({
     def,

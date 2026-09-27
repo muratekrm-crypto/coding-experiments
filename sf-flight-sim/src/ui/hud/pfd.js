@@ -40,7 +40,30 @@ function rr(g, x, y, w, h, r) {
   g.closePath();
 }
 
-const font = (px, weight = 600) => `${weight} ${px}px ${FONT}`;
+const fontCache = new Map();
+/** Cached CSS font strings (no per-frame string building). */
+const font = (px, weight = 600) => {
+  const key = px * 10000 + weight;
+  let f = fontCache.get(key);
+  if (!f) fontCache.set(key, (f = `${weight} ${px}px ${FONT}`));
+  return f;
+};
+const gradCache = new WeakMap();
+/** Sky / ground gradients depend only on the attitude box height: build them once per context. */
+function attitudeGradients(g, h) {
+  let c = gradCache.get(g);
+  if (!c || c.h !== h) {
+    const sky = g.createLinearGradient(0, -h * 0.9, 0, 0);
+    sky.addColorStop(0, C.skyTop);
+    sky.addColorStop(1, C.skyHor);
+    const gnd = g.createLinearGradient(0, 0, 0, h * 0.9);
+    gnd.addColorStop(0, C.gndHor);
+    gnd.addColorStop(1, C.gndBot);
+    c = { h, sky, gnd };
+    gradCache.set(g, c);
+  }
+  return c;
+}
 
 /** Text with a subtle dark halo for legibility over the sky/ground. */
 function haloText(g, text, x, y, color = C.white) {
@@ -95,15 +118,10 @@ function drawAttitude(g, d, x, y, w, h) {
   g.save();
   horizonFrame();
   const big = 700;
-  let grad = g.createLinearGradient(0, -h * 0.9, 0, 0);
-  grad.addColorStop(0, C.skyTop);
-  grad.addColorStop(1, C.skyHor);
-  g.fillStyle = grad;
+  const grads = attitudeGradients(g, h);
+  g.fillStyle = grads.sky;
   g.fillRect(-big, -big, big * 2, big);
-  grad = g.createLinearGradient(0, 0, 0, h * 0.9);
-  grad.addColorStop(0, C.gndHor);
-  grad.addColorStop(1, C.gndBot);
-  g.fillStyle = grad;
+  g.fillStyle = grads.gnd;
   g.fillRect(-big, 0, big * 2, big);
   g.strokeStyle = C.white;
   g.lineWidth = 1.6;

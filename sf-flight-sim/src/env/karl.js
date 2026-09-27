@@ -24,7 +24,7 @@ export const KARL_LEVELS = Object.freeze([
 export const KARL_GRID = Object.freeze({ minX: -60000, minZ: -66000, cell: 300, nx: 320, nz: 360 });
 
 export const KARL_PARAMS = Object.freeze({
-  lossWater: 0.009, // m of fog top lost per m travelled over the Bay (cold water keeps it)
+  lossWater: 0.0125, // m of fog top lost per m travelled over the Bay (cold water keeps it)
   lossLand: 0.034, // … over sun-warmed land
   lossDescent: 0.35, // extra loss per m the fog sinks down a lee slope (adiabatic warming)
   minThickness: 12, // thinner than this = no fog

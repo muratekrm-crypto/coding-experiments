@@ -284,7 +284,7 @@ export async function init(ctx) {
     C.uCloudSun.value.setRGB(...L.clouds.sun);
     C.uAmbTop.value.setRGB(...L.clouds.ambTop);
     C.uAmbBottom.value.setRGB(...L.clouds.ambBottom);
-    C.uCloudParams.value.set(0.92, 1, L.nightFactor, 0);
+    C.uCloudParams.value.set(0.92, 1, L.nightFactor, 1 / 380);
     clouds.setSun(L.keyIsSun ? L.sunDir : L.moonDir);
     const under = L.clouds.ambBottom;
     W.uCloudColor.value.setRGB(under[0] * 0.55, under[1] * 0.55, under[2] * 0.55);
@@ -352,7 +352,7 @@ export async function init(ctx) {
     const tex = t?.heightTexture;
     if (tex && tex !== heightTexSeen) {
       heightTexSeen = tex;
-      water.setHeightTexture(tex, t.bounds);
+      water.setHeightTexture(tex, t.bounds, t.heightTextures?.hi ?? null);
     }
   }
 
@@ -400,7 +400,9 @@ export async function init(ctx) {
     equatorialToWorldMatrix(sky0.lst, undefined, eqMat);
     const sm = stars.material.uniforms;
     sm.uEqToWorld.value.set(eqMat[0], eqMat[3], eqMat[6], eqMat[1], eqMat[4], eqMat[7], eqMat[2], eqMat[5], eqMat[8]);
-    sm.uStars.value.set(smoothstep(0.35, 0.95, light.nightFactor), renderer.getPixelRatio(), time, 0);
+    const starVis = smoothstep(0.35, 0.95, light.nightFactor);
+    sm.uStars.value.set(starVis, renderer.getPixelRatio(), time, 0);
+    stars.points.visible = starVis > 0.003;
 
     // sea, clouds, fog
     water.follow(camera);

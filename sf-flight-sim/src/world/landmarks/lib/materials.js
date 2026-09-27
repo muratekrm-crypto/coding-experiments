@@ -263,10 +263,10 @@ vec3 lmEmissive = vec3( 0.0 );
   float frame = max( band, mull );
   vec2 id = floor( cell );
   float h = lmHash12( id + floor( vLmWPos.xz * 0.01 ) * 17.0 );
-  vec3 glassCol = LM_GLASS_TINT * ( 0.8 + 0.4 * h );
+  vec3 glassCol = LM_GLASS_TINT * ( 0.85 + 0.3 * h );
   diffuseColor.rgb = mix( glassCol, diffuseColor.rgb, frame );
   lmRoughDelta = mix( -0.5, 0.0, frame );
-  lmMetalDelta = mix( 0.55, 0.0, frame );
+  lmMetalDelta = mix( 0.7, 0.0, frame );
   // night: lit office windows
   float lit = step( h, 0.42 ) * ( 0.6 + 0.8 * fract( h * 13.7 ) );
   lmEmissive += vec3( 1.0, 0.83, 0.62 ) * lit * ( 1.0 - frame ) * uLmNight * 1.6;
@@ -402,7 +402,7 @@ export function createMaterials() {
     });
   const glass = patchMaterial(
     new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.2, envMapIntensity: 1.2, name: 'lm-glass' }),
-    { kind: 'glass', defines: { LM_GLASS: '1', LM_GLASS_TINT: glsl3([0.045, 0.06, 0.075]), LM_GLOW_COLOR: glowWhite } },
+    { kind: 'glass', defines: { LM_GLASS: '1', LM_GLASS_TINT: glsl3([0.2, 0.25, 0.3]), LM_GLOW_COLOR: glowWhite } },
   );
   const road = patchMaterial(
     new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.0, name: 'lm-road' }),

@@ -1,7 +1,7 @@
 // Powerplants. One model instance drives all engines of the aircraft (identical, symmetric).
 //
 // Piston + fixed-pitch propeller: power lags the throttle, falls with density (Gagg-Ferrar);
-//   thrust T = η·P / sqrt(V² + V0²) — equals the static thrust at V = 0 and η·P/V at speed —
+//   thrust is a smooth minimum of the static thrust (scaled by power) and η·P/V —
 //   minus windmilling drag at low power. Also reports the propeller torque (roll) and the
 //   P-factor/slipstream yaw, and the propwash dynamic pressure used by the tail controls.
 // Jet (turbofan / turbojet with afterburner): spool state s (0 = idle … 1 = max dry) chases the
@@ -66,9 +66,15 @@ export function createEngine(P, count) {
         const dens = Math.max(0, (sig - 0.117) / 0.883);
         const Pw = P.powerW * this.pf * dens;
         this.power = Pw;
-        const v0 = (P.propEfficiency * P.powerW) / P.staticThrust;
+        // smooth minimum (p-norm, n = 3) of the static-thrust plateau and the η·P/V power curve
         const Va = V > 0 ? V : 0;
-        let T = (P.propEfficiency * Pw) / Math.sqrt(Va * Va + v0 * v0);
+        const Ts = P.staticThrust * (Pw / P.powerW);
+        let T = Ts;
+        if (Va > 0.1 && Pw > 0) {
+          const Tp = (P.propEfficiency * Pw) / Va;
+          const r = Ts / Tp;
+          T = Ts / Math.cbrt(1 + r * r * r);
+        }
         T -= P.windmillDrag * (1 - this.pf) * 0.5 * rho * Va * Va * diskArea;
         this.thrust = T * count;
         const f = (this.pf - P.idlePower) / (1 - P.idlePower);

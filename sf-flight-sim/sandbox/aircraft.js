@@ -17,7 +17,7 @@ const N = (k, d) => (params.has(k) ? Number(params.get(k)) : d);
 const ctx = createContext();
 window.__ctx = ctx;
 const { scene, renderer, camera } = ctx;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = P('shadows', '1') !== '0';
 
 // ------------------------------------------------------------------ environment (sandbox only)
 const hour = N('time', 13);
@@ -49,7 +49,7 @@ scene.fog = new THREE.Fog(skyHor, 800, 6000);
 
 const sun = new THREE.DirectionalLight(0xfff1dd, 3.0 * dayK + 0.08);
 sun.position.set(-60, 80, 50);
-sun.castShadow = true;
+sun.castShadow = renderer.shadowMap.enabled;
 sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 300 });
 sun.shadow.bias = -0.0004;

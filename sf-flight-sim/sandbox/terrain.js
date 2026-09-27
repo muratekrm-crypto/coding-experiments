@@ -33,6 +33,8 @@ const VIEWS = {
   diablo: [ll(37.7700, -122.3200, 2600), ll(37.8816, -121.9142, 900)], // horizon: Mt Diablo
   farallon: [ll(37.7800, -122.5300, 1800), ll(37.6989, -123.0034, 0)], // horizon: Pacific + Farallones
   twinpeaks: [ll(37.7400, -122.4250, 330), ll(37.7530, -122.4478, 260)],
+  tpshadow: [ll(37.7535, -122.4405, 120), ll(37.7520, -122.4478, 230)], // just east of Twin Peaks (low sun test)
+  sunset: [ll(37.7900, -122.4950, 1500), ll(37.7300, -122.4300, 0)], // golden hour over SF, looking SE
   runway: [[1930 + 60, 5, 862 + 32], [1930 - 883, 4, 862 - 469]], // on SFO 28R, eye height, looking down the runway
   final: [ll(37.5793, -122.2757, 400), ll(37.6100, -122.3500, 0)], // 4 nm final 28R
 };
@@ -76,6 +78,8 @@ const terrain = await terrainMod.init(ctx);
 const initMs = performance.now() - t0;
 const T = ctx.world.terrain;
 if (params.has('debug')) T.setDebug(Number(params.get('debug')));
+if (params.get('cast') === '0') T.mesh.castShadow = false;
+if (params.get('sunvis') === '0') T.setSunShadows(false);
 
 // wait for the imagery so captures are deterministic
 if (ctx.terrainConfig.imagery) {

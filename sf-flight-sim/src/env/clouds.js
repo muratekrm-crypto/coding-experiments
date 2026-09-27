@@ -28,6 +28,7 @@ export function createPuffTexture(size = 128) {
   const S = size * 2;
   const data = new Uint8Array(S * S * 4);
   const Hf = new Float32Array(size * size);
+  const Nf = new Float32Array(size * size);
   for (let variant = 0; variant < 4; variant++) {
     const r = rng(101 + variant * 31);
     const bumps = [{ x: 0, y: -0.08, r: 0.5 }];
@@ -57,7 +58,8 @@ export function createPuffTexture(size = 128) {
           amp *= 0.45;
           f *= 2;
         }
-        h += n * 0.05;
+        h += n * 0.08;
+        Nf[j * size + i] = n;
         // keep the sprite inside its quad
         h -= Math.max(0, Math.hypot(x, y) - 0.72) * 0.9;
         Hf[j * size + i] = h;
@@ -75,7 +77,8 @@ export function createPuffTexture(size = 128) {
         const inv = 1 / Math.hypot(gx, gy, 1);
         const nx = -gx * inv;
         const ny = -gy * inv;
-        const dens = Math.min(1, Math.max(0, (h + 0.05) / 0.42));
+        // crisp but finely eroded rim: the fine fBm bites into the edge (cauliflower texture)
+        const dens = Math.min(1, Math.max(0, (h + 0.03 + Nf[j * size + i] * 0.14) / 0.24));
         const a = dens * dens * (3 - 2 * dens);
         const o = ((oy + j) * S + ox + i) * 4;
         data[o] = Math.round((nx * 0.5 + 0.5) * 255);
@@ -96,18 +99,20 @@ export function createPuffTexture(size = 128) {
 
 const VERTEX = /* glsl */ `
 attribute vec3 aPos;
-attribute vec4 aShade; // x sun visibility, y ambient occlusion, z height fraction, w presence
+attribute vec4 aShade; // x unused, y unused, z height fraction, w presence
 attribute vec4 aExtra; // x cloud base y, y rotation, z atlas variant, w radius
-attribute vec2 aShape; // x horizontal stretch, y outer-ness (silver lining)
-attribute vec3 aNormal; // cloud-level normal of this puff (from the cloud's centre, flattened)
+attribute vec4 aShape; // x horizontal stretch, y vertical squash, z outer-ness, w cloud half-height
+attribute vec4 aCloud; // xyz lighting-proxy ellipsoid centre, w horizontal radius
 varying vec2 vUv;
-varying vec3 vNormal;
 varying vec4 vShade;
 varying vec3 vWorld;
 varying float vBase;
 varying vec2 vRot;
 varying float vFade;
 varying float vOuter;
+varying float vRadius;
+varying vec4 vCloud;
+varying float vCloudH;
 #include <common>
 #include <logdepthbuf_pars_vertex>
 void main() {
@@ -117,7 +122,7 @@ void main() {
 	float c = cos( aExtra.y );
 	float s = sin( aExtra.y );
 	vec2 corner = position.xy;
-	vec2 rc = vec2( c * corner.x - s * corner.y, s * corner.x + c * corner.y ) * vec2( aShape.x, 1.0 );
+	vec2 rc = vec2( c * corner.x - s * corner.y, s * corner.x + c * corner.y ) * aShape.xy;
 	vec4 mv = mvCenter + vec4( rc * size, 0.0, 0.0 );
 	// fade puffs we are about to fly through (the in-cloud fog takes over)
 	vFade = smoothstep( size * 0.55, size * 1.5, dist ) * aShade.w;
@@ -126,8 +131,10 @@ void main() {
 	vUv = ( corner * 0.5 + 0.5 ) * 0.5 + vec2( mod( v, 2.0 ), floor( v * 0.5 ) ) * 0.5;
 	vShade = aShade;
 	vBase = aExtra.x;
-	vOuter = aShape.y;
-	vNormal = aNormal;
+	vOuter = aShape.z;
+	vRadius = size;
+	vCloud = aCloud;
+	vCloudH = aShape.w;
 	vWorld = aPos + ( vec4( rc * size, 0.0, 0.0 ) * viewMatrix ).xyz;
 	gl_Position = projectionMatrix * mv;
 	if ( vFade < 0.003 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
@@ -141,7 +148,7 @@ uniform vec3 uCloudSunDir;
 uniform vec3 uCloudSun; // key light (sun or moon) colour × intensity at cloud height
 uniform vec3 uAmbTop;
 uniform vec3 uAmbBottom;
-uniform vec4 uCloudParams; // x albedo, y silver lining, z night factor
+uniform vec4 uCloudParams; // x albedo, y silver lining, z night factor, w 1/shadow length (1/m)
 varying vec2 vUv;
 varying vec4 vShade;
 varying vec3 vWorld;
@@ -149,7 +156,9 @@ varying float vBase;
 varying vec2 vRot;
 varying float vFade;
 varying float vOuter;
-varying vec3 vNormal;
+varying float vRadius;
+varying vec4 vCloud;
+varying float vCloudH;
 #include <common>
 #include <logdepthbuf_pars_fragment>
 #include <env_fog_pars>
@@ -158,31 +167,51 @@ void main() {
 	vec4 tex = texture2D( uPuff, vUv );
 	float alpha = tex.a * vFade;
 	// flat cumulus bases
-	alpha *= smoothstep( vBase - 10.0, vBase + 90.0, vWorld.y );
+	alpha *= smoothstep( vBase - 10.0, vBase + 80.0, vWorld.y );
 	if ( alpha < 0.004 ) discard;
+	vec3 V = normalize( cameraPosition - vWorld );
+	// sprite detail normal
 	vec2 nxy = tex.rg * 2.0 - 1.0;
 	nxy = vec2( vRot.x * nxy.x - vRot.y * nxy.y, vRot.y * nxy.x + vRot.x * nxy.y );
 	vec3 nV = vec3( nxy, sqrt( max( 0.0, 1.0 - dot( nxy, nxy ) ) ) );
 	vec3 nSprite = normalize( ( vec4( nV, 0.0 ) * viewMatrix ).xyz );
-	// the cloud's own shape carries the light; the sprite adds cauliflower detail
-	vec3 nW = normalize( vNormal * 1.6 + nSprite * 0.7 );
-	vec3 V = normalize( cameraPosition - vWorld );
-	float sunVis = vShade.x;
-	float ao = vShade.y;
-	float hf = vShade.z;
+	// lighting proxy: the whole cloud as a soft ellipsoid — one smooth terminator and one smooth
+	// self-shadow across all of its puffs (no per-puff "balls")
+	vec3 psurf = vWorld + V * ( tex.b * vRadius * 0.6 );
+	vec3 radii = vec3( vCloud.w, vCloudH, vCloud.w );
+	vec3 q = ( psurf - vCloud.xyz ) / radii;
+	vec3 nE = normalize( q / radii );
+	vec3 nW = normalize( nE * 1.5 + nSprite * 0.55 );
+	vec3 dq = uCloudSunDir / radii;
+	float qa = dot( dq, dq );
+	float qb = dot( q, dq );
+	float qc = dot( q, q ) - 1.0;
+	float disc = qb * qb - qa * qc;
+	float pathLen = 0.0;
+	if ( disc > 0.0 ) {
+		float sq = sqrt( disc );
+		float tEnter = ( -qb - sq ) / qa;
+		float tExit = ( -qb + sq ) / qa;
+		pathLen = max( tExit - max( tEnter, 0.0 ), 0.0 );
+	}
+	float sunVis = mix( 0.1, 1.0, exp( -pathLen * uCloudParams.w ) );
 	float ndl = dot( nW, uCloudSunDir );
-	float lambert = clamp( ndl * 0.6 + 0.4, 0.0, 1.0 );
+	float lambert = clamp( ndl * 0.55 + 0.45, 0.0, 1.0 );
 	float direct = lambert * lambert * sunVis;
-	// silver lining: forward scattering through the thin outer edges of the cloud (looking at the sun)
+	float depthIn = clamp( 1.0 - length( q ), 0.0, 1.0 );
+	float ao = mix( 1.0, 0.62, depthIn ) * mix( 0.72, 1.0, clamp( q.y * 0.6 + 0.55, 0.0, 1.0 ) );
+	// silver lining: forward scattering through the thin outer edges (looking toward the sun)
 	float cosT = dot( -V, uCloudSunDir );
 	float hg = 0.64 / pow( 1.36 - 1.2 * cosT, 1.5 );
 	float thin = 1.0 - tex.b;
 	float silver = uCloudParams.y * hg * thin * thin * vOuter * mix( 0.3, 1.0, sunVis ) * 0.45;
-	vec3 amb = mix( uAmbBottom, uAmbTop, clamp( nW.y * 0.4 + 0.3 + hf * 0.5, 0.0, 1.0 ) ) * ao;
+	// light diffused through the cloud body (multiple scattering keeps shadow sides grey, not
+	// black); it has lost most of the sun's tint — lavender-grey at sunset instead of brown
+	float sunLum = dot( uCloudSun, vec3( 0.2126, 0.7152, 0.0722 ) );
+	vec3 through = mix( uCloudSun, vec3( sunLum ) * normalize( uAmbTop + vec3( 0.02 ) ) * 1.6, 0.75 ) * 0.16 * mix( 0.5, 1.0, sunVis );
+	vec3 amb = mix( uAmbBottom, uAmbTop, clamp( nW.y * 0.45 + 0.5, 0.0, 1.0 ) ) * ao;
 	// radiance of a bright, thick cloud: albedo/π of the irradiance (sun + sky + bounce)
-	// + light that diffused through the cloud body (multiple scattering keeps shadow sides grey, not black)
-	float diffuseThrough = 0.2 * mix( 0.5, 1.0, sunVis );
-	vec3 col = ( uCloudSun * ( direct + diffuseThrough + silver ) + amb ) * ( uCloudParams.x * 0.3183 );
+	vec3 col = ( uCloudSun * ( direct + silver ) + through + amb ) * ( uCloudParams.x * 0.3183 );
 	col = envFogApply( col, vWorld - cameraPosition, 0.0 );
 	gl_FragColor = vec4( col, alpha );
 	#include <tonemapping_fragment>
@@ -232,14 +261,14 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
   const aPos = new THREE.InstancedBufferAttribute(new Float32Array(maxInstances * 3), 3);
   const aShade = new THREE.InstancedBufferAttribute(new Float32Array(maxInstances * 4), 4);
   const aExtra = new THREE.InstancedBufferAttribute(new Float32Array(maxInstances * 4), 4);
-  const aShape = new THREE.InstancedBufferAttribute(new Float32Array(maxInstances * 2), 2);
-  const aNormal = new THREE.InstancedBufferAttribute(new Float32Array(maxInstances * 3), 3);
-  for (const a of [aPos, aShade, aExtra, aShape, aNormal]) a.setUsage(THREE.DynamicDrawUsage);
+  const aShape = new THREE.InstancedBufferAttribute(new Float32Array(maxInstances * 4), 4);
+  const aCloud = new THREE.InstancedBufferAttribute(new Float32Array(maxInstances * 4), 4);
+  for (const a of [aPos, aShade, aExtra, aShape, aCloud]) a.setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('aPos', aPos);
   geo.setAttribute('aShade', aShade);
   geo.setAttribute('aExtra', aExtra);
   geo.setAttribute('aShape', aShape);
-  geo.setAttribute('aNormal', aNormal);
+  geo.setAttribute('aCloud', aCloud);
   geo.instanceCount = 0;
 
   const uniforms = {
@@ -249,7 +278,7 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
     uCloudSun: { value: new THREE.Color(3, 3, 3) },
     uAmbTop: { value: new THREE.Color(0.5, 0.6, 0.8) },
     uAmbBottom: { value: new THREE.Color(0.3, 0.3, 0.3) },
-    uCloudParams: { value: new THREE.Vector4(0.92, 1, 0, 0) },
+    uCloudParams: { value: new THREE.Vector4(0.92, 1, 0, 1 / 380) },
   };
   const material = new THREE.ShaderMaterial({
     name: 'env.clouds',
@@ -294,15 +323,15 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
     const r = rng(slot.seed);
     const { width, height, strato } = cloudShape(slot, cov);
     const R = width / 2;
-    const n = Math.max(7, Math.min(maxPuffs, Math.round((width / 170) * (1.4 + strato))));
+    const n = Math.max(8, Math.min(maxPuffs, Math.round((width / 120) * (1.4 + strato))));
     const puffs = [];
-    // 1) the base: a ring of wide, flattened puffs sitting on the condensation level
-    const nBase = Math.max(3, Math.round(n * 0.3));
+    // 1) the base: wide, thin puffs sitting on the condensation level (the flat, darker bottom)
+    const nBase = Math.max(3, Math.round(n * 0.22));
     for (let k = 0; k < nBase; k++) {
       const a = (k / nBase) * Math.PI * 2 + r() * 0.8;
-      const d = R * (0.25 + 0.5 * Math.sqrt(r()));
-      const radius = width * (0.16 + 0.08 * r()) + 60;
-      puffs.push({ x: Math.cos(a) * d, y: slot.base + radius * 0.42, z: Math.sin(a) * d * (1 - 0.2 * strato), radius, hf: 0.05 * r(), stretch: 1.45, outer: 0 });
+      const d = R * (0.1 + 0.42 * Math.sqrt(r()));
+      const radius = width * (0.1 + 0.05 * r()) + 50;
+      puffs.push({ x: Math.cos(a) * d, y: slot.base + radius * 0.35, z: Math.sin(a) * d * (1 - 0.2 * strato), radius, hf: 0.04 * r(), stretch: 1.5, squash: 0.55, outer: 0 });
     }
     // 2) the body: a dome of cauliflower puffs, tallest in the middle
     for (let k = nBase; k < n; k++) {
@@ -310,8 +339,9 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
       const d = Math.sqrt(r()) * R * 0.85;
       const prof = Math.pow(Math.max(0, 1 - (d / R) ** 2), 0.7);
       const hf = Math.min(1, (0.15 + 0.85 * Math.pow(r(), 0.8)) * prof);
-      const radius = width * (0.1 + 0.1 * r()) * (1 - 0.35 * hf) + 55;
-      puffs.push({ x: Math.cos(a) * d, y: slot.base + radius * 0.6 + hf * height, z: Math.sin(a) * d * (1 - 0.2 * strato), radius, hf, stretch: 1, outer: 0 });
+      const big = r() < 0.35;
+      const radius = width * (big ? 0.13 + 0.07 * r() : 0.07 + 0.06 * r()) * (1 - 0.1 * hf) + 50;
+      puffs.push({ x: Math.cos(a) * d, y: slot.base + radius * 0.6 + hf * height, z: Math.sin(a) * d * (1 - 0.2 * strato), radius, hf, stretch: 1, squash: 1, outer: 0 });
     }
     // outer-ness (for the silver lining): distance from the cloud's centre of mass, normalised
     let cx = 0;
@@ -327,18 +357,16 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
     cz /= puffs.length;
     let maxD = 1;
     for (const p of puffs) maxD = Math.max(maxD, Math.hypot(p.x - cx, (p.y - cy) * 1.4, p.z - cz) + p.radius);
+    for (const p of puffs) p.outer = Math.min(1, (Math.hypot(p.x - cx, (p.y - cy) * 1.4, p.z - cz) + p.radius) / maxD) ** 2;
+    // lighting proxy ellipsoid: centre low in the cloud so the flat base sits well inside it
+    let rMax = 1;
+    let yTop = slot.base;
     for (const p of puffs) {
-      p.outer = Math.min(1, (Math.hypot(p.x - cx, (p.y - cy) * 1.4, p.z - cz) + p.radius) / maxD) ** 2;
-      // cloud-level normal: away from a point low in the cloud, vertical emphasised (dome shape)
-      let nx = p.x - cx;
-      let ny = (p.y - (cy - height * 0.15)) * 1.8;
-      let nz = p.z - cz;
-      if (p.stretch > 1) ny = -Math.abs(ny) - width * 0.25; // the base faces down
-      const l = Math.hypot(nx, ny, nz) || 1;
-      p.nx = nx / l;
-      p.ny = ny / l;
-      p.nz = nz / l;
+      rMax = Math.max(rMax, Math.hypot(p.x - cx, p.z - cz) + p.radius * 0.7 * p.stretch);
+      yTop = Math.max(yTop, p.y + p.radius * 0.7 * p.squash);
     }
+    const halfH = (yTop - slot.base) * 0.62;
+    puffs.proxy = { x: cx, y: yTop - halfH * 1.05, z: cz, r: rMax * 0.95, h: halfH };
     return puffs;
   }
 
@@ -387,8 +415,8 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
     for (const p of puffs) {
       const toward = ((p.x - cx) * sx + (p.y - cy) * sy + (p.z - cz) * sz) / ext; // −0.5 … 0.5
       const byPos = Math.min(1, Math.max(0, 0.55 + toward * 1.2));
-      const byOverlap = Math.exp(-p.od * 0.0016);
-      p.vis = 0.05 + 0.95 * (0.5 * byOverlap + 0.5 * byPos) * (0.4 + 0.6 * byOverlap);
+      const byOverlap = Math.exp(-p.od * 0.001);
+      p.vis = 0.1 + 0.9 * (0.35 * byOverlap + 0.65 * byPos);
     }
   }
 
@@ -488,7 +516,7 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
     const Sh = aShade.array;
     const E = aExtra.array;
     const Sp = aShape.array;
-    const N = aNormal.array;
+    const Cl = aCloud.array;
     for (let k = 0; k < n; k++) {
       const i = idx[k];
       const sl = slots[iSlot[i]];
@@ -505,19 +533,24 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
       E[k * 4 + 1] = p.stretch > 1 ? 0 : (((sl.seed >>> 3) + iPuff[i] * 7) % 100) / 100 - 0.5;
       E[k * 4 + 2] = (sl.seed + iPuff[i]) % 4;
       E[k * 4 + 3] = p.radius;
-      Sp[k * 2] = p.stretch;
-      Sp[k * 2 + 1] = p.outer;
-      N[k * 3] = p.nx;
-      N[k * 3 + 1] = p.ny;
-      N[k * 3 + 2] = p.nz;
+      Sp[k * 4] = p.stretch;
+      Sp[k * 4 + 1] = p.squash;
+      Sp[k * 4 + 2] = p.outer;
+      const px = sl.puffs.proxy;
+      Sp[k * 4 + 3] = px.h;
+      // proxy centre in world space: same periodic image offset as the puff
+      Cl[k * 4] = iPx[i] - p.x + px.x;
+      Cl[k * 4 + 1] = px.y;
+      Cl[k * 4 + 2] = iPz[i] - p.z + px.z;
+      Cl[k * 4 + 3] = px.r;
     }
     geo.instanceCount = n;
     for (const [a, w] of [
       [aPos, 3],
       [aShade, 4],
       [aExtra, 4],
-      [aShape, 2],
-      [aNormal, 3],
+      [aShape, 4],
+      [aCloud, 4],
     ]) {
       a.clearUpdateRanges();
       a.addUpdateRange(0, Math.max(n * w, 1));
@@ -538,6 +571,10 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
     },
     get instanceCount() {
       return geo.instanceCount;
+    },
+    /** Debug: the cloud slots (with their puffs) of the current coverage. */
+    get slots() {
+      return slots;
     },
     setQuality(q) {
       budget = BUDGET[q] ?? 1800;
@@ -595,7 +632,7 @@ export function createClouds(fogUniforms, noise, { quality = 'high' } = {}) {
         if (dx0 * dx0 + dz0 * dz0 > 4000 * 4000) continue;
         for (const p of s.puffs) {
           const dx = (dx0 - p.x) / p.stretch;
-          const dy = y - p.y;
+          const dy = (y - p.y) / p.squash;
           const dz = (dz0 - p.z) / p.stretch;
           const d2 = (dx * dx + dy * dy + dz * dz) / (p.radius * p.radius * 0.72);
           if (d2 < 1 && y > s.base - 10) sigma += 0.035 * (1 - d2) * s.presence;

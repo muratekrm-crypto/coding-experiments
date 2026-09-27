@@ -11,6 +11,10 @@ import { aircraftInfo, aircraftIds, spawnName, spawnDescription, spawnKind } fro
 import { toSpeed, unitLabels, fmtTime, fmtClock } from './units.js';
 import { KT } from '../core/geo.js';
 
+/** Data attribution (kept in the original English wording; label localized). */
+export const CREDITS =
+  '© OpenStreetMap contributors, Overture Maps Foundation · ESA WorldCover (CC-BY 4.0) · Contains modified Copernicus Sentinel data 2025 · Elevation: AWS Terrain Tiles (USGS/NOAA)';
+
 /**
  * @param {object} ctx
  * @param {{ root:HTMLElement, catalog:()=>object, spawns:()=>object[], missions:()=>object,
@@ -113,12 +117,13 @@ export function createStartMenu(ctx, deps) {
     const summary = h('div', { class: 'sf-summary' });
     fillSummary(summary);
     const cont = deps.canContinue()
-      ? h('button', { type: 'button', class: 'sf-btn wide', dataset: { focusId: 'continue' }, on: { click: () => deps.onContinue() } }, h('span', null, t('menu.continue')), kbd('Esc'))
+      ? h('button', { type: 'button', class: 'sf-btn wide', dataset: { focusId: 'continue', enter: 'self' }, on: { click: () => deps.onContinue() } }, h('span', null, t('menu.continue')), kbd('Esc'))
       : null;
     const flyWrap = h('div', { class: 'sf-flywrap' }, summary, cont, flyBtn);
     paintFly();
     const side = h('aside', { class: 'sf-side' }, condCard, hint, flyWrap);
-    el.append(h('div', { class: 'sf-menu-inner' }, head, main, side));
+    const credits = h('footer', { class: 'sf-credits' }, h('span', null, `${t('menu.credits')}:`), ` ${CREDITS}`);
+    el.append(h('div', { class: 'sf-menu-inner' }, head, main, side, credits));
     if (focusId) el.querySelector(`[data-focus-id="${focusId}"]`)?.focus({ preventScroll: true });
   }
 
@@ -326,6 +331,7 @@ export function createStartMenu(ctx, deps) {
     },
     hide() {
       open = false;
+      if (el.contains(document.activeElement)) document.activeElement.blur();
       el.classList.add('sf-hidden');
     },
     render() {

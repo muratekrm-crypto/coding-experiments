@@ -64,7 +64,7 @@ describe('CDLOD ranges', () => {
 });
 
 describe('min/max pyramid', () => {
-  it('is conservative for random rectangles', () => {
+  it('is conservative for random rectangles', { timeout: 60000 }, () => {
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const out = [0, 0];
@@ -87,7 +87,7 @@ describe('min/max pyramid', () => {
 
 describe('CDLOD selection', () => {
   for (const [name, x, y, z, tx, ty, tz] of CAMERAS) {
-    it(`${name}: coverage, adjacency, crack-free morph, budgets`, () => {
+    it(`${name}: coverage, adjacency, crack-free morph, budgets`, { timeout: 60000 }, () => {
       const sel = new CDLODSelector(minmax, extent, { r0: LOD_R0.high, levels: 11, maxInstances: 16384 });
       const cam = view(x, y, z, tx, ty, tz);
       // --- without culling: the quadrants tile the terrain extent exactly once

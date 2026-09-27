@@ -8,8 +8,9 @@ import { decodeTerrain, bakeFlattenZones, blendGridEdges } from './data.js';
 import { buildTerrain } from './build.js';
 import { createHeightfield } from './heightfield.js';
 import { createMinMaxQuery, CDLODSelector, QUAD_QUADS, validateRanges, pyramidRelief } from './lod.js';
-import { createTerrainMaterial, setMorphUniforms } from './material.js';
+import { createTerrainMaterial, createTerrainDepthMaterial, setMorphUniforms } from './material.js';
 import { generateCanopyTexture, generateGroundTexture } from './detail.js';
+import { createSunShadow } from './sunshadow.js';
 import { decodeLandcover, landcoverFromPixels } from './landcover.js';
 
 /**
@@ -261,7 +262,10 @@ export async function init(ctx) {
   mesh.name = 'terrain';
   mesh.frustumCulled = false;
   mesh.receiveShadow = true;
-  mesh.castShadow = false;
+  // Casting is cheap: the shadow pass gets its own selection culled to the (600 m) shadow frustum,
+  // with LOD levels still decided by the main camera so caster and rendered surface are identical.
+  mesh.castShadow = true;
+  mesh.customDepthMaterial = createTerrainDepthMaterial(uniforms);
   mesh.matrixAutoUpdate = false;
   mesh.renderOrder = -10; // opaque, drawn early (big occluder)
 
@@ -269,22 +273,31 @@ export async function init(ctx) {
   const frustum = new THREE.Frustum();
   const projScreen = new THREE.Matrix4();
   const camPos = new THREE.Vector3();
-  const stats = { instances: 0, triangles: 0, drawCalls: 1, selectMs: 0, perLevel: [] };
+  const stats = { instances: 0, triangles: 0, drawCalls: 1, selectMs: 0, shadowInstances: 0 };
   let frozen = false;
-  mesh.onBeforeRender = (_r, _scene, camera) => {
-    if (frozen) return;
-    const ts = performance.now();
-    camera.getWorldPosition(camPos);
-    projScreen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    frustum.setFromProjectionMatrix(projScreen, camera.coordinateSystem, camera.reversedDepth);
+  /** Selects nodes around `lodCamera` inside `cullCamera`'s frustum and uploads them. */
+  const selectFor = (lodCamera, cullCamera) => {
+    lodCamera.getWorldPosition(camPos);
+    projScreen.multiplyMatrices(cullCamera.projectionMatrix, cullCamera.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(projScreen, cullCamera.coordinateSystem, cullCamera.reversedDepth);
     const n = selector.select(camPos, frustum.planes);
     nodeData.set(selector.instances.subarray(0, n * 4));
     nodesTex.needsUpdate = true;
     geometry.instanceCount = n;
     uniforms.uLodCam.value.copy(camPos);
+    return n;
+  };
+  mesh.onBeforeRender = (_r, _scene, camera) => {
+    if (frozen) return;
+    const ts = performance.now();
+    const n = selectFor(camera, camera);
     stats.instances = n;
     stats.triangles = n * QUAD_QUADS * QUAD_QUADS * 2;
     stats.selectMs = performance.now() - ts;
+  };
+  mesh.onBeforeShadow = (_r, _obj, camera, shadowCamera) => {
+    if (frozen) return;
+    stats.shadowInstances = selectFor(camera, shadowCamera);
   };
   ctx.scene.add(mesh);
 
@@ -342,9 +355,37 @@ export async function init(ctx) {
     });
   }
 
+  // terrain-scale sun shadows (off on 'low')
+  const SUN_QUALITY = { low: null, medium: { nearSize: 1024, farSize: 512, steps: 40 }, high: { nearSize: 2048, farSize: 1024, steps: 56 } };
+  let sunShadow = null;
+  let sunShadowsEnabled = true;
+  terrain.setSunShadows = (v) => {
+    sunShadowsEnabled = !!v;
+  };
+  const setupSunShadow = () => {
+    sunShadow?.dispose();
+    sunShadow = null;
+    uniforms.uSunOn.value = 0;
+    const cfg = SUN_QUALITY[quality()];
+    if (!cfg) return;
+    const nearR = { ...WORLD_BOUNDS };
+    const farR = { minX: extent.minX, minZ: extent.minZ, maxX: extent.maxX, maxZ: extent.maxZ };
+    sunShadow = createSunShadow(renderer, { hi: textures.hiH, base: textures.baseH, far: textures.farH }, { near: nearR, far: farR }, cfg);
+    uniforms.tSunNear.value = sunShadow.textures.near;
+    uniforms.tSunFar.value = sunShadow.textures.far;
+    uniforms.uSunNearR.value.set(nearR.minX, nearR.minZ, nearR.maxX, nearR.maxZ);
+    uniforms.uSunFarR.value.set(farR.minX, farR.minZ, farR.maxX, farR.maxZ);
+  };
+  setupSunShadow();
+  terrain.sunVisibility = () =>
+    sunShadow?.ready
+      ? { near: { texture: sunShadow.textures.near, bounds: sunShadow.rects.near }, far: { texture: sunShadow.textures.far, bounds: sunShadow.rects.far } }
+      : null;
+
   const applyQuality = () => {
     selector.setRanges(LOD_R0[quality()] ?? LOD_R0.high, LEVELS);
     setMorphUniforms(uniforms, selector.ranges);
+    setupSunShadow();
   };
   ctx.bus.on('settings:changed', ({ key }) => {
     if (key === 'quality') applyQuality();
@@ -359,6 +400,13 @@ export async function init(ctx) {
     terrain,
     update(dt) {
       uniforms.uNight.value = ctx.env?.nightFactor ?? 0;
+      const key = ctx.env?.sun;
+      if (key?.isDirectionalLight) uniforms.uKeyDir.value.subVectors(key.position, key.target.position).normalize();
+      else if (ctx.env?.sunDirection) uniforms.uKeyDir.value.copy(ctx.env.sunDirection).normalize();
+      if (sunShadow) {
+        sunShadow.update(uniforms.uKeyDir.value, ctx.manual);
+        uniforms.uSunOn.value = sunShadow.ready && sunShadowsEnabled ? 1 : 0;
+      }
       // fade imagery in once loaded (avoids a pop)
       const k = Math.min(1, (dt > 0 ? dt : 1 / 60) * 2.5);
       uniforms.uImgOn.value.x += (imagery.target[0] - uniforms.uImgOn.value.x) * (imagery.target[0] === 1 && uniforms.uImgOn.value.x > 0.98 ? 1 : k);

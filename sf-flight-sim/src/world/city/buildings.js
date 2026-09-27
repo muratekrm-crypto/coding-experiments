@@ -42,6 +42,75 @@ function dist3(p, b) {
 }
 
 /**
+ * Spawns the building workers. They can parse buildings.bin themselves (load()), which keeps the
+ * ~0.3–0.6 s parse off the main thread; the main thread receives transferred copies.
+ */
+export function createBuildingWorkers() {
+  const workers = [];
+  let failed = false;
+  const listeners = new Set();
+  const want = Math.max(1, Math.min(2, (navigator.hardwareConcurrency || 2) - 1));
+  try {
+    if (typeof Worker === 'undefined') throw new Error('no Worker');
+    for (let k = 0; k < want; k++) {
+      const w = new Worker(new URL('./buildingWorker.js', import.meta.url), { type: 'module' });
+      w.busy = 0;
+      w.onmessage = (e) => {
+        for (const fn of listeners) fn(w, e.data);
+      };
+      w.onerror = (e) => {
+        console.warn('[city] building worker failed', e.message ?? e);
+        failed = true;
+        for (const fn of listeners) fn(w, { type: 'workerError' });
+      };
+      workers.push(w);
+    }
+  } catch (err) {
+    console.warn('[city] Web Workers unavailable — buildings are parsed and built on the main thread', err);
+    failed = true;
+  }
+  return {
+    workers,
+    get failed() {
+      return failed || !workers.length;
+    },
+    listen(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    /** Parses buildings.bin in every worker; resolves with the main-thread arrays, or null. */
+    load(bytes) {
+      if (failed || !workers.length) return Promise.resolve(null);
+      return new Promise((resolve) => {
+        const off = this.listen((w, msg) => {
+          if (w !== workers[0]) return;
+          if (msg.type === 'loaded') {
+            off();
+            resolve(msg.B);
+          } else if (msg.type === 'loadError' || msg.type === 'workerError') {
+            off();
+            console.warn('[city] worker could not parse buildings.bin', msg.message ?? '');
+            resolve(null);
+          }
+        });
+        const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+        workers.forEach((w, k) => {
+          const copy = u8.slice();
+          w.postMessage({ type: 'load', bytes: copy.buffer, reply: k === 0 }, [copy.buffer]);
+        });
+      });
+    },
+    /** Hands already-parsed arrays to the workers (main-thread parse fallback). */
+    init(data) {
+      for (const w of workers) w.postMessage({ type: 'init', data });
+    },
+    terminate() {
+      for (const w of workers) w.terminate();
+    },
+  };
+}
+
+/**
  * @param {object} ctx engine context
  * @param {object} B loaded buildings (src/data/buildings.js shape)
  * @param {object} opts
@@ -49,8 +118,11 @@ function dist3(p, b) {
  * @param {Uint8Array} opts.kinds per-building KIND.* codes (styles.js)
  * @param {(i:number)=>string|undefined} opts.nameOf
  * @param {() => Array<{x:number,y:number,z:number}>} [opts.focus] extra points to build around
+ * @param {ReturnType<typeof createBuildingWorkers>} [opts.pool] workers (already holding the data
+ *   when they parsed it; otherwise they are initialised here)
+ * @param {boolean} [opts.workersHaveData] true when the pool parsed the file itself
  */
-export function createBuildings(ctx, B, { exclusions = [], kinds, nameOf, focus = () => [] }) {
+export function createBuildings(ctx, B, { exclusions = [], kinds, nameOf, focus = () => [], pool = null, workersHaveData = false }) {
   const t0 = performance.now();
   const n = B.count;
   const terrain = ctx.world.terrain;
@@ -92,23 +164,22 @@ export function createBuildings(ctx, B, { exclusions = [], kinds, nameOf, focus 
   const excluded = new Uint8Array(n);
   const nExcluded = markExcluded({ ...B, cx, cz }, exclusions, excluded, bbox);
 
-  // first-guess heights from the centroid (refined per footprint when its tile is prepared)
+  // footprint heights (m MSL): computed lazily — refine() samples the terrain under the footprint
+  // when its tile is prepared or when an obstacle query first reaches it
   const base = new Float32Array(n);
   const top = new Float32Array(n);
   const ground = new Float32Array(n); // street level (m MSL) the facade's storeys count from
   const refined = new Uint8Array(n);
   const tallFlag = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
-    const g = Math.max(H(cx[i], cz[i]), 0);
     const h = B.height[i] > 0 ? B.height[i] : 6;
-    const mh = B.minHeight ? B.minHeight[i] : 0;
-    base[i] = mh > 0.5 ? g + mh : g - 1;
-    top[i] = g + h;
-    ground[i] = g;
     const bbArea = (bbox[4 * i + 1] - bbox[4 * i]) * (bbox[4 * i + 3] - bbox[4 * i + 2]);
     tallFlag[i] = isTall(h, bbArea > 2500 ? ringArea(B.xs, B.zs, B.start[i], B.length[i]) : bbArea) ? 1 : 0;
   }
-  const obstacles = createObstacleGrid(B, { base, top, skip: excluded, nameOf });
+  const ensure = (i) => {
+    if (!refined[i]) refine(i);
+  };
+  const obstacles = createObstacleGrid(B, { base, top, skip: excluded, nameOf, bbox, ensure });
 
   // ---- tiles & jobs ---------------------------------------------------------------------
   const grid = createTileGrid({ minX, maxX, minZ, maxZ });
@@ -154,30 +225,21 @@ export function createBuildings(ctx, B, { exclusions = [], kinds, nameOf, focus 
 
   // ---- workers ------------------------------------------------------------------------
   const workerData = { xs: B.xs, zs: B.zs, start: B.start, length: B.length, height: B.height, kind: kinds, roof: B.roof ?? null, seed: B.id ?? null };
-  const workers = [];
+  pool ??= createBuildingWorkers();
+  const workers = pool.failed ? [] : pool.workers;
   const pending = new Map(); // job id -> { job, version, worker }
   const results = [];
   let nextId = 1;
-  let fallback = false;
-  const wantWorkers = Math.max(1, Math.min(2, (navigator.hardwareConcurrency || 2) - 1));
-  try {
-    if (typeof Worker === 'undefined') throw new Error('no Worker');
-    for (let k = 0; k < wantWorkers; k++) {
-      const w = new Worker(new URL('./buildingWorker.js', import.meta.url), { type: 'module' });
-      w.busy = 0;
-      w.onmessage = (e) => onWorkerMessage(w, e.data);
-      w.onerror = (e) => {
-        console.warn('[city] building worker failed — building on the main thread', e.message ?? e);
-        fallback = true;
-        for (const [id, p] of [...pending]) if (p.worker === w) requeue(id);
-      };
-      w.postMessage({ type: 'init', data: workerData });
-      workers.push(w);
+  let fallback = pool.failed;
+  if (!fallback && !workersHaveData) pool.init(workerData);
+  pool.listen((w, msg) => {
+    if (msg.type === 'workerError') {
+      fallback = true;
+      for (const [id, p] of [...pending]) if (p.worker === w) requeue(id);
+      return;
     }
-  } catch (err) {
-    console.warn('[city] Web Worker unavailable, building on the main thread', err);
-    fallback = true;
-  }
+    if (msg.type === 'built' || msg.type === 'error') onWorkerMessage(w, msg);
+  });
 
   function requeue(id) {
     const p = pending.get(id);
@@ -410,8 +472,9 @@ export function createBuildings(ctx, B, { exclusions = [], kinds, nameOf, focus 
     if (!marked) return 0;
     for (let i = 0; i < n; i++) {
       if (!excluded[i] || before[i]) continue;
-      base[i] = Infinity; // drop from the obstacle grid
+      base[i] = Infinity; // drop from the obstacle grid (and never refine it back)
       top[i] = -Infinity;
+      refined[i] = 1;
       const sup = supers[grid.superOf(cx[i], cz[i])];
       const job = tallFlag[i] ? sup.tallJob : sup.smallJob;
       if (job && job.state !== IDLE) {
@@ -552,7 +615,7 @@ export function createBuildings(ctx, B, { exclusions = [], kinds, nameOf, focus 
   }
 
   function dispose() {
-    for (const w of workers) w.terminate();
+    pool.terminate();
     for (const job of jobs) disposeJobMeshes(job);
     material.dispose();
   }

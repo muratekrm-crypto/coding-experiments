@@ -64,7 +64,7 @@ uniform float uNight;
 uniform vec4 uFade; // minor fade start/end, major fade start/end (m)
 const vec3 ROAD_COL[9] = vec3[9](
   vec3(0.2, 0.2, 0.19), vec3(0.17, 0.17, 0.165), vec3(0.075, 0.075, 0.073), vec3(0.08, 0.08, 0.078),
-  vec3(0.095, 0.095, 0.092), vec3(0.1, 0.1, 0.097), vec3(0.12, 0.12, 0.115), vec3(0.1, 0.1, 0.097), vec3(0.2));
+  vec3(0.085, 0.085, 0.083), vec3(0.085, 0.085, 0.083), vec3(0.11, 0.11, 0.105), vec3(0.09, 0.09, 0.088), vec3(0.2));
 const float ROAD_GLOW[9] = float[9](0.55, 0.5, 0.45, 0.42, 0.36, 0.3, 0.0, 0.26, 0.0);
 const float ROAD_SPACING[9] = float[9](${LAMP_SPACING.map((v) => (v || 40).toFixed(1)).join(', ')});
 float roadStep( float e, float x, float w ) { return clamp( ( x - e ) / max( w, 1e-4 ) + 0.5, 0.0, 1.0 ); }

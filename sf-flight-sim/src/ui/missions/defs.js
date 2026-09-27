@@ -5,6 +5,14 @@ import { latLonToLocal, localToLatLon, headingFromDir, KT } from '../../core/geo
 import { runwayGeometry } from '../hud/ils.js';
 import { FALLBACK_RUNWAYS } from './fallback-runways.js';
 
+// Surveyed bridge geometry from the landmarks system (data-only module). Loaded lazily and used
+// only when its exports look right, so a change there can never break the UI.
+let REF = null;
+export const refReady = import('../../world/landmarks/refData.js')
+  .then((m) => (REF = m))
+  .catch(() => null);
+const refLL = (p) => (Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) ? latLonToLocal(p[0], p[1]) : null);
+
 // ---- helpers -------------------------------------------------------------------------------------
 
 /** Ring record with a unit normal. */
@@ -82,17 +90,55 @@ function bridgeGeometry(ctx, key, fallback) {
             best = p;
           }
         }
-        return Number.isFinite(best.y) ? best.y : fallback.deck;
+        return Number.isFinite(best.y) ? best.y : fallback.clearance + 8;
       },
+      // road height minus truss depth ≈ clearance under the deck at mid-span
+      clearance: (() => {
+        const mid = lane[Math.floor(lane.length / 2)];
+        return Number.isFinite(mid?.y) ? mid.y - 8.3 : fallback.clearance;
+      })(),
     };
   }
-  return { a: fallback.a, b: fallback.b, deckAt: () => fallback.deck };
+  return { a: fallback.a, b: fallback.b, deckAt: () => fallback.clearance + 8, clearance: fallback.clearance };
 }
 
-// Golden Gate: tower bases (south/north) — road ≈ 75 m, clearance ≈ 67 m at mid-span.
-const GG_FALLBACK = { a: latLonToLocal(37.8107, -122.4777), b: latLonToLocal(37.8276, -122.479), deck: 75 };
-// Bay Bridge west span: SF anchorage (Rincon Hill) -> Yerba Buena Island; road ≈ 60 m over the main spans.
-const BB_FALLBACK = { a: latLonToLocal(37.7879, -122.3889), b: latLonToLocal(37.804, -122.37), deck: 60 };
+// Golden Gate fallback: deck centreline ends (integrator survey) — clearance 67 m at mid-span.
+const GG_FALLBACK = { a: { x: -8610, z: -20732 }, b: { x: -8986, z: -23421 }, clearance: 67 };
+// Bay Bridge west crossing fallback: SF anchorage (Rincon Hill) -> Yerba Buena Island; 67 m clearance.
+const BB_FALLBACK = { a: latLonToLocal(37.786357, -122.390535), b: latLonToLocal(37.808202, -122.367135), clearance: 67 };
+
+/** Golden Gate: {mid, axis unit vector, clearance} from the towers (ref data) or the fallbacks. */
+function goldenGate(ctx) {
+  const gg = REF?.GOLDEN_GATE;
+  const s = refLL(gg?.towerSouth);
+  const n = refLL(gg?.towerNorth);
+  if (s && n) return spanFrom(s, n, gg.clearance ?? 67);
+  const br = bridgeGeometry(ctx, 'goldenGate', GG_FALLBACK);
+  return spanFrom(br.a, br.b, br.clearance);
+}
+
+/** Bay Bridge west crossing: the two main spans (W2–W3, W5–W6) or fractions of the fallback axis. */
+function bayBridgeSpans(ctx) {
+  const bb = REF?.BAY_BRIDGE;
+  const w = bb?.towers ?? {};
+  const [W2, W3, W5, W6] = [w.W2, w.W3, w.W5, w.W6].map(refLL);
+  const clearance = bb?.clearance ?? 67;
+  if (W2 && W3 && W5 && W6) return [spanFrom(W2, W3, clearance), spanFrom(W5, W6, clearance)];
+  const br = bridgeGeometry(ctx, 'bayBridgeWest', BB_FALLBACK);
+  const at = (f) => ({ x: br.a.x + (br.b.x - br.a.x) * f, z: br.a.z + (br.b.z - br.a.z) * f });
+  return [spanFrom(at(0.16), at(0.42), br.clearance), spanFrom(at(0.62), at(0.88), br.clearance)];
+}
+
+function spanFrom(a, b, clearance) {
+  const L = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+  return { mid: { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, ux: (b.x - a.x) / L, uz: (b.z - a.z) / L, clearance };
+}
+
+/** Pass under a span: ring centre ~35 m (never above clearance − 30 m), radius leaves ≥ 8 m to the deck. */
+function underPass(clearance) {
+  const y = Math.min(35, Math.max(16, clearance - 30));
+  return { y, r: Math.max(12, Math.min(22, clearance - y - 8)) };
+}
 const ALCATRAZ = latLonToLocal(37.8267, -122.423);
 
 /**
@@ -161,26 +207,22 @@ export const MISSIONS = [
     kind: 'rings',
     spawnIds: ['golden-gate'],
     build({ ctx, info, world }) {
-      const br = bridgeGeometry(ctx, 'goldenGate', GG_FALLBACK);
-      const ax = br.b.x - br.a.x;
-      const az = br.b.z - br.a.z;
-      const L = Math.hypot(ax, az) || 1;
+      const gg = goldenGate(ctx);
       // path perpendicular to the bridge, eastbound (Pacific -> Bay)
-      let px = -az / L;
-      let pz = ax / L;
+      let px = -gg.uz;
+      let pz = gg.ux;
       if (px < 0) {
         px = -px;
         pz = -pz;
       }
-      const mid = { x: (br.a.x + br.b.x) / 2, z: (br.a.z + br.b.z) / 2 };
-      const clearance = br.deckAt(0.5) - 8; // underside of the deck
-      const underY = Math.min(35, Math.max(18, clearance - 32));
+      const mid = gg.mid;
+      const u = underPass(gg.clearance);
       const at = (d, y, r, extra = {}) => ({ ...ring(mid.x + px * d, y, mid.z + pz * d, px, pz, r), ...extra });
       const rings = [
         at(-3300, 170, 46),
         at(-2100, 110, 40),
         at(-1050, 58, 32),
-        at(0, underY, Math.min(22, clearance - underY - 8), { under: true }),
+        at(0, u.y, u.r, { under: true }),
         at(950, 60, 32),
         at(2300, 140, 42),
       ];
@@ -233,12 +275,9 @@ export const MISSIONS = [
     kind: 'rings',
     spawnIds: ['bay-tour', 'downtown'],
     build({ ctx, info, world }) {
-      const br = bridgeGeometry(ctx, 'bayBridgeWest', BB_FALLBACK);
-      const ax = br.b.x - br.a.x;
-      const az = br.b.z - br.a.z;
-      const L = Math.hypot(ax, az) || 1;
-      const ux = ax / L;
-      const uz = az / L;
+      const [s1, s2] = bayBridgeSpans(ctx);
+      const ux = (s1.ux + s2.ux) / 2;
+      const uz = (s1.uz + s2.uz) / 2;
       // perpendicular pointing south-east (open water side)
       let sx = -uz;
       let sz = ux;
@@ -246,15 +285,11 @@ export const MISSIONS = [
         sx = -sx;
         sz = -sz;
       }
-      const m1 = { x: br.a.x + ax * 0.25, z: br.a.z + az * 0.25 };
-      const m2 = { x: br.a.x + ax * 0.75, z: br.a.z + az * 0.75 };
-      const under = (f) => {
-        const clearance = br.deckAt(f) - 10;
-        const y = Math.min(30, Math.max(16, clearance - 28));
-        return { y, r: Math.max(12, Math.min(17, clearance - y - 8)) };
-      };
-      const u1 = under(0.25);
-      const u2 = under(0.75);
+      const m1 = s1.mid;
+      const m2 = s2.mid;
+      const u1 = underPass(s1.clearance);
+      const u2 = underPass(s2.clearance);
+      const L = Math.hypot(m2.x - m1.x, m2.z - m1.z) * 2;
       const P = (m, d, y, r, nx, nz, extra = {}) => ({ ...ring(m.x + sx * d, y, m.z + sz * d, nx, nz, r), ...extra });
       // U-turn between the spans: a right-hand semicircle north-west of the bridge (over the water
       // between the Ferry Building piers and Yerba Buena Island); apex ring faces along the bridge.

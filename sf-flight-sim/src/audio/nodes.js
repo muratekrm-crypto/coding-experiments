@@ -73,8 +73,9 @@ export class Gate {
       }
       this.silentSince = -1;
     } else if (this.awake) {
-      if (snap) this.sleep();
-      else if (this.silentSince < 0) this.silentSince = t;
+      // Never cut immediately (a snap may be scheduled in the future while still audible):
+      // sleep only after the level has been zero for `idle` seconds.
+      if (this.silentSince < 0) this.silentSince = t;
       else if (t - this.silentSince > this.idle) this.sleep();
     }
     this.param.set(v, t, snap, tau);

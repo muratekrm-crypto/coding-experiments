@@ -8,8 +8,8 @@ import { applyDepthBias } from '../../core/depth.js';
 import { COVERAGE_GLSL, NOISE_GLSL } from './glsl.js';
 import { runwayUV } from './layout.js';
 
-export const STYLE = Object.freeze({ CENTER: 0, EDGE: 1, HOLD: 2, LEADIN: 3, STOPBAR: 4 });
-const HALF = { 0: 0.32, 1: 0.32, 2: 1.25, 3: 0.3, 4: 0.5 };
+export const STYLE = Object.freeze({ CENTER: 0, EDGE: 1, HOLD: 2, LEADIN: 3, STOPBAR: 4, ENHANCED: 5 });
+const HALF = { 0: 0.32, 1: 0.32, 2: 1.25, 3: 0.3, 4: 0.5, 5: 0.45 };
 
 /** Ribbon builder: flat arrays for position / aSide (nx, nz, side, halfWidth) / aLine (along, style, len, 0). */
 class Ribbons {
@@ -118,6 +118,8 @@ export function buildMarkingsGeometry(layout) {
     const rx = -h.dz;
     const rz = h.dx;
     R.bar(h.x + rx * hw, h.z + rz * hw, h.x - rx * hw, h.z - rz * hw, STYLE.HOLD);
+    // enhanced taxiway centerline: dashed lines either side for 150 ft before the holding position
+    if (h.enh?.length >= 2) R.polyline(h.enh.flat(), STYLE.ENHANCED);
   }
   // gate lead-in lines (stand centerline, clipped to the ramp) and stop bars at the nose position
   for (const l of layout.leadins) R.polyline(l, STYLE.LEADIN);
@@ -176,6 +178,10 @@ if (style == 0) {            // centerline 6 in yellow + black borders
   float dash = max(boxCov(a, 0.15, 0.45, fa), boxCov(a, 0.75, 1.05, fa)) * periodicCov(along, 1.83, 0.91, fl);
   yel = max(solid, dash);
   blk = boxCov(a, -1.2, 1.2, fa) * 0.65;
+} else if (style == 5) {     // enhanced centerline dashes (9 ft dashes, 3 ft gaps) beside the centerline
+  float dash = periodicCov(along, 3.66, 2.74, fl);
+  yel = max(boxCov(a, -0.38, -0.23, fa), boxCov(a, 0.23, 0.38, fa)) * dash;
+  blk = max(boxCov(a, -0.45, -0.16, fa), boxCov(a, 0.16, 0.45, fa)) * dash * 0.6;
 } else if (style == 3) {     // lead-in line
   yel = boxCov(a, -0.076, 0.076, fa);
   blk = boxCov(a, -0.2, 0.2, fa) * 0.6;

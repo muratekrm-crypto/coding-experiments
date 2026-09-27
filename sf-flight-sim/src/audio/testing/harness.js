@@ -11,6 +11,7 @@
 //   seconds, sampleRate, volume,
 //   tap: { voice: 'engine'|'airframe'|'mech'|'warn', out: 'ext'|'int' } | null,  // raw voice output
 //   events: [{ at, name, opts }],                // one-shots
+//   traffic: [{ level, cutoffHz, toneHz, toneLevel, pan, prop, propHz }],  // AI traffic voices
 //   muteAt: s,                                   // master mute (pause) at time s
 //   viewAt: [{ at, mode }]                       // camera mode switches
 // }
@@ -103,7 +104,7 @@ export async function renderScenario(spec) {
   const sr = spec.sampleRate ?? 44100;
   const seconds = spec.seconds ?? 2;
   const oc = new OfflineAudioContext(2, Math.round(sr * seconds), sr);
-  const engine = new AudioEngine(oc, { traffic: 0 });
+  const engine = new AudioEngine(oc, { traffic: spec.traffic?.length ?? 0 });
   const profile = profileFor({ id: spec.aircraft ?? 'c172' });
   engine.setProfile(profile);
   engine.mixer.setMaster(spec.volume ?? 0.7, false, 0, true);
@@ -139,6 +140,7 @@ export async function renderScenario(spec) {
   };
   apply(0, true, 0);
   engine.fadeVoices(1, 0, true);
+  (spec.traffic ?? []).forEach((p, i) => engine.setTraffic(i, p, 0, true));
   for (const e of spec.events ?? []) engine.event(e.name, e.opts ?? {}, e.at);
   const dynamic = spec.timeline || spec.viewAt || flyby || spec.muteAt !== undefined || spec.dynamic;
   if (dynamic) {

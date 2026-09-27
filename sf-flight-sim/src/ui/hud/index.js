@@ -154,6 +154,12 @@ export function createHud(ctx, deps) {
   let trend = 0;
   const probeScratch = { height: 0, type: 'ground', friction: 0.8 };
   const pfdData = { units: 'imperial', bugs: [], info: [], modes: [] };
+  const bugR = { v: 0, label: 'R' };
+  const bugRef = { v: 0, label: 'REF' };
+  const infoTrk = ['TRK', ''];
+  const infoTas = ['TAS', ''];
+  const infoWind = ['WIND', ''];
+  const MODE_ASSIST = { text: 'ASSIST', color: '#3ee08b' };
   const engData = {};
   let fpsT = 0;
   let engT = 0;
@@ -206,12 +212,13 @@ export function createHud(ctx, deps) {
     d.vsUnit = lbl.vs;
     const iasMs = s.ias ?? s.airspeed ?? 0;
     d.ias = toSpeed(iasMs, units);
-    if (dt > 0 && prevIas != null) {
-      const acc = (d.ias - prevIas) / dt;
+    // speed trend (m/s², low-passed); resets on teleports / respawns
+    if (dt > 0 && prevIas != null && Math.abs(iasMs - prevIas) < 25) {
+      const acc = (iasMs - prevIas) / dt;
       trend += (acc - trend) * Math.min(1, dt / 0.8);
-    }
-    if (dt > 0) prevIas = d.ias;
-    d.iasTrend = trend * 10;
+    } else if (dt > 0) trend = 0;
+    if (dt > 0) prevIas = iasMs;
+    d.iasTrend = toSpeed(trend * 10, units);
     d.pitch = s.pitch ?? 0;
     d.roll = s.roll ?? 0;
     d.heading = s.heading ?? 0;
@@ -241,17 +248,27 @@ export function createHud(ctx, deps) {
     d.vStall = stall ? toSpeed(stall / MS_TO_KT, units) : 0;
     d.vne = vs.vne ? toSpeed(vs.vne / MS_TO_KT, units) : 0;
     d.bugs.length = 0;
-    if (vs.vr) d.bugs.push({ v: toSpeed(vs.vr / MS_TO_KT, units), label: 'R' });
-    if (vs.vref) d.bugs.push({ v: toSpeed(vs.vref / MS_TO_KT, units), label: 'REF' });
+    if (vs.vr) {
+      bugR.v = toSpeed(vs.vr / MS_TO_KT, units);
+      d.bugs.push(bugR);
+    }
+    if (vs.vref) {
+      bugRef.v = toSpeed(vs.vref / MS_TO_KT, units);
+      d.bugs.push(bugRef);
+    }
     d.speedWarn = !!s.stallWarning || (vs.vne > 0 && iasMs * MS_TO_KT > vs.vne);
     d.vsWarn = warnings.some((w) => w.id === 'sinkRate' || w.id === 'pullUp');
     d.gs = String(Math.round(toSpeed(s.groundSpeed ?? hs, units)));
     d.mach = info.engine === 'jet' && (s.mach ?? 0) > 0.3 ? s.mach.toFixed(2) : null;
     d.ils = approach ? approachInfo(approach, units, lbl) : null;
-    // top strip when no approach: track, TAS, wind
+    // top strip when no approach: track, TAS, wind (reused pairs: no per-frame arrays)
     d.info.length = 0;
-    if (d.track != null) d.info.push(['TRK', fmtHeading(d.track)]);
-    d.info.push(['TAS', String(Math.round(toSpeed(s.airspeed ?? iasMs, units)))]);
+    if (d.track != null) {
+      infoTrk[1] = fmtHeading(d.track);
+      d.info.push(infoTrk);
+    }
+    infoTas[1] = String(Math.round(toSpeed(s.airspeed ?? iasMs, units)));
+    d.info.push(infoTas);
     const wv = s.wind;
     let wFrom = ctx.settings.wind?.fromDeg;
     let wKt = ctx.settings.wind?.speedKt;
@@ -260,9 +277,12 @@ export function createHud(ctx, deps) {
       wKt = ws * MS_TO_KT;
       wFrom = ws > 0.2 ? headingFromDir(-wv.x, -wv.z) : 0;
     }
-    if (wKt != null) d.info.push(['WIND', `${fmtHeading(wFrom ?? 0)}°/${Math.round(units === 'metric' ? wKt * 1.852 : wKt)}`]);
+    if (wKt != null) {
+      infoWind[1] = `${fmtHeading(wFrom ?? 0)}°/${Math.round(units === 'metric' ? wKt * 1.852 : wKt)}`;
+      d.info.push(infoWind);
+    }
     d.modes.length = 0;
-    if (ctx.settings.flightAssist) d.modes.push({ text: 'ASSIST', color: '#3ee08b' });
+    if (ctx.settings.flightAssist) d.modes.push(MODE_ASSIST);
     const tgt = deps.missions()?.target?.(tmp);
     d.targetBearing = tgt ? headingFromDir(tgt.x - s.position.x, tgt.z - s.position.z) : null;
     return d;

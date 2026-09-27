@@ -147,11 +147,13 @@ export async function init(ctx) {
     onRetry: () => {
       const id = missions.active?.id;
       results.hide();
+      syncTouch();
       if (id) missions.start(id);
       ctx.bus.emit('sim:resume');
     },
     onContinue: () => {
       results.hide();
+      syncTouch();
       missions.stop();
       ctx.bus.emit('sim:resume');
     },
@@ -185,6 +187,12 @@ export async function init(ctx) {
     }
   }
 
+  /** Touch controls only while actually flying (no menu / dialog on top). */
+  function syncTouch() {
+    touch.show(touchOn && started && !menu.open && !pauseMenu.open && !crash.open && !results.open && !help.open && !map.large);
+    root.classList.toggle('is-touch', touchOn);
+  }
+
   function showStart(opts = {}) {
     pauseMenu.hide();
     crash.hide();
@@ -192,7 +200,7 @@ export async function init(ctx) {
     respawnedSinceMenu = false;
     menu.show(opts);
     hud.show(false);
-    touch.show(false);
+    syncTouch();
     map.setVisible(false);
     if (!ctx.paused) ctx.bus.emit('sim:pause');
   }
@@ -200,14 +208,14 @@ export async function init(ctx) {
   function hideStart() {
     menu.hide();
     hud.show(true);
-    touch.show(touchOn);
+    syncTouch();
     map.setVisible(ctx.settings.showHud);
   }
 
   function fly({ missionId = null } = {}) {
     const wasStarted = started;
-    hideStart();
     started = true;
+    hideStart();
     if (missionId) {
       missions.start(missionId);
     } else {
@@ -227,12 +235,14 @@ export async function init(ctx) {
     if (!started || menu.open || pauseMenu.open || results.open) return;
     closeMap();
     pauseMenu.show();
+    syncTouch();
     if (!ctx.paused) ctx.bus.emit('sim:pause');
   }
 
   function resume() {
     pauseMenu.hide();
     if (help.open) closeHelp();
+    syncTouch();
     if (!menu.open && !results.open) ctx.bus.emit('sim:resume');
   }
 
@@ -244,6 +254,7 @@ export async function init(ctx) {
   function openHelp() {
     if (help.open) return;
     help.show();
+    syncTouch();
     if (started && !ctx.paused && !menu.open) {
       helpPausedSim = true;
       ctx.bus.emit('sim:pause');
@@ -252,6 +263,7 @@ export async function init(ctx) {
 
   function closeHelp() {
     help.hide();
+    syncTouch();
     if (helpPausedSim) {
       helpPausedSim = false;
       if (!pauseMenu.open && !menu.open) ctx.bus.emit('sim:resume');
@@ -261,10 +273,13 @@ export async function init(ctx) {
   function openMap() {
     if (menu.open) return;
     map.setLarge(true);
+    syncTouch();
   }
 
   function closeMap() {
-    if (map.large) map.setLarge(false);
+    if (!map.large) return;
+    map.setLarge(false);
+    syncTouch();
   }
 
   function toggleMap() {
@@ -285,6 +300,7 @@ export async function init(ctx) {
   function showResults(d) {
     closeMap();
     results.show(d);
+    syncTouch();
     if (!ctx.paused) ctx.bus.emit('sim:pause');
   }
 
@@ -341,6 +357,7 @@ export async function init(ctx) {
   bus.on('aircraft:changed', () => {
     infoCache = null;
     crash.hide();
+    if (started) syncTouch();
     touch.reset();
     spawnGrace = 1.5;
     prevFlags.parkingBrake = prevFlags.lightsOn = prevFlags.speedbrake = null;
@@ -352,6 +369,7 @@ export async function init(ctx) {
     missions.onCrash();
     closeMap();
     crash.show({ reason, state, impactSpeed: lastSpeed, impactVs: lastVs, flightTime: lastFlightTime, mission: m });
+    syncTouch();
   });
   bus.on('aircraft:gear', ({ down } = {}) => {
     if (spawnGrace > 0) return;
@@ -398,7 +416,7 @@ export async function init(ctx) {
   // ---- keyboard ---------------------------------------------------------------------------------
   const focusVisibleButton = () => {
     const a = document.activeElement;
-    if (!a || a === document.body || !root.contains(a)) return false;
+    if (!a || a === document.body || !root.contains(a) || a.offsetParent === null) return false;
     try {
       return a.tagName === 'BUTTON' && a.matches(':focus-visible');
     } catch {
@@ -427,7 +445,10 @@ export async function init(ctx) {
       return;
     }
     if (menu.open) {
-      if (code === 'Enter' && !focusVisibleButton() && !(inField && e.target.type !== 'range')) {
+      // Enter always flies from the start menu (Space activates the focused card / tab / switch);
+      // only buttons that opt in (continue) keep their own Enter.
+      const self = document.activeElement?.dataset?.enter === 'self' && document.activeElement.offsetParent !== null;
+      if (code === 'Enter' && !self && !(inField && e.target.type !== 'range')) {
         e.preventDefault();
         menu.fly();
       } else if (code === 'Escape' && started) {
@@ -474,7 +495,13 @@ export async function init(ctx) {
       default:
     }
   });
-  window.addEventListener('blur', () => touch.show(touch.shown)); // releases held touch axes
+  window.addEventListener('blur', () => {
+    // release held touch axes (a finger lifted outside the window never sends pointerup)
+    if (touch.shown) {
+      touch.show(false);
+      syncTouch();
+    }
+  });
 
   // ---- per-frame toasts from state polling ------------------------------------------------------
   function pollState(s) {
@@ -518,7 +545,7 @@ export async function init(ctx) {
     setLang: (lang) => ctx.settings.set('lang', lang),
     setTouch(on) {
       touchOn = !!on;
-      touch.show(touchOn && !menu.open);
+      syncTouch();
       hud.relayout();
     },
     state: () => ({

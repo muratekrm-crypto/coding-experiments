@@ -146,6 +146,22 @@ describe('offline renders (headless Chromium)', () => {
     }
   }, T);
 
+  it('AI traffic voices: distant jet roar + whine, propeller / rotor drone, panned', async (c) => {
+    if (!h) return c.skip();
+    const quiet = { engineRpm: 0 };
+    const jet = await run({ aircraft: 'c172', state: quiet, view: { mode: 'chase' }, traffic: [{ level: 0.2, cutoffHz: 6000, toneHz: 1150, toneLevel: 0.05, pan: 0.8, prop: 0 }] }, { peaks: [['tone', 900, 1500]] });
+    expect(jet.nonFinite).toBe(0);
+    expect(Math.abs(jet.peaks.tone.hz - 1150)).toBeLessThan(15);
+    const heli = await run({ aircraft: 'c172', state: quiet, view: { mode: 'chase' }, traffic: [{ level: 0.2, cutoffHz: 3000, toneHz: 1150, toneLevel: 0.05, pan: -0.5, prop: 1, propHz: 22 }] }, { peaks: [['rotor', 15, 200]], fftSize: 65536 });
+    expect(heli.peaks.rotor.hz % 22 < 1 || 22 - (heli.peaks.rotor.hz % 22) < 1).toBe(true); // rotor harmonics
+    const none = await run({ aircraft: 'c172', state: quiet, view: { mode: 'chase' }, traffic: [{ level: 0, cutoffHz: 3000, toneHz: 1000, toneLevel: 0, pan: 0, prop: 0 }] });
+    expect(none.rms).toBeLessThan(1e-4);
+    expect(jet.dbA).toBeGreaterThan(20 * Math.log10(none.rms + 1e-9) + 40); // clearly audible
+    const close = await run({ aircraft: 'c172', state: quiet, view: { mode: 'chase' }, traffic: [{ level: 0.5, cutoffHz: 6000, toneHz: 1150, toneLevel: 0.05, pan: 0, prop: 0 }] });
+    expect(close.dbA).toBeGreaterThan(-45); // a jet ~300 m away holds its own against a cockpit (≈ −28 dB(A))
+    expect(close.peak).toBeLessThan(0.9);
+  }, T);
+
   it('worst case (afterburner, 500 kt, scrape, shaker, crash + touchdown at full volume) never clips', async (c) => {
     if (!h) return c.skip();
     const r = await run(

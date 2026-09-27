@@ -46,7 +46,10 @@ const VIEWS = {
   'gg-far': { pos: ggw(-3500, 400, 6500), look: ggw(0, 100, 0) },
   'gg-fort': { pos: ggw(-1030, 18, 120), look: ggw(-1040, 50, 0) },
   baybridge: { pos: ll(37.8045, -122.3935, 170), look: ll(37.7975, -122.3790, 85) },
-  baylights: { pos: ll(37.7905, -122.3905, 45), look: ll(37.7990, -122.3770, 90), time: 'night' },
+  baylights: { pos: ll(37.8025, -122.3930, 60), look: ll(37.7975, -122.3790, 85), time: 'night' },
+  'sas-night': { pos: ll(37.8255, -122.3470, 140), look: ll(37.8150, -122.3590, 80), time: 'night' },
+  'sutro-close': { pos: ll(37.7585, -122.4470, 380), look: ll(37.7552, -122.4528, 390) },
+  'cranes-close': { pos: ll(37.7955, -122.3170, 90), look: ll(37.7978, -122.3100, 45) },
   sas: { pos: ll(37.8255, -122.3470, 140), look: ll(37.8150, -122.3590, 80) },
   downtown: { pos: ll(37.8020, -122.3870, 380), look: ll(37.7925, -122.4000, 140) },
   alcatraz: { pos: ll(37.8315, -122.4160, 130), look: ll(37.8267, -122.4230, 25) },
@@ -214,7 +217,7 @@ startLoop(ctx, [landmarks], {
     frames++;
     if (acc > 0.5 || manual) {
       const i = renderer.info.render;
-      hud.textContent = `${viewName} (${timeMode})  calls ${i.calls}  tris ${i.triangles}  fps ${(frames / Math.max(acc, 1e-3)).toFixed(0)}\n${JSON.stringify(ctx.landmarks.stats())}`;
+      hud.textContent = `${viewName} (${timeMode})  calls ${i.calls}  tris ${i.triangles}  fps ${(frames / Math.max(acc, 1e-3)).toFixed(0)}\n${JSON.stringify(ctx.landmarks.stats(camera))}`;
       acc = 0;
       frames = 0;
     }

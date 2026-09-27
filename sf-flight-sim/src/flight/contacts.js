@@ -265,6 +265,8 @@ export function createContacts(cfg) {
         const vn = -vcy;
         const vh = Math.sqrt(vcx * vcx + vcz * vcz);
         const kind = p.kind;
+        // with the gear not down and locked, any fuselage/engine contact is a belly landing
+        if (!gearOk && kind !== 'wingtip' && vh > 3) return S.crash('Gear-up landing');
         if (kind === 'crash') return S.crash(vh < 3 && vn < 1.5 ? 'Tipped over' : p.reason ?? 'Crashed into terrain');
         if (kind === 'belly') {
           if (!gearOk) return S.crash('Gear-up landing');

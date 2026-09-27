@@ -157,18 +157,35 @@ const glslVec3Array = (name, arr) => `const vec3 ${name}[${arr.length}] = vec3[$
   return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`;
 }).join(', ')});`;
 
+const LEAF_NOISE = /* glsl */ `
+float leafHash( vec3 p ) {
+  p = fract( p * 0.3183099 + 0.1 );
+  p *= 17.0;
+  return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) );
+}
+float leafNoise( vec3 x ) {
+  vec3 i = floor( x );
+  vec3 f = fract( x );
+  f = f * f * ( 3.0 - 2.0 * f );
+  return mix( mix( mix( leafHash( i ), leafHash( i + vec3( 1, 0, 0 ) ), f.x ), mix( leafHash( i + vec3( 0, 1, 0 ) ), leafHash( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
+              mix( mix( leafHash( i + vec3( 0, 0, 1 ) ), leafHash( i + vec3( 1, 0, 1 ) ), f.x ), mix( leafHash( i + vec3( 0, 1, 1 ) ), leafHash( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z );
+}`;
+
 function createNearMaterial(uniforms) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0 });
   m.name = 'city-trees-near';
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uniforms.uTime;
+    shader.uniforms.uLeafGlow = uniforms.uLeafGlow;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
 attribute vec4 aT0; // x y z scale
 attribute vec4 aT1; // rot, tint, species, modelHeight
-uniform float uTime;`,
+uniform float uTime;
+varying vec3 vLeafP;
+varying float vLeafH;`,
       )
       .replace(
         '#include <beginnormal_vertex>',
@@ -184,11 +201,30 @@ float th = max( position.y / aT1.w, 0.0 );
 float tph = aT0.x * 0.021 + aT0.z * 0.017;
 vec2 tsw = vec2( sin( uTime * 1.1 + tph ), cos( uTime * 0.83 + tph * 1.3 ) ) * ( 0.012 + 0.006 * sin( uTime * 2.7 + tph ) );
 transformed.xz += tsw * th * th * aT1.w * aT0.w;
+vLeafP = position * aT0.w + aT0.xyz * 0.37;
+vLeafH = th;
 transformed += aT0.xyz;`,
       )
       .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= 0.78 + 0.44 * aT1.y;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+uniform float uLeafGlow;
+varying vec3 vLeafP;
+varying float vLeafH;
+${LEAF_NOISE}`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+// leaf clumps + crown self-occlusion (darker low and inside), keeps the low-poly lumps from reading as rocks
+float leaf = leafNoise( vLeafP * 0.9 ) * 0.6 + leafNoise( vLeafP * 2.3 ) * 0.4;
+diffuseColor.rgb *= ( 0.62 + 0.62 * leaf ) * ( 0.7 + 0.35 * smoothstep( 0.25, 1.0, vLeafH ) );`,
+      )
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uLeafGlow;');
   };
-  m.customProgramCacheKey = () => 'city-trees-near-v1';
+  m.customProgramCacheKey = () => 'city-trees-near-v2';
   return m;
 }
 
@@ -198,6 +234,7 @@ function createImpostorMaterial(uniforms) {
   const crown = CROWN.map((c) => `vec3(${c.r.toFixed(3)}, ${c.c.toFixed(3)}, ${c.aspect.toFixed(3)})`).join(', ');
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uniforms.uTime;
+    shader.uniforms.uLeafGlow = uniforms.uLeafGlow;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -269,16 +306,18 @@ diffuseColor.rgb = mix( TRUNKC[ tsp ], fol, crownA );
 diffuseColor.a = alpha;
 // sphere normal in view space, biased towards world-up: canopies are lit mostly from above
 vec3 upV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
-vec3 impN = normalize( normalize( vec3( cq.x, cq.y * 0.9, sqrt( max( 1.0 - dot( cq, cq ), 0.08 ) ) ) ) + upV * 0.75 );`,
+vec3 impN = normalize( normalize( vec3( cq.x, cq.y * 0.9, sqrt( max( 1.0 - dot( cq, cq ), 0.08 ) ) ) ) + upV * 1.1 );`,
       )
       .replace(
         '#include <normal_fragment_begin>',
         `vec3 normal = crownA > 0.5 ? impN : vec3( 0.0, 0.0, 1.0 );
 vec3 nonPerturbedNormal = normal;
 float faceDirection = 1.0;`,
-      );
+      )
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uLeafGlow;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLeafGlow;');
   };
-  m.customProgramCacheKey = () => 'city-trees-impostor-v1';
+  m.customProgramCacheKey = () => 'city-trees-impostor-v2';
   return m;
 }
 
@@ -296,7 +335,8 @@ export function createTrees(ctx, { landcover, buildings, roads, roadName }) {
   const H = terrain ? (x, z) => terrain.getHeight(x, z) : () => 0;
   const lc = landcover ? createLandcoverSampler(landcover) : null;
   let lod = TREE_LOD[ctx.settings.quality] ?? TREE_LOD.medium;
-  const uniforms = { uTime: { value: 0 } };
+  // uLeafGlow: foliage translucency / multiple scattering — lifts the shaded side (day only)
+  const uniforms = { uTime: { value: 0 }, uLeafGlow: { value: 0.45 } };
   const group = new THREE.Group();
   group.name = 'city-trees';
 
@@ -537,9 +577,10 @@ export function createTrees(ctx, { landcover, buildings, roads, roadName }) {
     stats.trees = total;
   }
 
-  function update(camera, { dt = 0, unlimited = false, budgetMs = 2.5 } = {}) {
+  function update(camera, { dt = 0, unlimited = false, budgetMs = 2.5, night = 0 } = {}) {
     frame++;
     uniforms.uTime.value += dt;
+    uniforms.uLeafGlow.value = 0.45 * (1 - night);
     if (ctx.settings.quality !== lastQuality) {
       lastQuality = ctx.settings.quality;
       lod = TREE_LOD[lastQuality] ?? TREE_LOD.medium;

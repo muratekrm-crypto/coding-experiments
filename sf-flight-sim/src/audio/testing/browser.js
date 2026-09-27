@@ -13,7 +13,9 @@ const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'applic
 export async function openHarness() {
   const { chromium } = await import('playwright');
   const executablePath = CANDIDATES.find((p) => existsSync(p));
-  const browser = await chromium.launch(executablePath ? { executablePath } : {});
+  // no background Google-service traffic from the test browser (offline rendering needs no network)
+  const args = ['--disable-background-networking', '--disable-component-update', '--no-first-run', '--disable-sync', '--disable-default-apps'];
+  const browser = await chromium.launch(executablePath ? { executablePath, args } : { args });
   const page = await browser.newPage();
   page.on('pageerror', (e) => console.error('[harness pageerror]', e.message));
   await page.route('http://audio.test/**', (route) => {

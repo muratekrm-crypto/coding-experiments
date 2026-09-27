@@ -27,7 +27,7 @@ import pyarrow.parquet as pq
 from shapely import wkb
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, MultiPolygon, box
 from shapely.geometry.polygon import orient
-from shapely.ops import unary_union, linemerge
+from shapely.ops import unary_union, linemerge, substring
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CACHE = os.path.join(ROOT, '.cache', 'airport')
@@ -418,9 +418,14 @@ def build_airport(code, ap, infra, buildings, parts, water, plot=False):
                     right_id = b['id'] if left_id == a['id'] else a['id']
                     if any(math.hypot(h['x'] - p.x, h['z'] - p.y) < 8 for h in holds):
                         continue
+                    # enhanced centerline: the 150 ft of taxiway centerline before the hold line
+                    g_ = t['geom']
+                    forward = (q1.x - q0.x) * tx + (q1.y - q0.y) * tz > 0  # line direction runs toward the runway
+                    enh = substring(g_, d - 45.7, d - 1.5) if forward else substring(g_, d + 45.7, d + 1.5)
+                    enh_pts = [[r1(x), r1(z)] for x, z in enh.coords] if enh.length > 5 else []
                     holds.append({'x': r1(p.x), 'z': r1(p.y), 'dx': round(tx, 4), 'dz': round(tz, 4),
                                   'w': t['width'], 'sign': f'{left_id}-{right_id}', 'taxiway': t['ref'] or '',
-                                  'runway': rw['id']})
+                                  'runway': rw['id'], 'enh': enh_pts})
     print(f'  {len(holds)} holding positions, {len(clines)} centerline pieces, {len(edge_lines)} taxiway edges',
           flush=True)
 

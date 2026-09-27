@@ -32,6 +32,7 @@ export const STRINGS = {
   'menu.difficulty.hard': { tr: 'Zor', en: 'Hard' },
   'menu.missionSelected': { tr: 'Görev: {name}', en: 'Mission: {name}' },
   'menu.enterToFly': { tr: 'Enter ile başla', en: 'Press Enter to fly' },
+  'menu.credits': { tr: 'Veri kaynakları', en: 'Data' },
   'menu.kind.runway': { tr: 'Pistte', en: 'On runway' },
   'menu.kind.gate': { tr: 'Kapıda', en: 'At gate' },
   'menu.kind.air': { tr: 'Havada', en: 'Airborne' },

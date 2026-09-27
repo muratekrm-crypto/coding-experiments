@@ -7,10 +7,12 @@
 //   exhaust   two PeriodicWaves holding one full cycle of 4 uneven blow-down pulses (idle / power
 //             shapes, cross-faded by load) → soft saturation → fixed stack/cowling resonances → LP
 //   rasp      band-passed noise amplitude-gated by the firing pulses ("brapp")
-//   prop      buzzy blade-pass harmonic series + pink noise "thrum" modulated at blade-pass rate
-//   rumble    sines at firing and crank rate (structure-borne, cockpit only)
+//   prop      buzzy blade-pass harmonic series + pink noise "thrum" modulated by it
+//   rumble    sines at firing and crank rate (structure-borne; only reaches the cockpit bus)
+// Every component sits behind a Gate, so a stopped engine costs no DSP.
 import { VoiceBase, Param } from '../nodes.js';
 import { softClipCurve } from '../waves.js';
+import { getModulators } from '../buffers.js';
 
 /**
  * @param {BaseAudioContext} ac
@@ -21,6 +23,7 @@ export function createPistonVoice(ac, bank, profile = {}) {
   const v = new VoiceBase(ac);
   const B = bank.buffers;
   const W = bank.waves;
+  const mods = getModulators(ac);
   const cylinders = profile.cylinders ?? 4;
   const blades = profile.propBlades ?? 2;
 
@@ -28,15 +31,18 @@ export function createPistonVoice(ac, bank, profile = {}) {
   const cycle = v.constant(0);
   const freq = v.gain(1);
   cycle.connect(freq);
-  const jitterSrc = v.noise(B.wander, { rate: 2.2, offset: 0.37 });
   const jitter = v.gain(0);
-  jitterSrc.connect(jitter).connect(freq);
+  mods.fast.connect(jitter).connect(freq);
   const firing = v.gain(cylinders); // firing frequency = cylinders × cycle
   freq.connect(firing);
   const blade = v.gain(2 * blades); // blade-pass = blades × rev/s = 2·blades × cycle
   freq.connect(blade);
   const crank = v.gain(2); // crankshaft rotation
   freq.connect(crank);
+
+  const intExhaust = v.trim(1.1, v.intOut);
+  const intRasp = v.trim(0.5, v.intOut);
+  const intProp = v.trim(1.3, v.intOut);
 
   // --- exhaust tone -------------------------------------------------------------------------
   const oIdle = v.osc({ wave: W.pistonIdle });
@@ -59,9 +65,8 @@ export function createPistonVoice(ac, bank, profile = {}) {
   const res2 = v.filter('peaking', 420, 2.5, 6); // cowling cavity
   const res3 = v.filter('peaking', 1150, 3, 5); // sheet metal / exhaust rasp
   const exLp = v.filter('lowpass', 2500, 0.6);
-  shaper.connect(subCut).connect(res1).connect(res2).connect(res3).connect(exLp);
-  const exhaust = v.gain(0);
-  exLp.connect(exhaust);
+  const exhaust = v.gated([v.extOut, intExhaust]);
+  shaper.connect(subCut).connect(res1).connect(res2).connect(res3).connect(exLp).connect(exhaust.node);
 
   // --- combustion rasp: noise gated by the firing pulses ----------------------------------
   const white = v.noise(B.white, { offset: 0.13 });
@@ -70,52 +75,34 @@ export function createPistonVoice(ac, bank, profile = {}) {
   const env = v.osc({ wave: W.pistonEnv });
   freq.connect(env.frequency);
   env.connect(raspAm.gain);
-  white.connect(raspBp).connect(raspAm);
-  const rasp = v.gain(0);
-  raspAm.connect(rasp);
+  const rasp = v.gated([v.extOut, intRasp]);
+  white.connect(raspBp).connect(raspAm).connect(rasp.node);
 
   // --- propeller ------------------------------------------------------------------------------
   const oProp = v.osc({ wave: W.prop });
   blade.connect(oProp.frequency);
   const propLp = v.filter('lowpass', 2600, 0.5);
-  const prop = v.gain(0);
-  oProp.connect(propLp).connect(prop);
+  const prop = v.gated([v.extOut, intProp]);
+  oProp.connect(propLp).connect(prop.node);
+  // "thrum": pink noise amplitude-modulated by the blade-pass waveform itself
   const pink = v.noise(B.pink, { offset: 0.61 });
   const thrumLp = v.filter('lowpass', 900, 0.6);
   const thrumAm = v.gain(0.55);
-  const oBlade = v.osc({ type: 'sine' });
-  blade.connect(oBlade.frequency);
   const bladeDepth = v.gain(0.45);
-  oBlade.connect(bladeDepth).connect(thrumAm.gain);
-  pink.connect(thrumLp).connect(thrumAm);
-  const thrum = v.gain(0);
-  thrumAm.connect(thrum);
+  oProp.connect(bladeDepth).connect(thrumAm.gain);
+  const thrum = v.gated([v.extOut, intProp]);
+  pink.connect(thrumLp).connect(thrumAm).connect(thrum.node);
 
-  // --- structure-borne rumble (cockpit only) ------------------------------------------------
+  // --- structure-borne rumble (cockpit bus only: not processed while outside) --------------
   const oFire = v.osc({ type: 'sine' });
   firing.connect(oFire.frequency);
   const oCrank = v.osc({ type: 'sine' });
   crank.connect(oCrank.frequency);
   const crankMix = v.gain(0.5);
   oCrank.connect(crankMix);
-  const rumble = v.gain(0);
-  oFire.connect(rumble);
-  crankMix.connect(rumble);
-
-  // --- routing --------------------------------------------------------------------------------
-  exhaust.connect(v.extOut);
-  rasp.connect(v.extOut);
-  prop.connect(v.extOut);
-  thrum.connect(v.extOut);
-  const intExhaust = v.gain(1.1);
-  const intRasp = v.gain(0.5);
-  const intProp = v.gain(1.3);
-  exhaust.connect(intExhaust).connect(v.intOut);
-  rasp.connect(intRasp).connect(v.intOut);
-  prop.connect(intProp);
-  thrum.connect(intProp);
-  intProp.connect(v.intOut);
-  rumble.connect(v.intOut);
+  const rumble = v.gated([v.intOut], { tau: 0.06 });
+  oFire.connect(rumble.node);
+  crankMix.connect(rumble.node);
 
   const P = {
     cycle: new Param(cycle.offset, { tau: 0.04, rel: 0.001 }),
@@ -123,12 +110,7 @@ export function createPistonVoice(ac, bank, profile = {}) {
     idle: new Param(gIdle.gain, { tau: 0.08 }),
     power: new Param(gPower.gain, { tau: 0.08 }),
     drive: new Param(drive.gain, { tau: 0.08 }),
-    exLp: new Param(exLp.frequency, { tau: 0.08 }),
-    exhaust: new Param(exhaust.gain, { tau: 0.05 }),
-    rasp: new Param(rasp.gain, { tau: 0.05 }),
-    prop: new Param(prop.gain, { tau: 0.05 }),
-    thrum: new Param(thrum.gain, { tau: 0.05 }),
-    rumble: new Param(rumble.gain, { tau: 0.06 }),
+    exLp: new Param(exLp.frequency, { tau: 0.08, rel: 0.01 }),
   };
 
   /** Applies piston parameters (see mapping.pistonParams). */
@@ -140,11 +122,11 @@ export function createPistonVoice(ac, bank, profile = {}) {
     P.power.set(p.powerMix, t, snap);
     P.drive.set(p.drive, t, snap);
     P.exLp.set(p.lowpassHz * d, t, snap);
-    P.exhaust.set(p.exhaustGain, t, snap);
-    P.rasp.set(p.raspGain, t, snap);
-    P.prop.set(p.propGain, t, snap);
-    P.thrum.set(p.thrumGain, t, snap);
-    P.rumble.set(p.rumbleGain, t, snap);
+    exhaust.gate.set(p.exhaustGain, t, snap);
+    rasp.gate.set(p.raspGain, t, snap);
+    prop.gate.set(p.propGain, t, snap);
+    thrum.gate.set(p.thrumGain, t, snap);
+    rumble.gate.set(p.rumbleGain, t, snap);
   };
   return v;
 }

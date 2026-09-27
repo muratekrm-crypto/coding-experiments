@@ -187,6 +187,19 @@ describe('ATC director (player)', () => {
     expect(landed.map((m) => m.text)).toEqual([`${PLAYER_CALLSIGN}, turn left next available taxiway, contact ground, one two one point eight.`]);
   });
 
+  it('real spawns: 28R, 1R (displaced threshold) and Oakland 30 get their own take-off clearance', () => {
+    const expectations = { 'sfo-28r': 'San Francisco tower, runway two eight right', 'sfo-01r': 'San Francisco tower, runway one right', 'oak-30': 'Oakland tower, runway three zero' };
+    for (const [id, words] of Object.entries(expectations)) {
+      const sp = SPAWNS.find((x) => x.id === id);
+      if (!sp) continue;
+      const d = createAtcDirector({ rng: mulberry32(11) });
+      d.reset();
+      const said = run(d, 5, { x: sp.x, z: sp.z, heading: sp.heading }).filter((m) => m.priority > 0);
+      expect(said[0]?.text, id).toContain(words);
+      expect(said[0].text).toMatch(/cleared for takeoff\.$/);
+    }
+  });
+
   it('no landing clearance for a gear-up, 400 kt low pass down the centre line', () => {
     const d = createAtcDirector({ rng: mulberry32(8) });
     d.reset();

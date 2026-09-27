@@ -190,6 +190,7 @@ export class AircraftModel {
       id: desc.id,
       cockpitEye: spec.eye.clone(),
       cockpitFov: desc.cockpitFov ?? 70,
+      cockpitPitch: desc.cockpitPitch ?? -6,
       chase: { ...desc.chase },
       radius,
       wingspan: desc.wingspan,
@@ -198,6 +199,7 @@ export class AircraftModel {
       maxFlapDeg: spec.maxFlapDeg,
       retractableGear: spec.retractableGear,
     };
+    this.cockpit = undefined; // built lazily by AircraftVisual.setCockpitView (cockpit/index.js)
     this.charred = 0;
     this._baseColor = materials.body.color.clone();
   }
@@ -218,6 +220,7 @@ export class AircraftModel {
   }
 
   dispose() {
+    this.cockpit?.dispose();
     for (const mesh of Object.values(this.meshes)) mesh.geometry.dispose();
     for (const d of this.discs) {
       d.mesh.geometry.dispose();

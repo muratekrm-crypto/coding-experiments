@@ -57,6 +57,8 @@ describe('readState', () => {
     expect(snap({ crashed: true }).running).toBe(false);
     expect(snap({ scraping: true }).scraping).toBe(1);
     expect(snap({ scraping: 0.4 }).scraping).toBeCloseTo(0.4);
+    expect(snap({ scraping: 'wingtip' }).scraping).toBe(1);
+    expect(snap({ scraping: null }).scraping).toBe(0);
     expect(snap({ engineRpm: NaN, throttle: 0 }).rpm01).toBeGreaterThan(0);
   });
 });

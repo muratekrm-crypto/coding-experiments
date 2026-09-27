@@ -198,5 +198,8 @@ export function updateLightUniforms(u, ctx, time) {
   u.uMinPx.value = 2.2 * Math.max(k, 0.75);
   u.uMaxPx.value = 11 * k + 3;
   u.uTime.value = time;
-  u.uNight.value = ctx.env?.nightFactor ?? 0;
+  const night = ctx.env?.nightFactor ?? 0;
+  u.uNight.value = night;
+  // glare halos belong to the night; in daylight lights are small and crisp
+  u.uHalo.value = 1.3 + 1.1 * Math.min(Math.max(night, 0), 1);
 }

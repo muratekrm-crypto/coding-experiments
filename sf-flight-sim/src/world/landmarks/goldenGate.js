@@ -120,14 +120,14 @@ export function goldenGateGeometry(ctx = null) {
 
   // --- road-surface profile: parabolic crest over the main span + approach control points
   const prof = G.profile.map((p) => p.slice());
-  const seat = (i, sStation) => {
+  const seat = (i, S) => {
     if (!ctx?.world?.terrain) return;
-    const q = path.at(path.project(frame.toWorld(sStation, 0, 0).x, frame.toWorld(sStation, 0, 0).z));
+    const q = path.at(S);
     const g = groundAt(ctx, q.x, q.z, NaN);
     if (Number.isFinite(g) && g > 20 && g < 110) prof[i][1] = g + 0.4;
   };
-  seat(0, sSouth + 5);
-  seat(prof.length - 1, sNorth - 5);
+  seat(0, 5);
+  seat(prof.length - 1, path.length - 5);
   prof[0][0] = Math.min(prof[0][0], sSouth);
   prof[prof.length - 1][0] = Math.max(prof[prof.length - 1][0], sNorth);
   const yMid = 75.4;
@@ -215,8 +215,12 @@ export function goldenGateGeometry(ctx = null) {
     towerTop: G.towerHeight,
     /** t of the deck centreline at station s (0 on the straight part). */
     tCenter(s) {
-      const q = path.at(path.project(frame.toWorld(s, 0, 0).x, frame.toWorld(s, 0, 0).z));
-      return frame.toLocal(q.x, q.z).t;
+      if (s <= pathPts[0].s) return pathPts[0].t;
+      const i = Math.min(pathPts.length - 2, Math.floor((s - pathPts[0].s) / 10));
+      const a = pathPts[i];
+      const b = pathPts[i + 1];
+      const f = Math.min(1, Math.max(0, (s - a.s) / (b.s - a.s || 1)));
+      return a.t + (b.t - a.t) * f;
     },
     /** Inner face |t| of the legs at height y. */
     legInner(y) {
@@ -459,7 +463,7 @@ export function* buildGoldenGate(geo, mats, lights, ctx = null) {
 
   // ---------------------------------------------------------------- cables
   for (const side of [-1, 1]) {
-    cable.color(GG_ORANGE).glow(0.35);
+    cable.color(GG_ORANGE).glow(0.12);
     cable.tube(cablePoints(geo, side, 4), G.cableDiameter / 2, 12);
   }
 
@@ -489,7 +493,7 @@ export function* buildGoldenGate(geo, mats, lights, ctx = null) {
   for (const sgn of [-1, 1]) buildTower(geo, sgn, fp, fm, fl, null, true);
   buildDeckFar(geo, fp, fm, fl);
   for (const side of [-1, 1]) {
-    fc.color(GG_ORANGE).glow(0.35);
+    fc.color(GG_ORANGE).glow(0.12);
     fc.tube(cablePoints(geo, side, 16), G.cableDiameter / 2, 6);
   }
   addMesh(far, fp, mats.paint, 'gg-far-paint');
@@ -541,7 +545,8 @@ function buildTower(geo, sgn, paint, masonry, lat, lights, simple = false) {
   paint.setMatrix(f.matrix(sc));
   masonry.setMatrix(f.matrix(sc));
   lat.setMatrix(f.matrix(sc));
-  const glowAt = (y) => 0.55 + 0.45 * Math.max(0, 1 - y / 240);
+  // floodlights at the piers and at deck level shine upward: brightest just above the deck
+  const glowAt = (y) => (y < 70 ? 0.55 + 0.25 * (y / 70) : 0.25 + 0.75 * Math.exp(-(y - 72) / 95));
 
   // --- pier (concrete pedestal) + fender / base platform
   masonry.color(0x9d998f).glow(0.25);
@@ -833,6 +838,27 @@ function* buildDeck(geo, paint, masonry, road, lat, lights, ctx) {
   }
 
   yield;
+  // --- Art Deco lamp standards on both curbs (aligned with the road shader's light pools)
+  paint.color(GG_ORANGE).glow(0.3);
+  for (let S = 50.3; S < path.length - 5; S += 50.3) {
+    const q = path.at(S);
+    const s = f.toLocal(q.x, q.z).s;
+    if (Math.abs(Math.abs(s) - geo.sT) < 12) continue;
+    const ry = geo.roadY(s);
+    for (const side of [-1, 1]) {
+      const fr = new Frame(q.x, q.z, q.tx, q.tz);
+      paint.setMatrix(fr.matrix(0, ry, side * 9.62));
+      paint.box(-0.35, 0.0, -0.35, 0.35, 0.6, 0.35); // base
+      paint.box(-0.12, 0.6, -0.12, 0.12, 7.6, 0.12); // fluted pole
+      paint.box(-0.1, 7.45, side > 0 ? -1.3 : -0.1, 0.1, 7.6, side > 0 ? 0.1 : 1.3); // arm over the road
+      paint.color(0x2b2b2b).glow(0);
+      paint.box(-0.28, 7.25, side > 0 ? -1.55 : 0.85, 0.28, 7.5, side > 0 ? -0.85 : 1.55); // luminaire
+      paint.color(GG_ORANGE).glow(0.3);
+    }
+  }
+  paint.setMatrix(null);
+  yield;
+
   // --- walkway around the tower legs (sidewalk detours outside the legs)
   for (const sgn of [-1, 1]) {
     const sc = sgn * geo.sT;
@@ -864,12 +890,12 @@ function* buildDeck(geo, paint, masonry, road, lat, lights, ctx) {
     [G.pylonS2, 'S2'],
     [G.pylonN1, 'N1'],
   ]) {
-    const q = path.at(path.project(f.toWorld(s0, 0, 0).x, f.toWorld(s0, 0, 0).z));
+    const q = f.toWorld(s0, 0, geo.tCenter(s0));
     const ry = geo.roadY(s0);
     const g0 = Math.min(groundAt(ctx, q.x, q.z, name === 'N1' ? 20 : 8), ry - 20) - 6;
     const tcen = f.toLocal(q.x, q.z).t;
     masonry.setMatrix(f.matrix(s0, 0, tcen));
-    masonry.color(0xbdb8ad).glow(0.45);
+    masonry.color(0xa39e93).glow(0.45);
     masonry.box(-6.5, g0, -17.5, 6.5, ry - 0.5, 17.5);
     for (const side of [-1, 1]) {
       const tA = side * 14.8;
@@ -878,27 +904,33 @@ function* buildDeck(geo, paint, masonry, road, lat, lights, ctx) {
       masonry.box(-5.3, ry + 6.5, Math.min(tA, tB) + 0.5, 5.3, ry + 8.3, Math.max(tA, tB) - 0.5);
       masonry.box(-3.6, ry + 8.3, Math.min(tA, tB) + 0.9, 3.6, ry + 9.5, Math.max(tA, tB) - 0.9);
       // vertical recessed panels on the pylon faces
-      masonry.color(0xa9a498);
+      masonry.color(0x958f84);
       for (const sf of [-1, 1]) {
         for (const tt of [-12, -6, 0, 6, 12]) {
           masonry.box(sf * 6.5 - 0.2, g0 + 6, tt - 1.2, sf * 6.5 + 0.2, ry - 4, tt + 1.2, 'tb');
         }
       }
-      masonry.color(0xbdb8ad);
+      masonry.color(0xa39e93);
     }
     masonry.setMatrix(null);
   }
 
   // --- anchorage housings
   for (const a of [geo.anch.south, geo.anch.north]) {
-    const q = path.at(path.project(f.toWorld(a.s, 0, 0).x, f.toWorld(a.s, 0, 0).z));
+    const q = f.toWorld(a.s, 0, geo.tCenter(a.s));
     const ry = geo.roadY(a.s);
     const g0 = Math.min(groundAt(ctx, q.x, q.z, 25), ry - 12) - 6;
     const tcen = f.toLocal(q.x, q.z).t;
     masonry.setMatrix(f.matrix(a.s, 0, tcen));
-    masonry.color(0xb9b4a9).glow(0.35);
+    masonry.color(0xa29d92).glow(0.35);
     masonry.box(-32, g0, -22, 32, ry - 0.6, 22);
-    masonry.color(0xa8a397);
+    // vertical Art Deco pilasters and a weathered base course
+    masonry.color(0x938d82);
+    for (const sf of [-1, 1]) for (let tt = -18; tt <= 18; tt += 6) masonry.box(sf * 32 - 0.35, g0 + 4, tt - 1, sf * 32 + 0.35, ry - 5, tt + 1, 'tb');
+    for (const tf of [-1, 1]) for (let ss = -28; ss <= 28; ss += 7) masonry.box(ss - 1, g0 + 4, tf * 22 - 0.35, ss + 1, ry - 5, tf * 22 + 0.35, 'tb');
+    masonry.color(0x7f7a70);
+    masonry.box(-32.4, g0, -22.4, 32.4, g0 + 4, 22.4, 'b');
+    masonry.color(0x9a9489);
     masonry.box(-33, ry - 4.5, -23, 33, ry - 0.6, 23, 'b');
     // stepped buttresses
     for (const sf of [-1, 1]) {
@@ -946,10 +978,13 @@ function* buildDeck(geo, paint, masonry, road, lat, lights, ctx) {
   boxStrip(paint, approach, -0.5, 0.5, -3.6, -0.4, ORANGE_DARK, 0.3);
   yield;
   const bentStations = [];
-  for (let s = G.pylonS1 - 45; s > geo.sSouth + 20; s -= 45) bentStations.push(s);
-  for (let s = geo.anch.north.s + 70; s < geo.sNorth - 20; s += 45) bentStations.push(s);
-  for (const s of bentStations) {
-    const q = path.at(path.project(f.toWorld(s, 0, 0).x, f.toWorld(s, 0, 0).z));
+  // bents every 45 m of path length on the approaches (south of S1, north of the anchorage)
+  for (let S = 20; S < path.length - 15; S += 45) {
+    const q = path.at(S);
+    const s = f.toLocal(q.x, q.z).s;
+    if (s < G.pylonS1 - 30 || s > geo.anch.north.s + 55) bentStations.push({ S, s, q });
+  }
+  for (const { s, q } of bentStations) {
     const loc = f.toLocal(q.x, q.z);
     const ry = geo.roadY(s);
     const hw = halfAt(s) - 3.0;
@@ -1120,9 +1155,9 @@ function deckLights(geo, lights) {
     if (Math.abs(Math.abs(loc.s) - geo.sT) < 12) continue;
     const ry = geo.roadY(loc.s);
     for (const side of [-1, 1]) {
-      const t = side * (Math.abs(loc.s) < 1110 ? 9.0 : 9.0);
+      const t = side * 8.4;
       const p = { x: q.x - q.tz * t, z: q.z + q.tx * t };
-      lights.add({ x: p.x, y: ry + 8.2, z: p.z, color: [1.9, 1.0, 0.42], size: 3.2, day: 0.0, minPx: 1.4 });
+      lights.add({ x: p.x, y: ry + 7.1, z: p.z, color: [1.9, 1.0, 0.42], size: 3.2, day: 0.0, minPx: 1.4 });
     }
   }
   // mid-span navigation lights under the deck (green centre, white either side)
@@ -1143,6 +1178,22 @@ function deckLights(geo, lights) {
 
 /** Landmark list entry. */
 export function goldenGateInfo(geo) {
-  const c = geo.frame.toWorld(0, 0, 0);
-  return { x: c.x, y: 0, z: c.z, height: G.towerHeight };
+  const f = geo.frame;
+  const c = f.toWorld(0, 0, 0);
+  const axis = ((Math.atan2(f.ux, -f.uz) * 180) / Math.PI + 360) % 360; // bearing S tower -> N tower
+  const bottom = geo.roadY(0) + geo.deck.bottomChord - geo.deck.chordH / 2;
+  return {
+    x: c.x,
+    y: 0,
+    z: c.z,
+    height: G.towerHeight,
+    axisHeadingDeg: axis,
+    deckY: geo.roadY(0),
+    towers: [-1, 1].map((sg) => {
+      const p = f.toWorld(sg * geo.sT, 0, 0);
+      return { x: p.x, z: p.z, top: G.towerHeight };
+    }),
+    /** Mission helper: centre of the navigable gap under mid-span; fly through along headingDeg (or its reciprocal). */
+    flyUnder: [{ x: c.x, y: Math.round(bottom / 2), z: c.z, headingDeg: (axis + 90) % 360, maxY: bottom, halfWidth: 600 }],
+  };
 }

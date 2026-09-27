@@ -8,8 +8,10 @@
 //                                                            └─ sum ─ limiter ─ volume ─ mute ─ out
 //
 // View changes only move gains (smoothly) — filters are not swept abruptly — so switching
-// between cockpit and outside views cross-fades cleanly.
-import { Param } from './nodes.js';
+// between cockpit and outside views cross-fades cleanly. The exterior, cockpit, warning and world
+// paths are Gates: a path that stays silent disconnects, and every voice component that only
+// feeds it (e.g. the cockpit-only rumble while you watch from the tower) stops being processed.
+import { Param, Gate } from './nodes.js';
 
 /** WaveShaper curve over inputs ±2 (fed at half level): linear to 0.7, soft knee to 0.98. */
 export function safetyClipCurve(n = 4097) {
@@ -45,21 +47,22 @@ export class Mixer {
     this.extAir = lp(20000, 0.5);
     this.extGain = g(0);
     this.extPan = ac.createStereoPanner();
-    this.extIn.connect(this.extAir).connect(this.extGain).connect(this.extPan).connect(this.sum);
+    this.extIn.connect(this.extAir).connect(this.extGain);
+    this.extPan.connect(this.sum);
 
     this.intIn = g(1);
     this.intLp = lp(2500, 0.6);
     this.intGain = g(0);
-    this.intIn.connect(this.intLp).connect(this.intGain).connect(this.sum);
+    this.intIn.connect(this.intLp).connect(this.intGain);
 
     this.warnIn = g(1);
     this.warnGain = g(1);
-    this.warnIn.connect(this.warnGain).connect(this.sum);
+    this.warnIn.connect(this.warnGain);
 
     this.worldIn = g(1);
     this.worldLp = lp(20000, 0.5);
     this.worldGain = g(1);
-    this.worldIn.connect(this.worldLp).connect(this.worldGain).connect(this.sum);
+    this.worldIn.connect(this.worldLp).connect(this.worldGain);
 
     this.radioIn = g(1);
     this.radioGain = g(1);
@@ -84,13 +87,13 @@ export class Mixer {
 
     this.P = {
       extAir: new Param(this.extAir.frequency, { tau: 0.1, rel: 0.01 }),
-      extGain: new Param(this.extGain.gain, { tau: 0.06 }),
+      extGain: new Gate(this.extGain, [this.extPan], { tau: 0.06, idle: 1 }),
       pan: new Param(this.extPan.pan, { tau: 0.06, eps: 0.005 }),
       intLp: new Param(this.intLp.frequency, { tau: 0.3 }),
-      intGain: new Param(this.intGain.gain, { tau: 0.08 }),
-      warnGain: new Param(this.warnGain.gain, { tau: 0.1 }),
+      intGain: new Gate(this.intGain, [this.sum], { tau: 0.08, idle: 1 }),
+      warnGain: new Gate(this.warnGain, [this.sum], { tau: 0.1, idle: 1 }),
       worldLp: new Param(this.worldLp.frequency, { tau: 0.15, rel: 0.01 }),
-      worldGain: new Param(this.worldGain.gain, { tau: 0.15 }),
+      worldGain: new Gate(this.worldGain, [this.sum], { tau: 0.15, idle: 1 }),
       radioGain: new Param(this.radioGain.gain, { tau: 0.1 }),
       volume: new Param(this.volume.gain, { tau: 0.05 }),
       mute: new Param(this.mute.gain, { tau: 0.05 }),

@@ -44,6 +44,7 @@ ctx.airports   set by airports system (see Airports)
 ctx.landmarks  set by landmarks system (see Landmarks)
 ctx.ui         set by ui system (debug/scripting handle)
 ctx.city       set by city system: { roads (loaded roads data, reused by ambient traffic), stats() }
+ctx.audio      set by audio system: { unlocked, unlock(), say(text, {role}), play(name), stats() } (optional-chain it)
 ctx.ambient    set by ambient system: { aircraft [{x,y,z,heading,type,callsign}], boats [...] } (map dots, audio)
 ctx.cameraMode 'chase' | 'cockpit' | 'orbit' | 'tower' | 'flyby' | 'replay'
 ctx.paused, ctx.manual (deterministic test mode), ctx.time {elapsed, dt, frame}, ctx.fps, ctx.perf (adaptive resolution)

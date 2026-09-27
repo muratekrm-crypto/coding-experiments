@@ -138,11 +138,11 @@ if ( cityNW.y > 0.55 ) {
     gMetal = 0.85;
   } else {
     // punched windows: dark glass, some with blinds/curtains
-    // window glass: F0 ≈ 0.15 (double glazing reflects the sky/street), some with blinds
+    // window glass: reflects the sky/street (F0 ≈ 0.1) over a dim interior; some blinds/curtains
     float blinds = step( 0.78, rW ) * ( 1.0 - aCell );
-    glass = mix( vec3( 0.15, 0.165, 0.18 ) * ( 0.85 + 0.3 * rW ), vec3( 0.36, 0.33, 0.28 ), blinds * 0.6 + 0.1 * aCell );
-    gRough = mix( 0.1, 0.5, blinds );
-    gMetal = 0.85 * ( 1.0 - blinds );
+    glass = mix( vec3( 0.2, 0.215, 0.23 ) * ( 0.8 + 0.4 * rW ), vec3( 0.42, 0.38, 0.32 ), blinds * 0.6 + 0.1 * aCell );
+    gRough = mix( 0.12, 0.5, blinds );
+    gMetal = 0.5 * ( 1.0 - blinds );
   }
 
   if ( citySid == ${STYLE.VICTORIAN} ) {

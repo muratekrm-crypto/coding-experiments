@@ -101,7 +101,6 @@ uniform vec4 uRwC[MAX_RWY]; // sx, sz, dx, dz
 uniform vec4 uRwD[MAX_RWY]; // priority, rubberA, rubberB, 0
 uniform vec4 uGlA[MAX_RWY]; // designator glyphs of end A: digit0, digit1, letter
 uniform vec4 uGlB[MAX_RWY];
-uniform int uRwCount;
 uniform sampler2D uGlyphTex;
 uniform vec2 uGlyphRange[13];
 ${COVERAGE_GLSL}
@@ -237,7 +236,8 @@ vec2 runwayMarkings(vec2 uv, int ri, vec2 fw, out float rubber, out float padMas
   }
   // rubber deposits in the touchdown zone
   float rub = endA ? uRwD[ri].y : uRwD[ri].z;
-  rubber = rub * smoothstep(40.0, 260.0, s) * (1.0 - smoothstep(420.0, 1150.0, s)) * exp(-t * t / 60.0);
+  float gear = exp(-(abs(t) - 4.5) * (abs(t) - 4.5) / 14.0) + 0.6 * exp(-t * t / 30.0);
+  rubber = rub * smoothstep(60.0, 300.0, s) * (1.0 - smoothstep(500.0, 1250.0, s)) * min(gear, 1.0);
   return vec2(white, 0.0);
 }
 
@@ -263,7 +263,7 @@ uniform vec3 uFloodColor;
 varying vec4 vRw;
 varying vec3 vWPos;
 
-vec3 asphalt(vec2 wp, float base, float fineFade, float lanes) {
+vec3 asphalt(vec2 wp, float base, float fineFade) {
   float big = fbm3(wp * 0.012 + 3.7);
   float mid = fbm3(wp * 0.09 + 11.3);
   float fine = vnoise(wp * 2.7);
@@ -305,7 +305,6 @@ export function createPavement(ctx, layout, { poolTexture, poolBox }) {
     uRwD: { value: v4() },
     uGlA: { value: v4() },
     uGlB: { value: v4() },
-    uRwCount: { value: n },
     uGlyphTex: { value: null },
     uGlyphRange: { value: [] },
     uSlabAxis: { value: new THREE.Vector2(layout.runways[0].dx, layout.runways[0].dz) },
@@ -366,7 +365,7 @@ export function createPavement(ctx, layout, { poolTexture, poolBox }) {
           // grooved asphalt, darker oily centre lanes, slightly lighter edges
           float base = mix(0.1, 0.075, padMask);
           float centreBand = exp(-vRw.y * vRw.y / 90.0);
-          alb = asphalt(wp, base, fineFade, 1.0) * (1.0 - 0.18 * centreBand) * (1.0 + 0.1 * smoothstep(W * 0.3, W * 0.5, abs(vRw.y)));
+          alb = asphalt(wp, base, fineFade) * (1.0 - 0.18 * centreBand) * (1.0 + 0.1 * smoothstep(W * 0.3, W * 0.5, abs(vRw.y)));
           // paving lane joints every 25 ft
           alb *= 1.0 - 0.25 * periodicCov(vRw.y + W * 0.5 + 0.05, 7.62, 0.1, fwr.y) * (1.0 - padMask);
           // repair patches
@@ -388,9 +387,9 @@ export function createPavement(ctx, layout, { poolTexture, poolBox }) {
           float crack = (1.0 - smoothstep(0.0, fwidth(cn) * 1.2 + 0.0015, abs(cn - 0.5))) * step(0.62, vnoise(wp * 0.011 + 7.0));
           alb *= 1.0 - 0.38 * max(tcrack, crack) * (0.35 + 0.65 * fineFade);
           // rubber: long streaks along the runway
-          float streak = vnoise(vec2(vRw.x * 0.012, vRw.y * 0.9)) * 0.6 + vnoise(vec2(vRw.x * 0.05, vRw.y * 2.3)) * 0.4;
-          float rb = clamp(rubber * (0.55 + 0.9 * streak), 0.0, 1.0);
-          alb = mix(alb, vec3(0.022, 0.022, 0.024), rb * 0.85);
+          float streak = vnoise(vec2(vRw.x * 0.008, vRw.y * 0.7)) * 0.55 + vnoise(vec2(vRw.x * 0.03, vRw.y * 2.1)) * 0.45;
+          float rb = clamp(rubber * (0.35 + 1.1 * streak), 0.0, 1.0);
+          alb = mix(alb, vec3(0.018, 0.018, 0.02), rb * 0.9);
           // paint (worn, darkened by rubber)
           float wear = 0.78 + 0.22 * vnoise(wp * 0.6);
           float pw = paint.x * wear * (1.0 - 0.7 * rb);
@@ -399,10 +398,10 @@ export function createPavement(ctx, layout, { poolTexture, poolBox }) {
           alb = mix(alb, vec3(0.62, 0.42, 0.035), py);
           paintRough = max(pw, py);
         } else if (kind < 1.5) {
-          alb = asphalt(wp + 97.0, 0.118, fineFade, 0.0);
-          float cn = vnoise(wp * 0.04 + vec2(vnoise(wp * 0.13) * 1.5));
-          float crack = (1.0 - smoothstep(0.0, fwidth(cn) * 1.2 + 0.0018, abs(cn - 0.5))) * step(0.5, vnoise(wp * 0.013 + 3.0));
-          alb *= 1.0 - 0.35 * crack * (0.35 + 0.65 * fineFade);
+          alb = asphalt(wp + 97.0, 0.118, fineFade);
+          float cn = vnoise(wp * 0.05 + vec2(vnoise(wp * 0.17) * 1.2));
+          float crack = (1.0 - smoothstep(0.0, fwidth(cn) * 1.2 + 0.0012, abs(cn - 0.5))) * step(0.66, vnoise(wp * 0.011 + 3.0));
+          alb *= 1.0 - 0.22 * crack * (0.3 + 0.7 * fineFade);
         } else {
           alb = concrete(wp, fq, fineFade);
         }

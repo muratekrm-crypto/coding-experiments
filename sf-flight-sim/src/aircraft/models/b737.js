@@ -23,7 +23,7 @@ export const B737 = {
   id: 'b737',
   cg: { z: 17.4, y: -0.3 },
   groundY: -3.46,
-  eye: [-0.52, 0.95, 3.05],
+  eye: [-0.52, 0.84, 3.0],
   eyeTolerance: 0.8,
   wingspan: 35.8,
   length: 39.5,
@@ -40,7 +40,7 @@ export const B737 = {
 const TIP_Y = -0.4;
 const noseW = (z) => 0.9 * Math.sqrt(Math.max(z, 0) / 0.8);
 const YT = curve([
-  [0.8, 0.42], [1.5, 0.74], [2.1, 0.93], [2.6, 1.2], [3.3, 1.49], [4.2, 1.71], [5.3, 1.87], [6.5, 1.94], [7.5, 1.95],
+  [0.8, 0.3], [1.4, 0.47], [1.93, 0.57], [2.3, 0.8], [2.75, 1.1], [3.3, 1.4], [4.2, 1.68], [5.3, 1.86], [6.5, 1.94], [7.5, 1.95],
   [30.0, 1.95], [32, 1.9], [34, 1.72], [36, 1.45], [38, 1.1], [39.0, 0.88], [39.3, 0.8],
 ]);
 const YB = curve([
@@ -75,7 +75,7 @@ function section(z, S) {
     const k = Math.sqrt(Math.max(z, 0) / 0.8);
     S.w = noseW(z);
     S.yc = TIP_Y + (S.yc - TIP_Y) * k;
-    S.yt = S.yc + (0.42 - YC(0.8)) * k;
+    S.yt = S.yc + (YT(0.8) - YC(0.8)) * k;
     S.yb = S.yc + (-1.2 - YC(0.8)) * k;
     S.nt = S.nb = 2;
   }
@@ -90,6 +90,28 @@ function section(z, S) {
 const tmpS = {};
 const topAt = (z) => section(z, tmpS).yt;
 const botAt = (z) => section(z, tmpS).yb;
+
+// ---- cockpit windows: defined in (station z, angle θ from the top toward +x) so the forward-
+// facing windshield maps without distortion; side windows are given as side-view outlines.
+const CK = { z0: 1.6, z1: 4.4, t1: 0.28 }; // cylindrical-mapped cockpit band (|θ| < 0.28·360°)
+
+/** Angle θ (radians, from the top) where the section at z reaches height y (upper half). */
+export function b737ThetaAt(z, y) {
+  const S = section(z, {});
+  const k = Math.min(Math.max((y - S.yc) / (S.yt - S.yc), 0), 1);
+  return Math.acos(Math.pow(k, S.nt / 2));
+}
+
+const SIDE = (pts) => pts.map(([z, y]) => [z, b737ThetaAt(z, y) / (Math.PI * 2)]);
+const POST = 2.5 / 360; // centre post half width
+/** Cockpit windows as polygons in (z, t = θ/2π) for the RIGHT side (left: t → 1 - t). */
+export const B737_WINDOWS = [
+  // front pane: centre post → first side post
+  [[1.93, POST], [2.78, POST], [2.8, b737ThetaAt(2.8, 1.03) / (Math.PI * 2)], [2.42, b737ThetaAt(2.42, 0.57) / (Math.PI * 2)]],
+  SIDE([[2.87, 0.6], [3.3, 0.62], [3.3, 1.28], [2.87, 1.06]]),
+  SIDE([[3.37, 0.62], [3.72, 0.63], [3.72, 1.4], [3.37, 1.32]]),
+  SIDE([[3.79, 0.65], [4.13, 0.67], [4.11, 1.33], [3.79, 1.42]]),
+];
 
 // wing planform (right wing, model coords)
 const WING = {
@@ -135,11 +157,6 @@ function paintLivery(atlas, R) {
     };
     band(0.02, 0.2, ORANGE);
     band(0.24, 0.27, GOLD);
-    // cockpit windows (black with frames)
-    const cw = [[2.15, 0.83], [2.62, 1.1], [3.05, 1.38], [3.62, 1.54], [4.1, 1.46], [4.1, 1.02], [3.4, 0.98], [2.2, 0.72]];
-    reg.poly(cw, GLASS, GLASS_ORM);
-    for (const z of [2.72, 3.28, 3.72]) reg.line([[z, 0.7], [z, 1.7]], 0.07, '#dfe3e6', PAINT);
-    reg.line([...cw, cw[0]], 0.05, '#dfe3e6', PAINT);
     // cabin windows
     for (const z of cabinWindows()) reg.roundRect(z, 0.36, 0.25, 0.34, 0.08, '#20272f', GLASS_ORM);
     // doors (L1/R1 forward, L2/R2 aft, overwing exits) + cargo doors
@@ -277,6 +294,54 @@ function towerMarkParam(reg, s, t, size) {
   });
 }
 
+/**
+ * Cockpit band (cylindrical z × θ mapping): copy the livery from the side regions pixel by pixel
+ * (so the seams match exactly), then paint the windows in (z, θ).
+ */
+function paintCockpitBand(atlas, R) {
+  const { g, o } = atlas;
+  if (!g) return;
+  const S = {};
+  for (const [reg, src, left] of [
+    [R.ckR, R.fusR, false],
+    [R.ckL, R.fusL, true],
+  ]) {
+    const W = reg.w;
+    const H = reg.h;
+    const dstC = g.getImageData(reg.x, reg.y, W, H);
+    const dstO = o.getImageData(reg.x, reg.y, W, H);
+    const srcC = g.getImageData(src.x, src.y, src.w, src.h);
+    const srcO = o.getImageData(src.x, src.y, src.w, src.h);
+    for (let j = 0; j < H; j++) {
+      for (let i = 0; i < W; i++) {
+        const z = reg.a0 + ((i + 0.5) / W) * (reg.a1 - reg.a0);
+        const t = reg.b1 + ((j + 0.5) / H) * (reg.b0 - reg.b1);
+        const th = t * Math.PI * 2;
+        section(z, S);
+        const c = Math.abs(Math.cos(th));
+        const y = S.yc + (S.yt - S.yc) * Math.pow(c, 2 / S.nt);
+        const sx = Math.min(src.w - 1, Math.max(0, Math.floor(src.px(z) - src.x)));
+        const sy = Math.min(src.h - 1, Math.max(0, Math.floor(src.py(y) - src.y)));
+        const si = (sy * src.w + sx) * 4;
+        const di = (j * W + i) * 4;
+        for (let k = 0; k < 4; k++) {
+          dstC.data[di + k] = srcC.data[si + k];
+          dstO.data[di + k] = srcO.data[si + k];
+        }
+      }
+    }
+    g.putImageData(dstC, reg.x, reg.y);
+    o.putImageData(dstO, reg.x, reg.y);
+    // windows + frames
+    for (const w of B737_WINDOWS) {
+      const pts = left ? w.map(([z, t]) => [z, 1 - t]) : w;
+      reg.poly(pts, GLASS, GLASS_ORM);
+      // frame width in t units (the band's vertical axis is θ/2π): ~4 cm on a ~1.4 m radius
+      reg.line([...pts, pts[0]], 0.0045, '#d9dde0', PAINT);
+    }
+  }
+}
+
 /** Stylised Art-Deco suspension tower (two legs + portal struts) centred at (z, y), height h. */
 function towerMark(reg, z, y, h) {
   const w = h * 0.2;
@@ -323,6 +388,8 @@ export function buildB737(spec) {
     wlR: atlas.region('wlR', 1000, 1570, 300, 300, 2.2, 0, 0, 2.6),
     fan: atlas.region('fan', 1300, 1570, 200, 100, 0, 1, 0, 1),
     spin: atlas.region('spin', 1300, 1670, 200, 100, 0, 1, 0, 1),
+    ckR: atlas.region('ckR', 1500, 1400, 548, 300, CK.z0, CK.z1, CK.t1, 0),
+    ckL: atlas.region('ckL', 1500, 1700, 548, 300, CK.z0, CK.z1, 1 - CK.t1, 1),
   };
   const sw = {
     white: atlas.swatch('white', WHITE, 0.3, 0),
@@ -362,6 +429,7 @@ export function buildB737(spec) {
     g.stroke();
   });
   paintLivery(atlas, R);
+  paintCockpitBand(atlas, R);
 
   // ---- bones ------------------------------------------------------------------------------
   const wingSpanS = (x) => x / WING.tip; // stations are laid out ~ linearly in x
@@ -413,18 +481,33 @@ export function buildB737(spec) {
   // ---- fuselage ---------------------------------------------------------------------------
   const body = mb.buf('body');
   const fus = loftFn(0, Z_END, section);
-  const zs = mergeSamples(powspace(12, 0, 0.8, 1.8), linspace(16, 0.8, 6.5), linspace(34, 6.5, 27), linspace(26, 27, 39.3), linspace(4, 39.3, Z_END));
-  const ss = zs.map((z) => z / Z_END);
+  const zs = mergeSamples(powspace(12, 0, 0.8, 1.8), linspace(20, 0.8, 6.5), [CK.z0, CK.z1], linspace(34, 6.5, 27), linspace(26, 27, 39.3), linspace(4, 39.3, Z_END));
+  const ssAll = zs.map((z) => z / Z_END);
+  const sCk0 = CK.z0 / Z_END;
+  const sCk1 = CK.z1 / Z_END;
+  const ssCk = ssAll.filter((v) => v >= sCk0 - 1e-9 && v <= sCk1 + 1e-9);
+  const ssFwd = ssAll.filter((v) => v <= sCk0 + 1e-9);
+  const ssAft = ssAll.filter((v) => v >= sCk1 - 1e-9);
+  const ss = ssAll;
   const outward = (p) => {
     const S = section(p.z, {});
     return new THREE.Vector3(p.x, p.y - S.yc, 0);
   };
   const uvBelly = (p, s, t, out) => R.belly.uv(p.z, p.x, out);
-  // right: side [0, .38], belly [.38, .5]; left: belly [.5, .62], side [.62, 1]
-  emitSurface(body, fus, ss, linspace(20, 0, 0.38), { uv: uvSide(R.fusR), expect: { s: 0.5, t: 0.2, dir: outward } });
+  // right: side [0, .38], belly [.38, .5]; left: belly [.5, .62], side [.62, 1]; the cockpit band
+  // (z ∈ [1.6, 4.4], |θ| < 100°) uses the cylindrical (z, t) mapping
+  const uvCkR = (p, s2, t, out) => R.ckR.uv(p.z, t, out);
+  const uvCkL = (p, s2, t, out) => R.ckL.uv(p.z, t, out);
+  for (const part of [ssFwd, ssAft]) {
+    emitSurface(body, fus, part, linspace(20, 0, 0.38), { uv: uvSide(R.fusR), expect: { s: 0.5, t: 0.2, dir: outward } });
+    emitSurface(body, fus, part, linspace(20, 0.62, 1), { uv: uvSide(R.fusL), expect: { s: 0.5, t: 0.8, dir: outward } });
+  }
+  emitSurface(body, fus, ssCk, linspace(28, 0, CK.t1), { uv: uvCkR, expect: { s: 0.08, t: 0.1, dir: outward } });
+  emitSurface(body, fus, ssCk, linspace(6, CK.t1, 0.38), { uv: uvSide(R.fusR), expect: { s: 0.08, t: 0.33, dir: outward } });
+  emitSurface(body, fus, ssCk, linspace(6, 0.62, 1 - CK.t1), { uv: uvSide(R.fusL), expect: { s: 0.08, t: 0.67, dir: outward } });
+  emitSurface(body, fus, ssCk, linspace(28, 1 - CK.t1, 1), { uv: uvCkL, expect: { s: 0.08, t: 0.9, dir: outward } });
   emitSurface(body, fus, ss, linspace(8, 0.38, 0.5), { uv: uvBelly, expect: { s: 0.5, t: 0.45, dir: outward } });
   emitSurface(body, fus, ss, linspace(8, 0.5, 0.62), { uv: uvBelly, expect: { s: 0.5, t: 0.55, dir: outward } });
-  emitSurface(body, fus, ss, linspace(20, 0.62, 1), { uv: uvSide(R.fusL), expect: { s: 0.5, t: 0.8, dir: outward } });
   // APU exhaust
   emitSurface(body, revolveFn(profilePath([[0, 0.2], [0.15, 0.19], [0.16, 0.0001]]), { center: [0, YC(39.3), 39.3], axis: [0, 0, 1] }), linspace(4), linspace(17), {
     uv: sw.black,
@@ -842,3 +925,5 @@ function animate737(b, v, gear, spoilerDefs) {
     hinge(b[w.bone], v.wheelAngle[w.index] ?? 0);
   }
 }
+
+export { section as b737Section, CK as B737_CK };

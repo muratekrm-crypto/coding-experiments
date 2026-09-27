@@ -100,7 +100,7 @@ describe('speech queue', () => {
     q.volume = 0.5;
     q.say({ text: 'pull up', role: 'gpws', priority: 5 });
     const u = synth.spoken[0];
-    expect(u.volume).toBeCloseTo(0.95 * 0.5);
+    expect(u.volume).toBeCloseTo(0.95 * 0.5); // GPWS stays loud; ATC is quieter
     expect(u.pitch).toBeLessThan(1);
     expect(u.lang).toMatch(/^en/);
     synth.speaking = null; // engine lost the utterance silently

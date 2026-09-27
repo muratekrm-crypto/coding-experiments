@@ -67,7 +67,8 @@ export function readState(st, profile, fs, dt, o = {}) {
   o.onGround = !!st.onGround;
   o.groundType = typeof st.groundType === 'string' ? st.groundType : 'runway';
   o.groundSpeed = Math.max(0, finite(st.groundSpeed, vel ? Math.hypot(finite(vel.x), finite(vel.z)) : 0));
-  o.scraping = st.scraping === true ? 1 : clamp01(finite(st.scraping, 0));
+  // boolean, 0..1 intensity, or a truthy tag ('belly', 'wingtip') depending on the flight model
+  o.scraping = typeof st.scraping === 'number' ? clamp01(finite(st.scraping, 0)) : st.scraping ? 1 : 0;
   o.stallWarning = !!st.stallWarning;
   o.stall = !!st.stall;
   o.gearPosition = clamp01(finite(st.gearPosition, st.gearDown === false ? 0 : 1));
@@ -315,14 +316,17 @@ export const SURFACES = {
 export function airframeParams(s, p, doppler = 1, o = {}) {
   const ias = s.crashed ? 0 : s.ias;
   const q = Math.min((ias / p.windRef) ** 2, 2.5);
-  const slip = 1 + 0.03 * Math.min(Math.abs(s.sideslip), 20);
+  // sideslip and high AoA make the flow noisier (separated, turbulent air)
+  const slip = 1 + 0.03 * Math.min(Math.abs(s.sideslip), 20) + 0.02 * clamp(s.aoa - 5, 0, 20);
   o.windGain = q * p.windScale * slip * 0.5;
   o.windHz = clamp(260 + ias * 16, 200, 3600);
   o.hissGain = clamp((ias / (p.windRef * 1.4)) ** 3, 0, 1.5) * 0.12 * p.hissScale;
   o.windLowGain = q * 0.35 * p.interiorWind;
   const airborne = !s.onGround && !s.crashed;
   const buffet = smoothstep(p.buffetAoa[0], p.buffetAoa[1], s.aoa) + (s.stall ? 0.6 : 0);
-  o.buffetGain = airborne ? clamp(buffet, 0, 1.4) * clamp(ias / 30, 0, 1.2) * 0.6 : 0;
+  // deployed speedbrakes shake the airframe too (∝ dynamic pressure)
+  const sbBuffet = s.speedbrake * p.speedbrakeDrag * Math.min(q, 2) * 0.35;
+  o.buffetGain = airborne ? (clamp(buffet, 0, 1.4) * clamp(ias / 30, 0, 1.2) + sbBuffet) * 0.6 : 0;
   o.dragGain = Math.min(q, 2.2) * (s.gearPosition * p.gearDrag + s.flaps * p.flapDrag + s.speedbrake * p.speedbrakeDrag) * 0.35;
   const gs = s.onGround && !s.crashed ? s.groundSpeed : 0;
   const surf = SURFACES[s.groundType] ?? SURFACES.ground;

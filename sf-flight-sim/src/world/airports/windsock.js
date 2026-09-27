@@ -53,7 +53,6 @@ export function createWindsocks(positions) {
   mesh.frustumCulled = false;
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
-  const q2 = new THREE.Quaternion();
   const e = new THREE.Euler();
   const one = new THREE.Vector3(1, 1, 1);
   const p = new THREE.Vector3();
@@ -82,7 +81,6 @@ export function createWindsocks(positions) {
         mesh.setMatrixAt(i, m);
       });
       mesh.instanceMatrix.needsUpdate = true;
-      void q2;
     },
   };
 }

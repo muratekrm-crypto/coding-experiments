@@ -94,6 +94,7 @@ export function createResults(ctx, deps) {
     },
     hide() {
       open = false;
+      if (el.contains(document.activeElement)) document.activeElement.blur();
       el.classList.add('sf-hidden');
     },
     render() {

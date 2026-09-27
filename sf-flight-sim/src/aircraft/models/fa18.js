@@ -159,7 +159,6 @@ function paintLivery(atlas, R, wingLE) {
     reg.poly([...le, ...le2.reverse()], GOLD, GOLD_ORM);
     reg.rect(5.55, -13.2, 6.3, -10.8, GOLD, GOLD_ORM);
     if (isTop) {
-      reg.text('5', 3.0, -11.4, 0.7, { color: GOLD, orm: GOLD_ORM, font: '900 {px}px "Arial Black", Arial, sans-serif' });
       for (let x = 1.2; x < 5.5; x += 0.5) reg.line([[x, -wingLE(x) - 0.3], [x, -12.8]], 0.005, 'rgba(0,0,0,0.25)', null);
     }
   }
@@ -340,7 +339,7 @@ export function buildFA18(spec) {
   }
   const pilotBone = mb.boneIndex('pilot');
   // ejection seat + pilot (hidden in the cockpit view)
-  strut(mb, [0, 0.45, 5.95], [0, 1.25, 6.12], [0.26, 0.12], { bone: pilotBone, uv: sw.seat, side: [1, 0, 0], segments: 8 });
+  strut(mb, [0, 0.45, 5.95], [0, 1.25, 6.12], [0.26, 0.12], { uv: sw.seat, side: [1, 0, 0], segments: 8 });
   strut(mb, [0, 0.62, 5.75], [0, 1.02, 5.8], [0.21, 0.14], { bone: pilotBone, uv: sw.suit, side: [1, 0, 0], segments: 10 });
   emitSurface(body, revolveFn(profilePath([[-0.16, 0.0001], [-0.13, 0.1], [0, 0.145], [0.1, 0.12], [0.15, 0.0001]]), { center: [0, 1.15, 5.72], axis: [0, 1, 0], ref: [0, 0, -1] }), linspace(8), linspace(15), {
     uv: sw.helmet,
@@ -355,10 +354,8 @@ export function buildFA18(spec) {
     out.set(Math.sin(a) * 0.15, y, 5.72 - Math.cos(a) * 0.15);
   }, linspace(3), linspace(9), { uv: sw.visor, bone: pilotBone, expect: { s: 0.5, t: 0.5, dir: [0, 0, -1] } });
   // glareshield + HUD frame
-  strut(mb, [0, 0.8, 4.55], [0, 0.86, 4.9], [0.34, 0.06], { uv: sw.glare, side: [1, 0, 0], segments: 8 });
-  const hud = patchFn([-0.1, 0.9, 4.62], [0.1, 0.9, 4.62], [0.1, 1.08, 4.7], [-0.1, 1.08, 4.7]);
-  emitSurface(glass, hud, linspace(2), linspace(2), { uv: sw.white, expect: { s: 0.5, t: 0.5, dir: [0, 0.3, -1] } });
-  emitSurface(glass, hud, linspace(2), linspace(2), { uv: sw.white, expect: { s: 0.5, t: 0.5, dir: [0, -0.3, 1] } });
+  strut(mb, [0, 0.8, 4.42], [0, 0.84, 4.68], [0.33, 0.05], { uv: sw.glare, side: [1, 0, 0], segments: 8 });
+  // (the HUD combiner glass + symbology live in the cockpit interior: cockpit/fa18.js)
 
   // ---- intakes -------------------------------------------------------------------------------
   for (const side of [-1, 1]) {
@@ -401,13 +398,7 @@ export function buildFA18(spec) {
   const uvWT = (p, s, t, out) => R.wingTop.uv(Math.abs(p.x), -p.z, out);
   const uvWB = (p, s, t, out) => R.wingBot.uv(Math.abs(p.x), -p.z, out);
   const wingUV = (p, s, t, out) => (t <= 0.5 ? uvWT(p, s, t, out) : uvWB(p, s, t, out));
-  const lexStations = (side) => [
-    { le: [side * 0.5, 0.24, 3.9], chord: 5.4, tc: 0.03 },
-    { le: [side * 0.8, 0.23, 5.1], chord: 4.2, tc: 0.03 },
-    { le: [side * 1.1, 0.21, 6.4], chord: 2.95, tc: 0.035 },
-    { le: [side * 1.45, 0.19, 7.6], chord: 1.8, tc: 0.04 },
-    { le: [side * 1.78, 0.16, 8.95], chord: 0.5, tc: 0.04 },
-  ];
+  const lexStations = (side) => LEX_PTS.map(([x, z], i) => ({ le: [side * x, 0.24 - i * 0.02, z], chord: 9.35 - z + (i === LEX_PTS.length - 1 ? 0.35 : 0.2), tc: i === 0 ? 0.025 : 0.03 }));
   for (const side of [-1, 1]) {
     const L = side < 0 ? 'L' : 'R';
     liftingSurface(mb, { stations: lexStations(side), uv: wingUV, uvEdge: sw.blue, spanSamples: 30, chordSamples: 20, capTip: false });
@@ -448,10 +439,12 @@ export function buildFA18(spec) {
     const sp = finSpan(side);
     const upv = [side * Math.cos(cant), -Math.sin(cant), 0];
     const finSt = (h, chord, tc) => ({ le: [r0[0] + sp[0] * h, r0[1] + sp[1] * h, 11.5 + h * Math.tan(35 * DEG)], chord, tc, up: upv });
-    const finReg = side < 0 ? R.finL : R.finR;
+    // choose the region by which way the face looks (outboard = upper surface, t < .5), so the
+    // numbers read correctly on both faces of both fins
     const finUV = (p, s, t, out) => {
       const h = (p.x - r0[0]) * sp[0] + (p.y - r0[1]) * sp[1];
-      return finReg.uv(p.z, h, out);
+      const facesPlusX = (t <= 0.5 ? side : -side) > 0;
+      return (facesPlusX ? R.finR : R.finL).uv(p.z, h, out);
     };
     liftingSurface(mb, {
       stations: [finSt(-0.25, 3.35, 0.06), finSt(0, 3.2, 0.055), finSt(2.45, 1.25, 0.045), finSt(2.55, 1.05, 0.04)],
@@ -526,7 +519,7 @@ export function buildFA18(spec) {
       tail: [0, -0.45, 16.6],
       nose: [0, -0.3, 1.5],
       engines: [[-0.47, 0, 12], [0.47, 0, 12]],
-      lex: [[-0.75, 0.32, 5.2], [-1.65, 0.27, 8.8], [0.75, 0.32, 5.2], [1.65, 0.27, 8.8]],
+      lex: [[-0.8, 0.3, 4.9], [-1.8, 0.24, 8.9], [0.8, 0.3, 4.9], [1.8, 0.24, 8.9]],
     },
     cg: FA18.cg,
     groundY: FA18.groundY,
@@ -535,15 +528,18 @@ export function buildFA18(spec) {
     length: FA18.length,
     chase: { distance: 25, height: 5 },
     cockpitFov: 74,
-    cockpitPitch: -3,
+    cockpitPitch: -10,
     propRevPerSec: () => 0,
     animate: (bones, v) => animateFA18(bones, v, gear, ab),
   };
 }
 
+// LEX leading edge (x, z): a long convex "cobra hood" from the cockpit to the wing root
+const LEX_PTS = [[0.5, 3.7], [0.82, 4.7], [1.12, 5.9], [1.42, 7.1], [1.7, 8.25], [1.95, 9.3]];
+
 function lexLE(x) {
   // piecewise-linear through the LEX stations (x → LE z)
-  const pts = [[0.5, 3.9], [0.8, 5.1], [1.1, 6.4], [1.45, 7.6], [1.78, 8.95]];
+  const pts = LEX_PTS;
   if (x <= pts[0][0]) return pts[0][1];
   for (let i = 0; i < pts.length - 1; i++) {
     const [x0, z0] = pts[i];
@@ -669,3 +665,5 @@ function animateFA18(b, v, gear, ab) {
   }
   ab.update(v.ab, v.rpm, v.dt ?? 0.016);
 }
+
+export { section as fa18Section };

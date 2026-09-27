@@ -81,6 +81,7 @@ export function createCrashScreen(ctx, deps) {
     hide() {
       open = false;
       replaying = false;
+      if (el.contains(document.activeElement)) document.activeElement.blur();
       paint();
     },
     setReplay(active) {

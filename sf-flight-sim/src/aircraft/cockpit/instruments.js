@@ -587,11 +587,12 @@ export function drawHUD(g, W, H, I, pxPerRad, boresightY = 0.42) {
   g.clearRect(0, 0, W, H);
   const cx = W / 2;
   const cy = H * boresightY;
-  const green = 'rgba(80,255,120,0.95)';
+  const green = 'rgba(90,255,130,1)';
   g.strokeStyle = green;
   g.fillStyle = green;
-  g.lineWidth = 2;
-  g.font = '700 18px Arial, sans-serif';
+  g.lineWidth = 3.5;
+  g.lineJoin = 'round';
+  g.font = '700 24px Arial, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   // pitch ladder (rotates with roll, offset with pitch)
@@ -671,13 +672,13 @@ export function drawHUD(g, W, H, I, pxPerRad, boresightY = 0.42) {
   g.closePath();
   g.stroke();
   // airspeed and altitude boxes
-  g.strokeRect(W * 0.1, cy - 16, 76, 32);
-  g.fillText(String(Math.round(I.ias)), W * 0.1 + 38, cy);
-  g.strokeRect(W * 0.9 - 88, cy - 16, 88, 32);
-  g.fillText(String(Math.round(I.alt / 10) * 10), W * 0.9 - 44, cy);
+  g.strokeRect(W * 0.06, cy - 20, 92, 40);
+  g.fillText(String(Math.round(I.ias)), W * 0.06 + 46, cy);
+  g.strokeRect(W * 0.94 - 104, cy - 20, 104, 40);
+  g.fillText(String(Math.round(I.alt / 10) * 10), W * 0.94 - 52, cy);
   // AoA, Mach, G
   g.textAlign = 'left';
-  g.font = '700 16px Arial, sans-serif';
+  g.font = '700 22px Arial, sans-serif';
   g.fillText(`α ${I.aoa.toFixed(1)}`, W * 0.08, cy + 50);
   g.fillText(`M ${I.mach.toFixed(2)}`, W * 0.08, cy + 74);
   g.fillText(`G ${I.g.toFixed(1)}`, W * 0.08, cy + 98);

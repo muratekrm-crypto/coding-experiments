@@ -178,3 +178,25 @@ describe('A-weighting', () => {
     expect(aWeightedDb(powerSpectrum(low, SR, { size: 8192 }))).toBeLessThan(20 * Math.log10(0.5 / Math.SQRT2) - 25);
   });
 });
+
+describe('Gate (sleeping gain stage)', () => {
+  it('connects on demand, sleeps only after staying silent, never cuts immediately', async () => {
+    const { Gate } = await import('./nodes.js');
+    const calls = [];
+    const param = { value: 0, minValue: -1e9, maxValue: 1e9, setTargetAtTime: (v, t) => calls.push(['target', v, t]), setValueAtTime: (v, t) => calls.push(['value', v, t]), cancelScheduledValues: () => {} };
+    const node = { gain: param, conns: 0, connect() { this.conns++; }, disconnect() { this.conns = 0; } };
+    const g = new Gate(node, [{}, {}], { idle: 0.5 });
+    g.set(0, 0);
+    expect(node.conns).toBe(0); // starts asleep
+    g.set(0.3, 0.1);
+    expect(node.conns).toBe(2); // wakes, feeding both destinations
+    g.set(0, 0.2, true); // snap to silence: still connected (may be audible until the snap)
+    expect(node.conns).toBe(2);
+    g.set(0, 0.5);
+    expect(node.conns).toBe(2);
+    g.set(0, 0.8); // silent for > idle
+    expect(node.conns).toBe(0);
+    g.set(0.1, 0.9);
+    expect(node.conns).toBe(2);
+  });
+});

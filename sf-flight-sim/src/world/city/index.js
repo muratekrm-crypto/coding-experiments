@@ -6,7 +6,7 @@
 //   lights.js      street lights + aviation obstruction lights (night)
 //   trees.js       streamed instanced trees (3D near, impostors far)
 import * as THREE from 'three';
-import { createBuildings } from './buildings.js';
+import { createBuildings, createBuildingWorkers } from './buildings.js';
 import { createRoads } from './roads.js';
 import { createStreetLights, createAviationLights, pointScale } from './lights.js';
 import { createTrees } from './trees.js';
@@ -210,11 +210,39 @@ export async function init(ctx, { allowMock = false } = {}) {
   let rFrac = 0;
   const report = () => progress('City: loading buildings & roads…', 0.1 + 0.6 * (0.7 * bFrac + 0.3 * rFrac));
   const landcoverPromise = loadLandcover(ctx); // not awaited: trees appear when it lands
-  const [B0, R0, staticExclusions] = await Promise.all([
-    loadData(ctx, 'buildings.bin', 'buildings', 'loadBuildings', (f) => ((bFrac = f), report()), parseBuildingsV1),
+  // buildings.bin is parsed inside the building workers (keeps ~0.5 s off the main thread)
+  const pool = createBuildingWorkers();
+  const loadBuildingsData = async () => {
+    let bytes = null;
+    try {
+      bytes = await ctx.data.binary('buildings.bin', { onProgress: (f) => ((bFrac = f), report()) });
+    } catch (err) {
+      console.warn('[city] buildings.bin unavailable', err?.message ?? err);
+      return { B: null, inWorkers: false };
+    }
+    const t = performance.now();
+    const fromWorker = await pool.load(bytes);
+    if (fromWorker) {
+      parseMs['buildings.bin (worker)'] = Math.round(performance.now() - t);
+      return { B: fromWorker, inWorkers: true };
+    }
+    const mod = await loader('buildings');
+    const fn = mod?.loadBuildings ?? parseBuildingsV1;
+    try {
+      const B = fn(bytes);
+      parseMs['buildings.bin'] = Math.round(performance.now() - t);
+      return { B, inWorkers: false };
+    } catch (err) {
+      console.warn('[city] buildings.bin could not be parsed', err);
+      return { B: null, inWorkers: false };
+    }
+  };
+  const [bRes, R0, staticExclusions] = await Promise.all([
+    loadBuildingsData(),
     loadData(ctx, 'roads.bin', 'roads', 'loadRoads', (f) => ((rFrac = f), report()), parseRoadsV1),
     loadStaticExclusions(),
   ]);
+  const B0 = bRes.B;
   const B = B0 ?? (allowMock ? createMockBuildings() : null);
   const R = R0 ?? (allowMock ? createMockRoads() : null);
   if (!B0) console.warn(`[city] buildings.bin not available${B ? ' — using the mock city' : ''}`);
@@ -239,7 +267,9 @@ export async function init(ctx, { allowMock = false } = {}) {
     const p = ctx.aircraft?.state?.position;
     return p ? [p] : spawnPt ? [spawnPt] : [];
   };
-  const buildings = B ? createBuildings(ctx, B, { exclusions: initial, kinds: kindCodes(B), nameOf: makeNameOf(B), focus }) : null;
+  const buildings = B
+    ? createBuildings(ctx, B, { exclusions: initial, kinds: kindCodes(B), nameOf: makeNameOf(B), focus, pool, workersHaveData: bRes.inWorkers && B === B0 })
+    : (pool.terminate(), null);
   if (buildings) {
     ctx.scene.add(buildings.group);
     ctx.world.addObstacle(buildings.obstacles);
@@ -290,7 +320,7 @@ export async function init(ctx, { allowMock = false } = {}) {
     }
     aviation.uniforms.uScale.value = scale;
     aviation.update(buildings, { night: n, time: clock });
-    if (trees) trees.update(ctx.camera, { dt, unlimited });
+    if (trees) trees.update(ctx.camera, { dt, unlimited, night: n });
   }
 
   ctx.city = {

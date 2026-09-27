@@ -104,10 +104,16 @@ uniform float uLandOn;
 uniform sampler2D tCanopy; // R per-crown tint, G crown brightness, BA crown relief gradient
 uniform sampler2D tGround; // R grain, G streaks, BA grain relief gradient
 uniform float uNight;
+uniform vec3 uKeyDir;      // direction toward the key light (sun / moon), world space
 uniform vec3 uS2Sun;       // sun direction of the imagery acquisitions (shadow compensation)
 uniform float uAlbedoGain;
 uniform float uDetail;     // detail strength 0..1
 uniform float uGlow;       // night glow intensity of built-up areas
+uniform sampler2D tSunNear; // key-light visibility (terrain horizon shadows), see sunshadow.js
+uniform sampler2D tSunFar;
+uniform vec4 uSunNearR;
+uniform vec4 uSunFarR;
+uniform float uSunOn;
 uniform int uDebug;
 varying vec3 vTPos;
 varying vec2 vTInfo;
@@ -300,6 +306,8 @@ const FRAG_ALBEDO = /* glsl */ `
   vec2 tG = tCrownG * (1.1 * tCover * tNearC);
   tG += tGfG * (0.05 * tGrass + 0.35 * tRockW + 0.02 * tSandW) * tNear;
   vec3 tNw = tBump(tNg, tG);
+  // detail relief cannot catch light on slopes that face away from it (ridge self-shadowing)
+  tNw = normalize(mix(tNg, tNw, smoothstep(-0.02, 0.22, dot(tNg, uKeyDir))));
   if (tH < -0.5) tNw = tNg;
 
   float tRough = mix(0.93, 0.82, tUrban);
@@ -320,6 +328,17 @@ const FRAG_ALBEDO = /* glsl */ `
     tAlb *= 0.55 + 0.45 * (1.0 - vTInfo.y);
   } else if (uDebug == 2) {
     tAlb = tNw * 0.5 + 0.5;
+  }
+  // terrain-scale shadow of the key light (multiplies directional light 0 below)
+  float tSunVis = 1.0;
+  if (uSunOn > 0.5) {
+    float vf = 1.0;
+    if (tInRect(tP, uSunFarR)) vf = texture(tSunFar, (tP - uSunFarR.xy) / (uSunFarR.zw - uSunFarR.xy)).r;
+    tSunVis = vf;
+    if (tInRect(tP, uSunNearR)) {
+      float vn = texture(tSunNear, (tP - uSunNearR.xy) / (uSunNearR.zw - uSunNearR.xy)).r;
+      tSunVis = mix(vf, vn, tEdgeW(tP, uSunNearR, 1500.0));
+    }
   }
   diffuseColor.rgb = tAlb;
 `;
@@ -369,11 +388,17 @@ export function createTerrainMaterial({ grids, textures, ranges }) {
     tCanopy: { value: textures.canopy },
     tGround: { value: textures.ground },
     uNight: { value: 0 },
+    uKeyDir: { value: new THREE.Vector3(0.3, 0.8, 0.5).normalize() },
     // Sentinel-2 overpass ~10:40 local solar time, Aug–Oct composite: sun azimuth ~150 deg, elevation ~48 deg
     uS2Sun: { value: new THREE.Vector3(0.334, 0.743, 0.579).normalize() },
     uAlbedoGain: { value: 1.0 },
     uDetail: { value: 1.0 },
     uGlow: { value: 0.009 },
+    tSunNear: { value: black },
+    tSunFar: { value: black },
+    uSunNearR: { value: new THREE.Vector4(0, 0, 1, 1) },
+    uSunFarR: { value: new THREE.Vector4(0, 0, 1, 1) },
+    uSunOn: { value: 0 },
     uDebug: { value: 0 },
   };
   if (ranges) setMorphUniforms(uniforms, ranges);
@@ -391,10 +416,39 @@ export function createTerrainMaterial({ grids, textures, ranges }) {
       .replace('#include <map_fragment>', FRAG_ALBEDO)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = tRough;')
       .replace('#include <normal_fragment_begin>', FRAG_NORMAL)
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += tEmissive;');
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += tEmissive;')
+      .replace('#include <lights_fragment_begin>', keyLightPatched());
   };
   material.customProgramCacheKey = () => 'sf-terrain-v1';
   return { material, uniforms };
+}
+
+/** lights_fragment_begin with the key light (first directional / sun light) scaled by tSunVis. */
+function keyLightPatched() {
+  const chunk = THREE.ShaderChunk.lights_fragment_begin;
+  const out = chunk
+    .replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n\t\tif ( UNROLLED_LOOP_INDEX == 0 ) directLight.color *= tSunVis;')
+    .replace('getSunLightInfo( sunLight, directLight );', 'getSunLightInfo( sunLight, directLight );\n\t\tif ( UNROLLED_LOOP_INDEX == 0 ) directLight.color *= tSunVis;');
+  if (out === chunk) console.warn('[terrain] could not patch lights_fragment_begin: terrain-scale sun shadows disabled');
+  return out;
+}
+
+/**
+ * Depth material for the shadow pass: same CDLOD vertex stage (so the shadow caster is exactly the
+ * rendered surface), sharing the colour material's uniform objects.
+ */
+export function createTerrainDepthMaterial(uniforms) {
+  const material = new THREE.MeshDepthMaterial();
+  material.name = 'terrain-depth';
+  const keys = ['tNodes', 'tHiH', 'tBaseH', 'tFarH', 'tHiN', 'tBaseN', 'tFarN', 'uHiG', 'uBaseG', 'uFarG', 'uHiR', 'uBaseR', 'uMorph', 'uLodCam'];
+  material.onBeforeCompile = (shader) => {
+    for (const k of keys) shader.uniforms[k] = uniforms[k];
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${VERT_PARS}`)
+      .replace('#include <begin_vertex>', `${VERT_MAIN}\nvec3 transformed = tPos;`);
+  };
+  material.customProgramCacheKey = () => 'sf-terrain-depth-v1';
+  return material;
 }
 
 /** Writes the CDLOD morph bands into the uniforms. */

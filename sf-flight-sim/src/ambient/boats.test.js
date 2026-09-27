@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { createBoatTraffic, buildFerryTrack, buildSailTrack, FERRY_ROUTES, SAIL_COURSES } from './boats.js';
+import { existsSync } from 'node:fs';
+import { createBoatTraffic, buildFerryTrack, buildSailTrack, FERRY_ROUTES, SAIL_COURSES, BOAT_TYPES } from './boats.js';
 import { wrap180 } from './track.js';
 import { KT } from '../core/geo.js';
 
@@ -96,4 +97,38 @@ describe('fleet', () => {
     const types = new Set(a.boats.slice(0, a.count).map((x) => x.type));
     for (const t of ['ferry', 'smallferry', 'sailboat', 'container', 'tug']) expect(types.has(t)).toBe(true);
   });
+});
+
+// Regression guard on the REAL water mask (skipped when the terrain / landcover data files are absent).
+const DATA = new URL('../../public/data/', import.meta.url).pathname;
+const haveData = ['terrain.bin', 'terrain.json', 'landcover.png', 'landcover-hi.png'].every((f) => existsSync(DATA + f));
+describe.skipIf(!haveData)('boats on the real Bay', () => {
+  it('every boat track keeps its hull on the water (routes planned by tools/plan-boat-routes.mjs)', async () => {
+    const { loadWaterGrid } = await import('./tools/watermask.mjs');
+    const G = await loadWaterGrid({ cell: 20 });
+    const wet = (x, z) => {
+      const [i, j] = G.toCell(x, z);
+      if (i < 0 || j < 0 || i >= G.W || j >= G.H) return true;
+      return G.water[j * G.W + i] === 1;
+    };
+    const fleet = createBoatTraffic({ seed: 1 });
+    const seen = new Set();
+    const o = {};
+    for (const m of fleet.members) {
+      if (seen.has(m.track)) continue;
+      seen.add(m.track);
+      let aground = 0;
+      const half = BOAT_TYPES[m.type].length * 0.45 * (m.type === 'smallferry' ? 0.74 : 1);
+      for (let t = 0; t < m.track.duration; t += 2) {
+        m.track.sample(t, o);
+        const h = (o.heading * Math.PI) / 180;
+        const fx = Math.sin(h);
+        const fz = -Math.cos(h);
+        const centreDry = !wet(o.x, o.z);
+        const endsDry = !wet(o.x + fx * half, o.z + fz * half) && !wet(o.x - fx * half, o.z - fz * half);
+        if (centreDry || endsDry) aground++;
+      }
+      expect(aground, `${m.name} aground samples`).toBe(0);
+    }
+  }, 60000);
 });

@@ -20,7 +20,7 @@ export const FLATTEN_ZONES = Object.freeze(
       polygon: ap.flatten,
       height: +(ap.pavement - PAVEMENT_CLEARANCE).toFixed(2),
       pavement: ap.pavement,
-      blend: 90,
+      blend: 50,
     }),
   ),
 );

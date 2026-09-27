@@ -86,8 +86,10 @@ class ModelBuilder {
       let yy = uy * ry * j;
       if (flatTop && uy > 0.3) yy = Math.min(yy, ry * (0.35 + 0.1 * hash01(seed + k, 9)));
       const c = tmpColor.clone().multiplyScalar(0.8 + 0.4 * hash01(seed * 7 + k, 3) + 0.15 * uy);
-      // outward lump normal biased upwards (canopies are lit mostly from above)
-      this.v(x + ux * rx * j, y + yy, z + uz * rz * j, ux / rx, uy / ry + 0.6 / Math.max(ry, 1), uz / rz, c);
+      // outward lump normal, strongly biased upwards: a canopy is lit like a dome (sky + sun from
+      // above, light scattered through the leaves), never like a rock with a black underside
+      const nl = Math.hypot(ux / rx, uy / ry, uz / rz) || 1;
+      this.v(x + ux * rx * j, y + yy, z + uz * rz * j, ux / rx / nl, uy / ry / nl + 1.1, uz / rz / nl, c);
     }
     for (let t = 0; t < tri.length; t += 3) this.idx.push(base + tri[t], base + tri[t + 1], base + tri[t + 2]);
   }

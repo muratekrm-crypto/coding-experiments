@@ -109,7 +109,9 @@ uniform vec4 uWaveParams; // x time, y unused, z wind speed m/s, w quality (0 lo
 uniform vec4 uWindDir; // xy wind (toward) unit direction in world xz, z swell strength
 uniform sampler2D uHeightTex;
 uniform vec4 uHeightXf; // xy min (x, z), zw 1/extent
-uniform vec4 uHeightInfo; // x has texture, y default depth
+uniform sampler2D uHeightTexHi; // optional finer DEM (SF core) for crisp shoreline foam
+uniform vec4 uHeightXfHi;
+uniform vec4 uHeightInfo; // x has texture, y default depth, z has hi texture
 uniform vec3 uKeyDir;
 uniform vec3 uKeyColor; // colour × intensity
 uniform vec3 uAmbient; // sky irradiance (display scale)
@@ -168,7 +170,9 @@ void main() {
 	float depth = uHeightInfo.y;
 	if ( uHeightInfo.x > 0.5 ) {
 		vec2 huv = ( vWorldPos.xz - uHeightXf.xy ) * uHeightXf.zw;
-		if ( huv.x > 0.0 && huv.x < 1.0 && huv.y > 0.0 && huv.y < 1.0 ) depth = -texture2D( uHeightTex, huv ).r;
+		vec2 huvHi = ( vWorldPos.xz - uHeightXfHi.xy ) * uHeightXfHi.zw;
+		if ( uHeightInfo.z > 0.5 && dist < 12000.0 && huvHi.x > 0.0 && huvHi.x < 1.0 && huvHi.y > 0.0 && huvHi.y < 1.0 ) depth = -textureLod( uHeightTexHi, huvHi, 0.0 ).r;
+		else if ( huv.x > 0.0 && huv.x < 1.0 && huv.y > 0.0 && huv.y < 1.0 ) depth = -textureLod( uHeightTex, huv, 0.0 ).r;
 		else if ( vWorldPos.x < uHeightXf.x ) depth = 60.0;
 	}
 	float bay = smoothstep( -11000.0, -6000.0, vWorldPos.x ) * ( 1.0 - smoothstep( -32000.0, -27000.0, vWorldPos.z ) * 0.3 );
@@ -258,6 +262,8 @@ export function createWater(sky, fogUniforms) {
     uWindDir: { value: new THREE.Vector4(1, 0, 1, 0) },
     uHeightTex: { value: empty },
     uHeightXf: { value: new THREE.Vector4(0, 0, 1, 1) },
+    uHeightTexHi: { value: empty },
+    uHeightXfHi: { value: new THREE.Vector4(0, 0, 1, 1) },
     uHeightInfo: { value: new THREE.Vector4(0, 25, 0, 0) },
     uKeyDir: { value: new THREE.Vector3(0, 1, 0) },
     uKeyColor: { value: new THREE.Color(3, 3, 3) },
@@ -295,14 +301,23 @@ export function createWater(sky, fogUniforms) {
       mesh.position.set(Math.round(camera.position.x / SNAP) * SNAP, 0, Math.round(camera.position.z / SNAP) * SNAP);
       mesh.updateMatrixWorld();
     },
-    /** Uses ctx.world.terrain.heightTexture (R = height m over bounds; row 0 = north/minZ). */
-    setHeightTexture(tex, bounds) {
+    /**
+     * Uses ctx.world.terrain.heightTexture (R = height m over bounds; row 0 = north/minZ;
+     * userData.bounds = texel-edge extent when present) and optionally a finer core texture.
+     */
+    setHeightTexture(tex, bounds, hi = null) {
       if (!tex || !bounds || tex === heightTex) return;
       heightTex = tex;
       const b = tex.userData?.bounds ?? bounds;
       uniforms.uHeightTex.value = tex;
       uniforms.uHeightXf.value.set(b.minX, b.minZ, 1 / (b.maxX - b.minX), 1 / (b.maxZ - b.minZ));
       uniforms.uHeightInfo.value.x = 1;
+      const hb = hi?.userData?.bounds;
+      if (hi && hb) {
+        uniforms.uHeightTexHi.value = hi;
+        uniforms.uHeightXfHi.value.set(hb.minX, hb.minZ, 1 / (hb.maxX - hb.minX), 1 / (hb.maxZ - hb.minZ));
+        uniforms.uHeightInfo.value.z = 1;
+      }
     },
     setWind(speedKt, fromDeg) {
       const toRad = ((fromDeg + 180) * Math.PI) / 180;

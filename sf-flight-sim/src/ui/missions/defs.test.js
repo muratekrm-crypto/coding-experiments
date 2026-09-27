@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { MISSIONS, validateRings, ring, courseSpeed } from './defs.js';
+import { MISSIONS, validateRings, ring, courseSpeed, refReady } from './defs.js';
 import { dirFromHeading } from '../../core/geo.js';
 import { aircraftInfo } from '../catalog.js';
 import { FALLBACK_RUNWAYS } from './fallback-runways.js';
@@ -8,6 +8,8 @@ const flatWorld = {
   groundAt: (x, z, out = {}) => Object.assign(out, { height: 0, type: 'water' }),
   collide: () => null,
 };
+
+await refReady;
 
 describe('mission courses', () => {
   for (const id of ['c172', 'b737', 'fa18']) {
@@ -43,8 +45,21 @@ describe('mission courses', () => {
     const under = gg.rings.find((r) => r.under);
     expect(under.y).toBeCloseTo(35, 0);
     expect(under.y + under.radius).toBeLessThan(67 - 5); // deck clearance ≈ 67 m
-    // mid-span ≈ (-8766, -22042) (CONTRACTS.md)
-    expect(Math.hypot(under.x + 8766, under.z + 22042)).toBeLessThan(120);
+    // deck centreline at mid-span ≈ (-8791, -22042) (integrator survey; towers from ref data)
+    expect(Math.hypot(under.x + 8791, under.z + 22042)).toBeLessThan(40);
+  });
+
+  it('the Bay Bridge passes sit mid-span under both west main spans', () => {
+    const bb = MISSIONS.find((m) => m.id === 'bay-bridge').build({ ctx: {}, info: aircraftInfo('c172'), world: flatWorld });
+    const unders = bb.rings.filter((r) => r.under);
+    expect(unders.length).toBe(2);
+    for (const r of unders) expect(r.y + r.radius).toBeLessThan(67 - 5);
+    // W2–W3 mid ≈ 37.79317,-122.38324 ; W5–W6 mid ≈ 37.80320,-122.37249 (Overture / Caltrans)
+    const L = (lat, lon) => ({ x: (lon + 122.379) * 88282.17, z: -(lat - 37.6213) * 110989.33 });
+    const a = L(37.79317, -122.38324);
+    const b = L(37.8032, -122.37249);
+    expect(Math.hypot(unders[0].x - a.x, unders[0].z - a.z)).toBeLessThan(150);
+    expect(Math.hypot(unders[1].x - b.x, unders[1].z - b.z)).toBeLessThan(150);
   });
 
   it('course speed scales with the aircraft', () => {

@@ -175,8 +175,8 @@ void envKarlC( vec3 cam, vec3 dir, float dist, float n, inout vec3 T, inout vec3
 	// sun direction across the fog top, for billow relief lighting
 	vec2 sh = uEnvSunDir.xz;
 	float shl = length( sh );
-	vec2 sStep = shl > 1e-3 ? sh / shl * 320.0 : vec2( 0.0 );
-	float reliefGain = shl / max( uEnvSunDir.y, 0.2 ) * uEnvSunDir.w / 320.0 * 0.7;
+	vec2 sStep = shl > 1e-3 ? sh / shl * 220.0 : vec2( 0.0 );
+	float reliefGain = shl / max( uEnvSunDir.y, 0.22 ) * uEnvSunDir.w / 220.0 * 2.2;
 	float tauSum = 0.0;
 	float tauT = 0.0;
 	for ( int i = 0; i < 8; i ++ ) {
@@ -199,10 +199,11 @@ void envKarlC( vec3 cam, vec3 dir, float dist, float n, inout vec3 T, inout vec3
 		float relief = 1.0;
 		if ( nearTop > 0.2 && reliefGain > 0.0 ) {
 			// coarse octave only: broad swells, not wool
-			float lodC = lod + 1.5;
-			float r0 = textureLod( uEnvNoise, envBillowUv( pm ), lodC ).r;
-			float r1 = textureLod( uEnvNoise, envBillowUv( pm + sStep ), lodC ).r;
-			relief = clamp( 1.0 - ( r1 - r0 ) * uEnvKarlSel.w * reliefGain, 0.72, 1.3 );
+			float lodC = lod + 0.7;
+			vec4 q0 = textureLod( uEnvNoise, envBillowUv( pm ), lodC );
+			vec4 q1 = textureLod( uEnvNoise, envBillowUv( pm + sStep ), lodC );
+			float d = ( q1.r - q0.r ) * 0.7 + ( q1.g - q0.g ) * 0.3;
+			relief = clamp( 1.0 - d * uEnvKarlSel.w * reliefGain, 0.62, 1.38 );
 		}
 		vec3 c = mix( uEnvKarlDim.rgb, uEnvKarlLit.rgb * relief, nearTop ) + lobe * mix( 0.25, 1.0, nearTop ) * relief;
 		c += uEnvGlow.rgb * k.y * exp( -max( yEff, 0.0 ) * ( 1.0 / 170.0 ) );

@@ -147,26 +147,88 @@ export function loopCrossfade(src, n, fade) {
 const banks = new WeakMap();
 const mods = new WeakMap();
 
+/** Sample rate the audio system asks for (and pre-computes its noise data at). */
+export const PREFERRED_RATE = 48000;
+const LFO_RATE = 3000; // low-rate buffers for modulation signals (< 50 Hz content)
+
 /**
- * Shared low-frequency modulators for one AudioContext (smooth random, ±1): `slow` (~0.3 Hz
- * wander: gusts, surges) and `fast` (~2–20 Hz: jitter, flutter, buffet). One source each feeds
- * every voice that needs it, instead of a dedicated (resampling) source per effect. They cost
- * nothing while no awake component listens.
+ * Noise data recipes (pure; Float32Array per sample rate, cached). Pre-computed in idle time
+ * after init (see prewarmTasks) so creating the AudioContext on the first click costs ~nothing.
+ */
+const RECIPES = {
+  white: (sr) => loopNoise(whiteNoise, sr, 2.0, 11),
+  pink: (sr) => loopNoise(pinkNoise, sr, 3.0, 12),
+  brown: (sr) => loopNoise(brownNoise, sr, 4.0, 13),
+  crackle: (sr) => crackleNoise(Math.floor(sr * 2.5), sr, 55, 14),
+  wander: () => smoothRandom(4000 * 8, 4000, 20, 15),
+  fastMod: () => smoothRandom(LFO_RATE * 6, LFO_RATE, 30, 22),
+  click: (sr) => clickSample(sr, 16),
+};
+const RECIPE_RATE = { wander: 4000, fastMod: LFO_RATE };
+const dataCache = new Map();
+
+function loopNoise(fn, sr, seconds, seed) {
+  const fade = Math.floor(sr * 0.05);
+  const n = Math.floor(sr * seconds);
+  return normalizeRms(loopCrossfade(fn(n + fade, seed), n, fade));
+}
+
+/** Cached noise data for `name` at sample rate `sr`. */
+export function noiseData(name, sr) {
+  const rate = RECIPE_RATE[name] ?? sr;
+  const key = `${name}@${rate}`;
+  let d = dataCache.get(key);
+  if (!d) {
+    d = RECIPES[name](rate);
+    dataCache.set(key, d);
+  }
+  return d;
+}
+
+/** Small independent jobs that pre-compute everything context-independent (run when idle). */
+export function prewarmTasks(sr = PREFERRED_RATE) {
+  return Object.keys(RECIPES).map((name) => () => noiseData(name, sr));
+}
+
+/**
+ * Shared low-frequency modulators for one AudioContext (smooth random, about ±1):
+ *   slow — ~0.05–0.7 Hz wander (gusts, surges): an oscillator playing a 20 s random periodic wave
+ *   fast — ~1–15 Hz jitter / flutter / buffet: a looping low-rate smooth-random buffer
+ * One source each feeds every voice that needs it (instead of a resampling source per effect);
+ * they cost nothing while no awake component listens.
  */
 export function getModulators(ac) {
   let m = mods.get(ac);
   if (m) return m;
-  const sr = ac.sampleRate;
-  const make = (seconds, pts, seed) => {
-    const src = ac.createBufferSource();
-    src.buffer = toBuffer(ac, smoothRandom(Math.floor(sr * seconds), sr, pts, seed));
-    src.loop = true;
-    src.start(ac.currentTime);
-    const out = ac.createGain();
-    src.connect(out);
-    return out;
-  };
-  m = { slow: make(16, 0.6, 21), fast: make(6, 30, 22) };
+  const rnd = mulberry32(23);
+  const H = 14;
+  const real = new Float32Array(H + 1);
+  const imag = new Float32Array(H + 1);
+  let norm = 0;
+  for (let k = 1; k <= H; k++) {
+    const a = (0.4 + 0.6 * rnd()) / Math.sqrt(k);
+    const ph = rnd() * Math.PI * 2;
+    real[k] = a * Math.sin(ph);
+    imag[k] = a * Math.cos(ph);
+    norm += a;
+  }
+  for (let k = 1; k <= H; k++) {
+    real[k] /= norm * 0.55; // ≈ ±1 peaks for a random-phase sum
+    imag[k] /= norm * 0.55;
+  }
+  const osc = ac.createOscillator();
+  osc.setPeriodicWave(ac.createPeriodicWave(real, imag, { disableNormalization: true }));
+  osc.frequency.value = 1 / 20;
+  osc.start(ac.currentTime);
+  const slow = ac.createGain();
+  osc.connect(slow);
+  const src = ac.createBufferSource();
+  src.buffer = toBuffer(ac, noiseData('fastMod', ac.sampleRate), LFO_RATE);
+  src.loop = true;
+  src.start(ac.currentTime);
+  const fast = ac.createGain();
+  src.connect(fast);
+  m = { slow, fast };
   mods.set(ac, m);
   return m;
 }
@@ -186,19 +248,14 @@ export function getNoiseBank(ac) {
   let bank = banks.get(ac);
   if (bank) return bank;
   const sr = ac.sampleRate;
-  const fade = Math.floor(sr * 0.05);
-  const make = (fn, seconds, seed) => {
-    const n = Math.floor(sr * seconds);
-    return toBuffer(ac, normalizeRms(loopCrossfade(fn(n + fade, seed), n, fade)));
-  };
-  const wanderRate = 4000; // low-rate buffer: it only carries < 50 Hz content
+  const buf = (name) => toBuffer(ac, noiseData(name, sr), RECIPE_RATE[name] ?? sr);
   bank = {
-    white: make(whiteNoise, 2.0, 11),
-    pink: make(pinkNoise, 3.0, 12),
-    brown: make(brownNoise, 4.0, 13),
-    crackle: toBuffer(ac, crackleNoise(Math.floor(sr * 2.5), sr, 55, 14)),
-    wander: toBuffer(ac, smoothRandom(wanderRate * 8, wanderRate, 20, 15), wanderRate),
-    click: toBuffer(ac, clickSample(sr, 16)),
+    white: buf('white'),
+    pink: buf('pink'),
+    brown: buf('brown'),
+    crackle: buf('crackle'),
+    wander: buf('wander'),
+    click: buf('click'),
   };
   banks.set(ac, bank);
   return bank;

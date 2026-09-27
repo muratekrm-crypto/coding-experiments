@@ -408,8 +408,16 @@ export function createMap(ctx, deps) {
     g.stroke();
     g.restore();
 
-    // scale bar + north
+    // scale bar + north (+ imagery attribution on the large map)
     drawScale(g, W, H, mpp, big);
+    if (big && bm.kind === 'imagery') {
+      g.font = `600 9.5px ${FONT}`;
+      g.fillStyle = 'rgba(255,255,255,0.55)';
+      g.textAlign = 'right';
+      g.textBaseline = 'bottom';
+      g.fillText('Contains modified Copernicus Sentinel data 2025', W - 12, H - 4);
+      g.textBaseline = 'middle';
+    }
     g.font = `850 ${big ? 12 : 10}px ${FONT}`;
     g.fillStyle = 'rgba(255,255,255,0.85)';
     g.textAlign = 'center';
@@ -441,7 +449,7 @@ export function createMap(ctx, deps) {
     }
     const px = (best * unitM) / mpp;
     const x = big ? W - px - 20 : 10;
-    const y = H - (big ? 22 : 12);
+    const y = H - (big ? (W < 560 ? 70 : 28) : 12);
     g.strokeStyle = 'rgba(0,0,0,0.6)';
     g.lineWidth = 4;
     g.beginPath();

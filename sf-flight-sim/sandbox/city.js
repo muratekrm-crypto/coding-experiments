@@ -34,6 +34,9 @@ const VIEWS = {
   overview: { eye: P(37.7250, -122.4280, 1500), target: P(37.7880, -122.4150, 0), time: 15 },
   sfo: { eye: P(37.6040, -122.3620, 650), target: P(37.6500, -122.4150, 0), time: 14 },
   mission: { eye: P(37.7515, -122.4130, 300), target: P(37.7640, -122.4200, 0), time: 16 },
+  trees: { eye: P(37.7702, -122.4700, 28), agl: true, target: P(37.7712, -122.4745, 5), time: 13 },
+  dolores: { eye: P(37.7560, -122.4262, 45), agl: true, target: P(37.7600, -122.4262, 0), time: 12 },
+  'street-night': { eye: P(37.7598, -122.4214, 2.2), agl: true, target: P(37.7680, -122.4221, 12), time: 21.5 },
 };
 const viewName = params.get('view') ?? 'downtown';
 const view = VIEWS[viewName] ?? VIEWS.downtown;
@@ -63,7 +66,8 @@ if (!ctx.world.terrain) setupFlatTerrain();
 // camera
 const cam = ctx.camera;
 const eye = [...view.eye];
-if (view.agl) eye[1] += ctx.world.heightAt(eye[0], eye[2]);
+if (view.agl) eye[1] += Math.max(ctx.world.heightAt(eye[0], eye[2]), 0);
+if (view.agl) view.target[1] += Math.max(ctx.world.heightAt(view.target[0], view.target[2]), 0);
 cam.position.set(...eye);
 cam.lookAt(new THREE.Vector3(...view.target));
 cam.updateMatrixWorld();

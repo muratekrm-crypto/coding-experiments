@@ -44,7 +44,7 @@ const C172 = {
   aero: {
     CL0: 0.3, CLa: 5.1, CLq: 3.9, CLde: -0.35, CLmin: -1.0,
     stallRound: 0.035, stallDrop: 0.22, stallW1: 0.07, stallW2: 0.3, kfp: 1.05,
-    CD0: 0.035, e: 0.72, CLminD: 0.15, CDsep: 1.3, CDbeta: 0.45, Mcrit: 0.6, CDwave: 0.05,
+    CD0: 0.033, e: 0.73, CLminD: 0.15, CDsep: 1.3, CDbeta: 0.45, Mcrit: 0.6, CDwave: 0.05,
     Cm0: 0.045, Cma: -0.89, Cmq: -12.4, Cmde: 1.28, CmStall: -0.12,
     CYb: -0.31, CYdr: -0.19,
     Clb: -0.089, Clp: -0.47, Clr: 0.096, Clda: 0.178, Cldr: -0.0147,
@@ -67,8 +67,8 @@ const C172 = {
   propulsion: {
     type: 'piston',
     powerW: 134000, // 180 hp
-    staticThrust: 2600,
-    propEfficiency: 0.8,
+    staticThrust: 2250,
+    propEfficiency: 0.85,
     propDiameter: 1.93,
     slipstreamTail: 0.5, // share of the propwash dynamic pressure the tail sees
     idlePower: 0.06,
@@ -104,8 +104,9 @@ const C172 = {
     fbw: false,
     qMax: 0.35, qRot: 0.12, pMax: 1.0,
     nMax: 3.5, nMin: -1.0,
-    alphaMargin: 2 * deg, alphaMax: null,
+    alphaMargin: 3 * deg, alphaMax: null,
     maxBank: 67 * deg, maxBankHold: 35 * deg,
+    maxPitchUp: 30 * deg, maxPitchDown: -30 * deg,
     bwPitch: 3.5, bwRoll: 4.0, bwYaw: 1.6, kTheta: 1.0,
   },
 };
@@ -119,7 +120,7 @@ const B737 = {
   },
   engine: 'jet',
   engineCount: 2,
-  mass: 68000,
+  mass: 70000,
   inertia: { Ixx: 1.35e6, Iyy: 3.9e6, Izz: 5.0e6 },
   wingArea: 124.6,
   wingspan: 35.8,
@@ -151,11 +152,11 @@ const B737 = {
     Cnb: 0.16, Cnp: -0.03, Cnr: -0.28, Cnda: -0.008, Cndr: 0.1,
     stallRollDamping: 1.3,
     geLift: 0.25,
-    CDgear: 0.018, CDsb: 0.03, CLsb: -0.15, Cmgear: 0.0, Cmsb: 0.0,
+    CDgear: 0.02, CDsb: 0.03, CLsb: -0.15, Cmgear: 0.0, Cmsb: 0.0,
     flaps: {
       dCL0: [0, 0.25, 0.42, 0.55, 0.75, 0.85],
-      clMax: [1.4, 1.85, 2.05, 2.2, 2.4, 2.5],
-      dCD: [0, 0.004, 0.012, 0.025, 0.06, 0.085],
+      clMax: [1.5, 1.9, 2.08, 2.22, 2.42, 2.52],
+      dCD: [0, 0.008, 0.018, 0.03, 0.065, 0.09],
       dCm: [0, -0.01, -0.03, -0.06, -0.1, -0.12],
     },
   },
@@ -168,8 +169,8 @@ const B737 = {
     type: 'jet',
     thrustMax: 121000, // per engine, sea-level static
     idleN: 0.22, idleThrust: 0.035,
-    spoolUp: 5.0, spoolDown: 4.0,
-    lapseM: 0.5, lapseM2: 0.3,
+    spoolUp: 7.0, spoolDown: 4.0,
+    lapseM: 0.85, lapseM2: 0.5,
     positions: [[-4.9, -1.0, -4.5], [4.9, -1.0, -4.5]],
   },
   gear: {
@@ -179,7 +180,7 @@ const B737 = {
       { name: 'right', x: 2.86, y: -3.15, z: 1.2, radius: 0.56, steerable: false, brakes: true, compression: 0.18, stroke: 0.45 },
     ],
     steerMaxDeg: 60, steerHighSpeedDeg: 7, steerRate: 45,
-    rollingResistance: 0.015, breakaway: 0.03, brakeMu: 0.55,
+    rollingResistance: 0.02, breakaway: 0.035, brakeMu: 0.55,
     cornering: 6, relaxation: 0.5, damping: 0.55,
   },
   hardPoints: [
@@ -197,8 +198,9 @@ const B737 = {
     fbw: false,
     qMax: 0.1, qRot: 0.055, pMax: 0.3,
     nMax: 2.5, nMin: -1.0,
-    alphaMargin: 2 * deg, alphaMax: null,
+    alphaMargin: 3 * deg, alphaMax: null,
     maxBank: 67 * deg, maxBankHold: 33 * deg,
+    maxPitchUp: 25 * deg, maxPitchDown: -20 * deg,
     bwPitch: 2.0, bwRoll: 2.5, bwYaw: 1.2, kTheta: 0.6,
   },
 };
@@ -292,6 +294,7 @@ const FA18 = {
     nMax: 7.5, nMin: -3.0,
     alphaMargin: 2 * deg, alphaMax: 30 * deg,
     maxBank: null, maxBankHold: null,
+    maxPitchUp: null, maxPitchDown: null,
     bwPitch: 5.0, bwRoll: 8.0, bwYaw: 2.0, kTheta: 1.2,
   },
 };

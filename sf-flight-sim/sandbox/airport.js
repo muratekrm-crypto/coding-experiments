@@ -81,6 +81,26 @@ const views = {
     const left = { x: rw28r.dir.z, z: -rw28r.dir.x };
     place({ x: p.x + left.x * 260, y: p.y, z: p.z + left.z * 260 }, at(rw28r, -500, 0));
   },
+  signs: () => {
+    const h = sfo.holds.find((q) => q.taxiway && q.sign.includes('28R')) ?? sfo.holds[0];
+    const lx = h.dz;
+    const lz = -h.dx;
+    const p = { x: h.x - h.dx * 38 + lx * 4, y: sfo.elevation + 4.5, z: h.z - h.dz * 38 + lz * 4 };
+    place(p, { x: h.x + lx * 10, y: sfo.elevation + 0.5, z: h.z + lz * 10 });
+  },
+  windsock: () => {
+    const w = sys.debugWindsocks?.[0];
+    const p = at(rw28r, 290, 0);
+    const left = { x: rw28r.dir.z, z: -rw28r.dir.x };
+    const ws = { x: p.x + left.x * 115, y: rw28r.elevation + 5, z: p.z + left.z * 115 };
+    place({ x: ws.x - 14, y: ws.y + 2, z: ws.z + 9 }, ws);
+    void w;
+  },
+  rubber: () => place(at(rw28r, 150, 70), at(rw28r, 520, 0)),
+  intersection: () => {
+    camera.position.set(640, 260, 560);
+    camera.lookAt(470, 4, 300);
+  },
   numbers: () => place(at(rw28r, -40, 38), at(rw28r, 75, 0)),
   '01r': () => {
     const r = getRunway('1R');

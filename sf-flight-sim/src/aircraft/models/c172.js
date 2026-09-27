@@ -99,10 +99,12 @@ export function c172TopAt(z) {
 // Stripe centre line (side view) and window geometry — shared by the painter and the cockpit.
 const stripeY = curve([[0.4, 0.06], [1.0, 0.12], [3.3, 0.16], [4.4, 0.2], [5.8, 0.3], [6.7, 0.36], [7.2, 0.4]]);
 export const C172_WINDOWS = {
+  // the windshield's side edge (A-pillar) slants up to the wing root; the door window's front edge
+  // runs parallel to it, one thin post behind
   windshield: [
-    [1.0, 0.39], [1.36, 0.425], [1.44, 0.44], [1.87, 0.985], [1.87, 1.3], [0.9, 1.3],
+    [1.0, 0.39], [1.2, 0.41], [1.3, 0.42], [1.855, 0.985], [1.87, 1.3], [0.9, 1.3],
   ],
-  door: [[1.95, 0.45], [2.74, 0.45], [2.74, 0.935], [1.99, 0.95]],
+  door: [[1.41, 0.46], [2.74, 0.45], [2.74, 0.935], [1.935, 0.955]],
   rear: [[2.84, 0.45], [3.38, 0.47], [3.42, 0.9], [2.84, 0.935]],
 };
 
@@ -150,9 +152,9 @@ function paintLivery(atlas, R) {
     const plO = [0.55, 0.45, 0];
     reg.line([[0.5, -0.02], [1.05, -0.02]], 0.006, pl, plO);
     reg.line([[1.05, -0.52], [1.05, 0.41]], 0.006, pl, plO);
-    reg.line([[1.9, -0.36], [1.91, 0.45], [1.99, 0.97]], 0.006, pl, plO);
+    reg.line([[1.38, -0.36], [1.38, 0.43], [1.92, 0.975]], 0.006, pl, plO);
     reg.line([[2.8, -0.36], [2.8, 0.97]], 0.006, pl, plO);
-    reg.line([[1.9, -0.36], [2.8, -0.36]], 0.006, pl, plO);
+    reg.line([[1.38, -0.36], [2.8, -0.36]], 0.006, pl, plO);
     // door handle
     reg.rect(2.55, 0.33, 2.68, 0.355, '#9a9a9a', [0.8, 0.25, 1]);
     if (left) {
@@ -545,6 +547,7 @@ export function buildC172(spec) {
     chase: { distance: 17, height: 3.6 },
     propRevPerSec: (rpm) => rpm * 45, // 2700 rpm at full
     cockpitFov: 72,
+    cockpitPitch: -9,
     animate: (bones, v) => animateC172(bones, v, gear),
   };
 }
@@ -663,3 +666,5 @@ function animateC172(b, v, gear) {
     hinge(b[w.bone], v.wheelAngle[w.index] ?? 0);
   }
 }
+
+export { section as c172Section };

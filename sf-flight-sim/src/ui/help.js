@@ -30,6 +30,28 @@ const GROUP_ALIASES = {
   simulation: 'sim',
 };
 
+/**
+ * Flight bindings from the CONTRACTS.md key table — shown only when the flight input doesn't
+ * publish `bindings` (keeps the help screen useful while the flight model is missing / late).
+ */
+export const FALLBACK_FLIGHT_BINDINGS = [
+  { keys: ['KeyW', 'ArrowUp'], label: { tr: 'Burun aşağı', en: 'Nose down' }, group: 'flight' },
+  { keys: ['KeyS', 'ArrowDown'], label: { tr: 'Burun yukarı', en: 'Nose up' }, group: 'flight' },
+  { keys: ['KeyA', 'ArrowLeft'], label: { tr: 'Sola yatış', en: 'Roll left' }, group: 'flight' },
+  { keys: ['KeyD', 'ArrowRight'], label: { tr: 'Sağa yatış', en: 'Roll right' }, group: 'flight' },
+  { keys: ['KeyQ', 'KeyE'], label: { tr: 'Dümen / burun tekerleği', en: 'Rudder / nosewheel steering' }, group: 'flight' },
+  { keys: ['PageUp', 'PageDown'], label: { tr: 'Pitch trim', en: 'Pitch trim' }, group: 'flight' },
+  { keys: ['KeyR', 'KeyF'], label: { tr: 'Gaz artır / azalt (basılı)', en: 'Throttle up / down (hold)' }, group: 'engine' },
+  { keys: ['Shift+KeyR', 'Shift+KeyF'], label: { tr: 'Tam gaz / rölanti', en: 'Full power / idle' }, group: 'engine' },
+  { keys: ['BracketRight', 'KeyX'], label: { tr: 'Flap indir', en: 'Flaps down' }, group: 'systems' },
+  { keys: ['BracketLeft', 'KeyZ'], label: { tr: 'Flap topla', en: 'Flaps up' }, group: 'systems' },
+  { keys: ['KeyG'], label: { tr: 'İniş takımı', en: 'Landing gear' }, group: 'systems' },
+  { keys: ['Space'], label: { tr: 'Tekerlek freni (basılı)', en: 'Wheel brakes (hold)' }, group: 'systems' },
+  { keys: ['Period'], label: { tr: 'Park freni', en: 'Parking brake' }, group: 'systems' },
+  { keys: ['KeyB'], label: { tr: 'Hava freni (jet)', en: 'Speedbrake (jets)' }, group: 'systems' },
+  { keys: ['KeyL'], label: { tr: 'Işıklar', en: 'Lights' }, group: 'systems' },
+];
+
 /** Bindings owned by the UI, the camera system and main.js (always listed). */
 export function extraBindings() {
   return [
@@ -81,7 +103,8 @@ export function createHelp(ctx, deps) {
 
   function render() {
     clear(el);
-    const groups = groupBindings(ctx.input?.bindings, ctx.settings.lang);
+    const b = ctx.input?.bindings;
+    const groups = groupBindings(Array.isArray(b) && b.length ? b : FALLBACK_FLIGHT_BINDINGS, ctx.settings.lang);
     const grid = h('div', { class: 'sf-help-grid' });
     for (const g of groups) {
       grid.appendChild(
@@ -135,6 +158,7 @@ export function createHelp(ctx, deps) {
     },
     hide() {
       open = false;
+      if (el.contains(document.activeElement)) document.activeElement.blur();
       el.classList.add('sf-hidden');
     },
     render() {

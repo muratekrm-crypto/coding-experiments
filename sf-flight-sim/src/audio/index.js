@@ -27,16 +27,41 @@ import { SpeechQueue } from './voice/speech.js';
 import { probeTerrain } from './voice/lookahead.js';
 import { getRunwayFrames } from './voice/runways.js';
 import { clamp, finite } from './dsp.js';
+import { prewarmTasks, PREFERRED_RATE } from './buffers.js';
+import { prewarmWaveTasks } from './waves.js';
 
 const FPM = 0.00508;
 const ZERO = Object.freeze({ x: 0, y: 0, z: 0 });
 const SILENT_TRAFFIC = Object.freeze({ level: 0, cutoffHz: 2000, toneHz: 1000, toneLevel: 0, pan: 0, prop: 0 });
 
-/** System entry (main.js contract). */
+/** System entry (main.js contract). Resolves immediately; heavy work waits for idle time / a click. */
 export async function init(ctx) {
   const audio = createAudioSystem(ctx);
   ctx.audio = audio.api;
+  prewarm();
   return { update: (dt, c) => audio.update(dt, c) };
+}
+
+/**
+ * Pre-computes the context-independent data (noise buffers at 48 kHz, waveform coefficients) in
+ * small idle-time jobs, so the first click only has to build the graph (~10–20 ms).
+ */
+function prewarm() {
+  const jobs = [...prewarmWaveTasks(), ...prewarmTasks(PREFERRED_RATE)];
+  const idle = globalThis.requestIdleCallback ?? ((fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 30));
+  const step = (deadline) => {
+    do {
+      const job = jobs.shift();
+      if (!job) return;
+      try {
+        job();
+      } catch (err) {
+        console.warn('[audio] prewarm failed', err);
+      }
+    } while (jobs.length && deadline?.timeRemaining?.() > 6);
+    if (jobs.length) idle(step, { timeout: 2000 });
+  };
+  idle(step, { timeout: 2000 });
 }
 
 /**
@@ -89,7 +114,13 @@ export function createAudioSystem(ctx, { gestureTarget = globalThis.window, keep
       const AC = globalThis.AudioContext ?? globalThis.webkitAudioContext;
       if (!AC) return false;
       try {
-        ac = new AC({ latencyHint: 'interactive' });
+        // 48 kHz on purpose: matches the pre-computed noise data (the browser resamples to the
+        // device rate at the output if it differs).
+        try {
+          ac = new AC({ latencyHint: 'interactive', sampleRate: PREFERRED_RATE });
+        } catch {
+          ac = new AC({ latencyHint: 'interactive' });
+        }
         engine = new AudioEngine(ac);
       } catch (err) {
         console.warn('[audio] WebAudio unavailable', err);
@@ -451,7 +482,8 @@ export function createAudioSystem(ctx, { gestureTarget = globalThis.window, keep
       const dop = dopplerFactor(fs.cvx * nx + fs.cvy * ny + fs.cvz * nz, v.x * nx + v.y * ny + v.z * nz);
       const kind = kindOf(s.obj);
       const thrust = clamp(finite(s.obj.thrust, 0.5), 0, 1);
-      s.level = clamp(0.22 * Math.min(1, 250 / d), 0, 0.25) * (d < 5000 ? 1 : 0) * (kind ? 0.7 : 0.45 + 0.75 * thrust);
+      // ≈ −6 dB per doubling beyond 300 m; jets scale with thrust (idle approach vs take-off)
+      s.level = clamp(0.5 * Math.min(1, (300 / d) ** 1.1), 0, 0.5) * (d < 5000 ? 1 : 0) * (kind ? 0.6 : 0.45 + 0.75 * thrust);
       engine.setTraffic(
         i,
         {

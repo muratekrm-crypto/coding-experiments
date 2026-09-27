@@ -46,7 +46,7 @@ export async function init(ctx) {
     obstacles,
     root,
     materials: mats,
-    stats: () => stats(root),
+    stats: (camera = null) => stats(root, camera),
   };
   ctx.bus?.emit('loading:progress', { label: 'Landmarks…', fraction: 0.2 });
 
@@ -158,15 +158,35 @@ function safeSpawn(ctx) {
   }
 }
 
-function stats(root) {
-  let meshes = 0;
+const _frustum = new THREE.Frustum();
+const _m4 = new THREE.Matrix4();
+const _sphere = new THREE.Sphere();
+
+/**
+ * Draw calls / triangles of the visible landmark objects. With a camera, objects outside its
+ * frustum are skipped (what the renderer would draw).
+ */
+function stats(root, camera = null) {
+  let calls = 0;
   let tris = 0;
+  if (camera) {
+    camera.updateMatrixWorld();
+    _m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    _frustum.setFromProjectionMatrix(_m4);
+  }
   root.traverseVisible((o) => {
-    if (!o.isMesh) return;
-    meshes++;
+    if (!o.isMesh && !o.isPoints) return;
     const g = o.geometry;
-    const n = g.index ? g.index.count / 3 : g.attributes.position.count / 3;
-    tris += n * (o.isInstancedMesh ? o.count : 1);
+    if (camera && o.frustumCulled !== false) {
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      _sphere.copy(o.isInstancedMesh ? (o.boundingSphere ?? g.boundingSphere) : g.boundingSphere).applyMatrix4(o.matrixWorld);
+      if (!_frustum.intersectsSphere(_sphere)) return;
+    }
+    calls++;
+    if (o.isMesh) {
+      const n = g.index ? g.index.count / 3 : g.attributes.position.count / 3;
+      tris += n * (o.isInstancedMesh ? o.count : 1);
+    }
   });
-  return { meshes, triangles: Math.round(tris) };
+  return { calls, triangles: Math.round(tris) };
 }

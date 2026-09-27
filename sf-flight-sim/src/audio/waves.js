@@ -170,6 +170,11 @@ export const WAVE_DEFS = {
 
 const wavesByContext = new WeakMap();
 
+/** One job per waveform: compute its coefficients ahead of time (idle time after init). */
+export function prewarmWaveTasks() {
+  return Object.keys(WAVE_DEFS).map((name) => () => getCoefficients(name));
+}
+
 /** Coefficients for a named wave (computed once). */
 export function getCoefficients(name) {
   const def = WAVE_DEFS[name];

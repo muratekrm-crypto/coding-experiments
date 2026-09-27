@@ -8,6 +8,7 @@
 import { latLonToLocal, KT } from '../core/geo.js';
 import { Track, filletPath, filletLoop, wrap180 } from './track.js';
 import { hash01, strHash } from './rng.js';
+import { DOCKS, FERRY_PATHS, SHIP_ROUTE, TUG_ROUTES } from './routes.generated.js';
 
 const DEG = Math.PI / 180;
 const ll = (lat, lon) => {
@@ -25,42 +26,44 @@ export const BOAT_TYPES = {
   tug: { length: 30, beam: 10, heave: 0.3, roll: 1.8, pitch: 1.2 },
 };
 
-// Docks: [lat, lon, heading of the bow when berthed (deg true)]
-const DOCKS = {
-  fbB: [37.79685, -122.39205, 255],
-  fbE: [37.79505, -122.39185, 262],
-  fbF: [37.79435, -122.39165, 268],
-  fbG: [37.79365, -122.39145, 272],
-  pier41: [37.80995, -122.41255, 185],
-  pier33: [37.80745, -122.40405, 212],
-  sausalito: [37.85545, -122.47785, 262],
-  larkspur: [37.94555, -122.50745, 292],
-  jls: [37.79445, -122.27985, 200],
-  alameda: [37.79075, -122.29405, 160],
-  tiburon: [37.87325, -122.45545, 300],
-  angel: [37.86815, -122.43435, 250],
-  alcatraz: [37.82655, -122.42215, 300],
-  richmond: [37.91165, -122.35685, 20],
+// Dock HINTS (approximate lat/lon of each terminal). tools/plan-boat-routes.mjs snaps them to navigable
+// water with the bow facing the pier and plans every route on the real water mask → routes.generated.js.
+export const DOCK_HINTS = {
+  fbB: [37.79685, -122.39205],
+  fbC: [37.79745, -122.39215],
+  fbE: [37.79505, -122.39185],
+  fbF: [37.79435, -122.39165],
+  fbG: [37.79365, -122.39145],
+  pier41: [37.80995, -122.41255],
+  pier33: [37.80745, -122.40405],
+  sausalito: [37.85545, -122.47785],
+  larkspur: [37.9428, -122.5053],
+  jls: [37.7946, -122.2800],
+  alameda: [37.7907, -122.2941],
+  tiburon: [37.87325, -122.45545],
+  angel: [37.8677, -122.4359],
+  alcatraz: [37.82655, -122.42215],
+  richmond: [37.91165, -122.35685],
 };
 
-/** Ferry routes: dock A → via waypoints → dock B (and back along the same line). */
+/** Ferry routes: dock A → via hints → dock B (and back along the same line). */
 export const FERRY_ROUTES = [
-  { id: 'sausalito', name: 'Sausalito Ferry', type: 'ferry', a: 'fbE', b: 'sausalito', boats: 2, kt: 20, dwell: 150, livery: 0,
-    via: [[37.8025, -122.3862], [37.8132, -122.3985], [37.8205, -122.4232], [37.8335, -122.4492], [37.8480, -122.4705]] },
+  { id: 'sausalito', name: 'Sausalito Ferry', type: 'ferry', a: 'fbC', b: 'sausalito', boats: 2, kt: 20, dwell: 150, livery: 0,
+    via: [[37.8132, -122.3985], [37.8205, -122.4232], [37.8335, -122.4492]] },
   { id: 'larkspur', name: 'Larkspur Ferry', type: 'ferry', a: 'fbB', b: 'larkspur', boats: 2, kt: 26, dwell: 150, livery: 0,
-    via: [[37.8045, -122.3855], [37.8255, -122.3955], [37.8505, -122.4058], [37.8805, -122.4185], [37.9125, -122.4468], [37.9352, -122.4755], [37.9428, -122.4925]] },
+    via: [[37.8255, -122.3955], [37.8505, -122.4058], [37.8805, -122.4185], [37.9125, -122.4468], [37.9352, -122.4755]] },
   { id: 'oakland', name: 'Oakland & Alameda Ferry', type: 'ferry', a: 'fbF', b: 'jls', boats: 2, kt: 22, dwell: 120, livery: 1,
-    via: [[37.7962, -122.3818], [37.8008, -122.3705], [37.8002, -122.3495], [37.7985, -122.3345], [37.7966, -122.3155], [37.7952, -122.2985], [37.7946, -122.2872]] },
+    via: [[37.8008, -122.3705], [37.8002, -122.3495], [37.7985, -122.3345]] },
   { id: 'alameda', name: 'Alameda Ferry', type: 'ferry', a: 'fbG', b: 'alameda', boats: 1, kt: 20, dwell: 120, livery: 1,
-    via: [[37.7955, -122.3815], [37.7998, -122.3700], [37.7990, -122.3490], [37.7975, -122.3340], [37.7958, -122.3150], [37.7945, -122.3025]] },
+    via: [[37.7998, -122.3700], [37.7990, -122.3490], [37.7975, -122.3340]] },
   { id: 'tiburon', name: 'Tiburon Ferry', type: 'ferry', a: 'pier41', b: 'tiburon', boats: 1, kt: 18, dwell: 150, livery: 2,
-    via: [[37.8165, -122.4148], [37.8345, -122.4335], [37.8555, -122.4485]] },
+    via: [[37.8345, -122.4335]] },
   { id: 'angel', name: 'Angel Island Ferry', type: 'smallferry', a: 'pier41', b: 'angel', boats: 1, kt: 14, dwell: 180, livery: 2,
-    via: [[37.8178, -122.4185], [37.8385, -122.4318], [37.8580, -122.4290]] },
+    via: [[37.8385, -122.4318], [37.8600, -122.4470]] },
   { id: 'alcatraz', name: 'Alcatraz Ferry', type: 'smallferry', a: 'pier33', b: 'alcatraz', boats: 2, kt: 11, dwell: 180, livery: 3,
-    via: [[37.8135, -122.4105], [37.8215, -122.4175]] },
-  { id: 'richmond', name: 'Richmond Ferry', type: 'ferry', a: 'fbB', b: 'richmond', boats: 1, kt: 24, dwell: 150, livery: 1,
-    via: [[37.8045, -122.3830], [37.8295, -122.3765], [37.8605, -122.3705], [37.8905, -122.3685], [37.9055, -122.3625]] },
+    via: [] },
+  { id: 'richmond', name: 'Richmond Ferry', type: 'ferry', a: 'fbE', b: 'richmond', boats: 1, kt: 24, dwell: 150, livery: 1,
+    via: [[37.8045, -122.3830], [37.8605, -122.3705], [37.8905, -122.3685]] },
 ];
 
 /** Sailing areas: marks (lat/lon), boats per course. */
@@ -72,14 +75,15 @@ export const SAIL_COURSES = [
   { id: 'berkeley', boats: 3, marks: [[37.8585, -122.3385], [37.8705, -122.3305], [37.8625, -122.3195], [37.8515, -122.3265]] },
 ];
 
-/** Container-ship loop: sea → Golden Gate → under the Bay Bridge → Port of Oakland berth → back out. */
-const SHIP_IN = [[37.7560, -122.6450], [37.7950, -122.5550], [37.8120, -122.5080], [37.8195, -122.4783], [37.8182, -122.4460],
-  [37.8150, -122.4150], [37.8092, -122.3905], [37.8024, -122.3750], [37.8002, -122.3540], [37.8032, -122.3385], [37.8082, -122.3300]];
-const SHIP_BERTH = [37.8098, -122.3222];
-const SHIP_OUT = [[37.7985, -122.3765], [37.8062, -122.3950], [37.8112, -122.4180], [37.8148, -122.4470],
-  [37.8172, -122.4783], [37.8095, -122.5100], [37.7880, -122.5600], [37.7450, -122.6400]];
+/** Container-ship hints: open sea start, Port of Oakland berth, via points in and out. */
+export const SHIP_HINT = {
+  sea: [37.7560, -122.6450],
+  berth: [37.8098, -122.3222],
+  viaIn: [[37.8205, -122.4783], [37.8165, -122.4250], [37.8024, -122.3750]],
+  viaOut: [[37.7990, -122.3765], [37.8130, -122.4250], [37.8170, -122.4783]],
+};
 
-const TUG_LOOPS = [
+export const TUG_HINTS = [
   { id: 'tug-bay', kt: 9, livery: 0, pts: [[37.7975, -122.3855], [37.8040, -122.3560], [37.8045, -122.3380], [37.7985, -122.3420], [37.7925, -122.3700]] },
   { id: 'tug-south', kt: 8, livery: 1, pts: [[37.7735, -122.3835], [37.7815, -122.3710], [37.7905, -122.3760], [37.7840, -122.3850]] },
 ];
@@ -113,10 +117,19 @@ function appendPath(acc, path, rev, skipFirst = true) {
  * Ferry shuttle A → B → A. Docked nose-in at each end, backs out on an arc, then sails the route.
  * @returns {Track} with `meta.period` = duration
  */
+/** [lat, lon, bow heading] of a dock: planned (routes.generated.js) or the raw hint. */
+function dockOf(id) {
+  const g = DOCKS[id];
+  if (g) return g;
+  const h = DOCK_HINTS[id];
+  return [h[0], h[1], 270];
+}
+
 export function buildFerryTrack(route) {
-  const A = DOCKS[route.a];
-  const B = DOCKS[route.b];
-  const via = route.via.map(([la, lo]) => ll(la, lo));
+  const planned = FERRY_PATHS[route.id];
+  const A = planned?.a ?? dockOf(route.a);
+  const B = planned?.b ?? dockOf(route.b);
+  const via = (planned?.via ?? route.via).map(([la, lo]) => ll(la, lo));
   const cruise = route.kt * KT;
   const acc = { x: [], z: [], rev: [], stop: [] };
   const [ax, az] = ll(A[0], A[1]);
@@ -139,9 +152,9 @@ export function buildFerryTrack(route) {
     const nz = ux;
     const first = pts[0] ?? [tx, tz];
     const sigma = (first[0] - fx) * nx + (first[1] - fz) * nz > 0 ? -1 : 1;
-    // straight back `back` m, then a 90° arc of radius r (the fillet at `corner`) ending at the cusp
-    const back = 55;
-    const r = 45;
+    // straight back `back` m (clear of the slip), then a 90° arc of radius r ending at the cusp
+    const back = 110;
+    const r = 38;
     const corner = [fx - ux * (back + r), fz - uz * (back + r)];
     const cusp = [corner[0] + sigma * nx * r, corner[1] + sigma * nz * r];
     const revPath = filletPath([[fx, fz], corner, cusp], [0, r, 0], 8);
@@ -153,9 +166,10 @@ export function buildFerryTrack(route) {
     const th = to[2] * DEG;
     const tux = Math.sin(th);
     const tuz = -Math.cos(th);
-    const approach = [tx - tux * 160, tz - tuz * 160];
-    const fwdPts = [cusp, [cusp[0] + bowX * 70, cusp[1] + bowZ * 70], ...pts, approach, [tx, tz]];
-    const radii = fwdPts.map((_, i) => (i === 1 ? 60 : i === fwdPts.length - 2 ? 90 : 260));
+    // planned paths already end on the approach line ~170 m off the next slip
+    const approach = planned ? [] : [[tx - tux * 160, tz - tuz * 160]];
+    const fwdPts = [cusp, [cusp[0] + bowX * 70, cusp[1] + bowZ * 70], ...pts, ...approach, [tx, tz]];
+    const radii = fwdPts.map((_, i) => (i === 1 ? 60 : i === fwdPts.length - 2 ? 80 : planned ? 150 : 260));
     const fwd = filletPath(fwdPts, radii, 15);
     appendPath(acc, fwd, 0);
     acc.stop[acc.stop.length - 1] = 1; // docked at `to`
@@ -259,18 +273,32 @@ export function buildSailTrack(course, windFrom = 280, seed = 1) {
   return tr;
 }
 
-/** Container ship: inbound, berth (dwell), back out, turn in the Bay, outbound, U-turn at sea. */
+/**
+ * Container ship: inbound from the sea through the Golden Gate and under the Bay Bridge, berth at the
+ * Port of Oakland (dwell), back out to the turning spot, tug-assisted U-turn, outbound, U-turn at sea.
+ */
 export function buildShipTrack() {
   const acc = { x: [], z: [], rev: [], stop: [] };
-  const inPts = SHIP_IN.map(([a, b]) => ll(a, b));
-  const berth = ll(...SHIP_BERTH);
-  const inbound = filletPath([...inPts, berth], 700, 40);
+  const planned = SHIP_ROUTE.inbound && SHIP_ROUTE.outbound && SHIP_ROUTE.berth;
+  const inPts = (planned ? SHIP_ROUTE.inbound : [SHIP_HINT.sea, ...SHIP_HINT.viaIn]).map(([a, b]) => ll(a, b));
+  const outPts = (planned ? SHIP_ROUTE.outbound : [...SHIP_HINT.viaOut, SHIP_HINT.sea]).map(([a, b]) => ll(a, b));
+  const berth = ll(...(planned ? SHIP_ROUTE.berth : SHIP_HINT.berth));
+  const turnPt = inPts[planned ? SHIP_ROUTE.turnIndex ?? inPts.length - 1 : inPts.length - 1];
+  const inbound = filletPath([...inPts, berth], inPts.map(() => 250).concat([0]), 40);
   appendPath(acc, inbound, 0, false);
   acc.stop[0] = 0;
   acc.stop[acc.stop.length - 1] = 1; // berthed
-  // back out along the inbound line to the Bay (reverse), cusp
+  // back out along the inbound line to the turning spot (reverse)
   const nIn = inbound.x.length;
-  const backTo = Math.max(1, nIn - 1 - Math.round(2600 / 40));
+  let backTo = 1;
+  let bestD = Infinity;
+  for (let i = 1; i < nIn - 1; i++) {
+    const d = Math.hypot(inbound.x[i] - turnPt[0], inbound.z[i] - turnPt[1]);
+    if (d < bestD) {
+      bestD = d;
+      backTo = i;
+    }
+  }
   const backPath = { x: [], z: [] };
   for (let i = nIn - 1; i >= backTo; i--) {
     backPath.x.push(inbound.x[i]);
@@ -278,8 +306,7 @@ export function buildShipTrack() {
   }
   appendPath(acc, backPath, 1);
   acc.stop[acc.stop.length - 1] = 1;
-  // forward from the cusp (bow still points inbound): a right-hand U-turn in the open Bay (two 90° fillets)
-  // onto the outbound lane
+  // tug-assisted U-turn (radius ~R) on the side the planner found room, then the outbound lane
   const cx = backPath.x[backPath.x.length - 1];
   const cz = backPath.z[backPath.z.length - 1];
   let bx = inbound.x[backTo + 1] - inbound.x[backTo];
@@ -287,13 +314,15 @@ export function buildShipTrack() {
   const bl = Math.hypot(bx, bz);
   bx /= bl;
   bz /= bl;
-  const mx = -bz; // right-hand side of the bow direction
-  const mz = bx;
-  const u1 = [cx + bx * 500, cz + bz * 500];
-  const u2 = [u1[0] + mx * 900, u1[1] + mz * 900];
-  const u3 = [u2[0] - bx * 800, u2[1] - bz * 800];
-  const outPts = SHIP_OUT.map(([a, b]) => ll(a, b));
-  const out = filletPath([[cx, cz], u1, u2, u3, ...outPts], [0, 440, 400, 600, ...outPts.map(() => 700)], 40);
+  const side = planned ? SHIP_ROUTE.turnSide ?? 1 : 1;
+  const R = planned ? SHIP_ROUTE.turnRadius ?? 180 : 300;
+  const mx = -bz * side;
+  const mz = bx * side;
+  const u1 = [cx + bx * R, cz + bz * R];
+  const u2 = [u1[0] + mx * 2 * R, u1[1] + mz * 2 * R];
+  const u3 = [u2[0] - bx * (R + 250), u2[1] - bz * (R + 250)];
+  const outStart = planned ? outPts.slice(1) : outPts;
+  const out = filletPath([[cx, cz], u1, u2, u3, ...outStart], [0, R, R * 0.999, 250, ...outStart.map(() => 250)], 40);
   appendPath(acc, out, 0);
   // U-turn at sea back to the start of the inbound track (far off the map)
   const s0 = [acc.x[0], acc.z[0]];
@@ -320,6 +349,8 @@ export function buildShipTrack() {
       let v = reversing ? 1.6 : cruise;
       if (startsStopped) v = Math.min(v, 0.05 + Math.sqrt(2 * 0.02 * (s - s0v)));
       if (endsStopped) v = Math.min(v, 0.05 + Math.sqrt(2 * 0.015 * (s1v - s)));
+      // slow, tug-assisted turn right after backing out
+      if (k === 2 && s - s0v < Math.PI * R + 2 * R) v = Math.min(v, 2.2);
       tr.v[i] = v;
     }
   }
@@ -379,8 +410,8 @@ export function createBoatTraffic({ seed = 1, windFrom = 280 } = {}) {
   for (let b = 0; b < 2; b++) {
     members.push({ track: ship, phase: ship.duration * (b === 0 ? 0.08 : 0.58), type: 'container', name: 'Container ship', livery: b, seed: 2000 + b, cruise: 11 * KT });
   }
-  for (const t of TUG_LOOPS) {
-    const tr = buildLoop(t.pts, t.kt, 120);
+  for (const t of TUG_HINTS) {
+    const tr = buildLoop(TUG_ROUTES[t.id] ?? t.pts, t.kt, TUG_ROUTES[t.id] ? 90 : 120);
     members.push({ track: tr, phase: hash01(seed, strHash(t.id)) * tr.duration, type: 'tug', name: 'Tug', livery: t.livery, seed: strHash(t.id), cruise: t.kt * KT });
   }
   for (const m of members) if (m.phaseFrac !== undefined) m.phase = m.phaseFrac * m.track.duration;

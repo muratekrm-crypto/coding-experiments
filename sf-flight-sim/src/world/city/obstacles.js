@@ -11,33 +11,42 @@ import { pointInRing, distSqPointRing } from './geom2d.js';
  * @param {Float32Array} o.top   per building: roof (m MSL); may be refined later in place
  * @param {Uint8Array} [o.skip]  per building: 1 = not an obstacle (excluded / no geometry)
  * @param {(i:number)=>string|undefined} [o.nameOf] human label of building i
- * @param {number} [o.cellSize=48]
+ * @param {number} [o.cellSize=64]
+ * @param {Float32Array} [o.bbox] precomputed per-building [minX, maxX, minZ, maxZ]
+ * @param {(i:number)=>void} [o.ensure] called before building i's base/top are read (lazy heights)
  */
-export function createObstacleGrid(b, { base, top, skip = null, nameOf = () => undefined, cellSize = 48 }) {
+export function createObstacleGrid(b, { base, top, skip = null, nameOf = () => undefined, cellSize = 64, bbox = null, ensure = null }) {
   const n = b.count;
-  const bbox = new Float32Array(n * 4); // minX, maxX, minZ, maxZ
+  const haveBox = !!bbox;
+  bbox ??= new Float32Array(n * 4); // minX, maxX, minZ, maxZ
   let gMinX = Infinity;
   let gMaxX = -Infinity;
   let gMinZ = Infinity;
   let gMaxZ = -Infinity;
   for (let i = 0; i < n; i++) {
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minZ = Infinity;
-    let maxZ = -Infinity;
-    const s = b.start[i];
-    for (let k = s, e = s + b.length[i]; k < e; k++) {
-      const x = b.xs[k];
-      const z = b.zs[k];
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (z < minZ) minZ = z;
-      if (z > maxZ) maxZ = z;
+    if (!haveBox) {
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minZ = Infinity;
+      let maxZ = -Infinity;
+      const s = b.start[i];
+      for (let k = s, e = s + b.length[i]; k < e; k++) {
+        const x = b.xs[k];
+        const z = b.zs[k];
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (z < minZ) minZ = z;
+        if (z > maxZ) maxZ = z;
+      }
+      bbox[4 * i] = minX;
+      bbox[4 * i + 1] = maxX;
+      bbox[4 * i + 2] = minZ;
+      bbox[4 * i + 3] = maxZ;
     }
-    bbox[4 * i] = minX;
-    bbox[4 * i + 1] = maxX;
-    bbox[4 * i + 2] = minZ;
-    bbox[4 * i + 3] = maxZ;
+    const minX = bbox[4 * i];
+    const maxX = bbox[4 * i + 1];
+    const minZ = bbox[4 * i + 2];
+    const maxZ = bbox[4 * i + 3];
     if (skip && skip[i]) continue;
     if (minX < gMinX) gMinX = minX;
     if (maxX > gMaxX) gMaxX = maxX;
@@ -89,12 +98,13 @@ export function createObstacleGrid(b, { base, top, skip = null, nameOf = () => u
         const c = cz * nx + cx;
         for (let k = cellStart[c], e = cellStart[c + 1]; k < e; k++) {
           const i = items[k];
+          const o = 4 * i;
+          if (x + r < bbox[o] || x - r > bbox[o + 1] || z + r < bbox[o + 2] || z - r > bbox[o + 3]) continue;
+          if (ensure) ensure(i);
           const t = top[i];
           const bt = base[i];
           const dy = y > t ? y - t : y < bt ? bt - y : 0;
           if (dy > r) continue;
-          const o = 4 * i;
-          if (x + r < bbox[o] || x - r > bbox[o + 1] || z + r < bbox[o + 2] || z - r > bbox[o + 3]) continue;
           const s = start[i];
           const len = length[i];
           if (pointInRing(x, z, xs, zs, s, len)) return i;

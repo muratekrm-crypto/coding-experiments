@@ -7,7 +7,13 @@ export const ENG_H = 200;
 
 const RAD = Math.PI / 180;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif';
-const font = (px, w = 700) => `${w} ${px}px ${FONT}`;
+const fontCache = new Map();
+const font = (px, w = 700) => {
+  const key = px * 10000 + w;
+  let f = fontCache.get(key);
+  if (!f) fontCache.set(key, (f = `${w} ${px}px ${FONT}`));
+  return f;
+};
 const C = {
   white: '#f4f7fb',
   dim: 'rgba(244,247,251,0.6)',

@@ -384,6 +384,27 @@ function buildPier(B, layout, r, end, sgn, pier, obstacles) {
   });
 }
 
+/** Approach-light stations without a mapped pier: a post and light bar per station beyond the pavement. */
+function buildLightStands(B, layout, r, end, sgn) {
+  const y0 = layout.elevation;
+  const disp = end.displacedM;
+  const pad = sgn > 0 ? r.padA : r.padB;
+  const uThr = sgn > 0 ? disp : r.length - disp;
+  const at = (s, t) => {
+    const p = runwayXZ(r, uThr + sgn * s, sgn * t);
+    return [p.x, p.z];
+  };
+  const step = end.als === 'ALSF2' ? 100 * FT : 200 * FT;
+  const last = end.als === 'MALSR' ? 2400 * FT : end.als === 'ALSF2' ? 2400 * FT : 1400 * FT;
+  for (let s = -step; s >= -last - 1; s -= step) {
+    if (s > -(disp + pad) - 1) continue;
+    const [cx, cz] = at(s, 0);
+    B.box(cx, (y0 + 0.9 - 4) / 2, cz, 0.3, y0 + 0.9 + 4, 0.3, 0, COL.steel, MAT.metal);
+    const [l0, l1] = [at(s, -2.6), at(s, 2.6)];
+    B.beam([l0[0], y0 + 0.86, l0[1]], [l1[0], y0 + 0.86, l1[1]], 0.18, 0.18, COL.steel, MAT.metal);
+  }
+}
+
 /**
  * Builds all static structures of one airport.
  * @returns {{builder: MeshBuilder, obstacles: object[], windsocks: {x,y,z}[], parked: object[]}}
@@ -415,15 +436,16 @@ export function buildStructures(layout, { occupancy = 0.8, seed = 7 } = {}) {
     if (occupied) parked.push(s);
   }
 
-  // ---- ALS piers
-  for (const pier of layout.piers) {
-    for (const r of layout.runways) {
-      for (const [end, sgn] of [
-        [r.a, 1],
-        [r.b, -1],
-      ]) {
-        if (end.id === pier.end && end.als) buildPier(B, layout, r, end, sgn, pier, obstacles);
-      }
+  // ---- ALS: piers in the Bay where mapped (SFO 28L/28R/19L, OAK 30), otherwise light stands
+  for (const r of layout.runways) {
+    for (const [end, sgn] of [
+      [r.a, 1],
+      [r.b, -1],
+    ]) {
+      if (!end.als) continue;
+      const pier = layout.piers.find((q) => q.end === end.id);
+      if (pier) buildPier(B, layout, r, end, sgn, pier, obstacles);
+      else buildLightStands(B, layout, r, end, sgn);
     }
   }
 

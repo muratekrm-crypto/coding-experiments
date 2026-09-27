@@ -7,11 +7,11 @@
 export const ROLE_STYLES = {
   gpws: { rate: 1.05, pitch: 0.75, volume: 0.95, prefer: 'male', slot: 0 },
   betty: { rate: 1.1, pitch: 1.15, volume: 0.95, prefer: 'female', slot: 0 },
-  tower: { rate: 1.12, pitch: 1.0, volume: 0.55, prefer: 'female', slot: 1 },
-  ground: { rate: 1.1, pitch: 1.05, volume: 0.55, prefer: 'male', slot: 2 },
-  approach: { rate: 1.15, pitch: 0.92, volume: 0.55, prefer: 'male', slot: 3 },
-  departure: { rate: 1.15, pitch: 0.98, volume: 0.55, prefer: 'male', slot: 1 },
-  pilot: { rate: 1.18, pitch: 1.0, volume: 0.45, prefer: null, slot: -1 },
+  tower: { rate: 1.12, pitch: 1.0, volume: 0.45, prefer: 'female', slot: 1 },
+  ground: { rate: 1.1, pitch: 1.05, volume: 0.45, prefer: 'male', slot: 2 },
+  approach: { rate: 1.15, pitch: 0.92, volume: 0.45, prefer: 'male', slot: 3 },
+  departure: { rate: 1.15, pitch: 0.98, volume: 0.45, prefer: 'male', slot: 1 },
+  pilot: { rate: 1.18, pitch: 1.0, volume: 0.36, prefer: null, slot: -1 },
 };
 
 const FEMALE = /female|woman|zira|samantha|victoria|karen|moira|tessa|susan|hazel|serena|allison|ava|kate|fiona|veena|joanna|salli|kimberly|libby|sonia|jenny|aria|emma|michelle/i;

@@ -68,6 +68,7 @@ export class AudioEngine {
     this.mech.update(frame.mech, t, snap);
     this.warn.update(frame.warn, t, snap);
     this.ambient.update(frame.ambient, t, snap);
+    this.radio.update(null, t);
     const mix = frame.mix;
     if (this.duck !== 1) {
       mix.extGain *= this.duck;

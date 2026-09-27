@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { buildAircraftModel } from './models/index.js';
 import { createLightSprites } from './lights.js';
+import { buildCockpit } from './cockpit/index.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -118,6 +119,14 @@ export class AircraftVisual {
   /** Cockpit interior on/off (only rendered in the cockpit camera). */
   setCockpitView(on) {
     this.cockpitView = !!on;
+    if (this.cockpitView && this.model.cockpit === undefined) {
+      try {
+        this.model.cockpit = buildCockpit(this.model, this.ctx);
+      } catch (err) {
+        console.error('[aircraft] cockpit build failed', err);
+        this.model.cockpit = null;
+      }
+    }
     if (this.model.cockpit) this.model.cockpit.root.visible = this.cockpitView;
   }
 
@@ -139,6 +148,7 @@ export class AircraftVisual {
       u.uAngle.value = vs.discAngle;
       d.mesh.visible = blur > 0.001;
     }
+    if (this.cockpitView && this.model.cockpit) this.model.cockpit.update(state, vs, dt, opts.night ?? 0);
     this.flashTime += dt;
     const lit = !vs.crashed;
     const engineOn = vs.rpm > 0.05;
