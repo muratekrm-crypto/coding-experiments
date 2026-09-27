@@ -245,7 +245,7 @@ export function buildGoldenGate(ctx) {
   const truss = new THREE.InstancedMesh(panel, mDeck, mats.length);
   mats.forEach((m, i) => truss.setMatrixAt(i, m));
   truss.instanceMatrix.needsUpdate = true; truss.computeBoundingSphere();
-  truss.castShadow = true; truss.receiveShadow = true; truss.name = 'gg-truss';
+  truss.castShadow = true; truss.receiveShadow = true; truss.name = 'gg-truss'; truss.layers.enable(2);
   near.add(truss);
   // far LOD: solid truss band
   const gFar = new GeoBuilder();
@@ -346,7 +346,7 @@ export function buildGoldenGate(ctx) {
       bandMats.push(new THREE.Matrix4().compose(W(u, s * CT, top), q, new THREE.Vector3(1, 1, 1)));
     }
   }
-  const wireMesh = new THREE.Mesh(wires.build(), mCable); wireMesh.name = 'gg-cables'; wireMesh.frustumCulled = true;
+  const wireMesh = new THREE.Mesh(wires.build(), mCable); wireMesh.name = 'gg-cables'; wireMesh.layers.enable(2);
   group.add(wireMesh);
   const bandGeo = new THREE.CylinderGeometry(0.62, 0.62, 1.5, 12, 1);
   const bands = new THREE.InstancedMesh(bandGeo, mDeck, bandMats.length);

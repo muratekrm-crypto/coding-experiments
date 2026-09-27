@@ -138,12 +138,13 @@ float fogDensity(vec3 p, float h, out float top, out float glow) {
   return d * m.g * uLayer2.w * (0.55 + 0.9 * n * n2 + 0.2 * n);
 }
 
-float lightOD(vec3 p) {
+float lightOD(vec3 p, int n) {
   float thick = uLayer.y - uLayer.x;
-  float ds = clamp(thick * 0.035, 18.0, 70.0);
+  float ds = clamp(thick * 0.035, 18.0, 70.0) * (n < LIGHT_STEPS ? 2.2 : 1.0);
   float od = 0.0, hf, cv;
   vec3 q = p;
   for (int i = 0; i < LIGHT_STEPS; i++) {
+    if (i >= n) break;
     q += uKeyDir * ds;
     od += mainDensity(q, heightAt(q), float(i) * 0.6, i < 2, hf, cv) * ds;
     ds *= 1.75;
@@ -262,7 +263,7 @@ void main() {
       if (md > 0.002) {
         emptyRun = 0.0;
         sigma = md * uLayer2.x * uLayer2.y;
-        float od = lightOD(p);
+        float od = lightOD(p, t < uDetailDist ? LIGHT_STEPS : min(3, LIGHT_STEPS));
         float ms = multiScatter(od, cosT);
         float powder = mix(1.0, 1.0 - exp(-sigma * 120.0), uPhase.w * (0.6 - 0.4 * cosT));
         vec3 sun = uKeyColor * ms * powder * uLight.x;

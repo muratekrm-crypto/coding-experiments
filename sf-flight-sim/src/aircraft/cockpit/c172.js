@@ -80,8 +80,7 @@ export function createC172Cockpit(def, engine) {
   board.translate((PANEL.x0 + PANEL.x1) / 2, (PANEL.y0 + PANEL.y1) / 2, PANEL.z - 0.025);
   add(board, mats.panel, 'panel');
   const glare = mergeGeoms([
-    roundedBox([0, 0.305, -0.9], [1.02, 0.055, 0.15], 4, 6),
-    roundedBox([0, 0.285, -0.845], [0.98, 0.03, 0.05], 3, 4),
+    roundedBox([0, 0.3, -0.905], [1.0, 0.036, 0.12], 4, 6),
   ]);
   const misc = [glare,
     roundedBox([0, 0.83, -0.5], [0.07, 0.06, 0.07], 4, 4),                     // wet compass

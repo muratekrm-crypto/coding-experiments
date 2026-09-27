@@ -22,10 +22,10 @@ export const TILE_QUANT = 12;        // ±2730 m around the tile centre, 8 cm st
  * tileBig: beyond this fraction of cityFarRadius tiles only keep big/tall buildings.
  */
 export const LOD_BY_QUALITY = {
-  low: { near: 700, tileBigFrac: 0.35, treeNear: 220, treeFar: 3000, workers: 1 },
-  medium: { near: 1100, tileBigFrac: 0.45, treeNear: 300, treeFar: 4500, workers: 2 },
-  high: { near: 1500, tileBigFrac: 0.5, treeNear: 380, treeFar: 6000, workers: 2 },
-  ultra: { near: 2100, tileBigFrac: 0.6, treeNear: 480, treeFar: 8000, workers: 3 },
+  low: { near: 550, tileBigFrac: 0.35, treeNear: 220, treeFar: 3000, workers: 1 },
+  medium: { near: 850, tileBigFrac: 0.45, treeNear: 300, treeFar: 4500, workers: 2 },
+  high: { near: 1100, tileBigFrac: 0.42, treeNear: 380, treeFar: 6000, workers: 2 },
+  ultra: { near: 1600, tileBigFrac: 0.6, treeNear: 480, treeFar: 8000, workers: 3 },
 };
 
 /** Constants shared with the worker-side builders (JSON-serialisable). */

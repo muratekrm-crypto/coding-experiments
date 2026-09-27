@@ -156,8 +156,9 @@ void cityFacade(float isRoof, out vec3 alb, out float rough, out float metal, ou
   } else if (kind == ${S.OFFICE_GLASS}.0 || kind == ${S.TRANSPORT}.0) {
     curtain = 1.0; colW = kind == ${S.TRANSPORT}.0 ? 3.5 : mix(1.4, 3.0, r0); ground = 3.0; topBand = 0.0;
     float t = r1;
-    glassT = t < 0.2 ? vec3(0.05, 0.09, 0.11) : t < 0.4 ? vec3(0.06, 0.07, 0.1) : t < 0.6 ? vec3(0.07, 0.075, 0.08) : t < 0.75 ? vec3(0.09, 0.075, 0.055) : t < 0.9 ? vec3(0.16, 0.17, 0.18) : vec3(0.05, 0.08, 0.07);
-    gMetal = mix(0.35, 0.85, r2); gRough = mix(0.03, 0.12, r0);
+    // coated curtain-wall glass: base colour acts as the specular (F0) tint via high metalness
+    glassT = t < 0.2 ? vec3(0.2, 0.3, 0.33) : t < 0.4 ? vec3(0.2, 0.25, 0.33) : t < 0.6 ? vec3(0.28, 0.29, 0.3) : t < 0.72 ? vec3(0.31, 0.25, 0.19) : t < 0.9 ? vec3(0.46, 0.48, 0.5) : vec3(0.16, 0.22, 0.2);
+    gMetal = mix(0.78, 0.95, r2); gRough = mix(0.035, 0.1, r0);
     litP = 0.42; litC = vec3(0.86, 0.92, 1.0);
   } else if (kind == ${S.OFFICE_STONE}.0) {
     colW = mix(1.5, 2.6, r0); winW = mix(0.45, 0.72, r1); sill = 0.24; winH = mix(0.5, 0.62, r2); ground = 3.0; frameW = 0.04; frameC = wallC * 0.7;
@@ -202,7 +203,7 @@ void cityFacade(float isRoof, out vec3 alb, out float rough, out float metal, ou
       float span = cPulse(fy, dfy, 0.0, 0.24);
       win = (1.0 - mull) * (1.0 - span);
       frame = 1.0 - win;
-      frameC = mix(glassT * 1.4 + 0.02, cLin(vCol.rgb) * 0.5, 0.5);
+      frameC = mix(vec3(0.55, 0.56, 0.57), cLin(vCol.rgb) * 0.6, step(0.5, r0));
     } else if (ribbon > 0.5) {
       float mull = L > 0.5 ? cPulse(cx, dcx, 0.0, 0.05) : 0.05;
       win = cPulse(fy, dfy, sill, sill + winH) * (1.0 - mull);
@@ -222,7 +223,7 @@ void cityFacade(float isRoof, out vec3 alb, out float rough, out float metal, ou
 
   // per-window variation
   float wr = ch3(seed + L * 13.0, col, fl);
-  vec3 glass = glassT * mix(0.55, 1.45, wr);
+  vec3 glass = glassT * (curtain > 0.5 ? mix(0.85, 1.15, wr) : mix(0.55, 1.45, wr));
   if (resi > 0.5) glass = mix(glass, vec3(0.42, 0.4, 0.36), step(0.7, wr) * 0.55);
   vec3 glassMean = glassT * (resi > 0.5 ? 1.9 : 1.0);
   glass = mix(glass, glassMean, lodF);

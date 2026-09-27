@@ -69,6 +69,7 @@ class CloudRenderer {
     this._m = new THREE.Matrix4();
     this._t = new THREE.Matrix4();
     this.weatherVersion = -1;
+    this.sunBoost = 1;          // undo C1's global sun dimming for the clouds' own lighting
     this.qualityName = null;
     const su = engine.sharedUniforms;
     const mb = marine.bounds;
@@ -167,12 +168,12 @@ class CloudRenderer {
     const moonDir = env.moonDir || this.engine.sharedUniforms.uMoonDir?.value;
     if (sd.y > -0.035 || !moonDir) {
       u.uKeyDir.value.copy(sd);
-      u.uKeyColor.value.set(sc.r, sc.g, sc.b);
+      u.uKeyColor.value.set(sc.r, sc.g, sc.b).multiplyScalar(this.sunBoost);
     } else {
       u.uKeyDir.value.copy(moonDir);
       const mc = env.moonColor;
       const up = THREE.MathUtils.smoothstep(moonDir.y, -0.02, 0.08);
-      if (mc) u.uKeyColor.value.set(mc.r, mc.g, mc.b).multiplyScalar(up);
+      if (mc) u.uKeyColor.value.set(mc.r, mc.g, mc.b).multiplyScalar(up * this.sunBoost);
       else u.uKeyColor.value.set(0.07, 0.08, 0.1).multiplyScalar(up);
     }
     if (u.uKeyDir.value.y < 0.02) u.uKeyDir.value.y = 0.02, u.uKeyDir.value.normalize();
@@ -313,6 +314,7 @@ export async function create(engine, { onProgress } = {}) {
   engine.events?.on('spawn', () => { weather.snap(); cr?.resetHistory(); });
 
   const tmp4 = [0, 0, 0, 0];
+  let occUsed = 0;
   const mTmp = {};
 
   const sys = {
@@ -349,7 +351,26 @@ export async function create(engine, { onProgress } = {}) {
       return d;
     },
 
-    update(dt) { weather.update(dt); },
+    update(dt) {
+      weather.update(dt);
+      // Direct-sun dimming for C1's global sun light (env.weather.sunOcclusion, 0..1): overcast
+      // dims the sun below the deck but not above it; the marine layer / being inside a cloud dim it too.
+      const w = engine.env.weather, c = weather.cur, cam = engine.camera.position;
+      occUsed = typeof w.sunOcclusion === 'number' ? w.sunOcclusion : 0.93 * smooth(0.5, 0.95, c.cloudCover);
+      const thick = c.cloudTop - c.cloudBase;
+      const above = smooth(c.cloudBase + 0.35 * thick, c.cloudTop + 150, cam.y);
+      let occ = 0.93 * smooth(0.5, 0.95, c.cloudCover) * (1 - above);
+      if (c.marineLayer > 0.001 && marine) {
+        marine.sample(cam.x, cam.z, mTmp);
+        if (cam.y < mTmp.top) {
+          const od = (SIGMA_FOG * 0.8 * mTmp.dens * c.marineLayer * (mTmp.top - cam.y)) / Math.max(0.1, engine.env.sunDir.y);
+          occ = Math.max(occ, 0.85 * (1 - Math.exp(-od)));
+        }
+      }
+      occ = Math.max(occ, 0.85 * smooth(0.05, 0.45, sys.getDensityAt(cam)));
+      w.sunOcclusion = Math.min(0.97, occ);
+      if (cr) cr.sunBoost = 1 / Math.max(0.05, 1 - occUsed);
+    },
 
     render(renderer, ctx) {
       if (!cr || !ctx?.depth || !ctx.output || !ctx.inputColor || qualityName() === 'off') return false;

@@ -176,15 +176,15 @@ function paintLivery(A, def, sw) {
 
 // ------------------------------------------------------------------------------ interior shell texture
 function paintInterior() {
-  const A = new Atlas(1024, 512);
-  A.panel('fusL', [0, 0, 1024, 256], FUS.z0, FUS.z1, FUS.y0, FUS.y1, false);
-  A.panel('fusR', [0, 256, 1024, 256], FUS.z0, FUS.z1, FUS.y0, FUS.y1, true);
-  const c = makeCanvas(1024, 512), g = c.getContext('2d');
+  const A = new Atlas(2048, 1024);
+  A.panel('fusL', [0, 0, 2048, 512], -1.05, 2.35, FUS.y0, FUS.y1, false);
+  A.panel('fusR', [0, 512, 2048, 512], -1.05, 2.35, FUS.y0, FUS.y1, true);
+  const c = makeCanvas(2048, 1024), g = c.getContext('2d');
   for (const side of ['fusL', 'fusR']) {
     g.save(); A.begin(g, side);
     const gr = g.createLinearGradient(0, -0.65, 0, 0.95);
     gr.addColorStop(0, '#2a2927'); gr.addColorStop(0.18, '#3a3834'); gr.addColorStop(0.2, '#8d8578'); gr.addColorStop(0.62, '#a39a8c'); gr.addColorStop(0.66, '#b9b3aa'); gr.addColorStop(1, '#c9c4bc');
-    g.fillStyle = gr; g.fillRect(-2.1, -0.7, 8, 1.7);
+    g.fillStyle = gr; g.fillRect(-1.1, -0.7, 3.5, 1.7);
     g.fillStyle = '#5c574f'; g.fillRect(-0.55, -0.02, 0.75, 0.06);   // armrest
     g.fillStyle = '#2f2d2a'; g.fillRect(0.02, 0.0, 0.1, 0.03);       // handle
     for (const k in C172_WINDOWS) { polyPath(g, C172_WINDOWS[k], 0.045); g.lineWidth = 0.035; g.strokeStyle = '#2b2a28'; g.stroke(); }
@@ -437,14 +437,14 @@ export function buildC172(def, engine) {
   // ---- lights
   const Lg = G.lights;
   const lights = new LightRig(engine, [
-    { kind: 'nav', pos: Lg.navLeft, color: 'red', size: 0.16, intensity: 14, dir: [-0.82, 0, -0.57], cos: 0.5 },
-    { kind: 'nav', pos: Lg.navRight, color: 'green', size: 0.16, intensity: 14, dir: [0.82, 0, -0.57], cos: 0.5 },
-    { kind: 'nav', pos: Lg.navTail, color: 'white', size: 0.14, intensity: 10, dir: [0, 0, 1], cos: 0.35 },
-    { kind: 'strobe', pos: Lg.strobeLeft, color: 'strobe', size: 0.5, intensity: 55, pattern: { period: 1.25, pulses: [[0, 0.035], [0.15, 0.035]] } },
-    { kind: 'strobe', pos: Lg.strobeRight, color: 'strobe', size: 0.5, intensity: 55, pattern: { period: 1.25, pulses: [[0, 0.035], [0.15, 0.035]], phase: 0.02 } },
-    { kind: 'beacon', pos: Lg.beacon, color: 'beacon', size: 0.35, intensity: 35, pattern: { period: 1.1, pulses: [[0, 0.08]] } },
-    { kind: 'landing', pos: [-2.12, 0.93, -0.47], color: 'landing', size: 0.45, intensity: 60, dir: [0, -0.04, -1], cos: 0.75 },
-    { kind: 'taxi', pos: [-2.3, 0.93, -0.47], color: 'landing', size: 0.35, intensity: 35, dir: [-0.15, -0.08, -1], cos: 0.7 },
+    { kind: 'nav', pos: Lg.navLeft, color: 'red', size: 0.09, intensity: 14, dir: [-0.82, 0, -0.57], cos: 0.5 },
+    { kind: 'nav', pos: Lg.navRight, color: 'green', size: 0.09, intensity: 14, dir: [0.82, 0, -0.57], cos: 0.5 },
+    { kind: 'nav', pos: Lg.navTail, color: 'white', size: 0.08, intensity: 10, dir: [0, 0, 1], cos: 0.35 },
+    { kind: 'strobe', pos: Lg.strobeLeft, color: 'strobe', size: 0.2, intensity: 45, pattern: { period: 1.25, pulses: [[0, 0.035], [0.15, 0.035]] } },
+    { kind: 'strobe', pos: Lg.strobeRight, color: 'strobe', size: 0.2, intensity: 45, pattern: { period: 1.25, pulses: [[0, 0.035], [0.15, 0.035]], phase: 0.02 } },
+    { kind: 'beacon', pos: Lg.beacon, color: 'beacon', size: 0.16, intensity: 30, pattern: { period: 1.1, pulses: [[0, 0.08]] } },
+    { kind: 'landing', pos: [-2.12, 0.93, -0.47], color: 'landing', size: 0.3, intensity: 60, dir: [0, -0.04, -1], cos: 0.75 },
+    { kind: 'taxi', pos: [-2.3, 0.93, -0.47], color: 'landing', size: 0.25, intensity: 35, dir: [-0.15, -0.08, -1], cos: 0.7 },
   ], {
     radius: 7,
     spots: [

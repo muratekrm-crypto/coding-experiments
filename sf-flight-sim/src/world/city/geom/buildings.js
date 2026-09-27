@@ -655,5 +655,39 @@ export function makeBuildings(core, earcut, C) {
     return { result: { groups: out, lights: L }, transfer: tr };
   };
 
+  /** Pier decks over the water: deck + dark skirt down into the water, grouped per tile. job = { piers: [{poly: flat x,z, y}], q } */
+  jobs.piers = function (job) {
+    const groups = new Map();
+    for (const p of job.piers) {
+      let cx = 0, cz = 0; const n = p.poly.length >> 1;
+      for (let k = 0; k < n; k++) { cx += p.poly[2 * k]; cz += p.poly[2 * k + 1]; }
+      const key = Math.floor((cx / n + 18000) / C.TILE) + ',' + Math.floor((cz / n + 18000) / C.TILE);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(p);
+    }
+    const out = [], tr = [];
+    for (const [key, list] of groups) {
+      const [tc, trr] = key.split(',').map(Number);
+      const x0 = -18000 + tc * C.TILE, z0 = -18000 + trr * C.TILE;
+      W.reset(job.q, x0 + C.TILE / 2, z0 + C.TILE / 2, list.length * 64, list.length * 128, false);
+      for (const p of list) {
+        let poly = Float64Array.from(p.poly), n = poly.length >> 1;
+        if (n < 3) continue;
+        if (core.areaFlat(poly, n) < 0) {
+          const r = new Float64Array(2 * n);
+          for (let k = 0; k < n; k++) { r[2 * k] = poly[2 * (n - 1 - k)]; r[2 * k + 1] = poly[2 * (n - 1 - k) + 1]; }
+          poly = r;
+        }
+        const y = Math.max(0.8, p.y || 2.5);
+        W.seed = core.hashU(n * 131 + ((poly[0] * 10) | 0)) & 0x7fff; W.H = 0; W.fh = 100;
+        emitWalls(poly, n, -3, null, y, y - 1.2, K.BRIDGE_SIDE, 84, 80, 74);
+        emitFlat(poly, n, y, y, K.DECK, 120, 104, 88, false);
+      }
+      const geo = W.finish();
+      if (geo) { out.push({ key, geo }); tr.push(...transfer(geo)); }
+    }
+    return { result: { groups: out }, transfer: tr };
+  };
+
   return jobs;
 }

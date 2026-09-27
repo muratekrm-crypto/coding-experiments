@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { enhance } from './materials.js';
 
 /** Shared per-frame uniform: world size of one pixel at 1 m distance (2 tan(fov/2) / heightPx). */
-export const wireUniforms = { uPixelAngle: { value: 0.001 }, uMinPx: { value: 0.75 } };
+export const wireUniforms = { uPixelAngle: { value: 0.001 }, uMinPx: { value: 1.0 } };
 
 export class WireSet {
   constructor() { this.P = []; this.T = []; this.S = []; this.R = []; this.W = []; this.I = []; this.n = 0; }
@@ -85,7 +85,9 @@ varying float vCover; varying float vAcross; varying vec3 vWS; varying vec3 vWV;
     fragPars: `varying float vCover; varying float vAcross; varying vec3 vWS; varying vec3 vWV; varying vec2 vWire; varying float vPixR;
 uniform vec3 uLedColor; uniform float uLedI; uniform vec2 uLedFacing;
 ${led ? LED_GLSL : ''}`,
-    fragEnd: `diffuseColor.a *= vCover * (1.0 - smoothstep(1.0 - 2.0 * fwidth(vAcross), 1.0, abs(vAcross)));`,
+    // coverage-conserving alpha for pixel-expanded ribbons (mild perceptual boost), edge AA only for thick ones
+    fragEnd: `{ float we = clamp((1.0 - abs(vAcross)) / max(fwidth(vAcross), 1e-4), 0.0, 1.0);
+  diffuseColor.a *= min(1.0, pow(vCover, 0.7)) * mix(1.0, we, step(0.98, vCover)); }`,
     fragEmissive: led ? `{
   float lm = lmBayLights(vWire.x, vWire.y, uTime, vPixR);
   vec2 fdir = uLedFacing; float face = 1.0;

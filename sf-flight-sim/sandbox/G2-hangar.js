@@ -42,9 +42,9 @@ function skyScene(night) {
     vertexShader: 'varying vec3 vd; void main(){ vd = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
     fragmentShader: `varying vec3 vd; uniform float night;
       void main(){ float y = vd.y;
-        vec3 zen = mix(vec3(0.16,0.33,0.75), vec3(0.002,0.004,0.012), night);
-        vec3 hor = mix(vec3(0.72,0.8,0.9), vec3(0.02,0.025,0.04), night);
-        vec3 gnd = mix(vec3(0.24,0.22,0.2), vec3(0.004,0.004,0.005), night);
+        vec3 zen = mix(vec3(0.09,0.2,0.52), vec3(0.002,0.004,0.012), night);
+        vec3 hor = mix(vec3(0.42,0.5,0.6), vec3(0.02,0.025,0.04), night);
+        vec3 gnd = mix(vec3(0.16,0.15,0.14), vec3(0.004,0.004,0.005), night);
         vec3 c = y > 0.0 ? mix(hor, zen, pow(y, 0.55)) : mix(hor*0.8, gnd, pow(-y, 0.4));
         vec3 sd = normalize(vec3(0.5, 0.55, 0.35));
         float sd2 = max(dot(vd, sd), 0.0);
@@ -81,7 +81,7 @@ function groundTex() {
   let s = 7;
   const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 26000; i++) { const v = 110 + r() * 50; g.fillStyle = `rgba(${v},${v - 2},${v - 6},0.25)`; g.fillRect(r() * 1024, r() * 1024, 2 + r() * 3, 2 + r() * 3); }
-  for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(40,40,40,0.06)'; g.beginPath(); g.arc(r() * 1024, r() * 1024, 20 + r() * 80, 0, 7); g.fill(); }
+  for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(40,40,40,0.025)'; g.beginPath(); g.arc(r() * 1024, r() * 1024, 20 + r() * 80, 0, 7); g.fill(); }
   g.strokeStyle = 'rgba(40,40,38,0.55)'; g.lineWidth = 3; g.strokeRect(0, 0, 1024, 1024);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(80, 80); t.anisotropy = 8;
   return t;
@@ -179,12 +179,28 @@ function setCamera(name, o = {}) {
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.5, 0.5, 1.2);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.35, 0.4, 1.6);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
-renderer.toneMappingExposure = P.night ? 4.0 : 0.9;
+renderer.toneMappingExposure = P.night ? 4.0 : 1.0;
 
 let simT = P.t, last = performance.now();
+let gridList = null;
+function renderGrid() {
+  const W = innerWidth, H = innerHeight, n = gridList.length, cols = n > 2 ? 2 : n, rows = Math.ceil(n / cols);
+  const cw = Math.floor(W / cols), ch = Math.floor(H / rows);
+  renderer.setScissorTest(true);
+  gridList.forEach((o, i) => {
+    const x = (i % cols) * cw, y = H - (Math.floor(i / cols) + 1) * ch;
+    setCamera(o.cam, o);
+    camera.aspect = cw / ch; camera.updateProjectionMatrix();
+    model.update(fakeState(simT), pose, 0);
+    renderer.setViewport(x, y, cw, ch); renderer.setScissor(x, y, cw, ch);
+    renderer.render(scene, camera);
+  });
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
+  camera.aspect = W / H; camera.updateProjectionMatrix();
+}
 let current = { cam: P.cam };
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -193,7 +209,7 @@ function frame(now) {
   model.update(st, pose, P.anim ? dt : 0.016);
   if (current.cam === 'orbit') { PRESETS.orbit.az = (simT * 12) % 360; setCamera('orbit'); }
   renderer.info.reset();
-  composer.render();
+  if (gridList) renderGrid(); else composer.render();
   requestAnimationFrame(frame);
 }
 setCamera(P.cam);
@@ -207,6 +223,7 @@ const wait = (n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? 
   window.__sim = {
     ready: true, engine, THREE, model, def, P,
     /** Re-pose: {cam, az, el, d, target, fov, t, night} */
-    shot(o = {}) { if (o.t !== undefined) simT = o.t; Object.assign(P, o.P || {}); current.cam = o.cam || current.cam; setCamera(current.cam, o); document.getElementById('info').textContent = `${def.name} — ${current.cam}`; },
+    grid(list) { gridList = list; document.getElementById('info').textContent = ''; },
+    shot(o = {}) { gridList = null; if (o.t !== undefined) simT = o.t; Object.assign(P, o.P || {}); current.cam = o.cam || current.cam; setCamera(current.cam, o); document.getElementById('info').textContent = `${def.name} — ${current.cam}`; },
   };
 })();

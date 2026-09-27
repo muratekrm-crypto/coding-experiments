@@ -133,7 +133,7 @@ function paintSideStripes(paint, rw, allPolys) {
       const mid = s + cLen / 2;
       const cx = rw.A.x + fx * mid + l.x * side * offset, cz = rw.A.z + fz * mid + l.z * side * offset;
       if (blocked(cx, cz, allPolys, rw.poly2D)) continue;
-      addRect(paint, cx, cz, fx, fz, cLen * 0.92, w, rw.elev, WHITE);
+      addRect(paint, cx, cz, fx, fz, cLen, w, rw.elev, WHITE);
     }
   }
 }
@@ -173,11 +173,11 @@ function paintTaxiwaySeg(paint, s, allPolys) {
     const mid = (i + 0.5) * step;
     const cx = s.ax + fx * mid, cz = s.az + fz * mid;
     if (blocked(cx, cz, allPolys, null)) continue;
-    addRect(paint, cx, cz, fx, fz, step * 0.94, centerW, s.y, YELLOW);
+    addRect(paint, cx, cz, fx, fz, step, centerW, s.y, YELLOW);
     for (const side of [-1, 1]) {
       const ox = l.x * side * edgeOff, oz = l.z * side * edgeOff;
-      addRect(paint, cx + ox + l.x * side * edgeGap, cz + oz + l.z * side * edgeGap, fx, fz, step * 0.94, edgeW, s.y, YELLOW);
-      addRect(paint, cx + ox, cz + oz, fx, fz, step * 0.94, edgeW, s.y, YELLOW);
+      addRect(paint, cx + ox + l.x * side * edgeGap, cz + oz + l.z * side * edgeGap, fx, fz, step, edgeW, s.y, YELLOW);
+      addRect(paint, cx + ox, cz + oz, fx, fz, step, edgeW, s.y, YELLOW);
     }
   }
 }
