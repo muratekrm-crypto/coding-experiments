@@ -27,8 +27,8 @@ ctx.bus       EventBus: on(type, fn) -> unsubscribe, emit(type, payload)
 ctx.settings  { aircraftId, spawnId, timeOfDay(0-24 h), fog(0-1), clouds(0-1), wind{speedKt,fromDeg},
                 quality('low'|'medium'|'high'), units('imperial'|'metric'), lang('tr'|'en'), showHud, volume, invertPitch, set(key, value) }
 ctx.world     World (src/core/world.js): terrain, surfaces, obstacles, groundAt(x,z,out), collide(x,y,z,r)
-ctx.aircraft  { id, config, sim, state }
-ctx.aircraftVisual set by aircraft system: { holder (Object3D at the aircraft), info: {cockpitEye, chase, radius}, ... } — the player aircraft (replaced on aircraft/spawn change)
+ctx.aircraft  { id, config, sim, state } — the player aircraft (replaced on aircraft/spawn change)
+ctx.aircraftVisual set by aircraft system: { holder (Object3D at the aircraft), info: {cockpitEye, chase, radius}, ... }
 ctx.input     { controls, update(dt), bindings, reset(state) }
 ctx.env       set by env system: { sun (key light; becomes the moon at night), sunDirection, moonDirection, lightDirection,
               hemi, ambient, nightFactor 0..1, sunElevation, timeOfDay, exposure, fogColor, skyColor, sunColor,

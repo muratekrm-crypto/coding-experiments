@@ -2,6 +2,7 @@
 // Systems are loaded defensively so one broken system never takes the whole sim down.
 import * as THREE from 'three';
 import { createContext } from './core/context.js';
+import { createAdaptiveResolution } from './core/perf.js';
 import { getSpawn } from './world/airports/spawns.js';
 
 const SYSTEMS = [
@@ -30,6 +31,7 @@ function progress(label, fraction) {
 async function boot() {
   const ctx = createContext({ canvas: document.getElementById('scene') });
   window.__sim = ctx; // debugging / automated tests
+  ctx.bootTimings = {};
   ctx.bus.on('loading:progress', (p) => progress(p.label, p.fraction ?? 0));
 
   // URL overrides (handy for testing): ?aircraft=b737&spawn=golden-gate&time=19&fog=0.8&autostart=1
@@ -58,9 +60,11 @@ async function boot() {
   for (let i = 0; i < SYSTEMS.length; i++) {
     const [name, load] = SYSTEMS[i];
     progress(`Loading ${name}…`, i / SYSTEMS.length);
+    const t0 = performance.now();
     try {
       const mod = await load();
       const sys = (await mod.init?.(ctx)) ?? null;
+      ctx.bootTimings[name] = Math.round(performance.now() - t0);
       if (sys) systems.push({ name, ...sys, update: sys.update?.bind(sys) });
     } catch (err) {
       console.error(`[main] system "${name}" failed to initialise`, err);
@@ -89,20 +93,24 @@ async function boot() {
   ctx.paused = hasUi && !params.has('autostart');
   ctx.bus.emit('sim:ready', ctx);
 
+  ctx.bootTimings.total = Math.round(performance.now());
   // --- main loop ------------------------------------------------------------------------
   let wasCrashed = false;
   let last = performance.now();
   let fpsAcc = 0;
   let fpsFrames = 0;
   ctx.fps = 0;
+  ctx.perf = createAdaptiveResolution(ctx);
   const loop = (now) => {
     requestAnimationFrame(loop);
-    const dt = Math.min((now - last) / 1000, 0.1);
+    const rawDt = Math.max((now - last) / 1000, 0);
+    const dt = Math.min(rawDt, 0.1);
     last = now;
     ctx.time.dt = dt;
     ctx.time.elapsed += dt;
     ctx.time.frame++;
-    fpsAcc += dt;
+    ctx.perf.update(rawDt);
+    fpsAcc += rawDt;
     fpsFrames++;
     if (fpsAcc > 0.5) {
       ctx.fps = fpsFrames / fpsAcc;

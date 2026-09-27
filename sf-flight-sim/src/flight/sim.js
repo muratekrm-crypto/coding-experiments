@@ -143,6 +143,7 @@ export function createFlightSim({ config, world, bus = null, settings = null, ge
   let fbwActive = false, fbwQI = 0;
   let rollHold = 0, rollHolding = false, rollI = 0;
   let autoTrim = 0, pitchHold = null; // assist: attitude hold + auto-trim
+  let groundHold = null; // assist: heading hold during the take-off / landing roll
   let stallClearT = 0;
   let nzFilt = 1;
   let stallBias = 1;
@@ -382,7 +383,20 @@ export function createFlightSim({ config, world, bus = null, settings = null, ge
     // nosewheel steering from the rudder pedals, reduced with speed
     const gsp = Math.hypot(vx, vz);
     const f = clamp(gsp / M.steerFade, 0, 1);
-    steer = yawIn * (M.steerMax + (M.steerMin - M.steerMax) * f);
+    // assist: with the pedals neutral on the ground, hold the heading so the roll stays on the
+    // centreline (crosswind weathervaning would otherwise run keyboard pilots off the runway)
+    let gYaw = 0;
+    if (assistOn && !air && Math.abs(yawIn) < 0.03 && gsp > 2) {
+      const psi = Math.atan2(-m02, m22);
+      if (groundHold === null) groundHold = psi;
+      let e = groundHold - psi;
+      e = Math.atan2(Math.sin(e), Math.cos(e));
+      gYaw = clamp(e * 6 - r * 2, -0.6, 0.6);
+      dr = clamp(dr + clamp(gYaw - dr, -M.rudderRate * h, M.rudderRate * h) * 0.5, -1, 1);
+    } else {
+      groundHold = null;
+    }
+    steer = (yawIn + gYaw) * (M.steerMax + (M.steerMin - M.steerMax) * f);
   }
 
   // ---------------------------------------------------------------- forces
@@ -635,7 +649,8 @@ export function createFlightSim({ config, world, bus = null, settings = null, ge
           else if (cp.kind === 'nose') reason = paved ? 'Nose struck the ground' : 'Crashed into terrain';
           else reason = 'Hard landing';
         } else if (cp.kind === 'tail') {
-          if (vn > 2.5) reason = 'Tail strike';
+          // a rotation tail strike scrapes (sparks) — only a hard slam destroys the aircraft
+          if (vn > 6) reason = 'Tail strike';
         } else if (cp.kind === 'wingtip') {
           if (vn > 2 || vh > 8) reason = 'Wingtip struck the ground';
         } else if (vn > 3) {
