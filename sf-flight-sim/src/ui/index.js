@@ -88,6 +88,13 @@ export async function create(engine, { onProgress } = {}) {
         if (input.pressed('KeyU') || gp?.pressed(10)) hud.toggle();
         if (input.pressed('KeyH')) { openModal('help'); help.open(); }
         if (input.pressed('KeyM')) { openModal('map'); map.openBig(); }
+        if (input.pressed('KeyO') && engine.sky?.setTimeOfDay) {
+          // Time of day +/- 30 min (help overlay: "O / Shift+O")
+          const h = ((engine.sky.getTimeOfDay?.() ?? engine.env.timeOfDay) + (input.shift ? -0.5 : 0.5) + 24) % 24;
+          engine.sky.setTimeOfDay(h);
+          const hh = Math.floor(h), mm = Math.round((h - hh) * 60) % 60;
+          toaster.toast(`${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`, { ms: 1200 });
+        }
         if (engine.ready && (input.pressed('Escape') || input.pressed('KeyP') || gp?.pressed(9))) { openModal('pause'); pause.open(); }
       }
       // While the main menu is open the flight HUD and minimap stay hidden (clean title screen).
