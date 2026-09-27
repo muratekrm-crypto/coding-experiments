@@ -24,7 +24,14 @@ sunDir.set(Math.sin(THREE.MathUtils.degToRad(az)) * Math.cos(THREE.MathUtils.deg
 const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
 sun.position.copy(sunDir).multiplyScalar(5000);
 scene.add(sun, sun.target);
-scene.add(new THREE.HemisphereLight(0xc4dcf5, 0x6b604c, 0.9));
+const hemi = new THREE.HemisphereLight(0xc4dcf5, 0x6b604c, 0.9);
+scene.add(hemi);
+if (el < 0) {
+  // night
+  sun.intensity = 0.05;
+  hemi.intensity = 0.06;
+  skyColor.set(0x0b1422);
+}
 ctx.env = { sun, sunDirection: sunDir };
 
 const water = new THREE.Mesh(
@@ -50,6 +57,10 @@ const VIEWS = {
   east: { pos: ll(37.78, -122.32, 900), target: ll(37.83, -122.2, 300) }, // Oakland / Berkeley hills
   top: { pos: ll(37.76, -122.44, 22000), target: ll(37.7601, -122.44, 0) },
   pacific: { pos: ll(37.73, -122.75, 600), target: ll(37.76, -122.45, 100) },
+  space: { pos: ll(37.3, -122.2, 14000), target: ll(37.8, -122.45, 0) },
+  runway: { pos: new THREE.Vector3(-300, 6, 400), target: new THREE.Vector3(-2500, 4, -800) },
+  beach: { pos: ll(37.745, -122.535, 220), target: ll(37.765, -122.50, 10) }, // Ocean Beach / Sutro Baths
+  headlands: { pos: ll(37.815, -122.49, 350), target: ll(37.8275, -122.4997, 150) },
   sutro: { pos: ll(37.745, -122.47, 520), target: ll(37.755, -122.4528, 260) },
 };
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -82,6 +93,7 @@ const terrainSys = await initTerrain(ctx);
 const loadMs = performance.now() - t0;
 const T = ctx.world.terrain;
 if (params.get('wire') === '1') T.mesh.material.wireframe = true;
+if (params.get('lod') === '1') terrainSys.terrain.uniforms.uDebugLod.value = 1;
 if (params.get('shadow') === '1') {
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);

@@ -13,14 +13,18 @@
 //                         uv = ((x - minX) / dx + 0.5) / width, same for z/v (row 0 = north = minZ);
 //                         userData = {minX, minZ, maxX, maxZ, dx, dz, width, height}.
 //                         u ~= (x - minX) / (maxX - minX) is within half a texel (15 m).
-//   levels                raw height grids {far, base, hi} (Float32Array, see data.js)
-//   landcover             {width, height, bounds, rgba} or null
-//   mesh                  the terrain THREE.Mesh
-//   stats                 {instances, triangles, byLevel[]}
+//   levels                raw height grids {far ~480 m, base ~30 m, hi ~15 m} (Float32Array, data.js)
+//   landcover             {width, height, bounds, rgba, sample(x,z)} (src/data/landcover.js raster; our
+//                         copy's alpha = 255 * (1 - airfield)) or null
+//   mesh                  the terrain THREE.Mesh (receiveShadow; set castShadow = true to let hills cast
+//                         shadows — a displaced customDepthMaterial is already attached)
+//   stats                 {instances, triangles, byLevel[]} of the last LOD selection
 // }
+// Night street-light glow on urban ground follows ctx.env.sunDirection automatically.
 import * as THREE from 'three';
 import { FLATTEN_ZONES } from '../airports/flatten.js';
-import { createTerrainData } from './data.js';
+import { loadLandcover } from '../../data/landcover.js';
+import { createTerrainData, flattenWeight } from './data.js';
 import { createPatchGeometry, CdlodSelector } from './lod.js';
 import { createTerrainMaterial, createTerrainDepthMaterial } from './material.js';
 import { heightTexture, halfHeightTexture, shadeTexture, noiseTexture, landcoverTexture, blankTexture } from './textures.js';
@@ -50,27 +54,43 @@ async function fetchWithProgress(url, onProgress) {
   return out.buffer;
 }
 
-/** Load public/data/landcover.png (+json) as raw RGBA bytes. Returns null if unavailable. */
-export async function loadLandcover(dataUrl) {
+/** Landcover raster via the data agent's loader (src/data/landcover.js). null if unavailable. */
+async function fetchLandcover(ctx) {
   try {
-    const [metaRes, pngRes] = await Promise.all([fetch(dataUrl('landcover.json')), fetch(dataUrl('landcover.png'))]);
-    if (!metaRes.ok || !pngRes.ok) return null;
-    const meta = await metaRes.json();
-    const blob = await pngRes.blob();
-    const bmp = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-    const canvas =
-      typeof OffscreenCanvas !== 'undefined'
-        ? new OffscreenCanvas(bmp.width, bmp.height)
-        : Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height });
-    const g = canvas.getContext('2d', { willReadFrequently: true });
-    g.drawImage(bmp, 0, 0);
-    const img = g.getImageData(0, 0, bmp.width, bmp.height);
-    bmp.close?.();
-    const rgba = new Uint8Array(img.data.buffer, img.data.byteOffset, img.data.byteLength);
-    return { width: bmp.width || img.width, height: img.height, bounds: meta.bounds, meta, rgba };
+    const lc = await loadLandcover(ctx.dataUrl('landcover.png'));
+    return { width: lc.width, height: lc.height, bounds: lc.bounds, rgba: lc.data, sample: lc.sample };
   } catch (err) {
     console.warn('[terrain] landcover unavailable, using height-based water mask', err);
     return null;
+  }
+}
+
+/**
+ * Store airfield (flatten-zone interior) coverage in the landcover alpha channel of our copy:
+ * A = 255 * (1 - airfield). The terrain shader paints airfields as mowed grass / concrete.
+ */
+function markAirfields(lc, zones) {
+  const px = lc.rgba;
+  const b = lc.bounds;
+  const cw = (b.maxX - b.minX) / lc.width;
+  const ch = (b.maxZ - b.minZ) / lc.height;
+  for (const zone of zones) {
+    if (!zone?.polygon || zone.polygon.length < 3) continue;
+    const xs = zone.polygon.map((p) => p[0]);
+    const zs = zone.polygon.map((p) => p[1]);
+    const pad = 40;
+    const i0 = Math.max(0, Math.floor((Math.min(...xs) - pad - b.minX) / cw));
+    const i1 = Math.min(lc.width - 1, Math.ceil((Math.max(...xs) + pad - b.minX) / cw));
+    const j0 = Math.max(0, Math.floor((Math.min(...zs) - pad - b.minZ) / ch));
+    const j1 = Math.min(lc.height - 1, Math.ceil((Math.max(...zs) + pad - b.minZ) / ch));
+    const edge = { ...zone, blend: pad };
+    for (let j = j0; j <= j1; j++) {
+      for (let i = i0; i <= i1; i++) {
+        const w = flattenWeight(edge, b.minX + (i + 0.5) * cw, b.minZ + (j + 0.5) * ch);
+        const o = (j * lc.width + i) * 4 + 3;
+        px[o] = Math.min(px[o], Math.round(255 * (1 - w)));
+      }
+    }
   }
 }
 
@@ -80,14 +100,17 @@ export async function loadLandcover(dataUrl) {
  * @param {{buffer?: ArrayBuffer, meta?: object}} [opts]
  */
 export async function createTerrain(ctx, opts = {}) {
-  const progress = (label, fraction) => ctx.bus?.emit('loading:progress', { label, fraction });
+  // main.js shows one global bar; terrain is system 2 of 9 -> map our 0..1 into that slice
+  const [p0, p1] = opts.progressRange ?? [1 / 9, 2 / 9];
+  const progress = (label, f) => ctx.bus?.emit('loading:progress', { label, fraction: p0 + (p1 - p0) * f });
   progress('Terrain: downloading elevation…', 0.02);
   const meta = opts.meta ?? (await (await fetch(ctx.dataUrl('terrain.json'))).json());
-  const lcPromise = opts.landcover !== undefined ? Promise.resolve(opts.landcover) : loadLandcover(ctx.dataUrl.bind(ctx));
+  const lcPromise = opts.landcover !== undefined ? Promise.resolve(opts.landcover) : fetchLandcover(ctx);
   const buffer =
     opts.buffer ??
     (await fetchWithProgress(ctx.dataUrl('terrain.bin'), (f) => progress('Terrain: downloading elevation…', 0.02 + 0.6 * f)));
   const landcover = await lcPromise;
+  if (landcover) markAirfields(landcover, FLATTEN_ZONES);
   progress('Terrain: decoding…', 0.65);
   const t = await createTerrainData(buffer, meta, { flattenZones: FLATTEN_ZONES, landcover });
 
@@ -134,6 +157,8 @@ export async function createTerrain(ctx, opts = {}) {
     uHasLandcover: { value: landcover ? 1 : 0 },
     uLcRect: { value: new THREE.Vector4(lcB.minX, lcB.minZ, 1 / (lcB.maxX - lcB.minX), 1 / (lcB.maxZ - lcB.minZ)) },
     uDetail: { value: 1 },
+    uDebugLod: { value: 0 },
+    uNight: { value: 0 },
     uHiGeo: { value: geo4(t.hi) },
     uBaseGeo: { value: geo4(t.base) },
     uFarGeo: { value: geo4(t.far) },
@@ -154,6 +179,7 @@ export async function createTerrain(ctx, opts = {}) {
   const selector = new CdlodSelector(t, geometry);
   selector.setQuality(ctx.settings?.quality ?? 'high');
 
+  progress('Terrain ready', 1);
   return { t, mesh, selector, uniforms, textures: tex, heightTexture: baseHeightTex, floatLinear };
 }
 
@@ -190,11 +216,27 @@ export async function init(ctx) {
     if (key === 'quality') selector.setQuality(value);
   });
   selector.update(ctx.camera);
-  ctx.bus.emit('loading:progress', { label: 'Terrain ready', fraction: 1 });
+  const sunUp = new THREE.Vector3();
+  const updateNight = () => {
+    const d = ctx.env?.sunDirection;
+    if (!d) return;
+    const y = sunUp.copy(d).normalize().y;
+    const t = Math.min(1, Math.max(0, (0.05 - y) / 0.17)); // sun 3 deg above -> 7 deg below horizon
+    terrain.uniforms.uNight.value = t * t * (3 - 2 * t);
+  };
 
   return {
     terrain,
+    dispose() {
+      ctx.scene.remove(mesh);
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+      mesh.customDepthMaterial?.dispose();
+      for (const tx of new Set([...Object.values(terrain.textures), terrain.heightTexture])) tx.dispose();
+      if (ctx.world.terrain?.mesh === mesh) ctx.world.terrain = null;
+    },
     update(dt, ctx) {
+      updateNight();
       if (hookFrame < frame - 1) selector.update(ctx.camera);
       frame++;
     },

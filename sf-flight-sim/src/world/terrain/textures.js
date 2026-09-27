@@ -96,6 +96,11 @@ export function shadeTexture(level, maxAnisotropy = 1) {
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.colorSpace = THREE.NoColorSpace;
   tex.needsUpdate = true;
+  // the CPU copy is only needed for the upload (saves ~20 MB of JS heap)
+  tex.onUpdate = () => {
+    tex.image = { data: null, width: w, height: h };
+    tex.onUpdate = null;
+  };
   return tex;
 }
 
@@ -166,7 +171,9 @@ export function noiseTexture(maxAnisotropy = 1, size = 256) {
 
 /** Landcover RGBA bytes -> texture (row 0 = north = v 0). */
 export function landcoverTexture(lc, maxAnisotropy = 1) {
-  const tex = new THREE.DataTexture(lc.rgba, lc.width, lc.height, THREE.RGBAFormat, THREE.UnsignedByteType);
+  const src = lc.rgba ?? lc.data;
+  const bytes = src instanceof Uint8Array ? src : new Uint8Array(src.buffer, src.byteOffset, src.byteLength);
+  const tex = new THREE.DataTexture(bytes, lc.width, lc.height, THREE.RGBAFormat, THREE.UnsignedByteType);
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
   tex.generateMipmaps = true;

@@ -6,7 +6,7 @@ Source: AWS Terrain Tiles (Mapzen "terrarium" encoding, public dataset)
 
 Three nested, node-centred grids in local meters (src/core/geo.js equirectangular around SFO):
 
-    far  : ~246 km square around the Bay at 16 x base spacing (~480 m)   <- zoom 9  (horizon ring)
+    far  : ~246 km square around the Bay at 16 x base spacing (~480 m)   <- zoom 10 (horizon ring)
     base : WORLD_BOUNDS exactly at ~30 m                                  <- zoom 12
     hi   : SF city / Golden Gate / Marin Headlands / SFO at ~15 m         <- zoom 13
 
@@ -344,8 +344,8 @@ def main():
     print("fetching tiles:")
     lat_s, lon_w = local_to_latlon(far.min_x, far.max_z)
     lat_n, lon_e = local_to_latlon(far.max_x, far.min_z)
-    m9 = Mosaic(9, float(lat_s), float(lat_n), float(lon_w), float(lon_e))
-    m9.blur(1)  # 240 m px -> 480 m samples
+    m9 = Mosaic(10, float(lat_s), float(lat_n), float(lon_w), float(lon_e))
+    m9.blur(1)  # 120 m px, 3x3 box prefilter -> 480 m samples (keeps summits like Mt Diablo)
     m12 = Mosaic(12, **WORLD_LATLON)
     hlat_s, hlon_w = local_to_latlon(hi.min_x, hi.max_z)
     hlat_n, hlon_e = local_to_latlon(hi.max_x, hi.min_z)
@@ -355,6 +355,14 @@ def main():
     fill(far, m9)
     fill(base, m12)
     fill(hi, m13)
+    # Sacramento-San Joaquin Delta: leveed farm islands lie 2-8 m BELOW sea level. Without levees the
+    # sea-level water plane would flood them into one huge lake on the horizon, so lift them to +1 m
+    # (the deeper river channels stay water).
+    FX, FZ = far.coords()
+    flat_, flon_ = local_to_latlon(FX, FZ)
+    delta = (flon_ > -121.87) & (flat_ > 37.70) & (far.data < 0) & (far.data > -9.0)
+    far.data[delta] = 1.0
+    print(f"  delta islands lifted: {int(delta.sum())} far samples")
     # deep ocean is irrelevant (water plane covers it) — keep the geometry tame
     far.data = np.maximum(far.data, -400.0)
     base.data = np.maximum(base.data, -400.0)
@@ -393,7 +401,10 @@ def main():
         for g in (hi, base, far):
             if g.min_x <= x <= g.max_x and g.min_z <= z <= g.max_z:
                 h = float(g.bilinear(np.array([x]), np.array([z]))[0])
-                print(f"  {name:22s} {h:8.1f} m  (expect {expect}; {g.name})")
+                r = max(400.0, 2 * g.dx)
+                ox, oz = np.meshgrid(np.linspace(-r, r, 41), np.linspace(-r, r, 41))
+                hm = float(g.bilinear(x + ox.ravel(), z + oz.ravel()).max())
+                print(f"  {name:22s} {h:8.1f} m  (max within {r:.0f} m: {hm:7.1f}; expect {expect}; {g.name})")
                 break
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -434,7 +445,7 @@ def main():
         worldLatLon=WORLD_LATLON,
         origin=dict(lat=ORIGIN_LAT, lon=ORIGIN_LON),
         levels=levels,
-        source="AWS Terrain Tiles (terrarium; USGS 3DEP / NOAA / ETOPO / GMRT) zoom 9/12/13",
+        source="AWS Terrain Tiles (terrarium; USGS 3DEP / NOAA / ETOPO / GMRT) zoom 10/12/13",
         built=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     )
     (OUT_DIR / "terrain.json").write_text(json.dumps(meta, indent=2))

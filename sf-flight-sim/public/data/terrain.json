@@ -36,7 +36,7 @@
       "byteOffset": 0,
       "byteLength": 526338,
       "minHeight": -400.0,
-      "maxHeight": 1395.4
+      "maxHeight": 1418.1
     },
     {
       "name": "base",
@@ -69,6 +69,6 @@
       "maxHeight": 398.9
     }
   ],
-  "source": "AWS Terrain Tiles (terrarium; USGS 3DEP / NOAA / ETOPO / GMRT) zoom 9/12/13",
-  "built": "2026-09-27T05:38:36Z"
+  "source": "AWS Terrain Tiles (terrarium; USGS 3DEP / NOAA / ETOPO / GMRT) zoom 10/12/13",
+  "built": "2026-09-27T06:02:23Z"
 }

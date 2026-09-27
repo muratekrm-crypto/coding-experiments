@@ -253,7 +253,8 @@ export function createHeightSampler({ far, base, hi }) {
  * @property {number} width
  * @property {number} height
  * @property {{minX:number,maxX:number,minZ:number,maxZ:number}} bounds  pixel-area bounds (row 0 = minZ)
- * @property {Uint8Array|Uint8ClampedArray} rgba   width*height*4 bytes (R water, G vegetation, B urban)
+ * @property {Uint8Array|Uint8ClampedArray} [rgba]  width*height*4 bytes (R water, G vegetation, B urban)
+ * @property {Uint8Array|Uint8ClampedArray} [data]  same as rgba (src/data/landcover.js naming)
  */
 
 /**
@@ -275,7 +276,7 @@ export function createWaterMask({ base }, getHeight, landcover, zones = []) {
       cw = (landcover.bounds.maxX - minX) / W;
       ch = (landcover.bounds.maxZ - minZ) / Hh;
       const m = new Uint8Array(W * Hh);
-      const px = landcover.rgba;
+      const px = landcover.rgba ?? landcover.data;
       for (let k = 0; k < W * Hh; k++) m[k] = px[k * 4] >= 128 ? 1 : 0;
       return m;
     }
