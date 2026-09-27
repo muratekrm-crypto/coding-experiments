@@ -841,6 +841,13 @@ const BLD={
     new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.3}),{cell:1500,dist:[4000,3000,2200]}),
 };
 BLD.small.mat=BLD.big.mat;
+/* a detached house at any orientation: front door on its local +z face, ridge along its local x */
+function houseInst(x,z,w,d,ry,storeys,tint,roofC,y=0){
+  const F=FS.house_siding, gH=3.1, h=gH+(storeys-1)*F.storey;
+  put(BLD.small,x,y,z,ry,w,h,d,tint,{aFac:[F.i,FS.gf_house_side.i,gH,FS.roof_gravel.i],aFac2:[0,(rng()*977)|0,w/4,d/Math.max(2,Math.round(d/3))],aFac3:[1,FS.gf_house.i]});
+  const wl=FAC_U.uWall.value[F.i];
+  put(BLD.roof,x,y+h,z,ry,w+.9,d/2*Math.tan(R(28,40)*DEG),d+.9,roofC,{aRf:[.45,0,0,0],aWall:[wl.x*tint.r,wl.y*tint.g,wl.z*tint.b]});
+}
 
 /* ============================ the airport ============================ */
 const airport={lights:[]};
@@ -1032,15 +1039,22 @@ const treeSpots=[];                                   // [x,z,scale,conifer] —
     place(silo,x+Math.cos(a)*14,.1,z+Math.sin(a)*14,0,1,1,1); place(silo,x+Math.cos(a)*19,.1,z+Math.sin(a)*19,0,1,1,1); made++; }
   for(const m of [barn,roof,silo]){ m.castShadow=true; scene.add(m); }
 }
-{ /* villages */
-  const wallM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85}), roofM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.8});
-  const body=inst(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),wallM,2600), roof=inst(new THREE.CylinderGeometry(.72,.72,1,3,1).rotateZ(Math.PI/2).rotateX(Math.PI/2).translate(0,.5,0),roofM,2600);
-  const wc=[0xd8d2c4,0xe6dfcf,0xcfc4b0,0xb9b3a6].map(c=>new THREE.Color(c)), rc=[0x8a4a3a,0x6b4a3a,0x4a4d52,0x7a5a45].map(c=>new THREE.Color(c));
-  let villages=0; while(villages<12){ const vx=R(-WORLD.flatR,WORLD.flatR), vz=R(-WORLD.flatR,WORLD.flatR); if(!landFree(vx,vz))continue;
-    const n=40+(rng()*80|0); for(let k=0;k<n;k++){ const a=R(0,TAU), d=Math.sqrt(rng())*R(200,420), x=vx+Math.cos(a)*d, z=vz+Math.sin(a)*d; if(!landFree(x,z))continue;
-      const w=R(8,14), dd=R(7,11), h=R(3.5,6), ry=R(0,TAU); place(body,x,.1,z,ry,w,h,dd,wc[(rng()*4)|0]); place(roof,x,h+.1,z,ry,w+.6,h*.55,dd+.4,rc[(rng()*4)|0]); }
-    villages++; }
-  body.castShadow=roof.castShadow=true; scene.add(body,roof);
+{ /* villages: real-size houses facing two to four village streets */
+  const vRoad=roadM(TEX.road), C=(r,g,b)=>new THREE.Color(r,g,b);
+  const walls=[C(1,1,1),C(1,.96,.86),C(.98,.94,.8),C(.9,.88,.84),C(.8,.84,.9),C(.84,.9,.8)], roofs=[C(.44,.18,.11),C(.13,.13,.14),C(.26,.17,.12),C(.17,.19,.22),C(.36,.15,.1)];
+  let villages=0, guard=0;
+  while(villages<12&&guard++<4000){ const vx=R(-WORLD.flatR,WORLD.flatR), vz=R(-WORLD.flatR,WORLD.flatR); if(!landFree(vx,vz))continue;
+    const streets=2+(rng()*3|0), a0=R(0,Math.PI); let built=0;
+    for(let k=0;k<streets;k++){ const a=a0+k*Math.PI/streets+R(-.2,.2), L=R(420,900), dx=Math.cos(a), dz=Math.sin(a);
+      const p0=[vx-dx*L/2,vz-dz*L/2], p1=[vx+dx*L/2,vz+dz*L/2]; if(!landFree(p0[0],p0[1])||!landFree(p1[0],p1[1])) continue;
+      ribbon([p0,[vx,vz],p1],7,vRoad,.3,24); built++;
+      for(let t=-L/2+25;t<L/2-20;t+=R(18,28)) for(const side of [-1,1]){
+        if(rng()<.22||Math.abs(t)<14) continue;
+        const sb=R(6,10), hd=R(8,11), hw=R(9,14), off=side*(3.5+sb+hd/2), x=vx+dx*t-dz*off, z=vz+dz*t+dx*off;
+        if(!landFree(x,z)) continue;
+        houseInst(x,z,hw,hd,Math.atan2(side*dz,-side*dx),rng()<.5?2:1,walls[(rng()*walls.length)|0],roofs[(rng()*roofs.length)|0]);
+      } }
+    if(built) villages++; }
 }
 /* water: lakes + a river, sky-reflecting with animated normals */
 const waterMats=[];
