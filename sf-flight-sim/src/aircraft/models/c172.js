@@ -571,6 +571,7 @@ export function buildC172(spec) {
     chase: { distance: 17, height: 3.6 },
     propRevPerSec: (rpm) => rpm * 45, // 2700 rpm at full
     cockpitFov: 72,
+    flex: { x0: 0.6, span: 5.6, tip: 0.05, zMin: 1.5, zMax: 3.8 }, // strut-braced: barely flexes
     cockpitPitch: -9,
     animate: (bones, v) => animateC172(bones, v, gear),
   };

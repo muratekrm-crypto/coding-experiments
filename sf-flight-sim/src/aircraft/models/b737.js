@@ -793,6 +793,7 @@ export function buildB737(spec) {
     length: B737.length,
     chase: { distance: 62, height: 12 },
     cockpitFov: 62,
+    flex: { x0: 1.9, span: 18.2, tip: 0.95, zMin: 8, zMax: 27 }, // ~1 m tip deflection per g
     cockpitPitch: -9,
     propRevPerSec: (rpm) => 12 + rpm * 70, // N1 → fan rev/s (for blur)
     animate: (bones, v) => animate737(bones, v, gear, spoilerDefs),

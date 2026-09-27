@@ -103,6 +103,33 @@ export function resolveSpec(id, config = null) {
   };
 }
 
+/**
+ * Wing flex: bends vertices outboard of x0 upward by tip·flex·((|x|-x0)/(span-x0))², in MODEL
+ * space before skinning (so hinged surfaces and engines ride along). Only uniforms change at
+ * runtime — no recompiles.
+ */
+function applyFlex(material, flex, uniform) {
+  const prev = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    prev?.call(material, shader, renderer);
+    shader.uniforms.uFlex = uniform;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uFlex;')
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        {
+          float fx = max(abs(transformed.x) - ${flex.x0.toFixed(3)}, 0.0) / ${(flex.span - flex.x0).toFixed(3)};
+          float inWing = step(transformed.z, ${flex.zMax.toFixed(3)}) * step(${flex.zMin.toFixed(3)}, transformed.z);
+          transformed.y += uFlex * ${flex.tip.toFixed(3)} * fx * fx * inWing;
+        }`,
+      );
+  };
+  const prevKey = material.customProgramCacheKey?.bind(material);
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : ''}|wingflex${flex.x0}${flex.span}${flex.tip}`;
+  material.needsUpdate = true;
+}
+
 /** Standard PBR materials for an aircraft; body uses the atlas (colour + ORM). */
 function createMaterials(desc, tex, env) {
   const body = new THREE.MeshStandardMaterial({
@@ -133,6 +160,16 @@ function createMaterials(desc, tex, env) {
   });
   const materials = { body, glass };
   for (const [k, m] of Object.entries(desc.extraMaterials?.(tex, env) ?? {})) materials[k] = m;
+  if (desc.flex) {
+    const u = { value: 0 };
+    applyFlex(body, desc.flex, u);
+    applyFlex(glass, desc.flex, u);
+    // shadow pass bends too
+    const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+    applyFlex(depth, desc.flex, u);
+    materials.flexUniform = u;
+    materials.depth = depth;
+  }
   return materials;
 }
 
@@ -149,6 +186,7 @@ export function buildAircraftModel(id, config = null, { renderer = null, env = n
   const tex = desc.atlas.toTextures(renderer);
   const materials = createMaterials(desc, tex, env);
   const built = desc.mb.build(materials);
+  if (materials.depth) for (const m of Object.values(built.meshes)) m.customDepthMaterial = materials.depth;
   const model = new AircraftModel(desc, spec, built, materials, tex, env);
   const t2 = performance.now();
   const paint = desc.timings?.paint ?? 0;
@@ -228,12 +266,21 @@ export class AircraftModel {
     };
     this.cockpit = undefined; // built lazily by AircraftVisual.setCockpitView (cockpit/index.js)
     this.charred = 0;
+    this.flex = 0;
     this._baseColor = materials.body.color.clone();
   }
 
   /** Poses every moving part from a normalised visual state (see aircraft/index.js). */
   animate(vs) {
     this.desc.animate(this.bones, vs);
+    const u = this.materials.flexUniform;
+    if (u) {
+      // lift bends the wings up (≈ load factor); resting on the gear they droop a little
+      const target = vs.crashed ? 0 : vs.onGround ? -0.15 + 0.9 * Math.min(1, vs.airspeed / 90) : Math.min(Math.max(vs.gForce ?? 1, -1), 3);
+      const k = vs.dt > 0 ? Math.min(1, vs.dt * 4) : 1;
+      this.flex += (target - this.flex) * k;
+      u.value = this.flex;
+    }
   }
 
   /** Crash look: 0 = clean … 1 = burnt. Only uniform changes (no shader recompiles). */
@@ -253,7 +300,7 @@ export class AircraftModel {
       d.mesh.geometry.dispose();
       d.mesh.material.dispose();
     }
-    for (const m of Object.values(this.materials)) m.dispose();
+    for (const m of Object.values(this.materials)) m.dispose?.();
     this.textures.map?.dispose();
     this.textures.orm?.dispose();
     this.skeleton.dispose();

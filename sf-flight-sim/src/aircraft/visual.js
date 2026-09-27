@@ -64,6 +64,7 @@ export function updateVisualState(vs, state, model, dt, cockpitView = false) {
   vs.speedbrake = clamp(num(state.speedbrake), 0, 1);
   vs.ab = clamp(num(state.afterburner), 0, 1);
   vs.aoa = num(state.aoa);
+  vs.gForce = num(state.gForce, 1);
   vs.airspeed = num(state.airspeed);
   vs.groundSpeed = num(state.groundSpeed);
   vs.onGround = !!state.onGround;
