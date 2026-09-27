@@ -36,6 +36,51 @@ const dataDir = path.join(ROOT, 'data');
 if (fs.existsSync(dataDir)) {
   fs.cpSync(dataDir, path.join(DIST, 'data'), { recursive: true, filter: (src) => !src.includes(`${path.sep}.`) && !src.endsWith('.md') });
 }
+// Wrap binary data files in lossless grayscale PNG containers (*.bin -> *.bin.png): the web
+// artifact host only serves standard media types. src/core/net.js unwraps them transparently.
+import zlib from 'node:zlib';
+function pngChunk(type, data) {
+  const out = Buffer.alloc(12 + data.length);
+  out.writeUInt32BE(data.length, 0);
+  out.write(type, 4, 'ascii');
+  data.copy(out, 8);
+  out.writeUInt32BE(zlib.crc32(out.subarray(4, 8 + data.length)) >>> 0, 8 + data.length);
+  return out;
+}
+function wrapPayloadPng(payload) {
+  const W = 4096;
+  const total = payload.length + 8;
+  const H = Math.ceil(total / W);
+  const pixels = Buffer.alloc(W * H);
+  pixels.writeUInt32LE(payload.length >>> 0, 0);
+  pixels.writeUInt32LE(Math.floor(payload.length / 4294967296), 4);
+  payload.copy(pixels, 8);
+  const rows = Buffer.alloc((W + 1) * H);
+  for (let r = 0; r < H; r++) pixels.copy(rows, r * (W + 1) + 1, r * W, (r + 1) * W); // filter byte 0
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4); ihdr[8] = 8; ihdr[9] = 0; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+  const idat = zlib.deflateSync(rows, { level: 1 });
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), pngChunk('IHDR', ihdr), pngChunk('IDAT', idat), pngChunk('IEND', Buffer.alloc(0))]);
+}
+{
+  const dd = path.join(DIST, 'data');
+  const mf = path.join(dd, 'manifest.json');
+  if (fs.existsSync(mf)) {
+    const manifest = JSON.parse(fs.readFileSync(mf, 'utf8'));
+    for (const f of Object.values(manifest.files || {})) {
+      if (!f.path || !f.path.endsWith('.bin')) continue;
+      const src = path.join(DIST, f.path);
+      if (!fs.existsSync(src)) continue;
+      const png = wrapPayloadPng(fs.readFileSync(src));
+      fs.writeFileSync(src + '.png', png);
+      fs.rmSync(src);
+      f.path += '.png';
+      f.bytes = png.length;
+    }
+    fs.writeFileSync(mf, JSON.stringify(manifest, null, 1));
+  }
+}
+
 // Web-artifact variant: the artifact host wraps the page in its own doctype/html/head/body
 // skeleton, so emit the page content only (title + styles + app markup + script).
 const bodyMatch = html.match(/<body>([\s\S]*)<\/body>/);
