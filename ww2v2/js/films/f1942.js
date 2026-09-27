@@ -215,8 +215,8 @@ window.WW2FILMS = window.WW2FILMS || {};
     shot("desert", 10, { tanks: 3, dust: 1, guns: 1 }, [
       ["21 June. Tobruk falls to Rommel in a day; some 33,000 men surrender.",
        "21 Haziran. Tobruk bir günde Rommel'in eline geçiyor; 33.000 kadar asker teslim oluyor."],
-      ["CHURCHILL, recalling the moment in his memoirs: “Defeat is one thing; disgrace is another.”",
-       "CHURCHILL, o anı anılarında anlatırken: “Yenilgi başka şeydir, rezillik başka.”"]
+      ["CHURCHILL, in his memoirs: “Defeat is one thing; disgrace is another.”",
+       "CHURCHILL, anılarında: “Yenilgi başka şeydir, rezillik başka.”"]
     ]),
     shot("map", 11, {
         labels: [L(.2, .3, "KURSK", "KURSK"), L(.66, .4, "STALINGRAD", "STALİNGRAD"), L(.78, .2, "VOLGA", "VOLGA"),
@@ -315,8 +315,8 @@ window.WW2FILMS = window.WW2FILMS || {};
        "Almanlar buna Rattenkrieg, “fare savaşı” diyor."]
     ]),
     shot("noir", 12, { desk: 1, lamp: 1, papers: 1 }, [
-      ["GENERAL HANS DOERR, German staff officer, 1955: “The mile, as a measure of distance, was replaced by the yard.”",
-       "ALMAN KURMAY SUBAYI GENERAL HANS DOERR, 1955: “Mesafe ölçüsü olarak milin yerini yarda aldı.”"],
+      ["HANS DOERR, German general, 1955: “The mile, as a measure of distance, was replaced by the yard.”",
+       "ALMAN GENERAL HANS DOERR, 1955: “Mesafe ölçüsü olarak milin yerini yarda aldı.”"],
       ["DOERR: “For every house, workshop, water-tower, railway embankment, wall, cellar and every pile of ruins, a bitter battle was waged.”",
        "DOERR: “Her ev, her atölye, her su kulesi, her demiryolu seti, her duvar, her mahzen ve her yıkıntı yığını için çetin bir savaş verildi.”"]
     ]),

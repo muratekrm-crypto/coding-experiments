@@ -87,7 +87,7 @@ window.WW2FILMS = window.WW2FILMS || {};
        "Bir üniversite hademesi onları yakalıyor. 22'sinde Christoph Probst'la birlikte yargılanıp aynı gün idam ediliyorlar."]
     ]),
     shot("memorial", 12, { candles: 3 }, [
-      ["SOPHIE SCHOLL, as recalled by her cellmate: “Such a fine, sunny day, and I have to go. But what does my death matter, if through us thousands of people are awakened and stirred to action?”",
+      ["SOPHIE SCHOLL, as her cellmate recalled: “Such a fine, sunny day, and I have to go. But what does my death matter, if through us thousands of people are awakened and stirred to action?”",
        "SOPHIE SCHOLL, hücre arkadaşına göre: “Böylesine güzel, güneşli bir gün ve ben gitmek zorundayım. Ama bizim sayemizde binlerce insan uyanıp harekete geçecekse, benim ölümümün ne önemi var?”"],
       ["HANS SCHOLL, at his execution: “Long live freedom!”",
        "HANS SCHOLL, idam edilirken: “Yaşasın özgürlük!”"]
@@ -147,12 +147,12 @@ window.WW2FILMS = window.WW2FILMS || {};
     shot("barricade", 12, { fires: 1, n: 5, flags: 1, ruins: 1 }, [
       ["19 April, the eve of Passover. When the SS enter the Warsaw ghetto to deport its last Jews, they are met with gunfire.",
        "19 Nisan, Hamursuz Bayramı arifesi. Son Yahudileri sürmek için Varşova gettosuna giren SS kurşunla karşılanıyor."],
-      ["Several hundred young fighters with pistols and home-made bombs hold out for almost four weeks.",
-       "Tabanca ve el yapımı bombalarla donanmış birkaç yüz genç savaşçı dört haftaya yakın direniyor."]
+      ["Several hundred young fighters led by Mordechai Anielewicz, with pistols and home-made bombs, hold out for almost four weeks.",
+       "Mordechai Anielewicz'in önderliğinde, tabanca ve el yapımı bombalarla donanmış birkaç yüz genç savaşçı dört haftaya yakın direniyor."]
     ]),
     shot("memorial", 11, { candles: 7, names: 1 }, [
-      ["MORDECHAI ANIELEWICZ, commander of the uprising, 23 April: “The dream of my life has risen to become fact.”",
-       "AYAKLANMANIN KOMUTANI MORDECHAI ANIELEWICZ, 23 Nisan: “Hayatımın rüyası gerçek oldu.”"],
+      ["MORDECHAI ANIELEWICZ, 23 April: “The dream of my life has risen to become fact.”",
+       "MORDECHAI ANIELEWICZ, 23 Nisan: “Hayatımın rüyası gerçek oldu.”"],
       ["The Germans answer by burning the ghetto, street by street.",
        "Almanlar gettoyu sokak sokak yakarak karşılık veriyor."]
     ])
