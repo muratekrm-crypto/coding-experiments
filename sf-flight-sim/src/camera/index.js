@@ -283,7 +283,8 @@ export async function init(ctx) {
     else cam.setMode(mode);
   });
   bus.on('aircraft:changed', () => {
-    if (cam.replayActive) cam.stopReplay({ resume: false });
+    // a respawn / aircraft swap ends the replay; resume only if the replay was what paused us
+    if (cam.replayActive) cam.stopReplay();
     cam.snap();
     ctx.aircraftVisual?.setCockpitView?.(cam.mode === 'cockpit');
   });

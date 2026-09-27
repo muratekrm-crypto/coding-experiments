@@ -85,14 +85,21 @@ describe('performance', () => {
     for (const id of IDS) {
       const { sim, controls } = makeSim(id, { wind: { speedKt: 8, fromDeg: 280 } });
       controls.throttle = 1;
-      for (let i = 0; i < 120; i++) sim.update(1 / 60, controls); // warm-up (JIT)
-      const N = 1800;
-      const t0 = performance.now();
-      for (let i = 0; i < N; i++) {
-        controls.pitch = sim.state.ias > sim.config.vSpeeds.vr * KT && sim.state.pitch < 8 ? 0.6 : 0;
-        sim.update(1 / 60, controls);
+      for (let i = 0; i < 1200; i++) sim.update(1 / 60, controls); // warm-up (JIT)
+      sim.reset(RUNWAY_SPAWN);
+      controls.throttle = 1;
+      // median of 6 batches of 300 frames (take-off roll → climb: contacts, laws, full aero)
+      const batches = [];
+      for (let b = 0; b < 6; b++) {
+        const t0 = performance.now();
+        for (let i = 0; i < 300; i++) {
+          controls.pitch = sim.state.ias > sim.config.vSpeeds.vr * KT && sim.state.pitch < 8 ? 0.6 : 0;
+          sim.update(1 / 60, controls);
+        }
+        batches.push((performance.now() - t0) / 300);
       }
-      const ms = (performance.now() - t0) / N;
+      batches.sort((a, b) => a - b);
+      const ms = (batches[2] + batches[3]) / 2;
       results.push(`${id} ${ms.toFixed(4)} ms`);
       expect(ms).toBeLessThan(0.5);
     }

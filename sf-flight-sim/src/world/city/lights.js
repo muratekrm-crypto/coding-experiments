@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { RC } from './roadGeometry.js';
 import { roadWidth } from './roadGeometry.js';
-import { LAMP_SPACING } from './roads.js';
+import { LAMP_SPACING, onPavement } from './roads.js';
 import { hash01 } from './geom2d.js';
 
 /** Lamp height above the road (m) per road class. */
@@ -177,7 +177,7 @@ export function createStreetLights(ctx, R, cls, draw, blocked = null) {
             g = heightAt(x, z);
           }
         }
-        if (g > -1) {
+        if (g > -1 && !onPavement(ctx, x, z)) {
           const r = hash01(i * 131 + count, 7);
           const col = r < led ? (c <= RC.TRUNK || r < led * 0.5 ? LED : LED_WARM) : r < led + (1 - led) * 0.3 ? SODIUM_DEEP : SODIUM;
           pos[3 * count] = x;

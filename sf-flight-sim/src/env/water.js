@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { atmosphereGLSL } from './skyShader.js';
 import { rng } from './noise.js';
 
-const SIZE = 150000;
+const SIZE = 300000; // ±150 km: covers the terrain's far ring out to the camera far plane
 const SNAP = 1000;
 
 /** Tiling wave texture: RG = surface slope (x, z), B = crest/foam mask, A = height. */
@@ -111,7 +111,9 @@ uniform sampler2D uHeightTex;
 uniform vec4 uHeightXf; // xy min (x, z), zw 1/extent
 uniform sampler2D uHeightTexHi; // optional finer DEM (SF core) for crisp shoreline foam
 uniform vec4 uHeightXfHi;
-uniform vec4 uHeightInfo; // x has texture, y default depth, z has hi texture
+uniform sampler2D uHeightTexFar; // optional coarse DEM far beyond the map (open ocean depth)
+uniform vec4 uHeightXfFar;
+uniform vec4 uHeightInfo; // x has texture, y default depth, z has hi texture, w has far texture
 uniform vec3 uKeyDir;
 uniform vec3 uKeyColor; // colour × intensity
 uniform vec3 uAmbient; // sky irradiance (display scale)
@@ -154,9 +156,21 @@ void main() {
 	vec2 slope = ( s1 + s2 * fade2 + s3 * fade3 ) * calm * 0.9;
 	// long Pacific swell from the WNW (open ocean only)
 	float ocean = 1.0 - smoothstep( -13000.0, -8000.0, vWorldPos.x );
-	vec2 sw = normalize( vec2( 0.94, 0.34 ) );
-	float sp = dot( vWorldPos.xz, sw );
-	slope += sw * ( cos( sp * 0.0524 - t * 0.64 ) * 0.035 + cos( sp * 0.0331 + vWorldPos.z * 0.004 - t * 0.51 ) * 0.025 ) * ocean * uWindDir.z;
+	if ( ocean > 0.0 ) {
+		// three crossing swell trains from the WNW, their strength drifting in broad patches
+		float mod1 = textureLod( uWaves, vWorldPos.xz / 5200.0, 0.0 ).a;
+		float mod2 = textureLod( uWaves, vWorldPos.zx / 4100.0 + 0.37, 0.0 ).a;
+		vec2 d1 = vec2( 0.94, 0.34 );
+		vec2 d2 = vec2( 0.87, 0.49 );
+		vec2 d3 = vec2( 0.97, 0.12 );
+		float p1 = dot( vWorldPos.xz, d1 );
+		float p2 = dot( vWorldPos.xz, d2 );
+		float p3 = dot( vWorldPos.xz, d3 );
+		vec2 sws = d1 * cos( p1 * 0.0524 - t * 0.64 ) * 0.02 * mod1
+			+ d2 * cos( p2 * 0.0347 - t * 0.52 ) * 0.016 * mod2
+			+ d3 * cos( p3 * 0.0781 - t * 0.78 ) * 0.01;
+		slope += sws * ocean * uWindDir.z;
+	}
 	// back to world space
 	vec2 slopeW = vec2( wd.x * slope.x - wd.y * slope.y, wd.y * slope.x + wd.x * slope.y );
 	vec3 N = normalize( vec3( -slopeW.x, 1.0, -slopeW.y ) );
@@ -168,15 +182,38 @@ void main() {
 
 	// --- depth / water body
 	float depth = uHeightInfo.y;
+	float shoreDist = 1e4; // metres to the waterline (surf zone / foam), from depth ÷ bottom slope
 	if ( uHeightInfo.x > 0.5 ) {
 		vec2 huv = ( vWorldPos.xz - uHeightXf.xy ) * uHeightXf.zw;
 		vec2 huvHi = ( vWorldPos.xz - uHeightXfHi.xy ) * uHeightXfHi.zw;
-		if ( uHeightInfo.z > 0.5 && dist < 12000.0 && huvHi.x > 0.0 && huvHi.x < 1.0 && huvHi.y > 0.0 && huvHi.y < 1.0 ) depth = -textureLod( uHeightTexHi, huvHi, 0.0 ).r;
-		else if ( huv.x > 0.0 && huv.x < 1.0 && huv.y > 0.0 && huv.y < 1.0 ) depth = -textureLod( uHeightTex, huv, 0.0 ).r;
+		bool useHi = uHeightInfo.z > 0.5 && dist < 12000.0 && huvHi.x > 0.0 && huvHi.x < 1.0 && huvHi.y > 0.0 && huvHi.y < 1.0;
+		bool useBase = huv.x > 0.0 && huv.x < 1.0 && huv.y > 0.0 && huv.y < 1.0;
+		vec2 huvFar = ( vWorldPos.xz - uHeightXfFar.xy ) * uHeightXfFar.zw;
+		bool useFar = uHeightInfo.w > 0.5 && huvFar.x > 0.0 && huvFar.x < 1.0 && huvFar.y > 0.0 && huvFar.y < 1.0;
+		if ( useHi ) depth = -textureLod( uHeightTexHi, huvHi, 0.0 ).r;
+		else if ( useBase ) depth = -textureLod( uHeightTex, huv, 0.0 ).r;
+		else if ( useFar ) depth = -textureLod( uHeightTexFar, huvFar, 0.0 ).r;
 		else if ( vWorldPos.x < uHeightXf.x ) depth = 60.0;
+		if ( depth < 3.0 && dist < 6000.0 && ( useHi || useBase ) ) {
+			// bottom slope from two nearby samples (surf only where the bottom rises steeply enough)
+			float e = 12.0;
+			float hx;
+			float hz;
+			if ( useHi ) {
+				hx = textureLod( uHeightTexHi, huvHi + vec2( e * uHeightXfHi.z, 0.0 ), 0.0 ).r;
+				hz = textureLod( uHeightTexHi, huvHi + vec2( 0.0, e * uHeightXfHi.w ), 0.0 ).r;
+			} else {
+				hx = textureLod( uHeightTex, huv + vec2( e * uHeightXf.z, 0.0 ), 0.0 ).r;
+				hz = textureLod( uHeightTex, huv + vec2( 0.0, e * uHeightXf.w ), 0.0 ).r;
+			}
+			float slope = length( vec2( hx + depth, hz + depth ) ) / e;
+			shoreDist = max( depth, 0.0 ) / max( slope, 0.004 );
+		}
 	}
+	// turbid Bay water hides its bottom beyond a few metres; the open Pacific deepens to navy
 	float bay = smoothstep( -11000.0, -6000.0, vWorldPos.x ) * ( 1.0 - smoothstep( -32000.0, -27000.0, vWorldPos.z ) * 0.3 );
-	vec3 body = mix( uShallowColor, mix( uDeepColor, uBayColor, bay ), smoothstep( 1.0, 18.0, depth ) );
+	vec3 open = mix( uBayColor, uDeepColor, smoothstep( 8.0, 45.0, depth ) );
+	vec3 body = mix( uShallowColor, mix( open, uBayColor, bay ), smoothstep( 0.4, 3.5, depth ) );
 	float NdotL = max( dot( N, uKeyDir ), 0.0 );
 	vec3 bodyLight = uAmbient + uKeyColor * max( uKeyDir.y, 0.0 ) * 0.8;
 	// subsurface glow on the wave faces lit from behind (sunset through the waves)
@@ -226,7 +263,7 @@ void main() {
 
 	// --- foam: shoreline band and wind whitecaps
 	vec4 w0 = texture2D( uWaves, p / 23.0 + vec2( t * 0.05, 0.0 ) );
-	float shore = ( 1.0 - smoothstep( 0.2, 1.6, depth ) ) * smoothstep( -0.3, 0.1, depth );
+	float shore = ( 1.0 - smoothstep( 6.0, 32.0, shoreDist ) ) * smoothstep( -0.3, 0.05, depth ) * ( 1.0 - smoothstep( 1500.0, 5000.0, dist ) );
 	float surf = shore * smoothstep( 0.35, 0.75, w0.b + 0.35 * sin( t * 1.3 + depth * 3.0 + w0.a * 4.0 ) );
 	float caps = smoothstep( 7.0, 13.0, wind ) * smoothstep( 0.55, 0.95, w0.b ) * ( 1.0 - smoothstep( 1500.0, 9000.0, dist ) ) * 0.7;
 	float foam = clamp( surf + caps, 0.0, 1.0 );
@@ -264,6 +301,8 @@ export function createWater(sky, fogUniforms) {
     uHeightXf: { value: new THREE.Vector4(0, 0, 1, 1) },
     uHeightTexHi: { value: empty },
     uHeightXfHi: { value: new THREE.Vector4(0, 0, 1, 1) },
+    uHeightTexFar: { value: empty },
+    uHeightXfFar: { value: new THREE.Vector4(0, 0, 1, 1) },
     uHeightInfo: { value: new THREE.Vector4(0, 25, 0, 0) },
     uKeyDir: { value: new THREE.Vector3(0, 1, 0) },
     uKeyColor: { value: new THREE.Color(3, 3, 3) },
@@ -305,7 +344,7 @@ export function createWater(sky, fogUniforms) {
      * Uses ctx.world.terrain.heightTexture (R = height m over bounds; row 0 = north/minZ;
      * userData.bounds = texel-edge extent when present) and optionally a finer core texture.
      */
-    setHeightTexture(tex, bounds, hi = null) {
+    setHeightTexture(tex, bounds, hi = null, far = null) {
       if (!tex || !bounds || tex === heightTex) return;
       heightTex = tex;
       const b = tex.userData?.bounds ?? bounds;
@@ -317,6 +356,12 @@ export function createWater(sky, fogUniforms) {
         uniforms.uHeightTexHi.value = hi;
         uniforms.uHeightXfHi.value.set(hb.minX, hb.minZ, 1 / (hb.maxX - hb.minX), 1 / (hb.maxZ - hb.minZ));
         uniforms.uHeightInfo.value.z = 1;
+      }
+      const fb = far?.userData?.bounds;
+      if (far && fb) {
+        uniforms.uHeightTexFar.value = far;
+        uniforms.uHeightXfFar.value.set(fb.minX, fb.minZ, 1 / (fb.maxX - fb.minX), 1 / (fb.maxZ - fb.minZ));
+        uniforms.uHeightInfo.value.w = 1;
       }
     },
     setWind(speedKt, fromDeg) {

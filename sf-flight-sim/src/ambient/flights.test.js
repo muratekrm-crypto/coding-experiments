@@ -120,12 +120,12 @@ describe('scheduler', () => {
       ft.update(T, player, 13);
       for (let i = 0; i < ft.count; i++) {
         const a = ft.flights[i];
-        if (!(a.runway in byRunway) || seen.has(a.id) || (a.phase !== 'landing' && a.phase !== 'final' && a.phase !== 'rollout')) continue;
-        const r = real.get(`SFO ${a.runway}`);
+        if (!(a.runwayId in byRunway) || seen.has(a.id) || (a.phase !== 'landing' && a.phase !== 'final' && a.phase !== 'rollout')) continue;
+        const r = real.get(a.runway);
         runwayFrame(r, a.x, a.z, f);
         if (f.along > 0 && f.along < 400 && a.y - r.elevation < 60) {
           seen.set(a.id, T);
-          byRunway[a.runway].push(T);
+          byRunway[a.runwayId].push(T);
         }
       }
     }
@@ -201,10 +201,10 @@ describe('scheduler', () => {
       for (let i = 0; i < ft.count; i++) {
         const a = ft.flights[i];
         if (a.onGround && a.phase === 'rollout') {
-          if (a.runway === '28L') landedOn28L++;
-          if (a.runway === '28R') landedOn28R++;
+          if (a.runwayId === '28L') landedOn28L++;
+          if (a.runwayId === '28R') landedOn28R++;
         }
-        if (a.phase === 'takeoff' && (a.runway === '1L' || a.runway === '1R')) departures++;
+        if (a.phase === 'takeoff' && (a.runwayId === '1L' || a.runwayId === '1R')) departures++;
         // nothing on the ground within 150 m of the player
         if (a.onGround) {
           runwayFrame(r, a.x, a.z, f);
@@ -218,6 +218,26 @@ describe('scheduler', () => {
     expect(ft.stats.goArounds + ft.stats.skipped).toBeGreaterThan(0);
   });
 
+  it('a player on the 28R final only affects 28R — 28L arrivals keep landing next to them', () => {
+    const r = real.get('SFO 28R');
+    const p = createPlayerSnapshot();
+    const d = 4 * NM;
+    Object.assign(p, { valid: true, x: r.x - r.ux * d, y: 400, z: r.z - r.uz * d, vx: r.ux * 75, vz: r.uz * 75, agl: 400, heading: r.heading, onGround: false });
+    const ft = createFlightTraffic({ runways: real, seed: 1 });
+    let on28L = 0;
+    let on28R = 0;
+    for (let T = 0; T < 900; T += 1) {
+      ft.update(T, p, 13);
+      for (let i = 0; i < ft.count; i++) {
+        const a = ft.flights[i];
+        if (a.phase === 'rollout' && a.runwayId === '28L') on28L++;
+        if (a.phase === 'rollout' && a.runwayId === '28R') on28R++;
+      }
+    }
+    expect(on28L).toBeGreaterThan(0);
+    expect(on28R).toBe(0);
+  });
+
   it('departures hold (and eventually give up) while the player sits on their runway', () => {
     const r = real.get('SFO 1R');
     const p = createPlayerSnapshot();
@@ -228,7 +248,7 @@ describe('scheduler', () => {
       ft.update(T, p, 13);
       for (let i = 0; i < ft.count; i++) {
         const a = ft.flights[i];
-        if (a.runway === '1R' && a.phase === 'takeoff' && a.speed > 5) rolling++;
+        if (a.runwayId === '1R' && a.phase === 'takeoff' && a.speed > 5) rolling++;
       }
     }
     expect(rolling).toBe(0);

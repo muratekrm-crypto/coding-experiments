@@ -173,7 +173,7 @@ switch (view) {
   case 'final':
   case 'final-night': {
     const r = r28L;
-    const hit = findFlight((f) => f.runway === '28L' && f.phase !== 'taxi' && along(r, f) > -1300 && along(r, f) < -800, T);
+    const hit = findFlight((f) => f.runwayId === '28L' && f.phase !== 'taxi' && along(r, f) > -1300 && along(r, f) < -800, T);
     if (hit) T = hit.T;
     cam.set(r.x - r.ux * 150 - r.nx * 170, 12, r.z - r.uz * 150 - r.nz * 170);
     if (hit) tgt.set(hit.f.x, hit.f.y, hit.f.z);
@@ -182,7 +182,7 @@ switch (view) {
     break;
   }
   case 'final-close': {
-    const hit = findFlight((f) => f.runway === '28L' && along(r28L, f) > -420 && along(r28L, f) < -250, T);
+    const hit = findFlight((f) => f.runwayId === '28L' && along(r28L, f) > -420 && along(r28L, f) < -250, T);
     if (hit) T = hit.T;
     const r = r28L;
     cam.set(r.x + r.ux * 60 - r.nx * 120, 6, r.z + r.uz * 60 - r.nz * 120);
@@ -192,7 +192,7 @@ switch (view) {
   }
   case 'departure': {
     const r = r1R;
-    const hit = findFlight((f) => f.runway === '1R' && f.phase === 'takeoff' && runwayFrame(r, f.x, f.z, fr).along > 1150, T);
+    const hit = findFlight((f) => f.runwayId === '1R' && f.phase === 'takeoff' && runwayFrame(r, f.x, f.z, fr).along > 1150, T);
     if (hit) T = hit.T;
     cam.set(r.sx + r.ux * 1750 + r.nx * 230, 9, r.sz + r.uz * 1750 + r.nz * 230);
     if (hit) tgt.set(hit.f.x, hit.f.y + 6, hit.f.z);

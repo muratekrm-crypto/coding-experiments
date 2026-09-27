@@ -184,3 +184,34 @@ describe('control surfaces', () => {
     expect(b.max.x).toBeGreaterThan(0.15);
   });
 });
+
+// The flight agent's real configs (src/flight/aircraft-configs.js), when present.
+let REAL = null;
+try {
+  REAL = (await import('../../flight/aircraft-configs.js')).AIRCRAFT ?? null;
+} catch {
+  REAL = null;
+}
+
+describe.skipIf(!REAL)('against the flight configs', () => {
+  for (const id of ['c172', 'b737', 'fa18']) {
+    it(`${id}: tyres touch the ground exactly under the config wheels`, () => {
+      const config = REAL[id];
+      const model = buildAircraftModel(id, config);
+      const vs = createVisualState();
+      updateVisualState(vs, restState(1), model, 0);
+      model.animate(vs);
+      for (const w of model.gear) {
+        const box = exactBoneBox(model, w.bone);
+        expect(box.min.y).toBeCloseTo(-config.gearHeight, 2);
+        const cfg = w.indices.map((i) => config.gear.wheels[i]);
+        const c = box.getCenter(new THREE.Vector3());
+        expect(c.x).toBeCloseTo(cfg.reduce((a, q) => a + q.x, 0) / cfg.length, 1);
+        expect(c.z).toBeCloseTo(cfg.reduce((a, q) => a + q.z, 0) / cfg.length, 1);
+      }
+      // cockpit eye within 0.35 m of the config eye (clamped only where the airframe demands it)
+      const e = new THREE.Vector3(...config.cockpitEye);
+      expect(model.info.cockpitEye.distanceTo(e)).toBeLessThan(0.35);
+    });
+  }
+});

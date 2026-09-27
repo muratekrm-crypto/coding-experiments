@@ -430,3 +430,33 @@ describe('road ribbons', () => {
     expect(Array.from(roadClassCodes(R))).toEqual([RC.RESIDENTIAL, RC.MOTORWAY, RC.PATH]);
   });
 });
+
+import { fnv1a32 } from './exclusions.js';
+describe('exclusions by Overture id and pavement', () => {
+  it('fnv1a32 matches the pipeline hash', () => {
+    // python: fnv1a32('a') = 0xe40c292c, fnv1a32('') = 0x811c9dc5
+    expect(fnv1a32('')).toBe(0x811c9dc5);
+    expect(fnv1a32('a')).toBe(0xe40c292c);
+    expect(fnv1a32('foobar')).toBe(0xbf9cf968);
+  });
+  it('excludes buildings listed by id even outside the zone', () => {
+    const B = { count: 2, xs: Float32Array.from([0, 5, 5, 0, 100, 105, 105, 100]), zs: Float32Array.from([0, 0, 5, 5, 0, 0, 5, 5]), start: Uint32Array.from([0, 4]), length: Uint32Array.from([4, 4]), id: Uint32Array.from([1, fnv1a32('08b2-some-gers-id')]) };
+    const bbox = Float32Array.from([0, 5, 0, 5, 100, 105, 0, 5]);
+    const out = new Uint8Array(2);
+    const list = normalizeExclusions([{ id: 't', polygon: [[-1, -1], [6, -1], [6, 6], [-1, 6]], overtureIds: ['08b2-some-gers-id'] }]);
+    expect(markExcluded(B, list, out, bbox)).toBe(2);
+    expect(Array.from(out)).toEqual([1, 1]);
+  });
+  it('road ribbons break on airport pavement', () => {
+    const b = createRibbonBuilder({ heightAt: () => 4, skipAt: (x) => x > 100 && x < 200 });
+    const xs = Float32Array.from([0, 300]);
+    const zs = Float32Array.from([0, 0]);
+    b.add(xs, zs, 0, 2, { width: 8, cls: RC.SERVICE });
+    const r = b.finish();
+    for (let t = 0; t < r.index.length; t += 3) {
+      const cx = (r.position[3 * r.index[t]] + r.position[3 * r.index[t + 1]] + r.position[3 * r.index[t + 2]]) / 3;
+      expect(cx < 100 || cx > 200).toBe(true);
+    }
+    expect(r.triangleCount).toBeGreaterThanOrEqual(4);
+  });
+});

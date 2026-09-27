@@ -31,6 +31,8 @@ export class ChaseMode {
     this.orbitPitch = 0;
     this.release = 10;
     this.autoYaw = 0;
+    this.prevYaw = NaN;
+    this.yawRate = 0;
   }
 
   reset() {
@@ -71,13 +73,20 @@ export class ChaseMode {
     const targetPitch = Math.asin(clamp(dir.y, -1, 1)) * 0.5;
     if (rig.crashed) this.autoYaw += dt * 0.15;
     else this.autoYaw *= Math.exp(-dt * 2);
-    if (rig.snap) {
+    const Ty = rig.onGround ? 0.3 : 0.42;
+    if (rig.snap || !Number.isFinite(this.prevYaw)) {
       this.yaw.reset(targetYaw);
       this.pitch.reset(targetPitch);
+      this.yawRate = 0;
     } else {
-      this.yaw.step(targetYaw, rig.onGround ? 0.35 : 0.5, dt);
+      // feed-forward of the turn rate: a critically damped follower lags ~T·rate behind a steady
+      // turn; leading the target by most of that keeps the aircraft near the centre in turns
+      const raw = dt > 0 ? wrapAngle(targetYaw - this.prevYaw) / dt : 0;
+      this.yawRate += (clamp(raw, -2, 2) - this.yawRate) * Math.min(1, dt / 0.25);
+      this.yaw.step(targetYaw + this.yawRate * Ty * 0.75, Ty, dt);
       this.pitch.step(targetPitch, 0.7, dt);
     }
+    this.prevYaw = targetYaw;
     // user orbit eases back after a short hold
     this.release += dt;
     if (!rig.dragging && this.release > 1.3) {
@@ -97,7 +106,9 @@ export class ChaseMode {
     const ahead = _f.copy(rig.velocity).multiplyScalar(0.22);
     const maxAhead = D * 0.45;
     if (ahead.length() > maxAhead) ahead.setLength(maxAhead);
-    const lookTarget = ahead.add(rig.target).addScaledVector(UP, H * 0.28);
+    // look slightly below the aircraft: it sits a little above the screen centre (clear of the
+    // HUD strip the UI draws along the bottom) with the runway / terrain below it
+    const lookTarget = ahead.add(rig.target).addScaledVector(UP, -H * 0.18);
     if (rig.snap) this.look.reset(lookTarget);
     else this.look.step(lookTarget, 0.06, dt);
     rig.out.look = rig.out.lookV.copy(this.look.x);
@@ -291,15 +302,18 @@ export class TowerMode {
   /** Chooses a camera site for the target; returns true when the site changed (cut). */
   choose(rig, force = false) {
     const p = rig.target;
+    // in fog, only sites that can actually see the aircraft
+    const vis = visibility(rig, p);
+    const maxD = Math.min(16000, vis * 0.75);
     const cab = rig.ctx.airports?.towerCab;
     const candidates = [];
     if (cab && Number.isFinite(cab.x)) {
       const d = Math.hypot(cab.x - p.x, cab.z - p.z);
-      if (d < 7000) candidates.push({ id: 'sfo-tower', name: 'SFO Tower', x: cab.x, y: cab.y, z: cab.z, d: d * 0.7 });
+      if (d < Math.min(7000, maxD)) candidates.push({ id: 'sfo-tower', name: 'SFO Tower', x: cab.x, y: cab.y, z: cab.z, d: d * 0.7 });
     }
-    const v = nearestVista(p.x, p.z, 16000);
+    const v = nearestVista(p.x, p.z, maxD);
     if (v) candidates.push({ ...v, y: rig.groundHeight(v.x, v.z) + v.agl, d: Math.hypot(v.x - p.x, v.z - p.z) });
-    let best = candidates.sort((a, b) => a.d - b.d)[0] ?? null;
+    let best = candidates.sort((a, b) => a.d - b.d).find((c) => lineOfSight(rig, _f.set(c.x, c.y, c.z), p)) ?? null;
     if (!best) {
       // roadside spotter: off to the side of the track, ~500 m away, on the ground / shore
       const vel = rig.velocity;
@@ -308,14 +322,28 @@ export class TowerMode {
       side.normalize();
       const ahead = _w.copy(vel).setY(0);
       if (ahead.lengthSq() > 1) ahead.normalize().multiplyScalar(600);
-      const x = p.x + side.x * 500 + ahead.x;
-      const z = p.z + side.z * 500 + ahead.z;
-      best = { id: 'spotter', name: 'Spotter', x, z, y: Math.max(rig.groundHeight(x, z), 0) + 2, d: 500 };
+      const off = Math.max(60, Math.min(500, vis * 0.3));
+      if (ahead.lengthSq() > 1) ahead.setLength(Math.min(600, off * 1.2));
+      // try both sides of the track, then climb until the aircraft is in sight
+      for (const sgn of [1, -1]) {
+        const x = p.x + side.x * off * sgn + ahead.x;
+        const z = p.z + side.z * off * sgn + ahead.z;
+        const g = Math.max(rig.groundHeight(x, z), 0);
+        for (const up of [2, 15, 40, 90]) {
+          const cand = { id: 'spotter', name: 'Spotter', x, z, y: g + up, d: off };
+          if (lineOfSight(rig, _f.set(cand.x, cand.y, cand.z), p)) {
+            best = cand;
+            break;
+          }
+        }
+        if (best) break;
+      }
+      if (!best) best = { id: 'spotter', name: 'Spotter', x: p.x + side.x * off, z: p.z + side.z * off, y: p.y + 20, d: off };
     }
     const cur = this.site;
     if (!force && cur) {
       const dCur = Math.hypot(cur.x - p.x, cur.z - p.z) * (cur.id === 'sfo-tower' ? 0.7 : 1);
-      const tooFar = dCur > (cur.id === 'spotter' ? 3500 : 16000);
+      const tooFar = dCur > (cur.id === 'spotter' ? Math.min(3500, vis * 0.8) : maxD);
       if (!tooFar && (best.id === cur.id || best.d > dCur * 0.7)) return false;
     }
     this.site = best;
@@ -385,6 +413,9 @@ export class FlybyMode {
     this.pos.y += rig.onGround ? -rig.info.gearHeight * 0.3 + 1.2 : clamp(-R * 0.5 + (Math.random() - 0.4) * R, -R, R);
     const gh = rig.groundHeight(this.pos.x, this.pos.z);
     this.pos.y = Math.max(this.pos.y, gh + 1.6);
+    // keep the fly-by point in sight of where the aircraft will pass (hills, ridges)
+    const pass = _w.copy(rig.target).addScaledVector(fwd, lead);
+    for (let k = 0; k < 4 && !lineOfSight(rig, this.pos, pass); k++) this.pos.y += R + 12;
     this.side = -this.side;
     this.t = 0;
     this.valid = true;
@@ -421,6 +452,24 @@ export class FlybyMode {
     rig.out.avoid = false;
     rig.out.cut = cut;
   }
+}
+
+/** True when the terrain does not block the segment a→b (sampled; cheap: ~12 height queries). */
+export function lineOfSight(rig, a, b, n = 12) {
+  for (let i = 1; i < n; i++) {
+    const f = i / n;
+    const x = a.x + (b.x - a.x) * f;
+    const y = a.y + (b.y - a.y) * f;
+    const z = a.z + (b.z - a.z) * f;
+    if (y < rig.groundHeight(x, z) + 0.5) return false;
+  }
+  return true;
+}
+
+/** Meteorological visibility (m) around p from the env system (Karl the Fog), else 50 km. */
+export function visibility(rig, p) {
+  const v = rig.ctx.env?.visibilityAt?.(p.x, p.y, p.z);
+  return Number.isFinite(v) && v > 0 ? Math.min(v, 50000) : 50000;
 }
 
 export const MODE_ORDER = ['chase', 'cockpit', 'orbit', 'tower', 'flyby'];

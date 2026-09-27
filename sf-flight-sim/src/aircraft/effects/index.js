@@ -115,13 +115,14 @@ export function createEffects(ctx) {
       return;
     }
     // flash
-    glow.spawn({ p, v: [0, 0, 0], life: 0.35, size0: 10 * s, size1: 22 * s, c0: [1.6, 1.3, 0.9, 1], c1: [1.2, 0.5, 0.15, 0], drag: 0, fadeIn: 0 });
-    // fireball
+    glow.spawn({ p: [p.x, Math.max(p.y, crash.ground) + 6 * s, p.z], v: [0, 0, 0], life: 0.35, size0: 10 * s, size1: 22 * s, c0: [1.6, 1.3, 0.9, 1], c1: [1.2, 0.5, 0.15, 0], drag: 0, fadeIn: 0 });
+    // fireball (kept off the ground: billboards cut by the terrain would show a hard edge)
+    const baseY = Math.max(p.y, crash.ground) + 2.5 * s;
     for (let i = 0; i < 70; i++) {
-      _v.set(rnd(-1, 1), rnd(-0.2, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(3, 16) * Math.sqrt(s));
+      _v.set(rnd(-1, 1), rnd(0.1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(3, 16) * Math.sqrt(s));
       glow.spawn({
-        p: [p.x + rnd(-1, 1) * s, p.y + rnd(0, 1) * s, p.z + rnd(-1, 1) * s],
-        v: [_v.x + v.x * 0.25, _v.y + 2, _v.z + v.z * 0.25],
+        p: [p.x + rnd(-1, 1) * s, baseY + rnd(0, 1.5) * s, p.z + rnd(-1, 1) * s],
+        v: [_v.x + v.x * 0.25, _v.y + 4, _v.z + v.z * 0.25],
         life: rnd(1.0, 2.6),
         size0: rnd(2, 4) * s,
         size1: rnd(7, 13) * s,
@@ -184,7 +185,7 @@ export function createEffects(ctx) {
     while (crash.emitFire > 1) {
       crash.emitFire -= 1;
       glow.spawn({
-        p: [p.x + rnd(-1.8, 1.8) * s, p.y + rnd(-0.3, 0.6) * s, p.z + rnd(-1.8, 1.8) * s],
+        p: [p.x + rnd(-1.8, 1.8) * s, Math.max(p.y, crash.ground) + rnd(0.6, 1.4) * s, p.z + rnd(-1.8, 1.8) * s],
         v: [rnd(-0.6, 0.6), rnd(2, 4.5), rnd(-0.6, 0.6)],
         life: rnd(0.5, 1.1),
         size0: rnd(1.0, 2.2) * s,
@@ -292,7 +293,7 @@ export function createEffects(ctx) {
 
       // sparks when scraping (belly / wingtip / tail on the ground)
       if (state.scraping && !vs.crashed) {
-        prevScrapeT += dt * 90;
+        prevScrapeT += dt * 150 * Math.min(1, vs.groundSpeed / 12);
         let best = null;
         let bestY = Infinity;
         for (const a of [...model.anchors.belly, ...model.anchors.wingtips, model.anchors.tail, model.anchors.nose]) {
@@ -307,19 +308,34 @@ export function createEffects(ctx) {
         while (prevScrapeT > 1) {
           prevScrapeT -= 1;
           glow.spawn({
-            p: [best.x + rnd(-0.4, 0.4), gy + 0.1, best.z + rnd(-0.4, 0.4)],
-            v: [vel.x * rnd(0.2, 0.7) + rnd(-5, 5), rnd(1, 6), vel.z * rnd(0.2, 0.7) + rnd(-5, 5)],
-            life: rnd(0.25, 0.7),
-            size0: rnd(0.05, 0.12),
-            size1: 0.03,
-            c0: [1.8, 1.2, 0.5, 1],
-            c1: [1.4, 0.35, 0.05, 0.2],
-            drag: 0.4,
+            p: [best.x + rnd(-0.4, 0.4), gy + 0.12, best.z + rnd(-0.4, 0.4)],
+            v: [vel.x * rnd(0.3, 0.85) + rnd(-4, 4), rnd(1.5, 7), vel.z * rnd(0.3, 0.85) + rnd(-4, 4)],
+            life: rnd(0.3, 0.9),
+            size0: rnd(0.1, 0.22) * Math.sqrt(s),
+            size1: 0.05,
+            c0: [1.5, 0.9, 0.35, 1],
+            c1: [1.2, 0.3, 0.05, 0.3],
+            drag: 0.35,
             lift: -9.8,
-            stretch: 0.045,
+            stretch: 0.06,
             fadeIn: 0,
             ground: gy + 0.02,
           });
+          // grinding dust / smoke
+          if (Math.random() < 0.18) {
+            smoke.spawn({
+              p: [best.x + rnd(-0.5, 0.5), gy + 0.3, best.z + rnd(-0.5, 0.5)],
+              v: [vel.x * 0.2 + rnd(-1, 1), rnd(0.3, 1.5), vel.z * 0.2 + rnd(-1, 1)],
+              life: rnd(1.5, 3),
+              size0: 0.5 * s,
+              size1: 3.5 * s,
+              c0: [0.55, 0.53, 0.5, 0.45],
+              c1: [0.6, 0.58, 0.55, 0],
+              drag: 1.2,
+              lift: 0.3,
+              fadeIn: 0.05,
+            });
+          }
         }
       }
 
@@ -341,8 +357,9 @@ export function createEffects(ctx) {
       // LEX / wing vapour puffs
       const vapour = pull * hum;
       const vapourPts = model.anchors.lex.length ? model.anchors.lex : [];
-      if (vapour > 0.12 && vapourPts.length >= 2 && !vs.crashed) {
-        const n = Math.round(vapour * 60 * dt * 10) / 10 + (Math.random() < (vapour * 60 * dt) % 1 ? 1 : 0);
+      if (vapour > 0.08 && vapourPts.length >= 2 && !vs.crashed) {
+        const rate = vapour * 160 * dt;
+        const n = Math.floor(rate) + (Math.random() < rate % 1 ? 1 : 0);
         const vel = state.velocity;
         for (let i = 0; i < n; i++) {
           const pair = Math.random() < 0.5 ? 0 : 2;
@@ -350,17 +367,20 @@ export function createEffects(ctx) {
           const b = vapourPts[(pair + 1) % vapourPts.length];
           _w.lerpVectors(a, b, Math.random());
           toWorld(state, _w, _v);
+          // vapour rides just above the LEX / wing surface, flowing aft and swelling
+          _w.set(0, 0.25 + Math.random() * 0.35, 0).applyQuaternion(state.quaternion);
+          _v.add(_w);
           smoke.spawn({
             p: _v,
-            v: [vel.x * 0.93, vel.y * 0.93 + 1, vel.z * 0.93],
-            life: rnd(0.2, 0.4),
-            size0: 0.6 * s,
-            size1: 2.2 * s,
-            c0: [1, 1, 1, 0.4 * clamp(vapour * 1.5, 0, 1)],
+            v: [vel.x * 0.9, vel.y * 0.9, vel.z * 0.9],
+            life: rnd(0.25, 0.5),
+            size0: 0.7 * s,
+            size1: 2.8 * s,
+            c0: [1, 1, 1, 0.55 * clamp(vapour * 1.6, 0, 1)],
             c1: [1, 1, 1, 0],
             drag: 0,
             lift: 0,
-            fadeIn: 0.04,
+            fadeIn: 0.05,
           });
         }
       }
@@ -452,10 +472,11 @@ function createDebris() {
         V[i * 3] = dir.x + v.x * 0.3;
         V[i * 3 + 1] = dir.y;
         V[i * 3 + 2] = dir.z + v.z * 0.3;
-        const k = rnd(0.15, 0.9) * s * (i < 4 ? 2 : 1);
+        // torn skin panels and chunks: a few bigger pieces, mostly small, flat sheet metal
+        const k = rnd(0.12, 0.55) * Math.sqrt(s) * (i < 3 ? 2.2 : 1);
         S[i * 3] = k * rnd(0.6, 1.8);
-        S[i * 3 + 1] = k * rnd(0.08, 0.3);
-        S[i * 3 + 2] = k * rnd(0.6, 1.6);
+        S[i * 3 + 1] = k * rnd(0.05, 0.2);
+        S[i * 3 + 2] = k * rnd(0.6, 1.5);
         spin[i] = rnd(2, 9);
         ang[i] = rnd(0, 6);
         rest[i] = 0;

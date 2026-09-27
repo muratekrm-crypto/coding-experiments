@@ -122,11 +122,94 @@ export function pointInPolygon(poly, x, z) {
   return inside;
 }
 
+/** Edge list of a polygon as flat typed arrays (x1, z1, x2, z2 per edge). */
+function edgeArrays(poly) {
+  const n = poly.length;
+  const e = { n, x1: new Float64Array(n), z1: new Float64Array(n), x2: new Float64Array(n), z2: new Float64Array(n) };
+  for (let k = 0; k < n; k++) {
+    const p = poly[k];
+    const q = poly[(k + 1) % n];
+    e.x1[k] = p[0];
+    e.z1[k] = p[1];
+    e.x2[k] = q[0];
+    e.z2[k] = q[1];
+  }
+  return e;
+}
+
+/**
+ * Scans a lattice row by row and calls visit(i, j, x, z, inside, dist) for every node within
+ * `reach` metres of the polygon (dist = distance to the polygon outline, 0 inside).
+ * Only edges whose z-extent (± reach) touches a row are tested, so detailed polygons stay cheap.
+ */
+function scanPolygon(e, b, reach, x0, z0, dx, nx, nz, visit) {
+  const i0 = Math.max(0, Math.floor((b.minX - reach - x0) / dx));
+  const i1 = Math.min(nx - 1, Math.ceil((b.maxX + reach - x0) / dx));
+  const j0 = Math.max(0, Math.floor((b.minZ - reach - z0) / dx));
+  const j1 = Math.min(nz - 1, Math.ceil((b.maxZ + reach - z0) / dx));
+  const near = new Int32Array(e.n);
+  const crossX = new Float64Array(e.n);
+  for (let j = j0; j <= j1; j++) {
+    const z = z0 + j * dx;
+    let nn = 0;
+    let nc = 0;
+    for (let k = 0; k < e.n; k++) {
+      const za = e.z1[k];
+      const zb = e.z2[k];
+      if (Math.min(za, zb) - reach <= z && Math.max(za, zb) + reach >= z) near[nn++] = k;
+      if (za > z !== zb > z) crossX[nc++] = ((e.x2[k] - e.x1[k]) * (z - za)) / (zb - za) + e.x1[k];
+    }
+    if (nn === 0) continue;
+    for (let i = i0; i <= i1; i++) {
+      const x = x0 + i * dx;
+      let inside = false;
+      for (let c = 0; c < nc; c++) if (x < crossX[c]) inside = !inside;
+      if (inside) {
+        visit(i, j, x, z, true, 0);
+        continue;
+      }
+      let d2 = reach * reach;
+      for (let m = 0; m < nn; m++) {
+        const k = near[m];
+        const ax = e.x1[k];
+        const bx = e.x2[k];
+        if ((x < ax && x < bx && Math.min(ax, bx) - x >= reach) || (x > ax && x > bx && x - Math.max(ax, bx) >= reach)) continue;
+        const az = e.z1[k];
+        const dxe = bx - ax;
+        const dze = e.z2[k] - az;
+        const len2 = dxe * dxe + dze * dze;
+        let t = len2 > 0 ? ((x - ax) * dxe + (z - az) * dze) / len2 : 0;
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const px = ax + dxe * t - x;
+        const pz = az + dze * t - z;
+        const dd = px * px + pz * pz;
+        if (dd < d2) d2 = dd;
+      }
+      const d = Math.sqrt(d2);
+      if (d < reach) visit(i, j, x, z, false, d);
+    }
+  }
+}
+
+/** Seawall width (m): over water the flattened fill ends in a short, steep slope (riprap). */
+export const SEAWALL_BLEND = 10;
+
+/**
+ * Blend width at a point outside a zone: the zone's `blend` over land, a steep seawall where the
+ * natural terrain is under water (a 50 m ramp into the Bay would show a strip of imagery-water on dry
+ * land, and real airport fills end in a riprap wall anyway).
+ */
+function effectiveBlend(zone, hNatural) {
+  const b = Math.max(zone.blend ?? 100, 1e-3);
+  const t = hNatural <= -1 ? 0 : hNatural >= 1 ? 1 : (hNatural + 1) / 2;
+  const s = t * t * (3 - 2 * t);
+  return Math.min(b, SEAWALL_BLEND) + (b - Math.min(b, SEAWALL_BLEND)) * s;
+}
+
 /**
  * Bakes FLATTEN_ZONES into every grid: inside a polygon terrain = zone.height; outside it blends
- * back to the natural terrain over `zone.blend` metres (smoothstep of the distance to the edge).
- * Row-wise: only edges whose z-extent (± blend) reaches the row are tested, so detailed polygons
- * stay cheap.
+ * back to the natural terrain over `zone.blend` metres (smoothstep of the distance to the edge), or
+ * over SEAWALL_BLEND metres where the natural terrain is under water.
  * @param {Grid[]} grids
  * @param {{polygon:number[][], height:number, blend?:number}[]} zones
  */
@@ -135,72 +218,84 @@ export function bakeFlattenZones(grids, zones) {
     const poly = zone.polygon;
     if (!poly || poly.length < 3 || !Number.isFinite(zone.height)) continue;
     const blend = Math.max(zone.blend ?? 100, 1e-3);
+    const e = edgeArrays(poly);
     const b = polygonBounds(poly);
-    const n = poly.length;
-    // edge list: x1, z1, x2, z2
-    const ex1 = new Float64Array(n);
-    const ez1 = new Float64Array(n);
-    const ex2 = new Float64Array(n);
-    const ez2 = new Float64Array(n);
-    for (let e = 0; e < n; e++) {
-      const p = poly[e];
-      const q = poly[(e + 1) % n];
-      ex1[e] = p[0];
-      ez1[e] = p[1];
-      ex2[e] = q[0];
-      ez2[e] = q[1];
-    }
-    const near = new Int32Array(n);
-    const crossX = new Float64Array(n);
     for (const g of grids) {
-      const i0 = Math.max(0, Math.floor((b.minX - blend - g.x0) / g.dx));
-      const i1 = Math.min(g.nx - 1, Math.ceil((b.maxX + blend - g.x0) / g.dx));
-      const j0 = Math.max(0, Math.floor((b.minZ - blend - g.z0) / g.dx));
-      const j1 = Math.min(g.nz - 1, Math.ceil((b.maxZ + blend - g.z0) / g.dx));
-      for (let j = j0; j <= j1; j++) {
-        const z = g.z0 + j * g.dx;
-        // edges relevant for this row (distance) and scanline crossings (inside test)
-        let nn = 0;
-        let nc = 0;
-        for (let e = 0; e < n; e++) {
-          const za = ez1[e];
-          const zb = ez2[e];
-          if (Math.min(za, zb) - blend <= z && Math.max(za, zb) + blend >= z) near[nn++] = e;
-          if (za > z !== zb > z) crossX[nc++] = ((ex2[e] - ex1[e]) * (z - za)) / (zb - za) + ex1[e];
+      scanPolygon(e, b, blend, g.x0, g.z0, g.dx, g.nx, g.nz, (i, j, x, z, inside, d) => {
+        const k = j * g.nx + i;
+        if (inside) {
+          g.h[k] = zone.height;
+          return;
         }
-        if (nn === 0) continue;
-        for (let i = i0; i <= i1; i++) {
-          const x = g.x0 + i * g.dx;
-          let inside = false;
-          for (let c = 0; c < nc; c++) if (x < crossX[c]) inside = !inside;
-          const k = j * g.nx + i;
-          if (inside) {
-            g.h[k] = zone.height;
-            continue;
-          }
-          let d2 = Infinity;
-          for (let m = 0; m < nn; m++) {
-            const e = near[m];
-            const ax = ex1[e];
-            const az = ez1[e];
-            const dxe = ex2[e] - ax;
-            const dze = ez2[e] - az;
-            const len2 = dxe * dxe + dze * dze;
-            let t = len2 > 0 ? ((x - ax) * dxe + (z - az) * dze) / len2 : 0;
-            t = t < 0 ? 0 : t > 1 ? 1 : t;
-            const px = ax + dxe * t - x;
-            const pz = az + dze * t - z;
-            const dd = px * px + pz * pz;
-            if (dd < d2) d2 = dd;
-          }
-          const d = Math.sqrt(d2);
-          if (d >= blend) continue;
-          const w = smoothstep(1 - d / blend);
-          g.h[k] += (zone.height - g.h[k]) * w;
-        }
-      }
+        const bw = effectiveBlend(zone, g.h[k]);
+        if (d >= bw) return;
+        g.h[k] += (zone.height - g.h[k]) * smoothstep(1 - d / bw);
+      });
     }
   }
+}
+
+/**
+ * Rasterises the flatten zones' influence (1 inside, the bake's blend weight outside) into an R8
+ * atlas: one tile per zone at `res` metres, stacked vertically. The shader uses it to colour the
+ * raised seawall band (riprap instead of imagery water) and to style airfield grass.
+ * Call BEFORE bakeFlattenZones (needs the natural heights for the seawall rule).
+ * @param {Grid[]} grids finest first
+ * @returns {{width:number, height:number, data:Uint8Array, tiles:{minX:number,minZ:number,maxX:number,maxZ:number,v0:number,v1:number}[]}}
+ */
+export function rasterizeZoneMasks(grids, zones, res = 5, maxZones = 4) {
+  const natural = (x, z) => {
+    for (const g of grids) {
+      const fx = (x - g.x0) / g.dx;
+      const fz = (z - g.z0) / g.dx;
+      if (fx >= 0 && fz >= 0 && fx < g.nx - 1 && fz < g.nz - 1) return sampleGrid(g, x, z);
+    }
+    return sampleGrid(grids[grids.length - 1], x, z);
+  };
+  const list = (zones ?? []).filter((zn) => zn.polygon?.length >= 3 && Number.isFinite(zn.height)).slice(0, maxZones);
+  const tiles = [];
+  let width = 1;
+  let height = 0;
+  for (const zone of list) {
+    const blend = Math.max(zone.blend ?? 100, 1e-3);
+    const b = polygonBounds(zone.polygon);
+    const t = { minX: b.minX - blend, minZ: b.minZ - blend, w: 0, h: 0, row0: height };
+    t.w = Math.ceil((b.maxX + blend - t.minX) / res) + 1;
+    t.h = Math.ceil((b.maxZ + blend - t.minZ) / res) + 1;
+    width = Math.max(width, t.w);
+    height += t.h;
+    tiles.push(t);
+  }
+  const data = new Uint8Array(Math.max(width * height, 1));
+  list.forEach((zone, zi) => {
+    const t = tiles[zi];
+    const blend = Math.max(zone.blend ?? 100, 1e-3);
+    // texel centres at minX + (i + 0.5) res
+    scanPolygon(edgeArrays(zone.polygon), polygonBounds(zone.polygon), blend, t.minX + 0.5 * res, t.minZ + 0.5 * res, res, t.w, t.h, (i, j, x, z, inside, d) => {
+      let w = 1;
+      if (!inside) {
+        const bw = effectiveBlend(zone, natural(x, z));
+        w = d >= bw ? 0 : smoothstep(1 - d / bw);
+      }
+      const k = (t.row0 + j) * width + i;
+      const v = Math.round(w * 255);
+      if (v > data[k]) data[k] = v;
+    });
+  });
+  return {
+    width,
+    height: Math.max(height, 1),
+    data,
+    tiles: tiles.map((t) => ({
+      minX: t.minX,
+      minZ: t.minZ,
+      maxX: t.minX + t.w * res,
+      maxZ: t.minZ + t.h * res,
+      v0: t.row0 / Math.max(height, 1),
+      v1: (t.row0 + t.h) / Math.max(height, 1),
+      uMax: t.w / width,
+    })),
+  };
 }
 
 /**

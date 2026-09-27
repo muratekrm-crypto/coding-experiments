@@ -111,6 +111,8 @@ export function createLaws(cfg) {
         const groundRoll = onGround && (S.wowNose || S.ias < 0.6 * vr);
         if (groundRoll) {
           st.holdPitch = false;
+          // taxiing slowly: the (auto-)trim relaxes back to take-off trim, ready for the next departure
+          if (assist && S.gs < 15) S.trim += (cfg.takeoffTrim - S.trim) * Math.min(1, 0.3 * h);
           let qc = up * L.qRot;
           if (assist) qc = Math.min(qc, 2 * (S.tailTheta - 0.03 - S.theta));
           cmdE = S.trim + Kq * (qc - S.qA);

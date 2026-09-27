@@ -114,6 +114,10 @@ uniform sampler2D tSunFar;
 uniform vec4 uSunNearR;
 uniform vec4 uSunFarR;
 uniform float uSunOn;
+uniform sampler2D tZones;  // flatten-zone influence atlas (R8), see rasterizeZoneMasks()
+uniform vec4 uZoneR[4];    // world bounds of each zone tile
+uniform vec3 uZoneV[4];    // atlas v0, v1, uMax
+uniform int uZoneN;
 uniform int uDebug;
 varying vec3 vTPos;
 varying vec2 vTInfo;
@@ -175,6 +179,19 @@ vec3 tImg(sampler2D t, vec4 r, vec2 p, vec2 dx, vec2 dy, float magnify) {
   return c;
 }
 float tLuma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+// airfield influence: 1 inside a flatten zone, the bake's blend weight around it, else 0
+float tZone(vec2 p) {
+  float w = 0.0;
+  for (int i = 0; i < 4; i++) {
+    if (i >= uZoneN) break;
+    vec4 r = uZoneR[i];
+    if (p.x > r.x && p.y > r.y && p.x < r.z && p.y < r.w) {
+      vec2 f = (p - r.xy) / (r.zw - r.xy);
+      w = max(w, texture(tZones, vec2(f.x * uZoneV[i].z, mix(uZoneV[i].x, uZoneV[i].y, f.y))).r);
+    }
+  }
+  return w;
+}
 float tHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
 
 // Adds a detail height field with world-space gradient g = (dh/dx, dh/dz) to the surface of normal n.
@@ -266,8 +283,22 @@ const FRAG_ALBEDO = /* glsl */ `
     // hi imagery wins inside HI_BOUNDS; the 20 m base is only sampled where it shows
     float wHi = uImgOn.x > 0.0 && tInRect(tP, uImgHiR) ? uImgOn.x * tEdgeW(tP, uImgHiR, 400.0) : 0.0;
     vec3 img = vec3(0.0);
-    if (wHi < 1.0) img = tImg(tImgBase, uImgBaseR, tP, tDx, tDy, smoothstep(18.0, 6.0, tFoot));
-    if (wHi > 0.0) img = mix(img, tImg(tImgHi, uImgHiR, tP, tDx, tDy, smoothstep(9.0, 3.0, tFoot)), wHi);
+    vec3 imgLo = vec3(0.0);
+    // chroma of open ground (grass, dirt) from ~3 texels around: at close range the raw 10 m pixels
+    // read as orange/pink blotches; luminance structure (tracks, mown patterns) is kept, softened
+    float soft = clamp(tGrass + tBare, 0.0, 1.0) * (1.0 - tUrban) * smoothstep(6.0, 1.5, tFoot);
+    if (wHi < 1.0) {
+      img = tImg(tImgBase, uImgBaseR, tP, tDx, tDy, smoothstep(18.0, 6.0, tFoot));
+      if (soft > 0.0) imgLo = textureLod(tImgBase, (tP - uImgBaseR.xy) / (uImgBaseR.zw - uImgBaseR.xy), 1.6).rgb;
+    }
+    if (wHi > 0.0) {
+      img = mix(img, tImg(tImgHi, uImgHiR, tP, tDx, tDy, smoothstep(9.0, 3.0, tFoot)), wHi);
+      if (soft > 0.0) imgLo = mix(imgLo, textureLod(tImgHi, (tP - uImgHiR.xy) / (uImgHiR.zw - uImgHiR.xy), 1.8).rgb, wHi);
+    }
+    if (soft > 0.0) {
+      float lr = tLuma(img) / max(tLuma(imgLo), 1e-4);
+      img = mix(img, imgLo * pow(clamp(lr, 0.25, 4.0), 0.55), soft);
+    }
     // undo part of the terrain shading baked into the imagery (sun of the acquisitions)
     float s2 = (0.3 + 0.7 * max(dot(tNg, uS2Sun), 0.0)) / (0.3 + 0.7 * uS2Sun.y);
     img /= clamp(mix(1.0, s2, 0.55), 0.75, 1.35);
@@ -275,6 +306,22 @@ const FRAG_ALBEDO = /* glsl */ `
     float edge = edgeD + 1100.0 * (tMacro + 0.35 * (tGm.r - 0.5));  // irregular, not a straight seam
     tImgW = uImgOn.y * smoothstep(250.0, 1500.0, edge) * smoothstep(0.0, 300.0, edgeD);
     tAlb = mix(tProc, img * uAlbedoGain, tImgW);
+  }
+
+  // --- airfields: fill edges are rock riprap (the imagery shows water where the zone raised the
+  // bay floor), infields are mown grass
+  float tAir = uZoneN > 0 ? tZone(tP) : 0.0;
+  if (tAir > 0.0) {
+    // water in the imagery (landcover, or a dark teal pixel mixed from water + rock at the shoreline)
+    float lum = tLuma(tAlb);
+    float teal = smoothstep(0.0, 0.05, tAlb.g - tAlb.r) * (1.0 - smoothstep(0.12, 0.3, lum));
+    float wet = max(smoothstep(0.15, 0.55, tLc.r), teal) * smoothstep(0.15, 0.8, tH);
+    vec3 rip = vec3(0.25, 0.235, 0.21) * (0.7 + 0.6 * tGf.r) * (0.85 + 0.3 * tGm.r);
+    tAlb = mix(tAlb, rip, wet * tAir);
+    // faint mowing stripes (8 m passes along the runways' 118 deg axis) on infield grass, close up only
+    float along = dot(tP, vec2(0.4695, 0.8829)) / 16.0;
+    float stripe = smoothstep(0.2, 0.3, fract(along)) - smoothstep(0.7, 0.8, fract(along));
+    tAlb *= 1.0 + (stripe - 0.5) * 0.06 * tAir * clamp(tGrass + tBare, 0.0, 1.0) * (1.0 - wet) * tNear;
   }
 
   // --- close-up detail (albedo modulation averages to 1 so distant colours stay put)
@@ -411,6 +458,10 @@ export function createTerrainMaterial({ grids, textures, ranges, quality = 'high
     uSunNearR: { value: new THREE.Vector4(0, 0, 1, 1) },
     uSunFarR: { value: new THREE.Vector4(0, 0, 1, 1) },
     uSunOn: { value: 0 },
+    tZones: { value: black },
+    uZoneR: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, 0)) },
+    uZoneV: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(0, 0, 0)) },
+    uZoneN: { value: 0 },
     uDebug: { value: 0 },
   };
   if (ranges) setMorphUniforms(uniforms, ranges);

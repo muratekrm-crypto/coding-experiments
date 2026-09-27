@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { latLonToLocal } from '../../core/geo.js';
 import { hash01, pointInPolygon } from './geom2d.js';
 import { buildSpeciesGeometry, SPECIES, SPECIES_COUNT, FOLIAGE, TRUNK, MODEL_HEIGHT, CROWN } from './treeModels.js';
+import { onPavement } from './roads.js';
 
 export { SPECIES };
 
@@ -424,6 +425,7 @@ export function createTrees(ctx, { landcover, buildings, roads, roadName }) {
           const y = H(x, z);
           if (y < 0.4) continue;
           if (buildings && buildings.obstacles.query(x, y + 3, z, 1.2) >= 0) continue;
+          if (onPavement(ctx, x, z)) continue;
           const urban = lc.built(x, z);
           const w = reg ? reg.w : urban > 0.35 ? URBAN : NATURAL;
           push(x, y, z, pick(w, hash01(seedA, 4)), hash01(seedA, 5));

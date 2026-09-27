@@ -87,7 +87,7 @@ export function createFlightSim({ config, world = null, bus = null, settings = n
     flapIdx: 0, flapAngle: 0, flapCache: NaN, dCL0: 0, clMax: cfg.aero.flaps.clMax[0], dCD: 0, dCm: 0,
     gearDown: true, gearPos: 1, sb: 0, sbCmd: 0, brakeCmd: 0, brakeEff: 0, parkingBrake: false, lightsOn: true,
     throttle: 0,
-    ai: { alpha: 0, beta: 0, phat: 0, qhat: 0, rhat: 0, de: 0, da: 0, dr: 0, tailq: 1, dCL0: 0, clMax: 1, dCD: 0, dCm: 0, gear: 0, sb: 0, ge: 1, mach: 0 },
+    ai: { alpha: 0, beta: 0, phat: 0, qhat: 0, rhat: 0, de: 0, da: 0, dr: 0, tailq: 1, dCL0: 0, clMax: 1, dCD: 0, dCm: 0, gear: 0, sb: 0, ge: 1, mach: 0, cl0: 0.5, clMaxEff: 1.5, CLw: 0.5 },
     co: { CL: 0, CD: 0, CY: 0, Cl: 0, Cm: 0, Cn: 0, aPk: 0.3, aNk: -0.3, stall: 0 },
     aPk: 0.3, aNk: -0.3, stallFrac: 0,
     Fx: 0, Fy: 0, Fz: 0, Mx: 0, My: 0, Mz: 0,

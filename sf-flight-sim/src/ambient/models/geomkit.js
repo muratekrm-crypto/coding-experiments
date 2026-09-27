@@ -143,7 +143,7 @@ export class GeoBuilder {
    * Box from 8 corners given as a lower (y0) and upper (y1) quad, each [x0,x1] × [z0,z1] with optional
    * separate top extents (for tapered boxes). Axis aligned when top* are omitted.
    */
-  box(x0, x1, y0, y1, z0, z1, { top, colors } = {}) {
+  box(x0, x1, y0, y1, z0, z1, { top, colors, skip } = {}) {
     const t = top ?? { x0, x1, z0, z1 };
     const B = [
       [x0, y0, z0],
@@ -158,12 +158,13 @@ export class GeoBuilder {
       [t.x0, y1, t.z1],
     ];
     const col = (k) => (colors && colors[k] ? (Array.isArray(colors[k]) ? colors[k] : rgb(colors[k])) : undefined);
-    this.quad(T[0], T[3], T[2], T[1], col('top')); // top (+y)
-    this.quad(B[0], B[1], B[2], B[3], col('bottom')); // bottom
-    this.quad(B[0], T[0], T[1], B[1], col('front')); // -z (front)
-    this.quad(B[2], T[2], T[3], B[3], col('back')); // +z
-    this.quad(B[3], T[3], T[0], B[0], col('left')); // -x
-    this.quad(B[1], T[1], T[2], B[2], col('right')); // +x
+    const skipped = (k) => skip && skip.includes(k);
+    if (!skipped('top')) this.quad(T[0], T[3], T[2], T[1], col('top')); // top (+y)
+    if (!skipped('bottom')) this.quad(B[0], B[1], B[2], B[3], col('bottom')); // bottom
+    if (!skipped('front')) this.quad(B[0], T[0], T[1], B[1], col('front')); // -z (front)
+    if (!skipped('back')) this.quad(B[2], T[2], T[3], B[3], col('back')); // +z
+    if (!skipped('left')) this.quad(B[3], T[3], T[0], B[0], col('left')); // -x
+    if (!skipped('right')) this.quad(B[1], T[1], T[2], B[2], col('right')); // +x
     return this;
   }
 

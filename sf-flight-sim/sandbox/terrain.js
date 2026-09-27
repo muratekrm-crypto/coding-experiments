@@ -38,6 +38,8 @@ const VIEWS = {
   hiedge: [ll(37.6150, -122.4550, 450), ll(37.5600, -122.4200, 150)], // across the HI grid's south border (seam check)
   runway: [[1930 + 60, 5, 862 + 32], [1930 - 883, 4, 862 - 469]], // on SFO 28R, eye height, looking down the runway
   final: [ll(37.5793, -122.2757, 400), ll(37.6100, -122.3500, 0)], // 4 nm final 28R
+  sfotop: [ll(37.6120, -122.3640, 700), ll(37.6150, -122.3630, 0)], // SFO 28L/28R east end from above
+  sfoinfield: [ll(37.6100, -122.3600, 110), ll(37.6150, -122.3780, 0)], // SFO infield from 110 m
 };
 
 // --- lighting: env system if requested and available, else a simple late-afternoon sun ---------
@@ -81,6 +83,16 @@ const T = ctx.world.terrain;
 if (params.has('debug')) T.setDebug(Number(params.get('debug')));
 if (params.get('cast') === '0') T.mesh.castShadow = false;
 if (params.get('sunvis') === '0') T.setSunShadows(false);
+
+// optional: the airport system on top (integration check of flatten zones / pavement vs imagery)
+let airports = null;
+if (params.get('airports') === '1') {
+  try {
+    airports = await (await import('../src/world/airports/index.js')).init(ctx);
+  } catch (err) {
+    console.warn('airports system unavailable', err);
+  }
+}
 
 // wait for the imagery so captures are deterministic
 if (ctx.terrainConfig.imagery) {
@@ -139,7 +151,7 @@ cam.updateProjectionMatrix();
 cam.updateMatrixWorld();
 
 const hud = document.getElementById('hud');
-const systems = [env, terrain].filter(Boolean);
+const systems = [env, terrain, airports].filter(Boolean);
 startLoop(ctx, systems, {
   after() {
     if (!params.has('hud')) return;

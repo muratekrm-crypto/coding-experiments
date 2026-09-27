@@ -5,10 +5,9 @@
 // S.R is the row-major body→world rotation matrix; its columns are the body axes in world.
 // Forces accumulate in WORLD axes (S.Fx, S.Fy, S.Fz); moments in BODY three axes (S.Mx pitch-up,
 // S.My yaw-left, S.Mz roll-left) — aero-convention L/M/N are converted on the way in.
-import { isa, windAtPoint, casFromTas, G0 } from './atmosphere.js';
-import { aeroCoefficients, groundEffectFactor } from './aero.js';
+import { airDataInto, windAtPoint, G0 } from './atmosphere.js';
+import { aeroCoefficients } from './aero.js';
 
-const env = { T: 0, p: 0, rho: 0, a: 0 };
 const wind = { x: 0, y: 0, z: 0 };
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -59,10 +58,6 @@ export function probeGround(S) {
 export function updateAirData(S) {
   const pos = S.pos;
   const vel = S.vel;
-  isa(pos.y, env);
-  S.rho = env.rho;
-  S.pres = env.p;
-  S.sos = env.a;
   const wp = S.windProbe;
   wp.x = pos.x;
   wp.y = pos.y;
@@ -95,9 +90,9 @@ export function updateAirData(S) {
   S.pA = -S.w.z;
   S.qA = S.w.x;
   S.rA = -S.w.y;
+  airDataInto(S); // ρ, p, a and IAS for the current altitude / TAS
   S.qbar = 0.5 * S.rho * V * V;
   S.mach = V / S.sos;
-  S.ias = casFromTas(V, S.pres, S.sos);
 }
 
 /** Interpolates the per-detent flap increments for the current (animated) flap angle. */
@@ -160,7 +155,9 @@ export function computeForces(S) {
     ai.dCm = S.dCm;
     ai.gear = S.gearPos;
     ai.sb = S.sb;
-    ai.ge = groundEffectFactor(S.hAGL, cfg.wingspan);
+    // McCormick ground-effect factor on induced drag (inline: see aero.js groundEffectFactor)
+    const ger = (16 * Math.max(S.hAGL, 0.05)) / cfg.wingspan;
+    ai.ge = S.hAGL < 1.5 * cfg.wingspan ? (ger * ger) / (1 + ger * ger) : 1;
     ai.mach = S.mach;
     const co = aeroCoefficients(S.A, ai, S.co);
     const qS = qb * cfg.wingArea;

@@ -262,8 +262,8 @@ export class MeshBuilder {
     if (!skip.includes('x')) this._face4([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], z0, y0);
     if (!skip.includes('Z')) this._face4([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], x0, y0);
     if (!skip.includes('z')) this._face4([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], -x1, y0);
-    if (!skip.includes('t')) this._face4([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], x0, -z1, true);
-    if (!skip.includes('b')) this._face4([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], x0, z0, true);
+    if (!skip.includes('t')) this._face4([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], x0, -z1);
+    if (!skip.includes('b')) this._face4([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], x0, z0);
     return this;
   }
 
@@ -272,7 +272,7 @@ export class MeshBuilder {
     return this.box(cx - hx, cy - hy, cz - hz, cx + hx, cy + hy, cz + hz, skip);
   }
 
-  _face4(p0, p1, p2, p3, n, u0, v0, flat = false) {
+  _face4(p0, p1, p2, p3, n, u0, v0) {
     const lu = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
     const lv = Math.hypot(p3[0] - p0[0], p3[1] - p0[1], p3[2] - p0[2]);
     const a = this.vert(p0[0], p0[1], p0[2], n[0], n[1], n[2], u0, v0);
@@ -280,7 +280,6 @@ export class MeshBuilder {
     const c = this.vert(p2[0], p2[1], p2[2], n[0], n[1], n[2], u0 + lu, v0 + lv);
     const d = this.vert(p3[0], p3[1], p3[2], n[0], n[1], n[2], u0, v0 + lv);
     this.quadIdx(a, b, c, d);
-    void flat;
   }
 
   /**
@@ -437,7 +436,7 @@ export class MeshBuilder {
    * Tube along a polyline of local points [[x,y,z], …] (rotation-minimising frames). When the
    * builder has the `axis` attribute, each vertex stores its axis point + radius.
    */
-  tube(points, radius, segs = 8, { capStart = false, capEnd = false } = {}) {
+  tube(points, radius, segs = 8) {
     const n = points.length;
     if (n < 2) return this;
     const base = this.vcount;
@@ -482,8 +481,6 @@ export class MeshBuilder {
         this.quadIdx(base + i * segs + k, base + i * segs + k1, base + (i + 1) * segs + k1, base + (i + 1) * segs + k);
       }
     }
-    void capStart;
-    void capEnd;
     return this;
   }
 

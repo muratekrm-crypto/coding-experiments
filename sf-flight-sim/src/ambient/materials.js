@@ -117,7 +117,7 @@ export function createVehicleMaterial({ roughness = 0.5, metalness = 0.05, lambe
     ? new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })
     : new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness, side: THREE.DoubleSide, envMapIntensity });
   const uniforms = patchVehicleMaterial(material, { flapDeg, windowColor });
-  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  const depth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); // r186 shadow maps use a DepthTexture
   patchVehicleMaterial(depth, { uniforms, depthOnly: true });
   return { material, depth, uniforms };
 }

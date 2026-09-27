@@ -61,6 +61,14 @@ export async function init(ctx) {
   let current = null; // generator-based build in progress: { d, it }
   const finish = (d, res) => {
     if (!res) return;
+    if (!res.center) {
+      // defensive: derive a bounding sphere when a builder did not report one
+      const box = new THREE.Box3();
+      for (const k of ['near', 'far', 'always']) if (res[k]) box.expandByObject(res[k]);
+      const sph = box.isEmpty() ? new THREE.Sphere(new THREE.Vector3(), 1) : box.getBoundingSphere(new THREE.Sphere());
+      res.center = sph.center;
+      res.radius ??= sph.radius;
+    }
     const holder = new THREE.Group();
     holder.name = `landmark-${d.id}`;
     for (const k of ['near', 'far', 'always']) if (res[k]) holder.add(res[k]);
@@ -84,17 +92,23 @@ export async function init(ctx) {
   const stepBuild = (budgetMs) => {
     const tb = performance.now();
     while (current || queue.length) {
-      if (!current) {
-        const d = queue.shift();
-        const r = d.build(mats, lights, ctx);
-        if (r && typeof r.next === 'function') current = { d, it: r };
-        else finish(d, r);
-      } else {
-        const n = current.it.next();
-        if (n.done) {
-          finish(current.d, n.value);
-          current = null;
+      const d = current ? current.d : queue.shift();
+      try {
+        if (!current) {
+          const r = d.build(mats, lights, ctx);
+          if (r && typeof r.next === 'function') current = { d, it: r };
+          else finish(d, r);
+        } else {
+          const n = current.it.next();
+          if (n.done) {
+            current = null;
+            finish(d, n.value);
+          }
         }
+      } catch (err) {
+        // one broken landmark must never take the others (or the system update) down
+        console.error(`[landmarks] building "${d.id}" failed`, err);
+        current = null;
       }
       if (performance.now() - tb >= budgetMs) break;
     }
@@ -109,6 +123,7 @@ export async function init(ctx) {
 
   return {
     update(dt, c = ctx) {
+      if (!c?.camera) return;
       time += dt;
       updateSharedUniforms(c, dt);
       // progressive build (manual/test mode: finish everything at once for deterministic captures)
@@ -134,9 +149,16 @@ export async function init(ctx) {
           if (r.far) r.far.visible = state === 'far';
           if (r.always) r.always.visible = state !== 'hidden';
         }
-        r.update?.(c, time, dist);
+        if (r.update) {
+          try {
+            r.update(c, time, dist);
+          } catch (err) {
+            console.error(`[landmarks] update of "${b.d.id}" failed — disabling it`, err);
+            r.update = null;
+          }
+        }
       }
-      lightsObj && lights.update(c, time);
+      if (lightsObj) lights.update(c, time);
     },
     dispose() {
       for (const o of obstacles) o.remove?.();

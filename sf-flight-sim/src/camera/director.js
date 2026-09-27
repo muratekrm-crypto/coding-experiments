@@ -4,7 +4,7 @@
 // A crash gets a dedicated wide static shot that holds on the fireball; touchdowns get a low
 // runway-side camera.
 import * as THREE from 'three';
-import { ChaseMode, TowerMode } from './modes.js';
+import { ChaseMode, TowerMode, visibility, lineOfSight } from './modes.js';
 import { Spring, VecSpring, clamp } from './spring.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -42,8 +42,11 @@ export class ReplayDirector {
     if (crashT != null && !crashedAtStart) special.push({ type: 'crash', start: Math.max(t0, crashT - 4.5), end: t1 + 3, focus: crashT });
     for (const td of touchdowns) if (!crashT || td < crashT - 5) special.push({ type: 'low', start: Math.max(t0, td - 3.5), end: Math.min(end, td + 3), focus: td });
     special.sort((a, b) => a.start - b.start);
-    // fill the gaps with a rotating sequence
-    const seq = ['chase', 'flyby', 'tower', 'orbit', 'flyby', 'chase', 'low'];
+    // fill the gaps with a rotating sequence (no distant vista shots in thick fog)
+    buffer.positionAt((t0 + t1) / 2, _a);
+    const foggy = visibility(rig, _a) < 2500;
+    this.maxStatic = Math.max(40, visibility(rig, _a) * 0.35);
+    const seq = foggy ? ['chase', 'flyby', 'orbit', 'chase', 'low', 'flyby'] : ['chase', 'flyby', 'tower', 'orbit', 'flyby', 'chase', 'low'];
     let k = Math.floor(Math.random() * 3);
     let t = t0;
     const fill = (until) => {
@@ -64,8 +67,23 @@ export class ReplayDirector {
       t = s.end;
     }
     fill(Math.max(t, t1 + 3));
-    // resolve static camera positions from the recorded path
-    for (const s of shots) this._resolve(s, buffer, rig, R);
+    // resolve static camera positions from the recorded path; a camera that cannot see the
+    // aircraft (hill in between) is raised, and failing that the shot becomes a chase shot
+    for (const s of shots) {
+      this._resolve(s, buffer, rig, R);
+      if (!s.pos) continue;
+      const tf = s.focus ?? (s.start + s.end) / 2;
+      buffer.positionAt(tf, _a);
+      let ok = lineOfSight(rig, s.pos, _a);
+      for (let k = 0; k < 3 && !ok; k++) {
+        s.pos.y += R * 2 + 15;
+        ok = lineOfSight(rig, s.pos, _a);
+      }
+      if (!ok) {
+        s.type = 'chase';
+        s.pos = null;
+      }
+    }
     this.shots = shots;
     this.index = -1;
     return shots;
@@ -84,7 +102,7 @@ export class ReplayDirector {
       if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
       side.normalize();
       const sgn = Math.random() < 0.5 ? -1 : 1;
-      const lateral = s.type === 'low' ? R * 2.2 + 18 : R * 1.2 + 6 + sp * 0.05;
+      const lateral = Math.min(this.maxStatic ?? 1e9, s.type === 'low' ? R * 2.2 + 18 : R * 1.2 + 6 + sp * 0.05);
       const pos = _a.clone().addScaledVector(side, sgn * lateral).addScaledVector(fwd, s.type === 'low' ? R * 1.5 : sp * 0.35);
       const g = gh(pos.x, pos.z);
       pos.y = s.type === 'low' ? Math.max(g, 0) + 1.3 : Math.max(pos.y + (Math.random() - 0.3) * R * 0.8, g + 1.5);
@@ -96,7 +114,7 @@ export class ReplayDirector {
       const sp = _b.length();
       const fwd = sp > 1 ? _b.clone().divideScalar(sp) : new THREE.Vector3(0, 0, -1);
       const side = new THREE.Vector3().crossVectors(fwd, UP).normalize();
-      const dist = R * 7 + 40;
+      const dist = Math.min(this.maxStatic ?? 1e9, R * 7 + 40);
       const pos = _a.clone().addScaledVector(side, (Math.random() < 0.5 ? -1 : 1) * dist).addScaledVector(fwd, dist * 0.35);
       const g = gh(pos.x, pos.z);
       pos.y = Math.max(pos.y + R * 0.6, Math.max(g, 0) + 2);

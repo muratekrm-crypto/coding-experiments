@@ -4,20 +4,27 @@
 import { GeoBuilder, PART, rgb } from './geomkit.js';
 
 const GLASS = rgb(0x1b232b);
-const TYRE = rgb(0x121212);
 
-/** aParam = 0 for car-only vertices, 1 for truck-only vertices. aAccent = 1 → per-vehicle paint colour. */
+/**
+ * aParam = 0 for car-only vertices, 1 for truck-only vertices. aAccent = 1 → per-vehicle paint colour.
+ * Kept lean (~90 vertices per variant, no bottom faces): thousands are drawn every frame.
+ */
 export function buildRoadVehicles() {
   const b = new GeoBuilder();
-  // ---- car (4.5 m): body, glasshouse, roof, lamps
-  b.set({ param: 0, color: rgb(0xffffff), accent: 1 });
-  b.box(-0.9, 0.9, 0.28, 0.95, -2.25, 2.25, { top: { x0: -0.88, x1: 0.88, z0: -2.05, z1: 2.15 } });
+  const PAINT = rgb(0xffffff);
+  // ---- car (4.5 m): lower body + glasshouse whose top face is the painted roof
+  b.set({ param: 0, color: PAINT, accent: 1 });
+  b.box(-0.9, 0.9, 0.18, 0.95, -2.25, 2.25, { top: { x0: -0.88, x1: 0.88, z0: -2.05, z1: 2.15 }, skip: ['bottom'] });
   b.set({ color: GLASS, accent: 0 });
-  b.box(-0.8, 0.8, 0.95, 1.36, -0.95, 1.25, { top: { x0: -0.72, x1: 0.72, z0: -0.45, z1: 1.05 } });
-  b.set({ color: rgb(0xffffff), accent: 1 });
-  b.box(-0.72, 0.72, 1.36, 1.42, -0.45, 1.05);
-  b.set({ color: TYRE, accent: 0 });
-  b.box(-0.84, 0.84, 0.0, 0.3, -1.65, 1.65);
+  // top face painted (accent), sides glass
+  const cabinTop = b.pos.length;
+  b.box(-0.8, 0.8, 0.95, 1.4, -0.95, 1.25, { top: { x0: -0.72, x1: 0.72, z0: -0.45, z1: 1.05 }, skip: ['bottom'] });
+  for (let v = cabinTop / 3; v < cabinTop / 3 + 6; v++) {
+    b.col[v * 3] = PAINT[0];
+    b.col[v * 3 + 1] = PAINT[1];
+    b.col[v * 3 + 2] = PAINT[2];
+    b.accent[v] = 1;
+  }
   b.set({ part: PART.HEADLAMP, color: rgb(0xe8e8e0) });
   b.quad([-0.75, 0.62, -2.26], [-0.75, 0.8, -2.26], [-0.35, 0.8, -2.26], [-0.35, 0.62, -2.26]);
   b.quad([0.35, 0.62, -2.26], [0.35, 0.8, -2.26], [0.75, 0.8, -2.26], [0.75, 0.62, -2.26]);
@@ -26,14 +33,12 @@ export function buildRoadVehicles() {
   b.quad([-0.4, 0.68, 2.26], [-0.4, 0.84, 2.26], [-0.75, 0.84, 2.26], [-0.75, 0.68, 2.26]);
   b.reset();
   // ---- truck (16 m): cab + trailer
-  b.set({ param: 1, color: rgb(0xffffff), accent: 1 });
-  b.box(-1.25, 1.25, 0.45, 3.1, -8.0, -5.7, { top: { x0: -1.2, x1: 1.2, z0: -7.6, z1: -5.7 } });
+  b.set({ param: 1, color: PAINT, accent: 1 });
+  b.box(-1.25, 1.25, 0.35, 3.1, -8.0, -5.7, { top: { x0: -1.2, x1: 1.2, z0: -7.6, z1: -5.7 }, skip: ['bottom'] });
   b.set({ param: 1, color: GLASS, accent: 0 });
   b.quad([-1.1, 2.0, -8.02], [-1.1, 2.8, -7.72], [1.1, 2.8, -7.72], [1.1, 2.0, -8.02]);
   b.set({ param: 1, color: rgb(0xe9eaec), accent: 0.25 });
-  b.box(-1.28, 1.28, 1.15, 4.05, -5.5, 8.0);
-  b.set({ param: 1, color: TYRE, accent: 0 });
-  b.box(-1.18, 1.18, 0.0, 1.15, -7.6, 7.6);
+  b.box(-1.28, 1.28, 0.9, 4.05, -5.5, 8.0, { skip: ['bottom'] });
   b.set({ param: 1, part: PART.HEADLAMP, color: rgb(0xe8e8e0) });
   b.quad([-1.1, 0.75, -8.02], [-1.1, 0.95, -8.02], [-0.6, 0.95, -8.02], [-0.6, 0.75, -8.02]);
   b.quad([0.6, 0.75, -8.02], [0.6, 0.95, -8.02], [1.1, 0.95, -8.02], [1.1, 0.75, -8.02]);

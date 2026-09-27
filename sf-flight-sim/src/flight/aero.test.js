@@ -1,7 +1,7 @@
 // Unit checks of the building blocks: ISA, airspeed conversions, lift curve, ground effect, configs.
 import { describe, it, expect } from 'vitest';
 import { isa, casFromTas, tasFromCas, windAt } from './atmosphere.js';
-import { liftCurve, alphaPeak, groundEffectFactor } from './aero.js';
+import { liftCurve, alphaPeak, groundEffectFactor, aeroCoefficients } from './aero.js';
 import { AIRCRAFT } from './aircraft-configs.js';
 
 const env = { T: 0, p: 0, rho: 0, a: 0 };
@@ -61,6 +61,23 @@ describe('lift curve', () => {
       }
     });
   }
+
+  it('the hot-path coefficient build-up uses exactly the reference lift curve', () => {
+    for (const id of Object.keys(AIRCRAFT)) {
+      const A = AIRCRAFT[id].aero;
+      const s = { beta: 0, phat: 0, qhat: 0, rhat: 0, de: 0, da: 0, dr: 0, tailq: 1, dCD: 0, dCm: 0, gear: 0, sb: 0, ge: 1, mach: 0 };
+      const o = {};
+      for (let i = 0; i < A.flaps.clMax.length; i++) {
+        s.dCL0 = A.flaps.dCL0[i];
+        s.clMax = A.flaps.clMax[i];
+        for (let a = -3.1; a < 3.1; a += 0.0137) {
+          s.alpha = a;
+          aeroCoefficients(A, s, o);
+          expect(o.CL).toBeCloseTo(liftCurve(A, a, A.CL0 + s.dCL0, s.clMax), 10);
+        }
+      }
+    }
+  });
 
   it('ground effect reduces induced drag close to the ground only', () => {
     expect(groundEffectFactor(2, 35.8)).toBeLessThan(0.6); // 737 wing on the runway

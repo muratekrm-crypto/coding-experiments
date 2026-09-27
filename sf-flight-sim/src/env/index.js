@@ -39,6 +39,7 @@ const KARL_SEGMENTS = { low: 3, medium: 5, high: 6 };
 const ENV_MAP_SIZE = { low: 32, medium: 64, high: 128 };
 const NOISE_SIZE = 256;
 const BILLOW_TILE = 4800; // m per noise tile for Karl billows
+const CLOUD_LAYER_Y = 1650; // mid-cloud height used for ground shadows and water reflections
 
 export async function init(ctx) {
   const { scene, renderer, camera, settings, bus } = ctx;
@@ -147,8 +148,9 @@ export async function init(ctx) {
   let sky0 = null;
   let skyTime = NaN;
   let light = null;
-  let lightKey = '';
+  const lightKey = { t: NaN, h: NaN, fog: NaN };
   let lastEnv = null;
+  let spareEnv = { e: 0, s: 1, n: 0, m: 0, h: 0 };
   let envTimer = 0;
   let inCloud = 0;
   let time = 0;
@@ -157,9 +159,13 @@ export async function init(ctx) {
   let karlJob = null;
   let karlMap = null;
   let karlTerrain = null;
+  let karlFade = 1;
   let heightTexSeen = null;
   const center = new THREE.Vector3();
   const eqMat = new Array(9);
+  const cloudWind = { x: 0, z: 0 };
+  U('uEnvCloud').y = CLOUD_LAYER_Y;
+  water.uniforms.uCloudAlt.value = CLOUD_LAYER_Y;
 
   function applyWind() {
     const w = settings.wind ?? { speedKt: 8, fromDeg: 280 };
@@ -199,6 +205,8 @@ export async function init(ctx) {
     if (Math.abs((settings.timeOfDay ?? 0) - target) > 1e-6) settings.set('timeOfDay', target);
   }
 
+  // the terrain arrives after env init: build the Karl map while the loading screen fades out
+  const offReady = bus.on('sim:ready', () => pollKarl(Infinity));
   const offSettings = bus.on('settings:changed', ({ key, value }) => {
     if (key === 'timeOfDay') setTimeOfDay(value);
     else if (key === 'fog') fogTarget = clamp01(value);
@@ -221,9 +229,11 @@ export async function init(ctx) {
       sky0 = skyState(curTime);
       skyTime = curTime;
     }
-    const key = `${curTime.toFixed(4)}|${Math.round(camH / 100)}|${fogAmount.toFixed(3)}`;
-    if (key === lightKey && light) return false;
-    lightKey = key;
+    const hb = Math.round(camH / 100);
+    if (light && lightKey.t === curTime && lightKey.h === hb && Math.abs(lightKey.fog - fogAmount) < 5e-4) return false;
+    lightKey.t = curTime;
+    lightKey.h = hb;
+    lightKey.fog = fogAmount;
     light = computeLighting(atm, sky0, { camH, fog: fogAmount });
     const L = light;
 
@@ -297,11 +307,12 @@ export async function init(ctx) {
     return true;
   }
 
-  function updateFogUniforms(dt) {
+  function updateFogUniforms(dt, realDt) {
     // Karl amount (smoothed), level weights, max top for early outs, billow drift
-    marine.setFog(karlMap ? fogAmount : 0);
+    karlFade = Math.min(1, karlFade + realDt / 1.5);
+    marine.setFog(karlMap ? fogAmount * karlFade : 0);
     const w = marine.weights;
-    const sigma = karlMap && fogAmount > 0.002 ? marine.sigma : 0;
+    const sigma = karlMap && fogAmount * karlFade > 0.002 ? marine.sigma : 0;
     U('uEnvFog').z = sigma;
     U('uEnvKarlSel').set(w[0] * KARL_TOP_SCALE, w[1] * KARL_TOP_SCALE, w[2] * KARL_TOP_SCALE, marine.billowAmp);
     let maxTop = 0;
@@ -317,7 +328,7 @@ export async function init(ctx) {
     U('uEnvFog').y = (2 * Math.tan(((camera.fov ?? 65) * Math.PI) / 360)) / hPx;
   }
 
-  function pollKarl() {
+  function pollKarl(budgetMs = ctx.manual ? Infinity : 3) {
     const terrain = ctx.world?.terrain;
     if (!terrain?.getHeight) return;
     if (terrain !== karlTerrain) {
@@ -325,7 +336,6 @@ export async function init(ctx) {
       karlJob = buildKarlMap(terrain);
     }
     if (!karlJob) return;
-    const budgetMs = ctx.manual ? Infinity : 3;
     const t0 = performance.now();
     for (;;) {
       const r = karlJob.next();
@@ -337,6 +347,8 @@ export async function init(ctx) {
           for (let i = 0; i < t.length; i++) mx = Math.max(mx, t[i]);
           return mx;
         });
+        // fade in only if the fog appears while the player is already flying
+        karlFade = ctx.time?.frame > 2 ? 0 : 1;
         karlMap = m;
         karlData.set(m.rgba);
         karlTex.needsUpdate = true;
@@ -352,14 +364,19 @@ export async function init(ctx) {
     const tex = t?.heightTexture;
     if (tex && tex !== heightTexSeen) {
       heightTexSeen = tex;
-      water.setHeightTexture(tex, t.bounds, t.heightTextures?.hi ?? null);
+      water.setHeightTexture(tex, t.bounds, t.heightTextures?.hi ?? null, t.heightTextures?.far ?? null);
     }
   }
 
   function renderEnvIfNeeded(dt, force = false) {
     envTimer -= dt;
     const L = light;
-    const sig = { e: L.sunElevation, s: L.scale, n: L.nightFactor, m: L.moonIllumination * (L.moonElevation > 0 ? 1 : 0), h: sky.state.lutH };
+    const sig = spareEnv;
+    sig.e = L.sunElevation;
+    sig.s = L.scale;
+    sig.n = L.nightFactor;
+    sig.m = L.moonIllumination * (L.moonElevation > 0 ? 1 : 0);
+    sig.h = sky.state.lutH;
     const changed =
       !lastEnv ||
       Math.abs(sig.e - lastEnv.e) > 0.6 ||
@@ -369,6 +386,7 @@ export async function init(ctx) {
       Math.abs(sig.h - lastEnv.h) > 1500;
     if (!changed || (!force && envTimer > 0 && lastEnv)) return;
     scene.environment = sky.renderEnvironment(ENV_MAP_SIZE[quality] ?? 64);
+    spareEnv = lastEnv ?? { e: 0, s: 1, n: 0, m: 0, h: 0 };
     lastEnv = sig;
     envTimer = 0.4;
   }
@@ -389,7 +407,7 @@ export async function init(ctx) {
     cloudAmount += (cloudTarget - cloudAmount) * (Math.abs(cloudTarget - cloudAmount) < 1e-4 ? 1 : kf);
 
     const camH = Math.max(camera.position.y, 0);
-    const lit = updateLighting(camH);
+    updateLighting(camH);
     sky.updateLut(camH, env.sunDirection.y);
     renderEnvIfNeeded(dt, false);
 
@@ -408,18 +426,17 @@ export async function init(ctx) {
     water.follow(camera);
     water.update(time);
     pollHeightTexture();
-    const cw = { x: windVec.x * 1.6 + 1.5, z: windVec.z * 1.6 };
-    clouds.update(dt, camera, cloudAmount, cw);
+    // clouds drift ~1.6× faster than the surface wind (plus a little westerly steering flow)
+    cloudWind.x = windVec.x * 1.6 + 1.5;
+    cloudWind.z = windVec.z * 1.6;
+    clouds.update(dt, camera, cloudAmount, cloudWind);
     U('uEnvCloudXf').set(-clouds.drift.x + CLOUD_TILE / 2, -clouds.drift.z + CLOUD_TILE / 2, 0, 0);
     U('uEnvCloud').x = Math.min(0.45, cloudAmount * 0.7) * light.dayFactor;
-    U('uEnvCloud').y = 1650;
-    water.uniforms.uCloudAlt.value = 1650;
     const cd = clouds.densityAt(camera.position.x, camera.position.y, camera.position.z);
     inCloud += (cd - inCloud) * (1 - Math.exp(-realDt * 4));
     U('uEnvCloud').w = inCloud > 1e-5 ? inCloud : 0;
-    marine.setExtraSigma(0);
     pollKarl();
-    updateFogUniforms(dt);
+    updateFogUniforms(dt, realDt);
   }
 
   // ---- first frame: everything ready before other systems compile their materials -----------
@@ -466,6 +483,7 @@ export async function init(ctx) {
     },
     dispose() {
       offSettings();
+      offReady();
       scene.remove(sky.dome, stars.points, water.mesh, clouds.mesh, lights.sun, lights.sun.target, lights.hemi);
       sky.dispose();
       water.dispose();

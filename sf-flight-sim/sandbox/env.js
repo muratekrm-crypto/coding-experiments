@@ -72,22 +72,21 @@ async function loadRealTerrain() {
   }
   const getHeight = (x, z) => bilinearGrid(grids.base, x, z) ?? bilinearGrid(grids.far, x, z) ?? (x < 0 ? -60 : 20);
   const wb = meta.worldBounds;
-  // height texture for the water shader: the 30 m base grid as R16F
-  const b = grids.base;
-  const half = new Uint16Array(b.nx * b.nz);
-  for (let k = 0; k < half.length; k++) half[k] = THREE.DataUtils.toHalfFloat(b.h[k]);
-  const heightTexture = new THREE.DataTexture(half, b.nx, b.nz, THREE.RedFormat, THREE.HalfFloatType);
-  heightTexture.minFilter = THREE.LinearFilter;
-  heightTexture.magFilter = THREE.LinearFilter;
-  heightTexture.needsUpdate = true;
-  const bounds = { minX: b.x0, minZ: b.z0, maxX: b.x0 + (b.nx - 1) * b.dx, maxZ: b.z0 + (b.nz - 1) * b.dx };
-  // texel centres sit on the samples: stretch the uv box by half a texel on each side
-  heightTexture.userData.bounds = {
-    minX: bounds.minX - b.dx / 2,
-    minZ: bounds.minZ - b.dx / 2,
-    maxX: bounds.maxX + b.dx / 2,
-    maxZ: bounds.maxZ + b.dx / 2,
+  // height textures for the water shader (same layout as the terrain system's): R16F, texel-edge bounds
+  const gridTexture = (g) => {
+    const half = new Uint16Array(g.nx * g.nz);
+    for (let k = 0; k < half.length; k++) half[k] = THREE.DataUtils.toHalfFloat(g.h[k]);
+    const t = new THREE.DataTexture(half, g.nx, g.nz, THREE.RedFormat, THREE.HalfFloatType);
+    t.minFilter = THREE.LinearFilter;
+    t.magFilter = THREE.LinearFilter;
+    t.needsUpdate = true;
+    t.userData.bounds = { minX: g.x0 - g.dx / 2, minZ: g.z0 - g.dx / 2, maxX: g.x0 + (g.nx - 0.5) * g.dx, maxZ: g.z0 + (g.nz - 0.5) * g.dx };
+    return t;
   };
+  const b = grids.base;
+  const heightTexture = gridTexture(b);
+  const farTexture = gridTexture(grids.far);
+  const bounds = { ...heightTexture.userData.bounds };
   return {
     getHeight,
     isWater: (x, z) => getHeight(x, z) < 0.3,
@@ -103,6 +102,7 @@ async function loadRealTerrain() {
     },
     bounds,
     heightTexture,
+    heightTextures: { base: heightTexture, far: farTexture },
     worldBounds: wb,
   };
 }

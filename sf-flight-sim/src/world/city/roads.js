@@ -26,6 +26,20 @@ export const LAMP_SPACING = [48, 44, 36, 36, 38, 40, 0, 44, 0];
 const MAJOR_TILE = 8000;
 const MINOR_TILE = 2000;
 
+const PAVED = new Set(['runway', 'taxiway', 'apron']);
+/**
+ * Is (x, z) on airport pavement? (ctx.world.surfaces providers — O(1) grids from the airport
+ * system.) Roads, street lamps and trees are kept off runways, taxiways and aprons.
+ */
+export function onPavement(ctx, x, z) {
+  const list = ctx.world.surfaces;
+  for (let i = 0; i < list.length; i++) {
+    const r = list[i].sample(x, z);
+    if (r && PAVED.has(r.type)) return true;
+  }
+  return false;
+}
+
 /**
  * Maps the data's road classes onto RC codes. Accepts name tables (clsNames/classNames) or numeric
  * codes that already follow RC's order.
@@ -143,6 +157,7 @@ export function createRoads(ctx, R) {
   const heightAt = terrain ? (x, z) => terrain.getHeight(x, z) : () => 0;
   const normalAt = terrain?.getNormal ? (x, z, o) => terrain.getNormal(x, z, o) : null;
   const spacingAt = terrain?.spacingAt ? (x, z) => terrain.spacingAt(x, z) : null;
+  const skipAt = (x, z) => onPavement(ctx, x, z);
   const cls = roadClassCodes(R);
   const n = R.count;
   const waterAt = terrain?.isWater ? (x, z) => terrain.isWater(x, z) : () => false;
@@ -266,7 +281,7 @@ export function createRoads(ctx, R) {
 
   /** Continues building `tile` until `deadline`. Returns true when finished. */
   function advance(tile, deadline) {
-    if (!tile.builder) tile.builder = createRibbonBuilder({ heightAt, normalAt, spacingAt, originX: tile.cx, originZ: tile.cz });
+    if (!tile.builder) tile.builder = createRibbonBuilder({ heightAt, normalAt, spacingAt, skipAt, originX: tile.cx, originZ: tile.cz });
     const items = tile.items;
     while (tile.cursor < items.length) {
       for (let q = 0; q < 64 && tile.cursor < items.length; q++) {

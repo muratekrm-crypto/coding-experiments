@@ -139,7 +139,8 @@ export class AircraftVisual {
     const m = this.model;
     const vs = updateVisualState(this.vs, state, m, dt, !!opts.cockpitView);
     m.animate(vs);
-    m.setCharred(vs.crashed ? 1 : 0);
+    // burnt look after a crash (not after ditching in the Bay)
+    m.setCharred(vs.crashed && !/ditch|water|bay|pacific/i.test(state.crashReason ?? '') ? 1 : 0);
     // prop discs: opacity by blur, very faint from inside the cockpit
     for (const d of m.discs) {
       const u = d.mesh.material.uniforms;

@@ -53,6 +53,7 @@ function headingDiff(a, b) {
  */
 export function playerUsesRunway(r, p, horizon = 60, minAlong = -Infinity) {
   if (!p || !p.valid) return false;
+  const siblings = r.siblings ?? NONE;
   // low: on the ground or within ~330 ft of it — the only case where the player can physically block a runway
   if (p.agl < 100) {
     if (inRect(r, p.x, p.z, 250, 70)) return true;
@@ -66,9 +67,27 @@ export function playerUsesRunway(r, p, horizon = 60, minAlong = -Infinity) {
   }
   runwayFrame(r, p.x, p.z, tmp);
   const hd = headingDiff(p.heading, r.heading);
+  const cross = Math.abs(tmp.cross);
+  const along = tmp.along;
+  // lined up with a PARALLEL runway (28L vs 28R, 1L vs 1R) rather than this one? then it's not ours
+  for (let i = 0; i < siblings.length; i++) {
+    runwayFrame(siblings[i], p.x, p.z, tmp);
+    if (Math.abs(tmp.cross) < cross) return false;
+  }
   // on final: up to ~5 nm out, below ~2500 ft, roughly lined up and pointing at the runway
-  if (tmp.along < 0 && tmp.along > Math.max(-9500, minAlong) && p.agl < 760 && hd < 50 && Math.abs(tmp.cross) < 500 + 0.12 * -tmp.along) return true;
+  if (along < 0 && along > Math.max(-9500, minAlong) && p.agl < 760 && hd < 50 && cross < 500 + 0.12 * -along) return true;
   // climbing out straight ahead from it
-  if (tmp.along > r.lda * 0.5 && tmp.along < r.lda + 4000 && p.agl < 450 && hd < 45 && Math.abs(tmp.cross) < 400) return true;
+  if (along > r.lda * 0.5 && along < r.lda + 4000 && p.agl < 450 && hd < 45 && cross < 400) return true;
   return false;
+}
+
+const NONE = [];
+
+/** Links each runway end to its parallels at the same airport (heading within 5°) — see playerUsesRunway. */
+export function linkParallelRunways(runways) {
+  const list = [...runways.values()];
+  for (const r of list) {
+    r.siblings = list.filter((o) => o !== r && o.airport === r.airport && headingDiff(o.heading, r.heading) < 5);
+  }
+  return runways;
 }

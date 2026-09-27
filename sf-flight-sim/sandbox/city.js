@@ -3,6 +3,7 @@
 //
 //   /sandbox/city.html?view=downtown|downtown-night|ggpark|street|overview-night|sfo|mission
 //                     &time=<hour>&quality=low|medium|high&fog=0..1&clouds=0..1&manual=1&hud=0
+//                     &airports=0&landmarks=0 (skip those systems)
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createContext, startLoop } from '../src/core/context.js';
@@ -33,6 +34,7 @@ const VIEWS = {
   'overview-night': { eye: P(37.7250, -122.4280, 1500), target: P(37.7880, -122.4150, 0), time: 21.5 },
   overview: { eye: P(37.7250, -122.4280, 1500), target: P(37.7880, -122.4150, 0), time: 15 },
   sfo: { eye: P(37.6040, -122.3620, 650), target: P(37.6500, -122.4150, 0), time: 14 },
+  'sfo-top': { eye: P(37.6120, -122.3790, 900), target: P(37.6180, -122.3860, 0), time: 13 },
   mission: { eye: P(37.7515, -122.4130, 300), target: P(37.7640, -122.4200, 0), time: 16 },
   trees: { eye: P(37.7702, -122.4700, 28), agl: true, target: P(37.7712, -122.4745, 5), time: 13 },
   dolores: { eye: P(37.7560, -122.4262, 45), agl: true, target: P(37.7600, -122.4262, 0), time: 12 },
@@ -62,6 +64,8 @@ if (!ctx.env) setupFallbackEnv(hour);
 else ctx.env.setTimeOfDay?.(hour, { immediate: true });
 await tryInit('../src/world/terrain/index.js');
 if (!ctx.world.terrain) setupFlatTerrain();
+// same order as main.js: airports before the city (surfaces, exclusions), landmarks after it
+if (params.get('airports') !== '0') await tryInit('../src/world/airports/index.js');
 
 // camera
 const cam = ctx.camera;
@@ -77,6 +81,7 @@ const city = await import('../src/world/city/index.js');
 const citySys = await city.init(ctx, { allowMock: true });
 systems.push(citySys);
 const initMs = performance.now() - t0;
+if (params.get('landmarks') !== '0') await tryInit('../src/world/landmarks/index.js');
 
 let controls = null;
 if (!ctx.manual) {

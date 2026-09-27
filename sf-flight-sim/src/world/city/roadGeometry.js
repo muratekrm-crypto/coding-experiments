@@ -90,6 +90,8 @@ let DZ = new Float64Array(4096);
 let DV = new Float64Array(4096);
 let DH = new Float64Array(4096 * 3);
 let DK = new Uint8Array(4096);
+let DP = new Uint8Array(4096); // dense sample lies on skip ground (airport pavement)
+let PK = new Uint8Array(1024); // kept point lies on skip ground
 let STACK = new Int32Array(8192);
 
 function ensureKept(n) {
@@ -98,6 +100,7 @@ function ensureKept(n) {
   PX = new Float64Array(c);
   PZ = new Float64Array(c);
   PV = new Float64Array(c);
+  PK = new Uint8Array(c);
 }
 function ensureDense(n) {
   if (DX.length >= n) return;
@@ -107,6 +110,7 @@ function ensureDense(n) {
   DV = new Float64Array(c);
   DH = new Float64Array(c * 3);
   DK = new Uint8Array(c);
+  DP = new Uint8Array(c);
   STACK = new Int32Array(c * 2);
 }
 
@@ -116,9 +120,11 @@ function ensureDense(n) {
  * @param {(x:number, z:number)=>number} o.heightAt terrain height
  * @param {(x:number, z:number, out:object)=>object} [o.normalAt] terrain normal (unit)
  * @param {(x:number, z:number)=>number} [o.spacingAt] terrain data spacing (m) — dense sampling step
+ * @param {(x:number, z:number)=>boolean} [o.skipAt] true where no road may be drawn (airport
+ *   pavement: runways, taxiways, aprons) — the ribbon breaks there
  * @param {number} [o.originX=0] @param {number} [o.originZ=0] positions are relative to this
  */
-export function createRibbonBuilder({ heightAt, normalAt = null, spacingAt = null, originX = 0, originZ = 0 }) {
+export function createRibbonBuilder({ heightAt, normalAt = null, spacingAt = null, skipAt = null, originX = 0, originZ = 0 }) {
   const G = new Growable();
   let minX = Infinity;
   let maxX = -Infinity;
@@ -196,6 +202,9 @@ export function createRibbonBuilder({ heightAt, normalAt = null, spacingAt = nul
           DH[3 * n + 1] = heightAt(px, pz);
           DH[3 * n + 2] = heightAt(px - nx * hw, pz - nz * hw);
           DK[n] = q === m ? 1 : 0;
+          DP[n] = skipAt && skipAt(px, pz) ? 1 : 0;
+          // pavement boundaries must survive the simplification
+          if (DP[n] !== DP[n - 1]) DK[n] = DK[n - 1] = 1;
           n++;
         }
         v += L;
@@ -206,6 +215,7 @@ export function createRibbonBuilder({ heightAt, normalAt = null, spacingAt = nul
         DH[1] = heightAt(x, z);
         DH[0] = DH[2] = DH[1];
         DK[0] = 1;
+        DP[0] = skipAt && skipAt(x, z) ? 1 : 0;
         n = 1;
       }
     }
@@ -253,6 +263,7 @@ export function createRibbonBuilder({ heightAt, normalAt = null, spacingAt = nul
       PX[k] = DX[j];
       PZ[k] = DZ[j];
       PV[k] = DV[j];
+      PK[k] = DP[j];
       k++;
     }
     return k;
@@ -315,7 +326,7 @@ export function createRibbonBuilder({ heightAt, normalAt = null, spacingAt = nul
       const rxp = PX[i] - ox;
       const rzp = PZ[i] - oz;
       const hc = heightAt(PX[i], PZ[i]);
-      const ok = hc > skipBelow;
+      const ok = hc > skipBelow && !PK[i];
       const hl = Math.max(heightAt(lxp, lzp), hc - 1.5) + lift;
       const hr = Math.max(heightAt(rxp, rzp), hc - 1.5) + lift;
       vertex(lxp, hl, lzp, 1, PV[i], width, packed);

@@ -267,9 +267,11 @@ vec3 lmEmissive = vec3( 0.0 );
   diffuseColor.rgb = mix( glassCol, diffuseColor.rgb, frame );
   lmRoughDelta = mix( -0.5, 0.0, frame );
   lmMetalDelta = mix( 0.7, 0.0, frame );
-  // night: lit office windows
-  float lit = step( h, 0.42 ) * ( 0.6 + 0.8 * fract( h * 13.7 ) );
-  lmEmissive += vec3( 1.0, 0.83, 0.62 ) * lit * ( 1.0 - frame ) * uLmNight * 1.6;
+  // night: lit office windows; sub-pixel windows fade to their average (no sparkle/aliasing)
+  float lit = step( h, 0.3 ) * ( 0.55 + 0.9 * fract( h * 13.7 ) );
+  lit = mix( lit, 0.3, smoothstep( 0.3, 0.85, max( fw.x, fw.y ) ) );
+  vec3 warm = mix( vec3( 1.0, 0.8, 0.58 ), vec3( 0.85, 0.9, 1.0 ), step( 0.82, fract( h * 7.3 ) ) );
+  lmEmissive += warm * lit * ( 1.0 - frame ) * uLmNight * 1.25;
 }
 #endif
 #ifdef LM_LED

@@ -79,8 +79,18 @@ export function createContacts(cfg) {
 
   const gnd = { height: 0.5, type: 'ground', friction: 0.8 };
 
-  /** Adds a world force (fx,fy,fz) acting at world offset (ox,oy,oz) from the CG. */
-  function addForce(S, ox, oy, oz, fx, fy, fz) {
+  // scratch for addForce: the force/offset go through a struct, not 6 double arguments (which
+  // V8 would box on every non-inlined call)
+  const F = { ox: 0.5, oy: 0.5, oz: 0.5, fx: 0.5, fy: 0.5, fz: 0.5 };
+
+  /** Adds the world force (F.fx, F.fy, F.fz) acting at world offset (F.ox, F.oy, F.oz) from the CG. */
+  function addForce(S) {
+    const ox = F.ox;
+    const oy = F.oy;
+    const oz = F.oz;
+    const fx = F.fx;
+    const fy = F.fy;
+    const fz = F.fz;
     S.Fx += fx;
     S.Fy += fy;
     S.Fz += fz;
@@ -238,7 +248,13 @@ export function createContacts(cfg) {
           Ft *= f;
           dLat[i] = -Ft / kL;
         }
-        addForce(S, ox, oy, oz, Fl * ex + Ft * lx, N, Fl * ez + Ft * lz);
+        F.ox = ox;
+        F.oy = oy;
+        F.oz = oz;
+        F.fx = Fl * ex + Ft * lx;
+        F.fy = N;
+        F.fz = Fl * ez + Ft * lz;
+        addForce(S);
         S.wowAny = true;
         if (steer[i]) S.wowNose = true;
         else S.wowMain = true;
@@ -280,7 +296,13 @@ export function createContacts(cfg) {
         let N = hpScrapeK * d + hpScrapeC * vn;
         if (N < 0) N = 0;
         const fr = (0.4 * N) / (vh + 0.3);
-        addForce(S, ox, oy, oz, -fr * vcx, N, -fr * vcz);
+        F.ox = ox;
+        F.oy = oy;
+        F.oz = oz;
+        F.fx = -fr * vcx;
+        F.fy = N;
+        F.fz = -fr * vcz;
+        addForce(S);
         S.scraping = true;
         if (!S.contactType) S.contactType = type;
       }

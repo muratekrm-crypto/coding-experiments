@@ -244,6 +244,13 @@ export async function init(ctx) {
   };
 
   const minmax = createMinMaxQuery(built.minmax);
+  const zm = built.zoneMasks;
+  const zonesTex = new THREE.DataTexture(zm.data, zm.width, zm.height, THREE.RedFormat, THREE.UnsignedByteType);
+  zonesTex.minFilter = zonesTex.magFilter = THREE.LinearFilter;
+  zonesTex.generateMipmaps = false;
+  zonesTex.unpackAlignment = 1;
+  zonesTex.name = 'terrain-zone-mask';
+  zonesTex.needsUpdate = true;
   const extent = {
     minX: far.x0,
     minZ: far.z0,
@@ -257,6 +264,12 @@ export async function init(ctx) {
   if (problems.length) console.warn('[terrain] LOD ranges violate the CDLOD morph condition', problems);
 
   const { material, uniforms } = createTerrainMaterial({ grids: { hi, base, far }, textures, ranges: selector.ranges, quality: quality() });
+  uniforms.tZones.value = zonesTex;
+  zm.tiles.forEach((t, i) => {
+    uniforms.uZoneR.value[i].set(t.minX, t.minZ, t.maxX, t.maxZ);
+    uniforms.uZoneV.value[i].set(t.v0, t.v1, t.uMax);
+  });
+  uniforms.uZoneN.value = zm.tiles.length;
   const geometry = createQuadrantGeometry();
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'terrain';

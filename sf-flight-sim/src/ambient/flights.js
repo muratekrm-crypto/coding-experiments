@@ -9,7 +9,7 @@ import { latLonToLocal, NM, KT, FT } from '../core/geo.js';
 import { Track, filletPath, filletLoop } from './track.js';
 import { hash01, hash32, strHash } from './rng.js';
 import { runwayFrame } from './airfields.js';
-import { playerUsesRunway } from './conflict.js';
+import { playerUsesRunway, linkParallelRunways } from './conflict.js';
 
 const DEG = Math.PI / 180;
 
@@ -375,7 +375,11 @@ function makeFlight() {
   return {
     id: 0, type: 'airliner', model: 'airliner', scale: 1, livery: 0, callsign: '', airline: '',
     x: 0, y: 0, z: 0, heading: 0, pitch: 0, roll: 0, speed: 0, vs: 0,
-    gear: 1, flaps: 0, land: 1, thrust: 0.3, fade: 1, onGround: false, phase: 'approach', runway: '', seed: 0,
+    gear: 1, flaps: 0, land: 1, thrust: 0.3, fade: 1, onGround: false, phase: 'approach',
+    runway: '', // 'SFO 28L' (airport + runway id), '' for GA / helicopter
+    runwayId: '', // '28L'
+    airport: '', // 'SFO'
+    seed: 0,
   };
 }
 
@@ -404,6 +408,7 @@ function fillFromSample(f, s) {
  * @param {{runways: Map<string, import('./airfields.js').AmbientRunway>, seed?: number, capacity?: number}} opts
  */
 export function createFlightTraffic({ runways, seed = 1, capacity = 48 } = {}) {
+  linkParallelRunways(runways);
   const trackCache = new Map();
   const getTrack = (kind, runway, type, variant) => {
     const key = `${kind}|${runway}|${type}|${variant}`;
@@ -515,7 +520,9 @@ export function createFlightTraffic({ runways, seed = 1, capacity = 48 } = {}) {
     f.livery = slot.livery;
     f.callsign = CALLSIGNS[slot.cs].callsign;
     f.airline = AIRLINES[slot.livery].name;
-    f.runway = rwy.id;
+    f.runway = slot.runway;
+    f.runwayId = rwy.id;
+    f.airport = rwy.airport;
     f.seed = hash32(st.sid, slot.k) & 0xffff;
 
     if (slot.mode === MODE_NORMAL) {
@@ -704,6 +711,8 @@ export function createFlightTraffic({ runways, seed = 1, capacity = 48 } = {}) {
         f.callsign = lp.def.callsign;
         f.airline = '';
         f.runway = '';
+        f.runwayId = '';
+        f.airport = '';
         f.seed = lp.index;
         f.phase = 'cruise';
         f.onGround = false;

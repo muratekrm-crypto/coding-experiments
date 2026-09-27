@@ -11,14 +11,13 @@ import * as THREE from 'three';
 import { GOLDEN_GATE as G } from './refData.js';
 import { Frame, Polyline, pchip, toXZ, groundAt } from './lib/frame.js';
 import { MeshBuilder } from './lib/builder.js';
-import { ShapeSet, obb, capsule, aabb } from './lib/collide.js';
+import { ShapeSet, obb, capsule } from './lib/collide.js';
 
 // International Orange is officially sRGB (192, 54, 44); the albedo is nudged warmer so that,
 // after ACES tone mapping and sky light, it matches how the paint photographs.
 export const GG_ORANGE = 0xc4412b;
 const ORANGE_DARK = 0x9c3122;
 const ORANGE_SHADE = 0x6e2419; // undersides: fake ambient occlusion baked into the albedo
-const CONCRETE = 0xb4afa4;
 const CONCRETE_DARK = 0x8f8a80;
 const ASPHALT = 0x3a3b3e;
 const SIDEWALK = 0xa19d95;
@@ -372,8 +371,6 @@ export function goldenGateShapes(geo) {
   });
 
   // Fort Point arch ribs + pylons + anchorage housings + approach bents (coarse boxes)
-  const gAt = (s) => 0; // bases extend below ground; the terrain collides first anyway
-  void gAt;
   for (const [s0, hs, ht] of [
     [G.pylonS1, 6.5, 17.5],
     [G.pylonS2, 6.5, 17.5],
@@ -397,7 +394,6 @@ export function goldenGateShapes(geo) {
       set.add(capsule(a.x, a.y, a.z, b.x, b.y, b.z, 1.6));
     }
   }
-  void aabb;
   return set;
 }
 
@@ -458,12 +454,12 @@ export function* buildGoldenGate(geo, mats, lights, ctx = null) {
   yield;
 
   // ---------------------------------------------------------------- deck
-  yield* buildDeck(geo, paint, masonry, road, lat, lights, ctx);
+  yield* buildDeck(geo, paint, masonry, road, lat, ctx);
   yield;
 
   // ---------------------------------------------------------------- cables
   for (const side of [-1, 1]) {
-    cable.color(GG_ORANGE).glow(0.12);
+    cable.color(GG_ORANGE).glow(0.05);
     cable.tube(cablePoints(geo, side, 4), G.cableDiameter / 2, 12);
   }
 
@@ -493,7 +489,7 @@ export function* buildGoldenGate(geo, mats, lights, ctx = null) {
   for (const sgn of [-1, 1]) buildTower(geo, sgn, fp, fm, fl, null, true);
   buildDeckFar(geo, fp, fm, fl);
   for (const side of [-1, 1]) {
-    fc.color(GG_ORANGE).glow(0.12);
+    fc.color(GG_ORANGE).glow(0.05);
     fc.tube(cablePoints(geo, side, 16), G.cableDiameter / 2, 6);
   }
   addMesh(far, fp, mats.paint, 'gg-far-paint');
@@ -668,7 +664,7 @@ function rectRingST(sc, tc, hs, ht) {
 }
 
 /** Deck cross-section along the path. */
-function* buildDeck(geo, paint, masonry, road, lat, lights, ctx) {
+function* buildDeck(geo, paint, masonry, road, lat, ctx) {
   const f = geo.frame;
   const d = geo.deck;
   const path = geo.path;
@@ -804,14 +800,14 @@ function* buildDeck(geo, paint, masonry, road, lat, lights, ctx) {
     const top = d.topChord;
     const bot = d.bottomChord;
     const hh = d.chordH / 2;
-    boxStrip(paint, suspended, tc - hw, tc + hw, top - hh, top + hh, GG_ORANGE, 0.3);
-    boxStrip(paint, suspended, tc - hw, tc + hw, bot - hh, bot + hh, GG_ORANGE, 0.3);
+    boxStrip(paint, suspended, tc - hw, tc + hw, top - hh, top + hh, GG_ORANGE, 0.14);
+    boxStrip(paint, suspended, tc - hw, tc + hw, bot - hh, bot + hh, GG_ORANGE, 0.1);
     for (const face of [-1, 1]) {
       strip(lat, suspended, tc + face * 0.42, 0, bot, top, GG_ORANGE, {
         vertical: true,
         normalSign: face,
         lattice: [7.62, top - bot, 0.62, 0],
-        glow: 0.3,
+        glow: 0.12,
         v0: 0,
         uFromS: true,
       });
@@ -895,7 +891,7 @@ function* buildDeck(geo, paint, masonry, road, lat, lights, ctx) {
     const g0 = Math.min(groundAt(ctx, q.x, q.z, name === 'N1' ? 20 : 8), ry - 20) - 6;
     const tcen = f.toLocal(q.x, q.z).t;
     masonry.setMatrix(f.matrix(s0, 0, tcen));
-    masonry.color(0xa39e93).glow(0.45);
+    masonry.color(0xa39e93).glow(0.18);
     masonry.box(-6.5, g0, -17.5, 6.5, ry - 0.5, 17.5);
     for (const side of [-1, 1]) {
       const tA = side * 14.8;
@@ -922,7 +918,7 @@ function* buildDeck(geo, paint, masonry, road, lat, lights, ctx) {
     const g0 = Math.min(groundAt(ctx, q.x, q.z, 25), ry - 12) - 6;
     const tcen = f.toLocal(q.x, q.z).t;
     masonry.setMatrix(f.matrix(a.s, 0, tcen));
-    masonry.color(0xa29d92).glow(0.35);
+    masonry.color(0xa29d92).glow(0.12);
     masonry.box(-32, g0, -22, 32, ry - 0.6, 22);
     // vertical Art Deco pilasters and a weathered base course
     masonry.color(0x938d82);
@@ -985,14 +981,12 @@ function* buildDeck(geo, paint, masonry, road, lat, lights, ctx) {
     if (s < G.pylonS1 - 30 || s > geo.anch.north.s + 55) bentStations.push({ S, s, q });
   }
   for (const { s, q } of bentStations) {
-    const loc = f.toLocal(q.x, q.z);
     const ry = geo.roadY(s);
     const hw = halfAt(s) - 3.0;
     const g0 = groundAt(ctx, q.x, q.z, 30);
     const base = Math.min(g0, ry - 6) - 3;
     // bent frame in its own local frame (along the path tangent, t across) at the path point
     const fr = new Frame(q.x, q.z, q.tx, q.tz).matrix();
-    void loc;
     paint.setMatrix(fr);
     lat.setMatrix(fr);
     paint.color(GG_ORANGE).glow(0.4);
@@ -1013,7 +1007,6 @@ function* buildDeck(geo, paint, masonry, road, lat, lights, ctx) {
     paint.setMatrix(null);
     lat.setMatrix(null);
   }
-  void lights;
 }
 
 /** Simplified deck for the far LOD. */

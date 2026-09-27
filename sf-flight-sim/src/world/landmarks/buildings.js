@@ -543,7 +543,7 @@ export function palaceOfFineArts(ctx) {
     const r = a * DEG;
     shapes.add(cylinder(arcC.x + arcR * Math.cos(r), arcC.z - arcR * Math.sin(r), b.y - 2, b.y + 16, 7));
   }
-  const build = (mats, lights) => {
+  const build = (mats) => {
     const near = new THREE.Group();
     const m = new MeshBuilder();
     const dome = new MeshBuilder();
@@ -601,7 +601,6 @@ export function palaceOfFineArts(ctx) {
     }
     add(near, m, mats.masonry, 'pfa');
     add(near, dome, mats.masonry, 'pfa-dome');
-    void lights;
     return { near, center: new THREE.Vector3(b.x + 40, b.y + 20, b.z), radius: 140, nearDist: 1e9, hideDist: 22000 };
   };
   return { info: { x: b.x, y: b.y, z: b.z, height: d.domeTop }, shapes, build };
@@ -794,15 +793,14 @@ export function fortPoint(ctx) {
       }
     }
     // Fort Point Light (small iron tower on the parapet)
+    // (OSM: 17 m west-south-west of the fort's centre)
     const [lx, lz] = [cx - 17, cz + 6];
     m.color(0xeeeeea).glow(0.8);
-    m.prism(regularRing(1.6, 6), g0 + d.height, g0 + d.height + 7, { top: true });
+    m.prism(regularRing(1.6, 6, 0, lx, lz), g0 + d.height, g0 + d.height + 7, { top: true });
     m.color(0x2c2c2c);
-    m.prism(regularRing(1.2, 8), g0 + d.height + 7, g0 + d.height + 9, { top: true });
-    void lx;
-    void lz;
+    m.prism(regularRing(1.2, 8, 0, lx, lz), g0 + d.height + 7, g0 + d.height + 9, { top: true });
     add(near, m, mats.masonry, 'fortpoint');
-    if (lights) lights.add({ x: cx, y: g0 + d.height + 8, z: cz, color: LIGHT.warm, size: 2, day: 0, minPx: 1.3 });
+    if (lights) lights.add({ x: lx, y: g0 + d.height + 8, z: lz, color: LIGHT.warm, size: 2, day: 0, minPx: 1.3 });
     return { near, center: new THREE.Vector3(cx, g0 + 8, cz), radius: 60, nearDist: 1e9, hideDist: 15000 };
   };
   return { info: { x: cx, y: g0, z: cz, height: d.height }, shapes, build };

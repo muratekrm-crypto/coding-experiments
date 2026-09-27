@@ -46,6 +46,38 @@ export function liftCurve(A, al, cl0, clMax) {
 }
 
 /**
+ * liftCurve for the hot path: reads s.alpha, s.cl0, s.clMaxEff and writes s.CLw (struct in and out:
+ * the function is too big to be inlined, and boxed double arguments / returns would be garbage).
+ */
+function liftInto(A, s) {
+  const al = s.alpha;
+  const cl0 = s.cl0;
+  const clMax = s.clMaxEff;
+  const cla = A.CLa;
+  const d = A.stallRound;
+  const aPk = (clMax - cl0) / cla + d;
+  const aNk = (A.CLmin - cl0) / cla - d;
+  if (al >= aPk || al <= aNk) {
+    // post-stall: break by stallDrop over stallW1, then blend into flat-plate lift over stallW2
+    const pos = al >= aPk;
+    const t = pos ? al - aPk : aNk - al;
+    const peak = pos ? clMax : A.CLmin;
+    const u = Math.min(1, t / A.stallW1);
+    const c1 = peak * (1 - A.stallDrop * u * u * (3 - 2 * u));
+    const v = Math.max(0, Math.min(1, (t - A.stallW1) / A.stallW2));
+    s.CLw = c1 + (A.kfp * Math.sin(2 * al) - c1) * v * v * (3 - 2 * v);
+  } else if (al > aPk - 2 * d) {
+    const e = aPk - al;
+    s.CLw = clMax - (cla / (4 * d)) * e * e;
+  } else if (al < aNk + 2 * d) {
+    const e = al - aNk;
+    s.CLw = A.CLmin + (cla / (4 * d)) * e * e;
+  } else {
+    s.CLw = cl0 + cla * al;
+  }
+}
+
+/**
  * Full coefficient set.
  * @param {object} A aero config
  * @param {object} s inputs: alpha, beta (rad), phat, qhat, rhat (non-dimensional rates),
@@ -67,7 +99,10 @@ export function aeroCoefficients(A, s, o) {
   const sn = smooth((aNk + d - al) / w);
   const stall = sp > sn ? sp : sn;
 
-  let CL = liftCurve(A, al, cl0, clMax) * (1 + A.geLift * (1 - s.ge));
+  s.cl0 = cl0;
+  s.clMaxEff = clMax;
+  liftInto(A, s);
+  let CL = s.CLw * (1 + A.geLift * (1 - s.ge));
   CL += A.CLq * s.qhat + A.CLde * s.de * s.tailq;
 
   const sa = Math.sin(al);

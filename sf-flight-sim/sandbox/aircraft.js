@@ -375,6 +375,7 @@ function scenario(name, f, st, dt) {
       if (!f.init) {
         f.init = true;
         f.speed = vApp;
+        st.onGround = false;
         st.position.set(0, gh + 8 * vApp * Math.tan(0.052), 8 * vApp);
       }
       if (!st.onGround) {

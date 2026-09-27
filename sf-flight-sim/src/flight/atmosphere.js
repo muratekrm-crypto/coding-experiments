@@ -30,6 +30,25 @@ export function isa(h, out) {
   return out;
 }
 
+/**
+ * Hot-path ISA + CAS for the simulator core: reads S.pos.y and S.V, writes S.rho, S.pres, S.sos and
+ * S.ias (struct in/out: no boxed double arguments or return values per substep).
+ */
+export function airDataInto(S) {
+  const h = S.pos.y;
+  const hc = h < -500 ? -500 : h > 20000 ? 20000 : h;
+  const T = hc <= 11000 ? T0 - LAPSE * hc : 216.65;
+  const p = hc <= 11000 ? P0 * Math.pow(T / T0, 5.25588) : 22632.1 * Math.exp((-G0 / (R_AIR * T)) * (hc - 11000));
+  const a = Math.sqrt(GAMMA * R_AIR * T);
+  S.rho = p / (R_AIR * T);
+  S.pres = p;
+  S.sos = a;
+  const M = S.V / a;
+  const qc =
+    M <= 1 ? p * (Math.pow(1 + 0.2 * M * M, 3.5) - 1) : p * ((166.9216 * Math.pow(M, 7)) / Math.pow(7 * M * M - 1, 2.5) - 1);
+  S.ias = A0 * Math.sqrt(5 * (Math.pow(qc / P0 + 1, 2 / 7) - 1));
+}
+
 /** Calibrated airspeed (m/s) for true airspeed `tas` at static pressure p and speed of sound a. */
 export function casFromTas(tas, p, a) {
   const M = Math.abs(tas) / a;

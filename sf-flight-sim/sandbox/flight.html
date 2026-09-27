@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flight model sandbox</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1016; font: 12px ui-monospace, Menlo, Consolas, monospace; color: #e6edf5; }
+      #hud { z-index: 10; position: fixed; left: 8px; top: 8px; background: #000a; padding: 8px 10px; border-radius: 6px; pointer-events: none; white-space: pre; line-height: 1.35; }
+      #help { z-index: 10; position: fixed; left: 8px; bottom: 8px; background: #0008; padding: 6px 8px; border-radius: 6px; pointer-events: none; white-space: pre; opacity: 0.85; }
+      #banner { z-index: 10; position: fixed; top: 38%; width: 100%; text-align: center; font: 700 28px system-ui, sans-serif; color: #ff6b5b; text-shadow: 0 2px 8px #000; pointer-events: none; }
+      .warn { color: #ffcf4a; }
+      .bad { color: #ff6b5b; }
+    </style>
+  </head>
+  <body>
+    <div id="hud"></div>
+    <div id="help"></div>
+    <div id="banner"></div>
+    <script type="module" src="./flight.js"></script>
+  </body>
+</html>

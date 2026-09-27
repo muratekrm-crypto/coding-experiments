@@ -7,10 +7,17 @@
 // rendered, empty ctx.ambient lists, obstacle provider inert).
 //
 // ctx.ambient = {
-//   aircraft: [{ id, x, y, z, heading, type, callsign, airline, speed, vs, altitude, onGround, phase, runway, thrust }],
-//   boats:    [{ id, x, y, z, heading, type, name, speed, length }],
-//   enabled, time, stats(), debug: { setTime(T), flights, boats },
+//   aircraft: [{ id, x, y, z (m), heading/pitch/roll (deg), type 'airliner'|'heavy'|'regional'|'ga'|'heli',
+//                callsign 'BAY452', airline, speed (m/s), vs (m/s), altitude (m MSL), onGround, gear 0..1,
+//                phase 'approach'|'final'|'landing'|'rollout'|'taxi'|'lineup'|'takeoff'|'climb'|'cruise'|
+//                'go-around'|'rejected', runway 'SFO 28L' (airport + id; '' for GA), runwayId '28L',
+//                airport 'SFO', thrust 0..1 }],
+//   boats:    [{ id, x, y, z, heading, type 'ferry'|'smallferry'|'sailboat'|'container'|'tug', name, speed (m/s),
+//                length (m) }],
+//   enabled, time (ambient clock, s), root (THREE.Group), runways, stats(),
+//   debug: { setTime(T), flights, boats, birds, rebuildTraffic(), vehiclesNear(x, z, r) },
 // }
+// The lists are pooled objects mutated in place every frame (copy what you keep).
 import * as THREE from 'three';
 import { resolveRunways } from './airfields.js';
 import { createFlightTraffic, FLIGHT_TYPES } from './flights.js';
@@ -145,11 +152,23 @@ export function createAmbient(ctx, opts = {}) {
     trafficStats = { paths: pack.entries.length, vehicles: alloc.count, texels: pack.width * pack.height, buildMs: Math.round(performance.now() - t0) };
     return true;
   }
+  let disposed = false;
   buildTraffic();
+  // No city system (failed / sandbox)? Load the roads data ourselves, without blocking init.
+  if (!opts.roads && !ctx.city?.roads && ctx.data?.binary && !opts.fallbackBridges) {
+    loadRoadsFallback(ctx)
+      .then((R) => {
+        if (R && !disposed) {
+          opts.roads = R;
+          buildTraffic();
+        }
+      })
+      .catch((err) => console.warn('[ambient] roads data unavailable', err?.message ?? err));
+  }
 
   // --- ctx.ambient (read by the map and audio) -----------------------------------------------------------
   const acPool = [];
-  for (let i = 0; i < 64; i++) acPool.push({ id: 0, x: 0, y: 0, z: 0, heading: 0, type: 'airliner', callsign: '', airline: '', speed: 0, vs: 0, altitude: 0, onGround: false, phase: '', runway: '', thrust: 0 });
+  for (let i = 0; i < 64; i++) acPool.push({ id: 0, x: 0, y: 0, z: 0, heading: 0, pitch: 0, roll: 0, type: 'airliner', callsign: '', airline: '', speed: 0, vs: 0, altitude: 0, onGround: false, phase: '', runway: '', runwayId: '', airport: '', thrust: 0, gear: 1 });
   const boatPool = boats.boats.map(() => ({ id: 0, x: 0, y: 0, z: 0, heading: 0, type: 'ferry', name: '', speed: 0, length: 0 }));
   const api = {
     aircraft: [],
@@ -430,7 +449,12 @@ export function createAmbient(ctx, opts = {}) {
       o.onGround = f.onGround;
       o.phase = f.phase;
       o.runway = f.runway;
+      o.runwayId = f.runwayId;
+      o.airport = f.airport;
       o.thrust = f.thrust;
+      o.pitch = f.pitch;
+      o.roll = f.roll;
+      o.gear = f.gear;
       A.push(o);
     }
     const BB = api.boats;
@@ -456,12 +480,24 @@ export function createAmbient(ctx, opts = {}) {
     root,
     update,
     dispose() {
+      disposed = true;
       offSettings?.();
       removeObstacle?.();
       traffic?.dispose();
       ctx.scene?.remove(root);
     },
   };
+}
+
+// The data agent's roads loader, if present (import.meta.glob keeps this module loadable without it).
+const ROAD_LOADERS = import.meta.glob('../data/roads.js');
+async function loadRoadsFallback(ctx) {
+  const load = ROAD_LOADERS['../data/roads.js'];
+  if (!load) return null;
+  const mod = await load();
+  const fn = mod.loadRoads ?? mod.default;
+  if (typeof fn !== 'function') return null;
+  return fn(await ctx.data.binary('roads.bin'));
 }
 
 /** System entry (CONTRACTS.md): inits after landmarks, before the player's aircraft visuals. */

@@ -1,9 +1,11 @@
 // Landmarks sandbox: flat water + a few stand-in hills, simple sky/sun lighting, camera presets.
-//   ?view=gg | gg-under | gg-tower | gg-deck | gg-night | gg-far | baybridge | baylights | sas |
-//         downtown | alcatraz | sutro | cranes | cityhall | coit | ferry | pfa | oracle |
-//         richmond | sanmateo | dumbarton | overview
+//   ?view=gg | gg-under | gg-tower | gg-deck | gg-side | gg-far | gg-fort | gg-night | gg-dusk |
+//         baybridge | baylights | sas | sas-night | downtown | downtown-night | alcatraz | sutro |
+//         sutro-close | cranes | cranes-close | cityhall | coit | ferry | pfa | oracle | richmond |
+//         sanmateo | dumbarton | overview
 //   ?time=day|dusk|night  ?manual=1 (tests drive frames: await __frame(n))
 //   ?pos=x,y,z&look=x,y,z (local metres) overrides the preset; ?fov=deg
+// The HUD shows renderer calls/triangles and the landmarks' own frustum-culled stats.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createContext, startLoop } from '../src/core/context.js';
@@ -52,6 +54,7 @@ const VIEWS = {
   'cranes-close': { pos: ll(37.7955, -122.3170, 90), look: ll(37.7978, -122.3100, 45) },
   sas: { pos: ll(37.8255, -122.3470, 140), look: ll(37.8150, -122.3590, 80) },
   downtown: { pos: ll(37.8020, -122.3870, 380), look: ll(37.7925, -122.4000, 140) },
+  'downtown-night': { pos: ll(37.7930, -122.3895, 330), look: ll(37.7898, -122.3968, 290), time: 'night' },
   alcatraz: { pos: ll(37.8315, -122.4160, 130), look: ll(37.8267, -122.4230, 25) },
   sutro: { pos: ll(37.7630, -122.4420, 420), look: ll(37.7552, -122.4528, 380) },
   cranes: { pos: ll(37.8080, -122.3320, 180), look: ll(37.8000, -122.3150, 40) },

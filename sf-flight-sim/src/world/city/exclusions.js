@@ -28,6 +28,14 @@ export async function loadStaticExclusions() {
   return normalizeExclusions(out);
 }
 
+/** FNV-1a 32-bit over the UTF-8 bytes — matches buildings.bin ids (tools/data/buildings.py fnv1a32). */
+export function fnv1a32(str) {
+  const bytes = new TextEncoder().encode(String(str));
+  let h = 0x811c9dc5;
+  for (let i = 0; i < bytes.length; i++) h = Math.imul(h ^ bytes[i], 0x01000193) >>> 0;
+  return h >>> 0;
+}
+
 const toXZ = (p) => {
   if (Array.isArray(p)) return [Number(p[0]), Number(p[1])];
   if (p && Number.isFinite(p.x) && Number.isFinite(p.z)) return [p.x, p.z];
@@ -47,6 +55,7 @@ export function normalizeExclusions(list) {
   for (const e of list ?? []) {
     if (!e) continue;
     const id = e.id ?? e.name ?? 'landmark';
+    const ids = Array.isArray(e.overtureIds) && e.overtureIds.length ? e.overtureIds.map(fnv1a32) : null;
     const poly = e.polygon ?? e.poly;
     if (Array.isArray(poly) && poly.length >= 3) {
       const pts = poly.map(toXZ).filter((p) => p && Number.isFinite(p[0]) && Number.isFinite(p[1]));
@@ -61,7 +70,7 @@ export function normalizeExclusions(list) {
         minZ = Math.min(minZ, z);
         maxZ = Math.max(maxZ, z);
       }
-      out.push({ id, type: 'poly', poly: pts, minX, maxX, minZ, maxZ });
+      out.push({ id, type: 'poly', poly: pts, minX, maxX, minZ, maxZ, ids });
       continue;
     }
     let c = null;
@@ -69,7 +78,7 @@ export function normalizeExclusions(list) {
     else if (Number.isFinite(e.lat) && Number.isFinite(e.lon)) c = toXZ(e);
     const r = Number(e.r ?? e.radius);
     if (!c || !(r > 0)) continue;
-    out.push({ id, type: 'disc', x: c[0], z: c[1], r, minX: c[0] - r, maxX: c[0] + r, minZ: c[1] - r, maxZ: c[1] + r });
+    out.push({ id, type: 'disc', x: c[0], z: c[1], r, minX: c[0] - r, maxX: c[0] + r, minZ: c[1] - r, maxZ: c[1] + r, ids });
   }
   return out;
 }
@@ -114,6 +123,17 @@ export function exclusionClaims(e, xs, zs, start, length, cx, cz, bb) {
 export function markExcluded(b, exclusions, out, bboxes, candidates) {
   if (!exclusions.length) return 0;
   let marked = 0;
+  // explicit Overture ids (FNV-1a hashed) first
+  const idSet = new Set();
+  for (const e of exclusions) if (e.ids) for (const h of e.ids) idSet.add(h);
+  if (idSet.size && b.id) {
+    for (let i = 0; i < b.count; i++) {
+      if (!out[i] && idSet.has(b.id[i])) {
+        out[i] = 1;
+        marked++;
+      }
+    }
+  }
   const bb = { minX: 0, maxX: 0, minZ: 0, maxZ: 0 };
   // union bbox prefilter
   let uMinX = Infinity;
