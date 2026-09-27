@@ -243,7 +243,7 @@ class HttpRangeFile:
             hi = min(self.size, lo + self.block) - 1
             b = http_get(self.url, headers={'Range': f'bytes={lo}-{hi}'})
             if f is not None:
-                tmp = f.with_suffix('.part')
+                tmp = f.with_suffix(f'.{os.getpid()}.{threading.get_ident()}.part')
                 tmp.write_bytes(b)
                 os.replace(tmp, f)
         if len(self.mem) > 256:

@@ -1,0 +1,101 @@
+{
+ "version": 1,
+ "created": "2026-09-27T16:14:06+00:00",
+ "origin": {
+  "lat": 37.725,
+  "lon": -122.38
+ },
+ "mPerDegLat": 110991.25425066309,
+ "mPerDegLon": 88159.40371609676,
+ "inner": {
+  "minX": -18000.0,
+  "minZ": -18000.0,
+  "maxX": 18000.0,
+  "maxZ": 18000.0
+ },
+ "outer": {
+  "minX": -64000.0,
+  "minZ": -64000.0,
+  "maxX": 64000.0,
+  "maxZ": 64000.0
+ },
+ "files": {
+  "terrainInner": {
+   "path": "data/terrain_inner.bin",
+   "bytes": 4941570,
+   "label": "terrain"
+  },
+  "terrainOuter": {
+   "path": "data/terrain_outer.bin",
+   "bytes": 2802234,
+   "label": "terrain"
+  },
+  "sdfInner": {
+   "path": "data/sdf_inner.bin",
+   "bytes": 2793947,
+   "label": "coastline"
+  },
+  "sdfOuter": {
+   "path": "data/sdf_outer.bin",
+   "bytes": 1318937,
+   "label": "coastline"
+  },
+  "landclassInner": {
+   "path": "data/landclass_inner.bin",
+   "bytes": 354939,
+   "label": "land cover"
+  },
+  "landclassOuter": {
+   "path": "data/landclass_outer.bin",
+   "bytes": 325129,
+   "label": "land cover"
+  },
+  "imageryInner": {
+   "path": "data/imagery_inner.jpg",
+   "bytes": 3520437,
+   "label": "imagery",
+   "mime": "image/jpeg",
+   "minX": -18000.0,
+   "minZ": -18000.0,
+   "maxX": 18000.0,
+   "maxZ": 18000.0
+  },
+  "imageryOuter": {
+   "path": "data/imagery_outer.jpg",
+   "bytes": 3814509,
+   "label": "imagery",
+   "mime": "image/jpeg",
+   "minX": -64000.0,
+   "minZ": -64000.0,
+   "maxX": 64000.0,
+   "maxZ": 64000.0
+  },
+  "buildings": {
+   "path": "data/buildings.bin",
+   "bytes": 10487955,
+   "label": "buildings"
+  },
+  "roads": {
+   "path": "data/roads.bin",
+   "bytes": 3708507,
+   "label": "roads"
+  },
+  "trees": {
+   "path": "data/trees.bin",
+   "bytes": 1298922,
+   "label": "trees"
+  },
+  "features": {
+   "path": "data/features.json",
+   "bytes": 533557,
+   "label": "airport & landmarks"
+  }
+ },
+ "totalBytes": 35900643,
+ "sources": [
+  "Elevation: AWS Terrain Tiles (terrarium; USGS 3DEP/NED, NOAA coastal DEMs, GMRT/ETOPO bathymetry) \u2014 https://registry.opendata.aws/terrain-tiles/",
+  "Overture Maps Foundation release/2026-09-23.1 (buildings, transportation, base, divisions; incl. OpenStreetMap contributors (ODbL), Esri Community Maps, Microsoft/Google ML buildings) \u2014 https://overturemaps.org",
+  "Imagery: Copernicus Sentinel-2 L2A (ESA), sentinel-cogs on AWS (Element 84) \u2014 contains modified Copernicus Sentinel data"
+ ],
+ "notes": "Heights m MSL (NAVD88-based DEM). Rasters texel-center, row 0 = North (minZ). See docs/agents/A.md."
+}

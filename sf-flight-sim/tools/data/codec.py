@@ -113,7 +113,13 @@ def encode_raster_i16(q: np.ndarray, bands=4, level=9):
 def raster_file(values: np.ndarray, reg: dict, scale: float, kind: str, extra=None, bands=4):
     """Encode a float raster quantised as round(v/scale) int16 (clamped). Returns file bytes."""
     rows, cols = values.shape
+    if kind == 'sdf':   # distance-dependent precision: exact near the coast, coarse far away
+        a = np.abs(values)
+        step = np.where(a < 60, scale, np.where(a < 400, max(scale, 0.5), np.where(a < 2000, max(scale, 2.0), max(scale, 8.0))))
+        values = np.round(values / step) * step
     q = np.clip(np.round(values / scale), -32768, 32767).astype(np.int32)
+    if kind == 'sdf':   # keep the sign of tiny distances (coastline side must survive quantisation)
+        q = np.where((q == 0) & (values < 0), -1, np.where((q == 0), 1, q)).astype(np.int32)
     bl, chunks = encode_raster_i16(q, bands=bands)
     header = {'type': 'raster', 'kind': kind, 'codec': 'med16', 'cols': cols, 'rows': rows,
               'minX': reg['minX'], 'minZ': reg['minZ'], 'maxX': reg['maxX'], 'maxZ': reg['maxZ'],
