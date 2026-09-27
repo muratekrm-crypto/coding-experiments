@@ -1,0 +1,238 @@
+# Month plan — the parts of every film and the focus of every month page
+
+Each month has a film of 2–3 parts, each part lasting at least two minutes, and a month section on its year page. Both follow this plan, so the film and the text tell the same story. Always check the dates, figures and quotations against `research/y19xx.md`, including its corrections. Where the plan and the research disagree, the research wins.
+
+## 1914 (`js/films/1914.js` June; `js/films/1914b.js` July–December)
+
+- **1914-06 — The Shots at Sarajevo** (done; the reference)
+  - I. Vidovdan in Sarajevo
+  - II. The Wrong Turn
+  - III. The News Travels
+- **1914-07 — Thirty-Seven Days**
+  - I. The "blank cheque": Potsdam, 5–6 July; the Kaiser's "Jetzt oder nie!" marginal note on Tschirschky's 30 June report; Vienna's council of 7 July and Tisza's doubts.
+  - II. The ultimatum: Giesl, 23 July, 48 hours; Serbia's reply on 25 July; Wilhelm's "every reason for war drops away" (28 July).
+  - III. Telegrams and mobilisation: the declaration of war sent by uncoded telegram (28 July); Belgrade shelled at about 01:00 on 29 July; the Willy–Nicky telegrams; Russian mobilisation (30–31 July); Jaurès shot (31 July). Also Enver's alliance approach (22 July) and the seizure of *Sultan Osman I*.
+- **1914-08 — The Lamps Go Out**
+  - I. Declarations, 1–4 August: Belgium, the "scrap of paper", Grey's lamps (ATTRIBUTED), Britain at war at 23:00.
+  - II. The Ottoman choice: the secret alliance of 2 August, *seferberlik* (mobilisation), the seized dreadnoughts, and *Goeben* and *Breslau* reaching the Dardanelles on 10 August and "bought" on 16 August.
+  - III. The first battles: Liège, the Frontiers, Mons; Tannenberg (26–30 August).
+- **1914-09 — The Marne**
+  - I. The Marne (5–12 September): Hentsch's mission, the retreat to the Aisne, the Paris taxis in their true, marginal role.
+  - II. Galicia: Lemberg falls (3 September); Austria-Hungary's disaster.
+  - III. Istanbul prepares: the capitulations abolished (announced 9 September), the Straits closed (27 September), Souchon in command.
+- **1914-10 — Into the Black Sea**
+  - I. The Black Sea raid of 29 October, and the Ottoman Empire's entry into the war.
+  - II. The race to the sea: the Yser flooding, and the start of First Ypres.
+  - III. The Sarajevo trial (12–28 October) and Princip's statement (DOCUMENTED).
+- **1914-11 — Holy War**
+  - I. The war declarations of 2–5 November, Cyprus annexed, and the jihad proclaimed at Fatih (14 November).
+  - II. The British land at Fao and take Basra (6–22 November).
+  - III. First Ypres ends, and the "Kindermord" of Langemarck — largely a myth — plus Köprüköy on the Caucasus front.
+- **1914-12 — Snow and Silence**
+  - I. Sarıkamış: Enver's plan and the march into the snow (from 22 December).
+  - II. The Christmas Truce.
+  - III. Serbia's victory at the Kolubara and Belgrade retaken (15 December); Egypt made a British protectorate (18 December), with the Khedive deposed on 19 December.
+
+## 1915 (`js/films/1915.js`)
+
+- **1915-01 — Sarıkamış**
+  - I. The catastrophe ends (about 4 January): losses of about 60,000 (Çakmak), cold deaths of about 20–30,000; not 90,000.
+  - II. Toward the Canal: Cemal's army crosses the Sinai.
+  - III. The North Sea: Dogger Bank (24 January), and the first Zeppelin raid on England (19 January).
+- **1915-02 — The Canal and the Straits**
+  - I. The Suez Canal attack (2–3 February).
+  - II. The Allied fleet shells the Dardanelles forts (from 19 February); landing parties go ashore on 26 February.
+  - III. Germany declares the waters round Britain a war zone (4 February), and the winter battle of Masuria.
+- **1915-03 — The Straits Hold**
+  - I. *Nusret* lays her mines on the night of 7–8 March (Hakkı Bey commanding; mining directed by Hafız Nazmi Bey).
+  - II. 18 March: *Bouvet*, *Irresistible* and *Ocean* lost, and Seyit Onbaşı's shell (215 kg; the photograph was staged later).
+  - III. Przemyśl surrenders (22 March), and the Constantinople Agreement.
+- **1915-04 — Gas and the Landings**
+  - I. Gas at Ypres (22 April).
+  - II. 24 April in Istanbul: the arrest of Armenian community leaders and the start of the deportations. Use the research sheets' careful, sourced language.
+  - III. The landings of 25 April at Arıburnu (Anzac Cove) and Seddülbahir (Helles); Mustafa Kemal at Conkbayırı ("ölmeyi emrediyorum" is ATTRIBUTED, from his own account).
+- **1915-05 — Lusitania**
+  - I. *Lusitania* sunk (7 May).
+  - II. Gorlice–Tarnów (2 May), and Italy's entry (the Treaty of London, 26 April; war on Austria-Hungary, 23 May).
+  - III. Gallipoli deadlock: the 19 May attack, the 24 May truce to bury the dead, and the Tehcir (deportation) law of 27 May.
+- **1915-06 — Summer of Attrition**
+  - I. Gallipoli: Third Krithia and Gully Ravine; heat, flies, dysentery.
+  - II. The first Isonzo battle (from 23 June).
+  - III. The Eastern Front: Lemberg retaken (22 June), and the deportations across Anatolia.
+- **1915-07 — The Great Retreat**
+  - I. Russia's Great Retreat.
+  - II. Mesopotamia: Nasiriyah (24 July) and the road to Kut.
+  - III. Gallipoli waits for August.
+- **1915-08 — Anafartalar**
+  - I. Sarı Bayır and Suvla (6–10 August): Conkbayırı and Mustafa Kemal.
+  - II. Lone Pine and The Nek.
+  - III. Warsaw falls (5 August), and the Tsar takes supreme command (5 September, foreshadowed).
+- **1915-09 — Loos and Kut**
+  - I. Loos and Champagne (25 September).
+  - II. Townshend takes Kut (28 September).
+  - III. Bulgaria moves toward the Central Powers, and the Tsar at the front.
+- **1915-10 — Serbia Falls**
+  - I. Serbia invaded (6 October) and Bulgaria at war (14 October); Salonika.
+  - II. Edith Cavell executed (12 October).
+  - III. Hamilton recalled (16 October) and Monro advises evacuation.
+- **1915-11 — Ctesiphon**
+  - I. Ctesiphon (22–25 November): Nureddin and von der Goltz stop Townshend.
+  - II. The Serbian retreat across Albania.
+  - III. Kitchener at Gallipoli, and the great blizzard (26–28 November).
+- **1915-12 — Kut and the Evacuation**
+  - I. The siege of Kut begins (7 December).
+  - II. Anzac and Suvla evacuated (19–20 December).
+  - III. Haig replaces French, and the Chantilly conference.
+
+## 1916 (`js/films/1916.js`)
+
+- **1916-01 — The Last Boats**
+  - I. Helles evacuated (8–9 January); Gallipoli ends, with about 250,000 casualties on each side and roughly 57,000 Ottoman dead in the General Staff figures (see the research ranges).
+  - II. Montenegro falls: Cetinje on 13 January, capitulation on 25 January.
+  - III. The Kut relief attempts, and British conscription (royal assent 27 January; in force 2 March).
+- **1916-02 — Verdun**
+  - I. 21 February, and the "Christmas memorandum" (DISPUTED).
+  - II. Douaumont falls (25 February), and Pétain takes command.
+  - III. Erzurum falls to the Russians (16 February).
+- **1916-03 — The Sacred Way**
+  - I. The Voie Sacrée and Mort-Homme.
+  - II. Kut: Dujaila (8 March) fails.
+  - III. The Caucasus front, and Mustafa Kemal's new command.
+- **1916-04 — Surrender at Kut**
+  - I. Kut surrenders on 29 April, 144 days after the siege began (145 counting inclusively).
+  - II. The Easter Rising.
+  - III. Trabzon falls (18 April).
+- **1916-05 — Jutland**
+  - I. Jutland (31 May – 1 June).
+  - II. Sykes–Picot (May 1916).
+  - III. The executions in Beirut and Damascus (6 May), and the Austrian Strafexpedition.
+- **1916-06 — Revolt in the Desert**
+  - I. The Brusilov offensive (4 June).
+  - II. The Arab Revolt begins at Mecca (June 1916).
+  - III. Verdun: Fort Vaux falls, and Nivelle's order of 23 June ("Vous ne les laisserez pas passer" is DOCUMENTED; "Ils ne passeront pas" is a condensation). Kitchener lost on *Hampshire* (5 June).
+- **1916-07 — The Somme**
+  - I. 1 July: about 57,470 British casualties, 19,240 of them dead.
+  - II. The Caucasus: Erzincan falls (25 July), and Ottoman corps sent to Galicia.
+  - III. The Somme grinds on.
+- **1916-08 — Romania**
+  - I. Romania enters the war (27 August).
+  - II. Romani in Sinai (4–5 August), and Mustafa Kemal retakes Muş and Bitlis (7–8 August).
+  - III. Hindenburg and Ludendorff take over the Supreme Command (29 August), and the Italians take Gorizia.
+- **1916-09 — The First Tanks**
+  - I. Flers–Courcelette (15 September).
+  - II. Tutrakan and the Dobruja; Ottoman troops in the Dobruja and Galicia.
+  - III. The Somme mud.
+- **1916-10 — Douaumont Retaken**
+  - I. The French retake Douaumont (24 October).
+  - II. Lawrence meets Faisal (October 1916).
+  - III. The Ancre, and a war of exhaustion.
+- **1916-11 — An Emperor Dies**
+  - I. Franz Joseph dies (21 November); Karl succeeds him.
+  - II. The Somme ends (18 November).
+  - III. Wilson is re-elected: "He kept us out of war."
+- **1916-12 — Peace Notes**
+  - I. Bucharest falls (6 December).
+  - II. Lloyd George becomes prime minister, and Nivelle replaces Joffre.
+  - III. The German peace note (12 December), Wilson's note (18 December), and Rasputin murdered (30 December).
+
+## 1917 (`js/films/1917.js`)
+
+- **1917-01 — The Telegram**
+  - I. The decision at Pless for unrestricted U-boat warfare (9 January).
+  - II. The Zimmermann Telegram (dated 16 January; in the research, see when it was forwarded and made public).
+  - III. Wilson's "peace without victory" (22 January), and Medina under siege.
+- **1917-02 — Unrestricted**
+  - I. The U-boat campaign (from 1 February), and the US breaks relations (3 February).
+  - II. Operation Alberich: the retreat to the Hindenburg Line (demolitions from 9 February; troops withdraw 16–20 March).
+  - III. The British retake Kut (24 February).
+- **1917-03 — The Tsar Falls**
+  - I. The February Revolution: Petrograd, 8–12 March New Style; the abdication.
+  - II. Baghdad falls (11 March), and Maude's proclamation (19 March, drafted by Mark Sykes).
+  - III. First Gaza (26 March), an Ottoman victory.
+- **1917-04 — America**
+  - I. Wilson asks for war (2 April), and Congress declares it (6 April).
+  - II. Lenin's sealed train, and the April Theses.
+  - III. Arras and Vimy; the Nivelle offensive (16 April); Second Gaza (19 April).
+- **1917-05 — Mutiny**
+  - I. The French army mutinies (Pedroncini's figures and the research ranges), and Pétain takes over.
+  - II. Convoys against the U-boats.
+  - III. The Isonzo, and the Ottoman home front: hunger and prices.
+- **1917-06 — Messines**
+  - I. The Messines mines (7 June).
+  - II. The Yıldırım Army Group is formed, and Allenby arrives.
+  - III. The first US troops land (26 June), and Greece joins the Allies.
+- **1917-07 — Aqaba**
+  - I. The Kerensky offensive fails, and the July Days.
+  - II. Aqaba taken by Arab forces (6 July).
+  - III. Passchendaele begins (31 July).
+- **1917-08 — Mud**
+  - I. Passchendaele in the rain.
+  - II. The Great Fire of Thessaloniki (18 August).
+  - III. The eleventh Isonzo, and the Pope's peace note.
+- **1917-09 — Explosions**
+  - I. The Kornilov affair (27 August – 1 September Old Style).
+  - II. Riga falls (3 September).
+  - III. The Haydarpaşa station explosion in Istanbul (6 September).
+- **1917-10 — Caporetto and Beersheba**
+  - I. Caporetto (24 October).
+  - II. Beersheba (31 October).
+  - III. The Bolsheviks prepare.
+- **1917-11 — Revolutions and Declarations**
+  - I. The October Revolution (7 November New Style), and the Decree on Peace.
+  - II. The Balfour Declaration (2 November); Gaza falls (7 November).
+  - III. Cambrai (20 November), and the Bolsheviks publish the secret treaties (late November).
+- **1917-12 — Jerusalem**
+  - I. Jerusalem surrenders (9 December); Allenby enters on foot (11 December).
+  - II. The Erzincan armistice (18 December), and the Brest-Litovsk talks.
+  - III. The Halifax explosion, and war with Austria-Hungary for the US.
+
+## 1918 (`js/films/1918.js`, which also holds `aftermath`)
+
+- **1918-01 — Fourteen Points**
+  - I. Wilson's Fourteen Points (8 January). Point XII is on the Ottoman Empire; use the National Archives wording, "portion".
+  - II. Strikes in Vienna and Berlin (research ranges).
+  - III. Imbros (20 January): *Midilli* sunk, *Yavuz* runs aground and is refloated on 26 January.
+- **1918-02 — Neither War nor Peace**
+  - I. Trotsky's "neither war nor peace" (10 February), and Operation Faustschlag.
+  - II. The Ottomans retake Erzincan and Trabzon.
+  - III. Jericho falls (21 February).
+- **1918-03 — Brest-Litovsk and Michael**
+  - I. The Treaty of Brest-Litovsk (3 March): Kars, Ardahan and Batum. Article IV contains no plebiscite; the Ottomans held a vote in July.
+  - II. Operation Michael (21 March), and the Paris Gun.
+  - III. Doullens (26 March): co-ordination only. Erzurum retaken (12 March).
+- **1918-04 — Backs to the Wall**
+  - I. The Lys, and Haig's order of 11 April (DOCUMENTED).
+  - II. Richthofen killed (21 April; who fired the fatal shot is disputed); the Zeebrugge raid.
+  - III. Batum retaken (14 April), and Foch's title (14 April).
+- **1918-05 — The Aisne**
+  - I. The Aisne (27 May): the Germans reach the Marne.
+  - II. The Transcaucasian states declare independence (26–28 May), and Sardarapat.
+  - III. The first wave of influenza.
+- **1918-06 — Belleau Wood and the Piave**
+  - I. Belleau Wood (the "Teufelshunde" story is a legend).
+  - II. The Piave (15–23 June).
+  - III. The Army of Islam marches on Baku.
+- **1918-07 — The Tide Turns**
+  - I. The Second Marne (from 15 July), and the counter-attack of 18 July.
+  - II. The Romanovs killed (16–17 July).
+  - III. Mehmed V dies (3 July); Vahdettin succeeds.
+- **1918-08 — The Black Day**
+  - I. Amiens (8 August).
+  - II. The intervention in Russia.
+  - III. Baku: Dunsterforce and the Army of Islam.
+- **1918-09 — Collapse in the East**
+  - I. Megiddo (19 September).
+  - II. Dobro Pole, and the Bulgarian armistice (29 September); Baku taken (15 September).
+  - III. The Hindenburg Line broken, and Ludendorff asks for an armistice.
+- **1918-10 — Mudros**
+  - I. Damascus (1 October) and Aleppo.
+  - II. The armistice of Mudros (30 October, HMS *Agamemnon*, Article 7), and the leaders flee (2–3 November).
+  - III. Vittorio Veneto; Austria-Hungary dissolves; the Kiel mutiny begins.
+- **1918-11 — The Eleventh Hour**
+  - I. Revolution in Germany, and the Kaiser abdicates (9 November).
+  - II. Compiègne: signed at about 05:00, effective at 11:00.
+  - III. The Allied fleet off Istanbul (13 November). "Geldikleri gibi giderler" is ATTRIBUTED, via his aide.
+- **aftermath — The Peace and Its Price**
+  - I. Versailles (28 June 1919).
+  - II. The Ottoman end and the Turkish War of Independence: 19 May 1919 at Samsun, Sèvres (1920), Lausanne (24 July 1923).
+  - III. The cost of the war and its memory.
