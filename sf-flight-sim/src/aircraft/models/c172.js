@@ -141,8 +141,8 @@ export function buildC172(renderer) {
   // wing struts + fairings
   addSym(G.strut(V(0.52, 0.93, 2.3), V(2.6, 2.03, 2.3), 0.13, 0.045, V(1, 0, 0)), { color: WHITE });
   // wingtip lens housings (nav lights)
-  add(G.ellipsoid(V(-5.5, 2.27, 2.06), 0.04, 0.035, 0.06, 8, 6), { color: 0xff2020, swatch: 'lamp' });
-  add(G.ellipsoid(V(5.5, 2.27, 2.06), 0.04, 0.035, 0.06, 8, 6), { color: 0x20ff40, swatch: 'lamp' });
+  add(G.ellipsoid(V(-5.5, 2.27, 2.06), 0.04, 0.035, 0.06, 8, 6), { color: 0xff2020, swatch: 'lampRed' });
+  add(G.ellipsoid(V(5.5, 2.27, 2.06), 0.04, 0.035, 0.06, 8, 6), { color: 0x20ff40, swatch: 'lampGreen' });
   // landing light in the left wing leading edge
   add(G.ellipsoid(V(-1.9, 2.12, 1.955), 0.09, 0.05, 0.02, 10, 6), { color: 0xf8f4e0, swatch: 'lamp' });
   // pitot tube under the left wing
@@ -168,7 +168,7 @@ export function buildC172(renderer) {
   );
   add(dorsal, { color: WHITE });
   // beacon on the fin tip + tail light
-  add(G.ellipsoid(V(0, 2.745, 7.62), 0.035, 0.05, 0.05, 8, 6), { color: 0xff2a1a, swatch: 'lamp' });
+  add(G.ellipsoid(V(0, 2.745, 7.62), 0.035, 0.05, 0.05, 8, 6), { color: 0xff2a1a, swatch: 'lampRed' });
   add(G.ellipsoid(V(0, 1.41, 8.24), 0.03, 0.03, 0.03, 8, 6), { color: 0xffffff, swatch: 'lamp' });
   // antennas
   add(G.box(V(0, 2.05, 3.75), 0.012, 0.28, 0.06, [0, 0, 0]), { color: 0x222222, swatch: 'plastic' });
@@ -231,8 +231,9 @@ export function buildC172(renderer) {
   model.id = 'c172';
   model.designGearHeight = CGY;
   model.info = {
-    cockpitEye: P(-0.26, 1.7, 2.42),
+    cockpitEye: P(-0.26, 1.71, 2.42),
     cockpitFov: 74,
+    cockpitPitch: -0.1,
     chase: { distance: 16, height: 3.4 },
     radius: 6.2,
     span: 11,
@@ -302,7 +303,7 @@ export function buildC172(renderer) {
 
 function paintLivery(atlas, prof) {
   const p = new BodyPainter(atlas, 'fuselage', prof);
-  const stripeTop = pl([[0.4, 1.3], [1.4, 1.35], [3.6, 1.37], [5.6, 1.45], [8.3, 1.52]]);
+  const stripeTop = pl([[0.4, 1.3], [1.4, 1.35], [3.6, 1.37], [5.6, 1.4], [8.3, 1.5]]);
   const stripeTh = pl([[0.4, 0.09], [3.6, 0.13], [8.3, 0.075]]);
   const pillar = (z) => 1.47 + ((z - 1.5) * 0.52) / 0.47;
   p.paint((p) => {
@@ -325,7 +326,7 @@ function paintLivery(atlas, prof) {
     p.hband(1.34, 1.355, 2.2, 0.5, 'rgba(90,90,90,0.5)');
     p.hband(0.95, 0.962, 2.2, 1.3, 'rgba(90,90,90,0.45)');
     // registration
-    p.text('N172SF', 5.35, 1.6, 0.2, { style: BLUE, stretch: 1.0, spacing: 0.02 });
+    p.text('N172SF', 4.75, 1.575, 0.17, { style: BLUE, stretch: 1.0, spacing: 0.02 });
     // cowl nose dark ring behind the spinner
     p.hband(0.4, 0.46, 1.4, 1.0, '#e6e6e2');
   });
@@ -415,7 +416,7 @@ function buildInterior({ add, V }) {
   const DARK = 0x1c1d1f;
   // panel face + glareshield
   add(place(panelPlane(1.04, 0.52), V(0, 1.24, 1.62)), { ...L, region: 'panel' });
-  add(G.box(V(0, 1.52, 1.69), 1.08, 0.05, 0.2), { ...L, color: DARK, swatch: 'matte' });
+  add(G.box(V(0, 1.508, 1.64), 1.06, 0.022, 0.1, [0.1, 0, 0]), { ...L, color: DARK, swatch: 'matte' });
   add(G.box(V(0, 1.24, 1.595), 1.1, 0.56, 0.02), { ...L, color: 0x2b2d30, swatch: 'matte' });
   // floor, side walls, roof (headliner under the wing)
   add(G.box(V(0, 0.84, 2.5), 1.08, 0.03, 1.9), { ...L, color: 0x3b3a38, swatch: 'matte' });
@@ -436,7 +437,7 @@ function buildInterior({ add, V }) {
   // rear bulkhead (baggage)
   add(G.box(V(0, 1.2, 3.6), 1.05, 0.75, 0.03), { ...L, color: 0x6f6c66, swatch: 'satin' });
   // compass on the windshield centre
-  add(G.box(V(0, 1.93, 1.96), 0.08, 0.07, 0.07), { ...L, color: DARK, swatch: 'plastic' });
+  add(G.box(V(0, 1.955, 1.985), 0.045, 0.035, 0.035), { ...L, color: 0x3a3b3e, swatch: 'plastic' });
   // yokes (bone driven)
   for (const [b, x] of [['yokeL', -0.3], ['yokeR', 0.3]]) {
     add(G.cylinderBetween(V(x, 1.26, 1.6), V(x, 1.26, 1.93), 0.018, 0.018, 8), { ...L, bone: b, color: 0x2a2a2a, swatch: 'metal' });

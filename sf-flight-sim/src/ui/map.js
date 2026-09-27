@@ -7,8 +7,12 @@ import { runwaySegments } from './runways.js';
 import { WORLD_BOUNDS, NM } from '../core/geo.js';
 import { clamp, distValue, distUnit } from './units.js';
 
-const RES = 50; // meters per base-map pixel
-const SMALL_RANGES = [2 * NM, 5 * NM, 10 * NM]; // radius shown by the small map
+const RES = 60; // meters per base-map pixel
+// radius shown by the small map + range ring (per unit system)
+const SMALL_RANGES = {
+  imperial: [{ range: 2 * NM, ring: 1 * NM }, { range: 5 * NM, ring: 2 * NM }, { range: 10 * NM, ring: 5 * NM }],
+  metric: [{ range: 4000, ring: 2000 }, { range: 10000, ring: 5000 }, { range: 20000, ring: 10000 }],
+};
 
 export function createMap(ctx, { layer, t, getRunways, onToggle }) {
   const B = ctx.world?.terrain?.bounds ?? WORLD_BOUNDS;
@@ -21,16 +25,22 @@ export function createMap(ctx, { layer, t, getRunways, onToggle }) {
   base.width = MW;
   base.height = MH;
   const bg = base.getContext('2d');
-  bg.fillStyle = '#10263b';
+  bg.fillStyle = '#0c243e';
   bg.fillRect(0, 0, MW, MH);
   let gen = null; // generation state
   let baseReady = false;
-  let landcover = null; // Uint8ClampedArray RGBA at MW×MH, or null
+  // landcover source: {rgba, width, height, bounds} (from the terrain system, or loaded here)
+  let landcover = null;
   let landcoverTried = false;
 
   function tryLandcover() {
     if (landcoverTried) return;
     landcoverTried = true;
+    const fromTerrain = ctx.world?.terrain?.landcover;
+    if (fromTerrain?.rgba && fromTerrain.width && fromTerrain.height) {
+      landcover = { rgba: fromTerrain.rgba, width: fromTerrain.width, height: fromTerrain.height, bounds: fromTerrain.bounds ?? bounds };
+      return;
+    }
     if (!ctx.dataUrl) return;
     const img = new Image();
     img.decoding = 'async';
@@ -41,7 +51,7 @@ export function createMap(ctx, { layer, t, getRunways, onToggle }) {
         c.height = MH;
         const g = c.getContext('2d', { willReadFrequently: true });
         g.drawImage(img, 0, 0, MW, MH);
-        landcover = g.getImageData(0, 0, MW, MH).data;
+        landcover = { rgba: g.getImageData(0, 0, MW, MH).data, width: MW, height: MH, bounds };
         if (baseReady) startGeneration(true); // recolour with landcover
         else if (gen && gen.phase === 1) gen.row = 0; // restart colouring
       } catch {
@@ -50,6 +60,22 @@ export function createMap(ctx, { layer, t, getRunways, onToggle }) {
     };
     img.onerror = () => {};
     img.src = ctx.dataUrl('landcover.png');
+  }
+
+  // Generation runs in idle time (requestIdleCallback) so it neither depends on nor hurts the frame rate.
+  let scheduled = false;
+  const ric = window.requestIdleCallback
+    ? (fn) => window.requestIdleCallback(fn, { timeout: 120 })
+    : (fn) => setTimeout(() => fn({ timeRemaining: () => 8, didTimeout: true }), 16);
+  function schedule() {
+    if (scheduled || !gen || gen.phase >= 2) return;
+    scheduled = true;
+    ric((deadline) => {
+      scheduled = false;
+      const budget = deadline.didTimeout ? 6 : Math.max(4, Math.min(deadline.timeRemaining(), ctx.paused ? 30 : 12));
+      stepGeneration(budget);
+      schedule();
+    });
   }
 
   function startGeneration(recolourOnly = false) {
@@ -63,6 +89,7 @@ export function createMap(ctx, { layer, t, getRunways, onToggle }) {
       img: bg.createImageData(MW, MH),
       terr,
     };
+    schedule();
     return true;
   }
 
@@ -110,6 +137,19 @@ export function createMap(ctx, { layer, t, getRunways, onToggle }) {
       } else if (gen.phase === 1) {
         const y = gen.row;
         const d = img.data;
+        let lcRow = -1;
+        let lcCols = null;
+        if (landcover) {
+          const lb = landcover.bounds;
+          const z = bounds.minZ + (y + 0.5) * RES;
+          lcRow = Math.floor(((z - lb.minZ) / (lb.maxZ - lb.minZ)) * landcover.height);
+          if (lcRow < 0 || lcRow >= landcover.height) lcRow = -1;
+          lcCols = gen.lcCols ??= Int32Array.from({ length: MW }, (_, i) => {
+            const x = bounds.minX + (i + 0.5) * RES;
+            const c = Math.floor(((x - lb.minX) / (lb.maxX - lb.minX)) * landcover.width);
+            return c >= 0 && c < landcover.width ? c : -1;
+          });
+        }
         for (let i = 0; i < MW; i++) {
           const k = y * MW + i;
           const hc = heights[k];
@@ -142,9 +182,10 @@ export function createMap(ctx, { layer, t, getRunways, onToggle }) {
             let r = col[0];
             let g = col[1];
             let b = col[2];
-            if (landcover) {
-              const urban = landcover[p + 2] / 255;
-              const veg = landcover[p + 1] / 255;
+            if (lcRow >= 0 && lcCols[i] >= 0) {
+              const q = (lcRow * landcover.width + lcCols[i]) * 4;
+              const urban = landcover.rgba[q + 2] / 255;
+              const veg = landcover.rgba[q + 1] / 255;
               r = lerp(r, 70, urban * 0.75);
               g = lerp(g, 72, urban * 0.75);
               b = lerp(b, 80, urban * 0.75);
@@ -176,7 +217,8 @@ export function createMap(ctx, { layer, t, getRunways, onToggle }) {
   small.addEventListener('wheel', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    smallZoom = clamp(smallZoom + (e.deltaY > 0 ? 1 : -1), 0, SMALL_RANGES.length - 1);
+    smallZoom = clamp(smallZoom + (e.deltaY > 0 ? 1 : -1), 0, 2);
+    smallDirty = true;
   }, { passive: false });
   let smallZoom = 1;
   let smallSize = 0;
@@ -218,7 +260,7 @@ export function createMap(ctx, { layer, t, getRunways, onToggle }) {
     const dpr = sizeCv(cv, cssW, cssH);
     const g = cv.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = '#10263b';
+    g.fillStyle = '#0c243e';
     g.fillRect(0, 0, cssW, cssH);
     const toX = (x) => cssW / 2 + (x - cx) / mpp;
     const toY = (z) => cssH / 2 + (z - cz) / mpp;
@@ -229,6 +271,14 @@ export function createMap(ctx, { layer, t, getRunways, onToggle }) {
     if (!baseReady) {
       g.fillStyle = 'rgba(8,12,18,0.35)';
       g.fillRect(0, 0, cssW, cssH);
+    }
+    if (opts.big) {
+      // edge of the modelled world
+      g.strokeStyle = 'rgba(255,255,255,0.18)';
+      g.setLineDash([6, 6]);
+      g.lineWidth = 1;
+      g.strokeRect(toX(bounds.minX), toY(bounds.minZ), (bounds.maxX - bounds.minX) / mpp, (bounds.maxZ - bounds.minZ) / mpp);
+      g.setLineDash([]);
     }
     // graticule-ish range rings around the aircraft (small map)
     const s = ctx.aircraft?.state;
@@ -331,7 +381,7 @@ export function createMap(ctx, { layer, t, getRunways, onToggle }) {
         g.fillStyle = 'rgba(255,255,255,0.7)';
         g.textAlign = 'center';
         const units = ctx.settings.units;
-        halo(g, `${Math.round(distValue(opts.ring, units))} ${distUnit(units)}`, x, y - rr + 9);
+        halo(g, `${+distValue(opts.ring, units).toFixed(1)} ${distUnit(units)}`, x, y - rr + 9);
       }
       g.save();
       g.translate(x, y);
@@ -398,7 +448,7 @@ export function createMap(ctx, { layer, t, getRunways, onToggle }) {
       segSrc = ends;
       segCache = ends?.length ? runwaySegments(ends) : [];
     }
-    return segCache;
+    return segCache ?? [];
   }
 
   // ---------------------------------------------------------------- large map
@@ -496,9 +546,15 @@ export function createMap(ctx, { layer, t, getRunways, onToggle }) {
     get ready() {
       return baseReady;
     },
+    /** 0..1 generation progress (debug / loading display) */
+    get progress() {
+      if (baseReady) return 1;
+      if (!gen) return 0;
+      return gen.phase === 0 ? (gen.row / MH) * 0.8 : 0.8 + (gen.row / MH) * 0.2;
+    },
     update(dt) {
       if (!gen && !baseReady && ctx.world?.terrain) this.ensureGenerated();
-      if (gen && gen.phase < 2) stepGeneration(dt === 0 ? 8 : 5);
+
       const s = ctx.aircraft?.state;
       const p = s?.position;
       if (p && !s.crashed) {
@@ -512,8 +568,8 @@ export function createMap(ctx, { layer, t, getRunways, onToggle }) {
       if (!redraw) return;
       drawAcc = 0;
       if (!small.classList.contains('sfui-hidden') && smallSize > 0 && p) {
-        const range = SMALL_RANGES[smallZoom];
-        drawMap(smallCv, smallSize, smallSize, p.x, p.z, range / (smallSize / 2 - 6), { labels: true, ring: range * 0.5 });
+        const z = (SMALL_RANGES[ctx.settings.units] ?? SMALL_RANGES.imperial)[smallZoom];
+        drawMap(smallCv, smallSize, smallSize, p.x, p.z, z.range / (smallSize / 2 - 6), { labels: true, ring: z.ring });
         smallDirty = false;
       }
       if (big && bigCv) {

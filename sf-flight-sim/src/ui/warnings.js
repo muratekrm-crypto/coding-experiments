@@ -47,6 +47,37 @@ export function terrainAheadLevel(heightAt, pos, vel, groundHere = 0) {
 
 const kt = (mps) => mps / KT;
 
+/**
+ * Stall speed (knots) for the current flap extension. Config convention (flight agent):
+ * vSpeeds.stall = Vs0 (full flaps), vSpeeds.stallClean = Vs1 (flaps up).
+ */
+export function stallSpeedKt(vs, flaps = 0) {
+  if (!vs) return null;
+  const full = vs.stall ?? vs.vs0 ?? vs.vs ?? null;
+  const clean = vs.stallClean ?? vs.vs1 ?? null;
+  if (full == null) return clean;
+  if (clean == null) return full;
+  const f = Math.max(0, Math.min(1, flaps));
+  return clean + (full - clean) * f;
+}
+
+/** Flap limit speed (knots) for the current detent, or null. vfe may be a number or per-detent array. */
+export function flapLimitKt(vs, detent = 0) {
+  const vfe = vs?.vfe;
+  if (!detent || vfe == null) return null;
+  if (Array.isArray(vfe)) return vfe[Math.min(detent, vfe.length - 1)] ?? null;
+  return vfe;
+}
+
+/** Critical angle of attack (deg) from the config (FBW alpha limit, or the lift curve). */
+export function critAoaDeg(cfg) {
+  const fbw = cfg?.controls?.fbw?.alphaMax ?? cfg?.fbw?.alphaMax;
+  if (typeof fbw === 'number') return fbw > 1.5 ? fbw : (fbw * 180) / Math.PI;
+  const a = cfg?.aero;
+  if (a?.CLmax && a?.CLa) return (((a.CLmax - (a.CL0 ?? 0)) / a.CLa) * 180) / Math.PI;
+  return cfg?.stallAoa ?? 16;
+}
+
 /** True when the aircraft has retractable gear (c172 is fixed). */
 export function hasRetractableGear(config, id) {
   if (!config) return id !== 'c172';
@@ -73,7 +104,7 @@ export function computeWarnings(s, cfg = {}, extra = {}) {
   const air = !s.onGround;
 
   // STALL: from the flight model, or 5% above the stall speed when airborne (warning horn margin)
-  const vStall = vs.stall ?? vs.vs ?? vs.vs1 ?? null;
+  const vStall = stallSpeedKt(vs, s.flaps ?? 0);
   res.stall = !!s.stall || (air && vStall != null && ias > 20 && ias < vStall * 1.05 && agl > 15);
 
   // PULL UP / SINK RATE / TERRAIN

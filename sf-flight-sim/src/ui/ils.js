@@ -34,7 +34,7 @@ export function approachGeometry(end, x, y, z) {
   const locDist = along + (end.length ?? 3000); // localizer antenna at the far end
   const locDevDeg = Math.atan2(cross, Math.max(locDist, 1)) * TO_DEG;
   const height = y - (end.elev ?? 0);
-  const gsDist = Math.max(along + GS_ANTENNA_M, 1);
+  const gsDist = Math.max(along + (end.gsOrigin ?? GS_ANTENNA_M), 1);
   const gsDeg = end.gsDeg ?? 3;
   const gsDevDeg = Math.atan2(height, gsDist) * TO_DEG - gsDeg;
   const clampDots = (v) => Math.max(-2.5, Math.min(2.5, v));
@@ -58,7 +58,7 @@ export function approachGeometry(end, x, y, z) {
  */
 export function selectApproach(ends, pos, trackDeg, opts = {}) {
   const maxDist = opts.maxDist ?? 33000; // ~18 NM
-  const maxCourseDiff = opts.maxCourseDiff ?? 60;
+  const maxCourseDiff = opts.maxCourseDiff ?? 45;
   let best = null;
   let bestScore = Infinity;
   for (const end of ends ?? []) {
@@ -68,7 +68,8 @@ export function selectApproach(ends, pos, trackDeg, opts = {}) {
     const courseDiff = Math.abs(angleDiff(trackDeg, end.heading));
     if (courseDiff > maxCourseDiff) continue;
     const coverage = g.along > 0 ? Math.abs(Math.atan2(g.cross, g.along) * TO_DEG) : Math.abs(g.cross) < 80 ? 0 : 99;
-    if (coverage > 35) continue;
+    // localizer service volume: ±35° out to 10 NM, ±10° out to 18 NM
+    if (coverage > (g.dist <= 18520 ? 35 : 10)) continue;
     const score = coverage * 2 + courseDiff + g.dist / 2000;
     if (score < bestScore) {
       bestScore = score;

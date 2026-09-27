@@ -46,8 +46,9 @@ export function aircraftCard(id, config, t) {
 /** Spawn display text: translated for known ids, else the airport agent's name. */
 export function spawnText(spawn, t) {
   const key = `sp_${String(spawn.id).replace(/-/g, '_')}`;
-  const name = t(key);
-  const sub = t(`${key}_sub`);
+  const gate = /gate\s+([A-Z]?\d+[A-Z]?)/i.exec(spawn.name ?? '')?.[1] ?? '';
+  const name = t(key, { gate }).replace(/\s+$/, '');
+  const sub = t(`${key}_sub`, { gate });
   return {
     name: name !== key ? name : spawn.name ?? spawn.id,
     sub: sub !== `${key}_sub` ? sub : spawn.onGround ? t('on_ground') : t('airborne'),
@@ -105,6 +106,7 @@ export const ICON = {
   map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>',
   camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.3"/></svg>',
   warning: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1.8 20.5h20.4zm-1 6h2v6h-2zm0 7.5h2v2h-2z"/></svg>',
+  volume: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
   wheel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>',
   flaps: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10.5c5-3 11-3.5 15-2l-1 3.5c-4-.8-9-.3-14-1.5z"/><path d="M17.5 12.5 21 17"/></svg>',
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',

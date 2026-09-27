@@ -16,6 +16,7 @@ export const STYLE = Object.freeze({
 export const LOD = Object.freeze({ SMALL: 0, MEDIUM: 1, TALL: 2, SKIP: 255 });
 
 // Loader kind codes (src/data/buildings.js BUILDING_KIND)
+const K_GENERIC = 0;
 const K_RES = 1;
 const K_COM = 2;
 const K_IND = 3;
@@ -38,14 +39,28 @@ const PAL_ROW = [
 ].map(srgb);
 const PAL_MID = [
   0xd9d4c7, 0xcfc8b8, 0xc4bdae, 0xe2ddd0, 0xb9b3a7, 0xbfb2a0, 0xa9a397, 0xd8d8d4, 0xc6ccd0, 0xb56a55,
-  0x9e5a48, 0xe6e1d3, 0xd2c3a6,
+  0xe6e1d3, 0xd2c3a6, 0xece8de, 0xc9cfd2, 0xdcd3c0, 0xbdb9b0, 0xf0ede4, 0xd4c9b8,
 ].map(srgb);
 const PAL_GLASS = [
-  0x6f8a99, 0x5f7684, 0x7f98a6, 0x52687a, 0x8ca3b0, 0x6c7f7c, 0x7b8a8f, 0x8e8878, 0xa9b8c2, 0x607c8f,
-  0x9aa9b1, 0x4d5d68,
+  0x7f9aa9, 0x6f8694, 0x8fa8b6, 0x62788a, 0x9cb3c0, 0x7c8f8c, 0x8b9a9f, 0x9e9888, 0xb9c8d2, 0x708c9f,
+  0xaab9c1, 0x5d6d78, 0xc4ccd0,
 ].map(srgb);
 const PAL_STONE = [0xd8cfbd, 0xcdc2ab, 0xbfb4a0, 0xe0d8c8, 0xb3a896, 0xc9c5bc, 0xa99f8f, 0xd6cbb6].map(srgb);
 const PAL_IND = [0xa8a39a, 0x9c9488, 0xb4ab98, 0x8a8f93, 0xb9b3a6, 0x9a7d66, 0xc2c0b8, 0x8f9aa0, 0xa38f7a].map(srgb);
+
+// City of San Francisco (approx. bbox, local metres): OSM heights there are often defaults (~6-7 m)
+// while the real fabric is 2-3 storey rowhouses over garages.
+const SF_BOX = (() => {
+  const phi = (37.6213 * Math.PI) / 180;
+  const mLat = 111132.954 - 559.822 * Math.cos(2 * phi) + 1.175 * Math.cos(4 * phi);
+  const mLon = 111412.84 * Math.cos(phi) - 93.5 * Math.cos(3 * phi) + 0.118 * Math.cos(5 * phi);
+  return {
+    minX: (-122.516 + 122.379) * mLon,
+    maxX: (-122.355 + 122.379) * mLon,
+    minZ: -(37.812 - 37.6213) * mLat,
+    maxZ: -(37.7075 - 37.6213) * mLat,
+  };
+})();
 
 function hash32(i) {
   let h = (i + 0x9e3779b9) | 0;
@@ -194,16 +209,29 @@ export async function prepareBuildings(data, opt = {}) {
     }
     let h = height[i];
     if (!(h > 0.5)) h = 6;
+    const hs = hash32(i);
+    const r0 = (hs & 0xffff) / 65535;
+    const r1 = (hs >>> 16) / 65535;
+    const k = kind ? kind[i] : 0;
+    // SF residential height floor (deterministic jitter so neighbourhoods aren't squat)
+    if (
+      h < 9 &&
+      a > 35 &&
+      a < 700 &&
+      (k === K_RES || k === K_GENERIC) &&
+      ccx > SF_BOX.minX &&
+      ccx < SF_BOX.maxX &&
+      ccz > SF_BOX.minZ &&
+      ccz < SF_BOX.maxZ
+    ) {
+      h = Math.max(h, 8.2 + r1 * 3.6);
+    }
     const mh = minHeight ? minHeight[i] : 0;
     top[i] = gRef + h;
     base[i] = mh > 0.5 ? gRef + mh : Math.min(gMin, gRef) - 1.5;
     if (top[i] - base[i] < 1) top[i] = base[i] + 1;
 
     // classification
-    const hs = hash32(i);
-    const r0 = (hs & 0xffff) / 65535;
-    const r1 = (hs >>> 16) / 65535;
-    const k = kind ? kind[i] : 0;
     let st;
     if (h >= 70) st = r0 < 0.62 ? STYLE.GLASS : STYLE.STONE;
     else if (h >= 32) st = r0 < 0.32 ? STYLE.GLASS : r0 < 0.7 ? STYLE.STONE : STYLE.MIDRISE;

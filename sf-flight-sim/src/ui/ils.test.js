@@ -65,6 +65,11 @@ describe('approach selection', () => {
     const sel = selectApproach(ends, pos, r28r.heading);
     expect(sel?.end.ident).toBe('28R');
   });
+  it('ignores runways far off the extended centreline (Golden Gate is not on the 10R approach)', () => {
+    const gg = { x: -8766, y: 300, z: -22042 };
+    expect(selectApproach(ends, gg, 70)).toBeNull();
+    expect(selectApproach(ends, gg, 118)).toBeNull();
+  });
   it('returns null when flying away or far away', () => {
     const r28r = ends.find((e) => e.ident === '28R');
     const d = dirFromHeading(r28r.heading);
@@ -95,5 +100,23 @@ describe('runway normalisation', () => {
     expect(normalizeRunways(null)).toEqual([]);
     expect(normalizeRunways(42)).toEqual([]);
     expect(normalizeRunways([{ foo: 1 }])).toEqual([]);
+  });
+});
+
+// Integration with the airport agent's module when present (skipped otherwise).
+const airportMod = import.meta.glob('../world/airports/runways.js');
+describe('airport RUNWAYS module', () => {
+  const loader = Object.values(airportMod)[0];
+  it.skipIf(!loader)('normalises every runway end with ILS data', async () => {
+    const mod = await loader();
+    const n = normalizeRunways(mod.RUNWAYS);
+    expect(n.length).toBeGreaterThanOrEqual(8);
+    const r = n.find((e) => e.ident === '28R' && e.airport === 'SFO');
+    expect(r).toBeTruthy();
+    expect(r.heading).toBeGreaterThan(290);
+    expect(r.heading).toBeLessThan(305);
+    expect(r.width).toBeGreaterThan(40);
+    expect(r.ils?.freq).toBeTruthy();
+    expect(runwaySegments(n).length).toBe(n.length / 2);
   });
 });

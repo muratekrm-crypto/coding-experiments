@@ -14,7 +14,7 @@ export const facadeUniforms = {
   uNight: { value: 0 },
   uTime: { value: 0 },
   uSkyColor: { value: new THREE.Color(0x9ec5e8) },
-  uWindowGlow: { value: 1.6 },
+  uWindowGlow: { value: 1.35 },
 };
 
 const VERT_PARS = /* glsl */ `
@@ -96,8 +96,8 @@ const FRAG_MAIN = /* glsl */ `
       litFrac = 0.3; coolMix = 0.35;
     } else if (style < 2.5) {     // glass tower: tint is the glass, mullions lighter
       lo = vec2(0.06, 0.2); hi = vec2(0.94, 0.96);
-      glass = tint * 0.55;
-      wall = mix(tint, vec3(0.75), 0.45);
+      glass = tint * 0.8;
+      wall = mix(tint, vec3(0.78), 0.5);
       litFrac = 0.42; glassy = 1.0; coolMix = 0.6;
     } else if (style < 3.5) {     // industrial: small high strip windows
       lo = vec2(0.1, 0.62); hi = vec2(0.42, 0.8);
@@ -119,18 +119,19 @@ const FRAG_MAIN = /* glsl */ `
     // sky reflection on glass (fresnel)
     vec3 V = normalize(cameraPosition - vWPos);
     float fres = pow(1.0 - clamp(dot(V, wN), 0.0, 1.0), 4.0);
-    float refl = mix(0.12, 0.55, fres) * (0.6 + 0.4 * glassy) * (1.0 - uNight * 0.85);
+    float refl = mix(0.14 + 0.16 * glassy, 0.6, fres) * (1.0 - uNight * 0.85);
     glass = mix(glass, uSkyColor, refl);
     diffuseColor.rgb = mix(wall, glass, win);
     roughnessFactor = mix(0.85, 0.18, win);
     metalnessFactor = mix(0.0, 0.25 * glassy, win);
     // night: random lit windows (per floor clusters), averaged when a pixel covers many windows
     if (uNight > 0.001) {
+      litFrac *= 0.35 + 1.3 * fract(seed * 0.618034 + 0.13);
       float h1 = fHash(cell + vec2(seed * 7.13, seed * 1.91));
       float floorBias = fHash(vec2(cell.y, seed * 3.7)) * 0.9 + 0.3;
       float lit = step(h1, litFrac * floorBias);
       float far = smoothstep(0.35, 1.2, max(fwu, fwv));
-      lit = mix(lit, litFrac * 0.85, far);
+      lit = mix(lit, litFrac * 0.7, far);
       float tone = fHash(cell.yx + 17.0 + seed);
       vec3 lc = mix(warm, cool, step(1.0 - coolMix, tone));
       lc *= 0.55 + 0.9 * fHash(cell * 1.37 + 5.0);

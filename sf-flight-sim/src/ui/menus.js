@@ -114,7 +114,7 @@ export function createMenus(ctx, { layer, t, getCatalog, getSpawns, prefs, onFly
     if (full) {
       list.push(
         segControl({ key: 'lang', label: t('language'), options: [['tr', 'Türkçe'], ['en', 'English']], ...setting('lang') }),
-        rangeControl({ key: 'volume', icon: ICON.wheel, label: t('volume'), min: 0, max: 1, step: 0.01, format: pct, ...setting('volume') }),
+        rangeControl({ key: 'volume', icon: ICON.volume, label: t('volume'), min: 0, max: 1, step: 0.01, format: pct, ...setting('volume') }),
         switchControl({ key: 'showHud', label: t('show_hud'), ...setting('showHud') }),
         switchControl({ key: 'invertPitch', label: t('invert_pitch'), ...setting('invertPitch') }),
         switchControl({ key: 'callouts', label: t('callouts'), get: () => prefs.get('callouts'), set: (v) => prefs.set('callouts', v) }),
@@ -132,7 +132,7 @@ export function createMenus(ctx, { layer, t, getCatalog, getSpawns, prefs, onFly
     const cards = ids.map((id) => {
       const c = aircraftCard(id, catalog[id], t);
       const u = speedUnit(units);
-      const chip = (k, v) => (v != null ? h('span.sfui-chip', h('i', k), `${Math.round(knotsTo(v, units))} ${u}`) : null);
+      const chip = (k, v) => (v != null ? h('span.sfui-chip', h('i', k), `${Math.round(knotsTo(v, units))}`) : null);
       return h(
         'button.sfui-card',
         { type: 'button', dataset: { id }, 'aria-pressed': 'false', onclick: () => S.set('aircraftId', id) },
@@ -142,7 +142,7 @@ export function createMenus(ctx, { layer, t, getCatalog, getSpawns, prefs, onFly
           h('div.sfui-card-title', c.name),
           h('div.sfui-card-tag', c.tag),
           h('div.sfui-card-desc', c.desc),
-          h('div.sfui-card-stats', chip('VR', c.vSpeeds.vr), chip('VREF', c.vSpeeds.vref), chip('VNE', c.vSpeeds.vne)),
+          h('div.sfui-card-stats', chip('VR', c.vSpeeds.vr), chip('VREF', c.vSpeeds.vref), h('span.sfui-chip-unit', u)),
         ),
       );
     });
@@ -252,12 +252,16 @@ export function createMenus(ctx, { layer, t, getCatalog, getSpawns, prefs, onFly
       { keys: ['Backspace'], label: t('b_reset') },
     ].filter(Boolean);
     groups.set(t('grp_view'), [...(groups.get(t('grp_view')) ?? []), ...view]);
+    const pad = ctx.input?.gamepadBindings;
+    if (Array.isArray(pad) && pad.length) {
+      groups.set(t('grp_gamepad'), pad.map((b) => ({ keys: String(b.control ?? '').split(/\s*·\s*/), label: translateLabel(b.label ?? '', lang), raw: true })));
+    }
     return [...groups.entries()].map(([g, rows]) =>
       h(
         'div.sfui-help-group',
         h('h3.sfui-h', g),
         rows.map((r) =>
-          h('div.sfui-help-row', h('span', r.label), h('span.sfui-help-keys', r.keys.map((k) => h('kbd.sfui-kbd', k === 'Mouse' ? '🖱' : keyLabel(k))))),
+          h('div.sfui-help-row', h('span', r.label), h('span.sfui-help-keys', r.keys.map((k) => h('kbd.sfui-kbd', r.raw ? k : k === 'Mouse' ? t('mouse') : keyLabel(k))))),
         ),
       ),
     );
@@ -283,7 +287,8 @@ export function createMenus(ctx, { layer, t, getCatalog, getSpawns, prefs, onFly
       panel = h('div.sfui-panel.wide', modalHead(t('controls'), ICON.keys, () => go('main')), helpView());
     } else {
       const cat = getCatalog();
-      const acName = aircraftCard(S.aircraftId, cat[S.aircraftId], t).name;
+      const acId = ctx.aircraft?.id ?? S.aircraftId;
+      const acName = ctx.aircraft?.config?.name ?? aircraftCard(acId, cat[acId], t).name;
       const sp = getSpawns().find((s) => s.id === S.spawnId);
       panel = h(
         'div.sfui-panel',

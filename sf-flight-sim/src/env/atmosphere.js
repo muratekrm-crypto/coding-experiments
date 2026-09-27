@@ -115,11 +115,11 @@ function miePhase(c) {
 /** Night sky floor (moonless-ish sky + San Francisco light-pollution glow), radiance units. */
 export function nightSkyRadiance(el, out) {
   const s = Math.max(0, Math.sin(el));
-  const zen = [0.0065, 0.0105, 0.022];
-  const hor = [0.016, 0.018, 0.026];
-  const glow = [0.05, 0.03, 0.016]; // sodium/LED city glow near the horizon
-  const t = Math.pow(1 - s, 3);
-  const g = Math.exp(-el / 0.09);
+  const zen = [0.0055, 0.009, 0.019];
+  const hor = [0.0095, 0.0115, 0.018];
+  const glow = [0.026, 0.016, 0.009]; // sodium/LED city glow hugging the horizon
+  const t = Math.pow(1 - s, 4);
+  const g = Math.exp(-el / 0.06);
   for (let c = 0; c < 3; c++) out[c] = zen[c] + (hor[c] - zen[c]) * t + glow[c] * g;
   return out;
 }
@@ -145,7 +145,7 @@ export function createAtmosphere({ width = 48, height = 40, viewerHeight = 250 }
   for (let i = 0; i < W; i++) phis[i] = Math.pow((i + 0.5) / W, 2) * PI;
   for (let j = 0; j < H; j++) els[j] = Math.pow((j + 0.5) / H, 2) * (PI / 2);
 
-  const STEPS = 28;
+  const STEPS = 16;
 
   /**
    * Radiance for one view direction (local frame: y up, sun in the x-y plane).

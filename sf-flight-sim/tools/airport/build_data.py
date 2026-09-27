@@ -140,8 +140,8 @@ def build_runways(ap, feats, cfg):
                     along = (dx * ux + dz * uz) * sgn
                     if along > 0.9 * math.hypot(dx, dz):
                         stop[i] = max(stop[i], round(along, 1))
-        la, lo = to_ll(*a)
-        lb, lob = to_ll(*b)
+        lo, la = to_ll(*a)
+        lob, lb = to_ll(*b)
         print(f'  {ap} {ref}: osm {osm_len:.1f} m, published {length:.1f} m (diff {length - osm_len:+.1f}), '
               f'hdg {h01:.2f}/{(h01 + 180) % 360:.2f}, width {width}, displaced {disp}, stopways {stop}', file=sys.stderr)
         out.append({
@@ -351,7 +351,13 @@ def build_airport(ap, feats, piers, buildings, cfg):
 
     # --- flatten zone -----------------------------------------------------------------------------
     paved = unary_union([rw_full, taxi_area, apron_area])
-    flat = fill_holes(closing(paved.buffer(45), 110))
+    core_fill = []
+    if cfg['core']:
+        # the landside terminal core (roads, garages, terminal ring) is flat fill too
+        lon, lat, rad = cfg['core']
+        cx, cz = xz(lon, lat)
+        core_fill.append(Point(cx, cz).buffer(rad + 90, quad_segs=24))
+    flat = fill_holes(closing(unary_union([paved.buffer(45)] + core_fill), 110))
     flat_polys = sorted(polys_of(flat), key=lambda p: -p.area)
     flat_poly = flat_polys[0].simplify(12)
     extra_flat = [p.simplify(12) for p in flat_polys[1:] if p.area > 20000]

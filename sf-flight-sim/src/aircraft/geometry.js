@@ -200,17 +200,19 @@ export function profileFns(keys) {
   return f;
 }
 
-export function body(keys, { stations = 40, radial = 32, arc = null, cluster = 0.35, capStart = false, capEnd = false } = {}) {
+export function body(keys, { stations = 40, radial = 32, arc = null, cluster = 0.35, capStart = false, capEnd = false, zRange = null } = {}) {
   const zs = keys.map((k) => k.z);
   const f = profileFns(keys);
   const z0 = zs[0];
   const z1 = zs[zs.length - 1];
   const rings = [];
   const zList = [];
+  const za = zRange ? zRange[0] : z0;
+  const zb = zRange ? zRange[1] : z1;
   for (let i = 0; i <= stations; i++) {
     const s = i / stations;
     const sc = (1 - Math.cos(Math.PI * s)) / 2;
-    const z = z0 + (z1 - z0) * (s * (1 - cluster) + sc * cluster);
+    const z = za + (zb - za) * (s * (1 - cluster) + sc * cluster);
     zList.push(z);
   }
   const a0 = arc ? arc[0] : 0;
@@ -481,4 +483,58 @@ export function mirrorX(g) {
   // scale(-1) already mirrored normals via normal matrix; nothing else to do
   nn.needsUpdate = true;
   return m;
+}
+
+/** Turn a surface inside out (for interior liners seen from inside). */
+export function invert(g) {
+  flipWinding(g);
+  const n = g.attributes.normal;
+  for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i));
+  return g;
+}
+
+/** Point on a body() surface at station z, left-side v (0..0.5); side = -1 left, +1 right; inset scales toward the axis. */
+export function surfacePoint(prof, z, v, side = -1, inset = 1) {
+  const th = v * 2 * Math.PI;
+  const s = Math.sin(th);
+  const c = Math.cos(th);
+  const up = c >= 0;
+  const n = up ? prof.nt(z) : prof.nb(z);
+  const x = prof.x(z) + side * prof.w(z) * spow(s, 2 / n) * inset;
+  const y = prof.y(z) + (up ? prof.ht(z) : prof.hb(z)) * spow(c, 2 / n) * inset;
+  return new THREE.Vector3(x, y, z);
+}
+
+/** Tube through a polyline of points (radius r). */
+export function polyTube(points, r, radial = 6) {
+  const parts = [];
+  for (let i = 0; i < points.length - 1; i++) parts.push(cylinderBetween(points[i], points[i + 1], r, r, radial, true));
+  return merge(parts);
+}
+
+/**
+ * Strip over a body() surface (e.g. an interior liner): for each station z, points from left-side
+ * v0(z) to v1(z) on `side` (-1 left, +1 right), pulled in by `inset`, faces pointing INWARD.
+ */
+export function surfaceStrip(prof, zs, v0, v1, side, { inset = 0.97, n = 6 } = {}) {
+  const rings = zs.map((z) => {
+    const a = v0(z);
+    const b = v1(z);
+    const r = [];
+    for (let i = 0; i <= n; i++) r.push(surfacePoint(prof, z, a + ((b - a) * i) / n, side, inset));
+    return r;
+  });
+  const centers = zs.map((z) => new THREE.Vector3(prof.x(z), prof.y(z), z));
+  return loft(rings, { centers, flip: true });
+}
+
+/** Single-sided quad from 4 corners (in order around the edge), facing direction `facing`. */
+export function quad(a, b, c, d, facing) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, d.x, d.y, d.z], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+  const n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a));
+  g.setIndex(facing && n.dot(facing) < 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]);
+  g.computeVertexNormals();
+  return g;
 }

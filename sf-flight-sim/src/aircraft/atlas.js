@@ -22,9 +22,11 @@ export const SWATCHES = {
   rubber: { r: 0.92, m: 0.0 },
   plastic: { r: 0.55, m: 0.0 },
   glass: { r: 0.05, m: 0.25 },
-  lamp: { r: 0.2, m: 0.0, e: 1 },
-  hot: { r: 0.6, m: 0.5, e: 1 },
-  screen: { r: 0.15, m: 0.0, e: 1 },
+  lamp: { r: 0.2, m: 0.0, e: '#fff6e0' },
+  lampRed: { r: 0.2, m: 0.0, e: '#ff2a1a' },
+  lampGreen: { r: 0.2, m: 0.0, e: '#2aff55' },
+  hud: { r: 0.3, m: 0.0, e: '#3dff6a' },
+  screen: { r: 0.15, m: 0.0, e: '#ffffff' },
 };
 
 const REGIONS = {
@@ -95,7 +97,7 @@ export class Atlas {
       this.c.fillRect(cx, cy, sw, sh);
       this.o.fillStyle = ormStyle(s.r, s.m);
       this.o.fillRect(cx / 4, cy / 4, sw / 4, sh / 4);
-      this.e.fillStyle = s.e ? '#ffffff' : '#000000';
+      this.e.fillStyle = s.e || '#000000';
       this.e.fillRect(cx / 4, cy / 4, sw / 4, sh / 4);
       this._swatchUV[name] = [(cx + sw / 2) / this.W, (cy + sh / 2) / this.H];
     });

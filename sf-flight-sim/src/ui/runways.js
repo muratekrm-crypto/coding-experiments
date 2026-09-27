@@ -10,9 +10,9 @@ import { latLonToLocal, headingFromDir, FT } from '../core/geo.js';
 
 /** Built-in SFO fallback (FAA threshold coordinates, rounded). */
 const SFO_FALLBACK = [
-  { a: '28R', b: '10L', aLat: 37.613534, aLon: -122.357141, bLat: 37.628735, bLon: -122.393392, width: 200 * FT, ilsA: { freq: '111.70', ident: 'IGWQ' } },
-  { a: '28L', b: '10R', aLat: 37.611712, aLon: -122.358349, bLat: 37.626463, bLon: -122.393105, width: 200 * FT, ilsA: { freq: '109.55', ident: 'ISFO' } },
-  { a: '01R', b: '19L', aLat: 37.606329, aLon: -122.381009, bLat: 37.62693, bLon: -122.366968, width: 200 * FT, ilsB: { freq: '108.90', ident: 'ISIA' } },
+  { a: '28R', b: '10L', aLat: 37.613534, aLon: -122.357141, bLat: 37.628735, bLon: -122.393392, width: 200 * FT, ilsA: { freq: '111.70', ident: 'I-SFO', real: true } },
+  { a: '28L', b: '10R', aLat: 37.611712, aLon: -122.358349, bLat: 37.626463, bLon: -122.393105, width: 200 * FT, ilsA: { freq: '109.55', ident: 'I-GWQ', real: true } },
+  { a: '01R', b: '19L', aLat: 37.606329, aLon: -122.381009, bLat: 37.62693, bLon: -122.366968, width: 200 * FT, ilsB: { freq: '108.90', ident: 'I-SIA', real: true } },
   { a: '01L', b: '19R', aLat: 37.607897, aLon: -122.382919, bLat: 37.626379, bLon: -122.370296, width: 200 * FT },
 ];
 
@@ -22,7 +22,7 @@ export function fallbackRunways() {
     const A = latLonToLocal(r.aLat, r.aLon);
     const B = latLonToLocal(r.bLat, r.bLon);
     const len = Math.hypot(B.x - A.x, B.z - A.z);
-    const common = { airport: 'SFO', elev: 4, length: len, width: r.width, gsDeg: 3 };
+    const common = { airport: 'SFO', elev: 4, length: len, width: r.width, gsDeg: 3, gsOrigin: 300 };
     ends.push({ ...common, ident: r.a, x: A.x, z: A.z, farX: B.x, farZ: B.z, heading: headingFromDir(B.x - A.x, B.z - A.z), ils: r.ilsA ?? null });
     ends.push({ ...common, ident: r.b, x: B.x, z: B.z, farX: A.x, farZ: A.z, heading: headingFromDir(A.x - B.x, A.z - B.z), ils: r.ilsB ?? null });
   }
@@ -53,7 +53,8 @@ function readPos(o) {
 
 function readIdent(o) {
   for (const k of ['ident', 'designator', 'id', 'name', 'runway', 'rwy']) {
-    if (typeof o?.[k] === 'string' && /^\d{1,2}[LRC]?$/i.test(o[k].trim())) return o[k].trim().toUpperCase();
+    const m = typeof o?.[k] === 'string' ? /^(\d{1,2})([LRC]?)$/i.exec(o[k].trim()) : null;
+    if (m) return m[1].padStart(2, '0') + m[2].toUpperCase();
   }
   for (const k of ['ident', 'designator', 'name', 'id']) if (typeof o?.[k] === 'string') return o[k];
   return null;
@@ -68,13 +69,16 @@ function readHeading(o) {
 
 function readIls(o) {
   const ils = o?.ils ?? o?.ILS ?? o?.localizer ?? null;
-  if (!ils) return o?.hasIls || o?.ilsFreq ? { freq: o.ilsFreq ?? '', ident: o.ilsIdent ?? '' } : null;
-  if (ils === true) return { freq: '', ident: '' };
+  if (!ils) return o?.hasIls || o?.ilsFreq ? { freq: o.ilsFreq ?? '', ident: o.ilsIdent ?? '', real: true } : null;
+  if (ils === true) return { freq: '', ident: '', real: true };
+  const f = ils.freq ?? ils.frequency ?? ils.freqMHz ?? ils.mhz ?? '';
   return {
-    freq: ils.freq ?? ils.frequency ?? ils.mhz ?? '',
+    freq: typeof f === 'number' ? f.toFixed(2) : f ?? '',
     ident: ils.ident ?? ils.id ?? ils.name ?? '',
-    gsDeg: num(ils.glideslope) ?? num(ils.gs) ?? num(ils.gsDeg) ?? num(ils.glideSlope) ?? num(ils.angle) ?? null,
-    tch: num(ils.tch) ?? null,
+    gsDeg: num(ils.glideslopeDeg) ?? num(ils.glideslope) ?? num(ils.gs) ?? num(ils.gsDeg) ?? num(ils.glideSlope) ?? num(ils.angle) ?? null,
+    tch: num(ils.tchM) ?? num(ils.tch) ?? null,
+    // `real: false` = synthetic guidance only (no published ILS)
+    real: ils.real !== false && !!(f || ils.ident),
   };
 }
 
@@ -83,11 +87,14 @@ function makeEnd(raw, airport, far, extra = {}) {
   if (!p) return null;
   let heading = readHeading(raw);
   const fp = far ? readPos(far) : null;
+  const sp = raw.start && typeof raw.start === 'object' ? readPos(raw.start) : null;
   if (heading === null && fp) heading = headingFromDir(fp.x - p.x, fp.z - p.z);
   if (heading === null) return null;
-  const length = num(raw.length) ?? num(extra.length) ?? (fp ? Math.hypot(fp.x - p.x, fp.z - p.z) : 3000);
+  const length = (fp ? Math.hypot(fp.x - p.x, fp.z - p.z) : null) ?? num(raw.landingDistanceM) ?? num(raw.lengthM) ?? num(raw.length) ?? num(extra.length) ?? 3000;
   const rad = (heading * Math.PI) / 180;
   const ils = readIls(raw);
+  const gsDeg = ils?.gsDeg ?? num(raw.glideslope) ?? num(raw.gsDeg) ?? 3;
+  const tch = ils?.tch ?? num(raw.tchM) ?? null;
   return {
     ident: readIdent(raw) ?? '??',
     airport: raw.airport ?? extra.airport ?? 'SFO',
@@ -96,11 +103,16 @@ function makeEnd(raw, airport, far, extra = {}) {
     elev: num(raw.elevation) ?? num(raw.elev) ?? num(raw.alt) ?? num(raw.y) ?? num(extra.elev) ?? 4,
     heading,
     length,
-    width: num(raw.width) ?? num(extra.width) ?? 45,
-    gsDeg: ils?.gsDeg ?? num(raw.glideslope) ?? num(raw.gsDeg) ?? 3,
-    ils,
+    width: num(raw.widthM) ?? num(raw.width) ?? num(extra.width) ?? 45,
+    gsDeg,
+    // distance past the threshold where the glide path meets the runway (TCH / tan(gs))
+    gsOrigin: tch != null ? tch / Math.tan((gsDeg * Math.PI) / 180) : 300,
+    ils: ils && ils.real ? ils : null,
     farX: fp ? fp.x : p.x + Math.sin(rad) * length,
     farZ: fp ? fp.z : p.z - Math.cos(rad) * length,
+    // start of the pavement (differs from the threshold when it is displaced)
+    startX: sp ? sp.x : p.x,
+    startZ: sp ? sp.z : p.z,
   };
 }
 
@@ -179,14 +191,14 @@ export function runwaySegments(ends) {
     for (let k = 0; k < ends.length; k++) {
       if (k === i || used.has(k)) continue;
       const b = ends[k];
-      if (Math.hypot(b.x - a.farX, b.z - a.farZ) < 250) {
+      if (Math.hypot((b.startX ?? b.x) - a.farX, (b.startZ ?? b.z) - a.farZ) < 250) {
         j = k;
         break;
       }
     }
     used.add(i);
     if (j >= 0) used.add(j);
-    segs.push({ x1: a.x, z1: a.z, x2: a.farX, z2: a.farZ, width: a.width, a: a.ident, b: j >= 0 ? ends[j].ident : '', airport: a.airport });
+    segs.push({ x1: a.startX ?? a.x, z1: a.startZ ?? a.z, x2: a.farX, z2: a.farZ, width: a.width, a: a.ident, b: j >= 0 ? ends[j].ident : '', airport: a.airport });
   }
   return segs;
 }

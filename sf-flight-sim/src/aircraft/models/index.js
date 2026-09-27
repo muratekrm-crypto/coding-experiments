@@ -6,9 +6,13 @@
 //   wheels[], mainWheels[], exhausts[{pos, dir, radius, afterburner?}], landingLights[{pos, dir}],
 //   lights[{kind:'nav'|'strobe'|'beacon'|'landing', side?, pos, color}], engine
 import { buildC172 } from './c172.js';
+import { buildB737 } from './b737.js';
+import { buildFA18 } from './fa18.js';
 
 const BUILDERS = {
   c172: buildC172,
+  b737: buildB737,
+  fa18: buildFA18,
 };
 
 export const MODEL_IDS = Object.keys(BUILDERS);

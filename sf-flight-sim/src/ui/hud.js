@@ -6,7 +6,7 @@ import {
   wrap360, angleDiff, formatHeading, clamp, isMetric, MPS_TO_FPM,
 } from './units.js';
 import { approachGeometry, selectApproach, glideslopeValid } from './ils.js';
-import { createWarningMonitor, hasRetractableGear } from './warnings.js';
+import { createWarningMonitor, hasRetractableGear, stallSpeedKt, flapLimitKt, critAoaDeg } from './warnings.js';
 import { headingFromDir, FT, KT } from '../core/geo.js';
 
 const DEG = Math.PI / 180;
@@ -81,6 +81,7 @@ function sizeCanvas(c, lw, lh, s) {
 /** Afterburner heuristic (flight config may expose it explicitly). */
 export function afterburnerOn(s, cfg, id) {
   if (typeof s.afterburner === 'boolean') return s.afterburner;
+  if (typeof s.afterburner === 'number' && (cfg?.afterburner || s.afterburner > 0)) return s.afterburner > 0.05;
   if (cfg?.afterburner === false) return false;
   const thr = cfg?.afterburnerThreshold ?? 0.95;
   return (cfg?.afterburner || (cfg?.id ?? id) === 'fa18') && (s.throttle ?? 0) >= thr;
@@ -149,6 +150,8 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
       rects.pfdTop = H - m - PFD_H * s;
       rects.map = { top: m, right: m, size: Math.round(clamp(H * 0.3, 140, 250)) };
       rects.warnTop = Math.round(H * 0.16);
+      rects.toastTop = 14;
+      rects.fps = true;
     } else if (H >= W) {
       // phone portrait: instruments on top, touch controls at the bottom
       s = Math.min((W - 2 * m) / PFD_W, (H * 0.27) / PFD_H);
@@ -160,7 +163,9 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
       place(sys.cv, { left, top: m + PFD_H * s + 4 });
       const below = m + (PFD_H + STRIP_H) * s + 12;
       rects.map = { top: below, right: m, size: Math.round(clamp(W * 0.3, 96, 140)) };
-      rects.warnTop = Math.round(below + 8);
+      rects.warnTop = Math.round(below + rects.map.size + 12);
+      rects.toastTop = Math.round(below + rects.map.size + 60);
+      rects.fps = false;
     } else {
       // phone landscape
       s = Math.min((W * 0.44) / PFD_W, (H - 200) / PFD_H);
@@ -171,7 +176,10 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
       place(pfd.cv, { left: m, top: m });
       place(sys.cv, { right: m, top: m });
       rects.map = { top: m + STRIP_H * s + 8, right: m, size: Math.round(clamp(H * 0.26, 80, 110)) };
-      rects.warnTop = Math.round(H * 0.55);
+      const pfdBottom = m + PFD_H * s;
+      rects.toastTop = Math.round(pfdBottom + 8);
+      rects.warnTop = Math.round(pfdBottom + 52);
+      rects.fps = false;
     }
     warnEl.style.top = `${rects.warnTop}px`;
     return rects;
@@ -196,8 +204,14 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
     g.fill();
   }
 
-  /** Rolling last-digit readout (speed). */
-  function drumSpeed(g, v, xRight, cy, lh) {
+  function clipRect(g, r) {
+    g.beginPath();
+    g.rect(r[0], r[1], r[2], r[3]);
+    g.clip();
+  }
+
+  /** Rolling last-digit readout (speed). rollClip / mainClip: [x, y, w, h]. */
+  function drumSpeed(g, v, xRight, cy, lh, rollClip, mainClip) {
     v = Math.max(0, v);
     const n = Math.floor(v);
     const frac = v - n;
@@ -207,45 +221,55 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
     g.fillStyle = C.text;
     g.textAlign = 'right';
     g.textBaseline = 'middle';
-    for (let k = -1; k <= 2; k++) {
+    g.save();
+    clipRect(g, rollClip);
+    for (let k = -2; k <= 2; k++) {
       const d = (((last + k) % 10) + 10) % 10;
       g.fillText(String(d), xRight, cy - (k - frac) * lh + 1);
     }
+    g.restore();
+    g.save();
+    clipRect(g, mainClip);
     const hx = xRight - 12;
     if (last === 9) {
       if (high > 0) g.fillText(String(high), hx, cy + frac * lh + 1);
       g.fillText(String(high + 1), hx, cy - (1 - frac) * lh + 1);
     } else if (high > 0) g.fillText(String(high), hx, cy + 1);
+    g.restore();
   }
 
-  /** Altitude readout: big thousands/hundreds + rolling last two digits in `step` increments. */
-  function drumAlt(g, a, xRight, cy, step) {
-    const neg = a < 0;
-    const av = Math.abs(a);
+  /** Altitude readout: big hundreds+ digits + rolling last two digits in `step` increments. */
+  function drumAlt(g, a, xRight, cy, step, rollClip, mainClip) {
     g.textBaseline = 'middle';
-    if (neg) {
-      text(g, `−${Math.round(av)}`, xRight, cy + 1, F(17, 700), C.text, 'right');
+    if (a < 0) {
+      text(g, `−${Math.round(-a)}`, xRight, cy + 1, F(17, 700), C.text, 'right');
       return;
     }
-    const lh = 16;
-    const r = av % 100;
+    const lh = 17;
+    const r = a % 100;
     const idx = Math.floor(r / step);
     const frac = (r - idx * step) / step;
     const count = 100 / step;
-    g.font = F(14, 700);
+    g.font = F(14.5, 700);
     g.fillStyle = C.text;
     g.textAlign = 'right';
-    for (let k = -1; k <= 2; k++) {
+    g.save();
+    clipRect(g, rollClip);
+    for (let k = -2; k <= 2; k++) {
       const val = ((((idx + k) % count) + count) % count) * step;
       g.fillText(String(val).padStart(2, '0'), xRight, cy - (k - frac) * lh + 1);
     }
-    let high = Math.floor(av / 100);
-    const hx = xRight - 20;
+    g.restore();
+    const high = Math.floor(a / 100);
+    const hx = xRight - 21;
+    g.save();
+    clipRect(g, mainClip);
     g.font = F(19, 700);
     if (idx === count - 1) {
       if (high > 0) g.fillText(String(high), hx, cy + frac * lh + 1);
       g.fillText(String(high + 1), hx, cy - (1 - frac) * lh + 1);
     } else if (high > 0) g.fillText(String(high), hx, cy + 1);
+    g.restore();
   }
 
   // ------------------------------------------------------------------ PFD parts
@@ -272,8 +296,7 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
 
     // pitch ladder, clipped to a central window
     g.save();
-    g.beginPath();
-    g.arc(CX, CY - 4, 104, 0, Math.PI * 2);
+    roundRect(g, CX - 106, CY - 104, 212, 178, 46);
     g.clip();
     g.translate(CX, CY);
     g.rotate(-roll * DEG);
@@ -418,7 +441,7 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
     // colour bands
     const vs = cfg?.vSpeeds ?? {};
     const bx = r.x + r.w - 5;
-    const stall = vs.stall ?? vs.vs;
+    const stall = stallSpeedKt(vs, s.flaps ?? 0);
     if (stall) {
       const vst = knotsTo(stall, units);
       g.fillStyle = C.red;
@@ -427,8 +450,10 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
       g.fillRect(bx, yOf(vst * 1.1), 5, yOf(vst) - yOf(vst * 1.1));
     }
     const vne = vs.vne ?? vs.vmo;
-    if (vne) {
-      const vn = knotsTo(vne, units);
+    const vfe = flapLimitKt(vs, s.flapsDetent ?? 0);
+    const vmax = vfe && vne ? Math.min(vne, vfe) : vne ?? vfe;
+    if (vmax) {
+      const vn = knotsTo(vmax, units);
       const top = yOf(ias + range);
       const bottom = yOf(vn);
       if (bottom > top) {
@@ -470,7 +495,9 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
     }
     g.restore();
     // V-speed bugs (outside the tape, toward the ADI)
-    const bugs = [['v1', '1'], ['vr', 'R'], ['v2', '2'], ['vref', 'REF'], ['vx', 'X'], ['vy', 'Y']];
+    // contextual bugs: take-off speeds on the ground / climbing, VREF when descending
+    const takeoff = s.onGround || (s.verticalSpeed ?? 0) > 0.5;
+    const bugs = takeoff ? [['v1', '1'], ['vr', 'R'], ['v2', '2'], ['vx', 'X'], ['vy', 'Y']] : [['vref', 'REF']];
     g.font = F(9.5, 750);
     g.textAlign = 'left';
     for (const [k, lbl] of bugs) {
@@ -486,17 +513,24 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
       g.fillStyle = C.cyan;
       g.fillText(lbl, r.x + r.w + 4, y);
     }
-    // readout box with pointer
+    // readout box with pointer + taller rolling window for the last digit (Boeing style)
     const bw = r.w - 4;
-    const bh = 32;
+    const hb = 15; // half height of the main box
+    const hw = 24; // half height of the rolling window
+    const x0 = r.x + bw - 21;
+    const x1 = r.x + bw - 5;
     g.beginPath();
-    g.moveTo(r.x + 1, cy - bh / 2);
-    g.lineTo(r.x + bw - 6, cy - bh / 2);
-    g.lineTo(r.x + bw - 6, cy - 7);
-    g.lineTo(r.x + bw + 2, cy);
-    g.lineTo(r.x + bw - 6, cy + 7);
-    g.lineTo(r.x + bw - 6, cy + bh / 2);
-    g.lineTo(r.x + 1, cy + bh / 2);
+    g.moveTo(r.x + 1, cy - hb);
+    g.lineTo(x0, cy - hb);
+    g.lineTo(x0, cy - hw);
+    g.lineTo(x1, cy - hw);
+    g.lineTo(x1, cy - 7);
+    g.lineTo(r.x + bw + 3, cy);
+    g.lineTo(x1, cy + 7);
+    g.lineTo(x1, cy + hw);
+    g.lineTo(x0, cy + hw);
+    g.lineTo(x0, cy + hb);
+    g.lineTo(r.x + 1, cy + hb);
     g.closePath();
     const overspeed = vne && ias > knotsTo(vne, units);
     const slow = stall && !s.onGround && ias < knotsTo(stall, units) * 1.05;
@@ -505,12 +539,7 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
     g.strokeStyle = overspeed || slow ? C.red : 'rgba(255,255,255,0.85)';
     g.lineWidth = 1.4;
     g.stroke();
-    g.save();
-    g.beginPath();
-    g.rect(r.x + 2, cy - bh / 2 + 1, bw - 9, bh - 2);
-    g.clip();
-    drumSpeed(g, ias, r.x + bw - 10, cy, 19);
-    g.restore();
+    drumSpeed(g, ias, x1 - 3, cy, 20, [x0 + 1, cy - hw + 1, x1 - x0 - 1, hw * 2 - 2], [r.x + 2, cy - hb + 1, x0 - r.x - 2, hb * 2 - 2]);
     // captions
     g.textBaseline = 'middle';
     text(g, speedUnit(units), r.x + r.w / 2, r.y - 11, F(11, 700, SANS), C.dim, 'center');
@@ -565,15 +594,22 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
       if (isMajor && Math.abs(y - cy) > 16) g.fillText(String(a), r.x + r.w - 6, y);
     }
     g.restore();
-    // readout box pointing left
-    const bh = 34;
+    // readout box pointing left + taller window for the rolling last two digits
+    const hb = 16;
+    const hw = 26;
+    const x0 = r.x + r.w - 27;
+    const x1 = r.x + r.w - 1;
     g.beginPath();
     g.moveTo(r.x - 3, cy);
     g.lineTo(r.x + 6, cy - 7);
-    g.lineTo(r.x + 6, cy - bh / 2);
-    g.lineTo(r.x + r.w - 1, cy - bh / 2);
-    g.lineTo(r.x + r.w - 1, cy + bh / 2);
-    g.lineTo(r.x + 6, cy + bh / 2);
+    g.lineTo(r.x + 6, cy - hb);
+    g.lineTo(x0, cy - hb);
+    g.lineTo(x0, cy - hw);
+    g.lineTo(x1, cy - hw);
+    g.lineTo(x1, cy + hw);
+    g.lineTo(x0, cy + hw);
+    g.lineTo(x0, cy + hb);
+    g.lineTo(r.x + 6, cy + hb);
     g.lineTo(r.x + 6, cy + 7);
     g.closePath();
     g.fillStyle = '#05080c';
@@ -581,12 +617,7 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
     g.strokeStyle = 'rgba(255,255,255,0.85)';
     g.lineWidth = 1.4;
     g.stroke();
-    g.save();
-    g.beginPath();
-    g.rect(r.x + 7, cy - bh / 2 + 1, r.w - 9, bh - 2);
-    g.clip();
-    drumAlt(g, alt, r.x + r.w - 5, cy, metric ? 10 : 20);
-    g.restore();
+    drumAlt(g, alt, x1 - 3, cy, metric ? 10 : 20, [x0 + 1, cy - hw + 1, x1 - x0 - 2, hw * 2 - 2], [r.x + 7, cy - hb + 1, x0 - r.x - 7, hb * 2 - 2]);
     text(g, altUnit(units), r.x + r.w / 2, r.y - 11, F(11, 700, SANS), C.dim, 'center');
     text(g, metric ? 'QNH 1013' : 'STD 29.92', r.x + r.w / 2, r.y + r.h + 12, F(10, 650), C.cyan, 'center');
   }
@@ -638,10 +669,10 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
     const shown = Math.round(v / stepR) * stepR;
     if (Math.abs(shown) >= (metric ? 0.5 : 100)) {
       const str = `${shown > 0 ? '+' : '−'}${metric ? Math.abs(shown).toFixed(1) : Math.abs(shown)}`;
-      const ty = shown > 0 ? r.y - 1 : r.y + r.h + 1;
+      const ty = shown > 0 ? r.y - 11 : r.y + r.h + 11;
       text(g, str, r.x + r.w / 2 - 4, ty, F(11, 700), C.green, 'center');
     } else {
-      text(g, metric ? 'M/S' : 'V/S', r.x + r.w / 2 - 4, r.y - 1, F(10, 700, SANS), C.dim, 'center');
+      text(g, metric ? 'M/S' : 'V/S', r.x + r.w / 2 - 4, r.y - 11, F(10, 700, SANS), C.dim, 'center');
     }
   }
 
@@ -920,7 +951,7 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
     const piston = (cfg?.engine ?? (id === 'c172' ? 'piston' : 'jet')) === 'piston';
     const frac = clamp(s.engineRpm ?? 0, 0, 1.15);
     if (piston) {
-      const max = cfg?.maxRpm ?? 2700;
+      const max = cfg?.powerplant?.maxRpm ?? cfg?.maxRpm ?? 2700;
       const rpm = frac * max;
       return { piston, label: 'RPM', value: String(Math.round(rpm / 10) * 10), frac: rpm / 3000, redline: max / 3000, green: [2100 / 3000, max / 3000] };
     }
@@ -975,11 +1006,13 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
 
   function flapsInfo(s, cfg) {
     const det = cfg?.flapDetents;
+    const labels = cfg?.flapLabels;
     const d = s.flapsDetent ?? 0;
     let label;
-    if (Array.isArray(det) && det.length) {
+    if (Array.isArray(labels) && labels[d] != null) label = d === 0 && /^0°?$/.test(String(labels[0])) ? 'UP' : String(labels[d]);
+    else if (Array.isArray(det) && det.length) {
       const deg = det[clamp(d, 0, det.length - 1)];
-      label = deg === 0 ? 'UP' : d === det.length - 1 && det.length > 2 ? `${deg}°` : `${deg}°`;
+      label = deg === 0 ? 'UP' : `${deg}°`;
     } else label = d === 0 ? 'UP' : String(d);
     const n = Array.isArray(det) && det.length > 1 ? det.length - 1 : null;
     return { label, frac: clamp(s.flaps ?? 0, 0, 1), target: n ? clamp(d / n, 0, 1) : null, ticks: n };
@@ -987,7 +1020,7 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
 
   function drawFlaps(g, x, y, w, fi) {
     text(g, 'FLAPS', x, y, F(10, 800, SANS), C.dim);
-    text(g, fi.label, x + w, y, F(12, 750), fi.label === 'UP' ? C.text : C.cyan, 'right');
+    text(g, fi.label, x + w, y, F(12, 750), fi.label === 'UP' || fi.label === 'AUTO' ? C.text : C.cyan, 'right');
     const by = y + 12;
     g.fillStyle = 'rgba(255,255,255,0.10)';
     roundRect(g, x, by, w, 6, 3);
@@ -1057,7 +1090,7 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
   }
 
   function aoaColor(s, cfg) {
-    const lim = cfg?.stallAoa ?? cfg?.alphaMax ?? cfg?.criticalAoa ?? (cfg?.id === 'fa18' ? 35 : 16);
+    const lim = critAoaDeg(cfg);
     const a = s.aoa ?? 0;
     return a > lim ? C.red : a > lim * 0.85 ? C.amber : C.text;
   }
