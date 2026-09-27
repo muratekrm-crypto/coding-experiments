@@ -15,7 +15,7 @@ import { selectApproach } from './ils.js';
 const MAP_BASE = 212;
 
 /** Width of the cockpit data strip (CSS px). */
-export const STRIP_W = 470;
+export const STRIP_W = 520;
 
 /**
  * Pure layout computation.

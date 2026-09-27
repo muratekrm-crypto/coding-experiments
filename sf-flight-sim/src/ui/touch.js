@@ -6,6 +6,9 @@ import { t } from './i18n.js';
 import { icon } from './art.js';
 
 const CAMERA_CYCLE = ['chase', 'cockpit', 'orbit', 'tower', 'flyby'];
+// throttle lever travel: keep the label (top) and the value (bottom) readable at any setting
+const THR_TOP = 30;
+const THR_BOTTOM = 30;
 
 /**
  * @param {object} ctx
@@ -69,7 +72,7 @@ export function createTouchControls(ctx, deps) {
   let thrOverride = null;
   const thrMove = (e) => {
     const r = throttle.getBoundingClientRect();
-    const v = clamp(1 - (e.clientY - r.top - 18) / (r.height - 36), 0, 1);
+    const v = clamp(1 - (e.clientY - r.top - THR_TOP) / (r.height - THR_TOP - THR_BOTTOM), 0, 1);
     thrOverride = Math.round(v * 50) / 50;
     override('throttle', thrOverride);
   };
@@ -197,8 +200,10 @@ export function createTouchControls(ctx, deps) {
       const s = ctx.aircraft?.state;
       const info = deps.info();
       const thr = thrOverride ?? s?.throttle ?? ctx.input?.controls?.throttle ?? 0;
-      fill.style.height = `${(thr * 100).toFixed(1)}%`;
-      handle.style.top = `${(18 + (1 - thr) * (throttle.clientHeight - 36)).toFixed(1)}px`;
+      const travel = throttle.clientHeight - THR_TOP - THR_BOTTOM;
+      const hy = THR_TOP + (1 - thr) * travel;
+      handle.style.top = `${hy.toFixed(1)}px`;
+      fill.style.height = `${Math.max(0, throttle.clientHeight - hy).toFixed(1)}px`;
       const txt = `${Math.round(thr * 100)}`;
       if (tVal.textContent !== txt) {
         tVal.textContent = txt;

@@ -787,6 +787,7 @@ export function drawDataStrip(g, d, e, w, h = STRIP_H) {
   if (e) cells.push(cell(5, 'THR', String(Math.round(e.throttle * 100)), '%', e.afterburner > 0.02 ? '#ff8a2b' : C.white));
   const ilsW = d.ils ? 112 : 0;
   const cw = (w - ilsW) / cells.length;
+  const vf = cw < 74 ? 15 : 17; // narrower cells: smaller digits
   for (let i = 0; i < cells.length; i++) {
     const c = cells[i];
     const cx = cw * i + cw / 2;
@@ -798,16 +799,17 @@ export function drawDataStrip(g, d, e, w, h = STRIP_H) {
     g.font = font(9, 800);
     g.fillStyle = C.cyan;
     g.fillText(c.k, cx, 12);
-    g.font = font(17, 800);
+    g.font = font(vf, 800);
     const vw = g.measureText(c.v).width;
     g.font = font(9, 700);
-    const uw = c.u ? g.measureText(c.u).width + 3 : 0;
+    let uw = c.u ? g.measureText(c.u).width + 3 : 0;
+    if (vw + uw > cw - 8) uw = 0; // no room for the unit: the header already implies it
     const x0 = cx - (vw + uw) / 2;
     g.textAlign = 'left';
-    g.font = font(17, 800);
+    g.font = font(vf, 800);
     g.fillStyle = c.color;
     g.fillText(c.v, x0, h / 2 + 7);
-    if (c.u) {
+    if (uw) {
       g.font = font(9, 700);
       g.fillStyle = C.dim;
       g.fillText(c.u, x0 + vw + 3, h / 2 + 9);
