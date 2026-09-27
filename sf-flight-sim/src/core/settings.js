@@ -54,10 +54,15 @@ export class Settings {
   constructor(events) {
     this.events = events;
     this.values = { ...DEFAULTS };
+    let saved = false;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) Object.assign(this.values, JSON.parse(raw));
+      if (raw) { Object.assign(this.values, JSON.parse(raw)); saved = true; }
     } catch { /* storage unavailable */ }
+    // First run on a phone/tablet: start on the 'low' preset (mobile GPUs + thermal limits).
+    if (!saved && typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) {
+      Object.assign(this.values, QUALITY_PRESETS.low, { quality: 'low' });
+    }
   }
 
   get(key) { return this.values[key]; }
