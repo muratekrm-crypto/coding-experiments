@@ -329,7 +329,22 @@
     if (a !== undefined && a < 1) { var ga = g.globalAlpha; g.globalAlpha = ga * a; g.drawImage(e.c, x - e.ax, y - e.ay, e.w, e.h); g.globalAlpha = ga; return; }
     g.drawImage(e.c, x - e.ax, y - e.ay, e.w, e.h);
   }
-  LIB._sprite = sprite; LIB._blit = blit;
+  /* spriteFit(key, build): build() → { box: [x0, y0, x1, y1] (local), draw(ctx) } —
+     the canvas is sized to the box; entry anchors map local (0,0) to the call point */
+  function spriteFit(key, build) {
+    var s = bucket(), k = key + '@' + s, e = sprGet(k);
+    if (e) { return e; }
+    var B = build(), bx = B.box, pad = B.pad || 2;
+    var x0 = bx[0] - pad, y0 = bx[1] - pad, bw = bx[2] - bx[0] + pad * 2, bh = bx[3] - bx[1] + pad * 2;
+    var cw = Math.max(2, Math.ceil(bw * s) + 2), ch = Math.max(2, Math.ceil(bh * s) + 2);
+    var c = mkCanvas(cw, ch), cg = c.getContext('2d');
+    cg.setTransform(s, 0, 0, s, 1 - x0 * s, 1 - y0 * s);
+    try { B.draw(cg); } catch (err) { /* blank */ }
+    e = { c: c, s: s, ax: -x0 + 1 / s, ay: -y0 + 1 / s, w: cw / s, h: ch / s, px: cw * ch };
+    sprPut(k, e);
+    return e;
+  }
+  LIB._sprite = sprite; LIB._blit = blit; LIB._spriteFit = spriteFit;
 
   /* soft round sprites (glows, smoke puffs) */
   var SOFT = {};
@@ -857,7 +872,7 @@
       shF: -3, elF: 12, shB: 6, elB: 14, handF: 'fist', handB: 'fist', seat: 0, pad: 0, anchor: 'feet', carry: carry || null };
     t = num(t, 0);
     var w1 = 0, w2 = 0;
-    if (talk) { w1 = Math.sin(t * 7.4 + 0.3); w2 = Math.sin(t * 11.1 + 1.1); }
+    if (talk) { var kp = Math.floor(t * 5 + num(phase, 0) * 6) % 6; w1 = [0.2, 0.85, 1, 0.45, -0.35, -0.1][kp]; w2 = [0, 0.65, 0.25, -0.45, 0.35, 0.85][kp]; }
     switch (name) {
       case 'walk': case 'march': case 'run': {
         var rate = name === 'run' ? 1.35 : (name === 'march' ? 0.95 : 0.8);
@@ -1108,7 +1123,8 @@
 
   /* --- build all parts of a figure (local coords: feet at 0,0; facing +x) --- */
   function figParts(F, J, tier, t) {
-    var h = F.h, u = h / F.heads, parts = [], pts = {};
+    var h = F.h, u = h / F.heads, parts = [], pts = {}, BB = [1e9, 1e9, -1e9, -1e9];
+    function bb(x, y, r) { if (x - r < BB[0]) { BB[0] = x - r; } if (y - r < BB[1]) { BB[1] = y - r; } if (x + r > BB[2]) { BB[2] = x + r; } if (y + r > BB[3]) { BB[3] = y + r; } }
     var ch = F.child ? 0.72 : 1;
     var TH = 1.86 * ch, SH = 1.8 * ch, FT = 0.24, UA = 1.4 * ch, FA = 1.18 * ch, TL = (F.child ? 2.0 : 2.45);
     var lean = J.lean, B = F.build;
@@ -1137,6 +1153,12 @@
     var hdir = [Math.sin(hr), -Math.cos(hr)];
     var hc = [neck[0] + hdir[0] * 0.62 * u + Math.cos(hr) * 0.06 * u, neck[1] + hdir[1] * 0.62 * u + Math.sin(hr) * 0.06 * u];
     pts.head = hc; pts.handF = hF; pts.handB = hB; pts.u = u;
+    bb(hc[0], hc[1], u * 1.45); bb(hc[0], hc[1] - u * 0.7, u * 0.9); bb(neck[0], neck[1], u * 1.1);
+    bb(hx, hy, u * 1.0); bb(shF[0], shF[1], u * 0.8); bb(shB[0], shB[1], u * 0.8);
+    bb(eF[0], eF[1], u * 0.5); bb(eB[0], eB[1], u * 0.5); bb(hF[0], hF[1], u * 0.6); bb(hB[0], hB[1], u * 0.6);
+    bb(hx + lf.kx * u, hy + lf.ky * u, u * 0.7); bb(hx + lb.kx * u, hy + lb.ky * u, u * 0.7);
+    bb(hx + lf.ax * u, hy + lf.ay * u, u * 1.1); bb(hx + lb.ax * u, hy + lb.ay * u, u * 1.1);
+    bb(0, 0, u * 0.3);
     pts.mouth = [hc[0] + (0.46 * Math.cos(hr) - 0.33 * Math.sin(hr)) * u, hc[1] + (0.46 * Math.sin(hr) + 0.33 * Math.cos(hr)) * u];
     pts.eye = [hc[0] + (0.32 * Math.cos(hr) + 0.02 * Math.sin(hr)) * u, hc[1] + (0.32 * Math.sin(hr) - 0.02 * Math.cos(hr)) * u];
     pts.top = [hc[0], hc[1] - 0.6 * u];
@@ -1209,6 +1231,7 @@
     function gunParts() {
       if (!gunPts) { return; }
       var G = gunPts, L2 = G.len, x0 = G.x, y0 = G.y, dx = G.dx, dy = G.dy, nx = -dy, ny = dx;
+      bb(x0, y0, u * 0.4); bb(x0 + dx * (L2 + 1.2 * u), y0 + dy * (L2 + 1.2 * u), u * 0.5);
       if (F.gun === 'rifle') {
         var p = NP();
         poly(p, [x0 + nx * 0.16 * u, y0 + ny * 0.16 * u, x0 + dx * L2 * 0.3 + nx * 0.1 * u, y0 + dy * L2 * 0.3 + ny * 0.1 * u,
@@ -1254,6 +1277,7 @@
       if (J.seat) { hbx = hx + (kmn - 0.3) * u; hfx = hx + (kmx + 0.3) * u; }
       if (F.tails) { hfx = hx + 0.2 * u; }
       poly(sk, [w0[0], w0[1], hbx, hy + hemY * u, hfx, hy + (hemY - (F.tails ? 0 : 0.08)) * u, w1[0], w1[1]]);
+      bb(hbx, hy + hemY * u, u * 0.3); bb(hfx, hy + hemY * u, u * 0.3);
       parts.push({ p: sk, c: F.skirt ? col2 : col, s: 0.34 * u });
     }
     /* torso */
@@ -1301,6 +1325,7 @@
       var cq = [PT(TL + 0.1, -0.18), PT(TL - 0.22, -0.92), PT(1.2, -1.02), PT(hem, -0.86), PT(hem - 0.05, 0.1), PT(hem + 0.1, 0.98), PT(TL - 0.45, 1.02), PT(TL - 0.05, 0.4)], cqa = [];
       for (var cqi = 0; cqi < cq.length; cqi++) { cqa.push(cq[cqi][0], cq[cqi][1]); }
       smooth(cpp, cqa);
+      for (var cqj = 0; cqj < cqa.length; cqj += 2) { bb(cqa[cqj], cqa[cqj + 1], u * 0.3); }
       parts.push({ p: cpp, c: F.capeCol, s: 0.45 * u });
     }
     /* weapon in front, near arm, held props */
@@ -1316,17 +1341,18 @@
         else if (nm === 'holder') { var m1 = pts.mouth; limb(pp, m1[0], m1[1], 0.025 * u, m1[0] + 0.62 * u, m1[1] - 0.36 * u, 0.02 * u); parts.push({ p: pp, c: '#2a2a2a', s: 0.01 * u }); pts.smoke = [m1[0] + 0.64 * u, m1[1] - 0.38 * u]; }
         else if (nm === 'pipe') { var m2 = pts.mouth; limb(pp, m2[0], m2[1], 0.035 * u, m2[0] + 0.34 * u, m2[1] + 0.12 * u, 0.03 * u); ell(pp, m2[0] + 0.38 * u, m2[1] + 0.02 * u, 0.09 * u, 0.13 * u, 0); parts.push({ p: pp, c: F.corncob ? '#a88a58' : '#3a2618', s: 0.03 * u }); pts.smoke = [m2[0] + 0.38 * u, m2[1] - 0.12 * u]; }
         else if (nm === 'glasses' || nm === 'sunglasses') { ell(pp, pts.eye[0] + 0.02 * u, pts.eye[1], 0.11 * u, (nm === 'sunglasses' ? 0.09 : 0.1) * u, hr); if (nm === 'sunglasses') { parts.push({ p: pp, fill: '#0c0c0e' }); } parts.push({ p: pp, glow: 'rgba(255,240,210,0.0)' }); pts.glasses = [pts.eye[0] + 0.02 * u, pts.eye[1]]; }
-        else if (nm === 'cane' || nm === 'umbrella') { limb(pp, hF[0], hF[1], (nm === 'umbrella' ? 0.1 : 0.05) * u, hF[0] + 0.5 * u, 0, (nm === 'umbrella' ? 0.03 : 0.04) * u); parts.push({ p: pp, c: nm === 'umbrella' ? '#1a1a1c' : '#3a2a1c', s: 0.03 * u }); }
+        else if (nm === 'cane' || nm === 'umbrella') { bb(hF[0] + 0.5 * u, 0, u * 0.3); limb(pp, hF[0], hF[1], (nm === 'umbrella' ? 0.1 : 0.05) * u, hF[0] + 0.5 * u, 0, (nm === 'umbrella' ? 0.03 : 0.04) * u); parts.push({ p: pp, c: nm === 'umbrella' ? '#1a1a1c' : '#3a2a1c', s: 0.03 * u }); }
         else if (nm === 'papers') { var pa = hB; poly(pp, [pa[0] - 0.1 * u, pa[1] - 0.5 * u, pa[0] + 0.55 * u, pa[1] - 0.62 * u, pa[0] + 0.62 * u, pa[1] + 0.2 * u, pa[0] - 0.02 * u, pa[1] + 0.3 * u]); parts.push({ p: pp, c: '#e8e2d0', s: 0.2 * u }); }
         else if (nm === 'briefcase' || nm === 'bag') { rrect(pp, hF[0] - 0.55 * u, hF[1] + 0.05 * u, 1.1 * u, 0.8 * u, 0.1 * u); parts.push({ p: pp, c: nm === 'bag' ? '#5a4632' : '#3a2616', s: 0.2 * u }); }
         else if (nm === 'candle') { var cx0 = (hF[0] + hB[0]) / 2, cy0 = (hF[1] + hB[1]) / 2; rect(pp, cx0 - 0.07 * u, cy0 - 0.62 * u, 0.14 * u, 0.62 * u); parts.push({ p: pp, fill: '#e8dcc0' }); pts.flame = [cx0, cy0 - 0.75 * u]; }
         else if (nm === 'bowtie') { var nb = PT(TL - 0.05, 0.3); ell(pp, nb[0], nb[1], 0.1 * u, 0.05 * u, 0); parts.push({ p: pp, c: '#1a1a22', s: 0.02 * u }); }
       }
       if (J.handF === 'binoc') { var bn = NP(); rrect(bn, pts.eye[0] - 0.05 * u, pts.eye[1] - 0.12 * u, 0.5 * u, 0.3 * u, 0.06 * u); parts.push({ p: bn, c: '#1e1e20', s: 0.08 * u }); }
-      if (F.flag) { pts.flagAt = [hF[0], hF[1]]; var st = NP(); limb(st, hF[0], hF[1] + 0.2 * u, 0.03 * u, hF[0] + 0.02 * u, hF[1] - 1.6 * u, 0.025 * u); parts.push({ p: st, c: '#3a2a1c', s: 0.01 * u }); }
+      if (F.flag) { bb(hF[0], hF[1] - 1.7 * u, u * 0.3); pts.flagAt = [hF[0], hF[1]]; var st = NP(); limb(st, hF[0], hF[1] + 0.2 * u, 0.03 * u, hF[0] + 0.02 * u, hF[1] - 1.6 * u, 0.025 * u); parts.push({ p: st, c: '#3a2a1c', s: 0.01 * u }); }
     }
     pts.gunTip = pts.muzzle || null;
-    return { parts: parts, pts: pts, u: u };
+    if (pts.smoke) { bb(pts.smoke[0], pts.smoke[1], u * 0.3); }
+    return { parts: parts, pts: pts, u: u, box: BB };
   }
 
   var LEADERS = {
@@ -1400,11 +1426,10 @@
     var built = null;
     function build() { if (!built) { built = figParts(F, J, tier, o.t); } return built; }
     var res;
-    var bw = h * 1.7, bh = h * 1.42, ax = bw / 2, ay = h * 1.3;
-    var e = sprite('fig|' + fsig + '|' + jsig + '|' + face + '|' + Math.round(h * 2) / 2 + '|' + tier + '|' + Lf.id, bw, bh, ax, ay, function (cg) {
-      var B0 = build();
-      if (face < 0) { cg.scale(-1, 1); }
-      paintSprite(cg, B0.parts, Lf, Math.max(0.6, h * 0.0105), face < 0);
+    var e = spriteFit('fig|' + fsig + '|' + jsig + '|' + face + '|' + Math.round(h * 2) / 2 + '|' + tier + '|' + Lf.id, function () {
+      var B0 = build(), b0 = B0.box, rimP = Math.max(0.6, h * 0.0105) * 2 + 2;
+      var box = face < 0 ? [-b0[2], b0[1], -b0[0], b0[3]] : [b0[0], b0[1], b0[2], b0[3]];
+      return { box: box, pad: rimP, draw: function (cg) { if (face < 0) { cg.scale(-1, 1); } paintSprite(cg, B0.parts, Lf, Math.max(0.6, h * 0.0105), face < 0); } };
     });
     blit(g, e, x, y, o.a);
     /* live details (not cached): smoke wisps, candle flames, glints, hand flags */

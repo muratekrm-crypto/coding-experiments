@@ -705,7 +705,7 @@
     if (alpha !== undefined && alpha <= 0.002) { return; }
     if (env.poster || !g.getTransform) { g.save(); if (alpha !== undefined) { g.globalAlpha *= alpha; } draw(g); g.restore(); return; }
     var tr = g.getTransform(), sc = Math.sqrt(tr.a * tr.a + tr.b * tr.b);
-    var s = Math.min(2.5, Math.ceil(sc * 1.08 * 4) / 4), c = env.cache['L$' + key];
+    var s = Math.min(2.5, Math.ceil(sc * 1.04 * 8) / 8), c = env.cache['L$' + key];
     if (!c || c._s < s * 0.9) {
       c = document.createElement('canvas');
       c.width = Math.ceil((W + 340) * s); c.height = Math.ceil((H + 200) * s);
