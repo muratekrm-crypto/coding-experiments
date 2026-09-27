@@ -219,8 +219,8 @@ export function createRoadTraffic(engine) {
     group.add(mesh);
     return { ...t, mesh };
   });
-  const headlights = createLightPool(MAX_TOTAL * 2, { nightFade: 1, floor: 0.1, soft: 1.7 });
-  const taillights = createLightPool(MAX_TOTAL * 2, { nightFade: 1, floor: 0, soft: 1.8 });
+  const headlights = createLightPool(engine, MAX_TOTAL * 2, { nightFade: 1, floor: 0.1, soft: 1.7 });
+  const taillights = createLightPool(engine, MAX_TOTAL * 2, { nightFade: 1, floor: 0, soft: 1.8 });
   group.add(headlights.mesh, taillights.mesh);
 
   // ---- vehicle slots ------------------------------------------------------------------------

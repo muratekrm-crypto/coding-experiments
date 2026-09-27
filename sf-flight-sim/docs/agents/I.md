@@ -79,16 +79,29 @@ are still stubs — only the geometry they'd otherwise sit next to is missing.
   (not despawned) for that frame. `settings.traffic` scales max concurrent aircraft 3..8.
 
 ### Shared (`billboards.js`, `util.js`)
-* `createLightPool(capacity, {nightFade, floor, soft})`: one `InstancedMesh` of camera-facing
-  additive quads (billboarding + a soft radial falloff computed entirely in a `MeshBasicMaterial`
-  `onBeforeCompile` patch — view-space offset from `instanceMatrix`'s translation/scale, so log
-  depth and instancing come for free from the built-in chunks). `instanceColor` carries linear HDR
-  color × intensity (values >1 are fine, HDR pipeline). A per-vehicle min-angular-size floor
-  (`size = max(base, distanceToCamera * k)`) keeps lights from vanishing at distance — this is what
-  makes freeway light streams and the lined-up final-approach lights read from far away.
-  **Lesson learned**: `MeshBasicMaterial` only declares the `vUv` varying when a texture map is
-  set; these materials have none, so the glow falloff carries its own `vXY` varying instead of
-  referencing `vUv` (an earlier version referenced `vUv` and failed to compile — fixed).
+* `createLightPool(engine, capacity, {nightFade, floor, soft})`: one draw call of camera-facing
+  additive quads (soft radial falloff via a `MeshBasicMaterial` `onBeforeCompile` patch). Vertex
+  colors carry linear HDR color × intensity (values >1 are fine, HDR pipeline). A per-light
+  min-angular-size floor (`size = max(base, distanceToCamera * k)`) keeps lights from vanishing at
+  distance — this is what makes freeway light streams and the lined-up final-approach lights read
+  from far away.
+  **Important finding (reported to the coordinator)**: this pool deliberately does **not** use
+  `InstancedMesh`. Exhaustive isolation (a plain, unmodified `MeshBasicMaterial` + `instanceColor`,
+  zero custom shader code) showed that in this project's current render pipeline, an
+  `InstancedMesh` with a *transparent* material renders nothing, while (a) a non-instanced `Mesh`
+  with the identical transparent+additive material renders correctly and (b) an `InstancedMesh`
+  with an *opaque* material also renders correctly — isolating the failure specifically to
+  instancing + transparency together (vehicle/boat/aircraft bodies are unaffected since those
+  materials are opaque `MeshStandardMaterial`). The fix used here: a single big **non-instanced**
+  `BufferGeometry` (`capacity*4` vertices), billboarded on the CPU each frame using the camera's
+  own right/up basis vectors (cheap, no per-frame allocations) and updated via `position`/`color`
+  `BufferAttribute`s — same proven-good "plain transparent Mesh" path, just as one dynamic
+  multi-quad draw call instead of geometry instancing. (Two smaller, since-fixed issues surfaced
+  along the way and are worth knowing about for anyone else writing an `onBeforeCompile` patch on
+  a `MeshBasicMaterial` with no texture map: it doesn't declare `vUv` — use your own varying from
+  the raw `uv`/`position` attribute instead — and registering a shared uniform's *value* via
+  `Object.assign(shader.uniforms, ...)` does not also add its GLSL `uniform` declaration, which
+  must be added to the shader source by hand.)
 * `util.js`: seeded PRNG, procedural colored box/cylinder/cone/triangle/quad builders (paint via a
   `color` vertex attribute so `InstancedMesh.instanceColor` can tint), heading/pitch/roll →
   quaternion (matches the engine-wide heading convention, derived and cross-checked against
@@ -111,27 +124,45 @@ counts). Everything else is internal.
 ## How to test
 ```
 node tools/shot.mjs --url "/?autostart=1&test=1&only=terrain,water,traffic&time=13" --w 960 --h 540 --out shots/I/00.png
-node tools/shot.mjs --url "/?autostart=1&test=1&only=terrain,water,traffic" --w 960 --h 540 --steps shots/I/steps1.json
+node tools/shot.mjs --url "/?autostart=1&test=1&only=terrain,water,traffic" --w 960 --h 540 --steps shots/I/steps2.json
+node tools/shot.mjs --url "/?autostart=1&test=1&spawn=sfo-01r&camera=chase" --w 960 --h 540 --out x.png   # full-app sanity
 ```
-`shots/I/steps1.json` finds a real nearby motorway / the real Golden Gate & Bay Bridge deck
+`shots/I/steps2.json` finds a real nearby motorway / the real Golden Gate & Bay Bridge deck
 coordinates / real place coordinates via `engine.data` inside `--eval` (no hand-guessed
-coordinates), and uses the `debugBoats`/`debugActive` accessors above to lock the camera onto the
-container ship / an arrival even though their exact position is randomized. Motion: two shots a
+coordinates), uses `engine.cameraRig.setFree()` (plain `engine.camera.position.set()` gets
+overwritten every frame by the chase camera), pumps `engine.traffic.update(dt)` a few times right
+after a big camera jump so the range-based nearby-road pool settles before the shot (a real
+in-game `'spawn'` re-seeds instantly; a debug camera teleport does not emit that event), and uses
+the `debugBoats`/`debugActive`/`debugSlots` accessors to lock the camera onto the container ship /
+an arrival / a specific car even though their exact position is randomized. Motion: two shots a
 few frames apart at the same fixed camera show vehicles/boats/aircraft at different positions
 (confirmed — traffic keeps moving under `engine.setPaused(true)` since only the FDM/physics fixed
-step is paused, not `update()`).
-Since `city`/`airport`/`landmarks` are still stubs as of this writing, shots taken with
-`only=terrain,water,traffic` correctly show no roads/runway/bridge geometry underneath — only the
-vehicles/boats/aircraft, which is expected at this integration stage.
+step is paused, not `update()`). `shots/I/diag*.json` are the smoking-gun isolation tests for the
+InstancedMesh+transparency finding above, kept for reference.
+`city`/`airport`/`landmarks` were still stubs when `steps2.json` was captured, so those shots
+correctly show no roads/runway/bridge geometry underneath — only the vehicles/boats/aircraft; the
+full-app run (real E/F/D content) was separately confirmed error-free.
 
 ## Screenshots (`shots/I/`)
-* `01-freeway-day.png` / `02-freeway-night.png` — nearest real motorway (US-101) segment to SFO,
-  300 m up, day vs. night (headlight/taillight streams).
+* `01-freeway-day.png` — nearest real motorway (US-101) segment to SFO, flying-past angle, day.
+* `02-freeway-night-closeup.png` — a specific car on that same road at night (headlights).
 * `03-gg-deck-day.png` — Golden Gate deck centerline (from `engine.data.landmarks`), close-up.
 * `04-baybridge-night.png` — Bay Bridge west span deck midpoint, ~800 m out, night.
-* `05-alcatraz-boats.png` — sailboats/wander area near Alcatraz, day.
-* `06-container-ship.png` — the container ship, located via `debugBoats`, near the Golden Gate.
+* `05-alcatraz-boats.png` — nearest boat to Alcatraz (a tug, day).
+* `06-container-ship.png` — the container ship + Kelvin wake, located via `debugBoats`.
 * `07-arrivals-air.png` — a 28L/28R arrival on final, located via `debugActive`.
+* `final-fullapp-night.png` — full app (real terrain/landmarks/airport/city/clouds), night.
+
+## Coordinator requests handled during integration
+* Fixed a shader compile error in `billboards.js` (a `MeshBasicMaterial` `onBeforeCompile` patch
+  used `uNight` without a GLSL declaration) — confirmed clean with a full-app run
+  (`?autostart=1&test=1&spawn=sfo-01r&camera=chase`, zero console errors, all modules incl. now
+  landmarks/airport/city/clouds).
+* Road traffic now skips BRIDGE-flagged segments whose midpoint is inside a landmark building
+  exclusion (`engine.world.isBuildingExcluded`), so it no longer doubles up with agent E's ~2,000
+  GPU vehicles already animated on the Golden Gate / Bay Bridge decks; other bridges/viaducts (not
+  registered as exclusions) keep using our traffic. Boats never used road/bridge data, so they
+  were unaffected.
 
 ## Known issues / simplifications
 * No literal retractable landing-gear geometry on AI airliners (the visual cue is the landing-light
@@ -144,12 +175,17 @@ vehicles/boats/aircraft, which is expected at this integration stage.
   exhaustively audited across all ~129k roads.
 * Air traffic's departure/arrival profile is scripted kinematics (not the real FDM) — tuned to look
   right, not to be flight-test accurate.
-* Not yet re-checked against a finished landmarks/airport/city (they're stubs as of this writing) —
-  worth a follow-up look once E/F/D land, in particular: (1) bridge deck traffic against the actual
-  rendered bridge geometry, (2) whether `world.getGround`-registered runway surfaces should be
-  preferred over the raw `findRunwayEnd` heading for AI aircraft, (3) light intensity balance next
-  to the finished street lights / building windows.
+* Landmarks/airport/city/clouds are now real (confirmed via a full-app run, zero console errors,
+  everything integrates cleanly) — worth one more pass to compare night light intensity balance
+  next to the finished street lights / building windows / runway lighting, and to spot-check the
+  Bay Bridge lower deck traffic against the finished span once visually convenient.
 
 ## Requests to coordinator
-* None blocking. `engine.data.roads.grid` / `sampleSdf` / `landmarks.bridges.*` / `findRunwayEnd`
-  covered everything this module needed — no data or core API gaps found.
+* None blocking for this module (worked around it, see above), but worth a broader look:
+  **`InstancedMesh` + a `transparent` material renders nothing** in the current pipeline (isolated
+  with a plain, unmodified `MeshBasicMaterial`, no custom shader at all — a non-instanced `Mesh`
+  with the identical material works, and an `InstancedMesh` with an *opaque* material also works).
+  If any other module instances transparent/alpha-blended geometry (foliage alpha, glass, particle
+  effects, light sprites) it may be hitting the same silent failure.
+* `engine.data.roads.grid` / `sampleSdf` / `landmarks.bridges.*` / `findRunwayEnd` /
+  `world.isBuildingExcluded` covered everything else this module needed — no data or core API gaps.

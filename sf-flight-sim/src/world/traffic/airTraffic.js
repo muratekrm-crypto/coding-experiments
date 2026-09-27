@@ -105,7 +105,7 @@ export function createAirTraffic(engine) {
   for (const s of slotDefs) s.mesh.setMatrixAt(s.localIdx, HIDDEN);
   let freeSlots = slotDefs.map((_, i) => i);
 
-  const lights = createLightPool(slotDefs.length * 6, { nightFade: 0 });
+  const lights = createLightPool(engine, slotDefs.length * 6, { nightFade: 0 });
   group.add(lights.mesh);
   function hideLights(lightSlot) { const li = lightSlot * 6; for (let k = 0; k < 6; k++) lights.hide(li + k); }
 

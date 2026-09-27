@@ -189,7 +189,7 @@ export function createBoats(engine) {
   }
   applyDensity(engine.settings.get('traffic'));
 
-  const nav = createLightPool(boats.length * 4, { nightFade: 1, soft: 1.9 });
+  const nav = createLightPool(engine, boats.length * 4, { nightFade: 1, soft: 1.9 });
   group.add(nav.mesh);
 
   // ---------------------------------------------------------------------------- wake system
@@ -200,7 +200,7 @@ export function createBoats(engine) {
   // Opaque + discard cutout, not alpha blending: an InstancedMesh with a transparent material
   // does not render in this pipeline (see the note in billboards.js); bloom still turns the
   // bright disc into a soft glow, and fading is done by shrinking the discard radius with age.
-  const wakeMat = new THREE.MeshBasicMaterial({ color: 0xe8f0f2, toneMapped: false, fog: false, reflectivity: 0, envMapIntensity: 0 });
+  const wakeMat = new THREE.MeshBasicMaterial({ color: 0xe8f0f2, toneMapped: false, fog: false, reflectivity: 0 });
   wakeMat.customProgramCacheKey = () => 'trafficWake';
   wakeMat.onBeforeCompile = (shader) => {
     // NB: MeshBasicMaterial only declares `vUv` when a texture map is set, so this quad (which
