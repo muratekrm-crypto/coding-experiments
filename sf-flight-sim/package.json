@@ -1,0 +1,22 @@
+{
+  "name": "sf-flight-sim",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Browser flight simulator over the real San Francisco Bay Area, departing SFO.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:artifact": "VITE_ARTIFACT=1 vite build --outDir dist-artifact",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.1",
+    "vite": "^7.3.6",
+    "vitest": "^3.2.7"
+  }
+}

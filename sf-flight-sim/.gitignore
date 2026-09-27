@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-artifact/
+.cache/
+shots/
+*.log
+__pycache__/
+*.pyc
