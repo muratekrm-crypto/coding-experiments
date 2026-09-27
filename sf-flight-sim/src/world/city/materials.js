@@ -147,17 +147,17 @@ void cityFacade(float isRoof, out vec3 alb, out float rough, out float metal, ou
   vec3 glassT = vec3(0.035, 0.04, 0.045);
   float gMetal = 0.0, gRough = 0.1;
   float litP = 0.35;
-  vec3 litC = vec3(1.0, 0.7, 0.4);
+  vec3 litC = vec3(1.0, 0.62, 0.3);
   vec3 frameC = vec3(0.8);
   float resi = 0.0;
   if (kind == ${S.HOUSE}.0) {
     colW = mix(1.6, 2.3, r0); winW = 0.52; sill = 0.27; winH = 0.55; frameW = 0.11; frameC = mix(vec3(0.86, 0.85, 0.82), wallC * 0.6, step(0.75, r2));
-    ground = r1 < 0.6 ? 1.0 : 0.0; litP = 0.34; resi = 1.0; topBand = 0.55;
+    ground = r1 < 0.6 ? 1.0 : 0.0; litP = 0.52; resi = 1.0; topBand = 0.55;
   } else if (kind == ${S.HOUSE_SUB}.0) {
-    colW = 3.2; winW = 0.36; sill = 0.3; winH = 0.45; frameW = 0.07; litP = 0.3; resi = 1.0; topBand = 0.25;
+    colW = 3.2; winW = 0.36; sill = 0.3; winH = 0.45; frameW = 0.07; litP = 0.48; resi = 1.0; topBand = 0.25;
   } else if (kind == ${S.APT}.0) {
     colW = mix(2.3, 3.1, r0); winW = mix(0.42, 0.58, r1); sill = 0.28; winH = 0.5; frameW = 0.05; frameC = wallC * 0.72;
-    ground = r2 < 0.38 ? 2.0 : 0.0; litP = 0.42; resi = 1.0;
+    ground = r2 < 0.38 ? 2.0 : 0.0; litP = 0.55; resi = 1.0;
   } else if (kind == ${S.OFFICE_GLASS}.0 || kind == ${S.TRANSPORT}.0) {
     curtain = 1.0; colW = kind == ${S.TRANSPORT}.0 ? 3.5 : mix(1.4, 3.0, r0); ground = 3.0; topBand = 0.0;
     float t = r1;
@@ -179,9 +179,9 @@ void cityFacade(float isRoof, out vec3 alb, out float rough, out float metal, ou
   } else if (kind == ${S.PLAIN}.0 || kind == ${S.CONCRETE}.0) {
     blank = 1.0; corrug = kind == ${S.PLAIN}.0 ? step(0.5, r0) : 0.0;
   } else if (kind == ${S.TOWER_RES}.0) {
-    colW = mix(2.6, 3.4, r0); winW = 0.64; sill = 0.1; winH = 0.74; frameW = 0.05; frameC = wallC * 0.8; ground = 3.0; litP = 0.45; resi = 1.0;
+    colW = mix(2.6, 3.4, r0); winW = 0.64; sill = 0.1; winH = 0.74; frameW = 0.05; frameC = wallC * 0.8; ground = 3.0; litP = 0.55; resi = 1.0;
   } else if (kind == ${S.BRICK}.0) {
-    colW = 2.1; winW = 0.46; sill = 0.22; winH = 0.58; frameW = 0.08; frameC = vec3(0.75, 0.72, 0.66); ground = r2 < 0.45 ? 2.0 : 0.0; litP = 0.3; topBand = 1.0;
+    colW = 2.1; winW = 0.46; sill = 0.22; winH = 0.58; frameW = 0.08; frameC = vec3(0.75, 0.72, 0.66); ground = r2 < 0.45 ? 2.0 : 0.0; litP = 0.4; topBand = 1.0;
   } else if (kind == ${S.RIBBON}.0) {
     ribbon = 1.0; colW = 1.6; sill = 0.33; winH = 0.42; litP = 0.35; litC = vec3(0.9, 0.95, 1.0); glassT = vec3(0.05, 0.06, 0.07); gMetal = 0.2;
   }
@@ -288,16 +288,19 @@ void cityFacade(float isRoof, out vec3 alb, out float rough, out float metal, ou
     }
   }
 
-  // night: lit windows (warm homes, cool offices), filtered to the mean at distance
+  // night: lit windows. No averaging at distance: sub-pixel lit cells alias into the warm
+  // sparkle a city has from the air (far LOD has no u -> pseudo columns from world position).
+  float colN = L > 0.5 ? col : floor((vWPos.x + vWPos.z) / 2.7);
   float lit, li;
-  if (curtain > 0.5) { lit = step(ch3(seed * 2.0 + 1.0, floor(col / 3.0), fl), litP); li = mix(0.35, 0.9, ch3(seed, fl, 3.0)); }
-  else { lit = step(ch3(seed * 2.0 + 1.0, col + L * 5.0, fl), litP); li = mix(0.3, 1.2, ch3(seed + 3.0, col, fl * 3.0)); }
+  if (curtain > 0.5) { lit = step(ch3(seed * 2.0 + 1.0, floor(colN / 3.0), fl), litP); li = mix(0.3, 0.8, ch3(seed, fl, 3.0)); }
+  else { lit = step(ch3(seed * 2.0 + 1.0, colN + L * 5.0, fl), litP); li = mix(0.35, 1.2, ch3(seed + 3.0, colN, fl * 3.0)); }
   vec3 lc = litC * li;
-  float wtint = ch3(seed + 9.0, col, fl);
-  lc *= wtint < 0.12 ? vec3(0.75, 0.85, 1.1) : wtint > 0.9 ? vec3(1.1, 0.85, 0.6) : vec3(1.0);
-  if (resi > 0.5) lc = mix(lc, vec3(1.0, 0.85, 0.62) * li, step(0.8, ch3(seed, col * 3.0, fl)));
-  vec3 winE = mix(lc * lit, litC * litP * 0.7, lodF);
-  emis += winE * win * uNight * uWinBright * (ribbon > 0.5 && kind == ${S.PARKING}.0 ? 0.6 : 1.0);
+  float wtint = ch3(seed + 9.0, colN, fl);
+  if (resi > 0.5) lc = mix(lc, vec3(1.0, 0.76, 0.48) * li, step(0.8, wtint));
+  else lc *= wtint < 0.1 ? vec3(0.8, 0.88, 1.08) : vec3(1.0);
+  emis += lc * lit * win * uNight * uWinBright * (ribbon > 0.5 && kind == ${S.PARKING}.0 ? 0.5 : 1.0);
+  // warm street-light spill on the lower facade
+  emis += vec3(1.0, 0.7, 0.42) * w * uNight * 0.1 * (1.0 - smoothstep(1.5, 12.0, v)) * step(-0.5, v);
   // crown lighting on towers
   if (H > 80.0 && r1 < 0.45) {
     float crown = smoothstep(H - 7.0, H - 5.5, v);
@@ -316,7 +319,7 @@ void cityFacade(float isRoof, out vec3 alb, out float rough, out float metal, ou
  */
 export function createBuildingMaterials(engine) {
   const su = engine.sharedUniforms;
-  const common = { uNight: su.uNight, uWinBright: { value: 0.32 }, uLit: { value: new THREE.Vector2(0.5, 0.8) } };
+  const common = { uNight: su.uNight, uWinBright: { value: 0.6 }, uLit: { value: new THREE.Vector2(0.5, 0.8) } };
   const make = (far) => {
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0.0, flatShading: far });
     m.defines = far ? { CITY_FAR: '' } : {};
@@ -382,12 +385,17 @@ varying vec3 vRWPos;
 uniform float uNight;
 uniform float uPool;
 ${GLSL_COMMON}
+vec3 cityLampColor(float h, float fw, float cls) {
+  if (cls == 6.0 || cls == 13.0) return vec3(1.0, 0.62, 0.34) * 0.6;
+  vec3 warm = vec3(1.0, 0.64, 0.33), sodium = vec3(1.0, 0.44, 0.11), cool = vec3(0.86, 0.9, 1.0);
+  return fw > 0.5 ? (h < 0.35 ? warm : h < 0.95 ? sodium : cool) : (h < 0.6 ? warm : h < 0.95 ? sodium : cool);
+}
 float cLine(float x, float c, float w, float dx) { return cPulse((x - c) / max(w, 1e-3) + 0.5, dx / max(w, 1e-3), 0.0, 1.0); }
 `;
 
 export function createRoadMaterial(engine) {
   const su = engine.sharedUniforms;
-  const common = { uNight: su.uNight, uPool: { value: 1.0 } };
+  const common = { uNight: su.uNight, uPool: { value: 0.55 } };
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0 });
   m.userData.common = common;
   m.defines = {};
@@ -471,14 +479,29 @@ export function createRoadMaterial(engine) {
           if (cls == 11.0) col = mix(col, vec3(0.3), cLine(at, 0.72, 0.07, dt));
           rgh = mix(0.94, 0.8, conc);
         }
-        // night: pools of light under the street lamps
+        // night: pools of light under each street lamp (same placement as lights.js sprites)
         if (cls <= 7.0 || cls == 13.0) {
-          float sp = cls <= 1.0 ? 48.0 : cls <= 3.0 ? 16.5 : 37.0;
+          float link = mod(floor(flags / 8.0), 2.0);
+          float fw = (cls <= 1.0 || link > 0.5) ? 1.0 : 0.0;
+          float both = (fw < 0.5 && (cls == 2.0 || cls == 3.0)) ? 1.0 : 0.0;
+          float sp = fw > 0.5 ? 48.0 : both > 0.5 ? 32.0 : (cls == 6.0 || cls == 13.0) ? 51.2 : 38.4;
+          float nW = floor(1536.0 / sp + 0.5);
           float ph = ch1(seedR + 11.0) * sp;
-          float dsl = abs(fract((s + ph) / sp) - 0.5) * sp;
-          float pool = exp(-dsl * dsl / (sp * sp * 0.035)) * 0.8 + 0.2;
-          vec3 lampC = cls <= 1.0 ? vec3(1.0, 0.6, 0.25) : mix(vec3(1.0, 0.8, 0.55), vec3(1.0, 0.62, 0.28), step(0.75, ch1(seedR + 2.0)));
-          poolC = lampC * pool * uPool * uNight * (col * 2.2 + 0.012);
+          float ss = step(0.5, ch1(seedR + 13.0));
+          float R2 = fw > 0.5 ? 190.0 : 62.0;
+          float tl = hwR + 0.6;
+          float q = (s - ph) / sp;
+          float k = floor(q + 0.5);
+          float d1 = (q - k) * sp;
+          float sideA = both > 0.5 ? (ss > 0.5 ? -1.0 : 1.0) : (mod(k + ss, 2.0) < 0.5 ? 1.0 : -1.0);
+          float pA = exp(-(d1 * d1 + (t - sideA * tl) * (t - sideA * tl)) / R2);
+          vec3 lit = cityLampColor(ch3(seedR, mod(k, nW), 5.0), fw, cls) * pA;
+          if (both > 0.5) {
+            float qb = q - 0.5, kb = floor(qb + 0.5), d2 = (qb - kb) * sp;
+            float pB = exp(-(d2 * d2 + (t + sideA * tl) * (t + sideA * tl)) / R2);
+            lit += cityLampColor(ch3(seedR, mod(kb, nW) + 97.0, 5.0), fw, cls) * pB;
+          }
+          poolC = lit * uPool * uNight * (col * 1.3 + 0.004) * (at > hwR + 0.02 ? 0.7 : 1.0);
         }
         diffuseColor.rgb = col;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rgh;')

@@ -175,8 +175,8 @@ export async function create(engine, { onProgress } = {}) {
       // lit-window fractions by hour (offices empty late at night, homes until ~midnight)
       const h = engine.env.timeOfDay ?? 20;
       const hh = h < 12 ? h + 24 : h;           // 12..36
-      const office = hh < 17 ? 0.9 : hh < 19 ? 0.9 - (hh - 17) * 0.2 : hh < 23 ? 0.5 - (hh - 19) * 0.08 : hh < 29 ? 0.18 - (hh - 23) * 0.02 : 0.06 + (hh - 29) * 0.15;
-      const home = hh < 18 ? 0.5 : hh < 22 ? 0.5 + (hh - 18) * 0.12 : hh < 25 ? 0.98 - (hh - 22) * 0.22 : hh < 29 ? 0.32 - (hh - 25) * 0.06 : 0.12 + (hh - 29) * 0.1;
+      const office = hh < 17 ? 0.9 : hh < 19 ? 0.9 - (hh - 17) * 0.1 : hh < 23 ? 0.7 - (hh - 19) * 0.1 : hh < 29 ? 0.3 - (hh - 23) * 0.035 : 0.09 + (hh - 29) * 0.15;
+      const home = hh < 18 ? 0.55 : hh < 21 ? 0.55 + (hh - 18) * 0.15 : hh < 22.5 ? 1.0 : hh < 25 ? 1.0 - (hh - 22.5) * 0.26 : hh < 29 ? 0.35 - (hh - 25) * 0.06 : 0.12 + (hh - 29) * 0.1;
       bm.common.uLit.value.set(Math.min(1, Math.max(0.05, office)), Math.min(1, Math.max(0.08, home)));
       updMs += (performance.now() - tu - updMs) * 0.05;
       if (params.cityDebug && (dbgT += dt) > 5) { dbgT = 0; console.log('[city]', JSON.stringify(system.getStats())); }

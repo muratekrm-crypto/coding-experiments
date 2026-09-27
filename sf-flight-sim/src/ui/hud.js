@@ -316,8 +316,10 @@ export function createHud(engine, root) {
     const c = state.controls || {};
     cThrottle.val.textContent = `${Math.round((c.throttle || 0) * 100)}%`;
     const eng = state.engine || {};
-    if (eng.rpm) { cEngine.label.textContent = 'RPM'; cEngine.val.textContent = Math.round(eng.rpm); }
-    else { cEngine.label.textContent = 'N1'; cEngine.val.textContent = eng.n1 != null ? `${eng.n1.toFixed(0)}%` : '--'; }
+    // Jets report N1 (fan speed %) like a real engine display; pistons report propeller RPM.
+    if (def?.category === 'piston' && eng.rpm) { cEngine.label.textContent = 'RPM'; cEngine.val.textContent = Math.round(eng.rpm); }
+    else if (eng.n1 != null) { cEngine.label.textContent = 'N1'; cEngine.val.textContent = `${eng.n1.toFixed(0)}%`; }
+    else { cEngine.label.textContent = 'RPM'; cEngine.val.textContent = eng.rpm ? Math.round(eng.rpm) : '--'; }
     cEngine.val.className = `v${eng.afterburner ? ' danger' : ''}`;
     cFlaps.val.textContent = flapLabel(def, c);
     const gearPos = c.gearPos ?? (c.gear ? 1 : 0);

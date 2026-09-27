@@ -212,7 +212,18 @@ export function makeRoads(core, C) {
     return { result: { geo, segments: emitted }, transfer: geo ? [geo.pos.buffer, geo.nrm.buffer, geo.rd.buffer, geo.info.buffer, geo.idx.buffer] : [] };
   };
 
-  /** Global street lights: Float32 x, y, z, packed (type + 8·rand) */
+  // Lamp placement is deterministic and mirrored exactly by the road shader's light pools
+  // (materials.js): same spacing (divides the 1536 m along-wrap), phase, side and type hashes.
+  const hU = core.hashU;
+  const ch1 = (a) => hU(((a | 0) + 1000000) >>> 0) / 4294967296;
+  const ch3 = (a, b, c) => {
+    const h1 = hU(Math.imul((a | 0) + 1000000, 747796405) >>> 0);
+    const h2 = hU((Math.imul((b | 0) + 1000000, -1403630843) + ((c | 0) + 1000000)) >>> 0);
+    return hU((h1 ^ h2) >>> 0) / 4294967296;
+  };
+  function lampType(h, fw) { return fw ? (h < 0.35 ? 0 : h < 0.95 ? 2 : 1) : (h < 0.6 ? 0 : h < 0.95 ? 2 : 1); }
+
+  /** Global street lights: Float32 x, y, z, packed (type + 8·rand + 64·freeway) */
   jobs.lights = function () {
     const D = core.D, R = D.r;
     if (!R) return { result: { lights: new Float32Array(0) }, transfer: [] };
@@ -223,42 +234,48 @@ export function makeRoads(core, C) {
       if (fl & 2) continue;
       if (D.roadSkip && D.roadSkip[ri]) continue;
       if (cls > 7 && cls !== 13) continue;
+      const seed = ri & 0x7fff;
       const link = (fl & 8) !== 0;
-      const spacing = cls <= 1 ? 48 : cls <= 3 ? 33 : cls === 6 || cls === 13 ? 55 : 37;
-      const pole = cls <= 1 ? 13 : cls <= 3 ? 9.5 : cls === 6 || cls === 13 ? 6 : 8;
-      const both = cls >= 2 && cls <= 3;
-      const hw = roadWidth(cls, R.width[ri]) * 0.5;
-      const s = R.start[ri], n = R.npts[ri];
-      let acc = 0, next = (core.rnd(ri, 9) * spacing);
-      let side = core.rnd(ri, 8) < 0.5 ? 1 : -1;
-      for (let k = 0; k + 1 < n; k++) {
-        const ax = P[3 * (s + k)], ay = P[3 * (s + k) + 1], az = P[3 * (s + k) + 2];
-        const bx = P[3 * (s + k + 1)], by = P[3 * (s + k + 1) + 1], bz = P[3 * (s + k + 1) + 2];
-        const L = Math.hypot(bx - ax, bz - az);
-        if (L < 0.01) continue;
-        const lx = -(bz - az) / L, lz = (bx - ax) / L;
-        while (next <= acc + L) {
-          const f = (next - acc) / L;
+      const fw = cls <= 1 || link;
+      const both = !link && (cls === 2 || cls === 3);
+      const svc = cls === 6 || cls === 13;
+      const sp = fw ? 48 : both ? 32 : svc ? 51.2 : 38.4;
+      const n = Math.round(1536 / sp);
+      const ph = ch1(seed + 11) * sp;
+      const ss = ch1(seed + 13) >= 0.5 ? 1 : 0;
+      const pole = fw ? 13 : both ? 9.5 : svc ? 6 : 8;
+      const off = roadWidth(cls, R.width[ri]) * 0.5 + 0.6;
+      const s0 = R.start[ri], np = R.npts[ri];
+      for (let set = 0; set < (both ? 2 : 1); set++) {
+        let seg = 0, acc = 0;
+        for (let k = 0; ; k++) {
+          const sL = ph + (k + (set ? 0.5 : 0)) * sp;
+          // advance the segment cursor to the one containing sL
+          let L = 0;
+          while (seg + 1 < np) {
+            const ax = P[3 * (s0 + seg)], az = P[3 * (s0 + seg) + 2], bx = P[3 * (s0 + seg + 1)], bz = P[3 * (s0 + seg + 1) + 2];
+            L = Math.hypot(bx - ax, bz - az);
+            if (acc + L >= sL) break;
+            acc += L; seg++;
+          }
+          if (seg + 1 >= np) break;
+          const i0 = 3 * (s0 + seg), i1 = 3 * (s0 + seg + 1);
+          const ax = P[i0], ay = P[i0 + 1], az = P[i0 + 2], bx = P[i1], by = P[i1 + 1], bz = P[i1 + 2];
+          const f = L > 1e-6 ? (sL - acc) / L : 0;
+          const lx = -(bz - az) / (L || 1), lz = (bx - ax) / (L || 1);
+          const sideA = both ? (ss ? -1 : 1) : ((k + ss) % 2 === 0 ? 1 : -1);
+          const side = set ? -sideA : sideA;
+          const kk = k % n;
+          const type = svc ? 4 : lampType(ch3(seed, kk + (set ? 97 : 0), 5), fw);
+          const rnd8 = Math.floor(ch3(seed, kk + (set ? 97 : 0), 7) * 8);
           const x = ax + (bx - ax) * f, z = az + (bz - az) * f;
           const y = Math.max(ay + (by - ay) * f, 0.4);
-          const h = core.rnd(ri * 131 + ((next * 7) | 0), 3);
-          let type;
-          const sf = x < -600 && z < 2500;
-          if (cls <= 1 || link) type = h < 0.55 ? 2 : h < 0.85 ? 0 : 1;
-          else if (sf) type = h < 0.68 ? 0 : h < 0.84 ? 1 : 2;
-          else type = h < 0.42 ? 2 : h < 0.84 ? 0 : 1;
-          if (cls === 6 || cls === 13) type = 4;
-          const off = (hw + 0.6) * side;
-          out.push(x + lx * off, y + pole, z + lz * off, type + Math.floor(core.rnd(ri, (next | 0) + 17) * 8) * 8 + (cls <= 1 ? 64 : 0));
-          if (both) out.push(x - lx * off + (bx - ax) / L * spacing * 0.5, y + pole, z - lz * off + (bz - az) / L * spacing * 0.5, type + Math.floor(h * 8) * 8);
-          if (!both) side = -side;
-          next += spacing * (0.9 + 0.2 * h);
+          out.push(x + lx * off * side, y + pole, z + lz * off * side, type + rnd8 * 8 + (fw ? 64 : 0));
         }
-        acc += L;
       }
     }
-    const L = new Float32Array(out);
-    return { result: { lights: L }, transfer: [L.buffer] };
+    const Lf = new Float32Array(out);
+    return { result: { lights: Lf }, transfer: [Lf.buffer] };
   };
 
   return jobs;

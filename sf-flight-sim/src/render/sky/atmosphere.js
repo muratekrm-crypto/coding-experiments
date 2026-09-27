@@ -249,6 +249,11 @@ export class Atmosphere {
         uLogDepthFC: sharedUniforms.uLogDepthFC,
         uProj: { value: new THREE.Matrix4() }, uCamRot: { value: new THREE.Matrix3() },
         uTexel: { value: new THREE.Vector2(1, 1) }, uNightHaze: { value: new THREE.Vector3() },
+        // Cloud shadows on the ground (coordinator integration): the clouds module exposes a
+        // sun-transmittance map; the ground under a cloud loses most of its direct sunlight.
+        tCloudShadow: { value: null }, uCloudShadowXf: { value: new THREE.Vector4(0, 0, 1, 0) },
+        uCloudShadowStrength: { value: 0.58 },
+        uCamPos: sharedUniforms.uCamPos, uSunDir: sharedUniforms.uSunDir,
       },
       fragmentShader: /* glsl */ `
         ${ATMO_COMMON}
@@ -261,6 +266,17 @@ export class Atmosphere {
         uniform vec2 uTexel;
         uniform vec3 uNightHaze;
         uniform float uNightF;
+        uniform sampler2D tCloudShadow;
+        uniform vec4 uCloudShadowXf;   // minX, minZ, 1/size, enabled
+        uniform float uCloudShadowStrength;
+        uniform vec3 uCamPos, uSunDir;
+        float cloudShadow(vec3 p, vec3 sunDir) {
+          if (uCloudShadowXf.w < 0.5) return 1.0;
+          vec2 xz = p.xz - sunDir.xz / max(sunDir.y, 0.06) * max(p.y, 0.0);
+          vec2 uv = (xz - uCloudShadowXf.xy) * uCloudShadowXf.z;
+          if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return 1.0;
+          return texture(tCloudShadow, uv).r;
+        }
         varying vec2 vUv;
         void main() {
           vec4 col = texture(tColor, vUv);
@@ -280,6 +296,12 @@ export class Atmosphere {
           vec3 vd = vec3((ndc.x + uProj[2][0]) / uProj[0][0], (ndc.y + uProj[2][1]) / uProj[1][1], -1.0);
           float dist = w * length(vd);
           vec3 dir = normalize(uCamRot * vd);
+          // moving cloud shadows (direct sun blocked; ambient remains) — daytime only
+          float sunUp = smoothstep(0.02, 0.2, uSunDir.y);
+          if (sunUp > 0.0 && uCloudShadowXf.w > 0.5) {
+            float cs = cloudShadow(uCamPos + dir * dist, uSunDir);
+            col.rgb *= mix(1.0, cs, uCloudShadowStrength * sunUp);
+          }
           vec3 ins, tr;
           aerialPerspective(dir, dist * 0.001, ins, tr);
           vec3 c = col.rgb * tr + ins + uNightHaze * uNightF * (1.0 - dot(tr, vec3(0.3333)));

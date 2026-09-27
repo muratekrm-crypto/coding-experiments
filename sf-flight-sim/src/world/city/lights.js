@@ -26,9 +26,10 @@ void main() {
   float px = size * uPxScale / d;
   float I = 1.0;
   const float minPx = 1.7;
-  if (px < minPx) { float k = px / minPx; I = k * k; px = minPx; }
+  // far lamps keep a visible point (linear, not area, falloff) -> a carpet of lights at 5-20 km
+  if (px < minPx) { float k = px / minPx; I = max(k, 0.05); px = minPx; }
   gl_PointSize = min(px, 96.0);
-  vec3 c = type < 0.5 ? vec3(1.0, 0.78, 0.52) : type < 1.5 ? vec3(0.95, 0.93, 0.88) : type < 2.5 ? vec3(1.0, 0.58, 0.22) : vec3(1.0, 0.72, 0.45);
+  vec3 c = type < 0.5 ? vec3(1.0, 0.64, 0.33) : type < 1.5 ? vec3(0.86, 0.9, 1.0) : type < 2.5 ? vec3(1.0, 0.44, 0.11) : vec3(1.0, 0.62, 0.34);
   c *= 0.85 + 0.3 * fract(rnd * 13.7 + position.x * 0.013);
   vColor = c;
   vI = I * uNight * (type > 3.5 ? 0.55 : 1.0) * (1.0 + 0.4 * fw);
@@ -97,7 +98,7 @@ export class CityLights {
     this.uPx = { value: 600 };
     this.lampMat = new THREE.ShaderMaterial({
       vertexShader: LAMP_VERT, fragmentShader: LAMP_FRAG,
-      uniforms: { uNight: su.uNight, uDensity: { value: 1 }, uPxScale: this.uPx, uIntensity: { value: 7 } },
+      uniforms: { uNight: su.uNight, uDensity: { value: 1 }, uPxScale: this.uPx, uIntensity: { value: 3.6 } },
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     this.aviMat = new THREE.ShaderMaterial({

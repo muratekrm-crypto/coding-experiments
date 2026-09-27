@@ -122,12 +122,12 @@ export function bakeMarineMask(engine, size = 512) {
       // deeper offshore (inversion rises away from the cold upwelling coast)
       const off = Math.min(1, Math.max(0, (-sd[k] - 1200) / 11000));
       const zj = Math.floor(k / n);
-      top[k] = 188 + off * 200 + (fbm(i * 0.03, zj * 0.03) - 0.5) * 30;
+      top[k] = 160 + off * 160 + (fbm(i * 0.03, zj * 0.03) - 0.5) * 24;   // ~160 m at the coast, ~320 m far offshore
       src[k] = 1;
       heap.push(top[k], k);
     }
   }
-  const DECAY_WATER = 0.0045, DECAY_LAND = 0.011, CLEAR = 12;
+  const DECAY_WATER = 0.0045, DECAY_LAND = 0.006, CLEAR = 12;
   const nb = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
   while (heap.n > 0) {
     const k = heap.pop();
@@ -155,11 +155,17 @@ export function bakeMarineMask(engine, size = 512) {
     const i = k % n, j = (k - i) / n;
     const nz = fbm(i * 0.045 + 3.1, j * 0.045 + 8.7);          // ~2.8 km fingers
     const nz2 = fbm(i * 0.11 + 1.3, j * 0.11 + 4.2);
-    const pt = pathT[k] + (nz - 0.5) * 6000;
+    const pt = pathT[k] + (nz - 0.5) * 4000;
     const pl = pathL[k] + (nz2 - 0.5) * 2500;
-    const fBay = 1 - smooth(3500, 10500, pt);                   // thins across the Bay (Alcatraz / Angel Island)
-    const fLand = 1 - smooth(2500, 6500, pl);                   // burns off inland (downtown clear)
-    dens[k] = Math.max(0, Math.min(1, fBay * fLand * (0.8 + 0.4 * nz2)));
+    const fBay = 1 - smooth(4000, 9000, pt);                    // tongue through the Gate dies near Alcatraz
+    const fLand = 1 - smooth(3500, 8000, pl);                   // covers Sunset/Richmond, burns off toward downtown
+    // far offshore the bank breaks into patches; the mask fades out toward its borders (no infinite sheet)
+    const offshore = land[k] ? 0 : Math.max(0, -sd[k]);
+    const patch = smooth(0.42, 0.62, fbm(i * 0.012 + 5.3, j * 0.012 + 1.7));
+    const fOff = 1 - smooth(12000, 26000, offshore) * (1 - patch);
+    const bd = Math.min(i, j, n - 1 - i, n - 1 - j);
+    const fEdge = smooth(4, 40, bd);
+    dens[k] = Math.max(0, Math.min(1, fBay * fLand * fOff * fEdge * (0.85 + 0.3 * nz2)));
     // thinning fog also sinks: the top drops toward the ground/water where the layer dies out
     const floor = Math.max(0, terr[k]);
     topF[k] = dens[k] > 0.02 ? floor + (top[k] - floor) * (0.35 + 0.65 * smooth(0.0, 0.7, dens[k])) : 0;

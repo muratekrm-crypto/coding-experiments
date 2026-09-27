@@ -72,24 +72,41 @@ float mainDensity(vec3 p, float h, float lod, float detail, out float hf, out fl
   return min(d * 2.5, 1.0);
 }
 
-// Marine layer ("Karl") density; returns local fog top and city glow.
-float fogDensity(vec3 p, float h, out float top, out float glow) {
+// Marine layer ("Karl") density. The top is a height field: layered billow relief (~±40 m) on the
+// baked fog-top altitude; thin parts of the layer are eroded into patches / torn edges.
+// Outputs the local top, the city glow mask and 'crest' (0 trough .. 1 crest) for shading.
+vec3 fogNoise(vec2 wxz) {
+  vec2 xz = wxz + uMarineOff.xz;
+  float ev = uMarineOff.y;
+  return vec3(textureLod(tShape, vec3(xz * (1.0 / 5200.0), ev * 0.00015), 0.0).r,          // ~1.3 km swells
+              textureLod(tShape, vec3(xz * (1.0 / 1500.0) + 0.37, 0.5 + ev * 0.0004), 0.0).r, // ~370 m billows
+              textureLod(tDetail, vec3(xz * (1.0 / 620.0), 0.25 + ev * 0.001), 0.0).r);     // ~150 m lumps
+}
+float fogRelief(vec3 n, float thin) {
+  return ((n.x - 0.5) * 46.0 + (n.y - 0.5) * 34.0 + (n.z - 0.5) * 14.0) * (0.45 + 0.55 * thin);
+}
+float fogDensity(vec3 p, float h, out float top, out float glow, out float crest) {
   vec4 m = textureLod(tMarine, (p.xz - uMarineXf.xy) * uMarineXf.zw, 0.0);
   glow = m.b;
+  crest = 0.5;
   top = m.r * uMarine.y;
-  if (top < 3.0 || m.g < 0.005) return 0.0;
-  vec3 q = (p + uMarineOff) * uScales.w;
-  float n = textureLod(tShape, q * vec3(0.45, 2.0, 1.0), 0.0).r;             // ~1-2 km billows, stretched along the flow (E-W)
-  float n2 = textureLod(tShape, q * vec3(3.2, 5.0, 4.5) + 0.37, 0.0).r;      // ~250 m cells
-  float n3 = textureLod(tDetail, q * vec3(14.0, 10.0, 14.0), 0.0).r;        // ~60 m lumps
-  float thin = smoothstep(0.0, 0.6, m.g);
-  top += ((n - 0.5) * 90.0 + (n2 - 0.5) * 85.0 + (n3 - 0.5) * 32.0) * (0.35 + 0.65 * thin);
+  if (top < 3.0 || m.g < 0.01) return 0.0;
+  vec3 nn = fogNoise(p.xz);
+  float n1 = nn.x, n2 = nn.y, n3 = nn.z;
+  float thin = smoothstep(0.05, 0.7, m.g);
+  float rel = fogRelief(nn, thin);
+  crest = clamp(0.5 + rel / 44.0, 0.0, 1.0);
+  top += rel - 14.0 * (1.0 - thin);                    // thinning fog also sinks
   if (h > top) return 0.0;
+  // torn edges / patches where the layer thins (coverage-style erosion)
+  float th = 1.0 - m.g;
+  float e = smoothstep(th - 0.12, th + 0.12, 0.5 * n1 + 0.3 * n2 + 0.2 * n3);
+  if (e <= 0.0) return 0.0;
   float base = m.a * uMarine.y;
-  float d = smoothstep(top, top - 6.0 - 22.0 * n, h) * smoothstep(base - 2.0, base + 35.0, h);
+  float d = smoothstep(top, top - 4.0 - 12.0 * n2, h) * smoothstep(base - 2.0, base + 35.0, h);
   float r = smoothstep(base, max(top, base + 1.0), h);
-  d *= 0.2 + 0.8 * r * r;                                                     // dense "skin" at the top, thin near the ground
-  return d * m.g * uLayer2.w * (0.6 + 0.7 * n * n2 + 0.3 * n2);
+  d *= 0.2 + 0.8 * r * r;                              // dense sunlit "skin", thinner near the ground
+  return d * e * (0.55 + 0.45 * m.g) * uLayer2.w;
 }
 
 `;
@@ -254,7 +271,7 @@ void main() {
   // solved so the first step is ~s0; fine steps near the entry, coarse far away, the whole
   // interval covered by the step budget N. Jitter = fractional start index.
   int idx = -1;
-  float t0 = 0.0, L = 0.0, a = 0.0, Ni = 0.0, invDen = 1.0, fi = 0.0;
+  float t0 = 0.0, L = 0.0, a = 0.0, Ni = 0.0, invDen = 1.0, fi = 0.0, tf = 0.0, s0 = 1.0, fogDeep = 0.0;
   bool fogIv = false;
   int used = 0;
   float emptyRun = 0.0;
@@ -267,9 +284,9 @@ void main() {
       t0 = iv[idx].x; L = min(iv[idx].y - iv[idx].x, 70000.0);
       float budget = float(max(MAX_STEPS - used, 4));
       if (idx + 1 < ni) budget = max(8.0, floor(budget * 0.55));
-      float s0 = fogIv ? max(5.0, t0 * 0.006) : max(stepMain, t0 * 0.008);
+      s0 = fogIv ? max(4.0, t0 * 0.0035) : max(stepMain, t0 * 0.008);
       Ni = budget;
-      if (L / Ni <= s0) { a = 0.0; Ni = max(2.0, ceil(L / s0)); invDen = 1.0 / Ni; }
+      if (fogIv || L / Ni <= s0) { a = 0.0; Ni = max(2.0, ceil(L / s0)); invDen = 1.0 / Ni; }
       else {
         float lo = 1e-5, hi = 0.6;
         for (int b = 0; b < 12; b++) {
@@ -280,10 +297,31 @@ void main() {
       }
       fi = jit;
       emptyRun = 0.0;
+      if (fogIv) { tf = t0 + jit * s0; fi = 0.0; Ni = 1.0; }
     }
-    float e = a > 0.0 ? exp(fi * a) : 1.0;
-    float t = a > 0.0 ? t0 + L * (e - 1.0) * invDen : t0 + L * fi * invDen;
-    float dt = a > 0.0 ? L * a * e * invDen : L * invDen;
+    float t, dt;
+    if (fogIv) {
+      // jump down to (local fog top + max relief), then fine steps through the dense top skin
+      vec3 pf = uCamPos + rd * tf;
+      float hf0 = y0 + dy * tf + k * tf * tf;
+      float lt = textureLod(tMarine, (pf.xz - uMarineXf.xy) * uMarineXf.zw, 0.0).r * uMarine.y + 52.0;
+      float gap = hf0 - lt;
+      if (gap > 0.0) {
+        float desc = -(dy + 2.0 * k * tf);                     // descent rate of the ray (m per m)
+        tf += desc > 0.004 ? clamp(gap / desc, 4.0, 4000.0) : clamp(tf * 0.25, 60.0, 4000.0);
+        if (tf >= iv[idx].y) { fi = Ni; continue; }
+        pf = uCamPos + rd * tf;
+      }
+      t = tf;
+      dt = fogDeep > 0.5 ? max(4.0, t * 0.02) : max(3.0, t * 0.0035);   // coarser deep inside the body
+      dt = max(dt, (iv[idx].y - t) * 0.5 / max(float(MAX_STEPS - used), 1.0));
+      tf += dt;
+      if (tf >= iv[idx].y) fi = Ni;
+    } else {
+      float e = a > 0.0 ? exp(fi * a) : 1.0;
+      t = a > 0.0 ? t0 + L * (e - 1.0) * invDen : t0 + L * fi * invDen;
+      dt = a > 0.0 ? L * a * e * invDen : L * invDen;
+    }
     used++;
     vec3 p = uCamPos + rd * t;
     float h = y0 + dy * t + k * t * t;
@@ -291,21 +329,35 @@ void main() {
     vec3 S = vec3(0.0);
     float adv = 1.0;
     if (fogIv) {
-      float top, glow;
-      float fd = fogDensity(p, h, top, glow);
+      float top, glow, crest;
+      float fd = fogDensity(p, h, top, glow, crest);
+      fogDeep = fd > 0.002 && top - h > 45.0 ? 1.0 : 0.0;
       if (fd > 0.002) {
         sigma = fd * uMarine.x;
         float below = max(top - h, 0.0);
         // short light march toward the key light through the billowy top (relief shading),
         // plus an analytic remainder for the deep part of the layer
-        float t2, g2, od = 0.0;
-        od += fogDensity(p + uKeyDir * 12.0, h + uKeyDir.y * 12.0, t2, g2) * 24.0;
-        od += fogDensity(p + uKeyDir * 40.0, h + uKeyDir.y * 40.0, t2, g2) * 36.0;
-        od += fogDensity(p + uKeyDir * 100.0, h + uKeyDir.y * 100.0, t2, g2) * 90.0;
+        float t2, g2, c2, od = 0.0;
+        od += fogDensity(p + uKeyDir * 10.0, h + uKeyDir.y * 10.0, t2, g2, c2) * 20.0;
+        od += fogDensity(p + uKeyDir * 35.0, h + uKeyDir.y * 35.0, t2, g2, c2) * 32.0;
+        od += fogDensity(p + uKeyDir * 90.0, h + uKeyDir.y * 90.0, t2, g2, c2) * 80.0;
         od = od * uMarine.x + uMarine.x * 0.8 * max(below - uKeyDir.y * 145.0, 0.0) / max(uKeyDir.y, 0.05);
         float tdf = 1.0 / (1.0 + 0.09 * uMarine.x * 0.45 * below / max(uKeyDir.y, 0.08));
-        vec3 sun = uKeyColor * (multiScatter(od, cosT) * uLight.x * 0.62 + clamp(uKeyDir.y, 0.08, 1.0) * tdf * 0.1 / (1.0 + 0.3 * od));
-        vec3 amb = ambTop * uLight.y * (0.35 + 0.65 * exp(-uMarine.x * below * 0.25));
+        // crest/trough shading: sunlit crests, blue-grey troughs (sky-lit, partly shadowed)
+        float cr = crest * crest * (3.0 - 2.0 * crest);
+        float slope = 1.0;
+        if (below < 40.0) {   // surface normal of the (exaggerated) relief height field -> sun/lee slopes
+          vec4 mm = textureLod(tMarine, (p.xz - uMarineXf.xy) * uMarineXf.zw, 0.0);
+          float thn = smoothstep(0.05, 0.7, mm.g);
+          float r0 = fogRelief(fogNoise(p.xz), thn);
+          float rx = fogRelief(fogNoise(p.xz + vec2(24.0, 0.0)), thn);
+          float rz = fogRelief(fogNoise(p.xz + vec2(0.0, 24.0)), thn);
+          vec3 nrm = normalize(vec3(-(rx - r0) / 24.0 * 2.2, 1.0, -(rz - r0) / 24.0 * 2.2));
+          float lam = max(dot(nrm, uKeyDir), 0.0) / max(uKeyDir.y, 0.12);
+          slope = mix(1.0, clamp(lam, 0.2, 1.7), 1.0 - smoothstep(0.0, 40.0, below));
+        }
+        vec3 sun = uKeyColor * (multiScatter(od, cosT) * uLight.x * 0.5 + clamp(uKeyDir.y, 0.08, 1.0) * tdf * 0.06 / (1.0 + 0.3 * od)) * (0.35 + 0.65 * cr) * slope;
+        vec3 amb = ambTop * uLight.y * (0.35 + 0.65 * exp(-uMarine.x * below * 0.25)) * (0.5 + 0.5 * cr);
         vec3 gl = uGlow * glow * (0.6 + 0.4 * exp(-max(h, 0.0) / 250.0));
         S = sun + amb + gl;
       }
@@ -339,7 +391,7 @@ void main() {
       dsum += t * dT; wsum += dT;
       T *= Ts;
     }
-    fi += adv;
+    if (!fogIv) fi += adv;
   }
   if (T < 0.015) { Lr /= max(1.0 - T, 1e-3); T = 0.0; }   // renormalise early exit (avoids see-through cores)
   float rep = wsum > 1e-4 ? dsum / wsum : min(tEnd, 20000.0);

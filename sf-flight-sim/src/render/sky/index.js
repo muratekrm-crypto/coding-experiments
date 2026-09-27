@@ -258,6 +258,9 @@ export async function create(engine, { onProgress } = {}) {
       u.uCamRot.value.setFromMatrix4(camera.matrixWorld);
       u.uTexel.value.set(1 / target.width, 1 / target.height);
       u.uNightHaze.value.copy(U.uCityGlow.value).multiplyScalar(0.55);
+      const cs = engine.clouds?.shadow?.uniforms;
+      if (cs?.tCloudShadow?.value) { u.tCloudShadow.value = cs.tCloudShadow.value; u.uCloudShadowXf.value.copy(cs.uCloudShadowXf.value); }
+      else u.uCloudShadowXf.value.w = 0;
       apPass.render(r, target);
       return true;
     },
