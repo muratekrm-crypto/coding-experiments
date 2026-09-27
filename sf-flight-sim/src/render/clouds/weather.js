@@ -179,8 +179,9 @@ export function generateWeatherMap(size = 256, seed = 7) {
       const h1 = _cellHash;
       const c2 = 1 - worley2(wu, wv, 30, seed + 1);      // ~1.2 km: satellites
       const f = fbm2(u, v, 3, 4, seed + 2);              // clusters / clear zones
+      const c0 = 1 - worley2(wu, wv, 6, seed + 8);       // ~6 km: occasional big cumulus
       const i = y * size + x;
-      cov[i] = c1 * 0.55 + c2 * 0.25 + f * 0.55;
+      cov[i] = c1 * 0.5 + c2 * 0.22 + c0 * 0.3 + f * 0.45;
       typ[i] = fbm2(u, v, 2, 3, seed + 3);
       top[i] = fbm2(u, v, 6, 3, seed + 6);              // smooth per-cloud top variation
       big[i] = fbm2(u, v, 1, 3, seed + 4);
@@ -217,7 +218,7 @@ export function coverageOf(w, cover) {
 /** Height gradient (same as GLSL heightGradient). hf 0..1 inside the layer, type 0..1. */
 export function heightGradient(hf, type) {
   // [rise start, rise end, fall start, fall end] for stratus / stratocumulus / cumulus
-  const st = [0.0, 0.06, 0.14, 0.26], sc = [0.0, 0.1, 0.32, 0.6], cu = [0.0, 0.07, 0.55, 1.0];
+  const st = [0.0, 0.04, 0.14, 0.26], sc = [0.0, 0.06, 0.32, 0.6], cu = [0.0, 0.03, 0.5, 1.0];
   const a = type < 0.5 ? st : sc, b = type < 0.5 ? sc : cu, k = type < 0.5 ? type * 2 : type * 2 - 1;
   const g = [0, 1, 2, 3].map((i) => a[i] + (b[i] - a[i]) * k);
   return smooth(g[0], g[1], hf) * (1 - smooth(g[2], g[3], hf));

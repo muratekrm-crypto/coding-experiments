@@ -22,7 +22,7 @@ import { DEPTH_FRAG, traceFrag, RECON_FRAG, COMPOSITE_FRAG, SHADOW_FRAG, GLSL_CL
 export { PRESETS as CLOUD_PRESETS, GLSL_CLOUD_SHADOW };
 
 const SHAPE_TILE = 4800;       // m per repeat of the 128^3 base-shape volume
-const DETAIL_TILE = 900;       // m per repeat of the 32^3 detail volume
+const DETAIL_TILE = 720;       // m per repeat of the 32^3 detail volume
 const MARINE_NOISE_TILE = 4200;
 const SIGMA_MAIN = 0.06;       // 1/m extinction at density 1 (cumulus ~0.03-0.1)
 const SIGMA_FOG = 0.03;        // 1/m in the dense top skin; x0.2 near the ground (visibility ~500-700 m inside)
@@ -92,8 +92,8 @@ class CloudRenderer {
       uMarine: { value: new THREE.Vector4(SIGMA_FOG, TOP_SCALE, 520, 0) },
       uKeyDir: { value: new THREE.Vector3(0, 1, 0) }, uKeyColor: { value: new THREE.Vector3(3, 3, 3) },
       uAmbTop: { value: new THREE.Vector3() }, uAmbBottom: { value: new THREE.Vector3() }, uGlow: { value: new THREE.Vector3() },
-      uPhase: { value: new THREE.Vector4(0.72, -0.28, 0.32, 0.55) },
-      uLight: { value: new THREE.Vector4(2.1, 1.0, 0.55, 0.42) },
+      uPhase: { value: new THREE.Vector4(0.72, -0.28, 0.32, 0.8) },
+      uLight: { value: new THREE.Vector4(2.5, 1.0, 0.5, 0.5) },
       uHazeColor: su.uHazeColor, uHazeDensity: su.uHazeDensity,
       uMaxDist: { value: 100000 }, uDetailDist: { value: 14000 },
       uSkyTex: { value: null }, uSkyOn: { value: 0 },

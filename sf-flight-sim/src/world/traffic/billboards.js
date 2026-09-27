@@ -99,6 +99,8 @@ function makeMaterial(nightFade, floor, soft) {
       #include <dithering_fragment>
       `
     );
+    mat.userData.debugVS = shader.vertexShader;
+    mat.userData.debugFS = shader.fragmentShader;
   };
   return mat;
 }

@@ -30,7 +30,7 @@ uniform vec4 uMarineXf;   // minX, minZ, 1/sizeX, 1/sizeZ
 uniform vec4 uMarine;     // sigma (1/m), top scale (m), max top (m), 0
 float remap01(float v, float a, float b) { return clamp((v - a) / (b - a), 0.0, 1.0); }
 float heightGrad(float hf, float type) {
-  vec4 st = vec4(0.0, 0.06, 0.14, 0.26), sc = vec4(0.0, 0.1, 0.32, 0.6), cu = vec4(0.0, 0.07, 0.55, 1.0);
+  vec4 st = vec4(0.0, 0.04, 0.14, 0.26), sc = vec4(0.0, 0.06, 0.32, 0.6), cu = vec4(0.0, 0.03, 0.5, 1.0);
   vec4 g = type < 0.5 ? mix(st, sc, type * 2.0) : mix(sc, cu, type * 2.0 - 1.0);
   return smoothstep(g.x, g.y, hf) * (1.0 - smoothstep(g.z, g.w, hf));
 }
@@ -63,7 +63,7 @@ float mainDensity(vec3 p, float h, float lod, float detail, out float hf, out fl
     float dn = textureLod(tDetail, (p + uDetailOff) * uScales.y, 0.0).r;
     float dm = mix(dn, 1.0 - dn, clamp(hf * 4.0, 0.0, 1.0));
     // weaker erosion at the base -> flat, crisp cumulus bases; full erosion on the billowy upper part
-    d = remap01(d, dm * 0.55 * detail * mix(0.35, 1.0, clamp(hf * 3.0, 0.0, 1.0)), 1.0);
+    d = remap01(d, dm * 0.72 * detail * mix(0.3, 1.0, clamp(hf * 3.0, 0.0, 1.0)), 1.0);
   }
   return min(d * 2.5, 1.0);
 }
@@ -300,7 +300,7 @@ void main() {
         od += fogDensity(p + uKeyDir * 100.0, h + uKeyDir.y * 100.0, t2, g2) * 90.0;
         od = od * uMarine.x + uMarine.x * 0.8 * max(below - uKeyDir.y * 145.0, 0.0) / max(uKeyDir.y, 0.05);
         float tdf = 1.0 / (1.0 + 0.09 * uMarine.x * 0.45 * below / max(uKeyDir.y, 0.08));
-        vec3 sun = uKeyColor * (multiScatter(od, cosT) * uLight.x * 0.62 + clamp(uKeyDir.y, 0.08, 1.0) * tdf * 0.2);
+        vec3 sun = uKeyColor * (multiScatter(od, cosT) * uLight.x * 0.62 + clamp(uKeyDir.y, 0.08, 1.0) * tdf * 0.1 / (1.0 + 0.3 * od));
         vec3 amb = ambTop * uLight.y * (0.35 + 0.65 * exp(-uMarine.x * below * 0.25));
         vec3 gl = uGlow * glow * (0.6 + 0.4 * exp(-max(h, 0.0) / 250.0));
         S = sun + amb + gl;
@@ -314,11 +314,12 @@ void main() {
         sigma = md * uLayer2.x * uLayer2.y;
         float od = lightOD(p, LIGHT_STEPS);
         float ms = multiScatter(od, cosT);
-        float powder = mix(1.0, 1.0 - exp(-sigma * 120.0), uPhase.w * (0.6 - 0.4 * cosT));
+        float powder = mix(1.0, 1.0 - exp(-sigma * 90.0), uPhase.w * (0.65 - 0.35 * cosT));
         // deep multiple scattering (diffusion): thin parts of thick decks glow, thick parts darken
         float td = 1.0 / (1.0 + 0.09 * od);
-        vec3 sun = uKeyColor * (ms * powder * uLight.x + clamp(uKeyDir.y, 0.1, 1.0) * td * 0.13);
-        vec3 amb = mix(ambBot, ambTop, pow(clamp(hf, 0.0, 1.0), 0.6)) * uLight.y * mix(0.5, 1.0, sqrt(td));
+        vec3 sun = uKeyColor * (ms * powder * uLight.x + clamp(uKeyDir.y, 0.1, 1.0) * td * 0.08);
+        // sky light is occluded by the cloud itself (dark flat bases, contrasty shadow side)
+        vec3 amb = mix(ambBot, ambTop, pow(clamp(hf, 0.0, 1.0), 0.7)) * uLight.y * mix(0.22, 1.0, td);
         vec4 m = textureLod(tMarine, (p.xz - uMarineXf.xy) * uMarineXf.zw, 0.0);
         vec3 gl = uGlow * m.b * exp(-max(h - uLayer.x, 0.0) / 500.0);
         S = sun + amb + gl;
