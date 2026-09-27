@@ -76,7 +76,10 @@ export function updateChase(rig, dt) {
   if (targetPos.y < ground.height + 2.2) targetPos.y = ground.height + 2.2;
   if (rig._instant) rig.chasePos.copy(targetPos); else rig.chasePos.lerp(targetPos, 1 - Math.exp(-dt * 4.5));
   camera.position.copy(rig.chasePos);
+  // Aim a little above the aircraft so it sits in the lower-center of the frame (more sky ahead,
+  // and it doesn't disappear directly behind the HUD's attitude indicator, which is screen-centered).
   S.v3.copy(p.pose.position).addScaledVector(p.state.velocity, 0.15);
+  S.v3.y += horiz * 0.3;
   camera.lookAt(S.v3);
 }
 
