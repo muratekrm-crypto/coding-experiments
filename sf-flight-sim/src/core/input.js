@@ -8,6 +8,7 @@
 //   input.shift / input.alt
 //   input.mouse.{x, y, dx, dy, wheel, buttons, dragging}
 //   input.gamepad -> { connected, id, axes: number[], buttons: number[] (0..1), pressed(i) } | null
+//   input.virtual -> { active, pitch, roll, yaw (-1..1), throttle (0..1 absolute | null), brakes } (touch controls)
 // input.flightEnabled / cameraEnabled — UI sets these false while menus are open.
 
 const PREVENT = new Set([
@@ -72,6 +73,20 @@ export class Input {
     on(canvas, 'contextmenu', (e) => e.preventDefault());
   }
 
+  /** Inject a one-frame key press (used by on-screen touch buttons). */
+  injectPress(code) {
+    if (!code) return;
+    if (!this.down.has(code)) this._pressed.add(code);
+    this.down.add(code);
+    (this._pendingRelease ||= new Set()).add(code);
+  }
+
+  /** Inject a held key (e.g. touch brake button). */
+  injectDown(code, isDown) {
+    if (isDown) { if (!this.down.has(code)) this._pressed.add(code); this.down.add(code); }
+    else { if (this.down.has(code)) this._released.add(code); this.down.delete(code); }
+  }
+
   isDown(code) { return this.down.has(code); }
   pressed(code) { return this._pressed.has(code); }
   released(code) { return this._released.has(code); }
@@ -99,6 +114,10 @@ export class Input {
   endFrame() {
     this._pressed.clear();
     this._released.clear();
+    if (this._pendingRelease?.size) {
+      for (const c of this._pendingRelease) { this.down.delete(c); this._released.add(c); }
+      this._pendingRelease.clear();
+    }
     this.mouse.dx = 0; this.mouse.dy = 0; this.mouse.wheel = 0;
     if (this._gpPrevNext) { this._gpPrev = this._gpPrevNext; this._gpPrevNext = null; }
   }

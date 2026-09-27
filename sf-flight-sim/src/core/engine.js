@@ -16,6 +16,7 @@ import { Emitter } from './events.js';
 import { Settings } from './settings.js';
 import { Input } from './input.js';
 import { World } from './world.js';
+import { TouchControls } from './touch.js';
 import { env, sharedUniforms, syncSharedUniforms } from './env.js';
 
 export const ORDER = {
@@ -67,6 +68,7 @@ export class Engine {
     this.sharedUniforms = sharedUniforms;
     this.world = new World(this);
     this.input = new Input(canvas);
+    this.touch = new TouchControls(this);
 
     // Subsystem slots (assigned in main.js from each module's create()).
     this.data = null;       // src/data      -> world data (terrain, buildings, roads, ...)
@@ -172,6 +174,7 @@ export class Engine {
     time.frame++;
 
     this.input.update();
+    this.touch.update();
 
     if (!time.paused) {
       this._acc += dt * time.timeScale;
