@@ -30,7 +30,7 @@ F["1944-01"] = { shots: [
       [0.04, { en: "22 January. At Anzio, behind the German line in Italy, 36,000 Allied troops are ashore by nightfall, almost unopposed.",
                tr: "22 Ocak. İtalya’da Alman hattının gerisindeki Anzio’ya akşama dek 36.000 Müttefik askeri neredeyse direnişsiz çıkar." }],
       [0.54, { en: "But the beachhead digs in instead of striking inland — and Kesselring rings it with divisions.",
-               tr: "Ama çıkarma bölgesi içeri atılacağına mevzilenir — Kesselring de çevresini tümenlerle kuşatır." }]
+               tr: "Ama çıkarma birlikleri iç kesimlere ilerleyeceğine mevzilenir — Kesselring de çevrelerini tümenlerle kuşatır." }]
     ] },
   { s: "winter", d: 11, p: { n: 7, tanks: 3, blizzard: 1, dir: 1, rifles: 1 },
     sub: [
@@ -51,7 +51,7 @@ F["1944-02"] = { shots: [
       [0.03, { en: "15 February. Monte Cassino — a 1,400-year-old abbey above the German line in Italy.",
                tr: "15 Şubat. Monte Cassino — İtalya’daki Alman hattına bakan 1.400 yıllık bir manastır." }],
       [0.35, { en: "229 bombers drop 1,150 tons of bombs on it. Some 230 civilians sheltering inside die.",
-               tr: "229 bombardıman uçağı üzerine 1.150 ton bomba bırakır. İçeri sığınan 230 kadar sivil ölür." }],
+               tr: "229 bombardıman uçağı manastıra 1.150 ton bomba yağdırır. İçeri sığınan 230 kadar sivil ölür." }],
       [0.68, { en: "No German troops were inside. Now paratroopers move into the ruins and make them a fortress.",
                tr: "İçeride Alman askeri yoktu. Şimdi paraşütçüler yıkıntılara yerleşip orayı kaleye çevirir." }]
     ] },
@@ -130,7 +130,7 @@ F["1944-04"] = { shots: [
   { s: "tanks", d: 8, p: { n: 5, mud: 1, dir: -1 },
     sub: [
       [0.05, { en: "The spring thaw turns Ukraine to mud. The Soviet tanks keep rolling, and cross into Romania.",
-               tr: "Bahar erimesi Ukrayna’yı çamur deryasına çevirir. Sovyet tankları durmaz, Romanya topraklarına girer." }]
+               tr: "Eriyen karlar Ukrayna’yı çamur deryasına çevirir. Sovyet tankları durmaz, Romanya topraklarına girer." }]
     ] },
   { s: "map", d: 11, p: {
       compass: 1,
@@ -146,8 +146,8 @@ F["1944-04"] = { shots: [
                [0.76, 0.52, 0.63, 0.56], [0.56, 0.58, 0.50, 0.66]],
       dots: [[0.30, 0.34], [0.49, 0.67]] },
     sub: [
-      [0.04, { en: "10 April. The Red Army retakes Odessa. Two days earlier it has broken into the Crimea.",
-               tr: "10 Nisan. Kızıl Ordu Odessa’yı geri alır. İki gün önce Kırım’a da girmiştir." }],
+      [0.04, { en: "10 April. The Red Army retakes Odessa; two days earlier it broke into the Crimea.",
+               tr: "10 Nisan. Kızıl Ordu Odessa’yı geri alır; iki gün önce de Kırım’a girmişti." }],
       [0.52, { en: "By the end of the month German and Romanian troops are penned into Sevastopol, backs to the sea.",
                tr: "Ay sonunda Alman ve Rumen birlikleri, sırtları denize dayalı hâlde Sivastopol’e sıkışmıştır." }]
     ] },
@@ -367,6 +367,178 @@ F["1944-08"] = { shots: [
                tr: "25 Ağustos. 19’unda ayaklanan Paris’e Leclerc’in zırhlıları ve Amerikan piyadeleri girer." }],
       [0.44, { en: "DE GAULLE, at the Hôtel de Ville: “Paris! Paris outraged! Paris broken! Paris martyred! But Paris liberated!”",
                tr: "DE GAULLE, Paris Belediye Sarayı’nda: “Paris! Aşağılanmış Paris! Kırılmış Paris! Şehit edilmiş Paris! Ama kurtulmuş Paris!”" }]
+    ] }
+] };
+
+/* -------------------------------------------------------------- SEPTEMBER */
+F["1944-09"] = { shots: [
+  { s: "title", d: 3.6, p: {
+      t:    { en: "SEPTEMBER 1944", tr: "EYLÜL 1944" },
+      subT: { en: "A Bridge Too Far", tr: "Fazla Uzak Bir Köprü" } } },
+  { s: "tanks", d: 9, p: { n: 4, dir: 1 },
+    sub: [
+      [0.04, { en: "3 September. British tanks enter Brussels — five years to the day after Britain went to war.",
+               tr: "3 Eylül. İngiliz tankları Brüksel’e girer — İngiltere’nin savaşa girişinden tam beş yıl sonra." }],
+      [0.52, { en: "Next day Antwerp falls, its port intact — but the Germans still hold the estuary to the sea.",
+               tr: "Ertesi gün Anvers limanıyla birlikte sağlam ele geçer — ama denize açılan haliç Almanlarda kalır." }]
+    ] },
+  { s: "city", d: 9, p: { skyMode: "night", landmark: "bigben" },
+    sub: [
+      [0.04, { en: "8 September, 18:40. A V-2 rocket falls on Chiswick, in west London. Three people are killed.",
+               tr: "8 Eylül, saat 18.40. Bir V-2 roketi Londra’nın batısında Chiswick’e düşer. Üç kişi ölür." }],
+      [0.54, { en: "It falls faster than sound. No siren, no warning — nothing to hear until the blast.",
+               tr: "Sesten hızlı düşer. Ne siren vardır ne uyarı — patlamaya dek duyulacak hiçbir şey yoktur." }]
+    ] },
+  { s: "air", d: 10, p: { skyMode: "day", bombers: 10, fighters: 4, flak: 1, kind: "bomber" },
+    sub: [
+      [0.04, { en: "17 September. Market Garden — the largest airborne operation yet. Some 35,000 men will land in Holland.",
+               tr: "17 Eylül. Market Garden — o güne dek en büyük hava indirme harekâtı. Hollanda’ya 35.000 kadar asker inecek." }],
+      [0.52, { en: "They must hold a chain of bridges for the tanks. The last one, over the Rhine, is at Arnhem.",
+               tr: "Tanklar için bir köprüler zincirini tutmaları gerek. Sonuncusu Arnhem’de, Ren’in üzerinde." }]
+    ] },
+  { s: "march", d: 10, p: { n: 10, mood: "weary", dir: -1 },
+    sub: [
+      [0.04, { en: "At Arnhem, some 740 British paratroopers hold one end of the bridge for nearly four days. The tanks never come.",
+               tr: "Arnhem’de 740 kadar İngiliz paraşütçü köprünün bir ucunu dört güne yakın tutar. Tanklar hiç gelmez." }],
+      [0.54, { en: "Night of 25 September. Of some 10,000 men landed at Arnhem, about 2,400 get back across the Rhine.",
+               tr: "25 Eylül gecesi. Arnhem’e inen yaklaşık 10.000 kişiden ancak 2.400 kadarı Ren’in öte yakasına geçebilir." }]
+    ] },
+  { s: "barricade", d: 9, p: { fires: 1, flags: 1, ruins: 1, n: 6 },
+    sub: [
+      [0.04, { en: "In Warsaw, the Old Town falls on 2 September; its defenders escape through the sewers.",
+               tr: "Varşova’da Eski Şehir 2 Eylül’de düşer; savunucuları kanalizasyondan kaçar." }],
+      [0.52, { en: "On 14 September the Soviets take Praga, across the river — and go no further. Warsaw fights on alone.",
+               tr: "14 Eylül’de Sovyetler nehrin karşısındaki Praga’yı alır — ve durur. Varşova tek başına savaşır." }]
+    ] }
+] };
+
+/* ---------------------------------------------------------------- OCTOBER */
+F["1944-10"] = { shots: [
+  { s: "title", d: 3.6, p: {
+      t:    { en: "OCTOBER 1944", tr: "EKİM 1944" },
+      subT: { en: "Surrender and Return", tr: "Teslim ve Dönüş" } } },
+  { s: "memorial", d: 11, p: { candles: 8 },
+    sub: [
+      [0.04, { en: "2 October. After 63 days, Warsaw capitulates. Between 150,000 and 200,000 of its civilians are dead.",
+               tr: "2 Ekim. 63 günün sonunda Varşova teslim olur. Sivillerinden 150.000 ile 200.000 arası hayatını kaybetmiştir." }],
+      [0.52, { en: "The survivors are driven out. On Hitler’s order, demolition squads begin to raze the empty city, street by street.",
+               tr: "Hayatta kalanlar şehirden sürülür. Hitler’in emriyle yıkım birlikleri boşaltılan şehri sokak sokak yerle bir etmeye başlar." }]
+    ] },
+  { s: "noir", d: 10, p: { desk: 1, lamp: 1, blinds: 1, figure: 1 },
+    sub: [
+      [0.04, { en: "14 October. Two generals call on Rommel near Ulm. Linked to the July plot, he is given a choice — poison, or a trial.",
+               tr: "14 Ekim. İki general Rommel’in kapısını çalar. Suikastla adı anılan mareşale bir seçim sunulur — zehir ya da mahkeme." }],
+      [0.54, { en: "To protect his family he takes the poison. Germany is told he died of his wounds; he gets a state funeral.",
+               tr: "Ailesini korumak için zehri seçer. Almanya’ya yaralarından öldüğü söylenir; devlet töreniyle gömülür." }]
+    ] },
+  { s: "tanks", d: 8, p: { n: 3, dir: 1, wrecks: 1 },
+    sub: [
+      [0.05, { en: "21 October. Aachen, Charlemagne’s city, surrenders — the first German city to fall to the Allies.",
+               tr: "21 Ekim. Şarlman’ın şehri Aachen teslim olur — Müttefiklerin aldığı ilk Alman şehri." }],
+      [0.55, { en: "It is a field of rubble. Beyond it, the Hürtgen Forest waits.",
+               tr: "Şehir bir moloz yığınıdır. Ötesinde Hürtgen Ormanı beklemektedir." }]
+    ] },
+  { s: "landing", d: 10, p: { craft: 5, jungle: 1 },
+    sub: [
+      [0.04, { en: "20 October. American troops land on Leyte, in the central Philippines.",
+               tr: "20 Ekim. Amerikan birlikleri Filipinler’in ortasındaki Leyte adasına çıkar." }],
+      [0.4,  { en: "MACARTHUR, on the beach: “People of the Philippines, I have returned. By the grace of Almighty God our forces stand again on Philippine soil.”",
+               tr: "MACARTHUR, kumsalda: “Filipinler halkı, geri döndüm. Yüce Tanrı’nın izniyle kuvvetlerimiz yeniden Filipin topraklarında.”" }]
+    ] },
+  { s: "naval", d: 12, p: { ships: 6, types: ["carrier", "small", "small", "warship", "warship", "carrier"], skyMode: "day", flash: 1, planes: 6, burnIdx: 0 },
+    sub: [
+      [0.03, { en: "23–26 October. Leyte Gulf, the largest naval battle ever fought.",
+               tr: "23–26 Ekim. Leyte Körfezi, tarihin en büyük deniz savaşı." }],
+      [0.27, { en: "Off Samar, Taffy 3’s destroyers charge Kurita’s battleships to save their carriers. Kurita turns back.",
+               tr: "Samar’da Taffy 3’ün muhripleri, gemilerini korumak için Kurita’nın zırhlılarına atılır. Kurita geri çekilir." }],
+      [0.63, { en: "Japan loses four carriers and the giant battleship Musashi. The first kamikazes strike the fleet.",
+               tr: "Japonya dört uçak gemisini ve dev zırhlı Musashi’yi yitirir. İlk kamikazeler filoyu vurur." }]
+    ] }
+] };
+
+/* --------------------------------------------------------------- NOVEMBER */
+F["1944-11"] = { shots: [
+  { s: "title", d: 3.6, p: {
+      t:    { en: "NOVEMBER 1944", tr: "KASIM 1944" },
+      subT: { en: "The Long Autumn", tr: "Uzun Sonbahar" } } },
+  { s: "radio", d: 9, p: { mic: 1, dial: 1 },
+    sub: [
+      [0.05, { en: "7 November. Roosevelt is elected to a fourth term — no other president has won more than two.",
+               tr: "7 Kasım. Roosevelt dördüncü kez başkan seçilir — ikiden fazla dönem kazanan tek başkan." }],
+      [0.56, { en: "Few voters know how ill he is.",
+               tr: "Seçmenlerin pek azı onun ne kadar hasta olduğunu bilir." }]
+    ] },
+  { s: "naval", d: 10, p: { ships: 1, types: ["warship"], ice: 1, flash: 1, sink: 1, sinkIdx: 0, planes: 6, skyMode: "day" },
+    sub: [
+      [0.04, { en: "12 November. Off Tromsø, in Arctic Norway, RAF Lancasters drop 5.4-tonne Tallboy bombs on the battleship Tirpitz.",
+               tr: "12 Kasım. Kuzey Norveç’te Tromsø açıklarında RAF’ın Lancaster’ları Tirpitz zırhlısına 5,4 tonluk Tallboy bombaları atar." }],
+      [0.54, { en: "Hit at least twice, she capsizes within minutes. Between 940 and 1,204 of her crew die.",
+               tr: "En az iki isabet alan gemi dakikalar içinde alabora olur. Mürettebatından 940 ile 1.204 arası kişi ölür." }]
+    ] },
+  { s: "tanks", d: 9, p: { n: 4, mud: 1, dir: 1 },
+    sub: [
+      [0.04, { en: "In Lorraine, Patton’s Third Army slogs through rain and mud for Metz. The city falls on 22 November.",
+               tr: "Lorraine’de Patton’ın 3. Ordusu yağmur ve çamur içinde Metz için boğuşur. Şehir 22 Kasım’da düşer." }],
+      [0.52, { en: "Next day, Leclerc’s French armour breaks through the Vosges to Strasbourg, on the Rhine.",
+               tr: "Ertesi gün Leclerc’in Fransız zırhlıları Vosges Dağları’nı aşıp Ren kıyısındaki Strazburg’a girer." }]
+    ] },
+  { s: "air", d: 10, p: { skyMode: "day", bombers: 7, kind: "b29", contrails: 1, flak: 1 },
+    sub: [
+      [0.04, { en: "24 November. 111 B-29 Superfortresses fly from the Marianas to Tokyo — the first raid on the capital since 1942.",
+               tr: "24 Kasım. 111 B-29 Superfortress Marianalar’dan Tokyo’ya uçar — 1942’den beri başkente yapılan ilk saldırı." }],
+      [0.54, { en: "At 9,000 metres the jet stream scatters their bombs. The planners will soon change their tactics.",
+               tr: "9.000 metrede jet akımı bombalarını savurur. Planlamacılar yakında taktik değiştirecek." }]
+    ] },
+  { s: "naval", d: 9, p: { convoy: 1, ships: 6, types: ["liner", "small", "liner", "liner", "small", "liner"], skyMode: "day" },
+    sub: [
+      [0.04, { en: "The Scheldt estuary is cleared at last, at a cost of 12,873 Allied casualties — half of them Canadian.",
+               tr: "Scheldt Halici sonunda temizlenir; bedeli 12.873 Müttefik kaybıdır — yarısı Kanadalı." }],
+      [0.52, { en: "28 November. The first convoy docks at Antwerp. The Allied armies finally have their port.",
+               tr: "28 Kasım. İlk konvoy Anvers’e yanaşır. Müttefik orduları nihayet limanlarına kavuşur." }]
+    ] }
+] };
+
+/* --------------------------------------------------------------- DECEMBER */
+F["1944-12"] = { shots: [
+  { s: "title", d: 3.6, p: {
+      t:    { en: "DECEMBER 1944", tr: "ARALIK 1944" },
+      subT: { en: "Fog in the Ardennes", tr: "Ardenler’de Sis" } } },
+  { s: "winter", d: 10, p: { n: 6, tanks: 3, blizzard: 1, dir: 1, rifles: 1 },
+    sub: [
+      [0.04, { en: "16 December, 05:30. Out of fog and snow, three German armies strike the thinly held Ardennes front.",
+               tr: "16 Aralık, saat 05.30. Sis ve karın içinden üç Alman ordusu, zayıf tutulan Ardenler cephesine saldırır." }],
+      [0.52, { en: "Hitler’s last gamble in the West aims at Antwerp. Low cloud keeps Allied aircraft on the ground.",
+               tr: "Hitler’in Batı’daki son kumarının hedefi Anvers’tir. Alçak bulutlar Müttefik uçaklarını yerde tutar." }]
+    ] },
+  { s: "memorial", d: 9, p: { candles: 5 },
+    sub: [
+      [0.04, { en: "17 December. At the Baugnez crossroads near Malmedy, SS troops shoot 84 American prisoners in a snowy field.",
+               tr: "17 Aralık. Malmedy yakınındaki Baugnez kavşağında SS askerleri 84 Amerikan esirini karlı bir tarlada kurşuna dizer." }],
+      [0.56, { en: "Word of it spreads along the front within hours.",
+               tr: "Haber birkaç saat içinde bütün cepheye yayılır." }]
+    ] },
+  { s: "noir", d: 12, p: { desk: 1, lamp: 1, papers: 1 },
+    sub: [
+      [0.03, { en: "Bastogne is surrounded. On 22 December, German envoys bring a written demand to surrender.",
+               tr: "Bastogne kuşatılmıştır. 22 Aralık’ta Alman elçileri yazılı bir teslim çağrısı getirir." }],
+      [0.34, { en: "GENERAL McAULIFFE, in writing: “To the German Commander. NUTS! The American Commander.”",
+               tr: "GENERAL McAULIFFE, yazılı yanıtında: “Alman Komutana. NUTS! Amerikan Komutan.”" }],
+      [0.68, { en: "Colonel Harper explains to the baffled envoys — in plain English, go to hell.",
+               tr: "Albay Harper şaşkın elçilere açıklar — NUTS, kabaca cehenneme kadar yolunuz var demek." }]
+    ] },
+  { s: "air", d: 10, p: { skyMode: "day", fighters: 7, contrails: 1, kind: "fighter" },
+    sub: [
+      [0.04, { en: "23 December. The skies clear. Supplies drop onto Bastogne; Allied fighter-bombers hunt the German columns.",
+               tr: "23 Aralık. Gökyüzü açılır. Bastogne’a paraşütle ikmal atılır; Müttefik avcı-bombardıman uçakları Alman kollarını avlar." }],
+      [0.54, { en: "26 December. Patton’s tanks reach Bastogne. Out of fuel, the German spearheads stall before the Meuse.",
+               tr: "26 Aralık. Patton’ın tankları Bastogne’a ulaşır. Yakıtı biten Alman öncüleri Meuse’e varamadan durur." }]
+    ] },
+  { s: "city", d: 8, p: { skyMode: "night", snow: 1, burn: 1, landmark: "none" },
+    sub: [
+      [0.05, { en: "26 December. Far to the east, the Red Army closes its ring around Budapest.",
+               tr: "26 Aralık. Çok doğuda, Kızıl Ordu Budapeşte’nin çevresindeki çemberi kapatır." }],
+      [0.52, { en: "Some 800,000 civilians are trapped inside for a siege of seven weeks.",
+               tr: "Yaklaşık 800.000 sivil, yedi hafta sürecek bir kuşatmanın içinde kalır." }]
     ] }
 ] };
 
