@@ -38,6 +38,7 @@ export async function create(engine, { onProgress } = {}) {
   const progress = (f, l) => onProgress?.(f, l);
   const params = engine.params || {};
   let src = engine.data;
+  let usedSynthetic = false;
   const forceSynth = params.terrainSynth === '1';
   if (forceSynth || (!src?.terrain?.inner && !src?.terrain?.outer && params.terrainSynth !== '0')) {
     if (!forceSynth) console.warn('[terrain] no terrain data in engine.data — using the synthetic fallback world');
@@ -45,7 +46,7 @@ export async function create(engine, { onProgress } = {}) {
     const { createSyntheticData } = await import('./synthetic.js');
     const syn = createSyntheticData();
     src = { ...(src || {}), ...syn };
-    engine.terrainSyntheticData = syn; // lets the water / debugging see what was used
+    usedSynthetic = true;
   }
 
   const td = await prepareTerrainData(engine, src, (f, l) => progress(0.05 + f * 0.8, l));
@@ -141,7 +142,7 @@ export async function create(engine, { onProgress } = {}) {
     detailTextures: detailTex,
     /** Terrain sun-visibility maps (hill shadows) for other modules: uniforms + GLSL (see shadow.js SUNVIS_GLSL). */
     sunVisibility: shadows ? { uniforms: shadows.uniforms } : null,
-    synthetic: !!engine.terrainSyntheticData,
+    synthetic: usedSynthetic,
     getHeight: sampler.getHeight,
     getNormal: sampler.getNormal,
     isWater: sampler.isWater,

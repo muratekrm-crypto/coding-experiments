@@ -30,6 +30,12 @@ Owner of `src/world/terrain/**`, `src/world/water/**`, `sandbox/B-*`, `shots/B/`
   overrides vegetation (dark green pixels → tree canopy, pale → grass). Near and mid scales with
   anti-tiling; all detail periods are 1024/n m so the camera-relative detail origin (1024 m
   steps) never pops. Coast: wet band along the waterline from the SDF, tinted seabed under water.
+* **Hill shadows** (`shadow.js`): GPU sun-visibility maps (inner 1024², outer 512²) ray-marched
+  toward the sun over the height texture (up to ~12 km, soft penumbra), recomputed only when the
+  sun moves (> ~0.4°) or on `'spawn'`, one region per frame. Applied to the terrain's direct light
+  and to the water's glint/in-scatter — Twin Peaks / Marin / East Bay hills cast long shadows at
+  golden hour (C1's shadow map only covers a few km around the camera). Exposed for other modules
+  as `engine.terrain.sunVisibility.uniforms` + `SUNVIS_GLSL` (`src/world/terrain/glsl.js`).
 * **CPU provider** registered with `engine.world.setTerrain()`: bilinear over the same Float32
   data and the same inner/outer/ocean fades as the GPU (difference ≤ half-float precision).
 
@@ -42,6 +48,9 @@ Owner of `src/world/terrain/**`, `src/world/water/**`, `sandbox/B-*`, `shots/B/`
   density, analytic per-pixel normals) + two 256² wave patches (28.4 m and 6.8 m) re-synthesised
   every frame on the GPU as 64 dispersive sinusoids each (Phillips spectrum from `env.wind` /
   weather wind), incl. the choppy-wave Jacobian for whitecaps. Gust modulation hides tiling.
+* **Planar reflections** (`water = 'ultra'`, `reflection.js`): layer-2 objects rendered from the
+  mirrored camera (oblique near plane at y = 0) into a half-res HDR target, projected in the water
+  shader with wave distortion and approximate haze; alpha = coverage over the sky reflection.
 * Shading: Fresnel sky reflection from `env.skyEquirect` (gradient fallback), GGX sun glint with
   roughness from the *lost slope variance* at the pixel footprint (no glitter aliasing far away),
   moon glint at night, body colour from the satellite imagery (blurred) + bay/ocean model,
@@ -65,20 +74,35 @@ low/high/ultra (grid density, second wave patch). Both listen to the `'settings'
 
 ## How to test
 ```
-node tools/shot.mjs --url "/?autostart=1&test=1&only=terrain,water&time=13" --steps shots/B/steps4.json --w 960 --h 540
+node tools/shot.mjs --url "/?autostart=1&test=1&only=terrain,water&time=13" --steps shots/B/steps12.json --w 960 --h 540
+node tools/shot.mjs --url "/?autostart=1&test=1&only=terrain,water&time=16.5&quality=ultra" --steps shots/B/steps11.json --w 960 --h 540
 ```
+Always check the `console` array of the summary for shader errors.
 `shots/B/prelude.js` (pasted into the first step's eval) freezes the camera rig, hides the UI,
 places the camera (`__P(x,y,z, lx,ly,lz, agl)`) and can emulate the sun (`__SUN(elev, az, I)`);
 it injects `data/imagery_inner.jpg` via `setImagery` when the loader does not provide imagery.
 URL params: `terrainSynth=1` (synthetic SF-like data), `terrainDebug=1` (detail only) / `2`
 (material ids), `terrainWire=1`.
 
-## Screenshots
-`shots/B/i-*.png` (with imagery), `shots/B/r-*.png` (real DEM, no imagery), `shots/B/d-*.png` (debug).
+## Screenshots (shots/B/)
+* `z-bay3000.png` whole region at 3000 m, `z-far-east.png` 6000 m horizon (no inner/outer seam),
+  `z-gg500b.png` 500 m over the Golden Gate, `z-sfo01r.png` eye level on 01R (runway meshes are F's),
+  `g-bay1500.png` bay water colour from imagery, `g-ob-top.png` Ocean Beach surf,
+  `j-dusk-sf.png` / `j-dusk-marin.png` golden-hour hill shadows, `h-sunset-gg.png` twilight,
+  `h-night.png` night, `k-ultra-gg.png` / `k-ultra-sunset.png` planar reflections,
+  `e-oceanbeach-sunset.png` glint, `d-presidio-mat.png` land-class material debug view.
+
+## Performance (per frame)
+Terrain: 1 draw call, ~80–280 K triangles (patches × 2048), sun-visibility pass only when the sun
+moves. Water: 1 draw call, ~70–170 K triangles + two 256² wave-synthesis passes (64 sines/texel);
+`ultra` adds one half-resolution render of layer-2 objects. No per-frame allocations.
 
 ## Known issues / TODO
-* Planar reflections (water `ultra`) not implemented yet; water does not receive shadows.
-* Beyond the 128 km outer region everything is ocean (as specified) — visible as a far "coast".
+* 10 m Sentinel-2 imagery is soft below ~200 m AGL; procedural detail (grass/canopy/shrub/sand/
+  rock/urban) + unsharp mask help, 3-D trees/buildings from D do the rest.
+* Water does not receive the sun shadow map (bridge shadows on water); hill shadows do apply.
+* Beyond the 128 km outer region everything is ocean (as specified) — a hazy far "coast".
+* `water.getWaveHeight()` ignores wave-group modulation and the small patch waves (approximate).
 
 ## Requests to coordinator
 * **Agent A**: hydro-flattening sets inland lakes/reservoirs to −1 m (pits). B fills them at load
@@ -86,3 +110,8 @@ URL params: `terrainSynth=1` (synthetic SF-like data), `terrainDebug=1` (detail 
   bake. Please also add the imagery files to the manifest (`imagery_inner.jpg` exists on disk).
 * `world.getGround()` assumes water is at y = 0; B's `isWater()` therefore reports only sea-level
   water, so lakes behave as flat ground.
+* All modules: enable layer 2 on meshes worth reflecting (bridges, towers, tall buildings) — the
+  `ultra` water reflection renders exactly layer 2 (terrain and C1's sky dome already are).
+* H: `camera/modes.js` updateFree/updateChase throw `reading 'position'` when used from tests
+  without an aircraft (seen in `only=terrain,water` runs).
+* D (optional): `engine.terrain.sunVisibility` lets buildings/trees darken in hill shadows at dusk.

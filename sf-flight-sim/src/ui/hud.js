@@ -29,12 +29,6 @@ export function createHud(engine, root) {
   wrap.appendChild(canvas);
   const ctx = canvas.getContext('2d');
 
-  const compact = document.createElement('div');
-  compact.className = 'hud-compact glass';
-  compact.innerHTML = ['IAS', 'ALT', 'HDG', 'VS'].map((l) => `<span><span class="l">${l}</span><b data-c="${l}">--</b></span>`).join('');
-  wrap.appendChild(compact);
-  const compactVal = {}; for (const l of ['IAS', 'ALT', 'HDG', 'VS']) compactVal[l] = compact.querySelector(`[data-c="${l}"]`);
-
   const strip = document.createElement('div');
   strip.className = 'hud-strip glass';
   wrap.appendChild(strip);
@@ -98,9 +92,11 @@ export function createHud(engine, root) {
     if (bands) for (const b of bands) {
       // The tape rect is already clipped above, so an unclamped fillRect is simply cut to it —
       // clamping height to min(h, ...) here would be wrong when the band's top is off-tape.
+      // `edge`: a thin warning strip along the tape's left edge (doesn't bury the numbers/ticks
+      // under a big solid colour block — real PFD tapes only accent the edge).
       const y0 = valueToY(b.max), y1 = valueToY(b.min);
       ctx.fillStyle = b.color;
-      ctx.fillRect(x, Math.min(y0, y1), w, Math.abs(y1 - y0));
+      ctx.fillRect(x, Math.min(y0, y1), b.edge ? Math.max(2.5, w * 0.16) : w, Math.abs(y1 - y0));
     }
     const start = Math.floor((value - span / 2) / step) * step;
     ctx.font = `600 ${Math.round(w * 0.19)}px ${FONT}`;
@@ -238,56 +234,72 @@ export function createHud(engine, root) {
     ctx.fillText(String(Math.round(vsFpm / 50) * 50), x + w / 2, y - 4);
   }
 
+  function roundRectPath(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
   let iasPrevKt = 0, iasRate = 0;
 
-  function drawPfd(state, def) {
+  // Compact secondary PFD panel (per coordinator review: NOT centre-screen — it must never cover
+  // the aircraft/runway in external views). Anchored bottom-left, clear of the bottom status strip;
+  // moved to top-left on touch devices, clear of the on-screen stick + throttle.
+  function drawPfd(state, def, touchSafe) {
     ctx.clearRect(0, 0, W, H);
-    const adiSize = 300 * scale, cx = W / 2, cy = H * 0.44;
-    const tapeH = adiSize, tapeY = cy - adiSize / 2;
-    const spW = 74 * scale, spX = cx - adiSize / 2 - spW - 12 * scale;
-    const altW = 86 * scale, altX = cx + adiSize / 2 + 12 * scale;
-    const vsW = 24 * scale, vsX = altX + altW + 8 * scale;
-    const hdgW = adiSize * 0.86, hdgH = 30 * scale, hdgX = cx - hdgW / 2, hdgY = cy + adiSize / 2 + 16 * scale;
+    const adiSize = 148 * scale, spW = 44 * scale, altW = 54 * scale, vsW = 14 * scale, gap = 4 * scale, pad = 8 * scale, hdgH = 20 * scale;
+    const hdgGap = 10 * scale;
+    const innerW = spW + gap + adiSize + gap + altW + gap + vsW;
+    const panelW = innerW + pad * 2, panelH = pad * 2 + adiSize + hdgGap + hdgH;
+    const panelX = touchSafe ? 14 : 14;
+    const panelY = touchSafe ? 66 : Math.max(8, H - 70 * scale - panelH);
+
+    ctx.fillStyle = 'rgba(8,11,16,0.58)';
+    roundRectPath(panelX, panelY, panelW, panelH, 10 * scale); ctx.fill();
+    ctx.strokeStyle = 'rgba(234,241,251,0.14)'; ctx.lineWidth = 1; ctx.stroke();
+
+    const tapeY = panelY + pad;
+    const spX = panelX + pad;
+    const adiCx = spX + spW + gap + adiSize / 2, adiCy = tapeY + adiSize / 2;
+    const altX = adiCx + adiSize / 2 + gap;
+    const vsX = altX + altW + gap;
+    const hdgY = tapeY + adiSize + hdgGap, hdgX = spX, hdgWfinal = innerW;
 
     const iasKt = (state.ias || 0) / KT;
     iasRate += ((iasKt - iasPrevKt) / Math.max(1 / 240, engine.time.dt || 1 / 60) - iasRate) * 0.08;
     iasPrevKt = iasKt;
     const vs0 = def?.perf?.vs0Kt || def?.perf?.vrefKt * 0.75 || 45;
-    const vne = def?.perf?.vneKt || def?.perf?.vmoKt || def?.perf?.mmo && 380 || 250;
-    drawVTape(spX, tapeY, spW, tapeH, iasKt, {
-      step: 5, bigStep: 20, span: 84, fmt: (v) => String(Math.round(v)),
+    const vne = def?.perf?.vneKt || def?.perf?.vmoKt || (def?.perf?.mmo && 380) || 250;
+    drawVTape(spX, tapeY, spW, adiSize, iasKt, {
+      step: 5, bigStep: 20, span: 74, fmt: (v) => String(Math.round(v)),
       bands: [
-        { min: -100, max: vs0, color: 'rgba(200,30,30,.55)' },
-        { min: vne * 0.94, max: vne, color: 'rgba(224,190,20,.5)' },
-        { min: vne, max: vne + 200, color: 'rgba(190,20,20,.7)' },
+        ...(state.onGround ? [] : [{ min: -100, max: vs0, color: 'rgba(214,40,40,.9)', edge: true }]),
+        { min: vne * 0.94, max: vne, color: 'rgba(224,190,20,.9)', edge: true },
+        { min: vne, max: vne + 200, color: 'rgba(210,25,25,.95)', edge: true },
       ],
     });
-    drawTrend(spX - 4, tapeY + tapeH / 2, iasRate, ACCENT2);
-    drawPointerBox(spX + spW, spW * 0.6, tapeY + tapeH / 2, String(Math.round(iasKt)), 1, state.warnings?.stall || state.warnings?.overspeed ? DANGER : ACCENT);
-    ctx.fillStyle = 'rgba(234,241,251,.65)'; ctx.font = `600 ${Math.round(spW * 0.16)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.fillText('IAS  kt', spX + spW / 2, tapeY - 6);
+    drawTrend(spX - 3, tapeY + adiSize / 2, iasRate, ACCENT2);
+    drawPointerBox(spX + spW, spW * 0.62, tapeY + adiSize / 2, String(Math.round(iasKt)), 1, state.warnings?.stall || state.warnings?.overspeed ? DANGER : ACCENT);
 
     const altFt = (state.altitude || 0) / FT;
     const aglFt = (state.agl ?? state.altitude) / FT;
     const groundFt = altFt - aglFt;
-    drawVTape(altX, tapeY, altW, tapeH, altFt, {
-      step: 20, bigStep: 100, span: 480, fmt: (v) => String(Math.round(v)),
+    drawVTape(altX, tapeY, altW, adiSize, altFt, {
+      step: 20, bigStep: 100, span: 440, fmt: (v) => String(Math.round(v)),
       bands: [{ min: -3000, max: groundFt, color: 'rgba(120,80,40,.55)' }],
     });
-    drawPointerBox(altX, altW * 0.6, tapeY + tapeH / 2, String(Math.round(altFt)), -1, ACCENT);
-    ctx.fillStyle = 'rgba(234,241,251,.65)'; ctx.font = `600 ${Math.round(altW * 0.14)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.fillText('ALT ft MSL', altX + altW / 2, tapeY - 6);
+    drawPointerBox(altX, altW * 0.62, tapeY + adiSize / 2, String(Math.round(altFt)), -1, ACCENT);
     if (aglFt < 2500) {
-      const ry = tapeY + tapeH + 8 * scale;
-      ctx.fillStyle = 'rgba(7,10,15,.7)'; ctx.fillRect(altX, ry, altW, 22 * scale);
-      ctx.strokeStyle = ACCENT2; ctx.strokeRect(altX + 0.5, ry + 0.5, altW - 1, 22 * scale - 1);
-      ctx.fillStyle = aglFt < 200 ? DANGER : '#eaf1fb'; ctx.font = `800 ${Math.round(14 * scale)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(`RA ${Math.max(0, Math.round(aglFt))}`, altX + altW / 2, ry + 11 * scale);
+      const rh = 13 * scale, ry = tapeY + adiSize - rh;
+      ctx.fillStyle = 'rgba(7,10,15,.88)'; ctx.fillRect(altX, ry, altW, rh);
+      ctx.strokeStyle = ACCENT2; ctx.lineWidth = 1; ctx.strokeRect(altX + 0.5, ry + 0.5, altW - 1, rh - 1);
+      ctx.fillStyle = aglFt < 200 ? DANGER : '#eaf1fb'; ctx.font = `800 ${Math.round(rh * 0.68)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(`${Math.max(0, Math.round(aglFt))}`, altX + altW / 2, ry + rh / 2 + 1);
     }
 
-    drawVsGauge(vsX, tapeY, vsW, tapeH, (state.vs || 0) / FPM);
-    drawAttitude(cx, cy, adiSize, state.pitch || 0, state.roll || 0, state.gLoad ?? 1);
-    drawHeadingTape(hdgX, hdgY, hdgW, hdgH, ((state.heading || 0) % 360 + 360) % 360);
+    drawVsGauge(vsX, tapeY, vsW, adiSize, (state.vs || 0) / FPM);
+    drawAttitude(adiCx, adiCy, adiSize, state.pitch || 0, state.roll || 0, state.gLoad ?? 1);
+    drawHeadingTape(hdgX, hdgY, hdgWfinal, hdgH, ((state.heading || 0) % 360 + 360) % 360);
   }
 
   function flapLabel(def, controls) {
@@ -348,19 +360,15 @@ export function createHud(engine, root) {
         canvas.style.display = 'none'; compact.style.display = 'none'; strip.style.display = 'none'; warnBox.style.display = 'none';
         return;
       }
+      // Cockpit view: G2's 3D panel has real instruments — the PFD overlay would just duplicate
+      // and cover them, so only the bottom status strip + warnings stay on screen.
       const cockpitView = engine.cameraRig?.mode === 'cockpit';
       strip.style.display = 'flex'; warnBox.style.display = 'flex';
       canvas.style.display = cockpitView ? 'none' : 'block';
-      compact.style.display = cockpitView ? 'flex' : 'none';
       const { state, def } = p;
-      if (cockpitView) {
-        compactVal.IAS.textContent = Math.round((state.ias || 0) / KT);
-        compactVal.ALT.textContent = Math.round((state.altitude || 0) / FT);
-        compactVal.HDG.textContent = String(Math.round(((state.heading || 0) % 360 + 360) % 360)).padStart(3, '0');
-        compactVal.VS.textContent = Math.round((state.vs || 0) / FPM);
-      } else {
+      if (!cockpitView) {
         if (!W) onResize();
-        drawPfd(state, def);
+        drawPfd(state, def, touchSafe);
       }
       updateStrip(state, def);
       updateWarnings(state, L);

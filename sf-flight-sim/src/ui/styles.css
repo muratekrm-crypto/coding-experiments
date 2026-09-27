@@ -191,10 +191,6 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .light-dots i { width: 6px; height: 6px; border-radius: 50%; background: #33404f; display: block; }
 .light-dots i.on { background: var(--accent-2); box-shadow: 0 0 5px var(--accent-2); }
 
-.hud-compact { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; gap: 14px; padding: 6px 16px;
-  border-radius: 999px; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 700; }
-.hud-compact span.l { color: var(--text-faint); font-weight: 700; margin-right: 4px; font-size: 9.5px; }
-
 .hud-warn { position: absolute; top: 15%; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px;
   align-items: center; pointer-events: none; }
 .hud-warn .w { padding: 6px 22px; border-radius: var(--radius-sm); background: rgba(160, 10, 10, 0.82); border: 1px solid rgba(255,120,120,.6);

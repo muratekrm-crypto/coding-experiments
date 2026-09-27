@@ -281,8 +281,8 @@ void main() {
   // subsurface glow of wave crests when looking toward a low sun
   vec3 Lh = normalize(vec3(uSunDir.x, 0.0, uSunDir.z) + 1e-5);
   float fwd = max(0.0, dot(normalize(vec3(-V.x, 0.0, -V.z) + 1e-5), Lh));
-  float crest = clamp(pa.b * 2.5 * sA + (1.0 - J) * 2.0, 0.0, 1.0);
-  body += bodyAlb * uSunColor * (0.35 * fwd * fwd * fwd * crest * (1.0 - smoothstep(0.1, 0.6, uSunDir.y)) * sunUp);
+  float crestG = clamp(pa.b * 2.5 * sA + (1.0 - J) * 2.0, 0.0, 1.0);
+  body += bodyAlb * uSunColor * (0.35 * fwd * fwd * fwd * crestG * (1.0 - smoothstep(0.1, 0.6, uSunDir.y)) * sunUp);
   vec3 col = F * sky + spec + (1.0 - F) * body;
   float a = 1.0 - (1.0 - F) * Tl;
   col = mix(col, foamRad, foam);
