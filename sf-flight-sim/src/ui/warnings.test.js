@@ -23,6 +23,11 @@ describe('warnings', () => {
     expect(computeWarnings(base({ airspeed: 170 * KT }), c172).overspeed).toBe(true);
     expect(computeWarnings(base({ stall: true }), c172).list[0].id).toBe('STALL');
   });
+  it('prefers the flight model stallWarning when present', () => {
+    expect(computeWarnings(base({ airspeed: 60 * KT, stallWarning: false }), b737).stall).toBe(false);
+    expect(computeWarnings(base({ airspeed: 200 * KT, stallWarning: true }), b737).stall).toBe(true);
+    expect(computeWarnings(base({ onGround: true, stallWarning: true }), b737).stall).toBe(false);
+  });
   it('GEAR only for retractable gear when low & slow', () => {
     const s = base({ gearDown: false, gearPosition: 0, altitudeAGL: 500 * FT, verticalSpeed: -3 });
     expect(computeWarnings(s, b737).gear).toBe(true);

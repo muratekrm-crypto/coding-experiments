@@ -98,14 +98,16 @@ export function computeWarnings(s, cfg = {}, extra = {}) {
   const res = { list: [], stall: false, pullUp: false, terrain: false, sinkRate: false, overspeed: false, gear: false, bankAngle: false };
   if (!s || s.crashed) return res;
   const vs = cfg?.vSpeeds ?? {};
-  const ias = kt(s.airspeed ?? 0);
+  const ias = kt(s.ias ?? s.airspeed ?? 0);
   const agl = (s.altitudeAGL ?? 1e5) / FT;
   const descentFpm = -(s.verticalSpeed ?? 0) * MPS_TO_FPM;
   const air = !s.onGround;
 
   // STALL: from the flight model, or 5% above the stall speed when airborne (warning horn margin)
   const vStall = stallSpeedKt(vs, s.flaps ?? 0);
-  res.stall = !!s.stall || (air && vStall != null && ias > 20 && ias < vStall * 1.05 && agl > 15);
+  // the flight model's stallWarning accounts for flaps + load factor; fall back to 5% above Vs
+  if (typeof s.stallWarning === 'boolean') res.stall = air && (s.stallWarning || !!s.stall);
+  else res.stall = !!s.stall || (air && vStall != null && ias > 20 && ias < vStall * 1.05 && agl > 15);
 
   // PULL UP / SINK RATE / TERRAIN
   const sink = air ? sinkRateLevel(agl, descentFpm) : 0;

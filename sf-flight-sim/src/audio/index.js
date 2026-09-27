@@ -5,7 +5,7 @@
 // Resumes the AudioContext on the first user gesture, mutes while paused, follows settings.volume,
 // muffles in the cockpit view and applies distance attenuation + doppler for external cameras.
 import {
-  createNoiseBuffers, PistonVoice, JetVoice, WindVoice, RollVoice, StallVoice, ClackerVoice, MotorVoice,
+  createNoiseBuffers, PistonVoice, JetVoice, WindVoice, RollVoice, ScrapeVoice, StallVoice, ClackerVoice, MotorVoice,
   playChirp, playThump, playClunk, playBoom,
 } from './synth.js';
 import { createCalloutTracker, CALLOUT_WORDS, pickAuralWarning, createSpeech } from './callouts.js';
@@ -24,7 +24,7 @@ export async function init(ctx) {
   //   voices → ext → cabin (lowpass) → dist (attenuation) → master → compressor → out
   //   cockpit-only sounds (warnings, motors) → inside → master;  one-shots → fx → master
   let ac = null;
-  let master, dist, cabin, ext, inside, fx, buffers, wind, roll;
+  let master, dist, cabin, ext, inside, fx, buffers, wind, roll, scrape;
 
   function start() {
     if (ac) return true;
@@ -57,6 +57,7 @@ export async function init(ctx) {
     buffers = createNoiseBuffers(ac);
     wind = new WindVoice(ac, ext, buffers);
     roll = new RollVoice(ac, ext, buffers);
+    scrape = new ScrapeVoice(ac, ext, buffers);
     buildAircraft();
     api.context = ac;
     api.master = master;
@@ -192,8 +193,13 @@ export async function init(ctx) {
       const thr = s.throttle ?? 0;
       const ab = typeof s.afterburner === 'number' ? s.afterburner : s.afterburner ? 1 : kind === 'fighter' && thr > 0.95 ? 1 : 0;
       const engineLevel = crashed ? 0 : 1;
-      engine?.set({ rpm, throttle: thr, ab, doppler, level: engineLevel, cockpit }, now);
-      wind.set({ airspeed: s.airspeed ?? 0, sideslip: s.sideslip ?? 0, dt: step }, now);
+      // thrust fraction of the maximum (afterburner) thrust, when the flight model provides it
+      const pp = a.config?.powerplant;
+      const maxT = (pp?.abThrust ?? pp?.thrust ?? 0) * (a.config?.engineCount ?? 1);
+      const thrustFrac = typeof s.thrust === 'number' && maxT > 0 ? s.thrust / maxT : null;
+      engine?.set({ rpm, throttle: thr, thrustFrac, ab, doppler, level: engineLevel, cockpit }, now);
+      scrape?.set({ on: !!s.scraping && !crashed, speed: s.groundSpeed ?? 0 }, now);
+      wind.set({ airspeed: s.ias ?? s.airspeed ?? 0, sideslip: s.sideslip ?? 0, dt: step }, now);
       roll.set({ onGround: !!s.onGround && !crashed, groundSpeed: s.groundSpeed ?? 0 }, now);
 
       // warnings

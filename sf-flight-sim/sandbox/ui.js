@@ -1,6 +1,6 @@
 // UI + audio sandbox: fake ctx, scripted aircraft, crude procedural Bay Area terrain.
-// Scenes: ?scene=menu|flight|ils|crash|pause|help|settings|map|touchdown|c172|fa18
-// Options: &touch=1 &lang=en &units=metric &t=<seconds to fast-forward>
+// Scenes: ?scene=menu|flight|ils|warn|crash|pause|help|settings|map|touchdown|c172|fa18
+// Options: &touch=1 &lang=en &units=metric &t=<seconds to fast-forward> &terrain=fake &reason=<crash reason>
 import * as THREE from 'three';
 import { EventBus } from '../src/core/bus.js';
 import { createSettings } from '../src/core/settings.js';
@@ -285,6 +285,8 @@ function script(dt) {
     s.engineRpm = 0.88;
     s.sideslip = Math.sin(t / 2);
     s.gForce = 1 / Math.cos((s.roll * Math.PI) / 180);
+    s.trim = 0.25 + 0.1 * Math.sin(t / 8);
+    s.autoTrim = 0.2;
     // gear cycles every 10 s
     const want = Math.floor(t / 10) % 2 === 0;
     if (want !== gearCmd) {

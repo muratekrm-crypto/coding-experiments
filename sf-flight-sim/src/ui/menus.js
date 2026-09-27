@@ -1,7 +1,7 @@
 // Start menu, pause menu (resume / reset / settings / controls help / main menu).
 import { h, svg, keyLabel } from './dom.js';
 import { ICON, aircraftCard, spawnText } from './catalog.js';
-import { formatClock, timeBandKey, knotsTo, speedUnit } from './units.js';
+import { formatClock, knotsTo, speedUnit } from './units.js';
 import { translateLabel } from './i18n.js';
 
 /** Flight bindings from CONTRACTS.md, used when the flight input doesn't expose `bindings`. */
@@ -81,7 +81,7 @@ export function createMenus(ctx, { layer, t, getCatalog, getSpawns, prefs, onFly
     return label ? h('div.sfui-field-inline', h('span.sfui-field-label', label), seg) : seg;
   }
 
-  function switchControl({ key, label, get, set }) {
+  function switchControl({ key, label, hint, get, set }) {
     const sw = h('button.sfui-switch', { type: 'button', role: 'switch', 'aria-label': label, onclick: () => set(!get()) });
     const sync = () => {
       sw.classList.toggle('on', !!get());
@@ -89,7 +89,7 @@ export function createMenus(ctx, { layer, t, getCatalog, getSpawns, prefs, onFly
     };
     sync();
     liveControls.set(key, { update: sync });
-    return h('div.sfui-field-inline', h('span.sfui-field-label', label), sw);
+    return h('div.sfui-field-inline', h('span.sfui-field-label', label, hint ? h('small', hint) : null), sw);
   }
 
   const pct = (v) => `${Math.round(v * 100)}%`;
@@ -110,6 +110,10 @@ export function createMenus(ctx, { layer, t, getCatalog, getSpawns, prefs, onFly
     const list = [
       segControl({ key: 'quality', label: t('quality'), options: [['low', t('q_low')], ['medium', t('q_medium')], ['high', t('q_high')]], ...setting('quality') }),
       segControl({ key: 'units', label: t('units'), options: [['imperial', 'KT · FT'], ['metric', 'KM/H · M']], ...setting('units') }),
+      switchControl({
+        key: 'flightAssist', label: t('flight_assist'), hint: t('flight_assist_hint'),
+        get: () => S.flightAssist !== false, set: (v) => S.set('flightAssist', v),
+      }),
     ];
     if (full) {
       list.push(

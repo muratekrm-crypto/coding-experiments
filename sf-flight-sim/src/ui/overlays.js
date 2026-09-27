@@ -42,17 +42,37 @@ export function createToasts(layer) {
   };
 }
 
-/** Map a free-form crash reason from the flight model to a localized sentence. */
+/** Exact crash reasons emitted by the flight model (src/flight/sim.js) -> i18n keys. */
+const REASONS = {
+  'ditched in the pacific': 'reason_pacific',
+  'ditched in the bay': 'reason_bay',
+  'crashed into terrain': 'reason_terrain',
+  'crashed into the runway': 'reason_runway',
+  'landing gear collapsed': 'reason_gear_collapse',
+  'wingtip struck the ground': 'reason_wingtip',
+  'hard landing': 'reason_hard_landing',
+  'tail strike': 'reason_tailstrike',
+  'gear-up landing': 'reason_gear_up',
+};
+
+/** Map a crash reason from the flight model to a localized sentence (heuristics for unknown ones). */
 export function crashReasonText(reason, t) {
   if (!reason) return t('reason_generic');
-  const r = String(reason);
-  if (/water|sea|bay|ocean|ditch|su\b/i.test(r)) return t('reason_water');
-  if (/over-?stress|g-?load|structur|overload|wing/i.test(r)) return t('reason_overstress');
+  const r = String(reason).trim();
+  const exact = REASONS[r.toLowerCase()];
+  if (exact) return t(exact);
+  const m = /^(?:collided with|collision with|hit|crashed into|struck)\s+(.+)$/i.exec(r);
+  if (m && !/^(terrain|the ground|ground|the runway)$/i.test(m[1])) {
+    const name = m[1].replace(/^(an?|the)\s+obstacle$/i, '?');
+    return name === '?' ? t('reason_generic') : t('reason_obstacle', { name: name.charAt(0).toUpperCase() + name.slice(1) });
+  }
+  if (/pacific|ocean/i.test(r)) return t('reason_pacific');
+  if (/water|bay|ditch/i.test(r)) return t('reason_bay');
+  if (/over-?stress|g-?load|structur|overload/i.test(r)) return t('reason_overstress');
   if (/gear.?up|belly/i.test(r)) return t('reason_gear_up');
-  if (/hard|landing|sink|vertical/i.test(r)) return t('reason_hard_landing');
-  if (/^(terrain|ground|cfit)$|terrain|mountain|hill/i.test(r)) return t('reason_terrain');
-  const name = r.replace(/^(hit|collided with|collision with|crashed into|struck)\s+/i, '').replace(/^obstacle:?\s*/i, '');
-  return t('reason_obstacle', { name: name.charAt(0).toUpperCase() + name.slice(1) });
+  if (/hard|sink/i.test(r)) return t('reason_hard_landing');
+  if (/terrain|mountain|hill|ground/i.test(r)) return t('reason_terrain');
+  return t('reason_obstacle', { name: r });
 }
 
 export function createCrashScreen(ctx, { layer, t, onRetry, onMenu }) {

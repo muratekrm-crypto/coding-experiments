@@ -898,7 +898,7 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
     g.stroke();
 
     const units = ctx.settings.units;
-    const ias = speedValue(s.airspeed ?? 0, units);
+    const ias = speedValue(s.ias ?? s.airspeed ?? 0, units);
     const alt = altValue(s.altitudeMSL ?? s.position?.y ?? 0, units);
     const agl = s.altitudeAGL;
     const groundAlt = agl != null ? altValue((s.altitudeMSL ?? s.position?.y ?? 0) - agl, units) : null;
@@ -933,17 +933,30 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
     drawVsi(g, s, units);
     drawHeading(g, s, track, approach ? approach.end.heading : null);
 
-    const wind = ctx.settings.wind;
-    const windRel = wind ? wrap360((wind.fromDeg ?? 0) + 180 - (s.heading ?? 0)) : 0;
+    // wind: the flight model's local wind vector (world m/s, where the air moves TO), else settings
+    let windKt = null;
+    let windTo = 0;
+    const wv = s.wind;
+    if (wv && typeof wv.x === 'number') {
+      const ws = Math.hypot(wv.x, wv.z);
+      windKt = ws / KT;
+      windTo = ws > 0.05 ? headingFromDir(wv.x, wv.z) : 0;
+    } else if (ctx.settings.wind) {
+      windKt = ctx.settings.wind.speedKt ?? 0;
+      windTo = (ctx.settings.wind.fromDeg ?? 0) + 180;
+    }
+    const windRel = wrap360(windTo - (s.heading ?? 0));
     const gsDisp = speedValue(s.groundSpeed ?? (v ? Math.hypot(v.x, v.z) : 0), units);
     let mach = null;
-    if ((cfg?.engine === 'jet' || id === 'b737' || id === 'fa18') && spd > 0) {
-      const altM = s.altitudeMSL ?? 0;
-      const a = 340.3 * Math.sqrt(Math.max(0.6, 1 - 2.2558e-5 * altM));
-      const m = spd / a;
+    if (cfg?.engine === 'jet' || id === 'b737' || id === 'fa18') {
+      let m = s.mach;
+      if (typeof m !== 'number' && spd > 0) {
+        const a = 340.3 * Math.sqrt(Math.max(0.6, 1 - 2.2558e-5 * (s.altitudeMSL ?? 0)));
+        m = spd / a;
+      }
       if (m >= 0.4) mach = m;
     }
-    drawInfo(g, s, units, windRel, wind?.speedKt, gsDisp, mach);
+    drawInfo(g, s, units, windRel, windKt, gsDisp, mach);
   }
 
   // ------------------------------------------------------------------ systems panel
@@ -1044,6 +1057,25 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
     }
   }
 
+  function drawTrim(g, x, y, w, s) {
+    const trim = s.trim ?? ctx.input?.controls?.trim;
+    if (typeof trim !== 'number') return;
+    text(g, 'TRIM', x, y, F(9, 800, SANS), C.dim);
+    const bx = x + 34;
+    const bw = w - 34;
+    g.fillStyle = 'rgba(255,255,255,0.10)';
+    roundRect(g, bx, y - 2, bw, 4, 2);
+    g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    g.fillRect(bx + bw / 2 - 0.5, y - 5, 1, 10);
+    // nose-up trim to the right
+    const tx = bx + bw / 2 + clamp(trim, -1, 1) * (bw / 2 - 3);
+    g.fillStyle = s.autoTrim ? C.green : C.cyan;
+    g.beginPath();
+    g.arc(tx, y, 3.6, 0, Math.PI * 2);
+    g.fill();
+  }
+
   function gearInfo(s, cfg, id) {
     if (!hasRetractableGear(cfg, id)) return { fixed: true, color: C.green, label: 'FIXED' };
     const pos = s.gearPosition ?? (s.gearDown ? 1 : 0);
@@ -1123,8 +1155,9 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
       const short = { c172: 'C172', b737: 'B737', fa18: 'F/A-18' }[id] ?? String(id ?? '').toUpperCase();
       text(g, short, 14, 17, F(10.5, 800, SANS), C.dim);
       text(g, `THR ${Math.round(thr * 100)}%`, W - 14, 17, F(10.5, 700), C.cyan, 'right');
-      drawGauge(g, 75, 80, 42, eng, thr, ab);
-      drawFlaps(g, 14, 146, W - 28, fi);
+      drawGauge(g, 75, 78, 42, eng, thr, ab);
+      drawTrim(g, 14, 128, W - 28, s);
+      drawFlaps(g, 14, 152, W - 28, fi);
       text(g, 'GEAR', 14, 190, F(10, 800, SANS), C.dim);
       text(g, gi.label, W - 14, 190, F(10.5, 750), gi.color ?? C.text, 'right');
       drawGear(g, 57, 214, gi, false);
@@ -1193,7 +1226,7 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
       const units = ctx.settings.units;
 
       // speed trend (display units per 10 s), low-pass filtered
-      const ias = speedValue(s.airspeed ?? 0, units);
+      const ias = speedValue(s.ias ?? s.airspeed ?? 0, units);
       if (lastAirspeed !== null && dt > 0) {
         const accel = (ias - lastAirspeed) / dt;
         speedTrend += (accel * 10 - speedTrend) * Math.min(1, dt * 2.5);
@@ -1207,7 +1240,7 @@ export function createHud(ctx, { layer, t, getRunways, isTouch }) {
         approach = null;
         const ends = getRunways();
         const p = s.position;
-        const airborneOrRolling = !s.onGround || (s.airspeed ?? 0) > 20;
+        const airborneOrRolling = !s.onGround || (s.ias ?? s.airspeed ?? 0) > 20;
         if (ends?.length && p && airborneOrRolling) {
           const v = s.velocity;
           const track = v && Math.hypot(v.x, v.z) > 5 ? headingFromDir(v.x, v.z) : s.heading ?? 0;

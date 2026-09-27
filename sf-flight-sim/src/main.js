@@ -110,7 +110,7 @@ async function boot() {
       fpsFrames = 0;
     }
 
-    ctx.input.update(dt);
+    if (!ctx.paused) ctx.input.update(dt); // menus open: keys must not move the controls
     const a = ctx.aircraft;
     if (!ctx.paused && a) {
       a.sim.update(dt, ctx.input.controls);

@@ -15,7 +15,7 @@ import { createMap } from './map.js';
 import { createToasts, createCrashScreen, createFps } from './overlays.js';
 import { createTouchControls } from './touch.js';
 import { loadRunways, normalizeRunways } from './runways.js';
-import { formatClock, nextTimePreset, timeBandKey, touchdownRating, vsValue, vsUnit, groupInt, MPS_TO_FPM } from './units.js';
+import { formatClock, nextTimePreset, touchdownRating, vsValue, vsUnit, groupInt } from './units.js';
 
 const isTypingTarget = (el) => el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement || el?.isContentEditable;
 
@@ -94,7 +94,7 @@ export async function init(ctx, opts = {}) {
     getCatalog: () => catalog,
     getSpawns: () => spawns,
     prefs,
-    onFly: () => fly(),
+    onFly: () => fly({ fromStart: true }),
     onResume: () => resume(),
     onReset: () => {
       ctx.bus.emit('sim:reset');
@@ -117,7 +117,7 @@ export async function init(ctx, opts = {}) {
     hud.setVisible(hudOn);
     map.setSmallVisible(hudOn && !map.bigOpen);
     fps.el.classList.toggle('sfui-hidden', !fpsAllowed || mode === 'boot' || mode === 'start');
-    toasts && hudLayer.classList.toggle('sfui-hidden', mode === 'boot');
+    hudLayer.classList.toggle('sfui-hidden', mode === 'boot');
     touchUi.setVisible(isTouch() && mode === 'flying');
   }
 
@@ -131,7 +131,12 @@ export async function init(ctx, opts = {}) {
     refresh();
   }
 
-  function fly() {
+  let flownOnce = false;
+  function fly({ fromStart = false } = {}) {
+    // back from "main menu" after a flight: start fresh at the selected spawn
+    if (fromStart && flownOnce && !ctx.aircraft?.state?.onGround) ctx.bus.emit('sim:reset');
+    if (fromStart && flownOnce && ctx.aircraft?.state?.crashed) ctx.bus.emit('sim:reset');
+    flownOnce = true;
     menus.hideStart();
     menus.hidePause();
     mode = 'flying';
@@ -195,7 +200,7 @@ export async function init(ctx, opts = {}) {
       if ((code === 'Enter' || code === 'NumpadEnter') && !e.repeat) {
         if (e.target instanceof HTMLButtonElement && e.target !== document.body && !e.target.classList.contains('sfui-fly')) return;
         e.preventDefault();
-        fly();
+        fly({ fromStart: true });
       }
       return;
     }
@@ -236,8 +241,10 @@ export async function init(ctx, opts = {}) {
 
   bus.on('sim:ready', () => {
     relayout();
+    map.ensureGenerated();
     if (ctx.paused) showStart();
     else {
+      flownOnce = true;
       mode = 'flying';
       refresh();
     }
@@ -352,4 +359,3 @@ export async function init(ctx, opts = {}) {
   };
 }
 
-export { MPS_TO_FPM };

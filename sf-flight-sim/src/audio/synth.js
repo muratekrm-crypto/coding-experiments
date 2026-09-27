@@ -235,8 +235,9 @@ export class JetVoice extends Voice {
     }
     this.out.connect(out);
   }
-  set({ rpm, throttle, ab = 0, doppler = 1, level = 1, cockpit = false }, now) {
+  set({ rpm, throttle, thrustFrac = null, ab = 0, doppler = 1, level = 1, cockpit = false }, now) {
     const n1 = clamp(rpm, 0, 1.1);
+    const power = thrustFrac == null ? throttle : clamp(thrustFrac, 0, 1);
     const running = n1 > 0.05 ? 1 : 0;
     const f = this.fighter;
     const whineHz = ((f ? 1500 : 850) + (f ? 3000 : 2700) * n1) * doppler;
@@ -248,9 +249,9 @@ export class JetVoice extends Voice {
     setp(this.buzz.frequency, n1 * 86 * doppler, now, 0.15);
     setp(this.buzzG.gain, running * Math.max(0, n1 - 0.72) * (f ? 0.05 : 0.22), now, 0.2);
     setp(this.roarLp.frequency, 300 + 3200 * Math.pow(n1, 1.5) * doppler, now, 0.15);
-    setp(this.roarG.gain, running * (0.05 + (f ? 0.75 : 0.55) * n1 * n1), now, 0.15);
-    setp(this.rumbleG.gain, running * (f ? 0.55 : 0.35) * n1 * n1, now, 0.15);
-    setp(this.out.gain, level * (0.8 + 0.2 * throttle), now, 0.1);
+    setp(this.roarG.gain, running * (0.05 + (f ? 0.6 : 0.45) * n1 * n1 + 0.2 * power), now, 0.15);
+    setp(this.rumbleG.gain, running * ((f ? 0.4 : 0.25) * n1 * n1 + (f ? 0.2 : 0.12) * power), now, 0.15);
+    setp(this.out.gain, level, now, 0.1);
     if (f) {
       const a = clamp(ab, 0, 1);
       setp(this.abLp.frequency, 260 + 500 * a, now, 0.2);
@@ -295,6 +296,29 @@ export class RollVoice extends Voice {
     const v = onGround ? clamp(groundSpeed / 45, 0, 1) : 0;
     setp(this.lp.frequency, 110 + 260 * v + (paved ? 0 : 150), now, 0.1);
     setp(this.g.gain, v * (paved ? 0.45 : 0.7) * (0.85 + Math.random() * 0.3), now, 0.05);
+  }
+}
+
+/** Metal/fuselage scraping on the ground (belly, wingtip, tail). */
+export class ScrapeVoice extends Voice {
+  constructor(ac, out, buffers) {
+    super(ac);
+    const n = this.n(loop(ac, buffers.white));
+    this.bp1 = this.n(filter(ac, 'bandpass', 1300, 6));
+    const bp2 = this.n(filter(ac, 'bandpass', 3100, 9));
+    const low = this.n(loop(ac, buffers.brown));
+    const lowLp = this.n(filter(ac, 'lowpass', 300, 0.8));
+    this.g = this.n(gain(ac, 0));
+    const mix2 = this.n(gain(ac, 0.6));
+    n.connect(this.bp1).connect(this.g);
+    n.connect(bp2).connect(mix2).connect(this.g);
+    low.connect(lowLp).connect(this.g);
+    this.g.connect(out);
+  }
+  set({ on, speed = 0 }, now) {
+    const v = on ? clamp(speed / 40, 0.15, 1) : 0;
+    setp(this.bp1.frequency, 900 + 900 * v + Math.random() * 300, now, 0.03);
+    setp(this.g.gain, v * (0.35 + Math.random() * 0.25), now, on ? 0.03 : 0.12);
   }
 }
 
