@@ -462,21 +462,18 @@
     "type": "trench",
     "army": "french",
     "ground": "chalk",
-    "time": "night",
+    "time": "dusk",
     "weather": "clear",
-    "flares": [
-     0.4
-    ],
+    "flares": false,
     "brazier": false,
-    "gunline": false,
-    "inside": true
+    "gunline": false
    },
    "actors": [
     {
      "id": "sentry",
      "as": "poilu",
      "at": [
-      3.2,
+      1.4,
       -1.1
      ],
      "face": 180,
@@ -489,11 +486,38 @@
     }
    ],
    "cam": {
-    "type": "wide",
+    "type": "keys",
     "on": "sentry",
-    "angle": 120,
-    "elev": 6,
-    "fov": 46
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -4.1,
+       -0.05,
+       0.3
+      ],
+      "look": [
+       1.2,
+       -0.3,
+       -0.4
+      ],
+      "fov": 46
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       -3.7,
+       -0.03,
+       0.3
+      ],
+      "look": [
+       1.2,
+       -0.3,
+       -0.4
+      ],
+      "fov": 46
+     }
+    ]
    },
    "subs": [
     {
@@ -907,264 +931,154 @@
   {
    "dur": 5.4,
    "set": {
-    "type": "desert",
-    "terrain": "flat",
-    "time": "dawn",
-    "weather": "clear",
-    "sunDir": [
-     0.6,
-     0.12,
-     -0.8
-    ],
-    "sand": "#5e5a40",
-    "thorn": 0.4,
-    "river": {
-     "z": -45,
-     "width": 60,
-     "straight": true
-    },
-    "railway": {
-     "path": [
-      [
-       -500,
-       -4
-      ],
-      [
-       500,
-       -4
-      ]
+    "type": "map",
+    "view": "wall",
+    "time": "night",
+    "map": {
+     "region": [
+      2.9,
+      48.85,
+      4.3,
+      49.45
+     ],
+     "paper": "old",
+     "cities": [
+      "reims",
+      "chateau-thierry",
+      "soissons"
+     ],
+     "rivers": [
+      "marne",
+      "aisne"
+     ],
+     "labels": [
+      {
+       "at": [
+        3.955,
+        49.04
+       ],
+       "en": "Épernay",
+       "tr": "Épernay",
+       "size": 0.85
+      },
+      {
+       "at": [
+        3.47,
+        48.99
+       ],
+       "en": "US 3rd Div.",
+       "tr": "ABD 3. Tüm.",
+       "size": 0.8,
+       "color": "blue"
+      }
+     ],
+     "lines": [
+      {
+       "pts": [
+        [
+         3.55,
+         49.16
+        ],
+        [
+         3.56,
+         49.03
+        ]
+       ],
+       "style": "arrow",
+       "color": "black",
+       "width": 4,
+       "t0": 1.6,
+       "t1": 3.2
+      },
+      {
+       "pts": [
+        [
+         3.66,
+         49.16
+        ],
+        [
+         3.68,
+         49.03
+        ]
+       ],
+       "style": "arrow",
+       "color": "black",
+       "width": 4,
+       "t0": 1.9,
+       "t1": 3.5
+      },
+      {
+       "pts": [
+        [
+         3.78,
+         49.15
+        ],
+        [
+         3.8,
+         49.02
+        ]
+       ],
+       "style": "arrow",
+       "color": "black",
+       "width": 4,
+       "t0": 2.2,
+       "t1": 3.8
+      },
+      {
+       "pts": [
+        [
+         3.42,
+         49.032
+        ],
+        [
+         3.52,
+         49.038
+        ]
+       ],
+       "style": "front",
+       "color": "blue",
+       "width": 4,
+       "t0": 3.4,
+       "t1": 4.6
+      }
      ]
-    },
-    "seed": 5
+    }
    },
-   "props": [
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      -70,
-      -82
-     ],
-     "seed": 1
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      -55,
-      -85
-     ],
-     "seed": 2
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      -40,
-      -82
-     ],
-     "seed": 3
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      -31,
-      -85
-     ],
-     "seed": 4
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      -16,
-      -82
-     ],
-     "seed": 5
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      -1,
-      -85
-     ],
-     "seed": 6
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      8,
-      -82
-     ],
-     "seed": 7
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      23,
-      -85
-     ],
-     "seed": 8
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      38,
-      -82
-     ],
-     "seed": 9
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      47,
-      -85
-     ],
-     "seed": 10
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      62,
-      -82
-     ],
-     "seed": 11
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      77,
-      -85
-     ],
-     "seed": 12
-    },
-    {
-     "type": "boat",
-     "id": "b1",
-     "kind": "cutter",
-     "men": 6,
-     "hat": "cap",
-     "rifles": true,
-     "rowing": true,
-     "path": [
-      [
-       -8,
-       -3.2,
-       -70
-      ],
-      [
-       -6,
-       -3.2,
-       -30
-      ]
-     ],
-     "speed": 0.9
-    },
-    {
-     "type": "boat",
-     "id": "b2",
-     "kind": "cutter",
-     "men": 5,
-     "hat": "cap",
-     "rifles": true,
-     "rowing": true,
-     "path": [
-      [
-       12,
-       -3.2,
-       -74
-      ],
-      [
-       13,
-       -3.2,
-       -34
-      ]
-     ],
-     "speed": 0.8
-    }
-   ],
-   "fx": [
-    {
-     "type": "splash",
-     "at": [
-      2,
-      -3.2,
-      -50
-     ],
-     "t": 1.4,
-     "size": 0.8
-    },
-    {
-     "type": "splash",
-     "at": [
-      -16,
-      -3.2,
-      -44
-     ],
-     "t": 3.6,
-     "size": 0.7
-    },
-    {
-     "type": "smoke",
-     "at": [
-      0,
-      0,
-      -80
-     ],
-     "n": 30,
-     "life": 12,
-     "rise": 0.4,
-     "spread": 40,
-     "size0": 4000,
-     "size1": 14000,
-     "color0": "#8a8a84",
-     "color1": "#aaa8a0",
-     "opacity": 0.35,
-     "wind": 0.5
-    }
-   ],
    "cam": {
     "type": "keys",
-    "on": "b1",
+    "on": "map",
     "keys": [
      {
       "t": 0,
       "pos": [
-       3,
-       1.8,
-       1.5
+       0.05,
+       1.72,
+       1.7
       ],
       "look": [
-       -2,
-       -2,
-       -55
+       0.05,
+       1.7,
+       0
       ],
-      "fov": 40
+      "fov": 36
      },
      {
       "t": 5.4,
       "pos": [
-       2.6,
-       1.8,
-       1
+       0.02,
+       1.71,
+       1.4
       ],
       "look": [
-       -2,
-       -2,
-       -55
+       0.02,
+       1.7,
+       0
       ],
-      "fov": 40
+      "fov": 36
      }
     ]
    },
+   "exposure": 0.8,
    "subs": [
     {
      "t": 0.3,
@@ -1180,10 +1094,7 @@
      "en": "West of Reims the Germans crossed the Marne.",
      "tr": "Reims'in batısında Almanlar Marne'ı geçti."
     }
-   ],
-   "gradeOverride": {
-    "fogDensity": 0.012
-   }
+   ]
   },
   {
    "dur": 5.2,
@@ -1216,7 +1127,8 @@
       ]
      ]
     },
-    "seed": 5
+    "seed": 5,
+    "palms": 0
    },
    "actors": [
     {
@@ -1449,7 +1361,7 @@
     }
    ],
    "gradeOverride": {
-    "fogDensity": 0.012
+    "fogDensity": 0.006
    }
   },
   {
@@ -1483,17 +1395,18 @@
       ]
      ]
     },
-    "seed": 5
+    "seed": 5,
+    "palms": 0
    },
    "actors": [
     {
      "id": "gunner",
      "at": [
-      0.6,
-      0.2
+      0.1,
+      0.35
      ],
      "face": 180,
-     "pose": "kneel",
+     "pose": "crouch",
      "lookAt": [
       0,
       0.8,
@@ -1508,7 +1421,7 @@
      "kind": "mg",
      "at": [
       0,
-      -0.5
+      -0.4
      ],
      "face": 180,
      "smoke": false,
@@ -1579,20 +1492,45 @@
     }
    ],
    "cam": {
-    "type": "medium",
+    "type": "keys",
     "on": "gunner",
-    "angle": 40,
-    "elev": 0,
-    "fov": 34,
-    "move": "push",
-    "amount": 0.2
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.5,
+       0.75,
+       -2.3
+      ],
+      "look": [
+       0.2,
+       0.95,
+       0.2
+      ],
+      "fov": 36
+     },
+     {
+      "t": 4.5,
+      "pos": [
+       -1.3,
+       0.75,
+       -2
+      ],
+      "look": [
+       0.2,
+       0.95,
+       0.2
+      ],
+      "fov": 34
+     }
+    ]
    },
    "key": {
     "on": "gunner",
     "side": "left",
     "angle": 20,
-    "elev": 0,
-    "power": 5,
+    "elev": 5,
+    "power": 6,
     "color": "#ffd8a0"
    },
    "subs": [
@@ -1605,7 +1543,8 @@
     }
    ],
    "gradeOverride": {
-    "fogDensity": 0.012
+    "fogDensity": 0.006,
+    "contrast": 1.25
    }
   },
   {
@@ -1703,7 +1642,7 @@
      "tr": "Villers-Cotterêts Ormanı, 18 Temmuz 1918, saat 04.35."
     }
    ],
-   "exposure": 1.2
+   "exposure": 1
   },
   {
    "dur": 6.2,
@@ -1721,12 +1660,12 @@
      "id": "t1",
      "path": [
       [
-       -4,
-       -30
+       -3,
+       -28
       ],
       [
-       -4,
-       0
+       -3,
+       -2
       ]
      ],
      "speed": 1.8,
@@ -1737,12 +1676,12 @@
      "id": "t2",
      "path": [
       [
-       8,
-       -36
+       9,
+       -34
       ],
       [
-       8,
-       -6
+       9,
+       -8
       ]
      ],
      "speed": 1.8,
@@ -1754,12 +1693,12 @@
      "id": "t3",
      "path": [
       [
-       -18,
-       -34
+       -16,
+       -33
       ],
       [
-       -18,
-       -8
+       -16,
+       -9
       ]
      ],
      "speed": 1.7,
@@ -1770,11 +1709,11 @@
      "styles": [
       "american"
      ],
-     "n": 30,
+     "n": 24,
      "area": [
-      -25,
-      -8,
-      25,
+      -22,
+      -6,
+      22,
       0
      ],
      "face": 0,
@@ -1816,30 +1755,30 @@
      {
       "t": 0,
       "pos": [
-       -0.5,
-       0.7,
-       -8
+       1.2,
+       0.9,
+       -19
       ],
       "look": [
-       -4,
-       1.4,
-       -30
+       -3,
+       1.2,
+       -27
       ],
-      "fov": 40
+      "fov": 42
      },
      {
       "t": 6.2,
       "pos": [
-       -0.3,
-       0.7,
-       -7
+       1.2,
+       0.9,
+       -8
       ],
       "look": [
-       -4,
-       1.3,
-       -22
+       -3,
+       1.2,
+       -16
       ],
-      "fov": 40
+      "fov": 42
      }
     ]
    },
@@ -1853,7 +1792,7 @@
     }
    ],
    "fill": 0.3,
-   "exposure": 1.25
+   "exposure": 1.3
   },
   {
    "dur": 6.2,
@@ -1863,7 +1802,12 @@
     "time": "dawn",
     "weather": "rain",
     "season": "summer",
-    "wheat": false
+    "wheat": false,
+    "sunDir": [
+     0.2,
+     0.15,
+     1
+    ]
    },
    "props": [
     {
@@ -1872,11 +1816,11 @@
      "path": [
       [
        -6,
-       -24
+       -22
       ],
       [
        -6,
-       4
+       6
       ]
      ],
      "speed": 1.8
@@ -1887,11 +1831,11 @@
      "path": [
       [
        6,
-       -28
+       -26
       ],
       [
        6,
-       0
+       2
       ]
      ],
      "speed": 1.8,
@@ -1903,11 +1847,11 @@
      "path": [
       [
        -20,
-       -26
+       -24
       ],
       [
        -20,
-       0
+       2
       ]
      ],
      "speed": 1.7
@@ -1918,11 +1862,11 @@
      "path": [
       [
        20,
-       -30
+       -28
       ],
       [
        20,
-       -4
+       -2
       ]
      ],
      "speed": 1.7
@@ -1933,11 +1877,11 @@
      "path": [
       [
        -34,
-       -32
+       -30
       ],
       [
        -34,
-       -8
+       -6
       ]
      ],
      "speed": 1.7,
@@ -1949,11 +1893,11 @@
      "path": [
       [
        34,
-       -34
+       -32
       ],
       [
        34,
-       -10
+       -8
       ]
      ],
      "speed": 1.7
@@ -1964,10 +1908,10 @@
       "american",
       "french16"
      ],
-     "n": 70,
+     "n": 80,
      "area": [
       -40,
-      -10,
+      -12,
       40,
       0
      ],
@@ -1977,11 +1921,11 @@
      "path": [
       [
        0,
-       -30
+       -26
       ],
       [
        0,
-       -18
+       -14
       ]
      ],
      "speed": 1.4,
@@ -1995,30 +1939,30 @@
      {
       "t": 0,
       "pos": [
-       18,
-       18,
-       20
+       2,
+       9,
+       -44
       ],
       "look": [
-       -4,
        0,
-       -22
+       0,
+       10
       ],
-      "fov": 44
+      "fov": 46
      },
      {
       "t": 6.2,
       "pos": [
-       14,
-       20,
-       22
+       2,
+       10.5,
+       -40
       ],
       "look": [
-       -4,
        0,
-       -18
+       0,
+       16
       ],
-      "fov": 44
+      "fov": 46
      }
     ]
    },
@@ -2032,7 +1976,7 @@
     }
    ],
    "fill": 0.3,
-   "exposure": 1.2
+   "exposure": 1.1
   },
   {
    "dur": 5,
@@ -2301,38 +2245,13 @@
     }
    ],
    "cam": {
-    "type": "keys",
-    "on": "pr1",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       6,
-       1,
-       5
-      ],
-      "look": [
-       -30,
-       3,
-       -2
-      ],
-      "fov": 40
-     },
-     {
-      "t": 5,
-      "pos": [
-       6.4,
-       1,
-       5.2
-      ],
-      "look": [
-       -30,
-       3.1,
-       -2
-      ],
-      "fov": 40
-     }
-    ]
+    "type": "closeup",
+    "on": "ludendorff",
+    "angle": 20,
+    "elev": -8,
+    "fov": 30,
+    "move": "push",
+    "amount": 0.3
    },
    "key": {
     "on": "ludendorff",
@@ -2350,19 +2269,242 @@
      "en": "That offensive was never launched. By 6 August his armies had fallen back to the Vesle.",
      "tr": "O taarruz hiçbir zaman başlatılamadı. 6 Ağustos'ta orduları Vesle Irmağı'na çekilmişti."
     }
+   ]
+  },
+  {
+   "dur": 5,
+   "set": {
+    "type": "street",
+    "style": "village",
+    "time": "dusk",
+    "weather": "clear",
+    "ruin": 0.7,
+    "clutter": 0.6,
+    "wires": false,
+    "tram": false,
+    "sunDir": [
+     1,
+     0.07,
+     0.05
+    ],
+    "seed": 21,
+    "focusX": 0
+   },
+   "actors": [
+    {
+     "id": "pr1",
+     "as": "prisoner",
+     "at": [
+      -2,
+      -1.6
+     ],
+     "face": 90,
+     "pose": "slump",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         4,
+         -1.6
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    },
+    {
+     "id": "pr2",
+     "as": "prisoner",
+     "at": [
+      -3.4,
+      -1.1
+     ],
+     "face": 90,
+     "pose": "slump",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         2.6,
+         -1.1
+        ]
+       ],
+       "speed": 0.8
+      }
+     ],
+     "look": {
+      "hairColor": "#a8946a"
+     }
+    },
+    {
+     "id": "pr3",
+     "as": "prisoner",
+     "at": [
+      -4.8,
+      -1.8
+     ],
+     "face": 90,
+     "pose": "slump",
+     "acts": [
+      {
+       "t": 0.1,
+       "walk": [
+        [
+         1.2,
+         -1.8
+        ]
+       ],
+       "speed": 0.8
+      }
+     ],
+     "look": {
+      "face": {
+       "age": 0.5
+      }
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "id": "pris",
+     "styles": [
+      "german16"
+     ],
+     "n": 36,
+     "area": [
+      0,
+      -2.4,
+      40,
+      -0.9
+     ],
+     "face": 90,
+     "mode": "walk",
+     "pose": "slump",
+     "path": [
+      [
+       2,
+       0
+      ],
+      [
+       10,
+       0
+      ]
+     ],
+     "speed": 0.8,
+     "seed": 101
+    },
+    {
+     "type": "crowd",
+     "id": "allies",
+     "styles": [
+      "french16",
+      "american"
+     ],
+     "n": 44,
+     "area": [
+      -40,
+      0.9,
+      0,
+      2.4
+     ],
+     "face": 270,
+     "mode": "march",
+     "path": [
+      [
+       40,
+       0
+      ],
+      [
+       30,
+       0
+      ]
+     ],
+     "speed": 1.2,
+     "seed": 102
+    },
+    {
+     "type": "rubble",
+     "at": [
+      6,
+      -5.5
+     ],
+     "size": 2
+    },
+    {
+     "type": "rubble",
+     "at": [
+      14,
+      5.5
+     ],
+     "size": 1.6
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "pr1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -9,
+       1.2,
+       -0.2
+      ],
+      "look": [
+       30,
+       3,
+       0
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5,
+      "pos": [
+       -8.4,
+       1.2,
+       -0.2
+      ],
+      "look": [
+       30,
+       3.1,
+       0
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": {
+    "on": "ludendorff",
+    "side": "left",
+    "angle": 45,
+    "elev": 25,
+    "power": 6
+   },
+   "fill": 0.12,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.3,
+     "who": "narrator",
+     "en": "For four months Germany had attacked. From now on it would only defend.",
+     "tr": "Almanya dört ay boyunca taarruz etmişti. Artık yalnızca savunacaktı."
+    }
    ],
    "fx": [
     {
      "type": "smoke",
      "at": [
-      -90,
-      6,
-      8
+      70,
+      8,
+      -6
      ],
      "n": 30,
      "life": 14,
      "rise": 1.2,
-     "spread": 40,
+     "spread": 30,
      "size0": 6000,
      "size1": 24000,
      "color0": "#2a2220",
@@ -2371,28 +2513,33 @@
      "wind": 0.5
     },
     {
-     "type": "fire",
-     "at": [
-      -45,
-      0,
-      25
-     ],
-     "size": 4
+     "type": "ash"
     }
-   ]
+   ],
+   "grade": "dusk"
   },
   {
-   "dur": 5,
+   "dur": 7.2,
    "set": {
-    "type": "forest",
-    "place": "road",
+    "type": "battlefield",
+    "ground": "grass",
     "time": "dusk",
     "weather": "clear",
-    "season": "summer",
+    "craters": 80,
+    "wire": [],
+    "smoke": true,
+    "trees": 24,
     "sunDir": [
-     -1,
-     0.06,
-     0.1
+     0.25,
+     0.1,
+     -1
+    ],
+    "clear": [
+     [
+      0,
+      0,
+      14
+     ]
     ]
    },
    "actors": [
@@ -2478,225 +2625,24 @@
      "styles": [
       "german16"
      ],
-     "n": 40,
-     "area": [
-      0,
-      -2.2,
-      40,
-      -0.8
-     ],
-     "face": 270,
-     "mode": "walk",
-     "pose": "slump",
-     "path": [
-      [
-       10,
-       0
-      ],
-      [
-       0,
-       0
-      ]
-     ],
-     "speed": 0.8,
-     "seed": 101
-    },
-    {
-     "type": "crowd",
-     "id": "allies",
-     "styles": [
-      "french16",
-      "american"
-     ],
      "n": 50,
      "area": [
-      -40,
-      0.8,
+      -1.2,
       0,
-      2.2
+      1.2,
+      40
      ],
-     "face": 90,
-     "mode": "march",
-     "path": [
-      [
-       -4,
-       0
-      ],
-      [
-       6,
-       0
-      ]
-     ],
-     "speed": 1.2,
-     "seed": 102
-    },
-    {
-     "type": "limber",
-     "id": "gun",
-     "path": [
-      [
-       -16,
-       1.6
-      ],
-      [
-       0,
-       1.6
-      ]
-     ],
-     "speed": 1.2,
-     "gait": "walk",
-     "crew": "french"
-    },
-    {
-     "type": "rubble",
-     "at": [
-      -10,
-      -6
-     ],
-     "size": 2.5
-    },
-    {
-     "type": "rubble",
-     "at": [
-      12,
-      7
-     ],
-     "size": 2
-    }
-   ],
-   "fx": [
-    {
-     "type": "smoke",
-     "at": [
-      -60,
-      4,
-      -30
-     ],
-     "n": 30,
-     "life": 14,
-     "rise": 1.5,
-     "spread": 30,
-     "size0": 5000,
-     "size1": 20000,
-     "color0": "#3a3230",
-     "color1": "#6a5e56",
-     "opacity": 0.5,
-     "wind": 0.6
-    },
-    {
-     "type": "fire",
-     "at": [
-      -45,
-      0,
-      25
-     ],
-     "size": 4
-    },
-    {
-     "type": "smoke",
-     "at": [
-      -90,
-      6,
-      8
-     ],
-     "n": 30,
-     "life": 14,
-     "rise": 1.2,
-     "spread": 40,
-     "size0": 6000,
-     "size1": 24000,
-     "color0": "#2a2220",
-     "color1": "#6a5448",
-     "opacity": 0.5,
-     "wind": 0.5,
-     "seed": 9
-    }
-   ],
-   "cam": {
-    "type": "keys",
-    "on": "pris",
-    "spline": true,
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       4,
-       2,
-       14
-      ],
-      "look": [
-       0,
-       1,
-       -10
-      ],
-      "fov": 42
-     },
-     {
-      "t": 7.2,
-      "pos": [
-       12,
-       30,
-       44
-      ],
-      "look": [
-       -12,
-       0,
-       -40
-      ],
-      "fov": 42
-     }
-    ]
-   },
-   "grade": "dusk",
-   "subs": [
-    {
-     "t": 0.4,
-     "d": 4.3,
-     "who": "narrator",
-     "en": "For four months Germany had attacked. From now on it would only defend.",
-     "tr": "Almanya dört ay boyunca taarruz etmişti. Artık yalnızca savunacaktı."
-    }
-   ]
-  },
-  {
-   "dur": 7.2,
-   "set": {
-    "type": "forest",
-    "place": "road",
-    "time": "dusk",
-    "weather": "clear",
-    "season": "summer",
-    "sunDir": [
-     -1,
-     0.06,
-     0.1
-    ]
-   },
-   "props": [
-    {
-     "type": "crowd",
-     "id": "pris",
-     "styles": [
-      "german16"
-     ],
-     "n": 60,
-     "area": [
-      0,
-      -2.2,
-      60,
-      -0.8
-     ],
-     "face": 270,
+     "face": 180,
      "mode": "walk",
      "pose": "slump",
      "path": [
       [
-       10,
-       0
+       -2,
+       6
       ],
       [
-       0,
-       0
+       -2,
+       -4
       ]
      ],
      "speed": 0.8,
@@ -2709,56 +2655,73 @@
       "french16",
       "american"
      ],
-     "n": 70,
+     "n": 60,
      "area": [
-      -60,
-      0.8,
-      0,
-      2.2
+      -1.2,
+      -40,
+      1.2,
+      0
      ],
-     "face": 90,
+     "face": 0,
      "mode": "march",
      "path": [
       [
-       -4,
-       0
+       2,
+       -6
       ],
       [
-       6,
-       0
+       2,
+       4
       ]
      ],
      "speed": 1.2,
      "seed": 104
+    },
+    {
+     "type": "limber",
+     "id": "gun",
+     "path": [
+      [
+       5,
+       -20
+      ],
+      [
+       5,
+       -8
+      ]
+     ],
+     "speed": 1.2,
+     "gait": "walk",
+     "crew": "french"
     }
    ],
    "fx": [
     {
      "type": "smoke",
      "at": [
-      -120,
+      0,
       4,
-      -80
+      -60
      ],
-     "n": 24,
-     "life": 16,
-     "rise": 3,
-     "spread": 20,
-     "size0": 8000,
-     "size1": 40000,
+     "n": 50,
+     "life": 14,
+     "rise": 2,
+     "spread": 40,
+     "size0": 6000,
+     "size1": 26000,
      "color0": "#2a2422",
      "color1": "#5a4e46",
-     "opacity": 0.55,
+     "opacity": 0.5,
      "wind": 0.4
     },
     {
      "type": "smoke",
      "at": [
-      -200,
+      -80,
       4,
-      60
+      -140
      ],
-     "n": 24,
+     "n": 30,
      "life": 16,
      "rise": 3,
      "spread": 20,
@@ -2773,11 +2736,11 @@
     {
      "type": "smoke",
      "at": [
-      -60,
+      90,
       4,
-      140
+      -160
      ],
-     "n": 24,
+     "n": 30,
      "life": 16,
      "rise": 3,
      "spread": 20,
@@ -2792,36 +2755,36 @@
    ],
    "cam": {
     "type": "keys",
-    "on": "pris",
+    "on": "allies",
     "spline": true,
     "keys": [
      {
       "t": 0,
       "pos": [
-       14,
-       2,
-       5
+       7,
+       2.2,
+       10
       ],
       "look": [
-       -30,
-       2,
-       0
+       -2,
+       1.5,
+       -20
       ],
-      "fov": 42
+      "fov": 44
      },
      {
       "t": 7.2,
       "pos": [
-       30,
-       28,
-       16
+       12,
+       18,
+       22
       ],
       "look": [
-       -60,
+       -6,
        0,
-       0
+       -60
       ],
-      "fov": 42
+      "fov": 44
      }
     ]
    },
