@@ -1,0 +1,2201 @@
+{
+ "id": "1918-08",
+ "title": {
+  "en": "The Black Day",
+  "tr": "Kara Gün"
+ },
+ "grade": "lamp",
+ "poster": 36,
+ "cast": {
+  "canadian": {
+   "ref": "soldier-british",
+   "name": {
+    "en": "Canadian soldier",
+    "tr": "Kanadalı asker"
+   },
+   "pack": null,
+   "mustache": "none",
+   "face": {
+    "age": 0.15
+   }
+  },
+  "aussie": {
+   "ref": "soldier-british",
+   "name": {
+    "en": "Australian soldier",
+    "tr": "Avustralyalı asker"
+   },
+   "pack": null,
+   "mustache": "full",
+   "face": {
+    "age": 0.35
+   }
+  },
+  "guide": {
+   "ref": "soldier-british",
+   "name": {
+    "en": "Tank guide",
+    "tr": "Tank kılavuzu"
+   },
+   "right": null,
+   "pack": null,
+   "mustache": "toothbrush"
+  },
+  "fritz": {
+   "ref": "soldier-german",
+   "right": null,
+   "pack": null,
+   "mustache": "none",
+   "face": {
+    "age": 0.1
+   }
+  },
+  "fritz2": {
+   "ref": "soldier-german",
+   "right": null,
+   "pack": null,
+   "mustache": "full",
+   "face": {
+    "age": 0.4
+   }
+  },
+  "officer": {
+   "ref": "soldier-german",
+   "name": {
+    "en": "German officer",
+    "tr": "Alman subayı"
+   },
+   "strap": true,
+   "right": null,
+   "pack": null,
+   "mustache": "none",
+   "tallBoots": true,
+   "face": {
+    "age": 0.05
+   }
+  },
+  "ludendorff": {
+   "ref": "ludendorff",
+   "hat": null,
+   "medals": 1
+  },
+  "staff": {
+   "name": {
+    "en": "German staff officer",
+    "tr": "Alman kurmay subayı"
+   },
+   "coat": "#5f6358",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "collarColor": "#8a2a22",
+   "tallBoots": true,
+   "breeches": true,
+   "mustache": "full",
+   "hair": "parted",
+   "hairColor": "#6a5a44",
+   "right": "document",
+   "face": {
+    "age": 0.35
+   }
+  },
+  "wilhelm": {
+   "ref": "wilhelm",
+   "hat": null,
+   "hairColor": "#8a8680"
+  },
+  "hindenburg": {
+   "ref": "hindenburg",
+   "hat": null,
+   "medals": 2
+  },
+  "hertling": {
+   "name": {
+    "en": "Chancellor Georg von Hertling",
+    "tr": "Şansölye Georg von Hertling"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#26262a",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "hair": "bald",
+   "hairColor": "#e4e0d8",
+   "mustache": "full",
+   "beard": "short",
+   "beardColor": "#e4e0d8",
+   "glasses": true,
+   "build": 0.95,
+   "face": {
+    "age": 1
+   }
+  },
+  "hintze": {
+   "name": {
+    "en": "Paul von Hintze",
+    "tr": "Paul von Hintze"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#26262a",
+   "skirt": "frock",
+   "collar": "high",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "hair": "receding",
+   "hairColor": "#3a3228",
+   "mustache": "full",
+   "face": {
+    "long": 1.04,
+    "brow": 1.1,
+    "age": 0.5
+   }
+  }
+ },
+ "sources": [
+  "E. Ludendorff, Meine Kriegserinnerungen 1914–1918 (1919); English edition My War Memories (1919): ‘Der 8. August ist der schwarze Tag des deutschen Heeres in der Geschichte dieses Krieges.’",
+  "E. Ludendorff, My War Memories, 1914–1918 (English edition, 1919), vol. 2"
+ ],
+ "shots": [
+  {
+   "dur": 5,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "night",
+    "weather": "overcast",
+    "craters": 6,
+    "wire": [],
+    "smoke": false,
+    "fogAmount": 0,
+    "moon": 1.3,
+    "sunDir": [
+     0.1,
+     0.8,
+     0.6
+    ],
+    "clear": [
+     [
+      0,
+      0,
+      30
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "line",
+     "styles": [
+      "british16"
+     ],
+     "n": 60,
+     "area": [
+      -26,
+      -1.5,
+      26,
+      1.5
+     ],
+     "face": 180,
+     "mode": "idle",
+     "pose": "kneel",
+     "seed": 11
+    },
+    {
+     "type": "tank",
+     "id": "ta",
+     "mark": "V",
+     "path": [
+      [
+       -7,
+       16
+      ],
+      [
+       -7,
+       10
+      ]
+     ],
+     "speed": 0.5
+    },
+    {
+     "type": "tank",
+     "id": "tb",
+     "mark": "V",
+     "female": true,
+     "path": [
+      [
+       11,
+       20
+      ],
+      [
+       11,
+       14
+      ]
+     ],
+     "speed": 0.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "ta",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1,
+       0.45,
+       -3.2
+      ],
+      "look": [
+       0,
+       2.2,
+       16
+      ],
+      "fov": 42
+     },
+     {
+      "t": 5,
+      "pos": [
+       1,
+       0.45,
+       -2.6
+      ],
+      "look": [
+       0,
+       2.2,
+       16
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "fill": 0.25,
+   "title": {
+    "t": 0.4,
+    "d": 4.3,
+    "en": "The Black Day",
+    "tr": "Kara Gün",
+    "sub": {
+     "en": "East of Amiens. Night of 7–8 August 1918.",
+     "tr": "Amiens'in doğusu. 7'yi 8 Ağustos'a bağlayan gece."
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "night",
+    "weather": "overcast",
+    "craters": 6,
+    "wire": [],
+    "smoke": false,
+    "fogAmount": 0,
+    "moon": 1.3,
+    "sunDir": [
+     0.1,
+     0.8,
+     0.6
+    ],
+    "clear": [
+     [
+      0,
+      0,
+      30
+     ]
+    ]
+   },
+   "actors": [
+    {
+     "id": "k1",
+     "as": "canadian",
+     "at": [
+      0,
+      0
+     ],
+     "face": 180,
+     "pose": "kneel",
+     "lookAt": [
+      0,
+      1,
+      -40
+     ]
+    },
+    {
+     "id": "k2",
+     "as": "aussie",
+     "at": [
+      -1.3,
+      0.5
+     ],
+     "face": 175,
+     "pose": "kneel",
+     "lookAt": "k1"
+    },
+    {
+     "id": "k3",
+     "as": "canadian",
+     "at": [
+      1.4,
+      0.3
+     ],
+     "face": 185,
+     "pose": "kneel",
+     "lookAt": [
+      0,
+      1,
+      -40
+     ],
+     "look": {
+      "face": {
+       "age": 0.3
+      }
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "id": "line",
+     "styles": [
+      "british16"
+     ],
+     "n": 40,
+     "area": [
+      -24,
+      1.2,
+      24,
+      3
+     ],
+     "face": 180,
+     "mode": "idle",
+     "pose": "kneel",
+     "seed": 12
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "k1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.6,
+       0.75,
+       -2.2
+      ],
+      "look": [
+       -0.2,
+       1,
+       0.6
+      ],
+      "fov": 38
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       1.4,
+       0.75,
+       -1.9
+      ],
+      "look": [
+       -0.2,
+       1,
+       0.6
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "key": {
+    "on": "k1",
+    "side": "left",
+    "angle": 35,
+    "elev": 30,
+    "power": 3,
+    "color": "#b0c0dc"
+   },
+   "fill": 0.25,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.9,
+     "who": "narrator",
+     "en": "The Canadian Corps had been moved south in secret. The Germans had not noticed.",
+     "tr": "Kanada Kolordusu gizlice güneye kaydırılmıştı. Almanlar bunu fark etmemişti."
+    }
+   ]
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "night",
+    "weather": "overcast",
+    "craters": 6,
+    "wire": [],
+    "smoke": false,
+    "fogAmount": 0,
+    "moon": 1.3,
+    "sunDir": [
+     0.1,
+     0.8,
+     0.6
+    ],
+    "clear": [
+     [
+      0,
+      0,
+      30
+     ]
+    ]
+   },
+   "actors": [
+    {
+     "id": "guide",
+     "at": [
+      0.4,
+      9.2
+     ],
+     "face": 180,
+     "pose": "stand",
+     "lookAt": "tank",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         0.4,
+         5
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "tank",
+     "id": "tank",
+     "mark": "V",
+     "path": [
+      [
+       0,
+       16
+      ],
+      [
+       0,
+       11
+      ]
+     ],
+     "speed": 0.9
+    },
+    {
+     "type": "aircraft",
+     "id": "plane",
+     "model": "gotha",
+     "markings": "roundel",
+     "path": [
+      [
+       -140,
+       55,
+       40
+      ],
+      [
+       160,
+       60,
+       10
+      ]
+     ],
+     "speed": 38
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "tank",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       5,
+       0.6,
+       3
+      ],
+      "look": [
+       -1,
+       3.2,
+       14
+      ],
+      "fov": 44
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       5,
+       0.6,
+       2.2
+      ],
+      "look": [
+       -1,
+       3.4,
+       14
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "fill": 0.25,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.8,
+     "who": "narrator",
+     "en": "Aircraft droned overhead to hide the sound of more than five hundred tanks.",
+     "tr": "Beş yüzü aşkın tankın sesini bastırmak için uçaklar tepede durmadan dolanıyordu."
+    }
+   ]
+  },
+  {
+   "dur": 7.4,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "dawn",
+    "weather": "overcast",
+    "craters": 6,
+    "wire": [],
+    "smoke": false,
+    "fogAmount": 0.1,
+    "clear": [
+     [
+      0,
+      0,
+      30
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "line",
+     "styles": [
+      "british16"
+     ],
+     "n": 60,
+     "area": [
+      -28,
+      -1.5,
+      28,
+      1.5
+     ],
+     "face": 0,
+     "mode": "idle",
+     "pose": "kneel",
+     "seed": 13
+    },
+    {
+     "type": "tank",
+     "id": "ta",
+     "mark": "V",
+     "at": [
+      -9,
+      -8
+     ],
+     "face": 0
+    },
+    {
+     "type": "tank",
+     "id": "tb",
+     "mark": "V",
+     "at": [
+      12,
+      -11
+     ],
+     "face": 5,
+     "female": true
+    }
+   ],
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 420,
+     "span": 1400,
+     "n": 70,
+     "glow": 3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "line",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3,
+       0.7,
+       12
+      ],
+      "look": [
+       0,
+       2.5,
+       -40
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7.4,
+      "pos": [
+       2.8,
+       0.7,
+       10.5
+      ],
+      "look": [
+       0,
+       2.6,
+       -40
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 1.9,
+     "who": "caption",
+     "en": "8 August 1918, 04:20.",
+     "tr": "8 Ağustos 1918, saat 04.20."
+    },
+    {
+     "t": 2.4,
+     "d": 4.7,
+     "who": "narrator",
+     "en": "No warning bombardment. More than two thousand guns opened fire together,",
+     "tr": "Uyarı niteliğinde bir bombardıman yoktu. İki binden fazla top birden ateş açtı;"
+    }
+   ],
+   "gradeOverride": {
+    "fogDensity": 0.008
+   },
+   "exposure": 0.8
+  },
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "dawn",
+    "weather": "overcast",
+    "craters": 20,
+    "wire": [],
+    "smoke": false,
+    "fogAmount": 0.1,
+    "clear": [
+     [
+      0,
+      -30,
+      10
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "gun",
+     "id": "gun",
+     "kind": "77",
+     "army": "german",
+     "at": [
+      0,
+      -30
+     ],
+     "face": 350
+    },
+    {
+     "type": "sandbags",
+     "at": [
+      0,
+      -27.6
+     ],
+     "face": 0
+    },
+    {
+     "type": "shells",
+     "kind": "field",
+     "at": [
+      2.4,
+      -31
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      1.5,
+      0,
+      -32
+     ],
+     "t": 0.6,
+     "size": 1,
+     "flash": 0.12,
+     "shake": 0.2
+    },
+    {
+     "type": "fire",
+     "at": [
+      0.5,
+      0,
+      -31
+     ],
+     "t0": 0.8,
+     "size": 4
+    },
+    {
+     "type": "smoke",
+     "at": [
+      0.5,
+      2,
+      -31
+     ],
+     "t0": 0.8,
+     "n": 30,
+     "life": 8,
+     "rise": 1.8,
+     "spread": 6,
+     "size0": 6000,
+     "size1": 24000,
+     "color0": "#1e1a18",
+     "color1": "#4a4440",
+     "opacity": 0.75,
+     "wind": 0.6
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -6,
+      0,
+      -36
+     ],
+     "t": 2.2,
+     "size": 0.9,
+     "flash": 0.1,
+     "shake": 0.1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "gun",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       9,
+       1.4,
+       -10
+      ],
+      "look": [
+       0,
+       1.8,
+       -30
+      ],
+      "fov": 40
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       8.6,
+       1.4,
+       -10.8
+      ],
+      "look": [
+       0,
+       1.9,
+       -30
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.6,
+     "who": "narrator",
+     "en": "many on German batteries found in advance.",
+     "tr": "çoğu yerleri önceden bulunmuş Alman bataryalarını hedef aldı."
+    }
+   ],
+   "gradeOverride": {
+    "fogDensity": 0.008
+   },
+   "exposure": 0.8
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "dawn",
+    "weather": "overcast",
+    "craters": 14,
+    "wire": [
+     8
+    ],
+    "smoke": false,
+    "fogAmount": 0.15,
+    "clear": [
+     [
+      0,
+      0,
+      12
+     ]
+    ]
+   },
+   "actors": [
+    {
+     "id": "g1",
+     "as": "fritz",
+     "at": [
+      0.6,
+      0
+     ],
+     "face": 0,
+     "pose": "crouch",
+     "lookAt": "tank"
+    },
+    {
+     "id": "g2",
+     "as": "fritz2",
+     "at": [
+      -0.9,
+      0.4
+     ],
+     "face": 8,
+     "pose": "stand",
+     "lookAt": "tank"
+    }
+   ],
+   "props": [
+    {
+     "type": "gun",
+     "id": "mg",
+     "kind": "maxim",
+     "at": [
+      0,
+      0.9
+     ],
+     "face": 0
+    },
+    {
+     "type": "sandbags",
+     "at": [
+      0,
+      1.7
+     ],
+     "face": 0
+    },
+    {
+     "type": "tank",
+     "id": "tank",
+     "mark": "V",
+     "path": [
+      [
+       1.5,
+       32
+      ],
+      [
+       1.5,
+       13
+      ]
+     ],
+     "speed": 1.4
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "british16"
+     ],
+     "n": 14,
+     "area": [
+      -2,
+      -4,
+      2,
+      4
+     ],
+     "face": 180,
+     "mode": "walk",
+     "pose": "rifle_port",
+     "path": [
+      [
+       8,
+       36
+      ],
+      [
+       8,
+       18
+      ]
+     ],
+     "speed": 1.4,
+     "seed": 14
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "tank",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.8,
+       1,
+       -4.5
+      ],
+      "look": [
+       1.2,
+       2.2,
+       24
+      ],
+      "fov": 42
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       -1.8,
+       1,
+       -5.2
+      ],
+      "look": [
+       1.2,
+       2.4,
+       20
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5,
+     "who": "narrator",
+     "en": "In the fog, the defenders saw neither tanks nor infantry until they were upon them.",
+     "tr": "Siste savunucular ne tankları ne de piyadeyi, burunlarının dibine gelene kadar görebildi."
+    }
+   ],
+   "gradeOverride": {
+    "fogDensity": 0.008
+   },
+   "exposure": 0.8
+  },
+  {
+   "dur": 4.5,
+   "set": {
+    "type": "forest",
+    "place": "road",
+    "time": "day",
+    "weather": "clear",
+    "season": "summer"
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "pris",
+     "styles": [
+      "german16"
+     ],
+     "n": 50,
+     "area": [
+      0,
+      0.7,
+      60,
+      2.2
+     ],
+     "face": 270,
+     "mode": "walk",
+     "pose": "slump",
+     "path": [
+      [
+       6,
+       0
+      ],
+      [
+       -4,
+       0
+      ]
+     ],
+     "speed": 0.9,
+     "seed": 21
+    },
+    {
+     "type": "limber",
+     "id": "gun1",
+     "path": [
+      [
+       -30,
+       -1.8
+      ],
+      [
+       60,
+       -1.8
+      ]
+     ],
+     "speed": 5.5,
+     "gait": "gallop",
+     "crew": "british"
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "pris",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -12,
+       1.1,
+       5
+      ],
+      "look": [
+       20,
+       1.8,
+       -1
+      ],
+      "fov": 40
+     },
+     {
+      "t": 4.5,
+      "pos": [
+       -12.5,
+       1.1,
+       5
+      ],
+      "look": [
+       18,
+       1.8,
+       -1
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "day",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.9,
+     "who": "narrator",
+     "en": "By evening the Allies had advanced up to 13 kilometres.",
+     "tr": "Akşama kadar İtilaf kuvvetleri 13 kilometreye kadar ilerlemişti."
+    }
+   ]
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "day",
+    "weather": "clear",
+    "craters": 30,
+    "wire": [],
+    "smoke": true,
+    "fogAmount": 0,
+    "sunDir": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "clear": [
+     [
+      0,
+      0,
+      16
+     ],
+     [
+      0,
+      12,
+      40
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "gun",
+     "id": "g77a",
+     "kind": "77",
+     "army": "german",
+     "at": [
+      -4,
+      -2
+     ],
+     "face": 30
+    },
+    {
+     "type": "gun",
+     "id": "g77b",
+     "kind": "77",
+     "army": "german",
+     "at": [
+      3.5,
+      -3.5
+     ],
+     "face": 345
+    },
+    {
+     "type": "shells",
+     "kind": "cases",
+     "at": [
+      -1,
+      -1
+     ],
+     "r": 1.4
+    },
+    {
+     "type": "shells",
+     "kind": "field",
+     "at": [
+      5.5,
+      -2
+     ]
+    },
+    {
+     "type": "cavalry",
+     "id": "cav",
+     "n": 12,
+     "rider": "british",
+     "formation": "column",
+     "files": 2,
+     "path": [
+      [
+       -50,
+       9
+      ],
+      [
+       50,
+       9
+      ]
+     ],
+     "speed": 3.4,
+     "gait": "trot"
+    },
+    {
+     "type": "whippet",
+     "id": "whip",
+     "path": [
+      [
+       -70,
+       17
+      ],
+      [
+       70,
+       17
+      ]
+     ],
+     "speed": 3.6
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "g77a",
+    "angle": 200,
+    "elev": 4,
+    "fov": 42,
+    "move": "drift",
+    "amount": 0.3
+   },
+   "grade": "day",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.3,
+     "who": "narrator",
+     "en": "The Germans lost about 27,000 men that day, many of them prisoners, and some 400 guns.",
+     "tr": "Almanlar o gün, çoğu esir olmak üzere 27.000 kadar asker ve 400 kadar top kaybetti."
+    }
+   ]
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "weather": "overcast",
+    "chandelier": false,
+    "lamps": false,
+    "desk": false,
+    "table": false,
+    "dress": "sparse",
+    "curtains": true
+   },
+   "actors": [
+    {
+     "id": "ludendorff",
+     "at": [
+      0,
+      -0.85
+     ],
+     "face": 0,
+     "pose": "lean_table",
+     "lookAt": "table"
+    },
+    {
+     "id": "staff",
+     "at": [
+      2.2,
+      1.6
+     ],
+     "face": 230,
+     "pose": "stand",
+     "lookAt": "ludendorff",
+     "acts": [
+      {
+       "t": 0.3,
+       "walk": [
+        [
+         1,
+         0.45
+        ]
+       ],
+       "speed": 1
+      },
+      {
+       "t": 2,
+       "pose": "offer",
+       "dur": 0.8
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "maptable",
+     "id": "table",
+     "at": [
+      0,
+      0
+     ],
+     "w": 1.6,
+     "d": 1,
+     "map": "front"
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "on": "table",
+     "at": [
+      0.55,
+      -0.25
+     ],
+     "power": 3
+    },
+    {
+     "type": "papers",
+     "on": "table",
+     "at": [
+      -0.5,
+      0.2
+     ],
+     "n": 5,
+     "kind": "telegrams",
+     "seed": 3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "ludendorff",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.2,
+       1.45,
+       1.4
+      ],
+      "look": [
+       0,
+       1.35,
+       -0.85
+      ],
+      "fov": 38
+     },
+     {
+      "t": 5.4,
+      "pos": [
+       -1,
+       1.42,
+       1.15
+      ],
+      "look": [
+       0,
+       1.38,
+       -0.85
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "key": {
+    "on": "ludendorff",
+    "side": "right",
+    "angle": 20,
+    "elev": -10,
+    "power": 6,
+    "color": "#d8e8b0"
+   },
+   "fill": 0.12,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.7,
+     "who": "ludendorff",
+     "en": "August 8th was the black day of the German Army in the history of this war.",
+     "tr": "8 Ağustos, bu savaşın tarihinde Alman ordusunun kara günüdür.",
+     "src": "E. Ludendorff, Meine Kriegserinnerungen 1914–1918 (1919); English edition My War Memories (1919): ‘Der 8. August ist der schwarze Tag des deutschen Heeres in der Geschichte dieses Krieges.’"
+    }
+   ]
+  },
+  {
+   "dur": 4.3,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "weather": "overcast",
+    "chandelier": false,
+    "lamps": false,
+    "desk": false,
+    "table": false,
+    "dress": "sparse"
+   },
+   "actors": [
+    {
+     "id": "ludendorff",
+     "at": [
+      -3.7,
+      -1
+     ],
+     "face": -90,
+     "pose": "behind"
+    }
+   ],
+   "props": [
+    {
+     "type": "maptable",
+     "id": "table",
+     "at": [
+      0,
+      0
+     ],
+     "w": 1.6,
+     "d": 1,
+     "map": "front"
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "on": "table",
+     "at": [
+      0.55,
+      -0.25
+     ],
+     "power": 3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "ludendorff",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.5,
+       1.6,
+       0.9
+      ],
+      "look": [
+       -4.2,
+       1.7,
+       -1.3
+      ],
+      "fov": 38
+     },
+     {
+      "t": 4.3,
+      "pos": [
+       -1.7,
+       1.6,
+       0.6
+      ],
+      "look": [
+       -4.2,
+       1.7,
+       -1.3
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "key": {
+    "on": "ludendorff",
+    "side": "right",
+    "angle": 100,
+    "elev": 10,
+    "power": 7,
+    "color": "#d8e8b0"
+   },
+   "fill": 0.22,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.5,
+     "who": "narrator",
+     "en": "Ludendorff offered his resignation. The Kaiser refused it.",
+     "tr": "Ludendorff istifasını sundu. Kayzer kabul etmedi."
+    }
+   ]
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "street",
+    "style": "village",
+    "time": "dusk",
+    "weather": "clear",
+    "ruin": 0.25,
+    "clutter": 0.4,
+    "wires": false,
+    "tram": false,
+    "sunDir": [
+     1,
+     0.07,
+     0.05
+    ],
+    "seed": 31,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "fresh",
+     "styles": [
+      "german16"
+     ],
+     "n": 60,
+     "area": [
+      -50,
+      -1.4,
+      0,
+      1.4
+     ],
+     "face": 90,
+     "mode": "march",
+     "path": [
+      [
+       4,
+       -1.2
+      ],
+      [
+       14,
+       -1.2
+      ]
+     ],
+     "speed": 1.3,
+     "seed": 41
+    },
+    {
+     "type": "fieldkitchen",
+     "id": "kitchen",
+     "path": [
+      [
+       -52,
+       -1.4
+      ],
+      [
+       -40,
+       -1.4
+      ]
+     ],
+     "speed": 1.3
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      70,
+      8,
+      -6
+     ],
+     "n": 30,
+     "life": 14,
+     "rise": 1.2,
+     "spread": 30,
+     "size0": 6000,
+     "size1": 24000,
+     "color0": "#2a2220",
+     "color1": "#6a4a40",
+     "opacity": 0.45,
+     "wind": 0.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "fresh",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -16,
+       1,
+       3.2
+      ],
+      "look": [
+       30,
+       3,
+       -1
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.4,
+      "pos": [
+       -15,
+       1,
+       3.2
+      ],
+      "look": [
+       30,
+       3.1,
+       -1
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.7,
+     "who": "ludendorff",
+     "en": "Retiring troops, meeting a fresh division going bravely into action,",
+     "tr": "Geri çekilen birlikler, cesaretle muharebeye giren taze bir tümene rastlayınca",
+     "src": "E. Ludendorff, My War Memories, 1914–1918 (English edition, 1919), vol. 2"
+    }
+   ]
+  },
+  {
+   "dur": 5,
+   "set": {
+    "type": "street",
+    "style": "village",
+    "time": "dusk",
+    "weather": "clear",
+    "ruin": 0.25,
+    "clutter": 0.4,
+    "wires": false,
+    "tram": false,
+    "sunDir": [
+     1,
+     0.07,
+     0.05
+    ],
+    "seed": 31,
+    "focusX": 0
+   },
+   "actors": [
+    {
+     "id": "officer",
+     "at": [
+      2,
+      -1
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         5.5,
+         -1
+        ]
+       ],
+       "speed": 1.1
+      },
+      {
+       "t": 1.6,
+       "look": [
+        2,
+        1.6,
+        2.5
+       ]
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "id": "fresh",
+     "styles": [
+      "german16"
+     ],
+     "n": 40,
+     "area": [
+      -30,
+      -1.6,
+      0,
+      -0.4
+     ],
+     "face": 90,
+     "mode": "march",
+     "path": [
+      [
+       2,
+       0
+      ],
+      [
+       9,
+       0
+      ]
+     ],
+     "speed": 1.3,
+     "seed": 42
+    },
+    {
+     "type": "crowd",
+     "id": "stragglers",
+     "styles": [
+      "german16"
+     ],
+     "n": 30,
+     "area": [
+      0,
+      0.6,
+      40,
+      2.4
+     ],
+     "face": 270,
+     "mode": "walk",
+     "pose": "slump",
+     "path": [
+      [
+       12,
+       0
+      ],
+      [
+       6,
+       0
+      ]
+     ],
+     "speed": 0.9,
+     "seed": 43
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      70,
+      8,
+      -6
+     ],
+     "n": 30,
+     "life": 14,
+     "rise": 1.2,
+     "spread": 30,
+     "size0": 6000,
+     "size1": 24000,
+     "color0": "#2a2220",
+     "color1": "#6a4a40",
+     "opacity": 0.45,
+     "wind": 0.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "officer",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.5,
+       1.4,
+       -2.6
+      ],
+      "look": [
+       8,
+       1.8,
+       0.2
+      ],
+      "fov": 38
+     },
+     {
+      "t": 5,
+      "pos": [
+       0.5,
+       1.4,
+       -2.7
+      ],
+      "look": [
+       9,
+       1.8,
+       0.2
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 4.4,
+     "who": "ludendorff",
+     "en": "had shouted out things like ‘Blackleg’ and ‘You're prolonging the war’.",
+     "tr": "‘Grev kırıcı!’ ve ‘Savaşı uzatıyorsunuz!’ diye bağırmıştı.",
+     "src": "E. Ludendorff, My War Memories, 1914–1918 (English edition, 1919), vol. 2"
+    }
+   ]
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "street",
+    "style": "village",
+    "time": "dusk",
+    "weather": "clear",
+    "ruin": 0.25,
+    "clutter": 0.4,
+    "wires": false,
+    "tram": false,
+    "sunDir": [
+     1,
+     0.07,
+     0.05
+    ],
+    "seed": 31,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "stragglers",
+     "styles": [
+      "german16"
+     ],
+     "n": 40,
+     "area": [
+      0,
+      -2,
+      40,
+      2
+     ],
+     "face": 270,
+     "mode": "walk",
+     "pose": "slump",
+     "path": [
+      [
+       14,
+       0
+      ],
+      [
+       8,
+       0
+      ]
+     ],
+     "speed": 0.9,
+     "seed": 44
+    },
+    {
+     "type": "cart",
+     "kind": "gs",
+     "load": "wounded",
+     "path": [
+      [
+       40,
+       1.6
+      ],
+      [
+       30,
+       1.6
+      ]
+     ],
+     "speed": 0.9,
+     "horses": 2
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      70,
+      8,
+      -6
+     ],
+     "n": 30,
+     "life": 14,
+     "rise": 1.2,
+     "spread": 30,
+     "size0": 6000,
+     "size1": 24000,
+     "color0": "#2a2220",
+     "color1": "#6a4a40",
+     "opacity": 0.45,
+     "wind": 0.5
+    },
+    {
+     "type": "ash"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "stragglers",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -3,
+       0.8,
+       -2.5
+      ],
+      "look": [
+       30,
+       3,
+       0.5
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6,
+      "pos": [
+       -3.8,
+       0.8,
+       -2.5
+      ],
+      "look": [
+       30,
+       3,
+       0.5
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.4,
+     "who": "narrator",
+     "en": "For Ludendorff this was worse than the lost ground: the army's will to fight was cracking.",
+     "tr": "Ludendorff için bu, kaybedilen topraktan da kötüydü: ordunun savaşma iradesi çatlıyordu."
+    }
+   ]
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "room",
+    "style": "palace",
+    "time": "day",
+    "weather": "clear",
+    "table": false,
+    "desk": false,
+    "sunElev": 30
+   },
+   "actors": [
+    {
+     "id": "wilhelm",
+     "at": [
+      0,
+      -2.4
+     ],
+     "face": 0,
+     "pose": "sit",
+     "lookAt": "hintze"
+    },
+    {
+     "id": "hindenburg",
+     "at": [
+      -0.95,
+      -1.3
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "wilhelm"
+    },
+    {
+     "id": "ludendorff",
+     "at": [
+      -0.95,
+      -0.1
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "hintze"
+    },
+    {
+     "id": "hertling",
+     "at": [
+      0.95,
+      -1.3
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "wilhelm"
+    },
+    {
+     "id": "hintze",
+     "at": [
+      0.95,
+      -0.1
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "wilhelm",
+     "look": {
+      "right": "document"
+     },
+     "acts": [
+      {
+       "t": 2.6,
+       "pose": "offer",
+       "dur": 0.9
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "tbl",
+     "kind": "long",
+     "at": [
+      0,
+      -0.8
+     ],
+     "w": 1.3,
+     "d": 3.2,
+     "cloth": "#2a3a2a"
+    },
+    {
+     "type": "papers",
+     "on": "tbl",
+     "at": [
+      0,
+      -1.7
+     ],
+     "n": 3,
+     "kind": "stack",
+     "seed": 5
+    },
+    {
+     "type": "papers",
+     "on": "tbl",
+     "at": [
+      -0.4,
+      -0.4
+     ],
+     "n": 3,
+     "kind": "loose",
+     "seed": 6
+    },
+    {
+     "type": "papers",
+     "on": "tbl",
+     "at": [
+      0.4,
+      -0.5
+     ],
+     "n": 3,
+     "kind": "loose",
+     "seed": 7
+    },
+    {
+     "type": "palm",
+     "at": [
+      -4.6,
+      -4.8
+     ],
+     "h": 2.4
+    },
+    {
+     "type": "palm",
+     "at": [
+      4.6,
+      -4.8
+     ],
+     "h": 2.4
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "wilhelm",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.4,
+       1.75,
+       2.6
+      ],
+      "look": [
+       0,
+       1.2,
+       -1.2
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       1.2,
+       1.7,
+       2.1
+      ],
+      "look": [
+       0,
+       1.2,
+       -1.2
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 2,
+     "who": "caption",
+     "en": "Spa, Belgium. 14 August 1918.",
+     "tr": "Spa, Belçika. 14 Ağustos 1918."
+    },
+    {
+     "t": 2.5,
+     "d": 4.8,
+     "who": "narrator",
+     "en": "Germany's leaders agreed that the war could no longer be won by force of arms.",
+     "tr": "Almanya'nın yöneticileri savaşın artık silah zoruyla kazanılamayacağında birleşti."
+    }
+   ],
+   "key": {
+    "on": "wilhelm",
+    "side": "left",
+    "angle": 35,
+    "elev": 30,
+    "power": 5
+   }
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "street",
+    "style": "paris",
+    "floors": 4,
+    "time": "day",
+    "weather": "clear",
+    "shops": true,
+    "trees": false,
+    "seed": 11,
+    "focusX": 0,
+    "clutter": 0.4
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 12,
+     "area": [
+      -30,
+      5,
+      20,
+      8
+     ],
+     "face": 90,
+     "mode": "walk",
+     "seed": 51
+    },
+    {
+     "type": "car",
+     "id": "car",
+     "style": "limousine",
+     "color": "#3a3c36",
+     "at": [
+      4,
+      -5.2
+     ],
+     "face": 90
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "car",
+    "spline": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       8,
+       6,
+       -3
+      ],
+      "look": [
+       -20,
+       1.5,
+       1
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.6,
+      "pos": [
+       11,
+       9.5,
+       -4
+      ],
+      "look": [
+       -24,
+       1,
+       1
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "day",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.5,
+     "who": "narrator",
+     "en": "They would seek peace at a ‘suitable moment’. The Allies' Hundred Days never gave them one.",
+     "tr": "Barışı ‘uygun bir anda’ arayacaklardı. İtilaf'ın ‘Yüz Gün’ü onlara o anı hiç tanımadı."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}
