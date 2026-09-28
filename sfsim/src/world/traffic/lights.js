@@ -19,7 +19,8 @@ float spriteSetup(vec3 wp, vec3 wdir, vec4 prm, vec2 corner) {
   float lobe = 1.0;
   if (dot(wdir, wdir) > 1e-6) {
     vec3 toCam = normalize(cameraPosition - wp);
-    float c = max(dot(normalize(wdir), toCam), 0.0);
+    // half-angle lobe: 1 on axis, 0.5^exp side-on, 0 behind (+ floor)
+    float c = clamp(dot(normalize(wdir), toCam) * 0.5 + 0.5, 0.0, 1.0);
     lobe = mix(prm.z, 1.0, pow(c, prm.w));
   }
   // pull the sprite 0.35 m toward the camera so the vehicle body never clips it
@@ -144,7 +145,7 @@ export class DynamicLights {
     const mk = (k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(capacity * k), k); a.setUsage(THREE.DynamicDrawUsage); return a; };
     this.pos = mk(3); this.col = mk(3); this.prm = mk(4); this.dir = mk(4);
     g.setAttribute('iPos', this.pos); g.setAttribute('iColor', this.col); g.setAttribute('iParams', this.prm); g.setAttribute('iDir', this.dir);
-    g.instanceCount = 0;
+    g.instanceCount = 0; this._attrs = [this.pos, this.col, this.prm, this.dir];
     this.geometry = g;
     this.material = makeMaterial(engine, DYN_VS, `I:${name}`);
     this.mesh = new THREE.Mesh(g, this.material);
@@ -165,6 +166,6 @@ export class DynamicLights {
     const n = this.n;
     this.geometry.instanceCount = n;
     this.mesh.visible = n > 0;
-    for (const a of [this.pos, this.col, this.prm, this.dir]) { a.clearUpdateRanges(); a.addUpdateRange(0, Math.max(1, n) * a.itemSize); a.needsUpdate = true; }
+    for (let k = 0; k < 4; k++) { const a = this._attrs[k]; a.clearUpdateRanges(); a.addUpdateRange(0, Math.max(1, n) * a.itemSize); a.needsUpdate = true; }
   }
 }

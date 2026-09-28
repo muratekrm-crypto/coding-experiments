@@ -18,11 +18,11 @@ const occupied = new Set(k.stands.filter((s, i) => s.jetway && i % 5 !== 3).map(
 const engine = {
   data: { airport: ap }, world: { getTerrainHeight: () => 3 },
   airport: { getTaxiNetwork: () => ({ nodes, edges }), getStands: () => k.stands.map((s) => ({ name: s.name, ref: s.ref, x: s.x, z: s.z, y: 3, heading: s.hdg, size: s.size, terminal: s.terminal, jetway: s.jetway, nose: s.nx !== undefined ? { x: s.nx, z: s.nz } : null, occupied: occupied.has(s.ref) })) },
-  renderer: { capabilities: { getMaxAnisotropy: () => 4 } }, aircraft: null,
+  renderer: { capabilities: { getMaxAnisotropy: () => 4 } }, aircraft: null, camera: new THREE.PerspectiveCamera(),
 };
 const dyn = { add() {}, begin() {}, end() {} };
 AirTraffic.prototype._loadModels = async function () {
-  for (const id of ['b738-ua', 'a320-b6', 'b77w-ua', 'e175-ua', 'b733-wn']) {
+  for (const id of ['b738-ua', 'a320-b6', 'b77w-ua', 'e175-ua', 'b733-wn', 'b738-as', 'a321-aa', 'b789-ba', 'e175-as', 'a359-sq', 'b738-dl', 'a320-ua', 'b744-lh', 'a321-dl', 'b738-aa']) {
     const geo = new THREE.BoxGeometry(34, 12, 38); geo.translate(0, 3, 0);
     const mesh = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial(), 3); mesh.boundingSphere = new THREE.Sphere();
     this.types.push({ id, weight: 1, heavy: id.startsWith('b77'), geo, mat: mesh.material, mesh, used: 0, radius: 25, ...this._measure(geo, id) });

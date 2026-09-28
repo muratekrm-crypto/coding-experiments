@@ -8,6 +8,7 @@ import { lonLatToLocal } from '../../core/geo.js';
 import { containerShipGeometry, tugGeometry, ferryGeometry, sailboatGeometry, motorboatGeometry } from './vehicles.js';
 
 const D2R = Math.PI / 180;
+const TUG_OFF = [0.62, 0, -0.2, 1, -0.2, -1];   // escort positions (fraction of ship length ahead, side)
 const LL = (lat, lon) => { const p = lonLatToLocal(lon, lat); return [p.x, p.z]; };
 
 // waypoints (lat, lon) through open water
@@ -123,6 +124,7 @@ export class BoatTraffic {
     this.mTug = mk(tugGeometry(), 3, 'I:tugs');
     this.mSail = mk(sailboatGeometry(), Math.max(1, this.sail.length), 'I:sailboats', sailMat);
     this.mMotor = mk(motorboatGeometry(), Math.max(1, this.motor.length), 'I:motorboats');
+    this.mSail.castShadow = false; this.mMotor.castShadow = false;   // small: not worth a pass per shadow cascade
     // wakes
     const nW = this.ferries.length + 2 + 3 + this.sail.length + this.motor.length;
     this.wakeCap = nW;
@@ -131,130 +133,147 @@ export class BoatTraffic {
       const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); g.translate(0, 0, 0.5);
       const wm = new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.9, metalness: 0, color: 0xffffff, name: 'I:wakes' });
       this.mWake = new THREE.InstancedMesh(g, wm, nW); this.mWake.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      this.mWake.count = 0; this.mWake.frustumCulled = false; this.mWake.castShadow = false; this.mWake.receiveShadow = false; this.mWake.renderOrder = 1; this.mWake.name = 'I:wakes';
+      this.mWake.count = 0; this.mWake.frustumCulled = false; this.mWake.castShadow = false; this.mWake.receiveShadow = false; this.mWake.name = 'I:wakes';
+      this.mWake.renderOrder = 6;   // after T's transparent water (renderOrder 5), which would otherwise cover it
       this.group.add(this.mWake);
     }
     this.stats.sailboats = this.sail.length; this.stats.ferries = this.ferries.length; this.stats.ships = this.ships.length;
     this.stats.boats = this.sail.length + this.motor.length + this.ferries.length + this.ships.length + 3;
+    this._meshes = [this.mFerry, this.mShip, this.mTug, this.mSail, this.mMotor];
     this._o = new THREE.Object3D(); this._w = new THREE.Object3D(); this._st = { s: 0, dir: 1, speed: 0 }; this._pt = { x: 0, z: 0, hdg: 0 };
   }
 
-  _wave(x, z, t) { const w = this.engine.water; return w?.getWaveHeight ? w.getWaveHeight(x, z, t) : 0; }
+  /** Wave height (T) — only sampled within 2.5 km of the camera (bobbing is invisible further out). */
+  _wave(x, z, t) { const w = this.engine.water, c = this._cam; if (!w?.getWaveHeight || !c || (x - c.x) ** 2 + (z - c.z) ** 2 > 6.25e6) return 0; return w.getWaveHeight(x, z, t); }
+
+  _put(mesh, i, x, y, z, hdg, pitch, roll, sc) {
+    const o = this._o;
+    o.position.set(x, y, z); o.rotation.set(pitch * D2R, -hdg * D2R, -roll * D2R, 'YXZ'); o.scale.setScalar(sc); o.updateMatrix();
+    mesh.setMatrixAt(i, o.matrix);
+  }
+  _wake(x, z, y, hdg, len, beam, speed) {
+    if (!this.mWake || speed < 0.8 || this._nW >= this.wakeCap) return;
+    const w = this._w, h = hdg * D2R, fx = Math.sin(h), fz = -Math.cos(h);
+    const L = len * (1.6 + speed * 0.35), W = beam * (2.2 + speed * 0.3);
+    w.position.set(x + fx * len * 0.45, y + (len > 40 ? 0.5 : 0.3), z + fz * len * 0.45);   // above the local wave crests
+    w.rotation.set(0, -h, 0, 'YXZ'); w.scale.set(W, 1, L); w.updateMatrix();
+    this.mWake.setMatrixAt(this._nW++, w.matrix);
+  }
+  /** Navigation lights (night): port red, starboard green, stern white, masthead white; `extra` rows of lit windows. */
+  _nav(x, y, z, hdg, halfBeam, len, mast, extra) {
+    if (!this._lightsOn) return;
+    const dyn = this.dyn, h = hdg * D2R, fx = Math.sin(h), fz = -Math.cos(h), rx = -fz, rz = fx;
+    const bx = x + fx * len * 0.3, bz = z + fz * len * 0.3;
+    dyn.add(bx - rx * halfBeam, y + 2, bz - rz * halfBeam, 30, 1.2, 0.8, 0.3, 1.3, -rx, 0, -rz, 0.15, 1, 0);
+    dyn.add(bx + rx * halfBeam, y + 2, bz + rz * halfBeam, 0.8, 30, 7, 0.3, 1.3, rx, 0, rz, 0.15, 1, 0);
+    dyn.add(x - fx * len * 0.5, y + 2, z - fz * len * 0.5, 16, 16, 14, 0.3, 1.2, -fx, 0, -fz, 0.2, 1, 0);
+    dyn.add(x + fx * len * 0.1, y + mast, z + fz * len * 0.1, 20, 20, 18, 0.3, 1.3, 0, 0, 0, 1, 1, 0);
+    for (let k = -extra; k <= extra && extra > 0; k++) {
+      const u = (k / extra) * len * 0.3;
+      for (let sd = -1; sd <= 1; sd += 2) dyn.add(x + fx * u + rx * sd * halfBeam * 0.95, y + 4.2, z + fz * u + rz * sd * halfBeam * 0.95, 2.2, 1.7, 1.0, 0.8, 1.1, rx * sd, 0, rz * sd, 0.3, 1, 0);
+    }
+  }
+  _loops(list, mesh, len, beam, isSail, t, cam, far2) {
+    let n = 0;
+    for (let q = 0; q < list.length; q++) {
+      const b = list[q];
+      if ((b.x - cam.x) ** 2 + (b.z - cam.z) ** 2 > far2) continue;
+      const ang = b.ph + b.w * t, c = Math.cos(ang), s = Math.sin(ang), sg = Math.sign(b.w), cr = Math.cos(b.rot), sr = Math.sin(b.rot);
+      const ex = b.a * c, ez = b.b * s;
+      const x = b.x + ex * cr - ez * sr, z = b.z + ex * sr + ez * cr;
+      const dx0 = -b.a * s * sg, dz0 = b.b * c * sg;
+      const dx = dx0 * cr - dz0 * sr, dz = dx0 * sr + dz0 * cr;
+      const hdg = Math.atan2(dx, -dz) / D2R;
+      const y = this._wave(x, z, t);
+      const speed = Math.abs(b.w) * Math.sqrt(dx0 * dx0 + dz0 * dz0);
+      // heel away from the wind (wind from ~290° true on the Bay)
+      const rel = Math.sin((hdg - 290) * D2R);
+      const roll = isSail ? b.heel * (rel >= 0 ? -1 : 1) + 3 * Math.sin(t * 0.9 + b.bob) : 2 * Math.sin(t * 1.3 + b.bob);
+      const pitch = (isSail ? 2 : 3) * Math.sin(t * 0.8 + b.bob * 1.7) + (isSail ? 0 : 2.5);
+      this._put(mesh, n++, x, y, z, hdg, pitch, roll, b.sc);
+      this._wake(x, z, y, hdg, len * b.sc, beam * b.sc, speed);
+      if (this._lightsOn) {
+        if (isSail) this.dyn.add(x, y + 15.6 * b.sc, z, 14, 14, 12, 0.25, 1.1, 0, 0, 0, 1, 1, 0);
+        else this._nav(x, y, z, hdg, 2, len * b.sc, 3.5, 0);
+      }
+    }
+    mesh.count = n; mesh.visible = n > 0;
+    return n;
+  }
 
   update(t, cam, night, maxDist) {
     const t0 = performance.now();
-    const o = this._o, st = this._st, pt = this._pt, dyn = this.dyn;
-    const lightsOn = night > 0.05;
+    const st = this._st, pt = this._pt, dyn = this.dyn;
+    this._lightsOn = night > 0.05; this._cam = cam;
     this._nW = 0;
-    const far2 = maxDist * maxDist;
-    const put = (mesh, i, x, y, z, hdg, pitch, roll, sc) => {
-      o.position.set(x, y, z); o.rotation.set(pitch * D2R, -hdg * D2R, -roll * D2R, 'YXZ'); o.scale.setScalar(sc); o.updateMatrix();
-      mesh.setMatrixAt(i, o.matrix);
-    };
-    const wake = (x, z, y, hdg, len, beam, speed) => {
-      if (!this.mWake || speed < 0.8 || this._nW >= this.wakeCap) return;
-      const w = this._w, h = hdg * D2R, fx = Math.sin(h), fz = -Math.cos(h);
-      const L = len * (1.6 + speed * 0.35), W = beam * (2.2 + speed * 0.3);
-      w.position.set(x + fx * len * 0.45, y + 0.25, z + fz * len * 0.45);
-      w.rotation.set(0, -h, 0, 'YXZ'); w.scale.set(W, 1, L); w.updateMatrix();
-      this.mWake.setMatrixAt(this._nW++, w.matrix);
-    };
-    const nav = (x, y, z, hdg, halfBeam, len, mast, extra) => {       // sidelights, stern, masthead
-      if (!lightsOn) return;
-      const h = hdg * D2R, fx = Math.sin(h), fz = -Math.cos(h), rx = -fz, rz = fx;
-      const bx = x + fx * len * 0.3, bz = z + fz * len * 0.3;
-      dyn.add(bx - rx * halfBeam, y + 2, bz - rz * halfBeam, 30, 1.2, 0.8, 0.3, 1.3, -rx, 0, -rz, 0.15, 1, 0);
-      dyn.add(bx + rx * halfBeam, y + 2, bz + rz * halfBeam, 0.8, 30, 7, 0.3, 1.3, rx, 0, rz, 0.15, 1, 0);
-      dyn.add(x - fx * len * 0.5, y + 2, z - fz * len * 0.5, 16, 16, 14, 0.3, 1.2, -fx, 0, -fz, 0.2, 1, 0);
-      dyn.add(x + fx * len * 0.1, y + mast, z + fz * len * 0.1, 20, 20, 18, 0.3, 1.3, 0, 0, 0, 1, 1, 0);
-      if (extra) for (let k = -extra; k <= extra; k++) {   // lit cabin windows (warm) along both sides
-        const u = (k / extra) * len * 0.3;
-        for (const s of [-1, 1]) dyn.add(x + fx * u + rx * s * halfBeam * 0.95, y + 4.2, z + fz * u + rz * s * halfBeam * 0.95, 2.2, 1.7, 1.0, 0.8, 1.1, rx * s, 0, rz * s, 0.3, 1, 0);
-      }
-    };
+    const far2 = maxDist * maxDist, small2 = Math.min(far2, 1e8);   // small boats: ≤ 10 km
     // ---- ferries
-    this.ferries.forEach((f, i) => {
+    for (let i = 0; i < this.ferries.length; i++) {
+      const f = this.ferries[i];
       shuttle(f.path.length, f.v, f.dwell, f.ph, t, st);
       f.path.at(st.s, pt);
       const hdg = shuttleHeading(f.path, st, pt);
       const y = this._wave(pt.x, pt.z, t) * 0.5;
-      put(this.mFerry, i, pt.x, y, pt.z, hdg, 0.3 * Math.sin(t * 0.7 + i), 0.6 * Math.sin(t * 0.5 + i * 2), f.sc);
-      if ((pt.x - cam.x) ** 2 + (pt.z - cam.z) ** 2 < far2) { wake(pt.x, pt.z, y, hdg, 42 * f.sc, 12 * f.sc, st.speed); nav(pt.x, y, pt.z, hdg, 5.5 * f.sc, 42 * f.sc, 11, 3); }
-    });
+      this._put(this.mFerry, i, pt.x, y, pt.z, hdg, 0.3 * Math.sin(t * 0.7 + i), 0.6 * Math.sin(t * 0.5 + i * 2), f.sc);
+      if ((pt.x - cam.x) ** 2 + (pt.z - cam.z) ** 2 < far2) { this._wake(pt.x, pt.z, y, hdg, 42 * f.sc, 12 * f.sc, st.speed); this._nav(pt.x, y, pt.z, hdg, 5.5 * f.sc, 42 * f.sc, 11, 3); }
+    }
     this.mFerry.count = this.ferries.length;
-    // ---- container ships + tugs (escort ship 0 near Oakland)
+    // ---- container ships + tugs (escort ship 0 over its last 4.5 km)
     let tugN = 0;
-    this.ships.forEach((s, i) => {
+    for (let i = 0; i < this.ships.length; i++) {
+      const s = this.ships[i];
       shuttle(s.path.length, s.v, s.dwell, s.ph, t, st);
       s.path.at(st.s, pt);
       const hdg = shuttleHeading(s.path, st, pt);
-      put(this.mShip, i, pt.x, 0, pt.z, hdg, 0, 0, s.sc);
-      const L = 300 * s.sc;
-      if ((pt.x - cam.x) ** 2 + (pt.z - cam.z) ** 2 < far2 * 4) {
-        wake(pt.x, pt.z, 0, hdg, L, 42 * s.sc, st.speed);
-        if (lightsOn) {
-          const h = hdg * D2R, fx = Math.sin(h), fz = -Math.cos(h);
-          nav(pt.x, 0, pt.z, hdg, 21 * s.sc, L, 45 * s.sc, 0);
-          dyn.add(pt.x + fx * L * 0.4, 30 * s.sc, pt.z + fz * L * 0.4, 20, 20, 18, 0.4, 1.4, 0, 0, 0, 1, 1, 0);
-          for (let k = 0; k < 5; k++) dyn.add(pt.x - fx * L * (0.2 + k * 0.08), 18 * s.sc, pt.z - fz * L * (0.2 + k * 0.08), 3, 2.4, 1.6, 1.2, 1.2, 0, 0, 0, 1, 1, 0);
+      const px = pt.x, pz = pt.z, L = 300 * s.sc, h = hdg * D2R, fx = Math.sin(h), fz = -Math.cos(h), rx = -fz, rz = fx;
+      this._put(this.mShip, i, px, 0, pz, hdg, 0, 0, s.sc);
+      if ((px - cam.x) ** 2 + (pz - cam.z) ** 2 < far2 * 4) {
+        this._wake(px, pz, 0, hdg, L, 42 * s.sc, st.speed);
+        if (this._lightsOn) {
+          this._nav(px, 0, pz, hdg, 21 * s.sc, L, 45 * s.sc, 0);
+          dyn.add(px + fx * L * 0.4, 30 * s.sc, pz + fz * L * 0.4, 20, 20, 18, 0.4, 1.4, 0, 0, 0, 1, 1, 0);
+          for (let k = 0; k < 5; k++) dyn.add(px - fx * L * (0.2 + k * 0.08), 18 * s.sc, pz - fz * L * (0.2 + k * 0.08), 3, 2.4, 1.6, 1.2, 1.2, 0, 0, 0, 1, 1, 0);
         }
       }
       const remain = st.dir > 0 ? s.path.length - st.s : st.s;
-      if (i === 0 && remain < 4500 && tugN < 3) {
-        const h = hdg * D2R, fx = Math.sin(h), fz = -Math.cos(h), rx = -fz, rz = fx;
-        for (const [u, v] of [[0.62, 0], [-0.2, 1], [-0.2, -1]]) {
-          if (tugN >= 3) break;
-          const x = pt.x + fx * L * u + rx * v * 38, z = pt.z + fz * L * u + rz * v * 38;
-          put(this.mTug, tugN++, x, this._wave(x, z, t) * 0.6, z, hdg, 0, 0, 1);
-          wake(x, z, 0, hdg, 30, 11, st.speed * 1.3);
-          nav(x, 0, z, hdg, 5, 30, 12, 0);
+      if (i === 0 && remain < 4500) {
+        for (let k = 0; k < 3; k++) {
+          const u = TUG_OFF[2 * k], v = TUG_OFF[2 * k + 1];
+          const x = px + fx * L * u + rx * v * 38, z = pz + fz * L * u + rz * v * 38;
+          this._put(this.mTug, tugN++, x, this._wave(x, z, t) * 0.6, z, hdg, 0, 0, 1);
+          this._wake(x, z, 0, hdg, 30, 11, st.speed * 1.3);
+          this._nav(x, 0, z, hdg, 5, 30, 12, 0);
         }
       }
-    });
+    }
     this.mShip.count = this.ships.length;
     // idle tugs at the Oakland turning basin otherwise
-    const [ox, oz] = this._oak || (this._oak = LL(37.8045, -122.3190));
-    while (tugN < 3) { const x = ox + tugN * 60, z = oz + tugN * 25; put(this.mTug, tugN, x, this._wave(x, z, t) * 0.6, z, 250 + tugN * 30, 0, 0, 1); nav(x, 0, z, 250, 5, 30, 12, 0); tugN++; }
+    if (!this._oak) this._oak = LL(37.8045, -122.3190);
+    const ox = this._oak[0], oz = this._oak[1];
+    while (tugN < 3) { const x = ox + tugN * 60, z = oz + tugN * 25; this._put(this.mTug, tugN, x, this._wave(x, z, t) * 0.6, z, 250 + tugN * 30, 0, 0, 1); this._nav(x, 0, z, 250, 5, 30, 12, 0); tugN++; }
     this.mTug.count = 3;
     // ---- sailboats / motorboats (skipped beyond maxDist)
-    const loopBoats = (list, mesh, len, beam, isSail) => {
-      let n = 0;
-      for (const b of list) {
-        if ((b.x - cam.x) ** 2 + (b.z - cam.z) ** 2 > far2) continue;
-        const ang = b.ph + b.w * t, c = Math.cos(ang), s = Math.sin(ang);
-        const ex = b.a * c, ez = b.b * s;
-        const x = b.x + ex * Math.cos(b.rot) - ez * Math.sin(b.rot), z = b.z + ex * Math.sin(b.rot) + ez * Math.cos(b.rot);
-        const dx0 = -b.a * s * Math.sign(b.w), dz0 = b.b * c * Math.sign(b.w);
-        const dx = dx0 * Math.cos(b.rot) - dz0 * Math.sin(b.rot), dz = dx0 * Math.sin(b.rot) + dz0 * Math.cos(b.rot);
-        const hdg = Math.atan2(dx, -dz) / D2R;
-        const y = this._wave(x, z, t);
-        const speed = Math.abs(b.w) * Math.hypot(dx0, dz0);
-        // heel away from the wind (wind from ~290° true on the Bay)
-        const rel = Math.sin((hdg - 290) * D2R);
-        const roll = isSail ? b.heel * (rel >= 0 ? -1 : 1) + 3 * Math.sin(t * 0.9 + b.bob) : 2 * Math.sin(t * 1.3 + b.bob);
-        const pitch = (isSail ? 2 : 3) * Math.sin(t * 0.8 + b.bob * 1.7) + (isSail ? 0 : 2.5);
-        put(mesh, n++, x, y, z, hdg, pitch, roll, b.sc);
-        wake(x, z, y, hdg, len * b.sc, beam * b.sc, speed);
-        if (lightsOn) {
-          if (isSail) dyn.add(x, y + 15.6 * b.sc, z, 14, 14, 12, 0.25, 1.1, 0, 0, 0, 1, 1, 0);
-          else nav(x, y, z, hdg, 2, len * b.sc, 3.5, 0);
-        }
-      }
-      mesh.count = n; mesh.visible = n > 0;
-      return n;
-    };
-    const ns = loopBoats(this.sail, this.mSail, 11, 3.6, true);
-    const nm = loopBoats(this.motor, this.mMotor, 14, 4.2, false);
-    for (const m of [this.mFerry, this.mShip, this.mTug, this.mSail, this.mMotor]) { m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, Math.max(1, m.count) * 16); m.instanceMatrix.needsUpdate = true; }
+    const ns = this._loops(this.sail, this.mSail, 11, 3.6, true, t, cam, small2);
+    const nm = this._loops(this.motor, this.mMotor, 14, 4.2, false, t, cam, small2);
+    for (let k = 0; k < this._meshes.length; k++) { const m = this._meshes[k]; m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, Math.max(1, m.count) * 16); m.instanceMatrix.needsUpdate = true; }
     if (this.mWake) {
       this.mWake.count = this._nW; this.mWake.visible = this._nW > 0;
       this.mWake.instanceMatrix.clearUpdateRanges(); this.mWake.instanceMatrix.addUpdateRange(0, Math.max(1, this._nW) * 16); this.mWake.instanceMatrix.needsUpdate = true;
       this.mWake.material.opacity = 1 - 0.85 * night;
     }
     this.stats.visibleSail = ns; this.stats.visibleMotor = nm; this.stats.wakes = this._nW;
-    this.stats.ms = this.stats.ms * 0.9 + (performance.now() - t0) * 0.1;
+    this.stats.ms = this.stats.ms * 0.9 + (performance.now() - t0) * 0.1; this.timer?.push(performance.now() - t0);
   }
 
+  /** Test helper: next sim time (>= now) at which ship/ferry i is at arc length s (dir +1 outbound leg, −1 return). */
+  timeAt(kind, i, s, dir = 1) {
+    const b = (kind === 'ship' ? this.ships : this.ferries)[i], L = b.path.length, v = b.v, r = 35, a = v / r, T = L / v + r, cyc = 2 * (T + b.dwell);
+    const sl = dir > 0 ? s : L - s;
+    let u = b.dwell + r + (sl - 0.5 * a * r * r) / v; if (dir < 0) u += T + b.dwell;
+    let t = (((u / cyc - b.ph) % 1) + 1) % 1 * cyc;
+    const now = this.engine.time.simTime; if (t < now) t += Math.ceil((now - t) / cyc) * cyc;
+    return t;
+  }
   /** Test helper: world position of a named boat now. */
   where(kind = 'ship', i = 0) { const t = this.engine.time.simTime, list = kind === 'ship' ? this.ships : this.ferries, b = list[i]; shuttle(b.path.length, b.v, b.dwell, b.ph, t, this._st); const p = b.path.at(this._st.s, { x: 0, z: 0, hdg: 0 }); return { x: Math.round(p.x), z: Math.round(p.z), s: Math.round(this._st.s), dir: this._st.dir }; }
   dispose() { this.group.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } }); }

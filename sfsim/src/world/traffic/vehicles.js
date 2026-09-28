@@ -18,7 +18,6 @@ export class GeoBuilder {
     return this;
   }
   box(x0, y0, z0, x1, y1, z1, col, skipBottom = true) {
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2;
     const F = (vs, o) => this.face(vs, typeof col === 'function' ? col(o) : col, o);
     F([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], [1, 0, 0]);
     F([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0]);
@@ -26,7 +25,6 @@ export class GeoBuilder {
     if (!skipBottom) F([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0]);
     F([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1]);
     F([[x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]], [0, 0, -1]);
-    void cx; void cy; void cz;
     return this;
   }
   /** Prism: side profile [[z,y],...] (convex, any winding) extruded across x ∈ [x0,x1]. colEdge(i) colours edge i→i+1. */
@@ -87,10 +85,10 @@ export function carGeometry() {
   return g.build();
 }
 export const CAR_LAMPS = [
-  { p: [-0.62, 0.66, -2.36], color: [6.5, 6.0, 5.2], size: 0.42, minPx: 1.5, floor: 0.08, exp: 3, dir: [0, 0, -1] },
-  { p: [0.62, 0.66, -2.36], color: [6.5, 6.0, 5.2], size: 0.42, minPx: 1.5, floor: 0.08, exp: 3, dir: [0, 0, -1] },
-  { p: [-0.66, 0.8, 2.36], color: [2.6, 0.12, 0.05], size: 0.32, minPx: 1.3, floor: 0.25, exp: 2, dir: [0, 0, 1] },
-  { p: [0.66, 0.8, 2.36], color: [2.6, 0.12, 0.05], size: 0.32, minPx: 1.3, floor: 0.25, exp: 2, dir: [0, 0, 1] },
+  { p: [-0.62, 0.66, -2.36], color: [6.5, 6.0, 5.2], size: 0.42, minPx: 2.0, floor: 0, exp: 4, dir: [0, 0, -1] },
+  { p: [0.62, 0.66, -2.36], color: [6.5, 6.0, 5.2], size: 0.42, minPx: 2.0, floor: 0, exp: 4, dir: [0, 0, -1] },
+  { p: [-0.66, 0.8, 2.36], color: [2.6, 0.12, 0.05], size: 0.32, minPx: 1.7, floor: 0, exp: 2, dir: [0, 0, 1] },
+  { p: [0.66, 0.8, 2.36], color: [2.6, 0.12, 0.05], size: 0.32, minPx: 1.7, floor: 0, exp: 2, dir: [0, 0, 1] },
 ];
 
 /** Box truck / bus, 12 m × 2.5 m (instances stretch it into buses and semis). */
@@ -104,10 +102,10 @@ export function heavyGeometry() {
   return g.build();
 }
 export const HEAVY_LAMPS = [
-  { p: [-0.95, 1.0, -6.08], color: [7, 6.5, 5.6], size: 0.5, minPx: 1.6, floor: 0.08, exp: 3, dir: [0, 0, -1] },
-  { p: [0.95, 1.0, -6.08], color: [7, 6.5, 5.6], size: 0.5, minPx: 1.6, floor: 0.08, exp: 3, dir: [0, 0, -1] },
-  { p: [-1.1, 1.2, 6.08], color: [2.8, 0.12, 0.05], size: 0.4, minPx: 1.3, floor: 0.25, exp: 2, dir: [0, 0, 1] },
-  { p: [1.1, 1.2, 6.08], color: [2.8, 0.12, 0.05], size: 0.4, minPx: 1.3, floor: 0.25, exp: 2, dir: [0, 0, 1] },
+  { p: [-0.95, 1.0, -6.08], color: [7, 6.5, 5.6], size: 0.5, minPx: 2.1, floor: 0, exp: 4, dir: [0, 0, -1] },
+  { p: [0.95, 1.0, -6.08], color: [7, 6.5, 5.6], size: 0.5, minPx: 2.1, floor: 0, exp: 4, dir: [0, 0, -1] },
+  { p: [-1.1, 1.2, 6.08], color: [2.8, 0.12, 0.05], size: 0.4, minPx: 1.7, floor: 0, exp: 2, dir: [0, 0, 1] },
+  { p: [1.1, 1.2, 6.08], color: [2.8, 0.12, 0.05], size: 0.4, minPx: 1.7, floor: 0, exp: 2, dir: [0, 0, 1] },
   { p: [0, 3.95, 6.0], color: [1.2, 0.3, 0.05], size: 0.3, minPx: 0, floor: 0.3, exp: 1, dir: [0, 0, 1] },
 ];
 

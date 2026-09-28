@@ -19,6 +19,7 @@ const PER_LIVERY = 3;
 
 const P = { FINAL: 1, ROLLOUT: 2, TAXI_IN: 3, PARKED: 4, PUSH: 5, TAXI_OUT: 6, LINEUP: 7, TAKEOFF: 8, CLIMB: 9, GOAROUND: 10 };
 
+const _ta = { x: 0, z: 0, hx: 0, hz: 0 }, _tb = { x: 0, z: 0, hx: 0, hz: 0 };
 const _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _s = new THREE.Vector3(1, 1, 1), _p = new THREE.Vector3(), _m = new THREE.Matrix4(), _v = new THREE.Vector3();
 
 function mulberry(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -54,14 +55,15 @@ class GPath {
   }
   /** max heading change (rad) within [s, s+ahead] — for the taxi speed profile */
   turnAhead(s, ahead) {
-    const a = this.at(s, { x: 0, z: 0, hx: 0, hz: 0 }), b = this.at(Math.min(this.length, s + ahead), { x: 0, z: 0, hx: 0, hz: 0 });
-    return Math.acos(Math.max(-1, Math.min(1, a.hx * b.hx + a.hz * b.hz)));
+    const a = this.at(s, _ta), b = this.at(Math.min(this.length, s + ahead), _tb);
+    const r = Math.acos(Math.max(-1, Math.min(1, a.hx * b.hx + a.hz * b.hz)));
+    this.at(s, _ta); return r;
   }
 }
 
 export class AirTraffic {
-  constructor(engine, dyn, { maxAgents = 16, seed = 7 } = {}) {
-    this.engine = engine; this.dyn = dyn; this.maxAgents = maxAgents;
+  constructor(engine, dyn, { maxAgents = 16, maxArrivals = 8, seed = 7 } = {}) {
+    this.engine = engine; this.dyn = dyn; this.maxAgents = maxAgents; this.maxArrivals = maxArrivals;
     this.rand = mulberry(seed);
     this.group = new THREE.Group(); this.group.name = 'I:air';
     this.types = []; this.agents = []; this.stats = { agents: 0, liveries: 0, arrivals: 0, departures: 0, goArounds: 0, ms: 0 };
@@ -112,13 +114,13 @@ export class AirTraffic {
       this.net = { nodes: net.nodes, adj, comp, main: best, dist: new Float64Array(N), prev: new Int32Array(N) };
       const stands = air.getStands?.() || [];
       for (const s of stands) {
-        if (s.occupied) continue;
         const h = s.heading * D2R, fx = Math.sin(h), fz = -Math.cos(h);
         const nx = s.nose?.x ?? s.x, nz = s.nose?.z ?? s.z;
         const ex = nx - fx * 75, ez = nz - fz * 75;
         const node = this._nearestNode(ex, ez, (n) => n.kind === 'taxi');
         if (node < 0 || comp[node] !== best) continue;
-        this.stands.push({ ref: s.ref, name: s.name, nx, nz, fx, fz, h: s.heading, heavy: s.size === 'heavy', node, busy: null });
+        // static: F parks an airliner there — used only as a sink (the arrival merges into the parked model)
+        this.stands.push({ ref: s.ref, name: s.name, nx, nz, fx, fz, h: s.heading, heavy: s.size === 'heavy', node, busy: null, static: !!s.occupied });
       }
     } catch (err) { console.warn('[traffic] taxi network unavailable', err); this.net = null; }
   }
@@ -206,9 +208,9 @@ export class AirTraffic {
 
   // ------------------------------------------------------------------------------------------ agents
   _newAgent(type) {
-    if (!type || this.agents.length >= this.maxAgents) return null;
+    if (!type || this.agents.length >= this.maxAgents + this.maxArrivals + 4) return null;
     type.used++;
-    const a = { bp: 0.95 + this.rand() * 0.15, sp: 1.1 + this.rand() * 0.25, type, phase: 0, t: 0, x: 0, y: 0, z: 0, hdg: 0, pitch: 0, roll: 0, v: 0, gamma: 0, path: null, s: 0, stand: null, rw: null, wait: 0, depHdg: 0, lights: 0 };
+    const a = { gx: NaN, gz: NaN, gh: 0, bp: 0.95 + this.rand() * 0.15, sp: 1.1 + this.rand() * 0.25, type, phase: 0, t: 0, x: 0, y: 0, z: 0, hdg: 0, pitch: 0, roll: 0, v: 0, gamma: 0, path: null, s: 0, stand: null, rw: null, wait: 0, depHdg: 0, lights: 0 };
     this.agents.push(a);
     return a;
   }
@@ -217,6 +219,8 @@ export class AirTraffic {
     a.type.used--; if (a.stand) a.stand.busy = null;
   }
   _spawnArrival(rwId, dist) {
+    let n = 0; for (const b of this.agents) if (b.phase === P.FINAL) n++;
+    if (n >= this.maxArrivals) return null;
     const a = this._newAgent(this._pickType()); if (!a) return null;
     const r = this.rw[rwId];
     a.phase = P.FINAL; a.rw = r; a.dist = dist; a.v = dist > 9000 ? 82 : a.type.vApp; a.hdg = r.h;
@@ -230,8 +234,9 @@ export class AirTraffic {
     a.y = r.y + Math.max(0, d + 300) * TAN3 - a.type.lowY;
     a.pitch = 2.5; a.roll = 0; a.hdg = r.h;
   }
-  _freeStand(heavy) {
-    const free = this.stands.filter((s) => !s.busy && (!heavy || s.heavy || this.rand() < 0.3));
+  _freeStand(heavy, allowStatic = true) {
+    let free = this.stands.filter((s) => !s.busy && !s.static && (!heavy || s.heavy || this.rand() < 0.3));
+    if (!free.length && allowStatic) free = this.stands.filter((s) => !s.busy && s.static);
     return free.length ? free[Math.floor(this.rand() * free.length)] : null;
   }
   _standPose(st, type) {
@@ -268,10 +273,10 @@ export class AirTraffic {
     this.arrRw.forEach((id, k) => { for (const d of dists) this._spawnArrival(id, d + k * 1400 + R() * 600); });
     if (!this.net || !this.stands.length) return;
     // parked aircraft with staggered turnarounds (some already pushing/taxiing)
-    const nPark = Math.min(this.stands.length, Math.max(2, this.maxAgents - this.agents.length - 2));
+    const nPark = Math.min(this.stands.filter((s) => !s.static).length, Math.max(2, this.maxAgents - 4));
     for (let i = 0; i < nPark; i++) {
       const a = this._newAgent(this._pickType(false)); if (!a) break;
-      const st = this._freeStand(a.type.heavy); if (!st) { this._remove(a); break; }
+      const st = this._freeStand(a.type.heavy, false); if (!st) { this._remove(a); break; }
       this._park(a, st, i < 2 ? 1 + i * 25 : 60 + R() * 500);
     }
   }
@@ -288,13 +293,25 @@ export class AirTraffic {
     const u = (p.x - r.x) * r.dx + (p.z - r.z) * r.dz, v = (p.x - r.x) * r.dz - (p.z - r.z) * r.dx;
     return u > -600 && u < r.len + 100 && Math.abs(v) < 70;
   }
+  /** Player airborne on the approach path within 1.5 km ahead of an arrival (spacing). */
+  _playerAhead(a) {
+    const pl = this.engine.aircraft?.player; if (!pl?.pose || pl.state?.onGround) return false;
+    const p = pl.pose.position, r = a.rw, dx = p.x - a.x, dz = p.z - a.z, f = dx * r.dx + dz * r.dz;
+    return f > 0 && f < 1500 && Math.abs(dx * r.dz - dz * r.dx) < 200 && Math.abs(p.y - a.y) < 150;
+  }
   _blockedAhead(a, dist) {
     const hx = Math.sin(a.hdg * D2R), hz = -Math.cos(a.hdg * D2R);
-    const test = (x, z) => { const dx = x - a.x, dz = z - a.z, f = dx * hx + dz * hz; if (f < 5 || f > dist) return false; return Math.abs(dx * hz - dz * hx) < 28; };
-    for (const b of this.agents) if (b !== a && b.phase >= P.ROLLOUT && b.phase <= P.LINEUP && b.phase !== P.PARKED && test(b.x, b.z)) return true;
+    for (let i = 0; i < this.agents.length; i++) { const b = this.agents[i]; if (b !== a && b.phase >= P.ROLLOUT && b.phase <= P.LINEUP && b.phase !== P.PARKED && this._inCone(a, hx, hz, b.x, b.z, dist)) return true; }
     const pl = this.engine.aircraft?.player?.pose?.position;
-    return pl ? (this.engine.aircraft.player.state?.altitudeAGL ?? 0) < 20 && test(pl.x, pl.z) : false;
+    return pl ? (this.engine.aircraft.player.state?.altitudeAGL ?? 0) < 20 && this._inCone(a, hx, hz, pl.x, pl.z, dist) : false;
   }
+  _inCone(a, hx, hz, x, z, dist) { const dx = x - a.x, dz = z - a.z, f = dx * hx + dz * hz; if (f < 5 || f > dist) return false; return Math.abs(dx * hz - dz * hx) < 28; }
+  _gy(a, x, z) {   // ground (terrain incl. A1's airport flattening) under the gear, resampled every ~4 m
+    if (!(Math.abs(x - a.gx) + Math.abs(z - a.gz) < 4)) { a.gx = x; a.gz = z; a.gh = this.engine.world.getTerrainHeight(x, z) + 0.05; }
+    return a.gh - a.type.lowY;
+  }
+  _lampW(e, lp, sx, out) { const x = lp[0] * sx, y = lp[1], z = lp[2]; return out.set(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]); }
+  _arrivalShort() { for (let i = 0; i < this.agents.length; i++) { const b = this.agents[i]; if ((b.phase === P.FINAL && b.dist < 2500) || (b.phase === P.ROLLOUT && b.u < 1600)) return true; } return false; }
 
   update(sdt, simTime) {
     const t0 = performance.now();
@@ -313,24 +330,23 @@ export class AirTraffic {
     }
     this._render(simTime);
     this.stats.agents = this.agents.length;
-    this.stats.ms = this.stats.ms * 0.9 + (performance.now() - t0) * 0.1;
+    this.stats.ms = this.stats.ms * 0.9 + (performance.now() - t0) * 0.1; this.timer?.push(performance.now() - t0);
   }
 
   _step(a, dt, simTime) {
     const T = this._tmp, ty = a.type;
-    const groundY = (x, z) => this.engine.world.getTerrainHeight(x, z) + 0.05 - ty.lowY;
     switch (a.phase) {
       case P.FINAL: {
         const r = a.rw;
         a.v += (Math.max(ty.vApp, a.dist > 9000 ? 82 : ty.vApp) - a.v) * Math.min(1, dt * 0.08);
         a.dist -= a.v * dt;
-        if (a.dist < 3500 && a.dist > 0 && this._playerBlocksRunway(r)) { a.phase = P.GOAROUND; a.gamma = 0; this.stats.goArounds++; break; }
+        if (a.dist > 0 && ((a.dist < 3500 && this._playerBlocksRunway(r)) || this._playerAhead(a))) { a.phase = P.GOAROUND; a.gamma = 0; this.stats.goArounds++; break; }
         if (a.dist > 0) { this._finalPose(a); break; }
         // flare over the first 420 m past the threshold, touchdown, roll-out
         const u = -a.dist;
         a.x = r.x + r.dx * u; a.z = r.z + r.dz * u;
         const h = u < 420 ? 15.7 * (1 - u / 420) ** 2 : 0;
-        a.y = groundY(a.x, a.z) + h;
+        a.y = this._gy(a, a.x, a.z) + h;
         a.pitch = u < 420 ? 2.5 + 3 * (u / 420) : Math.max(0, 5.5 - (u - 420) / 80);
         a.hdg = r.h;
         if (u >= 420) { a.phase = P.ROLLOUT; a.u = u; }
@@ -339,7 +355,7 @@ export class AirTraffic {
       case P.ROLLOUT: {
         const r = a.rw;
         a.v = Math.max(13, a.v - 2.1 * dt); a.u += a.v * dt;
-        a.x = r.x + r.dx * a.u; a.z = r.z + r.dz * a.u; a.y = groundY(a.x, a.z);
+        a.x = r.x + r.dx * a.u; a.z = r.z + r.dz * a.u; a.y = this._gy(a, a.x, a.z);
         a.pitch = Math.max(0, a.pitch - 1.2 * dt);
         if (a.v <= 13.5 || a.u > r.len - 300) {
           const st = this.net ? this._freeStand(ty.heavy) : null;
@@ -361,11 +377,11 @@ export class AirTraffic {
         a.v += Math.max(-1.6 * dt, Math.min(0.9 * dt, vt - a.v));
         a.s += a.v * dt;
         path.at(a.s, T);
-        a.x = T.x; a.z = T.z; a.y = groundY(a.x, a.z);
+        a.x = T.x; a.z = T.z; a.y = this._gy(a, a.x, a.z);
         this._turnTo(a, Math.atan2(T.hx, -T.hz) / D2R, dt, 25);
         a.pitch = 0; a.roll = 0;
         if (rem < 1.5 && a.v < 0.6) {
-          if (a.phase === P.TAXI_IN) { this._park(a, a.stand, 240 + this.rand() * 420); }
+          if (a.phase === P.TAXI_IN) { if (a.stand.static) { this._remove(a); return; } this._park(a, a.stand, 240 + this.rand() * 420); }
           else { a.phase = P.LINEUP; a.t = 0; a.v = 0; }
         }
         break;
@@ -373,8 +389,9 @@ export class AirTraffic {
       case P.PARKED: {
         a.t -= dt;
         if (a.t <= 0) {
-          // pick a departure runway; push back 45 m, nose swinging toward the taxilane
-          const rw = this.rw[this.depRw[Math.floor(this.rand() * this.depRw.length)]];
+          // departure runway: random 01L/01R, but never the one the player occupies (e.g. the default 01R spawn)
+          let rw = this.rw[this.depRw[Math.floor(this.rand() * this.depRw.length)]];
+          if (this._playerBlocksRunway(rw)) for (const id of this.depRw) if (!this._playerBlocksRunway(this.rw[id])) { rw = this.rw[id]; break; }
           a.rw = rw; a.pushFrom = { x: a.x, z: a.z, h: a.hdg };
           a.pushSide = this.rand() < 0.5 ? -1 : 1; a.phase = P.PUSH; a.t = 0;
         }
@@ -389,7 +406,7 @@ export class AirTraffic {
         const R = 32, th = sd * turn * Math.PI / 2;
         a.x = bx - sd * R * (Math.cos(h0) - Math.cos(h0 + th));
         a.z = bz + sd * R * (Math.sin(h0 + th) - Math.sin(h0));
-        a.y = groundY(a.x, a.z); a.hdg = f.h + th / D2R; a.v = 0;
+        a.y = this._gy(a, a.x, a.z); a.hdg = f.h + th / D2R; a.v = 0;
         if (k >= 1) {
           if (a.stand) { a.stand.busy = null; a.stand = null; }
           const hh = a.hdg * D2R;
@@ -405,7 +422,7 @@ export class AirTraffic {
         a.t += dt;
         const aligned = Math.abs(((a.hdg - r.h + 540) % 360) - 180) < 2;
         const busy = (this.rwBusy[r.ident] || 0) > simTime;
-        const arrivalShort = this.agents.some((b) => b.phase === P.FINAL && b.dist < 2500) || this.agents.some((b) => b.phase === P.ROLLOUT && b.u < 1600);
+        const arrivalShort = this._arrivalShort();
         if (aligned && a.t > 12 && !busy && !arrivalShort && !this._playerBlocksRunway(r)) {
           a.phase = P.TAKEOFF; a.v = 0; a.gamma = 0; this.rwBusy[r.ident] = simTime + 55; this.stats.departures++;
           a.depHdg = this.rand() < 0.55 ? 95 + this.rand() * 30 : 290 + this.rand() * 25;
@@ -417,7 +434,7 @@ export class AirTraffic {
         if (a.phase === P.TAKEOFF) {
           a.v += ty.accel * dt;
           if (a.v > ty.vRot) a.pitch = Math.min(12, a.pitch + 2.6 * dt);
-          const gy = groundY(a.x, a.z);
+          const gy = this._gy(a, a.x, a.z);
           if (a.pitch > 7) { a.gamma = Math.min(ty.climb, a.gamma + 1.6 * dt); }
           a.x += hx * a.v * dt; a.z += hz * a.v * dt;
           a.y = Math.max(gy, a.y + Math.sin(a.gamma * D2R) * a.v * dt);
@@ -460,26 +477,25 @@ export class AirTraffic {
       const air = a.phase === P.FINAL || a.phase >= P.TAKEOFF, onRw = a.phase === P.ROLLOUT || a.phase === P.LINEUP || a.phase === P.TAKEOFF;
       const moving = a.phase !== P.PARKED;
       const L = ty.lamps, e = _m.elements;
-      const W = (lp, sx, out) => { const x = lp[0] * sx, y = lp[1], z = lp[2]; out.set(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]); return out; };
       const fx = -e[8], fy = -e[9], fz = -e[10];
       // nav: red left, green right, white tail
-      W(L.wing, -1, _v); dyn.add(_v.x, _v.y, _v.z, 40, 1.5, 1.0, 0.35, 1.4, 0, 0, 0, 1, 1, 0);
-      W(L.wing, 1, _v); dyn.add(_v.x, _v.y, _v.z, 1.0, 40, 8, 0.35, 1.4, 0, 0, 0, 1, 1, 0);
-      W(L.tail, 1, _v); dyn.add(_v.x, _v.y, _v.z, 22, 22, 20, 0.3, 1.2, 0, 0, 0, 1, 1, 0);
+      this._lampW(e, L.wing, -1, _v); dyn.add(_v.x, _v.y, _v.z, 40, 1.5, 1.0, 0.35, 1.4, 0, 0, 0, 1, 1, 0);
+      this._lampW(e, L.wing, 1, _v); dyn.add(_v.x, _v.y, _v.z, 1.0, 40, 8, 0.35, 1.4, 0, 0, 0, 1, 1, 0);
+      this._lampW(e, L.tail, 1, _v); dyn.add(_v.x, _v.y, _v.z, 22, 22, 20, 0.3, 1.2, 0, 0, 0, 1, 1, 0);
       if (moving) {
-        W(L.beaconTop, 1, _v); dyn.add(_v.x, _v.y, _v.z, 110, 6, 3, 0.4, 1.6, 0, 0, 0, 1, 1, a.bp);
-        W(L.beaconBot, 1, _v); dyn.add(_v.x, _v.y, _v.z, 110, 6, 3, 0.4, 1.6, 0, 0, 0, 1, 1, a.bp * 1.03);
+        this._lampW(e, L.beaconTop, 1, _v); dyn.add(_v.x, _v.y, _v.z, 110, 6, 3, 0.4, 1.6, 0, 0, 0, 1, 1, a.bp);
+        this._lampW(e, L.beaconBot, 1, _v); dyn.add(_v.x, _v.y, _v.z, 110, 6, 3, 0.4, 1.6, 0, 0, 0, 1, 1, a.bp * 1.03);
       }
       if (air || onRw) {
-        W(L.wing, -1, _v); dyn.add(_v.x, _v.y, _v.z, 320, 320, 340, 0.4, 2.0, 0, 0, 0, 1, 1, -a.sp);
-        W(L.wing, 1, _v); dyn.add(_v.x, _v.y, _v.z, 320, 320, 340, 0.4, 2.0, 0, 0, 0, 1, 1, -a.sp);
+        this._lampW(e, L.wing, -1, _v); dyn.add(_v.x, _v.y, _v.z, 320, 320, 340, 0.4, 2.0, 0, 0, 0, 1, 1, -a.sp);
+        this._lampW(e, L.wing, 1, _v); dyn.add(_v.x, _v.y, _v.z, 320, 320, 340, 0.4, 2.0, 0, 0, 0, 1, 1, -a.sp);
       }
       const landing = (a.phase === P.FINAL && a.dist < 16000) || onRw || (a.phase >= P.TAKEOFF && a.y < 1500);
       if (landing) {
-        W(L.land, -1, _v); dyn.add(_v.x, _v.y, _v.z, 380, 360, 320, 0.9, 2.6, fx, fy, fz, 0.015, 6, 0);
-        W(L.land, 1, _v); dyn.add(_v.x, _v.y, _v.z, 380, 360, 320, 0.9, 2.6, fx, fy, fz, 0.015, 6, 0);
+        this._lampW(e, L.land, -1, _v); dyn.add(_v.x, _v.y, _v.z, 380, 360, 320, 0.9, 2.6, fx, fy, fz, 0.01, 10, 0);
+        this._lampW(e, L.land, 1, _v); dyn.add(_v.x, _v.y, _v.z, 380, 360, 320, 0.9, 2.6, fx, fy, fz, 0.01, 10, 0);
       } else if (a.phase === P.TAXI_IN || a.phase === P.TAXI_OUT) {
-        W(L.taxi, 1, _v); dyn.add(_v.x, _v.y, _v.z, 120, 115, 100, 0.5, 1.8, fx, fy, fz, 0.02, 5, 0);
+        this._lampW(e, L.taxi, 1, _v); dyn.add(_v.x, _v.y, _v.z, 120, 115, 100, 0.5, 1.8, fx, fy, fz, 0.01, 8, 0);
       }
     }
     for (const t of this.types) {
@@ -490,6 +506,10 @@ export class AirTraffic {
         cx /= t.n; cy /= t.n; cz /= t.n; let r = 0;
         for (let i = 0; i < t.n; i++) r = Math.max(r, Math.hypot(e[i * 16 + 12] - cx, e[i * 16 + 13] - cy, e[i * 16 + 14] - cz));
         bs.center.set(cx, cy, cz); bs.radius = r + t.radius;
+        // shadows only near the camera (each caster costs one draw per cascade)
+        const c = this.engine.camera.position; let dmin = Infinity;
+        for (let i = 0; i < t.n; i++) dmin = Math.min(dmin, Math.hypot(e[i * 16 + 12] - c.x, e[i * 16 + 13] - c.y, e[i * 16 + 14] - c.z));
+        t.mesh.castShadow = dmin < 1800;
       }
       if (t.n) { t.mesh.instanceMatrix.clearUpdateRanges(); t.mesh.instanceMatrix.addUpdateRange(0, t.n * 16); t.mesh.instanceMatrix.needsUpdate = true; }
     }

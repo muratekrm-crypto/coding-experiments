@@ -11,6 +11,14 @@ import { BoatTraffic } from './boats.js';
 import { DynamicLights } from './lights.js';
 
 const MAX_CARS = 4000, MAX_HEAVY = 520;
+/** Ring buffer of per-frame costs → robust median (EMA numbers are skewed by JIT / route-planning spikes). */
+class Timer {
+  constructor(n = 64) { this.a = new Float32Array(n); this.i = 0; this.n = 0; }
+  push(ms) { this.a[this.i] = ms; this.i = (this.i + 1) % this.a.length; this.n = Math.min(this.n + 1, this.a.length); }
+  median() { if (!this.n) return 0; const b = Array.from(this.a.subarray(0, this.n)).sort((x, y) => x - y); return +b[b.length >> 1].toFixed(3); }
+  max() { let m = 0; for (let k = 0; k < this.n; k++) m = Math.max(m, this.a[k]); return +m.toFixed(3); }
+}
+const withTimeout = (p, ms, label) => Promise.race([p, new Promise((r) => setTimeout(() => { console.warn(`[traffic] ${label}: still loading after ${ms / 1000} s, continuing`); r(null); }, ms))]);
 
 export async function create(engine, { onProgress } = {}) {
   const level = () => { const v = engine.settings.get('traffic'); return typeof v === 'number' ? Math.max(0, Math.min(1, v)) : 0.85; };
@@ -24,7 +32,7 @@ export async function create(engine, { onProgress } = {}) {
   // ---------------------------------------------------------------- roads
   try {
     const city = engine.data?.city;
-    const graph = city?.loadRoadGraph ? await city.loadRoadGraph().catch((e) => { console.warn('[traffic] road graph failed', e); return null; }) : null;
+    const graph = city?.loadRoadGraph ? await withTimeout(Promise.resolve(city.loadRoadGraph()).catch((e) => { console.warn('[traffic] road graph failed', e); return null; }), 30000, 'road graph') : null;
     let lanes = [];
     try { lanes = engine.landmarks?.getLanePaths?.() || []; } catch (e) { console.warn('[traffic] lane paths failed', e); }
     if (graph || lanes.length) {
@@ -37,8 +45,10 @@ export async function create(engine, { onProgress } = {}) {
 
   // ---------------------------------------------------------------- air
   try {
-    air = new AirTraffic(engine, dyn, { maxAgents: Math.round(6 + 12 * lv0) });
-    if (await air.init()) group.add(air.group); else air = null;
+    air = new AirTraffic(engine, dyn, { maxAgents: Math.round(4 + 8 * lv0), maxArrivals: Math.round(4 + 4 * lv0) });
+    // models load in parallel; never block the boot for long (the airliners appear when ready)
+    const ready = air.init().then((ok) => { if (ok) group.add(air.group); return ok; }).catch((err) => { console.warn('[traffic] air traffic disabled', err); return false; });
+    await withTimeout(ready, 30000, 'airliners');
   } catch (err) { console.warn('[traffic] air traffic disabled', err); air = null; }
   onProgress?.(0.8);
 
@@ -53,6 +63,8 @@ export async function create(engine, { onProgress } = {}) {
   engine.scene.add(group);
   const buildMs = Math.round(performance.now() - t0);
   let enabled = true, lastSim = engine.time.simTime, cpuMs = 0;
+  const timer = new Timer();
+  if (roads) roads.timer = new Timer(); if (air) air.timer = new Timer(); if (boats) boats.timer = new Timer();
   const apply = () => {
     const lv = level();
     enabled = lv > 0.01; group.visible = enabled;
@@ -76,12 +88,13 @@ export async function create(engine, { onProgress } = {}) {
       air?.update(sdt, simT);
       boats?.update(simT, cam.position, night, 16000);
       dyn.end();
-      cpuMs = cpuMs * 0.9 + (performance.now() - t1) * 0.1;
+      const ms = performance.now() - t1; cpuMs = cpuMs * 0.9 + ms * 0.1; timer.push(ms);
     },
     setEnabled(v) { enabled = !!v; group.visible = enabled; },
     getStats() {
-      return { cpuMs: +cpuMs.toFixed(3), buildMs, lights: dyn.n, roads: roads ? { ...roads.stats, ms: +roads.stats.ms.toFixed(3) } : null,
-        air: air ? { ...air.stats, ms: +air.stats.ms.toFixed(3) } : null, boats: boats ? { ...boats.stats, ms: +boats.stats.ms.toFixed(3) } : null };
+      // ms = median of the last 64 frames; msMax = worst of them (route planning / time jumps)
+      const sub = (x) => (x ? { ...x.stats, ms: x.timer.median(), msMax: x.timer.max() } : null);
+      return { cpuMs: timer.median(), cpuMsMax: timer.max(), buildMs, lights: dyn.n, roads: sub(roads), air: sub(air), boats: sub(boats) };
     },
     dispose() {
       engine.events.off?.('settings', onSettings);
@@ -89,6 +102,6 @@ export async function create(engine, { onProgress } = {}) {
       roads?.dispose(); air?.dispose(); boats?.dispose(); dyn.geometry.dispose(); dyn.material.dispose();
     },
   };
-  console.log(`[traffic] ready in ${buildMs} ms: ${roads ? `${roads.stats.routes} routes / ${roads.stats.km} km / ${roads.stats.cars} car slots` : 'no roads'}, ${air ? `${air.types.length} liveries / ${air.agents.length} airliners / ${air.stands.length} free stands` : 'no air'}, ${boats ? `${boats.stats.boats} boats` : 'no boats'}`);
+  console.log(`[traffic] ready in ${buildMs} ms: ${roads ? `${roads.stats.routes} routes / ${roads.stats.km} km / ${roads.stats.cars} car slots` : 'no roads'}, ${air ? `${air.types.length} liveries / ${air.agents.length} airliners / ${air.stands.length} stands` : 'no air'}, ${boats ? `${boats.stats.boats} boats` : 'no boats'}`);
   return sys;
 }

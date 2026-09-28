@@ -281,7 +281,7 @@ export class RoadTraffic {
       const cell = gj * this.gw + gi;
       for (let q = gs[cell]; q < gs[cell + 1]; q++) {
         const c = gl[q], x = C[4 * c], y = C[4 * c + 1], z = C[4 * c + 2], r = C[4 * c + 3];
-        const dh = Math.hypot(x - cx, z - cz) - r;
+        const ddx = x - cx, ddz = z - cz, dh = Math.sqrt(ddx * ddx + ddz * ddz) - r;
         if (dh > rad[rRc[cR[c]]]) continue;
         let inside = true;
         for (let p = 0; p < 6; p++) { const P = pl[p]; if (P.normal.x * x + P.normal.y * y + P.normal.z * z + P.constant < -r) { inside = false; break; } }
@@ -297,15 +297,19 @@ export class RoadTraffic {
       const L = this._bands[b];
       for (let q = 0; q < bn[b]; q++) { this._placeChunk(L[q], cx, cz); if (this.nCar >= this.maxCars && this.nHeavy >= this.maxHeavy) break; }
     }
-    const fin = (m, n, lamps) => {
-      m.count = n; m.visible = n > 0;
-      m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, Math.max(1, n) * 16); m.instanceMatrix.needsUpdate = true;
-      m.instanceColor.clearUpdateRanges(); m.instanceColor.addUpdateRange(0, Math.max(1, n) * 3); m.instanceColor.needsUpdate = true;
-      lamps.sync();
-    };
-    fin(this.cars, this.nCar, this.carLamps); fin(this.heavy, this.nHeavy, this.heavyLamps);
+    this._fin(this.cars, this.nCar, this.carLamps); this._fin(this.heavy, this.nHeavy, this.heavyLamps);
+    // car shadows only from low altitude (from > 350 m AGL they are 1–2 px but cost a full pass per cascade)
+    const low = cy - this.engine.world.getTerrainHeight(cx, cz) < 350;
+    this.cars.castShadow = low; this.heavy.castShadow = low;
     this.stats.visible = this.nCar; this.stats.heavy = this.nHeavy;
-    this.stats.ms = this.stats.ms * 0.9 + (performance.now() - t0) * 0.1;
+    this.stats.ms = this.stats.ms * 0.9 + (performance.now() - t0) * 0.1; this.timer?.push(performance.now() - t0);
+  }
+
+  _fin(m, n, lamps) {
+    m.count = n; m.visible = n > 0;
+    m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, Math.max(1, n) * 16); m.instanceMatrix.needsUpdate = true;
+    m.instanceColor.clearUpdateRanges(); m.instanceColor.addUpdateRange(0, Math.max(1, n) * 3); m.instanceColor.needsUpdate = true;
+    lamps.sync();
   }
 
   _placeChunk(c, cx, cz) {
@@ -339,7 +343,7 @@ export class RoadTraffic {
       const i = seg, j = i + 1;
       const ds = S[j] - S[i] || 1, f = Math.min(1, Math.max(0, (s - S[i]) / ds));
       let rx = RX[i] + (RX[j] - RX[i]) * f, rz = RZ[i] + (RZ[j] - RZ[i]) * f;
-      const rl = Math.hypot(rx, rz) || 1; rx /= rl; rz /= rl;
+      const rl = 1 / (Math.sqrt(rx * rx + rz * rz) || 1); rx *= rl; rz *= rl;
       const x = X[i] + (X[j] - X[i]) * f + rx * lat, y = Y[i] + (Y[j] - Y[i]) * f, z = Z[i] + (Z[j] - Z[i]) * f + rz * lat;
       const g = (Y[j] - Y[i]) / ds;
       const hx = rz, hz = -rx;                      // forward (horizontal)

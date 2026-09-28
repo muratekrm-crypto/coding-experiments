@@ -17,7 +17,7 @@ const lanes = [{ name: 'test', dir: 'E', speed: 22, lanes: [[[0, 60, 0], [20, 60
 let t0 = performance.now();
 const routes = buildRoutes(g, lanes, () => 5, (m) => console.log(m));
 console.log('buildRoutes ms', Math.round(performance.now() - t0), 'routes', routes.length);
-const engine = { sharedUniforms: { uNight: { value: 0 }, uTime: { value: 0 }, uResolution: { value: new THREE.Vector2(960, 540) } } };
+const engine = { world: { getTerrainHeight: () => 5 }, sharedUniforms: { uNight: { value: 0 }, uTime: { value: 0 }, uResolution: { value: new THREE.Vector2(960, 540) } } };
 t0 = performance.now();
 const rt = new RoadTraffic(engine, routes, { maxCars: 3400, maxHeavy: 440 });
 console.log('pack ms', Math.round(performance.now() - t0), JSON.stringify(rt.stats));
