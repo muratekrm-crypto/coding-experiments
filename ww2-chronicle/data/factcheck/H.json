@@ -1,5 +1,15 @@
 {
-  "checked": [],
+  "checked": [
+    "1944-09",
+    "1944-10",
+    "1944-11",
+    "1944-12",
+    "1945-01",
+    "1945-02",
+    "1945-03",
+    "1945-04",
+    "1945-05"
+  ],
   "corrections": [
     {
       "chapter": "1944-09",
@@ -368,7 +378,263 @@
       "before": "bound their eyes to the funeral scene.",
       "after": "bound their eyes to the funereal scene.",
       "reason": "Stuart Woolf's translation of The Truce reads 'the funereal scene' (Italian 'scenario funereo'); quotation corrected to the published wording."
+    },
+    {
+      "chapter": "1945-03",
+      "file": "data/months/1945-03.json",
+      "field": "en.keyDates[0].text",
+      "before": "speaking seated for the first time in public.",
+      "after": "for the first time addressing Congress seated.",
+      "reason": "The 1 March 1945 speech is documented as the first time Roosevelt addressed Congress sitting down (and his first public reference to his leg braces); 'for the first time in public' overstated it."
+    },
+    {
+      "chapter": "1945-03",
+      "file": "data/months/1945-03.json",
+      "field": "tr.keyDates[0].text",
+      "before": "ilk kez kamuoyu önünde oturarak konuşur.",
+      "after": "Kongre'ye ilk kez oturarak hitap eder.",
+      "reason": "The 1 March 1945 speech is documented as the first time Roosevelt addressed Congress sitting down (and his first public reference to his leg braces); 'for the first time in public' overstated it."
+    },
+    {
+      "chapter": "1945-03",
+      "file": "data/months/1945-03.json",
+      "field": "en.sections[5].paragraphs[0]",
+      "before": "For the first time he spoke sitting down,",
+      "after": "For the first time he addressed Congress sitting down,",
+      "reason": "The 1 March 1945 speech is documented as the first time Roosevelt addressed Congress sitting down; the unqualified 'for the first time he spoke sitting down' overstated it."
+    },
+    {
+      "chapter": "1945-03",
+      "file": "data/months/1945-03.json",
+      "field": "tr.sections[5].paragraphs[0]",
+      "before": "İlk kez oturarak konuştu",
+      "after": "Kongre'ye ilk kez oturarak hitap etti",
+      "reason": "The 1 March 1945 speech is documented as the first time Roosevelt addressed Congress sitting down; the unqualified 'for the first time he spoke sitting down' overstated it."
+    },
+    {
+      "chapter": "1945-04",
+      "file": "data/months/1945-04.json",
+      "field": "en.summary[0]",
+      "before": "and Mussolini was captured and executed on 28 April.",
+      "after": "and Mussolini, captured by partisans on 27 April, was executed the next day.",
+      "reason": "Mussolini was captured at Dongo on 27 April and executed on 28 April (as keyDates and the section say); the summary placed both events on 28 April."
+    },
+    {
+      "chapter": "1945-04",
+      "file": "data/months/1945-04.json",
+      "field": "tr.summary[0]",
+      "before": "Mussolini yakalandı ve 28 Nisan'da idam edildi.",
+      "after": "27 Nisan'da partizanlarca yakalanan Mussolini ertesi gün idam edildi.",
+      "reason": "Mussolini was captured at Dongo on 27 April and executed on 28 April (as keyDates and the section say); the summary placed both events on 28 April."
+    },
+    {
+      "chapter": "1945-04",
+      "file": "data/months/1945-04.json",
+      "field": "en.sections[1].paragraphs[0]",
+      "before": "with a light cruiser and eight destroyers and only enough fuel for the voyage out, according to most accounts.",
+      "after": "with a light cruiser and eight destroyers.",
+      "reason": "The often-repeated story that Yamato was given fuel only for a one-way voyage is contested (there is evidence that officers at the fuel depot loaded considerably more than ordered); the contested detail was removed. The suicidal nature of the mission is still stated."
+    },
+    {
+      "chapter": "1945-04",
+      "file": "data/months/1945-04.json",
+      "field": "tr.sections[1].paragraphs[0]",
+      "before": "bir hafif kruvazör ve sekiz muhriple birlikte İç Deniz'den denize açıldı; anlatımların çoğuna göre yalnızca gidişe yetecek kadar yakıtı vardı.",
+      "after": "bir hafif kruvazör ve sekiz muhriple birlikte İç Deniz'den denize açıldı.",
+      "reason": "The often-repeated story that Yamato was given fuel only for a one-way voyage is contested (there is evidence that officers at the fuel depot loaded considerably more than ordered); the contested detail was removed. The suicidal nature of the mission is still stated."
+    },
+    {
+      "chapter": "1945-04",
+      "file": "data/months/1945-04.json",
+      "field": "en.sections[2].paragraphs[2]",
+      "before": "Allied bombers began on 29 April to drop food over the region in Operations Manna and Chowhound, while the Germans held their fire.",
+      "after": "Allied bombers began on 29 April to drop food over the region — the RAF's Operation Manna, joined from 1 May by the American Operation Chowhound — while the Germans held their fire.",
+      "reason": "Only the RAF's Operation Manna began on 29 April; the USAAF's Operation Chowhound started on 1 May 1945."
+    },
+    {
+      "chapter": "1945-04",
+      "file": "data/months/1945-04.json",
+      "field": "tr.sections[2].paragraphs[2]",
+      "before": "Müttefik bombardıman uçakları 29 Nisan'da Manna ve Chowhound harekâtlarıyla bölgeye yiyecek atmaya başladı;",
+      "after": "Müttefik bombardıman uçakları 29 Nisan'da bölgeye yiyecek atmaya başladı (RAF'ın Manna Harekâtı'na 1 Mayıs'tan itibaren Amerikalıların Chowhound Harekâtı da katıldı);",
+      "reason": "Only the RAF's Operation Manna began on 29 April; the USAAF's Operation Chowhound started on 1 May 1945."
+    },
+    {
+      "chapter": "1945-04",
+      "file": "data/months/1945-04.json",
+      "field": "en.sections[5].paragraphs[2]",
+      "before": "He then dictated his political testament to his secretary, Traudl Junge.",
+      "after": "In the same hours he dictated his political testament to his secretary, Traudl Junge.",
+      "reason": "Accounts differ on whether Hitler dictated his testaments to Traudl Junge before or after the wedding in the night of 28–29 April (they were signed at about 4 a.m.); the sequence was made neutral."
+    },
+    {
+      "chapter": "1945-04",
+      "file": "data/months/1945-04.json",
+      "field": "tr.sections[5].paragraphs[2]",
+      "before": "Ardından siyasi vasiyetini sekreteri Traudl Junge'ye yazdırdı.",
+      "after": "Aynı saatlerde siyasi vasiyetini sekreteri Traudl Junge'ye yazdırdı.",
+      "reason": "Accounts differ on whether Hitler dictated his testaments to Traudl Junge before or after the wedding in the night of 28–29 April (they were signed at about 4 a.m.); the sequence was made neutral."
+    },
+    {
+      "chapter": "1945-04",
+      "file": "data/months/1945-04.json",
+      "field": "en.sections[6].paragraphs[3]",
+      "before": "It was the first great German surrender of the war, and it came a few days before the final collapse of the Reich.",
+      "after": "It came only a few days before the final collapse of the Reich.",
+      "reason": "Caserta was not the first great German surrender of the war: Stalingrad (1943), Tunisia (about 250,000 Axis troops, May 1943) and the Ruhr pocket (over 300,000, 18 April 1945, described in this same chapter) came earlier. The claim was removed."
+    },
+    {
+      "chapter": "1945-04",
+      "file": "data/months/1945-04.json",
+      "field": "tr.sections[6].paragraphs[3]",
+      "before": "Bu, savaşın ilk büyük Alman teslimiyetiydi ve Reich'ın son çöküşünden birkaç gün önce geldi.",
+      "after": "Teslimiyet, Reich'ın son çöküşünden yalnızca birkaç gün önce geldi.",
+      "reason": "Caserta was not the first great German surrender of the war: Stalingrad (1943), Tunisia (about 250,000 Axis troops, May 1943) and the Ruhr pocket (over 300,000, 18 April 1945, described in this same chapter) came earlier. The claim was removed."
+    },
+    {
+      "chapter": "1945-04",
+      "file": "data/films/1945-04.json",
+      "field": "scenes[6].lines[0].en",
+      "before": "28 April. In Italy, Mussolini is captured and executed by partisans.",
+      "after": "28 April. In Italy, partisans execute Mussolini, captured the day before.",
+      "reason": "Mussolini was captured on 27 April and executed on 28 April; the line placed both events on 28 April."
+    },
+    {
+      "chapter": "1945-04",
+      "file": "data/films/1945-04.json",
+      "field": "scenes[6].lines[0].tr",
+      "before": "28 Nisan. İtalya'da Mussolini partizanlarca yakalanır ve idam edilir.",
+      "after": "28 Nisan. İtalya'da partizanlar, bir gün önce yakaladıkları Mussolini'yi idam eder.",
+      "reason": "Mussolini was captured on 27 April and executed on 28 April; the line placed both events on 28 April."
+    },
+    {
+      "chapter": "1945-05",
+      "file": "data/months/1945-05.json",
+      "field": "en.sections[1].paragraphs[0]",
+      "before": "Dönitz appointed the former finance minister Lutz Graf Schwerin von Krosigk",
+      "after": "Dönitz appointed the long-serving finance minister Lutz Graf Schwerin von Krosigk",
+      "reason": "Schwerin von Krosigk had been Reich finance minister without a break since 1932 and kept the post in the Dönitz government; he was not a 'former' finance minister."
+    },
+    {
+      "chapter": "1945-05",
+      "file": "data/months/1945-05.json",
+      "field": "tr.sections[1].paragraphs[0]",
+      "before": "Dönitz, eski maliye bakanı Lutz Graf Schwerin von Krosigk'i",
+      "after": "Dönitz, uzun süredir maliye bakanı olan Lutz Graf Schwerin von Krosigk'i",
+      "reason": "Schwerin von Krosigk had been Reich finance minister without a break since 1932 and kept the post in the Dönitz government; he was not a 'former' finance minister."
+    },
+    {
+      "chapter": "1945-05",
+      "file": "data/months/1945-05.json",
+      "field": "en.keyDates[24].text",
+      "before": "Churchill orders British troops in the Levant to restore order; the French are forced to cease fire in Syria.",
+      "after": "Churchill orders British troops in the Levant to restore order and demands that the French cease fire in Syria.",
+      "reason": "On 31 May Churchill ordered British intervention and demanded a French ceasefire; the French ceasefire itself came at the turn of May–June (the section says 'at the beginning of June'). Wording aligned with what happened on 31 May."
+    },
+    {
+      "chapter": "1945-05",
+      "file": "data/months/1945-05.json",
+      "field": "tr.keyDates[24].text",
+      "before": "Churchill, Levant'taki İngiliz birliklerine düzeni sağlama emri verir; Fransızlar Suriye'de ateşkese zorlanır.",
+      "after": "Churchill, Levant'taki İngiliz birliklerine düzeni sağlama emri verir ve Fransızlardan Suriye'de ateşi kesmelerini ister.",
+      "reason": "On 31 May Churchill ordered British intervention and demanded a French ceasefire; the French ceasefire itself came at the turn of May–June (the section says 'at the beginning of June'). Wording aligned with what happened on 31 May."
+    },
+    {
+      "chapter": "1945-05",
+      "file": "data/months/1945-05.json",
+      "field": "en.sections[4].paragraphs[1]",
+      "before": "among them many who reached the shore only to be killed",
+      "after": "among them some who reached the shore only to be killed",
+      "reason": "Survivors who reached the shore were in some cases killed there, but most of the roughly 7,000 dead drowned or died on board; 'many' overstated this. Minimal correction; the Turkish text ('aralarında ... öldürülenler de vardı') already matched."
+    },
+    {
+      "chapter": "1944-09",
+      "file": "data/films/1944-09.json",
+      "field": "scenes[4].lines[0].tr",
+      "before": "35.000 kadar hava indirme askeri, Ren'e uzanan tek bir yol boyunca inecektir.",
+      "after": "35.000 kadar hava indirme askeri Ren'e uzanan tek bir yol boyunca inecek.",
+      "reason": "Subtitle was 111 characters, over the 110-character limit; shortened without changing the meaning."
+    },
+    {
+      "chapter": "1944-12",
+      "file": "data/films/1944-12.json",
+      "field": "scenes[0].lines[0].en",
+      "before": "December 1944: in Athens, British troops fight Greek communists; in the Ardennes, Hitler strikes one last time.",
+      "after": "December 1944: in Athens British troops fight Greek communists; in the Ardennes Hitler strikes one last time.",
+      "reason": "Subtitle was 111 characters, over the 110-character limit; two commas removed, meaning unchanged."
+    },
+    {
+      "chapter": "1945-02",
+      "file": "data/films/1945-02.json",
+      "field": "scenes[5].lines[1].tr",
+      "before": "Hiçbir Türk askeri çarpışmayacaktır. Ama Türkiye, Birleşmiş Milletler'in kurucuları arasındaki yerini kazanmıştır.",
+      "after": "Hiçbir Türk askeri çarpışmayacak. Ama Türkiye, Birleşmiş Milletler'in kurucuları arasında yerini kazanmıştır.",
+      "reason": "Subtitle was 114 characters, over the 110-character limit; shortened without changing the meaning."
+    },
+    {
+      "chapter": "1945-04",
+      "file": "data/films/1945-04.json",
+      "field": "scenes[6].lines[2].en",
+      "before": "30 April. As Soviet troops close in, Hitler takes his own life. That night a red banner flies over the Reichstag.",
+      "after": "30 April: Soviet troops close in; Hitler takes his own life. That night a red banner flies over the Reichstag.",
+      "reason": "Subtitle was 113 characters, over the 110-character limit; shortened without changing the meaning."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "en.keyDates[0].text",
+      "before": "about 850 Luftwaffe fighters attack 17 Allied airfields in Belgium,",
+      "after": "about 850 Luftwaffe fighters attack some 16–17 Allied airfields in Belgium,",
+      "reason": "Accounts of Operation Bodenplatte differ on the number of airfields targeted/attacked (16 or 17); the figure was marked as approximate."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "tr.keyDates[0].text",
+      "before": "Fransa'daki 17 Müttefik hava üssüne saldırır.",
+      "after": "Fransa'daki 16-17 kadar Müttefik hava üssüne saldırır.",
+      "reason": "Accounts of Operation Bodenplatte differ on the number of airfields targeted/attacked (16 or 17); the figure was marked as approximate."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "en.sections[3].paragraphs[0]",
+      "before": "swept in at low level over 17 Allied airfields",
+      "after": "swept in at low level over some 16–17 Allied airfields",
+      "reason": "Accounts of Operation Bodenplatte differ on the number of airfields targeted/attacked (16 or 17); the figure was marked as approximate."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "tr.sections[3].paragraphs[0]",
+      "before": "Fransa'daki 17 Müttefik hava üssünün üzerine",
+      "after": "Fransa'daki 16-17 kadar Müttefik hava üssünün üzerine",
+      "reason": "Accounts of Operation Bodenplatte differ on the number of airfields targeted/attacked (16 or 17); the figure was marked as approximate."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "en.sections[2].paragraphs[3]",
+      "before": "She sank in just over an hour in the freezing Baltic.",
+      "after": "She sank within about an hour in the freezing Baltic.",
+      "reason": "Accounts of how long the Wilhelm Gustloff took to sink range from about 40 minutes to about an hour; 'just over an hour' was softened (the film already says 'in about an hour')."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "tr.sections[2].paragraphs[3]",
+      "before": "Gustloff buz gibi Baltık'ta bir saatten biraz uzun bir sürede battı.",
+      "after": "Gustloff buz gibi Baltık'ta yaklaşık bir saat içinde battı.",
+      "reason": "Accounts of how long the Wilhelm Gustloff took to sink range from about 40 minutes to about an hour; 'just over an hour' was softened (the film already says 'in about an hour')."
     }
   ],
-  "notes": []
+  "notes": [
+    "Scope: data/months/1944-09 … 1945-05 and the matching data/films files. Method: no web access was available; every factual claim in the English text (summary, keyDates, sections, turkey, voices, historians, numbers, whyItMatters) was checked against established historiography, and every quote/reported/document line in the nine films was checked for wording, attribution and date. The Turkish texts were read in full as well; every correction was applied to both languages, item counts and JSON structure were left unchanged, keyDates stay in chronological order (no dates were changed), and each file was re-read from disk immediately before every edit. All edited files validate with python3 -m json.tool.",
+    "Films: all quote/reported/document lines (Sandys, Morgenthau memorandum, Montgomery's Memoirs; Churchill/Stalin percentages exchange, Rommel via Manfred Rommel, MacArthur, the Nimitz signal; Leclerc's Kufra oath, 'Tissu est dans iode', Szenes; Churchill to Scobie, Rundstedt's order of the day, the Bastogne ultimatum and reply, O'Neill's prayer; Churchill 18 Jan 1945, Primo Levi, Hitler 30 Jan 1945; Yalta communiqué and protocol, Forrestal via Holland Smith, Churchill 27 Feb 1945; the Nero Decree, Churchill's minute of 28 March; Truman 13 April, Murrow; the Reims act, Jodl, Churchill's VE broadcast, Stalin 9 May, the 'iron curtain' telegram) are genuine and correctly attributed and dated, so no line type was changed. Corrections to film narration: 1944-09 (armistice, not peace), 1944-11 (Truman elected, not yet vice-president), 1945-04 (Mussolini captured 27 April). Four pre-existing subtitles over 110 characters were shortened (1944-09, 1944-12, 1945-02, 1945-04).",
+    "The 1944-10 film shows the Nimitz signal as a 'document' including the padding 'The world wonders'; this is the text as Halsey received it, so it was left. The month's voices context explains that the padding was added by a communications officer.",
+    "Doubtful but left unchanged (plausible, could not be verified precisely): 1944-09 turkey[1] dates the scuttling of the last Black Sea U-boats to 'early September' (the last three were scuttled on about 10–11 September). 1944-09 sections[0] gives 8 September for Liège (some accounts 7–8 September). 1944-11 'the first free Armistice Day parade in Paris since 1939'. 1944-12 keyDates[12]/sections[2] date the encirclement of Bastogne to 20 December (some accounts give 21 December). 1944-12 sections[0] ELAS hostages 'many of whom died' (numbers uncertain). 1945-01 sections[3]/numbers[4] 'official count of 19,246' US dead in the Bulge (figure widely cited from US Defense Department data; other official tallies differ). 1945-01 sections[5] 129,000 tons carried over the Stilwell Road in six months. 1945-04 sections[0] Okinawa civilian population 'about 450,000' (estimates for the main island range from roughly 300,000 to 450,000). 1945-04 sections[2] Ninth Army 'more than 300 kilometres in two weeks' (approximate). 1945-05 keyDates[4] Red Cross takes charge of Theresienstadt on 3 May (some accounts 2 May).",
+    "Minor internal inconsistency left: 1944-11 turkey[0] says Turkey kept about a million men under arms 'since 1941', while 1945-01 turkey[2] says the army had been mobilised 'since 1939'. Both are broadly defensible (large-scale mobilisation began in 1939–40; peak strength is estimated at about 1–1.5 million).",
+    "Turkish-only sentences with no English counterpart were found and left, since they are accurate: 1944-09 tr.sections[5].paragraphs[1] (the Klooga massacre was one of many similar crimes by retreating German forces) and 1944-11 tr.sections[1].paragraphs[0] (nothing remained of Patton's rapid summer advance). No Turkish-only factual errors were found; numbers in every EN/TR field pair were compared automatically, and the only differences were ordinal unit numbers such as '30. Kolordu' for XXX Corps and 24-hour times.",
+    "Most significant fixes: the Franco-Soviet treaty (10 Dec 1944) was signed by Bidault and Molotov, not by de Gaulle and Stalin; Bór-Komorowski's envoys, not the general, signed the Warsaw capitulation; the last Theresienstadt transport left on 28 Oct 1944 (it did not arrive that day); Churchill's Christmas visit did not end the Athens fighting; Damaskinos, not Churchill, chaired the Athens conference; Caserta was not 'the first great German surrender'; V-2 attacks on Antwerp began in October 1944, before the port opened; the number of ships sunk by kamikazes off Luzon on 4–12 January 1945 was overstated ('about two dozen'); the Primo Levi quotation ('funereal scene') was restored to the published wording; an unverified claim that the Japanese diplomats in Ankara were confined (January 1945) was removed."
+  ]
 }

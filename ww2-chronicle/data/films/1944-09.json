@@ -39,8 +39,8 @@
           "en": "September 1944: Brussels and Antwerp are free. Many Allied soldiers think the war will be over by Christmas.",
           "tr": "Eylül 1944: Brüksel ve Anvers özgürdür. Pek çok Müttefik askeri savaşın Noel'e kadar biteceğine inanır." },
         { "speaker": "narrator", "type": "narration",
-          "en": "In the east the Red Army enters Bulgaria, Turkey’s neighbour, and Finland makes peace.",
-          "tr": "Doğuda Kızıl Ordu, Türkiye'nin komşusu Bulgaristan'a girer; Finlandiya barış yapar." }
+          "en": "In the east the Red Army enters Bulgaria, Turkey’s neighbour, and Finland signs an armistice.",
+          "tr": "Doğuda Kızıl Ordu, Türkiye'nin komşusu Bulgaristan'a girer; Finlandiya ateşkes imzalar." }
       ]
     },
     {
@@ -103,7 +103,7 @@
       "lines": [
         { "speaker": "narrator", "type": "narration",
           "en": "17 September: Operation Market Garden. Some 35,000 airborne troops will land along a single road to the Rhine.",
-          "tr": "17 Eylül: Market Garden Harekâtı. 35.000 kadar hava indirme askeri, Ren'e uzanan tek bir yol boyunca inecektir." },
+          "tr": "17 Eylül: Market Garden Harekâtı. 35.000 kadar hava indirme askeri Ren'e uzanan tek bir yol boyunca inecek." },
         { "speaker": "narrator", "type": "narration",
           "en": "The target at the end of the road: the bridge at Arnhem.",
           "tr": "Yolun sonundaki hedef: Arnhem köprüsü." }

@@ -30,7 +30,7 @@
       "action": "A German arrow bulges westward through the Ardennes towards the Meuse and is blunted; Athens flickers with street fighting; two Soviet arrows meet on the Danube bend above Budapest.",
       "lines": [
         { "speaker": "narrator", "type": "narration",
-          "en": "December 1944: in Athens, British troops fight Greek communists; in the Ardennes, Hitler strikes one last time.",
+          "en": "December 1944: in Athens British troops fight Greek communists; in the Ardennes Hitler strikes one last time.",
           "tr": "Aralık 1944: Atina'da İngilizler Yunan komünistleriyle çarpışır; Ardenler'de Hitler son kez saldırır." },
         { "speaker": "narrator", "type": "narration",
           "en": "In the east, the Red Army closes its ring around Budapest.",
@@ -39,7 +39,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "telegraph",
+      "params": { "medium": "telegraph", "setting": "office", "haze": true,
         "text": { "en": "Do not hesitate to act as if you were in a conquered city where a local rebellion is in progress.",
                   "tr": "Bir yerel isyanın sürdüğü, fethedilmiş bir şehirdeymişsiniz gibi davranmaktan çekinmeyin." } },
       "caption": { "en": "LONDON TO ATHENS · 5 DECEMBER 1944", "tr": "LONDRA'DAN ATİNA'YA · 5 ARALIK 1944" },
@@ -89,9 +89,9 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "typewriter",
-        "text": { "en": "To the German Commander. N U T S ! The American Commander",
-                  "tr": "Alman Komutana. N U T S ! (Hadi oradan!) Amerikan Komutan" } },
+      "params": { "medium": "typewriter", "setting": "bulb",
+        "text": { "en": "To the German Commander. N\u00a0U\u00a0T\u00a0S\u00a0! The American Commander",
+                  "tr": "Alman Komutana. N\u00a0U\u00a0T\u00a0S\u00a0! (Hadi oradan!) Amerikan Komutan" } },
       "caption": { "en": "BASTOGNE · 22 DECEMBER 1944", "tr": "BASTOGNE · 22 ARALIK 1944" },
       "characters": ["mcauliffe"],
       "action": "In a cold cellar command post lit by a single bulb, McAuliffe reads the German ultimatum, shrugs, and a clerk types a four-letter reply.",
@@ -103,8 +103,8 @@
           "en": "The fortune of war is changing. This time the U.S.A. forces in and near Bastogne have been encircled…",
           "tr": "Savaşın talihi dönüyor. Bu kez Bastogne'daki ve çevresindeki ABD kuvvetleri kuşatıldı…" },
         { "speaker": "mcauliffe", "type": "document", "sourceIds": ["g11-168", "g11-145"],
-          "en": "To the German Commander. N U T S ! The American Commander",
-          "tr": "Alman Komutana. N U T S ! (Hadi oradan!) Amerikan Komutan" }
+          "en": "To the German Commander. N\u00a0U\u00a0T\u00a0S\u00a0! The American Commander",
+          "tr": "Alman Komutana. N\u00a0U\u00a0T\u00a0S\u00a0! (Hadi oradan!) Amerikan Komutan" }
       ]
     },
     {

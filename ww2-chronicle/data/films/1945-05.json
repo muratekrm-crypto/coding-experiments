@@ -104,7 +104,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "telegraph",
+      "params": { "medium": "telegraph", "setting": "green",
         "text": { "en": "An iron curtain is drawn down upon their front. We do not know what is going on behind.",
                   "tr": "Onların cephesinin üzerine bir demir perde indirilmiş. Arkasında neler olup bittiğini bilmiyoruz." } },
       "caption": { "en": "LONDON TO WASHINGTON · 12 MAY 1945", "tr": "LONDRA'DAN WASHINGTON'A · 12 MAYIS 1945" },

@@ -38,7 +38,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "typewriter",
+      "params": { "medium": "typewriter", "setting": "bunker",
         "text": { "en": "…all resources within the Reich which could in any way be used… by the enemy… are to be destroyed.",
                   "tr": "…Reich içinde düşmanın herhangi bir biçimde kullanabileceği tüm kaynaklar… yok edilecektir." } },
       "caption": { "en": "BERLIN · 19 MARCH 1945", "tr": "BERLİN · 19 MART 1945" },

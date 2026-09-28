@@ -29,7 +29,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "teletype",
+      "params": { "medium": "teletype", "setting": "office",
         "text": { "en": "…such of the Associated Nations as have declared war on the common enemy by the 1st March, 1945.",
                   "tr": "…Ortak Uluslardan 1 Mart 1945'e kadar ortak düşmana savaş ilan etmiş olanlar." } },
       "caption": { "en": "YALTA PROTOCOL · 11 FEBRUARY 1945", "tr": "YALTA PROTOKOLÜ · 11 ŞUBAT 1945" },
@@ -104,7 +104,7 @@
           "tr": "Aynı gün Ankara'da Meclis, Almanya ve Japonya'ya savaş ilanını oybirliğiyle kabul eder." },
         { "speaker": "narrator", "type": "narration",
           "en": "No Turkish soldier will fight. But Turkey has earned its seat among the founders of the United Nations.",
-          "tr": "Hiçbir Türk askeri çarpışmayacaktır. Ama Türkiye, Birleşmiş Milletler'in kurucuları arasındaki yerini kazanmıştır." }
+          "tr": "Hiçbir Türk askeri çarpışmayacak. Ama Türkiye, Birleşmiş Milletler'in kurucuları arasında yerini kazanmıştır." }
       ]
     },
     {

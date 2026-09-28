@@ -18,8 +18,8 @@
     "title": "Athens, the Ardennes and Besieged Budapest",
     "dek": "British troops fought communist-led fighters in Athens, Hitler’s last great offensive broke into the Ardennes and was stopped at Bastogne and the Meuse, and the Red Army surrounded Budapest.",
     "summary": [
-      "December 1944 brought the war back to places that had thought themselves safe. In Athens, freed only two months earlier, a demonstration on 3 December ended in bloodshed, and for weeks British troops and Greek government forces fought the communist-led ELAS in the streets—fighting that Churchill ended only after flying to Athens on Christmas Day. On 16 December Hitler launched his last great offensive in the West, striking through the snowy forests of the Ardennes towards Antwerp. The surprise was complete, SS troops murdered American prisoners near Malmedy, and the encircled paratroopers at Bastogne answered a German demand for surrender with a single word: ‘NUTS!’ It was Hitler’s last great gamble in the West.",
-      "Clearing skies, stubborn defence and Patton’s rapid counter-attack stopped the German thrust short of the Meuse, and on 26 December American tanks broke through to Bastogne. The same day the Red Army completed the encirclement of Budapest, trapping some 800,000 civilians, among them tens of thousands of Jews crowded into ghettos and terrorised by the Arrow Cross. In the Pacific the Americans finished the Leyte campaign, landed on Mindoro and lost three destroyers in a typhoon. De Gaulle signed a treaty with Stalin in Moscow, and the Lublin Committee declared itself Poland’s government. For Turkey the year ended with Soviet pressure looming and the hardships of a long war economy."
+      "December 1944 brought the war back to places that had thought themselves safe. In Athens, freed only two months earlier, a demonstration on 3 December ended in bloodshed, and for weeks British troops and Greek government forces fought the communist-led ELAS in the streets—fighting that went on even after Churchill flew to Athens on Christmas Day. On 16 December Hitler launched his last great offensive in the West, striking through the snowy forests of the Ardennes towards Antwerp. The surprise was complete, SS troops murdered American prisoners near Malmedy, and the encircled paratroopers at Bastogne answered a German demand for surrender with a single word: ‘NUTS!’ It was Hitler’s last great gamble in the West.",
+      "Clearing skies, stubborn defence and Patton’s rapid counter-attack stopped the German thrust short of the Meuse, and on 26 December American tanks broke through to Bastogne. The same day the Red Army completed the encirclement of Budapest, trapping some 800,000 civilians, among them tens of thousands of Jews crowded into ghettos and terrorised by the Arrow Cross. In the Pacific the Americans finished the Leyte campaign, landed on Mindoro and lost three destroyers in a typhoon. De Gaulle concluded a treaty of alliance with Stalin in Moscow, and the Lublin Committee declared itself Poland’s government. For Turkey the year ended with Soviet pressure looming and the hardships of a long war economy."
     ],
     "keyDates": [
       {
@@ -44,7 +44,7 @@
       },
       {
         "date": "1944-12-10",
-        "text": "De Gaulle and Stalin sign the Franco-Soviet Treaty of Alliance in Moscow; the Arrow Cross seals the central ghetto of Budapest; American troops take Ormoc."
+        "text": "In Moscow, in the presence of de Gaulle and Stalin, France and the Soviet Union sign a treaty of alliance; the Arrow Cross seals the central ghetto of Budapest; American troops take Ormoc."
       },
       {
         "date": "1944-12-13",
@@ -96,7 +96,7 @@
       },
       {
         "date": "1944-12-26",
-        "text": "US 4th Armored Division tanks break through to Bastogne; Soviet forces link up at Esztergom and encircle Budapest; MacArthur declares organised resistance on Leyte at an end; Churchill chairs an all-party conference in Athens."
+        "text": "US 4th Armored Division tanks break through to Bastogne; Soviet forces link up at Esztergom and encircle Budapest; MacArthur declares organised resistance on Leyte at an end; Churchill opens an all-party conference in Athens."
       },
       {
         "date": "1944-12-28",
@@ -183,8 +183,8 @@
         "theater": "diplomacy",
         "heading": "De Gaulle in Moscow, Churchill on Poland",
         "paragraphs": [
-          "From 2 to 10 December Charles de Gaulle visited Moscow, eager to restore France’s standing as a great power. In the early hours of 10 December he and Stalin signed a Franco-Soviet Treaty of Alliance and Mutual Assistance directed against Germany. Stalin had tried to make the treaty conditional on French recognition of the Soviet-backed Lublin Committee as Poland’s government; de Gaulle refused, agreeing only to an informal exchange of representatives. De Gaulle hoped the treaty would give France a stronger voice in deciding the fate of Germany after the war.",
-          "The Polish question dominated the end of the year. On 15 December Churchill told the House of Commons that Britain supported the Curzon Line as Poland’s new eastern border, with compensation for Poland in the west at Germany’s expense, including East Prussia and much of Silesia—and that the German populations of these lands would have to be moved. On 31 December the Lublin Committee proclaimed itself the Provisional Government of the Republic of Poland, and the Soviet Union recognised it days later. Poland now had two rival governments, one in London and one under Soviet protection.",
+          "From 2 to 10 December Charles de Gaulle visited Moscow, eager to restore France’s standing as a great power. In the early hours of 10 December, with de Gaulle and Stalin looking on, their foreign ministers, Georges Bidault and Vyacheslav Molotov, signed a Franco-Soviet Treaty of Alliance and Mutual Assistance directed against Germany. Stalin had tried to make the treaty conditional on French recognition of the Soviet-backed Lublin Committee as Poland’s government; de Gaulle refused, agreeing only to an informal exchange of representatives. De Gaulle hoped the treaty would give France a stronger voice in deciding the fate of Germany after the war.",
+          "The Polish question dominated the end of the year. On 15 December Churchill told the House of Commons that Britain supported the Curzon Line as Poland’s new eastern border, with compensation for Poland in the west at Germany’s expense, including much of East Prussia and the port of Danzig—and that the German populations of these lands would have to be moved. On 31 December the Lublin Committee proclaimed itself the Provisional Government of the Republic of Poland, and the Soviet Union recognised it days later. Poland now had two rival governments, one in London and one under Soviet protection.",
           "In Washington, Edward Stettinius became Secretary of State on 1 December after Cordell Hull, one of the fathers of the United Nations idea, resigned because of illness. On 7 December delegates in Chicago signed the Convention on International Civil Aviation, the charter of post-war air travel. As 1944 ended, the Allies were already preparing for the meeting of the ‘Big Three’ that would take place at Yalta in February 1945. Roosevelt, Churchill and Stalin had not met since Tehran in November 1943, and many questions—Poland, Germany, the United Nations and the war against Japan—awaited them."
         ]
       }
@@ -322,8 +322,8 @@
     "title": "Atina, Ardenler ve Kuşatılmış Budapeşte",
     "dek": "İngiliz birlikleri Atina'da komünist önderlikli savaşçılarla çarpıştı; Hitler'in Batı'daki son büyük taarruzu Ardenler'de cepheyi yardı ve Bastogne'da ve Maas kıyısında durduruldu; Kızıl Ordu da Budapeşte'yi kuşattı.",
     "summary": [
-      "Aralık 1944, savaşı kendini güvende sanan yerlere geri getirdi. Daha iki ay önce kurtulan Atina'da 3 Aralık'taki bir gösteri kanla bitti ve haftalar boyunca İngiliz birlikleri ile Yunan hükûmet kuvvetleri sokaklarda komünist önderlikli ELAS'la çarpıştı; Churchill bu çatışmaları ancak Noel günü Atina'ya uçtuktan sonra sona erdirebildi. 16 Aralık'ta Hitler, Batı'daki son büyük taarruzunu başlatarak Ardenler'in karlı ormanlarından Anvers'e doğru saldırdı. Baskın tam anlamıyla bir sürpriz oldu; SS birlikleri Malmedy yakınlarında Amerikalı esirleri katletti; Bastogne'da kuşatılan paraşütçüler ise Almanların teslim olma talebine tek bir kelimeyle cevap verdi: 'NUTS!' (Hadi oradan!) Bu, Hitler'in Batı'daki son büyük kumarıydı.",
-      "Açılan gökyüzü, inatçı savunma ve Patton'ın hızlı karşı taarruzu Alman ilerleyişini Maas Nehri'ne varmadan durdurdu; 26 Aralık'ta Amerikan tankları Bastogne'a ulaştı. Aynı gün Kızıl Ordu Budapeşte'nin kuşatmasını tamamladı; şehirde, aralarında gettolara tıkıştırılmış ve Ok Haçlı terörüne maruz on binlerce Yahudinin de bulunduğu 800.000 kadar sivil mahsur kaldı. Pasifik'te Amerikalılar Leyte harekâtını bitirdi, Mindoro'ya çıktı ve bir tayfunda üç muhrip kaybetti. De Gaulle Moskova'da Stalin'le bir antlaşma imzaladı; Lublin Komitesi de kendini Polonya'nın hükûmeti ilan etti. Türkiye için yıl, ufukta beliren Sovyet baskısı ve uzun bir savaş ekonomisinin sıkıntılarıyla sona erdi."
+      "Aralık 1944, savaşı kendini güvende sanan yerlere geri getirdi. Daha iki ay önce kurtulan Atina'da 3 Aralık'taki bir gösteri kanla bitti ve haftalar boyunca İngiliz birlikleri ile Yunan hükûmet kuvvetleri sokaklarda komünist önderlikli ELAS'la çarpıştı; çatışmalar, Churchill'in Noel günü Atina'ya uçmasından sonra da sürdü. 16 Aralık'ta Hitler, Batı'daki son büyük taarruzunu başlatarak Ardenler'in karlı ormanlarından Anvers'e doğru saldırdı. Baskın tam anlamıyla bir sürpriz oldu; SS birlikleri Malmedy yakınlarında Amerikalı esirleri katletti; Bastogne'da kuşatılan paraşütçüler ise Almanların teslim olma talebine tek bir kelimeyle cevap verdi: 'NUTS!' (Hadi oradan!) Bu, Hitler'in Batı'daki son büyük kumarıydı.",
+      "Açılan gökyüzü, inatçı savunma ve Patton'ın hızlı karşı taarruzu Alman ilerleyişini Maas Nehri'ne varmadan durdurdu; 26 Aralık'ta Amerikan tankları Bastogne'a ulaştı. Aynı gün Kızıl Ordu Budapeşte'nin kuşatmasını tamamladı; şehirde, aralarında gettolara tıkıştırılmış ve Ok Haçlı terörüne maruz on binlerce Yahudinin de bulunduğu 800.000 kadar sivil mahsur kaldı. Pasifik'te Amerikalılar Leyte harekâtını bitirdi, Mindoro'ya çıktı ve bir tayfunda üç muhrip kaybetti. De Gaulle Moskova'da Stalin'le bir ittifak antlaşması yaptı; Lublin Komitesi de kendini Polonya'nın hükûmeti ilan etti. Türkiye için yıl, ufukta beliren Sovyet baskısı ve uzun bir savaş ekonomisinin sıkıntılarıyla sona erdi."
     ],
     "keyDates": [
       {
@@ -348,7 +348,7 @@
       },
       {
         "date": "1944-12-10",
-        "text": "De Gaulle ile Stalin Moskova'da Fransız-Sovyet İttifak Antlaşması'nı imzalar; Ok Haçlılar Budapeşte'nin merkez gettosunu kapatır; Amerikan birlikleri Ormoc'u alır."
+        "text": "Moskova'da, de Gaulle ile Stalin'in huzurunda Fransa ve Sovyetler Birliği bir ittifak antlaşması imzalar; Ok Haçlılar Budapeşte'nin merkez gettosunu kapatır; Amerikan birlikleri Ormoc'u alır."
       },
       {
         "date": "1944-12-13",
@@ -400,7 +400,7 @@
       },
       {
         "date": "1944-12-26",
-        "text": "ABD 4. Zırhlı Tümeni'nin tankları Bastogne'a ulaşır; Sovyet kuvvetleri Esztergom'da birleşerek Budapeşte'yi kuşatır; MacArthur Leyte'de örgütlü direnişin sona erdiğini ilan eder; Churchill Atina'da partiler üstü bir konferansa başkanlık eder."
+        "text": "ABD 4. Zırhlı Tümeni'nin tankları Bastogne'a ulaşır; Sovyet kuvvetleri Esztergom'da birleşerek Budapeşte'yi kuşatır; MacArthur Leyte'de örgütlü direnişin sona erdiğini ilan eder; Churchill Atina'da partiler üstü bir konferansı açar."
       },
       {
         "date": "1944-12-28",
@@ -487,8 +487,8 @@
         "theater": "diplomacy",
         "heading": "De Gaulle Moskova'da, Churchill Polonya Üzerine",
         "paragraphs": [
-          "Fransa'nın büyük güç konumunu yeniden kazanmaya hevesli olan Charles de Gaulle, 2-10 Aralık'ta Moskova'yı ziyaret etti. 10 Aralık'ın ilk saatlerinde Stalin'le birlikte Almanya'ya karşı yönelik bir Fransız-Sovyet İttifak ve Karşılıklı Yardım Antlaşması imzaladı. Stalin antlaşmayı, Fransa'nın Sovyet destekli Lublin Komitesi'ni Polonya hükûmeti olarak tanımasına bağlamaya çalışmıştı; de Gaulle bunu reddetti ve yalnızca gayriresmî temsilci değişimini kabul etti. De Gaulle, bu antlaşmanın savaştan sonra Almanya'nın kaderi belirlenirken Fransa'nın sesini güçlendireceğini umuyordu.",
-          "Yılın son haftalarında Polonya meselesi gündemin başındaydı. 15 Aralık'ta Churchill Avam Kamarası'nda İngiltere'nin Polonya'nın yeni doğu sınırı olarak Curzon Hattı'nı desteklediğini, Polonya'nın ise batıda Doğu Prusya ve Silezya'nın büyük bölümü dahil Almanya'dan alınacak topraklarla tazmin edileceğini ve bu toprakların Alman nüfusunun yerinden edilmesi gerekeceğini söyledi. 31 Aralık'ta Lublin Komitesi kendini Polonya Cumhuriyeti Geçici Hükûmeti ilan etti; Sovyetler Birliği onu birkaç gün sonra tanıdı. Polonya'nın artık biri Londra'da, biri Sovyet himayesinde iki rakip hükûmeti vardı.",
+          "Fransa'nın büyük güç konumunu yeniden kazanmaya hevesli olan Charles de Gaulle, 2-10 Aralık'ta Moskova'yı ziyaret etti. 10 Aralık'ın ilk saatlerinde, de Gaulle ile Stalin'in gözleri önünde, iki ülkenin dışişleri bakanları Georges Bidault ve Vyaçeslav Molotov Almanya'ya karşı yönelik bir Fransız-Sovyet İttifak ve Karşılıklı Yardım Antlaşması imzaladı. Stalin antlaşmayı, Fransa'nın Sovyet destekli Lublin Komitesi'ni Polonya hükûmeti olarak tanımasına bağlamaya çalışmıştı; de Gaulle bunu reddetti ve yalnızca gayriresmî temsilci değişimini kabul etti. De Gaulle, bu antlaşmanın savaştan sonra Almanya'nın kaderi belirlenirken Fransa'nın sesini güçlendireceğini umuyordu.",
+          "Yılın son haftalarında Polonya meselesi gündemin başındaydı. 15 Aralık'ta Churchill Avam Kamarası'nda İngiltere'nin Polonya'nın yeni doğu sınırı olarak Curzon Hattı'nı desteklediğini, Polonya'nın ise batıda Doğu Prusya'nın büyük bölümü ve Danzig limanı dahil Almanya'dan alınacak topraklarla tazmin edileceğini ve bu toprakların Alman nüfusunun yerinden edilmesi gerekeceğini söyledi. 31 Aralık'ta Lublin Komitesi kendini Polonya Cumhuriyeti Geçici Hükûmeti ilan etti; Sovyetler Birliği onu birkaç gün sonra tanıdı. Polonya'nın artık biri Londra'da, biri Sovyet himayesinde iki rakip hükûmeti vardı.",
           "Washington'da Birleşmiş Milletler fikrinin babalarından Cordell Hull hastalığı nedeniyle istifa edince Edward Stettinius 1 Aralık'ta Dışişleri Bakanı oldu. 7 Aralık'ta Chicago'daki delegeler, savaş sonrası hava ulaşımının anayasası sayılan Uluslararası Sivil Havacılık Sözleşmesi'ni imzaladı. 1944 biterken Müttefikler, Şubat 1945'te Yalta'da yapılacak 'Üç Büyükler' toplantısına şimdiden hazırlanıyordu. Roosevelt, Churchill ve Stalin Kasım 1943'teki Tahran Konferansı'ndan beri bir araya gelmemişti; onları Polonya, Almanya, Birleşmiş Milletler ve Japonya'ya karşı savaş gibi pek çok mesele bekliyordu."
         ]
       }

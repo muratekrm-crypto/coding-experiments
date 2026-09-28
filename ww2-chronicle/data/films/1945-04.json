@@ -110,13 +110,13 @@
       "action": "A stooped, grey-faced Hitler sits motionless beneath a bare bulb as the ceiling trembles with each shell; the pages of his testament lie on the table; a door closes.",
       "lines": [
         { "speaker": "narrator", "type": "narration",
-          "en": "28 April. In Italy, Mussolini is captured and executed by partisans.",
-          "tr": "28 Nisan. İtalya'da Mussolini partizanlarca yakalanır ve idam edilir." },
+          "en": "28 April. In Italy, partisans execute Mussolini, captured the day before.",
+          "tr": "28 Nisan. İtalya'da partizanlar, bir gün önce yakaladıkları Mussolini'yi idam eder." },
         { "speaker": "narrator", "type": "narration",
           "en": "29 April. In his bunker, Hitler dictates a testament still full of hatred for the Jews.",
           "tr": "29 Nisan. Hitler sığınağında, Yahudilere duyduğu nefretle dolu bir vasiyet yazdırır." },
         { "speaker": "narrator", "type": "narration",
-          "en": "30 April. As Soviet troops close in, Hitler takes his own life. That night a red banner flies over the Reichstag.",
+          "en": "30 April: Soviet troops close in; Hitler takes his own life. That night a red banner flies over the Reichstag.",
           "tr": "30 Nisan. Sovyet birlikleri yaklaşırken Hitler canına kıyar. O gece Reichstag'da kızıl bayrak dalgalanır." }
       ]
     }
