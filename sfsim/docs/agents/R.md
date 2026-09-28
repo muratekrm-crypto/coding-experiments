@@ -250,6 +250,8 @@ when the sun moves > 0.4° / weather or altitude changes (amortised over 2 frame
   moonlit night (`t05_2200_city`), Milky Way (`t03_2300_up`), 12 km visibility (`t03_fog12k_noon`),
   low preset (`t05_low_1730`: shadows off, FXAA), medium preset (`t05_medium_1730`: TAA).
 * Main app `/?autostart=1&test=1&only=none&time=17.5` → `ok: true`, no console errors (`main_none_1730`).
+* Main app `/?autostart=1&test=1&only=terrain,water&time=17.5` → `ok: true`, clean console
+  (`main_terrain_1730b`: T's terrain shader uses `sunShadow()` — aircraft shadow, haze, horizon OK).
 
 ## Status
 Done: everything listed at the top. Known limits: froxel AP is 48×27 in screen space (thin halos

@@ -21,6 +21,8 @@ ST = f'{WORK}/stage/i'
 UE0, UN0, URES, UW, UH = 536000, 4214000, 8, 3750, 8500
 LT = f'{LIDAR}/tiles'
 SUN_AZ, SUN_EL = 160.0, 42.0
+SH_LEN = float(os.environ.get('A1_SH_LEN', 340))
+GF_R = float(os.environ.get('A1_GF_R', 18))
 
 # ------------------------------------------------------------------ Satellogic tiles
 class SatTiles:
@@ -157,15 +159,15 @@ def pool(a, f, mode='mean'):
     b = a[:h * f, :w * f].reshape(h, f, w, f)
     return b.max((1, 3)) if mode == 'max' else b.mean((1, 3))
 
-def shadows(dsm, px, maxlen=150.0):
+def shadows(dsm, px, maxlen=150.0, stride=1):
     """1 = in shadow of the DSM for sun (SUN_AZ, SUN_EL); dsm rows north->south."""
     az = math.radians(SUN_AZ); tanel = math.tan(math.radians(SUN_EL))
     dx, dz = math.sin(az), -math.cos(az)            # towards the sun (x east, z south)
     steps = int(maxlen / px)
-    sh = np.zeros(dsm.shape, np.float32)
     H, W = dsm.shape
     best = np.full(dsm.shape, -1e9, np.float32)
-    for k in range(1, steps + 1):
+    ks = list(range(1, min(steps, 40) + 1)) + list(range(41, steps + 1, 2))
+    for k in ks:
         ox, oz = int(round(dx * k)), int(round(dz * k))
         rise = k * px * tanel
         src = np.full(dsm.shape, -1e9, np.float32)
@@ -210,7 +212,7 @@ class HR:
     def make(self, L, i, j, variant='full'):
         x0, z0, x1, z1 = tile_bounds(L, i, j)
         px = (x1 - x0) / 512
-        marg = int(math.ceil(160 / px))
+        marg = int(math.ceil(SH_LEN / px))
         bd = 2 + marg
         E, N, _ = tile_utm(L, i, j, border=bd)
         n = E.shape[0]; S = slice(marg, n - marg)
@@ -237,14 +239,14 @@ class HR:
             veg_l = ((C >= 3) & (C <= 5)).astype(np.float32)
             Ip = pool(I, f); vegp = pool(veg_l, f); nod = pool((C == 0).astype(np.float32), f)
             wat = pool((C == 9).astype(np.float32), f)
-            sh = shadows(pool(D, f, 'max'), px)
+            sh = shadows(pool(D, f, 'max'), px, SH_LEN)
             V = np.clip(np.maximum(vegp, vegs * 0.8), 0, 1)
             P = Ip * (1 - 0.62 * V)
             P = P * (1 - 0.55 * sh * (1 - ws))
             P = np.sqrt(np.maximum(P, 1e-4))
             keep = np.clip(1 - np.maximum(nod, wat), 0, 1)
             # --- S2 areas: two-guide guided upsampling (guides P and V at S2 resolution -> coefficients -> sharp guides)
-            sg = max(4.0 / px, 0.8); r = max(int(round(12.0 / px)), 2)
+            sg = max(4.0 / px, 0.8); r = max(int(round(GF_R / px)), 2)
             g1d = ndi.gaussian_filter(P, sg); g2d = ndi.gaussian_filter(V, sg)
             box = lambda a: ndi.uniform_filter(a, 2 * r + 1)
             m1, m2 = box(g1d), box(g2d)
@@ -294,6 +296,7 @@ CROPS = {  # name: (L, i0, j0, ntiles)  -> mosaic of ntiles x ntiles tiles
     'ggpark': (9, 227, 235, 3),       # Golden Gate Park east (S2 + LiDAR only)
     'sfo': (9, 256, 301, 3),          # SFO runways (Satellogic; LiDAR when processed)
     'richmond': (9, 217, 231, 3),     # Satellogic west strip + LiDAR
+    'fidi': (9, 249, 224, 2),         # Financial District towers (S2 + LiDAR)
 }
 
 def crop(name, variants=('s2', 's2lidar', 'full')):
