@@ -27,11 +27,14 @@
         im.onerror = () => res(null);
         im.src = abs('assets/film/heads/eye.jpg');
       }),
+      fetch(abs('assets/film/heads/body.json')).then((r) => r.json()).catch(() => null),
+      fetch(abs('assets/film/heads/body.bin')).then((r) => r.arrayBuffer()).catch(() => null),
     ])
-      .then(([mod, meta, buf, eyeImg]) => {
+      .then(([mod, meta, buf, eyeImg, bodyMeta, bodyBuf]) => {
         THREE = mod;
         DATA = unpack(meta, buf);
         DATA.eyeImg = eyeImg;
+        if (bodyMeta && bodyBuf) B3.body = { meta: bodyMeta, buf: bodyBuf };
         setup();
         B3.ready = true;
       })

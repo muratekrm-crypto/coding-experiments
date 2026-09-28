@@ -1,0 +1,353 @@
+/* WW2 Chronicle — 3D people for wide shots: a low-poly skinned MakeHuman body (CC0)
+   dressed as soldiers or civilians, animated procedurally (walk, run, aim, kneel, stand,
+   carry, wave), with helmets, caps, rifles and packs. Used by the 3D world kits. */
+(function () {
+  'use strict';
+  const NF = window.NF;
+  const W3 = NF.W3;
+  const TAU = Math.PI * 2;
+  let THREE = null, BODY = null;
+
+  // uniform palettes: [tunic, trousers, boots, helmet]
+  const ARMY = {
+    de: { tunic: '#4c4e44', trousers: '#44463e', boots: '#15130f', helmet: 'de', helmetCol: '#3e4238', skin: '#b89078' },
+    su: { tunic: '#5a5a40', trousers: '#4e4e38', boots: '#16130e', helmet: 'su', helmetCol: '#3e4830', skin: '#b89078' },
+    us: { tunic: '#565240', trousers: '#4a4636', boots: '#2a2016', helmet: 'us', helmetCol: '#44472e', skin: '#b89078' },
+    uk: { tunic: '#5e5640', trousers: '#5a523c', boots: '#16130e', helmet: 'uk', helmetCol: '#4a4a36', skin: '#b89078' },
+    jp: { tunic: '#6a6040', trousers: '#645a3c', boots: '#2a2216', helmet: 'jp', helmetCol: '#56553a', skin: '#b8966e' },
+    fi: { tunic: '#c4c8cc', trousers: '#b8bcc0', boots: '#1a1612', helmet: 'fi_cap', helmetCol: '#d0d4d8', skin: '#b89078' },
+    fr: { tunic: '#6a6450', trousers: '#5e5846', boots: '#16130e', helmet: 'fr', helmetCol: '#4a4c40', skin: '#b89078' },
+    it: { tunic: '#6a6448', trousers: '#5e5840', boots: '#16130e', helmet: 'it', helmetCol: '#4e5040', skin: '#b89078' },
+    pl: { tunic: '#58563e', trousers: '#4e4c38', boots: '#16130e', helmet: 'pl', helmetCol: '#44463a', skin: '#b89078' },
+    civ: { tunic: '#2a2a2e', trousers: '#26262a', boots: '#141414', helmet: 'none', helmetCol: '#222', skin: '#b89078' },
+    civw: { tunic: '#3a3036', trousers: '#2e2a2e', boots: '#141414', helmet: 'none', helmetCol: '#222', skin: '#c49a84', dress: true },
+    worker: { tunic: '#3a3c40', trousers: '#2e3034', boots: '#141414', helmet: 'cap', helmetCol: '#2a2a2c', skin: '#b89078' },
+    sailor: { tunic: '#1c2236', trousers: '#1c2236', boots: '#101010', helmet: 'sailor', helmetCol: '#e0e0e0', skin: '#b89078' },
+  };
+  W3.ARMY = ARMY;
+  const FROM_ID = { soldier_de: 'de', soldier_su: 'su', soldier_us: 'us', soldier_uk: 'uk', soldier_jp: 'jp', soldier_fi: 'fi', soldier_fr: 'fr', soldier_it: 'it', soldier_pl: 'pl', soldier_tr: 'uk' };
+  W3.armyOf = (id) => FROM_ID[id] || (/woman|girl|mother/.test(id || '') ? 'civw' : /worker/.test(id || '') ? 'worker' : /sailor/.test(id || '') ? 'sailor' : /civil|refugee|crowd/.test(id || '') ? 'civ' : 'de');
+
+  function boot() {
+    if (BODY) return BODY;
+    THREE = W3.T();
+    const src = NF.B3 && NF.B3.body;
+    if (!src) return null;
+    const { meta, buf } = src;
+    const sec = (k, T) => new T(buf, meta[k][0], meta[k][1]);
+    const pos = sec('pos', Float32Array), idx = sec('idx', Uint16Array), si = sec('skinIndex', Uint8Array), sw = sec('skinWeight', Float32Array), region = sec('region', Uint8Array);
+    // vertex normals of the base body
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(pos), 3));
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
+    g.computeVertexNormals();
+    BODY = { meta, pos, idx, si, sw, region, normal: g.attributes.normal.array, geos: new Map() };
+    return BODY;
+  }
+  // per-army geometry: inflated by region (loose uniforms), vertex colours, in metres
+  function bodyGeo(army) {
+    const B = BODY;
+    if (B.geos.has(army)) return B.geos.get(army);
+    const A = ARMY[army] || ARMY.de;
+    const n = B.pos.length / 3;
+    const P = new Float32Array(n * 3), C = new Float32Array(n * 3);
+    const cols = [new THREE.Color(A.skin), new THREE.Color(A.tunic), new THREE.Color(A.trousers), new THREE.Color(A.boots), new THREE.Color(A.skin)];
+    const infl = [0, 0.32, 0.36, 0.18, 0];
+    for (let i = 0; i < n; i++) {
+      const r = B.region[i];
+      let d = infl[r];
+      const y = B.pos[i * 3 + 1];
+      // skirt / coat hem flare for dresses
+      if (A.dress && r === 2 && y > -3.2) d += 0.8 * Math.max(0, Math.min(1, (0.8 - y) / 4));
+      for (let k = 0; k < 3; k++) P[i * 3 + k] = (B.pos[i * 3 + k] + B.normal[i * 3 + k] * d) * 0.105; // dm -> m, ~1.75 m tall
+      const c = cols[r];
+      const v = 0.85 + 0.3 * W3.hash(i * 1.7);
+      C[i * 3] = c.r * v;
+      C[i * 3 + 1] = c.g * v;
+      C[i * 3 + 2] = c.b * v;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(C, 3));
+    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(Uint16Array.from(B.si), 4));
+    geo.setAttribute('skinWeight', new THREE.BufferAttribute(Float32Array.from(B.sw), 4));
+    geo.setIndex(new THREE.BufferAttribute(B.idx, 1));
+    geo.computeVertexNormals();
+    // lift so the feet stand at y = 0
+    let minY = 1e9;
+    for (let i = 0; i < n; i++) minY = Math.min(minY, P[i * 3 + 1]);
+    geo.userData.footY = minY;
+    B.geos.set(army, geo);
+    return geo;
+  }
+
+  // ------------------------------------------------------------------ gear
+  function lathe(pts, seg = 20) {
+    return new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+  }
+  const GEAR = new Map();
+  function gearGeo(kind) {
+    if (GEAR.has(kind)) return GEAR.get(kind);
+    let g = null;
+    // helmets in head-bone space (metres); head bone origin ≈ jaw hinge, top of skull ≈ +0.16
+    const r = 0.13;
+    if (kind === 'de') g = lathe([[r + 0.045, -0.02], [r + 0.03, 0.02], [r + 0.012, 0.07], [r + 0.005, 0.12], [r - 0.04, 0.2], [0.001, 0.225]]);
+    else if (kind === 'us' || kind === 'pl') g = lathe([[r + 0.03, 0.03], [r + 0.025, 0.1], [r - 0.03, 0.2], [0.001, 0.225], [r + 0.045, 0.03]]);
+    else if (kind === 'uk') g = lathe([[r + 0.1, 0.07], [r + 0.08, 0.075], [r + 0.02, 0.1], [r - 0.03, 0.18], [0.001, 0.2]]);
+    else if (kind === 'su') g = lathe([[r + 0.035, 0.02], [r + 0.03, 0.09], [r - 0.02, 0.19], [0.001, 0.215]]);
+    else if (kind === 'jp' || kind === 'it' || kind === 'fr') g = lathe([[r + 0.03, 0.04], [r + 0.022, 0.11], [r - 0.03, 0.2], [0.001, 0.22]]);
+    else if (kind === 'fi_cap' || kind === 'cap' || kind === 'sailor') g = lathe([[r + 0.012, 0.07], [r + 0.02, 0.13], [r - 0.02, 0.17], [0.001, 0.175]]);
+    else if (kind === 'rifle') {
+      const parts = [];
+      const stock = new THREE.BoxGeometry(0.05, 0.1, 0.45);
+      stock.translate(0, -0.02, -0.25);
+      parts.push(stock);
+      const body = new THREE.BoxGeometry(0.04, 0.05, 0.5);
+      body.translate(0, 0, 0.2);
+      parts.push(body);
+      const barrel = new THREE.CylinderGeometry(0.011, 0.011, 0.55, 6);
+      barrel.rotateX(Math.PI / 2);
+      barrel.translate(0, 0.01, 0.7);
+      parts.push(barrel);
+      g = W3.mergeColor(parts, (i) => (i === 0 ? '#2a1c12' : '#141414'));
+    } else if (kind === 'pack') {
+      g = new THREE.BoxGeometry(0.3, 0.34, 0.14);
+      g.translate(0, 0, -0.12);
+    }
+    GEAR.set(kind, g);
+    return g;
+  }
+
+  // ------------------------------------------------------------------ one person
+  function person(world, army, o = {}) {
+    if (!boot()) return null;
+    const A = ARMY[army] || ARMY.de;
+    const geo = bodyGeo(army);
+    const mat = o.mat || (world.personMat || (world.personMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 })));
+    const bones = BODY.meta.bones.map((b) => {
+      const bone = new THREE.Bone();
+      bone.name = b.name;
+      return bone;
+    });
+    BODY.meta.bones.forEach((b, i) => {
+      const h = b.head;
+      if (b.parent < 0) bone_set(bones[i], h, null);
+      else {
+        bone_set(bones[i], h, BODY.meta.bones[b.parent].head);
+        bones[b.parent].add(bones[i]);
+      }
+    });
+    function bone_set(bone, h, ph) {
+      const s = 0.105;
+      if (!ph) bone.position.set(h[0] * s, h[1] * s, h[2] * s);
+      else bone.position.set((h[0] - ph[0]) * s, (h[1] - ph[1]) * s, (h[2] - ph[2]) * s);
+    }
+    const mesh = new THREE.SkinnedMesh(geo, mat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    const root = bones[0];
+    mesh.add(root);
+    mesh.bind(new THREE.Skeleton(bones));
+    const holder = new THREE.Group();
+    holder.add(mesh);
+    mesh.position.y = -geo.userData.footY;
+    const B = {};
+    bones.forEach((b) => (B[b.name] = b));
+    const rest = {};
+    bones.forEach((b) => (rest[b.name] = b.position.clone()));
+    // gear
+    const gm = world.gearMat || (world.gearMat = new THREE.MeshStandardMaterial({ vertexColors: false, color: '#1c1c1a', roughness: 0.7, metalness: 0.3 }));
+    let helmet = null;
+    if (A.helmet && A.helmet !== 'none' && o.helmet !== false) {
+      helmet = new THREE.Mesh(gearGeo(A.helmet), new THREE.MeshStandardMaterial({ color: A.helmetCol, roughness: 0.6, metalness: 0.25 }));
+      helmet.castShadow = true;
+      helmet.position.set(0, 0.005, 0.01);
+      helmet.scale.set(1, 1, 1.12);
+      B.head.add(helmet);
+    }
+    let rifle = null;
+    if (o.rifle) {
+      rifle = new THREE.Mesh(gearGeo('rifle'), world.rifleMat || (world.rifleMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.4 })));
+      rifle.castShadow = true;
+      holder.add(rifle);
+    }
+    if (o.pack) {
+      const pk = new THREE.Mesh(gearGeo('pack'), new THREE.MeshStandardMaterial({ color: A.trousers, roughness: 1 }));
+      pk.position.set(0, 0.0, -0.02);
+      pk.castShadow = true;
+      B.chest.add(pk);
+    }
+    world.scene.add(holder);
+    return { holder, mesh, B, rest, rifle, helmet, army, pose: o.pose || 'walk', phase: o.phase || 0 };
+  }
+
+  // ------------------------------------------------------------------ procedural poses
+  const _v1 = () => new THREE.Vector3();
+  function resetPose(P) {
+    for (const k in P.B) {
+      P.B[k].rotation.set(0, 0, 0);
+      P.B[k].position.copy(P.rest[k]);
+    }
+    // arms from the A-pose down beside the body
+    P.B['upperarm.L'].rotation.z = -0.72;
+    P.B['upperarm.R'].rotation.z = 0.72;
+  }
+  function animate(P, t, speedFactor = 1) {
+    resetPose(P);
+    const B = P.B;
+    const kind = P.pose;
+    const ph = kind === 'run' ? t / 0.62 + P.phase : t / 1.05 + P.phase;
+    const a = TAU * (ph % 1);
+    const s = Math.sin(a), c = Math.cos(a);
+    const set = (n, x, y, z) => {
+      const b = B[n];
+      if (!b) return;
+      if (x != null) b.rotation.x += x;
+      if (y != null) b.rotation.y += y;
+      if (z != null) b.rotation.z += z;
+    };
+    if (kind === 'walk' || kind === 'march' || kind === 'run' || kind === 'advance') {
+      const run = kind === 'run', adv = kind === 'advance';
+      const amp = run ? 0.75 : adv ? 0.5 : 0.42;
+      set('thigh.L', -amp * s - (run ? 0.25 : adv ? 0.25 : 0), 0, 0);
+      set('thigh.R', amp * s - (run ? 0.25 : adv ? 0.25 : 0), 0, 0);
+      set('shin.L', 0.15 + (run ? 1.3 : 0.75) * Math.max(0, c) + (adv ? 0.3 : 0), 0, 0);
+      set('shin.R', 0.15 + (run ? 1.3 : 0.75) * Math.max(0, -c) + (adv ? 0.3 : 0), 0, 0);
+      set('foot.L', -0.2 * Math.max(0, c), 0, 0);
+      set('foot.R', -0.2 * Math.max(0, -c), 0, 0);
+      B.root.position.y += (run ? 0.05 : 0.025) * Math.abs(c) - (adv ? 0.12 : 0);
+      set('spine', run ? 0.32 : adv ? 0.35 : 0.06, 0.06 * s, 0);
+      set('head', run ? -0.2 : adv ? -0.25 : -0.05, 0, 0);
+      if (P.rifle) {
+        // rifle held across the body (port arms)
+        set('upperarm.L', -0.55, 0.2, 0.55);
+        set('forearm.L', -1.35, 0, 0);
+        set('upperarm.R', -0.35, -0.2, -0.45);
+        set('forearm.R', -1.1, 0, 0);
+      } else {
+        set('upperarm.L', 0.4 * s * (run ? 1.6 : 1), 0, 0);
+        set('upperarm.R', -0.4 * s * (run ? 1.6 : 1), 0, 0);
+        set('forearm.L', run ? -1.2 : -0.25, 0, 0);
+        set('forearm.R', run ? -1.2 : -0.25, 0, 0);
+      }
+    } else if (kind === 'aim') {
+      set('thigh.L', -0.15, 0, 0.08);
+      set('thigh.R', 0.12, 0, -0.08);
+      set('spine', 0.05, 0.25, 0);
+      set('chest', 0.05, 0.15, 0);
+      set('head', 0.1, -0.35, 0);
+      set('upperarm.L', -1.3, 0.2, 0.75);
+      set('forearm.L', -0.25, 0, 0);
+      set('upperarm.R', -0.85, -0.5, -0.2);
+      set('forearm.R', -1.7, 0, 0);
+    } else if (kind === 'kneel') {
+      B.root.position.y -= 0.42;
+      set('thigh.L', -1.45, 0, 0);
+      set('shin.L', 1.45, 0, 0);
+      set('thigh.R', 0.15, 0, 0);
+      set('shin.R', 1.6, 0, 0);
+      set('foot.R', 0.6, 0, 0);
+      set('spine', 0.18, 0.25, 0);
+      set('head', 0.05, -0.3, 0);
+      set('upperarm.L', -1.3, 0.2, 0.75);
+      set('forearm.L', -0.25, 0, 0);
+      set('upperarm.R', -0.85, -0.5, -0.2);
+      set('forearm.R', -1.7, 0, 0);
+    } else if (kind === 'prone') {
+      B.root.position.y -= 0.8;
+      B.root.rotation.x = 1.45;
+      set('head', -1.0, 0, 0);
+      set('upperarm.L', -2.4, 0, 0.6);
+      set('upperarm.R', -2.4, 0, -0.6);
+      set('forearm.L', 0.5, 0, 0);
+      set('forearm.R', 0.5, 0, 0);
+    } else if (kind === 'wave' || kind === 'cheer') {
+      const w = Math.sin(t * 7 + P.phase * 10);
+      set('upperarm.R', -2.6 + 0.2 * w, 0, 0.3);
+      set('forearm.R', -0.3, 0, 0);
+      if (kind === 'cheer') {
+        set('upperarm.L', -2.6 - 0.2 * w, 0, -0.3);
+        set('forearm.L', -0.3, 0, 0);
+      }
+      set('head', -0.2, 0, 0);
+    } else if (kind === 'carry') {
+      // carrying a load in both arms, walking slowly
+      set('thigh.L', -0.3 * s, 0, 0);
+      set('thigh.R', 0.3 * s, 0, 0);
+      set('shin.L', 0.1 + 0.5 * Math.max(0, c), 0, 0);
+      set('shin.R', 0.1 + 0.5 * Math.max(0, -c), 0, 0);
+      set('spine', 0.12, 0, 0);
+      set('upperarm.L', -0.7, 0, 0.3);
+      set('upperarm.R', -0.7, 0, -0.3);
+      set('forearm.L', -1.1, 0, 0);
+      set('forearm.R', -1.1, 0, 0);
+    } else if (kind === 'mourn') {
+      set('spine', 0.25, 0, 0);
+      set('head', 0.5, 0, 0);
+      set('upperarm.L', -0.3, 0, 0.35);
+      set('upperarm.R', -0.3, 0, -0.35);
+      set('forearm.L', -1.3, 0, 0);
+      set('forearm.R', -1.3, 0, 0);
+    } else {
+      // stand, with breathing
+      set('spine', 0.02 * Math.sin(t * 1.3 + P.phase * 9), 0, 0);
+      set('head', 0.03 * Math.sin(t * 0.7 + P.phase * 5), 0.1 * Math.sin(t * 0.3 + P.phase * 7), 0);
+      if (P.rifle) {
+        set('upperarm.R', 0.05, 0, -0.35);
+        set('forearm.R', -0.5, 0, 0);
+      }
+    }
+    P.mesh.updateMatrixWorld(true);
+    if (P.rifle) placeRifle(P, kind);
+  }
+  function placeRifle(P, kind) {
+    const hL = _v1(), hR = _v1();
+    P.B['hand.L'].getWorldPosition(hL);
+    P.B['hand.R'].getWorldPosition(hR);
+    const r = P.rifle;
+    // work in holder space
+    P.holder.worldToLocal(hL);
+    P.holder.worldToLocal(hR);
+    if (kind === 'aim' || kind === 'kneel' || kind === 'prone') {
+      const dir = hL.clone().sub(hR).normalize();
+      r.position.copy(hR).addScaledVector(dir, 0.1);
+      r.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir));
+    } else {
+      const mid = hL.clone().add(hR).multiplyScalar(0.5);
+      const dir = hL.clone().sub(hR).normalize();
+      dir.y += 0.9;
+      dir.normalize();
+      r.position.copy(mid);
+      r.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir));
+    }
+  }
+
+  /* A group of people moving across the terrain.
+     list: [{x, z, heading (radians, 0 = +z), speed (m/s), phase}] */
+  W3.people = function (world, army, pose, list, o = {}) {
+    if (!boot()) return null;
+    const P = list.map((s, i) => {
+      const p = person(world, army, { pose, phase: s.phase != null ? s.phase : W3.hash(i * 3.7), rifle: o.rifle !== false && !/civ|worker|sailor/.test(army), pack: o.pack !== false && !/civ|worker|sailor/.test(army), helmet: o.helmet });
+      p.spec = s;
+      p.pose = s.pose || pose;
+      p.holder.scale.setScalar(s.scale || 1);
+      return p;
+    });
+    world.on((t) => {
+      for (const p of P) {
+        const s = p.spec;
+        const hd = s.heading || 0;
+        const moving = /walk|march|run|advance|carry/.test(p.pose);
+        const d = moving ? (s.speed || 1.3) * t : 0;
+        const x = s.x + Math.sin(hd) * d, z = s.z + Math.cos(hd) * d;
+        const y = world.height ? world.height(x, z) : 0;
+        p.holder.position.set(x, y + (s.y || 0), z);
+        p.holder.rotation.y = hd;
+        animate(p, t);
+      }
+    });
+    return P;
+  };
+  W3.peopleReady = () => !!(NF.B3 && NF.B3.body);
+})();

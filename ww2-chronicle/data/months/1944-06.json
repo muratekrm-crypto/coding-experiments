@@ -1,0 +1,722 @@
+{
+ "id": "1944-06",
+ "year": 1944,
+ "month": 6,
+ "theaters": [
+  "europe-west",
+  "mediterranean",
+  "resistance",
+  "air-war",
+  "europe-east",
+  "europe-north",
+  "pacific",
+  "southeast-asia",
+  "china",
+  "holocaust",
+  "diplomacy",
+  "home-front",
+  "turkey"
+ ],
+ "en": {
+  "title": "D-Day: The Second Front Opens",
+  "dek": "Rome fell, the Allies landed in Normandy, the Red Army smashed into Army Group Centre, the US Navy broke Japan's carrier air power—and in Ankara, Foreign Minister Menemencioğlu resigned.",
+  "summary": [
+   "June 1944 was the month in which Germany's enemies struck from every direction at once. On 4 June American troops entered Rome, the first Axis capital to be liberated. Two days later, on 6 June, more than 150,000 American, British and Canadian soldiers landed on the beaches of Normandy or dropped behind them from the air: the long-awaited 'second front' had opened. By the end of the month the Allies held a solid bridgehead and the port of Cherbourg, though Caen still resisted. Germany struck back with its first 'vengeance weapon', the V-1 flying bomb, launched against London from 13 June, and with terror against French civilians, above all the massacre at Oradour-sur-Glane on 10 June.",
+   "On 22 June, three years to the day after Hitler's invasion of the Soviet Union, the Red Army launched Operation Bagration in Belorussia; within a week German Army Group Centre was collapsing. In the Pacific, American forces invaded Saipan in the Mariana Islands, and in the Battle of the Philippine Sea on 19–20 June they destroyed the striking power of Japan's carrier fleet. In India, the siege of Imphal was lifted. In Turkey, after German warships disguised as merchant ships passed through the Straits and Britain protested, Foreign Minister Numan Menemencioğlu resigned on 15 June—another step in Ankara's turn towards the Allies."
+  ],
+  "keyDates": [
+   {
+    "date": "1944-06-04",
+    "text": "Troops of the US Fifth Army enter Rome, the first Axis capital to be liberated; in England, storms force Eisenhower to postpone the invasion by 24 hours."
+   },
+   {
+    "date": "1944-06-05",
+    "text": "Before dawn at Southwick House, near Portsmouth, Eisenhower decides to launch the invasion on 6 June; that night about 24,000 Allied paratroopers and glider troops take off for Normandy."
+   },
+   {
+    "date": "1944-06-06",
+    "text": "D-Day: Allied forces land on five beaches in Normandy—Utah, Omaha, Gold, Juno and Sword; by nightfall about 156,000 troops are ashore or dropped inland."
+   },
+   {
+    "date": "1944-06-07",
+    "text": "British troops liberate Bayeux, the first sizeable French town freed in Normandy."
+   },
+   {
+    "date": "1944-06-09",
+    "text": "In Tulle, in central France, soldiers of the SS division Das Reich murder 99 men in reprisal for a Resistance attack; the Leningrad Front prepares its offensive against Finland."
+   },
+   {
+    "date": "1944-06-10",
+    "text": "Men of the same SS division murder 643 men, women and children at Oradour-sur-Glane; in Greece, SS police murder 218 villagers at Distomo; the Soviet offensive on the Karelian Isthmus begins."
+   },
+   {
+    "date": "1944-06-12",
+    "text": "American troops take Carentan, linking the Utah and Omaha beachheads into one continuous front; Churchill visits Normandy."
+   },
+   {
+    "date": "1944-06-13",
+    "text": "The first V-1 flying bomb to hit London falls on Grove Road in Bethnal Green, killing six people; the main V-1 offensive begins two nights later."
+   },
+   {
+    "date": "1944-06-14",
+    "text": "General de Gaulle lands in Normandy and speaks in Bayeux, asserting the authority of his provisional government over liberated France."
+   },
+   {
+    "date": "1944-06-15",
+    "text": "US Marines land on Saipan in the Mariana Islands; in Ankara, Foreign Minister Numan Menemencioğlu resigns after the controversy over German ships in the Straits."
+   },
+   {
+    "date": "1944-06-15",
+    "text": "On the night of 15–16 June, B-29 bombers flying from China attack the steelworks at Yawata—the first raid on Japan's main islands since the Doolittle raid of 1942."
+   },
+   {
+    "date": "1944-06-17",
+    "text": "Free French troops land on the island of Elba and capture it within two days."
+   },
+   {
+    "date": "1944-06-18",
+    "text": "Changsha falls to the Japanese in Hunan; in Italy, Ivanoe Bonomi forms a new anti-fascist government in place of Badoglio."
+   },
+   {
+    "date": "1944-06-19",
+    "text": "Battle of the Philippine Sea: US carrier fighters destroy hundreds of Japanese aircraft in the 'Great Marianas Turkey Shoot', while US submarines sink the carriers Taihō and Shōkaku."
+   },
+   {
+    "date": "1944-06-19",
+    "text": "A great storm begins in the Channel; in three days it wrecks the American artificial harbour off Omaha Beach and damages the British one at Arromanches."
+   },
+   {
+    "date": "1944-06-20",
+    "text": "US carrier aircraft sink the Japanese carrier Hiyō; returning in darkness, many American planes run out of fuel. Soviet troops capture Vyborg from Finland."
+   },
+   {
+    "date": "1944-06-22",
+    "text": "Operation Bagration begins in Belorussia; British and Indian troops meet at Milestone 109 on the Kohima–Imphal road, ending the siege of Imphal; Roosevelt signs the G.I. Bill."
+   },
+   {
+    "date": "1944-06-23",
+    "text": "A delegation of the International Committee of the Red Cross visits Theresienstadt, where the SS has staged a deceptive 'beautification' of the ghetto."
+   },
+   {
+    "date": "1944-06-25",
+    "text": "Pope Pius XII appeals to Admiral Horthy to stop the suffering of the Jews in Hungary; in Normandy, British forces prepare Operation Epsom west of Caen."
+   },
+   {
+    "date": "1944-06-26",
+    "text": "The German commander of Cherbourg surrenders; in Helsinki, President Risto Ryti gives Ribbentrop a personal pledge not to make a separate peace, in return for German arms."
+   },
+   {
+    "date": "1944-06-27",
+    "text": "Soviet troops take Vitebsk, where five German divisions have been encircled."
+   },
+   {
+    "date": "1944-06-28",
+    "text": "Hitler dismisses Field Marshal Ernst Busch and gives command of the collapsing Army Group Centre to Walter Model; Soviet troops take Mogilev."
+   },
+   {
+    "date": "1944-06-29",
+    "text": "Soviet troops take Bobruisk after encircling tens of thousands of German soldiers nearby."
+   },
+   {
+    "date": "1944-06-30",
+    "text": "A train with 1,684 Hungarian Jews, negotiated by Rezső Kasztner with the SS, leaves Budapest; King Gustaf V of Sweden appeals to Horthy to halt the deportations."
+   }
+  ],
+  "sections": [
+   {
+    "theater": "europe-west",
+    "heading": "D-Day: 6 June 1944",
+    "paragraphs": [
+     "The invasion had been set for 5 June, but on the 4th a storm swept the Channel and Eisenhower postponed it by a day. That evening his chief meteorologist, Group Captain James Stagg, predicted a short break in the weather. In the early hours of 5 June, at Southwick House near Portsmouth, Eisenhower listened to his commanders and gave the order: the landings would go ahead on 6 June. German forecasters, lacking weather stations far out in the Atlantic, expected the storms to continue. Rommel had gone home to Germany for his wife's birthday. Eisenhower, knowing the risk, wrote a short note to be released if the landings failed, taking all the blame on himself.",
+     "Shortly after midnight, about 24,000 Allied airborne troops began landing behind the beaches. British glider troops seized the bridges over the Caen Canal and the Orne river—Pegasus Bridge—within minutes, while the British 6th Airborne Division secured the eastern flank. The American 82nd and 101st Airborne Divisions were scattered widely across the Cotentin peninsula, but small groups fought their way to their objectives and took the town of Sainte-Mère-Église. At sea, an armada of some 7,000 warships, transports and landing craft—Operation Neptune, the naval part of Overlord—approached the coast, while thousands of aircraft bombed German defences.",
+     "The seaborne landings began at 6.30 a.m. on the American beaches and about an hour later on the British and Canadian ones, because of the tides. At Utah Beach the US 4th Infantry Division landed in the wrong place, which turned out to be lightly defended, and got ashore with fewer than 200 casualties. At Gold the British 50th Division, at Juno the Canadian 3rd Division and at Sword the British 3rd Division fought through the beach defences and pushed inland; the Canadians, despite heavy losses in the first waves, advanced furthest of all.",
+     "At Omaha Beach it almost went wrong. The preliminary bombing had missed, most of the amphibious tanks launched far out at sea sank in the rough water, and the bluffs above the beach were held by a German division whose presence had not been fully detected. The first waves of the US 1st and 29th Infantry Divisions were cut down at the water's edge. For hours the landing hung in the balance, until small groups of soldiers, led by junior officers and sergeants, worked their way up the bluffs. Omaha cost some 2,000–2,400 American casualties. Nearby, US Rangers climbed the cliffs of Pointe du Hoc, only to find that the German guns had been moved inland.",
+     "By nightfall about 156,000 Allied troops were ashore or had landed from the air. Allied casualties on D-Day numbered around 10,000, of whom recent research counts some 4,400 dead. Caen, which Montgomery had hoped to take on the first day, remained in German hands. The German reaction had been slow and confused: Hitler slept late, and the armoured reserves could not move without his permission, which came only in the afternoon. A counter-attack by the 21st Panzer Division reached the sea between Juno and Sword but pulled back. Deceived by Fortitude, German commanders believed that the main blow was still to come at the Pas-de-Calais."
+    ]
+   },
+   {
+    "theater": "europe-west",
+    "heading": "Holding the Bridgehead: Bocage, Storm and Cherbourg",
+    "paragraphs": [
+     "In the following days the Allies joined their beachheads together. British troops took Bayeux on 7 June, and on 12 June the Americans captured Carentan, linking Utah and Omaha. Churchill visited the beaches the same day. On 14 June de Gaulle landed and spoke to cheering crowds in Bayeux, quietly installing officials of his provisional government and making clear that liberated France would be governed by the French, not by an Allied military administration. The Americans, who had planned to run liberated areas through their own officers and had printed special occupation currency, soon had to accept this reality.",
+     "Progress inland was slow. Behind the American beaches lay the bocage, a patchwork of small fields enclosed by high earth banks topped with dense hedges, ideal for defence. Every field had to be fought for. Around Caen, the British and Canadians faced the bulk of the German panzer divisions. Montgomery's attempts to outflank the city failed, and Operation Epsom, launched west of Caen on 26 June, gained ground at heavy cost without taking it—though it drew in German armour that might otherwise have struck elsewhere.",
+     "Then nature intervened again. From 19 to 22 June the worst Channel storm in decades wrecked the American artificial harbour, codenamed Mulberry, off Omaha Beach and damaged the British one at Arromanches, which was repaired and used for months. Hundreds of landing craft were driven ashore. Supplies continued to be landed directly over the beaches, but the Allies urgently needed a real port. The storm also delayed the landing of reinforcements and ammunition at the very moment when both sides were racing to build up their strength.",
+     "The obvious prize was Cherbourg, at the tip of the Cotentin peninsula. The US VII Corps under General J. Lawton Collins cut across the peninsula by 18 June and then turned north. On 26 June the German commander of Cherbourg surrendered, and the last forts fell over the following days. But German engineers had wrecked the harbour so thoroughly that it could not be used for weeks. By the end of June some 850,000 Allied soldiers had landed in Normandy, yet the break-out still lay ahead."
+    ]
+   },
+   {
+    "theater": "mediterranean",
+    "heading": "Rome Falls",
+    "paragraphs": [
+     "Kesselring had decided not to fight for Rome, and on 4 June the last German troops withdrew north. That evening American soldiers of the Fifth Army entered the city, which had been spared the destruction that befell so many Italian towns; its bridges were intact and its monuments largely unharmed. Romans poured into the streets to greet them. On 5 June General Clark held a press conference on the Capitol—but his triumph was eclipsed within a day by the news from Normandy.",
+     "The liberation of Rome changed Italian politics. As promised, King Victor Emmanuel III transferred his powers to his son Umberto as Lieutenant General of the Realm. Marshal Badoglio, tainted by his long service to Mussolini, gave way on 18 June to a government under Ivanoe Bonomi, an anti-fascist politician from before Mussolini's time, supported by the parties of the Committee of National Liberation. Churchill, who had wanted to keep Badoglio, was irritated, but the Allies accepted the change.",
+     "The German army retreated in good order towards the Gothic Line, a new chain of fortifications in the northern Apennines, fighting delaying actions all the way. On 17 June French troops landed on the island of Elba and took it within two days. But the Allied armies in Italy were soon weakened: several divisions, including the French corps, were withdrawn to prepare for a landing in southern France, and the Italian campaign became, more than ever, a secondary front."
+    ]
+   },
+   {
+    "theater": "resistance",
+    "heading": "Reprisals: Tulle, Oradour and Distomo",
+    "paragraphs": [
+     "On D-Day, the BBC broadcast its coded messages, and the French Resistance rose. Railway lines, telephone cables and roads were cut across France, and in some areas resistance fighters openly seized towns. The Germans answered with terror. The 2nd SS Panzer Division 'Das Reich', ordered from the region of Montauban in the south-west to Normandy, was repeatedly ambushed on its way north, and its men took savage revenge on civilians. In the Vercors plateau and elsewhere, some maquis groups gathered openly in the belief that liberation was imminent—and would pay dearly in the following weeks.",
+     "On 9 June, after the Resistance had attacked the German garrison of Tulle, soldiers of the division retook the town and murdered 99 men, picked from among the men they had rounded up, in front of the townspeople; about 150 more were deported to Germany, where many of them died. The next day, 10 June, a company of the division surrounded the village of Oradour-sur-Glane, near Limoges. The soldiers separated the men from the women and children and murdered 643 people—among them more than 200 children—before destroying the village. Only a handful of people survived. No clear military reason for the massacre has ever been established.",
+     "After the war General de Gaulle decided that the ruins of Oradour should be preserved as they were, as a memorial; a new village was built nearby. A trial held in Bordeaux in 1953 caused bitter controversy in France, because some of the accused were men from Alsace who had been conscripted into the SS, and they were later amnestied. Oradour remains the best-known symbol of Nazi crimes in France; a memorial centre opened beside the ruins in 1999 receives visitors from all over the world.",
+     "The same day, 10 June, in Greece, an SS police unit that had been attacked by partisans near the village of Distomo returned and murdered 218 of its inhabitants, including women, children and elderly people. In Italy, too, German reprisals against villages multiplied through the summer as the front moved north. Everywhere, the Nazi answer to resistance was the collective punishment of civilians. After the war, relatives of the Distomo victims fought for decades in Greek and German courts for compensation, and the massacre remains a painful issue between the two countries."
+    ]
+   },
+   {
+    "theater": "air-war",
+    "heading": "The Flying Bombs",
+    "paragraphs": [
+     "A week after D-Day, Hitler unleashed his first 'vengeance weapon' (Vergeltungswaffe). The V-1 was a pilotless flying bomb, launched from ramps in northern France and aimed at London. The first to reach the capital fell on Grove Road in Bethnal Green early on 13 June, killing six people. Two nights later the offensive began in earnest, with hundreds launched in a single night. The Germans hoped the flying bombs would break British morale and force the Allies to divert bombers from supporting their armies in Normandy.",
+     "Londoners soon learned to dread the drone of the V-1's engine, which gave it the nicknames 'doodlebug' and 'buzz bomb'. When the engine cut out, the bomb fell, and people had a few seconds to take cover. On 18 June a V-1 struck the Guards Chapel near Buckingham Palace during a Sunday service, killing 121 people. Children and mothers were again evacuated from the capital in large numbers, and the strain on a population that had endured years of bombing was immense.",
+     "Britain's defences adapted quickly. Fighters patrolled the coast to shoot the bombs down, anti-aircraft guns were moved to the south coast where they could fire over the sea, and barrage balloons were raised around London. British intelligence also used double agents to feed the Germans misleading reports about where the bombs were falling. Allied bombers struck the launch sites. Even so, by the time the last launch sites were overrun in 1945, V-1s had killed about 6,000 people in Britain."
+    ]
+   },
+   {
+    "theater": "europe-east",
+    "heading": "Bagration: The Collapse of Army Group Centre",
+    "paragraphs": [
+     "Stalin had promised his allies a great offensive to coincide with the landing in France. The Soviet plan, codenamed Bagration after a Georgian-born general who fought Napoleon in 1812, aimed at German Army Group Centre in Belorussia. Masterly deception—maskirovka—persuaded the German high command that the main blow would fall further south, in Ukraine, where most of the German panzer divisions were concentrated. Opposite Belorussia, the Red Army secretly assembled four fronts under the coordination of Marshals Zhukov and Vasilevsky: well over a million soldiers with thousands of tanks and aircraft.",
+     "On the nights of 19–20 June Soviet partisans blew up railway lines across Belorussia, paralysing German supply. On 22 June—three years to the day after Hitler's invasion of the Soviet Union—Soviet reconnaissance attacks began, and on 23–24 June the main offensive broke through along a front of hundreds of kilometres. Hitler had designated key towns such as Vitebsk, Orsha, Mogilev and Bobruisk as 'fortified places' to be held to the last. Their garrisons were quickly surrounded. Vitebsk fell on 27 June, Mogilev on 28 June and Bobruisk on 29 June, where tens of thousands of German soldiers were trapped. Hitler dismissed Field Marshal Ernst Busch and sent Model to take over.",
+     "Within days Army Group Centre, the force that had once reached the gates of Moscow, was disintegrating; the road to Minsk lay open. David Glantz and other historians regard Bagration as the worst defeat in German military history. Coming at the same time as the fighting in Normandy, it meant that Germany could not shift forces from one front to the other. Behind Soviet lines, meanwhile, the NKVD completed another act of collective punishment: at the end of June the Greeks, Bulgarians and Armenians of Crimea were deported to Central Asia.",
+     "In the north, the Red Army turned on Finland. On 10 June the Leningrad Front attacked on the Karelian Isthmus, broke through the Finnish defences and on 20 June took Vyborg, Finland's second city before 1940. Desperate for help, the Finnish government turned to Germany. Ribbentrop flew to Helsinki, and on 26 June President Risto Ryti gave a personal pledge not to make a separate peace in return for German weapons and aircraft. At Tali-Ihantala, from late June, the Finns finally halted the Soviet advance."
+    ]
+   },
+   {
+    "theater": "pacific",
+    "heading": "Saipan and the Battle of the Philippine Sea",
+    "paragraphs": [
+     "Saipan, in the Mariana Islands, lay roughly 2,300 km from Tokyo—within range of the new American B-29 bomber. It was part of Japan's inner defence perimeter and home to thousands of Japanese settlers. On 15 June the 2nd and 4th Marine Divisions landed on its south-west coast under heavy fire, and the Army's 27th Infantry Division followed. Some 30,000 Japanese defenders fought from ridges and caves around Mount Tapotchau, and the battle for the island would last until early July.",
+     "The Japanese navy had been waiting for this moment. Under Operation A-Go, Vice Admiral Ozawa Jisaburō's Mobile Fleet, with nine carriers and some 450 aircraft, sailed to attack the American fleet. Admiral Raymond Spruance, commanding the US Fifth Fleet with Mitscher's fifteen carriers and nearly 900 aircraft, decided that his first duty was to protect the landings, and kept his fleet close to Saipan rather than steaming west to seek out the enemy.",
+     "On 19 June the Japanese launched wave after wave of aircraft. Guided by radar, American fighter pilots flying the new Hellcat met them far out and shot most of them down; the few that got through did little damage. US pilots called it the 'Great Marianas Turkey Shoot'. On the same day two American submarines sank the carriers Taihō, Ozawa's flagship, and Shōkaku. On 20 June Mitscher launched a strike at extreme range late in the afternoon, sinking the carrier Hiyō. Returning in darkness, many American aircraft ran out of fuel; Mitscher ordered the carriers to switch on their lights despite the danger from submarines, and most of the crews who ditched were rescued.",
+     "Japan lost three carriers and some 550–650 aircraft, together with most of its remaining trained naval aviators; the Americans lost about 120 aircraft, many of them on the night return. Some officers criticised Spruance for letting the Japanese fleet escape, but Japanese naval air power never recovered. On the night of 15–16 June, meanwhile, B-29 bombers flying from bases near Chengdu in China attacked the steelworks at Yawata on Kyushu—the first raid on Japan's main islands since 1942.",
+     "Elsewhere in Asia the balance was mixed. In China, Ichi-Go continued: Changsha fell on 18 June, and at the end of the month the Japanese laid siege to Hengyang, whose Chinese defenders would hold out for more than six weeks. In India, on 22 June, British troops advancing from Kohima met Indian troops from Imphal at Milestone 109 on the road between the two towns; the siege of Imphal was over. The Japanese 15th Army, starving and struck by disease in the monsoon, began a disastrous retreat in which tens of thousands would die."
+    ]
+   },
+   {
+    "theater": "holocaust",
+    "heading": "Hungary, Auschwitz and the Question of Bombing",
+    "paragraphs": [
+     "Throughout June the deportation trains from Hungary continued at a relentless pace. Zone after zone of the Hungarian provinces was emptied of Jews, and by the end of the month the gendarmerie was preparing to deport the Jews of the suburbs around Budapest. In the capital itself, Jews were forced to move into some 2,000 houses marked with a yellow star. At Auschwitz-Birkenau, the killing reached its highest intensity in the camp's history. The German plenipotentiary, Edmund Veesenmayer, reported the running totals of deportees to Berlin with bureaucratic precision.",
+     "Knowledge of what was happening now spread fast. Copies of the Vrba–Wetzler report and other escapees' accounts reached Switzerland, where from late June they were publicised in the press, and they reached the governments in London and Washington. The War Refugee Board and Jewish organisations pressed for action. Pope Pius XII appealed to Horthy on 25 June, and King Gustaf V of Sweden on 30 June; Roosevelt repeated his warnings. Under this pressure, and fearing for his own future, Horthy would order the deportations stopped in early July.",
+     "Jewish leaders, among them Rabbi Michael Dov Weissmandl in Slovakia, urged the Allies to bomb the railway lines from Hungary to Auschwitz and the camp itself. In June and July these requests reached London and Washington, but the US War Department rejected them as a diversion of resources from the military effort, and the British did not act either. Whether bombing could have saved lives remains one of the most debated questions about the Allies and the Holocaust.",
+     "Individual rescue efforts continued. On 30 June a train carrying 1,684 Jews left Budapest under a deal negotiated by Rezső Kasztner with the SS; after months in Bergen-Belsen, its passengers reached Switzerland. On 23 June the SS deceived a Red Cross delegation visiting Theresienstadt with a staged 'beautification' of the ghetto; the visitors' favourable report helped hide the truth. In mid-June the Jews of Corfu, nearly 2,000 people, were rounded up and deported to Auschwitz."
+    ]
+   }
+  ],
+  "turkey": {
+   "heading": "Turkey: German Ships in the Straits and the Fall of Menemencioğlu",
+   "paragraphs": [
+    "With Crimea lost in May, the German navy wanted to move some of its vessels from the Black Sea to the Aegean, where they were badly needed. The only way was through the Bosphorus and the Dardanelles. Under the Montreux Convention of 1936, which gave Turkey control of the Straits, the warships of belligerent countries could not pass while Turkey remained neutral. In late May and early June several German naval auxiliaries—small armed vessels disguised as merchant ships—nevertheless passed through with Turkish permission.",
+    "Britain protested vigorously, insisting that the vessels were warships in disguise. The Turkish authorities then stopped and searched further German ships, found weapons and military equipment hidden on board, and refused to let them pass. The affair was a serious embarrassment for Ankara. In London, Foreign Minister Numan Menemencioğlu—the architect of Turkey's careful balancing policy since 1942, and a man the British had long regarded as too accommodating towards Germany—was held responsible.",
+    "On 15 June Menemencioğlu resigned. Prime Minister Şükrü Saracoğlu took over the Foreign Ministry himself, and in September Hasan Saka would become foreign minister. Menemencioğlu had been one of the most skilful diplomats of the İnönü era, and his departure was widely read, in Ankara as in London, as a gesture towards the Allies at the very moment when the landings in Normandy and the Soviet summer offensive showed that Germany's defeat was near.",
+    "Turkish policy now aimed to secure a place on the winning side and to repair relations with Britain and the United States before the Red Army reached the Balkans. The chrome embargo of April and the fall of Menemencioğlu in June were steps on a road that led, on 2 August 1944, to the Grand National Assembly's decision to break off diplomatic and economic relations with Germany. Meanwhile, small ships carrying Jewish refugees from Romania continued to arrive in Istanbul."
+   ]
+  },
+  "voices": [
+   {
+    "quote": "Soldiers, Sailors and Airmen of the Allied Expeditionary Force! You are about to embark upon the Great Crusade, toward which we have striven these many months. The eyes of the world are upon you.",
+    "speaker": "Dwight D. Eisenhower",
+    "role": "Supreme Commander, Allied Expeditionary Force",
+    "date": "1944-06-06",
+    "context": "Opening of the Order of the Day printed and handed to every soldier, sailor and airman of the invasion force on the eve of D-Day.",
+    "sourceIds": [
+     "g10-138"
+    ]
+   },
+   {
+    "quote": "We will accept nothing less than full Victory! Good luck! And let us all beseech the blessing of Almighty God upon this great and noble undertaking.",
+    "speaker": "Dwight D. Eisenhower",
+    "role": "Supreme Commander, Allied Expeditionary Force",
+    "date": "1944-06-06",
+    "context": "Closing lines of the same Order of the Day.",
+    "sourceIds": [
+     "g10-138"
+    ]
+   },
+   {
+    "quote": "Our landings in the Cherbourg-Havre area have failed to gain a satisfactory foothold and I have withdrawn the troops. My decision to attack at this time and place was based upon the best information available. The troops, the air and the Navy did all that bravery and devotion to duty could do. If any blame or fault attaches to the attempt it is mine alone.",
+    "speaker": "Dwight D. Eisenhower",
+    "role": "Supreme Commander, Allied Expeditionary Force",
+    "date": "1944-06-05",
+    "context": "Handwritten note prepared in case the invasion failed; never used. In the strain of the moment Eisenhower dated it 'July 5'.",
+    "sourceIds": [
+     "g10-139"
+    ]
+   },
+   {
+    "quote": "Almighty God: Our sons, pride of our Nation, this day have set upon a mighty endeavor, a struggle to preserve our Republic, our religion, and our civilization, and to set free a suffering humanity.",
+    "speaker": "Franklin D. Roosevelt",
+    "role": "President of the United States",
+    "date": "1944-06-06",
+    "context": "Opening of the prayer Roosevelt read to the nation by radio on the evening of D-Day.",
+    "sourceIds": [
+     "g10-140"
+    ]
+   },
+   {
+    "quote": "…the history of warfare knows no other like undertaking from the point of view of its scale, its vast conception and its masterly execution.",
+    "speaker": "Joseph Stalin",
+    "role": "Chairman of the Council of People's Commissars of the USSR",
+    "date": "1944-06-11",
+    "context": "Message to Churchill on the Normandy landings, as published in the official English translation of the wartime correspondence.",
+    "sourceIds": [
+     "g10-141",
+     "g10-160"
+    ]
+   }
+  ],
+  "historians": [
+   {
+    "historian": "Antony Beevor",
+    "work": "D-Day: The Battle for Normandy (2009)",
+    "point": "Beevor combines the drama of the landings with the terrible cost of the campaign for the people of Normandy, thousands of whom were killed by Allied bombing and shelling, and stresses the ferocity of the fighting on both sides in the weeks after D-Day.",
+    "sourceIds": [
+     "g10-142"
+    ]
+   },
+   {
+    "historian": "Max Hastings",
+    "work": "Overlord: D-Day and the Battle for Normandy (1984)",
+    "point": "Hastings argues that, man for man, the German army in Normandy fought with greater tactical skill than the Allied armies, and that Allied victory rested above all on overwhelming material strength, command of the air and the weight of artillery.",
+    "sourceIds": [
+     "g10-143"
+    ]
+   },
+   {
+    "historian": "David M. Glantz and Jonathan M. House",
+    "work": "When Titans Clashed: How the Red Army Stopped Hitler (1995)",
+    "point": "Glantz and House present Bagration as one of the Red Army's greatest operations and the worst German defeat of the war, crediting Soviet deception for making the German high command expect the main blow in Ukraine, while Hitler's 'fortified places' doomed garrisons that might have escaped.",
+    "sourceIds": [
+     "g10-046"
+    ]
+   },
+   {
+    "historian": "Ian W. Toll",
+    "work": "The Conquering Tide: War in the Pacific Islands, 1942–1944 (2015)",
+    "point": "Toll explains the controversy over Spruance's decision to stay close to Saipan instead of pursuing the Japanese carriers, while showing that the Battle of the Philippine Sea nevertheless destroyed Japan's carrier air arm and its trained pilots beyond any hope of recovery.",
+    "sourceIds": [
+     "g10-047"
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "value": "≈ 156,000",
+    "label": "Allied soldiers landed in Normandy by sea and air on 6 June"
+   },
+   {
+    "value": "≈ 7,000",
+    "label": "Warships, transports and landing craft of Operation Neptune"
+   },
+   {
+    "value": "≈ 10,000 / ≈ 4,400",
+    "label": "Allied casualties on D-Day / of whom killed (research-based estimates)"
+   },
+   {
+    "value": "643",
+    "label": "Men, women and children murdered by the SS at Oradour-sur-Glane on 10 June"
+   },
+   {
+    "value": "≈ 6,000",
+    "label": "People killed in Britain by V-1 flying bombs, June 1944 – March 1945"
+   },
+   {
+    "value": "1.7–2.4 million",
+    "label": "Soviet soldiers committed to Operation Bagration (estimates vary with what is counted)"
+   },
+   {
+    "value": "3 carriers, ≈ 550–650 aircraft",
+    "label": "Japanese losses in the Battle of the Philippine Sea, 19–20 June"
+   }
+  ],
+  "whyItMatters": "June 1944 was the turning point at which Germany found itself squeezed from west, east and south at the same time. The Normandy landings opened the second front that Stalin had demanded since 1941, and within weeks nearly a million Allied soldiers were in France. Bagration tore open the centre of the Eastern Front, while Rome fell and the Luftwaffe was powerless to intervene. In the Pacific, the Philippine Sea ended Japan's hopes of a decisive naval victory, and Saipan brought Japan's cities within reach of American bombers. Germany answered with terror—flying bombs on London, massacres in France and Greece, and the deportations from Hungary. For Turkey, the fall of Menemencioğlu marked the end of balancing and the start of an open turn towards the Allies."
+ },
+ "tr": {
+  "title": "D-Günü: İkinci Cephe Açılıyor",
+  "dek": "Roma düştü, Müttefikler Normandiya'ya çıktı, Kızıl Ordu Merkez Ordular Grubu'nu dağıttı, ABD Donanması Japonya'nın uçak gemisi gücünü kırdı; Ankara'da ise Dışişleri Bakanı Menemencioğlu istifa etti.",
+  "summary": [
+   "Haziran 1944, Almanya'nın düşmanlarının aynı anda her yönden saldırdığı aydı. 4 Haziran'da Amerikan birlikleri, kurtarılan ilk Mihver başkenti olan Roma'ya girdi. İki gün sonra, 6 Haziran'da, 150.000'i aşkın Amerikan, İngiliz ve Kanadalı asker Normandiya plajlarına çıktı ya da havadan plajların gerisine indi: uzun zamandır beklenen \"ikinci cephe\" açılmıştı. Ay sonunda Müttefikler sağlam bir köprübaşını ve Cherbourg limanını ellerinde tutuyordu; ancak Caen hâlâ direniyordu. Almanya ilk \"misilleme silahı\" olan ve 13 Haziran'dan itibaren Londra'ya fırlatılan V-1 uçan bombasıyla ve Fransız sivillere yönelik terörle, özellikle de 10 Haziran'daki Oradour-sur-Glane katliamıyla karşılık verdi.",
+   "22 Haziran'da, Hitler'in Sovyetler Birliği'ni istila etmesinin tam üçüncü yıl dönümünde, Kızıl Ordu Beyaz Rusya'da Bagration Harekâtı'nı başlattı; bir hafta içinde Alman Merkez Ordular Grubu çökmeye başladı. Pasifik'te Amerikan kuvvetleri Mariana Adaları'ndaki Saipan'a çıktı ve 19-20 Haziran'daki Filipin Denizi Muharebesi'nde Japon uçak gemisi filosunun vurucu gücünü yok etti. Hindistan'da Imphal kuşatması kaldırıldı. Türkiye'de ise ticaret gemisi kılığına sokulmuş Alman savaş gemilerinin Boğazlar'dan geçmesi ve İngiltere'nin buna itiraz etmesi üzerine Dışişleri Bakanı Numan Menemencioğlu 15 Haziran'da istifa etti. Bu, Ankara'nın Müttefiklere yönelişinde atılan yeni bir adımdı."
+  ],
+  "keyDates": [
+   {
+    "date": "1944-06-04",
+    "text": "ABD 5. Ordusu'nun birlikleri, kurtarılan ilk Mihver başkenti olan Roma'ya girer; İngiltere'de fırtınalar Eisenhower'ı çıkarmayı 24 saat ertelemeye zorlar."
+   },
+   {
+    "date": "1944-06-05",
+    "text": "Eisenhower şafaktan önce Portsmouth yakınlarındaki Southwick House'ta çıkarmanın 6 Haziran'da yapılmasına karar verir; o gece yaklaşık 24.000 Müttefik paraşütçü ve planör askeri Normandiya'ya doğru havalanır."
+   },
+   {
+    "date": "1944-06-06",
+    "text": "D-Günü: Müttefik kuvvetleri Normandiya'da beş plaja çıkar: Utah, Omaha, Gold, Juno ve Sword; gece çöktüğünde yaklaşık 156.000 asker karaya çıkmış ya da iç kesimlere havadan inmiştir."
+   },
+   {
+    "date": "1944-06-07",
+    "text": "İngiliz birlikleri, Normandiya'da kurtarılan ilk büyükçe Fransız kasabası olan Bayeux'yü kurtarır."
+   },
+   {
+    "date": "1944-06-09",
+    "text": "Orta Fransa'daki Tulle'de SS Das Reich tümeninin askerleri bir direniş saldırısına misilleme olarak 99 erkeği katleder; Leningrad Cephesi Finlandiya'ya karşı taarruza hazırlanır."
+   },
+   {
+    "date": "1944-06-10",
+    "text": "Aynı SS tümeninin askerleri Oradour-sur-Glane'da kadın, erkek ve çocuktan oluşan 643 kişiyi katleder; Yunanistan'da SS polisi Distomo'da 218 köylüyü katleder; Karelya Kıstağı'nda Sovyet taarruzu başlar."
+   },
+   {
+    "date": "1944-06-12",
+    "text": "Amerikan birlikleri Carentan'ı alarak Utah ve Omaha çıkarma bölgelerini tek bir kesintisiz cephede birleştirir; Churchill Normandiya'yı ziyaret eder."
+   },
+   {
+    "date": "1944-06-13",
+    "text": "Londra'ya düşen ilk V-1 uçan bombası Bethnal Green'deki Grove Road'a isabet eder ve altı kişiyi öldürür; asıl V-1 saldırısı iki gece sonra başlar."
+   },
+   {
+    "date": "1944-06-14",
+    "text": "General de Gaulle Normandiya'ya çıkar ve Bayeux'de bir konuşma yaparak geçici hükûmetinin kurtarılan Fransa üzerindeki otoritesini ilan eder."
+   },
+   {
+    "date": "1944-06-15",
+    "text": "ABD deniz piyadeleri Mariana Adaları'ndaki Saipan'a çıkar; Ankara'da Dışişleri Bakanı Numan Menemencioğlu, Boğazlar'daki Alman gemileri tartışmasının ardından istifa eder."
+   },
+   {
+    "date": "1944-06-15",
+    "text": "15-16 Haziran gecesi Çin'den kalkan B-29 bombardıman uçakları Yawata'daki çelik fabrikalarına saldırır; bu, 1942'deki Doolittle baskınından bu yana Japonya'nın ana adalarına yapılan ilk saldırıdır."
+   },
+   {
+    "date": "1944-06-17",
+    "text": "Özgür Fransız birlikleri Elba adasına çıkar ve iki gün içinde adayı ele geçirir."
+   },
+   {
+    "date": "1944-06-18",
+    "text": "Hunan'daki Changsha Japonların eline düşer; İtalya'da Ivanoe Bonomi, Badoglio'nun yerine faşizm karşıtı yeni bir hükûmet kurar."
+   },
+   {
+    "date": "1944-06-19",
+    "text": "Filipin Denizi Muharebesi: ABD uçak gemisi avcıları \"Büyük Mariana Hindi Avı\"nda yüzlerce Japon uçağını düşürür; ABD denizaltıları da Taihō ve Shōkaku uçak gemilerini batırır."
+   },
+   {
+    "date": "1944-06-19",
+    "text": "Manş'ta büyük bir fırtına başlar; üç gün içinde Omaha Plajı açıklarındaki Amerikan yapay limanını parçalar ve Arromanches'taki İngiliz limanına hasar verir."
+   },
+   {
+    "date": "1944-06-20",
+    "text": "ABD uçak gemisi uçakları Japon uçak gemisi Hiyō'yu batırır; karanlıkta dönen pek çok Amerikan uçağının yakıtı biter. Sovyet birlikleri Finlandiya'dan Viborg'u alır."
+   },
+   {
+    "date": "1944-06-22",
+    "text": "Beyaz Rusya'da Bagration Harekâtı başlar; İngiliz ve Hint birlikleri Kohima-Imphal yolunun 109. milinde birleşerek Imphal kuşatmasına son verir; Roosevelt G.I. Yasası'nı imzalar."
+   },
+   {
+    "date": "1944-06-23",
+    "text": "Uluslararası Kızılhaç Komitesi'nden bir heyet, SS'in göz boyamak için sahte bir \"güzelleştirme\" yaptığı Theresienstadt gettosunu ziyaret eder."
+   },
+   {
+    "date": "1944-06-25",
+    "text": "Papa XII. Pius, Macaristan'daki Yahudilerin acılarına son verilmesi için Amiral Horthy'ye çağrıda bulunur; Normandiya'da İngiliz kuvvetleri Caen'ın batısında Epsom Harekâtı'na hazırlanır."
+   },
+   {
+    "date": "1944-06-26",
+    "text": "Cherbourg'un Alman komutanı teslim olur; Helsinki'de Cumhurbaşkanı Risto Ryti, Alman silahları karşılığında Ribbentrop'a ayrı bir barış yapmayacağına dair kişisel güvence verir."
+   },
+   {
+    "date": "1944-06-27",
+    "text": "Sovyet birlikleri, beş Alman tümeninin kuşatıldığı Vitebsk'i alır."
+   },
+   {
+    "date": "1944-06-28",
+    "text": "Hitler Mareşal Ernst Busch'u görevden alır ve çöken Merkez Ordular Grubu'nun komutasını Walter Model'e verir; Sovyet birlikleri Mogilev'i alır."
+   },
+   {
+    "date": "1944-06-29",
+    "text": "Sovyet birlikleri, yakınlarında on binlerce Alman askerini kuşattıktan sonra Bobruysk'u alır."
+   },
+   {
+    "date": "1944-06-30",
+    "text": "Rezső Kasztner'in SS ile yaptığı anlaşma sonucunda 1.684 Macar Yahudisini taşıyan bir tren Budapeşte'den ayrılır; İsveç Kralı V. Gustaf, sürgünlerin durdurulması için Horthy'ye çağrıda bulunur."
+   }
+  ],
+  "sections": [
+   {
+    "theater": "europe-west",
+    "heading": "D-Günü: 6 Haziran 1944",
+    "paragraphs": [
+     "Çıkarma 5 Haziran'a planlanmıştı; ama 4'ünde Manş'ı bir fırtına süpürdü ve Eisenhower harekâtı bir gün erteledi. O akşam başmeteoroloğu Albay James Stagg havada kısa bir düzelme olacağını öngördü. 5 Haziran'ın ilk saatlerinde Portsmouth yakınlarındaki Southwick House'ta komutanlarını dinleyen Eisenhower emri verdi: çıkarma 6 Haziran'da yapılacaktı. Atlantik'in açıklarında hava gözlem istasyonları bulunmayan Alman meteorologlar fırtınaların süreceğini sanıyordu. Rommel eşinin doğum günü için Almanya'daki evine gitmişti. Riskin farkında olan Eisenhower, çıkarma başarısız olursa yayımlanmak üzere bütün suçu üstlendiği kısa bir not yazdı.",
+     "Gece yarısından hemen sonra yaklaşık 24.000 Müttefik hava indirme askeri plajların gerisine inmeye başladı. İngiliz planör birlikleri Caen Kanalı ve Orne Nehri üzerindeki köprüleri, yani Pegasus Köprüsü'nü birkaç dakika içinde ele geçirdi; İngiliz 6. Hava İndirme Tümeni de doğu kanadını güvence altına aldı. Amerikan 82. ve 101. Hava İndirme Tümenleri Cotentin Yarımadası'na geniş bir alana dağılmış hâlde indi; ancak küçük gruplar savaşarak hedeflerine ulaştı ve Sainte-Mère-Église kasabasını aldı. Denizde, Overlord'un deniz ayağı olan Neptune Harekâtı kapsamında 7.000 kadar savaş gemisi, nakliye gemisi ve çıkarma aracından oluşan bir armada kıyıya yaklaşırken binlerce uçak Alman savunmasını bombaladı.",
+     "Denizden çıkarmalar, gelgit nedeniyle Amerikan plajlarında sabah 6.30'da, İngiliz ve Kanada plajlarında ise yaklaşık bir saat sonra başladı. Utah Plajı'nda ABD 4. Piyade Tümeni yanlış yere çıktı; ama burası zayıf savunuluyordu ve tümen 200'den az kayıpla karaya ayak bastı. Gold'da İngiliz 50. Tümeni, Juno'da Kanada 3. Tümeni ve Sword'da İngiliz 3. Tümeni plaj savunmasını aşarak iç kesimlere ilerledi; ilk dalgalarda ağır kayıplar vermelerine rağmen Kanadalılar en fazla ilerleyen birlikler oldu.",
+     "Omaha Plajı'nda ise işler neredeyse ters gitti. Hazırlık bombardımanı hedefini ıskalamış, açık denizde suya indirilen amfibi tankların çoğu dalgalı denizde batmıştı; plajın üzerindeki yamaçları da varlığı tam olarak tespit edilememiş bir Alman tümeni tutuyordu. ABD 1. ve 29. Piyade Tümenlerinin ilk dalgaları su kıyısında biçildi. Saatlerce sonuç pamuk ipliğine bağlı kaldı; ta ki genç subayların ve çavuşların önderliğindeki küçük asker grupları yamaçlara tırmanmayı başarana kadar. Omaha, Amerikalılara 2.000-2.400 kadar kayba mal oldu. Yakınlarda ABD Ranger'ları Pointe du Hoc'un kayalıklarına tırmandı; ama Alman toplarının iç kesimlere taşınmış olduğunu gördüler.",
+     "Gece çöktüğünde yaklaşık 156.000 Müttefik askeri karaya çıkmış ya da havadan inmişti. D-Günü'ndeki Müttefik kayıpları 10.000 civarındaydı; yakın tarihli araştırmalar bunların 4.400 kadarını ölü olarak sayar. Montgomery'nin ilk gün almayı umduğu Caen ise Almanların elinde kaldı. Almanların tepkisi yavaş ve karmaşıktı: Hitler geç saate kadar uyudu, zırhlı yedekler de onun izni olmadan hareket edemiyordu; izin ancak öğleden sonra geldi. 21. Zırhlı Tümen'in bir karşı saldırısı Juno ile Sword arasında denize kadar ulaştı, ama geri çekildi. Fortitude aldatmacasına kanan Alman komutanlar, asıl darbenin hâlâ Pas-de-Calais'ye ineceğine inanıyordu."
+    ]
+   },
+   {
+    "theater": "europe-west",
+    "heading": "Köprübaşını Tutmak: Bocage, Fırtına ve Cherbourg",
+    "paragraphs": [
+     "Sonraki günlerde Müttefikler çıkarma bölgelerini birleştirdi. İngiliz birlikleri 7 Haziran'da Bayeux'yü aldı; 12 Haziran'da da Amerikalılar Carentan'ı ele geçirerek Utah ile Omaha'yı birbirine bağladı. Churchill aynı gün plajları ziyaret etti. 14 Haziran'da de Gaulle karaya çıktı ve Bayeux'de coşkulu kalabalıklara hitap etti; sessiz sedasız geçici hükûmetinin görevlilerini yerleştirdi ve kurtarılan Fransa'nın bir Müttefik askerî yönetimi tarafından değil, Fransızlar tarafından yönetileceğini açıkça gösterdi. Kurtarılan bölgeleri kendi subaylarıyla yönetmeyi planlayan ve özel bir işgal parası bile bastıran Amerikalılar, kısa sürede bu gerçeği kabullenmek zorunda kaldı.",
+     "İç kesimlere ilerleyiş yavaştı. Amerikan plajlarının gerisinde, üzerinde sık çalılar bulunan yüksek toprak setlerle çevrili küçük tarlalardan oluşan ve savunmaya son derece elverişli \"bocage\" arazisi uzanıyordu. Her tarla için ayrı ayrı savaşmak gerekiyordu. Caen çevresinde İngilizler ve Kanadalılar, Alman zırhlı tümenlerinin büyük kısmıyla karşı karşıyaydı. Montgomery'nin şehri kanattan dolaşma girişimleri başarısız oldu; 26 Haziran'da Caen'ın batısında başlatılan Epsom Harekâtı da ağır bir bedelle toprak kazandı ama şehri alamadı. Yine de başka bir yerde saldırıya geçebilecek Alman zırhlı birliklerini üzerine çekti.",
+     "Sonra doğa bir kez daha araya girdi. 19-22 Haziran arasında Manş'ta on yılların en şiddetli fırtınası, Omaha Plajı açıklarındaki Mulberry kod adlı Amerikan yapay limanını parçaladı; Arromanches'taki İngiliz limanına da hasar verdi. Bu liman onarıldı ve aylarca kullanıldı. Yüzlerce çıkarma aracı karaya savruldu. İkmal malzemesi doğrudan plajlar üzerinden indirilmeye devam etti; ama Müttefiklerin acilen gerçek bir limana ihtiyacı vardı. Fırtına, iki tarafın da güçlerini artırmak için yarıştığı bir anda takviye birliklerin ve cephanenin karaya çıkarılmasını da geciktirdi.",
+     "Akla gelen ilk hedef, Cotentin Yarımadası'nın ucundaki Cherbourg'du. General J. Lawton Collins komutasındaki ABD 7. Kolordusu 18 Haziran'a kadar yarımadayı enlemesine kesti ve ardından kuzeye döndü. 26 Haziran'da Cherbourg'un Alman komutanı teslim oldu; son tabyalar da sonraki günlerde düştü. Ama Alman istihkâmcıları limanı öylesine tahrip etmişti ki haftalarca kullanılamadı. Haziran sonunda 850.000 kadar Müttefik askeri Normandiya'ya çıkmıştı; ama asıl yarma harekâtı hâlâ önlerindeydi."
+    ]
+   },
+   {
+    "theater": "mediterranean",
+    "heading": "Roma Düşüyor",
+    "paragraphs": [
+     "Kesselring Roma için savaşmamaya karar vermişti; 4 Haziran'da son Alman birlikleri kuzeye çekildi. O akşam 5. Ordu'nun Amerikan askerleri, pek çok İtalyan kasabasının başına gelen yıkımdan kurtulmuş olan şehre girdi; köprüleri sağlamdı, anıtları da büyük ölçüde zarar görmemişti. Romalılar onları karşılamak için sokaklara döküldü. 5 Haziran'da General Clark, Capitol Tepesi'nde bir basın toplantısı düzenledi; ama bu zafer bir gün içinde Normandiya'dan gelen haberlerin gölgesinde kaldı.",
+     "Roma'nın kurtuluşu İtalyan siyasetini değiştirdi. Kral III. Vittorio Emanuele verdiği söz üzerine yetkilerini oğlu Umberto'ya \"Krallık Naibi\" sıfatıyla devretti. Mussolini'ye uzun süre hizmet etmiş olması yüzünden itibarı zedelenmiş olan Mareşal Badoglio, 18 Haziran'da yerini Ulusal Kurtuluş Komitesi partilerince desteklenen ve Mussolini öncesi dönemden kalma faşizm karşıtı bir politikacı olan Ivanoe Bonomi başkanlığındaki bir hükûmete bıraktı. Badoglio'nun görevde kalmasını isteyen Churchill bu değişiklikten hoşnut olmadı; ama Müttefikler durumu kabullendi.",
+     "Alman ordusu, kuzey Apeninler'deki yeni tahkimat zinciri Gotik Hattı'na doğru düzenli bir biçimde, yol boyunca oyalama muharebeleri vererek çekildi. 17 Haziran'da Fransız birlikleri Elba adasına çıktı ve iki gün içinde adayı aldı. Ne var ki İtalya'daki Müttefik orduları kısa süre sonra zayıfladı: Fransız kolordusu da dâhil birkaç tümen, Güney Fransa'ya yapılacak bir çıkarmaya hazırlanmak üzere cepheden çekildi ve İtalya seferi her zamankinden daha fazla ikincil bir cepheye dönüştü."
+    ]
+   },
+   {
+    "theater": "resistance",
+    "heading": "Misillemeler: Tulle, Oradour ve Distomo",
+    "paragraphs": [
+     "D-Günü'nde BBC şifreli mesajlarını yayınladı ve Fransız direnişi ayaklandı. Fransa'nın dört bir yanında demiryolu hatları, telefon kabloları ve yollar kesildi; bazı bölgelerde direnişçiler kasabaları açıkça ele geçirdi. Almanlar teröre başvurdu. Güneybatıdaki Montauban bölgesinden Normandiya'ya gönderilen 2. SS Zırhlı Tümeni \"Das Reich\", kuzeye giderken defalarca pusuya düşürüldü; askerleri de öfkelerini acımasızca sivillerden çıkardı. Vercors platosunda ve başka yerlerde bazı makiler kurtuluşun an meselesi olduğuna inanarak açıkça toplandı ve sonraki haftalarda bunun ağır bedelini ödedi.",
+     "9 Haziran'da, direnişin Tulle'deki Alman garnizonuna saldırmasının ardından tümenin askerleri kasabayı geri aldı ve topladıkları erkekler arasından seçtikleri 99 kişiyi kasaba halkının gözü önünde katletti; 150 kadar kişi daha Almanya'ya sürüldü ve bunların pek çoğu hayatını kaybetti. Ertesi gün, 10 Haziran'da, tümenin bir bölüğü Limoges yakınlarındaki Oradour-sur-Glane köyünü kuşattı. Askerler erkekleri kadınlardan ve çocuklardan ayırdı ve aralarında 200'den fazla çocuğun da bulunduğu 643 kişiyi katlettikten sonra köyü yerle bir etti. Yalnızca bir avuç insan hayatta kaldı. Katliamın açık bir askerî nedeni hiçbir zaman ortaya konamadı.",
+     "Savaştan sonra General de Gaulle, Oradour harabelerinin bir anıt olarak olduğu gibi korunmasına karar verdi; yakınlarda yeni bir köy kuruldu. 1953'te Bordeaux'da görülen dava Fransa'da acı tartışmalara yol açtı; çünkü sanıkların bir kısmı zorla SS'e alınmış Alsaslılardı ve bunlar daha sonra affedildi. Oradour, Fransa'daki Nazi suçlarının en bilinen simgesi olmayı sürdürüyor; harabelerin yanında 1999'da açılan anma merkezi dünyanın dört bir yanından ziyaretçi kabul ediyor.",
+     "Aynı gün, 10 Haziran'da, Yunanistan'da Distomo köyü yakınlarında partizanların saldırısına uğrayan bir SS polis birliği köye geri döndü ve aralarında kadınların, çocukların ve yaşlıların da bulunduğu 218 köylüyü katletti. İtalya'da da cephe kuzeye kaydıkça köylere yönelik Alman misillemeleri yaz boyunca arttı. Her yerde Nazilerin direnişe cevabı sivillerin toplu olarak cezalandırılmasıydı. Savaştan sonra Distomo kurbanlarının yakınları tazminat için Yunan ve Alman mahkemelerinde on yıllarca mücadele etti; katliam iki ülke arasında hâlâ acı bir mesele olmayı sürdürüyor."
+    ]
+   },
+   {
+    "theater": "air-war",
+    "heading": "Uçan Bombalar",
+    "paragraphs": [
+     "D-Günü'nden bir hafta sonra Hitler ilk \"misilleme silahı\"nı (Vergeltungswaffe) devreye soktu. V-1, Kuzey Fransa'daki rampalardan fırlatılan ve Londra'ya yöneltilen pilotsuz bir uçan bombaydı. Başkente ulaşan ilki 13 Haziran sabahının erken saatlerinde Bethnal Green'deki Grove Road'a düştü ve altı kişiyi öldürdü. İki gece sonra saldırı bütün şiddetiyle başladı; tek bir gecede yüzlercesi fırlatıldı. Almanlar uçan bombaların İngiliz moralini çökerteceğini ve Müttefikleri bombardıman uçaklarını Normandiya'daki ordularını desteklemekten alıkoymaya zorlayacağını umuyordu.",
+     "Londralılar kısa sürede, V-1'e \"doodlebug\" ve \"vızıltılı bomba\" lakaplarını kazandıran motor sesinden korkmayı öğrendi. Motor sustuğunda bomba düşüyor, insanların sığınmak için yalnızca birkaç saniyesi kalıyordu. 18 Haziran'da bir V-1, Buckingham Sarayı yakınlarındaki Muhafız Şapeli'ne bir pazar ayini sırasında isabet etti ve 121 kişiyi öldürdü. Çocuklar ve anneler yeniden büyük sayılarla başkentten tahliye edildi; yıllardır bombalara katlanan bir halk üzerindeki baskı muazzamdı.",
+     "İngiliz savunması hızla uyum sağladı. Avcı uçakları bombaları düşürmek için kıyı boyunca devriye gezdi, uçaksavar topları deniz üzerine ateş edebilecekleri güney kıyısına taşındı, Londra'nın çevresinde de balon barajı kuruldu. İngiliz istihbaratı, bombaların nereye düştüğü konusunda Almanlara yanıltıcı raporlar iletmek için çift taraflı ajanları da kullandı. Müttefik bombardıman uçakları fırlatma üslerini vurdu. Yine de son fırlatma üsleri 1945'te ele geçirildiğinde V-1'ler Britanya'da 6.000 kadar insanı öldürmüştü."
+    ]
+   },
+   {
+    "theater": "europe-east",
+    "heading": "Bagration: Merkez Ordular Grubu'nun Çöküşü",
+    "paragraphs": [
+     "Stalin müttefiklerine Fransa çıkarmasıyla eş zamanlı büyük bir taarruz sözü vermişti. Adını 1812'de Napolyon'a karşı savaşan Gürcü asıllı bir generalden alan Bagration kod adlı Sovyet planı, Beyaz Rusya'daki Alman Merkez Ordular Grubu'nu hedef alıyordu. Ustaca bir aldatma, yani \"maskirovka\", Alman Yüksek Komutanlığı'nı asıl darbenin daha güneyde, Alman zırhlı tümenlerinin çoğunun toplandığı Ukrayna'da ineceğine inandırdı. Kızıl Ordu, Beyaz Rusya karşısında Mareşal Jukov ile Vasilevski'nin eşgüdümünde dört cepheyi gizlice topladı: binlerce tank ve uçakla desteklenen bir milyonu çok aşan asker.",
+     "19-20 Haziran gecelerinde Sovyet partizanları Beyaz Rusya'nın dört bir yanında demiryolu hatlarını havaya uçurarak Alman ikmalini felç etti. 22 Haziran'da, Hitler'in Sovyetler Birliği'ni istila etmesinin tam üçüncü yıl dönümünde, Sovyet keşif saldırıları başladı; 23-24 Haziran'da ise asıl taarruz yüzlerce kilometrelik bir cephe boyunca savunmayı yardı. Hitler, Vitebsk, Orşa, Mogilev ve Bobruysk gibi kilit şehirleri sonuna kadar savunulacak \"müstahkem mevkiler\" ilan etmişti. Bunların garnizonları kısa sürede kuşatıldı. Vitebsk 27 Haziran'da, Mogilev 28 Haziran'da, on binlerce Alman askerinin kapana kısıldığı Bobruysk ise 29 Haziran'da düştü. Hitler Mareşal Ernst Busch'u görevden aldı ve yerine Model'i gönderdi.",
+     "Birkaç gün içinde bir zamanlar Moskova kapılarına dayanmış olan Merkez Ordular Grubu dağılıyordu; Minsk yolu açıktı. David Glantz ve başka tarihçiler Bagration'ı Alman askerî tarihinin en ağır yenilgisi olarak görür. Normandiya'daki muharebelerle aynı zamana denk gelmesi, Almanya'nın bir cepheden ötekine kuvvet kaydıramayacağı anlamına geliyordu. Bu arada Sovyet hatlarının gerisinde NKVD bir toplu cezalandırmayı daha tamamladı: haziran sonunda Kırım'ın Rumları, Bulgarları ve Ermenileri Orta Asya'ya sürüldü.",
+     "Kuzeyde Kızıl Ordu Finlandiya'ya yöneldi. 10 Haziran'da Leningrad Cephesi Karelya Kıstağı'nda saldırıya geçti, Fin savunmasını yardı ve 20 Haziran'da Finlandiya'nın 1940'tan önceki ikinci büyük şehri Viborg'u aldı. Çaresiz kalan Fin hükûmeti Almanya'dan yardım istedi. Ribbentrop uçakla Helsinki'ye geldi ve 26 Haziran'da Cumhurbaşkanı Risto Ryti, Alman silahları ve uçakları karşılığında ayrı bir barış yapmayacağına dair kişisel güvence verdi. Haziran sonundan itibaren Tali-Ihantala'da Finler nihayet Sovyet ilerleyişini durdurdu."
+    ]
+   },
+   {
+    "theater": "pacific",
+    "heading": "Saipan ve Filipin Denizi Muharebesi",
+    "paragraphs": [
+     "Mariana Adaları'ndaki Saipan, Tokyo'ya yaklaşık 2.300 km uzaklıktaydı; yani yeni Amerikan B-29 bombardıman uçağının menzili içindeydi. Ada, Japonya'nın iç savunma çevresinin bir parçasıydı ve binlerce Japon yerleşimciye ev sahipliği yapıyordu. 15 Haziran'da 2. ve 4. Deniz Piyade Tümenleri ağır ateş altında adanın güneybatı kıyısına çıktı; ardından Kara Kuvvetleri'nin 27. Piyade Tümeni geldi. Yaklaşık 30.000 Japon savunucu Tapotchau Dağı çevresindeki sırtlardan ve mağaralardan savaştı; ada için muharebe temmuz başına kadar sürecekti.",
+     "Japon donanması bu anı bekliyordu. A-Go Harekâtı çerçevesinde Koramiral Ozawa Jisaburō'nun dokuz uçak gemisi ve 450 kadar uçaktan oluşan Hareketli Filosu, Amerikan filosuna saldırmak üzere yola çıktı. Mitscher'in on beş uçak gemisi ve 900'e yakın uçağıyla ABD 5. Filosu'na komuta eden Amiral Raymond Spruance ise ilk görevinin çıkarmayı korumak olduğuna karar verdi ve düşmanı aramak için batıya açılmak yerine filosunu Saipan'a yakın tuttu.",
+     "19 Haziran'da Japonlar dalga dalga uçak gönderdi. Radarın yönlendirdiği Amerikan avcı pilotları, yeni Hellcat uçaklarıyla onları çok uzaklarda karşıladı ve çoğunu düşürdü; geçebilen birkaç uçak da pek hasar veremedi. ABD'li pilotlar bu muharebeye \"Büyük Mariana Hindi Avı\" dedi. Aynı gün iki Amerikan denizaltısı, Ozawa'nın amiral gemisi Taihō ile Shōkaku uçak gemilerini batırdı. 20 Haziran'da Mitscher öğleden sonra geç saatte, en uç menzilde bir saldırı başlattı ve Hiyō uçak gemisini batırdı. Karanlıkta dönen pek çok Amerikan uçağının yakıtı bitti; Mitscher, denizaltı tehlikesine rağmen uçak gemilerinin ışıklarını yakmalarını emretti ve denize inmek zorunda kalan mürettebatın çoğu kurtarıldı.",
+     "Japonya üç uçak gemisi ve 550-650 kadar uçak kaybetti; eğitimli deniz havacılarının kalanlarının çoğu da gitmişti. Amerikalılar ise çoğu gece dönüşünde olmak üzere 120 kadar uçak yitirdi. Bazı subaylar Japon filosunun kaçmasına izin verdiği için Spruance'ı eleştirdi; ama Japon deniz hava gücü bir daha asla toparlanamadı. Bu arada 15-16 Haziran gecesi Çin'deki Chengdu yakınlarındaki üslerden kalkan B-29'lar Kyushu'daki Yawata çelik fabrikalarına saldırdı; bu, 1942'den beri Japonya'nın ana adalarına yapılan ilk baskındı.",
+     "Asya'nın başka yerlerinde tablo karışıktı. Çin'de Ichi-Go sürdü: Changsha 18 Haziran'da düştü ve ay sonunda Japonlar, Çinli savunucularının altı haftadan fazla direneceği Hengyang'ı kuşattı. Hindistan'da ise 22 Haziran'da Kohima'dan ilerleyen İngiliz birlikleri Imphal'den gelen Hint birlikleriyle iki kasaba arasındaki yolun 109. milinde buluştu; Imphal kuşatması sona ermişti. Açlık çeken ve muson yağmurlarında hastalıkla kırılan Japon 15. Ordusu, on binlerce askerinin öleceği felaket dolu bir geri çekilmeye başladı."
+    ]
+   },
+   {
+    "theater": "holocaust",
+    "heading": "Macaristan, Auschwitz ve Bombalama Sorusu",
+    "paragraphs": [
+     "Haziran boyunca Macaristan'dan kalkan sürgün trenleri amansız bir hızla devam etti. Macar taşrası bölge bölge Yahudilerden boşaltıldı; ay sonunda jandarma Budapeşte çevresindeki banliyölerin Yahudilerini sürmeye hazırlanıyordu. Başkentin kendisinde ise Yahudiler sarı yıldızla işaretlenmiş 2.000 kadar binaya taşınmaya zorlandı. Auschwitz-Birkenau'da katliam, kamp tarihinin en yoğun düzeyine ulaştı. Almanya'nın tam yetkili temsilcisi Edmund Veesenmayer, sürülenlerin sayısını bürokratik bir titizlikle Berlin'e rapor ediyordu.",
+     "Olup bitenlere dair bilgi artık hızla yayılıyordu. Vrba-Wetzler raporunun ve kaçmayı başaran başka mahkûmların anlatımlarının kopyaları İsviçre'ye ulaştı ve haziran sonundan itibaren İsviçre basınında yayımlandı; Londra ve Washington'daki hükûmetlere de ulaştı. Savaş Mültecileri Kurulu ve Yahudi kuruluşları harekete geçilmesi için baskı yaptı. Papa XII. Pius 25 Haziran'da, İsveç Kralı V. Gustaf da 30 Haziran'da Horthy'ye çağrıda bulundu; Roosevelt uyarılarını yineledi. Bu baskı altında ve kendi geleceğinden korkan Horthy, temmuz başında sürgünlerin durdurulmasını emredecekti.",
+     "Aralarında Slovakya'daki Haham Michael Dov Weissmandl'ın da bulunduğu Yahudi liderler, Müttefiklerden Macaristan'dan Auschwitz'e giden demiryolu hatlarını ve kampın kendisini bombalamalarını istedi. Haziran ve temmuzda bu talepler Londra'ya ve Washington'a ulaştı; ancak ABD Savaş Bakanlığı bunları askerî çabadan kaynak saptırmak olarak görüp reddetti, İngilizler de harekete geçmedi. Bombalamanın hayat kurtarıp kurtaramayacağı, Müttefikler ve Holokost hakkında en çok tartışılan sorulardan biri olmayı sürdürüyor.",
+     "Tek tek kurtarma çabaları da sürdü. 30 Haziran'da Rezső Kasztner'in SS ile yaptığı bir anlaşma sonucunda 1.684 Yahudiyi taşıyan bir tren Budapeşte'den ayrıldı; yolcuları Bergen-Belsen'de geçen aylardan sonra İsviçre'ye ulaştı. 23 Haziran'da SS, Theresienstadt'ı ziyaret eden bir Kızılhaç heyetini gettoda sahnelenen sahte bir \"güzelleştirme\" ile kandırdı; ziyaretçilerin olumlu raporu gerçeğin gizlenmesine yardım etti. Haziran ortasında ise 2.000'e yakın Korfu Yahudisi toplanarak Auschwitz'e sürüldü."
+    ]
+   }
+  ],
+  "turkey": {
+   "heading": "Türkiye: Boğazlar'daki Alman Gemileri ve Menemencioğlu'nun Düşüşü",
+   "paragraphs": [
+    "Mayısta Kırım'ı kaybeden Alman donanması, bazı gemilerini Karadeniz'den çok ihtiyaç duyulan Ege'ye aktarmak istiyordu. Bunun tek yolu İstanbul ve Çanakkale Boğazları'ydı. Türkiye'ye Boğazlar üzerinde denetim yetkisi veren 1936 tarihli Montrö Boğazlar Sözleşmesi'ne göre Türkiye tarafsız kaldığı sürece savaşan devletlerin savaş gemileri Boğazlar'dan geçemezdi. Buna rağmen mayıs sonu ve haziran başında, ticaret gemisi kılığına sokulmuş küçük silahlı yardımcı gemilerden birkaçı Türkiye'nin izniyle Boğazlar'dan geçti.",
+    "İngiltere, bu gemilerin kılık değiştirmiş savaş gemileri olduğunda ısrar ederek şiddetle itiraz etti. Bunun üzerine Türk makamları sonraki Alman gemilerini durdurup aradı, gemilerde saklanmış silahlar ve askerî teçhizat buldu ve geçişlerine izin vermedi. Olay Ankara için ciddi bir mahcubiyet kaynağı oldu. Londra'da ise 1942'den beri Türkiye'nin dikkatli denge politikasının mimarı olan ve İngilizlerin uzun süredir Almanya'ya fazla yumuşak davrandığını düşündüğü Dışişleri Bakanı Numan Menemencioğlu sorumlu tutuldu.",
+    "Menemencioğlu 15 Haziran'da istifa etti. Başbakan Şükrü Saracoğlu Dışişleri Bakanlığı'nı bizzat üstlendi; eylülde ise Hasan Saka dışişleri bakanı olacaktı. Menemencioğlu İnönü döneminin en usta diplomatlarından biriydi; Normandiya çıkarması ve Sovyet yaz taarruzu Almanya'nın yenilgisinin yakın olduğunu gösterdiği bir anda gelen ayrılışı, Ankara'da da Londra'da da Müttefiklere yönelik bir jest olarak yorumlandı.",
+    "Türk politikası artık galipler safında bir yer edinmeyi ve Kızıl Ordu Balkanlar'a ulaşmadan önce İngiltere ve Birleşik Devletler ile ilişkileri onarmayı amaçlıyordu. Nisandaki krom ambargosu ve haziranda Menemencioğlu'nun düşüşü, 2 Ağustos 1944'te Türkiye Büyük Millet Meclisi'nin Almanya ile diplomatik ve ekonomik ilişkileri kesme kararına varan yolun adımlarıydı. Bu arada Romanya'dan Yahudi mülteci taşıyan küçük gemiler İstanbul'a gelmeyi sürdürüyordu."
+   ]
+  },
+  "voices": [
+   {
+    "quote": "Müttefik Seferî Kuvvetleri'nin askerleri, denizcileri ve havacıları! Aylardır uğrunda çabaladığımız Büyük Haçlı Seferi'ne çıkmak üzeresiniz. Dünyanın gözü üzerinizde.",
+    "speaker": "Dwight D. Eisenhower",
+    "role": "Müttefik Seferî Kuvvetleri Başkomutanı",
+    "date": "1944-06-06",
+    "context": "D-Günü'nün arifesinde çıkarma kuvvetlerinin her askerine, denizcisine ve havacısına dağıtılan günlük emrin girişi (çeviri).",
+    "sourceIds": [
+     "g10-138"
+    ]
+   },
+   {
+    "quote": "Tam bir Zaferden daha azını kabul etmeyeceğiz! İyi şanslar! Ve bu büyük ve soylu girişime Yüce Tanrı'nın lütfunu dileyelim.",
+    "speaker": "Dwight D. Eisenhower",
+    "role": "Müttefik Seferî Kuvvetleri Başkomutanı",
+    "date": "1944-06-06",
+    "context": "Aynı günlük emrin kapanış cümleleri (çeviri).",
+    "sourceIds": [
+     "g10-138"
+    ]
+   },
+   {
+    "quote": "Cherbourg-Le Havre bölgesindeki çıkarmalarımız yeterli bir mevzi kazanamadı ve birlikleri geri çektim. Bu zamanda ve bu yerde saldırma kararım, elimizdeki en iyi bilgilere dayanıyordu. Kara birlikleri, hava kuvvetleri ve Donanma cesaretin ve göreve bağlılığın yapabileceği her şeyi yaptı. Bu girişim için bir suç ya da kusur aranacaksa, o yalnızca bana aittir.",
+    "speaker": "Dwight D. Eisenhower",
+    "role": "Müttefik Seferî Kuvvetleri Başkomutanı",
+    "date": "1944-06-05",
+    "context": "Çıkarma başarısız olursa diye hazırlanan ve hiç kullanılmayan el yazısı not. Anın gerginliği içinde Eisenhower notun tarihini \"5 Temmuz\" olarak yazmıştı (çeviri).",
+    "sourceIds": [
+     "g10-139"
+    ]
+   },
+   {
+    "quote": "Yüce Tanrım: Milletimizin gururu olan oğullarımız bugün büyük bir işe, Cumhuriyetimizi, dinimizi ve medeniyetimizi korumak ve acı çeken insanlığı özgürlüğe kavuşturmak için bir mücadeleye giriştiler.",
+    "speaker": "Franklin D. Roosevelt",
+    "role": "ABD Başkanı",
+    "date": "1944-06-06",
+    "context": "Roosevelt'in D-Günü akşamı radyodan ulusa okuduğu duanın girişi (çeviri).",
+    "sourceIds": [
+     "g10-140"
+    ]
+   },
+   {
+    "quote": "…savaş tarihi, ölçeği, tasarımının genişliği ve ustaca uygulanışı bakımından buna benzer başka bir girişim bilmez.",
+    "speaker": "Josef Stalin",
+    "role": "SSCB Halk Komiserleri Konseyi Başkanı",
+    "date": "1944-06-11",
+    "context": "Stalin'in Normandiya çıkarması üzerine Churchill'e gönderdiği mesaj; savaş dönemi yazışmalarının resmî çevirisinden (çeviri).",
+    "sourceIds": [
+     "g10-141",
+     "g10-160"
+    ]
+   }
+  ],
+  "historians": [
+   {
+    "historian": "Antony Beevor",
+    "work": "D-Day: The Battle for Normandy (2009)",
+    "point": "Beevor, çıkarmaların dramını seferin Normandiya halkına ödettiği korkunç bedelle birlikte ele alır: binlerce sivil Müttefik bombardımanı ve top ateşiyle hayatını kaybetmiştir. Ayrıca D-Günü'nü izleyen haftalarda iki tarafın da gösterdiği muharebe vahşetini vurgular.",
+    "sourceIds": [
+     "g10-142"
+    ]
+   },
+   {
+    "historian": "Max Hastings",
+    "work": "Overlord: D-Day and the Battle for Normandy (1984)",
+    "point": "Hastings, Normandiya'daki Alman ordusunun asker asker karşılaştırıldığında Müttefik ordularından daha büyük bir taktik ustalıkla savaştığını, Müttefik zaferinin ise her şeyden önce ezici maddi üstünlüğe, hava hâkimiyetine ve topçunun ağırlığına dayandığını savunur.",
+    "sourceIds": [
+     "g10-143"
+    ]
+   },
+   {
+    "historian": "David M. Glantz ve Jonathan M. House",
+    "work": "When Titans Clashed: How the Red Army Stopped Hitler (1995)",
+    "point": "Glantz ve House, Bagration'ı Kızıl Ordu'nun en büyük harekâtlarından biri ve Almanya'nın savaştaki en ağır yenilgisi olarak sunar; Alman Yüksek Komutanlığı'nın asıl darbeyi Ukrayna'da beklemesini Sovyet aldatmasına bağlar ve Hitler'in \"müstahkem mevki\" emirlerinin kurtulabilecek garnizonları yok olmaya mahkûm ettiğini vurgular.",
+    "sourceIds": [
+     "g10-046"
+    ]
+   },
+   {
+    "historian": "Ian W. Toll",
+    "work": "The Conquering Tide: War in the Pacific Islands, 1942–1944 (2015)",
+    "point": "Toll, Spruance'ın Japon uçak gemilerinin peşine düşmek yerine Saipan'ın yakınında kalma kararı etrafındaki tartışmayı açıklar; bununla birlikte Filipin Denizi Muharebesi'nin Japonya'nın uçak gemisi hava gücünü ve eğitimli pilotlarını bir daha toparlanamayacak biçimde yok ettiğini gösterir.",
+    "sourceIds": [
+     "g10-047"
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "value": "≈ 156.000",
+    "label": "6 Haziran'da denizden ve havadan Normandiya'ya indirilen Müttefik askeri"
+   },
+   {
+    "value": "≈ 7.000",
+    "label": "Neptune Harekâtı'na katılan savaş gemisi, nakliye gemisi ve çıkarma aracı"
+   },
+   {
+    "value": "≈ 10.000 / ≈ 4.400",
+    "label": "D-Günü'nde Müttefik kayıpları / bunlardan ölenler (araştırmalara dayalı tahminler)"
+   },
+   {
+    "value": "643",
+    "label": "10 Haziran'da Oradour-sur-Glane'da SS tarafından katledilen kadın, erkek ve çocuk"
+   },
+   {
+    "value": "≈ 6.000",
+    "label": "Haziran 1944 – Mart 1945 arasında Britanya'da V-1 uçan bombalarının öldürdüğü insan"
+   },
+   {
+    "value": "1,7-2,4 milyon",
+    "label": "Bagration Harekâtı'na katılan Sovyet askeri (neyin sayıldığına göre tahminler değişir)"
+   },
+   {
+    "value": "3 uçak gemisi, ≈ 550-650 uçak",
+    "label": "19-20 Haziran'daki Filipin Denizi Muharebesi'nde Japon kayıpları"
+   }
+  ],
+  "whyItMatters": "Haziran 1944, Almanya'nın aynı anda batıdan, doğudan ve güneyden sıkıştırıldığı dönüm noktasıydı. Normandiya Çıkarması, Stalin'in 1941'den beri talep ettiği ikinci cepheyi açtı ve birkaç hafta içinde Fransa'daki Müttefik askerlerinin sayısı bir milyona yaklaştı. Bagration Doğu Cephesi'nin ortasını yarıp açarken Roma düştü ve Luftwaffe müdahale edemedi. Pasifik'te Filipin Denizi Muharebesi Japonya'nın belirleyici bir deniz zaferi umutlarına son verdi; Saipan da Japon şehirlerini Amerikan bombardıman uçaklarının menziline soktu. Almanya buna terörle cevap verdi: Londra'ya uçan bombalar, Fransa'da ve Yunanistan'da katliamlar ve Macaristan'dan sürgünler. Türkiye için Menemencioğlu'nun düşüşü, denge siyasetinin sonunu ve Müttefiklere açık bir yönelişin başlangıcını işaret ediyordu."
+ },
+ "sourceIds": [
+  "g10-017",
+  "g10-030",
+  "g10-031",
+  "g10-032",
+  "g10-033",
+  "g10-034",
+  "g10-038",
+  "g10-039",
+  "g10-044",
+  "g10-045",
+  "g10-046",
+  "g10-047",
+  "g10-049",
+  "g10-050",
+  "g10-054",
+  "g10-058",
+  "g10-060",
+  "g10-061",
+  "g10-066",
+  "g10-075",
+  "g10-077",
+  "g10-079",
+  "g10-084",
+  "g10-085",
+  "g10-086",
+  "g10-090",
+  "g10-092",
+  "g10-093",
+  "g10-099",
+  "g10-100",
+  "g10-103",
+  "g10-107",
+  "g10-108",
+  "g10-110",
+  "g10-111",
+  "g10-112",
+  "g10-114",
+  "g10-117",
+  "g10-118",
+  "g10-119",
+  "g10-120",
+  "g10-122",
+  "g10-124",
+  "g10-129",
+  "g10-132",
+  "g10-136",
+  "g10-137",
+  "g10-138",
+  "g10-139",
+  "g10-140",
+  "g10-141",
+  "g10-142",
+  "g10-143",
+  "g10-144",
+  "g10-145",
+  "g10-146",
+  "g10-147",
+  "g10-148",
+  "g10-149",
+  "g10-150",
+  "g10-151",
+  "g10-152",
+  "g10-153",
+  "g10-154",
+  "g10-155",
+  "g10-156",
+  "g10-157",
+  "g10-158",
+  "g10-159",
+  "g10-160"
+ ]
+}

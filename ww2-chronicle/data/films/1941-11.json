@@ -1,0 +1,176 @@
+{
+  "id": "1941-11",
+  "title": {
+    "en": "Frost and Fog",
+    "tr": "Ayaz ve Sis"
+  },
+  "logline": {
+    "en": "As frost grips Russia, Stalin summons Russia's great ancestors on snowy Red Square, trucks cross the ice to starving Leningrad, Britain strikes in the desert and two warships destroy each other off Australia — while talks in Washington collapse and a Japanese carrier fleet slips into the northern fog.",
+    "tr": "Rusya'yı ayaz sararken Stalin karlı Kızıl Meydan'da büyük ataları anar, kamyonlar buzun üzerinden aç Leningrad'a ulaşır, İngiltere çölde saldırıya geçer ve iki savaş gemisi Avustralya açıklarında birbirini batırır; bu arada Washington'daki görüşmeler çökerken bir Japon uçak gemisi filosu kuzeyin sisine karışır."
+  },
+  "newCharacters": [
+    {"id": "nomura", "name": {"en": "Kichisaburō Nomura", "tr": "Kiçisaburo Nomura"}, "look": "tall, heavily built man in his sixties, close-cropped grey hair, broad round face, dark double-breasted civilian suit, white shirt and dark tie"},
+    {"id": "kurusu", "name": {"en": "Saburō Kurusu", "tr": "Saburo Kurusu"}, "look": "slim man in his fifties, neatly parted dark hair, small moustache, dark civilian suit, white shirt and dark tie"}
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "east-europe",
+        "markers": [
+          {"name": {"en": "Leningrad", "tr": "Leningrad"}, "lon": 30.32, "lat": 59.94, "kind": "siege"},
+          {"name": {"en": "Tikhvin", "tr": "Tihvin"}, "lon": 33.6, "lat": 59.64, "kind": "battle"},
+          {"name": {"en": "Moscow", "tr": "Moskova"}, "lon": 37.62, "lat": 55.75, "kind": "city"},
+          {"name": {"en": "Tula", "tr": "Tula"}, "lon": 37.62, "lat": 54.2, "kind": "battle"},
+          {"name": {"en": "Sevastopol", "tr": "Sivastopol"}, "lon": 33.52, "lat": 44.6, "kind": "siege"},
+          {"name": {"en": "Kerch", "tr": "Kerç"}, "lon": 36.47, "lat": 45.36, "kind": "battle"},
+          {"name": {"en": "Rostov", "tr": "Rostov"}, "lon": 39.72, "lat": 47.23, "kind": "battle"}
+        ],
+        "arrows": [
+          {"from": [31.7, 59.1], "to": [33.5, 59.6], "side": "axis"},
+          {"from": [35.9, 56.86], "to": [37.45, 56.28], "side": "axis"},
+          {"from": [35.95, 56.03], "to": [37.35, 56.0], "side": "axis"},
+          {"from": [37.2, 53.9], "to": [38.1, 54.8], "side": "axis"},
+          {"from": [33.8, 46.1], "to": [36.3, 45.35], "side": "axis"},
+          {"from": [38.9, 47.2], "to": [39.6, 47.23], "side": "axis"},
+          {"from": [40.6, 47.7], "to": [39.8, 47.28], "side": "soviet"}
+        ]
+      },
+      "caption": {
+        "en": "EASTERN FRONT · NOVEMBER 1941",
+        "tr": "DOĞU CEPHESİ · KASIM 1941"
+      },
+      "characters": [],
+      "action": "Frost creeps across the dark map from the north. Grey arrows curl round Moscow from the north-west and the south, stab towards Tikhvin near Lake Ladoga and sweep across the Crimea to Kerch; one reaches Rostov — then a Soviet arrow drives it back.",
+      "lines": [
+        {"speaker": "narrator", "type": "narration", "en": "November 1941. The mud freezes, and Hitler orders a last drive on Moscow.", "tr": "Kasım 1941. Çamur donar; Hitler, Moskova'ya son bir taarruz emreder."},
+        {"speaker": "narrator", "type": "narration", "en": "In the south the Germans take the Crimea and Rostov — but on 29 November Rostov is retaken.", "tr": "Güneyde Almanlar Kırım'ı ve Rostov'u alır; ama 29 Kasım'da Kızıl Ordu Rostov'u geri alır."}
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": {
+        "venue": "square",
+        "crowd": true,
+        "time": "day"
+      },
+      "caption": {
+        "en": "MOSCOW · RED SQUARE · 7 NOVEMBER 1941",
+        "tr": "MOSKOVA · KIZIL MEYDAN · 7 KASIM 1941"
+      },
+      "characters": ["stalin", "crowd"],
+      "action": "A grey morning in driving snow. From the tribune of the Lenin Mausoleum Stalin speaks into a bank of microphones while columns of soldiers, horse-drawn guns and tanks pass below on their way to the front.",
+      "lines": [
+        {"speaker": "narrator", "type": "narration", "en": "Troops parade through the snow past the Lenin Mausoleum — and march on to the front.", "tr": "Birlikler karda Lenin'in Anıt Mezarı'nın önünden geçer ve oradan cepheye yürür."},
+        {"speaker": "stalin", "type": "quote", "sourceIds": ["g15b-002", "g15b-003"], "en": "Let the manly images of our great ancestors —", "tr": "Büyük atalarımızın yiğit suretleri —"},
+        {"speaker": "stalin", "type": "quote", "sourceIds": ["g15b-002", "g15b-003"], "en": "Alexander Nevsky, Dimitry Donskoi, Kuzma Minin, Dimitry Pozharsky, Alexander Suvorov and Mikhail Kutuzov —", "tr": "Aleksandr Nevski, Dmitri Donskoy, Kuzma Minin, Dmitri Pojarski, Aleksandr Suvorov ve Mihail Kutuzov —"},
+        {"speaker": "stalin", "type": "quote", "sourceIds": ["g15b-002", "g15b-003"], "en": "inspire you in this war!", "tr": "bu savaşta size ilham versin!"}
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": {
+        "terrain": "snow",
+        "units": ["trucks", "horses"],
+        "side": "soviet",
+        "time": "night",
+        "weather": "snow"
+      },
+      "caption": {
+        "en": "LAKE LADOGA · 20–22 NOVEMBER 1941",
+        "tr": "LADOGA GÖLÜ · 20–22 KASIM 1941"
+      },
+      "characters": ["soldier_su"],
+      "action": "Behind a line of horse-drawn sledges, small trucks with hooded headlights crawl across the dark ice of the frozen lake; far off, flares and shell bursts light the horizon as the drivers steer around cracks.",
+      "lines": [
+        {"speaker": "narrator", "type": "narration", "en": "Besieged Leningrad is starving. On 8 November Tikhvin falls, and Leningrad's supply railway is cut.", "tr": "Kuşatılmış Leningrad'da açlık başlamıştır. 8 Kasım'da Tihvin düşer, kentin ikmal demiryolu kesilir."},
+        {"speaker": "narrator", "type": "narration", "en": "From 20 November: 250 grams of bread a day for workers, 125 grams for everyone else.", "tr": "20 Kasım'dan itibaren işçilere günde 250 gram ekmek, diğer herkese 125 gram."},
+        {"speaker": "narrator", "type": "narration", "en": "22 November: the first trucks cross the frozen lake. The Road of Life is open.", "tr": "22 Kasım: ilk kamyonlar donmuş gölü geçer. Hayat Yolu açılmıştır."}
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": {
+        "terrain": "desert",
+        "units": ["tanks", "trucks", "artillery"],
+        "side": "mixed",
+        "time": "dawn",
+        "weather": "dust"
+      },
+      "caption": {
+        "en": "LIBYA · SIDI REZEGH · 18–27 NOVEMBER 1941",
+        "tr": "LİBYA · SİDİ REZEGH · 18–27 KASIM 1941"
+      },
+      "characters": ["soldier_uk", "soldier_de"],
+      "action": "Dust and smoke drift over a bare desert ridge at dawn; British and German tanks manoeuvre and fire across the open ground while supply trucks race behind them.",
+      "lines": [
+        {"speaker": "narrator", "type": "narration", "en": "18 November: Britain launches Operation Crusader to relieve besieged Tobruk.", "tr": "18 Kasım: İngilizler, kuşatılmış Tobruk'u kurtarmak için Crusader Harekâtı'nı başlatır."},
+        {"speaker": "narrator", "type": "narration", "en": "Around Sidi Rezegh, tanks fight a confused and costly battle for a week.", "tr": "Sidi Rezegh çevresinde tanklar bir hafta boyunca çetin ve karmaşık bir muharebe verir."},
+        {"speaker": "narrator", "type": "narration", "en": "Auchinleck refuses to stop; on 26–27 November New Zealanders reach Tobruk.", "tr": "Auchinleck durmayı reddeder; 26–27 Kasım'da Yeni Zelandalılar Tobruk'a ulaşır."}
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": {
+        "type": "surface-battle",
+        "time": "dusk",
+        "weather": "clear"
+      },
+      "caption": {
+        "en": "OFF WESTERN AUSTRALIA · 19 NOVEMBER 1941",
+        "tr": "BATI AVUSTRALYA AÇIKLARI · 19 KASIM 1941"
+      },
+      "characters": ["sailor"],
+      "action": "Late afternoon light on a calm sea: a grey cruiser closes on a shabby freighter flying Dutch colours. Suddenly the freighter drops its screens and opens fire at close range; both ships burn as the light fades.",
+      "lines": [
+        {"speaker": "narrator", "type": "narration", "en": "HMAS Sydney challenges a ‘Dutch’ freighter — in fact the German raider Kormoran.", "tr": "HMAS Sydney, “Hollandalı” bir yük gemisini sorgular; bu, Alman akıncısı Kormoran'dır."},
+        {"speaker": "narrator", "type": "narration", "en": "Kormoran opens fire at close range. Both ships sink; none of Sydney's 645 men survive.", "tr": "Kormoran yakından ateş açar. İki gemi de batar; Sydney'deki 645 kişiden kimse kurtulamaz."}
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": {
+        "room": "office",
+        "action": "reading",
+        "time": "day"
+      },
+      "caption": {
+        "en": "WASHINGTON · STATE DEPARTMENT · 26 NOVEMBER 1941",
+        "tr": "WASHINGTON · DIŞİŞLERİ BAKANLIĞI · 26 KASIM 1941"
+      },
+      "characters": ["hull", "nomura", "kurusu"],
+      "action": "Afternoon in the Secretary of State's office. Hull hands the two Japanese envoys a short typed paper headed ‘Outline of Proposed Basis for Agreement Between the United States and Japan’; Kurusu reads it in silence while Nomura looks up at Hull.",
+      "lines": [
+        {"speaker": "narrator", "type": "narration", "en": "26 November. Hull hands Japan's envoys, Nomura and Kurusu, a ten-point note.", "tr": "26 Kasım. Hull, Japon temsilciler Nomura ile Kurusu'ya on maddelik bir nota verir."},
+        {"speaker": "hull", "type": "document", "sourceIds": ["g15b-027", "g15b-028"], "en": "The Government of Japan will withdraw all military, naval, air and police forces", "tr": "Japonya Hükümeti bütün kara, deniz, hava ve polis kuvvetlerini"},
+        {"speaker": "hull", "type": "document", "sourceIds": ["g15b-027", "g15b-028"], "en": "from China and from Indo-China.", "tr": "Çin'den ve Hindiçini'nden geri çekecektir."},
+        {"speaker": "narrator", "type": "narration", "en": "Tokyo reads the note as an ultimatum.", "tr": "Tokyo notayı bir ültimatom olarak okur."}
+      ]
+    },
+    {
+      "kit": "warroom",
+      "params": {
+        "type": "ship-bridge",
+        "region": "pacific",
+        "markers": [
+          {"name": {"en": "Hitokappu Bay", "tr": "Hitokappu Koyu"}, "lon": 147.7, "lat": 45.0, "kind": "city"},
+          {"name": {"en": "Pearl Harbor", "tr": "Pearl Harbor"}, "lon": -157.95, "lat": 21.35, "kind": "city"}
+        ],
+        "arrows": [
+          {"from": [147.7, 45.0], "to": [-158.5, 23.5], "side": "japan"}
+        ]
+      },
+      "caption": {
+        "en": "HITOKAPPU BAY · KURIL ISLANDS · 26 NOVEMBER 1941",
+        "tr": "HİTOKAPPU KOYU · KURİL ADALARI · 26 KASIM 1941"
+      },
+      "characters": ["nagumo", "officer"],
+      "action": "Dawn fog over a grey northern bay. On the bridge of the flagship Akagi, Admiral Nagumo stands in silence as the carriers weigh anchor one by one and vanish into the mist.",
+      "lines": [
+        {"speaker": "narrator", "type": "narration", "en": "Unknown to Washington, a Japanese fleet has already sailed from the Kuril Islands.", "tr": "Washington bilmez: bir Japon filosu Kuril Adaları'ndan çoktan yola çıkmıştır."},
+        {"speaker": "narrator", "type": "narration", "en": "Six carriers under Admiral Nagumo vanish into the fog. Their target: Pearl Harbor.", "tr": "Amiral Nagumo'nun altı uçak gemisi sise karışır. Hedefleri: Pearl Harbor."}
+      ]
+    }
+  ],
+  "sourceIds": ["g15b-001", "g15b-002", "g15b-003", "g15b-004", "g15b-005", "g15b-007", "g15b-012", "g15b-014", "g15b-015", "g15b-017", "g15b-018", "g15b-019", "g15b-020", "g15b-021", "g15b-023", "g15b-024", "g15b-025", "g15b-026", "g15b-027", "g15b-028", "g15b-030", "g15b-031"]
+}

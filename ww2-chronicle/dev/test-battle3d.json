@@ -1,0 +1,6 @@
+{"id":"1942-10","title":{"en":"Battles","tr":"Muharebeler"},"scenes":[
+ {"kit":"battle","params":{"terrain":"desert","units":["tanks","infantry"],"side":"allies","time":"night"},"caption":{"en":"El Alamein","tr":"El Alameyn"},"lines":[]},
+ {"kit":"battle","params":{"terrain":"snow","units":["infantry","horses"],"side":"soviet","time":"dawn","weather":"snow"},"caption":{"en":"Moscow","tr":"Moskova"},"lines":[]},
+ {"kit":"battle","params":{"terrain":"forest","units":["infantry","tanks"],"side":"allies","time":"day","weather":"fog"},"caption":{"en":"Hürtgen","tr":"Hürtgen"},"lines":[]},
+ {"kit":"battle","params":{"terrain":"city-ruins","units":["infantry"],"side":"soviet","time":"night"},"caption":{"en":"Stalingrad","tr":"Stalingrad"},"lines":[]}
+]}
