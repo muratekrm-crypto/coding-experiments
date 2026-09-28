@@ -378,6 +378,11 @@ export function buildShot(film, spec, opts = {}) {
     if (set.groundProps && ctx.groundY && p.y == null && Array.isArray(p.at) && p.at.length === 2 && !SELF_GROUNDED.has(p.type) && prop.object) {
       prop.object.position.y += ctx.groundY(p.at[0], p.at[1]);
     }
+    // on: "<propId>" — rest on another prop's top surface (a document on a desk, a lamp on a table)
+    if (p.on && p.y == null && prop.object) {
+      const base = ctx.props.get(p.on);
+      if (base && base.top != null) prop.object.position.y = base.object.position.y + base.top + (p.lift ?? 0.004);
+    }
     prop.id = p.id || p.type + ctx.props.size;
     prop.spec = p;
     ctx.props.set(prop.id, prop);

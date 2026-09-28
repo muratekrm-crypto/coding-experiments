@@ -444,7 +444,7 @@ PROPS.lorry = (p, ctx) => {
   }
   if (p.driver !== false) { const d = bakedFigure(typeof p.driver === "object" ? p.driver : CREW[p.driver] || CREW[p.troops] || CREW.french, "sit_car"); d.position.set(-0.4, sill + 0.08, dz - 0.72); g.add(d); }
   const lit = !!p.lit;
-  g.add(lamps([{ at: [0.62, 1.35, fz + 0.08], r: 0.085 }, { at: [-0.62, 1.35, fz + 0.08], r: 0.085 }], { lit, power: 18, beamAmt: 0.22, beamLen: 12, glow: 5 }));
+  g.add(lamps([{ at: [0.62, 1.35, fz + 0.08], r: 0.085 }, { at: [-0.62, 1.35, fz + 0.08], r: 0.085 }], { lit, power: p.lampPower ?? 18, beamAmt: 0.22, beamLen: 12, glow: 5 }));
   g.add(lamps([{ at: [-0.8, 1.0, cz1 - 0.05], r: 0.035, red: true, back: true }], { lit, beams: false, light: false }));
   const root = new THREE.Group(); root.add(g);
   const state = travel(p, ctx, { length: 4.2, width: 1.7, round: 5 });
@@ -533,7 +533,7 @@ PROPS.ambulance = (p, ctx) => {
     wg.position.set(x, 0.38, z); g.add(wg); wheels.push(wg);
   }
   if (p.driver !== false) { const d = bakedFigure(typeof p.driver === "object" ? p.driver : CREW[p.driver] || CREW.british, "sit_car"); d.position.set(-0.3, 0.52, dz - 0.5); g.add(d); }
-  g.add(lamps([{ at: [0.42, 1.08, 1.8], r: 0.07 }, { at: [-0.42, 1.08, 1.8], r: 0.07 }], { lit: !!p.lit, power: 14, beamAmt: 0.2, beamLen: 10, glow: 5 }));
+  g.add(lamps([{ at: [0.42, 1.08, 1.8], r: 0.07 }, { at: [-0.42, 1.08, 1.8], r: 0.07 }], { lit: !!p.lit, power: p.lampPower ?? 14, beamAmt: 0.2, beamLen: 10, glow: 5 }));
   const root = new THREE.Group(); root.add(g);
   const state = travel(p, ctx, { length: 2.6, width: 1.4, round: 4 });
   applyState(root, state(0));

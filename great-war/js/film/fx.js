@@ -144,9 +144,15 @@ function puffs(o) {
     },
   };
 }
-FX.smoke = (o) => puffs({ n: 70, life: 9, rise: 1.8, spread: 2.5, size0: 90, size1: 520, wind: 0.35, color0: 0x2a2826, color1: 0x7a7672, opacity: 0.75, ...o });
-FX.steam = (o) => puffs({ n: 50, life: 4, rise: 2.5, spread: 0.6, size0: 40, size1: 260, wind: 0.6, color0: 0xd0ccc4, color1: 0x9a9894, opacity: 0.5, ...o });
-FX.funnel = (o) => puffs({ n: 60, life: 10, rise: 3.5, spread: 3, size0: 160, size1: 900, wind: 1.2, color0: 0x141414, color1: 0x5a5856, opacity: 0.8, ...o });
+// Puff sizes are pixels at 1 m (about 0.6 m across at size 520). When a film widens the spread
+// without giving sizes, the puffs grow with it so a wide bank reads as smoke, not specks.
+const puffSizes = (o, spread0, size0, size1) => {
+  const k = o.size0 == null && o.size1 == null && o.spread ? Math.max(1, o.spread / spread0) : 1;
+  return { size0: size0 * k, size1: size1 * k };
+};
+FX.smoke = (o) => puffs({ n: 70, life: 9, rise: 1.8, spread: 2.5, wind: 0.35, color0: 0x2a2826, color1: 0x7a7672, opacity: 0.75, ...puffSizes(o, 2.5, 90, 520), ...o });
+FX.steam = (o) => puffs({ n: 50, life: 4, rise: 2.5, spread: 0.6, wind: 0.6, color0: 0xd0ccc4, color1: 0x9a9894, opacity: 0.5, ...puffSizes(o, 0.6, 40, 260), ...o });
+FX.funnel = (o) => puffs({ n: 60, life: 10, rise: 3.5, spread: 3, wind: 1.2, color0: 0x141414, color1: 0x5a5856, opacity: 0.8, ...puffSizes(o, 3, 160, 900), ...o });
 FX.fire = (o) => {
   const f = puffs({ n: 60, life: 1.3, rise: 2.2, spread: 1.2, size0: 140, size1: 30, wind: 0.2, color0: 0xffd070, color1: 0xa02810, opacity: 1.3, additive: true, ...o });
   const light = new THREE.PointLight(o.lightColor ?? 0xff8a3a, o.power ?? 30, o.range ?? 30, 1.6);

@@ -103,7 +103,7 @@ Head: `hair` (short, parted, crew, swept, bald, receding, long, bun, none), `hai
 `eyeColor`, `stubble` (0–1 or false), `brows` ("bushy"), `skin`, `face: { jaw, chin, brow,
 cheek, nose, noseW, hook, lips, sock, long, width, age }` (1 = average; age 0–1). Hats:
 pickelhaube, stahlhelm, brodie, adrian, kepi, peaked, kalpak, papakha, fez, kabalak, top,
-bowler, homburg, boater, flatcap, slouch, sailor, turban, keffiyeh, nurse, womanhat, pilot
+bowler, homburg, boater, flatcap, slouch, lemonsqueezer (New Zealand), sailor, turban, keffiyeh, nurse, womanhat, pilot
 (+ `hatColor`, `hatTilt`, `hatBadge`). Hands: `right` / `left`: rifle, pen, paper, document,
 cane, sword, binoculars, pistol, flag, hat, shell, lamp.
 
@@ -195,8 +195,11 @@ and arrows as the history says — check coordinates.
   screen at a time (narration and a caption may overlap briefly). A subtitle must end inside its
   shot — give dialogue shots enough `dur`. Title cards 3.5–5 s.
 * **Documents on screen.** For "insert" shots of telegrams, notes, treaties, headlines, use
-  the `document` prop (`doc: { title, body, stamp, … }` — read props.js) with a close camera,
-  and put the quoted wording in a `caption` subtitle with `src`.
+  the `document` prop (`doc: { letterhead, title, body, signature, seal, font }`, plain strings
+  in the document's own language) with a close camera, and put the quoted wording in a `caption`
+  subtitle with `src`. Put it on a desk or table with `"on": "<desk prop id>"` (any prop can rest
+  on another prop that has a top surface: desk, table, maptable, counter, …).
+* **Italics.** Write `*Le Matin*` in a subtitle to set words in italics (newspapers, ships).
 * **Crowds and armies.** Use the `crowd` prop for many people; put named actors in front.
   Keep the number of individual actors per shot modest (≤ 8) for performance.
 * **The look, shot by shot.** Every frame should read as a still from a dark, high-end animated
