@@ -1,0 +1,1976 @@
+{
+ "id": "1917-12",
+ "title": {
+  "en": "The Keys of Jerusalem",
+  "tr": "Kudüs’ün Anahtarları"
+ },
+ "grade": "lamp",
+ "poster": 35.5,
+ "cast": {
+  "izzet": {
+   "name": {
+    "en": "İzzet Bey",
+    "tr": "İzzet Bey"
+   },
+   "coat": "#1e1e22",
+   "trousers": "#26262a",
+   "skirt": "frock",
+   "collar": "high",
+   "buttons": "single",
+   "hat": "fez",
+   "hatColor": "#7a1c1c",
+   "mustache": "full",
+   "hair": "short",
+   "hairColor": "#2a2018",
+   "face": {
+    "age": 0.45
+   }
+  },
+  "husseini": {
+   "name": {
+    "en": "Hüseyin Selim el-Hüseyni",
+    "tr": "Hüseyin Selim el-Hüseynî"
+   },
+   "coat": "#26221e",
+   "trousers": "#26221e",
+   "skirt": "longcoat",
+   "collar": "low",
+   "hat": "fez",
+   "hatColor": "#7a1c1c",
+   "mustache": "full",
+   "hairColor": "#3a3228",
+   "right": "cane",
+   "face": {
+    "age": 0.45,
+    "width": 1.05
+   }
+  },
+  "police": {
+   "ref": "soldier-ottoman",
+   "name": {
+    "en": "Policeman",
+    "tr": "Polis"
+   },
+   "coat": "#2a2e38",
+   "hat": "fez",
+   "hatColor": "#6a1c1a",
+   "right": null,
+   "pack": null
+  },
+  "relative": {
+   "ref": "civilian",
+   "hat": "fez",
+   "hatColor": "#6a1c1a",
+   "name": {
+    "en": "Relative of the mayor",
+    "tr": "Belediye başkanının akrabası"
+   }
+  },
+  "youth": {
+   "ref": "civilian",
+   "hat": "fez",
+   "hatColor": "#6a1c1a",
+   "coat": "#4a3c2e",
+   "mustache": "none",
+   "name": {
+    "en": "Young man",
+    "tr": "Genç adam"
+   }
+  },
+  "askeri": {
+   "ref": "soldier-ottoman",
+   "skirt": "greatcoat"
+  },
+  "sedgewick": {
+   "ref": "soldier-british",
+   "hat": "wolseley",
+   "name": {
+    "en": "Sgt James Sedgewick",
+    "tr": "Çavuş James Sedgewick"
+   },
+   "mustache": "full"
+  },
+  "hurcomb": {
+   "ref": "soldier-british",
+   "hat": "wolseley",
+   "name": {
+    "en": "Sgt Frederick Hurcomb",
+    "tr": "Çavuş Frederick Hurcomb"
+   },
+   "mustache": "none"
+  },
+  "allenby": {
+   "ref": "allenby"
+  },
+  "lawrence": {
+   "ref": "lawrence",
+   "coat": "#6f6446",
+   "skirt": "tunic",
+   "skirtColor": "#6f6446",
+   "belt": true,
+   "strap": true,
+   "collar": "low",
+   "hat": "peaked",
+   "hatColor": "#6f6446",
+   "tallBoots": true
+  },
+  "officer": {
+   "ref": "soldier-british",
+   "hat": "peaked",
+   "hatColor": "#6f6446",
+   "right": null,
+   "pack": null,
+   "strap": true,
+   "name": {
+    "en": "British officer",
+    "tr": "İngiliz subayı"
+   }
+  },
+  "tommy": {
+   "ref": "soldier-british",
+   "hat": "wolseley"
+  }
+ },
+ "sources": [
+  "İzzet Bey’s letter of surrender, dated 8–9/12/1333 [8–9 December 1917]; copy in the Library of Congress (LC-DIG-ppmsca-13291); translation",
+  "İzzet Bey’s letter of surrender, dated 8–9/12/1333 [8–9 December 1917]; translation",
+  "T. E. Lawrence, Seven Pillars of Wisdom (1926; 1935 edition), on the entry into Jerusalem",
+  "Proclamation of Martial Law in Jerusalem, 11 December 1917 (printed text)"
+ ],
+ "shots": [
+  {
+   "dur": 5,
+   "set": {
+    "type": "city",
+    "city": "jerusalem",
+    "time": "night",
+    "weather": "overcast"
+   },
+   "fx": [
+    {
+     "type": "lightning",
+     "times": [
+      1.3,
+      3.5
+     ],
+     "strength": 0.25
+    },
+    {
+     "type": "rain",
+     "opacity": 0.22
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "dome",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       18,
+       16,
+       108
+      ],
+      "look": [
+       0,
+       22,
+       -330
+      ],
+      "fov": 36
+     },
+     {
+      "t": 5,
+      "pos": [
+       15,
+       16,
+       102
+      ],
+      "look": [
+       0,
+       22,
+       -330
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 4.2,
+    "en": "THE KEYS OF JERUSALEM",
+    "tr": "KUDÜS’ÜN ANAHTARLARI",
+    "sub": {
+     "en": "December 1917",
+     "tr": "Aralık 1917"
+    }
+   },
+   "grade": "night",
+   "exposure": 1.2,
+   "in": "fade"
+  },
+  {
+   "dur": 7.9,
+   "set": {
+    "type": "street",
+    "style": "jerusalem",
+    "time": "night",
+    "weather": "rain",
+    "roadW": 7,
+    "lampsLit": true,
+    "focusX": 0,
+    "clutter": 0.4,
+    "seed": 3
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "column",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 24,
+     "rows": {
+      "n": 12,
+      "cols": 2,
+      "gap": 1.3
+     },
+     "path": [
+      [
+       34,
+       0.2
+      ],
+      [
+       -40,
+       0.2
+      ]
+     ],
+     "mode": "march",
+     "speed": 1.2
+    },
+    {
+     "type": "mule",
+     "tack": "pack",
+     "path": [
+      [
+       10,
+       1.4
+      ],
+      [
+       -30,
+       1.4
+      ]
+     ],
+     "speed": 1.1
+    }
+   ],
+   "actors": [
+    {
+     "id": "askeri",
+     "at": [
+      3.5,
+      -0.9
+     ],
+     "face": 270,
+     "pose": "stand",
+     "look": {
+      "right": null,
+      "left": "lamp"
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -8,
+         -0.9
+        ]
+       ],
+       "speed": 1.15
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "askeri",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -6.5,
+       0.9,
+       2.4
+      ],
+      "look": [
+       6,
+       1.9,
+       -0.6
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7.9,
+      "pos": [
+       -6.2,
+       0.9,
+       2.2
+      ],
+      "look": [
+       2,
+       1.9,
+       -0.6
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "key": {
+    "on": "askeri",
+    "side": "left",
+    "power": 3,
+    "color": "#ffc07a"
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 7.1,
+     "who": "narrator",
+     "en": "Jerusalem, the night of 8 December 1917. After weeks of fighting in the hills, the Ottoman army is leaving the holy city.",
+     "tr": "Kudüs, 8 Aralık 1917 gecesi. Tepelerde haftalarca süren çarpışmalardan sonra Osmanlı ordusu kutsal şehirden çekiliyor."
+    }
+   ],
+   "grade": "night"
+  },
+  {
+   "dur": 5.7,
+   "set": {
+    "type": "room",
+    "style": "office",
+    "time": "night",
+    "weather": "rain",
+    "desk": false,
+    "lamps": false,
+    "chandelier": false,
+    "dress": "sparse",
+    "shutters": 1
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "at": [
+      0,
+      0
+     ],
+     "kind": "pedestal",
+     "wood": "dark",
+     "w": 1.5
+    },
+    {
+     "type": "oillamp",
+     "id": "lamp",
+     "on": "desk",
+     "at": [
+      0.45,
+      0.32
+     ],
+     "power": 30,
+     "range": 10,
+     "flicker": true,
+     "shadow": true
+    },
+    {
+     "type": "table",
+     "id": "side",
+     "at": [
+      -1.5,
+      -1.7
+     ],
+     "w": 0.9,
+     "d": 0.6
+    },
+    {
+     "type": "telegraph",
+     "on": "side",
+     "at": [
+      -1.5,
+      -1.7
+     ]
+    },
+    {
+     "type": "papers",
+     "id": "letter",
+     "on": "desk",
+     "at": [
+      -0.06,
+      -0.16
+     ],
+     "n": 2,
+     "spread": 0.03,
+     "kind": "loose",
+     "seed": 7
+    }
+   ],
+   "actors": [
+    {
+     "id": "izzet",
+     "at": [
+      0,
+      -0.62
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "letter"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "izzet",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.2,
+       1.12,
+       0.75
+      ],
+      "look": [
+       0,
+       1.12,
+       -0.5
+      ],
+      "fov": 36
+     },
+     {
+      "t": 5.7,
+      "pos": [
+       1,
+       1.12,
+       0.6
+      ],
+      "look": [
+       0,
+       1.12,
+       -0.5
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "key": {
+    "on": "izzet",
+    "side": "right",
+    "elev": 0,
+    "power": 4,
+    "color": "#ffc27a"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.9,
+     "who": "izzet",
+     "en": "For two days shells have been falling on Jerusalem, which is sacred to every nation.",
+     "tr": "İki gündür, her millet için kutsal olan Kudüs’e top mermileri düşmektedir.",
+     "src": "İzzet Bey’s letter of surrender, dated 8–9/12/1333 [8–9 December 1917]; copy in the Library of Congress (LC-DIG-ppmsca-13291); translation"
+    }
+   ],
+   "in": "dissolve"
+  },
+  {
+   "dur": 6.8,
+   "set": {
+    "type": "room",
+    "style": "office",
+    "time": "night",
+    "weather": "rain",
+    "desk": false,
+    "lamps": false,
+    "chandelier": false,
+    "dress": "sparse",
+    "shutters": 1
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "at": [
+      0,
+      0
+     ],
+     "kind": "pedestal",
+     "wood": "dark",
+     "w": 1.5
+    },
+    {
+     "type": "oillamp",
+     "id": "lamp",
+     "on": "desk",
+     "at": [
+      0.45,
+      0.32
+     ],
+     "power": 30,
+     "range": 10,
+     "flicker": true,
+     "shadow": true
+    },
+    {
+     "type": "papers",
+     "id": "letter",
+     "on": "desk",
+     "at": [
+      -0.06,
+      -0.16
+     ],
+     "n": 2,
+     "spread": 0.03,
+     "kind": "loose",
+     "seed": 7
+    }
+   ],
+   "actors": [
+    {
+     "id": "izzet",
+     "at": [
+      0,
+      -0.62
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "letter",
+     "acts": [
+      {
+       "t": 4.4,
+       "pose": "read",
+       "dur": 1
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "letter",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.5,
+       1.3,
+       -0.5
+      ],
+      "look": [
+       -0.06,
+       0.8,
+       -0.14
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6.8,
+      "pos": [
+       0.44,
+       1.24,
+       -0.42
+      ],
+      "look": [
+       -0.06,
+       0.8,
+       -0.14
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "exposure": 1.2,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6,
+     "who": "izzet",
+     "en": "To save the religious places from ruin, the Ottoman government has withdrawn its troops from the city.",
+     "tr": "Osmanlı Hükümeti, dinî mekânları tahripten korumak için askerini şehirden çekmiştir.",
+     "src": "İzzet Bey’s letter of surrender, dated 8–9/12/1333 [8–9 December 1917]; translation"
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 7.3,
+   "set": {
+    "type": "street",
+    "style": "jerusalem",
+    "time": "dawn",
+    "weather": "overcast",
+    "roadW": 7,
+    "lampsLit": false,
+    "focusX": 0,
+    "clutter": 0.4,
+    "seed": 3,
+    "wet": 1
+   },
+   "actors": [
+    {
+     "id": "husseini",
+     "at": [
+      0,
+      -0.4
+     ],
+     "face": 70,
+     "pose": "read",
+     "look": {
+      "left": "document"
+     },
+     "acts": [
+      {
+       "t": 4.2,
+       "pose": "stand",
+       "dur": 1
+      }
+     ]
+    },
+    {
+     "id": "police",
+     "at": [
+      1.6,
+      0.9
+     ],
+     "face": 250,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "husseini",
+    "angle": 30,
+    "elev": -6,
+    "fov": 36,
+    "move": "push",
+    "amount": 0.2
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.5,
+     "who": "narrator",
+     "en": "Dawn, 9 December. The governor has gone. His letter is now in the hands of the mayor, Hüseyin Selim el-Hüseyni.",
+     "tr": "9 Aralık, şafak. Mutasarrıf gitmiştir. Mektubu artık Belediye Başkanı Hüseyin Selim el-Hüseynî’nin elindedir."
+    }
+   ],
+   "grade": "dawn",
+   "in": "fade"
+  },
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "street",
+    "style": "jerusalem",
+    "time": "dawn",
+    "weather": "overcast",
+    "roadW": 7,
+    "lampsLit": false,
+    "focusX": 0,
+    "clutter": 0.4,
+    "seed": 3,
+    "wet": 1
+   },
+   "props": [
+    {
+     "type": "flag",
+     "id": "sheet",
+     "flag": "white",
+     "at": [
+      1.9,
+      -1.1
+     ],
+     "face": 90,
+     "pole": 3.2,
+     "w": 1.9,
+     "h": 1.3,
+     "wind": 0.15,
+     "hang": 0.55
+    }
+   ],
+   "actors": [
+    {
+     "id": "youth",
+     "at": [
+      2.4,
+      -1.4
+     ],
+     "face": 250,
+     "pose": "present"
+    },
+    {
+     "id": "husseini",
+     "at": [
+      -1.5,
+      0.4
+     ],
+     "face": 270,
+     "pose": "stand"
+    },
+    {
+     "id": "police",
+     "at": [
+      -0.3999999999999999,
+      -0.5
+     ],
+     "face": 270,
+     "pose": "stand"
+    },
+    {
+     "id": "relative",
+     "at": [
+      0.10000000000000009,
+      1.2000000000000002
+     ],
+     "face": 270,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sheet",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       7.5,
+       1,
+       2.2
+      ],
+      "look": [
+       0,
+       2.1,
+       -0.6
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       7,
+       1,
+       2
+      ],
+      "look": [
+       0,
+       2.1,
+       -0.6
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.8,
+     "who": "narrator",
+     "en": "For a white flag, the American Colony lends him a bedsheet.",
+     "tr": "Beyaz bayrak için Amerikan Kolonisi ona bir yatak çarşafı verir."
+    }
+   ],
+   "grade": "dawn"
+  },
+  {
+   "dur": 7.1,
+   "set": {
+    "type": "desert",
+    "terrain": "hills",
+    "time": "day",
+    "weather": "clear",
+    "olives": 40,
+    "fogDensity": 0.011
+   },
+   "props": [
+    {
+     "type": "flag",
+     "id": "sheet",
+     "flag": "white",
+     "at": [
+      1.3,
+      0.9
+     ],
+     "face": 270,
+     "pole": 3.2,
+     "w": 1.9,
+     "h": 1.3,
+     "wind": 0.2,
+     "hang": 0.5
+    }
+   ],
+   "actors": [
+    {
+     "id": "husseini",
+     "at": [
+      0.2,
+      0
+     ],
+     "face": 270,
+     "pose": "offer",
+     "look": {
+      "left": "document"
+     }
+    },
+    {
+     "id": "police",
+     "at": [
+      1.3,
+      -0.9
+     ],
+     "face": 270,
+     "pose": "stand"
+    },
+    {
+     "id": "relative",
+     "at": [
+      1.8,
+      0.8
+     ],
+     "face": 270,
+     "pose": "stand"
+    },
+    {
+     "id": "youth",
+     "at": [
+      0.6000000000000001,
+      1.5
+     ],
+     "face": 270,
+     "pose": "stand"
+    },
+    {
+     "id": "sedgewick",
+     "at": [
+      -3.2,
+      0.3
+     ],
+     "face": 90,
+     "pose": "stand",
+     "lookAt": "husseini"
+    },
+    {
+     "id": "hurcomb",
+     "at": [
+      -3.5,
+      -0.8
+     ],
+     "face": 75,
+     "pose": "stand",
+     "lookAt": "husseini",
+     "acts": [
+      {
+       "t": 3.5,
+       "gesture": "shake"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "fog",
+     "opacity": 0.45,
+     "y": 0.4,
+     "layers": 4,
+     "gap": 0.8,
+     "size": 260,
+     "color": 13158592
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "husseini",
+    "angle": 110,
+    "elev": 1,
+    "dist": 8.5,
+    "fov": 40
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.3,
+     "who": "narrator",
+     "en": "Near the village of Lifta, the first British soldiers they meet are two sergeants, army cooks out foraging.",
+     "tr": "Lifta köyü yakınında karşılaştıkları ilk İngiliz askerleri, erzak aramaya çıkmış iki aşçı çavuştur."
+    }
+   ],
+   "grade": "overcast",
+   "in": "fade"
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "desert",
+    "terrain": "hills",
+    "time": "day",
+    "weather": "clear",
+    "olives": 40,
+    "fogDensity": 0.011
+   },
+   "props": [
+    {
+     "type": "flag",
+     "id": "sheet",
+     "flag": "white",
+     "at": [
+      0.9,
+      -0.5
+     ],
+     "face": 0,
+     "pole": 3.2,
+     "w": 1.9,
+     "h": 1.3,
+     "wind": 0.2,
+     "hang": 0.5
+    }
+   ],
+   "actors": [
+    {
+     "id": "husseini",
+     "at": [
+      0,
+      0
+     ],
+     "face": 0,
+     "pose": "stand"
+    },
+    {
+     "id": "sedgewick",
+     "at": [
+      -1.3,
+      0.1
+     ],
+     "face": 5,
+     "pose": "stand"
+    },
+    {
+     "id": "hurcomb",
+     "at": [
+      1.4,
+      0.1
+     ],
+     "face": -5,
+     "pose": "stand"
+    },
+    {
+     "id": "police",
+     "at": [
+      -2.4,
+      -0.4
+     ],
+     "face": 10,
+     "pose": "stand"
+    },
+    {
+     "id": "relative",
+     "at": [
+      2.5,
+      -0.5
+     ],
+     "face": -10,
+     "pose": "stand"
+    },
+    {
+     "id": "youth",
+     "at": [
+      0.6,
+      -1.1
+     ],
+     "face": 0,
+     "pose": "stand"
+    }
+   ],
+   "fx": [
+    {
+     "type": "fog",
+     "opacity": 0.4,
+     "y": 0.4,
+     "layers": 4,
+     "gap": 0.8,
+     "size": 260,
+     "color": 13158592
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "husseini",
+    "angle": 0,
+    "elev": 3,
+    "dist": 7.5,
+    "fov": 40,
+    "shake": 0
+   },
+   "key": {
+    "on": "husseini",
+    "elev": 25,
+    "power": 2.5,
+    "color": "#f4ece0"
+   },
+   "fill": 0.3,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.8,
+     "who": "narrator",
+     "en": "The cooks will not accept the surrender of a city. But they pose for a photograph.",
+     "tr": "Aşçılar bir şehrin teslimini kabul etmez. Ama fotoğraf çektirmeyi kabul ederler."
+    }
+   ],
+   "grade": "overcast",
+   "gradeOverride": {
+    "sat": 0.12,
+    "contrast": 1.05
+   },
+   "out": "flash"
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "square",
+    "preset": "jaffa",
+    "time": "day",
+    "weather": "overcast",
+    "clutter": 0,
+    "fogDensity": 0.006
+   },
+   "props": [
+    {
+     "type": "horse",
+     "id": "shea",
+     "rider": {
+      "coat": "#6f6446",
+      "skirt": "tunic",
+      "belt": true,
+      "strap": true,
+      "collar": "low",
+      "tallBoots": true,
+      "hat": "peaked",
+      "hatColor": "#6f6446",
+      "mustache": "thin",
+      "hairColor": "#6a6660",
+      "face": {
+       "age": 0.4
+      }
+     },
+     "coat": "bay",
+     "at": [
+      3.5,
+      -12
+     ],
+     "face": 200
+    }
+   ],
+   "actors": [
+    {
+     "id": "tommy",
+     "at": [
+      0.8,
+      -27.6
+     ],
+     "face": 180,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "shea",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       7.5,
+       1.2,
+       -6.5
+      ],
+      "look": [
+       1.5,
+       3.2,
+       -24
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.8,
+      "pos": [
+       7,
+       1.2,
+       -7
+      ],
+      "look": [
+       1.5,
+       3.4,
+       -24
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5,
+     "who": "narrator",
+     "en": "At last Major-General John Shea accepts the surrender of Jerusalem in Allenby’s name.",
+     "tr": "Sonunda Tümgeneral John Shea, Kudüs’ün teslimini Allenby adına kabul eder."
+    }
+   ],
+   "grade": "overcast",
+   "in": "fade"
+  },
+  {
+   "dur": 5.9,
+   "set": {
+    "type": "square",
+    "preset": "jaffa",
+    "time": "day",
+    "weather": "clear",
+    "clutter": 0
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "arab-civilian",
+      "ottoman-civilian"
+     ],
+     "n": 70,
+     "area": [
+      -8.5,
+      -24,
+      -5.5,
+      22
+     ],
+     "face": 90,
+     "mode": "idle",
+     "seed": 21
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "arab-civilian",
+      "ottoman-civilian"
+     ],
+     "n": 70,
+     "area": [
+      5.5,
+      -24,
+      8.5,
+      22
+     ],
+     "face": 270,
+     "mode": "idle",
+     "seed": 22
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "british16"
+     ],
+     "n": 12,
+     "area": [
+      -4.2,
+      -20,
+      -3.6,
+      2
+     ],
+     "face": 90,
+     "mode": "idle",
+     "seed": 23
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "british16"
+     ],
+     "n": 12,
+     "area": [
+      3.6,
+      -20,
+      4.2,
+      2
+     ],
+     "face": 270,
+     "mode": "idle",
+     "seed": 24
+    },
+    {
+     "type": "horse",
+     "id": "charger",
+     "rider": false,
+     "coat": "grey",
+     "at": [
+      2.2,
+      14
+     ],
+     "face": 180
+    }
+   ],
+   "actors": [
+    {
+     "id": "allenby",
+     "at": [
+      0,
+      10
+     ],
+     "face": 180,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         0,
+         2
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "officer",
+     "at": [
+      -1.2,
+      12.5
+     ],
+     "face": 180,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         -1.2,
+         4.5
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "lawrence",
+     "at": [
+      1.3,
+      13
+     ],
+     "face": 180,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.5,
+       "walk": [
+        [
+         1.3,
+         5
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "allenby",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       7,
+       13,
+       -26
+      ],
+      "look": [
+       0,
+       0,
+       8
+      ],
+      "fov": 42
+     },
+     {
+      "t": 5.9,
+      "pos": [
+       6.5,
+       12.6,
+       -25
+      ],
+      "look": [
+       0,
+       0,
+       5
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.1,
+     "who": "narrator",
+     "en": "11 December, noon. Allenby dismounts outside the Jaffa Gate and walks in.",
+     "tr": "11 Aralık, öğle. Allenby Yafa Kapısı’nın önünde atından iner ve şehre yürüyerek girer."
+    }
+   ],
+   "grade": "day"
+  },
+  {
+   "dur": 6.7,
+   "set": {
+    "type": "square",
+    "preset": "jaffa",
+    "time": "day",
+    "weather": "clear",
+    "clutter": 0
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "arab-civilian",
+      "ottoman-civilian"
+     ],
+     "n": 40,
+     "area": [
+      -13,
+      -24,
+      -5,
+      4
+     ],
+     "face": 90,
+     "mode": "idle",
+     "seed": 21
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "arab-civilian",
+      "ottoman-civilian"
+     ],
+     "n": 40,
+     "area": [
+      5,
+      -24,
+      13,
+      4
+     ],
+     "face": 270,
+     "mode": "idle",
+     "seed": 22
+    }
+   ],
+   "actors": [
+    {
+     "id": "allenby",
+     "at": [
+      0,
+      -4
+     ],
+     "face": 180,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.1,
+       "walk": [
+        [
+         0,
+         -26
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "officer",
+     "at": [
+      -1.2,
+      -1.2
+     ],
+     "face": 180,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.3,
+       "walk": [
+        [
+         -1.2,
+         -23
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "allenby",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.8,
+       0.55,
+       0.5
+      ],
+      "look": [
+       0,
+       6.5,
+       -30
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.7,
+      "pos": [
+       2.2,
+       0.6,
+       -2.5
+      ],
+      "look": [
+       0,
+       6.5,
+       -30
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.9,
+     "who": "narrator",
+     "en": "Beside the gate is the breach cut in the wall in 1898, so that Kaiser Wilhelm II could ride in.",
+     "tr": "Kapının yanında, 1898’de Kayzer II. Wilhelm atıyla girebilsin diye surlarda açılan gedik durmaktadır."
+    }
+   ],
+   "grade": "day"
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "square",
+    "preset": "jaffa",
+    "time": "day",
+    "weather": "clear",
+    "clutter": 0
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "arab-civilian",
+      "ottoman-civilian"
+     ],
+     "n": 30,
+     "area": [
+      -12,
+      -16,
+      -5,
+      8
+     ],
+     "face": 90,
+     "mode": "idle",
+     "seed": 21
+    }
+   ],
+   "actors": [
+    {
+     "id": "lawrence",
+     "at": [
+      1.2,
+      -8
+     ],
+     "face": 170,
+     "pose": "stand",
+     "lookAt": [
+      -8,
+      3,
+      -14
+     ],
+     "acts": [
+      {
+       "t": 1.4,
+       "look": [
+        2,
+        8,
+        -30
+       ]
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "cowboy",
+    "on": "lawrence",
+    "angle": 40,
+    "elev": -2,
+    "fov": 34
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.3,
+     "who": "lawrence",
+     "en": "…the supreme moment of the war.",
+     "tr": "…savaşın en yüce anı.",
+     "src": "T. E. Lawrence, Seven Pillars of Wisdom (1926; 1935 edition), on the entry into Jerusalem"
+    }
+   ],
+   "grade": "day"
+  },
+  {
+   "dur": 8.6,
+   "set": {
+    "type": "square",
+    "preset": "jaffa",
+    "time": "day",
+    "weather": "clear",
+    "clutter": 0
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "arab-civilian",
+      "ottoman-civilian",
+      "arab-civilian"
+     ],
+     "n": 60,
+     "area": [
+      -9,
+      -24,
+      5,
+      -15
+     ],
+     "face": 180,
+     "mode": "idle",
+     "seed": 31
+    }
+   ],
+   "actors": [
+    {
+     "id": "officer",
+     "at": [
+      -0.8,
+      -27.2
+     ],
+     "y": 0.5,
+     "face": 0,
+     "pose": "read",
+     "look": {
+      "right": "paper"
+     }
+    },
+    {
+     "id": "officer2",
+     "as": "officer",
+     "at": [
+      1,
+      -27.4
+     ],
+     "y": 0.5,
+     "face": 0,
+     "pose": "attention"
+    },
+    {
+     "id": "officer3",
+     "as": "officer",
+     "at": [
+      2.6,
+      -27.3
+     ],
+     "y": 0.5,
+     "face": 0,
+     "pose": "attention"
+    },
+    {
+     "id": "allenby",
+     "at": [
+      -4.4,
+      -26.6
+     ],
+     "face": 20,
+     "pose": "behind"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "officer",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       8.5,
+       1.3,
+       -19.5
+      ],
+      "look": [
+       -0.5,
+       2.6,
+       -27.5
+      ],
+      "fov": 40
+     },
+     {
+      "t": 8.6,
+      "pos": [
+       7.8,
+       1.3,
+       -20.3
+      ],
+      "look": [
+       -0.5,
+       2.6,
+       -27.5
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.8,
+     "who": "caption",
+     "en": "Proclamation, 11 December 1917: every sacred building, monument, holy spot… of the three religions will be maintained and protected.",
+     "tr": "Bildiri, 11 Aralık 1917: Üç dine ait her kutsal bina, anıt, kutsal mekân… korunacak ve muhafaza edilecektir.",
+     "src": "Proclamation of Martial Law in Jerusalem, 11 December 1917 (printed text)"
+    }
+   ],
+   "grade": "day"
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "square",
+    "preset": "jaffa",
+    "time": "day",
+    "weather": "clear",
+    "clutter": 0
+   },
+   "props": [
+    {
+     "type": "document",
+     "id": "procl",
+     "at": [
+      -0.45,
+      1.75,
+      -29.45
+     ],
+     "upright": true,
+     "face": 0,
+     "w": 0.55,
+     "doc": {
+      "letterhead": "PROCLAMATION",
+      "title": "To the Inhabitants of Jerusalem the Blessed and the People Dwelling in Its Vicinity",
+      "body": "The defeat inflicted upon the Turks by the troops under my command has resulted in the occupation of your city by my forces. I therefore here and now proclaim it to be under martial law…\nEvery sacred building, monument, holy spot, shrine, traditional site, endowment, pious bequest, or customary place of prayer of whatsoever form of the three religions will be maintained and protected according to the existing customs and beliefs of those to whose faith they are sacred.",
+      "signature": "E. H. H. Allenby, General",
+      "font": "type"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "procl",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.2,
+       1.75,
+       -28.3
+      ],
+      "look": [
+       -0.2,
+       1.72,
+       -29.45
+      ],
+      "fov": 42
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       -0.3,
+       1.75,
+       -28.55
+      ],
+      "look": [
+       -0.35,
+       1.74,
+       -29.45
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.8,
+     "who": "narrator",
+     "en": "It is read out in English, French, Arabic, Hebrew, Greek, Russian and Italian.",
+     "tr": "Bildiri İngilizce, Fransızca, Arapça, İbranice, Rumca, Rusça ve İtalyanca okunur."
+    }
+   ],
+   "grade": "day"
+  },
+  {
+   "dur": 7.1,
+   "set": {
+    "type": "desert",
+    "terrain": "hills",
+    "time": "night",
+    "olives": 12
+   },
+   "actors": [
+    {
+     "id": "tommy",
+     "at": [
+      0,
+      0
+     ],
+     "face": 180,
+     "pose": "kneel"
+    },
+    {
+     "id": "tommy2",
+     "as": "tommy",
+     "at": [
+      -1.6,
+      0.4
+     ],
+     "face": 175,
+     "pose": "rifle_aim"
+    },
+    {
+     "id": "tommy3",
+     "as": "tommy",
+     "at": [
+      1.8,
+      0.3
+     ],
+     "face": 185,
+     "pose": "crouch"
+    }
+   ],
+   "fx": [
+    {
+     "type": "rain",
+     "opacity": 0.4
+    },
+    {
+     "type": "flare",
+     "at": [
+      8,
+      30,
+      -70
+     ],
+     "t": 0.4,
+     "height": 40,
+     "power": 9000,
+     "range": 260
+    },
+    {
+     "type": "barrage",
+     "area": [
+      -60,
+      -160,
+      60,
+      -90
+     ],
+     "n": 14,
+     "t0": 0.3,
+     "span": 6.5,
+     "size": 1.2,
+     "flash": 0.06,
+     "shake": 0
+    }
+   ],
+   "cam": {
+    "type": "cowboy",
+    "on": "tommy",
+    "angle": 150,
+    "elev": -12,
+    "fov": 38
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.3,
+     "who": "narrator",
+     "en": "A counter-attack at the end of December fails. After four hundred years, Ottoman Jerusalem is gone.",
+     "tr": "Aralık sonundaki karşı taarruz başarısız olur. Dört yüz yıl sonra Osmanlı Kudüs’ü artık tarihe karışmıştır."
+    }
+   ],
+   "grade": "night",
+   "fill": 0.25,
+   "in": "fade"
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "map",
+    "view": "table",
+    "map": {
+     "region": [
+      30,
+      29,
+      48,
+      43.5
+     ],
+     "title": {
+      "en": "December 1917",
+      "tr": "Aralık 1917"
+     },
+     "cities": [
+      "jerusalem",
+      "jaffa",
+      "damascus",
+      "aleppo",
+      "constantinople",
+      "erzurum",
+      "trabzon",
+      "baghdad"
+     ],
+     "lines": [
+      {
+       "pts": [
+        [
+         34.78,
+         32.14
+        ],
+        [
+         34.95,
+         32.02
+        ],
+        [
+         35.1,
+         31.93
+        ],
+        [
+         35.23,
+         31.88
+        ],
+        [
+         35.38,
+         31.82
+        ],
+        [
+         35.47,
+         31.74
+        ]
+       ],
+       "style": "front",
+       "color": "black",
+       "width": 6,
+       "t0": 0.4,
+       "t1": 2.2
+      },
+      {
+       "pts": [
+        [
+         38.8,
+         41
+        ],
+        [
+         39.2,
+         40.2
+        ],
+        [
+         39.5,
+         39.6
+        ],
+        [
+         40.5,
+         39.1
+        ],
+        [
+         41.5,
+         38.7
+        ],
+        [
+         42.5,
+         38.4
+        ],
+        [
+         43.4,
+         38.3
+        ],
+        [
+         44.5,
+         37.8
+        ]
+       ],
+       "style": "dash",
+       "color": "grey",
+       "width": 4,
+       "t0": 2.6,
+       "t1": 4.6
+      }
+     ],
+     "pins": [
+      {
+       "at": "jerusalem",
+       "t": 0.3
+      }
+     ]
+    }
+   },
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.15,
+       1.5,
+       0.75
+      ],
+      "look": [
+       -0.1,
+       0.9,
+       0.1
+      ],
+      "fov": 36
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       0.35,
+       2.35,
+       1.2
+      ],
+      "look": [
+       0,
+       0.9,
+       0
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.6,
+     "who": "narrator",
+     "en": "But in the east Russia has stopped fighting, and the Ottoman war turns towards the Caucasus.",
+     "tr": "Ama doğuda Rusya savaşı bırakmıştır; Osmanlı’nın savaşı artık Kafkasya’ya döner."
+    }
+   ],
+   "in": "dissolve",
+   "out": "fade"
+  }
+ ]
+}
