@@ -7,7 +7,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ktx2': 'image/ktx2',
   '.bin': 'application/octet-stream', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.xml': 'application/xml',
-  '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' };
+  '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav',
+  '.pak': 'application/octet-stream', '.avif': 'image/avif', '.gif': 'image/gif' };
 export function startServer({ dist = false, port = 5173, quiet = false } = {}) {
   const root = dist ? path.join(ROOT, 'dist') : ROOT;
   const server = http.createServer((req, res) => {
@@ -16,10 +17,13 @@ export function startServer({ dist = false, port = 5173, quiet = false } = {}) {
       if (p.endsWith('/')) p += 'index.html';
       const file = path.normalize(path.join(root, p));
       if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
-      fs.stat(file, (err, st) => {
-        if (err || !st.isFile()) { res.writeHead(404, { 'content-type': 'text/plain' }).end('not found: ' + p); return; }
-        res.writeHead(200, { 'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'content-length': st.size, 'cache-control': 'no-store' });
-        fs.createReadStream(file).pipe(res);
+      // Read the whole file, then send exactly what was read: agents regenerate data files while tests run,
+      // and a streamed file that changes size after stat() left the browser waiting forever for the missing
+      // bytes of content-length (intermittent page-load stalls).
+      fs.readFile(file, (err, buf) => {
+        if (err) { res.writeHead(err.code === 'ENOENT' || err.code === 'EISDIR' ? 404 : 500, { 'content-type': 'text/plain' }).end('not found: ' + p); return; }
+        res.writeHead(200, { 'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'content-length': buf.length, 'cache-control': 'no-store' });
+        res.end(buf);
       });
     } catch (e) { res.writeHead(500).end(String(e)); }
   });

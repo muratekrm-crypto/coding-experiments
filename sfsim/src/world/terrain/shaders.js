@@ -153,6 +153,14 @@ void main() {
     cls = texelFetch(uMask, ivec3(mt, int(vMask.x + 0.5)), 0).g * 255.0;
   }
 
+  // water-covered ground (tidal flats / seabed seen through turbid water): the Sentinel imagery is too
+  // green there -> desaturate toward turbid grey-green/brown (softly, by water fraction and depth)
+  float wetF = max(msk.r, (abs(cls - 106.0) < 0.5) ? 0.8 : 0.0);
+  if (wetF > 0.01) {
+    float lum = dot(alb, vec3(0.3, 0.55, 0.15));
+    vec3 turbid = lum * vec3(1.0, 1.04, 0.86);
+    alb = mix(alb, turbid, wetF * smoothstep(3.0, -1.0, vWorld.y) * 0.85);
+  }
   float camDist = distance(vWorld, cameraPosition);
   vec3 Nd = N;
   // ---- detail textures (close range) ----

@@ -168,7 +168,8 @@ export class AirTraffic {
       if (!t) continue;
       const mesh = new THREE.InstancedMesh(t.geo, t.mat, PER_LIVERY);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = `I:ac:${t.id}`;
+      mesh.count = 0; mesh.visible = false; mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = `I:ac:${t.id}`;
+      mesh.frustumCulled = true; mesh.boundingSphere = new THREE.Sphere(); t.radius = Math.max(t.span, t.length) * 0.6;   // updated per frame (main + shadow cameras cull)
       this.group.add(mesh);
       t.mesh = mesh; t.used = 0;
       this.types.push(t);
@@ -483,6 +484,13 @@ export class AirTraffic {
     }
     for (const t of this.types) {
       t.mesh.count = t.n; t.mesh.visible = t.n > 0;
+      if (t.n) {   // bounding sphere of the instances (for frustum + shadow-cascade culling)
+        const e = t.mesh.instanceMatrix.array, bs = t.mesh.boundingSphere; let cx = 0, cy = 0, cz = 0;
+        for (let i = 0; i < t.n; i++) { cx += e[i * 16 + 12]; cy += e[i * 16 + 13]; cz += e[i * 16 + 14]; }
+        cx /= t.n; cy /= t.n; cz /= t.n; let r = 0;
+        for (let i = 0; i < t.n; i++) r = Math.max(r, Math.hypot(e[i * 16 + 12] - cx, e[i * 16 + 13] - cy, e[i * 16 + 14] - cz));
+        bs.center.set(cx, cy, cz); bs.radius = r + t.radius;
+      }
       if (t.n) { t.mesh.instanceMatrix.clearUpdateRanges(); t.mesh.instanceMatrix.addUpdateRange(0, t.n * 16); t.mesh.instanceMatrix.needsUpdate = true; }
     }
   }

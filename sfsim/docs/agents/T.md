@@ -70,6 +70,9 @@ sandbox/T-mocktiles.js        development stand-in for engine.data.tiles (terrar
 * **Lighting**: R's `keyLightIrradiance(vWorld) * N·L * sunShadow(vWorld, N) + skyIrradiance(N)` / π
   (moonlight at night); the normal used for N·L is flattened 35 % toward up because the imagery has baked
   shading. No fog (R applies aerial perspective).
+* **Water-covered ground** (mask water fraction or class 106 mud flat, at/below ~3 m): imagery is
+  desaturated toward turbid grey-green/brown (tidal flats SE of SFO are above the DEM's sea level, so the
+  water plane is depth-hidden there and the raw Sentinel green used to show).
 * **Night**: street-light-like dots (one potential light per 20 m cell, radius 1.6 m, radiance 3 per R's
   HDR table, sodium/warm-LED) from the built-up mask (A) × smoothstep(0.45, 0.95, `nightFactor`); dots
   smaller than a pixel are replaced by a dim, clustered area average (≈ 0.005–0.02 × built-up; most street
@@ -146,7 +149,9 @@ converted by `/home/user/work/T/make_mock.py` into `shots/T/mock/` (git-ignored)
   L6–L9 imagery lands (streamed automatically); detail textures add grain only.
 * Water colours/foam were tuned on SwiftShader screenshots only (no GPU check of FFT timing yet).
 * Screenshots: `shots/T/r1_*` (SFO, downtown, Ocean Beach surf, sunset glitter), `r2_tam8000`,
-  `r3_gg_ultra` (planar reflection on), `r3_groundtex` (groundAlbedo test plane), `r3_night`.
+  `r3_gg_ultra` (planar reflection on), `r3_groundtex` (groundAlbedo test plane), `r3_night`;
+  polish round (calm water, sun road, turbid bay): `p1_gg1000_1730`, `p1_pacific500`, `p2_sfo1500`,
+  `p2_gg1000_1730` (ultra, planar reflection of the headlands).
 
 ## Credits
 All textures are generated at runtime (no files). Algorithms: CDLOD (F. Strugar 2009), Tessendorf
