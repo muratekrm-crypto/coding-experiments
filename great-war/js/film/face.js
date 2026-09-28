@@ -66,6 +66,28 @@ export function faceTexture(look = {}) {
     }
   }
 
+  // ---- painted depth under the line work: deep-set eye sockets, cheek hollows under the
+  // cheekbones, the shadow side of the nose and under its tip, the dip below the lower lip
+  const soft = (cx, cy, rx, ry, a, rot = 0) => {
+    g.save();
+    g.translate(X(cx), Y(cy)); g.rotate(rot); g.scale(1, ry / rx);
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx * S);
+    gr.addColorStop(0, `rgba(40,24,20,${a})`); gr.addColorStop(0.55, `rgba(40,24,20,${a * 0.55})`); gr.addColorStop(1, "rgba(40,24,20,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx * S, 0, Math.PI * 2); g.fill();
+    g.restore();
+  };
+  const deep = fem ? 0.6 : 1;
+  for (const s of [1, -1]) {
+    soft(0.026 * s * W, 0.0175, 0.021, 0.0125, 0.34 * deep, -0.12 * s);        // orbit under the brow
+    soft(0.016 * s * W, 0.012, 0.009, 0.011, 0.28 * deep);                       // inner corner beside the bridge
+    soft(0.033 * s * W, 0.0015, 0.017, 0.007, 0.16 * deep);                      // under the eye
+    soft(0.047 * s * W, -0.031 * L, 0.014, 0.024, (0.2 + 0.16 * age) * deep, 0.35 * s);   // cheek hollow
+    soft(0.058 * s * W, 0.03, 0.012, 0.03, 0.18 * deep);                         // temple
+  }
+  soft(-0.0085, -0.006 * L, 0.006, 0.02, 0.26);                                  // shadow side of the nose
+  soft(0, -0.033 * L, 0.013, 0.0055, 0.3);                                       // under the nose tip
+  soft(0, -0.067 * L, 0.012, 0.005, 0.24);                                       // below the lower lip
+
   // ---- eyes
   for (const s of [1, -1]) {
     const ex = 0.031 * s * W, ey = 0.0105;
@@ -79,12 +101,12 @@ export function faceTexture(look = {}) {
     for (const p of up) g.lineTo(X(p[0]), Y(p[1]));
     for (const p of lo) g.lineTo(X(p[0]), Y(p[1]));
     g.closePath();
-    g.fillStyle = "rgba(178,168,152,0.95)";
+    g.fillStyle = "rgba(156,146,132,0.95)";
     g.fill();
     g.clip();
     // iris, pupil, lid shadow, catchlight
     const ic = new THREE.Color(look.eyeColor ?? 0x3a2a1c);
-    const ir = 0.0058;
+    const ir = 0.0053;
     g.fillStyle = col(ic, 1); g.beginPath(); g.arc(X(ex), Y(ey + 0.0008), ir * S, 0, Math.PI * 2); g.fill();
     g.strokeStyle = "rgba(8,6,6,0.9)"; g.lineWidth = 0.0009 * S; g.beginPath(); g.arc(X(ex), Y(ey + 0.0008), ir * S, 0, Math.PI * 2); g.stroke();
     g.fillStyle = "rgba(6,5,5,1)"; g.beginPath(); g.arc(X(ex), Y(ey + 0.0008), 0.0025 * S, 0, Math.PI * 2); g.fill();
