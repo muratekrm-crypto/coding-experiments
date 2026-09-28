@@ -13,6 +13,7 @@ const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i
 const flag = (k) => args.includes('--' + k);
 const url = opt('url', '/?autostart=1&test=1'), out = opt('out', 'shots/shot.png');
 const W = Number(opt('w', 1280)), H = Number(opt('h', 720)), timeout = Number(opt('timeout', 240000));
+const shotTimeout = Number(opt('shot-timeout', 240000));
 const framesAfter = Number(opt('frames', 4)), stepsFile = opt('steps'), evalCode = opt('eval'), quiet = flag('quiet'), waitPhase = opt('wait-phase');
 const CHROME = process.env.CHROME_PATH || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 const SLOTS = Number(process.env.SHOT_SLOTS || 2), LOCK_DIR = '/tmp/sfsim-shot-locks';
@@ -64,7 +65,7 @@ try {
     if (s.eval) { const r = await runEval(s.eval); if (r !== undefined) summary.shots.push({ evalResult: r }); }
     await frames(s.frames ?? framesAfter);
     if (s.wait) await page.waitForTimeout(s.wait);
-    if (s.out) { fs.mkdirSync(path.dirname(path.resolve(s.out)), { recursive: true }); await page.screenshot({ path: s.out, timeout: 240000 }); summary.shots.push({ out: s.out }); }
+    if (s.out) { fs.mkdirSync(path.dirname(path.resolve(s.out)), { recursive: true }); await page.screenshot({ path: s.out, timeout: shotTimeout }); summary.shots.push({ out: s.out }); }
   }
   Object.assign(summary, await page.evaluate(() => {
     const s = window.__sim, e = s.engine, i = e.renderer.info;

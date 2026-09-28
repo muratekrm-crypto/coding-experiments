@@ -24,11 +24,11 @@ fs.mkdirSync('shots/tour', { recursive: true });
 const results = [];
 for (const sc of scenarios) {
   if (only && !only.has(sc.name)) continue;
-  const a = ['tools/shot.mjs', '--url', sc.url, '--out', `shots/tour/${sc.name}.png`, '--w', W, '--h', H, '--quiet', '--frames', '8'];
+  const a = ['tools/shot.mjs', '--url', sc.url, '--out', `shots/tour/${sc.name}.png`, '--w', W, '--h', H, '--quiet', '--frames', opt('frames', '4'), '--timeout', opt('timeout', '1800000'), '--shot-timeout', opt('shot-timeout', '1500000')];
   if (sc.waitPhase) a.push('--wait-phase', sc.waitPhase);
   if (dist) a.push('--dist');
   const t0 = Date.now();
-  const r = spawnSync('node', a, { encoding: 'utf8', timeout: 1200000 });
+  const r = spawnSync('node', a, { encoding: 'utf8', timeout: Number(opt('proc-timeout', '3600000')) });
   let s = {}; try { s = JSON.parse(r.stdout.slice(r.stdout.indexOf('{'))); } catch { s = { parseError: true, raw: (r.stdout || '').slice(-300) }; }
   results.push({ name: sc.name, secs: Math.round((Date.now() - t0) / 1000), ok: s.ok, loadErrors: s.loadErrors, engineErrors: s.engineErrors?.map((e) => e.where + ': ' + e.message), console: s.console?.filter((l) => l.startsWith('[error]') || l.startsWith('[pageerror]')).slice(0, 6), error: s.error });
   console.log(JSON.stringify(results[results.length - 1]));
