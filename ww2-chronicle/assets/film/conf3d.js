@@ -718,7 +718,24 @@
     parliament: { L: 24, D: 16, Hc: 8, wall: '#6a5a44', kind: 'oak', upper: 'plaster', upperCol: '#b8b0a0', dado: 2.4, floor: 'boards', floorTone: '#4a3420', windows: { wall: 'left', n: 4, w: 1.8, h: 3.8, sill: 3.0, frame: '#d8d2c4', curtain: '#6a1a18' }, lamp: 'chandelier', table: { shape: 'rostrum' }, chairs: 'benches', decor: ['flagTR'], light: '#ffd49a' },
   };
   /* per-scene venues: 'film#scene' -> overrides */
+  const WH = { style: 'office', wall: '#6a6454', kind: 'paint', upper: null, windows: { wall: 'back', n: 3, w: 1.4, h: 2.8, sill: 0.8, frame: '#e0dccf', curtain: '#5a4a2a', out: 'day-overcast-park' } };
+  const ANK = { style: 'office', wall: '#5a4630', kind: 'oak', upper: 'plaster', upperCol: '#b0a690', L: 12, D: 8, Hc: 4.2, windows: { wall: 'back', n: 3, w: 1.4, h: 2.6, sill: 0.9, frame: '#d8d2c4', curtain: '#6a1a18', out: 'day-sun' }, flags: ['tr'], decor: ['paintings'] };
   const SCENE = {
+    // the signing scenes reuse these rooms
+    '1939-10#5': ANK,
+    '1941-02#4': ANK,
+    '1941-06#0': ANK,
+    '1941-10#1': ANK,
+    '1940-03#1': { style: 'kremlin', night: true },
+    'prologue#6': { style: 'kremlin', night: true },
+    '1940-09#6': { style: 'chancellery' },
+    '1941-03#3': WH,
+    '1942-01#1': Object.assign({}, WH, { night: true }),
+    '1942-05#3': { style: 'palace', wall: '#bcb4a0', field: null, gilt: true },
+    '1943-12#2': { style: 'palace', wall: '#6a5a44', field: 'damask', fieldCol: '#4a2a1c', flags: ['su', 'uk', 'us'] },
+    '1945-05#1': { style: 'hall', night: true, wall: '#7a766a', kind: 'paint', upper: null, L: 12, D: 8, Hc: 4, decor: ['map', 'clock'], windows: { wall: 'left', n: 3, w: 1.5, h: 2.4, sill: 1.0, frame: '#d8d2c4', curtain: null, blinds: true }, table: { shape: 'long', cloth: 'wood' } },
+    '1945-06#1': { style: 'villa', wall: '#b8ae98', table: { shape: 'long', cloth: 'baize' }, flags: ['su', 'us', 'uk', 'fr'] },
+    '1945-09#2': { special: 'missouri' },
     '1941-08#0': { special: 'placentia' },
     '1945-09#1': { special: 'missouri' },
     '1943-01#1': { special: 'casablanca' },
@@ -3637,7 +3654,8 @@
         keepRT(world, rt);
       } catch (e) {}
     }
-    const slots = world.stage.cast;
+    let slots = world.stage.cast;
+    if (info.action === 'signing' && sp === 'missouri') slots = [slots[1], slots[0]].concat(slots.slice(2));
     const ids = info.layout.map((l) => l.id);
     const list = ids.slice(0, slots.length).map((id, i) => Object.assign({ id, pose: 'stand', phase: hh(i * 3.7 + info.seed) }, slots[i]));
     const castP = W3.cast(world, list);
