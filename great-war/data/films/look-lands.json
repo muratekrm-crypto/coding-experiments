@@ -5,11 +5,14 @@
     "anz": {"name": {"en": "Anzac", "tr": "Anzak"}, "coat": "#6f6446", "skirt": "tunic", "belt": true, "hat": "slouch", "puttees": "#6a5e42", "right": "rifle"}
   },
   "shots": [
-    {"dur": 3, "set": {"type": "coast", "time": "dawn"}, "actors": [{"id": "anz", "at": [0, 2], "pose": "rifle_charge", "face": 180}], "cam": {"type": "wide", "on": "anz", "angle": 20, "elev": 6}},
-    {"dur": 3, "set": {"type": "desert", "time": "day"}, "actors": [{"id": "ott", "at": [0, 0], "pose": "stand"}], "props": [{"type": "camel", "at": [2, -1], "face": 90}], "cam": {"type": "full", "on": "ott", "angle": 25, "elev": 3}},
-    {"dur": 3, "set": {"type": "snow", "time": "night", "weather": "snow"}, "actors": [{"id": "ott", "at": [0, 0], "pose": "stand"}], "cam": {"type": "wide", "on": "ott", "angle": 30, "elev": 6}},
-    {"dur": 3, "set": {"type": "forest", "time": "day"}, "actors": [{"id": "ott", "at": [0, 0], "pose": "stand"}], "cam": {"type": "wide", "on": "ott", "angle": 30, "elev": 6}},
-    {"dur": 3, "set": {"type": "sky", "time": "day"}, "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0, 0, 0], "look": [0, -300, -800], "fov": 40}, {"t": 3, "pos": [0, 0, -5], "look": [0, -300, -800], "fov": 40}]}},
-    {"dur": 3, "set": {"type": "desert", "time": "day", "arch": {"at": [0, 0, -140]}, "palms": 60, "terrain": "flat"}, "cam": {"type": "keys", "keys": [{"t": 0, "pos": [10, 3, 20], "look": [0, 12, -140], "fov": 40}, {"t": 3, "pos": [0, 3, 18], "look": [0, 12, -140], "fov": 40}]}}
+    {"dur": 3, "set": {"type": "coast", "place": "anzac", "time": "dawn"},
+     "actors": [{"id": "anz", "at": [4, -2], "pose": "rifle_charge", "face": 180}],
+     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [60, 4, 420], "look": [-80, 50, -200], "fov": 38}, {"t": 3, "pos": [58, 4, 410], "look": [-80, 50, -200], "fov": 38}]}},
+    {"dur": 3, "set": {"type": "coast", "place": "anzac", "time": "dawn"},
+     "actors": [{"id": "anz", "at": [0, -4], "pose": "rifle_charge", "face": 180}, {"id": "anz2", "as": "anz", "at": [3, -1], "pose": "rifle_port", "face": 170}],
+     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [8, 1.6, 14], "look": [-4, 12, -80], "fov": 42}, {"t": 3, "pos": [7, 1.6, 13], "look": [-4, 12, -80], "fov": 42}]}},
+    {"dur": 3, "set": {"type": "coast", "place": "ridge", "time": "dawn"},
+     "actors": [{"id": "ott", "at": [0, 0], "pose": "binoculars", "face": 0}],
+     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [-3, 2.2, -6], "look": [10, -60, 600], "fov": 40}, {"t": 3, "pos": [-3.2, 2.2, -6], "look": [10, -60, 600], "fov": 40}]}}
   ]
 }

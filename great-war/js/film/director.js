@@ -386,7 +386,7 @@ export function buildShot(film, spec, opts = {}) {
     metered = true;
     updateAt(dur * 0.5);
     const on = camSpec.on || (spec.actors && spec.actors[0] && spec.actors[0].id);
-    const P = (on && ctx.pointOf(on, new THREE.Vector3(), "head")) || new THREE.Vector3(0, 1.5, 0);
+    const P = set.meterPoint ? new THREE.Vector3(...set.meterPoint) : (on && ctx.pointOf(on, new THREE.Vector3(), "head")) || new THREE.Vector3(0, 1.5, 0);
     const lum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
     const occluders = [];
     const skip = on ? ctx.actors.get(on)?.root : null;
@@ -420,7 +420,7 @@ export function buildShot(film, spec, opts = {}) {
     eFill += eOther * 0.35;
     const time = setSpec.time || (set.night ? "night" : "day");
     const interior = setSpec.type === "room";
-    const want = spec.fill ?? setSpec.fill ?? (time === "night" ? (interior ? 0.09 : 0.12) : time === "dusk" || time === "dawn" ? 0.17 : interior ? 0.2 : 0.28);
+    const want = spec.fill ?? setSpec.fill ?? set.fill ?? (time === "night" ? (interior ? 0.09 : 0.12) : time === "dusk" || time === "dawn" ? 0.17 : interior ? 0.2 : 0.28);
     const ref = Math.max(eKey, eFill * 1.6, 1e-3);
     if (eFill < want * ref && spec.fill !== 0) {
       const night = time === "night";

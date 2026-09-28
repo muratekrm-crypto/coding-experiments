@@ -13,8 +13,8 @@
     "tr": "Temmuz 1918 savaşın dönüm noktasıydı. 3 Temmuz'da Sultan V. Mehmed Reşad dokuz yıllık saltanatın ardından İstanbul'da öldü; baba bir kardeşi Vahdeddin, son Osmanlı padişahı VI. Mehmed olarak tahta çıktı. 4 Temmuz'da Avustralya ve Amerikan birlikleri Hamel'de tank, uçak ve topçunun sıkı bir planla birleştirildiği bir taarruzun neler başarabileceğini gösterdi. 15 Temmuz'da Ludendorff son büyük taarruzunu Reims'in iki yanında başlattı. Şehrin doğusunda Fransızlar darbenin neredeyse boş siperlere inmesini sağladı; batıda Almanlar Marne'ı geçti ama daha ileri gidemedi. 18 Temmuz'da yüzlerce hafif tankın öncülüğündeki Fransız, Amerikan ve Faslı tümenler Villers-Cotterêts Ormanı'ndan fırlayıp saldırıya geçti. O günden sonra İtilaf taarruz etti, Almanlar geri çekildi. Ural Dağları'nda, 16'yı 17 Temmuz'a bağlayan gece Bolşevikler II. Nikolay'ı ve ailesini kurşuna dizdi. Kafkasya'da ise Kafkas İslam Ordusu Bakü üzerine yürüyordu."
   },
   "context": {
-    "en": "Since March, Germany had launched four great offensives in France. They had won ground but cost hundreds of thousands of men, and each had left a longer front that was harder to hold. The latest had created the Marne salient, a bulge in the line between Soissons, Château-Thierry and Reims. American troops were landing at about 10,000 a day. Ludendorff planned one more attack at Reims to draw Allied reserves south, and then a decisive blow against the British in Flanders. In Istanbul the ailing sultan reigned but did not rule; power lay with the Committee of Union and Progress and the triumvirate of Talat, Enver and Cemal Pashas.",
-    "tr": "Almanya mart ayından bu yana Fransa'da dört büyük taarruz başlatmıştı. Bunlar toprak kazandırmış ama yüz binlerce askere mal olmuştu; her biri geride tutulması daha zor, daha uzun bir cephe bırakmıştı. Sonuncusu, Soissons, Château-Thierry ve Reims arasında Marne çıkıntısını, yani cephe hattında büyük bir şişkinliği yaratmıştı. Amerikan askerleri günde yaklaşık 10.000 kişilik bir hızla Fransa'ya çıkıyordu. Ludendorff, İtilaf yedeklerini güneye çekmek için Reims'te bir taarruz daha, ardından da Flandre'da İngilizlere karşı kesin sonuçlu bir darbe planlıyordu. İstanbul'da hasta padişah hüküm sürüyor ama yönetmiyordu; asıl güç İttihat ve Terakki Cemiyeti'nde, Talat, Enver ve Cemal paşalardan oluşan üçlünün elindeydi."
+    "en": "Since March, Germany had launched four great offensives on the Western Front. They had won ground but cost hundreds of thousands of men, and each had left a longer front that was harder to hold. The third, launched in late May, had created the Marne salient, a bulge in the line between Soissons, Château-Thierry and Reims. American troops were landing at about 10,000 a day. Ludendorff planned one more attack at Reims to draw Allied reserves south, and then a decisive blow against the British in Flanders. In Istanbul the ailing sultan reigned but did not rule; power lay with the Committee of Union and Progress and the triumvirate of Talat, Enver and Cemal Pashas.",
+    "tr": "Almanya mart ayından bu yana Batı Cephesi'nde dört büyük taarruz başlatmıştı. Bunlar toprak kazandırmış ama yüz binlerce askere mal olmuştu; her biri geride tutulması daha zor, daha uzun bir cephe bırakmıştı. Mayıs sonunda başlatılan üçüncüsü, Soissons, Château-Thierry ve Reims arasında Marne çıkıntısını, yani cephe hattında büyük bir şişkinliği yaratmıştı. Amerikan askerleri günde yaklaşık 10.000 kişilik bir hızla Fransa'ya çıkıyordu. Ludendorff, İtilaf yedeklerini güneye çekmek için Reims'te bir taarruz daha, ardından da Flandre'da İngilizlere karşı kesin sonuçlu bir darbe planlıyordu. İstanbul'da hasta padişah hüküm sürüyor ama yönetmiyordu; asıl güç İttihat ve Terakki Cemiyeti'nde, Talat, Enver ve Cemal paşalardan oluşan üçlünün elindeydi."
   },
   "events": [
     {
@@ -232,15 +232,15 @@
     {
       "front": "palestine",
       "text": {
-        "en": "After Abu Tellul the front fell quiet again. Allenby was preparing a great autumn offensive on the coastal plain, while the Yıldırım Army Group under Liman von Sanders, weakened by disease, desertion and the transfer of troops to the Caucasus, held a long line from the sea to the Jordan and beyond.",
-        "tr": "Ebu Tellul'dan sonra cephe yeniden sessizliğe gömüldü. Allenby kıyı ovasında büyük bir sonbahar taarruzu hazırlıyordu. Liman von Sanders komutasındaki Yıldırım Orduları Grubu ise hastalık, firar ve birliklerin Kafkasya'ya kaydırılması yüzünden zayıflamış hâlde, denizden Şeria Nehri'ne ve ötesine uzanan uzun bir hattı tutuyordu."
+        "en": "After Abu Tellul the front fell quiet again. Allenby was preparing a great autumn offensive on the coastal plain, while the Yıldırım Army Group under Liman von Sanders, weakened by disease, desertion and the diversion of reinforcements to the Caucasus, held a long line from the sea to the Jordan and beyond.",
+        "tr": "Ebu Tellul'dan sonra cephe yeniden sessizliğe gömüldü. Allenby kıyı ovasında büyük bir sonbahar taarruzu hazırlıyordu. Liman von Sanders komutasındaki Yıldırım Orduları Grubu ise hastalık, firar ve takviyelerin Kafkasya'ya yönlendirilmesi yüzünden zayıflamış hâlde, denizden Şeria Nehri'ne ve ötesine uzanan uzun bir hattı tutuyordu."
       }
     },
     {
       "front": "persia",
       "text": {
-        "en": "Dunsterforce and Bicherakhov's Cossacks had reached the Caspian at Enzeli. The British were ready to cross to Baku as soon as the city invited them. In Mesopotamia the front north of Baghdad was static in the summer heat.",
-        "tr": "Dunsterforce ile Biçerahov'un Kazakları Enzeli'de Hazar kıyısına ulaşmıştı. İngilizler, şehir onları çağırır çağırmaz Bakü'ye geçmeye hazırdı. Irak Cephesi'nde ise Bağdat'ın kuzeyindeki hat yaz sıcağında hareketsizdi."
+        "en": "Dunsterforce, General Dunsterville's small British force, had reached the Caspian at Enzeli, and it was ready to cross by sea to Baku as soon as the city invited it. In Mesopotamia the front north of Baghdad was static in the summer heat.",
+        "tr": "General Dunsterville'in küçük İngiliz kuvveti Dunsterforce, Enzeli'de Hazar kıyısına ulaşmıştı; şehir çağırır çağırmaz deniz yoluyla Bakü'ye geçmeye hazırdı. Irak Cephesi'nde ise Bağdat'ın kuzeyindeki hat yaz sıcağında hareketsizdi."
       }
     },
     {
@@ -542,7 +542,7 @@
       },
       "role": {
         "en": "First Quartermaster-General and effective commander of the German army; launched the Friedensturm.",
-        "tr": "Alman ordusunun Birinci Levazım Genel Müdürü ve fiilî komutanı; Friedensturm taarruzunu başlattı."
+        "tr": "Birinci Genel Levazım Başkanı (Erster Generalquartiermeister) ve Alman ordusunun fiilî komutanı; Friedensturm taarruzunu başlattı."
       }
     },
     {

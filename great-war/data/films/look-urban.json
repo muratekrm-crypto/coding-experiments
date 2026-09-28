@@ -1,0 +1,351 @@
+{
+ "id": "look-urban",
+ "cast": {
+  "civ": {
+   "name": {
+    "en": "Civilian"
+   },
+   "coat": "#2a2a30",
+   "skirt": "frock",
+   "hat": "top",
+   "mustache": "full",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012"
+  }
+ },
+ "shots": [
+  {
+   "dur": 3,
+   "set": {
+    "type": "street",
+    "style": "vienna",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "civ",
+     "at": [
+      2,
+      -8.2
+     ],
+     "face": 90,
+     "pose": "stand"
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 30,
+     "area": [
+      -30,
+      -9.5,
+      30,
+      -7.2
+     ],
+     "face": 0,
+     "mode": "walk"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -14,
+       1.7,
+       -3
+      ],
+      "look": [
+       14,
+       5,
+       -9
+      ],
+      "fov": 50
+     },
+     {
+      "t": 3,
+      "pos": [
+       -13,
+       1.7,
+       -3
+      ],
+      "look": [
+       15,
+       5,
+       -9
+      ],
+      "fov": 50
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "street",
+    "style": "paris",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "civ",
+     "at": [
+      0,
+      -9
+     ],
+     "face": 90,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -20,
+       2.5,
+       4
+      ],
+      "look": [
+       20,
+       8,
+       -10
+      ],
+      "fov": 50
+     },
+     {
+      "t": 3,
+      "pos": [
+       -19,
+       2.5,
+       4
+      ],
+      "look": [
+       21,
+       8,
+       -10
+      ],
+      "fov": 50
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "street",
+    "style": "berlin",
+    "time": "night",
+    "weather": "rain"
+   },
+   "actors": [
+    {
+     "id": "civ",
+     "at": [
+      0,
+      -7.5
+     ],
+     "face": 90,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -16,
+       1.7,
+       -1
+      ],
+      "look": [
+       10,
+       4,
+       -4
+      ],
+      "fov": 48
+     },
+     {
+      "t": 3,
+      "pos": [
+       -15,
+       1.7,
+       -1
+      ],
+      "look": [
+       10,
+       4,
+       -4
+      ],
+      "fov": 48
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "street",
+    "style": "london",
+    "time": "day",
+    "weather": "overcast"
+   },
+   "actors": [
+    {
+     "id": "civ",
+     "at": [
+      0,
+      -8
+     ],
+     "face": 90,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -12,
+       1.8,
+       4
+      ],
+      "look": [
+       10,
+       5,
+       -10
+      ],
+      "fov": 48
+     },
+     {
+      "t": 3,
+      "pos": [
+       -11,
+       1.8,
+       4
+      ],
+      "look": [
+       11,
+       5,
+       -10
+      ],
+      "fov": 48
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "street",
+    "style": "istanbul",
+    "time": "dusk"
+   },
+   "actors": [
+    {
+     "id": "civ",
+     "at": [
+      0,
+      -3
+     ],
+     "face": 90,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -14,
+       1.7,
+       1.5
+      ],
+      "look": [
+       10,
+       4,
+       -2
+      ],
+      "fov": 50
+     },
+     {
+      "t": 3,
+      "pos": [
+       -13,
+       1.7,
+       1.5
+      ],
+      "look": [
+       11,
+       4,
+       -2
+      ],
+      "fov": 50
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "street",
+    "style": "vienna",
+    "time": "day",
+    "seed": 5
+   },
+   "actors": [
+    {
+     "id": "civ",
+     "at": [
+      3,
+      -9.4
+     ],
+     "face": 0,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       1.6,
+       -3.5
+      ],
+      "look": [
+       5,
+       7,
+       -12
+      ],
+      "fov": 45
+     },
+     {
+      "t": 3,
+      "pos": [
+       0.3,
+       1.6,
+       -3.5
+      ],
+      "look": [
+       5.3,
+       7,
+       -12
+      ],
+      "fov": 45
+     }
+    ]
+   }
+  }
+ ]
+}

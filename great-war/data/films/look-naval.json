@@ -1,0 +1,11 @@
+{
+  "id": "look-naval",
+  "cast": {
+    "off": {"name": {"en": "Officer"}, "coat": "#1c2232", "skirt": "greatcoat", "hat": "peaked", "hatColor": "#1c2232", "mustache": "full", "buttons": "double"}
+  },
+  "shots": [
+    {"dur": 3, "set": {"type": "sea", "time": "dusk"}, "props": [{"type": "ship", "at": [0, -80], "face": 70, "kind": "dreadnought"}], "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0, 6, 60], "look": [0, 8, -80], "fov": 34}, {"t": 3, "pos": [5, 6, 58], "look": [0, 8, -80], "fov": 34}]}},
+    {"dur": 3, "set": {"type": "sea", "time": "day", "coast": "both", "width": 900, "forts": true, "weather": "clear"}, "props": [{"type": "ship", "kind": "predreadnought", "at": [-60, 0, -200], "face": 20}, {"type": "ship", "kind": "dreadnought", "at": [80, 0, -420], "face": 10, "fire": [1.0, 2.6]}], "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0, 12, 60], "look": [0, 10, -300], "fov": 40}, {"t": 3, "pos": [10, 12, 55], "look": [0, 10, -300], "fov": 40}]}},
+    {"dur": 3, "set": {"type": "sea", "time": "day"}, "props": [{"type": "ship", "at": [0, 0], "face": 90, "kind": "liner"}], "cam": {"type": "keys", "keys": [{"t": 0, "pos": [60, 40, 200], "look": [0, 10, 0], "fov": 34}, {"t": 3, "pos": [60, 40, 198], "look": [0, 10, 0], "fov": 34}]}}
+  ]
+}

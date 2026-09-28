@@ -7,6 +7,7 @@ import { SETS, sky, skyFor } from "./sets.js";
 import { PROPS, M, mesh } from "./props.js";
 import { terrain, heightFn, sea } from "./terrain.js";
 import { building, streetBlock, skyline, lampPost } from "./architecture.js";
+import { townAtmosphere, townFill } from "./urban-night.js";
 import { forest, barbedWire, treeGeometry, vcInk } from "./nature.js";
 import "./vehicles.js";
 import "./crowd.js";
@@ -17,14 +18,17 @@ import "./naval.js";
 import { rng, clamp, lerp, DEG, noise1 } from "./util.js";
 
 // ---------------------------------------------------------------- street
-const STREET_STYLE = { sarajevo: "sarajevo", vienna: "vienna", london: "london", paris: "paris", petrograd: "petrograd", berlin: "berlin", istanbul: "ottoman", jerusalem: "arab", belgrade: "sarajevo", village: "village" };
+const STREET_STYLE = { sarajevo: "sarajevo", vienna: "vienna", london: "london", paris: "paris", petrograd: "petrograd", berlin: "berlin", istanbul: "ottoman", jerusalem: "arab", belgrade: "belgrade", village: "village" };
 SETS.street = (s, ctx) => {
   const group = new THREE.Group();
   const night = s.time === "night";
   const style = STREET_STYLE[s.style] || s.style || "vienna";
   const river = !!s.river;
-  const blk = streetBlock({ style, night, length: s.length ?? 140, roadW: s.roadW ?? 14, sides: river ? ["north"] : ["north", "south"], shops: s.shops ?? true, signs: s.signs, seed: s.seed ?? 11, lampEvery: s.lampEvery });
+  const wet = s.wet ?? (s.weather === "rain" || s.weather === "storm" ? 1 : 0);
+  const focusX = s.focusX ?? 0;
+  const blk = streetBlock({ ...s, style, night, length: s.length ?? 140, roadW: s.roadW, sides: river ? ["north"] : (s.sides || ["north", "south"]), shops: s.shops, signs: s.signs, seed: s.seed ?? 11, lampEvery: s.lampEvery, wet, focusX });
   group.add(blk);
+  const U = blk.userData;
   if (river) {
     // embankment, river and far bank (Sarajevo's Appel Quay on the Miljacka)
     const wallM = M("embank", { color: 0x8a8272, roughness: 0.9, pattern: "stone", patScale: 1.6 });
@@ -35,24 +39,20 @@ SETS.street = (s, ctx) => {
     w.mesh.layers.set(1);
     group.add(w.mesh);
     group.userData.water = w;
-    const far = streetBlock({ style, night, length: s.length ?? 140, roadW: 10, sides: ["south"], shops: false, seed: (s.seed ?? 11) + 3, lamps: false });
+    const far = streetBlock({ style, night, length: s.length ?? 140, roadW: 10, sides: ["south"], shops: false, seed: (s.seed ?? 11) + 3, lamps: false, ends: false });
     far.position.set(0, 0, 32);
     group.add(far);
-    if (s.bridge) {
-      // stone arch bridge crossing the river at x = s.bridge
-      const bx = s.bridge;
-      const bm = M("bridge", { color: 0x9a8e78, roughness: 0.9, pattern: "stone", patScale: 1.8 });
-      group.add(mesh(new THREE.BoxGeometry(8, 1.0, 26), bm, [bx, 0.3, 21]));
-      for (let i = 0; i < 4; i++) group.add(mesh(new THREE.CylinderGeometry(2.6, 2.6, 7.6, 16, 1, false, 0, Math.PI), bm, [bx, -0.4, 12 + i * 6.2], [90, 90, 0]));
-      group.add(mesh(new THREE.BoxGeometry(0.4, 0.8, 26), bm, [bx - 3.8, 1.2, 21]));
-      group.add(mesh(new THREE.BoxGeometry(0.4, 0.8, 26), bm, [bx + 3.8, 1.2, 21]));
-    }
   }
-  const rig = lightRig(group, { sunDir: s.time === "day" ? [0.85, 0.55, 0.3] : undefined, ...s }, { shadowSpan: 50 });
-  if (night) rig.hemi.intensity = 0.4;
+  const lowSun = s.time === "dusk" || s.time === "dawn";
+  const sunDir = s.sunDir || (s.time === "day" || !s.time ? (s.sunSide === "south" ? [0.7, 0.75, -0.45] : [0.7, 0.75, 0.45]) : lowSun ? [s.time === "dusk" ? 1 : -1, 0.16, s.sunSide === "south" ? -0.35 : 0.35] : undefined);
+  townFill(s);
+  const rig = lightRig(group, { ...s, sunDir, moon: s.moon ?? 0.6 }, { shadowSpan: s.shadowSpan ?? 60, center: [focusX, 0, 0] });
+  if (night) rig.hemi.intensity = 0.3;
+  const atm = townAtmosphere(group, s, rig, U, { rect: [-(s.length ?? 140) / 2 - 20, -U.halfW, (s.length ?? 140) / 2 + 20, river ? U.roadW / 2 + 3 : U.halfW], focusX, curb: U.curb, kerbZ: U.roadW / 2 });
   return finish(group, rig, {
-    update(t) { const w = group.userData.water; if (w) w.update(t); },
-    anchors: { street: [0, 1.6, 0] },
+    update(t, c) { const w = group.userData.water; if (w) w.update(t); atm.update(t, c); },
+    anchors: { ...U.anchors },
+    shadowCut: s.shadowCut ?? 0.18,
   });
 };
 

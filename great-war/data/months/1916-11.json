@@ -5,8 +5,8 @@
     "tr": "Yaşlı İmparator Ölüyor"
   },
   "tagline": {
-    "en": "Franz Joseph dies after 68 years on the throne, the Somme ends in sleet, Monastir falls and Mackensen crosses the Danube.",
-    "tr": "Franz Joseph tahtta geçen 68 yılın ardından ölür, Somme karla karışık yağmur altında sona erer, Manastır düşer ve Mackensen Tuna'yı geçer."
+    "en": "Franz Joseph dies after almost 68 years on the throne, the Somme ends in sleet, Monastir falls and Mackensen crosses the Danube.",
+    "tr": "Franz Joseph tahtta geçen yaklaşık 68 yılın ardından ölür, Somme karla karışık yağmur altında sona erer, Manastır düşer ve Mackensen Tuna'yı geçer."
   },
   "lead": {
     "en": "November 1916 closed a chapter. On 21 November Emperor Franz Joseph died at Schönbrunn, aged 86, after almost 68 years on the throne; his great-nephew Karl, 29, promised his peoples peace as soon as honour allowed. Three days earlier the Battle of the Somme had ended in sleet and mud on the Ancre, after four and a half months and more than a million casualties on both sides. In the United States Woodrow Wilson won re-election by a hair, carried by California. The Central Powers proclaimed a 'Kingdom of Poland' on 5 November, hoping for Polish recruits. In Macedonia, Allied troops entered Monastir (Bitola) on 19 November, the first Serbian town to be freed. The hospital ship Britannic, sister of the Titanic, sank after striking a mine in the Aegean. And in Romania, Falkenhayn broke through the Carpathians while Mackensen's army crossed the Danube, closing in on Bucharest. Ottoman troops fought on both the Galician and Romanian fronts.",
@@ -47,8 +47,8 @@
         "tr": "Vaux Kalesi yeniden el değiştiriyor"
       },
       "body": {
-        "en": "After losing Douaumont, the Germans could no longer hold Fort Vaux, a few kilometres to the south-east. On 2 November they withdrew, and French troops reoccupied the fort. Its capture in June had been one of the epics of Verdun: Major Sylvain-Eugène Raynal and his garrison had fought for a week in its dark corridors, sending out their last carrier pigeon with an appeal for help, and surrendered only when their water ran out. With both forts back in French hands, much of what the Germans had won since February had been undone. So far the battle had cost the two armies together some 700,000 casualties, around 300,000 of them killed or missing. One more French attack under Mangin would follow in December before Verdun fell quiet.",
-        "tr": "Douaumont'u kaybeden Almanlar, birkaç kilometre güneydoğudaki Vaux Kalesi'ni artık tutamazdı. 2 Kasım'da çekildiler ve Fransız birlikleri kaleyi yeniden ele geçirdi. Kalenin haziranda düşüşü Verdun'un destanlarından biri olmuştu: Binbaşı Sylvain-Eugène Raynal ve garnizonu, karanlık koridorlarda bir hafta boyunca çarpışmış, yardım çağrısını son posta güverciniyle göndermiş ve ancak suları tükenince teslim olmuştu. İki kalenin yeniden Fransız eline geçmesiyle Almanların şubattan beri kazandıklarının büyük kısmı geri alınmış oldu. Muharebe o güne kadar iki orduya toplam 700.000 kadar kayba mal olmuştu; bunların 300.000 kadarı ölü ya da kayıptı. Verdun sessizliğe gömülmeden önce aralıkta Mangin komutasında bir Fransız saldırısı daha yapılacaktı."
+        "en": "After losing Douaumont, the Germans could no longer hold Fort Vaux, a few kilometres to the south-east. On 2 November they withdrew, and French troops reoccupied the fort. Its capture in June had been one of the epics of Verdun: Major Sylvain-Eugène Raynal and his garrison had fought for five days in its dark corridors, sending out their last carrier pigeon with an appeal for help, and surrendered only when their water ran out. With both forts back in French hands, much of what the Germans had won since February had been undone. So far the battle had cost the two armies together some 700,000 casualties, around 300,000 of them killed or missing. One more French attack under Mangin would follow in December before Verdun fell quiet.",
+        "tr": "Douaumont'u kaybeden Almanlar, birkaç kilometre güneydoğudaki Vaux Kalesi'ni artık tutamazdı. 2 Kasım'da çekildiler ve Fransız birlikleri kaleyi yeniden ele geçirdi. Kalenin haziranda düşüşü Verdun'un destanlarından biri olmuştu: Binbaşı Sylvain-Eugène Raynal ve garnizonu, karanlık koridorlarda beş gün boyunca çarpışmış, yardım çağrısını son posta güverciniyle göndermiş ve ancak suları tükenince teslim olmuştu. İki kalenin yeniden Fransız eline geçmesiyle Almanların şubattan beri kazandıklarının büyük kısmı geri alınmış oldu. Muharebe o güne kadar iki orduya toplam 700.000 kadar kayba mal olmuştu; bunların 300.000 kadarı ölü ya da kayıptı. Verdun sessizliğe gömülmeden önce aralıkta Mangin komutasında bir Fransız saldırısı daha yapılacaktı."
       }
     },
     {
@@ -869,10 +869,10 @@
       "tr": "Yaşlı İmparator"
     },
     "logline": {
-      "en": "On 21 November 1916 Franz Joseph, emperor for 68 years, works at his desk until his last day and dies at Schönbrunn; with him an age ends.",
-      "tr": "21 Kasım 1916'da 68 yıldır tahtta olan Franz Joseph son gününe kadar masasında çalışır ve Schönbrunn'da ölür; onunla birlikte bir çağ kapanır."
+      "en": "On 21 November 1916 Franz Joseph, emperor for almost 68 years, works at his desk until his last day and dies at Schönbrunn; with him an age ends.",
+      "tr": "21 Kasım 1916'da yaklaşık 68 yıldır tahtta olan Franz Joseph son gününe kadar masasında çalışır ve Schönbrunn'da ölür; onunla birlikte bir çağ kapanır."
     },
-    "focus": "The death of Emperor Franz Joseph at Schönbrunn on 21 November 1916 and the accession of Karl I: the month's defining development, the passing of the monarch who had embodied the Habsburg Empire since 1848 and had taken it into the war. The film moves from his last working day through a montage of his reign to the young successor's peace manifesto and the funeral of 30 November. Quoted words: the 1914 manifesto and Karl's 1916 manifesto (documented); the 'half past three' line is flagged as traditional (attributed via his valet's memoir).",
+    "focus": "The death of Emperor Franz Joseph at Schönbrunn on 21 November 1916 and the accession of Karl I: the month's defining development, the passing of the monarch who had embodied the Habsburg Empire since 1848 and had taken it into the war. The film moves from his last working day through a montage of his reign to the young successor's peace manifesto and the funeral of 30 November. Quoted words: the 1914 manifesto and Karl's 1916 manifesto (documented); the 'half past three' order is told in narration as a tradition traced to his valet, not given as a spoken line.",
     "scenes": [
       {
         "id": "s1",
@@ -1004,15 +1004,13 @@
         "lines": [
           {
             "who": "narrator",
-            "en": "At last his valet, Eugen Ketterl, helped him to bed. He gave the order he had given for years.",
-            "tr": "Sonunda oda uşağı Eugen Ketterl onu yatağına yatırdı. Yıllardır verdiği emri yine verdi."
+            "en": "At last his valet, Eugen Ketterl, helped him to bed.",
+            "tr": "Sonunda oda uşağı Eugen Ketterl onu yatağına yatırdı."
           },
           {
-            "who": "franzjoseph",
-            "en": "Tomorrow morning, wake me at half past three.",
-            "tr": "Yarın sabah beni üç buçukta uyandırın.",
-            "source": "Attributed; widely repeated and usually traced to the recollections of his valet Eugen Ketterl (1929); exact wording varies",
-            "reliability": "traditional"
+            "who": "narrator",
+            "en": "According to a story traced to his valet, he asked to be woken as usual at half past three the next morning.",
+            "tr": "Oda uşağına dayandırılan bir rivayete göre, ertesi sabah her zamanki gibi üç buçukta uyandırılmasını istedi."
           },
           {
             "who": "narrator",
@@ -1084,8 +1082,8 @@
           },
           {
             "who": "narrator",
-            "en": "He had held a vast, many-tongued empire together for 68 years. Within two years of his funeral it was gone.",
-            "tr": "Sayısız dilin konuşulduğu dev bir imparatorluğu 68 yıl bir arada tutmuştu. Cenazesinden sonraki iki yıl içinde o imparatorluk yok olacaktı."
+            "en": "He had held a vast, many-tongued empire together for almost 68 years. Within two years of his funeral it was gone.",
+            "tr": "Sayısız dilin konuşulduğu dev bir imparatorluğu yaklaşık 68 yıl bir arada tutmuştu. Cenazesinden sonraki iki yıl içinde o imparatorluk yok olacaktı."
           }
         ]
       }

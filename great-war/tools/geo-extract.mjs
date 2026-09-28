@@ -61,3 +61,4 @@ function write(name, src, obj, box, tol, minPts = 4) {
 }
 write("land-europe.json", "node_modules/world-atlas/land-50m.json", "land", [-25, 5, 75, 72], 0.02);
 write("land-straits.json", "node_modules/world-atlas/land-10m.json", "land", [25.0, 39.4, 30.0, 41.6], 0.0015, 5);
+write("land-world.json", "node_modules/world-atlas/land-110m.json", "land", [-100, -5, 80, 75], 0.05);

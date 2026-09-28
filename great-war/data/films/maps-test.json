@@ -1,0 +1,21 @@
+{
+  "id": "maps-test",
+  "shots": [
+    {"dur": 5, "set": {"type": "map", "view": "flat", "map": {"region": "balkans", "title": {"en": "The Balkans, July 1914", "tr": "Balkanlar, Temmuz 1914"},
+      "names": [{"at": [17.5, 42.2], "en": "ADRIATIC SEA", "tr": "ADRİYATİK DENİZİ", "size": 0.9, "spaced": true}, {"at": [24.8, 39.2], "en": "AEGEAN SEA", "tr": "EGE DENİZİ", "size": 0.9, "spaced": true}, {"at": [29.5, 43.2], "en": "BLACK SEA", "tr": "KARADENİZ", "size": 0.9, "spaced": true}],
+      "lines": [{"pts": ["vienna", [18.5, 46.6], "belgrade"], "style": "arrow", "color": "red", "t0": 1, "t1": 3}],
+      "pins": [{"at": "sarajevo", "t": 0.5}], "labels": [{"at": "sarajevo", "en": "28 June", "tr": "28 Haziran", "t": 0.8, "color": "red"}]}},
+     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0, 2.6, 0.05], "look": [0, 0, 0], "fov": 40}, {"t": 5, "pos": [0.25, 2.1, 0.05], "look": [0.25, 0, 0], "fov": 40}]}},
+    {"dur": 5, "set": {"type": "map", "view": "table", "map": {"region": "western-front", "title": {"en": "The Western Front, September 1914", "tr": "Batı Cephesi, Eylül 1914"},
+      "lines": [{"pts": [[5.6, 50.6], [4.6, 50.3], [3.6, 49.9], [2.9, 49.3]], "style": "arrow", "color": "black", "t0": 0.5, "t1": 2.5},
+                {"pts": [[2.6, 50.9], [2.8, 50.3], [3.0, 49.6], [3.8, 49.25], [4.9, 49.2], [5.6, 49.0], [6.6, 48.6], [7.2, 47.8]], "style": "front", "color": "red", "t0": 2, "t1": 4.5}]}},
+     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0.9, 1.9, 1.3], "look": [0, 0.9, 0], "fov": 34}, {"t": 5, "pos": [0.5, 1.7, 1.0], "look": [-0.1, 0.9, 0], "fov": 34}]}},
+    {"dur": 4, "set": {"type": "map", "view": "wall", "time": "night", "map": {"region": "gallipoli", "title": {"en": "Gallipoli, 25 April 1915", "tr": "Gelibolu, 25 Nisan 1915"},
+      "lines": [{"pts": [[26.1, 40.28], "anzac-cove"], "style": "arrow", "color": "red", "t0": 0.5, "t1": 2}, {"pts": [[26.05, 39.98], "seddulbahir"], "style": "arrow", "color": "red", "t0": 1, "t1": 2.5}]}},
+     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0.3, 1.8, 2.2], "look": [0, 1.7, 0], "fov": 34}, {"t": 4, "pos": [0.1, 1.75, 1.9], "look": [0, 1.7, 0], "fov": 34}]}},
+    {"dur": 4, "set": {"type": "map", "view": "table", "map": {"region": "middle-east", "title": {"en": "Sykes–Picot, May 1916", "tr": "Sykes-Picot, Mayıs 1916"},
+      "zones": [{"pts": [[35.5, 37.3], [38.5, 37.8], [42.5, 37.3], [43.5, 35.0], [38.0, 33.5], [35.8, 33.2], [35.2, 34.8]], "color": "blue", "alpha": 0.45, "t0": 0.5, "t1": 1.5},
+                {"pts": [[43.5, 35.0], [45.8, 35.5], [48.5, 32.0], [48.3, 29.8], [46.0, 29.0], [37.5, 30.2], [35.5, 31.2], [38.0, 33.5]], "color": "red", "alpha": 0.45, "t0": 1.5, "t1": 2.5}]}},
+     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0, 2.2, 1.2], "look": [0, 0.9, 0], "fov": 36}, {"t": 4, "pos": [0.2, 2.0, 1.0], "look": [0.1, 0.9, 0], "fov": 36}]}}
+  ]
+}

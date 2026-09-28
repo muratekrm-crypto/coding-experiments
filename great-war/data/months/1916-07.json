@@ -30,8 +30,8 @@
         "tr": "Bir Osmanlı kolordusu Galiçya'ya gidiyor"
       },
       "body": {
-        "en": "After Gallipoli, Enver Paşa believed he had divisions to spare and offered them to his allies. Falkenhayn accepted: the Brusilov offensive had left the Central Powers short of men in the east. In July the Ottoman XV Corps under Yakup Şevki Paşa, made up of the 19th and 20th Divisions and full of Gallipoli veterans, began the long rail journey from Istanbul through the Balkans and Hungary to Galicia, about 30,000 men in all. It was placed under General Felix von Bothmer's German South Army on the Zlota Lipa river and went into action in August. Ottoman soldiers were now defending Habsburg soil against Russia. Critics then and since argued that these men would have been better used in the Caucasus or Palestine, where the empire's own frontiers were under threat.",
-        "tr": "Çanakkale'den sonra Enver Paşa, elinde fazladan tümenler bulunduğuna inanıyor ve bunları müttefiklerine önermişti. Falkenhayn kabul etti; çünkü Brusilov Taarruzu, İttifak Devletleri'ni doğuda asker sıkıntısına düşürmüştü. Temmuzda Yakup Şevki Paşa komutasındaki, 19. ve 20. Tümenlerden oluşan ve Çanakkale gazileriyle dolu 15. Kolordu, İstanbul'dan Balkanlar ve Macaristan üzerinden Galiçya'ya uzanan uzun demiryolu yolculuğuna başladı; toplam 30.000 kadar askerdi. Kolordu, Zlota Lipa Nehri üzerinde General Felix von Bothmer'in Alman Güney Ordusu'nun emrine verildi ve ağustosta çarpışmaya girdi. Osmanlı askerleri artık Habsburg topraklarını Rusya'ya karşı savunuyordu. O günden bu yana pek çok eleştirmen, bu askerlerin imparatorluğun kendi sınırlarının tehdit altında olduğu Kafkasya'da ya da Filistin'de daha iyi değerlendirilebileceğini savundu."
+        "en": "After Gallipoli, Enver Paşa believed he had divisions to spare and offered them to his allies. Falkenhayn accepted: the Brusilov offensive had left the Central Powers short of men in the east. In July the Ottoman XV Corps under Yakup Şevki Paşa, made up of the 19th and 20th Divisions and full of Gallipoli veterans, began the long rail journey from Istanbul through the Balkans and Hungary to Galicia, some 30,000–33,000 men in all. It was placed under General Felix von Bothmer's German South Army on the Zlota Lipa river and went into action in August. Ottoman soldiers were now defending Habsburg soil against Russia. Critics then and since argued that these men would have been better used in the Caucasus or Palestine, where the empire's own frontiers were under threat.",
+        "tr": "Çanakkale'den sonra Enver Paşa, elinde fazladan tümenler bulunduğuna inanıyor ve bunları müttefiklerine önermişti. Falkenhayn kabul etti; çünkü Brusilov Taarruzu, İttifak Devletleri'ni doğuda asker sıkıntısına düşürmüştü. Temmuzda Yakup Şevki Paşa komutasındaki, 19. ve 20. Tümenlerden oluşan ve Çanakkale gazileriyle dolu 15. Kolordu, İstanbul'dan Balkanlar ve Macaristan üzerinden Galiçya'ya uzanan uzun demiryolu yolculuğuna başladı; toplam 30.000-33.000 kadar askerdi. Kolordu, Zlota Lipa Nehri üzerinde General Felix von Bothmer'in Alman Güney Ordusu'nun emrine verildi ve ağustosta çarpışmaya girdi. Osmanlı askerleri artık Habsburg topraklarını Rusya'ya karşı savunuyordu. O günden bu yana pek çok eleştirmen, bu askerlerin imparatorluğun kendi sınırlarının tehdit altında olduğu Kafkasya'da ya da Filistin'de daha iyi değerlendirilebileceğini savundu."
       }
     },
     {
@@ -49,6 +49,23 @@
       "body": {
         "en": "Cemal Paşa had not given up on the Suez Canal. In July a mixed force under the German colonel Friedrich Kress von Kressenstein, built around the Ottoman 3rd Infantry Division with German machine-gun, artillery and anti-aircraft units, set out from El Arish across the northern Sinai. Marching mostly at night to escape the heat, some 16,000 men reached the oases around Bir el Abd and Oghratina, a few days' march from the canal, where British aircraft soon spotted them. The British had spent the spring pushing a railway and a water pipeline east from Qantara, and had fortified a line of sand dunes around Romani, about 35 km from the canal, held by infantry and by the Australian and New Zealand horsemen of the Anzac Mounted Division. Both sides now prepared for battle in the hottest weeks of the desert summer.",
         "tr": "Cemal Paşa, Süveyş Kanalı hedefinden vazgeçmemişti. Temmuzda Alman Albay Friedrich Kress von Kressenstein komutasında, Osmanlı 3. Piyade Tümeni'ne Alman makineli tüfek, topçu ve uçaksavar birliklerinin eklenmesiyle oluşturulan karma bir kuvvet El-Arîş'ten kuzey Sina'ya doğru yola çıktı. Sıcaktan kaçmak için çoğunlukla geceleri yürüyen yaklaşık 16.000 asker, kanala birkaç günlük mesafedeki Bir el-Abd ve Oğratina vahalarına ulaştı; İngiliz uçakları onları kısa sürede fark etti. İngilizler baharı Kantara'dan doğuya doğru bir demiryolu ve su borusu döşemekle geçirmiş, kanaldan yaklaşık 35 km uzaktaki Romani çevresinde bir kum tepeleri hattını tahkim etmişti. Bu hattı piyadeler ile Avustralyalı ve Yeni Zelandalı süvarilerden oluşan Anzak Atlı Tümeni tutuyordu. İki taraf da çöl yazının en sıcak haftalarında muharebeye hazırlandı."
+      }
+    },
+    {
+      "date": "1916-07",
+      "place": {
+        "en": "Medina, Mecca and Ta'if",
+        "tr": "Medine, Mekke ve Taif"
+      },
+      "front": "arabia",
+      "importance": 2,
+      "title": {
+        "en": "Fahreddin takes command in the Hejaz",
+        "tr": "Fahreddin Paşa Hicaz'da komutayı alıyor"
+      },
+      "body": {
+        "en": "In July the revolt settled into a pattern. In Mecca the last Ottoman troops, holding out in their barracks, surrendered in early July once artillery supplied by the British had been brought up against them. Ta'if, with the governor Ghalib Paşa inside, remained under siege by Emir Abdullah, and other Red Sea ports fell to tribesmen backed by British warships. Istanbul answered by declaring Sharif Hussein deposed and naming a rival member of his family, Sharif Ali Haydar, as Emir of Mecca. In mid-July Fahreddin Paşa, whose troops had beaten off the attacks on Medina, was given command of the reinforced Hejaz Expeditionary Force (Hicaz Kuvve-i Seferiyesi). His task was to hold Medina and the railway. The Sharifian forces, short of discipline and artillery, could not take the city; the Ottomans, tied to the railway, could not crush the revolt.",
+        "tr": "Temmuzda isyan belli bir düzene oturdu. Mekke'de kışlalarında direnen son Osmanlı askerleri, İngilizlerin sağladığı toplar karşılarına getirilince temmuz başında teslim oldu. Hicaz Valisi Galip Paşa'nın bulunduğu Taif, Emir Abdullah'ın kuşatması altında kalmaya devam etti; Kızıldeniz'deki öteki limanlar da İngiliz savaş gemilerinin desteklediği aşiret savaşçılarının eline geçti. İstanbul, Şerif Hüseyin'i azlettiğini açıklayarak ve ailenin rakip kolundan Şerif Ali Haydar'ı Mekke Emiri tayin ederek karşılık verdi. Temmuz ortasında, Medine'ye yapılan saldırıları püskürten Fahreddin Paşa, takviye edilen Hicaz Kuvve-i Seferiyesi'nin komutanlığına getirildi. Görevi Medine'yi ve demiryolunu elde tutmaktı. Disiplin ve topçudan yoksun Şerif kuvvetleri şehri alamıyordu; demiryoluna bağlı kalan Osmanlılar da isyanı ezemiyordu."
       }
     },
     {
@@ -137,23 +154,6 @@
       "body": {
         "en": "Two weeks after the disaster of 1 July, General Rawlinson tried something new. On the night of 13–14 July some 20,000 men of four divisions crept out into no man's land in the dark and lay down a few hundred metres from the German second line. Haig had doubted that the inexperienced New Army battalions could manage such a night approach. At 3.25 a.m. a five-minute hurricane bombardment crashed down, far denser than on 1 July because it covered a much shorter front, and the infantry rushed the trenches as it lifted. Bazentin-le-Grand, Bazentin-le-Petit and much of Longueval fell within hours, together with some 5 km of the German second position. In the evening two cavalry regiments, the 7th Dragoon Guards and the 20th Deccan Horse, charged near High Wood, a rare sight on the Western Front. But the chance of a breakthrough slipped away as German reserves arrived.",
         "tr": "1 Temmuz felaketinden iki hafta sonra General Rawlinson yeni bir şey denedi. 13'ü 14 Temmuz'a bağlayan gece dört tümenden yaklaşık 20.000 asker karanlıkta sahipsiz bölgeye süzüldü ve Alman ikinci hattının birkaç yüz metre önünde yere uzandı. Haig, deneyimsiz “Yeni Ordu” taburlarının böyle bir gece yaklaşmasını başarabileceğinden şüphe etmişti. Saat 3.25'te beş dakikalık bir kasırga bombardımanı başladı; çok daha kısa bir cepheye yoğunlaştığı için 1 Temmuz'dakinden kat kat yoğundu. Ateş ileri kayar kaymaz piyade siperlere atıldı. Bazentin-le-Grand, Bazentin-le-Petit ve Longueval'in büyük kısmı birkaç saat içinde düştü; Alman ikinci mevziinin yaklaşık 5 km'si ele geçirildi. Akşam 7. Dragon Muhafızları ile 20. Deccan Süvari Alayı, Batı Cephesi'nde nadir görülen bir sahneyle High Wood yakınlarında hücum etti. Ama Alman yedekleri yetiştikçe yarma fırsatı elden kaçtı."
-      }
-    },
-    {
-      "date": "1916-07-15",
-      "place": {
-        "en": "Medina, Mecca and Ta'if",
-        "tr": "Medine, Mekke ve Taif"
-      },
-      "front": "arabia",
-      "importance": 2,
-      "title": {
-        "en": "Fahreddin takes command in the Hejaz",
-        "tr": "Fahreddin Paşa Hicaz'da komutayı alıyor"
-      },
-      "body": {
-        "en": "In July the revolt settled into a pattern. In Mecca the last Ottoman troops, holding out in their barracks on the Jeddah road, surrendered in early July once artillery supplied by the British had been brought up against them. Ta'if, with the governor Ghalib Paşa inside, remained under siege by Emir Abdullah, and other Red Sea ports fell to tribesmen backed by British warships. Istanbul answered by declaring Sharif Hussein deposed and naming a rival member of his family, Sharif Ali Haydar, as Emir of Mecca. On 15 July Fahreddin Paşa, whose troops had beaten off the attacks on Medina, was given command of the reinforced Hejaz Expeditionary Force (Hicaz Kuvve-i Seferiyesi). His task was to hold Medina and the railway. The Sharifian forces, short of discipline and artillery, could not take the city; the Ottomans, tied to the railway, could not crush the revolt.",
-        "tr": "Temmuzda isyan belli bir düzene oturdu. Mekke'de Cidde yolu üzerindeki kışlalarında direnen son Osmanlı askerleri, İngilizlerin sağladığı toplar karşılarına getirilince temmuz başında teslim oldu. Hicaz Valisi Galip Paşa'nın bulunduğu Taif, Emir Abdullah'ın kuşatması altında kalmaya devam etti; Kızıldeniz'deki öteki limanlar da İngiliz savaş gemilerinin desteklediği aşiret savaşçılarının eline geçti. İstanbul, Şerif Hüseyin'i azlettiğini açıklayarak ve ailenin rakip kolundan Şerif Ali Haydar'ı Mekke Emiri tayin ederek karşılık verdi. 15 Temmuz'da Medine'ye yapılan saldırıları püskürten Fahreddin Paşa, takviye edilen Hicaz Kuvve-i Seferiyesi'nin komutanlığına getirildi. Görevi Medine'yi ve demiryolunu elde tutmaktı. Disiplin ve topçudan yoksun Şerif kuvvetleri şehri alamıyordu; demiryoluna bağlı kalan Osmanlılar da isyanı ezemiyordu."
       }
     },
     {
@@ -273,7 +273,7 @@
       "front": "persia",
       "text": {
         "en": "Ali İhsan's Ottoman XIII Corps had taken Kermanshah in western Persia at the start of July and was pushing General Baratov's Russian corps back along the road towards Hamadan, following up the victory at Kut.",
-        "tr": "Ali İhsan (Sâbis) komutasındaki Osmanlı 13. Kolordusu temmuz başında batı İran'daki Kirmanşah'ı almıştı; şimdi Kût zaferinin ardından General Baratov'un Rus kolordusunu Hemedan yolu boyunca geri itiyor, İran'daki Rus tehdidini uzaklaştırmaya çalışıyordu."
+        "tr": "Ali İhsan (Sâbis) komutasındaki Osmanlı 13. Kolordusu temmuz başında batı İran'daki Kirmanşah'ı almıştı; şimdi Kût zaferinin ardından General Baratov'un Rus kolordusunu Hemedan yolu boyunca geri itiyordu."
       }
     },
     {
@@ -870,7 +870,7 @@
           {
             "id": "haig",
             "name": "General Sir Douglas Haig",
-            "look": "British commander-in-chief, 55, stocky, grey-white moustache, khaki general's tunic with red staff tabs, riding boots"
+            "look": "British commander-in-chief, 55, upright and trim, greying fair moustache, khaki general's tunic with red staff tabs, riding boots"
           }
         ],
         "lines": [
@@ -1039,7 +1039,7 @@
           {
             "id": "haig",
             "name": "General Sir Douglas Haig",
-            "look": "British commander-in-chief, 55, stocky, grey-white moustache, khaki general's tunic with red staff tabs"
+            "look": "British commander-in-chief, 55, upright and trim, greying fair moustache, khaki general's tunic with red staff tabs"
           }
         ],
         "lines": [

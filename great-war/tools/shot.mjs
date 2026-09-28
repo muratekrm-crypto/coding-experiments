@@ -13,10 +13,16 @@ const page = await browser.newPage({ viewport: { width: +w, height: +h }, device
 const logs = [];
 page.on("console", (m) => logs.push(`[${m.type()}] ${m.text()}`));
 page.on("pageerror", (e) => logs.push(`[pageerror] ${e.message}`));
-await page.goto(url, { waitUntil: "load", timeout: +timeout });
-if (waitExpr) await page.waitForFunction(waitExpr, null, { timeout: +timeout, polling: 200 });
-else await page.waitForTimeout(800);
-await page.screenshot({ path: out });
-await browser.close();
-if (logs.length) console.log(logs.slice(-30).join("\n"));
-console.log("saved", out);
+try {
+  await page.goto(url, { waitUntil: "load", timeout: +timeout });
+  if (waitExpr) await page.waitForFunction(waitExpr, null, { timeout: +timeout, polling: 200 });
+  else await page.waitForTimeout(800);
+  await page.screenshot({ path: out });
+  console.log("saved", out);
+} catch (err) {
+  console.log("FAILED:", err.message.split("\n")[0]);
+  process.exitCode = 1;
+} finally {
+  if (logs.length) console.log(logs.filter((l) => !l.includes("404")).slice(-30).join("\n"));
+  await browser.close();
+}

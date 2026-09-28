@@ -1,5 +1,9 @@
-// Motor car, horse carriage, trains, tank, aircraft and airships. (Ships: naval.js)
+// Vehicles hub: the path-motion helpers shared by every moving prop (pathAt, movable) and the
+// vehicle modules — cars and lorries (veh-cars.js), horse-drawn vehicles (veh-horse.js), railways
+// (veh-rail.js), armour (veh-armour.js), aircraft and airships (veh-air.js). (Ships: naval.js;
+// horses, camels and cavalry: animals.js; shared kit: veh-kit.js.)
 import * as THREE from "../vendor/three.module.min.js";
+import "./veh-cars.js";
 import { inkMaterial, glowMaterial } from "./ink.js";
 import { lathe, box, ellipsoid, merge, cached, tube } from "./figures.js";
 import { PROPS, M, mesh, place, textTexture } from "./props.js";
@@ -30,60 +34,6 @@ export function movable(obj, p, extra) {
     extra && extra(t, ctx, q);
   };
 }
-
-// ---------------------------------------------------------------- 1911 Gräf & Stift double phaeton
-PROPS.car = (p) => {
-  const g = new THREE.Group();
-  const body = M("carbody" + (p.color ?? 0x1c1f24), { color: p.color ?? 0x1c1f24, roughness: 0.3, metalness: 0.3 });
-  const brass = M("carbrass", { color: 0xa0803a, roughness: 0.3, metalness: 0.8 });
-  const leatherM = M("carseat", { color: 0x3a1a14, roughness: 0.6 });
-  const tyre = M("tyre", { color: 0x1a1a1a, roughness: 0.8 });
-  // chassis and body tub
-  g.add(mesh(box(1.55, 0.55, 4.0, 0.08), body, [0, 0.95, -0.2]));
-  g.add(mesh(box(1.1, 0.55, 1.5, 0.12), body, [0, 1.05, 2.05]));      // bonnet
-  g.add(mesh(box(1.0, 0.6, 0.1, 0.02), brass, [0, 1.05, 2.82]));       // radiator
-  g.add(mesh(box(1.4, 0.04, 0.06, 0.01), brass, [0, 1.55, 1.25], [0, 0, 0]));
-  g.add(mesh(new THREE.PlaneGeometry(1.3, 0.55), M("windscreen", { color: 0x9aa4a8, roughness: 0.05, metalness: 0.5 }), [0, 1.62, 1.22], [-12, 0, 0]));
-  // seats (front, rear) — rear seat raised
-  g.add(mesh(box(1.4, 0.5, 0.55, 0.1), leatherM, [0, 1.25, 0.8]));
-  g.add(mesh(box(1.45, 0.7, 0.6, 0.12), leatherM, [0, 1.35, -1.25]));
-  g.add(mesh(box(1.5, 0.75, 0.25, 0.1), leatherM, [0, 1.75, -1.6]));
-  // folded hood at the back
-  g.add(mesh(box(1.6, 0.35, 0.5, 0.15), M("hood", { color: 0x121212, roughness: 0.7 }), [0, 1.95, -2.1]));
-  // fenders and running boards
-  for (const sx of [-1, 1]) {
-    g.add(mesh(box(0.28, 0.06, 2.6, 0.02), body, [sx * 0.9, 0.6, 0]));
-    for (const zz of [1.9, -1.55]) { const f = mesh(new THREE.TorusGeometry(0.5, 0.12, 6, 20, Math.PI), body, [sx * 0.9, 0.55, zz], [0, 90, 0]); f.scale.set(1, 1, 1.8); g.add(f); }
-  }
-  // spoked wheels
-  const wheels = [];
-  for (const [sx, zz] of [[-0.9, 1.9], [0.9, 1.9], [-0.9, -1.55], [0.9, -1.55]]) {
-    const w = new THREE.Group();
-    w.add(mesh(new THREE.TorusGeometry(0.42, 0.07, 8, 26), tyre, [0, 0, 0], [0, 90, 0]));
-    for (let i = 0; i < 12; i++) w.add(mesh(box(0.02, 0.8, 0.03), M("spoke", { color: 0x8a7a5a }), [0, 0, 0], [(i / 12) * 180, 0, 0]));
-    w.position.set(sx, 0.5, zz);
-    g.add(w); wheels.push(w);
-  }
-  // headlamps and small flags (the heir's standard on the mudguard)
-  for (const sx of [-1, 1]) g.add(mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.2, 12), brass, [sx * 0.55, 1.35, 2.6], [90, 0, 0]));
-  if (p.pennant) g.add(mesh(new THREE.PlaneGeometry(0.3, 0.2), inkMaterial({ color: 0xd8c050, side: THREE.DoubleSide }), [0.75, 1.75, 2.3]));
-  const root = new THREE.Group(); root.add(g);
-  place(root, p);
-  const seatParent = g;
-  let lastZ = null;
-  const upd = movable(root, p);
-  return {
-    object: root, seatParent, focus: [0, 1.4, 0],
-    seats: { driver: [-0.35, 0.75, 0.8], front: [0.35, 0.75, 0.8], rearL: [0.38, 0.85, -1.25], rearR: [-0.38, 0.85, -1.25] },
-    update(t, ctx) {
-      upd(t, ctx);
-      const q = p.path ? pathAt(p, t) : null;
-      const dist = q ? (t - (p.start ?? 0)) * (p.speed ?? 5) : 0;
-      for (const w of wheels) w.rotation.x = dist / 0.5;
-      g.position.y = q && q.moving ? Math.sin(t * 13) * 0.008 : 0;
-    },
-  };
-};
 
 // ---------------------------------------------------------------- trains
 PROPS.carriage = (p) => {

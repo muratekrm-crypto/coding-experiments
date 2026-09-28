@@ -9,8 +9,8 @@
     "tr": "Alman orduları Rus Polonyası'nı mengeneye alırken Güney Afrika, Alman Güneybatı Afrikası'nı ele geçirdi; Çanakkale'de iki taraf da ağustos için kuvvet yığdı."
   },
   "lead": {
-    "en": "In July 1915 the war's centre of gravity lay in the east. On 13 July German armies attacked south from East Prussia across the Narew, while Mackensen drove north from Galicia between the Vistula and the Bug: a giant pincer aimed at the Russian armies in Poland. Short of shells and rifles, the Russian command chose to retreat, burning crops and villages and driving hundreds of thousands of civilians east. In Petrograd the war minister told his colleagues that the fatherland was in danger. Elsewhere the Allies won at the margins. German South West Africa surrendered to South African forces on 9 July, the German cruiser *Königsberg* was wrecked in an East African river delta, and the British took Nasiriyah on the Euphrates. At Gallipoli the last Ottoman counter-attacks at Zığındere failed, while the British shipped in five new divisions for a great offensive in August. In the Caucasus, Ottoman troops retook Malazgirt.",
-    "tr": "1915 Temmuzunda savaşın ağırlık merkezi doğudaydı. 13 Temmuz'da Alman orduları Doğu Prusya'dan güneye, Narew Nehri'nin ötesine taarruz etti; Mackensen de Galiçya'dan kuzeye, Vistül ile Bug arasından ilerledi. Bu dev kıskacın hedefi Polonya'daki Rus ordularıydı. Mermi ve tüfek sıkıntısı çeken Rus komutanlığı geri çekilmeyi seçti; çekilirken ekinleri ve köyleri yaktı, yüz binlerce sivili doğuya sürdü. Petrograd'da Harbiye Nazırı, meslektaşlarına vatanın tehlikede olduğunu söyledi. İtilaf Devletleri ise başka cephelerde küçük ama somut başarılar kazandı. Alman Güneybatı Afrikası 9 Temmuz'da Güney Afrika kuvvetlerine teslim oldu, Alman kruvazörü Königsberg bir Doğu Afrika nehir deltasında imha edildi ve İngilizler Fırat üzerindeki Nasıriye'yi aldı. Çanakkale'de Zığındere'deki son Osmanlı karşı taarruzları sonuçsuz kalırken İngilizler ağustostaki büyük taarruz için beş yeni tümen getirdi. Kafkas Cephesi'nde ise Osmanlı birlikleri Malazgirt'i geri aldı."
+    "en": "In July 1915 the war's centre of gravity lay in the east. On 13 July German armies attacked south from East Prussia towards the Narew, while Mackensen drove north from Galicia between the Vistula and the Bug: a giant pincer aimed at the Russian armies in Poland. Short of shells and rifles, the Russian command chose to retreat, burning crops and villages and driving hundreds of thousands of civilians east. In Petrograd the war minister told his colleagues that the fatherland was in danger. Elsewhere the Allies won at the margins. German South West Africa surrendered to South African forces on 9 July, the German cruiser *Königsberg* was wrecked in an East African river delta, and the British took Nasiriyah on the Euphrates. At Gallipoli the last Ottoman counter-attacks at Zığındere failed, while the British shipped in five new divisions for a great offensive in August. In the Caucasus, Ottoman troops retook Malazgirt.",
+    "tr": "1915 Temmuzunda savaşın ağırlık merkezi doğudaydı. 13 Temmuz'da Alman orduları Doğu Prusya'dan güneye, Narew Nehri'ne doğru taarruz etti; Mackensen de Galiçya'dan kuzeye, Vistül ile Bug arasından ilerledi. Bu dev kıskacın hedefi Polonya'daki Rus ordularıydı. Mermi ve tüfek sıkıntısı çeken Rus komutanlığı geri çekilmeyi seçti; çekilirken ekinleri ve köyleri yaktı, yüz binlerce sivili doğuya sürdü. Petrograd'da Harbiye Nazırı, meslektaşlarına vatanın tehlikede olduğunu söyledi. İtilaf Devletleri ise başka cephelerde küçük ama somut başarılar kazandı. Alman Güneybatı Afrikası 9 Temmuz'da Güney Afrika kuvvetlerine teslim oldu, Alman kruvazörü Königsberg bir Doğu Afrika nehir deltasında imha edildi ve İngilizler Fırat üzerindeki Nasıriye'yi aldı. Çanakkale'de Zığındere'deki son Osmanlı karşı taarruzları sonuçsuz kalırken İngilizler ağustostaki büyük taarruz için beş yeni tümen getirdi. Kafkas Cephesi'nde ise Osmanlı birlikleri Malazgirt'i geri aldı."
   },
   "context": {
     "en": "By July the Central Powers had recovered almost all of Galicia. The Russian armies, which had lost hundreds of thousands of men since May, still held Russian Poland, a vast *salient* (a bulge in the front line) around Warsaw, with East Prussia to its north and Austrian Galicia to its south. At Gallipoli the Allies were stuck at Helles and Anzac after the June battles, and Hamilton had persuaded London to send reinforcements for a new attempt. Italy's first offensive on the Isonzo was ending in failure. In Washington, Wilson's second *Lusitania* note awaited a German answer. Inside the Ottoman Empire, the deportation of the Armenians was spreading from the eastern provinces towards Cilicia and central Anatolia.",
@@ -479,8 +479,8 @@
         "tr": "Grandük Nikolay"
       },
       "role": {
-        "en": "Russian commander-in-chief, the Tsar's uncle; ordered the withdrawal from Poland",
-        "tr": "Çar'ın amcası, Rus başkomutanı; Polonya'dan çekilme emrini verdi"
+        "en": "Russian commander-in-chief, a cousin of the Tsar's father; ordered the withdrawal from Poland",
+        "tr": "Çar'ın babasının kuzeni, Rus başkomutanı; Polonya'dan çekilme emrini verdi"
       }
     },
     {
@@ -982,7 +982,7 @@
           {
             "id": "goremykin",
             "name": "Ivan Goremykin",
-            "look": "Chairman of the Council of Ministers, 76, frail and stooped, long white side-whiskers, black frock coat"
+            "look": "Chairman of the Council of Ministers, 75, frail and stooped, long white side-whiskers, black frock coat"
           },
           {
             "id": "yakhontov",

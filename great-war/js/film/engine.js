@@ -7,6 +7,7 @@ import * as A from "./anatomy.js";
 import { figureShapeRequests } from "./figures.js";
 import { buildShot } from "./director.js";
 import { crowdLooks } from "./crowd.js";
+import { loadGeo, filmUsesMaps } from "./maps.js";
 
 // ---------------------------------------------------------------- shape workers
 class ShapeService {
@@ -94,6 +95,7 @@ export class FilmEngine {
     let t = 0;
     for (const s of film.shots) { this.starts.push(t); t += s.dur || 6; }
     this.duration = t;
+    if (filmUsesMaps(film)) await loadGeo();
     // pre-build every sculpted character used by the film
     const reqs = [];
     const looks = [];
