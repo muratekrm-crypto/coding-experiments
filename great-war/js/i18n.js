@@ -53,7 +53,7 @@ export const VERDICTS = {
 const S = {
   siteName: ["The Great War", "Büyük Savaş"],
   siteSub: ["Month by month · 1914–1918", "Ay ay · 1914–1918"],
-  docTitle: ["The Great War, Month by Month", "Büyük Savaş, Ay Ay"],
+  docTitle: ["The Great War", "Büyük Savaş"],
   navChapters: ["Chapters", "Bölümler"],
   navFilms: ["Films", "Filmler"],
   navSources: ["Sources", "Kaynaklar"],

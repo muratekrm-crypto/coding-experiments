@@ -8,7 +8,9 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync(path.join(root, "data/films")).filter((f) => /^(\d{4}-\d\d|prologue|epilogue)\.json$/.test(f)).map((f) => f.slice(0, -5));
 fs.mkdirSync(path.join(root, "assets/posters"), { recursive: true });
-const tmp = fs.mkdtempSync("/tmp/claude-0/posters-");
+// PNG frames go to dist/ (not TMPDIR: Chromium keeps its sockets there and long paths break it)
+const tmp = path.join(root, "dist", "posters-tmp");
+fs.mkdirSync(tmp, { recursive: true });
 for (const id of ids) {
   const film = JSON.parse(fs.readFileSync(path.join(root, "data/films", id + ".json"), "utf8"));
   let t = film.poster;
