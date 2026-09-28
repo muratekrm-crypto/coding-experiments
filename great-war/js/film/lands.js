@@ -670,6 +670,15 @@ function cloudGeometry(seed) {
       parts.push(g);
     }
     const out = smoothNormals(mergeGeos(parts));
+    // darker, cooler undersides fading to bright tops
+    const P = out.attributes.position, col = new Float32Array(P.count * 3);
+    let y0 = Infinity, y1 = -Infinity;
+    for (let k = 0; k < P.count; k++) { y0 = Math.min(y0, P.getY(k)); y1 = Math.max(y1, P.getY(k)); }
+    for (let k = 0; k < P.count; k++) {
+      const u = Math.pow((P.getY(k) - y0) / Math.max(1e-6, y1 - y0), 0.7);
+      col[k * 3] = 0.52 + 0.48 * u; col[k * 3 + 1] = 0.55 + 0.45 * u; col[k * 3 + 2] = 0.62 + 0.38 * u;
+    }
+    out.setAttribute("color", new THREE.BufferAttribute(col, 3));
     out.userData.cached = true;
     return out;
   });
@@ -733,14 +742,17 @@ SETS.sky = (s, ctx) => {
     }
   }
   // clouds: inked cumulus with flat bases
-  const nC = s.clouds ?? (s.weather === "overcast" ? 90 : 50);
+  const nC = s.clouds ?? (s.weather === "overcast" ? 70 : 28);
   const cy = s.cloudY ?? -alt * 0.4, spread = s.cloudSpread ?? 3000;
   if (nC > 0) {
     const pts = [];
-    for (let i = 0; i < nC; i++) { const a = r() * Math.PI * 2, d = 250 + Math.sqrt(r()) * spread; pts.push({ x: Math.cos(a) * d, y: cy + (r() - 0.5) * 60, z: Math.sin(a) * d - spread * 0.35, r: r(), ny: 1 }); }
-    const cm = M("sky-cloudmat", { color: 0xffffff, roughness: 1, hatch: 0.5, hatchAmt: 0.6, ink: 0.3, lineW: 0.5, pattern: "plaster", patScale: 0.02, paint: 0.1 });
-    const shade = night ? [0.2, 0.21, 0.24] : s.weather === "storm" ? [0.45, 0.47, 0.5] : [0.92, 0.93, 0.95];
-    group.add(instances(pts, [cloudGeometry(1), cloudGeometry(2), cloudGeometry(3)], cm, { scale: (p) => { const k = 70 + p.r * 160; return [k, k * (0.55 + p.r * 0.35), k]; }, color: () => shade, shadows: true }));
+    for (let i = 0; i < nC; i++) { const a = r() * Math.PI * 2, d = 500 + Math.sqrt(r()) * spread; pts.push({ x: Math.cos(a) * d, y: cy + (r() - 0.5) * 60, z: Math.sin(a) * d - spread * 0.35, r: r(), ny: 1 }); }
+    // soft, unoutlined, low-posterised volumes with flat bases: outlined blobs read as cotton balls
+    const cm = M("sky-cloudmat3", { color: 0xffffff, vertexColors: true, roughness: 1, hatch: 0.25, hatchAmt: 0.35, ink: 0.15, lineW: 0, poster: 0.35, pattern: "plaster", patScale: 0.02, paint: 0.16 });
+    const shade = night ? [0.2, 0.21, 0.24] : s.weather === "storm" ? [0.45, 0.47, 0.5] : [0.86, 0.87, 0.9];
+    const cl = instances(pts, [cloudGeometry(1), cloudGeometry(2), cloudGeometry(3)], cm, { scale: (p) => { const k = 90 + p.r * 200; return [k * 1.35, k * (0.32 + p.r * 0.22), k]; }, color: () => shade, shadows: true });
+    cl.traverse((o) => o.layers.set(1));
+    group.add(cl);
   }
   // light and air
   const sunDir = s.sunDir || sunFor(time, { day: [0.5, 0.75, -0.45], dawn: [0.9, 0.12, -0.6], dusk: [-0.9, 0.12, -0.6], night: [-0.4, 0.55, -0.6] });

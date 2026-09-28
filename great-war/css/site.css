@@ -176,6 +176,11 @@ h1, h2, h3 { text-wrap: balance; }
 .reel-caption { font-size: 0.86rem; color: var(--ink-3); margin-top: 8px; }
 .reel-frame.pending { cursor: default; }
 .reel-frame.pending .reel-play { background: rgba(80, 80, 72, 0.8); }
+@media (max-width: 600px) {
+  .reel-frame { aspect-ratio: 16 / 10; }
+  .reel-frame .reel-play { width: 60px; height: 60px; top: 40%; }
+  .reel-meta { flex-direction: column; align-items: start; gap: 4px; }
+}
 
 .prose p { max-width: var(--measure); margin: 0 0 1em; }
 .prose .lead::first-letter { float: left; font: 500 4.4em/0.8 var(--display); margin: 0.06em 0.08em 0 0; color: var(--poppy); }
