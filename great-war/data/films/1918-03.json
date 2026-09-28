@@ -1,336 +1,2836 @@
 {
-  "id": "1918-03",
-  "title": { "en": "Doullens, 26 March", "tr": "Doullens, 26 Mart" },
-  "grade": "overcast",
-  "poster": 81.2,
-  "cast": {
-    "sentry": { "ref": "soldier-british", "skirt": "greatcoat", "name": { "en": "British sentry", "tr": "İngiliz nöbetçi" } },
-    "tommy": { "ref": "soldier-british" },
-    "storm": { "ref": "soldier-german", "bandolier": "#5a4a3a", "pack": false, "name": { "en": "German stormtrooper", "tr": "Alman hücum askeri" } },
-    "gunner": { "ref": "soldier-german", "right": "none", "pack": false, "name": { "en": "German gunner", "tr": "Alman topçu" } },
-    "worker": { "ref": "worker" },
-    "clemenceau": { "ref": "clemenceau", "right": "cane" },
-    "foch": { "ref": "foch" },
-    "haig": { "ref": "haig" },
-    "poincare": { "ref": "poincare" },
-    "petain": { "ref": "petain" },
-    "milner": { "name": { "en": "Lord Milner", "tr": "Lord Milner" }, "coat": "#1c1c20", "trousers": "#222226", "skirt": "frock", "collar": "wing", "shirtFront": "#e0dcd0", "tie": "#101012", "buttons": "none", "hair": "receding", "hairColor": "#8a8680", "mustache": "full", "height": 1.85, "build": 0.95, "face": { "age": 0.6 } },
-    "hwilson": { "ref": "haig", "name": { "en": "British general", "tr": "İngiliz generali" }, "mustache": "none", "height": 1.9, "hairColor": "#5a4a3a", "face": { "age": 0.4, "long": 1.1 } },
-    "driver": { "name": { "en": "Driver", "tr": "Şoför" }, "coat": "#3a2a1c", "skirt": "longcoat", "belt": true, "hat": "flatcap", "hatColor": "#2a2018", "mustache": "full", "gloves": "#2a2018" },
-    "pershing": { "ref": "pershing", "hat": "none" }
+ "id": "1918-03",
+ "title": {
+  "en": "Doullens, 26 March",
+  "tr": "Doullens, 26 Mart"
+ },
+ "grade": "overcast",
+ "poster": 81.2,
+ "cast": {
+  "sentry": {
+   "ref": "soldier-british",
+   "skirt": "greatcoat",
+   "name": {
+    "en": "British sentry",
+    "tr": "İngiliz nöbetçi"
+   }
   },
-  "sources": [
-    "Foch, The Memoirs of Marshal Foch (1931), account of the Doullens conference",
-    "Doullens agreement, 26 March 1918",
-    "Pershing, My Experiences in the World War (1931)"
-  ],
-  "shots": [
+  "tommy": {
+   "ref": "soldier-british"
+  },
+  "storm": {
+   "ref": "soldier-german",
+   "bandolier": "#5a4a3a",
+   "pack": false,
+   "name": {
+    "en": "German stormtrooper",
+    "tr": "Alman hücum askeri"
+   }
+  },
+  "gunner": {
+   "ref": "soldier-german",
+   "right": "none",
+   "pack": false,
+   "name": {
+    "en": "German gunner",
+    "tr": "Alman topçu"
+   }
+  },
+  "worker": {
+   "ref": "worker"
+  },
+  "clemenceau": {
+   "ref": "clemenceau",
+   "right": "cane"
+  },
+  "foch": {
+   "ref": "foch"
+  },
+  "haig": {
+   "ref": "haig"
+  },
+  "poincare": {
+   "ref": "poincare"
+  },
+  "petain": {
+   "ref": "petain"
+  },
+  "milner": {
+   "name": {
+    "en": "Lord Milner",
+    "tr": "Lord Milner"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#222226",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "hair": "receding",
+   "hairColor": "#8a8680",
+   "mustache": "full",
+   "height": 1.85,
+   "build": 0.95,
+   "face": {
+    "age": 0.6
+   }
+  },
+  "hwilson": {
+   "ref": "haig",
+   "name": {
+    "en": "British general",
+    "tr": "İngiliz generali"
+   },
+   "mustache": "none",
+   "height": 1.9,
+   "hairColor": "#5a4a3a",
+   "face": {
+    "age": 0.4,
+    "long": 1.1
+   }
+  },
+  "driver": {
+   "name": {
+    "en": "Driver",
+    "tr": "Şoför"
+   },
+   "coat": "#3a2a1c",
+   "skirt": "longcoat",
+   "belt": true,
+   "hat": "flatcap",
+   "hatColor": "#2a2018",
+   "mustache": "full",
+   "gloves": "#2a2018"
+  },
+  "pershing": {
+   "ref": "pershing",
+   "hat": "none"
+  }
+ },
+ "sources": [
+  "Foch, The Memoirs of Marshal Foch (1931), account of the Doullens conference",
+  "Doullens agreement, 26 March 1918",
+  "Pershing, My Experiences in the World War (1931)"
+ ],
+ "shots": [
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "trench",
+    "army": "british",
+    "ground": "somme",
+    "time": "night",
+    "weather": "fog",
+    "flares": []
+   },
+   "actors": [
     {
-      "dur": 4.6,
-      "set": { "type": "trench", "army": "british", "ground": "somme", "time": "night", "weather": "fog", "flares": [] },
-      "actors": [
-        { "id": "sentry", "at": [0.2,-0.85], "face": 180, "pose": "rifle_port" },
-        { "id": "tommy", "at": [1.7,0.15], "face": 230, "pose": "crouch" }
-      ],
-      "props": [
-        { "type": "oillamp", "kind": "hurricane", "at": [-1.3,-1.35,-0.05], "power": 1.6 }
-      ],
-      "cam": { "type": "keys", "on": "sentry", "keys": [ { "t": 0, "pos": [3.9,0.05,0.35], "look": [-1.5,0.35,-0.6], "fov": 44 },{ "t": 4.6, "pos": [3.7,0.07,0.33], "look": [-1.5,0.35,-0.6], "fov": 44 } ] },
-      "title": { "t": 0.4, "d": 4, "en": "Doullens, 26 March", "tr": "Doullens, 26 Mart", "sub": { "en": "1918", "tr": "1918" } },
-      "in": "fade",
-      "exposure": 1.1
+     "id": "sentry",
+     "at": [
+      0.2,
+      -0.85
+     ],
+     "face": 180,
+     "pose": "rifle_port"
     },
     {
-      "dur": 5,
-      "set": { "type": "trench", "army": "british", "ground": "somme", "time": "night", "weather": "fog", "flares": [] },
-      "actors": [
-        { "id": "sentry", "at": [0.2,-0.85], "face": 180, "pose": "rifle_port" }
-      ],
-      "fx": [
-        { "type": "gunline", "dist": 500, "span": 1400, "n": 60, "glow": 2.6 },
-        { "type": "barrage", "area": [-70,-110,70,-28], "n": 14, "t0": 0.6, "span": 4.2, "size": 2.2, "flash": 0.3, "shake": 0.35 }
-      ],
-      "cam": { "type": "keys", "on": "sentry", "keys": [ { "t": 0, "pos": [0.9,0.75,-0.45], "look": [-0.5,2,-20], "fov": 46 },{ "t": 5, "pos": [0.85,0.78,-0.5], "look": [-0.5,2.2,-20], "fov": 46 } ] },
-      "subs": [
-        { "t": 0.4, "d": 4.2, "who": "caption", "en": "21 March 1918, 04:40. The British front near Saint-Quentin.", "tr": "21 Mart 1918, saat 04.40. Saint-Quentin yakınlarında İngiliz cephesi." }
-      ]
-    },
-    {
-      "dur": 7.1,
-      "set": { "type": "trench", "army": "british", "ground": "somme", "time": "night", "weather": "fog", "flares": [] },
-      "actors": [
-        { "id": "sentry", "at": [0,0.05], "face": 95, "pose": "stand", "lookAt": [-4,9,-30], "acts": [ { "t": 2.2, "gesture": "flinch" },{ "t": 4.6, "gesture": "flinch" } ] }
-      ],
-      "fx": [
-        { "type": "gunline", "dist": 500, "span": 1400, "n": 60, "glow": 2.6 },
-        { "type": "lightning", "times": [0.6,1.5,2.3,3.2,4.1,5,5.9,6.7], "strength": 0.14 },
-        { "type": "gas", "at": [0,-0.8,-7], "spread": 9, "t0": 0.5 }
-      ],
-      "cam": { "type": "keys", "on": "sentry", "keys": [ { "t": 0, "pos": [1.45,0.15,-0.25], "look": [0,0.25,0.05], "fov": 38 },{ "t": 7.1, "pos": [1.3,0.16,-0.22], "look": [0,0.25,0.05], "fov": 38 } ] },
-      "key": { "on": "sentry", "side": "left", "angle": 75, "elev": 35, "power": 2.6, "color": "#ff9a50" },
-      "subs": [
-        { "t": 0.4, "d": 6.6, "who": "narrator", "en": "In five hours some 6,500 German guns fired more than a million shells, gas mixed with high explosive.", "tr": "Beş saat içinde 6.500 kadar Alman topu, yüksek tahripli mermilerle gazı karıştırarak bir milyonu aşkın mermi attı." }
-      ]
-    },
-    {
-      "dur": 6.8,
-      "set": { "type": "battlefield", "ground": "somme", "time": "day", "weather": "fog", "fogAmount": 0.15, "wire": [5], "craters": 40, "trees": 4, "clearing": 8, "smoke": false },
-      "actors": [
-        { "id": "storm", "at": [-1.2,-12], "face": 5, "pose": "rifle_charge", "acts": [ { "t": 0, "walk": [[-1,-4]], "speed": 1.3 } ] },
-        { "id": "storm2", "as": "storm", "at": [2.6,-15], "face": 355, "pose": "rifle_charge", "acts": [ { "t": 0.4, "walk": [[2.2,-7]], "speed": 1.3 } ] },
-        { "id": "storm3", "as": "storm", "at": [5.5,-19], "face": 350, "pose": "rifle_port", "acts": [ { "t": 0.8, "walk": [[4.8,-11]], "speed": 1.3 } ] },
-        { "id": "storm4", "as": "storm", "at": [-5,-21], "face": 10, "pose": "rifle_charge", "acts": [ { "t": 1.2, "walk": [[-4.2,-13]], "speed": 1.3 } ] }
-      ],
-      "props": [
-        { "type": "crowd", "styles": ["german16"], "n": 18, "area": [-22,-44,22,-30], "face": 0, "mode": "walk", "path": [[0,0],[0,9]], "speed": 1.3, "seed": 6 }
-      ],
-      "cam": { "type": "wide", "on": "storm", "angle": 8, "elev": -3, "dist": 11, "fov": 42, "move": "push", "amount": 0.25 },
-      "exposure": 0.9,
-      "subs": [
-        { "t": 0.4, "d": 6.2, "who": "narrator", "en": "At 09:40 the stormtroops came out of the fog. By nightfall some 21,000 British soldiers were prisoners.", "tr": "Saat 09.40'ta hücum kıtaları sisin içinden çıktı. Akşam olduğunda 21.000 kadar İngiliz askeri esir düşmüştü." }
-      ]
-    },
-    {
-      "dur": 4.2,
-      "set": { "type": "street", "style": "paris", "time": "day", "weather": "overcast", "river": true, "riverW": 30, "bridge": false, "clutter": 0.5, "vista": false },
-      "actors": [
-        { "id": "worker", "at": [-2,3.2], "face": 90, "pose": "stand", "acts": [ { "t": 0, "walk": [[1,3.2]], "speed": 1.2 },{ "t": 0.9, "look": [8,30,-8] } ] },
-        { "id": "worker2", "as": "worker", "at": [-3.2,4], "face": 90, "pose": "stand", "look": { "coat": "#4a3e30", "mustache": "walrus" }, "acts": [ { "t": 0, "walk": [[-0.5,4]], "speed": 1.1 },{ "t": 1.1, "look": [8,30,-8] } ] }
-      ],
-      "props": [
-        { "type": "crowd", "styles": ["civilian"], "n": 10, "area": [-20,2,12,5.5], "face": 90, "mode": "walk", "seed": 8 }
-      ],
-      "fx": [
-        { "type": "explosion", "at": [9,0,-2], "t": 0.5, "size": 1.4, "flash": 0.3, "shake": 0.5 }
-      ],
-      "cam": { "type": "keys", "on": "worker", "keys": [ { "t": 0, "pos": [-8,1.5,6.5], "look": [6,3,-3], "fov": 44 },{ "t": 1.9, "pos": [-8,1.5,6.5], "look": [6,4,-3], "fov": 44 },{ "t": 4.2, "pos": [-8,1.4,6.5], "look": [6,26,-10], "fov": 44 } ], "spline": true },
-      "subs": [
-        { "t": 1.2, "d": 2.8, "who": "caption", "en": "Paris, 23 March. No aircraft in the sky.", "tr": "Paris, 23 Mart. Gökyüzünde uçak yok." }
-      ]
-    },
-    {
-      "dur": 6.7,
-      "set": { "type": "forest", "place": "clearing", "season": "winter", "time": "day", "weather": "overcast", "clearing": 18 },
-      "actors": [
-        { "id": "gunner", "at": [3.2,-3.4], "face": 230, "pose": "stand", "acts": [ { "t": 1.25, "gesture": "flinch" } ] },
-        { "id": "gunner2", "as": "gunner", "at": [5.2,-1.2], "face": 250, "pose": "crouch", "acts": [ { "t": 1.25, "gesture": "flinch" } ] },
-        { "id": "gunner3", "as": "gunner", "at": [1.2,-4.6], "face": 200, "pose": "stand", "acts": [ { "t": 1.25, "gesture": "flinch" } ] }
-      ],
-      "props": [
-        { "type": "gun", "id": "pgun", "kind": "21cm", "army": "german", "elev": 52, "scale": 3.2, "at": [0,0], "face": 225, "fire": [1.2], "camo": true }
-      ],
-      "cam": { "type": "keys", "on": "pgun", "keys": [ { "t": 0, "pos": [13,1.5,-11], "look": [-1,6,1], "fov": 44 },{ "t": 6.7, "pos": [12,1.6,-10], "look": [-1,6.5,1], "fov": 44 } ] },
-      "subs": [
-        { "t": 0.4, "d": 6.1, "who": "narrator", "en": "The shells came from a gun about 120 kilometres away. Each took some three minutes to arrive.", "tr": "Mermiler yaklaşık 120 kilometre öteki bir toptan geliyordu. Her biri hedefe üç dakika kadar sonra ulaşıyordu." }
-      ]
-    },
-    {
-      "dur": 3.4,
-      "set": { "type": "square", "preset": "townhall", "time": "day", "weather": "overcast", "clutter": 0.4, "trees": true, "monument": false },
-      "actors": [
-        { "id": "driver", "at": [-4.6,-12.5], "face": 160, "pose": "stand" }
-      ],
-      "props": [
-        { "type": "staffcar", "id": "car1", "path": [[30,4],[8,-8],[4,-12.5]], "speed": 5, "accel": 2.5, "lit": true },
-        { "type": "staffcar", "id": "car2", "at": [-6.5,-13], "face": 95 },
-        { "type": "lorry", "path": [[-50,7],[50,7]], "speed": 4 },
-        { "type": "cart", "path": [[50,10],[-50,10]], "speed": 1.2 }
-      ],
-      "cam": { "type": "keys", "on": "car2", "keys": [ { "t": 0, "pos": [7,5,18], "look": [0,3,-16], "fov": 44 },{ "t": 3.4, "pos": [6.4,4.8,17], "look": [0,3,-16], "fov": 44 } ] },
-      "subs": [
-        { "t": 0.4, "d": 2.7, "who": "caption", "en": "Doullens, 26 March 1918, around midday.", "tr": "Doullens, 26 Mart 1918, öğle saatleri." }
-      ]
-    },
-    {
-      "dur": 8.6,
-      "set": { "type": "square", "preset": "townhall", "time": "day", "weather": "overcast", "clutter": 0.4, "trees": true, "monument": false },
-      "actors": [
-        { "id": "clemenceau", "at": [-2.6,-17], "face": 90, "pose": "stand", "acts": [ { "t": 0.3, "walk": [[-0.6,-17.3]], "speed": 0.8 },{ "t": 3.6, "turn": 180 },{ "t": 4.2, "walk": [[-2.4,-17.1]], "speed": 0.8 } ] },
-        { "id": "foch", "at": [4.5,-11.5], "face": 320, "pose": "stand", "acts": [ { "t": 0.8, "walk": [[1.4,-16.4]], "speed": 1.4 },{ "t": 5.2, "look": "clemenceau" } ] },
-        { "id": "haig", "at": [5.8,-13.6], "face": 300, "pose": "stand", "acts": [ { "t": 2.2, "walk": [[2.6,-17.4]], "speed": 1.1 } ] },
-        { "id": "driver", "at": [-4.6,-12.5], "face": 160, "pose": "stand" }
-      ],
-      "props": [
-        { "type": "staffcar", "id": "car1", "at": [7,-12.2], "face": 220 },
-        { "type": "staffcar", "id": "car2", "at": [-6.5,-13], "face": 95 }
-      ],
-      "cam": { "type": "keys", "on": "foch", "keys": [ { "t": 0, "pos": [2.4,0.9,-11.8], "look": [0,2.4,-18.5], "fov": 44 },{ "t": 8.6, "pos": [2.1,0.9,-12.6], "look": [0,2.5,-18.5], "fov": 44 } ] },
-      "subs": [
-        { "t": 0.4, "d": 8, "who": "narrator", "en": "Amiens, the rail junction linking the British and French armies, was in danger. If it fell, the two armies could be split apart.", "tr": "İngiliz ve Fransız ordularını birbirine bağlayan demiryolu kavşağı Amiens tehlikedeydi. Düşerse iki ordu birbirinden koparılabilirdi." }
-      ],
-      "exposure": 0.8
-    },
-    {
-      "dur": 4.5,
-      "set": { "type": "room", "style": "cabinet", "time": "day", "weather": "overcast", "view": "city", "table": false, "override": { "wall": "#8a8270", "wallFinish": "wallpaper", "portraitKind": "civil" } },
-      "actors": [
-        { "id": "poincare", "at": [0,-3.75], "face": 0, "pose": "sit", "lookAt": "foch" },
-        { "id": "clemenceau", "at": [-0.98,-2.8], "face": 90, "pose": "sit", "lookAt": "foch", "look": { "hat": "none" } },
-        { "id": "foch", "at": [-0.98,-2], "face": 90, "pose": "sit", "lookAt": "haig", "look": { "hat": "none" } },
-        { "id": "petain", "at": [-0.98,-1.2], "face": 90, "pose": "sit", "lookAt": [0,0.8,-1.5], "look": { "hat": "none" } },
-        { "id": "milner", "at": [0.98,-2.8], "face": -90, "pose": "sit", "lookAt": "foch" },
-        { "id": "haig", "at": [0.98,-2], "face": -90, "pose": "sit", "lookAt": "foch", "look": { "hat": "none" } },
-        { "id": "hwilson", "at": [0.98,-1.2], "face": -90, "pose": "sit", "lookAt": "foch", "look": { "hat": "none" } }
-      ],
-      "props": [
-        { "type": "table", "id": "table", "kind": "long", "w": 6.4, "d": 1.4, "face": 90, "cloth": "#2a3a2a", "at": [0,0] },
-        { "type": "papers", "kind": "loose", "at": [-0.45,-2.4], "on": "table", "n": 3, "face": 90, "seed": 41 },
-        { "type": "papers", "kind": "stack", "at": [0.45,-2.4], "on": "table", "n": 3, "face": -90, "seed": 42 },
-        { "type": "inkwell", "at": [0.3,-1.6], "on": "table", "face": -90 },
-        { "type": "papers", "kind": "loose", "at": [-0.45,-1.2], "on": "table", "n": 2, "face": 90, "seed": 43 },
-        { "type": "bottles", "kind": "water", "at": [0,0.6], "on": "table", "n": 2 },
-        { "type": "wallmap", "id": "pmap", "at": [-2.15,1.85,-5.44], "w": 1.7, "face": 0, "map": { "region": [0.6,48.7,4.6,50.9], "title": { "en": "Picardy, 26 March 1918", "tr": "Pikardiya, 26 Mart 1918" }, "cities": ["amiens", "arras", "paris", "compiegne", "reims", "albert"], "zones": [ { "pts": [[2.85,50.29],[3.07,50.1],[3.18,49.95],[3.28,49.8],[3.36,49.62],[3.45,49.5],[3.2,49.52],[3,49.56],[2.8,49.62],[2.62,49.72],[2.6,49.86],[2.65,50],[2.72,50.12],[2.78,50.29]], "color": "red", "alpha": 0.25, "hatch": true } ], "lines": [ { "pts": [[2.85,50.29],[3.07,50.1],[3.18,49.95],[3.28,49.8],[3.36,49.62],[3.45,49.5]], "style": "dash", "color": "black", "width": 5 },{ "pts": [[2.78,50.29],[2.72,50.12],[2.65,50],[2.6,49.86],[2.62,49.72],[2.8,49.62],[3,49.56],[3.2,49.52],[3.45,49.5]], "style": "front", "color": "red", "width": 6 },{ "pts": [[3.1,49.85],[2.8,49.88],[2.5,49.9]], "style": "arrow", "color": "red", "width": 5 } ], "pins": [ { "at": "amiens", "color": "red", "t": 0 } ], "labels": [ { "at": [2.34,50.2], "en": "Doullens", "tr": "Doullens", "t": 0, "size": 1.1 } ] } }
-      ],
-      "fx": [
-        { "type": "smoke", "at": [0,1.7,-2], "n": 12, "life": 10, "rise": 0.1, "spread": 1.4, "size0": 50, "size1": 220, "wind": 0.04, "color0": "#8a8680", "color1": "#5a5854", "opacity": 0.13 }
-      ],
-      "cam": { "type": "keys", "on": "poincare", "keys": [ { "t": 0, "pos": [0.35,2.2,3.4], "look": [0,1.1,-3.2], "fov": 42 },{ "t": 4.5, "pos": [0.3,2.1,2.9], "look": [0,1.1,-3.2], "fov": 42 } ] },
-      "subs": [
-        { "t": 0.4, "d": 4, "who": "narrator", "en": "Pétain was gloomy about the battle. Foch argued for standing firm.", "tr": "Pétain muharebe konusunda karamsardı. Foch ise direnmekten yana konuştu." }
-      ],
-      "exposure": 0.6
-    },
-    {
-      "dur": 4.8,
-      "set": { "type": "room", "style": "cabinet", "time": "day", "weather": "overcast", "view": "city", "table": false, "override": { "wall": "#8a8270", "wallFinish": "wallpaper", "portraitKind": "civil" } },
-      "actors": [
-        { "id": "foch", "at": [-1.35,-4.7], "face": 200, "pose": "point", "lookAt": "pmap", "look": { "hat": "none" }, "acts": [ { "t": 2.6, "look": "haig" } ] },
-        { "id": "poincare", "at": [0,-3.75], "face": 0, "pose": "sit", "lookAt": "foch" },
-        { "id": "clemenceau", "at": [-0.98,-2.8], "face": 90, "pose": "sit", "lookAt": "foch", "look": { "hat": "none" } },
-        { "id": "haig", "at": [0.98,-2], "face": -90, "pose": "sit", "lookAt": "foch", "look": { "hat": "none" } },
-        { "id": "milner", "at": [0.98,-2.8], "face": -90, "pose": "sit", "lookAt": "foch" }
-      ],
-      "props": [
-        { "type": "table", "id": "table", "kind": "long", "w": 6.4, "d": 1.4, "face": 90, "cloth": "#2a3a2a", "at": [0,0] },
-        { "type": "papers", "kind": "loose", "at": [-0.45,-2.4], "on": "table", "n": 3, "face": 90, "seed": 41 },
-        { "type": "papers", "kind": "stack", "at": [0.45,-2.4], "on": "table", "n": 3, "face": -90, "seed": 42 },
-        { "type": "inkwell", "at": [0.3,-1.6], "on": "table", "face": -90 },
-        { "type": "papers", "kind": "loose", "at": [-0.45,-1.2], "on": "table", "n": 2, "face": 90, "seed": 43 },
-        { "type": "bottles", "kind": "water", "at": [0,0.6], "on": "table", "n": 2 },
-        { "type": "wallmap", "id": "pmap", "at": [-2.15,1.85,-5.44], "w": 1.7, "face": 0, "map": { "region": [0.6,48.7,4.6,50.9], "title": { "en": "Picardy, 26 March 1918", "tr": "Pikardiya, 26 Mart 1918" }, "cities": ["amiens", "arras", "paris", "compiegne", "reims", "albert"], "zones": [ { "pts": [[2.85,50.29],[3.07,50.1],[3.18,49.95],[3.28,49.8],[3.36,49.62],[3.45,49.5],[3.2,49.52],[3,49.56],[2.8,49.62],[2.62,49.72],[2.6,49.86],[2.65,50],[2.72,50.12],[2.78,50.29]], "color": "red", "alpha": 0.25, "hatch": true } ], "lines": [ { "pts": [[2.85,50.29],[3.07,50.1],[3.18,49.95],[3.28,49.8],[3.36,49.62],[3.45,49.5]], "style": "dash", "color": "black", "width": 5 },{ "pts": [[2.78,50.29],[2.72,50.12],[2.65,50],[2.6,49.86],[2.62,49.72],[2.8,49.62],[3,49.56],[3.2,49.52],[3.45,49.5]], "style": "front", "color": "red", "width": 6 },{ "pts": [[3.1,49.85],[2.8,49.88],[2.5,49.9]], "style": "arrow", "color": "red", "width": 5 } ], "pins": [ { "at": "amiens", "color": "red", "t": 0 } ], "labels": [ { "at": [2.34,50.2], "en": "Doullens", "tr": "Doullens", "t": 0, "size": 1.1 } ] } }
-      ],
-      "cam": { "type": "keys", "on": "foch", "keys": [ { "t": 0, "pos": [0.3,1.5,-2.5], "look": [-1.9,1.65,-5.2], "fov": 40 },{ "t": 4.8, "pos": [0.2,1.5,-2.7], "look": [-1.9,1.65,-5.2], "fov": 40 } ] },
-      "key": { "on": "foch", "side": "left", "angle": 40, "elev": 20, "power": 1.6, "color": "#ece8e0" },
-      "subs": [
-        { "t": 0.4, "d": 4.2, "who": "foch", "en": "We must fight in front of Amiens, we must fight where we are now.", "tr": "Amiens'in önünde savaşmalıyız, şimdi bulunduğumuz yerde savaşmalıyız.", "src": "Foch, The Memoirs of Marshal Foch (1931), account of the Doullens conference" }
-      ],
-      "exposure": 0.5
-    },
-    {
-      "dur": 6.3,
-      "set": { "type": "room", "style": "cabinet", "time": "day", "weather": "overcast", "view": "city", "table": false, "override": { "wall": "#8a8270", "wallFinish": "wallpaper", "portraitKind": "civil" } },
-      "actors": [
-        { "id": "foch", "at": [-1.6,-4.4], "face": 90, "pose": "speak", "look": { "hat": "none" }, "acts": [ { "t": 0.3, "walk": [[-1.7,-2.6]], "speed": 0.9 },{ "t": 2.4, "turn": 90 },{ "t": 2.8, "pose": "speak2", "dur": 0.6 },{ "t": 4.6, "pose": "speak", "dur": 0.6 } ] },
-        { "id": "clemenceau", "at": [-0.98,-2.8], "face": 90, "pose": "sit", "lookAt": "foch", "look": { "hat": "none" } },
-        { "id": "petain", "at": [-0.98,-1.2], "face": 90, "pose": "sit", "lookAt": [0,0.8,-1.5], "look": { "hat": "none" } },
-        { "id": "haig", "at": [0.98,-2], "face": -90, "pose": "sit", "lookAt": "foch", "look": { "hat": "none" } },
-        { "id": "milner", "at": [0.98,-2.8], "face": -90, "pose": "sit", "lookAt": "foch" }
-      ],
-      "props": [
-        { "type": "table", "id": "table", "kind": "long", "w": 6.4, "d": 1.4, "face": 90, "cloth": "#2a3a2a", "at": [0,0] },
-        { "type": "papers", "kind": "loose", "at": [-0.45,-2.4], "on": "table", "n": 3, "face": 90, "seed": 41 },
-        { "type": "papers", "kind": "stack", "at": [0.45,-2.4], "on": "table", "n": 3, "face": -90, "seed": 42 },
-        { "type": "inkwell", "at": [0.3,-1.6], "on": "table", "face": -90 },
-        { "type": "papers", "kind": "loose", "at": [-0.45,-1.2], "on": "table", "n": 2, "face": 90, "seed": 43 },
-        { "type": "bottles", "kind": "water", "at": [0,0.6], "on": "table", "n": 2 }
-      ],
-      "cam": { "type": "medium", "on": "foch", "angle": 35, "elev": -6, "move": "drift", "amount": 0.3 },
-      "key": { "on": "foch", "side": "left", "angle": 40, "elev": 20, "power": 1.6, "color": "#ece8e0" },
-      "subs": [
-        { "t": 0.4, "d": 5.7, "who": "foch", "en": "As we have not been able to stop the enemy on the Somme, we must not now retire a single inch.", "tr": "Düşmanı Somme'da durduramadığımıza göre artık bir karış bile geri çekilmemeliyiz.", "src": "Foch, The Memoirs of Marshal Foch (1931), account of the Doullens conference" }
-      ]
-    },
-    {
-      "dur": 6,
-      "set": { "type": "room", "style": "cabinet", "time": "day", "weather": "overcast", "view": "city", "table": false, "override": { "wall": "#8a8270", "wallFinish": "wallpaper", "portraitKind": "civil" } },
-      "actors": [
-        { "id": "haig", "at": [0.98,-2], "face": -90, "pose": "sit", "lookAt": [-1.7,1.6,-2.6], "look": { "hat": "none" }, "acts": [ { "t": 3.4, "gesture": "nod" } ] },
-        { "id": "milner", "at": [0.98,-2.8], "face": -90, "pose": "sit", "lookAt": "clemenceau" },
-        { "id": "hwilson", "at": [0.98,-1.2], "face": -90, "pose": "sit", "lookAt": "haig", "look": { "hat": "none" } }
-      ],
-      "props": [
-        { "type": "table", "id": "table", "kind": "long", "w": 6.4, "d": 1.4, "face": 90, "cloth": "#2a3a2a", "at": [0,0] },
-        { "type": "papers", "kind": "loose", "at": [-0.45,-2.4], "on": "table", "n": 3, "face": 90, "seed": 41 },
-        { "type": "papers", "kind": "stack", "at": [0.45,-2.4], "on": "table", "n": 3, "face": -90, "seed": 42 },
-        { "type": "inkwell", "at": [0.3,-1.6], "on": "table", "face": -90 },
-        { "type": "papers", "kind": "loose", "at": [-0.45,-1.2], "on": "table", "n": 2, "face": 90, "seed": 43 },
-        { "type": "bottles", "kind": "water", "at": [0,0.6], "on": "table", "n": 2 }
-      ],
-      "cam": { "type": "medium", "on": "haig", "angle": -30, "elev": -3, "fov": 38, "move": "push", "amount": 0.2 },
-      "key": { "on": "haig", "side": "left", "angle": 60, "elev": 20, "power": 1.3, "color": "#e8e4dc" },
-      "fill": 0.1,
-      "subs": [
-        { "t": 0.4, "d": 5.4, "who": "narrator", "en": "Milner and Clemenceau agreed a text. Haig accepted that Foch should coordinate both armies.", "tr": "Milner ile Clemenceau bir metinde uzlaştı. Haig, iki orduyu Foch'un koordine etmesini kabul etti." }
-      ],
-      "exposure": 0.85
-    },
-    {
-      "dur": 8.8,
-      "set": { "type": "room", "style": "cabinet", "time": "day", "weather": "overcast", "view": "city", "table": false, "override": { "wall": "#8a8270", "wallFinish": "wallpaper", "portraitKind": "civil" } },
-      "actors": [],
-      "props": [
-        { "type": "table", "id": "table", "kind": "long", "w": 6.4, "d": 1.4, "face": 90, "cloth": "#2a3a2a", "at": [0,0] },
-        { "type": "lamp", "id": "lamp", "kind": "green", "at": [0.35,-2.2], "on": "table", "power": 2.4 },
-        { "type": "document", "id": "agr", "at": [0.02,-2.45], "on": "table", "face": 90, "w": 0.22, "doc": { "letterhead": "Doullens, 26 mars 1918", "body": "Le général Foch est chargé par les gouvernements britannique et français de coordonner l'action des armées alliées sur le front ouest.", "signature": "Milner      G. Clemenceau" } },
-        { "type": "inkwell", "at": [-0.3,-2.6], "on": "table", "face": 90 }
-      ],
-      "cam": { "type": "keys", "on": "agr", "keys": [ { "t": 0, "pos": [0.34,1.08,-2.47], "look": [0.02,0.77,-2.45], "fov": 34 },{ "t": 8.8, "pos": [0.26,1,-2.46], "look": [0.02,0.77,-2.45], "fov": 34 } ] },
-      "exposure": 0.55,
-      "subs": [
-        { "t": 0.4, "d": 8.2, "who": "caption", "en": "“General Foch is charged by the British and French Governments to coordinate the action of the Allied armies on the Western Front.”", "tr": "“General Foch, İngiliz ve Fransız hükûmetlerince Batı Cephesi'ndeki müttefik orduların harekâtını koordine etmekle görevlendirilmiştir.”", "src": "Doullens agreement, 26 March 1918" }
-      ]
-    },
-    {
-      "dur": 7.3,
-      "set": { "type": "room", "style": "cabinet", "time": "day", "weather": "overcast", "view": "city", "table": false, "override": { "wall": "#8a8270", "wallFinish": "wallpaper", "portraitKind": "civil" } },
-      "actors": [
-        { "id": "foch", "at": [-3,0], "face": -90, "pose": "behind", "look": { "hat": "kepi" } }
-      ],
-      "props": [
-        { "type": "table", "id": "table", "kind": "long", "w": 6.4, "d": 1.4, "face": 90, "cloth": "#2a3a2a", "at": [0,0] },
-        { "type": "papers", "kind": "loose", "at": [-0.45,-2.4], "on": "table", "n": 3, "face": 90, "seed": 41 },
-        { "type": "papers", "kind": "stack", "at": [0.45,-2.4], "on": "table", "n": 3, "face": -90, "seed": 42 },
-        { "type": "inkwell", "at": [0.3,-1.6], "on": "table", "face": -90 },
-        { "type": "papers", "kind": "loose", "at": [-0.45,-1.2], "on": "table", "n": 2, "face": 90, "seed": 43 },
-        { "type": "bottles", "kind": "water", "at": [0,0.6], "on": "table", "n": 2 }
-      ],
-      "cam": { "type": "keys", "on": "foch", "keys": [ { "t": 0, "pos": [-0.8,1.5,1.5], "look": [-3.7,1.7,-0.3], "fov": 40 },{ "t": 7.3, "pos": [-1.1,1.5,1.2], "look": [-3.7,1.7,-0.3], "fov": 40 } ] },
-      "exposure": 0.8,
-      "subs": [
-        { "t": 0.4, "d": 6.8, "who": "narrator", "en": "It was coordination, not command. Foch had no army of his own, only a small staff and his powers of persuasion.", "tr": "Bu komuta değil, eşgüdümdü. Foch'un kendi ordusu yoktu; küçük bir kurmay heyeti ve ikna gücünden başka bir şeyi yoktu." }
-      ]
-    },
-    {
-      "dur": 5.4,
-      "set": { "type": "room", "style": "hq", "time": "dusk", "weather": "overcast", "desk": false, "view": "trees" },
-      "actors": [
-        { "id": "pershing", "at": [-0.85,-0.9], "face": 90, "pose": "attention", "lookAt": "foch" },
-        { "id": "foch", "at": [0.85,-0.9], "face": -90, "pose": "stand", "lookAt": "pershing", "acts": [ { "t": 4.3, "pose": "handshake", "dur": 0.6 } ] }
-      ],
-      "props": [
-        { "type": "maptable", "id": "mt", "at": [0,-0.9], "w": 1, "d": 1.6, "map": "front" },
-        { "type": "oillamp", "kind": "shaded", "at": [0.25,0.95,-1.55], "power": 2.5 }
-      ],
-      "cam": { "type": "keys", "on": "pershing", "keys": [ { "t": 0, "pos": [0.35,1.55,1.5], "look": [0,1.35,-0.9], "fov": 40 },{ "t": 5.4, "pos": [0.3,1.52,1.2], "look": [0,1.35,-0.9], "fov": 40 } ] },
-      "key": { "on": "pershing", "side": "right", "angle": 40, "elev": 20, "power": 1.8, "color": "#ffd8a8" },
-      "subs": [
-        { "t": 0.4, "d": 4.8, "who": "pershing", "en": "Infantry, artillery, aviation, all that we have are yours; use them as you wish.", "tr": "Piyade, topçu, havacılık, neyimiz varsa sizindir; onları dilediğiniz gibi kullanın.", "src": "Pershing, My Experiences in the World War (1931)" }
-      ]
-    },
-    {
-      "dur": 10.3,
-      "set": { "type": "square", "preset": "church", "time": "dusk", "weather": "overcast", "sunDir": [0.15,-0.02,-1], "litChance": 0.3, "lampsLit": false, "clutter": 0, "monument": false, "trees": true },
-      "fx": [
-        { "type": "gunline", "dist": 500, "span": 1400, "n": 50, "glow": 2.6 }
-      ],
-      "cam": { "type": "keys", "on": "focal", "keys": [ { "t": 0, "pos": [4,0.8,6], "look": [0,7,-23], "fov": 46 },{ "t": 10.3, "pos": [3.4,0.8,4.2], "look": [0,7,-23], "fov": 46 } ] },
-      "exposure": 0.5,
-      "subs": [
-        { "t": 0.4, "d": 3.5, "who": "narrator", "en": "Within three weeks Foch's coordination became command.", "tr": "Üç hafta içinde Foch'un eşgüdüm yetkisi komutaya dönüştü." },
-        { "t": 4.1, "d": 5.9, "who": "narrator", "en": "Michael was stopped before Amiens, but Ludendorff was already preparing his next blow.", "tr": "Michael Harekâtı Amiens önünde durduruldu; ama Ludendorff bir sonraki darbesini çoktan hazırlıyordu." }
-      ],
-      "out": "fade",
-      "fill": 0.06
+     "id": "tommy",
+     "at": [
+      1.7,
+      0.15
+     ],
+     "face": 230,
+     "pose": "crouch"
     }
-  ]
+   ],
+   "props": [
+    {
+     "type": "oillamp",
+     "kind": "hurricane",
+     "at": [
+      -1.3,
+      -1.35,
+      -0.05
+     ],
+     "power": 1.6
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sentry",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.9,
+       0.05,
+       0.35
+      ],
+      "look": [
+       -1.5,
+       0.35,
+       -0.6
+      ],
+      "fov": 44
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       3.7,
+       0.07,
+       0.33
+      ],
+      "look": [
+       -1.5,
+       0.35,
+       -0.6
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 4,
+    "en": "Doullens, 26 March",
+    "tr": "Doullens, 26 Mart",
+    "sub": {
+     "en": "1918",
+     "tr": "1918"
+    }
+   },
+   "in": "fade",
+   "exposure": 1.1
+  },
+  {
+   "dur": 5,
+   "set": {
+    "type": "trench",
+    "army": "british",
+    "ground": "somme",
+    "time": "night",
+    "weather": "fog",
+    "flares": []
+   },
+   "actors": [
+    {
+     "id": "sentry",
+     "at": [
+      0.2,
+      -0.85
+     ],
+     "face": 180,
+     "pose": "rifle_port"
+    }
+   ],
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 500,
+     "span": 1400,
+     "n": 60,
+     "glow": 2.6
+    },
+    {
+     "type": "barrage",
+     "area": [
+      -70,
+      -110,
+      70,
+      -28
+     ],
+     "n": 14,
+     "t0": 0.6,
+     "span": 4.2,
+     "size": 2.2,
+     "flash": 0.3,
+     "shake": 0.35
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sentry",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.9,
+       0.75,
+       -0.45
+      ],
+      "look": [
+       -0.5,
+       2,
+       -20
+      ],
+      "fov": 46
+     },
+     {
+      "t": 5,
+      "pos": [
+       0.85,
+       0.78,
+       -0.5
+      ],
+      "look": [
+       -0.5,
+       2.2,
+       -20
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.2,
+     "who": "caption",
+     "en": "21 March 1918, 04:40. The British front near Saint-Quentin.",
+     "tr": "21 Mart 1918, saat 04.40. Saint-Quentin yakınlarında İngiliz cephesi."
+    }
+   ]
+  },
+  {
+   "dur": 7.1,
+   "set": {
+    "type": "trench",
+    "army": "british",
+    "ground": "somme",
+    "time": "night",
+    "weather": "fog",
+    "flares": []
+   },
+   "actors": [
+    {
+     "id": "sentry",
+     "at": [
+      0,
+      0.05
+     ],
+     "face": 95,
+     "pose": "stand",
+     "lookAt": [
+      -4,
+      9,
+      -30
+     ],
+     "acts": [
+      {
+       "t": 2.2,
+       "gesture": "flinch"
+      },
+      {
+       "t": 4.6,
+       "gesture": "flinch"
+      }
+     ],
+     "look": {
+      "coat": "#4a4434",
+      "skirtColor": "#4a4434",
+      "trousers": "#3e3a2e"
+     }
+    }
+   ],
+   "fx": [
+    {
+     "type": "barrage",
+     "n": 12,
+     "area": [
+      -70,
+      -140,
+      50,
+      -70
+     ],
+     "y": 0,
+     "t0": 0.2,
+     "span": 6.8,
+     "size": 2.4,
+     "flash": 0.35,
+     "shake": 0.3,
+     "seed": 11
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sentry",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.45,
+       0.15,
+       -0.25
+      ],
+      "look": [
+       0,
+       0.25,
+       0.05
+      ],
+      "fov": 38
+     },
+     {
+      "t": 7.1,
+      "pos": [
+       1.3,
+       0.16,
+       -0.22
+      ],
+      "look": [
+       0,
+       0.25,
+       0.05
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "key": {
+    "on": "sentry",
+    "side": "right",
+    "angle": 60,
+    "elev": 25,
+    "color": "#9fb0da",
+    "power": 5,
+    "back": false
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "In five hours some 6,500 German guns fired more than a million shells, gas mixed with high explosive.",
+     "tr": "Beş saat içinde 6.500 kadar Alman topu, yüksek tahripli mermilerle gazı karıştırarak bir milyonu aşkın mermi attı."
+    }
+   ]
+  },
+  {
+   "dur": 6.8,
+   "set": {
+    "type": "battlefield",
+    "ground": "somme",
+    "time": "day",
+    "weather": "fog",
+    "fogAmount": 0.15,
+    "wire": [
+     5
+    ],
+    "craters": 40,
+    "trees": 4,
+    "clearing": 8,
+    "smoke": false
+   },
+   "actors": [
+    {
+     "id": "storm",
+     "at": [
+      -1.2,
+      -12
+     ],
+     "face": 5,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -1,
+         -4
+        ]
+       ],
+       "speed": 1.3
+      }
+     ]
+    },
+    {
+     "id": "storm2",
+     "as": "storm",
+     "at": [
+      2.6,
+      -15
+     ],
+     "face": 355,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         2.2,
+         -7
+        ]
+       ],
+       "speed": 1.3
+      }
+     ]
+    },
+    {
+     "id": "storm3",
+     "as": "storm",
+     "at": [
+      5.5,
+      -19
+     ],
+     "face": 350,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.8,
+       "walk": [
+        [
+         4.8,
+         -11
+        ]
+       ],
+       "speed": 1.3
+      }
+     ]
+    },
+    {
+     "id": "storm4",
+     "as": "storm",
+     "at": [
+      -5,
+      -21
+     ],
+     "face": 10,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 1.2,
+       "walk": [
+        [
+         -4.2,
+         -13
+        ]
+       ],
+       "speed": 1.3
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "german16"
+     ],
+     "n": 18,
+     "area": [
+      -22,
+      -44,
+      22,
+      -30
+     ],
+     "face": 0,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       9
+      ]
+     ],
+     "speed": 1.3,
+     "seed": 6
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "storm",
+    "angle": 8,
+    "elev": -3,
+    "dist": 11,
+    "fov": 42,
+    "move": "push",
+    "amount": 0.25
+   },
+   "exposure": 0.9,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.2,
+     "who": "narrator",
+     "en": "At 09:40 the stormtroops came out of the fog. By nightfall some 21,000 British soldiers were prisoners.",
+     "tr": "Saat 09.40'ta hücum kıtaları sisin içinden çıktı. Akşam olduğunda 21.000 kadar İngiliz askeri esir düşmüştü."
+    }
+   ]
+  },
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "street",
+    "style": "paris",
+    "time": "day",
+    "weather": "overcast",
+    "river": true,
+    "riverW": 30,
+    "bridge": false,
+    "clutter": 0.5,
+    "vista": false
+   },
+   "actors": [
+    {
+     "id": "worker",
+     "at": [
+      -2,
+      3.2
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         1,
+         3.2
+        ]
+       ],
+       "speed": 1.2
+      },
+      {
+       "t": 0.9,
+       "look": [
+        8,
+        30,
+        -8
+       ]
+      }
+     ]
+    },
+    {
+     "id": "worker2",
+     "as": "worker",
+     "at": [
+      -3.2,
+      4
+     ],
+     "face": 90,
+     "pose": "stand",
+     "look": {
+      "coat": "#4a3e30",
+      "mustache": "walrus"
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -0.5,
+         4
+        ]
+       ],
+       "speed": 1.1
+      },
+      {
+       "t": 1.1,
+       "look": [
+        8,
+        30,
+        -8
+       ]
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 10,
+     "area": [
+      -20,
+      2,
+      12,
+      5.5
+     ],
+     "face": 90,
+     "mode": "walk",
+     "seed": 8
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      9,
+      0,
+      -2
+     ],
+     "t": 0.5,
+     "size": 1.4,
+     "flash": 0.3,
+     "shake": 0.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "worker",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -8,
+       1.5,
+       6.5
+      ],
+      "look": [
+       6,
+       3,
+       -3
+      ],
+      "fov": 44
+     },
+     {
+      "t": 1.9,
+      "pos": [
+       -8,
+       1.5,
+       6.5
+      ],
+      "look": [
+       6,
+       4,
+       -3
+      ],
+      "fov": 44
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       -8,
+       1.4,
+       6.5
+      ],
+      "look": [
+       6,
+       26,
+       -10
+      ],
+      "fov": 44
+     }
+    ],
+    "spline": true
+   },
+   "subs": [
+    {
+     "t": 1.2,
+     "d": 2.8,
+     "who": "caption",
+     "en": "Paris, 23 March. No aircraft in the sky.",
+     "tr": "Paris, 23 Mart. Gökyüzünde uçak yok."
+    }
+   ]
+  },
+  {
+   "dur": 6.7,
+   "set": {
+    "type": "forest",
+    "place": "clearing",
+    "season": "winter",
+    "time": "day",
+    "weather": "overcast",
+    "clearing": 18
+   },
+   "actors": [
+    {
+     "id": "gunner",
+     "at": [
+      3.2,
+      -3.4
+     ],
+     "face": 230,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 1.25,
+       "gesture": "flinch"
+      }
+     ]
+    },
+    {
+     "id": "gunner2",
+     "as": "gunner",
+     "at": [
+      5.2,
+      -1.2
+     ],
+     "face": 250,
+     "pose": "crouch",
+     "acts": [
+      {
+       "t": 1.25,
+       "gesture": "flinch"
+      }
+     ]
+    },
+    {
+     "id": "gunner3",
+     "as": "gunner",
+     "at": [
+      1.2,
+      -4.6
+     ],
+     "face": 200,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 1.25,
+       "gesture": "flinch"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "gun",
+     "id": "pgun",
+     "kind": "21cm",
+     "army": "german",
+     "elev": 52,
+     "scale": 3.2,
+     "at": [
+      0,
+      0
+     ],
+     "face": 225,
+     "fire": [
+      1.2
+     ],
+     "camo": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "pgun",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       13,
+       1.5,
+       -11
+      ],
+      "look": [
+       -1,
+       6,
+       1
+      ],
+      "fov": 44
+     },
+     {
+      "t": 6.7,
+      "pos": [
+       12,
+       1.6,
+       -10
+      ],
+      "look": [
+       -1,
+       6.5,
+       1
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.1,
+     "who": "narrator",
+     "en": "The shells came from a gun about 120 kilometres away. Each took some three minutes to arrive.",
+     "tr": "Mermiler yaklaşık 120 kilometre öteki bir toptan geliyordu. Her biri hedefe üç dakika kadar sonra ulaşıyordu."
+    }
+   ]
+  },
+  {
+   "dur": 3.4,
+   "set": {
+    "type": "square",
+    "preset": "townhall",
+    "time": "day",
+    "weather": "overcast",
+    "clutter": 0.4,
+    "trees": true,
+    "monument": false
+   },
+   "actors": [
+    {
+     "id": "driver",
+     "at": [
+      -4.6,
+      -12.5
+     ],
+     "face": 160,
+     "pose": "stand"
+    }
+   ],
+   "props": [
+    {
+     "type": "staffcar",
+     "id": "car1",
+     "path": [
+      [
+       30,
+       4
+      ],
+      [
+       8,
+       -8
+      ],
+      [
+       4,
+       -12.5
+      ]
+     ],
+     "speed": 5,
+     "accel": 2.5,
+     "lit": true
+    },
+    {
+     "type": "staffcar",
+     "id": "car2",
+     "at": [
+      -6.5,
+      -13
+     ],
+     "face": 95
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -50,
+       7
+      ],
+      [
+       50,
+       7
+      ]
+     ],
+     "speed": 4
+    },
+    {
+     "type": "cart",
+     "path": [
+      [
+       50,
+       10
+      ],
+      [
+       -50,
+       10
+      ]
+     ],
+     "speed": 1.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "car2",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       7,
+       5,
+       18
+      ],
+      "look": [
+       0,
+       3,
+       -16
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3.4,
+      "pos": [
+       6.4,
+       4.8,
+       17
+      ],
+      "look": [
+       0,
+       3,
+       -16
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.7,
+     "who": "caption",
+     "en": "Doullens, 26 March 1918, around midday.",
+     "tr": "Doullens, 26 Mart 1918, öğle saatleri."
+    }
+   ]
+  },
+  {
+   "dur": 8.6,
+   "set": {
+    "type": "square",
+    "preset": "townhall",
+    "time": "day",
+    "weather": "overcast",
+    "clutter": 0.4,
+    "trees": true,
+    "monument": false
+   },
+   "actors": [
+    {
+     "id": "clemenceau",
+     "at": [
+      -2.6,
+      -17
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.3,
+       "walk": [
+        [
+         -0.6,
+         -17.3
+        ]
+       ],
+       "speed": 0.8
+      },
+      {
+       "t": 3.6,
+       "turn": 180
+      },
+      {
+       "t": 4.2,
+       "walk": [
+        [
+         -2.4,
+         -17.1
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    },
+    {
+     "id": "foch",
+     "at": [
+      4.5,
+      -11.5
+     ],
+     "face": 320,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.8,
+       "walk": [
+        [
+         1.4,
+         -16.4
+        ]
+       ],
+       "speed": 1.4
+      },
+      {
+       "t": 5.2,
+       "look": "clemenceau"
+      }
+     ]
+    },
+    {
+     "id": "haig",
+     "at": [
+      5.8,
+      -13.6
+     ],
+     "face": 300,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 2.2,
+       "walk": [
+        [
+         2.6,
+         -17.4
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "driver",
+     "at": [
+      -4.6,
+      -12.5
+     ],
+     "face": 160,
+     "pose": "stand"
+    }
+   ],
+   "props": [
+    {
+     "type": "staffcar",
+     "id": "car1",
+     "at": [
+      7,
+      -12.2
+     ],
+     "face": 220
+    },
+    {
+     "type": "staffcar",
+     "id": "car2",
+     "at": [
+      -6.5,
+      -13
+     ],
+     "face": 95
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "foch",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.4,
+       0.9,
+       -11.8
+      ],
+      "look": [
+       0,
+       2.4,
+       -18.5
+      ],
+      "fov": 44
+     },
+     {
+      "t": 8.6,
+      "pos": [
+       2.1,
+       0.9,
+       -12.6
+      ],
+      "look": [
+       0,
+       2.5,
+       -18.5
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8,
+     "who": "narrator",
+     "en": "Amiens, the rail junction linking the British and French armies, was in danger. If it fell, the two armies could be split apart.",
+     "tr": "İngiliz ve Fransız ordularını birbirine bağlayan demiryolu kavşağı Amiens tehlikedeydi. Düşerse iki ordu birbirinden koparılabilirdi."
+    }
+   ],
+   "exposure": 0.8
+  },
+  {
+   "dur": 4.5,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "day",
+    "weather": "overcast",
+    "view": "city",
+    "table": false,
+    "override": {
+     "wall": "#8a8270",
+     "wallFinish": "wallpaper",
+     "portraitKind": "civil"
+    }
+   },
+   "actors": [
+    {
+     "id": "poincare",
+     "at": [
+      0,
+      -3.75
+     ],
+     "face": 0,
+     "pose": "sit",
+     "lookAt": "foch"
+    },
+    {
+     "id": "clemenceau",
+     "at": [
+      -0.98,
+      -2.8
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "foch",
+     "look": {
+      "hat": "none"
+     }
+    },
+    {
+     "id": "foch",
+     "at": [
+      -0.98,
+      -2
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "haig",
+     "look": {
+      "hat": "none"
+     }
+    },
+    {
+     "id": "petain",
+     "at": [
+      -0.98,
+      -1.2
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": [
+      0,
+      0.8,
+      -1.5
+     ],
+     "look": {
+      "hat": "none"
+     }
+    },
+    {
+     "id": "milner",
+     "at": [
+      0.98,
+      -2.8
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "foch"
+    },
+    {
+     "id": "haig",
+     "at": [
+      0.98,
+      -2
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "foch",
+     "look": {
+      "hat": "none"
+     }
+    },
+    {
+     "id": "hwilson",
+     "at": [
+      0.98,
+      -1.2
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "foch",
+     "look": {
+      "hat": "none"
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "table",
+     "kind": "long",
+     "w": 6.4,
+     "d": 1.4,
+     "face": 90,
+     "cloth": "#2a3a2a",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "type": "papers",
+     "kind": "loose",
+     "at": [
+      -0.45,
+      -2.4
+     ],
+     "on": "table",
+     "n": 3,
+     "face": 90,
+     "seed": 41
+    },
+    {
+     "type": "papers",
+     "kind": "stack",
+     "at": [
+      0.45,
+      -2.4
+     ],
+     "on": "table",
+     "n": 3,
+     "face": -90,
+     "seed": 42
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      0.3,
+      -1.6
+     ],
+     "on": "table",
+     "face": -90
+    },
+    {
+     "type": "papers",
+     "kind": "loose",
+     "at": [
+      -0.45,
+      -1.2
+     ],
+     "on": "table",
+     "n": 2,
+     "face": 90,
+     "seed": 43
+    },
+    {
+     "type": "bottles",
+     "kind": "water",
+     "at": [
+      0,
+      0.6
+     ],
+     "on": "table",
+     "n": 2
+    },
+    {
+     "type": "wallmap",
+     "id": "pmap",
+     "at": [
+      -2.15,
+      1.85,
+      -5.44
+     ],
+     "w": 1.7,
+     "face": 0,
+     "map": {
+      "region": [
+       0.6,
+       48.7,
+       4.6,
+       50.9
+      ],
+      "title": {
+       "en": "Picardy, 26 March 1918",
+       "tr": "Pikardiya, 26 Mart 1918"
+      },
+      "cities": [
+       "amiens",
+       "arras",
+       "paris",
+       "compiegne",
+       "reims",
+       "albert"
+      ],
+      "zones": [
+       {
+        "pts": [
+         [
+          2.85,
+          50.29
+         ],
+         [
+          3.07,
+          50.1
+         ],
+         [
+          3.18,
+          49.95
+         ],
+         [
+          3.28,
+          49.8
+         ],
+         [
+          3.36,
+          49.62
+         ],
+         [
+          3.45,
+          49.5
+         ],
+         [
+          3.2,
+          49.52
+         ],
+         [
+          3,
+          49.56
+         ],
+         [
+          2.8,
+          49.62
+         ],
+         [
+          2.62,
+          49.72
+         ],
+         [
+          2.6,
+          49.86
+         ],
+         [
+          2.65,
+          50
+         ],
+         [
+          2.72,
+          50.12
+         ],
+         [
+          2.78,
+          50.29
+         ]
+        ],
+        "color": "red",
+        "alpha": 0.25,
+        "hatch": true
+       }
+      ],
+      "lines": [
+       {
+        "pts": [
+         [
+          2.85,
+          50.29
+         ],
+         [
+          3.07,
+          50.1
+         ],
+         [
+          3.18,
+          49.95
+         ],
+         [
+          3.28,
+          49.8
+         ],
+         [
+          3.36,
+          49.62
+         ],
+         [
+          3.45,
+          49.5
+         ]
+        ],
+        "style": "dash",
+        "color": "black",
+        "width": 5
+       },
+       {
+        "pts": [
+         [
+          2.78,
+          50.29
+         ],
+         [
+          2.72,
+          50.12
+         ],
+         [
+          2.65,
+          50
+         ],
+         [
+          2.6,
+          49.86
+         ],
+         [
+          2.62,
+          49.72
+         ],
+         [
+          2.8,
+          49.62
+         ],
+         [
+          3,
+          49.56
+         ],
+         [
+          3.2,
+          49.52
+         ],
+         [
+          3.45,
+          49.5
+         ]
+        ],
+        "style": "front",
+        "color": "red",
+        "width": 6
+       },
+       {
+        "pts": [
+         [
+          3.1,
+          49.85
+         ],
+         [
+          2.8,
+          49.88
+         ],
+         [
+          2.5,
+          49.9
+         ]
+        ],
+        "style": "arrow",
+        "color": "red",
+        "width": 5
+       }
+      ],
+      "pins": [
+       {
+        "at": "amiens",
+        "color": "red",
+        "t": 0
+       }
+      ],
+      "labels": [
+       {
+        "at": [
+         2.34,
+         50.2
+        ],
+        "en": "Doullens",
+        "tr": "Doullens",
+        "t": 0,
+        "size": 1.1
+       }
+      ]
+     }
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      0,
+      1.7,
+      -2
+     ],
+     "n": 12,
+     "life": 10,
+     "rise": 0.1,
+     "spread": 1.4,
+     "size0": 50,
+     "size1": 220,
+     "wind": 0.04,
+     "color0": "#8a8680",
+     "color1": "#5a5854",
+     "opacity": 0.13
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "poincare",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.35,
+       2.2,
+       3.4
+      ],
+      "look": [
+       0,
+       1.1,
+       -3.2
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4.5,
+      "pos": [
+       0.3,
+       2.1,
+       2.9
+      ],
+      "look": [
+       0,
+       1.1,
+       -3.2
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4,
+     "who": "narrator",
+     "en": "Pétain was gloomy about the battle. Foch argued for standing firm.",
+     "tr": "Pétain muharebe konusunda karamsardı. Foch ise direnmekten yana konuştu."
+    }
+   ],
+   "exposure": 0.6
+  },
+  {
+   "dur": 4.8,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "day",
+    "weather": "overcast",
+    "view": "city",
+    "table": false,
+    "override": {
+     "wall": "#8a8270",
+     "wallFinish": "wallpaper",
+     "portraitKind": "civil"
+    }
+   },
+   "actors": [
+    {
+     "id": "foch",
+     "at": [
+      -1.35,
+      -4.7
+     ],
+     "face": 200,
+     "pose": "point",
+     "lookAt": "pmap",
+     "look": {
+      "hat": "none"
+     },
+     "acts": [
+      {
+       "t": 2.6,
+       "look": "haig"
+      }
+     ]
+    },
+    {
+     "id": "poincare",
+     "at": [
+      0,
+      -3.75
+     ],
+     "face": 0,
+     "pose": "sit",
+     "lookAt": "foch"
+    },
+    {
+     "id": "clemenceau",
+     "at": [
+      -0.98,
+      -2.8
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "foch",
+     "look": {
+      "hat": "none"
+     }
+    },
+    {
+     "id": "haig",
+     "at": [
+      0.98,
+      -2
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "foch",
+     "look": {
+      "hat": "none"
+     }
+    },
+    {
+     "id": "milner",
+     "at": [
+      0.98,
+      -2.8
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "foch"
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "table",
+     "kind": "long",
+     "w": 6.4,
+     "d": 1.4,
+     "face": 90,
+     "cloth": "#2a3a2a",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "type": "papers",
+     "kind": "loose",
+     "at": [
+      -0.45,
+      -2.4
+     ],
+     "on": "table",
+     "n": 3,
+     "face": 90,
+     "seed": 41
+    },
+    {
+     "type": "papers",
+     "kind": "stack",
+     "at": [
+      0.45,
+      -2.4
+     ],
+     "on": "table",
+     "n": 3,
+     "face": -90,
+     "seed": 42
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      0.3,
+      -1.6
+     ],
+     "on": "table",
+     "face": -90
+    },
+    {
+     "type": "papers",
+     "kind": "loose",
+     "at": [
+      -0.45,
+      -1.2
+     ],
+     "on": "table",
+     "n": 2,
+     "face": 90,
+     "seed": 43
+    },
+    {
+     "type": "bottles",
+     "kind": "water",
+     "at": [
+      0,
+      0.6
+     ],
+     "on": "table",
+     "n": 2
+    },
+    {
+     "type": "wallmap",
+     "id": "pmap",
+     "at": [
+      -2.15,
+      1.85,
+      -5.44
+     ],
+     "w": 1.7,
+     "face": 0,
+     "map": {
+      "region": [
+       0.6,
+       48.7,
+       4.6,
+       50.9
+      ],
+      "title": {
+       "en": "Picardy, 26 March 1918",
+       "tr": "Pikardiya, 26 Mart 1918"
+      },
+      "cities": [
+       "amiens",
+       "arras",
+       "paris",
+       "compiegne",
+       "reims",
+       "albert"
+      ],
+      "zones": [
+       {
+        "pts": [
+         [
+          2.85,
+          50.29
+         ],
+         [
+          3.07,
+          50.1
+         ],
+         [
+          3.18,
+          49.95
+         ],
+         [
+          3.28,
+          49.8
+         ],
+         [
+          3.36,
+          49.62
+         ],
+         [
+          3.45,
+          49.5
+         ],
+         [
+          3.2,
+          49.52
+         ],
+         [
+          3,
+          49.56
+         ],
+         [
+          2.8,
+          49.62
+         ],
+         [
+          2.62,
+          49.72
+         ],
+         [
+          2.6,
+          49.86
+         ],
+         [
+          2.65,
+          50
+         ],
+         [
+          2.72,
+          50.12
+         ],
+         [
+          2.78,
+          50.29
+         ]
+        ],
+        "color": "red",
+        "alpha": 0.25,
+        "hatch": true
+       }
+      ],
+      "lines": [
+       {
+        "pts": [
+         [
+          2.85,
+          50.29
+         ],
+         [
+          3.07,
+          50.1
+         ],
+         [
+          3.18,
+          49.95
+         ],
+         [
+          3.28,
+          49.8
+         ],
+         [
+          3.36,
+          49.62
+         ],
+         [
+          3.45,
+          49.5
+         ]
+        ],
+        "style": "dash",
+        "color": "black",
+        "width": 5
+       },
+       {
+        "pts": [
+         [
+          2.78,
+          50.29
+         ],
+         [
+          2.72,
+          50.12
+         ],
+         [
+          2.65,
+          50
+         ],
+         [
+          2.6,
+          49.86
+         ],
+         [
+          2.62,
+          49.72
+         ],
+         [
+          2.8,
+          49.62
+         ],
+         [
+          3,
+          49.56
+         ],
+         [
+          3.2,
+          49.52
+         ],
+         [
+          3.45,
+          49.5
+         ]
+        ],
+        "style": "front",
+        "color": "red",
+        "width": 6
+       },
+       {
+        "pts": [
+         [
+          3.1,
+          49.85
+         ],
+         [
+          2.8,
+          49.88
+         ],
+         [
+          2.5,
+          49.9
+         ]
+        ],
+        "style": "arrow",
+        "color": "red",
+        "width": 5
+       }
+      ],
+      "pins": [
+       {
+        "at": "amiens",
+        "color": "red",
+        "t": 0
+       }
+      ],
+      "labels": [
+       {
+        "at": [
+         2.34,
+         50.2
+        ],
+        "en": "Doullens",
+        "tr": "Doullens",
+        "t": 0,
+        "size": 1.1
+       }
+      ]
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "foch",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.3,
+       1.5,
+       -2.5
+      ],
+      "look": [
+       -1.9,
+       1.65,
+       -5.2
+      ],
+      "fov": 40
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       0.2,
+       1.5,
+       -2.7
+      ],
+      "look": [
+       -1.9,
+       1.65,
+       -5.2
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": {
+    "on": "foch",
+    "side": "left",
+    "angle": 40,
+    "elev": 20,
+    "power": 1.6,
+    "color": "#ece8e0"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.2,
+     "who": "foch",
+     "en": "We must fight in front of Amiens, we must fight where we are now.",
+     "tr": "Amiens'in önünde savaşmalıyız, şimdi bulunduğumuz yerde savaşmalıyız.",
+     "src": "Foch, The Memoirs of Marshal Foch (1931), account of the Doullens conference"
+    }
+   ],
+   "exposure": 0.5
+  },
+  {
+   "dur": 6.3,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "day",
+    "weather": "overcast",
+    "view": "city",
+    "table": false,
+    "override": {
+     "wall": "#8a8270",
+     "wallFinish": "wallpaper",
+     "portraitKind": "civil"
+    }
+   },
+   "actors": [
+    {
+     "id": "foch",
+     "at": [
+      -1.6,
+      -4.4
+     ],
+     "face": 90,
+     "pose": "speak",
+     "look": {
+      "hat": "none"
+     },
+     "acts": [
+      {
+       "t": 0.3,
+       "walk": [
+        [
+         -1.7,
+         -2.6
+        ]
+       ],
+       "speed": 0.9
+      },
+      {
+       "t": 2.4,
+       "turn": 90
+      },
+      {
+       "t": 2.8,
+       "pose": "speak2",
+       "dur": 0.6
+      },
+      {
+       "t": 4.6,
+       "pose": "speak",
+       "dur": 0.6
+      }
+     ]
+    },
+    {
+     "id": "clemenceau",
+     "at": [
+      -0.98,
+      -2.8
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "foch",
+     "look": {
+      "hat": "none"
+     }
+    },
+    {
+     "id": "petain",
+     "at": [
+      -0.98,
+      -1.2
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": [
+      0,
+      0.8,
+      -1.5
+     ],
+     "look": {
+      "hat": "none"
+     }
+    },
+    {
+     "id": "haig",
+     "at": [
+      0.98,
+      -2
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "foch",
+     "look": {
+      "hat": "none"
+     }
+    },
+    {
+     "id": "milner",
+     "at": [
+      0.98,
+      -2.8
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "foch"
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "table",
+     "kind": "long",
+     "w": 6.4,
+     "d": 1.4,
+     "face": 90,
+     "cloth": "#2a3a2a",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "type": "papers",
+     "kind": "loose",
+     "at": [
+      -0.45,
+      -2.4
+     ],
+     "on": "table",
+     "n": 3,
+     "face": 90,
+     "seed": 41
+    },
+    {
+     "type": "papers",
+     "kind": "stack",
+     "at": [
+      0.45,
+      -2.4
+     ],
+     "on": "table",
+     "n": 3,
+     "face": -90,
+     "seed": 42
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      0.3,
+      -1.6
+     ],
+     "on": "table",
+     "face": -90
+    },
+    {
+     "type": "papers",
+     "kind": "loose",
+     "at": [
+      -0.45,
+      -1.2
+     ],
+     "on": "table",
+     "n": 2,
+     "face": 90,
+     "seed": 43
+    },
+    {
+     "type": "bottles",
+     "kind": "water",
+     "at": [
+      0,
+      0.6
+     ],
+     "on": "table",
+     "n": 2
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "foch",
+    "angle": 35,
+    "elev": -6,
+    "move": "drift",
+    "amount": 0.3
+   },
+   "key": {
+    "on": "foch",
+    "side": "left",
+    "angle": 40,
+    "elev": 20,
+    "power": 1.6,
+    "color": "#ece8e0"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.7,
+     "who": "foch",
+     "en": "As we have not been able to stop the enemy on the Somme, we must not now retire a single inch.",
+     "tr": "Düşmanı Somme'da durduramadığımıza göre artık bir karış bile geri çekilmemeliyiz.",
+     "src": "Foch, The Memoirs of Marshal Foch (1931), account of the Doullens conference"
+    }
+   ]
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "day",
+    "weather": "overcast",
+    "view": "city",
+    "table": false,
+    "override": {
+     "wall": "#8a8270",
+     "wallFinish": "wallpaper",
+     "portraitKind": "civil"
+    }
+   },
+   "actors": [
+    {
+     "id": "haig",
+     "at": [
+      0.98,
+      -2
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": [
+      -1.7,
+      1.6,
+      -2.6
+     ],
+     "look": {
+      "hat": "none"
+     },
+     "acts": [
+      {
+       "t": 3.4,
+       "gesture": "nod"
+      }
+     ]
+    },
+    {
+     "id": "milner",
+     "at": [
+      0.98,
+      -2.8
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "clemenceau"
+    },
+    {
+     "id": "hwilson",
+     "at": [
+      0.98,
+      -1.2
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "haig",
+     "look": {
+      "hat": "none"
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "table",
+     "kind": "long",
+     "w": 6.4,
+     "d": 1.4,
+     "face": 90,
+     "cloth": "#2a3a2a",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "type": "papers",
+     "kind": "loose",
+     "at": [
+      -0.45,
+      -2.4
+     ],
+     "on": "table",
+     "n": 3,
+     "face": 90,
+     "seed": 41
+    },
+    {
+     "type": "papers",
+     "kind": "stack",
+     "at": [
+      0.45,
+      -2.4
+     ],
+     "on": "table",
+     "n": 3,
+     "face": -90,
+     "seed": 42
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      0.3,
+      -1.6
+     ],
+     "on": "table",
+     "face": -90
+    },
+    {
+     "type": "papers",
+     "kind": "loose",
+     "at": [
+      -0.45,
+      -1.2
+     ],
+     "on": "table",
+     "n": 2,
+     "face": 90,
+     "seed": 43
+    },
+    {
+     "type": "bottles",
+     "kind": "water",
+     "at": [
+      0,
+      0.6
+     ],
+     "on": "table",
+     "n": 2
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "haig",
+    "angle": -30,
+    "elev": -3,
+    "fov": 38,
+    "move": "push",
+    "amount": 0.2
+   },
+   "key": {
+    "on": "haig",
+    "side": "left",
+    "angle": 60,
+    "elev": 20,
+    "power": 1.3,
+    "color": "#e8e4dc"
+   },
+   "fill": 0.1,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.4,
+     "who": "narrator",
+     "en": "Milner and Clemenceau agreed a text. Haig accepted that Foch should coordinate both armies.",
+     "tr": "Milner ile Clemenceau bir metinde uzlaştı. Haig, iki orduyu Foch'un koordine etmesini kabul etti."
+    }
+   ],
+   "exposure": 0.85
+  },
+  {
+   "dur": 8.8,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "day",
+    "weather": "overcast",
+    "view": "city",
+    "table": false,
+    "override": {
+     "wall": "#8a8270",
+     "wallFinish": "wallpaper",
+     "portraitKind": "civil"
+    }
+   },
+   "actors": [],
+   "props": [
+    {
+     "type": "table",
+     "id": "table",
+     "kind": "long",
+     "w": 6.4,
+     "d": 1.4,
+     "face": 90,
+     "cloth": "#2a3a2a",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "at": [
+      0.35,
+      -2.2
+     ],
+     "on": "table",
+     "power": 2.4
+    },
+    {
+     "type": "document",
+     "id": "agr",
+     "at": [
+      0.02,
+      -2.45
+     ],
+     "on": "table",
+     "face": 90,
+     "w": 0.22,
+     "doc": {
+      "letterhead": "Doullens, 26 mars 1918",
+      "body": "Le général Foch est chargé par les gouvernements britannique et français de coordonner l'action des armées alliées sur le front ouest.",
+      "signature": "Milner      G. Clemenceau"
+     }
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      -0.3,
+      -2.6
+     ],
+     "on": "table",
+     "face": 90
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "agr",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.34,
+       1.08,
+       -2.47
+      ],
+      "look": [
+       0.02,
+       0.77,
+       -2.45
+      ],
+      "fov": 34
+     },
+     {
+      "t": 8.8,
+      "pos": [
+       0.26,
+       1,
+       -2.46
+      ],
+      "look": [
+       0.02,
+       0.77,
+       -2.45
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "exposure": 0.55,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8.2,
+     "who": "caption",
+     "en": "“General Foch is charged by the British and French Governments to coordinate the action of the Allied armies on the Western Front.”",
+     "tr": "“General Foch, İngiliz ve Fransız hükûmetlerince Batı Cephesi'ndeki müttefik orduların harekâtını koordine etmekle görevlendirilmiştir.”",
+     "src": "Doullens agreement, 26 March 1918"
+    }
+   ]
+  },
+  {
+   "dur": 7.3,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "day",
+    "weather": "overcast",
+    "view": "city",
+    "table": false,
+    "override": {
+     "wall": "#8a8270",
+     "wallFinish": "wallpaper",
+     "portraitKind": "civil"
+    }
+   },
+   "actors": [
+    {
+     "id": "foch",
+     "at": [
+      -3,
+      0
+     ],
+     "face": -90,
+     "pose": "behind",
+     "look": {
+      "hat": "kepi"
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "table",
+     "kind": "long",
+     "w": 6.4,
+     "d": 1.4,
+     "face": 90,
+     "cloth": "#2a3a2a",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "type": "papers",
+     "kind": "loose",
+     "at": [
+      -0.45,
+      -2.4
+     ],
+     "on": "table",
+     "n": 3,
+     "face": 90,
+     "seed": 41
+    },
+    {
+     "type": "papers",
+     "kind": "stack",
+     "at": [
+      0.45,
+      -2.4
+     ],
+     "on": "table",
+     "n": 3,
+     "face": -90,
+     "seed": 42
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      0.3,
+      -1.6
+     ],
+     "on": "table",
+     "face": -90
+    },
+    {
+     "type": "papers",
+     "kind": "loose",
+     "at": [
+      -0.45,
+      -1.2
+     ],
+     "on": "table",
+     "n": 2,
+     "face": 90,
+     "seed": 43
+    },
+    {
+     "type": "bottles",
+     "kind": "water",
+     "at": [
+      0,
+      0.6
+     ],
+     "on": "table",
+     "n": 2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "foch",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.8,
+       1.5,
+       1.5
+      ],
+      "look": [
+       -3.7,
+       1.7,
+       -0.3
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.3,
+      "pos": [
+       -1.1,
+       1.5,
+       1.2
+      ],
+      "look": [
+       -3.7,
+       1.7,
+       -0.3
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "exposure": 0.8,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.8,
+     "who": "narrator",
+     "en": "It was coordination, not command. Foch had no army of his own, only a small staff and his powers of persuasion.",
+     "tr": "Bu komuta değil, eşgüdümdü. Foch'un kendi ordusu yoktu; küçük bir kurmay heyeti ve ikna gücünden başka bir şeyi yoktu."
+    }
+   ]
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "dusk",
+    "weather": "overcast",
+    "desk": false,
+    "view": "trees"
+   },
+   "actors": [
+    {
+     "id": "pershing",
+     "at": [
+      -0.85,
+      -0.9
+     ],
+     "face": 90,
+     "pose": "attention",
+     "lookAt": "foch"
+    },
+    {
+     "id": "foch",
+     "at": [
+      0.85,
+      -0.9
+     ],
+     "face": -90,
+     "pose": "stand",
+     "lookAt": "pershing",
+     "acts": [
+      {
+       "t": 4.3,
+       "pose": "handshake",
+       "dur": 0.6
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "maptable",
+     "id": "mt",
+     "at": [
+      0,
+      -0.9
+     ],
+     "w": 1,
+     "d": 1.6,
+     "map": "front"
+    },
+    {
+     "type": "oillamp",
+     "kind": "shaded",
+     "at": [
+      0.25,
+      0.95,
+      -1.55
+     ],
+     "power": 2.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "pershing",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.35,
+       1.55,
+       1.5
+      ],
+      "look": [
+       0,
+       1.35,
+       -0.9
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.4,
+      "pos": [
+       0.3,
+       1.52,
+       1.2
+      ],
+      "look": [
+       0,
+       1.35,
+       -0.9
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": {
+    "on": "pershing",
+    "side": "right",
+    "angle": 40,
+    "elev": 20,
+    "power": 1.8,
+    "color": "#ffd8a8"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.8,
+     "who": "pershing",
+     "en": "Infantry, artillery, aviation, all that we have are yours; use them as you wish.",
+     "tr": "Piyade, topçu, havacılık, neyimiz varsa sizindir; onları dilediğiniz gibi kullanın.",
+     "src": "Pershing, My Experiences in the World War (1931)"
+    }
+   ]
+  },
+  {
+   "dur": 10.3,
+   "set": {
+    "type": "square",
+    "preset": "church",
+    "time": "dusk",
+    "weather": "overcast",
+    "sunDir": [
+     0.15,
+     -0.02,
+     -1
+    ],
+    "litChance": 0.3,
+    "lampsLit": false,
+    "clutter": 0,
+    "monument": false,
+    "trees": true
+   },
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 500,
+     "span": 1400,
+     "n": 50,
+     "glow": 2.6
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "focal",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4,
+       0.8,
+       6
+      ],
+      "look": [
+       0,
+       7,
+       -23
+      ],
+      "fov": 46
+     },
+     {
+      "t": 10.3,
+      "pos": [
+       3.4,
+       0.8,
+       4.2
+      ],
+      "look": [
+       0,
+       7,
+       -23
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "exposure": 0.5,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.5,
+     "who": "narrator",
+     "en": "Within three weeks Foch's coordination became command.",
+     "tr": "Üç hafta içinde Foch'un eşgüdüm yetkisi komutaya dönüştü."
+    },
+    {
+     "t": 4.1,
+     "d": 5.9,
+     "who": "narrator",
+     "en": "Michael was stopped before Amiens, but Ludendorff was already preparing his next blow.",
+     "tr": "Michael Harekâtı Amiens önünde durduruldu; ama Ludendorff bir sonraki darbesini çoktan hazırlıyordu."
+    }
+   ],
+   "out": "fade",
+   "fill": 0.06
+  }
+ ]
 }

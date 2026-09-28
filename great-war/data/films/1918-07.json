@@ -1,308 +1,2841 @@
 {
-  "id": "1918-07",
-  "title": { "en": "The Second Marne", "tr": "İkinci Marne" },
-  "grade": "lamp",
-  "poster": 60,
-  "cast": {
-    "gouraud": { "name": { "en": "General Henri Gouraud", "tr": "General Henri Gouraud" }, "coat": "#6f8194", "trousers": "#6f8194", "skirt": "tunic", "belt": true, "collar": "high", "breeches": true, "tallBoots": true, "hat": null, "mustache": "full", "beard": "goatee", "beardColor": "#2a2018", "hair": "short", "hairColor": "#2a2018", "medals": 2, "build": 0.9, "height": 1.8, "face": { "long": 1.06, "brow": 1.08, "age": 0.45 } },
-    "lieutenant": { "ref": "soldier-french", "name": { "en": "French lieutenant", "tr": "Fransız teğmen" }, "skirt": "tunic", "belt": true, "strap": true, "right": "document", "pack": null, "mustache": "thin", "face": { "age": 0.2 } },
-    "poilu": { "ref": "soldier-french", "pack": null },
-    "poilu2": { "ref": "soldier-french", "pack": null, "mustache": "walrus", "face": { "age": 0.55 } },
-    "doughboy": { "ref": "soldier-american", "pack": null, "mustache": "none", "face": { "age": 0.1 } },
-    "gunner": { "ref": "soldier-american", "name": { "en": "American machine-gunner", "tr": "Amerikalı makineli tüfekçi" }, "right": null, "pack": null, "mustache": "none", "stubble": 0.2, "face": { "age": 0.0 } },
-    "prisoner": { "ref": "soldier-german", "name": { "en": "German prisoner", "tr": "Alman esir" }, "hat": null, "right": null, "pack": null, "hair": "crew", "hairColor": "#6a5a44", "mustache": "none", "stubble": 0.4 },
-    "ludendorff": { "ref": "ludendorff", "hat": null, "medals": 3 },
-    "staff": { "name": { "en": "German staff officer", "tr": "Alman kurmay subayı" }, "coat": "#5f6358", "skirt": "tunic", "belt": true, "collar": "high", "collarColor": "#8a2a22", "tallBoots": true, "breeches": true, "mustache": "full", "hair": "parted", "hairColor": "#6a5a44", "face": { "age": 0.35 } },
-    "orderly": { "ref": "soldier-german", "name": { "en": "Orderly", "tr": "Emir eri" }, "hat": null, "right": "document", "pack": null, "mustache": "none", "hair": "crew", "hairColor": "#4a3a2a" }
+ "id": "1918-07",
+ "title": {
+  "en": "The Second Marne",
+  "tr": "İkinci Marne"
+ },
+ "grade": "lamp",
+ "poster": 60,
+ "cast": {
+  "gouraud": {
+   "name": {
+    "en": "General Henri Gouraud",
+    "tr": "General Henri Gouraud"
+   },
+   "coat": "#6f8194",
+   "trousers": "#6f8194",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "breeches": true,
+   "tallBoots": true,
+   "hat": null,
+   "mustache": "full",
+   "beard": "goatee",
+   "beardColor": "#2a2018",
+   "hair": "short",
+   "hairColor": "#2a2018",
+   "medals": 2,
+   "build": 0.9,
+   "height": 1.8,
+   "face": {
+    "long": 1.06,
+    "brow": 1.08,
+    "age": 0.45
+   }
   },
-  "sources": [
-    "Gouraud, order of the day to the French Fourth Army, 7 July 1918"
-  ],
-  "shots": [
+  "lieutenant": {
+   "ref": "soldier-french",
+   "name": {
+    "en": "French lieutenant",
+    "tr": "Fransız teğmen"
+   },
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "right": "document",
+   "pack": null,
+   "mustache": "thin",
+   "face": {
+    "age": 0.2
+   }
+  },
+  "poilu": {
+   "ref": "soldier-french",
+   "pack": null
+  },
+  "poilu2": {
+   "ref": "soldier-french",
+   "pack": null,
+   "mustache": "walrus",
+   "face": {
+    "age": 0.55
+   }
+  },
+  "doughboy": {
+   "ref": "soldier-american",
+   "pack": null,
+   "mustache": "none",
+   "face": {
+    "age": 0.1
+   }
+  },
+  "gunner": {
+   "ref": "soldier-american",
+   "name": {
+    "en": "American machine-gunner",
+    "tr": "Amerikalı makineli tüfekçi"
+   },
+   "right": null,
+   "pack": null,
+   "mustache": "none",
+   "stubble": 0.2,
+   "face": {
+    "age": 0
+   }
+  },
+  "prisoner": {
+   "ref": "soldier-german",
+   "name": {
+    "en": "German prisoner",
+    "tr": "Alman esir"
+   },
+   "hat": null,
+   "right": null,
+   "pack": null,
+   "hair": "crew",
+   "hairColor": "#6a5a44",
+   "mustache": "none",
+   "stubble": 0.4
+  },
+  "ludendorff": {
+   "ref": "ludendorff",
+   "hat": null,
+   "medals": 3
+  },
+  "staff": {
+   "name": {
+    "en": "German staff officer",
+    "tr": "Alman kurmay subayı"
+   },
+   "coat": "#5f6358",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "collarColor": "#8a2a22",
+   "tallBoots": true,
+   "breeches": true,
+   "mustache": "full",
+   "hair": "parted",
+   "hairColor": "#6a5a44",
+   "face": {
+    "age": 0.35
+   }
+  },
+  "orderly": {
+   "ref": "soldier-german",
+   "name": {
+    "en": "Orderly",
+    "tr": "Emir eri"
+   },
+   "hat": null,
+   "right": "document",
+   "pack": null,
+   "mustache": "none",
+   "hair": "crew",
+   "hairColor": "#4a3a2a"
+  }
+ },
+ "sources": [
+  "Gouraud, order of the day to the French Fourth Army, 7 July 1918"
+ ],
+ "shots": [
+  {
+   "dur": 5,
+   "set": {
+    "type": "battlefield",
+    "ground": "chalk",
+    "time": "night",
+    "weather": "clear",
+    "trenches": [
+     {
+      "z": -30,
+      "face": 1
+     },
+     {
+      "z": -60,
+      "face": 1
+     }
+    ],
+    "wire": [
+     -24
+    ],
+    "craters": 18,
+    "smoke": false,
+    "clear": [
+     [
+      0,
+      0,
+      14
+     ]
+    ]
+   },
+   "fx": [
     {
-      "dur": 5,
-      "set": { "type": "trench", "army": "french", "ground": "chalk", "time": "night", "weather": "clear", "flares": [1.2], "brazier": false, "gunline": false },
-      "actors": [
-        { "id": "sentry", "as": "poilu", "at": [1.8, -1.1], "face": 180, "pose": "stand", "lookAt": [1.8, 1.6, -30] }
-      ],
-      "cam": { "type": "keys", "on": "sentry", "keys": [ { "t": 0, "pos": [-4.1, -0.05, 0.3], "look": [1.2, -0.3, -0.4], "fov": 46 }, { "t": 5, "pos": [-3.8, -0.03, 0.3], "look": [1.2, -0.3, -0.4], "fov": 46 } ] },
-      "title": { "t": 0.4, "d": 4.3, "en": "The Second Marne", "tr": "İkinci Marne", "sub": { "en": "Champagne, east of Reims. July 1918.", "tr": "Şampanya, Reims'in doğusu. Temmuz 1918." } },
-      "in": "fade"
-    },
-    {
-      "dur": 4.6,
-      "set": { "type": "room", "style": "dugout", "time": "night", "chalk": true },
-      "actors": [
-        { "id": "lieutenant", "at": [0.35, -1.0], "face": 200, "pose": "read" },
-        { "id": "p1", "as": "poilu", "at": [-0.55, -0.3], "face": 120, "pose": "stand", "lookAt": "lieutenant" },
-        { "id": "p2", "as": "poilu2", "at": [-0.2, 0.8], "face": 165, "pose": "stand", "lookAt": "lieutenant" },
-        { "id": "d1", "as": "doughboy", "at": [0.95, 0.4], "face": 215, "pose": "stand", "lookAt": "lieutenant" }
-      ],
-      "props": [
-        { "type": "crate", "id": "crate", "at": [-0.45, -1.45], "size": 0.7 },
-        { "type": "oillamp", "id": "lamp", "kind": "hurricane", "on": "crate", "at": [-0.45, -1.45], "power": 3, "shadow": true, "flicker": 0.3 }
-      ],
-      "cam": { "type": "keys", "on": "lieutenant", "keys": [ { "t": 0, "pos": [0.35, 1.25, 2.2], "look": [0.2, 1.35, -1.0], "fov": 46 }, { "t": 4.6, "pos": [0.3, 1.25, 1.9], "look": [0.2, 1.38, -1.0], "fov": 46 } ] },
-      "subs": [
-        { "t": 0.6, "d": 2.8, "who": "gouraud", "en": "We may be attacked at any moment.", "tr": "Her an saldırıya uğrayabiliriz.", "src": "Gouraud, order of the day to the French Fourth Army, 7 July 1918 (‘Nous pouvons être attaqués d'un moment à l'autre’)" }
-      ]
-    },
-    {
-      "dur": 5.4,
-      "set": { "type": "room", "style": "hq", "time": "night", "weather": "clear", "chandelier": false, "lamps": false, "desk": false, "table": false, "dress": "sparse" },
-      "actors": [
-        { "id": "gouraud", "at": [0, -0.95], "face": 0, "pose": "stand", "lookAt": "table" }
-      ],
-      "props": [
-        { "type": "maptable", "id": "table", "at": [0, 0], "w": 1.6, "d": 1.0, "map": "front" },
-        { "type": "oillamp", "id": "lamp", "kind": "table", "at": [-0.6, 0.905, 0.25], "power": 3 }
-      ],
-      "cam": { "type": "keys", "on": "gouraud", "keys": [ { "t": 0, "pos": [1.05, 1.62, 0.2], "look": [0, 1.62, -0.95], "fov": 34 }, { "t": 5.4, "pos": [0.8, 1.63, -0.15], "look": [0, 1.63, -0.95], "fov": 32 } ] },
-      "key": { "on": "gouraud", "side": "left", "angle": 40, "elev": 10, "power": 7, "color": "#ffc888" },
-      "fill": 0.12,
-      "subs": [
-        { "t": 0.4, "d": 4.6, "who": "gouraud", "en": "The bombardment will be terrible; you will bear it without weakening.", "tr": "Bombardıman korkunç olacak; onu yılmadan göğüsleyeceksiniz.", "src": "Gouraud, order of the day to the French Fourth Army, 7 July 1918 (‘Le bombardement sera terrible, vous le supporterez sans faiblir’)" }
-      ]
-    },
-    {
-      "dur": 6.4,
-      "set": { "type": "trench", "army": "french", "ground": "chalk", "time": "night", "weather": "clear", "flares": [0.8], "brazier": false, "gunline": false },
-      "actors": [
-        { "id": "sentry", "as": "poilu", "at": [3.2, -1.1], "face": 180, "pose": "rifle_port", "lookAt": [3.2, 1.6, -30] }
-      ],
-      "cam": { "type": "keys", "on": "sentry", "keys": [ { "t": 0, "pos": [-3.9, 0.35, 0.35], "look": [3, -0.2, -0.5], "fov": 44 }, { "t": 6.4, "pos": [-3.3, 0.35, 0.35], "look": [3, -0.2, -0.5], "fov": 44 } ] },
-      "subs": [
-        { "t": 0.4, "d": 5.7, "who": "narrator", "en": "Gouraud left only a thin screen of men in his front line. The real defence waited further back.", "tr": "Gouraud ön hattında yalnızca ince bir asker perdesi bıraktı. Asıl savunma daha geride bekliyordu." }
-      ]
-    },
-    {
-      "dur": 5.6,
-      "set": { "type": "trench", "army": "french", "ground": "chalk", "time": "night", "weather": "clear", "flares": false, "brazier": "lit", "gunline": false },
-      "actors": [
-        { "id": "r1", "as": "poilu", "at": [4.6, -0.1], "face": 270, "pose": "rifle_port", "acts": [ { "t": 0, "walk": [[1.0, -0.1]], "speed": 0.9 } ] },
-        { "id": "pr1", "as": "prisoner", "at": [3.6, 0.1], "face": 270, "pose": "behind", "acts": [ { "t": 0.1, "walk": [[0.0, 0.1]], "speed": 0.9 } ] },
-        { "id": "pr2", "as": "prisoner", "at": [2.6, -0.1], "face": 270, "pose": "behind", "acts": [ { "t": 0.2, "walk": [[-1.0, -0.1]], "speed": 0.9 } ], "look": { "hairColor": "#a8946a", "face": { "age": 0.35 } } },
-        { "id": "r2", "as": "poilu2", "at": [1.7, 0.1], "face": 270, "pose": "rifle_port", "acts": [ { "t": 0.3, "walk": [[-2.0, 0.1]], "speed": 0.9 } ] }
-      ],
-      "cam": { "type": "keys", "on": "pr1", "keys": [ { "t": 0, "pos": [-4.2, -0.2, 0.3], "look": [3, -0.2, 0], "fov": 42 }, { "t": 5.6, "pos": [-4.4, -0.2, 0.3], "look": [2, -0.2, 0], "fov": 42 } ] },
-      "key": { "on": "pr1", "side": "right", "angle": 30, "elev": 20, "power": 5, "color": "#ffc080" },
-      "fill": 0.2,
-      "subs": [
-        { "t": 0.4, "d": 4.9, "who": "narrator", "en": "On 14 July French raiders captured prisoners who gave away the hour of the attack.", "tr": "14 Temmuz'da Fransız keşif birlikleri, taarruzun saatini ele veren esirler yakaladı." }
-      ]
-    },
-    {
-      "dur": 6.6,
-      "set": { "type": "battlefield", "ground": "chalk", "time": "night", "weather": "clear", "trenches": [ { "z": -38, "face": 1 }, { "z": -70, "face": 1 } ], "wire": [-30], "craters": 30, "smoke": false, "clear": [[0, 0, 12]] },
-      "fx": [
-        { "type": "gunline", "dist": 360, "span": 500, "n": 18 },
-        { "type": "barrage", "n": 14, "area": [-45, -46, 45, -30], "t0": 2.6, "span": 3.6, "size": 0.8, "flash": 0.2, "shake": 0.15 },
-        { "type": "smoke", "at": [0, 3, -38], "t0": 3.0, "n": 40, "life": 10, "rise": 1.5, "spread": 40, "size0": 4000, "size1": 16000, "color0": "#d8d0c0", "color1": "#7a746a", "opacity": 0.45, "wind": 0.8 }
-      ],
-      "cam": { "type": "keys", "on": "trench", "keys": [ { "t": 0, "pos": [4, 9, 14], "look": [0, 0, -45], "fov": 42 }, { "t": 6.6, "pos": [3.5, 8.6, 12.5], "look": [0, 0, -45], "fov": 42 } ] },
-      "subs": [
-        { "t": 0.4, "d": 5.9, "who": "narrator", "en": "French guns opened fire first. Then the German barrage fell, on trenches that were almost empty.", "tr": "Önce Fransız topları ateş açtı. Ardından Alman baraj ateşi neredeyse boş siperlerin üzerine indi." }
-      ]
-    },
-    {
-      "dur": 4.8,
-      "set": { "type": "battlefield", "ground": "chalk", "time": "night", "weather": "clear", "trenches": [ { "z": -38, "face": 1 } ], "wire": [-30], "craters": 30, "smoke": false, "clear": [[0, 0, 12]] },
-      "props": [
-        { "type": "crowd", "id": "storm", "styles": ["german16"], "n": 40, "area": [-18, -4, 18, 4], "face": 180, "mode": "walk", "pose": "rifle_port", "path": [[0, -4], [0, -14]], "speed": 1.4, "seed": 71 }
-      ],
-      "fx": [
-        { "type": "flare", "at": [-10, 0, -60], "t": 0.2, "height": 45, "hang": 10 },
-        { "type": "fire", "at": [12, 0, -40], "size": 5 },
-        { "type": "fire", "at": [-20, 0, -42], "size": 4 },
-        { "type": "smoke", "at": [0, 2, -24], "n": 40, "life": 9, "rise": 0.8, "spread": 26, "size0": 3500, "size1": 14000, "color0": "#5a5650", "color1": "#8a847a", "opacity": 0.45, "wind": 0.8 }
-      ],
-      "cam": { "type": "keys", "on": "storm", "keys": [ { "t": 0, "pos": [2, 0.9, 6], "look": [-2, 3, -40], "fov": 42 }, { "t": 4.8, "pos": [2, 0.9, 4.5], "look": [-2, 3, -40], "fov": 42 } ] },
-      "subs": [
-        { "t": 0.4, "d": 4.0, "who": "gouraud", "en": "No one will look back, no one will give up a single step.", "tr": "Kimse arkasına bakmayacak, kimse bir adım bile geri çekilmeyecek.", "src": "Gouraud, order of the day to the French Fourth Army, 7 July 1918 (‘Personne ne regardera en arrière, personne ne reculera d'un pas’)" }
-      ]
-    },
-    {
-      "dur": 5.4,
-      "set": { "type": "forest", "place": "fields", "time": "dawn", "weather": "fog", "season": "summer", "wheat": true, "lakes": [ { "x": 0, "z": -45, "rx": 700, "rz": 26 } ], "church": false },
-      "props": [
-        { "type": "boat", "id": "b1", "kind": "cutter", "men": 6, "hat": "cap", "rifles": true, "rowing": true, "oars": true, "at": [-6, -58], "face": 180, "path": [[-6, -62], [-4, -40]], "speed": 0.9 },
-        { "type": "boat", "id": "b2", "kind": "cutter", "men": 5, "hat": "cap", "rifles": true, "rowing": true, "oars": true, "at": [14, -64], "face": 175, "path": [[14, -66], [15, -46]], "speed": 0.8 }
-      ],
-      "fx": [
-        { "type": "splash", "at": [4, 0, -52], "t": 1.4, "size": 0.8 },
-        { "type": "splash", "at": [-14, 0, -47], "t": 3.6, "size": 0.7 },
-        { "type": "smoke", "at": [0, 2, -70], "n": 30, "life": 12, "rise": 0.4, "spread": 40, "size0": 4000, "size1": 14000, "color0": "#8a8a84", "color1": "#aaa8a0", "opacity": 0.35, "wind": 0.5 }
-      ],
-      "cam": { "type": "keys", "on": "b1", "keys": [ { "t": 0, "pos": [2, 1.6, -14], "look": [-2, 0.5, -60], "fov": 40 }, { "t": 5.4, "pos": [1.8, 1.6, -15.5], "look": [-2, 0.5, -60], "fov": 40 } ] },
-      "subs": [
-        { "t": 0.3, "d": 1.9, "who": "caption", "en": "The Marne, 15 July 1918.", "tr": "Marne, 15 Temmuz 1918." },
-        { "t": 2.3, "d": 2.8, "who": "narrator", "en": "West of Reims the Germans crossed the Marne.", "tr": "Reims'in batısında Almanlar Marne'ı geçti." }
-      ]
-    },
-    {
-      "dur": 5.2,
-      "set": { "type": "forest", "place": "fields", "time": "dawn", "weather": "fog", "season": "summer", "wheat": true, "lakes": [ { "x": 0, "z": -45, "rx": 700, "rz": 26 } ], "church": false },
-      "actors": [
-        { "id": "u1", "as": "doughboy", "at": [-1.2, -13.2], "face": 180, "pose": "rifle_aim" },
-        { "id": "u2", "as": "doughboy", "at": [1.6, -13.4], "face": 175, "pose": "rifle_aim", "look": { "face": { "age": 0.3 } } },
-        { "id": "u3", "as": "doughboy", "at": [4.4, -13.2], "face": 185, "pose": "kneel", "look": { "mustache": "toothbrush" } }
-      ],
-      "props": [
-        { "type": "railway", "id": "rail", "at": [0, -15], "face": 90, "length": 120 },
-        { "type": "sandbags", "at": [-1.2, -14.3], "face": 0 },
-        { "type": "sandbags", "at": [3.0, -14.4], "face": 0 },
-        { "type": "crowd", "styles": ["american"], "n": 16, "area": [7, -13.8, 30, -12.8], "face": 180, "mode": "idle", "pose": "rifle_aim", "seed": 81 }
-      ],
-      "fx": [
-        { "type": "smoke", "at": [0, 1.5, -30], "n": 30, "life": 10, "rise": 0.3, "spread": 30, "size0": 3000, "size1": 12000, "color0": "#9a9a94", "color1": "#b4b2aa", "opacity": 0.35, "wind": 0.4 }
-      ],
-      "cam": { "type": "keys", "on": "u2", "keys": [ { "t": 0, "pos": [-4.5, 1.3, -9.2], "look": [3, 1.2, -16], "fov": 40 }, { "t": 5.2, "pos": [-4.2, 1.3, -9.6], "look": [3, 1.2, -16], "fov": 40 } ] },
-      "subs": [
-        { "t": 0.4, "d": 4.5, "who": "narrator", "en": "East of Château-Thierry the US 3rd Division refused to give way.", "tr": "Château-Thierry'nin doğusunda ABD 3. Tümeni geri çekilmeyi reddetti." }
-      ]
-    },
-    {
-      "dur": 4.5,
-      "set": { "type": "forest", "place": "fields", "time": "dawn", "weather": "fog", "season": "summer", "wheat": true, "lakes": [ { "x": 0, "z": -45, "rx": 700, "rz": 26 } ], "church": false },
-      "actors": [
-        { "id": "gunner", "at": [0.6, -13.0], "face": 180, "pose": "kneel", "lookAt": [0, 0.8, -40] }
-      ],
-      "props": [
-        { "type": "gun", "id": "mg", "kind": "mg", "at": [0, -13.6], "face": 180, "smoke": false, "burst": [[0.5, 1.6], [2.4, 3.8]] },
-        { "type": "sandbags", "at": [0, -14.4], "face": 0 }
-      ],
-      "cam": { "type": "closeup", "on": "gunner", "angle": 35, "elev": -4, "fov": 32, "move": "push", "amount": 0.2 },
-      "key": { "on": "gunner", "side": "left", "angle": 20, "elev": 0, "power": 5, "color": "#ffd8a0" },
-      "subs": [
-        { "t": 0.4, "d": 3.8, "who": "narrator", "en": "Here it earned the name it still carries: ‘Rock of the Marne’.", "tr": "Bugün hâlâ taşıdığı adı burada kazandı: ‘Marne Kayası’." }
-      ]
-    },
-    {
-      "dur": 4.2,
-      "set": { "type": "forest", "place": "edge", "time": "night", "weather": "rain", "season": "summer" },
-      "props": [
-        { "type": "crowd", "id": "col", "styles": ["american", "french16"], "n": 40, "area": [-2, -30, 2, 0], "face": 0, "mode": "walk", "pose": "shoulder_arms", "path": [[4, -50], [4, -38]], "speed": 1.0, "seed": 91 }
-      ],
-      "fx": [ { "type": "lightning", "times": [0.8, 2.9], "strength": 1.4 } ],
-      "cam": { "type": "keys", "on": "col", "keys": [ { "t": 0, "pos": [8, 1.2, -44], "look": [2, 1.6, -60], "fov": 42 }, { "t": 4.2, "pos": [8, 1.2, -42], "look": [2, 1.6, -58], "fov": 42 } ] },
-      "fill": 0.2,
-      "subs": [
-        { "t": 0.4, "d": 3.4, "who": "caption", "en": "Forest of Villers-Cotterêts, 18 July 1918, 04:35.", "tr": "Villers-Cotterêts Ormanı, 18 Temmuz 1918, saat 04.35." }
-      ]
-    },
-    {
-      "dur": 6.2,
-      "set": { "type": "forest", "place": "edge", "time": "dawn", "weather": "rain", "season": "summer", "wheat": true },
-      "props": [
-        { "type": "renault", "id": "t1", "path": [[-6, -34], [-6, -8]], "speed": 1.8, "number": "1" },
-        { "type": "renault", "id": "t2", "path": [[6, -38], [6, -12]], "speed": 1.8, "number": "4", "turret": "riveted" },
-        { "type": "renault", "id": "t3", "path": [[-20, -36], [-20, -12]], "speed": 1.7, "number": "7" },
-        { "type": "renault", "id": "t4", "path": [[20, -40], [20, -16]], "speed": 1.7, "number": "9" },
-        { "type": "crowd", "styles": ["american"], "n": 30, "area": [-25, -8, 25, 0], "face": 0, "mode": "walk", "pose": "rifle_port", "path": [[0, -40], [0, -28]], "speed": 1.4, "seed": 92 }
-      ],
-      "fx": [ { "type": "lightning", "times": [0.4], "strength": 1.6 }, { "type": "gunline", "dist": 380, "span": 600, "n": 16 } ],
-      "cam": { "type": "keys", "on": "t1", "keys": [ { "t": 0, "pos": [2, 1.1, 0], "look": [-4, 2, -40], "fov": 42 }, { "t": 6.2, "pos": [2, 1.1, 1.5], "look": [-4, 2.1, -40], "fov": 42 } ] },
-      "subs": [
-        { "t": 0.4, "d": 5.5, "who": "narrator", "en": "No warning bombardment. The barrage and the tanks began together.", "tr": "Uyarı niteliğinde bir topçu hazırlığı yoktu. Baraj ateşi ve tanklar aynı anda harekete geçti." }
-      ]
-    },
-    {
-      "dur": 6.2,
-      "set": { "type": "forest", "place": "edge", "time": "dawn", "weather": "rain", "season": "summer", "wheat": true },
-      "props": [
-        { "type": "renault", "id": "t1", "path": [[-6, -24], [-6, 4]], "speed": 1.8 },
-        { "type": "renault", "id": "t2", "path": [[6, -28], [6, 0]], "speed": 1.8, "turret": "riveted" },
-        { "type": "renault", "id": "t3", "path": [[-20, -26], [-20, 0]], "speed": 1.7 },
-        { "type": "renault", "id": "t4", "path": [[20, -30], [20, -4]], "speed": 1.7 },
-        { "type": "renault", "id": "t5", "path": [[-34, -32], [-34, -8]], "speed": 1.7, "turret": "riveted" },
-        { "type": "renault", "id": "t6", "path": [[34, -34], [34, -10]], "speed": 1.7 },
-        { "type": "crowd", "styles": ["american", "french16"], "n": 70, "area": [-40, -10, 40, 0], "face": 0, "mode": "walk", "pose": "rifle_port", "path": [[0, -30], [0, -18]], "speed": 1.4, "seed": 93 }
-      ],
-      "cam": { "type": "keys", "on": "t1", "keys": [ { "t": 0, "pos": [30, 32, 42], "look": [-4, 0, -24], "fov": 44 }, { "t": 6.2, "pos": [24, 36, 46], "look": [-4, 0, -20], "fov": 44 } ] },
-      "subs": [
-        { "t": 0.4, "d": 5.5, "who": "narrator", "en": "Americans and Moroccans led the way toward the roads and railway that fed the German salient.", "tr": "Amerikalılar ve Faslılar, Alman çıkıntısını besleyen yollara ve demiryoluna doğru yolu açtı." }
-      ]
-    },
-    {
-      "dur": 5,
-      "set": { "type": "room", "style": "salon", "time": "day", "weather": "overcast", "chandelier": false },
-      "actors": [
-        { "id": "ludendorff", "at": [0, -0.9], "face": 0, "pose": "lean_table", "lookAt": "flanders", "acts": [ { "t": 2.2, "look": "orderly" } ] },
-        { "id": "st1", "as": "staff", "at": [-1.0, -0.3], "face": 80, "pose": "lean_table", "lookAt": "flanders" },
-        { "id": "st2", "as": "staff", "at": [1.0, -0.2], "face": -80, "pose": "crossed", "lookAt": "flanders", "look": { "glasses": true, "hairColor": "#9a9690", "face": { "age": 0.5 } } },
-        { "id": "orderly", "at": [2.4, 1.6], "face": 225, "pose": "stand", "acts": [ { "t": 0.2, "walk": [[0.9, 0.6]], "speed": 1.0 }, { "t": 2.0, "pose": "offer", "dur": 0.8 } ], "lookAt": "ludendorff" }
-      ],
-      "props": [
-        { "type": "table", "id": "tbl", "kind": "long", "at": [0, 0], "w": 1.8, "d": 1.3 },
-        { "type": "mapsheet", "id": "flanders", "on": "tbl", "at": [0, 0], "w": 1.3, "face": 0, "map": { "region": "flanders", "paper": "old", "lines": [ { "pts": [[3.0, 50.55], [2.75, 50.75], [2.55, 50.95]], "style": "arrow", "color": "red", "width": 4 }, { "pts": [[3.3, 50.7], [3.05, 50.9]], "style": "arrow", "color": "red", "width": 4 } ] } },
-        { "type": "phone", "on": "tbl", "at": [0.75, 0.45] }
-      ],
-      "cam": { "type": "keys", "on": "ludendorff", "keys": [ { "t": 0, "pos": [1.8, 1.8, 2.4], "look": [-0.2, 1.1, -0.5], "fov": 40 }, { "t": 5, "pos": [1.6, 1.75, 2.1], "look": [-0.2, 1.15, -0.5], "fov": 40 } ] },
-      "key": { "on": "ludendorff", "side": "left", "angle": 35, "elev": 30, "power": 5 },
-      "subs": [
-        { "t": 0.4, "d": 4.3, "who": "narrator", "en": "Ludendorff was preparing a great blow in Flanders when the news arrived.", "tr": "Haber geldiğinde Ludendorff Flandre'da büyük bir darbe hazırlıyordu." }
-      ]
-    },
-    {
-      "dur": 5.8,
-      "set": { "type": "room", "style": "salon", "time": "dusk", "weather": "overcast", "chandelier": false },
-      "actors": [
-        { "id": "ludendorff", "at": [0, -0.9], "face": 0, "pose": "read", "look": { "right": "document" }, "acts": [ { "t": 3.2, "turn": -70 }, { "t": 3.4, "look": "marne" } ] }
-      ],
-      "props": [
-        { "type": "table", "id": "tbl", "kind": "long", "at": [0, 0], "w": 1.8, "d": 1.3 },
-        { "type": "wallmap", "id": "marne", "at": [-4.45, 1.9, -0.9], "w": 1.8, "face": 90, "map": { "region": "marne" } }
-      ],
-      "cam": { "type": "closeup", "on": "ludendorff", "angle": 20, "elev": -8, "fov": 30, "move": "push", "amount": 0.3 },
-      "key": { "on": "ludendorff", "side": "left", "angle": 45, "elev": 25, "power": 6 },
-      "fill": 0.12,
-      "subs": [
-        { "t": 0.4, "d": 5.1, "who": "narrator", "en": "That offensive was never launched. By 6 August his armies had fallen back to the Vesle.", "tr": "O taarruz hiçbir zaman başlatılamadı. 6 Ağustos'ta orduları Vesle Irmağı'na çekilmişti." }
-      ]
-    },
-    {
-      "dur": 5,
-      "set": { "type": "forest", "place": "road", "time": "dusk", "weather": "clear", "season": "summer", "sunDir": [-1, 0.06, 0.1] },
-      "actors": [
-        { "id": "pr1", "as": "prisoner", "at": [4, -1.6], "face": 270, "pose": "slump", "acts": [ { "t": 0, "walk": [[-2, -1.6]], "speed": 0.8 } ] },
-        { "id": "pr2", "as": "prisoner", "at": [5.4, -1.2], "face": 270, "pose": "slump", "acts": [ { "t": 0.2, "walk": [[-0.6, -1.2]], "speed": 0.8 } ], "look": { "hairColor": "#a8946a" } },
-        { "id": "pr3", "as": "prisoner", "at": [6.8, -1.8], "face": 270, "pose": "slump", "acts": [ { "t": 0.1, "walk": [[0.8, -1.8]], "speed": 0.8 } ], "look": { "face": { "age": 0.5 } } }
-      ],
-      "props": [
-        { "type": "crowd", "id": "pris", "styles": ["german16"], "n": 40, "area": [0, -2.2, 40, -0.8], "face": 270, "mode": "walk", "pose": "slump", "path": [[10, 0], [0, 0]], "speed": 0.8, "seed": 101 },
-        { "type": "crowd", "id": "allies", "styles": ["french16", "american"], "n": 50, "area": [-40, 0.8, 0, 2.2], "face": 90, "mode": "march", "path": [[-4, 0], [6, 0]], "speed": 1.2, "seed": 102 },
-        { "type": "limber", "id": "gun", "path": [[-16, 1.6], [0, 1.6]], "speed": 1.2, "gait": "walk", "crew": "french" },
-        { "type": "rubble", "at": [-10, -6], "size": 2.5 },
-        { "type": "rubble", "at": [12, 7], "size": 2 }
-      ],
-      "fx": [
-        { "type": "smoke", "at": [-60, 4, -30], "n": 30, "life": 14, "rise": 1.5, "spread": 30, "size0": 5000, "size1": 20000, "color0": "#3a3230", "color1": "#6a5e56", "opacity": 0.5, "wind": 0.6 },
-        { "type": "fire", "at": [-45, 0, 25], "size": 4 }
-      ],
-      "cam": { "type": "keys", "on": "pr1", "keys": [ { "t": 0, "pos": [-8, 1.1, -4.2], "look": [10, 1.6, 0], "fov": 40 }, { "t": 5, "pos": [-8.6, 1.1, -4.4], "look": [8, 1.6, 0], "fov": 40 } ] },
-      "grade": "dusk",
-      "subs": [
-        { "t": 0.4, "d": 4.3, "who": "narrator", "en": "For four months Germany had attacked. From now on it would only defend.", "tr": "Almanya dört ay boyunca taarruz etmişti. Artık yalnızca savunacaktı." }
-      ]
-    },
-    {
-      "dur": 7.2,
-      "set": { "type": "forest", "place": "road", "time": "dusk", "weather": "clear", "season": "summer", "sunDir": [-1, 0.06, 0.1] },
-      "props": [
-        { "type": "crowd", "id": "pris", "styles": ["german16"], "n": 60, "area": [0, -2.2, 60, -0.8], "face": 270, "mode": "walk", "pose": "slump", "path": [[10, 0], [0, 0]], "speed": 0.8, "seed": 103 },
-        { "type": "crowd", "id": "allies", "styles": ["french16", "american"], "n": 70, "area": [-60, 0.8, 0, 2.2], "face": 90, "mode": "march", "path": [[-4, 0], [6, 0]], "speed": 1.2, "seed": 104 }
-      ],
-      "fx": [
-        { "type": "smoke", "at": [-120, 4, -80], "n": 24, "life": 16, "rise": 3, "spread": 20, "size0": 8000, "size1": 40000, "color0": "#2a2422", "color1": "#5a4e46", "opacity": 0.55, "wind": 0.4 },
-        { "type": "smoke", "at": [-200, 4, 60], "n": 24, "life": 16, "rise": 3, "spread": 20, "size0": 8000, "size1": 40000, "color0": "#2a2422", "color1": "#5a4e46", "opacity": 0.5, "wind": 0.4, "seed": 4 },
-        { "type": "smoke", "at": [-60, 4, 140], "n": 24, "life": 16, "rise": 3, "spread": 20, "size0": 8000, "size1": 40000, "color0": "#2a2422", "color1": "#5a4e46", "opacity": 0.5, "wind": 0.4, "seed": 6 }
-      ],
-      "cam": { "type": "keys", "on": "pris", "spline": true, "keys": [ { "t": 0, "pos": [14, 2, 5], "look": [-30, 2, 0], "fov": 42 }, { "t": 7.2, "pos": [30, 28, 16], "look": [-60, 0, 0], "fov": 42 } ] },
-      "grade": "dusk",
-      "subs": [
-        { "t": 0.4, "d": 6.3, "who": "narrator", "en": "On 24 July Foch told the Allied commanders it was time to attack. The Hundred Days were about to begin.", "tr": "24 Temmuz'da Foch İtilaf komutanlarına taarruz zamanının geldiğini söyledi. ‘Yüz Gün’ başlamak üzereydi." }
-      ],
-      "out": "fade"
+     "type": "flare",
+     "at": [
+      6,
+      0,
+      -40
+     ],
+     "t": 0.1,
+     "height": 50,
+     "hang": 12,
+     "range": 160
     }
-  ]
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "trench",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -6,
+       6,
+       12
+      ],
+      "look": [
+       4,
+       0,
+       -40
+      ],
+      "fov": 42
+     },
+     {
+      "t": 5,
+      "pos": [
+       -5.4,
+       5.8,
+       10.8
+      ],
+      "look": [
+       4,
+       0,
+       -40
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 4.3,
+    "en": "The Second Marne",
+    "tr": "İkinci Marne",
+    "sub": {
+     "en": "Champagne, east of Reims. July 1918.",
+     "tr": "Şampanya, Reims'in doğusu. Temmuz 1918."
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "room",
+    "style": "dugout",
+    "time": "night",
+    "chalk": true
+   },
+   "actors": [
+    {
+     "id": "lieutenant",
+     "at": [
+      0.35,
+      -1
+     ],
+     "face": 200,
+     "pose": "read"
+    },
+    {
+     "id": "p1",
+     "as": "poilu",
+     "at": [
+      -0.55,
+      -0.3
+     ],
+     "face": 120,
+     "pose": "stand",
+     "lookAt": "lieutenant"
+    },
+    {
+     "id": "p2",
+     "as": "poilu2",
+     "at": [
+      -0.2,
+      0.8
+     ],
+     "face": 165,
+     "pose": "stand",
+     "lookAt": "lieutenant"
+    },
+    {
+     "id": "d1",
+     "as": "doughboy",
+     "at": [
+      0.95,
+      0.4
+     ],
+     "face": 215,
+     "pose": "stand",
+     "lookAt": "lieutenant"
+    }
+   ],
+   "props": [
+    {
+     "type": "crate",
+     "id": "crate",
+     "at": [
+      -0.45,
+      -1.45
+     ],
+     "size": 0.7
+    },
+    {
+     "type": "oillamp",
+     "id": "lamp",
+     "kind": "hurricane",
+     "on": "crate",
+     "at": [
+      -0.45,
+      -1.45
+     ],
+     "power": 1.6,
+     "shadow": true,
+     "flicker": 0.3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lieutenant",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.35,
+       1.25,
+       2.2
+      ],
+      "look": [
+       0.2,
+       1.35,
+       -1
+      ],
+      "fov": 46
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       0.3,
+       1.25,
+       1.9
+      ],
+      "look": [
+       0.2,
+       1.38,
+       -1
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.6,
+     "d": 2.8,
+     "who": "gouraud",
+     "en": "We may be attacked at any moment.",
+     "tr": "Her an saldırıya uğrayabiliriz.",
+     "src": "Gouraud, order of the day to the French Fourth Army, 7 July 1918 (‘Nous pouvons être attaqués d'un moment à l'autre’)"
+    }
+   ],
+   "fill": 0.12,
+   "exposure": 0.85
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "weather": "clear",
+    "chandelier": false,
+    "lamps": false,
+    "desk": false,
+    "table": false,
+    "dress": "sparse"
+   },
+   "actors": [
+    {
+     "id": "gouraud",
+     "at": [
+      0,
+      -0.95
+     ],
+     "face": 0,
+     "pose": "stand",
+     "lookAt": "table"
+    }
+   ],
+   "props": [
+    {
+     "type": "maptable",
+     "id": "table",
+     "at": [
+      0,
+      0
+     ],
+     "w": 1.6,
+     "d": 1,
+     "map": "front"
+    },
+    {
+     "type": "oillamp",
+     "id": "lamp",
+     "kind": "table",
+     "at": [
+      -0.6,
+      0.905,
+      0.25
+     ],
+     "power": 3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "gouraud",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.05,
+       1.62,
+       0.2
+      ],
+      "look": [
+       0,
+       1.62,
+       -0.95
+      ],
+      "fov": 34
+     },
+     {
+      "t": 5.4,
+      "pos": [
+       0.8,
+       1.63,
+       -0.15
+      ],
+      "look": [
+       0,
+       1.63,
+       -0.95
+      ],
+      "fov": 32
+     }
+    ]
+   },
+   "key": {
+    "on": "gouraud",
+    "side": "left",
+    "angle": 40,
+    "elev": 10,
+    "power": 7,
+    "color": "#ffc888"
+   },
+   "fill": 0.12,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.6,
+     "who": "gouraud",
+     "en": "The bombardment will be terrible; you will bear it without weakening.",
+     "tr": "Bombardıman korkunç olacak; onu yılmadan göğüsleyeceksiniz.",
+     "src": "Gouraud, order of the day to the French Fourth Army, 7 July 1918 (‘Le bombardement sera terrible, vous le supporterez sans faiblir’)"
+    }
+   ]
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "trench",
+    "army": "french",
+    "ground": "chalk",
+    "time": "night",
+    "weather": "clear",
+    "flares": [
+     0.4
+    ],
+    "brazier": false,
+    "gunline": false,
+    "inside": true
+   },
+   "actors": [
+    {
+     "id": "sentry",
+     "as": "poilu",
+     "at": [
+      3.2,
+      -1.1
+     ],
+     "face": 180,
+     "pose": "rifle_port",
+     "lookAt": [
+      3.2,
+      1.6,
+      -30
+     ]
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "sentry",
+    "angle": 120,
+    "elev": 6,
+    "fov": 46
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.7,
+     "who": "narrator",
+     "en": "Gouraud left only a thin screen of men in his front line. The real defence waited further back.",
+     "tr": "Gouraud ön hattında yalnızca ince bir asker perdesi bıraktı. Asıl savunma daha geride bekliyordu."
+    }
+   ]
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "room",
+    "style": "dugout",
+    "time": "night",
+    "chalk": true
+   },
+   "actors": [
+    {
+     "id": "lieutenant",
+     "at": [
+      0.45,
+      -1.1
+     ],
+     "face": 200,
+     "pose": "crossed",
+     "lookAt": "pr1",
+     "look": {
+      "right": null
+     }
+    },
+    {
+     "id": "pr1",
+     "as": "prisoner",
+     "at": [
+      -0.25,
+      0.2
+     ],
+     "face": 20,
+     "pose": "sit",
+     "lookAt": "lieutenant"
+    },
+    {
+     "id": "pr2",
+     "as": "prisoner",
+     "at": [
+      -0.85,
+      0.9
+     ],
+     "face": 30,
+     "pose": "slump",
+     "lookAt": "lieutenant",
+     "look": {
+      "hairColor": "#a8946a",
+      "face": {
+       "age": 0.35
+      }
+     }
+    },
+    {
+     "id": "r1",
+     "as": "poilu",
+     "at": [
+      0.95,
+      1.2
+     ],
+     "face": 215,
+     "pose": "rifle_port",
+     "lookAt": "pr1"
+    }
+   ],
+   "props": [
+    {
+     "type": "crate",
+     "id": "crate",
+     "at": [
+      0.2,
+      -0.45
+     ],
+     "size": 0.7
+    },
+    {
+     "type": "oillamp",
+     "id": "lamp",
+     "kind": "hurricane",
+     "on": "crate",
+     "at": [
+      0.2,
+      -0.45
+     ],
+     "power": 1.6,
+     "shadow": true,
+     "flicker": 0.3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "pr1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1,
+       1.35,
+       2.3
+      ],
+      "look": [
+       -0.1,
+       1.1,
+       -0.4
+      ],
+      "fov": 44
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       0.9,
+       1.3,
+       2
+      ],
+      "look": [
+       -0.1,
+       1.1,
+       -0.4
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "fill": 0.12,
+   "exposure": 0.85,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.9,
+     "who": "narrator",
+     "en": "On 14 July French raiders captured prisoners who gave away the hour of the attack.",
+     "tr": "14 Temmuz'da Fransız keşif birlikleri, taarruzun saatini ele veren esirler yakaladı."
+    }
+   ]
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "battlefield",
+    "ground": "chalk",
+    "time": "night",
+    "weather": "clear",
+    "trenches": [
+     {
+      "z": -38,
+      "face": 1
+     },
+     {
+      "z": -70,
+      "face": 1
+     }
+    ],
+    "wire": [
+     -30
+    ],
+    "craters": 30,
+    "smoke": false,
+    "clear": [
+     [
+      0,
+      0,
+      12
+     ]
+    ]
+   },
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 360,
+     "span": 500,
+     "n": 18
+    },
+    {
+     "type": "barrage",
+     "n": 14,
+     "area": [
+      -45,
+      -46,
+      45,
+      -30
+     ],
+     "t0": 2.6,
+     "span": 3.6,
+     "size": 0.8,
+     "flash": 0.2,
+     "shake": 0.15
+    },
+    {
+     "type": "smoke",
+     "at": [
+      0,
+      3,
+      -38
+     ],
+     "t0": 3,
+     "n": 40,
+     "life": 10,
+     "rise": 1.5,
+     "spread": 40,
+     "size0": 4000,
+     "size1": 16000,
+     "color0": "#b8b0a0",
+     "color1": "#7a746a",
+     "opacity": 0.3,
+     "wind": 0.8
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "trench",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4,
+       9,
+       14
+      ],
+      "look": [
+       0,
+       0,
+       -45
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.6,
+      "pos": [
+       3.5,
+       8.6,
+       12.5
+      ],
+      "look": [
+       0,
+       0,
+       -45
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.9,
+     "who": "narrator",
+     "en": "French guns opened fire first. Then the German barrage fell, on trenches that were almost empty.",
+     "tr": "Önce Fransız topları ateş açtı. Ardından Alman baraj ateşi neredeyse boş siperlerin üzerine indi."
+    }
+   ]
+  },
+  {
+   "dur": 4.8,
+   "set": {
+    "type": "battlefield",
+    "ground": "chalk",
+    "time": "night",
+    "weather": "clear",
+    "trenches": [
+     {
+      "z": -38,
+      "face": 1
+     }
+    ],
+    "wire": [
+     -30
+    ],
+    "craters": 30,
+    "smoke": false,
+    "clear": [
+     [
+      0,
+      0,
+      12
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "storm",
+     "styles": [
+      "german16"
+     ],
+     "n": 40,
+     "area": [
+      -18,
+      -4,
+      18,
+      4
+     ],
+     "face": 180,
+     "mode": "walk",
+     "pose": "rifle_port",
+     "path": [
+      [
+       0,
+       -4
+      ],
+      [
+       0,
+       -14
+      ]
+     ],
+     "speed": 1.4,
+     "seed": 71
+    }
+   ],
+   "fx": [
+    {
+     "type": "flare",
+     "at": [
+      -10,
+      0,
+      -60
+     ],
+     "t": 0.2,
+     "height": 45,
+     "hang": 10
+    },
+    {
+     "type": "fire",
+     "at": [
+      12,
+      0,
+      -40
+     ],
+     "size": 5
+    },
+    {
+     "type": "fire",
+     "at": [
+      -20,
+      0,
+      -42
+     ],
+     "size": 4
+    },
+    {
+     "type": "smoke",
+     "at": [
+      0,
+      2,
+      -24
+     ],
+     "n": 40,
+     "life": 9,
+     "rise": 0.8,
+     "spread": 26,
+     "size0": 3500,
+     "size1": 14000,
+     "color0": "#5a5650",
+     "color1": "#8a847a",
+     "opacity": 0.45,
+     "wind": 0.8
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "storm",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2,
+       0.9,
+       6
+      ],
+      "look": [
+       -2,
+       3,
+       -40
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       2,
+       0.9,
+       4.5
+      ],
+      "look": [
+       -2,
+       3,
+       -40
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4,
+     "who": "gouraud",
+     "en": "No one will look back, no one will give up a single step.",
+     "tr": "Kimse arkasına bakmayacak, kimse bir adım bile geri çekilmeyecek.",
+     "src": "Gouraud, order of the day to the French Fourth Army, 7 July 1918 (‘Personne ne regardera en arrière, personne ne reculera d'un pas’)"
+    }
+   ]
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "dawn",
+    "weather": "clear",
+    "sunDir": [
+     0.6,
+     0.12,
+     -0.8
+    ],
+    "sand": "#5e5a40",
+    "thorn": 0.4,
+    "river": {
+     "z": -45,
+     "width": 60,
+     "straight": true
+    },
+    "railway": {
+     "path": [
+      [
+       -500,
+       -4
+      ],
+      [
+       500,
+       -4
+      ]
+     ]
+    },
+    "seed": 5
+   },
+   "props": [
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -70,
+      -82
+     ],
+     "seed": 1
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -55,
+      -85
+     ],
+     "seed": 2
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -40,
+      -82
+     ],
+     "seed": 3
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -31,
+      -85
+     ],
+     "seed": 4
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -16,
+      -82
+     ],
+     "seed": 5
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -1,
+      -85
+     ],
+     "seed": 6
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      8,
+      -82
+     ],
+     "seed": 7
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      23,
+      -85
+     ],
+     "seed": 8
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      38,
+      -82
+     ],
+     "seed": 9
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      47,
+      -85
+     ],
+     "seed": 10
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      62,
+      -82
+     ],
+     "seed": 11
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      77,
+      -85
+     ],
+     "seed": 12
+    },
+    {
+     "type": "boat",
+     "id": "b1",
+     "kind": "cutter",
+     "men": 6,
+     "hat": "cap",
+     "rifles": true,
+     "rowing": true,
+     "path": [
+      [
+       -8,
+       -3.2,
+       -70
+      ],
+      [
+       -6,
+       -3.2,
+       -30
+      ]
+     ],
+     "speed": 0.9
+    },
+    {
+     "type": "boat",
+     "id": "b2",
+     "kind": "cutter",
+     "men": 5,
+     "hat": "cap",
+     "rifles": true,
+     "rowing": true,
+     "path": [
+      [
+       12,
+       -3.2,
+       -74
+      ],
+      [
+       13,
+       -3.2,
+       -34
+      ]
+     ],
+     "speed": 0.8
+    }
+   ],
+   "fx": [
+    {
+     "type": "splash",
+     "at": [
+      2,
+      -3.2,
+      -50
+     ],
+     "t": 1.4,
+     "size": 0.8
+    },
+    {
+     "type": "splash",
+     "at": [
+      -16,
+      -3.2,
+      -44
+     ],
+     "t": 3.6,
+     "size": 0.7
+    },
+    {
+     "type": "smoke",
+     "at": [
+      0,
+      0,
+      -80
+     ],
+     "n": 30,
+     "life": 12,
+     "rise": 0.4,
+     "spread": 40,
+     "size0": 4000,
+     "size1": 14000,
+     "color0": "#8a8a84",
+     "color1": "#aaa8a0",
+     "opacity": 0.35,
+     "wind": 0.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "b1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3,
+       1.8,
+       1.5
+      ],
+      "look": [
+       -2,
+       -2,
+       -55
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.4,
+      "pos": [
+       2.6,
+       1.8,
+       1
+      ],
+      "look": [
+       -2,
+       -2,
+       -55
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 1.9,
+     "who": "caption",
+     "en": "The Marne, 15 July 1918.",
+     "tr": "Marne, 15 Temmuz 1918."
+    },
+    {
+     "t": 2.3,
+     "d": 2.8,
+     "who": "narrator",
+     "en": "West of Reims the Germans crossed the Marne.",
+     "tr": "Reims'in batısında Almanlar Marne'ı geçti."
+    }
+   ],
+   "gradeOverride": {
+    "fogDensity": 0.012
+   }
+  },
+  {
+   "dur": 5.2,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "dawn",
+    "weather": "clear",
+    "sunDir": [
+     0.6,
+     0.12,
+     -0.8
+    ],
+    "sand": "#5e5a40",
+    "thorn": 0.4,
+    "river": {
+     "z": -45,
+     "width": 60,
+     "straight": true
+    },
+    "railway": {
+     "path": [
+      [
+       -500,
+       -4
+      ],
+      [
+       500,
+       -4
+      ]
+     ]
+    },
+    "seed": 5
+   },
+   "actors": [
+    {
+     "id": "u1",
+     "as": "doughboy",
+     "at": [
+      -1.2,
+      -0.2
+     ],
+     "face": 180,
+     "pose": "rifle_aim"
+    },
+    {
+     "id": "u2",
+     "as": "doughboy",
+     "at": [
+      1.6,
+      -0.3
+     ],
+     "face": 175,
+     "pose": "rifle_aim",
+     "look": {
+      "face": {
+       "age": 0.3
+      }
+     }
+    },
+    {
+     "id": "u3",
+     "as": "doughboy",
+     "at": [
+      4.4,
+      -0.2
+     ],
+     "face": 185,
+     "pose": "kneel",
+     "look": {
+      "mustache": "toothbrush"
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -70,
+      -82
+     ],
+     "seed": 1
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -55,
+      -85
+     ],
+     "seed": 2
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -40,
+      -82
+     ],
+     "seed": 3
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -31,
+      -85
+     ],
+     "seed": 4
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -16,
+      -82
+     ],
+     "seed": 5
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -1,
+      -85
+     ],
+     "seed": 6
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      8,
+      -82
+     ],
+     "seed": 7
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      23,
+      -85
+     ],
+     "seed": 8
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      38,
+      -82
+     ],
+     "seed": 9
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      47,
+      -85
+     ],
+     "seed": 10
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      62,
+      -82
+     ],
+     "seed": 11
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      77,
+      -85
+     ],
+     "seed": 12
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "american"
+     ],
+     "n": 16,
+     "area": [
+      8,
+      -0.6,
+      40,
+      0.4
+     ],
+     "face": 180,
+     "mode": "idle",
+     "pose": "rifle_aim",
+     "seed": 81
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      0,
+      0,
+      -40
+     ],
+     "n": 30,
+     "life": 10,
+     "rise": 0.3,
+     "spread": 30,
+     "size0": 3000,
+     "size1": 12000,
+     "color0": "#9a9a94",
+     "color1": "#b4b2aa",
+     "opacity": 0.35,
+     "wind": 0.4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "u2",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -5.5,
+       1.3,
+       3.2
+      ],
+      "look": [
+       4,
+       1.1,
+       -4
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       -5.2,
+       1.3,
+       2.8
+      ],
+      "look": [
+       4,
+       1.1,
+       -4
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.5,
+     "who": "narrator",
+     "en": "East of Château-Thierry the US 3rd Division refused to give way.",
+     "tr": "Château-Thierry'nin doğusunda ABD 3. Tümeni geri çekilmeyi reddetti."
+    }
+   ],
+   "gradeOverride": {
+    "fogDensity": 0.012
+   }
+  },
+  {
+   "dur": 4.5,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "dawn",
+    "weather": "clear",
+    "sunDir": [
+     0.6,
+     0.12,
+     -0.8
+    ],
+    "sand": "#5e5a40",
+    "thorn": 0.4,
+    "river": {
+     "z": -45,
+     "width": 60,
+     "straight": true
+    },
+    "railway": {
+     "path": [
+      [
+       -500,
+       -4
+      ],
+      [
+       500,
+       -4
+      ]
+     ]
+    },
+    "seed": 5
+   },
+   "actors": [
+    {
+     "id": "gunner",
+     "at": [
+      0.6,
+      0.2
+     ],
+     "face": 180,
+     "pose": "kneel",
+     "lookAt": [
+      0,
+      0.8,
+      -40
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "gun",
+     "id": "mg",
+     "kind": "mg",
+     "at": [
+      0,
+      -0.5
+     ],
+     "face": 180,
+     "smoke": false,
+     "burst": [
+      [
+       0.5,
+       1.6
+      ],
+      [
+       2.4,
+       3.8
+      ]
+     ]
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -31,
+      -85
+     ],
+     "seed": 4
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -16,
+      -82
+     ],
+     "seed": 5
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -1,
+      -85
+     ],
+     "seed": 6
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      8,
+      -82
+     ],
+     "seed": 7
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      23,
+      -85
+     ],
+     "seed": 8
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      38,
+      -82
+     ],
+     "seed": 9
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "gunner",
+    "angle": 40,
+    "elev": 0,
+    "fov": 34,
+    "move": "push",
+    "amount": 0.2
+   },
+   "key": {
+    "on": "gunner",
+    "side": "left",
+    "angle": 20,
+    "elev": 0,
+    "power": 5,
+    "color": "#ffd8a0"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.8,
+     "who": "narrator",
+     "en": "Here it earned the name it still carries: ‘Rock of the Marne’.",
+     "tr": "Bugün hâlâ taşıdığı adı burada kazandı: ‘Marne Kayası’."
+    }
+   ],
+   "gradeOverride": {
+    "fogDensity": 0.012
+   }
+  },
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "forest",
+    "place": "edge",
+    "time": "dawn",
+    "weather": "rain",
+    "season": "summer"
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "col",
+     "styles": [
+      "american",
+      "french16"
+     ],
+     "n": 40,
+     "area": [
+      -1.5,
+      -26,
+      1.5,
+      0
+     ],
+     "face": 0,
+     "mode": "walk",
+     "pose": "shoulder_arms",
+     "path": [
+      [
+       2,
+       -70
+      ],
+      [
+       2,
+       -52
+      ]
+     ],
+     "speed": 1,
+     "seed": 91
+    }
+   ],
+   "fx": [
+    {
+     "type": "lightning",
+     "times": [
+      0.8,
+      2.9
+     ],
+     "strength": 1.4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "col",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       6,
+       1.3,
+       -100
+      ],
+      "look": [
+       1,
+       2,
+       -40
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       6,
+       1.3,
+       -98.5
+      ],
+      "look": [
+       1,
+       2,
+       -40
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "fill": 0.3,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.4,
+     "who": "caption",
+     "en": "Forest of Villers-Cotterêts, 18 July 1918, 04:35.",
+     "tr": "Villers-Cotterêts Ormanı, 18 Temmuz 1918, saat 04.35."
+    }
+   ],
+   "exposure": 1.2
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "forest",
+    "place": "edge",
+    "time": "dawn",
+    "weather": "rain",
+    "season": "summer",
+    "wheat": false
+   },
+   "props": [
+    {
+     "type": "renault",
+     "id": "t1",
+     "path": [
+      [
+       -4,
+       -30
+      ],
+      [
+       -4,
+       0
+      ]
+     ],
+     "speed": 1.8,
+     "number": "1"
+    },
+    {
+     "type": "renault",
+     "id": "t2",
+     "path": [
+      [
+       8,
+       -36
+      ],
+      [
+       8,
+       -6
+      ]
+     ],
+     "speed": 1.8,
+     "number": "4",
+     "turret": "riveted"
+    },
+    {
+     "type": "renault",
+     "id": "t3",
+     "path": [
+      [
+       -18,
+       -34
+      ],
+      [
+       -18,
+       -8
+      ]
+     ],
+     "speed": 1.7,
+     "number": "7"
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "american"
+     ],
+     "n": 30,
+     "area": [
+      -25,
+      -8,
+      25,
+      0
+     ],
+     "face": 0,
+     "mode": "walk",
+     "pose": "rifle_port",
+     "path": [
+      [
+       0,
+       -40
+      ],
+      [
+       0,
+       -30
+      ]
+     ],
+     "speed": 1.4,
+     "seed": 92
+    }
+   ],
+   "fx": [
+    {
+     "type": "lightning",
+     "times": [
+      0.4
+     ],
+     "strength": 1.6
+    },
+    {
+     "type": "gunline",
+     "dist": 380,
+     "span": 600,
+     "n": 16
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "t1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.5,
+       0.7,
+       -8
+      ],
+      "look": [
+       -4,
+       1.4,
+       -30
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       -0.3,
+       0.7,
+       -7
+      ],
+      "look": [
+       -4,
+       1.3,
+       -22
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.5,
+     "who": "narrator",
+     "en": "No warning bombardment. The barrage and the tanks began together.",
+     "tr": "Uyarı niteliğinde bir topçu hazırlığı yoktu. Baraj ateşi ve tanklar aynı anda harekete geçti."
+    }
+   ],
+   "fill": 0.3,
+   "exposure": 1.25
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "forest",
+    "place": "edge",
+    "time": "dawn",
+    "weather": "rain",
+    "season": "summer",
+    "wheat": false
+   },
+   "props": [
+    {
+     "type": "renault",
+     "id": "t1",
+     "path": [
+      [
+       -6,
+       -24
+      ],
+      [
+       -6,
+       4
+      ]
+     ],
+     "speed": 1.8
+    },
+    {
+     "type": "renault",
+     "id": "t2",
+     "path": [
+      [
+       6,
+       -28
+      ],
+      [
+       6,
+       0
+      ]
+     ],
+     "speed": 1.8,
+     "turret": "riveted"
+    },
+    {
+     "type": "renault",
+     "id": "t3",
+     "path": [
+      [
+       -20,
+       -26
+      ],
+      [
+       -20,
+       0
+      ]
+     ],
+     "speed": 1.7
+    },
+    {
+     "type": "renault",
+     "id": "t4",
+     "path": [
+      [
+       20,
+       -30
+      ],
+      [
+       20,
+       -4
+      ]
+     ],
+     "speed": 1.7
+    },
+    {
+     "type": "renault",
+     "id": "t5",
+     "path": [
+      [
+       -34,
+       -32
+      ],
+      [
+       -34,
+       -8
+      ]
+     ],
+     "speed": 1.7,
+     "turret": "riveted"
+    },
+    {
+     "type": "renault",
+     "id": "t6",
+     "path": [
+      [
+       34,
+       -34
+      ],
+      [
+       34,
+       -10
+      ]
+     ],
+     "speed": 1.7
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "american",
+      "french16"
+     ],
+     "n": 70,
+     "area": [
+      -40,
+      -10,
+      40,
+      0
+     ],
+     "face": 0,
+     "mode": "walk",
+     "pose": "rifle_port",
+     "path": [
+      [
+       0,
+       -30
+      ],
+      [
+       0,
+       -18
+      ]
+     ],
+     "speed": 1.4,
+     "seed": 93
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "t1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       18,
+       18,
+       20
+      ],
+      "look": [
+       -4,
+       0,
+       -22
+      ],
+      "fov": 44
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       14,
+       20,
+       22
+      ],
+      "look": [
+       -4,
+       0,
+       -18
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.5,
+     "who": "narrator",
+     "en": "Americans and Moroccans led the way toward the roads and railway that fed the German salient.",
+     "tr": "Amerikalılar ve Faslılar, Alman çıkıntısını besleyen yollara ve demiryoluna doğru yolu açtı."
+    }
+   ],
+   "fill": 0.3,
+   "exposure": 1.2
+  },
+  {
+   "dur": 5,
+   "set": {
+    "type": "room",
+    "style": "salon",
+    "time": "day",
+    "weather": "overcast",
+    "chandelier": false
+   },
+   "actors": [
+    {
+     "id": "ludendorff",
+     "at": [
+      0,
+      -0.9
+     ],
+     "face": 0,
+     "pose": "lean_table",
+     "lookAt": "flanders",
+     "acts": [
+      {
+       "t": 2.2,
+       "look": "orderly"
+      }
+     ]
+    },
+    {
+     "id": "st1",
+     "as": "staff",
+     "at": [
+      -1,
+      -0.3
+     ],
+     "face": 80,
+     "pose": "lean_table",
+     "lookAt": "flanders"
+    },
+    {
+     "id": "st2",
+     "as": "staff",
+     "at": [
+      1,
+      -0.2
+     ],
+     "face": -80,
+     "pose": "crossed",
+     "lookAt": "flanders",
+     "look": {
+      "glasses": true,
+      "hairColor": "#9a9690",
+      "face": {
+       "age": 0.5
+      }
+     }
+    },
+    {
+     "id": "orderly",
+     "at": [
+      2.4,
+      1.6
+     ],
+     "face": 225,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         0.9,
+         0.6
+        ]
+       ],
+       "speed": 1
+      },
+      {
+       "t": 2,
+       "pose": "offer",
+       "dur": 0.8
+      }
+     ],
+     "lookAt": "ludendorff"
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "tbl",
+     "kind": "long",
+     "at": [
+      0,
+      0
+     ],
+     "w": 1.8,
+     "d": 1.3
+    },
+    {
+     "type": "mapsheet",
+     "id": "flanders",
+     "on": "tbl",
+     "at": [
+      0,
+      0
+     ],
+     "w": 1.3,
+     "face": 0,
+     "map": {
+      "region": "flanders",
+      "paper": "old",
+      "lines": [
+       {
+        "pts": [
+         [
+          3,
+          50.55
+         ],
+         [
+          2.75,
+          50.75
+         ],
+         [
+          2.55,
+          50.95
+         ]
+        ],
+        "style": "arrow",
+        "color": "red",
+        "width": 4
+       },
+       {
+        "pts": [
+         [
+          3.3,
+          50.7
+         ],
+         [
+          3.05,
+          50.9
+         ]
+        ],
+        "style": "arrow",
+        "color": "red",
+        "width": 4
+       }
+      ]
+     }
+    },
+    {
+     "type": "phone",
+     "on": "tbl",
+     "at": [
+      0.75,
+      0.45
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "ludendorff",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.8,
+       1.8,
+       2.4
+      ],
+      "look": [
+       -0.2,
+       1.1,
+       -0.5
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5,
+      "pos": [
+       1.6,
+       1.75,
+       2.1
+      ],
+      "look": [
+       -0.2,
+       1.15,
+       -0.5
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": {
+    "on": "ludendorff",
+    "side": "left",
+    "angle": 35,
+    "elev": 30,
+    "power": 5
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.3,
+     "who": "narrator",
+     "en": "Ludendorff was preparing a great blow in Flanders when the news arrived.",
+     "tr": "Haber geldiğinde Ludendorff Flandre'da büyük bir darbe hazırlıyordu."
+    }
+   ]
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "room",
+    "style": "salon",
+    "time": "dusk",
+    "weather": "overcast",
+    "chandelier": false
+   },
+   "actors": [
+    {
+     "id": "ludendorff",
+     "at": [
+      0,
+      -0.9
+     ],
+     "face": 0,
+     "pose": "read",
+     "look": {
+      "right": "document"
+     },
+     "acts": [
+      {
+       "t": 3.2,
+       "turn": -70
+      },
+      {
+       "t": 3.4,
+       "look": "marne"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "tbl",
+     "kind": "long",
+     "at": [
+      0,
+      0
+     ],
+     "w": 1.8,
+     "d": 1.3
+    },
+    {
+     "type": "wallmap",
+     "id": "marne",
+     "at": [
+      -4.45,
+      1.9,
+      -0.9
+     ],
+     "w": 1.8,
+     "face": 90,
+     "map": {
+      "region": "marne"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "pr1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       6,
+       1,
+       5
+      ],
+      "look": [
+       -30,
+       3,
+       -2
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5,
+      "pos": [
+       6.4,
+       1,
+       5.2
+      ],
+      "look": [
+       -30,
+       3.1,
+       -2
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": {
+    "on": "ludendorff",
+    "side": "left",
+    "angle": 45,
+    "elev": 25,
+    "power": 6
+   },
+   "fill": 0.12,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.1,
+     "who": "narrator",
+     "en": "That offensive was never launched. By 6 August his armies had fallen back to the Vesle.",
+     "tr": "O taarruz hiçbir zaman başlatılamadı. 6 Ağustos'ta orduları Vesle Irmağı'na çekilmişti."
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -90,
+      6,
+      8
+     ],
+     "n": 30,
+     "life": 14,
+     "rise": 1.2,
+     "spread": 40,
+     "size0": 6000,
+     "size1": 24000,
+     "color0": "#2a2220",
+     "color1": "#6a5448",
+     "opacity": 0.5,
+     "wind": 0.5
+    },
+    {
+     "type": "fire",
+     "at": [
+      -45,
+      0,
+      25
+     ],
+     "size": 4
+    }
+   ]
+  },
+  {
+   "dur": 5,
+   "set": {
+    "type": "forest",
+    "place": "road",
+    "time": "dusk",
+    "weather": "clear",
+    "season": "summer",
+    "sunDir": [
+     -1,
+     0.06,
+     0.1
+    ]
+   },
+   "actors": [
+    {
+     "id": "pr1",
+     "as": "prisoner",
+     "at": [
+      4,
+      -1.6
+     ],
+     "face": 270,
+     "pose": "slump",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -2,
+         -1.6
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    },
+    {
+     "id": "pr2",
+     "as": "prisoner",
+     "at": [
+      5.4,
+      -1.2
+     ],
+     "face": 270,
+     "pose": "slump",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         -0.6,
+         -1.2
+        ]
+       ],
+       "speed": 0.8
+      }
+     ],
+     "look": {
+      "hairColor": "#a8946a"
+     }
+    },
+    {
+     "id": "pr3",
+     "as": "prisoner",
+     "at": [
+      6.8,
+      -1.8
+     ],
+     "face": 270,
+     "pose": "slump",
+     "acts": [
+      {
+       "t": 0.1,
+       "walk": [
+        [
+         0.8,
+         -1.8
+        ]
+       ],
+       "speed": 0.8
+      }
+     ],
+     "look": {
+      "face": {
+       "age": 0.5
+      }
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "id": "pris",
+     "styles": [
+      "german16"
+     ],
+     "n": 40,
+     "area": [
+      0,
+      -2.2,
+      40,
+      -0.8
+     ],
+     "face": 270,
+     "mode": "walk",
+     "pose": "slump",
+     "path": [
+      [
+       10,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "speed": 0.8,
+     "seed": 101
+    },
+    {
+     "type": "crowd",
+     "id": "allies",
+     "styles": [
+      "french16",
+      "american"
+     ],
+     "n": 50,
+     "area": [
+      -40,
+      0.8,
+      0,
+      2.2
+     ],
+     "face": 90,
+     "mode": "march",
+     "path": [
+      [
+       -4,
+       0
+      ],
+      [
+       6,
+       0
+      ]
+     ],
+     "speed": 1.2,
+     "seed": 102
+    },
+    {
+     "type": "limber",
+     "id": "gun",
+     "path": [
+      [
+       -16,
+       1.6
+      ],
+      [
+       0,
+       1.6
+      ]
+     ],
+     "speed": 1.2,
+     "gait": "walk",
+     "crew": "french"
+    },
+    {
+     "type": "rubble",
+     "at": [
+      -10,
+      -6
+     ],
+     "size": 2.5
+    },
+    {
+     "type": "rubble",
+     "at": [
+      12,
+      7
+     ],
+     "size": 2
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -60,
+      4,
+      -30
+     ],
+     "n": 30,
+     "life": 14,
+     "rise": 1.5,
+     "spread": 30,
+     "size0": 5000,
+     "size1": 20000,
+     "color0": "#3a3230",
+     "color1": "#6a5e56",
+     "opacity": 0.5,
+     "wind": 0.6
+    },
+    {
+     "type": "fire",
+     "at": [
+      -45,
+      0,
+      25
+     ],
+     "size": 4
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -90,
+      6,
+      8
+     ],
+     "n": 30,
+     "life": 14,
+     "rise": 1.2,
+     "spread": 40,
+     "size0": 6000,
+     "size1": 24000,
+     "color0": "#2a2220",
+     "color1": "#6a5448",
+     "opacity": 0.5,
+     "wind": 0.5,
+     "seed": 9
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "pris",
+    "spline": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4,
+       2,
+       14
+      ],
+      "look": [
+       0,
+       1,
+       -10
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7.2,
+      "pos": [
+       12,
+       30,
+       44
+      ],
+      "look": [
+       -12,
+       0,
+       -40
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.3,
+     "who": "narrator",
+     "en": "For four months Germany had attacked. From now on it would only defend.",
+     "tr": "Almanya dört ay boyunca taarruz etmişti. Artık yalnızca savunacaktı."
+    }
+   ]
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "forest",
+    "place": "road",
+    "time": "dusk",
+    "weather": "clear",
+    "season": "summer",
+    "sunDir": [
+     -1,
+     0.06,
+     0.1
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "pris",
+     "styles": [
+      "german16"
+     ],
+     "n": 60,
+     "area": [
+      0,
+      -2.2,
+      60,
+      -0.8
+     ],
+     "face": 270,
+     "mode": "walk",
+     "pose": "slump",
+     "path": [
+      [
+       10,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "speed": 0.8,
+     "seed": 103
+    },
+    {
+     "type": "crowd",
+     "id": "allies",
+     "styles": [
+      "french16",
+      "american"
+     ],
+     "n": 70,
+     "area": [
+      -60,
+      0.8,
+      0,
+      2.2
+     ],
+     "face": 90,
+     "mode": "march",
+     "path": [
+      [
+       -4,
+       0
+      ],
+      [
+       6,
+       0
+      ]
+     ],
+     "speed": 1.2,
+     "seed": 104
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -120,
+      4,
+      -80
+     ],
+     "n": 24,
+     "life": 16,
+     "rise": 3,
+     "spread": 20,
+     "size0": 8000,
+     "size1": 40000,
+     "color0": "#2a2422",
+     "color1": "#5a4e46",
+     "opacity": 0.55,
+     "wind": 0.4
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -200,
+      4,
+      60
+     ],
+     "n": 24,
+     "life": 16,
+     "rise": 3,
+     "spread": 20,
+     "size0": 8000,
+     "size1": 40000,
+     "color0": "#2a2422",
+     "color1": "#5a4e46",
+     "opacity": 0.5,
+     "wind": 0.4,
+     "seed": 4
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -60,
+      4,
+      140
+     ],
+     "n": 24,
+     "life": 16,
+     "rise": 3,
+     "spread": 20,
+     "size0": 8000,
+     "size1": 40000,
+     "color0": "#2a2422",
+     "color1": "#5a4e46",
+     "opacity": 0.5,
+     "wind": 0.4,
+     "seed": 6
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "pris",
+    "spline": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       14,
+       2,
+       5
+      ],
+      "look": [
+       -30,
+       2,
+       0
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7.2,
+      "pos": [
+       30,
+       28,
+       16
+      ],
+      "look": [
+       -60,
+       0,
+       0
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.3,
+     "who": "narrator",
+     "en": "On 24 July Foch told the Allied commanders it was time to attack. The Hundred Days were about to begin.",
+     "tr": "24 Temmuz'da Foch İtilaf komutanlarına taarruz zamanının geldiğini söyledi. ‘Yüz Gün’ başlamak üzereydi."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
 }
