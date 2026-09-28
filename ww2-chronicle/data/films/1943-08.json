@@ -1,0 +1,408 @@
+{
+  "id": "1943-08",
+  "title": {
+    "en": "The Tide Rolls West",
+    "tr": "Dalga Batıya Yuvarlanıyor"
+  },
+  "logline": {
+    "en": "Soviet guns salute the liberation of Orel and Kharkov, bombers strike from Ploiești to Peenemünde, Sicily falls, and prisoners rise up in Treblinka.",
+    "tr": "Sovyet topları Oryol'un ve Harkov'un kurtuluşunu selamlar, bombardıman uçakları Ploieşti'den Peenemünde'ye saldırır, Sicilya düşer ve Treblinka'da tutsaklar ayaklanır."
+  },
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          {
+            "name": {
+              "en": "Orel",
+              "tr": "Oryol"
+            },
+            "lon": 36.07,
+            "lat": 52.97,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Kharkov",
+              "tr": "Harkov"
+            },
+            "lon": 36.23,
+            "lat": 49.99,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Ploiești",
+              "tr": "Ploieşti"
+            },
+            "lon": 26.02,
+            "lat": 44.94,
+            "kind": "bombing"
+          },
+          {
+            "name": {
+              "en": "Schweinfurt",
+              "tr": "Schweinfurt"
+            },
+            "lon": 10.23,
+            "lat": 50.05,
+            "kind": "bombing"
+          },
+          {
+            "name": {
+              "en": "Peenemünde",
+              "tr": "Peenemünde"
+            },
+            "lon": 13.78,
+            "lat": 54.14,
+            "kind": "bombing"
+          },
+          {
+            "name": {
+              "en": "Treblinka",
+              "tr": "Treblinka"
+            },
+            "lon": 22.05,
+            "lat": 52.63,
+            "kind": "massacre"
+          },
+          {
+            "name": {
+              "en": "Messina",
+              "tr": "Messina"
+            },
+            "lon": 15.55,
+            "lat": 38.19,
+            "kind": "city"
+          },
+          {
+            "name": {
+              "en": "Copenhagen",
+              "tr": "Kopenhag"
+            },
+            "lon": 12.57,
+            "lat": 55.68,
+            "kind": "city"
+          }
+        ],
+        "arrows": [
+          {
+            "from": [
+              37.6,
+              52.5
+            ],
+            "to": [
+              36.2,
+              52.9
+            ],
+            "side": "soviet"
+          },
+          {
+            "from": [
+              37.3,
+              50.6
+            ],
+            "to": [
+              36.3,
+              50.05
+            ],
+            "side": "soviet"
+          },
+          {
+            "from": [
+              20.07,
+              32.12
+            ],
+            "to": [
+              25.9,
+              44.8
+            ],
+            "side": "allies"
+          },
+          {
+            "from": [
+              0.5,
+              52.5
+            ],
+            "to": [
+              10.1,
+              50.1
+            ],
+            "side": "allies"
+          },
+          {
+            "from": [
+              0.5,
+              53.0
+            ],
+            "to": [
+              13.6,
+              54.1
+            ],
+            "side": "allies"
+          },
+          {
+            "from": [
+              15.55,
+              38.19
+            ],
+            "to": [
+              15.9,
+              38.5
+            ],
+            "side": "axis"
+          }
+        ]
+      },
+      "caption": {
+        "en": "AUGUST 1943",
+        "tr": "AĞUSTOS 1943"
+      },
+      "characters": [],
+      "action": "Red arrows push west from Kursk; Allied bomber tracks reach deep into the Reich and Romania; a small Axis arrow slips out of Sicily.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "August 1943. After Kursk, the Red Army goes over to the attack along the whole southern front.",
+          "tr": "Ağustos 1943. Kursk'tan sonra Kızıl Ordu bütün güney cephesi boyunca taarruza geçer."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In the west, Allied bombers reach further than ever — to Romania's oil, and to Germany's secret weapons.",
+          "tr": "Batıda Müttefik uçakları hiç olmadığı kadar uzağa, Romanya petrolüne ve Almanya'nın gizli silahlarına uzanır."
+        }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": {
+        "terrain": "steppe",
+        "units": [
+          "tanks",
+          "infantry",
+          "artillery"
+        ],
+        "side": "soviet",
+        "time": "dusk",
+        "weather": "dust"
+      },
+      "caption": {
+        "en": "OREL · BELGOROD · KHARKOV · 5–23 AUGUST 1943",
+        "tr": "ORYOL · BELGOROD · HARKOV · 5-23 AĞUSTOS 1943"
+      },
+      "characters": [
+        "soldier_su"
+      ],
+      "action": "Soviet tanks and infantry surge through dust and burning villages; far away, the Moscow sky flashes with salute guns.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "5 August: Orel and Belgorod are freed. That night Moscow fires its first victory salute of the war.",
+          "tr": "5 Ağustos: Oryol ve Belgorod kurtarılır. O gece Moskova savaşın ilk zafer top atışlarını yapar."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "On 23 August Kharkov is liberated — this time for good.",
+          "tr": "23 Ağustos'ta Harkov kurtarılır; bu kez temelli olarak."
+        }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": {
+        "type": "bomber-stream",
+        "aircraft": [
+          "b24"
+        ],
+        "below": "countryside"
+      },
+      "caption": {
+        "en": "PLOIEȘTI, ROMANIA · 1 AUGUST 1943",
+        "tr": "PLOIEŞTI, ROMANYA · 1 AĞUSTOS 1943"
+      },
+      "characters": [
+        "pilot"
+      ],
+      "action": "Liberators roar at treetop height through black smoke over refinery towers; one trails fire as it turns south.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "177 Liberators fly at treetop height against the refineries of Ploiești.",
+          "tr": "177 Liberator, Ploieşti rafinerilerine ağaç tepesi yüksekliğinde saldırır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "About 53 are lost. Several damaged bombers limp to neutral Turkey, where their crews are interned.",
+          "tr": "53 kadarı kaybedilir. Hasarlı birkaç uçak tarafsız Türkiye'ye iner; mürettebatları enterne edilir."
+        }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": {
+        "medium": "telegraph",
+        "text": {
+          "en": "By 10 a.m. this morning, August 17, 1943, the last German soldier was flung out of Sicily and the whole island is now in our hands.",
+          "tr": "Bu sabah, 17 Ağustos 1943 saat 10.00 itibarıyla son Alman askeri Sicilya'dan atılmıştır ve bütün ada artık elimizdedir."
+        }
+      },
+      "caption": {
+        "en": "SICILY → LONDON · 17 AUGUST 1943",
+        "tr": "SİCİLYA → LONDRA · 17 AĞUSTOS 1943"
+      },
+      "characters": [
+        "alexander"
+      ],
+      "action": "A signaller's key clatters in a tent near Messina; the message scrolls across the screen letter by letter.",
+      "lines": [
+        {
+          "speaker": "alexander",
+          "type": "document",
+          "sourceIds": [
+            "g09-057"
+          ],
+          "en": "By 10 a.m. this morning, August 17, 1943, the last German soldier was flung out of Sicily",
+          "tr": "Bu sabah, 17 Ağustos 1943 saat 10.00 itibarıyla son Alman askeri Sicilya'dan atılmıştır"
+        },
+        {
+          "speaker": "alexander",
+          "type": "document",
+          "sourceIds": [
+            "g09-057"
+          ],
+          "en": "and the whole island is now in our hands.",
+          "tr": "ve bütün ada artık elimizdedir."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "But more than 100,000 German and Italian troops have already escaped across the Strait of Messina.",
+          "tr": "Ama 100.000'i aşkın Alman ve İtalyan askeri Messina Boğazı'ndan çoktan kaçmıştır."
+        }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": {
+        "motif": "rails"
+      },
+      "caption": {
+        "en": "TREBLINKA · 2 AUGUST 1943",
+        "tr": "TREBLİNKA · 2 AĞUSTOS 1943"
+      },
+      "characters": [],
+      "action": "Empty rails run into dark pines; small flames flicker at the tree line, then fade into rows of memorial stones.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "At Treblinka, where some 700,000–900,000 people were murdered, the last prisoners rise up.",
+          "tr": "700.000 ile 900.000 arasında insanın katledildiği Treblinka'da son tutsaklar ayaklanır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Several hundred break out. Around 70 live to see the end of the war — and bear witness.",
+          "tr": "Birkaç yüzü kaçmayı başarır. 70 kadarı savaşın sonunu görür ve tanıklık eder."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Two weeks later, the Jews of the Białystok ghetto take up arms as well.",
+          "tr": "İki hafta sonra Białystok gettosunun Yahudileri de silaha sarılır."
+        }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": {
+        "room": "hall",
+        "action": "signing",
+        "time": "night"
+      },
+      "caption": {
+        "en": "QUEBEC · 19 AUGUST 1943",
+        "tr": "QUEBEC · 19 AĞUSTOS 1943"
+      },
+      "characters": [
+        "roosevelt",
+        "churchill"
+      ],
+      "action": "Lamplight in a stone-walled room of the Citadelle; two leaders sign a short document marked MOST SECRET.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "At Quebec, the invasion of France is fixed for May 1944. And the atomic secret is shared.",
+          "tr": "Quebec'te Fransa çıkarması Mayıs 1944'e bağlanır. Atom sırrı da paylaşılır."
+        },
+        {
+          "speaker": "roosevelt",
+          "type": "document",
+          "sourceIds": [
+            "g09-115",
+            "g09-134"
+          ],
+          "en": "First, that we will never use this agency against each other.",
+          "tr": "Birincisi, bu aracı asla birbirimize karşı kullanmayacağız."
+        },
+        {
+          "speaker": "churchill",
+          "type": "document",
+          "sourceIds": [
+            "g09-115",
+            "g09-134"
+          ],
+          "en": "Secondly, that we will not use it against third parties without each other's consent.",
+          "tr": "İkincisi, birbirimizin onayı olmadan onu üçüncü taraflara karşı kullanmayacağız."
+        }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": {
+        "type": "sinking",
+        "time": "dawn",
+        "weather": "fog"
+      },
+      "caption": {
+        "en": "COPENHAGEN · 29 AUGUST 1943",
+        "tr": "KOPENHAG · 29 AĞUSTOS 1943"
+      },
+      "characters": [
+        "sailor"
+      ],
+      "action": "In grey harbour mist, Danish warships settle into the water, scuttled by their own crews as German troops arrive.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Denmark refuses Germany's demands. Its government stops working, and its sailors sink their own ships.",
+          "tr": "Danimarka, Almanya'nın taleplerini reddeder. Hükümet görevini bırakır, denizciler kendi gemilerini batırır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "The quiet occupation is over.",
+          "tr": "Sessiz işgal sona ermiştir."
+        }
+      ]
+    }
+  ],
+  "sourceIds": [
+    "g09-057",
+    "g09-081",
+    "g09-066",
+    "g09-115",
+    "g09-134",
+    "g09-069"
+  ]
+}

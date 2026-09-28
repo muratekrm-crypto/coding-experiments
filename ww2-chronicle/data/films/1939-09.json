@@ -1,0 +1,143 @@
+{
+  "id": "1939-09",
+  "title": { "en": "The First Shots", "tr": "İlk Kurşunlar" },
+  "logline": {
+    "en": "A staged raid, a lie in the Reichstag and a declaration on the wireless: in four weeks Poland is crushed between Hitler and Stalin.",
+    "tr": "Sahnelenmiş bir baskın, Reichstag'da bir yalan ve radyodan bir savaş ilanı: Dört hafta içinde Polonya, Hitler ile Stalin arasında ezilir."
+  },
+  "scenes": [
+    {
+      "kit": "telegram",
+      "params": { "medium": "teletype", "text": { "en": "GROSSMUTTER GESTORBEN — 'Grandmother died'", "tr": "GROSSMUTTER GESTORBEN — \"Büyükanne öldü\"" } },
+      "caption": { "en": "GLEIWITZ · 31 AUGUST 1939 · NIGHT", "tr": "GLEIWITZ · 31 AĞUSTOS 1939 · GECE" },
+      "characters": [],
+      "action": "A teletype hammers out the codeword in a dark SS office; cut to a radio mast black against a storm sky, a car's headlights sweeping the gate.",
+      "lines": [
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g01-003"],
+          "en": "Codeword: 'Grossmutter gestorben' — Grandmother died.",
+          "tr": "Parola: \"Grossmutter gestorben\" — Büyükanne öldü." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "SS men in Polish uniforms seize the Gleiwitz radio station and fake a 'Polish attack'.",
+          "tr": "Polonya üniforması giymiş SS'liler Gleiwitz radyo istasyonunu basıp sahte bir \"Polonya saldırısı\" düzenler." }
+      ]
+    },
+    {
+      "kit": "map",
+      "params": {
+        "region": "east-europe",
+        "markers": [
+          { "name": { "en": "Westerplatte", "tr": "Westerplatte" }, "lon": 18.67, "lat": 54.41, "kind": "battle" },
+          { "name": { "en": "Wieluń", "tr": "Wieluń" }, "lon": 18.57, "lat": 51.22, "kind": "bombing" },
+          { "name": { "en": "Bzura", "tr": "Bzura" }, "lon": 19.36, "lat": 52.23, "kind": "battle" },
+          { "name": { "en": "Warsaw", "tr": "Varşova" }, "lon": 21.01, "lat": 52.23, "kind": "siege" },
+          { "name": { "en": "Brest-Litovsk", "tr": "Brest-Litovsk" }, "lon": 23.69, "lat": 52.10, "kind": "city" },
+          { "name": { "en": "Lwów", "tr": "Lwów" }, "lon": 24.03, "lat": 49.84, "kind": "surrender" }
+        ],
+        "arrows": [
+          { "from": [16.8, 53.6], "to": [18.5, 53.2], "side": "axis" },
+          { "from": [20.6, 53.9], "to": [21.0, 52.4], "side": "axis" },
+          { "from": [17.5, 51.2], "to": [20.8, 52.1], "side": "axis" },
+          { "from": [19.8, 49.2], "to": [20.2, 50.5], "side": "axis" },
+          { "from": [27.8, 53.6], "to": [23.8, 52.4], "side": "soviet" },
+          { "from": [27.3, 49.4], "to": [24.2, 49.9], "side": "soviet" }
+        ]
+      },
+      "caption": { "en": "1 SEPTEMBER 1939 · 04:45", "tr": "1 EYLÜL 1939 · 04.45" },
+      "characters": [],
+      "action": "Red pulses at Wieluń and Westerplatte; German arrows stab into Poland from three sides; on the 17th Soviet arrows follow from the east.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "At 04:40 bombs fall on the town of Wieluń. At 04:45 a battleship opens fire on Westerplatte.",
+          "tr": "Saat 04.40'ta bombalar Wieluń kasabasına düşer. 04.45'te bir zırhlı Westerplatte'ye ateş açar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "German armies pour into Poland from the north, the west and the south.",
+          "tr": "Alman orduları kuzeyden, batıdan ve güneyden Polonya'ya akın eder." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "reichstag", "crowd": true },
+      "caption": { "en": "BERLIN · KROLL OPERA HOUSE · 1 SEPTEMBER 1939", "tr": "BERLİN · KROLL OPERASI · 1 EYLÜL 1939" },
+      "characters": ["hitler"],
+      "action": "Hitler, in a new field-grey tunic, grips the lectern under a giant eagle; rows of deputies rise in the gloom.",
+      "lines": [
+        { "speaker": "hitler", "type": "quote", "sourceIds": ["g01-116", "g01-142"],
+          "en": "This night for the first time Polish regular soldiers fired on our own territory.",
+          "tr": "Bu gece ilk kez Polonya'nın düzenli askerleri kendi topraklarımıza ateş açtı." },
+        { "speaker": "hitler", "type": "quote", "sourceIds": ["g01-116", "g01-142"],
+          "en": "Since 5.45 a.m. we have been returning the fire, and from now on bombs will be met with bombs.",
+          "tr": "Sabah 5.45'ten beri karşılık veriyoruz ve bundan böyle bombaya bombayla karşılık verilecektir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "A lie: the 'Polish attack' was staged, and the invasion had begun an hour earlier.",
+          "tr": "Bir yalan: \"Polonya saldırısı\" sahneydi ve işgal bir saat önce başlamıştı." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "uk", "time": "day", "weather": "rain" },
+      "caption": { "en": "LONDON · 3 SEPTEMBER 1939 · 11:15", "tr": "LONDRA · 3 EYLÜL 1939 · 11.15" },
+      "characters": ["chamberlain"],
+      "action": "A family sits motionless around the wireless while rain streaks the window; the father slowly lowers his newspaper.",
+      "lines": [
+        { "speaker": "chamberlain", "type": "quote", "sourceIds": ["g01-004", "g01-005"],
+          "en": "…I have to tell you now that no such undertaking has been received,",
+          "tr": "…Şimdi size böyle bir taahhüdün alınmadığını bildirmek zorundayım," },
+        { "speaker": "chamberlain", "type": "quote", "sourceIds": ["g01-004", "g01-005"],
+          "en": "and that consequently this country is at war with Germany.",
+          "tr": "ve bunun sonucu olarak bu ülke Almanya ile savaş hâlindedir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "France follows at five in the afternoon. That evening a U-boat sinks the liner Athenia.",
+          "tr": "Fransa akşam saat beşte onu izler. O akşam bir U-botu Athenia yolcu gemisini batırır." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "names" },
+      "caption": { "en": "OCCUPIED POLAND · SEPTEMBER 1939", "tr": "İŞGAL ALTINDAKİ POLONYA · EYLÜL 1939" },
+      "characters": [],
+      "action": "A long list of names glows on a dark wall and slowly fades, name by name; a single candle flickers below.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Behind the front, SS task forces hunt people listed in a book of more than 61,000 names.",
+          "tr": "Cephenin gerisinde SS birlikleri, 61.000'i aşkın ismin yazılı olduğu bir kitaptaki insanların peşine düşer." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Teachers, priests, officials and Jews are murdered in their thousands.",
+          "tr": "Binlerce öğretmen, rahip, memur ve Yahudi katledilir." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "kremlin", "action": "signing", "time": "night" },
+      "caption": { "en": "MOSCOW · THE KREMLIN · 28 SEPTEMBER 1939", "tr": "MOSKOVA · KREMLİN · 28 EYLÜL 1939" },
+      "characters": ["stalin", "molotov", "ribbentrop"],
+      "action": "Under a hanging lamp Molotov and Ribbentrop sign while Stalin watches, pipe in hand; a map of Poland lies cut in two by a thick pencil line.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "On 17 September the Red Army invades from the east. Moscow's note to Poland reads:",
+          "tr": "17 Eylül'de Kızıl Ordu doğudan saldırır. Moskova'nın Polonya'ya verdiği nota şöyle der:" },
+        { "speaker": "molotov", "type": "document", "sourceIds": ["g01-021", "g01-019"],
+          "en": "'The Polish-German War has revealed the internal instability of the Polish State.'",
+          "tr": "\"Polonya-Alman Savaşı, Polonya Devleti'nin iç istikrarsızlığını açığa çıkarmıştır.\"" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On 28 September burning Warsaw surrenders. In Moscow the two invaders sign a treaty dividing Poland.",
+          "tr": "28 Eylül'de yanan Varşova teslim olur. Moskova'da iki işgalci, Polonya'yı paylaşan bir antlaşma imzalar." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "window", "background": "window-rain" },
+      "caption": { "en": "MOSCOW · 25 SEPTEMBER 1939", "tr": "MOSKOVA · 25 EYLÜL 1939" },
+      "characters": ["saracoglu"],
+      "action": "Şükrü Saracoğlu stands at a rain-streaked hotel window, the Kremlin towers blurred beyond; he turns away from the glass.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Turkey's foreign minister Şükrü Saracoğlu comes for a short visit. He will stay more than three weeks.",
+          "tr": "Türkiye Dışişleri Bakanı Şükrü Saracoğlu kısa bir ziyaret için gelir. Üç haftadan fazla kalacaktır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Stalin and Molotov want a say over the Straits. Saracoğlu refuses.",
+          "tr": "Stalin ve Molotov Boğazlar üzerinde söz hakkı ister. Saracoğlu reddeder." }
+      ]
+    }
+  ],
+  "sourceIds": ["g01-001", "g01-003", "g01-004", "g01-005", "g01-019", "g01-021", "g01-025", "g01-026", "g01-029", "g01-046", "g01-048", "g01-050", "g01-116", "g01-142"]
+}

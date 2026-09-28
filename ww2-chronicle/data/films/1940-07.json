@@ -1,0 +1,144 @@
+{
+  "id": "1940-07",
+  "title": { "en": "Standing Alone", "tr": "Tek Başına" },
+  "logline": {
+    "en": "July 1940: Britain fires on its former ally's fleet, France gives up its Republic, the air battle over the Channel begins—and Hitler, rebuffed, turns his eyes east.",
+    "tr": "Temmuz 1940: İngiltere eski müttefikinin filosuna ateş açar, Fransa cumhuriyetinden vazgeçer, Manş üzerinde hava savaşı başlar; reddedilen Hitler ise gözünü doğuya diker."
+  },
+  "newCharacters": [
+    { "id": "halder", "name": { "en": "Franz Halder", "tr": "Franz Halder" },
+      "look": "slim, close-cropped grey hair, rimless pince-nez glasses, thin serious face, field-grey Wehrmacht general's uniform with crimson General Staff collar tabs, always holding a small notebook and pencil" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "europe",
+        "markers": [
+          { "name": { "en": "Mers-el-Kébir", "tr": "Mers-el-Kebir" }, "lon": -0.71, "lat": 35.73, "kind": "sinking" },
+          { "name": { "en": "Vichy", "tr": "Vichy" }, "lon": 3.43, "lat": 46.13, "kind": "city" },
+          { "name": { "en": "Dover", "tr": "Dover" }, "lon": 1.31, "lat": 51.13, "kind": "battle" },
+          { "name": { "en": "Berlin", "tr": "Berlin" }, "lon": 13.40, "lat": 52.52, "kind": "conference" },
+          { "name": { "en": "Tallinn", "tr": "Tallinn" }, "lon": 24.75, "lat": 59.44, "kind": "city" },
+          { "name": { "en": "Riga", "tr": "Riga" }, "lon": 24.11, "lat": 56.95, "kind": "city" },
+          { "name": { "en": "Kaunas", "tr": "Kaunas" }, "lon": 23.90, "lat": 54.90, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [1.86, 50.95], "to": [1.31, 51.13], "side": "axis" },
+          { "from": [28.33, 57.82], "to": [24.75, 59.44], "side": "soviet" },
+          { "from": [28.33, 57.82], "to": [24.11, 56.95], "side": "soviet" },
+          { "from": [27.56, 53.90], "to": [23.90, 54.90], "side": "soviet" }
+        ] },
+      "caption": { "en": "JULY 1940", "tr": "TEMMUZ 1940" },
+      "characters": [],
+      "action": "The dark map settles on a Europe dominated by Germany; a single pulse over Britain, then Soviet arrows slide quietly into the three Baltic states.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "July 1940. France has fallen. Britain stands alone against Hitler's Germany and Mussolini's Italy.",
+          "tr": "Temmuz 1940. Fransa düştü. İngiltere, Hitler'in Almanya'sı ve Mussolini'nin İtalya'sı karşısında yapayalnız." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In the east, Stalin quietly swallows Estonia, Latvia and Lithuania.",
+          "tr": "Doğuda Stalin, Estonya, Letonya ve Litvanya'yı sessizce yutuyor." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "harbor-attack", "time": "dusk", "weather": "clear" },
+      "caption": { "en": "MERS-EL-KÉBIR, ALGERIA · 3 JULY 1940", "tr": "MERS-EL-KEBİR, CEZAYİR · 3 TEMMUZ 1940" },
+      "characters": ["sailor"],
+      "action": "British capital ships fire from the open sea at French warships moored beneath a fort; the old battleship Bretagne erupts in a column of flame and rolls over while sailors leap into the burning water.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Fearing the French fleet will fall into German hands, Britain sends an ultimatum. Admiral Gensoul refuses.",
+          "tr": "Fransız filosunun Almanların eline geçmesinden korkan İngiltere ültimatom verir. Amiral Gensoul reddeder." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Just before six in the evening the British open fire. The Bretagne blows up. 1,297 French sailors die.",
+          "tr": "Akşam altıya doğru İngilizler ateş açar. Bretagne infilak eder. 1.297 Fransız denizci ölür." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "commons", "crowd": true },
+      "caption": { "en": "HOUSE OF COMMONS, LONDON · 4 JULY 1940", "tr": "AVAM KAMARASI, LONDRA · 4 TEMMUZ 1940" },
+      "characters": ["churchill"],
+      "action": "Churchill stands at the dispatch box, grave and tired, papers in hand; when he finishes, the packed benches rise in a wave of waving order papers.",
+      "lines": [
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g03-040", "g03-122"],
+          "en": "I leave the judgment of our action, with confidence, to Parliament.",
+          "tr": "Eylemimizin yargısını güvenle Parlamento'ya bırakıyorum." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g03-040", "g03-122"],
+          "en": "I leave it to the nation, and I leave it to the United States. I leave it to the world and to history.",
+          "tr": "Onu millete bırakıyorum, Birleşik Devletler'e bırakıyorum. Onu dünyaya ve tarihe bırakıyorum." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The House rises to cheer him. Britain will not be a second France.",
+          "tr": "Meclis ayağa kalkıp onu alkışlar. İngiltere ikinci bir Fransa olmayacaktır." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "hall", "action": "discussion", "time": "day" },
+      "caption": { "en": "GRAND CASINO, VICHY · 10 JULY 1940", "tr": "BÜYÜK GAZİNO, VICHY · 10 TEMMUZ 1940" },
+      "characters": ["petain", "laval"],
+      "action": "In a gilded casino theatre, deputies crowd the seats; Laval works the aisles, while the old marshal waits, white-moustached and motionless, under a single chandelier.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "In a casino theatre at Vichy, France's parliament votes full powers to Marshal Pétain: 569 votes to 80.",
+          "tr": "Vichy'de bir gazino salonunda Fransız parlamentosu Mareşal Pétain'e tam yetki verir: 80'e karşı 569 oy." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The next day he makes himself Head of the French State. The Republic is gone.",
+          "tr": "Ertesi gün kendini Fransız Devleti Başkanı yapar. Cumhuriyet artık yoktur." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "dogfight", "aircraft": ["hurricane", "spitfire", "bf109", "stuka"], "below": "sea" },
+      "caption": { "en": "THE ENGLISH CHANNEL · 10 JULY 1940", "tr": "MANŞ DENİZİ · 10 TEMMUZ 1940" },
+      "characters": ["pilot"],
+      "action": "Stukas peel off to dive on a line of small coastal ships; Hurricanes fall on them out of a bright sky and contrails twist into knots above the grey water.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Over the Channel, the Luftwaffe attacks British convoys. The Battle of Britain has begun.",
+          "tr": "Manş üzerinde Luftwaffe İngiliz konvoylarına saldırır. Britanya Muharebesi başlamıştır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Radar stations and plotters guide Hurricanes and Spitfires to meet each raid.",
+          "tr": "Radar istasyonları ve harita masası başındaki görevliler, Hurricane ve Spitfire'ları her akına yönlendirir." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "reichstag", "crowd": true },
+      "caption": { "en": "KROLL OPERA HOUSE, BERLIN · 19 JULY 1940", "tr": "KROLL OPERASI, BERLİN · 19 TEMMUZ 1940" },
+      "characters": ["hitler", "goering"],
+      "action": "Under a giant eagle, Hitler speaks from the rostrum; rows of uniformed deputies applaud, and Göring beams from the presiding chair.",
+      "lines": [
+        { "speaker": "hitler", "type": "quote", "sourceIds": ["g03-042", "g03-039"],
+          "en": "…I am not the vanquished begging favours, but the victor speaking in the name of reason.",
+          "tr": "…lütuf dilenen bir mağlup değil, akıl adına konuşan bir galibim." },
+        { "speaker": "hitler", "type": "quote", "sourceIds": ["g03-042", "g03-039"],
+          "en": "I can see no reason why this war must go on.",
+          "tr": "Bu savaşın sürmesi için hiçbir neden göremiyorum." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "He offers no terms. London says no.",
+          "tr": "Hiçbir şart önermez. Londra “hayır” der." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "villa", "action": "discussion", "time": "day" },
+      "caption": { "en": "THE BERGHOF, OBERSALZBERG · 31 JULY 1940", "tr": "BERGHOF, OBERSALZBERG · 31 TEMMUZ 1940" },
+      "characters": ["hitler", "halder"],
+      "action": "Behind a vast picture window the Alps glow; Hitler taps a map of the Soviet Union while Halder writes quickly in his notebook.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "At his mountain retreat, Hitler tells his army chiefs where his mind has turned.",
+          "tr": "Hitler dağ evinde ordu komutanlarına aklının nereye döndüğünü anlatır." },
+        { "speaker": "hitler", "type": "reported", "sourceIds": ["g03-038"],
+          "en": "Russia's destruction must therefore be made a part of this struggle. Spring 1941.",
+          "tr": "Bu nedenle Rusya'nın yok edilmesi bu mücadelenin bir parçası hâline getirilmelidir. 1941 baharı." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The seed of the war against the Soviet Union has been sown.",
+          "tr": "Sovyetler Birliği'ne karşı savaşın tohumu atılmıştır." }
+      ]
+    }
+  ],
+  "sourceIds": ["g03-038", "g03-039", "g03-040", "g03-042", "g03-122"]
+}

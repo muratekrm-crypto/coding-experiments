@@ -1,0 +1,161 @@
+{
+  "id": "1945-08",
+  "title": { "en": "Enduring the Unendurable", "tr": "Katlanılamaza Katlanmak" },
+  "logline": {
+    "en": "Two atomic bombs and a Soviet invasion bring Japan to the brink; after a night of rebellion in the palace, the Emperor's recorded voice tells a stunned nation that the war is over.",
+    "tr": "İki atom bombası ve bir Sovyet saldırısı Japonya'yı uçurumun kenarına getirir; sarayda geçen bir isyan gecesinin ardından İmparator'un kayıtlı sesi, şaşkın bir ulusa savaşın bittiğini söyler."
+  },
+  "newCharacters": [
+    { "id": "anami", "name": { "en": "Korechika Anami", "tr": "Korechika Anami" },
+      "look": "Japanese general in his late fifties; close-cropped greying hair, small moustache, broad stern face; khaki Imperial Army uniform with general's collar insignia and medal ribbons; officer's sword at his side" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "pacific",
+        "markers": [
+          { "name": { "en": "Tokyo", "tr": "Tokyo" }, "lon": 139.69, "lat": 35.69, "kind": "city" },
+          { "name": { "en": "Hiroshima", "tr": "Hiroşima" }, "lon": 132.46, "lat": 34.39, "kind": "bombing" },
+          { "name": { "en": "Nagasaki", "tr": "Nagazaki" }, "lon": 129.87, "lat": 32.75, "kind": "bombing" }
+        ],
+        "arrows": [ { "from": [145.63, 15.0], "to": [132.46, 34.39], "side": "allies" } ] },
+      "caption": { "en": "EARLY AUGUST 1945", "tr": "AĞUSTOS 1945 BAŞI" },
+      "characters": [],
+      "action": "Japan's burned-out cities glow faintly on the dark map; a single thin line creeps north from Tinian towards Hiroshima.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "August 1945. Japan's cities burn under American bombers, but Tokyo still refuses to surrender.",
+          "tr": "Ağustos 1945. Japon şehirleri Amerikan bombaları altında yanıyor, ama Tokyo hâlâ teslim olmayı reddediyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Before dawn on 6 August, a lone B-29 named Enola Gay takes off from Tinian carrying one bomb.",
+          "tr": "6 Ağustos'ta şafaktan önce, Enola Gay adlı tek bir B-29 tek bir bombayla Tinian'dan havalanır." }
+      ]
+    },
+    {
+      "kit": "atomic",
+      "params": { "type": "bombing", "city": "hiroshima" },
+      "caption": { "en": "HIROSHIMA · 6 AUGUST 1945 · 08:15", "tr": "HİROŞİMA · 6 AĞUSTOS 1945 · 08.15" },
+      "characters": [],
+      "action": "Restrained and silent: the quiet morning skyline of the city, a white flash that fills the frame, then a towering cloud seen from far away. No people are shown close up; the scene fades to grey ash-like grain.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "At 08:15 the atomic bomb falls on Hiroshima. Most of the city is destroyed in an instant.",
+          "tr": "Saat 08.15'te atom bombası Hiroşima'ya düşer. Şehrin büyük kısmı bir anda yok olur." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "About 70,000–80,000 people die that day or soon after; by the end of the year, 90,000–140,000.",
+          "tr": "O gün ya da kısa süre sonra yaklaşık 70.000–80.000 kişi ölür; yıl sonunda bu sayı 90.000–140.000'dir." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "us", "time": "day", "weather": "clear" },
+      "caption": { "en": "WASHINGTON · 6 AUGUST 1945", "tr": "WASHINGTON · 6 AĞUSTOS 1945" },
+      "characters": ["truman", "civilian_man", "civilian_woman"],
+      "action": "An American family listens in a sunlit living room as the President's statement is read on the radio; the father slowly puts down his newspaper.",
+      "lines": [
+        { "speaker": "truman", "type": "quote", "sourceIds": ["g14-001"],
+          "en": "Sixteen hours ago an American airplane dropped one bomb on Hiroshima…",
+          "tr": "On altı saat önce bir Amerikan uçağı Hiroşima'ya tek bir bomba attı…" },
+        { "speaker": "truman", "type": "quote", "sourceIds": ["g14-001"],
+          "en": "If they do not now accept our terms they may expect a rain of ruin from the air,",
+          "tr": "Koşullarımızı şimdi kabul etmezlerse havadan bir yıkım yağmuru bekleyebilirler;" },
+        { "speaker": "truman", "type": "quote", "sourceIds": ["g14-001"],
+          "en": "the like of which has never been seen on this earth.",
+          "tr": "öyle bir yağmur ki, bu dünyada benzeri hiç görülmemiştir." }
+      ]
+    },
+    {
+      "kit": "map",
+      "params": { "region": "china",
+        "markers": [
+          { "name": { "en": "Harbin", "tr": "Harbin" }, "lon": 126.63, "lat": 45.75, "kind": "city" },
+          { "name": { "en": "Changchun", "tr": "Changchun" }, "lon": 125.32, "lat": 43.88, "kind": "city" },
+          { "name": { "en": "Mukden", "tr": "Mukden" }, "lon": 123.43, "lat": 41.8, "kind": "city" },
+          { "name": { "en": "Nagasaki", "tr": "Nagazaki" }, "lon": 129.87, "lat": 32.75, "kind": "bombing" }
+        ],
+        "arrows": [
+          { "from": [116.5, 48.0], "to": [125.3, 43.9], "side": "soviet" },
+          { "from": [131.2, 44.4], "to": [126.6, 45.75], "side": "soviet" },
+          { "from": [127.5, 50.25], "to": [126.6, 45.75], "side": "soviet" }
+        ] },
+      "caption": { "en": "MANCHURIA · 9 AUGUST 1945", "tr": "MANÇURYA · 9 AĞUSTOS 1945" },
+      "characters": [],
+      "action": "Three red Soviet arrows burst into Manchuria from the west, east and north and converge on its cities; then a single pulse marks Nagasaki to the south-east.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Just after midnight, some 1.5 million Soviet troops pour into Manchuria from three directions.",
+          "tr": "Gece yarısından hemen sonra yaklaşık 1,5 milyon Sovyet askeri Mançurya'ya üç yönden akın eder." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "At 11:02 the same morning, a second atomic bomb falls on Nagasaki. About 40,000 people die at once.",
+          "tr": "Aynı sabah saat 11.02'de ikinci atom bombası Nagazaki'ye düşer. Yaklaşık 40.000 kişi anında ölür." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "bunker", "action": "discussion", "time": "night" },
+      "caption": { "en": "TOKYO · PALACE AIR-RAID SHELTER · 10 AUGUST 1945, 02:00", "tr": "TOKYO · SARAY SIĞINAĞI · 10 AĞUSTOS 1945, 02.00" },
+      "characters": ["hirohito", "suzuki", "togo", "anami"],
+      "action": "A cramped, humid bunker lit by a single lamp. Ministers in uniform and dark suits sit in rigid rows; the Emperor sits apart at the head. Suzuki rises and bows; the Emperor speaks, and several men bow their heads.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Beneath the palace, the war council is split three against three. Suzuki asks the Emperor to decide.",
+          "tr": "Sarayın altında savaş konseyi üçe üç bölünmüştür. Suzuki kararı İmparator'a bırakır." },
+        { "speaker": "togo", "type": "document", "sourceIds": ["g14-015"],
+          "en": "…with the understanding that the said declaration does not comprise any demand",
+          "tr": "…söz konusu bildirinin, Majestelerinin egemen bir hükümdar olarak yetkilerini zedeleyen" },
+        { "speaker": "togo", "type": "document", "sourceIds": ["g14-015"],
+          "en": "which prejudices the prerogatives of His Majesty as a Sovereign Ruler.",
+          "tr": "hiçbir talep içermediği anlayışıyla." },
+        { "speaker": "byrnes", "type": "document", "sourceIds": ["g14-015"],
+          "en": "From the moment of surrender the authority of the Emperor and the Japanese Government to rule the state",
+          "tr": "Teslim anından itibaren İmparator'un ve Japon Hükümeti'nin devleti yönetme yetkisi" },
+        { "speaker": "byrnes", "type": "document", "sourceIds": ["g14-015"],
+          "en": "shall be subject to the Supreme Commander of the Allied Powers…",
+          "tr": "Müttefik Devletler Başkomutanı'na tabi olacaktır…" }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "street", "listeners": "crowd", "nation": "jp", "time": "day", "weather": "clear" },
+      "caption": { "en": "JAPAN · 15 AUGUST 1945 · NOON", "tr": "JAPONYA · 15 AĞUSTOS 1945 · ÖĞLE" },
+      "characters": ["hirohito", "crowd", "civilian_woman", "soldier_jp"],
+      "action": "Under a blazing summer sun, people stand in silence around a loudspeaker in a ruined street; some bow, a soldier lowers his head, a woman covers her face.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Overnight, rebel officers occupy the palace grounds and hunt for the Emperor's recording. They fail.",
+          "tr": "Gece boyunca asi subaylar saray bahçesini işgal edip İmparator'un kaydını arar. Başaramazlar." },
+        { "speaker": "hirohito", "type": "quote", "sourceIds": ["g14-014"],
+          "en": "…the war situation has developed not necessarily to Japan's advantage…",
+          "tr": "…savaş durumu pek de Japonya'nın lehine gelişmemiştir…" },
+        { "speaker": "hirohito", "type": "quote", "sourceIds": ["g14-014"],
+          "en": "…the enemy has begun to employ a new and most cruel bomb…",
+          "tr": "…düşman yeni ve son derece acımasız bir bomba kullanmaya başlamıştır…" },
+        { "speaker": "hirohito", "type": "quote", "sourceIds": ["g14-014"],
+          "en": "…by enduring the unendurable and suffering what is insufferable.",
+          "tr": "…katlanılamaz olana katlanarak ve dayanılmaz olana dayanarak." }
+      ]
+    },
+    {
+      "kit": "street",
+      "params": { "mood": "celebration", "city": "london" },
+      "caption": { "en": "WASHINGTON · LONDON · 14–15 AUGUST 1945", "tr": "WASHINGTON · LONDRA · 14–15 AĞUSTOS 1945" },
+      "characters": ["truman", "attlee", "crowd"],
+      "action": "Night crowds, searchlights and waving hats fill the streets; the celebration slowly fades into a dark map where Soviet arrows are still moving.",
+      "lines": [
+        { "speaker": "truman", "type": "quote", "sourceIds": ["g14-001"],
+          "en": "I deem this reply a full acceptance of the Potsdam Declaration",
+          "tr": "Bu yanıtı Potsdam Bildirisi'nin tam olarak kabulü sayıyorum;" },
+        { "speaker": "truman", "type": "quote", "sourceIds": ["g14-001"],
+          "en": "which specifies the unconditional surrender of Japan.",
+          "tr": "bu bildiri Japonya'nın kayıtsız şartsız teslimiyetini öngörmektedir." },
+        { "speaker": "attlee", "type": "quote", "sourceIds": ["g14-025"],
+          "en": "Japan has today surrendered. The last of our enemies is laid low.",
+          "tr": "Japonya bugün teslim oldu. Düşmanlarımızın sonuncusu da yere serildi." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Yet in Manchuria, Korea, Sakhalin and the Kurils the Red Army fights on. Asia's future is undecided.",
+          "tr": "Ama Mançurya'da, Kore'de, Sahalin'de ve Kurillerde Kızıl Ordu savaşmayı sürdürür. Asya'nın geleceği belirsizdir." }
+      ]
+    }
+  ],
+  "sourceIds": ["g14-001", "g14-003", "g14-008", "g14-011", "g14-014", "g14-015", "g14-017", "g14-025"]
+}

@@ -1,0 +1,2047 @@
+[
+  {
+    "id": "g06-001",
+    "type": "book",
+    "title": "A World at Arms: A Global History of World War II",
+    "author": "Gerhard L. Weinberg",
+    "publisher": "Cambridge University Press",
+    "year": "1994",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Global strategic context: Germany-first, Japanese conquests, Axis coordination, Midway, Case Blue."
+  },
+  {
+    "id": "g06-002",
+    "type": "book",
+    "title": "World War II: A New History",
+    "author": "Evan Mawdsley",
+    "publisher": "Cambridge University Press",
+    "year": "2009",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Chronology and interpretation of the first half of 1942 on all fronts."
+  },
+  {
+    "id": "g06-003",
+    "type": "book",
+    "title": "All Hell Let Loose: The World at War 1939-1945",
+    "author": "Max Hastings",
+    "publisher": "HarperPress",
+    "year": "2011",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Narrative of Singapore, Burma, Bataan, Kharkov, Gazala and home fronts; human experience."
+  },
+  {
+    "id": "g06-004",
+    "type": "book",
+    "title": "The Second World War",
+    "author": "Antony Beevor",
+    "publisher": "Weidenfeld & Nicolson",
+    "year": "2012",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Operational narrative for Eastern Front, North Africa and the Pacific, January-June 1942."
+  },
+  {
+    "id": "g06-005",
+    "type": "book",
+    "title": "A War to Be Won: Fighting the Second World War",
+    "author": "Williamson Murray and Allan R. Millett",
+    "publisher": "Belknap Press of Harvard University Press",
+    "year": "2000",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Military analysis of Japanese offensive, Coral Sea, Midway, Gazala, Kharkov and Blau."
+  },
+  {
+    "id": "g06-006",
+    "type": "memoir",
+    "title": "The Second World War, Volume IV: The Hinge of Fate",
+    "author": "Winston S. Churchill",
+    "publisher": "Cassell",
+    "year": "1951",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Churchill's account of Singapore ('worst disaster'), confidence vote, Malta, Tobruk news at the White House ('Defeat is one thing; disgrace is another')."
+  },
+  {
+    "id": "g06-007",
+    "type": "book",
+    "title": "The Second World War: A Complete History",
+    "author": "Martin Gilbert",
+    "publisher": "Weidenfeld & Nicolson",
+    "year": "1989",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Day-by-day chronology including Holocaust events, Lidice, Struma and Heydrich."
+  },
+  {
+    "id": "g06-008",
+    "type": "book",
+    "title": "Why the Allies Won",
+    "author": "Richard Overy",
+    "publisher": "Jonathan Cape",
+    "year": "1995",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Allied production and the argument that 1942 was the turning point in mobilising resources."
+  },
+  {
+    "id": "g06-009",
+    "type": "book",
+    "title": "The Wages of Destruction: The Making and Breaking of the Nazi Economy",
+    "author": "Adam Tooze",
+    "publisher": "Allen Lane",
+    "year": "2006",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-06"
+    ],
+    "note": "German economic constraints in 1942, Todt's death and Speer's appointment, oil and the Caucasus goal."
+  },
+  {
+    "id": "g06-010",
+    "type": "book",
+    "title": "The Third Reich at War",
+    "author": "Richard J. Evans",
+    "publisher": "Allen Lane",
+    "year": "2008",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Nazi Germany in 1942: Wannsee, Reichstag session of 26 April, bombing of Lübeck and Cologne, Heydrich."
+  },
+  {
+    "id": "g06-011",
+    "type": "book",
+    "title": "Hitler 1936-1945: Nemesis",
+    "author": "Ian Kershaw",
+    "publisher": "Allen Lane",
+    "year": "2000",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Hitler's decisions in winter/spring 1942, the 30 January speech, 26 April Reichstag speech, Directive 41."
+  },
+  {
+    "id": "g06-012",
+    "type": "document",
+    "title": "Protocol of the Wannsee Conference (Besprechungsprotokoll), 20 January 1942 (Nuremberg document NG-2586-G)",
+    "author": "Reich Security Main Office (RSHA); drafted by Adolf Eichmann for Reinhard Heydrich",
+    "publisher": "Political Archive of the German Foreign Office; exhibited at the House of the Wannsee Conference memorial",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-01"
+    ],
+    "note": "Participants, the table of about 11 million Jews (incl. 'Turkey (European part)' 55,500), euphemistic language; copy no. 16 of 30, found in 1947."
+  },
+  {
+    "id": "g06-013",
+    "type": "book",
+    "title": "The Villa, the Lake, the Meeting: Wannsee and the Final Solution",
+    "author": "Mark Roseman",
+    "publisher": "Allen Lane",
+    "year": "2002",
+    "url": "",
+    "months": [
+      "1942-01"
+    ],
+    "note": "Interpretation: Wannsee coordinated and extended an already-evolving genocide; Heydrich's assertion of authority."
+  },
+  {
+    "id": "g06-014",
+    "type": "book",
+    "title": "The Origins of the Final Solution: The Evolution of Nazi Jewish Policy, September 1939 - March 1942",
+    "author": "Christopher R. Browning, with contributions by Jürgen Matthäus",
+    "publisher": "University of Nebraska Press and Yad Vashem",
+    "year": "2004",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-03"
+    ],
+    "note": "Incremental decision-making in 1941, Chelmno and Belzec, the start of Operation Reinhard."
+  },
+  {
+    "id": "g06-015",
+    "type": "book",
+    "title": "The Destruction of the European Jews (3rd edition)",
+    "author": "Raul Hilberg",
+    "publisher": "Yale University Press",
+    "year": "2003",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-03",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Bureaucratic machinery of deportation; ministries' role; deportations from Slovakia, France and the General Government."
+  },
+  {
+    "id": "g06-016",
+    "type": "book",
+    "title": "The Years of Extermination: Nazi Germany and the Jews, 1939-1945",
+    "author": "Saul Friedländer",
+    "publisher": "HarperCollins",
+    "year": "2007",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Victims' voices and the spread of deportations in spring 1942."
+  },
+  {
+    "id": "g06-017",
+    "type": "book",
+    "title": "Belzec, Sobibor, Treblinka: The Operation Reinhard Death Camps",
+    "author": "Yitzhak Arad",
+    "publisher": "Indiana University Press",
+    "year": "1987",
+    "url": "",
+    "months": [
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Start of killing at Belzec (17 March 1942), Lublin deportations, opening of Sobibor, scale of Operation Reinhard."
+  },
+  {
+    "id": "g06-018",
+    "type": "book",
+    "title": "Auschwitz Chronicle, 1939-1945",
+    "author": "Danuta Czech",
+    "publisher": "Henry Holt",
+    "year": "1990",
+    "url": "",
+    "months": [
+      "1942-03",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "First RSHA transports: Slovak women from Poprad arriving 26 March 1942; first transport from France arriving 30 March 1942."
+  },
+  {
+    "id": "g06-019",
+    "type": "book",
+    "title": "Holocaust: The Nazi Persecution and Murder of the Jews",
+    "author": "Peter Longerich",
+    "publisher": "Oxford University Press",
+    "year": "2010",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-03",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Escalation from regional killing to Europe-wide programme in spring-summer 1942."
+  },
+  {
+    "id": "g06-020",
+    "type": "memoir",
+    "title": "The Goebbels Diaries 1942-1943",
+    "author": "Joseph Goebbels; edited and translated by Louis P. Lochner",
+    "publisher": "Doubleday",
+    "year": "1948",
+    "url": "",
+    "months": [
+      "1942-03",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Entry of 27 March 1942 on the 'evacuation' of Jews from Lublin; reactions to Lübeck, Heydrich's death."
+  },
+  {
+    "id": "g06-021",
+    "type": "book",
+    "title": "Bloodlands: Europe Between Hitler and Stalin",
+    "author": "Timothy Snyder",
+    "publisher": "Basic Books",
+    "year": "2010",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-03",
+      "1942-06"
+    ],
+    "note": "Leningrad hunger, killing sites of Operation Reinhard, scale of civilian deaths."
+  },
+  {
+    "id": "g06-022",
+    "type": "book",
+    "title": "Ghetto in Flames: The Struggle and Destruction of the Jews in Vilna in the Holocaust",
+    "author": "Yitzhak Arad",
+    "publisher": "Yad Vashem",
+    "year": "1980",
+    "url": "",
+    "months": [
+      "1942-01"
+    ],
+    "note": "Abba Kovner's proclamation of 1 January 1942 and founding of the FPO (United Partisan Organisation) on 21 January 1942."
+  },
+  {
+    "id": "g06-023",
+    "type": "memoir",
+    "title": "The Diary of a Young Girl: The Definitive Edition",
+    "author": "Anne Frank; ed. Otto H. Frank and Mirjam Pressler; trans. Susan Massotty",
+    "publisher": "Doubleday",
+    "year": "1995",
+    "url": "",
+    "months": [
+      "1942-06"
+    ],
+    "note": "First diary entry, 12 June 1942."
+  },
+  {
+    "id": "g06-024",
+    "type": "book",
+    "title": "The Holocaust: A New History",
+    "author": "Laurence Rees",
+    "publisher": "Viking",
+    "year": "2017",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-03",
+      "1942-06"
+    ],
+    "note": "Wannsee in context; spring 1942 expansion of the killing; Slovak and French deportations."
+  },
+  {
+    "id": "g06-025",
+    "type": "document",
+    "title": "Documents on the Holocaust: Selected Sources on the Destruction of the Jews of Germany and Austria, Poland, and the Soviet Union",
+    "author": "Yitzhak Arad, Yisrael Gutman and Abraham Margaliot (eds.)",
+    "publisher": "Yad Vashem",
+    "year": "1981",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-03"
+    ],
+    "note": "English translations of the Wannsee protocol and of the Vilna pioneer youth proclamation of 1 January 1942."
+  },
+  {
+    "id": "g06-026",
+    "type": "book",
+    "title": "The Politics of Genocide: The Holocaust in Hungary",
+    "author": "Randolph L. Braham",
+    "publisher": "Columbia University Press",
+    "year": "1981",
+    "url": "",
+    "months": [
+      "1942-01"
+    ],
+    "note": "The Hungarian army and gendarmerie massacre of Serbs and Jews in Novi Sad and southern Bačka, January 1942."
+  },
+  {
+    "id": "g06-027",
+    "type": "book",
+    "title": "The Terrible Secret: Suppression of the Truth about Hitler's 'Final Solution'",
+    "author": "Walter Laqueur",
+    "publisher": "Weidenfeld & Nicolson",
+    "year": "1980",
+    "url": "",
+    "months": [
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "The Bund report of May 1942, BBC broadcast of 2 June and British press coverage in June 1942."
+  },
+  {
+    "id": "g06-028",
+    "type": "book",
+    "title": "Auschwitz and the Allies",
+    "author": "Martin Gilbert",
+    "publisher": "Michael Joseph",
+    "year": "1981",
+    "url": "",
+    "months": [
+      "1942-06"
+    ],
+    "note": "How news of mass murder reached the West in mid-1942."
+  },
+  {
+    "id": "g06-029",
+    "type": "document",
+    "title": "Hitler: Speeches and Proclamations 1932-1945",
+    "author": "Max Domarus (ed.)",
+    "publisher": "Bolchazy-Carducci",
+    "year": "1990-2004",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-04"
+    ],
+    "note": "Sportpalast speech of 30 January 1942; Reichstag speech and resolution of 26 April 1942."
+  },
+  {
+    "id": "g06-030",
+    "type": "document",
+    "title": "Hitler's War Directives 1939-1945",
+    "author": "H. R. Trevor-Roper (ed.)",
+    "publisher": "Sidgwick & Jackson",
+    "year": "1964",
+    "url": "",
+    "months": [
+      "1942-04",
+      "1942-06"
+    ],
+    "note": "Directive No. 41 of 5 April 1942 setting the aims of the summer offensive (Case Blue)."
+  },
+  {
+    "id": "g06-031",
+    "type": "document",
+    "title": "The Halder War Diary 1939-1942",
+    "author": "Franz Halder; ed. Charles Burdick and Hans-Adolf Jacobsen",
+    "publisher": "Presidio Press",
+    "year": "1988",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "German Army chief of staff's view of the winter crisis, Kharkov and preparations for Blau."
+  },
+  {
+    "id": "g06-032",
+    "type": "book",
+    "title": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality",
+    "author": "Selim Deringil",
+    "publisher": "Cambridge University Press",
+    "year": "1989",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "İnönü's neutrality, the von Papen bomb affair and Soviet-Turkish tension, German pressure in 1942, economic strain."
+  },
+  {
+    "id": "g06-033",
+    "type": "book",
+    "title": "Death on the Black Sea: The Untold Story of the Struma and World War II's Holocaust at Sea",
+    "author": "Douglas Frantz and Catherine Collins",
+    "publisher": "Ecco (HarperCollins)",
+    "year": "2003",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02"
+    ],
+    "note": "Struma's ten weeks at Istanbul, British and Turkish decisions, towing out on 23 February, sinking by a Soviet submarine, survivor David Stoliar."
+  },
+  {
+    "id": "g06-034",
+    "type": "book",
+    "title": "Turkey, the Jews, and the Holocaust",
+    "author": "Corry Guttstadt",
+    "publisher": "Cambridge University Press",
+    "year": "2013",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03"
+    ],
+    "note": "Turkish refugee and transit policy, Struma, Turkish Jews in Nazi-occupied Europe."
+  },
+  {
+    "id": "g06-035",
+    "type": "book",
+    "title": "Turkey and the Holocaust: Turkey's Role in Rescuing Turkish and European Jewry from Nazi Persecution, 1933-1945",
+    "author": "Stanford J. Shaw",
+    "publisher": "Macmillan / New York University Press",
+    "year": "1993",
+    "url": "",
+    "months": [
+      "1942-02"
+    ],
+    "note": "The Turkish government's official case on refugee policy; used alongside critical accounts for balance."
+  },
+  {
+    "id": "g06-036",
+    "type": "memoir",
+    "title": "Memoirs",
+    "author": "Franz von Papen; trans. Brian Connell",
+    "publisher": "André Deutsch",
+    "year": "1952",
+    "url": "",
+    "months": [
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-06"
+    ],
+    "note": "Von Papen's account of the bomb attack in Ankara on 24 February 1942 and of German-Turkish relations in 1942."
+  },
+  {
+    "id": "g06-037",
+    "type": "memoir",
+    "title": "Special Tasks: The Memoirs of an Unwanted Witness - A Soviet Spymaster",
+    "author": "Pavel Sudoplatov and Anatoli Sudoplatov, with Jerrold L. and Leona P. Schecter",
+    "publisher": "Little, Brown",
+    "year": "1994",
+    "url": "",
+    "months": [
+      "1942-02"
+    ],
+    "note": "Soviet intelligence veteran's claim that the attempt on von Papen was an NKVD operation organised by Naum Eitingon."
+  },
+  {
+    "id": "g06-038",
+    "type": "book",
+    "title": "Turkey: A Modern History",
+    "author": "Erik J. Zürcher",
+    "publisher": "I.B. Tauris",
+    "year": "1993",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-03",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Single-party era under İnönü, wartime economy, mobilisation, shortages and black market."
+  },
+  {
+    "id": "g06-039",
+    "type": "book",
+    "title": "Uneven Centuries: Economic Development of Turkey since 1820",
+    "author": "Şevket Pamuk",
+    "publisher": "Princeton University Press",
+    "year": "2018",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-03",
+      "1942-04",
+      "1942-05"
+    ],
+    "note": "Wartime inflation, fall in output, state purchases and the burden on peasants and wage earners."
+  },
+  {
+    "id": "g06-040",
+    "type": "book",
+    "title": "Türkiye'de Millî Şef Dönemi (1938-1945)",
+    "author": "Cemil Koçak",
+    "publisher": "İletişim Yayınları",
+    "year": "1996",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Domestic and foreign policy of the İnönü era; Saydam government; rationing and the National Protection Law."
+  },
+  {
+    "id": "g06-041",
+    "type": "book",
+    "title": "The Evasive Neutral: Germany, Britain, and the Quest for a Turkish Alliance in the Second World War",
+    "author": "Frank G. Weber",
+    "publisher": "University of Missouri Press",
+    "year": "1979",
+    "url": "",
+    "months": [
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "German courting of Ankara, arms and chrome questions, Turkish fear of both Germany and the USSR in 1942."
+  },
+  {
+    "id": "g06-042",
+    "type": "book",
+    "title": "Istanbul Intrigues",
+    "author": "Barry Rubin",
+    "publisher": "McGraw-Hill",
+    "year": "1989",
+    "url": "",
+    "months": [
+      "1942-02",
+      "1942-06"
+    ],
+    "note": "Istanbul and Ankara as centres of wartime espionage; the von Papen bomb affair; refugee traffic."
+  },
+  {
+    "id": "g06-043",
+    "type": "book",
+    "title": "Turkey's Politics: The Transition to a Multi-Party System",
+    "author": "Kemal H. Karpat",
+    "publisher": "Princeton University Press",
+    "year": "1959",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-05"
+    ],
+    "note": "Social and economic hardship of the war years under single-party rule."
+  },
+  {
+    "id": "g06-044",
+    "type": "document",
+    "title": "Ayın Tarihi (official monthly chronicle of news and documents), 1942 issues",
+    "author": "Basın Yayın Umum Müdürlüğü (Turkish Directorate General of Press)",
+    "publisher": "Başvekâlet Matbaası, Ankara",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Official Turkish record of government statements and domestic news for 1942."
+  },
+  {
+    "id": "g06-045",
+    "type": "book",
+    "title": "When Titans Clashed: How the Red Army Stopped Hitler",
+    "author": "David M. Glantz and Jonathan M. House",
+    "publisher": "University Press of Kansas",
+    "year": "1995",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Soviet winter offensive, Lyuban and Rzhev-Vyazma, Kerch, Kharkov, opening of Blau."
+  },
+  {
+    "id": "g06-046",
+    "type": "book",
+    "title": "The Road to Stalingrad: Stalin's War with Germany, Volume One",
+    "author": "John Erickson",
+    "publisher": "Harper & Row",
+    "year": "1975",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Stavka decision of 5 January 1942 for a general offensive; spring 1942 planning; Kharkov and Crimea."
+  },
+  {
+    "id": "g06-047",
+    "type": "book",
+    "title": "Kharkov 1942: Anatomy of a Military Disaster Through Soviet Eyes",
+    "author": "David M. Glantz",
+    "publisher": "Ian Allan",
+    "year": "1998",
+    "url": "",
+    "months": [
+      "1942-05"
+    ],
+    "note": "Timoshenko's offensive of 12 May, German counter-stroke of 17 May, encirclement and losses."
+  },
+  {
+    "id": "g06-048",
+    "type": "book",
+    "title": "Death of the Wehrmacht: The German Campaigns of 1942",
+    "author": "Robert M. Citino",
+    "publisher": "University Press of Kansas",
+    "year": "2007",
+    "url": "",
+    "months": [
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Operations Trappenjagd (Kerch), Fridericus (Kharkov), Gazala, Tobruk and the opening of Blau."
+  },
+  {
+    "id": "g06-049",
+    "type": "book",
+    "title": "Thunder in the East: The Nazi-Soviet War 1941-1945",
+    "author": "Evan Mawdsley",
+    "publisher": "Hodder Arnold",
+    "year": "2005",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Assessment of Stalin's over-ambitious winter offensive and the costly spring of 1942."
+  },
+  {
+    "id": "g06-050",
+    "type": "speech",
+    "title": "Order of the Day No. 55 of the People's Commissar of Defence, 23 February 1942 (in: On the Great Patriotic War of the Soviet Union)",
+    "author": "Joseph Stalin",
+    "publisher": "Foreign Languages Publishing House, Moscow",
+    "year": "1946",
+    "url": "",
+    "months": [
+      "1942-02"
+    ],
+    "note": "Red Army Day order: 'Hitlers come and go, but the German people, and the German state, remain.'"
+  },
+  {
+    "id": "g06-051",
+    "type": "book",
+    "title": "Leningrad: Tragedy of a City under Siege, 1941-44",
+    "author": "Anna Reid",
+    "publisher": "Bloomsbury",
+    "year": "2011",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-04"
+    ],
+    "note": "Hunger winter of 1941-42, Ladoga ice road, evacuation, spring 1942."
+  },
+  {
+    "id": "g06-052",
+    "type": "book",
+    "title": "Stalingrad",
+    "author": "Antony Beevor",
+    "publisher": "Viking",
+    "year": "1998",
+    "url": "",
+    "months": [
+      "1942-06"
+    ],
+    "note": "Genesis of Operation Blau; the Reichel affair; opening of the offensive on 28 June 1942."
+  },
+  {
+    "id": "g06-053",
+    "type": "book",
+    "title": "Where the Iron Crosses Grow: The Crimea 1941-44",
+    "author": "Robert Forczyk",
+    "publisher": "Osprey",
+    "year": "2014",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Feodosia (January), Operation Trappenjagd on the Kerch peninsula (May), final assault on Sevastopol (June)."
+  },
+  {
+    "id": "g06-054",
+    "type": "memoir",
+    "title": "Lost Victories",
+    "author": "Erich von Manstein",
+    "publisher": "Methuen",
+    "year": "1958",
+    "url": "",
+    "months": [
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "German commander's account of Kerch and Sevastopol (used critically)."
+  },
+  {
+    "id": "g06-055",
+    "type": "book",
+    "title": "Stalin's Wars: From World War to Cold War, 1939-1953",
+    "author": "Geoffrey Roberts",
+    "publisher": "Yale University Press",
+    "year": "2006",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Stalin's strategy in 1942, Order No. 55, Molotov's London and Washington missions, the second-front question."
+  },
+  {
+    "id": "g06-056",
+    "type": "book",
+    "title": "The Mediterranean and Middle East, Volume III: British Fortunes Reach Their Lowest Ebb (September 1941 to September 1942)",
+    "author": "I. S. O. Playfair et al.",
+    "publisher": "HMSO (History of the Second World War, UK Military Series)",
+    "year": "1960",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "British official history: Rommel's January counter-stroke, Malta convoys, Gazala, fall of Tobruk, retreat to El Alamein."
+  },
+  {
+    "id": "g06-057",
+    "type": "memoir",
+    "title": "The Rommel Papers",
+    "author": "Erwin Rommel; ed. B. H. Liddell Hart",
+    "publisher": "Collins",
+    "year": "1953",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Rommel's own account of the January offensive, Gazala and Tobruk."
+  },
+  {
+    "id": "g06-058",
+    "type": "book",
+    "title": "Pendulum of War: The Three Battles of El Alamein",
+    "author": "Niall Barr",
+    "publisher": "Jonathan Cape",
+    "year": "2004",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Eighth Army's problems in the first half of 1942 and the retreat to the Alamein line."
+  },
+  {
+    "id": "g06-059",
+    "type": "book",
+    "title": "Fortress Malta: An Island Under Siege, 1940-1943",
+    "author": "James Holland",
+    "publisher": "Orion",
+    "year": "2003",
+    "url": "",
+    "months": [
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "The spring 1942 air siege, the George Cross, Spitfire deliveries, hunger and the June convoys."
+  },
+  {
+    "id": "g06-060",
+    "type": "book",
+    "title": "The Crucible of War: Year of Alamein 1942",
+    "author": "Barrie Pitt",
+    "publisher": "Jonathan Cape",
+    "year": "1982",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Desert campaign from the January withdrawal to Gazala and the fall of Tobruk."
+  },
+  {
+    "id": "g06-061",
+    "type": "document",
+    "title": "Message from King George VI to the Governor of Malta awarding the George Cross, 15 April 1942",
+    "author": "King George VI",
+    "publisher": "Official text (published in the press and displayed in Malta)",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-04"
+    ],
+    "note": "Text of the award to 'the Island Fortress of Malta'."
+  },
+  {
+    "id": "g06-062",
+    "type": "book",
+    "title": "Cairo in the War 1939-1945",
+    "author": "Artemis Cooper",
+    "publisher": "Hamish Hamilton",
+    "year": "1989",
+    "url": "",
+    "months": [
+      "1942-02",
+      "1942-06"
+    ],
+    "note": "The Abdin (Abdeen) Palace incident of 4 February 1942; Cairo's 'Flap' as Rommel approached in late June."
+  },
+  {
+    "id": "g06-063",
+    "type": "book",
+    "title": "Pacific Crucible: War at Sea in the Pacific, 1941-1942",
+    "author": "Ian W. Toll",
+    "publisher": "W. W. Norton",
+    "year": "2012",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "US carrier raids, Doolittle Raid, codebreaking, Coral Sea and Midway."
+  },
+  {
+    "id": "g06-064",
+    "type": "book",
+    "title": "Tower of Skulls: A History of the Asia-Pacific War, July 1937 - May 1942",
+    "author": "Richard B. Frank",
+    "publisher": "W. W. Norton",
+    "year": "2020",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05"
+    ],
+    "note": "Japanese conquest of Malaya, the Philippines, the Dutch East Indies and Burma; China theatre."
+  },
+  {
+    "id": "g06-065",
+    "type": "book",
+    "title": "The Fall of the Philippines (United States Army in World War II: The War in the Pacific)",
+    "author": "Louis Morton",
+    "publisher": "Office of the Chief of Military History, Department of the Army",
+    "year": "1953",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-03",
+      "1942-04",
+      "1942-05"
+    ],
+    "note": "Bataan and Corregidor; MacArthur's 15 January message; surrender of Bataan (9 April) and Corregidor (6 May)."
+  },
+  {
+    "id": "g06-066",
+    "type": "book",
+    "title": "History of United States Naval Operations in World War II, Vol. III: The Rising Sun in the Pacific, 1931 - April 1942",
+    "author": "Samuel Eliot Morison",
+    "publisher": "Little, Brown",
+    "year": "1948",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04"
+    ],
+    "note": "Balikpapan, Java Sea, Sunda Strait, carrier raids, Indian Ocean context."
+  },
+  {
+    "id": "g06-067",
+    "type": "book",
+    "title": "History of United States Naval Operations in World War II, Vol. IV: Coral Sea, Midway and Submarine Actions, May 1942 - August 1942",
+    "author": "Samuel Eliot Morison",
+    "publisher": "Little, Brown",
+    "year": "1949",
+    "url": "",
+    "months": [
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Coral Sea and Midway; Aleutians."
+  },
+  {
+    "id": "g06-068",
+    "type": "book",
+    "title": "Shattered Sword: The Untold Story of the Battle of Midway",
+    "author": "Jonathan Parshall and Anthony Tully",
+    "publisher": "Potomac Books",
+    "year": "2005",
+    "url": "",
+    "months": [
+      "1942-06"
+    ],
+    "note": "Japanese-side reconstruction of Midway; refutes the 'five minutes' legend; losses."
+  },
+  {
+    "id": "g06-069",
+    "type": "book",
+    "title": "The First Team: Pacific Naval Air Combat from Pearl Harbor to Midway",
+    "author": "John B. Lundstrom",
+    "publisher": "Naval Institute Press",
+    "year": "1984",
+    "url": "",
+    "months": [
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Marshalls-Gilberts raid, Lae-Salamaua strike, Coral Sea ('Scratch one flattop!'), Midway air battles."
+  },
+  {
+    "id": "g06-070",
+    "type": "book",
+    "title": "The Battle of Midway",
+    "author": "Craig L. Symonds",
+    "publisher": "Oxford University Press",
+    "year": "2011",
+    "url": "",
+    "months": [
+      "1942-06"
+    ],
+    "note": "Decision-making on both sides; Nimitz's 'calculated risk'; role of individual commanders."
+  },
+  {
+    "id": "g06-071",
+    "type": "book",
+    "title": "Miracle at Midway",
+    "author": "Gordon W. Prange, with Donald M. Goldstein and Katherine V. Dillon",
+    "publisher": "McGraw-Hill",
+    "year": "1982",
+    "url": "",
+    "months": [
+      "1942-06"
+    ],
+    "note": "Classic narrative of Midway including the 'AF is short of water' ruse."
+  },
+  {
+    "id": "g06-072",
+    "type": "book",
+    "title": "The Defence and Fall of Singapore 1940-1942",
+    "author": "Brian P. Farrell",
+    "publisher": "Tempus",
+    "year": "2005",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02"
+    ],
+    "note": "Malayan campaign, the causeway, the island battle and Percival's surrender."
+  },
+  {
+    "id": "g06-073",
+    "type": "book",
+    "title": "Singapore 1942: Britain's Greatest Defeat",
+    "author": "Alan Warren",
+    "publisher": "Hambledon and London",
+    "year": "2002",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02"
+    ],
+    "note": "Slim River, Muar, the causeway, surrender at the Ford factory, prisoner numbers."
+  },
+  {
+    "id": "g06-074",
+    "type": "book",
+    "title": "Forgotten Armies: The Fall of British Asia, 1941-1945",
+    "author": "Christopher Bayly and Tim Harper",
+    "publisher": "Allen Lane",
+    "year": "2004",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05"
+    ],
+    "note": "Civilian experience of the collapse in Malaya and Burma; Sook Ching; refugee trek to India."
+  },
+  {
+    "id": "g06-075",
+    "type": "article",
+    "title": "The Battle of Singapore, the Massacre of Chinese and Understanding of the Issue in Postwar Japan",
+    "author": "Hayashi Hirofumi",
+    "publisher": "The Asia-Pacific Journal: Japan Focus",
+    "year": "2009",
+    "url": "",
+    "months": [
+      "1942-02"
+    ],
+    "note": "Sook Ching massacre: organisation, Japanese and Chinese estimates of victims."
+  },
+  {
+    "id": "g06-076",
+    "type": "book",
+    "title": "An Awkward Truth: The Bombing of Darwin, February 1942",
+    "author": "Peter Grose",
+    "publisher": "Allen & Unwin",
+    "year": "2009",
+    "url": "",
+    "months": [
+      "1942-02"
+    ],
+    "note": "Two raids on 19 February 1942, casualties, ships sunk, panic and the official silence."
+  },
+  {
+    "id": "g06-077",
+    "type": "memoir",
+    "title": "Defeat into Victory",
+    "author": "William Slim",
+    "publisher": "Cassell",
+    "year": "1956",
+    "url": "",
+    "months": [
+      "1942-03",
+      "1942-04",
+      "1942-05"
+    ],
+    "note": "Slim's account of the 1942 retreat from Burma to India."
+  },
+  {
+    "id": "g06-078",
+    "type": "book",
+    "title": "Burma: The Longest War 1941-45",
+    "author": "Louis Allen",
+    "publisher": "J. M. Dent",
+    "year": "1984",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05"
+    ],
+    "note": "Japanese invasion of Burma, Sittang bridge, fall of Rangoon, retreat."
+  },
+  {
+    "id": "g06-079",
+    "type": "book",
+    "title": "Stilwell and the American Experience in China, 1911-45",
+    "author": "Barbara W. Tuchman",
+    "publisher": "Macmillan",
+    "year": "1971",
+    "url": "",
+    "months": [
+      "1942-03",
+      "1942-04",
+      "1942-05"
+    ],
+    "note": "Stilwell in Burma and his walk-out to India; his 25 May 1942 remarks in Delhi."
+  },
+  {
+    "id": "g06-080",
+    "type": "book",
+    "title": "Forgotten Ally: China's World War II, 1937-1945",
+    "author": "Rana Mitter",
+    "publisher": "Houghton Mifflin Harcourt",
+    "year": "2013",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-03",
+      "1942-04",
+      "1942-05"
+    ],
+    "note": "China's place in the alliance, Changsha, Chinese troops in Burma, Japanese reprisals after the Doolittle Raid."
+  },
+  {
+    "id": "g06-081",
+    "type": "book",
+    "title": "Target Tokyo: Jimmy Doolittle and the Raid That Avenged Pearl Harbor",
+    "author": "James M. Scott",
+    "publisher": "W. W. Norton",
+    "year": "2015",
+    "url": "",
+    "months": [
+      "1942-04",
+      "1942-05"
+    ],
+    "note": "The raid of 18 April 1942 and the Zhejiang-Jiangxi campaign against Chinese civilians."
+  },
+  {
+    "id": "g06-082",
+    "type": "book",
+    "title": "Tears in the Darkness: The Story of the Bataan Death March and Its Aftermath",
+    "author": "Michael Norman and Elizabeth M. Norman",
+    "publisher": "Farrar, Straus and Giroux",
+    "year": "2009",
+    "url": "",
+    "months": [
+      "1942-04"
+    ],
+    "note": "Surrender of Bataan and the march to Camp O'Donnell; death estimates."
+  },
+  {
+    "id": "g06-083",
+    "type": "memoir",
+    "title": "Reminiscences",
+    "author": "Douglas MacArthur",
+    "publisher": "McGraw-Hill",
+    "year": "1964",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-03"
+    ],
+    "note": "MacArthur's departure from Corregidor and the 'I shall return' statement."
+  },
+  {
+    "id": "g06-084",
+    "type": "book",
+    "title": "American Caesar: Douglas MacArthur 1880-1964",
+    "author": "William Manchester",
+    "publisher": "Little, Brown",
+    "year": "1978",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-03",
+      "1942-05"
+    ],
+    "note": "MacArthur on Corregidor, PT-boat escape, arrival in Australia, Terowie statement."
+  },
+  {
+    "id": "g06-085",
+    "type": "memoir",
+    "title": "General Wainwright's Story",
+    "author": "Jonathan M. Wainwright",
+    "publisher": "Doubleday",
+    "year": "1946",
+    "url": "",
+    "months": [
+      "1942-05"
+    ],
+    "note": "Surrender of Corregidor and the message to President Roosevelt of 6 May 1942."
+  },
+  {
+    "id": "g06-086",
+    "type": "book",
+    "title": "Rising Sun, Falling Skies: The Disastrous Java Sea Campaign of World War II",
+    "author": "Jeffrey R. Cox",
+    "publisher": "Osprey",
+    "year": "2014",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03"
+    ],
+    "note": "Balikpapan, Badung Strait, Java Sea, Sunda Strait and the end of ABDA."
+  },
+  {
+    "id": "g06-087",
+    "type": "book",
+    "title": "The Thousand-Mile War: World War II in Alaska and the Aleutians",
+    "author": "Brian Garfield",
+    "publisher": "Doubleday",
+    "year": "1969",
+    "url": "",
+    "months": [
+      "1942-06"
+    ],
+    "note": "Dutch Harbor raids of 3-4 June and occupation of Kiska and Attu."
+  },
+  {
+    "id": "g06-088",
+    "type": "memoir",
+    "title": "\"And I Was There\": Pearl Harbor and Midway - Breaking the Secrets",
+    "author": "Edwin T. Layton, with Roger Pineau and John Costello",
+    "publisher": "William Morrow",
+    "year": "1985",
+    "url": "",
+    "months": [
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Nimitz's intelligence officer on codebreaking before Coral Sea and Midway."
+  },
+  {
+    "id": "g06-089",
+    "type": "memoir",
+    "title": "I Could Never Be So Lucky Again",
+    "author": "James H. Doolittle with Carroll V. Glines",
+    "publisher": "Bantam",
+    "year": "1991",
+    "url": "",
+    "months": [
+      "1942-04"
+    ],
+    "note": "Planning and flight of the Tokyo raid."
+  },
+  {
+    "id": "g06-090",
+    "type": "book",
+    "title": "War Without Mercy: Race and Power in the Pacific War",
+    "author": "John W. Dower",
+    "publisher": "Pantheon",
+    "year": "1986",
+    "url": "",
+    "months": [
+      "1942-02",
+      "1942-04"
+    ],
+    "note": "Racial hatred on both sides; context for the incarceration of Japanese Americans."
+  },
+  {
+    "id": "g06-091",
+    "type": "book",
+    "title": "China at War: Triumph and Tragedy in the Emergence of the New China",
+    "author": "Hans van de Ven",
+    "publisher": "Profile Books",
+    "year": "2017",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-05"
+    ],
+    "note": "Third Battle of Changsha; Chinese strategy in 1942; Zhejiang-Jiangxi campaign."
+  },
+  {
+    "id": "g06-092",
+    "type": "book",
+    "title": "The Most Dangerous Moment: The Japanese Assault on Ceylon 1942",
+    "author": "Michael Tomlinson",
+    "publisher": "William Kimber",
+    "year": "1976",
+    "url": "",
+    "months": [
+      "1942-04"
+    ],
+    "note": "Nagumo's Indian Ocean raid, Colombo and Trincomalee."
+  },
+  {
+    "id": "g06-093",
+    "type": "book",
+    "title": "The Raj at War: A People's History of India's Second World War",
+    "author": "Yasmin Khan",
+    "publisher": "The Bodley Head",
+    "year": "2015",
+    "url": "",
+    "months": [
+      "1942-03",
+      "1942-04",
+      "1942-05"
+    ],
+    "note": "Cripps Mission, refugees from Burma, Indian home front."
+  },
+  {
+    "id": "g06-094",
+    "type": "book",
+    "title": "Operation Drumbeat: The Dramatic True Story of Germany's First U-Boat Attacks Along the American Coast in World War II",
+    "author": "Michael Gannon",
+    "publisher": "Harper & Row",
+    "year": "1990",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03"
+    ],
+    "note": "U-123 and Hardegen; lack of coastal convoys and blackout; losses off the US coast."
+  },
+  {
+    "id": "g06-095",
+    "type": "book",
+    "title": "Hitler's U-Boat War: The Hunters, 1939-1942",
+    "author": "Clay Blair",
+    "publisher": "Random House",
+    "year": "1996",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Paukenschlag and the 'second happy time'; U-boat numbers and sinkings in American waters."
+  },
+  {
+    "id": "g06-096",
+    "type": "book",
+    "title": "History of United States Naval Operations in World War II, Vol. I: The Battle of the Atlantic, September 1939 - May 1943",
+    "author": "Samuel Eliot Morison",
+    "publisher": "Little, Brown",
+    "year": "1947",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-03",
+      "1942-05"
+    ],
+    "note": "US Navy's slow response off the East Coast; introduction of coastal convoys."
+  },
+  {
+    "id": "g06-097",
+    "type": "book",
+    "title": "The War at Sea 1939-1945, Volume II: The Period of Balance",
+    "author": "Stephen W. Roskill",
+    "publisher": "HMSO",
+    "year": "1956",
+    "url": "",
+    "months": [
+      "1942-02",
+      "1942-03",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Channel Dash, St Nazaire, Arctic convoys, Malta convoys Harpoon and Vigorous."
+  },
+  {
+    "id": "g06-098",
+    "type": "article",
+    "title": "Leading article on the escape of the German battle-cruisers through the Channel",
+    "author": "The Times (London)",
+    "publisher": "The Times",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-02"
+    ],
+    "note": "14 February 1942: comparison with the Duke of Medina Sidonia and the Armada."
+  },
+  {
+    "id": "g06-099",
+    "type": "book",
+    "title": "Into the Jaws of Death: The True Story of the Legendary Raid on Saint-Nazaire",
+    "author": "Robert Lyman",
+    "publisher": "Quercus",
+    "year": "2013",
+    "url": "",
+    "months": [
+      "1942-03"
+    ],
+    "note": "Operation Chariot, HMS Campbeltown, casualties and results."
+  },
+  {
+    "id": "g06-100",
+    "type": "book",
+    "title": "The Greatest Raid of All",
+    "author": "C. E. Lucas Phillips",
+    "publisher": "Heinemann",
+    "year": "1958",
+    "url": "",
+    "months": [
+      "1942-03"
+    ],
+    "note": "Classic account of the St Nazaire raid; five Victoria Crosses."
+  },
+  {
+    "id": "g06-101",
+    "type": "memoir",
+    "title": "Most Secret War: British Scientific Intelligence 1939-1945",
+    "author": "R. V. Jones",
+    "publisher": "Hamish Hamilton",
+    "year": "1978",
+    "url": "",
+    "months": [
+      "1942-02"
+    ],
+    "note": "Operation Biting at Bruneval (27-28 February 1942) and the capture of German radar equipment."
+  },
+  {
+    "id": "g06-102",
+    "type": "book",
+    "title": "The Bombing War: Europe 1939-1945",
+    "author": "Richard Overy",
+    "publisher": "Allen Lane",
+    "year": "2013",
+    "url": "",
+    "months": [
+      "1942-02",
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Area Bombing Directive, Lübeck, Rostock, Baedeker raids, Cologne; Boulogne-Billancourt raid on France."
+  },
+  {
+    "id": "g06-103",
+    "type": "book",
+    "title": "The Bomber Command War Diaries: An Operational Reference Book, 1939-1945",
+    "author": "Martin Middlebrook and Chris Everitt",
+    "publisher": "Viking",
+    "year": "1985",
+    "url": "",
+    "months": [
+      "1942-03",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Raid statistics: Lübeck, Rostock, Augsburg, Cologne (1,047 aircraft), Essen, Bremen."
+  },
+  {
+    "id": "g06-104",
+    "type": "memoir",
+    "title": "Bomber Offensive",
+    "author": "Arthur Harris",
+    "publisher": "Collins",
+    "year": "1947",
+    "url": "",
+    "months": [
+      "1942-02",
+      "1942-03",
+      "1942-05"
+    ],
+    "note": "Harris on taking over Bomber Command (22 February 1942), Lübeck and the Thousand-Bomber Raid."
+  },
+  {
+    "id": "g06-105",
+    "type": "book",
+    "title": "The Strategic Air Offensive against Germany 1939-1945 (4 vols.)",
+    "author": "Charles Webster and Noble Frankland",
+    "publisher": "HMSO",
+    "year": "1961",
+    "url": "",
+    "months": [
+      "1942-02",
+      "1942-03",
+      "1942-05"
+    ],
+    "note": "British official history; text of the Area Bombing Directive and Harris's message to crews."
+  },
+  {
+    "id": "g06-106",
+    "type": "book",
+    "title": "The Fire: The Bombing of Germany, 1940-1945",
+    "author": "Jörg Friedrich",
+    "publisher": "Columbia University Press",
+    "year": "2006",
+    "url": "",
+    "months": [
+      "1942-03",
+      "1942-05"
+    ],
+    "note": "German civilian experience of the Lübeck and Cologne raids."
+  },
+  {
+    "id": "g06-107",
+    "type": "document",
+    "title": "Air Ministry General Directive to Bomber Command ('Area Bombing Directive'), 14 February 1942",
+    "author": "Air Ministry (Deputy Chief of the Air Staff, N. H. Bottomley)",
+    "publisher": "Reproduced in Webster and Frankland, vol. IV",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-02"
+    ],
+    "note": "Primary object of operations to be the morale of the enemy civil population, in particular industrial workers."
+  },
+  {
+    "id": "g06-108",
+    "type": "document",
+    "title": "Message from Air Marshal Arthur Harris to aircrews before Operation Millennium, 30 May 1942",
+    "author": "Arthur Harris",
+    "publisher": "Reproduced in Webster and Frankland and in Middlebrook and Everitt",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-05"
+    ],
+    "note": "'Let him have it - right on the chin.'"
+  },
+  {
+    "id": "g06-109",
+    "type": "book",
+    "title": "Hitler's Hangman: The Life of Heydrich",
+    "author": "Robert Gerwarth",
+    "publisher": "Yale University Press",
+    "year": "2011",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Heydrich at Wannsee, in Prague, the assassination and the reprisals."
+  },
+  {
+    "id": "g06-110",
+    "type": "book",
+    "title": "The Killing of SS Obergruppenführer Reinhard Heydrich",
+    "author": "Callum MacDonald",
+    "publisher": "Macmillan",
+    "year": "1989",
+    "url": "",
+    "months": [
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Operation Anthropoid: Gabčík and Kubiš, the attack of 27 May, the church siege of 18 June."
+  },
+  {
+    "id": "g06-111",
+    "type": "book",
+    "title": "Prague in Black: Nazi Rule and Czech Nationalism",
+    "author": "Chad Bryant",
+    "publisher": "Harvard University Press",
+    "year": "2007",
+    "url": "",
+    "months": [
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "The 'Heydrichiáda' terror, Lidice and Ležáky, Czech society under occupation."
+  },
+  {
+    "id": "g06-112",
+    "type": "book",
+    "title": "France: The Dark Years, 1940-1944",
+    "author": "Julian Jackson",
+    "publisher": "Oxford University Press",
+    "year": "2001",
+    "url": "",
+    "months": [
+      "1942-03",
+      "1942-04",
+      "1942-06"
+    ],
+    "note": "Laval's return in April 1942, the yellow star in the occupied zone, the relève and Laval's 22 June speech."
+  },
+  {
+    "id": "g06-113",
+    "type": "book",
+    "title": "Vichy France: Old Guard and New Order, 1940-1944",
+    "author": "Robert O. Paxton",
+    "publisher": "Alfred A. Knopf",
+    "year": "1972",
+    "url": "",
+    "months": [
+      "1942-04",
+      "1942-06"
+    ],
+    "note": "Collaboration policy and Laval's second government."
+  },
+  {
+    "id": "g06-114",
+    "type": "book",
+    "title": "Vichy France and the Jews",
+    "author": "Michael R. Marrus and Robert O. Paxton",
+    "publisher": "Basic Books",
+    "year": "1981",
+    "url": "",
+    "months": [
+      "1942-03",
+      "1942-06"
+    ],
+    "note": "First deportation convoy from France (27 March 1942); preparations for mass round-ups in June 1942."
+  },
+  {
+    "id": "g06-115",
+    "type": "book",
+    "title": "Saboteurs: The Nazi Raid on America",
+    "author": "Michael Dobbs",
+    "publisher": "Alfred A. Knopf",
+    "year": "2004",
+    "url": "",
+    "months": [
+      "1942-06"
+    ],
+    "note": "Operation Pastorius landings on Long Island (13 June) and in Florida (17 June 1942)."
+  },
+  {
+    "id": "g06-116",
+    "type": "document",
+    "title": "Declaration by United Nations, Washington, 1 January 1942",
+    "author": "Governments of the United States, United Kingdom, USSR, China and 22 other nations",
+    "publisher": "US Department of State (official text)",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-01"
+    ],
+    "note": "Text and signatories; four signatures on 1 January, 22 more on 2 January."
+  },
+  {
+    "id": "g06-117",
+    "type": "document",
+    "title": "Anglo-Soviet Treaty of Alliance, London, 26 May 1942",
+    "author": "Governments of the United Kingdom and the USSR (signed by Anthony Eden and V. M. Molotov)",
+    "publisher": "Official text (Treaty Series)",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-05"
+    ],
+    "note": "Twenty-year alliance; no separate peace; post-war collaboration."
+  },
+  {
+    "id": "g06-118",
+    "type": "book",
+    "title": "Roosevelt and Hopkins: An Intimate History",
+    "author": "Robert E. Sherwood",
+    "publisher": "Harper & Brothers",
+    "year": "1948",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "Arcadia, the naming of the 'United Nations', Molotov's visit to Washington, Churchill's June visit."
+  },
+  {
+    "id": "g06-119",
+    "type": "book",
+    "title": "Masters and Commanders: How Four Titans Won the War in the West, 1941-1945",
+    "author": "Andrew Roberts",
+    "publisher": "Allen Lane",
+    "year": "2008",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-04",
+      "1942-06"
+    ],
+    "note": "Arcadia and the Combined Chiefs; Marshall's April visit to London; the June Washington conference."
+  },
+  {
+    "id": "g06-120",
+    "type": "memoir",
+    "title": "War Diaries 1939-1945",
+    "author": "Field Marshal Lord Alanbrooke; ed. Alex Danchev and Daniel Todman",
+    "publisher": "Weidenfeld & Nicolson",
+    "year": "2001",
+    "url": "",
+    "months": [
+      "1942-02",
+      "1942-04",
+      "1942-06"
+    ],
+    "note": "British CIGS on Singapore, Marshall's visit and the fall of Tobruk."
+  },
+  {
+    "id": "g06-121",
+    "type": "speech",
+    "title": "State of the Union Address, 6 January 1942",
+    "author": "Franklin D. Roosevelt",
+    "publisher": "The Public Papers and Addresses of Franklin D. Roosevelt, 1942 volume",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-01"
+    ],
+    "note": "Production targets: 60,000 aircraft and 45,000 tanks in 1942; 'overwhelming' superiority in munitions."
+  },
+  {
+    "id": "g06-122",
+    "type": "speech",
+    "title": "Broadcast on the fall of Singapore, 15 February 1942",
+    "author": "Winston S. Churchill",
+    "publisher": "BBC broadcast (text in Churchill's collected speeches)",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-02"
+    ],
+    "note": "'Singapore has fallen.' Call for calm and determination."
+  },
+  {
+    "id": "g06-123",
+    "type": "document",
+    "title": "Executive Order 9066: Authorizing the Secretary of War to Prescribe Military Areas, 19 February 1942",
+    "author": "Franklin D. Roosevelt",
+    "publisher": "US National Archives (Federal Register, 7 FR 1407)",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-02"
+    ],
+    "note": "Text of the order that enabled the removal of Japanese Americans from the West Coast."
+  },
+  {
+    "id": "g06-124",
+    "type": "book",
+    "title": "Prisoners Without Trial: Japanese Americans in World War II",
+    "author": "Roger Daniels",
+    "publisher": "Hill and Wang",
+    "year": "1993",
+    "url": "",
+    "months": [
+      "1942-02",
+      "1942-03",
+      "1942-05"
+    ],
+    "note": "EO 9066, exclusion orders, assembly centres; about 120,000 people removed."
+  },
+  {
+    "id": "g06-125",
+    "type": "document",
+    "title": "Personal Justice Denied: Report of the Commission on Wartime Relocation and Internment of Civilians",
+    "author": "Commission on Wartime Relocation and Internment of Civilians",
+    "publisher": "US Government Printing Office",
+    "year": "1982",
+    "url": "",
+    "months": [
+      "1942-02",
+      "1942-03"
+    ],
+    "note": "Official finding that the removal was caused by 'race prejudice, war hysteria and a failure of political leadership'."
+  },
+  {
+    "id": "g06-126",
+    "type": "book",
+    "title": "By Order of the President: FDR and the Internment of Japanese Americans",
+    "author": "Greg Robinson",
+    "publisher": "Harvard University Press",
+    "year": "2001",
+    "url": "",
+    "months": [
+      "1942-02"
+    ],
+    "note": "Roosevelt's personal responsibility for EO 9066."
+  },
+  {
+    "id": "g06-127",
+    "type": "speech",
+    "title": "Fireside Chat on the National Economic Policy, 28 April 1942",
+    "author": "Franklin D. Roosevelt",
+    "publisher": "The Public Papers and Addresses of Franklin D. Roosevelt, 1942 volume",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-04"
+    ],
+    "note": "Home front sacrifice, price control, the Doolittle Raid kept secret."
+  },
+  {
+    "id": "g06-128",
+    "type": "book",
+    "title": "Freedom from Fear: The American People in Depression and War, 1929-1945",
+    "author": "David M. Kennedy",
+    "publisher": "Oxford University Press",
+    "year": "1999",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-04",
+      "1942-05"
+    ],
+    "note": "US mobilisation, War Production Board, rationing, Japanese American removal."
+  },
+  {
+    "id": "g06-129",
+    "type": "book",
+    "title": "The Taste of War: World War II and the Battle for Food",
+    "author": "Lizzie Collingham",
+    "publisher": "Allen Lane",
+    "year": "2011",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-05"
+    ],
+    "note": "Food as a weapon: Leningrad, rationing systems, hunger in neutral and occupied countries."
+  },
+  {
+    "id": "g06-130",
+    "type": "speech",
+    "title": "'Bataan Has Fallen', Voice of Freedom broadcast from Corregidor, 9 April 1942 (written by Salvador P. Lopez, read by Norman Reyes)",
+    "author": "Salvador P. Lopez / Norman Reyes",
+    "publisher": "USAFFE radio 'Voice of Freedom'",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-04"
+    ],
+    "note": "'Bataan has fallen, but the spirit that made it stand ... cannot fall!'"
+  },
+  {
+    "id": "g06-131",
+    "type": "document",
+    "title": "Letter of Instruction from Admiral Chester W. Nimitz to Rear Admirals Fletcher and Spruance, 28 May 1942",
+    "author": "Chester W. Nimitz",
+    "publisher": "Commander in Chief, US Pacific Fleet (quoted in Morison vol. IV and Symonds)",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-06"
+    ],
+    "note": "The principle of 'calculated risk'."
+  },
+  {
+    "id": "g06-132",
+    "type": "speech",
+    "title": "Radio broadcast of 22 June 1942",
+    "author": "Pierre Laval",
+    "publisher": "Radiodiffusion nationale (Vichy)",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-06"
+    ],
+    "note": "'I wish for the victory of Germany...'; announcement of the relève."
+  },
+  {
+    "id": "g06-133",
+    "type": "document",
+    "title": "The Public Papers and Addresses of Franklin D. Roosevelt, 1942 volume: Humanity on the Defensive",
+    "author": "Samuel I. Rosenman (ed.)",
+    "publisher": "Harper & Brothers",
+    "year": "1950",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-04"
+    ],
+    "note": "Texts of Roosevelt's 1942 speeches, press conferences (incl. 'Shangri-La') and executive orders."
+  },
+  {
+    "id": "g06-134",
+    "type": "document",
+    "title": "Winston S. Churchill: His Complete Speeches, 1897-1963",
+    "author": "Robert Rhodes James (ed.)",
+    "publisher": "Chelsea House",
+    "year": "1974",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-06"
+    ],
+    "note": "Texts of the confidence debate speeches (January) and the 15 February broadcast."
+  },
+  {
+    "id": "g06-135",
+    "type": "document",
+    "title": "Hansard: House of Commons Debates, 27-29 January 1942 (motion of confidence)",
+    "author": "UK Parliament",
+    "publisher": "HMSO",
+    "year": "1942",
+    "url": "",
+    "months": [
+      "1942-01"
+    ],
+    "note": "Confidence debate and division of 29 January 1942 (464 to 1)."
+  },
+  {
+    "id": "g06-136",
+    "type": "document",
+    "title": "Foreign Relations of the United States: Diplomatic Papers, 1942",
+    "author": "US Department of State",
+    "publisher": "US Government Printing Office",
+    "year": "1960-1963",
+    "url": "",
+    "months": [
+      "1942-01",
+      "1942-02",
+      "1942-04",
+      "1942-05",
+      "1942-06"
+    ],
+    "note": "US diplomatic correspondence incl. reports from Ankara on Turkey's position and the Anglo-Soviet treaty talks."
+  },
+  {
+    "id": "g06-137",
+    "type": "book",
+    "title": "Ordinary Men: Reserve Police Battalion 101 and the Final Solution in Poland",
+    "author": "Christopher R. Browning",
+    "publisher": "HarperCollins",
+    "year": "1992",
+    "url": "",
+    "months": [
+      "1942-03",
+      "1942-06"
+    ],
+    "note": "Browning's observation that in mid-March 1942 some 75-80 per cent of the Holocaust's victims were still alive, and eleven months later the proportions were reversed."
+  },
+  {
+    "id": "g06-138",
+    "type": "document",
+    "title": "Churchill and Roosevelt: The Complete Correspondence (3 vols.)",
+    "author": "Warren F. Kimball (ed.)",
+    "publisher": "Princeton University Press",
+    "year": "1984",
+    "url": "",
+    "months": [
+      "1942-03",
+      "1942-04",
+      "1942-06"
+    ],
+    "note": "Roosevelt's letter of 18 March 1942 ('I think I can personally handle Stalin better...'); correspondence on Marshall's April proposals and the June Washington talks."
+  }
+]

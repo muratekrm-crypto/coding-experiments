@@ -1,0 +1,99 @@
+{
+  "id": "1941-01",
+  "title": { "en": "Four Freedoms, Desert Victories", "tr": "Dört Özgürlük, Çöl Zaferleri" },
+  "logline": {
+    "en": "As Australians storm Bardia and Tobruk and Stukas strike HMS Illustrious, Roosevelt promises the world four freedoms and Harry Hopkins pledges America's loyalty ‘even to the end’.",
+    "tr": "Avustralyalılar Bardia ve Tobruk'a saldırırken ve Stuka'lar HMS Illustrious'u vururken, Roosevelt dünyaya dört özgürlük vaat eder, Harry Hopkins de Amerika'nın “sonuna dek” sadakatini dile getirir."
+  },
+  "newCharacters": [
+    { "id": "haile_selassie", "name": { "en": "Haile Selassie", "tr": "Haile Selasiye" }, "look": "slight, dignified man in his late forties; narrow face, dark neatly trimmed beard and moustache, high forehead; dark cloak over a khaki uniform, pith helmet; very upright posture, calm eyes" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "north-africa",
+        "markers": [
+          { "name": { "en": "Sidi Barrani", "tr": "Sidi Barrani" }, "lon": 25.92, "lat": 31.61, "kind": "battle" },
+          { "name": { "en": "Bardia", "tr": "Bardia" }, "lon": 25.08, "lat": 31.76, "kind": "surrender" },
+          { "name": { "en": "Tobruk", "tr": "Tobruk" }, "lon": 23.96, "lat": 32.08, "kind": "surrender" },
+          { "name": { "en": "Derna", "tr": "Derne" }, "lon": 22.64, "lat": 32.77, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [25.92, 31.61], "to": [25.08, 31.76], "side": "allies" },
+          { "from": [25.08, 31.76], "to": [23.96, 32.08], "side": "allies" },
+          { "from": [23.96, 32.08], "to": [22.64, 32.77], "side": "allies" }
+        ]
+      },
+      "caption": { "en": "LIBYA · 3–30 JANUARY 1941", "tr": "LİBYA · 3–30 OCAK 1941" },
+      "characters": [],
+      "action": "Allied arrows leap westwards along the coast road; each Italian fortress marker flickers and turns into a white surrender flag.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "January 1941. British and Australian troops drive Mussolini's army back along the coast of Libya.", "tr": "Ocak 1941. İngiliz ve Avustralyalı birlikler Mussolini'nin ordusunu Libya kıyısı boyunca geri sürer." },
+        { "speaker": "narrator", "type": "narration", "en": "Bardia falls on 5 January, Tobruk on the 22nd. More than 60,000 Italians are taken prisoner.", "tr": "Bardia 5 Ocak'ta, Tobruk 22 Ocak'ta düşer. 60 binden fazla İtalyan esir alınır." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "congress", "crowd": true },
+      "caption": { "en": "WASHINGTON · 6 JANUARY 1941", "tr": "WASHINGTON · 6 OCAK 1941" },
+      "characters": ["roosevelt"],
+      "action": "Roosevelt grips the rostrum under hard white light; rows of congressmen sit in shadow as he reads, calm and deliberate.",
+      "lines": [
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g04-002", "g04-001"], "en": "In the future days, which we seek to make secure,", "tr": "Güvence altına almaya çalıştığımız gelecek günlerde," },
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g04-002", "g04-001"], "en": "we look forward to a world founded upon four essential human freedoms.", "tr": "dört temel insan özgürlüğü üzerine kurulmuş bir dünyayı umutla bekliyoruz." },
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g04-002", "g04-005"], "en": "The first is freedom of speech and expression—everywhere in the world.", "tr": "Birincisi, konuşma ve ifade özgürlüğüdür — dünyanın her yerinde." },
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g04-002", "g04-005"], "en": "The second is freedom of every person to worship God in his own way—everywhere in the world.", "tr": "İkincisi, herkesin Tanrı'ya kendi yolunda ibadet etme özgürlüğüdür — dünyanın her yerinde." },
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g04-002", "g04-005"], "en": "The third is freedom from want… The fourth is freedom from fear…", "tr": "Üçüncüsü, yoksunluktan kurtulma özgürlüğüdür… Dördüncüsü, korkudan kurtulma özgürlüğüdür…" }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "dive-bombing", "aircraft": ["stuka"], "below": "sea" },
+      "caption": { "en": "WEST OF MALTA · 10 JANUARY 1941", "tr": "MALTA'NIN BATISI · 10 OCAK 1941" },
+      "characters": [],
+      "action": "Stukas peel off one by one and scream down on the carrier Illustrious; columns of water and fire rise around her armoured deck.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Stukas of the Luftwaffe, newly based in Sicily, hit the carrier HMS Illustrious six times. 126 men die.", "tr": "Sicilya'ya yeni yerleşen Luftwaffe'nin Stuka'ları HMS Illustrious uçak gemisini altı kez vurur. 126 kişi ölür." },
+        { "speaker": "narrator", "type": "narration", "en": "Her armoured deck saves her. But Germany has arrived in the Mediterranean.", "tr": "Zırhlı güvertesi onu kurtarır. Ama Almanya artık Akdeniz'dedir." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "hall", "action": "toast", "time": "night" },
+      "caption": { "en": "GLASGOW · 17 JANUARY 1941", "tr": "GLASGOW · 17 OCAK 1941" },
+      "characters": ["hopkins", "churchill"],
+      "action": "A long dinner table in a blacked-out hotel hall; the frail American envoy rises, glass in hand, while Churchill listens without moving.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Roosevelt's envoy Harry Hopkins rises. Everyone wants to know what he will tell the President.", "tr": "Roosevelt'in temsilcisi Harry Hopkins ayağa kalkar. Herkes Başkan'a ne söyleyeceğini merak ediyor." },
+        { "speaker": "hopkins", "type": "reported", "sourceIds": ["g04-051", "g04-052"], "en": "Whither thou goest, I will go; and where thou lodgest, I will lodge:", "tr": "Sen nereye gidersen ben de oraya gideceğim; sen nerede kalırsan ben de orada kalacağım;" },
+        { "speaker": "hopkins", "type": "reported", "sourceIds": ["g04-051", "g04-052"], "en": "thy people shall be my people, and thy God my God.", "tr": "senin halkın benim halkım, senin Tanrın benim Tanrım olacak." },
+        { "speaker": "hopkins", "type": "reported", "sourceIds": ["g04-051", "g04-052"], "en": "Even to the end.", "tr": "Sonuna dek." },
+        { "speaker": "narrator", "type": "narration", "en": "Churchill is in tears.", "tr": "Churchill gözyaşlarını tutamaz." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "fire", "background": "field" },
+      "caption": { "en": "UM IDLA, SUDAN–ETHIOPIA BORDER · 20 JANUARY 1941", "tr": "UM IDLA, SUDAN–ETİYOPYA SINIRI · 20 OCAK 1941" },
+      "characters": ["haile_selassie"],
+      "action": "Firelight on the Emperor's face at a dusty border camp; behind him, silhouettes of soldiers and pack camels against a pale sky.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Emperor Haile Selassie returns to Ethiopia, almost five years after the Italian invasion drove him into exile.", "tr": "İmparator Haile Selasiye, İtalyan işgalinin onu sürgüne göndermesinden yaklaşık beş yıl sonra Etiyopya'ya döner." },
+        { "speaker": "narrator", "type": "narration", "en": "The campaign to free East Africa has begun.", "tr": "Doğu Afrika'yı kurtarma seferi başlamıştır." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "candles" },
+      "caption": { "en": "BUCHAREST · 21–23 JANUARY 1941", "tr": "BÜKREŞ · 21–23 OCAK 1941" },
+      "characters": [],
+      "action": "Candles flicker on the steps of a burned synagogue in an empty winter street; snow settles on broken glass.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "During the Iron Guard revolt in Bucharest, fascist Legionaries attack the city's Jewish districts.", "tr": "Bükreş'teki Demir Muhafız isyanı sırasında faşist Lejyonerler kentin Yahudi mahallelerine saldırır." },
+        { "speaker": "narrator", "type": "narration", "en": "Synagogues are burned. About 125 Jews are murdered.", "tr": "Sinagoglar yakılır. Yaklaşık 125 Yahudi katledilir." }
+      ]
+    }
+  ],
+  "sourceIds": ["g04-001", "g04-002", "g04-005", "g04-006", "g04-010", "g04-016", "g04-019", "g04-030", "g04-033", "g04-034", "g04-051", "g04-052"]
+}

@@ -1,0 +1,132 @@
+{
+  "id": "1942-02",
+  "title": { "en": "The Fortress Falls", "tr": "Kale Düşüyor" },
+  "logline": {
+    "en": "Singapore surrenders, America signs an order against its own citizens, a bomb explodes in Ankara and a refugee ship dies in the Black Sea, all in one bitter month.",
+    "tr": "Tek bir acı ayda Singapur teslim oluyor, Amerika kendi yurttaşlarına karşı bir kararname imzalıyor, Ankara'da bir bomba patlıyor ve bir mülteci gemisi Karadeniz'de batırılıyor."
+  },
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "southeast-asia",
+        "markers": [
+          { "name": { "en": "Singapore", "tr": "Singapur" }, "lon": 103.82, "lat": 1.35, "kind": "surrender" },
+          { "name": { "en": "Sittang Bridge", "tr": "Sittang Köprüsü" }, "lon": 96.9, "lat": 17.4, "kind": "battle" },
+          { "name": { "en": "Palembang", "tr": "Palembang" }, "lon": 104.75, "lat": -2.99, "kind": "landing" },
+          { "name": { "en": "Bali", "tr": "Bali" }, "lon": 115.2, "lat": -8.4, "kind": "landing" },
+          { "name": { "en": "Java Sea", "tr": "Cava Denizi" }, "lon": 112.5, "lat": -5.9, "kind": "sinking" },
+          { "name": { "en": "Darwin", "tr": "Darwin" }, "lon": 130.84, "lat": -12.46, "kind": "bombing" }
+        ],
+        "arrows": [
+          { "from": [101.7, 3.1], "to": [103.8, 1.4], "side": "japan" },
+          { "from": [97.6, 16.5], "to": [96.9, 17.4], "side": "japan" },
+          { "from": [117.6, 3.3], "to": [112.5, -5.9], "side": "japan" },
+          { "from": [126.0, -4.0], "to": [130.84, -12.46], "side": "japan" }
+        ] },
+      "caption": { "en": "FEBRUARY 1942", "tr": "ŞUBAT 1942" },
+      "characters": [],
+      "action": "Japanese arrows close on Singapore, lunge across Burma to the Sittang, drop onto Sumatra and Java and reach out to Darwin on the Australian coast.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "February 1942: Japan closes in on Singapore, then turns on Java, Sumatra and the Australian coast.",
+          "tr": "Şubat 1942: Japonya Singapur'u kıskaca alıyor, ardından Cava'ya, Sumatra'ya ve Avustralya kıyısına yöneliyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Britain's great fortress in the East has one week left.",
+          "tr": "İngiltere'nin Doğu'daki büyük kalesinin bir haftalık ömrü kaldı." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "office", "action": "signing", "time": "day" },
+      "caption": { "en": "BUKIT TIMAH, SINGAPORE · 15 FEBRUARY 1942", "tr": "BUKIT TIMAH, SİNGAPUR · 15 ŞUBAT 1942" },
+      "characters": ["yamashita", "percival"],
+      "action": "In a bare factory office, a gaunt Percival faces a stern Yamashita across a table; a British officer holds a furled Union Jack and a white flag.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "In the Ford factory at Bukit Timah, General Percival signs the surrender.",
+          "tr": "Bukit Timah'taki Ford fabrikasında General Percival teslim belgesini imzalıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "About 80,000 British, Indian and Australian soldiers go into captivity.",
+          "tr": "Yaklaşık 80.000 İngiliz, Hintli ve Avustralyalı asker esir düşüyor." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "uk", "time": "night", "weather": "rain" },
+      "caption": { "en": "LONDON · 15 FEBRUARY 1942", "tr": "LONDRA · 15 ŞUBAT 1942" },
+      "characters": ["churchill"],
+      "action": "A family sits in silence by the wireless; rain runs down the blacked-out window as Churchill's voice fills the room.",
+      "lines": [
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g06-122", "g06-134"],
+          "en": "I speak to you all under the shadow of a heavy and far-reaching military defeat.",
+          "tr": "Hepinize ağır ve etkileri uzağa uzanacak bir askerî yenilginin gölgesinde sesleniyorum." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g06-122", "g06-134"],
+          "en": "It is a British and Imperial defeat. Singapore has fallen.",
+          "tr": "Bu, bir İngiliz ve İmparatorluk yenilgisidir. Singapur düştü." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "typewriter",
+        "text": { "en": "EXECUTIVE ORDER 9066 … military areas … from which any or all persons may be excluded …",
+                  "tr": "9066 SAYILI KARARNAME … herhangi bir kişinin ya da tüm kişilerin çıkarılabileceği askerî bölgeler …" } },
+      "caption": { "en": "WASHINGTON · 19 FEBRUARY 1942", "tr": "WASHINGTON · 19 ŞUBAT 1942" },
+      "characters": ["roosevelt"],
+      "action": "Keys strike paper in a quiet White House office; the order is laid on the President's desk and signed.",
+      "lines": [
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g06-123", "g06-133"],
+          "en": "…the successful prosecution of the war requires every possible protection against espionage and against sabotage…",
+          "tr": "…savaşın başarıyla sürdürülmesi, casusluğa ve sabotaja karşı mümkün olan her türlü korumayı gerektirmektedir…" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "About 120,000 Japanese Americans, two-thirds of them US citizens, will be forced from their homes.",
+          "tr": "Üçte ikisi ABD vatandaşı olan yaklaşık 120.000 Japon kökenli Amerikalı evlerinden zorla çıkarılacak." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "window", "background": "office" },
+      "caption": { "en": "ANKARA · 24 FEBRUARY 1942", "tr": "ANKARA · 24 ŞUBAT 1942" },
+      "characters": ["papen"],
+      "action": "Von Papen, dust on his coat, stands at an embassy window; below, police cordon off a scorched patch of Atatürk Boulevard.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "A bomb explodes behind Ambassador von Papen on Atatürk Boulevard. Only the bomber dies.",
+          "tr": "Atatürk Bulvarı'nda Büyükelçi von Papen'in arkasında bir bomba patlıyor. Yalnızca bombacı ölüyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Turkish police trace the plot to Soviet agents. Moscow denies everything.",
+          "tr": "Türk polisi izi Sovyet ajanlarına kadar sürüyor. Moskova her şeyi inkâr ediyor." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "names" },
+      "caption": { "en": "BLACK SEA, OFF THE BOSPHORUS · 24 FEBRUARY 1942", "tr": "KARADENİZ, BOĞAZ AÇIKLARI · 24 ŞUBAT 1942" },
+      "characters": [],
+      "action": "Grey swell under a winter sky; names fade in one by one on the dark water, then a single figure clinging to a plank far off.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Towed out of Istanbul with a dead engine, the refugee ship Struma is torpedoed by a Soviet submarine.",
+          "tr": "İstanbul'dan motorsuz hâlde çekilip çıkarılan mülteci gemisi Struma, bir Sovyet denizaltısınca torpilleniyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Nearly 800 people die, around a hundred of them children. One survives: 19-year-old David Stoliar.",
+          "tr": "Yüz kadarı çocuk, 800'e yakın insan ölüyor. Tek kurtulan 19 yaşındaki David Stoliar." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "surface-battle", "time": "night", "weather": "clear" },
+      "caption": { "en": "JAVA SEA · 27 FEBRUARY 1942", "tr": "CAVA DENİZİ · 27 ŞUBAT 1942" },
+      "characters": ["sailor"],
+      "action": "Searchlights and gun flashes on a black sea; a cruiser burns and settles while the Japanese line steams on unseen.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Admiral Doorman's Allied squadron meets the Japanese fleet. By midnight, his cruisers are gone.",
+          "tr": "Amiral Doorman'ın Müttefik filosu Japon filosuyla karşılaşıyor. Gece yarısına kadar kruvazörleri yok oluyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "About 2,300 Allied sailors die. Java lies open to invasion.",
+          "tr": "Yaklaşık 2.300 Müttefik denizci ölüyor. Cava artık istilaya açık." }
+      ]
+    }
+  ],
+  "sourceIds": ["g06-032", "g06-033", "g06-036", "g06-073", "g06-076", "g06-086", "g06-122", "g06-123", "g06-133", "g06-134"]
+}

@@ -1,0 +1,404 @@
+{
+  "id": "1943-10",
+  "title": {
+    "en": "Boats in the Night",
+    "tr": "Gecedeki Tekneler"
+  },
+  "logline": {
+    "en": "Danes smuggle their Jewish neighbours to Sweden, Himmler speaks the unspeakable, prisoners break out of Sobibor, the Allies plan the peace in Moscow — and in Ankara a valet opens the ambassador's safe.",
+    "tr": "Danimarkalılar Yahudi komşularını İsveç'e kaçırır, Himmler söylenmezi söyler, tutsaklar Sobibor'dan kaçar, Müttefikler Moskova'da barışı planlar ve Ankara'da bir uşak büyükelçinin kasasını açar."
+  },
+  "newCharacters": [
+    {
+      "id": "bazna",
+      "name": {
+        "en": "Elyesa Bazna ('Cicero')",
+        "tr": "İlyas (Elyesa) Bazna (\"Çiçero\")"
+      },
+      "look": "Slim man in his late thirties, dark slicked-back hair, thin moustache, watchful dark eyes, white valet's jacket with brass buttons over black trousers, a small camera half-hidden in one hand, a key on a ring in the other"
+    }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          {
+            "name": {
+              "en": "Copenhagen",
+              "tr": "Kopenhag"
+            },
+            "lon": 12.57,
+            "lat": 55.68,
+            "kind": "city"
+          },
+          {
+            "name": {
+              "en": "Posen",
+              "tr": "Posen"
+            },
+            "lon": 16.93,
+            "lat": 52.41,
+            "kind": "city"
+          },
+          {
+            "name": {
+              "en": "Sobibor",
+              "tr": "Sobibor"
+            },
+            "lon": 23.64,
+            "lat": 51.45,
+            "kind": "massacre"
+          },
+          {
+            "name": {
+              "en": "Rome",
+              "tr": "Roma"
+            },
+            "lon": 12.5,
+            "lat": 41.9,
+            "kind": "massacre"
+          },
+          {
+            "name": {
+              "en": "Schweinfurt",
+              "tr": "Schweinfurt"
+            },
+            "lon": 10.23,
+            "lat": 50.05,
+            "kind": "bombing"
+          },
+          {
+            "name": {
+              "en": "Moscow",
+              "tr": "Moskova"
+            },
+            "lon": 37.62,
+            "lat": 55.75,
+            "kind": "conference"
+          },
+          {
+            "name": {
+              "en": "Zaporozhye",
+              "tr": "Zaporijya"
+            },
+            "lon": 35.14,
+            "lat": 47.84,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Ankara",
+              "tr": "Ankara"
+            },
+            "lon": 32.85,
+            "lat": 39.93,
+            "kind": "city"
+          }
+        ],
+        "arrows": [
+          {
+            "from": [
+              12.6,
+              55.72
+            ],
+            "to": [
+              13.0,
+              55.6
+            ],
+            "side": "neutral"
+          },
+          {
+            "from": [
+              36.6,
+              48.3
+            ],
+            "to": [
+              35.2,
+              47.85
+            ],
+            "side": "soviet"
+          },
+          {
+            "from": [
+              31.6,
+              51.0
+            ],
+            "to": [
+              30.45,
+              50.7
+            ],
+            "side": "soviet"
+          },
+          {
+            "from": [
+              0.5,
+              52.3
+            ],
+            "to": [
+              10.1,
+              50.1
+            ],
+            "side": "allies"
+          }
+        ]
+      },
+      "caption": {
+        "en": "OCTOBER 1943",
+        "tr": "EKİM 1943"
+      },
+      "characters": [],
+      "action": "A tiny arrow crosses the Øresund to Sweden; red arrows bite across the Dnieper; a bomber track stabs at Schweinfurt; Moscow and Ankara glow.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "October 1943. The Red Army fights its way across the Dnieper.",
+          "tr": "Ekim 1943. Kızıl Ordu Dinyeper'i geçmek için savaşıyor."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Behind the fronts, a secret war is fought — over human lives, and over secrets.",
+          "tr": "Cephelerin gerisinde ise insan hayatları ve sırlar için gizli bir savaş sürüyor."
+        }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": {
+        "type": "evacuation",
+        "time": "night",
+        "weather": "fog"
+      },
+      "caption": {
+        "en": "THE ØRESUND · OCTOBER 1943",
+        "tr": "ØRESUND BOĞAZI · EKİM 1943"
+      },
+      "characters": [
+        "civilian_man",
+        "civilian_woman"
+      ],
+      "action": "Small fishing boats slip out of a dark harbour; families crouch under nets; the lights of the Swedish coast shimmer through the mist.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Warned of a German raid, Danes hide their Jewish neighbours in homes, churches and hospitals.",
+          "tr": "Baskından önceden haberdar olan Danimarkalılar, Yahudi komşularını evlerde, kiliselerde, hastanelerde saklar."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Night after night, fishermen carry them across the strait to neutral Sweden.",
+          "tr": "Balıkçılar gece gece onları boğazın karşısına, tarafsız İsveç'e taşır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "About 7,200 Danish Jews reach safety. Fewer than 500 are caught.",
+          "tr": "7.200 kadar Danimarkalı Yahudi kurtulur. Yakalananlar 500'ü bulmaz."
+        }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": {
+        "venue": "palace",
+        "crowd": true
+      },
+      "caption": {
+        "en": "POSEN · 4 OCTOBER 1943",
+        "tr": "POSEN · 4 EKİM 1943"
+      },
+      "characters": [
+        "himmler"
+      ],
+      "action": "Rows of black uniforms in a cold, lamplit hall; Himmler reads from notes in a flat, precise voice as a recording disc turns.",
+      "lines": [
+        {
+          "speaker": "himmler",
+          "type": "quote",
+          "sourceIds": [
+            "g09-075",
+            "g09-074"
+          ],
+          "en": "I mean the clearing out of the Jews, the extermination of the Jewish race.",
+          "tr": "Yahudilerin temizlenmesini, Yahudi ırkının imhasını kastediyorum."
+        },
+        {
+          "speaker": "himmler",
+          "type": "quote",
+          "sourceIds": [
+            "g09-075",
+            "g09-074"
+          ],
+          "en": "This is a page of glory in our history which has never been written and is never to be written.",
+          "tr": "Bu, tarihimizde hiç yazılmamış ve asla yazılmayacak bir şan sayfasıdır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "The speech is recorded. After the war it becomes evidence at Nuremberg.",
+          "tr": "Konuşma kayda alınır. Savaştan sonra Nürnberg'de delil olur."
+        }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": {
+        "motif": "wire"
+      },
+      "caption": {
+        "en": "SOBIBOR · 14 OCTOBER 1943 — ROME · 16 OCTOBER 1943",
+        "tr": "SOBİBOR · 14 EKİM 1943 — ROMA · 16 EKİM 1943"
+      },
+      "characters": [],
+      "action": "A torn gap in a barbed-wire fence opens onto a dark forest; the image dissolves into an empty cobbled street in Rome at dawn.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "At Sobibor death camp, prisoners rise up. About 300 break out; some 50 to 60 survive the war.",
+          "tr": "Sobibor imha kampında tutsaklar ayaklanır. 300 kadarı kaçar; 50-60 kadarı savaşın sonunu görür."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Two days later, German police raid the old Jewish quarter of Rome.",
+          "tr": "İki gün sonra Alman polisi Roma'nın eski Yahudi mahallesini basar."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "1,023 people are deported to Auschwitz. Sixteen come home.",
+          "tr": "1.023 kişi Auschwitz'e sürülür. Yalnızca on altısı evine döner."
+        }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": {
+        "type": "bomber-stream",
+        "aircraft": [
+          "b17",
+          "bf109"
+        ],
+        "below": "clouds"
+      },
+      "caption": {
+        "en": "SCHWEINFURT · 14 OCTOBER 1943",
+        "tr": "SCHWEINFURT · 14 EKİM 1943"
+      },
+      "characters": [
+        "pilot"
+      ],
+      "action": "Silver bombers in tight boxes above the clouds; fighters dive through them again and again; one bomber after another falls away trailing smoke.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "'Black Thursday': 60 American bombers are shot down on a single raid.",
+          "tr": "\"Kara Perşembe\": Tek bir akında 60 Amerikan bombardıman uçağı düşürülür."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Without long-range fighter escort, deep daylight raids are halted until 1944.",
+          "tr": "Uzun menzilli avcı eskortu olmadan, derin gündüz akınları 1944'e kadar durdurulur."
+        }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": {
+        "room": "kremlin",
+        "action": "signing",
+        "time": "night"
+      },
+      "caption": {
+        "en": "MOSCOW · 30 OCTOBER 1943",
+        "tr": "MOSKOVA · 30 EKİM 1943"
+      },
+      "characters": [
+        "hull",
+        "eden",
+        "molotov"
+      ],
+      "action": "Chandeliers above a long green table; Hull, Eden and Molotov sign as photographers' flashes pop.",
+      "lines": [
+        {
+          "speaker": "hull",
+          "type": "document",
+          "sourceIds": [
+            "g09-097"
+          ],
+          "en": "…a general international organization, based on the principle of the sovereign equality",
+          "tr": "…barışsever bütün devletlerin egemen eşitliği ilkesine dayanan"
+        },
+        {
+          "speaker": "hull",
+          "type": "document",
+          "sourceIds": [
+            "g09-097"
+          ],
+          "en": "of all peace-loving states…",
+          "tr": "genel bir uluslararası örgüt…"
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "The first step toward the United Nations. The ministers also agree to press Turkey to join the war.",
+          "tr": "Birleşmiş Milletler'e doğru ilk adım. Bakanlar Türkiye'yi savaşa sokmak için baskı yapmaya da karar verir."
+        }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": {
+        "light": "lamp",
+        "background": "window-rain"
+      },
+      "caption": {
+        "en": "ANKARA · 26 OCTOBER 1943",
+        "tr": "ANKARA · 26 EKİM 1943"
+      },
+      "characters": [
+        "bazna"
+      ],
+      "action": "Lamplight in a quiet embassy bedroom; the valet lays secret papers on a table and raises his camera as rain streaks the window.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In Ankara, the British ambassador's valet photographs the secret papers his master brings home.",
+          "tr": "Ankara'da İngiliz büyükelçisinin uşağı, efendisinin eve getirdiği gizli belgeleri fotoğraflar."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "He sells them to the Germans, who call him 'Cicero'.",
+          "tr": "Onları Almanlara satar; Almanlar ona \"Çiçero\" adını verir."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Berlin never quite trusts him — and pays him largely in forged pounds.",
+          "tr": "Berlin ona hiçbir zaman tam güvenmez ve ödemelerin çoğunu sahte sterlinle yapar."
+        }
+      ]
+    }
+  ],
+  "sourceIds": [
+    "g09-070",
+    "g09-074",
+    "g09-075",
+    "g09-071",
+    "g09-125",
+    "g09-080",
+    "g09-097",
+    "g09-093",
+    "g09-095"
+  ]
+}

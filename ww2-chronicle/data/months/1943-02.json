@@ -1,0 +1,722 @@
+{
+  "id": "1943-02",
+  "year": 1943,
+  "month": 2,
+  "theaters": [
+    "europe-east",
+    "pacific",
+    "southeast-asia",
+    "africa",
+    "home-front",
+    "resistance",
+    "holocaust",
+    "atlantic",
+    "europe-north",
+    "turkey"
+  ],
+  "en": {
+    "title": "After Stalingrad: Total War and Defiance",
+    "dek": "The last Germans at Stalingrad surrendered, Japan slipped away from Guadalcanal, Goebbels demanded ‘total war’ — and a handful of Munich students paid with their lives for saying no.",
+    "summary": [
+      "On 2 February the last German troops in the ruins of Stalingrad laid down their arms, ending the most famous battle of the war. Some 91,000 exhausted and starving men marched into captivity. The Red Army pressed on westward, retaking Kursk, Rostov and, on 16 February, Kharkov, Ukraine's second city. But Soviet spearheads were outrunning their supplies, and on 19–20 February Field Marshal Erich von Manstein launched a counterstroke that would soon throw them back. In the Pacific, Japanese destroyers secretly evacuated more than 10,000 soldiers from Guadalcanal; on 9 February the island was declared secure. In Tunisia, Rommel's panzers routed inexperienced American troops at Sidi Bou Zid and the Kasserine Pass before being stopped.",
+      "In Germany, Joseph Goebbels answered defeat with a spectacle: on 18 February, before a hand-picked crowd in the Berlin Sportpalast, he asked ‘Do you want total war?’ and heard a roar of ‘Yes!’. The same morning, in Munich, Hans and Sophie Scholl of the White Rose were caught scattering anti-Nazi leaflets; four days later they were executed. At the end of the month the regime rounded up the last Jews working in Berlin's factories, and non-Jewish wives gathered in Rosenstrasse to demand their husbands back. For Turkey, February was a month of digesting the Adana talks, receiving the first British arms, holding single-party elections and watching Allied power grow, while the Capital Tax deportations continued."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-02-01",
+        "text": "Japanese destroyers make the first of three night runs to evacuate troops from Guadalcanal (Operation Ke)."
+      },
+      {
+        "date": "1943-02-02",
+        "text": "General Karl Strecker's troops in the northern Stalingrad pocket surrender; the Battle of Stalingrad is over. About 91,000 men have been taken prisoner in the final days."
+      },
+      {
+        "date": "1943-02-03",
+        "text": "German radio announces the end of the battle of Stalingrad; three days of national mourning follow."
+      },
+      {
+        "date": "1943-02-03",
+        "text": "The US Army transport Dorchester is sunk by a U-boat off Greenland; about 670 men die, among them four army chaplains who gave away their life jackets."
+      },
+      {
+        "date": "1943-02-04",
+        "text": "Soviet naval infantry land at Myskhako near Novorossiysk, creating the small ‘Malaya Zemlya’ bridgehead."
+      },
+      {
+        "date": "1943-02-05",
+        "text": "Mussolini reshuffles his government and dismisses his son-in-law Galeazzo Ciano as foreign minister."
+      },
+      {
+        "date": "1943-02-06",
+        "text": "Manstein persuades Hitler at his East Prussian headquarters to let him pull back to the Mius River, freeing troops for a counter-attack."
+      },
+      {
+        "date": "1943-02-08",
+        "text": "Soviet troops liberate Kursk."
+      },
+      {
+        "date": "1943-02-09",
+        "text": "After the last evacuation run on the night of 7–8 February, General Alexander Patch reports the ‘total and complete defeat’ of Japanese forces on Guadalcanal."
+      },
+      {
+        "date": "1943-02-12",
+        "text": "The Red Army retakes Krasnodar in the northern Caucasus."
+      },
+      {
+        "date": "1943-02-14",
+        "text": "Rostov-on-Don and Voroshilovgrad are liberated. In Tunisia, German panzers strike US forces at Sidi Bou Zid."
+      },
+      {
+        "date": "1943-02-16",
+        "text": "Soviet troops enter Kharkov after the SS Panzer Corps withdraws against Hitler's orders."
+      },
+      {
+        "date": "1943-02-17",
+        "text": "Hitler flies to Manstein's headquarters at Zaporozhye on the Dnieper, staying until 19 February."
+      },
+      {
+        "date": "1943-02-18",
+        "text": "Goebbels delivers his ‘total war’ speech in the Berlin Sportpalast."
+      },
+      {
+        "date": "1943-02-18",
+        "text": "Hans and Sophie Scholl are arrested after scattering White Rose leaflets in the atrium of the University of Munich."
+      },
+      {
+        "date": "1943-02-19",
+        "text": "Rommel attacks through the Kasserine Pass; in Ukraine, Manstein's counter-offensive opens against the over-extended Soviet spearheads."
+      },
+      {
+        "date": "1943-02-20",
+        "text": "German troops break through the Kasserine Pass and push towards Thala and Tebessa."
+      },
+      {
+        "date": "1943-02-21",
+        "text": "American troops occupy the Russell Islands in the Solomons without opposition."
+      },
+      {
+        "date": "1943-02-22",
+        "text": "Hans Scholl, Sophie Scholl and Christoph Probst are sentenced to death by the People's Court in Munich and executed the same afternoon."
+      },
+      {
+        "date": "1943-02-22",
+        "text": "In Sofia, the Bulgarian commissar for Jewish affairs and an envoy of Adolf Eichmann sign an agreement to deport 20,000 Jews, beginning with the territories Bulgaria occupies in Greece and Yugoslavia."
+      },
+      {
+        "date": "1943-02-23",
+        "text": "Halted before Thala and Tebessa, Rommel pulls back from Kasserine; he is named commander of the new Army Group Africa."
+      },
+      {
+        "date": "1943-02-26",
+        "text": "The first transport of Sinti and Roma families arrives at the new ‘Gypsy family camp’ at Auschwitz-Birkenau."
+      },
+      {
+        "date": "1943-02-26",
+        "text": "General von Arnim launches Operation Ochsenkopf in northern Tunisia; it fails with heavy tank losses."
+      },
+      {
+        "date": "1943-02-27",
+        "text": "The Gestapo and SS seize the Jewish forced labourers still working in Berlin factories (the ‘Factory Action’); non-Jewish wives begin protesting outside the building in Rosenstrasse where their husbands are held."
+      },
+      {
+        "date": "1943-02-28",
+        "text": "In the night of 27–28 February, Norwegian commandos sabotage the heavy-water plant at Vemork, a key resource for German nuclear research, and escape without loss."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Stalingrad: The Silence After the Battle",
+        "paragraphs": [
+          "On the morning of 2 February General Karl Strecker's XI Corps, holding out among the wrecked tractor and armaments factories in the north of Stalingrad, surrendered. For the first time since August the city fell quiet. In the last days of the battle about 91,000 German and Romanian soldiers, including some two dozen generals, had been taken prisoner. Many were already dying of hunger, wounds, frostbite and typhus, and they were marched off across the snow to hastily built camps. Thousands died in the first weeks and months of captivity; of the 91,000, only some 5,000–6,000 ever returned home, the last of them in 1955.",
+          "The German public heard the news on 3 February. The radio broke into its programme with a special announcement from the High Command, framed by solemn music: the battle was over, and the Sixth Army, ‘true to their oath’, had been overcome by the enemy's superiority. Three days of national mourning followed; theatres and cinemas closed. The regime tried to turn the defeat into a legend of heroic sacrifice, but many Germans soon learned — through soldiers' letters, rumours and forbidden foreign broadcasts — that tens of thousands had surrendered rather than died fighting.",
+          "The battle's cost was immense on both sides. Soviet losses in the Stalingrad operations from July 1942 to February 1943, counting killed, missing, wounded and sick, exceeded one million. The Axis lost the whole Sixth Army and much of the Fourth Panzer Army, and the armies of Germany's allies on the Don — Romanian, Italian and Hungarian — were shattered. The city itself was a field of ruins; only a small fraction of its pre-war population remained among the cellars and bomb craters.",
+          "Stalingrad's echo went far beyond Russia. Newspapers from London to Istanbul hailed it as the turning point of the war. Germany's allies drew their own conclusions: in Bucharest, Budapest and Rome, leaders began quietly to look for ways out of a war they now feared was lost. In the Soviet Union, the victory restored confidence in Stalin and the Red Army after the catastrophes of 1941–42, and Moscow's voice in Allied councils grew louder."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "From Kursk to Kharkov — and Manstein's Backhand Blow",
+        "paragraphs": [
+          "Even before Stalingrad fell, the Stavka launched new offensives to exploit the hole torn in the German southern front. In Operation Gallop, General Nikolai Vatutin's Southwestern Front drove towards the Donbas industrial region and the Dnieper crossings, led by a mobile group of tank corps under General Markian Popov. In Operation Star, General Filipp Golikov's Voronezh Front struck west towards Kursk, Belgorod and Kharkov. The Germans, their line full of gaps, fell back. Kursk was liberated on 8 February and Belgorod the next day; on 14 February the Red Army entered Rostov-on-Don and Voroshilovgrad, and on 12 February it had retaken Krasnodar in the Caucasus.",
+          "Kharkov, Ukraine's second city, was defended by the newly arrived SS Panzer Corps under General Paul Hausser. Hitler ordered it held at all costs. Faced with encirclement, Hausser disobeyed and pulled his divisions out on 15 February, and Soviet troops entered the city on 16 February. Hitler was furious, but the decision saved powerful armoured forces that would soon return. On the Black Sea coast, Soviet naval infantry landed at Myskhako near Novorossiysk on 4 February and clung to a tiny bridgehead, later famous as ‘Malaya Zemlya’ (‘Little Land’).",
+          "Field Marshal Erich von Manstein, commanding the German southern wing, saw an opportunity in the Soviet advance. On 6 February, at Hitler's headquarters in East Prussia, he won permission to abandon the eastern Donbas and shorten his line along the Mius River, freeing divisions for a counter-attack. Soviet commanders, convinced that the Germans were retreating to the Dnieper, pushed on even as their tanks broke down, fuel ran short and supply lines stretched back hundreds of kilometres to the Don. From 17 to 19 February Hitler himself visited Manstein at Zaporozhye, while Soviet tanks were no great distance away.",
+          "On 19–20 February Manstein struck. The SS Panzer Corps and General Hermann Hoth's Fourth Panzer Army hit the flanks of the over-extended Soviet spearheads from the south, while the First Panzer Army attacked Popov's group. Within days the Soviet mobile forces were cut off and broken up, and the German tide began rolling north again towards Kharkov. Further north, the Germans evacuated the exposed Demyansk salient, and a Soviet offensive commanded by Zhukov, Operation Polar Star, failed to trap Army Group North. The winter campaign, which had looked like a Soviet triumph, was ending in a German recovery."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "The War Against Japan: Guadalcanal Abandoned, Burma Probed",
+        "paragraphs": [
+          "Operation Ke, the Japanese evacuation of Guadalcanal, was carried out with great skill. On three dark nights — 1–2, 4–5 and 7–8 February — some twenty destroyers raced down the channel the Americans called ‘the Slot’, loaded exhausted and starving soldiers in the darkness off Cape Esperance, and were gone before dawn. In all, 10,652 men were taken off. The Americans, who expected a new Japanese offensive, realised what had happened only when their patrols found empty positions. On 9 February General Alexander Patch signalled to Admiral William Halsey that the Japanese had been completely defeated and that the ‘Tokyo Express’ no longer had a terminus on Guadalcanal.",
+          "The six-month campaign had been a battle of attrition on land, at sea and in the air. Roughly 20,000 to 25,000 Japanese soldiers died on the island, most of them from hunger and disease rather than in combat. About 7,100 Americans died in the campaign as a whole, most of them sailors. Dozens of warships had been sunk on both sides, and the waters north of the island became known as ‘Ironbottom Sound’. Japan also lost hundreds of aircraft and many of its best-trained pilots, losses it could not replace.",
+          "In Tokyo, Imperial General Headquarters announced the withdrawal on 9 February in carefully chosen words, describing it as a tenshin — a ‘turning movement’ or ‘advance in another direction’. Few Japanese civilians understood the scale of the defeat. The Americans moved on at once: on 21 February they occupied the Russell Islands without a fight, a first step up the Solomons chain towards New Georgia and the great Japanese base at Rabaul.",
+          "In Burma, the British tried something new. In mid-February Brigadier Orde Wingate led some 3,000 men of the 77th Indian Infantry Brigade — soon known as the Chindits, after the lion-like guardian figures of Burmese temples — across the Chindwin River deep into Japanese-held territory. Supplied from the air, they blew up railway lines and ambushed Japanese troops, but by the time they returned to India in April about a third of them had been lost. The raid did little lasting military damage, yet it boosted morale after a string of defeats and showed that troops could be supplied by air in the jungle. On the Arakan coast, meanwhile, a British offensive towards Akyab was stuck in front of Japanese bunkers at Donbaik."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Kasserine: America's Hard Lesson",
+        "paragraphs": [
+          "By February two Axis armies stood in Tunisia: General Hans-Jürgen von Arnim's Fifth Panzer Army in the north and Rommel's German–Italian army behind the Mareth Line in the south. Rommel wanted to strike the inexperienced Americans in the west before Montgomery arrived, and perhaps seize their great supply base at Tebessa in Algeria. On 14 February the 10th and 21st Panzer Divisions attacked US forces at Sidi Bou Zid. The Americans were spread out in small groups on isolated hills; within two days their armoured combat command had been destroyed, and hundreds of infantrymen were cut off and captured — among them Lieutenant Colonel John Waters, the son-in-law of General George S. Patton.",
+          "The Americans fell back through Sbeitla and Fériana while Rommel took Gafsa. On 19 February he attacked the Kasserine Pass, a gap in the Western Dorsal mountains held by a scratch force of American infantry and engineers. On 20 February the defenders broke, and German and Italian columns poured through towards Thala and Tebessa. Some American units fled in disorder, abandoning vehicles and equipment. But the Allies rallied. A British armoured brigade fought a costly delaying action on the road to Thala, and American and British artillery — including the guns of the US 9th Infantry Division, which had raced across Algeria in a few days — halted the attackers on 21–22 February.",
+          "Short of fuel and facing growing resistance, Rommel broke off the offensive and withdrew on 22–23 February; the Americans reoccupied the pass a few days later. The battles had cost the United States more than 6,000 casualties, many of them taken prisoner, together with large numbers of tanks and guns. Eisenhower drew the lessons quickly. In early March he replaced the II Corps commander, Lloyd Fredendall, with Patton, with Omar Bradley as his deputy, and the Americans learned to keep their armour concentrated, to coordinate air and ground forces and to use their powerful artillery to full effect.",
+          "On 23 February Rommel was appointed commander of the new Army Group Africa, controlling both Axis armies. Three days later von Arnim launched his own offensive in the north, Operation Ochsenkopf (‘Ox Head’), against British positions; it failed with heavy losses in tanks, including several of the new heavy Tigers. The Axis bridgehead was now squeezed between the First Army in the west and the Eighth Army approaching from Libya, and its supply lines across the Sicilian Channel were under constant Allied air and naval attack."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Home Fronts: ‘Do You Want Total War?’",
+        "paragraphs": [
+          "On 18 February Joseph Goebbels stepped onto the stage of the Berlin Sportpalast under a huge banner reading ‘Totaler Krieg — kürzester Krieg’ (‘Total war — shortest war’). The audience had been carefully selected: party members, wounded soldiers, workers, actors and other trusted loyalists. For almost two hours Goebbels portrayed Germany as Europe's shield against ‘Bolshevism’, blamed the Jews for the war and demanded the mobilisation of every German. At one point he began to speak of the ‘extermination’ of the Jews and corrected himself to ‘elimination’ — a slip historians still cite. At the climax he put ten questions to the crowd, beginning ‘Do you want total war?’, and each was answered with a roar of ‘Yes!’. The speech was broadcast across the Reich.",
+          "The words were followed by measures, though fewer than Goebbels wanted. Luxury shops, expensive restaurants and many bars and entertainment venues were closed; more women were drafted into war work; and from 15 February schoolboys born in 1926 and 1927 were called up as Luftwaffe auxiliaries to serve anti-aircraft guns in German cities. Goebbels also hoped to win control of the home front for himself, but Hitler never gave him the powers he sought. Hitler, meanwhile, almost vanished from public view: after Stalingrad he rarely spoke to the German people.",
+          "In Italy the mood was darker still. The losses of Libya and of the Italian army in Russia had shaken the regime. At the start of February Mussolini replaced his chief of the general staff, Ugo Cavallero, with General Vittorio Ambrosio, and on 5 February he reshuffled his cabinet, removing his son-in-law Galeazzo Ciano as foreign minister and sending him to the Vatican as ambassador. Mussolini took over foreign affairs himself. Behind the scenes, members of the Fascist elite, the army and the royal court were beginning to discuss how Italy might escape the war.",
+          "In the United States, February brought a telling contradiction. On 1 February the army activated the 442nd Regimental Combat Team, to be made up of Japanese-American volunteers, many of whose families were held behind barbed wire in internment camps. Announcing the decision, Roosevelt declared that ‘Americanism is not, and never was, a matter of race or ancestry’. The 442nd would become one of the most decorated American units of the war. At the same time, a loyalty questionnaire imposed on internees split families and communities, and those who answered ‘no’ were segregated as ‘disloyal’."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "The White Rose, Rosenstrasse and Vemork",
+        "paragraphs": [
+          "The White Rose was a small circle of students at the University of Munich — among them Hans Scholl, a 24-year-old medical student, his sister Sophie, 21, and their friends Alexander Schmorell, Willi Graf and Christoph Probst — together with their professor of philosophy, Kurt Huber. Several of the young men had served as army medics on the Eastern Front, where they had seen the brutality of the war. From June 1942 they wrote and duplicated leaflets calling on Germans to resist; in early February 1943 they painted ‘Down with Hitler’ and ‘Freedom’ on walls in Munich. After Stalingrad, Huber drafted a sixth leaflet addressed to students, denouncing the ‘World War I private first class’ who had sent 330,000 Germans to their deaths.",
+          "On the morning of 18 February Hans and Sophie carried a suitcase of these leaflets into the main university building. They left piles outside lecture halls, and Sophie pushed the last bundle from an upper gallery into the atrium. A janitor saw them and held them until the Gestapo arrived. During interrogation they tried to protect their friends, but Probst was identified from a handwritten draft Hans was carrying. On 22 February the president of the People's Court, Roland Freisler, came from Berlin to try the three. After a hearing of a few hours they were sentenced to death and executed that same afternoon at Stadelheim prison. Before he died, Hans Scholl called out ‘Long live freedom!’. Huber, Schmorell and Graf were executed later in 1943; the sixth leaflet reached Britain, and the RAF dropped copies over Germany.",
+          "A different kind of defiance began in Berlin on 27 February. In the ‘Factory Action’, the Gestapo and SS seized the Jews who were still working as forced labourers in the capital's factories. Most were deported to Auschwitz within days. But some 1,700–2,000 men who were married to non-Jewish women, or whose parents had been such couples, were held at a Jewish community building in Rosenstrasse. Their wives and relatives gathered outside, day after day, calling for their release — a rare public protest in the heart of the Nazi capital. In early March most of the men were freed. Historians still debate whether the women's courage forced the regime to retreat, or whether the authorities had never intended to deport these men at that time.",
+          "In the mountains of southern Norway, resistance took the form of sabotage. The Norsk Hydro plant at Vemork, near Rjukan, was the only large source of heavy water in occupied Europe — a substance German scientists needed for their nuclear research. On the night of 27–28 February a small team of Norwegian commandos trained in Britain, joined by compatriots who had survived a winter hidden on the Hardanger plateau, climbed down and up a steep gorge, slipped into the plant and wrecked the equipment and stocks. No one was killed, and all the saboteurs escaped, several of them skiing hundreds of kilometres to Sweden. It was one of the most successful sabotage operations of the war."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "The Machinery of Deportation Expands",
+        "paragraphs": [
+          "The ‘Factory Action’ in Berlin was part of a wider push to remove the last Jews from the Reich. Goebbels wanted to present Hitler with a capital ‘free of Jews’, and in the first days of March trains carried thousands of the people seized on 27 February to Auschwitz, where most were murdered on arrival. Only those in hiding — a few thousand in Berlin alone — and those protected for the moment by marriage to non-Jews remained.",
+          "The Roma and Sinti were also targeted for destruction. Branded ‘racially alien’ since the 1930s, they had already been murdered in their thousands in the occupied Soviet Union and Serbia. Following an order issued by Heinrich Himmler in December 1942, families were deported from Germany, Austria and occupied countries to a special ‘Gypsy family camp’ inside Auschwitz-Birkenau. The first transport arrived on 26 February. Over the following months some 23,000 people, many of them children, were sent there; the great majority died from hunger, disease and mistreatment or were murdered.",
+          "In occupied Poland the Germans continued to clear the remaining ghettos. From 5 to 12 February, in the Białystok ghetto, they seized thousands of people for deportation to Treblinka and killed many others in the streets; a small group of young people resisted. The ghetto's leaders had hoped that making it indispensable to German war industry would save its people; that hope was now collapsing. The survivors were left in no doubt that the rest of the ghetto would soon follow, and when the Germans came to destroy it completely in August, its underground would rise in open revolt.",
+          "The machinery also reached south-eastern Europe. In early February two of Adolf Eichmann's SS officers, Dieter Wisliceny and Alois Brunner, arrived in German-occupied Thessaloniki, home to one of the oldest and largest Jewish communities in Europe, some 50,000 people. Within weeks they had imposed the yellow star and begun to herd families into ghettos. On 22 February in Sofia, Bulgaria's commissar for Jewish affairs, Aleksandar Belev, and Eichmann's envoy, Theodor Dannecker, signed an agreement to deport 20,000 Jews to German-held Poland, beginning with those in the parts of Greece and Yugoslavia that Bulgaria had occupied in 1941."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "Convoys and Chaplains: The Atlantic Before the Storm",
+        "paragraphs": [
+          "In February the number of U-boats at sea in the Atlantic reached new heights, and the convoy battles grew fiercer. Several convoys, among them SC 118 early in the month and ON 166 towards its end, lost more than ten merchant ships each to wolf packs — groups of U-boats directed by radio to converge on a convoy. Most of the sinkings happened in the ‘air gap’ south of Greenland, beyond the range of most land-based aircraft, where escorts had to fight alone.",
+          "The human cost could be seen in single ships. On 3 February the US Army transport Dorchester, carrying more than 900 soldiers and civilian workers to Greenland, was sunk by a U-boat in freezing seas. About 670 people died. Four army chaplains — George Fox and Clark Poling, both Protestants, the Jewish rabbi Alexander Goode and the Catholic priest John Washington — handed their life jackets to others and were last seen standing arm in arm, praying, as the ship went down. Their story became one of the best-known images of the war in America.",
+          "Both sides were fighting a war of intelligence as well as of ships. German naval codebreakers could read the Allied code used to route convoys, and steered the wolf packs towards them. Since December 1942 the codebreakers at Bletchley Park had again been able to read the U-boats' Enigma messages, although with delays. The Allies were also preparing new tools: support groups of escorts free to hunt U-boats rather than just guard convoys, small escort aircraft carriers, and very-long-range aircraft able to close the air gap. None of these was yet ready in large numbers.",
+          "Overhead, the bombing continued. RAF Bomber Command, obeying the Casablanca orders, flattened much of Lorient and turned to Saint-Nazaire, while American bombers hammered the U-boat bases and German ports by day at a painful cost in aircraft and crews. The concrete submarine shelters survived. Bomber Command was meanwhile preparing a heavier campaign against Germany's industrial heartland in the Ruhr, helped by a new radio navigation aid called Oboe that let pathfinder crews mark targets through cloud. The decisive round of the Battle of the Atlantic was still ahead, and March would bring the crisis."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: After Adana — Arms, Elections and a Narrow Door",
+      "paragraphs": [
+        "After leaving Yenice, Churchill flew to Cyprus and Cairo, visited the Eighth Army in Tripoli and returned to London, where on 11 February he reported to the House of Commons on his journey, including his talks with the Turkish leaders. He believed Turkey would join the Allies before the year was out. In Ankara the view was more cautious. British officers began staff talks, and the first equipment promised at Adana started to move by rail through Syria and Iraq, but the Turkish railways could carry only limited loads and the Allies had many other needs. Moscow, for its part, looked on Turkey's hesitation with open suspicion.",
+        "Turkey kept its balance between the camps. It went on trading with Germany as well as Britain; under an agreement signed with Germany in October 1941, deliveries of Turkish chromite — a mineral vital for hardening armour steel — to the Reich were due to begin in 1943, while the Allies tried to buy up as much of the ore as they could. The Turkish press, closely watched by the government, reported the defeat at Stalingrad at length, and the German ambassador, Franz von Papen, worked to convince Ankara that Germany could still hold out.",
+        "At home, the Capital Tax deportations went on through the winter. Further groups of non-Muslim men who had been unable to pay their assessments were sent east to Aşkale and Erzurum, where they shovelled snow off roads and railway lines and broke stones in temperatures far below freezing. Their shops, houses and businesses were auctioned, often at low prices. At the end of February the single ruling party, the Republican People's Party, held general elections under the two-stage system then in force; the new Assembly would meet in March.",
+        "Turkey was also a narrow door for refugees. On 3 February the British government announced that it would allow several thousand Jewish children from Bulgaria, with some adults, to enter Palestine. Any such rescue had to pass through Turkey, and Jewish emissaries from Palestine working in Istanbul, together with the Jewish Agency's representative Chaim Barlas, tried to organise transit. But Bulgarian and German obstruction, British limits on numbers and Turkish restrictions on transit meant that in 1943 only small groups made the journey."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "The battle of Stalingrad has ended. True to their oath to fight to the last breath, the Sixth Army under the exemplary leadership of Field Marshal Paulus has been overcome by the superiority of the enemy and by the unfavourable circumstances confronting our forces.",
+        "speaker": "German High Command (OKW)",
+        "role": "Special announcement read on German radio",
+        "date": "1943-02-03",
+        "context": "The official announcement of the defeat, broadcast with solemn music before three days of national mourning (translation).",
+        "sourceIds": [
+          "g08-100"
+        ]
+      },
+      {
+        "quote": "Total and complete defeat of Japanese forces on Guadalcanal effected 1625 today. … ‘Tokyo Express’ no longer has terminus on Guadalcanal.",
+        "speaker": "Alexander M. Patch",
+        "role": "Commander, US XIV Corps",
+        "date": "1943-02-09",
+        "context": "Signal to Admiral William Halsey announcing the end of the Guadalcanal campaign.",
+        "sourceIds": [
+          "g08-117",
+          "g08-070"
+        ]
+      },
+      {
+        "quote": "I ask you: Do you want total war? If necessary, do you want a war more total and radical than anything that we can even imagine today?",
+        "speaker": "Joseph Goebbels",
+        "role": "Reich Minister of Propaganda",
+        "date": "1943-02-18",
+        "context": "Speech in the Berlin Sportpalast before a hand-picked audience, broadcast across Germany (translation).",
+        "sourceIds": [
+          "g08-047",
+          "g08-099"
+        ]
+      },
+      {
+        "quote": "Fellow Students! Shaken and broken, our people behold the loss of the men of Stalingrad. Three hundred and thirty thousand German men have been senselessly and irresponsibly driven to death and destruction by the inspired strategy of our World War I Private First Class. Führer, we thank you!",
+        "speaker": "The White Rose",
+        "role": "Munich student resistance group (sixth leaflet, drafted by Professor Kurt Huber)",
+        "date": "1943-02-18",
+        "context": "Opening of the leaflet that Hans and Sophie Scholl scattered at the University of Munich on the day of their arrest (translation).",
+        "sourceIds": [
+          "g08-097",
+          "g08-172"
+        ]
+      },
+      {
+        "quote": "Long live freedom!",
+        "speaker": "Hans Scholl",
+        "role": "Medical student, member of the White Rose",
+        "date": "1943-02-22",
+        "context": "His last words before his execution at Stadelheim prison, as reported by witnesses (translation of ‘Es lebe die Freiheit!’).",
+        "sourceIds": [
+          "g08-097",
+          "g08-073"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Ian Kershaw",
+        "work": "The ‘Hitler Myth’: Image and Reality in the Third Reich (1987)",
+        "point": "Kershaw argues that Stalingrad was the decisive turning point in Hitler's popularity: for the first time many ordinary Germans blamed the Führer personally for a disaster, and the ‘Hitler myth’ that had bound the nation to him began to crumble — while Hitler himself withdrew from public view.",
+        "sourceIds": [
+          "g08-072"
+        ]
+      },
+      {
+        "historian": "Rick Atkinson",
+        "work": "An Army at Dawn (2002)",
+        "point": "Atkinson portrays Kasserine as a humiliating but educational defeat. It exposed poor leadership, scattered deployments and inexperience, yet within weeks the Americans had changed commanders, concentrated their armour and artillery and begun turning into a formidable army.",
+        "sourceIds": [
+          "g08-068"
+        ]
+      },
+      {
+        "historian": "Richard B. Frank",
+        "work": "Guadalcanal (1990)",
+        "point": "Frank argues that Guadalcanal, rather than Midway alone, was the true turning point of the Pacific war: the six-month battle of attrition cost Japan irreplaceable ships, aircraft and, above all, experienced pilots, and afterwards Japan never regained the strategic initiative.",
+        "sourceIds": [
+          "g08-070"
+        ]
+      },
+      {
+        "historian": "İlber Ortaylı",
+        "work": "Televised talk on the Capital Tax (YouTube)",
+        "point": "Ortaylı has called the Capital Tax a scandal. In his account the tax did not hit Christians and Jews alone — Muslim families were also ruined — and he argues that the group that suffered most from the wartime fiscal burden as a whole was Turkey's peasantry.",
+        "sourceIds": [
+          "g08-036"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 91,000",
+        "label": "Axis soldiers taken prisoner at Stalingrad in the final surrender, including some two dozen generals"
+      },
+      {
+        "value": "≈ 5,000–6,000",
+        "label": "Of those prisoners, the number who eventually returned home (the last in 1955)"
+      },
+      {
+        "value": "10,652",
+        "label": "Japanese soldiers evacuated from Guadalcanal in three nights"
+      },
+      {
+        "value": "≈ 20,000–25,000",
+        "label": "Japanese soldiers who died on Guadalcanal, most from hunger and disease (estimates vary)"
+      },
+      {
+        "value": "6,000+",
+        "label": "American casualties in the Sidi Bou Zid and Kasserine battles, many of them prisoners"
+      },
+      {
+        "value": "≈ 1,700–2,000",
+        "label": "Jewish men held at Rosenstrasse in Berlin, most of them released in early March"
+      },
+      {
+        "value": "3",
+        "label": "White Rose members executed on 22 February: Hans Scholl (24), Sophie Scholl (21) and Christoph Probst (23)"
+      }
+    ],
+    "whyItMatters": "February 1943 confirmed that the war had turned against the Axis on two continents. The surrender at Stalingrad and the Japanese withdrawal from Guadalcanal ended the aura of invincibility on both fronts, and Goebbels' call for ‘total war’ was the regime's own admission that the war would be long and hard. Yet Manstein's counterstroke and Rommel's blow at Kasserine showed that the German army was still dangerous and that the Allies still had much to learn. The White Rose and the women of Rosenstrasse proved that dissent was possible even inside Germany, at a terrible price. For Turkey the lesson was double: the Allies were winning, and they would soon press harder."
+  },
+  "tr": {
+    "title": "Stalingrad'dan Sonra: Topyekûn Savaş ve Başkaldırı",
+    "dek": "Stalingrad'daki son Almanlar teslim oldu, Japonya Guadalcanal'dan sessizce çekildi, Goebbels “topyekûn savaş” istedi — ve bir avuç Münihli öğrenci “hayır” demenin bedelini canlarıyla ödedi.",
+    "summary": [
+      "2 Şubat'ta Stalingrad'ın yıkıntıları arasındaki son Alman birlikleri silah bıraktı ve savaşın en ünlü muharebesi sona erdi. Bitkin ve aç yaklaşık 91.000 asker esarete yürüdü. Kızıl Ordu batıya ilerlemeyi sürdürerek Kursk'u, Rostov'u ve 16 Şubat'ta Ukrayna'nın ikinci büyük şehri Harkov'u geri aldı. Ama Sovyet öncü birlikleri ikmal hatlarını geride bırakıyordu; 19–20 Şubat'ta Mareşal Erich von Manstein, onları kısa süre sonra geri püskürtecek bir karşı taarruz başlattı. Pasifik'te Japon muhripleri 10.000'i aşkın askeri gizlice Guadalcanal'dan tahliye etti; 9 Şubat'ta ada güvence altına alınmış sayıldı. Tunus'ta Rommel'in panzerleri, durdurulmadan önce Sidi Bou Zid'de ve Kasserine Geçidi'nde deneyimsiz Amerikan birliklerini bozguna uğrattı.",
+      "Almanya'da Joseph Goebbels yenilgiye bir gösteriyle yanıt verdi: 18 Şubat'ta Berlin Sportpalast'ta özenle seçilmiş bir kalabalığa “Topyekûn savaş istiyor musunuz?” diye sordu ve “Evet!” haykırışlarıyla karşılandı. Aynı sabah Münih'te Beyaz Gül grubundan Hans ve Sophie Scholl Nazi karşıtı bildiri dağıtırken yakalandı; dört gün sonra idam edildiler. Ay sonunda rejim Berlin fabrikalarında çalışan son Yahudileri topladı; Yahudi olmayan eşler de Rosenstrasse'de kocalarını geri istemek için toplandı. Türkiye için şubat; Adana görüşmelerinin sindirildiği, ilk İngiliz silahlarının geldiği, tek partili seçimlerin yapıldığı ve Müttefik gücünün büyümesinin izlendiği bir aydı. Bu sırada Varlık Vergisi sürgünleri de sürüyordu."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-02-01",
+        "text": "Japon muhripleri Guadalcanal'dan asker tahliye etmek için üç gece seferinin ilkini yapar (Ke Harekâtı)."
+      },
+      {
+        "date": "1943-02-02",
+        "text": "General Karl Strecker'in Stalingrad'ın kuzey cebindeki birlikleri teslim olur; Stalingrad Muharebesi sona erer. Son günlerde yaklaşık 91.000 kişi esir alınmıştır."
+      },
+      {
+        "date": "1943-02-03",
+        "text": "Alman radyosu Stalingrad Muharebesi'nin sona erdiğini duyurur; ardından üç günlük ulusal yas ilan edilir."
+      },
+      {
+        "date": "1943-02-03",
+        "text": "ABD Ordusu'na ait Dorchester nakliye gemisi Grönland açıklarında bir U-botu tarafından batırılır; can yeleklerini başkalarına veren dört ordu papazı dahil 670 kadar kişi ölür."
+      },
+      {
+        "date": "1943-02-04",
+        "text": "Sovyet deniz piyadeleri Novorossiysk yakınlarındaki Mishako'ya çıkarak küçük “Malaya Zemlya” köprübaşını kurar."
+      },
+      {
+        "date": "1943-02-05",
+        "text": "Mussolini hükümetinde değişikliğe gider ve damadı Galeazzo Ciano'yu dışişleri bakanlığından alır."
+      },
+      {
+        "date": "1943-02-06",
+        "text": "Manstein, Doğu Prusya'daki karargâhında Hitler'i Mius Nehri'ne çekilmeye ikna eder; böylece karşı saldırı için birlikler serbest kalır."
+      },
+      {
+        "date": "1943-02-08",
+        "text": "Sovyet birlikleri Kursk'u kurtarır."
+      },
+      {
+        "date": "1943-02-09",
+        "text": "7–8 Şubat gecesindeki son tahliye seferinin ardından General Alexander Patch, Guadalcanal'daki Japon kuvvetlerinin “tam ve kesin yenilgisini” bildirir."
+      },
+      {
+        "date": "1943-02-12",
+        "text": "Kızıl Ordu, Kuzey Kafkasya'daki Krasnodar'ı geri alır."
+      },
+      {
+        "date": "1943-02-14",
+        "text": "Don üzerindeki Rostov ve Voroşilovgrad kurtarılır. Tunus'ta Alman panzerleri Sidi Bou Zid'de ABD kuvvetlerine saldırır."
+      },
+      {
+        "date": "1943-02-16",
+        "text": "SS Panzer Kolordusu Hitler'in emrine rağmen şehri boşaltınca Sovyet birlikleri Harkov'a girer."
+      },
+      {
+        "date": "1943-02-17",
+        "text": "Hitler, Dinyeper kıyısındaki Zaporijya'da bulunan Manstein'ın karargâhına uçar ve 19 Şubat'a kadar orada kalır."
+      },
+      {
+        "date": "1943-02-18",
+        "text": "Goebbels, Berlin Sportpalast'ta “topyekûn savaş” konuşmasını yapar."
+      },
+      {
+        "date": "1943-02-18",
+        "text": "Hans ve Sophie Scholl, Münih Üniversitesi'nin avlusuna Beyaz Gül bildirileri attıktan sonra tutuklanır."
+      },
+      {
+        "date": "1943-02-19",
+        "text": "Rommel Kasserine Geçidi'nden saldırır; Ukrayna'da Manstein'ın karşı taarruzu, aşırı uzamış Sovyet öncü birliklerine karşı başlar."
+      },
+      {
+        "date": "1943-02-20",
+        "text": "Alman birlikleri Kasserine Geçidi'ni yarar ve Thala ile Tebessa yönünde ilerler."
+      },
+      {
+        "date": "1943-02-21",
+        "text": "Amerikan birlikleri Solomon Adaları'ndaki Russell Adaları'nı direnişle karşılaşmadan işgal eder."
+      },
+      {
+        "date": "1943-02-22",
+        "text": "Hans Scholl, Sophie Scholl ve Christoph Probst, Münih'te Halk Mahkemesi'nce ölüm cezasına çarptırılır ve aynı öğleden sonra idam edilir."
+      },
+      {
+        "date": "1943-02-22",
+        "text": "Sofya'da Bulgaristan'ın Yahudi işleri komiseri ile Adolf Eichmann'ın temsilcisi, Bulgaristan'ın Yunanistan'da ve Yugoslavya'da işgal ettiği topraklardan başlayarak 20.000 Yahudi'nin sürülmesi için anlaşma imzalar."
+      },
+      {
+        "date": "1943-02-23",
+        "text": "Thala ve Tebessa önlerinde durdurulan Rommel Kasserine'den geri çekilir; yeni kurulan Afrika Ordular Grubu'nun komutanlığına atanır."
+      },
+      {
+        "date": "1943-02-26",
+        "text": "Sinti ve Roman ailelerini taşıyan ilk kafile, Auschwitz-Birkenau'da yeni kurulan “Çingene aile kampı”na ulaşır."
+      },
+      {
+        "date": "1943-02-26",
+        "text": "General von Arnim kuzey Tunus'ta Ochsenkopf Harekâtı'nı başlatır; harekât ağır tank kayıplarıyla başarısız olur."
+      },
+      {
+        "date": "1943-02-27",
+        "text": "Gestapo ve SS, Berlin fabrikalarında hâlâ zorla çalıştırılan Yahudileri toplar (“Fabrika Operasyonu”); Yahudi olmayan eşler, kocalarının tutulduğu Rosenstrasse'deki binanın önünde protestoya başlar."
+      },
+      {
+        "date": "1943-02-28",
+        "text": "27–28 Şubat gecesi Norveçli komandolar, Alman nükleer araştırmaları için kilit önemdeki Vemork ağır su tesisini sabote eder ve kayıp vermeden kaçar."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Stalingrad: Muharebeden Sonraki Sessizlik",
+        "paragraphs": [
+          "2 Şubat sabahı, Stalingrad'ın kuzeyindeki harap olmuş traktör ve silah fabrikaları arasında direnen General Karl Strecker'in XI. Kolordusu teslim oldu. Şehir ağustostan beri ilk kez sessizliğe gömüldü. Muharebenin son günlerinde, aralarında yirmi kadar generalin de bulunduğu yaklaşık 91.000 Alman ve Rumen askeri esir alınmıştı. Pek çoğu açlık, yaralar, soğuk ısırığı ve tifüs yüzünden zaten ölmek üzereydi; kar üzerinde yürütülerek aceleyle kurulmuş kamplara götürüldüler. Esaretin ilk haftalarında ve aylarında binlercesi hayatını kaybetti; 91.000 kişiden yalnızca 5.000–6.000 kadarı yurduna dönebildi, sonuncuları 1955'te.",
+          "Alman halkı haberi 3 Şubat'ta duydu. Radyo yayınını kesip ağır bir müzik eşliğinde Yüksek Komuta'nın özel bildirisini okudu: Muharebe bitmişti ve “yeminine sadık” 6. Ordu düşmanın üstünlüğü karşısında yenik düşmüştü. Ardından üç günlük ulusal yas ilan edildi; tiyatrolar ve sinemalar kapandı. Rejim yenilgiyi kahramanca bir fedakârlık efsanesine dönüştürmeye çalıştı; ama pek çok Alman kısa süre içinde asker mektuplarından, söylentilerden ve dinlenmesi yasak yabancı radyolardan, on binlerce kişinin savaşarak ölmek yerine teslim olduğunu öğrendi.",
+          "Muharebenin bedeli iki taraf için de korkunçtu. Temmuz 1942'den Şubat 1943'e kadar Stalingrad harekâtlarında Sovyetlerin ölü, kayıp, yaralı ve hasta toplam kaybı bir milyonu aştı. Mihver, 6. Ordu'nun tamamını ve 4. Panzer Ordusu'nun büyük kısmını kaybetti; Almanya'nın Don boyundaki müttefiklerinin — Rumen, İtalyan ve Macar — orduları dağıldı. Şehrin kendisi bir yıkıntı alanıydı; savaş öncesi nüfusunun ancak küçük bir kısmı bodrumlar ve bomba çukurları arasında hayatta kalmıştı.",
+          "Stalingrad'ın yankısı Rusya'nın çok ötesine ulaştı. Londra'dan İstanbul'a gazeteler onu savaşın dönüm noktası olarak selamladı. Almanya'nın müttefikleri de kendi sonuçlarını çıkardı: Bükreş'te, Budapeşte'de ve Roma'da liderler, artık kaybedildiğinden korktukları bir savaştan çıkış yolları aramaya sessizce başladı. Sovyetler Birliği'nde zafer, 1941–42 felaketlerinden sonra Stalin'e ve Kızıl Ordu'ya olan güveni yeniden kurdu; Moskova'nın Müttefik toplantılarındaki sesi de yükseldi."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Kursk'tan Harkov'a — ve Manstein'ın Karşı Darbesi",
+        "paragraphs": [
+          "Stalingrad düşmeden önce bile Stavka, Alman güney cephesinde açılan gedikten yararlanmak için yeni taarruzlar başlattı. Dörtnal Harekâtı'nda General Nikolay Vatutin'in Güneybatı Cephesi, General Markian Popov komutasındaki tank kolordularından oluşan bir hareketli grubun öncülüğünde Donbas sanayi bölgesine ve Dinyeper geçitlerine yöneldi. Yıldız Harekâtı'nda ise General Filipp Golikov'un Voronej Cephesi batıya, Kursk, Belgorod ve Harkov üzerine yürüdü. Hattı delik deşik olan Almanlar geri çekildi. Kursk 8 Şubat'ta, Belgorod ertesi gün kurtarıldı; Kızıl Ordu 12 Şubat'ta Kafkasya'daki Krasnodar'ı geri almış, 14 Şubat'ta da Don üzerindeki Rostov'a ve Voroşilovgrad'a girmişti.",
+          "Ukrayna'nın ikinci büyük şehri Harkov'u, bölgeye yeni gelen ve General Paul Hausser'in komutasındaki SS Panzer Kolordusu savunuyordu. Hitler şehrin ne pahasına olursa olsun tutulmasını emretti. Kuşatılma tehlikesiyle karşılaşan Hausser emre uymadı ve 15 Şubat'ta tümenlerini şehirden çıkardı; Sovyet birlikleri 16 Şubat'ta Harkov'a girdi. Hitler öfkeden köpürdü, ama bu karar kısa süre sonra geri dönecek güçlü zırhlı kuvvetleri kurtarmıştı. Karadeniz kıyısında ise Sovyet deniz piyadeleri 4 Şubat'ta Novorossiysk yakınlarındaki Mishako'ya çıkarma yaptı ve sonradan “Malaya Zemlya” (Küçük Toprak) adıyla ünlenecek minicik bir köprübaşına tutundu.",
+          "Alman güney kanadının komutanı Mareşal Erich von Manstein, Sovyet ilerleyişinde bir fırsat gördü. 6 Şubat'ta Hitler'in Doğu Prusya'daki karargâhında doğu Donbas'ı bırakıp cephesini Mius Nehri boyunca kısaltma iznini kopardı; böylece karşı saldırı için tümenler serbest kaldı. Almanların Dinyeper'e çekildiğine inanan Sovyet komutanlar, tankları arızalanırken, yakıt tükenirken ve ikmal hatları Don'a kadar yüzlerce kilometre uzarken ilerlemeyi sürdürdü. 17–19 Şubat'ta Hitler, Sovyet tanklarının pek de uzakta olmadığı Zaporijya'da Manstein'ı bizzat ziyaret etti.",
+          "19–20 Şubat'ta Manstein darbesini indirdi. SS Panzer Kolordusu ile General Hermann Hoth'un 4. Panzer Ordusu, aşırı uzamış Sovyet öncü birliklerinin kanatlarına güneyden yüklenirken, 1. Panzer Ordusu Popov'un grubuna saldırdı. Birkaç gün içinde Sovyet hareketli kuvvetleri kuşatıldı ve dağıtıldı; Alman dalgası yeniden kuzeye, Harkov'a doğru yuvarlanmaya başladı. Daha kuzeyde Almanlar açıkta kalan Demyansk çıkıntısını boşalttı; Jukov'un yönettiği Kutup Yıldızı Harekâtı da Kuzey Ordular Grubu'nu tuzağa düşürmeyi başaramadı. Bir Sovyet zaferi gibi görünen kış harekâtı, bir Alman toparlanmasıyla sona eriyordu."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Japonya'ya Karşı Savaş: Guadalcanal Terk Ediliyor, Birmanya Yoklanıyor",
+        "paragraphs": [
+          "Guadalcanal'ın Japonlarca boşaltılması demek olan Ke Harekâtı büyük bir ustalıkla yürütüldü. Üç karanlık gecede — 1–2, 4–5 ve 7–8 Şubat — yirmi kadar muhrip, Amerikalıların “Oluk” (the Slot) dediği kanaldan hızla aşağı indi, Esperance Burnu açıklarında karanlıkta bitkin ve aç askerleri güverteye aldı ve şafak sökmeden uzaklaştı. Toplam 10.652 kişi adadan çıkarıldı. Yeni bir Japon taarruzu bekleyen Amerikalılar, olanı ancak devriyeleri boş mevzilerle karşılaşınca anladı. 9 Şubat'ta General Alexander Patch, Amiral William Halsey'ye Japonların tamamen yenildiğini ve “Tokyo Ekspresi”nin artık Guadalcanal'da durağı olmadığını bildirdi.",
+          "Altı ay süren harekât karada, denizde ve havada bir yıpratma savaşı olmuştu. Adada kabaca 20.000 ile 25.000 arasında Japon askeri öldü; çoğu çatışmada değil, açlıktan ve hastalıktan. Harekâtın tamamında 7.100 kadar Amerikalı hayatını kaybetti, bunların çoğu denizciydi. İki taraf da onlarca savaş gemisi kaybetmişti; adanın kuzeyindeki sular “Demir Dipli Boğaz” (Ironbottom Sound) diye anılır oldu. Japonya ayrıca yüzlerce uçağını ve yerini dolduramayacağı pek çok iyi eğitimli pilotunu yitirdi.",
+          "Tokyo'da İmparatorluk Genel Karargâhı çekilmeyi 9 Şubat'ta özenle seçilmiş sözcüklerle duyurdu ve onu tenshin, yani “yön değiştirme” ya da “başka bir yöne ilerleme” olarak tanımladı. Yenilginin boyutunu kavrayan Japon sivil pek azdı. Amerikalılar ise hemen yeni adımlar attı: 21 Şubat'ta Russell Adaları'nı çatışmasız ele geçirdiler. Bu, Solomon zinciri boyunca Yeni Georgia'ya ve büyük Japon üssü Rabaul'a doğru ilk basamaktı.",
+          "Birmanya'da İngilizler yeni bir şey denedi. Şubat ortasında Tuğgeneral Orde Wingate, Burma tapınaklarının aslan biçimli bekçi heykellerinden adını alan ve kısa sürede “Chindit” diye anılacak 77. Hint Piyade Tugayı'nın yaklaşık 3.000 askeriyle Chindwin Nehri'ni geçerek Japon işgalindeki toprakların derinliklerine girdi. Havadan ikmal edilen birlikler demiryollarını havaya uçurdu, Japon birliklerine pusu kurdu; ama nisanda Hindistan'a döndüklerinde üçte biri kadarı kaybedilmişti. Baskın kalıcı bir askerî zarar vermedi; yine de art arda gelen yenilgilerden sonra morali yükseltti ve ormanda birliklerin havadan beslenebileceğini gösterdi. Arakan kıyısında ise Akyab'a yönelen bir İngiliz taarruzu Donbaik'teki Japon sığınaklarının önünde tıkanıp kalmıştı."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Kasserine: Amerika'nın Acı Dersi",
+        "paragraphs": [
+          "Şubata gelindiğinde Tunus'ta iki Mihver ordusu vardı: Kuzeyde General Hans-Jürgen von Arnim'in 5. Panzer Ordusu, güneyde Mareth Hattı'nın gerisinde Rommel'in Alman-İtalyan ordusu. Rommel, Montgomery gelmeden batıdaki deneyimsiz Amerikalılara vurmak ve belki de Cezayir'deki büyük ikmal üsleri Tebessa'yı ele geçirmek istiyordu. 14 Şubat'ta 10. ve 21. Panzer Tümenleri Sidi Bou Zid'de ABD kuvvetlerine saldırdı. Amerikalılar tek başına kalmış tepelere küçük gruplar hâlinde dağılmıştı; iki gün içinde zırhlı muharebe grupları yok edildi, yüzlerce piyade kuşatılıp esir düştü — aralarında General George S. Patton'ın damadı Yarbay John Waters da vardı.",
+          "Rommel Gafsa'yı alırken Amerikalılar Sbeitla ve Fériana üzerinden geri çekildi. 19 Şubat'ta Rommel, Batı Dorsal dağlarındaki bir gedik olan ve Amerikan piyadeleri ile istihkâmcılarından derme çatma bir kuvvetin tuttuğu Kasserine Geçidi'ne saldırdı. 20 Şubat'ta savunma çöktü ve Alman ve İtalyan kolları Thala ile Tebessa yönünde geçitten akın etti. Bazı Amerikan birlikleri araçlarını ve teçhizatlarını bırakarak düzensizce kaçtı. Ama Müttefikler toparlandı. Bir İngiliz zırhlı tugayı Thala yolunda ağır kayıplar pahasına oyalama muharebesi verdi; birkaç günde Cezayir'i boydan boya geçen ABD 9. Piyade Tümeni'nin topları da dahil olmak üzere Amerikan ve İngiliz topçusu, 21–22 Şubat'ta saldırganları durdurdu.",
+          "Yakıtı azalan ve giderek artan bir direnişle karşılaşan Rommel taarruzu kesti ve 22–23 Şubat'ta geri çekildi; Amerikalılar geçidi birkaç gün sonra yeniden ele geçirdi. Çarpışmalar ABD'ye, çoğu esir düşen 6.000'i aşkın kayba ve çok sayıda tank ile topa mal olmuştu. Eisenhower dersleri hızla çıkardı. Mart başında II. Kolordu komutanı Lloyd Fredendall'ı görevden alıp yerine Patton'ı, yardımcılığına da Omar Bradley'yi getirdi. Amerikalılar zırhlı birliklerini dağıtmadan bir arada tutmayı, hava ve kara kuvvetlerini eşgüdüm içinde kullanmayı ve güçlü topçularından tam verim almayı öğrendi.",
+          "23 Şubat'ta Rommel, iki Mihver ordusunu birlikte yöneten yeni Afrika Ordular Grubu'nun komutanlığına atandı. Üç gün sonra von Arnim kuzeyde İngiliz mevzilerine karşı kendi taarruzunu, Ochsenkopf (Öküz Başı) Harekâtı'nı başlattı; harekât, aralarında yeni ağır Tiger tanklarından birkaçının da bulunduğu ağır tank kayıplarıyla başarısız oldu. Mihver köprübaşı artık batıdaki İngiliz 1. Ordusu ile Libya'dan yaklaşan 8. Ordu arasında sıkışmıştı; Sicilya Kanalı üzerinden geçen ikmal yolları da sürekli Müttefik hava ve deniz saldırısı altındaydı."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Cephe Gerisi: “Topyekûn Savaş İstiyor musunuz?”",
+        "paragraphs": [
+          "18 Şubat'ta Joseph Goebbels, “Totaler Krieg — kürzester Krieg” (“Topyekûn savaş — en kısa savaş”) yazılı dev bir pankartın altında Berlin Sportpalast'ın kürsüsüne çıktı. Dinleyiciler özenle seçilmişti: Parti üyeleri, yaralı askerler, işçiler, oyuncular ve güvenilir başka sadık kişiler. Goebbels yaklaşık iki saat boyunca Almanya'yı Avrupa'nın “Bolşevizm”e karşı kalkanı olarak gösterdi, savaşın sorumluluğunu Yahudilere yükledi ve her Alman'ın seferber edilmesini istedi. Bir ara Yahudilerin “imhası”ndan söz etmeye başlayıp sözünü “bertaraf edilmesi” diye düzeltti; tarihçiler bu dil sürçmesini hâlâ aktarır. Doruk noktasında kalabalığa, “Topyekûn savaş istiyor musunuz?” sorusuyla başlayan on soru yöneltti; her biri “Evet!” haykırışlarıyla yanıtlandı. Konuşma bütün Reich'a radyodan yayımlandı.",
+          "Sözleri önlemler izledi, ama Goebbels'in istediğinden daha azı. Lüks dükkânlar, pahalı lokantalar ve pek çok bar ve eğlence yeri kapatıldı; daha fazla kadın savaş işlerinde çalışmaya zorlandı; 15 Şubat'tan itibaren 1926 ve 1927 doğumlu okul çocukları, Alman şehirlerindeki uçaksavar toplarında görev yapmak üzere Luftwaffe yardımcısı olarak askere alındı. Goebbels iç cephenin denetimini kendi eline almayı da umuyordu, ama Hitler ona istediği yetkileri hiçbir zaman vermedi. Hitler ise kamuoyunun gözünden neredeyse tamamen çekildi: Stalingrad'dan sonra Alman halkına pek nadiren seslendi.",
+          "İtalya'da hava daha da kasvetliydi. Libya'nın ve Rusya'daki İtalyan ordusunun kaybı rejimi sarsmıştı. Şubat başında Mussolini genelkurmay başkanı Ugo Cavallero'nun yerine General Vittorio Ambrosio'yu getirdi; 5 Şubat'ta da kabinesini değiştirerek damadı Galeazzo Ciano'yu dışişleri bakanlığından alıp Vatikan'a büyükelçi olarak gönderdi. Dışişlerini Mussolini bizzat üstlendi. Perde arkasında ise Faşist seçkinlerin, ordunun ve kraliyet sarayının bazı üyeleri İtalya'nın savaştan nasıl kurtulabileceğini konuşmaya başlamıştı.",
+          "ABD'de şubat ayı çarpıcı bir çelişki getirdi. 1 Şubat'ta ordu, Japon asıllı Amerikalı gönüllülerden oluşacak 442. Alay Muharebe Grubu'nu kurdu; bu gönüllülerin pek çoğunun ailesi toplama kamplarında dikenli teller ardında tutuluyordu. Kararı açıklayan Roosevelt, “Amerikalılık hiçbir zaman bir ırk ya da soy meselesi olmamıştır ve değildir” dedi. 442. Alay, savaşın en çok nişan alan Amerikan birliklerinden biri olacaktı. Aynı dönemde kamptakilere dayatılan bir sadakat anketi aileleri ve toplulukları böldü; “hayır” yanıtı verenler “sadakatsiz” diye ayrı kamplara gönderildi."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Beyaz Gül, Rosenstrasse ve Vemork",
+        "paragraphs": [
+          "Beyaz Gül, Münih Üniversitesi'nde okuyan küçük bir öğrenci grubuydu: Aralarında 24 yaşındaki tıp öğrencisi Hans Scholl, 21 yaşındaki kız kardeşi Sophie ve arkadaşları Alexander Schmorell, Willi Graf ve Christoph Probst vardı; felsefe profesörleri Kurt Huber de onlara katılmıştı. Gençlerin birkaçı Doğu Cephesi'nde sıhhiye eri olarak görev yapmış ve savaşın vahşetini kendi gözleriyle görmüştü. Haziran 1942'den itibaren Almanları direnmeye çağıran bildiriler yazıp çoğalttılar; Şubat 1943 başında Münih'te duvarlara “Kahrolsun Hitler” ve “Özgürlük” yazdılar. Stalingrad'dan sonra Huber, öğrencilere hitap eden ve 330.000 Alman'ı ölüme gönderen “Birinci Dünya Savaşı onbaşısı”nı kınayan altıncı bir bildiri kaleme aldı.",
+          "18 Şubat sabahı Hans ve Sophie bu bildirilerle dolu bir bavulu üniversitenin ana binasına taşıdı. Dershanelerin önüne yığınlar bıraktılar; Sophie son tomarı üst kattaki galeriden avluya itti. Onları gören bir kapıcı Gestapo gelene kadar alıkoydu. Sorgu sırasında arkadaşlarını korumaya çalıştılar, ama Hans'ın üzerinde bulunan el yazısı bir taslaktan Probst'un kimliği ortaya çıktı. 22 Şubat'ta Halk Mahkemesi başkanı Roland Freisler üçünü yargılamak için Berlin'den geldi. Birkaç saat süren duruşmanın ardından ölüm cezasına çarptırıldılar ve aynı öğleden sonra Stadelheim cezaevinde idam edildiler. Hans Scholl ölmeden önce “Yaşasın özgürlük!” diye haykırdı. Huber, Schmorell ve Graf 1943'ün ilerleyen aylarında idam edildi; altıncı bildiri İngiltere'ye ulaştı ve RAF bildirinin kopyalarını Almanya üzerine attı.",
+          "Berlin'de 27 Şubat'ta başka türden bir başkaldırı başladı. “Fabrika Operasyonu”nda Gestapo ve SS, başkentin fabrikalarında hâlâ zorla çalıştırılan Yahudileri topladı. Bunların çoğu birkaç gün içinde Auschwitz'e sürüldü. Ama Yahudi olmayan kadınlarla evli olan ya da böyle karma evliliklerden doğan yaklaşık 1.700–2.000 erkek, Rosenstrasse'deki bir Yahudi cemaat binasında tutuldu. Eşleri ve yakınları gün be gün binanın önünde toplanarak serbest bırakılmalarını istedi; bu, Nazi başkentinin göbeğinde ender görülen bir kamusal protestoydu. Mart başında erkeklerin çoğu serbest bırakıldı. Tarihçiler, kadınların cesaretinin rejimi geri adım atmaya mı zorladığını, yoksa yetkililerin bu erkekleri o sırada sürmeyi zaten hiç düşünmediğini mi hâlâ tartışıyor.",
+          "Güney Norveç'in dağlarında direniş sabotaj biçimini aldı. Rjukan yakınlarındaki Vemork'ta bulunan Norsk Hydro tesisi, işgal altındaki Avrupa'da ağır suyun tek büyük kaynağıydı; Alman bilim insanları nükleer araştırmaları için bu maddeye ihtiyaç duyuyordu. 27–28 Şubat gecesi İngiltere'de eğitilmiş küçük bir Norveçli komando ekibi, Hardanger platosunda saklanarak bir kışı atlatan yurttaşlarıyla birleşip dik bir vadiye inip çıktı, tesise sızdı ve teçhizatla stokları kullanılamaz hâle getirdi. Kimse ölmedi; sabotajcıların hepsi kaçmayı başardı, birkaçı yüzlerce kilometre kayak yaparak İsveç'e ulaştı. Bu, savaşın en başarılı sabotaj eylemlerinden biriydi."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Sürgün Mekanizması Genişliyor",
+        "paragraphs": [
+          "Berlin'deki “Fabrika Operasyonu”, Reich'taki son Yahudileri de ortadan kaldırmaya yönelik daha geniş bir hamlenin parçasıydı. Goebbels, Hitler'e “Yahudilerden arındırılmış” bir başkent sunmak istiyordu; mart ayının ilk günlerinde trenler 27 Şubat'ta yakalanan binlerce kişiyi Auschwitz'e taşıdı ve bunların çoğu varışta katledildi. Geriye yalnızca saklananlar — yalnızca Berlin'de birkaç bin kişi — ve Yahudi olmayanlarla evli oldukları için şimdilik korunanlar kaldı.",
+          "Romanlar ve Sintiler de yok edilmek üzere hedef alındı. 1930'lardan beri “ırken yabancı” diye damgalanan bu insanlardan binlercesi, işgal altındaki Sovyetler Birliği'nde ve Sırbistan'da çoktan katledilmişti. Heinrich Himmler'in Aralık 1942'de verdiği bir emrin ardından Almanya'dan, Avusturya'dan ve işgal altındaki ülkelerden aileler Auschwitz-Birkenau içinde kurulan özel bir “Çingene aile kampı”na sürüldü. İlk kafile 26 Şubat'ta ulaştı. Sonraki aylarda çoğu çocuk olan 23.000 kadar insan buraya gönderildi; büyük çoğunluğu açlık, hastalık ve kötü muamele yüzünden öldü ya da katledildi.",
+          "İşgal altındaki Polonya'da Almanlar kalan gettoları boşaltmayı sürdürdü. 5–12 Şubat'ta Białystok gettosunda binlerce kişiyi Treblinka'ya sürmek üzere topladılar ve pek çok kişiyi de sokaklarda öldürdüler; küçük bir genç grubu direndi. Getto yöneticileri, gettoyu Alman savaş sanayisi için vazgeçilmez kılarak halkını kurtarabileceklerini ummuştu; bu umut artık çöküyordu. Hayatta kalanlar, gettonun geri kalanının da yakında aynı akıbete uğrayacağından kuşku duymuyordu; Almanlar ağustosta gettoyu tamamen yok etmeye geldiğinde, yeraltı örgütü açık bir isyan başlatacaktı.",
+          "Mekanizma güneydoğu Avrupa'ya da uzandı. Şubat başında Adolf Eichmann'ın iki SS subayı, Dieter Wisliceny ve Alois Brunner, Avrupa'nın en eski ve en büyük Yahudi topluluklarından birine, yaklaşık 50.000 kişiye ev sahipliği yapan Alman işgalindeki Selanik'e geldi. Birkaç hafta içinde sarı yıldızı zorunlu kıldılar ve aileleri gettolara tıkmaya başladılar. 22 Şubat'ta Sofya'da Bulgaristan'ın Yahudi işleri komiseri Aleksandar Belev ile Eichmann'ın temsilcisi Theodor Dannecker, Bulgaristan'ın 1941'de işgal ettiği Yunan ve Yugoslav topraklarındakilerden başlayarak 20.000 Yahudi'nin Almanların elindeki Polonya'ya sürülmesini öngören bir anlaşma imzaladı."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "Konvoylar ve Papazlar: Fırtına Öncesi Atlantik",
+        "paragraphs": [
+          "Şubatta Atlantik'teki U-botu sayısı yeni bir doruğa ulaştı ve konvoy muharebeleri kızıştı. Aralarında ayın başındaki SC 118 ile sonlarındaki ON 166'nın da bulunduğu birkaç konvoy, kurt sürülerine — telsizle yönlendirilerek bir konvoyun üzerine birlikte çullanan U-botu gruplarına — onar ticaret gemisinden fazlasını kaptırdı. Batmaların çoğu, karadan kalkan uçakların büyük bölümünün menzili dışında kalan Grönland'ın güneyindeki “hava boşluğu”nda yaşandı; orada eskort gemileri tek başına savaşmak zorundaydı.",
+          "İnsan bedeli tek tek gemilerde görülebiliyordu. 3 Şubat'ta Grönland'a 900'ü aşkın asker ve sivil işçi taşıyan ABD Ordusu nakliye gemisi Dorchester, dondurucu sularda bir U-botu tarafından batırıldı. 670 kadar kişi öldü. Dört ordu papazı — Protestan George Fox ve Clark Poling, haham Alexander Goode ve Katolik rahip John Washington — can yeleklerini başkalarına verdi; gemi batarken en son kol kola girip dua ederken görüldüler. Hikâyeleri Amerika'da savaşın en tanınmış imgelerinden biri oldu.",
+          "İki taraf yalnızca gemilerle değil, istihbaratla da savaşıyordu. Alman donanmasının şifre çözücüleri, konvoy rotalarını belirlemekte kullanılan Müttefik şifresini okuyabiliyor ve kurt sürülerini konvoylara yönlendiriyordu. Bletchley Park'taki şifre çözücüler de Aralık 1942'den beri, gecikmeli de olsa, U-botlarının Enigma mesajlarını yeniden okuyabiliyordu. Müttefikler ayrıca yeni araçlar hazırlıyordu: yalnızca konvoyları korumakla kalmayıp U-botlarını avlayabilecek serbest destek grupları, küçük eskort uçak gemileri ve hava boşluğunu kapatabilecek çok uzun menzilli uçaklar. Ama bunların hiçbiri henüz yeterli sayıda hazır değildi.",
+          "Havada bombardıman sürüyordu. Kazablanka'daki kararlara uyan RAF Bombardıman Komutanlığı Lorient'in büyük bölümünü yerle bir etti ve Saint-Nazaire'e yöneldi; Amerikan bombardıman uçakları da gündüzleri U-botu üslerini ve Alman limanlarını dövüyor, bunun bedelini de ağır uçak ve mürettebat kayıplarıyla ödüyordu. Beton denizaltı sığınakları ayakta kaldı. Bombardıman Komutanlığı bu arada Almanya'nın sanayi kalbi Ruhr'a karşı çok daha ağır bir harekât hazırlıyordu; öncü mürettebatın hedefleri bulutların ardından işaretlemesini sağlayan Oboe adlı yeni bir radyo seyrüsefer sistemi de buna yardım edecekti. Atlantik Muharebesi'nin belirleyici raundu henüz önündeydi ve mart ayı krizi getirecekti."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Adana'dan Sonra — Silahlar, Seçimler ve Dar Bir Kapı",
+      "paragraphs": [
+        "Yenice'den ayrılan Churchill Kıbrıs'a ve Kahire'ye uçtu, Trablusgarp'ta 8. Ordu'yu ziyaret etti ve Londra'ya döndü; 11 Şubat'ta Avam Kamarası'na, Türk liderlerle görüşmeleri de dahil olmak üzere yolculuğu hakkında bilgi verdi. Türkiye'nin yıl bitmeden Müttefiklere katılacağına inanıyordu. Ankara'daki hava ise daha temkinliydi. İngiliz subaylar kurmay görüşmelerine başladı ve Adana'da vaat edilen ilk malzeme Suriye ve Irak üzerinden demiryoluyla yola çıktı; ama Türk demiryolları ancak sınırlı yük taşıyabiliyordu ve Müttefiklerin başka pek çok ihtiyacı vardı. Moskova ise Türkiye'nin tereddüdüne açık bir kuşkuyla bakıyordu.",
+        "Türkiye iki kamp arasındaki dengesini korudu. İngiltere'nin yanı sıra Almanya ile de ticaretini sürdürdü; Ekim 1941'de Almanya ile imzalanan bir anlaşmaya göre, zırh çeliğini sertleştirmek için hayati önemdeki Türk krom cevherinin Reich'a teslimatı 1943'te başlayacaktı. Müttefikler ise cevherin olabildiğince büyük kısmını satın almaya çalışıyordu. Hükümetin yakından izlediği Türk basını Stalingrad yenilgisini geniş biçimde yazdı; Alman Büyükelçisi Franz von Papen de Ankara'yı Almanya'nın hâlâ dayanabileceğine inandırmaya uğraşıyordu.",
+        "İçeride Varlık Vergisi sürgünleri kış boyunca sürdü. Kendilerine biçilen vergiyi ödeyemeyen gayrimüslim erkeklerden yeni kafileler doğuya, Aşkale'ye ve Erzurum'a gönderildi; orada sıfırın çok altındaki sıcaklıklarda yollardaki ve demiryollarındaki karı küreyip taş kırdılar. Dükkânları, evleri ve işyerleri çoğu zaman düşük fiyatlarla açık artırmaya çıkarıldı. Şubat sonunda tek iktidar partisi Cumhuriyet Halk Partisi, o dönem yürürlükte olan iki dereceli sistemle genel seçimleri yaptı; yeni Meclis martta toplanacaktı.",
+        "Türkiye mülteciler için de dar bir kapıydı. 3 Şubat'ta İngiliz hükümeti, Bulgaristan'dan birkaç bin Yahudi çocuğun bazı yetişkinlerle birlikte Filistin'e girmesine izin vereceğini açıkladı. Böyle bir kurtarma işinin Türkiye'den geçmesi gerekiyordu; İstanbul'da çalışan Filistinli Yahudi temsilciler ve Yahudi Ajansı'nın temsilcisi Chaim Barlas geçişi örgütlemeye çalıştı. Ama Bulgar ve Alman engellemeleri, İngilizlerin sayı sınırlamaları ve Türkiye'nin transit geçişe getirdiği kısıtlamalar yüzünden 1943'te yola çıkabilenler ancak küçük gruplar oldu."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Stalingrad Muharebesi sona ermiştir. Son nefeslerine kadar savaşma yeminine sadık kalan 6. Ordu, Mareşal Paulus'un örnek önderliği altında, düşmanın üstünlüğü ve kuvvetlerimizin karşılaştığı elverişsiz koşullar karşısında yenik düşmüştür.",
+        "speaker": "Alman Yüksek Komutanlığı (OKW)",
+        "role": "Alman radyosunda okunan özel bildiri",
+        "date": "1943-02-03",
+        "context": "Yenilginin resmî duyurusu; ağır bir müzik eşliğinde okundu ve ardından üç günlük ulusal yas ilan edildi (çeviri).",
+        "sourceIds": [
+          "g08-100"
+        ]
+      },
+      {
+        "quote": "Guadalcanal'daki Japon kuvvetlerinin tam ve kesin yenilgisi bugün saat 16.25'te gerçekleşmiştir. … “Tokyo Ekspresi”nin artık Guadalcanal'da durağı yoktur.",
+        "speaker": "Alexander M. Patch",
+        "role": "ABD XIV. Kolordu Komutanı",
+        "date": "1943-02-09",
+        "context": "Guadalcanal harekâtının sona erdiğini Amiral William Halsey'ye bildiren mesaj (çeviri).",
+        "sourceIds": [
+          "g08-117",
+          "g08-070"
+        ]
+      },
+      {
+        "quote": "Size soruyorum: Topyekûn savaş istiyor musunuz? Gerekirse, bugün hayal bile edemeyeceğimiz kadar topyekûn ve radikal bir savaş istiyor musunuz?",
+        "speaker": "Joseph Goebbels",
+        "role": "Reich Propaganda Bakanı",
+        "date": "1943-02-18",
+        "context": "Berlin Sportpalast'ta seçilmiş bir dinleyici kitlesine yapılan ve bütün Almanya'ya yayımlanan konuşma (çeviri).",
+        "sourceIds": [
+          "g08-047",
+          "g08-099"
+        ]
+      },
+      {
+        "quote": "Öğrenci arkadaşlar! Halkımız sarsılmış ve yıkılmış bir hâlde Stalingrad'daki adamlarının kaybına bakıyor. Üç yüz otuz bin Alman erkeği, Birinci Dünya Savaşı onbaşımızın dâhiyane stratejisiyle anlamsızca ve sorumsuzca ölüme ve yıkıma sürüldü. Führer'im, sana teşekkür ederiz!",
+        "speaker": "Beyaz Gül",
+        "role": "Münihli öğrenci direniş grubu (altıncı bildiri; taslağı Prof. Kurt Huber yazdı)",
+        "date": "1943-02-18",
+        "context": "Hans ve Sophie Scholl'un tutuklandıkları gün Münih Üniversitesi'nde dağıttıkları bildirinin girişi (çeviri).",
+        "sourceIds": [
+          "g08-097",
+          "g08-172"
+        ]
+      },
+      {
+        "quote": "Yaşasın özgürlük!",
+        "speaker": "Hans Scholl",
+        "role": "Tıp öğrencisi, Beyaz Gül üyesi",
+        "date": "1943-02-22",
+        "context": "Tanıkların aktardığına göre Stadelheim cezaevinde idam edilmeden önceki son sözleri (“Es lebe die Freiheit!”, çeviri).",
+        "sourceIds": [
+          "g08-097",
+          "g08-073"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Ian Kershaw",
+        "work": "The ‘Hitler Myth’ (“Hitler Miti”, 1987)",
+        "point": "Kershaw, Stalingrad'ın Hitler'in popülerliğinde belirleyici dönüm noktası olduğunu savunur: Pek çok sıradan Alman ilk kez bir felaketin sorumluluğunu doğrudan Führer'e yükledi; ulusu ona bağlayan “Hitler miti” çatırdamaya başladı, Hitler de kamuoyunun gözünden çekildi.",
+        "sourceIds": [
+          "g08-072"
+        ]
+      },
+      {
+        "historian": "Rick Atkinson",
+        "work": "An Army at Dawn (“Şafaktaki Ordu”, 2002)",
+        "point": "Atkinson, Kasserine'i aşağılayıcı ama öğretici bir yenilgi olarak anlatır. Yenilgi zayıf komutanlığı, dağınık konuşlanmayı ve deneyimsizliği gözler önüne serdi; ama birkaç hafta içinde Amerikalılar komutanlarını değiştirdi, zırhlı birliklerini ve topçularını bir araya topladı ve güçlü bir orduya dönüşmeye başladı.",
+        "sourceIds": [
+          "g08-068"
+        ]
+      },
+      {
+        "historian": "Richard B. Frank",
+        "work": "Guadalcanal (1990)",
+        "point": "Frank, Pasifik Savaşı'nın gerçek dönüm noktasının yalnızca Midway değil Guadalcanal olduğunu savunur: Altı ay süren yıpratma muharebesi Japonya'ya yerine konamayacak gemilere, uçaklara ve hepsinden önemlisi deneyimli pilotlara mal oldu; bundan sonra Japonya stratejik inisiyatifi bir daha ele geçiremedi.",
+        "sourceIds": [
+          "g08-070"
+        ]
+      },
+      {
+        "historian": "İlber Ortaylı",
+        "work": "Varlık Vergisi üzerine televizyon söyleşisi (YouTube)",
+        "point": "Ortaylı, Varlık Vergisi'ni bir rezalet olarak nitelendirmiştir. Ona göre vergi yalnızca Hristiyanları ve Yahudileri vurmadı, Müslüman aileler de mahvoldu; savaş yıllarının mali yükünden bir bütün olarak en çok zarar görenin ise Türkiye'nin köylüleri olduğunu savunur.",
+        "sourceIds": [
+          "g08-036"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 91.000",
+        "label": "Stalingrad'daki son teslimde, aralarında yirmi kadar generalin de bulunduğu esir alınan Mihver askeri"
+      },
+      {
+        "value": "≈ 5.000–6.000",
+        "label": "Bu esirlerden sonunda yurduna dönebilenlerin sayısı (sonuncuları 1955'te)"
+      },
+      {
+        "value": "10.652",
+        "label": "Üç gecede Guadalcanal'dan tahliye edilen Japon askeri"
+      },
+      {
+        "value": "≈ 20.000–25.000",
+        "label": "Çoğu açlık ve hastalıktan olmak üzere Guadalcanal'da ölen Japon askeri (tahminler değişiyor)"
+      },
+      {
+        "value": "6.000+",
+        "label": "Sidi Bou Zid ve Kasserine çarpışmalarında çoğu esir düşen Amerikan kaybı"
+      },
+      {
+        "value": "≈ 1.700–2.000",
+        "label": "Berlin'de Rosenstrasse'de tutulan ve çoğu mart başında serbest bırakılan Yahudi erkek"
+      },
+      {
+        "value": "3",
+        "label": "22 Şubat'ta idam edilen Beyaz Gül üyesi: Hans Scholl (24), Sophie Scholl (21) ve Christoph Probst (23)"
+      }
+    ],
+    "whyItMatters": "Şubat 1943, savaşın iki kıtada Mihver'in aleyhine döndüğünü doğruladı. Stalingrad'daki teslim ve Japonların Guadalcanal'dan çekilmesi, iki cephede de yenilmezlik havasını dağıttı; Goebbels'in “topyekûn savaş” çağrısı ise rejimin savaşın uzun ve zorlu olacağını bizzat kabul etmesiydi. Yine de Manstein'ın karşı darbesi ve Rommel'in Kasserine'deki saldırısı, Alman ordusunun hâlâ tehlikeli olduğunu ve Müttefiklerin daha öğrenecek çok şeyi bulunduğunu gösterdi. Beyaz Gül ve Rosenstrasse'nin kadınları, korkunç bir bedel karşılığında da olsa, Almanya'nın içinde bile muhalefetin mümkün olduğunu kanıtladı. Türkiye için ders ikiliydi: Müttefikler kazanıyordu ve yakında daha çok bastıracaklardı."
+  },
+  "sourceIds": [
+    "g08-012",
+    "g08-013",
+    "g08-017",
+    "g08-018",
+    "g08-024",
+    "g08-030",
+    "g08-036",
+    "g08-040",
+    "g08-042",
+    "g08-044",
+    "g08-047",
+    "g08-048",
+    "g08-049",
+    "g08-051",
+    "g08-058",
+    "g08-061",
+    "g08-062",
+    "g08-064",
+    "g08-065",
+    "g08-068",
+    "g08-069",
+    "g08-070",
+    "g08-071",
+    "g08-072",
+    "g08-073",
+    "g08-074",
+    "g08-075",
+    "g08-077",
+    "g08-079",
+    "g08-083",
+    "g08-086",
+    "g08-097",
+    "g08-098",
+    "g08-099",
+    "g08-100",
+    "g08-103",
+    "g08-104",
+    "g08-117",
+    "g08-118",
+    "g08-122",
+    "g08-123",
+    "g08-125",
+    "g08-126",
+    "g08-136",
+    "g08-138",
+    "g08-139",
+    "g08-140",
+    "g08-155",
+    "g08-159",
+    "g08-160",
+    "g08-162",
+    "g08-163",
+    "g08-167",
+    "g08-168",
+    "g08-172",
+    "g08-175",
+    "g08-177",
+    "g08-178",
+    "g08-179"
+  ]
+}

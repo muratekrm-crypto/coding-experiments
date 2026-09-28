@@ -1,0 +1,144 @@
+{
+  "id": "1944-09",
+  "title": { "en": "A Bridge Too Far", "tr": "Fazla Uzak Bir Köprü" },
+  "logline": {
+    "en": "Allied tanks race to Brussels and Antwerp, a minister declares the Battle of London won the day before the first V-2 falls, the Red Army reaches Turkey’s Thracian border—and the gamble at Arnhem ends the dream of victory by Christmas.",
+    "tr": "Müttefik tankları Brüksel'e ve Anvers'e koşar; bir bakan, ilk V-2'nin düşmesinden bir gün önce Londra Muharebesi'nin kazanıldığını ilan eder; Kızıl Ordu Türkiye'nin Trakya sınırına dayanır ve Arnhem'deki kumar, Noel'e kadar zafer hayalini bitirir."
+  },
+  "newCharacters": [
+    { "id": "sandys", "name": { "en": "Duncan Sandys", "tr": "Duncan Sandys" },
+      "look": "British politician of 36, tall and slim, reddish-fair hair brushed back from a high forehead, long pale face; dark three-piece suit, white shirt and tie; stands at a press-conference table covered with papers." }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          { "name": { "en": "Brussels", "tr": "Brüksel" }, "lon": 4.35, "lat": 50.85, "kind": "city" },
+          { "name": { "en": "Antwerp", "tr": "Anvers" }, "lon": 4.40, "lat": 51.22, "kind": "city" },
+          { "name": { "en": "Arnhem", "tr": "Arnhem" }, "lon": 5.90, "lat": 51.98, "kind": "battle" },
+          { "name": { "en": "London", "tr": "Londra" }, "lon": -0.13, "lat": 51.51, "kind": "bombing" },
+          { "name": { "en": "Sofia", "tr": "Sofya" }, "lon": 23.32, "lat": 42.70, "kind": "city" },
+          { "name": { "en": "Helsinki", "tr": "Helsinki" }, "lon": 24.94, "lat": 60.17, "kind": "surrender" },
+          { "name": { "en": "Warsaw", "tr": "Varşova" }, "lon": 21.01, "lat": 52.23, "kind": "siege" }
+        ],
+        "arrows": [
+          { "from": [2.35, 48.86], "to": [4.35, 50.85], "side": "allies" },
+          { "from": [4.35, 50.85], "to": [4.40, 51.22], "side": "allies" },
+          { "from": [5.47, 51.44], "to": [5.90, 51.98], "side": "allies" },
+          { "from": [26.10, 44.43], "to": [23.32, 42.70], "side": "soviet" },
+          { "from": [23.32, 42.70], "to": [26.0, 41.9], "side": "soviet" }
+        ]
+      },
+      "caption": { "en": "EUROPE · SEPTEMBER 1944", "tr": "AVRUPA · EYLÜL 1944" },
+      "characters": [],
+      "action": "Allied arrows sweep from Paris through Brussels to Antwerp and stab north towards Arnhem; a Soviet arrow runs from Bucharest to Sofia and on towards the Turkish frontier in Thrace.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "September 1944: Brussels and Antwerp are free. Many Allied soldiers think the war will be over by Christmas.",
+          "tr": "Eylül 1944: Brüksel ve Anvers özgürdür. Pek çok Müttefik askeri savaşın Noel'e kadar biteceğine inanır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In the east the Red Army enters Bulgaria, Turkey’s neighbour, and Finland makes peace.",
+          "tr": "Doğuda Kızıl Ordu, Türkiye'nin komşusu Bulgaristan'a girer; Finlandiya barış yapar." }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "london", "state": "bombing", "time": "dusk" },
+      "caption": { "en": "LONDON · 7–8 SEPTEMBER 1944", "tr": "LONDRA · 7-8 EYLÜL 1944" },
+      "characters": ["sandys"],
+      "action": "Sandys speaks confidently to reporters; next evening, a sudden flash and a column of dust rise over a terrace of houses in Chiswick—no siren, no warning.",
+      "lines": [
+        { "speaker": "sandys", "type": "quote", "sourceIds": ["g11-123"],
+          "en": "Except possibly for a last few shots, the Battle of London is over.",
+          "tr": "Belki son birkaç atış dışında, Londra Muharebesi sona ermiştir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The next evening, 8 September, a V-2 rocket falls on Chiswick without warning. Three people are killed.",
+          "tr": "Ertesi akşam, 8 Eylül'de, bir V-2 roketi hiçbir uyarı olmadan Chiswick'e düşer. Üç kişi ölür." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "It is the world’s first long-range ballistic missile. There is no defence against it.",
+          "tr": "Bu, dünyanın ilk uzun menzilli balistik füzesidir. Ona karşı hiçbir savunma yoktur." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "palace", "action": "signing", "time": "day" },
+      "caption": { "en": "QUEBEC · 15 SEPTEMBER 1944", "tr": "QUEBEC · 15 EYLÜL 1944" },
+      "characters": ["roosevelt", "churchill"],
+      "action": "In a wood-panelled room of the Citadel, Roosevelt and Churchill initial a short typed memorandum on the future of Germany.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Quebec: Roosevelt and Churchill initial a plan to strip Germany of its heavy industry.",
+          "tr": "Quebec: Roosevelt ve Churchill, Almanya'yı ağır sanayisinden arındırmayı öngören bir planı parafe eder." },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g11-125", "g11-124"],
+          "en": "This programme for eliminating the war-making industries in the Ruhr and in the Saar…",
+          "tr": "Ruhr ve Saar'daki savaş sanayilerini tasfiye etmeye yönelik bu program…" },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g11-125", "g11-124"],
+          "en": "…is looking forward to converting Germany into a country primarily agricultural and pastoral in its character.",
+          "tr": "…Almanya'yı esas olarak tarım ve hayvancılığa dayanan bir ülkeye dönüştürmeyi öngörmektedir." }
+      ]
+    },
+    {
+      "kit": "landing",
+      "params": { "beach": "atoll", "time": "dawn" },
+      "caption": { "en": "PELELIU, PALAU ISLANDS · 15 SEPTEMBER 1944", "tr": "PELELİU, PALAU ADALARI · 15 EYLÜL 1944" },
+      "characters": ["soldier_us"],
+      "action": "Amphibious tractors churn across the reef under a pall of smoke towards a white coral beach and the jagged grey ridges behind it.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "15 September: US Marines land on Peleliu, expecting a battle of a few days.",
+          "tr": "15 Eylül: ABD deniz piyadeleri, birkaç gün sürecek bir muharebe bekleyerek Peleliu'ya çıkar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The Japanese fight from caves in the coral ridges. The battle will last until late November.",
+          "tr": "Japonlar mercan sırtlarındaki mağaralardan savaşır. Muharebe Kasım sonuna kadar sürecektir." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "paratroopers", "aircraft": ["p47"], "below": "countryside" },
+      "caption": { "en": "THE NETHERLANDS · 17 SEPTEMBER 1944", "tr": "HOLLANDA · 17 EYLÜL 1944" },
+      "characters": [],
+      "action": "Hundreds of transport aircraft and gliders fill a clear Sunday sky; the air blossoms with parachutes over flat green fields and canals, fighters weaving above.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "17 September: Operation Market Garden. Some 35,000 airborne troops will land along a single road to the Rhine.",
+          "tr": "17 Eylül: Market Garden Harekâtı. 35.000 kadar hava indirme askeri, Ren'e uzanan tek bir yol boyunca inecektir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The target at the end of the road: the bridge at Arnhem.",
+          "tr": "Yolun sonundaki hedef: Arnhem köprüsü." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "city-ruins", "units": ["infantry", "tanks"], "side": "mixed", "time": "dusk", "weather": "smoke" },
+      "caption": { "en": "ARNHEM · 17–25 SEPTEMBER 1944", "tr": "ARNHEM · 17-25 EYLÜL 1944" },
+      "characters": ["soldier_uk", "soldier_de"],
+      "action": "British paratroopers fire from the windows of burning houses at the end of a great steel bridge as German tanks grind forward; later, dark figures slip into small boats on the river.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "At Arnhem one British battalion holds the bridge for more than three days against SS panzer units.",
+          "tr": "Arnhem'de tek bir İngiliz taburu, köprüyü SS panzer birliklerine karşı üç günü aşkın süre tutar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On the night of 25 September the survivors cross back over the Rhine. Of about 10,000 men, some 2,400 return.",
+          "tr": "25 Eylül gecesi sağ kalanlar Ren'in öte yakasına geçer. Yaklaşık 10.000 askerden 2.400 kadarı geri döner." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "lamp", "background": "map" },
+      "caption": { "en": "21st ARMY GROUP HEADQUARTERS · AUTUMN 1944", "tr": "21. ORDULAR GRUBU KARARGÂHI · 1944 SONBAHARI" },
+      "characters": ["montgomery"],
+      "action": "Montgomery studies a map of the Netherlands in which the arrow stops short of the Rhine.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "The war will not end in 1944. In the western Netherlands a winter of famine begins.",
+          "tr": "Savaş 1944'te bitmeyecektir. Batı Hollanda'da bir açlık kışı başlar." },
+        { "speaker": "montgomery", "type": "quote", "sourceIds": ["g11-118"],
+          "en": "I remain Market Garden’s unrepentant advocate. (Memoirs, 1958)",
+          "tr": "Market Garden'ın pişmanlık duymayan savunucusu olmayı sürdürüyorum. (Anılar, 1958)" }
+      ]
+    }
+  ],
+  "sourceIds": ["g11-061", "g11-117", "g11-118", "g11-119", "g11-123", "g11-124", "g11-125", "g11-127", "g11-128", "g11-130", "g11-157"]
+}

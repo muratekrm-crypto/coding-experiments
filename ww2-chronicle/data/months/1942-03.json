@@ -1,0 +1,610 @@
+{
+  "id": "1942-03",
+  "year": 1942,
+  "month": 3,
+  "theaters": [
+    "southeast-asia",
+    "pacific",
+    "holocaust",
+    "atlantic",
+    "air-war",
+    "europe-east",
+    "mediterranean",
+    "diplomacy",
+    "home-front",
+    "turkey"
+  ],
+  "en": {
+    "title": "Java Lost, Bełżec Opened",
+    "dek": "Java surrendered, Rangoon was abandoned and MacArthur escaped vowing to return, while in occupied Poland the first Operation Reinhard death camp began its work and the first mass transports reached Auschwitz.",
+    "summary": [
+      "In March 1942 Japan completed its conquest of the Dutch East Indies. Japanese troops landed on Java on 1 March, and a week later the Dutch commanders capitulated, handing Japan the oil, rubber and tin it had gone to war to obtain. In Burma the British abandoned Rangoon on 7 March, and the Japanese entered it the next day. On Corregidor, General Douglas MacArthur obeyed Roosevelt's order to leave: he slipped away by PT boat on 11 March, reached Australia, and on 20 March, at a small railway station in South Australia, promised the Filipinos 'I shall return'. Japanese forces also landed in New Guinea and occupied the Andaman Islands in the Bay of Bengal.",
+      "In Europe, the month marked a terrible turning point in the Holocaust. On 17 March the Bełżec death camp began murdering Jews deported from Lublin and Lwów, the start of what became Operation Reinhard, and at the end of the month the first mass transports organised by Heydrich's office arrived at Auschwitz from Slovakia and France. At sea, British commandos rammed an explosive-laden destroyer into the great dock at St Nazaire, and RAF Bomber Command set the medieval heart of Lübeck ablaze. On the Eastern Front the spring thaw turned roads to mud as both sides prepared for summer. In Turkey, the investigation into the bomb attack on von Papen chilled relations with Moscow, while shortages and prices kept rising."
+    ],
+    "keyDates": [
+      {
+        "date": "1942-03-01",
+        "text": "Japanese forces land at three points on Java. South of Borneo, the British cruiser Exeter and two destroyers are sunk trying to escape."
+      },
+      {
+        "date": "1942-03-03",
+        "text": "Japanese aircraft attack Broome in Western Australia, destroying flying boats full of refugees. That night the RAF bombs the Renault works at Boulogne-Billancourt near Paris, killing hundreds of French civilians."
+      },
+      {
+        "date": "1942-03-05",
+        "text": "General Harold Alexander arrives to take command in Burma. Japanese troops enter Batavia, the capital of the Dutch East Indies."
+      },
+      {
+        "date": "1942-03-07",
+        "text": "The British destroy Rangoon's oil installations and abandon the city; Alexander's force narrowly escapes a Japanese roadblock to the north."
+      },
+      {
+        "date": "1942-03-08",
+        "text": "Japanese troops enter Rangoon. Dutch commanders on Java agree to capitulate at Kalijati; the formal surrender follows on 9 March. Japanese troops land at Lae and Salamaua in New Guinea."
+      },
+      {
+        "date": "1942-03-10",
+        "text": "Aircraft from the US carriers Lexington and Yorktown fly over New Guinea's mountains to strike Japanese shipping at Lae and Salamaua."
+      },
+      {
+        "date": "1942-03-11",
+        "text": "MacArthur, his family and staff leave Corregidor after dark aboard PT boats commanded by Lieutenant John Bulkeley."
+      },
+      {
+        "date": "1942-03-17",
+        "text": "The Bełżec death camp begins murdering Jews deported from the Lublin ghetto, and soon from Lwów. MacArthur lands in northern Australia."
+      },
+      {
+        "date": "1942-03-18",
+        "text": "Roosevelt writes to Churchill that he can 'personally handle Stalin' better than the diplomats. In Washington, the War Relocation Authority is created."
+      },
+      {
+        "date": "1942-03-20",
+        "text": "At Terowie railway station in South Australia, MacArthur declares: 'I came through and I shall return.'"
+      },
+      {
+        "date": "1942-03-21",
+        "text": "German forces begin Operation Brückenschlag to break through to the encircled troops at Demyansk."
+      },
+      {
+        "date": "1942-03-22",
+        "text": "Second Battle of Sirte: Rear-Admiral Philip Vian's cruisers and destroyers hold off the Italian fleet to protect a convoy to Malta."
+      },
+      {
+        "date": "1942-03-23",
+        "text": "Japanese forces occupy the Andaman Islands in the Bay of Bengal. Sir Stafford Cripps arrives in Delhi with British proposals for India."
+      },
+      {
+        "date": "1942-03-24",
+        "text": "The first civilian exclusion order is issued for Japanese Americans on Bainbridge Island near Seattle; they are removed on 30 March."
+      },
+      {
+        "date": "1942-03-26",
+        "text": "A transport of 999 Jewish women and girls from Poprad in Slovakia arrives at Auschwitz, the first mass transport organised by Heydrich's RSHA."
+      },
+      {
+        "date": "1942-03-27",
+        "text": "The first deportation train leaves France for Auschwitz carrying 1,112 Jewish men. Goebbels notes in his diary that 'not much will remain of the Jews'."
+      },
+      {
+        "date": "1942-03-28",
+        "text": "Operation Chariot: the old destroyer HMS Campbeltown rams the dock gate at St Nazaire; she explodes later that morning, wrecking the dock."
+      },
+      {
+        "date": "1942-03-28",
+        "text": "Night of 28–29 March: 234 RAF bombers attack Lübeck, burning much of the medieval old town; about 320 people are killed."
+      },
+      {
+        "date": "1942-03-30",
+        "text": "After a hard fight, Chinese troops fall back from Toungoo in central Burma."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "southeast-asia",
+        "heading": "Java Surrenders, Rangoon Is Abandoned",
+        "paragraphs": [
+          "With the Allied fleet destroyed in the Java Sea, nothing could stop the Japanese landings. In the early hours of 1 March, troops of the Japanese 16th Army came ashore at three points on the north coast of Java. The same day, the British heavy cruiser Exeter, a veteran of the 1939 Battle of the River Plate, was caught south of Borneo and sunk with two destroyers. Allied warships and merchant ships fleeing south of Java towards Australia were hunted down by Japanese carriers and cruisers, and thousands of sailors and evacuees were lost.",
+          "The Dutch colonial army on Java was large on paper but poorly equipped, and many of its Indonesian soldiers had little reason to die for Dutch rule. Japanese columns advanced quickly inland; Batavia, the capital, fell on 5 March, and on 8 March the Dutch commanders agreed to capitulate at the airfield of Kalijati, signing the formal surrender the following day. Tens of thousands of Dutch soldiers and civilians, including women and children, were interned in camps where many would die of hunger and disease. Some Indonesian nationalists, among them Sukarno, chose to cooperate with the Japanese in the hope of winning independence.",
+          "In Burma the new commander, General Harold Alexander, arrived on 5 March with orders to hold Rangoon, but it was too late. On 7 March the British set fire to the oil refineries and stores and abandoned the city; Alexander's own column was nearly trapped by a Japanese roadblock to the north and escaped only because the Japanese commander, intent on seizing Rangoon, withdrew his troops. The Japanese entered the empty, burning port on 8 March. With Rangoon gone, the Burma Road to China was cut off from the sea, and British forces could now be supplied only overland from India along primitive tracks.",
+          "The defence of the rest of Burma rested on a mixed force. General William Slim arrived in mid-March to command the British and Indian troops of the new Burma Corps, while Chinese Nationalist armies under the overall command of the American general Joseph Stilwell moved south along the Sittang valley. At Toungoo, the Chinese 200th Division fought a stubborn defence for more than ten days before falling back on 30 March. Behind the lines, hundreds of thousands of Indian residents of Burma, fearing both the Japanese and hostile Burmese, began a desperate trek towards India.",
+          "The Japanese threat now reached India itself. On 23 March Japanese forces occupied the Andaman Islands in the Bay of Bengal. The same day Sir Stafford Cripps arrived in Delhi with a British offer: full self-government for India, with the right to leave the Commonwealth, after the war, in return for cooperation during it. The Indian National Congress wanted real power at once, and Gandhi and Nehru were unconvinced; the talks were heading for failure."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "MacArthur's Escape: 'I Shall Return'",
+        "paragraphs": [
+          "On Bataan the defenders were starving. Half rations had become quarter rations; men ate the cavalry's horses, monkeys and anything else they could find, and malaria, dysentery and beriberi spread through the ranks. Roosevelt, unwilling to let the Japanese capture America's most famous general, ordered MacArthur on 22 February to leave for Australia and take command there. MacArthur hesitated, then obeyed. The attackers had problems too: Homma's 14th Army, weakened by disease and casualties, had to pause and wait for reinforcements before a final assault.",
+          "After dark on 11 March, MacArthur, his wife Jean, their four-year-old son Arthur, the boy's Chinese nurse and members of his staff boarded four PT boats commanded by Lieutenant John Bulkeley. They crossed some 900 kilometres of Japanese-controlled waters in rough seas and reached Mindanao on 13 March. From there B-17 bombers flew them to Batchelor Field near Darwin on 17 March. Command in the Philippines passed to General Jonathan Wainwright.",
+          "MacArthur had expected to find a large American army waiting in Australia; there was almost none. When reporters met his train at the small South Australian railway town of Terowie on 20 March, he made a statement that became famous: he had been ordered to break through the Japanese lines to organise the American offensive, 'a primary object of which is the relief of the Philippines. I came through and I shall return.' He was appointed Supreme Commander of the Allied forces in the South-West Pacific Area, and the phrase 'I shall return' became a rallying cry across the occupied Philippines.",
+          "Australia felt dangerously exposed. Darwin and Broome had been bombed, and on 8 March Japanese troops landed at Lae and Salamaua on the north coast of New Guinea, only a few hundred kilometres from Port Moresby, the main Allied base in New Guinea and the last stepping stone before northern Australia. On 10 March aircraft from the US carriers Lexington and Yorktown flew over New Guinea's high mountains and struck the invasion shipping, sinking several vessels. Prime Minister John Curtin had already declared that Australia looked to America, and American troops and aircraft were now pouring into the country."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Operation Reinhard Begins",
+        "paragraphs": [
+          "The death camp at Bełżec, in the Lublin district of the General Government near the border with Galicia, was the first of three camps built for a single purpose: the murder of the Jews of occupied Poland. It was run by SS and police officers under Odilo Globocnik, the SS and Police Leader in Lublin, many of them veterans of the Nazi programme that had murdered disabled people in Germany. Unlike Auschwitz, Bełżec had no labour camp attached; almost everyone brought there was killed within hours of arrival.",
+          "On 17 March 1942 the first deportation trains arrived at Bełżec from the Lublin ghetto, and from Lwów in eastern Galicia a few days later. Over the next four weeks some 26,000 to 30,000 Jews from Lublin were deported, most of them to their deaths. The operation, soon extended to the whole of the General Government, later took the name 'Operation Reinhard', in memory of Reinhard Heydrich after his assassination. With the opening of Sobibór in the spring and Treblinka in July, it would become the single largest killing operation of the Holocaust.",
+          "The Nazi leadership knew what was happening. On 27 March Joseph Goebbels wrote in his diary that the Jews of the General Government were being 'evacuated eastward' and that 'not much will remain of the Jews'. He estimated that about 60 per cent of them would be 'liquidated' and only 40 per cent used for forced labour. Such words were never meant for the public, which was told only of 'resettlement'. Published after the war, the diary became one of the clearest proofs that the Nazi leadership knew of, and approved, the murder.",
+          "At the same time, the net was being cast across Europe. On 26 March a train from Poprad in Slovakia brought 999 young Jewish women and girls to Auschwitz, the first mass transport organised by Heydrich's Reich Security Main Office. The Slovak government not only agreed to the deportations but paid Germany a fee for each Jew removed. On 27 March the first deportation train left France, carrying 1,112 Jewish men from the camps at Drancy and Compiègne; it reached Auschwitz three days later. Most of these early deportees were registered as prisoners; the great majority died within months from forced labour, hunger and disease.",
+          "The historian Christopher Browning has observed that in mid-March 1942 some three-quarters of all the Jews who would be murdered in the Holocaust were still alive. Eleven months later, the proportions were reversed. The spring of 1942 was the moment when the genocide became a vast and rapid campaign of murder. Much of this reversal took place in the camps of Operation Reinhard and at Auschwitz, far from German cities and hidden behind euphemisms such as 'resettlement' and 'evacuation to the East'. Survivors' testimony and a small number of surviving German documents are among the few records of what happened there."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "St Nazaire: 'The Greatest Raid of All'",
+        "paragraphs": [
+          "The German battleship Tirpitz, sister ship of the Bismarck, lay in Norway in early 1942, a constant threat to the Arctic and Atlantic convoys. If she broke out into the Atlantic, the only dry dock on the French coast big enough to repair her was the huge Normandie dock at St Nazaire, at the mouth of the Loire, built for the great French liner. Destroying that dock would make an Atlantic sortie far riskier for Tirpitz. British planners of Combined Operations, under Lord Louis Mountbatten, chose a bold solution: ram the dock gate with a ship packed with explosives.",
+          "The ship chosen was HMS Campbeltown, an old American destroyer handed to Britain in 1940 and altered to look like a German torpedo boat. In the early hours of 28 March, accompanied by a gunboat and a flotilla of wooden motor launches carrying commandos, she steamed up the Loire estuary. German searchlights and guns opened fire when the force was close, and at 1.34 a.m. Campbeltown drove into the outer gate of the dock at speed. Commandos poured ashore to wreck pumping machinery and other installations.",
+          "The cost was heavy. Most of the motor launches were set on fire, and many commandos were trapped ashore with no way home. Of roughly 610 men who took part, 169 were killed and about 215 captured; only a few boats made it back to England. Late that morning, as German officers and soldiers were examining the wrecked destroyer, the hidden charges in Campbeltown exploded, killing many of them and destroying the dock gate. Five Victoria Crosses were awarded to men who took part.",
+          "The raid achieved its purpose. The Normandie dock was put out of action for the rest of the war, and Tirpitz never ventured into the Atlantic. The operation lifted British morale after months of defeats and showed that the Germans' hold on the coast of occupied Europe was not unbreakable. It also taught Combined Operations lessons, some of them painful, for the larger raids and landings that lay ahead. The dock was not repaired until after the war."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Fire over Lübeck",
+        "paragraphs": [
+          "Arthur Harris used his first weeks at Bomber Command to test new methods. On the night of 3–4 March a large force attacked the Renault works at Boulogne-Billancourt, just outside Paris, which was building lorries for the German army. The factory was badly damaged, but bombs also fell on the surrounding working-class districts, killing some 370 to 400 French civilians, deaths that Vichy and German propaganda exploited for weeks. On 8–9 March crews used the new Gee radio navigation system for the first time in a raid on Essen, but industrial haze over the Ruhr still hid the target.",
+          "Harris then chose a target he knew his crews could find and hit: Lübeck, an old Hanseatic port on the Baltic coast. It was lightly defended, easy to locate by moonlight, and its medieval centre of narrow streets and old timber-framed houses was likely to burn fiercely. On the night of 28–29 March, Palm Sunday, 234 bombers attacked, dropping a high proportion of incendiary bombs. Harris also wanted to show politicians and service chiefs who doubted the value of his force, and who wanted bombers diverted to the Atlantic and the Middle East, what it could achieve.",
+          "The result was the first great fire raid of the war on a German city. Much of the old town burned, including the medieval Marienkirche, whose bells crashed to the floor. About 320 people were killed and thousands were left homeless. For Bomber Command, after two years of disappointment, it looked like proof that area attacks could work. Harris later described Lübeck as a town built more like a fire-lighter than a place for people to live.",
+          "For the Nazi leadership the raid was a shock, and Hitler demanded revenge. His order for 'retaliatory' terror raids on British cities would lead, in April, to the so-called Baedeker raids on historic English towns. The escalation of the bombing war against civilians, which both sides justified as retaliation, was entering a new and deadlier phase. German propaganda denounced the raid as barbarism against a historic city, while British officials pointed to its port and industries."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Mud, Pockets and Plans",
+        "paragraphs": [
+          "As March wore on, the Russian spring thaw, the rasputitsa, began to turn roads into rivers of mud. Large operations slowed to a crawl, but the fighting did not stop. In the swamps south of Leningrad, the Soviet 2nd Shock Army was stuck deep in the German lines near Lyuban. In mid-March German counter-attacks cut the narrow corridor behind it; a thin gap was reopened at the end of the month, but the army's position was becoming a trap.",
+          "Further south, the Germans prepared to rescue their own trapped troops. On 21 March a relief force launched Operation Brückenschlag ('bridge-building') to break through to the Demyansk pocket, still supplied by air. At Kholm, a garrison of about 5,500 men under General Theodor Scherer had been surrounded since January and fought on in the ruins of the small town. Near Vyazma, the remains of the Soviet 33rd Army were being squeezed to destruction.",
+          "In the Crimea, the Soviet Crimean Front, controlled in practice by Stalin's harsh political commissar Lev Mekhlis, threw repeated attacks against German and Romanian positions at the neck of the Kerch peninsula. Tens of thousands of Soviet soldiers fell for little gain. A German counter-attack on 20 March by a newly arrived panzer division also failed. Both sides were exhausted, but the Soviets had packed large forces into a small, exposed peninsula, a mistake that would be punished in May.",
+          "Both high commands now planned for summer. Hitler intended to strike in the south, towards the oil of the Caucasus, which Germany desperately needed to keep its war machine running. In Moscow, the chief of the General Staff, Marshal Boris Shaposhnikov, advised a defensive posture, but Stalin favoured a series of local offensives, including a major attack by Marshal Semyon Timoshenko around Kharkov. In besieged Leningrad, where the thaw threatened epidemics, the surviving inhabitants began clearing streets and courtyards of ice, rubbish and the bodies of the winter's dead."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Malta Under Siege, the Battle of Sirte",
+        "paragraphs": [
+          "By March 1942 Malta was becoming one of the most heavily bombed places on earth. German and Italian aircraft from Sicily, less than 100 kilometres away, attacked the island's airfields, docks and towns day after day, trying to destroy its ability to strike at the convoys supplying Rommel. The islanders took refuge in rock-cut shelters and ancient tunnels, and food, fuel and ammunition ran lower each week. On 7 March the first Spitfire fighters reached Malta, flown off the aircraft carrier HMS Eagle, but there were far too few of them.",
+          "To bring supplies, a convoy of four merchant ships sailed from Alexandria on 20 March. On 22 March, in the Gulf of Sirte, an Italian force including the modern battleship Littorio tried to intercept it. Rear-Admiral Philip Vian's much weaker force of light cruisers and destroyers laid thick smokescreens and repeatedly turned towards the enemy as if to fire torpedoes, keeping the Italians at bay until nightfall. The Second Battle of Sirte was hailed as one of the Royal Navy's finest defensive actions.",
+          "Yet the convoy's fate showed how tight the siege had become. Delayed by the battle, the merchant ships were caught by aircraft as they approached Malta. One was sunk at sea, another was disabled within sight of the island, and the two that reached Grand Harbour were bombed and sunk before most of their cargo could be unloaded. Only a fraction of the supplies got ashore. The island's leaders warned London that, without more supplies, Malta could not hold out much beyond the summer.",
+          "The Axis high command was meanwhile planning to invade the island. Operation Herkules, a combined German and Italian airborne and seaborne assault, was being prepared for the summer. Whether to take Malta first or to let Rommel strike at Egypt would become one of the key Axis decisions of 1942. First, in April, Kesselring's air fleet would make an all-out attempt to bomb the island into impotence."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Frontiers, Promises and a Second Front",
+        "paragraphs": [
+          "Stalin wanted more from his allies than weapons. Since December 1941 he had pressed Britain to recognise the Soviet frontiers of June 1941, which included the Baltic states and the eastern half of pre-war Poland, all seized under the Nazi-Soviet Pact. Churchill, anxious to keep the Soviet Union fighting, moved towards accepting this; on 7 March he suggested to Roosevelt that the principles of the Atlantic Charter should not be interpreted so as to deny Russia the frontiers she held when Germany attacked her. The Americans, and the Polish government-in-exile, strongly objected.",
+          "Roosevelt preferred to manage Stalin himself. In a letter of 18 March he told Churchill, with 'brutal' frankness, that he thought he could personally handle Stalin better than the British Foreign Office or the American State Department. He believed the best way to keep the Soviets in the war was not to trade territory but to open a second front in Europe as soon as possible. By the end of March, army planners working under General George Marshall and a rising staff officer, Dwight Eisenhower, had drafted a plan for a build-up of American forces in Britain and a cross-Channel invasion.",
+          "The alliance was also tested in Asia. General Stilwell reached Chongqing in early March and met Chiang Kai-shek, who placed Chinese armies in Burma under his command, at least in theory. In practice Chiang continued to issue orders directly to his generals, and Stilwell, who privately despised much of the Nationalist leadership, soon found himself fighting his allies' politics as well as the Japanese. His plan was to hold central Burma with the Chinese 5th and 6th Armies fighting alongside the British, keeping open a route to China.",
+          "In the United States the removal of Japanese Americans began. On 18 March Roosevelt created the War Relocation Authority to run the camps, and on 24 March the army issued its first exclusion order, for the Japanese American residents of Bainbridge Island near Seattle. Six days later they were marched onto a ferry under armed guard, while neighbours watched, the first of some 120,000 people to be sent away. Many families lost property that had taken decades to build."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: A Chill with Moscow, a Squeeze at Home",
+      "paragraphs": [
+        "The bomb attack on von Papen dominated Turkish headlines in March. The authorities prepared charges against four suspects, the two Soviet officials and their two Turkish helpers, while Soviet newspapers and diplomats accused Ankara of staging an anti-Soviet show to please Berlin. Relations with Moscow, uneasy since the failed talks of 1939 and the Soviet interest in the Straits, sank to their lowest point of the war so far. For İnönü's government the lesson was that danger could come from the east as well as from Germany.",
+        "Economically, neutrality was becoming a delicate bargaining game. Turkey was one of the world's main producers of chromite, the ore needed to make hard, heat-resistant steel for armour and engines. Britain had bought Turkey's whole output under a contract running to the end of 1942, but in October 1941 Ankara had promised Germany chrome deliveries from 1943 in exchange for arms and industrial goods. Both sides courted Turkey with offers of weapons, credits and scarce goods, and Ankara tried to extract as much as possible from each without tying itself to either.",
+        "At home, the pressure of mobilisation and shortages kept growing. Prices rose far faster than wages, civil servants and workers on fixed incomes grew poorer, and the black market thrived. Bread rationing, introduced in the big cities in January, was a daily reminder that the country was paying for a war it was not fighting.",
+        "The Holocaust touched Turkish citizens too. Among the Jews rounded up in Paris in 1941 and deported to Auschwitz on the first convoy from France on 27 March were people born in the Ottoman Empire or Turkey. The historian Corry Guttstadt has shown that Turkish authorities, who had stripped many Jews living abroad of their citizenship under laws of the 1930s, did little to protect them, although some Turkish consuls later intervened to save individuals."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "I know you will not mind my being brutally frank when I tell you that I think I can personally handle Stalin better than either your Foreign Office or my State Department.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "President of the United States",
+        "date": "1942-03-18",
+        "context": "Letter to Winston Churchill, as the two leaders debated how to deal with Soviet demands.",
+        "sourceIds": [
+          "g06-138"
+        ]
+      },
+      {
+        "quote": "The President of the United States ordered me to break through the Japanese lines and proceed from Corregidor to Australia for the purpose, as I understand it, of organizing the American offensive against Japan, a primary object of which is the relief of the Philippines. I came through and I shall return.",
+        "speaker": "Douglas MacArthur",
+        "role": "US general, newly appointed Allied commander in the South-West Pacific",
+        "date": "1942-03-20",
+        "context": "Statement to reporters at Terowie railway station, South Australia.",
+        "sourceIds": [
+          "g06-083",
+          "g06-084"
+        ]
+      },
+      {
+        "quote": "Beginning with Lublin, the Jews in the General Government are now being evacuated eastward. The procedure is a pretty barbaric one and not to be described here more definitely. Not much will remain of the Jews.",
+        "speaker": "Joseph Goebbels",
+        "role": "Nazi Propaganda Minister",
+        "date": "1942-03-27",
+        "context": "Private diary entry on the deportations to Bełżec (translation by Louis P. Lochner).",
+        "sourceIds": [
+          "g06-020"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Christopher R. Browning",
+        "work": "Ordinary Men (1992)",
+        "point": "Browning points out that in mid-March 1942 some 75 to 80 per cent of all the Holocaust's eventual victims were still alive; just eleven months later the proportions were reversed. The spring of 1942 was therefore the moment when the genocide became a massive, rapid campaign of murder.",
+        "sourceIds": [
+          "g06-137"
+        ]
+      },
+      {
+        "historian": "Yitzhak Arad",
+        "work": "Belzec, Sobibor, Treblinka (1987)",
+        "point": "Arad reconstructs how three small camps in eastern Poland, built with the sole purpose of killing and staffed by a few dozen Germans and several hundred auxiliaries, became the centre of Operation Reinhard, in which about 1.7 million Jews were murdered in 1942–43.",
+        "sourceIds": [
+          "g06-017"
+        ]
+      },
+      {
+        "historian": "Robert Lyman",
+        "work": "Into the Jaws of Death (2013)",
+        "point": "Lyman argues that, despite its heavy losses, the St Nazaire raid achieved its strategic goal: the only dry dock on the Atlantic coast able to take the battleship Tirpitz was put out of action for the rest of the war, which helped keep Germany's largest warship in Norway.",
+        "sourceIds": [
+          "g06-099"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 1.7 million",
+        "label": "Jews murdered in the three Operation Reinhard death camps, 1942–43 (Bełżec alone ≈ 430,000–600,000)"
+      },
+      {
+        "value": "999",
+        "label": "Jewish women and girls from Slovakia on the first RSHA mass transport to Auschwitz (26 March)"
+      },
+      {
+        "value": "1,112",
+        "label": "Jewish men on the first deportation train from France (27 March)"
+      },
+      {
+        "value": "169",
+        "label": "British servicemen killed out of roughly 610 who took part in the St Nazaire raid; five Victoria Crosses"
+      },
+      {
+        "value": "234",
+        "label": "RAF bombers sent against Lübeck on 28–29 March; about 320 people killed"
+      },
+      {
+        "value": "≈ 370–400",
+        "label": "French civilians killed when the RAF bombed the Renault works near Paris (3–4 March)"
+      }
+    ],
+    "whyItMatters": "March 1942 closed Japan's first phase of conquest: with Java and Rangoon taken, Japan held the resources of Southeast Asia and stood at the gates of India and Australia. MacArthur's escape gave the Allies a commander and a promise, and Australia became the base from which the counter-offensive would one day start. In Europe, the month was a hinge of the Holocaust. With the opening of Bełżec and the first transports to Auschwitz from Slovakia and France, the genocide moved from regional massacres and a single death camp in annexed Poland to a continent-wide system of deportation and murder. Within a year most of its victims would be dead."
+  },
+  "tr": {
+    "title": "Cava Kaybediliyor, Bełżec Açılıyor",
+    "dek": "Cava teslim oldu, Rangun terk edildi ve MacArthur geri döneceğine yemin ederek kaçtı; işgal altındaki Polonya'da ise Reinhard Harekâtı'nın ilk ölüm kampı faaliyete geçti ve ilk toplu sürgün trenleri Auschwitz'e ulaştı.",
+    "summary": [
+      "Mart 1942'de Japonya, Hollanda Doğu Hint Adaları'nın fethini tamamladı. Japon birlikleri 1 Mart'ta Cava'ya çıktı; bir hafta sonra Hollandalı komutanlar teslim oldu ve Japonya, uğruna savaşa girdiği petrolü, kauçuğu ve kalayı ele geçirdi. Birmanya'da İngilizler 7 Mart'ta Rangun'u terk etti, Japonlar ertesi gün şehre girdi. Corregidor'da General Douglas MacArthur, Roosevelt'in ayrılma emrine uydu: 11 Mart'ta bir torpido botuyla gizlice adadan ayrıldı, Avustralya'ya ulaştı ve 20 Mart'ta Güney Avustralya'daki küçük bir tren istasyonunda Filipinlilere 'Geri döneceğim' sözünü verdi. Japon kuvvetleri ayrıca Yeni Gine'ye çıktı ve Bengal Körfezi'ndeki Andaman Adaları'nı işgal etti.",
+      "Avrupa'da bu ay, Holokost'ta korkunç bir dönüm noktası oldu. 17 Mart'ta Bełżec ölüm kampı, Lublin'den ve Lvov'dan sürülen Yahudileri öldürmeye başladı; bu, sonradan Reinhard Harekâtı adını alacak sürecin başlangıcıydı. Ay sonunda Heydrich'in dairesinin düzenlediği ilk toplu sürgün trenleri Slovakya'dan ve Fransa'dan Auschwitz'e ulaştı. Denizde İngiliz komandolar, patlayıcı yüklü bir muhribi Saint-Nazaire'deki büyük havuzun kapısına bindirdi; RAF Bombardıman Komutanlığı da Lübeck'in Orta Çağ'dan kalma merkezini ateşe verdi. Doğu Cephesi'nde bahar çözülmesi yolları çamura çevirirken iki taraf da yaz için hazırlanıyordu. Türkiye'de ise von Papen'e yönelik bombalı saldırının soruşturması Moskova ile ilişkileri soğuturken kıtlık ve pahalılık artmaya devam etti."
+    ],
+    "keyDates": [
+      {
+        "date": "1942-03-01",
+        "text": "Japon kuvvetleri Cava'ya üç noktadan çıkar. Borneo'nun güneyinde İngiliz kruvazörü Exeter ve iki muhrip kaçmaya çalışırken batırılır."
+      },
+      {
+        "date": "1942-03-03",
+        "text": "Japon uçakları Batı Avustralya'da Broome'a saldırarak mültecilerle dolu deniz uçaklarını yok eder. O gece RAF, Paris yakınlarında Boulogne-Billancourt'taki Renault fabrikasını bombalar; yüzlerce Fransız sivil ölür."
+      },
+      {
+        "date": "1942-03-05",
+        "text": "General Harold Alexander Birmanya'daki komutayı üstlenmek üzere gelir. Japon birlikleri Hollanda Doğu Hint Adaları'nın başkenti Batavia'ya girer."
+      },
+      {
+        "date": "1942-03-07",
+        "text": "İngilizler Rangun'daki petrol tesislerini tahrip edip şehri terk eder; Alexander'ın kolu kuzeydeki bir Japon barikatından kıl payı kurtulur."
+      },
+      {
+        "date": "1942-03-08",
+        "text": "Japon birlikleri Rangun'a girer. Cava'daki Hollandalı komutanlar Kalijati'de teslim olmayı kabul eder; resmî teslimiyet 9 Mart'ta imzalanır. Japon birlikleri Yeni Gine'de Lae ve Salamaua'ya çıkar."
+      },
+      {
+        "date": "1942-03-10",
+        "text": "ABD uçak gemileri Lexington ve Yorktown'dan kalkan uçaklar, Yeni Gine'nin dağlarını aşarak Lae ve Salamaua'daki Japon gemilerine saldırır."
+      },
+      {
+        "date": "1942-03-11",
+        "text": "MacArthur, ailesi ve kurmayları, hava karardıktan sonra Teğmen John Bulkeley komutasındaki torpido botlarıyla Corregidor'dan ayrılır."
+      },
+      {
+        "date": "1942-03-17",
+        "text": "Bełżec ölüm kampı Lublin gettosundan, kısa süre sonra da Lvov'dan sürülen Yahudileri öldürmeye başlar. MacArthur Kuzey Avustralya'ya iner."
+      },
+      {
+        "date": "1942-03-18",
+        "text": "Roosevelt, Churchill'e Stalin'le diplomatlardan daha iyi 'bizzat başa çıkabileceğini' yazar. Washington'da Savaş Dönemi İskân Dairesi (War Relocation Authority) kurulur."
+      },
+      {
+        "date": "1942-03-20",
+        "text": "Güney Avustralya'daki Terowie tren istasyonunda MacArthur şöyle der: 'Geçip geldim ve geri döneceğim.'"
+      },
+      {
+        "date": "1942-03-21",
+        "text": "Alman kuvvetleri, Demyansk'ta kuşatılmış birliklere ulaşmak için Brückenschlag (Köprü Kurma) Harekâtı'nı başlatır."
+      },
+      {
+        "date": "1942-03-22",
+        "text": "İkinci Sirte Muharebesi: Tuğamiral Philip Vian'ın kruvazör ve muhripleri, Malta'ya giden bir konvoyu korumak için İtalyan filosunu uzak tutar."
+      },
+      {
+        "date": "1942-03-23",
+        "text": "Japon kuvvetleri Bengal Körfezi'ndeki Andaman Adaları'nı işgal eder. Sir Stafford Cripps, Hindistan için İngiliz önerileriyle Delhi'ye gelir."
+      },
+      {
+        "date": "1942-03-24",
+        "text": "Seattle yakınlarındaki Bainbridge Adası'nda yaşayan Japon kökenli Amerikalılar için ilk sivil çıkarma emri yayımlanır; 30 Mart'ta adadan çıkarılırlar."
+      },
+      {
+        "date": "1942-03-26",
+        "text": "Slovakya'da Poprad'dan yola çıkan ve 999 Yahudi kadın ve genç kızı taşıyan tren Auschwitz'e ulaşır; bu, Heydrich'in RSHA'sının düzenlediği ilk toplu sürgündür."
+      },
+      {
+        "date": "1942-03-27",
+        "text": "Fransa'dan Auschwitz'e ilk sürgün treni 1.112 Yahudi erkekle yola çıkar. Goebbels günlüğüne 'Yahudilerden geriye pek bir şey kalmayacak' diye yazar."
+      },
+      {
+        "date": "1942-03-28",
+        "text": "Chariot Harekâtı: Eski muhrip HMS Campbeltown Saint-Nazaire'deki havuz kapısına bindirir; aynı sabah geç saatte patlayarak havuzu kullanılamaz hâle getirir."
+      },
+      {
+        "date": "1942-03-28",
+        "text": "28–29 Mart gecesi 234 RAF bombardıman uçağı Lübeck'e saldırır; Orta Çağ'dan kalma eski şehrin büyük bölümü yanar, 320 kadar kişi ölür."
+      },
+      {
+        "date": "1942-03-30",
+        "text": "Çetin bir direnişin ardından Çin birlikleri Orta Birmanya'daki Toungoo'dan çekilir."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "southeast-asia",
+        "heading": "Cava Teslim Oluyor, Rangun Terk Ediliyor",
+        "paragraphs": [
+          "Müttefik filosu Cava Denizi'nde yok edildikten sonra Japon çıkarmalarını hiçbir şey durduramazdı. 1 Mart'ın ilk saatlerinde Japon 16. Ordusu'nun birlikleri Cava'nın kuzey kıyısında üç ayrı noktaya çıktı. Aynı gün, 1939'daki River Plate Muharebesi'nin gazisi İngiliz ağır kruvazörü Exeter, Borneo'nun güneyinde yakalanarak iki muhriple birlikte batırıldı. Cava'nın güneyinden Avustralya'ya kaçmaya çalışan Müttefik savaş gemileri ve ticaret gemileri Japon uçak gemileri ve kruvazörlerince tek tek avlandı; binlerce denizci ve tahliye edilen sivil hayatını kaybetti.",
+          "Cava'daki Hollanda sömürge ordusu kâğıt üzerinde kalabalıktı ama donanımı zayıftı; Endonezyalı askerlerinin çoğunun da Hollanda yönetimi uğruna ölmek için pek bir nedeni yoktu. Japon kolları hızla iç kesimlere ilerledi. Başkent Batavia 5 Mart'ta düştü; 8 Mart'ta Hollandalı komutanlar Kalijati havaalanında teslim olmayı kabul etti ve resmî teslimiyeti ertesi gün imzaladı. Kadınlar ve çocuklar da dahil on binlerce Hollandalı asker ve sivil, pek çoğunun açlık ve hastalıktan öleceği kamplara kapatıldı. Aralarında Sukarno'nun da bulunduğu bazı Endonezyalı milliyetçiler ise bağımsızlık kazanma umuduyla Japonlarla işbirliği yapmayı seçti.",
+          "Birmanya'da yeni komutan General Harold Alexander, Rangun'u tutma emriyle 5 Mart'ta geldi; ama artık çok geçti. 7 Mart'ta İngilizler petrol rafinerilerini ve depoları ateşe verip şehri terk etti. Alexander'ın kendi kolu kuzeydeki bir Japon barikatında neredeyse kıstırılıyordu; Rangun'u ele geçirmeye odaklanan Japon komutanın birliklerini çekmesi sayesinde kurtuldu. Japonlar 8 Mart'ta boşalmış ve yanmakta olan limana girdi. Rangun'un kaybıyla Çin'e giden Birmanya Yolu'nun denizle bağlantısı koptu; İngiliz kuvvetleri artık yalnızca Hindistan'dan, ilkel patikalar üzerinden karadan ikmal edilebilecekti.",
+          "Birmanya'nın geri kalanının savunması karma bir kuvvete kalmıştı. General William Slim, yeni kurulan Birmanya Kolordusu'nun İngiliz ve Hint birliklerinin komutasını almak üzere mart ortasında geldi; Amerikalı General Joseph Stilwell'in genel komutası altındaki Çin Milliyetçi orduları ise Sittang vadisi boyunca güneye indi. Toungoo'da Çin 200. Tümeni on günü aşkın inatçı bir savunma yaptıktan sonra 30 Mart'ta geri çekildi. Cephe gerisinde, hem Japonlardan hem de kendilerine düşman Birmanyalılardan korkan Birmanya'daki yüz binlerce Hintli, Hindistan'a doğru çaresiz bir yürüyüşe koyuldu.",
+          "Japon tehdidi artık Hindistan'ın kendisine uzanıyordu. 23 Mart'ta Japon kuvvetleri Bengal Körfezi'ndeki Andaman Adaları'nı işgal etti. Aynı gün Sir Stafford Cripps bir İngiliz teklifiyle Delhi'ye geldi: savaş sırasında işbirliği karşılığında, savaştan sonra İngiliz Milletler Topluluğu'ndan ayrılma hakkını da içeren tam özyönetim. Hindistan Ulusal Kongresi ise gerçek iktidarı hemen istiyordu; Gandi ve Nehru ikna olmamıştı ve görüşmeler başarısızlığa gidiyordu."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "MacArthur'un Kaçışı: 'Geri Döneceğim'",
+        "paragraphs": [
+          "Bataan'daki savunucular açlıktan kırılıyordu. Yarım tayınlar çeyrek tayına inmişti; askerler süvarilerin atlarını, maymunları ve bulabildikleri her şeyi yiyor, sıtma, dizanteri ve beriberi saflarında yayılıyordu. Amerika'nın en ünlü generalinin Japonlara esir düşmesine razı olmayan Roosevelt, 22 Şubat'ta MacArthur'a Avustralya'ya geçip oradaki komutayı almasını emretti. MacArthur önce tereddüt etti, sonra emre uydu. Saldıranların da sorunları vardı: hastalık ve kayıplarla zayıflayan Homma'nın 14. Ordusu, son saldırıdan önce durup takviye beklemek zorunda kaldı.",
+          "11 Mart'ta hava karardıktan sonra MacArthur, eşi Jean, dört yaşındaki oğulları Arthur, çocuğun Çinli dadısı ve kurmaylarından bazıları, Teğmen John Bulkeley komutasındaki dört torpido botuna bindi. Japonların denetimindeki yaklaşık 900 kilometrelik suları dalgalı bir denizde geçip 13 Mart'ta Mindanao'ya ulaştılar. Oradan B-17 bombardıman uçaklarıyla 17 Mart'ta Darwin yakınlarındaki Batchelor havaalanına uçtular. Filipinler'deki komuta General Jonathan Wainwright'a geçti.",
+          "MacArthur Avustralya'da kendisini büyük bir Amerikan ordusunun beklediğini sanıyordu; oysa neredeyse hiç asker yoktu. 20 Mart'ta Güney Avustralya'daki küçük demiryolu kasabası Terowie'de trenini karşılayan gazetecilere ünlü olacak bir açıklama yaptı: Amerikan taarruzunu örgütlemek için Japon hatlarını yarıp geçmesi emredilmişti; bu taarruzun 'başlıca hedeflerinden biri Filipinler'in kurtarılmasıdır. Geçip geldim ve geri döneceğim.' Güneybatı Pasifik Bölgesi'ndeki Müttefik kuvvetlerin başkomutanlığına atandı; 'Geri döneceğim' sözü de işgal altındaki Filipinler'in her yanında bir umut ve direniş parolasına dönüştü.",
+          "Avustralya kendini tehlikeli biçimde savunmasız hissediyordu. Darwin ve Broome bombalanmıştı; 8 Mart'ta Japon birlikleri Yeni Gine'nin kuzey kıyısındaki Lae ve Salamaua'ya çıktı. Burası, Yeni Gine'deki ana Müttefik üssü ve Kuzey Avustralya'dan önceki son basamak olan Port Moresby'ye yalnızca birkaç yüz kilometre uzaklıktaydı. 10 Mart'ta ABD uçak gemileri Lexington ve Yorktown'dan kalkan uçaklar Yeni Gine'nin yüksek dağlarını aşarak çıkarma gemilerine saldırdı ve birkaçını batırdı. Başbakan John Curtin, Avustralya'nın artık Amerika'ya yöneldiğini çoktan ilan etmişti; Amerikan askerleri ve uçakları ülkeye akmaya başlamıştı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Reinhard Harekâtı Başlıyor",
+        "paragraphs": [
+          "Genel Valilik'in Lublin bölgesinde, Galiçya sınırına yakın bir yerde kurulan Bełżec ölüm kampı, tek bir amaç için inşa edilmiş üç kamptan ilkiydi: işgal altındaki Polonya Yahudilerini öldürmek. Kamp, Lublin SS ve Polis Komutanı Odilo Globocnik'in emrindeki SS ve polis subaylarınca yönetiliyordu; bunların çoğu, Almanya'da engelli insanları katleden Nazi programının kıdemlileriydi. Auschwitz'in aksine Bełżec'in yanında bir çalışma kampı yoktu; oraya getirilenlerin neredeyse tamamı varışlarından birkaç saat sonra öldürülüyordu.",
+          "17 Mart 1942'de ilk sürgün trenleri Lublin gettosundan, birkaç gün sonra da Doğu Galiçya'daki Lvov'dan Bełżec'e ulaştı. Sonraki dört hafta içinde Lublin'den 26.000 ile 30.000 arasında Yahudi sürüldü; çoğu ölüme gönderildi. Kısa sürede bütün Genel Valilik'e yayılan bu operasyon, daha sonra Reinhard Heydrich'in suikaste kurban gitmesinin ardından onun anısına 'Reinhard Harekâtı' adını aldı. İlkbaharda Sobibór'un, temmuzda da Treblinka'nın açılmasıyla Holokost'un en büyük katliam operasyonu hâline gelecekti.",
+          "Nazi yönetimi olup biteni biliyordu. 27 Mart'ta Joseph Goebbels günlüğüne, Genel Valilik Yahudilerinin 'doğuya tahliye edildiğini' ve 'Yahudilerden geriye pek bir şey kalmayacağını' yazdı. Tahminine göre bunların yaklaşık yüzde 60'ı 'tasfiye edilecek', yalnızca yüzde 40'ı zorla çalıştırılacaktı. Bu sözler asla kamuoyu için yazılmamıştı; halka yalnızca 'yeniden iskân'dan söz ediliyordu. Savaştan sonra yayımlanan bu günlük, Nazi yönetiminin katliamdan haberdar olduğunun ve onu onayladığının en açık kanıtlarından biri oldu.",
+          "Aynı zamanda ağ bütün Avrupa'ya atılıyordu. 26 Mart'ta Slovakya'nın Poprad kentinden gelen bir tren, 999 genç Yahudi kadın ve kızı Auschwitz'e getirdi; bu, Heydrich'in Reich Güvenlik Ana Dairesi'nin düzenlediği ilk toplu sürgündü. Slovak hükümeti sürgünlere yalnızca onay vermekle kalmadı, sürülen her Yahudi için Almanya'ya para da ödedi. 27 Mart'ta Drancy ve Compiègne kamplarındaki 1.112 Yahudi erkeği taşıyan ilk sürgün treni Fransa'dan yola çıktı ve üç gün sonra Auschwitz'e ulaştı. Bu ilk sürgünlerin çoğu mahkûm olarak kaydedildi; büyük çoğunluğu aylar içinde zorla çalıştırma, açlık ve hastalık yüzünden hayatını kaybetti.",
+          "Tarihçi Christopher Browning, Mart 1942'nin ortasında Holokost'ta katledilecek Yahudilerin dörtte üçünün hâlâ hayatta olduğunu belirtir. On bir ay sonra oranlar tersine dönmüştü. 1942 baharı, soykırımın devasa ve hızlı bir katliam kampanyasına dönüştüğü andı. Bu tersine dönüşün büyük kısmı, Alman şehirlerinden uzakta, Reinhard Harekâtı kamplarında ve Auschwitz'te, 'yeniden iskân' ve 'Doğu'ya tahliye' gibi örtmecelerin ardına gizlenerek gerçekleşti. Hayatta kalanların tanıklıkları ve günümüze ulaşan az sayıdaki Alman belgesi, orada olup bitenlerin elimizdeki ender kayıtları arasındadır."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "Saint-Nazaire: 'Baskınların En Büyüğü'",
+        "paragraphs": [
+          "Bismarck'ın kardeş gemisi olan Alman zırhlısı Tirpitz, 1942 başında Norveç'te demirliydi ve Kuzey Buz Denizi ile Atlantik konvoyları için sürekli bir tehditti. Atlantik'e açılırsa, Fransa kıyısında onu onarabilecek büyüklükteki tek kuru havuz, Loire Nehri'nin ağzındaki Saint-Nazaire'de büyük Fransız yolcu gemisi için inşa edilmiş devasa Normandie havuzuydu. Bu havuzu yok etmek, Tirpitz'in Atlantik'e çıkışını çok daha riskli hâle getirecekti. Lord Louis Mountbatten yönetimindeki Birleşik Harekât Komutanlığı'nın planlamacıları cüretkâr bir çözüm seçti: havuz kapısına patlayıcıyla doldurulmuş bir gemiyi bindirmek.",
+          "Seçilen gemi, 1940'ta İngiltere'ye devredilmiş ve bir Alman torpido botuna benzetilmek üzere değiştirilmiş eski bir Amerikan muhribi olan HMS Campbeltown'du. 28 Mart'ın ilk saatlerinde, bir hücumbot ve komando taşıyan ahşap motorbotlardan oluşan bir filotillayla birlikte Loire haliçinde ilerledi. Kuvvet iyice yaklaştığında Alman ışıldakları ve topları ateş açtı; saat 1.34'te Campbeltown tam yol havuzun dış kapısına bindirdi. Komandolar pompa makinelerini ve öteki tesisleri tahrip etmek için karaya döküldü.",
+          "Bedel ağır oldu. Motorbotların çoğu alev aldı; pek çok komando geri dönüş imkânı olmadan karada mahsur kaldı. Harekâta katılan yaklaşık 610 kişiden 169'u öldü, 215 kadarı esir düştü; İngiltere'ye yalnızca birkaç tekne dönebildi. O sabah geç saatlerde, Alman subay ve askerleri enkaz hâlindeki muhribi incelerken Campbeltown'un içine gizlenmiş patlayıcılar infilak etti; pek çoğunu öldürdü ve havuz kapısını yok etti. Harekâta katılanlara beş Victoria Haçı verildi.",
+          "Baskın amacına ulaştı. Normandie havuzu savaşın sonuna kadar kullanılamadı ve Tirpitz Atlantik'e hiç açılmadı. Harekât, aylarca süren yenilgilerin ardından İngiliz moralini yükseltti ve Almanların işgal altındaki Avrupa kıyısındaki hâkimiyetinin kırılmaz olmadığını gösterdi. Birleşik Harekât Komutanlığı'na da, ilerideki daha büyük baskınlar ve çıkarmalar için bazıları acı dersler verdi. Havuz ancak savaştan sonra onarılabildi."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Lübeck'in Üzerinde Ateş",
+        "paragraphs": [
+          "Arthur Harris, Bombardıman Komutanlığı'ndaki ilk haftalarını yeni yöntemleri denemek için kullandı. 3–4 Mart gecesi büyük bir kuvvet, Paris'in hemen dışındaki Boulogne-Billancourt'ta Alman ordusu için kamyon üreten Renault fabrikasına saldırdı. Fabrika ağır hasar gördü; ama bombalar çevredeki işçi mahallelerine de düştü ve 370 ile 400 arasında Fransız sivili öldürdü. Vichy ve Alman propagandası bu ölümleri haftalarca istismar etti. 8–9 Mart gecesi mürettebat yeni Gee radyo seyrüsefer sistemini ilk kez Essen'e yapılan bir akında kullandı; ama Ruhr'un üzerindeki sanayi pusu hedefi yine gizledi.",
+          "Harris ardından mürettebatının bulabileceğini ve vurabileceğini bildiği bir hedef seçti: Baltık kıyısındaki eski Hansa limanı Lübeck. Şehrin savunması zayıftı, ay ışığında kolayca bulunabiliyordu; dar sokakları ve eski ahşap çatkılı evleriyle Orta Çağ'dan kalma merkezi de büyük olasılıkla şiddetle yanacaktı. Palmiye Pazarı olan 28–29 Mart gecesi 234 bombardıman uçağı, yüksek oranda yangın bombası atarak saldırdı. Harris aynı zamanda, kuvvetinin değerinden kuşku duyan ve bombardıman uçaklarının Atlantik'e ve Orta Doğu'ya kaydırılmasını isteyen politikacılara ve komutanlara neler başarabileceğini göstermek istiyordu.",
+          "Sonuç, savaşta bir Alman şehrine yapılan ilk büyük yangın akını oldu. Eski şehrin büyük kısmı yandı; çanları yere çakılan Orta Çağ yapısı Marienkirche de bunlar arasındaydı. Yaklaşık 320 kişi öldü, binlercesi evsiz kaldı. İki yıllık hayal kırıklığının ardından Bombardıman Komutanlığı için bu, bölge saldırılarının işe yarayabileceğinin kanıtı gibi görünüyordu. Harris daha sonra Lübeck'i, insanların yaşaması için değil de tutuşturmak için yapılmış gibi bir şehir olarak tarif edecekti.",
+          "Nazi yönetimi için akın bir şoktu; Hitler intikam istedi. 'Misilleme' amaçlı terör akınları emri, nisan ayında İngiltere'nin tarihî kentlerine yönelik ve 'Baedeker akınları' diye anılacak saldırılara yol açacaktı. Her iki tarafın da misilleme diye meşrulaştırdığı, sivilleri hedef alan bombardıman savaşı yeni ve daha ölümcül bir evreye giriyordu. Alman propagandası akını tarihî bir şehre karşı barbarlık olarak kınarken İngiliz yetkililer şehrin limanını ve sanayisini işaret etti."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Çamur, Cepler ve Planlar",
+        "paragraphs": [
+          "Mart ilerledikçe Rusya'nın bahar çözülmesi, rasputitsa, yolları çamurdan ırmaklara çevirmeye başladı. Büyük harekâtlar ağırlaştı ama çarpışmalar durmadı. Leningrad'ın güneyindeki bataklıklarda Sovyet 2. Şok Ordusu, Lyuban yakınlarında Alman hatlarının derinliklerinde saplanıp kalmıştı. Mart ortasında Alman karşı saldırıları ordunun gerisindeki dar koridoru kesti; ay sonunda ince bir geçit yeniden açıldı, ama ordunun durumu giderek bir tuzağa dönüşüyordu.",
+          "Daha güneyde Almanlar kendi kuşatılmış birliklerini kurtarmaya hazırlanıyordu. 21 Mart'ta bir kurtarma kuvveti, hâlâ havadan ikmal edilen Demyansk cebine ulaşmak için Brückenschlag ('köprü kurma') Harekâtı'nı başlattı. Holm'da General Theodor Scherer komutasındaki yaklaşık 5.500 kişilik bir garnizon ocaktan beri kuşatma altındaydı ve küçük kasabanın yıkıntıları arasında savaşmayı sürdürüyordu. Vyazma yakınlarında ise Sovyet 33. Ordusu'nun kalıntıları sıkıştırılarak yok edilmekteydi.",
+          "Kırım'da, uygulamada Stalin'in sert siyasi komiseri Lev Mehlis'in denetimindeki Sovyet Kırım Cephesi, Kerç Yarımadası'nın boynundaki Alman ve Romen mevzilerine art arda saldırılar düzenledi. On binlerce Sovyet askeri çok küçük kazanımlar uğruna can verdi. 20 Mart'ta yeni gelen bir panzer tümeninin Alman karşı saldırısı da başarısız oldu. İki taraf da tükenmişti; ama Sovyetler küçük ve korumasız bir yarımadaya büyük kuvvetler yığmıştı ve bu hata mayısta çok ağır ödenecekti.",
+          "İki yüksek komutanlık da artık yazı planlıyordu. Hitler, savaş makinesini ayakta tutmak için Almanya'nın umutsuzca ihtiyaç duyduğu Kafkasya petrolüne doğru güneyde saldırmaya niyetliydi. Moskova'da Genelkurmay Başkanı Mareşal Boris Şapoşnikov savunmada kalınmasını öğütledi; ama Stalin, Mareşal Semyon Timoşenko'nun Harkov çevresinde yapacağı büyük bir saldırı da dahil olmak üzere bir dizi yerel taarruzdan yanaydı. Kuşatma altındaki Leningrad'da ise çözülme salgın hastalık tehlikesi doğururken hayatta kalanlar sokakları ve avluları buzdan, çöpten ve kışın ölenlerin cesetlerinden temizlemeye başladı."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Kuşatma Altında Malta ve Sirte Muharebesi",
+        "paragraphs": [
+          "Mart 1942'de Malta, dünyanın en yoğun bombalanan yerlerinden biri hâline geliyordu. 100 kilometreden daha yakındaki Sicilya'dan kalkan Alman ve İtalyan uçakları, adanın Rommel'e ikmal taşıyan konvoyları vurma gücünü yok etmek için havaalanlarına, limanlarına ve kasabalarına her gün saldırıyordu. Adalılar kayalara oyulmuş sığınaklara ve eski tünellere sığınıyor, yiyecek, yakıt ve cephane her hafta biraz daha azalıyordu. 7 Mart'ta ilk Spitfire avcı uçakları HMS Eagle uçak gemisinden havalanarak Malta'ya ulaştı; ama sayıları çok azdı.",
+          "Adaya ikmal götürmek için dört ticaret gemisinden oluşan bir konvoy 20 Mart'ta İskenderiye'den yola çıktı. 22 Mart'ta Sirte Körfezi'nde, modern zırhlı Littorio'nun da içinde bulunduğu bir İtalyan kuvveti konvoyu durdurmaya çalıştı. Tuğamiral Philip Vian'ın hafif kruvazör ve muhriplerden oluşan çok daha zayıf kuvveti kalın sis perdeleri yaydı ve torpido atacakmış gibi defalarca düşmana doğru döndü; böylece İtalyanları gece çökene kadar uzakta tuttu. İkinci Sirte Muharebesi, Kraliyet Donanması'nın en parlak savunma çarpışmalarından biri olarak selamlandı.",
+          "Ne var ki konvoyun akıbeti kuşatmanın ne kadar daraldığını gösterdi. Muharebe yüzünden geciken ticaret gemileri Malta'ya yaklaşırken uçakların hedefi oldu. Biri denizde batırıldı, biri adanın hemen önünde saf dışı kaldı; Büyük Liman'a ulaşan ikisi ise yüklerinin çoğu boşaltılamadan bombalanıp batırıldı. Malzemenin ancak küçük bir kısmı karaya çıkarılabildi. Adanın yöneticileri Londra'yı, daha fazla ikmal gelmezse Malta'nın yazdan sonra pek dayanamayacağı konusunda uyardı.",
+          "Bu arada Mihver yüksek komutanlığı adayı istila etmeyi planlıyordu. Alman ve İtalyan kuvvetlerinin havadan ve denizden ortak bir saldırısı olan Herkules Harekâtı yaz için hazırlanıyordu. Önce Malta'nın mı alınacağı, yoksa Rommel'in Mısır'a mı saldırtılacağı, 1942'de Mihver'in vereceği kilit kararlardan biri olacaktı. Ama önce, nisan ayında, Kesselring'in hava filosu adayı bombalarla etkisiz hâle getirmek için topyekûn bir girişimde bulunacaktı."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Sınırlar, Sözler ve İkinci Cephe",
+        "paragraphs": [
+          "Stalin müttefiklerinden silahtan fazlasını istiyordu. Aralık 1941'den beri İngiltere'ye, Nazi-Sovyet Paktı sayesinde ele geçirilen Baltık ülkelerini ve savaş öncesi Polonya'nın doğu yarısını da içeren Haziran 1941 Sovyet sınırlarını tanıması için baskı yapıyordu. Sovyetler Birliği'ni savaşta tutmaya çalışan Churchill bu talebi kabule yaklaştı; 7 Mart'ta Roosevelt'e, Atlantik Bildirisi ilkelerinin Rusya'nın Almanya saldırdığında elinde tuttuğu sınırları reddedecek biçimde yorumlanmaması gerektiğini önerdi. Amerikalılar ve Polonya sürgün hükümeti buna şiddetle karşı çıktı.",
+          "Roosevelt, Stalin'le bizzat ilgilenmeyi tercih ediyordu. 18 Mart tarihli bir mektupta Churchill'e 'kaba' bir açık yüreklilikle, Stalin'le İngiliz Dışişleri Bakanlığı'ndan da Amerikan Dışişleri Bakanlığı'ndan da daha iyi bizzat başa çıkabileceğini düşündüğünü yazdı. Sovyetleri savaşta tutmanın en iyi yolunun toprak pazarlığı değil, Avrupa'da mümkün olan en kısa sürede ikinci bir cephe açmak olduğuna inanıyordu. Mart sonuna gelindiğinde General George Marshall'ın ve yükselen bir kurmay subay olan Dwight Eisenhower'ın emrinde çalışan ordu planlamacıları, İngiltere'de Amerikan kuvvetlerinin yığınağını ve Manş üzerinden bir çıkarmayı öngören bir plan hazırlamıştı.",
+          "İttifak Asya'da da sınandı. General Stilwell mart başında Chongqing'e ulaştı ve Birmanya'daki Çin ordularını, en azından kâğıt üzerinde, onun komutasına veren Çan Kay-şek ile görüştü. Uygulamada Çan Kay-şek generallerine doğrudan emir vermeyi sürdürdü; Milliyetçi liderliğin büyük bölümünü içten içe küçümseyen Stilwell de kısa sürede kendini Japonlar kadar müttefiklerinin iç siyasetiyle de boğuşurken buldu. Stilwell'in planı, Çin 5. ve 6. ordularını İngilizlerle omuz omuza savaştırarak Orta Birmanya'yı tutmak ve Çin'e giden bir yolu açık tutmaktı.",
+          "ABD'de Japon kökenli Amerikalıların yerinden edilmesi başladı. 18 Mart'ta Roosevelt kampları yönetmek üzere Savaş Dönemi İskân Dairesi'ni kurdu; 24 Mart'ta ordu, Seattle yakınlarındaki Bainbridge Adası'nda yaşayan Japon kökenli Amerikalılar için ilk çıkarma emrini yayımladı. Altı gün sonra bu insanlar komşularının gözü önünde, silahlı muhafızlar eşliğinde bir feribota bindirildi; gönderilecek 120.000 kadar insanın ilki onlardı. Pek çok aile onlarca yılda kurduğu mal varlığını kaybetti."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Moskova'yla Soğuk Rüzgârlar, İç Cephede Sıkıntı",
+      "paragraphs": [
+        "Von Papen'e yönelik bombalı saldırı mart ayında Türk gazetelerinin manşetlerinden inmedi. Makamlar dört şüpheli, yani iki Sovyet görevli ile onlara yardım eden iki Türk hakkında suçlamaları hazırlarken Sovyet gazeteleri ve diplomatları Ankara'yı Berlin'i memnun etmek için Sovyet karşıtı bir gösteri tertiplemekle suçladı. 1939'daki başarısız görüşmelerden ve Sovyetlerin Boğazlar'a gösterdiği ilgiden beri zaten tedirgin olan Moskova ile ilişkiler, savaşın o güne kadarki en düşük noktasına indi. İnönü hükümeti için ders açıktı: tehlike yalnızca Almanya'dan değil, doğudan da gelebilirdi.",
+        "Ekonomik açıdan tarafsızlık, ince hesaplar gerektiren bir pazarlık oyununa dönüşüyordu. Türkiye, zırh ve motor yapımında kullanılan sert ve ısıya dayanıklı çeliğin vazgeçilmez hammaddesi krom cevherinin dünyadaki başlıca üreticilerinden biriydi. İngiltere, 1942 sonuna kadar geçerli bir sözleşmeyle Türkiye'nin bütün krom üretimini satın almıştı; ancak Ankara Ekim 1941'de silah ve sanayi malları karşılığında Almanya'ya 1943'ten itibaren krom teslim etmeyi vaat etmişti. İki taraf da Türkiye'nin gönlünü silah, kredi ve kıt mallar teklifleriyle kazanmaya çalışıyor, Ankara ise ikisine de bağlanmadan her birinden alabileceğinin en fazlasını koparmaya uğraşıyordu.",
+        "İç cephede seferberliğin ve kıtlığın baskısı artmaya devam etti. Fiyatlar ücretlerden çok daha hızlı yükseliyor, memurlar ve sabit gelirli işçiler giderek yoksullaşıyor, karaborsa gelişiyordu. Ocakta büyük şehirlerde başlayan ekmek karnesi uygulaması, ülkenin savaşmadığı bir savaşın bedelini ödediğini her gün hatırlatıyordu.",
+        "Holokost, Türk vatandaşlarına da dokundu. 1941'de Paris'te toplanıp 27 Mart'ta Fransa'dan kalkan ilk trenle Auschwitz'e sürülen Yahudiler arasında Osmanlı İmparatorluğu'nda ya da Türkiye'de doğmuş kişiler de vardı. Tarihçi Corry Guttstadt, 1930'ların yasalarıyla yurtdışında yaşayan pek çok Yahudiyi vatandaşlıktan çıkarmış olan Türk makamlarının bu insanları korumak için pek az şey yaptığını göstermiştir; bununla birlikte bazı Türk konsolosları sonraki dönemde tek tek kişileri kurtarmak için girişimlerde bulundu."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Size şunu açık yüreklilikle, hatta kabaca söylememe gücenmeyeceğinizi biliyorum: Stalin'le, sizin Dışişleri Bakanlığınızdan da benim Dışişleri Bakanlığımdan da daha iyi, bizzat başa çıkabileceğimi düşünüyorum.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "ABD Başkanı",
+        "date": "1942-03-18",
+        "context": "İki liderin Sovyet talepleriyle nasıl başa çıkılacağını tartıştığı dönemde Churchill'e yazdığı mektup.",
+        "sourceIds": [
+          "g06-138"
+        ]
+      },
+      {
+        "quote": "Amerika Birleşik Devletleri Başkanı bana Japon hatlarını yararak Corregidor'dan Avustralya'ya geçmemi emretti; anladığım kadarıyla amaç, başlıca hedeflerinden biri Filipinler'in kurtarılması olan Amerikan taarruzunu örgütlemek. Geçip geldim ve geri döneceğim.",
+        "speaker": "Douglas MacArthur",
+        "role": "ABD generali, Güneybatı Pasifik'teki Müttefik kuvvetlerin yeni komutanı",
+        "date": "1942-03-20",
+        "context": "Güney Avustralya'daki Terowie tren istasyonunda gazetecilere yaptığı açıklama.",
+        "sourceIds": [
+          "g06-083",
+          "g06-084"
+        ]
+      },
+      {
+        "quote": "Lublin'den başlayarak Genel Valilik'teki Yahudiler şimdi doğuya tahliye ediliyor. Yöntem epeyce barbarca ve burada daha ayrıntılı anlatılmayacak. Yahudilerden geriye pek bir şey kalmayacak.",
+        "speaker": "Joseph Goebbels",
+        "role": "Nazi Propaganda Bakanı",
+        "date": "1942-03-27",
+        "context": "Bełżec'e yapılan sürgünler üzerine özel günlüğüne yazdığı not (Louis P. Lochner'in İngilizce çevirisinden).",
+        "sourceIds": [
+          "g06-020"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Christopher R. Browning",
+        "work": "Ordinary Men (1992)",
+        "point": "Browning, Mart 1942'nin ortasında Holokost'un sonraki kurbanlarının yüzde 75 ile 80'inin hâlâ hayatta olduğuna, yalnızca on bir ay sonra bu oranların tersine döndüğüne dikkat çeker. Dolayısıyla 1942 baharı, soykırımın devasa ve hızlı bir katliam kampanyasına dönüştüğü andır.",
+        "sourceIds": [
+          "g06-137"
+        ]
+      },
+      {
+        "historian": "Yitzhak Arad",
+        "work": "Belzec, Sobibor, Treblinka (1987)",
+        "point": "Arad, Doğu Polonya'da yalnızca öldürmek amacıyla kurulan, birkaç düzine Alman ve birkaç yüz yardımcı tarafından işletilen üç küçük kampın, 1942–43'te yaklaşık 1,7 milyon Yahudinin katledildiği Reinhard Harekâtı'nın merkezine nasıl dönüştüğünü yeniden kurar.",
+        "sourceIds": [
+          "g06-017"
+        ]
+      },
+      {
+        "historian": "Robert Lyman",
+        "work": "Into the Jaws of Death (2013)",
+        "point": "Lyman'a göre Saint-Nazaire baskını ağır kayıplarına rağmen stratejik amacına ulaştı: Atlantik kıyısında Tirpitz zırhlısını alabilecek tek kuru havuz savaşın sonuna kadar kullanılamaz hâle geldi; bu da Almanya'nın en büyük savaş gemisinin Norveç'te kalmasına katkıda bulundu.",
+        "sourceIds": [
+          "g06-099"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 1,7 milyon",
+        "label": "Reinhard Harekâtı'nın üç ölüm kampında 1942–43'te katledilen Yahudi (yalnızca Bełżec'te ≈ 430.000–600.000)"
+      },
+      {
+        "value": "999",
+        "label": "Slovakya'dan Auschwitz'e giden ilk RSHA toplu sürgün trenindeki Yahudi kadın ve genç kız (26 Mart)"
+      },
+      {
+        "value": "1.112",
+        "label": "Fransa'dan kalkan ilk sürgün trenindeki Yahudi erkek (27 Mart)"
+      },
+      {
+        "value": "169",
+        "label": "Saint-Nazaire baskınına katılan yaklaşık 610 kişiden ölen İngiliz askeri; beş Victoria Haçı"
+      },
+      {
+        "value": "234",
+        "label": "28–29 Mart'ta Lübeck'e gönderilen RAF bombardıman uçağı; yaklaşık 320 kişi öldü"
+      },
+      {
+        "value": "≈ 370–400",
+        "label": "RAF'ın Paris yakınlarındaki Renault fabrikasını bombalamasında ölen Fransız sivil (3–4 Mart)"
+      }
+    ],
+    "whyItMatters": "Mart 1942, Japonya'nın fetihlerinin ilk evresini kapattı: Cava ve Rangun'u alan Japonya, Güneydoğu Asya'nın kaynaklarına el koymuş, Hindistan'ın ve Avustralya'nın kapısına dayanmıştı. MacArthur'un kaçışı Müttefiklere bir komutan ve bir söz kazandırdı; Avustralya, bir gün karşı taarruzun başlayacağı üs hâline geldi. Avrupa'da ise bu ay Holokost'un menteşesiydi. Bełżec'in açılması ve Slovakya ile Fransa'dan Auschwitz'e ilk trenlerin gelmesiyle soykırım, bölgesel katliamlardan ve ilhak edilmiş Polonya topraklarındaki tek bir ölüm kampından, kıta çapında bir sürgün ve katliam sistemine dönüştü. Bir yıl içinde kurbanlarının çoğu hayatını kaybetmiş olacaktı."
+  },
+  "sourceIds": [
+    "g06-001",
+    "g06-002",
+    "g06-003",
+    "g06-004",
+    "g06-005",
+    "g06-006",
+    "g06-007",
+    "g06-010",
+    "g06-014",
+    "g06-015",
+    "g06-016",
+    "g06-017",
+    "g06-018",
+    "g06-019",
+    "g06-020",
+    "g06-021",
+    "g06-024",
+    "g06-025",
+    "g06-032",
+    "g06-034",
+    "g06-036",
+    "g06-038",
+    "g06-039",
+    "g06-040",
+    "g06-044",
+    "g06-045",
+    "g06-046",
+    "g06-049",
+    "g06-056",
+    "g06-059",
+    "g06-063",
+    "g06-064",
+    "g06-065",
+    "g06-066",
+    "g06-069",
+    "g06-074",
+    "g06-077",
+    "g06-078",
+    "g06-079",
+    "g06-080",
+    "g06-083",
+    "g06-084",
+    "g06-086",
+    "g06-093",
+    "g06-094",
+    "g06-095",
+    "g06-096",
+    "g06-097",
+    "g06-099",
+    "g06-100",
+    "g06-102",
+    "g06-103",
+    "g06-104",
+    "g06-105",
+    "g06-106",
+    "g06-112",
+    "g06-114",
+    "g06-124",
+    "g06-125",
+    "g06-137",
+    "g06-138"
+  ]
+}

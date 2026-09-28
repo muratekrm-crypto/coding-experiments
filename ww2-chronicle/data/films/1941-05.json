@@ -1,0 +1,108 @@
+{
+  "id": "1941-05",
+  "title": { "en": "The Last Shell", "tr": "Son Mermi" },
+  "logline": {
+    "en": "A war in Iraq, a stolen Enigma, Hitler's deputy falling from the Scottish sky, paratroopers over Crete, and the chase that ends with the Bismarck at the bottom of the Atlantic.",
+    "tr": "Irak'ta bir savaş, çalınan bir Enigma, İskoçya semalarından düşen Hitler'in yardımcısı, Girit üzerinde paraşütçüler ve Bismarck'ı Atlantik'in dibine gönderen kovalamaca."
+  },
+  "newCharacters": [
+    { "id": "lutjens", "name": { "en": "Admiral Günther Lütjens", "tr": "Amiral Günther Lütjens" }, "look": "German admiral in his early fifties; thin, austere face, dark hair combed back, deep-set stern eyes; navy greatcoat with admiral's shoulder boards, peaked cap with gold oak leaves; rigid, unsmiling bearing" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "middle-east",
+        "markers": [
+          { "name": { "en": "Habbaniya", "tr": "Habbaniye" }, "lon": 43.57, "lat": 33.37, "kind": "siege" },
+          { "name": { "en": "Fallujah", "tr": "Felluce" }, "lon": 43.78, "lat": 33.35, "kind": "battle" },
+          { "name": { "en": "Baghdad", "tr": "Bağdat" }, "lon": 44.37, "lat": 33.31, "kind": "city" },
+          { "name": { "en": "Basra", "tr": "Basra" }, "lon": 47.81, "lat": 30.51, "kind": "landing" }
+        ],
+        "arrows": [
+          { "from": [36.0, 32.0], "to": [43.57, 33.37], "side": "allies" },
+          { "from": [43.57, 33.37], "to": [44.37, 33.31], "side": "allies" },
+          { "from": [28.22, 36.43], "to": [37.16, 36.2], "side": "axis" },
+          { "from": [37.16, 36.2], "to": [43.13, 36.34], "side": "axis" }
+        ]
+      },
+      "caption": { "en": "IRAQ · 2–31 MAY 1941", "tr": "IRAK · 2–31 MAYIS 1941" },
+      "characters": [],
+      "action": "A pulsing siege marker at Habbaniya; a thin Axis arrow hops from Rhodes through Syria to Mosul, while a British column crosses the desert from Transjordan and pushes on to Baghdad.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Iraq. Rashid Ali's army besieges the RAF base at Habbaniya.", "tr": "Irak. Reşid Ali'nin ordusu Habbaniye'deki RAF üssünü kuşatır." },
+        { "speaker": "narrator", "type": "narration", "en": "German planes fly in through Vichy Syria — too few, too late.", "tr": "Alman uçakları Vichy Suriyesi üzerinden gelir — çok az ve çok geç." },
+        { "speaker": "narrator", "type": "narration", "en": "British columns reach Baghdad. On 31 May the pro-Axis regime collapses.", "tr": "İngiliz kolları Bağdat'a ulaşır. 31 Mayıs'ta Mihver yanlısı rejim çöker." }
+      ]
+    },
+    {
+      "kit": "enigma",
+      "params": { "type": "enigma" },
+      "caption": { "en": "SOUTH OF ICELAND · 9 MAY 1941", "tr": "İZLANDA'NIN GÜNEYİ · 9 MAYIS 1941" },
+      "characters": ["sailor"],
+      "action": "Torchlight in the tilted control room of an abandoned U-boat; a young officer lifts a wooden box holding a cipher machine while seawater sloshes around his boots.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "A British boarding party climbs down into the abandoned U-boat U-110.", "tr": "Bir İngiliz çıkarma ekibi terk edilmiş U-110 denizaltısının içine iner." },
+        { "speaker": "narrator", "type": "narration", "en": "They carry off an Enigma machine and its codebooks. The capture is kept secret.", "tr": "Bir Enigma makinesini ve şifre kitaplarını alıp götürürler. Bu ganimet gizli tutulur." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "moon", "background": "field" },
+      "caption": { "en": "EAGLESHAM, SCOTLAND · 10 MAY 1941", "tr": "EAGLESHAM, İSKOÇYA · 10 MAYIS 1941" },
+      "characters": ["hess"],
+      "action": "Moonlight on a ploughed field; a crumpled parachute, a man in a flying suit limping towards a farmhouse light, a wrecked aircraft burning in the distance.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Hitler's deputy, Rudolf Hess, parachutes onto a Scottish farm. He has come alone to make peace.", "tr": "Hitler'in yardımcısı Rudolf Hess, bir İskoç çiftliğine paraşütle iner. Barış yapmak için tek başına gelmiştir." },
+        { "speaker": "narrator", "type": "narration", "en": "Britain holds him prisoner. In Berlin, the Party declares he is mentally ill.", "tr": "İngiltere onu esir olarak tutar. Berlin'de parti, akıl hastası olduğunu açıklar." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "paratroopers", "aircraft": ["ju52"], "below": "countryside" },
+      "caption": { "en": "CRETE · 20 MAY 1941", "tr": "GİRİT · 20 MAYIS 1941" },
+      "characters": [],
+      "action": "Dawn sky filled with slow transport planes; hundreds of parachutes blossom over olive groves while tracer fire rises from the ground.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Hundreds of transport planes drop German paratroopers over Crete.", "tr": "Yüzlerce nakliye uçağı Girit'in üzerine Alman paraşütçüler bırakır." },
+        { "speaker": "narrator", "type": "narration", "en": "Many die in the air. But the Germans seize Maleme airfield, and the island is lost.", "tr": "Pek çoğu havada ölür. Ama Almanlar Maleme hava alanını ele geçirir ve ada kaybedilir." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "surface-battle", "time": "dawn", "weather": "clear" },
+      "caption": { "en": "DENMARK STRAIT · 24 MAY 1941", "tr": "DANİMARKA BOĞAZI · 24 MAYIS 1941" },
+      "characters": [],
+      "action": "Grey dawn over icy water; two long silhouettes exchange salvoes; one vanishes in a towering column of fire and smoke.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "The German battleship Bismarck meets HMS Hood, pride of the Royal Navy.", "tr": "Alman zırhlısı Bismarck, Kraliyet Donanması'nın gururu HMS Hood ile karşılaşır." },
+        { "speaker": "narrator", "type": "narration", "en": "Within minutes Hood explodes. Of 1,418 men aboard, three survive.", "tr": "Birkaç dakika içinde Hood infilak eder. Gemideki 1.418 kişiden üçü kurtulur." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "teletype", "text": { "en": "SHIP UNMANOEUVRABLE. WE WILL FIGHT TO THE LAST SHELL. LONG LIVE THE FÜHRER.", "tr": "GEMİ MANEVRA YAPAMIYOR. SON MERMİYE KADAR SAVAŞACAĞIZ. YAŞASIN FÜHRER." } },
+      "caption": { "en": "NORTH ATLANTIC · 26–27 MAY 1941", "tr": "KUZEY ATLANTİK · 26–27 MAYIS 1941" },
+      "characters": ["lutjens"],
+      "action": "In Bismarck's dim radio room, a signal is keyed out; the admiral stands motionless as the ship, rudder jammed, turns slowly in a heavy sea.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "26 May. A torpedo from a British biplane jams Bismarck's rudders.", "tr": "26 Mayıs. Bir İngiliz çift kanatlı uçağının torpidosu Bismarck'ın dümenlerini kilitler." },
+        { "speaker": "lutjens", "type": "document", "sourceIds": ["g04-121", "g04-170"], "en": "Ship unmanoeuvrable. We will fight to the last shell. Long live the Führer.", "tr": "Gemi manevra yapamıyor. Son mermiye kadar savaşacağız. Yaşasın Führer." },
+        { "speaker": "narrator", "type": "narration", "en": "Next morning British battleships close in. About 115 of more than 2,000 men survive.", "tr": "Ertesi sabah İngiliz zırhlıları yaklaşır. 2 bini aşkın kişiden 115 kadarı kurtulur." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "us", "time": "night", "weather": "clear" },
+      "caption": { "en": "WASHINGTON · 27 MAY 1941", "tr": "WASHINGTON · 27 MAYIS 1941" },
+      "characters": ["roosevelt"],
+      "action": "An American family gathered around a radio late in the evening; the President's calm voice fills the room.",
+      "lines": [
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g04-082", "g04-086"], "en": "What started as a European war has developed, as the Nazis always intended it should develop,", "tr": "Bir Avrupa savaşı olarak başlayan şey, Nazilerin başından beri amaçladığı gibi," },
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g04-082", "g04-086"], "en": "into a world war for world domination.", "tr": "dünya egemenliği için bir dünya savaşına dönüşmüştür." },
+        { "speaker": "narrator", "type": "narration", "en": "Roosevelt proclaims an unlimited national emergency.", "tr": "Roosevelt sınırsız ulusal olağanüstü hâl ilan eder." }
+      ]
+    }
+  ],
+  "sourceIds": ["g04-082", "g04-085", "g04-086", "g04-088", "g04-119", "g04-121", "g04-122", "g04-123", "g04-125", "g04-169", "g04-170", "g04-171", "g04-198"]
+}

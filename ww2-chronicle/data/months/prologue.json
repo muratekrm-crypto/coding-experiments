@@ -1,0 +1,1221 @@
+{
+  "id": "prologue",
+  "year": 1939,
+  "month": 8,
+  "theaters": [
+    "diplomacy",
+    "home-front",
+    "mediterranean",
+    "china",
+    "europe-west",
+    "holocaust",
+    "africa",
+    "europe-east",
+    "turkey"
+  ],
+  "en": {
+    "title": "The Road to War, 1919 – August 1939",
+    "dek": "Twenty years after the treaty meant to settle the Great War, a resented peace, a world depression and three expansionist regimes led the world back into war.",
+    "summary": [
+      "The peace treaties signed in and around Paris between 1919 and 1923 redrew the map of Europe and the Middle East, but they left Germany resentful, Italy dissatisfied, Japan ambitious and the United States outside the new League of Nations. In the mid-1920s a real recovery seemed possible: currencies were stabilised, Germany accepted its western borders at Locarno and joined the League. Then the Great Depression that began in 1929 destroyed jobs, trade and faith in democracy. Japan seized Manchuria in 1931. Adolf Hitler became German Chancellor in 1933 and, step by step, tore up the limits of Versailles: rearmament, the Rhineland, Austria, the Sudetenland. Mussolini conquered Ethiopia, Spain's civil war became a testing ground for the dictators, and in 1937 Japan launched an all-out war on China.",
+      "Britain and France, dreading another world war and short of modern weapons, tried to satisfy Hitler through negotiation — the policy known as appeasement — which reached its peak at Munich in September 1938. When Hitler seized Prague in March 1939, they changed course and promised to defend Poland. Stalin, distrustful of the West, chose instead to sign a pact with Hitler on 23 August 1939; its secret protocol divided Eastern Europe between them. For Turkey these were the years of Lausanne and Montreux, of the return of Hatay, of Atatürk's death and İsmet İnönü's succession, and of new ties with Britain and France. On the evening of 31 August 1939, with a staged 'Polish attack' on a German radio station, the road to war reached its end."
+    ],
+    "keyDates": [
+      {
+        "date": "1919-06-28",
+        "text": "In the Hall of Mirrors at Versailles, German delegates sign the peace treaty — five years to the day after the assassination in Sarajevo that set off the First World War."
+      },
+      {
+        "date": "1919-09-10",
+        "text": "Treaty of Saint-Germain with Austria: the Habsburg empire is formally dissolved and any union (Anschluss) of Austria with Germany is forbidden without League consent."
+      },
+      {
+        "date": "1920-01-10",
+        "text": "The Treaty of Versailles comes into force and the League of Nations is born — without the United States, whose Senate refused to ratify the treaty."
+      },
+      {
+        "date": "1920-06-04",
+        "text": "Treaty of Trianon: Hungary loses about two-thirds of its pre-war territory, leaving millions of Hungarians outside its new borders."
+      },
+      {
+        "date": "1920-08-10",
+        "text": "Treaty of Sèvres: the Sultan's government signs a treaty that would partition Anatolia and put the Straits under international control; the Grand National Assembly in Ankara rejects it and it is never carried out."
+      },
+      {
+        "date": "1921-05-05",
+        "text": "The Allies' London Schedule of Payments fixes Germany's reparations at 132 billion gold marks."
+      },
+      {
+        "date": "1922-10-28",
+        "text": "Fascist squads begin the March on Rome; King Victor Emmanuel III refuses to declare martial law and within two days invites Benito Mussolini to form a government."
+      },
+      {
+        "date": "1923-01-11",
+        "text": "French and Belgian troops occupy the Ruhr to force reparation deliveries; German 'passive resistance', paid for with printed money, drives the mark into hyperinflation."
+      },
+      {
+        "date": "1923-07-24",
+        "text": "Treaty of Lausanne: the Allies recognise the independence and borders of the new Turkey, and the capitulations — foreigners' legal and economic privileges — are abolished."
+      },
+      {
+        "date": "1923-10-29",
+        "text": "The Republic of Turkey is proclaimed, with Mustafa Kemal (later Atatürk) as its first President."
+      },
+      {
+        "date": "1923-11-09",
+        "text": "Hitler's Beer Hall Putsch in Munich collapses under police fire. That month one US dollar costs 4.2 trillion marks."
+      },
+      {
+        "date": "1925-10-16",
+        "text": "The Locarno treaties are initialled: Germany accepts its western borders with France and Belgium, and hopes of lasting peace grow."
+      },
+      {
+        "date": "1929-10-29",
+        "text": "'Black Tuesday' on Wall Street follows 'Black Thursday' (24 October): the crash opens the Great Depression."
+      },
+      {
+        "date": "1930-09-14",
+        "text": "Reichstag election: the Nazi vote leaps from 2.6% to 18.3% (107 seats), making Hitler's party the second largest in Germany."
+      },
+      {
+        "date": "1931-09-18",
+        "text": "Mukden Incident: Japanese officers blow up a section of railway near Mukden, blame Chinese troops and use the pretext to conquer Manchuria."
+      },
+      {
+        "date": "1932-07-18",
+        "text": "Turkey joins the League of Nations."
+      },
+      {
+        "date": "1932-07-31",
+        "text": "The Nazis win 37.3% of the vote and 230 seats, becoming the largest party in the Reichstag."
+      },
+      {
+        "date": "1933-01-30",
+        "text": "President Paul von Hindenburg appoints Adolf Hitler Chancellor of Germany at the head of a coalition cabinet."
+      },
+      {
+        "date": "1933-02-24",
+        "text": "The League of Nations adopts the Lytton Report, which refuses to recognise Manchukuo; the Japanese delegation walks out, and on 27 March Japan gives notice that it is leaving the League."
+      },
+      {
+        "date": "1933-02-27",
+        "text": "The Reichstag building burns; the next day an emergency decree suspends basic civil liberties."
+      },
+      {
+        "date": "1933-03-23",
+        "text": "The Enabling Act passes by 444 votes to 94, allowing Hitler's cabinet to make laws without parliament; only the Social Democrats vote against."
+      },
+      {
+        "date": "1933-04-01",
+        "text": "A Nazi-organised boycott of Jewish shops and professionals; on 7 April a new law begins purging Jews from the civil service."
+      },
+      {
+        "date": "1933-10-14",
+        "text": "Germany walks out of the World Disarmament Conference and announces it is leaving the League of Nations."
+      },
+      {
+        "date": "1934-01-26",
+        "text": "Germany and Poland sign a ten-year non-aggression declaration."
+      },
+      {
+        "date": "1934-02-09",
+        "text": "Turkey, Greece, Romania and Yugoslavia sign the Balkan Pact (Balkan Entente) in Athens, guaranteeing each other's borders."
+      },
+      {
+        "date": "1934-06-30",
+        "text": "Night of the Long Knives: Hitler has SA chief Ernst Röhm and other rivals murdered in a purge lasting until 2 July."
+      },
+      {
+        "date": "1934-08-02",
+        "text": "Hindenburg dies; Hitler merges the offices of President and Chancellor as 'Führer', and the army swears an oath of loyalty to him personally."
+      },
+      {
+        "date": "1935-03-16",
+        "text": "Hitler announces conscription and a peacetime army of 36 divisions, openly breaking the military limits of Versailles."
+      },
+      {
+        "date": "1935-06-18",
+        "text": "Anglo-German Naval Agreement: Britain accepts a German surface fleet of up to 35% of its own."
+      },
+      {
+        "date": "1935-09-15",
+        "text": "The Nuremberg Laws strip German Jews of full citizenship and forbid marriage and sexual relations between Jews and non-Jews."
+      },
+      {
+        "date": "1935-10-03",
+        "text": "Italy invades Ethiopia (Abyssinia); the League imposes sanctions that leave out oil."
+      },
+      {
+        "date": "1936-03-07",
+        "text": "German troops march into the demilitarised Rhineland; France and Britain protest but do not act."
+      },
+      {
+        "date": "1936-07-17",
+        "text": "Army officers rise against the Spanish Republic in Spanish Morocco; the revolt spreads to the mainland the next day and the Spanish Civil War begins."
+      },
+      {
+        "date": "1936-07-20",
+        "text": "The Montreux Convention restores Turkish sovereignty over the Bosphorus and the Dardanelles and Turkey's right to fortify them."
+      },
+      {
+        "date": "1936-11-25",
+        "text": "Germany and Japan sign the Anti-Comintern Pact against international communism; Italy joins a year later."
+      },
+      {
+        "date": "1937-04-26",
+        "text": "Aircraft of the German Condor Legion, with Italian support, bomb the Basque town of Guernica on market day."
+      },
+      {
+        "date": "1937-07-07",
+        "text": "Marco Polo Bridge Incident near Beijing: a night-time clash between Chinese and Japanese troops escalates into full-scale war."
+      },
+      {
+        "date": "1937-08-13",
+        "text": "The Battle of Shanghai begins; it lasts three months and costs both sides very heavy losses."
+      },
+      {
+        "date": "1937-11-05",
+        "text": "At the 'Hossbach meeting' Hitler tells his military and foreign-policy chiefs that Germany's 'living space' must be won by force, by 1943–45 at the latest."
+      },
+      {
+        "date": "1937-12-13",
+        "text": "Japanese troops capture Nanjing, China's capital; weeks of mass killing and rape of prisoners and civilians follow."
+      },
+      {
+        "date": "1938-03-12",
+        "text": "German troops cross into Austria; the next day Austria is declared part of the German Reich (the Anschluss)."
+      },
+      {
+        "date": "1938-09-02",
+        "text": "The Hatay State is proclaimed in the former Sanjak of Alexandretta, under joint Turkish and French supervision."
+      },
+      {
+        "date": "1938-09-15",
+        "text": "Chamberlain flies to meet Hitler at Berchtesgaden; a second, angrier meeting follows at Bad Godesberg on 22–23 September."
+      },
+      {
+        "date": "1938-09-30",
+        "text": "Soon after 1 a.m. Chamberlain, Daladier, Hitler and Mussolini sign the Munich Agreement; that evening in London Chamberlain speaks of 'peace for our time'."
+      },
+      {
+        "date": "1938-11-09",
+        "text": "Kristallnacht: a nationwide pogrom against Jews in Germany and Austria through the night of 9–10 November."
+      },
+      {
+        "date": "1938-11-10",
+        "text": "Mustafa Kemal Atatürk dies at 09:05 in Dolmabahçe Palace, Istanbul."
+      },
+      {
+        "date": "1938-11-11",
+        "text": "The Grand National Assembly elects İsmet İnönü President of the Republic of Turkey."
+      },
+      {
+        "date": "1939-01-30",
+        "text": "In a Reichstag speech Hitler 'prophesies' the annihilation of the Jews of Europe if a new world war breaks out."
+      },
+      {
+        "date": "1939-03-15",
+        "text": "German troops occupy Prague; Bohemia and Moravia become a German 'Protectorate' and Slovakia a German satellite state."
+      },
+      {
+        "date": "1939-03-23",
+        "text": "Under a German ultimatum Lithuania hands over the Memel territory; Hitler arrives in the port by warship."
+      },
+      {
+        "date": "1939-03-31",
+        "text": "Chamberlain tells the House of Commons that Britain and France will give Poland all support in their power if its independence is clearly threatened."
+      },
+      {
+        "date": "1939-04-07",
+        "text": "Italy invades Albania; King Zog flees the country."
+      },
+      {
+        "date": "1939-05-12",
+        "text": "Anglo-Turkish Declaration: Britain and Turkey announce they will help each other in case of aggression leading to war in the Mediterranean area."
+      },
+      {
+        "date": "1939-05-22",
+        "text": "Germany and Italy sign the military alliance known as the Pact of Steel."
+      },
+      {
+        "date": "1939-06-23",
+        "text": "France and Turkey sign a similar declaration in Ankara, together with an agreement recognising Hatay as Turkish; the Hatay Assembly votes to join Turkey on 29 June and the last French troops leave on 23 July."
+      },
+      {
+        "date": "1939-08-12",
+        "text": "British and French military delegations begin talks with Marshal Kliment Voroshilov in Moscow."
+      },
+      {
+        "date": "1939-08-20",
+        "text": "At Khalkhin Gol, on the Mongolian–Manchurian border, Georgy Zhukov launches the Soviet offensive that encircles the Japanese forces."
+      },
+      {
+        "date": "1939-08-23",
+        "text": "Ribbentrop flies to Moscow; in the Kremlin, after midnight, he and Molotov sign the Nazi–Soviet non-aggression pact and its secret protocol."
+      },
+      {
+        "date": "1939-08-25",
+        "text": "Britain and Poland sign a mutual assistance agreement in London; Hitler postpones the attack planned for the next morning."
+      },
+      {
+        "date": "1939-08-31",
+        "text": "SS men disguised as Polish insurgents stage a raid on the Gleiwitz radio station; Hitler orders the invasion of Poland for dawn the next day."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "diplomacy",
+        "heading": "A Peace Without Reconciliation: Paris, 1919–1923",
+        "paragraphs": [
+          "The peace conference opened in Paris in January 1919. It was dominated by the leaders of the victorious powers — US President Woodrow Wilson, British Prime Minister David Lloyd George, French Premier Georges Clemenceau and, to a lesser degree, Italy's Vittorio Orlando. The defeated states were not invited to negotiate. Germany received the finished terms in May and, under threat of renewed war and a continued naval blockade, signed on 28 June 1919 in the Hall of Mirrors at Versailles — the same room where the German Empire had been proclaimed in 1871.",
+          "Germany lost about 13 per cent of its European territory and some 10 per cent of its population. Alsace-Lorraine returned to France; most of Posen and West Prussia went to the new Poland, creating the 'Polish Corridor' that cut East Prussia off from the rest of Germany; Danzig became a Free City under the League of Nations. Germany's colonies were handed out as League 'mandates'. Its army was capped at 100,000 men, with no tanks, no military aircraft and no submarines, and the Rhineland was demilitarised and occupied by Allied troops for up to fifteen years. Article 231 made Germany accept responsibility for the loss and damage caused by the war; Germans called it the 'war guilt clause' and the whole treaty a Diktat — a dictated peace. In 1921 reparations were fixed at 132 billion gold marks. The British economist John Maynard Keynes attacked the settlement as a 'Carthaginian peace' that would ruin Europe's economy.",
+          "Separate treaties dealt with Germany's allies: Saint-Germain with Austria (1919), Neuilly with Bulgaria (1919) and Trianon with Hungary (1920). New states — Poland, Czechoslovakia, Yugoslavia and the Baltic republics — were built on the principle of national self-determination, but it was applied unevenly. Millions of people, including some three million Germans in Czechoslovakia, found themselves minorities in someone else's nation-state. The League of Nations was meant to keep the peace, yet the US Senate refused to ratify the treaty, so the United States never joined. Italy felt cheated of promised territory, and Japan was angered when the conference rejected its proposal for a clause on racial equality.",
+          "For the Ottoman Empire the equivalent was the Treaty of Sèvres, signed on 10 August 1920. It would have left the Turks only a rump state in central and northern Anatolia: the İzmir region under Greek administration, an Armenian state in the east, possible autonomy for the Kurds, Eastern Thrace to Greece, the Straits under an international commission and the capitulations restored. The nationalist Grand National Assembly in Ankara rejected it, and after the Turkish War of Independence the Allies had to negotiate again. The Treaty of Lausanne, signed on 24 July 1923 with İsmet Pasha (later İnönü) as chief Turkish delegate, recognised Turkey's independence and borders and abolished the capitulations. Turkey thus became the only defeated power of 1918 to replace a dictated treaty with a negotiated one — although the question of Mosul was left open (it went to British-ruled Iraq in 1926) and the Sanjak of Alexandretta (Hatay) remained part of French-ruled Syria."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Weimar Germany: A Republic in Crisis, 1919–1929",
+        "paragraphs": [
+          "Germany's first democracy — called the Weimar Republic after the town where its constitution was drafted — was born in defeat and revolution. Many Germans never accepted it. Nationalists spread the 'stab-in-the-back' myth: the lie that the undefeated army had been betrayed at home by socialists, democrats and Jews. Violence came from both extremes. The communist Spartacist rising of January 1919 was crushed and its leaders, Rosa Luxemburg and Karl Liebknecht, were murdered. In March 1920 right-wing Freikorps troops seized Berlin in the Kapp Putsch, which collapsed only when the unions called a general strike. Right-wing assassins killed the Catholic politician Matthias Erzberger in 1921 and the Jewish foreign minister Walther Rathenau in 1922.",
+          "Reparations became a permanent source of conflict. When Germany fell behind with deliveries of coal and timber, French and Belgian troops occupied the Ruhr, Germany's industrial heartland, in January 1923. Berlin called for 'passive resistance' — strikes and non-cooperation — and paid the strikers by printing money. The result was hyperinflation: prices doubled every few days, and by November 1923 one US dollar cost 4.2 trillion marks. Life savings, pensions and war bonds became worthless overnight. A new currency, the Rentenmark, halted the collapse, but the German middle classes never forgot who had lost everything.",
+          "At the height of the chaos, on 8–9 November 1923, Adolf Hitler — an Austrian-born former corporal who led the small National Socialist German Workers' Party (NSDAP, the Nazi Party) — tried to seize power in Munich with the wartime general Erich Ludendorff, hoping to march on Berlin as Mussolini had marched on Rome. The Beer Hall Putsch ended in a hail of police bullets; some twenty people died. Hitler's trial made him a national figure. Sentenced to five years, he served about nine months in Landsberg prison, where he dictated Mein Kampf ('My Struggle'), a book that combined violent antisemitism with a programme of conquering 'living space' (Lebensraum) in the East.",
+          "The middle years of the decade brought recovery. Gustav Stresemann, briefly Chancellor and then Foreign Minister until 1929, pursued 'fulfilment': cooperation with the West to win concessions. The Dawes Plan of 1924 rescheduled reparations and brought in American loans; in the Locarno treaties of 1925 Germany accepted its western borders; in 1926 it joined the League of Nations. The Young Plan of 1929 reduced the payments further, although Hitler joined a nationalist campaign against it that gave his party fresh publicity. But the recovery rested on short-term American credit — and Stresemann died on 3 October 1929, weeks before the Wall Street crash."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Mussolini and the March on Rome, 1919–1929",
+        "paragraphs": [
+          "Italy had fought on the winning side, yet many Italians felt robbed. Territory promised by Britain and France in 1915 was only partly delivered, and the nationalist poet Gabriele D'Annunzio coined the phrase 'mutilated victory'; in September 1919 he seized the port of Fiume (today's Rijeka in Croatia) with a band of volunteers, in protest at its not being given to Italy. At home, inflation, unemployment and waves of strikes and factory occupations in 1919–20 frightened the middle classes, landowners and industrialists, who feared a Bolshevik-style revolution.",
+          "Benito Mussolini, a former socialist journalist, founded the first Fascist group in Milan in March 1919. The name came from the fasces, a bundle of rods carried in ancient Rome as a symbol of authority. His black-shirted squads (squadristi) beat and sometimes killed socialists, trade unionists and peasant leaders, burned their offices and forced opponents to swallow castor oil, often with the quiet approval of police and landowners. Many of its members were demobilised soldiers, nationalist students and unemployed young men. By 1921 the movement had become the National Fascist Party.",
+          "In late October 1922 tens of thousands of poorly armed Blackshirts converged on the capital in the 'March on Rome'. The army could easily have dispersed them, but King Victor Emmanuel III refused to sign the martial-law decree prepared by his government and instead invited Mussolini to form a cabinet. Mussolini, who had waited in Milan during the march, came to Rome by train once the king's invitation arrived. At 39 he became Italy's youngest prime minister — installed legally, with the help of the old elite, rather than by a real revolution. It was, in effect, a successful bluff.",
+          "Over the next four years Mussolini dismantled Italian democracy. After Fascist thugs murdered the Socialist deputy Giacomo Matteotti in June 1924, he declared in January 1925 that he took responsibility for everything that had happened; by 1926 opposition parties were banned and the press muzzled. Abroad, he bombarded and briefly occupied the Greek island of Corfu in 1923, sidelining the League. In 1929 his Lateran agreements with the Pope made peace with the Catholic Church. Fascism became a model that others — Hitler above all — studied closely."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "The Great Depression, 1929–1933",
+        "paragraphs": [
+          "The Wall Street crash of October 1929 turned into the worst economic depression of modern times. American banks called in their loans from Europe, industrial production collapsed and countries raised tariffs to protect their own producers — the United States with the Smoot–Hawley Tariff of 1930 — which invited retaliation. Between 1929 and 1933 the value of world trade fell by roughly two-thirds. In May 1931 Austria's largest bank, the Creditanstalt, failed; the panic spread to Germany's banks that summer, and in September 1931 Britain abandoned the gold standard.",
+          "Germany, dependent on American credit, was hit hardest. Registered unemployment passed six million in early 1932 — roughly a third of the workforce. From 1930 Chancellor Heinrich Brüning governed by presidential emergency decree under Article 48 of the constitution, cutting wages, salaries and benefits in an attempt to balance the budget and prove that Germany could not pay reparations. Payments were suspended by the Hoover moratorium of 1931 and effectively ended in 1932, but by then parliamentary government had withered.",
+          "Despair fed the extremes. The Nazi vote rose from 2.6 per cent in 1928 to 18.3 per cent in 1930 and 37.3 per cent in July 1932, making Hitler's party the largest in the Reichstag; the Communists rose to nearly 17 per cent by November 1932. Nazi stormtroopers (the SA) and Communist fighters battled in the streets. Hitler promised work, national revival and the destruction of 'Marxism', and he blamed Germany's misery on Versailles and the Jews. In the November 1932 election the Nazi vote actually slipped to 33.1 per cent — but a small circle of conservatives around President Hindenburg was already bargaining behind closed doors.",
+          "The Depression reshaped politics far beyond Germany. In Japan, the collapse of silk prices ruined farming families, and army officers argued that only an empire in Asia could secure raw materials and markets. Britain and France turned inward to protect their empires and currencies; in the United States Franklin D. Roosevelt's New Deal focused on recovery at home, while Congress passed Neutrality Acts in 1935–37 to keep America out of foreign wars. Across Central and Eastern Europe, democracies gave way to authoritarian regimes. Turkey responded with 'statism' (devletçilik): the state itself built factories under the first Five-Year Industrial Plan launched in 1934."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Japan Seizes Manchuria, 1931–1933",
+        "paragraphs": [
+          "Since its victory over Russia in 1905, Japan had held a leased territory and the South Manchuria Railway in north-east China, guarded by the Kwantung Army (Kwantung was the name of the leased territory at the tip of the Liaodong Peninsula). Manchuria was rich in coal, iron and farmland, and many Japanese saw it as their country's 'lifeline'. When Chiang Kai-shek's Nationalists reunified much of China in 1928 and began challenging foreign privileges, officers of the Kwantung Army — above all Ishiwara Kanji and Itagaki Seishirō — decided to act on their own.",
+          "On the night of 18 September 1931 they set off a small explosion on the railway near Mukden (today's Shenyang), blamed Chinese soldiers and attacked the Chinese garrison. Within months the Kwantung Army had overrun all of Manchuria without authorisation from Tokyo, and the government in Tokyo accepted the fait accompli. On 1 March 1932 Japan created the puppet state of Manchukuo, with Puyi, the last emperor of the Qing dynasty, as its figurehead. Fighting also broke out in Shanghai in early 1932. That the explosion had been staged by Japanese officers was openly acknowledged in Japan only after the war.",
+          "China appealed to the League of Nations, which sent a commission under Britain's Lord Lytton. Its report concluded that Japan had not acted in self-defence and that Manchukuo was not a genuine independent state. On 24 February 1933 the League Assembly adopted the report with only Japan voting against; the Japanese delegation, led by Matsuoka Yōsuke, walked out, and in March Japan gave notice that it would leave the League. No sanctions followed. The first great test of collective security had failed — a lesson not lost on Rome and Berlin.",
+          "Inside Japan, civilian party government was dying. Naval officers assassinated Prime Minister Inukai Tsuyoshi on 15 May 1932, and for the rest of the decade cabinets were led mainly by admirals, generals or non-party figures, with the army's voice growing ever louder. The Tanggu Truce of May 1933 created a demilitarised zone south of the Great Wall, but Japanese pressure on northern China continued. Manchukuo became a laboratory for state-run heavy industry, and hundreds of thousands of Japanese settlers were eventually encouraged to move there."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Hitler in Power: Building the Dictatorship, 1933–1934",
+        "paragraphs": [
+          "Hitler did not win power through a majority vote; his party was the largest in the Reichstag, but it had never won a majority in a free election. He was appointed Chancellor on 30 January 1933 by President Hindenburg, on the advice of conservative politicians such as Franz von Papen, who believed they could control him inside a cabinet in which only three of the eleven ministers were Nazis. Papen reportedly boasted that they had 'hired' Hitler. That night columns of SA men carrying torches marched through the Brandenburg Gate. Within eighteen months the conservatives' calculation had collapsed completely.",
+          "On the night of 27 February 1933 the Reichstag building burned; a young Dutch former communist, Marinus van der Lubbe, was arrested inside. The Nazis claimed a communist uprising was imminent. The next day an emergency decree suspended freedom of speech, of the press and of assembly and allowed arrest without trial; thousands of Communists and Social Democrats were rounded up. In March the SS opened a concentration camp at Dachau near Munich. Even so, in the election of 5 March the Nazis won 43.9 per cent — still short of a majority on their own.",
+          "On 23 March 1933, meeting in Berlin's Kroll Opera House with SA and SS men lining the hall, the Reichstag passed the Enabling Act by 444 votes to 94. It allowed the government to make laws — even laws that changed the constitution — without parliament. The Communist deputies had already been arrested or had fled; the Catholic Centre Party voted in favour; only the Social Democrats, whose leader Otto Wels spoke bravely against it, voted no. There followed Gleichschaltung ('coordination'): the federal states were taken over, trade unions were dissolved on 2 May, students burned 'un-German' books on 10 May, and by July the Nazi Party was the only legal party.",
+          "One rival remained within the movement itself. Ernst Röhm's SA, a force of several million men, wanted a 'second revolution' and dreamed of absorbing the army; the generals — and conservative business leaders — were alarmed. Between 30 June and 2 July 1934, in the 'Night of the Long Knives', SS squads murdered Röhm, other SA leaders and old enemies of Hitler, among them former Chancellor Kurt von Schleicher and Gregor Strasser: at least 85 people, and probably many more. When Hindenburg died on 2 August, Hitler merged the offices of President and Chancellor, and every soldier swore an oath of unconditional obedience to him personally."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Tearing Up Versailles: Rearmament, Ethiopia and the Rhineland, 1933–1936",
+        "paragraphs": [
+          "In public Hitler spoke of peace; in private he rearmed. In October 1933 Germany walked out of the Disarmament Conference and the League of Nations, and in January 1934 it signed a surprise non-aggression declaration with Poland. When Austrian Nazis murdered Chancellor Engelbert Dollfuss in a failed coup in Vienna in July 1934, Mussolini sent troops to the Brenner Pass, and Hitler had to back off. In January 1935 more than 90 per cent of voters in the Saar, run by the League since 1920, chose to return to Germany.",
+          "In March 1935 Hitler revealed the existence of an air force (the Luftwaffe) and, on 16 March, announced conscription and a peacetime army of 36 divisions — an open breach of Versailles. Britain, France and Italy met at Stresa in April and condemned the move, and France signed a mutual assistance pact with the Soviet Union in May. Yet the 'Stresa Front' soon cracked. In June Britain, without consulting France, signed the Anglo-German Naval Agreement, which allowed Germany a surface fleet of up to 35 per cent of Britain's.",
+          "Mussolini wanted an empire, and revenge for Italy's defeat at Adwa in 1896. On 3 October 1935 Italy invaded Ethiopia (Abyssinia), a fellow member of the League. The League named Italy the aggressor and imposed sanctions, but left out oil and did not close the Suez Canal. In December the Hoare–Laval plan, a secret Anglo-French proposal to hand Mussolini much of Ethiopia, leaked and caused such outrage that the British Foreign Secretary, Sir Samuel Hoare, resigned. Italian forces used poison gas against Ethiopian soldiers and civilians, in breach of the 1925 Geneva Protocol. Addis Ababa fell on 5 May 1936, and Emperor Haile Selassie appealed in person to the League in Geneva. Collective security was dead, and Italy drifted towards Germany.",
+          "With the world looking at Africa, Hitler struck again. On 7 March 1936 German troops marched into the demilitarised Rhineland, breaking both Versailles and the Locarno treaties that Germany had signed freely. He claimed the Franco-Soviet pact had left him no choice. It was a gamble: the German army was still weak, and Hitler later told his interpreter Paul Schmidt that the 48 hours after the march were the most nerve-racking of his life. But France, in the middle of an election campaign and overestimating German strength, would not act without Britain, and many Britons felt the Germans were only going into 'their own back garden'. Belgium soon returned to neutrality, and Germany began fortifying its western border."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Spain's Civil War and the Making of the Axis, 1936–1939",
+        "paragraphs": [
+          "Spain's Second Republic, founded in 1931, was deeply divided between left and right. After a left-wing Popular Front won the elections of February 1936, army officers rose in revolt on 17–18 July. The coup succeeded in only part of the country, and Spain split into two camps: the Republicans (liberals, socialists, communists, anarchists and Basque and Catalan nationalists) and the Nationalists (the army, monarchists, the fascist Falange and most of the Catholic Church), soon led by General Francisco Franco. Both sides killed prisoners and civilians behind the lines; the Nationalist repression, during and after the war, was the larger and more systematic.",
+          "The war quickly became international. German and Italian transport planes flew Franco's Army of Africa from Morocco to the mainland — one of the first great military airlifts. Hitler sent the Condor Legion, an air unit through which thousands of German airmen and specialists passed in rotation, and Mussolini sent tens of thousands of soldiers. The Soviet Union sold the Republic tanks and aircraft and sent advisers, paid for with Spain's gold reserves. Roughly 35,000 foreign volunteers fought for the Republic in the International Brigades. Britain and France sponsored a Non-Intervention Agreement, which Germany and Italy signed and openly ignored.",
+          "On 26 April 1937, a Monday and market day, aircraft of the Condor Legion, supported by Italian planes, bombed the Basque town of Guernica in successive waves through the afternoon. Much of the town was destroyed. The Basque government at the time spoke of more than 1,600 dead; modern research suggests a figure of roughly 150 to 300. Pablo Picasso's painting Guernica, shown in Paris that summer, made the town a worldwide symbol of the bombing of civilians. Madrid fell on 28 March 1939, and on 1 April Franco declared the war over. About half a million people had died, and tens of thousands more were executed or died in prison in the years that followed.",
+          "Spain drew the dictators together. After talks in October 1936, Mussolini announced in Milan on 1 November that Rome and Berlin now formed an 'axis' around which Europe would turn. The word 'Axis' would later become the name of the bloc formed by Germany, Italy and Japan. On 25 November Germany and Japan signed the Anti-Comintern Pact against the Communist International; Italy joined in November 1937 and left the League of Nations the following month. The Western democracies, meanwhile, seemed unwilling to defend a fellow democracy — a lesson noted both in Berlin and in Moscow."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Japan's War in China and the Soviet Border, 1937–1939",
+        "paragraphs": [
+          "In December 1936 Chiang Kai-shek was kidnapped at Xi'an by one of his own generals, Zhang Xueliang, and pressed to end the civil war with the Communists and unite against Japan. The following summer, on the night of 7 July 1937, Japanese troops on manoeuvres near the Marco Polo Bridge, south-west of Beijing, exchanged fire with Chinese soldiers. Local clashes had happened before, but this time neither side backed down. Prime Minister Konoe Fumimaro's government sent reinforcements, and by the end of July Beijing and Tianjin were in Japanese hands. For China, the War of Resistance had begun; many Chinese historians date the Second World War from this moment.",
+          "In August Chiang opened a second front at Shanghai, committing his best German-trained divisions in the hope of drawing international attention and help. The battle lasted three months, and losses on both sides were enormous. When Japanese landings outflanked the defenders in November, the Chinese retreat turned into a rout, and Japanese armies pushed on towards the capital, Nanjing. Chiang's decision remains controversial: it cost China many of its best officers and men, but it showed the world that China would fight, and it bought time to move factories, universities and government offices far inland.",
+          "Nanjing fell on 13 December 1937. Over the following six weeks Japanese soldiers murdered prisoners of war and civilians in huge numbers and raped tens of thousands of women and girls. Estimates of the dead range from several tens of thousands to more than 200,000; the official Chinese figure is 300,000. A small group of foreigners, including the German businessman John Rabe — himself a Nazi Party member — set up a Safety Zone that sheltered some 200,000 people. The day before the city fell, Japanese aircraft sank the American gunboat Panay on the Yangtze; Tokyo apologised and paid compensation, and the crisis passed.",
+          "China did not surrender. The government moved to Wuhan and then to Chongqing, deep in the interior, which Japanese bombers attacked repeatedly. Chinese troops won a morale-boosting victory at Taierzhuang in April 1938, but in June Nationalist engineers breached the Yellow River dykes to slow the Japanese advance; the floods killed hundreds of thousands of Chinese civilians and made millions homeless. Wuhan and Canton fell in October 1938, and the war settled into a bloody stalemate. The Soviet Union sent China aircraft, pilots and advisers.",
+          "Japan also tested Soviet strength. After a clash at Lake Khasan in 1938, fighting broke out in May 1939 at Khalkhin Gol (Nomonhan) on the border of Mongolia, a Soviet ally, and Manchukuo. On 20 August Soviet commander Georgy Zhukov launched a combined attack with tanks, aircraft and artillery that encircled and destroyed much of the Japanese force; a ceasefire followed in mid-September. The historian Stuart Goldman argues that this little-known defeat helped persuade Japan's leaders to look south rather than north — and freed Stalin to deal with Hitler in the west."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Persecution in the Reich: From Boycott to Kristallnacht, 1933–1939",
+        "paragraphs": [
+          "In 1933 about half a million Jews lived in Germany — less than one per cent of the population. Persecution began at once: the boycott of Jewish shops on 1 April 1933 and, a week later, a law that expelled Jews from the civil service, followed by exclusion from the professions, universities, the press and the arts. Thousands of scholars, scientists and artists, Jewish or politically unwanted, were dismissed and many went abroad — some of them to Turkey. The regime also persecuted political opponents, Roma, homosexual men and people it labelled 'asocial', and under a 1933 law some 400,000 people were forcibly sterilised.",
+          "On 15 September 1935, at the Nazi Party rally, the Reichstag passed the Nuremberg Laws. The Reich Citizenship Law reserved full citizenship for people 'of German or kindred blood', and the Law for the Protection of German Blood and German Honour banned marriage and sexual relations between Jews and non-Jews. A decree that November defined who counted as a Jew by the religion of a person's grandparents. After a pause for the 1936 Olympic Games, Jewish businesses were increasingly forced into 'Aryan' hands. When Germany annexed Austria in March 1938, Viennese Jews were beaten, robbed and made to scrub pavements while crowds watched. In July 1938 thirty-two countries met at Évian in France to discuss refugees; almost none agreed to take in more.",
+          "In late October 1938 Germany expelled some 17,000 Jews of Polish citizenship across the Polish border. The son of one expelled family, 17-year-old Herschel Grynszpan, shot the German diplomat Ernst vom Rath in Paris; vom Rath died on 9 November. That night Propaganda Minister Joseph Goebbels unleashed a supposedly 'spontaneous' pogrom. SA men and party members burned hundreds of synagogues across Germany and Austria, smashed and looted some 7,500 Jewish shops, and ransacked homes. At least 91 Jews were murdered, and many more died in the weeks that followed. About 30,000 Jewish men were sent to the concentration camps of Dachau, Buchenwald and Sachsenhausen. The name Kristallnacht ('Night of Broken Glass') came from the shattered shop windows.",
+          "The regime then made the victims pay: German Jews were fined one billion Reichsmarks, their insurance payments were confiscated and they were barred from running businesses. Emigration became a desperate flight, but visas were scarce. Britain accepted about 10,000 unaccompanied children through the Kindertransport, and by the outbreak of war roughly half of Germany's Jews had left. In May–June 1939 the liner St. Louis, carrying more than 900 Jewish refugees, was turned away from Cuba and the United States and had to return to Europe. On 30 January 1939, in the Reichstag, Hitler publicly 'prophesied' that a new world war would bring 'the annihilation of the Jewish race in Europe'."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "1938: Anschluss and Munich",
+        "paragraphs": [
+          "On 5 November 1937, at a meeting recorded by his adjutant Friedrich Hossbach, Hitler told his top commanders and foreign minister that Germany's need for 'living space' would have to be solved by force, at the latest by 1943–45, and that Austria and Czechoslovakia came first. When some of those present raised doubts, he replaced them: in February 1938 he took personal command of the armed forces and made Joachim von Ribbentrop foreign minister. That same month he summoned Austria's Chancellor Kurt Schuschnigg to Berchtesgaden and forced him to take Austrian Nazis into his government. When Schuschnigg called a referendum on independence for 13 March, Hitler issued an ultimatum. On 12 March German troops crossed the border to cheering crowds, and on 13 March Austria was declared part of the Reich. A controlled plebiscite in April recorded 99.7 per cent approval.",
+          "Czechoslovakia was next. It was a democracy with a well-equipped army, strong border fortifications and the great Škoda arms works, and it had alliances with France and — conditional on French action — with the Soviet Union. But about three million Sudeten Germans lived along its borders. Hitler instructed their leader, Konrad Henlein, always to demand more than Prague could give. On 30 May 1938 he signed a directive declaring his 'unalterable decision to smash Czechoslovakia by military action in the near future'. In a furious speech at the Nuremberg rally on 12 September he demanded self-determination for the Sudeten Germans, and unrest broke out in the border districts.",
+          "British Prime Minister Neville Chamberlain decided to go to Hitler himself. On 15 September the 69-year-old Chamberlain flew to Germany, met Hitler at Berchtesgaden and accepted in principle that areas with a German majority should be handed over. Britain and France then pressed Prague to agree. But at Bad Godesberg on 22–23 September Hitler raised his demands, insisting on military occupation by 1 October. Czechoslovakia mobilised, France called up reservists and the Royal Navy was mobilised; Londoners dug trenches in the parks and collected gas masks. On 27 September Chamberlain broadcast his despair at a quarrel 'in a far away country'. The next day, while he was addressing the House of Commons, word came that Hitler, at Mussolini's urging, had agreed to a conference in Munich.",
+          "On 29 September Chamberlain, the French Premier Édouard Daladier, Hitler and Mussolini met in the Führerbau, the Nazi Party building in Munich. Neither Czechoslovakia nor the Soviet Union was invited; Czech diplomats waited in a hotel to be told the verdict. Soon after 1 a.m. on 30 September the four leaders signed an agreement allowing German troops to occupy the Sudetenland between 1 and 10 October. Czechoslovakia lost its border fortifications and much of its industry; Poland and Hungary seized further slices of its territory. Later that morning Chamberlain persuaded Hitler to sign a short Anglo-German declaration, which he waved to the crowd at Heston aerodrome before telling Londoners that evening that he had brought back 'peace for our time'.",
+          "Most Britons and French people were overwhelmingly relieved. A minority disagreed: the First Lord of the Admiralty, Duff Cooper, resigned, and Winston Churchill told the Commons on 5 October that Britain had 'sustained a total and unmitigated defeat'. Historians still argue whether Munich bought Britain and France a vital year to rearm — especially to build fighters and radar defences — or threw away a strong Czechoslovak army and fortress line at the moment when Germany was least ready. Hitler himself, as the historian Gerhard Weinberg has shown, regarded Munich as a setback: it had cheated him of the war he wanted."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "The Last Summer of Peace: March–August 1939",
+        "paragraphs": [
+          "On 14 March 1939, under German pressure, Slovakia declared independence. That night Czech President Emil Hácha was summoned to Berlin and bullied for hours — Göring threatened to bomb Prague — until he signed away his country. On 15 March German troops entered Prague, and Hitler spent the night in Prague Castle; the next day Bohemia and Moravia were declared a German 'Protectorate'. For the first time Hitler had seized a land whose people were not German, and his claim to be merely uniting Germans collapsed. A week later Lithuania surrendered Memel. On 31 March Chamberlain told the Commons that Britain and France would support Poland, which had refused Hitler's demands for Danzig and a road and rail link across the Corridor. On 3 April Hitler ordered his generals to be ready to attack Poland from 1 September.",
+          "The crisis spread. On 7 April Italy invaded Albania, and Britain and France gave guarantees to Greece and Romania. Britain introduced limited conscription — unprecedented in peacetime. On 28 April Hitler renounced the German-Polish declaration of 1934 and the Anglo-German Naval Agreement, and on 22 May Germany and Italy signed the Pact of Steel, a military alliance, although Mussolini warned that Italy would not be ready for a major war for several years. The next day Hitler told his commanders that Danzig was not the real issue: the goal was to expand German living space in the East, and Poland would be attacked at the first suitable opportunity.",
+          "Everything now depended on the Soviet Union. Stalin had been left out at Munich and deeply distrusted Britain and France; in March 1939 he warned that the Soviet Union would not pull other countries' chestnuts out of the fire. On 3 May he replaced Foreign Commissar Maxim Litvinov, the champion of collective security, with Vyacheslav Molotov. Anglo-French talks with Moscow dragged on all summer. The military mission — led by Admiral Sir Reginald Drax and General Joseph Doumenc — travelled by slow merchant ship and reached Moscow only on 11 August, without the authority to sign an agreement. Marshal Voroshilov asked the key question: would Poland let the Red Army cross its territory to fight Germany? Warsaw refused. The West also doubted the Red Army's worth after Stalin's Great Terror, in which Marshal Tukhachevsky and much of the Red Army's high command had been shot.",
+          "Germany could offer what the West could not: territory. A trade and credit agreement was signed in Berlin on 19 August; on 20 August Hitler telegraphed Stalin personally, and Stalin agreed to receive Ribbentrop. On 23 August the German foreign minister flew to Moscow, and after midnight he and Molotov signed a ten-year non-aggression pact, with Stalin looking on. A secret protocol divided Eastern Europe into spheres of influence: Finland, Estonia and Latvia — and Bessarabia in Romania — to the Soviet side; Lithuania to Germany; Poland split along the Narew, Vistula and San rivers. During the late-night talks Stalin raised a toast to Hitler's health. The Soviet Union denied the protocol's existence until 1989. The news stunned the world; in Tokyo the government, which had been negotiating an alliance with Germany against the Soviet Union, resigned.",
+          "On 22 August, at his mountain retreat on the Obersalzberg, Hitler had already told his commanders that the time to attack had come. The invasion was set for dawn on 26 August. But on 25 August Britain and Poland signed a formal mutual assistance agreement in London, and Mussolini sent word that Italy was not ready to fight; Hitler postponed the attack at the last moment. On 29 August Hitler demanded that a Polish envoy with full powers come to Berlin within 24 hours; at midnight on 30–31 August Ribbentrop gabbled his 'proposals' to the British ambassador and refused to hand over the text. On 31 August Hitler signed the order to attack. That evening SS men in Polish uniforms staged a raid on the German radio station at Gleiwitz in Upper Silesia and left behind the body of a murdered local man as 'evidence' of Polish aggression. At dawn, the war would begin."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: From Lausanne to Montreux, Hatay and a New President",
+      "paragraphs": [
+        "After Lausanne, Atatürk's Turkey followed a cautious foreign policy summed up in his motto 'Yurtta sulh, cihanda sulh' — 'Peace at home, peace in the world'. It signed a friendship treaty with the Soviet Union (1925), accepted by treaty in 1926 that Mosul would belong to British-ruled Iraq, joined the League of Nations in 1932 and built regional security through the Balkan Pact (1934) and the Saadabad Pact (1937). The Lausanne settlement had left the Straits demilitarised and under an international commission, so Istanbul was almost defenceless. In April 1936 — as Italy was conquering Ethiopia and Germany had just reoccupied the Rhineland — Ankara asked the treaty powers to revise the Straits regime by negotiation, pointedly not by unilateral action. The Montreux Convention of 20 July 1936 gave Turkey back full control of the Bosphorus and the Dardanelles and the right to fortify them, while setting rules for the passage of warships. Turkish troops soon moved back into the zone. Montreux was hailed as a model of peaceful revision, and it remains in force today.",
+        "Atatürk's health failed in 1938; he was suffering from cirrhosis of the liver. He died at Dolmabahçe Palace in Istanbul at 09:05 on 10 November 1938, aged 57. The next day the Grand National Assembly elected İsmet İnönü as the second President of the Republic. İnönü had been Atatürk's comrade-in-arms, the victor of the two battles of İnönü, chief negotiator at Lausanne and Prime Minister for most of the period 1923–37. The two men had fallen out in 1937, when Celal Bayar replaced İnönü as Prime Minister, but the army, the Assembly and the party closed ranks behind him and the succession was smooth. On 26 December 1938 an extraordinary congress of the Republican People's Party made him its 'permanent chairman' and gave him the title 'Millî Şef' (National Chief). In January 1939 Refik Saydam became Prime Minister and Şükrü Saracoğlu Foreign Minister. A popular story holds that in 1932 Atatürk foretold the coming war to the visiting American general Douglas MacArthur; it is often repeated in Turkey, but its documentation is disputed and it should be treated with caution.",
+        "Turkey also gave refuge to scholars driven out of Nazi Germany. In 1933 the government closed the old Istanbul Darülfünun and founded Istanbul University in its place, just as the Nazis were purging German universities. Through the Emergency Association of German Scholars Abroad (Notgemeinschaft), organised by the émigré pathologist Philipp Schwartz, Turkey hired some thirty dismissed professors in 1933 alone; over the following years well over a hundred German-speaking academics, with their assistants and families, came to Istanbul and Ankara. They included the economists Fritz Neumark, Wilhelm Röpke and Alexander Rüstow, the jurist Ernst Hirsch, the mathematician Richard von Mises, the philosopher Hans Reichenbach, the surgeon Rudolf Nissen and the literary scholars Leo Spitzer and Erich Auerbach, who wrote his masterpiece Mimesis in Istanbul. Ernst Reuter, a Social Democrat who had been held in a concentration camp, worked in Ankara as a government adviser and taught urban planning; after the war he became mayor of West Berlin. The architect Bruno Taut, who died in Istanbul in December 1938, designed the catafalque for Atatürk's state funeral ceremony in Ankara.",
+        "The growing danger drew Turkey towards Britain and France. Germany was Turkey's largest trading partner under barter-style 'clearing' agreements, and in 1938–39 both Britain and Germany offered Ankara large credits. But Italy's seizure of Albania in April 1939, together with its fortified bases in the Dodecanese islands just off the Turkish coast, alarmed Ankara. On 12 May 1939 Britain and Turkey declared that they would cooperate and help each other in case of aggression leading to war in the Mediterranean area; France followed on 23 June, after agreeing to hand over Hatay. The Sanjak of Alexandretta (Hatay), with Antakya and İskenderun, had been part of French-ruled Syria; after a Turkish campaign at the League it became the autonomous Hatay State in 1938. Its assembly voted to join Turkey on 29 June 1939, and the last French troops left on 23 July. Germany, meanwhile, sent the former Chancellor Franz von Papen to Ankara as ambassador in April 1939. The Nazi–Soviet Pact of August came as a shock: Turkish security rested both on friendship with Moscow and on the new ties with London and Paris, and these now pointed in opposite directions."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "This is not peace. It is an armistice for twenty years.",
+        "speaker": "Ferdinand Foch",
+        "role": "Marshal of France, Allied commander-in-chief in 1918",
+        "date": "1919-06",
+        "context": "Foch's verdict on the Treaty of Versailles, as recorded by Winston Churchill in The Gathering Storm (1948).",
+        "sourceIds": [
+          "p00-040"
+        ]
+      },
+      {
+        "quote": "How horrible, fantastic, incredible it is that we should be digging trenches and trying on gas-masks here because of a quarrel in a far away country between people of whom we know nothing.",
+        "speaker": "Neville Chamberlain",
+        "role": "British Prime Minister",
+        "date": "1938-09-27",
+        "context": "BBC radio broadcast at the height of the Sudeten crisis, the day before Hitler agreed to the Munich conference.",
+        "sourceIds": [
+          "p00-031",
+          "p00-029"
+        ]
+      },
+      {
+        "quote": "My good friends, for the second time in our history, a British Prime Minister has returned from Germany bringing peace with honour. I believe it is peace for our time.",
+        "speaker": "Neville Chamberlain",
+        "role": "British Prime Minister",
+        "date": "1938-09-30",
+        "context": "Spoken from a first-floor window of 10 Downing Street to the crowd below, on his return from Munich.",
+        "sourceIds": [
+          "p00-032",
+          "p00-029"
+        ]
+      },
+      {
+        "quote": "We have sustained a total and unmitigated defeat, and France has suffered even more than we have.",
+        "speaker": "Winston Churchill",
+        "role": "Conservative Member of Parliament",
+        "date": "1938-10-05",
+        "context": "Speech in the House of Commons debate on the Munich Agreement.",
+        "sourceIds": [
+          "p00-033"
+        ]
+      },
+      {
+        "quote": "If the international Jewish financiers in and outside Europe should succeed in plunging the nations once more into a world war, then the result will not be the Bolshevization of the earth, and thus the victory of Jewry, but the annihilation of the Jewish race in Europe!",
+        "speaker": "Adolf Hitler",
+        "role": "German Führer and Chancellor",
+        "date": "1939-01-30",
+        "context": "Speech to the Reichstag on the sixth anniversary of his appointment (translation).",
+        "sourceIds": [
+          "p00-034",
+          "p00-020"
+        ]
+      },
+      {
+        "quote": "…in the event of any action which clearly threatened Polish independence, and which the Polish Government accordingly considered it vital to resist with their national forces, His Majesty's Government would feel themselves bound at once to lend the Polish Government all support in their power.",
+        "speaker": "Neville Chamberlain",
+        "role": "British Prime Minister",
+        "date": "1939-03-31",
+        "context": "Statement to the House of Commons announcing the guarantee to Poland; he added that France took the same position.",
+        "sourceIds": [
+          "p00-035"
+        ]
+      },
+      {
+        "quote": "I know how much the German nation loves its Führer; I should therefore like to drink to his health.",
+        "speaker": "Joseph Stalin",
+        "role": "General Secretary of the Soviet Communist Party",
+        "date": "1939-08-23",
+        "context": "Toast during the Kremlin talks on the night of 23–24 August, as recorded in the German Foreign Office memorandum of the conversation (translation).",
+        "sourceIds": [
+          "p00-036",
+          "p00-037"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "A. J. P. Taylor",
+        "work": "The Origins of the Second World War (1961)",
+        "point": "Taylor provocatively argued that Hitler was less a planner with a blueprint than an opportunist who pursued the traditional aims of German foreign policy and exploited the mistakes of others. In his view the war of 1939 was not premeditated but the product of diplomatic blunders and miscalculations on all sides — above all Hitler's belief that Britain and France would back down again over Poland.",
+        "sourceIds": [
+          "p00-025"
+        ]
+      },
+      {
+        "historian": "Hugh Trevor-Roper",
+        "work": "'A. J. P. Taylor, Hitler and the War', Encounter (1961)",
+        "point": "Trevor-Roper replied that Taylor ignored Hitler's ideology: from Mein Kampf onward Hitler aimed consistently at a racial empire in the East to be won by war, and the diplomacy of the 1930s makes sense only as steps towards that goal. Most later research has sided with Trevor-Roper on Hitler's aims, while accepting Taylor's point that timing and tactics were often improvised.",
+        "sourceIds": [
+          "p00-026"
+        ]
+      },
+      {
+        "historian": "Gerhard L. Weinberg",
+        "work": "The Foreign Policy of Hitler's Germany (1970–80); A World at Arms (1994)",
+        "point": "Weinberg stresses that Hitler wanted war as the necessary means to his racial and territorial goals. He argues that Hitler regarded Munich as a defeat, because it denied him the war against Czechoslovakia he had planned for 1938, and that in 1939 he was determined not to be cheated of war again.",
+        "sourceIds": [
+          "p00-023",
+          "p00-024"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "The Origins of the Second World War (1987); 1939: Countdown to War (2009)",
+        "point": "Overy places the war within the wider breakdown of the international order after 1929. He emphasises that in 1939 Hitler expected and wanted only a local war against Poland, and that it became a European war because Britain and France decided — for reasons of power and prestige as well as principle — that they had to stand firm.",
+        "sourceIds": [
+          "p00-027",
+          "p00-028"
+        ]
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "Hitler (1998–2000); To Hell and Back: Europe 1914–1949 (2015)",
+        "point": "Kershaw shows how Hitler's ideological goals combined with a regime in which officials competed in 'working towards the Führer', pushing policy towards ever greater radicalism. In To Hell and Back he explains Europe's slide into war through four interlocking forces: ethnic-racist nationalism, bitter demands for territorial revision, acute class conflict sharpened by the Bolshevik revolution, and a protracted crisis of capitalism.",
+        "sourceIds": [
+          "p00-011",
+          "p00-012",
+          "p00-013"
+        ]
+      },
+      {
+        "historian": "Zara Steiner",
+        "work": "The Lights That Failed (2005); The Triumph of the Dark (2011)",
+        "point": "Steiner argues that the peace of the 1920s was not doomed from the start: it was being revised and stabilised until the Great Depression wrecked it. In the 1930s, she concludes, Hitler's Germany was the driving force towards war, although the hesitations and divisions of Britain, France and the Soviet Union shaped when and how war came.",
+        "sourceIds": [
+          "p00-007",
+          "p00-008"
+        ]
+      },
+      {
+        "historian": "Adam Tooze",
+        "work": "The Wages of Destruction (2006)",
+        "point": "Tooze shows that German rearmament ran up against shortages of foreign currency and raw materials just as Britain and France — with the vast industrial power of the United States looming behind them — began to rearm. Hitler therefore believed that time was working against Germany, which helps explain why he was ready to risk a general war in 1939 rather than wait.",
+        "sourceIds": [
+          "p00-022"
+        ]
+      },
+      {
+        "historian": "Margaret MacMillan",
+        "work": "Peacemakers: The Paris Conference of 1919 (2001)",
+        "point": "MacMillan argues that the peacemakers of 1919 are too often blamed for the Second World War. Versailles seemed harsher to Germans than it was in practice, and its terms were steadily softened; the war came twenty years later because of choices made in the 1930s, not because it was made inevitable in Paris.",
+        "sourceIds": [
+          "p00-001"
+        ]
+      },
+      {
+        "historian": "Rana Mitter",
+        "work": "China's War with Japan, 1937–1945 (2013)",
+        "point": "Mitter reminds readers that for China the world war began in 1937 — or even in 1931 — not in 1939, and that China's long resistance, at a terrible human cost, tied down a large part of the Japanese army for eight years.",
+        "sourceIds": [
+          "p00-016"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "132 billion",
+        "label": "Gold marks of reparations fixed for Germany in 1921"
+      },
+      {
+        "value": "100,000",
+        "label": "Maximum size of the German army under the Treaty of Versailles"
+      },
+      {
+        "value": "4.2 trillion",
+        "label": "Marks needed to buy one US dollar in November 1923"
+      },
+      {
+        "value": "6 million +",
+        "label": "Registered unemployed in Germany in early 1932"
+      },
+      {
+        "value": "37.3%",
+        "label": "Nazi share of the vote in July 1932 — their best result in a free election"
+      },
+      {
+        "value": "≈ 500,000",
+        "label": "Deaths in the Spanish Civil War, 1936–39 (estimates vary)"
+      },
+      {
+        "value": "tens of thousands – 300,000",
+        "label": "Estimates of people killed in the Nanjing massacre, December 1937 – January 1938"
+      },
+      {
+        "value": "≈ 30,000",
+        "label": "Jewish men sent to concentration camps after Kristallnacht"
+      }
+    ],
+    "whyItMatters": "The Second World War did not break out by accident on 1 September 1939, nor was it simply the delayed second half of the First. The peace of 1919 left grievances, but it was the Great Depression, the rise of regimes in Berlin, Rome and Tokyo that glorified conquest, and the failure of others to stop them in time that opened the road to war. Each unanswered act of aggression, from Manchuria to Prague, taught the aggressors that force paid. By the summer of 1939 Hitler was determined to fight, Britain and France had decided to resist, and Stalin had chosen to deal with Hitler. The persecution that culminated in Kristallnacht already foreshadowed the genocide to come. These twenty years explain why the war, when it came, was so vast and so merciless."
+  },
+  "tr": {
+    "title": "Savaşa Giden Yol, 1919 – Ağustos 1939",
+    "dek": "Büyük Savaş'ı kapatması beklenen antlaşmadan yirmi yıl sonra; içerlenen bir barış, dünyayı saran bir buhran ve yayılmacı üç rejim, insanlığı yeniden savaşa sürükledi.",
+    "summary": [
+      "1919-1923 yılları arasında Paris ve çevresinde imzalanan barış antlaşmaları Avrupa'nın ve Orta Doğu'nun haritasını yeniden çizdi; ama geride öfkeli bir Almanya, hayal kırıklığına uğramış bir İtalya, hırslı bir Japonya ve yeni kurulan Milletler Cemiyeti'nin dışında kalan bir Amerika bıraktı. 1920'lerin ortasında gerçek bir toparlanma mümkün görünüyordu: paralar istikrara kavuştu, Almanya Locarno'da batı sınırlarını tanıdı ve Milletler Cemiyeti'ne girdi. Ne var ki 1929'da başlayan Büyük Buhran işleri, ticareti ve demokrasiye duyulan güveni yerle bir etti. Japonya 1931'de Mançurya'yı ele geçirdi. Adolf Hitler 1933'te Almanya'da başbakan oldu ve Versay'ın koyduğu sınırları adım adım yırtıp attı: yeniden silahlanma, Ren bölgesi, Avusturya, Südet bölgesi. Mussolini Habeşistan'ı fethetti, İspanya İç Savaşı diktatörlerin deneme sahasına döndü ve Japonya 1937'de Çin'e karşı topyekûn bir savaş başlattı.",
+      "Yeni bir dünya savaşından korkan ve modern silahları yetersiz olan İngiltere ile Fransa, Hitler'i pazarlıkla yatıştırmaya çalıştı. 'Yatıştırma politikası' denen bu tutum, Eylül 1938'deki Münih Anlaşması'yla doruğa ulaştı. Hitler Mart 1939'da Prag'ı işgal edince iki ülke rota değiştirdi ve Polonya'yı savunma sözü verdi. Batı'ya güvenmeyen Stalin ise 23 Ağustos 1939'da Hitler'le bir pakt imzalamayı seçti; paktın gizli protokolü Doğu Avrupa'yı ikisi arasında paylaştırıyordu. Türkiye için bu yıllar Lozan ve Montrö'nün, Hatay'ın anavatana katılmasının, Atatürk'ün ölümü ve İsmet İnönü'nün Cumhurbaşkanı seçilmesinin, İngiltere ve Fransa ile kurulan yeni bağların yıllarıydı. 31 Ağustos 1939 akşamı bir Alman radyo istasyonuna düzenlenen sahte 'Polonya saldırısı'yla savaşa giden yolun sonuna gelinmişti."
+    ],
+    "keyDates": [
+      {
+        "date": "1919-06-28",
+        "text": "Versay Sarayı'nın Aynalı Salonu'nda Alman delegeler barış antlaşmasını imzalar; tarih, Birinci Dünya Savaşı'nı başlatan Saraybosna suikastının tam beşinci yıl dönümüdür."
+      },
+      {
+        "date": "1919-09-10",
+        "text": "Avusturya ile Saint-Germain Antlaşması imzalanır: Habsburg İmparatorluğu resmen dağılır ve Avusturya'nın Milletler Cemiyeti'nin onayı olmadan Almanya ile birleşmesi (Anschluss) yasaklanır."
+      },
+      {
+        "date": "1920-01-10",
+        "text": "Versay Antlaşması yürürlüğe girer ve Milletler Cemiyeti doğar; ancak ABD Senatosu antlaşmayı onaylamadığı için Amerika Cemiyet'in dışında kalır."
+      },
+      {
+        "date": "1920-06-04",
+        "text": "Trianon Antlaşması: Macaristan savaş öncesi topraklarının yaklaşık üçte ikisini kaybeder, milyonlarca Macar yeni sınırların dışında kalır."
+      },
+      {
+        "date": "1920-08-10",
+        "text": "Sevr Antlaşması: İstanbul hükûmeti, Anadolu'yu paylaştıran ve Boğazları uluslararası denetime bırakan antlaşmayı imzalar; Ankara'daki Büyük Millet Meclisi antlaşmayı tanımaz ve Sevr hiçbir zaman uygulanmaz."
+      },
+      {
+        "date": "1921-05-05",
+        "text": "Müttefiklerin Londra Ödeme Takvimi, Almanya'nın savaş tazminatını 132 milyar altın mark olarak belirler."
+      },
+      {
+        "date": "1922-10-28",
+        "text": "Faşist birlikler Roma Yürüyüşü'ne başlar; Kral III. Vittorio Emanuele sıkıyönetim ilan etmeyi reddeder ve iki gün içinde hükûmeti kurma görevini Benito Mussolini'ye verir."
+      },
+      {
+        "date": "1923-01-11",
+        "text": "Fransız ve Belçika birlikleri, tazminat teslimatlarını zorla almak için Ruhr bölgesini işgal eder; basılan parayla finanse edilen Alman 'pasif direnişi' markı hiperenflasyona sürükler."
+      },
+      {
+        "date": "1923-07-24",
+        "text": "Lozan Antlaşması: Müttefikler yeni Türkiye'nin bağımsızlığını ve sınırlarını tanır; yabancılara tanınan hukuki ve ekonomik ayrıcalıklar, yani kapitülasyonlar kaldırılır."
+      },
+      {
+        "date": "1923-10-29",
+        "text": "Türkiye Cumhuriyeti ilan edilir; Mustafa Kemal (Atatürk) ilk Cumhurbaşkanı seçilir."
+      },
+      {
+        "date": "1923-11-09",
+        "text": "Hitler'in Münih'teki Birahane Darbesi polis ateşi altında çöker. O ay bir ABD doları 4,2 trilyon mark etmektedir."
+      },
+      {
+        "date": "1925-10-16",
+        "text": "Locarno antlaşmaları parafe edilir: Almanya Fransa ve Belçika ile olan batı sınırlarını tanır, kalıcı barış umutları güçlenir."
+      },
+      {
+        "date": "1929-10-29",
+        "text": "Wall Street'te 24 Ekim'deki 'Kara Perşembe'yi 'Kara Salı' izler: borsa çöküşü Büyük Buhran'ı başlatır."
+      },
+      {
+        "date": "1930-09-14",
+        "text": "Reichstag seçimleri: Nazilerin oyu yüzde 2,6'dan yüzde 18,3'e (107 sandalye) fırlar; Hitler'in partisi ülkenin ikinci büyük partisi olur."
+      },
+      {
+        "date": "1931-09-18",
+        "text": "Mukden Olayı: Japon subaylar Mukden yakınında demiryolunun bir bölümünü havaya uçurur, suçu Çin askerlerine atar ve bu bahaneyle Mançurya'yı istila eder."
+      },
+      {
+        "date": "1932-07-18",
+        "text": "Türkiye Milletler Cemiyeti'ne üye olur."
+      },
+      {
+        "date": "1932-07-31",
+        "text": "Naziler oyların yüzde 37,3'ünü ve 230 sandalyeyi alarak Reichstag'daki en büyük parti olur."
+      },
+      {
+        "date": "1933-01-30",
+        "text": "Cumhurbaşkanı Paul von Hindenburg, Adolf Hitler'i bir koalisyon kabinesinin başında Almanya Başbakanı (Şansölye) olarak atar."
+      },
+      {
+        "date": "1933-02-24",
+        "text": "Milletler Cemiyeti, Mançukuo'yu tanımayan Lytton Raporu'nu kabul eder; Japon heyeti salonu terk eder ve Japonya 27 Mart'ta Cemiyet'ten çekildiğini bildirir."
+      },
+      {
+        "date": "1933-02-27",
+        "text": "Reichstag binası yanar; ertesi gün çıkarılan olağanüstü kararname temel hak ve özgürlükleri askıya alır."
+      },
+      {
+        "date": "1933-03-23",
+        "text": "Yetki Yasası 94'e karşı 444 oyla kabul edilir ve Hitler kabinesine meclisi devre dışı bırakarak yasa çıkarma yetkisi verir; karşı oy veren tek parti Sosyal Demokratlardır."
+      },
+      {
+        "date": "1933-04-01",
+        "text": "Nazilerin örgütlediği Yahudi dükkânlarını ve meslek sahiplerini boykot günü; 7 Nisan'da çıkarılan bir yasayla Yahudiler devlet memurluğundan atılmaya başlanır."
+      },
+      {
+        "date": "1933-10-14",
+        "text": "Almanya Dünya Silahsızlanma Konferansı'ndan çekilir ve Milletler Cemiyeti'nden ayrılacağını açıklar."
+      },
+      {
+        "date": "1934-01-26",
+        "text": "Almanya ile Polonya on yıllık bir saldırmazlık bildirisi imzalar."
+      },
+      {
+        "date": "1934-02-09",
+        "text": "Türkiye, Yunanistan, Romanya ve Yugoslavya, birbirlerinin sınırlarını güvence altına alan Balkan Antantı'nı Atina'da imzalar."
+      },
+      {
+        "date": "1934-06-30",
+        "text": "Uzun Bıçaklar Gecesi: Hitler, 2 Temmuz'a kadar süren bir tasfiyede SA komutanı Ernst Röhm'ü ve başka rakiplerini öldürtür."
+      },
+      {
+        "date": "1934-08-02",
+        "text": "Hindenburg ölür; Hitler cumhurbaşkanlığı ile başbakanlığı 'Führer' unvanında birleştirir, ordu ona şahsen sadakat yemini eder."
+      },
+      {
+        "date": "1935-03-16",
+        "text": "Hitler zorunlu askerliği ve 36 tümenlik bir barış ordusunu ilan ederek Versay'ın askerî sınırlamalarını açıkça çiğner."
+      },
+      {
+        "date": "1935-06-18",
+        "text": "İngiliz-Alman Deniz Antlaşması: İngiltere, Almanya'nın kendi su üstü filosunun yüzde 35'ine kadar bir donanma kurmasını kabul eder."
+      },
+      {
+        "date": "1935-09-15",
+        "text": "Nürnberg Yasaları Alman Yahudilerini tam vatandaşlıktan çıkarır; Yahudilerle Yahudi olmayanlar arasında evliliği ve cinsel ilişkiyi yasaklar."
+      },
+      {
+        "date": "1935-10-03",
+        "text": "İtalya Habeşistan'ı (Etiyopya) işgal eder; Milletler Cemiyeti'nin uyguladığı yaptırımlar petrolü kapsamaz."
+      },
+      {
+        "date": "1936-03-07",
+        "text": "Alman birlikleri askerden arındırılmış Ren bölgesine girer; Fransa ve İngiltere protesto etmekle yetinir."
+      },
+      {
+        "date": "1936-07-17",
+        "text": "İspanyol Fası'ndaki subaylar İspanya Cumhuriyeti'ne karşı ayaklanır; isyan ertesi gün anakaraya yayılır ve İspanya İç Savaşı başlar."
+      },
+      {
+        "date": "1936-07-20",
+        "text": "Montrö Boğazlar Sözleşmesi, İstanbul ve Çanakkale boğazları üzerinde Türk egemenliğini ve Türkiye'nin buraları tahkim etme hakkını geri verir."
+      },
+      {
+        "date": "1936-11-25",
+        "text": "Almanya ile Japonya uluslararası komünizme karşı Anti-Komintern Paktı'nı imzalar; İtalya bir yıl sonra pakta katılır."
+      },
+      {
+        "date": "1937-04-26",
+        "text": "Alman Condor Lejyonu'nun uçakları, İtalyan desteğiyle, Bask kasabası Guernica'yı haftalık pazarın kurulduğu gün bombalar."
+      },
+      {
+        "date": "1937-07-07",
+        "text": "Pekin yakınlarında Marco Polo Köprüsü Olayı: Çin ve Japon birlikleri arasındaki bir gece çatışması topyekûn savaşa dönüşür."
+      },
+      {
+        "date": "1937-08-13",
+        "text": "Şanghay Muharebesi başlar; üç ay süren çarpışmalar iki taraf için de çok ağır kayıplara yol açar."
+      },
+      {
+        "date": "1937-11-05",
+        "text": "'Hossbach toplantısı'nda Hitler, askerî ve dış politika şeflerine Almanya'nın 'hayat sahası'nın en geç 1943-45'e kadar zorla kazanılması gerektiğini söyler."
+      },
+      {
+        "date": "1937-12-13",
+        "text": "Japon birlikleri Çin'in başkenti Nankin'i ele geçirir; bunu esirlere ve sivillere yönelik haftalar süren toplu katliam ve tecavüzler izler."
+      },
+      {
+        "date": "1938-03-12",
+        "text": "Alman birlikleri Avusturya'ya girer; ertesi gün Avusturya Alman Reich'ının parçası ilan edilir (Anschluss)."
+      },
+      {
+        "date": "1938-09-02",
+        "text": "Eski İskenderun Sancağı'nda, Türk ve Fransız ortak gözetimi altında Hatay Devleti ilan edilir."
+      },
+      {
+        "date": "1938-09-15",
+        "text": "Chamberlain Hitler'le görüşmek üzere uçakla Berchtesgaden'e gider; 22-23 Eylül'de Bad Godesberg'de çok daha gergin ikinci bir görüşme yapılır."
+      },
+      {
+        "date": "1938-09-30",
+        "text": "Gece saat 1'i biraz geçe Chamberlain, Daladier, Hitler ve Mussolini Münih Anlaşması'nı imzalar; Chamberlain o akşam Londra'da 'çağımız için barış'tan söz eder."
+      },
+      {
+        "date": "1938-11-09",
+        "text": "Kristal Gece (Kristallnacht): 9'u 10 Kasım'a bağlayan gece boyunca Almanya ve Avusturya'da Yahudilere karşı ülke çapında bir pogrom yaşanır."
+      },
+      {
+        "date": "1938-11-10",
+        "text": "Mustafa Kemal Atatürk saat 09.05'te İstanbul'da Dolmabahçe Sarayı'nda hayata gözlerini yumar."
+      },
+      {
+        "date": "1938-11-11",
+        "text": "Türkiye Büyük Millet Meclisi, İsmet İnönü'yü Cumhurbaşkanı seçer."
+      },
+      {
+        "date": "1939-01-30",
+        "text": "Hitler Reichstag'daki konuşmasında, yeni bir dünya savaşı çıkarsa bunun Avrupa Yahudilerinin yok edilmesiyle sonuçlanacağı 'kehanetinde' bulunur."
+      },
+      {
+        "date": "1939-03-15",
+        "text": "Alman birlikleri Prag'ı işgal eder; Bohemya ve Moravya bir Alman 'Himaye Bölgesi'ne, Slovakya ise Almanya'ya bağımlı bir uydu devlete dönüşür."
+      },
+      {
+        "date": "1939-03-23",
+        "text": "Litvanya, Alman ültimatomu karşısında Memel bölgesini teslim eder; Hitler limana bir savaş gemisiyle gelir."
+      },
+      {
+        "date": "1939-03-31",
+        "text": "Chamberlain Avam Kamarası'nda, Polonya'nın bağımsızlığı açıkça tehdit edilirse İngiltere ve Fransa'nın ona ellerindeki bütün desteği vereceğini açıklar."
+      },
+      {
+        "date": "1939-04-07",
+        "text": "İtalya Arnavutluk'u işgal eder; Kral Zogu ülkeden kaçar."
+      },
+      {
+        "date": "1939-05-12",
+        "text": "Türk-İngiliz Ortak Deklarasyonu: İki ülke, Akdeniz bölgesinde savaşa yol açacak bir saldırı hâlinde birbirlerine yardım edeceklerini duyurur."
+      },
+      {
+        "date": "1939-05-22",
+        "text": "Almanya ile İtalya, Çelik Paktı olarak bilinen askerî ittifakı imzalar."
+      },
+      {
+        "date": "1939-06-23",
+        "text": "Fransa ile Türkiye Ankara'da benzer bir deklarasyonu ve Hatay'ı Türkiye'ye bırakan anlaşmayı imzalar; Hatay Millet Meclisi 29 Haziran'da Türkiye'ye katılma kararı alır, son Fransız askerleri 23 Temmuz'da bölgeden ayrılır."
+      },
+      {
+        "date": "1939-08-12",
+        "text": "İngiliz ve Fransız askerî heyetleri Moskova'da Mareşal Kliment Voroşilov ile görüşmelere başlar."
+      },
+      {
+        "date": "1939-08-20",
+        "text": "Moğolistan-Mançurya sınırındaki Halhin Gol'de Georgi Jukov, Japon kuvvetlerini kuşatacak Sovyet taarruzunu başlatır."
+      },
+      {
+        "date": "1939-08-23",
+        "text": "Ribbentrop uçakla Moskova'ya gelir; gece yarısından sonra Kremlin'de Molotov ile birlikte Nazi-Sovyet saldırmazlık paktını ve gizli protokolünü imzalar."
+      },
+      {
+        "date": "1939-08-25",
+        "text": "İngiltere ile Polonya Londra'da karşılıklı yardım anlaşması imzalar; Hitler ertesi sabah için planladığı saldırıyı erteler."
+      },
+      {
+        "date": "1939-08-31",
+        "text": "Polonyalı isyancı kılığına girmiş SS'ler Gleiwitz radyo istasyonuna sahte bir baskın düzenler; Hitler Polonya'nın ertesi gün şafakta işgal edilmesi emrini verir."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "diplomacy",
+        "heading": "Uzlaşmasız Bir Barış: Paris, 1919-1923",
+        "paragraphs": [
+          "Barış konferansı Ocak 1919'da Paris'te toplandı. Konferansa galip devletlerin liderleri hâkimdi: ABD Başkanı Woodrow Wilson, İngiltere Başbakanı David Lloyd George, Fransa Başbakanı Georges Clemenceau ve daha geri planda İtalya'dan Vittorio Orlando. Yenilen devletler müzakereye çağrılmadı. Almanya'ya hazır metin Mayıs ayında verildi; savaşın yeniden başlaması ve deniz ablukasının sürmesi tehdidi altında kalan Alman heyeti, antlaşmayı 28 Haziran 1919'da Versay Sarayı'nın Aynalı Salonu'nda imzaladı. Burası, 1871'de Alman İmparatorluğu'nun ilan edildiği salonun ta kendisiydi.",
+          "Almanya, Avrupa'daki topraklarının yaklaşık yüzde 13'ünü ve nüfusunun yüzde 10 kadarını kaybetti. Alsas-Loren Fransa'ya geri döndü; Poznan ve Batı Prusya'nın büyük bölümü yeni kurulan Polonya'ya verildi. Böylece Doğu Prusya'yı Almanya'nın geri kalanından ayıran 'Polonya Koridoru' doğdu; Danzig ise Milletler Cemiyeti'ne bağlı bir 'Serbest Şehir' oldu. Almanya'nın sömürgeleri Cemiyet 'mandaları' olarak paylaştırıldı. Ordusu 100.000 kişiyle sınırlandı; tank, askerî uçak ve denizaltı sahibi olması yasaklandı. Ren bölgesi askerden arındırıldı ve on beş yıla kadar Müttefik işgalinde kalacaktı. 231. madde, savaşın yol açtığı kayıp ve zararların sorumluluğunu Almanya'ya kabul ettiriyordu; Almanlar buna 'savaş suçu maddesi', antlaşmanın bütününe de 'Diktat', yani dayatılmış barış dediler. 1921'de tazminat 132 milyar altın mark olarak belirlendi. İngiliz iktisatçı John Maynard Keynes bu düzenlemeyi Avrupa ekonomisini mahvedecek bir 'Kartaca barışı' diye eleştirdi.",
+          "Almanya'nın müttefikleri için ayrı antlaşmalar yapıldı: Avusturya ile Saint-Germain (1919), Bulgaristan ile Neuilly (1919) ve Macaristan ile Trianon (1920). Polonya, Çekoslovakya, Yugoslavya ve Baltık cumhuriyetleri gibi yeni devletler 'milletlerin kendi kaderini tayin hakkı' ilkesine göre kuruldu; ama bu ilke tutarlı biçimde uygulanmadı. Çekoslovakya'daki üç milyon kadar Alman da dahil olmak üzere milyonlarca insan, kendini başka bir ulus devletinde azınlık olarak buldu. Barışı koruması beklenen Milletler Cemiyeti kuruldu; fakat ABD Senatosu antlaşmayı onaylamadığı için Amerika Cemiyet'e hiç katılmadı. İtalya kendisine vaat edilen topraklardan mahrum bırakıldığını düşündü; Japonya ise ırk eşitliği maddesi önerisinin reddedilmesine öfkelendi.",
+          "Osmanlı Devleti için bunun karşılığı, 10 Ağustos 1920'de imzalanan Sevr Antlaşması'ydı. Sevr, Türklere Orta ve Kuzey Anadolu'da küçük bir devlet bırakıyordu: İzmir bölgesi Yunan yönetimine, doğu illeri kurulacak bir Ermeni devletine veriliyor, Kürtlere olası bir özerklik tanınıyor, Doğu Trakya Yunanistan'a bırakılıyordu. Boğazlar uluslararası bir komisyona devrediliyor, kapitülasyonlar yeniden yürürlüğe konuyordu. Ankara'daki Büyük Millet Meclisi Sevr'i tanımadı ve Kurtuluş Savaşı'nın ardından Müttefikler yeniden masaya oturmak zorunda kaldı. Türk heyetinin başında İsmet Paşa'nın (İnönü) bulunduğu Lozan Antlaşması 24 Temmuz 1923'te imzalandı; Türkiye'nin bağımsızlığını ve sınırlarını tanıdı, kapitülasyonları kaldırdı. Böylece Türkiye, 1918'de yenilen devletler arasında dayatılmış bir antlaşmayı müzakereyle yapılmış bir antlaşmayla değiştirebilen tek ülke oldu. Yine de Musul sorunu açık bırakıldı (Musul 1926'da İngiliz yönetimindeki Irak'a bırakıldı) ve İskenderun Sancağı (Hatay) Fransız yönetimindeki Suriye'nin parçası olarak kaldı."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Weimar Almanyası: Kriz İçindeki Cumhuriyet, 1919-1929",
+        "paragraphs": [
+          "Almanya'nın ilk demokrasisi, anayasasının hazırlandığı kentin adıyla anılan Weimar Cumhuriyeti, yenilgi ve devrimin içinden doğdu. Pek çok Alman onu hiçbir zaman benimsemedi. Milliyetçiler 'arkadan hançerlenme' efsanesini yaydı: yenilmemiş ordunun cephe gerisinde sosyalistler, demokratlar ve Yahudiler tarafından ihanete uğradığı yalanını. Şiddet her iki uçtan da geliyordu. Ocak 1919'daki komünist Spartakist ayaklanması bastırıldı, önderleri Rosa Luxemburg ile Karl Liebknecht öldürüldü. Mart 1920'de sağcı Freikorps (gönüllü birlikler) Kapp Darbesi'yle Berlin'i ele geçirdi; darbe ancak sendikaların çağrısıyla başlayan genel grev sayesinde çöktü. Sağcı suikastçılar 1921'de Katolik politikacı Matthias Erzberger'i, 1922'de Yahudi asıllı Dışişleri Bakanı Walther Rathenau'yu öldürdü.",
+          "Savaş tazminatı sürekli bir çatışma kaynağı oldu. Almanya kömür ve kereste teslimatlarını aksatınca, Fransız ve Belçika birlikleri Ocak 1923'te ülkenin sanayi kalbi Ruhr'u işgal etti. Berlin hükûmeti grev ve iş bırakma anlamına gelen 'pasif direniş' çağrısı yaptı ve grevcilerin ücretlerini para basarak ödedi. Sonuç hiperenflasyon oldu: fiyatlar birkaç günde bir ikiye katlanıyordu ve Kasım 1923'te bir ABD doları 4,2 trilyon marka ulaştı. Ömür boyu biriktirilen paralar, emekli maaşları ve savaş tahvilleri bir gecede kâğıt parçasına döndü. Yeni bir para birimi olan Rentenmark çöküşü durdurdu; ama Alman orta sınıfları her şeyini kaybettiği bu günleri asla unutmadı.",
+          "Kaosun doruğunda, 8-9 Kasım 1923'te, küçük Nasyonal Sosyalist Alman İşçi Partisi'nin (NSDAP, Nazi Partisi) lideri, Avusturya doğumlu eski onbaşı Adolf Hitler, savaş dönemi generali Erich Ludendorff ile birlikte Münih'te iktidarı ele geçirmeye kalkıştı; Mussolini'nin Roma'ya yürüdüğü gibi Berlin'e yürümeyi umuyordu. Birahane Darbesi polis kurşunları altında sona erdi; yirmi kadar kişi hayatını kaybetti. Yargılanması Hitler'i bütün ülkede tanınan bir figür yaptı. Beş yıl hapse mahkûm edildi ama Landsberg Cezaevi'nde yalnızca dokuz ay kadar kaldı. Burada, şiddetli bir Yahudi düşmanlığını Doğu'da 'hayat sahası' (Lebensraum) fethi programıyla birleştiren Kavgam'ı (Mein Kampf) yazdırdı.",
+          "On yılın ortası toparlanma getirdi. Kısa bir süre başbakanlık yapan, ardından 1929'a kadar Dışişleri Bakanı olarak kalan Gustav Stresemann, ödünler koparmak için Batı ile işbirliği anlamına gelen 'yükümlülükleri yerine getirme' politikası izledi. 1924'teki Dawes Planı tazminat ödemelerini yeniden takvime bağladı ve ülkeye Amerikan kredileri getirdi; 1925'teki Locarno antlaşmalarıyla Almanya batı sınırlarını kabul etti; 1926'da Milletler Cemiyeti'ne girdi. 1929'daki Young Planı ödemeleri daha da azalttı; Hitler'in bu plana karşı yürütülen milliyetçi kampanyaya katılması ise partisine yeni bir tanıtım fırsatı sağladı. Ama toparlanma kısa vadeli Amerikan kredilerine dayanıyordu ve Stresemann, Wall Street çöküşünden yalnızca birkaç hafta önce, 3 Ekim 1929'da öldü."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Mussolini ve Roma Yürüyüşü, 1919-1929",
+        "paragraphs": [
+          "İtalya savaşı kazanan taraftaydı, ama pek çok İtalyan kendini soyulmuş hissediyordu. İngiltere ve Fransa'nın 1915'te vaat ettiği topraklar ancak kısmen verildi. Milliyetçi şair Gabriele D'Annunzio 'sakatlanmış zafer' deyimini ortaya attı ve Eylül 1919'da, kentin İtalya'ya verilmemesini protesto etmek için bir gönüllü birliğiyle Fiume (bugün Hırvatistan'daki Rijeka) limanını ele geçirdi. Ülke içinde enflasyon, işsizlik ve 1919-20'deki grev ve fabrika işgali dalgaları, Bolşevik tarzı bir devrimden korkan orta sınıfları, toprak sahiplerini ve sanayicileri dehşete düşürdü.",
+          "Eski bir sosyalist gazeteci olan Benito Mussolini, ilk faşist grubu Mart 1919'da Milano'da kurdu. Hareket adını, Antik Roma'da otorite simgesi olarak taşınan çubuk demeti 'fasces'ten alıyordu. Mussolini'nin siyah gömlekli çeteleri (squadristi) sosyalistleri, sendikacıları ve köylü önderlerini dövüyor, zaman zaman öldürüyor, bürolarını yakıyor, muhaliflerine zorla hint yağı içiriyordu; bunu çoğu zaman polisin ve toprak sahiplerinin sessiz onayıyla yapıyorlardı. Saflarında terhis olmuş askerler, milliyetçi öğrenciler ve işsiz gençler çoğunluktaydı. Hareket 1921'de Ulusal Faşist Parti'ye dönüştü.",
+          "Ekim 1922'nin sonlarında on binlerce kötü silahlanmış Kara Gömlekli, 'Roma Yürüyüşü' ile başkente doğru yola çıktı. Ordu onları kolayca dağıtabilirdi; ne var ki Kral III. Vittorio Emanuele, hükûmetinin hazırladığı sıkıyönetim kararnamesini imzalamayı reddetti ve kabineyi kurma görevini Mussolini'ye verdi. Yürüyüş boyunca Milano'da bekleyen Mussolini, kralın davetini alınca Roma'ya trenle geldi. Mussolini 39 yaşında İtalya'nın en genç başbakanı oldu. İktidara gerçek bir devrimle değil, eski seçkinlerin yardımıyla ve yasal yoldan getirilmişti. Yürüyüş, aslında başarıyla sonuçlanmış bir blöftü.",
+          "Sonraki dört yılda Mussolini İtalyan demokrasisini tasfiye etti. Faşist tetikçilerin Haziran 1924'te sosyalist milletvekili Giacomo Matteotti'yi öldürmesinin ardından, Ocak 1925'te olup biten her şeyin sorumluluğunu üstlendiğini ilan etti; 1926'ya gelindiğinde muhalefet partileri yasaklanmış, basın susturulmuştu. Dış politikada 1923'te Yunanistan'ın Korfu adasını bombalayıp kısa bir süre işgal ederek Milletler Cemiyeti'ni devre dışı bıraktı. 1929'da Papalıkla imzaladığı Laterano anlaşmalarıyla Katolik Kilisesi ile barıştı. Faşizm, başta Hitler olmak üzere başkalarının dikkatle incelediği bir modele dönüştü."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Büyük Buhran, 1929-1933",
+        "paragraphs": [
+          "Ekim 1929'daki Wall Street çöküşü, modern çağın en ağır ekonomik bunalımına dönüştü. Amerikan bankaları Avrupa'ya verdikleri kredileri geri çağırdı, sanayi üretimi çöktü ve ülkeler kendi üreticilerini korumak için gümrük duvarlarını yükseltti. ABD'nin 1930'da çıkardığı Smoot-Hawley Gümrük Yasası misillemelere yol açtı. 1929-1933 arasında dünya ticaretinin değeri kabaca üçte iki oranında düştü. Mayıs 1931'de Avusturya'nın en büyük bankası Creditanstalt battı; panik o yaz Alman bankalarına sıçradı ve Eylül 1931'de İngiltere altın standardını terk etti.",
+          "Amerikan kredilerine bağımlı olan Almanya en ağır darbeyi aldı. Kayıtlı işsiz sayısı 1932'nin başında altı milyonu, yani iş gücünün kabaca üçte birini aştı. Başbakan Heinrich Brüning 1930'dan itibaren anayasanın 48. maddesine dayanarak cumhurbaşkanlığı olağanüstü kararnameleriyle yönetti. Bütçeyi denkleştirmek ve Almanya'nın tazminat ödeyemeyeceğini kanıtlamak için ücretleri, maaşları ve sosyal yardımları kıstı. Kentlerde aşevlerinin önünde uzun kuyruklar oluştu. Ödemeler 1931'deki Hoover moratoryumuyla askıya alındı ve 1932'de fiilen sona erdi; ama o zamana kadar parlamenter yönetim çoktan çürümüştü.",
+          "Umutsuzluk aşırı uçları besledi. Nazilerin oyu 1928'de yüzde 2,6 iken 1930'da yüzde 18,3'e, Temmuz 1932'de ise yüzde 37,3'e çıktı ve Hitler'in partisi Reichstag'ın en büyük partisi oldu; komünistler de Kasım 1932'de yüzde 17'ye yaklaştı. Nazi fırtına birlikleri (SA) ile komünist militanlar sokaklarda çatıştı. Hitler iş, ulusal diriliş ve 'Marksizmin' yok edilmesi vaat ediyor, Almanya'nın sefaletinin suçunu Versay'a ve Yahudilere yüklüyordu. Kasım 1932 seçimlerinde Nazilerin oyu yüzde 33,1'e geriledi; fakat Cumhurbaşkanı Hindenburg'un çevresindeki küçük bir muhafazakâr grup kapalı kapılar ardında pazarlığa çoktan başlamıştı.",
+          "Buhran, Almanya'nın çok ötesinde de siyaseti yeniden biçimlendirdi. Japonya'da ipek fiyatlarının çöküşü çiftçi ailelerini yıktı; subaylar, hammadde ve pazarın ancak Asya'da kurulacak bir imparatorlukla güvenceye alınabileceğini savunuyordu. İngiltere ile Fransa imparatorluklarını ve paralarını korumak için içe kapandı. ABD'de Franklin D. Roosevelt'in 'New Deal' programı iç toparlanmaya odaklanırken Kongre, Amerika'yı yabancı savaşların dışında tutmak için 1935-37'de Tarafsızlık Yasalarını çıkardı. Orta ve Doğu Avrupa'da demokrasiler birbiri ardına yerini otoriter rejimlere bıraktı. Türkiye ise buhrana 'devletçilik'le yanıt verdi: 1934'te başlatılan Birinci Beş Yıllık Sanayi Planı'yla fabrikaları bizzat devlet kurdu."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Japonya Mançurya'yı Ele Geçiriyor, 1931-1933",
+        "paragraphs": [
+          "Japonya, 1905'te Rusya'yı yenmesinden bu yana kuzeydoğu Çin'de kiralık bir bölgeyi ve Güney Mançurya Demiryolu'nu elinde tutuyor, burayı Kwantung Ordusu ile koruyordu (Kwantung, Liaodong Yarımadası'nın ucundaki bu kiralık bölgenin adıydı). Mançurya kömür, demir ve tarım arazisi bakımından zengindi; pek çok Japon burayı ülkesinin 'can damarı' sayıyordu. Çan Kay-şek'in Milliyetçileri 1928'de Çin'in büyük bölümünü yeniden birleştirip yabancı ayrıcalıklara meydan okumaya başlayınca, Kwantung Ordusu'nun subayları, başta Işivara Kanji ile İtagaki Seişiro, kendi başlarına harekete geçmeye karar verdi.",
+          "18 Eylül 1931 gecesi Mukden (bugünkü Şenyang) yakınında demiryolu üzerinde küçük bir patlama düzenlediler, suçu Çin askerlerine yükleyip Çin garnizonuna saldırdılar. Kwantung Ordusu birkaç ay içinde, Tokyo'dan izin almadan bütün Mançurya'yı istila etti; Tokyo hükûmeti de oldubittiyi kabullendi. 1 Mart 1932'de Japonya, Çing hanedanının son imparatoru Puyi'yi göstermelik olarak başa geçirdiği kukla devlet Mançukuo'yu kurdu. 1932'nin başlarında Şanghay'da da çatışmalar çıktı. Patlamanın Japon subaylarınca tezgâhlandığı, Japonya'da ancak savaştan sonra açıkça kabul edildi.",
+          "Çin Milletler Cemiyeti'ne başvurdu; Cemiyet, İngiliz Lord Lytton başkanlığında bir komisyon gönderdi. Komisyonun raporu, Japonya'nın meşru müdafaa gerekçesiyle hareket etmediği ve Mançukuo'nun gerçek bir bağımsız devlet olmadığı sonucuna vardı. 24 Şubat 1933'te Cemiyet Genel Kurulu raporu, yalnızca Japonya'nın ret oyuna karşı kabul etti. Matsuoka Yosuke'nin başkanlık ettiği Japon heyeti salonu terk etti ve Japonya Mart ayında Cemiyet'ten ayrılacağını bildirdi. Hiçbir yaptırım uygulanmadı. Kolektif güvenlik ilk büyük sınavında çökmüştü; bu ders Roma ve Berlin'in gözünden kaçmadı.",
+          "Japonya'nın içinde sivil parti hükûmetleri can çekişiyordu. Genç deniz subayları 15 Mayıs 1932'de Başbakan İnukai Tsuyoşi'yi öldürdü. On yılın geri kalanında kabineleri çoğunlukla amiraller, generaller ya da partiler üstü isimler yönetti ve ordunun sesi giderek yükseldi. Mayıs 1933'teki Tanggu Ateşkesi Çin Seddi'nin güneyinde askerden arındırılmış bir bölge oluşturdu, ama Japonya'nın Kuzey Çin üzerindeki baskısı sürdü. Mançukuo devlet güdümlü ağır sanayinin deneme alanına dönüştü ve zamanla yüz binlerce Japon yerleşimcinin oraya göç etmesi teşvik edildi."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "İktidardaki Hitler: Diktatörlüğün İnşası, 1933-1934",
+        "paragraphs": [
+          "Hitler iktidara oy çoğunluğuyla gelmedi; partisi meclisteki en büyük parti olsa da hiçbir serbest seçimde tek başına çoğunluğu elde edememişti. 30 Ocak 1933'te Cumhurbaşkanı Hindenburg tarafından başbakan atandı. Bu atamayı, on bir bakanın yalnızca üçünün Nazi olduğu bir kabinede onu kontrol altında tutabileceklerine inanan Franz von Papen gibi muhafazakâr politikacılar önermişti. O gece meşaleler taşıyan SA kolları Brandenburg Kapısı'ndan geçti. Papen'in, Hitler'i 'kiraladıklarını' söyleyerek övündüğü aktarılır. Oysa on sekiz ay içinde muhafazakârların hesabı tamamen çökecekti.",
+          "27 Şubat 1933 gecesi Reichstag binası alev aldı; binanın içinde genç bir Hollandalı eski komünist, Marinus van der Lubbe yakalandı. Naziler bir komünist ayaklanmasının kapıda olduğunu ileri sürdü. Ertesi gün çıkarılan olağanüstü kararname ifade, basın ve toplanma özgürlüğünü askıya aldı, yargılamasız tutuklamaya izin verdi; binlerce komünist ve sosyal demokrat gözaltına alındı. Mart ayında SS, Münih yakınlarındaki Dachau'da bir toplama kampı açtı. Buna rağmen 5 Mart seçimlerinde Naziler ancak yüzde 43,9 oy alabildi; tek başlarına çoğunluğa yine ulaşamamışlardı.",
+          "23 Mart 1933'te, salonun dört bir yanını SA ve SS'lilerin sardığı Berlin'deki Kroll Operası'nda toplanan Reichstag, Yetki Yasası'nı 94'e karşı 444 oyla kabul etti. Yasa hükûmete, anayasayı değiştirenler de dahil olmak üzere, meclise danışmadan yasa çıkarma yetkisi veriyordu. Komünist milletvekilleri çoktan tutuklanmış ya da kaçmıştı; Katolik Merkez Partisi kabul oyu verdi. Karşı oy veren tek parti, lideri Otto Wels'in yasaya karşı yürekli bir konuşma yaptığı Sosyal Demokratlar oldu. Ardından 'Gleichschaltung' (uyumlaştırma) geldi: eyaletlere el konuldu, 2 Mayıs'ta sendikalar kapatıldı, 10 Mayıs'ta öğrenciler 'Alman ruhuna aykırı' kitapları yaktı ve Temmuz ayına gelindiğinde Nazi Partisi tek yasal parti olmuştu.",
+          "Geriye hareketin kendi içinden bir rakip kalmıştı. Ernst Röhm'ün birkaç milyon kişilik SA'sı 'ikinci bir devrim' istiyor ve orduyu yutmanın hayalini kuruyordu; generaller ve muhafazakâr iş çevreleri bundan kaygılıydı. 30 Haziran-2 Temmuz 1934 arasındaki 'Uzun Bıçaklar Gecesi'nde SS timleri Röhm'ü, diğer SA liderlerini ve Hitler'in eski düşmanlarını öldürdü; kurbanlar arasında eski başbakan Kurt von Schleicher ve Gregor Strasser da vardı. Ölü sayısı en az 85'ti, büyük olasılıkla çok daha fazlaydı. Hindenburg 2 Ağustos'ta ölünce Hitler cumhurbaşkanlığı ile başbakanlık makamlarını birleştirdi ve her asker ona şahsen kayıtsız şartsız itaat yemini etti."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Versay'ı Yırtıp Atmak: Yeniden Silahlanma, Habeşistan ve Ren Bölgesi, 1933-1936",
+        "paragraphs": [
+          "Hitler kamuoyu önünde barıştan söz ediyor, perde arkasında silahlanıyordu. Almanya Ekim 1933'te Silahsızlanma Konferansı'ndan ve Milletler Cemiyeti'nden çekildi, Ocak 1934'te ise Polonya ile sürpriz bir saldırmazlık bildirisi imzaladı. Temmuz 1934'te Avusturyalı Naziler Viyana'daki başarısız bir darbe girişimi sırasında Başbakan Engelbert Dollfuss'u öldürünce Mussolini Brenner Geçidi'ne asker yığdı ve Hitler geri adım atmak zorunda kaldı. Ocak 1935'te, 1920'den beri Milletler Cemiyeti yönetimindeki Saar bölgesinde seçmenlerin yüzde 90'ından fazlası Almanya'ya dönmeyi seçti.",
+          "Mart 1935'te Hitler bir hava kuvvetinin (Luftwaffe) varlığını açıkladı ve 16 Mart'ta zorunlu askerliği ve 36 tümenlik bir barış ordusunu ilan etti; bu, Versay'ın açıkça çiğnenmesiydi. İngiltere, Fransa ve İtalya Nisan ayında Stresa'da toplanıp bu adımı kınadı; Fransa da Mayıs'ta Sovyetler Birliği ile bir karşılıklı yardım paktı imzaladı. Ne var ki 'Stresa Cephesi' kısa sürede çatladı. Haziran'da İngiltere, Fransa'ya danışmadan, Almanya'ya İngiliz su üstü filosunun yüzde 35'ine kadar bir donanma hakkı tanıyan İngiliz-Alman Deniz Antlaşması'nı imzaladı.",
+          "Mussolini bir imparatorluk ve İtalya'nın 1896'da Adua'da uğradığı yenilginin rövanşını istiyordu. İtalya 3 Ekim 1935'te Milletler Cemiyeti'nin bir başka üyesi olan Habeşistan'ı (Etiyopya) işgal etti. Cemiyet İtalya'yı saldırgan ilan edip yaptırım uyguladı; ama petrol yaptırımların dışında tutuldu ve Süveyş Kanalı kapatılmadı. Aralık'ta, Habeşistan'ın büyük bölümünü Mussolini'ye bırakmayı öngören gizli İngiliz-Fransız önerisi Hoare-Laval Planı basına sızdı; kamuoyu öyle öfkelendi ki İngiltere Dışişleri Bakanı Sir Samuel Hoare istifa etmek zorunda kaldı. İtalyan kuvvetleri 1925 Cenevre Protokolü'nü çiğneyerek Habeş askerlerine ve sivillere karşı zehirli gaz kullandı. Addis Ababa 5 Mayıs 1936'da düştü ve İmparator Haile Selasiye Cenevre'de Milletler Cemiyeti'ne bizzat seslendi. Kolektif güvenlik ölmüştü; İtalya Almanya'ya doğru kaymaya başladı.",
+          "Dünyanın gözü Afrika'dayken Hitler bir kez daha harekete geçti. 7 Mart 1936'da Alman birlikleri askerden arındırılmış Ren bölgesine girdi; bu, hem Versay'ın hem de Almanya'nın kendi rızasıyla imzaladığı Locarno antlaşmalarının ihlaliydi. Hitler, Fransız-Sovyet paktının kendisine başka seçenek bırakmadığını ileri sürdü. Bu bir kumardı, çünkü Alman ordusu hâlâ zayıftı; Hitler daha sonra tercümanı Paul Schmidt'e, yürüyüşten sonraki 48 saatin hayatının en sinir bozucu günleri olduğunu söyleyecekti. Ama seçim kampanyasının ortasındaki ve Alman gücünü abartan Fransa, İngiltere olmadan harekete geçmedi; pek çok İngiliz de Almanların yalnızca 'kendi arka bahçelerine' girdiğini düşünüyordu. Belçika çok geçmeden tarafsızlığa döndü ve Almanya batı sınırını tahkim etmeye başladı."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "İspanya İç Savaşı ve Mihver'in Doğuşu, 1936-1939",
+        "paragraphs": [
+          "1931'de kurulan İkinci İspanya Cumhuriyeti sağ ile sol arasında derinden bölünmüştü. Şubat 1936 seçimlerini sol eğilimli Halk Cephesi kazanınca subaylar 17-18 Temmuz'da ayaklandı. Darbe ülkenin ancak bir bölümünde başarılı oldu ve İspanya iki kampa bölündü: bir yanda Cumhuriyetçiler (liberaller, sosyalistler, komünistler, anarşistler, Bask ve Katalan milliyetçileri), öte yanda kısa süre sonra General Francisco Franco'nun liderliğine geçen Milliyetçiler (ordu, monarşistler, faşist Falanj ve Katolik Kilisesi'nin büyük bölümü). İki taraf da cephe gerisinde esirleri ve sivilleri öldürdü; ancak Milliyetçilerin savaş sırasında ve sonrasında uyguladığı baskı daha büyük ve daha sistemliydi.",
+          "Savaş kısa sürede uluslararası bir boyut kazandı. Alman ve İtalyan nakliye uçakları, Franco'nun Afrika Ordusu'nu Fas'tan anakaraya taşıdı; bu, tarihin ilk büyük askerî hava köprülerinden biriydi. Hitler, binlerce Alman havacı ve uzmanın dönüşümlü olarak görev yaptığı hava birliği Condor Lejyonu'nu gönderdi; Mussolini ise on binlerce asker yolladı. Sovyetler Birliği Cumhuriyet'e tank ve uçak satıp danışmanlar gönderdi; bunların bedeli İspanya'nın altın rezervleriyle ödendi. Kabaca 35.000 yabancı gönüllü, Uluslararası Tugaylar'da Cumhuriyet için savaştı. İngiltere ve Fransa bir 'Karışmazlık Anlaşması'na öncülük etti; Almanya ve İtalya bu anlaşmayı imzaladı ve açıkça çiğnedi.",
+          "26 Nisan 1937 pazartesi, kasabada haftalık pazarın kurulduğu gün, Condor Lejyonu'nun uçakları İtalyan uçaklarının desteğiyle Bask kasabası Guernica'yı öğleden sonra boyunca dalga dalga bombaladı. Kasabanın büyük bölümü yerle bir oldu. O dönemki Bask hükûmeti 1.600'den fazla ölüden söz etmişti; günümüz araştırmaları ise ölü sayısının kabaca 150 ile 300 arasında olduğunu gösteriyor. Pablo Picasso'nun o yaz Paris'te sergilenen Guernica tablosu, kasabayı sivillerin bombalanmasının dünya çapındaki simgesi yaptı. Madrid 28 Mart 1939'da düştü ve Franco 1 Nisan'da savaşın bittiğini ilan etti. Yaklaşık yarım milyon insan ölmüştü; sonraki yıllarda on binlercesi daha idam edildi ya da hapishanelerde can verdi.",
+          "İspanya diktatörleri birbirine yaklaştırdı. Ekim 1936'daki görüşmelerin ardından Mussolini 1 Kasım'da Milano'da, Roma ile Berlin'in artık Avrupa'nın etrafında döneceği bir 'mihver' oluşturduğunu duyurdu. 'Mihver' (eksen) sözcüğü zamanla Almanya, İtalya ve Japonya'nın oluşturduğu bloğun adı olacaktı. 25 Kasım'da Almanya ile Japonya, Komünist Enternasyonal'e karşı Anti-Komintern Paktı'nı imzaladı; İtalya Kasım 1937'de pakta katıldı ve bir ay sonra Milletler Cemiyeti'nden ayrıldı. Bu arada Batılı demokrasiler, bir başka demokrasiyi savunmaya pek istekli görünmüyordu; bu ders hem Berlin'de hem de Moskova'da not edildi."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Japonya'nın Çin Savaşı ve Sovyet Sınırı, 1937-1939",
+        "paragraphs": [
+          "Aralık 1936'da Çan Kay-şek, Şian'da (Xi'an) kendi generallerinden Zhang Xueliang tarafından kaçırıldı ve komünistlerle iç savaşa son verip Japonya'ya karşı birleşmeye zorlandı. Ertesi yaz, 7 Temmuz 1937 gecesi, Pekin'in güneybatısındaki Marco Polo Köprüsü yakınında tatbikat yapan Japon birlikleri Çin askerleriyle çatıştı. Daha önce de yerel çatışmalar yaşanmıştı, ama bu kez iki taraf da geri adım atmadı. Başbakan Konoe Fumimaro hükûmeti takviye gönderdi ve Temmuz sonunda Pekin ile Tianjin Japonların eline geçti. Çin için Direniş Savaşı başlamıştı; pek çok Çinli tarihçi İkinci Dünya Savaşı'nı bu andan başlatır.",
+          "Ağustos'ta Çan, uluslararası ilgiyi ve yardımı çekmek umuduyla Şanghay'da ikinci bir cephe açtı ve Almanların eğittiği en iyi tümenlerini savaşa sürdü. Muharebe üç ay sürdü; iki tarafın kayıpları da muazzamdı. Kasım'da Japon çıkarmaları savunmacıları kuşatınca Çin'in geri çekilişi bozguna dönüştü ve Japon orduları başkent Nankin'e doğru ilerledi. Çan'ın kararı bugün de tartışmalıdır: Çin'e en iyi subaylarının ve askerlerinin çoğuna mal oldu, ama dünyaya Çin'in savaşacağını gösterdi ve fabrikaları, üniversiteleri ve devlet dairelerini iç bölgelere taşımak için zaman kazandırdı.",
+          "Nankin 13 Aralık 1937'de düştü. İzleyen altı hafta boyunca Japon askerleri savaş esirlerini ve sivilleri toplu hâlde katletti, on binlerce kadına ve kız çocuğuna tecavüz etti. Ölü sayısına ilişkin tahminler birkaç on binden 200.000'in üzerine kadar uzanıyor; Çin'in resmî rakamı 300.000'dir. Aralarında kendisi de Nazi Partisi üyesi olan Alman iş insanı John Rabe'nin bulunduğu küçük bir yabancı grubu, 200.000 kadar insanı barındıran bir 'Güvenlik Bölgesi' kurdu. Kent düşmeden bir gün önce Japon uçakları Yangtze Nehri'nde Amerikan gambotu Panay'ı batırdı; Tokyo özür dileyip tazminat ödedi ve kriz atlatıldı.",
+          "Çin teslim olmadı. Hükûmet önce Wuhan'a, ardından iç bölgelerdeki Chongqing'e taşındı; Japon bombardıman uçakları Chongqing'e defalarca saldırdı. Çin birlikleri Nisan 1938'de Taierzhuang'da moral veren bir zafer kazandı; ama Haziran'da Milliyetçi birlikler Japon ilerleyişini yavaşlatmak için Sarı Irmak'ın setlerini yıktı. Sel sularında yüz binlerce Çinli sivil öldü, milyonlarca kişi evsiz kaldı. Wuhan ve Kanton Ekim 1938'de düştü ve savaş kanlı bir çıkmaza saplandı. Sovyetler Birliği Çin'e uçak, pilot ve askerî danışman gönderdi.",
+          "Japonya Sovyet gücünü de sınadı. 1938'de Hasan Gölü'ndeki çatışmanın ardından, Mayıs 1939'da Sovyetlerin müttefiki Moğolistan ile Mançukuo arasındaki sınırda, Halhin Gol'de (Nomonhan) çarpışmalar başladı. 20 Ağustos'ta Sovyet komutan Georgi Jukov tank, uçak ve topçuyu birlikte kullanan bir taarruz başlattı; Japon kuvvetlerinin büyük bölümü kuşatılıp yok edildi ve Eylül ortasında ateşkes imzalandı. Tarihçi Stuart Goldman, pek az bilinen bu yenilginin Japon liderlerini kuzey yerine güneye yönelmeye ikna ettiğini ve Stalin'in elini batıda Hitler'le anlaşmak için serbest bıraktığını savunur."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Reich'ta Zulüm: Boykottan Kristal Gece'ye, 1933-1939",
+        "paragraphs": [
+          "1933'te Almanya'da yaklaşık yarım milyon Yahudi yaşıyordu; bu, nüfusun yüzde birinden azdı. Zulüm hemen başladı: 1 Nisan 1933'te Yahudi dükkânlarına boykot uygulandı, bir hafta sonra çıkarılan yasayla Yahudiler devlet memurluğundan atıldı; bunu serbest meslekler, üniversiteler, basın ve sanattan dışlanma izledi. Yahudi oldukları ya da siyasi açıdan istenmedikleri için binlerce akademisyen, bilim insanı ve sanatçı işinden oldu ve birçoğu yurtdışına gitti; bir kısmı Türkiye'ye geldi. Rejim ayrıca siyasi muhaliflere, Romanlara, eşcinsel erkeklere ve 'asosyal' diye damgaladığı insanlara da zulmetti; 1933'te çıkarılan bir yasa uyarınca 400.000 kadar insan zorla kısırlaştırıldı.",
+          "15 Eylül 1935'te, Nazi Partisi kongresi sırasında Nürnberg'de toplanan Reichstag, Nürnberg Yasaları'nı kabul etti. Reich Vatandaşlık Yasası tam vatandaşlığı 'Alman ya da akraba kanından' olanlara ayırıyor; Alman Kanını ve Alman Onurunu Koruma Yasası da Yahudilerle Yahudi olmayanlar arasında evliliği ve cinsel ilişkiyi yasaklıyordu. Aynı yılın Kasım ayında çıkarılan bir kararname, kimin Yahudi sayılacağını büyükanne ve büyükbabaların dinine göre tanımladı. 1936 Olimpiyat Oyunları için verilen kısa bir aradan sonra Yahudi işletmeleri giderek artan bir baskıyla 'Aryen' ellere geçirildi. Mart 1938'de Avusturya ilhak edilince Viyana Yahudileri dövüldü, soyuldu ve seyreden kalabalıkların önünde kaldırım fırçalamaya zorlandı. Temmuz 1938'de Fransa'nın Évian kentinde mülteci sorununu görüşmek üzere toplanan otuz iki ülkeden neredeyse hiçbiri daha fazla mülteci kabul etmeye yanaşmadı.",
+          "Ekim 1938'in sonlarında Almanya, Polonya vatandaşı olan 17.000 kadar Yahudiyi Polonya sınırının öte yanına sürdü. Sürgün edilen bir ailenin 17 yaşındaki oğlu Herschel Grynszpan, Paris'te Alman diplomat Ernst vom Rath'ı vurdu; vom Rath 9 Kasım'da öldü. O gece Propaganda Bakanı Joseph Goebbels, sözde 'kendiliğinden' bir pogromu başlattı. SA'lılar ve parti üyeleri Almanya ve Avusturya'da yüzlerce sinagogu ateşe verdi, 7.500 kadar Yahudi dükkânını kırıp yağmaladı, evleri talan etti. En az 91 Yahudi öldürüldü; izleyen haftalarda çok daha fazlası hayatını kaybetti. Yaklaşık 30.000 Yahudi erkek Dachau, Buchenwald ve Sachsenhausen toplama kamplarına gönderildi. 'Kristal Gece' (Kristallnacht) adı, paramparça edilen vitrin camlarından geliyordu.",
+          "Rejim ardından faturayı kurbanlara ödetti: Alman Yahudilerine bir milyar Reichsmark ceza kesildi, sigorta ödemelerine el konuldu ve işletme sahibi olmaları yasaklandı. Göç çaresiz bir kaçışa dönüştü, ama vize bulmak çok zordu. İngiltere 'Kindertransport' (Çocuk Nakli) programıyla refakatsiz 10.000 kadar çocuğu kabul etti; savaş çıktığında Alman Yahudilerinin kabaca yarısı ülkeyi terk etmişti. Mayıs-Haziran 1939'da 900'den fazla Yahudi mülteciyi taşıyan St. Louis gemisi Küba'dan ve ABD'den geri çevrildi ve Avrupa'ya dönmek zorunda kaldı. 30 Ocak 1939'da Reichstag'da konuşan Hitler, yeni bir dünya savaşının 'Avrupa'daki Yahudi ırkının yok edilmesi' ile sonuçlanacağı 'kehanetinde' bulundu."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "1938: Anschluss ve Münih",
+        "paragraphs": [
+          "5 Kasım 1937'de, yaveri Friedrich Hossbach'ın tutanağa geçirdiği bir toplantıda Hitler, en üst düzey komutanlarına ve dışişleri bakanına, Almanya'nın 'hayat sahası' ihtiyacının en geç 1943-45'e kadar zor kullanılarak çözülmesi gerektiğini ve sıranın önce Avusturya ile Çekoslovakya'ya geleceğini söyledi. Orada bulunanlardan bazıları kuşkularını dile getirince onları görevden uzaklaştırdı: Şubat 1938'de silahlı kuvvetlerin komutasını bizzat üstlendi ve Joachim von Ribbentrop'u dışişleri bakanı yaptı. Aynı ay Avusturya Başbakanı Kurt Schuschnigg'i Berchtesgaden'e çağırıp Avusturyalı Nazileri hükûmetine almaya zorladı. Schuschnigg 13 Mart için bağımsızlık konusunda bir halk oylaması ilan edince Hitler ültimatom verdi. 12 Mart'ta Alman birlikleri alkışlayan kalabalıklar arasında sınırı geçti ve 13 Mart'ta Avusturya Reich'ın parçası ilan edildi. Nisan'da yapılan denetimli halk oylamasında yüzde 99,7 'evet' çıktı.",
+          "Sıra Çekoslovakya'ya gelmişti. Çekoslovakya iyi donanımlı bir orduya, güçlü sınır tahkimatına ve büyük Škoda silah fabrikalarına sahip bir demokrasiydi; Fransa ile ve Fransa'nın harekete geçmesi koşuluyla Sovyetler Birliği ile ittifakları vardı. Ama sınır bölgelerinde üç milyon kadar Südet Almanı yaşıyordu. Hitler onların lideri Konrad Henlein'a, Prag'ın karşılayamayacağı taleplerde bulunmayı hep sürdürmesini emretti. 30 Mayıs 1938'de imzaladığı yönergede, 'Çekoslovakya'yı yakın gelecekte askerî harekâtla ezmek' konusundaki 'değişmez kararından' söz ediyordu. 12 Eylül'de Nürnberg'deki parti kongresinde yaptığı öfkeli konuşmada Südet Almanları için kendi kaderini tayin hakkı istedi ve sınır bölgelerinde karışıklıklar çıktı.",
+          "İngiltere Başbakanı Neville Chamberlain, Hitler'le bizzat görüşmeye karar verdi. 69 yaşındaki Chamberlain 15 Eylül'de uçakla Almanya'ya gitti, Berchtesgaden'de Hitler'le buluştu ve Alman nüfusun çoğunlukta olduğu bölgelerin devredilmesini ilke olarak kabul etti. İngiltere ve Fransa ardından Prag'ı buna razı olmaya zorladı. Ancak 22-23 Eylül'de Bad Godesberg'de Hitler taleplerini yükseltti ve bölgenin 1 Ekim'e kadar askerî işgalini şart koştu. Çekoslovakya seferberlik ilan etti, Fransa yedeklerini silah altına aldı, Kraliyet Donanması seferber edildi; Londralılar parklarda siper kazdı ve gaz maskesi almak için sıraya girdi. Chamberlain 27 Eylül'de radyoda 'uzak bir ülkedeki' bir kavga yüzünden duyduğu umutsuzluğu dile getirdi. Ertesi gün Avam Kamarası'nda konuşurken, Hitler'in Mussolini'nin ısrarıyla Münih'te bir konferansa razı olduğu haberi geldi.",
+          "29 Eylül'de Chamberlain, Fransa Başbakanı Édouard Daladier, Hitler ve Mussolini, Münih'teki Nazi Partisi binası Führerbau'da bir araya geldi. Ne Çekoslovakya ne de Sovyetler Birliği davet edilmişti; Çek diplomatlar kararın kendilerine bildirilmesini bir otelde beklediler. 30 Eylül gecesi saat 1'i biraz geçe dört lider, Alman birliklerinin Südet bölgesini 1-10 Ekim arasında işgal etmesine izin veren anlaşmayı imzaladı. Çekoslovakya sınır tahkimatını ve sanayisinin önemli bir bölümünü yitirdi; Polonya ve Macaristan da topraklarından birer parça kopardı. Aynı sabah Chamberlain Hitler'e kısa bir İngiliz-Alman ortak bildirisi imzalattı. Bu kâğıdı Heston havaalanında kalabalığa salladı ve o akşam Londralılara 'çağımız için barış' getirdiğini söyledi.",
+          "İngilizlerin ve Fransızların büyük çoğunluğu derin bir rahatlama yaşadı. Karşı çıkan bir azınlık da vardı: Donanma Bakanı Duff Cooper istifa etti; Winston Churchill ise 5 Ekim'de Avam Kamarası'nda İngiltere'nin 'topyekûn ve mutlak bir yenilgiye uğradığını' söyledi. Tarihçiler, Münih'in İngiltere ve Fransa'ya yeniden silahlanmak, özellikle de avcı uçakları ve radar savunması kurmak için hayati bir yıl mı kazandırdığını, yoksa Almanya'nın en hazırlıksız olduğu anda güçlü bir Çekoslovak ordusunu ve tahkimat hattını mı heba ettiğini hâlâ tartışıyor. Tarihçi Gerhard Weinberg'in gösterdiği gibi, Hitler'in kendisi Münih'i bir yenilgi olarak gördü: Anlaşma onu istediği savaştan yoksun bırakmıştı."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Barışın Son Yazı: Mart-Ağustos 1939",
+        "paragraphs": [
+          "14 Mart 1939'da Slovakya, Alman baskısıyla bağımsızlığını ilan etti. O gece Çekoslovakya Cumhurbaşkanı Emil Hácha Berlin'e çağrıldı ve ülkesinin teslim belgesini imzalayana dek saatlerce baskı altında tutuldu; Göring Prag'ı bombalamakla tehdit etti. 15 Mart'ta Alman birlikleri Prag'a girdi ve Hitler geceyi Prag Kalesi'nde geçirdi; ertesi gün Bohemya ve Moravya Alman 'Himaye Bölgesi' ilan edildi. Hitler ilk kez halkı Alman olmayan bir ülkeyi ele geçirmişti ve yalnızca Almanları birleştirdiği iddiası çöktü. Bir hafta sonra Litvanya Memel'i teslim etti. 31 Mart'ta Chamberlain Avam Kamarası'nda, Hitler'in Danzig'i ve Koridor üzerinden bir kara ve demiryolu bağlantısını isteyen taleplerini reddeden Polonya'yı İngiltere ve Fransa'nın destekleyeceğini açıkladı. 3 Nisan'da Hitler generallerine 1 Eylül'den itibaren Polonya'ya saldırmaya hazır olmalarını emretti.",
+          "Kriz yayıldı. 7 Nisan'da İtalya Arnavutluk'u işgal etti; İngiltere ve Fransa Yunanistan ile Romanya'ya güvence verdi. İngiltere, barış döneminde görülmemiş bir adım atarak sınırlı zorunlu askerlik getirdi. 28 Nisan'da Hitler 1934 Alman-Polonya bildirisini ve İngiliz-Alman Deniz Antlaşması'nı feshetti; 22 Mayıs'ta Almanya ile İtalya askerî bir ittifak olan Çelik Paktı'nı imzaladı. Oysa Mussolini, İtalya'nın büyük bir savaşa birkaç yıl hazır olamayacağı uyarısında bulunmuştu. Ertesi gün Hitler komutanlarına asıl meselenin Danzig olmadığını söyledi: Hedef Doğu'da Alman hayat sahasını genişletmekti ve Polonya'ya ilk uygun fırsatta saldırılacaktı.",
+          "Artık her şey Sovyetler Birliği'ne bağlıydı. Münih'te dışarıda bırakılan Stalin, İngiltere ile Fransa'ya derinden güvensizlik duyuyordu; Mart 1939'da Sovyetler Birliği'nin başkaları için ateşten kestane çıkarmayacağını söylemişti. 3 Mayıs'ta kolektif güvenliğin savunucusu Dışişleri Halk Komiseri Maksim Litvinov'un yerine Vyaçeslav Molotov'u getirdi. İngiliz-Fransız-Sovyet görüşmeleri bütün yaz sürüncemede kaldı. Amiral Sir Reginald Drax ile General Joseph Doumenc'in başkanlığındaki askerî heyet yavaş bir yük gemisiyle yola çıktı ve Moskova'ya ancak 11 Ağustos'ta, anlaşma imzalama yetkisi olmadan ulaştı. Mareşal Voroşilov kilit soruyu sordu: Polonya, Almanya'ya karşı savaşmak için Kızıl Ordu'nun topraklarından geçmesine izin verecek miydi? Varşova reddetti. Batı, Mareşal Tuhaçevski'nin ve Kızıl Ordu yüksek komuta kademesinin büyük bölümünün kurşuna dizildiği Stalin'in Büyük Terör'ünden sonra bu ordunun değerinden de kuşkuluydu.",
+          "Almanya, Batı'nın veremeyeceği bir şeyi önerebiliyordu: toprak. 19 Ağustos'ta Berlin'de bir ticaret ve kredi anlaşması imzalandı; 20 Ağustos'ta Hitler Stalin'e bizzat telgraf çekti ve Stalin de Ribbentrop'u Moskova'da ağırlamaya razı oldu. 23 Ağustos'ta Alman Dışişleri Bakanı uçakla Moskova'ya geldi ve gece yarısından sonra, Stalin'in gözleri önünde, Molotov ile on yıllık bir saldırmazlık paktı imzaladı. Gizli bir protokol Doğu Avrupa'yı nüfuz alanlarına ayırıyordu: Finlandiya, Estonya, Letonya ve Romanya'ya ait Besarabya Sovyet tarafına, Litvanya Almanya'ya bırakılıyor; Polonya ise Narew, Vistül ve San nehirleri boyunca ikiye bölünüyordu. Gece yarısını aşan görüşmeler sırasında Stalin, Hitler'in sağlığına kadeh kaldırdı. Sovyetler Birliği bu protokolün varlığını 1989'a kadar inkâr etti. Haber dünyayı sarstı; Almanya ile Sovyetler Birliği'ne karşı bir ittifak müzakere eden Tokyo hükûmeti istifa etti.",
+          "Hitler, 22 Ağustos'ta Obersalzberg'deki dağ evinde komutanlarına saldırı zamanının geldiğini söylemişti bile. İşgal 26 Ağustos şafağına ayarlandı. Ama 25 Ağustos'ta İngiltere ile Polonya Londra'da resmî bir karşılıklı yardım anlaşması imzaladı; Mussolini de İtalya'nın savaşa hazır olmadığını bildirdi. Hitler saldırıyı son anda erteledi. 29 Ağustos'ta tam yetkili bir Polonyalı temsilcinin 24 saat içinde Berlin'e gelmesini istedi; 30'u 31 Ağustos'a bağlayan gece yarısı Ribbentrop 'önerilerini' İngiliz büyükelçisine hızla okuyup geçti ve metni vermeyi reddetti. 31 Ağustos'ta Hitler saldırı emrini imzaladı. O akşam Polonya üniforması giymiş SS'ler, Yukarı Silezya'daki Gleiwitz'te bulunan Alman radyo istasyonuna sahte bir baskın düzenledi ve Polonya saldırganlığının 'kanıtı' olarak, öldürdükleri yerel bir adamın cesedini olay yerine bıraktı. Şafakla birlikte savaş başlayacaktı."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Lozan'dan Montrö'ye, Hatay'dan Yeni Cumhurbaşkanına",
+      "paragraphs": [
+        "Lozan'dan sonra Atatürk Türkiyesi, 'Yurtta sulh, cihanda sulh' ilkesiyle özetlenen temkinli bir dış politika izledi. Sovyetler Birliği ile bir dostluk antlaşması imzaladı (1925), 1926'da yapılan antlaşmayla Musul'un İngiliz yönetimindeki Irak'a bırakılmasını kabul etti, 1932'de Milletler Cemiyeti'ne girdi ve Balkan Antantı (1934) ile Sadabat Paktı (1937) aracılığıyla bölgesel güvenlik ağları kurdu. Lozan düzenlemesi Boğazları askerden arındırılmış ve uluslararası bir komisyonun denetiminde bırakmıştı; İstanbul neredeyse savunmasızdı. Nisan 1936'da, İtalya Habeşistan'ı fethederken ve Almanya Ren bölgesini yeni işgal etmişken, Ankara Lozan'ı imzalayan devletlere Boğazlar rejiminin tek taraflı bir oldubittiyle değil, müzakereyle değiştirilmesini önerdi. 20 Temmuz 1936'da imzalanan Montrö Boğazlar Sözleşmesi, İstanbul ve Çanakkale boğazlarının tam denetimini ve buraları tahkim etme hakkını Türkiye'ye geri verirken savaş gemilerinin geçişini de kurallara bağladı. Türk birlikleri kısa süre içinde bölgeye yeniden yerleşti. Montrö, antlaşmaların barışçı yoldan değiştirilebileceğinin örneği olarak alkışlandı ve bugün de yürürlüktedir.",
+        "Atatürk'ün sağlığı 1938'de iyice bozuldu; karaciğer sirozundan muzdaripti. 10 Kasım 1938 sabahı saat 09.05'te, 57 yaşında, İstanbul'da Dolmabahçe Sarayı'nda hayata gözlerini yumdu. Ertesi gün Türkiye Büyük Millet Meclisi, İsmet İnönü'yü Cumhuriyet'in ikinci Cumhurbaşkanı seçti. İnönü, Atatürk'ün silah arkadaşı, iki İnönü Muharebesi'nin galibi, Lozan'daki baş müzakereci ve 1923-37 döneminin büyük bölümünde başbakandı. İki lider 1937'de arayı açmış, başbakanlığa İnönü'nün yerine Celal Bayar getirilmişti; ama ordu, Meclis ve parti İnönü'nün arkasında kenetlendi ve devir teslim sarsıntısız gerçekleşti. 26 Aralık 1938'de toplanan Cumhuriyet Halk Partisi Olağanüstü Kurultayı onu 'Değişmez Genel Başkan' ilan etti ve kendisine 'Millî Şef' unvanını verdi. Ocak 1939'da Refik Saydam başbakan, Şükrü Saracoğlu dışişleri bakanı oldu. Yaygın bir anlatıya göre Atatürk 1932'de Türkiye'yi ziyaret eden Amerikalı general Douglas MacArthur'a yaklaşan savaşı önceden haber vermişti; bu hikâye Türkiye'de sık sık tekrarlanır, ancak belgelere dayanıp dayanmadığı tartışmalıdır ve temkinle ele alınmalıdır.",
+        "Türkiye, Nazi Almanyası'ndan kovulan bilim insanlarına da kucak açtı. Hükûmet 1933'te eski İstanbul Darülfünunu'nu kapatarak yerine İstanbul Üniversitesi'ni kurdu; bu, Nazilerin Alman üniversitelerini tasfiye ettiği günlere denk geliyordu. Sürgündeki patolog Philipp Schwartz'ın örgütlediği Yurtdışındaki Alman Bilim İnsanları Yardımlaşma Derneği (Notgemeinschaft) aracılığıyla Türkiye yalnızca 1933'te işinden atılmış otuz kadar profesörü işe aldı; sonraki yıllarda yüzü aşkın Almanca konuşan akademisyen, asistanları ve aileleriyle birlikte İstanbul'a ve Ankara'ya geldi. Aralarında iktisatçılar Fritz Neumark, Wilhelm Röpke ve Alexander Rüstow, hukukçu Ernst Hirsch, matematikçi Richard von Mises, filozof Hans Reichenbach, cerrah Rudolf Nissen ve edebiyat bilimciler Leo Spitzer ile başyapıtı Mimesis'i İstanbul'da yazan Erich Auerbach vardı. Bir toplama kampında tutulmuş olan Sosyal Demokrat Ernst Reuter, Ankara'da hükûmet danışmanı olarak çalıştı ve şehircilik dersleri verdi; savaştan sonra Batı Berlin belediye başkanı oldu. Aralık 1938'de İstanbul'da ölen mimar Bruno Taut, Atatürk için Ankara'da düzenlenen devlet cenaze töreninin katafalkını tasarladı.",
+        "Artan tehlike Türkiye'yi İngiltere ve Fransa'ya yaklaştırdı. Takasa dayalı 'kliring' anlaşmaları sayesinde Almanya Türkiye'nin en büyük ticaret ortağıydı ve 1938-39'da hem İngiltere hem de Almanya Ankara'ya büyük krediler önerdi. Ama İtalya'nın Nisan 1939'da Arnavutluk'u ele geçirmesi ve Türkiye kıyılarının hemen açığındaki On İki Ada'da tahkim ettiği üsler Ankara'yı alarma geçirdi. 12 Mayıs 1939'da İngiltere ile Türkiye, Akdeniz bölgesinde savaşa yol açacak bir saldırı hâlinde işbirliği yapıp birbirlerine yardım edeceklerini ilan etti; Fransa da Hatay'ı devretmeyi kabul ettikten sonra 23 Haziran'da aynı adımı attı. Antakya ve İskenderun'u kapsayan İskenderun Sancağı (Hatay), Fransız yönetimindeki Suriye'nin parçasıydı; Türkiye'nin Milletler Cemiyeti'nde yürüttüğü diplomatik mücadelenin ardından 1938'de özerk Hatay Devleti'ne dönüştü. Hatay Millet Meclisi 29 Haziran 1939'da Türkiye'ye katılma kararı aldı ve son Fransız askerleri 23 Temmuz'da bölgeden ayrıldı. Bu arada Almanya, eski başbakan Franz von Papen'i Nisan 1939'da Ankara'ya büyükelçi olarak gönderdi. Ağustos'taki Nazi-Sovyet Paktı ise şok etkisi yarattı: Türkiye'nin güvenliği hem Moskova ile dostluğa hem de Londra ve Paris ile kurulan yeni bağlara dayanıyordu ve bu ikisi artık zıt yönleri gösteriyordu."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Bu barış değil. Yirmi yıllık bir mütarekedir.",
+        "speaker": "Ferdinand Foch",
+        "role": "Fransa Mareşali, 1918'de Müttefik kuvvetlerin başkomutanı",
+        "date": "1919-06",
+        "context": "Foch'un Versay Antlaşması hakkındaki yargısı; Winston Churchill'in The Gathering Storm (1948) adlı eserinde aktardığı biçimiyle.",
+        "sourceIds": [
+          "p00-040"
+        ]
+      },
+      {
+        "quote": "Uzak bir ülkede, hakkında hiçbir şey bilmediğimiz insanlar arasındaki bir kavga yüzünden burada siper kazıyor ve gaz maskesi deniyor olmamız ne korkunç, ne akıl almaz, ne inanılmaz bir şey!",
+        "speaker": "Neville Chamberlain",
+        "role": "İngiltere Başbakanı",
+        "date": "1938-09-27",
+        "context": "Südet krizinin doruğunda, Hitler'in Münih konferansını kabul etmesinden bir gün önce yapılan BBC radyo konuşması.",
+        "sourceIds": [
+          "p00-031",
+          "p00-029"
+        ]
+      },
+      {
+        "quote": "Sevgili dostlarım, tarihimizde ikinci kez bir İngiliz Başbakanı Almanya'dan onurlu bir barışla döndü. İnanıyorum ki bu, çağımız için barıştır.",
+        "speaker": "Neville Chamberlain",
+        "role": "İngiltere Başbakanı",
+        "date": "1938-09-30",
+        "context": "Münih dönüşü, Downing Sokağı 10 Numara'nın birinci kat penceresinden aşağıdaki kalabalığa seslenirken.",
+        "sourceIds": [
+          "p00-032",
+          "p00-029"
+        ]
+      },
+      {
+        "quote": "Topyekûn ve mutlak bir yenilgiye uğradık; Fransa ise bizden de ağır zarar gördü.",
+        "speaker": "Winston Churchill",
+        "role": "Muhafazakâr Parti milletvekili",
+        "date": "1938-10-05",
+        "context": "Avam Kamarası'nda Münih Anlaşması üzerine yapılan görüşmelerdeki konuşması.",
+        "sourceIds": [
+          "p00-033"
+        ]
+      },
+      {
+        "quote": "Avrupa içinde ve dışındaki uluslararası Yahudi finans çevreleri ulusları bir kez daha bir dünya savaşına sürüklemeyi başarırsa, bunun sonucu dünyanın Bolşevikleşmesi ve dolayısıyla Yahudiliğin zaferi değil, Avrupa'daki Yahudi ırkının yok edilmesi olacaktır!",
+        "speaker": "Adolf Hitler",
+        "role": "Almanya'nın Führer'i ve Başbakanı",
+        "date": "1939-01-30",
+        "context": "İktidara gelişinin altıncı yıl dönümünde Reichstag'da yaptığı konuşma (çeviri).",
+        "sourceIds": [
+          "p00-034",
+          "p00-020"
+        ]
+      },
+      {
+        "quote": "…Polonya'nın bağımsızlığını açıkça tehdit eden ve Polonya Hükûmeti'nin bu nedenle ulusal kuvvetleriyle karşı koymayı hayati saydığı herhangi bir eylem hâlinde, Majestelerinin Hükûmeti kendini Polonya Hükûmeti'ne derhal elindeki bütün desteği vermekle yükümlü sayacaktır.",
+        "speaker": "Neville Chamberlain",
+        "role": "İngiltere Başbakanı",
+        "date": "1939-03-31",
+        "context": "Polonya'ya verilen güvenceyi açıklayan Avam Kamarası konuşması; Chamberlain, Fransa'nın da aynı tutumda olduğunu ekledi.",
+        "sourceIds": [
+          "p00-035"
+        ]
+      },
+      {
+        "quote": "Alman milletinin Führer'ini ne kadar sevdiğini biliyorum; bu yüzden onun sağlığına kadeh kaldırmak isterim.",
+        "speaker": "Josef Stalin",
+        "role": "Sovyet Komünist Partisi Genel Sekreteri",
+        "date": "1939-08-23",
+        "context": "23'ü 24 Ağustos'a bağlayan gece Kremlin'deki görüşmeler sırasında kaldırılan kadeh; Alman Dışişleri Bakanlığı'nın görüşme tutanağına göre (çeviri).",
+        "sourceIds": [
+          "p00-036",
+          "p00-037"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "A. J. P. Taylor",
+        "work": "The Origins of the Second World War (İkinci Dünya Savaşı'nın Kökenleri, 1961)",
+        "point": "Taylor, kışkırtıcı bir tezle Hitler'in elinde hazır bir plan bulunan biri olmaktan çok, Alman dış politikasının geleneksel hedeflerini izleyen ve başkalarının hatalarından yararlanan bir fırsatçı olduğunu savundu. Ona göre 1939 savaşı önceden tasarlanmış değildi; her tarafın diplomatik gaflarının ve yanlış hesaplarının, özellikle de Hitler'in İngiltere ile Fransa'nın Polonya konusunda yine geri adım atacağına inanmasının ürünüydü.",
+        "sourceIds": [
+          "p00-025"
+        ]
+      },
+      {
+        "historian": "Hugh Trevor-Roper",
+        "work": "'A. J. P. Taylor, Hitler and the War', Encounter (1961)",
+        "point": "Trevor-Roper, Taylor'ın Hitler'in ideolojisini görmezden geldiğini söyleyerek karşılık verdi: Kavgam'dan itibaren Hitler tutarlı biçimde savaşla kazanılacak ırkçı bir Doğu imparatorluğunu hedeflemişti ve 1930'ların diplomasisi ancak bu hedefe atılan adımlar olarak anlam kazanıyordu. Sonraki araştırmaların çoğu Hitler'in amaçları konusunda Trevor-Roper'ı haklı çıkardı; ama zamanlama ve taktiklerin çoğu kez doğaçlama olduğu yönündeki Taylor görüşünü de kabul etti.",
+        "sourceIds": [
+          "p00-026"
+        ]
+      },
+      {
+        "historian": "Gerhard L. Weinberg",
+        "work": "The Foreign Policy of Hitler's Germany (1970-80); A World at Arms (1994)",
+        "point": "Weinberg, Hitler'in ırkçı ve toprak hedeflerine ulaşmanın zorunlu aracı olarak savaşı istediğini vurgular. Ona göre Hitler Münih'i bir yenilgi saydı, çünkü anlaşma 1938 için planladığı Çekoslovakya savaşını elinden almıştı; 1939'da ise savaştan bir kez daha mahrum bırakılmamaya kararlıydı.",
+        "sourceIds": [
+          "p00-023",
+          "p00-024"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "The Origins of the Second World War (1987); 1939: Countdown to War (2009)",
+        "point": "Overy savaşı, 1929'dan sonra uluslararası düzenin genel çöküşü içinde değerlendirir. 1939'da Hitler'in yalnızca Polonya'ya karşı yerel bir savaş beklediğini ve istediğini, bu savaşın ise İngiltere ile Fransa ilkeler kadar güç ve prestij kaygılarıyla da direnmek zorunda olduklarına karar verdikleri için bir Avrupa savaşına dönüştüğünü vurgular.",
+        "sourceIds": [
+          "p00-027",
+          "p00-028"
+        ]
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "Hitler (1998-2000); To Hell and Back: Europe 1914-1949 (2015)",
+        "point": "Kershaw, Hitler'in ideolojik hedeflerinin, yöneticilerin 'Führer'in istediği yönde çalışmak' için birbiriyle yarıştığı bir rejimle birleşerek politikayı nasıl giderek daha radikal bir çizgiye ittiğini gösterir. To Hell and Back'te ise Avrupa'nın savaşa kayışını birbirine kenetlenmiş dört güçle açıklar: etnik-ırkçı milliyetçilik, sınırların değiştirilmesine yönelik keskin talepler, Bolşevik devrimiyle sertleşen sınıf çatışması ve uzun süren bir kapitalizm krizi.",
+        "sourceIds": [
+          "p00-011",
+          "p00-012",
+          "p00-013"
+        ]
+      },
+      {
+        "historian": "Zara Steiner",
+        "work": "The Lights That Failed (2005); The Triumph of the Dark (2011)",
+        "point": "Steiner, 1920'lerin barış düzeninin baştan çökmeye mahkûm olmadığını savunur: Düzen, Büyük Buhran onu yıkana kadar revize ediliyor ve istikrar kazanıyordu. Ona göre 1930'larda savaşa doğru itici güç Hitler Almanyası'ydı; ama İngiltere, Fransa ve Sovyetler Birliği'nin tereddütleri ve bölünmüşlüğü savaşın ne zaman ve nasıl geleceğini belirledi.",
+        "sourceIds": [
+          "p00-007",
+          "p00-008"
+        ]
+      },
+      {
+        "historian": "Adam Tooze",
+        "work": "The Wages of Destruction (2006)",
+        "point": "Tooze, Alman silahlanmasının döviz ve hammadde kıtlığına takıldığını, üstelik İngiltere ile Fransa'nın da, arkalarında ABD'nin devasa sanayi gücü belirirken, silahlanmaya başladığını gösterir. Bu yüzden Hitler zamanın Almanya aleyhine işlediğine inanıyordu; bu da 1939'da beklemek yerine genel bir savaşı göze almasını açıklamaya yardım eder.",
+        "sourceIds": [
+          "p00-022"
+        ]
+      },
+      {
+        "historian": "Margaret MacMillan",
+        "work": "Peacemakers: The Paris Conference of 1919 (2001)",
+        "point": "MacMillan, 1919'un barış yapıcılarının İkinci Dünya Savaşı için gereğinden fazla suçlandığını savunur. Versay Almanlara uygulamada olduğundan daha ağır göründü ve hükümleri zamanla yumuşatıldı; savaşın yirmi yıl sonra gelmesinin nedeni Paris'te kaçınılmaz kılınması değil, 1930'larda yapılan tercihlerdi.",
+        "sourceIds": [
+          "p00-001"
+        ]
+      },
+      {
+        "historian": "Rana Mitter",
+        "work": "China's War with Japan, 1937-1945 (2013)",
+        "point": "Mitter, Çin için dünya savaşının 1939'da değil 1937'de, hatta 1931'de başladığını hatırlatır; Çin'in korkunç bir insan kaybı pahasına sürdürdüğü uzun direnişin, sekiz yıl boyunca Japon ordusunun büyük bir bölümünü bağladığını vurgular.",
+        "sourceIds": [
+          "p00-016"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "132 milyar",
+        "label": "1921'de Almanya'ya biçilen savaş tazminatı (altın mark)"
+      },
+      {
+        "value": "100.000",
+        "label": "Versay Antlaşması'na göre Alman ordusunun azami mevcudu"
+      },
+      {
+        "value": "4,2 trilyon",
+        "label": "Kasım 1923'te bir ABD doları almak için gereken mark"
+      },
+      {
+        "value": "6 milyon +",
+        "label": "1932 başında Almanya'daki kayıtlı işsiz sayısı"
+      },
+      {
+        "value": "%37,3",
+        "label": "Nazilerin Temmuz 1932'de aldığı oy oranı; serbest bir seçimdeki en yüksek sonuçları"
+      },
+      {
+        "value": "≈ 500.000",
+        "label": "İspanya İç Savaşı'nda ölenler, 1936-39 (tahminler farklıdır)"
+      },
+      {
+        "value": "on binlerce – 300.000",
+        "label": "Nankin Katliamı'nda (Aralık 1937 – Ocak 1938) öldürülenlere ilişkin tahminler"
+      },
+      {
+        "value": "≈ 30.000",
+        "label": "Kristal Gece'nin ardından toplama kamplarına gönderilen Yahudi erkek"
+      }
+    ],
+    "whyItMatters": "İkinci Dünya Savaşı 1 Eylül 1939'da bir kaza sonucu çıkmadı; Birinci Dünya Savaşı'nın gecikmiş ikinci yarısı da değildi. 1919 barışı geride kırgınlıklar bırakmıştı; ama savaşa giden yolu asıl açan, Büyük Buhran, Berlin'de, Roma'da ve Tokyo'da fethi yücelten rejimlerin yükselişi ve diğerlerinin onları zamanında durduramamasıydı. Mançurya'dan Prag'a kadar karşılıksız kalan her saldırı, saldırganlara zorun işe yaradığını öğretti. 1939 yazına gelindiğinde Hitler savaşmaya kararlıydı, İngiltere ve Fransa direnmeye karar vermişti, Stalin ise Hitler'le anlaşmayı seçmişti. Kristal Gece'de doruğa ulaşan zulüm, gelmekte olan soykırımın habercisiydi. Bu yirmi yıl, savaş geldiğinde neden bu kadar büyük ve bu kadar acımasız olduğunu açıklar."
+  },
+  "sourceIds": [
+    "p00-001",
+    "p00-002",
+    "p00-003",
+    "p00-004",
+    "p00-005",
+    "p00-006",
+    "p00-007",
+    "p00-008",
+    "p00-009",
+    "p00-010",
+    "p00-011",
+    "p00-012",
+    "p00-013",
+    "p00-014",
+    "p00-015",
+    "p00-016",
+    "p00-017",
+    "p00-018",
+    "p00-019",
+    "p00-020",
+    "p00-021",
+    "p00-022",
+    "p00-023",
+    "p00-024",
+    "p00-025",
+    "p00-026",
+    "p00-027",
+    "p00-028",
+    "p00-029",
+    "p00-030",
+    "p00-031",
+    "p00-032",
+    "p00-033",
+    "p00-034",
+    "p00-035",
+    "p00-036",
+    "p00-037",
+    "p00-038",
+    "p00-039",
+    "p00-040",
+    "p00-041",
+    "p00-042",
+    "p00-043",
+    "p00-044",
+    "p00-045",
+    "p00-046",
+    "p00-047",
+    "p00-048",
+    "p00-049",
+    "p00-050",
+    "p00-051",
+    "p00-052",
+    "p00-053",
+    "p00-054",
+    "p00-055"
+  ]
+}

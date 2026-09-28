@@ -1,0 +1,156 @@
+{
+  "id": "1945-07",
+  "title": { "en": "The Ultimatum", "tr": "Ültimatom" },
+  "logline": {
+    "en": "In July 1945 a secret test lights up the New Mexico desert, the Big Three bargain over Europe and the Straits at Potsdam, Britain turns Churchill out, and Japan is given a final warning it chooses to ignore.",
+    "tr": "Temmuz 1945'te gizli bir deneme New Mexico çölünü aydınlatır, Üç Büyükler Potsdam'da Avrupa ve Boğazlar üzerine pazarlık eder, İngiltere Churchill'i iktidardan indirir ve Japonya görmezden gelmeyi seçtiği son bir uyarı alır."
+  },
+  "newCharacters": [
+    { "id": "stimson", "name": { "en": "Henry L. Stimson", "tr": "Henry L. Stimson" },
+      "look": "elderly American statesman in his late seventies, lean lined face, neatly parted white hair, clipped white moustache, dark three-piece suit with watch chain, reading a folded cable" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "world",
+        "markers": [
+          { "name": { "en": "Trinity site", "tr": "Trinity sahası" }, "lon": -106.48, "lat": 33.68, "kind": "city" },
+          { "name": { "en": "Potsdam", "tr": "Potsdam" }, "lon": 13.06, "lat": 52.40, "kind": "conference" },
+          { "name": { "en": "The Straits", "tr": "Boğazlar" }, "lon": 29.00, "lat": 41.05, "kind": "city" },
+          { "name": { "en": "Tinian", "tr": "Tinian" }, "lon": 145.63, "lat": 15.00, "kind": "city" },
+          { "name": { "en": "Tokyo", "tr": "Tokyo" }, "lon": 139.69, "lat": 35.69, "kind": "bombing" },
+          { "name": { "en": "USS Indianapolis", "tr": "USS Indianapolis" }, "lon": 134.80, "lat": 12.00, "kind": "sinking" }
+        ],
+        "arrows": [
+          { "from": [-122.40, 37.80], "to": [145.60, 15.00], "side": "allies" },
+          { "from": [113.50, 52.00], "to": [123.00, 47.50], "side": "soviet" }
+        ] },
+      "caption": { "en": "JULY 1945", "tr": "TEMMUZ 1945" },
+      "characters": [],
+      "action": "The map glows from New Mexico to Potsdam to the western Pacific; a thin line traces a ship's run to Tinian, while Soviet arrows gather on the edge of Manchuria.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "July 1945. Germany is beaten, Japan fights on — and a long-kept secret is about to be tested.",
+          "tr": "Temmuz 1945. Almanya yenilmiştir, Japonya direnir; uzun süredir saklanan bir sır denenmek üzeredir." }
+      ]
+    },
+    {
+      "kit": "atomic",
+      "params": { "type": "test", "city": "trinity" },
+      "caption": { "en": "TRINITY SITE, NEW MEXICO · 16 JULY 1945 · 05:29", "tr": "TRINITY SAHASI, NEW MEXICO · 16 TEMMUZ 1945 · 05.29" },
+      "characters": ["oppenheimer", "groves"],
+      "action": "Observers lie face-down in the dark desert; a silent white flash turns night into day and throws long shadows; a pillar of cloud climbs above the mountains while the men slowly stand.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Before dawn in the New Mexico desert, the first atomic bomb is tested.",
+          "tr": "New Mexico çölünde, şafaktan önce ilk atom bombası denenir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Years later, Oppenheimer recalled a line from the Bhagavad Gita:",
+          "tr": "Yıllar sonra Oppenheimer, Bhagavad Gita'dan bir dizeyi hatırlayacaktı:" },
+        { "speaker": "oppenheimer", "type": "quote", "sourceIds": ["g13-037"],
+          "en": "Now I am become Death, the destroyer of worlds.",
+          "tr": "Şimdi ben Ölüm oldum, dünyaları yok eden." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "palace", "action": "discussion", "time": "day" },
+      "caption": { "en": "CECILIENHOF, POTSDAM · 17 JULY 1945", "tr": "CECILIENHOF, POTSDAM · 17 TEMMUZ 1945" },
+      "characters": ["truman", "stalin", "churchill", "attlee", "byrnes", "molotov", "stimson"],
+      "action": "A round table under dark wood panelling; Stimson reads a folded cable in a side room, then the camera moves to the leaders at the table, flags between them.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "A coded cable reaches Secretary of War Stimson at Potsdam:",
+          "tr": "Potsdam'daki Savaş Bakanı Stimson'a şifreli bir telgraf ulaşır:" },
+        { "speaker": "stimson", "type": "document", "sourceIds": ["g13-039", "g13-036"],
+          "en": "Operated on this morning. Diagnosis not yet complete but results seem satisfactory…",
+          "tr": "Bu sabah ameliyat edildi. Teşhis henüz tamamlanmadı ama sonuçlar tatmin edici görünüyor…" },
+        { "speaker": "stimson", "type": "document", "sourceIds": ["g13-039", "g13-036"],
+          "en": "…and already exceed expectations.",
+          "tr": "…ve şimdiden beklentileri aşıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On the table: Germany's future, Poland's borders — and the Turkish Straits.",
+          "tr": "Masada Almanya'nın geleceği, Polonya'nın sınırları ve Türk Boğazları var." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Moscow wants bases on the Straits. The West refuses, but agrees that Montreux should be revised.",
+          "tr": "Moskova Boğazlarda üs ister. Batı reddeder, ama Montrö'nün değiştirilmesi gerektiğini kabul eder." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "palace", "action": "discussion", "time": "day" },
+      "caption": { "en": "POTSDAM · 24 JULY 1945", "tr": "POTSDAM · 24 TEMMUZ 1945" },
+      "characters": ["truman", "stalin"],
+      "action": "As the session breaks up, Truman walks round the table to Stalin; a brief exchange by the window, Stalin nodding politely, his face giving nothing away.",
+      "lines": [
+        { "speaker": "truman", "type": "reported", "sourceIds": ["g13-042"],
+          "en": "On July 24 I casually mentioned to Stalin that we had a new weapon of unusual destructive force.",
+          "tr": "24 Temmuz'da Stalin'e, olağanüstü yıkıcı güce sahip yeni bir silahımız olduğundan geçerken söz ettim." },
+        { "speaker": "truman", "type": "reported", "sourceIds": ["g13-042"],
+          "en": "All he said was that he was glad to hear it and hoped we would make 'good use of it against the Japanese.'",
+          "tr": "Tek söylediği, bunu duyduğuna sevindiği ve onu 'Japonlara karşı iyi kullanacağımızı' umduğuydu." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Stalin already knows. His spies have been inside the project for years.",
+          "tr": "Stalin zaten biliyor. Casusları yıllardır projenin içinde." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "uk", "time": "night", "weather": "clear" },
+      "caption": { "en": "LONDON · 26 JULY 1945", "tr": "LONDRA · 26 TEMMUZ 1945" },
+      "characters": ["churchill", "attlee"],
+      "action": "A family gathers by the wireless as the results come in; cut to Churchill's car leaving Buckingham Palace, then to Attlee arriving.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "The soldiers' votes are counted at last. Labour wins a landslide: 393 seats.",
+          "tr": "Askerlerin oyları nihayet sayılır. İşçi Partisi ezici bir zafer kazanır: 393 sandalye." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g13-028"],
+          "en": "I have therefore laid down the charge which was placed upon me in darker times.",
+          "tr": "Bu nedenle daha karanlık günlerde bana verilmiş olan görevi bırakıyorum." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "That evening Clement Attlee becomes Prime Minister. Two days later he takes Churchill's seat at Potsdam.",
+          "tr": "O akşam Clement Attlee başbakan olur. İki gün sonra Potsdam'da Churchill'in yerine oturur." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "bomber-stream", "aircraft": ["b29"], "below": "city" },
+      "caption": { "en": "OVER JAPAN · LATE JULY 1945", "tr": "JAPONYA ÜZERİ · TEMMUZ SONU 1945" },
+      "characters": [],
+      "action": "B-29s pass high over a darkened Japanese city; a blizzard of paper leaflets flutters down through the searchlight beams onto empty streets.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "From Potsdam, the United States, Britain and China issue an ultimatum to Japan.",
+          "tr": "ABD, İngiltere ve Çin, Potsdam'dan Japonya'ya bir ültimatom yayımlar." },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g13-040"],
+          "en": "We call upon the government of Japan to proclaim now",
+          "tr": "Japonya hükûmetini, bütün Japon silahlı kuvvetlerinin" },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g13-040"],
+          "en": "the unconditional surrender of all Japanese armed forces…",
+          "tr": "kayıtsız şartsız teslimiyetini şimdi ilan etmeye çağırıyoruz…" },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g13-040"],
+          "en": "The alternative for Japan is prompt and utter destruction.",
+          "tr": "Japonya için diğer seçenek, derhal ve tamamen yok edilmektir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On 28 July Prime Minister Suzuki says Tokyo will 'mokusatsu' it — kill it with silence.",
+          "tr": "28 Temmuz'da Başbakan Suzuki, Tokyo'nun bildiriyi 'mokusatsu' edeceğini, yani sessizlikle öldüreceğini söyler." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "sinking", "time": "night", "weather": "clear" },
+      "caption": { "en": "PHILIPPINE SEA · 30 JULY 1945", "tr": "FİLİPİN DENİZİ · 30 TEMMUZ 1945" },
+      "characters": ["sailor"],
+      "action": "Night: a lone cruiser lists and slips beneath the dark water; then a grey dawn over an empty sea, a scattered line of men in life jackets holding on to one another.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "USS Indianapolis has delivered her secret cargo. Sailing alone, she is hit by two torpedoes from I-58.",
+          "tr": "USS Indianapolis gizli yükünü teslim etmiştir. Tek başına seyrederken I-58'in iki torpidosuyla vurulur." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "About 900 men go into the sea. No one ashore knows they are missing. Days later, 316 are rescued.",
+          "tr": "Yaklaşık 900 kişi denize düşer. Karada kimse kaybolduklarını bilmez. Günler sonra 316 kişi kurtarılır." }
+      ]
+    }
+  ],
+  "sourceIds": ["g13-036", "g13-037", "g13-052", "g13-081", "g13-039", "g13-041", "g13-044", "g13-074", "g13-022", "g13-042", "g13-079", "g13-028", "g13-030", "g13-040", "g13-009", "g13-047", "g13-048", "g13-049", "g13-054"]
+}

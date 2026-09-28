@@ -1,0 +1,676 @@
+{
+  "id": "1944-08",
+  "year": 1944,
+  "month": 8,
+  "theaters": [
+    "resistance",
+    "europe-west",
+    "mediterranean",
+    "balkans",
+    "europe-east",
+    "holocaust",
+    "diplomacy",
+    "pacific",
+    "southeast-asia",
+    "china",
+    "turkey"
+  ],
+  "en": {
+    "title": "Warsaw Rises, Paris Is Freed, Romania Changes Sides",
+    "dek": "Warsaw rose while the Red Army waited, the German army in Normandy was trapped at Falaise, Paris was freed, and a coup in Bucharest shattered Germany’s hold on the Balkans.",
+    "summary": [
+      "August 1944 was a month of uprisings and collapses. On 1 August the Polish Home Army rose against the Germans in Warsaw, hoping to free the capital before the Red Army arrived; instead it faced two months of savage fighting while Soviet forces stood still across the Vistula. In Normandy a failed German counter-attack at Mortain left two German armies to be surrounded around Falaise, where the pocket closed on 21 August. Allied troops landed in southern France on 15 August, and on 25 August Paris was liberated, after its own people had risen and French tanks had driven into the city. The Battle of Normandy thus ended in a crushing German defeat. The liberation of Paris was greeted with joy across France.",
+      "In the east, a Soviet offensive and a palace coup in Bucharest on 23 August took Romania out of the Axis almost overnight, costing Germany its main source of natural oil and opening the Balkans to the Red Army; days later Slovak soldiers and partisans rose as well. Turkey broke off diplomatic and economic relations with Germany on 2 August, its first formal step towards the Allied camp. In Amsterdam Anne Frank and her family were arrested in their hiding place, while the Nazis destroyed the Łódź ghetto and murdered the Roma families held at Auschwitz. At Dumbarton Oaks in Washington, diplomats began to design the United Nations. In the Black Sea, the refugee boat Mefküre was sunk with more than 300 people on board."
+    ],
+    "keyDates": [
+      {
+        "date": "1944-08-01",
+        "text": "17:00 (‘W-Hour’) — the Polish Home Army launches the Warsaw Uprising."
+      },
+      {
+        "date": "1944-08-01",
+        "text": "General George S. Patton’s US Third Army becomes operational in Normandy; on Tinian, US commanders declare the island secured."
+      },
+      {
+        "date": "1944-08-02",
+        "text": "The Turkish Grand National Assembly approves the government’s decision to break off diplomatic and economic relations with Germany."
+      },
+      {
+        "date": "1944-08-02",
+        "text": "In the night of 2–3 August the SS murder about 2,900 Roma and Sinti, the last inmates of the ‘Gypsy family camp’ at Auschwitz-Birkenau."
+      },
+      {
+        "date": "1944-08-03",
+        "text": "Myitkyina in northern Burma falls to Chinese and American troops after a siege of about eleven weeks; in Moscow, Polish Prime Minister Mikołajczyk meets Stalin."
+      },
+      {
+        "date": "1944-08-04",
+        "text": "Anne Frank, her family and four others are arrested in their hiding place at Prinsengracht 263 in Amsterdam."
+      },
+      {
+        "date": "1944-08-04",
+        "text": "Marshal Carl Gustaf Mannerheim becomes President of Finland; Allied troops enter Florence after the Germans have blown up every bridge over the Arno except the Ponte Vecchio."
+      },
+      {
+        "date": "1944-08-05",
+        "text": "German units begin the Wola massacre in Warsaw; in the Black Sea the refugee boat Mefküre is sunk near the Turkish coast with the loss of more than 300 lives."
+      },
+      {
+        "date": "1944-08-07",
+        "text": "Hitler’s counter-attack at Mortain (Operation Lüttich) begins and is stopped within days; that night Canadian troops launch Operation Totalize towards Falaise."
+      },
+      {
+        "date": "1944-08-08",
+        "text": "The People’s Court sentences the first group of 20 July conspirators, including Field Marshal Erwin von Witzleben; eight are executed the same day at Plötzensee."
+      },
+      {
+        "date": "1944-08-08",
+        "text": "After a 47-day siege, the Chinese garrison of Hengyang surrenders to the Japanese."
+      },
+      {
+        "date": "1944-08-10",
+        "text": "US commanders declare Guam secured, ending organised Japanese resistance in the Marianas."
+      },
+      {
+        "date": "1944-08-12",
+        "text": "Churchill meets Tito in Naples (12–13 August); SS troops massacre about 560 villagers at Sant’Anna di Stazzema in Tuscany."
+      },
+      {
+        "date": "1944-08-15",
+        "text": "Operation Dragoon: Allied forces land on the coast of Provence between Cavalaire and Saint-Raphaël; the Paris police go on strike."
+      },
+      {
+        "date": "1944-08-16",
+        "text": "Canadian troops enter Falaise; about this time the deportees from Rhodes and Kos reach Auschwitz after a journey of more than three weeks."
+      },
+      {
+        "date": "1944-08-17",
+        "text": "Hitler recalls Field Marshal von Kluge and replaces him with Walter Model; Kluge takes his own life two days later."
+      },
+      {
+        "date": "1944-08-19",
+        "text": "The Resistance rises in Paris and policemen seize the Prefecture of Police; Polish and American troops meet at Chambois."
+      },
+      {
+        "date": "1944-08-20",
+        "text": "The Red Army opens the Jassy–Kishinev offensive against German and Romanian forces; Churchill and Roosevelt jointly ask Stalin to help Warsaw."
+      },
+      {
+        "date": "1944-08-21",
+        "text": "The Falaise pocket is sealed; the Dumbarton Oaks conference on a post-war international organisation opens in Washington."
+      },
+      {
+        "date": "1944-08-22",
+        "text": "Stalin rejects the Anglo-American appeal on Warsaw; Eisenhower agrees to send Leclerc’s French 2nd Armoured Division to Paris."
+      },
+      {
+        "date": "1944-08-23",
+        "text": "King Michael of Romania has Marshal Ion Antonescu arrested and announces that Romania is leaving the war against the Allies."
+      },
+      {
+        "date": "1944-08-24",
+        "text": "Late in the evening a small column of Leclerc’s division reaches the Hôtel de Ville in Paris; the Luftwaffe bombs Bucharest."
+      },
+      {
+        "date": "1944-08-25",
+        "text": "General von Choltitz surrenders Paris; de Gaulle speaks at the Hôtel de Ville; Romania declares war on Germany; the British Eighth Army attacks the Gothic Line (Operation Olive)."
+      },
+      {
+        "date": "1944-08-26",
+        "text": "De Gaulle leads a procession down the Champs-Élysées; Bulgaria proclaims its neutrality."
+      },
+      {
+        "date": "1944-08-28",
+        "text": "French troops complete the liberation of Toulon and Marseille (27–28 August)."
+      },
+      {
+        "date": "1944-08-29",
+        "text": "The Slovak National Uprising is proclaimed in Banská Bystrica; in Hungary, General Géza Lakatos replaces the pro-German prime minister Döme Sztójay."
+      },
+      {
+        "date": "1944-08-30",
+        "text": "Soviet troops capture the Ploiești oilfields, Germany’s main source of natural oil."
+      },
+      {
+        "date": "1944-08-31",
+        "text": "The Red Army enters Bucharest."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "resistance",
+        "heading": "Warsaw Rises",
+        "paragraphs": [
+          "At 17:00 on 1 August—‘W-Hour’—the Polish Home Army (Armia Krajowa) rose in Warsaw. Its commander, General Tadeusz Bór-Komorowski, and the Polish government-in-exile in London wanted to free the capital themselves before the Red Army arrived, so that a legitimate Polish authority could greet the Soviets as hosts rather than as supplicants. Some 40,000 insurgents took part, among them thousands of women and teenage scouts, but only a small minority had firearms. In the first days they seized much of the city centre and the Old Town, yet failed to capture the Vistula bridges, the airfield or the main railway stations.",
+          "The German answer was mass murder. Himmler, acting on Hitler’s orders, told his commanders to kill the inhabitants and raze the city. From 5 August SS and police units—among them the Dirlewanger brigade, made up largely of convicted criminals, and the Russian collaborationist RONA brigade—went from house to house in the western district of Wola, murdering men, women and children and massacring patients and staff in the hospitals. Estimates of the dead in Wola in a few days range from about 40,000 to 50,000, and thousands more were killed in the neighbouring Ochota district. After about a week the German command reduced the indiscriminate killings, which were hardening Polish resistance, but murders of civilians and prisoners continued throughout the uprising.",
+          "Across the river, the Red Army stopped. A German counter-attack in early August had mauled Soviet tank units north-east of Warsaw, and Soviet supply lines were stretched after an advance of some 500 kilometres. But politics mattered as much as logistics. Stalin did not want the Home Army, loyal to London, to liberate the capital; he dismissed its leaders as power-seeking criminals and for weeks refused to let American and British aircraft land on Soviet airfields after dropping supplies. The RAF, the South African Air Force and Polish crews flew long and dangerous night missions from Italy to drop arms, losing many aircraft for little result. On 20 August Churchill and Roosevelt appealed jointly to Stalin; he refused.",
+          "Warsaw was not the only rising against German rule that month. On 29 August, as German troops moved into Slovakia to crush growing partisan activity, units of the Slovak army and partisan groups rose against the German-allied regime of President Jozef Tiso, with their centre in the town of Banská Bystrica. Like the Warsaw Uprising, the Slovak National Uprising was an attempt by a people to take part in its own liberation and to shape its own future—and like Warsaw it would be crushed, in late October, after two months of fighting."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Falaise and the Liberation of Paris",
+        "paragraphs": [
+          "In Normandy Hitler turned defeat into catastrophe. Instead of retreating behind the Seine, he ordered a counter-attack westward to cut off the Americans who had broken out at Avranches. Operation Lüttich struck at Mortain on 7 August, but the US 30th Infantry Division held a key hilltop, British codebreakers had given warning of the attack, and Allied fighter-bombers pounded the panzers in daylight. The attack failed within days—and it pushed the German armies deeper into a trap. While Patton’s Third Army swept into Brittany and then turned east and north, Canadian, British and Polish troops pushed south from Caen towards Falaise.",
+          "The result was the Falaise pocket, a shrinking area in which the German Seventh Army and Fifth Panzer Army were surrounded on three sides and pounded from the air. The gap through which they could escape narrowed day by day, but it closed slowly: on 13 August Bradley halted Patton’s troops at Argentan, a decision still debated today, and only on 19 August did Polish and American troops meet at Chambois. For three days the Polish 1st Armoured Division held Hill 262—which the Poles called ‘Maczuga’, the mace—against Germans attacking from both inside and outside the pocket. On 21 August the pocket was sealed.",
+          "About 10,000 German soldiers died in the pocket and some 40,000–50,000 were captured; tens of thousands of others escaped, but without most of their tanks, guns and vehicles. Field Marshal von Kluge, recalled by Hitler on 17 August and replaced by Walter Model, took his own life on his way back to Germany. When Eisenhower toured the area, he found roads choked with wrecked vehicles, dead soldiers and thousands of dead horses. The whole Normandy campaign had also cost the lives of about 20,000 French civilians, many of them killed by Allied bombing. In two and a half months of fighting in Normandy the Germans had lost hundreds of thousands of men killed, wounded or captured, and most of their armoured strength in the West.",
+          "Paris rose before the Allies arrived. After strikes by railway workers and the police, the Resistance—the French Forces of the Interior (FFI), led in Paris by the communist Henri Rol-Tanguy—began the insurrection on 19 August, and policemen seized the Prefecture of Police. The German commander, General Dietrich von Choltitz, had orders from Hitler to hold the city and to destroy it if necessary, but he did not carry out the destruction—for reasons historians still debate, since his own later account made him out to be the city’s saviour. Eisenhower had planned to bypass Paris, but on 22 August, pressed by de Gaulle and fearing a bloodbath, he sent General Philippe Leclerc’s French 2nd Armoured Division and the US 4th Infantry Division.",
+          "Late on 24 August a small column of Leclerc’s tanks and half-tracks, many of them crewed by Spanish Republican exiles, reached the Hôtel de Ville as church bells rang across the city. On 25 August Choltitz surrendered to Leclerc and Rol-Tanguy. That evening de Gaulle spoke at the Hôtel de Ville: ‘Paris outraged! Paris broken! Paris martyred! But Paris liberated!’ The next day he led a triumphant procession down the Champs-Élysées, while snipers opened fire from rooftops and even inside Notre-Dame. The liberation was a moment of national rebirth—and the beginning of a bitter settling of accounts with collaborators, including the public humiliation of women accused of relationships with Germans."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Dragoon and the Gothic Line",
+        "paragraphs": [
+          "On 15 August the Allies landed a second army in France. Operation Dragoon put the US VI Corps ashore on the coast of Provence between Cavalaire and Saint-Raphaël, after airborne troops had dropped inland near Le Muy. Churchill, who had argued hard against the operation, watched the landings from a British destroyer. Opposition was light: the German Nineteenth Army was thinly spread, and on 16–17 August Hitler ordered most German forces in southern France to withdraw northward. French troops of General Jean de Lattre de Tassigny’s Army B came ashore behind the Americans.",
+          "The advance was astonishingly fast. American columns raced north through the Alps and reached Grenoble on 22 August, while the French took the great ports of Toulon and Marseille on 27–28 August, weeks ahead of schedule, helped by uprisings of the local Resistance. Although the Germans had wrecked the harbours, the southern ports soon became major supply routes for the Allied armies in France. At Montélimar in the Rhône valley, American troops tried to trap the retreating Germans; many escaped, but they lost much of their equipment on the roads north.",
+          "In Italy the Allies entered Florence on 4 August, after the retreating Germans had blown up every bridge over the Arno except the medieval Ponte Vecchio, whose approaches they blocked by demolishing the old houses at either end. Behind the lines the war against civilians intensified: on 12 August SS troops massacred about 560 villagers, many of them women and children, at Sant’Anna di Stazzema in the hills of Tuscany. On 25 August the British Eighth Army opened Operation Olive against the eastern end of the Gothic Line near the Adriatic coast, hoping to break into the Po valley before winter."
+        ]
+      },
+      {
+        "theater": "balkans",
+        "heading": "Romania Changes Sides",
+        "paragraphs": [
+          "On 20 August two Soviet fronts under Rodion Malinovsky and Fyodor Tolbukhin attacked the German and Romanian forces holding the line from Iași (Jassy) to Chișinău (Kishinev). The Romanian divisions collapsed within days, and the German Sixth Army—rebuilt after its destruction at Stalingrad—was encircled and destroyed for a second time. Soviet figures later claimed more than 200,000 prisoners. It was one of the fastest and most complete Soviet victories of the war, and it was helped by events in the Romanian capital.",
+          "In Bucharest the 22-year-old King Michael had prepared a coup with opposition politicians and army officers. On 23 August he summoned Marshal Ion Antonescu, Romania’s dictator and Hitler’s loyal ally, to the palace; when Antonescu refused to seek an armistice at once, the king had him arrested. That evening Michael announced on the radio that Romania was ending the war against the Allies. The Germans answered by bombing Bucharest, and on 25 August Romania declared war on Germany. Soviet troops seized the Ploiești oilfields on 30 August and entered Bucharest the next day. Antonescu was handed over to the Soviets; he was tried and executed in Romania in 1946.",
+          "The consequences were enormous. Germany lost its most important source of natural oil, and a whole Axis state had changed sides overnight. The German forces in Greece, Albania and Yugoslavia were suddenly in danger of being cut off, and the road to Bulgaria, Yugoslavia and Hungary lay open to the Red Army. Bulgaria, which had never declared war on the Soviet Union, hurriedly proclaimed its neutrality on 26 August; in Hungary, Regent Horthy replaced his pro-German prime minister with General Géza Lakatos on 29 August. For Romania’s people, however, liberation from Antonescu also meant Soviet occupation—and, within three years, a communist regime."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Anne Frank, Łódź and the Roma of Auschwitz",
+        "paragraphs": [
+          "On 4 August a German police unit led by SS Sergeant Karl Josef Silberbauer, accompanied by Dutch policemen, entered the building at Prinsengracht 263 in Amsterdam and arrested the eight Jews who had hidden for more than two years in its secret annex—among them 15-year-old Anne Frank, her sister Margot and their parents Otto and Edith. Two of their helpers were arrested too. Who betrayed them, if anyone did, has never been established. Anne’s last diary entry was dated 1 August; after the arrest, the helper Miep Gies gathered up the scattered pages and kept them safe. On 8 August the prisoners were sent to the Westerbork transit camp.",
+          "In Poland the last great ghetto was destroyed. During August about 67,000 Jews from the Łódź ghetto—kept alive until then because they worked for the German war economy—were deported to Auschwitz-Birkenau, where most were murdered on arrival. Among them was Chaim Rumkowski, the controversial head of the ghetto’s Jewish council. In Auschwitz itself, in the night of 2–3 August, the SS murdered the last inmates of the so-called ‘Gypsy family camp’: about 2,900 Roma and Sinti men, women and children. Today 2 August is observed as the European day of remembrance for the Roma victims of the Holocaust.",
+          "The deportees from Rhodes and Kos reached Auschwitz in mid-August after a journey of more than three weeks. At the same time the evidence from Majdanek was reaching the world’s newspapers. Soviet investigators, however, exaggerated the number of victims enormously, claiming 1.5 million dead—a figure that historians have since reduced to about 78,000—and this, together with memories of false atrocity stories from the First World War, made some Western readers doubt reports that were in essence true. Even so, the pictures from Majdanek gave the world its first concrete glimpse of what the Nazi camps really were."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Dumbarton Oaks and the Shape of the Peace",
+        "paragraphs": [
+          "On 21 August delegations from the United States, Britain and the Soviet Union met at Dumbarton Oaks, a mansion in the Georgetown district of Washington, to plan a new international organisation to replace the failed League of Nations. China, which the Soviets would not meet at the same table because they were not at war with Japan, joined a second round of talks from 29 September. The American delegation was led by Under Secretary of State Edward Stettinius, the British by Sir Alexander Cadogan and the Soviet by the young ambassador Andrei Gromyko. The talks would last seven weeks.",
+          "The talks produced the outline of the future United Nations: a General Assembly of all members, a Security Council dominated by the great powers as permanent members, an international court and an economic and social council. Two problems could not be solved. The Soviets demanded a separate seat for each of their sixteen republics, and they insisted that a permanent member should be able to veto even the discussion of a dispute in which it was involved. These questions were left to the leaders, who would settle them at Yalta in February 1945.",
+          "Other conversations were shaping the post-war order too. On 3 August the Polish Prime Minister, Stanisław Mikołajczyk, met Stalin in Moscow and was told to come to terms with the Soviet-backed Lublin Committee. On 12–13 August Churchill met Josip Broz Tito, leader of the Yugoslav Partisans, in Naples and urged him to cooperate with the royal Yugoslav government-in-exile. In Finland President Risto Ryti resigned, and on 4 August Marshal Carl Gustaf Mannerheim became head of state—the first step towards Finland’s exit from the war. All these meetings showed that in the last year of the war politics had become as important as the front lines."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Guam, Tinian and the War in Asia",
+        "paragraphs": [
+          "In the Marianas the Americans completed their conquest. Tinian was declared secured on 1 August and Guam on 10 August. On Guam some 18,000 Japanese soldiers died and roughly 1,700–1,800 Americans were killed; small groups of Japanese soldiers hid in the jungle for years afterwards—one of them, Sergeant Shoichi Yokoi, did not come out until 1972. For the Chamorro people, the return of the Americans ended two and a half years of occupation, forced labour and fear. The recapture of Guam, American territory lost in 1941, had a special symbolic meaning for the American public.",
+          "Engineers immediately began building huge airfields on Saipan, Tinian and Guam for the B-29 Superfortresses, which from these islands could fly to Tokyo and back. Within months the Marianas would become the base for the strategic bombing of Japan, and a year later Tinian would be the island from which the atomic bombs were flown to Hiroshima and Nagasaki. In Tokyo the new Koiso government set up a Supreme Council for the Direction of the War, but it had no answer to the American advance. The Marianas had been a key link in Japan’s inner defensive ring; that link was now broken.",
+          "On the Asian mainland the picture was mixed. In northern Burma the town of Myitkyina, with its vital airfield, fell on 3 August to Chinese and American troops after a siege of about eleven weeks, opening the way for a new road link to China. In China itself, however, Japan’s Ichi-Go offensive rolled on: Hengyang, whose defenders had held out for 47 days, surrendered on 8 August, and Japanese columns pressed on towards Guilin and the airfields from which American aircraft had been attacking Japanese shipping. These defeats deepened the tension between Chiang Kai-shek’s government and its American allies."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: The Break with Germany",
+      "paragraphs": [
+        "On 2 August 1944 the Grand National Assembly in Ankara approved the government’s decision to break off diplomatic and economic relations with Germany. Prime Minister Şükrü Saracoğlu presented the step to the deputies as a consequence of Turkey’s alliance with Britain, which had formally requested it at the end of June; it did not mean that Turkey was entering the war. It was a remarkable turn for a country that had signed a friendship treaty with Germany in June 1941 and had sold it chromite until April 1944. It marked a turning point in the careful balancing policy that Turkey had pursued since 1939.",
+        "The break was carefully limited. German diplomats and many German citizens left the country; Ambassador Franz von Papen, who had spent five years trying to keep Turkey friendly to Germany, departed within days, and Turkey recalled its own ambassador from Berlin. Trade with Germany, already shrinking, came to an end. Britain welcomed the decision, but the Soviet Union was unimpressed: Moscow regarded it as too little and too late, and Soviet commentators continued to criticise Turkey’s wartime record. For İnönü’s government the aim was to secure a place in the Allied camp for the coming peace without exposing Turkey to the fighting.",
+        "Only days later a tragedy in the Black Sea showed how dangerous the escape routes from Nazi Europe remained. On 3 August three small Turkish-flagged motor schooners—the Morina, the Bülbül and the Mefküre—left the Romanian port of Constanța carrying about a thousand Jewish refugees, a voyage organised by Jewish rescue workers based in Istanbul. In the night of 4–5 August the Mefküre was attacked and sunk near the Turkish coast; more than 300 people, many of them children, died and only a handful survived. Research after the war points to a Soviet submarine. The Morina and the Bülbül reached Turkey, and their passengers continued by train to Palestine."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Paris! Paris outraged! Paris broken! Paris martyred! But Paris liberated! Liberated by itself, liberated by its people with the help of the armies of France, with the support and the help of the whole of France, of the France that fights, of the only France, of the true France, of eternal France!",
+        "speaker": "Charles de Gaulle",
+        "role": "Head of the Provisional Government of the French Republic",
+        "date": "1944-08-25",
+        "context": "Speech at the Hôtel de Ville, Paris, on the evening of the liberation (translation from French).",
+        "sourceIds": [
+          "g11-111",
+          "g11-112"
+        ]
+      },
+      {
+        "quote": "…and keep on trying to find a way of becoming what I would so like to be, and what I could be, if… there weren’t any other people living in the world.",
+        "speaker": "Anne Frank",
+        "role": "Diarist, aged 15, in hiding in Amsterdam",
+        "date": "1944-08-01",
+        "context": "Closing words of the last entry in her diary, three days before her arrest (translation by B. M. Mooyaart-Doubleday).",
+        "sourceIds": [
+          "g11-108",
+          "g11-109"
+        ]
+      },
+      {
+        "quote": "It was literally possible to walk for hundreds of yards at a time, stepping on nothing but dead and decaying flesh.",
+        "speaker": "Dwight D. Eisenhower",
+        "role": "Supreme Commander, Allied Expeditionary Force",
+        "date": "1944-08",
+        "context": "Describing the Falaise battlefield, which he toured shortly after the pocket was closed; from his memoir Crusade in Europe (1948).",
+        "sourceIds": [
+          "g11-110"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Norman Davies",
+        "work": "Rising ’44: The Battle for Warsaw (2003)",
+        "point": "Davies argues that the uprising was a rational, if desperate, attempt by the Poles to liberate their own capital and assert their independence, and that it was doomed less by its planning than by Stalin’s deliberate inaction and the Western Allies’ reluctance to confront him.",
+        "sourceIds": [
+          "g11-106"
+        ]
+      },
+      {
+        "historian": "Antony Beevor",
+        "work": "D-Day: The Battle for Normandy (2009)",
+        "point": "Beevor stresses the price of victory in Normandy for the French themselves—around 20,000 civilians killed, many by Allied bombing—and describes the Falaise pocket as a slaughterhouse that nevertheless allowed tens of thousands of Germans to escape.",
+        "sourceIds": [
+          "g11-094"
+        ]
+      },
+      {
+        "historian": "Julian Jackson",
+        "work": "A Certain Idea of France: The Life of Charles de Gaulle (2018)",
+        "point": "Jackson shows how de Gaulle’s speech at the Hôtel de Ville created the founding myth of a France that had liberated itself—a myth that restored national unity and legitimacy after Vichy while playing down the role of the Allied armies.",
+        "sourceIds": [
+          "g11-112"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An ‘Active’ Neutrality (1989)",
+        "point": "Deringil describes Turkish policy as ‘active neutrality’: İnönü’s government gave the Allies just enough—first the end of chrome sales, then the break with Germany—to secure a place among the victors, while its deepest fear remained the Soviet Union.",
+        "sourceIds": [
+          "g11-100"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 40,000",
+        "label": "Home Army insurgents in Warsaw on 1 August; only a minority had firearms"
+      },
+      {
+        "value": "≈ 40,000–50,000",
+        "label": "Civilians murdered in Warsaw’s Wola district in the first days of the uprising (estimates)"
+      },
+      {
+        "value": "≈ 10,000 / 40,000–50,000",
+        "label": "German dead / prisoners in the Falaise pocket"
+      },
+      {
+        "value": "≈ 20,000",
+        "label": "French civilians killed during the Normandy campaign"
+      },
+      {
+        "value": "> 200,000",
+        "label": "Axis prisoners claimed by the Soviets in the Jassy–Kishinev offensive"
+      },
+      {
+        "value": "≈ 67,000",
+        "label": "Jews deported from the Łódź ghetto to Auschwitz in August"
+      },
+      {
+        "value": "≈ 2,900",
+        "label": "Roma and Sinti murdered at Auschwitz-Birkenau on 2–3 August"
+      },
+      {
+        "value": "300+",
+        "label": "Jewish refugees who died when the Mefküre was sunk in the Black Sea"
+      }
+    ],
+    "whyItMatters": "August 1944 decided the campaign in the West and the fate of south-eastern Europe. The Falaise pocket and the liberation of Paris ended the Battle of Normandy with a shattering German defeat, and Dragoon opened a second road into France. Romania’s change of sides cost Germany its oil and its position in the Balkans within a single week. Yet the month’s greatest tragedy, Warsaw, exposed the limits of the Grand Alliance: Stalin let the Home Army bleed, a sign of how he intended to rule Poland. For Turkey, the break with Germany was the first formal step out of strict neutrality and into the camp of the future victors."
+  },
+  "tr": {
+    "title": "Varşova Ayaklanıyor, Paris Kurtuluyor, Romanya Saf Değiştiriyor",
+    "dek": "Kızıl Ordu beklerken Varşova ayaklandı; Normandiya'daki Alman ordusu Falaise'de kapana kısıldı, Paris kurtuldu ve Bükreş'teki bir darbe Almanya'nın Balkanlar'daki hâkimiyetini paramparça etti.",
+    "summary": [
+      "Ağustos 1944 ayaklanmaların ve çöküşlerin ayıydı. 1 Ağustos'ta Polonya İç Ordusu, Kızıl Ordu gelmeden başkenti kurtarmak umuduyla Varşova'da Almanlara karşı ayaklandı; ama Sovyet kuvvetleri Vistül'ün öte yakasında kıpırdamadan beklerken iki ay sürecek acımasız bir savaşla yüz yüze kaldı. Normandiya'da Mortain'deki başarısız Alman karşı taarruzu, iki Alman ordusunun Falaise çevresinde kuşatılmasına yol açtı; cep 21 Ağustos'ta kapandı. Müttefikler 15 Ağustos'ta Güney Fransa'ya çıktı ve 25 Ağustos'ta, halkı ayaklanıp Fransız tankları şehre girdikten sonra Paris kurtuldu. Böylece Normandiya Muharebesi Almanya için ağır bir yenilgiyle sona erdi. Paris'in kurtuluşu bütün Fransa'da büyük bir coşkuyla karşılandı.",
+      "Doğuda bir Sovyet taarruzu ile 23 Ağustos'ta Bükreş'te yapılan saray darbesi Romanya'yı neredeyse bir gecede Mihver'den kopardı. Almanya en önemli doğal petrol kaynağını yitirdi, Balkanlar'ın kapısı Kızıl Ordu'ya açıldı; birkaç gün sonra Slovak askerleri ve partizanlar da ayaklandı. Türkiye 2 Ağustos'ta Almanya ile diplomatik ve ekonomik ilişkilerini keserek Müttefik safına doğru ilk resmî adımını attı. Amsterdam'da Anne Frank ve ailesi saklandıkları yerde yakalandı; Naziler Łódź gettosunu yok etti ve Auschwitz'de tutulan Roman aileleri katletti. Washington'daki Dumbarton Oaks'ta ise diplomatlar Birleşmiş Milletler'in taslağını çizmeye başladı. Karadeniz'de ise 300'ü aşkın kişiyi taşıyan mülteci teknesi Mefküre batırıldı."
+    ],
+    "keyDates": [
+      {
+        "date": "1944-08-01",
+        "text": "Saat 17.00 ('W Saati') — Polonya İç Ordusu Varşova Ayaklanması'nı başlatır."
+      },
+      {
+        "date": "1944-08-01",
+        "text": "General George S. Patton'ın ABD 3. Ordusu Normandiya'da harekâta başlar; Tinian'da ABD komutanları adanın ele geçirildiğini ilan eder."
+      },
+      {
+        "date": "1944-08-02",
+        "text": "Türkiye Büyük Millet Meclisi, hükûmetin Almanya ile diplomatik ve ekonomik ilişkileri kesme kararını onaylar."
+      },
+      {
+        "date": "1944-08-02",
+        "text": "2'yi 3 Ağustos'a bağlayan gece SS, Auschwitz-Birkenau'daki 'Çingene aile kampı'nın son mahkûmları olan yaklaşık 2.900 Roman ve Sintiyi katleder."
+      },
+      {
+        "date": "1944-08-03",
+        "text": "Kuzey Burma'daki Myitkyina, yaklaşık on bir haftalık kuşatmanın ardından Çin ve ABD birliklerinin eline geçer; Moskova'da Polonya Başbakanı Mikołajczyk, Stalin'le görüşür."
+      },
+      {
+        "date": "1944-08-04",
+        "text": "Anne Frank, ailesi ve dört kişi daha, Amsterdam'da Prinsengracht 263'teki saklandıkları yerde tutuklanır."
+      },
+      {
+        "date": "1944-08-04",
+        "text": "Mareşal Carl Gustaf Mannerheim Finlandiya cumhurbaşkanı olur; Almanlar Arno üzerindeki Ponte Vecchio dışındaki bütün köprüleri havaya uçurduktan sonra Müttefik birlikleri Floransa'ya girer."
+      },
+      {
+        "date": "1944-08-05",
+        "text": "Alman birlikleri Varşova'da Wola katliamını başlatır; Karadeniz'de mülteci teknesi Mefküre Türkiye kıyıları yakınında batırılır, 300'ü aşkın kişi hayatını kaybeder."
+      },
+      {
+        "date": "1944-08-07",
+        "text": "Hitler'in Mortain'deki karşı taarruzu (Lüttich Harekâtı) başlar ve birkaç gün içinde durdurulur; aynı gece Kanada birlikleri Falaise yönünde Totalize Harekâtı'nı başlatır."
+      },
+      {
+        "date": "1944-08-08",
+        "text": "Halk Mahkemesi, aralarında Mareşal Erwin von Witzleben'in de bulunduğu ilk 20 Temmuz komplocuları grubunu mahkûm eder; sekizi aynı gün Plötzensee'de idam edilir."
+      },
+      {
+        "date": "1944-08-08",
+        "text": "47 günlük kuşatmanın ardından Hengyang'daki Çin garnizonu Japonlara teslim olur."
+      },
+      {
+        "date": "1944-08-10",
+        "text": "ABD komutanları Guam'ın ele geçirildiğini ilan eder; Mariana Adaları'nda örgütlü Japon direnişi sona erer."
+      },
+      {
+        "date": "1944-08-12",
+        "text": "Churchill, Tito ile Napoli'de görüşür (12-13 Ağustos); SS birlikleri Toskana'daki Sant'Anna di Stazzema'da yaklaşık 560 köylüyü katleder."
+      },
+      {
+        "date": "1944-08-15",
+        "text": "Dragoon Harekâtı: Müttefik kuvvetleri Provence kıyısında, Cavalaire ile Saint-Raphaël arasına çıkarma yapar; Paris polisi greve gider."
+      },
+      {
+        "date": "1944-08-16",
+        "text": "Kanada birlikleri Falaise'e girer; aşağı yukarı aynı günlerde Rodos ve İstanköy'den sürülenler, üç haftayı aşan bir yolculuktan sonra Auschwitz'e varır."
+      },
+      {
+        "date": "1944-08-17",
+        "text": "Hitler, Mareşal von Kluge'yi geri çağırıp yerine Walter Model'i getirir; Kluge iki gün sonra canına kıyar."
+      },
+      {
+        "date": "1944-08-19",
+        "text": "Direniş Paris'te ayaklanır ve polisler Emniyet Müdürlüğü binasını ele geçirir; Polonyalı ve Amerikalı birlikler Chambois'da birleşir."
+      },
+      {
+        "date": "1944-08-20",
+        "text": "Kızıl Ordu, Alman ve Romen kuvvetlerine karşı Yaş-Kişinev taarruzunu başlatır; Churchill ve Roosevelt, Varşova'ya yardım etmesi için Stalin'e ortak çağrıda bulunur."
+      },
+      {
+        "date": "1944-08-21",
+        "text": "Falaise cebi kapanır; savaş sonrası uluslararası örgütü tasarlayacak Dumbarton Oaks konferansı Washington'da açılır."
+      },
+      {
+        "date": "1944-08-22",
+        "text": "Stalin, Varşova konusundaki İngiliz-Amerikan çağrısını reddeder; Eisenhower, Leclerc'in Fransız 2. Zırhlı Tümeni'ni Paris'e göndermeyi kabul eder."
+      },
+      {
+        "date": "1944-08-23",
+        "text": "Romanya Kralı Mihai, Mareşal Ion Antonescu'yu tutuklatır ve Romanya'nın Müttefiklere karşı savaştan çekildiğini ilan eder."
+      },
+      {
+        "date": "1944-08-24",
+        "text": "Akşam geç saatlerde Leclerc'in tümeninden küçük bir kol Paris Belediye Sarayı'na (Hôtel de Ville) ulaşır; Alman hava kuvvetleri Bükreş'i bombalar."
+      },
+      {
+        "date": "1944-08-25",
+        "text": "General von Choltitz Paris'i teslim eder; de Gaulle Belediye Sarayı'nda konuşur; Romanya Almanya'ya savaş ilan eder; İngiliz 8. Ordusu Gotik Hat'a saldırır (Olive Harekâtı)."
+      },
+      {
+        "date": "1944-08-26",
+        "text": "De Gaulle, Champs-Élysées'den aşağı yürüyen bir kortejin başında yer alır; Bulgaristan tarafsızlığını ilan eder."
+      },
+      {
+        "date": "1944-08-28",
+        "text": "Fransız birlikleri Toulon ve Marsilya'nın kurtuluşunu tamamlar (27-28 Ağustos)."
+      },
+      {
+        "date": "1944-08-29",
+        "text": "Slovak Ulusal Ayaklanması Banská Bystrica'da ilan edilir; Macaristan'da General Géza Lakatos, Almanya yanlısı başbakan Döme Sztójay'ın yerini alır."
+      },
+      {
+        "date": "1944-08-30",
+        "text": "Sovyet birlikleri, Almanya'nın en önemli doğal petrol kaynağı olan Ploieşti petrol sahalarını ele geçirir."
+      },
+      {
+        "date": "1944-08-31",
+        "text": "Kızıl Ordu Bükreş'e girer."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "resistance",
+        "heading": "Varşova Ayaklanıyor",
+        "paragraphs": [
+          "1 Ağustos saat 17.00'de, yani 'W Saati'nde, Polonya İç Ordusu (Armia Krajowa) Varşova'da ayaklandı. Komutanı General Tadeusz Bór-Komorowski ile Londra'daki sürgün Polonya hükûmeti, başkenti Kızıl Ordu gelmeden kendileri kurtarmak istiyordu; böylece meşru bir Polonya yönetimi Sovyetleri bir dilekçi olarak değil, ev sahibi olarak karşılayabilecekti. Ayaklanmaya aralarında binlerce kadın ve genç izcinin de bulunduğu 40.000 kadar savaşçı katıldı; ama yalnızca küçük bir azınlığın ateşli silahı vardı. İlk günlerde şehir merkezinin büyük bölümünü ve Eski Şehir'i ele geçirdiler; Vistül köprülerini, havaalanını ve ana tren istasyonlarını ise alamadılar.",
+          "Almanların cevabı toplu katliam oldu. Hitler'in emriyle hareket eden Himmler, komutanlarına halkı öldürmelerini ve şehri yerle bir etmelerini bildirdi. 5 Ağustos'tan itibaren SS ve polis birlikleri (aralarında çoğunluğu hüküm giymiş suçlulardan oluşan Dirlewanger tugayı ve Rus işbirlikçilerden kurulu RONA tugayı da vardı) şehrin batısındaki Wola semtinde ev ev dolaşarak kadın, erkek, çocuk demeden insanları katletti; hastanelerde hastalar ve sağlık personeli de katliama uğradı. Birkaç gün içinde yalnızca Wola'da ölenlerin sayısına ilişkin tahminler 40.000 ile 50.000 arasında değişiyor; komşu Ochota semtinde de binlerce kişi öldürüldü. Yaklaşık bir hafta sonra Alman komutanlığı, Polonyalıların direnişini daha da sertleştirdiği için gelişigüzel öldürmeleri azalttı; ama sivillerin ve esirlerin katledilmesi ayaklanma boyunca sürdü.",
+          "Nehrin öte yakasında Kızıl Ordu durdu. Ağustos başındaki bir Alman karşı taarruzu Varşova'nın kuzeydoğusunda Sovyet tank birliklerine ağır kayıplar verdirmişti; 500 kilometreyi bulan ilerleyişin ardından Sovyet ikmal hatları da iyice uzamıştı. Ama siyaset de lojistik kadar belirleyiciydi. Stalin, Londra'ya bağlı İç Ordu'nun başkenti kurtarmasını istemiyordu; ayaklanmanın önderlerini iktidar peşindeki suçlular diye küçümsedi ve haftalarca Amerikan ve İngiliz uçaklarının, erzak attıktan sonra Sovyet havaalanlarına inmesine izin vermedi. RAF, Güney Afrika Hava Kuvvetleri ve Polonyalı mürettebatlar İtalya'dan kalkarak uzun ve tehlikeli gece uçuşlarıyla silah attı; pek çok uçak kaybedildi, sonuç ise sınırlı kaldı. 20 Ağustos'ta Churchill ve Roosevelt birlikte Stalin'e başvurdu; Stalin reddetti.",
+          "O ay Alman egemenliğine karşı ayaklanan yalnızca Varşova değildi. 29 Ağustos'ta, büyüyen partizan hareketini ezmek için Alman birlikleri Slovakya'ya girerken, Slovak ordusunun bazı birlikleri ve partizan grupları Almanya'nın müttefiki Cumhurbaşkanı Jozef Tiso rejimine karşı ayaklandı; ayaklanmanın merkezi Banská Bystrica kasabasıydı. Varşova Ayaklanması gibi Slovak Ulusal Ayaklanması da bir halkın kendi kurtuluşunda pay sahibi olma ve geleceğini kendisi belirleme çabasıydı; ve tıpkı Varşova gibi, iki aylık çarpışmanın ardından Ekim sonunda bastırılacaktı."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Falaise ve Paris'in Kurtuluşu",
+        "paragraphs": [
+          "Normandiya'da Hitler yenilgiyi felakete çevirdi. Seine Nehri'nin gerisine çekilmek yerine, Avranches'ta cepheyi yaran Amerikalıların yolunu kesmek için batıya doğru bir karşı taarruz emretti. Lüttich Harekâtı 7 Ağustos'ta Mortain'e yüklendi; ama ABD 30. Piyade Tümeni kilit bir tepeyi elinde tuttu, İngiliz şifre çözücüler saldırıyı önceden haber vermişti ve Müttefik avcı-bombardıman uçakları gün ışığında panzerleri dövdü. Saldırı birkaç gün içinde çöktü ve Alman ordularını tuzağın daha da içine itti. Patton'ın 3. Ordusu Bretanya'ya dalıp ardından doğuya ve kuzeye dönerken Kanadalı, İngiliz ve Polonyalı birlikler Caen'dan güneye, Falaise'e doğru ilerledi.",
+          "Sonuç Falaise cebi oldu: Alman 7. Ordusu ile 5. Panzer Ordusu'nun üç yandan kuşatıldığı, havadan durmadan dövüldüğü ve gün geçtikçe daralan bir alan. Kaçış koridoru her gün biraz daha daralıyordu, ama yavaş kapandı: Bradley 13 Ağustos'ta Patton'ın birliklerini Argentan'da durdurdu (bu karar bugün de tartışılıyor) ve Polonyalılarla Amerikalılar ancak 19 Ağustos'ta Chambois'da birleşebildi. Polonya 1. Zırhlı Tümeni, Polonyalıların 'Maczuga' (topuz) dediği 262 rakımlı tepeyi, cebin hem içinden hem dışından saldıran Almanlara karşı üç gün boyunca tuttu. 21 Ağustos'ta cep tamamen kapandı.",
+          "Cepte yaklaşık 10.000 Alman askeri öldü, 40.000-50.000 kadarı esir düştü; on binlercesi kaçmayı başardı ama tanklarının, toplarının ve araçlarının çoğunu geride bıraktı. Hitler'in 17 Ağustos'ta geri çağırıp yerine Walter Model'i getirdiği Mareşal von Kluge, Almanya'ya dönerken canına kıydı. Bölgeyi gezen Eisenhower, yolları hurdaya dönmüş araçlarla, asker cesetleriyle ve binlerce ölü atla tıkanmış buldu. Normandiya harekâtı ayrıca, çoğu Müttefik bombardımanında olmak üzere, yaklaşık 20.000 Fransız sivilin hayatına mal olmuştu. Normandiya'daki iki buçuk aylık çarpışmalarda Almanlar ölü, yaralı ya da esir olarak yüz binlerce asker ve Batı'daki zırhlı gücünün büyük bölümünü yitirmişti.",
+          "Paris, Müttefikler gelmeden ayaklandı. Demiryolu işçilerinin ve polislerin grevlerinin ardından Direniş, yani Paris'te komünist Henri Rol-Tanguy'nin yönettiği Fransız İç Kuvvetleri (FFI), 19 Ağustos'ta ayaklanmayı başlattı; polisler Emniyet Müdürlüğü binasını ele geçirdi. Alman komutan General Dietrich von Choltitz'in elinde, şehri savunma ve gerekirse yıkma emri veren Hitler'in talimatları vardı; ama yıkımı gerçekleştirmedi. Bunun nedenleri tarihçiler arasında hâlâ tartışılıyor, çünkü Choltitz sonradan kaleme aldığı anlatımda kendini şehrin kurtarıcısı gibi gösterdi. Eisenhower başlangıçta Paris'i atlayıp geçmeyi planlamıştı; ama de Gaulle'ün baskısı ve bir kan gölü korkusuyla 22 Ağustos'ta General Philippe Leclerc'in Fransız 2. Zırhlı Tümeni'ni ve ABD 4. Piyade Tümeni'ni şehre gönderdi.",
+          "24 Ağustos gecesi Leclerc'in tank ve yarı paletli araçlarından oluşan, mürettebatının çoğu İspanyol Cumhuriyetçi sürgünlerden oluşan küçük bir kol, şehrin dört bir yanında kilise çanları çalarken Belediye Sarayı'na (Hôtel de Ville) ulaştı. 25 Ağustos'ta Choltitz, Leclerc ve Rol-Tanguy'ye teslim oldu. O akşam de Gaulle Belediye Sarayı'nda şöyle konuştu: 'Paris! Hakarete uğramış Paris! Kırılmış Paris! Eziyet görmüş Paris! Ama kurtulmuş Paris!' Ertesi gün Champs-Élysées'de zafer yürüyüşünün başındaydı; bu sırada damlardan, hatta Notre-Dame'ın içinden keskin nişancılar ateş açtı. Kurtuluş bir ulusal yeniden doğuş anıydı; ama aynı zamanda işbirlikçilerle acı bir hesaplaşmanın da başlangıcı oldu. Almanlarla ilişkisi olmakla suçlanan kadınlar kamuoyu önünde aşağılandı."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Dragoon ve Gotik Hat",
+        "paragraphs": [
+          "15 Ağustos'ta Müttefikler Fransa'ya ikinci bir ordu çıkardı. Dragoon Harekâtı, hava indirme birlikleri iç kesimlerde Le Muy yakınlarına atıldıktan sonra ABD 6. Kolordusu'nu Provence kıyısında, Cavalaire ile Saint-Raphaël arasına çıkardı. Harekâta sonuna kadar karşı çıkmış olan Churchill, çıkarmayı bir İngiliz muhribinden izledi. Direniş zayıftı: Alman 19. Ordusu geniş bir alana dağılmış durumdaydı ve Hitler 16-17 Ağustos'ta Güney Fransa'daki Alman kuvvetlerinin çoğuna kuzeye çekilme emri verdi. General Jean de Lattre de Tassigny'nin B Ordusu'na bağlı Fransız birlikleri de Amerikalıların ardından karaya çıktı.",
+          "İlerleyiş şaşırtıcı derecede hızlıydı. Amerikan kolları Alpler'in içinden kuzeye doğru hızla ilerleyerek 22 Ağustos'ta Grenoble'a ulaştı; Fransızlar ise yerel Direniş'in ayaklanmalarının da yardımıyla büyük limanlar Toulon ve Marsilya'yı 27-28 Ağustos'ta, takvimin haftalarca önünde ele geçirdi. Almanlar limanları harap etmiş olsa da güney limanları kısa sürede Fransa'daki Müttefik ordularının başlıca ikmal yollarından biri hâline geldi. Rhône vadisindeki Montélimar'da Amerikan birlikleri geri çekilen Almanları kapana kıstırmaya çalıştı; Almanların çoğu kaçtı, ama kuzeye giden yollarda teçhizatlarının büyük bölümünü kaybettiler.",
+          "İtalya'da Müttefikler 4 Ağustos'ta Floransa'ya girdi. Geri çekilen Almanlar Arno üzerindeki bütün köprüleri havaya uçurmuş, yalnızca Orta Çağ'dan kalma Ponte Vecchio'yu bırakmış, onun da iki ucundaki eski evleri yıkarak geçişi tıkamıştı. Cephe gerisinde sivillere karşı savaş daha da vahşileşti: 12 Ağustos'ta SS birlikleri Toskana tepelerindeki Sant'Anna di Stazzema köyünde, çoğu kadın ve çocuk yaklaşık 560 kişiyi katletti. 25 Ağustos'ta İngiliz 8. Ordusu, kış gelmeden Po ovasına girmeyi umarak Adriyatik kıyısına yakın doğu ucundan Gotik Hat'a karşı Olive Harekâtı'nı başlattı."
+        ]
+      },
+      {
+        "theater": "balkans",
+        "heading": "Romanya Saf Değiştiriyor",
+        "paragraphs": [
+          "20 Ağustos'ta Rodion Malinovski ve Fyodor Tolbuhin komutasındaki iki Sovyet cephesi, Yaş'tan (Iași) Kişinev'e (Chișinău) uzanan hattı tutan Alman ve Romen kuvvetlerine saldırdı. Romen tümenleri birkaç gün içinde dağıldı; Stalingrad'da yok edildikten sonra yeniden kurulan Alman 6. Ordusu ikinci kez kuşatılıp imha edildi. Sovyet kaynakları sonradan 200.000'i aşkın esir aldıklarını açıkladı. Bu, savaşın en hızlı ve en eksiksiz Sovyet zaferlerinden biriydi; üstelik Romanya'nın başkentinde olup bitenler de bu zafere büyük katkı yaptı.",
+          "Bükreş'te 22 yaşındaki Kral Mihai, muhalefet politikacıları ve ordudaki subaylarla birlikte bir darbe hazırlamıştı. 23 Ağustos'ta Romanya'nın diktatörü ve Hitler'in sadık müttefiki Mareşal Ion Antonescu'yu saraya çağırdı; Antonescu derhâl ateşkes istemeyi reddedince kral onu tutuklattı. O akşam Mihai radyodan Romanya'nın Müttefiklere karşı savaşı sona erdirdiğini ilan etti. Almanlar Bükreş'i bombalayarak karşılık verdi; 25 Ağustos'ta Romanya Almanya'ya savaş ilan etti. Sovyet birlikleri 30 Ağustos'ta Ploieşti petrol sahalarını ele geçirdi ve ertesi gün Bükreş'e girdi. Antonescu Sovyetlere teslim edildi; 1946'da Romanya'da yargılanarak idam edildi.",
+          "Sonuçları muazzamdı. Almanya en önemli doğal petrol kaynağını kaybetti; bir Mihver devleti bir gecede taraf değiştirmişti. Yunanistan, Arnavutluk ve Yugoslavya'daki Alman kuvvetleri birden bire bağlantılarının kesilmesi tehlikesiyle karşı karşıya kaldı; Bulgaristan'a, Yugoslavya'ya ve Macaristan'a giden yol Kızıl Ordu'ya açıldı. Sovyetler Birliği'ne hiç savaş ilan etmemiş olan Bulgaristan 26 Ağustos'ta aceleyle tarafsızlığını ilan etti; Macaristan'da Naip Horthy, Almanya yanlısı başbakanının yerine 29 Ağustos'ta General Géza Lakatos'u getirdi. Ama Romanya halkı için Antonescu'dan kurtuluş aynı zamanda Sovyet işgali, üç yıl içinde de komünist bir rejim demekti."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Anne Frank, Łódź ve Auschwitz'in Romanları",
+        "paragraphs": [
+          "4 Ağustos'ta SS Çavuşu Karl Josef Silberbauer komutasındaki bir Alman polis birimi, yanlarında Hollandalı polislerle birlikte Amsterdam'da Prinsengracht 263 numaralı binaya girdi ve iki yılı aşkın süredir binanın gizli arka bölümünde saklanan sekiz Yahudiyi tutukladı. Aralarında 15 yaşındaki Anne Frank, ablası Margot ve anne babaları Otto ile Edith de vardı. Onlara yardım edenlerden ikisi de tutuklandı. Onları kimin ihbar ettiği, gerçekten bir ihbar olup olmadığı hiçbir zaman kesin olarak anlaşılamadı. Anne'nin son günlük yazısı 1 Ağustos tarihliydi; tutuklamadan sonra yardımcılardan Miep Gies dağılmış sayfaları toplayıp sakladı. Tutuklananlar 8 Ağustos'ta Westerbork geçiş kampına gönderildi.",
+          "Polonya'da son büyük getto da yok edildi. Ağustos boyunca Łódź gettosundan yaklaşık 67.000 Yahudi, o güne dek Alman savaş ekonomisi için çalıştıkları için hayatta bırakılmışken Auschwitz-Birkenau'ya sürüldü; çoğu varır varmaz katledildi. Aralarında gettonun tartışmalı Yahudi konseyi başkanı Chaim Rumkowski de vardı. Auschwitz'in kendisinde ise 2'yi 3 Ağustos'a bağlayan gece SS, sözde 'Çingene aile kampı'nın son mahkûmlarını, yani yaklaşık 2.900 Roman ve Sinti erkeği, kadını ve çocuğunu katletti. Bugün 2 Ağustos, Holokost'un Roman kurbanları için Avrupa anma günü olarak kabul ediliyor.",
+          "Rodos ve İstanköy'den sürülenler üç haftayı aşan bir yolculuğun ardından Ağustos ortasında Auschwitz'e vardı. Aynı günlerde Majdanek'teki kanıtlar dünya gazetelerine ulaşıyordu. Ne var ki Sovyet soruşturmacıları kurban sayısını 1,5 milyon diye açıklayarak büyük ölçüde abarttı; tarihçiler bu sayıyı sonradan 78.000 civarına indirdi. Bu abartı, Birinci Dünya Savaşı'ndaki uydurma vahşet haberlerinin hatırasıyla birleşince, bazı Batılı okurların özünde doğru olan haberlerden kuşkulanmasına yol açtı. Yine de Majdanek'ten gelen görüntüler, Nazi kamplarının gerçek yüzünü dünyaya ilk kez somut biçimde gösterdi."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Dumbarton Oaks ve Barışın Biçimi",
+        "paragraphs": [
+          "21 Ağustos'ta ABD, İngiltere ve Sovyetler Birliği heyetleri, başarısız Milletler Cemiyeti'nin yerini alacak yeni bir uluslararası örgütü planlamak üzere Washington'ın Georgetown semtindeki Dumbarton Oaks konağında bir araya geldi. Japonya ile savaş hâlinde olmadıkları için Sovyetlerin aynı masaya oturmayı kabul etmediği Çin, 29 Eylül'den itibaren ikinci tur görüşmelere katıldı. Amerikan heyetine Dışişleri Müsteşarı Edward Stettinius, İngiliz heyetine Sir Alexander Cadogan, Sovyet heyetine ise genç büyükelçi Andrey Gromiko başkanlık ediyordu. Görüşmeler yedi hafta sürecekti.",
+          "Görüşmeler geleceğin Birleşmiş Milletler'inin ana hatlarını ortaya koydu: bütün üyelerden oluşan bir Genel Kurul, büyük güçlerin daimi üye olarak ağırlık taşıdığı bir Güvenlik Konseyi, bir uluslararası mahkeme ve bir ekonomik ve sosyal konsey. İki sorun çözülemedi. Sovyetler on altı cumhuriyetinin her biri için ayrı bir sandalye istiyor, ayrıca daimi bir üyenin, taraf olduğu bir anlaşmazlığın görüşülmesini bile veto edebilmesinde ısrar ediyordu. Bu meseleler liderlere bırakıldı; onlar da Şubat 1945'te Yalta'da çözüme bağlayacaktı.",
+          "Savaş sonrası düzeni biçimlendiren başka görüşmeler de vardı. 3 Ağustos'ta Polonya Başbakanı Stanisław Mikołajczyk Moskova'da Stalin'le görüştü ve Sovyet destekli Lublin Komitesi ile uzlaşması gerektiğini duydu. 12-13 Ağustos'ta Churchill, Yugoslav Partizanlarının önderi Josip Broz Tito ile Napoli'de buluştu ve onu sürgündeki kraliyet hükûmetiyle işbirliği yapmaya çağırdı. Finlandiya'da Cumhurbaşkanı Risto Ryti istifa etti ve 4 Ağustos'ta Mareşal Carl Gustaf Mannerheim devletin başına geçti; bu, Finlandiya'nın savaştan çıkışının ilk adımıydı. Bütün bu görüşmeler, savaşın son yılında siyasetin de en az cepheler kadar önem kazandığını gösteriyordu."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Guam, Tinian ve Asya'daki Savaş",
+        "paragraphs": [
+          "Amerikalılar Mariana Adaları'nın fethini tamamladı. Tinian 1 Ağustos'ta, Guam ise 10 Ağustos'ta ele geçirilmiş ilan edildi. Guam'da 18.000 kadar Japon askeri öldü, Amerikalıların kaybı ise 1.700-1.800 ölü civarındaydı. Küçük Japon asker grupları yıllarca ormanda saklandı; bunlardan biri olan Çavuş Shoichi Yokoi ancak 1972'de ormandan çıktı. Chamorro halkı için Amerikalıların dönüşü, iki buçuk yıl süren işgalin, zorla çalıştırmanın ve korkunun sonu demekti. 1941'de kaybedilmiş bir ABD toprağı olan Guam'ın geri alınması, Amerikan kamuoyu için ayrıca sembolik bir anlam taşıyordu.",
+          "İstihkâm birlikleri hemen Saipan, Tinian ve Guam'da, buradan Tokyo'ya uçup geri dönebilecek B-29 Superfortress bombardıman uçakları için dev havaalanları inşa etmeye başladı. Birkaç ay içinde Mariana Adaları Japonya'nın stratejik bombardımanının üssü olacak; bir yıl sonra da atom bombalarını Hiroşima ve Nagasaki'ye taşıyan uçaklar Tinian'dan havalanacaktı. Tokyo'da yeni Koiso hükûmeti bir Savaşı Yönetme Yüksek Konseyi kurdu; ama Amerikan ilerleyişi karşısında elinde bir çare yoktu. Mariana Adaları, Japonya'nın iç savunma çemberinin kilit halkalarından biriydi; o halka artık kırılmıştı.",
+          "Asya kıtasında tablo karışıktı. Kuzey Burma'da hayati havaalanına sahip Myitkyina kasabası, yaklaşık on bir haftalık bir kuşatmanın ardından 3 Ağustos'ta Çin ve ABD birliklerinin eline geçti; bu, Çin'e yeni bir kara yolu bağlantısının önünü açtı. Çin'in kendisinde ise Japonya'nın Ichi-Go taarruzu sürüyordu: savunucuları 47 gün direnen Hengyang 8 Ağustos'ta teslim oldu ve Japon kolları, Amerikan uçaklarının Japon gemilerine saldırdığı üslerin bulunduğu Guilin'e doğru ilerledi. Bu yenilgiler, Çan Kay-şek hükûmeti ile Amerikalı müttefikleri arasındaki gerginliği de derinleştirdi."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Almanya ile İlişkilerin Kesilmesi",
+      "paragraphs": [
+        "2 Ağustos 1944'te Türkiye Büyük Millet Meclisi, hükûmetin Almanya ile diplomatik ve ekonomik ilişkileri kesme kararını onayladı. Başbakan Şükrü Saracoğlu bu adımı milletvekillerine, Haziran sonunda bunu resmen talep etmiş olan İngiltere ile yapılan ittifakın bir gereği olarak sundu; karar, Türkiye'nin savaşa girdiği anlamına gelmiyordu. Haziran 1941'de Almanya ile dostluk antlaşması imzalamış ve ona Nisan 1944'e kadar krom satmış bir ülke için bu dikkat çekici bir dönüşümdü. Bu karar, Türkiye'nin 1939'dan beri sürdürdüğü dikkatli denge politikasında bir dönüm noktasıydı.",
+        "Kopuş dikkatle sınırlandırıldı. Alman diplomatlar ve pek çok Alman vatandaşı ülkeden ayrıldı; beş yıl boyunca Türkiye'yi Almanya'ya dost tutmaya çalışan Büyükelçi Franz von Papen birkaç gün içinde gitti, Türkiye de Berlin'deki büyükelçisini geri çağırdı. Zaten gerilemekte olan Almanya ile ticaret sona erdi. İngiltere kararı memnuniyetle karşıladı; Sovyetler Birliği ise etkilenmedi: Moskova bu adımı yetersiz ve geç buldu, Sovyet yorumcular da Türkiye'nin savaş boyunca izlediği politikayı eleştirmeyi sürdürdü. İnönü hükûmetinin amacı, Türkiye'yi çatışmaların içine sokmadan, yaklaşan barış için Müttefik safında bir yer edinmekti.",
+        "Yalnızca birkaç gün sonra Karadeniz'de yaşanan bir trajedi, Nazi Avrupası'ndan kaçış yollarının hâlâ ne kadar tehlikeli olduğunu gösterdi. 3 Ağustos'ta Türk bayraklı üç küçük motorlu yelkenli, Morina, Bülbül ve Mefküre, İstanbul'daki Yahudi kurtarma görevlilerinin düzenlediği bir yolculukla yaklaşık bin Yahudi mülteciyi taşıyarak Romanya'nın Köstence limanından ayrıldı. 4'ü 5 Ağustos'a bağlayan gece Mefküre, Türkiye kıyıları yakınında saldırıya uğrayıp batırıldı; çoğu çocuk 300'ü aşkın kişi hayatını kaybetti, ancak bir avuç insan kurtulabildi. Savaştan sonra yapılan araştırmalar saldırının bir Sovyet denizaltısından geldiğine işaret ediyor. Morina ve Bülbül Türkiye'ye ulaştı; yolcuları trenle Filistin'e doğru yola devam etti."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Paris! Hakarete uğramış Paris! Kırılmış Paris! Eziyet görmüş Paris! Ama kurtulmuş Paris! Kendi kendini kurtarmış, Fransa ordularının yardımıyla, bütün Fransa'nın desteği ve katkısıyla, savaşan Fransa'nın, tek Fransa'nın, gerçek Fransa'nın, ebedî Fransa'nın desteğiyle halkı tarafından kurtarılmış Paris!",
+        "speaker": "Charles de Gaulle",
+        "role": "Fransa Cumhuriyeti Geçici Hükûmeti Başkanı",
+        "date": "1944-08-25",
+        "context": "Kurtuluş akşamı Paris Belediye Sarayı'nda (Hôtel de Ville) yaptığı konuşma (Fransızcadan çeviri).",
+        "sourceIds": [
+          "g11-111",
+          "g11-112"
+        ]
+      },
+      {
+        "quote": "…ve olmayı çok istediğim, eğer… dünyada başka hiç kimse yaşamasaydı olabileceğim insana dönüşmenin bir yolunu bulmaya çalışmayı sürdürüyorum.",
+        "speaker": "Anne Frank",
+        "role": "Amsterdam'da saklanan 15 yaşındaki günlük yazarı",
+        "date": "1944-08-01",
+        "context": "Tutuklanmasından üç gün önce yazdığı son günlük kaydının kapanış sözleri (B. M. Mooyaart-Doubleday'in İngilizce çevirisinden aktarım).",
+        "sourceIds": [
+          "g11-108",
+          "g11-109"
+        ]
+      },
+      {
+        "quote": "Yüzlerce metre boyunca, çürümekte olan ölü bedenlerden başka hiçbir şeye basmadan yürümek tam anlamıyla mümkündü.",
+        "speaker": "Dwight D. Eisenhower",
+        "role": "Müttefik Seferî Kuvvetleri Başkomutanı",
+        "date": "1944-08",
+        "context": "Cep kapandıktan kısa süre sonra gezdiği Falaise savaş alanını anlatırken; Crusade in Europe adlı anılarından (1948) (çeviri).",
+        "sourceIds": [
+          "g11-110"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Norman Davies",
+        "work": "Rising ’44: The Battle for Warsaw (2003)",
+        "point": "Davies'e göre ayaklanma, Polonyalıların kendi başkentlerini kurtarma ve bağımsızlıklarını ortaya koyma yönünde çaresiz ama akılcı bir girişimdi; onu yenilgiye mahkûm eden de planlamasından çok Stalin'in bilinçli hareketsizliği ve Batılı Müttefiklerin onunla karşı karşıya gelmekten kaçınmasıydı.",
+        "sourceIds": [
+          "g11-106"
+        ]
+      },
+      {
+        "historian": "Antony Beevor",
+        "work": "D-Day: The Battle for Normandy (2009)",
+        "point": "Beevor, Normandiya zaferinin Fransızlara ödettiği bedelin altını çizer: çoğu Müttefik bombardımanında olmak üzere yaklaşık 20.000 sivil öldü. Falaise cebini bir mezbaha olarak tasvir eder; ama bu mezbahadan on binlerce Alman askerinin yine de kaçabildiğini vurgular.",
+        "sourceIds": [
+          "g11-094"
+        ]
+      },
+      {
+        "historian": "Julian Jackson",
+        "work": "A Certain Idea of France: The Life of Charles de Gaulle (2018)",
+        "point": "Jackson, de Gaulle'ün Belediye Sarayı konuşmasının kendi kendini kurtarmış bir Fransa'nın kuruluş mitini nasıl yarattığını gösterir. Bu mit, Vichy'den sonra ulusal birliği ve meşruiyeti yeniden sağlarken Müttefik ordularının rolünü geri plana itti.",
+        "sourceIds": [
+          "g11-112"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An ‘Active’ Neutrality (1989)",
+        "point": "Deringil, Türk politikasını 'etkin tarafsızlık' olarak tanımlar: İnönü hükûmeti Müttefiklere galipler arasında yer edinmeye yetecek kadarını verdi (önce krom satışını durdurdu, sonra Almanya ile ilişkilerini kesti); en derin korkusu ise Sovyetler Birliği olmaya devam etti.",
+        "sourceIds": [
+          "g11-100"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 40.000",
+        "label": "1 Ağustos'ta Varşova'daki İç Ordu savaşçısı; yalnızca bir azınlığın ateşli silahı vardı"
+      },
+      {
+        "value": "≈ 40.000–50.000",
+        "label": "Ayaklanmanın ilk günlerinde Varşova'nın Wola semtinde katledilen sivil (tahminler)"
+      },
+      {
+        "value": "≈ 10.000 / 40.000–50.000",
+        "label": "Falaise cebinde ölen / esir düşen Alman askeri"
+      },
+      {
+        "value": "≈ 20.000",
+        "label": "Normandiya harekâtı sırasında ölen Fransız sivil"
+      },
+      {
+        "value": "> 200.000",
+        "label": "Yaş-Kişinev taarruzunda Sovyetlerin aldığını açıkladığı Mihver esiri"
+      },
+      {
+        "value": "≈ 67.000",
+        "label": "Ağustos'ta Łódź gettosundan Auschwitz'e sürülen Yahudi"
+      },
+      {
+        "value": "≈ 2.900",
+        "label": "2-3 Ağustos'ta Auschwitz-Birkenau'da katledilen Roman ve Sinti"
+      },
+      {
+        "value": "300+",
+        "label": "Mefküre'nin Karadeniz'de batırılmasıyla hayatını kaybeden Yahudi mülteci"
+      }
+    ],
+    "whyItMatters": "Ağustos 1944, Batı'daki harekâtın ve Güneydoğu Avrupa'nın kaderini belirledi. Falaise cebi ve Paris'in kurtuluşu Normandiya Muharebesi'ni sarsıcı bir Alman yenilgisiyle bitirdi; Dragoon ise Fransa'ya ikinci bir yol açtı. Romanya'nın saf değiştirmesi Almanya'ya tek bir hafta içinde hem petrolünü hem de Balkanlar'daki konumunu kaybettirdi. Ama ayın en büyük trajedisi Varşova, Büyük İttifak'ın sınırlarını gözler önüne serdi: Stalin İç Ordu'nun kan kaybetmesine seyirci kaldı; bu, Polonya'yı nasıl yönetmeyi düşündüğünün bir işaretiydi. Türkiye için Almanya ile ilişkilerin kesilmesi, katı tarafsızlıktan çıkıp geleceğin galiplerinin safına geçişte ilk resmî adımdı."
+  },
+  "sourceIds": [
+    "g11-013",
+    "g11-016",
+    "g11-043",
+    "g11-044",
+    "g11-046",
+    "g11-058",
+    "g11-059",
+    "g11-060",
+    "g11-062",
+    "g11-064",
+    "g11-065",
+    "g11-066",
+    "g11-067",
+    "g11-069",
+    "g11-077",
+    "g11-081",
+    "g11-084",
+    "g11-085",
+    "g11-088",
+    "g11-093",
+    "g11-094",
+    "g11-095",
+    "g11-096",
+    "g11-098",
+    "g11-099",
+    "g11-100",
+    "g11-101",
+    "g11-102",
+    "g11-103",
+    "g11-104",
+    "g11-105",
+    "g11-106",
+    "g11-107",
+    "g11-108",
+    "g11-109",
+    "g11-110",
+    "g11-111",
+    "g11-112",
+    "g11-113",
+    "g11-114",
+    "g11-115",
+    "g11-116",
+    "g11-147",
+    "g11-156",
+    "g11-158",
+    "g11-159",
+    "g11-160",
+    "g11-161",
+    "g11-162",
+    "g11-164",
+    "g11-166",
+    "g11-167",
+    "g11-177",
+    "g11-178"
+  ]
+}

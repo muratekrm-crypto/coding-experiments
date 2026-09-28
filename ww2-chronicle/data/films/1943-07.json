@@ -1,0 +1,431 @@
+{
+  "id": "1943-07",
+  "title": {
+    "en": "Citadel and Collapse",
+    "tr": "Kale ve Çöküş"
+  },
+  "logline": {
+    "en": "In a single July, Hitler's last great offensive in the East breaks at Kursk, the Allies land in Sicily, Mussolini falls and Hamburg burns.",
+    "tr": "Tek bir temmuz ayında Hitler'in Doğu'daki son büyük taarruzu Kursk'ta kırılır, Müttefikler Sicilya'ya çıkar, Mussolini düşer ve Hamburg yanar."
+  },
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          {
+            "name": {
+              "en": "Gibraltar",
+              "tr": "Cebelitarık"
+            },
+            "lon": -5.35,
+            "lat": 36.14,
+            "kind": "city"
+          },
+          {
+            "name": {
+              "en": "Kursk",
+              "tr": "Kursk"
+            },
+            "lon": 36.19,
+            "lat": 51.73,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Prokhorovka",
+              "tr": "Prohorovka"
+            },
+            "lon": 36.73,
+            "lat": 51.04,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Orel",
+              "tr": "Oryol"
+            },
+            "lon": 36.07,
+            "lat": 52.97,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Gela",
+              "tr": "Gela"
+            },
+            "lon": 14.25,
+            "lat": 37.07,
+            "kind": "landing"
+          },
+          {
+            "name": {
+              "en": "Rome",
+              "tr": "Roma"
+            },
+            "lon": 12.5,
+            "lat": 41.9,
+            "kind": "city"
+          },
+          {
+            "name": {
+              "en": "Hamburg",
+              "tr": "Hamburg"
+            },
+            "lon": 9.99,
+            "lat": 53.55,
+            "kind": "bombing"
+          }
+        ],
+        "arrows": [
+          {
+            "from": [
+              36.1,
+              52.6
+            ],
+            "to": [
+              36.2,
+              52.0
+            ],
+            "side": "axis"
+          },
+          {
+            "from": [
+              36.6,
+              50.6
+            ],
+            "to": [
+              36.7,
+              51.1
+            ],
+            "side": "axis"
+          },
+          {
+            "from": [
+              35.4,
+              53.6
+            ],
+            "to": [
+              36.0,
+              53.1
+            ],
+            "side": "soviet"
+          },
+          {
+            "from": [
+              37.4,
+              53.0
+            ],
+            "to": [
+              36.3,
+              52.95
+            ],
+            "side": "soviet"
+          },
+          {
+            "from": [
+              10.2,
+              36.8
+            ],
+            "to": [
+              14.2,
+              37.0
+            ],
+            "side": "allies"
+          },
+          {
+            "from": [
+              14.5,
+              35.9
+            ],
+            "to": [
+              15.1,
+              36.8
+            ],
+            "side": "allies"
+          },
+          {
+            "from": [
+              -0.3,
+              53.2
+            ],
+            "to": [
+              9.9,
+              53.5
+            ],
+            "side": "allies"
+          }
+        ]
+      },
+      "caption": {
+        "en": "JULY 1943",
+        "tr": "TEMMUZ 1943"
+      },
+      "characters": [],
+      "action": "German pincers stab at the Kursk bulge and stall; Soviet arrows answer at Orel; Allied arrows cross to Sicily; a bomber arrow reaches Hamburg.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Summer 1943. Germany gathers its armour for one last great blow in the East, at Kursk.",
+          "tr": "1943 yazı. Almanya, Doğu'daki son büyük darbesi için zırhlı gücünü Kursk'ta topluyor."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In the Mediterranean, the Allies prepare to land on Europe's soil — in Sicily.",
+          "tr": "Akdeniz'de ise Müttefikler Avrupa toprağına, Sicilya'ya çıkmaya hazırlanıyor."
+        }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": {
+        "venue": "commons",
+        "crowd": true
+      },
+      "caption": {
+        "en": "LONDON · HOUSE OF COMMONS · 6 JULY 1943",
+        "tr": "LONDRA · AVAM KAMARASI · 6 TEMMUZ 1943"
+      },
+      "characters": [
+        "churchill"
+      ],
+      "action": "A hushed chamber in black mourning light; Churchill rises slowly at the dispatch box.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "On 4 July, Poland's leader, General Sikorski, dies when his plane plunges into the sea off Gibraltar.",
+          "tr": "4 Temmuz'da Polonya'nın lideri General Sikorski, uçağı Cebelitarık açıklarında denize çakılınca ölür."
+        },
+        {
+          "speaker": "churchill",
+          "type": "quote",
+          "sourceIds": [
+            "g09-004"
+          ],
+          "en": "His death in the air crash at Gibraltar was one of the heaviest strokes we have sustained.",
+          "tr": "Cebelitarık'taki uçak kazasında ölümü, uğradığımız en ağır darbelerden biri oldu."
+        }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": {
+        "terrain": "steppe",
+        "units": [
+          "tanks",
+          "infantry",
+          "artillery"
+        ],
+        "side": "mixed",
+        "time": "day",
+        "weather": "smoke"
+      },
+      "caption": {
+        "en": "KURSK SALIENT · 5–12 JULY 1943",
+        "tr": "KURSK ÇIKINTISI · 5-12 TEMMUZ 1943"
+      },
+      "characters": [
+        "soldier_de",
+        "soldier_su"
+      ],
+      "action": "Tank silhouettes crawl through burning wheat toward endless trench lines; smoke columns rise over Prokhorovka.",
+      "lines": [
+        {
+          "speaker": "hitler",
+          "type": "document",
+          "sourceIds": [
+            "g09-031",
+            "g09-032"
+          ],
+          "en": "Victory at Kursk must serve as a beacon to the world.",
+          "tr": "Kursk zaferi bütün dünyaya bir işaret ateşi olmalıdır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "But the Red Army is waiting behind belt after belt of trenches and minefields.",
+          "tr": "Ama Kızıl Ordu, kat kat siperlerin ve mayın tarlalarının ardında bekliyor."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "At Prokhorovka on 12 July the German drive is stopped. Within days Hitler calls off the offensive.",
+          "tr": "12 Temmuz'da Prohorovka'da Alman ilerleyişi durdurulur. Birkaç gün içinde Hitler taarruzu iptal eder."
+        }
+      ]
+    },
+    {
+      "kit": "landing",
+      "params": {
+        "beach": "sicily",
+        "time": "dawn"
+      },
+      "caption": {
+        "en": "SICILY · 10 JULY 1943",
+        "tr": "SİCİLYA · 10 TEMMUZ 1943"
+      },
+      "characters": [
+        "soldier_us",
+        "soldier_uk"
+      ],
+      "action": "Landing craft grind onto the sand under a pale dawn; warships flash on the horizon.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "10 July: American, British and Canadian troops storm the beaches of Sicily.",
+          "tr": "10 Temmuz: Amerikan, İngiliz ve Kanada birlikleri Sicilya sahillerine çıkar."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "More assault troops land on the first day than will land in Normandy a year later.",
+          "tr": "İlk gün karaya çıkan hücum askeri, bir yıl sonra Normandiya'ya çıkacak olandan bile fazladır."
+        }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": {
+        "room": "villa",
+        "action": "discussion",
+        "time": "day"
+      },
+      "caption": {
+        "en": "ROME · VILLA SAVOIA · 25 JULY 1943",
+        "tr": "ROMA · VILLA SAVOIA · 25 TEMMUZ 1943"
+      },
+      "characters": [
+        "victor_emmanuel",
+        "mussolini"
+      ],
+      "action": "A small, stiff king faces a stunned Mussolini across a shadowed drawing room; carabinieri wait outside.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "After his own Grand Council votes against him, Mussolini goes to see the king.",
+          "tr": "Kendi Büyük Konseyi aleyhine oy verdikten sonra Mussolini kralı görmeye gider."
+        },
+        {
+          "speaker": "victor_emmanuel",
+          "type": "reported",
+          "sourceIds": [
+            "g09-019"
+          ],
+          "en": "You are the most hated man in Italy;",
+          "tr": "Sen İtalya'nın en nefret edilen adamısın;"
+        },
+        {
+          "speaker": "victor_emmanuel",
+          "type": "reported",
+          "sourceIds": [
+            "g09-019"
+          ],
+          "en": "you have not a single friend left, except for me.",
+          "tr": "benden başka tek bir dostun kalmadı."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Minutes later, Mussolini is arrested and driven away in an ambulance.",
+          "tr": "Birkaç dakika sonra Mussolini tutuklanır ve bir ambulansla götürülür."
+        }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": {
+        "place": "street",
+        "listeners": "crowd",
+        "nation": "it",
+        "time": "night",
+        "weather": "clear"
+      },
+      "caption": {
+        "en": "ITALY · 25 JULY 1943 · EVENING",
+        "tr": "İTALYA · 25 TEMMUZ 1943 · AKŞAM"
+      },
+      "characters": [
+        "badoglio",
+        "crowd"
+      ],
+      "action": "Crowds around a loudspeaker; Fascist emblems are pulled down as the marshal's voice crackles out.",
+      "lines": [
+        {
+          "speaker": "badoglio",
+          "type": "quote",
+          "sourceIds": [
+            "g09-021",
+            "g09-022"
+          ],
+          "en": "By order of His Majesty the King and Emperor, I assume the military government of the country, with full powers.",
+          "tr": "Kral ve İmparator Hazretleri'nin emriyle ülkenin askerî yönetimini tam yetkiyle üstleniyorum."
+        },
+        {
+          "speaker": "badoglio",
+          "type": "quote",
+          "sourceIds": [
+            "g09-021",
+            "g09-022"
+          ],
+          "en": "The war continues.",
+          "tr": "Savaş devam ediyor."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Italians celebrate the end of Fascism — but the war is not over.",
+          "tr": "İtalyanlar Faşizmin sonunu kutlar; ama savaş bitmemiştir."
+        }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": {
+        "city": "hamburg",
+        "state": "burning",
+        "time": "night"
+      },
+      "caption": {
+        "en": "HAMBURG · 27–28 JULY 1943",
+        "tr": "HAMBURG · 27-28 TEMMUZ 1943"
+      },
+      "characters": [],
+      "action": "Whole districts glow orange; a roaring column of fire bends the smoke inward as tiny figures flee toward the canals.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Over Hamburg, thousands of fires merge into a firestorm.",
+          "tr": "Hamburg'un üzerinde binlerce yangın birleşerek bir ateş fırtınasına dönüşür."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Tens of thousands of civilians die; about a million flee the city.",
+          "tr": "On binlerce sivil ölür; bir milyon kadar insan kentten kaçar."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In Washington, Roosevelt tells Americans that the first crack in the Axis has come.",
+          "tr": "Washington'da Roosevelt, Amerikalılara Mihver'deki ilk çatlağın oluştuğunu söyler."
+        }
+      ]
+    }
+  ],
+  "sourceIds": [
+    "g09-004",
+    "g09-019",
+    "g09-021",
+    "g09-022",
+    "g09-023",
+    "g09-031",
+    "g09-032"
+  ]
+}

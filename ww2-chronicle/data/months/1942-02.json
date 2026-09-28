@@ -1,0 +1,692 @@
+{
+  "id": "1942-02",
+  "year": 1942,
+  "month": 2,
+  "theaters": [
+    "southeast-asia",
+    "pacific",
+    "home-front",
+    "atlantic",
+    "air-war",
+    "science-tech",
+    "europe-east",
+    "europe-west",
+    "resistance",
+    "middle-east",
+    "holocaust",
+    "turkey"
+  ],
+  "en": {
+    "title": "Singapore Falls",
+    "dek": "Britain's Asian fortress surrendered and an Allied fleet died in the Java Sea, while America uprooted its Japanese Americans and Turkey faced the Struma tragedy and a bomb in Ankara.",
+    "summary": [
+      "February 1942 was one of the darkest months of the war for the Western Allies. On 15 February Singapore, Britain's great fortress in Asia, surrendered after a week of fighting on the island. About 80,000 British, Indian and Australian troops went into captivity, and Japanese military police began the Sook Ching massacre of Chinese civilians. Four days later Japanese aircraft bombed Darwin in northern Australia, and at the end of the month an Allied squadron was destroyed in the Battle of the Java Sea, sealing the fate of the Dutch East Indies. In Burma, much of a British-Indian division was cut off when the bridge over the Sittang river was blown.",
+      "In Europe the Royal Navy was humiliated at home when three German warships dashed through the English Channel in daylight. Britain's Air Ministry ordered Bomber Command to target the morale of German industrial workers, and Arthur Harris took over the command. In the United States, Roosevelt signed Executive Order 9066, which led to the forced removal of about 120,000 Japanese Americans from the West Coast. On the Eastern Front, Soviet attacks and German pockets froze into a bloody stalemate, and Stalin told his soldiers that 'Hitlers come and go'. On 24 February Turkey was shaken twice: a bomb exploded behind the German ambassador in Ankara, and the refugee ship Struma, towed out of Istanbul, was sunk in the Black Sea with nearly everyone aboard."
+    ],
+    "keyDates": [
+      {
+        "date": "1942-02-01",
+        "text": "In occupied Norway, Vidkun Quisling is installed as 'Minister-President'. US carrier forces raid Japanese bases in the Marshall and Gilbert Islands."
+      },
+      {
+        "date": "1942-02-04",
+        "text": "British tanks surround the Abdin Palace in Cairo; King Farouk is forced to appoint a Wafd government under Mustafa el-Nahhas."
+      },
+      {
+        "date": "1942-02-08",
+        "text": "Armaments minister Fritz Todt dies in an air crash; Hitler appoints Albert Speer in his place. Soviet forces encircle the German II Corps at Demyansk."
+      },
+      {
+        "date": "1942-02-08",
+        "text": "Night of 8–9 February: Japanese troops cross the Johor Strait and land on the north-west coast of Singapore Island."
+      },
+      {
+        "date": "1942-02-09",
+        "text": "The French liner Normandie, being converted into a US troopship, catches fire in New York harbour and capsizes the next day."
+      },
+      {
+        "date": "1942-02-11",
+        "text": "Operation Cerberus: the battleships Scharnhorst and Gneisenau and the cruiser Prinz Eugen slip out of Brest at night."
+      },
+      {
+        "date": "1942-02-12",
+        "text": "The German squadron passes the Strait of Dover; six Swordfish torpedo planes under Eugene Esmonde attack and are all shot down."
+      },
+      {
+        "date": "1942-02-14",
+        "text": "The Air Ministry's Area Bombing Directive makes German civilian morale Bomber Command's primary target. Japanese paratroopers land at Palembang, Sumatra."
+      },
+      {
+        "date": "1942-02-15",
+        "text": "General Percival surrenders Singapore to General Yamashita at the Ford factory, Bukit Timah; about 80,000 Allied troops become prisoners."
+      },
+      {
+        "date": "1942-02-16",
+        "text": "On Bangka Island, Japanese soldiers murder 21 Australian army nurses and other survivors of a sunken ship. U-boats attack tankers and refineries off Aruba (Operation Neuland)."
+      },
+      {
+        "date": "1942-02-18",
+        "text": "The Japanese begin the Sook Ching 'screening' of Chinese men in Singapore, which ends in mass killings."
+      },
+      {
+        "date": "1942-02-19",
+        "text": "Roosevelt signs Executive Order 9066. Japanese aircraft bomb Darwin in two raids. Japan invades Bali. The Riom trial opens in Vichy France."
+      },
+      {
+        "date": "1942-02-20",
+        "text": "Japanese forces land on Timor. On Ambon, the massacre of Australian and Dutch prisoners at Laha begins."
+      },
+      {
+        "date": "1942-02-22",
+        "text": "Roosevelt orders MacArthur to leave the Philippines for Australia. Air Marshal Arthur Harris takes over RAF Bomber Command."
+      },
+      {
+        "date": "1942-02-23",
+        "text": "The Sittang bridge in Burma is blown with much of the 17th Indian Division still on the far bank. Stalin issues Order of the Day No. 55. A Japanese submarine shells an oil facility near Santa Barbara, California."
+      },
+      {
+        "date": "1942-02-24",
+        "text": "The refugee ship Struma, towed out of Istanbul the day before, is sunk in the Black Sea by a Soviet submarine; one of nearly 800 aboard survives."
+      },
+      {
+        "date": "1942-02-24",
+        "text": "In Ankara, a bomb explodes a few metres behind German ambassador Franz von Papen and his wife; only the bomber is killed."
+      },
+      {
+        "date": "1942-02-25",
+        "text": "ABDA Command is dissolved and Wavell leaves Java for India. A false air-raid alarm sets off a wild anti-aircraft barrage over Los Angeles."
+      },
+      {
+        "date": "1942-02-27",
+        "text": "Battle of the Java Sea: Rear-Admiral Karel Doorman's Allied squadron is destroyed. Soviet troops attack from the Kerch peninsula in Crimea."
+      },
+      {
+        "date": "1942-02-27",
+        "text": "Night of 27–28 February: British paratroopers raid a German radar station at Bruneval in France and carry off key equipment."
+      },
+      {
+        "date": "1942-02-28",
+        "text": "Night of 28 February–1 March: the cruisers USS Houston and HMAS Perth are sunk in the Sunda Strait while trying to escape from Java."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "southeast-asia",
+        "heading": "Singapore: The Fortress Falls",
+        "paragraphs": [
+          "Between the wars Singapore had been built up as Britain's great naval base in the East, the key to the defence of India, Australia and New Zealand. But this 'Singapore strategy' depended on sending a battle fleet from Europe in an emergency, and in 1942 there was no fleet to send: the new battleship Prince of Wales and the battlecruiser Repulse had been sunk off Malaya in December. Contrary to a lasting legend, the island's big coastal guns could turn to fire inland, but they carried mostly shells meant for piercing ships' armour, and the northern shore facing Malaya had few fixed defences.",
+          "On the night of 8–9 February, after a heavy bombardment, Japanese troops crossed the narrow Johor Strait in small boats and landed on the north-west coast of the island, which was thinly held by Australian troops. Within days they had seized the Bukit Timah heights and the reservoirs that supplied the city's water. Singapore's population, swollen by refugees to perhaps a million people, lived under constant shelling and bombing. On 14 February Japanese soldiers burst into the Alexandra military hospital and killed doctors, orderlies and patients.",
+          "General Arthur Percival, the British commander, had more men than the attackers, roughly 85,000 against some 30,000 Japanese assault troops, but many were exhausted, newly arrived or separated from their equipment, and the Japanese controlled the water supply and the skies. Yamashita, whose own troops were running short of ammunition, pressed for a quick surrender. On the afternoon of 15 February Percival signed the surrender at the Ford motor factory at Bukit Timah, and the fighting stopped that evening. About 80,000 British, Indian and Australian troops went into captivity, where thousands would die. Churchill later called it the worst disaster and largest capitulation in British history.",
+          "The fall of Singapore shattered the prestige on which British rule in Asia rested: millions of Asians saw or heard of European soldiers marching into captivity under Japanese guard. On 17 February, at Farrer Park, Indian prisoners were separated from their British officers and handed over to the Japanese, who urged them to fight for India's freedom; many later joined the Japanese-sponsored Indian National Army. In London the defeat provoked a political crisis, and on 19 February Churchill reshuffled his War Cabinet, bringing in the popular left-wing politician Sir Stafford Cripps.",
+          "The Japanese occupation began with a massacre. From 18 February the Kempeitai, the Japanese military police, ordered Chinese men to report to screening centres, where those judged 'anti-Japanese', often on the flimsiest grounds, were taken away and killed in remote places. The operation became known as Sook Ching, 'purge through cleansing'. Estimates of the dead range from about 5,000, the number Japanese officers later admitted, to 50,000 or more, the figure claimed by the Chinese community; many historians put it in the tens of thousands. Similar killings followed in Malaya. On Bangka Island off Sumatra, on 16 February, Japanese soldiers murdered 21 Australian army nurses and dozens of other survivors of a sunken ship; Sister Vivian Bullwinkel was the only one of the nurses to survive."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Darwin, the Java Sea and Burma",
+        "paragraphs": [
+          "With Singapore gone, Japan turned to the prize it had come for: Java and Sumatra, the heart of the Dutch East Indies. On 14 February Japanese paratroopers dropped on the oil refineries at Palembang in Sumatra, followed by landings from the sea. Bali was invaded on 19 February and Timor on 20 February, cutting the air route along which fighter planes were being flown from Australia to Java. On Ambon, Japanese troops massacred more than 300 Australian and Dutch prisoners at Laha in the days after their victory.",
+          "To protect the eastern flank of the invasion, Admiral Nagumo Chūichi's carrier force, the same one that had struck Pearl Harbor, attacked Darwin, the main port of northern Australia, on the morning of 19 February. Some 188 carrier aircraft were followed by 54 land-based bombers in a second raid. They sank eight ships in the harbour, among them the US destroyer Peary, wrecked the airfield and killed about 240 people. It was the first and deadliest of dozens of Japanese air raids on northern Australia. Panic led many civilians to flee the town, and the government long played down the scale of the losses.",
+          "The last Allied naval force in the region, a mixed squadron of Dutch, American, British and Australian cruisers and destroyers under the Dutch Rear-Admiral Karel Doorman, sailed to intercept the Japanese invasion convoys. On 27 February, in the Battle of the Java Sea, it met a Japanese force of heavy cruisers and destroyers equipped with powerful long-range torpedoes. The Allied ships had no common signal book and no air cover. In a running battle that lasted into the night, both Dutch cruisers, De Ruyter and Java, and three destroyers were sunk; Doorman went down with his flagship, and about 2,300 Allied sailors died. The Japanese lost no ships.",
+          "The survivors tried to escape. On the night of 28 February–1 March the cruisers HMAS Perth and USS Houston ran into the Japanese invasion fleet in the Sunda Strait and were sunk after a desperate fight. ABDA had already been dissolved on 25 February, and Wavell had flown back to India. The Allies had lost the battle for the Indies in less than two months, and with it the oil, rubber and tin that had drawn Japan south.",
+          "In Burma the retreat became a disaster. The 17th Indian Division fell back towards the Sittang river, the last natural barrier before Rangoon, with only a single railway bridge to carry it across. In the early hours of 23 February, with Japanese troops closing in and much of the division still on the far bank, its commanders ordered the bridge blown to stop the enemy crossing. Thousands of men had to swim the wide, fast river or were captured, and many drowned. Rangoon now lay open, and Chinese Nationalist divisions began moving into northern Burma to help defend it."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Executive Order 9066",
+        "paragraphs": [
+          "On 19 February Roosevelt signed Executive Order 9066. It authorised the Secretary of War and his military commanders to designate 'military areas' from which 'any or all persons may be excluded'. The order named no ethnic group, but everyone understood its target: the roughly 120,000 people of Japanese descent living on the West Coast, about two-thirds of whom were American citizens by birth. Their parents, immigrants from Japan, had been barred by law from becoming citizens.",
+          "The decision grew out of fear, rumour and old prejudice. After Pearl Harbor, false stories of sabotage and spying by Japanese Americans spread widely, although no such case was ever proven. West Coast politicians, newspapers and farming interests that competed with Japanese American farmers demanded removal. General John DeWitt, the army commander on the West Coast, claimed that it was impossible to tell the loyal from the disloyal. Nervousness grew after a Japanese submarine shelled an oil installation near Santa Barbara on 23 February, and after a false air-raid alarm over Los Angeles on the night of 24–25 February set off a wild anti-aircraft barrage.",
+          "In the following months families were given only days to sell or abandon homes, farms and businesses. They were taken first to temporary 'assembly centres', some of them in racetrack stables, and later to ten inland camps surrounded by barbed wire and watchtowers, from Manzanar in California to Arkansas. In Hawaii, where people of Japanese descent made up more than a third of the population and were vital to the economy, no mass removal took place, an inconsistency that undermined the claim of military necessity.",
+          "Decades later the US government acknowledged the injustice. A federal commission concluded in 1982–83 that the removal had been caused by 'race prejudice, war hysteria and a failure of political leadership', and in 1988 Congress passed the Civil Liberties Act, formally apologising and paying compensation to surviving detainees. Canada carried out a similar removal of Japanese Canadians from its Pacific coast in early 1942. Meanwhile, America's war economy accelerated: civilian car production ended in February, and the country moved to year-round daylight-saving 'War Time' to save energy."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "The Channel Dash and a Widening Sea War",
+        "paragraphs": [
+          "Since 1941 the German battleships Scharnhorst and Gneisenau and the heavy cruiser Prinz Eugen had been sheltering in the French port of Brest, where British bombers attacked them again and again. Hitler, convinced that the Allies were about to invade Norway, ordered them home. Rather than take the long route around Scotland, Vice-Admiral Otto Ciliax was told to take the shortest one: straight through the English Channel, under the noses of the British.",
+          "The ships slipped out of Brest late on 11 February, escorted by destroyers and torpedo boats and covered by relays of fighter aircraft. German radar jamming, faulty British radar sets and a chain of mishaps meant the squadron was not identified until it was approaching the Strait of Dover around midday on 12 February. British attacks were hurried and piecemeal. Six old Swordfish torpedo biplanes led by Lieutenant-Commander Eugene Esmonde attacked through a screen of German fighters; all were shot down, and Esmonde was awarded the Victoria Cross after his death. Scharnhorst and Gneisenau struck mines, but all three ships reached German ports on 13 February.",
+          "The British public was outraged. The Times wrote that the German admiral had succeeded where the Spanish Armada had failed in 1588. Strategically, however, the 'Channel Dash' was a German retreat. The big ships no longer threatened the Atlantic convoys from Brest; Gneisenau was wrecked by bombs in dock at Kiel later that month and never went to sea on operations again; and the German surface fleet would spend most of the rest of the war idle in Norwegian fjords.",
+          "Meanwhile the U-boat offensive spread south. On 16 February, in Operation Neuland, German submarines attacked tankers and refineries off the Dutch Caribbean islands of Aruba and Curaçao, which processed much of Venezuela's oil. Sinkings off the US East Coast continued at a terrible rate, while American naval leaders still hesitated to introduce convoys. In the Arctic, the Allied convoys carrying tanks and aircraft to Murmansk for the Red Army faced growing danger from German ships, submarines and aircraft based in Norway."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "New Orders for Bomber Command",
+        "paragraphs": [
+          "RAF Bomber Command's night raids on Germany in 1940–41 had achieved far less than its crews and commanders believed. A study of photographs taken by the bombers' own cameras, the Butt Report of August 1941, found that only about a third of the crews who claimed to have attacked their target had in fact come within five miles of it. For the time being, precise attack by night was beyond the RAF's ability, and losses were rising.",
+          "On 14 February 1942 the Air Ministry issued a new directive. Bomber Command's 'primary object' was now to be 'the morale of the enemy civil population and in particular, of the industrial workers'. A list of industrial cities, headed by Essen, Duisburg, Düsseldorf and Cologne, was named as targets. The next day the Chief of the Air Staff, Sir Charles Portal, made it clear that the aiming points were to be the built-up areas, not individual factories or docks. The directive formalised the strategy of 'area bombing' that Britain would follow for the rest of the war.",
+          "On 22 February Air Marshal Arthur Harris took over Bomber Command. Blunt and single-minded, he believed that destroying Germany's cities could break its will and capacity to fight. He inherited a force of only a few hundred serviceable bombers, many of them obsolete, but new four-engined aircraft such as the Lancaster were beginning to arrive, along with a radio navigation aid called Gee that would help crews find their targets.",
+          "Knowledge could be as important as bombs. On the night of 27–28 February, British paratroopers under Major John Frost dropped near the village of Bruneval on the French coast, overran a German radar station and carried off key parts of its Würzburg radar set, together with a captured operator, before being taken off by boat. The raid, planned with the help of the young scientist R. V. Jones, allowed British experts to study German air defences and devise ways to confuse them, which would save many bomber crews' lives."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Stalemate in the Snow",
+        "paragraphs": [
+          "By February the Soviet winter offensive had lost its momentum. Deep inside German-held territory near Vyazma, the Soviet 33rd Army, General Pavel Belov's cavalry corps and airborne troops dropped behind the lines were cut off and fought on for months as isolated pockets, supplied by air and helped by partisans. North-west of Moscow, the Red Army's thrusts had carved the front into a jagged line of bulges, with German and Soviet troops intermingled in the forests.",
+          "The most striking result was the Demyansk pocket. On 8 February Soviet forces encircled the German II Army Corps, some 90,000 to 100,000 men, south of Lake Ilmen. Instead of breaking out, the Germans were ordered to hold, and the Luftwaffe supplied them by air for more than two months, flying in food, fuel and ammunition and flying out the wounded. The airlift succeeded, at a heavy cost in transport aircraft and crews, and it convinced Hitler and Göring that a surrounded army could be kept alive from the air, a lesson that would prove disastrous at Stalingrad later that year.",
+          "Further north, the Soviet 2nd Shock Army pushed through the German lines along the Volkhov river towards Lyuban in an attempt to reach Leningrad, but it advanced into a narrow corridor of swamp and forest that the Germans could threaten from both sides. Inside Leningrad, evacuations across the frozen Lake Ladoga carried hundreds of thousands of people out of the city during the late winter. In the Crimea, the newly created Crimean Front launched the first of several costly attacks from the Kerch peninsula on 27 February, without breaking through.",
+          "On 23 February, Red Army Day, Stalin issued his Order of the Day No. 55. It praised the winter victories and predicted the destruction of Hitler's regime, but it also drew a careful distinction: 'Hitlers come and go, but the German people, the German state, remain.' The phrase was aimed at German soldiers and at Stalin's allies, signalling that the Soviet Union was fighting Nazism rather than seeking to destroy Germany as a nation. It also hinted, to worried observers in London, that Stalin was keeping his options open."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Occupied Europe and the Reich",
+        "paragraphs": [
+          "In occupied Norway, the Germans installed Vidkun Quisling as 'Minister-President' on 1 February 1942. Quisling, whose name had already become an English word for traitor, tried to force Norwegian society into Nazi-style organisations. Teachers and clergy resisted. The bishops of the Lutheran state church resigned their state offices in February, and thousands of teachers refused to join a new Nazi-controlled union; in the weeks that followed, hundreds of them were arrested and sent to hard labour in the far north, but the campaign to Nazify the schools failed.",
+          "In Vichy France, Marshal Pétain's regime put leaders of the pre-war Third Republic on trial. The Riom trial, which opened on 19 February, was meant to prove that the former prime ministers Léon Blum and Édouard Daladier and General Maurice Gamelin were responsible for France's defeat in 1940. The defendants turned the tables, showing how rearmament had been hampered by others, including Pétain himself as a former war minister. The proceedings embarrassed both Vichy and the Germans; they were suspended in April and never resumed.",
+          "In Germany, a plane crash on 8 February killed Fritz Todt, the Minister for Armaments and Munitions and the builder of the autobahns and the Westwall. Hitler appointed his favourite architect, Albert Speer, to succeed him the same day. Speer, only 36, would later be credited with a 'production miracle'. Historians such as Adam Tooze have since shown that much of the increase built on reforms begun under Todt and on the ruthless exploitation of forced labourers and occupied Europe.",
+          "Behind the fronts, the plans agreed at Wannsee were being carried out. Deportations from the Łódź ghetto to the Chełmno killing centre resumed in late February, and in the General Government preparations continued for a chain of new death camps. Jews in Germany lost more rights week by week, and in Transnistria, the strip of Ukraine under Romanian rule, many thousands of deported Romanian and local Jews died of hunger, disease and killings in camps and ghettos run by the Romanian authorities."
+        ]
+      },
+      {
+        "theater": "middle-east",
+        "heading": "Cairo: Tanks at the Palace Gates",
+        "paragraphs": [
+          "Egypt was nominally independent but in practice the base of Britain's war effort in the Middle East, and many Egyptians, including circles around the young King Farouk, hoped that an Axis victory would end British domination. As Rommel advanced again in Libya, students in Cairo demonstrated in his favour. The British ambassador, Sir Miles Lampson, demanded that Farouk appoint a government led by Mustafa el-Nahhas of the Wafd party, who was popular and willing to work with Britain.",
+          "When the king hesitated, Lampson acted. On the evening of 4 February British tanks and troops surrounded the Abdin Palace, and the ambassador walked in with an ultimatum: appoint Nahhas or abdicate. Farouk gave way. The incident secured Egypt for the rest of the war, but it deeply humiliated the monarchy and Egyptian nationalists, among them young army officers such as Gamal Abdel Nasser and Anwar Sadat, who would overthrow Farouk ten years later.",
+          "Elsewhere in the region the Allies tightened their hold. The treaty signed in Tehran in January formalised the Anglo-Soviet occupation of Iran, which was becoming the 'Persian Corridor', the southern route for Western supplies to the Soviet Union. For neutral Turkey, the presence of British and Soviet armies in Iran and Iraq, of British and Free French forces in Syria, and of Rommel's army in Libya meant that great-power armies now stood on or near almost every stretch of its southern and eastern frontiers."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: The Struma and the Bomb on Atatürk Boulevard",
+      "paragraphs": [
+        "On the morning of 24 February, Franz von Papen, Germany's ambassador to Turkey, was walking with his wife along Atatürk Boulevard in Ankara, not far from the German embassy, when a bomb exploded a few metres behind them. The young man carrying it was killed instantly; the Papens were thrown to the ground but escaped with minor injuries. Rumours blamed everyone from British agents to Papen's enemies in Berlin. The Turkish police, however, soon traced the plot to two employees of Soviet offices in Turkey, Georgi Pavlov and Leonid Kornilov, and to two Turkish accomplices.",
+        "The affair became a diplomatic storm. Moscow denied any involvement and denounced the investigation as an anti-Soviet provocation. For Turkish leaders, who already feared Soviet ambitions on the Straits, the attack looked like an attempt to drag Turkey into war: a German ambassador killed on Turkish soil could have given Hitler a pretext for demands or worse. Ankara insisted on a public trial in a Turkish court, a demonstration that it would defend its neutrality against both great neighbours. Decades later, the Soviet intelligence veteran Pavel Sudoplatov wrote in his memoirs that the attempt had indeed been an NKVD operation.",
+        "The same day brought the Struma tragedy. After ten weeks at anchor in Istanbul, with Britain still refusing to let the refugees enter Palestine, the Turkish authorities ended the standoff. On 23 February police took control of the ship, which still had no working engine, and it was towed through the Bosphorus into the Black Sea and left adrift. Early on 24 February it was torpedoed by the Soviet submarine Shch-213; Soviet submarines were under orders to sink shipping in those waters to stop supplies reaching the Axis. The ship sank within minutes. Estimates of the dead range from about 768 to 791, including around a hundred children. There was a single survivor: 19-year-old David Stoliar, who clung to wreckage in the icy sea for about a day before being rescued.",
+        "Responsibility for the Struma is still debated. The British government, determined to limit Jewish immigration to Palestine under the 1939 White Paper, refused entry until it was too late; it eventually agreed to admit some of the children, but the arrangements were never carried out. The Turkish government, unwilling to become a haven for refugees whom no other country would accept, and afraid of setting a precedent for more boats from Romania, refused to let the passengers land and finally sent the helpless ship back to sea. The torpedo was Soviet. The sinking caused outrage among Jews in Palestine and questions in the British Parliament, and it remains one of the most painful episodes in the history of wartime Turkey."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "…the primary object of your operations should now be focussed on the morale of the enemy civil population and in particular, of the industrial workers.",
+        "speaker": "Area Bombing Directive",
+        "role": "Air Ministry directive to RAF Bomber Command, signed by Air Vice-Marshal Norman Bottomley",
+        "date": "1942-02-14",
+        "context": "The directive that formalised Britain's strategy of attacking German cities.",
+        "sourceIds": [
+          "g06-107",
+          "g06-105"
+        ]
+      },
+      {
+        "quote": "Vice-Admiral Ciliax has succeeded where the Duke of Medina Sidonia failed… Nothing more mortifying to the pride of sea power has happened in home waters since the seventeenth century.",
+        "speaker": "The Times",
+        "role": "London newspaper, leading article",
+        "date": "1942-02-14",
+        "context": "Reaction to the German squadron's dash through the English Channel.",
+        "sourceIds": [
+          "g06-098"
+        ]
+      },
+      {
+        "quote": "I speak to you all under the shadow of a heavy and far-reaching military defeat. It is a British and Imperial defeat. Singapore has fallen.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1942-02-15",
+        "context": "BBC broadcast on the evening of the surrender.",
+        "sourceIds": [
+          "g06-122",
+          "g06-134"
+        ]
+      },
+      {
+        "quote": "…the successful prosecution of the war requires every possible protection against espionage and against sabotage to national-defense material, national-defense premises, and national-defense utilities…",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "President of the United States",
+        "date": "1942-02-19",
+        "context": "Preamble of Executive Order 9066, used to justify the removal of Japanese Americans.",
+        "sourceIds": [
+          "g06-123",
+          "g06-133"
+        ]
+      },
+      {
+        "quote": "History shows that Hitlers come and go, but the German people, the German state, remain.",
+        "speaker": "Joseph Stalin",
+        "role": "Soviet leader and People's Commissar of Defence",
+        "date": "1942-02-23",
+        "context": "Order of the Day No. 55 on Red Army Day (translation; wording varies between editions).",
+        "sourceIds": [
+          "g06-050"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Brian P. Farrell",
+        "work": "The Defence and Fall of Singapore 1940–1942 (2005)",
+        "point": "Farrell argues that the defeat cannot be blamed on Percival alone: it grew out of a long-standing imperial strategy that depended on sending a fleet Britain no longer had, out of too few modern aircraft and poorly coordinated command, and out of priorities that placed the Middle East and aid to the USSR ahead of Malaya.",
+        "sourceIds": [
+          "g06-072"
+        ]
+      },
+      {
+        "historian": "Hayashi Hirofumi",
+        "work": "'The Battle of Singapore, the Massacre of Chinese and Understanding of the Issue in Postwar Japan' (2009)",
+        "point": "Hayashi shows that the Sook Ching was not a spontaneous excess by frontline troops but an operation planned and ordered at the headquarters of Yamashita's 25th Army, and that the figure of about 5,000 victims admitted by Japanese officers after the war is far too low.",
+        "sourceIds": [
+          "g06-075"
+        ]
+      },
+      {
+        "historian": "Greg Robinson",
+        "work": "By Order of the President: FDR and the Internment of Japanese Americans (2001)",
+        "point": "Robinson argues that Roosevelt bears personal responsibility for Executive Order 9066, and that his decision was shaped by long-held views of Japanese Americans as an alien, unassimilable group rather than by any real military necessity.",
+        "sourceIds": [
+          "g06-126"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "The Bombing War: Europe 1939–1945 (2013)",
+        "point": "Overy explains the February 1942 directive as the product of failure: because Bomber Command could not hit precise targets at night, planners turned the whole city, and the morale of its workers, into the target, a choice that shaped the rest of the air war.",
+        "sourceIds": [
+          "g06-102"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 80,000",
+        "label": "British, Indian and Australian troops captured at Singapore on 15 February"
+      },
+      {
+        "value": "5,000–50,000+",
+        "label": "estimated victims of the Sook Ching massacre (estimates vary widely)"
+      },
+      {
+        "value": "242",
+        "label": "Japanese aircraft that bombed Darwin in two raids on 19 February; about 240 people killed"
+      },
+      {
+        "value": "≈ 2,300",
+        "label": "Allied sailors killed in the Battle of the Java Sea on 27 February"
+      },
+      {
+        "value": "≈ 120,000",
+        "label": "Japanese Americans removed from the West Coast under Executive Order 9066, two-thirds of them US citizens"
+      },
+      {
+        "value": "≈ 768–791",
+        "label": "people killed when the Struma was sunk on 24 February; one survivor"
+      },
+      {
+        "value": "6",
+        "label": "Swordfish torpedo planes lost attacking the German ships in the Channel; 13 of their 18 airmen killed"
+      }
+    ],
+    "whyItMatters": "February 1942 was the low point of the British Empire's war. The fall of Singapore destroyed the myth of European invincibility in Asia, left Australia exposed and India threatened, and opened the way to Japan's conquest of the Indies' oil. At home, the Channel Dash humiliated the Royal Navy, and the Area Bombing Directive committed Britain to a campaign against German cities that would, by 1945, kill hundreds of thousands of civilians. In the United States, fear and prejudice produced Executive Order 9066, an injustice the government itself later acknowledged. For Turkey, the double shock of 24 February, the Struma and the bomb in Ankara, showed how hard it was to stay untouched by a war raging on its borders."
+  },
+  "tr": {
+    "title": "Singapur Düşüyor",
+    "dek": "İngiltere'nin Asya'daki kalesi teslim oldu, bir Müttefik filosu Cava Denizi'nde yok edildi; Amerika Japon kökenli yurttaşlarını yerinden ederken Türkiye Struma faciasını ve Ankara'da patlayan bombayı yaşadı.",
+    "summary": [
+      "Şubat 1942, Batılı Müttefikler için savaşın en karanlık aylarından biriydi. 15 Şubat'ta İngiltere'nin Asya'daki büyük kalesi Singapur, adada bir hafta süren çarpışmaların ardından teslim oldu. Yaklaşık 80.000 İngiliz, Hintli ve Avustralyalı asker esir düştü; Japon askerî polisi de Çinli sivillere yönelik Sook Ching katliamını başlattı. Dört gün sonra Japon uçakları Avustralya'nın kuzeyindeki Darwin'i bombaladı. Ay sonunda bir Müttefik filosu Cava Denizi Muharebesi'nde yok edildi ve Hollanda Doğu Hint Adaları'nın kaderi belli oldu. Birmanya'da ise Sittang Nehri üzerindeki köprü havaya uçurulunca bir İngiliz-Hint tümeninin büyük kısmı karşı kıyıda mahsur kaldı.",
+      "Avrupa'da Kraliyet Donanması, üç Alman savaş gemisinin güpegündüz Manş Denizi'nden geçip gitmesiyle kendi sularında küçük düştü. İngiltere Hava Bakanlığı, Bombardıman Komutanlığı'na Alman sanayi işçilerinin moralini hedef almasını emretti ve Arthur Harris komutanlığı devraldı. ABD'de Roosevelt, yaklaşık 120.000 Japon kökenli Amerikalının Batı Kıyısı'ndan zorla çıkarılmasının yolunu açan 9066 sayılı Başkanlık Kararnamesi'ni imzaladı. Doğu Cephesi'nde Sovyet taarruzları ve Alman cepleri kanlı bir çıkmaza saplandı; Stalin askerlerine 'Hitlerler gelir, gider' dedi. 24 Şubat'ta Türkiye iki kez sarsıldı: Ankara'da Alman büyükelçisinin hemen arkasında bir bomba patladı ve İstanbul'dan çekilerek çıkarılan mülteci gemisi Struma, Karadeniz'de neredeyse bütün yolcularıyla birlikte batırıldı."
+    ],
+    "keyDates": [
+      {
+        "date": "1942-02-01",
+        "text": "İşgal altındaki Norveç'te Vidkun Quisling 'Başbakan' ilan edilir. ABD uçak gemisi kuvvetleri Marshall ve Gilbert adalarındaki Japon üslerine baskın düzenler."
+      },
+      {
+        "date": "1942-02-04",
+        "text": "İngiliz tankları Kahire'deki Abdin Sarayı'nı kuşatır; Kral Faruk, Mustafa Nahhas Paşa başkanlığında bir Vefd hükümeti kurmak zorunda kalır."
+      },
+      {
+        "date": "1942-02-08",
+        "text": "Silahlanma Bakanı Fritz Todt bir uçak kazasında ölür; Hitler yerine Albert Speer'i atar. Sovyet kuvvetleri Demyansk'ta Alman 2. Kolordusu'nu kuşatır."
+      },
+      {
+        "date": "1942-02-08",
+        "text": "8–9 Şubat gecesi Japon birlikleri Johor Boğazı'nı geçerek Singapur Adası'nın kuzeybatı kıyısına çıkar."
+      },
+      {
+        "date": "1942-02-09",
+        "text": "ABD asker gemisine dönüştürülmekte olan Fransız yolcu gemisi Normandie New York limanında yanar, ertesi gün alabora olur."
+      },
+      {
+        "date": "1942-02-11",
+        "text": "Cerberus Harekâtı: Scharnhorst ve Gneisenau zırhlıları ile Prinz Eugen kruvazörü gece Brest'ten gizlice çıkar."
+      },
+      {
+        "date": "1942-02-12",
+        "text": "Alman filosu Dover Boğazı'ndan geçer; Eugene Esmonde komutasındaki altı Swordfish torpido uçağı saldırır ve hepsi düşürülür."
+      },
+      {
+        "date": "1942-02-14",
+        "text": "Hava Bakanlığı'nın Bölge Bombardımanı Direktifi, Alman sivillerin moralini Bombardıman Komutanlığı'nın birinci hedefi yapar. Japon paraşütçüler Sumatra'da Palembang'a iner."
+      },
+      {
+        "date": "1942-02-15",
+        "text": "General Percival, Bukit Timah'taki Ford fabrikasında Singapur'u General Yamashita'ya teslim eder; yaklaşık 80.000 Müttefik askeri esir düşer."
+      },
+      {
+        "date": "1942-02-16",
+        "text": "Bangka Adası'nda Japon askerleri 21 Avustralyalı ordu hemşiresini ve batan bir geminin diğer kazazedelerini katleder. U-botları Aruba açıklarında tanker ve rafinerilere saldırır (Neuland Harekâtı)."
+      },
+      {
+        "date": "1942-02-18",
+        "text": "Japonlar Singapur'da Çinli erkeklerin toplu katliamla sonuçlanacak Sook Ching 'ayıklamasını' başlatır."
+      },
+      {
+        "date": "1942-02-19",
+        "text": "Roosevelt 9066 sayılı Başkanlık Kararnamesi'ni imzalar. Japon uçakları Darwin'i iki dalga hâlinde bombalar. Japonya Bali'yi işgal eder. Vichy Fransası'nda Riom davası açılır."
+      },
+      {
+        "date": "1942-02-20",
+        "text": "Japon kuvvetleri Timor'a çıkar. Ambon'da Avustralyalı ve Hollandalı esirlerin Laha'da katledilmesi başlar."
+      },
+      {
+        "date": "1942-02-22",
+        "text": "Roosevelt, MacArthur'a Filipinler'den ayrılıp Avustralya'ya geçmesini emreder. Hava Mareşali Arthur Harris, RAF Bombardıman Komutanlığı'nı devralır."
+      },
+      {
+        "date": "1942-02-23",
+        "text": "Birmanya'da Sittang köprüsü, 17. Hint Tümeni'nin büyük kısmı henüz karşı kıyıdayken havaya uçurulur. Stalin 55 numaralı Günlük Emri'ni yayımlar. Bir Japon denizaltısı Kaliforniya'da Santa Barbara yakınlarındaki bir petrol tesisini topa tutar."
+      },
+      {
+        "date": "1942-02-24",
+        "text": "Bir gün önce İstanbul'dan çekilerek çıkarılan mülteci gemisi Struma, Karadeniz'de bir Sovyet denizaltısı tarafından batırılır; gemideki 800'e yakın kişiden yalnızca biri kurtulur."
+      },
+      {
+        "date": "1942-02-24",
+        "text": "Ankara'da Alman Büyükelçisi Franz von Papen ile eşinin birkaç metre arkasında bir bomba patlar; yalnızca bombayı taşıyan kişi ölür."
+      },
+      {
+        "date": "1942-02-25",
+        "text": "ABDA Komutanlığı dağıtılır ve Wavell Cava'dan Hindistan'a döner. Los Angeles'ta yanlış bir hava saldırısı alarmı çılgınca bir uçaksavar ateşine yol açar."
+      },
+      {
+        "date": "1942-02-27",
+        "text": "Cava Denizi Muharebesi: Tuğamiral Karel Doorman'ın Müttefik filosu yok edilir. Kırım'da Sovyet birlikleri Kerç Yarımadası'ndan taarruza geçer."
+      },
+      {
+        "date": "1942-02-27",
+        "text": "27–28 Şubat gecesi İngiliz paraşütçüler Fransa'da Bruneval'deki bir Alman radar istasyonuna baskın düzenler ve önemli aygıtları alıp götürür."
+      },
+      {
+        "date": "1942-02-28",
+        "text": "28 Şubat–1 Mart gecesi USS Houston ve HMAS Perth kruvazörleri, Cava'dan kaçmaya çalışırken Sunda Boğazı'nda batırılır."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "southeast-asia",
+        "heading": "Singapur: Kale Düşüyor",
+        "paragraphs": [
+          "İki dünya savaşı arasındaki yıllarda Singapur, İngiltere'nin Doğu'daki büyük deniz üssü olarak güçlendirilmişti; Hindistan'ın, Avustralya'nın ve Yeni Zelanda'nın savunmasının anahtarı sayılıyordu. Ama bu 'Singapur stratejisi', acil bir durumda Avrupa'dan bir savaş filosu gönderilmesine dayanıyordu ve 1942'de gönderilecek bir filo yoktu: yeni zırhlı Prince of Wales ile muharebe kruvazörü Repulse aralıkta Malaya açıklarında batırılmıştı. Yaygın bir efsanenin aksine adanın büyük kıyı topları karaya doğru da ateş edebiliyordu; ancak ellerindeki mermilerin çoğu gemi zırhını delmek için yapılmıştı ve Malaya'ya bakan kuzey kıyısında pek az sabit savunma vardı.",
+          "8–9 Şubat gecesi, yoğun bir bombardımanın ardından Japon birlikleri dar Johor Boğazı'nı küçük teknelerle geçerek adanın, Avustralyalı birliklerin ince bir hatla tuttuğu kuzeybatı kıyısına çıktı. Birkaç gün içinde Bukit Timah tepelerini ve şehrin suyunu sağlayan göletleri ele geçirdiler. Mültecilerle belki bir milyona ulaşan Singapur halkı sürekli top ve bomba ateşi altında yaşıyordu. 14 Şubat'ta Japon askerleri Alexandra askerî hastanesine dalarak doktorları, sıhhiyecileri ve hastaları öldürdü.",
+          "İngiliz komutan General Arthur Percival'in elinde saldıranlardan daha fazla asker vardı; kabaca 30.000 kişilik Japon hücum birliklerine karşı 85.000 kadar. Ama askerlerinin çoğu bitkin ya da yeni gelmişti veya teçhizatından kopmuştu; suyu ve gökyüzünü ise Japonlar denetliyordu. Kendi birliklerinin cephanesi azalmakta olan Yamashita, çabuk bir teslimiyet için baskı yaptı. 15 Şubat öğleden sonra Percival teslim belgesini Bukit Timah'taki Ford otomobil fabrikasında imzaladı; çarpışmalar o akşam sona erdi. Yaklaşık 80.000 İngiliz, Hintli ve Avustralyalı asker esir düştü; binlercesi esarette ölecekti. Churchill bunu daha sonra İngiliz tarihinin en büyük felaketi ve en büyük teslimiyeti olarak nitelendirdi.",
+          "Singapur'un düşüşü, İngiliz yönetiminin Asya'da dayandığı prestiji paramparça etti: milyonlarca Asyalı, Avrupalı askerlerin Japon muhafızlar eşliğinde esarete yürüdüğünü gördü ya da duydu. 17 Şubat'ta Farrer Park'ta Hintli esirler İngiliz subaylarından ayrılarak Japonlara teslim edildi; Japonlar onları Hindistan'ın özgürlüğü için savaşmaya çağırdı ve pek çoğu daha sonra Japonya'nın desteklediği Hint Ulusal Ordusu'na katıldı. Londra'da yenilgi siyasi bir bunalıma yol açtı; Churchill 19 Şubat'ta Savaş Kabinesi'ni yeniden düzenleyerek sevilen solcu politikacı Sir Stafford Cripps'i kabineye aldı.",
+          "Japon işgali bir katliamla başladı. 18 Şubat'tan itibaren Japon askerî polisi Kempeitai, Çinli erkeklerin 'ayıklama' merkezlerine gelmesini emretti; çoğu zaman en ufak bahanelerle 'Japon düşmanı' sayılanlar götürülüp ıssız yerlerde öldürüldü. Bu operasyon 'temizlik yoluyla arındırma' anlamına gelen Sook Ching adıyla anıldı. Ölü sayısına ilişkin tahminler, Japon subaylarının sonradan kabul ettiği 5.000 civarından Çin topluluğunun ileri sürdüğü 50.000 ve üzerine kadar uzanıyor; pek çok tarihçi sayıyı on binlerle ifade ediyor. Malaya'da da benzer katliamlar izledi. 16 Şubat'ta Sumatra açıklarındaki Bangka Adası'nda Japon askerleri, batan bir geminin kazazedelerinden 21 Avustralyalı ordu hemşiresini ve onlarca kişiyi daha katletti; hemşirelerden yalnızca Vivian Bullwinkel kurtuldu."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Darwin, Cava Denizi ve Birmanya",
+        "paragraphs": [
+          "Singapur'un ardından Japonya, asıl peşinde olduğu ödüle yöneldi: Hollanda Doğu Hint Adaları'nın kalbi Cava ve Sumatra. 14 Şubat'ta Japon paraşütçüler Sumatra'daki Palembang petrol rafinerilerine indi, ardından denizden çıkarmalar geldi. Bali 19 Şubat'ta, Timor 20 Şubat'ta işgal edildi; böylece Avustralya'dan Cava'ya savaş uçaklarının uçurulduğu hava yolu kesildi. Ambon'da ise Japon birlikleri zaferlerinin ardından gelen günlerde, Laha'da 300'den fazla Avustralyalı ve Hollandalı esiri katletti.",
+          "İstilanın doğu kanadını korumak için, Pearl Harbor'ı vuran uçak gemisi kuvvetinin ta kendisi olan Amiral Nagumo Chūichi'nin filosu, 19 Şubat sabahı Kuzey Avustralya'nın ana limanı Darwin'e saldırdı. Yaklaşık 188 uçak gemisi uçağının ardından ikinci bir saldırıda 54 kara üslü bombardıman uçağı geldi. Limanda aralarında ABD muhribi Peary'nin de bulunduğu sekiz gemiyi batırdılar, havaalanını harap ettiler ve 240 kadar insanı öldürdüler. Bu, Kuzey Avustralya'ya yapılan onlarca Japon hava saldırısının ilki ve en ölümcülüydü. Panik, pek çok sivilin kasabadan kaçmasına yol açtı; hükümet de kayıpların boyutunu uzun süre küçümseyerek açıkladı.",
+          "Bölgedeki son Müttefik deniz kuvveti, Hollandalı Tuğamiral Karel Doorman komutasındaki Hollanda, Amerikan, İngiliz ve Avustralya kruvazör ve muhriplerinden oluşan karma bir filoydu ve Japon çıkarma konvoylarını durdurmak için denize açıldı. 27 Şubat'ta Cava Denizi Muharebesi'nde, güçlü ve uzun menzilli torpidolarla donatılmış ağır kruvazör ve muhriplerden oluşan bir Japon kuvvetiyle karşılaştı. Müttefik gemilerinin ortak bir işaret kitabı ve hava koruması yoktu. Geceye kadar süren kovalamacalı bir çarpışmada iki Hollanda kruvazörü De Ruyter ve Java ile üç muhrip batırıldı; Doorman amiral gemisiyle birlikte battı ve yaklaşık 2.300 Müttefik denizci hayatını kaybetti. Japonlar hiç gemi kaybetmedi.",
+          "Hayatta kalanlar kaçmaya çalıştı. 28 Şubat–1 Mart gecesi HMAS Perth ve USS Houston kruvazörleri Sunda Boğazı'nda Japon çıkarma filosuyla karşılaştı ve umutsuz bir çarpışmanın ardından batırıldı. ABDA Komutanlığı 25 Şubat'ta dağıtılmış, Wavell uçakla Hindistan'a dönmüştü. Müttefikler Hint Adaları savaşını iki aydan kısa bir sürede kaybetmişti; bununla birlikte Japonya'yı güneye çeken petrolü, kauçuğu ve kalayı da.",
+          "Birmanya'da geri çekilme felakete dönüştü. 17. Hint Tümeni, Rangun'dan önceki son doğal engel olan Sittang Nehri'ne doğru çekiliyordu ve karşıya geçmek için elinde yalnızca tek bir demiryolu köprüsü vardı. 23 Şubat'ın ilk saatlerinde Japon birlikleri yaklaşırken ve tümenin büyük kısmı hâlâ karşı kıyıdayken, komutanlar düşmanın geçmesini önlemek için köprünün havaya uçurulmasını emretti. Binlerce asker geniş ve hızlı akan nehri yüzerek geçmek zorunda kaldı ya da esir düştü; pek çoğu boğuldu. Rangun artık savunmasızdı ve Çin Milliyetçi tümenleri şehrin savunmasına yardım etmek için Kuzey Birmanya'ya girmeye başladı."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "9066 Sayılı Başkanlık Kararnamesi",
+        "paragraphs": [
+          "19 Şubat'ta Roosevelt, 9066 sayılı Başkanlık Kararnamesi'ni imzaladı. Kararname, Savaş Bakanı'na ve askerî komutanlarına, 'herhangi bir kişinin ya da tüm kişilerin çıkarılabileceği' 'askerî bölgeler' belirleme yetkisi veriyordu. Metinde hiçbir etnik gruptan söz edilmiyordu ama hedefin kim olduğunu herkes biliyordu: Batı Kıyısı'nda yaşayan, üçte ikisi doğuştan Amerikan vatandaşı olan yaklaşık 120.000 Japon kökenli insan. Japonya'dan göç etmiş anne babalarının ise yasalar gereği vatandaş olması yasaktı.",
+          "Bu karar korkudan, söylentiden ve köklü önyargılardan doğdu. Pearl Harbor'dan sonra Japon kökenli Amerikalıların sabotaj ve casusluk yaptığına dair asılsız hikâyeler yaygınlaştı; oysa böyle bir vaka hiçbir zaman kanıtlanmadı. Batı Kıyısı'ndaki politikacılar, gazeteler ve Japon kökenli çiftçilerle rekabet eden tarım çevreleri bu insanların çıkarılmasını istedi. Batı Kıyısı'ndaki ordu komutanı General John DeWitt, sadık olanla olmayanı ayırt etmenin imkânsız olduğunu ileri sürdü. 23 Şubat'ta bir Japon denizaltısının Santa Barbara yakınlarındaki bir petrol tesisini topa tutması ve 24–25 Şubat gecesi Los Angeles'ta yanlış bir hava saldırısı alarmının çılgınca bir uçaksavar ateşine yol açması tedirginliği artırdı.",
+          "Sonraki aylarda ailelere evlerini, çiftliklerini ve işyerlerini satmak ya da terk etmek için yalnızca birkaç gün verildi. Önce bazıları hipodrom ahırlarında kurulmuş geçici 'toplanma merkezlerine', ardından dikenli tellerle ve gözetleme kuleleriyle çevrili, Kaliforniya'daki Manzanar'dan Arkansas'a kadar uzanan on iç bölge kampına götürüldüler. Japon kökenlilerin nüfusun üçte birinden fazlasını oluşturduğu ve ekonomi için hayati önem taşıdığı Hawaii'de ise toplu bir yerinden etme yapılmadı; bu çelişki, 'askerî zorunluluk' iddiasını zayıflatıyordu.",
+          "Onlarca yıl sonra ABD hükümeti bu haksızlığı kabul etti. Federal bir komisyon 1982–83'te, yerinden etmenin 'ırkçı önyargı, savaş histerisi ve siyasi liderliğin başarısızlığı'ndan kaynaklandığı sonucuna vardı; 1988'de Kongre, resmî özür dileyen ve hayatta kalan kamp mağdurlarına tazminat ödeyen Sivil Özgürlükler Yasası'nı çıkardı. Kanada da 1942'nin başlarında Japon kökenli Kanadalıları Pasifik kıyısından benzer biçimde çıkardı. Bu arada Amerika'nın savaş ekonomisi hızlandı: sivil otomobil üretimi şubatta sona erdi ve enerji tasarrufu için yıl boyu süren yaz saati, yani 'Savaş Saati' uygulamasına geçildi."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "Manş Geçişi ve Genişleyen Deniz Savaşı",
+        "paragraphs": [
+          "Alman zırhlıları Scharnhorst ve Gneisenau ile ağır kruvazör Prinz Eugen, 1941'den beri Fransa'nın Brest limanına sığınmıştı ve İngiliz bombardıman uçakları onlara defalarca saldırıyordu. Müttefiklerin Norveç'i işgal etmek üzere olduğuna inanan Hitler, gemilerin Almanya'ya dönmesini emretti. Koramiral Otto Ciliax'a İskoçya'nın çevresini dolaşan uzun yol yerine en kısa yolu izlemesi söylendi: doğrudan Manş Denizi'nden, İngilizlerin burnunun dibinden geçmek.",
+          "Gemiler 11 Şubat gecesi geç saatte, muhripler ve torpido botlarının refakatinde ve havada birbirini izleyen avcı uçaklarının koruması altında Brest'ten gizlice çıktı. Alman radar karıştırması, arızalı İngiliz radarları ve bir dizi aksilik yüzünden filo, 12 Şubat öğle saatlerinde Dover Boğazı'na yaklaşana kadar fark edilmedi. İngiliz saldırıları aceleci ve dağınıktı. Yarbay Eugene Esmonde'un önderliğindeki altı eski Swordfish torpido çift kanatlısı, Alman avcılarından oluşan bir perdeyi yararak saldırdı; hepsi düşürüldü ve Esmonde'a ölümünden sonra Victoria Haçı verildi. Scharnhorst ve Gneisenau mayınlara çarptı, ama üç gemi de 13 Şubat'ta Alman limanlarına ulaştı.",
+          "İngiliz kamuoyu öfkeyle sarsıldı. The Times, Alman amiralinin 1588'de İspanyol Armadası'nın başaramadığını başardığını yazdı. Ne var ki stratejik açıdan 'Manş geçişi' bir Alman geri çekilmesiydi. Büyük gemiler artık Brest'ten Atlantik konvoylarını tehdit edemeyecekti; Gneisenau aynı ay Kiel'de havuzdayken bombalarla harap oldu ve bir daha hiçbir harekâta çıkamadı; Alman su üstü filosu da savaşın geri kalanının büyük kısmını Norveç fiyortlarında atıl bekleyerek geçirecekti.",
+          "Bu arada U-botu taarruzu güneye yayıldı. 16 Şubat'ta Neuland Harekâtı'nda Alman denizaltıları, Venezuela petrolünün büyük kısmını işleyen Hollanda'ya ait Karayip adaları Aruba ve Curaçao açıklarında tankerlere ve rafinerilere saldırdı. ABD doğu kıyısı açıklarında batırmalar korkunç bir hızla sürerken Amerikan deniz komutanları hâlâ konvoy sistemine geçmekte tereddüt ediyordu. Kuzey Buz Denizi'nde ise Kızıl Ordu için Murmansk'a tank ve uçak taşıyan Müttefik konvoyları, Norveç'te üslenmiş Alman gemileri, denizaltıları ve uçaklarından giderek artan bir tehlikeyle karşı karşıyaydı."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Bombardıman Komutanlığı'na Yeni Emirler",
+        "paragraphs": [
+          "RAF Bombardıman Komutanlığı'nın 1940–41'de Almanya'ya yaptığı gece akınları, mürettebatın ve komutanların sandığından çok daha az sonuç vermişti. Bombardıman uçaklarının kendi kameralarıyla çektiği fotoğrafları inceleyen Ağustos 1941 tarihli Butt Raporu, hedefine saldırdığını bildiren mürettebatın ancak üçte birinin hedefin sekiz kilometre yakınına ulaşabildiğini ortaya koymuştu. Geceleri belirli bir hedefi isabetle vurmak şimdilik RAF'ın gücünü aşıyordu; üstelik kayıplar artıyordu.",
+          "14 Şubat 1942'de Hava Bakanlığı yeni bir direktif yayımladı. Bombardıman Komutanlığı'nın 'birincil hedefi' artık 'düşman sivil halkının, özellikle de sanayi işçilerinin morali' olacaktı. Başında Essen, Duisburg, Düsseldorf ve Köln'ün bulunduğu bir sanayi şehirleri listesi hedef olarak belirlendi. Ertesi gün Hava Kurmay Başkanı Sir Charles Portal, nişan noktalarının tek tek fabrikalar ya da tersaneler değil, yerleşim alanları olacağını açıkça belirtti. Direktif, İngiltere'nin savaşın geri kalanında izleyeceği 'bölge bombardımanı' stratejisini resmîleştirdi.",
+          "22 Şubat'ta Hava Mareşali Arthur Harris, Bombardıman Komutanlığı'nı devraldı. Sözünü sakınmayan ve tek bir hedefe kilitlenen Harris, Alman şehirlerini yok etmenin Almanya'nın savaşma iradesini ve gücünü kırabileceğine inanıyordu. Devraldığı kuvvet, çoğu eskimiş, yalnızca birkaç yüz kullanılabilir bombardıman uçağından ibaretti; ama Lancaster gibi yeni dört motorlu uçaklar ve mürettebatın hedefi bulmasına yardım edecek Gee adlı bir radyo seyrüsefer sistemi kullanıma girmeye başlıyordu.",
+          "Bilgi, bombalar kadar önemli olabiliyordu. 27–28 Şubat gecesi Binbaşı John Frost komutasındaki İngiliz paraşütçüler, Fransa kıyısındaki Bruneval köyü yakınlarına indi, bir Alman radar istasyonunu ele geçirdi ve istasyondaki Würzburg radarının önemli parçalarını, esir aldıkları bir operatörle birlikte alıp teknelerle geri döndü. Genç bilim insanı R. V. Jones'un yardımıyla planlanan baskın, İngiliz uzmanlarının Alman hava savunmasını incelemesine ve onu şaşırtmanın yollarını geliştirmesine imkân verdi; bu da pek çok bombardıman mürettebatının hayatını kurtaracaktı."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Karlar Altında Çıkmaz",
+        "paragraphs": [
+          "Şubata gelindiğinde Sovyet kış taarruzu hızını yitirmişti. Vyazma yakınlarında, Almanların elindeki toprakların derinliklerinde Sovyet 33. Ordusu, General Pavel Belov'un süvari kolordusu ve hatların gerisine indirilmiş paraşüt birlikleri kuşatılmıştı; havadan ikmal edilerek ve partizanların yardımıyla aylarca birbirinden kopuk cepler hâlinde savaştılar. Moskova'nın kuzeybatısında Kızıl Ordu'nun atılımları cepheyi girintili çıkıntılı bir çizgiye çevirmişti; ormanlarda Alman ve Sovyet birlikleri iç içe geçmişti.",
+          "En çarpıcı sonuç Demyansk cebiydi. 8 Şubat'ta Sovyet kuvvetleri İlmen Gölü'nün güneyinde, 90.000 ile 100.000 arasında askerden oluşan Alman 2. Kolordusu'nu kuşattı. Almanlara yarma harekâtı yapmak yerine mevzilerini tutmaları emredildi ve Luftwaffe onları iki aydan uzun süre havadan besledi; yiyecek, yakıt ve cephane taşıdı, yaralıları tahliye etti. Hava köprüsü nakliye uçakları ve mürettebatı bakımından ağır bir bedelle başarıya ulaştı ve Hitler ile Göring'i, kuşatılmış bir ordunun havadan ayakta tutulabileceğine ikna etti. Bu ders, aynı yılın sonunda Stalingrad'da felakete dönüşecekti.",
+          "Daha kuzeyde Sovyet 2. Şok Ordusu, Leningrad'a ulaşmak amacıyla Volhov Nehri boyunca Alman hatlarını yararak Lyuban'a doğru ilerledi; ama Almanların iki yandan tehdit edebildiği, bataklık ve ormanlardan geçen dar bir koridora girmişti. Leningrad'da donmuş Ladoga Gölü üzerinden yapılan tahliyeler kışın son aylarında yüz binlerce insanı şehirden çıkardı. Kırım'da ise yeni kurulan Kırım Cephesi, 27 Şubat'ta Kerç Yarımadası'ndan pahalıya patlayan saldırıların ilkini başlattı, ama cepheyi yaramadı.",
+          "23 Şubat'ta, Kızıl Ordu Günü'nde, Stalin 55 numaralı Günlük Emri'ni yayımladı. Emir kış zaferlerini övüyor ve Hitler rejiminin yıkılacağını öngörüyordu; ama aynı zamanda dikkatli bir ayrım da yapıyordu: 'Hitlerler gelir, gider; ama Alman halkı, Alman devleti kalır.' Bu söz hem Alman askerlerine hem de Stalin'in müttefiklerine yönelikti ve Sovyetler Birliği'nin Almanya'yı bir ulus olarak yok etmeye değil, Nazizme karşı savaştığını ima ediyordu. Londra'daki kaygılı gözlemcilere göre ise Stalin'in bütün seçenekleri açık tuttuğunun da bir işaretiydi."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "İşgal Altındaki Avrupa ve Reich",
+        "paragraphs": [
+          "İşgal altındaki Norveç'te Almanlar, 1 Şubat 1942'de Vidkun Quisling'i 'Başbakan' ilan etti. Adı İngilizcede şimdiden 'hain' anlamına gelen bir kelimeye dönüşmüş olan Quisling, Norveç toplumunu Nazi tarzı örgütlere zorla sokmaya çalıştı. Öğretmenler ve din adamları direndi. Lüteriyen devlet kilisesinin piskoposları şubatta devlet görevlerinden istifa etti; binlerce öğretmen de Nazi denetimindeki yeni bir sendikaya katılmayı reddetti. Sonraki haftalarda yüzlercesi tutuklanıp ülkenin uzak kuzeyinde ağır işlerde çalıştırılmak üzere gönderildi; ama okulları Nazileştirme kampanyası başarısız oldu.",
+          "Vichy Fransası'nda Mareşal Pétain rejimi, savaş öncesi Üçüncü Cumhuriyet'in önderlerini yargılamaya kalkıştı. 19 Şubat'ta açılan Riom davası, eski başbakanlar Léon Blum ile Édouard Daladier'nin ve General Maurice Gamelin'in 1940 yenilgisinden sorumlu olduğunu kanıtlamayı amaçlıyordu. Sanıklar ise durumu tersine çevirerek silahlanmanın başkalarınca, bu arada eski savaş bakanı olarak bizzat Pétain tarafından nasıl engellendiğini gösterdi. Dava hem Vichy'yi hem de Almanları utandırdı; nisanda ertelendi ve bir daha görülmedi.",
+          "Almanya'da 8 Şubat'taki bir uçak kazası, Silahlanma ve Mühimmat Bakanı, otobanların ve Batı Seddi'nin kurucusu Fritz Todt'u öldürdü. Hitler aynı gün gözde mimarı Albert Speer'i onun yerine atadı. Henüz 36 yaşındaki Speer'e daha sonra bir 'üretim mucizesi' yaratmış olma payesi verilecekti. Adam Tooze gibi tarihçiler ise bu artışın büyük ölçüde Todt döneminde başlatılan reformlara ve zorunlu işçilerin ve işgal altındaki Avrupa'nın acımasızca sömürülmesine dayandığını ortaya koymuştur.",
+          "Cephelerin gerisinde Wannsee'de kararlaştırılanlar hayata geçiriliyordu. Lodz gettosundan Chełmno ölüm merkezine sürgünler şubat sonunda yeniden başladı; Genel Valilik'te ise yeni ölüm kamplarından oluşan bir zincirin hazırlıkları sürüyordu. Almanya'daki Yahudiler her hafta biraz daha fazla haklarından yoksun bırakılıyordu. Romen yönetimindeki Ukrayna toprağı Transnistria'da ise sürgün edilmiş Romanyalı ve yerli binlerce Yahudi, Romen makamlarının yönettiği kamplarda ve gettolarda açlık, salgın hastalıklar ve katliamlar yüzünden hayatını kaybetti."
+        ]
+      },
+      {
+        "theater": "middle-east",
+        "heading": "Kahire: Saray Kapısında Tanklar",
+        "paragraphs": [
+          "Mısır kâğıt üzerinde bağımsızdı ama fiilen İngiltere'nin Orta Doğu'daki savaş çabasının üssüydü. Genç Kral Faruk'un çevresindekiler de dahil olmak üzere pek çok Mısırlı, bir Mihver zaferinin İngiliz egemenliğine son vereceğini umuyordu. Rommel Libya'da yeniden ilerlerken Kahire'de öğrenciler onu destekleyen gösteriler yaptı. İngiliz Büyükelçisi Sir Miles Lampson, Faruk'tan, halk arasında sevilen ve İngiltere ile çalışmaya hazır olan Vefd Partisi lideri Mustafa Nahhas Paşa'nın başkanlığında bir hükümet kurmasını istedi.",
+          "Kral tereddüt edince Lampson harekete geçti. 4 Şubat akşamı İngiliz tankları ve askerleri Abdin Sarayı'nı kuşattı; büyükelçi içeri bir ültimatomla girdi: ya Nahhas'ı atayacak ya da tahttan çekilecekti. Faruk boyun eğdi. Olay Mısır'ı savaşın geri kalanı için güvence altına aldı, ama monarşiyi ve Mısırlı milliyetçileri derinden aşağıladı. Bunların arasında on yıl sonra Faruk'u devirecek olan Cemal Abdünnasır ve Enver Sedat gibi genç subaylar da vardı.",
+          "Bölgenin geri kalanında Müttefikler denetimlerini sıkılaştırdı. Ocakta Tahran'da imzalanan antlaşma, İran'ın İngiliz-Sovyet işgalini resmîleştirmişti; İran, Batı'dan Sovyetler Birliği'ne giden yardımların güney güzergâhı olan 'İran Koridoru'na dönüşüyordu. Tarafsız Türkiye açısından, İran'da ve Irak'ta İngiliz ve Sovyet ordularının, Suriye'de İngiliz ve Özgür Fransız kuvvetlerinin, Libya'da da Rommel'in ordusunun bulunması, güney ve doğu sınırlarının neredeyse her kesiminde ya da yakınında büyük devlet ordularının durduğu anlamına geliyordu."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Struma ve Atatürk Bulvarı'ndaki Bomba",
+      "paragraphs": [
+        "24 Şubat sabahı Almanya'nın Ankara Büyükelçisi Franz von Papen, eşiyle birlikte Atatürk Bulvarı'nda, Alman Büyükelçiliği'nin yakınlarında yürürken birkaç metre arkalarında bir bomba patladı. Bombayı taşıyan genç adam anında öldü; Papen çifti yere savruldu ama hafif yaralarla kurtuldu. Söylentiler İngiliz ajanlarından Papen'in Berlin'deki düşmanlarına kadar herkesi suçluyordu. Ancak Türk polisi kısa sürede izi, Türkiye'deki Sovyet kurumlarında çalışan Georgi Pavlov ve Leonid Kornilov adlı iki kişiye ve onlara yardım eden iki Türk'e kadar sürdü.",
+        "Olay diplomatik bir fırtınaya dönüştü. Moskova her türlü ilgisini reddetti ve soruşturmayı Sovyet karşıtı bir provokasyon olarak kınadı. Sovyetlerin Boğazlar üzerindeki emellerinden zaten kaygı duyan Türk yöneticilere göre saldırı, Türkiye'yi savaşa sürükleme girişimine benziyordu: Türk topraklarında öldürülmüş bir Alman büyükelçisi, Hitler'e ağır taleplerde, hatta daha kötüsünde bulunmak için bahane verebilirdi. Ankara, davanın bir Türk mahkemesinde açık olarak görülmesinde ısrar etti; bu, tarafsızlığını iki büyük komşusuna karşı da savunacağını gösteren bir tavırdı. Onlarca yıl sonra Sovyet istihbaratının kıdemli isimlerinden Pavel Sudoplatov, anılarında suikast girişiminin gerçekten de bir NKVD operasyonu olduğunu yazdı.",
+        "Aynı gün Struma faciası yaşandı. İstanbul'da on hafta demirli kalan geminin yolcularının Filistin'e girmesine İngiltere hâlâ izin vermezken Türk makamları bu çıkmaza son verdi. 23 Şubat'ta polis, motoru hâlâ çalışmayan geminin denetimini ele aldı; Struma çekilerek Boğaz'dan Karadeniz'e çıkarıldı ve orada kendi hâline bırakıldı. 24 Şubat sabahı erken saatlerde Sovyet denizaltısı Şç-213 tarafından torpillendi; Sovyet denizaltılarına, Mihver'e ikmal ulaşmasını önlemek için bu sulardaki gemileri batırma emri verilmişti. Gemi birkaç dakika içinde battı. Ölü sayısına ilişkin tahminler 768 ile 791 arasında değişiyor; bunların yüz kadarı çocuktu. Tek bir kurtulan vardı: buz gibi denizde bir enkaz parçasına tutunarak bir gün kadar dayanan ve sonunda kurtarılan 19 yaşındaki David Stoliar.",
+        "Struma'nın sorumluluğu bugün de tartışılıyor. 1939 Beyaz Kitabı çerçevesinde Filistin'e Yahudi göçünü sınırlamaya kararlı olan İngiliz hükümeti, iş işten geçene kadar giriş izni vermedi; sonunda bazı çocukları kabul etmeyi kabullendi, ama bu düzenleme hiçbir zaman hayata geçirilmedi. Başka hiçbir ülkenin kabul etmediği mültecilere sığınak olmak istemeyen ve Romanya'dan yeni teknelerin gelmesine emsal oluşturmaktan çekinen Türk hükümeti, yolcuların karaya çıkmasına izin vermedi ve sonunda çaresiz gemiyi denize geri gönderdi. Torpido ise Sovyetlerindi. Batma olayı Filistin'deki Yahudiler arasında öfke uyandırdı, İngiliz Parlamentosu'nda sorulara yol açtı ve savaş yıllarındaki Türkiye tarihinin en acı sayfalarından biri olarak kaldı."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "…harekâtınızın birincil hedefi artık düşman sivil halkının, özellikle de sanayi işçilerinin morali üzerinde yoğunlaşmalıdır.",
+        "speaker": "Bölge Bombardımanı Direktifi",
+        "role": "Hava Bakanlığı'nın RAF Bombardıman Komutanlığı'na gönderdiği, Hava Tuğgenerali Norman Bottomley imzalı direktif",
+        "date": "1942-02-14",
+        "context": "İngiltere'nin Alman şehirlerini hedef alan stratejisini resmîleştiren direktif.",
+        "sourceIds": [
+          "g06-107",
+          "g06-105"
+        ]
+      },
+      {
+        "quote": "Koramiral Ciliax, Medina Sidonia Dükü'nün başaramadığını başardı… On yedinci yüzyıldan bu yana kendi sularımızda deniz gücünün gururunu bundan daha çok incitecek bir şey olmamıştı.",
+        "speaker": "The Times",
+        "role": "Londra gazetesi, başyazı",
+        "date": "1942-02-14",
+        "context": "Alman filosunun Manş Denizi'nden geçip gitmesine tepki.",
+        "sourceIds": [
+          "g06-098"
+        ]
+      },
+      {
+        "quote": "Hepinize ağır ve etkileri uzağa uzanacak bir askerî yenilginin gölgesinde sesleniyorum. Bu, bir İngiliz ve İmparatorluk yenilgisidir. Singapur düştü.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1942-02-15",
+        "context": "Teslimiyet günü akşamı BBC'de yaptığı radyo konuşması.",
+        "sourceIds": [
+          "g06-122",
+          "g06-134"
+        ]
+      },
+      {
+        "quote": "…savaşın başarıyla sürdürülmesi, casusluğa ve ulusal savunma malzemesine, tesislerine ve hizmetlerine yönelik sabotaja karşı mümkün olan her türlü korumayı gerektirmektedir…",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "ABD Başkanı",
+        "date": "1942-02-19",
+        "context": "Japon kökenli Amerikalıların yerinden edilmesini meşrulaştırmak için kullanılan 9066 sayılı Başkanlık Kararnamesi'nin giriş bölümü.",
+        "sourceIds": [
+          "g06-123",
+          "g06-133"
+        ]
+      },
+      {
+        "quote": "Tarih gösteriyor ki Hitlerler gelir, gider; ama Alman halkı, Alman devleti kalır.",
+        "speaker": "Josef Stalin",
+        "role": "Sovyet lider ve Halk Savunma Komiseri",
+        "date": "1942-02-23",
+        "context": "Kızıl Ordu Günü'nde yayımlanan 55 numaralı Günlük Emir (çeviri; ifadeler baskıdan baskıya küçük farklar gösterir).",
+        "sourceIds": [
+          "g06-050"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Brian P. Farrell",
+        "work": "The Defence and Fall of Singapore 1940–1942 (2005)",
+        "point": "Farrell'e göre yenilginin faturası yalnızca Percival'e kesilemez: yenilgi, İngiltere'nin artık sahip olmadığı bir filoyu göndermeye dayanan eski bir imparatorluk stratejisinden, modern uçak eksikliğinden, kötü eşgüdümlenmiş komutadan ve Orta Doğu'yu ve SSCB'ye yardımı Malaya'nın önüne koyan önceliklerden doğmuştur.",
+        "sourceIds": [
+          "g06-072"
+        ]
+      },
+      {
+        "historian": "Hayashi Hirofumi",
+        "work": "'The Battle of Singapore, the Massacre of Chinese and Understanding of the Issue in Postwar Japan' (2009)",
+        "point": "Hayashi, Sook Ching'in cephedeki askerlerin kendiliğinden yaptığı bir aşırılık değil, Yamashita'nın 25. Ordu karargâhında planlanıp emredilen bir operasyon olduğunu; Japon subaylarının savaştan sonra kabul ettiği 5.000 civarındaki kurban sayısının da gerçeğin çok altında kaldığını gösterir.",
+        "sourceIds": [
+          "g06-075"
+        ]
+      },
+      {
+        "historian": "Greg Robinson",
+        "work": "By Order of the President: FDR and the Internment of Japanese Americans (2001)",
+        "point": "Robinson, 9066 sayılı Kararname'nin kişisel sorumluluğunun Roosevelt'e ait olduğunu ve kararın gerçek bir askerî zorunluluktan çok, Roosevelt'in Japon kökenli Amerikalıları yabancı ve kaynaşamaz bir topluluk olarak gören eski düşüncelerinden beslendiğini savunur.",
+        "sourceIds": [
+          "g06-126"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "The Bombing War: Europe 1939–1945 (2013)",
+        "point": "Overy, Şubat 1942 direktifini bir başarısızlığın ürünü olarak açıklar: Bombardıman Komutanlığı geceleri belirli hedefleri vuramadığı için planlamacılar şehrin tamamını ve işçilerinin moralini hedef hâline getirdi; bu tercih hava savaşının geri kalanını biçimlendirdi.",
+        "sourceIds": [
+          "g06-102"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 80.000",
+        "label": "15 Şubat'ta Singapur'da esir düşen İngiliz, Hintli ve Avustralyalı asker"
+      },
+      {
+        "value": "5.000–50.000+",
+        "label": "Sook Ching katliamının tahmini kurban sayısı (tahminler çok farklı)"
+      },
+      {
+        "value": "242",
+        "label": "19 Şubat'ta Darwin'i iki dalga hâlinde bombalayan Japon uçağı; yaklaşık 240 kişi öldü"
+      },
+      {
+        "value": "≈ 2.300",
+        "label": "27 Şubat'taki Cava Denizi Muharebesi'nde ölen Müttefik denizci"
+      },
+      {
+        "value": "≈ 120.000",
+        "label": "9066 sayılı Kararname ile Batı Kıyısı'ndan çıkarılan Japon kökenli Amerikalı; üçte ikisi ABD vatandaşıydı"
+      },
+      {
+        "value": "≈ 768–791",
+        "label": "24 Şubat'ta Struma batırıldığında ölen insan; tek kurtulan var"
+      },
+      {
+        "value": "6",
+        "label": "Manş'ta Alman gemilerine saldırırken kaybedilen Swordfish torpido uçağı; 18 havacıdan 13'ü öldü"
+      }
+    ],
+    "whyItMatters": "Şubat 1942, Britanya İmparatorluğu'nun savaşındaki en dip noktaydı. Singapur'un düşüşü Asya'da Avrupalıların yenilmezliği efsanesini yıktı, Avustralya'yı savunmasız bıraktı, Hindistan'ı tehdit altına soktu ve Japonya'nın Hint Adaları'ndaki petrolü fethetmesinin yolunu açtı. İngiltere'nin kendi sularında Manş geçişi Kraliyet Donanması'nı küçük düşürdü; Bölge Bombardımanı Direktifi ise İngiltere'yi, 1945'e kadar yüz binlerce sivilin ölümüne yol açacak bir Alman şehirleri kampanyasına bağladı. ABD'de korku ve önyargı, devletin daha sonra kendisinin de kabul ettiği bir haksızlık olan 9066 sayılı Kararname'yi doğurdu. Türkiye için 24 Şubat'ın çifte şoku, yani Struma ve Ankara'daki bomba, sınırlarının hemen ötesinde kükreyen bir savaştan etkilenmeden kalmanın ne kadar zor olduğunu gösterdi."
+  },
+  "sourceIds": [
+    "g06-001",
+    "g06-002",
+    "g06-003",
+    "g06-004",
+    "g06-005",
+    "g06-006",
+    "g06-007",
+    "g06-009",
+    "g06-010",
+    "g06-031",
+    "g06-032",
+    "g06-033",
+    "g06-034",
+    "g06-035",
+    "g06-036",
+    "g06-037",
+    "g06-040",
+    "g06-042",
+    "g06-044",
+    "g06-045",
+    "g06-046",
+    "g06-049",
+    "g06-050",
+    "g06-051",
+    "g06-055",
+    "g06-056",
+    "g06-062",
+    "g06-063",
+    "g06-064",
+    "g06-066",
+    "g06-069",
+    "g06-072",
+    "g06-073",
+    "g06-074",
+    "g06-075",
+    "g06-076",
+    "g06-078",
+    "g06-086",
+    "g06-090",
+    "g06-094",
+    "g06-095",
+    "g06-096",
+    "g06-097",
+    "g06-098",
+    "g06-101",
+    "g06-102",
+    "g06-104",
+    "g06-105",
+    "g06-107",
+    "g06-120",
+    "g06-122",
+    "g06-123",
+    "g06-124",
+    "g06-125",
+    "g06-126",
+    "g06-128",
+    "g06-133",
+    "g06-134",
+    "g06-136"
+  ]
+}

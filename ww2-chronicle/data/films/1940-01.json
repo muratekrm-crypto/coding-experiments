@@ -1,0 +1,98 @@
+{
+  "id": "1940-01",
+  "title": { "en": "The Frozen Road", "tr": "Donmuş Yol" },
+  "logline": {
+    "en": "In the coldest weeks of the Phoney War, Finnish ski troops annihilate a Soviet division, Britain listens over its ration books, and a lost plane carries Hitler's secrets into Belgium.",
+    "tr": "Garip Savaş'ın en soğuk haftalarında kayaklı Fin askerleri bir Sovyet tümenini yok eder, İngilizler karne defterlerinin başında radyo dinler ve yolunu kaybetmiş bir uçak Hitler'in sırlarını Belçika'ya taşır."
+  },
+  "newCharacters": [
+    { "id": "soldier_fi", "name": { "en": "Finnish ski trooper", "tr": "Kayaklı Fin askeri" }, "look": "lean, weathered face with frost on the eyebrows; white snow-camouflage smock and hood over a grey wool uniform; fur-lined cap; skis and poles; submachine gun slung across the chest" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          { "name": { "en": "Suomussalmi", "tr": "Suomussalmi" }, "lon": 28.9, "lat": 64.89, "kind": "battle" },
+          { "name": { "en": "Raate road", "tr": "Raate yolu" }, "lon": 29.4, "lat": 64.83, "kind": "battle" },
+          { "name": { "en": "Karelian Isthmus", "tr": "Karelya Kıstağı" }, "lon": 29.5, "lat": 60.6, "kind": "battle" },
+          { "name": { "en": "Mechelen-aan-de-Maas", "tr": "Mechelen-aan-de-Maas" }, "lon": 5.69, "lat": 50.96, "kind": "city" },
+          { "name": { "en": "London", "tr": "Londra" }, "lon": -0.13, "lat": 51.51, "kind": "city" },
+          { "name": { "en": "Erzincan", "tr": "Erzincan" }, "lon": 39.49, "lat": 39.75, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [30.6, 64.8], "to": [28.95, 64.88], "side": "soviet" },
+          { "from": [30.3, 59.95], "to": [28.9, 60.65], "side": "soviet" }
+        ]
+      },
+      "caption": { "en": "JANUARY 1940", "tr": "OCAK 1940" },
+      "characters": [],
+      "action": "Snow drifts across a darkened map of Europe. Red Soviet arrows push into Finland and stall; a single pulse marks a crash site in Belgium, another the ruins of Erzincan.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "January 1940. In the West, the armies wait. In the frozen north, Finland fights for its life.", "tr": "Ocak 1940. Batı'da ordular bekliyor. Donmuş kuzeyde Finlandiya varlık savaşı veriyor." },
+        { "speaker": "narrator", "type": "narration", "en": "Soviet divisions have pushed into the forests of Finland's narrow waist, aiming to cut the country in two.", "tr": "Sovyet tümenleri, ülkeyi ikiye bölmek için Finlandiya'nın dar belindeki ormanlara dalmıştır." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "forest", "units": ["infantry", "horses", "trucks", "tanks"], "side": "mixed", "time": "night", "weather": "snow" },
+      "caption": { "en": "RAATE ROAD, FINLAND · 4–8 JANUARY 1940", "tr": "RAATE YOLU, FİNLANDİYA · 4-8 OCAK 1940" },
+      "characters": ["soldier_fi", "soldier_su"],
+      "action": "White-clad ski troops glide between black pines toward a column of trucks and horses frozen on a single road; campfires flare, then go dark one by one.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "The Soviet 44th Division is strung out along one forest road, at far below minus 30 degrees.", "tr": "Sovyet 44. Tümeni tek bir orman yolu boyunca uzanmış, eksi 30 derecenin çok altında donmaktadır." },
+        { "speaker": "narrator", "type": "narration", "en": "Finnish ski troops cut the column into pockets they call 'motti' — stacks of logs waiting to be chopped.", "tr": "Kayaklı Fin askerleri kolu “motti” dedikleri ceplere böler: kesilmeyi bekleyen odun yığınları." },
+        { "speaker": "narrator", "type": "narration", "en": "By 8 January the division is gone. Of some 17,000 men, about 1,000 are captured and 700 escape.", "tr": "8 Ocak'ta tümen yok olmuştur. Yaklaşık 17.000 askerden 1.000 kadarı esir düşer, 700 kadarı kaçabilir." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "uk", "time": "night", "weather": "snow" },
+      "caption": { "en": "LONDON · 20 JANUARY 1940", "tr": "LONDRA · 20 OCAK 1940" },
+      "characters": ["churchill", "civilian_woman", "civilian_man"],
+      "action": "Ration books lie on the kitchen table beside a tiny block of butter; a family leans toward the glowing wireless as Churchill's voice fills the dark room.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Twelve days earlier rationing began: 4 oz of bacon, 4 oz of butter, 12 oz of sugar a week.", "tr": "On iki gün önce karne başlamıştır: haftada 4 ons pastırma, 4 ons tereyağı, 12 ons şeker." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g02-011", "g02-012"], "en": "Each one hopes that if he feeds the crocodile enough, the crocodile will eat him last.", "tr": "Her biri, timsahı yeterince beslerse timsahın kendisini en son yiyeceğini umuyor." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g02-011"], "en": "All of them hope that the storm will pass before their turn comes to be devoured.", "tr": "Hepsi, sıra kendilerine gelip yutulmadan önce fırtınanın geçip gideceğini umuyor." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g02-011", "g02-014"], "en": "Only Finland — superb, nay, sublime — in the jaws of peril — Finland shows what free men can do.", "tr": "Yalnız Finlandiya —muhteşem, hatta yüce— tehlikenin kıskacında, özgür insanın neler yapabileceğini gösteriyor." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "fire", "background": "dark" },
+      "caption": { "en": "VUCHT, BELGIUM · 10 JANUARY 1940", "tr": "VUCHT, BELÇİKA · 10 OCAK 1940" },
+      "characters": ["officer"],
+      "action": "In a Belgian guardroom a German staff officer's face glows orange as he thrusts singed papers into a stove; a Belgian hand snatches them back.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "A German plane, lost over the snow, lands in neutral Belgium. Aboard: plans for the invasion of the West.", "tr": "Karın üstünde yolunu kaybeden bir Alman uçağı tarafsız Belçika'ya iner. İçinde: Batı'nın işgal planları." },
+        { "speaker": "narrator", "type": "narration", "en": "Major Reinberger fails to burn them. Hitler postpones the attack until spring.", "tr": "Binbaşı Reinberger onları yakmayı başaramaz. Hitler taarruzu bahara erteler." },
+        { "speaker": "narrator", "type": "narration", "en": "His planners begin to look south — toward the forests of the Ardennes.", "tr": "Plancıları gözlerini güneye, Ardennes ormanlarına çevirmeye başlar." }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "generic", "state": "ruins", "time": "day" },
+      "caption": { "en": "ERZİNCAN, TURKEY · JANUARY 1940", "tr": "ERZİNCAN · OCAK 1940" },
+      "characters": ["civilian_man", "civilian_woman", "soldier_tr"],
+      "action": "Snow falls on collapsed mud-brick houses; soldiers and townspeople dig with bare hands while a relief train steams in the distance.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "In eastern Turkey, the Erzincan earthquake of 27 December has killed nearly 33,000 people.", "tr": "Doğu Türkiye'de 27 Aralık'taki Erzincan depremi yaklaşık 33.000 can almıştır." },
+        { "speaker": "narrator", "type": "narration", "en": "On 18 January Ankara passes the National Protection Law to control prices, goods and labour.", "tr": "18 Ocak'ta Ankara, fiyatları, malları ve emeği denetlemek için Millî Korunma Kanunu'nu çıkarır." }
+      ]
+    },
+    {
+      "kit": "warroom",
+      "params": { "type": "map-table", "region": "east-europe" },
+      "caption": { "en": "NORTH-WESTERN FRONT, NEAR LENINGRAD · LATE JANUARY 1940", "tr": "KUZEYBATI CEPHESİ, LENİNGRAD YAKINLARI · OCAK 1940 SONU" },
+      "characters": ["timoshenko", "officer"],
+      "action": "Under a hanging lamp, Timoshenko pushes rows of artillery markers toward a thin line drawn across the Karelian Isthmus.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Stalin hands the war to Semyon Timoshenko, who masses guns and retrains his troops for one great blow.", "tr": "Stalin savaşı Timoşenko'ya verir. O da topları yığar, askerlerini tek büyük darbe için yeniden eğitir." },
+        { "speaker": "narrator", "type": "narration", "en": "On 29 January Moscow quietly signals it will talk peace with Helsinki. But first, the guns will speak.", "tr": "29 Ocak'ta Moskova, Helsinki ile barışa hazır olduğunu sessizce bildirir. Ama önce toplar konuşacak." }
+      ]
+    }
+  ],
+  "sourceIds": ["g02-001", "g02-002", "g02-004", "g02-005", "g02-008", "g02-011", "g02-012", "g02-014", "g02-016", "g02-022", "g02-029", "g02-048"]
+}

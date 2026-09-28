@@ -1,0 +1,107 @@
+{
+  "id": "1941-04",
+  "title": { "en": "The Balkans Fall", "tr": "Balkanlar Düşüyor" },
+  "logline": {
+    "en": "Belgrade burns, Yugoslavia and Greece collapse, Tobruk holds, Stalin embraces the German ambassador — and Turkey finds Hitler's army along its whole European border.",
+    "tr": "Belgrad yanar, Yugoslavya ve Yunanistan çöker, Tobruk direnir, Stalin Alman büyükelçisini kucaklar — ve Türkiye bütün Avrupa sınırı boyunca Hitler'in ordusuyla yüz yüze gelir."
+  },
+  "newCharacters": [
+    { "id": "schulenburg", "name": { "en": "Count Friedrich-Werner von der Schulenburg", "tr": "Kont Friedrich-Werner von der Schulenburg" }, "look": "tall, elderly German aristocrat and diplomat in his mid-sixties; long lean face, grey hair, small neat moustache; dark overcoat with fur collar, homburg hat, gloves; courteous, reserved bearing" }
+  ],
+  "scenes": [
+    {
+      "kit": "city",
+      "params": { "city": "belgrade", "state": "bombing", "time": "dawn" },
+      "caption": { "en": "BELGRADE · 6 APRIL 1941", "tr": "BELGRAD · 6 NİSAN 1941" },
+      "characters": [],
+      "action": "Dawn over the Danube and Sava; dive bombers scream down on the city centre; the dome of a library collapses in flame and pages drift through the smoke.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Sunday, 6 April. Without a declaration of war, the Luftwaffe bombs Belgrade.", "tr": "6 Nisan Pazar. Luftwaffe, savaş ilan etmeden Belgrad'ı bombalar." },
+        { "speaker": "narrator", "type": "narration", "en": "Thousands are killed. The National Library burns with its medieval manuscripts.", "tr": "Binlerce kişi ölür. Ulusal Kütüphane, ortaçağ elyazmalarıyla birlikte yanar." }
+      ]
+    },
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          { "name": { "en": "Belgrade", "tr": "Belgrad" }, "lon": 20.46, "lat": 44.82, "kind": "bombing" },
+          { "name": { "en": "Zagreb", "tr": "Zagreb" }, "lon": 15.98, "lat": 45.81, "kind": "city" },
+          { "name": { "en": "Thessaloniki", "tr": "Selanik" }, "lon": 22.94, "lat": 40.64, "kind": "battle" },
+          { "name": { "en": "Athens", "tr": "Atina" }, "lon": 23.73, "lat": 37.98, "kind": "surrender" }
+        ],
+        "arrows": [
+          { "from": [15.4, 47.0], "to": [15.98, 45.81], "side": "axis" },
+          { "from": [19.5, 46.2], "to": [20.46, 44.82], "side": "axis" },
+          { "from": [22.9, 42.3], "to": [22.94, 40.64], "side": "axis" },
+          { "from": [22.94, 40.64], "to": [23.73, 37.98], "side": "axis" }
+        ]
+      },
+      "caption": { "en": "YUGOSLAVIA AND GREECE · 6–27 APRIL 1941", "tr": "YUGOSLAVYA VE YUNANİSTAN · 6–27 NİSAN 1941" },
+      "characters": [],
+      "action": "Axis arrows converge on Yugoslavia from north, east and west; another column slices south through Greece to Athens.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "German, Italian and Hungarian armies tear Yugoslavia apart. After twelve days it surrenders.", "tr": "Alman, İtalyan ve Macar orduları Yugoslavya'yı parçalar. On iki gün sonra ülke teslim olur." },
+        { "speaker": "narrator", "type": "narration", "en": "In Greece, German tanks outflank the defenders. On 27 April they enter Athens.", "tr": "Yunanistan'da Alman tankları savunmayı kuşatır. 27 Nisan'da Atina'ya girerler." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "desert", "units": ["tanks", "infantry", "artillery"], "side": "mixed", "time": "night", "weather": "dust" },
+      "caption": { "en": "TOBRUK · 13–14 APRIL 1941", "tr": "TOBRUK · 13–14 NİSAN 1941" },
+      "characters": ["soldier_uk", "soldier_de"],
+      "action": "German tanks grind through the wire in a dust storm; Australian infantry lie low in their trenches and let them pass, then rise behind them as field guns flash.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "In Libya, Rommel has retaken almost everything the British won. Only Tobruk holds out.", "tr": "Libya'da Rommel, İngilizlerin kazandığı neredeyse her şeyi geri almıştır. Yalnızca Tobruk direnir." },
+        { "speaker": "narrator", "type": "narration", "en": "German tanks break through the wire — and are driven back. The siege will last eight months.", "tr": "Alman tankları tel örgüleri aşar — ve geri püskürtülür. Kuşatma sekiz ay sürecektir." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "kremlin", "action": "toast", "time": "day" },
+      "caption": { "en": "MOSCOW · 13 APRIL 1941", "tr": "MOSKOVA · 13 NİSAN 1941" },
+      "characters": ["stalin", "matsuoka", "molotov", "schulenburg"],
+      "action": "Glasses are raised over the signed pact; then, on a crowded station platform, Stalin turns and throws an arm around the tall German ambassador.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Japan and the Soviet Union sign a neutrality pact.", "tr": "Japonya ile Sovyetler Birliği bir tarafsızlık paktı imzalar." },
+        { "speaker": "narrator", "type": "narration", "en": "At the station, Stalin puts his arm around the German ambassador.", "tr": "İstasyonda Stalin, kolunu Alman büyükelçisinin omzuna atar." },
+        { "speaker": "stalin", "type": "reported", "sourceIds": ["g04-127", "g04-104"], "en": "We must remain friends and you must now do everything to that end!", "tr": "Dost kalmalıyız ve siz de artık bunun için her şeyi yapmalısınız!" },
+        { "speaker": "narrator", "type": "narration", "en": "Ten weeks later, Germany will invade the Soviet Union.", "tr": "On hafta sonra Almanya Sovyetler Birliği'ne saldıracaktır." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "evacuation", "time": "night", "weather": "clear" },
+      "caption": { "en": "SOUTHERN GREECE · 24–30 APRIL 1941", "tr": "GÜNEY YUNANİSTAN · 24–30 NİSAN 1941" },
+      "characters": ["soldier_uk", "sailor"],
+      "action": "Lines of exhausted soldiers wade out from a moonlit beach to small boats; darkened destroyers wait offshore; burning vehicles glow among the olive trees.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "From the beaches of southern Greece, the Royal Navy takes off some 50,000 soldiers by night.", "tr": "Kraliyet Donanması, güney Yunanistan'ın kumsallarından geceleri 50 bin kadar askeri tahliye eder." },
+        { "speaker": "narrator", "type": "narration", "en": "Thousands are left behind. On 27 April the swastika flies over the Acropolis.", "tr": "Binlercesi geride kalır. 27 Nisan'da gamalı haç Akropolis'te dalgalanır." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "uk", "time": "night", "weather": "rain" },
+      "caption": { "en": "LONDON · 27 APRIL 1941", "tr": "LONDRA · 27 NİSAN 1941" },
+      "characters": ["churchill"],
+      "action": "A blacked-out room lit only by the wireless dial; a family listens as Churchill ends his broadcast with the words of a poem.",
+      "lines": [
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g04-151", "g04-081"], "en": "And not by eastern windows only, when daylight comes, comes in the light;", "tr": "Gün doğduğunda ışık yalnızca doğudaki pencerelerden girmez;" },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g04-151", "g04-081"], "en": "in front the sun climbs slow, how slowly, but westward, look, the land is bright.", "tr": "önde güneş ağır ağır, ne kadar da ağır yükselir; ama batıya bakın, toprak aydınlık." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "lamp", "background": "map" },
+      "caption": { "en": "ANKARA · LATE APRIL 1941", "tr": "ANKARA · NİSAN 1941 SONU" },
+      "characters": ["inonu"],
+      "action": "İnönü stands alone before a wall map of the Balkans, where new pins mark German positions along the Meriç and on the Aegean islands.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "German troops now stand on the Meriç river and occupy Aegean islands near Turkey's coast.", "tr": "Alman askerleri artık Meriç kıyısında duruyor ve Türkiye kıyılarına yakın Ege adalarını işgal ediyor." },
+        { "speaker": "narrator", "type": "narration", "en": "Turkey's whole European border faces Hitler's army. Ankara keeps calm, and keeps its army ready.", "tr": "Türkiye'nin bütün Avrupa sınırı Hitler'in ordusuyla yüz yüze. Ankara soğukkanlı, ordusu tetikte." }
+      ]
+    }
+  ],
+  "sourceIds": ["g04-061", "g04-081", "g04-088", "g04-096", "g04-102", "g04-103", "g04-104", "g04-126", "g04-127", "g04-135", "g04-151", "g04-175", "g04-179"]
+}

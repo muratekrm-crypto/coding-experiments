@@ -1,0 +1,690 @@
+{
+  "id": "1943-08",
+  "year": 1943,
+  "month": 8,
+  "theaters": [
+    "europe-east",
+    "mediterranean",
+    "air-war",
+    "diplomacy",
+    "holocaust",
+    "europe-north",
+    "pacific",
+    "southeast-asia",
+    "science-tech",
+    "turkey"
+  ],
+  "en": {
+    "title": "Sicily Taken, Kharkov Freed, Peenemünde Bombed",
+    "dek": "The Red Army rolled west from Kursk, the Allies completed the conquest of Sicily, bombers struck deep into Axis Europe, and prisoners rose up inside Treblinka.",
+    "summary": [
+      "In August 1943 the Soviet counter-offensive that had begun at Kursk turned into a general advance. Orel and Belgorod were liberated on 5 August — Moscow celebrated with its first victory salute of the war — and on 23 August the Red Army took Kharkov for the last time. All along the southern front Soviet armies attacked, and Hitler ordered an 'East Wall' to be built along the Dnieper. In Sicily, Patton's troops entered Messina on 17 August, ending a 38-day campaign; but more than 100,000 German and Italian soldiers had escaped to the mainland across the narrow strait.",
+      "The air war reached new extremes. American Liberators flew at treetop height against the oil refineries of Ploiești in Romania on 1 August and lost more than 50 aircraft; on 17 August the US Eighth Air Force lost 60 bombers over Schweinfurt and Regensburg, and that night the RAF bombed the German rocket centre at Peenemünde. At Quebec, Roosevelt and Churchill confirmed the invasion of France for May 1944 and signed a secret agreement on the atomic bomb. In occupied Europe, prisoners revolted inside the death camp of Treblinka on 2 August and Jews fought back in the Białystok ghetto, while on 29 August Denmark's government refused German demands and ceased to function. For neutral Turkey, the month brought damaged American bombers landing on its soil and the sudden death of King Boris of neighbouring Bulgaria."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-08-01",
+        "text": "Operation Tidal Wave: 177 American B-24 Liberators from Libya attack the oil refineries of Ploiești, Romania, at very low level; about 53 aircraft are lost."
+      },
+      {
+        "date": "1943-08-01",
+        "text": "Japan grants nominal independence to Burma under Ba Maw, who declares war on Britain and the United States."
+      },
+      {
+        "date": "1943-08-02",
+        "text": "Prisoners at the Treblinka death camp rise up, set fire to parts of the camp and break out; most are hunted down and killed."
+      },
+      {
+        "date": "1943-08-02",
+        "text": "In the Solomon Islands the Japanese destroyer Amagiri rams and cuts in half the US torpedo boat PT-109, commanded by Lieutenant John F. Kennedy; he leads his survivors to safety."
+      },
+      {
+        "date": "1943-08-03",
+        "text": "The Soviet Voronezh and Steppe Fronts open Operation Polkovodets Rumyantsev towards Belgorod and Kharkov; in Sicily, General Patton slaps a hospitalised soldier suffering from combat stress."
+      },
+      {
+        "date": "1943-08-05",
+        "text": "Orel and Belgorod are liberated; that evening Moscow fires its first artillery salute of the war to honour the victors."
+      },
+      {
+        "date": "1943-08-05",
+        "text": "US troops capture the Munda airfield on New Georgia; British troops enter Catania in Sicily."
+      },
+      {
+        "date": "1943-08-06",
+        "text": "Night of 6–7 August, Battle of Vella Gulf: American destroyers sink three Japanese destroyers carrying reinforcements, without loss to themselves."
+      },
+      {
+        "date": "1943-08-07",
+        "text": "The Soviet Western Front opens the Smolensk offensive (Operation Suvorov), soon joined by the Kalinin Front; Mussolini is moved from Ponza to the island of La Maddalena."
+      },
+      {
+        "date": "1943-08-10",
+        "text": "Patton slaps a second soldier suffering from combat stress; the incidents will nearly end his career."
+      },
+      {
+        "date": "1943-08-11",
+        "text": "German and Italian forces begin a skilful evacuation of Sicily across the Strait of Messina, carrying out men, vehicles and guns over six nights."
+      },
+      {
+        "date": "1943-08-13",
+        "text": "Allied bombers strike Rome for the second time; bombers from North Africa hit Wiener Neustadt, the first American raid on Austrian territory."
+      },
+      {
+        "date": "1943-08-14",
+        "text": "The Badoglio government declares Rome an 'open city', hoping to spare it further bombing."
+      },
+      {
+        "date": "1943-08-15",
+        "text": "US and Canadian troops land on Kiska in the Aleutians and find the island empty; US troops land on Vella Lavella, bypassing the Japanese garrison on Kolombangara."
+      },
+      {
+        "date": "1943-08-16",
+        "text": "As the Germans begin the final liquidation of the Białystok ghetto, Jewish fighters led by Mordechai Tenenbaum and Daniel Moszkowicz open armed resistance."
+      },
+      {
+        "date": "1943-08-17",
+        "text": "Patton's troops enter Messina, ending the Sicilian campaign; General Alexander reports that the whole island is in Allied hands."
+      },
+      {
+        "date": "1943-08-17",
+        "text": "Schweinfurt–Regensburg mission: the US Eighth Air Force loses 60 B-17 bombers attacking ball-bearing and aircraft factories in southern Germany."
+      },
+      {
+        "date": "1943-08-17",
+        "text": "The First Quebec Conference ('Quadrant') opens with Roosevelt, Churchill and their chiefs of staff, hosted by Canada's Prime Minister Mackenzie King."
+      },
+      {
+        "date": "1943-08-17",
+        "text": "Night of 17–18 August, Operation Hydra: some 600 RAF bombers attack the rocket research centre at Peenemünde on the Baltic coast; 40 bombers are lost."
+      },
+      {
+        "date": "1943-08-18",
+        "text": "General Hans Jeschonnek, chief of staff of the Luftwaffe, takes his own life after the day's defeats; the Orel salient has been eliminated."
+      },
+      {
+        "date": "1943-08-19",
+        "text": "Roosevelt and Churchill sign the secret Quebec Agreement on atomic cooperation; in Lisbon, the Italian general Giuseppe Castellano meets Allied officers to discuss surrender."
+      },
+      {
+        "date": "1943-08-23",
+        "text": "The Red Army liberates Kharkov, Ukraine's second city, which has changed hands four times since 1941."
+      },
+      {
+        "date": "1943-08-24",
+        "text": "The Quebec Conference ends; in Germany, Heinrich Himmler is appointed Minister of the Interior."
+      },
+      {
+        "date": "1943-08-26",
+        "text": "Britain, the United States and Canada extend limited recognition to the French Committee of National Liberation in Algiers; the Soviet Union goes further."
+      },
+      {
+        "date": "1943-08-28",
+        "text": "King Boris III of Bulgaria dies suddenly in Sofia, two weeks after a tense meeting with Hitler; his six-year-old son Simeon becomes king under a regency."
+      },
+      {
+        "date": "1943-08-29",
+        "text": "German forces impose martial law in Denmark after the Danish government refuses their demands; the government stops functioning and the Danish navy scuttles most of its ships."
+      },
+      {
+        "date": "1943-08-30",
+        "text": "Soviet troops liberate Taganrog on the Sea of Azov."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "From Kursk to Kharkov: The Red Army Goes Over to the Offensive",
+        "paragraphs": [
+          "The Battle of Kursk did not end when Hitler called off Citadel. In Soviet history it lasted until 23 August, because the defensive battle flowed straight into two huge counter-offensives. North of Kursk, Operation Kutuzov squeezed the German-held Orel salient from three sides. The Germans fought a stubborn retreat, but on 5 August Soviet troops entered Orel. On the same day, far to the south, the Voronezh and Steppe Fronts liberated Belgorod, the town from which the southern pincer of Citadel had set out a month before. By 18 August the entire Orel bulge had been eliminated.",
+          "That evening of 5 August, Moscow celebrated with a thunderous artillery salute — the first of the war. Stalin ordered that every major liberated city be honoured in this way, and the salutes, broadcast on the radio, became a ritual of the coming two years. They showed how the mood had changed since 1941 and 1942: the Soviet people were no longer only enduring the war, they were beginning to win it. In occupied areas, Soviet partisans supported the offensive with a coordinated 'rail war', blowing up German-controlled railway lines on a massive scale from early August.",
+          "The southern counter-offensive, codenamed Polkovodets Rumyantsev after an 18th-century Russian commander, began on 3 August. Two Soviet tank armies punched through the German line north of Kharkov and drove deep into the rear. Manstein rushed his panzer divisions back from other sectors, and in fierce tank battles around Bogodukhov and Akhtyrka they checked the Soviet spearheads and inflicted heavy losses. But the Germans could only slow the advance, not stop it. Konev's Steppe Front closed on Kharkov from the north and east.",
+          "Kharkov, Ukraine's second largest city, had already changed hands three times. Hitler ordered it held at all costs, but on the night of 22–23 August the Germans pulled out to avoid encirclement, and on 23 August Soviet troops took the city for the last time. The price of victory was enormous. Official Soviet figures, which many historians consider too low, count more than 860,000 Soviet killed, wounded and sick for the whole Kursk–Orel–Kharkov campaign; German losses were also very heavy and, crucially, much harder to replace."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "The Whole Southern Front in Motion",
+        "paragraphs": [
+          "Soviet strategy in the summer of 1943 was not one great blow but a series of blows along a front more than 1,000 kilometres long, forcing the Germans to shuttle their few mobile reserves from crisis to crisis. On 7 August the Western Front opened the Smolensk offensive, aimed at the old gateway to Moscow, soon joined by the Kalinin Front. In the Donbas, the industrial heart of eastern Ukraine, the Southwestern and Southern Fronts renewed their attacks in mid-August, and on 30 August they liberated Taganrog on the Sea of Azov.",
+          "The German army in the East was now dangerously thin. Its divisions had lost tens of thousands of experienced soldiers at Kursk, and some of the best units had been sent to Italy. Manstein repeatedly asked Hitler for freedom to withdraw to shorter, stronger lines, or for fresh divisions. Hitler hated giving up ground, partly because he believed that the Donbas coal and the fertile Ukrainian soil were essential for the war economy. He gave way only reluctantly and piece by piece.",
+          "On 12 August Hitler finally ordered the construction of an 'East Wall', a fortified line running from the Baltic near Narva southwards along the Dnieper to the Sea of Azov. Soldiers would come to call it the 'Panther position'. In practice there were neither the workers nor the materials to build real fortifications in time, and the line existed mostly on maps. But the order showed that even Hitler now expected a long retreat. The real race for the autumn would be to reach the Dnieper — Ukraine's great river — before the other side.",
+          "Behind the German lines, the retreat brought new horrors for civilians. Retreating German units carried out 'scorched earth' orders: they drove away cattle, destroyed crops, factories and wells, and deported large numbers of able-bodied inhabitants westward for forced labour. Villages suspected of helping partisans were burned. When the Red Army returned, its security organs arrested people accused of collaborating with the occupiers. For the population of Ukraine and Russia, liberation came with ruins, hunger and fear."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Sicily Falls — and the Axis Gets Away",
+        "paragraphs": [
+          "By early August the Axis forces in Sicily held a shrinking arc around Mount Etna, protecting the road to Messina. Fighting in the rocky hill country was slow and costly. The US 1st Infantry Division spent a week battling for the mountain town of Troina, while the British and Canadians pushed around the flanks of Etna and entered Catania on 5 August. Patton tried to speed up the advance along the northern coast with small amphibious 'end runs' behind German lines, but the German rearguards, skilfully led, blew bridges and mined roads as they withdrew.",
+          "On 11 August the Germans and Italians began to evacuate the island across the Strait of Messina, only about three kilometres wide at its narrowest. Protected by a dense belt of anti-aircraft guns on both shores, ferries and small boats crossed night after night. In six nights some 40,000 German and over 60,000 Italian soldiers, with about 10,000 vehicles, escaped to the mainland. Allied air and naval forces, poorly coordinated and wary of the strong defences, failed to stop them. Many of these German units would soon be fighting the Allies again in southern Italy.",
+          "On the morning of 17 August Patton's troops entered Messina, a few hours ahead of the British, and the campaign was over after 38 days. General Harold Alexander signalled Churchill that the last German soldier had been flung out of Sicily. The Allies had lost some 22,000–25,000 men killed, wounded or missing; Axis losses, including tens of thousands of Italians who surrendered, were several times greater. The victory had cleared the Mediterranean sea route and pushed Italy to the brink of surrender.",
+          "The campaign also produced a scandal. On 3 and 10 August Patton, visiting field hospitals, slapped and cursed two soldiers suffering from 'battle fatigue', accusing them of cowardice. Eisenhower sent him a private letter of severe reprimand, ordered him to apologise, and left him without a major command for months. Meanwhile, the Badoglio government was secretly seeking a way out: on 19 August General Giuseppe Castellano met Allied officers in Lisbon to discuss terms, while German divisions flowed into northern Italy through the Alpine passes."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Ploiești, Schweinfurt and Peenemünde",
+        "paragraphs": [
+          "Oil was Germany's weakest point, and much of it came from the refineries around Ploiești in Romania. On 1 August, 177 American B-24 Liberators took off from bases near Benghazi in Libya for Operation Tidal Wave. To surprise the defences, they flew the last stretch at treetop height. Navigation errors split the formations, and the bombers arrived into fully alerted anti-aircraft defences. About 53 aircraft were lost and several hundred airmen were killed, captured or interned; several damaged bombers came down in neutral Turkey. Five airmen received the Medal of Honor. The refineries were badly damaged, but production recovered within weeks.",
+          "On 17 August, the anniversary of its first mission over Europe, the US Eighth Air Force launched its most ambitious raid yet. One force of B-17 Flying Fortresses attacked the Messerschmitt aircraft works at Regensburg and flew on to North Africa; a second struck the ball-bearing factories at Schweinfurt, a small town that produced a large share of Germany's ball bearings — tiny parts needed in almost every engine and machine. Without long-range fighter escort, the bombers were attacked for hours by German fighters. Sixty of the roughly 376 bombers were shot down, and many more were damaged beyond repair.",
+          "That same night some 600 RAF bombers attacked Peenemünde, on the Baltic coast, where German scientists were developing long-range rockets, including the weapon later known as the V-2. British intelligence had pieced together the secret from aerial photographs and agents' reports. The raid, codenamed Hydra, killed leading engineer Walter Thiel and hundreds of other people, among them many foreign forced labourers held in a nearby camp. Forty bombers were lost. The rocket programme was delayed, and its production was moved to underground factories where concentration-camp prisoners laboured and died in terrible conditions.",
+          "For the Luftwaffe the day was a humiliation. On 18 August its chief of staff, General Hans Jeschonnek, blamed by Göring and Hitler for failing to protect the Reich, took his own life. Yet the Americans had also learned a hard lesson: bombers could not survive deep daylight raids without escort fighters to protect them all the way. The historian Richard Overy has argued that, even where raids did not halt production, they forced Germany to pull thousands of fighters, guns and men back to defend the homeland — resources that were missing at the fronts."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Quebec: Planning Overlord and Sharing the Bomb",
+        "paragraphs": [
+          "From 17 to 24 August Roosevelt, Churchill and their military chiefs met in Quebec City, hosted by the Canadian prime minister, William Lyon Mackenzie King. The conference, codenamed Quadrant, took place in the old Citadelle and the Château Frontenac hotel above the St Lawrence River. The central question was familiar: how to balance the Mediterranean, where the Allies were winning now, against the invasion of north-west France, which the Americans saw as the only way to defeat Germany quickly.",
+          "The Americans got their way on the main point. Operation Overlord, the cross-Channel invasion, was confirmed with a target date of 1 May 1944, and several experienced divisions were to be moved from the Mediterranean to Britain in the autumn. Churchill also accepted that Overlord's supreme commander would be an American, disappointing General Sir Alan Brooke, to whom he had half-promised the post. In Italy, the Allies would press on to knock Italy out of the war and seize Naples and the airfields around Foggia. In the Pacific, the chiefs approved a drive through the central Pacific and agreed to isolate the great Japanese base of Rabaul rather than storm it.",
+          "For Asia, a new South East Asia Command was created under the energetic Admiral Lord Louis Mountbatten, and the unconventional brigadier Orde Wingate, brought to Quebec by Churchill, won support for larger long-range raids behind Japanese lines in Burma. Most secret of all was the Quebec Agreement, signed on 19 August. It merged Britain's atomic research, codenamed 'Tube Alloys', with the American Manhattan Project. The two leaders promised never to use the weapon against each other, not to use it against third parties without each other's consent, and not to share information about it with others without agreement.",
+          "Stalin was not in Quebec, and he was angry. In a message of 22 August he complained that Britain and the United States were deciding the fate of Italy between themselves and treating the Soviet Union as a passive observer. The complaint led to plans for a meeting of the three foreign ministers in Moscow in October and, eventually, of the three leaders themselves. On 26 August the Western Allies gave limited recognition to the French Committee of National Liberation in Algiers, in which Charles de Gaulle was steadily gaining the upper hand."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Treblinka and Białystok: Revolt in the Face of Death",
+        "paragraphs": [
+          "Treblinka, in the forests north-east of Warsaw, was the deadliest of the three death camps of Operation Reinhard, the German plan to murder the Jews of occupied Poland. Between July 1942 and the summer of 1943 somewhere between 700,000 and 900,000 people, almost all of them Jews, were murdered there, most within hours of arrival. A few hundred prisoners were kept alive to do the camp's labour. By the summer of 1943, as transports became rarer, they understood that they too would soon be killed.",
+          "For months an underground committee prepared a revolt. On the hot afternoon of 2 August 1943, prisoners used a copied key to take weapons from the SS armoury, set fire to buildings and stormed the fences. Of roughly 700 to 850 prisoners in the camp, several hundred broke out. Most were hunted down and killed in the following days, but around 70 are known to have survived the war. Among them were witnesses such as Samuel Willenberg and Jankiel Wiernik, whose testimony later helped the world understand what Treblinka had been.",
+          "The camp operated for only a few more weeks; one of its last victims were Jews from Białystok. When the Germans began the final destruction of the Białystok ghetto on 16 August, its Jewish underground, led by Mordechai Tenenbaum and Daniel Moszkowicz, took up the few weapons it had and fought. They had no hope of victory: the uprising was crushed within days, and its leaders died in the fighting. The remaining ghetto population, some 30,000 people, was deported to Treblinka, Majdanek and Auschwitz.",
+          "After the revolt the SS dismantled Treblinka, ploughed over the site and built a farmhouse there, settling a Ukrainian guard on it to pretend nothing had ever existed. The attempt to erase the crime failed. The uprisings of Warsaw, Treblinka, Białystok and, soon, Sobibor became part of the memory of Jewish resistance: acts of people who chose to fight so that at least some would survive to tell the story, and so that their deaths would not be entirely on their murderers' terms."
+        ]
+      },
+      {
+        "theater": "europe-north",
+        "heading": "Denmark Says No",
+        "paragraphs": [
+          "Denmark had been occupied without real resistance in April 1940. Because it was considered 'Germanic' and useful for food exports, Berlin allowed it to keep its king, government, parliament, police and courts — a so-called 'model protectorate'. The Danish politicians followed a policy of cooperation, hoping to protect the population. Even a general election was held in March 1943, and the Danish Nazi party won barely 2 per cent of the vote.",
+          "By the summer of 1943, however, the mood had changed. Allied victories encouraged resistance, and sabotage against factories and railways working for Germany multiplied. In August a wave of strikes and street protests spread through Danish towns such as Odense and Esbjerg, and clashes with German soldiers left people dead. The German plenipotentiary, Werner Best, came under pressure from Berlin to restore order. On 28 August the Germans handed the Danish government an ultimatum: declare a state of emergency, ban strikes and gatherings, and introduce the death penalty for sabotage, to be enforced by Danish courts.",
+          "The Danish government refused. At dawn on 29 August German troops launched 'Operation Safari', occupying army barracks and disarming Danish soldiers, some of whom fought back. In Copenhagen harbour and elsewhere, Danish naval crews scuttled most of their own ships so that the Germans could not use them, and a few vessels escaped to neutral Sweden. The government stopped functioning; King Christian X was placed under guard, and the country was run by the heads of the ministries under German martial law.",
+          "The end of the policy of cooperation was a turning point for Denmark. It placed the country more clearly on the Allied side and gave new strength to the resistance movement, which soon formed a coordinating body, the Freedom Council. It also removed the political shield that had protected Denmark's roughly 7,500 Jews. Within days, Werner Best was proposing their deportation. What followed in October would become one of the best-known rescue stories of the Second World War."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "The Pacific and Asia: Island-Hopping Begins",
+        "paragraphs": [
+          "In the Solomons, the long jungle fight on New Georgia ended with the capture of the Munda airfield on 5 August. The next night, in the Battle of Vella Gulf, six American destroyers ambushed four Japanese destroyers carrying troops and supplies, sank three of them and suffered no losses — a sign that the US Navy had finally mastered night fighting. On the night of 1–2 August, a Japanese destroyer had rammed the small torpedo boat PT-109; its young commander, John F. Kennedy, led his surviving crew to safety, an episode that later became part of his political legend.",
+          "On 15 August American troops landed on Vella Lavella, simply bypassing the strongly held island of Kolombangara, where about 10,000 Japanese soldiers were left isolated. This 'leapfrogging' — or island-hopping — became the Allied method in the Pacific: seize weakly defended islands with good airfield sites and let strong enemy garrisons wither without supplies. The same day, 34,000 American and Canadian troops landed on Kiska in the Aleutians, only to find it deserted. Confusion, friendly fire, mines and booby traps still caused around 300 casualties.",
+          "In New Guinea, the US Fifth Air Force struck Japanese airfields around Wewak on 17 August and destroyed large numbers of aircraft on the ground, preparing the way for landings near Lae in September. In Burma, Japan declared the country 'independent' on 1 August under Ba Maw, with the young nationalist Aung San as minister of defence; the new state immediately declared war on Britain and the United States, but real power remained with the Japanese army.",
+          "Further west, in British-ruled Bengal, a catastrophe was unfolding. The loss of rice imports from Burma, a cyclone in 1942, wartime inflation, hoarding and poor government decisions had sent food prices soaring. Starving families from the countryside poured into Calcutta in search of food, and people began to die in the streets. In late August the Calcutta newspaper The Statesman started publishing photographs of the victims, forcing the famine onto the attention of officials in Delhi and London."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: Bombers, a Dead King and a Nervous Neighbourhood",
+      "paragraphs": [
+        "The war literally landed on Turkish soil in August. Several damaged Liberators returning from the Ploiești raid of 1 August could not reach their bases in Libya and made for neutral Turkey, the nearest safe territory. Their crews were interned, as international law required of a neutral state. Throughout the war Turkey interned both Allied and Axis airmen, sailors and ships that strayed into its territory, and how strictly they were guarded often reflected the diplomatic climate of the moment. The raid itself was a reminder that the air war over the Balkans and the Black Sea was creeping closer to Turkey's borders.",
+        "On 28 August came startling news from Sofia: King Boris III of Bulgaria had died suddenly, aged 49, two weeks after a stormy meeting with Hitler. Rumours of poisoning spread at once, although no proof was ever found. Bulgaria was an Axis member whose troops occupied Greek Thrace and stood on the Turkish border, yet Boris had refused to send soldiers to fight the Soviet Union. With a six-year-old king, Simeon II, and a weak regency, Bulgaria's future suddenly looked unpredictable. For Ankara, which kept a large army on guard in Thrace, instability next door was a serious worry.",
+        "Italy's approaching collapse also changed the map around Turkey. Churchill hoped that the Italian garrisons of the Dodecanese — just off the Turkish coast — could be won over, opening the Aegean to the Allies and perhaps drawing Turkey into the war; Hitler, for his part, reinforced Greece and Crete. The Allied leaders at Quebec, however, gave priority to Italy and to the invasion of France, and Turkish leaders saw little sign of the massive support they would need before risking war. İnönü and Foreign Minister Numan Menemencioğlu therefore kept their options open, taking British weapons while continuing to trade with Germany, and keeping an expensive army mobilised on the country's frontiers."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "By 10 a.m. this morning, August 17, 1943, the last German soldier was flung out of Sicily and the whole island is now in our hands.",
+        "speaker": "General Sir Harold Alexander",
+        "role": "Commander, Allied 15th Army Group",
+        "date": "1943-08-17",
+        "context": "Signal to Winston Churchill at the end of the Sicilian campaign, as printed in Churchill's war memoirs.",
+        "sourceIds": [
+          "g09-057"
+        ]
+      },
+      {
+        "quote": "I must so seriously question your good judgment and your self-discipline as to raise serious doubts in my mind as to your future usefulness.",
+        "speaker": "Dwight D. Eisenhower",
+        "role": "Allied Commander-in-Chief, Mediterranean",
+        "date": "1943-08-17",
+        "context": "Private letter of reprimand to General George S. Patton after Patton struck two soldiers suffering from combat stress.",
+        "sourceIds": [
+          "g09-116"
+        ]
+      },
+      {
+        "quote": "First, that we will never use this agency against each other. Secondly, that we will not use it against third parties without each other's consent.",
+        "speaker": "Franklin D. Roosevelt and Winston Churchill",
+        "role": "US President and British Prime Minister",
+        "date": "1943-08-19",
+        "context": "Quebec Agreement on atomic cooperation ('Tube Alloys'), signed in secret during the Quebec Conference.",
+        "sourceIds": [
+          "g09-115",
+          "g09-134"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Glantz",
+        "work": "From the Don to the Dnepr (1991)",
+        "point": "Glantz presents the Belgorod–Kharkov offensive of August 1943 as a milestone in the Red Army's learning: for the first time Soviet tank armies were used as powerful deep-exploitation forces in a planned summer offensive. German counter-attacks could still inflict heavy losses, but no longer restore the front.",
+        "sourceIds": [
+          "g09-138"
+        ]
+      },
+      {
+        "historian": "Rick Atkinson",
+        "work": "The Day of Battle (2007)",
+        "point": "Atkinson describes Sicily as a real Allied victory marred by poor coordination between armies, navies and air forces, above all in failing to stop the Axis evacuation across the Strait of Messina, which let some 100,000 German and Italian troops escape to fight again on the mainland.",
+        "sourceIds": [
+          "g09-052"
+        ]
+      },
+      {
+        "historian": "Martin Middlebrook",
+        "work": "The Schweinfurt–Regensburg Mission (1983)",
+        "point": "Middlebrook's detailed reconstruction shows that the 17 August raid, costing 60 bombers and hundreds of airmen, caused only a temporary drop in ball-bearing production; its main lesson was that unescorted deep daylight raids were unsustainable.",
+        "sourceIds": [
+          "g09-077"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "Why the Allies Won (1995)",
+        "point": "Overy argues that the bombing offensive must be judged not only by the factories it hit but by what it forced Germany to do: by 1943 a large share of the Luftwaffe's fighters and a huge number of anti-aircraft guns and personnel were tied down defending the Reich, weakening the fronts in Russia and Italy.",
+        "sourceIds": [
+          "g09-053"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "177 / ≈ 53",
+        "label": "B-24 bombers sent against Ploiești on 1 August / bombers lost"
+      },
+      {
+        "value": "60",
+        "label": "B-17 bombers lost over Schweinfurt and Regensburg on 17 August (of about 376)"
+      },
+      {
+        "value": "≈ 600 / 40",
+        "label": "RAF bombers sent against Peenemünde / bombers lost"
+      },
+      {
+        "value": "≈ 100,000",
+        "label": "German and Italian soldiers evacuated from Sicily across the Strait of Messina"
+      },
+      {
+        "value": "38 days",
+        "label": "length of the Sicilian campaign (10 July–17 August)"
+      },
+      {
+        "value": "> 860,000",
+        "label": "Soviet casualties (killed, wounded, sick) in the Kursk–Orel–Kharkov battles, official figures, probably too low"
+      },
+      {
+        "value": "≈ 700,000–900,000",
+        "label": "people murdered at Treblinka, July 1942–summer 1943 — estimates vary"
+      },
+      {
+        "value": "≈ 70",
+        "label": "Treblinka prisoners known to have survived the war after the 2 August revolt"
+      }
+    ],
+    "whyItMatters": "August 1943 turned the victories of July into momentum. On the Eastern Front the Red Army proved it could attack successfully in summer, not only in winter, and began the march that would carry it to the Dnieper. In the Mediterranean, Sicily's fall set up Italy's surrender, though the Axis escape across the Strait of Messina guaranteed a hard campaign on the mainland. At Quebec the Western Allies fixed the invasion of France for 1944 and secretly bound their atomic futures together. And in Treblinka, Białystok and Copenhagen, people facing overwhelming German power showed that resistance — armed or political — was still possible."
+  },
+  "tr": {
+    "title": "Sicilya Alındı, Harkov Kurtarıldı, Peenemünde Bombalandı",
+    "dek": "Kızıl Ordu Kursk'tan batıya doğru ilerledi, Müttefikler Sicilya'nın fethini tamamladı, bombardıman uçakları Mihver Avrupası'nın derinliklerini vurdu ve Treblinka'da tutsaklar ayaklandı.",
+    "summary": [
+      "Ağustos 1943'te Kursk'ta başlayan Sovyet karşı taarruzu genel bir ilerleyişe dönüştü. Oryol ile Belgorod 5 Ağustos'ta kurtarıldı; Moskova bunu savaşın ilk zafer top atışlarıyla kutladı. 23 Ağustos'ta Kızıl Ordu Harkov'u son kez ele geçirdi. Güney cephesinin her kesiminde Sovyet orduları saldırıya geçti; Hitler de Dinyeper boyunca bir \"Doğu Duvarı\" inşa edilmesini emretti. Sicilya'da Patton'ın birlikleri 17 Ağustos'ta Messina'ya girdi ve 38 gün süren seferi sona erdirdi; ama o dar boğazın öte yakasına 100.000'i aşkın Alman ve İtalyan askeri kaçmayı başarmıştı.",
+      "Hava savaşı yeni uç noktalara ulaştı. Amerikan Liberator uçakları 1 Ağustos'ta Romanya'daki Ploieşti petrol rafinerilerine ağaç tepesi yüksekliğinde saldırdı ve 50'yi aşkın uçak kaybetti. 17 Ağustos'ta ABD 8. Hava Ordusu Schweinfurt ve Regensburg semalarında 60 bombardıman uçağını yitirdi; o gece de RAF, Peenemünde'deki Alman roket merkezini bombaladı. Quebec'te Roosevelt ile Churchill, Fransa çıkarmasının Mayıs 1944'te yapılacağını teyit etti ve atom bombası konusunda gizli bir anlaşma imzaladı. İşgal altındaki Avrupa'da, 2 Ağustos'ta Treblinka imha kampındaki tutsaklar ayaklandı, Białystok gettosunda Yahudiler silaha sarıldı; 29 Ağustos'ta ise Danimarka hükümeti Alman taleplerini reddederek görevini bıraktı. Tarafsız Türkiye için bu ay, topraklarına inen hasarlı Amerikan bombardıman uçaklarını ve komşu Bulgaristan'ın kralı Boris'in ani ölümünü getirdi."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-08-01",
+        "text": "Gelgit Dalgası (Tidal Wave) Harekâtı: Libya'dan kalkan 177 Amerikan B-24 Liberator uçağı, Romanya'daki Ploieşti petrol rafinerilerine çok alçaktan saldırır; 53 kadar uçak kaybedilir."
+      },
+      {
+        "date": "1943-08-01",
+        "text": "Japonya, Ba Maw yönetimindeki Birmanya'ya sözde bağımsızlık verir; Ba Maw İngiltere'ye ve ABD'ye savaş ilan eder."
+      },
+      {
+        "date": "1943-08-02",
+        "text": "Treblinka imha kampındaki tutsaklar ayaklanır, kampın bazı bölümlerini ateşe verir ve dışarı kaçar; çoğu yakalanıp öldürülür."
+      },
+      {
+        "date": "1943-08-02",
+        "text": "Solomon Adaları'nda Japon muhribi Amagiri, Teğmen John F. Kennedy komutasındaki ABD torpido botu PT-109'a çarparak onu ikiye böler; Kennedy hayatta kalan adamlarını kurtarır."
+      },
+      {
+        "date": "1943-08-03",
+        "text": "Sovyet Voronej ve Bozkır cepheleri, Belgorod ve Harkov yönünde Komutan Rumyantsev Harekâtı'nı başlatır; Sicilya'da General Patton, savaş stresi yüzünden hastanede yatan bir askeri tokatlar."
+      },
+      {
+        "date": "1943-08-05",
+        "text": "Oryol ve Belgorod kurtarılır; o akşam Moskova, zaferi kazananları onurlandırmak için savaşın ilk top selamını ateşler."
+      },
+      {
+        "date": "1943-08-05",
+        "text": "ABD birlikleri Yeni Georgia'daki Munda havaalanını ele geçirir; İngiliz birlikleri Sicilya'da Katanya'ya girer."
+      },
+      {
+        "date": "1943-08-06",
+        "text": "6-7 Ağustos gecesi Vella Körfezi Muharebesi: Amerikan muhripleri takviye taşıyan üç Japon muhribini batırır, kendileri hiç kayıp vermez."
+      },
+      {
+        "date": "1943-08-07",
+        "text": "Sovyet Batı Cephesi Smolensk taarruzunu (Suvorov Harekâtı) başlatır, kısa süre sonra Kalinin Cephesi de katılır; Mussolini Ponza'dan La Maddalena Adası'na nakledilir."
+      },
+      {
+        "date": "1943-08-10",
+        "text": "Patton, savaş stresi çeken ikinci bir askeri de tokatlar; olaylar neredeyse kariyerine mal olacaktır."
+      },
+      {
+        "date": "1943-08-11",
+        "text": "Alman ve İtalyan kuvvetleri, Messina Boğazı üzerinden Sicilya'yı ustaca boşaltmaya başlar; altı gece boyunca asker, araç ve top taşınır."
+      },
+      {
+        "date": "1943-08-13",
+        "text": "Müttefik uçakları Roma'yı ikinci kez bombalar; Kuzey Afrika'dan kalkan bombardıman uçakları Wiener Neustadt'ı vurur: Avusturya topraklarına yapılan ilk Amerikan akını."
+      },
+      {
+        "date": "1943-08-14",
+        "text": "Badoglio hükümeti, yeni bombardımanlardan korumak umuduyla Roma'yı \"açık şehir\" ilan eder."
+      },
+      {
+        "date": "1943-08-15",
+        "text": "ABD ve Kanada birlikleri Aleut Adaları'ndaki Kiska'ya çıkar ve adayı boş bulur; ABD birlikleri, Kolombangara'daki Japon garnizonunu atlayarak Vella Lavella'ya çıkar."
+      },
+      {
+        "date": "1943-08-16",
+        "text": "Almanlar Białystok gettosunun son tasfiyesine başlarken, Mordechai Tenenbaum ile Daniel Moszkowicz'in önderliğindeki Yahudi savaşçılar silahlı direnişe geçer."
+      },
+      {
+        "date": "1943-08-17",
+        "text": "Patton'ın birlikleri Messina'ya girer ve Sicilya seferi sona erer; General Alexander bütün adanın Müttefiklerin eline geçtiğini bildirir."
+      },
+      {
+        "date": "1943-08-17",
+        "text": "Schweinfurt-Regensburg akını: ABD 8. Hava Ordusu, Güney Almanya'daki bilye ve uçak fabrikalarına saldırırken 60 B-17 bombardıman uçağını kaybeder."
+      },
+      {
+        "date": "1943-08-17",
+        "text": "Birinci Quebec Konferansı (\"Quadrant\"), Kanada Başbakanı Mackenzie King'in ev sahipliğinde Roosevelt, Churchill ve kurmay başkanlarının katılımıyla açılır."
+      },
+      {
+        "date": "1943-08-17",
+        "text": "17-18 Ağustos gecesi Hydra Harekâtı: 600 kadar RAF bombardıman uçağı, Baltık kıyısındaki Peenemünde roket araştırma merkezine saldırır; 40 uçak kaybedilir."
+      },
+      {
+        "date": "1943-08-18",
+        "text": "Luftwaffe Kurmay Başkanı General Hans Jeschonnek, günün yenilgilerinin ardından intihar eder; Oryol çıkıntısı tamamen ortadan kaldırılmıştır."
+      },
+      {
+        "date": "1943-08-19",
+        "text": "Roosevelt ile Churchill, atom işbirliğine dair gizli Quebec Anlaşması'nı imzalar; Lizbon'da İtalyan generali Giuseppe Castellano teslim şartlarını görüşmek için Müttefik subaylarla buluşur."
+      },
+      {
+        "date": "1943-08-23",
+        "text": "Kızıl Ordu, 1941'den beri dört kez el değiştiren Ukrayna'nın ikinci büyük kenti Harkov'u kurtarır."
+      },
+      {
+        "date": "1943-08-24",
+        "text": "Quebec Konferansı sona erer; Almanya'da Heinrich Himmler İçişleri Bakanı olur."
+      },
+      {
+        "date": "1943-08-26",
+        "text": "İngiltere, ABD ve Kanada, Cezayir'deki Fransız Ulusal Kurtuluş Komitesi'ni sınırlı biçimde tanır; Sovyetler Birliği daha ileri gider."
+      },
+      {
+        "date": "1943-08-28",
+        "text": "Bulgaristan Kralı III. Boris, Hitler'le yaptığı gergin görüşmeden iki hafta sonra Sofya'da aniden ölür; altı yaşındaki oğlu Simeon bir naiplik konseyi altında kral olur."
+      },
+      {
+        "date": "1943-08-29",
+        "text": "Danimarka hükümeti taleplerini reddedince Alman kuvvetleri ülkede sıkıyönetim ilan eder; hükümet görevini bırakır, Danimarka donanması gemilerinin çoğunu batırır."
+      },
+      {
+        "date": "1943-08-30",
+        "text": "Sovyet birlikleri Azak Denizi kıyısındaki Taganrog'u kurtarır."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Kursk'tan Harkov'a: Kızıl Ordu Taarruzda",
+        "paragraphs": [
+          "Kursk Muharebesi, Hitler Citadel'i iptal ettiğinde bitmedi. Sovyet tarihyazımında 23 Ağustos'a kadar sürdüğü kabul edilir; çünkü savunma muharebesi doğrudan iki dev karşı taarruza dönüştü. Kursk'un kuzeyinde Kutuzov Harekâtı, Almanların elindeki Oryol çıkıntısını üç yandan sıkıştırdı. Almanlar inatçı bir geri çekilme savaşı verdi, ama 5 Ağustos'ta Sovyet birlikleri Oryol'a girdi. Aynı gün çok daha güneyde Voronej ve Bozkır cepheleri, bir ay önce Citadel'in güney kıskacının yola çıktığı Belgorod kasabasını kurtardı. 18 Ağustos'a gelindiğinde Oryol çıkıntısı tamamen ortadan kalkmıştı.",
+          "5 Ağustos akşamı Moskova, savaşın ilk top selamıyla bu zaferleri kutladı. Stalin, kurtarılan her büyük kentin bu şekilde onurlandırılmasını emretti; radyodan yayımlanan bu top atışları, sonraki iki yılın bir ritüeline dönüştü. Top selamları, 1941 ve 1942'den bu yana ruh hâlinin nasıl değiştiğini gösteriyordu: Sovyet halkı artık yalnızca savaşa katlanmıyor, onu kazanmaya da başlıyordu. İşgal altındaki bölgelerde Sovyet partizanları ağustos başından itibaren Almanların kullandığı demiryollarını büyük ölçekte havaya uçurarak taarruzu koordineli bir \"ray savaşı\" ile destekledi.",
+          "Adını 18. yüzyılın ünlü Rus komutanından alan Komutan Rumyantsev kod adlı güney karşı taarruzu 3 Ağustos'ta başladı. İki Sovyet tank ordusu Harkov'un kuzeyinde Alman hattını yardı ve derinlere daldı. Manstein panzer tümenlerini başka kesimlerden aceleyle geri getirdi; Bogoduhov ve Ahtırka çevresindeki şiddetli tank çarpışmalarında bu tümenler Sovyet mızrak uçlarını durdurdu ve onlara ağır kayıplar verdirdi. Ama Almanlar ilerleyişi yalnızca yavaşlatabiliyor, durduramıyordu. Konev'in Bozkır Cephesi Harkov'u kuzeyden ve doğudan sarmaya başladı.",
+          "Ukrayna'nın ikinci büyük kenti Harkov o güne kadar üç kez el değiştirmişti. Hitler kentin ne pahasına olursa olsun tutulmasını emretti; ama Almanlar kuşatılmamak için 22-23 Ağustos gecesi kenti boşalttı ve 23 Ağustos'ta Sovyet birlikleri Harkov'u son kez ele geçirdi. Zaferin bedeli korkunçtu. Pek çok tarihçinin fazla düşük bulduğu resmî Sovyet rakamları, Kursk-Oryol-Harkov muharebelerinin tamamı için 860.000'i aşkın ölü, yaralı ve hasta sayıyor. Alman kayıpları da çok ağırdı ve en önemlisi, yerine konması çok daha zordu."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Bütün Güney Cephesi Harekete Geçiyor",
+        "paragraphs": [
+          "1943 yazındaki Sovyet stratejisi tek bir büyük darbeden değil, 1.000 kilometreyi aşan bir cephe boyunca birbirini izleyen darbelerden oluşuyordu. Amaç, Almanları elindeki az sayıdaki seyyar yedeği krizden krize taşımaya zorlamaktı. 7 Ağustos'ta Batı Cephesi, Moskova'nın eski kapısı sayılan Smolensk'e yönelik taarruzu başlattı; kısa süre sonra Kalinin Cephesi de katıldı. Doğu Ukrayna'nın sanayi kalbi olan Donbas'ta Güneybatı ve Güney cepheleri ağustos ortasında saldırılarını yeniledi ve 30 Ağustos'ta Azak Denizi kıyısındaki Taganrog'u kurtardı.",
+          "Doğu'daki Alman ordusu artık tehlikeli biçimde incelmişti. Tümenleri Kursk'ta on binlerce deneyimli askerini kaybetmiş, en iyi birliklerinin bir kısmı da İtalya'ya gönderilmişti. Manstein, Hitler'den daha kısa ve daha sağlam hatlara çekilmek için serbestlik ya da yeni tümenler istedi. Hitler toprak bırakmaktan nefret ediyordu; bunun bir nedeni de Donbas kömürünün ve verimli Ukrayna topraklarının savaş ekonomisi için vazgeçilmez olduğuna inanmasıydı. Geri çekilmeye ancak isteksizce ve parça parça izin verdi. Oysa ertelenen her çekilme, daha fazla askerin kuşatılma tehlikesiyle karşı karşıya kalması demekti.",
+          "Hitler sonunda 12 Ağustos'ta bir \"Doğu Duvarı\" inşa edilmesini emretti: Baltık kıyısında Narva yakınlarından başlayıp güneyde Dinyeper boyunca Azak Denizi'ne uzanan tahkimli bir hat. Askerler buna \"Panter mevzii\" diyecekti. Gerçekte zamanında gerçek tahkimatlar kuracak ne işçi ne de malzeme vardı; hat daha çok haritalarda var oldu. Ama bu emir, Hitler'in bile artık uzun bir geri çekilme beklediğini gösteriyordu. Sonbaharın asıl yarışı, Ukrayna'nın büyük nehri Dinyeper'e karşı taraftan önce ulaşmak olacaktı.",
+          "Alman hatlarının gerisinde geri çekilme, siviller için yeni dehşetler getirdi. Çekilen Alman birlikleri \"yakılmış toprak\" emirlerini uyguladı: Hayvanları sürüp götürdüler; ekinleri, fabrikaları ve kuyuları yok ettiler; çalışabilecek durumdaki çok sayıda insanı zorla çalıştırmak üzere batıya sürdüler. Partizanlara yardım ettiğinden şüphelenilen köyler yakıldı. Kızıl Ordu geri döndüğünde ise güvenlik birimleri işgalcilerle işbirliği yapmakla suçlanan insanları tutukladı. Ukrayna ve Rusya halkı için kurtuluş; yıkıntılarla, açlıkla ve korkuyla birlikte geldi. Bu yıkımın izleri savaştan sonra da yıllarca silinmeyecekti."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Sicilya Düşüyor, Mihver Kaçıyor",
+        "paragraphs": [
+          "Ağustos başında Sicilya'daki Mihver kuvvetleri, Messina yolunu koruyan ve giderek daralan bir yay biçiminde Etna Dağı çevresini tutuyordu. Kayalık tepelerdeki çarpışmalar yavaş ve pahalıydı. ABD 1. Piyade Tümeni, dağ kasabası Troina için bir hafta boyunca savaştı; İngilizler ve Kanadalılar ise Etna'nın yamaçlarını dolanarak 5 Ağustos'ta Katanya'ya girdi. Patton kuzey kıyısı boyunca ilerleyişi hızlandırmak için Alman hatlarının gerisine küçük amfibi çıkarmalar yaptırdı; ama ustaca yönetilen Alman artçıları, çekilirken köprüleri havaya uçurdu, yolları mayınladı.",
+          "11 Ağustos'ta Almanlar ve İtalyanlar, en dar yerinde yalnızca üç kilometre kadar genişliğe sahip Messina Boğazı üzerinden adayı boşaltmaya başladı. Her iki kıyıdaki yoğun uçaksavar kuşağının koruması altında feribotlar ve küçük tekneler gece gece karşıya geçti. Altı gecede 40.000 kadar Alman ve 60.000'i aşkın İtalyan askeri, 10.000 kadar araçla birlikte anakaraya kaçtı. Birbiriyle iyi koordine olamayan ve güçlü savunmalardan çekinen Müttefik hava ve deniz kuvvetleri onları durduramadı. Bu Alman birliklerinin çoğu kısa süre sonra Güney İtalya'da Müttefiklerle yeniden savaşacaktı.",
+          "17 Ağustos sabahı Patton'ın birlikleri İngilizlerden birkaç saat önce Messina'ya girdi ve 38 gün süren sefer sona erdi. General Harold Alexander, Churchill'e son Alman askerinin Sicilya'dan atıldığını bildirdi. Müttefikler 22.000-25.000 kadar ölü, yaralı ya da kayıp vermişti; teslim olan on binlerce İtalyan da dahil edildiğinde Mihver kayıpları bunun birkaç katıydı. Zafer, Akdeniz deniz yolunu tamamen açtı ve İtalya'yı teslim olmanın eşiğine getirdi. Ne var ki Almanların büyük kısmının kaçmış olması, İtalya anakarasında çok daha zorlu bir seferin habercisiydi.",
+          "Sefer bir skandala da yol açtı. Patton 3 ve 10 Ağustos'ta sahra hastanelerini ziyaret ederken \"savaş yorgunluğu\" çeken iki askeri korkaklıkla suçlayıp tokatladı ve onlara hakaret etti. Eisenhower ona son derece sert bir kınama mektubu gönderdi, özür dilemesini emretti ve onu aylarca büyük bir komutadan uzak tuttu. Bu arada Badoglio hükümeti gizlice bir çıkış yolu arıyordu: 19 Ağustos'ta General Giuseppe Castellano, şartları görüşmek için Lizbon'da Müttefik subaylarla buluştu. Aynı günlerde Alman tümenleri Alp geçitlerinden Kuzey İtalya'ya akıyordu."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Ploieşti, Schweinfurt ve Peenemünde",
+        "paragraphs": [
+          "Petrol Almanya'nın en zayıf noktasıydı ve bunun önemli bir kısmı Romanya'daki Ploieşti rafinerilerinden geliyordu. 1 Ağustos'ta 177 Amerikan B-24 Liberator uçağı, Libya'da Bingazi yakınlarındaki üslerden Gelgit Dalgası Harekâtı için havalandı. Savunmaları şaşırtmak için son bölümü ağaç tepesi yüksekliğinde uçtular. Seyrüsefer hataları kolları birbirinden ayırdı ve uçaklar tamamen alarma geçmiş uçaksavar savunmalarının üzerine vardı. 53 kadar uçak kaybedildi; yüzlerce havacı öldü, esir düştü ya da enterne edildi; hasarlı birkaç bombardıman uçağı tarafsız Türkiye'ye indi. Beş havacıya Onur Madalyası verildi. Rafineriler ağır hasar gördü, ama üretim birkaç hafta içinde toparlandı.",
+          "17 Ağustos'ta, Avrupa üzerindeki ilk görevinin yıl dönümünde, ABD 8. Hava Ordusu o güne kadarki en iddialı akınını başlattı. B-17 \"Uçan Kale\" uçaklarından oluşan bir kol Regensburg'daki Messerschmitt uçak fabrikalarına saldırıp Kuzey Afrika'ya devam etti; ikinci kol ise neredeyse her motor ve makinede kullanılan küçük parçalar olan bilyelerin önemli bir bölümünü üreten küçük Schweinfurt kentindeki fabrikaları vurdu. Uzun menzilli avcı eskortu olmayan bombardıman uçakları saatlerce Alman avcılarının saldırısına uğradı. Yaklaşık 376 uçaktan 60'ı düşürüldü, daha pek çoğu onarılamayacak kadar hasar gördü.",
+          "Aynı gece 600 kadar RAF bombardıman uçağı, Alman bilim insanlarının sonradan V-2 olarak bilinecek silah da dahil uzun menzilli roketler geliştirdiği Baltık kıyısındaki Peenemünde'ye saldırdı. İngiliz istihbaratı sırrı hava fotoğraflarından ve ajan raporlarından yola çıkarak çözmüştü. Hydra kod adlı akında önde gelen mühendis Walter Thiel ile, aralarında yakındaki bir kampta tutulan çok sayıda yabancı zorunlu işçinin de bulunduğu yüzlerce kişi öldü. Kırk bombardıman uçağı kaybedildi. Roket programı gecikti ve üretim, toplama kampı tutsaklarının korkunç koşullarda çalışıp can verdiği yeraltı fabrikalarına taşındı.",
+          "Luftwaffe için bu gün bir aşağılanmaydı. Reich'ı koruyamamakla Göring ve Hitler tarafından suçlanan Kurmay Başkanı General Hans Jeschonnek 18 Ağustos'ta intihar etti. Ama Amerikalılar da acı bir ders almıştı: Bombardıman uçakları, yol boyunca kendilerini koruyacak eskort avcılar olmadan derin gündüz akınlarından sağ çıkamıyordu. Tarihçi Richard Overy, akınlar üretimi durdurmasa bile Almanya'yı binlerce avcı uçağını, topu ve askeri anavatanı savunmak için geri çekmeye zorladığını savunur; bu kaynaklar cephelerde eksik kalıyordu. Hava savaşı artık tam anlamıyla bir yıpratma savaşına dönüşüyordu."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Quebec: Overlord'un Planlanması ve Bombanın Paylaşılması",
+        "paragraphs": [
+          "Roosevelt, Churchill ve askerî şefleri 17-24 Ağustos tarihleri arasında, Kanada Başbakanı William Lyon Mackenzie King'in ev sahipliğinde Quebec kentinde bir araya geldi. \"Quadrant\" kod adlı konferans, St. Lawrence Nehri'ne tepeden bakan eski Citadelle kalesinde ve Château Frontenac otelinde yapıldı. Temel soru tanıdıktı: Müttefiklerin şu anda kazanmakta olduğu Akdeniz ile, Amerikalıların Almanya'yı çabucak yenmenin tek yolu olarak gördüğü kuzeybatı Fransa çıkarması arasındaki denge nasıl kurulacaktı? İtalya'dan gelen gizli barış yoklamaları da masadaydı ve bunlara nasıl karşılık verileceği uzun uzun tartışıldı.",
+          "Ana konuda Amerikalıların dediği oldu. Manş Denizi'ni aşacak çıkarma, yani Overlord Harekâtı, 1 Mayıs 1944 hedef tarihiyle teyit edildi; deneyimli birkaç tümenin sonbaharda Akdeniz'den İngiltere'ye kaydırılması kararlaştırıldı. Churchill, Overlord'un başkomutanının bir Amerikalı olacağını da kabul etti; bu, görevi yarı yarıya vaat ettiği General Sir Alan Brooke için büyük bir hayal kırıklığıydı. İtalya'da Müttefikler, İtalya'yı savaş dışına itmek, Napoli'yi ve Foggia çevresindeki havaalanlarını ele geçirmek için ilerlemeye devam edecekti. Pasifik'te ise şefler, orta Pasifik üzerinden bir ilerleyişi onayladı ve büyük Japon üssü Rabaul'a saldırmak yerine onu yalnız bırakıp tecrit etmeye karar verdi.",
+          "Asya için enerjik Amiral Lord Louis Mountbatten'ın komutasında yeni bir Güneydoğu Asya Komutanlığı kuruldu. Churchill'in Quebec'e getirdiği sıra dışı tuğgeneral Orde Wingate de Birmanya'da Japon hatlarının gerisine daha büyük uzun menzilli baskınlar yapılması için destek kazandı. En gizli karar ise 19 Ağustos'ta imzalanan Quebec Anlaşması'ydı. Bu anlaşma, İngiltere'nin \"Tube Alloys\" kod adlı atom araştırmalarını Amerikan Manhattan Projesi ile birleştirdi. İki lider bu silahı birbirlerine karşı asla kullanmayacaklarına, birbirlerinin onayı olmadan üçüncü taraflara karşı kullanmayacaklarına ve onunla ilgili bilgileri anlaşma olmadan başkalarıyla paylaşmayacaklarına söz verdi.",
+          "Stalin Quebec'te yoktu ve öfkeliydi. 22 Ağustos tarihli mesajında, İngiltere ile ABD'nin İtalya'nın kaderini kendi aralarında belirlediğinden ve Sovyetler Birliği'ne edilgen bir seyirci gibi davrandığından yakındı. Bu şikâyet, ekimde üç dışişleri bakanının Moskova'da bir araya gelmesi ve sonunda üç liderin kendilerinin buluşması planlarına yol açtı. 26 Ağustos'ta Batılı Müttefikler, Cezayir'deki Fransız Ulusal Kurtuluş Komitesi'ni sınırlı biçimde tanıdı; Charles de Gaulle bu komitede giderek üstünlüğü ele geçiriyordu. Müttefikler arasındaki güvensizlik, zaferler çoğaldıkça azalmak yerine yeni biçimler alıyordu."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Treblinka ve Białystok: Ölümün Karşısında Ayaklanma",
+        "paragraphs": [
+          "Varşova'nın kuzeydoğusundaki ormanlarda bulunan Treblinka, işgal altındaki Polonya'nın Yahudilerini katletmeye yönelik Alman planı olan Reinhard Harekâtı'nın üç imha kampı içinde en ölümcül olanıydı. Temmuz 1942 ile 1943 yazı arasında burada, neredeyse tamamı Yahudi olan 700.000 ile 900.000 arasında insan katledildi; çoğu varışından birkaç saat sonra öldürüldü. Kampın işlerini görmek için yalnızca birkaç yüz tutsak hayatta bırakılıyordu. 1943 yazında, gelen trenler seyrekleştikçe, onlar da yakında öldürüleceklerini anlamıştı. Kurbanların büyük bölümü Varşova'dan ve Orta Polonya'daki öteki gettolardan getirilmişti.",
+          "Aylarca gizli bir komite ayaklanmayı hazırladı. 2 Ağustos 1943'ün sıcak bir öğleden sonrasında tutsaklar kopyaladıkları bir anahtarla SS cephaneliğinden silah aldı, binaları ateşe verdi ve tel örgülere hücum etti. Kamptaki 700-850 kadar tutsaktan birkaç yüzü dışarı kaçmayı başardı. Çoğu sonraki günlerde avlanıp öldürüldü; ama 70 kadarının savaşın sonunu gördüğü biliniyor. Aralarında, tanıklıkları sonradan dünyanın Treblinka'nın ne olduğunu anlamasına yardım eden Samuel Willenberg ve Jankiel Wiernik gibi isimler vardı. Kaçışın kendisi bile tek başına bir zaferdi.",
+          "Kamp yalnızca birkaç hafta daha çalıştı; son kurbanlarından biri Białystok Yahudileriydi. Almanlar 16 Ağustos'ta Białystok gettosunun son tasfiyesine başladığında, Mordechai Tenenbaum ile Daniel Moszkowicz'in önderliğindeki Yahudi yeraltı örgütü elindeki birkaç silaha sarılıp savaştı. Kazanma umutları yoktu: Ayaklanma birkaç gün içinde bastırıldı ve önderleri çatışmalarda can verdi. Gettonun geriye kalan 30.000 kadar sakini Treblinka'ya, Majdanek'e ve Auschwitz'e sürüldü. Pek azı savaşın sonunu görebildi. Białystok ayaklanması, Varşova'dan sonra gettolardaki en büyük silahlı direniş eylemlerinden biri olarak hatırlanır.",
+          "Ayaklanmadan sonra SS, Treblinka'yı söküp yerini sürdü ve oraya bir çiftlik evi kurdu; hiçbir şey olmamış gibi görünsün diye evde Ukraynalı bir gardiyanı yaşattı. Suçu silme girişimi başarısız oldu. Varşova, Treblinka, Białystok ve kısa süre sonra Sobibor ayaklanmaları, Yahudi direnişinin belleğinin bir parçası hâline geldi: Bunlar, hiç değilse bazılarının hayatta kalıp olanları anlatabilmesi ve ölümlerinin tümüyle katillerinin koşullarına göre gerçekleşmemesi için savaşmayı seçen insanların eylemleriydi. Bugün kampın bulunduğu yerde, kurbanların geldiği toplulukları simgeleyen binlerce taştan oluşan bir anıt yükselir."
+        ]
+      },
+      {
+        "theater": "europe-north",
+        "heading": "Danimarka \"Hayır\" Diyor",
+        "paragraphs": [
+          "Danimarka, Nisan 1940'ta gerçek bir direnişle karşılaşılmadan işgal edilmişti. \"Germen\" sayıldığı ve gıda ihracatı açısından yararlı görüldüğü için Berlin, ülkenin kralını, hükümetini, parlamentosunu, polisini ve mahkemelerini korumasına izin vermişti; buna \"örnek himaye bölgesi\" deniyordu. Danimarkalı politikacılar halkı korumayı umarak bir işbirliği politikası izledi. Mart 1943'te genel seçim bile yapıldı ve Danimarka Nazi partisi oyların ancak yüzde 2'sini alabildi. Bu sonuç, halkın işgalcilere bakışını açıkça ortaya koyuyordu. Almanlar da bu görece sakin tabloyu bozmamak için uzun süre ölçülü davrandı.",
+          "Ancak 1943 yazına gelindiğinde hava değişmişti. Müttefik zaferleri direnişi cesaretlendirdi; Almanya için çalışan fabrikalara ve demiryollarına yönelik sabotajlar çoğaldı. Ağustosta Odense ve Esbjerg gibi Danimarka kentlerinde bir grev ve sokak protestosu dalgası yayıldı; Alman askerleriyle çıkan çatışmalarda ölenler oldu. Almanya'nın tam yetkili temsilcisi Werner Best, düzeni sağlaması için Berlin'den baskı gördü. 28 Ağustos'ta Almanlar Danimarka hükümetine bir ültimatom verdi: Olağanüstü hâl ilan edilecek, grevler ve toplantılar yasaklanacak, sabotaja ölüm cezası getirilecek ve bu cezaları Danimarka mahkemeleri uygulayacaktı.",
+          "Danimarka hükümeti reddetti. 29 Ağustos şafağında Alman birlikleri \"Safari Harekâtı\"nı başlattı: Kışlaları işgal edip Danimarkalı askerleri silahsızlandırdılar; bu askerlerin bir kısmı karşılık verdi. Kopenhag limanında ve başka yerlerde Danimarkalı denizciler, Almanlar kullanamasın diye kendi gemilerinin çoğunu batırdı; birkaç gemi tarafsız İsveç'e kaçtı. Hükümet görevini bıraktı; Kral X. Christian gözetim altına alındı ve ülke, Alman sıkıyönetimi altında bakanlıkların üst düzey bürokratları tarafından yönetilmeye başlandı. Böylece üç yıldır süren sessiz ve tuhaf ortaklık bir gecede sona ermiş oldu.",
+          "İşbirliği politikasının sona ermesi Danimarka için bir dönüm noktasıydı. Bu gelişme ülkeyi daha açık biçimde Müttefiklerin yanına yerleştirdi ve kısa süre sonra Özgürlük Konseyi adlı bir koordinasyon organı kuracak olan direniş hareketine yeni bir güç verdi. Aynı zamanda Danimarka'daki yaklaşık 7.500 Yahudiyi koruyan siyasi kalkanı da ortadan kaldırdı. Birkaç gün içinde Werner Best onların sürülmesini önermeye başlamıştı. Ekimde olacaklar, İkinci Dünya Savaşı'nın en çok bilinen kurtarma öykülerinden biri olacaktı. Danimarka halkının tepkisi dünyayı şaşırtacaktı."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Pasifik ve Asya: Ada Atlama Başlıyor",
+        "paragraphs": [
+          "Solomonlar'da Yeni Georgia'daki uzun orman savaşı, 5 Ağustos'ta Munda havaalanının ele geçirilmesiyle sona erdi. Ertesi gece Vella Körfezi Muharebesi'nde altı Amerikan muhribi, asker ve malzeme taşıyan dört Japon muhribini pusuya düşürdü, üçünü batırdı ve hiç kayıp vermedi; bu, ABD Donanması'nın sonunda gece savaşında ustalaştığının işaretiydi. 1-2 Ağustos gecesi ise bir Japon muhribi küçük torpido botu PT-109'a çarpmıştı; botun genç komutanı John F. Kennedy, hayatta kalan mürettebatını güvenli bir yere ulaştırdı. Bu olay sonradan onun siyasi efsanesinin bir parçası oldu.",
+          "15 Ağustos'ta Amerikan birlikleri, 10.000 kadar Japon askerinin tutunduğu güçlü Kolombangara Adası'nı düpedüz atlayarak Vella Lavella'ya çıktı; Kolombangara'daki garnizon yalnız kaldı. Bu \"birdirbir\" ya da ada atlama yöntemi, Pasifik'teki Müttefik yönteminin temeli oldu: Zayıf savunulan ve iyi havaalanı yerleri bulunan adaları ele geçir, güçlü düşman garnizonlarını ikmalsiz bırakıp çürümeye terk et. Aynı gün 34.000 Amerikan ve Kanada askeri Aleut Adaları'ndaki Kiska'ya çıktı ve adayı boş buldu. Karışıklık, dost ateşi, mayınlar ve bubi tuzakları yine de 300 kadar kayba yol açtı.",
+          "Yeni Gine'de ABD 5. Hava Ordusu 17 Ağustos'ta Wewak çevresindeki Japon havaalanlarını vurdu ve yerdeki çok sayıda uçağı yok ederek eylülde Lae yakınlarına yapılacak çıkarmaların yolunu açtı. Birmanya'da Japonya, 1 Ağustos'ta ülkeyi Ba Maw yönetiminde \"bağımsız\" ilan etti; genç milliyetçi Aung San savunma bakanı oldu. Yeni devlet hemen İngiltere'ye ve ABD'ye savaş ilan etti; ama gerçek güç Japon ordusunun elinde kaldı. Birmanyalı milliyetçilerin çoğu, bu bağımsızlığın bir perdeden ibaret olduğunu kısa sürede anlayacaktı.",
+          "Daha batıda, İngiliz yönetimindeki Bengal'de bir felaket yaşanıyordu. Birmanya'dan pirinç ithalatının kesilmesi, 1942'deki bir kasırga, savaş enflasyonu, stokçuluk ve kötü hükümet kararları gıda fiyatlarını fırlatmıştı. Kırsaldan aç aileler yiyecek bulmak umuduyla Kalküta'ya akın etti ve insanlar sokaklarda ölmeye başladı. Ağustos sonunda Kalküta gazetesi The Statesman kurbanların fotoğraflarını yayımlamaya başladı ve kıtlığı Delhi'deki ve Londra'daki yetkililerin gözü önüne serdi. Kıtlık 1943 sonbaharında doruğa ulaşacak ve tahminlere göre milyonlarca insanın ölümüne yol açacaktı. Yetkililerin tepkisi ise ne yazık ki çok yavaş kaldı."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Bombardıman Uçakları, Ölen Bir Kral ve Tedirgin Bir Komşuluk",
+      "paragraphs": [
+        "Ağustosta savaş, kelimenin tam anlamıyla Türk topraklarına indi. 1 Ağustos'taki Ploieşti akınından dönen hasarlı Liberator uçaklarından birkaçı Libya'daki üslerine ulaşamadı ve en yakın güvenli ülke olan tarafsız Türkiye'ye yöneldi. Mürettebatları, uluslararası hukukun tarafsız bir devletten beklediği gibi enterne edildi. Türkiye savaş boyunca topraklarına sapan hem Müttefik hem de Mihver havacılarını, denizcilerini ve gemilerini enterne etti; bunların ne kadar sıkı gözetildiği çoğu zaman o anki diplomatik havayı yansıtıyordu. Akın, Balkanlar ve Karadeniz üzerindeki hava savaşının Türkiye sınırlarına giderek yaklaştığını da hatırlatıyordu.",
+        "28 Ağustos'ta Sofya'dan şaşırtıcı bir haber geldi: Bulgaristan Kralı III. Boris, Hitler'le yaptığı fırtınalı bir görüşmeden iki hafta sonra, 49 yaşında aniden ölmüştü. Zehirlendiği söylentileri hemen yayıldı, ama bunu gösteren bir kanıt hiçbir zaman bulunamadı. Bulgaristan, askerleri Yunan Trakyası'nı işgal eden ve Türk sınırında duran bir Mihver üyesiydi; yine de Boris Sovyetler Birliği'ne karşı savaşmak için asker göndermeyi reddetmişti. Altı yaşındaki Kral II. Simeon ve zayıf bir naiplik konseyiyle Bulgaristan'ın geleceği birden öngörülemez hâle geldi. Trakya'da büyük bir orduyu tetikte tutan Ankara için hemen yanı başındaki bu istikrarsızlık ciddi bir kaygı kaynağıydı.",
+        "İtalya'nın yaklaşan çöküşü Türkiye çevresindeki haritayı da değiştiriyordu. Churchill, Türk kıyısının hemen açığındaki Oniki Ada'da bulunan İtalyan garnizonlarının Müttefik tarafına geçirilebileceğini, böylece Ege'nin Müttefiklere açılacağını ve belki Türkiye'nin de savaşa çekileceğini umuyordu; Hitler ise Yunanistan'ı ve Girit'i takviye etti. Ne var ki Quebec'teki Müttefik liderler önceliği İtalya'ya ve Fransa çıkarmasına verdi; Türk yöneticileri de savaşı göze almadan önce ihtiyaç duyacakları büyük desteğe dair pek bir işaret görmedi. İnönü ve Dışişleri Bakanı Numan Menemencioğlu bu yüzden bütün seçenekleri açık tuttu: İngiliz silahlarını alırken Almanya ile ticareti sürdürdüler ve sınırlarda pahalı, seferber bir orduyu ayakta tuttular."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Bu sabah, 17 Ağustos 1943 saat 10.00 itibarıyla son Alman askeri Sicilya'dan atılmıştır ve bütün ada artık elimizdedir.",
+        "speaker": "General Sir Harold Alexander",
+        "role": "Müttefik 15. Ordu Grubu Komutanı",
+        "date": "1943-08-17",
+        "context": "Sicilya seferinin sonunda Winston Churchill'e gönderdiği mesaj; Churchill'in savaş anılarında yayımlandığı biçimiyle (çeviri).",
+        "sourceIds": [
+          "g09-057"
+        ]
+      },
+      {
+        "quote": "Sağduyunuzu ve öz disiplininizi öylesine ciddi biçimde sorgulamak zorundayım ki, gelecekte ne kadar yararlı olabileceğiniz konusunda zihnimde ciddi kuşkular doğuyor.",
+        "speaker": "Dwight D. Eisenhower",
+        "role": "Akdeniz'deki Müttefik Başkomutan",
+        "date": "1943-08-17",
+        "context": "Savaş stresi çeken iki askere vurması üzerine General George S. Patton'a yazdığı özel kınama mektubu (çeviri).",
+        "sourceIds": [
+          "g09-116"
+        ]
+      },
+      {
+        "quote": "Birincisi, bu aracı asla birbirimize karşı kullanmayacağız. İkincisi, birbirimizin onayı olmadan onu üçüncü taraflara karşı kullanmayacağız.",
+        "speaker": "Franklin D. Roosevelt ve Winston Churchill",
+        "role": "ABD Başkanı ve İngiltere Başbakanı",
+        "date": "1943-08-19",
+        "context": "Quebec Konferansı sırasında gizlice imzalanan, atom işbirliğine (\"Tube Alloys\") ilişkin Quebec Anlaşması (çeviri).",
+        "sourceIds": [
+          "g09-115",
+          "g09-134"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Glantz",
+        "work": "From the Don to the Dnepr (1991)",
+        "point": "Glantz, Ağustos 1943'teki Belgorod-Harkov taarruzunu Kızıl Ordu'nun öğrenme sürecinde bir kilometre taşı olarak sunar: Sovyet tank orduları ilk kez planlı bir yaz taarruzunda derinlere uzanan güçlü yarma kuvvetleri olarak kullanılmıştır. Alman karşı saldırıları hâlâ ağır kayıplar verdirebiliyordu, ama cepheyi artık yeniden kuramıyordu.",
+        "sourceIds": [
+          "g09-138"
+        ]
+      },
+      {
+        "historian": "Rick Atkinson",
+        "work": "The Day of Battle (2007)",
+        "point": "Atkinson, Sicilya'yı orduların, donanmaların ve hava kuvvetlerinin kötü eşgüdümüyle gölgelenmiş gerçek bir Müttefik zaferi olarak anlatır. En büyük başarısızlık, Messina Boğazı üzerinden yapılan Mihver tahliyesinin durdurulamamasıydı; bu sayede 100.000 kadar Alman ve İtalyan askeri kaçıp anakarada yeniden savaşabildi.",
+        "sourceIds": [
+          "g09-052"
+        ]
+      },
+      {
+        "historian": "Martin Middlebrook",
+        "work": "The Schweinfurt–Regensburg Mission (1983)",
+        "point": "Middlebrook'un ayrıntılı yeniden kurgusu, 60 bombardıman uçağına ve yüzlerce havacıya mal olan 17 Ağustos akınının bilye üretiminde yalnızca geçici bir düşüşe yol açtığını gösterir; asıl ders, eskortsuz derin gündüz akınlarının sürdürülemez olduğudur.",
+        "sourceIds": [
+          "g09-077"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "Why the Allies Won (1995)",
+        "point": "Overy, bombardıman taarruzunun yalnızca vurduğu fabrikalarla değil, Almanya'yı neye zorladığıyla da değerlendirilmesi gerektiğini savunur: 1943'e gelindiğinde Luftwaffe avcılarının büyük bir kısmı ile çok sayıda uçaksavar topu ve personel Reich'ı savunmak için bağlanmıştı; bu da Rusya'daki ve İtalya'daki cepheleri zayıflatıyordu.",
+        "sourceIds": [
+          "g09-053"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "177 / ≈ 53",
+        "label": "1 Ağustos'ta Ploieşti'ye gönderilen B-24 / kaybedilen uçak"
+      },
+      {
+        "value": "60",
+        "label": "17 Ağustos'ta Schweinfurt ve Regensburg semalarında kaybedilen B-17 (yaklaşık 376 uçaktan)"
+      },
+      {
+        "value": "≈ 600 / 40",
+        "label": "Peenemünde'ye gönderilen RAF bombardıman uçağı / kaybedilen uçak"
+      },
+      {
+        "value": "≈ 100.000",
+        "label": "Messina Boğazı üzerinden Sicilya'dan tahliye edilen Alman ve İtalyan askeri"
+      },
+      {
+        "value": "38 gün",
+        "label": "Sicilya seferinin süresi (10 Temmuz-17 Ağustos)"
+      },
+      {
+        "value": "> 860.000",
+        "label": "Kursk-Oryol-Harkov muharebelerindeki Sovyet kaybı (ölü, yaralı, hasta); resmî rakam, büyük olasılıkla düşük"
+      },
+      {
+        "value": "≈ 700.000–900.000",
+        "label": "Temmuz 1942-1943 yazı arasında Treblinka'da katledilenler; tahminler farklıdır"
+      },
+      {
+        "value": "≈ 70",
+        "label": "2 Ağustos ayaklanmasından sonra savaşın sonunu gördüğü bilinen Treblinka tutsağı"
+      }
+    ],
+    "whyItMatters": "Ağustos 1943, temmuzun zaferlerini bir ivmeye dönüştürdü. Doğu Cephesi'nde Kızıl Ordu yalnızca kışın değil yazın da başarıyla taarruz edebildiğini kanıtladı ve kendisini Dinyeper'e taşıyacak yürüyüşe başladı. Akdeniz'de Sicilya'nın düşüşü İtalya'nın teslimiyetinin zeminini hazırladı; ama Mihver'in Messina Boğazı'ndan kaçışı, anakarada zorlu bir seferi kaçınılmaz kıldı. Quebec'te Batılı Müttefikler Fransa çıkarmasını 1944'e bağladı ve atom geleceklerini gizlice birbirine kenetledi. Treblinka'da, Białystok'ta ve Kopenhag'da ise ezici Alman gücüyle karşı karşıya kalan insanlar, silahlı ya da siyasi direnişin hâlâ mümkün olduğunu gösterdi. Türkiye ise bütün bu gelişmeleri sınırlarının hemen ötesinden kaygıyla izliyordu."
+  },
+  "sourceIds": [
+    "g09-010",
+    "g09-012",
+    "g09-013",
+    "g09-014",
+    "g09-015",
+    "g09-033",
+    "g09-034",
+    "g09-038",
+    "g09-039",
+    "g09-040",
+    "g09-042",
+    "g09-047",
+    "g09-050",
+    "g09-051",
+    "g09-052",
+    "g09-053",
+    "g09-054",
+    "g09-057",
+    "g09-058",
+    "g09-059",
+    "g09-060",
+    "g09-061",
+    "g09-064",
+    "g09-066",
+    "g09-067",
+    "g09-068",
+    "g09-069",
+    "g09-070",
+    "g09-077",
+    "g09-078",
+    "g09-080",
+    "g09-081",
+    "g09-082",
+    "g09-085",
+    "g09-087",
+    "g09-100",
+    "g09-115",
+    "g09-116",
+    "g09-117",
+    "g09-118",
+    "g09-119",
+    "g09-120",
+    "g09-121",
+    "g09-130",
+    "g09-132",
+    "g09-133",
+    "g09-134",
+    "g09-135",
+    "g09-136",
+    "g09-138",
+    "g09-141"
+  ]
+}

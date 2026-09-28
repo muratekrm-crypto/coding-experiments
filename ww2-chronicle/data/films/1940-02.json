@@ -1,0 +1,99 @@
+{
+  "id": "1940-02",
+  "title": { "en": "The Navy's Here", "tr": "Donanma Geldi" },
+  "logline": {
+    "en": "As Soviet guns shatter the Mannerheim Line, a British destroyer storms a German prison ship in a Norwegian fjord, Hitler seizes on a daring plan, and freight wagons roll east through the snow.",
+    "tr": "Sovyet topları Mannerheim Hattı'nı paramparça ederken bir İngiliz muhribi bir Norveç fiyordunda Alman esir gemisine baskın yapar, Hitler cüretkâr bir plana sarılır ve yük vagonları karların içinden doğuya doğru yol alır."
+  },
+  "newCharacters": [
+    { "id": "soldier_fi", "name": { "en": "Finnish soldier", "tr": "Fin askeri" }, "look": "gaunt, unshaven face; white snow-camouflage smock over a grey wool uniform; fur-lined cap; rifle; frost on the collar" },
+    { "id": "falkenhorst", "name": { "en": "General Nikolaus von Falkenhorst", "tr": "General Nikolaus von Falkenhorst" }, "look": "tall, lean German general in his fifties; thin stern face, receding hair combed back; field-grey uniform with red general's collar patches and breeches; peaked cap under his arm" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          { "name": { "en": "Summa", "tr": "Summa" }, "lon": 28.87, "lat": 60.54, "kind": "battle" },
+          { "name": { "en": "Viipuri", "tr": "Viipuri" }, "lon": 28.75, "lat": 60.71, "kind": "city" },
+          { "name": { "en": "Jøssingfjord", "tr": "Jøssingfjord" }, "lon": 6.33, "lat": 58.31, "kind": "battle" },
+          { "name": { "en": "Narvik", "tr": "Narvik" }, "lon": 17.43, "lat": 68.44, "kind": "city" },
+          { "name": { "en": "Kiruna iron mines", "tr": "Kiruna demir madenleri" }, "lon": 20.22, "lat": 67.86, "kind": "city" },
+          { "name": { "en": "Łódź", "tr": "Łódź" }, "lon": 19.46, "lat": 51.76, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [30.3, 59.95], "to": [28.8, 60.6], "side": "soviet" },
+          { "from": [20.2, 67.9], "to": [17.4, 68.4], "side": "neutral" }
+        ]
+      },
+      "caption": { "en": "FEBRUARY 1940", "tr": "ŞUBAT 1940" },
+      "characters": [],
+      "action": "A thin blue line across the Karelian Isthmus flickers under a red wave; far to the west, a trail of iron-ore trains runs from Kiruna to the Norwegian port of Narvik.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "February 1940. On the Karelian Isthmus, the Red Army gathers for one great blow.", "tr": "Şubat 1940. Karelya Kıstağı'nda Kızıl Ordu tek büyük darbe için toplanıyor." },
+        { "speaker": "narrator", "type": "narration", "en": "In the far north, Swedish iron ore rolls to Narvik — and on to Hitler's steel mills.", "tr": "Uzak kuzeyde İsveç demir cevheri Narvik'e, oradan da Hitler'in çelik fabrikalarına akıyor." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "snow", "units": ["artillery", "tanks", "infantry"], "side": "soviet", "time": "dawn", "weather": "snow" },
+      "caption": { "en": "SUMMA, KARELIAN ISTHMUS · 11–13 FEBRUARY 1940", "tr": "SUMMA, KARELYA KISTAĞI · 11-13 ŞUBAT 1940" },
+      "characters": ["soldier_su", "soldier_fi"],
+      "action": "Muzzle flashes light the horizon for miles; tanks and white-clad infantry advance through shattered birch woods toward log-covered Finnish dugouts.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "For ten days Soviet guns pound the Finnish line, on a scale unseen since the First World War.", "tr": "On gün boyunca Sovyet topları Fin hattını, Birinci Dünya Savaşı'ndan beri görülmemiş bir yoğunlukla döver." },
+        { "speaker": "narrator", "type": "narration", "en": "On 13 February the Mannerheim Line breaks near Lähde. Finnish counterattacks cannot close the gap.", "tr": "13 Şubat'ta Mannerheim Hattı Lähde yakınında kırılır. Fin karşı saldırıları gediği kapatamaz." },
+        { "speaker": "narrator", "type": "narration", "en": "Exhausted and short of shells, the Finns fall back toward Viipuri.", "tr": "Bitkin ve mermisiz kalan Finler Viipuri'ye doğru çekilir." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "surface-battle", "time": "night", "weather": "clear" },
+      "caption": { "en": "JØSSINGFJORD, NORWAY · 16 FEBRUARY 1940", "tr": "JØSSINGFJORD, NORVEÇ · 16 ŞUBAT 1940" },
+      "characters": ["sailor", "officer"],
+      "action": "A searchlight sweeps an ice-fringed fjord; the destroyer HMS Cossack slides alongside the grounded tanker Altmark and sailors leap across the gap.",
+      "lines": [
+        { "speaker": "churchill", "type": "document", "sourceIds": ["g02-086"], "en": "…you should board Altmark, liberate the prisoners and take possession of the ship…", "tr": "…Altmark'a çıkarma yapmalı, esirleri kurtarmalı ve gemiye el koymalısınız…" },
+        { "speaker": "narrator", "type": "narration", "en": "HMS Cossack forces her way into the fjord. The Altmark tries to ram her — and runs aground.", "tr": "HMS Cossack fiyorda dalar. Altmark onu mahmuzlamaya çalışır ve karaya oturur." },
+        { "speaker": "sailor", "type": "reported", "sourceIds": ["g02-085", "g02-162"], "en": "The Navy's here!", "tr": "Donanma geldi!" },
+        { "speaker": "narrator", "type": "narration", "en": "299 British merchant seamen climb out of the hold into the cold air, free.", "tr": "299 İngiliz ticaret denizcisi ambardan soğuk havaya çıkar: Özgürdürler." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "palace", "crowd": true },
+      "caption": { "en": "GUILDHALL, LONDON · 23 FEBRUARY 1940", "tr": "GUILDHALL, LONDRA · 23 ŞUBAT 1940" },
+      "characters": ["churchill", "sailor", "crowd"],
+      "action": "Under gothic arches and hanging banners, sailors of Ajax and Exeter sit at long tables as Churchill rises, cigar set aside.",
+      "lines": [
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g02-140"], "en": "To Nelson's immortal signal of 135 years ago, 'England expects that every man will do his duty',", "tr": "Nelson'ın 135 yıl önceki ölümsüz işaretine, “İngiltere herkesin görevini yapmasını bekler” sözüne," },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g02-140"], "en": "there may now be added last week's no less proud reply, 'The Navy's here!'", "tr": "şimdi geçen haftanın ondan aşağı kalmayan gururlu cevabı eklenebilir: “Donanma geldi!”" }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "chancellery", "action": "discussion", "time": "day" },
+      "caption": { "en": "REICH CHANCELLERY, BERLIN · 17–21 FEBRUARY 1940", "tr": "REICH ŞANSÖLYELİK BİNASI, BERLİN · 17-21 ŞUBAT 1940" },
+      "characters": ["hitler", "manstein", "falkenhorst"],
+      "action": "Manstein traces a curving arrow through the Ardennes to the Channel on a wall map; days later Hitler turns to Falkenhorst and taps the coast of Norway.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "17 February: Manstein explains his plan — tanks through the Ardennes, across the Meuse, on to the sea.", "tr": "17 Şubat: Manstein planını anlatır: Ardennes'ten geçecek, Meuse'ü aşacak ve denize koşacak tanklar." },
+        { "speaker": "narrator", "type": "narration", "en": "Hitler is won over. On 21 February he orders General von Falkenhorst to plan the invasion of Norway.", "tr": "Hitler ikna olur. 21 Şubat'ta General von Falkenhorst'a Norveç'in işgalini planlamasını emreder." }
+      ]
+    },
+    {
+      "kit": "train",
+      "params": { "type": "deportation", "time": "night", "weather": "snow" },
+      "caption": { "en": "SOVIET-OCCUPIED EASTERN POLAND · 10 FEBRUARY 1940", "tr": "SOVYET İŞGALİNDEKİ DOĞU POLONYA · 10 ŞUBAT 1940" },
+      "characters": ["civilian_woman", "civilian_man", "crowd"],
+      "action": "Lanterns bob across a snowy station yard; families with bundles and children are pushed toward a line of dark freight wagons; the doors slide shut.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Before dawn on 10 February the NKVD knocks on doors across Soviet-occupied Poland.", "tr": "10 Şubat'ta şafaktan önce NKVD, Sovyet işgalindeki Polonya'nın dört bir yanında kapıları çalar." },
+        { "speaker": "narrator", "type": "narration", "en": "About 140,000 people, whole families, are sent in freight wagons to Siberia, Kazakhstan and the Arctic north.", "tr": "Yaklaşık 140.000 kişi, bütün aileler, yük vagonlarıyla Sibirya'ya, Kazakistan'a ve kuzeye sürülür." },
+        { "speaker": "narrator", "type": "narration", "en": "Many will never come home.", "tr": "Birçoğu evine hiç dönemeyecektir." }
+      ]
+    }
+  ],
+  "sourceIds": ["g02-029", "g02-030", "g02-069", "g02-085", "g02-086", "g02-090", "g02-094", "g02-113", "g02-140", "g02-162", "g02-010", "g02-120"]
+}

@@ -1,0 +1,145 @@
+{
+  "id": "1940-09",
+  "title": { "en": "London Can Take It", "tr": "Londra Dayanıyor" },
+  "logline": {
+    "en": "September 1940: the Blitz sets London ablaze, the RAF wins the day on 15 September, Hitler shelves his invasion, and three aggressors sign a pact in Berlin.",
+    "tr": "Eylül 1940: Blitz Londra'yı ateşe verir, RAF 15 Eylül'de günü kazanır, Hitler çıkarma planını rafa kaldırır ve üç saldırgan devlet Berlin'de bir pakt imzalar."
+  },
+  "newCharacters": [
+    { "id": "queen_elizabeth", "name": { "en": "Queen Elizabeth", "tr": "Kraliçe Elizabeth" },
+      "look": "forty, small and composed, soft round face, dark hair set in waves under a tilted hat with a feather, pale pastel coat, pearls, gloves; walks among rubble with a gentle smile" },
+    { "id": "park", "name": { "en": "Keith Park", "tr": "Keith Park" },
+      "look": "tall, lean New Zealander of about forty-eight, long narrow face, thin moustache, RAF blue-grey uniform with Air Vice-Marshal's rank braid, white flying overalls or peaked cap, calm and tired eyes" },
+    { "id": "kurusu", "name": { "en": "Kurusu Saburō", "tr": "Kurusu Saburō" },
+      "look": "slight Japanese diplomat in his fifties, neat moustache, round spectacles, receding hair, formal morning coat with striped trousers" },
+    { "id": "ciano", "name": { "en": "Galeazzo Ciano", "tr": "Galeazzo Ciano" },
+      "look": "tall, sleek black hair combed straight back, handsome fleshy face, dark eyes, self-satisfied half-smile; elegant double-breasted suit or black Fascist diplomatic uniform" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "world",
+        "markers": [
+          { "name": { "en": "London", "tr": "Londra" }, "lon": -0.12, "lat": 51.51, "kind": "bombing" },
+          { "name": { "en": "Berlin", "tr": "Berlin" }, "lon": 13.40, "lat": 52.52, "kind": "conference" },
+          { "name": { "en": "Sidi Barrani", "tr": "Sidi Barrani" }, "lon": 25.91, "lat": 31.61, "kind": "battle" },
+          { "name": { "en": "Tel Aviv", "tr": "Tel Aviv" }, "lon": 34.78, "lat": 32.08, "kind": "bombing" },
+          { "name": { "en": "Dakar", "tr": "Dakar" }, "lon": -17.44, "lat": 14.69, "kind": "battle" },
+          { "name": { "en": "Lang Son", "tr": "Lang Son" }, "lon": 106.76, "lat": 21.85, "kind": "battle" }
+        ],
+        "arrows": [
+          { "from": [25.15, 31.58], "to": [25.91, 31.61], "side": "axis" },
+          { "from": [-13.23, 8.48], "to": [-17.44, 14.69], "side": "allies" },
+          { "from": [108.37, 22.82], "to": [106.76, 21.85], "side": "japan" }
+        ] },
+      "caption": { "en": "SEPTEMBER 1940", "tr": "EYLÜL 1940" },
+      "characters": [],
+      "action": "Fires flicker over London; small arrows push into Egypt's desert, towards Dakar and into northern Indochina; a pulse glows over Berlin.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "September 1940. The war spreads to London's streets, Egypt's desert, West Africa and Indochina.",
+          "tr": "Eylül 1940. Savaş Londra sokaklarına, Mısır çölüne, Batı Afrika'ya ve Çinhindi'ne yayılır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In Berlin, the aggressors of Europe and Asia prepare to join hands.",
+          "tr": "Berlin'de Avrupa'nın ve Asya'nın saldırganları el ele vermeye hazırlanır." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "rally", "crowd": true },
+      "caption": { "en": "SPORTPALAST, BERLIN · 4 SEPTEMBER 1940", "tr": "SPORTPALAST, BERLİN · 4 EYLÜL 1940" },
+      "characters": ["hitler", "crowd"],
+      "action": "Hitler grips the lectern and mimics a curious Englishman; the packed hall roars with laughter and applause under swastika banners.",
+      "lines": [
+        { "speaker": "hitler", "type": "quote", "sourceIds": ["g03-045", "g03-039"],
+          "en": "In England they're filled with curiosity and keep asking, 'Why doesn't he come?'",
+          "tr": "İngiltere'de merakla, “Neden gelmiyor?” diye sorup duruyorlar." },
+        { "speaker": "hitler", "type": "quote", "sourceIds": ["g03-045", "g03-039"],
+          "en": "Be calm. Be calm. He's coming! He's coming!",
+          "tr": "Sakin olun. Sakin olun. Geliyor! Geliyor!" }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "london", "state": "burning", "time": "night" },
+      "caption": { "en": "LONDON DOCKS · 7 SEPTEMBER 1940", "tr": "LONDRA RIHTIMLARI · 7 EYLÜL 1940" },
+      "characters": ["civilian_man", "civilian_woman"],
+      "action": "Warehouses along the Thames burn from end to end; firemen with hoses are silhouetted against a wall of flame as bombers drone overhead in the orange sky.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Some 350 bombers set London's docks ablaze. By night the fires guide a second wave.",
+          "tr": "Yaklaşık 350 bombardıman uçağı Londra rıhtımlarını ateşe verir. Gece, yangınlar ikinci dalgaya yol gösterir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "More than 400 Londoners die that night. The Blitz has begun.",
+          "tr": "O gece 400'ü aşkın Londralı ölür. Blitz başlamıştır." }
+      ]
+    },
+    {
+      "kit": "street",
+      "params": { "mood": "mourning", "city": "london" },
+      "caption": { "en": "LONDON · 13 SEPTEMBER 1940", "tr": "LONDRA · 13 EYLÜL 1940" },
+      "characters": ["george6", "queen_elizabeth", "crowd"],
+      "action": "In a wrecked street of terraced houses, the King in uniform and the Queen in a pale coat pick their way through the rubble while residents gather round.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Bombs hit Buckingham Palace while the King and Queen are inside.",
+          "tr": "Kral ile Kraliçe içerideyken bombalar Buckingham Sarayı'na isabet eder." },
+        { "speaker": "queen_elizabeth", "type": "reported", "sourceIds": ["g03-117", "g03-034"],
+          "en": "I'm glad we've been bombed. It makes me feel I can look the East End in the face.",
+          "tr": "Bombalandığımız için memnunum. Artık Doğu Yakası'nın yüzüne bakabileceğimi hissediyorum." }
+      ]
+    },
+    {
+      "kit": "warroom",
+      "params": { "type": "plotting-room", "region": "west-europe" },
+      "caption": { "en": "No. 11 GROUP, UXBRIDGE · 15 SEPTEMBER 1940", "tr": "11. GRUP, UXBRIDGE · 15 EYLÜL 1940" },
+      "characters": ["churchill", "park", "civilian_woman"],
+      "action": "On the wall board, every squadron light glows red: all are engaged. Churchill turns to the lean, quiet air commander beside him.",
+      "lines": [
+        { "speaker": "churchill", "type": "reported", "sourceIds": ["g03-001"],
+          "en": "What other reserves have we?",
+          "tr": "Başka hangi yedeklerimiz var?" },
+        { "speaker": "park", "type": "reported", "sourceIds": ["g03-001"],
+          "en": "There are none.",
+          "tr": "Hiç yok." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Every fighter is in the air. Two great raids are broken up over London.",
+          "tr": "Bütün avcılar havadadır. İki büyük akın Londra üzerinde dağıtılır." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "dogfight", "aircraft": ["spitfire", "hurricane", "bf109", "he111"], "below": "city" },
+      "caption": { "en": "OVER LONDON · 15 SEPTEMBER 1940", "tr": "LONDRA ÜZERİ · 15 EYLÜL 1940" },
+      "characters": ["pilot"],
+      "action": "A formation of Heinkels over the Thames bends is torn apart as fighters dive through it; one bomber spirals down trailing smoke past the dome of St Paul's.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Told that the RAF is finished, German crews meet squadron after squadron.",
+          "tr": "RAF'ın bittiği söylenen Alman mürettebatı, filo ardına filoyla karşılaşır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Two days later Hitler postpones the invasion of Britain. It will never come.",
+          "tr": "İki gün sonra Hitler İngiltere'ye çıkarmayı erteler. Bu çıkarma hiç gelmeyecektir." }
+      ]
+    },
+    {
+      "kit": "signing",
+      "params": { "document": { "en": "Three-Power Pact", "tr": "Üçlü Pakt" }, "signers": ["ribbentrop", "ciano", "kurusu"] },
+      "caption": { "en": "REICH CHANCELLERY, BERLIN · 27 SEPTEMBER 1940", "tr": "REICH ŞANSÖLYELİĞİ, BERLİN · 27 EYLÜL 1940" },
+      "characters": ["ribbentrop", "ciano", "kurusu"],
+      "action": "Three hands sign in turn under blazing arc lights; newsreel cameras whirr as the three envoys rise and shake hands.",
+      "lines": [
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g03-052"],
+          "en": "…to assist one another with all political, economic and military means…",
+          "tr": "…birbirlerine bütün siyasi, ekonomik ve askerî araçlarla yardım etmeyi…" },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g03-052"],
+          "en": "…if one of the Contracting Powers is attacked by a Power at present not involved in the European War…",
+          "tr": "…Âkit Devletlerden biri, hâlen Avrupa Savaşı'na katılmamış bir Devletin saldırısına uğrarsa…" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The power it does not name is the United States.",
+          "tr": "Adını anmadığı devlet Birleşik Devletler'dir." }
+      ]
+    }
+  ],
+  "sourceIds": ["g03-001", "g03-034", "g03-039", "g03-045", "g03-052", "g03-117"]
+}

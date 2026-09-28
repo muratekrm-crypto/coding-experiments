@@ -1,0 +1,400 @@
+{
+  "id": "1944-08",
+  "title": {
+    "en": "The Month of Uprisings",
+    "tr": "Ayaklanmalar Ayı"
+  },
+  "logline": {
+    "en": "Warsaw rises and is left to bleed, Turkey breaks with Germany, Anne Frank is taken from her hiding place, the German army is trapped at Falaise, Romania changes sides—and Paris is free.",
+    "tr": "Varşova ayaklanır ve kaderine terk edilir, Türkiye Almanya ile ilişkilerini keser, Anne Frank saklandığı yerden alınır, Alman ordusu Falaise'de kapana kısılır, Romanya saf değiştirir ve Paris kurtulur."
+  },
+  "newCharacters": [
+    {
+      "id": "anne_frank",
+      "name": {
+        "en": "Anne Frank",
+        "tr": "Anne Frank"
+      },
+      "look": "Girl of 15 with dark shoulder-length hair parted at the side, lively dark eyes and a slight build; simple blouse and cardigan; a red-and-white checked diary in her hands. Shown only as a voice or silhouette in memorial scenes."
+    }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          {
+            "name": {
+              "en": "Warsaw",
+              "tr": "Varşova"
+            },
+            "lon": 21.01,
+            "lat": 52.23,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Falaise",
+              "tr": "Falaise"
+            },
+            "lon": -0.2,
+            "lat": 48.89,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Paris",
+              "tr": "Paris"
+            },
+            "lon": 2.35,
+            "lat": 48.86,
+            "kind": "city"
+          },
+          {
+            "name": {
+              "en": "Provence landings",
+              "tr": "Provence çıkarması"
+            },
+            "lon": 6.64,
+            "lat": 43.27,
+            "kind": "landing"
+          },
+          {
+            "name": {
+              "en": "Bucharest",
+              "tr": "Bükreş"
+            },
+            "lon": 26.1,
+            "lat": 44.43,
+            "kind": "city"
+          },
+          {
+            "name": {
+              "en": "Banská Bystrica",
+              "tr": "Banská Bystrica"
+            },
+            "lon": 19.15,
+            "lat": 48.74,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Ankara",
+              "tr": "Ankara"
+            },
+            "lon": 32.86,
+            "lat": 39.93,
+            "kind": "conference"
+          }
+        ],
+        "arrows": [
+          {
+            "from": [
+              -1.36,
+              48.68
+            ],
+            "to": [
+              2.35,
+              48.86
+            ],
+            "side": "allies"
+          },
+          {
+            "from": [
+              -0.36,
+              49.18
+            ],
+            "to": [
+              -0.2,
+              48.89
+            ],
+            "side": "allies"
+          },
+          {
+            "from": [
+              6.64,
+              43.27
+            ],
+            "to": [
+              5.72,
+              45.19
+            ],
+            "side": "allies"
+          },
+          {
+            "from": [
+              27.6,
+              47.16
+            ],
+            "to": [
+              26.1,
+              44.43
+            ],
+            "side": "soviet"
+          }
+        ]
+      },
+      "caption": {
+        "en": "EUROPE · AUGUST 1944",
+        "tr": "AVRUPA · AĞUSTOS 1944"
+      },
+      "characters": [],
+      "action": "Allied arrows close a noose around Falaise and race to Paris; a new arrow climbs north from the Riviera; a Soviet arrow drives from Iași to Bucharest while Warsaw pulses red.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "August 1944: risings in Warsaw and Paris, a trap at Falaise, landings in Provence, and Romania changes sides.",
+          "tr": "Ağustos 1944: Varşova'da ve Paris'te ayaklanma, Falaise'de kapan, Provence'a çıkarma, saf değiştiren Romanya."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In a few weeks the German army in the West loses an entire campaign—and Germany loses its oil.",
+          "tr": "Birkaç hafta içinde Batı'daki Alman ordusu koca bir harekâtı, Almanya da petrolünü kaybeder."
+        }
+      ]
+    },
+    {
+      "kit": "street",
+      "params": {
+        "mood": "resistance",
+        "city": "warsaw"
+      },
+      "caption": {
+        "en": "WARSAW · 1 AUGUST 1944 · 17:00",
+        "tr": "VARŞOVA · 1 AĞUSTOS 1944 · 17.00"
+      },
+      "characters": [
+        "soldier_pl",
+        "civilian_woman"
+      ],
+      "action": "Young insurgents with red-and-white armbands run between barricades of paving stones; a girl courier crouches in a doorway with a satchel of messages.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "1 August, 17:00: the Polish Home Army rises to free Warsaw before the Red Army arrives.",
+          "tr": "1 Ağustos, saat 17.00: Polonya İç Ordusu, Kızıl Ordu gelmeden Varşova'yı kurtarmak için ayaklanır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Across the Vistula the Soviets halt. In Wola, German units massacre tens of thousands of civilians.",
+          "tr": "Vistül'ün öte yakasında Sovyetler durur. Wola'da Alman birlikleri on binlerce sivili katleder."
+        }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": {
+        "room": "parliament",
+        "action": "discussion",
+        "time": "day"
+      },
+      "caption": {
+        "en": "GRAND NATIONAL ASSEMBLY, ANKARA · 2 AUGUST 1944",
+        "tr": "TÜRKİYE BÜYÜK MİLLET MECLİSİ, ANKARA · 2 AĞUSTOS 1944"
+      },
+      "characters": [
+        "saracoglu",
+        "crowd"
+      ],
+      "action": "Prime Minister Saracoğlu addresses packed benches of deputies under the high windows of the Assembly hall.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "2 August: the Grand National Assembly approves breaking diplomatic and economic relations with Germany.",
+          "tr": "2 Ağustos: Büyük Millet Meclisi, Almanya ile diplomatik ve ekonomik ilişkilerin kesilmesini onaylar."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Turkey steps towards the Allies without entering the war. Moscow calls it too little, too late.",
+          "tr": "Türkiye savaşa girmeden Müttefiklere doğru bir adım atar. Moskova bunu yetersiz ve geç bulur."
+        }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": {
+        "motif": "names"
+      },
+      "caption": {
+        "en": "AMSTERDAM · AUSCHWITZ · AUGUST 1944",
+        "tr": "AMSTERDAM · AUSCHWITZ · AĞUSTOS 1944"
+      },
+      "characters": [],
+      "action": "Loose diary pages drift across an empty attic floor; the image fades to a wall of names lit by a single candle.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "1 August: Anne Frank, 15, writes her last diary entry. Three days later she and her family are arrested.",
+          "tr": "1 Ağustos: 15 yaşındaki Anne Frank günlüğüne son kez yazar. Üç gün sonra ailesiyle birlikte tutuklanır."
+        },
+        {
+          "speaker": "anne_frank",
+          "type": "quote",
+          "sourceIds": [
+            "g11-108"
+          ],
+          "en": "…and keep on trying to find a way of becoming what I would so like to be…",
+          "tr": "…ve olmayı çok istediğim insan olmanın bir yolunu bulmaya çalışmayı sürdürüyorum…"
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "At Auschwitz the SS murder about 2,900 Roma and Sinti in a single night, 2–3 August.",
+          "tr": "Auschwitz'de SS, 2-3 Ağustos gecesi yaklaşık 2.900 Roman ve Sintiyi katleder."
+        }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": {
+        "terrain": "plains",
+        "units": [
+          "tanks",
+          "trucks",
+          "horses"
+        ],
+        "side": "mixed",
+        "time": "day",
+        "weather": "smoke"
+      },
+      "caption": {
+        "en": "FALAISE POCKET · 21 AUGUST 1944",
+        "tr": "FALAISE CEBİ · 21 AĞUSTOS 1944"
+      },
+      "characters": [
+        "eisenhower"
+      ],
+      "action": "Smoke drifts over sunken lanes jammed with burnt-out German vehicles and abandoned wagons; Eisenhower walks the road in silence.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "21 August: the Falaise pocket is sealed. Two German armies are wrecked; tens of thousands surrender.",
+          "tr": "21 Ağustos: Falaise cebi kapanır. İki Alman ordusu darmadağın olur; on binlerce asker teslim olur."
+        },
+        {
+          "speaker": "eisenhower",
+          "type": "quote",
+          "sourceIds": [
+            "g11-110"
+          ],
+          "en": "It was literally possible to walk for hundreds of yards at a time,",
+          "tr": "Yüzlerce metre boyunca yürümek tam anlamıyla mümkündü,"
+        },
+        {
+          "speaker": "eisenhower",
+          "type": "quote",
+          "sourceIds": [
+            "g11-110"
+          ],
+          "en": "stepping on nothing but dead and decaying flesh.",
+          "tr": "çürümekte olan ölü bedenlerden başka hiçbir şeye basmadan."
+        }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": {
+        "place": "street",
+        "listeners": "crowd",
+        "nation": "generic",
+        "time": "night",
+        "weather": "clear"
+      },
+      "caption": {
+        "en": "BUCHAREST · 23 AUGUST 1944",
+        "tr": "BÜKREŞ · 23 AĞUSTOS 1944"
+      },
+      "characters": [
+        "crowd"
+      ],
+      "action": "A crowd gathers under a loudspeaker in a Bucharest square as the young king’s voice announces the end of the alliance with Germany.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "23 August: King Michael has Marshal Antonescu arrested and takes Romania out of the war against the Allies.",
+          "tr": "23 Ağustos: Kral Mihai, Mareşal Antonescu'yu tutuklatır ve Romanya'yı Müttefiklere karşı savaştan çıkarır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Two days later Romania declares war on Germany. Hitler has lost his most important source of oil.",
+          "tr": "İki gün sonra Romanya Almanya'ya savaş ilan eder. Hitler en önemli petrol kaynağını kaybetmiştir."
+        }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": {
+        "venue": "palace",
+        "crowd": true
+      },
+      "caption": {
+        "en": "HÔTEL DE VILLE, PARIS · 25 AUGUST 1944",
+        "tr": "BELEDİYE SARAYI, PARİS · 25 AĞUSTOS 1944"
+      },
+      "characters": [
+        "de_gaulle",
+        "crowd"
+      ],
+      "action": "In a hall packed with Resistance fighters and townspeople, de Gaulle speaks without notes; outside, the square is a sea of tricolours.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "25 August: Paris is free. That evening Charles de Gaulle speaks at the Hôtel de Ville.",
+          "tr": "25 Ağustos: Paris özgürdür. O akşam Charles de Gaulle Belediye Sarayı'nda konuşur."
+        },
+        {
+          "speaker": "de_gaulle",
+          "type": "quote",
+          "sourceIds": [
+            "g11-111"
+          ],
+          "en": "Paris! Paris outraged! Paris broken! Paris martyred!",
+          "tr": "Paris! Hakarete uğramış Paris! Kırılmış Paris! Eziyet görmüş Paris!"
+        },
+        {
+          "speaker": "de_gaulle",
+          "type": "quote",
+          "sourceIds": [
+            "g11-111"
+          ],
+          "en": "But Paris liberated! Liberated by itself, liberated by its people…",
+          "tr": "Ama kurtulmuş Paris! Kendi kendini kurtarmış, halkı tarafından kurtarılmış Paris…"
+        },
+        {
+          "speaker": "de_gaulle",
+          "type": "quote",
+          "sourceIds": [
+            "g11-111"
+          ],
+          "en": "…with the help of the armies of France, with the support and the help of the whole of France…",
+          "tr": "…Fransa ordularının yardımıyla, bütün Fransa'nın desteği ve katkısıyla…"
+        }
+      ]
+    }
+  ],
+  "sourceIds": [
+    "g11-064",
+    "g11-093",
+    "g11-100",
+    "g11-106",
+    "g11-108",
+    "g11-109",
+    "g11-110",
+    "g11-111",
+    "g11-112",
+    "g11-114",
+    "g11-164"
+  ]
+}

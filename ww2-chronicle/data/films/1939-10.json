@@ -1,0 +1,153 @@
+{
+  "id": "1939-10",
+  "title": { "en": "A Peace Nobody Believed", "tr": "Kimsenin İnanmadığı Barış" },
+  "logline": {
+    "en": "Poland's last soldiers surrender, Hitler offers a hollow peace, a U-boat slips into Scapa Flow, and in Ankara Turkey signs an alliance with Britain and France.",
+    "tr": "Polonya'nın son askerleri teslim olur, Hitler içi boş bir barış önerir, bir U-botu Scapa Flow'a sızar ve Türkiye Ankara'da İngiltere ve Fransa ile ittifak imzalar."
+  },
+  "newCharacters": [
+    { "id": "refik_saydam", "name": { "en": "Refik Saydam", "tr": "Refik Saydam" },
+      "look": "Turkish prime minister, late fifties, slim, grey receding hair, trimmed grey moustache, dark three-piece suit, white shirt, dark tie" },
+    { "id": "knatchbull_hugessen", "name": { "en": "Sir Hughe Knatchbull-Hugessen", "tr": "Sir Hughe Knatchbull-Hugessen" },
+      "look": "British ambassador in Ankara, early fifties, tall and lean, thinning hair, clean-shaven, dark diplomatic suit, white pocket handkerchief" },
+    { "id": "massigli", "name": { "en": "René Massigli", "tr": "René Massigli" },
+      "look": "French ambassador in Ankara, about fifty, dark hair combed back, dark suit, small red Legion of Honour rosette on the lapel" },
+    { "id": "paasikivi", "name": { "en": "Juho Kusti Paasikivi", "tr": "Juho Kusti Paasikivi" },
+      "look": "Finnish envoy, elderly, stocky, bald head, round stern face, dark suit and heavy winter overcoat" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          { "name": { "en": "Kock", "tr": "Kock" }, "lon": 22.45, "lat": 51.64, "kind": "surrender" },
+          { "name": { "en": "Scapa Flow", "tr": "Scapa Flow" }, "lon": -3.05, "lat": 58.9, "kind": "sinking" },
+          { "name": { "en": "Berlin", "tr": "Berlin" }, "lon": 13.4, "lat": 52.52, "kind": "city" },
+          { "name": { "en": "Moscow", "tr": "Moskova" }, "lon": 37.62, "lat": 55.75, "kind": "conference" },
+          { "name": { "en": "Helsinki", "tr": "Helsinki" }, "lon": 24.94, "lat": 60.17, "kind": "city" },
+          { "name": { "en": "Ankara", "tr": "Ankara" }, "lon": 32.85, "lat": 39.93, "kind": "conference" }
+        ],
+        "arrows": [
+          { "from": [28.2, 58.6], "to": [24.8, 59.4], "side": "soviet" },
+          { "from": [28.4, 56.9], "to": [24.1, 56.95], "side": "soviet" },
+          { "from": [28.6, 55.2], "to": [25.3, 54.7], "side": "soviet" }
+        ]
+      },
+      "caption": { "en": "OCTOBER 1939", "tr": "EKİM 1939" },
+      "characters": [],
+      "action": "A single marker at Kock pulses and goes dark; Soviet arrows push small and sure into Estonia, Latvia and Lithuania.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "6 October: near Kock, the last Polish field force lays down its arms.",
+          "tr": "6 Ekim: Kock yakınlarında son Polonya sahra kuvveti silah bırakır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Moscow forces the Baltic states to accept Soviet bases and summons Finland to talks.",
+          "tr": "Moskova, Baltık devletlerini Sovyet üslerini kabul etmeye zorlar ve Finlandiya'yı görüşmeye çağırır." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "uk", "time": "night", "weather": "rain" },
+      "caption": { "en": "LONDON · 1 OCTOBER 1939", "tr": "LONDRA · 1 EKİM 1939" },
+      "characters": ["churchill"],
+      "action": "A lamp-lit parlour; the glow of the wireless dial; Churchill's voice fills the room while a map of Europe hangs on the wall.",
+      "lines": [
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g01-115", "g01-114"],
+          "en": "I cannot forecast to you the action of Russia.",
+          "tr": "Size Rusya'nın ne yapacağını önceden söyleyemem." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g01-115", "g01-114"],
+          "en": "It is a riddle, wrapped in a mystery, inside an enigma; but perhaps there is a key.",
+          "tr": "O, bir muammanın içinde, bir sırla sarılmış bir bilmecedir; ama belki bir anahtarı vardır." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g01-115", "g01-114"],
+          "en": "That key is Russian national interest.",
+          "tr": "O anahtar Rusya'nın ulusal çıkarıdır." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "reichstag", "crowd": true },
+      "caption": { "en": "BERLIN · REICHSTAG · 6 OCTOBER 1939", "tr": "BERLİN · REICHSTAG · 6 EKİM 1939" },
+      "characters": ["hitler"],
+      "action": "Hitler speaks in a sea of brown uniforms; the camera slowly pulls back into shadow as the applause rises.",
+      "lines": [
+        { "speaker": "hitler", "type": "quote", "sourceIds": ["g01-116", "g01-142"],
+          "en": "Why should this war in the West be fought? For restoration of Poland?",
+          "tr": "Bu savaş Batı'da neden yapılsın? Polonya'nın yeniden kurulması için mi?" },
+        { "speaker": "hitler", "type": "quote", "sourceIds": ["g01-116", "g01-142"],
+          "en": "Poland of the Versailles Treaty will never rise again.",
+          "tr": "Versay Antlaşması'nın Polonya'sı bir daha asla dirilmeyecek." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "London and Paris say no. Hitler has already told his generals to prepare an attack in the West.",
+          "tr": "Londra ve Paris hayır der. Hitler generallerine Batı'da bir saldırı hazırlamalarını çoktan söylemiştir." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "kremlin", "action": "argument", "time": "night" },
+      "caption": { "en": "MOSCOW · THE KREMLIN · 12 OCTOBER 1939", "tr": "MOSKOVA · KREMLİN · 12 EKİM 1939" },
+      "characters": ["stalin", "molotov", "paasikivi"],
+      "action": "Stalin traces a line across the Karelian Isthmus with his pipe stem; Paasikivi shakes his head at the map.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Stalin demands Finnish islands, a new border near Leningrad and a naval base at Hanko.",
+          "tr": "Stalin Fin adalarını, Leningrad yakınlarında yeni bir sınırı ve Hanko'da bir deniz üssünü ister." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Finland will not give up Hanko. The talks drag on into November.",
+          "tr": "Finlandiya Hanko'dan vazgeçmez. Görüşmeler kasıma kadar uzar." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "harbor-attack", "time": "night", "weather": "clear" },
+      "caption": { "en": "SCAPA FLOW · NIGHT OF 13–14 OCTOBER 1939", "tr": "SCAPA FLOW · 13-14 EKİM 1939 GECESİ" },
+      "characters": ["sailor"],
+      "action": "A low conning tower glides past the black hulks of sunken blockships under a faint northern light; a great grey battleship rolls over in the dark.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "U-47 slips into the Home Fleet's anchorage past sunken blockships.",
+          "tr": "U-47, batırılmış engel gemilerinin yanından süzülerek Ana Filo'nun demirleme yerine girer." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The battleship Royal Oak capsizes in minutes. About 835 men die.",
+          "tr": "Royal Oak zırhlısı dakikalar içinde alabora olur. 835 civarında denizci ölür." }
+      ]
+    },
+    {
+      "kit": "signing",
+      "params": {
+        "document": { "en": "Treaty of Mutual Assistance · Ankara · 19 October 1939", "tr": "Türk-İngiliz-Fransız Üçlü İttifak Antlaşması · Ankara · 19 Ekim 1939" },
+        "signers": ["refik_saydam", "knatchbull_hugessen", "massigli"]
+      },
+      "caption": { "en": "ANKARA · 19 OCTOBER 1939", "tr": "ANKARA · 19 EKİM 1939" },
+      "characters": ["refik_saydam", "knatchbull_hugessen", "massigli"],
+      "action": "Three pens move across three copies of the treaty under a portrait-lit wall; outside, the autumn light of the Anatolian plateau.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Saracoğlu has left Moscow empty-handed. Two days later Turkey signs with Britain and France.",
+          "tr": "Saracoğlu Moskova'dan eli boş ayrılmıştır. İki gün sonra Türkiye, İngiltere ve Fransa ile imzayı atar." },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g01-113"],
+          "en": "Protocol No. 2: The obligations undertaken by Turkey… cannot compel that country to take action…",
+          "tr": "2 No'lu Protokol: Türkiye'nin üstlendiği yükümlülükler bu ülkeyi…" },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g01-113"],
+          "en": "…involving as its consequence, entry into armed conflict with the Soviet Union.",
+          "tr": "…Sovyetler Birliği ile silahlı çatışmaya girmesine yol açacak bir eyleme zorlayamaz." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "candles" },
+      "caption": { "en": "BERLIN · TIERGARTENSTRASSE 4 · OCTOBER 1939", "tr": "BERLİN · TIERGARTENSTRASSE 4 · EKİM 1939" },
+      "characters": [],
+      "action": "Rows of small candles on a dark floor; one by one they go out, leaving only a sheet of letter paper in a pool of light.",
+      "lines": [
+        { "speaker": "hitler", "type": "document", "sourceIds": ["g01-112"],
+          "en": "'…persons who, according to human judgment, are incurable can… be accorded a mercy death.'",
+          "tr": "\"…insan yargısına göre tedavi edilemez olan kişilere… merhametli bir ölüm sağlanabilir.\"" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Backdated to 1 September, this order begins the murder of the disabled: about 70,000 by August 1941.",
+          "tr": "1 Eylül tarihli gösterilen bu emir engellilerin katledilmesini başlatır: Ağustos 1941'e dek yaklaşık 70.000 kişi." }
+      ]
+    }
+  ],
+  "sourceIds": ["g01-046", "g01-048", "g01-106", "g01-109", "g01-111", "g01-112", "g01-113", "g01-114", "g01-115", "g01-116", "g01-119", "g01-142", "g01-150", "g01-151"]
+}

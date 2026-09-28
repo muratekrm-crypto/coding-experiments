@@ -1,0 +1,145 @@
+{
+  "id": "1942-03",
+  "title": { "en": "I Shall Return", "tr": "Geri Döneceğim" },
+  "logline": {
+    "en": "As Java and Rangoon fall, MacArthur escapes by night and makes a famous promise, while in occupied Poland the first death camp of Operation Reinhard begins its work.",
+    "tr": "Cava ve Rangun düşerken MacArthur gece karanlığında kaçıp ünlü bir söz veriyor; işgal altındaki Polonya'da ise Reinhard Harekâtı'nın ilk ölüm kampı faaliyete geçiyor."
+  },
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "pacific",
+        "markers": [
+          { "name": { "en": "Java", "tr": "Cava" }, "lon": 110.4, "lat": -6.9, "kind": "surrender" },
+          { "name": { "en": "Rangoon", "tr": "Rangun" }, "lon": 96.16, "lat": 16.8, "kind": "city" },
+          { "name": { "en": "Andaman Islands", "tr": "Andaman Adaları" }, "lon": 92.7, "lat": 11.6, "kind": "landing" },
+          { "name": { "en": "Corregidor", "tr": "Corregidor" }, "lon": 120.57, "lat": 14.38, "kind": "siege" },
+          { "name": { "en": "Lae", "tr": "Lae" }, "lon": 147.0, "lat": -6.7, "kind": "landing" },
+          { "name": { "en": "Terowie", "tr": "Terowie" }, "lon": 138.9, "lat": -33.15, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [108.5, -3.0], "to": [110.4, -6.9], "side": "japan" },
+          { "from": [97.6, 16.5], "to": [96.16, 16.8], "side": "japan" },
+          { "from": [96.2, 16.0], "to": [92.7, 11.6], "side": "japan" },
+          { "from": [120.57, 14.38], "to": [124.65, 8.48], "side": "allies" },
+          { "from": [124.65, 8.48], "to": [131.0, -13.05], "side": "allies" },
+          { "from": [131.0, -13.05], "to": [138.9, -33.15], "side": "allies" }
+        ] },
+      "caption": { "en": "MARCH 1942", "tr": "MART 1942" },
+      "characters": [],
+      "action": "Japanese arrows close on Java and Rangoon and leap to the Andamans; a thin Allied line traces a fugitive route from Corregidor south to Mindanao, Darwin and the Australian interior.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "March 1942: Java surrenders, Rangoon burns, and Japan reaches the Bay of Bengal.",
+          "tr": "Mart 1942: Cava teslim oluyor, Rangun yanıyor ve Japonya Bengal Körfezi'ne ulaşıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On the island fortress of Corregidor, General MacArthur is ordered to leave.",
+          "tr": "Corregidor ada kalesinde General MacArthur'a ayrılma emri veriliyor." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "evacuation", "time": "night", "weather": "storm" },
+      "caption": { "en": "MANILA BAY · 11 MARCH 1942", "tr": "MANİLA KÖRFEZİ · 11 MART 1942" },
+      "characters": ["macarthur", "sailor"],
+      "action": "Four small torpedo boats pound through heavy swell in darkness; spray breaks over a tall figure gripping the rail.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "After dark, four PT boats slip away from Corregidor into Japanese-held waters.",
+          "tr": "Hava karardıktan sonra dört torpido botu Corregidor'dan Japon denetimindeki sulara süzülüyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Two days later they reach Mindanao. Bombers fly MacArthur's party on to Australia.",
+          "tr": "İki gün sonra Mindanao'ya varıyorlar. Bombardıman uçakları MacArthur'u ve yanındakileri Avustralya'ya taşıyor." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "square", "crowd": false },
+      "caption": { "en": "TEROWIE STATION, SOUTH AUSTRALIA · 20 MARCH 1942", "tr": "TEROWIE İSTASYONU, GÜNEY AVUSTRALYA · 20 MART 1942" },
+      "characters": ["macarthur", "journalist"],
+      "action": "A lonely railway platform at dusk; steam drifts past as a handful of reporters crowd around MacArthur, notebooks open.",
+      "lines": [
+        { "speaker": "macarthur", "type": "quote", "sourceIds": ["g06-083", "g06-084"],
+          "en": "The President of the United States ordered me to break through the Japanese lines…",
+          "tr": "Amerika Birleşik Devletleri Başkanı bana Japon hatlarını yarmamı emretti…" },
+        { "speaker": "macarthur", "type": "quote", "sourceIds": ["g06-083", "g06-084"],
+          "en": "…for the purpose, as I understand it, of organizing the American offensive against Japan,",
+          "tr": "…anladığım kadarıyla amaç, Japonya'ya karşı Amerikan taarruzunu örgütlemek;" },
+        { "speaker": "macarthur", "type": "quote", "sourceIds": ["g06-083", "g06-084"],
+          "en": "a primary object of which is the relief of the Philippines.",
+          "tr": "bu taarruzun başlıca hedeflerinden biri Filipinler'in kurtarılması." },
+        { "speaker": "macarthur", "type": "quote", "sourceIds": ["g06-083", "g06-084"],
+          "en": "I came through and I shall return.",
+          "tr": "Geçip geldim ve geri döneceğim." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "rails" },
+      "caption": { "en": "BEŁŻEC, OCCUPIED POLAND · 17 MARCH 1942", "tr": "BEŁŻEC, İŞGAL ALTINDAKİ POLONYA · 17 MART 1942" },
+      "characters": [],
+      "action": "A single railway line runs into a dark pine forest under falling sleet; the rails fade into mist.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "17 March: the first trains from the Lublin ghetto arrive at Bełżec.",
+          "tr": "17 Mart: Lublin gettosundan ilk trenler Bełżec'e ulaşıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "It is the first camp of Operation Reinhard. About 1.7 million Jews will be murdered in its three camps.",
+          "tr": "Reinhard Harekâtı'nın ilk kampı bu. Üç kampında yaklaşık 1,7 milyon Yahudi katledilecek." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "At the end of March, the first mass transports reach Auschwitz from Slovakia and France.",
+          "tr": "Mart sonunda ilk toplu sürgün trenleri Slovakya'dan ve Fransa'dan Auschwitz'e ulaşıyor." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "diary",
+        "text": { "en": "…Not much will remain of the Jews…", "tr": "…Yahudilerden geriye pek bir şey kalmayacak…" } },
+      "caption": { "en": "BERLIN · 27 MARCH 1942", "tr": "BERLİN · 27 MART 1942" },
+      "characters": ["goebbels"],
+      "action": "A fountain pen moves across a diary page under a desk lamp; the hand pauses, then writes on.",
+      "lines": [
+        { "speaker": "goebbels", "type": "document", "sourceIds": ["g06-020"],
+          "en": "Beginning with Lublin, the Jews in the General Government are now being evacuated eastward.",
+          "tr": "Lublin'den başlayarak Genel Valilik'teki Yahudiler şimdi doğuya tahliye ediliyor." },
+        { "speaker": "goebbels", "type": "document", "sourceIds": ["g06-020"],
+          "en": "Not much will remain of the Jews.",
+          "tr": "Yahudilerden geriye pek bir şey kalmayacak." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In public, the regime spoke only of 'resettlement'.",
+          "tr": "Rejim kamuoyuna yalnızca 'yeniden iskân'dan söz ediyordu." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "harbor-attack", "time": "night", "weather": "clear" },
+      "caption": { "en": "ST NAZAIRE · 28 MARCH 1942", "tr": "SAINT-NAZAIRE · 28 MART 1942" },
+      "characters": ["sailor", "soldier_uk"],
+      "action": "Searchlights sweep the Loire; an old destroyer charges through tracer fire and crashes into a massive steel dock gate.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "1.34 a.m.: HMS Campbeltown rams the great dock gate at St Nazaire.",
+          "tr": "Saat 1.34: HMS Campbeltown, Saint-Nazaire'deki dev havuz kapısına bindiriyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Hours later her hidden charges explode. The dock is out of action for the rest of the war.",
+          "tr": "Saatler sonra gizli patlayıcıları infilak ediyor. Havuz savaşın sonuna kadar kullanılamayacak." }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "generic", "state": "burning", "time": "night" },
+      "caption": { "en": "LÜBECK · 28–29 MARCH 1942", "tr": "LÜBECK · 28–29 MART 1942" },
+      "characters": [],
+      "action": "Gabled medieval roofs and church spires stand black against a wall of fire; embers swirl above the old town.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Palm Sunday night: 234 RAF bombers set Lübeck's medieval old town ablaze.",
+          "tr": "Palmiye Pazarı gecesi: 234 RAF bombardıman uçağı Lübeck'in Orta Çağ'dan kalma eski şehrini ateşe veriyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "About 320 people die. Hitler demands revenge.",
+          "tr": "Yaklaşık 320 kişi ölüyor. Hitler intikam istiyor." }
+      ]
+    }
+  ],
+  "sourceIds": ["g06-017", "g06-018", "g06-020", "g06-065", "g06-083", "g06-084", "g06-099", "g06-103"]
+}

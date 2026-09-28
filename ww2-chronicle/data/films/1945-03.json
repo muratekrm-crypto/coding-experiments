@@ -1,0 +1,127 @@
+{
+  "id": "1945-03",
+  "title": { "en": "The Rhine and the Fire", "tr": "Ren ve Ateş" },
+  "logline": {
+    "en": "American soldiers seize a bridge over the Rhine, Tokyo burns in a single night, Hitler orders the destruction of his own country, and a Soviet note lands on the Turkish ambassador's desk.",
+    "tr": "Amerikan askerleri Ren üzerinde bir köprü ele geçirir, Tokyo tek gecede yanar, Hitler kendi ülkesinin yok edilmesini emreder ve bir Sovyet notası Türk büyükelçinin masasına bırakılır."
+  },
+  "scenes": [
+    {
+      "kit": "battle",
+      "params": { "terrain": "river", "units": ["infantry", "tanks"], "side": "allies", "time": "day", "weather": "fog" },
+      "caption": { "en": "REMAGEN · 7 MARCH 1945", "tr": "REMAGEN · 7 MART 1945" },
+      "characters": ["soldier_us"],
+      "action": "Through drifting smoke, American infantry run crouching across the girders of a railway bridge; charges flash beneath them, the span shudders — and holds.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "7 March 1945. At Remagen, American troops find a bridge over the Rhine still standing.",
+          "tr": "7 Mart 1945. Amerikan askerleri Remagen'de Ren üzerinde hâlâ ayakta duran bir köprü bulur." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The German charges fail to bring it down. Within a day, thousands of Americans are across.",
+          "tr": "Alman patlayıcıları köprüyü yıkamaz. Bir gün içinde binlerce Amerikan askeri karşı yakadadır." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "night-raid", "aircraft": ["b29"], "below": "city" },
+      "caption": { "en": "TOKYO · 9–10 MARCH 1945", "tr": "TOKYO · 9-10 MART 1945" },
+      "characters": [],
+      "action": "Silver bombers pass low over a sea of flame; searchlights sweep through the smoke; the Sumida River glows red.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Night of 9 March. About 300 B-29s fly low over Tokyo and set its wooden districts ablaze.",
+          "tr": "9 Mart gecesi. Yaklaşık 300 B-29 Tokyo üzerinde alçaktan uçar ve ahşap mahalleleri ateşe verir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "By dawn 41 square kilometres have burned. 80,000 to 100,000 people are dead; a million are homeless.",
+          "tr": "Şafakta 41 kilometrekare kül olmuştur. 80.000-100.000 kişi ölmüş, bir milyon kişi evsiz kalmıştır." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "typewriter",
+        "text": { "en": "…all resources within the Reich which could in any way be used… by the enemy… are to be destroyed.",
+                  "tr": "…Reich içinde düşmanın herhangi bir biçimde kullanabileceği tüm kaynaklar… yok edilecektir." } },
+      "caption": { "en": "BERLIN · 19 MARCH 1945", "tr": "BERLİN · 19 MART 1945" },
+      "characters": ["hitler", "speer"],
+      "action": "Under a bare bulb deep underground, a typist hammers out the order; Hitler signs with a trembling hand; Speer stands silent by the door.",
+      "lines": [
+        { "speaker": "hitler", "type": "document", "sourceIds": ["g12-097"],
+          "en": "All military transport, communication, industrial and food supply facilities…",
+          "tr": "Bütün askerî ulaşım, haberleşme, sanayi ve gıda ikmal tesisleri…" },
+        { "speaker": "hitler", "type": "document", "sourceIds": ["g12-097"],
+          "en": "…as well as all resources within the Reich which could in any way be used… by the enemy… are to be destroyed.",
+          "tr": "…ile Reich içinde düşmanın herhangi bir biçimde kullanabileceği tüm kaynaklar yok edilecektir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Speer and many local officials quietly work to stop the ‘Nero Decree’ from being carried out.",
+          "tr": "Speer ve pek çok yerel yönetici “Neron Kararnamesi”nin uygulanmasını sessizce engellemeye çalışır." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "kremlin", "action": "reading", "time": "night" },
+      "caption": { "en": "MOSCOW · 19 MARCH 1945", "tr": "MOSKOVA · 19 MART 1945" },
+      "characters": ["molotov", "sarper"],
+      "action": "Molotov slides a typed note across a green baize table; the Turkish ambassador reads it slowly, his face unmoving.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "The same day in Moscow, Molotov hands Turkey's ambassador Selim Sarper a note.",
+          "tr": "Aynı gün Moskova'da Molotov, Türkiye'nin büyükelçisi Selim Sarper'e bir nota verir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The Soviet Union is ending the Turkish-Soviet Treaty of Friendship and Neutrality of 1925.",
+          "tr": "Sovyetler Birliği, 1925 tarihli Türk-Sovyet Dostluk ve Tarafsızlık Antlaşması'nı feshetmektedir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In June, Moscow's price for a new treaty will become clear: bases on the Straits, Kars and Ardahan.",
+          "tr": "Haziranda yeni bir antlaşmanın bedeli ortaya çıkacaktır: Boğazlar'da üsler, Kars ve Ardahan." }
+      ]
+    },
+    {
+      "kit": "map",
+      "params": {
+        "region": "west-europe",
+        "markers": [
+          { "name": { "en": "Remagen", "tr": "Remagen" }, "lon": 7.23, "lat": 50.58, "kind": "battle" },
+          { "name": { "en": "Oppenheim", "tr": "Oppenheim" }, "lon": 8.36, "lat": 49.86, "kind": "battle" },
+          { "name": { "en": "Wesel", "tr": "Wesel" }, "lon": 6.62, "lat": 51.66, "kind": "landing" },
+          { "name": { "en": "Ruhr", "tr": "Ruhr" }, "lon": 7.45, "lat": 51.45, "kind": "city" },
+          { "name": { "en": "Frankfurt", "tr": "Frankfurt" }, "lon": 8.68, "lat": 50.11, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [7.1, 50.6], "to": [8.4, 50.9], "side": "allies" },
+          { "from": [8.3, 49.85], "to": [9.0, 50.2], "side": "allies" },
+          { "from": [6.3, 51.7], "to": [7.6, 51.8], "side": "allies" }
+        ]
+      },
+      "caption": { "en": "THE RHINE · 22–31 MARCH 1945", "tr": "REN · 22-31 MART 1945" },
+      "characters": [],
+      "action": "Arrows leap the blue ribbon of the Rhine at Oppenheim and Wesel; parachute symbols blossom east of the river; the arrows curl around the Ruhr.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "22–24 March. Patton crosses the Rhine at Oppenheim; Montgomery at Wesel, with 16,000 airborne troops.",
+          "tr": "22-24 Mart. Patton Ren'i Oppenheim'da, Montgomery 16.000 hava indirme askeriyle Wesel'de geçer." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "By the end of March the Allies are closing a ring around the Ruhr, Germany's industrial heart.",
+          "tr": "Mart sonunda Müttefikler, Almanya'nın sanayi kalbi Ruhr'un çevresinde çemberi kapatmaktadır." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "lamp", "background": "office" },
+      "caption": { "en": "LONDON · 28 MARCH 1945", "tr": "LONDRA · 28 MART 1945" },
+      "characters": ["churchill"],
+      "action": "Late at night Churchill dictates by lamplight, a cold cigar in the ashtray; rain runs down the blacked-out window.",
+      "lines": [
+        { "speaker": "churchill", "type": "document", "sourceIds": ["g12-096"],
+          "en": "…the question of bombing of German cities simply for the sake of increasing the terror… should be reviewed.",
+          "tr": "…Alman şehirlerinin salt terörü artırmak için bombalanması meselesi… gözden geçirilmelidir." },
+        { "speaker": "churchill", "type": "document", "sourceIds": ["g12-096"],
+          "en": "The destruction of Dresden remains a serious query against the conduct of Allied bombing.",
+          "tr": "Dresden'in yıkımı, Müttefik bombardımanının yürütülüşüne karşı ciddi bir soru işaretidir." }
+      ]
+    }
+  ],
+  "newCharacters": [
+    { "id": "sarper", "name": { "en": "Selim Sarper", "tr": "Selim Sarper" },
+      "look": "Turkish ambassador to Moscow, mid-forties; dark hair combed back, composed and watchful face; dark double-breasted diplomatic suit, heavy overcoat, fur hat held in one hand." }
+  ],
+  "sourceIds": ["g12-069", "g12-078", "g12-083", "g12-084", "g12-089", "g12-096", "g12-097", "g12-098", "g12-099", "g12-100", "g12-101", "g12-118", "g12-142", "g12-150", "g12-175"]
+}

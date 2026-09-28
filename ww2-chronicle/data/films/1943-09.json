@@ -1,0 +1,425 @@
+{
+  "id": "1943-09",
+  "title": {
+    "en": "The Eighth of September",
+    "tr": "Sekiz Eylül"
+  },
+  "logline": {
+    "en": "Italy surrenders and is seized by Germany; the Italian fleet escapes to Malta, Kefalonia's garrison is massacred, Mussolini is freed, and Churchill gambles in the Aegean off Turkey's coast.",
+    "tr": "İtalya teslim olur ve Almanya tarafından ele geçirilir; İtalyan filosu Malta'ya kaçar, Kefalonya garnizonu katledilir, Mussolini kurtarılır ve Churchill Türk kıyısının açığındaki Ege'de kumar oynar."
+  },
+  "newCharacters": [
+    {
+      "id": "cunningham",
+      "name": {
+        "en": "Admiral Sir Andrew Cunningham",
+        "tr": "Amiral Sir Andrew Cunningham"
+      },
+      "look": "Royal Navy admiral in his late fifties, weathered ruddy face, bright blue eyes, compact sturdy build, dark navy greatcoat with gold admiral's lace, peaked cap with oak-leaf embroidery, binoculars on a strap"
+    }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          {
+            "name": {
+              "en": "Salerno",
+              "tr": "Salerno"
+            },
+            "lon": 14.76,
+            "lat": 40.68,
+            "kind": "landing"
+          },
+          {
+            "name": {
+              "en": "Rome",
+              "tr": "Roma"
+            },
+            "lon": 12.5,
+            "lat": 41.9,
+            "kind": "city"
+          },
+          {
+            "name": {
+              "en": "Malta",
+              "tr": "Malta"
+            },
+            "lon": 14.51,
+            "lat": 35.9,
+            "kind": "surrender"
+          },
+          {
+            "name": {
+              "en": "Kefalonia",
+              "tr": "Kefalonya"
+            },
+            "lon": 20.5,
+            "lat": 38.2,
+            "kind": "massacre"
+          },
+          {
+            "name": {
+              "en": "Kos",
+              "tr": "İstanköy (Kos)"
+            },
+            "lon": 27.29,
+            "lat": 36.89,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Smolensk",
+              "tr": "Smolensk"
+            },
+            "lon": 32.05,
+            "lat": 54.78,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Dnieper at Kiev",
+              "tr": "Kiev'de Dinyeper"
+            },
+            "lon": 30.52,
+            "lat": 50.45,
+            "kind": "battle"
+          }
+        ],
+        "arrows": [
+          {
+            "from": [
+              15.6,
+              38.1
+            ],
+            "to": [
+              16.1,
+              38.9
+            ],
+            "side": "allies"
+          },
+          {
+            "from": [
+              14.3,
+              40.2
+            ],
+            "to": [
+              14.8,
+              40.6
+            ],
+            "side": "allies"
+          },
+          {
+            "from": [
+              11.3,
+              44.5
+            ],
+            "to": [
+              12.4,
+              42.0
+            ],
+            "side": "axis"
+          },
+          {
+            "from": [
+              34.6,
+              54.5
+            ],
+            "to": [
+              32.2,
+              54.75
+            ],
+            "side": "soviet"
+          },
+          {
+            "from": [
+              33.6,
+              50.3
+            ],
+            "to": [
+              30.8,
+              50.4
+            ],
+            "side": "soviet"
+          }
+        ]
+      },
+      "caption": {
+        "en": "SEPTEMBER 1943",
+        "tr": "EYLÜL 1943"
+      },
+      "characters": [],
+      "action": "Allied arrows touch the toe and shin of Italy while a German arrow drives down on Rome; in the east, red arrows reach Smolensk and the Dnieper.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "September 1943. Italy has secretly signed an armistice. The Allies prepare to land on the mainland.",
+          "tr": "Eylül 1943. İtalya gizlice bir mütareke imzalamıştır. Müttefikler anakaraya çıkmaya hazırlanır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In the East, the Red Army frees Smolensk and races Germany to the Dnieper.",
+          "tr": "Doğu'da Kızıl Ordu Smolensk'i kurtarır ve Dinyeper'e varmak için Almanya ile yarışır."
+        }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": {
+        "place": "barracks",
+        "listeners": "soldiers",
+        "nation": "it",
+        "time": "night",
+        "weather": "clear"
+      },
+      "caption": {
+        "en": "ITALY · 8 SEPTEMBER 1943 · 18:30–19:42",
+        "tr": "İTALYA · 8 EYLÜL 1943 · 18.30-19.42"
+      },
+      "characters": [
+        "eisenhower",
+        "badoglio",
+        "soldier_it"
+      ],
+      "action": "Italian soldiers crowd around a crackling set in a barracks; faces move from joy to confusion as the second voice speaks.",
+      "lines": [
+        {
+          "speaker": "eisenhower",
+          "type": "quote",
+          "sourceIds": [
+            "g09-087",
+            "g09-052"
+          ],
+          "en": "This is General Dwight D. Eisenhower, Commander-in-Chief of the Allied forces.",
+          "tr": "Ben Müttefik kuvvetlerinin Başkomutanı General Dwight D. Eisenhower."
+        },
+        {
+          "speaker": "eisenhower",
+          "type": "quote",
+          "sourceIds": [
+            "g09-087",
+            "g09-052"
+          ],
+          "en": "The Italian Government has surrendered its armed forces unconditionally.",
+          "tr": "İtalyan hükümeti silahlı kuvvetleriyle birlikte kayıtsız şartsız teslim olmuştur."
+        },
+        {
+          "speaker": "badoglio",
+          "type": "quote",
+          "sourceIds": [
+            "g09-020",
+            "g09-087"
+          ],
+          "en": "…all acts of hostility against the Anglo-American forces by Italian forces must cease everywhere.",
+          "tr": "…İtalyan kuvvetleri Anglo-Amerikalılara karşı her türlü düşmanca eylemi her yerde durduracaktır."
+        },
+        {
+          "speaker": "badoglio",
+          "type": "quote",
+          "sourceIds": [
+            "g09-020",
+            "g09-087"
+          ],
+          "en": "They will, however, react to eventual attacks from any other quarter.",
+          "tr": "Ancak başka herhangi bir yönden gelebilecek saldırılara karşılık vereceklerdir."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Next morning the king and Badoglio flee Rome. The army is left without orders.",
+          "tr": "Ertesi sabah kral ve Badoglio Roma'dan kaçar. Ordu emirsiz kalır."
+        }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": {
+        "type": "sinking",
+        "time": "day",
+        "weather": "clear"
+      },
+      "caption": {
+        "en": "OFF SARDINIA · 9 SEPTEMBER 1943",
+        "tr": "SARDİNYA AÇIKLARI · 9 EYLÜL 1943"
+      },
+      "characters": [
+        "sailor",
+        "cunningham"
+      ],
+      "action": "The battleship Roma erupts in a column of smoke and breaks apart; the rest of the fleet steams on toward Malta.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "German bombers sink the battleship Roma. About 1,400 Italian sailors die.",
+          "tr": "Alman bombardıman uçakları Roma zırhlısını batırır. 1.400 kadar İtalyan denizci ölür."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Two days later, Admiral Cunningham signals London:",
+          "tr": "İki gün sonra Amiral Cunningham Londra'ya şu mesajı gönderir:"
+        },
+        {
+          "speaker": "cunningham",
+          "type": "document",
+          "sourceIds": [
+            "g09-146",
+            "g09-122"
+          ],
+          "en": "Be pleased to inform Their Lordships that the Italian battle fleet now lies at anchor",
+          "tr": "Lordlarına bildirmekten memnuniyet duyarım ki İtalyan savaş filosu şu anda"
+        },
+        {
+          "speaker": "cunningham",
+          "type": "document",
+          "sourceIds": [
+            "g09-146",
+            "g09-122"
+          ],
+          "en": "under the guns of the fortress of Malta.",
+          "tr": "Malta kalesinin topları altında demirli bulunmaktadır."
+        }
+      ]
+    },
+    {
+      "kit": "landing",
+      "params": {
+        "beach": "salerno",
+        "time": "dawn"
+      },
+      "caption": {
+        "en": "SALERNO · 9–16 SEPTEMBER 1943",
+        "tr": "SALERNO · 9-16 EYLÜL 1943"
+      },
+      "characters": [
+        "soldier_us",
+        "soldier_uk",
+        "soldier_de"
+      ],
+      "action": "Landing craft under flares; German tanks on the hills above; warships fire over the heads of the troops.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "The Allies land at Salerno expecting an easy victory. The Germans are waiting.",
+          "tr": "Müttefikler kolay bir zafer bekleyerek Salerno'ya çıkar. Almanlar onları beklemektedir."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Counter-attacks almost reach the sea. Only naval gunfire and fresh paratroopers save the beachhead.",
+          "tr": "Karşı saldırılar neredeyse denize ulaşır. Köprübaşını ancak deniz topçusu ve yeni paraşütçüler kurtarır."
+        }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": {
+        "motif": "candles"
+      },
+      "caption": {
+        "en": "KEFALONIA · 22–28 SEPTEMBER 1943",
+        "tr": "KEFALONYA · 22-28 EYLÜL 1943"
+      },
+      "characters": [],
+      "action": "Candles flicker on a rocky shore above a dark sea; Italian names appear one by one on a stone wall.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "On Kefalonia, the Italian Acqui Division refuses to hand its weapons to the Germans, and fights.",
+          "tr": "Kefalonya'da İtalyan Acqui Tümeni silahlarını Almanlara teslim etmeyi reddeder ve savaşır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "After it surrenders, thousands of its officers and men are murdered.",
+          "tr": "Teslim olduktan sonra tümenin binlerce subayı ve eri katledilir."
+        }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": {
+        "light": "moon",
+        "background": "dark"
+      },
+      "caption": {
+        "en": "GRAN SASSO · 12 SEPTEMBER 1943",
+        "tr": "GRAN SASSO · 12 EYLÜL 1943"
+      },
+      "characters": [
+        "mussolini"
+      ],
+      "action": "A hollow-eyed Mussolini in a dark coat stares out of a mountain hotel window as gliders descend through the clouds.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "German gliders land beside Mussolini's mountain prison. He is flown out to Hitler.",
+          "tr": "Alman planörleri Mussolini'nin dağdaki hapishanesinin yanına iner. Uçakla Hitler'e götürülür."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Within days he heads a new Fascist state in the north — a German puppet.",
+          "tr": "Birkaç gün içinde kuzeyde yeni bir Faşist devletin, bir Alman kuklasının başına geçer."
+        }
+      ]
+    },
+    {
+      "kit": "warroom",
+      "params": {
+        "type": "map-table",
+        "region": "mediterranean"
+      },
+      "caption": {
+        "en": "THE AEGEAN · SEPTEMBER 1943",
+        "tr": "EGE · EYLÜL 1943"
+      },
+      "characters": [
+        "churchill"
+      ],
+      "action": "Churchill leans over a map of the Aegean, cigar in hand; pins mark Kos and Leros hugging the Turkish coast.",
+      "lines": [
+        {
+          "speaker": "churchill",
+          "type": "document",
+          "sourceIds": [
+            "g09-057",
+            "g09-091"
+          ],
+          "en": "This is the time to play high. Improvise and dare.",
+          "tr": "Şimdi yüksek oynama zamanı. Doğaçlama yapın ve cesaret edin."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "British troops occupy Kos, Leros and Samos — within sight of the Turkish shore.",
+          "tr": "İngiliz birlikleri İstanköy'ü, İleriye'yi ve Sisam'ı ele geçirir; Türk kıyısından görülecek kadar yakındır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Churchill hopes to draw Turkey into the war. But the skies belong to the Luftwaffe.",
+          "tr": "Churchill Türkiye'yi savaşa çekmeyi umar. Ama gökyüzü Luftwaffe'nindir."
+        }
+      ]
+    }
+  ],
+  "sourceIds": [
+    "g09-020",
+    "g09-052",
+    "g09-057",
+    "g09-087",
+    "g09-089",
+    "g09-091",
+    "g09-122",
+    "g09-146"
+  ]
+}

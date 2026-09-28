@@ -1,0 +1,762 @@
+{
+  "id": "1943-01",
+  "year": 1943,
+  "month": 1,
+  "theaters": [
+    "europe-east",
+    "diplomacy",
+    "africa",
+    "air-war",
+    "atlantic",
+    "pacific",
+    "china",
+    "holocaust",
+    "home-front",
+    "turkey"
+  ],
+  "en": {
+    "title": "Stalingrad's End, Casablanca's Demand",
+    "dek": "As the Sixth Army died in the ruins of Stalingrad and Leningrad's blockade was broken, Roosevelt and Churchill vowed at Casablanca to accept nothing less than unconditional surrender.",
+    "summary": [
+      "January 1943 was the month in which the tide of the war visibly turned. On the Volga, the Red Army launched Operation Ring on 10 January against the German Sixth Army trapped at Stalingrad. Starving, frozen and cut off from air supply, the pocket was split in two. On 30 January Hitler promoted its commander, Friedrich Paulus, to field marshal — a clear hint that he should die rather than surrender — and the next day Paulus walked into Soviet captivity. Further north, Operation Iskra (‘Spark’) reopened a narrow land corridor to Leningrad on 18 January after some 17 months of siege, while on the Don, Soviet offensives shattered the Hungarian Second Army and what was left of the Italian army in Russia.",
+      "In the West, the Allies began to plan victory. At Casablanca (14–24 January) Roosevelt and Churchill agreed to invade Sicily, to give top priority to defeating the U-boats and to launch a combined bomber offensive against Germany; at the closing press conference Roosevelt announced that nothing less than the unconditional surrender of Germany, Italy and Japan would be accepted. The British Eighth Army entered Tripoli, American bombers struck Germany for the first time, and in the Pacific Japan secretly decided to abandon Guadalcanal. Churchill then flew to Turkey, where on 30–31 January he met President İsmet İnönü in a railway carriage at Yenice near Adana and tried, without success, to draw Turkey into the war. In Turkey itself, the first people unable to pay the discriminatory Capital Tax (Varlık Vergisi) were sent to the labour camp at Aşkale."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-01-02",
+        "text": "American and Australian troops capture Buna Government Station on the north coast of Papua, ending one of the costliest jungle battles of the war so far."
+      },
+      {
+        "date": "1943-01-06",
+        "text": "Moscow decrees the return of shoulder boards to the Red Army — the epaulettes of the old imperial army, abolished after 1917 — as part of a revival of Russian military tradition."
+      },
+      {
+        "date": "1943-01-08",
+        "text": "Soviet commanders Konstantin Rokossovsky and Nikolai Voronov send Friedrich Paulus an ultimatum offering food, medical care and honourable treatment if the Sixth Army surrenders; he rejects it."
+      },
+      {
+        "date": "1943-01-09",
+        "text": "Wang Jingwei's Japanese-sponsored government in Nanjing declares war on the United States and Britain."
+      },
+      {
+        "date": "1943-01-10",
+        "text": "Operation Ring (Koltso) begins at Stalingrad with a bombardment by some 7,000 Soviet guns, mortars and rocket launchers against the western side of the pocket."
+      },
+      {
+        "date": "1943-01-11",
+        "text": "The United States and Britain sign treaties with China giving up the extraterritorial privileges their citizens had enjoyed there for a century."
+      },
+      {
+        "date": "1943-01-11",
+        "text": "SS officer Hermann Höfle radios Berlin a secret tally: 1,274,166 Jews brought to the four Operation Reinhard camps by the end of 1942. British codebreakers intercept it but do not grasp its meaning."
+      },
+      {
+        "date": "1943-01-12",
+        "text": "Operation Iskra (‘Spark’) opens south of Lake Ladoga as the Leningrad and Volkhov Fronts attack towards each other."
+      },
+      {
+        "date": "1943-01-13",
+        "text": "The Soviet Voronezh Front launches its offensive on the upper Don; within days the Hungarian Second Army is shattered. The same day Hitler signs a decree mobilising German men and women for war work."
+      },
+      {
+        "date": "1943-01-14",
+        "text": "Roosevelt, Churchill and their military chiefs open the Casablanca Conference at the Anfa Hotel in French Morocco."
+      },
+      {
+        "date": "1943-01-16",
+        "text": "Pitomnik, the main airfield inside the Stalingrad pocket, falls to the Red Army. That night the RAF raids Berlin for the first time in more than a year."
+      },
+      {
+        "date": "1943-01-18",
+        "text": "Troops of the Leningrad and Volkhov Fronts meet near Workers' Settlement No. 1 and free Shlisselburg: a land corridor to Leningrad is open for the first time since September 1941. Zhukov is promoted to Marshal of the Soviet Union."
+      },
+      {
+        "date": "1943-01-18",
+        "text": "In the Warsaw ghetto, Jewish fighters open fire on German units carrying out a new round-up — the first armed resistance inside the ghetto."
+      },
+      {
+        "date": "1943-01-21",
+        "text": "The Combined Chiefs of Staff issue the Casablanca Directive, defining the aims of the Anglo-American bomber offensive against Germany."
+      },
+      {
+        "date": "1943-01-22",
+        "text": "Japanese resistance at Sanananda ends; the Allied campaign in Papua is over."
+      },
+      {
+        "date": "1943-01-22",
+        "text": "German police and SS, aided by French police, begin a mass round-up in Marseille's Old Port district, which is later evacuated and dynamited."
+      },
+      {
+        "date": "1943-01-23",
+        "text": "Montgomery's Eighth Army enters Tripoli, capital of Italian Libya, three months after the victory at El Alamein."
+      },
+      {
+        "date": "1943-01-24",
+        "text": "At the closing press conference in Casablanca, Roosevelt announces that the Allies will demand the unconditional surrender of Germany, Italy and Japan; the rival French generals de Gaulle and Giraud shake hands for the cameras."
+      },
+      {
+        "date": "1943-01-24",
+        "text": "Hitler refuses Paulus's request for permission to surrender: the Sixth Army must hold ‘to the last man and the last round’."
+      },
+      {
+        "date": "1943-01-25",
+        "text": "The Red Army retakes the city of Voronezh on the Don."
+      },
+      {
+        "date": "1943-01-26",
+        "text": "Soviet forces advancing from the west meet Vasily Chuikov's 62nd Army near the Mamayev Kurgan, splitting the Stalingrad pocket in two."
+      },
+      {
+        "date": "1943-01-27",
+        "text": "Some fifty American heavy bombers attack the naval base at Wilhelmshaven in the first US Army Air Forces raid on Germany; three are lost."
+      },
+      {
+        "date": "1943-01-27",
+        "text": "The first group of 32 men from Istanbul who could not pay the Capital Tax — all non-Muslims — leave for the labour camp at Aşkale in eastern Turkey."
+      },
+      {
+        "date": "1943-01-29",
+        "text": "The Battle of Rennell Island begins in the Solomons; the next day Japanese torpedo bombers sink the US heavy cruiser Chicago."
+      },
+      {
+        "date": "1943-01-30",
+        "text": "Tenth anniversary of Hitler's appointment: RAF Mosquitoes bomb Berlin in daylight and delay Göring's radio speech; Hitler promotes Paulus to field marshal; Karl Dönitz replaces Erich Raeder as head of the German Navy."
+      },
+      {
+        "date": "1943-01-30",
+        "text": "Churchill meets President İsmet İnönü in a railway carriage at Yenice station near Adana; the talks continue on 31 January."
+      },
+      {
+        "date": "1943-01-31",
+        "text": "Soviet troops reach the Univermag department store in central Stalingrad; Field Marshal Paulus surrenders with his staff. The northern pocket fights on until 2 February."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Stalingrad: The Ring Closes",
+        "paragraphs": [
+          "At the start of January the German Sixth Army and parts of the Fourth Panzer Army — somewhere between 250,000 and 300,000 German and Romanian soldiers, together with Soviet auxiliaries serving with them — had been trapped between the Volga and the Don for six weeks. Field Marshal Erich von Manstein's relief attack, Operation Winter Storm, had stalled in December about 50 kilometres short of the pocket. Hermann Göring's promise to supply the army by air had proved hollow: the Luftwaffe delivered only a fraction of the minimum the troops needed each day. Men lived in dugouts and cellars in temperatures that fell below −30 °C. The horses had been eaten, and hunger, frostbite, dysentery and typhus were killing as surely as shells.",
+          "On 8 January the Soviet commanders — General Konstantin Rokossovsky of the Don Front and the artillery chief Nikolai Voronov — sent officers under a white flag with an ultimatum. It promised food, care for the wounded and the right to keep uniforms, badges of rank and personal belongings if the Sixth Army laid down its arms. Paulus, bound by Hitler's order to hold ‘Fortress Stalingrad’, refused. Two days later, on 10 January, Operation Ring (Koltso) began with a bombardment by some 7,000 guns, mortars and rocket launchers — the heaviest the Red Army had fired so far in the war. Seven Soviet armies then pressed into the pocket from the west and the south.",
+          "The Germans fell back across the open, frozen steppe towards the ruins of the city. On 16 January they lost Pitomnik, the pocket's main airfield; within a week the last usable airstrip at Gumrak had gone too, and supplies could only be dropped by parachute, often into Soviet lines. Tens of thousands of wounded men lay in cellars with almost no medicine. On 24 January Paulus again asked for freedom to surrender. Hitler refused: the Sixth Army must fight to the last man, and its sacrifice, he claimed, would help save ‘the Western world’. Two days later Soviet troops advancing from the west met Vasily Chuikov's 62nd Army — which had clung to the Volga bank since September — near the Mamayev Kurgan hill. The pocket was now cut into a northern and a southern part.",
+          "30 January was the tenth anniversary of Hitler's appointment as chancellor. That day he promoted Paulus to field marshal. No German or Prussian field marshal had ever surrendered, and everyone, Paulus included, understood the message: he was expected to die, if necessary by his own hand. In Berlin, Göring gave a radio speech comparing the Sixth Army to the Spartans who died at Thermopylae; soldiers who heard it in the cellars felt they were listening to their own funeral oration. Paulus chose to live. On the morning of 31 January troops of General Mikhail Shumilov's 64th Army reached the Univermag department store on the central square, where he had his headquarters in the basement, and the new field marshal was led out into captivity. The northern pocket, under General Karl Strecker, fought on for two more days."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Spark and Avalanche: Leningrad and the Don",
+        "paragraphs": [
+          "Leningrad had been cut off by land since September 1941. Its only lifeline was the ‘Road of Life’ — an ice road across Lake Ladoga in winter and boats in summer — and hunger and cold had already killed hundreds of thousands of its people. On 12 January the Red Army launched Operation Iskra (‘Spark’). The Leningrad Front's 67th Army attacked eastward across the ice of the Neva River, while the Volkhov Front's 2nd Shock Army struck westward. Both aimed at the narrow German-held strip of land south of the lake, around the old fortress town of Shlisselburg, and thousands of guns and mortars opened the attack on a front only a few kilometres wide.",
+          "For six days the two armies fought through fortified villages, peat bogs and frozen forest. On 18 January their leading units met near Workers' Settlement No. 1, and Shlisselburg was freed the same day. The corridor was only 8–11 kilometres wide and lay under German artillery fire from the Sinyavino heights, but engineers built a railway line through it in about two and a half weeks, and the first train from the mainland reached Leningrad on 7 February. Soldiers and railwaymen called it the ‘Corridor of Death’. The siege had been broken, not lifted: full relief came only on 27 January 1944. On the day of the link-up, Georgy Zhukov, who had coordinated the operation for the High Command, was promoted to Marshal of the Soviet Union.",
+          "Far to the south, the Soviet winter offensive became an avalanche. On 13 January the Voronezh Front under General Filipp Golikov struck the Hungarian Second Army on the upper Don. Poorly equipped and short of anti-tank guns, the Hungarians collapsed within days. More than 100,000 of their soldiers were killed, wounded or captured — along with many Jewish men whom Hungary had forced into unarmed labour battalions — in what remains the worst military disaster in Hungarian history. Next to them, the Italian Alpine Corps fought its way west through deep snow and encirclement; at Nikolayevka on 26 January the Tridentina division broke through a Soviet blocking position, but tens of thousands of Italians died on the retreat or went into captivity.",
+          "The Germans also had to give up the Caucasus. Hitler had allowed Army Group A to begin withdrawing at the end of December, and in January the Red Army followed it through Mozdok, Nalchik, Pyatigorsk and Stavropol. The 1st Panzer Army escaped northwards through Rostov, while the 17th Army dug in on the Kuban bridgehead opposite the Crimea — a foothold Hitler hoped to use one day for a new drive towards the oil fields. On 25 January Soviet troops recaptured Voronezh. In barely two months the front in southern Russia had moved hundreds of kilometres west. Stalin and the Soviet High Command (the Stavka) began to believe that the whole German southern wing could be destroyed before the spring thaw — an optimism that would soon be punished."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Casablanca: A Strategy and a Slogan",
+        "paragraphs": [
+          "From 14 to 24 January, Franklin D. Roosevelt and Winston Churchill met at the Anfa Hotel outside Casablanca, in French Morocco, where Allied troops had landed only two months earlier. Roosevelt became the first American president to fly while in office, crossing the Atlantic by flying boat. Stalin was invited but stayed in Moscow, saying that the battle of Stalingrad required his presence. For ten days the Combined Chiefs of Staff — George Marshall, Ernest King and Henry Arnold for the United States; Alan Brooke, Dudley Pound and Charles Portal for Britain — argued about what to do once North Africa was won. The British came better prepared, with a headquarters ship full of planners and files anchored in the harbour.",
+          "The Americans, above all Marshall, wanted to concentrate everything on a cross-Channel invasion of France as soon as possible. The British argued that there would not be enough ships, landing craft or trained divisions for that in 1943, and that the Mediterranean offered cheaper gains. The British view largely prevailed. The conference agreed to invade Sicily once Tunisia was cleared (Operation Husky); to make the defeat of the U-boats ‘a first charge’ on Allied resources; to launch a combined bomber offensive from Britain; to keep building up American forces in Britain for a later invasion; and to keep up the pressure on Japan in the Pacific and in Burma. In practice, the invasion of France was postponed to 1944.",
+          "The most famous words came at the end. At an open-air press conference on 24 January, Roosevelt told reporters that peace could come only through the ‘unconditional surrender’ of Germany, Italy and Japan, recalling the American Civil War general Ulysses S. ‘Unconditional Surrender’ Grant. The idea had been discussed beforehand and Churchill had consulted his War Cabinet, but he was still surprised to hear it announced so bluntly; he loyally endorsed it. The aims were to reassure Stalin that the West would make no separate peace, to hold the coalition together, and to avoid another armistice like that of 1918, which the Nazis had twisted into the myth that Germany had been ‘stabbed in the back’ rather than beaten. Critics later argued that the formula helped Goebbels persuade Germans that they had nothing to gain by giving up.",
+          "Casablanca also staged a French reconciliation. After the assassination of Admiral François Darlan in December, General Henri Giraud led the French administration in North Africa, while General Charles de Gaulle headed the Free French from London. Roosevelt distrusted de Gaulle, who came only reluctantly. On 24 January the two generals shook hands for the photographers, but it was a cold and forced gesture; months of rivalry lay ahead. During the conference Roosevelt also dined with the Sultan of Morocco, Mohammed V. Afterwards Churchill took the president to Marrakesh to see the sunset over the snow-capped Atlas mountains; there Churchill painted his only picture of the war, the tower of the Koutoubia mosque, and gave it to Roosevelt."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "North Africa: Tripoli Taken, Tunisia Contested",
+        "paragraphs": [
+          "Since its defeat at El Alamein in November 1942, Erwin Rommel's German–Italian army had retreated more than 2,000 kilometres across Egypt and Libya, turning to fight only when it had to. In mid-January Bernard Montgomery's Eighth Army attacked the Axis position at Buerat and pushed on towards Tripoli. On 23 January British troops entered the city, the capital of Italian Libya. Mussolini's dream of a new Roman empire in Africa was over: Ethiopia had been lost in 1941, and now Libya was gone as well. The retreating Axis forces had wrecked the harbour, but within weeks it was handling Allied supply ships again.",
+          "The advance also revealed the persecution that had taken place behind the front. In 1942 the Italian authorities had interned about 2,600 Jews from Cyrenaica, in eastern Libya, at the desert camp of Giado; hunger and typhus had killed more than 500 of them before British forces arrived. Meanwhile Rommel fell back into southern Tunisia, to the Mareth Line — an old French belt of fortifications built in the 1930s to guard against an Italian attack from Libya. There his army could join the German 5th Panzer Army of General Hans-Jürgen von Arnim, which had held Tunis and Bizerte since winning the ‘race for Tunis’ in December.",
+          "In Tunisia itself the Allied armies were a patchwork: the British First Army under General Kenneth Anderson in the north, poorly armed French troops of XIX Corps in the centre, and the inexperienced US II Corps under General Lloyd Fredendall in the south. Winter rain turned the ground to mud. On 18 January the Germans attacked the French in the Eastern Dorsal mountains, and on 30 January the 21st Panzer Division seized the Faïd Pass. American counter-attacks failed. The Axis now held the mountain passes from which, in February, it would strike at the Americans at Sidi Bou Zid and Kasserine.",
+          "Casablanca reorganised the Allied command. General Dwight D. Eisenhower became supreme commander in the Mediterranean, with the British general Harold Alexander as his deputy and, from February, commander of all Allied ground forces in Tunisia. The wider picture favoured the Allies: British submarines and aircraft based on Malta were sinking a large share of the ships carrying fuel and ammunition to Tunisia, while Hitler kept pouring men into a bridgehead that could not be held for ever. What neither side yet knew was how costly the last act in Africa would be."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Bombers and U-boats: The War in the West",
+        "paragraphs": [
+          "On 21 January the Combined Chiefs of Staff issued the Casablanca Directive to the British and American bomber commands. Their ‘primary object’, it said, was the progressive destruction of the German military, industrial and economic system and the undermining of German morale, until the capacity for armed resistance was fatally weakened. The broad wording let each air force keep its own method. RAF Bomber Command under Air Marshal Arthur Harris bombed cities at night; the US Eighth Air Force under General Ira Eaker believed that its heavily armed B-17s and B-24s could hit factories precisely in daylight. At Casablanca, Eaker persuaded Churchill that the two methods together would bomb Germany ‘round the clock’.",
+          "The pace of the air war was rising. On the night of 16–17 January the RAF raided Berlin for the first time in more than a year, with pathfinder crews marking the target. On 27 January some fifty American heavy bombers attacked the naval base at Wilhelmshaven — the first American raid on Germany itself; three were lost. On 30 January, the tenth anniversary of the Nazi seizure of power, a handful of fast RAF Mosquito bombers appeared over Berlin in broad daylight, timed to disrupt the anniversary speeches; Göring's broadcast was delayed by about an hour. That night the RAF used, for the first time, a new airborne radar called H2S, which gave navigators a rough picture of the ground below, in a raid on Hamburg.",
+          "The war at sea was going through a crisis of its own. On 30 January Grand Admiral Erich Raeder was replaced as head of the German Navy after Hitler, furious at a failed attack by heavy ships on an Arctic convoy on 31 December, had threatened to scrap the surface fleet. His successor was Karl Dönitz, the commander of the U-boats, who now held both posts. The U-boat arm was close to its peak strength. Winter storms in the North Atlantic kept sinkings down in January, but in the central Atlantic a wolf pack destroyed seven of the nine tankers of convoy TM 1, sailing from Trinidad with fuel for the armies in North Africa.",
+          "At Casablanca the Allies agreed that defeating the U-boats must come first: without Atlantic shipping there could be no invasion of Europe, no bomber offensive from Britain and no supplies for the Soviet Union. As a first step, the RAF was ordered to bomb the French Atlantic ports that sheltered the U-boats. Raids in January and February devastated Lorient and then Saint-Nazaire, killing and displacing French civilians, but the concrete submarine shelters were so massive that the boats inside were unharmed. The real answer would come in the spring — from escort groups, long-range aircraft and codebreaking."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "The Pacific and China: Japan Gives Up Guadalcanal",
+        "paragraphs": [
+          "On 31 December 1942, at a conference held in the presence of Emperor Hirohito, Japan's leaders decided to abandon Guadalcanal, the island in the Solomons where American forces had held the airfield they called Henderson Field since August. Cut off by American air and sea power, the Japanese soldiers on the island were starving; they called it ‘Gatō’, the island of hunger. The Americans knew nothing of the decision. On 2 January Major General Alexander Patch took command of the new US XIV Corps and launched a methodical offensive against Mount Austen and the ridges west of the airfield, where Japanese soldiers fought to the end in their bunkers.",
+          "In Papua, on the eastern half of New Guinea, the Allies finished a grinding campaign. American troops took Buna Government Station on 2 January, and resistance at Sanananda ended on 22 January. The battles for the coastal strongholds of Buna, Gona and Sanananda had been fought in swamps and jungle, where malaria and other tropical diseases disabled more men than bullets did. At the end of January Japanese troops attacked the Australian outpost at Wau in the mountains; it was saved when transport aircraft landed reinforcements on its steep airstrip while fighting went on around it.",
+          "At sea, the Japanese prepared Operation Ke, the evacuation of Guadalcanal, while American ships escorted fresh troops to the island. On 29–30 January, in the Battle of Rennell Island, Japanese land-based torpedo bombers attacked an American cruiser force at dusk and the next day sank the heavy cruiser USS Chicago. The battle kept American attention on the sea approaches while the Japanese assembled the destroyers that would carry out the evacuation in the first days of February.",
+          "In China, the war's longest front, January brought a symbolic victory for Chiang Kai-shek's government. On 11 January the United States and Britain signed treaties giving up extraterritoriality — the right of their citizens to be tried by their own courts on Chinese soil — and other privileges dating back to the ‘unequal treaties’ of the 19th century. Japan tried to match the gesture: on 9 January its puppet government in Nanjing under Wang Jingwei declared war on the United States and Britain and was promised the return of the foreign concessions. Yet China was exhausted. In Henan province a famine made worse by war, drought and grain requisitions was raging; estimates of the dead in 1942–43 range from about one to three million."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Genocide and Defiance",
+        "paragraphs": [
+          "On 11 January 1943 an SS officer in Lublin, Hermann Höfle, sent a secret radio message to Berlin summing up ‘Operation Reinhard’, the programme to murder the Jews of German-occupied Poland. By the end of 1942, he reported, 1,274,166 people had been brought to four camps: Belzec, Sobibor, Treblinka and Majdanek. British codebreakers intercepted the message, but it was only a list of letters and numbers, and nobody understood what it meant; historians found it in the British archives in 2000. Almost all of the people counted in it had been murdered within hours of arrival.",
+          "In the Warsaw ghetto only some 55,000–60,000 Jews remained of the more than 400,000 once crowded there; about a quarter of a million had been deported to Treblinka in the summer of 1942. After a visit by Heinrich Himmler, the Germans began a new round-up on 18 January. This time they met bullets. Members of the Jewish Combat Organisation (ŻOB), led by the 23-year-old Mordechai Anielewicz, slipped into a column of deportees and attacked the escorts at the corner of Miła and Zamenhof streets, while others fired from buildings. After four days the Germans stopped. They had seized about 5,000 people and killed hundreds on the spot, but inside the ghetto the lesson was that resistance was possible, and people began digging hidden bunkers.",
+          "Deportations continued across Europe. Trains left Theresienstadt, Berlin and the Netherlands for Auschwitz. In the Białystok region, the ghettos of towns such as Grodno and Pruzhany were cleared that winter and their people sent to Auschwitz and Treblinka. In Marseille, German police and SS, helped by French police, carried out a huge round-up in the Old Port district from 22 January: thousands of residents were expelled, the quarter was blown up in the following weeks, and hundreds of Jews among those seized were sent to camps in the north and then deported to their deaths.",
+          "The Allied governments knew the essence of what was happening. On 17 December 1942 they had issued a joint declaration condemning the ‘bestial policy of cold-blooded extermination’ of the Jews and promising that those responsible would be punished. But in January 1943 there was still no plan for rescue, and refugee policy in Britain and the United States remained restrictive. Inside occupied Europe the victims were largely on their own — which made the defiance in Warsaw all the more remarkable."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Home Fronts: Mobilising Everything",
+        "paragraphs": [
+          "In Germany, the approaching catastrophe at Stalingrad forced a change in the way the regime ran society and the war economy. On 13 January Hitler signed a decree on the ‘comprehensive deployment of men and women for tasks of Reich defence’, handing it to a ‘Committee of Three’: Martin Bormann, Hans Lammers and Wilhelm Keitel. On 27 January the labour chief Fritz Sauckel ordered all men aged 16 to 65 and women aged 17 to 45 to register for war work. Businesses judged unessential began to close, and Goebbels campaigned for an all-out ‘total war’, a phrase he would make notorious in February.",
+          "The Soviet Union, having survived the disasters of 1941–42, was now out-producing Germany in tanks, guns and aircraft, thanks to factories evacuated east to the Urals and Siberia and to Lend-Lease supplies arriving through Iran, Murmansk and Vladivostok. In January the Red Army also changed its appearance: shoulder boards, the epaulettes of the tsarist army abolished after the 1917 revolution, were brought back. The message was that this was a patriotic war for Russia and its traditions, not only a war for communism.",
+          "In the United States, Roosevelt's State of the Union address on 7 January spoke confidently of coming offensives. War production was soaring; in 1943 American factories would build some 86,000 military aircraft. On 15 January the Pentagon, then the largest office building in the world, was completed in Arlington, Virginia, after only 16 months of construction. Rationing of coffee, sugar and petrol was already part of daily life, and more goods would soon be added to the list.",
+          "In Britain, the talk of the winter was a government report. Published on 1 December 1942, Sir William Beveridge's ‘Social Insurance and Allied Services’ proposed a national system of insurance, family allowances and a health service to defeat what it called the five ‘giant evils’ — Want, Disease, Ignorance, Squalor and Idleness. Hundreds of thousands of copies were sold. For many Britons the war was becoming not only a fight for survival but also a promise of a fairer society afterwards, a mood that would shape politics long after 1945."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: Churchill's Train at Yenice, and the Road to Aşkale",
+      "paragraphs": [
+        "At Casablanca, Roosevelt agreed that Britain should take the lead in trying to bring Turkey into the war. On 30 January Churchill flew from Cairo to Adana. President İsmet İnönü — the ‘National Chief’ (Millî Şef) — came south in his presidential train with Prime Minister Şükrü Saracoğlu, Foreign Minister Numan Menemencioğlu and the Chief of the General Staff, Marshal Fevzi Çakmak. The meeting took place in a railway carriage standing on a siding at the small station of Yenice, on the Adana–Mersin line (today in the district of Tarsus). Churchill brought Sir Alexander Cadogan, head of the Foreign Office, General Sir Alan Brooke, chief of the Imperial General Staff, and other senior officers; the British ambassador in Ankara, Sir Hughe Knatchbull-Hugessen, also took part. The talks ran over 30 and 31 January.",
+        "Churchill argued that the war had turned, that Germany would be defeated, and that Turkey should stand with the victors when peace was made. He did not demand an immediate declaration of war. Instead he offered to re-equip the Turkish army with modern tanks, guns and aircraft, proposed talks between the two general staffs, and asked Turkey to prepare airfields and bases that the Allies might use later in 1943 — for example against the Romanian oil fields or in the Aegean. He also tried to calm Turkish fears of the Soviet Union, arguing that a post-war world organisation would protect small states, and set out these ideas in a written note on post-war security. A long list of equipment — the ‘Adana lists’ — was drawn up, and Britain planned to deliver it under the code name ‘Hardihood’.",
+        "The Turkish side listened politely and conceded little. İnönü and his ministers stressed that the army lacked modern weapons, air defences and armour, that Istanbul and Thrace lay open to German bombers, and that Axis troops stood in Bulgaria and on the Aegean islands. Above all they asked what would happen if Germany collapsed and the Red Army entered the Balkans: who would then protect Turkey and the Straits? They welcomed British arms and staff talks but made no promise to enter the war on any date. Turkish writers later called the meeting a ‘dialogue of the deaf’: Churchill left believing he had moved Turkey closer to war, the Turks believing they had gained arms without paying the price. Ankara quickly assured the German ambassador, Franz von Papen, that its policy had not changed.",
+        "At home, the wartime state was squeezing its own citizens. The Capital Tax (Varlık Vergisi), passed on 11 November 1942 to soak up war profits and curb inflation, was assessed by local commissions whose decisions could not be appealed, and in practice non-Muslim citizens — Greeks, Armenians and Jews — as well as foreigners were charged several times more than Muslims of similar wealth. Those who could not pay by the deadline had their property seized and auctioned, and the law allowed defaulters to be sent to physical labour. On 27 January the first group of 32 men, all non-Muslims from Istanbul, left for the labour camp at Aşkale near Erzurum, where they would break stones and clear snow in bitter cold. In all, some 1,229 men were sent there in 1943, and 21 died. The remaining debts were cancelled only in March 1944."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "The elimination of German, Japanese and Italian war power means the unconditional surrender by Germany, Italy and Japan. … It does not mean the destruction of the population of Germany, Italy or Japan, but it does mean the destruction of the philosophies in those countries which are based on conquest and the subjugation of other people.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "President of the United States",
+        "date": "1943-01-24",
+        "context": "Press conference with Churchill at Casablanca, closing the conference.",
+        "sourceIds": [
+          "g08-003",
+          "g08-004",
+          "g08-148"
+        ]
+      },
+      {
+        "quote": "…the progressive destruction and dislocation of the German military, industrial and economic system, and the undermining of the morale of the German people to a point where their capacity for armed resistance is fatally weakened.",
+        "speaker": "Combined Chiefs of Staff",
+        "role": "Anglo-American high command",
+        "date": "1943-01-21",
+        "context": "The Casablanca Directive, defining the ‘primary object’ of the British and American bomber forces.",
+        "sourceIds": [
+          "g08-147",
+          "g08-067"
+        ]
+      },
+      {
+        "quote": "Surrender is forbidden. Sixth Army will hold their positions to the last man and the last round and by their heroic endurance will make an unforgettable contribution toward the establishment of a defensive front and the salvation of the Western world.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer and Supreme Commander of the Wehrmacht",
+        "date": "1943-01-24",
+        "context": "Radio reply to Paulus's request for permission to surrender (translation).",
+        "sourceIds": [
+          "g08-016",
+          "g08-100"
+        ]
+      },
+      {
+        "quote": "…tell them you have seen us lying at Stalingrad, as the law commanded.",
+        "speaker": "Hermann Göring",
+        "role": "Reichsmarschall, commander of the Luftwaffe",
+        "date": "1943-01-30",
+        "context": "Radio speech on the tenth anniversary of Hitler's appointment, adapting the ancient epitaph for the Spartans who fell at Thermopylae (translation).",
+        "sourceIds": [
+          "g08-019",
+          "g08-061"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Gerhard L. Weinberg",
+        "work": "A World at Arms (1994)",
+        "point": "Weinberg traces the unconditional-surrender formula to the experience of 1918: Allied leaders wanted a defeat so complete that no new ‘stab-in-the-back’ legend could grow, and a public pledge that reassured the Soviet Union there would be no separate peace. He doubts that it lengthened the war, since Hitler's regime never intended to seek terms the Allies could accept.",
+        "sourceIds": [
+          "g08-065"
+        ]
+      },
+      {
+        "historian": "Antony Beevor",
+        "work": "Stalingrad (1998)",
+        "point": "Beevor presents Paulus's promotion as a thinly disguised invitation to suicide, and shows how the end of the Sixth Army — about 91,000 prisoners, of whom only some 5,000 ever saw Germany again — broke the German public's belief in victory and became the great psychological turning point of the war.",
+        "sourceIds": [
+          "g08-061"
+        ]
+      },
+      {
+        "historian": "İlber Ortaylı",
+        "work": "Hürriyet columns and televised talks on Turkey in the Second World War",
+        "point": "Ortaylı has argued that entering the war was never a realistic option for Turkey: an alliance with Britain in the fighting would have meant German occupation of Turkey's western coasts, followed by a Soviet ‘liberation’. In his view İnönü's great merit was not to be carried away by illusions — neither allying with Germany nor adopting its ideology — and to handle the Straits carefully under the Montreux Convention.",
+        "sourceIds": [
+          "g08-034",
+          "g08-035",
+          "g08-060"
+        ]
+      },
+      {
+        "historian": "Ayhan Aktar",
+        "work": "Varlık Vergisi ve ‘Türkleştirme’ Politikaları (2000)",
+        "point": "Aktar argues that the Capital Tax was not merely an emergency fiscal measure but part of a longer ‘Turkification’ policy meant to transfer economic power from non-Muslim citizens to a new Muslim Turkish business class; the lopsided assessments and the Aşkale deportations served that aim.",
+        "sourceIds": [
+          "g08-057",
+          "g08-043"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 7,000",
+        "label": "Soviet guns, mortars and rocket launchers that opened Operation Ring on 10 January"
+      },
+      {
+        "value": "250,000–300,000",
+        "label": "Men trapped in the Stalingrad pocket when it closed in November 1942 (estimates vary)"
+      },
+      {
+        "value": "8–11 km",
+        "label": "Width of the land corridor to Leningrad opened on 18 January"
+      },
+      {
+        "value": "100,000+",
+        "label": "Hungarian soldiers killed, wounded or captured in the Don offensive (estimates vary)"
+      },
+      {
+        "value": "1,274,166",
+        "label": "Jews recorded as brought to the four Operation Reinhard camps by the end of 1942 (Höfle telegram)"
+      },
+      {
+        "value": "1,229",
+        "label": "Capital Tax defaulters sent to the Aşkale labour camp in 1943; 21 died there"
+      }
+    ],
+    "whyItMatters": "January 1943 is when the direction of the war became visible. At Stalingrad the Wehrmacht lost an entire army for the first time, and Leningrad was no longer completely cut off. At Casablanca the Western Allies moved from reacting to planning victory: Sicily, a bomber offensive and the fight against the U-boats were set in motion, and ‘unconditional surrender’ defined how the war would end — without a negotiated peace. For neutrals such as Turkey the shift meant new pressure; the Adana meeting began a year-long tug-of-war in which İnönü's government tried to take Allied arms without being dragged into the fighting. Behind the front lines the murder of Europe's Jews went on at full speed, even as the first armed Jewish resistance appeared in Warsaw."
+  },
+  "tr": {
+    "title": "Stalingrad'ın Sonu, Kazablanka'nın Talebi",
+    "dek": "Stalingrad'ın yıkıntıları arasında 6. Ordu can verirken ve Leningrad'ın ablukası yarılırken, Roosevelt ile Churchill Kazablanka'da kayıtsız şartsız teslimiyetten azına razı olmayacaklarını ilan etti.",
+    "summary": [
+      "Ocak 1943, savaşın gidişatının gözle görülür biçimde değiştiği aydır. Volga kıyısında Kızıl Ordu, Stalingrad'da kuşatılmış Alman 6. Ordusu'na karşı 10 Ocak'ta Halka (Koltso) Harekâtı'nı başlattı. Aç, donmuş ve hava ikmalinden de kopmuş cep ikiye bölündü. 30 Ocak'ta Hitler, ordunun komutanı Friedrich Paulus'u mareşalliğe yükseltti; bu, teslim olmaktansa ölmesi gerektiğine dair açık bir imaydı. Ertesi gün Paulus Sovyet esaretine yürüdü. Daha kuzeyde İskra (Kıvılcım) Harekâtı, yaklaşık 17 aylık kuşatmanın ardından 18 Ocak'ta Leningrad'a dar bir kara koridoru açtı. Don boyunca ise Sovyet taarruzları Macar 2. Ordusu'nu ve Rusya'daki İtalyan ordusundan geriye kalanları dağıttı.",
+      "Batıda Müttefikler zaferi planlamaya başladı. Kazablanka'da (14–24 Ocak) Roosevelt ve Churchill, Sicilya'ya çıkarma yapmayı, U-botlarını yenmeyi en başa koymayı ve Almanya'ya karşı ortak bir bombardıman taarruzu başlatmayı kararlaştırdı; kapanış basın toplantısında Roosevelt, Almanya, İtalya ve Japonya'nın kayıtsız şartsız teslimiyetinden azının kabul edilmeyeceğini açıkladı. İngiliz 8. Ordusu Trablusgarp'a girdi, Amerikan bombardıman uçakları Almanya'yı ilk kez vurdu, Pasifik'te ise Japonya Guadalcanal'dan gizlice çekilme kararı aldı. Churchill ardından Türkiye'ye uçtu ve 30–31 Ocak'ta Adana yakınlarındaki Yenice istasyonunda bir tren vagonunda Cumhurbaşkanı İsmet İnönü ile görüşerek Türkiye'yi savaşa sokmaya çalıştı, ama başaramadı. Türkiye'de ise ayrımcı biçimde uygulanan Varlık Vergisi'ni ödeyemeyenlerin ilk kafilesi Aşkale çalışma kampına gönderildi."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-01-02",
+        "text": "Amerikan ve Avustralya birlikleri Papua'nın kuzey kıyısındaki Buna hükümet istasyonunu ele geçirir; böylece savaşın o güne kadarki en kanlı orman muharebelerinden biri sona erer."
+      },
+      {
+        "date": "1943-01-06",
+        "text": "Moskova, Kızıl Ordu'da omuz apoletlerinin yeniden kullanılmasına karar verir. 1917'den sonra kaldırılan bu çarlık ordusu simgesinin dönüşü, Rus askerî geleneğinin canlandırılmasının parçasıdır."
+      },
+      {
+        "date": "1943-01-08",
+        "text": "Sovyet komutanlar Konstantin Rokossovski ve Nikolay Voronov, Friedrich Paulus'a bir ültimatom göndererek 6. Ordu teslim olursa yiyecek, tıbbi bakım ve onurlu muamele sözü verir; Paulus reddeder."
+      },
+      {
+        "date": "1943-01-09",
+        "text": "Japonya'nın desteklediği Wang Jingwei'nin Nankin hükümeti ABD'ye ve İngiltere'ye savaş ilan eder."
+      },
+      {
+        "date": "1943-01-10",
+        "text": "Stalingrad'da Halka (Koltso) Harekâtı, cebin batı yakasına yaklaşık 7.000 Sovyet topu, havanı ve roketatarının açtığı ateşle başlar."
+      },
+      {
+        "date": "1943-01-11",
+        "text": "ABD ve İngiltere, Çin'le imzaladıkları antlaşmalarla vatandaşlarının bir asırdır orada sahip olduğu ülke dışılık ayrıcalıklarından vazgeçer."
+      },
+      {
+        "date": "1943-01-11",
+        "text": "SS subayı Hermann Höfle Berlin'e gizli bir telsiz mesajı gönderir: 1942 sonuna kadar Reinhard Harekâtı'nın dört kampına 1.274.166 Yahudi getirilmiştir. İngiliz şifre çözücüler mesajı yakalar ama anlamını kavrayamaz."
+      },
+      {
+        "date": "1943-01-12",
+        "text": "Ladoga Gölü'nün güneyinde Leningrad ve Volhov cepheleri birbirine doğru saldırarak İskra (Kıvılcım) Harekâtı'nı başlatır."
+      },
+      {
+        "date": "1943-01-13",
+        "text": "Sovyet Voronej Cephesi Don'un yukarı kesiminde taarruza geçer; birkaç gün içinde Macar 2. Ordusu dağılır. Aynı gün Hitler, Alman erkeklerinin ve kadınlarının savaş işlerine seferber edilmesine ilişkin bir kararname imzalar."
+      },
+      {
+        "date": "1943-01-14",
+        "text": "Roosevelt, Churchill ve askerî şefleri Fransız Fas'ındaki Anfa Oteli'nde Kazablanka Konferansı'nı açar."
+      },
+      {
+        "date": "1943-01-16",
+        "text": "Stalingrad cebindeki ana havaalanı Pitomnik Kızıl Ordu'nun eline geçer. Aynı gece RAF, bir yılı aşkın bir aradan sonra ilk kez Berlin'e baskın yapar."
+      },
+      {
+        "date": "1943-01-18",
+        "text": "Leningrad ve Volhov cephelerinin birlikleri 1 No'lu İşçi Yerleşimi yakınında birleşir ve Şlisselburg'u kurtarır: Eylül 1941'den beri ilk kez Leningrad'a bir kara koridoru açılır. Jukov, Sovyetler Birliği Mareşali olur."
+      },
+      {
+        "date": "1943-01-18",
+        "text": "Varşova gettosunda Yahudi savaşçılar yeni bir toplama operasyonu yürüten Alman birliklerine ateş açar; bu, getto içindeki ilk silahlı direniştir."
+      },
+      {
+        "date": "1943-01-21",
+        "text": "Birleşik Kurmay Başkanları, Almanya'ya karşı İngiliz-Amerikan bombardıman taarruzunun hedeflerini belirleyen Kazablanka Direktifi'ni yayımlar."
+      },
+      {
+        "date": "1943-01-22",
+        "text": "Sanananda'daki Japon direnişi sona erer; Müttefiklerin Papua harekâtı tamamlanır."
+      },
+      {
+        "date": "1943-01-22",
+        "text": "Alman polisi ve SS, Fransız polisinin yardımıyla Marsilya'nın Eski Liman semtinde büyük bir baskın başlatır; semt daha sonra boşaltılıp dinamitle havaya uçurulur."
+      },
+      {
+        "date": "1943-01-23",
+        "text": "Montgomery'nin 8. Ordusu, El Alameyn zaferinden üç ay sonra İtalyan Libyası'nın başkenti Trablusgarp'a girer."
+      },
+      {
+        "date": "1943-01-24",
+        "text": "Kazablanka'daki kapanış basın toplantısında Roosevelt, Müttefiklerin Almanya, İtalya ve Japonya'dan kayıtsız şartsız teslimiyet isteyeceğini açıklar; rakip Fransız generaller de Gaulle ile Giraud kameralar için el sıkışır."
+      },
+      {
+        "date": "1943-01-24",
+        "text": "Hitler, Paulus'un teslim olma izni talebini reddeder: 6. Ordu “son adamına ve son mermisine kadar” direnecektir."
+      },
+      {
+        "date": "1943-01-25",
+        "text": "Kızıl Ordu, Don kıyısındaki Voronej şehrini geri alır."
+      },
+      {
+        "date": "1943-01-26",
+        "text": "Batıdan ilerleyen Sovyet kuvvetleri Mamayev Kurgan yakınında Vasili Çuykov'un 62. Ordusu ile birleşir ve Stalingrad cebini ikiye böler."
+      },
+      {
+        "date": "1943-01-27",
+        "text": "Elli kadar Amerikan ağır bombardıman uçağı Wilhelmshaven deniz üssüne saldırır; bu, ABD Ordusu Hava Kuvvetleri'nin Almanya'ya yaptığı ilk baskındır ve üç uçak kaybedilir."
+      },
+      {
+        "date": "1943-01-27",
+        "text": "Varlık Vergisi'ni ödeyemeyen İstanbullu 32 kişilik ilk kafile — hepsi gayrimüslim — doğudaki Aşkale çalışma kampına doğru yola çıkarılır."
+      },
+      {
+        "date": "1943-01-29",
+        "text": "Solomon Adaları'nda Rennell Adası Muharebesi başlar; ertesi gün Japon torpido uçakları ABD ağır kruvazörü Chicago'yu batırır."
+      },
+      {
+        "date": "1943-01-30",
+        "text": "Hitler'in iktidara gelişinin onuncu yıldönümü: RAF'ın Mosquito uçakları güpegündüz Berlin'i bombalayıp Göring'in radyo konuşmasını geciktirir; Hitler Paulus'u mareşalliğe yükseltir; Karl Dönitz, Erich Raeder'in yerine Alman Donanması'nın başına geçer."
+      },
+      {
+        "date": "1943-01-30",
+        "text": "Churchill, Adana yakınlarındaki Yenice istasyonunda bir tren vagonunda Cumhurbaşkanı İsmet İnönü ile görüşür; görüşmeler 31 Ocak'ta da sürer."
+      },
+      {
+        "date": "1943-01-31",
+        "text": "Sovyet askerleri Stalingrad'ın merkezindeki Univermag mağazasına ulaşır; Mareşal Paulus karargâhıyla birlikte teslim olur. Kuzey cebi 2 Şubat'a kadar direnir."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Stalingrad: Halka Daralıyor",
+        "paragraphs": [
+          "Ocak başında Alman 6. Ordusu ile 4. Panzer Ordusu'nun bir bölümü — 250.000 ile 300.000 arasında Alman ve Rumen askeri ile onların yanında hizmet eden Sovyet yardımcı personel — altı haftadır Volga ile Don arasında kuşatma altındaydı. Mareşal Erich von Manstein'ın Kış Fırtınası adlı kurtarma harekâtı aralıkta cebe 50 kilometre kadar kala durdurulmuştu. Hermann Göring'in orduyu havadan besleme vaadi boş çıkmıştı: Luftwaffe (Alman Hava Kuvvetleri), askerlerin günlük asgari ihtiyacının ancak küçük bir kısmını ulaştırabiliyordu. Askerler, sıcaklığın −30 °C'nin altına düştüğü sığınaklarda ve bodrumlarda yaşıyordu. Atlar çoktan yenmişti; açlık, soğuk ısırığı, dizanteri ve tifüs de en az mermiler kadar can alıyordu.",
+          "8 Ocak'ta Sovyet komutanlar — Don Cephesi komutanı General Konstantin Rokossovski ile topçu şefi Nikolay Voronov — beyaz bayrak taşıyan subaylarla bir ültimatom gönderdi. Ültimatom, 6. Ordu silahlarını bırakırsa askerlere yiyecek, yaralılara bakım ve üniformalarını, rütbe işaretlerini ve kişisel eşyalarını koruma hakkı vaat ediyordu. Hitler'in “Stalingrad Kalesi”ni savunma emrine bağlı kalan Paulus teklifi reddetti. İki gün sonra, 10 Ocak'ta Halka (Koltso) Harekâtı yaklaşık 7.000 top, havan ve roketatarın açtığı ateşle başladı; bu, Kızıl Ordu'nun savaşta o güne kadar yaptığı en yoğun topçu atışıydı. Ardından yedi Sovyet ordusu cebe batıdan ve güneyden yüklendi.",
+          "Almanlar donmuş, açık bozkır boyunca şehrin yıkıntılarına doğru çekildi. 16 Ocak'ta cebin ana havaalanı Pitomnik'i kaybettiler; bir hafta içinde son kullanılabilir pist olan Gumrak da elden çıktı. Bundan sonra ikmal ancak paraşütle atılabildi ve bu yükler çoğu zaman Sovyet hatlarının içine düştü. On binlerce yaralı neredeyse hiç ilaç olmadan bodrumlarda yatıyordu. 24 Ocak'ta Paulus bir kez daha teslim olma izni istedi. Hitler reddetti: 6. Ordu son adamına kadar savaşacak ve iddiasına göre fedakârlığıyla “Batı dünyasını” kurtarmaya yardım edecekti. İki gün sonra batıdan ilerleyen Sovyet birlikleri, eylülden beri Volga kıyısına tutunan Vasili Çuykov'un 62. Ordusu ile Mamayev Kurgan tepesi yakınında buluştu. Cep artık kuzey ve güney olmak üzere ikiye bölünmüştü.",
+          "30 Ocak, Hitler'in başbakanlığa atanmasının onuncu yıldönümüydü. O gün Hitler, Paulus'u mareşalliğe yükseltti. O güne kadar hiçbir Alman ya da Prusya mareşali teslim olmamıştı; Paulus da dahil herkes mesajı anladı: Ondan, gerekirse kendi eliyle ölmesi bekleniyordu. Berlin'de Göring, 6. Ordu'yu Thermopylae'de ölen Spartalılara benzeten bir radyo konuşması yaptı; konuşmayı bodrumlarda dinleyen askerler kendi cenaze söylevlerini dinlediklerini hissetti. Paulus yaşamayı seçti. 31 Ocak sabahı General Mihail Şumilov'un 64. Ordusu'nun askerleri, Paulus'un bodrum katta karargâh kurduğu, merkez meydandaki Univermag mağazasına ulaştı ve yeni mareşal esir olarak dışarı çıkarıldı. General Karl Strecker komutasındaki kuzey cebi iki gün daha direndi."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Kıvılcım ve Çığ: Leningrad ve Don",
+        "paragraphs": [
+          "Leningrad'ın karayla bağlantısı Eylül 1941'den beri kesikti. Tek can damarı, kışın donmuş Ladoga Gölü üzerinden geçen buz yolu, yazın ise teknelerle işleyen “Hayat Yolu”ydu; açlık ve soğuk şehrin yüz binlerce sakinini çoktan öldürmüştü. 12 Ocak'ta Kızıl Ordu İskra (Kıvılcım) Harekâtı'nı başlattı. Leningrad Cephesi'nin 67. Ordusu donmuş Neva Nehri'ni geçerek doğuya, Volhov Cephesi'nin 2. Şok Ordusu ise batıya saldırdı. İki ordunun hedefi, gölün güneyinde, eski kale kenti Şlisselburg çevresinde Almanların elindeki dar kara şeridiydi. Taarruz, yalnızca birkaç kilometrelik bir cephede binlerce top ve havanın ateşiyle açıldı.",
+          "İki ordu altı gün boyunca tahkim edilmiş köyler, turbalıklar ve donmuş ormanlar arasında çarpıştı. 18 Ocak'ta öncü birlikleri 1 No'lu İşçi Yerleşimi yakınında buluştu ve aynı gün Şlisselburg kurtarıldı. Koridor yalnızca 8–11 kilometre genişliğindeydi ve Sinyavino tepelerindeki Alman toplarının ateşi altındaydı; yine de istihkâmcılar buradan iki buçuk hafta kadar sürede bir demiryolu hattı geçirdi ve anakaradan gelen ilk tren 7 Şubat'ta Leningrad'a ulaştı. Askerler ve demiryolcular bu hatta “Ölüm Koridoru” adını verdi. Kuşatma kaldırılmamış, yarılmıştı: Şehir ancak 27 Ocak 1944'te tamamen kurtulacaktı. Birleşmenin gerçekleştiği gün, harekâtı Yüksek Komuta adına koordine eden Georgi Jukov Sovyetler Birliği Mareşali oldu.",
+          "Çok daha güneyde Sovyet kış taarruzu bir çığa dönüştü. 13 Ocak'ta General Filipp Golikov komutasındaki Voronej Cephesi, Don'un yukarı kesiminde Macar 2. Ordusu'na saldırdı. Kötü donatılmış ve tanksavar silahları yetersiz Macar birlikleri birkaç gün içinde çöktü. Macaristan'ın silahsız çalışma taburlarına zorla aldığı çok sayıda Yahudi erkekle birlikte, 100.000'i aşkın Macar askeri öldü, yaralandı ya da esir düştü; bu, Macar askerî tarihinin bugün hâlâ en büyük felaketi sayılır. Onların yanında İtalyan Alp Kolordusu, derin kar ve kuşatma içinde batıya doğru yol açmaya çalıştı. 26 Ocak'ta Nikolayevka'da Tridentina Tümeni bir Sovyet mevziini yardı, ama on binlerce İtalyan geri çekilişte hayatını kaybetti ya da esir düştü.",
+          "Almanlar Kafkasya'yı da bırakmak zorunda kaldı. Hitler, A Ordular Grubu'nun geri çekilmesine aralık sonunda izin vermişti; ocakta Kızıl Ordu onu Mozdok, Nalçik, Pyatigorsk ve Stavropol üzerinden izledi. 1. Panzer Ordusu Rostov üzerinden kuzeye kaçmayı başardı; 17. Ordu ise Kırım'ın karşısındaki Kuban köprübaşında siper kazdı. Hitler burayı bir gün petrol bölgelerine yeniden yürümek için dayanak olarak kullanmayı umuyordu. 25 Ocak'ta Sovyet birlikleri Voronej'i geri aldı. İki ay gibi kısa bir sürede güney Rusya'daki cephe yüzlerce kilometre batıya kaymıştı. Stalin ve Sovyet Yüksek Komutanlığı (Stavka), Alman güney kanadının tamamının ilkbahar çamuru gelmeden yok edilebileceğine inanmaya başladı; bu iyimserliğin bedeli çok geçmeden ödenecekti."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Kazablanka: Bir Strateji ve Bir Slogan",
+        "paragraphs": [
+          "14–24 Ocak tarihleri arasında Franklin D. Roosevelt ve Winston Churchill, Müttefik birliklerin yalnızca iki ay önce çıkarma yaptığı Fransız Fas'ında, Kazablanka'nın dışındaki Anfa Oteli'nde buluştu. Roosevelt, Atlantik'i bir uçan tekneyle aşarak görevdeyken uçağa binen ilk ABD başkanı oldu. Davet edilen Stalin ise Stalingrad Muharebesi'nin Moskova'da kalmasını gerektirdiğini söyleyerek gelmedi. On gün boyunca Birleşik Kurmay Başkanları — ABD adına George Marshall, Ernest King ve Henry Arnold; İngiltere adına Alan Brooke, Dudley Pound ve Charles Portal — Kuzey Afrika kazanıldıktan sonra ne yapılacağını tartıştı. İngilizler, limanda demirli, planlamacılar ve dosyalarla dolu bir karargâh gemisiyle gelmişti; çok daha hazırlıklıydılar.",
+          "Amerikalılar, başta Marshall, bütün gücün bir an önce Manş'ı aşarak Fransa'ya yapılacak bir çıkarmada toplanmasını istiyordu. İngilizler ise 1943'te bunun için yeterli gemi, çıkarma aracı ve eğitimli tümen bulunmadığını, Akdeniz'in daha ucuza kazanımlar sunduğunu savundu. Büyük ölçüde İngiliz görüşü galip geldi. Konferansta şu kararlar alındı: Tunus temizlendikten sonra Sicilya'ya çıkarma yapılacak (Husky Harekâtı); U-botlarının yenilmesi Müttefik kaynakları üzerinde “ilk öncelik” sayılacak; İngiltere'den ortak bir bombardıman taarruzu başlatılacak; ileride yapılacak çıkarma için Amerikan kuvvetleri İngiltere'de toplanmayı sürdürecek; Pasifik'te ve Birmanya'da Japonya üzerindeki baskı devam edecekti. Fransa çıkarması fiilen 1944'e ertelenmiş oldu.",
+          "En ünlü sözler sonda geldi. 24 Ocak'ta açık havada düzenlenen basın toplantısında Roosevelt, gazetecilere barışın ancak Almanya, İtalya ve Japonya'nın “kayıtsız şartsız teslimiyeti” ile gelebileceğini söyledi ve Amerikan İç Savaşı'nın generali Ulysses S. Grant'in “Kayıtsız Şartsız Teslimiyet” lakabını hatırlattı. Fikir önceden konuşulmuş, Churchill de Savaş Kabinesi'nin görüşünü almıştı; yine de bu kadar açık biçimde ilan edilmesine şaşırdı, ama sadakatle destekledi. Amaç Stalin'e Batı'nın ayrı bir barış yapmayacağı güvencesini vermek, koalisyonu bir arada tutmak ve Nazilerin Almanya'nın yenilmediği, “arkadan hançerlendiği” efsanesine dönüştürdüğü 1918 mütarekesinin bir benzerinden kaçınmaktı. Eleştirmenler ise sonradan bu formülün, Goebbels'in Almanları teslim olmanın hiçbir yarar getirmeyeceğine inandırmasını kolaylaştırdığını ileri sürdü.",
+          "Kazablanka bir Fransız barışmasına da sahne oldu. Amiral François Darlan'ın aralıkta öldürülmesinden sonra Kuzey Afrika'daki Fransız yönetiminin başına General Henri Giraud geçmişti; General Charles de Gaulle ise Londra'dan Özgür Fransızlar'ı yönetiyordu. De Gaulle'e güvenmeyen Roosevelt'in çağrısına de Gaulle ancak isteksizce uydu. 24 Ocak'ta iki general fotoğrafçılar için el sıkıştı, ama bu soğuk ve zoraki bir jestti; önlerinde aylar sürecek bir rekabet vardı. Roosevelt konferans sırasında Fas Sultanı V. Muhammed ile akşam yemeği de yedi. Konferanstan sonra Churchill, başkanı karla kaplı Atlas Dağları'nda günbatımını izlemesi için Marakeş'e götürdü; Churchill orada savaş boyunca yaptığı tek resmi, Kutubiye Camii'nin minaresini çizdi ve Roosevelt'e armağan etti."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Kuzey Afrika: Trablusgarp Düşüyor, Tunus'ta Çekişme",
+        "paragraphs": [
+          "Kasım 1942'de El Alameyn'de yenilen Erwin Rommel'in Alman-İtalyan ordusu, Mısır ve Libya boyunca 2.000 kilometreyi aşkın bir mesafe geri çekilmiş, ancak mecbur kaldığında durup savaşmıştı. Ocak ortasında Bernard Montgomery'nin 8. Ordusu Buerat'taki Mihver mevzilerine saldırdı ve Trablusgarp'a doğru ilerledi. 23 Ocak'ta İngiliz birlikleri İtalyan Libyası'nın başkentine girdi. Mussolini'nin Afrika'da yeni bir Roma İmparatorluğu kurma hayali sona ermişti: Etiyopya 1941'de kaybedilmişti, şimdi de Libya gitmişti. Çekilen Mihver kuvvetleri limanı tahrip etmişti, ama birkaç hafta içinde liman yeniden Müttefik ikmal gemilerini ağırlamaya başladı.",
+          "İlerleyiş, cephenin gerisinde yaşanan zulmü de gün ışığına çıkardı. İtalyan makamları 1942'de doğu Libya'daki Sirenayka'dan yaklaşık 2.600 Yahudi'yi çöldeki Giado kampına kapatmıştı; açlık ve tifüs, İngiliz kuvvetleri gelene kadar bunların 500'den fazlasını öldürmüştü. Bu arada Rommel güney Tunus'taki Mareth Hattı'na çekildi. Bu hat, 1930'larda Fransızların Libya'dan gelebilecek bir İtalyan saldırısına karşı inşa ettiği eski bir tahkimat kuşağıydı. Rommel'in ordusu burada, aralıktaki “Tunus yarışı”nı kazanarak Tunus şehri ile Bizerte'yi elinde tutan General Hans-Jürgen von Arnim'in Alman 5. Panzer Ordusu ile birleşebilecekti.",
+          "Tunus'taki Müttefik orduları ise yamalı bir bohçaydı: Kuzeyde General Kenneth Anderson komutasındaki İngiliz 1. Ordusu, ortada kötü silahlanmış XIX. Kolordu'nun Fransız birlikleri, güneyde de General Lloyd Fredendall komutasındaki deneyimsiz ABD II. Kolordusu. Kış yağmurları toprağı çamura çevirmişti. 18 Ocak'ta Almanlar Doğu Dorsal dağlarında Fransızlara saldırdı; 30 Ocak'ta da 21. Panzer Tümeni Faïd Geçidi'ni ele geçirdi. Amerikan karşı saldırıları başarısız oldu. Mihver artık, şubatta Sidi Bou Zid ve Kasserine'de Amerikalılara saldıracağı dağ geçitlerini elinde tutuyordu.",
+          "Kazablanka, Müttefik komuta yapısını da yeniden düzenledi. General Dwight D. Eisenhower Akdeniz'de başkomutan oldu; İngiliz General Harold Alexander onun yardımcılığına ve şubattan itibaren Tunus'taki bütün Müttefik kara kuvvetlerinin komutanlığına getirildi. Genel tablo Müttefiklerin lehineydi: Malta'daki İngiliz denizaltıları ve uçakları Tunus'a yakıt ve cephane taşıyan gemilerin büyük bir kısmını batırıyor, Hitler ise sonsuza kadar tutulamayacak bir köprübaşına durmadan asker yığıyordu. İki tarafın da henüz bilmediği şey, Afrika'daki son perdenin ne kadar pahalıya mal olacağıydı."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Bombardıman Uçakları ve U-botları: Batı'da Savaş",
+        "paragraphs": [
+          "21 Ocak'ta Birleşik Kurmay Başkanları, İngiliz ve Amerikan bombardıman komutanlıklarına Kazablanka Direktifi'ni gönderdi. Direktife göre “birincil hedef”, Alman askerî, sanayi ve ekonomik düzeninin aşamalı olarak yıkılması ve Alman halkının moralinin, silahlı direnme gücü ölümcül biçimde zayıflayana kadar sarsılmasıydı. Geniş ifade, iki hava kuvvetinin de kendi yöntemini korumasına izin veriyordu. Hava Mareşali Arthur Harris'in RAF Bombardıman Komutanlığı şehirleri geceleri bombalıyordu; General Ira Eaker'in ABD 8. Hava Kuvvetleri ise ağır silahlı B-17 ve B-24'lerinin fabrikaları gündüz hassas biçimde vurabileceğine inanıyordu. Eaker, Kazablanka'da Churchill'i iki yöntemin birlikte Almanya'yı “günün her saatinde” bombalayacağına ikna etti.",
+          "Hava savaşının temposu artıyordu. 16–17 Ocak gecesi RAF, hedefi işaretleyen öncü (pathfinder) mürettebatıyla, bir yılı aşkın bir aradan sonra ilk kez Berlin'e baskın yaptı. 27 Ocak'ta elli kadar Amerikan ağır bombardıman uçağı Wilhelmshaven deniz üssüne saldırdı; bu, Almanya topraklarına yapılan ilk Amerikan baskınıydı ve üç uçak kaybedildi. 30 Ocak'ta, Nazilerin iktidarı ele geçirişinin onuncu yıldönümünde, birkaç hızlı RAF Mosquito bombardıman uçağı güpegündüz Berlin semalarında belirdi. Baskın yıldönümü konuşmalarını bozacak biçimde zamanlanmıştı ve Göring'in radyo konuşması yaklaşık bir saat gecikti. Aynı gece RAF, seyrüsefercilere aşağıdaki arazinin kaba bir görüntüsünü veren H2S adlı yeni bir uçak radarını Hamburg baskınında ilk kez kullandı.",
+          "Denizlerdeki savaş da kendi krizini yaşıyordu. 30 Ocak'ta Büyükamiral Erich Raeder, Alman Donanması'nın başından alındı: 31 Aralık'ta ağır savaş gemilerinin bir Arktik konvoyuna yaptığı saldırının başarısızlığına öfkelenen Hitler, suüstü filosunu hurdaya çıkarmakla tehdit etmişti. Raeder'in yerine U-botlarının komutanı Karl Dönitz geçti ve iki görevi birlikte üstlendi. Denizaltı kuvvetleri en güçlü dönemine yaklaşmıştı. Kuzey Atlantik'teki kış fırtınaları ocakta batırılan gemi sayısını düşük tuttu; ama orta Atlantik'te bir kurt sürüsü, Trinidad'dan Kuzey Afrika'daki ordular için yakıt taşıyan TM 1 konvoyunun dokuz tankerinden yedisini batırdı.",
+          "Müttefikler Kazablanka'da U-botlarının yenilmesinin her şeyden önce geldiği konusunda anlaştı: Atlantik'teki gemi trafiği güvence altına alınmadan ne Avrupa'ya çıkarma, ne İngiltere'den bombardıman taarruzu, ne de Sovyetler Birliği'ne ikmal mümkündü. İlk adım olarak RAF'a, U-botlarını barındıran Fransız Atlantik limanlarını bombalama emri verildi. Ocak ve şubattaki baskınlar önce Lorient'i, sonra Saint-Nazaire'i harabeye çevirdi, Fransız sivilleri öldürdü ve evsiz bıraktı; ama beton denizaltı sığınakları o kadar sağlamdı ki içerideki denizaltılar zarar görmedi. Gerçek çözüm ilkbaharda eskort gruplarından, uzun menzilli uçaklardan ve şifre çözme çalışmalarından gelecekti."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Pasifik ve Çin: Japonya Guadalcanal'dan Vazgeçiyor",
+        "paragraphs": [
+          "31 Aralık 1942'de, İmparator Hirohito'nun huzurunda yapılan bir toplantıda Japon liderler, Amerikan kuvvetlerinin ağustostan beri Henderson Sahası adını verdikleri havaalanını elinde tuttuğu Solomon Adaları'ndaki Guadalcanal'dan çekilmeye karar verdi. Amerikan hava ve deniz gücü yüzünden ikmalden kesilen Japon askerleri adada açlıktan kırılıyordu; adaya “Gatō”, yani açlık adası diyorlardı. Amerikalıların bu karardan haberi yoktu. 2 Ocak'ta Tümgeneral Alexander Patch yeni kurulan ABD XIV. Kolordusu'nun komutasını aldı ve havaalanının batısındaki Austen Tepesi ile sırtlara karşı sistemli bir taarruz başlattı; buradaki Japon askerleri sığınaklarında sonuna kadar savaştı.",
+          "Yeni Gine'nin doğu yarısındaki Papua'da Müttefikler yıpratıcı bir harekâtı tamamladı. Amerikan birlikleri 2 Ocak'ta Buna hükümet istasyonunu aldı; Sanananda'daki direniş de 22 Ocak'ta sona erdi. Kıyıdaki Buna, Gona ve Sanananda mevzileri için yapılan savaşlar bataklıklarda ve ormanlarda geçmişti; sıtma ve öteki tropikal hastalıklar mermilerden daha çok askeri saf dışı bırakmıştı. Ocak sonunda Japon birlikleri dağlardaki Wau'da bulunan Avustralya mevziine saldırdı; mevzi, çevresinde çatışma sürerken nakliye uçaklarının dik iniş pistine takviye birlikleri indirmesi sayesinde kurtuldu.",
+          "Denizde Japonlar, Guadalcanal'ın boşaltılması demek olan Ke Harekâtı'nı hazırlarken Amerikan gemileri adaya yeni birlikler taşıyordu. 29–30 Ocak'taki Rennell Adası Muharebesi'nde, karadaki üslerden kalkan Japon torpido uçakları alacakaranlıkta bir Amerikan kruvazör grubuna saldırdı ve ertesi gün ağır kruvazör USS Chicago'yu batırdı. Muharebe, Japonlar şubatın ilk günlerinde tahliyeyi yapacak muhripleri toplarken Amerikalıların dikkatini deniz yollarına çekmiş oldu.",
+          "Savaşın en uzun cephesi olan Çin'de ocak ayı Çan Kay-şek hükümeti için sembolik bir zafer getirdi. 11 Ocak'ta ABD ve İngiltere, vatandaşlarının Çin topraklarında kendi mahkemelerinde yargılanması anlamına gelen ülke dışılık (ekstrateritoryalite) ayrıcalığından ve 19. yüzyılın “eşit olmayan antlaşmalar”ından kalma öteki imtiyazlardan vazgeçen antlaşmalar imzaladı. Japonya da benzer bir jestle karşılık vermeye çalıştı: 9 Ocak'ta Wang Jingwei yönetimindeki kukla Nankin hükümeti ABD'ye ve İngiltere'ye savaş ilan etti ve kendisine yabancı imtiyaz bölgelerinin iadesi vaat edildi. Ama Çin tükenmişti. Henan eyaletinde savaşın, kuraklığın ve tahıla el konulmasının ağırlaştırdığı bir kıtlık sürüyordu; 1942–43'te ölenlere ilişkin tahminler bir ila üç milyon arasında değişiyor."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Soykırım ve Başkaldırı",
+        "paragraphs": [
+          "11 Ocak 1943'te Lublin'deki SS subayı Hermann Höfle, işgal altındaki Polonya'nın Yahudilerini öldürme programı olan “Reinhard Harekâtı”nın bilançosunu özetleyen gizli bir telsiz mesajını Berlin'e gönderdi. Raporuna göre 1942 sonuna kadar dört kampa — Belzec, Sobibor, Treblinka ve Majdanek — 1.274.166 kişi getirilmişti. İngiliz şifre çözücüler mesajı yakaladı; ama bu yalnızca harflerden ve rakamlardan oluşan bir listeydi ve kimse ne anlama geldiğini çözemedi. Tarihçiler mesajı ancak 2000 yılında İngiliz arşivlerinde buldu. Bu sayının içindeki insanların neredeyse tamamı, varışlarından birkaç saat sonra öldürülmüştü.",
+          "Varşova gettosuna bir zamanlar tıkıştırılmış 400.000'i aşkın Yahudi'den geriye yalnızca 55.000–60.000 kadarı kalmıştı; yaklaşık çeyrek milyon kişi 1942 yazında Treblinka'ya sürülmüştü. Heinrich Himmler'in şehri ziyaretinin ardından Almanlar 18 Ocak'ta yeni bir toplama operasyonu başlattı. Bu kez kurşunla karşılandılar. 23 yaşındaki Mordechai Anielewicz'in önderliğindeki Yahudi Savaş Örgütü'nün (ŻOB) üyeleri bir sürgün kafilesine karıştı ve Miła ile Zamenhof sokaklarının köşesinde muhafızlara saldırdı; başkaları da binalardan ateş açtı. Almanlar dört gün sonra durdu. 5.000 kadar kişiyi alıp götürmüş, yüzlercesini oracıkta öldürmüşlerdi; ama gettoda çıkarılan ders direnmenin mümkün olduğuydu ve insanlar gizli sığınaklar kazmaya başladı.",
+          "Sürgünler Avrupa'nın her yanında sürdü. Theresienstadt'tan, Berlin'den ve Hollanda'dan Auschwitz'e trenler kalktı. Białystok bölgesinde Grodno ve Prujany gibi kasabaların gettoları o kış boşaltıldı ve sakinleri Auschwitz'e ve Treblinka'ya gönderildi. Marsilya'da Alman polisi ve SS, Fransız polisinin yardımıyla 22 Ocak'tan itibaren Eski Liman semtinde büyük bir baskın yaptı: Binlerce kişi evinden çıkarıldı, semt sonraki haftalarda havaya uçuruldu ve yakalananlar arasındaki yüzlerce Yahudi önce kuzeydeki kamplara, oradan da ölüme gönderildi.",
+          "Müttefik hükümetler olup bitenin özünü biliyordu. 17 Aralık 1942'de yayımladıkları ortak bildiride Yahudilere karşı uygulanan “soğukkanlı imhaya dayalı hayvanca politika”yı kınamış ve sorumluların cezalandırılacağını duyurmuşlardı. Ama Ocak 1943'te ortada hâlâ bir kurtarma planı yoktu; İngiltere'de ve ABD'de mülteci politikası kısıtlayıcı olmayı sürdürüyordu. İşgal altındaki Avrupa'da kurbanlar büyük ölçüde kendi başlarına kalmıştı — Varşova'daki başkaldırıyı daha da dikkat çekici kılan da buydu."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Cephe Gerisi: Her Şeyin Seferber Edilmesi",
+        "paragraphs": [
+          "Almanya'da Stalingrad'da yaklaşan felaket, rejimi toplumu ve savaş ekonomisini yönetme biçimini değiştirmeye zorladı. 13 Ocak'ta Hitler, “erkeklerin ve kadınların Reich savunması görevlerinde kapsamlı biçimde istihdamı” hakkında bir kararname imzaladı ve uygulamayı Martin Bormann, Hans Lammers ve Wilhelm Keitel'den oluşan bir “Üçler Komitesi”ne bıraktı. 27 Ocak'ta çalışma işlerinden sorumlu Fritz Sauckel, 16–65 yaş arasındaki bütün erkeklerin ve 17–45 yaş arasındaki bütün kadınların savaş işleri için kayıt yaptırmasını emretti. Zorunlu sayılmayan işletmeler kapatılmaya başlandı; Goebbels ise şubatta kötü bir şöhrete kavuşturacağı “topyekûn savaş” fikri için kampanya yürütüyordu.",
+          "1941–42'nin felaketlerinden sağ çıkan Sovyetler Birliği, doğuya, Urallara ve Sibirya'ya taşınan fabrikaları ve İran, Murmansk ve Vladivostok üzerinden gelen Lend-Lease (Ödünç Verme ve Kiralama Yasası) yardımları sayesinde artık tank, top ve uçak üretiminde Almanya'yı geride bırakıyordu. Kızıl Ordu ocakta görünüşünü de değiştirdi: 1917 devriminden sonra kaldırılan çarlık ordusunun omuz apoletleri geri geldi. Verilen mesaj, bu savaşın yalnızca komünizm için değil, Rusya ve onun gelenekleri için verilen vatansever bir savaş olduğuydu.",
+          "ABD'de Roosevelt'in 7 Ocak'taki Birliğin Durumu konuşması yaklaşan taarruzlardan güvenle söz ediyordu. Savaş üretimi hızla artıyordu; Amerikan fabrikaları 1943'te yaklaşık 86.000 askerî uçak üretecekti. 15 Ocak'ta, o dönem dünyanın en büyük ofis binası olan Pentagon, Virginia'nın Arlington ilçesinde yalnızca 16 aylık bir inşaatın ardından tamamlandı. Kahve, şeker ve benzin karnesi zaten günlük hayatın parçasıydı; listeye yakında yeni mallar eklenecekti.",
+          "İngiltere'de kışın en çok konuşulan konusu bir hükümet raporuydu. 1 Aralık 1942'de yayımlanan Sir William Beveridge'in “Sosyal Sigorta ve İlgili Hizmetler” raporu, Yoksulluk, Hastalık, Cehalet, Sefalet ve İşsizlik diye adlandırdığı beş “dev kötülük”le mücadele için ulusal bir sigorta sistemi, aile yardımları ve bir sağlık hizmeti öneriyordu. Raporun yüz binlerce kopyası satıldı. Pek çok İngiliz için savaş, yalnızca bir hayatta kalma mücadelesi değil, sonrasında daha adil bir toplum vaadi hâline geliyordu; bu ruh hâli 1945'ten sonra da siyaseti uzun süre biçimlendirecekti."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Churchill'in Yenice'deki Treni ve Aşkale Yolu",
+      "paragraphs": [
+        "Kazablanka'da Roosevelt, Türkiye'yi savaşa sokma çabalarında öncülüğün İngiltere'ye bırakılmasını kabul etti. 30 Ocak'ta Churchill Kahire'den Adana'ya uçtu. “Millî Şef” Cumhurbaşkanı İsmet İnönü; Başbakan Şükrü Saracoğlu, Dışişleri Bakanı Numan Menemencioğlu ve Genelkurmay Başkanı Mareşal Fevzi Çakmak ile birlikte cumhurbaşkanlığı treniyle güneye geldi. Görüşme, Adana–Mersin hattı üzerindeki küçük Yenice istasyonunda (bugün Tarsus ilçesine bağlı) bir yan hatta bekleyen vagonda yapıldı. Churchill'in yanında Dışişleri Bakanlığı'nın en üst düzey memuru Sir Alexander Cadogan, İmparatorluk Genelkurmay Başkanı General Sir Alan Brooke ve başka üst düzey subaylar vardı; İngiltere'nin Ankara Büyükelçisi Sir Hughe Knatchbull-Hugessen da görüşmelere katıldı. Görüşmeler 30 ve 31 Ocak'ta sürdü.",
+        "Churchill savaşın yön değiştirdiğini, Almanya'nın yenileceğini ve barış yapılırken Türkiye'nin galiplerin yanında yer alması gerektiğini savundu. Hemen savaş ilanı istemedi. Bunun yerine Türk ordusunu modern tanklar, toplar ve uçaklarla yeniden donatmayı teklif etti, iki genelkurmay arasında görüşmeler önerdi ve Türkiye'den, Müttefiklerin 1943'ün ilerleyen aylarında — örneğin Romanya petrol bölgelerine ya da Ege'ye karşı — kullanabileceği havaalanları ve üsleri hazırlamasını istedi. Türklerin Sovyetler Birliği'nden duyduğu kaygıyı da yatıştırmaya çalıştı; savaştan sonra kurulacak bir dünya örgütünün küçük devletleri koruyacağını söyledi ve bu fikirleri savaş sonrası güvenlik üzerine yazdığı bir notta dile getirdi. Uzun bir malzeme listesi — “Adana listeleri” — hazırlandı ve İngiltere bunları “Hardihood” kod adıyla teslim etmeyi planladı.",
+        "Türk heyeti nazikçe dinledi ama pek az taviz verdi. İnönü ve bakanları ordunun modern silahlardan, hava savunmasından ve zırhlı birliklerden yoksun olduğunu, İstanbul ile Trakya'nın Alman bombardıman uçaklarına açık bulunduğunu, Bulgaristan'da ve Ege adalarında Mihver kuvvetlerinin durduğunu vurguladı. Asıl sordukları ise şuydu: Almanya çöker ve Kızıl Ordu Balkanlar'a girerse Türkiye'yi ve Boğazlar'ı kim koruyacaktı? İngiliz silahlarını ve kurmay görüşmelerini memnuniyetle kabul ettiler, ama belirli bir tarihte savaşa girme sözü vermediler. Türk yazarlar sonradan bu buluşmayı bir “sağırlar diyaloğu” diye nitelendirdi: Churchill Türkiye'yi savaşa yaklaştırdığına, Türkler ise bedel ödemeden silah aldıklarına inanarak ayrıldı. Ankara, Alman Büyükelçisi Franz von Papen'e politikasının değişmediği güvencesini vermekte gecikmedi.",
+        "İçeride ise savaş dönemi devleti kendi vatandaşlarını sıkıştırıyordu. Savaş kârlarını emmek ve enflasyonu frenlemek amacıyla 11 Kasım 1942'de çıkarılan Varlık Vergisi, kararlarına itiraz edilemeyen yerel komisyonlarca belirleniyordu. Uygulamada gayrimüslim vatandaşlardan — Rumlardan, Ermenilerden ve Yahudilerden — ve yabancılardan, benzer servete sahip Müslümanlara göre kat kat fazla vergi istendi. Süresi içinde ödeyemeyenlerin mallarına el konup satıldı; kanun, borçluların bedenen çalıştırılmasına da imkân veriyordu. 27 Ocak'ta, tamamı İstanbullu gayrimüslimlerden oluşan 32 kişilik ilk kafile Erzurum yakınlarındaki Aşkale çalışma kampına doğru yola çıktı; orada dondurucu soğukta taş kıracak, kar temizleyeceklerdi. 1943 boyunca buraya toplam 1.229 kişi gönderildi ve 21'i hayatını kaybetti. Ödenmemiş borçlar ancak Mart 1944'te silindi."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Alman, Japon ve İtalyan savaş gücünün ortadan kaldırılması, Almanya'nın, İtalya'nın ve Japonya'nın kayıtsız şartsız teslimiyeti demektir. … Bu, Almanya'nın, İtalya'nın ya da Japonya'nın halkının yok edilmesi anlamına gelmez; ama bu ülkelerde fetih ve başka halkları boyunduruk altına alma üzerine kurulu felsefelerin yok edilmesi anlamına gelir.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "ABD Başkanı",
+        "date": "1943-01-24",
+        "context": "Kazablanka'da, konferansın kapanışında Churchill ile birlikte düzenlenen basın toplantısı.",
+        "sourceIds": [
+          "g08-003",
+          "g08-004",
+          "g08-148"
+        ]
+      },
+      {
+        "quote": "…Alman askerî, sanayi ve ekonomik düzeninin aşamalı olarak yıkılması ve dağıtılması, Alman halkının moralinin de silahlı direnme gücü ölümcül biçimde zayıflayacak noktaya kadar sarsılması.",
+        "speaker": "Birleşik Kurmay Başkanları",
+        "role": "İngiliz-Amerikan yüksek komutanlığı",
+        "date": "1943-01-21",
+        "context": "İngiliz ve Amerikan bombardıman kuvvetlerinin “birincil hedefi”ni tanımlayan Kazablanka Direktifi (çeviri).",
+        "sourceIds": [
+          "g08-147",
+          "g08-067"
+        ]
+      },
+      {
+        "quote": "Teslim olmak yasaktır. 6. Ordu mevzilerini son adamına ve son mermisine kadar koruyacak ve kahramanca dayanıklılığıyla bir savunma cephesinin kurulmasına ve Batı dünyasının kurtuluşuna unutulmaz bir katkıda bulunacaktır.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer ve Wehrmacht Başkomutanı",
+        "date": "1943-01-24",
+        "context": "Paulus'un teslim olma izni talebine telsizle verilen yanıt (çeviri).",
+        "sourceIds": [
+          "g08-016",
+          "g08-100"
+        ]
+      },
+      {
+        "quote": "…onlara bizi Stalingrad'da, yasanın buyurduğu gibi yatarken gördüğünü söyle.",
+        "speaker": "Hermann Göring",
+        "role": "Reichsmarschall, Luftwaffe komutanı",
+        "date": "1943-01-30",
+        "context": "Hitler'in atanmasının onuncu yıldönümünde yapılan radyo konuşması; Thermopylae'de ölen Spartalılar için yazılmış antik mezar yazıtından uyarlanmıştır (çeviri).",
+        "sourceIds": [
+          "g08-019",
+          "g08-061"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Gerhard L. Weinberg",
+        "work": "A World at Arms (Silahlı Bir Dünya, 1994)",
+        "point": "Weinberg, kayıtsız şartsız teslimiyet formülünün kökenini 1918 deneyiminde görür: Müttefik liderler, yeni bir “arkadan hançerlenme” efsanesinin filizlenemeyeceği kadar kesin bir yenilgi ve Sovyetler Birliği'ne ayrı bir barış yapılmayacağı güvencesini veren kamusal bir taahhüt istiyordu. Hitler rejimi Müttefiklerin kabul edebileceği koşulları hiçbir zaman aramadığı için, Weinberg bu formülün savaşı uzattığından kuşku duyar.",
+        "sourceIds": [
+          "g08-065"
+        ]
+      },
+      {
+        "historian": "Antony Beevor",
+        "work": "Stalingrad (1998)",
+        "point": "Beevor, Paulus'un terfisini üstü kapalı bir intihar daveti olarak sunar; 6. Ordu'nun sonunun — yaklaşık 91.000 esir, bunlardan ancak 5.000 kadarı Almanya'yı yeniden görebildi — Alman kamuoyunun zafere inancını kırdığını ve savaşın büyük psikolojik dönüm noktası olduğunu gösterir.",
+        "sourceIds": [
+          "g08-061"
+        ]
+      },
+      {
+        "historian": "İlber Ortaylı",
+        "work": "Hürriyet'teki yazıları ve Türkiye'nin İkinci Dünya Savaşı'ndaki tutumuna dair televizyon söyleşileri",
+        "point": "Ortaylı, savaşa girmenin Türkiye için hiçbir zaman gerçekçi bir seçenek olmadığını savunmuştur: Çatışmada İngiltere ile ittifak, önce Türkiye'nin batı kıyılarının Almanlarca işgali, ardından da bir Sovyet “kurtarması” anlamına gelecekti. Ona göre İnönü'nün büyük erdemi illüzyonlara kapılmaması — ne Almanya ile ittifak kurması ne de onun ideolojisini benimsemesi — ve Boğazlar'ı Montrö Boğazlar Sözleşmesi çerçevesinde dikkatle yönetmesiydi.",
+        "sourceIds": [
+          "g08-034",
+          "g08-035",
+          "g08-060"
+        ]
+      },
+      {
+        "historian": "Ayhan Aktar",
+        "work": "Varlık Vergisi ve “Türkleştirme” Politikaları (2000)",
+        "point": "Aktar, Varlık Vergisi'nin yalnızca olağanüstü bir mali önlem olmadığını, ekonomik gücü gayrimüslim vatandaşlardan yeni bir Müslüman Türk iş çevresine aktarmayı amaçlayan uzun soluklu bir “Türkleştirme” politikasının parçası olduğunu savunur; dengesiz vergi takdirleri ve Aşkale sürgünleri bu amaca hizmet etmiştir.",
+        "sourceIds": [
+          "g08-057",
+          "g08-043"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 7.000",
+        "label": "10 Ocak'ta Halka Harekâtı'nı başlatan Sovyet topu, havanı ve roketatarı"
+      },
+      {
+        "value": "250.000–300.000",
+        "label": "Kasım 1942'de kapanan Stalingrad cebinde kuşatılan asker (tahminler değişiyor)"
+      },
+      {
+        "value": "8–11 km",
+        "label": "18 Ocak'ta Leningrad'a açılan kara koridorunun genişliği"
+      },
+      {
+        "value": "100.000+",
+        "label": "Don taarruzunda ölen, yaralanan ya da esir düşen Macar askeri (tahminler değişiyor)"
+      },
+      {
+        "value": "1.274.166",
+        "label": "1942 sonuna kadar Reinhard Harekâtı'nın dört kampına getirildiği kaydedilen Yahudi (Höfle telgrafı)"
+      },
+      {
+        "value": "1.229",
+        "label": "1943'te Aşkale çalışma kampına gönderilen Varlık Vergisi borçlusu; 21'i orada öldü"
+      }
+    ],
+    "whyItMatters": "Ocak 1943, savaşın yönünün görünür hâle geldiği aydır. Wehrmacht Stalingrad'da ilk kez koca bir orduyu kaybetti; Leningrad da artık tamamen kuşatılmış değildi. Batılı Müttefikler Kazablanka'da tepki vermekten zaferi planlamaya geçti: Sicilya, bir bombardıman taarruzu ve U-botlarına karşı mücadele harekete geçirildi; “kayıtsız şartsız teslimiyet” ise savaşın pazarlıkla varılacak bir barışla değil, düşmanın tam yenilgisiyle biteceğini belirledi. Türkiye gibi tarafsız ülkeler için bu değişim yeni baskılar demekti: Adana görüşmesi, İnönü hükümetinin savaşa sürüklenmeden Müttefik silahlarını almaya çalıştığı bir yıllık çekişmeyi başlattı. Cephelerin gerisinde ise Avrupa Yahudilerinin katli bütün hızıyla sürerken, Varşova'da ilk silahlı Yahudi direnişi ortaya çıktı."
+  },
+  "sourceIds": [
+    "g08-001",
+    "g08-002",
+    "g08-003",
+    "g08-004",
+    "g08-005",
+    "g08-006",
+    "g08-007",
+    "g08-008",
+    "g08-009",
+    "g08-010",
+    "g08-011",
+    "g08-012",
+    "g08-013",
+    "g08-014",
+    "g08-015",
+    "g08-016",
+    "g08-017",
+    "g08-019",
+    "g08-020",
+    "g08-021",
+    "g08-022",
+    "g08-023",
+    "g08-024",
+    "g08-025",
+    "g08-026",
+    "g08-027",
+    "g08-028",
+    "g08-029",
+    "g08-030",
+    "g08-031",
+    "g08-032",
+    "g08-033",
+    "g08-034",
+    "g08-035",
+    "g08-037",
+    "g08-038",
+    "g08-039",
+    "g08-040",
+    "g08-041",
+    "g08-042",
+    "g08-043",
+    "g08-045",
+    "g08-046",
+    "g08-049",
+    "g08-050",
+    "g08-052",
+    "g08-053",
+    "g08-054",
+    "g08-055",
+    "g08-056",
+    "g08-057",
+    "g08-058",
+    "g08-059",
+    "g08-060",
+    "g08-061",
+    "g08-062",
+    "g08-064",
+    "g08-065",
+    "g08-067",
+    "g08-068",
+    "g08-069",
+    "g08-070",
+    "g08-071",
+    "g08-073",
+    "g08-074",
+    "g08-075",
+    "g08-076",
+    "g08-077",
+    "g08-078",
+    "g08-083",
+    "g08-084",
+    "g08-085",
+    "g08-086",
+    "g08-089",
+    "g08-092",
+    "g08-100",
+    "g08-103",
+    "g08-104",
+    "g08-105",
+    "g08-112",
+    "g08-114",
+    "g08-117",
+    "g08-118",
+    "g08-119",
+    "g08-120",
+    "g08-128",
+    "g08-130",
+    "g08-131",
+    "g08-132",
+    "g08-137",
+    "g08-141",
+    "g08-142",
+    "g08-147",
+    "g08-148",
+    "g08-150",
+    "g08-155",
+    "g08-159",
+    "g08-164",
+    "g08-165",
+    "g08-166",
+    "g08-168",
+    "g08-186",
+    "g08-188"
+  ]
+}

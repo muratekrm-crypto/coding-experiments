@@ -1,0 +1,145 @@
+{
+  "id": "1944-10",
+  "title": { "en": "Half a Sheet of Paper", "tr": "Yarım Sayfa Kâğıt" },
+  "logline": {
+    "en": "Warsaw surrenders, Churchill and Stalin share out the Balkans in pencil, prisoners rise at Auschwitz, Rommel is forced to die—and MacArthur returns to the Philippines as Japan’s navy fights its last great battle.",
+    "tr": "Varşova teslim olur, Churchill ile Stalin Balkanlar'ı kurşun kalemle paylaşır, Auschwitz'de mahkûmlar ayaklanır, Rommel ölüme zorlanır; Japon donanması son büyük savaşını verirken MacArthur Filipinler'e döner."
+  },
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          { "name": { "en": "Warsaw", "tr": "Varşova" }, "lon": 21.01, "lat": 52.23, "kind": "surrender" },
+          { "name": { "en": "Moscow", "tr": "Moskova" }, "lon": 37.62, "lat": 55.75, "kind": "conference" },
+          { "name": { "en": "Athens", "tr": "Atina" }, "lon": 23.73, "lat": 37.98, "kind": "city" },
+          { "name": { "en": "Belgrade", "tr": "Belgrad" }, "lon": 20.46, "lat": 44.82, "kind": "battle" },
+          { "name": { "en": "Aachen", "tr": "Aachen" }, "lon": 6.08, "lat": 50.78, "kind": "surrender" },
+          { "name": { "en": "Budapest", "tr": "Budapeşte" }, "lon": 19.04, "lat": 47.50, "kind": "battle" },
+          { "name": { "en": "Nemmersdorf", "tr": "Nemmersdorf" }, "lon": 22.05, "lat": 54.53, "kind": "massacre" }
+        ],
+        "arrows": [
+          { "from": [21.6, 47.5], "to": [19.04, 47.50], "side": "soviet" },
+          { "from": [22.3, 44.6], "to": [20.46, 44.82], "side": "soviet" },
+          { "from": [23.0, 54.6], "to": [22.05, 54.53], "side": "soviet" },
+          { "from": [6.2, 50.5], "to": [6.08, 50.78], "side": "allies" }
+        ]
+      },
+      "caption": { "en": "EUROPE · OCTOBER 1944", "tr": "AVRUPA · EKİM 1944" },
+      "characters": [],
+      "action": "Warsaw’s marker fades to grey; Soviet arrows push into Hungary, Yugoslavia and East Prussia; a small Allied arrow closes on Aachen.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "October 1944: after 63 days, Warsaw’s insurgents surrender. Athens and Belgrade are liberated.",
+          "tr": "Ekim 1944: 63 günün ardından Varşova'nın ayaklanmacıları teslim olur. Atina ve Belgrad kurtulur." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Aachen becomes the first German city to fall. Soviet troops cross into East Prussia.",
+          "tr": "Aachen düşen ilk Alman şehri olur. Sovyet birlikleri Doğu Prusya'ya girer." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "kremlin", "action": "discussion", "time": "night" },
+      "caption": { "en": "THE KREMLIN, MOSCOW · 9 OCTOBER 1944", "tr": "KREMLİN, MOSKOVA · 9 EKİM 1944" },
+      "characters": ["churchill", "stalin"],
+      "action": "Under a green-shaded lamp Churchill pushes a half-sheet of paper across the table; Stalin studies it, makes a large tick with a blue pencil and slides it back.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Moscow, 9 October: Churchill passes Stalin a half-sheet of paper dividing influence in the Balkans.",
+          "tr": "Moskova, 9 Ekim: Churchill, Stalin'e Balkanlar'daki nüfuzu paylaştıran yarım sayfalık bir kâğıt uzatır." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g11-131"],
+          "en": "Might it not be thought rather cynical if it seemed we had disposed of these issues,",
+          "tr": "Milyonlarca insanın kaderini belirleyen bu meseleleri böylesine gelişigüzel halletmiş görünmemiz…" },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g11-131"],
+          "en": "so fateful to millions of people, in such an offhand manner? Let us burn the paper.",
+          "tr": "…biraz alaycı bulunmaz mı? Şu kâğıdı yakalım." },
+        { "speaker": "stalin", "type": "reported", "sourceIds": ["g11-131"],
+          "en": "No, you keep it.",
+          "tr": "Hayır, siz saklayın." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "wire" },
+      "caption": { "en": "AUSCHWITZ-BIRKENAU · 7 OCTOBER 1944", "tr": "AUSCHWITZ-BIRKENAU · 7 EKİM 1944" },
+      "characters": [],
+      "action": "Barbed wire against a dark sky; a distant red glow and a column of smoke; then silence and falling ash-grey snow.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "7 October, Auschwitz-Birkenau: Sonderkommando prisoners rise up and set part of the killing complex ablaze.",
+          "tr": "7 Ekim, Auschwitz-Birkenau: Sonderkommando mahkûmları ayaklanır ve ölüm tesislerinin bir bölümünü ateşe verir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "About 450 of them die. Four young women who smuggled explosives for the revolt are later executed.",
+          "tr": "Aralarından 450 kadarı ölür. İsyan için patlayıcı kaçıran dört genç kadın daha sonra idam edilir." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "window", "background": "dark" },
+      "caption": { "en": "HERRLINGEN, NEAR ULM · 14 OCTOBER 1944", "tr": "HERRLİNGEN, ULM YAKINLARI · 14 EKİM 1944" },
+      "characters": ["rommel"],
+      "action": "Rommel, a scar at his temple, stands by a window in his leather coat; outside, a car with two generals waits in the autumn light.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "14 October: accused of links to the July plot, Rommel is forced to take his own life to protect his family.",
+          "tr": "14 Ekim: Temmuz suikastıyla bağlantılı olmakla suçlanan Rommel, ailesini korumak için canına kıymaya zorlanır." },
+        { "speaker": "rommel", "type": "reported", "sourceIds": ["g11-137"],
+          "en": "I have just had to tell your mother that I shall be dead in a quarter of an hour.",
+          "tr": "Annene, çeyrek saat sonra ölmüş olacağımı söylemek zorunda kaldım." }
+      ]
+    },
+    {
+      "kit": "landing",
+      "params": { "beach": "jungle-coast", "time": "day" },
+      "caption": { "en": "PALO, LEYTE · 20 OCTOBER 1944", "tr": "PALO, LEYTE · 20 EKİM 1944" },
+      "characters": ["macarthur"],
+      "action": "MacArthur, in sunglasses and peaked cap, wades knee-deep through the surf from a landing craft; later he speaks into a field microphone in the rain.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "20 October: US troops land on Leyte. General MacArthur wades ashore and speaks into a field radio.",
+          "tr": "20 Ekim: ABD birlikleri Leyte'ye çıkar. MacArthur sulardan yürüyerek karaya çıkar ve telsizle konuşur." },
+        { "speaker": "macarthur", "type": "quote", "sourceIds": ["g11-133", "g11-134"],
+          "en": "People of the Philippines, I have returned.",
+          "tr": "Filipin halkı, geri döndüm." },
+        { "speaker": "macarthur", "type": "quote", "sourceIds": ["g11-133", "g11-134"],
+          "en": "By the grace of Almighty God our forces stand again on Philippine soil—",
+          "tr": "Yüce Tanrı'nın lütfuyla kuvvetlerimiz yeniden Filipin topraklarında duruyor;" },
+        { "speaker": "macarthur", "type": "quote", "sourceIds": ["g11-133", "g11-134"],
+          "en": "soil consecrated in the blood of our two peoples.",
+          "tr": "iki halkımızın kanıyla kutsanmış topraklarda." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "surface-battle", "time": "day", "weather": "clear" },
+      "caption": { "en": "LEYTE GULF · 23–26 OCTOBER 1944", "tr": "LEYTE KÖRFEZİ · 23-26 EKİM 1944" },
+      "characters": ["nimitz"],
+      "action": "Huge Japanese battleships loom through rain squalls and smoke screens as small American destroyers charge towards them; in Pearl Harbor, Nimitz reads a signal sheet.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "23–26 October: Leyte Gulf, by many measures the largest naval battle in history.",
+          "tr": "23-26 Ekim: Leyte Körfezi; pek çok ölçüte göre tarihin en büyük deniz savaşı." },
+        { "speaker": "nimitz", "type": "document", "sourceIds": ["g11-135", "g11-185"],
+          "en": "Where is, repeat, where is Task Force Thirty Four? The world wonders.",
+          "tr": "Otuz Dördüncü Görev Kuvveti nerede, tekrar ediyorum, nerede? Dünya merak ediyor." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "kamikaze", "aircraft": ["zero"], "below": "sea" },
+      "caption": { "en": "OFF SAMAR · 25 OCTOBER 1944", "tr": "SAMAR AÇIKLARI · 25 EKİM 1944" },
+      "characters": [],
+      "action": "A few fighters dive out of low cloud towards small escort carriers; anti-aircraft tracers fill the sky; smoke rises from a flight deck.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "25 October: off Samar, Japanese pilots make the first organised kamikaze attacks. The St. Lo sinks.",
+          "tr": "25 Ekim: Samar açıklarında Japon pilotlar ilk örgütlü kamikaze saldırılarını yapar. St. Lo batar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Japan’s navy will never again fight as a fleet—but the kamikaze campaign has only begun.",
+          "tr": "Japon donanması bir daha asla bir filo olarak savaşamayacaktır; ama kamikaze kampanyası daha yeni başlamıştır." }
+      ]
+    }
+  ],
+  "sourceIds": ["g11-087", "g11-106", "g11-129", "g11-131", "g11-133", "g11-134", "g11-135", "g11-136", "g11-137", "g11-138", "g11-140", "g11-185"]
+}

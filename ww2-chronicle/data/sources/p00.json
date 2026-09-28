@@ -1,0 +1,717 @@
+[
+  {
+    "id": "p00-001",
+    "type": "book",
+    "title": "Peacemakers: The Paris Conference of 1919 and Its Attempt to End War",
+    "author": "Margaret MacMillan",
+    "publisher": "John Murray",
+    "year": "2001",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Paris Peace Conference, Versailles terms, the other Paris treaties; argument that Versailles did not make the Second World War inevitable."
+  },
+  {
+    "id": "p00-002",
+    "type": "document",
+    "title": "Treaty of Peace between the Allied and Associated Powers and Germany (Treaty of Versailles)",
+    "author": "Allied and Associated Powers; Germany",
+    "publisher": "",
+    "year": "1919",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Signed 28 June 1919 in the Hall of Mirrors: territorial losses, 100,000-man army limit, demilitarised Rhineland, Article 231, reparations."
+  },
+  {
+    "id": "p00-003",
+    "type": "book",
+    "title": "The Economic Consequences of the Peace",
+    "author": "John Maynard Keynes",
+    "publisher": "Macmillan",
+    "year": "1919",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Contemporary critique of the reparations settlement as a 'Carthaginian peace'."
+  },
+  {
+    "id": "p00-004",
+    "type": "document",
+    "title": "Treaty of Peace with Turkey and Convention Relating to the Regime of the Straits (Treaty of Lausanne)",
+    "author": "Turkey; British Empire; France; Italy; Japan; Greece; Romania; Serb-Croat-Slovene State",
+    "publisher": "",
+    "year": "1923",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Signed 24 July 1923: recognition of Turkey's borders, end of the capitulations, demilitarised Straits zone under an international commission."
+  },
+  {
+    "id": "p00-005",
+    "type": "book",
+    "title": "Atatürk",
+    "author": "Andrew Mango",
+    "publisher": "John Murray",
+    "year": "1999",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Sèvres, Lausanne, Atatürk's foreign policy, Hatay, his illness and death on 10 November 1938."
+  },
+  {
+    "id": "p00-006",
+    "type": "book",
+    "title": "Turkey: A Modern History",
+    "author": "Erik J. Zürcher",
+    "publisher": "I.B. Tauris",
+    "year": "1993",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Republican Turkey 1923-1939, İnönü's succession and the 'Millî Şef' regime, foreign policy of the 1930s."
+  },
+  {
+    "id": "p00-007",
+    "type": "book",
+    "title": "The Lights That Failed: European International History 1919-1933",
+    "author": "Zara Steiner",
+    "publisher": "Oxford University Press",
+    "year": "2005",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "1920s diplomacy, Locarno, reparations, the Depression as the turning point."
+  },
+  {
+    "id": "p00-008",
+    "type": "book",
+    "title": "The Triumph of the Dark: European International History 1933-1939",
+    "author": "Zara Steiner",
+    "publisher": "Oxford University Press",
+    "year": "2011",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "European diplomacy 1933-1939; Hitler's Germany as the driving force; Munich; 1939 crisis."
+  },
+  {
+    "id": "p00-009",
+    "type": "book",
+    "title": "The Coming of the Third Reich",
+    "author": "Richard J. Evans",
+    "publisher": "Allen Lane",
+    "year": "2003",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Weimar crises, hyperinflation, Beer Hall Putsch, Depression, Nazi electoral rise, appointment of Hitler, Reichstag fire, Enabling Act."
+  },
+  {
+    "id": "p00-010",
+    "type": "book",
+    "title": "The Third Reich in Power",
+    "author": "Richard J. Evans",
+    "publisher": "Allen Lane",
+    "year": "2005",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Night of the Long Knives, rearmament, Nuremberg Laws, Kristallnacht, road to war."
+  },
+  {
+    "id": "p00-011",
+    "type": "book",
+    "title": "Hitler 1889-1936: Hubris",
+    "author": "Ian Kershaw",
+    "publisher": "Allen Lane",
+    "year": "1998",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Hitler's rise, seizure of power, Röhm purge, Rhineland; the concept of 'working towards the Führer'."
+  },
+  {
+    "id": "p00-012",
+    "type": "book",
+    "title": "Hitler 1936-1945: Nemesis",
+    "author": "Ian Kershaw",
+    "publisher": "Allen Lane",
+    "year": "2000",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Hossbach meeting, Anschluss, Munich, Prague, the 1939 crisis and Hitler's gamble."
+  },
+  {
+    "id": "p00-013",
+    "type": "book",
+    "title": "To Hell and Back: Europe 1914-1949",
+    "author": "Ian Kershaw",
+    "publisher": "Allen Lane",
+    "year": "2015",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Interlocking causes of Europe's crisis: ethnic-racist nationalism, territorial revisionism, class conflict and a crisis of capitalism."
+  },
+  {
+    "id": "p00-014",
+    "type": "book",
+    "title": "Mussolini",
+    "author": "R. J. B. Bosworth",
+    "publisher": "Arnold",
+    "year": "2002",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Fascism's origins, March on Rome, the Matteotti crisis, the Ethiopian war, the Axis and the Pact of Steel."
+  },
+  {
+    "id": "p00-015",
+    "type": "book",
+    "title": "Japan's Total Empire: Manchuria and the Culture of Wartime Imperialism",
+    "author": "Louise Young",
+    "publisher": "University of California Press",
+    "year": "1998",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Mukden incident, Manchukuo, popular support for empire in Depression-era Japan."
+  },
+  {
+    "id": "p00-016",
+    "type": "book",
+    "title": "China's War with Japan, 1937-1945: The Struggle for Survival",
+    "author": "Rana Mitter",
+    "publisher": "Allen Lane",
+    "year": "2013",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Marco Polo Bridge, Shanghai, Nanjing, Wuhan, Chongqing; the argument that the world war began in Asia in 1937."
+  },
+  {
+    "id": "p00-017",
+    "type": "book",
+    "title": "The Nanjing Massacre in History and Historiography",
+    "author": "Joshua A. Fogel (ed.)",
+    "publisher": "University of California Press",
+    "year": "2000",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Nanjing massacre and the debate over the death toll (estimates from tens of thousands to 300,000)."
+  },
+  {
+    "id": "p00-018",
+    "type": "book",
+    "title": "Nomonhan, 1939: The Red Army's Victory That Shaped World War II",
+    "author": "Stuart D. Goldman",
+    "publisher": "Naval Institute Press",
+    "year": "2012",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Khalkhin Gol (May-September 1939), Zhukov's August offensive, link to the Nazi-Soviet Pact."
+  },
+  {
+    "id": "p00-019",
+    "type": "book",
+    "title": "The Battle for Spain: The Spanish Civil War 1936-1939",
+    "author": "Antony Beevor",
+    "publisher": "Weidenfeld & Nicolson",
+    "year": "2006",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Outbreak of the war, foreign intervention, Condor Legion, Guernica, International Brigades, Franco's victory."
+  },
+  {
+    "id": "p00-020",
+    "type": "book",
+    "title": "Nazi Germany and the Jews, Volume 1: The Years of Persecution, 1933-1939",
+    "author": "Saul Friedländer",
+    "publisher": "HarperCollins",
+    "year": "1997",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Boycott, civil-service law, Nuremberg Laws, emigration, Kristallnacht, Hitler's January 1939 'prophecy'."
+  },
+  {
+    "id": "p00-021",
+    "type": "book",
+    "title": "Kristallnacht 1938",
+    "author": "Alan E. Steinweis",
+    "publisher": "Belknap Press of Harvard University Press",
+    "year": "2009",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "The pogrom of 9-10 November 1938: killings, arrests of about 30,000 men, destruction of synagogues and shops, the one-billion-Reichsmark 'atonement' levy."
+  },
+  {
+    "id": "p00-022",
+    "type": "book",
+    "title": "The Wages of Destruction: The Making and Breaking of the Nazi Economy",
+    "author": "Adam Tooze",
+    "publisher": "Allen Lane",
+    "year": "2006",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Rearmament, foreign-exchange and raw-material constraints, the arms race and the timing of war in 1939."
+  },
+  {
+    "id": "p00-023",
+    "type": "book",
+    "title": "The Foreign Policy of Hitler's Germany (2 vols: Diplomatic Revolution in Europe 1933-36; Starting World War II 1937-1939)",
+    "author": "Gerhard L. Weinberg",
+    "publisher": "University of Chicago Press",
+    "year": "1970-1980",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Hitler's intention to wage war; Munich seen by Hitler as a lost opportunity."
+  },
+  {
+    "id": "p00-024",
+    "type": "book",
+    "title": "A World at Arms: A Global History of World War II",
+    "author": "Gerhard L. Weinberg",
+    "publisher": "Cambridge University Press",
+    "year": "1994",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Global origins of the war; German war aims; the 1939 crisis."
+  },
+  {
+    "id": "p00-025",
+    "type": "book",
+    "title": "The Origins of the Second World War",
+    "author": "A. J. P. Taylor",
+    "publisher": "Hamish Hamilton",
+    "year": "1961",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Revisionist thesis: Hitler as an opportunist in the tradition of German statesmen; war in 1939 the product of miscalculation."
+  },
+  {
+    "id": "p00-026",
+    "type": "article",
+    "title": "A. J. P. Taylor, Hitler and the War",
+    "author": "Hugh Trevor-Roper",
+    "publisher": "Encounter",
+    "year": "1961",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Critique of Taylor: Hitler's programme of eastern conquest (Lebensraum) was consistent from Mein Kampf onward."
+  },
+  {
+    "id": "p00-027",
+    "type": "book",
+    "title": "The Origins of the Second World War (Seminar Studies in History)",
+    "author": "Richard Overy",
+    "publisher": "Longman",
+    "year": "1987",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Crisis of the international order; British and French decisions to fight in 1939 to defend their great-power position."
+  },
+  {
+    "id": "p00-028",
+    "type": "book",
+    "title": "1939: Countdown to War",
+    "author": "Richard Overy",
+    "publisher": "Allen Lane",
+    "year": "2009",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "The last days of peace, 24 August - 3 September 1939; Hitler's expectation of a localised war with Poland."
+  },
+  {
+    "id": "p00-029",
+    "type": "book",
+    "title": "Appeasing Hitler: Chamberlain, Churchill and the Road to War",
+    "author": "Tim Bouverie",
+    "publisher": "The Bodley Head",
+    "year": "2019",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "British appeasement policy 1933-1939, Berchtesgaden, Godesberg, Munich, the Heston and Downing Street scenes, the Polish guarantee."
+  },
+  {
+    "id": "p00-030",
+    "type": "book",
+    "title": "Munich, 1938: Appeasement and World War II",
+    "author": "David Faber",
+    "publisher": "Simon & Schuster",
+    "year": "2008",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Sudeten crisis and the Munich conference in detail."
+  },
+  {
+    "id": "p00-031",
+    "type": "speech",
+    "title": "Broadcast to the nation, 27 September 1938",
+    "author": "Neville Chamberlain",
+    "publisher": "BBC",
+    "year": "1938",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "'How horrible, fantastic, incredible it is that we should be digging trenches...' - the 'far away country' broadcast."
+  },
+  {
+    "id": "p00-032",
+    "type": "speech",
+    "title": "Remarks at Heston Aerodrome and at 10 Downing Street, 30 September 1938, with the text of the Anglo-German Declaration",
+    "author": "Neville Chamberlain",
+    "publisher": "Newsreel recordings; British press of 1 October 1938",
+    "year": "1938",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "'Here is the paper which bears his name upon it as well as mine'; 'peace with honour... peace for our time'; 'Go home and get a nice quiet sleep.'"
+  },
+  {
+    "id": "p00-033",
+    "type": "speech",
+    "title": "Speech on the Munich Agreement, House of Commons, 5 October 1938 (Hansard)",
+    "author": "Winston S. Churchill",
+    "publisher": "Hansard, House of Commons Debates",
+    "year": "1938",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "'We have sustained a total and unmitigated defeat...'"
+  },
+  {
+    "id": "p00-034",
+    "type": "speech",
+    "title": "Speech to the Reichstag, 30 January 1939",
+    "author": "Adolf Hitler",
+    "publisher": "",
+    "year": "1939",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "The 'prophecy' threatening the annihilation of the Jews of Europe in the event of a world war (English translation)."
+  },
+  {
+    "id": "p00-035",
+    "type": "speech",
+    "title": "Statement on the guarantee to Poland, House of Commons, 31 March 1939 (Hansard)",
+    "author": "Neville Chamberlain",
+    "publisher": "Hansard, House of Commons Debates",
+    "year": "1939",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "British (and French) pledge of all support in their power if Polish independence were clearly threatened."
+  },
+  {
+    "id": "p00-036",
+    "type": "document",
+    "title": "Nazi-Soviet Relations 1939-1941: Documents from the Archives of the German Foreign Office",
+    "author": "U.S. Department of State (eds. Raymond J. Sontag and James S. Beddie)",
+    "publisher": "U.S. Government Printing Office",
+    "year": "1948",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Text of the Treaty of Non-Aggression and the Secret Additional Protocol of 23 August 1939; German memorandum of the Kremlin conversation of 23-24 August with Stalin's toast to Hitler."
+  },
+  {
+    "id": "p00-037",
+    "type": "book",
+    "title": "The Devils' Alliance: Hitler's Pact with Stalin, 1939-1941",
+    "author": "Roger Moorhouse",
+    "publisher": "The Bodley Head",
+    "year": "2014",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Negotiation and signing of the Molotov-Ribbentrop Pact, the secret protocol, the Kremlin banquet."
+  },
+  {
+    "id": "p00-038",
+    "type": "document",
+    "title": "Nazi Conspiracy and Aggression (document 798-PS: Hitler's address to the commanders-in-chief, Obersalzberg, 22 August 1939)",
+    "author": "Office of United States Chief of Counsel for Prosecution of Axis Criminality",
+    "publisher": "U.S. Government Printing Office",
+    "year": "1946",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Record of Hitler's address of 22 August 1939 to his commanders at the Obersalzberg, announcing his decision to attack Poland."
+  },
+  {
+    "id": "p00-039",
+    "type": "book",
+    "title": "The Rise and Fall of the Third Reich",
+    "author": "William L. Shirer",
+    "publisher": "Simon & Schuster",
+    "year": "1960",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Journalist-historian's account of the 1939 crisis, the Obersalzberg speech and the Gleiwitz provocation."
+  },
+  {
+    "id": "p00-040",
+    "type": "memoir",
+    "title": "The Second World War, Volume I: The Gathering Storm",
+    "author": "Winston S. Churchill",
+    "publisher": "Cassell",
+    "year": "1948",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Churchill's memoir-history of the interwar years; records Foch's verdict on the Versailles settlement."
+  },
+  {
+    "id": "p00-041",
+    "type": "memoir",
+    "title": "Hitler's Interpreter (German original: Statist auf diplomatischer Bühne, 1949)",
+    "author": "Paul Schmidt",
+    "publisher": "Heinemann",
+    "year": "1951",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Interpreter's eyewitness account of Hitler's meetings; Hitler's remark on the tense 48 hours after the Rhineland march; Munich."
+  },
+  {
+    "id": "p00-042",
+    "type": "document",
+    "title": "Convention Regarding the Regime of the Straits (Montreux Convention)",
+    "author": "Turkey; United Kingdom; France; USSR; Bulgaria; Greece; Romania; Yugoslavia; Japan; Australia",
+    "publisher": "League of Nations Treaty Series",
+    "year": "1936",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Signed 20 July 1936: restored Turkish sovereignty and the right to fortify the Straits; abolished the international Straits Commission."
+  },
+  {
+    "id": "p00-043",
+    "type": "book",
+    "title": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality",
+    "author": "Selim Deringil",
+    "publisher": "Cambridge University Press",
+    "year": "1989",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Turkish diplomacy 1938-1939: Anglo-Turkish and Franco-Turkish declarations, Hatay, German trade weight, reaction to the Nazi-Soviet Pact."
+  },
+  {
+    "id": "p00-044",
+    "type": "book",
+    "title": "Turkish Foreign Policy 1774-2000",
+    "author": "William Hale",
+    "publisher": "Frank Cass",
+    "year": "2000",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Atatürk-era foreign policy: League membership, Balkan Pact, Montreux, Saadabad, Hatay."
+  },
+  {
+    "id": "p00-045",
+    "type": "book",
+    "title": "Turkey's Modernization: Refugees from Nazism and Atatürk's Vision",
+    "author": "Arnold Reisman",
+    "publisher": "New Academia Publishing",
+    "year": "2006",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "German-speaking academic refugees in Turkey after the 1933 university reform."
+  },
+  {
+    "id": "p00-046",
+    "type": "memoir",
+    "title": "Zuflucht am Bosporus: Deutsche Gelehrte, Politiker und Künstler in der Emigration 1933-1953",
+    "author": "Fritz Neumark",
+    "publisher": "Knecht",
+    "year": "1980",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Memoir of an émigré economics professor at Istanbul University; the Notgemeinschaft and the émigré community."
+  },
+  {
+    "id": "p00-047",
+    "type": "book",
+    "title": "East West Mimesis: Auerbach in Turkey",
+    "author": "Kader Konuk",
+    "publisher": "Stanford University Press",
+    "year": "2010",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Erich Auerbach and Leo Spitzer in Istanbul; Mimesis written in exile."
+  },
+  {
+    "id": "p00-048",
+    "type": "book",
+    "title": "Exil und Bildungshilfe: Die deutschsprachige akademische Emigration in die Türkei nach 1933",
+    "author": "Horst Widmann",
+    "publisher": "Herbert Lang / Peter Lang",
+    "year": "1973",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Standard study of the German-speaking academic emigration to Turkey."
+  },
+  {
+    "id": "p00-049",
+    "type": "document",
+    "title": "Anglo-Turkish Declaration of 12 May 1939 (statement to the House of Commons)",
+    "author": "Neville Chamberlain; Government of Turkey",
+    "publisher": "Hansard, House of Commons Debates",
+    "year": "1939",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Announced simultaneously in London and Ankara: mutual assistance in case of aggression leading to war in the Mediterranean area."
+  },
+  {
+    "id": "p00-050",
+    "type": "document",
+    "title": "Documents concerning German-Polish Relations and the Outbreak of Hostilities between Great Britain and Germany on September 3, 1939 (British Blue Book, Cmd. 6106)",
+    "author": "Foreign Office",
+    "publisher": "HMSO",
+    "year": "1939",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Anglo-Polish Agreement of Mutual Assistance (25 August 1939) and the diplomatic record of the final crisis."
+  },
+  {
+    "id": "p00-051",
+    "type": "book",
+    "title": "The Third Reich at War",
+    "author": "Richard J. Evans",
+    "publisher": "Allen Lane",
+    "year": "2008",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "The staged Gleiwitz raid of 31 August 1939 and the opening of the war."
+  },
+  {
+    "id": "p00-052",
+    "type": "book",
+    "title": "The Downfall of Money: Germany's Hyperinflation and the Destruction of the Middle Class",
+    "author": "Frederick Taylor",
+    "publisher": "Bloomsbury",
+    "year": "2013",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "Ruhr occupation and the hyperinflation of 1923 (4.2 trillion marks to the dollar in November 1923)."
+  },
+  {
+    "id": "p00-053",
+    "type": "book",
+    "title": "The World in Depression, 1929-1939",
+    "author": "Charles P. Kindleberger",
+    "publisher": "University of California Press",
+    "year": "1973",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "The 1929 crash, the collapse of world trade and the 1931 banking crisis."
+  },
+  {
+    "id": "p00-054",
+    "type": "book",
+    "title": "İsmet İnönü: The Making of a Turkish Statesman",
+    "author": "Metin Heper",
+    "publisher": "Brill",
+    "year": "1998",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "İnönü at Lausanne, his break with Atatürk in 1937, election as President on 11 November 1938, the 'National Chief' title."
+  },
+  {
+    "id": "p00-055",
+    "type": "book",
+    "title": "Fezzes in the River: Identity Politics and European Diplomacy in the Middle East on the Eve of World War II",
+    "author": "Sarah D. Shields",
+    "publisher": "Oxford University Press",
+    "year": "2011",
+    "url": "",
+    "months": [
+      "prologue"
+    ],
+    "note": "The Sanjak of Alexandretta (Hatay) question 1936-1939 and its link to Franco-Turkish diplomacy."
+  }
+]

@@ -1,0 +1,135 @@
+{
+  "id": "1942-01",
+  "title": { "en": "A Promise in Winter", "tr": "Kışın Verilen Söz" },
+  "logline": {
+    "en": "As twenty-six nations pledge to fight on together, Japan surges across Asia, U-boats stalk America's lit-up coast and, at a lakeside villa, the murder of Europe's Jews is coordinated.",
+    "tr": "Yirmi altı ulus birlikte savaşma sözü verirken Japonya Asya'da ilerliyor, U-botları ışıklı Amerikan kıyılarında av arıyor ve göl kıyısındaki bir villada Avrupa Yahudilerinin katli eşgüdüme bağlanıyor."
+  },
+  "newCharacters": [
+    { "id": "abba_kovner", "name": { "en": "Abba Kovner", "tr": "Abba Kovner" },
+      "look": "young man in his early twenties, lean face, dark tousled hair, worn wool coat with turned-up collar, flat cap, winter 1942" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "world",
+        "markers": [
+          { "name": { "en": "Washington", "tr": "Washington" }, "lon": -77.04, "lat": 38.9, "kind": "conference" },
+          { "name": { "en": "Long Island", "tr": "Long Island" }, "lon": -72.0, "lat": 40.6, "kind": "sinking" },
+          { "name": { "en": "Berlin-Wannsee", "tr": "Berlin-Wannsee" }, "lon": 13.16, "lat": 52.43, "kind": "conference" },
+          { "name": { "en": "Benghazi", "tr": "Bingazi" }, "lon": 20.07, "lat": 32.12, "kind": "battle" },
+          { "name": { "en": "Manila", "tr": "Manila" }, "lon": 120.98, "lat": 14.6, "kind": "city" },
+          { "name": { "en": "Singapore", "tr": "Singapur" }, "lon": 103.82, "lat": 1.35, "kind": "siege" },
+          { "name": { "en": "Tarakan", "tr": "Tarakan" }, "lon": 117.6, "lat": 3.3, "kind": "landing" },
+          { "name": { "en": "Rabaul", "tr": "Rabaul" }, "lon": 152.17, "lat": -4.2, "kind": "landing" }
+        ],
+        "arrows": [
+          { "from": [100.5, 13.7], "to": [103.8, 1.4], "side": "japan" },
+          { "from": [121.5, 25.0], "to": [120.98, 14.6], "side": "japan" },
+          { "from": [125.6, 7.1], "to": [117.6, 3.3], "side": "japan" },
+          { "from": [151.8, 7.4], "to": [152.17, -4.2], "side": "japan" },
+          { "from": [19.24, 30.27], "to": [20.07, 32.12], "side": "axis" }
+        ] },
+      "caption": { "en": "JANUARY 1942", "tr": "OCAK 1942" },
+      "characters": [],
+      "action": "Red Japanese arrows spread south through Malaya, into the Philippines and the Indies; a single Axis arrow jabs north-east into Libya; markers pulse in Washington and Berlin.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "January 1942: the Allies unite on paper, while Japan advances on every front in Asia.",
+          "tr": "Ocak 1942: Müttefikler kâğıt üzerinde birleşirken Japonya Asya'da her cephede ilerliyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Rommel strikes back in Libya; U-boats hunt off America. Near Berlin, a meeting by a lake.",
+          "tr": "Rommel Libya'da saldırıyor; U-botları Amerika açıklarında. Berlin'de ise bir göl kıyısında toplantı." }
+      ]
+    },
+    {
+      "kit": "signing",
+      "params": { "document": { "en": "Declaration by United Nations", "tr": "Birleşmiş Milletler Bildirisi" },
+        "signers": ["roosevelt", "churchill"] },
+      "caption": { "en": "WASHINGTON · 1 JANUARY 1942", "tr": "WASHINGTON · 1 OCAK 1942" },
+      "characters": ["roosevelt", "churchill"],
+      "action": "Lamplight in the White House study; Roosevelt signs, then passes the pen to Churchill as snow falls outside the window.",
+      "lines": [
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g06-116"],
+          "en": "Being convinced that complete victory over their enemies is essential to defend life, liberty, independence",
+          "tr": "Düşmanlarına karşı kesin bir zaferin yaşamı, özgürlüğü, bağımsızlığı ve din özgürlüğünü savunmak" },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g06-116"],
+          "en": "and religious freedom, and to preserve human rights and justice…",
+          "tr": "ve insan haklarını ve adaleti korumak için zorunlu olduğuna inanarak…" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Twenty-six nations sign within two days. Each makes the same promise: no separate peace.",
+          "tr": "İki gün içinde yirmi altı ulus imzalıyor. Her biri aynı sözü veriyor: ayrı barış yok." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "periscope", "time": "night", "weather": "clear" },
+      "caption": { "en": "OFF LONG ISLAND · 14 JANUARY 1942", "tr": "LONG ISLAND AÇIKLARI · 14 OCAK 1942" },
+      "characters": ["sailor"],
+      "action": "Through a periscope: a tanker's black outline against the glow of the shore lights, then a flash on the horizon.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Operation Drumbeat: five U-boats reach America's coast. The seaside towns keep their lights on.",
+          "tr": "Davul Vuruşu Harekâtı: beş U-botu Amerika kıyılarına ulaşıyor. Sahil kasabaları ışıklarını söndürmüyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Ships sail alone, outlined against the glow. By summer, hundreds will be sunk.",
+          "tr": "Gemiler tek başına, ışıkların önünde siluet hâlinde geçiyor. Yaza kadar yüzlercesi batırılacak." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "lamp", "background": "bunker" },
+      "caption": { "en": "CORREGIDOR · 15 JANUARY 1942", "tr": "CORREGIDOR · 15 OCAK 1942" },
+      "characters": ["macarthur"],
+      "action": "MacArthur dictates in the lamp-lit Malinta Tunnel while dust sifts down from the rock ceiling.",
+      "lines": [
+        { "speaker": "macarthur", "type": "quote", "sourceIds": ["g06-065", "g06-084"],
+          "en": "Help is on the way from the United States.",
+          "tr": "Amerika Birleşik Devletleri'nden yardım yolda." },
+        { "speaker": "macarthur", "type": "quote", "sourceIds": ["g06-065", "g06-084"],
+          "en": "Thousands of troops and hundreds of planes are being dispatched.",
+          "tr": "Binlerce asker ve yüzlerce uçak gönderiliyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "No such help was coming. On Bataan, the men were already on half rations.",
+          "tr": "Böyle bir yardım gelmiyordu. Bataan'daki askerler zaten yarım tayınla yaşıyordu." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "villa", "action": "discussion", "time": "day" },
+      "caption": { "en": "BERLIN-WANNSEE · 20 JANUARY 1942", "tr": "BERLİN-WANNSEE · 20 OCAK 1942" },
+      "characters": ["heydrich", "officer", "stenographer"],
+      "action": "Pale winter light off a frozen lake; inside, men in suits and uniforms sit around a polished table while a stenographer writes.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Fifteen officials meet under Reinhard Heydrich. The meeting lasts about ninety minutes.",
+          "tr": "On beş yönetici Reinhard Heydrich'in başkanlığında toplanıyor. Toplantı doksan dakika kadar sürüyor." },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g06-012", "g06-025"],
+          "en": "Approximately 11 million Jews will be involved in the final solution of the European Jewish question…",
+          "tr": "Avrupa Yahudi sorununun nihai çözümü yaklaşık 11 milyon Yahudiyi kapsayacaktır…" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The minutes speak of 'evacuation to the East'. The killing was already under way.",
+          "tr": "Tutanak 'Doğu'ya tahliye'den söz ediyor. Oysa katliam çoktan başlamıştı." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "candles" },
+      "caption": { "en": "VILNA GHETTO · JANUARY 1942", "tr": "VİLNA GETTOSU · OCAK 1942" },
+      "characters": ["abba_kovner"],
+      "action": "Candles flicker in a dark room; a young man's silhouette stands at a frosted window looking out at the snow.",
+      "lines": [
+        { "speaker": "abba_kovner", "type": "quote", "sourceIds": ["g06-022", "g06-025"],
+          "en": "Let us not go like sheep to the slaughter!",
+          "tr": "Kesime giden koyunlar gibi gitmeyelim!" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The day after Wannsee, young Jews in Vilna found the United Partisan Organisation.",
+          "tr": "Wannsee'nin ertesi günü Vilna'daki genç Yahudiler Birleşik Partizan Örgütü'nü kuruyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Of the thirty copies of the Wannsee minutes, one survived. It was found in 1947.",
+          "tr": "Wannsee tutanağının otuz nüshasından yalnızca biri kaldı. 1947'de bulundu." }
+      ]
+    }
+  ],
+  "sourceIds": ["g06-012", "g06-013", "g06-022", "g06-025", "g06-065", "g06-084", "g06-094", "g06-116"]
+}

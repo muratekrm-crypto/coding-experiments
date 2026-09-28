@@ -1,0 +1,136 @@
+{
+  "id": "1943-01",
+  "title": { "en": "Surrender Is Forbidden", "tr": "Teslim Olmak Yasaktır" },
+  "logline": {
+    "en": "As Paulus's army dies at Stalingrad under orders never to surrender, Roosevelt and Churchill demand the Axis's unconditional surrender — and Churchill boards a train to meet İnönü.",
+    "tr": "Paulus'un ordusu teslim olmama emriyle Stalingrad'da can verirken Roosevelt ve Churchill Mihver'in kayıtsız şartsız teslimiyetini ister; Churchill ise İnönü ile buluşmak için bir trene biner."
+  },
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          { "name": { "en": "Stalingrad", "tr": "Stalingrad" }, "lon": 44.51, "lat": 48.71, "kind": "siege" },
+          { "name": { "en": "Leningrad", "tr": "Leningrad" }, "lon": 30.32, "lat": 59.94, "kind": "siege" },
+          { "name": { "en": "Casablanca", "tr": "Kazablanka" }, "lon": -7.59, "lat": 33.57, "kind": "conference" },
+          { "name": { "en": "Tripoli", "tr": "Trablusgarp" }, "lon": 13.19, "lat": 32.89, "kind": "battle" },
+          { "name": { "en": "Adana", "tr": "Adana" }, "lon": 35.32, "lat": 37.0, "kind": "conference" }
+        ],
+        "arrows": [
+          { "from": [43.6, 49.2], "to": [44.4, 48.75], "side": "soviet" },
+          { "from": [45.3, 48.2], "to": [44.6, 48.65], "side": "soviet" },
+          { "from": [32.4, 59.9], "to": [31.1, 59.93], "side": "soviet" },
+          { "from": [16.0, 31.2], "to": [13.3, 32.85], "side": "allies" }
+        ]
+      },
+      "caption": { "en": "JANUARY 1943", "tr": "OCAK 1943" },
+      "characters": [],
+      "action": "Red arrows tighten around Stalingrad and pierce the ring south of Lake Ladoga; a British arrow reaches Tripoli; conference markers glow at Casablanca and Adana.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "January 1943. On the Volga, a trapped German army starves in the ruins of Stalingrad.",
+          "tr": "Ocak 1943. Volga kıyısında kuşatılmış bir Alman ordusu, Stalingrad'ın yıkıntıları arasında açlıktan kırılıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In the north, on 18 January, Soviet troops break the land blockade of Leningrad.",
+          "tr": "Kuzeyde, 18 Ocak'ta Sovyet birlikleri Leningrad'ın kara ablukasını yarıyor." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "villa", "action": "photograph", "time": "day" },
+      "caption": { "en": "CASABLANCA · 24 JANUARY 1943", "tr": "KAZABLANKA · 24 OCAK 1943" },
+      "characters": ["roosevelt", "churchill", "de_gaulle", "giraud"],
+      "action": "Roosevelt and Churchill sit on chairs on a sunlit lawn before a crowd of reporters; behind them de Gaulle and Giraud stiffly shake hands for the cameras.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "After ten days of talks, Roosevelt and Churchill face the press in the winter sun.",
+          "tr": "On günlük görüşmelerin ardından Roosevelt ve Churchill kış güneşinin altında basının karşısına geçer." },
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g08-003", "g08-148"],
+          "en": "The elimination of German, Japanese and Italian war power",
+          "tr": "Alman, Japon ve İtalyan savaş gücünün ortadan kaldırılması," },
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g08-003", "g08-148"],
+          "en": "means the unconditional surrender by Germany, Italy and Japan.",
+          "tr": "Almanya'nın, İtalya'nın ve Japonya'nın kayıtsız şartsız teslimiyeti demektir." },
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g08-003", "g08-148"],
+          "en": "It does not mean the destruction of the population of Germany, Italy or Japan,",
+          "tr": "Bu, Almanya'nın, İtalya'nın ya da Japonya'nın halkının yok edilmesi anlamına gelmez;" },
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g08-003", "g08-148"],
+          "en": "but it does mean the destruction of the philosophies … based on conquest and the subjugation of other people.",
+          "tr": "ama fetih ve başka halkları boyunduruk altına alma üzerine kurulu … felsefelerin yok edilmesi demektir." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "snow", "units": ["artillery", "infantry", "tanks"], "side": "soviet", "time": "dawn", "weather": "snow" },
+      "caption": { "en": "STALINGRAD · 10 JANUARY 1943", "tr": "STALİNGRAD · 10 OCAK 1943" },
+      "characters": ["soldier_su"],
+      "action": "Thousands of muzzle flashes light up the snow before dawn; Soviet infantry in white smocks advance across the frozen steppe behind a line of tanks.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "10 January: some 7,000 Soviet guns open Operation Ring. Within two weeks the pocket is cut in two.",
+          "tr": "10 Ocak: Yaklaşık 7.000 Sovyet topu Halka Harekâtı'nı başlatır. İki hafta içinde cep ikiye bölünür." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The airfields fall. Supplies can only be dropped by parachute — often into Soviet lines.",
+          "tr": "Havaalanları düşer. İkmal artık yalnızca paraşütle atılabilir — çoğu zaman da Sovyet hatlarına." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "teletype",
+        "text": { "en": "SURRENDER IS FORBIDDEN. SIXTH ARMY WILL HOLD THEIR POSITIONS TO THE LAST MAN AND THE LAST ROUND …",
+                  "tr": "TESLİM OLMAK YASAKTIR. 6. ORDU MEVZİLERİNİ SON ADAMINA VE SON MERMİSİNE KADAR KORUYACAKTIR …" } },
+      "caption": { "en": "FÜHRER HEADQUARTERS · 24 JANUARY 1943", "tr": "FÜHRER KARARGÂHI · 24 OCAK 1943" },
+      "characters": ["hitler"],
+      "action": "In a dim signals room a teletype hammers out Hitler's reply to Paulus; the paper strip curls under a single lamp while Hitler's silhouette stands at the window.",
+      "lines": [
+        { "speaker": "hitler", "type": "document", "sourceIds": ["g08-016", "g08-100"],
+          "en": "Surrender is forbidden.",
+          "tr": "Teslim olmak yasaktır." },
+        { "speaker": "hitler", "type": "document", "sourceIds": ["g08-016", "g08-100"],
+          "en": "Sixth Army will hold their positions to the last man and the last round …",
+          "tr": "6. Ordu mevzilerini son adamına ve son mermisine kadar koruyacaktır …" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On 30 January Hitler makes Paulus a field marshal. No German field marshal has ever surrendered.",
+          "tr": "30 Ocak'ta Hitler, Paulus'u mareşal yapar. O güne dek hiçbir Alman mareşali teslim olmamıştır." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "barracks", "listeners": "soldiers", "nation": "de", "time": "night", "weather": "snow" },
+      "caption": { "en": "A CELLAR IN STALINGRAD · 30 JANUARY 1943", "tr": "STALİNGRAD'DA BİR BODRUM · 30 OCAK 1943" },
+      "characters": ["goering", "soldier_de", "paulus"],
+      "action": "Frostbitten soldiers huddle around a battered radio in a candle-lit cellar as Göring's voice crackles from Berlin; the next morning Paulus climbs the basement stairs into grey daylight.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "In Berlin, Göring compares the Sixth Army to the Spartans who died at Thermopylae.",
+          "tr": "Berlin'de Göring, 6. Ordu'yu Thermopylae'de ölen Spartalılara benzetir." },
+        { "speaker": "goering", "type": "quote", "sourceIds": ["g08-019", "g08-061"],
+          "en": "… tell them you have seen us lying at Stalingrad, as the law commanded.",
+          "tr": "… onlara bizi Stalingrad'da, yasanın buyurduğu gibi yatarken gördüğünü söyle." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "31 January: Paulus surrenders in the basement of the Univermag store. The last pocket gives up on 2 February.",
+          "tr": "31 Ocak: Paulus, Univermag mağazasının bodrumunda teslim olur. Son cep 2 Şubat'ta silah bırakır." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "train-car", "action": "discussion", "time": "day" },
+      "caption": { "en": "YENICE STATION, NEAR ADANA · 30 JANUARY 1943", "tr": "YENİCE İSTASYONU, ADANA YAKINLARI · 30 OCAK 1943" },
+      "characters": ["churchill", "inonu", "saracoglu", "menemencioglu", "cakmak"],
+      "action": "Winter sunlight slants into a wood-panelled saloon car standing on a siding. Churchill leans over a map of the Balkans; İnönü listens, composed, flanked by his ministers and Marshal Çakmak.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Churchill flies on to Turkey and meets President İnönü in a railway carriage at Yenice.",
+          "tr": "Churchill Türkiye'ye uçar ve Yenice'de bir tren vagonunda Cumhurbaşkanı İnönü ile görüşür." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "He offers modern arms and asks Turkey to prepare bases for the Allies later in 1943.",
+          "tr": "Modern silahlar teklif eder ve Türkiye'den 1943'ün ilerleyen aylarında Müttefikler için üsler hazırlamasını ister." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "İnönü accepts the arms but names no date. Ankara fears what the Red Army will do once Germany falls.",
+          "tr": "İnönü silahları kabul eder ama tarih vermez. Ankara, Almanya çökünce Kızıl Ordu'nun ne yapacağından kaygılı." }
+      ]
+    }
+  ],
+  "sourceIds": ["g08-003", "g08-148", "g08-012", "g08-014", "g08-016", "g08-100", "g08-019", "g08-061", "g08-008", "g08-021", "g08-025", "g08-086"]
+}

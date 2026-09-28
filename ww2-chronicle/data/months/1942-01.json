@@ -1,0 +1,732 @@
+{
+  "id": "1942-01",
+  "year": 1942,
+  "month": 1,
+  "theaters": [
+    "diplomacy",
+    "southeast-asia",
+    "pacific",
+    "holocaust",
+    "europe-east",
+    "africa",
+    "atlantic",
+    "home-front",
+    "china",
+    "turkey"
+  ],
+  "en": {
+    "title": "Allies United, Asia Ablaze",
+    "dek": "Twenty-six nations pledged to fight on together, while Japan swept across Southeast Asia, U-boats struck America's coast and Nazi officials at Wannsee coordinated the murder of Europe's Jews.",
+    "summary": [
+      "January 1942 opened with a promise and a string of defeats. On New Year's Day in Washington, the United States, Britain, the Soviet Union and China signed the Declaration by United Nations, and twenty-two more governments added their names the next day. All pledged to use their full resources against the Axis and not to make a separate peace. At the Arcadia Conference, Roosevelt and Churchill confirmed that Germany would be defeated first and created a joint military staff, the Combined Chiefs of Staff. Yet on the map almost every arrow pointed the wrong way for the Allies. Japan entered Manila on 2 January, drove the British down the Malay Peninsula to the gates of Singapore, invaded Burma and began seizing the oil islands of the Dutch East Indies. Off the American East Coast, a handful of German U-boats opened Operation Drumbeat, sinking ships silhouetted against the lights of seaside towns.",
+      "In Europe, Stalin ordered a general offensive along the whole Eastern Front; the Red Army pushed the Germans back in places but lacked the strength to destroy them, while Leningrad starved. In Libya, Rommel suddenly struck back on 21 January and retook Benghazi. On 20 January, in a villa beside Berlin's Wannsee lake, fifteen senior Nazi officials met for about ninety minutes under Reinhard Heydrich to coordinate the deportation and murder of Europe's Jews, a genocide that was already under way. In neutral Turkey, bread went on ration cards as wartime shortages deepened, and a ship full of Jewish refugees waited in vain in Istanbul harbour."
+    ],
+    "keyDates": [
+      {
+        "date": "1942-01-01",
+        "text": "In Washington, Roosevelt, Churchill, Soviet ambassador Maxim Litvinov and China's T. V. Soong sign the Declaration by United Nations; 22 more governments sign on 2 January."
+      },
+      {
+        "date": "1942-01-01",
+        "text": "In the Vilna ghetto, a manifesto by the young poet Abba Kovner, dated 1 January, calls on Jewish youth to resist: 'Let us not go like sheep to the slaughter!'"
+      },
+      {
+        "date": "1942-01-02",
+        "text": "Japanese troops enter Manila, declared an open city in December; US and Filipino forces hold out on Bataan and Corregidor. In Libya, the Axis garrison of Bardia surrenders to South African troops."
+      },
+      {
+        "date": "1942-01-05",
+        "text": "At a Stavka (Soviet high command) meeting, Stalin orders a general offensive along the entire Eastern Front, overruling General Zhukov's objections."
+      },
+      {
+        "date": "1942-01-06",
+        "text": "In his State of the Union address, Roosevelt sets production targets for 1942 of 60,000 aircraft, 45,000 tanks and six million tons of merchant shipping."
+      },
+      {
+        "date": "1942-01-07",
+        "text": "In Malaya, Japanese tanks break through the 11th Indian Division at the Slim River. On the Volkhov river, a Soviet offensive to lift the siege of Leningrad begins."
+      },
+      {
+        "date": "1942-01-08",
+        "text": "The Kalinin and Western Fronts open the Rzhev–Vyazma offensive, aiming to encircle German Army Group Centre."
+      },
+      {
+        "date": "1942-01-09",
+        "text": "The Japanese 14th Army under General Homma Masaharu attacks the first US–Filipino defensive line across the Bataan peninsula."
+      },
+      {
+        "date": "1942-01-11",
+        "text": "Kuala Lumpur falls. Japan invades the Dutch East Indies, landing at Tarakan in Borneo and at Manado in Celebes, where it drops naval paratroopers."
+      },
+      {
+        "date": "1942-01-12",
+        "text": "Operation Drumbeat begins: U-123 under Reinhard Hardegen sinks the British steamer Cyclops off Nova Scotia."
+      },
+      {
+        "date": "1942-01-13",
+        "text": "At St James's Palace in London, nine governments-in-exile declare that punishing war crimes is one of their principal war aims."
+      },
+      {
+        "date": "1942-01-14",
+        "text": "U-123 sinks the tanker Norness off Long Island. The Arcadia Conference in Washington ends, having confirmed the 'Germany first' strategy."
+      },
+      {
+        "date": "1942-01-15",
+        "text": "General Sir Archibald Wavell takes up command of ABDA (American-British-Dutch-Australian Command) on Java. American foreign ministers meet in Rio de Janeiro (15–28 January)."
+      },
+      {
+        "date": "1942-01-16",
+        "text": "Deportations of Jews from the Łódź ghetto to the Chełmno killing centre begin. In Washington, Roosevelt creates the War Production Board."
+      },
+      {
+        "date": "1942-01-18",
+        "text": "Germany, Italy and Japan sign a military agreement in Berlin dividing operational zones at 70° east. South of Kharkov, the Soviet Barvenkovo–Lozovaya offensive begins."
+      },
+      {
+        "date": "1942-01-20",
+        "text": "The Wannsee Conference: fifteen senior officials under Reinhard Heydrich coordinate the deportation and murder of Europe's Jews."
+      },
+      {
+        "date": "1942-01-21",
+        "text": "Rommel launches a surprise counter-offensive from Mersa el Brega in Libya. In Vilna, Jewish youth movements found the United Partisan Organisation (FPO)."
+      },
+      {
+        "date": "1942-01-21",
+        "text": "Hungarian troops and gendarmes, in raids across the Bačka region seized from Yugoslavia in 1941, kill more than 3,000 Serbs and Jews; the killing culminates in Novi Sad on 21–23 January."
+      },
+      {
+        "date": "1942-01-23",
+        "text": "Japanese forces capture Rabaul on New Britain from its small Australian garrison and land at Balikpapan in Borneo."
+      },
+      {
+        "date": "1942-01-24",
+        "text": "In a night action off Balikpapan, four US destroyers attack the Japanese invasion convoy and sink several transports."
+      },
+      {
+        "date": "1942-01-25",
+        "text": "Thailand, occupied by Japan since December, declares war on Britain and the United States."
+      },
+      {
+        "date": "1942-01-26",
+        "text": "The first American troops sent to Europe land in Northern Ireland."
+      },
+      {
+        "date": "1942-01-29",
+        "text": "Rommel retakes Benghazi. Churchill wins a Commons vote of confidence by 464 to 1. Britain, the USSR and Iran sign a treaty of alliance in Tehran."
+      },
+      {
+        "date": "1942-01-30",
+        "text": "In Berlin's Sportpalast, Hitler repeats his 'prophecy' that the war will end with the annihilation of the Jews. Japanese forces land on Ambon."
+      },
+      {
+        "date": "1942-01-31",
+        "text": "The last Commonwealth troops cross to Singapore Island and the causeway is blown. In Burma, the port of Moulmein falls to the Japanese."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "diplomacy",
+        "heading": "A Coalition Called the United Nations",
+        "paragraphs": [
+          "The Pearl Harbor attack and Hitler's declaration of war on the United States in December 1941 had merged two separate wars into one. Churchill crossed the Atlantic almost at once, and for three weeks, during the Arcadia Conference of 22 December 1941 to 14 January 1942, he and his advisers lived and worked in and around the White House. The most important decision confirmed a plan the two countries' staffs had sketched earlier in 1941: 'Germany first'. Although the American public was furious with Japan, Germany was the stronger and more dangerous enemy, able to strike at both Britain and the Soviet Union. Japan would be held while Germany was beaten.",
+          "Arcadia also created lasting machinery. The Combined Chiefs of Staff, the British and American service chiefs sitting together in Washington, would direct the Western Allies' strategy for the rest of the war. The conference agreed on 'unity of command': in each theatre, one commander would control the forces of all the Allies. The first test was ABDA (American-British-Dutch-Australian Command), placed under the British general Sir Archibald Wavell, who took up his post on Java on 15 January with the near-impossible task of stopping the Japanese in Southeast Asia.",
+          "The political symbol of the alliance was the Declaration by United Nations. The name 'United Nations' was Roosevelt's idea; Churchill approved it after recalling a line from Lord Byron's poetry. On 1 January 1942 Roosevelt, Churchill, the Soviet ambassador Maxim Litvinov and T. V. Soong for China signed the document, and twenty-two more governments signed on 2 January. The signatories accepted the principles of the Atlantic Charter, pledged to use their 'full resources, military or economic' against the Axis members with which they were at war, and promised not to make a separate armistice or peace. The Soviet pledge was carefully limited: the USSR was at war with Germany, not with Japan.",
+          "Other diplomatic moves followed. On 13 January the governments-in-exile of nine occupied countries, meeting at St James's Palace in London, declared that punishing those responsible for war crimes was one of their principal war aims. At Rio de Janeiro, a conference of American foreign ministers (15–28 January) recommended that the Latin American republics break relations with the Axis, and most soon did. In Berlin on 18 January, Germany, Italy and Japan signed a military agreement dividing the world into operational zones along the 70th meridian east, roughly through western India, but the Axis never built anything like the Allies' joint planning. On 29 January Britain and the Soviet Union signed a treaty of alliance with Iran, which they had occupied in August 1941, promising to withdraw their troops within six months of the war's end."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Japan's Tide: Manila, Malaya, Burma and the Indies",
+        "paragraphs": [
+          "In the Philippines, General Douglas MacArthur had declared Manila an open city and pulled his US and Filipino troops back into the Bataan peninsula, a mountainous, jungle-covered finger of land across the bay from the capital. Japanese troops entered Manila on 2 January. On Bataan some 80,000 soldiers and about 26,000 civilian refugees crowded into a small area with food for a fraction of that number, and rations were cut in half in early January. The Japanese 14th Army under General Homma Masaharu attacked the first defensive line on 9 January and forced a withdrawal to a second line later in the month. MacArthur directed the defence from the island fortress of Corregidor, promising help that Washington could not send.",
+          "In Malaya, General Yamashita Tomoyuki's 25th Army kept up a relentless pace. Japanese infantry moved quickly on bicycles along the peninsula's good roads, landed behind British positions from small boats, and attacked with tanks that the defenders had been told could not operate in such country. On the night of 6–7 January Japanese tanks smashed through the 11th Indian Division at the Slim River, and Kuala Lumpur fell on 11 January. Australian and Indian troops fought hard at Gemas and along the Muar river in mid-January, but each stand ended in retreat; at Parit Sulong, Japanese Guards troops murdered well over a hundred wounded Australian and Indian prisoners. On 31 January the last Commonwealth troops crossed the causeway to Singapore Island, and engineers blew a gap in it behind them.",
+          "Burma, Britain's land bridge between India and China, was next. Japanese forces had already moved into the long southern strip of Tenasserim, and around 20 January the 15th Army pushed across the jungle-covered hills from Thailand in strength. The outnumbered 17th Indian Division fell back, and the port of Moulmein fell on 31 January. The Burma Road, the last overland route for supplies to Chiang Kai-shek's China, was now in danger. Thailand, which had accepted Japanese occupation in December, declared war on Britain and the United States on 25 January.",
+          "Japan's main prize was oil. On 11 January Japanese forces landed at Tarakan in Dutch Borneo and at Manado in Celebes, where naval paratroopers were dropped for the first time. Balikpapan, another oil port, was invaded on the night of 23–24 January, although four old American destroyers slipped among the transports offshore and sank several of them in the US Navy's first surface action of the war. Further east, Japanese troops seized Rabaul on New Britain on 23 January, overwhelming a small Australian garrison and gaining a superb harbour that became their main base in the South Pacific. On 30 January they landed on Ambon. Dutch engineers wrecked many oil installations before they fell, but the Japanese advance was faster than any Allied planner had imagined."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Wannsee: Genocide by Committee",
+        "paragraphs": [
+          "By January 1942 the murder of Europe's Jews was already under way. Since the invasion of the Soviet Union in June 1941, the Einsatzgruppen (SS mobile killing units) and police battalions, helped by the army and local collaborators, had murdered hundreds of thousands of Jewish men, women and children. In December 1941 the first killing centre, at Chełmno in the part of Poland annexed to Germany, had begun operating, and a second, at Bełżec in the Lublin district, was being built. What remained, from the perpetrators' point of view, was to turn regional killing into a coordinated, continent-wide programme.",
+          "That was the purpose of the meeting Reinhard Heydrich, head of the Reich Security Main Office (RSHA), called for 20 January 1942 at an SS guesthouse, a lakeside villa at Am Großen Wannsee 56–58 in Berlin. Fifteen men attended: state secretaries and senior officials from the ministries of the Interior, Justice, Foreign Affairs and the Occupied Eastern Territories, from the Four-Year Plan, the Reich Chancellery and the Party Chancellery, from the German administration of occupied Poland, and from the SS and police. Eight of them held doctorates. The meeting, originally planned for December and postponed after Pearl Harbor, lasted about ninety minutes.",
+          "The minutes, drafted by Adolf Eichmann and edited by Heydrich, used deliberately veiled language. Jews were to be 'evacuated to the East'; those able to work would be put to road-building, during which a 'large portion' would be 'eliminated by natural causes', and any survivors would be 'treated accordingly'. A table counted about 11 million Jews in Europe, including in countries Germany did not control, such as Britain, Ireland, Sweden, Switzerland, Spain, Portugal and 'Turkey (European part)'. Much of the discussion concerned who counted as a Jew: officials argued about people of mixed descent (Mischlinge) and Jews married to non-Jews. Josef Bühler, representing the German-run General Government in Poland, asked that the 'solution' begin there, where most Jews were, he claimed, unfit for work.",
+          "Thirty copies of the minutes were made. Only one survived, copy number 16, sent to Martin Luther of the Foreign Office, and American investigators found it in 1947. The document records no debate about whether to kill; the participants discussed how, when and by whom. In the same weeks the killing accelerated. From 16 January, Jews from the Łódź ghetto were deported to Chełmno and murdered there. In the Bačka region, seized from Yugoslavia in 1941, Hungarian troops and gendarmes killed more than 3,000 Serbs and Jews in a series of raids that culminated in Novi Sad on 21–23 January. On 30 January, in Berlin's Sportpalast, Hitler publicly repeated his 'prophecy' that the war would end with the annihilation of the Jews.",
+          "Some of the intended victims understood more than the killers wished. In Vilna, where more than half of the city's Jews had already been murdered in the nearby Ponary woods, the young poet Abba Kovner wrote a manifesto dated 1 January 1942 urging resistance: 'Let us not go like sheep to the slaughter!' On 21 January, the day after Wannsee, activists from several youth movements founded the United Partisan Organisation (FPO), one of the first Jewish armed underground groups in occupied Europe."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "The Red Army Overreaches",
+        "paragraphs": [
+          "The Soviet counter-offensive before Moscow in December 1941 had thrown the Germans back and shattered the myth of their invincibility. Stalin concluded that the enemy was close to collapse. At a meeting of the Stavka, the Soviet high command, on 5 January 1942, he called for a general offensive along the entire front, from Leningrad in the north to the Crimea in the south. General Georgy Zhukov, commander of the Western Front, argued for concentrating Soviet strength against Army Group Centre instead. He was overruled.",
+          "The offensives began one after another: an attempt by the Volkhov Front to break the siege of Leningrad from 7 January, the great Rzhev–Vyazma operation to encircle Army Group Centre from 8 January, a thrust between two German army groups toward Toropets and Kholm from 9 January, and the Barvenkovo–Lozovaya offensive south of Kharkov from 18 January. Soviet cavalry, ski troops and paratroopers penetrated deep behind German lines, and German garrisons at Kholm, and in February at Demyansk, were cut off and supplied by air. But the Red Army lacked tanks, artillery ammunition, trucks and experienced officers. Its attacks spread its strength thinly, and the Germans, clinging to fortified villages in temperatures far below freezing, held on.",
+          "Hitler had forbidden large withdrawals. In December he had made himself commander-in-chief of the army, and he dismissed generals who retreated without permission; Colonel-General Erich Hoepner was thrown out of the army on 8 January. Historians still debate whether these 'stand fast' orders saved the German front from a Napoleon-style collapse or needlessly sacrificed men. Either way, by the spring the Wehrmacht had suffered more than a million casualties in the East since June 1941, and the winter had destroyed much of its equipment and many of its horses.",
+          "In the Crimea, Soviet troops who had landed on the Kerch peninsula and at Feodosia at the end of December forced General Erich von Manstein to break off his assault on Sevastopol. In mid-January Manstein struck back and retook Feodosia, but the Soviets kept their foothold on the peninsula. Further north, Leningrad endured its worst months. The daily bread ration had been raised slightly once the ice road across Lake Ladoga, the 'Road of Life', began to operate, yet people were still dying of hunger and cold in enormous numbers, at the peak in January and February 1942 perhaps 100,000 a month, although estimates vary. Bodies lay in the streets and in unheated flats, and in late January mass evacuations across the frozen lake began."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Rommel Strikes Back",
+        "paragraphs": [
+          "At the end of 1941 the British Eighth Army's Operation Crusader had relieved the besieged port of Tobruk and pushed Rommel's German and Italian forces back across Cyrenaica, the eastern province of Libya, to El Agheila on the edge of Tripolitania. The British then mopped up the Axis garrisons left behind on the Egyptian frontier: Bardia surrendered to South African troops on 2 January and the Halfaya Pass garrison on 17 January. British commanders believed Rommel would need weeks, perhaps months, to recover. They were wrong.",
+          "Rommel's supply situation had improved. German air attacks on Malta, renewed from Sicily in December, had weakened the island's ability to strike at Axis convoys, and fresh tanks and fuel reached Tripoli in early January. On 21 January, without informing either the Italian high command or Berlin in advance, Rommel sent his forces forward in what began as a reconnaissance in strength. They found the British spread thin and their newly arrived armoured units inexperienced. Agedabia fell on 22 January, the British 1st Armoured Division was badly mauled around Msus a few days later, and on the night of 28–29 January Rommel's troops re-entered Benghazi.",
+          "The Eighth Army, commanded by General Neil Ritchie under the overall direction of General Claude Auchinleck in Cairo, fell back to a line running south from Gazala, west of Tobruk, which it reached in early February. Both sides then paused to rebuild their strength. For the British public, still absorbing disasters in Asia, the loss of so much hard-won ground was another shock, and Rommel's reputation as the 'Desert Fox' grew on both sides of the front. His command was upgraded that month to Panzer Army Africa (Panzerarmee Afrika).",
+          "The desert war was above all a war of supply lines. Every tank, shell and litre of fuel for Rommel had to cross the Mediterranean, and every British reinforcement had to travel around Africa or run the gauntlet past Sicily. The fate of the convoys therefore depended on Malta, the British island base that lay across the Axis supply routes. From January the Luftwaffe's Second Air Corps in Sicily bombed Malta almost daily, beginning a siege that would bring the island close to starvation by the summer."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "Drumbeat: U-Boats off America",
+        "paragraphs": [
+          "When Germany declared war on the United States on 11 December 1941, Admiral Karl Dönitz, commander of the U-boat arm, saw a golden opportunity: the American coast, crowded with shipping and poorly defended. He wanted a dozen long-range boats for a sudden blow, but only five of the large Type IX submarines could be sent in the first wave, as Hitler and the naval staff kept many boats in the Mediterranean and off Norway. The operation was named Paukenschlag, a 'drumbeat' or roll of the kettledrum meant to announce Germany's arrival in American waters.",
+          "The first sinking came on 12 January, when U-123 under Kapitänleutnant Reinhard Hardegen torpedoed the British steamer Cyclops off Nova Scotia. Two days later Hardegen sank the tanker Norness off Long Island, and soon afterwards another tanker nearby. Over the following weeks the U-boats worked their way down the coast towards Cape Hatteras in North Carolina, where the shipping lanes ran close to land. They lay on the bottom or far offshore by day and surfaced at night to attack, often finishing off damaged ships with their deck guns.",
+          "The Americans were strikingly unprepared. The US Navy had few escort vessels, having sent many to the North Atlantic convoys and to the Pacific, and Admiral Ernest King, its commander-in-chief, was reluctant to organise coastal convoys without enough escorts to protect them. Seaside towns from New Jersey to Florida kept their lights burning at night for fear of harming the tourist trade, so ships passing offshore stood out as dark silhouettes against the glow. Merchant ships sailed alone, used their radios freely and followed predictable routes. U-boat crews began to speak of a 'second happy time', recalling their easy successes against Britain in 1940.",
+          "The losses were grievous. Over the first half of 1942 U-boats sank hundreds of merchant ships in American and Caribbean waters, many of them tankers carrying the oil on which Britain and the whole Allied war effort depended. Thousands of merchant seamen died, some within sight of beachgoers who watched burning ships on the horizon. The campaign showed that the Battle of the Atlantic was no longer a British struggle alone: it now stretched from the Arctic to the Gulf of Mexico, and it could only be won when convoys, air patrols and escorts were organised along every coast."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Arsenal and Home Fronts",
+        "paragraphs": [
+          "On 6 January Roosevelt went before Congress with targets that stunned his listeners: 60,000 aircraft, 45,000 tanks, 20,000 anti-aircraft guns and six million tons of merchant shipping in 1942, rising to 125,000 aircraft and 75,000 tanks in 1943. Many experts thought the numbers fantastic. On 16 January he created the War Production Board under Donald Nelson, a former executive of the retailer Sears, Roebuck, to direct the conversion of American industry. Civilian car production would stop within weeks, and factories that had made refrigerators and typewriters turned to guns and aircraft parts.",
+          "Americans began to feel the war in their daily lives. Japan's conquest of Malaya and the Indies was cutting off most of the world's natural rubber, and tyres were among the first goods to be rationed, from early January. Blackout drills, scrap drives and long queues at recruiting offices changed towns across the country. On 26 January the first American troops landed in Northern Ireland, the vanguard of well over a million Americans who would be stationed in the United Kingdom before the invasion of France.",
+          "In Britain the news from Asia and Libya fell heavily on Churchill's government. Back from Washington in mid-January, Churchill chose to meet the criticism head-on and asked the House of Commons for a vote of confidence. After a three-day debate, on 29 January, he won by 464 votes to 1. The size of the majority reflected national unity, but the grumbling did not stop; the loss of Singapore in February would bring the most dangerous political crisis of his wartime premiership.",
+          "In Germany, the public learned how badly the army had been prepared for the Russian winter when Goebbels launched a nationwide collection of furs, skis and woollen clothing for the troops around the turn of the year. The appeal brought in millions of items, but it also raised quiet doubts: if victory in the East was near, as the regime had promised in the autumn, why were the soldiers freezing without winter coats? Everyday life in Germany was still far easier than in the occupied countries, whose food was being taken to feed the Reich."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "China: Holding at Changsha",
+        "paragraphs": [
+          "China had been fighting Japan since 1937, and Pearl Harbor transformed its position: it was now an ally of the United States and Britain rather than a lonely victim. In early January Chiang Kai-shek accepted the post of Supreme Commander of the China Theatre, and Washington soon chose General Joseph Stilwell, a blunt, Chinese-speaking officer, to serve as his chief of staff and to command American forces in China, Burma and India.",
+          "The same weeks brought one of China's few clear victories. In late December 1941 the Japanese 11th Army attacked the city of Changsha in Hunan province for the third time. General Xue Yue's defenders drew the attackers into prepared positions around the city and then struck them from the flanks; by mid-January the Japanese had withdrawn with heavy losses. The Third Battle of Changsha was celebrated across Nationalist China, and in Allied capitals, as proof that Japan could be beaten at a moment when it seemed to be winning everywhere else.",
+          "But China's lifelines were fragile. With Hong Kong lost in December and the coast long in Japanese hands, supplies could reach Chiang's wartime capital at Chongqing only along the Burma Road, and Burma itself was now under attack. The Nationalists offered troops to help defend Burma, but British commanders at first hesitated to accept large Chinese forces, a sign of the mutual mistrust that would dog the alliance in Asia throughout the war."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: Bread Cards, a Stranded Ship and a Chilling List",
+      "paragraphs": [
+        "Turkey was not at war, but the war was in every Turkish kitchen. With a greatly enlarged army pulling peasants away from their fields, harvests suffered, imports dried up and prices soared. The government of Prime Minister Refik Saydam, armed with the sweeping powers of the National Protection Law (Millî Korunma Kanunu) of 1940, tried to control prices and supplies. In January 1942 it took a step that older Turks long remembered: bread, the staple of the national diet, was put on ration cards (ekmek karnesi) in Istanbul and then in other large cities. Each person was entitled to a fixed daily amount, often baked from mixed and coarse flours. Queues formed outside bakeries, and a black market (karaborsa) flourished alongside the official one.",
+        "In Istanbul harbour lay the Struma, a decrepit former cattle boat carrying nearly 800 Jewish refugees from Romania. It had limped in from Constanța in mid-December 1941 with a failing engine, hoping to reach British-ruled Palestine. Britain refused to issue immigration certificates, and Turkey refused to let the passengers land unless they could travel onward. Through the bitter January weather the refugees stayed crammed aboard, fed largely through the efforts of Istanbul's Jewish community. Their fate would be decided in February.",
+        "Turkey also appeared, chillingly, in a document it knew nothing about. The table of Jewish populations in the Wannsee protocol of 20 January listed 'Turkey (European part)' with 55,500 Jews, next to Britain, Ireland, Sweden, Switzerland, Spain and Portugal. The planners of genocide counted Jews even in countries Germany did not control, a measure of how limitless their aims were.",
+        "Ankara read the month's news carefully. Pearl Harbor and Germany's declaration of war on the United States had turned a European war into a world war. Turkey was bound to Britain by the alliance treaty of 1939, yet also to Germany by the friendship treaty of June 1941. President İsmet İnönü, the 'Millî Şef' (National Chief), and Foreign Minister Şükrü Saracoğlu kept both camps at arm's length. They knew that the Turkish army, though large, lacked modern aircraft and tanks, and they feared that entering the war would bring German bombers, or Soviet 'liberators', into Anatolia."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Being convinced that complete victory over their enemies is essential to defend life, liberty, independence and religious freedom, and to preserve human rights and justice in their own lands as well as in other lands…",
+        "speaker": "Declaration by United Nations",
+        "role": "Joint declaration of 26 Allied governments",
+        "date": "1942-01-01",
+        "context": "Preamble of the declaration signed in Washington on 1–2 January 1942.",
+        "sourceIds": [
+          "g06-116"
+        ]
+      },
+      {
+        "quote": "Let us not go like sheep to the slaughter!",
+        "speaker": "Abba Kovner",
+        "role": "Poet and youth-movement leader in the Vilna ghetto",
+        "date": "1942-01-01",
+        "context": "Manifesto read to a meeting of Jewish youth movements in the Vilna ghetto, dated 1 January 1942 (translation).",
+        "sourceIds": [
+          "g06-022",
+          "g06-025"
+        ]
+      },
+      {
+        "quote": "The superiority of the United Nations in munitions and ships must be overwhelming—so overwhelming that the Axis nations can never hope to catch up with it.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "President of the United States",
+        "date": "1942-01-06",
+        "context": "State of the Union Address to Congress, announcing the production targets for 1942.",
+        "sourceIds": [
+          "g06-121",
+          "g06-133"
+        ]
+      },
+      {
+        "quote": "Help is on the way from the United States. Thousands of troops and hundreds of planes are being dispatched.",
+        "speaker": "Douglas MacArthur",
+        "role": "Commander, US Army Forces in the Far East",
+        "date": "1942-01-15",
+        "context": "Message read to the troops on Bataan. No such relief was coming.",
+        "sourceIds": [
+          "g06-065",
+          "g06-084"
+        ]
+      },
+      {
+        "quote": "…Able-bodied Jews, separated according to sex, will be taken in large work columns to these areas for work on roads, in the course of which action doubtless a large portion will be eliminated by natural causes.",
+        "speaker": "Wannsee Conference protocol",
+        "role": "Minutes drafted by Adolf Eichmann for Reinhard Heydrich",
+        "date": "1942-01-20",
+        "context": "The veiled language of the official minutes, in which 'labour in the East' meant death (translation).",
+        "sourceIds": [
+          "g06-012",
+          "g06-025"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Mark Roseman",
+        "work": "The Villa, the Lake, the Meeting: Wannsee and the Final Solution (2002)",
+        "point": "Roseman argues that Wannsee was not the moment the Holocaust was decided, since mass murder in the occupied Soviet territories and at the first death camp had already begun. It was a meeting at which Heydrich asserted the SS's leadership over a Europe-wide programme and secured the ministries' cooperation; the protocol's cool bureaucratic language shows how widely knowledge of genocide was shared among Germany's elites.",
+        "sourceIds": [
+          "g06-013"
+        ]
+      },
+      {
+        "historian": "Christopher R. Browning",
+        "work": "The Origins of the Final Solution (2004)",
+        "point": "Browning traces a step-by-step radicalisation during 1941, in which the Nazi leadership moved from plans for expulsion to plans for total murder. In his account Wannsee was an implementation meeting that turned a policy already approved at the top into an organised, continent-wide programme.",
+        "sourceIds": [
+          "g06-014"
+        ]
+      },
+      {
+        "historian": "Gerhard L. Weinberg",
+        "work": "A World at Arms (1994)",
+        "point": "Weinberg stresses that the decisions of the Arcadia period, 'Germany first', a combined Anglo-American staff and the United Nations coalition, set the framework for the rest of the war, even while Japan was winning spectacular victories.",
+        "sourceIds": [
+          "g06-001"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "Why the Allies Won (1995)",
+        "point": "Overy argues that Allied victory owed much to the conversion of their economies to war production that began in earnest in 1942. Roosevelt's targets were not all met that year, but American output grew so fast that by 1943 it exceeded that of the Axis powers combined.",
+        "sourceIds": [
+          "g06-008"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "26",
+        "label": "nations that signed the Declaration by United Nations on 1–2 January"
+      },
+      {
+        "value": "15",
+        "label": "senior officials at the Wannsee Conference, which lasted about 90 minutes"
+      },
+      {
+        "value": "≈ 11 million",
+        "label": "Jews counted in the Wannsee protocol's table, including 55,500 in 'European Turkey'"
+      },
+      {
+        "value": "60,000",
+        "label": "aircraft Roosevelt demanded for 1942, along with 45,000 tanks"
+      },
+      {
+        "value": "5",
+        "label": "long-range U-boats in the first wave of Operation Drumbeat"
+      },
+      {
+        "value": "≈ 80,000",
+        "label": "US and Filipino troops crowded onto Bataan, with some 26,000 civilian refugees"
+      },
+      {
+        "value": "464–1",
+        "label": "House of Commons vote of confidence in Churchill on 29 January"
+      }
+    ],
+    "whyItMatters": "January 1942 set the shape of the war that followed. The Declaration by United Nations turned separate struggles into one coalition bound not to make a separate peace, and the Arcadia decisions meant that American power would be aimed first at Germany. Yet the month also exposed how unprepared the Allies were: Japan's conquests, the U-boat slaughter off America's coast and Rommel's rebound revealed weaknesses that would take a year or more to repair. Above all, Wannsee showed that the Nazi state was organising genocide on a continental scale, with ministries, police and railways enlisted as partners. For Europe's Jews, the war had become a race against time that most of them would lose."
+  },
+  "tr": {
+    "title": "Müttefikler Birleşiyor, Asya Alev Alev",
+    "dek": "Yirmi altı ulus birlikte savaşma sözü verirken Japonya Güneydoğu Asya'yı silip süpürdü, U-botları Amerika kıyılarını vurdu; Wannsee'de toplanan Nazi yöneticileri ise Avrupa Yahudilerinin katledilmesini eşgüdüme bağladı.",
+    "summary": [
+      "1942 Ocak ayı bir sözle ve art arda gelen yenilgilerle açıldı. Yılbaşı günü Washington'da ABD, İngiltere, Sovyetler Birliği ve Çin, Birleşmiş Milletler Bildirisi'ni imzaladı; ertesi gün yirmi iki hükümet daha imza koydu. İmzacılar bütün kaynaklarını Mihver Devletleri'ne karşı seferber etmeye ve ayrı barış yapmamaya söz verdi. Arcadia Konferansı'nda Roosevelt ile Churchill, önce Almanya'nın yenilmesi gerektiğini teyit etti ve ortak bir askerî kurmay heyeti olan Birleşik Kurmay Başkanları Kurulu'nu (Combined Chiefs of Staff) oluşturdu. Ne var ki haritada neredeyse bütün oklar Müttefiklerin aleyhine işliyordu. Japonya 2 Ocak'ta Manila'ya girdi, İngilizleri Malaya Yarımadası boyunca Singapur'un kapısına kadar sürdü, Birmanya'yı işgale başladı ve Hollanda Doğu Hint Adaları'nın petrol zengini adalarını birer birer ele geçirmeye koyuldu. Amerika'nın doğu kıyısı açıklarında ise bir avuç Alman U-botu, Davul Vuruşu Harekâtı'nı (Paukenschlag) başlatarak sahil kasabalarının ışıkları önünde siluetleri beliren gemileri batırdı.",
+      "Avrupa'da Stalin bütün Doğu Cephesi boyunca genel taarruz emri verdi; Kızıl Ordu Almanları yer yer geri itti ama onları yok edecek güce sahip değildi. Leningrad ise açlıkla boğuşuyordu. Libya'da Rommel 21 Ocak'ta beklenmedik bir karşı taarruza geçerek Bingazi'yi geri aldı. 20 Ocak'ta Berlin'deki Wannsee Gölü kıyısında bir villada, Reinhard Heydrich başkanlığında toplanan on beş üst düzey Nazi yöneticisi yaklaşık doksan dakika içinde Avrupa Yahudilerinin sürgün edilip öldürülmesini eşgüdüme bağladı; üstelik bu soykırım çoktan başlamıştı. Tarafsız Türkiye'de ise savaşın yol açtığı kıtlık derinleşirken ekmek karneye bağlandı ve Yahudi mültecilerle dolu bir gemi İstanbul limanında boş yere bekliyordu."
+    ],
+    "keyDates": [
+      {
+        "date": "1942-01-01",
+        "text": "Washington'da Roosevelt, Churchill, Sovyet Büyükelçisi Maksim Litvinov ve Çin adına T. V. Soong, Birleşmiş Milletler Bildirisi'ni imzalar; 2 Ocak'ta 22 hükümet daha imzaya katılır."
+      },
+      {
+        "date": "1942-01-01",
+        "text": "Vilna gettosunda genç şair Abba Kovner'in 1 Ocak tarihli bildirisi Yahudi gençlerini direnişe çağırır: 'Kesime giden koyunlar gibi gitmeyelim!'"
+      },
+      {
+        "date": "1942-01-02",
+        "text": "Japon birlikleri, aralıkta açık şehir ilan edilen Manila'ya girer; ABD ve Filipin kuvvetleri Bataan ile Corregidor'da direnir. Libya'da Bardiya'daki Mihver garnizonu Güney Afrikalı birliklere teslim olur."
+      },
+      {
+        "date": "1942-01-05",
+        "text": "Sovyet Yüksek Komutanlığı (Stavka) toplantısında Stalin, General Jukov'un itirazlarını reddederek bütün Doğu Cephesi boyunca genel taarruz emri verir."
+      },
+      {
+        "date": "1942-01-06",
+        "text": "Roosevelt, Kongre'deki Birliğin Durumu konuşmasında 1942 için 60.000 uçak, 45.000 tank ve altı milyon tonluk ticaret gemisi üretimi hedefini açıklar."
+      },
+      {
+        "date": "1942-01-07",
+        "text": "Malaya'da Japon tankları Slim Nehri'nde 11. Hint Tümeni'nin hatlarını yarar. Volhov Nehri'nde Leningrad Kuşatması'nı kırmayı amaçlayan bir Sovyet taarruzu başlar."
+      },
+      {
+        "date": "1942-01-08",
+        "text": "Kalinin ve Batı cepheleri, Alman Merkez Ordular Grubu'nu kuşatmayı amaçlayan Rjev–Vyazma taarruzunu başlatır."
+      },
+      {
+        "date": "1942-01-09",
+        "text": "General Homma Masaharu komutasındaki Japon 14. Ordusu, Bataan Yarımadası'nı boydan boya kesen ilk ABD–Filipin savunma hattına saldırır."
+      },
+      {
+        "date": "1942-01-11",
+        "text": "Kuala Lumpur düşer. Japonya, Borneo'da Tarakan'a ve Celebes'te Manado'ya çıkarma yaparak Hollanda Doğu Hint Adaları'nı işgale başlar; Manado'da deniz paraşütçüleri kullanılır."
+      },
+      {
+        "date": "1942-01-12",
+        "text": "Davul Vuruşu Harekâtı başlar: Reinhard Hardegen komutasındaki U-123, İngiliz yük gemisi Cyclops'u Nova Scotia açıklarında batırır."
+      },
+      {
+        "date": "1942-01-13",
+        "text": "Londra'daki St James's Sarayı'nda dokuz sürgün hükümeti, savaş suçlularının cezalandırılmasını temel savaş hedeflerinden biri ilan eder."
+      },
+      {
+        "date": "1942-01-14",
+        "text": "U-123, Norness tankerini Long Island açıklarında batırır. Washington'daki Arcadia Konferansı, 'önce Almanya' stratejisini teyit ederek sona erer."
+      },
+      {
+        "date": "1942-01-15",
+        "text": "General Sir Archibald Wavell, Cava'da ABDA (Amerikan-İngiliz-Hollanda-Avustralya) Komutanlığı'nı devralır. Amerika kıtası ülkelerinin dışişleri bakanları Rio de Janeiro'da toplanır (15–28 Ocak)."
+      },
+      {
+        "date": "1942-01-16",
+        "text": "Lodz gettosundaki Yahudilerin Chełmno ölüm merkezine sürgünü başlar. Washington'da Roosevelt, Savaş Üretim Kurulu'nu (War Production Board) kurar."
+      },
+      {
+        "date": "1942-01-18",
+        "text": "Almanya, İtalya ve Japonya Berlin'de, harekât bölgelerini 70. doğu boylamından ayıran bir askerî anlaşma imzalar. Harkov'un güneyinde Sovyetlerin Barvenkovo–Lozovaya taarruzu başlar."
+      },
+      {
+        "date": "1942-01-20",
+        "text": "Wannsee Konferansı: Reinhard Heydrich başkanlığında toplanan on beş üst düzey yönetici, Avrupa Yahudilerinin sürgün edilip öldürülmesini eşgüdüme bağlar."
+      },
+      {
+        "date": "1942-01-21",
+        "text": "Rommel, Libya'da Mersa el Brega'dan ani bir karşı taarruz başlatır. Vilna'da Yahudi gençlik örgütleri Birleşik Partizan Örgütü'nü (FPO) kurar."
+      },
+      {
+        "date": "1942-01-21",
+        "text": "Macar askerleri ve jandarmaları, 1941'de Yugoslavya'dan ele geçirilen Bačka bölgesindeki baskınlarda 3.000'den fazla Sırp ve Yahudiyi öldürür; katliam 21–23 Ocak'ta Novi Sad'da doruğa ulaşır."
+      },
+      {
+        "date": "1942-01-23",
+        "text": "Japon kuvvetleri Yeni Britanya adasındaki Rabaul'u küçük Avustralya garnizonundan alır ve Borneo'da Balikpapan'a çıkarma yapar."
+      },
+      {
+        "date": "1942-01-24",
+        "text": "Balikpapan açıklarındaki gece çatışmasında dört ABD muhribi Japon çıkarma konvoyuna saldırarak birkaç nakliye gemisini batırır."
+      },
+      {
+        "date": "1942-01-25",
+        "text": "Aralıktan beri Japon işgali altındaki Tayland, İngiltere ve ABD'ye savaş ilan eder."
+      },
+      {
+        "date": "1942-01-26",
+        "text": "Avrupa'ya gönderilen ilk Amerikan askerleri Kuzey İrlanda'ya ayak basar."
+      },
+      {
+        "date": "1942-01-29",
+        "text": "Rommel Bingazi'yi geri alır. Churchill, Avam Kamarası'ndaki güven oylamasını 464'e karşı 1 oyla kazanır. İngiltere, SSCB ve İran Tahran'da ittifak antlaşması imzalar."
+      },
+      {
+        "date": "1942-01-30",
+        "text": "Hitler, Berlin'deki Sportpalast'ta savaşın Yahudilerin yok edilmesiyle sona ereceğine dair 'kehanetini' yineler. Japon kuvvetleri Ambon adasına çıkar."
+      },
+      {
+        "date": "1942-01-31",
+        "text": "Son İngiliz Milletler Topluluğu birlikleri Singapur Adası'na geçer ve anakaraya bağlanan geçit yolu havaya uçurulur. Birmanya'da Moulmein limanı Japonların eline geçer."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "diplomacy",
+        "heading": "Birleşmiş Milletler Adında Bir Koalisyon",
+        "paragraphs": [
+          "Pearl Harbor Baskını ve Hitler'in Aralık 1941'de ABD'ye savaş ilan etmesi, iki ayrı savaşı tek bir savaşta birleştirmişti. Churchill hemen Atlantik'i geçti; 22 Aralık 1941'den 14 Ocak 1942'ye kadar süren Arcadia Konferansı boyunca o ve danışmanları üç hafta Beyaz Saray'da ve çevresinde yaşayıp çalıştı. En önemli karar, iki ülkenin kurmaylarının 1941'in başlarında taslağını çizdiği bir planı teyit etti: 'Önce Almanya.' Amerikan kamuoyu Japonya'ya öfkeliydi; ama Almanya, hem İngiltere'yi hem de Sovyetler Birliği'ni vurabilecek güçte, daha güçlü ve daha tehlikeli bir düşmandı. Almanya yenilene kadar Japonya durdurulmaya çalışılacaktı.",
+          "Arcadia kalıcı kurumlar da yarattı. İngiliz ve Amerikan kuvvet komutanlarının Washington'da birlikte oturduğu Birleşik Kurmay Başkanları Kurulu, savaşın sonuna kadar Batılı Müttefiklerin stratejisini yönetecekti. Konferans 'komuta birliği' ilkesinde de uzlaştı: her cephede tek bir komutan bütün Müttefik kuvvetlerini yönetecekti. İlk sınav ABDA (Amerikan-İngiliz-Hollanda-Avustralya Komutanlığı) oldu. Başına getirilen İngiliz generali Sir Archibald Wavell 15 Ocak'ta Cava'da görevine başladı; önünde, Japonları Güneydoğu Asya'da durdurmak gibi neredeyse imkânsız bir görev duruyordu.",
+          "İttifakın siyasi simgesi Birleşmiş Milletler Bildirisi'ydi. 'Birleşmiş Milletler' adı Roosevelt'in fikriydi; Churchill ise Lord Byron'ın bir dizesini hatırlayarak adı onayladı. 1 Ocak 1942'de Roosevelt, Churchill, Sovyet Büyükelçisi Maksim Litvinov ve Çin adına T. V. Soong belgeyi imzaladı; 2 Ocak'ta yirmi iki hükümet daha imzaya katıldı. İmzacılar Atlantik Bildirisi'nin ilkelerini benimsedi, savaş hâlinde oldukları Mihver üyelerine karşı 'askerî ya da ekonomik bütün kaynaklarını' kullanmayı ve ayrı bir mütareke ya da barış yapmamayı taahhüt etti. Sovyet taahhüdü ise özenle sınırlandırılmıştı: SSCB, Japonya ile değil yalnızca Almanya ile savaş hâlindeydi.",
+          "Başka diplomatik adımlar da atıldı. 13 Ocak'ta Londra'daki St James's Sarayı'nda toplanan, işgal altındaki dokuz ülkenin sürgün hükümetleri, savaş suçlarından sorumlu olanların cezalandırılmasını temel savaş hedeflerinden biri ilan etti. Rio de Janeiro'da toplanan Amerika kıtası dışişleri bakanları konferansı (15–28 Ocak), Latin Amerika cumhuriyetlerine Mihver'le ilişkilerini kesmelerini tavsiye etti; çoğu kısa sürede bunu yaptı. 18 Ocak'ta Berlin'de Almanya, İtalya ve Japonya, dünyayı kabaca Hindistan'ın batısından geçen 70. doğu boylamı boyunca harekât bölgelerine ayıran bir askerî anlaşma imzaladı; ama Mihver hiçbir zaman Müttefiklerin ortak planlamasına benzer bir yapı kuramadı. 29 Ocak'ta İngiltere ve Sovyetler Birliği, Ağustos 1941'de işgal ettikleri İran'la bir ittifak antlaşması imzaladı ve savaşın bitiminden sonraki altı ay içinde birliklerini çekmeyi taahhüt etti."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Japon Seli: Manila, Malaya, Birmanya ve Hint Adaları",
+        "paragraphs": [
+          "Filipinler'de General Douglas MacArthur Manila'yı açık şehir ilan etmiş, ABD ve Filipin birliklerini başkentin karşı kıyısındaki, dağlık ve ormanlarla kaplı dar bir kara parçası olan Bataan Yarımadası'na çekmişti. Japon birlikleri 2 Ocak'ta Manila'ya girdi. Bataan'da yaklaşık 80.000 asker ile 26.000 kadar sivil mülteci, ancak bir kısmına yetecek kadar yiyeceğin bulunduğu dar bir alana sıkıştı; ocak başında tayınlar yarıya indirildi. General Homma Masaharu komutasındaki Japon 14. Ordusu 9 Ocak'ta ilk savunma hattına saldırdı ve ay içinde savunucuları ikinci bir hatta çekilmeye zorladı. MacArthur savunmayı Corregidor ada kalesinden yönetiyor, Washington'ın gönderemeyeceği yardımları vaat ediyordu.",
+          "Malaya'da General Yamashita Tomoyuki'nin 25. Ordusu baş döndürücü bir hızla ilerledi. Japon piyadeleri yarımadanın iyi yollarında bisikletlerle hızla yol alıyor, küçük teknelerle İngiliz mevzilerinin gerisine çıkıyor ve savunuculara bu arazide kullanılamayacağı söylenmiş tanklarla saldırıyordu. 6–7 Ocak gecesi Japon tankları Slim Nehri'nde 11. Hint Tümeni'ni darmadağın etti; Kuala Lumpur 11 Ocak'ta düştü. Avustralyalı ve Hintli askerler ocak ortasında Gemas'ta ve Muar Nehri boyunca çetin çarpışmalara girdi, ama her direniş geri çekilmeyle sonuçlandı. Parit Sulong'da Japon Muhafız birlikleri yüzü aşkın yaralı Avustralyalı ve Hintli esiri katletti. 31 Ocak'ta son İngiliz Milletler Topluluğu birlikleri geçit yolundan Singapur Adası'na geçti ve istihkâmcılar arkalarından yolu havaya uçurdu.",
+          "Sırada, İngiltere'nin Hindistan ile Çin arasındaki kara köprüsü Birmanya vardı. Japon kuvvetleri ülkenin güneyindeki uzun Tenasserim şeridine çoktan girmişti; 20 Ocak dolaylarında 15. Ordu, Tayland'dan ormanlık tepeleri aşarak güçlü biçimde ilerlemeye başladı. Sayıca üstün düşman karşısında 17. Hint Tümeni geri çekildi ve Moulmein limanı 31 Ocak'ta düştü. Çan Kay-şek'in Çin'ine malzeme taşıyan son kara yolu olan Birmanya Yolu artık tehlikedeydi. Aralıkta Japon işgalini kabullenen Tayland ise 25 Ocak'ta İngiltere ve ABD'ye savaş ilan etti.",
+          "Japonya'nın asıl hedefi petroldü. 11 Ocak'ta Japon kuvvetleri Hollanda Borneosu'ndaki Tarakan'a ve Celebes'teki Manado'ya çıktı; Manado'da deniz paraşütçüleri ilk kez kullanıldı. Bir başka petrol limanı olan Balikpapan'a 23–24 Ocak gecesi çıkarma yapıldı; ancak dört eski Amerikan muhribi açıktaki nakliye gemilerinin arasına sızarak birkaçını batırdı. Bu, ABD Donanması'nın savaştaki ilk su üstü çarpışmasıydı. Daha doğuda Japon birlikleri 23 Ocak'ta Yeni Britanya adasındaki Rabaul'u ele geçirdi; küçük Avustralya garnizonunu ezip geçerek Güney Pasifik'teki ana üsleri olacak mükemmel bir limana kavuştular. 30 Ocak'ta da Ambon'a çıktılar. Hollandalı mühendisler petrol tesislerinin çoğunu düşmeden önce tahrip etti; yine de Japon ilerleyişi hiçbir Müttefik planlamacının hayal edemeyeceği kadar hızlıydı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Wannsee: Komite Eliyle Soykırım",
+        "paragraphs": [
+          "Ocak 1942'ye gelindiğinde Avrupa Yahudilerinin katli çoktan başlamıştı. Haziran 1941'de Sovyetler Birliği'nin işgalinden bu yana Einsatzgruppen (SS ölüm mangaları) ve polis taburları, ordunun ve yerel işbirlikçilerin yardımıyla yüz binlerce Yahudi erkeği, kadını ve çocuğu katletmişti. Aralık 1941'de Almanya'ya ilhak edilen Polonya topraklarındaki Chełmno'da ilk ölüm merkezi faaliyete geçmiş, Lublin bölgesindeki Bełżec'te ikincisi inşa ediliyordu. Failler açısından geriye kalan, bölgesel katliamları eşgüdümlü ve kıta çapında bir programa dönüştürmekti.",
+          "Reich Güvenlik Ana Dairesi'nin (RSHA) şefi Reinhard Heydrich'in 20 Ocak 1942'de Berlin'de, Am Großen Wannsee 56–58 adresindeki göl kıyısı bir villada, bir SS konukevinde topladığı toplantının amacı buydu. Toplantıya on beş kişi katıldı: İçişleri, Adalet, Dışişleri ve İşgal Altındaki Doğu Toprakları bakanlıklarından, Dört Yıllık Plan teşkilatından, Reich Başbakanlığı ile Parti Başbakanlığı'ndan, işgal altındaki Polonya'nın Alman yönetiminden ve SS ile polisten müsteşarlar ve üst düzey yöneticiler. Bunlardan sekizi doktora unvanı taşıyordu. Aslında aralıkta yapılması planlanan, Pearl Harbor Baskını üzerine ertelenen toplantı yaklaşık doksan dakika sürdü.",
+          "Adolf Eichmann'ın kaleme aldığı ve Heydrich'in düzelttiği tutanak, bilinçli olarak örtülü bir dil kullanıyordu. Yahudiler 'Doğu'ya tahliye edilecek'ti; çalışabilecek olanlar yol yapımında çalıştırılacak, bu sırada 'büyük bir kısmı doğal yollarla eksilecek', hayatta kalanlara da 'gereği yapılacak'tı. Bir tabloda Avrupa'daki Yahudilerin sayısı yaklaşık 11 milyon olarak veriliyordu; buna Almanya'nın denetimi dışındaki İngiltere, İrlanda, İsveç, İsviçre, İspanya, Portekiz ve 'Türkiye (Avrupa kısmı)' gibi ülkeler de dahildi. Tartışmanın önemli bir kısmı kimin Yahudi sayılacağı üzerineydi: yöneticiler karma kökenli kişiler (Mischlinge) ve Yahudi olmayanlarla evli Yahudiler konusunda tartıştı. Polonya'daki Alman yönetiminin, yani Genel Valilik'in temsilcisi Josef Bühler, 'çözüme' Yahudilerin büyük çoğunluğunun yaşadığı ve iddiasına göre çalışmaya elverişsiz olduğu kendi bölgesinden başlanmasını istedi.",
+          "Tutanağın otuz nüshası çıkarılmıştı. Yalnızca biri, Dışişleri Bakanlığı'ndan Martin Luther'e gönderilen 16 numaralı nüsha günümüze ulaştı; Amerikalı müfettişler onu 1947'de buldu. Belgede öldürüp öldürmeme üzerine hiçbir tartışma yoktur; katılımcılar işin nasıl, ne zaman ve kimin eliyle yapılacağını konuşmuştu. Aynı haftalarda katliam hızlandı. 16 Ocak'tan itibaren Lodz gettosundaki Yahudiler Chełmno'ya sürülüp orada öldürüldü. 1941'de Yugoslavya'dan ele geçirilen Bačka bölgesinde Macar askerleri ve jandarmaları, 21–23 Ocak'ta Novi Sad'da doruğa ulaşan bir dizi baskında 3.000'den fazla Sırp ve Yahudiyi öldürdü. 30 Ocak'ta Berlin'deki Sportpalast'ta Hitler, savaşın Yahudilerin yok edilmesiyle sona ereceğine dair 'kehanetini' herkesin önünde yineledi.",
+          "Kurbanların bir kısmı, katillerin istediğinden fazlasını anlıyordu. Kentteki Yahudilerin yarısından fazlasının yakındaki Ponary ormanında katledildiği Vilna'da genç şair Abba Kovner, 1 Ocak 1942 tarihli bir bildiriyle direniş çağrısı yaptı: 'Kesime giden koyunlar gibi gitmeyelim!' Wannsee'nin ertesi günü, 21 Ocak'ta, çeşitli gençlik örgütlerinin eylemcileri, işgal altındaki Avrupa'nın ilk silahlı Yahudi yeraltı örgütlerinden biri olan Birleşik Partizan Örgütü'nü (FPO) kurdu."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Kızıl Ordu Gücünü Aşıyor",
+        "paragraphs": [
+          "Aralık 1941'de Moskova önlerindeki Sovyet karşı taarruzu Almanları geri atmış ve yenilmezlik efsanelerini yerle bir etmişti. Stalin, düşmanın çöküşün eşiğinde olduğu sonucuna vardı. 5 Ocak 1942'de Sovyet Yüksek Komutanlığı Stavka'nın toplantısında, kuzeyde Leningrad'dan güneyde Kırım'a kadar bütün cephe boyunca genel taarruz istedi. Batı Cephesi komutanı General Georgi Jukov, Sovyet gücünün Merkez Ordular Grubu'na karşı yoğunlaştırılmasını savundu; ama görüşü reddedildi.",
+          "Taarruzlar birbiri ardına başladı: 7 Ocak'tan itibaren Volhov Cephesi'nin Leningrad kuşatmasını kırma girişimi, 8 Ocak'tan itibaren Merkez Ordular Grubu'nu kuşatmayı hedefleyen büyük Rjev–Vyazma harekâtı, 9 Ocak'tan itibaren iki Alman ordular grubunun arasından Toropets ve Holm'a doğru bir atılım ve 18 Ocak'tan itibaren Harkov'un güneyindeki Barvenkovo–Lozovaya taarruzu. Sovyet süvarileri, kayakçı birlikleri ve paraşütçüleri Alman hatlarının çok gerisine sızdı; Holm'daki ve şubatta Demyansk'taki Alman garnizonları kuşatıldı ve havadan ikmal edilmek zorunda kaldı. Ama Kızıl Ordu'nun tankı, topçu cephanesi, kamyonu ve deneyimli subayı yetersizdi. Taarruzlar gücünü ince ince dağıttı; donma noktasının çok altındaki sıcaklıklarda tahkim edilmiş köylere tutunan Almanlar direndi.",
+          "Hitler büyük geri çekilmeleri yasaklamıştı. Aralıkta kara ordusunun başkomutanlığını bizzat üstlenmiş ve izinsiz geri çekilen generalleri görevden almıştı; Albay General Erich Hoepner 8 Ocak'ta ordudan ihraç edildi. Tarihçiler bu 'yerinde dur' emirlerinin Alman cephesini Napolyon'unkine benzer bir çöküşten mi kurtardığını, yoksa askerleri boş yere mi feda ettiğini hâlâ tartışır. Her hâlükârda bahara gelindiğinde Wehrmacht, Haziran 1941'den beri Doğu'da bir milyonu aşkın kayıp vermişti; kış, teçhizatının ve atlarının büyük kısmını da yok etmişti.",
+          "Kırım'da, aralık sonunda Kerç Yarımadası'na ve Feodosya'ya çıkan Sovyet birlikleri, General Erich von Manstein'ı Sivastopol'a yönelik saldırısını durdurmaya zorlamıştı. Manstein ocak ortasında karşı saldırıya geçip Feodosya'yı geri aldı, ama Sovyetler yarımadadaki mevzilerini korudu. Daha kuzeyde Leningrad en kötü aylarını yaşıyordu. Ladoga Gölü'nün buzları üzerinden geçen 'Hayat Yolu' işlemeye başlayınca günlük ekmek tayını biraz artırılmıştı; yine de insanlar açlık ve soğuktan korkunç sayılarda ölmeye devam ediyordu. Tahminler farklı olsa da Ocak ve Şubat 1942'deki doruk döneminde ayda belki 100.000 kişi hayatını kaybetti. Cesetler sokaklarda ve ısıtılmayan evlerde yatıyordu; ocak sonunda donmuş göl üzerinden toplu tahliyeler başladı."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Rommel Yeniden Saldırıyor",
+        "paragraphs": [
+          "1941'in sonunda İngiliz 8. Ordusu'nun Crusader Harekâtı, kuşatma altındaki Tobruk limanını kurtarmış ve Rommel'in Alman ve İtalyan kuvvetlerini Libya'nın doğu eyaleti Sirenayka boyunca Trablusgarp sınırındaki El Agheila'ya kadar geri itmişti. İngilizler ardından Mısır sınırında geride kalan Mihver garnizonlarını temizledi: Bardiya 2 Ocak'ta Güney Afrikalı birliklere, Halfaya Geçidi'ndeki garnizon ise 17 Ocak'ta teslim oldu. İngiliz komutanlar, Rommel'in toparlanmasının haftalar, belki aylar alacağına inanıyordu. Yanılıyorlardı.",
+          "Rommel'in ikmal durumu düzelmişti. Aralıkta Sicilya'dan yeniden başlayan Alman hava saldırıları, Malta'nın Mihver konvoylarını vurma gücünü zayıflatmış; ocak başında Trablus'a yeni tanklar ve yakıt ulaşmıştı. 21 Ocak'ta Rommel, ne İtalyan yüksek komutanlığına ne de Berlin'e önceden haber vermeden, başlangıçta güçlü bir keşif harekâtı olarak tasarlanan bir ileri harekât başlattı. Birlikleri, İngilizlerin geniş bir alana dağıldığını ve yeni gelen zırhlı birliklerinin deneyimsiz olduğunu gördü. Ecdabiye 22 Ocak'ta düştü, İngiliz 1. Zırhlı Tümeni birkaç gün sonra Msus civarında ağır darbe yedi ve 28–29 Ocak gecesi Rommel'in askerleri yeniden Bingazi'ye girdi.",
+          "Kahire'deki General Claude Auchinleck'in genel yönetimi altında General Neil Ritchie komutasındaki 8. Ordu, Tobruk'un batısındaki Gazala'dan güneye uzanan bir hatta çekildi ve şubat başında bu hatta yerleşti. İki taraf da güç toplamak için durakladı. Asya'daki felaketleri henüz sindirmeye çalışan İngiliz kamuoyu için bu kadar zor kazanılmış toprağın kaybı yeni bir şok oldu; Rommel'in 'Çöl Tilkisi' ünü cephenin iki yanında da büyüdü. Komutası o ay terfi ettirilerek Afrika Panzer Ordusu (Panzerarmee Afrika) adını aldı.",
+          "Çöl savaşı her şeyden önce bir ikmal hatları savaşıydı. Rommel'e giden her tank, her mermi ve her litre yakıt Akdeniz'i geçmek zorundaydı; İngiliz takviyeleri ise ya Afrika'nın çevresini dolaşıyor ya da Sicilya'nın önünden büyük tehlikeler içinde geçiyordu. Bu yüzden konvoyların kaderi, Mihver ikmal yollarının tam ortasında duran İngiliz üssü Malta'ya bağlıydı. Ocaktan itibaren Sicilya'daki Luftwaffe'nin 2. Hava Kolordusu Malta'yı neredeyse her gün bombaladı; bu, yaza gelindiğinde adayı açlığın eşiğine getirecek bir kuşatmanın başlangıcıydı."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "Davul Vuruşu: Amerika Açıklarında U-botları",
+        "paragraphs": [
+          "Almanya 11 Aralık 1941'de ABD'ye savaş ilan edince, U-botu filosunun komutanı Amiral Karl Dönitz altın bir fırsat gördü: gemi trafiğiyle dolu ve zayıf savunulan Amerikan kıyıları. Ani bir darbe için bir düzine uzun menzilli denizaltı istiyordu; ama Hitler ve deniz kurmayları pek çok denizaltıyı Akdeniz'de ve Norveç açıklarında tuttuğu için ilk dalgada büyük Tip IX denizaltılarından yalnızca beşi gönderilebildi. Harekâtın adı Paukenschlag'dı; yani Almanya'nın Amerikan sularına gelişini duyuracak bir 'davul vuruşu', bir timpani gümbürtüsü.",
+          "İlk batırma 12 Ocak'ta geldi: Yüzbaşı Reinhard Hardegen komutasındaki U-123, İngiliz yük gemisi Cyclops'u Nova Scotia açıklarında torpilledi. İki gün sonra Hardegen, Norness tankerini Long Island açıklarında batırdı; kısa süre sonra da yakınlarda bir tankeri daha. Sonraki haftalarda U-botları kıyı boyunca, gemi rotalarının karaya çok yaklaştığı Kuzey Carolina'daki Hatteras Burnu'na doğru indi. Gündüzleri deniz dibinde ya da açıkta bekliyor, geceleri su yüzüne çıkıp saldırıyor, hasar gören gemileri çoğu zaman güverte toplarıyla batırıyorlardı.",
+          "Amerikalılar şaşırtıcı derecede hazırlıksızdı. Pek çok refakat gemisini Kuzey Atlantik konvoylarına ve Pasifik'e göndermiş olan ABD Donanması'nın elinde çok az refakat gemisi vardı; donanmanın başkomutanı Amiral Ernest King de yeterli koruma olmadan kıyı konvoyları düzenlemeye yanaşmıyordu. New Jersey'den Florida'ya kadar sahil kasabaları, turizmi baltalamamak için geceleri ışıklarını söndürmüyordu; bu yüzden açıktan geçen gemiler parıltının önünde kara siluetler olarak beliriyordu. Ticaret gemileri tek başına seyrediyor, telsizlerini rahatça kullanıyor ve tahmin edilebilir rotalar izliyordu. U-botu mürettebatı, 1940'ta İngiltere'ye karşı kazandıkları kolay başarıları hatırlayarak 'ikinci mutlu dönem'den söz etmeye başladı.",
+          "Kayıplar ağırdı. 1942'nin ilk yarısında U-botları Amerikan ve Karayip sularında yüzlerce ticaret gemisi batırdı; bunların pek çoğu, İngiltere'nin ve bütün Müttefik savaş çabasının bağımlı olduğu petrolü taşıyan tankerlerdi. Binlerce ticaret gemisi denizcisi hayatını kaybetti; bazıları ufukta yanan gemileri izleyen plaj ziyaretçilerinin gözü önünde can verdi. Bu harekât, Atlantik Muharebesi'nin artık yalnızca İngiltere'nin mücadelesi olmadığını gösterdi: savaş Kuzey Buz Denizi'nden Meksika Körfezi'ne uzanıyordu ve ancak her kıyıda konvoylar, hava devriyeleri ve refakat gemileri örgütlendiğinde kazanılabilirdi."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Cephanelik ve İç Cepheler",
+        "paragraphs": [
+          "6 Ocak'ta Roosevelt Kongre'nin karşısına, dinleyenleri şaşkına çeviren hedeflerle çıktı: 1942'de 60.000 uçak, 45.000 tank, 20.000 uçaksavar topu ve altı milyon tonluk ticaret gemisi; 1943'te ise 125.000 uçak ve 75.000 tank. Pek çok uzman bu rakamları hayal ürünü sayıyordu. Roosevelt 16 Ocak'ta, Amerikan sanayisinin savaş üretimine dönüşümünü yönetmek üzere, perakende devi Sears, Roebuck'ın eski yöneticisi Donald Nelson'ın başkanlığında Savaş Üretim Kurulu'nu kurdu. Sivil otomobil üretimi birkaç hafta içinde duracak, buzdolabı ve daktilo yapan fabrikalar top ve uçak parçası üretmeye başlayacaktı.",
+          "Amerikalılar savaşı gündelik hayatlarında hissetmeye başladı. Japonya'nın Malaya'yı ve Hint Adaları'nı fethetmesi dünyadaki doğal kauçuğun büyük kısmını kesiyordu; lastikler ocak başından itibaren karneye bağlanan ilk mallar arasındaydı. Karartma tatbikatları, hurda toplama kampanyaları ve askerlik şubelerinin önündeki uzun kuyruklar ülkenin dört bir yanındaki kasabaların havasını değiştirdi. 26 Ocak'ta ilk Amerikan askerleri Kuzey İrlanda'ya ayak bastı; bunlar, Fransa çıkarmasından önce Birleşik Krallık'ta konuşlanacak bir milyonu çok aşkın Amerikalının öncüleriydi.",
+          "İngiltere'de Asya'dan ve Libya'dan gelen haberler Churchill hükümetine ağır geldi. Ocak ortasında Washington'dan dönen Churchill, eleştirilerden kaçmak yerine onlarla doğrudan yüzleşmeyi seçti ve Avam Kamarası'ndan güven oyu istedi. Üç gün süren tartışmaların ardından 29 Ocak'ta 464'e karşı 1 oyla güven tazeledi. Çoğunluğun büyüklüğü ulusal birliği yansıtıyordu; ama homurdanmalar dinmedi ve şubatta Singapur'un kaybı, savaş dönemi başbakanlığının en tehlikeli siyasi bunalımını doğuracaktı.",
+          "Almanya'da ise Goebbels yılbaşı dolaylarında askerler için ülke çapında bir kürk, kayak ve yün giysi toplama kampanyası başlatınca halk, ordunun Rus kışına ne kadar hazırlıksız girdiğini öğrendi. Kampanyada milyonlarca eşya toplandı; ama sessiz kuşkular da doğdu: Rejimin sonbaharda vaat ettiği gibi Doğu'da zafer yakınsa, askerler neden kışlık paltoları olmadan donuyordu? Almanya'da gündelik hayat, yiyecekleri Reich'ı beslemek için ellerinden alınan işgal altındaki ülkelere göre hâlâ çok daha kolaydı."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Çin: Changsha'da Direniş",
+        "paragraphs": [
+          "Çin 1937'den beri Japonya ile savaşıyordu ve Pearl Harbor Baskını onun konumunu kökten değiştirdi: artık yalnız bir kurban değil, ABD'nin ve İngiltere'nin müttefikiydi. Ocak başında Çan Kay-şek Çin Cephesi Başkomutanlığı görevini kabul etti; Washington da kısa süre sonra, sözünü sakınmayan ve Çince konuşan bir subay olan General Joseph Stilwell'i onun kurmay başkanı ve Çin, Birmanya ve Hindistan'daki Amerikan kuvvetlerinin komutanı olarak seçti.",
+          "Aynı haftalar, Çin'in az sayıdaki açık zaferlerinden birine sahne oldu. Aralık 1941'in sonunda Japon 11. Ordusu, Hunan eyaletindeki Changsha şehrine üçüncü kez saldırdı. General Xue Yue'nin savunucuları saldırganları şehrin çevresindeki hazırlanmış mevzilere çekti ve ardından onları yanlardan vurdu; ocak ortasında Japonlar ağır kayıplarla geri çekilmişti. Üçüncü Changsha Muharebesi, Japonya'nın her yerde kazanıyor göründüğü bir anda onun yenilebileceğinin kanıtı olarak Milliyetçi Çin'in her yanında ve Müttefik başkentlerinde kutlandı.",
+          "Ama Çin'in can damarları kırılgandı. Hong Kong aralıkta kaybedilmiş, kıyılar uzun süredir Japonların elindeydi; bu yüzden Çan Kay-şek'in savaş dönemi başkenti Chongqing'e malzeme ancak Birmanya Yolu üzerinden ulaşabiliyordu ve Birmanya'nın kendisi de artık saldırı altındaydı. Milliyetçiler Birmanya'nın savunmasına yardım için asker önerdi; ama İngiliz komutanlar büyük Çin kuvvetlerini kabul etmekte başta tereddüt etti. Bu, Asya'daki ittifakı savaş boyunca gölgeleyecek karşılıklı güvensizliğin bir işaretiydi."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Ekmek Karnesi, Mahsur Bir Gemi ve Ürkütücü Bir Liste",
+      "paragraphs": [
+        "Türkiye savaşta değildi ama savaş her Türk mutfağındaydı. Büyük ölçüde genişletilmiş ordu köylüleri tarlalarından koparınca hasat düştü, ithalat durma noktasına geldi, fiyatlar hızla yükseldi. Başbakan Refik Saydam hükümeti, 1940 tarihli Millî Korunma Kanunu'nun verdiği geniş yetkilerle fiyatları ve arzı denetim altında tutmaya çalışıyordu. 1942 Ocak ayında, yaşlı kuşakların uzun yıllar unutmadığı bir adım atıldı: Türk sofrasının temel gıdası olan ekmek, önce İstanbul'da, ardından diğer büyük şehirlerde karneye bağlandı. Herkes günde belirli bir miktar ekmek alabiliyordu ve bu ekmek çoğu zaman karışık, kaba unlardan pişiriliyordu. Fırınların önünde kuyruklar uzadı, resmî piyasanın yanı başında karaborsa serpildi.",
+        "İstanbul limanında ise Romanya'dan kaçan 800'e yakın Yahudi mülteciyi taşıyan, eskiden hayvan taşımakta kullanılmış köhne bir gemi olan Struma demirliydi. Gemi, İngiliz yönetimindeki Filistin'e ulaşma umuduyla Köstence'den yola çıkmış, arızalı motoruyla Aralık 1941'in ortasında İstanbul'a güçlükle varabilmişti. İngiltere göçmenlik belgesi vermeyi reddediyor, Türkiye de yolculuklarına devam edebileceklerine dair güvence olmadıkça yolcuların karaya çıkmasına izin vermiyordu. Ocak ayının dondurucu soğuğunda mülteciler gemide üst üste yaşamaya devam etti; yiyeceklerini büyük ölçüde İstanbul Yahudi cemaatinin çabaları sağlıyordu. Kaderleri şubatta belli olacaktı.",
+        "Türkiye, haberi bile olmadığı bir belgede de ürkütücü biçimde yer aldı. 20 Ocak tarihli Wannsee tutanağındaki Yahudi nüfusu tablosunda 'Türkiye (Avrupa kısmı)' için 55.500 Yahudi yazılıydı; hemen yanında İngiltere, İrlanda, İsveç, İsviçre, İspanya ve Portekiz sıralanıyordu. Soykırımı planlayanlar, Almanya'nın denetiminde olmayan ülkelerdeki Yahudileri bile hesaba katıyordu. Bu ayrıntı, amaçlarının ne kadar sınırsız olduğunu gösteriyordu.",
+        "Ankara ayın haberlerini dikkatle izledi. Pearl Harbor Baskını ve Almanya'nın ABD'ye savaş ilan etmesi, bir Avrupa savaşını dünya savaşına dönüştürmüştü. Türkiye bir yandan 1939 tarihli Türk-İngiliz-Fransız Üçlü İttifak Antlaşması ile İngiltere'ye, öte yandan Haziran 1941'de imzalanan Türk-Alman Dostluk ve Saldırmazlık Antlaşması ile Almanya'ya bağlıydı. Millî Şef İsmet İnönü ve Dışişleri Bakanı Şükrü Saracoğlu iki kampa da mesafeli durdu. Türk ordusunun kalabalık olmasına karşın modern uçak ve tanktan yoksun olduğunu biliyorlardı; savaşa girmenin Anadolu'ya Alman bombardıman uçaklarını ya da Sovyet 'kurtarıcılarını' getireceğinden korkuyorlardı."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Düşmanlarına karşı kesin bir zaferin; yaşamı, özgürlüğü, bağımsızlığı ve din özgürlüğünü savunmak, kendi ülkelerinde olduğu kadar başka ülkelerde de insan haklarını ve adaleti korumak için zorunlu olduğuna inanarak…",
+        "speaker": "Birleşmiş Milletler Bildirisi",
+        "role": "26 Müttefik hükümetin ortak bildirisi",
+        "date": "1942-01-01",
+        "context": "1–2 Ocak 1942'de Washington'da imzalanan bildirinin giriş bölümü.",
+        "sourceIds": [
+          "g06-116"
+        ]
+      },
+      {
+        "quote": "Kesime giden koyunlar gibi gitmeyelim!",
+        "speaker": "Abba Kovner",
+        "role": "Vilna gettosunda şair ve gençlik örgütü önderi",
+        "date": "1942-01-01",
+        "context": "Vilna gettosunda Yahudi gençlik örgütlerinin toplantısında okunan, 1 Ocak 1942 tarihli bildiri (çeviri).",
+        "sourceIds": [
+          "g06-022",
+          "g06-025"
+        ]
+      },
+      {
+        "quote": "Birleşmiş Milletlerin cephane ve gemi bakımından üstünlüğü ezici olmalıdır; öylesine ezici olmalıdır ki Mihver ülkeleri ona yetişmeyi asla umamasın.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "ABD Başkanı",
+        "date": "1942-01-06",
+        "context": "1942 üretim hedeflerini açıkladığı, Kongre'ye yaptığı Birliğin Durumu konuşması.",
+        "sourceIds": [
+          "g06-121",
+          "g06-133"
+        ]
+      },
+      {
+        "quote": "Amerika Birleşik Devletleri'nden yardım yolda. Binlerce asker ve yüzlerce uçak gönderiliyor.",
+        "speaker": "Douglas MacArthur",
+        "role": "ABD Uzak Doğu Kara Kuvvetleri Komutanı",
+        "date": "1942-01-15",
+        "context": "Bataan'daki birliklere okunan mesaj. Oysa böyle bir yardım gelmiyordu.",
+        "sourceIds": [
+          "g06-065",
+          "g06-084"
+        ]
+      },
+      {
+        "quote": "…Çalışabilecek durumdaki Yahudiler, cinsiyetlerine göre ayrılarak büyük çalışma kolları hâlinde bu bölgelere götürülecek ve yol yapımında çalıştırılacaktır; bu sırada kuşkusuz büyük bir kısmı doğal yollarla eksilecektir.",
+        "speaker": "Wannsee Konferansı tutanağı",
+        "role": "Reinhard Heydrich adına Adolf Eichmann'ın kaleme aldığı tutanak",
+        "date": "1942-01-20",
+        "context": "Resmî tutanağın örtülü dili: 'Doğu'da çalışma' ölüm anlamına geliyordu (çeviri).",
+        "sourceIds": [
+          "g06-012",
+          "g06-025"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Mark Roseman",
+        "work": "The Villa, the Lake, the Meeting: Wannsee and the Final Solution (2002)",
+        "point": "Roseman, Wannsee'nin Holokost kararının alındığı an olmadığını savunur; çünkü işgal altındaki Sovyet topraklarında toplu katliam ve ilk ölüm kampı çoktan başlamıştı. Toplantı, Heydrich'in Avrupa çapındaki bir programın yönetiminin SS'te olduğunu kabul ettirdiği ve bakanlıkların işbirliğini sağladığı bir buluşmaydı. Roseman'a göre tutanağın soğuk bürokratik dili, soykırım bilgisinin Alman seçkinleri arasında ne kadar yaygın olduğunu gösterir.",
+        "sourceIds": [
+          "g06-013"
+        ]
+      },
+      {
+        "historian": "Christopher R. Browning",
+        "work": "The Origins of the Final Solution (2004)",
+        "point": "Browning, 1941 boyunca adım adım ilerleyen bir radikalleşmenin izini sürer: Nazi yönetimi sürgün planlarından topyekûn katliam planlarına geçmiştir. Onun anlatımında Wannsee, en üst düzeyde onaylanmış bir politikayı örgütlü ve kıta çapında bir programa dönüştüren bir uygulama toplantısıdır.",
+        "sourceIds": [
+          "g06-014"
+        ]
+      },
+      {
+        "historian": "Gerhard L. Weinberg",
+        "work": "A World at Arms (1994)",
+        "point": "Weinberg, Arcadia döneminde alınan kararların ('önce Almanya' ilkesi, İngiliz-Amerikan ortak kurmay heyeti ve Birleşmiş Milletler koalisyonu), Japonya göz kamaştırıcı zaferler kazanırken bile savaşın geri kalanının çerçevesini belirlediğini vurgular.",
+        "sourceIds": [
+          "g06-001"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "Why the Allies Won (1995)",
+        "point": "Overy, Müttefik zaferinin büyük ölçüde, ekonomilerin 1942'de ciddi biçimde savaş üretimine dönüştürülmesine dayandığını savunur. Roosevelt'in hedeflerinin hepsine o yıl ulaşılamadı; ama Amerikan üretimi öyle hızlı büyüdü ki 1943'te Mihver Devletleri'nin toplam üretimini geride bıraktı.",
+        "sourceIds": [
+          "g06-008"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "26",
+        "label": "1–2 Ocak'ta Birleşmiş Milletler Bildirisi'ni imzalayan ülke"
+      },
+      {
+        "value": "15",
+        "label": "yaklaşık 90 dakika süren Wannsee Konferansı'na katılan üst düzey yönetici"
+      },
+      {
+        "value": "≈ 11 milyon",
+        "label": "Wannsee tutanağındaki tabloda sayılan Yahudi; bunların 55.500'ü 'Avrupa Türkiyesi'nde"
+      },
+      {
+        "value": "60.000",
+        "label": "Roosevelt'in 1942 için istediği uçak (ayrıca 45.000 tank)"
+      },
+      {
+        "value": "5",
+        "label": "Davul Vuruşu Harekâtı'nın ilk dalgasındaki uzun menzilli U-botu"
+      },
+      {
+        "value": "≈ 80.000",
+        "label": "Bataan'a sıkışan ABD ve Filipin askeri (yanlarında 26.000 kadar sivil mülteci)"
+      },
+      {
+        "value": "464–1",
+        "label": "29 Ocak'ta Avam Kamarası'nda Churchill'e verilen güven oyu"
+      }
+    ],
+    "whyItMatters": "1942 Ocak ayı, savaşın sonraki seyrini biçimlendirdi. Birleşmiş Milletler Bildirisi, ayrı ayrı yürüyen mücadeleleri, ayrı barış yapmama sözüyle birbirine bağlanmış tek bir koalisyona dönüştürdü; Arcadia kararları ise Amerikan gücünün önce Almanya'ya yöneltileceği anlamına geliyordu. Ama bu ay Müttefiklerin ne kadar hazırlıksız olduğunu da gösterdi: Japon fetihleri, Amerika kıyılarındaki U-botu kıyımı ve Rommel'in toparlanıp yeniden saldırıya geçmesi, onarılması bir yıl ya da daha uzun sürecek zaafları ortaya koydu. Hepsinden önemlisi Wannsee, Nazi devletinin bakanlıkları, polisi ve demiryollarını ortak ederek kıta ölçeğinde bir soykırım örgütlediğini gözler önüne serdi. Avrupa Yahudileri için savaş artık zamana karşı bir yarışa dönüşmüştü ve çoğu bu yarışı kaybedecekti."
+  },
+  "sourceIds": [
+    "g06-001",
+    "g06-002",
+    "g06-003",
+    "g06-004",
+    "g06-005",
+    "g06-006",
+    "g06-007",
+    "g06-008",
+    "g06-009",
+    "g06-010",
+    "g06-011",
+    "g06-012",
+    "g06-013",
+    "g06-014",
+    "g06-015",
+    "g06-016",
+    "g06-019",
+    "g06-021",
+    "g06-022",
+    "g06-024",
+    "g06-025",
+    "g06-026",
+    "g06-029",
+    "g06-031",
+    "g06-032",
+    "g06-033",
+    "g06-034",
+    "g06-038",
+    "g06-039",
+    "g06-040",
+    "g06-043",
+    "g06-044",
+    "g06-045",
+    "g06-046",
+    "g06-049",
+    "g06-051",
+    "g06-053",
+    "g06-055",
+    "g06-056",
+    "g06-057",
+    "g06-058",
+    "g06-060",
+    "g06-063",
+    "g06-064",
+    "g06-065",
+    "g06-066",
+    "g06-072",
+    "g06-073",
+    "g06-074",
+    "g06-078",
+    "g06-080",
+    "g06-083",
+    "g06-084",
+    "g06-086",
+    "g06-091",
+    "g06-094",
+    "g06-095",
+    "g06-096",
+    "g06-109",
+    "g06-116",
+    "g06-118",
+    "g06-119",
+    "g06-121",
+    "g06-128",
+    "g06-129",
+    "g06-133",
+    "g06-134",
+    "g06-135",
+    "g06-136"
+  ]
+}

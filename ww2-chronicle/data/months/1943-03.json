@@ -1,0 +1,691 @@
+{
+  "id": "1943-03",
+  "year": 1943,
+  "month": 3,
+  "theaters": [
+    "atlantic",
+    "europe-east",
+    "pacific",
+    "africa",
+    "resistance",
+    "holocaust",
+    "balkans",
+    "air-war",
+    "home-front",
+    "turkey"
+  ],
+  "en": {
+    "title": "The Atlantic on a Knife-Edge, Kharkov Lost Again",
+    "dek": "U-boats came closer than ever to cutting the Atlantic lifeline, Manstein retook Kharkov, Allied aircraft wiped out a Japanese convoy — and deportation trains began to leave Thessaloniki.",
+    "summary": [
+      "March 1943 was the climax of the Battle of the Atlantic. In the first three weeks of the month, U-boat wolf packs sank Allied merchant ships faster than ever, and in the biggest convoy battle of the war some 40 U-boats sank 22 ships from convoys HX 229 and SC 122 for the loss of just one boat. In Ukraine, Manstein's counter-offensive reached its climax: the SS Panzer Corps retook Kharkov in mid-March and Belgorod on the 18th, before the spring mud froze the front into the shape that would lead to the Battle of Kursk. In the South Pacific, Allied aircraft destroyed a Japanese troop convoy in the Bismarck Sea, while in Tunisia Rommel's last attack failed at Medenine and Montgomery turned the Mareth Line.",
+      "Inside Germany, army officers twice tried and failed to kill Hitler, on 13 and 21 March, and RAF Bomber Command opened its Battle of the Ruhr against Germany's industrial heartland. The Holocaust reached the Balkans: from 15 March trains carried the Jews of Thessaloniki to Auschwitz, and Bulgaria handed over more than 11,000 Jews from the Greek and Yugoslav lands it occupied, even as protests in Sofia saved the Jews of Bulgaria itself. Workers struck in Turin and Milan, and in London Churchill promised social security ‘from the cradle to the grave’. In Ankara, the newly elected Assembly gave İsmet İnönü another term as president, and Turkey held on to its cautious neutrality."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-03-01",
+        "text": "German forces begin Operation Büffel, the evacuation of the Rzhev salient west of Moscow, completed by 22 March."
+      },
+      {
+        "date": "1943-03-02",
+        "text": "The Battle of the Bismarck Sea begins as Allied aircraft attack a Japanese convoy carrying troops from Rabaul to Lae in New Guinea."
+      },
+      {
+        "date": "1943-03-02",
+        "text": "The first of a series of trains carrying Dutch Jews leaves the Westerbork transit camp for the death camp at Sobibor."
+      },
+      {
+        "date": "1943-03-03",
+        "text": "In London, 173 people die in a crush on the stairs of the Bethnal Green Underground shelter during an air-raid alert; no bombs fall."
+      },
+      {
+        "date": "1943-03-04",
+        "text": "The Bismarck Sea battle ends: all eight Japanese transports and four of the eight escorting destroyers have been sunk, and about 3,000 men have died."
+      },
+      {
+        "date": "1943-03-04",
+        "text": "Bulgarian police round up the Jews of occupied Greek Thrace; they are handed over to the Germans and deported to Treblinka."
+      },
+      {
+        "date": "1943-03-05",
+        "text": "Workers at Fiat's Mirafiori plant in Turin go on strike, starting a wave of strikes across northern Italy."
+      },
+      {
+        "date": "1943-03-05",
+        "text": "RAF Bomber Command opens the Battle of the Ruhr with a heavy night raid on Essen."
+      },
+      {
+        "date": "1943-03-06",
+        "text": "Rommel's last attack in Africa fails against massed British anti-tank guns at Medenine. George S. Patton takes command of US II Corps; Stalin is named Marshal of the Soviet Union."
+      },
+      {
+        "date": "1943-03-09",
+        "text": "Rommel leaves Africa for good; General von Arnim takes over Army Group Africa. In Sofia, after protests, the planned deportation of Jews from Bulgaria proper is called off in the night of 9–10 March."
+      },
+      {
+        "date": "1943-03-11",
+        "text": "The Jews of Bulgarian-occupied Macedonia are rounded up in Skopje, Bitola and Štip; later that month they are deported to Treblinka."
+      },
+      {
+        "date": "1943-03-13",
+        "text": "A bomb disguised as a gift and smuggled aboard Hitler's aircraft at Smolensk by officers of Army Group Centre fails to go off."
+      },
+      {
+        "date": "1943-03-13",
+        "text": "The Germans destroy the Kraków ghetto (13–14 March); survivors are sent to the Płaszów camp or to Auschwitz."
+      },
+      {
+        "date": "1943-03-15",
+        "text": "The Germans announce the recapture of Kharkov after days of street fighting."
+      },
+      {
+        "date": "1943-03-15",
+        "text": "The first deportation train leaves Thessaloniki for Auschwitz."
+      },
+      {
+        "date": "1943-03-16",
+        "text": "Some 40 U-boats begin attacking convoys HX 229 and SC 122 in the mid-Atlantic; the battle lasts until 20 March."
+      },
+      {
+        "date": "1943-03-17",
+        "text": "Patton's II Corps takes Gafsa in southern Tunisia."
+      },
+      {
+        "date": "1943-03-18",
+        "text": "German troops retake Belgorod; the spring thaw soon halts major operations on the southern front."
+      },
+      {
+        "date": "1943-03-19",
+        "text": "Dimitar Peshev, deputy speaker of the Bulgarian parliament, and more than forty deputies protest in writing against the deportation of Jews."
+      },
+      {
+        "date": "1943-03-20",
+        "text": "Montgomery's Eighth Army attacks the Mareth Line in southern Tunisia (night of 20–21 March)."
+      },
+      {
+        "date": "1943-03-21",
+        "text": "At the Berlin Zeughaus, Colonel Rudolf-Christoph von Gersdorff's plan to kill Hitler with bombs hidden in his coat fails when Hitler hurries through in minutes. That evening Churchill broadcasts his ‘Four Years' Plan’."
+      },
+      {
+        "date": "1943-03-22",
+        "text": "A German-led police battalion murders 149 inhabitants of the Belarusian village of Khatyn, 75 of them children, and razes the village."
+      },
+      {
+        "date": "1943-03-23",
+        "text": "At El Guettar, the US 1st Infantry Division beats off an attack by the 10th Panzer Division."
+      },
+      {
+        "date": "1943-03-26",
+        "text": "In the Battle of the Komandorski Islands, a smaller US force turns back a Japanese convoy bound for the Aleutians. In Tunisia, Allied troops break through at the Tebaga Gap."
+      },
+      {
+        "date": "1943-03-26",
+        "text": "In Warsaw, Polish underground scouts free their comrade Jan Bytnar from a Gestapo prison van (‘Operation Arsenal’)."
+      },
+      {
+        "date": "1943-03-27",
+        "text": "Outflanked, the Axis forces abandon the Mareth Line and fall back to Wadi Akarit."
+      },
+      {
+        "date": "1943-03-29",
+        "text": "Meat, fats and cheese are added to the list of rationed foods in the United States."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "atlantic",
+        "heading": "The Atlantic on a Knife-Edge",
+        "paragraphs": [
+          "In March 1943 Karl Dönitz had more U-boats at sea than ever before — well over a hundred in the Atlantic at times — and his wolf packs were hunting across the northern convoy routes between North America and Britain. The weather was savage, with gales, snow and huge seas, but it did not stop the attacks. In the first three weeks of the month the Allies lost merchant ships at a rate they could not sustain for long. Counting all theatres and causes, well over 100 Allied ships, more than 600,000 tons, were sunk in March — one of the worst months of the whole war at sea.",
+          "The greatest battle came in the middle of the month. Two eastbound convoys from New York, the slow SC 122 and the faster HX 229, together some 90 merchant ships, ran into a trap of about 40 U-boats in the mid-Atlantic ‘air gap’ south of Greenland, where aircraft from land could not reach. From 16 to 20 March the U-boats attacked day and night. The small escort groups were overwhelmed, and as HX 229 overtook SC 122 the two convoys merged into one great target. Twenty-two merchant ships went down, and hundreds of sailors died in the icy water. Only when long-range Liberator aircraft from Iceland and Northern Ireland arrived overhead did the U-boats pull back. Just one U-boat was lost.",
+          "The shock in London was profound. After the war, the Admiralty's own history concluded that the Germans had never come so near to disrupting communications between the New World and the Old as in those first twenty days of March. At the Atlantic Convoy Conference in Washington, held from 1 to 12 March, the Allies had already reorganised the escort system: the Royal Navy and the Royal Canadian Navy took over the North Atlantic convoys, while the United States concentrated on the central Atlantic. The intelligence war was just as tense. German naval codebreakers were reading the Allied convoy code, and a change in German procedures briefly blinded Bletchley Park in March before its codebreakers broke back in.",
+          "Yet the tools of victory were arriving. Support groups — escort ships free to hunt U-boats to the death instead of staying beside a convoy — were formed, led by commanders such as Captain Frederic John Walker. The first American and British escort aircraft carriers began to sail with the convoys. More very-long-range Liberators were assigned to close the air gap, and new airborne and shipborne radar and radio direction-finding let escorts locate U-boats on the surface at night. In late March, as the weather changed and these forces grew, the balance began to tip. Within two months the hunters would become the hunted."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Kharkov Retaken: The Front Freezes in the Mud",
+        "paragraphs": [
+          "Manstein's counterstroke, begun in the last days of February, reached its climax in March. Having broken up the Soviet mobile groups in the Donbas, his panzer divisions turned north against the Voronezh Front. The SS Panzer Corps — the Leibstandarte, Das Reich and Totenkopf divisions — drove on Kharkov from the west and north, while Soviet reinforcements were thrown in piecemeal and cut up. From 11 March the SS fought its way into the city street by street. On 15 March the Germans announced that Kharkov had been retaken. The city had changed hands for the third time in seventeen months, and its surviving civilians paid the price of each battle.",
+          "On 18 March German troops retook Belgorod. The Soviet High Command rushed fresh armies to the area and the German advance ran out of strength, and then the spring thaw — the rasputitsa, when melting snow turns roads and fields into deep mud — stopped major operations on both sides. The front settled along the Donets River in the south. North of Belgorod it now bulged deep into the German line around the city of Kursk: a salient some 200 kilometres wide, which both sides immediately saw as the key to the coming summer.",
+          "Further north, the Germans shortened their line on their own terms. From 1 to 22 March, in Operation Büffel, General Walter Model's Ninth Army withdrew from the Rzhev salient west of Moscow, where Soviet offensives had cost hundreds of thousands of lives in 1942. The evacuation freed some twenty divisions for other tasks. As they left, the Germans laid waste to the area, blowing up bridges and buildings, laying mines and driving much of the civilian population with them. The Red Army entered Rzhev on 3 March and Vyazma on 12 March.",
+          "Behind the lines, occupation grew ever more brutal. In Belarus, German security forces answered the growing partisan movement with ‘anti-partisan’ sweeps that destroyed whole villages and their inhabitants. On 22 March, after a partisan ambush nearby, Schutzmannschaft Battalion 118 — a police unit raised largely from Ukrainian collaborators under German command — and the SS Dirlewanger unit murdered 149 people in the village of Khatyn, 75 of them children, and razed the village. Hundreds of Belarusian villages suffered the same fate during the war. On 6 March, meanwhile, Stalin had been named Marshal of the Soviet Union."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "The Bismarck Sea and the North Pacific",
+        "paragraphs": [
+          "After losing Guadalcanal and Buna, Japan decided to strengthen its hold on northern New Guinea. At the end of February a convoy of eight transports escorted by eight destroyers left Rabaul carrying some 7,000 soldiers of the 51st Division to Lae. Allied codebreakers and reconnaissance aircraft followed it. General George Kenney's US Fifth Air Force and the Royal Australian Air Force had been training for exactly this: attacking ships at very low level, flying in just above the waves. On 2 March high-flying bombers struck first and sank one transport; on 3 March waves of low-flying bombers and fighters fell upon the convoy in the Huon Gulf.",
+          "By 4 March all eight transports and four of the destroyers had been sunk. About 3,000 Japanese soldiers and sailors died, and only a fraction of the division reached Lae. The Allies lost just a handful of aircraft. The battle had a grim aftermath: in the following days Allied aircraft and patrol boats attacked survivors in lifeboats and in the water, to stop them reaching the coast and rejoining the fight — an episode that showed how merciless the Pacific war had become.",
+          "The Battle of the Bismarck Sea changed Japanese strategy in New Guinea. Japan stopped sending large convoys within range of Allied air power, and had to supply its garrisons by night with barges, destroyers and submarines, never in sufficient quantity. For General Douglas MacArthur's forces, the victory opened the way to advance along the New Guinea coast. Admiral Yamamoto, alarmed, prepared a major air offensive for April to strike back at the Allied bases.",
+          "Far to the north, in the Aleutian Islands off Alaska, Japan had held the islands of Attu and Kiska since June 1942. On 26 March, in the Battle of the Komandorski Islands, a small American force under Rear Admiral Charles McMorris intercepted a larger Japanese squadron escorting supply ships to Attu. In a long gunnery duel in the cold daylight of the North Pacific the US cruiser Salt Lake City was badly damaged and left dead in the water, but the Japanese commander, fearing American air attack, turned back. The supply run was abandoned, the Aleutian garrisons were isolated, and the Americans prepared to retake Attu. Earlier in the month, on 5–6 March, US cruisers had sunk two Japanese destroyers in Kula Gulf in the central Solomons."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Tunisia: Rommel's Last Battle and the Mareth Line",
+        "paragraphs": [
+          "On 6 March Rommel launched his last offensive in Africa. Three panzer divisions attacked the Eighth Army's positions at Medenine, in front of the Mareth Line. But Montgomery had been warned by intelligence, including decrypted German signals, and had placed hundreds of anti-tank guns in carefully hidden positions. The panzers drove straight into the trap and lost about 50 tanks in a single day, without breaking the British line. Rommel called off the attack that evening.",
+          "Sick and convinced that the Axis forces in Tunisia were doomed unless they were evacuated, Rommel flew to Europe on 9 March to plead with Hitler. Hitler refused to listen and kept him in Germany on sick leave; he never returned to Africa. General von Arnim took command of Army Group Africa, while the Italian General Giovanni Messe commanded the German–Italian army facing Montgomery, now renamed the First Italian Army.",
+          "In the south-west, Patton took command of the shaken US II Corps on 6 March. He enforced strict discipline — down to wearing helmets and neckties — and restored the troops' confidence. On 17 March II Corps took Gafsa, and on 23 March, at El Guettar, the US 1st Infantry Division, backed by artillery and tank destroyers, beat off a determined attack by the 10th Panzer Division, destroying dozens of German tanks. After Kasserine, it was the first clear American victory over German armour.",
+          "On the night of 20–21 March Montgomery attacked the Mareth Line. The frontal assault across the deep Wadi Zigzaou made little progress and was driven back. Montgomery switched his effort to an outflanking move already under way: the New Zealand Corps under General Bernard Freyberg had marched far inland to the Tebaga Gap. Reinforced by the British 1st Armoured Division and supported by intense air attacks, it broke through on 26 March. Outflanked, the Axis forces abandoned the Mareth Line on 27–28 March and fell back to a new position at Wadi Akarit. The Eighth Army and the Americans were closing in from two sides."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Two Bombs for Hitler, and Other Acts of Resistance",
+        "paragraphs": [
+          "In the headquarters of Army Group Centre at Smolensk, a group of officers had decided that Hitler must be killed to end the war before Germany was destroyed. Their driving force was Colonel Henning von Tresckow, the army group's chief of operations. When Hitler visited Smolensk on 13 March, Tresckow and his aide Fabian von Schlabrendorff persuaded an officer in Hitler's party to carry home a parcel, supposedly two bottles of liqueur for a friend. In fact it was a bomb. It was placed aboard Hitler's aircraft, but it failed to go off, perhaps because of the cold in the hold. The next day Schlabrendorff calmly flew to Hitler's headquarters, exchanged the parcel for real bottles and retrieved the bomb before anyone discovered the plot.",
+          "A second attempt followed eight days later. On 21 March, Heroes' Memorial Day, Hitler was to visit an exhibition of captured Soviet weapons at the Zeughaus, the old armoury museum on Unter den Linden in Berlin. Colonel Rudolf-Christoph von Gersdorff, an intelligence officer from Army Group Centre, volunteered to act as guide and to blow himself up beside Hitler, carrying bombs in his coat pockets. But Hitler rushed through the exhibition in just a few minutes. Gersdorff managed to disarm the bombs in a washroom and was never discovered. The conspirators' failures showed how hard it was to reach a leader who constantly changed his plans.",
+          "Elsewhere, resistance was growing in many forms. In France the Vichy government's introduction in February of compulsory labour service in Germany (the STO) drove tens of thousands of young men into hiding; many joined the rural guerrilla bands known as the maquis, while Jean Moulin worked to unite the resistance movements under de Gaulle. In Greece, the resistance movements EAM and ELAS were spreading through the mountains. In Warsaw on 26 March, scouts of the underground Grey Ranks attacked a Gestapo prison van in ‘Operation Arsenal’ and freed their comrade Jan Bytnar; he died days later from the brutal treatment he had suffered in custody.",
+          "In Germany itself, the arrest of Professor Kurt Huber at the end of February completed the destruction of the White Rose circle, but its sixth leaflet was on its way to Britain. In Berlin, most of the Jewish men held in Rosenstrasse were released in the first days of March after their wives' protest. These were small, isolated acts in a police state — but they proved that obedience was not universal."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Thessaloniki, Thrace and Kraków",
+        "paragraphs": [
+          "Thessaloniki had been home to a large Jewish community for more than four centuries, ever since Sephardic Jews expelled from Spain settled there; before the war some 50,000 Jews lived in the city. On 15 March the first deportation train left the ghetto set up in the Baron Hirsch quarter near the railway station, carrying some 2,800 people to Auschwitz. Trains followed several times a week. By August some 45,000 people had been deported, and the great majority were murdered on arrival. The chief rabbi, Zvi Koretz, who headed the community under German pressure, hoped that obedience would limit the damage; his role remains painful and controversial. The Italian consul, Guelfo Zamboni, saved a number of people by issuing them Italian papers.",
+          "Bulgaria, Germany's ally, had occupied Greek Thrace and Yugoslav Macedonia in 1941 but had not granted Bulgarian citizenship to the Jews living there. In early March Bulgarian police rounded up the Jews of Thrace — in towns such as Kavala, Drama, Serres, Xanthi and Komotini — and those of Macedonia and Pirot, and handed them to the Germans. In all, 11,343 people were deported, most of them by boat up the Danube and then by train to Treblinka. Almost none survived.",
+          "The fate of the Jews of Bulgaria proper was different. When news spread that about 8,000 of them, starting with the town of Kyustendil, were to be seized as well, citizens of Kyustendil travelled to Sofia. The deputy speaker of parliament, Dimitar Peshev, confronted the interior minister, and in the night of 9–10 March the order was cancelled. On 19 March Peshev and more than forty other deputies signed a letter of protest; he was removed from his post for it. Leaders of the Orthodox Church, Metropolitans Stefan of Sofia and Kiril of Plovdiv, also spoke out. Bulgaria's roughly 48,000–50,000 Jews survived the war, although they were later expelled from Sofia and subjected to forced labour.",
+          "In occupied Poland, the Germans destroyed the Kraków ghetto on 13–14 March under the command of SS officer Amon Göth. Those judged able to work were marched to the nearby Płaszów camp; others were sent to Auschwitz, and many, including children and the sick, were murdered in the ghetto itself. From the Netherlands, trains now ran from the Westerbork transit camp to Sobibor: between March and July some 34,000 Dutch Jews were deported there, and only 18 of them survived."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "The Battle of the Ruhr Begins",
+        "paragraphs": [
+          "On the night of 5–6 March, 442 aircraft of RAF Bomber Command attacked Essen, home of the giant Krupp armaments works. Pathfinder Mosquitoes guided by the new Oboe radio navigation system marked the target through the industrial haze, and the main force of heavy bombers followed. It was the first raid in what became known as the Battle of the Ruhr, a campaign that would last until the end of July against the cities of Germany's industrial heartland: Essen, Duisburg, Düsseldorf, Bochum, Dortmund and many others.",
+          "The Ruhr was the most heavily defended region of the Reich, guarded by searchlights, anti-aircraft guns and night fighters directed by radar. Bomber crews called it ‘Happy Valley’ with grim irony. On many nights several per cent of the attacking aircraft failed to return, and a crew had to survive a tour of 30 operations. Over the whole war some 55,000 men of Bomber Command were killed, one of the highest loss rates of any branch of the Allied forces.",
+          "The American Eighth Air Force continued its daylight campaign against U-boat bases and shipyards. On 18 March its bombers struck the submarine yards at Vegesack near Bremen with considerable success. But German fighters were taking a heavy toll of unescorted bombers deep inside Germany. No Allied fighter yet had the range to accompany the bombers all the way to targets in the Reich and back, and the gunners' defensive fire alone could not keep the attackers away. This problem would dominate American air strategy for the rest of 1943.",
+          "For German civilians, the bombing campaign was becoming part of daily life. Children from threatened cities were evacuated to the countryside, factories were dispersed and air-raid shelters grew deeper. Goebbels promised retaliation and presented the raids as proof that the Allies waged war against women and children, while the regime strained to repair damage. The deaths of civilians under the bombs, in Germany and later elsewhere, would remain one of the most debated moral questions of the war."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Home Fronts: Strikes, Shelters and Promises",
+        "paragraphs": [
+          "On 5 March workers at the Fiat Mirafiori factory in Turin stopped work, demanding compensation for families bombed out of their homes and better pay and food. The strike spread to other factories in Turin and then to Milan and other northern cities; by the end of the month tens of thousands of workers had taken part — perhaps around 100,000. Communist activists helped organise it. It was the first mass strike in Axis-controlled Europe, and the Fascist regime, instead of crushing it outright, made concessions. For many observers it was a sign that the Italian people's consent to Mussolini's war was collapsing.",
+          "In London, on the evening of 3 March, air-raid sirens sounded and crowds hurried towards the shelter in the unfinished Bethnal Green Underground station. The sound of a new anti-aircraft rocket battery firing nearby caused alarm, and on the dimly lit, wet stairway someone near the bottom stumbled. Within seconds hundreds of people were piled on top of each other. 173 people died, 62 of them children; no bombs fell that night. The authorities kept the details secret for the rest of the war, fearing the effect on morale.",
+          "On 21 March Churchill made a radio broadcast looking beyond the war. In what became known as his ‘Four Years' Plan’, he promised that after victory Britain would build a system of national insurance covering every citizen ‘from the cradle to the grave’, along with better health care, education and housing. The speech was a response to the enthusiasm for the Beveridge Report, which the government had handled cautiously in a stormy Commons debate in February that provoked a large rebellion by Labour members.",
+          "In the United States, the war economy's appetite reached the dinner table. From March, canned goods were rationed by a points system, and on 29 March meat, fats and cheese were added. Americans ate less meat than before, but compared with Europeans they remained well fed. In the Soviet Union, by contrast, rations were meagre and millions of people lived close to hunger, working long hours in factories evacuated to the east."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: A New Term for the National Chief",
+      "paragraphs": [
+        "The new Grand National Assembly, chosen in the single-party elections of late February, met in March. On 8 March it re-elected İsmet İnönü as President of the Republic, and on 9 March Şükrü Saracoğlu formed a new government, with Numan Menemencioğlu remaining foreign minister. The Republican People's Party controlled every seat in the Assembly, and İnönü, the ‘National Chief’, held the final word on war and peace. His priority remained the same as before Adana: to keep Turkey out of the fighting while preparing its army for the worst.",
+        "The British hoped that Turkey would enter the war before the end of 1943, and staff talks and deliveries of equipment under the Adana agreements continued. But arms arrived slowly, over long rail routes through Syria and Iraq, and Turkish officers pointed out that the army still lacked modern aircraft, tanks and anti-aircraft defences. Ankara also watched the German recovery at Kharkov carefully: German forces were still strong, and Bulgarian and German divisions stood close to Turkish Thrace. For Turkish leaders, the news from Ukraine was a reminder that the war was far from decided.",
+        "In March the Holocaust came very close to Turkey's borders. The Jews of Greek Thrace — from towns such as Xanthi, Komotini and Drama, only a short journey from the Turkish frontier — were rounded up by Bulgarian police and sent to their deaths, and deportations began from Thessaloniki, a city with deep historical ties to Turkey. News of these events reached Istanbul through refugees, Jewish emissaries and diplomats. The Turkish government, determined to avoid any step that could be seen as hostile to Germany or Bulgaria, made no public protest.",
+        "At home, the Capital Tax continued to weigh on the country. Men who had been unable to pay were still working in the camps at Aşkale and Erzurum in the late Anatolian winter, and property seized from defaulters continued to be auctioned. Everyday life was hard for most Turks: bread was rationed in the cities, prices had multiplied several times since 1939, and hundreds of thousands of men were kept under arms, away from farms and workshops."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "The Germans never came so near to disrupting communications between the New World and the Old as in the first twenty days of March 1943.",
+        "speaker": "British Admiralty, Naval Staff",
+        "role": "Royal Navy's official post-war assessment",
+        "date": "1943-03",
+        "context": "Verdict of the Admiralty's Naval Staff history, written after the war, on the convoy battles of March 1943; widely quoted in official and later histories.",
+        "sourceIds": [
+          "g08-132",
+          "g08-091"
+        ]
+      },
+      {
+        "quote": "Give us our husbands back!",
+        "speaker": "Protesters in Rosenstrasse",
+        "role": "Non-Jewish wives and relatives of detained Jewish men, Berlin",
+        "date": "1943-03",
+        "context": "Words repeatedly chanted outside the Jewish community building in Rosenstrasse during the protest of late February and early March, as recalled by witnesses (translation of ‘Gebt uns unsere Männer wieder!’).",
+        "sourceIds": [
+          "g08-098"
+        ]
+      },
+      {
+        "quote": "…national compulsory insurance for all classes for all purposes from the cradle to the grave.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1943-03-21",
+        "context": "Radio broadcast known as the ‘Four Years' Plan’, setting out post-war social reforms.",
+        "sourceIds": [
+          "g08-153",
+          "g08-131"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Glantz and Jonathan M. House",
+        "work": "When Titans Clashed (1995)",
+        "point": "Glantz and House show how the Soviet leadership, intoxicated by Stalingrad, launched offensives far beyond the reach of its supplies, allowing Manstein to cut off and destroy the over-extended spearheads. The resulting line, with its great bulge around Kursk, dictated where the decisive battle of the summer would be fought.",
+        "sourceIds": [
+          "g08-062"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "Why the Allies Won (1995)",
+        "point": "Overy argues that in March 1943 the Allies came close to losing the Battle of the Atlantic, and that the swift turn-around by May was one of the war's decisive moments. It was won not by one invention but by the combined weight of aircraft, escort carriers, better radar, intelligence and organisation that Allied industry and science now brought to bear.",
+        "sourceIds": [
+          "g08-066"
+        ]
+      },
+      {
+        "historian": "Mark Mazower",
+        "work": "Salonica, City of Ghosts (2004)",
+        "point": "Mazower describes how the deportations of 1943 destroyed within months a Sephardic community that had shaped Thessaloniki for more than four centuries, transforming the city's identity and erasing much of its multi-faith past.",
+        "sourceIds": [
+          "g08-079"
+        ]
+      },
+      {
+        "historian": "Peter Hoffmann",
+        "work": "The History of the German Resistance, 1933–1945 (1977)",
+        "point": "Hoffmann shows that the military conspiracy was ready to kill Hitler well before July 1944: the attempts of 13 and 21 March 1943 failed through chance and through Hitler's unpredictable movements and tight security, not through lack of resolve among the plotters.",
+        "sourceIds": [
+          "g08-095"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "22",
+        "label": "Merchant ships sunk from convoys HX 229 and SC 122 (16–20 March), for the loss of one U-boat"
+      },
+      {
+        "value": "≈ 40",
+        "label": "U-boats in the attack on HX 229 and SC 122, the largest convoy battle of the war"
+      },
+      {
+        "value": "8 + 4",
+        "label": "Japanese transports and destroyers sunk in the Battle of the Bismarck Sea; about 3,000 men died"
+      },
+      {
+        "value": "≈ 45,000",
+        "label": "Jews deported from Thessaloniki to Auschwitz between March and August 1943"
+      },
+      {
+        "value": "11,343",
+        "label": "Jews deported in March from Bulgarian-occupied Thrace, Macedonia and Pirot; almost none survived"
+      },
+      {
+        "value": "≈ 48,000–50,000",
+        "label": "Jews of Bulgaria proper who escaped deportation after protests"
+      },
+      {
+        "value": "173",
+        "label": "People who died in the crush at Bethnal Green Underground station on 3 March"
+      },
+      {
+        "value": "149",
+        "label": "Villagers of Khatyn, including 75 children, murdered on 22 March"
+      }
+    ],
+    "whyItMatters": "March 1943 was the last month in which Germany held the initiative on several fronts at once. In the Atlantic the U-boats came nearer than ever to cutting the lifeline between America and Britain; in Ukraine, Manstein's recapture of Kharkov restored German confidence and created the Kursk salient, where the decisive battle of the summer would be fought. Yet the tide was already turning: the Bismarck Sea showed what Allied air power could do, the Mareth Line fell, and within weeks the Atlantic crisis would be reversed. Meanwhile the Holocaust reached the Balkans — and Bulgaria's protests showed that public pressure could save lives."
+  },
+  "tr": {
+    "title": "Bıçak Sırtında Atlantik, Yeniden Kaybedilen Harkov",
+    "dek": "U-botları Atlantik can damarını kesmeye hiç olmadığı kadar yaklaştı, Manstein Harkov'u geri aldı, Müttefik uçakları bir Japon konvoyunu yok etti — ve sürgün trenleri Selanik'ten kalkmaya başladı.",
+    "summary": [
+      "Mart 1943, Atlantik Muharebesi'nin doruk noktasıydı. Ayın ilk üç haftasında U-botu kurt sürüleri Müttefik ticaret gemilerini hiç olmadığı kadar hızlı batırdı; savaşın en büyük konvoy muharebesinde yaklaşık 40 U-botu, HX 229 ve SC 122 konvoylarından 22 gemiyi yalnızca bir denizaltı kaybı karşılığında batırdı. Ukrayna'da Manstein'ın karşı taarruzu doruğa ulaştı: SS Panzer Kolordusu mart ortasında Harkov'u, 18'inde de Belgorod'u geri aldı; ardından ilkbahar çamuru cepheyi, Kursk Muharebesi'ne yol açacak biçimde dondurdu. Güney Pasifik'te Müttefik uçakları Bismarck Denizi'nde bir Japon asker konvoyunu yok etti. Tunus'ta ise Rommel'in son saldırısı Medenine'de başarısız oldu ve Montgomery Mareth Hattı'nı kuşattı.",
+      "Almanya'nın içinde subaylar 13 ve 21 Mart'ta iki kez Hitler'i öldürmeye çalışıp başaramadı; RAF Bombardıman Komutanlığı da Almanya'nın sanayi kalbine karşı Ruhr Muharebesi'ni başlattı. Holokost Balkanlar'a ulaştı: 15 Mart'tan itibaren trenler Selanik Yahudilerini Auschwitz'e taşıdı; Bulgaristan işgal ettiği Yunan ve Yugoslav topraklarındaki 11.000'i aşkın Yahudi'yi Almanlara teslim etti, oysa Sofya'daki protestolar Bulgaristan'ın kendi Yahudilerini kurtardı. Torino'da ve Milano'da işçiler greve gitti; Londra'da Churchill “beşikten mezara” sosyal güvence vaat etti. Ankara'da yeni seçilen Meclis İsmet İnönü'yü yeniden cumhurbaşkanı seçti ve Türkiye temkinli tarafsızlığına sıkı sıkıya tutundu."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-03-01",
+        "text": "Alman kuvvetleri, Moskova'nın batısındaki Rjev çıkıntısını boşaltmak için Büffel Harekâtı'nı başlatır; harekât 22 Mart'ta tamamlanır."
+      },
+      {
+        "date": "1943-03-02",
+        "text": "Müttefik uçaklarının, Rabaul'dan Yeni Gine'deki Lae'ye asker taşıyan bir Japon konvoyuna saldırmasıyla Bismarck Denizi Muharebesi başlar."
+      },
+      {
+        "date": "1943-03-02",
+        "text": "Hollandalı Yahudileri taşıyan bir dizi trenin ilki, Westerbork geçiş kampından Sobibor ölüm kampına doğru yola çıkar."
+      },
+      {
+        "date": "1943-03-03",
+        "text": "Londra'da bir hava saldırısı alarmı sırasında Bethnal Green metro sığınağının merdivenlerinde yaşanan izdihamda 173 kişi ölür; o gece hiç bomba düşmez."
+      },
+      {
+        "date": "1943-03-04",
+        "text": "Bismarck Denizi Muharebesi sona erer: Sekiz Japon nakliye gemisinin tamamı ve sekiz eskort muhribinin dördü batırılmış, yaklaşık 3.000 kişi ölmüştür."
+      },
+      {
+        "date": "1943-03-04",
+        "text": "Bulgar polisi işgal altındaki Yunan Trakyası'nın Yahudilerini toplar; bu insanlar Almanlara teslim edilip Treblinka'ya sürülür."
+      },
+      {
+        "date": "1943-03-05",
+        "text": "Torino'daki Fiat Mirafiori fabrikasının işçileri greve çıkar; kuzey İtalya'yı bir grev dalgası sarar."
+      },
+      {
+        "date": "1943-03-05",
+        "text": "RAF Bombardıman Komutanlığı, Essen'e yaptığı ağır bir gece baskınıyla Ruhr Muharebesi'ni başlatır."
+      },
+      {
+        "date": "1943-03-06",
+        "text": "Rommel'in Afrika'daki son saldırısı Medenine'de yığınak hâlindeki İngiliz tanksavar toplarına çarparak başarısız olur. George S. Patton ABD II. Kolordusu'nun komutasını alır; Stalin Sovyetler Birliği Mareşali olur."
+      },
+      {
+        "date": "1943-03-09",
+        "text": "Rommel Afrika'dan temelli ayrılır; Afrika Ordular Grubu'nun komutasını General von Arnim devralır. Sofya'da protestoların ardından Bulgaristan'ın kendi topraklarındaki Yahudilerin sürülmesi planı 9–10 Mart gecesi iptal edilir."
+      },
+      {
+        "date": "1943-03-11",
+        "text": "Bulgaristan'ın işgalindeki Makedonya'nın Yahudileri Üsküp'te, Manastır'da ve İştip'te toplanır; ay sonunda Treblinka'ya sürülürler."
+      },
+      {
+        "date": "1943-03-13",
+        "text": "Merkez Ordular Grubu subaylarının Smolensk'te bir hediye kılığında Hitler'in uçağına gizlice yerleştirdiği bomba patlamaz."
+      },
+      {
+        "date": "1943-03-13",
+        "text": "Almanlar Krakov gettosunu yok eder (13–14 Mart); hayatta kalanlar Płaszów kampına ya da Auschwitz'e gönderilir."
+      },
+      {
+        "date": "1943-03-15",
+        "text": "Almanlar günlerce süren sokak çatışmalarının ardından Harkov'u geri aldıklarını duyurur."
+      },
+      {
+        "date": "1943-03-15",
+        "text": "İlk sürgün treni Selanik'ten Auschwitz'e doğru yola çıkar."
+      },
+      {
+        "date": "1943-03-16",
+        "text": "Yaklaşık 40 U-botu orta Atlantik'te HX 229 ve SC 122 konvoylarına saldırmaya başlar; muharebe 20 Mart'a kadar sürer."
+      },
+      {
+        "date": "1943-03-17",
+        "text": "Patton'ın II. Kolordusu güney Tunus'taki Gafsa'yı alır."
+      },
+      {
+        "date": "1943-03-18",
+        "text": "Alman birlikleri Belgorod'u geri alır; ilkbahar çamuru kısa süre sonra güney cephesindeki büyük harekâtları durdurur."
+      },
+      {
+        "date": "1943-03-19",
+        "text": "Bulgar parlamentosunun başkan yardımcısı Dimitar Peşev ve kırkı aşkın milletvekili, Yahudilerin sürülmesine yazılı olarak itiraz eder."
+      },
+      {
+        "date": "1943-03-20",
+        "text": "Montgomery'nin 8. Ordusu güney Tunus'taki Mareth Hattı'na saldırır (20–21 Mart gecesi)."
+      },
+      {
+        "date": "1943-03-21",
+        "text": "Berlin'deki Zeughaus'ta Albay Rudolf-Christoph von Gersdorff'un paltosuna gizlediği bombalarla Hitler'i öldürme planı, Hitler sergiyi birkaç dakikada geçip gidince boşa çıkar. O akşam Churchill “Dört Yıllık Plan” konuşmasını radyoda yapar."
+      },
+      {
+        "date": "1943-03-22",
+        "text": "Alman komutasındaki bir polis taburu, Belarus'un Hatın köyünde 75'i çocuk 149 kişiyi katleder ve köyü yerle bir eder."
+      },
+      {
+        "date": "1943-03-23",
+        "text": "El Guettar'da ABD 1. Piyade Tümeni, 10. Panzer Tümeni'nin saldırısını püskürtür."
+      },
+      {
+        "date": "1943-03-26",
+        "text": "Komandorski Adaları Muharebesi'nde küçük bir ABD kuvveti, Aleut Adaları'na giden bir Japon konvoyunu geri döndürür. Tunus'ta Müttefik birlikleri Tebaga Geçidi'nde cepheyi yarar."
+      },
+      {
+        "date": "1943-03-26",
+        "text": "Varşova'da Polonya yeraltı örgütünün izcileri, arkadaşları Jan Bytnar'ı bir Gestapo cezaevi aracından kurtarır (“Arsenal Operasyonu”)."
+      },
+      {
+        "date": "1943-03-27",
+        "text": "Kuşatılma tehlikesine düşen Mihver kuvvetleri Mareth Hattı'nı bırakarak Vadi Akarit'e çekilir."
+      },
+      {
+        "date": "1943-03-29",
+        "text": "ABD'de et, yağ ve peynir de karneye bağlanan gıdalar listesine eklenir."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "atlantic",
+        "heading": "Bıçak Sırtında Atlantik",
+        "paragraphs": [
+          "Mart 1943'te Karl Dönitz'in denizde her zamankinden fazla U-botu vardı — Atlantik'te zaman zaman yüzü rahatça aşan sayıda — ve kurt sürüleri Kuzey Amerika ile İngiltere arasındaki kuzey konvoy yollarında av arıyordu. Hava çok sertti; fırtınalar, kar ve dev dalgalar vardı, ama saldırılar durmadı. Ayın ilk üç haftasında Müttefikler, uzun süre dayanamayacakları bir hızla ticaret gemisi kaybetti. Bütün cepheler ve nedenler birlikte sayıldığında martta 100'ü rahatça aşan Müttefik gemisi, 600.000 tonu aşkın bir tonaj batırıldı; bu, deniz savaşının en kötü aylarından biriydi.",
+          "En büyük muharebe ayın ortasında yaşandı. New York'tan doğuya giden iki konvoy, yavaş SC 122 ile daha hızlı HX 229, toplam 90 kadar ticaret gemisi, Grönland'ın güneyindeki, karadan kalkan uçakların ulaşamadığı orta Atlantik “hava boşluğu”nda yaklaşık 40 U-botunun kurduğu tuzağa düştü. 16–20 Mart arasında U-botları gece gündüz saldırdı. Küçük eskort grupları baskı altında ezildi; HX 229 SC 122'ye yetişince iki konvoy tek bir büyük hedefe dönüştü. Yirmi iki ticaret gemisi battı ve yüzlerce denizci buz gibi sularda can verdi. U-botları ancak İzlanda'dan ve Kuzey İrlanda'dan kalkan uzun menzilli Liberator uçakları tepelerinde belirince geri çekildi. Yalnızca bir U-botu kaybedildi.",
+          "Londra'daki şok derindi. Savaştan sonra Amirallik'in kendi tarihçesi, Almanların Yeni Dünya ile Eski Dünya arasındaki bağlantıyı koparmaya hiçbir zaman martın o ilk yirmi günündeki kadar yaklaşmadığı sonucuna varacaktı. 1–12 Mart'ta Washington'da toplanan Atlantik Konvoy Konferansı'nda Müttefikler eskort sistemini zaten yeniden düzenlemişti: Kuzey Atlantik konvoylarını Kraliyet Donanması ile Kanada Kraliyet Donanması üstlendi, ABD ise orta Atlantik'e yoğunlaştı. İstihbarat savaşı da aynı derecede gergindi. Alman donanmasının şifre çözücüleri Müttefik konvoy şifresini okuyordu; Alman usullerindeki bir değişiklik de martta Bletchley Park'ı kısa bir süre kör etti, ta ki şifre çözücüler yeniden içeri sızana dek.",
+          "Yine de zaferin araçları yoldaydı. Konvoyun yanından ayrılmak zorunda kalmadan U-botlarını sonuna kadar kovalayabilen eskort gemilerinden oluşan destek grupları, Yüzbaşı Frederic John Walker gibi komutanların önderliğinde kuruldu. İlk Amerikan ve İngiliz eskort uçak gemileri konvoylarla birlikte yola çıkmaya başladı. Hava boşluğunu kapatmak için daha çok sayıda çok uzun menzilli Liberator görevlendirildi; yeni uçak ve gemi radarları ile telsiz yön bulma sistemleri de eskortların U-botlarını gece suyun üstünde bulmasını sağladı. Mart sonunda hava değişip bu kuvvetler büyüdükçe denge kaymaya başladı. İki ay içinde avcılar av olacaktı."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Harkov Yeniden Alınıyor: Cephe Çamurda Donuyor",
+        "paragraphs": [
+          "Manstein'ın şubatın son günlerinde başlayan karşı darbesi martta doruğa ulaştı. Donbas'taki Sovyet hareketli gruplarını dağıttıktan sonra panzer tümenleri kuzeye, Voronej Cephesi'ne döndü. SS Panzer Kolordusu — Leibstandarte, Das Reich ve Totenkopf tümenleri — Harkov'a batıdan ve kuzeyden yüklenirken, parça parça savaşa sürülen Sovyet takviyeleri birer birer dağıtıldı. 11 Mart'tan itibaren SS birlikleri şehre sokak sokak girdi. 15 Mart'ta Almanlar Harkov'un geri alındığını duyurdu. Şehir on yedi ay içinde üçüncü kez el değiştirmişti ve hayatta kalan siviller her muharebenin bedelini ödedi.",
+          "18 Mart'ta Alman birlikleri Belgorod'u geri aldı. Sovyet Yüksek Komutanlığı bölgeye yeni ordular yetiştirdi, Alman ilerleyişi gücünü yitirdi; ardından eriyen karın yolları ve tarlaları derin bir çamura çevirdiği ilkbahar mevsimi, yani rasputitsa, iki tarafta da büyük harekâtları durdurdu. Cephe güneyde Donets Nehri boyunca yerleşti. Belgorod'un kuzeyinde ise cephe hattı Kursk şehri çevresinde Alman hattının derinliklerine doğru şişiyordu: Yaklaşık 200 kilometre genişliğinde bir çıkıntı. İki taraf da burayı hemen yaklaşan yazın anahtarı olarak gördü.",
+          "Daha kuzeyde Almanlar cephelerini kendi koşullarıyla kısalttı. 1–22 Mart'ta Büffel Harekâtı'nda General Walter Model'in 9. Ordusu, 1942'deki Sovyet taarruzlarının yüz binlerce cana mal olduğu, Moskova'nın batısındaki Rjev çıkıntısından çekildi. Tahliye, başka görevler için yirmi kadar tümeni serbest bıraktı. Almanlar çekilirken bölgeyi harabeye çevirdi; köprüleri ve binaları havaya uçurdu, mayın döşedi ve sivil halkın büyük bölümünü de beraberinde sürükledi. Kızıl Ordu 3 Mart'ta Rjev'e, 12 Mart'ta Vyazma'ya girdi.",
+          "Cephe gerisinde işgal gitgide daha acımasız hâle geliyordu. Belarus'ta Alman güvenlik kuvvetleri büyüyen partizan hareketine, köyleri halkıyla birlikte yok eden “partizan temizliği” harekâtlarıyla karşılık veriyordu. 22 Mart'ta yakındaki bir partizan pususunun ardından, büyük ölçüde Ukraynalı işbirlikçilerden oluşan ve Alman komutasındaki 118. Schutzmannschaft (Yardımcı Polis) Taburu ile SS Dirlewanger birliği, Hatın köyünde 75'i çocuk 149 kişiyi katletti ve köyü yerle bir etti. Savaş boyunca yüzlerce Belarus köyü aynı akıbete uğradı. Bu arada 6 Mart'ta Stalin Sovyetler Birliği Mareşali unvanını almıştı."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Bismarck Denizi ve Kuzey Pasifik",
+        "paragraphs": [
+          "Guadalcanal'ı ve Buna'yı kaybeden Japonya, kuzey Yeni Gine'deki tutunuşunu güçlendirmeye karar verdi. Şubat sonunda sekiz muhribin eskort ettiği sekiz nakliye gemisinden oluşan bir konvoy, 51. Tümen'in yaklaşık 7.000 askerini Lae'ye götürmek için Rabaul'dan yola çıktı. Müttefik şifre çözücüler ve keşif uçakları konvoyu izledi. General George Kenney'nin ABD 5. Hava Kuvvetleri ile Avustralya Kraliyet Hava Kuvvetleri tam da bunun için, yani dalgaların hemen üstünden uçarak gemilere çok alçaktan saldırmak için eğitim yapıyordu. 2 Mart'ta yüksekten uçan bombardıman uçakları ilk darbeyi vurdu ve bir nakliye gemisini batırdı; 3 Mart'ta ise alçaktan uçan bombardıman ve avcı uçakları dalga dalga Huon Körfezi'ndeki konvoyun üzerine çullandı.",
+          "4 Mart'a gelindiğinde sekiz nakliye gemisinin tamamı ve muhriplerin dördü batırılmıştı. Yaklaşık 3.000 Japon askeri ve denizcisi öldü; tümenin ancak küçük bir kısmı Lae'ye ulaşabildi. Müttefikler yalnızca birkaç uçak kaybetti. Muharebenin karanlık bir sonrası da oldu: Sonraki günlerde Müttefik uçakları ve devriye botları, sahile ulaşıp yeniden savaşa katılmalarını önlemek için filikalardaki ve sudaki kazazedelere saldırdı. Bu olay, Pasifik Savaşı'nın ne kadar acımasızlaştığını gösteriyordu.",
+          "Bismarck Denizi Muharebesi, Japonya'nın Yeni Gine stratejisini değiştirdi. Japonya, Müttefik hava gücünün menziline büyük konvoylar göndermekten vazgeçti; garnizonlarını geceleri mavnalarla, muhriplerle ve denizaltılarla beslemek zorunda kaldı ve bu hiçbir zaman yeterli olmadı. General Douglas MacArthur'un kuvvetleri içinse zafer, Yeni Gine kıyısı boyunca ilerlemenin yolunu açtı. Kaygılanan Amiral Yamamoto, Müttefik üslerine karşılık vermek için nisan ayına büyük bir hava taarruzu hazırladı.",
+          "Çok kuzeyde, Alaska açıklarındaki Aleut Adaları'nda Japonya Haziran 1942'den beri Attu ve Kiska adalarını elinde tutuyordu. 26 Mart'taki Komandorski Adaları Muharebesi'nde Tuğamiral Charles McMorris komutasındaki küçük bir Amerikan kuvveti, Attu'ya ikmal gemileri götüren daha büyük bir Japon filosunun önünü kesti. Kuzey Pasifik'in soğuk gün ışığında süren uzun bir top düellosunda ABD kruvazörü Salt Lake City ağır hasar görüp denizin ortasında hareketsiz kaldı; ama Amerikan hava saldırısından korkan Japon komutan geri döndü. İkmal seferinden vazgeçildi, Aleut garnizonları yalnız kaldı ve Amerikalılar Attu'yu geri almaya hazırlandı. Ayın başında, 5–6 Mart'ta, ABD kruvazörleri orta Solomonlar'daki Kula Körfezi'nde iki Japon muhribini batırmıştı."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Tunus: Rommel'in Son Muharebesi ve Mareth Hattı",
+        "paragraphs": [
+          "6 Mart'ta Rommel Afrika'daki son taarruzunu başlattı. Üç panzer tümeni, Mareth Hattı'nın önündeki Medenine'de 8. Ordu mevzilerine saldırdı. Ama Montgomery, çözülmüş Alman telsiz mesajları da dahil olmak üzere istihbarat sayesinde önceden uyarılmış ve yüzlerce tanksavar topunu özenle gizlenmiş mevzilere yerleştirmişti. Panzerler doğrudan tuzağa daldı ve İngiliz hattını yaramadan tek bir günde 50 kadar tank kaybetti. Rommel saldırıyı o akşam durdurdu.",
+          "Hastalanan ve Tunus'taki Mihver kuvvetleri tahliye edilmezse yok olmaya mahkûm olduğuna inanan Rommel, 9 Mart'ta Hitler'e yalvarmak için Avrupa'ya uçtu. Hitler onu dinlemeyi reddetti ve hastalık izni vererek Almanya'da tuttu; Rommel Afrika'ya bir daha dönmedi. Afrika Ordular Grubu'nun komutasını General von Arnim aldı; Montgomery'nin karşısındaki ve artık 1. İtalyan Ordusu adını taşıyan Alman-İtalyan ordusunu ise İtalyan General Giovanni Messe yönetti.",
+          "Güneybatıda Patton, 6 Mart'ta sarsılmış ABD II. Kolordusu'nun komutasını aldı. Miğfer ve kravat takmaya varana dek sıkı bir disiplin getirdi ve askerlerin özgüvenini yeniden kazandırdı. 17 Mart'ta II. Kolordu Gafsa'yı aldı; 23 Mart'ta El Guettar'da topçu ve tank avcılarıyla desteklenen ABD 1. Piyade Tümeni, 10. Panzer Tümeni'nin kararlı bir saldırısını püskürterek onlarca Alman tankını imha etti. Kasserine'den sonra bu, Alman zırhlı birliklerine karşı kazanılmış ilk açık Amerikan zaferiydi.",
+          "20–21 Mart gecesi Montgomery Mareth Hattı'na saldırdı. Derin Zigzaou vadisini aşmaya çalışan cepheden saldırı pek ilerleyemedi ve geri püskürtüldü. Montgomery ağırlığı, zaten sürmekte olan bir kuşatma hareketine kaydırdı: General Bernard Freyberg komutasındaki Yeni Zelanda Kolordusu içerilerden dolanarak Tebaga Geçidi'ne varmıştı. İngiliz 1. Zırhlı Tümeni ile takviye edilen ve yoğun hava saldırılarıyla desteklenen kolordu 26 Mart'ta cepheyi yardı. Kuşatılma tehlikesine düşen Mihver kuvvetleri 27–28 Mart'ta Mareth Hattı'nı bırakıp Vadi Akarit'teki yeni bir mevzie çekildi. 8. Ordu ile Amerikalılar iki yandan yaklaşıyordu."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Hitler'e İki Bomba ve Başka Direniş Eylemleri",
+        "paragraphs": [
+          "Smolensk'teki Merkez Ordular Grubu karargâhında bir grup subay, Almanya yok olmadan savaşı bitirmek için Hitler'in öldürülmesi gerektiğine karar vermişti. Grubun itici gücü, ordular grubunun harekât şefi Albay Henning von Tresckow'du. Hitler 13 Mart'ta Smolensk'i ziyaret ettiğinde, Tresckow ve yaveri Fabian von Schlabrendorff, Hitler'in maiyetindeki bir subayı, güya bir arkadaşa hediye edilecek iki şişe likör olan bir paketi götürmeye ikna etti. Paket aslında bir bombaydı. Hitler'in uçağına konuldu ama patlamadı; belki de bagaj bölümündeki soğuk yüzünden. Ertesi gün Schlabrendorff soğukkanlılıkla Hitler'in karargâhına uçtu, paketi gerçek şişelerle değiştirdi ve bombayı, komplo fark edilmeden geri aldı.",
+          "Sekiz gün sonra ikinci bir girişim yapıldı. 21 Mart'ta, Kahramanları Anma Günü'nde, Hitler'in Berlin'de Unter den Linden üzerindeki eski silah müzesi Zeughaus'ta ele geçirilmiş Sovyet silahlarından oluşan bir sergiyi gezmesi bekleniyordu. Merkez Ordular Grubu'ndan istihbarat subayı Albay Rudolf-Christoph von Gersdorff, rehberlik yapmaya ve paltosunun ceplerine yerleştirdiği bombalarla Hitler'in yanında kendini havaya uçurmaya gönüllü oldu. Ama Hitler sergiyi yalnızca birkaç dakikada koşar adım geçip gitti. Gersdorff bombaları bir tuvalette etkisiz hâle getirmeyi başardı ve hiçbir zaman ortaya çıkmadı. Komplocuların başarısızlıkları, planlarını sürekli değiştiren bir lidere ulaşmanın ne kadar zor olduğunu gösteriyordu.",
+          "Başka yerlerde direniş türlü biçimlerde büyüyordu. Fransa'da Vichy hükümetinin şubatta Almanya'da zorunlu çalışma hizmetini (STO) getirmesi, on binlerce genci saklanmaya itti; pek çoğu “maki” denen kırsal gerilla gruplarına katılırken Jean Moulin direniş hareketlerini de Gaulle'ün çatısı altında birleştirmeye çalışıyordu. Yunanistan'da EAM ve ELAS direniş hareketleri dağlarda yayılıyordu. Varşova'da 26 Mart'ta yeraltındaki Gri Saflar izcileri “Arsenal Operasyonu”nda bir Gestapo cezaevi aracına saldırarak arkadaşları Jan Bytnar'ı kurtardı; Bytnar gözaltında gördüğü vahşi muamele yüzünden birkaç gün sonra hayatını kaybetti.",
+          "Almanya'nın içinde Profesör Kurt Huber'in şubat sonunda tutuklanması Beyaz Gül çevresinin tamamen dağıtılması anlamına geliyordu; ama grubun altıncı bildirisi İngiltere'ye doğru yoldaydı. Berlin'de Rosenstrasse'de tutulan Yahudi erkeklerin çoğu, eşlerinin protestosunun ardından mart ayının ilk günlerinde serbest bırakıldı. Bunlar bir polis devletinde küçük ve yalnız eylemlerdi — ama itaatin evrensel olmadığını kanıtlıyorlardı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Selanik, Trakya ve Krakov",
+        "paragraphs": [
+          "Selanik, İspanya'dan sürülen Sefarad Yahudilerinin oraya yerleştiği dört yüzyılı aşkın bir süreden beri büyük bir Yahudi topluluğuna ev sahipliği yapıyordu; savaştan önce şehirde yaklaşık 50.000 Yahudi yaşıyordu. 15 Mart'ta ilk sürgün treni, tren istasyonunun yakınındaki Baron Hirsch mahallesinde kurulan gettodan yaklaşık 2.800 kişiyi Auschwitz'e götürmek üzere yola çıktı. Bunu haftada birkaç kez kalkan trenler izledi. Ağustosa kadar yaklaşık 45.000 kişi sürüldü ve büyük çoğunluğu varışta katledildi. Alman baskısı altında topluluğun başında bulunan hahambaşı Zvi Koretz, itaat ederek zararı sınırlayabileceğini umuyordu; rolü bugün de acı verici ve tartışmalıdır. İtalyan konsolosu Guelfo Zamboni ise bazı insanlara İtalyan belgeleri vererek onları kurtardı.",
+          "Almanya'nın müttefiki Bulgaristan, 1941'de Yunan Trakyası'nı ve Yugoslav Makedonyası'nı işgal etmiş, ama orada yaşayan Yahudilere Bulgar vatandaşlığı vermemişti. Mart başında Bulgar polisi Trakya'nın — Kavala, Drama, Serez, İskeçe ve Gümülcine gibi kasabaların — ve Makedonya ile Pirot'un Yahudilerini toplayarak Almanlara teslim etti. Toplam 11.343 kişi sürüldü; çoğu önce Tuna üzerinden gemiyle, ardından trenle Treblinka'ya götürüldü. Neredeyse hiçbiri hayatta kalmadı.",
+          "Bulgaristan'ın kendi topraklarındaki Yahudilerin kaderi ise farklı oldu. Kyustendil kasabasından başlayarak bunlardan yaklaşık 8.000'inin de yakalanacağı haberi yayılınca Kyustendil'den bir grup yurttaş Sofya'ya gitti. Parlamento başkan yardımcısı Dimitar Peşev İçişleri Bakanı'nın karşısına dikildi ve 9–10 Mart gecesi emir iptal edildi. 19 Mart'ta Peşev ve kırkı aşkın milletvekili bir protesto mektubu imzaladı; Peşev bu yüzden görevinden alındı. Ortodoks Kilisesi'nin önderleri, Sofya Metropoliti Stefan ile Filibe Metropoliti Kiril de sesini yükseltti. Bulgaristan'ın yaklaşık 48.000–50.000 Yahudisi, daha sonra Sofya'dan sürülüp zorla çalıştırılsalar da savaştan sağ çıktı.",
+          "İşgal altındaki Polonya'da Almanlar 13–14 Mart'ta SS subayı Amon Göth'ün komutasında Krakov gettosunu yok etti. Çalışabilir sayılanlar yakındaki Płaszów kampına yürütüldü; ötekiler Auschwitz'e gönderildi, aralarında çocukların ve hastaların da bulunduğu pek çok kişi gettonun içinde katledildi. Hollanda'dan ise artık Westerbork geçiş kampından Sobibor'a trenler işliyordu: Mart ile temmuz arasında yaklaşık 34.000 Hollandalı Yahudi oraya sürüldü ve bunlardan yalnızca 18'i hayatta kaldı."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Ruhr Muharebesi Başlıyor",
+        "paragraphs": [
+          "5–6 Mart gecesi RAF Bombardıman Komutanlığı'nın 442 uçağı, dev Krupp silah fabrikalarına ev sahipliği yapan Essen'e saldırdı. Yeni Oboe radyo seyrüsefer sistemiyle yönlendirilen öncü Mosquito uçakları hedefi sanayi dumanının içinden işaretledi; ağır bombardıman uçaklarından oluşan ana kuvvet de onları izledi. Bu, Almanya'nın sanayi kalbindeki şehirlere — Essen, Duisburg, Düsseldorf, Bochum, Dortmund ve daha pek çoğuna — karşı temmuz sonuna kadar sürecek ve Ruhr Muharebesi diye anılacak harekâtın ilk baskınıydı.",
+          "Ruhr, Reich'ın en sıkı savunulan bölgesiydi; ışıldaklar, uçaksavar topları ve radarla yönlendirilen gece avcıları tarafından korunuyordu. Bombardıman mürettebatı acı bir ironiyle buraya “Mutlu Vadi” diyordu. Pek çok gece saldıran uçakların yüzde birkaçı üslerine dönmüyordu ve bir mürettebatın görev süresini tamamlamak için 30 uçuştan sağ çıkması gerekiyordu. Savaşın tamamında Bombardıman Komutanlığı'ndan yaklaşık 55.000 kişi öldü; bu, Müttefik kuvvetlerinin herhangi bir sınıfındaki en yüksek kayıp oranlarından biriydi.",
+          "Amerikan 8. Hava Kuvvetleri, U-botu üslerine ve tersanelere karşı gündüz harekâtını sürdürdü. 18 Mart'ta bombardıman uçakları Bremen yakınlarındaki Vegesack denizaltı tersanelerini önemli bir başarıyla vurdu. Ama Alman avcı uçakları, Almanya'nın derinliklerine eskortsuz giren bombardıman uçaklarına ağır kayıplar verdiriyordu. Henüz hiçbir Müttefik avcı uçağının menzili, bombardıman uçaklarına Reich'taki hedeflere kadar eşlik edip geri dönmeye yetmiyordu; makineli tüfekçilerin savunma ateşi de saldırganları tek başına uzak tutamıyordu. Bu sorun 1943'ün geri kalanında Amerikan hava stratejisine damgasını vuracaktı.",
+          "Alman siviller için bombardıman harekâtı gündelik hayatın bir parçası hâline geliyordu. Tehdit altındaki şehirlerin çocukları kırsala tahliye edildi, fabrikalar dağıtıldı, sığınaklar derinleşti. Goebbels intikam vaat ediyor ve baskınları Müttefiklerin kadınlara ve çocuklara karşı savaştığının kanıtı olarak sunuyordu; rejim de hasarı onarmak için büyük çaba harcıyordu. Bombaların altında ölen siviller — önce Almanya'da, sonra başka yerlerde — savaşın en çok tartışılan ahlaki sorunlarından biri olarak kalacaktı."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Cephe Gerisi: Grevler, Sığınaklar ve Vaatler",
+        "paragraphs": [
+          "5 Mart'ta Torino'daki Fiat Mirafiori fabrikasının işçileri, bombalarla evsiz kalan ailelere tazminat, daha iyi ücret ve yiyecek talebiyle iş bıraktı. Grev Torino'daki başka fabrikalara, ardından Milano'ya ve kuzeydeki öteki şehirlere yayıldı; ay sonuna kadar on binlerce işçi — belki 100.000 kadar — greve katılmıştı. Komünist eylemciler grevin örgütlenmesine yardım etti. Bu, Mihver denetimindeki Avrupa'da ilk kitlesel grevdi ve Faşist rejim onu doğrudan ezmek yerine taviz verdi. Pek çok gözlemciye göre bu, İtalyan halkının Mussolini'nin savaşına verdiği rızanın çöktüğünün işaretiydi.",
+          "Londra'da 3 Mart akşamı hava saldırısı sirenleri çaldı ve kalabalıklar, inşaatı bitmemiş Bethnal Green metro istasyonundaki sığınağa koştu. Yakındaki yeni bir uçaksavar roket bataryasının atış sesi paniğe yol açtı; loş ve ıslak merdivenin dibinde biri tökezledi. Birkaç saniye içinde yüzlerce insan üst üste yığıldı. 62'si çocuk 173 kişi hayatını kaybetti; o gece hiç bomba düşmedi. Yetkililer, moral üzerindeki etkisinden korkarak ayrıntıları savaş boyunca gizli tuttu.",
+          "21 Mart'ta Churchill savaşın ötesine bakan bir radyo konuşması yaptı. “Dört Yıllık Plan” diye anılacak konuşmasında, zaferden sonra İngiltere'nin her vatandaşı “beşikten mezara” kapsayan bir ulusal sigorta sistemi kuracağını, daha iyi sağlık hizmeti, eğitim ve konut sağlayacağını vaat etti. Konuşma, hükümetin şubattaki fırtınalı Avam Kamarası tartışmasında temkinli yaklaştığı ve İşçi Partili milletvekillerinin büyük bir isyanına yol açan Beveridge Raporu'na duyulan coşkuya bir yanıttı.",
+          "ABD'de savaş ekonomisinin iştahı sofraya kadar uzandı. Marttan itibaren konserveler bir puan sistemiyle karneye bağlandı; 29 Mart'ta et, yağ ve peynir de listeye eklendi. Amerikalılar eskisinden daha az et yiyordu, ama Avrupalılarla kıyaslandığında iyi besleniyorlardı. Sovyetler Birliği'nde ise tayınlar çok kıttı; milyonlarca insan, doğuya taşınmış fabrikalarda uzun saatler çalışırken açlığın eşiğinde yaşıyordu."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Millî Şef İçin Yeni Bir Dönem",
+      "paragraphs": [
+        "Şubat sonundaki tek partili seçimlerle belirlenen yeni Türkiye Büyük Millet Meclisi martta toplandı. 8 Mart'ta İsmet İnönü'yü yeniden cumhurbaşkanı seçti; 9 Mart'ta da Şükrü Saracoğlu, Numan Menemencioğlu'nun dışişleri bakanlığını sürdürdüğü yeni hükümeti kurdu. Cumhuriyet Halk Partisi Meclis'teki bütün sandalyeleri elinde tutuyordu ve savaş ile barış konusunda son söz “Millî Şef” İnönü'deydi. Önceliği Adana'dan önce neyse yine oydu: Türkiye'yi çatışmanın dışında tutmak ve ordusunu en kötüsüne hazırlamak.",
+        "İngilizler, Türkiye'nin 1943 bitmeden savaşa gireceğini umuyordu; kurmay görüşmeleri ve Adana anlaşmaları çerçevesindeki malzeme teslimatları sürdü. Ama silahlar Suriye ve Irak üzerinden uzanan uzun demiryolu hatlarıyla yavaş geliyordu; Türk subaylar da ordunun hâlâ modern uçaklardan, tanklardan ve uçaksavar savunmasından yoksun olduğuna dikkat çekiyordu. Ankara, Almanların Harkov'da toparlanmasını da dikkatle izledi: Alman kuvvetleri hâlâ güçlüydü ve Bulgar ve Alman tümenleri Türk Trakyası'nın yakınında duruyordu. Türk yöneticiler için Ukrayna'dan gelen haberler, savaşın henüz kesinleşmekten çok uzak olduğunu hatırlatıyordu.",
+        "Martta Holokost Türkiye'nin sınırlarına çok yaklaştı. Yunan Trakyası'nın — Türk sınırına kısa bir yolculuk mesafesindeki İskeçe, Gümülcine ve Drama gibi kasabaların — Yahudileri Bulgar polisi tarafından toplanıp ölüme gönderildi; Türkiye ile derin tarihsel bağları olan Selanik'ten de sürgünler başladı. Bu olayların haberleri İstanbul'a mülteciler, Yahudi temsilciler ve diplomatlar aracılığıyla ulaştı. Almanya'ya ya da Bulgaristan'a karşı düşmanca görülebilecek her adımdan kaçınmaya kararlı Türk hükümeti, açık bir protestoda bulunmadı.",
+        "İçeride Varlık Vergisi ülkenin üzerinde ağır bir yük olmayı sürdürüyordu. Borcunu ödeyemeyen erkekler, Anadolu kışının son günlerinde hâlâ Aşkale'deki ve Erzurum'daki kamplarda çalışıyordu; borçlulardan el konulan mallar da açık artırmayla satılmaya devam ediyordu. Gündelik hayat Türklerin çoğu için zordu: Şehirlerde ekmek karneyle dağıtılıyor, fiyatlar 1939'dan bu yana katlanarak artmış bulunuyor, yüz binlerce erkek tarlalarından ve atölyelerinden uzakta silah altında tutuluyordu."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Almanlar, Yeni Dünya ile Eski Dünya arasındaki bağlantıyı koparmaya hiçbir zaman Mart 1943'ün ilk yirmi günündeki kadar yaklaşmadı.",
+        "speaker": "İngiliz Amiralliği, Deniz Kurmayı",
+        "role": "Kraliyet Donanması'nın savaş sonrası resmî değerlendirmesi",
+        "date": "1943-03",
+        "context": "Amirallik Deniz Kurmayı'nın savaştan sonra yazılan tarihçesinin Mart 1943 konvoy muharebelerine ilişkin hükmü; resmî ve sonraki tarih kitaplarında sıkça aktarılır (çeviri).",
+        "sourceIds": [
+          "g08-132",
+          "g08-091"
+        ]
+      },
+      {
+        "quote": "Kocalarımızı geri verin!",
+        "speaker": "Rosenstrasse'deki protestocular",
+        "role": "Tutuklu Yahudi erkeklerin Yahudi olmayan eşleri ve yakınları, Berlin",
+        "date": "1943-03",
+        "context": "Şubat sonu ile mart başındaki protesto sırasında Rosenstrasse'deki Yahudi cemaat binasının önünde tanıkların hatırladığına göre defalarca haykırılan sözler (“Gebt uns unsere Männer wieder!”, çeviri).",
+        "sourceIds": [
+          "g08-098"
+        ]
+      },
+      {
+        "quote": "…bütün sınıflar için, bütün amaçlarla, beşikten mezara zorunlu ulusal sigorta.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1943-03-21",
+        "context": "Savaş sonrası sosyal reformları anlatan ve “Dört Yıllık Plan” diye bilinen radyo konuşması (çeviri).",
+        "sourceIds": [
+          "g08-153",
+          "g08-131"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Glantz ve Jonathan M. House",
+        "work": "When Titans Clashed (“Titanlar Çarpıştığında”, 1995)",
+        "point": "Glantz ve House, Stalingrad zaferiyle sarhoş olan Sovyet liderliğinin ikmal imkânlarının çok ötesine uzanan taarruzlar başlattığını ve bunun Manstein'a aşırı uzamış öncü birlikleri kesip yok etme fırsatı verdiğini gösterir. Ortaya çıkan ve Kursk çevresinde büyük bir çıkıntı oluşturan hat, yazın belirleyici muharebesinin nerede yapılacağını belirledi.",
+        "sourceIds": [
+          "g08-062"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "Why the Allies Won (“Müttefikler Neden Kazandı”, 1995)",
+        "point": "Overy, Müttefiklerin Mart 1943'te Atlantik Muharebesi'ni kaybetmeye çok yaklaştığını ve mayısa kadar yaşanan hızlı dönüşün savaşın belirleyici anlarından biri olduğunu savunur. Bu zafer tek bir buluşla değil; Müttefik sanayisinin ve biliminin artık seferber ettiği uçakların, eskort uçak gemilerinin, daha iyi radarların, istihbaratın ve örgütlenmenin toplam ağırlığıyla kazanıldı.",
+        "sourceIds": [
+          "g08-066"
+        ]
+      },
+      {
+        "historian": "Mark Mazower",
+        "work": "Salonica, City of Ghosts (“Selanik, Hayaletler Şehri”, 2004)",
+        "point": "Mazower, 1943 sürgünlerinin dört yüzyılı aşkın bir süre Selanik'i biçimlendiren Sefarad topluluğunu birkaç ay içinde nasıl yok ettiğini, şehrin kimliğini dönüştürdüğünü ve çok inançlı geçmişinin büyük bölümünü sildiğini anlatır.",
+        "sourceIds": [
+          "g08-079"
+        ]
+      },
+      {
+        "historian": "Peter Hoffmann",
+        "work": "The History of the German Resistance, 1933–1945 (“Alman Direnişinin Tarihi”, 1977)",
+        "point": "Hoffmann, askerî komplonun Hitler'i öldürmeye Temmuz 1944'ten çok önce hazır olduğunu gösterir: 13 ve 21 Mart 1943 girişimleri, komplocuların kararlılık eksikliği yüzünden değil, rastlantılar, Hitler'in önceden kestirilemeyen hareketleri ve sıkı güvenlik önlemleri yüzünden başarısız oldu.",
+        "sourceIds": [
+          "g08-095"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "22",
+        "label": "HX 229 ve SC 122 konvoylarından batırılan ticaret gemisi (16–20 Mart); karşılığında yalnızca bir U-botu kaybedildi"
+      },
+      {
+        "value": "≈ 40",
+        "label": "Savaşın en büyük konvoy muharebesinde HX 229 ve SC 122'ye saldıran U-botu"
+      },
+      {
+        "value": "8 + 4",
+        "label": "Bismarck Denizi Muharebesi'nde batırılan Japon nakliye gemisi ve muhribi; yaklaşık 3.000 kişi öldü"
+      },
+      {
+        "value": "≈ 45.000",
+        "label": "Mart–Ağustos 1943 arasında Selanik'ten Auschwitz'e sürülen Yahudi"
+      },
+      {
+        "value": "11.343",
+        "label": "Martta Bulgaristan'ın işgalindeki Trakya, Makedonya ve Pirot'tan sürülen Yahudi; neredeyse hiçbiri hayatta kalmadı"
+      },
+      {
+        "value": "≈ 48.000–50.000",
+        "label": "Protestolar sayesinde sürgünden kurtulan Bulgaristan Yahudisi"
+      },
+      {
+        "value": "173",
+        "label": "3 Mart'ta Bethnal Green metro istasyonundaki izdihamda hayatını kaybeden kişi"
+      },
+      {
+        "value": "149",
+        "label": "22 Mart'ta katledilen, 75'i çocuk Hatın köylüsü"
+      }
+    ],
+    "whyItMatters": "Mart 1943, Almanya'nın aynı anda birkaç cephede inisiyatifi elinde tuttuğu son aydı. Atlantik'te U-botları Amerika ile İngiltere arasındaki can damarını kesmeye hiç olmadığı kadar yaklaştı; Ukrayna'da Manstein'ın Harkov'u geri alması Almanların özgüvenini tazeledi ve yazın belirleyici muharebesinin yapılacağı Kursk çıkıntısını yarattı. Yine de gidişat çoktan dönmeye başlamıştı: Bismarck Denizi, Müttefik hava gücünün neler yapabileceğini gösterdi, Mareth Hattı düştü ve birkaç hafta içinde Atlantik'teki kriz tersine dönecekti. Bu arada Holokost Balkanlar'a ulaştı — Bulgaristan'daki protestolar ise kamuoyu baskısının hayat kurtarabileceğini gösterdi."
+  },
+  "sourceIds": [
+    "g08-049",
+    "g08-062",
+    "g08-064",
+    "g08-065",
+    "g08-066",
+    "g08-067",
+    "g08-068",
+    "g08-069",
+    "g08-071",
+    "g08-073",
+    "g08-075",
+    "g08-076",
+    "g08-077",
+    "g08-079",
+    "g08-081",
+    "g08-086",
+    "g08-090",
+    "g08-091",
+    "g08-095",
+    "g08-096",
+    "g08-098",
+    "g08-101",
+    "g08-102",
+    "g08-104",
+    "g08-112",
+    "g08-118",
+    "g08-121",
+    "g08-126",
+    "g08-127",
+    "g08-131",
+    "g08-132",
+    "g08-133",
+    "g08-138",
+    "g08-139",
+    "g08-140",
+    "g08-141",
+    "g08-153",
+    "g08-155",
+    "g08-156",
+    "g08-157",
+    "g08-167",
+    "g08-168",
+    "g08-169",
+    "g08-173",
+    "g08-174",
+    "g08-175",
+    "g08-176",
+    "g08-180"
+  ]
+}

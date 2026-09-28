@@ -1,0 +1,697 @@
+{
+  "id": "1943-10",
+  "year": 1943,
+  "month": 10,
+  "theaters": [
+    "holocaust",
+    "resistance",
+    "diplomacy",
+    "mediterranean",
+    "europe-east",
+    "air-war",
+    "atlantic",
+    "pacific",
+    "southeast-asia",
+    "turkey"
+  ],
+  "en": {
+    "title": "Rescue, Revolt and a Spy in Ankara",
+    "dek": "Danes ferried their Jewish neighbours to safety, prisoners broke out of Sobibor, Himmler spoke openly of extermination, the Allies met in Moscow, and a valet in Ankara began selling British secrets.",
+    "summary": [
+      "October 1943 showed both the depth of the Nazi crime and the possibility of resisting it. In Denmark, warned in advance of a German raid, ordinary citizens hid their Jewish neighbours and fishermen ferried more than 7,000 of them across the narrow Øresund strait to neutral Sweden. In Poland, prisoners of the Sobibor death camp killed their SS guards and broke out on 14 October. At almost the same moment, in Posen, Heinrich Himmler told his SS generals in plain words that the Jewish people were being exterminated. In Rome the Germans raided the old Jewish quarter and deported more than a thousand people to Auschwitz.",
+      "On the battlefields, the Red Army fought its way across the Dnieper and liberated Zaporozhye, Melitopol and Dnepropetrovsk. In Italy the Allies entered Naples and crossed the Volturno, and on 13 October Italy declared war on its former ally Germany. Over Schweinfurt the US Eighth Air Force lost another 60 bombers on 'Black Thursday'. In Moscow, the foreign ministers of the United States, Britain and the Soviet Union agreed to create a new international organisation after the war and to punish war criminals, and they discussed bringing Turkey into the war. In Ankara, meanwhile, the Albanian-born valet of the British ambassador walked into the German embassy with photographs of secret documents: the 'Cicero' affair had begun."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-10-01",
+        "text": "Allied troops enter Naples. That night German police begin rounding up Denmark's Jews, but most have already gone into hiding; only a few hundred are caught."
+      },
+      {
+        "date": "1943-10-02",
+        "text": "Sweden publicly announces that it will give refuge to all Danish Jews; fishing boats begin carrying them across the Øresund."
+      },
+      {
+        "date": "1943-10-03",
+        "text": "German troops land on Kos in the Dodecanese (Operation Eisbär); British commandos land at Termoli on Italy's Adriatic coast."
+      },
+      {
+        "date": "1943-10-04",
+        "text": "Kos falls to the Germans, who then murder about a hundred captured Italian officers; Corsica is completely liberated."
+      },
+      {
+        "date": "1943-10-04",
+        "text": "In Posen, Heinrich Himmler speaks to SS generals about 'the extermination of the Jewish race'; two days later he addresses the Nazi party's regional leaders there."
+      },
+      {
+        "date": "1943-10-06",
+        "text": "Night of 6–7 October, Battle of Vella Lavella in the Solomons: a US destroyer and a Japanese destroyer are sunk as the Japanese evacuate the island's garrison."
+      },
+      {
+        "date": "1943-10-07",
+        "text": "On Wake Island, Japanese forces murder the 98 American civilian workers held there since 1941."
+      },
+      {
+        "date": "1943-10-09",
+        "text": "Soviet forces clear the Taman Peninsula, ending the Battle of the Caucasus."
+      },
+      {
+        "date": "1943-10-12",
+        "text": "Churchill announces that Portugal, Britain's oldest ally, will allow British forces to use bases in the Azores; that night the US Fifth Army begins crossing the Volturno River."
+      },
+      {
+        "date": "1943-10-13",
+        "text": "Italy declares war on Germany; the Allies recognise it as a 'co-belligerent'."
+      },
+      {
+        "date": "1943-10-14",
+        "text": "Prisoners at Sobibor, led by Leon Feldhendler and Alexander Pechersky, kill SS guards and break out; about 300 escape."
+      },
+      {
+        "date": "1943-10-14",
+        "text": "'Black Thursday': 60 of 291 B-17 bombers are shot down on the second American raid on Schweinfurt."
+      },
+      {
+        "date": "1943-10-14",
+        "text": "Soviet troops take Zaporozhye on the Dnieper; in Manila, Japan proclaims a nominally independent Philippine Republic under José P. Laurel."
+      },
+      {
+        "date": "1943-10-16",
+        "text": "German police raid the Jewish quarter of Rome and arrest more than 1,200 people."
+      },
+      {
+        "date": "1943-10-17",
+        "text": "The two halves of the Burma–Thailand 'Death Railway', built by Allied prisoners of war and Asian labourers, are joined."
+      },
+      {
+        "date": "1943-10-18",
+        "text": "More than 1,000 Jews from Rome are deported to Auschwitz; only 16 will survive."
+      },
+      {
+        "date": "1943-10-19",
+        "text": "The Moscow Conference of Foreign Ministers opens with Cordell Hull, Anthony Eden and Vyacheslav Molotov."
+      },
+      {
+        "date": "1943-10-20",
+        "text": "The Soviet fronts in Ukraine are renamed the 1st to 4th Ukrainian Fronts; Field Marshal Wavell is sworn in as Viceroy of India as the Bengal famine peaks."
+      },
+      {
+        "date": "1943-10-21",
+        "text": "Subhas Chandra Bose proclaims a Provisional Government of Free India in Singapore; in Minsk, the Germans begin the final liquidation of the ghetto."
+      },
+      {
+        "date": "1943-10-22",
+        "text": "Night of 22–23 October: an RAF raid starts a firestorm in Kassel, killing thousands of people."
+      },
+      {
+        "date": "1943-10-23",
+        "text": "After weeks of bitter fighting, the Red Army liberates Melitopol, opening the way to the Crimea."
+      },
+      {
+        "date": "1943-10-25",
+        "text": "Soviet troops liberate Dnepropetrovsk and Dneprodzerzhinsk."
+      },
+      {
+        "date": "1943-10-26",
+        "text": "In Ankara, Elyesa Bazna, valet to British Ambassador Sir Hughe Knatchbull-Hugessen, offers the German embassy photographs of secret documents; he is given the codename 'Cicero'."
+      },
+      {
+        "date": "1943-10-27",
+        "text": "New Zealand troops land in the Treasury Islands, a step towards Bougainville."
+      },
+      {
+        "date": "1943-10-29",
+        "text": "Turkey marks the twentieth anniversary of the proclamation of the Republic."
+      },
+      {
+        "date": "1943-10-30",
+        "text": "The Moscow Conference ends with declarations on a future world organisation, on Italy, on Austria and on German atrocities; Stalin tells Hull the USSR will fight Japan once Germany is defeated."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "holocaust",
+        "heading": "Denmark: A Nation Rescues Its Jews",
+        "paragraphs": [
+          "After the Danish government stopped functioning on 29 August, the German plenipotentiary Werner Best proposed to Berlin that Denmark's Jews — about 7,500 people, including refugees from Germany and Central Europe — be deported, and Hitler agreed. The round-up was timed for the night of 1–2 October, at the end of the Jewish New Year holiday. But at the end of September a German diplomat, the shipping attaché Georg Ferdinand Duckwitz, secretly warned Danish Social Democratic politicians. On the morning of 29 September Rabbi Marcus Melchior told the congregation in Copenhagen's synagogue not to stay at home.",
+          "The warning spread by word of mouth: through friends, colleagues, students, doctors and even strangers on trams. Within hours, Jewish families left their flats and were hidden by Danish neighbours, in summer houses, churches, and hospitals, where some were admitted under false names. When German police went from door to door on the night of 1–2 October, they found most homes empty. They arrested only a few hundred people, many of them elderly. Across Denmark, the civil service, the churches, the universities and the resistance joined the effort.",
+          "The next step was to reach neutral Sweden, visible across the Øresund strait, only a few kilometres wide at its narrowest. On 2 October Sweden announced publicly that it would take in all Danish Jews; the physicist Niels Bohr, who had himself escaped to Sweden, pressed the Swedish government to make that promise. Over the following three weeks fishermen and other boat owners carried people across at night, hidden under nets or in holds, often in exchange for money raised by Jewish families and Danish donors. German patrols in the strait were surprisingly lax.",
+          "By the end of October about 7,200 Jews and some 700 non-Jewish relatives had reached Sweden. About 470 Danish Jews were caught and deported to the Theresienstadt ghetto in German-occupied Bohemia, where Danish officials kept asking about them and sending parcels; around 50 of them died, but most survived. The historian Bo Lidegaard argues that the rescue succeeded because Danish society had never accepted the idea that Jews were anything other than fellow citizens — and because even some German officials had little appetite for the crime."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Posen, Rome and Sobibor",
+        "paragraphs": [
+          "On 4 October, in the town hall of Posen (Poznań), Heinrich Himmler spoke for about three hours to a gathering of SS generals. In one passage he turned to what he called a grave chapter that should be discussed among themselves but never in public: 'I mean the clearing out of the Jews, the extermination of the Jewish race.' He praised his men for having carried out this task while remaining, as he put it, 'decent', and called it a page of glory that would never be written. The speech was recorded, and its text was later used as evidence at the Nuremberg trials.",
+          "Two days later Himmler spoke in similar terms to the Nazi party's senior leaders and regional governors, also in Posen. Historians such as Peter Longerich see the purpose of these speeches as binding the SS and party elite to the regime by making them knowing accomplices: with the war going badly, everyone in the leadership was to understand that there was no way back. The speeches are among the clearest documents showing that the murder of Europe's Jews was deliberate state policy, known and approved at the top.",
+          "In Rome, the Jewish community had paid the gold demanded by the SS in September. It did not help. At dawn on 16 October German police sealed off the old ghetto near the Tiber and went from house to house with lists. More than 1,200 people were seized; after some were released as non-Jews or members of mixed families, 1,023 were deported to Auschwitz on 18 October. Only 16 came back. Pope Pius XII made no public protest, a silence that is still debated, but thousands of Roman Jews found shelter in convents, monasteries and private homes during the months of occupation.",
+          "At Sobibor, in eastern Poland, where somewhere between about 170,000 and 250,000 people — almost all Jews — had been murdered since the spring of 1942, the surviving prisoners knew the camp was being run down. A secret committee led by Leon Feldhendler, a Polish Jew, gained a military leader in September when Alexander Pechersky, a Soviet-Jewish officer, arrived on a transport from Minsk. On the afternoon of 14 October the prisoners lured SS men one by one into workshops and killed them, then stormed the gates and fences.",
+          "About 300 of the roughly 600 prisoners in the camp got out; many died in the surrounding minefields or were hunted down, but around 50 to 60 survived the war. Pechersky led a group east to join Soviet partisans. It was the largest successful escape from a Nazi death camp. Shortly afterwards Himmler ordered Sobibor closed; the remaining prisoners were murdered, the buildings demolished and trees planted over the site. Days later, on 3 November, the SS would kill tens of thousands of Jewish forced labourers in the Lublin district in a single operation."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "The Moscow Conference: Planning the Peace",
+        "paragraphs": [
+          "Stalin's complaint in August that he was being treated as a spectator led to the first high-level meeting of the three Allied foreign ministers. From 19 to 30 October, the elderly American Secretary of State Cordell Hull, Britain's Foreign Secretary Anthony Eden and the Soviet Commissar for Foreign Affairs Vyacheslav Molotov met in Moscow. The Soviets wanted above all a firm promise of a second front in France in 1944; the British and Americans informed them of the Overlord plans. Hull's main goal was to win Soviet support for a new world organisation to replace the failed League of Nations.",
+          "He succeeded. The Declaration of Four Nations on General Security, signed on 30 October by the three ministers and by China's ambassador in Moscow, Foo Ping-sheung, committed the great powers to create 'at the earliest practicable date' a general international organisation based on the sovereign equality of all peace-loving states. This was the first formal step towards the United Nations. It also confirmed China's place among the great powers, an American wish that the British and Soviets accepted with some reluctance.",
+          "The ministers issued further declarations. The Declaration on Italy demanded the destruction of Fascism and the restoration of democratic freedoms. The Declaration on Austria called Austria 'the first free country to fall a victim to Hitlerite aggression' and declared the 1938 annexation null and void. The Statement on Atrocities, signed in the names of Roosevelt, Churchill and Stalin, warned that Germans responsible for atrocities would be sent back to the countries where they had committed their crimes to be judged there, while the major criminals would be punished by a joint decision of the Allies. A European Advisory Commission was set up in London to plan the post-war treatment of Germany.",
+          "The conference also discussed neutral countries. Molotov pressed hard for Turkey to be brought into the war at once and asked for Swedish air bases; Eden agreed that Britain would urge Ankara to enter the war before the end of the year, while Hull avoided firm commitments. At the closing banquet Stalin told Hull, privately and without prompting, that the Soviet Union would join the war against Japan after Germany's defeat. Hull returned home triumphant, believing that great-power cooperation could replace the old politics of spheres of influence."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Italy: From Naples to the Winter Line",
+        "paragraphs": [
+          "On 1 October Allied troops entered Naples, a city of hungry people, broken water mains and a harbour choked with sunken ships. Engineers worked around the clock to clear the port, and within weeks it was handling thousands of tons of supplies a day. But the Germans had no intention of giving up the rest of Italy. Kesselring persuaded Hitler that the Allies could be held far south of Rome, in the mountains, using a series of defensive lines across the narrowest part of the peninsula.",
+          "The Allies now faced a pattern that would last for months. On the western side, the US Fifth Army crossed the Volturno River in heavy rain from the night of 12–13 October; on the Adriatic side, British commandos landed behind German lines at Termoli on 3 October, and the Eighth Army advanced to the Trigno and then the Sangro rivers. Each river, ridge and village had to be fought for. Autumn rains turned roads into mud and valleys into lakes, and German engineers blew every bridge and culvert.",
+          "On 13 October the royal government in Brindisi took the step the Allies had been waiting for: Italy declared war on Germany. The United States, Britain and the Soviet Union recognised Italy as a 'co-belligerent' — not a full ally, but a country now fighting on their side. Italian soldiers formed a small motorised group to fight alongside the Allies, and Italian sailors, airmen and workers supported the Allied war effort. In the north, meanwhile, Mussolini's republic began to recruit an army and to hunt down anti-Fascists.",
+          "In the Aegean the September gamble was already failing. On 3 October German troops landed on Kos, supported by overwhelming air power, and the island fell the next day. Some 1,400 British soldiers and several thousand Italians were captured, and the Germans murdered about a hundred captured Italian officers. Some survivors escaped in small boats to the nearby Turkish coast. Leros, now without its only nearby airfield, was bombed almost daily. Churchill appealed to Eisenhower for help, but the Americans refused to divert forces from Italy."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "The Battle of the Dnieper",
+        "paragraphs": [
+          "By October the Germans had pulled most of their forces behind the Dnieper, a river up to a kilometre or more wide in places, whose high western bank made a natural fortress. Hitler called it the 'East Wall'. But the Red Army already held footholds on the far side, and throughout October it fought to widen them. South of Kiev, two Soviet attempts to break out of the Bukrin bend in mid- and late October failed against German armour dug in on the hills. Vatutin's staff then began a daring secret redeployment: an entire tank army was moved north, across two rivers, to the Lyutezh bridgehead above Kiev, ready for a new blow in November.",
+          "Further south the Soviets had more success. On 14 October, after a night assault, the Southwestern Front took Zaporozhye, the industrial city whose great hydroelectric dam, a showpiece of Soviet industrialisation, had been wrecked by the retreating Germans. On 23 October, after weeks of costly frontal attacks against a fortified German line on the Molochnaya River, Fyodor Tolbukhin's troops liberated Melitopol and broke into the open steppe towards the Crimea. On 25 October Soviet troops liberated Dnepropetrovsk, after Konev's forces had broken out of their bridgeheads south-east of Kremenchug and threatened the Germans from behind.",
+          "On 20 October the Soviet fronts in Ukraine were renamed to reflect their new mission: the Voronezh, Steppe, Southwestern and Southern Fronts became the 1st, 2nd, 3rd and 4th Ukrainian Fronts. The names were a statement of intent — the whole of Ukraine was to be freed. The fighting on the Dnieper, which lasted from late summer to December and involved millions of soldiers, was among the largest and bloodiest operations of the war. Soviet losses were very heavy, but the Germans, lacking reserves, could not throw the Soviets back into the river.",
+          "Hitler made the situation worse by insisting that every position be held. He refused to give up the Nikopol bridgehead, with its manganese mines, and he insisted on keeping the Crimea. The peninsula, he argued, could not be abandoned because Soviet bombers based there would threaten the Romanian oilfields, and its loss could influence neutral Turkey and wavering allies such as Romania and Bulgaria. As a result, the German 17th Army stayed in the Crimea even as Soviet troops approached the narrow neck of land that connects it to the mainland."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Black Thursday and the Battle for the Atlantic Skies",
+        "paragraphs": [
+          "The US Eighth Air Force still believed that heavily armed bombers flying in tight formations could fight their way to targets deep inside Germany. The second week of October destroyed that belief. After costly raids on Bremen, Marienburg and Münster, on 14 October 291 B-17s set out again for the ball-bearing factories of Schweinfurt. Their escort fighters had to turn back at the German border. German fighters attacked the formations for hours, from every direction. Sixty bombers were shot down, several more crashed in England, and about 600 airmen were killed or captured.",
+          "The damage to Schweinfurt was serious but temporary: the Germans repaired the factories, dispersed production and bought ball bearings from neutral Sweden and Switzerland. The Americans drew the necessary conclusion and suspended deep unescorted raids into Germany until long-range escort fighters — above all the P-51 Mustang — became available in numbers early in 1944. 'Black Thursday' became a byword for the heaviest losses the American bomber crews had yet suffered. For a few months, the Luftwaffe had won the daylight battle over the Reich.",
+          "At night, RAF Bomber Command continued its area offensive. On the night of 22–23 October a raid on Kassel produced another firestorm, and thousands of people died — estimates range up to about 10,000. Arthur Harris was already planning a much bigger campaign against Berlin. In German cities, the bombing now shaped everyday life: nights in cellars and bunkers, children evacuated to the countryside, and whole districts reduced to rubble.",
+          "Over the Atlantic, Allied air power was closing the last gap in the convoy routes. On 12 October Churchill told the House of Commons that Portugal, invoking the Anglo-Portuguese alliance of 1373, would allow Britain to use bases in the Azores. British aircraft were soon flying from the islands, covering the mid-Atlantic stretch that land-based aircraft could not previously reach. The U-boats' attempt to return to the convoy routes that autumn cost them heavily and achieved little; the Battle of the Atlantic, decided in May, was not going to turn again."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "The Pacific: Closing on Rabaul",
+        "paragraphs": [
+          "In the central Solomons, the Japanese recognised that they could no longer hold their positions. In late September and early October they evacuated about 9,000 troops from Kolombangara by night, and on the night of 6–7 October they took off the garrison of Vella Lavella; in a confused naval action off the island a US destroyer and a Japanese destroyer were sunk. The next target for Admiral William Halsey's forces was Bougainville, the largest of the Solomon Islands, close enough to Rabaul for fighters to escort bombers against it.",
+          "To prepare the way, New Zealand troops landed in the Treasury Islands on 27 October, and US Marines raided Choiseul the next day to distract the Japanese. From New Guinea, General George Kenney's Fifth Air Force launched large raids against Rabaul, beginning on 12 October. In New Guinea itself, Australian troops beat off a strong Japanese counter-attack at Finschhafen in mid-October. The Allied pincer — Halsey from the Solomons and MacArthur from New Guinea — was closing on the great base.",
+          "The war in the Pacific was also a war of atrocities. On Wake Island, captured by Japan in December 1941, 98 American civilian construction workers had been kept as forced labourers. After an American carrier raid in early October, the Japanese commander, fearing a landing, had them murdered on 7 October. One prisoner who escaped for a time carved a short message on a rock before he was caught. The commander was tried and sentenced to death after the war."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Asia: The Death Railway, Puppet States and Famine",
+        "paragraphs": [
+          "On 17 October the two halves of the Burma–Thailand railway met near Konkoita in the Thai jungle. The Japanese had built the line — about 415 kilometres long — in just over a year, to supply their army in Burma without using the dangerous sea routes. The work was done by around 60,000 Allied prisoners of war and far larger numbers of Asian labourers, many of them lured or forced from Malaya, Burma, Thailand and the Dutch East Indies. Starvation, disease, brutal treatment and exhaustion killed some 12,000 of the prisoners and, by many estimates, 80,000 to 100,000 or more of the Asian workers. It became known as the 'Death Railway'.",
+          "Japan tried to win Asian support by creating nominally independent governments. On 14 October it proclaimed a Republic of the Philippines under José P. Laurel. On 21 October, in Singapore, Subhas Chandra Bose proclaimed the Provisional Government of Free India (Azad Hind), which soon declared war on Britain and the United States. Many Asian nationalists hated European colonialism, but the Japanese occupation brought its own brutality, forced labour and economic ruin, and real power remained in Japanese hands.",
+          "In British India, the Bengal famine reached its peak. Rice prices had risen several times over, and the starving poured into Calcutta, where people died on the pavements. On 20 October Field Marshal Archibald Wavell was sworn in as Viceroy. Unlike his predecessor, he went to Calcutta within days to see the situation for himself and ordered the army to help move and distribute food and to set up relief camps. His urgent requests to London for more grain imports were only partly met, as the War Cabinet, short of shipping, gave priority to other needs.",
+          "The famine killed an estimated 2 to 3 million people in 1943–44, most of them rural labourers, fishermen and artisans who could no longer afford food. Its causes are still debated: the loss of Burmese rice, a cyclone and crop disease in 1942, wartime inflation, hoarding, the removal of boats and rice from coastal areas for fear of a Japanese invasion, and the slow response of officials in Bengal, Delhi and London all played a part. For many Indians it became one of the most bitter memories of British rule."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: Pressure from Moscow, and 'Cicero' in Ankara",
+      "paragraphs": [
+        "October brought Turkey two unwelcome kinds of attention. At the Moscow Conference, Molotov pressed for Turkey to be pushed into the war immediately, so that it would open the Straits and the Balkans to the Allies and draw German divisions away from the Eastern Front. Eden agreed that Britain would urge Ankara to join before the end of the year. In the Aegean, meanwhile, the Germans retook Kos on 3–4 October; British and Italian survivors crossed in small boats to the Turkish coast near Bodrum, where many were quietly helped on their way. For President İnönü and Foreign Minister Numan Menemencioğlu, the lesson of Kos was obvious: without strong air power, the Allies could not protect even an island — let alone Istanbul.",
+        "At the same time Ankara became the stage for one of the most famous spy stories of the war. Elyesa Bazna, born in 1904 in Pristina, then an Ottoman town and today in Kosovo, had worked as a servant for several diplomats before becoming valet to the British ambassador, Sir Hughe Knatchbull-Hugessen. He secretly photographed documents that the ambassador took home from the embassy. On 26 October he offered the films to the German embassy for £20,000. He was handled by Ludwig Moyzisch, an SS intelligence officer working under diplomatic cover, and Ambassador Franz von Papen gave him the codename 'Cicero', because his documents 'spoke' so eloquently.",
+        "Over the following months Cicero delivered photographs of telegrams between London and Ankara that revealed Allied pressure on Turkey, the results of the great conferences of the autumn, and even the codename 'Overlord'. Yet Berlin never fully exploited them. Ribbentrop and the SS intelligence chiefs distrusted each other and suspected a British trick, and the documents said little about the time and place of the invasion. Cicero was paid lavishly in British banknotes, many of which turned out after the war to be German forgeries. The affair showed how Ankara and Istanbul had become crossroads for spies of every nation — and how carefully the neutral Turkish government had to move in a city full of listening ears as it marked the twentieth anniversary of the Republic on 29 October."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "I mean the clearing out of the Jews, the extermination of the Jewish race. … This is a page of glory in our history which has never been written and is never to be written.",
+        "speaker": "Heinrich Himmler",
+        "role": "Reichsführer-SS",
+        "date": "1943-10-04",
+        "context": "Speech to SS generals in the town hall of Posen (Poznań); standard English translation of Nuremberg document 1919-PS.",
+        "sourceIds": [
+          "g09-075",
+          "g09-074"
+        ]
+      },
+      {
+        "quote": "I have an announcement to make to the House arising out of the treaty signed between this country and Portugal in the year 1373…",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1943-10-12",
+        "context": "Statement in the House of Commons announcing British use of bases in the Azores.",
+        "sourceIds": [
+          "g09-152"
+        ]
+      },
+      {
+        "quote": "…they recognize the necessity of establishing at the earliest practicable date a general international organization, based on the principle of the sovereign equality of all peace-loving states…",
+        "speaker": "Declaration of Four Nations on General Security",
+        "role": "Signed by the foreign ministers of the USA, UK and USSR and the Chinese ambassador",
+        "date": "1943-10-30",
+        "context": "Moscow Conference of Foreign Ministers; the first formal commitment to what became the United Nations.",
+        "sourceIds": [
+          "g09-097"
+        ]
+      },
+      {
+        "quote": "…Austria, the first free country to fall a victim to Hitlerite aggression, shall be liberated from German domination.",
+        "speaker": "Moscow Declaration on Austria",
+        "role": "Governments of the USA, UK and USSR",
+        "date": "1943-10-30",
+        "context": "Declaration issued at the end of the Moscow Conference, published on 1 November 1943.",
+        "sourceIds": [
+          "g09-097"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Bo Lidegaard",
+        "work": "Countrymen (2013)",
+        "point": "Lidegaard argues that the rescue of Denmark's Jews was not a miracle but the product of a society in which democratic institutions had survived the occupation and in which Jews were regarded simply as fellow citizens; this, combined with German officials' reluctance to provoke Danish resistance, made mass deportation impossible.",
+        "sourceIds": [
+          "g09-070"
+        ]
+      },
+      {
+        "historian": "Peter Longerich",
+        "work": "Heinrich Himmler (2012)",
+        "point": "Longerich reads the Posen speeches as a deliberate act of complicity: by speaking openly of the extermination to SS generals and party leaders, Himmler bound the Nazi elite to the crime and to each other at a moment when the war was turning against Germany.",
+        "sourceIds": [
+          "g09-074"
+        ]
+      },
+      {
+        "historian": "Donald L. Miller",
+        "work": "Masters of the Air (2006)",
+        "point": "Miller describes Black Thursday as the moment when the Eighth Air Force's faith in the self-defending bomber collapsed: the Luftwaffe temporarily won control of the daylight skies over Germany, and only the arrival of long-range escort fighters in 1944 reversed the balance.",
+        "sourceIds": [
+          "g09-080"
+        ]
+      },
+      {
+        "historian": "Richard Wires",
+        "work": "The Cicero Spy Affair (1999)",
+        "point": "Wires concludes that Cicero's documents were genuine and valuable, especially on Allied pressure on Turkey, but that suspicion and rivalry between Ribbentrop's Foreign Ministry and the SS intelligence service prevented Berlin from making real use of them; the affair exposed serious lapses in British embassy security.",
+        "sourceIds": [
+          "g09-095"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 7,200",
+        "label": "Danish Jews ferried to safety in Sweden, with about 700 non-Jewish relatives"
+      },
+      {
+        "value": "≈ 470 / ≈ 50",
+        "label": "Danish Jews deported to Theresienstadt / who died there"
+      },
+      {
+        "value": "1,023 / 16",
+        "label": "Jews of Rome deported to Auschwitz on 18 October / survivors"
+      },
+      {
+        "value": "≈ 300 / ≈ 50–60",
+        "label": "prisoners who escaped from Sobibor on 14 October / who survived the war"
+      },
+      {
+        "value": "60 of 291",
+        "label": "B-17 bombers shot down on 'Black Thursday', 14 October"
+      },
+      {
+        "value": "≈ 415 km",
+        "label": "length of the Burma–Thailand 'Death Railway', completed on 17 October"
+      },
+      {
+        "value": "≈ 12,000 / 80,000–100,000+",
+        "label": "Allied prisoners / Asian labourers who died building it — estimates vary"
+      },
+      {
+        "value": "≈ 2–3 million",
+        "label": "deaths in the Bengal famine of 1943–44 — estimates vary"
+      }
+    ],
+    "whyItMatters": "October 1943 revealed the moral stakes of the war with unusual clarity. At Posen, Himmler put the genocide of the Jews into words; in Rome and Minsk his police carried it on; yet in Denmark a whole society showed that deportation could be thwarted, and at Sobibor prisoners proved that even a death camp could be defied. Diplomatically, the Moscow Conference laid the first stone of the United Nations and the principle that war criminals would be tried. Militarily, the Red Army tore open the Dnieper line while the Americans learned the price of unescorted bombing. For Turkey, Moscow's demands and the Cicero affair signalled that neutrality was becoming ever harder to defend."
+  },
+  "tr": {
+    "title": "Kurtarış, İsyan ve Ankara'da Bir Casus",
+    "dek": "Danimarkalılar Yahudi komşularını güvenli yere taşıdı, tutsaklar Sobibor'dan kaçtı, Himmler imhadan açıkça söz etti, Müttefikler Moskova'da toplandı ve Ankara'da bir uşak İngiliz sırlarını satmaya başladı.",
+    "summary": [
+      "Ekim 1943, hem Nazi suçunun derinliğini hem de ona direnmenin mümkün olduğunu gösterdi. Danimarka'da, bir Alman baskınından önceden haberdar olan sıradan yurttaşlar Yahudi komşularını sakladı; balıkçılar da 7.000'i aşkın kişiyi dar Øresund Boğazı'ndan tarafsız İsveç'e taşıdı. Polonya'da Sobibor imha kampının tutsakları 14 Ekim'de SS muhafızlarını öldürüp kamptan kaçtı. Neredeyse aynı günlerde Posen'de Heinrich Himmler, SS generallerine Yahudi halkının yok edilmekte olduğunu açık sözlerle anlattı. Roma'da Almanlar eski Yahudi mahallesini basarak bin kişiden fazlasını Auschwitz'e sürdü. Bu olaylar, soykırımın ne kadar sistemli olduğunu ama ona karşı çıkmanın da mümkün olduğunu kanıtladı.",
+      "Savaş alanlarında Kızıl Ordu Dinyeper'i aşmak için savaştı ve Zaporijya'yı, Melitopol'ü ve Dnepropetrovsk'u kurtardı. İtalya'da Müttefikler Napoli'ye girip Volturno'yu geçti; 13 Ekim'de İtalya eski müttefiki Almanya'ya savaş ilan etti. ABD 8. Hava Ordusu, \"Kara Perşembe\" günü Schweinfurt semalarında 60 bombardıman uçağını daha kaybetti. Moskova'da ABD, İngiltere ve Sovyetler Birliği'nin dışişleri bakanları savaştan sonra yeni bir uluslararası örgüt kurmak ve savaş suçlularını cezalandırmak konusunda anlaştı; Türkiye'nin savaşa sokulmasını da görüştüler. Bu arada Ankara'da, İngiliz büyükelçisinin Arnavut asıllı uşağı gizli belgelerin fotoğraflarıyla Alman büyükelçiliğine gitti: \"Çiçero\" olayı başlamıştı. Ekim ayı, savaşın hem cephelerde hem de masa başında yeni bir evreye girdiğini gösteriyordu."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-10-01",
+        "text": "Müttefik birlikleri Napoli'ye girer. O gece Alman polisi Danimarka Yahudilerini toplamaya başlar; ama çoğu çoktan saklanmıştır ve yalnızca birkaç yüz kişi yakalanır."
+      },
+      {
+        "date": "1943-10-02",
+        "text": "İsveç, bütün Danimarka Yahudilerine kapılarını açacağını resmen duyurur; balıkçı tekneleri onları Øresund'un karşı yakasına taşımaya başlar."
+      },
+      {
+        "date": "1943-10-03",
+        "text": "Alman birlikleri Oniki Ada'daki İstanköy'e (Kos) çıkar (Kutup Ayısı Harekâtı); İngiliz komandoları İtalya'nın Adriyatik kıyısındaki Termoli'ye çıkar."
+      },
+      {
+        "date": "1943-10-04",
+        "text": "İstanköy Almanların eline geçer; Almanlar esir aldıkları yüz kadar İtalyan subayını katleder. Korsika tamamen kurtarılır."
+      },
+      {
+        "date": "1943-10-04",
+        "text": "Heinrich Himmler, Posen'de SS generallerine \"Yahudi ırkının imhası\"ndan söz eder; iki gün sonra orada Nazi partisinin bölge yöneticilerine de hitap eder."
+      },
+      {
+        "date": "1943-10-06",
+        "text": "6-7 Ekim gecesi Solomonlar'da Vella Lavella Muharebesi: Japonlar adadaki garnizonu tahliye ederken bir ABD muhribi ile bir Japon muhribi batar."
+      },
+      {
+        "date": "1943-10-07",
+        "text": "Wake Adası'nda Japon kuvvetleri, 1941'den beri burada tutulan 98 Amerikalı sivil işçiyi katleder."
+      },
+      {
+        "date": "1943-10-09",
+        "text": "Sovyet kuvvetleri Taman Yarımadası'nı temizler ve Kafkasya Muharebesi sona erer."
+      },
+      {
+        "date": "1943-10-12",
+        "text": "Churchill, İngiltere'nin en eski müttefiki Portekiz'in İngiliz kuvvetlerine Azor Adaları'ndaki üsleri kullandıracağını duyurur; o gece ABD 5. Ordusu Volturno Nehri'ni geçmeye başlar."
+      },
+      {
+        "date": "1943-10-13",
+        "text": "İtalya Almanya'ya savaş ilan eder; Müttefikler onu \"birlikte savaşan ülke\" (co-belligerent) olarak tanır."
+      },
+      {
+        "date": "1943-10-14",
+        "text": "Leon Feldhendler ile Aleksandr Peçerski önderliğindeki Sobibor tutsakları SS muhafızlarını öldürüp kamptan kaçar; 300 kadarı kurtulur."
+      },
+      {
+        "date": "1943-10-14",
+        "text": "\"Kara Perşembe\": Schweinfurt'a yapılan ikinci Amerikan akınında 291 B-17'den 60'ı düşürülür."
+      },
+      {
+        "date": "1943-10-14",
+        "text": "Sovyet birlikleri Dinyeper kıyısındaki Zaporijya'yı alır; Manila'da Japonya, José P. Laurel yönetiminde sözde bağımsız bir Filipin Cumhuriyeti ilan eder."
+      },
+      {
+        "date": "1943-10-16",
+        "text": "Alman polisi Roma'nın Yahudi mahallesini basar ve 1.200'ü aşkın kişiyi yakalar."
+      },
+      {
+        "date": "1943-10-17",
+        "text": "Müttefik savaş esirleri ve Asyalı işçiler tarafından inşa edilen Birmanya-Tayland \"Ölüm Demiryolu\"nun iki ucu birleştirilir."
+      },
+      {
+        "date": "1943-10-18",
+        "text": "Roma'dan 1.000'i aşkın Yahudi Auschwitz'e sürülür; bunlardan yalnızca 16'sı hayatta kalacaktır."
+      },
+      {
+        "date": "1943-10-19",
+        "text": "Moskova Dışişleri Bakanları Konferansı Cordell Hull, Anthony Eden ve Vyaçeslav Molotov'un katılımıyla açılır."
+      },
+      {
+        "date": "1943-10-20",
+        "text": "Ukrayna'daki Sovyet cephelerinin adı 1'den 4'e kadar Ukrayna cepheleri olarak değiştirilir; Bengal kıtlığı doruğa ulaşırken Mareşal Wavell Hindistan Genel Valisi olarak yemin eder."
+      },
+      {
+        "date": "1943-10-21",
+        "text": "Subhas Chandra Bose Singapur'da Geçici Özgür Hindistan Hükümeti'ni ilan eder; Minsk'te Almanlar gettonun son tasfiyesine başlar."
+      },
+      {
+        "date": "1943-10-22",
+        "text": "22-23 Ekim gecesi: RAF'ın Kassel akını bir ateş fırtınası başlatır ve binlerce kişinin ölümüne yol açar."
+      },
+      {
+        "date": "1943-10-23",
+        "text": "Haftalar süren kanlı çarpışmaların ardından Kızıl Ordu Melitopol'ü kurtarır ve Kırım'ın yolunu açar."
+      },
+      {
+        "date": "1943-10-25",
+        "text": "Sovyet birlikleri Dnepropetrovsk'u ve Dneprodzerjinsk'i kurtarır."
+      },
+      {
+        "date": "1943-10-26",
+        "text": "Ankara'da İngiliz Büyükelçisi Sir Hughe Knatchbull-Hugessen'in uşağı İlyas (Elyesa) Bazna, gizli belgelerin fotoğraflarını Alman büyükelçiliğine önerir; kendisine \"Çiçero\" kod adı verilir."
+      },
+      {
+        "date": "1943-10-27",
+        "text": "Yeni Zelanda birlikleri, Bougainville yolunda bir adım olarak Treasury Adaları'na çıkar."
+      },
+      {
+        "date": "1943-10-29",
+        "text": "Türkiye, Cumhuriyet'in ilanının yirminci yıl dönümünü kutlar."
+      },
+      {
+        "date": "1943-10-30",
+        "text": "Moskova Konferansı; gelecekteki dünya örgütü, İtalya, Avusturya ve Alman vahşeti hakkındaki bildirilerle sona erer; Stalin, Hull'a Almanya yenildikten sonra SSCB'nin Japonya'ya karşı savaşacağını söyler."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "holocaust",
+        "heading": "Danimarka: Bir Ulus Yahudilerini Kurtarıyor",
+        "paragraphs": [
+          "Danimarka hükümeti 29 Ağustos'ta görevini bıraktıktan sonra Almanya'nın tam yetkili temsilcisi Werner Best, Almanya'dan ve Orta Avrupa'dan gelen mülteciler de dahil yaklaşık 7.500 kişilik Danimarka Yahudi topluluğunun sürülmesini Berlin'e önerdi; Hitler de kabul etti. Baskın, Yahudi Yeni Yılı bayramının sonuna denk gelen 1-2 Ekim gecesine ayarlandı. Ama eylül sonunda Alman diplomat, denizcilik ataşesi Georg Ferdinand Duckwitz, Danimarkalı sosyal demokrat politikacıları gizlice uyardı. 29 Eylül sabahı Haham Marcus Melchior, Kopenhag sinagogundaki cemaate evlerinde kalmamalarını söyledi.",
+          "Uyarı ağızdan ağıza yayıldı: Arkadaşlar, iş arkadaşları, öğrenciler, doktorlar, hatta tramvaydaki yabancılar aracılığıyla. Birkaç saat içinde Yahudi aileler evlerini terk etti ve Danimarkalı komşularının yanında, yazlık evlerde, kiliselerde ve bazılarının takma adlarla yatırıldığı hastanelerde saklandı. Alman polisi 1-2 Ekim gecesi kapı kapı dolaştığında evlerin çoğunu boş buldu. Çoğu yaşlı olan yalnızca birkaç yüz kişiyi yakalayabildi. Danimarka'nın dört bir yanında devlet memurları, kiliseler, üniversiteler ve direniş örgütleri bu çabaya katıldı. Bu kendiliğinden doğan dayanışma, kurtarışın temelini oluşturdu.",
+          "Sıradaki adım, en dar yerinde yalnızca birkaç kilometre genişliğindeki Øresund Boğazı'nın karşısında görünen tarafsız İsveç'e ulaşmaktı. 2 Ekim'de İsveç, bütün Danimarka Yahudilerini kabul edeceğini resmen duyurdu; kendisi de İsveç'e kaçmış olan fizikçi Niels Bohr, İsveç hükümetini bu sözü vermeye zorlamıştı. İzleyen üç hafta boyunca balıkçılar ve öteki tekne sahipleri insanları geceleri, ağların altında ya da ambarlarda saklayarak karşıya geçirdi; bu yolculukların parası çoğu zaman Yahudi aileler ve Danimarkalı bağışçılar tarafından ödendi. Boğazdaki Alman devriyeleri şaşırtıcı derecede gevşek davrandı.",
+          "Ekim sonuna gelindiğinde yaklaşık 7.200 Yahudi ile Yahudi olmayan 700 kadar yakınları İsveç'e ulaşmıştı. Yakalanan 470 kadar Danimarkalı Yahudi, Alman işgalindeki Bohemya'da bulunan Theresienstadt gettosuna sürüldü; Danimarkalı yetkililer onları sürekli sordu ve paketler gönderdi. Bunlardan 50 kadarı öldü, ama çoğu hayatta kaldı. Tarihçi Bo Lidegaard, kurtarışın Danimarka toplumunun Yahudileri hiçbir zaman yurttaş olmaktan başka bir şey olarak görmemesi ve bazı Alman yetkililerinin de bu suça pek istekli olmaması sayesinde başarıya ulaştığını savunur."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Posen, Roma ve Sobibor",
+        "paragraphs": [
+          "4 Ekim'de Heinrich Himmler, Posen (Poznań) belediye binasında toplanan SS generallerine üç saat kadar konuştu. Bir bölümde, kendi aralarında konuşulması gereken ama asla kamuoyu önünde dile getirilmeyecek ağır bir konu dediği meseleye geçti: \"Yahudilerin temizlenmesini, Yahudi ırkının imhasını kastediyorum.\" Adamlarını bu görevi yerine getirirken, kendi deyişiyle \"düzgün\" kalabildikleri için övdü ve bunu hiçbir zaman yazılmayacak bir şan sayfası olarak nitelendirdi. Konuşma kaydedildi ve metni daha sonra Nürnberg duruşmalarında delil olarak kullanıldı.",
+          "İki gün sonra Himmler, yine Posen'de, Nazi partisinin üst düzey liderlerine ve bölge valilerine benzer sözlerle hitap etti. Peter Longerich gibi tarihçiler bu konuşmaların amacını, SS ve parti seçkinlerini suçun bilinçli ortakları hâline getirerek rejime bağlamak olarak görür: Savaş kötü giderken yönetimdeki herkes geri dönüşün olmadığını anlamalıydı. Bu konuşmalar, Avrupa Yahudilerinin katlinin en tepede bilinen ve onaylanan bilinçli bir devlet politikası olduğunu gösteren en açık belgeler arasındadır. Konuşmalar yıllar sonra bile inkârcıların karşısına çıkan sarsıcı belgeler olarak kaldı.",
+          "Roma'da Yahudi cemaati, eylülde SS'in istediği altını ödemişti. Hiçbir işe yaramadı. 16 Ekim şafağında Alman polisi Tiber Nehri yakınındaki eski gettoyu kuşattı ve elindeki listelerle ev ev dolaştı. 1.200'ü aşkın kişi yakalandı; Yahudi olmadıkları ya da karma ailelerden geldikleri için bırakılanlardan sonra 1.023 kişi 18 Ekim'de Auschwitz'e sürüldü. Yalnızca 16'sı geri döndü. Papa XII. Pius hiçbir kamuoyu protestosunda bulunmadı; bu sessizlik bugün hâlâ tartışılıyor. Yine de binlerce Romalı Yahudi, işgal ayları boyunca manastırlarda, kiliselere bağlı kurumlarda ve özel evlerde sığınak buldu.",
+          "Doğu Polonya'daki Sobibor'da, 1942 baharından bu yana neredeyse tamamı Yahudi olan 170.000 ile 250.000 arasında insan katledilmişti; hayatta kalan tutsaklar kampın kapatılmakta olduğunu biliyordu. Polonyalı bir Yahudi olan Leon Feldhendler'in yönettiği gizli bir komite, eylülde Minsk'ten gelen bir trenle kampa getirilen Sovyet Yahudisi subay Aleksandr Peçerski'nin katılımıyla askerî bir önder kazandı. 14 Ekim öğleden sonra tutsaklar SS'lileri birer birer atölyelere çekip öldürdü, ardından kapılara ve tel örgülere hücum etti. Ayaklanma aylarca büyük bir gizlilik içinde hazırlanmıştı.",
+          "Kamptaki 600 kadar tutsaktan 300 kadarı dışarı çıkmayı başardı; pek çoğu çevredeki mayın tarlalarında öldü ya da avlandı, ama 50 ile 60 kadarı savaşın sonunu gördü. Peçerski bir grubu doğuya, Sovyet partizanlarına katılmaya götürdü. Bu, bir Nazi imha kampından gerçekleştirilen en büyük başarılı kaçıştı. Kısa süre sonra Himmler Sobibor'un kapatılmasını emretti; geride kalan tutsaklar katledildi, binalar yıkıldı ve kampın yerine ağaç dikildi. Birkaç gün sonra, 3 Kasım'da SS, Lublin bölgesinde tek bir harekâtta on binlerce Yahudi zorunlu işçiyi katledecekti."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Moskova Konferansı: Barışı Planlamak",
+        "paragraphs": [
+          "Stalin'in ağustosta bir seyirci gibi muamele gördüğünden yakınması, üç Müttefik dışişleri bakanının ilk üst düzey toplantısına yol açtı. 19-30 Ekim tarihleri arasında yaşlı Amerikan Dışişleri Bakanı Cordell Hull, İngiltere Dışişleri Bakanı Anthony Eden ve Sovyet Dışişleri Halk Komiseri Vyaçeslav Molotov Moskova'da bir araya geldi. Sovyetler her şeyden önce 1944'te Fransa'da ikinci bir cephe açılacağına dair kesin bir söz istiyordu; İngilizler ve Amerikalılar onları Overlord planları hakkında bilgilendirdi. Hull'ün asıl amacı ise başarısız Milletler Cemiyeti'nin yerini alacak yeni bir dünya örgütüne Sovyet desteği sağlamaktı.",
+          "Hull başardı. 30 Ekim'de üç bakan ve Çin'in Moskova Büyükelçisi Foo Ping-sheung tarafından imzalanan Genel Güvenliğe İlişkin Dört Devlet Bildirisi, büyük güçleri \"mümkün olan en kısa sürede\" barışsever bütün devletlerin egemen eşitliği ilkesine dayanan genel bir uluslararası örgüt kurmakla yükümlü kıldı. Bu, Birleşmiş Milletler'e doğru atılan ilk resmî adımdı. Bildiri aynı zamanda Çin'in büyük güçler arasındaki yerini de teyit ediyordu; bu, İngilizlerin ve Sovyetlerin biraz isteksizce kabul ettiği bir Amerikan dileğiydi.",
+          "Bakanlar başka bildiriler de yayımladı. İtalya Bildirisi, Faşizmin yok edilmesini ve demokratik özgürlüklerin yeniden kurulmasını istiyordu. Avusturya Bildirisi, Avusturya'yı \"Hitler saldırganlığının kurbanı olan ilk özgür ülke\" olarak tanımladı ve 1938'deki ilhakı hükümsüz saydı. Roosevelt, Churchill ve Stalin adına imzalanan Vahşet Hakkındaki Bildiri ise vahşetten sorumlu Almanların, suçlarını işledikleri ülkelere gönderilip orada yargılanacağını, büyük suçluların ise Müttefiklerin ortak kararıyla cezalandırılacağını ilan etti. Savaş sonrası Almanya'ya yönelik politikayı planlamak için Londra'da bir Avrupa Danışma Komisyonu kuruldu.",
+          "Konferansta tarafsız ülkeler de ele alındı. Molotov, Türkiye'nin hemen savaşa sokulması için yoğun baskı yaptı ve İsveç'ten hava üsleri istenmesini önerdi; Eden, İngiltere'nin Ankara'yı yıl sonundan önce savaşa girmeye çağıracağını kabul ederken Hull kesin taahhütlerden kaçındı. Kapanış ziyafetinde Stalin, Hull'e özel olarak ve kendiliğinden, Almanya'nın yenilgisinden sonra Sovyetler Birliği'nin Japonya'ya karşı savaşa gireceğini söyledi. Hull ülkesine zafer kazanmış biri gibi döndü; büyük güçler arasındaki işbirliğinin eski nüfuz alanları politikasının yerini alabileceğine inanıyordu."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "İtalya: Napoli'den Kış Hattı'na",
+        "paragraphs": [
+          "1 Ekim'de Müttefik birlikleri Napoli'ye girdi; aç insanların, patlamış su borularının ve batırılmış gemilerle tıkanmış bir limanın kentine. İstihkâmcılar limanı temizlemek için gece gündüz çalıştı ve birkaç hafta içinde liman günde binlerce ton malzeme boşaltır hâle geldi. Ama Almanların İtalya'nın geri kalanını bırakmaya niyeti yoktu. Kesselring, yarımadanın en dar kesimi boyunca uzanan bir dizi savunma hattından yararlanarak Müttefiklerin dağlarda, Roma'nın çok güneyinde durdurulabileceğine Hitler'i ikna etti. Böylece Roma'ya giden yol, Müttefiklerin beklediğinden çok daha uzun ve kanlı olacaktı.",
+          "Müttefikler aylarca sürecek bir düzenle karşı karşıyaydı. Batı yakasında ABD 5. Ordusu 12-13 Ekim gecesinden itibaren sağanak yağmur altında Volturno Nehri'ni geçti; Adriyatik tarafında İngiliz komandoları 3 Ekim'de Alman hatlarının gerisindeki Termoli'ye çıktı ve 8. Ordu önce Trigno'ya, ardından Sangro nehrine doğru ilerledi. Her nehir, her sırt ve her köy için savaşmak gerekiyordu. Sonbahar yağmurları yolları çamura, vadileri göllere çevirdi; Alman istihkâmcıları da her köprüyü ve menfezi havaya uçurdu. Askerler için bu, yorucu ve moral bozucu bir savaştı.",
+          "13 Ekim'de Brindisi'deki kraliyet hükümeti Müttefiklerin beklediği adımı attı: İtalya Almanya'ya savaş ilan etti. ABD, İngiltere ve Sovyetler Birliği İtalya'yı \"birlikte savaşan ülke\" (co-belligerent) olarak tanıdı; bu, tam bir müttefiklik değildi ama İtalya artık onların safında savaşan bir ülkeydi. İtalyan askerleri Müttefiklerle birlikte savaşmak üzere küçük bir motorlu grup kurdu; İtalyan denizcileri, havacıları ve işçileri Müttefik savaş çabasını destekledi. Kuzeyde ise Mussolini'nin cumhuriyeti bir ordu toplamaya ve anti-faşistlerin peşine düşmeye başladı.",
+          "Ege'de eylül kumarı çoktan başarısızlığa dönüşüyordu. 3 Ekim'de ezici hava gücüyle desteklenen Alman birlikleri İstanköy'e çıktı ve ada ertesi gün düştü. 1.400 kadar İngiliz askeri ile birkaç bin İtalyan esir alındı; Almanlar esir düşen yüz kadar İtalyan subayını katletti. Hayatta kalanların bir kısmı küçük teknelerle yakındaki Türk kıyısına kaçtı. Yakınındaki tek havaalanını da yitiren İleriye neredeyse her gün bombalanıyordu. Churchill Eisenhower'dan yardım istedi, ama Amerikalılar İtalya'dan kuvvet ayırmayı reddetti. Ege'deki İngiliz konumu hızla çöküyordu."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Dinyeper Muharebesi",
+        "paragraphs": [
+          "Ekime gelindiğinde Almanlar kuvvetlerinin çoğunu, yer yer bir kilometreyi aşan genişliği ve yüksek batı kıyısıyla doğal bir kale oluşturan Dinyeper'in gerisine çekmişti. Hitler buna \"Doğu Duvarı\" diyordu. Ama Kızıl Ordu karşı kıyıda çoktan tutunma noktaları elde etmişti ve ekim boyunca bunları genişletmek için savaştı. Kiev'in güneyinde, Bukrin kıvrımından çıkmak için ekim ortasında ve sonunda yapılan iki Sovyet denemesi, tepelere mevzilenmiş Alman zırhlı birlikleri karşısında başarısız oldu. Bunun üzerine Vatutin'in kurmayları cesur ve gizli bir yer değiştirmeye başladı: Koca bir tank ordusu iki nehir aşılarak kuzeye, Kiev'in yukarısındaki Lyutej köprübaşına kaydırıldı ve kasımdaki yeni darbe için hazır tutuldu.",
+          "Daha güneyde Sovyetler daha başarılıydı. 14 Ekim'de bir gece taarruzunun ardından Güneybatı Cephesi, Sovyet sanayileşmesinin gözbebeği olan büyük hidroelektrik barajı çekilen Almanlar tarafından tahrip edilen sanayi kenti Zaporijya'yı ele geçirdi. 23 Ekim'de, Moloçnaya Nehri boyunca tahkim edilmiş bir Alman hattına karşı haftalarca süren pahalı cephe taarruzlarından sonra Fyodor Tolbuhin'in birlikleri Melitopol'ü kurtardı ve Kırım'a doğru açık bozkıra çıktı. 25 Ekim'de ise Konev'in kuvvetlerinin Kremençuk'un güneydoğusundaki köprübaşlarından çıkıp Almanları arkadan tehdit etmesinin ardından Sovyet birlikleri Dnepropetrovsk'u kurtardı.",
+          "20 Ekim'de Ukrayna'daki Sovyet cephelerine yeni görevlerini yansıtan adlar verildi: Voronej, Bozkır, Güneybatı ve Güney cepheleri 1., 2., 3. ve 4. Ukrayna cepheleri oldu. Bu adlar bir niyet beyanıydı; bütün Ukrayna kurtarılacaktı. Yaz sonundan aralığa kadar süren ve milyonlarca askerin katıldığı Dinyeper çarpışmaları, savaşın en büyük ve en kanlı harekâtları arasında yer aldı. Sovyet kayıpları çok ağırdı; ama yedekleri tükenmiş olan Almanlar Sovyetleri nehre geri atamadı. Nehir boyunca verilen savaş, Ukrayna'nın kaderini belirleyecekti.",
+          "Hitler, her mevzinin tutulmasında ısrar ederek durumu daha da kötüleştirdi. Manganez madenleri bulunan Nikopol köprübaşını bırakmayı reddetti ve Kırım'ın elde tutulmasında direndi. Ona göre yarımadadan vazgeçilemezdi; çünkü oraya yerleşecek Sovyet bombardıman uçakları Romanya petrol bölgelerini tehdit edecek, Kırım'ın kaybı da tarafsız Türkiye'yi ve Romanya ile Bulgaristan gibi kararsız müttefikleri etkileyebilecekti. Bu yüzden Alman 17. Ordusu, Sovyet birlikleri Kırım'ı anakaraya bağlayan dar kıstağa yaklaşırken bile yarımadada kaldı. Bu kararlar, ilerleyen aylarda on binlerce Alman askerinin kuşatılma tehlikesiyle yüz yüze gelmesine yol açacaktı."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Kara Perşembe ve Atlantik Semaları İçin Savaş",
+        "paragraphs": [
+          "ABD 8. Hava Ordusu hâlâ sıkı düzende uçan, ağır silahlı bombardıman uçaklarının Almanya'nın derinliklerindeki hedeflere savaşarak ulaşabileceğine inanıyordu. Ekimin ikinci haftası bu inancı yıktı. Bremen, Marienburg ve Münster'e yapılan pahalı akınların ardından 14 Ekim'de 291 B-17 yeniden Schweinfurt'taki bilye fabrikalarına doğru yola çıktı. Eskort avcıları Alman sınırında geri dönmek zorunda kaldı. Alman avcıları kolları saatlerce her yönden saldırıya tuttu. Altmış bombardıman uçağı düşürüldü, birkaçı da İngiltere'de düştü; 600 kadar havacı öldü ya da esir alındı.",
+          "Schweinfurt'taki hasar ciddiydi ama geçiciydi: Almanlar fabrikaları onardı, üretimi dağıttı ve tarafsız İsveç ile İsviçre'den bilye satın aldı. Amerikalılar gereken sonucu çıkardı ve uzun menzilli eskort avcıları, özellikle de P-51 Mustang, 1944 başında yeterli sayıya ulaşana kadar Almanya'nın içlerine eskortsuz akınları askıya aldı. \"Kara Perşembe\", Amerikan bombardıman mürettebatının o güne kadar uğradığı en ağır kayıpların simgesi hâline geldi. Birkaç ay boyunca Reich semalarındaki gündüz savaşını Luftwaffe kazanmıştı. Amerikan komutanları için bu, taktiklerini kökten gözden geçirme zamanıydı.",
+          "Geceleri ise RAF Bombardıman Komutanlığı alan bombardımanını sürdürdü. 22-23 Ekim gecesi Kassel'e yapılan akın yeni bir ateş fırtınası yarattı ve binlerce kişi öldü; tahminler 10.000 civarına kadar çıkıyor. Arthur Harris şimdiden Berlin'e karşı çok daha büyük bir sefer planlıyordu. Alman kentlerinde bombalar artık gündelik hayatı biçimlendiriyordu: Bodrumlarda ve sığınaklarda geçen geceler, kırsala gönderilen çocuklar ve moloz yığınına dönen koca semtler. Almanya'nın kentleri birer birer hedef listesine giriyordu. Sivillerin çektiği acı savaşın sonuna kadar artarak sürecekti.",
+          "Atlantik üzerinde Müttefik hava gücü, konvoy yollarındaki son boşluğu da kapatıyordu. 12 Ekim'de Churchill, Avam Kamarası'na Portekiz'in 1373 tarihli İngiliz-Portekiz ittifakına dayanarak İngiltere'nin Azor Adaları'ndaki üsleri kullanmasına izin vereceğini bildirdi. İngiliz uçakları kısa süre sonra adalardan havalanarak karadaki üslerden kalkan uçakların o zamana dek ulaşamadığı orta Atlantik kesimini koruma altına almaya başladı. Alman denizaltılarının o sonbahar konvoy yollarına dönme girişimi onlara pahalıya mal oldu ve pek az sonuç verdi; mayısta kazanılan Atlantik Muharebesi bir daha tersine dönmeyecekti."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Pasifik: Rabaul'a Doğru",
+        "paragraphs": [
+          "Orta Solomonlar'da Japonlar mevzilerini artık tutamayacaklarını kabul etti. Eylül sonu ile ekim başında Kolombangara'dan geceleri 9.000 kadar askeri tahliye ettiler; 6-7 Ekim gecesi de Vella Lavella garnizonunu adadan aldılar. Ada açıklarındaki karmaşık bir deniz çatışmasında bir ABD muhribi ile bir Japon muhribi battı. Amiral William Halsey'nin kuvvetlerinin sıradaki hedefi, Solomon Adaları'nın en büyüğü olan ve avcı uçaklarının Rabaul'a giden bombardıman uçaklarına eşlik edebileceği kadar yakın bulunan Bougainville'di. Japon ikmal hatları giderek daha uzun ve korunmasız hâle geliyordu.",
+          "Yolu hazırlamak için Yeni Zelanda birlikleri 27 Ekim'de Treasury Adaları'na çıktı; ertesi gün de ABD deniz piyadeleri Japonların dikkatini dağıtmak için Choiseul'e baskın düzenledi. Yeni Gine'den General George Kenney'nin 5. Hava Ordusu 12 Ekim'den itibaren Rabaul'a büyük akınlar başlattı. Yeni Gine'nin kendisinde ise Avustralya birlikleri ekim ortasında Finschhafen'de güçlü bir Japon karşı saldırısını geri püskürttü. Solomonlar'dan Halsey ve Yeni Gine'den MacArthur'dan oluşan Müttefik kıskacı büyük üssün etrafında kapanıyordu. Rabaul'un etkisiz hâle getirilmesi artık an meselesiydi.",
+          "Pasifik'teki savaş aynı zamanda bir vahşet savaşıydı. Aralık 1941'de Japonların ele geçirdiği Wake Adası'nda 98 Amerikalı sivil inşaat işçisi zorla çalıştırılmak üzere tutuluyordu. Ekim başındaki bir Amerikan uçak gemisi baskınından sonra bir çıkarmadan korkan Japon komutan, 7 Ekim'de bu işçilerin katledilmesini emretti. Bir süre kaçmayı başaran bir tutsak, yakalanmadan önce bir kayanın üzerine kısa bir mesaj kazıdı. Komutan savaştan sonra yargılanarak ölüm cezasına çarptırıldı. Bu olay, savaş esirlerine ve sivillere yönelik Japon vahşetinin pek çok örneğinden yalnızca biriydi."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Asya: Ölüm Demiryolu, Kukla Devletler ve Kıtlık",
+        "paragraphs": [
+          "17 Ekim'de Birmanya-Tayland demiryolunun iki ucu, Tayland ormanlarında Konkoita yakınlarında birleşti. Japonlar, Birmanya'daki ordularını tehlikeli deniz yollarını kullanmadan besleyebilmek için yaklaşık 415 kilometrelik bu hattı bir yıldan biraz uzun bir sürede inşa etmişti. İşi, 60.000 kadar Müttefik savaş esiri ile çoğu Malaya'dan, Birmanya'dan, Tayland'dan ve Hollanda Doğu Hint Adaları'ndan kandırılarak ya da zorla getirilen çok daha kalabalık Asyalı işçi yaptı. Açlık, hastalık, acımasız muamele ve bitkinlik esirlerden 12.000 kadarının, pek çok tahmine göre de Asyalı işçilerden 80.000 ila 100.000'in ya da daha fazlasının ölümüne yol açtı. Hat \"Ölüm Demiryolu\" olarak anılır oldu.",
+          "Japonya, sözde bağımsız hükümetler kurarak Asyalıların desteğini kazanmaya çalıştı. 14 Ekim'de José P. Laurel yönetiminde bir Filipin Cumhuriyeti ilan etti. 21 Ekim'de Singapur'da Subhas Chandra Bose, kısa süre sonra İngiltere'ye ve ABD'ye savaş ilan edecek olan Geçici Özgür Hindistan Hükümeti'ni (Azad Hind) kurdu. Asyalı milliyetçilerin çoğu Avrupa sömürgeciliğinden nefret ediyordu; ama Japon işgali kendi vahşetini, zorla çalıştırmayı ve ekonomik yıkımı da beraberinde getirdi ve gerçek güç Japonların elinde kaldı. Bu hükümetlerin çoğu halk arasında gerçek bir meşruiyet kazanamadı.",
+          "İngiliz Hindistanı'nda Bengal kıtlığı doruğa ulaştı. Pirinç fiyatları birkaç katına çıkmıştı; açlar Kalküta'ya akın ediyor, insanlar kaldırımlarda ölüyordu. 20 Ekim'de Mareşal Archibald Wavell Genel Vali olarak yemin etti. Selefinden farklı olarak durumu yerinde görmek için birkaç gün içinde Kalküta'ya gitti ve ordunun gıdanın taşınmasına ve dağıtılmasına yardım etmesini, yardım kampları kurmasını emretti. Londra'dan daha fazla tahıl ithalatı için yaptığı acil talepler ise, gemi sıkıntısı çeken Savaş Kabinesi başka ihtiyaçlara öncelik verdiği için ancak kısmen karşılandı.",
+          "Kıtlık 1943-44'te tahminen 2 ila 3 milyon insanın ölümüne yol açtı; ölenlerin çoğu artık yiyecek alamaz hâle gelen tarım işçileri, balıkçılar ve zanaatkârlardı. Nedenleri hâlâ tartışılıyor: Birmanya pirincinin kaybı, 1942'deki kasırga ve ürün hastalığı, savaş enflasyonu, stokçuluk, bir Japon çıkarması korkusuyla kıyı bölgelerinden teknelerin ve pirincin toplatılması ve Bengal'deki, Delhi'deki ve Londra'daki yetkililerin ağır davranması, hepsi rol oynadı. Pek çok Hintli için bu kıtlık, İngiliz yönetiminin en acı anılarından biri hâline geldi."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Moskova'dan Baskı, Ankara'da \"Çiçero\"",
+      "paragraphs": [
+        "Ekim ayı Türkiye'ye istenmeyen iki tür ilgi getirdi. Moskova Konferansı'nda Molotov, Boğazları ve Balkanlar'ı Müttefiklere açması ve Alman tümenlerini Doğu Cephesi'nden uzaklaştırması için Türkiye'nin hemen savaşa sokulmasında ısrar etti. Eden, İngiltere'nin Ankara'yı yıl sonundan önce savaşa katılmaya çağıracağını kabul etti. Bu sırada Ege'de Almanlar 3-4 Ekim'de İstanköy'ü geri aldı; hayatta kalan İngiliz ve İtalyan askerleri küçük teknelerle Bodrum yakınlarındaki Türk kıyısına geçti ve pek çoğunun yoluna devam etmesine sessizce yardım edildi. Cumhurbaşkanı İnönü ve Dışişleri Bakanı Numan Menemencioğlu için İstanköy'ün dersi açıktı: Güçlü bir hava gücü olmadan Müttefikler bir adayı bile koruyamıyordu; İstanbul'u korumaları ise hiç mümkün değildi.",
+        "Aynı günlerde Ankara, savaşın en ünlü casusluk öykülerinden birine sahne oldu. 1904'te o zaman bir Osmanlı kasabası olan, bugün Kosova'da bulunan Priştine'de doğan İlyas (Elyesa) Bazna, İngiliz Büyükelçisi Sir Hughe Knatchbull-Hugessen'in uşağı olmadan önce birkaç diplomatın yanında hizmetkâr olarak çalışmıştı. Büyükelçinin elçilikten eve getirdiği belgeleri gizlice fotoğraflıyordu. 26 Ekim'de filmleri 20.000 sterline Alman büyükelçiliğine önerdi. Onunla diplomatik bir unvan altında çalışan SS istihbarat subayı Ludwig Moyzisch ilgilendi; Büyükelçi Franz von Papen de belgeleri öylesine \"konuşkan\" bulduğu için ona \"Çiçero\" kod adını verdi.",
+        "Sonraki aylarda Çiçero, Londra ile Ankara arasındaki telgrafların fotoğraflarını teslim etti. Bu belgeler Türkiye üzerindeki Müttefik baskısını, sonbaharın büyük konferanslarının sonuçlarını, hatta \"Overlord\" kod adını ortaya koyuyordu. Yine de Berlin bunlardan tam olarak yararlanamadı. Ribbentrop ile SS istihbarat şefleri birbirine güvenmiyor ve bir İngiliz tuzağından kuşkulanıyordu; belgeler de çıkarmanın zamanı ve yeri hakkında pek az şey söylüyordu. Çiçero'ya İngiliz banknotlarıyla cömert ödemeler yapıldı; bunların önemli bir kısmının Alman sahtesi olduğu savaştan sonra anlaşıldı. Olay, Ankara'nın ve İstanbul'un her milletten casusun kavşağı hâline geldiğini ve tarafsız Türk hükümetinin, 29 Ekim'de Cumhuriyet'in yirminci yılını kutlarken kulakların her yerde olduğu bir ortamda ne kadar dikkatli hareket etmek zorunda olduğunu gösterdi."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Yahudilerin temizlenmesini, Yahudi ırkının imhasını kastediyorum. … Bu, tarihimizde hiç yazılmamış ve asla yazılmayacak bir şan sayfasıdır.",
+        "speaker": "Heinrich Himmler",
+        "role": "SS Reichsführer'i",
+        "date": "1943-10-04",
+        "context": "Posen (Poznań) belediye binasında SS generallerine yaptığı konuşma; Nürnberg belgesi 1919-PS'nin standart İngilizce çevirisinden aktarılmıştır.",
+        "sourceIds": [
+          "g09-075",
+          "g09-074"
+        ]
+      },
+      {
+        "quote": "Meclise, bu ülke ile Portekiz arasında 1373 yılında imzalanan antlaşmadan doğan bir duyuruda bulunacağım…",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1943-10-12",
+        "context": "Azor Adaları'ndaki üslerin İngilizlerce kullanılacağını duyurduğu Avam Kamarası açıklaması (çeviri).",
+        "sourceIds": [
+          "g09-152"
+        ]
+      },
+      {
+        "quote": "…barışsever bütün devletlerin egemen eşitliği ilkesine dayanan genel bir uluslararası örgütün mümkün olan en kısa sürede kurulması gerektiğini kabul ederler…",
+        "speaker": "Genel Güvenliğe İlişkin Dört Devlet Bildirisi",
+        "role": "ABD, İngiltere ve SSCB dışişleri bakanları ile Çin büyükelçisi tarafından imzalandı",
+        "date": "1943-10-30",
+        "context": "Moskova Dışişleri Bakanları Konferansı; sonradan Birleşmiş Milletler'e dönüşecek örgüte ilişkin ilk resmî taahhüt (çeviri).",
+        "sourceIds": [
+          "g09-097"
+        ]
+      },
+      {
+        "quote": "…Hitler saldırganlığının kurbanı olan ilk özgür ülke Avusturya, Alman egemenliğinden kurtarılacaktır.",
+        "speaker": "Avusturya Hakkında Moskova Bildirisi",
+        "role": "ABD, İngiltere ve SSCB hükümetleri",
+        "date": "1943-10-30",
+        "context": "Moskova Konferansı'nın sonunda yayımlanan ve 1 Kasım 1943'te duyurulan bildiri (çeviri).",
+        "sourceIds": [
+          "g09-097"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Bo Lidegaard",
+        "work": "Countrymen (2013)",
+        "point": "Lidegaard, Danimarka Yahudilerinin kurtarılışının bir mucize değil, demokratik kurumlarını işgale rağmen koruyan ve Yahudileri yalnızca yurttaş olarak gören bir toplumun ürünü olduğunu savunur. Buna, Danimarka direnişini kışkırtmak istemeyen Alman yetkililerinin isteksizliği de eklenince toplu sürgün imkânsız hâle gelmiştir.",
+        "sourceIds": [
+          "g09-070"
+        ]
+      },
+      {
+        "historian": "Peter Longerich",
+        "work": "Heinrich Himmler (2012)",
+        "point": "Longerich, Posen konuşmalarını bilinçli bir suç ortaklığı eylemi olarak okur: SS generallerine ve parti liderlerine imhadan açıkça söz eden Himmler, savaşın Almanya aleyhine döndüğü bir anda Nazi seçkinlerini hem suça hem de birbirlerine bağlamıştır.",
+        "sourceIds": [
+          "g09-074"
+        ]
+      },
+      {
+        "historian": "Donald L. Miller",
+        "work": "Masters of the Air (2006)",
+        "point": "Miller, Kara Perşembe'yi 8. Hava Ordusu'nun kendini savunabilen bombardıman uçağına duyduğu inancın çöktüğü an olarak anlatır: Luftwaffe Almanya üzerindeki gündüz göklerinin denetimini geçici olarak ele geçirmiş, dengeyi ancak 1944'te uzun menzilli eskort avcılarının gelişi tersine çevirmiştir.",
+        "sourceIds": [
+          "g09-080"
+        ]
+      },
+      {
+        "historian": "Richard Wires",
+        "work": "The Cicero Spy Affair (1999)",
+        "point": "Wires, Çiçero'nun belgelerinin gerçek ve özellikle Türkiye üzerindeki Müttefik baskısı konusunda değerli olduğu, ama Ribbentrop'un Dışişleri Bakanlığı ile SS istihbaratı arasındaki kuşku ve rekabetin Berlin'in bunlardan gerçekten yararlanmasını engellediği sonucuna varır. Olay, İngiliz elçiliğindeki güvenlik zaaflarını da açığa çıkarmıştır.",
+        "sourceIds": [
+          "g09-095"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 7.200",
+        "label": "İsveç'e taşınarak kurtarılan Danimarkalı Yahudi; ayrıca Yahudi olmayan 700 kadar yakınları"
+      },
+      {
+        "value": "≈ 470 / ≈ 50",
+        "label": "Theresienstadt'a sürülen Danimarkalı Yahudi / orada ölenler"
+      },
+      {
+        "value": "1.023 / 16",
+        "label": "18 Ekim'de Auschwitz'e sürülen Romalı Yahudi / hayatta kalanlar"
+      },
+      {
+        "value": "≈ 300 / ≈ 50–60",
+        "label": "14 Ekim'de Sobibor'dan kaçan tutsak / savaşın sonunu görenler"
+      },
+      {
+        "value": "291'de 60",
+        "label": "14 Ekim \"Kara Perşembe\"de düşürülen B-17 bombardıman uçağı"
+      },
+      {
+        "value": "≈ 415 km",
+        "label": "17 Ekim'de tamamlanan Birmanya-Tayland \"Ölüm Demiryolu\"nun uzunluğu"
+      },
+      {
+        "value": "≈ 12.000 / 80.000–100.000+",
+        "label": "demiryolunun yapımında ölen Müttefik esiri / Asyalı işçi; tahminler farklıdır"
+      },
+      {
+        "value": "≈ 2–3 milyon",
+        "label": "1943-44 Bengal kıtlığında ölenler; tahminler farklıdır"
+      }
+    ],
+    "whyItMatters": "Ekim 1943, savaşın ahlaki boyutunu alışılmadık bir açıklıkla ortaya koydu. Himmler Posen'de Yahudilerin soykırımını sözcüklere döktü; Roma'da ve Minsk'te polisi bu suçu sürdürdü. Oysa Danimarka'da koca bir toplum sürgünün engellenebileceğini, Sobibor'da ise tutsaklar bir imha kampına bile meydan okunabileceğini gösterdi. Diplomaside Moskova Konferansı Birleşmiş Milletler'in ilk taşını koydu ve savaş suçlularının yargılanacağı ilkesini benimsedi. Askerî alanda Kızıl Ordu Dinyeper hattını yararken Amerikalılar eskortsuz bombardımanın bedelini öğrendi. Türkiye için ise Moskova'nın talepleri ve Çiçero olayı, tarafsızlığı savunmanın giderek zorlaştığının işaretleriydi. Ankara artık her adımını çok daha dikkatle atmak zorundaydı."
+  },
+  "sourceIds": [
+    "g09-042",
+    "g09-043",
+    "g09-051",
+    "g09-052",
+    "g09-054",
+    "g09-055",
+    "g09-056",
+    "g09-058",
+    "g09-059",
+    "g09-060",
+    "g09-061",
+    "g09-062",
+    "g09-063",
+    "g09-064",
+    "g09-065",
+    "g09-066",
+    "g09-069",
+    "g09-070",
+    "g09-071",
+    "g09-072",
+    "g09-074",
+    "g09-075",
+    "g09-080",
+    "g09-083",
+    "g09-084",
+    "g09-087",
+    "g09-091",
+    "g09-092",
+    "g09-093",
+    "g09-094",
+    "g09-095",
+    "g09-096",
+    "g09-097",
+    "g09-100",
+    "g09-103",
+    "g09-108",
+    "g09-118",
+    "g09-119",
+    "g09-124",
+    "g09-125",
+    "g09-126",
+    "g09-129",
+    "g09-131",
+    "g09-132",
+    "g09-141",
+    "g09-152"
+  ]
+}

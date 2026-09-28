@@ -1,0 +1,101 @@
+{
+  "id": "1942-11",
+  "title": { "en": "The End of the Beginning", "tr": "Başlangıcın Sonu" },
+  "logline": {
+    "en": "In one month the tide turns on three continents — El Alamein, the Torch landings, Guadalcanal and the trap at Stalingrad — while in Ankara a new tax targets the country's minorities.",
+    "tr": "Tek bir ayda üç kıtada talih döner: El Alameyn, Torch çıkarmaları, Guadalcanal ve Stalingrad'daki tuzak; Ankara'da ise yeni bir vergi ülkenin azınlıklarını hedef alır."
+  },
+  "scenes": [
+    {
+      "kit": "battle",
+      "params": { "terrain": "desert", "units": ["tanks", "artillery", "trucks"], "side": "mixed", "time": "dawn", "weather": "dust" },
+      "caption": { "en": "EL ALAMEIN · 2–4 NOVEMBER 1942", "tr": "EL ALAMEYN · 2–4 KASIM 1942" },
+      "characters": ["rommel"],
+      "action": "Burning tanks dot the desert at dawn; Rommel, goggles pushed up on his cap, reads a signal beside his command vehicle as columns of trucks begin to move west.",
+      "lines": [
+        { "speaker": "hitler", "type": "document", "sourceIds": ["g07-096", "g07-092"], "en": "…you can show them no other road than that to victory or death.", "tr": "…onlara zafere ya da ölüme giden yoldan başka bir yol gösteremezsiniz." },
+        { "speaker": "narrator", "type": "narration", "en": "On 4 November Rommel's front collapses. He retreats anyway — the long road west begins.", "tr": "4 Kasım'da Rommel'in cephesi çöker. Yine de geri çekilir; batıya uzanan uzun yol başlar." }
+      ]
+    },
+    {
+      "kit": "landing",
+      "params": { "beach": "north-africa", "time": "dawn" },
+      "caption": { "en": "MOROCCO · ALGERIA · 8 NOVEMBER 1942", "tr": "FAS · CEZAYİR · 8 KASIM 1942" },
+      "characters": ["soldier_us"],
+      "action": "Landing craft run in through surf toward a pale coast; searchlights sweep from a French fort as American soldiers wade ashore.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "8 November: more than 70,000 American and British troops land in Morocco and Algeria.", "tr": "8 Kasım: 70.000'i aşkın Amerikan ve İngiliz askeri Fas'a ve Cezayir'e çıkar." },
+        { "speaker": "narrator", "type": "narration", "en": "After three days of fighting, the Vichy French in North Africa lay down their arms.", "tr": "Üç günlük çarpışmanın ardından Kuzey Afrika'daki Vichy Fransızları silahlarını bırakır." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "palace", "crowd": true },
+      "caption": { "en": "LONDON · MANSION HOUSE · 10 NOVEMBER 1942", "tr": "LONDRA · MANSION HOUSE · 10 KASIM 1942" },
+      "characters": ["churchill", "crowd"],
+      "action": "Under chandeliers in a gilded hall, Churchill grips his lapels and leans toward the microphones; the guests hold their breath.",
+      "lines": [
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g07-095"], "en": "Now this is not the end.", "tr": "Bu son değil." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g07-095"], "en": "It is not even the beginning of the end.", "tr": "Sonun başlangıcı bile değil." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g07-095"], "en": "But it is, perhaps, the end of the beginning.", "tr": "Ama belki de başlangıcın sonu." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "parliament", "action": "reading", "time": "day" },
+      "caption": { "en": "ANKARA · GRAND NATIONAL ASSEMBLY · 11 NOVEMBER 1942", "tr": "ANKARA · TÜRKİYE BÜYÜK MİLLET MECLİSİ · 11 KASIM 1942" },
+      "characters": ["saracoglu"],
+      "action": "Prime Minister Saracoğlu stands at the rostrum of the Assembly; rows of deputies listen in silence under a portrait of Atatürk.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Ankara, 11 November: the Assembly passes the Varlık Vergisi, a one-time tax on wealth.", "tr": "Ankara, 11 Kasım: Meclis, servet üzerinden bir defaya mahsus alınacak Varlık Vergisi'ni kabul eder." },
+        { "speaker": "narrator", "type": "narration", "en": "Local commissions set the sums, with no appeal. Non-Muslims will be taxed many times more than Muslims.", "tr": "Tutarları itirazı olmayan komisyonlar belirler. Gayrimüslimlerden Müslümanların kat kat fazlası istenecektir." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "surface-battle", "time": "night", "weather": "clear" },
+      "caption": { "en": "OFF GUADALCANAL · 13–15 NOVEMBER 1942", "tr": "GUADALCANAL AÇIKLARI · 13–15 KASIM 1942" },
+      "characters": ["sailor"],
+      "action": "Searchlights and gun flashes at point-blank range; a battleship's silhouette burns against the black water as destroyers weave between the giants.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "13 November: a point-blank night battle off Guadalcanal. Two American admirals are killed.", "tr": "13 Kasım: Guadalcanal açıklarında burun buruna bir gece muharebesi. İki Amerikan amirali ölür." },
+        { "speaker": "narrator", "type": "narration", "en": "Two nights later the battleship Kirishima is sunk. Japan's great reinforcement convoy is destroyed.", "tr": "İki gece sonra Kirishima zırhlısı batırılır. Japonya'nın büyük takviye konvoyu yok edilir." }
+      ]
+    },
+    {
+      "kit": "map",
+      "params": {
+        "region": "east-europe",
+        "markers": [
+          { "name": { "en": "Stalingrad", "tr": "Stalingrad" }, "lon": 44.51, "lat": 48.71, "kind": "siege" },
+          { "name": { "en": "Kalach", "tr": "Kalaç" }, "lon": 43.53, "lat": 48.69, "kind": "battle" },
+          { "name": { "en": "Serafimovich", "tr": "Serafimoviç" }, "lon": 42.74, "lat": 49.58, "kind": "battle" }
+        ],
+        "arrows": [
+          { "from": [42.74, 49.58], "to": [43.6, 48.72], "side": "soviet" },
+          { "from": [44.9, 48.2], "to": [43.65, 48.66], "side": "soviet" }
+        ]
+      },
+      "caption": { "en": "STALINGRAD · 19–23 NOVEMBER 1942", "tr": "STALİNGRAD · 19–23 KASIM 1942" },
+      "characters": ["stalin"],
+      "action": "Red arrows burst from the north-west and the south across the snowy steppe and meet near Kalach, drawing a closed ring around Stalingrad.",
+      "lines": [
+        { "speaker": "stalin", "type": "quote", "sourceIds": ["g07-098"], "en": "There will be a holiday on our street too!", "tr": "Bizim sokağımızda da bayram olacak!" },
+        { "speaker": "narrator", "type": "narration", "en": "19 November: Operation Uranus. Soviet armies smash the Romanian lines north-west and south of the city.", "tr": "19 Kasım: Uranüs Harekâtı. Sovyet orduları şehrin kuzeybatısında ve güneyinde Romen hatlarını parçalar." },
+        { "speaker": "narrator", "type": "narration", "en": "23 November: the pincers meet near Kalach. The German 6th Army is surrounded.", "tr": "23 Kasım: Kıskaçlar Kalaç yakınlarında birleşir. Alman 6. Ordusu kuşatılmıştır." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "sinking", "time": "dawn", "weather": "clear" },
+      "caption": { "en": "TOULON · 27 NOVEMBER 1942", "tr": "TOULON · 27 KASIM 1942" },
+      "characters": ["sailor"],
+      "action": "At first light, explosions ripple along the quays; great grey warships settle into the harbour in smoke and flame as German tanks reach the gates.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "11 November: German troops occupy the rest of France.", "tr": "11 Kasım: Alman birlikleri Fransa'nın geri kalanını işgal eder." },
+        { "speaker": "narrator", "type": "narration", "en": "27 November, Toulon: as German tanks reach the docks, the French navy scuttles its fleet — about 77 ships.", "tr": "27 Kasım, Toulon: Alman tankları rıhtıma varırken Fransız donanması 77 kadar gemisini batırır." }
+      ]
+    }
+  ],
+  "sourceIds": ["g07-096", "g07-092", "g07-095", "g07-098", "g07-094", "g07-102", "g07-103", "g07-060", "g07-028", "g07-100"]
+}

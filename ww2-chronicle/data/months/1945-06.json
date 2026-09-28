@@ -1,0 +1,808 @@
+{
+  "id": "1945-06",
+  "year": 1945,
+  "month": 6,
+  "theaters": [
+    "pacific",
+    "home-front",
+    "air-war",
+    "diplomacy",
+    "science-tech",
+    "europe-west",
+    "europe-east",
+    "holocaust",
+    "china",
+    "southeast-asia",
+    "turkey"
+  ],
+  "en": {
+    "title": "Victory in Europe, Siege of Japan",
+    "dek": "Germany passes under four-power rule, Okinawa falls at a terrible human price, fifty nations sign the UN Charter, and Stalin demands Kars, Ardahan and bases on the Straits from Turkey.",
+    "summary": [
+      "June 1945 was the first full month of peace in Europe, but peace looked very different from the victory parades. On 5 June the four victorious powers — the United States, the Soviet Union, Britain and France — formally took 'supreme authority' over defeated Germany and divided it into four occupation zones. Millions of uprooted people crowded the roads and camps of central Europe, among them the survivors of the Nazi camps. In Moscow the Red Army celebrated with a great parade in Red Square on 24 June, while Stalin tightened his grip on Poland and pressed new claims. On 7 June his foreign minister, Vyacheslav Molotov, told Turkey's ambassador that a new friendship treaty would cost Turkey the provinces of Kars and Ardahan and military bases on the Turkish Straits. Ankara refused.",
+      "In the Pacific, the Battle of Okinawa ended around 21–22 June after almost three months. It was one of the bloodiest battles of the war: more than 12,000 Americans and roughly 77,000 to 110,000 Japanese soldiers died, and so did a vast number of Okinawan civilians — estimates run from about 94,000 to 150,000. Japan itself was being strangled. American submarines and sea mines choked its shipping, and B-29 bombers burned one city after another. Yet on 8 June Tokyo's leaders formally resolved to fight on to the end, even as Emperor Hirohito quietly asked them, on 22 June, to look for a way out. On 26 June delegates of fifty nations, Turkey among them, signed the Charter of the United Nations in San Francisco, pledging 'to save succeeding generations from the scourge of war'."
+    ],
+    "keyDates": [
+      {
+        "date": "1945-06-01",
+        "text": "In Washington, the Interim Committee of senior officials and scientists advises Secretary of War Henry Stimson that the atomic bomb should be used against Japan as soon as possible and without warning."
+      },
+      {
+        "date": "1945-06-01",
+        "text": "More than 450 American B-29 bombers carry out a massive fire raid on Osaka, Japan's second city."
+      },
+      {
+        "date": "1945-06-03",
+        "text": "At the mountain resort of Hakone, former prime minister Hirota Kōki begins secret talks with Soviet ambassador Yakov Malik, hoping to keep the USSR neutral and win its goodwill."
+      },
+      {
+        "date": "1945-06-04",
+        "text": "In his first election broadcast, Winston Churchill claims that a Socialist government would have to 'fall back on some form of Gestapo'; the phrase backfires on him."
+      },
+      {
+        "date": "1945-06-04",
+        "text": "On Okinawa, the US 6th Marine Division lands on the Oroku Peninsula, where Japanese naval troops under Rear Admiral Ōta Minoru make a last stand."
+      },
+      {
+        "date": "1945-06-05",
+        "text": "In Berlin, Eisenhower, Zhukov, Montgomery and de Lattre de Tassigny sign the Berlin Declaration: the four Allied powers assume supreme authority over Germany, which is divided into four zones under an Allied Control Council."
+      },
+      {
+        "date": "1945-06-05",
+        "text": "About 470 B-29s set large parts of the port city of Kobe ablaze."
+      },
+      {
+        "date": "1945-06-06",
+        "text": "Rear Admiral Ōta sends his famous last telegram from Okinawa asking Tokyo to show the Okinawan people 'special consideration' for their sacrifice."
+      },
+      {
+        "date": "1945-06-07",
+        "text": "In Moscow, Molotov tells Turkish ambassador Selim Sarper that a new Soviet–Turkish treaty would require the return of Kars and Ardahan, Soviet bases on the Straits and a revision of the Montreux Convention; Sarper rejects the demands."
+      },
+      {
+        "date": "1945-06-07",
+        "text": "In Ankara, Celal Bayar, Adnan Menderes, Refik Koraltan and Fuat Köprülü submit the 'Memorandum of the Four' (Dörtlü Takrir), asking the ruling CHP for more democratic freedoms."
+      },
+      {
+        "date": "1945-06-08",
+        "text": "An Imperial Conference in Tokyo adopts the 'Fundamental Policy' to fight to the end and defend the home islands."
+      },
+      {
+        "date": "1945-06-09",
+        "text": "The Soviet Military Administration in Germany (SMAD) is set up under Marshal Zhukov; in Belgrade, an agreement divides the disputed Trieste region between Allied and Yugoslav control."
+      },
+      {
+        "date": "1945-06-10",
+        "text": "Australian troops of the 9th Division land at Brunei Bay and on Labuan island in northern Borneo."
+      },
+      {
+        "date": "1945-06-10",
+        "text": "SMAD Order No. 2 allows 'anti-fascist' political parties and trade unions in the Soviet zone; the Communist Party (KPD) issues its founding appeal the next day."
+      },
+      {
+        "date": "1945-06-11",
+        "text": "Scientists in Chicago led by James Franck sign a report urging that the bomb be demonstrated before it is used on a city, and warning of a post-war arms race."
+      },
+      {
+        "date": "1945-06-11",
+        "text": "The Turkish Grand National Assembly passes the Land Reform Law (Çiftçiyi Topraklandırma Kanunu), fiercely opposed by some large landowners among its deputies."
+      },
+      {
+        "date": "1945-06-12",
+        "text": "The CHP parliamentary group rejects the Memorandum of the Four; Yugoslav forces withdraw from the city of Trieste under the Belgrade agreement."
+      },
+      {
+        "date": "1945-06-15",
+        "text": "Britain's wartime Parliament is dissolved ahead of the general election; in India, Congress leaders including Jawaharlal Nehru are released from prison to attend talks at Simla."
+      },
+      {
+        "date": "1945-06-17",
+        "text": "B-29s begin burning Japan's smaller cities, starting with Kagoshima, Ōmuta, Hamamatsu and Yokkaichi."
+      },
+      {
+        "date": "1945-06-18",
+        "text": "Lieutenant General Simon Bolivar Buckner Jr., commander of the US Tenth Army, is killed by Japanese shellfire on Okinawa."
+      },
+      {
+        "date": "1945-06-18",
+        "text": "At the White House, Truman approves planning for Operation Olympic, the invasion of Kyushu set for 1 November; in Moscow, the show trial of sixteen Polish underground leaders opens."
+      },
+      {
+        "date": "1945-06-21",
+        "text": "US commanders declare organised resistance on Okinawa at an end; in Moscow, the Polish leaders are sentenced to prison terms."
+      },
+      {
+        "date": "1945-06-22",
+        "text": "Hirohito tells the six members of Japan's Supreme War Council that they should also consider concrete ways of ending the war."
+      },
+      {
+        "date": "1945-06-23",
+        "text": "Okinawa's commanders, Lieutenant General Ushijima Mitsuru and his chief of staff Chō Isamu, take their own lives around 22–23 June; 23 June is later marked as Okinawa Memorial Day."
+      },
+      {
+        "date": "1945-06-23",
+        "text": "Japan enacts the Volunteer Military Service Law, making men aged 15–60 and women aged 17–40 liable for service in civilian combat units; the same day Moscow decrees the demobilisation of its oldest soldiers."
+      },
+      {
+        "date": "1945-06-24",
+        "text": "The Victory Parade in Moscow's Red Square: Marshal Zhukov takes the salute and captured German banners are thrown at the foot of Lenin's Mausoleum in the rain."
+      },
+      {
+        "date": "1945-06-25",
+        "text": "The Viceroy of India, Lord Wavell, opens the Simla Conference with Indian political leaders on a new interim government."
+      },
+      {
+        "date": "1945-06-26",
+        "text": "Delegates of fifty nations, including Turkey's delegation led by Foreign Minister Hasan Saka, sign the Charter of the United Nations in San Francisco."
+      },
+      {
+        "date": "1945-06-28",
+        "text": "A Polish Provisional Government of National Unity is formed under Soviet-backed leadership, with Stanisław Mikołajczyk as a deputy prime minister."
+      },
+      {
+        "date": "1945-06-29",
+        "text": "Czechoslovakia signs a treaty ceding Subcarpathian Ruthenia to the Soviet Union."
+      },
+      {
+        "date": "1945-06-30",
+        "text": "Chinese premier T. V. Soong arrives in Moscow to negotiate a Sino-Soviet treaty based on the secret Far Eastern terms agreed at Yalta."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "pacific",
+        "heading": "Okinawa: The Last Battle Before Japan",
+        "paragraphs": [
+          "American forces had landed on Okinawa, the main island of the Ryukyu chain about 550 km south-west of Japan's home islands, on 1 April 1945. The Japanese 32nd Army under Lieutenant General Ushijima Mitsuru did not fight on the beaches. Instead it dug into caves, tunnels and limestone ridges in the south of the island and made the Americans pay for every hill. By the end of May, after weeks of rain and mud around the old castle town of Shuri, Ushijima's battered army withdrew to its last line of hills at the island's southern tip. June was the battle's final, grinding month.",
+          "On 4 June the 6th Marine Division landed on the Oroku Peninsula, where some thousands of Japanese naval troops under Rear Admiral Ōta Minoru fought to the end. On 6 June Ōta sent a last telegram to Tokyo praising the courage and suffering of Okinawa's people and asking that they receive special consideration in the future; about a week later he took his own life. On the main front, American soldiers and Marines fought their way up the escarpments of Yaeju-dake and Yuza-dake and along Kunishi Ridge. On 18 June the Tenth Army's commander, Lieutenant General Simon Bolivar Buckner Jr., was killed by Japanese shellfire while watching an attack — one of the most senior American officers to die in combat in the war.",
+          "The worst suffering fell on Okinawa's civilians. Tens of thousands had fled south with the retreating army and sheltered in the island's natural caves, called gama. Many were killed in the fighting; others were driven out of their shelters by Japanese soldiers, and some were killed by those soldiers as suspected spies. Told for years that the Americans would torture and murder them, many families died in so-called 'group suicides' that survivors and historians describe as forced or induced by the military. Schoolgirls mobilised as nurses, like the Himeyuri student corps, were sent out of the field hospitals near the end, and many of them died. American loudspeaker teams and Okinawan interpreters persuaded thousands of civilians — and, for the first time in the Pacific war, several thousand Japanese soldiers — to come out and surrender.",
+          "On 21 June American commanders declared organised resistance over, and the next day the US flag was raised over the island. Ushijima and his chief of staff, Lieutenant General Chō Isamu, took their own lives around 22–23 June; Okinawa now remembers the dead every year on 23 June. The cost was staggering. More than 12,000 Americans were killed or missing, including almost 5,000 sailors lost to kamikaze suicide air attacks, which sank 36 ships and damaged 368. Between about 77,000 and 110,000 Japanese soldiers died, and Okinawan civilian deaths are estimated at roughly 94,000 to 150,000 — by many estimates a quarter or more of the island's pre-war population. To planners in Washington, Okinawa looked like a preview of an invasion of Japan itself."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Japan Under Siege: Fire, Mines and Hunger",
+        "paragraphs": [
+          "Since March, Major General Curtis LeMay's B-29 bombers, flying from the Mariana Islands, had switched from high-altitude daylight attacks on factories to massive low-level fire raids by night on Japan's cities, where most homes were built of wood and paper. By mid-June Tokyo, Nagoya, Osaka, Kobe, Yokohama and Kawasaki — Japan's six great industrial cities — had been largely burned out. Raids on Osaka (1, 7 and 15 June) and Kobe (5 June) destroyed huge districts. From 17 June LeMay turned to smaller cities: Kagoshima, Ōmuta, Hamamatsu and Yokkaichi were the first of dozens. Each raid killed hundreds or thousands of people and left tens of thousands homeless.",
+          "At sea, Japan was being strangled. Since late March B-29s had been dropping sea mines into the Shimonoseki Strait between Honshu and Kyushu and into the harbours of the Inland Sea, in a campaign the US Navy grimly named Operation Starvation. By June the mining reached the ports on the Sea of Japan coast that still linked Japan to Korea and Manchuria. American submarines, which had already destroyed most of the Japanese merchant fleet, pushed in too: in Operation Barney in June, nine submarines slipped through the minefields of the Tsushima Strait into the Sea of Japan and sank more than two dozen ships. One of them, USS Bonefish, was lost with all hands.",
+          "The result was hunger. Japan depended on imported rice, soybeans, salt, coal and iron ore, and these imports were collapsing. The official ration of rice was increasingly made up with barley, sweet potatoes, soybean waste and other substitutes, and many city families survived only through the black market or by trading clothes for food in the countryside. Doctors reported spreading malnutrition. Millions of people — children evacuated with their schools, and families bombed out of their homes — had left the cities for the villages, which strained food supplies further.",
+          "Japan's leaders answered with total mobilisation. Propaganda spoke of the 'hundred million' — the whole nation — ready to die rather than surrender. In June an extraordinary session of the Imperial Diet gave the government sweeping emergency powers, and on 23 June the Volunteer Military Service Law made men aged 15 to 60 and women aged 17 to 40 liable for service in civilian combat units, the People's Volunteer Corps. Across the country schoolgirls, housewives and elderly men drilled with bamboo spears. The army's plan for the final battle, known as Ketsu-Go ('Operation Decisive'), aimed to make an invasion so costly that the Allies would accept a compromise peace."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Tokyo and Washington Weigh the Endgame",
+        "paragraphs": [
+          "In Tokyo, real power lay with six men, the 'Big Six' of the Supreme Council for the Direction of the War: Prime Minister Admiral Suzuki Kantarō, Foreign Minister Tōgō Shigenori, War Minister General Anami Korechika, Navy Minister Admiral Yonai Mitsumasa, and the two chiefs of staff, General Umezu Yoshijirō and Admiral Toyoda Soemu. On 8 June, at an Imperial Conference held in the Emperor's presence, they adopted a 'Fundamental Policy' to fight on and defend the homeland to the last — even though a study presented at the same meeting admitted that Japan's industry, transport and food supply were close to collapse.",
+          "Behind the scenes, some men close to the throne looked for a way out. The Lord Keeper of the Privy Seal, Kido Kōichi, drafted a plan for the Emperor to take the initiative for peace. On 22 June Hirohito called the Big Six together and told them that, alongside preparations for the final battle, they should consider concrete ways of ending the war. They chose to ask the Soviet Union to mediate. Former premier Hirota Kōki had already been meeting Soviet ambassador Yakov Malik since 3 June, but Malik gave nothing away. Tokyo did not know that Stalin had promised at Yalta, in February, to enter the war against Japan within three months of Germany's defeat.",
+          "In Washington, President Harry S. Truman met his military chiefs and the Secretaries of War and the Navy on 18 June. General George C. Marshall argued that an invasion of Kyushu, the southernmost home island, was the only sure way to force surrender, and Truman approved planning for Operation Olympic, with a landing date of 1 November; a second landing near Tokyo, Operation Coronet, was pencilled in for 1946. Okinawa haunted the meeting. Estimates of likely American casualties varied widely, and Truman said he hoped to avoid 'an Okinawa' from one end of Japan to the other. Some advisers, including Assistant Secretary of War John McCloy, urged a political solution: a clear warning to Japan that might allow it to keep its Emperor.",
+          "In deep secrecy, the Manhattan Project — the Anglo-American programme to build an atomic bomb — was nearing its first test. On 1 June the Interim Committee, a group of senior officials and scientists chaired by Stimson, recommended that the bomb be used against Japan as soon as possible and without warning. Some scientists disagreed. On 11 June a group at the University of Chicago led by the physicist James Franck argued that the weapon should first be demonstrated to the world in an uninhabited area, and warned that its use would start a dangerous post-war arms race. A panel of senior scientists advising the committee replied that it could see no acceptable alternative to direct military use. Stimson did, however, insist that the ancient capital of Kyoto be removed from the list of possible targets."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Germany Under Four Flags",
+        "paragraphs": [
+          "On 5 June the four Allied commanders — General Dwight D. Eisenhower, Marshal Georgy Zhukov, Field Marshal Bernard Montgomery and General Jean de Lattre de Tassigny for France — met in a villa on the south-eastern edge of Berlin to sign the Berlin Declaration. Since the arrest of Admiral Dönitz's short-lived government at Flensburg on 23 May, Germany had no central government at all. The Declaration stated that the four powers now assumed 'supreme authority' over Germany, including all powers of its government, but that this did not mean annexing the country. Separate statements divided Germany into four zones of occupation: Soviet in the east, British in the north-west, American in the south, and a French zone in the south-west carved from the British and American areas. Berlin, deep inside the Soviet zone, would be run jointly by the four powers.",
+          "Supreme power in Germany as a whole would lie with an Allied Control Council made up of the four commanders-in-chief, deciding by unanimous agreement — a rule that would later paralyse it. On the ground, however, the lines of the armies did not match the lines on the map. American and British troops stood up to 200 km inside the future Soviet zone, in Thuringia, Saxony and Mecklenburg. Churchill wanted to keep them there as a bargaining counter until the Soviets made concessions, but Truman decided to honour the agreed zones. The withdrawal was set for 1 July, in exchange for Western access to Berlin.",
+          "In their zone the Soviets moved fast. On 9 June they set up the Soviet Military Administration in Germany (SMAD) under Zhukov, and on 10 June its Order No. 2 allowed 'anti-fascist' parties and trade unions. The Communist Party (KPD), led by exiles who had returned from Moscow such as Walter Ulbricht, issued its founding appeal on 11 June; the Social Democrats and, on 26 June, a new Christian Democratic Union followed. Behind this political facade, whole factories were being dismantled and shipped east as reparations. German women still lived with the trauma of the mass rapes committed by Soviet soldiers in the spring. Everywhere in Germany, food was scarce, cities were heaps of rubble, and the Allies began the long process of removing Nazis from public life, known as denazification.",
+          "In Britain, the wartime coalition had broken up in May, and Churchill led a Conservative 'caretaker' government into the first general election for ten years, set for 5 July. In his first campaign broadcast on 4 June, Churchill claimed that a Socialist government would need 'some form of Gestapo' to enforce its plans. The charge shocked many listeners who had served alongside Labour ministers throughout the war. The next evening Labour's leader, Clement Attlee, replied calmly that the voice had been Churchill's but the mind was that of the press baron Lord Beaverbrook. Labour campaigned on its manifesto 'Let Us Face the Future', promising full employment, public ownership of key industries, better housing and a national health service. Parliament was dissolved on 15 June; the count would wait until 26 July so that the votes of servicemen overseas could be brought home."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Victory in Moscow, Fear in Warsaw",
+        "paragraphs": [
+          "On 24 June the Soviet Union held its Victory Parade in Red Square. In heavy rain, Marshal Zhukov rode out from the Kremlin's Spassky Gate on a white horse to take the salute, while Marshal Konstantin Rokossovsky commanded the parade. Combined regiments from every front marched past Stalin and the leadership standing on Lenin's Mausoleum, tens of thousands of soldiers in all. The climax came when soldiers threw some 200 captured German banners and standards onto the wet stones at the foot of the Mausoleum, to the roll of drums. The planned flypast was cancelled because of the weather.",
+          "Behind the celebration lay an almost unimaginable loss: by the most common estimate, about 27 million Soviet citizens had died in the war. On 23 June the Supreme Soviet ordered the demobilisation of the oldest age groups of soldiers, and millions of men began to hope for a freer and easier life after victory. Stalin, who was given the new title of Generalissimo at the end of June, had other priorities. Even as older soldiers went home, whole armies were being moved in secret along the Trans-Siberian Railway to the borders of Japanese-held Manchuria.",
+          "Poland showed what Soviet 'liberation' could mean. In March the NKVD, the Soviet secret police, had invited sixteen leaders of the Polish Underground State — the wartime resistance loyal to the Polish government in London — to talks, and then arrested them and flown them to Moscow. On 18 June they were put on trial there, accused of 'diversionary activities' against the Red Army. On 21 June they were sentenced: General Leopold Okulicki, the last commander of the Home Army, received ten years; several of the men never returned home. The very same week, talks in Moscow produced a Provisional Government of National Unity, formed on 28 June. It was dominated by communists, with Stanisław Mikołajczyk, the former prime minister in exile, as one of its deputy prime ministers.",
+          "Elsewhere, too, the Soviet sphere was taking shape. On 29 June Czechoslovakia signed away its easternmost province, Subcarpathian Ruthenia, to the Soviet Union. On the Adriatic, Tito's Yugoslav Partisans had occupied Trieste and the surrounding region of Venezia Giulia at the start of May. After a tense stand-off with British and American forces, an agreement signed in Belgrade on 9 June divided the area along a provisional boundary known as the Morgan Line, and Yugoslav troops left Trieste on 12 June. That same week, Moscow presented its demands to Turkey (see the Turkey section below). For worried observers in the West and in Ankara, a pattern was becoming visible."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "A Continent on the Move: Survivors and Displaced Persons",
+        "paragraphs": [
+          "When the fighting stopped, Europe was full of people far from home. In Germany and Austria alone there were somewhere between 7 and 11 million non-German 'displaced persons' (DPs) — former forced labourers, prisoners of war and survivors of the concentration camps. The Allied military authorities and the new United Nations Relief and Rehabilitation Administration (UNRRA) housed them in hundreds of camps, often former army barracks. Most West Europeans went home quickly, and by the end of the summer several million people had been repatriated. But many others could not, or would not, go back.",
+          "For the Jewish survivors of the Holocaust, liberation did not end the suffering. In camps such as Bergen-Belsen, many thousands of prisoners, too weak to recover, died from disease and starvation in the weeks after the British arrived. Those who survived often had no home to go back to: their families had been murdered, and their houses and property had been taken by others. Some who returned to Poland met hostility and violence. In the summer of 1945 many Jewish survivors were still living behind barbed wire in crowded DP camps, sometimes housed alongside people who had collaborated with the Nazis. Only later in the year did the Allies begin to treat them as a separate group with special needs.",
+          "At Yalta the Allies had agreed to send Soviet citizens home, and the Western armies carried this out, often by force. Many former prisoners and forced labourers feared, with good reason, that Stalin's regime would treat them as traitors. In late May and early June, in the Drau valley near Lienz in Austria, British troops handed over thousands of Cossacks and their families to the Red Army amid scenes of despair; some people took their own lives rather than return. In the same weeks, tens of thousands of anti-communist Croats, Slovenes, Serbs and Montenegrins — soldiers and civilians — who had been turned back to Yugoslavia by the British in May were killed by Tito's forces. Estimates of their number vary widely.",
+          "A new wave of refugees was also starting. In Czechoslovakia and in the German lands placed under Polish control, local authorities and soldiers began driving out German civilians in what historians call the 'wild expulsions' of 1945. Families were given minutes to pack and marched to the borders; many elderly people and children died on the way, and many were beaten or killed. The historian Keith Lowe has described these months as a time when the violence of the war continued in new forms. The great powers would try to bring the expulsions under control at Potsdam in July."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "San Francisco: The United Nations Charter",
+        "paragraphs": [
+          "Since 25 April, delegates from fifty nations had been meeting in San Francisco to write the charter of a new world organisation, the United Nations. The sponsoring powers — the United States, the Soviet Union, Britain and China — had sketched its outline at Dumbarton Oaks in 1944 and settled the key voting rule at Yalta. Only states that had declared war on Germany or Japan by 1 March 1945 were invited, which is why Turkey, Egypt, Saudi Arabia and several Latin American countries had declared war in February. Poland, which still had no government recognised by all the great powers, was absent; it signed later as the fifty-first founding member.",
+          "The hardest fight was over the veto. Small and middle powers, led by Australia's foreign minister H. V. Evatt, objected that the five permanent members of the Security Council — the four sponsors plus France — could block any action against themselves or their friends. In early June the conference reached a crisis when the Soviet delegation insisted that a permanent member could even stop the Council from discussing a dispute. The deadlock was broken in Moscow, where Truman's envoy Harry Hopkins persuaded Stalin to give way on this point. Latin American countries also won recognition of the right of self-defence and of regional organisations, now Article 51 of the Charter.",
+          "On 26 June the delegates signed the Charter in the Veterans War Memorial Building. China signed first, as the first victim of Axis aggression; the United States signed last, as host. Turkey's delegation was led by Foreign Minister Hasan Saka. In his closing address, President Truman called the Charter 'a solid structure upon which we can build a better world'. Its preamble opened with the words 'We the peoples of the United Nations', pledging to save future generations from 'the scourge of war, which twice in our lifetime has brought untold sorrow to mankind'.",
+          "The Charter created a General Assembly in which every member had one vote; a Security Council of eleven members, five of them permanent with the power of veto; an International Court of Justice; an Economic and Social Council; a Trusteeship Council for colonial territories; and a Secretariat. It banned the threat or use of force against the territory or independence of any state. It would enter into force on 24 October 1945, once the five permanent members and a majority of signatories had ratified it. For smaller countries on the edge of great-power rivalry — Turkey among them — it offered at least a promise of protection."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "China, Burma and the Southern Seas",
+        "paragraphs": [
+          "In China, the tide was finally turning. Japan's great Ichigo offensive of 1944 had overrun much of southern and central China and its American air bases. In spring 1945, however, Japan's China Expeditionary Army began to pull troops back from the south-west to strengthen the coast and north China against a possible American landing. In the Battle of West Hunan (April–June), Chinese Nationalist divisions — some trained and equipped by the Americans, and supported by US aircraft — defeated a Japanese drive on the airbase at Zhijiang. Chinese forces retook Nanning in late May and advanced on Liuzhou and Guilin, the lost cities of 1944.",
+          "The political struggle for China's future was sharpening. On 11 June the Chinese Communist Party closed its Seventh Congress in its wartime capital, Yan'an. Mao Zedong's report 'On Coalition Government' demanded a share of power, and 'Mao Zedong Thought' was written into the party's constitution. The Communists now controlled large base areas behind Japanese lines in the north. Chiang Kai-shek's government in Chongqing, meanwhile, had learned only in June the details of the secret Yalta agreement, under which Roosevelt had promised Stalin rights in Manchuria and the continuation of Outer Mongolia's separate status in return for Soviet entry into the war against Japan. On 30 June T. V. Soong arrived in Moscow to negotiate a treaty with Stalin.",
+          "In Burma, the British Fourteenth Army had taken Rangoon at the beginning of May. Now the monsoon rains flooded the country. Tens of thousands of Japanese soldiers of the 28th Army were trapped in the jungle-covered Pegu Yoma hills, cut off from their comrades east of the Sittang River and planning a desperate breakout. Aung San's Burmese forces, which had changed sides in March, fought alongside the British. In India, the Viceroy, Lord Wavell, released the Congress leaders, including Jawaharlal Nehru, on 15 June and opened a conference at Simla on 25 June to discuss a new interim government. The end of empire was already on the agenda.",
+          "Further south, Australian troops were fighting in Borneo in the Oboe operations, intended to recover oil fields and bases. On 10 June the 9th Division landed at Brunei Bay and on Labuan island. On Luzon and Mindanao in the Philippines, American and Filipino forces were still fighting large Japanese pockets in the mountains. Borneo was also the scene of one of the war's worst crimes against prisoners. In the first half of 1945, Japanese guards forced Allied prisoners of war held at Sandakan — most of them Australian and British — on marches through the jungle to Ranau, about 260 km away. Of roughly 2,400 prisoners held at Sandakan, only six survived the war, all of them Australians who managed to escape."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: Stalin Names His Price",
+      "paragraphs": [
+        "Turkey had spent the war balancing between the great powers under President İsmet İnönü, the 'National Chief'. Only on 23 February 1945, when victory was certain, did it declare war on Germany and Japan — a symbolic step that qualified it for the San Francisco Conference. By then a shadow had already fallen from the north. On 19 March the Soviet Union announced that it would not renew the Soviet–Turkish Treaty of Friendship and Neutrality of 1925, which was due to expire in November, because it no longer suited 'the new situation'. Ankara replied that it was ready to negotiate a new treaty.",
+        "On 7 June Foreign Minister Molotov received the Turkish ambassador in Moscow, Selim Sarper, and named the price of a new treaty. First, the eastern border fixed in 1921 should be 'corrected': Turkey should hand back the provinces of Kars and Ardahan, which the Russian Empire had held from 1878 until 1918. Second, the Soviet Union wanted military bases on the Straits — the Bosphorus and the Dardanelles — for their 'joint defence'. Third, the Montreux Convention of 1936, which governed shipping through the Straits, should be revised by a bilateral Soviet–Turkish agreement. Sarper answered that these demands were unacceptable: no Turkish government could give up territory or accept foreign bases on its soil.",
+        "In Ankara, İnönü, Prime Minister Şükrü Saracoğlu and Foreign Minister Hasan Saka stood firm. They informed London and Washington and made clear that Turkey would resist any attempt at intimidation. Britain was sympathetic; the United States at first saw the matter as largely a Soviet–Turkish affair, but the question of the Straits was put on the agenda of the coming Big Three meeting at Potsdam. Turkish leaders had feared exactly this moment throughout the war: the Soviet Union emerging victorious while Turkey stood alone. On 26 June, Hasan Saka signed the UN Charter in San Francisco, and Turkey became a founding member of an organisation that promised to protect small states from aggression.",
+        "The same summer opened a new chapter at home. On 7 June — the very day of the Molotov–Sarper meeting — four deputies of the ruling Republican People's Party (CHP), Celal Bayar, Adnan Menderes, Refik Koraltan and Fuat Köprülü, submitted the 'Memorandum of the Four' (Dörtlü Takrir), asking for the constitution's democratic freedoms to be put fully into practice. The party group rejected it on 12 June. In between, on 11 June, the Assembly passed the Land Reform Law, which aimed to give land to landless farmers and was bitterly opposed by some large landowners, including Menderes. War-time hardship, the victory of the democracies and pressure from Moscow together pushed Turkey towards multi-party politics; the four signatories would found the Democrat Party in January 1946."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "…hereby assume supreme authority with respect to Germany, including all the powers possessed by the German Government…",
+        "speaker": "Berlin Declaration",
+        "role": "Joint declaration of the United States, the USSR, the United Kingdom and France, signed by their four commanders",
+        "date": "1945-06-05",
+        "context": "Declaration regarding the defeat of Germany, signed in Berlin by Eisenhower, Zhukov, Montgomery and de Lattre de Tassigny.",
+        "sourceIds": [
+          "g13-016"
+        ]
+      },
+      {
+        "quote": "They would have to fall back on some form of Gestapo, no doubt very humanely directed in the first instance.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister (caretaker government)",
+        "date": "1945-06-04",
+        "context": "First Conservative election broadcast on BBC radio, describing what a Socialist government would supposedly need.",
+        "sourceIds": [
+          "g13-028",
+          "g13-030"
+        ]
+      },
+      {
+        "quote": "The voice we heard last night was that of Mr. Churchill, but the mind was that of Lord Beaverbrook.",
+        "speaker": "Clement Attlee",
+        "role": "Leader of the Labour Party",
+        "date": "1945-06-05",
+        "context": "Labour's radio reply to Churchill's 'Gestapo' broadcast.",
+        "sourceIds": [
+          "g13-031",
+          "g13-030"
+        ]
+      },
+      {
+        "quote": "Thus have the people of Okinawa fought. I ask that special consideration be given to them in the days to come.",
+        "speaker": "Ōta Minoru",
+        "role": "Rear Admiral, commander of Japanese naval forces on Okinawa",
+        "date": "1945-06-06",
+        "context": "Closing words of his last telegram to the Navy Ministry in Tokyo, sent from his underground headquarters on the Oroku Peninsula (translation; wording varies between translations).",
+        "sourceIds": [
+          "g13-006",
+          "g13-062"
+        ]
+      },
+      {
+        "quote": "We the peoples of the United Nations determined to save succeeding generations from the scourge of war, which twice in our lifetime has brought untold sorrow to mankind…",
+        "speaker": "Charter of the United Nations",
+        "role": "Opening words of the Preamble",
+        "date": "1945-06-26",
+        "context": "Signed in San Francisco by the delegates of fifty nations, including Turkey.",
+        "sourceIds": [
+          "g13-017"
+        ]
+      },
+      {
+        "quote": "The Charter of the United Nations which you have just signed is a solid structure upon which we can build a better world.",
+        "speaker": "Harry S. Truman",
+        "role": "President of the United States",
+        "date": "1945-06-26",
+        "context": "Address at the closing session of the United Nations Conference in San Francisco.",
+        "sourceIds": [
+          "g13-020",
+          "g13-018"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Richard B. Frank",
+        "work": "Downfall: The End of the Imperial Japanese Empire (1999)",
+        "point": "Frank argues that Japan's rulers in mid-1945 were not on the verge of surrender. Their 8 June policy and the Ketsu-Go plan aimed to make an invasion so bloody that the Allies would accept a negotiated peace that kept the old order intact — and the enormous cost of Okinawa made that strategy look realistic to them.",
+        "sourceIds": [
+          "g13-001"
+        ]
+      },
+      {
+        "historian": "Keith Lowe",
+        "work": "Savage Continent: Europe in the Aftermath of World War II (2012)",
+        "point": "Lowe argues that the German surrender in May 1945 did not bring peace to Europe. For months and even years afterwards, revenge killings, ethnic cleansing, civil conflict and the movement of millions of uprooted people continued the violence of the war in new forms.",
+        "sourceIds": [
+          "g13-013"
+        ]
+      },
+      {
+        "historian": "Bruce R. Kuniholm",
+        "work": "The Origins of the Cold War in the Near East (1980)",
+        "point": "Kuniholm shows that Soviet pressure on Turkey — beginning with the refusal to renew the 1925 treaty and Molotov's demands of June 1945 — together with crises in Iran and Greece, played a central part in turning the United States towards a policy of containing Soviet expansion.",
+        "sourceIds": [
+          "g13-022"
+        ]
+      },
+      {
+        "historian": "Mark Mazower",
+        "work": "No Enchanted Palace (2009)",
+        "point": "Mazower argues that the United Nations was not simply an idealistic new start. It grew partly out of the imperial internationalism of statesmen such as South Africa's Jan Smuts, who helped draft the Charter's preamble, and it was designed to keep the great powers in charge of world order.",
+        "sourceIds": [
+          "g13-019"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "12,500+",
+        "label": "Americans killed or missing in the Battle of Okinawa, including almost 5,000 sailors"
+      },
+      {
+        "value": "≈ 77,000–110,000",
+        "label": "Japanese soldiers killed on Okinawa (estimates vary)"
+      },
+      {
+        "value": "≈ 94,000–150,000",
+        "label": "Okinawan civilians who died in the battle (estimates vary)"
+      },
+      {
+        "value": "36 / 368",
+        "label": "US ships sunk / damaged off Okinawa, mostly by kamikaze attacks"
+      },
+      {
+        "value": "50",
+        "label": "Nations that signed the UN Charter on 26 June (Poland later became the 51st founding member)"
+      },
+      {
+        "value": "≈ 200",
+        "label": "Captured German banners thrown down at the Moscow Victory Parade"
+      },
+      {
+        "value": "≈ 7–11 million",
+        "label": "Non-German displaced persons in Germany and Austria at the end of the war (estimates vary)"
+      },
+      {
+        "value": "15–60 / 17–40",
+        "label": "Ages of men / women made liable for civilian combat service by Japan's law of 23 June"
+      }
+    ],
+    "whyItMatters": "June 1945 revealed the shape of the post-war world. In Europe the victors took over Germany and divided it, and their zones would harden into two German states for more than forty years. The Moscow trial of the Polish underground leaders and the demands on Turkey showed that Stalin meant to turn military victory into a sphere of influence — and taught Ankara that wartime neutrality had not bought safety, pushing Turkey towards the West. The UN Charter created a framework of international law that still stands. In the Pacific, the cost of Okinawa convinced American leaders that invading Japan could be a catastrophe, shaping the terrible choices of the following weeks, while Japan's rulers, even as their people went hungry, chose to fight on."
+  },
+  "tr": {
+    "title": "Avrupa'da Zafer, Japonya'da Kuşatma",
+    "dek": "Almanya dört devletin yönetimine geçer, Okinawa korkunç bir insan kaybıyla düşer, elli ülke BM Antlaşması'nı imzalar ve Stalin Türkiye'den Kars, Ardahan ve Boğazlarda üs ister.",
+    "summary": [
+      "Haziran 1945, Avrupa'da barışın ilk tam ayıydı; ama barış, zafer geçitlerinde görünenden çok farklıydı. 5 Haziran'da dört galip devlet —ABD, Sovyetler Birliği, İngiltere ve Fransa— yenik Almanya üzerinde resmen 'en yüksek otoriteyi' üstlendi ve ülkeyi dört işgal bölgesine ayırdı. Orta Avrupa'nın yolları ve kampları, aralarında Nazi kamplarından sağ kurtulanların da bulunduğu milyonlarca yerinden edilmiş insanla doluydu. Moskova'da Kızıl Ordu 24 Haziran'da Kızıl Meydan'da büyük bir geçit töreniyle zaferi kutlarken Stalin Polonya üzerindeki denetimini sıkılaştırıyor ve yeni taleplerle ortaya çıkıyordu. 7 Haziran'da Dışişleri Halk Komiseri Vyaçeslav Molotov, Türkiye'nin Moskova Büyükelçisi'ne, yeni bir dostluk antlaşmasının bedelinin Kars ve Ardahan ile Türk Boğazlarında askerî üsler olacağını söyledi. Ankara bu talepleri reddetti.",
+      "Pasifik'te Okinawa Muharebesi, yaklaşık üç ay süren çarpışmaların ardından 21–22 Haziran civarında sona erdi. Savaşın en kanlı muharebelerinden biriydi: 12.000'i aşkın Amerikalı ve tahminen 77.000 ile 110.000 arasında Japon askeri öldü; Okinawalı sivillerden de çok büyük sayıda insan hayatını kaybetti; tahminler yaklaşık 94.000 ile 150.000 arasında değişiyor. Japonya'nın kendisi ise boğuluyordu. Amerikan denizaltıları ve deniz mayınları gemi trafiğini felç ediyor, B-29 bombardıman uçakları şehirleri birer birer yakıyordu. Buna rağmen Tokyo'daki yöneticiler 8 Haziran'da savaşı sonuna kadar sürdürme kararını resmen aldı; İmparator Hirohito ise 22 Haziran'da onlardan sessizce bir çıkış yolu aramalarını istedi. 26 Haziran'da, aralarında Türkiye'nin de bulunduğu elli ülkenin delegeleri San Francisco'da Birleşmiş Milletler Antlaşması'nı imzaladı ve 'gelecek kuşakları savaş belasından korumaya' söz verdi."
+    ],
+    "keyDates": [
+      {
+        "date": "1945-06-01",
+        "text": "Washington'da üst düzey yöneticiler ve bilim insanlarından oluşan Geçici Komite, Savaş Bakanı Henry Stimson'a atom bombasının Japonya'ya karşı mümkün olan en kısa sürede ve önceden uyarı yapılmadan kullanılmasını tavsiye eder."
+      },
+      {
+        "date": "1945-06-01",
+        "text": "450'yi aşkın Amerikan B-29 bombardıman uçağı, Japonya'nın ikinci büyük şehri Osaka'ya büyük bir yangın baskını düzenler."
+      },
+      {
+        "date": "1945-06-03",
+        "text": "Eski başbakan Hirota Koki, Hakone dağ kasabasında Sovyet Büyükelçisi Yakov Malik ile gizli görüşmelere başlar; amacı SSCB'nin tarafsız kalmasını sağlamak ve Moskova'nın desteğini kazanmaktır."
+      },
+      {
+        "date": "1945-06-04",
+        "text": "Winston Churchill ilk seçim radyo konuşmasında, sosyalist bir hükûmetin 'bir tür Gestapo'ya başvurmak zorunda kalacağını' iddia eder; bu söz kendisine pahalıya patlar."
+      },
+      {
+        "date": "1945-06-04",
+        "text": "Okinawa'da ABD 6. Deniz Piyade Tümeni, Tuğamiral Ota Minoru komutasındaki Japon deniz birliklerinin son direnişi sürdürdüğü Oroku Yarımadası'na çıkarma yapar."
+      },
+      {
+        "date": "1945-06-05",
+        "text": "Berlin'de Eisenhower, Jukov, Montgomery ve de Lattre de Tassigny Berlin Bildirisi'ni imzalar: dört Müttefik devlet Almanya üzerinde en yüksek otoriteyi üstlenir; ülke, bir Müttefik Kontrol Konseyi'ne bağlı dört bölgeye ayrılır."
+      },
+      {
+        "date": "1945-06-05",
+        "text": "Yaklaşık 470 B-29, liman şehri Kobe'nin büyük bölümünü ateşe verir."
+      },
+      {
+        "date": "1945-06-06",
+        "text": "Tuğamiral Ota, Okinawa'dan Tokyo'ya gönderdiği ünlü son telgrafında Okinawa halkına fedakârlıkları nedeniyle gelecekte 'özel bir ilgi' gösterilmesini ister."
+      },
+      {
+        "date": "1945-06-07",
+        "text": "Moskova'da Molotov, Türkiye Büyükelçisi Selim Sarper'e yeni bir Sovyet-Türk antlaşması için Kars ve Ardahan'ın iadesini, Boğazlarda Sovyet üslerini ve Montrö Boğazlar Sözleşmesi'nin değiştirilmesini şart koşar; Sarper talepleri reddeder."
+      },
+      {
+        "date": "1945-06-07",
+        "text": "Ankara'da Celal Bayar, Adnan Menderes, Refik Koraltan ve Fuat Köprülü, iktidardaki CHP'den daha fazla demokratik özgürlük isteyen Dörtlü Takrir'i verir."
+      },
+      {
+        "date": "1945-06-08",
+        "text": "Tokyo'daki İmparatorluk Konferansı, savaşı sonuna kadar sürdürmeyi ve ana adaları savunmayı öngören 'Temel Politika'yı kabul eder."
+      },
+      {
+        "date": "1945-06-09",
+        "text": "Mareşal Jukov yönetiminde Almanya Sovyet Askerî Yönetimi (SMAD) kurulur; Belgrad'da imzalanan bir anlaşma, tartışmalı Trieste bölgesini Müttefik ve Yugoslav denetimi arasında paylaştırır."
+      },
+      {
+        "date": "1945-06-10",
+        "text": "Avustralya 9. Tümeni'nin askerleri kuzey Borneo'da Brunei Körfezi'ne ve Labuan Adası'na çıkar."
+      },
+      {
+        "date": "1945-06-10",
+        "text": "SMAD'ın 2 Numaralı Emri, Sovyet bölgesinde 'antifaşist' partilere ve sendikalara izin verir; Alman Komünist Partisi (KPD) ertesi gün kuruluş çağrısını yayımlar."
+      },
+      {
+        "date": "1945-06-11",
+        "text": "Chicago'da James Franck önderliğindeki bilim insanları, bombanın bir şehre karşı kullanılmadan önce gösterilmesini öneren ve savaş sonrası bir silahlanma yarışına karşı uyaran bir rapor imzalar."
+      },
+      {
+        "date": "1945-06-11",
+        "text": "Türkiye Büyük Millet Meclisi, milletvekilleri arasındaki bazı büyük toprak sahiplerinin sert muhalefetine rağmen Çiftçiyi Topraklandırma Kanunu'nu kabul eder."
+      },
+      {
+        "date": "1945-06-12",
+        "text": "CHP Meclis Grubu Dörtlü Takrir'i reddeder; Yugoslav kuvvetleri Belgrad anlaşması uyarınca Trieste şehrinden çekilir."
+      },
+      {
+        "date": "1945-06-15",
+        "text": "İngiltere'nin savaş dönemi parlamentosu seçimler öncesinde feshedilir; Hindistan'da Cevahirlal Nehru'nun da aralarında bulunduğu Kongre liderleri Simla'daki görüşmelere katılmak üzere hapisten çıkarılır."
+      },
+      {
+        "date": "1945-06-17",
+        "text": "B-29'lar Japonya'nın küçük şehirlerini yakmaya başlar; ilk hedefler Kagoşima, Omuta, Hamamatsu ve Yokkaiçi'dir."
+      },
+      {
+        "date": "1945-06-18",
+        "text": "ABD 10. Ordu Komutanı Korgeneral Simon Bolivar Buckner Jr., Okinawa'da Japon topçu ateşiyle hayatını kaybeder."
+      },
+      {
+        "date": "1945-06-18",
+        "text": "Beyaz Saray'da Truman, 1 Kasım'a planlanan Kyuşu çıkarması Olympic Harekâtı'nın hazırlıklarını onaylar; Moskova'da on altı Polonya yeraltı liderinin göstermelik davası başlar."
+      },
+      {
+        "date": "1945-06-21",
+        "text": "ABD komutanları Okinawa'da örgütlü direnişin sona erdiğini ilan eder; Moskova'da Polonyalı liderler hapis cezalarına çarptırılır."
+      },
+      {
+        "date": "1945-06-22",
+        "text": "Hirohito, Japonya'nın Yüksek Savaş Konseyi'nin altı üyesine savaşı bitirmenin somut yollarını da düşünmeleri gerektiğini söyler."
+      },
+      {
+        "date": "1945-06-23",
+        "text": "Okinawa'daki komutanlar Korgeneral Uşijima Mitsuru ve kurmay başkanı Ço İsamu, 22–23 Haziran civarında canlarına kıyar; 23 Haziran sonradan Okinawa Anma Günü olarak kabul edilir."
+      },
+      {
+        "date": "1945-06-23",
+        "text": "Japonya, 15–60 yaş arası erkekleri ve 17–40 yaş arası kadınları sivil savaş birliklerinde hizmetle yükümlü kılan Gönüllü Askerlik Kanunu'nu çıkarır; aynı gün Moskova en yaşlı askerlerinin terhisine karar verir."
+      },
+      {
+        "date": "1945-06-24",
+        "text": "Moskova'nın Kızıl Meydanı'nda Zafer Geçidi: selamı Mareşal Jukov alır, ele geçirilen Alman sancakları yağmur altında Lenin'in Anıt Mezarı'nın önüne atılır."
+      },
+      {
+        "date": "1945-06-25",
+        "text": "Hindistan Genel Valisi Lord Wavell, yeni bir geçici hükûmet konusunu görüşmek üzere Hint siyasi liderleriyle Simla Konferansı'nı açar."
+      },
+      {
+        "date": "1945-06-26",
+        "text": "Dışişleri Bakanı Hasan Saka başkanlığındaki Türk heyeti dahil elli ülkenin delegeleri, San Francisco'da Birleşmiş Milletler Antlaşması'nı imzalar."
+      },
+      {
+        "date": "1945-06-28",
+        "text": "Sovyet destekli liderlerin ağırlıkta olduğu Polonya Ulusal Birlik Geçici Hükûmeti kurulur; Stanisław Mikołajczyk başbakan yardımcılarından biri olur."
+      },
+      {
+        "date": "1945-06-29",
+        "text": "Çekoslovakya, Karpat-Ötesi Rutenya'yı Sovyetler Birliği'ne bırakan antlaşmayı imzalar."
+      },
+      {
+        "date": "1945-06-30",
+        "text": "Çin Başbakanı T. V. Soong, Yalta'da kararlaştırılan gizli Uzak Doğu şartlarına dayanan bir Çin-Sovyet antlaşmasını müzakere etmek için Moskova'ya gelir."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "pacific",
+        "heading": "Okinawa: Japonya'dan Önceki Son Muharebe",
+        "paragraphs": [
+          "Amerikan kuvvetleri, Japon ana adalarının yaklaşık 550 km güneybatısındaki Ryukyu takımadalarının en büyük adası Okinawa'ya 1 Nisan 1945'te çıkmıştı. Korgeneral Uşijima Mitsuru komutasındaki Japon 32. Ordusu kumsallarda savaşmadı. Bunun yerine adanın güneyindeki mağaralara, tünellere ve kireçtaşı sırtlarına gömüldü ve Amerikalılara her tepeyi pahalıya ödetti. Mayıs sonunda, eski şato kenti Şuri çevresinde haftalarca süren yağmur ve çamurun ardından, Uşijima'nın hırpalanmış ordusu adanın güney ucundaki son tepe hattına çekildi. Haziran, muharebenin son ve en yıpratıcı ayı oldu.",
+          "4 Haziran'da 6. Deniz Piyade Tümeni, Tuğamiral Ota Minoru komutasındaki birkaç bin Japon deniz askerinin sonuna kadar direndiği Oroku Yarımadası'na çıktı. 6 Haziran'da Ota, Tokyo'ya gönderdiği son telgrafta Okinawa halkının cesaretini ve çektiği acıları övdü ve gelecekte bu halka özel bir ilgi gösterilmesini istedi; yaklaşık bir hafta sonra da canına kıydı. Ana cephede Amerikan piyadeleri ve deniz piyadeleri Yaeju-dake ve Yuza-dake yamaçlarını ve Kunişi Sırtı'nı adım adım aşarak ilerledi. 18 Haziran'da 10. Ordu Komutanı Korgeneral Simon Bolivar Buckner Jr., bir saldırıyı izlerken Japon topçu ateşiyle öldü. Buckner, savaşta çarpışmada ölen en kıdemli Amerikan subaylarından biriydi.",
+          "En ağır acıyı Okinawa'nın sivilleri yaşadı. On binlerce kişi, geri çekilen orduyla birlikte güneye kaçmış ve adanın 'gama' denilen doğal mağaralarına sığınmıştı. Birçoğu çarpışmalar sırasında öldü; bazıları Japon askerleri tarafından sığınaklarından çıkarıldı, bir kısmı da casus olduğu şüphesiyle bu askerler tarafından öldürüldü. Yıllarca Amerikalıların kendilerine işkence edip öldüreceği söylenen pek çok aile, hayatta kalanların ve tarihçilerin ordunun zorlaması ya da yönlendirmesiyle gerçekleştiğini anlattığı 'toplu intiharlarda' hayatını kaybetti. Himeyuri öğrenci birliği gibi hemşire olarak seferber edilen liseli kızlar, sona doğru sahra hastanelerinden gönderildi ve bunların birçoğu öldü. Amerikan hoparlör ekipleri ve Okinawalı tercümanlar binlerce sivili ve Pasifik savaşında ilk kez birkaç bin Japon askerini dışarı çıkıp teslim olmaya ikna etti.",
+          "21 Haziran'da Amerikan komutanları örgütlü direnişin sona erdiğini ilan etti; ertesi gün adada ABD bayrağı göndere çekildi. Uşijima ile kurmay başkanı Korgeneral Ço İsamu 22–23 Haziran civarında canlarına kıydı; Okinawa bugün ölülerini her yıl 23 Haziran'da anıyor. Bedel akıl almazdı. Kamikaze intihar hava saldırılarında yitirilen yaklaşık 5.000 denizci dahil 12.000'i aşkın Amerikalı öldü ya da kayboldu; bu saldırılar 36 gemiyi batırdı, 368 gemiyi hasara uğrattı. Tahminen 77.000 ile 110.000 arasında Japon askeri öldü; Okinawalı sivillerin kaybı ise yaklaşık 94.000 ile 150.000 arasında tahmin ediliyor. Pek çok tahmine göre bu, adanın savaş öncesi nüfusunun dörtte biri ya da daha fazlası demekti. Washington'daki planlamacıların gözünde Okinawa, Japonya'nın kendisine yapılacak bir çıkarmanın ön gösterimi gibiydi."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Kuşatma Altında Japonya: Ateş, Mayın ve Açlık",
+        "paragraphs": [
+          "Mart ayından beri Tümgeneral Curtis LeMay'in Mariana Adaları'ndan kalkan B-29 bombardıman uçakları, fabrikalara yönelik yüksek irtifadan gündüz saldırılarını bırakıp evlerin çoğunun ahşap ve kâğıttan yapıldığı Japon şehirlerine geceleri alçaktan büyük yangın baskınları düzenliyordu. Haziran ortasına gelindiğinde Japonya'nın altı büyük sanayi şehri —Tokyo, Nagoya, Osaka, Kobe, Yokohama ve Kawasaki— büyük ölçüde yanıp kül olmuştu. Osaka'ya (1, 7 ve 15 Haziran) ve Kobe'ye (5 Haziran) yapılan baskınlar koca mahalleleri yok etti. 17 Haziran'dan itibaren LeMay küçük şehirlere yöneldi: Kagoşima, Omuta, Hamamatsu ve Yokkaiçi, onlarca şehrin ilkleriydi. Her baskın yüzlerce ya da binlerce insanın ölümüne yol açıyor, on binlercesini evsiz bırakıyordu.",
+          "Denizde ise Japonya boğuluyordu. Mart sonundan beri B-29'lar Honşu ile Kyuşu arasındaki Şimonoseki Boğazı'na ve İç Deniz limanlarına deniz mayınları bırakıyordu; ABD Donanması bu kampanyaya acı bir adla 'Açlık Harekâtı' (Operation Starvation) demişti. Haziran'da mayınlar, Japonya'yı hâlâ Kore ve Mançurya'ya bağlayan Japon Denizi kıyısındaki limanlara da ulaştı. Japon ticaret filosunun büyük bölümünü zaten yok etmiş olan Amerikan denizaltıları da bastırıyordu: Haziran'daki Barney Harekâtı'nda dokuz denizaltı Tsuşima Boğazı'ndaki mayın tarlalarının arasından geçerek Japon Denizi'ne girdi ve yirmiden fazla gemi batırdı. Bunlardan biri olan USS Bonefish, bütün mürettebatıyla birlikte kayboldu.",
+          "Sonuç açlıktı. Japonya ithal pirince, soya fasulyesine, tuza, kömüre ve demir cevherine bağımlıydı ve bu ithalat çöküyordu. Resmî pirinç tayınının giderek daha büyük bir kısmı arpa, tatlı patates, soya küspesi ve başka ikame gıdalarla dolduruluyordu. Pek çok şehirli aile ancak karaborsa sayesinde ya da köylere gidip giysilerini yiyecekle takas ederek ayakta kalabiliyordu. Doktorlar yetersiz beslenmenin yayıldığını bildiriyordu. Okullarıyla birlikte tahliye edilen çocuklar ve bombalarla evsiz kalan aileler olmak üzere milyonlarca insan şehirlerden köylere göç etmişti; bu da gıda arzını daha da zorluyordu.",
+          "Japonya'nın yöneticileri buna topyekûn seferberlikle karşılık verdi. Propaganda, teslim olmaktansa ölmeye hazır 'yüz milyon'dan, yani bütün milletten söz ediyordu. Haziran'da İmparatorluk Meclisi'nin olağanüstü oturumu hükûmete geniş olağanüstü yetkiler verdi. 23 Haziran'da çıkarılan Gönüllü Askerlik Kanunu, 15–60 yaş arasındaki erkekleri ve 17–40 yaş arasındaki kadınları Halk Gönüllü Birlikleri adlı sivil savaş birliklerinde hizmetle yükümlü kıldı. Ülkenin dört bir yanında liseli kızlar, ev kadınları ve yaşlı adamlar bambu mızraklarla talim yapıyordu. Ordunun son muharebe planı Ketsu-Go ('Kesin Sonuç Harekâtı'), bir çıkarmayı Müttefiklerin uzlaşmalı bir barışa razı olacağı kadar pahalı hâle getirmeyi amaçlıyordu."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Tokyo ve Washington Oyunun Sonunu Tartıyor",
+        "paragraphs": [
+          "Tokyo'da gerçek güç altı kişinin, Savaşın Yönetimi İçin Yüksek Konsey'in 'Büyük Altılı'sının elindeydi: Başbakan Amiral Suzuki Kantaro, Dışişleri Bakanı Togo Şigenori, Savaş Bakanı General Anami Korechika, Donanma Bakanı Amiral Yonai Mitsumasa ve iki genelkurmay başkanı, General Umezu Yoşijiro ile Amiral Toyoda Soemu. 8 Haziran'da İmparator'un huzurunda toplanan İmparatorluk Konferansı'nda, savaşı sürdürmeyi ve anavatanı sonuna kadar savunmayı öngören bir 'Temel Politika' kabul ettiler. Oysa aynı toplantıda sunulan bir inceleme, Japonya'nın sanayisinin, ulaşımının ve gıda arzının çökmek üzere olduğunu kabul ediyordu.",
+          "Perde arkasında tahta yakın bazı kişiler bir çıkış yolu arıyordu. Mühürdar Kido Koiçi, İmparator'un barış için inisiyatif almasını öngören bir plan hazırladı. 22 Haziran'da Hirohito Büyük Altılı'yı toplayarak son muharebenin hazırlıklarının yanı sıra savaşı bitirmenin somut yollarını da düşünmeleri gerektiğini söyledi. Konsey, Sovyetler Birliği'nden arabuluculuk istemeyi seçti. Eski başbakan Hirota Koki 3 Haziran'dan beri Sovyet Büyükelçisi Yakov Malik ile görüşüyordu; ancak Malik hiçbir şey vaat etmedi. Tokyo, Stalin'in şubat ayında Yalta'da Almanya'nın yenilgisinden sonraki üç ay içinde Japonya'ya savaş açmaya söz verdiğini bilmiyordu.",
+          "Washington'da Başkan Harry S. Truman 18 Haziran'da askerî şefleri ile Savaş ve Donanma bakanlarını topladı. General George C. Marshall, en güneydeki ana ada Kyuşu'ya bir çıkarmanın teslim olmayı sağlamanın tek kesin yolu olduğunu savundu; Truman da çıkarma tarihi 1 Kasım olarak belirlenen Olympic Harekâtı'nın planlanmasını onayladı. Tokyo yakınlarına ikinci bir çıkarma olan Coronet Harekâtı ise 1946'ya planlanıyordu. Okinawa'nın gölgesi toplantının üzerindeydi. Olası Amerikan kayıplarına dair tahminler büyük farklılık gösteriyordu; Truman, Japonya'nın bir ucundan öbür ucuna 'bir Okinawa' yaşanmasını önlemeyi umduğunu söyledi. Savaş Bakan Yardımcısı John McCloy gibi bazı danışmanlar siyasi bir çözüm öneriyordu: Japonya'ya, İmparator'unu korumasına imkân verebilecek açık bir uyarı yapmak.",
+          "Büyük bir gizlilik içinde, atom bombası üretmeye yönelik Amerikan-İngiliz programı olan Manhattan Projesi ilk denemesine yaklaşıyordu. 1 Haziran'da Stimson başkanlığındaki, üst düzey yöneticiler ve bilim insanlarından oluşan Geçici Komite, bombanın Japonya'ya karşı mümkün olan en kısa sürede ve uyarı yapılmadan kullanılmasını tavsiye etti. Bazı bilim insanları buna karşı çıktı. 11 Haziran'da Chicago Üniversitesi'nde fizikçi James Franck önderliğindeki bir grup, silahın önce ıssız bir bölgede bütün dünyaya gösterilmesi gerektiğini savundu ve kullanılmasının savaş sonrasında tehlikeli bir silahlanma yarışını başlatacağı uyarısında bulundu. Komiteye danışmanlık yapan kıdemli bilim insanlarından oluşan kurul ise doğrudan askerî kullanıma kabul edilebilir bir alternatif göremediğini bildirdi. Yine de Stimson, eski başkent Kyoto'nun olası hedefler listesinden çıkarılmasında ısrar etti."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Dört Bayrak Altında Almanya",
+        "paragraphs": [
+          "5 Haziran'da dört Müttefik komutan —General Dwight D. Eisenhower, Mareşal Georgi Jukov, Mareşal Bernard Montgomery ve Fransa adına General Jean de Lattre de Tassigny— Berlin Bildirisi'ni imzalamak üzere şehrin güneydoğu kenarındaki bir villada bir araya geldi. Amiral Dönitz'in kısa ömürlü hükûmeti 23 Mayıs'ta Flensburg'da tutuklandığından beri Almanya'nın hiçbir merkezî hükûmeti yoktu. Bildiri, dört devletin artık hükûmetin bütün yetkileri dahil Almanya üzerinde 'en yüksek otoriteyi' üstlendiğini, ancak bunun ülkenin ilhakı anlamına gelmediğini açıklıyordu. Ayrı açıklamalarla Almanya dört işgal bölgesine ayrıldı: doğuda Sovyet, kuzeybatıda İngiliz, güneyde Amerikan bölgesi ve İngiliz ve Amerikan bölgelerinden koparılan güneybatıdaki Fransız bölgesi. Sovyet bölgesinin derinliklerinde kalan Berlin ise dört devlet tarafından ortaklaşa yönetilecekti.",
+          "Almanya'nın bütünü üzerindeki en yüksek yetki, dört başkomutandan oluşan ve oybirliğiyle karar alan Müttefik Kontrol Konseyi'ne ait olacaktı; bu kural ileride konseyi felç edecekti. Ne var ki sahada orduların bulunduğu hatlar haritadaki çizgilerle örtüşmüyordu. Amerikan ve İngiliz birlikleri, gelecekteki Sovyet bölgesinin 200 km kadar içinde, Thüringen, Saksonya ve Mecklenburg'da bulunuyordu. Churchill, Sovyetler ödün verene kadar bu birlikleri bir pazarlık kozu olarak orada tutmak istedi; ancak Truman kararlaştırılan bölgelere uymaya karar verdi. Batılı kuvvetlerin Berlin'e girişi karşılığında çekilme tarihi 1 Temmuz olarak belirlendi.",
+          "Sovyetler kendi bölgelerinde hızla harekete geçti. 9 Haziran'da Jukov yönetiminde Almanya Sovyet Askerî Yönetimi'ni (SMAD) kurdular; 10 Haziran'da SMAD'ın 2 Numaralı Emri 'antifaşist' partilere ve sendikalara izin verdi. Walter Ulbricht gibi Moskova'dan dönen sürgünlerin yönettiği Komünist Parti (KPD) 11 Haziran'da kuruluş çağrısını yayımladı; onu Sosyal Demokratlar ve 26 Haziran'da yeni kurulan Hristiyan Demokrat Birlik izledi. Bu siyasi vitrinin arkasında bütün fabrikalar sökülerek savaş tazminatı olarak doğuya taşınıyordu. Alman kadınları, ilkbaharda Sovyet askerlerinin gerçekleştirdiği kitlesel tecavüzlerin travmasıyla yaşıyordu. Almanya'nın her yerinde yiyecek kıttı, şehirler moloz yığınına dönmüştü; Müttefikler de Nazileri kamu hayatından temizlemeye yönelik, 'Nazilerden arındırma' denilen uzun süreci başlatıyordu.",
+          "İngiltere'de savaş dönemi koalisyonu mayısta dağılmış ve Churchill, 5 Temmuz'a belirlenen, on yıl aradan sonraki ilk genel seçime Muhafazakâr bir 'geçiş' hükûmetinin başında giriyordu. 4 Haziran'daki ilk seçim konuşmasında Churchill, sosyalist bir hükûmetin planlarını uygulamak için 'bir tür Gestapo'ya ihtiyaç duyacağını öne sürdü. Bu suçlama, savaş boyunca İşçi Partili bakanlarla omuz omuza çalışmış olan pek çok dinleyiciyi şaşkına çevirdi. Ertesi akşam İşçi Partisi lideri Clement Attlee sakin bir dille, sesin Churchill'e, fakat aklın basın baronu Lord Beaverbrook'a ait olduğunu söyledi. İşçi Partisi tam istihdam, kilit sanayilerin kamulaştırılması, daha iyi konut ve ulusal bir sağlık hizmeti vaat eden 'Geleceğe Bakalım' (Let Us Face the Future) bildirgesiyle kampanya yürüttü. Parlamento 15 Haziran'da feshedildi; yurt dışındaki askerlerin oylarının getirilebilmesi için sayım 26 Temmuz'a kadar bekleyecekti."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Moskova'da Zafer, Varşova'da Korku",
+        "paragraphs": [
+          "24 Haziran'da Sovyetler Birliği Kızıl Meydan'da Zafer Geçidi'ni düzenledi. Sağanak yağmur altında Mareşal Jukov, selamı almak için beyaz bir atın üzerinde Kremlin'in Spasski Kapısı'ndan çıktı; geçide ise Mareşal Konstantin Rokossovski komuta ediyordu. Her cepheden oluşturulan karma alaylar, Lenin'in Anıt Mezarı'nın üzerinde duran Stalin ve yönetim kadrosunun önünden geçti; toplamda on binlerce asker yürüdü. Törenin doruk noktası, askerlerin ele geçirilmiş yaklaşık 200 Alman sancağını ve flamasını davul sesleri eşliğinde Anıt Mezar'ın önündeki ıslak taşlara fırlattığı andı. Planlanan uçuş gösterisi hava koşulları nedeniyle iptal edildi.",
+          "Kutlamanın ardında neredeyse hayal edilemeyecek bir kayıp yatıyordu: en yaygın tahmine göre savaşta yaklaşık 27 milyon Sovyet vatandaşı ölmüştü. 23 Haziran'da Yüksek Sovyet en yaşlı yaş gruplarındaki askerlerin terhis edilmesine karar verdi ve milyonlarca insan zaferden sonra daha özgür ve daha rahat bir hayat umut etmeye başladı. Haziran sonunda yeni 'Generalissimus' unvanı verilen Stalin'in öncelikleri ise başkaydı. Yaşlı askerler evlerine dönerken koca ordular, gizlice Trans-Sibirya Demiryolu üzerinden Japon işgalindeki Mançurya'nın sınırlarına taşınıyordu.",
+          "Polonya, Sovyet 'kurtuluşunun' ne anlama gelebileceğini gösterdi. Mart ayında Sovyet gizli polisi NKVD, Londra'daki Polonya hükûmetine bağlı savaş dönemi direniş örgütü Polonya Yeraltı Devleti'nin on altı liderini görüşmeye davet etmiş, sonra tutuklayıp uçakla Moskova'ya götürmüştü. 18 Haziran'da Kızıl Ordu'ya karşı 'sabotaj faaliyetleri' ile suçlanarak orada yargılanmaya başladılar. 21 Haziran'da cezalar açıklandı: İç Ordu'nun (Armia Krajowa) son komutanı General Leopold Okulicki on yıl hapis cezası aldı; aralarından birkaçı bir daha evine dönemedi. Aynı hafta Moskova'daki görüşmelerden bir Ulusal Birlik Geçici Hükûmeti çıktı ve 28 Haziran'da kuruldu. Hükûmete komünistler hâkimdi; sürgündeki eski başbakan Stanisław Mikołajczyk ise başbakan yardımcılarından biri oldu.",
+          "Sovyet nüfuz alanı başka yerlerde de şekilleniyordu. 29 Haziran'da Çekoslovakya en doğudaki eyaleti Karpat-Ötesi Rutenya'yı Sovyetler Birliği'ne bıraktı. Adriyatik'te Tito'nun Yugoslav partizanları mayıs başında Trieste'yi ve çevresindeki Venezia Giulia bölgesini işgal etmişti. İngiliz ve Amerikan kuvvetleriyle yaşanan gergin bir bekleyişin ardından 9 Haziran'da Belgrad'da imzalanan bir anlaşma bölgeyi Morgan Hattı denilen geçici bir sınırla ikiye ayırdı ve Yugoslav birlikleri 12 Haziran'da Trieste'den çekildi. Aynı hafta Moskova, Türkiye'ye taleplerini iletti (aşağıdaki Türkiye bölümüne bakınız). Batı'daki ve Ankara'daki endişeli gözlemciler için belirli bir tablo ortaya çıkmaya başlamıştı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Yollara Düşen Bir Kıta: Hayatta Kalanlar ve Yerinden Edilmişler",
+        "paragraphs": [
+          "Çatışmalar sona erdiğinde Avrupa, evinden çok uzakta bulunan insanlarla doluydu. Yalnızca Almanya ve Avusturya'da 7 ila 11 milyon arasında Alman olmayan 'yerinden edilmiş kişi' (displaced person, DP) vardı: eski zorla çalıştırılan işçiler, savaş esirleri ve toplama kamplarından sağ kurtulanlar. Müttefik askerî yönetimleri ve yeni kurulan Birleşmiş Milletler Yardım ve Rehabilitasyon İdaresi (UNRRA), onları çoğu eski kışlalardan oluşan yüzlerce kampta barındırdı. Batı Avrupalıların çoğu kısa sürede evine döndü ve yaz sonuna kadar birkaç milyon kişi ülkesine gönderildi. Ancak pek çoğu geri dönemiyor ya da dönmek istemiyordu.",
+          "Holokost'tan (Yahudi Soykırımı) sağ kurtulan Yahudiler için özgürlük acıların sonu olmadı. Bergen-Belsen gibi kamplarda, toparlanamayacak kadar zayıf düşmüş binlerce tutsak, İngilizlerin gelişinden sonraki haftalarda hastalık ve açlıktan öldü. Hayatta kalanların çoğunun dönebileceği bir evi yoktu: aileleri katledilmiş, evlerine ve mallarına başkaları el koymuştu. Polonya'ya dönenlerin bir kısmı düşmanlık ve şiddetle karşılaştı. 1945 yazında pek çok Yahudi sağ kalan hâlâ kalabalık DP kamplarında dikenli teller arkasında, kimi zaman Nazilerle iş birliği yapmış kişilerle bir arada yaşıyordu. Müttefikler onları özel ihtiyaçları olan ayrı bir grup olarak görmeye ancak yılın ilerleyen aylarında başladı.",
+          "Müttefikler Yalta'da Sovyet vatandaşlarını ülkelerine geri göndermeyi kararlaştırmıştı ve Batılı ordular bunu çoğu zaman zor kullanarak uyguladı. Pek çok eski esir ve zorla çalıştırılan işçi, Stalin rejiminin kendilerine hain muamelesi yapacağından korkuyordu; bu korkularında haklıydılar da. Mayıs sonu ve haziran başında Avusturya'da Lienz yakınlarındaki Drau vadisinde İngiliz birlikleri, umutsuzluk sahneleri arasında binlerce Kazak'ı aileleriyle birlikte Kızıl Ordu'ya teslim etti; bazıları geri dönmektense canına kıydı. Aynı haftalarda, mayısta İngilizler tarafından Yugoslavya'ya geri çevrilen on binlerce komünizm karşıtı Hırvat, Sloven, Sırp ve Karadağlı asker ve sivil, Tito'nun kuvvetleri tarafından öldürüldü. Kurbanların sayısına ilişkin tahminler büyük farklılık gösteriyor.",
+          "Yeni bir mülteci dalgası da başlıyordu. Çekoslovakya'da ve Polonya yönetimine bırakılan Alman topraklarında yerel yetkililer ve askerler, tarihçilerin 1945'in 'vahşi sürgünleri' dediği süreçte Alman sivilleri yurtlarından sürmeye başladı. Ailelere eşyalarını toplamak için birkaç dakika veriliyor ve sınırlara doğru yürütülüyorlardı; pek çok yaşlı ve çocuk yolda öldü, pek çok kişi dövüldü ya da öldürüldü. Tarihçi Keith Lowe bu ayları, savaşın şiddetinin yeni biçimlerde sürdüğü bir dönem olarak tanımlar. Büyük devletler temmuzda Potsdam'da bu sürgünleri denetim altına almaya çalışacaktı."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "San Francisco: Birleşmiş Milletler Antlaşması",
+        "paragraphs": [
+          "25 Nisan'dan beri elli ülkenin delegeleri, yeni bir dünya örgütünün, Birleşmiş Milletler'in kuruluş antlaşmasını yazmak için San Francisco'da toplanıyordu. Konferansın davetçisi olan devletler —ABD, Sovyetler Birliği, İngiltere ve Çin— örgütün ana hatlarını 1944'te Dumbarton Oaks'ta çizmiş, temel oylama kuralını da Yalta'da kararlaştırmıştı. Yalnızca 1 Mart 1945'e kadar Almanya'ya ya da Japonya'ya savaş ilan etmiş devletler davet edilmişti; Türkiye, Mısır, Suudi Arabistan ve birkaç Latin Amerika ülkesinin şubat ayında savaş ilan etmesinin nedeni buydu. Henüz bütün büyük devletlerin tanıdığı bir hükûmeti olmayan Polonya konferansta yer almadı; antlaşmayı daha sonra elli birinci kurucu üye olarak imzaladı.",
+          "En çetin mücadele veto yetkisi üzerine yaşandı. Avustralya Dışişleri Bakanı H. V. Evatt'ın öncülük ettiği küçük ve orta ölçekli devletler, Güvenlik Konseyi'nin beş daimi üyesinin —dört davetçi devlet ile Fransa'nın— kendilerine ya da dostlarına yönelik her türlü girişimi engelleyebileceğine itiraz ediyordu. Haziran başında Sovyet heyeti, daimi bir üyenin Konsey'in bir anlaşmazlığı görüşmesini bile engelleyebilmesi gerektiğinde ısrar edince konferans bunalıma girdi. Tıkanıklık Moskova'da aşıldı: Truman'ın özel temsilcisi Harry Hopkins bu noktada Stalin'i geri adım atmaya ikna etti. Latin Amerika ülkeleri de meşru müdafaa hakkının ve bölgesel örgütlerin tanınmasını sağladı; bu hüküm bugün Antlaşma'nın 51. maddesidir.",
+          "26 Haziran'da delegeler Antlaşma'yı Gaziler Savaş Anıtı Binası'nda (Veterans War Memorial Building) imzaladı. Mihver saldırganlığının ilk kurbanı olarak Çin ilk sırada, ev sahibi olarak ABD ise en son imzaladı. Türk heyetine Dışişleri Bakanı Hasan Saka başkanlık ediyordu. Başkan Truman kapanış konuşmasında Antlaşma'yı 'üzerine daha iyi bir dünya kurabileceğimiz sağlam bir yapı' olarak nitelendirdi. Antlaşma'nın başlangıç bölümü 'Biz Birleşmiş Milletler halkları' sözleriyle açılıyor ve gelecek kuşakları 'hayatımız süresince iki defa insanlığa anlatılmaz acılar getiren savaş belasından' korumayı taahhüt ediyordu.",
+          "Antlaşma, her üyenin bir oyu olduğu bir Genel Kurul; beşi veto yetkisine sahip daimi üye olmak üzere on bir üyeli bir Güvenlik Konseyi; bir Uluslararası Adalet Divanı; bir Ekonomik ve Sosyal Konsey; sömürge toprakları için bir Vesayet Konseyi ve bir Sekreterlik kurdu. Herhangi bir devletin toprak bütünlüğüne ya da bağımsızlığına karşı kuvvet kullanılmasını veya kuvvet kullanma tehdidini yasakladı. Antlaşma, beş daimi üye ve imzacıların çoğunluğu onayladıktan sonra, 24 Ekim 1945'te yürürlüğe girecekti. Büyük devletlerin rekabetinin kıyısında duran küçük ülkeler için —Türkiye de bunlardan biriydi— en azından bir koruma vaadi anlamına geliyordu."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Çin, Burma ve Güney Denizleri",
+        "paragraphs": [
+          "Çin'de rüzgâr nihayet dönüyordu. Japonya'nın 1944'teki büyük İçigo taarruzu, güney ve orta Çin'in büyük bölümünü ve oradaki Amerikan hava üslerini ele geçirmişti. Ancak 1945 baharında Japonya'nın Çin Sefer Ordusu, olası bir Amerikan çıkarmasına karşı kıyıyı ve kuzey Çin'i güçlendirmek için güneybatıdan birlik çekmeye başladı. Batı Hunan Muharebesi'nde (nisan–haziran), bazıları Amerikalılarca eğitilip donatılmış ve Amerikan uçaklarıyla desteklenen Çin Milliyetçi tümenleri, Japonların Zhijiang hava üssüne yönelik taarruzunu püskürttü. Çin kuvvetleri mayıs sonunda Nanning'i geri aldı ve 1944'te kaybedilen Liuzhou ile Guilin şehirlerine doğru ilerledi.",
+          "Çin'in geleceği için siyasi mücadele de keskinleşiyordu. 11 Haziran'da Çin Komünist Partisi, savaş dönemi başkenti Yan'an'da Yedinci Kongresi'ni tamamladı. Mao Zedong'un 'Koalisyon Hükûmeti Üzerine' raporu iktidardan pay talep ediyordu ve 'Mao Zedong Düşüncesi' parti tüzüğüne yazıldı. Komünistler artık kuzeyde, Japon hatlarının gerisinde geniş üs bölgelerini denetliyordu. Çan Kay-şek'in Chongqing'deki hükûmeti ise ancak haziranda gizli Yalta anlaşmasının ayrıntılarını öğrenmişti: Roosevelt, Sovyetler'in Japonya'ya karşı savaşa girmesi karşılığında Stalin'e Mançurya'da haklar tanımayı ve Dış Moğolistan'ın ayrı statüsünün sürmesini kabul etmişti. 30 Haziran'da T. V. Soong, Stalin'le bir antlaşma müzakere etmek üzere Moskova'ya geldi.",
+          "Burma'da İngiliz 14. Ordusu mayıs başında Rangun'u almıştı. Şimdi muson yağmurları ülkeyi su altında bırakıyordu. Japon 28. Ordusu'nun on binlerce askeri, ormanlarla kaplı Pegu Yoma tepelerinde, Sittang Nehri'nin doğusundaki birliklerinden kopmuş hâlde kıstırılmıştı ve umutsuz bir yarma harekâtı planlıyordu. Mart ayında taraf değiştiren Aung San'ın Birmanya kuvvetleri İngilizlerin yanında savaşıyordu. Hindistan'da Genel Vali Lord Wavell, 15 Haziran'da Cevahirlal Nehru'nun da aralarında bulunduğu Kongre liderlerini serbest bıraktı ve 25 Haziran'da yeni bir geçici hükûmeti görüşmek üzere Simla'da bir konferans açtı. İmparatorluğun sonu artık gündemdeydi.",
+          "Daha güneyde Avustralya birlikleri, petrol sahalarını ve üsleri geri almayı amaçlayan Oboe harekâtları çerçevesinde Borneo'da savaşıyordu. 10 Haziran'da 9. Tümen Brunei Körfezi'ne ve Labuan Adası'na çıktı. Filipinler'de, Luzon ve Mindanao adalarında Amerikan ve Filipinli kuvvetler dağlardaki büyük Japon ceplerine karşı hâlâ çarpışıyordu. Borneo aynı zamanda savaşın esirlere karşı işlenen en ağır suçlarından birine sahne oldu. 1945'in ilk yarısında Japon muhafızlar, Sandakan'da tutulan ve çoğu Avustralyalı ve İngiliz olan Müttefik savaş esirlerini, yaklaşık 260 km uzaktaki Ranau'ya ormanlar içinden yürümeye zorladı. Sandakan'da tutulan yaklaşık 2.400 esirden yalnızca altısı savaşın sonunu görebildi; hepsi de kaçmayı başaran Avustralyalılardı."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Stalin Bedelini Açıklıyor",
+      "paragraphs": [
+        "Türkiye, savaşı 'Millî Şef' Cumhurbaşkanı İsmet İnönü'nün yönetiminde büyük devletler arasında denge kurarak geçirmişti. Ancak zaferin kesinleştiği 23 Şubat 1945'te Almanya'ya ve Japonya'ya savaş ilan etti; bu sembolik adım, ülkeye San Francisco Konferansı'nın kapısını açtı. Ne var ki o sırada kuzeyden bir gölge çoktan düşmüştü. 19 Mart'ta Sovyetler Birliği, kasımda süresi dolacak olan 1925 tarihli Türk-Sovyet Dostluk ve Tarafsızlık Antlaşması'nı, artık 'yeni duruma' uymadığı gerekçesiyle yenilemeyeceğini bildirdi. Ankara, yeni bir antlaşma için müzakereye hazır olduğunu açıkladı.",
+        "7 Haziran'da Dışişleri Halk Komiseri Molotov, Türkiye'nin Moskova Büyükelçisi Selim Sarper'i kabul etti ve yeni bir antlaşmanın bedelini açıkladı. Birincisi, 1921'de belirlenen doğu sınırı 'düzeltilmeli', Türkiye, Rus İmparatorluğu'nun 1878'den 1918'e kadar elinde tuttuğu Kars ve Ardahan'ı geri vermeliydi. İkincisi, Sovyetler Birliği Boğazların —İstanbul ve Çanakkale boğazlarının— 'ortak savunması' için orada askerî üsler istiyordu. Üçüncüsü, Boğazlardan geçişi düzenleyen 1936 tarihli Montrö Boğazlar Sözleşmesi, Sovyetler ile Türkiye arasında yapılacak ikili bir anlaşmayla değiştirilmeliydi. Sarper bu taleplerin kabul edilemez olduğunu söyledi: hiçbir Türk hükûmeti toprak veremez ya da topraklarında yabancı üslere izin veremezdi.",
+        "Ankara'da İnönü, Başbakan Şükrü Saracoğlu ve Dışişleri Bakanı Hasan Saka kararlı durdu. Londra'yı ve Washington'ı bilgilendirdiler ve Türkiye'nin her türlü yıldırma girişimine direneceğini açıkça ortaya koydular. İngiltere Türkiye'ye yakın durdu; ABD ise başlangıçta meseleyi büyük ölçüde bir Türk-Sovyet sorunu olarak gördü, ama Boğazlar konusu Potsdam'daki Üç Büyükler toplantısının gündemine alındı. Türk yöneticileri savaş boyunca tam da bu andan korkmuştu: Sovyetler Birliği'nin galip çıkması ve Türkiye'nin yalnız kalması. 26 Haziran'da Hasan Saka San Francisco'da Birleşmiş Milletler Antlaşması'nı imzaladı ve Türkiye, küçük devletleri saldırıya karşı korumayı vaat eden bu örgütün kurucu üyelerinden biri oldu.",
+        "Aynı yaz iç siyasette de yeni bir sayfa açıldı. Molotov-Sarper görüşmesiyle aynı gün, 7 Haziran'da, iktidardaki Cumhuriyet Halk Partisi'nin (CHP) dört milletvekili —Celal Bayar, Adnan Menderes, Refik Koraltan ve Fuat Köprülü— anayasadaki demokratik hakların tam olarak uygulanmasını isteyen Dörtlü Takrir'i verdi. Parti grubu takriri 12 Haziran'da reddetti. Arada, 11 Haziran'da Meclis, topraksız çiftçilere toprak dağıtmayı amaçlayan ve Menderes'in de aralarında bulunduğu bazı büyük toprak sahiplerinin sert muhalefetiyle karşılaşan Çiftçiyi Topraklandırma Kanunu'nu kabul etti. Savaş yıllarının sıkıntıları, demokrasilerin zaferi ve Moskova'nın baskısı birlikte Türkiye'yi çok partili hayata doğru itti; takririn dört imzacısı Ocak 1946'da Demokrat Parti'yi kuracaktı."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "…Almanya üzerinde, Alman Hükûmeti'nin sahip olduğu bütün yetkiler de dahil olmak üzere, en yüksek otoriteyi işbu bildiriyle üstlenirler…",
+        "speaker": "Berlin Bildirisi",
+        "role": "ABD, SSCB, Birleşik Krallık ve Fransa'nın dört komutanca imzalanan ortak bildirisi",
+        "date": "1945-06-05",
+        "context": "Almanya'nın yenilgisine ilişkin bildiri; Berlin'de Eisenhower, Jukov, Montgomery ve de Lattre de Tassigny tarafından imzalandı (çeviri).",
+        "sourceIds": [
+          "g13-016"
+        ]
+      },
+      {
+        "quote": "Bir tür Gestapo'ya başvurmak zorunda kalırlardı; hiç kuşkusuz, başlangıçta pek insancıl bir biçimde yönetilen bir Gestapo'ya.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı (geçiş hükûmeti)",
+        "date": "1945-06-04",
+        "context": "BBC radyosundaki ilk Muhafazakâr seçim konuşması; sosyalist bir hükûmetin sözde neye ihtiyaç duyacağını anlatırken (çeviri).",
+        "sourceIds": [
+          "g13-028",
+          "g13-030"
+        ]
+      },
+      {
+        "quote": "Dün akşam duyduğumuz ses Bay Churchill'in sesiydi, ama akıl Lord Beaverbrook'un aklıydı.",
+        "speaker": "Clement Attlee",
+        "role": "İşçi Partisi lideri",
+        "date": "1945-06-05",
+        "context": "İşçi Partisi'nin Churchill'in 'Gestapo' konuşmasına radyodan verdiği yanıt (çeviri).",
+        "sourceIds": [
+          "g13-031",
+          "g13-030"
+        ]
+      },
+      {
+        "quote": "Okinawa halkı işte böyle savaştı. Gelecekte bu halka özel bir ilgi gösterilmesini rica ederim.",
+        "speaker": "Ota Minoru",
+        "role": "Tuğamiral, Okinawa'daki Japon deniz kuvvetlerinin komutanı",
+        "date": "1945-06-06",
+        "context": "Oroku Yarımadası'ndaki yeraltı karargâhından Tokyo'daki Donanma Bakanlığı'na gönderdiği son telgrafın kapanış sözleri (çeviri; ifadeler çevirilere göre değişir).",
+        "sourceIds": [
+          "g13-006",
+          "g13-062"
+        ]
+      },
+      {
+        "quote": "Biz Birleşmiş Milletler halkları, hayatımız süresince iki defa insanlığa anlatılmaz acılar getiren savaş belasından gelecek kuşakları korumaya azmederek…",
+        "speaker": "Birleşmiş Milletler Antlaşması",
+        "role": "Başlangıç bölümünün ilk sözleri",
+        "date": "1945-06-26",
+        "context": "San Francisco'da Türkiye dahil elli ülkenin delegeleri tarafından imzalandı (çeviri).",
+        "sourceIds": [
+          "g13-017"
+        ]
+      },
+      {
+        "quote": "Az önce imzaladığınız Birleşmiş Milletler Antlaşması, üzerine daha iyi bir dünya kurabileceğimiz sağlam bir yapıdır.",
+        "speaker": "Harry S. Truman",
+        "role": "ABD Başkanı",
+        "date": "1945-06-26",
+        "context": "San Francisco'daki Birleşmiş Milletler Konferansı'nın kapanış oturumunda yaptığı konuşma (çeviri).",
+        "sourceIds": [
+          "g13-020",
+          "g13-018"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Richard B. Frank",
+        "work": "Downfall: The End of the Imperial Japanese Empire (1999)",
+        "point": "Frank'e göre Japonya'nın yöneticileri 1945 ortasında teslim olmanın eşiğinde değildi. 8 Haziran politikası ve Ketsu-Go planı, bir çıkarmayı öylesine kanlı hâle getirmeyi amaçlıyordu ki Müttefikler eski düzeni koruyan bir uzlaşma barışını kabul etsin; Okinawa'nın korkunç bedeli de bu stratejiyi onların gözünde gerçekçi kılıyordu.",
+        "sourceIds": [
+          "g13-001"
+        ]
+      },
+      {
+        "historian": "Keith Lowe",
+        "work": "Savage Continent: Europe in the Aftermath of World War II (2012)",
+        "point": "Lowe, Mayıs 1945'teki Alman teslimiyetinin Avrupa'ya barış getirmediğini savunur. Sonraki aylarda, hatta yıllarda intikam cinayetleri, etnik temizlik, iç çatışmalar ve milyonlarca yerinden edilmiş insanın göçü, savaşın şiddetini yeni biçimlerde sürdürmüştür.",
+        "sourceIds": [
+          "g13-013"
+        ]
+      },
+      {
+        "historian": "Bruce R. Kuniholm",
+        "work": "The Origins of the Cold War in the Near East (1980)",
+        "point": "Kuniholm, 1925 antlaşmasının yenilenmemesiyle başlayıp Molotov'un Haziran 1945 talepleriyle devam eden Sovyet baskısının, İran ve Yunanistan'daki bunalımlarla birlikte ABD'yi Sovyet yayılmacılığını 'çevreleme' politikasına yöneltmede merkezî bir rol oynadığını gösterir.",
+        "sourceIds": [
+          "g13-022"
+        ]
+      },
+      {
+        "historian": "Mark Mazower",
+        "work": "No Enchanted Palace (2009)",
+        "point": "Mazower'e göre Birleşmiş Milletler yalnızca idealist bir yeni başlangıç değildi. Örgüt kısmen, Antlaşma'nın başlangıç bölümünün yazılmasına katkıda bulunan Güney Afrikalı Jan Smuts gibi devlet adamlarının emperyal enternasyonalizminden doğmuştu ve dünya düzeninin yönetimini büyük devletlerin elinde tutacak biçimde tasarlanmıştı.",
+        "sourceIds": [
+          "g13-019"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "12.500+",
+        "label": "Okinawa Muharebesi'nde ölen ya da kaybolan Amerikalı (yaklaşık 5.000 denizci dahil)"
+      },
+      {
+        "value": "≈ 77.000–110.000",
+        "label": "Okinawa'da ölen Japon askeri (tahminler değişir)"
+      },
+      {
+        "value": "≈ 94.000–150.000",
+        "label": "Muharebede hayatını kaybeden Okinawalı sivil (tahminler değişir)"
+      },
+      {
+        "value": "36 / 368",
+        "label": "Okinawa açıklarında çoğu kamikaze saldırılarıyla batırılan / hasar gören ABD gemisi"
+      },
+      {
+        "value": "50",
+        "label": "26 Haziran'da BM Antlaşması'nı imzalayan ülke (Polonya sonradan 51. kurucu üye oldu)"
+      },
+      {
+        "value": "≈ 200",
+        "label": "Moskova Zafer Geçidi'nde yere atılan ele geçirilmiş Alman sancağı"
+      },
+      {
+        "value": "≈ 7–11 milyon",
+        "label": "Savaşın sonunda Almanya ve Avusturya'daki Alman olmayan yerinden edilmiş kişi (tahminler değişir)"
+      },
+      {
+        "value": "15–60 / 17–40",
+        "label": "Japonya'nın 23 Haziran kanunuyla sivil savaş hizmetine yükümlü tutulan erkeklerin / kadınların yaşları"
+      }
+    ],
+    "whyItMatters": "Haziran 1945, savaş sonrası dünyanın biçimini ortaya koydu. Avrupa'da galipler Almanya'yı devralıp paylaştı; çizdikleri bölgeler kırk yılı aşkın bir süre boyunca iki ayrı Alman devletine dönüşecekti. Polonya yeraltı liderlerinin Moskova'da yargılanması ve Türkiye'ye yöneltilen talepler, Stalin'in askerî zaferi bir nüfuz alanına çevirmeye kararlı olduğunu gösterdi; Ankara da savaş dönemindeki tarafsızlığın güvenlik getirmediğini anlayarak Batı'ya yöneldi. BM Antlaşması bugün hâlâ geçerli olan bir uluslararası hukuk çerçevesi yarattı. Pasifik'te Okinawa'nın bedeli, Amerikan yöneticilerini Japonya'ya bir çıkarmanın felaket olabileceğine inandırdı ve sonraki haftaların korkunç kararlarını şekillendirdi; Japonya'nın yöneticileri ise halkları açlık çekerken savaşı sürdürmeyi seçti."
+  },
+  "sourceIds": [
+    "g13-001",
+    "g13-002",
+    "g13-003",
+    "g13-004",
+    "g13-005",
+    "g13-006",
+    "g13-007",
+    "g13-008",
+    "g13-009",
+    "g13-010",
+    "g13-011",
+    "g13-012",
+    "g13-013",
+    "g13-014",
+    "g13-015",
+    "g13-016",
+    "g13-017",
+    "g13-018",
+    "g13-019",
+    "g13-020",
+    "g13-021",
+    "g13-022",
+    "g13-023",
+    "g13-024",
+    "g13-025",
+    "g13-026",
+    "g13-027",
+    "g13-028",
+    "g13-029",
+    "g13-030",
+    "g13-031",
+    "g13-032",
+    "g13-033",
+    "g13-034",
+    "g13-035",
+    "g13-036",
+    "g13-038",
+    "g13-050",
+    "g13-055",
+    "g13-056",
+    "g13-057",
+    "g13-058",
+    "g13-059",
+    "g13-060",
+    "g13-061",
+    "g13-062",
+    "g13-063",
+    "g13-064",
+    "g13-065",
+    "g13-066",
+    "g13-067",
+    "g13-068",
+    "g13-069",
+    "g13-070",
+    "g13-071",
+    "g13-072",
+    "g13-073",
+    "g13-074",
+    "g13-075",
+    "g13-076",
+    "g13-077",
+    "g13-078",
+    "g13-079",
+    "g13-080",
+    "g13-082",
+    "g13-083",
+    "g13-084",
+    "g13-085"
+  ]
+}

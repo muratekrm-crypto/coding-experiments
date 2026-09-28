@@ -1,0 +1,140 @@
+{
+  "id": "1939-11",
+  "title": { "en": "Thirteen Minutes", "tr": "On Üç Dakika" },
+  "logline": {
+    "en": "A bomb in a Munich beer hall misses Hitler by thirteen minutes, Prague's students pay for their defiance, and the Red Army marches into the Finnish snow.",
+    "tr": "Münih'te bir birahanedeki bomba Hitler'i on üç dakikayla ıskalar, Praglı öğrenciler başkaldırının bedelini öder ve Kızıl Ordu Finlandiya'nın karlarına yürür."
+  },
+  "newCharacters": [
+    { "id": "elser", "name": { "en": "Georg Elser", "tr": "Georg Elser" },
+      "look": "36-year-old cabinet-maker, slim, clean-shaven, dark wavy hair combed back, plain working man's jacket and open collar, calloused hands" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          { "name": { "en": "Munich", "tr": "Münih" }, "lon": 11.58, "lat": 48.14, "kind": "bombing" },
+          { "name": { "en": "Venlo", "tr": "Venlo" }, "lon": 6.17, "lat": 51.37, "kind": "city" },
+          { "name": { "en": "Prague", "tr": "Prag" }, "lon": 14.42, "lat": 50.08, "kind": "massacre" },
+          { "name": { "en": "Kraków", "tr": "Krakov" }, "lon": 19.94, "lat": 50.06, "kind": "city" },
+          { "name": { "en": "Rawalpindi", "tr": "Rawalpindi" }, "lon": -10.5, "lat": 63.2, "kind": "sinking" },
+          { "name": { "en": "Mainila", "tr": "Mainila" }, "lon": 30.0, "lat": 60.3, "kind": "battle" },
+          { "name": { "en": "Helsinki", "tr": "Helsinki" }, "lon": 24.94, "lat": 60.17, "kind": "bombing" }
+        ],
+        "arrows": [
+          { "from": [30.3, 60.2], "to": [28.8, 60.7], "side": "soviet" },
+          { "from": [32.6, 62.0], "to": [30.9, 61.9], "side": "soviet" },
+          { "from": [31.6, 64.9], "to": [29.2, 64.8], "side": "soviet" },
+          { "from": [32.2, 69.5], "to": [30.9, 69.5], "side": "soviet" }
+        ]
+      },
+      "caption": { "en": "NOVEMBER 1939", "tr": "KASIM 1939" },
+      "characters": [],
+      "action": "Markers flare across a dark continent – Munich, Prague, Kraków; at the month's end red Soviet arrows push into Finland from the Gulf to the Arctic.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "November 1939: the 'Phoney War' is anything but quiet.",
+          "tr": "Kasım 1939: \"Garip Savaş\" hiç de sessiz değildir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "A bomb in Munich, terror in Prague and Kraków – and, at the month's end, a new war in the north.",
+          "tr": "Münih'te bir bomba, Prag'da ve Krakov'da terör – ve ayın sonunda kuzeyde yeni bir savaş." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "rally", "crowd": true },
+      "caption": { "en": "MUNICH · BÜRGERBRÄUKELLER · 8 NOVEMBER 1939 · 21:07", "tr": "MÜNİH · BÜRGERBRÄUKELLER · 8 KASIM 1939 · 21.07" },
+      "characters": ["hitler"],
+      "action": "Hitler cuts his speech short and strides out through the smoky hall; the camera stays behind on the wooden-panelled pillar at the back of the rostrum.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Fog grounds the planes. Hitler cuts his speech short to catch the train to Berlin.",
+          "tr": "Sis uçakları yere çakar. Hitler Berlin trenine yetişmek için konuşmasını kısa keser." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "At 21:20 the pillar behind the rostrum explodes. Eight people die. Hitler left thirteen minutes ago.",
+          "tr": "Saat 21.20'de kürsünün arkasındaki sütun patlar. Sekiz kişi ölür. Hitler on üç dakika önce ayrılmıştır." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "lamp", "background": "dark" },
+      "caption": { "en": "BERLIN · GESTAPO HEADQUARTERS · NOVEMBER 1939", "tr": "BERLİN · GESTAPO MERKEZİ · KASIM 1939" },
+      "characters": ["elser"],
+      "action": "A single desk lamp; Elser sits upright, hands folded, facing unseen interrogators; smoke drifts through the cone of light.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Arrested at the Swiss border, the carpenter Georg Elser insists that he acted alone.",
+          "tr": "İsviçre sınırında yakalanan marangoz Georg Elser, tek başına hareket ettiğinde ısrar eder." },
+        { "speaker": "elser", "type": "quote", "sourceIds": ["g01-123", "g01-122"],
+          "en": "I wanted to prevent even greater bloodshed through my deed.",
+          "tr": "Eylemimle daha da büyük bir kan dökülmesini önlemek istedim." }
+      ]
+    },
+    {
+      "kit": "street",
+      "params": { "mood": "mourning", "city": "prague" },
+      "caption": { "en": "PRAGUE · 15–17 NOVEMBER 1939", "tr": "PRAG · 15-17 KASIM 1939" },
+      "characters": ["crowd"],
+      "action": "A long line of students in dark coats follows a coffin through wet cobbled streets; two days later, trucks and searchlights outside a silent dormitory.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Students turn the funeral of Jan Opletal into a protest against the occupiers.",
+          "tr": "Öğrenciler Jan Opletal'ın cenazesini işgalcilere karşı bir protestoya dönüştürür." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On 17 November nine student leaders are executed, 1,200 students deported and every Czech university closed.",
+          "tr": "17 Kasım'da dokuz öğrenci önderi idam edilir, 1.200 öğrenci sürülür ve bütün Çek üniversiteleri kapatılır." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "surface-battle", "time": "dusk", "weather": "clear" },
+      "caption": { "en": "SOUTH-EAST OF ICELAND · 23 NOVEMBER 1939", "tr": "İZLANDA'NIN GÜNEYDOĞUSU · 23 KASIM 1939" },
+      "characters": ["sailor"],
+      "action": "Two long grey silhouettes loom on the horizon; the converted liner turns towards them, her few old guns flashing, until she is a torch on the darkening sea.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "The armed liner Rawalpindi meets the battleships Scharnhorst and Gneisenau.",
+          "tr": "Silahlandırılmış yolcu gemisi Rawalpindi, Scharnhorst ve Gneisenau zırhlılarıyla karşılaşır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Her captain refuses to surrender. About 240 men die.",
+          "tr": "Kaptanı teslim olmayı reddeder. 240 civarında denizci ölür." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "chancellery", "action": "argument", "time": "day" },
+      "caption": { "en": "BERLIN · REICH CHANCELLERY · 23 NOVEMBER 1939", "tr": "BERLİN · REICH ŞANSÖLYELİĞİ · 23 KASIM 1939" },
+      "characters": ["hitler", "keitel", "officer"],
+      "action": "Rows of generals sit stiffly beneath chandeliers as Hitler paces before them, jabbing a finger at a map of the Low Countries.",
+      "lines": [
+        { "speaker": "hitler", "type": "quote", "sourceIds": ["g01-125"],
+          "en": "My decision is unchangeable.",
+          "tr": "Kararım değişmezdir." },
+        { "speaker": "hitler", "type": "quote", "sourceIds": ["g01-125"],
+          "en": "I shall attack France and England at the most favorable and earliest moment.",
+          "tr": "Fransa ve İngiltere'ye en elverişli ve en erken anda saldıracağım." },
+        { "speaker": "hitler", "type": "quote", "sourceIds": ["g01-125"],
+          "en": "Breach of the neutrality of Belgium and Holland is meaningless.",
+          "tr": "Belçika ve Hollanda'nın tarafsızlığının çiğnenmesinin hiçbir anlamı yoktur." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "forest", "units": ["infantry", "tanks", "artillery"], "side": "soviet", "time": "dawn", "weather": "snow" },
+      "caption": { "en": "KARELIAN ISTHMUS · 30 NOVEMBER 1939", "tr": "KARELYA KISTAĞI · 30 KASIM 1939" },
+      "characters": ["mannerheim", "soldier_su"],
+      "action": "Artillery flashes light up snow-laden pines; Soviet columns roll across the frozen border; far away, Mannerheim signs his first order of the day.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "30 November: the Red Army invades Finland. Soviet bombers strike Helsinki.",
+          "tr": "30 Kasım: Kızıl Ordu Finlandiya'yı işgal eder. Sovyet bombardıman uçakları Helsinki'yi vurur." },
+        { "speaker": "mannerheim", "type": "quote", "sourceIds": ["g01-148", "g01-119"],
+          "en": "This war is nothing other than the continuation and final act of our War of Independence.",
+          "tr": "Bu savaş, Kurtuluş Savaşımızın devamından ve son perdesinden başka bir şey değildir." }
+      ]
+    }
+  ],
+  "sourceIds": ["g01-102", "g01-114", "g01-119", "g01-122", "g01-123", "g01-125", "g01-148", "g01-149", "g01-150"]
+}

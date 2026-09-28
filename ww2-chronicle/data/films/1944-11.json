@@ -1,0 +1,148 @@
+{
+  "id": "1944-11",
+  "title": { "en": "The Colours over Strasbourg", "tr": "Strazburg'da Dalgalanan Renkler" },
+  "logline": {
+    "en": "Roosevelt wins a fourth term, the Tirpitz capsizes in an Arctic fjord, Americans bleed in the Hürtgen Forest, Leclerc keeps his desert oath at Strasbourg, Budapest’s Jews are driven towards Austria—and B-29s reach Tokyo.",
+    "tr": "Roosevelt dördüncü dönemini kazanır, Tirpitz bir Kuzey Kutbu fiyordunda alabora olur, Amerikalılar Hürtgen Ormanı'nda kan kaybeder, Leclerc çölde ettiği yemini Strazburg'da yerine getirir, Budapeşte Yahudileri Avusturya'ya doğru sürülür ve B-29'lar Tokyo'ya ulaşır."
+  },
+  "newCharacters": [
+    { "id": "szenes", "name": { "en": "Hannah Szenes", "tr": "Hannah Szenes" },
+      "look": "Young woman of 23 with dark wavy hair pinned back, dark intense eyes and a calm, determined expression; plain dark coat over a simple blouse. Shown only as a voice or silhouette in memorial scenes." }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          { "name": { "en": "Walcheren", "tr": "Walcheren" }, "lon": 3.55, "lat": 51.53, "kind": "landing" },
+          { "name": { "en": "Antwerp", "tr": "Anvers" }, "lon": 4.40, "lat": 51.22, "kind": "city" },
+          { "name": { "en": "Hürtgen Forest", "tr": "Hürtgen Ormanı" }, "lon": 6.36, "lat": 50.70, "kind": "battle" },
+          { "name": { "en": "Metz", "tr": "Metz" }, "lon": 6.18, "lat": 49.12, "kind": "battle" },
+          { "name": { "en": "Strasbourg", "tr": "Strazburg" }, "lon": 7.75, "lat": 48.58, "kind": "city" },
+          { "name": { "en": "Tromsø", "tr": "Tromsø" }, "lon": 18.95, "lat": 69.65, "kind": "sinking" },
+          { "name": { "en": "Tirana", "tr": "Tiran" }, "lon": 19.82, "lat": 41.33, "kind": "city" },
+          { "name": { "en": "Budapest", "tr": "Budapeşte" }, "lon": 19.04, "lat": 47.50, "kind": "siege" }
+        ],
+        "arrows": [
+          { "from": [3.85, 51.40], "to": [3.55, 51.53], "side": "allies" },
+          { "from": [5.90, 49.30], "to": [6.18, 49.12], "side": "allies" },
+          { "from": [6.90, 48.75], "to": [7.75, 48.58], "side": "allies" },
+          { "from": [6.86, 47.64], "to": [7.55, 47.58], "side": "allies" },
+          { "from": [20.30, 47.20], "to": [19.30, 47.45], "side": "soviet" }
+        ]
+      },
+      "caption": { "en": "EUROPE · NOVEMBER 1944", "tr": "AVRUPA · KASIM 1944" },
+      "characters": [],
+      "action": "Allied arrows creep towards the Rhine through Lorraine and Alsace; a small arrow stabs at Walcheren; a Soviet arrow closes on Budapest; a sinking marker flickers in the far north.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "November 1944: the port of Antwerp opens at last. French tanks reach the Rhine and free Strasbourg.",
+          "tr": "Kasım 1944: Anvers limanı nihayet açılır. Fransız tankları Ren'e ulaşır ve Strazburg'u kurtarır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On the German border the Americans bleed in the Hürtgen Forest and at Metz.",
+          "tr": "Alman sınırında Amerikalılar Hürtgen Ormanı'nda ve Metz'de kan kaybeder." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "us", "time": "night", "weather": "clear" },
+      "caption": { "en": "UNITED STATES · 7 NOVEMBER 1944", "tr": "ABD · 7 KASIM 1944" },
+      "characters": [],
+      "action": "An American family gathers around a wooden radio late at night as the election returns come in; a framed photograph of a son in uniform stands on the set.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "7 November: Franklin D. Roosevelt is elected president for a fourth time—432 electoral votes to 99.",
+          "tr": "7 Kasım: Franklin D. Roosevelt dördüncü kez başkan seçilir: 99'a karşı 432 seçici oyu." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Few voters know how ill he is. Harry S. Truman becomes vice-president.",
+          "tr": "Seçmenlerin pek azı onun ne kadar hasta olduğunu bilir. Harry S. Truman başkan yardımcısı olur." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "bomber-stream", "aircraft": ["lancaster"], "below": "sea" },
+      "caption": { "en": "NEAR TROMSØ, NORWAY · 12 NOVEMBER 1944", "tr": "TROMSØ YAKINLARI, NORVEÇ · 12 KASIM 1944" },
+      "characters": [],
+      "action": "Lancasters fly low over snow-covered mountains towards a grey battleship moored in a still fjord; plumes of water rise around her, and slowly she rolls over.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "12 November: RAF Lancasters find the battleship Tirpitz near Tromsø in clear weather.",
+          "tr": "12 Kasım: RAF'ın Lancaster'ları Tirpitz zırhlısını açık havada Tromsø yakınlarında bulur." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Within minutes she capsizes. About 1,000 of her crew are killed.",
+          "tr": "Gemi dakikalar içinde alabora olur. Mürettebatından yaklaşık 1.000 kişi ölür." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "forest", "units": ["infantry"], "side": "allies", "time": "day", "weather": "fog" },
+      "caption": { "en": "HÜRTGEN FOREST, GERMANY · NOVEMBER 1944", "tr": "HÜRTGEN ORMANI, ALMANYA · KASIM 1944" },
+      "characters": ["soldier_us"],
+      "action": "Exhausted GIs in wet greatcoats crouch among shattered fir trunks in mist and mud; splintered branches hang overhead.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "The Hürtgen Forest: in dark woods of tall firs, the Americans fight for every hundred metres.",
+          "tr": "Hürtgen Ormanı: uzun köknarlarla kaplı karanlık ormanda Amerikalılar her yüz metre için savaşır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The 28th Infantry Division alone loses some 6,000 men in two weeks.",
+          "tr": "Yalnızca 28. Piyade Tümeni iki haftada 6.000 kadar asker kaybeder." }
+      ]
+    },
+    {
+      "kit": "flag",
+      "params": { "type": "raising", "flag": "fr", "place": "rooftop" },
+      "caption": { "en": "STRASBOURG · 23 NOVEMBER 1944", "tr": "STRAZBURG · 23 KASIM 1944" },
+      "characters": ["leclerc"],
+      "action": "Leclerc, cane in hand, looks up as French soldiers raise the tricolour on the soaring spire of Strasbourg cathedral; a memory of desert sand and a ruined fort dissolves into the image.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "23 November: Leclerc’s tanks burst into Strasbourg. The tricolour rises over the cathedral.",
+          "tr": "23 Kasım: Leclerc'in tankları Strazburg'a dalar. Katedralin üzerinde Fransız bayrağı dalgalanır." },
+        { "speaker": "leclerc", "type": "quote", "sourceIds": ["g11-154"],
+          "en": "Swear not to lay down your arms until our colours, our beautiful colours,",
+          "tr": "Renklerimiz, güzel renklerimiz Strazburg Katedrali'nin üzerinde dalgalanana dek…" },
+        { "speaker": "leclerc", "type": "quote", "sourceIds": ["g11-154"],
+          "en": "fly over the cathedral of Strasbourg. (Oath of Kufra, 1941)",
+          "tr": "…silahlarınızı bırakmayacağınıza yemin edin. (Kufra Yemini, 1941)" },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g11-154", "g11-113"],
+          "en": "“Tissu est dans iode.” — coded radio message: ‘The tanks are in Strasbourg.’",
+          "tr": "“Tissu est dans iode.” — şifreli telsiz mesajı: 'Tanklar Strazburg'da.'" }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "candles" },
+      "caption": { "en": "BUDAPEST · NOVEMBER 1944", "tr": "BUDAPEŞTE · KASIM 1944" },
+      "characters": [],
+      "action": "A row of candles flickers on a wet stone embankment; beyond, a long, silent column of figures fades into rain on a country road.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "From 8 November tens of thousands of Budapest’s Jews are driven on foot towards the Austrian border.",
+          "tr": "8 Kasım'dan itibaren Budapeşte'nin on binlerce Yahudisi yaya olarak Avusturya sınırına doğru sürülür." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "7 November: the poet and parachutist Hannah Szenes, 23, is executed in Budapest.",
+          "tr": "7 Kasım: 23 yaşındaki şair ve paraşütçü Hannah Szenes Budapeşte'de idam edilir." },
+        { "speaker": "szenes", "type": "quote", "sourceIds": ["g11-152"],
+          "en": "Blessed is the match consumed in kindling flame.",
+          "tr": "Ne mutlu, alev tutuştururken tükenen kibrite." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "bomber-stream", "aircraft": ["b29"], "below": "city" },
+      "caption": { "en": "TOKYO · 24 NOVEMBER 1944", "tr": "TOKYO · 24 KASIM 1944" },
+      "characters": [],
+      "action": "Silver B-29s cross high above a cloud-streaked city with Mount Fuji on the horizon; the formation is buffeted by violent winds.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "24 November: 111 B-29s take off from Saipan for Tokyo—the first raid on the Japanese capital since 1942.",
+          "tr": "24 Kasım: 111 B-29 Saipan'dan Tokyo'ya havalanır; 1942'den beri başkente yapılan ilk baskındır bu." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Winds and cloud scatter the bombs. But the bombing of Japan from the Marianas has begun.",
+          "tr": "Rüzgârlar ve bulutlar bombaları dağıtır. Ama Japonya'nın Mariana Adaları'ndan bombalanması başlamıştır." }
+      ]
+    }
+  ],
+  "sourceIds": ["g11-030", "g11-113", "g11-148", "g11-149", "g11-150", "g11-151", "g11-152", "g11-153", "g11-154"]
+}

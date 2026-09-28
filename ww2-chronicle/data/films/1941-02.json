@@ -1,0 +1,97 @@
+{
+  "id": "1941-02",
+  "title": { "en": "Fox Killed in the Open", "tr": "Tilki Açıkta Avlandı" },
+  "logline": {
+    "en": "The Italian army in Libya is trapped at Beda Fomm, Churchill asks America for the tools, Rommel lands in Tripoli, Turkey signs a promise of peace with Bulgaria — and Amsterdam goes on strike for its Jews.",
+    "tr": "Libya'daki İtalyan ordusu Beda Fomm'da kapana kısılır, Churchill Amerika'dan araçları ister, Rommel Trablusgarp'a iner, Türkiye Bulgaristan'la bir barış sözü imzalar — ve Amsterdam Yahudi yurttaşları için greve gider."
+  },
+  "newCharacters": [
+    { "id": "oconnor", "name": { "en": "Richard O'Connor", "tr": "Richard O'Connor" }, "look": "small, wiry British general in his early fifties; thin face, clipped grey moustache, sharp eyes; khaki service dress with red staff tabs, peaked cap, leather jerkin against the desert cold, binoculars on his chest" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "north-africa",
+        "markers": [
+          { "name": { "en": "Beda Fomm", "tr": "Beda Fomm" }, "lon": 20.2, "lat": 31.4, "kind": "surrender" },
+          { "name": { "en": "Benghazi", "tr": "Bingazi" }, "lon": 20.07, "lat": 32.12, "kind": "city" },
+          { "name": { "en": "El Agheila", "tr": "El Agheila" }, "lon": 19.2, "lat": 30.27, "kind": "battle" },
+          { "name": { "en": "Tripoli", "tr": "Trablusgarp" }, "lon": 13.19, "lat": 32.89, "kind": "landing" }
+        ],
+        "arrows": [
+          { "from": [22.9, 32.1], "to": [20.2, 31.4], "side": "allies" },
+          { "from": [22.64, 32.77], "to": [20.07, 32.12], "side": "allies" },
+          { "from": [13.19, 32.89], "to": [16.59, 31.21], "side": "axis" }
+        ]
+      },
+      "caption": { "en": "CYRENAICA · 4–7 FEBRUARY 1941", "tr": "KİRENAYKA · 4–7 ŞUBAT 1941" },
+      "characters": [],
+      "action": "A British arrow cuts straight across the desert bulge while another follows the coast; they close like pincers at Beda Fomm. Far to the west, a small grey arrow appears at Tripoli.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Early February. British tanks race across the open desert to cut off the retreating Italian army.", "tr": "Şubat başı. İngiliz tankları geri çekilen İtalyan ordusunun yolunu kesmek için açık çölü aşar." },
+        { "speaker": "narrator", "type": "narration", "en": "At Beda Fomm the Italian Tenth Army is trapped. On 7 February it surrenders.", "tr": "İtalyan 10. Ordusu Beda Fomm'da kapana kısılır. 7 Şubat'ta teslim olur." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "teletype", "text": { "en": "FOX KILLED IN THE OPEN", "tr": "TİLKİ AÇIKTA AVLANDI" } },
+      "caption": { "en": "BEDA FOMM · 7 FEBRUARY 1941", "tr": "BEDA FOMM · 7 ŞUBAT 1941" },
+      "characters": ["oconnor"],
+      "action": "In a dusty command truck, O'Connor dictates a message; the teletype hammers out four words in the half-light.",
+      "lines": [
+        { "speaker": "oconnor", "type": "document", "sourceIds": ["g04-091", "g04-092"], "en": "Fox killed in the open.", "tr": "Tilki açıkta avlandı." },
+        { "speaker": "narrator", "type": "narration", "en": "O'Connor reports to Wavell in fox-hunting language. In ten weeks, some 130,000 Italians have been captured.", "tr": "O'Connor, Wavell'e tilki avı diliyle rapor verir. On haftada 130 bin kadar İtalyan esir alınmıştır." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "us", "time": "day", "weather": "snow" },
+      "caption": { "en": "AN AMERICAN HOME · 9 FEBRUARY 1941", "tr": "BİR AMERİKAN EVİ · 9 ŞUBAT 1941" },
+      "characters": ["churchill"],
+      "action": "Snow outside the window of a small American living room; a family leans towards a glowing wireless as Churchill's voice crackles across the Atlantic.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Churchill speaks by radio to Britain — and to America, which is still at peace.", "tr": "Churchill radyodan İngiltere'ye — ve hâlâ barış içindeki Amerika'ya — seslenir." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g04-151", "g04-150"], "en": "We shall not fail or falter; we shall not weaken or tire.", "tr": "Başarısız olmayacağız, sendelemeyeceğiz; zayıflamayacağız, yorulmayacağız." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g04-151", "g04-150"], "en": "Neither the sudden shock of battle, nor the long-drawn trials of vigilance and exertion will wear us down.", "tr": "Ne savaşın ani sarsıntısı ne de uyanıklığın ve çabanın uzun süren sınavları bizi yıpratabilir." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g04-151", "g04-081"], "en": "Give us the tools, and we will finish the job.", "tr": "Bize araçları verin, işi biz bitiririz." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "window", "background": "map" },
+      "caption": { "en": "TRIPOLI · 12 FEBRUARY 1941", "tr": "TRABLUSGARP · 12 ŞUBAT 1941" },
+      "characters": ["rommel"],
+      "action": "Hard Mediterranean light through shutters falls across Rommel's face as he studies a map of Libya pinned to the wall.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "A German general lands in Tripoli with orders to stop the British advance. His name is Erwin Rommel.", "tr": "İngiliz ilerleyişini durdurma emriyle bir Alman generali Trablusgarp'a iner. Adı Erwin Rommel'dir." },
+        { "speaker": "narrator", "type": "narration", "en": "Two days later the first German troops come ashore. Soon they will be called the Afrika Korps.", "tr": "İki gün sonra ilk Alman askerleri karaya çıkar. Kısa süre sonra onlara Afrika Kolordusu denecektir." }
+      ]
+    },
+    {
+      "kit": "signing",
+      "params": { "document": { "en": "Turkish–Bulgarian Declaration of Non-Aggression", "tr": "Türk-Bulgar Saldırmazlık Bildirisi" }, "signers": ["saracoglu"] },
+      "caption": { "en": "ANKARA · 17 FEBRUARY 1941", "tr": "ANKARA · 17 ŞUBAT 1941" },
+      "characters": ["saracoglu"],
+      "action": "A fountain pen moves across a short typed declaration under a desk lamp; outside the window, the winter dusk over Ankara.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Turkey and Bulgaria declare that non-aggression is the basis of their relations.", "tr": "Türkiye ile Bulgaristan, saldırmazlığın ilişkilerinin temeli olduğunu ilan eder." },
+        { "speaker": "narrator", "type": "narration", "en": "Within two weeks, German divisions will stand in Bulgaria, close to Turkey's Thracian border.", "tr": "İki hafta içinde Alman tümenleri Bulgaristan'da, Türkiye'nin Trakya sınırının yakınında olacaktır." }
+      ]
+    },
+    {
+      "kit": "street",
+      "params": { "mood": "resistance", "city": "amsterdam" },
+      "caption": { "en": "AMSTERDAM · 25 FEBRUARY 1941", "tr": "AMSTERDAM · 25 ŞUBAT 1941" },
+      "characters": ["worker", "crowd"],
+      "action": "Empty tram lines glisten in the rain; knots of dock workers stand silently by the canals as a leaflet is passed from hand to hand.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "22–23 February: German police seize 425 young Jewish men in Amsterdam's Jewish quarter.", "tr": "22–23 Şubat: Alman polisi Amsterdam'ın Yahudi mahallesinde 425 genç Yahudi erkeği yakalar." },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g04-136", "g04-114"], "en": "Strike! Strike! Strike!", "tr": "Grev! Grev! Grev!" },
+        { "speaker": "narrator", "type": "narration", "en": "The city stops. Trams, docks and factories fall silent in protest.", "tr": "Kent durur. Tramvaylar, limanlar ve fabrikalar protesto için susar." },
+        { "speaker": "narrator", "type": "narration", "en": "The Germans crush the strike in two days. Almost none of the 425 men will survive.", "tr": "Almanlar grevi iki günde bastırır. 425 kişiden neredeyse hiçbiri hayatta kalmayacaktır." }
+      ]
+    }
+  ],
+  "sourceIds": ["g04-012", "g04-060", "g04-074", "g04-081", "g04-091", "g04-092", "g04-096", "g04-114", "g04-136", "g04-150", "g04-151", "g04-194"]
+}

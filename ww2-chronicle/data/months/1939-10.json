@@ -1,0 +1,671 @@
+{
+  "id": "1939-10",
+  "year": 1939,
+  "month": 10,
+  "theaters": [
+    "europe-east",
+    "europe-north",
+    "europe-west",
+    "atlantic",
+    "diplomacy",
+    "holocaust",
+    "home-front",
+    "china",
+    "turkey"
+  ],
+  "en": {
+    "title": "Poland Partitioned, Peace Refused",
+    "dek": "Poland's last soldiers lay down their arms, Hitler's 'peace offer' is rejected, a U-boat sinks the Royal Oak in Scapa Flow, and Turkey signs an alliance with Britain and France.",
+    "summary": [
+      "October 1939 began with the last battles of the Polish campaign. The defenders of the Hel peninsula surrendered on 1 October, and General Franciszek Kleeberg's troops laid down their arms near Kock on 6 October. That same day Hitler offered peace to Britain and France in a speech to the Reichstag – on condition that they accepted his conquests. Paris and London refused, and Hitler, who had never expected otherwise, ordered his generals to prepare an offensive in the West. At sea, the U-boat U-47 crept into the Royal Navy's main anchorage at Scapa Flow and sank the battleship Royal Oak; about 835 men died.",
+      "Occupied Poland was divided and remade by terror. Germany annexed its western regions and turned the rest into the 'General Government' under Hans Frank; the Soviet Union staged 'elections' in its zone as a prelude to annexation. Moscow forced Latvia and Lithuania to accept Soviet bases and summoned Finland to talks about territory. Inside Germany, Hitler secretly authorised the murder of disabled people – the programme later called T4 – and backdated his order to 1 September. For Turkey the month was decisive: Şükrü Saracoğlu left Moscow empty-handed on 17 October, and two days later Turkey signed a Treaty of Mutual Assistance with Britain and France in Ankara, with a protocol ensuring that it could never be forced into war with the Soviet Union."
+    ],
+    "keyDates": [
+      {
+        "date": "1939-10",
+        "text": "During October Hitler signs a secret authorisation for the killing of disabled patients, backdated to 1 September; it becomes the basis of the T4 'euthanasia' programme."
+      },
+      {
+        "date": "1939-10-01",
+        "text": "The Polish garrison of the Hel peninsula near Gdynia surrenders. In a BBC broadcast Churchill calls Soviet policy 'a riddle, wrapped in a mystery, inside an enigma'."
+      },
+      {
+        "date": "1939-10-02",
+        "text": "At Kock, south-east of Warsaw, General Kleeberg's Independent Operational Group 'Polesie' begins its last battle against German motorised divisions."
+      },
+      {
+        "date": "1939-10-03",
+        "text": "The American republics adopt the Declaration of Panama, proclaiming a neutral 'security zone' around the Western Hemisphere."
+      },
+      {
+        "date": "1939-10-05",
+        "text": "Latvia signs a mutual-assistance pact with the USSR allowing Soviet bases; Moscow invites Finland to talks. Hitler reviews a victory parade in Warsaw. In Danzig, defenders of the Polish post office are executed."
+      },
+      {
+        "date": "1939-10-06",
+        "text": "Kleeberg's group, out of ammunition, surrenders at Kock – the end of organised Polish resistance. Hitler's Reichstag speech proposes peace on the basis of his conquests."
+      },
+      {
+        "date": "1939-10-07",
+        "text": "Hitler appoints Heinrich Himmler 'Reich Commissioner for the Strengthening of German Nationhood', in charge of resettling ethnic Germans and expelling Poles and Jews."
+      },
+      {
+        "date": "1939-10-08",
+        "text": "A Hitler decree annexes western Poland to the Reich, creating the new provinces of Danzig-West Prussia and Posen (later Wartheland)."
+      },
+      {
+        "date": "1939-10-09",
+        "text": "Hitler's Directive No. 6 orders preparations for an offensive in the West through Luxembourg, Belgium and the Netherlands. The pocket battleship Deutschland seizes the American freighter City of Flint."
+      },
+      {
+        "date": "1939-10-10",
+        "text": "Lithuania signs a mutual-assistance pact with the USSR, receives the city of Vilnius and accepts Soviet garrisons. French premier Daladier rejects Hitler's offer on the radio."
+      },
+      {
+        "date": "1939-10-12",
+        "text": "Chamberlain rejects Hitler's proposals in the House of Commons. Hitler signs the decree creating the General Government. Finnish envoy Juho Kusti Paasikivi opens talks with Stalin in Moscow."
+      },
+      {
+        "date": "1939-10-13",
+        "text": "Saracoğlu meets Molotov again in Moscow; the Soviet side still insists on its demands over the Straits."
+      },
+      {
+        "date": "1939-10-14",
+        "text": "U-47 under Günther Prien enters Scapa Flow and sinks HMS Royal Oak; about 835 of her crew die. The same day the Polish submarine Orzeł reaches Britain."
+      },
+      {
+        "date": "1939-10-16",
+        "text": "German bombers attack warships in the Firth of Forth – the first air raid on Britain; RAF Spitfires bring down the first German aircraft over British territory."
+      },
+      {
+        "date": "1939-10-17",
+        "text": "Saracoğlu leaves Moscow without an agreement after a stay of more than three weeks."
+      },
+      {
+        "date": "1939-10-18",
+        "text": "The first trains deporting Jewish men to Nisko on the San river leave Moravian Ostrava; further transports come from Vienna and Katowice before the scheme is halted."
+      },
+      {
+        "date": "1939-10-19",
+        "text": "In Ankara, Turkey, Britain and France sign a Treaty of Mutual Assistance for fifteen years; Protocol No. 2 exempts Turkey from any action leading to war with the USSR."
+      },
+      {
+        "date": "1939-10-22",
+        "text": "Staged 'elections' with single lists of candidates are held in Soviet-occupied eastern Poland to create assemblies that will ask for annexation."
+      },
+      {
+        "date": "1939-10-26",
+        "text": "The General Government, with its seat in Kraków, formally comes into existence under Hans Frank; a decree imposes forced labour on its Jews. The annexations in the west take effect."
+      },
+      {
+        "date": "1939-10-28",
+        "text": "On Czechoslovak Independence Day, crowds demonstrate in Prague; German police and SS break up the protests, and the medical student Jan Opletal is fatally wounded."
+      },
+      {
+        "date": "1939-10-31",
+        "text": "Molotov tells the Supreme Soviet that nothing is left of Poland, 'this ugly offspring of the Versailles Treaty', and makes public Moscow's demands on Finland."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "The Last Stand and the Road into Exile",
+        "paragraphs": [
+          "Even after Warsaw fell, parts of the Polish army fought on. On the Hel peninsula, a narrow spit of sand north of Gdynia, the garrison under Rear Admiral Józef Unrug held out under bombardment from land, sea and air until 1 October. In the east, General Franciszek Kleeberg gathered retreating units, cavalry and reservists into the Independent Operational Group 'Polesie', roughly 17,000 men. Between 2 and 5 October his troops fought German motorised divisions near the small town of Kock, south-east of Warsaw, and more than held their own. Only when their ammunition and food ran out did Kleeberg surrender, on 6 October. It was the last battle of the Polish campaign; Kleeberg himself died in German captivity in 1941.",
+          "On 5 October Hitler flew to Warsaw to review a victory parade of his troops in the ruined capital. Hundreds of thousands of Polish soldiers were now prisoners of the Germans or the Soviets. The Germans soon released many ordinary soldiers but kept officers in camps. The Soviets separated officers, police officers and border guards from the rest and held them in special camps at Kozelsk, Starobelsk and Ostashkov. Almost 22,000 of these prisoners and other detainees would be murdered by the NKVD in the spring of 1940, in the crimes known collectively as the Katyn massacre.",
+          "Many Poles refused to accept defeat. Tens of thousands of soldiers and airmen slipped across the borders into Romania and Hungary, often helped by sympathetic locals and officials, and made their way to France. There, the government-in-exile of Władysław Sikorski began to rebuild a Polish army, and Polish warships and the submarine Orzeł were already fighting alongside the Royal Navy. At home, the underground organisation founded in Warsaw at the end of September spread its networks across the country, preparing sabotage, intelligence and a secret civil administration.",
+          "The German army drew its own lessons from the campaign. Propaganda films and newsreels presented a flawless 'lightning war', but internal reports were more critical: some infantry units had performed poorly, vehicles broke down, supplies struggled to keep up and many tanks were lost. During the winter of 1939–40 the army ran an intensive retraining programme. The Polish campaign had lasted just over five weeks, but it cost the Wehrmacht far more effort than the propaganda admitted – and its speed owed a great deal to the fact that Poland was attacked from three sides and then stabbed in the back by the Soviet Union."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Remaking Poland: Annexation, the General Government and Terror",
+        "paragraphs": [
+          "In October Hitler redrew the map of Poland. A decree of 8 October annexed western Poland directly to the Reich. Two new provinces were created: Danzig-West Prussia under Gauleiter Albert Forster and Posen, soon renamed Wartheland, under Arthur Greiser. Polish Upper Silesia was joined to German Silesia, and a region north of Warsaw was added to East Prussia. The Nazi aim in these lands was total 'Germanisation': Polish schools, newspapers and associations were closed, Polish place-names replaced, and Poles and Jews were to be expelled to make room for German settlers.",
+          "The rest of German-occupied Poland became the 'General Government', created by a decree of 12 October and formally established on 26 October. It was neither annexed nor a state, but a colony ruled from Kraków's royal Wawel castle by Hans Frank, Hitler's former lawyer. Its role was to supply cheap labour and food to the Reich and to serve as a dumping ground for 'undesirables' expelled from the annexed areas. Universities and secondary schools were shut, and Polish cultural life was pushed underground. On 7 October Himmler had been put in charge of the whole population policy, including the resettlement of ethnic Germans from the Baltic states and the Soviet zone.",
+          "The killing of the Polish elite continued. In Pomerania, SS men and local ethnic German militias murdered thousands of Poles – teachers, priests, landowners, officials and activists – in forests such as Piaśnica near Wejherowo, where killings went on for months. In Danzig, the surviving defenders of the Polish post office were sentenced by a German court-martial and executed on 5 October. Patients of Polish psychiatric hospitals in Pomerania and the Wartheland were among the first victims of organised mass murder, removed from their wards and killed by SS units.",
+          "Jews faced a rapidly tightening net. In the town of Piotrków Trybunalski the Germans ordered Jews into a separate district in October – the first ghetto in occupied Poland. On 26 October a decree in the General Government made Jews liable to forced labour. Adolf Eichmann, an SS officer responsible for Jewish emigration, organised trains that carried several thousand Jewish men from Moravian Ostrava, Vienna and Katowice to Nisko, a marshy area on the San river, where many were driven towards the Soviet border. The 'Nisko plan' collapsed within weeks, but it was the first attempt at mass deportation of Jews from the Reich."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Murder Behind Hospital Walls: The T4 Programme",
+        "paragraphs": [
+          "Nazi ideology held that the German 'national community' had to be purified of people considered hereditarily ill or a burden – 'life unworthy of life', as a notorious book of 1920 had put it. From 1933 a sterilisation law led to the forced sterilisation of hundreds of thousands of people. In 1939 the regime went further. From the summer, doctors began to register and kill disabled children in special hospital wards, under a body with the harmless-sounding name 'Reich Committee for the Scientific Registration of Serious Hereditary and Congenital Illnesses'.",
+          "In October 1939 Hitler signed a short authorisation on his private notepaper for adult patients. It charged Philipp Bouhler, head of the Chancellery of the Führer, and his own physician, Karl Brandt, with allowing selected doctors to grant 'mercy death' to patients judged incurable. Hitler backdated the document to 1 September, the day the war began, as if the killing were part of the war effort. There was never a law; the programme was run in secret from a villa at Tiergartenstraße 4 in Berlin, which gave it its post-war name: T4.",
+          "The machinery was bureaucratic. Asylums had to fill in questionnaires about their patients; panels of doctors who never saw the patients marked the forms, deciding who would live and who would die. From early 1940, patients were taken away in grey buses to six killing centres, including Grafeneck, Brandenburg, Hartheim and Hadamar. Families received letters with false causes of death. By August 1941, when the regime officially stopped the centralised killings after a public sermon by the Bishop of Münster, Clemens August von Galen, about 70,000 people had been murdered.",
+          "The murders did not really stop. In a less centralised form, patients continued to be murdered in German hospitals and asylums until 1945, and in occupied Poland and the Soviet Union SS units murdered patients from the very beginning. Historians estimate that well over 200,000 people died in the Nazi 'euthanasia' programmes. T4 mattered beyond its own terrible toll: it showed that doctors, nurses and officials would take part in organised murder, and many of its staff later ran the extermination camps in occupied Poland."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Hitler's 'Peace Offer' and the Allied Answer",
+        "paragraphs": [
+          "On 6 October, the day the last Polish troops surrendered, Hitler addressed the Reichstag in Berlin's Kroll Opera House. In a long speech he claimed that Germany had no quarrel with Britain and France, declared that the Poland created by the Treaty of Versailles would never rise again, and suggested a European conference to settle questions such as armaments and colonies. Germany and the Soviet Union, he said, had already arranged matters in the East, and German minorities from Eastern Europe would be brought 'home to the Reich'. In substance, he asked the Western powers to accept his conquests.",
+          "Neither Paris nor London was prepared to trust him again after Munich and the destruction of Czechoslovakia. On 10 October the French premier, Édouard Daladier, rejected the proposals in a radio address. On 12 October Neville Chamberlain told the House of Commons that the proposals were vague and uncertain and offered nothing to right the wrongs done to Czechoslovakia and Poland; Germany, he said, would have to prove its sincerity by deeds, not words. The Allies would fight on until Europe was freed from the threat of aggression.",
+          "Hitler had never expected a different answer. Already on 27 September he had told his commanders that he intended to attack in the West that autumn. On 9 October he laid out his reasoning in a memorandum and issued Directive No. 6: an offensive through Luxembourg, Belgium and the Netherlands was to be prepared as soon as possible, to defeat the Allied armies and win bases for the air and sea war against Britain. His army commanders, Walther von Brauchitsch and Franz Halder, thought the army was not ready and feared a repeat of 1914. The first operational plan, drawn up on 19 October, was cautious – a far cry from the one that would be used in May 1940.",
+          "Moscow gave Hitler diplomatic cover. Soviet newspapers blamed Britain and France for continuing the war, and the Communist International ordered its parties abroad to oppose this 'imperialist war'. On 31 October Molotov told the Supreme Soviet that it was not only senseless but criminal to wage a war for the 'destruction of Hitlerism'. Churchill, meanwhile, tried to read Soviet intentions. In a broadcast on 1 October he described Russia's policy as a riddle but suggested that its key was Russian national interest: the Red Army now stood on a line in Poland that also blocked any German advance further east."
+        ]
+      },
+      {
+        "theater": "europe-north",
+        "heading": "Stalin Moves on the Baltic States and Finland",
+        "paragraphs": [
+          "The Nazi–Soviet agreements had placed Estonia, Latvia and, from 28 September, Lithuania in the Soviet sphere, and Stalin wasted no time. After Estonia's pact of 28 September, Latvia was forced to sign a 'mutual assistance' treaty on 5 October and Lithuania on 10 October. Each agreement allowed tens of thousands of Soviet troops to be stationed at bases on their territory. Lithuania was sweetened with the city of Vilnius (Wilno), which it had long claimed and which the Red Army had just taken from Poland. Formally the three republics kept their governments and independence – for the moment. In June 1940 the Soviet Union would occupy and annex all three.",
+          "The agreements also uprooted an old community. In his speech of 6 October Hitler called the German minorities of Eastern Europe 'home to the Reich', and from October ships began carrying Baltic Germans – whose ancestors had lived in the region for centuries – from Tallinn and Riga to Germany. Many were resettled in the annexed parts of western Poland, often in the houses and farms of Poles who had just been expelled. The exchange showed how the two dictatorships were redrawing Eastern Europe by moving whole populations.",
+          "On 5 October Moscow invited Finland, too, to send a delegation. Talks began in the Kremlin on 12 October, with Stalin and Molotov taking part in person. The Soviet side argued that Leningrad, only about 32 kilometres from the Finnish border on the Karelian Isthmus, was too exposed. It demanded that the border be moved back, that Finland hand over several islands in the Gulf of Finland and part of the Rybachy peninsula in the far north, and that it lease the Hanko peninsula at the mouth of the gulf as a Soviet naval base for thirty years. In exchange Stalin offered a larger but far less valuable area of forest in Soviet Karelia.",
+          "Finland's negotiators, the veteran diplomat Juho Kusti Paasikivi and later the finance minister Väinö Tanner, were ready to give up some islands and a small strip of the isthmus, but the government refused to allow a Soviet base at Hanko, which would have put Soviet guns within reach of Helsinki and made Finland's neutrality meaningless. Meanwhile, Finland quietly called up its reservists for 'extra refresher exercises' and began evacuating border areas. When Molotov publicly announced the Soviet demands in his speech of 31 October, compromise became even harder: both sides now risked losing face."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "Scapa Flow and the War at Sea",
+        "paragraphs": [
+          "Scapa Flow, a great natural harbour in the Orkney Islands, was the main base of Britain's Home Fleet and was thought to be secure. Its entrances were protected by booms, nets and sunken 'blockships', but gaps remained. On the night of 13–14 October, U-47, commanded by Kapitänleutnant Günther Prien, slipped through a narrow channel on the eastern side at high tide. Inside the anchorage he found the old battleship Royal Oak. His first torpedoes did little damage, and the crew thought there had been an internal explosion. Prien reloaded and fired again: this time the torpedoes struck home, and the ship capsized and sank within about a quarter of an hour.",
+          "About 835 of the Royal Oak's crew of some 1,200 died, among them more than a hundred boy sailors under eighteen. U-47 escaped the way it had come. In Germany Prien became a national hero and received the Knight's Cross from Hitler. In Britain the sinking was a humiliation: the fleet's most important anchorage had been penetrated in the first weeks of the war. The Home Fleet was dispersed to other anchorages until Scapa Flow's defences were rebuilt, and Churchill ordered the eastern channels closed permanently with causeways – the 'Churchill Barriers', later built with the help of Italian prisoners of war.",
+          "The Luftwaffe also struck at the fleet. On 16 October German bombers attacked warships in the Firth of Forth near Edinburgh, damaging several and causing casualties – the first German air raid on Britain. RAF Spitfires of two Scottish auxiliary squadrons brought down two of the raiders, the first German aircraft destroyed over British territory in the war. The next day bombers hit Scapa Flow again, damaging the old battleship Iron Duke. These were small raids, but they showed that the war at sea would be fought from the air as well.",
+          "Far out on the oceans, the German surface raiders went to work. In the South Atlantic the Admiral Graf Spee sank several British merchant ships, always taking their crews prisoner, and then vanished for weeks. In the North Atlantic the Deutschland seized the American freighter City of Flint on 9 October and sent it with a prize crew to Murmansk and then Norway, creating a diplomatic incident with Washington. The British and French formed several hunting groups of cruisers and aircraft carriers to track the raiders down, tying up a large part of their fleets."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Asia: Changsha Holds, Tokyo Looks for a Puppet",
+        "paragraphs": [
+          "In China, the first battle for Changsha ended in early October. The Japanese 11th Army had advanced south from the Yangtze in the second half of September, hoping to destroy the Chinese armies of General Xue Yue. The Chinese withdrew in depth, destroyed roads and bridges and counter-attacked against the Japanese flanks. By about 6 October the Japanese had fallen back to their starting positions. Both sides suffered heavy losses, and Chinese claims of casualties inflicted were exaggerated, but for a country that had lost Shanghai, Nanjing and Wuhan in two years, holding Changsha was an important boost to morale.",
+          "Japan's leaders were looking for a political way out of a war they could not win militarily. Their chosen instrument was Wang Jingwei, once the second most powerful man in Chiang Kai-shek's Nationalist Party, who had fled Chongqing at the end of 1938 and now argued for peace with Japan. Through the autumn of 1939 Wang negotiated with Japanese representatives in Shanghai about a new 'national government' in Nanjing under Japanese protection. The Japanese terms were so harsh that even some of Wang's own advisers were shocked. His regime would finally be proclaimed in March 1940.",
+          "Relations between Japan and the United States were worsening. In July 1939 Washington had given notice that it would end the 1911 Treaty of Commerce and Navigation, which would leave it free to restrict trade with Japan from January 1940. On 19 October the American ambassador in Tokyo, Joseph Grew, publicly criticised Japan's conduct in China and its damage to American interests in an unusually blunt speech, which he described as coming 'straight from the horse's mouth'. The speech caused a stir in Japan, where many had hoped that America would accept Japan's 'new order' in East Asia.",
+          "For China, the war in Europe was bad news. Britain and France, fighting Germany, were even less able to help, and there were fears that they might make concessions to Japan in Asia to avoid a second war. China's foreign lifelines – the railway from the port of Haiphong in French Indochina to Kunming and the new Burma Road – became more vital than ever. The Soviet Union continued to supply credits, aircraft and military advisers, but Moscow's pact with Berlin and ceasefire with Tokyo made Chinese leaders nervous about how long that help would last."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: From Moscow's Cold Shoulder to the Ankara Treaty",
+      "paragraphs": [
+        "Saracoğlu's stay in Moscow dragged on through the first half of October. Besides his formal meetings with Molotov – the last substantive ones took place on 13 and 16 October – he held talks with other Soviet leaders, among them the defence commissar Kliment Voroshilov. But the Soviet position did not move. Moscow wanted a say over the Straits, a revision of the Montreux Convention in its favour and guarantees that a Turkish–Soviet pact would never set it against Germany. For Ankara, accepting would have meant sharing control of the Bosphorus and the Dardanelles with a great power now working with Hitler. On 17 October, after more than three weeks, Saracoğlu left Moscow without an agreement; he reached Ankara on 20 October.",
+        "By then Turkey had made its choice. On 19 October, in Ankara, Turkey – whose government was headed by Prime Minister Refik Saydam – and the British and French ambassadors, Sir Hughe Knatchbull-Hugessen and René Massigli, signed a Treaty of Mutual Assistance, known in Turkish as the Türk-İngiliz-Fransız Üçlü İttifak Antlaşması. It was to last fifteen years. Britain and France promised to help Turkey with all the means in their power if a European state attacked it. Turkey promised to help them if aggression by a European power led to war in the Mediterranean area, and to support them if they went to war to honour their guarantees to Greece and Romania. In other cases the three would consult, and Turkey would observe at least a benevolent neutrality.",
+        "Two further elements made the treaty acceptable to Ankara. Protocol No. 2 stated that Turkey's obligations could not compel it to take any action leading to armed conflict with the Soviet Union – an escape clause that let Turkey side with the West without risking war with its powerful neighbour. And separate arrangements promised British and French credits for weapons and a loan in gold, with Turkey insisting that its military obligations were linked to the delivery of the promised arms. The Straits mattered too: under the Montreux Convention, warships of countries at war could not pass while Turkey was neutral, except when Turkey was helping a victim of aggression under a mutual-assistance treaty – exactly what this treaty now provided.",
+        "London and Paris celebrated the treaty as a diplomatic victory: Turkey guarded the Straits, the route to the Black Sea and Romania's oil, and the land approaches to the Middle East and the Suez Canal. Berlin was angry – its ambassador Franz von Papen had worked hard to prevent the agreement – and Moscow was openly displeased. For Turkey, however, the treaty was a shield, not a promise to fight. President İnönü and his government were determined to stay out of the war unless Turkey itself was attacked, and the protocols gave them legal room to do so – as they would show in June 1940, when Italy entered the war and Turkey remained a non-belligerent."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "I cannot forecast to you the action of Russia. It is a riddle, wrapped in a mystery, inside an enigma; but perhaps there is a key. That key is Russian national interest.",
+        "speaker": "Winston Churchill",
+        "role": "First Lord of the Admiralty",
+        "date": "1939-10-01",
+        "context": "BBC radio broadcast reviewing the first month of the war.",
+        "sourceIds": [
+          "g01-115",
+          "g01-114"
+        ]
+      },
+      {
+        "quote": "Why should this war in the West be fought? For restoration of Poland? Poland of the Versailles Treaty will never rise again.",
+        "speaker": "Adolf Hitler",
+        "role": "German Führer and Reich Chancellor",
+        "date": "1939-10-06",
+        "context": "Reichstag speech in Berlin's Kroll Opera House, presenting his 'peace offer' to Britain and France (translation).",
+        "sourceIds": [
+          "g01-116",
+          "g01-142"
+        ]
+      },
+      {
+        "quote": "The proposals in the German Chancellor's speech are vague and uncertain and contain no suggestion for righting the wrongs done to Czechoslovakia and to Poland.",
+        "speaker": "Neville Chamberlain",
+        "role": "British Prime Minister",
+        "date": "1939-10-12",
+        "context": "Statement to the House of Commons rejecting Hitler's proposals of 6 October.",
+        "sourceIds": [
+          "g01-117"
+        ]
+      },
+      {
+        "quote": "The obligations undertaken by Turkey in virtue of the above-mentioned Treaty cannot compel that country to take action having as its effect, or involving as its consequence, entry into armed conflict with the Soviet Union.",
+        "speaker": "Protocol No. 2 to the Treaty of Mutual Assistance",
+        "role": "Official text signed in Ankara by Turkey, Britain and France",
+        "date": "1939-10-19",
+        "context": "The protocol that allowed Turkey to ally with the West without risking war with the USSR.",
+        "sourceIds": [
+          "g01-113",
+          "g01-109"
+        ]
+      },
+      {
+        "quote": "Reich Leader Bouhler and Dr. med. Brandt are charged with the responsibility of enlarging the authority of certain physicians to be designated by name in such a manner that persons who, according to human judgment, are incurable can, upon a most careful diagnosis of their condition of sickness, be accorded a mercy death.",
+        "speaker": "Adolf Hitler",
+        "role": "German Führer (authorisation on his private notepaper)",
+        "date": "1939-10",
+        "context": "Written in October 1939 and backdated to 1 September; the basis of the T4 murders (Nuremberg document 630-PS, official translation).",
+        "sourceIds": [
+          "g01-112",
+          "g01-111"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Ian Kershaw",
+        "work": "Hitler 1936–1945: Nemesis (2000)",
+        "point": "Kershaw shows that Hitler's 'peace offer' of 6 October was aimed mainly at German and neutral opinion and at splitting the Allies. Even before London and Paris answered, Hitler was pressing his reluctant generals to attack in the West as early as November; the speech was a propaganda gesture, not a genuine turn towards peace.",
+        "sourceIds": [
+          "g01-102"
+        ]
+      },
+      {
+        "historian": "Henry Friedlander",
+        "work": "The Origins of Nazi Genocide: From Euthanasia to the Final Solution (1995)",
+        "point": "Friedlander argues that the 'euthanasia' killings begun in 1939 were the first systematic Nazi programme of mass murder and a direct forerunner of the Holocaust: the same ideology of eliminating 'life unworthy of life', the same bureaucratic selection, and many of the same perpetrators later reappeared in the extermination camps.",
+        "sourceIds": [
+          "g01-111"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality (1989)",
+        "point": "Deringil presents the treaty of 19 October as a success for Turkish diplomacy: Ankara gained British and French guarantees, credits and promises of arms, while Protocol No. 2 and the conditions attached to arms deliveries gave it the room it needed to avoid war – room it used from 1940 onwards.",
+        "sourceIds": [
+          "g01-109"
+        ]
+      },
+      {
+        "historian": "Jan T. Gross",
+        "work": "Revolution from Abroad: The Soviet Conquest of Poland's Western Ukraine and Western Belorussia (1988)",
+        "point": "Gross describes the Soviet takeover of eastern Poland as a 'revolution from abroad': the occupiers encouraged social and ethnic conflicts, organised the single-list elections of 22 October to create assemblies that 'requested' annexation, and used arrests and, from 1940, mass deportations to dismantle Polish society.",
+        "sourceIds": [
+          "g01-146"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 17,000",
+        "label": "Soldiers of General Kleeberg's group who surrendered near Kock on 6 October, the last Polish field force"
+      },
+      {
+        "value": "≈ 835",
+        "label": "Men killed when U-47 sank the battleship Royal Oak in Scapa Flow on 14 October"
+      },
+      {
+        "value": "23 days",
+        "label": "Length of Saracoğlu's stay in Moscow (25 September – 17 October), planned as a short visit"
+      },
+      {
+        "value": "15 years",
+        "label": "Term of the Anglo-French-Turkish Treaty of Mutual Assistance signed in Ankara on 19 October"
+      },
+      {
+        "value": "3",
+        "label": "Baltic states forced to accept Soviet military bases between 28 September and 10 October"
+      },
+      {
+        "value": "≈ 32 km",
+        "label": "Distance from Leningrad to the Finnish border – Stalin's main argument for his territorial demands"
+      },
+      {
+        "value": "≈ 70,000",
+        "label": "Patients murdered in the six T4 killing centres by August 1941"
+      }
+    ],
+    "whyItMatters": "October 1939 showed that the war would not end with Poland. Hitler's peace offer was a manoeuvre, and his order to prepare an offensive in the West proved that he meant to fight on. The two occupiers began turning Poland into a laboratory of terror, while inside Germany the T4 programme opened the era of state-organised mass murder. Stalin used his pact with Hitler to push into the Baltic states and to press Finland, setting the stage for the Winter War. For Turkey the month fixed its position for years to come: bound by treaty to Britain and France but protected against war with the Soviet Union, it became a key neutral that both camps would court."
+  },
+  "tr": {
+    "title": "Paylaşılan Polonya, Reddedilen Barış",
+    "dek": "Polonya'nın son askerleri silah bırakır, Hitler'in \"barış teklifi\" reddedilir, bir U-botu Scapa Flow'da Royal Oak'u batırır ve Türkiye İngiltere ve Fransa ile ittifak antlaşması imzalar.",
+    "summary": [
+      "Ekim 1939, Polonya seferinin son muharebeleriyle başladı. Hel Yarımadası'nın savunucuları 1 Ekim'de teslim oldu; General Franciszek Kleeberg'in birlikleri de 6 Ekim'de Kock yakınlarında silah bıraktı. Aynı gün Hitler, Reichstag'da yaptığı konuşmada İngiltere ve Fransa'ya barış teklif etti; şartı, fetihlerini kabul etmeleriydi. Paris ve Londra bunu reddetti; zaten başka bir sonuç beklemeyen Hitler de generallerine Batı'da bir taarruz hazırlamalarını emretti. Denizde ise U-47 denizaltısı, Kraliyet Donanması'nın ana demirleme yeri Scapa Flow'a sızarak Royal Oak zırhlısını batırdı; 835 civarında denizci hayatını kaybetti.",
+      "İşgal altındaki Polonya terörle bölündü ve yeniden biçimlendirildi. Almanya batıdaki bölgeleri ilhak etti, geri kalanını Hans Frank'ın yönetimindeki \"Genel Valilik\"e dönüştürdü; Sovyetler Birliği ise kendi bölgesinde ilhakın habercisi olan göstermelik \"seçimler\" düzenledi. Moskova, Letonya ve Litvanya'yı Sovyet üslerini kabul etmeye zorladı ve Finlandiya'yı toprak görüşmelerine çağırdı. Almanya'nın içinde Hitler, engellilerin öldürülmesine gizlice izin verdi – sonradan T4 adıyla anılacak program – ve emrini 1 Eylül tarihli gösterdi. Türkiye için ay belirleyiciydi: Şükrü Saracoğlu 17 Ekim'de Moskova'dan eli boş ayrıldı; iki gün sonra da Türkiye, Ankara'da İngiltere ve Fransa ile bir Karşılıklı Yardım Antlaşması imzaladı. Antlaşmaya eklenen bir protokol, Türkiye'nin hiçbir zaman Sovyetler Birliği ile savaşa zorlanamayacağını güvence altına alıyordu."
+    ],
+    "keyDates": [
+      {
+        "date": "1939-10",
+        "text": "Ekim ayı içinde Hitler, engelli hastaların öldürülmesine izin veren ve 1 Eylül tarihli gösterilen gizli bir yetki belgesi imzalar; bu belge T4 \"ötanazi\" programının dayanağı olur."
+      },
+      {
+        "date": "1939-10-01",
+        "text": "Gdynia yakınlarındaki Hel Yarımadası'nın Polonya garnizonu teslim olur. Churchill bir BBC yayınında Sovyet politikasını \"bir muammanın içinde, bir sırla sarılmış bir bilmece\" olarak niteler."
+      },
+      {
+        "date": "1939-10-02",
+        "text": "Varşova'nın güneydoğusundaki Kock'ta, General Kleeberg'in \"Polesie\" Bağımsız Harekât Grubu Alman motorlu tümenlerine karşı son muharebesine başlar."
+      },
+      {
+        "date": "1939-10-03",
+        "text": "Amerika cumhuriyetleri, Batı Yarımküre'nin çevresinde tarafsız bir \"güvenlik bölgesi\" ilan eden Panama Deklarasyonu'nu kabul eder."
+      },
+      {
+        "date": "1939-10-05",
+        "text": "Letonya, Sovyet üslerine izin veren bir karşılıklı yardım paktı imzalar; Moskova Finlandiya'yı görüşmelere çağırır. Hitler Varşova'da bir zafer geçidini izler. Danzig'de Polonya postanesinin savunucuları idam edilir."
+      },
+      {
+        "date": "1939-10-06",
+        "text": "Cephanesi tükenen Kleeberg grubu Kock'ta teslim olur; örgütlü Polonya direnişi sona erer. Hitler, Reichstag konuşmasında fetihlerini temel alan bir barış önerir."
+      },
+      {
+        "date": "1939-10-07",
+        "text": "Hitler, Heinrich Himmler'i etnik Almanların yeniden yerleştirilmesinden ve Polonyalılar ile Yahudilerin sürülmesinden sorumlu \"Alman Milliyetini Güçlendirme Reich Komiseri\" olarak atar."
+      },
+      {
+        "date": "1939-10-08",
+        "text": "Bir Hitler kararnamesi batı Polonya'yı Reich'a katar; Danzig-Batı Prusya ve Posen (sonradan Wartheland) adlı yeni eyaletler kurulur."
+      },
+      {
+        "date": "1939-10-09",
+        "text": "Hitler'in 6 No'lu Direktifi, Lüksemburg, Belçika ve Hollanda üzerinden Batı'da bir taarruz hazırlanmasını emreder. Cep zırhlısı Deutschland, Amerikan şilebi City of Flint'i ele geçirir."
+      },
+      {
+        "date": "1939-10-10",
+        "text": "Litvanya, Sovyetler Birliği ile bir karşılıklı yardım paktı imzalar, Vilnius şehrini alır ve Sovyet garnizonlarını kabul eder. Fransa Başbakanı Daladier radyoda Hitler'in teklifini reddeder."
+      },
+      {
+        "date": "1939-10-12",
+        "text": "Chamberlain, Avam Kamarası'nda Hitler'in önerilerini reddeder. Hitler Genel Valilik'i kuran kararnameyi imzalar. Finlandiya'nın temsilcisi Juho Kusti Paasikivi Moskova'da Stalin'le görüşmelere başlar."
+      },
+      {
+        "date": "1939-10-13",
+        "text": "Saracoğlu Moskova'da yeniden Molotov'la görüşür; Sovyet tarafı Boğazlarla ilgili taleplerinde ısrar eder."
+      },
+      {
+        "date": "1939-10-14",
+        "text": "Günther Prien komutasındaki U-47 Scapa Flow'a girer ve HMS Royal Oak'u batırır; mürettebattan 835 civarında kişi ölür. Aynı gün Polonya denizaltısı Orzeł İngiltere'ye ulaşır."
+      },
+      {
+        "date": "1939-10-16",
+        "text": "Alman bombardıman uçakları Forth Körfezi'ndeki savaş gemilerine saldırır; bu, İngiltere'ye yapılan ilk hava saldırısıdır. RAF'ın Spitfire'ları İngiliz topraklarının üzerinde ilk Alman uçaklarını düşürür."
+      },
+      {
+        "date": "1939-10-17",
+        "text": "Saracoğlu, üç haftayı aşan kalışının ardından hiçbir anlaşma sağlamadan Moskova'dan ayrılır."
+      },
+      {
+        "date": "1939-10-18",
+        "text": "Yahudi erkekleri San Nehri kıyısındaki Nisko'ya süren ilk trenler Moravya Ostrava'sından yola çıkar; plan durdurulmadan önce Viyana ve Katowice'den de sevkiyatlar yapılır."
+      },
+      {
+        "date": "1939-10-19",
+        "text": "Ankara'da Türkiye, İngiltere ve Fransa on beş yıl süreli bir Karşılıklı Yardım Antlaşması imzalar; 2 No'lu Protokol, Türkiye'yi Sovyetler Birliği ile savaşa yol açacak her türlü eylemden muaf tutar."
+      },
+      {
+        "date": "1939-10-22",
+        "text": "Sovyet işgalindeki doğu Polonya'da, ilhak talep edecek meclisleri oluşturmak için tek listeli göstermelik \"seçimler\" yapılır."
+      },
+      {
+        "date": "1939-10-26",
+        "text": "Merkezi Krakov olan Genel Valilik, Hans Frank'ın yönetiminde resmen kurulur; bir kararname buradaki Yahudilere zorla çalıştırma getirir. Batıdaki ilhaklar yürürlüğe girer."
+      },
+      {
+        "date": "1939-10-28",
+        "text": "Çekoslovakya'nın Bağımsızlık Günü'nde Prag'da kalabalıklar gösteri yapar; Alman polisi ve SS gösterileri dağıtır, tıp öğrencisi Jan Opletal ölümcül biçimde yaralanır."
+      },
+      {
+        "date": "1939-10-31",
+        "text": "Molotov, Yüksek Sovyet'te Polonya'dan, \"Versay Antlaşması'nın bu çirkin çocuğundan\" geriye hiçbir şey kalmadığını söyler ve Moskova'nın Finlandiya'dan taleplerini kamuoyuna açıklar."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Son Direniş ve Sürgün Yolu",
+        "paragraphs": [
+          "Varşova düştükten sonra bile Polonya ordusunun bazı kısımları savaşmayı sürdürdü. Gdynia'nın kuzeyindeki dar bir kum şeridi olan Hel Yarımadası'nda Tuğamiral Józef Unrug komutasındaki garnizon, karadan, denizden ve havadan gelen bombardımana 1 Ekim'e kadar dayandı. Doğuda General Franciszek Kleeberg, geri çekilen birlikleri, süvarileri ve yedekleri yaklaşık 17.000 kişilik \"Polesie\" Bağımsız Harekât Grubu'nda topladı. 2-5 Ekim arasında bu birlikler, Varşova'nın güneydoğusundaki küçük Kock kasabası yakınlarında Alman motorlu tümenleriyle çarpıştı ve gayet iyi direndi. Kleeberg ancak cephane ve yiyecek tükenince, 6 Ekim'de teslim oldu. Bu, Polonya seferinin son muharebesiydi; Kleeberg 1941'de Alman esaretinde öldü.",
+          "5 Ekim'de Hitler, harabeye dönmüş başkentte birliklerinin zafer geçidini izlemek için Varşova'ya uçtu. Yüz binlerce Polonya askeri artık Almanların ya da Sovyetlerin esiriydi. Almanlar kısa süre sonra sıradan askerlerin çoğunu serbest bıraktı, ama subayları kamplarda tuttu. Sovyetler ise subayları, polisleri ve sınır muhafızlarını diğerlerinden ayırıp Kozelsk, Starobelsk ve Ostaşkov'daki özel kamplara kapattı. Bu esirler ve diğer tutuklulardan 22.000'e yakını, 1940 baharında NKVD tarafından katledilecekti; bu cinayetler topluca Katyn Katliamı olarak bilinir.",
+          "Pek çok Polonyalı yenilgiyi kabul etmedi. On binlerce asker ve havacı, çoğu zaman yerel halkın ve görevlilerin yardımıyla Romanya ve Macaristan sınırlarından gizlice geçip Fransa'ya ulaştı. Orada Władysław Sikorski'nin sürgündeki hükümeti yeni bir Polonya ordusu kurmaya başladı; Polonya savaş gemileri ve Orzeł denizaltısı ise şimdiden Kraliyet Donanması'nın yanında savaşıyordu. Ülke içinde, eylül sonunda Varşova'da kurulan yeraltı örgütü ağlarını bütün ülkeye yaydı; sabotaj, istihbarat ve gizli bir sivil yönetim için hazırlık yapıyordu.",
+          "Alman ordusu da seferden kendi derslerini çıkardı. Propaganda filmleri ve haber filmleri kusursuz bir \"yıldırım savaşı\" gösteriyordu; oysa iç raporlar daha eleştireldi: Bazı piyade birlikleri kötü bir performans sergilemiş, araçlar bozulmuş, ikmal geride kalmış ve pek çok tank kaybedilmişti. 1939-40 kışında ordu yoğun bir yeniden eğitim programı uyguladı. Polonya seferi beş haftadan biraz fazla sürmüştü; ama Wehrmacht'a propagandanın kabul ettiğinden çok daha pahalıya mal olmuştu. Seferin hızı da büyük ölçüde Polonya'nın üç yönden saldırıya uğramasına ve ardından Sovyetler Birliği tarafından sırtından hançerlenmesine bağlıydı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Polonya'yı Yeniden Biçimlendirmek: İlhak, Genel Valilik ve Terör",
+        "paragraphs": [
+          "Ekimde Hitler Polonya haritasını yeniden çizdi. 8 Ekim tarihli bir kararname batı Polonya'yı doğrudan Reich'a kattı. İki yeni eyalet kuruldu: Gauleiter Albert Forster yönetimindeki Danzig-Batı Prusya ve Arthur Greiser yönetimindeki, kısa süre sonra adı Wartheland olarak değiştirilen Posen. Polonya'ya ait Yukarı Silezya Alman Silezyası'na, Varşova'nın kuzeyindeki bir bölge de Doğu Prusya'ya eklendi. Nazilerin bu topraklardaki amacı tam bir \"Almanlaştırma\"ydı: Polonya okulları, gazeteleri ve dernekleri kapatıldı, Lehçe yer adları değiştirildi; Polonyalılar ve Yahudiler, Alman yerleşimcilere yer açmak için sürülecekti.",
+          "Almanların işgal ettiği Polonya'nın geri kalanı, 12 Ekim tarihli bir kararnameyle oluşturulan ve 26 Ekim'de resmen kurulan \"Genel Valilik\" oldu. Burası ne ilhak edilmiş bir toprak ne de bir devletti; Hitler'in eski avukatı Hans Frank'ın Krakov'daki kraliyet şatosu Wawel'den yönettiği bir sömürgeydi. Görevi Reich'a ucuz işgücü ve gıda sağlamak ve ilhak edilen bölgelerden sürülen \"istenmeyenler\" için bir boşaltma alanı olmaktı. Üniversiteler ve liseler kapatıldı, Polonya kültür hayatı yeraltına itildi. 7 Ekim'de Himmler, Baltık devletlerinden ve Sovyet bölgesinden gelecek etnik Almanların yeniden yerleştirilmesi de dahil olmak üzere bütün nüfus politikasının başına getirilmişti.",
+          "Polonya'nın seçkinlerine yönelik katliamlar sürdü. Pomeranya'da SS'liler ve yerel etnik Alman milisler, binlerce Polonyalıyı – öğretmenleri, rahipleri, toprak sahiplerini, memurları ve eylemcileri – Wejherowo yakınlarındaki Piaśnica gibi ormanlarda katletti; buradaki cinayetler aylarca sürdü. Kurbanların çoğu, adları önceden hazırlanmış listelerde yer alan kişilerdi. Danzig'de Polonya postanesinin hayatta kalan savunucuları bir Alman askerî mahkemesince yargılanıp 5 Ekim'de idam edildi. Pomeranya ve Wartheland'deki Polonya akıl hastanelerinin hastaları da örgütlü toplu katliamın ilk kurbanları arasındaydı: Koğuşlarından alınıp SS birlikleri tarafından öldürüldüler.",
+          "Yahudilerin çevresindeki ağ hızla daralıyordu. Piotrków Trybunalski kasabasında Almanlar ekim ayında Yahudilerin ayrı bir mahalleye yerleşmesini emretti; bu, işgal altındaki Polonya'daki ilk gettoydu. 26 Ekim'de Genel Valilik'te çıkarılan bir kararname Yahudileri zorla çalıştırmaya tabi kıldı. Yahudi göçünden sorumlu SS subayı Adolf Eichmann, Moravya Ostrava'sı, Viyana ve Katowice'den birkaç bin Yahudi erkeği San Nehri kıyısındaki bataklık bir bölge olan Nisko'ya taşıyan trenler düzenledi; bunların çoğu Sovyet sınırına doğru sürüldü. \"Nisko planı\" birkaç hafta içinde çöktü; ama Reich'tan Yahudilerin toplu sürgününe yönelik ilk girişim olmuştu."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Hastane Duvarlarının Ardındaki Cinayet: T4 Programı",
+        "paragraphs": [
+          "Nazi ideolojisine göre Alman \"halk topluluğu\", kalıtsal hasta ya da yük olarak görülen insanlardan \"arındırılmalıydı\"; 1920'de yayımlanan kötü şöhretli bir kitabın deyişiyle bunlar \"yaşamaya değmeyen hayatlar\"dı. 1933'ten itibaren çıkarılan bir kısırlaştırma yasası, yüz binlerce insanın zorla kısırlaştırılmasına yol açtı. 1939'da rejim daha da ileri gitti. Yaz aylarından itibaren doktorlar, \"Ağır Kalıtsal ve Doğuştan Hastalıkların Bilimsel Kaydı için Reich Komitesi\" gibi zararsız görünen bir adın arkasında, engelli çocukları kayda geçirip özel hastane koğuşlarında öldürmeye başladı.",
+          "Ekim 1939'da Hitler, yetişkin hastalar için kendi özel antetli kâğıdına kısa bir yetki belgesi yazdı. Belge, Führer Kançılaryası'nın başındaki Philipp Bouhler ile kişisel doktoru Karl Brandt'ı, seçilmiş doktorların tedavisi olanaksız görülen hastalara \"merhametli ölüm\" sağlayabilmesi için yetkilendiriyordu. Hitler belgeyi, sanki öldürmeler savaş çabasının bir parçasıymış gibi, savaşın başladığı gün olan 1 Eylül tarihli gösterdi. Hiçbir zaman bir yasa çıkarılmadı; program Berlin'de Tiergartenstraße 4 adresindeki bir villadan gizlice yönetildi. Savaştan sonraki adı olan T4 buradan gelir.",
+          "İşleyiş bürokratikti. Akıl hastaneleri hastaları hakkında anket formları doldurmak zorundaydı; hastaları hiç görmeyen doktor heyetleri formları işaretleyerek kimin yaşayıp kimin öleceğine karar veriyordu. 1940'ın başından itibaren hastalar gri otobüslerle Grafeneck, Brandenburg, Hartheim ve Hadamar'ın da aralarında bulunduğu altı öldürme merkezine götürüldü. Ailelere sahte ölüm nedenleri yazılı mektuplar gönderildi. Münster Piskoposu Clemens August von Galen'in halka açık bir vaazının ardından rejimin merkezî öldürmeleri resmen durdurduğu Ağustos 1941'e kadar yaklaşık 70.000 kişi katledilmişti.",
+          "Cinayetler aslında durmadı. Daha az merkezî bir biçimde hastalar 1945'e kadar Alman hastanelerinde ve akıl hastanelerinde öldürülmeye devam etti; işgal altındaki Polonya ve Sovyetler Birliği'nde ise SS birlikleri daha en baştan hastaları katletti. Tarihçiler Nazi \"ötanazi\" programlarında hayatını kaybedenlerin sayısını 200.000'in çok üzerinde tahmin ediyor. T4'ün önemi kendi korkunç bilançosunun ötesindedir: Doktorların, hemşirelerin ve memurların örgütlü bir cinayete katılabileceğini göstermişti ve personelinin çoğu sonradan işgal altındaki Polonya'daki imha kamplarını yönetti."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Hitler'in \"Barış Teklifi\" ve Müttefiklerin Yanıtı",
+        "paragraphs": [
+          "Son Polonya birliklerinin teslim olduğu 6 Ekim'de Hitler, Berlin'deki Kroll Operası'nda Reichstag'a hitap etti. Uzun konuşmasında Almanya'nın İngiltere ve Fransa ile bir derdi olmadığını ileri sürdü, Versay Antlaşması'nın yarattığı Polonya'nın bir daha asla dirilmeyeceğini ilan etti ve silahlanma, sömürgeler gibi sorunları çözmek için bir Avrupa konferansı önerdi. Almanya ile Sovyetler Birliği'nin Doğu'daki meseleleri zaten hallettiğini, Doğu Avrupa'daki Alman azınlıkların da \"Reich'a, yurda\" getirileceğini söyledi. Özünde Batılı devletlerden fetihlerini kabul etmelerini istiyordu.",
+          "Ne Paris ne de Londra, Münih'ten ve Çekoslovakya'nın ortadan kaldırılmasından sonra ona yeniden güvenmeye hazırdı. Müttefiklere göre Hitler'in imzası artık hiçbir güvence taşımıyordu. 10 Ekim'de Fransa Başbakanı Édouard Daladier bir radyo konuşmasıyla önerileri reddetti. 12 Ekim'de Neville Chamberlain Avam Kamarası'nda önerilerin belirsiz ve muğlak olduğunu, Çekoslovakya'ya ve Polonya'ya yapılan haksızlıkları gidermek için hiçbir şey içermediğini söyledi; Almanya'nın samimiyetini sözle değil, eylemle kanıtlaması gerektiğini vurguladı. Müttefikler, Avrupa saldırı tehdidinden kurtulana kadar savaşmayı sürdürecekti.",
+          "Hitler zaten başka bir yanıt beklemiyordu. Daha 27 Eylül'de komutanlarına sonbaharda Batı'ya saldırmak niyetinde olduğunu söylemişti. 9 Ekim'de gerekçelerini bir muhtırada ortaya koydu ve 6 No'lu Direktifi yayımladı: Müttefik ordularını yenmek ve İngiltere'ye karşı hava ve deniz savaşı için üsler kazanmak amacıyla Lüksemburg, Belçika ve Hollanda üzerinden bir taarruz mümkün olan en kısa sürede hazırlanacaktı. Kara kuvvetleri komutanları Walther von Brauchitsch ve Franz Halder ordunun hazır olmadığını düşünüyor, 1914'ün tekrarlanmasından korkuyordu. 19 Ekim'de hazırlanan ilk harekât planı temkinliydi; Mayıs 1940'ta uygulanacak plandan çok farklıydı.",
+          "Moskova, Hitler'e diplomatik destek sağladı. Sovyet gazeteleri savaşın sürmesinden İngiltere ve Fransa'yı sorumlu tuttu; Komünist Enternasyonal de yurtdışındaki partilerine bu \"emperyalist savaşa\" karşı çıkmalarını emretti. 31 Ekim'de Molotov, Yüksek Sovyet'te \"Hitlerciliğin yok edilmesi\" için bir savaş yürütmenin yalnızca anlamsız değil, aynı zamanda suç olduğunu söyledi. Churchill ise Sovyet niyetlerini anlamaya çalışıyordu. 1 Ekim'deki radyo konuşmasında Rusya'nın politikasını bir bilmeceye benzetti, ama anahtarının Rusya'nın ulusal çıkarı olduğunu ileri sürdü: Kızıl Ordu artık Polonya'da, Almanların daha doğuya ilerlemesini de engelleyen bir hatta duruyordu."
+        ]
+      },
+      {
+        "theater": "europe-north",
+        "heading": "Stalin Baltık Devletlerine ve Finlandiya'ya Yöneliyor",
+        "paragraphs": [
+          "Nazi-Sovyet anlaşmaları Estonya'yı, Letonya'yı ve 28 Eylül'den itibaren Litvanya'yı Sovyet nüfuz alanına bırakmıştı; Stalin de hiç vakit kaybetmedi. Estonya'nın 28 Eylül'deki paktından sonra Letonya 5 Ekim'de, Litvanya da 10 Ekim'de bir \"karşılıklı yardım\" antlaşması imzalamaya zorlandı. Her anlaşma, on binlerce Sovyet askerinin bu ülkelerin topraklarındaki üslerde konuşlanmasına izin veriyordu. Litvanya'nın gönlü, uzun süredir üzerinde hak iddia ettiği ve Kızıl Ordu'nun Polonya'dan henüz aldığı Vilnius (Wilno) şehriyle alındı. Üç cumhuriyet de görünüşte hükümetlerini ve bağımsızlıklarını korudu – şimdilik. Haziran 1940'ta Sovyetler Birliği üçünü de işgal edip ilhak edecekti.",
+          "Bu anlaşmalar köklü bir topluluğu da yerinden etti; yüzyıllara dayanan bir varlık birkaç ay içinde sona erdi. Hitler 6 Ekim'deki konuşmasında Doğu Avrupa'daki Alman azınlıkları \"Reich'a, yurda\" çağırdı; ekimden itibaren gemiler, ataları yüzyıllardır bölgede yaşayan Baltık Almanlarını Tallinn'den ve Riga'dan Almanya'ya taşımaya başladı. Bunların çoğu batı Polonya'nın ilhak edilen bölgelerine, çoğu zaman da yeni sürülmüş Polonyalıların evlerine ve çiftliklerine yerleştirildi. Bu nüfus değişimi, iki diktatörlüğün bütün toplulukları yerinden oynatarak Doğu Avrupa'yı nasıl yeniden çizdiğini gösteriyordu.",
+          "5 Ekim'de Moskova, Finlandiya'yı da bir heyet göndermeye davet etti. Görüşmeler 12 Ekim'de Kremlin'de, Stalin ve Molotov'un bizzat katılımıyla başladı. Sovyet tarafı, Karelya Kıstağı'ndaki Fin sınırına yalnızca 32 kilometre kadar uzaklıktaki Leningrad'ın fazlasıyla savunmasız olduğunu ileri sürdü. Sınırın geri çekilmesini, Finlandiya'nın Fin Körfezi'ndeki birkaç adayı ve uzak kuzeydeki Rıbaçi Yarımadası'nın bir kısmını devretmesini ve körfezin ağzındaki Hanko Yarımadası'nı otuz yıllığına Sovyet deniz üssü olarak kiralamasını istedi. Karşılığında Stalin, Sovyet Karelyası'nda daha geniş ama çok daha değersiz bir orman arazisi önerdi.",
+          "Finlandiya'nın müzakerecileri, deneyimli diplomat Juho Kusti Paasikivi ve sonradan Maliye Bakanı Väinö Tanner, bazı adalardan ve kıstaktaki küçük bir şeritten vazgeçmeye hazırdı; ama hükümet Hanko'da bir Sovyet üssüne izin vermeyi reddetti, çünkü bu, Sovyet toplarını Helsinki'yi vurabilecek bir mesafeye getirecek ve Finlandiya'nın tarafsızlığını anlamsız kılacaktı. Bu arada Finlandiya, yedeklerini sessiz sedasız \"ek tazeleme tatbikatları\" adı altında silah altına aldı ve sınır bölgelerini boşaltmaya başladı. Molotov 31 Ekim'deki konuşmasında Sovyet taleplerini kamuoyuna açıklayınca uzlaşma daha da zorlaştı: Artık iki taraf da itibar kaybetme tehlikesiyle karşı karşıyaydı."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "Scapa Flow ve Denizlerdeki Savaş",
+        "paragraphs": [
+          "Orkney Adaları'ndaki büyük bir doğal liman olan Scapa Flow, İngiltere'nin Ana Filosu'nun başlıca üssüydü ve güvenli sayılıyordu. Girişleri bariyerler, ağlar ve batırılmış \"engel gemileri\"yle korunuyordu, ama aralarda boşluklar kalmıştı. 13'ü 14 Ekim'e bağlayan gece Kapitänleutnant Günther Prien komutasındaki U-47, sular yüksekken doğu yakasındaki dar bir geçitten içeri süzüldü. Demirleme alanında eski Royal Oak zırhlısını buldu. İlk torpilleri pek hasar vermedi; mürettebat gemide bir iç patlama olduğunu sandı. Prien torpil kovanlarını yeniden doldurup tekrar ateş etti: Bu kez torpiller hedefi buldu ve gemi on beş dakika kadar içinde alabora olarak battı.",
+          "Royal Oak'un yaklaşık 1.200 kişilik mürettebatından 835 civarında kişi öldü; aralarında on sekiz yaşından küçük yüzü aşkın çocuk denizci vardı. U-47 geldiği yoldan kaçtı. Almanya'da Prien bir ulusal kahramana dönüştü ve Şövalye Haçı'nı Hitler'in elinden aldı. İngiltere'de ise batış bir aşağılanmaydı: Filonun en önemli demirleme yerine savaşın ilk haftalarında sızılmıştı. Ana Filo, Scapa Flow'un savunması yeniden kurulana kadar başka demirleme yerlerine dağıtıldı; Churchill de doğu geçitlerinin set yollarıyla kalıcı olarak kapatılmasını emretti. Sonradan İtalyan savaş esirlerinin de çalıştırıldığı bu setler \"Churchill Bariyerleri\" diye anılacaktı.",
+          "Luftwaffe de filoyu hedef aldı. 16 Ekim'de Alman bombardıman uçakları Edinburgh yakınlarındaki Forth Körfezi'nde bulunan savaş gemilerine saldırdı; birkaçını hasara uğrattı ve kayıplara yol açtı. Bu, İngiltere'ye yapılan ilk Alman hava saldırısıydı. İskoçya'daki iki yardımcı filonun RAF Spitfire'ları saldırganlardan ikisini düşürdü; bunlar savaşta İngiliz toprakları üzerinde düşürülen ilk Alman uçaklarıydı. Ertesi gün bombardıman uçakları yeniden Scapa Flow'u vurdu ve eski Iron Duke zırhlısını hasara uğrattı. Bunlar küçük saldırılardı, ama deniz savaşının havadan da verileceğini gösteriyordu.",
+          "Okyanusların uzak köşelerinde Alman korsan gemileri işe koyuldu. Güney Atlantik'te Admiral Graf Spee birkaç İngiliz ticaret gemisini batırdı; mürettebatı her seferinde esir aldı ve sonra haftalarca ortadan kayboldu. Kuzey Atlantik'te Deutschland, 9 Ekim'de Amerikan şilebi City of Flint'i ele geçirdi ve gemiyi bir ele geçirme mürettebatıyla önce Murmansk'a, ardından Norveç'e gönderdi; bu da Washington'la diplomatik bir krize yol açtı. İngilizler ve Fransızlar korsan gemilerini bulmak için kruvazörlerden ve uçak gemilerinden oluşan birkaç av grubu kurdu; bu da filolarının büyük bir kısmını meşgul etti."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Asya: Changsha Direniyor, Tokyo Bir Kukla Arıyor",
+        "paragraphs": [
+          "Çin'de Changsha için verilen ilk muharebe ekim başında sona erdi. Japon 11. Ordusu eylülün ikinci yarısında General Xue Yue'nin Çin ordularını yok etmeyi umarak Yangtze'den güneye ilerlemişti. Çinliler derinlemesine geri çekildi, yolları ve köprüleri yıktı ve Japon kanatlarına karşı saldırılar düzenledi. 6 Ekim civarında Japonlar başlangıç mevzilerine geri dönmüştü. İki taraf da ağır kayıplar verdi; Çin'in düşmana verdirdiği kayıplara ilişkin iddiaları abartılıydı. Ama iki yılda Şanghay'ı, Nankin'i ve Wuhan'ı kaybetmiş bir ülke için Changsha'yı elde tutmak moralleri önemli ölçüde yükseltti.",
+          "Japonya'nın yöneticileri, askerî yoldan kazanamayacakları bir savaştan siyasi bir çıkış yolu arıyordu. Seçtikleri araç, bir zamanlar Çan Kay-şek'in Milliyetçi Partisi'nin en güçlü ikinci ismi olan Wang Jingwei'ydi. 1938 sonunda Çungking'den kaçan Wang, artık Japonya ile barış yapılmasını savunuyordu. 1939 sonbaharı boyunca Şanghay'da Japon temsilcilerle, Japon himayesinde Nankin'de kurulacak yeni bir \"ulusal hükümet\" üzerine pazarlık etti. Japonların şartları o kadar ağırdı ki Wang'ın kendi danışmanlarından bazıları bile şaşkına döndü. Rejimi nihayet Mart 1940'ta ilan edilecekti.",
+          "Japonya ile ABD arasındaki ilişkiler kötüleşiyordu. Temmuz 1939'da Washington, 1911 tarihli Ticaret ve Denizcilik Antlaşması'nı sona erdireceğini bildirmişti; bu da ona Ocak 1940'tan itibaren Japonya ile ticareti kısıtlama serbestliği tanıyacaktı. 19 Ekim'de ABD'nin Tokyo Büyükelçisi Joseph Grew, olağanüstü açık sözlü bir konuşmada Japonya'nın Çin'deki davranışlarını ve Amerikan çıkarlarına verdiği zararı kamuoyu önünde eleştirdi; konuşmayı \"doğrudan işin ehlinin ağzından\" diye nitelemişti. Konuşma, Amerika'nın Japonya'nın Doğu Asya'daki \"yeni düzen\"ini kabul edeceğini uman pek çok Japon'u rahatsız etti.",
+          "Avrupa'daki savaş Çin için kötü haberdi. Almanya ile savaşan İngiltere ve Fransa'nın yardım edebilme gücü daha da azalmıştı; ikinci bir savaştan kaçınmak için Asya'da Japonya'ya ödün verebilecekleri korkusu vardı. Çin'in dış dünyaya açılan can damarları – Fransız Çinhindi'ndeki Hayfong limanından Kunming'e uzanan demiryolu ve yeni Birmanya Yolu – her zamankinden daha hayati hâle geldi. Sovyetler Birliği kredi, uçak ve askerî danışman sağlamayı sürdürüyordu; ama Moskova'nın Berlin'le paktı ve Tokyo ile ateşkesi, Çinli liderleri bu yardımın ne kadar süreceği konusunda tedirgin ediyordu."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Moskova'nın Soğukluğundan Ankara Antlaşması'na",
+      "paragraphs": [
+        "Saracoğlu'nun Moskova'daki kalışı ekimin ilk yarısı boyunca uzadı da uzadı. Molotov'la yaptığı resmî görüşmelerin – bunların sonuncu önemli olanları 13 ve 16 Ekim'de yapıldı – yanı sıra aralarında Savunma Halk Komiseri Kliment Voroşilov'un da bulunduğu başka Sovyet yöneticileriyle de görüştü. Ama Sovyet tutumu yerinden kıpırdamadı. Moskova, Boğazlar üzerinde söz hakkı, Montrö Sözleşmesi'nin kendi lehine değiştirilmesini ve bir Türk-Sovyet paktının kendisini hiçbir zaman Almanya'ya karşı bir konuma sokmayacağına dair güvenceler istiyordu. Bunları kabul etmek Ankara için İstanbul ve Çanakkale boğazlarının denetimini, artık Hitler'le iş birliği yapan büyük bir devletle paylaşmak demekti. Saracoğlu üç haftayı aşan kalışın ardından 17 Ekim'de Moskova'dan anlaşma sağlayamadan ayrıldı; 20 Ekim'de Ankara'ya ulaştı.",
+        "O tarihte Türkiye seçimini çoktan yapmıştı. 19 Ekim'de Ankara'da, Başbakan Refik Saydam'ın hükümetiyle yönetilen Türkiye ile İngiltere ve Fransa'nın büyükelçileri Sir Hughe Knatchbull-Hugessen ve René Massigli, Türk-İngiliz-Fransız Üçlü İttifak Antlaşması olarak bilinen Karşılıklı Yardım Antlaşması'nı imzaladı. Antlaşma on beş yıl yürürlükte kalacaktı. İngiltere ve Fransa, bir Avrupa devleti Türkiye'ye saldırırsa ellerindeki bütün imkânlarla yardım edeceklerine söz verdi. Türkiye de bir Avrupa devletinin saldırısı Akdeniz bölgesinde savaşa yol açarsa onlara yardım edeceğini ve Yunanistan'a ve Romanya'ya verdikleri güvenceleri yerine getirmek için savaşa girerlerse onları destekleyeceğini taahhüt etti. Diğer durumlarda üç ülke danışacak, Türkiye de en azından dostane bir tarafsızlık gözetecekti.",
+        "İki unsur daha antlaşmayı Ankara için kabul edilebilir kıldı. 2 No'lu Protokol, Türkiye'nin yükümlülüklerinin onu Sovyetler Birliği ile silahlı bir çatışmaya yol açacak hiçbir eyleme zorlayamayacağını belirtiyordu; bu kaçış hükmü, Türkiye'nin güçlü komşusuyla savaşı göze almadan Batı'nın yanında yer almasını sağladı. Ayrı düzenlemeler de İngiliz ve Fransız silah kredileri ve altın olarak bir borç vaat ediyordu; Türkiye, askerî yükümlülüklerinin vaat edilen silahların teslimine bağlı olmasında ısrar etti. Boğazlar da önemliydi: Montrö Sözleşmesi'ne göre Türkiye tarafsızken savaş hâlindeki ülkelerin savaş gemileri Boğazlardan geçemezdi; ancak Türkiye'nin bağlı olduğu bir karşılıklı yardım antlaşması uyarınca saldırıya uğramış bir devlete yardım edilmesi bunun istisnasıydı – bu antlaşma da tam olarak bunu sağlıyordu.",
+        "Londra ve Paris antlaşmayı diplomatik bir zafer olarak kutladı: Türkiye, Boğazları, Karadeniz'e ve Romanya petrolüne giden yolu, Orta Doğu'ya ve Süveyş Kanalı'na açılan kara yollarını tutuyordu. Berlin öfkeliydi; Büyükelçi Franz von Papen anlaşmayı önlemek için çok uğraşmıştı. Moskova da hoşnutsuzluğunu açıkça belli etti. Türkiye içinse antlaşma bir kalkandı, savaşma sözü değil. Cumhurbaşkanı İnönü ve hükümeti, Türkiye'nin kendisi saldırıya uğramadıkça savaşın dışında kalmaya kararlıydı; protokoller de bunun için gerekli hukuki alanı sağlıyordu. Bunu Haziran 1940'ta, İtalya savaşa girdiğinde Türkiye'nin \"savaş dışı\" kalmayı sürdürmesiyle gösterecekti."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Size Rusya'nın ne yapacağını önceden söyleyemem. O, bir muammanın içinde, bir sırla sarılmış bir bilmecedir; ama belki bir anahtarı vardır. O anahtar Rusya'nın ulusal çıkarıdır.",
+        "speaker": "Winston Churchill",
+        "role": "Amirallik Birinci Lordu (Deniz Bakanı)",
+        "date": "1939-10-01",
+        "context": "Savaşın ilk ayını değerlendiren BBC radyo konuşması (çeviri).",
+        "sourceIds": [
+          "g01-115",
+          "g01-114"
+        ]
+      },
+      {
+        "quote": "Bu savaş Batı'da neden yapılsın? Polonya'nın yeniden kurulması için mi? Versay Antlaşması'nın Polonya'sı bir daha asla dirilmeyecek.",
+        "speaker": "Adolf Hitler",
+        "role": "Almanya Führer'i ve Reich Şansölyesi",
+        "date": "1939-10-06",
+        "context": "İngiltere ve Fransa'ya \"barış teklifini\" sunduğu, Berlin'deki Kroll Operası'nda yaptığı Reichstag konuşması (çeviri).",
+        "sourceIds": [
+          "g01-116",
+          "g01-142"
+        ]
+      },
+      {
+        "quote": "Alman Şansölyesi'nin konuşmasındaki öneriler belirsiz ve muğlaktır; Çekoslovakya'ya ve Polonya'ya yapılan haksızlıkların giderilmesine dair hiçbir öneri içermemektedir.",
+        "speaker": "Neville Chamberlain",
+        "role": "İngiltere Başbakanı",
+        "date": "1939-10-12",
+        "context": "Hitler'in 6 Ekim önerilerini reddettiği Avam Kamarası konuşması (çeviri).",
+        "sourceIds": [
+          "g01-117"
+        ]
+      },
+      {
+        "quote": "Türkiye'nin yukarıda anılan Antlaşma gereğince üstlendiği yükümlülükler, bu ülkeyi, sonucu Sovyetler Birliği ile silahlı bir çatışmaya girmek olan ya da bunu gerektiren bir eyleme girişmeye zorlayamaz.",
+        "speaker": "Karşılıklı Yardım Antlaşması'nın 2 No'lu Protokolü",
+        "role": "Türkiye, İngiltere ve Fransa'nın Ankara'da imzaladığı resmî metin",
+        "date": "1939-10-19",
+        "context": "Türkiye'nin Sovyetler Birliği ile savaşı göze almadan Batı'yla ittifak kurmasını sağlayan protokol (çeviri).",
+        "sourceIds": [
+          "g01-113",
+          "g01-109"
+        ]
+      },
+      {
+        "quote": "Reich Lideri Bouhler ve Dr. med. Brandt, adları belirlenecek bazı doktorların yetkilerini, insan yargısına göre tedavi edilemez olan kişilere, hastalık durumlarının son derece dikkatli bir teşhisinden sonra merhametli bir ölüm sağlanabilecek biçimde genişletmekle görevlendirilmiştir.",
+        "speaker": "Adolf Hitler",
+        "role": "Almanya Führer'i (kendi özel antetli kâğıdına yazılmış yetki belgesi)",
+        "date": "1939-10",
+        "context": "Ekim 1939'da yazılıp 1 Eylül tarihli gösterilen, T4 cinayetlerinin dayanağı olan belge (Nürnberg belgesi 630-PS; çeviri).",
+        "sourceIds": [
+          "g01-112",
+          "g01-111"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Ian Kershaw",
+        "work": "Hitler 1936–1945: Nemesis (2000)",
+        "point": "Kershaw, Hitler'in 6 Ekim'deki \"barış teklifi\"nin esas olarak Alman ve tarafsız kamuoyunu etkilemeyi ve Müttefikleri bölmeyi amaçladığını gösterir. Londra ve Paris daha yanıt vermeden Hitler, isteksiz generallerini kasım gibi erken bir tarihte Batı'ya saldırmaya zorluyordu; konuşma gerçek bir barış arayışı değil, bir propaganda jestiydi.",
+        "sourceIds": [
+          "g01-102"
+        ]
+      },
+      {
+        "historian": "Henry Friedlander",
+        "work": "The Origins of Nazi Genocide: From Euthanasia to the Final Solution (1995)",
+        "point": "Friedlander'a göre 1939'da başlayan \"ötanazi\" cinayetleri, ilk sistemli Nazi toplu katliam programı ve Holokost'un doğrudan öncüsüdür: \"yaşamaya değmeyen hayatları\" ortadan kaldırma ideolojisi, aynı bürokratik seçme yöntemi ve faillerin birçoğu sonradan imha kamplarında yeniden karşımıza çıkar.",
+        "sourceIds": [
+          "g01-111"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality (1989)",
+        "point": "Deringil, 19 Ekim antlaşmasını Türk diplomasisinin bir başarısı olarak görür: Ankara İngiliz ve Fransız güvenceleri, krediler ve silah vaatleri elde ederken 2 No'lu Protokol ve silah teslimatına bağlanan koşullar ona savaştan uzak durmak için gereken alanı sağladı; Türkiye bu alanı 1940'tan itibaren kullandı.",
+        "sourceIds": [
+          "g01-109"
+        ]
+      },
+      {
+        "historian": "Jan T. Gross",
+        "work": "Revolution from Abroad: The Soviet Conquest of Poland's Western Ukraine and Western Belorussia (1988)",
+        "point": "Gross, doğu Polonya'nın Sovyetlerce ele geçirilmesini bir \"dışarıdan devrim\" olarak tanımlar: İşgalciler toplumsal ve etnik çatışmaları körükledi, ilhakı \"talep eden\" meclisleri oluşturmak için 22 Ekim'deki tek listeli seçimleri düzenledi; tutuklamalarla ve 1940'tan itibaren toplu sürgünlerle Polonya toplumunu dağıttı.",
+        "sourceIds": [
+          "g01-146"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 17.000",
+        "label": "6 Ekim'de Kock yakınlarında teslim olan son Polonya sahra kuvveti General Kleeberg grubunun asker sayısı"
+      },
+      {
+        "value": "≈ 835",
+        "label": "U-47'nin 14 Ekim'de Scapa Flow'da Royal Oak zırhlısını batırdığında ölen denizci"
+      },
+      {
+        "value": "23 gün",
+        "label": "Kısa bir ziyaret olarak planlanan Saracoğlu'nun Moskova'daki kalış süresi (25 Eylül – 17 Ekim)"
+      },
+      {
+        "value": "15 yıl",
+        "label": "19 Ekim'de Ankara'da imzalanan Türk-İngiliz-Fransız Karşılıklı Yardım Antlaşması'nın süresi"
+      },
+      {
+        "value": "3",
+        "label": "28 Eylül ile 10 Ekim arasında Sovyet askerî üslerini kabul etmeye zorlanan Baltık devleti"
+      },
+      {
+        "value": "≈ 32 km",
+        "label": "Leningrad ile Fin sınırı arasındaki mesafe – Stalin'in toprak taleplerinin başlıca gerekçesi"
+      },
+      {
+        "value": "≈ 70.000",
+        "label": "Ağustos 1941'e kadar T4'ün altı öldürme merkezinde katledilen hasta"
+      }
+    ],
+    "whyItMatters": "Ekim 1939, savaşın Polonya ile bitmeyeceğini gösterdi. Hitler'in barış teklifi bir manevraydı; Batı'da bir taarruz hazırlanması emri de savaşı sürdürmek niyetinde olduğunu kanıtladı. İki işgalci Polonya'yı bir terör laboratuvarına dönüştürmeye başladı; Almanya'nın içinde ise T4 programı devlet eliyle örgütlenen toplu katliam çağını açtı. Stalin, Hitler'le yaptığı paktı Baltık devletlerine girmek ve Finlandiya'ya baskı yapmak için kullanarak Kış Savaşı'nın zeminini hazırladı. Ay, Türkiye'nin konumunu da uzun yıllar için belirledi: Antlaşmayla İngiltere ve Fransa'ya bağlanan ama Sovyetler Birliği ile savaşa karşı korunan Türkiye, iki kampın da gönlünü kazanmaya çalışacağı kilit bir tarafsız ülke hâline geldi."
+  },
+  "sourceIds": [
+    "g01-029",
+    "g01-030",
+    "g01-044",
+    "g01-045",
+    "g01-046",
+    "g01-047",
+    "g01-048",
+    "g01-049",
+    "g01-050",
+    "g01-051",
+    "g01-053",
+    "g01-054",
+    "g01-055",
+    "g01-056",
+    "g01-057",
+    "g01-060",
+    "g01-061",
+    "g01-062",
+    "g01-063",
+    "g01-064",
+    "g01-069",
+    "g01-071",
+    "g01-086",
+    "g01-087",
+    "g01-101",
+    "g01-102",
+    "g01-103",
+    "g01-104",
+    "g01-105",
+    "g01-106",
+    "g01-109",
+    "g01-110",
+    "g01-111",
+    "g01-112",
+    "g01-113",
+    "g01-114",
+    "g01-115",
+    "g01-116",
+    "g01-117",
+    "g01-118",
+    "g01-119",
+    "g01-130",
+    "g01-131",
+    "g01-136",
+    "g01-137",
+    "g01-138",
+    "g01-139",
+    "g01-140",
+    "g01-141",
+    "g01-142",
+    "g01-143",
+    "g01-144",
+    "g01-145",
+    "g01-146",
+    "g01-150",
+    "g01-151",
+    "g01-154",
+    "g01-155",
+    "g01-156",
+    "g01-157",
+    "g01-159"
+  ]
+}

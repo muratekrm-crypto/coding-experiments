@@ -1,0 +1,32 @@
+{
+  "id": "1939-09",
+  "title": {"en": "The First Shots", "tr": "İlk Kurşunlar"},
+  "scenes": [
+    {"kit": "radio", "params": {"place": "home", "listeners": "family", "nation": "uk", "time": "day", "weather": "rain"},
+     "caption": {"en": "LONDON · 3 SEPTEMBER 1939 · 11:15", "tr": "LONDRA · 3 EYLÜL 1939 · 11.15"},
+     "characters": ["chamberlain"],
+     "lines": [
+       {"speaker": "chamberlain", "type": "quote", "en": "I have to tell you now that no such undertaking has been received,", "tr": "Şimdi size böyle bir taahhüdün alınmadığını bildirmek zorundayım,"},
+       {"speaker": "chamberlain", "type": "quote", "en": "and that consequently this country is at war with Germany.", "tr": "ve bunun sonucu olarak bu ülke Almanya ile savaş halindedir."}
+     ]},
+    {"kit": "battle", "params": {"terrain": "plains", "units": ["tanks", "infantry", "artillery"], "side": "axis", "time": "dawn", "weather": "smoke"},
+     "caption": {"en": "POLAND · 1 SEPTEMBER 1939", "tr": "POLONYA · 1 EYLÜL 1939"},
+     "lines": [{"speaker": "narrator", "type": "narration", "en": "At dawn, German armies cross the Polish frontier from three directions.", "tr": "Şafakta Alman orduları Polonya sınırını üç yönden geçer."}]},
+    {"kit": "conference", "params": {"room": "kremlin", "action": "toast", "time": "night"},
+     "caption": {"en": "MOSCOW · THE KREMLIN · 23 AUGUST 1939", "tr": "MOSKOVA · KREMLİN · 23 AĞUSTOS 1939"},
+     "characters": ["molotov", "stalin", "ribbentrop"],
+     "lines": [
+       {"speaker": "stalin", "type": "reported", "en": "I know how much the German nation loves its Führer.", "tr": "Alman milletinin Führer'ini ne kadar sevdiğini biliyorum."},
+       {"speaker": "stalin", "type": "reported", "en": "I should therefore like to drink to his health.", "tr": "Bu yüzden onun sağlığına içmek isterim."},
+       {"speaker": "ribbentrop", "type": "narration", "en": "(Ribbentrop raises his glass in return.)", "tr": "(Ribbentrop da kadehini kaldırır.)"}
+     ]},
+    {"kit": "conference", "params": {"room": "train-car", "action": "signing", "time": "day"},
+     "caption": {"en": "COMPIÈGNE · 22 JUNE 1940", "tr": "COMPIÈGNE · 22 HAZİRAN 1940"},
+     "characters": ["keitel", "hitler", "goering"],
+     "lines": [{"speaker": "narrator", "type": "narration", "en": "In the same railway carriage where Germany signed in 1918, France signs an armistice.", "tr": "Almanya'nın 1918'de imza attığı aynı vagonda Fransa ateşkes imzalar."}]},
+    {"kit": "conference", "params": {"room": "ship-deck", "action": "signing", "time": "day"},
+     "caption": {"en": "TOKYO BAY · USS MISSOURI · 2 SEPTEMBER 1945", "tr": "TOKYO KÖRFEZİ · USS MISSOURI · 2 EYLÜL 1945"},
+     "characters": ["shigemitsu", "macarthur"],
+     "lines": [{"speaker": "macarthur", "type": "quote", "en": "These proceedings are closed.", "tr": "Bu tören sona ermiştir."}]}
+  ]
+}

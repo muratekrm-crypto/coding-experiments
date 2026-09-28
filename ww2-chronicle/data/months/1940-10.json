@@ -1,0 +1,666 @@
+{
+  "id": "1940-10",
+  "year": 1940,
+  "month": 10,
+  "theaters": [
+    "balkans",
+    "mediterranean",
+    "diplomacy",
+    "europe-west",
+    "resistance",
+    "holocaust",
+    "home-front",
+    "air-war",
+    "atlantic",
+    "china",
+    "turkey"
+  ],
+  "en": {
+    "title": "'Then It Is War': Greece Says No",
+    "dek": "Hitler courts Franco and Pétain, Vichy chooses 'collaboration' and persecutes its Jews, the Warsaw ghetto is decreed—and Mussolini's attack on Greece meets a defiant refusal.",
+    "summary": [
+      "October 1940 was a month of meetings and betrayals. With the invasion of Britain postponed until spring, Hitler looked for other ways to win the war. On 23 October at Hendaye, on the Spanish border, he spent hours trying to bring Franco into the war, but the Spanish dictator's price—Gibraltar, much of French North Africa and vast supplies—was too high. The next day, at Montoire, Hitler shook hands with Marshal Pétain, and on 30 October Pétain told the French that he was entering 'the path of collaboration'. Vichy had already passed its own antisemitic statute. In Warsaw the Germans ordered hundreds of thousands of Jews into a ghetto, and the first deportation of German Jews to the west took them to the Gurs camp in France.",
+      "Mussolini, angry that Hitler kept acting without telling him, decided to present him with a fait accompli of his own. At three in the morning on 28 October the Italian minister in Athens delivered an ultimatum to the Greek dictator Ioannis Metaxas, who refused it at once. Italian troops crossed from Albania into Greece, but in mountains and autumn rain they soon ran into fierce resistance, as Greek troops began to slow their advance in Epirus and the Pindus mountains. Over Britain the Blitz ground on night after night, while in the Atlantic U-boats tore convoys apart. The Burma Road reopened, and in the United States 16 million men registered for the draft. For Turkey, war had arrived next door."
+    ],
+    "keyDates": [
+      {
+        "date": "1940-10-03",
+        "text": "Vichy's cabinet adopts the first 'Statute on Jews', excluding Jews from public service, the officer corps, teaching, the press, radio and cinema; it is published on 18 October."
+      },
+      {
+        "date": "1940-10-04",
+        "text": "Hitler and Mussolini meet at the Brenner Pass. A Vichy law allows prefects to intern foreign Jews in special camps."
+      },
+      {
+        "date": "1940-10-07",
+        "text": "The first German troops of a 'military mission' arrive in Romania. Vichy abolishes the Crémieux Decree, stripping Algeria's Jews of French citizenship."
+      },
+      {
+        "date": "1940-10-08",
+        "text": "Churchill tells the Commons that Britain will not renew the closure of the Burma Road."
+      },
+      {
+        "date": "1940-10-12",
+        "text": "Hitler postpones Operation Sea Lion until the spring of 1941. In Warsaw, on Yom Kippur, the Germans announce the creation of a Jewish ghetto. In Tokyo, Konoe launches the Imperial Rule Assistance Association to replace the political parties."
+      },
+      {
+        "date": "1940-10-14",
+        "text": "A bomb pierces Balham Underground station in south London, where hundreds are sheltering; dozens die when the tunnel floods."
+      },
+      {
+        "date": "1940-10-15",
+        "text": "At the Palazzo Venezia in Rome, Mussolini and his commanders settle on an attack on Greece from Albania."
+      },
+      {
+        "date": "1940-10-16",
+        "text": "Registration day for the US draft: more than 16 million American men sign up. The US embargo on scrap iron and steel to Japan takes effect."
+      },
+      {
+        "date": "1940-10-18",
+        "text": "The Burma Road reopens. In the North Atlantic, a U-boat pack is tearing apart the slow convoy SC 7: over 17–19 October it loses about 20 of its 35 ships."
+      },
+      {
+        "date": "1940-10-19",
+        "text": "The fast convoy HX 79 is attacked by the same U-boat pack and loses about a dozen ships over two nights."
+      },
+      {
+        "date": "1940-10-21",
+        "text": "Churchill broadcasts to the French people in French, urging them not to give up hope: 'the morning will come'."
+      },
+      {
+        "date": "1940-10-22",
+        "text": "About 6,500 Jews from Baden and the Saar-Palatinate are deported by train to the Gurs camp in Vichy France. Hitler meets Pierre Laval at Montoire."
+      },
+      {
+        "date": "1940-10-23",
+        "text": "Hitler meets Franco at the railway station of Hendaye on the Franco-Spanish border; hours of talks produce only a vague protocol on Spain's eventual entry into the war."
+      },
+      {
+        "date": "1940-10-24",
+        "text": "At Montoire-sur-le-Loir, Hitler receives Marshal Pétain in his train; the handshake between them becomes the symbol of collaboration."
+      },
+      {
+        "date": "1940-10-27",
+        "text": "In Brazzaville, de Gaulle issues a manifesto denying Vichy's legitimacy and creates a Council for the Defence of the Empire."
+      },
+      {
+        "date": "1940-10-28",
+        "text": "03:00: Italy's minister Emanuele Grazzi hands Metaxas an ultimatum, which he rejects. Italian forces invade Greece from Albania before dawn. In Florence, Mussolini greets Hitler with the news."
+      },
+      {
+        "date": "1940-10-29",
+        "text": "In Washington, Secretary of War Henry Stimson draws the first number in the national draft lottery: 158."
+      },
+      {
+        "date": "1940-10-30",
+        "text": "Pétain broadcasts that he is entering 'the path of collaboration'. In Boston, Roosevelt promises American parents that their sons will not be sent into foreign wars."
+      },
+      {
+        "date": "1940-10-31",
+        "text": "The date later fixed by the British as the end of the Battle of Britain; the night Blitz goes on."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "balkans",
+        "heading": "Mussolini Attacks Greece: 'Then It Is War'",
+        "paragraphs": [
+          "Mussolini resented being treated as a junior partner. Hitler had invaded Norway, the Low Countries and France without consulting him, and in early October German troops began arriving in Romania, which Italy regarded as part of its own Balkan sphere. On 12 October, according to his son-in-law and foreign minister Galeazzo Ciano, the Duce exploded that Hitler always faced him with a fait accompli; this time he would pay him back in his own coin, and Hitler would learn from the newspapers that Italy had occupied Greece. On 15 October, at a meeting in the Palazzo Venezia, he fixed the attack for the end of the month.",
+          "The decision was political, taken against the doubts of his generals. Marshal Pietro Badoglio, the chief of the general staff, warned that far more troops were needed; the commander in Albania, General Sebastiano Visconti Prasca, and the governor there, Francesco Jacomoni, assured Mussolini that Greece would collapse quickly and that Greek politicians could be bribed. Italy had only some eight divisions in Albania, the roads were few and poor, and the autumn rains were about to begin. In short, the operation was conceived as a matter of prestige rather than of military calculation.",
+          "At three in the morning on 28 October the Italian minister, Emanuele Grazzi, woke Metaxas at his home in Kifissia outside Athens and handed him an ultimatum. It accused Greece of helping Britain and demanded the right to occupy unspecified 'strategic points' on Greek soil. Metaxas, a general who ran an authoritarian regime and had admired aspects of Fascism, read it and replied in French: 'Alors, c'est la guerre'—'Then it is war.' Italian troops crossed the frontier before the ultimatum had even expired. The Greek nation remembers that day as 'Ohi Day'—the day of 'No'.",
+          "Greece mobilised with remarkable speed and enthusiasm. Under General Alexandros Papagos, Greek troops—many of them mountain men, supplied by mules and by villagers, including women who carried ammunition up the slopes—held the Italians in Epirus near the Kalamas river and began to threaten their flank in the Pindus mountains. Britain, bound by a guarantee to Greece since 1939, sent RAF squadrons and occupied Crete, freeing Greek troops for the front.",
+          "Mussolini had timed the attack so that he could greet Hitler with the news. When the Führer arrived in Florence on 28 October, having hurried south to discourage precisely such an adventure, the Duce met him at the station with the words 'Führer, we are on the march!' Hitler hid his anger. He feared, correctly, that the attack would give Britain a foothold in the Balkans and bring British bombers within range of the Romanian oil fields. The meeting passed in apparent friendship, but those around Hitler saw how angry he was."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Hendaye: Franco Names His Price",
+        "paragraphs": [
+          "With Sea Lion shelved, Hitler toyed with a 'peripheral' strategy: closing the Mediterranean to Britain by taking Gibraltar with Spanish help and securing French North Africa. In late October he travelled in his special train to south-western France. On 23 October he met General Francisco Franco at the station of Hendaye on the Spanish border. Franco, who had won the Spanish Civil War with German and Italian help, arrived late and talked at length about Spain's history and needs.",
+          "Spain was ruined by civil war and short of food and fuel, but Franco made large demands for entering the war: Gibraltar, French Morocco, the Oran region of Algeria, an expansion of Spain's colonies in West Africa, and huge deliveries of grain, fuel and weapons. Hitler could not promise French territory without driving Vichy—and its fleet and empire—into the arms of de Gaulle and the British. The talks lasted for hours and ended with only a vague secret protocol, later signed by the foreign ministers, in which Spain agreed in principle to join the Axis at a time of its own choosing.",
+          "Hitler was exasperated. According to accounts of what he later told Mussolini, he said he would rather have three or four teeth pulled than go through another meeting like it. Franco's brother-in-law Ramón Serrano Suñer, who became foreign minister in mid-October, had visited Berlin in September and found the Germans contemptuous of Spain's weakness. Spain would remain a 'non-belligerent' friend of the Axis, supplying minerals and ports for U-boats, and sending volunteers to fight in Russia in 1941, but it never entered the war."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Montoire: The Handshake and 'Collaboration'",
+        "paragraphs": [
+          "On his way to Hendaye, Hitler met Pierre Laval, Vichy's deputy premier, at the small station of Montoire-sur-le-Loir on 22 October. On his return, on 24 October, he received Marshal Pétain there in his train. The two men shook hands before the cameras. No treaty was signed and no concrete concessions were made: Hitler wanted French help against Britain in Africa, while Pétain hoped to ease the terms of occupation, bring home some of the roughly 1.5 million French prisoners of war and secure France's place in the new Europe.",
+          "On 30 October Pétain explained himself in a radio address. It was 'with honour' and 'to maintain French unity', he said, that he was entering 'the path of collaboration'. The word, which until then had a neutral meaning, became the name for Vichy's entire policy—and later for treason. Many French people who had trusted the old marshal were shaken; others, especially on the right, welcomed the idea of a place in Hitler's Europe. The speech also gave legitimacy to those Frenchmen eager to win the occupier's favour.",
+          "Vichy's persecution of Jews owed nothing to German pressure. On 3 October the government adopted a 'Statute on Jews' that defined Jews by 'race' and barred them from the higher civil service, the officer corps, the judiciary, teaching, journalism, radio and film. A law of 4 October let prefects intern foreign Jews in camps, and on 7 October Vichy abolished the Crémieux Decree of 1870, stripping some 110,000 Algerian Jews of French citizenship. These measures went further in some respects than the Germans' own ordinances in the occupied zone.",
+          "The resistance to Vichy's claims was still tiny but growing louder. On 21 October Churchill broadcast to the French in their own language, telling them to sleep and gather strength, for 'the morning will come'. On 27 October, in Brazzaville, de Gaulle issued a manifesto declaring that there was no longer a legitimate French government, since the Vichy body was subject to the enemy, and he created a Council for the Defence of the Empire to direct the Free French war effort. Inside France, too, the first small resistance groups were beginning to make themselves heard with leaflets and clandestine news sheets."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "The Warsaw Ghetto and the First Deportations from Germany",
+        "paragraphs": [
+          "On 2 October the German governor of the Warsaw district, Ludwig Fischer, signed the order creating a Jewish residential quarter—a ghetto—in the northern part of the city. It was announced to the population on 12 October, Yom Kippur, the holiest day of the Jewish year. About 113,000 non-Jewish Poles were ordered to leave the area, and some 138,000 Jews living elsewhere in Warsaw were ordered to move in, abandoning homes, shops and workshops in a matter of weeks.",
+          "Families piled their belongings onto handcarts and wagons; much property was lost or plundered on the way. The ghetto, where more than 400,000 people would be crowded together, covered only a small fraction of the city's area. Emanuel Ringelblum, a historian who was already collecting documents on Jewish life under occupation, recorded the chaos and despair. The ghetto would be sealed in mid-November. The Jewish Council under Adam Czerniaków was ordered to organise the move and even to pay for the walls that would enclose the district.",
+          "In Germany, the Nazi Gauleiters of Baden and the Saar-Palatinate, Robert Wagner and Josef Bürckel, used their control of neighbouring Alsace and Lorraine to rid their provinces of Jews. On 22–23 October about 6,500 German Jews, many of them elderly, were rounded up with a few hours' notice and sent by train across France to the Gurs internment camp in the Pyrenees. Vichy, which had not been consulted, protested but kept them. The deportees could take only a few suitcases; the homes and property they left behind were seized.",
+          "Conditions in Gurs that winter were terrible: mud, cold, hunger and disease killed hundreds of the deportees. Many of the survivors were later handed over by Vichy and deported to Auschwitz in 1942. The 'Wagner–Bürckel action' was the first deportation of German Jews to the west, and it showed the regime's determination to make its territories 'free of Jews' by whatever means were available. Among the deportees were residents of old people's homes and men who had fought for Germany in the First World War."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "The Blitz Grinds On",
+        "paragraphs": [
+          "On 12 October Hitler formally put off the invasion of Britain until the spring of 1941, keeping up the threat only to maintain pressure on London. The Luftwaffe's main effort now came by night. London was bombed on every night of October, and raids increasingly reached other cities, including Birmingham, Liverpool and Manchester. Bombers flew individually or in loose streams along radio beams, dropping high explosives and thousands of small incendiary bombs that started fires faster than they could be put out.",
+          "Civilians paid the price. On 14 October a bomb penetrated Balham Underground station in south London, where hundreds were sheltering; burst water mains and sewers flooded the tunnel, and dozens died. A photograph of a double-decker bus tipped into the crater above became one of the images of the Blitz. In October bombing killed thousands of civilians across Britain. Volunteers of the Air Raid Precautions services, the Auxiliary Fire Service and the Women's Voluntary Service became the front-line troops of the home front.",
+          "By day the battle changed character. The Luftwaffe sent Bf 109 fighters carrying bombs, flying high and fast, which were difficult to intercept and forced Fighter Command to keep patrols in the air. Losses on both sides continued, but the Germans could no longer hope to destroy the RAF. The British later fixed 31 October as the end of the Battle of Britain. By then the Luftwaffe had lost about 1,900 aircraft since July, and the RAF about 1,000 fighters—figures that vary between sources, but show clearly who had failed to achieve their aim.",
+          "The defenders still had no answer to night bombing. Anti-aircraft guns fired thousands of shells for every bomber brought down, and the few night fighters, without reliable airborne radar, rarely found their targets. Scientists were working on better equipment and on ways to bend or jam the German navigation beams, a secret contest later called the 'Battle of the Beams'. For the moment, the country simply had to endure. Many Londoners took comfort simply from the roar of the guns, which at least showed that the city was fighting back."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "The Atlantic: Convoys SC 7 and HX 79",
+        "paragraphs": [
+          "In mid-October the U-boats won their greatest convoy victory so far. The slow convoy SC 7, about 35 mostly elderly merchant ships sailing from Sydney, Nova Scotia, with only a handful of escorts, was found west of Scotland by a group of U-boats that included some of Germany's most successful commanders, such as Otto Kretschmer in U-99. Attacking on the surface at night, they sank about 20 ships over the nights of 17 to 19 October.",
+          "The same U-boats then fell on the fast convoy HX 79 from Halifax and sank about a dozen more ships on 19 and 20 October, even though its escort was stronger. In a few days some 30 ships and their cargoes of food, fuel and raw materials had gone to the bottom, together with hundreds of merchant seamen. Germans later called this period the 'happy time'; for Britain's merchant navy it was a nightmare.",
+          "The disasters showed how thin the escorts were and how poorly trained they were to work together. British responses—more escorts, better co-ordination, radio direction-finding and, eventually, long-range aircraft—would take many months to develop. Meanwhile the pocket battleship Admiral Scheer was slipping out into the Atlantic to hunt convoys, a threat that would strike in early November. In the meantime Britain's survival depended on the endurance of merchant seamen—British, Norwegian, Dutch, Greek, Indian and many others—who kept sailing regardless."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Asia: The Burma Road Reopens, Japan Regiments Itself",
+        "paragraphs": [
+          "The three-month closure of the Burma Road ended on 18 October. With Japan now openly allied to Germany and Italy, Churchill told Parliament on 8 October that Britain would not renew it. Lorries once again carried weapons and supplies from Lashio up the mountain road to Kunming, and Japanese aircraft began to bomb the road's bridges and river crossings. For Chiang Kai-shek's government, isolated and short of everything, the reopening was a vital, if narrow, lifeline.",
+          "In Tokyo, Prince Konoe completed his 'new political structure'. On 12 October the Imperial Rule Assistance Association was inaugurated: Japan's political parties dissolved themselves into this single national organisation, which was meant to unite the nation behind the war and the emperor. In practice it did little to restrain the military, but it ended party politics in Japan until 1945. Neighbourhood associations and patriotic societies were drawn into the new structure, extending official supervision into everyday life.",
+          "The US embargo on scrap iron and steel came into force on 16 October. Japan's steel industry depended heavily on American scrap, and Tokyo protested that the measure was an 'unfriendly act'. The economic confrontation between the United States and Japan, which would dominate 1941, was now clearly under way. In Chongqing, Chiang's government took heart from the American measures, while in Tokyo the advocates of a southward advance argued that Japan must secure its own sources of raw materials before it was too late."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "America Registers—and Promises Peace",
+        "paragraphs": [
+          "On 16 October more than 16 million American men between 21 and 35 registered for the draft at schools, fire stations and polling places across the country. On 29 October, in an auditorium in Washington, the blindfolded Secretary of War, Henry Stimson, drew the first capsule from a large glass bowl; the number, 158, was read out by President Roosevelt. Men holding that number in each local draft board would be the first called.",
+          "The draft was taking place in the middle of a presidential election. The Republican Wendell Willkie, who had supported aid to Britain, began to attack Roosevelt as a warmonger who would lead the nation into the conflict, and the race tightened. On 30 October, in Boston, Roosevelt answered with a famous promise to American mothers and fathers: 'Your boys are not going to be sent into any foreign wars.' The Democratic platform had added the words 'except in case of attack'; Roosevelt left them out, reasoning privately that a war in which America was attacked would not be a 'foreign' war.",
+          "Beneath the campaign rhetoric, American industry was slowly turning to rearmament. Orders for aircraft, tanks and ships from Britain and from the US armed forces were flowing into factories that had been idle during the Depression. The United States was not yet at war, but it was beginning to prepare for one—on a scale that would, in time, change the balance of the whole conflict. In 1940 American factories built only a few thousand military aircraft; four years later they would build almost 100,000 in a single year."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: War Arrives Next Door",
+      "paragraphs": [
+        "The Italian attack on Greece on 28 October brought the war to Turkey's doorstep. Greece and Turkey had been partners since the Atatürk–Venizelos reconciliation of 1930, and Turkish newspapers and public opinion sided strongly with the Greeks. Legally, however, Turkey was not obliged to fight. The Balkan Entente of 1934 guaranteed its members' frontiers only against aggression by another Balkan state, and Italy was not one. The Anglo-French-Turkish treaty of 1939 did oblige Turkey to help Britain in a Mediterranean war, but Ankara continued to shelter behind its declaration of non-belligerence.",
+        "What mattered most to Ankara was Bulgaria. If Bulgaria, encouraged by Germany and Italy, joined the attack in order to reach the Aegean through Greek Thrace, Turkey's own European territory and the Straits would be directly threatened. Historians of Turkish diplomacy generally agree that Ankara let it be known that it would not stay passive in that case. This quiet deterrent helped keep Bulgaria out of the war that autumn and allowed the Greek army to move troops from its Bulgarian frontier to the Albanian front.",
+        "The arrival of German troops in Romania from early October worried Turkish leaders just as much. German soldiers and aircraft on the western shore of the Black Sea meant that the German army could one day reach the Turkish frontier through Bulgaria. The British urged Turkey to take a firmer stand; Turkish leaders replied that their army, large but poorly equipped with modern aircraft, tanks and anti-aircraft guns, could not face the Wehrmacht without far more help than Britain could provide.",
+        "At home the government kept hundreds of thousands of men under arms and stepped up air-raid precautions in Istanbul and the Straits zone. The cost of mobilisation and the disruption of trade continued to push up prices, and shortages of imported goods became part of daily life. The Turkish public followed the Greek resistance with admiration and anxiety, knowing that the outcome in Epirus and the Pindus mountains would shape the Balkans—and possibly Turkey's own fate."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Hitler always faces me with a fait accompli. This time I am going to pay him back in his own coin. He will find out from the papers that I have occupied Greece.",
+        "speaker": "Benito Mussolini (as recorded by Galeazzo Ciano)",
+        "role": "Italian dictator (Duce)",
+        "date": "1940-10-12",
+        "context": "Ciano's diary entry recording Mussolini's reaction to the arrival of German troops in Romania (translation).",
+        "sourceIds": [
+          "g03-082"
+        ]
+      },
+      {
+        "quote": "Good night then: sleep to gather strength for the morning. For the morning will come.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1940-10-21",
+        "context": "Closing words of his broadcast to the French people, delivered largely in French (English version).",
+        "sourceIds": [
+          "g03-047",
+          "g03-122"
+        ]
+      },
+      {
+        "quote": "Alors, c'est la guerre. (Then it is war.)",
+        "speaker": "Ioannis Metaxas",
+        "role": "Prime Minister of Greece",
+        "date": "1940-10-28",
+        "context": "Reply to the Italian minister Emanuele Grazzi, who delivered Mussolini's ultimatum at 3 a.m.",
+        "sourceIds": [
+          "g03-083"
+        ]
+      },
+      {
+        "quote": "Führer, we are on the march!",
+        "speaker": "Benito Mussolini",
+        "role": "Italian dictator (Duce)",
+        "date": "1940-10-28",
+        "context": "Greeting Hitler at Florence station hours after Italian troops invaded Greece, as recalled by the interpreter Paul Schmidt.",
+        "sourceIds": [
+          "g03-085"
+        ]
+      },
+      {
+        "quote": "It is with honour and in order to maintain French unity—a unity ten centuries old—within the framework of the constructive activity of the new European order, that I enter today upon the path of collaboration.",
+        "speaker": "Philippe Pétain",
+        "role": "Head of the French State (Vichy)",
+        "date": "1940-10-30",
+        "context": "Radio address explaining the meeting with Hitler at Montoire (translation).",
+        "sourceIds": [
+          "g03-048",
+          "g03-020"
+        ]
+      },
+      {
+        "quote": "I have said this before, but I shall say it again and again and again: Your boys are not going to be sent into any foreign wars.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "President of the United States",
+        "date": "1940-10-30",
+        "context": "Campaign speech in Boston Garden, a week before the election.",
+        "sourceIds": [
+          "g03-116",
+          "g03-121"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Paul Preston",
+        "work": "Franco: A Biography (1993)",
+        "point": "Preston rejects the legend that Franco cleverly outwitted Hitler at Hendaye. In his account Franco wanted to join the Axis and share in the spoils, but demanded French colonies and supplies that Hitler would not or could not give; Spain stayed out because of that price and its own exhaustion, not because of Franco's foresight.",
+        "sourceIds": [
+          "g03-086"
+        ]
+      },
+      {
+        "historian": "MacGregor Knox",
+        "work": "Mussolini Unleashed, 1939–1941 (1982)",
+        "point": "Knox argues that the attack on Greece expressed Mussolini's own imperial ambitions—his 'parallel war' for an Italian Mediterranean—rather than mere pique. It was decided hastily for political reasons, against professional military advice and with forces far too weak for the task, and it exposed the deep failings of the Fascist state at war.",
+        "sourceIds": [
+          "g03-081"
+        ]
+      },
+      {
+        "historian": "Michael R. Marrus and Robert O. Paxton",
+        "work": "Vichy France and the Jews (1981)",
+        "point": "Marrus and Paxton showed that Vichy's first anti-Jewish statute of October 1940 was a French initiative, not a German demand. It grew out of a native French antisemitism and xenophobia, and it prepared the administrative ground on which French police later helped the Germans deport Jews to their deaths.",
+        "sourceIds": [
+          "g03-025"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "03:00",
+        "label": "Hour at which the Italian ultimatum was handed to Metaxas on 28 October; Italian troops crossed the frontier before it expired"
+      },
+      {
+        "value": "≈ 138,000 / ≈ 113,000",
+        "label": "Jews ordered to move into the Warsaw ghetto area / non-Jewish Poles ordered to leave it (October–November)"
+      },
+      {
+        "value": "≈ 6,500",
+        "label": "Jews deported from Baden and the Saar-Palatinate to Gurs, 22–23 October"
+      },
+      {
+        "value": "≈ 110,000",
+        "label": "Algerian Jews stripped of French citizenship when Vichy abolished the Crémieux Decree"
+      },
+      {
+        "value": "> 16 million",
+        "label": "American men who registered for the draft on 16 October"
+      },
+      {
+        "value": "≈ 20 of 35",
+        "label": "Ships of convoy SC 7 sunk by U-boats, 17–19 October"
+      },
+      {
+        "value": "≈ 1,900 vs ≈ 1,000",
+        "label": "German aircraft and RAF fighters lost in the Battle of Britain, July–October (figures vary)"
+      }
+    ],
+    "whyItMatters": "October 1940 showed the limits of Hitler's power as well as its reach. He could not persuade Franco to enter the war or turn Vichy into a real ally, and his own junior partner, Mussolini, opened a new front in the Balkans that Hitler had not wanted. The Greek refusal of 28 October led to the first Allied land victories against the Axis that winter and would eventually draw German forces south in 1941. Montoire gave a name—collaboration—to Vichy's policy, and Vichy's own antisemitic laws and the Warsaw ghetto showed persecution deepening across Europe. Meanwhile America registered its young men for war, even as its president promised peace."
+  },
+  "tr": {
+    "title": "“Öyleyse Savaş”: Yunanistan Hayır Diyor",
+    "dek": "Hitler Franco'yu ve Pétain'i kazanmaya çalışır, Vichy “iş birliğini” seçip Yahudilerine zulmeder, Varşova Gettosu kararlaştırılır; Mussolini'nin Yunanistan'a saldırısı ise meydan okuyan bir retle karşılaşır.",
+    "summary": [
+      "Ekim 1940 görüşmelerin ve ihanetlerin ayıydı. İngiltere'ye çıkarma ilkbahara ertelenince Hitler savaşı kazanmanın başka yollarını aradı. 23 Ekim'de İspanya sınırındaki Hendaye'de saatlerce Franco'yu savaşa sokmaya uğraştı; ama İspanyol diktatörün istediği bedel, yani Cebelitarık, Fransız Kuzey Afrikası'nın büyük bölümü ve muazzam miktarda malzeme, fazla yüksekti. Ertesi gün Montoire'da Hitler, Mareşal Pétain'in elini sıktı; 30 Ekim'de de Pétain Fransızlara “iş birliği yoluna” girdiğini söyledi. Vichy kendi antisemitik statüsünü zaten çıkarmıştı. Varşova'da Almanlar yüz binlerce Yahudi'nin bir gettoya kapatılmasını emretti; Alman Yahudilerinin batıya doğru ilk sürgünü de onları Fransa'daki Gurs kampına götürdü.",
+      "Hitler'in kendisine haber vermeden hareket etmesine öfkelenen Mussolini, ona kendi oldubittisini sunmaya karar verdi. 28 Ekim sabahı saat üçte İtalya'nın Atina elçisi, Yunan diktatörü Ioannis Metaksas'a bir ültimatom verdi; Metaksas ültimatomu anında reddetti. İtalyan birlikleri Arnavutluk'tan Yunanistan'a girdi, ama dağlarda ve sonbahar yağmurları altında kısa sürede çetin bir direnişle karşılaştı; Yunan birlikleri Epir'de ve Pindus Dağları'nda İtalyan ilerleyişini yavaşlatmaya başladı. İngiltere üzerinde Blitz gece gece sürdü; Atlantik'te ise U-botları konvoyları paramparça etti. Burma Yolu yeniden açıldı, ABD'de 16 milyon erkek zorunlu askerlik için kaydoldu. Türkiye içinse savaş artık tam anlamıyla kapı komşusuydu."
+    ],
+    "keyDates": [
+      {
+        "date": "1940-10-03",
+        "text": "Vichy kabinesi, Yahudileri kamu hizmetinden, subaylıktan, öğretmenlikten, basından, radyodan ve sinemadan dışlayan ilk “Yahudiler Statüsü”nü kabul eder; statü 18 Ekim'de yayımlanır."
+      },
+      {
+        "date": "1940-10-04",
+        "text": "Hitler ile Mussolini Brenner Geçidi'nde görüşür. Bir Vichy yasası valilere yabancı Yahudileri özel kamplara kapatma yetkisi verir."
+      },
+      {
+        "date": "1940-10-07",
+        "text": "Bir “askerî heyet”in ilk Alman birlikleri Romanya'ya ulaşır. Vichy, Cezayir Yahudilerini Fransız vatandaşlığından yoksun bırakarak Crémieux Kararnamesi'ni kaldırır."
+      },
+      {
+        "date": "1940-10-08",
+        "text": "Churchill, Avam Kamarası'na İngiltere'nin Burma Yolu'nun kapatılmasını uzatmayacağını bildirir."
+      },
+      {
+        "date": "1940-10-12",
+        "text": "Hitler Deniz Aslanı Harekâtı'nı 1941 baharına erteler. Varşova'da Almanlar, Yom Kipur gününde bir Yahudi gettosu kurulacağını duyurur. Tokyo'da Konoe, siyasi partilerin yerini alacak İmparatorluk Yönetimine Yardım Derneği'ni kurar."
+      },
+      {
+        "date": "1940-10-14",
+        "text": "Güney Londra'da yüzlerce kişinin sığındığı Balham metro istasyonuna bir bomba isabet eder; tünel sular altında kalınca onlarca kişi ölür."
+      },
+      {
+        "date": "1940-10-15",
+        "text": "Roma'daki Venedik Sarayı'nda (Palazzo Venezia) Mussolini ve komutanları, Arnavutluk'tan Yunanistan'a saldırı kararında uzlaşır."
+      },
+      {
+        "date": "1940-10-16",
+        "text": "ABD'de zorunlu askerlik kayıt günü: 16 milyonu aşkın Amerikalı erkek kaydolur. Japonya'ya hurda demir ve çelik ambargosu yürürlüğe girer."
+      },
+      {
+        "date": "1940-10-18",
+        "text": "Burma Yolu yeniden açılır. Kuzey Atlantik'te bir U-botu grubu yavaş konvoy SC 7'yi paramparça etmektedir: Konvoy 17-19 Ekim arasında 35 gemisinden yaklaşık 20'sini kaybeder."
+      },
+      {
+        "date": "1940-10-19",
+        "text": "Hızlı konvoy HX 79 aynı U-botu grubunun saldırısına uğrar ve iki gece içinde yaklaşık bir düzine gemi kaybeder."
+      },
+      {
+        "date": "1940-10-21",
+        "text": "Churchill Fransız halkına Fransızca seslenerek umudu yitirmemelerini ister: “sabah gelecek.”"
+      },
+      {
+        "date": "1940-10-22",
+        "text": "Baden ve Saar-Pfalz'dan yaklaşık 6.500 Yahudi trenle Vichy Fransası'ndaki Gurs kampına sürülür. Hitler, Montoire'da Pierre Laval ile görüşür."
+      },
+      {
+        "date": "1940-10-23",
+        "text": "Hitler, Fransa-İspanya sınırındaki Hendaye tren istasyonunda Franco ile görüşür; saatler süren görüşmeler, İspanya'nın ileride savaşa gireceğine ilişkin belirsiz bir protokolden öteye geçmez."
+      },
+      {
+        "date": "1940-10-24",
+        "text": "Hitler, Montoire-sur-le-Loir'da Mareşal Pétain'i treninde kabul eder; aralarındaki tokalaşma iş birliğinin simgesi olur."
+      },
+      {
+        "date": "1940-10-27",
+        "text": "De Gaulle Brazzaville'de Vichy'nin meşruiyetini reddeden bir manifesto yayımlar ve bir İmparatorluk Savunma Konseyi kurar."
+      },
+      {
+        "date": "1940-10-28",
+        "text": "Saat 03.00: İtalyan elçi Emanuele Grazzi Metaksas'a ültimatom verir; Metaksas reddeder. İtalyan kuvvetleri şafaktan önce Arnavutluk'tan Yunanistan'a girer. Floransa'da Mussolini Hitler'i bu haberle karşılar."
+      },
+      {
+        "date": "1940-10-29",
+        "text": "Washington'da Savaş Bakanı Henry Stimson, ulusal askerlik kurasındaki ilk numarayı çeker: 158."
+      },
+      {
+        "date": "1940-10-30",
+        "text": "Pétain radyoda “iş birliği yoluna” girdiğini açıklar. Boston'da Roosevelt, Amerikalı ana babalara oğullarının yabancı savaşlara gönderilmeyeceği sözünü verir."
+      },
+      {
+        "date": "1940-10-31",
+        "text": "İngilizlerin sonradan Britanya Muharebesi'nin bitiş günü olarak kabul ettiği tarih; gece bombardımanları ise sürer."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "balkans",
+        "heading": "Mussolini Yunanistan'a Saldırıyor: “Öyleyse Savaş”",
+        "paragraphs": [
+          "Mussolini küçük ortak muamelesi görmekten hoşlanmıyordu. Hitler Norveç'i, Belçika ile Hollanda'yı ve Fransa'yı ona danışmadan işgal etmişti; Ekim başında da Alman birlikleri, İtalya'nın kendi Balkan nüfuz alanı saydığı Romanya'ya gelmeye başladı. Damadı ve Dışişleri Bakanı Galeazzo Ciano'nun anlattığına göre Duçe 12 Ekim'de patladı: Hitler onu hep oldubittilerle karşı karşıya bırakıyordu; bu kez aynı şekilde karşılık verecek, Hitler İtalya'nın Yunanistan'ı işgal ettiğini gazetelerden öğrenecekti. 15 Ekim'de Venedik Sarayı'ndaki bir toplantıda saldırıyı ay sonuna kararlaştırdı.",
+          "Karar siyasiydi ve generallerinin kuşkularına rağmen alındı. Genelkurmay Başkanı Mareşal Pietro Badoglio çok daha fazla asker gerektiği uyarısında bulundu; Arnavutluk'taki komutan General Sebastiano Visconti Prasca ile oradaki vali Francesco Jacomoni ise Mussolini'ye Yunanistan'ın çabucak çökeceği ve Yunan politikacıların rüşvetle satın alınabileceği güvencesini verdi. İtalya'nın Arnavutluk'ta yalnızca sekiz kadar tümeni vardı, yollar az ve kötüydü, sonbahar yağmurları da başlamak üzereydi. Kısacası harekât, askerî bir hesaptan çok bir prestij meselesi olarak tasarlanmıştı.",
+          "28 Ekim sabahı saat üçte İtalyan elçi Emanuele Grazzi, Atina dışındaki Kifisia'da bulunan evinde Metaksas'ı uyandırarak ona bir ültimatom verdi. Ültimatom Yunanistan'ı İngiltere'ye yardım etmekle suçluyor ve Yunan topraklarında belirtilmemiş “stratejik noktaları” işgal etme hakkı istiyordu. Otoriter bir rejimin başındaki, Faşizm'in bazı yönlerine hayranlık duymuş bir general olan Metaksas metni okudu ve Fransızca yanıt verdi: “Alors, c'est la guerre”, yani “Öyleyse bu savaş demektir.” İtalyan birlikleri ültimatomun süresi dolmadan sınırı geçti. Yunan ulusu o günü “Ohi Günü”, yani “Hayır Günü” olarak anar.",
+          "Yunanistan dikkat çekici bir hız ve coşkuyla seferber oldu. General Aleksandros Papagos komutasındaki Yunan birlikleri, çoğu dağlı insanlardan oluşan, katırlarla ve cephaneyi yamaçlara taşıyan kadınlar da dâhil köylülerin desteğiyle ikmal edilen askerlerle İtalyanları Epir'de Kalamas Nehri yakınlarında durdurdu ve Pindus Dağları'nda onların yanını tehdit etmeye başladı. 1939'dan beri Yunanistan'a verdiği bir güvenceyle bağlı olan İngiltere, RAF filoları gönderdi ve Girit'i işgal ederek oradaki Yunan birliklerinin cepheye gitmesini sağladı.",
+          "Mussolini saldırının zamanlamasını, haberi Hitler'e bizzat verebileceği şekilde ayarlamıştı. Tam da böyle bir maceradan onu caydırmak için aceleyle güneye inen Führer 28 Ekim'de Floransa'ya vardığında Duçe onu istasyonda şu sözlerle karşıladı: “Führer, ilerliyoruz!” Hitler öfkesini gizledi. Saldırının İngiltere'ye Balkanlar'da bir dayanak noktası kazandıracağından ve İngiliz bombardıman uçaklarını Romanya petrol yataklarının menziline sokacağından korkuyordu; bu korkusunda haklıydı. Görüşme dostane bir havada geçti, ama Hitler'in çevresindekiler onun ne kadar öfkeli olduğunu gördü."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Hendaye: Franco Bedelini Söylüyor",
+        "paragraphs": [
+          "Deniz Aslanı rafa kalkınca Hitler bir “çevre” stratejisi üzerinde düşünmeye başladı: İspanya'nın yardımıyla Cebelitarık'ı alarak Akdeniz'i İngiltere'ye kapatmak ve Fransız Kuzey Afrikası'nı güvence altına almak. Ekim sonunda özel treniyle güneybatı Fransa'ya gitti. 23 Ekim'de İspanya sınırındaki Hendaye istasyonunda General Francisco Franco ile görüştü. İspanya İç Savaşı'nı Alman ve İtalyan yardımıyla kazanmış olan Franco geç geldi ve İspanya'nın tarihi ve ihtiyaçları hakkında uzun uzun konuştu.",
+          "İç savaşın yıktığı İspanya'nın yiyeceği ve yakıtı kıttı; yine de Franco savaşa girmek için büyük taleplerde bulundu: Cebelitarık, Fransız Fası, Cezayir'in Oran bölgesi, Batı Afrika'daki İspanyol sömürgelerinin genişletilmesi ve büyük miktarda tahıl, yakıt ve silah. Hitler, Vichy'yi donanması ve imparatorluğuyla birlikte de Gaulle'ün ve İngilizlerin kucağına itmeden Fransız toprağı vaat edemezdi. Saatlerce süren görüşmeler, İspanya'nın Mihver'e kendi seçeceği bir zamanda katılmayı ilke olarak kabul ettiği ve sonradan dışişleri bakanlarınca imzalanan belirsiz, gizli bir protokolden öteye geçmedi.",
+          "Hitler çileden çıkmıştı. Sonradan Mussolini'ye anlattıklarına ilişkin aktarımlara göre, böyle bir görüşmeyi bir daha yaşamaktansa üç dört dişini çektirmeyi yeğleyeceğini söyledi. Franco'nun eniştesi olan ve Ekim ortasında dışişleri bakanı olan Ramón Serrano Suñer, Eylül'de Berlin'i ziyaret etmiş ve Almanların İspanya'nın zayıflığını küçümsediğini görmüştü. İspanya, Mihver'in “gayrimuharip” dostu olarak kalacak, maden cevheri ve U-botları için liman kolaylıkları sağlayacak, 1941'de Rusya'da savaşmak üzere gönüllüler gönderecekti; ama savaşa hiç girmedi."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Montoire: Tokalaşma ve “İş Birliği”",
+        "paragraphs": [
+          "Hitler Hendaye'ye giderken 22 Ekim'de Vichy'nin başbakan yardımcısı Pierre Laval ile küçük Montoire-sur-le-Loir istasyonunda görüştü. Dönüşte, 24 Ekim'de, Mareşal Pétain'i burada treninde kabul etti. İki adam kameraların önünde tokalaştı. Hiçbir antlaşma imzalanmadı, somut bir taviz verilmedi: Hitler Afrika'da İngiltere'ye karşı Fransız yardımı istiyordu; Pétain ise işgal koşullarını hafifletmeyi, yaklaşık 1,5 milyon Fransız savaş esirinin bir kısmını geri getirmeyi ve yeni Avrupa'da Fransa'ya bir yer sağlamayı umuyordu.",
+          "30 Ekim'de Pétain bir radyo konuşmasıyla kendini açıkladı. “Onurla” ve “Fransız birliğini korumak için” “iş birliği yoluna” girdiğini söyledi. O güne kadar tarafsız bir anlamı olan bu sözcük, Vichy'nin bütün politikasının, sonradan da vatana ihanetin adı oldu. Yaşlı mareşale güvenen pek çok Fransız sarsıldı; başta sağcılar olmak üzere başkaları ise Hitler'in Avrupa'sında bir yer edinme fikrini memnuniyetle karşıladı. Konuşma, işgalcinin gözüne girmek isteyen Fransızlara da meşruiyet kazandırdı.",
+          "Vichy'nin Yahudilere yönelik zulmünün Alman baskısıyla hiçbir ilgisi yoktu. Hükümet 3 Ekim'de Yahudileri “ırk” esasına göre tanımlayan ve onları üst düzey devlet memurluğundan, subaylıktan, yargıdan, öğretmenlikten, gazetecilikten, radyodan ve sinemadan dışlayan bir “Yahudiler Statüsü” kabul etti. 4 Ekim tarihli bir yasa valilere yabancı Yahudileri kamplara kapatma yetkisi verdi; 7 Ekim'de ise Vichy 1870 tarihli Crémieux Kararnamesi'ni kaldırarak yaklaşık 110.000 Cezayirli Yahudi'yi Fransız vatandaşlığından yoksun bıraktı. Bu önlemler bazı açılardan Almanların işgal bölgesindeki kendi kararnamelerinden bile daha ileri gidiyordu.",
+          "Vichy'nin iddialarına karşı direniş henüz çok küçüktü ama sesi yükseliyordu. 21 Ekim'de Churchill radyoda Fransızlara kendi dillerinde seslenerek onlara uyuyup güç toplamalarını, çünkü “sabahın geleceğini” söyledi. 27 Ekim'de Brazzaville'de de Gaulle, Vichy'deki yapı düşmanın boyunduruğunda olduğu için artık meşru bir Fransız hükümeti bulunmadığını ilan eden bir manifesto yayımladı ve Özgür Fransız savaş çabasını yönetecek bir İmparatorluk Savunma Konseyi kurdu. Fransa'nın içinde de ilk küçük direniş grupları, el ilanları ve gizli bültenlerle seslerini duyurmaya başlıyordu."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Varşova Gettosu ve Almanya'dan İlk Sürgünler",
+        "paragraphs": [
+          "2 Ekim'de Varşova bölgesinin Alman valisi Ludwig Fischer, şehrin kuzey kesiminde bir Yahudi yerleşim bölgesi, yani bir getto kuran emri imzaladı. Emir halka 12 Ekim'de, Yahudi takviminin en kutsal günü olan Yom Kipur'da duyuruldu. Yahudi olmayan yaklaşık 113.000 Polonyalıya bölgeyi terk etmeleri, Varşova'nın başka semtlerinde yaşayan yaklaşık 138.000 Yahudi'ye de evlerini, dükkânlarını ve atölyelerini birkaç hafta içinde bırakıp bölgeye taşınmaları emredildi.",
+          "Aileler eşyalarını el arabalarına ve at arabalarına yükledi; mülklerin büyük kısmı yolda kayboldu ya da yağmalandı. 400.000'i aşkın insanın üst üste yığılacağı getto, şehrin yüzölçümünün yalnızca küçük bir bölümünü kaplıyordu. İşgal altındaki Yahudi yaşamına ilişkin belgeleri zaten toplamakta olan tarihçi Emanuel Ringelblum, bu kaosu ve umutsuzluğu kayda geçirdi. Getto Kasım ortasında dış dünyaya kapatılacaktı. Adam Czerniaków başkanlığındaki Yahudi Konseyi'ne taşınmayı örgütlemesi, hatta bölgeyi çevreleyecek duvarların parasını ödemesi emredildi.",
+          "Almanya'da Baden ile Saar-Pfalz'ın Nazi Gauleiter'leri Robert Wagner ve Josef Bürckel, komşu Alsace ve Lorraine üzerindeki denetimlerini, eyaletlerini Yahudilerden “temizlemek” için kullandı. 22-23 Ekim'de çoğu yaşlı yaklaşık 6.500 Alman Yahudisi birkaç saatlik bir süre tanınarak toplandı ve trenlerle Fransa'yı boydan boya geçip Pireneler'deki Gurs kampına gönderildi. Kendisine danışılmayan Vichy itiraz etti, ama onları geri göndermedi. Sürgünler yanlarına ancak birkaç valiz alabildi; geride bıraktıkları evlere ve mallara el konuldu.",
+          "O kış Gurs'taki koşullar korkunçtu: Çamur, soğuk, açlık ve hastalık sürgünlerden yüzlercesinin ölümüne yol açtı. Hayatta kalanların pek çoğu daha sonra Vichy tarafından teslim edilerek 1942'de Auschwitz'e sürüldü. “Wagner-Bürckel eylemi”, Alman Yahudilerinin batıya doğru ilk sürgünüydü ve rejimin topraklarını ne pahasına olursa olsun “Yahudilerden arındırma” kararlılığını gösteriyordu. Sürgünler arasında huzurevlerinde yaşayan yaşlılar ve Birinci Dünya Savaşı'nda Almanya için savaşmış erkekler de vardı."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Blitz Sürüyor",
+        "paragraphs": [
+          "12 Ekim'de Hitler İngiltere'ye çıkarmayı resmen 1941 baharına erteledi; tehdidi yalnızca Londra üzerindeki baskıyı korumak için canlı tuttu. Luftwaffe'nin asıl çabası artık geceleri geliyordu. Londra Ekim'in her gecesi bombalandı; akınlar Birmingham, Liverpool ve Manchester gibi başka şehirlere de giderek daha sık ulaştı. Bombardıman uçakları tek tek ya da gevşek kollar hâlinde radyo işaret hatlarını izleyerek uçuyor, yüksek tahripli bombalarla birlikte, söndürülebileceğinden daha hızlı yangın çıkaran binlerce küçük yangın bombası atıyordu.",
+          "Bedeli siviller ödedi. 14 Ekim'de bir bomba, yüzlerce kişinin sığındığı güney Londra'daki Balham metro istasyonunu deldi; patlayan su ve kanalizasyon boruları tüneli sular altında bıraktı ve onlarca kişi öldü. Yukarıdaki çukura devrilmiş iki katlı bir otobüsün fotoğrafı Blitz'in simgelerinden biri oldu. Ekim'de bombardımanlar İngiltere genelinde binlerce sivilin ölümüne yol açtı. Hava Saldırılarına Karşı Önlemler (ARP) servislerinin, Yardımcı İtfaiye Teşkilatı'nın ve Kadın Gönüllüler Hizmeti'nin gönüllüleri iç cephenin ön saf askerleri hâline geldi.",
+          "Gündüz ise savaşın niteliği değişti. Luftwaffe, bomba taşıyan ve yüksekten, hızla uçtukları için önlenmesi güç olan Bf 109 avcılarını gönderiyor, bu da Avcı Komutanlığı'nı havada sürekli devriye bulundurmaya zorluyordu. İki taraf da kayıp vermeyi sürdürdü, ama Almanlar artık RAF'ı yok etmeyi umamazdı. İngilizler daha sonra Britanya Muharebesi'nin bitiş tarihi olarak 31 Ekim'i kabul etti. O zamana kadar Luftwaffe Temmuz'dan bu yana yaklaşık 1.900 uçak, RAF ise yaklaşık 1.000 avcı kaybetmişti; kaynaklara göre değişen bu rakamlar, amacına ulaşamayanın kim olduğunu açıkça gösteriyordu.",
+          "Savunmanın gece bombardımanına hâlâ bir yanıtı yoktu. Uçaksavar topları düşürülen her bombardıman uçağı için binlerce mermi atıyordu; güvenilir uçak radarından yoksun az sayıdaki gece avcısı da hedeflerini nadiren bulabiliyordu. Bilim insanları daha iyi donanımlar ve Alman seyrüsefer işaretlerini saptırmanın ya da karıştırmanın yolları üzerinde çalışıyordu; sonradan “Işınlar Savaşı” adı verilecek gizli bir yarıştı bu. Şimdilik ülkenin yapabileceği tek şey dayanmaktı. Pek çok Londralı yalnızca topların gürültüsünden bile teselli buluyordu; bu gürültü hiç değilse şehrin karşılık verdiğini gösteriyordu."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "Atlantik: SC 7 ve HX 79 Konvoyları",
+        "paragraphs": [
+          "Ekim ortasında U-botları o güne dek konvoylara karşı en büyük zaferlerini kazandı. Nova Scotia'daki Sydney'den yola çıkan, çoğu yaşlı yaklaşık 35 ticaret gemisinden oluşan ve yalnızca bir avuç refakat gemisi bulunan yavaş konvoy SC 7, İskoçya'nın batısında, U-99'un komutanı Otto Kretschmer gibi Almanya'nın en başarılı komutanlarından bazılarını içeren bir U-botu grubu tarafından bulundu. Geceleri su üstünden saldıran denizaltılar, 17-19 Ekim gecelerinde yaklaşık 20 gemi batırdı.",
+          "Aynı U-botları ardından Halifax'tan gelen hızlı konvoy HX 79'a saldırdı ve refakati daha güçlü olmasına rağmen 19-20 Ekim'de bir düzine kadar gemi daha batırdı. Birkaç gün içinde yaklaşık 30 gemi, yük olarak taşıdıkları yiyecek, yakıt ve hammaddelerle birlikte yüzlerce ticaret gemisi denizcisiyle beraber denizin dibini boyladı. Almanlar bu döneme sonradan “mutlu zamanlar” diyecekti; İngiltere'nin ticaret filosu içinse bu bir kâbustu.",
+          "Bu felaketler refakat gemilerinin ne kadar az olduğunu ve birlikte çalışmak için ne kadar yetersiz eğitildiklerini gösterdi. Daha fazla refakat gemisi, daha iyi eşgüdüm, radyo yön bulma ve sonunda uzun menzilli uçaklar gibi İngiliz yanıtlarının gelişmesi aylar alacaktı. Bu arada cep zırhlısı Admiral Scheer konvoyları avlamak için gizlice Atlantik'e çıkıyordu; bu tehdit Kasım başında kendini gösterecekti. Bu arada İngiltere'nin hayatta kalması, ne olursa olsun denize açılmayı sürdüren İngiliz, Norveçli, Hollandalı, Yunan, Hintli ve daha pek çok ulustan ticaret gemisi denizcisinin dayanıklılığına bağlıydı."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Asya: Burma Yolu Açılıyor, Japonya Saflarını Sıklaştırıyor",
+        "paragraphs": [
+          "Burma Yolu'nun üç aylık kapanma süresi 18 Ekim'de sona erdi. Japonya artık Almanya ve İtalya ile açıkça ittifak kurduğu için Churchill 8 Ekim'de parlamentoya İngiltere'nin kapatmayı uzatmayacağını bildirmişti. Kamyonlar yeniden Lashio'dan dağ yolu boyunca Kunming'e silah ve malzeme taşımaya başladı; Japon uçakları da yolun köprülerini ve nehir geçitlerini bombalamaya koyuldu. Yalnız kalmış ve her şeyden yoksun Çan Kay-şek hükümeti için yolun yeniden açılması, dar da olsa hayati bir can simidiydi.",
+          "Tokyo'da Prens Konoe “yeni siyasi yapı”sını tamamladı. 12 Ekim'de İmparatorluk Yönetimine Yardım Derneği açıldı: Japonya'nın siyasi partileri, milleti savaşın ve imparatorun arkasında birleştirmesi amaçlanan bu tek ulusal örgütün içinde kendilerini feshetti. Uygulamada dernek orduyu dizginlemek için pek bir şey yapmadı, ama Japonya'da 1945'e kadar parti siyasetine son verdi. Mahalle birlikleri ve yurtsever dernekler de yeni yapının içine çekildi; böylece resmî denetim gündelik hayatın içine kadar uzandı.",
+          "ABD'nin hurda demir ve çelik ambargosu 16 Ekim'de yürürlüğe girdi. Japon çelik sanayisi büyük ölçüde Amerikan hurdasına bağımlıydı; Tokyo bu önlemi “dostça olmayan bir davranış” olarak nitelendirerek protesto etti. 1941'e damgasını vuracak ABD-Japonya ekonomik çatışması artık açıkça başlamıştı. Chongqing'de Çan Kay-şek hükümeti Amerikan önlemlerinden cesaret alırken, Tokyo'da güneye ilerleme yanlıları Japonya'nın çok geç olmadan kendi hammadde kaynaklarını güvenceye alması gerektiğini savunuyordu."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Amerika Kaydoluyor ve Barış Vaat Ediyor",
+        "paragraphs": [
+          "16 Ekim'de 21 ile 35 yaş arasındaki 16 milyonu aşkın Amerikalı erkek, ülkenin dört bir yanındaki okullarda, itfaiye binalarında ve oy verme yerlerinde zorunlu askerlik için kaydoldu. 29 Ekim'de Washington'daki bir salonda gözleri bağlı Savaş Bakanı Henry Stimson, büyük bir cam kavanozdan ilk kapsülü çekti; çıkan 158 numarasını Başkan Roosevelt okudu. Her yerel askerlik kurulunda bu numarayı taşıyan erkekler ilk çağrılacaklardı.",
+          "Askere alma, bir başkanlık seçiminin tam ortasında yapılıyordu. İngiltere'ye yardımı desteklemiş olan Cumhuriyetçi Wendell Willkie, Roosevelt'e ülkeyi savaşa sürükleyecek bir savaş kışkırtıcısı olarak saldırmaya başladı ve yarış kızıştı. 30 Ekim'de Boston'da Roosevelt, Amerikalı anne babalara ünlü bir sözle yanıt verdi: “Oğullarınız hiçbir yabancı savaşa gönderilmeyecek.” Demokrat Parti programına “saldırı durumu dışında” ifadesi eklenmişti; Roosevelt bu sözleri atladı ve özel sohbetlerinde Amerika'nın saldırıya uğradığı bir savaşın “yabancı” bir savaş olmayacağını söyledi.",
+          "Seçim söyleminin altında Amerikan sanayisi yavaş yavaş yeniden silahlanmaya dönüyordu. İngiltere'den ve ABD silahlı kuvvetlerinden gelen uçak, tank ve gemi siparişleri, Büyük Buhran sırasında boş kalmış fabrikalara akıyordu. ABD henüz savaşta değildi, ama bir savaşa hazırlanmaya başlamıştı; hem de zamanla bütün çatışmanın dengesini değiştirecek bir ölçekte. 1940'ta Amerikan fabrikaları yalnızca birkaç bin askerî uçak üretmişti; dört yıl sonra tek bir yılda 100.000'e yakın uçak üreteceklerdi."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Savaş Kapı Komşusu Oluyor",
+      "paragraphs": [
+        "İtalya'nın 28 Ekim'de Yunanistan'a saldırması savaşı Türkiye'nin kapısına getirdi. Yunanistan ile Türkiye, 1930'daki Atatürk-Venizelos uzlaşmasından beri ortaktı; Türk gazeteleri ve kamuoyu da güçlü biçimde Yunanlıların yanında yer aldı. Ancak hukuken Türkiye savaşmakla yükümlü değildi. 1934 tarihli Balkan Antantı, üyelerinin sınırlarını yalnızca başka bir Balkan devletinin saldırısına karşı güvence altına alıyordu; İtalya ise bir Balkan devleti değildi. 1939 tarihli Türk-İngiliz-Fransız Üçlü İttifak Antlaşması Türkiye'yi bir Akdeniz savaşında İngiltere'ye yardım etmekle yükümlü kılıyordu, ama Ankara gayrimuhariplik beyanının arkasına sığınmayı sürdürdü.",
+        "Ankara için asıl önemli olan Bulgaristan'dı. Almanya ile İtalya'nın cesaretlendirdiği Bulgaristan, Yunan Trakyası üzerinden Ege'ye ulaşmak için saldırıya katılırsa, Türkiye'nin Avrupa'daki toprakları ve Boğazlar doğrudan tehdit altına girecekti. Türk diplomasisini inceleyen tarihçiler, Ankara'nın böyle bir durumda seyirci kalmayacağını hissettirdiği konusunda genel olarak hemfikirdir. Bu sessiz caydırıcılık, o sonbahar Bulgaristan'ın savaşın dışında kalmasına yardımcı oldu ve Yunan ordusunun Bulgaristan sınırındaki birliklerini Arnavutluk cephesine kaydırmasını sağladı.",
+        "Ekim başından itibaren Alman birliklerinin Romanya'ya gelmesi de Türk yöneticileri en az bu kadar kaygılandırdı. Karadeniz'in batı kıyısındaki Alman askerleri ve uçakları, Alman ordusunun bir gün Bulgaristan üzerinden Türkiye sınırına dayanabileceği anlamına geliyordu. İngilizler Türkiye'yi daha kararlı bir tutum almaya çağırdı; Türk yöneticiler ise ordularının kalabalık olmakla birlikte modern uçak, tank ve uçaksavar topu bakımından zayıf olduğunu, İngiltere'nin sağlayabileceğinden çok daha fazla yardım almadan Wehrmacht'ın karşısına çıkamayacağını söyledi.",
+        "İçeride hükümet yüz binlerce erkeği silah altında tuttu ve İstanbul ile Boğazlar bölgesinde hava saldırılarına karşı önlemleri artırdı. Seferberliğin maliyeti ve ticaretin aksaması fiyatları yükseltmeyi sürdürdü; ithal malların kıtlığı gündelik hayatın bir parçası oldu. Türk kamuoyu Yunan direnişini hayranlık ve kaygıyla izledi; Epir'deki ve Pindus Dağları'ndaki sonucun Balkanlar'ı, belki de Türkiye'nin kendi kaderini belirleyeceğini biliyordu."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Hitler beni hep oldubittilerle karşı karşıya bırakıyor. Bu kez ona aynı şekilde karşılık vereceğim. Yunanistan'ı işgal ettiğimi gazetelerden öğrenecek.",
+        "speaker": "Benito Mussolini (Galeazzo Ciano'nun kaydına göre)",
+        "role": "İtalya diktatörü (Duçe)",
+        "date": "1940-10-12",
+        "context": "Ciano'nun, Alman birliklerinin Romanya'ya gelişine Mussolini'nin tepkisini kaydettiği günlük notu (çeviri).",
+        "sourceIds": [
+          "g03-082"
+        ]
+      },
+      {
+        "quote": "O hâlde iyi geceler: Sabah için güç toplamak üzere uyuyun. Çünkü sabah gelecek.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1940-10-21",
+        "context": "Büyük bölümü Fransızca yapılan, Fransız halkına yönelik radyo konuşmasının kapanış sözleri (İngilizce metinden çeviri).",
+        "sourceIds": [
+          "g03-047",
+          "g03-122"
+        ]
+      },
+      {
+        "quote": "Alors, c'est la guerre. (Öyleyse bu savaş demektir.)",
+        "speaker": "Ioannis Metaksas",
+        "role": "Yunanistan Başbakanı",
+        "date": "1940-10-28",
+        "context": "Mussolini'nin ültimatomunu sabaha karşı saat üçte getiren İtalyan elçi Emanuele Grazzi'ye verdiği yanıt.",
+        "sourceIds": [
+          "g03-083"
+        ]
+      },
+      {
+        "quote": "Führer, ilerliyoruz!",
+        "speaker": "Benito Mussolini",
+        "role": "İtalya diktatörü (Duçe)",
+        "date": "1940-10-28",
+        "context": "İtalyan birliklerinin Yunanistan'a girmesinden saatler sonra Floransa istasyonunda Hitler'i karşılarken; tercüman Paul Schmidt'in aktarımıyla.",
+        "sourceIds": [
+          "g03-085"
+        ]
+      },
+      {
+        "quote": "Onurla ve on asırlık bir birlik olan Fransız birliğini korumak için, yeni Avrupa düzeninin yapıcı etkinliği çerçevesinde, bugün iş birliği yoluna giriyorum.",
+        "speaker": "Philippe Pétain",
+        "role": "Fransız Devleti Başkanı (Vichy)",
+        "date": "1940-10-30",
+        "context": "Montoire'da Hitler'le görüşmesini açıklayan radyo konuşması (çeviri).",
+        "sourceIds": [
+          "g03-048",
+          "g03-020"
+        ]
+      },
+      {
+        "quote": "Bunu daha önce de söyledim, ama tekrar tekrar ve tekrar söyleyeceğim: Oğullarınız hiçbir yabancı savaşa gönderilmeyecek.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "ABD Başkanı",
+        "date": "1940-10-30",
+        "context": "Seçimden bir hafta önce Boston Garden'da yaptığı seçim konuşması.",
+        "sourceIds": [
+          "g03-116",
+          "g03-121"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Paul Preston",
+        "work": "Franco: A Biography (1993)",
+        "point": "Preston, Franco'nun Hendaye'de Hitler'i ustaca atlattığı efsanesini reddeder. Onun anlatımında Franco Mihver'e katılıp ganimetten pay almak istiyordu, ama Hitler'in veremeyeceği ya da vermek istemediği Fransız sömürgelerini ve malzemeleri talep etti. İspanya, Franco'nun öngörüsü sayesinde değil, bu bedel ve kendi bitkinliği yüzünden savaşın dışında kaldı.",
+        "sourceIds": [
+          "g03-086"
+        ]
+      },
+      {
+        "historian": "MacGregor Knox",
+        "work": "Mussolini Unleashed, 1939–1941 (1982)",
+        "point": "Knox, Yunanistan'a saldırının basit bir kırgınlıktan çok Mussolini'nin kendi emperyal hırslarını, yani bir İtalyan Akdenizi için yürüttüğü “paralel savaşı” yansıttığını savunur. Karar siyasi nedenlerle, profesyonel askerî görüşe rağmen ve bu iş için çok yetersiz kuvvetlerle aceleyle alındı; savaştaki Faşist devletin derin zaaflarını da açığa çıkardı.",
+        "sourceIds": [
+          "g03-081"
+        ]
+      },
+      {
+        "historian": "Michael R. Marrus ve Robert O. Paxton",
+        "work": "Vichy France and the Jews (1981)",
+        "point": "Marrus ve Paxton, Vichy'nin Ekim 1940 tarihli ilk Yahudi karşıtı statüsünün bir Alman talebi değil, Fransız girişimi olduğunu gösterdi. Statü, Fransa'ya özgü bir antisemitizm ve yabancı düşmanlığından doğdu; Fransız polisinin ileride Yahudilerin ölüme sürülmesinde Almanlara yardım edeceği idari zemini de hazırladı.",
+        "sourceIds": [
+          "g03-025"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "03.00",
+        "label": "28 Ekim'de İtalyan ültimatomunun Metaksas'a verildiği saat; İtalyan birlikleri süre dolmadan sınırı geçti"
+      },
+      {
+        "value": "≈ 138.000 / ≈ 113.000",
+        "label": "Varşova gettosu bölgesine taşınmaları emredilen Yahudiler / bölgeyi terk etmeleri emredilen Yahudi olmayan Polonyalılar (Ekim-Kasım)"
+      },
+      {
+        "value": "≈ 6.500",
+        "label": "22-23 Ekim'de Baden ve Saar-Pfalz'dan Gurs'a sürülen Yahudi sayısı"
+      },
+      {
+        "value": "≈ 110.000",
+        "label": "Vichy'nin Crémieux Kararnamesi'ni kaldırmasıyla Fransız vatandaşlığını yitiren Cezayirli Yahudi sayısı"
+      },
+      {
+        "value": "> 16 milyon",
+        "label": "16 Ekim'de zorunlu askerlik için kaydolan Amerikalı erkek sayısı"
+      },
+      {
+        "value": "35'te ≈ 20",
+        "label": "17-19 Ekim'de U-botlarının batırdığı SC 7 konvoyu gemisi"
+      },
+      {
+        "value": "≈ 1.900'e karşı ≈ 1.000",
+        "label": "Temmuz-Ekim arasında Britanya Muharebesi'nde kaybedilen Alman uçağı ve RAF avcısı (rakamlar değişir)"
+      }
+    ],
+    "whyItMatters": "Ekim 1940, Hitler'in gücünün erişimini olduğu kadar sınırlarını da gösterdi. Hitler ne Franco'yu savaşa girmeye ikna edebildi ne de Vichy'yi gerçek bir müttefike dönüştürebildi; küçük ortağı Mussolini ise Hitler'in istemediği yeni bir cepheyi Balkanlar'da açtı. Yunanistan'ın 28 Ekim'deki reddi, o kış Müttefiklerin Mihver'e karşı ilk kara zaferlerine yol açtı ve 1941'de Alman kuvvetlerini güneye çekecekti. Montoire, Vichy'nin politikasına bir ad verdi: iş birliği. Vichy'nin kendi antisemitik yasaları ve Varşova Gettosu da zulmün Avrupa'nın her yerinde derinleştiğini gösterdi. Bu arada Amerika, başkanı barış vaat ederken, gençlerini savaş için kaydediyordu."
+  },
+  "sourceIds": [
+    "g03-001",
+    "g03-003",
+    "g03-005",
+    "g03-006",
+    "g03-007",
+    "g03-008",
+    "g03-010",
+    "g03-011",
+    "g03-012",
+    "g03-013",
+    "g03-014",
+    "g03-016",
+    "g03-017",
+    "g03-018",
+    "g03-019",
+    "g03-020",
+    "g03-021",
+    "g03-022",
+    "g03-025",
+    "g03-027",
+    "g03-028",
+    "g03-029",
+    "g03-033",
+    "g03-034",
+    "g03-037",
+    "g03-047",
+    "g03-048",
+    "g03-064",
+    "g03-065",
+    "g03-066",
+    "g03-070",
+    "g03-071",
+    "g03-072",
+    "g03-073",
+    "g03-074",
+    "g03-075",
+    "g03-080",
+    "g03-081",
+    "g03-082",
+    "g03-083",
+    "g03-084",
+    "g03-085",
+    "g03-086",
+    "g03-087",
+    "g03-093",
+    "g03-113",
+    "g03-114",
+    "g03-116",
+    "g03-119",
+    "g03-120",
+    "g03-121",
+    "g03-122",
+    "g03-124",
+    "g03-125"
+  ]
+}

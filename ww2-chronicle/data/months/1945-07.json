@@ -1,0 +1,782 @@
+{
+  "id": "1945-07",
+  "year": 1945,
+  "month": 7,
+  "theaters": [
+    "science-tech",
+    "diplomacy",
+    "home-front",
+    "air-war",
+    "pacific",
+    "china",
+    "southeast-asia",
+    "europe-west",
+    "holocaust",
+    "turkey"
+  ],
+  "en": {
+    "title": "Potsdam, the Bomb and the Ultimatum",
+    "dek": "An atomic bomb is tested in New Mexico, the Big Three meet at Potsdam, Britain votes Churchill out, and Japan is warned to surrender or face 'prompt and utter destruction'.",
+    "summary": [
+      "July 1945 was the month in which the end of the war took shape. On 16 July, in the New Mexico desert, American scientists carried out the world's first atomic bomb test, code-named Trinity. The next day President Truman, Marshal Stalin and Prime Minister Churchill met at Potsdam, just outside ruined Berlin, for the last great conference of the war. For more than two weeks they argued over Germany's future, reparations, Poland's new borders and the removal of millions of Germans from the east. Stalin also raised the question of the Turkish Straits, and the conference agreed that the Montreux Convention should be revised — news that deepened anxiety in Ankara. On 24 July Truman casually told Stalin that the United States had a 'new weapon of unusual destructive force'; Stalin, well informed by his spies, showed little surprise.",
+      "Halfway through the conference Britain changed leaders. When the votes of the 5 July election were counted on 26 July, Labour had won a landslide, and Clement Attlee replaced Churchill at the table. The same day the United States, Britain and China issued the Potsdam Declaration, calling on Japan to surrender unconditionally or face 'prompt and utter destruction'. Prime Minister Suzuki answered with a single word — mokusatsu, 'to kill with silence' — which the Allies took as rejection. Meanwhile B-29s burned city after city, American and British warships shelled the Japanese coast, and hunger spread. On 30 July the cruiser USS Indianapolis, which had just delivered parts of the first atomic bomb to the island of Tinian, was sunk by a Japanese submarine; only 316 of the 1,195 men aboard survived."
+    ],
+    "keyDates": [
+      {
+        "date": "1945-07-01",
+        "text": "American and British troops begin withdrawing from Thuringia, Saxony and Mecklenburg into their own zones; in return the Western Allies move into their sectors of Berlin."
+      },
+      {
+        "date": "1945-07-01",
+        "text": "The Australian 7th Division lands at Balikpapan in Borneo — the last major Allied amphibious assault of the war."
+      },
+      {
+        "date": "1945-07-02",
+        "text": "The United States declares the Okinawa campaign officially over."
+      },
+      {
+        "date": "1945-07-03",
+        "text": "James F. Byrnes is sworn in as US Secretary of State."
+      },
+      {
+        "date": "1945-07-04",
+        "text": "American troops formally take over their sector of Berlin with a flag-raising ceremony on Independence Day."
+      },
+      {
+        "date": "1945-07-05",
+        "text": "Britain votes in its first general election for ten years; the count is delayed three weeks so that servicemen's votes from overseas can be included."
+      },
+      {
+        "date": "1945-07-05",
+        "text": "The United States and Britain recognise the new Polish Provisional Government of National Unity, withdrawing recognition from the government-in-exile in London; General MacArthur announces the liberation of the Philippines."
+      },
+      {
+        "date": "1945-07-07",
+        "text": "President Truman sails for Europe aboard the cruiser USS Augusta."
+      },
+      {
+        "date": "1945-07-10",
+        "text": "Carrier aircraft of Admiral Halsey's Third Fleet strike airfields around Tokyo, opening weeks of attacks on the home islands."
+      },
+      {
+        "date": "1945-07-12",
+        "text": "Foreign Minister Tōgō cables Ambassador Satō in Moscow to ask the Soviets to receive Prince Konoe as the Emperor's special envoy to seek an end to the war; American codebreakers read the messages."
+      },
+      {
+        "date": "1945-07-14",
+        "text": "US battleships shell the steel town of Kamaishi — the first bombardment of the Japanese home islands by enemy warships; in India, the Simla Conference collapses without agreement."
+      },
+      {
+        "date": "1945-07-16",
+        "text": "At 05:29 local time, the first atomic bomb is tested at the Trinity site in the New Mexico desert; that evening a coded cable brings the news to Secretary of War Stimson at Potsdam."
+      },
+      {
+        "date": "1945-07-16",
+        "text": "The cruiser USS Indianapolis sails from San Francisco on a secret mission, carrying parts of the first atomic bomb to Tinian."
+      },
+      {
+        "date": "1945-07-17",
+        "text": "The Potsdam Conference opens at the Cecilienhof Palace; before the first session Stalin tells Truman that the USSR will enter the war against Japan in mid-August."
+      },
+      {
+        "date": "1945-07-17",
+        "text": "Some seventy scientists in Chicago sign a petition, drafted by Leó Szilárd, urging Truman not to use the bomb without first giving Japan a chance to surrender; it does not reach him in time."
+      },
+      {
+        "date": "1945-07-18",
+        "text": "Nuri Demirağ founds the National Development Party (Milli Kalkınma Partisi), the first opposition party of Turkey's move to multi-party politics."
+      },
+      {
+        "date": "1945-07-21",
+        "text": "General Groves's detailed report on the Trinity test reaches Stimson, who reads it to Truman; the President appears visibly more confident in the following sessions."
+      },
+      {
+        "date": "1945-07-22",
+        "text": "At Potsdam, the Soviet delegation presents proposals on the Turkish Straits, including Soviet bases; the question is debated over the following days."
+      },
+      {
+        "date": "1945-07-23",
+        "text": "The treason trial of Marshal Philippe Pétain, the Vichy head of state, opens in Paris."
+      },
+      {
+        "date": "1945-07-24",
+        "text": "After the day's session at Potsdam, Truman tells Stalin that the United States has a 'new weapon of unusual destructive force'; American carrier aircraft attack the remnants of the Japanese fleet at Kure (24–28 July)."
+      },
+      {
+        "date": "1945-07-25",
+        "text": "A directive to General Carl Spaatz authorises the use of the first atomic bomb after about 3 August against one of four cities: Hiroshima, Kokura, Niigata or Nagasaki; Churchill and Attlee fly home for the election results."
+      },
+      {
+        "date": "1945-07-26",
+        "text": "Election results give Labour a landslide; Churchill resigns and Clement Attlee becomes Prime Minister."
+      },
+      {
+        "date": "1945-07-26",
+        "text": "The Potsdam Declaration, issued in the names of the United States, Britain and China, demands Japan's unconditional surrender; USS Indianapolis delivers its cargo at Tinian."
+      },
+      {
+        "date": "1945-07-28",
+        "text": "Prime Minister Suzuki tells the press that the government will 'mokusatsu' the Potsdam Declaration; the US Senate ratifies the UN Charter by 89 votes to 2; Attlee and his new Foreign Secretary, Ernest Bevin, arrive at Potsdam."
+      },
+      {
+        "date": "1945-07-30",
+        "text": "Shortly after midnight, the Japanese submarine I-58 sinks USS Indianapolis in the Philippine Sea; about 900 men are left in the water, and their loss goes unnoticed for days."
+      },
+      {
+        "date": "1945-07-30",
+        "text": "The Allied Control Council for Germany holds its first formal meeting in Berlin."
+      },
+      {
+        "date": "1945-07-31",
+        "text": "In Ústí nad Labem (Aussig), Czechoslovakia, a mob attacks German civilians after an explosion at a munitions depot; estimates of the dead range from dozens to several hundred."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "science-tech",
+        "heading": "Trinity: A Secret Dawn in the Desert",
+        "paragraphs": [
+          "For almost three years, the Manhattan Project had been the largest secret undertaking of the war. Directed by General Leslie Groves of the US Army and, at its laboratory at Los Alamos in New Mexico, by the physicist J. Robert Oppenheimer, it employed well over a hundred thousand people at sites across the United States, most of whom had no idea what they were working on. British scientists took part too. By the summer of 1945 the project was ready for its first full test. The site chosen was a remote stretch of the Alamogordo Bombing Range in the New Mexico desert, a valley long known as the Jornada del Muerto, 'the journey of the dead man'. Oppenheimer gave the test its code name: Trinity.",
+          "The test took place at 05:29 local time on 16 July, after a night of thunderstorms had delayed it. Observers lying on the ground kilometres away saw a flash brighter than the sun light up the mountains, followed by a rising, glowing cloud. The explosion was equivalent to about 20,000 tons of TNT. Many witnesses felt awe mixed with dread. Oppenheimer later recalled that a line from the Hindu scripture, the Bhagavad Gita, had come into his mind: 'Now I am become Death, the destroyer of worlds.' To keep the secret, the Army told the public that an ammunition store had exploded. Families living in the surrounding countryside were not warned, and many of them later blamed illnesses on the test.",
+          "News reached Potsdam that evening in a coded cable from Washington to Secretary of War Henry Stimson: the 'operation' had been performed and the results 'already exceed expectations'. On 21 July Groves's full written report arrived, and Stimson read it aloud to Truman and Byrnes. Churchill, told the news, noticed that the President seemed a changed man in the conference room, firmer with Stalin. In Chicago, meanwhile, some seventy scientists signed a petition drafted by the physicist Leó Szilárd on 17 July, urging the President not to use the bomb against Japan unless the Japanese had first been told the terms of surrender and refused them. It was passed slowly up the chain of command and never reached Truman before the decision was made.",
+          "Preparations moved fast. On the island of Tinian in the Marianas, a specially trained unit, the 509th Composite Group under Colonel Paul Tibbets, waited for its orders. On 16 July, the day of the test, the cruiser USS Indianapolis left San Francisco carrying parts of the first bomb to be used; it delivered them to Tinian on 26 July. On 25 July a directive signed by General Thomas Handy, and approved by Stimson and Marshall at Potsdam, ordered the group to use its first bomb 'as soon as weather will permit' after about 3 August against one of four cities: Hiroshima, Kokura, Niigata or Nagasaki. Kyoto, the old imperial capital, had been removed from the list at Stimson's insistence. For the men in charge, using the weapon had become the natural end of the project rather than a separate choice."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Potsdam: Three Leaders Among the Ruins",
+        "paragraphs": [
+          "The last conference of the 'Big Three' opened on 17 July at the Cecilienhof, a mock-Tudor country house built for the German crown prince in Potsdam, south-west of Berlin. Truman, attending his first summit, chaired the sessions; Churchill brought Clement Attlee with him in case the election went against him; Stalin arrived a day late. Before the talks began, Truman and Churchill each drove through the ruins of Berlin. At their first meeting, Truman found Stalin blunt and businesslike and noted in his diary that he could deal with him. Stalin confirmed that the Soviet Union would enter the war against Japan in mid-August. Over thirteen plenary sessions until 1 August, the leaders and their foreign ministers — Byrnes, Anthony Eden and later Ernest Bevin, and Molotov — tried to settle the peace in Europe.",
+          "On Germany they agreed a set of principles, often summarised as the 'four Ds': demilitarisation, denazification, democratisation and decentralisation of the economy, which meant breaking up the big industrial cartels. Germany was to be treated as a single economic unit, and its war criminals were to be tried. Reparations caused the bitterest dispute. The Soviets, whose country had been devastated, wanted huge sums; the Americans feared they would end up feeding a starving Germany while the Soviets stripped it. Byrnes's compromise was that each power would take reparations mainly from its own zone, with the Soviet Union also receiving a share of surplus industrial equipment from the Western zones, partly in exchange for food and raw materials. In practice this began to split Germany in two.",
+          "Poland's borders moved west. Stalin had already handed the German lands east of the Oder and Western Neisse rivers — Silesia, most of Pomerania and southern East Prussia — to Polish administration, and the Western leaders reluctantly accepted this 'pending the final peace settlement'. The northern part of East Prussia, with Königsberg, went to the Soviet Union. The conference also recognised that German populations would be 'transferred' from Poland, Czechoslovakia and Hungary, and asked that this be done 'in an orderly and humane manner'. The reality was often brutal. Between 1944 and 1950, somewhere around 12 to 14 million Germans fled or were driven from eastern and central Europe, and hundreds of thousands died.",
+          "Throughout the conference the atomic bomb sat invisibly at the table. After the plenary session on 24 July, Truman walked round to Stalin and, as he later wrote, 'casually mentioned' that the United States had 'a new weapon of unusual destructive force'. Stalin replied that he was glad to hear it and hoped it would be put to good use against the Japanese. Truman and Churchill concluded that he had not understood. In fact Stalin knew about the Manhattan Project through Soviet spies, including the German-born British physicist Klaus Fuchs, who worked at Los Alamos. According to Marshal Zhukov's memoirs, Stalin told Molotov that evening that they would have to speed up their own work. The first signs of a nuclear arms race were already visible.",
+          "Other questions were raised and left open. Stalin pressed for a share in Italy's former colonies and complained about Western influence in Greece, while Truman and Churchill protested at Soviet control of Romania and Bulgaria. On 22–23 July the Soviets brought up the Turkish Straits (see the Turkey section). The leaders set up a Council of Foreign Ministers to prepare peace treaties with Italy, Romania, Bulgaria, Hungary and Finland. The Protocol was signed late on 1 August and a communiqué was published on 2 August. Potsdam did not produce a peace treaty for Germany; instead it laid down arrangements meant to be temporary that would shape Europe for decades."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Britain's Quiet Revolution",
+        "paragraphs": [
+          "British voters went to the polls on 5 July, but the result was kept secret for three weeks while ballot boxes containing the votes of servicemen and women stationed around the world were brought home. Most observers expected Churchill to win. He was admired as the man who had led Britain through its darkest hours, and huge crowds greeted him on his campaign tours. But many voters remembered the unemployment and poverty of the 1930s and the policy of appeasement, and associated both with the Conservative Party. The war had also raised hopes: the Beveridge Report of 1942 had promised social security 'from the cradle to the grave', and Labour promised to deliver it.",
+          "The results announced on 26 July were a political earthquake. Labour won 393 seats and a majority of about 146 in the House of Commons, with almost 48 per cent of the vote — some 12 million votes. The Conservatives and their allies were reduced to around 210 seats, and many well-known ministers, including Harold Macmillan, lost their seats. The Liberals, led by Sir Archibald Sinclair, were reduced to 12 seats, and Sinclair himself lost his. Churchill kept his own constituency of Woodford. It was the first time that Labour had won a majority of its own.",
+          "Churchill drove to Buckingham Palace that evening and resigned. In a statement he said that the British people had recorded their decision and that he had therefore 'laid down the charge which was placed upon me in darker times'. Clement Attlee, the quiet, precise Labour leader who had served as Churchill's deputy prime minister for most of the war, was asked by King George VI to form a government. He made the powerful trade-union leader Ernest Bevin his Foreign Secretary, Hugh Dalton Chancellor of the Exchequer, and Herbert Morrison Leader of the House of Commons. On 28 July Attlee and Bevin flew to Potsdam and took their places at the table, to the surprise of Stalin, who had expected Churchill to win.",
+          "The historian Paul Addison has argued that the war itself — shared sacrifice, rationing, state planning and the promise of the Beveridge Report — had moved British opinion to the left long before polling day. Voters did not reject Churchill as a war leader; they chose a different kind of peace. Over the next six years Attlee's government would create the National Health Service, expand social insurance, nationalise coal, the railways and other industries, and begin to withdraw from India — while trying to rebuild an economy exhausted and deep in debt."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "An Ultimatum to Japan",
+        "paragraphs": [
+          "Japan's leaders were still hoping for Soviet help. On 12 July, with the Emperor's approval, Foreign Minister Tōgō cabled Ambassador Satō Naotake in Moscow, asking him to arrange for the former prime minister Prince Konoe Fumimaro to come as the Emperor's special envoy to seek an end to the war. The messages made clear that Japan would not accept unconditional surrender. Satō replied frankly that the Soviets would not help and that Japan should face reality. American codebreakers, whose decrypted intercepts were known as MAGIC, read every word. On 18 July the Soviets gave an evasive answer, saying that the purpose of the mission was unclear, and Stalin told Truman about the Japanese approach.",
+          "The ultimatum to Japan was drafted mainly by Americans. Stimson and the former ambassador to Japan, Joseph Grew, wanted it to say that Japan could keep its imperial dynasty as a constitutional monarchy, believing this would make surrender easier. Byrnes, worried about a public backlash in the United States and about appearing weak, had that promise removed. The Potsdam Declaration was issued on the evening of 26 July in the names of Truman, Churchill — who had approved the text before flying home — and Chiang Kai-shek, whose agreement was obtained by radio. The Soviet Union, still officially at peace with Japan, was not asked to sign, which annoyed Molotov.",
+          "The Declaration set out thirteen points. It called for the removal 'for all time' of the authority of those who had led Japan into conquest, Allied occupation of points in Japan, the limitation of Japanese sovereignty to the four main islands and minor islands to be decided by the Allies, complete disarmament, and 'stern justice' for war criminals. It promised that the Japanese would not be 'enslaved as a race or destroyed as a nation', and that a peaceful, responsible government chosen by the Japanese people would follow. It ended by calling on Japan to proclaim the unconditional surrender of all its armed forces: 'The alternative for Japan is prompt and utter destruction.' It said nothing about the Emperor and nothing about the atomic bomb.",
+          "In Tokyo, Foreign Minister Tōgō saw some hope in the text, which offered terms rather than simply demanding surrender, and urged that Japan should not reject it while Moscow's answer was awaited. The military leaders wanted it denounced. As a compromise, the newspapers printed a shortened version without official comment. But on 28 July, under pressure from the army, Prime Minister Suzuki told reporters that the government would 'mokusatsu' the Declaration. The word can mean 'ignore', 'treat with silent contempt' or 'withhold comment'; Suzuki added that Japan would press on with the war. Allied news agencies reported it as a rejection. Historians still debate how much the word mattered, but the result was clear: in Washington, Japan's answer was read as a 'no'."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Fire from the Sky, Guns from the Sea",
+        "paragraphs": [
+          "Through July, General Curtis LeMay's B-29s kept up their campaign against Japan's smaller cities, attacking three or four of them on a single night several times a week. Among the cities struck were Kōfu, Sendai, Gifu, Fukui and, on 28 July, Aomori in the far north. In many of them, most of the built-up area was destroyed in a single raid, because the houses were closely packed and made of wood. Tens of thousands of civilians were killed, and millions of people across Japan had lost their homes by the end of the month. Estimates of the total number of civilians killed by the fire raids vary widely; the raid on Tokyo on 9–10 March alone had killed around 80,000 to 100,000 people.",
+          "From late July, the bombers also dropped leaflets naming cities that would be attacked in the coming days and urging civilians to leave them. The Americans presented the warnings as humane; they were also meant to show the Japanese people that their government could not protect them. The historian Conrad Crane has shown how American air commanders came to see whole cities as military targets, arguing that much of Japan's war industry was scattered among small workshops in residential districts. Critics at the time and since have seen the campaign as the deliberate killing of civilians on a massive scale.",
+          "At sea, the Allies now operated off Japan almost unopposed. From 10 July Admiral William Halsey's Third Fleet, joined from 17 July by the British Pacific Fleet, sent hundreds of carrier aircraft against airfields, ports and railways. On 14 July American battleships shelled the steel works at Kamaishi — the first time enemy warships had bombarded the Japanese home islands — and further attacks followed at Muroran and Hitachi. On 14–15 July carrier aircraft sank or wrecked most of the train ferries across the Tsugaru Strait, cutting the flow of coal from Hokkaido to the factories of Honshu. On 24 and 28 July they struck the naval base at Kure, sinking or disabling the last large warships of the Imperial Navy at their moorings.",
+          "The blockade tightened. B-29s continued to drop mines in the Shimonoseki Strait and in the ports of the Sea of Japan, and shipping between Japan and the Asian mainland almost stopped. In July the government cut the basic staple ration by about a tenth, and officials privately feared famine by the following year. Japan's military, however, chose not to contest most of these raids: thousands of aircraft, many of them intended for suicide attacks, were being held back for the expected invasion. For ordinary Japanese, the sight of enemy warships off their coasts and of bombers passing overhead unchallenged was a shock that no propaganda could hide."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "The Indianapolis and the Last Battles",
+        "paragraphs": [
+          "The heavy cruiser USS Indianapolis had been Admiral Raymond Spruance's flagship and had been damaged by a kamikaze off Okinawa in March. Repaired in California, she was given a secret mission: on 16 July she left San Francisco carrying parts of the first atomic bomb to be used against Japan, guarded by Army officers, although almost no one aboard knew what the cargo was. After a record-breaking run by way of Pearl Harbor she unloaded at Tinian on 26 July. She then sailed to Guam and on 28 July left for Leyte in the Philippines, alone and without an escort.",
+          "Shortly after midnight on 30 July, the Japanese submarine I-58, commanded by Lieutenant Commander Hashimoto Mochitsura, hit Indianapolis with two torpedoes. The ship sank in about twelve minutes. Of the 1,195 men aboard, about 300 went down with her. Roughly 900 went into the water, many with only life jackets and few with rafts. Because of errors in the reporting system, nobody ashore realised that the ship was missing. For almost four days the men drifted in the open sea, suffering from their injuries, thirst, exposure and shark attacks. They were spotted by chance by a patrol aircraft on 2 August. Only 316 survived.",
+          "The ship's captain, Charles B. McVay III, was later court-martialled and convicted of failing to steer a zigzag course, becoming the only American captain in the war to be court-martialled for losing his ship to enemy action. Hashimoto himself testified that zigzagging would have made no difference. Survivors campaigned for decades to clear McVay's name, and in 2000 the US Congress passed a resolution exonerating him. The sinking remains the worst single loss at sea in the history of the US Navy.",
+          "Elsewhere the last campaigns of the Pacific war went on. On 2 July the United States declared the Okinawa campaign over, and the island was turned into a vast base for the invasion of Japan. On 1 July the Australian 7th Division landed at Balikpapan in Borneo, the last major Allied amphibious assault of the war; on 5 July MacArthur announced the liberation of the Philippines, although General Yamashita's troops held out in the mountains of northern Luzon until the end. American intelligence, meanwhile, was reading Japanese army signals and discovered that the build-up of troops on Kyushu, the planned landing area for Operation Olympic, was far larger than expected. Planners began to fear that the invasion would be much bloodier than they had assumed."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "China, Burma and a Storm Gathering in Manchuria",
+        "paragraphs": [
+          "In southern China, Nationalist armies followed the retreating Japanese and in late July recaptured Guilin, whose loss in 1944 had been one of the worst Chinese defeats of the war. American-trained Chinese divisions, supported by the US Fourteenth Air Force, were preparing an offensive towards the coast near Canton for later in the year. Yet China was exhausted after eight years of war, its economy crippled by inflation, and the rivalry between Chiang Kai-shek's Nationalists and Mao Zedong's Communists was growing sharper, despite American attempts at mediation.",
+          "In Moscow, Chiang's premier T. V. Soong spent the first half of July negotiating with Stalin. Stalin demanded what Roosevelt had promised him at Yalta and more: Chinese recognition of the independence of Outer Mongolia, joint control of the main Manchurian railways, a naval base at Port Arthur and special rights in the port of Dairen. In return he offered to recognise Chiang's government as the only government of China. The talks broke off when Stalin left for Potsdam and would resume in August. For Chiang, a treaty with Moscow was a painful price for keeping the Soviets from backing the Chinese Communists.",
+          "Along the borders of Manchuria, where Japan's Kwantung Army had once been its proudest force, a storm was gathering. Since May the Soviets had been moving troops, tanks and aircraft thousands of kilometres east along the Trans-Siberian Railway, often by night. By early August more than 1.5 million Soviet soldiers stood ready in three fronts under the overall command of Marshal Aleksandr Vasilevsky. The Kwantung Army, weakened by the transfer of its best units to the Pacific and to Japan itself, was in no condition to resist. Tokyo, still hoping for Soviet mediation, did not grasp what was coming.",
+          "In Burma, the Japanese 28th Army made its desperate attempt to escape from the Pegu Yoma hills in the second half of July. Thousands of starving, sick soldiers tried to cross the flooded plain and the swollen Sittang River to reach Japanese lines in the east. The British, forewarned by captured plans, were waiting for them. Thousands of Japanese soldiers were killed or drowned, while British and Indian losses were light. In India, the Simla Conference collapsed on 14 July after the Muslim League leader Muhammad Ali Jinnah insisted that his party alone should nominate all Muslim members of a new executive council. In Ceylon and India, Mountbatten's South East Asia Command was preparing Operation Zipper, a landing in Malaya planned for September."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Europe's First Summer of Peace",
+        "paragraphs": [
+          "On 1 July American and British troops began pulling back from Thuringia, western Saxony and parts of Mecklenburg, handing large areas to the Red Army. Many Germans who feared Soviet rule packed up and fled west with them. In return, the Western Allies moved into their sectors of Berlin; the Americans held a flag-raising ceremony on 4 July, and a four-power Kommandatura began to govern the city. France would take over its own sector in August. On 30 July the Allied Control Council held its first formal meeting, beginning the attempt to govern Germany as a whole.",
+          "Germany's cities were fields of rubble, where women passed bricks from hand to hand to clear the streets. Food rations in many areas were far below what an adult needed, cigarettes served as currency on the black market, and millions of soldiers were still in prisoner-of-war camps. The occupiers began to remove Nazis from public office and to question officials about their pasts. Across central Europe, the flight and expulsion of Germans went on. In Ústí nad Labem (Aussig) in Czechoslovakia, on 31 July, an explosion at a munitions depot was blamed on Germans, and a mob attacked German civilians in the streets; estimates of the dead range from dozens to several hundred.",
+          "For Jewish survivors, conditions in the DP camps remained grim. In July Earl G. Harrison, a former US commissioner of immigration sent by Truman, toured camps in Germany and Austria. He found survivors still behind barbed wire, badly housed and poorly clothed, sometimes guarded by soldiers who treated them like prisoners. His report in August would shock the President into ordering better treatment and separate camps for Jews. Many survivors now wanted to leave Europe altogether, above all for Palestine, and a secret movement began to help them across borders.",
+          "The victors also began to deal with the leaders of collaboration and of Nazi Germany. On 23 July Marshal Philippe Pétain, the aged head of the Vichy regime, went on trial for treason in Paris. In Norway, Vidkun Quisling, whose name had become a byword for treason, was awaiting trial. In London, lawyers from the United States, Britain, the Soviet Union and France had been meeting since late June to draw up the rules for an international military tribunal to try the leading Nazis. The result — the London Charter, signed in August — would lay the foundations for the Nuremberg trials and for modern international criminal law."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: The Straits on the Table at Potsdam",
+      "paragraphs": [
+        "After Molotov's demands of 7 June, Ankara watched Potsdam with deep anxiety. On 22–23 July the Soviet delegation raised the Turkish Straits. Molotov proposed that the regime of the Bosphorus and the Dardanelles should be settled by Turkey and the Soviet Union alone, and that the Soviets should have bases there. Stalin complained that under the Montreux Convention a small state such as Turkey could, with British backing, close the Soviet Union's only warm-water outlet to the Mediterranean. The Soviet side also defended its claim to Kars and Ardahan, presenting it as the restoration of the old Russian frontier.",
+        "The Western leaders did not accept the Soviet plan. Churchill said Britain would support a revision of Montreux that allowed Soviet ships to pass freely in peace and war, but warned that territorial claims would alarm Turkey. Truman proposed instead that the Straits, like the Kiel Canal and the Rhine–Danube waterway, should be open to all under international guarantees. Molotov pointedly asked whether the same principle would apply to the British-controlled Suez Canal. No agreement was reached. The Protocol simply recorded that the Montreux Convention should be revised 'as failing to meet present-day conditions', and that each of the three governments would discuss the matter directly with Turkey. Neither Washington nor London supported the Soviet territorial claims.",
+        "For Ankara the result was a relief mixed with worry. No decision had been imposed over its head, but the three greatest powers had agreed in principle that the Straits regime must change. President İnönü's government insisted that any revision had to involve all the signatories of Montreux and respect Turkish sovereignty, and it kept a large army under arms. At home, political life was stirring. On 18 July the industrialist and aircraft manufacturer Nuri Demirağ founded the National Development Party (Milli Kalkınma Partisi), the first opposition party of the transition to multi-party politics, while the newspapers argued openly about democracy and the future.",
+        "The Straits question would become one of the first crises of the Cold War. In August 1946 a Soviet note would again demand joint Soviet–Turkish control of the Straits, and the United States would answer by sending warships to the eastern Mediterranean. American aid to Turkey under the Truman Doctrine of March 1947 and Turkey's entry into NATO in 1952 grew directly out of the pressure that began in the summer of 1945. Stalin's demands, meant to bend Turkey to Moscow's will, instead pushed it firmly towards the West."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Operated on this morning. Diagnosis not yet complete but results seem satisfactory and already exceed expectations.",
+        "speaker": "George L. Harrison",
+        "role": "Special consultant to the US Secretary of War",
+        "date": "1945-07-16",
+        "context": "Coded cable from Washington to Henry Stimson at Potsdam reporting the success of the Trinity test.",
+        "sourceIds": [
+          "g13-039",
+          "g13-036"
+        ]
+      },
+      {
+        "quote": "Now I am become Death, the destroyer of worlds.",
+        "speaker": "J. Robert Oppenheimer",
+        "role": "Director of the Los Alamos Laboratory",
+        "date": "1945-07-16",
+        "context": "His recollection, in a 1965 television documentary, of the line from the Bhagavad Gita that came to his mind at the Trinity test.",
+        "sourceIds": [
+          "g13-037",
+          "g13-036"
+        ]
+      },
+      {
+        "quote": "On July 24 I casually mentioned to Stalin that we had a new weapon of unusual destructive force.",
+        "speaker": "Harry S. Truman",
+        "role": "President of the United States",
+        "date": "1945-07-24",
+        "context": "Truman's own account in his Memoirs (1955) of the moment after the plenary session at Potsdam.",
+        "sourceIds": [
+          "g13-042"
+        ]
+      },
+      {
+        "quote": "We have discovered the most terrible bomb in the history of the world.",
+        "speaker": "Harry S. Truman",
+        "role": "President of the United States",
+        "date": "1945-07-25",
+        "context": "Private diary entry written at Potsdam after reading the reports on the Trinity test.",
+        "sourceIds": [
+          "g13-043"
+        ]
+      },
+      {
+        "quote": "We call upon the government of Japan to proclaim now the unconditional surrender of all Japanese armed forces… The alternative for Japan is prompt and utter destruction.",
+        "speaker": "Potsdam Declaration",
+        "role": "Joint proclamation of the United States, the United Kingdom and China",
+        "date": "1945-07-26",
+        "context": "Final article of the proclamation defining terms for Japanese surrender, issued at Potsdam.",
+        "sourceIds": [
+          "g13-040",
+          "g13-039"
+        ]
+      },
+      {
+        "quote": "The decision of the British people has been recorded in the votes counted today. I have therefore laid down the charge which was placed upon me in darker times.",
+        "speaker": "Winston Churchill",
+        "role": "Outgoing British Prime Minister",
+        "date": "1945-07-26",
+        "context": "Statement issued on the evening of his resignation, after Labour's landslide victory.",
+        "sourceIds": [
+          "g13-028"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Tsuyoshi Hasegawa",
+        "work": "Racing the Enemy: Stalin, Truman, and the Surrender of Japan (2005)",
+        "point": "Hasegawa argues that the end of the Pacific war was a race between Washington and Moscow. Truman issued the Potsdam Declaration without Stalin's signature, while Stalin hurried his preparations to attack; Tokyo's hope of Soviet mediation was an illusion that delayed surrender, and the Soviet entry into the war was, in his view, at least as decisive as the atomic bombs.",
+        "sourceIds": [
+          "g13-002"
+        ]
+      },
+      {
+        "historian": "J. Samuel Walker",
+        "work": "Prompt and Utter Destruction: Truman and the Use of Atomic Bombs against Japan (1997)",
+        "point": "Walker argues that Truman never faced a simple choice between the bomb and an invasion. American leaders in July 1945 saw the bomb above all as a way to end the war quickly and save American lives, with diplomatic advantages over the Soviet Union as a welcome bonus; other options, such as clarifying the surrender terms or waiting for Soviet entry, were available but not seriously pursued.",
+        "sourceIds": [
+          "g13-046"
+        ]
+      },
+      {
+        "historian": "Michael Neiberg",
+        "work": "Potsdam: The End of World War II and the Remaking of Europe (2015)",
+        "point": "Neiberg argues that the Potsdam leaders were haunted by the failures of the peace settlement of 1919 and wanted above all to ensure that Germany could never again threaten Europe. Their decisions on borders, reparations and population transfers remade central Europe and helped lay the foundations of its Cold War division.",
+        "sourceIds": [
+          "g13-044"
+        ]
+      },
+      {
+        "historian": "Paul Addison",
+        "work": "The Road to 1945: British Politics and the Second World War (1975)",
+        "point": "Addison argues that the experience of total war — shared sacrifice, state planning and the Beveridge Report — moved British opinion to the left and created a new consensus on welfare and full employment, which carried Labour to power in 1945.",
+        "sourceIds": [
+          "g13-029"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "05:29",
+        "label": "Local time of the first atomic bomb test, Trinity, on 16 July"
+      },
+      {
+        "value": "≈ 20,000 tons",
+        "label": "Force of the Trinity test, expressed as an equivalent amount of TNT"
+      },
+      {
+        "value": "13",
+        "label": "Plenary sessions of the Potsdam Conference (17 July – 1 August)"
+      },
+      {
+        "value": "393",
+        "label": "Labour MPs elected, giving a majority of about 146"
+      },
+      {
+        "value": "≈ 48%",
+        "label": "Labour's share of the vote — some 12 million votes"
+      },
+      {
+        "value": "1,195 / 316",
+        "label": "Men aboard USS Indianapolis / survivors"
+      },
+      {
+        "value": "> 1.5 million",
+        "label": "Soviet troops massing on the borders of Manchuria by early August"
+      },
+      {
+        "value": "≈ 12–14 million",
+        "label": "Germans who fled or were expelled from eastern and central Europe, 1944–1950 (estimates vary)"
+      }
+    ],
+    "whyItMatters": "July 1945 set the course for the end of the war and for much of what followed. The Trinity test opened the nuclear age, and Truman's guarded hint to Stalin foreshadowed an arms race. Potsdam fixed Poland's new borders, accepted the mass removal of Germans and set the terms of an occupation that would divide Germany and Europe. The Potsdam Declaration gave Japan a last chance on terms that left the Emperor's fate unclear, and Tokyo's evasive silence helped lead to the catastrophe of August. Britain, exhausted and in debt, chose to build a welfare state. For Turkey, the agreement that the Montreux Convention must be revised showed that Soviet pressure was real and lasting — and pushed Ankara steadily towards the United States."
+  },
+  "tr": {
+    "title": "Potsdam, Bomba ve Ültimatom",
+    "dek": "New Mexico'da bir atom bombası denenir, Üç Büyükler Potsdam'da buluşur, İngiliz seçmen Churchill'i iktidardan indirir ve Japonya'ya, teslim olmazsa 'derhal ve tamamen yok edileceği' bildirilir.",
+    "summary": [
+      "Temmuz 1945, savaşın nasıl biteceğinin belirginleştiği aydı. 16 Temmuz'da New Mexico çölünde Amerikalı bilim insanları, Trinity kod adlı, dünyanın ilk atom bombası denemesini gerçekleştirdi. Ertesi gün Başkan Truman, Mareşal Stalin ve Başbakan Churchill, savaşın son büyük konferansı için harabeye dönmüş Berlin'in hemen dışındaki Potsdam'da bir araya geldi. İki haftayı aşkın bir süre boyunca Almanya'nın geleceğini, savaş tazminatlarını, Polonya'nın yeni sınırlarını ve milyonlarca Almanın doğudan çıkarılmasını tartıştılar. Stalin Türk Boğazları meselesini de gündeme getirdi ve konferans Montrö Boğazlar Sözleşmesi'nin değiştirilmesi gerektiğini kabul etti; bu haber Ankara'daki endişeyi derinleştirdi. 24 Temmuz'da Truman, Stalin'e sanki önemsiz bir ayrıntıymış gibi ABD'nin 'olağanüstü yıkıcı güce sahip yeni bir silahı' olduğunu söyledi; casuslarından iyi bilgi alan Stalin pek şaşırmış görünmedi.",
+      "Konferansın ortasında İngiltere'nin lideri değişti. 5 Temmuz seçimlerinin oyları 26 Temmuz'da sayıldığında İşçi Partisi ezici bir zafer kazanmıştı ve masada Churchill'in yerini Clement Attlee aldı. Aynı gün ABD, İngiltere ve Çin, Japonya'yı kayıtsız şartsız teslim olmaya çağıran, aksi takdirde 'derhal ve tamamen yok edilme' ile karşılaşacağını bildiren Potsdam Bildirisi'ni yayımladı. Başbakan Suzuki tek bir kelimeyle yanıt verdi: mokusatsu, yani 'sessizlikle öldürmek'. Müttefikler bunu ret olarak algıladı. Bu arada B-29'lar şehirleri birbiri ardına yakıyor, Amerikan ve İngiliz savaş gemileri Japon kıyılarını topa tutuyor, açlık yayılıyordu. 30 Temmuz'da, ilk atom bombasının parçalarını Tinian Adası'na yeni teslim etmiş olan kruvazör USS Indianapolis bir Japon denizaltısı tarafından batırıldı; gemideki 1.195 kişiden yalnızca 316'sı kurtulabildi."
+    ],
+    "keyDates": [
+      {
+        "date": "1945-07-01",
+        "text": "Amerikan ve İngiliz birlikleri Thüringen, Saksonya ve Mecklenburg'dan kendi bölgelerine çekilmeye başlar; karşılığında Batılı Müttefikler Berlin'deki sektörlerine girer."
+      },
+      {
+        "date": "1945-07-01",
+        "text": "Avustralya 7. Tümeni Borneo'daki Balikpapan'a çıkar; bu, savaşın son büyük Müttefik çıkarma harekâtıdır."
+      },
+      {
+        "date": "1945-07-02",
+        "text": "ABD, Okinawa harekâtının resmen sona erdiğini ilan eder."
+      },
+      {
+        "date": "1945-07-03",
+        "text": "James F. Byrnes ABD Dışişleri Bakanı olarak yemin eder."
+      },
+      {
+        "date": "1945-07-04",
+        "text": "Amerikan birlikleri, Bağımsızlık Günü'nde düzenlenen bir bayrak töreniyle Berlin'deki sektörlerini resmen devralır."
+      },
+      {
+        "date": "1945-07-05",
+        "text": "İngiltere on yıl aradan sonraki ilk genel seçimde sandığa gider; yurt dışındaki askerlerin oyları da sayılabilsin diye sayım üç hafta ertelenir."
+      },
+      {
+        "date": "1945-07-05",
+        "text": "ABD ve İngiltere, Londra'daki sürgün hükûmetini tanımaktan vazgeçerek yeni Polonya Ulusal Birlik Geçici Hükûmeti'ni tanır; General MacArthur Filipinler'in kurtarıldığını duyurur."
+      },
+      {
+        "date": "1945-07-07",
+        "text": "Başkan Truman, USS Augusta kruvazörüyle Avrupa'ya doğru yola çıkar."
+      },
+      {
+        "date": "1945-07-10",
+        "text": "Amiral Halsey'nin 3. Filosu'na bağlı uçak gemilerinden kalkan uçaklar Tokyo çevresindeki hava alanlarını vurur; ana adalara haftalarca sürecek saldırılar başlar."
+      },
+      {
+        "date": "1945-07-12",
+        "text": "Dışişleri Bakanı Togo, Moskova Büyükelçisi Sato'ya telgraf çekerek Sovyetlerden Prens Konoe'yi savaşı bitirmenin yollarını aramak üzere İmparator'un özel elçisi olarak kabul etmelerini istemesini söyler; Amerikan şifre çözücüler mesajları okur."
+      },
+      {
+        "date": "1945-07-14",
+        "text": "ABD zırhlıları çelik kenti Kamaişi'yi topa tutar; bu, Japon ana adalarının düşman savaş gemilerince ilk kez bombardıman edilmesidir. Hindistan'da Simla Konferansı anlaşma sağlanamadan dağılır."
+      },
+      {
+        "date": "1945-07-16",
+        "text": "Yerel saatle 05.29'da New Mexico çölündeki Trinity sahasında ilk atom bombası denenir; aynı akşam şifreli bir telgraf haberi Potsdam'daki Savaş Bakanı Stimson'a ulaştırır."
+      },
+      {
+        "date": "1945-07-16",
+        "text": "Kruvazör USS Indianapolis, ilk atom bombasının parçalarını Tinian'a götürmek üzere gizli bir görevle San Francisco'dan ayrılır."
+      },
+      {
+        "date": "1945-07-17",
+        "text": "Potsdam Konferansı Cecilienhof Sarayı'nda açılır; ilk oturumdan önce Stalin, Truman'a SSCB'nin ağustos ortasında Japonya'ya karşı savaşa gireceğini söyler."
+      },
+      {
+        "date": "1945-07-17",
+        "text": "Chicago'da yetmiş kadar bilim insanı, Leó Szilárd'ın kaleme aldığı ve Truman'dan Japonya'ya önce teslim olma fırsatı tanımadan bombayı kullanmamasını isteyen bir dilekçeyi imzalar; dilekçe Truman'a zamanında ulaşmaz."
+      },
+      {
+        "date": "1945-07-18",
+        "text": "Nuri Demirağ, Türkiye'nin çok partili hayata geçiş sürecindeki ilk muhalefet partisi olan Millî Kalkınma Partisi'ni kurar."
+      },
+      {
+        "date": "1945-07-21",
+        "text": "General Groves'un Trinity denemesine ilişkin ayrıntılı raporu Stimson'a ulaşır; Stimson raporu Truman'a okur. Başkan sonraki oturumlarda gözle görülür biçimde daha kendinden emindir."
+      },
+      {
+        "date": "1945-07-22",
+        "text": "Potsdam'da Sovyet heyeti, Sovyet üslerini de içeren Türk Boğazları önerilerini sunar; konu sonraki günlerde tartışılır."
+      },
+      {
+        "date": "1945-07-23",
+        "text": "Vichy rejiminin devlet başkanı Mareşal Philippe Pétain'in vatana ihanet davası Paris'te başlar."
+      },
+      {
+        "date": "1945-07-24",
+        "text": "Potsdam'daki günün oturumundan sonra Truman, Stalin'e ABD'nin 'olağanüstü yıkıcı güce sahip yeni bir silahı' olduğunu söyler; Amerikan uçak gemisi uçakları Kure'deki Japon donanmasının kalıntılarına saldırır (24–28 Temmuz)."
+      },
+      {
+        "date": "1945-07-25",
+        "text": "General Carl Spaatz'a gönderilen bir direktif, ilk atom bombasının 3 Ağustos civarından sonra dört şehirden birine karşı kullanılmasına izin verir: Hiroşima, Kokura, Niigata ya da Nagazaki. Churchill ve Attlee seçim sonuçları için ülkelerine uçar."
+      },
+      {
+        "date": "1945-07-26",
+        "text": "Seçim sonuçları İşçi Partisi'ne ezici bir zafer getirir; Churchill istifa eder ve Clement Attlee başbakan olur."
+      },
+      {
+        "date": "1945-07-26",
+        "text": "ABD, İngiltere ve Çin adına yayımlanan Potsdam Bildirisi Japonya'nın kayıtsız şartsız teslimiyetini ister; USS Indianapolis yükünü Tinian'da teslim eder."
+      },
+      {
+        "date": "1945-07-28",
+        "text": "Başbakan Suzuki basına hükûmetin Potsdam Bildirisi'ni 'mokusatsu' edeceğini söyler; ABD Senatosu BM Antlaşması'nı 2'ye karşı 89 oyla onaylar; Attlee ve yeni Dışişleri Bakanı Ernest Bevin Potsdam'a gelir."
+      },
+      {
+        "date": "1945-07-30",
+        "text": "Gece yarısından kısa süre sonra Japon denizaltısı I-58, Filipin Denizi'nde USS Indianapolis'i batırır; yaklaşık 900 kişi denizde kalır ve kayıp günlerce fark edilmez."
+      },
+      {
+        "date": "1945-07-30",
+        "text": "Almanya Müttefik Kontrol Konseyi, Berlin'de ilk resmî toplantısını yapar."
+      },
+      {
+        "date": "1945-07-31",
+        "text": "Çekoslovakya'nın Ústí nad Labem (Aussig) şehrinde bir cephane deposundaki patlamanın ardından bir kalabalık Alman sivillere saldırır; ölü sayısına ilişkin tahminler birkaç düzineden birkaç yüze kadar değişir."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "science-tech",
+        "heading": "Trinity: Çölde Gizli Bir Şafak",
+        "paragraphs": [
+          "Yaklaşık üç yıldır Manhattan Projesi, savaşın en büyük gizli girişimiydi. ABD Ordusu'ndan General Leslie Groves'un yönettiği projenin New Mexico'daki Los Alamos laboratuvarının başında fizikçi J. Robert Oppenheimer vardı. Proje, ABD'nin dört bir yanındaki tesislerde yüz binden fazla insan çalıştırıyordu ve bunların çoğu ne üzerinde çalıştığını bilmiyordu. İngiliz bilim insanları da projede yer alıyordu. 1945 yazında proje ilk tam denemeye hazırdı. Seçilen yer, New Mexico çölündeki Alamogordo Bombalama Sahası'nın ücra bir köşesiydi; bölge eskiden beri Jornada del Muerto, yani 'ölü adamın yolculuğu' diye anılan bir vadiydi. Denemeye Trinity kod adını Oppenheimer verdi.",
+          "Deneme, bir gece boyunca süren gök gürültülü fırtınaların yol açtığı gecikmenin ardından 16 Temmuz'da yerel saatle 05.29'da yapıldı. Kilometrelerce uzakta yere yatmış gözlemciler, dağları aydınlatan ve güneşten parlak bir ışık ile ardından yükselen, parıldayan bir bulut gördü. Patlamanın gücü yaklaşık 20.000 ton TNT'ye eşdeğerdi. Tanıkların çoğu hayranlıkla karışık bir dehşet duydu. Oppenheimer daha sonra, o anda aklına Hindu kutsal metni Bhagavad Gita'dan bir dize geldiğini anlatacaktı: 'Şimdi ben Ölüm oldum, dünyaları yok eden.' Sırrı korumak için Ordu kamuoyuna bir cephane deposunun patladığını açıkladı. Çevredeki kırsal bölgelerde yaşayan aileler önceden uyarılmadı; bunların pek çoğu sonradan yakalandıkları hastalıkları bu denemeye bağlayacaktı.",
+          "Haber aynı akşam Washington'dan Savaş Bakanı Henry Stimson'a gönderilen şifreli bir telgrafla Potsdam'a ulaştı: 'ameliyat' yapılmıştı ve sonuçlar 'şimdiden beklentileri aşıyordu'. 21 Temmuz'da Groves'un ayrıntılı yazılı raporu geldi ve Stimson raporu Truman ile Byrnes'a yüksek sesle okudu. Haberi öğrenen Churchill, konferans salonunda Başkan'ın bambaşka bir insana dönüştüğünü, Stalin'e karşı daha sert davrandığını fark etti. Bu sırada Chicago'da yetmiş kadar bilim insanı, fizikçi Leó Szilárd'ın 17 Temmuz'da kaleme aldığı bir dilekçeyi imzaladı. Dilekçe, Japonlara teslim şartları bildirilip onlar bunu reddetmedikçe bombanın Japonya'ya karşı kullanılmamasını istiyordu. Dilekçe komuta zincirinde ağır ağır ilerledi ve karar verilmeden önce Truman'a hiç ulaşmadı.",
+          "Hazırlıklar hızla ilerliyordu. Mariana Adaları'ndaki Tinian'da, Albay Paul Tibbets komutasındaki özel eğitimli 509. Karma Grup emirlerini bekliyordu. Denemenin yapıldığı 16 Temmuz'da kruvazör USS Indianapolis, kullanılacak ilk bombanın parçalarını taşıyarak San Francisco'dan ayrıldı ve 26 Temmuz'da onları Tinian'a teslim etti. 25 Temmuz'da General Thomas Handy'nin imzaladığı ve Potsdam'da Stimson ile Marshall'ın onayladığı bir direktif, gruba ilk bombasını 3 Ağustos civarından sonra 'hava koşulları izin verir vermez' dört şehirden birine karşı kullanmasını emretti: Hiroşima, Kokura, Niigata ya da Nagazaki. Eski imparatorluk başkenti Kyoto, Stimson'ın ısrarıyla listeden çıkarılmıştı. Sorumlular için silahın kullanılması, ayrı bir tercih olmaktan çok projenin doğal sonucu hâline gelmişti."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Potsdam: Harabeler Arasında Üç Lider",
+        "paragraphs": [
+          "'Üç Büyükler'in son konferansı 17 Temmuz'da, Berlin'in güneybatısındaki Potsdam'da Alman veliahtı için yaptırılmış, Tudor üslubunu taklit eden bir köşk olan Cecilienhof'ta açıldı. İlk zirvesine katılan Truman oturumlara başkanlık etti; Churchill, seçim aleyhine sonuçlanırsa diye Clement Attlee'yi de yanında getirmişti; Stalin bir gün gecikmeli geldi. Görüşmeler başlamadan önce Truman ve Churchill ayrı ayrı Berlin'in harabeleri arasında dolaştı. İlk görüşmelerinde Truman, Stalin'i açık sözlü ve iş bilir buldu ve günlüğüne onunla anlaşabileceğini yazdı. Stalin, Sovyetler Birliği'nin ağustos ortasında Japonya'ya karşı savaşa gireceğini teyit etti. 1 Ağustos'a kadar süren on üç genel oturum boyunca liderler ve dışişleri bakanları —Byrnes, Anthony Eden ve daha sonra Ernest Bevin ile Molotov— Avrupa'daki barışı düzenlemeye çalıştı.",
+          "Almanya konusunda, genellikle 'dört D' diye özetlenen bir dizi ilkede anlaştılar: silahsızlandırma (demilitarizasyon), Nazilerden arındırma (denazifikasyon), demokratikleştirme ve ekonominin ademimerkezîleştirilmesi, yani büyük sanayi kartellerinin dağıtılması. Almanya tek bir ekonomik birim olarak ele alınacak, savaş suçluları yargılanacaktı. En sert anlaşmazlık savaş tazminatları konusunda yaşandı. Ülkeleri harap olmuş Sovyetler çok büyük meblağlar istiyordu; Amerikalılar ise Sovyetler Almanya'yı soyup soğana çevirirken aç kalan Almanları kendilerinin beslemek zorunda kalacağından korkuyordu. Byrnes'ın uzlaşma formülüne göre her devlet tazminatını esas olarak kendi bölgesinden alacak, Sovyetler Birliği ayrıca Batı bölgelerindeki fazla sanayi donanımından, kısmen gıda ve hammadde karşılığında bir pay alacaktı. Uygulamada bu formül Almanya'yı ikiye bölmeye başladı.",
+          "Polonya'nın sınırları batıya kaydı. Stalin, Oder ve Batı Neisse nehirlerinin doğusundaki Alman topraklarını —Silezya'yı, Pomeranya'nın büyük bölümünü ve Doğu Prusya'nın güneyini— çoktan Polonya yönetimine bırakmıştı; Batılı liderler de bunu 'nihai barış antlaşmasına kadar' gönülsüzce kabul etti. Königsberg dahil Doğu Prusya'nın kuzey kesimi Sovyetler Birliği'ne geçti. Konferans ayrıca Alman nüfusunun Polonya, Çekoslovakya ve Macaristan'dan 'nakledileceğini' kabul etti ve bunun 'düzenli ve insancıl bir biçimde' yapılmasını istedi. Gerçekte süreç çoğu zaman acımasızdı. 1944–1950 arasında, 12 ila 14 milyon kadar Alman doğu ve orta Avrupa'dan kaçtı ya da sürüldü; yüz binlercesi hayatını kaybetti.",
+          "Konferans boyunca atom bombası masada görünmez bir konuk gibi oturuyordu. 24 Temmuz'daki genel oturumdan sonra Truman masanın etrafından dolaşıp Stalin'in yanına gitti ve sonradan yazdığına göre ABD'nin 'olağanüstü yıkıcı güce sahip yeni bir silahı' olduğundan 'geçerken söz etti'. Stalin bunu duyduğuna memnun olduğunu ve silahın Japonlara karşı iyi kullanılmasını umduğunu söyledi. Truman ve Churchill onun anlamadığı sonucuna vardı. Oysa Stalin, Los Alamos'ta çalışan Alman doğumlu İngiliz fizikçi Klaus Fuchs'un da aralarında bulunduğu Sovyet casusları sayesinde Manhattan Projesi'nden haberdardı. Mareşal Jukov'un anılarına göre Stalin o akşam Molotov'a kendi çalışmalarını hızlandırmaları gerektiğini söyledi. Bir nükleer silahlanma yarışının ilk işaretleri şimdiden görünüyordu.",
+          "Başka konular da gündeme geldi ve askıda kaldı. Stalin İtalya'nın eski sömürgelerinden pay istedi ve Yunanistan'daki Batı etkisinden yakındı; Truman ve Churchill ise Romanya ve Bulgaristan'daki Sovyet denetimini protesto etti. 22–23 Temmuz'da Sovyetler Türk Boğazları meselesini açtı (Türkiye bölümüne bakınız). Liderler İtalya, Romanya, Bulgaristan, Macaristan ve Finlandiya ile barış antlaşmalarını hazırlamak üzere bir Dışişleri Bakanları Konseyi kurdu. Protokol 1 Ağustos gecesi geç saatte imzalandı ve 2 Ağustos'ta bir bildiri yayımlandı. Potsdam, Almanya ile bir barış antlaşması üretmedi; bunun yerine geçici olması düşünülen, ama Avrupa'yı on yıllar boyunca biçimlendirecek düzenlemeler getirdi."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "İngiltere'nin Sessiz Devrimi",
+        "paragraphs": [
+          "İngiliz seçmenler 5 Temmuz'da sandığa gitti; ancak dünyanın dört bir yanında görev yapan askerlerin oylarını içeren sandıklar ülkeye getirilirken sonuç üç hafta boyunca gizli tutuldu. Gözlemcilerin çoğu Churchill'in kazanmasını bekliyordu. İngiltere'yi en karanlık saatlerinden geçiren adam olarak hayranlık görüyordu ve seçim gezilerinde büyük kalabalıklar onu karşılıyordu. Ama pek çok seçmen 1930'ların işsizliğini, yoksulluğunu ve yatıştırma politikasını hatırlıyor ve bunları Muhafazakâr Parti'yle özdeşleştiriyordu. Savaş umutları da yükseltmişti: 1942 tarihli Beveridge Raporu 'beşikten mezara' sosyal güvenlik vaat etmişti ve İşçi Partisi bunu hayata geçirmeye söz veriyordu.",
+          "26 Temmuz'da açıklanan sonuçlar siyasi bir deprem etkisi yarattı. İşçi Partisi oyların yaklaşık yüzde 48'ini —12 milyon kadar oyu— alarak 393 sandalye ve Avam Kamarası'nda yaklaşık 146 sandalyelik bir çoğunluk kazandı. Muhafazakârlar ve müttefikleri 210 civarında sandalyeye geriledi; Harold Macmillan dahil pek çok tanınmış bakan sandalyesini kaybetti. Sir Archibald Sinclair liderliğindeki Liberaller 12 sandalyeye düştü; Sinclair'in kendisi de sandalyesini kaybetti. Churchill ise Woodford'daki seçim bölgesini korudu. İşçi Partisi ilk kez tek başına çoğunluğu elde ediyordu.",
+          "Churchill o akşam Buckingham Sarayı'na giderek istifasını sundu. Yayımladığı açıklamada İngiliz halkının kararını verdiğini ve bu nedenle 'daha karanlık günlerde' kendisine verilmiş olan görevi bıraktığını söyledi. Savaşın büyük bölümünde Churchill'in başbakan yardımcılığını yapmış olan sessiz ve titiz İşçi Partisi lideri Clement Attlee, Kral VI. George tarafından hükûmeti kurmakla görevlendirildi. Attlee, güçlü sendika lideri Ernest Bevin'i Dışişleri Bakanı, Hugh Dalton'ı Maliye Bakanı, Herbert Morrison'ı da Avam Kamarası Lideri yaptı. 28 Temmuz'da Attlee ve Bevin Potsdam'a uçup masadaki yerlerini aldı; Churchill'in kazanacağını sanan Stalin buna şaşırdı.",
+          "Tarihçi Paul Addison'a göre savaşın kendisi —ortak fedakârlık, karne sistemi, devlet planlaması ve Beveridge Raporu'nun vaadi— İngiliz kamuoyunu seçim gününden çok önce sola kaydırmıştı. Seçmenler Churchill'i savaş lideri olarak reddetmemiş, farklı türde bir barışı seçmişti. Attlee hükûmeti sonraki altı yıl içinde Ulusal Sağlık Hizmeti'ni (NHS) kuracak, sosyal sigortayı genişletecek, kömürü, demiryollarını ve başka sanayileri kamulaştıracak ve Hindistan'dan çekilmeye başlayacaktı; bütün bunları tükenmiş ve borca batmış bir ekonomiyi yeniden ayağa kaldırmaya çalışırken yapacaktı."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Japonya'ya Bir Ültimatom",
+        "paragraphs": [
+          "Japonya'nın yöneticileri hâlâ Sovyet yardımı umuyordu. 12 Temmuz'da İmparator'un onayıyla Dışişleri Bakanı Togo, Moskova Büyükelçisi Sato Naotake'ye telgraf çekerek eski başbakan Prens Konoe Fumimaro'nun savaşı bitirmenin yollarını aramak üzere İmparator'un özel elçisi olarak Moskova'ya gitmesini ayarlamasını istedi. Mesajlar, Japonya'nın kayıtsız şartsız teslimiyeti kabul etmeyeceğini açıkça gösteriyordu. Sato ise açık yüreklilikle Sovyetlerin yardım etmeyeceğini ve Japonya'nın gerçeklerle yüzleşmesi gerektiğini yanıtladı. Çözülen mesajları MAGIC adıyla anılan Amerikan şifre çözücüler her kelimesine kadar okuyordu. 18 Temmuz'da Sovyetler, heyetin amacının belirsiz olduğunu söyleyerek kaçamak bir yanıt verdi; Stalin de Japonların bu girişimini Truman'a anlattı.",
+          "Japonya'ya yönelik ültimatomu büyük ölçüde Amerikalılar kaleme aldı. Stimson ve eski Tokyo Büyükelçisi Joseph Grew, teslimiyeti kolaylaştıracağına inanarak metne Japonya'nın hanedanını anayasal bir monarşi olarak koruyabileceğinin yazılmasını istiyordu. ABD'de kamuoyunun tepkisinden ve zayıf görünmekten çekinen Byrnes bu vaadi metinden çıkardı. Potsdam Bildirisi 26 Temmuz akşamı Truman, metni ülkesine uçmadan önce onaylamış olan Churchill ve onayı telsizle alınan Çan Kay-şek adına yayımlandı. Resmen hâlâ Japonya ile barış içinde olan Sovyetler Birliği'nden imza istenmedi; bu da Molotov'u rahatsız etti.",
+          "Bildiri on üç maddeden oluşuyordu. Japonya'yı fetih yoluna sürükleyenlerin otoritesinin 'ebediyen' ortadan kaldırılmasını, Japonya'da belirli noktaların Müttefiklerce işgal edilmesini, Japon egemenliğinin dört ana ada ile Müttefiklerin belirleyeceği küçük adalarla sınırlandırılmasını, tam silahsızlanmayı ve savaş suçlularına 'sert bir adalet' uygulanmasını öngörüyordu. Japonların 'bir ırk olarak köleleştirilmeyeceğine ya da bir millet olarak yok edilmeyeceğine' ve Japon halkının seçeceği barışçı ve sorumlu bir hükûmetin kurulacağına söz veriyordu. Metin, Japonya'yı bütün silahlı kuvvetlerinin kayıtsız şartsız teslimiyetini ilan etmeye çağırarak bitiyordu: 'Japonya için diğer seçenek, derhal ve tamamen yok edilmektir.' Bildiri ne İmparator'dan ne de atom bombasından söz ediyordu.",
+          "Tokyo'da Dışişleri Bakanı Togo, yalnızca teslimiyet talep etmekle yetinmeyip şartlar da ortaya koyan metinde bir umut ışığı gördü ve Moskova'nın yanıtı beklenirken bildirinin reddedilmemesini istedi. Askerî liderler ise bildirinin kınanmasını istiyordu. Uzlaşma olarak gazeteler, resmî bir yorum eklemeden metnin kısaltılmış bir versiyonunu yayımladı. Ancak 28 Temmuz'da ordunun baskısıyla Başbakan Suzuki gazetecilere hükûmetin bildiriyi 'mokusatsu' edeceğini söyledi. Bu kelime 'görmezden gelmek', 'sessiz bir küçümsemeyle karşılamak' ya da 'yorumdan kaçınmak' anlamlarına gelebilir; Suzuki, Japonya'nın savaşı sürdüreceğini de ekledi. Müttefik haber ajansları bunu bir ret olarak duyurdu. Tarihçiler bu kelimenin ne kadar önemli olduğunu hâlâ tartışıyor; ama sonuç açıktı: Washington'da Japonya'nın yanıtı bir 'hayır' olarak okundu."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Gökten Ateş, Denizden Top Ateşi",
+        "paragraphs": [
+          "Temmuz boyunca General Curtis LeMay'in B-29'ları Japonya'nın küçük şehirlerine karşı kampanyalarını sürdürdü; haftada birkaç kez, tek bir gecede üç ya da dört şehre saldırıyorlardı. Vurulan şehirler arasında Kofu, Sendai, Gifu, Fukui ve 28 Temmuz'da en kuzeydeki Aomori vardı. Evler birbirine bitişik ve ahşaptan yapıldığı için bu şehirlerin çoğunda yerleşim alanının büyük kısmı tek bir baskında yok oldu. On binlerce sivil öldü ve ay sonunda Japonya genelinde milyonlarca insan evsiz kalmıştı. Yangın baskınlarında ölen sivillerin toplam sayısına ilişkin tahminler büyük farklılık gösteriyor; yalnızca 9–10 Mart'taki Tokyo baskını yaklaşık 80.000 ile 100.000 kişinin ölümüne yol açmıştı.",
+          "Temmuz sonundan itibaren bombardıman uçakları, önümüzdeki günlerde saldırıya uğrayacak şehirlerin adlarını veren ve sivilleri bu şehirleri terk etmeye çağıran bildiriler de atmaya başladı. Amerikalılar bu uyarıları insancıl bir adım olarak sunuyordu; ama bunlar aynı zamanda Japon halkına hükûmetinin onları koruyamayacağını göstermeyi amaçlıyordu. Tarihçi Conrad Crane, Amerikan hava komutanlarının Japonya'nın savaş sanayisinin büyük kısmının yerleşim bölgelerindeki küçük atölyelere dağılmış olduğunu öne sürerek şehirlerin tamamını askerî hedef olarak görmeye nasıl vardıklarını ortaya koymuştur. O dönemde ve sonrasında eleştirmenler bu kampanyayı sivillerin kitlesel ölçekte kasıtlı olarak öldürülmesi olarak değerlendirdi.",
+          "Denizde Müttefikler artık Japonya açıklarında neredeyse hiç direnişle karşılaşmadan hareket ediyordu. 10 Temmuz'dan itibaren Amiral William Halsey'nin 3. Filosu ve 17 Temmuz'dan itibaren ona katılan İngiliz Pasifik Filosu, yüzlerce uçak gemisi uçağını hava alanlarına, limanlara ve demiryollarına gönderdi. 14 Temmuz'da Amerikan zırhlıları Kamaişi'deki çelik fabrikalarını topa tuttu; bu, Japon ana adalarının düşman savaş gemilerince ilk kez bombardıman edilmesiydi. Bunu Muroran'a ve Hitaçi'ye yönelik saldırılar izledi. 14–15 Temmuz'da uçak gemisi uçakları Tsugaru Boğazı'ndaki tren feribotlarının çoğunu batırdı ya da kullanılamaz hâle getirdi; böylece Hokkaido'dan Honşu fabrikalarına kömür akışı kesildi. 24 ve 28 Temmuz'da Kure deniz üssünü vurarak İmparatorluk Donanması'nın son büyük savaş gemilerini bağlı oldukları yerde batırdılar ya da işe yaramaz hâle getirdiler.",
+          "Abluka giderek sıkılaşıyordu. B-29'lar Şimonoseki Boğazı'na ve Japon Denizi limanlarına mayın bırakmayı sürdürdü; Japonya ile Asya anakarası arasındaki gemi trafiği neredeyse durdu. Temmuzda hükûmet temel tahıl tayınını yaklaşık onda bir oranında azalttı; yetkililer kendi aralarında ertesi yıl kıtlık çıkmasından korkuyordu. Japon ordusu ise bu baskınların çoğuna karşı koymamayı seçti: çoğu intihar saldırıları için ayrılmış binlerce uçak, beklenen çıkarmaya karşı yedekte tutuluyordu. Sıradan Japonlar için kıyılarının açığında düşman savaş gemilerini ve başlarının üzerinden hiçbir engelle karşılaşmadan geçen bombardıman uçaklarını görmek, hiçbir propagandanın gizleyemeyeceği bir şoktu."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Indianapolis ve Son Muharebeler",
+        "paragraphs": [
+          "Ağır kruvazör USS Indianapolis, Amiral Raymond Spruance'ın amiral gemisi olarak görev yapmış ve mart ayında Okinawa açıklarında bir kamikaze saldırısıyla hasar görmüştü. Kaliforniya'da onarılan gemiye gizli bir görev verildi: 16 Temmuz'da, Japonya'ya karşı kullanılacak ilk atom bombasının parçalarını taşıyarak San Francisco'dan ayrıldı. Yükü Ordu subayları koruyordu ama gemideki neredeyse hiç kimse yükün ne olduğunu bilmiyordu. Pearl Harbor üzerinden rekor sürede yaptığı yolculuğun ardından gemi 26 Temmuz'da Tinian'da yükünü boşalttı. Ardından Guam'a gitti ve 28 Temmuz'da Filipinler'deki Leyte'ye doğru tek başına, refakatsiz yola çıktı.",
+          "30 Temmuz'da gece yarısından kısa süre sonra, Binbaşı Haşimoto Moçitsura komutasındaki Japon denizaltısı I-58, Indianapolis'i iki torpidoyla vurdu. Gemi yaklaşık on iki dakikada battı. Gemideki 1.195 kişiden yaklaşık 300'ü gemiyle birlikte battı. Kabaca 900 kişi denize düştü; çoğunun üzerinde yalnızca can yeleği vardı, pek azı bir sala tutunabildi. Bildirim sistemindeki hatalar yüzünden karada kimse geminin kaybolduğunu fark etmedi. Denizciler yaklaşık dört gün boyunca açık denizde sürüklendi; yaralar, susuzluk, soğuk ve köpekbalığı saldırıları altında büyük acılar çektiler. 2 Ağustos'ta bir devriye uçağı onları tesadüfen fark etti. Yalnızca 316 kişi hayatta kaldı.",
+          "Geminin kaptanı Charles B. McVay III daha sonra askerî mahkemeye çıkarıldı ve zikzak rotası izlemediği için mahkûm edildi; böylece savaşta gemisini düşman saldırısı sonucu kaybettiği için divanıharpte yargılanan tek Amerikan kaptanı oldu. Oysa Haşimoto'nun kendisi, zikzak çizmenin hiçbir şeyi değiştirmeyeceğini ifade etmişti. Hayatta kalanlar McVay'in adını temize çıkarmak için on yıllarca mücadele etti ve 2000 yılında ABD Kongresi onu aklayan bir karar aldı. Bu batış, ABD Donanması tarihinde denizde tek seferde yaşanan en büyük can kaybı olmaya devam ediyor.",
+          "Başka yerlerde Pasifik savaşının son harekâtları sürüyordu. 2 Temmuz'da ABD Okinawa harekâtının bittiğini ilan etti ve ada, Japonya'ya yapılacak çıkarma için devasa bir üsse dönüştürüldü. 1 Temmuz'da Avustralya 7. Tümeni Borneo'daki Balikpapan'a çıktı; bu, savaşın son büyük Müttefik çıkarma harekâtıydı. 5 Temmuz'da MacArthur Filipinler'in kurtarıldığını açıkladı; ancak General Yamaşita'nın birlikleri Luzon'un kuzeyindeki dağlarda savaşın sonuna kadar direndi. Bu arada Japon ordusunun telsiz mesajlarını okuyan Amerikan istihbaratı, Olympic Harekâtı için çıkarma bölgesi olarak seçilen Kyuşu'daki Japon yığınağının beklenenden çok daha büyük olduğunu keşfetti. Planlamacılar çıkarmanın sandıklarından çok daha kanlı olacağından korkmaya başladı."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Çin, Burma ve Mançurya'da Toplanan Fırtına",
+        "paragraphs": [
+          "Güney Çin'de Milliyetçi ordular geri çekilen Japonları izledi ve temmuz sonunda, 1944'te kaybedilmesi savaşın en ağır Çin yenilgilerinden biri olan Guilin'i geri aldı. ABD 14. Hava Kuvvetleri'nin desteklediği, Amerikalılarca eğitilmiş Çin tümenleri, yılın ilerleyen aylarında Kanton yakınlarındaki kıyıya doğru bir taarruz hazırlıyordu. Ne var ki Çin, sekiz yıllık savaşın ardından tükenmişti; ekonomisini enflasyon felç etmişti. Çan Kay-şek'in Milliyetçileri ile Mao Zedong'un Komünistleri arasındaki rekabet de Amerikan arabuluculuk girişimlerine rağmen giderek keskinleşiyordu.",
+          "Moskova'da Çan'ın başbakanı T. V. Soong, temmuzun ilk yarısını Stalin'le pazarlık ederek geçirdi. Stalin, Roosevelt'in Yalta'da kendisine vaat ettiklerini ve fazlasını istiyordu: Çin'in Dış Moğolistan'ın bağımsızlığını tanıması, Mançurya'nın ana demiryollarının ortak denetimi, Port Arthur'da bir deniz üssü ve Dairen limanında özel haklar. Buna karşılık Çan'ın hükûmetini Çin'in tek meşru hükûmeti olarak tanımayı öneriyordu. Görüşmeler Stalin Potsdam'a gidince kesildi ve ağustosta yeniden başlayacaktı. Çan için Moskova ile bir antlaşma, Sovyetlerin Çin Komünistlerini desteklemesini önlemenin acı bir bedeliydi.",
+          "Japonya'nın bir zamanlar en gurur duyduğu kuvvet olan Kwantung Ordusu'nun beklediği Mançurya sınırlarında bir fırtına toplanıyordu. Sovyetler mayıstan beri Trans-Sibirya Demiryolu üzerinden, çoğu zaman geceleri, binlerce kilometre doğuya asker, tank ve uçak taşıyordu. Ağustos başında Mareşal Aleksandr Vasilevski'nin genel komutasındaki üç cephede 1,5 milyonu aşkın Sovyet askeri hazır bekliyordu. En iyi birlikleri Pasifik'e ve Japonya'nın kendisine kaydırılarak zayıflatılmış olan Kwantung Ordusu direnecek durumda değildi. Hâlâ Sovyet arabuluculuğu uman Tokyo, yaklaşan tehlikeyi kavrayamıyordu.",
+          "Burma'da Japon 28. Ordusu, temmuzun ikinci yarısında Pegu Yoma tepelerinden kurtulmak için umutsuz bir girişimde bulundu. Aç ve hasta binlerce asker, doğudaki Japon hatlarına ulaşmak için sular altındaki ovayı ve kabarmış Sittang Nehri'ni geçmeye çalıştı. Ele geçirilmiş planlar sayesinde önceden uyarılmış olan İngilizler onları bekliyordu. Binlerce Japon askeri öldü ya da boğuldu; İngiliz ve Hint kayıpları ise hafif kaldı. Hindistan'da Simla Konferansı, Müslüman Birliği lideri Muhammed Ali Cinnah'ın yeni yürütme konseyinin bütün Müslüman üyelerini yalnızca kendi partisinin belirlemesi gerektiğinde ısrar etmesi üzerine 14 Temmuz'da dağıldı. Seylan ve Hindistan'da Mountbatten'ın Güneydoğu Asya Komutanlığı, eylüle planlanan Malaya çıkarması Zipper Harekâtı'nı hazırlıyordu."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Avrupa'nın Barıştaki İlk Yazı",
+        "paragraphs": [
+          "1 Temmuz'da Amerikan ve İngiliz birlikleri Thüringen'den, Saksonya'nın batısından ve Mecklenburg'un bazı kesimlerinden çekilmeye başladı ve geniş bölgeleri Kızıl Ordu'ya bıraktı. Sovyet yönetiminden korkan pek çok Alman eşyasını toplayıp onlarla birlikte batıya kaçtı. Buna karşılık Batılı Müttefikler Berlin'deki sektörlerine girdi; Amerikalılar 4 Temmuz'da bir bayrak töreni düzenledi ve dört devletin ortak yönetim organı Kommandatura şehri yönetmeye başladı. Fransa kendi sektörünü ağustosta devralacaktı. 30 Temmuz'da Müttefik Kontrol Konseyi ilk resmî toplantısını yaparak Almanya'yı bir bütün olarak yönetme girişimini başlattı.",
+          "Almanya'nın şehirleri moloz tarlalarına dönmüştü; kadınlar sokakları temizlemek için tuğlaları elden ele aktarıyordu. Pek çok bölgede gıda tayınları bir yetişkinin ihtiyacının çok altındaydı, karaborsada sigara para yerine geçiyordu ve milyonlarca asker hâlâ savaş esiri kamplarındaydı. İşgalciler Nazileri kamu görevlerinden uzaklaştırmaya ve memurları geçmişleri hakkında sorgulamaya başladı. Orta Avrupa'nın dört bir yanında Almanların kaçışı ve sürgünü sürüyordu. Çekoslovakya'daki Ústí nad Labem'de (Aussig) 31 Temmuz'da bir cephane deposunda meydana gelen patlamadan Almanlar sorumlu tutuldu ve bir kalabalık sokaklarda Alman sivillere saldırdı; ölü sayısına ilişkin tahminler birkaç düzineden birkaç yüze kadar değişiyor.",
+          "Yahudi sağ kalanlar için DP kamplarındaki koşullar ağır olmaya devam ediyordu. Temmuzda Truman'ın gönderdiği eski ABD Göç Komiseri Earl G. Harrison, Almanya ve Avusturya'daki kampları dolaştı. Sağ kalanları hâlâ dikenli teller arkasında, kötü barınaklarda ve yetersiz giysilerle, bazen onlara mahkûm gibi davranan askerlerin gözetiminde buldu. Harrison'ın ağustostaki raporu Başkan'ı sarsacak ve Yahudilere daha iyi davranılmasını ve onlar için ayrı kamplar kurulmasını emretmesine yol açacaktı. Pek çok sağ kalan artık Avrupa'dan tamamen ayrılmak, özellikle Filistin'e gitmek istiyordu; onların sınırlardan geçmesine yardım eden gizli bir hareket de başladı.",
+          "Galipler, iş birlikçilerin ve Nazi Almanyası'nın liderlerinin hesabını sormaya da başladı. 23 Temmuz'da Vichy rejiminin yaşlı lideri Mareşal Philippe Pétain, Paris'te vatana ihanetten yargılanmaya başladı. Norveç'te, adı ihanetle eş anlamlı hâle gelen Vidkun Quisling yargılanmayı bekliyordu. Londra'da ABD, İngiltere, Sovyetler Birliği ve Fransa'dan hukukçular, önde gelen Nazileri yargılayacak uluslararası bir askerî mahkemenin kurallarını hazırlamak için haziran sonundan beri toplanıyordu. Bunun sonucu olan ve ağustosta imzalanacak Londra Şartı, Nürnberg davalarının ve modern uluslararası ceza hukukunun temellerini atacaktı."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Boğazlar Potsdam Masasında",
+      "paragraphs": [
+        "Molotov'un 7 Haziran taleplerinin ardından Ankara, Potsdam'ı derin bir kaygıyla izledi. 22–23 Temmuz'da Sovyet heyeti Türk Boğazları meselesini gündeme getirdi. Molotov, İstanbul ve Çanakkale boğazlarının rejiminin yalnızca Türkiye ile Sovyetler Birliği arasında belirlenmesini ve Sovyetlerin orada üsler edinmesini önerdi. Stalin, Montrö Sözleşmesi'ne göre Türkiye gibi küçük bir devletin İngiltere'nin desteğiyle Sovyetler Birliği'nin Akdeniz'e açılan tek sıcak deniz çıkışını kapatabildiğinden yakındı. Sovyet tarafı Kars ve Ardahan üzerindeki taleplerini de eski Rus sınırının yeniden kurulması olarak sunarak savundu.",
+        "Batılı liderler Sovyet planını kabul etmedi. Churchill, İngiltere'nin Sovyet gemilerinin barışta ve savaşta Boğazlardan serbestçe geçmesini sağlayacak bir Montrö değişikliğini destekleyeceğini, ama toprak taleplerinin Türkiye'yi telaşa düşüreceğini söyledi. Truman ise Boğazların da Kiel Kanalı ve Ren-Tuna su yolu gibi uluslararası güvenceler altında herkese açık olmasını önerdi. Molotov iğneleyici bir tavırla aynı ilkenin İngiliz denetimindeki Süveyş Kanalı'na da uygulanıp uygulanmayacağını sordu. Bir anlaşmaya varılamadı. Protokol yalnızca Montrö Sözleşmesi'nin 'bugünün koşullarını karşılamadığı için' değiştirilmesi gerektiğini ve üç hükûmetin her birinin konuyu Türkiye ile doğrudan görüşeceğini kaydetti. Ne Washington ne de Londra Sovyet toprak taleplerini destekledi.",
+        "Ankara için sonuç, endişeyle karışık bir rahatlamaydı. Türkiye'nin başının üzerinden bir karar dayatılmamıştı; ama dünyanın en güçlü üç devleti Boğazlar rejiminin değişmesi gerektiği konusunda ilke olarak anlaşmıştı. Cumhurbaşkanı İnönü'nün hükûmeti, her türlü değişikliğin Montrö'nün bütün imzacılarının katılımıyla yapılması ve Türk egemenliğine saygı göstermesi gerektiğinde ısrar etti ve büyük bir orduyu silah altında tutmayı sürdürdü. İç siyasette de hareketlenme vardı. 18 Temmuz'da sanayici ve uçak üreticisi Nuri Demirağ, çok partili hayata geçiş sürecinin ilk muhalefet partisi olan Millî Kalkınma Partisi'ni kurdu; gazeteler de demokrasiyi ve geleceği açıkça tartışıyordu.",
+        "Boğazlar meselesi Soğuk Savaş'ın ilk bunalımlarından biri olacaktı. Ağustos 1946'da bir Sovyet notası Boğazların Türk-Sovyet ortak denetimine verilmesini yeniden isteyecek, ABD de Doğu Akdeniz'e savaş gemileri göndererek karşılık verecekti. Mart 1947'deki Truman Doktrini çerçevesinde Türkiye'ye yapılan Amerikan yardımı ve Türkiye'nin 1952'de NATO'ya girişi, doğrudan 1945 yazında başlayan bu baskının sonucuydu. Türkiye'yi Moskova'nın iradesine boyun eğdirmeyi amaçlayan Stalin'in talepleri, onu tersine kesin biçimde Batı'ya itti."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Bu sabah ameliyat edildi. Teşhis henüz tamamlanmadı ama sonuçlar tatmin edici görünüyor ve şimdiden beklentileri aşıyor.",
+        "speaker": "George L. Harrison",
+        "role": "ABD Savaş Bakanı'nın özel danışmanı",
+        "date": "1945-07-16",
+        "context": "Trinity denemesinin başarısını bildirmek için Washington'dan Potsdam'daki Henry Stimson'a çekilen şifreli telgraf (çeviri).",
+        "sourceIds": [
+          "g13-039",
+          "g13-036"
+        ]
+      },
+      {
+        "quote": "Şimdi ben Ölüm oldum, dünyaları yok eden.",
+        "speaker": "J. Robert Oppenheimer",
+        "role": "Los Alamos Laboratuvarı Direktörü",
+        "date": "1945-07-16",
+        "context": "1965'te bir televizyon belgeselinde, Trinity denemesi sırasında aklına gelen Bhagavad Gita dizesini hatırlarken (çeviri).",
+        "sourceIds": [
+          "g13-037",
+          "g13-036"
+        ]
+      },
+      {
+        "quote": "24 Temmuz'da Stalin'e, olağanüstü yıkıcı güce sahip yeni bir silahımız olduğundan geçerken söz ettim.",
+        "speaker": "Harry S. Truman",
+        "role": "ABD Başkanı",
+        "date": "1945-07-24",
+        "context": "Truman'ın Potsdam'daki genel oturumun ardından yaşanan anı anlattığı Anılar'ı (1955) (çeviri).",
+        "sourceIds": [
+          "g13-042"
+        ]
+      },
+      {
+        "quote": "Dünya tarihinin en korkunç bombasını keşfettik.",
+        "speaker": "Harry S. Truman",
+        "role": "ABD Başkanı",
+        "date": "1945-07-25",
+        "context": "Trinity denemesine ilişkin raporları okuduktan sonra Potsdam'da tuttuğu özel günlüğe yazdığı not (çeviri).",
+        "sourceIds": [
+          "g13-043"
+        ]
+      },
+      {
+        "quote": "Japonya hükûmetini, bütün Japon silahlı kuvvetlerinin kayıtsız şartsız teslimiyetini şimdi ilan etmeye çağırıyoruz… Japonya için diğer seçenek, derhal ve tamamen yok edilmektir.",
+        "speaker": "Potsdam Bildirisi",
+        "role": "ABD, Birleşik Krallık ve Çin'in ortak bildirisi",
+        "date": "1945-07-26",
+        "context": "Potsdam'da yayımlanan ve Japonya'nın teslim şartlarını belirleyen bildirinin son maddesi (çeviri).",
+        "sourceIds": [
+          "g13-040",
+          "g13-039"
+        ]
+      },
+      {
+        "quote": "İngiliz halkının kararı bugün sayılan oylarla kayda geçmiştir. Bu nedenle daha karanlık günlerde bana verilmiş olan görevi bırakıyorum.",
+        "speaker": "Winston Churchill",
+        "role": "Görevden ayrılan İngiltere Başbakanı",
+        "date": "1945-07-26",
+        "context": "İşçi Partisi'nin ezici zaferinin ardından istifa ettiği akşam yayımladığı açıklama (çeviri).",
+        "sourceIds": [
+          "g13-028"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Tsuyoshi Hasegawa",
+        "work": "Racing the Enemy: Stalin, Truman, and the Surrender of Japan (2005)",
+        "point": "Hasegawa, Pasifik savaşının sonunun Washington ile Moskova arasında bir yarış olduğunu savunur. Truman Potsdam Bildirisi'ni Stalin'in imzası olmadan yayımlarken Stalin saldırı hazırlıklarını hızlandırıyordu; Tokyo'nun Sovyet arabuluculuğu umudu teslimiyeti geciktiren bir yanılsamaydı ve ona göre Sovyetlerin savaşa girmesi en az atom bombaları kadar belirleyiciydi.",
+        "sourceIds": [
+          "g13-002"
+        ]
+      },
+      {
+        "historian": "J. Samuel Walker",
+        "work": "Prompt and Utter Destruction: Truman and the Use of Atomic Bombs against Japan (1997)",
+        "point": "Walker'a göre Truman hiçbir zaman bomba ile çıkarma arasında basit bir seçimle karşı karşıya kalmadı. Temmuz 1945'te Amerikan yöneticileri bombayı her şeyden önce savaşı hızla bitirmenin ve Amerikalıların hayatını kurtarmanın bir yolu olarak gördü; Sovyetler Birliği karşısındaki diplomatik üstünlük ise hoş karşılanan bir ek kazançtı. Teslim şartlarını açıklığa kavuşturmak ya da Sovyetlerin savaşa girmesini beklemek gibi başka seçenekler vardı, ama bunlar ciddi olarak denenmedi.",
+        "sourceIds": [
+          "g13-046"
+        ]
+      },
+      {
+        "historian": "Michael Neiberg",
+        "work": "Potsdam: The End of World War II and the Remaking of Europe (2015)",
+        "point": "Neiberg, Potsdam'daki liderlerin 1919 barış düzenlemesinin başarısızlıklarının gölgesinde hareket ettiğini ve her şeyden önce Almanya'nın bir daha asla Avrupa'yı tehdit edememesini istediklerini savunur. Sınırlar, tazminatlar ve nüfus nakilleri konusundaki kararları Orta Avrupa'yı yeniden biçimlendirmiş ve kıtanın Soğuk Savaş dönemindeki bölünmüşlüğünün temellerini atmaya yardım etmiştir.",
+        "sourceIds": [
+          "g13-044"
+        ]
+      },
+      {
+        "historian": "Paul Addison",
+        "work": "The Road to 1945: British Politics and the Second World War (1975)",
+        "point": "Addison, topyekûn savaş deneyiminin —ortak fedakârlık, devlet planlaması ve Beveridge Raporu'nun— İngiliz kamuoyunu sola kaydırdığını ve refah ile tam istihdam konusunda yeni bir uzlaşma yarattığını, bu uzlaşmanın da 1945'te İşçi Partisi'ni iktidara taşıdığını savunur.",
+        "sourceIds": [
+          "g13-029"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "05.29",
+        "label": "16 Temmuz'daki ilk atom bombası denemesi Trinity'nin yerel saati"
+      },
+      {
+        "value": "≈ 20.000 ton",
+        "label": "Trinity denemesinin TNT eşdeğeri cinsinden gücü"
+      },
+      {
+        "value": "13",
+        "label": "Potsdam Konferansı'nın genel oturum sayısı (17 Temmuz – 1 Ağustos)"
+      },
+      {
+        "value": "393",
+        "label": "Seçilen İşçi Partisi milletvekili; yaklaşık 146 sandalyelik çoğunluk"
+      },
+      {
+        "value": "≈ %48",
+        "label": "İşçi Partisi'nin oy oranı; yaklaşık 12 milyon oy"
+      },
+      {
+        "value": "1.195 / 316",
+        "label": "USS Indianapolis'teki kişi sayısı / hayatta kalanlar"
+      },
+      {
+        "value": "> 1,5 milyon",
+        "label": "Ağustos başında Mançurya sınırlarında toplanan Sovyet askeri"
+      },
+      {
+        "value": "≈ 12–14 milyon",
+        "label": "1944–1950 arasında doğu ve orta Avrupa'dan kaçan ya da sürülen Alman (tahminler değişir)"
+      }
+    ],
+    "whyItMatters": "Temmuz 1945, savaşın sonunun ve ardından gelenlerin büyük bölümünün yönünü belirledi. Trinity denemesi nükleer çağı başlattı; Truman'ın Stalin'e yaptığı üstü kapalı ima da bir silahlanma yarışının habercisiydi. Potsdam, Polonya'nın yeni sınırlarını çizdi, Almanların kitlesel olarak yerlerinden çıkarılmasını kabul etti ve Almanya'yı ve Avrupa'yı bölecek bir işgalin şartlarını belirledi. Potsdam Bildirisi Japonya'ya İmparator'un akıbetini belirsiz bırakan şartlarla son bir fırsat tanıdı; Tokyo'nun kaçamak sessizliği ağustostaki felakete giden yolu açtı. Tükenmiş ve borca batmış İngiltere bir refah devleti kurmayı seçti. Türkiye içinse Montrö Sözleşmesi'nin değiştirilmesi gerektiği yönündeki uzlaşma, Sovyet baskısının gerçek ve kalıcı olduğunu gösterdi ve Ankara'yı adım adım ABD'ye yöneltti."
+  },
+  "sourceIds": [
+    "g13-001",
+    "g13-002",
+    "g13-003",
+    "g13-004",
+    "g13-007",
+    "g13-008",
+    "g13-009",
+    "g13-010",
+    "g13-011",
+    "g13-012",
+    "g13-013",
+    "g13-014",
+    "g13-015",
+    "g13-017",
+    "g13-018",
+    "g13-020",
+    "g13-021",
+    "g13-022",
+    "g13-023",
+    "g13-024",
+    "g13-025",
+    "g13-027",
+    "g13-028",
+    "g13-029",
+    "g13-030",
+    "g13-031",
+    "g13-032",
+    "g13-033",
+    "g13-034",
+    "g13-035",
+    "g13-036",
+    "g13-037",
+    "g13-038",
+    "g13-039",
+    "g13-040",
+    "g13-041",
+    "g13-042",
+    "g13-043",
+    "g13-044",
+    "g13-045",
+    "g13-046",
+    "g13-047",
+    "g13-048",
+    "g13-049",
+    "g13-050",
+    "g13-051",
+    "g13-052",
+    "g13-053",
+    "g13-054",
+    "g13-055",
+    "g13-056",
+    "g13-057",
+    "g13-058",
+    "g13-059",
+    "g13-060",
+    "g13-063",
+    "g13-064",
+    "g13-066",
+    "g13-067",
+    "g13-069",
+    "g13-070",
+    "g13-071",
+    "g13-072",
+    "g13-073",
+    "g13-074",
+    "g13-075",
+    "g13-076",
+    "g13-077",
+    "g13-078",
+    "g13-079",
+    "g13-081",
+    "g13-082",
+    "g13-084",
+    "g13-085",
+    "g13-086"
+  ]
+}

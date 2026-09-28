@@ -1,0 +1,113 @@
+{
+  "id": "1940-04",
+  "title": { "en": "The Morning of the Ninth", "tr": "Dokuz Nisan Sabahı" },
+  "logline": {
+    "en": "Days after Britain's prime minister mocks Hitler for missing the bus, German ships and paratroopers seize Denmark and Norway — but an old fortress, a defiant king and the Royal Navy fight back, while in Soviet forests Poland's elite is murdered in secret.",
+    "tr": "İngiltere başbakanı Hitler'in otobüsü kaçırdığıyla alay ettikten birkaç gün sonra Alman gemileri ve paraşütçüler Danimarka'yı ve Norveç'i ele geçirir; ama eski bir kale, direnen bir kral ve Kraliyet Donanması karşılık verir. Sovyet ormanlarında ise Polonya'nın seçkinleri gizlice katledilir."
+  },
+  "newCharacters": [
+    { "id": "eriksen", "name": { "en": "Colonel Birger Eriksen", "tr": "Albay Birger Eriksen" }, "look": "Norwegian colonel in his sixties; grey moustache and stern, weathered face; long grey-green army greatcoat with high collar; peaked cap; binoculars on a strap" },
+    { "id": "koht", "name": { "en": "Halvdan Koht", "tr": "Halvdan Koht" }, "look": "Norwegian foreign minister in his late sixties, a historian; thinning white hair, spectacles, lined scholarly face; dark three-piece suit under a heavy overcoat" }
+  ],
+  "scenes": [
+    {
+      "kit": "speech",
+      "params": { "venue": "congress", "crowd": true },
+      "caption": { "en": "LONDON · 4 APRIL 1940", "tr": "LONDRA · 4 NİSAN 1940" },
+      "characters": ["chamberlain", "crowd"],
+      "action": "In a crowded hall of party delegates, Chamberlain smiles thinly at the lectern; the audience laughs and applauds.",
+      "lines": [
+        { "speaker": "chamberlain", "type": "quote", "sourceIds": ["g02-141"], "en": "…one thing is certain: he missed the bus.", "tr": "…kesin olan bir şey var: Otobüsü kaçırdı." },
+        { "speaker": "narrator", "type": "narration", "en": "At that moment, German troops are already boarding their ships.", "tr": "O anda Alman askerleri gemilerine binmeye başlamıştır bile." }
+      ]
+    },
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          { "name": { "en": "Copenhagen", "tr": "Kopenhag" }, "lon": 12.57, "lat": 55.68, "kind": "landing" },
+          { "name": { "en": "Oslo", "tr": "Oslo" }, "lon": 10.75, "lat": 59.91, "kind": "landing" },
+          { "name": { "en": "Oscarsborg", "tr": "Oscarsborg" }, "lon": 10.61, "lat": 59.68, "kind": "sinking" },
+          { "name": { "en": "Bergen", "tr": "Bergen" }, "lon": 5.32, "lat": 60.39, "kind": "landing" },
+          { "name": { "en": "Trondheim", "tr": "Trondheim" }, "lon": 10.39, "lat": 63.43, "kind": "landing" },
+          { "name": { "en": "Narvik", "tr": "Narvik" }, "lon": 17.43, "lat": 68.44, "kind": "battle" }
+        ],
+        "arrows": [
+          { "from": [10.13, 54.32], "to": [12.5, 55.65], "side": "axis" },
+          { "from": [10.13, 54.32], "to": [10.7, 59.8], "side": "axis" },
+          { "from": [8.12, 53.52], "to": [5.4, 60.3], "side": "axis" },
+          { "from": [8.12, 53.52], "to": [10.3, 63.4], "side": "axis" },
+          { "from": [8.12, 53.52], "to": [17.3, 68.4], "side": "axis" }
+        ]
+      },
+      "caption": { "en": "9 APRIL 1940 · BEFORE DAWN", "tr": "9 NİSAN 1940 · ŞAFAK ÖNCESİ" },
+      "characters": [],
+      "action": "Grey arrows fan out from German ports across the dark sea, stabbing at Copenhagen and at every major harbour along Norway's coast, all at the same moment.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "9 April 1940. Germany strikes Denmark and Norway at the same hour, by land, sea and air.", "tr": "9 Nisan 1940. Almanya aynı saatte karadan, denizden ve havadan Danimarka'ya ve Norveç'e saldırır." },
+        { "speaker": "narrator", "type": "narration", "en": "Denmark yields within hours. Norway decides to fight.", "tr": "Danimarka birkaç saat içinde boyun eğer. Norveç savaşmaya karar verir." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "sinking", "time": "night", "weather": "clear" },
+      "caption": { "en": "DRØBAK NARROWS, OSLOFJORD · 9 APRIL 1940", "tr": "DRØBAK BOĞAZI, OSLOFJORD · 9 NİSAN 1940" },
+      "characters": ["eriksen"],
+      "action": "From a granite fortress on an island, an old colonel lowers his binoculars as a huge darkened cruiser glides past; gun flashes light the fjord, and the ship begins to list.",
+      "lines": [
+        { "speaker": "eriksen", "type": "reported", "sourceIds": ["g02-090"], "en": "Either I will be decorated, or I will be court-martialled. Fire!", "tr": "Ya madalya alacağım ya da divanıharbe çıkacağım. Ateş!" },
+        { "speaker": "narrator", "type": "narration", "en": "The heavy cruiser Blücher, carrying the men meant to seize Oslo, capsizes and sinks.", "tr": "Oslo'yu ele geçirecek adamları taşıyan ağır kruvazör Blücher alabora olur ve batar." },
+        { "speaker": "narrator", "type": "narration", "en": "The delay lets Norway's king, government and gold escape the capital.", "tr": "Bu gecikme Norveç'in kralına, hükümetine ve altınına başkentten kaçma fırsatı verir." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "office", "action": "argument", "time": "night" },
+      "caption": { "en": "OSLO AND NYBERGSUND · 9–10 APRIL 1940", "tr": "OSLO VE NYBERGSUND · 9-10 NİSAN 1940" },
+      "characters": ["koht", "haakon7"],
+      "action": "By lamplight, an elderly foreign minister faces a German envoy across a desk; a day later, in a farmhouse near the Swedish border, the tall King Haakon stands before his ministers.",
+      "lines": [
+        { "speaker": "koht", "type": "reported", "sourceIds": ["g02-091", "g02-090"], "en": "We will not submit voluntarily; the fight is already under way.", "tr": "Gönüllü olarak boyun eğmeyeceğiz; mücadele zaten başladı." },
+        { "speaker": "narrator", "type": "narration", "en": "At Nybergsund, King Haakon VII refuses to make Quisling prime minister. He would rather abdicate.", "tr": "Nybergsund'da Kral VII. Haakon, Quisling'i başbakan yapmayı reddeder. Tahttan çekilmeyi yeğler." },
+        { "speaker": "narrator", "type": "narration", "en": "Norway will fight on.", "tr": "Norveç savaşmayı sürdürecektir." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "surface-battle", "time": "day", "weather": "storm" },
+      "caption": { "en": "NARVIK · 10–13 APRIL 1940", "tr": "NARVİK · 10-13 NİSAN 1940" },
+      "characters": ["sailor"],
+      "action": "Destroyers race through snow squalls between steep white mountains; a battleship's great guns flash at the head of the fjord.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "10 April: British destroyers strike at Narvik through a snowstorm.", "tr": "10 Nisan: İngiliz muhripleri kar fırtınasının içinden Narvik'e saldırır." },
+        { "speaker": "narrator", "type": "narration", "en": "13 April: the battleship Warspite returns and destroys the eight remaining German destroyers.", "tr": "13 Nisan: Warspite zırhlısı geri döner ve kalan sekiz Alman muhribini yok eder." },
+        { "speaker": "narrator", "type": "narration", "en": "But on land, Allied troops without skis or air cover are pushed back and withdrawn.", "tr": "Ama karada, kayakları ve hava desteği olmayan Müttefik birlikleri geri püskürtülür ve çekilir." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "names" },
+      "caption": { "en": "KATYN · KALININ · KHARKIV · APRIL–MAY 1940", "tr": "KATYN · KALİNİN · HARKOV · NİSAN-MAYIS 1940" },
+      "characters": [],
+      "action": "Silent birch trees in thin spring snow; thousands of Polish names appear one by one on the darkness, then fade.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "From 3 April, the NKVD takes Polish prisoners from three camps in small groups.", "tr": "3 Nisan'dan itibaren NKVD, Polonyalı esirleri üç kamptan küçük gruplar halinde alır." },
+        { "speaker": "narrator", "type": "narration", "en": "About 22,000 officers, policemen and officials are murdered and buried in secret graves.", "tr": "Yaklaşık 22.000 subay, polis ve memur öldürülür ve gizli mezarlara gömülür." },
+        { "speaker": "narrator", "type": "narration", "en": "Their families are deported to Kazakhstan. The truth will be hidden for fifty years.", "tr": "Aileleri Kazakistan'a sürülür. Gerçek elli yıl boyunca gizlenecektir." }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "ankara", "state": "dawn", "time": "day" },
+      "caption": { "en": "ANKARA · 17 APRIL 1940", "tr": "ANKARA · 17 NİSAN 1940" },
+      "characters": ["inonu", "civilian_man"],
+      "action": "Morning light on the young capital; outside the Assembly building, deputies disperse, and on the steppe beyond, children carry books toward a small village school.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "In Ankara, parliament founds the Village Institutes, to train teachers from village children.", "tr": "Ankara'da Meclis, köy çocuklarından öğretmen yetiştirecek Köy Enstitülerini kurar." },
+        { "speaker": "narrator", "type": "narration", "en": "Watching Norway, Turkey learns a hard lesson: neutrality alone protects no one.", "tr": "Norveç'i izleyen Türkiye acı bir ders çıkarır: Tarafsızlık tek başına kimseyi korumaz." }
+      ]
+    }
+  ],
+  "sourceIds": ["g02-080", "g02-090", "g02-091", "g02-092", "g02-093", "g02-141", "g02-143", "g02-147", "g02-160", "g02-163"]
+}

@@ -1,0 +1,671 @@
+{
+  "id": "1944-09",
+  "year": 1944,
+  "month": 9,
+  "theaters": [
+    "europe-west",
+    "science-tech",
+    "air-war",
+    "balkans",
+    "europe-east",
+    "europe-north",
+    "holocaust",
+    "pacific",
+    "china",
+    "diplomacy",
+    "home-front",
+    "turkey"
+  ],
+  "en": {
+    "title": "Antwerp, Arnhem and the First V-2s",
+    "dek": "Brussels and Antwerp were freed in a headlong pursuit, the first ballistic missiles fell on London, Bulgaria and Finland left the war—and the gamble at Arnhem ended hopes of victory in 1944.",
+    "summary": [
+      "In early September the German army in the West seemed to be falling apart. British tanks raced across Belgium, liberating Brussels on 3 September and the great port of Antwerp the next day, and many Allied soldiers believed the war would be over by Christmas. But supply lines stretched back hundreds of kilometres to Normandy, the approaches to Antwerp stayed in German hands, and the Germans rebuilt a front on the borders of the Reich. On 17 September Montgomery launched Operation Market Garden, the largest airborne operation yet, to leap the Rhine at Arnhem. It failed, and with it the hope of ending the war in 1944.",
+      "On 8 September the first V-2 rockets—weapons that arrived faster than sound and without warning—fell on Paris and London. In the east, the Soviet Union declared war on Bulgaria, whose government fell to a communist-led coup on 9 September, and Finland signed an armistice in Moscow on 19 September. Warsaw fought on alone. In the Pacific, US Marines landed on Peleliu, where a short battle turned into one of the bloodiest of the war. At Quebec, Roosevelt and Churchill initialled the Morgenthau Plan to turn Germany into a farming country, then quietly let it drop. For Turkey, Soviet troops in Bulgaria meant the Red Army now stood on its Thracian border."
+    ],
+    "keyDates": [
+      {
+        "date": "1944-09-01",
+        "text": "Eisenhower takes direct command of the Allied land forces in France; Montgomery is promoted to field marshal; Canadian troops enter Dieppe, scene of the disastrous raid of 1942."
+      },
+      {
+        "date": "1944-09-02",
+        "text": "The Germans take Warsaw’s Old Town after its defenders escape through the sewers to the city centre."
+      },
+      {
+        "date": "1944-09-03",
+        "text": "The British Guards Armoured Division liberates Brussels; French and American troops enter Lyon; the last transport from Westerbork to Auschwitz leaves with 1,019 people, among them Anne Frank and her family."
+      },
+      {
+        "date": "1944-09-04",
+        "text": "The British 11th Armoured Division captures Antwerp with its docks largely intact; Finland’s ceasefire with the Soviet Union takes effect."
+      },
+      {
+        "date": "1944-09-05",
+        "text": "The Soviet Union declares war on Bulgaria; rumours of liberation cause ‘Mad Tuesday’ (Dolle Dinsdag) in the Netherlands as collaborators flee."
+      },
+      {
+        "date": "1944-09-07",
+        "text": "In London Duncan Sandys tells the press that the ‘Battle of London’ against the V-1 is over; in Istanbul the ‘Racism–Turanism’ trial of pan-Turkist activists opens."
+      },
+      {
+        "date": "1944-09-08",
+        "text": "The first V-2 rockets hit Paris in the morning and Chiswick, west London, in the evening, killing three people; the Red Army enters Bulgaria, which declares war on Germany; the Soviet–Czechoslovak Carpathian offensive towards the Dukla Pass begins."
+      },
+      {
+        "date": "1944-09-09",
+        "text": "The communist-led Fatherland Front seizes power in Sofia; Kimon Georgiev becomes prime minister."
+      },
+      {
+        "date": "1944-09-10",
+        "text": "American troops liberate the city of Luxembourg."
+      },
+      {
+        "date": "1944-09-11",
+        "text": "A US patrol crosses the German frontier for the first time; forces from the Riviera landings link up with those from Normandy near Dijon (11–12 September)."
+      },
+      {
+        "date": "1944-09-12",
+        "text": "Le Havre surrenders; Romania signs an armistice in Moscow; Roosevelt and Churchill open the Second Quebec Conference (12–16 September)."
+      },
+      {
+        "date": "1944-09-13",
+        "text": "Hasan Saka becomes Turkey’s foreign minister."
+      },
+      {
+        "date": "1944-09-14",
+        "text": "Soviet and Polish troops take Praga, Warsaw’s suburb on the east bank of the Vistula; the Soviet Baltic offensive towards Riga begins."
+      },
+      {
+        "date": "1944-09-15",
+        "text": "US Marines land on Peleliu in the Palau Islands and MacArthur’s troops on Morotai; at Quebec, Roosevelt and Churchill initial the Morgenthau memorandum; the US Joint Chiefs bring the Leyte landing forward to 20 October."
+      },
+      {
+        "date": "1944-09-17",
+        "text": "Operation Market Garden begins with airborne landings near Eindhoven, Nijmegen and Arnhem; the Dutch government-in-exile calls a railway strike."
+      },
+      {
+        "date": "1944-09-18",
+        "text": "More than 100 US bombers drop supplies over Warsaw, but most fall into German hands; Roosevelt and Churchill sign the Hyde Park aide-mémoire on atomic cooperation."
+      },
+      {
+        "date": "1944-09-19",
+        "text": "Finland signs the Moscow Armistice; SS guards murder about 2,000 prisoners at Klooga in Estonia; the German garrison of Brest surrenders."
+      },
+      {
+        "date": "1944-09-20",
+        "text": "Paratroopers of the US 82nd Airborne cross the Waal in canvas boats and, with British tanks, capture the Nijmegen road bridge."
+      },
+      {
+        "date": "1944-09-21",
+        "text": "Colonel John Frost’s men at the Arnhem bridge are overwhelmed; the Polish Parachute Brigade drops at Driel; Allied troops, including a Greek brigade, enter Rimini."
+      },
+      {
+        "date": "1944-09-22",
+        "text": "Soviet troops take Tallinn, the Estonian capital; the German garrison of Boulogne surrenders."
+      },
+      {
+        "date": "1944-09-23",
+        "text": "President Roosevelt opens his re-election campaign with the ‘Fala speech’ to the Teamsters Union in Washington."
+      },
+      {
+        "date": "1944-09-25",
+        "text": "Hitler signs the decree creating the Volkssturm, a militia of all men aged 16 to 60; that night the survivors of the British 1st Airborne Division begin to withdraw across the Rhine."
+      },
+      {
+        "date": "1944-09-26",
+        "text": "The Caserta Agreement places Greek resistance forces under the British general Ronald Scobie."
+      },
+      {
+        "date": "1944-09-28",
+        "text": "The first of a series of transports takes Jews from the Theresienstadt ghetto to Auschwitz."
+      },
+      {
+        "date": "1944-09-29",
+        "text": "The second phase of the Dumbarton Oaks talks, between the US, Britain and China, begins."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-west",
+        "heading": "From the Seine to Antwerp",
+        "paragraphs": [
+          "After Falaise the Allied advance turned into a headlong pursuit. British tanks of Lieutenant General Brian Horrocks’s XXX Corps covered some 400 kilometres in about a week. On 3 September the Guards Armoured Division entered Brussels to scenes of wild joy, and on 4 September the 11th Armoured Division took Antwerp, one of the largest ports in Europe, whose docks the Belgian resistance had helped to save from demolition. American armies liberated Liège on 8 September and Luxembourg on 10 September, and Canadian troops entered Dieppe, where so many of their countrymen had died in the raid of 1942.",
+          "Antwerp, however, was useless as long as the Germans held the banks of the Scheldt estuary, the 80-kilometre channel linking the port to the sea. Montgomery, his eyes fixed on the Rhine, did not make clearing it a priority, and much of the German Fifteenth Army escaped across the estuary to fortify its islands and shores. Opening Antwerp would take the Canadians two months of fighting in flooded polders, and the first supply ship would not unload there until 28 November. Many historians regard this as one of the costliest Allied mistakes of the campaign.",
+          "Meanwhile the Allied armies were running out of fuel and ammunition. Almost everything still came through the Normandy beaches and Cherbourg, hundreds of kilometres behind the front, carried by relays of trucks known as the Red Ball Express. Patton’s Third Army ground to a halt on the Moselle. On 1 September Eisenhower took direct command of the land battle. Montgomery, promoted field marshal the same day, pressed for a single powerful thrust in the north towards the Ruhr, Germany’s industrial heartland; Eisenhower preferred to advance on a broad front, but agreed to give priority to Montgomery’s next plan.",
+          "The Germans used the pause to make what they called the ‘miracle in the West’. Field Marshal Model gathered stragglers, training units and rear-echelon men into new formations and manned the old fortifications of the Westwall, which the Allies called the Siegfried Line. On 11 September an American patrol crossed the German frontier for the first time, and by mid-month US troops were fighting on the edge of Aachen and in the dark Hürtgen Forest. In Brittany the port of Brest fell only on 19 September, after a siege that left the city in ruins. Near Dijon, troops from the Riviera landings joined hands with those from Normandy on 11–12 September."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Market Garden: The Bridge at Arnhem",
+        "paragraphs": [
+          "Montgomery’s plan, Operation Market Garden, was the boldest Allied gamble of the campaign. In the ‘Market’ part, three and a half airborne divisions would land along a single road running north through the Netherlands: the US 101st near Eindhoven, the US 82nd around Grave and Nijmegen, and the British 1st Airborne Division with a Polish parachute brigade at Arnhem on the Lower Rhine. In the ‘Garden’ part, the tanks of XXX Corps would drive about 100 kilometres up that road, crossing the captured bridges, in two or three days. If it worked, the Allies would be over the Rhine, past the northern end of the Westwall and within reach of the Ruhr.",
+          "The operation began on 17 September in daylight, and some 35,000 airborne soldiers were eventually flown in by parachute and glider. But the plan had grave weaknesses. There were not enough aircraft to carry each division in one lift; the British landing zones lay about ten kilometres from the Arnhem bridge; radios failed; and two SS panzer divisions, battered in Normandy but still dangerous, were refitting near Arnhem—a warning from Dutch resistance and air photographs was discounted. XXX Corps had to fight up a single raised road that the Americans called ‘Hell’s Highway’. The bridge at Nijmegen was captured only on 20 September, after men of the 82nd Airborne crossed the wide Waal river in flimsy canvas boats under heavy fire.",
+          "At Arnhem only one battalion, under Lieutenant Colonel John Frost, reached the northern end of the road bridge. It held out against tanks and artillery until 21 September, far longer than anyone had asked. The rest of the British division was hemmed into a shrinking perimeter at Oosterbeek, and the Polish brigade of General Stanisław Sosabowski, dropped at Driel on 21 September, could not cross the river in strength. In the night of 25–26 September the survivors withdrew across the Rhine in small boats. Of about 10,000 men who had fought north of the river, only some 2,400 got back; the rest were killed, wounded or taken prisoner.",
+          "Montgomery later claimed that Market Garden had been ‘90 per cent successful’, but its one indispensable objective—a bridge over the Rhine—was not taken, and the war would not end in 1944. The Dutch paid a terrible price. On 17 September their government-in-exile in London called a railway strike to help the offensive; the Germans retaliated by blocking food transport to the western Netherlands. Together with a harsh winter this caused the ‘Hunger Winter’ of 1944–45, in which about 20,000 Dutch civilians died. The Germans also expelled the entire population of Arnhem from their homes."
+        ]
+      },
+      {
+        "theater": "science-tech",
+        "heading": "The V-2: A Weapon Without Warning",
+        "paragraphs": [
+          "On 7 September Duncan Sandys, the minister in charge of countermeasures against the German ‘vengeance weapons’, told the press that the battle against the V-1 flying bomb was over. The next morning a V-2 rocket hit Paris; that evening another exploded in Staveley Road, Chiswick, in west London, killing three people, including a three-year-old girl. The V-2 was the world’s first long-range ballistic missile. Unlike the V-1, which could be heard coming and shot down, it fell from high above faster than the speed of sound, so its victims had no warning and there was no defence except finding and overrunning its launch sites.",
+          "For weeks the British government said nothing publicly about the new attacks; Churchill officially acknowledged them only on 10 November. By the end of March 1945 more than a thousand V-2s had struck England, most of them London, killing about 2,700 people in the capital. After the Allies began to use the port of Antwerp, it became an even bigger target: the Belgian city was hit by more V-weapons than any other place. The silence was meant partly to avoid alarm and partly to deny the Germans information about where their rockets were landing.",
+          "Militarily the V-2 changed nothing: the rockets could not be aimed precisely, and they did limited damage for their enormous cost. Its human cost lay as much in its manufacture as in its use. From 1944 the rockets were assembled in the Mittelwerk, a vast underground factory in the Harz mountains near Nordhausen, by prisoners of the Mittelbau-Dora concentration camp, thousands of whom died of hunger, disease, exhaustion and brutality. The engineers behind it, among them Wernher von Braun, would later build rockets for the United States and the Soviet Union—the V-2 was the grim ancestor of both the space age and the nuclear missile."
+        ]
+      },
+      {
+        "theater": "balkans",
+        "heading": "Bulgaria Changes Sides",
+        "paragraphs": [
+          "Bulgaria had joined the Axis in March 1941 and occupied large parts of Greek and Yugoslav Macedonia and Thrace, and in December 1941 it had declared war on Britain and the United States—but never on the Soviet Union, for which many Bulgarians felt traditional sympathy. After Romania’s collapse the government in Sofia tried desperately to make peace with the Western Allies. Moscow moved first: on 5 September the Soviet Union declared war on Bulgaria. On 8 September the Red Army crossed the Danube frontier without meeting resistance, and that evening Bulgaria declared war on Germany.",
+          "On 9 September the Fatherland Front, a coalition dominated by the communists but including army officers and agrarians, seized power in Sofia; Kimon Georgiev became prime minister. Bulgarian divisions, now under Soviet command, were soon fighting the Germans in Yugoslavia. At home the new regime began a purge: communist-dominated ‘people’s courts’ tried the former regents, ministers and deputies, and in early 1945 thousands of people were sentenced to death. Bulgaria had exchanged one form of dependence for another. The new government would also have to give up the Greek and Yugoslav lands that Bulgaria had occupied.",
+          "The whole Balkan map was changing. Romania signed its armistice in Moscow on 12 September, and Soviet armies swung west towards Yugoslavia and Hungary. Tito flew secretly to Moscow at the end of the month to agree with Stalin on a joint attack on Belgrade. In Greece the Germans began to prepare their withdrawal, and on 26 September the Caserta Agreement placed the Greek resistance forces—the communist-led ELAS and the smaller, non-communist EDES—under the command of the British general Ronald Scobie, in preparation for the return of the Greek government-in-exile. These changes would soon lead Churchill to discuss the future of the Balkans directly with Stalin."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Warsaw’s Agony, the Baltic and Finland’s Exit",
+        "paragraphs": [
+          "In Warsaw the insurgents lost the Old Town at the beginning of September; thousands of fighters escaped through the sewers to the city centre, while the Germans massacred many of the wounded left behind. On 14 September Soviet and Polish troops took Praga on the east bank, and between 16 and 23 September soldiers of the Soviet-commanded 1st Polish Army tried to cross the Vistula to help the insurgents, suffering heavy losses before withdrawing. Stalin now allowed a single large American supply mission: on 18 September more than 100 bombers dropped containers over the city, but most fell into German hands. By the end of the month the insurgents held only a few districts and were discussing surrender.",
+          "In the north, Finland left the war. President Mannerheim accepted Moscow’s preconditions—a break with Germany and the expulsion of German troops—and a ceasefire took effect on 4–5 September. Under the Moscow Armistice of 19 September Finland returned to its 1940 borders, ceded the Arctic region of Petsamo, leased the Porkkala peninsula near Helsinki to the Soviets as a naval base, and agreed to pay reparations of 300 million US dollars in goods over six years. It kept its independence and its democracy, but it now had to fight its former German allies in Lapland, where the retreating Germans laid the land to waste.",
+          "The Red Army also struck in the Baltic states and the Carpathians. A new offensive began on 14 September, Tallinn fell on 22 September, and by the end of the month almost all of Estonia was in Soviet hands; tens of thousands of Estonians and Latvians fled by sea to Sweden and Germany. From 8 September Soviet troops and the Czechoslovak Army Corps of General Ludvík Svoboda attacked the Dukla Pass in the Carpathians to reach the Slovak insurgents. The fighting in the mountains was among the costliest of the autumn, and the pass fell only on 6 October. Even this sacrifice could not save the Slovak uprising."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Deportations to the Very End",
+        "paragraphs": [
+          "On 3 September the last transport from the Westerbork transit camp in the Netherlands to Auschwitz left with 1,019 Jews on board, among them Anne Frank, her sister Margot and their parents. They arrived three days later. Otto Frank was separated from his wife and daughters at the ramp; Edith Frank would die in Auschwitz in January 1945, and Anne and Margot would be moved to Bergen-Belsen at the end of October. Of the eight people who had hidden in the secret annex, only Otto survived the war. On the day the train left, Allied tanks were entering Brussels. The Franks were among some 107,000 Jews deported from the Netherlands during the war; only a few thousand of them survived.",
+          "As the Red Army approached, the SS tried to erase witnesses. On 19 September, days before Soviet troops arrived, guards at Klooga, a labour camp in Estonia, murdered about 2,000 prisoners, most of them Jews. Soviet soldiers who reached the camp on 28 September found the evidence of the massacre and a handful of survivors who had hidden. Most of Estonia’s own Jews had been murdered in 1941; the victims at Klooga had largely been brought from ghettos in Lithuania, above all from Vilnius.",
+          "Even now the deportations continued. On 28 September the first of eleven transports left the Theresienstadt ghetto, near Prague, for Auschwitz; by the end of October about 18,000 people had been sent, most of whom were murdered on arrival. In Slovakia, the Germans used the uprising as a pretext to resume the deportation of the Jews who had so far been spared. For the Jews of Europe, the Allied advance often came too late. Theresienstadt held many elderly people, artists and veterans of the First World War; only months earlier the Nazis had shown it to a Red Cross delegation as a model Jewish settlement."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Peleliu, Morotai and the Road to the Philippines",
+        "paragraphs": [
+          "In early September Admiral William Halsey’s carrier aircraft struck the Philippines and found Japanese air defences surprisingly weak. Halsey urged that intermediate operations be cancelled and that the invasion of the central Philippines be brought forward. On 15 September the Joint Chiefs of Staff, meeting at Quebec, agreed to land on Leyte on 20 October, two months earlier than planned; Nimitz backed the idea at once, and MacArthur’s chief of staff accepted on his behalf while the general was at sea under radio silence. But the landing on Peleliu, in the Palau Islands, went ahead as scheduled on the same day. The decision sped up the whole timetable of the Pacific war.",
+          "The commander of the 1st Marine Division expected a short battle. Instead, Colonel Nakagawa Kunio’s garrison of about 10,000–11,000 men had turned the island’s coral ridges into a maze of caves and tunnels and, unlike earlier Japanese garrisons, did not waste its strength in mass charges. In heat that often exceeded 40°C, the Marines fought for every ridge of the Umurbrogol, which they called ‘Bloody Nose Ridge’. The battle dragged on until late November. The 1st Marine Division alone suffered some 6,500 casualties, and nearly all the Japanese defenders died. Whether Peleliu’s airfield was worth the cost has been debated ever since.",
+          "Elsewhere MacArthur’s troops landed almost unopposed on Morotai, in the Moluccas, on 15 September to build airfields for the coming campaign, and the navy occupied the atoll of Ulithi, which became a huge forward anchorage for the fleet. In China, Japan’s Ichi-Go offensive threatened Guilin, and relations between Chiang Kai-shek and his American chief of staff, General Joseph Stilwell, reached breaking point after Roosevelt demanded that Stilwell be given command of all Chinese forces. The crisis would end with Stilwell’s recall in October."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Quebec, the Morgenthau Plan and the Future of Germany",
+        "paragraphs": [
+          "From 12 to 16 September Roosevelt and Churchill met again in Quebec, at the conference code-named Octagon. They agreed that a British fleet would fight alongside the Americans in the Pacific, settled the zones that British and American troops would occupy in Germany—the British in the north-west, the Americans in the south-west—and discussed the continuation of American Lend-Lease aid to Britain after Germany’s defeat, which Britain’s bankrupt economy badly needed. Churchill wanted Britain to be seen as a real power in the Pacific after the war; some American naval commanders, notably Admiral Ernest King, were less than eager for British help.",
+          "The conference is best remembered for the Morgenthau Plan. US Treasury Secretary Henry Morgenthau proposed to destroy Germany’s war industries, strip the Ruhr and the Saar of heavy industry and turn the country into a mainly agricultural land. On 15 September Roosevelt and Churchill initialled a memorandum based on his ideas. Secretary of State Cordell Hull and Secretary of War Henry Stimson were appalled, and when the plan leaked to the press later in the month the outcry was loud; Goebbels seized on it to tell Germans what defeat would mean. Roosevelt quietly backed away, but the plan’s punitive spirit influenced early occupation policy.",
+          "On 18 September, at Roosevelt’s home at Hyde Park, the two leaders also signed a secret aide-mémoire on the atomic bomb, agreeing to continue Anglo-American cooperation after the war and to keep the project from the Soviets. Back in Washington the Dumbarton Oaks talks between the US, Britain and the Soviet Union ended on 28 September without agreement on the veto, and China joined the second phase. On 23 September Roosevelt opened his campaign for a fourth term with a mocking, confident speech that answered Republican attacks on his dog, Fala."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: The Red Army on the Thracian Border",
+      "paragraphs": [
+        "September transformed Turkey’s strategic position. Bulgaria, its neighbour in Thrace, had been a German ally; now, after the Soviet declaration of war on 5 September and the coup of 9 September, it was occupied by the Red Army and governed by a communist-led coalition. Not since the Russo-Turkish war of 1877–78 had Russian armies stood so close to the approaches to Istanbul. The German threat that had haunted Ankara since 1941 was gone, but a Soviet one was taking its place, and the future of the Straits was likely to be raised as soon as the war ended.",
+        "Ankara adjusted its diplomacy. On 13 September Prime Minister Saracoğlu handed the Foreign Ministry to Hasan Saka, who would lead Turkish diplomacy into the post-war years. The last German U-boats in the Black Sea, cut off by the collapse of Romania and Bulgaria, were scuttled by their crews off the Turkish coast in early September, and the sailors were interned in Turkey. Turkish troops remained on guard in Thrace, while the government sought reassurance from Britain and, increasingly, from the United States. Ankara also expected renewed Allied pressure to enter the war, while Moscow watched every Turkish move with suspicion.",
+        "At home, the government also sent signals abroad. On 7 September the ‘Racism–Turanism’ trial opened in Istanbul against pan-Turkist nationalists, among them Nihal Atsız, Zeki Velidi Togan and Alparslan Türkeş, who had been arrested after demonstrations in May 1944 and whom President İnönü had publicly condemned. Pan-Turkism dreamed of uniting the Turkic peoples of the Soviet Union with Turkey, and many observers saw the trial as a message to Moscow that Ankara would not tolerate anti-Soviet agitation. The sentences handed down in 1945 were later overturned, and in 1947 the defendants were acquitted."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Except possibly for a last few shots, the Battle of London is over.",
+        "speaker": "Duncan Sandys",
+        "role": "British minister in charge of countermeasures against the V-weapons",
+        "date": "1944-09-07",
+        "context": "Press conference in London on the defeat of the V-1 campaign—the day before the first V-2 rocket fell on the city.",
+        "sourceIds": [
+          "g11-123"
+        ]
+      },
+      {
+        "quote": "This programme for eliminating the war-making industries in the Ruhr and in the Saar is looking forward to converting Germany into a country primarily agricultural and pastoral in its character.",
+        "speaker": "Franklin D. Roosevelt and Winston S. Churchill",
+        "role": "US President and British Prime Minister",
+        "date": "1944-09-15",
+        "context": "Memorandum on Germany, based on Henry Morgenthau’s proposals, initialled by both leaders at the Second Quebec Conference.",
+        "sourceIds": [
+          "g11-125",
+          "g11-124"
+        ]
+      },
+      {
+        "quote": "These Republican leaders have not been content with attacks on me, or my wife, or on my sons. No, not content with that, they now include my little dog, Fala.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "President of the United States",
+        "date": "1944-09-23",
+        "context": "Speech to the International Brotherhood of Teamsters in Washington that opened his campaign for a fourth term.",
+        "sourceIds": [
+          "g11-126"
+        ]
+      },
+      {
+        "quote": "I remain Market Garden’s unrepentant advocate.",
+        "speaker": "Bernard Law Montgomery",
+        "role": "Field Marshal, commander of the 21st Army Group",
+        "date": "1958",
+        "context": "Looking back on the Arnhem operation in his Memoirs (1958), in which he blamed its failure mainly on a lack of support and resources.",
+        "sourceIds": [
+          "g11-118"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Antony Beevor",
+        "work": "Arnhem: The Battle for the Bridges, 1944 (2018)",
+        "point": "Beevor argues that Market Garden was fatally flawed from the start—built on over-optimism about German weakness, with landing zones too far from the Arnhem bridge and everything depending on a single road—and that Dutch civilians paid the heaviest price for its failure.",
+        "sourceIds": [
+          "g11-117"
+        ]
+      },
+      {
+        "historian": "Max Hastings",
+        "work": "Armageddon: The Battle for Germany, 1944–45 (2004)",
+        "point": "Hastings counts the failure to clear the Scheldt approaches to Antwerp in September among the great Allied mistakes of the campaign: it left the armies short of supplies all autumn and helped the Germans to recover.",
+        "sourceIds": [
+          "g11-121"
+        ]
+      },
+      {
+        "historian": "Michael J. Neufeld",
+        "work": "The Rocket and the Reich (1995)",
+        "point": "Neufeld shows that the V-2 was militarily almost useless and that more people died building it—prisoners worked to death in the Mittelwerk—than were killed by it in its attacks.",
+        "sourceIds": [
+          "g11-122"
+        ]
+      },
+      {
+        "historian": "Michael Beschloss",
+        "work": "The Conquerors (2002)",
+        "point": "Beschloss traces how Roosevelt embraced and then backed away from the Morgenthau Plan once it provoked opposition in his cabinet and the press, while noting that its punitive spirit lingered in early American occupation policy.",
+        "sourceIds": [
+          "g11-124"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 35,000",
+        "label": "Allied airborne soldiers flown in by parachute and glider during Market Garden"
+      },
+      {
+        "value": "≈ 10,000 → ≈ 2,400",
+        "label": "British and Polish airborne troops who fought north of the Rhine → survivors brought back across the river"
+      },
+      {
+        "value": "3",
+        "label": "People killed by the first V-2 to hit London (Chiswick, 8 September)"
+      },
+      {
+        "value": "≈ 2,700",
+        "label": "Londoners killed by V-2 rockets by the end of March 1945"
+      },
+      {
+        "value": "$300 million",
+        "label": "Reparations in goods that Finland agreed to pay the USSR over six years"
+      },
+      {
+        "value": "1,019",
+        "label": "People on the last transport from Westerbork to Auschwitz (3 September), including Anne Frank"
+      },
+      {
+        "value": "≈ 2,000",
+        "label": "Prisoners murdered by the SS at Klooga, Estonia, on 19 September"
+      },
+      {
+        "value": "≈ 20,000",
+        "label": "Dutch civilians who died in the ‘Hunger Winter’ that followed the September railway strike"
+      }
+    ],
+    "whyItMatters": "September 1944 was the month when the Western Allies’ hope of ending the war that year ran out—at Arnhem and on the banks of the Scheldt—while Germany rebuilt a defensive front on its own borders. The first V-2s opened the age of the ballistic missile. In the east, Bulgaria’s and Finland’s exits completed the collapse of Germany’s alliances, and Soviet power reached deep into the Balkans. At Quebec the Allies argued about how harshly to treat a defeated Germany. For Turkey, the arrival of the Red Army on its Thracian border meant that Soviet pressure, not German, would now shape its diplomacy. And the Dutch ‘Hunger Winter’ that began in its wake showed that the war’s cost to civilians was far from over."
+  },
+  "tr": {
+    "title": "Anvers, Arnhem ve İlk V-2'ler",
+    "dek": "Brüksel ve Anvers soluksuz bir takiple kurtarıldı, ilk balistik füzeler Londra'ya düştü, Bulgaristan ve Finlandiya savaştan çekildi; Arnhem'deki kumar ise 1944'te zafer umudunu bitirdi.",
+    "summary": [
+      "Eylül başında Batı'daki Alman ordusu dağılıyor gibi görünüyordu. İngiliz tankları Belçika'yı bir uçtan bir uca geçerek 3 Eylül'de Brüksel'i, ertesi gün de büyük liman şehri Anvers'i kurtardı; pek çok Müttefik askeri savaşın Noel'e kadar biteceğine inanıyordu. Ama ikmal hatları yüzlerce kilometre geriye, Normandiya'ya uzanıyordu; Anvers'in denize açılan yolu Almanların elindeydi ve Almanlar Reich'ın sınırlarında yeni bir cephe kurdu. Montgomery 17 Eylül'de, Arnhem'de Ren'in öbür yakasına sıçramak için o güne kadarki en büyük hava indirme harekâtı olan Market Garden'ı başlattı. Harekât başarısız oldu; onunla birlikte savaşı 1944'te bitirme umudu da söndü.",
+      "8 Eylül'de, sesten hızlı ve hiçbir uyarı vermeden gelen ilk V-2 roketleri Paris'e ve Londra'ya düştü. Doğuda Sovyetler Birliği, 9 Eylül'de komünistlerin önderlik ettiği bir darbeyle hükûmeti devrilecek olan Bulgaristan'a savaş ilan etti; Finlandiya 19 Eylül'de Moskova'da ateşkes antlaşması imzaladı. Varşova tek başına savaşmayı sürdürdü. Pasifik'te ABD deniz piyadeleri Peleliu'ya çıktı; kısa sürmesi beklenen muharebe savaşın en kanlılarından birine dönüştü. Quebec'te Roosevelt ve Churchill, Almanya'yı bir tarım ülkesine çevirmeyi öngören Morgenthau Planı'nı parafladı, sonra sessizce rafa kaldırdı. Türkiye için Bulgaristan'daki Sovyet birlikleri, Kızıl Ordu'nun artık Trakya sınırında durduğu anlamına geliyordu."
+    ],
+    "keyDates": [
+      {
+        "date": "1944-09-01",
+        "text": "Eisenhower Fransa'daki Müttefik kara kuvvetlerinin komutasını doğrudan üstlenir; Montgomery mareşalliğe terfi eder; Kanada birlikleri 1942'deki felaketle biten baskının yaşandığı Dieppe'e girer."
+      },
+      {
+        "date": "1944-09-02",
+        "text": "Varşova'nın Eski Şehir'ini savunanlar lağımlardan şehir merkezine kaçtıktan sonra Almanlar semti ele geçirir."
+      },
+      {
+        "date": "1944-09-03",
+        "text": "İngiliz Muhafız Zırhlı Tümeni Brüksel'i kurtarır; Fransız ve Amerikan birlikleri Lyon'a girer; Westerbork'tan Auschwitz'e giden son tren, aralarında Anne Frank ve ailesinin de bulunduğu 1.019 kişiyle yola çıkar."
+      },
+      {
+        "date": "1944-09-04",
+        "text": "İngiliz 11. Zırhlı Tümeni, rıhtımları büyük ölçüde sağlam olan Anvers'i ele geçirir; Finlandiya ile Sovyetler Birliği arasındaki ateşkes yürürlüğe girer."
+      },
+      {
+        "date": "1944-09-05",
+        "text": "Sovyetler Birliği Bulgaristan'a savaş ilan eder; Hollanda'da kurtuluş söylentileri, işbirlikçilerin kaçıştığı 'Çılgın Salı'ya (Dolle Dinsdag) yol açar."
+      },
+      {
+        "date": "1944-09-07",
+        "text": "Londra'da Duncan Sandys basına V-1'lere karşı 'Londra Muharebesi'nin bittiğini söyler; İstanbul'da Turancı eylemcilerin yargılandığı 'Irkçılık-Turancılık' davası başlar."
+      },
+      {
+        "date": "1944-09-08",
+        "text": "İlk V-2 roketleri sabah Paris'e, akşam Batı Londra'daki Chiswick'e düşer ve üç kişiyi öldürür; Kızıl Ordu Bulgaristan'a girer, Bulgaristan Almanya'ya savaş ilan eder; Dukla Geçidi'ne yönelik Sovyet-Çekoslovak Karpat taarruzu başlar."
+      },
+      {
+        "date": "1944-09-09",
+        "text": "Komünistlerin önderlik ettiği Vatan Cephesi Sofya'da iktidarı ele geçirir; Kimon Georgiev başbakan olur."
+      },
+      {
+        "date": "1944-09-10",
+        "text": "Amerikan birlikleri Lüksemburg şehrini kurtarır."
+      },
+      {
+        "date": "1944-09-11",
+        "text": "Bir ABD devriyesi ilk kez Alman sınırını geçer; Riviera çıkarmasının birlikleri, Normandiya'dan gelenlerle Dijon yakınlarında birleşir (11-12 Eylül)."
+      },
+      {
+        "date": "1944-09-12",
+        "text": "Le Havre teslim olur; Romanya Moskova'da ateşkes antlaşması imzalar; Roosevelt ve Churchill İkinci Quebec Konferansı'nı açar (12-16 Eylül)."
+      },
+      {
+        "date": "1944-09-13",
+        "text": "Hasan Saka Türkiye'nin dışişleri bakanı olur."
+      },
+      {
+        "date": "1944-09-14",
+        "text": "Sovyet ve Polonya birlikleri Varşova'nın Vistül'ün doğu yakasındaki semti Praga'yı alır; Riga'ya yönelik Sovyet Baltık taarruzu başlar."
+      },
+      {
+        "date": "1944-09-15",
+        "text": "ABD deniz piyadeleri Palau Adaları'ndaki Peleliu'ya, MacArthur'un birlikleri Morotai'ye çıkar; Quebec'te Roosevelt ve Churchill Morgenthau memorandumunu parafe eder; ABD Genelkurmay Başkanları Leyte çıkarmasını 20 Ekim'e öne çeker."
+      },
+      {
+        "date": "1944-09-17",
+        "text": "Market Garden Harekâtı, Eindhoven, Nijmegen ve Arnhem yakınlarına yapılan hava indirmeleriyle başlar; sürgündeki Hollanda hükûmeti demiryolu grevi çağrısı yapar."
+      },
+      {
+        "date": "1944-09-18",
+        "text": "100'ü aşkın ABD bombardıman uçağı Varşova'ya erzak atar, ama çoğu Almanların eline geçer; Roosevelt ve Churchill atom alanında işbirliğine dair Hyde Park muhtırasını imzalar."
+      },
+      {
+        "date": "1944-09-19",
+        "text": "Finlandiya Moskova Ateşkesi'ni imzalar; SS gardiyanları Estonya'daki Klooga'da yaklaşık 2.000 mahkûmu katleder; Brest'teki Alman garnizonu teslim olur."
+      },
+      {
+        "date": "1944-09-20",
+        "text": "ABD 82. Hava İndirme Tümeni'nin paraşütçüleri kanvas botlarla Waal Nehri'ni geçer ve İngiliz tanklarıyla birlikte Nijmegen karayolu köprüsünü ele geçirir."
+      },
+      {
+        "date": "1944-09-21",
+        "text": "Arnhem köprüsündeki Yarbay John Frost'un askerleri teslim olmak zorunda kalır; Polonya Paraşüt Tugayı Driel'e atlar; aralarında bir Yunan tugayının da bulunduğu Müttefik birlikleri Rimini'ye girer."
+      },
+      {
+        "date": "1944-09-22",
+        "text": "Sovyet birlikleri Estonya'nın başkenti Tallinn'i alır; Boulogne'daki Alman garnizonu teslim olur."
+      },
+      {
+        "date": "1944-09-23",
+        "text": "Başkan Roosevelt, Washington'da Teamsters Sendikası'na yaptığı 'Fala konuşması'yla yeniden seçim kampanyasını başlatır."
+      },
+      {
+        "date": "1944-09-25",
+        "text": "Hitler, 16-60 yaş arasındaki bütün erkekleri kapsayan bir milis gücü olan Volkssturm'u kuran kararnameyi imzalar; o gece İngiliz 1. Hava İndirme Tümeni'nden sağ kalanlar Ren'in öte yakasına çekilmeye başlar."
+      },
+      {
+        "date": "1944-09-26",
+        "text": "Caserta Anlaşması, Yunan direniş kuvvetlerini İngiliz general Ronald Scobie'nin komutasına verir."
+      },
+      {
+        "date": "1944-09-28",
+        "text": "Bir dizi sürgün treninin ilki, Theresienstadt gettosundaki Yahudileri Auschwitz'e götürür."
+      },
+      {
+        "date": "1944-09-29",
+        "text": "Dumbarton Oaks görüşmelerinin ABD, İngiltere ve Çin arasındaki ikinci aşaması başlar."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-west",
+        "heading": "Seine'den Anvers'e",
+        "paragraphs": [
+          "Falaise'den sonra Müttefik ilerleyişi soluksuz bir takibe dönüştü. Korgeneral Brian Horrocks'un 30. Kolordusu'na bağlı İngiliz tankları yaklaşık bir haftada 400 kilometre kadar yol aldı. 3 Eylül'de Muhafız Zırhlı Tümeni coşkulu kalabalıklar arasında Brüksel'e girdi; 4 Eylül'de de 11. Zırhlı Tümen, Avrupa'nın en büyük limanlarından biri olan Anvers'i ele geçirdi. Rıhtımların havaya uçurulmasını önlemekte Belçika direnişinin büyük payı vardı. Amerikan orduları 8 Eylül'de Liège'i, 10 Eylül'de Lüksemburg'u kurtardı; Kanada birlikleri de 1942'deki baskında pek çok yurttaşlarının öldüğü Dieppe'e girdi.",
+          "Ne var ki Almanlar, limanı denize bağlayan 80 kilometrelik Schelde (Escaut) halicinin kıyılarını tuttukça Anvers hiçbir işe yaramıyordu. Gözünü Ren'e dikmiş olan Montgomery haliçteki Almanları temizlemeyi öncelik saymadı; Alman 15. Ordusu'nun büyük bölümü halici geçerek adalarda ve kıyılarda tahkim edilmiş mevziler kurdu. Anvers'in açılması Kanadalılara sular altındaki polder arazisinde iki aylık bir savaşa mal olacak, ilk ikmal gemisi ancak 28 Kasım'da limana yanaşabilecekti. Pek çok tarihçi bunu harekâtın en pahalıya patlayan Müttefik hatalarından biri sayar.",
+          "Bu arada Müttefik orduları akaryakıt ve cephane sıkıntısına düşmüştü. Neredeyse her şey hâlâ cephenin yüzlerce kilometre gerisindeki Normandiya kıyıları ve Cherbourg üzerinden, 'Red Ball Express' adı verilen kamyon konvoylarıyla taşınıyordu. Patton'ın 3. Ordusu Mosel Nehri'nde durmak zorunda kaldı. 1 Eylül'de Eisenhower kara savaşının komutasını doğrudan üstlendi. Aynı gün mareşalliğe terfi eden Montgomery, Almanya'nın sanayi kalbi Ruhr'a doğru kuzeyde tek ve güçlü bir darbe yapılması için bastırıyordu; Eisenhower geniş bir cephede ilerlemeyi tercih etti, ama Montgomery'nin bir sonraki planına öncelik vermeyi kabul etti.",
+          "Almanlar bu duraklamadan, kendi deyişleriyle 'Batı'daki mucize'yi yaratmak için yararlandı. Mareşal Model dağınık askerleri, eğitim birliklerini ve geri hizmetlerdeki erleri yeni birliklerde topladı ve Müttefiklerin Siegfried Hattı dediği eski Westwall tahkimatına yerleştirdi. 11 Eylül'de bir Amerikan devriyesi ilk kez Alman sınırını geçti; ay ortasında ABD birlikleri Aachen'ın eteklerinde ve karanlık Hürtgen Ormanı'nda çarpışıyordu. Bretanya'da Brest limanı ancak 19 Eylül'de, şehri harabeye çeviren bir kuşatmanın ardından düştü. Dijon yakınlarında ise 11-12 Eylül'de Riviera çıkarmasının birlikleri Normandiya'dan gelenlerle el sıkıştı."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Market Garden: Arnhem Köprüsü",
+        "paragraphs": [
+          "Montgomery'nin planı Market Garden Harekâtı, seferin en cüretkâr Müttefik kumarıydı. 'Market' bölümünde üç buçuk hava indirme tümeni, Hollanda'da kuzeye uzanan tek bir yol boyunca inecekti: ABD 101. Tümeni Eindhoven yakınlarına, ABD 82. Tümeni Grave ve Nijmegen çevresine, İngiliz 1. Hava İndirme Tümeni ile bir Polonya paraşüt tugayı da Aşağı Ren üzerindeki Arnhem'e. 'Garden' bölümünde 30. Kolordu'nun tankları ele geçirilen köprülerden geçerek bu yol boyunca iki üç günde 100 kilometre kadar ilerleyecekti. Plan tutarsa Müttefikler Ren'i geçmiş, Westwall'un kuzey ucunu dolanmış ve Ruhr'a uzanacak konuma gelmiş olacaktı.",
+          "Harekât 17 Eylül'de gün ışığında başladı; zamanla 35.000 kadar hava indirme askeri paraşüt ve planörle bölgeye taşındı. Ama planın ciddi zaafları vardı. Her tümeni tek seferde taşıyacak kadar uçak yoktu; İngilizlerin iniş bölgeleri Arnhem köprüsüne on kilometre kadar uzaktaydı; telsizler çalışmadı; Normandiya'da hırpalanmış ama hâlâ tehlikeli iki SS panzer tümeni Arnhem yakınlarında toparlanıyordu ve Hollanda direnişinin uyarıları ile hava fotoğrafları ciddiye alınmadı. 30. Kolordu, Amerikalıların 'Cehennem Otoyolu' dediği tek bir yüksek yol üzerinden savaşarak ilerlemek zorundaydı. Nijmegen köprüsü ancak 20 Eylül'de, 82. Tümen'in askerleri geniş Waal Nehri'ni ağır ateş altında derme çatma kanvas botlarla geçtikten sonra alınabildi.",
+          "Arnhem'de karayolu köprüsünün kuzey ucuna yalnızca Yarbay John Frost komutasındaki bir tabur ulaşabildi. Bu tabur tanklara ve topçuya karşı 21 Eylül'e kadar, kimsenin beklemediği kadar uzun direndi. İngiliz tümeninin geri kalanı Oosterbeek'te gittikçe daralan bir çembere sıkıştı; General Stanisław Sosabowski'nin 21 Eylül'de Driel'e atlayan Polonya tugayı ise nehri yeterli güçle geçemedi. 25'i 26 Eylül'e bağlayan gece sağ kalanlar küçük teknelerle Ren'in öte yakasına çekildi. Nehrin kuzeyinde savaşan yaklaşık 10.000 askerden ancak 2.400 kadarı geri dönebildi; geri kalanlar öldü, yaralandı ya da esir düştü.",
+          "Montgomery sonradan Market Garden'ın 'yüzde 90 başarılı' olduğunu ileri sürdü; ama harekâtın vazgeçilmez tek hedefi olan Ren üzerindeki köprü alınamamıştı ve savaş 1944'te bitmeyecekti. Hollandalılar korkunç bir bedel ödedi. Londra'daki sürgün hükûmetleri 17 Eylül'de taarruza destek için demiryolu grevi çağrısı yapmıştı; Almanlar buna Batı Hollanda'ya gıda taşınmasını engelleyerek karşılık verdi. Sert bir kışla birleşen bu abluka, 1944-45'te yaklaşık 20.000 Hollandalı sivilin hayatını kaybettiği 'Açlık Kışı'na yol açtı. Almanlar ayrıca Arnhem'in bütün halkını evlerinden çıkardı."
+        ]
+      },
+      {
+        "theater": "science-tech",
+        "heading": "V-2: Uyarısız Gelen Silah",
+        "paragraphs": [
+          "Alman 'intikam silahlarına' karşı önlemlerden sorumlu bakan Duncan Sandys, 7 Eylül'de basına V-1 uçan bombasına karşı savaşın bittiğini söyledi. Ertesi sabah bir V-2 roketi Paris'e düştü; akşam da bir başkası Batı Londra'da, Chiswick'teki Staveley Road'da patlayarak aralarında üç yaşında bir kız çocuğunun da bulunduğu üç kişiyi öldürdü. V-2 dünyanın ilk uzun menzilli balistik füzesiydi. Geldiği duyulabilen ve düşürülebilen V-1'in aksine V-2 çok yükseklerden sesten hızlı düşüyordu; bu yüzden kurbanlarına hiçbir uyarı ulaşmıyor, fırlatma yerlerini bulup ele geçirmekten başka bir savunma yolu bulunmuyordu.",
+          "İngiliz hükûmeti haftalarca yeni saldırılar hakkında kamuoyuna hiçbir açıklama yapmadı; Churchill saldırıları resmen ancak 10 Kasım'da kabul etti. Mart 1945'in sonuna kadar İngiltere'ye, çoğu Londra'ya olmak üzere binden fazla V-2 düştü ve yalnızca başkentte yaklaşık 2.700 kişi öldü. Müttefikler Anvers limanını kullanmaya başladıktan sonra bu şehir daha da büyük bir hedef hâline geldi: Belçika'nın bu liman kenti, V silahlarıyla dünyada en çok vurulan yer oldu. Bu sessizlik hem paniği önlemek hem de Almanların roketlerinin nereye düştüğünü öğrenmesini engellemek içindi.",
+          "Askerî açıdan V-2 hiçbir şeyi değiştirmedi: roketler hassas biçimde hedeflenemiyordu ve muazzam maliyetlerine göre sınırlı hasar veriyordu. Asıl insani bedeli ise kullanımı kadar üretimindeydi. 1944'ten itibaren roketler Harz Dağları'nda, Nordhausen yakınlarındaki devasa bir yeraltı fabrikası olan Mittelwerk'te, Mittelbau-Dora toplama kampının mahkûmlarına monte ettiriliyordu; bu mahkûmlardan binlercesi açlıktan, hastalıktan, bitkinlikten ve gördükleri vahşetten öldü. Roketi tasarlayan mühendisler, aralarında Wernher von Braun da olmak üzere, sonradan ABD ve Sovyetler Birliği için roket yapacaktı. V-2, hem uzay çağının hem de nükleer füzelerin karanlık atasıydı."
+        ]
+      },
+      {
+        "theater": "balkans",
+        "heading": "Bulgaristan Saf Değiştiriyor",
+        "paragraphs": [
+          "Bulgaristan Mart 1941'de Mihver'e katılmış, Yunan ve Yugoslav Makedonyası ile Trakya'nın geniş kısımlarını işgal etmiş, Aralık 1941'de İngiltere ve ABD'ye savaş ilan etmişti; ama pek çok Bulgarın geleneksel bir yakınlık duyduğu Sovyetler Birliği'ne hiçbir zaman savaş ilan etmemişti. Romanya'nın çöküşünden sonra Sofya hükûmeti Batılı Müttefiklerle barış yapmak için umutsuzca çabaladı. Ama önce Moskova davrandı: 5 Eylül'de Sovyetler Birliği Bulgaristan'a savaş ilan etti. 8 Eylül'de Kızıl Ordu Tuna sınırını hiçbir direnişle karşılaşmadan geçti; aynı akşam Bulgaristan Almanya'ya savaş ilan etti.",
+          "9 Eylül'de komünistlerin ağırlıkta olduğu, ama subayları ve tarımcıları da içeren bir koalisyon olan Vatan Cephesi Sofya'da iktidarı ele geçirdi; Kimon Georgiev başbakan oldu. Artık Sovyet komutasındaki Bulgar tümenleri kısa süre sonra Yugoslavya'da Almanlara karşı savaşıyordu. İçeride yeni rejim bir tasfiyeye girişti: komünistlerin denetimindeki 'halk mahkemeleri' eski naipleri, bakanları ve milletvekillerini yargıladı; 1945 başında binlerce kişi ölüm cezasına çarptırıldı. Bulgaristan bir bağımlılık biçimini bir başkasıyla değiştirmişti. Yeni hükûmet, Bulgaristan'ın işgal ettiği Yunan ve Yugoslav topraklarından çekilmeyi de kabul etmek zorunda kalacaktı.",
+          "Balkanlar'ın bütün haritası değişiyordu. Romanya 12 Eylül'de Moskova'da ateşkes antlaşmasını imzaladı ve Sovyet orduları batıya, Yugoslavya'ya ve Macaristan'a yöneldi. Tito ay sonunda gizlice Moskova'ya uçup Belgrad'a ortak bir saldırı konusunda Stalin'le anlaştı. Yunanistan'da Almanlar çekilmeye hazırlanıyordu; 26 Eylül'de imzalanan Caserta Anlaşması, sürgündeki Yunan hükûmetinin dönüşüne hazırlık olarak Yunan direniş kuvvetlerini, yani komünist önderlikli ELAS'ı ve daha küçük, komünist olmayan EDES'i İngiliz general Ronald Scobie'nin komutasına verdi. Bu gelişmeler kısa süre sonra Churchill'i Balkanlar'ın geleceğini doğrudan Stalin'le konuşmaya yöneltecekti."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Varşova'nın Can Çekişmesi, Baltık ve Finlandiya'nın Savaştan Çıkışı",
+        "paragraphs": [
+          "Varşova'da ayaklanmacılar Eylül başında Eski Şehir'i kaybetti; binlerce savaşçı lağımlardan geçerek şehir merkezine kaçtı, Almanlar ise geride kalan yaralıların pek çoğunu katletti. 14 Eylül'de Sovyet ve Polonya birlikleri doğu yakadaki Praga'yı aldı; 16-23 Eylül arasında Sovyet komutasındaki 1. Polonya Ordusu'nun askerleri ayaklanmacılara yardım etmek için Vistül'ü geçmeye çalıştı, ağır kayıplar verdikten sonra geri çekildi. Stalin artık tek bir büyük Amerikan ikmal uçuşuna izin verdi: 18 Eylül'de 100'ü aşkın bombardıman uçağı şehrin üzerine malzeme kapları bıraktı, ama bunların çoğu Almanların eline geçti. Ay sonunda ayaklanmacılar yalnızca birkaç semti tutuyor ve teslim olmayı tartışıyordu.",
+          "Kuzeyde Finlandiya savaştan çekildi. Cumhurbaşkanı Mannerheim, Moskova'nın ön koşullarını (Almanya ile ilişkilerin kesilmesi ve Alman birliklerinin ülkeden çıkarılması) kabul etti ve 4-5 Eylül'de ateşkes yürürlüğe girdi. 19 Eylül'deki Moskova Ateşkesi'yle Finlandiya 1940 sınırlarına döndü, Kuzey Buz Denizi kıyısındaki Petsamo bölgesini bıraktı, Helsinki yakınlarındaki Porkkala yarımadasını deniz üssü olarak Sovyetlere kiraladı ve altı yılda mal olarak 300 milyon ABD doları tazminat ödemeyi kabul etti. Bağımsızlığını ve demokrasisini korudu; ama şimdi Laponya'da eski Alman müttefiklerine karşı savaşmak zorundaydı. Geri çekilen Almanlar bölgeyi harabeye çevirdi.",
+          "Kızıl Ordu Baltık ülkelerinde ve Karpatlar'da da saldırıya geçti. 14 Eylül'de yeni bir taarruz başladı, Tallinn 22 Eylül'de düştü ve ay sonunda Estonya'nın neredeyse tamamı Sovyetlerin elindeydi; on binlerce Estonyalı ve Letonyalı denizden İsveç'e ve Almanya'ya kaçtı. 8 Eylül'den itibaren Sovyet birlikleri ve General Ludvík Svoboda'nın Çekoslovak Kolordusu, Slovak ayaklanmacılara ulaşmak için Karpatlar'daki Dukla Geçidi'ne saldırdı. Dağlardaki çarpışmalar sonbaharın en pahalıya mal olanları arasındaydı; geçit ancak 6 Ekim'de düşecekti. Bu ağır fedakârlık bile Slovak ayaklanmasını kurtarmaya yetmedi."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Son Ana Kadar Süren Sürgünler",
+        "paragraphs": [
+          "3 Eylül'de Hollanda'daki Westerbork geçiş kampından Auschwitz'e giden son tren, aralarında Anne Frank, ablası Margot ve anne babalarının da bulunduğu 1.019 Yahudiyle yola çıktı. Üç gün sonra vardılar. Otto Frank rampada eşinden ve kızlarından ayrıldı; Edith Frank Ocak 1945'te Auschwitz'de hayatını kaybedecek, Anne ile Margot ise Ekim sonunda Bergen-Belsen'e gönderilecekti. Gizli bölmede saklanan sekiz kişiden savaşı yalnızca Otto Frank atlatabildi. Trenin yola çıktığı gün Müttefik tankları Brüksel'e giriyordu. Frank ailesi, savaş boyunca Hollanda'dan sürülen yaklaşık 107.000 Yahudiden yalnızca biriydi; bunların ancak birkaç bini hayatta kalabildi.",
+          "Kızıl Ordu yaklaşırken SS tanıkları ortadan kaldırmaya çalışıyordu. 19 Eylül'de, Sovyet birliklerinin gelişinden yalnızca günler önce, Estonya'daki Klooga çalışma kampının gardiyanları çoğu Yahudi yaklaşık 2.000 mahkûmu katletti. Kampa 28 Eylül'de ulaşan Sovyet askerleri katliamın izleriyle ve saklanarak kurtulmayı başaran bir avuç insanla karşılaştı. Bu, geri çekilen Almanların Doğu Avrupa'nın dört bir yanında işlediği pek çok benzer suçtan yalnızca biriydi. Estonya'nın kendi Yahudilerinin çoğu 1941'de katledilmişti; Klooga'daki kurbanların büyük bölümü Litvanya'daki gettolardan, özellikle de Vilnius'tan getirilmişti.",
+          "Sürgünler şimdi bile sürüyordu. 28 Eylül'de Prag yakınlarındaki Theresienstadt gettosundan Auschwitz'e giden on bir trenin ilki yola çıktı; Ekim sonuna kadar yaklaşık 18.000 kişi gönderildi ve bunların çoğu varır varmaz katledildi. Slovakya'da Almanlar ayaklanmayı bahane ederek o güne kadar sürgünden kurtulmuş Yahudileri yeniden sürmeye başladı. Avrupa Yahudileri için Müttefiklerin ilerleyişi çoğu zaman çok geç geliyordu. Theresienstadt'ta pek çok yaşlı insan, sanatçı ve Birinci Dünya Savaşı gazisi tutuluyordu; Naziler daha birkaç ay önce burayı bir Kızılhaç heyetine 'örnek Yahudi yerleşimi' olarak göstermişti."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Peleliu, Morotai ve Filipinler Yolu",
+        "paragraphs": [
+          "Eylül başında Amiral William Halsey'nin uçak gemilerinden kalkan uçaklar Filipinler'e saldırdı ve Japon hava savunmasını şaşırtıcı ölçüde zayıf buldu. Halsey ara harekâtların iptal edilmesini ve Orta Filipinler'e çıkarmanın öne alınmasını önerdi. Quebec'te toplanan ABD Genelkurmay Başkanları 15 Eylül'de, planlanandan iki ay erken, 20 Ekim'de Leyte'ye çıkmaya karar verdi; Nimitz öneriyi hemen destekledi, telsiz sessizliği içinde denizde bulunan MacArthur adına da kurmay başkanı onay verdi. Ancak Palau Adaları'ndaki Peleliu'ya çıkarma aynı gün, planlandığı gibi yapıldı. Bu karar, Pasifik Savaşı'nın bütün takvimini önemli ölçüde hızlandırdı.",
+          "1. Deniz Piyade Tümeni'nin komutanı kısa bir muharebe bekliyordu. Oysa Albay Nakagawa Kunio'nun 10.000-11.000 kişilik garnizonu adanın mercan sırtlarını mağaralar ve tünellerden oluşan bir labirente çevirmişti; önceki Japon garnizonlarının aksine gücünü toplu hücumlarda da harcamadı. Sıcaklığın çoğu zaman 40 dereceyi aştığı bir ortamda deniz piyadeleri, 'Kanlı Burun Sırtı' adını verdikleri Umurbrogol'ün her sırtı için savaştı. Muharebe Kasım sonuna kadar sürdü. Yalnızca 1. Deniz Piyade Tümeni 6.500 kadar kayıp verdi; Japon savunucuların ise neredeyse hepsi öldü. Peleliu'daki havaalanının bu bedele değip değmediği o günden beri tartışılıyor.",
+          "Başka yerlerde MacArthur'un birlikleri 15 Eylül'de, gelecek harekât için havaalanları kurmak üzere Molukka Adaları'ndaki Morotai'ye neredeyse hiç direnişle karşılaşmadan çıktı; donanma da filonun dev bir ileri demirleme yeri hâline gelecek olan Ulithi atolünü işgal etti. Çin'de Japonya'nın Ichi-Go taarruzu Guilin'i tehdit ediyordu. Roosevelt'in Çin kuvvetlerinin tamamının komutasının General Joseph Stilwell'e verilmesini istemesinin ardından, Çan Kay-şek ile Amerikalı kurmay başkanı Stilwell arasındaki ilişkiler kopma noktasına geldi. Bu kriz, Ekim'de Stilwell'in geri çağrılmasıyla sonuçlanacaktı."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Quebec, Morgenthau Planı ve Almanya'nın Geleceği",
+        "paragraphs": [
+          "12-16 Eylül'de Roosevelt ve Churchill, 'Octagon' kod adlı konferansta Quebec'te yeniden bir araya geldi. Bir İngiliz filosunun Pasifik'te Amerikalılarla yan yana savaşmasını kararlaştırdılar; İngiliz ve Amerikan birliklerinin Almanya'da işgal edeceği bölgeleri belirlediler (İngilizler kuzeybatıyı, Amerikalılar güneybatıyı alacaktı) ve iflasın eşiğindeki İngiliz ekonomisinin muhtaç olduğu Amerikan Lend-Lease yardımının Almanya'nın yenilgisinden sonra da sürmesini görüştüler. Churchill, İngiltere'nin savaştan sonra da Pasifik'te gerçek bir güç olarak görülmesini istiyordu; başta Amiral Ernest King olmak üzere bazı Amerikan donanma komutanları ise İngiliz yardımına pek hevesli değildi.",
+          "Konferans en çok Morgenthau Planı ile hatırlanır. ABD Hazine Bakanı Henry Morgenthau, Almanya'nın savaş sanayisini yok etmeyi, Ruhr ve Saar bölgelerini ağır sanayiden arındırmayı ve ülkeyi esas olarak bir tarım ülkesine dönüştürmeyi önerdi. 15 Eylül'de Roosevelt ve Churchill onun fikirlerine dayanan bir memorandumu parafladı. Dışişleri Bakanı Cordell Hull ile Savaş Bakanı Henry Stimson dehşete düştü; plan ay sonunda basına sızınca büyük bir tepki doğdu. Goebbels da yenilginin Almanlar için ne anlama geleceğini göstermek için plana sarıldı. Roosevelt sessizce geri adım attı; ama planın cezalandırıcı ruhu ilk işgal politikalarını etkiledi.",
+          "18 Eylül'de, Roosevelt'in Hyde Park'taki evinde, iki lider atom bombası hakkında gizli bir muhtıra da imzaladı: İngiliz-Amerikan işbirliğini savaştan sonra da sürdürmeyi ve projeyi Sovyetlerden gizli tutmayı kararlaştırdılar. Washington'da ABD, İngiltere ve Sovyetler arasındaki Dumbarton Oaks görüşmeleri 28 Eylül'de veto konusunda uzlaşma sağlanamadan bitti ve ikinci aşamada Çin masaya oturdu. Roosevelt ise 23 Eylül'de dördüncü dönem kampanyasını, Cumhuriyetçilerin köpeği Fala'ya yönelik saldırılarına alaycı ve kendinden emin bir üslupla cevap verdiği bir konuşmayla açtı."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Kızıl Ordu Trakya Sınırında",
+      "paragraphs": [
+        "Eylül ayı Türkiye'nin stratejik konumunu kökten değiştirdi. Trakya'daki komşusu Bulgaristan bir Alman müttefikiydi; şimdi ise 5 Eylül'deki Sovyet savaş ilanı ve 9 Eylül darbesinden sonra Kızıl Ordu tarafından işgal edilmiş ve komünistlerin önderlik ettiği bir koalisyonca yönetilen bir ülkeydi. 1877-78 Osmanlı-Rus Savaşı'ndan beri Rus orduları İstanbul'un yollarına hiç bu kadar yaklaşmamıştı. 1941'den beri Ankara'nın kâbusu olan Alman tehdidi ortadan kalkmıştı; ama yerini bir Sovyet tehdidi alıyordu ve savaş biter bitmez Boğazlar meselesinin masaya gelmesi bekleniyordu.",
+        "Ankara diplomasisini yeni duruma uyarladı. 13 Eylül'de Başbakan Saracoğlu Dışişleri Bakanlığı'nı, Türk diplomasisini savaş sonrası yıllara taşıyacak olan Hasan Saka'ya devretti. Romanya ve Bulgaristan'ın çöküşüyle bağlantısı kesilen Karadeniz'deki son Alman denizaltıları, Eylül başında Türkiye kıyıları açığında mürettebatları tarafından batırıldı; denizciler Türkiye'de enterne edildi. Türk birlikleri Trakya'da tetikte beklerken hükûmet İngiltere'den ve giderek artan ölçüde ABD'den güvence arıyordu. Ankara, savaşa girmesi için Müttefiklerden yeni bir baskı geleceğini de bekliyordu; Moskova ise Türkiye'nin her adımını kuşkuyla izliyordu.",
+        "Hükûmet iç politikada da dışarıya mesajlar veriyordu. 7 Eylül'de İstanbul'da, Mayıs 1944'teki gösterilerin ardından tutuklanan ve Cumhurbaşkanı İnönü'nün kamuoyu önünde kınadığı, aralarında Nihal Atsız, Zeki Velidi Togan ve Alparslan Türkeş'in de bulunduğu Turancı milliyetçilerin yargılandığı 'Irkçılık-Turancılık' davası başladı. Turancılık, Sovyetler Birliği'ndeki Türk halklarını Türkiye ile birleştirmeyi hayal ediyordu; pek çok gözlemci davayı, Ankara'nın Sovyet karşıtı kışkırtmalara göz yummayacağına dair Moskova'ya verilmiş bir mesaj olarak gördü. 1945'te verilen cezalar sonradan bozuldu ve sanıklar 1947'de beraat etti."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Belki son birkaç atış dışında, Londra Muharebesi sona ermiştir.",
+        "speaker": "Duncan Sandys",
+        "role": "V silahlarına karşı önlemlerden sorumlu İngiliz bakan",
+        "date": "1944-09-07",
+        "context": "Londra'da V-1 saldırılarının yenilgiye uğratılması üzerine düzenlediği basın toplantısı; şehre ilk V-2 roketinin düşmesinden bir gün önce (çeviri).",
+        "sourceIds": [
+          "g11-123"
+        ]
+      },
+      {
+        "quote": "Ruhr ve Saar'daki savaş sanayilerini tasfiye etmeye yönelik bu program, Almanya'yı esas olarak tarım ve hayvancılığa dayanan bir ülkeye dönüştürmeyi öngörmektedir.",
+        "speaker": "Franklin D. Roosevelt ve Winston S. Churchill",
+        "role": "ABD Başkanı ve İngiltere Başbakanı",
+        "date": "1944-09-15",
+        "context": "İkinci Quebec Konferansı'nda iki liderin parafladığı, Henry Morgenthau'nun önerilerine dayanan Almanya memorandumu (çeviri).",
+        "sourceIds": [
+          "g11-125",
+          "g11-124"
+        ]
+      },
+      {
+        "quote": "Bu Cumhuriyetçi liderler bana, eşime ya da oğullarıma saldırmakla yetinmediler. Hayır, bununla da yetinmeyip şimdi küçük köpeğim Fala'yı da işin içine katıyorlar.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "ABD Başkanı",
+        "date": "1944-09-23",
+        "context": "Dördüncü dönem kampanyasını başlattığı, Washington'da Uluslararası Teamsters Kardeşliği'ne yaptığı konuşma (çeviri).",
+        "sourceIds": [
+          "g11-126"
+        ]
+      },
+      {
+        "quote": "Market Garden'ın pişmanlık duymayan savunucusu olmayı sürdürüyorum.",
+        "speaker": "Bernard Law Montgomery",
+        "role": "Mareşal, 21. Ordular Grubu komutanı",
+        "date": "1958",
+        "context": "Anılarında (Memoirs, 1958) Arnhem harekâtını değerlendirirken; başarısızlığı esas olarak destek ve kaynak yetersizliğine bağlar (çeviri).",
+        "sourceIds": [
+          "g11-118"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Antony Beevor",
+        "work": "Arnhem: The Battle for the Bridges, 1944 (2018)",
+        "point": "Beevor'a göre Market Garden en baştan ölümcül kusurlarla doluydu: Alman zayıflığı konusundaki aşırı iyimserliğe dayanıyordu, iniş bölgeleri Arnhem köprüsüne çok uzaktı ve her şey tek bir yola bağlıydı. Başarısızlığın en ağır bedelini ise Hollandalı siviller ödedi.",
+        "sourceIds": [
+          "g11-117"
+        ]
+      },
+      {
+        "historian": "Max Hastings",
+        "work": "Armageddon: The Battle for Germany, 1944–45 (2004)",
+        "point": "Hastings, Eylül'de Anvers'e giden Schelde yollarının temizlenmemesini seferin büyük Müttefik hataları arasında sayar: bu hata orduları bütün sonbahar boyunca ikmal sıkıntısı içinde bıraktı ve Almanların toparlanmasına yardım etti.",
+        "sourceIds": [
+          "g11-121"
+        ]
+      },
+      {
+        "historian": "Michael J. Neufeld",
+        "work": "The Rocket and the Reich (1995)",
+        "point": "Neufeld, V-2'nin askerî açıdan neredeyse işe yaramadığını ve onu üretirken ölenlerin (Mittelwerk'te ölümüne çalıştırılan mahkûmların) saldırılarda öldürülenlerden daha fazla olduğunu gösterir.",
+        "sourceIds": [
+          "g11-122"
+        ]
+      },
+      {
+        "historian": "Michael Beschloss",
+        "work": "The Conquerors (2002)",
+        "point": "Beschloss, Roosevelt'in Morgenthau Planı'nı önce benimseyip kabinesinde ve basında tepki doğurunca ondan nasıl uzaklaştığını anlatır; ama planın cezalandırıcı ruhunun ilk Amerikan işgal politikasında sürdüğünü de not eder.",
+        "sourceIds": [
+          "g11-124"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 35.000",
+        "label": "Market Garden sırasında paraşüt ve planörle bölgeye indirilen Müttefik hava indirme askeri"
+      },
+      {
+        "value": "≈ 10.000 → ≈ 2.400",
+        "label": "Ren'in kuzeyinde savaşan İngiliz ve Polonyalı hava indirme askeri → nehrin öte yakasına geri dönebilenler"
+      },
+      {
+        "value": "3",
+        "label": "Londra'ya düşen ilk V-2'nin öldürdüğü kişi sayısı (Chiswick, 8 Eylül)"
+      },
+      {
+        "value": "≈ 2.700",
+        "label": "Mart 1945 sonuna kadar V-2 roketleriyle ölen Londralı"
+      },
+      {
+        "value": "300 milyon $",
+        "label": "Finlandiya'nın altı yılda mal olarak SSCB'ye ödemeyi kabul ettiği tazminat"
+      },
+      {
+        "value": "1.019",
+        "label": "Anne Frank'ın da içinde bulunduğu, Westerbork'tan Auschwitz'e giden son trendeki insan sayısı (3 Eylül)"
+      },
+      {
+        "value": "≈ 2.000",
+        "label": "19 Eylül'de Estonya'daki Klooga'da SS'in katlettiği mahkûm"
+      },
+      {
+        "value": "≈ 20.000",
+        "label": "Eylül'deki demiryolu grevinin ardından gelen 'Açlık Kışı'nda ölen Hollandalı sivil"
+      }
+    ],
+    "whyItMatters": "Eylül 1944, Batılı Müttefiklerin savaşı o yıl bitirme umudunun Arnhem'de ve Schelde kıyılarında tükendiği, Almanya'nın ise kendi sınırlarında yeniden bir savunma cephesi kurduğu aydır. İlk V-2'ler balistik füze çağını başlattı. Doğuda Bulgaristan'ın ve Finlandiya'nın savaştan çıkışı Almanya'nın ittifaklarının çöküşünü tamamladı ve Sovyet gücü Balkanlar'ın derinliklerine uzandı. Quebec'te Müttefikler yenilmiş bir Almanya'ya ne kadar sert davranılacağını tartıştı. Türkiye için Kızıl Ordu'nun Trakya sınırına gelmesi, bundan böyle diplomasisini Alman değil Sovyet baskısının biçimlendireceği anlamına geliyordu. Ardından Hollanda'da başlayan 'Açlık Kışı' da savaşın sivillere ödettiği bedelin henüz bitmediğini gösteriyordu."
+  },
+  "sourceIds": [
+    "g11-061",
+    "g11-065",
+    "g11-068",
+    "g11-084",
+    "g11-100",
+    "g11-101",
+    "g11-104",
+    "g11-105",
+    "g11-106",
+    "g11-109",
+    "g11-113",
+    "g11-114",
+    "g11-115",
+    "g11-117",
+    "g11-118",
+    "g11-119",
+    "g11-120",
+    "g11-121",
+    "g11-122",
+    "g11-123",
+    "g11-124",
+    "g11-125",
+    "g11-126",
+    "g11-127",
+    "g11-128",
+    "g11-129",
+    "g11-130",
+    "g11-147",
+    "g11-157",
+    "g11-158",
+    "g11-160",
+    "g11-161",
+    "g11-162",
+    "g11-173",
+    "g11-176",
+    "g11-180",
+    "g11-183",
+    "g11-186"
+  ]
+}

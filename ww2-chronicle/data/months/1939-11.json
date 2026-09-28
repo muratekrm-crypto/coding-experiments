@@ -1,0 +1,632 @@
+{
+  "id": "1939-11",
+  "year": 1939,
+  "month": 11,
+  "theaters": [
+    "diplomacy",
+    "home-front",
+    "europe-west",
+    "resistance",
+    "holocaust",
+    "atlantic",
+    "europe-north",
+    "china",
+    "turkey"
+  ],
+  "en": {
+    "title": "A Bomb in Munich, War in the Snow",
+    "dek": "America opens its arsenal to cash buyers, a lone carpenter almost kills Hitler, the Nazis crush Czech students and Kraków's professors, and the Soviet Union invades Finland.",
+    "summary": [
+      "On 4 November President Roosevelt signed a new Neutrality Act that lifted the arms embargo and allowed Britain and France to buy American weapons on a 'cash and carry' basis. Four days later, in Munich, a bomb hidden by the carpenter Georg Elser in a pillar of the Bürgerbräukeller beer hall exploded thirteen minutes after Hitler had left. The next day German agents kidnapped two British intelligence officers at Venlo on the Dutch border, and the regime blamed Britain for the attack. Hitler repeatedly set and postponed the date for his offensive in the West, and on 23 November he told his commanders that he would attack at the first favourable moment.",
+      "In occupied Europe, repression hardened. On 6 November the Germans arrested some 180 professors and academics in Kraków and sent them to a concentration camp; on 17 November, after student protests in Prague, they executed nine student leaders, deported about 1,200 students to camps and closed all Czech universities. At sea, a new kind of German mine sank ship after ship off Britain's coasts, and the battleships Scharnhorst and Gneisenau sank the armed merchant cruiser Rawalpindi. In the north, the Soviet–Finnish talks collapsed. After a staged border incident at Mainila on 26 November, the Red Army invaded Finland on 30 November and bombed Helsinki on the first day. The Winter War had begun."
+    ],
+    "keyDates": [
+      {
+        "date": "1939-11-01",
+        "text": "The Supreme Soviet incorporates occupied 'Western Ukraine' into the USSR; 'Western Belorussia' follows on 2 November."
+      },
+      {
+        "date": "1939-11-03",
+        "text": "Norway releases the American freighter City of Flint, seized by the Deutschland in October, and interns its German prize crew."
+      },
+      {
+        "date": "1939-11-04",
+        "text": "Roosevelt signs the Neutrality Act of 1939: the arms embargo is repealed and warring nations may buy arms for cash and carry them in their own ships."
+      },
+      {
+        "date": "1939-11-05",
+        "text": "Hitler angrily overrules the army commander Walther von Brauchitsch, who argues that the army is not ready for an offensive in the West."
+      },
+      {
+        "date": "1939-11-06",
+        "text": "Sonderaktion Krakau: about 180 professors and staff of Kraków's universities, summoned to a 'lecture', are arrested and sent to Sachsenhausen concentration camp."
+      },
+      {
+        "date": "1939-11-07",
+        "text": "Queen Wilhelmina of the Netherlands and King Leopold III of Belgium offer to mediate peace. Hitler postpones the western offensive planned for 12 November. General Sikorski becomes commander-in-chief of the Polish armed forces."
+      },
+      {
+        "date": "1939-11-08",
+        "text": "At 21:20 Georg Elser's bomb explodes in Munich's Bürgerbräukeller, 13 minutes after Hitler has left; eight people die. Elser has already been arrested at the Swiss border."
+      },
+      {
+        "date": "1939-11-09",
+        "text": "At Venlo, SD agents kidnap the British intelligence officers Sigismund Payne Best and Richard Stevens; a Dutch officer, Dirk Klop, is mortally wounded."
+      },
+      {
+        "date": "1939-11-11",
+        "text": "The Czech medical student Jan Opletal dies of the wounds he received during the protests of 28 October."
+      },
+      {
+        "date": "1939-11-13",
+        "text": "The Finnish delegation leaves Moscow after the talks with Stalin and Molotov break down over the Soviet demand for a base at Hanko."
+      },
+      {
+        "date": "1939-11-15",
+        "text": "Opletal's funeral in Prague turns into an anti-German demonstration. Japanese troops land on the coast of Guangxi in southern China."
+      },
+      {
+        "date": "1939-11-17",
+        "text": "German police storm student dormitories in Prague and Brno; nine student leaders are executed without trial, about 1,200 students are sent to Sachsenhausen and all Czech universities are closed."
+      },
+      {
+        "date": "1939-11-18",
+        "text": "The Dutch liner Simon Bolivar sinks after striking a German mine off the English east coast; more than 80 people die."
+      },
+      {
+        "date": "1939-11-21",
+        "text": "The new cruiser HMS Belfast is badly damaged by a mine in the Firth of Forth; Britain announces that it will seize German exports carried at sea."
+      },
+      {
+        "date": "1939-11-23",
+        "text": "Scharnhorst and Gneisenau sink the armed merchant cruiser HMS Rawalpindi south-east of Iceland. At Shoeburyness, naval officers dismantle an intact German magnetic mine. Hitler tells his commanders he will attack in the West."
+      },
+      {
+        "date": "1939-11-23",
+        "text": "Hans Frank orders that from 1 December all Jews over the age of ten in the General Government must wear a white armband with a blue Star of David."
+      },
+      {
+        "date": "1939-11-24",
+        "text": "Japanese forces capture Nanning, cutting an important road that brought supplies to China from French Indochina."
+      },
+      {
+        "date": "1939-11-26",
+        "text": "The Soviet government claims that Finnish artillery has shelled the village of Mainila, killing Soviet soldiers; Finland denies it and proposes a joint inquiry."
+      },
+      {
+        "date": "1939-11-28",
+        "text": "The Soviet Union renounces its 1932 non-aggression pact with Finland."
+      },
+      {
+        "date": "1939-11-29",
+        "text": "Moscow breaks off diplomatic relations with Finland."
+      },
+      {
+        "date": "1939-11-30",
+        "text": "The Red Army invades Finland along the entire border and Soviet aircraft bomb Helsinki. Marshal Carl Gustaf Mannerheim becomes commander-in-chief of the Finnish forces."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "diplomacy",
+        "heading": "America Opens Its Arsenal: 'Cash and Carry'",
+        "paragraphs": [
+          "For six weeks Congress had debated Roosevelt's request to repeal the arms embargo of the Neutrality Acts. Isolationist senators such as William Borah and Gerald Nye, and the aviator Charles Lindbergh on the radio, warned that selling weapons to Britain and France was the first step towards sending American soldiers to die in Europe, as in 1917. The administration answered that the embargo helped the aggressor, and it presented the new law as the best way to keep the United States out of the war. Both houses finally passed the bill, and Roosevelt signed the Neutrality Act of 1939 on 4 November.",
+          "The new law had two sides. It repealed the ban on selling arms to countries at war, but it imposed strict conditions: buyers had to pay in cash, with no American loans, and carry the goods away in their own ships. At the same time, American ships and citizens were forbidden to enter 'combat zones' around Britain, France and the North Sea. The idea was to avoid the incidents – American ships sunk, American lives lost – that had helped to draw the United States into the First World War.",
+          "In practice, 'cash and carry' strongly favoured Britain and France. They controlled the Atlantic and had large reserves of gold and dollars, while Germany, blockaded by the Royal Navy, could neither pay nor ship anything home. An Anglo-French purchasing commission soon placed large orders for aircraft, engines and machine tools. These orders helped American factories to expand – the beginning of the enormous war production that would later make the United States the 'arsenal of democracy'.",
+          "The law also showed the limits of American involvement. Most Americans sympathised with the Allies, but a large majority still wanted to stay out of the war, and Roosevelt moved cautiously, one step at a time. American shipping companies, barred from the war zones, transferred some vessels to the Panamanian flag. The Allies, meanwhile, knew that their dollars would not last for ever: sooner or later the question of credit would return, as it did in 1940–41 with Lend-Lease."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Thirteen Minutes: Georg Elser's Bomb",
+        "paragraphs": [
+          "Every year on 8 November, Hitler spoke to veterans of the Nazi Party's failed coup of 1923 in the Bürgerbräukeller, the Munich beer hall where it had begun. Georg Elser, a 36-year-old cabinet-maker from Württemberg with left-wing sympathies, had concluded after the Munich crisis of 1938 that Hitler was leading Germany into war and that only his removal could prevent it. Working completely alone, he spent more than thirty nights hidden inside the hall after closing time, patiently hollowing out the stone pillar behind the speaker's rostrum and concealing a time bomb inside it.",
+          "On the evening of 8 November 1939 Hitler began speaking shortly after eight o'clock. Because fog made flying uncertain and he wanted to return to Berlin by train, he cut his speech short and left the hall at about 21:07, much earlier than usual. At 21:20 the bomb exploded. The pillar and part of the roof collapsed onto the spot where Hitler had stood. Eight people were killed and more than sixty injured. Hitler learned of the blast on his train and claimed that Providence had saved him.",
+          "Elser had already been arrested that evening at Konstanz, while trying to cross into Switzerland; a border guard found suspicious objects in his pockets, including a picture postcard of the Bürgerbräukeller. After days of interrogation he confessed and described in detail how he had worked alone. The regime refused to believe that an ordinary worker could have planned such an attack. Nazi propaganda blamed the British secret service, and Elser was kept alive as a 'special prisoner' in the Sachsenhausen and Dachau camps, apparently for a show trial after victory.",
+          "Instead, he was murdered at Dachau on 9 April 1945, a few weeks before the end of the war. For decades Elser was half-forgotten or wrongly suspected of being a Nazi agent; only later did historians and the German public recognise him as one of the most determined opponents of Hitler, a man who acted before the war's greatest crimes had begun. His statement to the Gestapo – that he had wanted to prevent even greater bloodshed – is now remembered in memorials in Munich and his home village of Königsbronn."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Venlo, Postponements and a War of Nerves",
+        "paragraphs": [
+          "The day after the bombing, the SS intelligence service (SD) sprang a trap it had been preparing for weeks. Posing as officers of an anti-Nazi resistance group, its agents, led by Walter Schellenberg, had been meeting two officers of Britain's Secret Intelligence Service in the Netherlands. On 9 November, at a café in Venlo right on the German–Dutch border, an SS squad crossed the frontier, seized Captain Sigismund Payne Best and Major Richard Stevens and dragged them into Germany. A Dutch intelligence officer, Lieutenant Dirk Klop, was mortally wounded in the struggle.",
+          "The Venlo incident was a disaster for British intelligence: under interrogation, much of its network in Western Europe was exposed. Nazi propaganda presented the two officers as the organisers of the Munich bombing, although they had nothing to do with it. The episode also made London deeply suspicious of genuine German opposition groups that later tried to make contact. And because a Dutch officer had been present, Hitler later used the affair as 'evidence' that the Netherlands had abandoned its neutrality.",
+          "On the Western Front, the tension was real. Hitler had set 12 November as the date for the offensive, but on 5 November Brauchitsch told him the army was not ready, and Hitler exploded with rage. The attack was postponed on 7 November because of bad weather, the first of many delays that continued throughout the winter. The same day, King Leopold III of Belgium and Queen Wilhelmina of the Netherlands, fearing for their countries' neutrality, publicly offered to mediate between the warring powers. Neither side accepted.",
+          "On 23 November Hitler summoned about two hundred senior commanders to the Reich Chancellery. In a long speech he told them that his decision to attack France and Britain was unchangeable, that the violation of Belgian and Dutch neutrality did not matter, and that the fate of the Reich depended on him alone. He criticised the pessimism of the army's leaders. The speech silenced most doubts in the high command, but the weather continued to force postponements until the plan itself was transformed in early 1940."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Crushing Minds: Kraków's Professors and Prague's Students",
+        "paragraphs": [
+          "The Nazis intended to rule the Poles and the Czechs as peoples without leaders. In Kraków, home of the Jagiellonian University, one of Europe's oldest, the professors had tried to reopen the university for the new academic year. On 6 November SS officer Bruno Müller summoned them to a lecture on 'the German attitude to science and learning'. When about 180 professors, lecturers and staff had gathered, he announced that the university was an anti-German institution and had them all arrested. The operation became known as Sonderaktion Krakau.",
+          "The prisoners were sent to the concentration camp at Sachsenhausen near Berlin. Several of the older scholars died there within weeks from the harsh conditions, among them the historian of law Stanisław Estreicher. Protests from abroad, including from Italy and the Vatican, led the Germans to release many of the survivors in early 1940, but others were sent on to other camps. The universities of the General Government remained closed; Polish scholars answered by organising secret underground teaching, at great risk, throughout the occupation.",
+          "In the Protectorate of Bohemia and Moravia, the Czech lands occupied since March 1939, the anniversary of Czechoslovak independence on 28 October brought thousands of people onto the streets of Prague. German police and SS broke up the demonstrations; a baker's apprentice was killed, and a medical student, Jan Opletal, was gravely wounded. He died on 11 November. His funeral on 15 November turned into a new protest, with students singing the national anthem and chanting slogans against the occupiers.",
+          "Hitler ordered an example to be made. Before dawn on 17 November, police and SS stormed student dormitories in Prague, Brno and Příbram. Nine student leaders were executed without trial, and about 1,200 students were deported to Sachsenhausen. All Czech universities and colleges were closed – officially for three years, in reality until the end of the war. Two years later, in 1941, student organisations meeting in London proclaimed 17 November International Students' Day in memory of the Czech students."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Armbands, Burned Synagogues and Expulsions",
+        "paragraphs": [
+          "In November the persecution of Poland's Jews became more systematic. Some local German commanders had already forced Jews to wear distinguishing badges in October. On 23 November Hans Frank ordered that from 1 December every Jew in the General Government over the age of ten had to wear a white armband with a blue Star of David on the right sleeve. Jewish shops had to be marked, and Jews were barred from many jobs and public places. The armband made Jews visible everywhere – on the street, at work, in queues – and exposed them to constant humiliation and violence.",
+          "In the annexed western territories the Nazis tried to erase Jewish life altogether. In Łódź, home to Poland's second-largest Jewish community of about 230,000 people, the Germans burned down the city's great synagogues in mid-November. Across the Wartheland, synagogues were destroyed, Jewish property was seized and Jews were thrown out of their homes. In the port of Gdynia, which the Germans renamed Gotenhafen, tens of thousands of Polish residents were expelled to make room for Germans, a foretaste of the mass deportations that would begin in December.",
+          "Heydrich's security police drew up plans to 'clear' the annexed provinces of Jews and of Poles considered dangerous or 'unassimilable' and to dump them in the General Government. These expulsions were to be carried out in the middle of winter, with little food and no preparation at the destination. Hans Frank, who did not want his territory flooded with destitute people, protested – not out of pity, but because it disrupted his administration. The quarrels among Nazi officials slowed the deportations, but did nothing to soften them.",
+          "More than a million Polish Jews now lived under Soviet rule, joined by several hundred thousand refugees from the German zone. For many, the Soviets seemed the lesser evil: there were no German-style pogroms, and some Jews, especially the young and the poor, found new opportunities. But Soviet rule also closed Jewish community institutions, banned Zionist and religious organisations, nationalised businesses and arrested 'class enemies'. On 1 and 2 November the Supreme Soviet formally annexed the occupied territories, and their inhabitants were soon declared Soviet citizens."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "Magnetic Mines and the Last Fight of the Rawalpindi",
+        "paragraphs": [
+          "In November Germany unleashed a new weapon against British shipping: a mine that lay on the seabed in shallow coastal waters and did not need to be touched by a ship to explode. Laid by aircraft, destroyers and U-boats in estuaries and shipping lanes, especially off the Thames, these 'magnetic' mines sank ship after ship. On 18 November the Dutch passenger liner Simon Bolivar went down off the east coast of England with the loss of more than 80 lives, many of them women and children. On 21 November the new cruiser HMS Belfast was crippled in the Firth of Forth, and the destroyer Gipsy was sunk off Harwich.",
+          "The breakthrough came from the mud of the Thames estuary. On the night of 22 November a German aircraft dropped a mine that landed on the tidal flats at Shoeburyness instead of in the water. The next day two naval experts, Lieutenant-Commanders John Ouvry and Roger Lewis, carefully dismantled it at low tide – a task of great personal risk. Once the mine's secrets were known, British scientists and engineers developed countermeasures within weeks, and the threat was gradually brought under control. It was one of the Royal Navy's most important successes of the war's first winter.",
+          "On 23 November the German battleships Scharnhorst and Gneisenau made a sortie into the waters between Iceland and the Faroe Islands, where British ships were watching for German raiders and blockade-runners. There they met the Rawalpindi, a former passenger liner turned into an armed merchant cruiser with old guns. Her captain, Edward Kennedy, refused to surrender and fought back against hopeless odds. The Rawalpindi was soon reduced to a burning wreck. About 240 of her crew died; the Germans picked up some survivors before slipping away home.",
+          "Britain answered Germany's indiscriminate minelaying by tightening the blockade: from late November, German exports carried at sea, even in neutral ships, would also be seized. Neutral countries such as the Netherlands, Belgium and Japan protested, as they had protested against the German mines that sank their ships. Far away, the raider Admiral Graf Spee briefly entered the Indian Ocean and sank the small tanker Africa Shell off Mozambique on 15 November before returning to the South Atlantic. The Germans had only about 57 U-boats at the start of the war, but the Royal Navy was already stretched thin across the world's oceans."
+        ]
+      },
+      {
+        "theater": "europe-north",
+        "heading": "Mainila and the Road to the Winter War",
+        "paragraphs": [
+          "The Finnish delegation returned to Moscow in early November. Stalin made small concessions – for instance suggesting islands near Hanko instead of the peninsula itself – but insisted on a Soviet naval base at the mouth of the Gulf of Finland. The Finnish government, led by Prime Minister Aimo Cajander and Foreign Minister Eljas Erkko, believed that Moscow was bluffing and that giving in would lead to the fate of the Baltic states. Mannerheim, the veteran commander, argued for more flexibility because he knew how weak Finland's army was. On 13 November the talks ended without agreement.",
+          "Moscow had already prepared for war. The Leningrad Military District, under Kirill Meretskov, planned a short campaign by four armies, from the Karelian Isthmus to the Arctic port of Petsamo. Stalin and his defence commissar Kliment Voroshilov expected the Red Army to reach Helsinki within a few weeks and believed that Finnish workers would welcome it as a liberator. The Soviet forces – roughly 450,000 men in the first wave, with a huge superiority in tanks, artillery and aircraft – faced an army that had few tanks, few anti-tank guns and very little artillery ammunition.",
+          "On 26 November Moscow announced that Finnish artillery had fired on the Soviet border village of Mainila, killing four soldiers and wounding others. Finland replied that its guns had been withdrawn out of range, that its border posts had seen shells landing on the Soviet side, and proposed a joint investigation. Moscow refused. Most historians regard the Mainila shelling as a provocation staged by the Soviet side. On 28 November the Soviet Union renounced its 1932 non-aggression pact with Finland, and on 29 November it broke off diplomatic relations.",
+          "Early on 30 November Soviet artillery opened fire on the Karelian Isthmus and the Red Army crossed the border at many points from the Gulf of Finland to the Arctic Ocean. Soviet bombers attacked Helsinki and other towns, killing dozens of civilians. Finland, a country of about 3.7 million people, was facing a state of some 170 million. Marshal Carl Gustaf Mannerheim, 72 years old, took command of the armed forces. Finland's defenders had one great advantage: they knew their forests, lakes and winters, and they were fighting for their homes."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "South China: Japan Strikes at Nanning",
+        "paragraphs": [
+          "Japan's generals knew that China could fight on only as long as supplies reached it from abroad. After the fall of Canton (Guangzhou) in 1938, much of this aid came by rail from the port of Haiphong in French Indochina to Kunming, and by road through the southern province of Guangxi. To cut this route, a Japanese force landed on the Guangxi coast at Qinzhou Bay on 15 November. Advancing quickly inland through difficult hills, it captured the provincial city of Nanning on 24 November and pushed on towards the mountain pass of Kunlunguan.",
+          "Chiang Kai-shek's government answered with plans for a counter-attack. For the winter of 1939–40, Chinese commanders prepared their largest offensive of the war so far, with attacks on several fronts from the north to the south, to show that China was still able to strike back. In Guangxi, Chiang committed some of his best troops, including the 5th Army of Du Yuming, one of the few Chinese formations with tanks and modern equipment. The stage was set for the hard battles of December.",
+          "In Tokyo, the weak government of General Abe Nobuyuki struggled with rising prices, shortages and worsening relations with the United States. The army hoped that cutting China's supply routes, combined with the creation of Wang Jingwei's puppet government, would finally force Chiang to negotiate. Instead, the fighting in Guangxi drew Japanese forces deeper into a war with no end in sight, while the European war opened new temptations further south, in the colonies of the Western powers."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: A Year Without Atatürk, and a Lesson from Finland",
+      "paragraphs": [
+        "On 10 November 1939 Turkey marked the first anniversary of Atatürk's death with ceremonies across the country. The next day, İsmet İnönü completed his first year as president. It had been an extraordinary year: in twelve months İnönü's government had brought Hatay into the republic, drawn close to Britain and France, seen its hopes of a Soviet pact collapse in Moscow and signed the Ankara treaty of 19 October. Throughout, İnönü's guiding principle was clear – to protect Turkey's independence and territory while keeping the country out of a war it was not equipped to fight.",
+        "The war was already hurting the economy. In the late 1930s Germany had been Turkey's largest trading partner, buying tobacco, dried fruit and minerals and supplying machinery and industrial goods. The British blockade and wartime disruption made this trade difficult, imports became scarce and prices rose. The government began preparing emergency powers to fight hoarding and profiteering, which would be adopted in January 1940 as the National Protection Law (Millî Korunma Kanunu). Britain and France, for their part, wanted to buy Turkish chromite, a mineral vital for making hard steel, to keep it out of German hands.",
+        "Ankara followed the Soviet–Finnish crisis with close attention. The parallels with Turkey's own recent experience in Moscow were hard to miss: there too, Stalin had pressed a smaller neighbour for control over strategic waters and for military rights on its soil. Finland had refused, as Turkey had, and at the end of November it was invaded. Protocol No. 2 of the Ankara treaty had been written to keep Turkey out of any conflict with the Soviet Union; the Winter War showed why Turkish leaders took Soviet power so seriously – and why they wanted Western guarantees behind them."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "I wanted to prevent even greater bloodshed through my deed.",
+        "speaker": "Georg Elser",
+        "role": "Carpenter who planted the Munich bomb",
+        "date": "1939-11",
+        "context": "From the record of his Gestapo interrogation in Berlin, November 1939 (translation).",
+        "sourceIds": [
+          "g01-123",
+          "g01-122"
+        ]
+      },
+      {
+        "quote": "My decision is unchangeable. I shall attack France and England at the most favorable and earliest moment. Breach of the neutrality of Belgium and Holland is meaningless.",
+        "speaker": "Adolf Hitler",
+        "role": "German Führer and Supreme Commander",
+        "date": "1939-11-23",
+        "context": "Address to about two hundred senior commanders at the Reich Chancellery, Berlin (Nuremberg document 789-PS, official translation).",
+        "sourceIds": [
+          "g01-125",
+          "g01-102"
+        ]
+      },
+      {
+        "quote": "This war is nothing other than the continuation and final act of our War of Independence. We are fighting for our homes, our faith and our fatherland.",
+        "speaker": "Carl Gustaf Emil Mannerheim",
+        "role": "Marshal of Finland, Commander-in-Chief",
+        "date": "1939-11-30",
+        "context": "Order of the Day No. 1 to the Finnish armed forces on the day of the Soviet invasion (translation).",
+        "sourceIds": [
+          "g01-148",
+          "g01-119"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Kennedy",
+        "work": "Freedom from Fear: The American People in Depression and War, 1929–1945 (1999)",
+        "point": "Kennedy notes that 'cash and carry', although presented as a way of keeping America out of the war, in practice favoured Britain and France, who commanded the seas and could pay; it reflected Roosevelt's cautious strategy of helping the Allies step by step while respecting a strongly non-interventionist public.",
+        "sourceIds": [
+          "g01-153"
+        ]
+      },
+      {
+        "historian": "Roger Moorhouse",
+        "work": "Killing Hitler: The Third Reich and the Plots against the Führer (2006)",
+        "point": "Moorhouse stresses that Elser acted entirely alone, without contacts, money or inside help, and came closer to killing Hitler than almost any later conspirator. The regime's insistence on a British plot reveals how little it could imagine that an ordinary German worker might reject Nazism on his own.",
+        "sourceIds": [
+          "g01-122"
+        ]
+      },
+      {
+        "historian": "Chad Bryant",
+        "work": "Prague in Black: Nazi Rule and Czech Nationalism (2007)",
+        "point": "Bryant shows that the repression of 17 November was part of a deliberate Nazi strategy for the Czech lands: to decapitate Czech national life by striking at students and the intelligentsia, while keeping Czech workers quiet and productive for the German war economy.",
+        "sourceIds": [
+          "g01-149"
+        ]
+      },
+      {
+        "historian": "William R. Trotter",
+        "work": "A Frozen Hell: The Russo-Finnish Winter War of 1939–1940 (1991)",
+        "point": "Trotter treats the Mainila incident as a crude Soviet pretext and argues that Stalin, misled by his own propaganda, expected a short campaign in which Finnish workers would welcome the Red Army – a miscalculation that would turn the invasion into a humiliation for the Soviet Union.",
+        "sourceIds": [
+          "g01-119"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "13 minutes",
+        "label": "Time between Hitler leaving the Bürgerbräukeller and the explosion of Elser's bomb"
+      },
+      {
+        "value": "8",
+        "label": "People killed by the Munich bomb; more than 60 were injured"
+      },
+      {
+        "value": "≈ 180",
+        "label": "Kraków professors and academic staff arrested on 6 November"
+      },
+      {
+        "value": "9 / ≈ 1,200",
+        "label": "Czech student leaders executed / students sent to Sachsenhausen on 17 November"
+      },
+      {
+        "value": "≈ 240",
+        "label": "Men killed when HMS Rawalpindi was sunk on 23 November"
+      },
+      {
+        "value": "≈ 450,000",
+        "label": "Soviet soldiers in the first wave of the invasion of Finland (estimates vary)"
+      },
+      {
+        "value": "3.7 million vs ≈ 170 million",
+        "label": "Population of Finland compared with that of the Soviet Union"
+      }
+    ],
+    "whyItMatters": "November 1939 showed how the war's fronts were multiplying. The United States tilted towards the Allies without firing a shot, opening its factories to anyone who could pay and ship – in practice, Britain and France. Georg Elser's lonely attempt revealed that there was resistance to Hitler inside Germany, and how close chance came to changing history. The attacks on Kraków's professors and Prague's students showed that Nazi occupation aimed to decapitate whole nations. And by invading Finland, the Soviet Union opened a new war that would expose the weaknesses of the Red Army, isolate Moscow internationally and encourage Hitler's belief that the Soviet giant could be defeated quickly."
+  },
+  "tr": {
+    "title": "Münih'te Bir Bomba, Karlar Altında Savaş",
+    "dek": "Amerika silah deposunu peşin ödeyen alıcılara açar, yalnız bir marangoz Hitler'i neredeyse öldürür, Naziler Çek öğrencileri ve Krakovlu profesörleri ezer, Sovyetler Birliği de Finlandiya'yı işgal eder.",
+    "summary": [
+      "4 Kasım'da Başkan Roosevelt, silah ambargosunu kaldıran ve İngiltere ile Fransa'nın Amerikan silahlarını \"peşin öde, kendin taşı\" (cash and carry) esasıyla satın almasına olanak tanıyan yeni bir Tarafsızlık Yasası imzaladı. Dört gün sonra Münih'te, marangoz Georg Elser'in Bürgerbräukeller birahanesindeki bir sütuna gizlediği bomba, Hitler salondan ayrıldıktan on üç dakika sonra patladı. Ertesi gün Alman ajanları Hollanda sınırındaki Venlo'da iki İngiliz istihbarat subayını kaçırdı; rejim suikastın sorumluluğunu İngiltere'ye yükledi. Hitler, Batı'daki taarruzunun tarihini defalarca belirleyip erteledi; 23 Kasım'da komutanlarına ilk uygun anda saldıracağını söyledi.",
+      "İşgal altındaki Avrupa'da baskı sertleşti. 6 Kasım'da Almanlar Krakov'da 180 civarında profesör ve akademisyeni tutuklayıp bir toplama kampına gönderdi; 17 Kasım'da Prag'daki öğrenci protestolarının ardından dokuz öğrenci önderini idam etti, 1.200 kadar öğrenciyi kamplara sürdü ve bütün Çek üniversitelerini kapattı. Denizde yeni bir tür Alman mayını İngiltere kıyılarında gemileri birbiri ardına batırdı; Scharnhorst ve Gneisenau zırhlıları da yardımcı kruvazör Rawalpindi'yi batırdı. Kuzeyde Sovyet-Fin görüşmeleri çöktü. 26 Kasım'da Mainila'da sahnelenen bir sınır olayından sonra Kızıl Ordu 30 Kasım'da Finlandiya'yı işgal etti ve daha ilk gün Helsinki'yi bombaladı. Kış Savaşı başlamıştı."
+    ],
+    "keyDates": [
+      {
+        "date": "1939-11-01",
+        "text": "Yüksek Sovyet, işgal edilen \"Batı Ukrayna\"yı Sovyetler Birliği'ne katar; \"Batı Belarus\" da 2 Kasım'da onu izler."
+      },
+      {
+        "date": "1939-11-03",
+        "text": "Norveç, ekimde Deutschland tarafından ele geçirilen Amerikan şilebi City of Flint'i serbest bırakır ve gemideki Alman mürettebatı enterne eder."
+      },
+      {
+        "date": "1939-11-04",
+        "text": "Roosevelt 1939 Tarafsızlık Yasası'nı imzalar: Silah ambargosu kaldırılır; savaşan ülkeler silahı peşin parayla alıp kendi gemileriyle taşıyabilecektir."
+      },
+      {
+        "date": "1939-11-05",
+        "text": "Hitler, ordunun Batı'da bir taarruza hazır olmadığını savunan Kara Kuvvetleri Komutanı Walther von Brauchitsch'i öfkeyle susturur."
+      },
+      {
+        "date": "1939-11-06",
+        "text": "Krakov Özel Harekâtı (Sonderaktion Krakau): Bir \"konferans\" bahanesiyle toplanan Krakov üniversitelerinin yaklaşık 180 profesörü ve çalışanı tutuklanıp Sachsenhausen toplama kampına gönderilir."
+      },
+      {
+        "date": "1939-11-07",
+        "text": "Hollanda Kraliçesi Wilhelmina ve Belçika Kralı III. Leopold barış için arabuluculuk önerir. Hitler 12 Kasım için planlanan batı taarruzunu erteler. General Sikorski Polonya silahlı kuvvetlerinin başkomutanı olur."
+      },
+      {
+        "date": "1939-11-08",
+        "text": "Saat 21.20'de Georg Elser'in bombası, Hitler ayrıldıktan 13 dakika sonra Münih'teki Bürgerbräukeller'de patlar; sekiz kişi ölür. Elser o sırada İsviçre sınırında yakalanmıştır bile."
+      },
+      {
+        "date": "1939-11-09",
+        "text": "Venlo'da SD ajanları İngiliz istihbarat subayları Sigismund Payne Best ile Richard Stevens'ı kaçırır; Hollandalı subay Dirk Klop ölümcül biçimde yaralanır."
+      },
+      {
+        "date": "1939-11-11",
+        "text": "Çek tıp öğrencisi Jan Opletal, 28 Ekim protestolarında aldığı yaralar nedeniyle hayatını kaybeder."
+      },
+      {
+        "date": "1939-11-13",
+        "text": "Görüşmeler Sovyetlerin Hanko'da üs talebi yüzünden tıkanınca Fin heyeti Moskova'dan ayrılır."
+      },
+      {
+        "date": "1939-11-15",
+        "text": "Opletal'ın Prag'daki cenaze töreni Alman karşıtı bir gösteriye dönüşür. Japon birlikleri güney Çin'de Guangxi kıyılarına çıkarma yapar."
+      },
+      {
+        "date": "1939-11-17",
+        "text": "Alman polisi Prag ve Brno'daki öğrenci yurtlarını basar; dokuz öğrenci önderi yargılanmadan idam edilir, 1.200 kadar öğrenci Sachsenhausen'a gönderilir ve bütün Çek üniversiteleri kapatılır."
+      },
+      {
+        "date": "1939-11-18",
+        "text": "Hollanda yolcu gemisi Simon Bolivar, İngiltere'nin doğu kıyısı açıklarında bir Alman mayınına çarparak batar; 80'i aşkın kişi ölür."
+      },
+      {
+        "date": "1939-11-21",
+        "text": "Yeni kruvazör HMS Belfast, Forth Körfezi'nde bir mayınla ağır hasar görür; İngiltere, denizden taşınan Alman ihraç mallarına el koyacağını açıklar."
+      },
+      {
+        "date": "1939-11-23",
+        "text": "Scharnhorst ve Gneisenau, İzlanda'nın güneydoğusunda yardımcı kruvazör HMS Rawalpindi'yi batırır. Shoeburyness'te deniz subayları sağlam bir Alman manyetik mayınını söküp inceler. Hitler komutanlarına Batı'ya saldıracağını söyler."
+      },
+      {
+        "date": "1939-11-23",
+        "text": "Hans Frank, 1 Aralık'tan itibaren Genel Valilik'teki on yaşından büyük bütün Yahudilerin mavi Davut Yıldızlı beyaz bir kol bandı takmasını emreder."
+      },
+      {
+        "date": "1939-11-24",
+        "text": "Japon kuvvetleri Nanning'i ele geçirerek Fransız Çinhindi'nden Çin'e ikmal taşıyan önemli bir yolu keser."
+      },
+      {
+        "date": "1939-11-26",
+        "text": "Sovyet hükümeti Fin topçusunun Mainila köyünü bombalayarak Sovyet askerlerini öldürdüğünü ileri sürer; Finlandiya bunu reddeder ve ortak bir soruşturma önerir."
+      },
+      {
+        "date": "1939-11-28",
+        "text": "Sovyetler Birliği, Finlandiya ile 1932'de imzaladığı saldırmazlık paktını fesheder."
+      },
+      {
+        "date": "1939-11-29",
+        "text": "Moskova, Finlandiya ile diplomatik ilişkilerini keser."
+      },
+      {
+        "date": "1939-11-30",
+        "text": "Kızıl Ordu bütün sınır boyunca Finlandiya'ya saldırır, Sovyet uçakları Helsinki'yi bombalar. Mareşal Carl Gustaf Mannerheim Fin kuvvetlerinin başkomutanı olur."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "diplomacy",
+        "heading": "Amerika Silah Deposunu Açıyor: \"Peşin Öde, Kendin Taşı\"",
+        "paragraphs": [
+          "Kongre altı hafta boyunca Roosevelt'in Tarafsızlık Yasaları'ndaki silah ambargosunun kaldırılması talebini tartışmıştı. William Borah ve Gerald Nye gibi yalnızcı senatörler ve radyoda havacı Charles Lindbergh, İngiltere ve Fransa'ya silah satmanın, tıpkı 1917'deki gibi, Amerikan askerlerini Avrupa'da ölmeye göndermenin ilk adımı olduğu uyarısında bulundu. Yönetim ise ambargonun saldırgana yaradığını söyledi ve yeni yasayı ABD'yi savaşın dışında tutmanın en iyi yolu olarak sundu. İki meclis de sonunda tasarıyı kabul etti ve Roosevelt 1939 Tarafsızlık Yasası'nı 4 Kasım'da imzaladı.",
+          "Yeni yasanın iki yüzü vardı. Savaş hâlindeki ülkelere silah satışı yasağını kaldırıyor, ama sıkı koşullar getiriyordu: Alıcılar Amerikan kredisi kullanmadan peşin ödeme yapacak ve malları kendi gemileriyle taşıyacaktı. Aynı zamanda Amerikan gemilerinin ve vatandaşlarının İngiltere, Fransa ve Kuzey Denizi çevresindeki \"çatışma bölgeleri\"ne girmesi yasaklandı. Amaç, Birinci Dünya Savaşı'nda ABD'nin savaşa sürüklenmesine katkıda bulunan olayların – batırılan Amerikan gemilerinin ve yitirilen Amerikan canlarının – tekrarlanmasını önlemekti. Kısacası silah satılabilecekti, ama Amerika'yı savaşa çekebilecek risklerden olabildiğince kaçınılacaktı.",
+          "Uygulamada \"peşin öde, kendin taşı\" ilkesi İngiltere ve Fransa'nın büyük ölçüde işine yarıyordu. Atlantik onların denetimindeydi ve büyük altın ve dolar rezervleri vardı; Kraliyet Donanması'nın ablukası altındaki Almanya ise ne ödeme yapabiliyor ne de ülkesine bir şey taşıyabiliyordu. Bir İngiliz-Fransız satın alma komisyonu kısa sürede uçak, motor ve tezgâh için büyük siparişler verdi. Bu siparişler Amerikan fabrikalarının büyümesine yardım etti; bu, ABD'yi daha sonra \"demokrasinin cephaneliği\" yapacak devasa savaş üretiminin başlangıcıydı.",
+          "Yasa, Amerika'nın savaşa katılımının sınırlarını da gösteriyordu. Amerikalıların çoğu Müttefiklere sempati duyuyordu, ama büyük bir çoğunluk hâlâ savaşın dışında kalmak istiyordu; Roosevelt de adım adım, temkinle ilerledi. Çatışma bölgelerine girmeleri yasaklanan Amerikan denizcilik şirketleri, bazı gemilerini Panama bayrağına geçirdi. Müttefikler ise dolarlarının sonsuza dek yetmeyeceğini biliyordu: Kredi meselesi er ya da geç yeniden gündeme gelecekti; nitekim 1940-41'de Ödünç Verme ve Kiralama Yasası (Lend-Lease) ile geldi. Kısacası ABD Müttefiklere yakın duruyor, ama hâlâ savaşın dışında kalmaya kararlı görünüyordu."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "On Üç Dakika: Georg Elser'in Bombası",
+        "paragraphs": [
+          "Hitler her yıl 8 Kasım'da, Nazi Partisi'nin 1923'teki başarısız darbe girişiminin başladığı Münih birahanesi Bürgerbräukeller'de darbenin emektarlarına bir konuşma yapardı. Solcu eğilimli, Württembergli 36 yaşındaki marangoz Georg Elser, 1938'deki Münih krizinden sonra Hitler'in Almanya'yı savaşa sürüklediği ve bunu ancak onun ortadan kaldırılmasının önleyebileceği sonucuna varmıştı. Tamamen yalnız çalışarak otuzu aşkın gece kapanıştan sonra salonun içinde saklandı; konuşmacı kürsüsünün arkasındaki taş sütunu sabırla oydu ve içine saatli bir bomba gizledi. Hazırlıkları aylar sürdü.",
+          "8 Kasım 1939 akşamı Hitler saat sekizi biraz geçe konuşmaya başladı. Sis uçuşu belirsiz kıldığı ve Berlin'e trenle dönmek istediği için konuşmasını kısa kesti ve salondan her zamankinden çok daha erken, saat 21.07 civarında ayrıldı. Bomba saat 21.20'de patladı. Sütun ve çatının bir kısmı Hitler'in biraz önce durduğu yere çöktü. Sekiz kişi öldü, altmışı aşkın kişi yaralandı. Hitler patlamayı trende öğrendi ve kendisini İlahi Takdir'in kurtardığını söyledi. Bu rastlantı, savaşın bütün seyrini değiştirebilecek bir suikastı boşa çıkardı.",
+          "Elser o akşam İsviçre'ye geçmeye çalışırken Konstanz'da çoktan yakalanmıştı; bir sınır muhafızı cebinde, aralarında Bürgerbräukeller'in resimli bir kartpostalının da bulunduğu şüpheli eşyalar buldu. Günlerce süren sorgulardan sonra suçunu itiraf etti ve tek başına nasıl çalıştığını ayrıntılarıyla anlattı. Rejim, sıradan bir işçinin böyle bir suikast planlayabileceğine inanmayı reddetti. Nazi propagandası suçu İngiliz gizli servisine yükledi; Elser de muhtemelen zaferden sonra düzenlenecek bir gösteri davası için Sachsenhausen ve Dachau kamplarında \"özel tutuklu\" olarak hayatta tutuldu.",
+          "Bunun yerine, savaşın bitmesine birkaç hafta kala, 9 Nisan 1945'te Dachau'da katledildi. Elser on yıllarca yarı yarıya unutuldu, hatta yanlış bir biçimde Nazi ajanı olmakla suçlandı. Ancak daha sonra tarihçiler ve Alman kamuoyu onu, savaşın en büyük suçları henüz başlamadan harekete geçmiş, Hitler'in en kararlı muhaliflerinden biri olarak tanıdı. Gestapo'ya verdiği ifadedeki, daha büyük bir kan dökülmesini önlemek istediğine dair sözleri bugün Münih'teki ve memleketi Königsbronn köyündeki anıtlarda anılıyor. Almanya'da bugün pek çok sokak ve meydan onun adını taşıyor."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Venlo, Ertelemeler ve Bir Sinir Savaşı",
+        "paragraphs": [
+          "Suikastın ertesi günü SS istihbarat servisi SD, haftalardır hazırladığı tuzağı kurdu. Walter Schellenberg'in önderliğindeki ajanlar, Nazi karşıtı bir direniş grubunun subayları kılığında, İngiltere'nin Gizli İstihbarat Servisi'nin iki subayıyla Hollanda'da görüşüyordu. 9 Kasım'da, Alman-Hollanda sınırının hemen yanındaki Venlo'da bir kafede, bir SS mangası sınırı geçerek Yüzbaşı Sigismund Payne Best ile Binbaşı Richard Stevens'ı yakaladı ve zorla Almanya'ya götürdü. Hollandalı istihbarat subayı Teğmen Dirk Klop çatışmada ölümcül biçimde yaralandı. Olay, savaşın en ünlü istihbarat skandallarından biri oldu.",
+          "Venlo olayı İngiliz istihbaratı için bir felaketti: Sorgularda Batı Avrupa'daki ağının büyük bölümü ortaya çıktı. Nazi propagandası iki subayı, hiçbir ilgileri olmadığı hâlde Münih suikastının örgütleyicileri olarak sundu. Olay, Londra'yı daha sonra temas kurmaya çalışan gerçek Alman muhalefet gruplarına karşı da derin bir şüpheye itti. Olay yerinde bir Hollandalı subay bulunduğu için Hitler bu olayı sonradan Hollanda'nın tarafsızlığını terk ettiğinin \"kanıtı\" olarak kullandı. Payne Best ile Stevens savaşın geri kalanını Alman toplama kamplarında geçirdi.",
+          "Batı Cephesi'nde gerilim gerçekti. Hitler taarruz için 12 Kasım'ı belirlemişti; ama 5 Kasım'da Brauchitsch ona ordunun hazır olmadığını söyleyince Hitler öfkeden köpürdü. Saldırı 7 Kasım'da kötü hava yüzünden ertelendi; bu, kış boyunca süren pek çok ertelemenin ilkiydi. Aynı gün, ülkelerinin tarafsızlığından endişe eden Belçika Kralı III. Leopold ve Hollanda Kraliçesi Wilhelmina, savaşan devletler arasında arabuluculuk yapmayı kamuoyu önünde önerdi. Taraflardan hiçbiri bunu kabul etmedi. Generaller, kış koşullarında başlatılacak büyük bir taarruzun felaketle sonuçlanabileceğinden korkuyordu.",
+          "23 Kasım'da Hitler yaklaşık iki yüz üst düzey komutanı Reich Şansölyeliği'ne çağırdı. Uzun bir konuşmada onlara Fransa ve İngiltere'ye saldırma kararının değişmez olduğunu, Belçika ve Hollanda'nın tarafsızlığının çiğnenmesinin önem taşımadığını ve Reich'ın kaderinin yalnızca kendisine bağlı olduğunu söyledi. Ordu önderlerinin karamsarlığını eleştirdi. Konuşma yüksek komutadaki şüphelerin çoğunu susturdu; ama hava koşulları, 1940 başında planın kendisi baştan aşağı değişene kadar ertelemelere yol açmaya devam etti. Hitler'e göre zaman Almanya'nın aleyhine işliyordu; Müttefikler her geçen ay güçleniyordu."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Zihinleri Ezmek: Krakovlu Profesörler ve Praglı Öğrenciler",
+        "paragraphs": [
+          "Naziler Polonyalıları ve Çekleri önderlerinden yoksun halklar olarak yönetmeyi amaçlıyordu. Avrupa'nın en eski üniversitelerinden Jagiellonian Üniversitesi'ne ev sahipliği yapan Krakov'da profesörler, üniversiteyi yeni akademik yıl için yeniden açmaya çalışmıştı. 6 Kasım'da SS subayı Bruno Müller onları \"Almanların bilime ve öğrenime bakışı\" konulu bir konferansa çağırdı. Yaklaşık 180 profesör, öğretim üyesi ve çalışan toplandığında, üniversitenin Alman karşıtı bir kurum olduğunu ilan etti ve hepsini tutuklattı. Bu operasyon Sonderaktion Krakau (Krakov Özel Harekâtı) olarak bilinir.",
+          "Tutuklular Berlin yakınlarındaki Sachsenhausen toplama kampına gönderildi. Yaşlı bilim insanlarından birkaçı, aralarında hukuk tarihçisi Stanisław Estreicher'in de bulunduğu, ağır koşullar nedeniyle birkaç hafta içinde orada öldü. İtalya ve Vatikan'ın da aralarında bulunduğu yurtdışından gelen protestolar üzerine Almanlar 1940 başında hayatta kalanların birçoğunu serbest bıraktı; ama diğerleri başka kamplara gönderildi. Genel Valilik'teki üniversiteler kapalı kaldı; Polonyalı bilim insanları buna, bütün işgal boyunca büyük riskler alarak gizli yeraltı eğitimi örgütleyerek karşılık verdi.",
+          "Mart 1939'dan beri işgal altındaki Çek toprakları olan Bohemya ve Moravya Himayesi'nde, 28 Ekim'deki Çekoslovakya'nın bağımsızlık yıl dönümü binlerce insanı Prag sokaklarına döktü. Alman polisi ve SS gösterileri dağıttı; bir fırıncı çırağı öldürüldü, tıp öğrencisi Jan Opletal ise ağır yaralandı. Opletal 11 Kasım'da hayatını kaybetti. 15 Kasım'daki cenaze töreni, öğrencilerin milli marşı söyleyip işgalcilere karşı sloganlar attığı yeni bir protestoya dönüştü. Gösteriler, Çeklerin işgale karşı sokaklarda gösterdiği ilk büyük kitlesel tepkiydi.",
+          "Hitler ibret olsun diye sert bir ceza verilmesini emretti. 17 Kasım sabahı, şafak sökmeden, polis ve SS Prag, Brno ve Příbram'daki öğrenci yurtlarını bastı. Dokuz öğrenci önderi yargılanmadan idam edildi, 1.200 kadar öğrenci Sachsenhausen'a sürüldü. Bütün Çek üniversiteleri ve yüksekokulları kapatıldı; resmî olarak üç yıllığına, gerçekte ise savaşın sonuna kadar. İki yıl sonra, 1941'de Londra'da toplanan öğrenci örgütleri, Çek öğrencilerin anısına 17 Kasım'ı Uluslararası Öğrenciler Günü ilan etti. 1989'da Çekoslovakya'daki Kadife Devrim de bu yıl dönümünü anmak için düzenlenen bir öğrenci yürüyüşüyle başladı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Kol Bantları, Yakılan Sinagoglar ve Sürgünler",
+        "paragraphs": [
+          "Kasımda Polonya Yahudilerine yönelik zulüm daha sistemli bir hâl aldı. Bazı yerel Alman komutanlar Yahudileri ekimde bile ayırt edici işaretler taşımaya zorlamıştı. 23 Kasım'da Hans Frank, 1 Aralık'tan itibaren Genel Valilik'teki on yaşından büyük her Yahudinin sağ kolunda mavi Davut Yıldızlı beyaz bir bant taşımasını emretti. Yahudi dükkânları işaretlenecek, Yahudilerin birçok işte çalışması ve pek çok kamusal alana girmesi yasaklanacaktı. Kol bandı Yahudileri her yerde – sokakta, işte, kuyruklarda – görünür kıldı ve onları sürekli aşağılanmaya ve şiddete açık hâle getirdi.",
+          "İlhak edilen batı topraklarında Naziler Yahudi hayatını tamamen silmeye çalıştı. Yaklaşık 230.000 kişiyle Polonya'nın ikinci büyük Yahudi topluluğuna ev sahipliği yapan Łódź'de Almanlar, kasım ortasında şehrin büyük sinagoglarını yakıp yıktı. Wartheland'in her yanında sinagoglar yıkıldı, Yahudi mallarına el konuldu ve Yahudiler evlerinden atıldı. Almanların Gotenhafen adını verdiği Gdynia limanında on binlerce Polonyalı sakin, Almanlara yer açmak için sürüldü; bu, aralıkta başlayacak toplu sürgünlerin bir habercisiydi. Bu yıkımın amacı, Yahudilerin yüzyıllardır süren varlığının izlerini silmekti.",
+          "Heydrich'in güvenlik polisi, ilhak edilen eyaletleri Yahudilerden ve tehlikeli ya da \"asimile edilemez\" görülen Polonyalılardan \"temizleme\" ve bunları Genel Valilik'e boşaltma planları hazırladı. Bu sürgünler kışın ortasında, çok az yiyecekle ve varış noktasında hiçbir hazırlık yapılmadan gerçekleştirilecekti. Kendi bölgesinin yoksul insanlarla dolmasını istemeyen Hans Frank itiraz etti; ama acıdığı için değil, yönetimini aksattığı için. Nazi yöneticileri arasındaki bu çekişmeler sürgünleri yavaşlattı, ama hiçbir biçimde yumuşatmadı. Sürgün edilenlerin çoğu yanlarına yalnızca birkaç parça eşya alabildi.",
+          "Artık bir milyonu aşkın Polonyalı Yahudi, Alman bölgesinden gelen birkaç yüz bin mülteciyle birlikte Sovyet yönetimi altında yaşıyordu. Pek çoğu için Sovyetler ehvenişer görünüyordu: Alman usulü pogromlar yoktu ve bazı Yahudiler, özellikle gençler ve yoksullar, yeni fırsatlar buldu. Ama Sovyet yönetimi Yahudi cemaat kurumlarını kapattı, Siyonist ve dinî örgütleri yasakladı, işletmeleri millîleştirdi ve \"sınıf düşmanlarını\" tutukladı. 1 ve 2 Kasım'da Yüksek Sovyet işgal edilen toprakları resmen ilhak etti; buranın sakinleri kısa süre sonra Sovyet vatandaşı ilan edildi."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "Manyetik Mayınlar ve Rawalpindi'nin Son Savaşı",
+        "paragraphs": [
+          "Kasımda Almanya, İngiliz gemiciliğine karşı yeni bir silah kullanmaya başladı: Sığ kıyı sularında deniz dibinde yatan ve patlaması için bir geminin ona çarpması gerekmeyen bir mayın. Uçaklar, muhripler ve U-botları tarafından özellikle Thames açıklarındaki haliçlere ve gemi rotalarına döşenen bu \"manyetik\" mayınlar gemileri birbiri ardına batırdı. 18 Kasım'da Hollanda yolcu gemisi Simon Bolivar İngiltere'nin doğu kıyısı açıklarında battı; ölen 80'i aşkın kişinin çoğu kadın ve çocuktu. 21 Kasım'da yeni kruvazör HMS Belfast Forth Körfezi'nde ağır hasar gördü, Gipsy muhribi de Harwich açıklarında battı.",
+          "Çözüm Thames Halici'nin çamurundan çıktı. 22 Kasım gecesi bir Alman uçağının attığı bir mayın suya değil, Shoeburyness'teki gelgit düzlüklerine düştü. Ertesi gün iki deniz uzmanı, Yarbay John Ouvry ile Yarbay Roger Lewis, sular çekilmişken mayını büyük bir kişisel risk alarak dikkatle söktü. Mayının sırları çözülünce İngiliz bilim insanları ve mühendisler birkaç hafta içinde karşı önlemler geliştirdi ve tehdit yavaş yavaş kontrol altına alındı. Bu, Kraliyet Donanması'nın savaşın ilk kışındaki en önemli başarılarından biriydi.",
+          "23 Kasım'da Alman zırhlıları Scharnhorst ve Gneisenau, İngiliz gemilerinin Alman korsan gemilerini ve abluka kaçakçılarını gözlediği İzlanda ile Faroe Adaları arasındaki sulara bir akın düzenledi. Orada, eski silahlarla donatılıp yardımcı kruvazöre dönüştürülmüş eski bir yolcu gemisi olan Rawalpindi ile karşılaştılar. Kaptanı Edward Kennedy teslim olmayı reddetti ve umutsuz bir dengesizliğe rağmen karşılık verdi. Rawalpindi kısa sürede yanan bir enkaza döndü. Mürettebatından 240 civarında kişi öldü; Almanlar eve dönmeden önce hayatta kalanların bir kısmını denizden topladı.",
+          "İngiltere, Almanya'nın gelişigüzel mayın döşemesine ablukayı sıkılaştırarak karşılık verdi: Kasım sonundan itibaren denizden, hatta tarafsız gemilerle taşınan Alman ihraç mallarına da el konulacaktı. Hollanda, Belçika ve Japonya gibi tarafsız ülkeler, kendi gemilerini batıran Alman mayınlarını protesto ettikleri gibi bunu da protesto etti. Uzaklarda korsan zırhlı Admiral Graf Spee kısa bir süre Hint Okyanusu'na girdi, 15 Kasım'da Mozambik açıklarında küçük tanker Africa Shell'i batırdı ve Güney Atlantik'e döndü. Almanların savaşın başında yalnızca 57 kadar U-botu vardı; ama Kraliyet Donanması dünya okyanuslarına şimdiden fazlasıyla yayılmıştı."
+        ]
+      },
+      {
+        "theater": "europe-north",
+        "heading": "Mainila ve Kış Savaşı'na Giden Yol",
+        "paragraphs": [
+          "Fin heyeti kasım başında Moskova'ya döndü. Stalin küçük ödünler verdi – örneğin yarımadanın kendisi yerine Hanko yakınlarındaki adaları önerdi – ama Fin Körfezi'nin ağzında bir Sovyet deniz üssünde ısrar etti. Başbakan Aimo Cajander ve Dışişleri Bakanı Eljas Erkko'nun yönetimindeki Fin hükümeti, Moskova'nın blöf yaptığına ve boyun eğmenin Baltık devletlerinin kaderine yol açacağına inanıyordu. Deneyimli komutan Mannerheim ise ordunun ne kadar zayıf olduğunu bildiği için daha esnek davranılmasını savundu. 13 Kasım'da görüşmeler bir anlaşma olmadan sona erdi.",
+          "Moskova savaşa çoktan hazırlanmıştı. Kirill Meretskov komutasındaki Leningrad Askerî Bölgesi, Karelya Kıstağı'ndan Kuzey Buz Denizi limanı Petsamo'ya kadar dört ordunun katılacağı kısa bir sefer planlamıştı. Stalin ve Savunma Halk Komiseri Kliment Voroşilov, Kızıl Ordu'nun birkaç hafta içinde Helsinki'ye ulaşacağını ve Fin işçilerinin onu bir kurtarıcı olarak karşılayacağını sanıyordu. İlk dalgada yaklaşık 450.000 kişilik, tank, topçu ve uçak bakımından ezici bir üstünlüğe sahip Sovyet kuvvetleri; çok az tankı, çok az tanksavar topu ve çok kısıtlı topçu mühimmatı olan bir orduyla karşı karşıyaydı.",
+          "26 Kasım'da Moskova, Fin topçusunun Sovyet sınır köyü Mainila'ya ateş açarak dört askeri öldürdüğünü ve başkalarını yaraladığını duyurdu. Finlandiya ise toplarının menzil dışına çekilmiş olduğunu, sınır karakollarının mermilerin Sovyet tarafına düştüğünü gördüğünü bildirdi ve ortak bir soruşturma önerdi. Moskova bunu reddetti. Tarihçilerin çoğu Mainila bombardımanını Sovyet tarafınca sahnelenmiş bir provokasyon olarak görür. 28 Kasım'da Sovyetler Birliği Finlandiya ile 1932'de imzaladığı saldırmazlık paktını feshetti, 29 Kasım'da da diplomatik ilişkileri kesti. Mainila, savaşın bahanesi olarak tarihe geçti.",
+          "30 Kasım sabahı erken saatlerde Sovyet topçusu Karelya Kıstağı'nda ateş açtı; Kızıl Ordu, Fin Körfezi'nden Kuzey Buz Denizi'ne kadar pek çok noktada sınırı geçti. Sovyet bombardıman uçakları Helsinki'ye ve başka kasabalara saldırarak onlarca sivili öldürdü. Yaklaşık 3,7 milyon nüfuslu Finlandiya, 170 milyon civarında nüfusa sahip bir devletle karşı karşıyaydı. 72 yaşındaki Mareşal Carl Gustaf Mannerheim silahlı kuvvetlerin komutasını üstlendi. Finlandiya'nın savunucularının büyük bir avantajı vardı: Ormanlarını, göllerini ve kışlarını tanıyor, evleri için savaşıyorlardı."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Güney Çin: Japonya Nanning'e Saldırıyor",
+        "paragraphs": [
+          "Japon generaller, Çin'in ancak yurtdışından ikmal aldığı sürece savaşabileceğini biliyordu. 1938'de Kanton'un (Guangzhou) düşmesinden sonra bu yardımın büyük bölümü, Fransız Çinhindi'ndeki Hayfong limanından Kunming'e demiryoluyla ve güneydeki Guangxi eyaletinden karayoluyla geliyordu. Bu yolu kesmek için bir Japon kuvveti 15 Kasım'da Guangxi kıyısındaki Qinzhou Körfezi'ne çıktı. Engebeli tepeler arasında hızla ilerleyerek 24 Kasım'da eyaletin önemli şehri Nanning'i ele geçirdi ve Kunlunguan dağ geçidine doğru yöneldi. Böylece Çin'in dış dünyaya açılan en önemli kapılarından biri kapanmış oldu.",
+          "Çan Kay-şek hükümeti bir karşı saldırı planlarıyla yanıt verdi. Çinli komutanlar 1939-40 kışı için, Çin'in hâlâ karşılık verebildiğini göstermek amacıyla kuzeyden güneye birçok cephede saldırıları kapsayan, o güne kadarki en büyük taarruzlarını hazırladı. Çan, Guangxi'de en iyi birliklerinden bazılarını, aralarında tanklara ve modern teçhizata sahip ender Çin birliklerinden biri olan Du Yuming'in 5. Ordusu'nun da bulunduğu kuvvetleri devreye soktu. Aralık ayının çetin muharebeleri için sahne hazırdı. Taarruzun amacı toprak kazanmaktan çok, Japonları yıpratmak ve dünyaya Çin'in direnişini göstermekti.",
+          "Tokyo'da General Abe Nobuyuki'nin zayıf hükümeti yükselen fiyatlar, kıtlıklar ve ABD ile kötüleşen ilişkilerle boğuşuyordu. Ordu, Çin'in ikmal yollarını kesmenin ve Wang Jingwei'nin kukla hükümetini kurmanın sonunda Çan'ı müzakereye zorlayacağını umuyordu. Oysa Guangxi'deki çatışmalar Japon kuvvetlerini sonu görünmeyen bir savaşın daha da derinlerine çekti; Avrupa'daki savaş ise daha güneyde, Batılı devletlerin sömürgelerinde yeni ayartmalar doğuruyordu. Üçüncü yılının sonunda Japonya'nın Çin'deki savaşı hâlâ bir çıkmazdaydı; ortada ne zafer ne de barış vardı. Bu çıkmaz, Tokyo'yu yeni kaynaklar aramaya itiyordu."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Atatürk'süz Bir Yıl ve Finlandiya'dan Bir Ders",
+      "paragraphs": [
+        "10 Kasım 1939'da Türkiye, Atatürk'ün ölümünün birinci yıl dönümünü ülkenin dört bir yanında düzenlenen törenlerle andı. Ertesi gün İsmet İnönü cumhurbaşkanlığındaki ilk yılını tamamladı. Olağanüstü bir yıl olmuştu: On iki ay içinde İnönü hükümeti Hatay'ı Cumhuriyet'e katmış, İngiltere ve Fransa'ya yakınlaşmış, Moskova'da bir Sovyet paktı umudunun çöküşüne tanık olmuş ve 19 Ekim'de Ankara Antlaşması'nı imzalamıştı. Bütün bu süre boyunca İnönü'nün yol gösterici ilkesi açıktı: Türkiye'nin bağımsızlığını ve toprak bütünlüğünü korumak, ama ülkeyi savaşmaya hazır olmadığı bir savaşın dışında tutmak.",
+        "Savaş ekonomiyi şimdiden sarsıyordu. 1930'ların sonunda Almanya, Türkiye'den tütün, kuru meyve ve maden satın alan, karşılığında makine ve sanayi ürünleri sağlayan en büyük ticaret ortağıydı. İngiliz ablukası ve savaşın yarattığı aksaklıklar bu ticareti zorlaştırdı; ithal mallar kıtlaştı, fiyatlar yükseldi. Hükümet, karaborsa ve vurgunculukla mücadele için Ocak 1940'ta Millî Korunma Kanunu olarak kabul edilecek olağanüstü yetkiler hazırlamaya başladı. İngiltere ve Fransa ise sert çelik üretimi için hayati önemdeki Türk kromunu satın alıp Almanların eline geçmesini önlemek istiyordu.",
+        "Ankara, Sovyet-Fin krizini yakından izledi. Türkiye'nin Moskova'daki yakın geçmişteki deneyimiyle benzerlikler göze çarpmamak mümkün değildi: Orada da Stalin küçük bir komşusunu stratejik sular üzerinde denetim ve topraklarında askerî haklar için sıkıştırmıştı. Finlandiya da tıpkı Türkiye gibi reddetmişti ve kasım sonunda işgal edildi. Ankara Antlaşması'nın 2 No'lu Protokolü, Türkiye'yi Sovyetler Birliği ile her türlü çatışmanın dışında tutmak için yazılmıştı; Kış Savaşı, Türk yöneticilerinin Sovyet gücünü neden bu kadar ciddiye aldığını – ve neden arkalarında Batılı güvenceler istediklerini – gösterdi."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Eylemimle daha da büyük bir kan dökülmesini önlemek istedim.",
+        "speaker": "Georg Elser",
+        "role": "Münih bombasını yerleştiren marangoz",
+        "date": "1939-11",
+        "context": "Kasım 1939'da Berlin'de Gestapo'nun yaptığı sorgunun tutanağından (çeviri).",
+        "sourceIds": [
+          "g01-123",
+          "g01-122"
+        ]
+      },
+      {
+        "quote": "Kararım değişmezdir. Fransa ve İngiltere'ye en elverişli ve en erken anda saldıracağım. Belçika ve Hollanda'nın tarafsızlığının çiğnenmesinin hiçbir anlamı yoktur.",
+        "speaker": "Adolf Hitler",
+        "role": "Almanya Führer'i ve Başkomutan",
+        "date": "1939-11-23",
+        "context": "Berlin'de Reich Şansölyeliği'nde yaklaşık iki yüz üst düzey komutana yaptığı konuşma (Nürnberg belgesi 789-PS; çeviri).",
+        "sourceIds": [
+          "g01-125",
+          "g01-102"
+        ]
+      },
+      {
+        "quote": "Bu savaş, Kurtuluş Savaşımızın devamından ve son perdesinden başka bir şey değildir. Evlerimiz, inancımız ve vatanımız için savaşıyoruz.",
+        "speaker": "Carl Gustaf Emil Mannerheim",
+        "role": "Finlandiya Mareşali, Başkomutan",
+        "date": "1939-11-30",
+        "context": "Sovyet işgalinin başladığı gün Fin silahlı kuvvetlerine verdiği 1 No'lu Günlük Emir (çeviri).",
+        "sourceIds": [
+          "g01-148",
+          "g01-119"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Kennedy",
+        "work": "Freedom from Fear: The American People in Depression and War, 1929–1945 (1999)",
+        "point": "Kennedy, \"peşin öde, kendin taşı\" ilkesinin Amerika'yı savaşın dışında tutmanın bir yolu olarak sunulmasına karşın uygulamada denizlere hâkim olan ve ödeme gücü bulunan İngiltere ile Fransa'nın işine yaradığını belirtir. Yasa, Roosevelt'in güçlü bir müdahale karşıtı kamuoyunu gözeterek Müttefiklere adım adım yardım etme stratejisini yansıtıyordu.",
+        "sourceIds": [
+          "g01-153"
+        ]
+      },
+      {
+        "historian": "Roger Moorhouse",
+        "work": "Killing Hitler: The Third Reich and the Plots against the Führer (2006)",
+        "point": "Moorhouse, Elser'in hiçbir bağlantısı, parası ya da içeriden yardımı olmadan tamamen yalnız hareket ettiğini ve Hitler'i öldürmeye sonraki komploculardan neredeyse hepsinden daha çok yaklaştığını vurgular. Rejimin bir İngiliz komplosunda ısrar etmesi, sıradan bir Alman işçisinin Nazizmi kendi başına reddedebileceğini ne kadar az hayal edebildiğini gösterir.",
+        "sourceIds": [
+          "g01-122"
+        ]
+      },
+      {
+        "historian": "Chad Bryant",
+        "work": "Prague in Black: Nazi Rule and Czech Nationalism (2007)",
+        "point": "Bryant, 17 Kasım baskısının Çek toprakları için bilinçli bir Nazi stratejisinin parçası olduğunu gösterir: Öğrencileri ve aydınları hedef alarak Çek ulusal hayatını başsız bırakmak, bu arada Çek işçilerini sessiz ve Alman savaş ekonomisi için üretken tutmak.",
+        "sourceIds": [
+          "g01-149"
+        ]
+      },
+      {
+        "historian": "William R. Trotter",
+        "work": "A Frozen Hell: The Russo-Finnish Winter War of 1939–1940 (1991)",
+        "point": "Trotter, Mainila olayını kaba bir Sovyet bahanesi olarak değerlendirir ve kendi propagandasına kapılan Stalin'in, Fin işçilerinin Kızıl Ordu'yu sevinçle karşılayacağı kısa bir sefer beklediğini savunur. Bu yanlış hesap, işgali Sovyetler Birliği için bir aşağılanmaya dönüştürecekti.",
+        "sourceIds": [
+          "g01-119"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "13 dakika",
+        "label": "Hitler'in Bürgerbräukeller'den ayrılması ile Elser'in bombasının patlaması arasındaki süre"
+      },
+      {
+        "value": "8",
+        "label": "Münih bombasının öldürdüğü kişi sayısı; altmışı aşkın kişi yaralandı"
+      },
+      {
+        "value": "≈ 180",
+        "label": "6 Kasım'da tutuklanan Krakovlu profesör ve akademik personel"
+      },
+      {
+        "value": "9 / ≈ 1.200",
+        "label": "17 Kasım'da idam edilen Çek öğrenci önderi / Sachsenhausen'a gönderilen öğrenci"
+      },
+      {
+        "value": "≈ 240",
+        "label": "23 Kasım'da HMS Rawalpindi batırıldığında ölen denizci"
+      },
+      {
+        "value": "≈ 450.000",
+        "label": "Finlandiya'nın işgalinin ilk dalgasındaki Sovyet askeri (tahminler değişiyor)"
+      },
+      {
+        "value": "3,7 milyon – ≈ 170 milyon",
+        "label": "Finlandiya'nın nüfusu ile Sovyetler Birliği'nin nüfusu"
+      }
+    ],
+    "whyItMatters": "Kasım 1939, savaşın cephelerinin nasıl çoğaldığını gösterdi. ABD tek kurşun atmadan Müttefiklerden yana eğildi ve fabrikalarını ödeme yapıp malı taşıyabilen herkese – uygulamada İngiltere ve Fransa'ya – açtı. Georg Elser'in yalnız başına giriştiği suikast, Almanya'nın içinde Hitler'e karşı bir direniş bulunduğunu ve tarihin akışını değiştirmeye ne kadar az kaldığını ortaya koydu. Krakovlu profesörlere ve Praglı öğrencilere yönelik saldırılar, Nazi işgalinin bütün ulusları başsız bırakmayı amaçladığını gösterdi. Sovyetler Birliği ise Finlandiya'yı işgal ederek Kızıl Ordu'nun zaaflarını açığa çıkaracak, Moskova'yı uluslararası alanda yalnızlaştıracak ve Hitler'in Sovyet devinin çabucak yenilebileceği inancını güçlendirecek yeni bir savaş başlattı."
+  },
+  "sourceIds": [
+    "g01-030",
+    "g01-042",
+    "g01-043",
+    "g01-048",
+    "g01-053",
+    "g01-054",
+    "g01-055",
+    "g01-057",
+    "g01-058",
+    "g01-060",
+    "g01-061",
+    "g01-062",
+    "g01-064",
+    "g01-101",
+    "g01-102",
+    "g01-103",
+    "g01-105",
+    "g01-109",
+    "g01-110",
+    "g01-113",
+    "g01-114",
+    "g01-118",
+    "g01-119",
+    "g01-120",
+    "g01-121",
+    "g01-122",
+    "g01-123",
+    "g01-124",
+    "g01-125",
+    "g01-130",
+    "g01-131",
+    "g01-136",
+    "g01-137",
+    "g01-138",
+    "g01-140",
+    "g01-141",
+    "g01-142",
+    "g01-143",
+    "g01-144",
+    "g01-145",
+    "g01-146",
+    "g01-148",
+    "g01-149",
+    "g01-150",
+    "g01-152",
+    "g01-153",
+    "g01-156",
+    "g01-159"
+  ]
+}

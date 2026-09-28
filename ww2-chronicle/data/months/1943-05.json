@@ -1,0 +1,690 @@
+{
+  "id": "1943-05",
+  "year": 1943,
+  "month": 5,
+  "theaters": [
+    "africa",
+    "atlantic",
+    "air-war",
+    "holocaust",
+    "diplomacy",
+    "pacific",
+    "china",
+    "europe-east",
+    "home-front",
+    "resistance",
+    "turkey"
+  ],
+  "en": {
+    "title": "Black May: Africa Won, the Atlantic Turned",
+    "dek": "In one month the Axis lost North Africa, the U-boats lost the Atlantic and the Warsaw ghetto was razed — while Allied leaders met in Washington to fix the date for invading France.",
+    "summary": [
+      "May 1943 brought the Western Allies two of their greatest victories. In Tunisia, British and American troops broke into Tunis and Bizerte on 7 May, and by 13 May the last Axis forces in Africa had surrendered — about a quarter of a million men, a haul of prisoners comparable to Stalingrad. At sea, convoy escorts, escort carriers and long-range aircraft turned the tables on the U-boats: 41 were lost in the month, and on 24 May Karl Dönitz withdrew his boats from the North Atlantic. On the night of 16–17 May the RAF's No. 617 Squadron breached two great dams in western Germany, sending floods through the Ruhr valley. In Washington, the Trident Conference set May 1944 as the target date for the invasion of France.",
+      "The month was also one of grief. On 16 May SS General Jürgen Stroop blew up the Great Synagogue of Warsaw and reported that the Jewish quarter ‘is no more’; days earlier, in London, the Polish-Jewish leader Szmul Zygielbojm had taken his own life to protest against the world's indifference. In the Aleutians, American troops recaptured Attu after a final Japanese charge that left almost the entire garrison dead. On the Eastern Front, Hitler repeatedly postponed his offensive at Kursk while the Red Army fortified the salient. In Moscow, Stalin dissolved the Communist International as a gesture to his allies. For Turkey, the end in Africa brought the war — and Allied pressure — closer."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-05-01",
+        "text": "After coal miners strike, Roosevelt orders the federal government to take over the mines."
+      },
+      {
+        "date": "1943-05-04",
+        "text": "At a conference in Munich (3–4 May), Hitler postpones Operation Citadel to wait for more of the new Panther and Tiger tanks."
+      },
+      {
+        "date": "1943-05-06",
+        "text": "Convoy ONS 5's battle ends: escorts have sunk six U-boats. The same day the Allies launch their final assault towards Tunis."
+      },
+      {
+        "date": "1943-05-07",
+        "text": "British troops enter Tunis and the US II Corps takes Bizerte."
+      },
+      {
+        "date": "1943-05-08",
+        "text": "German troops find the command bunker of the Jewish Combat Organisation at Miła 18 in Warsaw; Mordechai Anielewicz and many of his fighters die there."
+      },
+      {
+        "date": "1943-05-10",
+        "text": "A group of Warsaw ghetto fighters escapes through the sewers to the ‘Aryan side’. Hitler tells Guderian that the thought of Citadel makes his ‘stomach turn over’."
+      },
+      {
+        "date": "1943-05-11",
+        "text": "The US 7th Infantry Division lands on Attu in the Aleutian Islands. In London, Szmul Zygielbojm takes his own life in protest; he dies the next day."
+      },
+      {
+        "date": "1943-05-12",
+        "text": "The Trident Conference opens in Washington. In Tunisia, General von Arnim is captured."
+      },
+      {
+        "date": "1943-05-13",
+        "text": "The last Axis forces in Tunisia surrender; Alexander signals Churchill that ‘the Tunisian campaign is over’."
+      },
+      {
+        "date": "1943-05-14",
+        "text": "The Australian hospital ship Centaur is sunk by a Japanese submarine off Queensland; 268 people die."
+      },
+      {
+        "date": "1943-05-15",
+        "text": "The presidium of the Communist International's executive committee adopts a resolution to dissolve the organisation."
+      },
+      {
+        "date": "1943-05-16",
+        "text": "Stroop blows up the Great Synagogue on Tłomackie Street and declares the Warsaw ghetto operation complete."
+      },
+      {
+        "date": "1943-05-17",
+        "text": "In the night of 16–17 May, No. 617 Squadron breaches the Möhne and Eder dams; eight of its 19 Lancasters are lost."
+      },
+      {
+        "date": "1943-05-19",
+        "text": "Churchill addresses the US Congress. In the North Atlantic, U-954 is sunk with all hands, among them Dönitz's son Peter."
+      },
+      {
+        "date": "1943-05-20",
+        "text": "Allied troops hold a victory parade in Tunis."
+      },
+      {
+        "date": "1943-05-21",
+        "text": "Tokyo announces the death of Admiral Yamamoto; Admiral Mineichi Koga succeeds him."
+      },
+      {
+        "date": "1943-05-22",
+        "text": "The dissolution of the Comintern is made public in Moscow."
+      },
+      {
+        "date": "1943-05-23",
+        "text": "More than 800 RAF bombers attack Dortmund, the heaviest raid of the Battle of the Ruhr so far."
+      },
+      {
+        "date": "1943-05-24",
+        "text": "Dönitz orders his U-boats to withdraw from the North Atlantic convoy routes."
+      },
+      {
+        "date": "1943-05-25",
+        "text": "The Trident Conference ends: the invasion of France is set for May 1944."
+      },
+      {
+        "date": "1943-05-27",
+        "text": "Jean Moulin chairs the first meeting of the National Council of the Resistance in occupied Paris."
+      },
+      {
+        "date": "1943-05-29",
+        "text": "The Japanese garrison on Attu makes a final mass charge; almost all of its men die. That night a raid on Wuppertal kills some 3,400 people."
+      },
+      {
+        "date": "1943-05-30",
+        "text": "Organised resistance on Attu ends. Charles de Gaulle arrives in Algiers."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "africa",
+        "heading": "‘Tunisgrad’: The Axis Surrenders in Africa",
+        "paragraphs": [
+          "At the beginning of May the Axis armies held only a small corner of north-eastern Tunisia around Tunis, Bizerte and the Cape Bon peninsula. General Alexander regrouped for the final blow. He secretly moved two veteran divisions of the Eighth Army, the 7th Armoured and the 4th Indian, to the First Army's front in the Medjerda valley and massed them on a narrow front. On 6 May, after a tremendous artillery and air bombardment, they broke through. On 7 May British armoured cars entered Tunis, and the same afternoon American troops of the II Corps entered Bizerte.",
+          "The Axis defence collapsed. There was no escape by sea: Allied warships patrolled the straits, and Admiral Andrew Cunningham ordered them to let nothing pass. German and Italian soldiers, short of fuel and ammunition, surrendered in their thousands, many driving their own trucks into captivity. General von Arnim was captured on 12 May. The next day the Italian commander, General Giovanni Messe, whom Mussolini had just promoted to marshal, surrendered the last Axis forces. On 13 May Alexander signalled Churchill that the Tunisian campaign was over and that the Allies were masters of the North African shores.",
+          "The number of prisoners astonished everyone: estimates range from about 230,000 to 275,000, roughly half of them Germans. Soldiers nicknamed the victory ‘Tunisgrad’, because in prisoners it rivalled Stalingrad. Hitler had poured some of his best troops into Tunisia after November 1942, and they were now lost at a moment when they were badly needed elsewhere. The six-month campaign had cost the Allies some 70,000 casualties, about 18,000 of them American.",
+          "On 20 May Allied troops held a victory parade through Tunis. North Africa, from the Atlantic to Egypt, was now in Allied hands, and the Mediterranean was reopened to Allied shipping, saving the long voyage around Africa. The next step had already been decided: the invasion of Sicily. For the Italian people the loss of their last army in Africa was a crushing blow, and it further undermined Mussolini's regime."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "‘Black May’: The U-boats Are Beaten",
+        "paragraphs": [
+          "The turn in the Atlantic came with astonishing speed. From late April to 6 May the slow westbound convoy ONS 5 was attacked in fog and storm by about 40 U-boats. It lost thirteen merchant ships, but its escorts, equipped with new radar that could spot surfaced submarines even in poor visibility, sank six U-boats, and more were badly damaged. Soon afterwards, convoy after convoy crossed with few or no losses while U-boats were sunk around them. When SC 130 crossed in mid-May it lost no ships at all, and several U-boats were destroyed around it; one of them, U-954, lost with all hands on 19 May, carried Dönitz's younger son Peter.",
+          "In May 1943 alone the Germans lost 41 U-boats — around a quarter of those at sea — together with their highly trained crews. Allied merchant losses fell sharply. On 24 May Dönitz accepted what his staff had been reporting for weeks and ordered his boats to withdraw from the North Atlantic convoy routes to an area south-west of the Azores. In his memoirs he admitted that at this point the Germans had lost the Battle of the Atlantic. The U-boats would return in the autumn with new equipment, but they never again seriously threatened the Atlantic lifeline.",
+          "No single invention won this victory. The Allies now had enough escort ships to form ‘support groups’ that could hunt U-boats to exhaustion; small escort carriers such as USS Bogue and HMS Biter sailed with the convoys; and very-long-range Liberator aircraft from Iceland, Newfoundland and Northern Ireland closed the mid-Atlantic air gap. Radio direction-finding equipment on escort ships could locate a U-boat the moment it transmitted, and new anti-submarine weapons made attacks more effective. Aircraft patrolling the Bay of Biscay caught U-boats on their way to and from their French bases.",
+          "Intelligence played its part too. Bletchley Park was again reading the U-boat signals, often quickly enough to divert convoys, and operational research — scientists studying how to use the new weapons and tactics most effectively — improved results. Behind it all lay the industrial power of the Allies: American shipyards were now launching merchant ships far faster than the U-boats could sink them. The consequence was immense. The build-up of American forces in Britain for the invasion of Europe, and the bomber offensive from British bases, could now go ahead."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "The Dams Raid and the Battle of the Ruhr",
+        "paragraphs": [
+          "Among the most famous operations of the air war was carried out on the night of 16–17 May. The engineer Barnes Wallis had designed a special weapon for breaching dams, soon known as the ‘bouncing bomb’. A new unit, No. 617 Squadron, was formed under the 24-year-old Wing Commander Guy Gibson and trained for weeks to fly at night just above lakes and valleys. Its targets were the great dams that fed water and power to the industries of the Ruhr.",
+          "Nineteen Lancaster bombers set out in three waves (Operation Chastise). Flying at treetop height across the Netherlands and Germany, several were lost to anti-aircraft fire or to power lines on the way. Over the Möhne dam, Gibson circled under fire to draw the gunners' attention while his crews attacked one by one, until the wall broke and a huge wave poured into the valley. The remaining aircraft then flew on to the Eder dam, which was also breached. The Sorpe dam was damaged but held. Eight of the nineteen aircraft were lost; 53 of the 133 airmen were killed and three captured. Gibson received the Victoria Cross.",
+          "The floods swept through towns and villages below the dams. Some 1,300 to 1,600 people died, among them hundreds of foreign forced labourers, many of them women from the Soviet Union held in a camp below the Möhne. Factories, bridges, power stations and farmland were wrecked, and water and electricity supplies to the Ruhr were disrupted for weeks. But the Germans mobilised thousands of workers, many taken from building the Atlantic Wall, and the dams were rebuilt by the autumn. The raid's greatest effect was on morale: it gave Britain a spectacular story at a time of heavy bomber losses.",
+          "The Dams Raid was part of the wider Battle of the Ruhr. Night after night Bomber Command attacked the region's cities. On 23–24 May more than 800 aircraft struck Dortmund, and on 29–30 May a raid on the town of Wuppertal-Barmen killed some 3,400 people, one of the deadliest raids of the war so far. German armaments production, which had been rising fast, stalled that spring and summer. The cost to the attackers was also high: Bomber Command lost hundreds of aircraft and thousands of airmen in the campaign."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "‘The Jewish Quarter of Warsaw Is No More’",
+        "paragraphs": [
+          "By May the Warsaw ghetto was a sea of ruins, but fighters and civilians still held out in bunkers and cellars. On 8 May German troops discovered the command bunker of the Jewish Combat Organisation at 18 Miła Street. Mordechai Anielewicz and many of his comrades died there; rather than surrender, many took their own lives. On 10 May a small group of surviving fighters, led out by Simcha Rotem and including Marek Edelman and Zivia Lubetkin, escaped through the sewers to the ‘Aryan side’ of Warsaw with the help of the Polish and Jewish underground. Scattered resistance continued among the ruins for weeks.",
+          "On 16 May, at 8.15 in the evening, Jürgen Stroop ordered the Great Synagogue on Tłomackie Street — which stood just outside the ghetto walls — to be blown up, as a symbol of his victory. He declared the operation over. His report to Himmler, a leather-bound album of daily messages and photographs, bore the title ‘The Jewish Quarter of Warsaw Is No More!’ By his own count 56,065 Jews had been captured or killed. Of those captured, several thousand were sent to Treblinka and murdered; most of the others went to Majdanek and to labour camps in the Lublin region, where the great majority would be murdered in November 1943. Stroop claimed German losses of only 16 dead and 85 wounded.",
+          "In London the news was followed with despair. Szmul Zygielbojm, a leader of the Jewish Labour Bund who represented Polish Jews on the Polish National Council in exile, had tried for months to rouse the Allied governments to act. His wife and son had been killed in Warsaw. On 11 May he took his own life, leaving letters to the Polish president and prime minister in which he declared that he could not go on living and remain silent while the remnants of Polish Jewry were being murdered. By his death, he wrote, he wished to protest against the passivity with which the world was watching the destruction of the Jewish people.",
+          "Elsewhere the deportations went on without pause. Trains from Westerbork carried Dutch Jews to Sobibor every week; transports from Thessaloniki reached Auschwitz; and in the east the Germans liquidated one ghetto after another. Yet the Warsaw uprising did not vanish from memory. Its example inspired Jewish fighters in the ghettos of Białystok and Częstochowa and the prisoners who would rise in revolt at Treblinka in August and at Sobibor in October."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Trident and the End of the Comintern",
+        "paragraphs": [
+          "From 12 to 25 May Churchill, Roosevelt and the Combined Chiefs of Staff met in Washington for the Trident Conference. The Americans insisted on a firm commitment to invade France; the British wanted to exploit the victory in North Africa by knocking Italy out of the war. The result was a compromise. The cross-Channel invasion, later code-named Overlord, was fixed for 1 May 1944, with 29 divisions to be assembled in Britain. After Sicily, Eisenhower was to plan operations designed to eliminate Italy from the war, but some forces would be withdrawn from the Mediterranean for the invasion of France.",
+          "The conference also approved the Combined Bomber Offensive plan against Germany, agreed to bomb the Romanian oil fields at Ploiești, and discussed the war against Japan: offensives were to continue in the central and south-west Pacific, and more supplies were to be flown over ‘the Hump’ of the Himalayas to China. On 19 May Churchill addressed a joint session of Congress for the second time in the war. At the end of the month he flew with General George Marshall to Algiers to discuss the invasion of Italy with Eisenhower.",
+          "In Moscow, Stalin made a gesture aimed at his allies. On 15 May the presidium of the executive committee of the Communist International — the Comintern, founded by Lenin in 1919 to coordinate communist parties around the world and promote revolution — adopted a resolution to dissolve the organisation; it was published on 22 May. Stalin explained that the move would expose the Nazi lie that Moscow intended to ‘Bolshevise’ other nations and would help patriots of all countries unite against fascism. In practice, Moscow's control over foreign communist parties continued through other channels.",
+          "Stalin also moved to shape Poland's future. After breaking with the London government in April, he authorised the formation in May of a Polish infantry division in the Soviet Union under Colonel Zygmunt Berling, loyal to Moscow, alongside the Union of Polish Patriots. Western leaders noted the signs with unease, but with the Red Army carrying the main burden of the land war, they were unwilling to confront Stalin."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Attu, Yamamoto's Successor and China's Struggle",
+        "paragraphs": [
+          "On 11 May the US 7th Infantry Division landed on Attu, the westernmost of the Aleutian Islands off Alaska, which Japan had occupied in June 1942. The troops had been trained for the desert and arrived with inadequate clothing and boots. Fog, freezing rain, snow and deep mud slowed the advance against some 2,600 Japanese defenders dug into the mountains under Colonel Yasuyo Yamasaki. For nearly three weeks the Americans fought their way up the valleys and ridges; frostbite and trench foot disabled almost as many men as enemy fire.",
+          "At dawn on 29 May, cornered at Chichagof Harbour, Yamasaki led the remnants of his garrison in a desperate mass charge that broke through the American lines and reached rear areas before it was stopped. Almost the whole garrison died; only 28 Japanese were taken prisoner. American losses were some 550 killed and more than 1,100 wounded, besides many more casualties from cold and disease. In Japan the government described the garrison's end with the word gyokusai — a ‘shattering of jewels’ — presenting annihilation as honourable sacrifice. The term would be used again and again as the war drew closer to Japan.",
+          "On 21 May Tokyo finally announced the death of Admiral Yamamoto, killed a month earlier. The news was a shock to the Japanese public, and he was given a state funeral in June. His successor as commander of the Combined Fleet was Admiral Mineichi Koga. At sea, a Japanese submarine sank the Australian hospital ship Centaur off the coast of Queensland on 14 May; 268 of the 332 people on board died, an act that caused outrage in Australia.",
+          "In China, Japanese forces launched an offensive in western Hubei province along the Yangtze River in May. Chinese armies under General Chen Cheng, supported by American aircraft of the new Fourteenth Air Force under General Claire Chennault, held the gorges leading towards the wartime capital Chongqing, and by early June the Japanese had withdrawn. But China remained desperately weak: inflation was soaring, the famine in Henan had killed a million or more people, and at Trident the Americans argued among themselves whether to invest in Chennault's air power or in General Joseph Stilwell's plans to rebuild the Chinese army."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Citadel Postponed: The Waiting Game at Kursk",
+        "paragraphs": [
+          "Hitler had wanted to attack the Kursk salient as early as possible, but his commanders were divided. At a conference in Munich on 3–4 May, General Walter Model, who would lead the northern attack, presented aerial photographs showing ever deeper Soviet defences and argued that more tanks were needed. Others warned that every week of delay helped the enemy. Hitler decided to wait for more of the new Panther medium tanks and Tiger heavy tanks, whose production and repair were behind schedule. Citadel was postponed to June — and then again to July.",
+          "Hitler himself was uneasy. On 10 May, at the Reich Chancellery, General Heinz Guderian, the inspector of armoured troops, asked why Germany needed to attack in the East at all that year. When Field Marshal Keitel answered that it must attack for political reasons, Guderian asked how many people even knew where Kursk was. According to Guderian's memoirs, Hitler replied that he was quite right: whenever he thought of this attack, his stomach turned over. Yet he did not cancel it.",
+          "The Red Army used the time well. Within the salient, soldiers and hundreds of thousands of civilians dug several lines of defences one behind another, with thousands of kilometres of trenches, anti-tank ditches and minefields, and anti-tank guns placed so that they could concentrate their fire on the approaching tanks. Behind the Central Front of General Konstantin Rokossovsky and the Voronezh Front of General Nikolai Vatutin, a strategic reserve — soon to be the Steppe Front under General Ivan Konev — gathered for the counter-attack.",
+          "Behind the German lines, Soviet partisans prepared to attack railways and supply routes when the battle began. Meanwhile Soviet and German aircraft clashed over the Kuban and bombed each other's rear areas. Both sides knew that the summer would bring the decisive trial of strength on the Eastern Front."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Home Fronts: Coal, Rosie and the Resistance Council",
+        "paragraphs": [
+          "In the United States, the coal miners of the United Mine Workers, led by John L. Lewis, went on strike at the end of April for higher wages, defying the government's wage controls. On 1 May Roosevelt ordered Interior Secretary Harold Ickes to take over the mines in the name of the federal government, and in a radio address on 2 May he appealed to the miners' patriotism. The miners returned to work, but the conflict dragged on through the summer and made many Americans angry at strikes in wartime.",
+          "The war also changed American society. Millions of women had taken jobs in factories, shipyards and offices. On 29 May the Saturday Evening Post published Norman Rockwell's cover of ‘Rosie the Riveter’, a muscular worker in overalls eating her lunch with a riveting gun on her lap and a copy of Mein Kampf under her feet — one of the best-known images of the American home front.",
+          "In occupied France, the resistance took a decisive step towards unity. On 27 May, in an apartment in Paris, Jean Moulin, de Gaulle's representative, chaired the first meeting of the National Council of the Resistance (CNR), which brought together the main resistance movements, political parties and trade unions under de Gaulle's authority. On 30 May de Gaulle himself arrived in Algiers to share power with General Giraud. Meanwhile the German authorities' demands for French labour in Germany kept pushing young men into the maquis.",
+          "In Britain, the victory in Tunisia lifted spirits after years of defeats in the desert. In Germany, the news from Africa and the floods in the Ruhr deepened the gloom recorded by the security service's secret reports on public opinion. Many Germans now privately doubted victory, though fear of the regime, and of what defeat might bring, kept them working and fighting."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: The War Comes Closer",
+      "paragraphs": [
+        "The Axis collapse in Tunisia changed Turkey's strategic surroundings. With North Africa cleared, Allied armies and air forces were now concentrated in the Mediterranean, and it was clear that the next blows would fall on southern Europe. The British hoped that Turkey might join in, allowing Allied aircraft to use Turkish bases against the Balkans and Romania's oil fields, and helping operations in the Aegean islands, still held by Italian and German garrisons. At Trident the Allies agreed to keep trying to bring Turkey into the war. In Ankara, however, the government remained convinced that the Turkish army was not ready and that German forces in the Balkans could still strike hard at Istanbul and Thrace.",
+        "The dissolution of the Comintern was welcomed in the West as a sign of Soviet goodwill, but it did little to reassure Turkish leaders. Only weeks earlier, the Soviet Union had broken with the Polish government in exile and begun to build a Polish army of its own. For Ankara, Soviet policy towards Poland seemed a clearer guide to Stalin's intentions than the closing of an international organisation. Turkey continued to balance: it received British arms, sold chromite and other goods to Germany as well as to the Allies, and kept the German ambassador, Franz von Papen, at arm's length without breaking with Berlin.",
+        "At home, the war economy remained harsh. Bread was rationed in the cities, prices were high and the army kept many men away from their fields. The Capital Tax camps at Aşkale and Erzurum still held non-Muslim men who had been unable to pay, although some were released as relatives paid their debts. Istanbul remained a meeting place of spies and diplomats and a narrow passage for refugees, through which small groups of Jewish refugees travelled towards Palestine."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Sir, it is my duty to report that the Tunisian campaign is over. All enemy resistance has ceased. We are masters of the North African shores.",
+        "speaker": "General Sir Harold Alexander",
+        "role": "Commander, Allied 18th Army Group",
+        "date": "1943-05-13",
+        "context": "Signal to Winston Churchill announcing the Axis surrender in Tunisia.",
+        "sourceIds": [
+          "g08-083",
+          "g08-068"
+        ]
+      },
+      {
+        "quote": "You're quite right. Whenever I think of this attack my stomach turns over.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer and Supreme Commander of the Wehrmacht",
+        "date": "1943-05-10",
+        "context": "Reply to General Heinz Guderian, who had questioned the need for an offensive at Kursk, as recorded in Guderian's memoirs (translation).",
+        "sourceIds": [
+          "g08-093"
+        ]
+      },
+      {
+        "quote": "I cannot continue to live and to be silent while the remnants of Polish Jewry, whose representative I am, are being murdered.",
+        "speaker": "Szmul Zygielbojm",
+        "role": "Bund representative on the Polish National Council in London",
+        "date": "1943-05-11",
+        "context": "Farewell letter to the Polish president and prime minister in exile, written before he took his own life.",
+        "sourceIds": [
+          "g08-077",
+          "g08-145"
+        ]
+      },
+      {
+        "quote": "The Jewish Quarter of Warsaw Is No More!",
+        "speaker": "Jürgen Stroop",
+        "role": "SS and Police Leader, Warsaw",
+        "date": "1943-05-16",
+        "context": "Title of his report to Himmler on the destruction of the Warsaw ghetto, later used as evidence at Nuremberg (translation of ‘Es gibt keinen jüdischen Wohnbezirk in Warschau mehr!’).",
+        "sourceIds": [
+          "g08-116",
+          "g08-152"
+        ]
+      },
+      {
+        "quote": "We had lost the Battle of the Atlantic.",
+        "speaker": "Karl Dönitz",
+        "role": "Commander-in-Chief of the German Navy",
+        "date": "1943-05-24",
+        "context": "His later verdict, in his memoirs (1959), on the situation that forced him to withdraw the U-boats from the North Atlantic on 24 May 1943 (translation).",
+        "sourceIds": [
+          "g08-092"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Paul Kennedy",
+        "work": "Engineers of Victory (2013)",
+        "point": "Kennedy argues that the Atlantic was won in the spring of 1943 not by a single wonder weapon but by a web of middle-level problem-solvers — scientists, engineers, commanders and organisers — who brought together radar, very-long-range aircraft, escort carriers, support groups and better tactics at the same moment.",
+        "sourceIds": [
+          "g08-121"
+        ]
+      },
+      {
+        "historian": "Rick Atkinson",
+        "work": "An Army at Dawn (2002)",
+        "point": "Atkinson presents the Tunisian victory as a turning point for the Western Allies: the haul of prisoners rivalled Stalingrad, the US Army emerged as a hardened fighting force, and the Anglo-American partnership was forged in the difficult months since November 1942.",
+        "sourceIds": [
+          "g08-068"
+        ]
+      },
+      {
+        "historian": "Adam Tooze",
+        "work": "The Wages of Destruction (2006)",
+        "point": "Tooze argues that the RAF's Battle of the Ruhr in spring and summer 1943 did real damage: by hitting coal, steel and component supplies it brought the rapid growth of German armaments production to a halt, an achievement he believes Bomber Command failed to exploit when it turned to other targets.",
+        "sourceIds": [
+          "g08-074"
+        ]
+      },
+      {
+        "historian": "Kevin McDermott and Jeremy Agnew",
+        "work": "The Comintern (1996)",
+        "point": "McDermott and Agnew see the dissolution of the Comintern as a tactical move by Stalin to reassure his Western allies and encourage broad ‘national front’ politics, while Moscow's control over foreign communist parties continued through the Soviet party apparatus.",
+        "sourceIds": [
+          "g08-134"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 250,000",
+        "label": "Axis soldiers taken prisoner in Tunisia, about half of them German (estimates range from 230,000 to 275,000)"
+      },
+      {
+        "value": "41",
+        "label": "U-boats lost in May 1943 — ‘Black May’"
+      },
+      {
+        "value": "19 → 8",
+        "label": "Lancasters that set out on the Dams raid, and those lost; 53 of the 133 airmen died"
+      },
+      {
+        "value": "≈ 1,300–1,600",
+        "label": "People killed by the floods from the breached dams, many of them forced labourers (estimates vary)"
+      },
+      {
+        "value": "56,065",
+        "label": "Jews captured or killed in the Warsaw ghetto, according to Stroop's own report"
+      },
+      {
+        "value": "28",
+        "label": "Japanese soldiers taken prisoner on Attu, out of a garrison of about 2,600"
+      }
+    ],
+    "whyItMatters": "May 1943 gave the Western Allies two decisive victories. The surrender in Tunisia cleared Africa of Axis troops, reopened the Mediterranean and put a quarter of a million prisoners in Allied hands; the defeat of the U-boats secured the Atlantic bridge across which American armies, aircraft and supplies would reach Britain for the invasion of Europe. At Trident the Allies fixed the date for that invasion. Yet the destruction of the Warsaw ghetto and Zygielbojm's despairing protest showed that victory was coming far too slowly for Europe's Jews. And in the East, both dictators were preparing for the greatest armoured battle in history."
+  },
+  "tr": {
+    "title": "Kara Mayıs: Afrika Kazanıldı, Atlantik Döndü",
+    "dek": "Bir ay içinde Mihver Kuzey Afrika'yı, U-botları Atlantik'i kaybetti, Varşova gettosu yerle bir edildi — Müttefik liderler de Washington'da Fransa çıkarmasının tarihini belirledi.",
+    "summary": [
+      "Mayıs 1943, Batılı Müttefiklere en büyük zaferlerinden ikisini getirdi. Tunus'ta İngiliz ve Amerikan birlikleri 7 Mayıs'ta Tunus şehrine ve Bizerte'ye girdi; 13 Mayıs'a gelindiğinde Afrika'daki son Mihver kuvvetleri de teslim olmuştu — Stalingrad'la kıyaslanabilecek bir esir sayısı, yaklaşık çeyrek milyon asker. Denizde konvoy eskortları, eskort uçak gemileri ve uzun menzilli uçaklar U-botlarına karşı üstünlüğü ele geçirdi: Ay boyunca 41 U-botu kaybedildi ve 24 Mayıs'ta Karl Dönitz denizaltılarını Kuzey Atlantik'ten çekti. 16–17 Mayıs gecesi RAF'ın 617. Filosu batı Almanya'daki iki büyük barajı yıkarak Ruhr vadisine sel suları saldı. Washington'daki Trident Konferansı ise Fransa çıkarması için hedef tarihi Mayıs 1944 olarak belirledi.",
+      "Bu ay aynı zamanda bir yas ayıydı. 16 Mayıs'ta SS Generali Jürgen Stroop Varşova'nın Büyük Sinagogu'nu havaya uçurdu ve Yahudi mahallesinin “artık var olmadığını” bildirdi; birkaç gün önce Londra'da Polonyalı Yahudi lider Szmul Zygielbojm, dünyanın kayıtsızlığını protesto etmek için kendi canına kıymıştı. Aleut Adaları'nda Amerikan birlikleri, garnizonun neredeyse tamamının öldüğü son bir Japon hücumunun ardından Attu'yu geri aldı. Doğu Cephesi'nde Hitler Kursk taarruzunu defalarca ertelerken Kızıl Ordu çıkıntıyı tahkim etti. Moskova'da Stalin, müttefiklerine bir jest olarak Komünist Enternasyonal'i dağıttı. Türkiye için Afrika'daki son, savaşın — ve Müttefik baskısının — yaklaşması demekti."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-05-01",
+        "text": "Kömür madencilerinin grevi üzerine Roosevelt madenlere federal hükümetin el koymasını emreder."
+      },
+      {
+        "date": "1943-05-04",
+        "text": "Münih'teki bir toplantının (3–4 Mayıs) ardından Hitler, daha fazla yeni Panther ve Tiger tankı beklemek için Kale Harekâtı'nı erteler."
+      },
+      {
+        "date": "1943-05-06",
+        "text": "ONS 5 konvoyunun muharebesi sona erer: Eskortlar altı U-botu batırmıştır. Aynı gün Müttefikler Tunus şehrine doğru son saldırılarını başlatır."
+      },
+      {
+        "date": "1943-05-07",
+        "text": "İngiliz birlikleri Tunus şehrine girer, ABD II. Kolordusu da Bizerte'yi alır."
+      },
+      {
+        "date": "1943-05-08",
+        "text": "Alman askerleri Varşova'da Miła 18'deki Yahudi Savaş Örgütü komuta sığınağını bulur; Mordechai Anielewicz ve savaşçılarının pek çoğu orada ölür."
+      },
+      {
+        "date": "1943-05-10",
+        "text": "Bir grup Varşova gettosu savaşçısı kanalizasyon yoluyla “Aryan tarafı”na kaçar. Hitler, Guderian'a Kale Harekâtı'nı düşündükçe “midesinin kalktığını” söyler."
+      },
+      {
+        "date": "1943-05-11",
+        "text": "ABD 7. Piyade Tümeni Aleut Adaları'ndaki Attu'ya çıkar. Londra'da Szmul Zygielbojm protesto için canına kıyar; ertesi gün ölür."
+      },
+      {
+        "date": "1943-05-12",
+        "text": "Trident Konferansı Washington'da açılır. Tunus'ta General von Arnim esir düşer."
+      },
+      {
+        "date": "1943-05-13",
+        "text": "Tunus'taki son Mihver kuvvetleri teslim olur; Alexander Churchill'e “Tunus harekâtının sona erdiğini” bildirir."
+      },
+      {
+        "date": "1943-05-14",
+        "text": "Avustralya hastane gemisi Centaur, Queensland açıklarında bir Japon denizaltısı tarafından batırılır; 268 kişi ölür."
+      },
+      {
+        "date": "1943-05-15",
+        "text": "Komünist Enternasyonal yürütme komitesinin başkanlık divanı örgütün dağıtılmasına ilişkin bir karar alır."
+      },
+      {
+        "date": "1943-05-16",
+        "text": "Stroop, Tłomackie Sokağı'ndaki Büyük Sinagog'u havaya uçurur ve Varşova gettosu operasyonunun tamamlandığını ilan eder."
+      },
+      {
+        "date": "1943-05-17",
+        "text": "16–17 Mayıs gecesi 617. Filo Möhne ve Eder barajlarını yıkar; 19 Lancaster'ından sekizi kaybedilir."
+      },
+      {
+        "date": "1943-05-19",
+        "text": "Churchill ABD Kongresi'ne hitap eder. Kuzey Atlantik'te U-954 bütün mürettebatıyla batırılır; ölenler arasında Dönitz'in oğlu Peter da vardır."
+      },
+      {
+        "date": "1943-05-20",
+        "text": "Müttefik birlikleri Tunus şehrinde bir zafer geçidi düzenler."
+      },
+      {
+        "date": "1943-05-21",
+        "text": "Tokyo Amiral Yamamoto'nun ölümünü duyurur; yerine Amiral Mineiçi Koga geçer."
+      },
+      {
+        "date": "1943-05-22",
+        "text": "Komintern'in dağıtıldığı Moskova'da kamuoyuna açıklanır."
+      },
+      {
+        "date": "1943-05-23",
+        "text": "800'ü aşkın RAF bombardıman uçağı Dortmund'a saldırır; bu, o güne kadar Ruhr Muharebesi'nin en ağır baskınıdır."
+      },
+      {
+        "date": "1943-05-24",
+        "text": "Dönitz, U-botlarına Kuzey Atlantik konvoy yollarından çekilme emri verir."
+      },
+      {
+        "date": "1943-05-25",
+        "text": "Trident Konferansı sona erer: Fransa çıkarması Mayıs 1944'e bağlanır."
+      },
+      {
+        "date": "1943-05-27",
+        "text": "Jean Moulin, işgal altındaki Paris'te Ulusal Direniş Konseyi'nin ilk toplantısına başkanlık eder."
+      },
+      {
+        "date": "1943-05-29",
+        "text": "Attu'daki Japon garnizonu son bir toplu hücuma kalkar; askerlerinin neredeyse tamamı ölür. Aynı gece Wuppertal'e yapılan baskında yaklaşık 3.400 kişi hayatını kaybeder."
+      },
+      {
+        "date": "1943-05-30",
+        "text": "Attu'da örgütlü direniş sona erer. Charles de Gaulle Cezayir'e gelir."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "africa",
+        "heading": "“Tunusgrad”: Mihver Afrika'da Teslim Oluyor",
+        "paragraphs": [
+          "Mayıs başında Mihver orduları, kuzeydoğu Tunus'ta Tunus şehri, Bizerte ve Bon Burnu yarımadası çevresindeki küçük bir köşeyi elinde tutuyordu. General Alexander son darbe için güçlerini yeniden düzenledi. 8. Ordu'nun iki kıdemli tümenini, 7. Zırhlı ve 4. Hint tümenlerini, gizlice Mecerda vadisindeki 1. Ordu cephesine kaydırdı ve dar bir cephede yığdı. 6 Mayıs'ta, müthiş bir topçu ve hava bombardımanının ardından cepheyi yardılar. 7 Mayıs'ta İngiliz zırhlı araçları Tunus şehrine girdi; aynı öğleden sonra II. Kolordu'nun Amerikan birlikleri de Bizerte'ye girdi.",
+          "Mihver savunması çöktü. Denizden kaçış yolu yoktu: Müttefik savaş gemileri boğazlarda devriye geziyordu ve Amiral Andrew Cunningham hiçbir şeyin geçmesine izin verilmemesini emretmişti. Yakıtı ve cephanesi tükenen Alman ve İtalyan askerleri binlercesi birden teslim oldu; pek çoğu kendi kamyonlarını sürerek esarete gitti. General von Arnim 12 Mayıs'ta esir düştü. Ertesi gün, Mussolini'nin daha yeni mareşalliğe yükselttiği İtalyan komutan General Giovanni Messe, son Mihver kuvvetlerini teslim etti. 13 Mayıs'ta Alexander, Churchill'e Tunus harekâtının sona erdiğini ve Müttefiklerin Kuzey Afrika kıyılarının efendisi olduğunu bildirdi.",
+          "Esir sayısı herkesi şaşırttı: Tahminler 230.000 ile 275.000 arasında değişiyor, bunların kabaca yarısı Almandı. Askerler esir sayısı bakımından Stalingrad'la yarışan bu zafere “Tunusgrad” adını taktı. Hitler, Kasım 1942'den sonra en iyi birliklerinin bir kısmını Tunus'a yığmıştı; bu birlikler şimdi başka yerlerde en çok ihtiyaç duyulduğu bir anda kaybedilmişti. Altı ay süren harekât Müttefiklere, 18.000 kadarı Amerikalı olmak üzere yaklaşık 70.000 kayba mal olmuştu.",
+          "20 Mayıs'ta Müttefik birlikleri Tunus şehrinde bir zafer geçidi düzenledi. Atlantik'ten Mısır'a kadar bütün Kuzey Afrika artık Müttefiklerin elindeydi; Akdeniz Müttefik gemilerine yeniden açılmış, Afrika'nın çevresinden dolaşan uzun yolculuğa gerek kalmamıştı. Bir sonraki adım zaten kararlaştırılmıştı: Sicilya çıkarması. İtalyan halkı için son Afrika ordusunun da kaybı ezici bir darbeydi ve Mussolini rejimini daha da sarstı."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "“Kara Mayıs”: U-botları Yeniliyor",
+        "paragraphs": [
+          "Atlantik'teki dönüş şaşırtıcı bir hızla geldi. Nisan sonundan 6 Mayıs'a kadar batıya giden yavaş ONS 5 konvoyu sis ve fırtına içinde yaklaşık 40 U-botunun saldırısına uğradı. On üç ticaret gemisini kaybetti; ama suyun üstündeki denizaltıları kötü görüş koşullarında bile fark edebilen yeni radarlarla donatılmış eskortları altı U-botu batırdı, başkalarına da ağır hasar verdi. Kısa süre sonra konvoylar birbiri ardına az kayıpla ya da hiç kayıp vermeden okyanusu geçerken çevrelerinde U-botları batırılıyordu. Mayıs ortasında geçen SC 130 hiç gemi kaybetmedi ve çevresinde birkaç U-botu yok edildi; bunlardan biri olan ve 19 Mayıs'ta bütün mürettebatıyla batan U-954'te Dönitz'in küçük oğlu Peter da vardı.",
+          "Almanlar yalnızca Mayıs 1943'te 41 U-botunu — denizdekilerin dörtte biri kadarını — iyi eğitimli mürettebatlarıyla birlikte kaybetti. Müttefiklerin ticaret gemisi kayıpları ise keskin biçimde düştü. 24 Mayıs'ta Dönitz, kurmaylarının haftalardır bildirdiği gerçeği kabul etti ve denizaltılarına Kuzey Atlantik konvoy yollarından Azorlar'ın güneybatısındaki bir bölgeye çekilme emri verdi. Anılarında Almanların o noktada Atlantik Muharebesi'ni kaybettiğini itiraf etti. U-botları sonbaharda yeni donanımlarla geri dönecekti, ama Atlantik can damarını bir daha hiçbir zaman ciddi biçimde tehdit edemediler.",
+          "Bu zaferi tek bir buluş kazandırmadı. Müttefiklerin artık U-botlarını bitkin düşene kadar kovalayabilecek “destek grupları” oluşturmaya yetecek kadar eskort gemisi vardı; USS Bogue ve HMS Biter gibi küçük eskort uçak gemileri konvoylarla birlikte seyrediyordu; İzlanda'dan, Newfoundland'den ve Kuzey İrlanda'dan kalkan çok uzun menzilli Liberator uçakları da orta Atlantik'teki hava boşluğunu kapattı. Eskort gemilerindeki telsiz yön bulma cihazları bir U-botunu telsizle yayın yaptığı anda bulabiliyor, yeni denizaltı savar silahları da saldırıları daha etkili kılıyordu. Biskay Körfezi'nde devriye gezen uçaklar, Fransa'daki üslerine gidip gelen U-botlarını yakalıyordu.",
+          "İstihbaratın da payı vardı. Bletchley Park U-botlarının mesajlarını yeniden, çoğu zaman konvoyların rotasını değiştirmeye yetecek kadar hızlı okuyordu; yeni silah ve taktiklerin en etkili kullanımını inceleyen bilim insanlarının “harekât araştırması” da sonuçları iyileştirdi. Hepsinin ardında Müttefiklerin sanayi gücü yatıyordu: Amerikan tersaneleri artık ticaret gemilerini U-botlarının batırabileceğinden çok daha hızlı denize indiriyordu. Sonuç muazzamdı. Avrupa çıkarması için Amerikan kuvvetlerinin İngiltere'de toplanması ve İngiliz üslerinden yürütülen bombardıman taarruzu artık önünde engel olmadan ilerleyebilirdi."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Barajlar Baskını ve Ruhr Muharebesi",
+        "paragraphs": [
+          "Hava savaşının en ünlü harekâtlarından biri 16–17 Mayıs gecesi gerçekleştirildi. Mühendis Barnes Wallis, barajları yıkmak için kısa sürede “sekerek ilerleyen bomba” diye anılacak özel bir silah tasarlamıştı. 24 yaşındaki Yarbay Guy Gibson komutasında yeni bir birlik, 617. Filo kuruldu; mürettebat haftalarca geceleri göllerin ve vadilerin hemen üzerinden uçmak için eğitim yaptı. Hedefleri, Ruhr sanayisine su ve enerji sağlayan büyük barajlardı.",
+          "On dokuz Lancaster bombardıman uçağı üç dalga hâlinde yola çıktı (Chastise Harekâtı). Hollanda ve Almanya üzerinden ağaç tepeleri hizasında uçarken birkaçı yolda uçaksavar ateşine ya da elektrik hatlarına kurban gitti. Möhne Barajı üzerinde Gibson, mürettebatı birer birer saldırırken topçuların dikkatini üzerine çekmek için ateş altında daireler çizdi; sonunda duvar yıkıldı ve dev bir dalga vadiye boşaldı. Kalan uçaklar ardından Eder Barajı'na uçtu; o da yıkıldı. Sorpe Barajı hasar gördü ama dayandı. On dokuz uçaktan sekizi kaybedildi; 133 havacıdan 53'ü öldü, üçü esir düştü. Gibson'a Victoria Haçı verildi.",
+          "Sel suları barajların aşağısındaki kasabaları ve köyleri silip süpürdü. Aralarında yüzlerce yabancı zorunlu işçinin — çoğu Möhne'nin aşağısındaki bir kampta tutulan Sovyetler Birliği'nden gelmiş kadınların — da bulunduğu 1.300 ile 1.600 arasında insan öldü. Fabrikalar, köprüler, santraller ve tarım arazileri harap oldu; Ruhr'un su ve elektrik ikmali haftalarca aksadı. Ama Almanlar, çoğu Atlantik Duvarı inşaatından alınan binlerce işçiyi seferber etti ve barajlar sonbahara kadar yeniden yapıldı. Baskının en büyük etkisi moral üzerinde oldu: Ağır bombardıman uçağı kayıplarının yaşandığı bir dönemde İngiltere'ye göz kamaştırıcı bir hikâye kazandırdı.",
+          "Barajlar Baskını, daha geniş Ruhr Muharebesi'nin bir parçasıydı. Bombardıman Komutanlığı gece gece bölgenin şehirlerine saldırdı. 23–24 Mayıs'ta 800'ü aşkın uçak Dortmund'u vurdu; 29–30 Mayıs'ta Wuppertal-Barmen'e yapılan bir baskında yaklaşık 3.400 kişi öldü, bu da o güne kadarki en kanlı baskınlardan biriydi. Hızla artmakta olan Alman silah üretimi o ilkbahar ve yaz duraksadı. Saldıranlar için de bedel ağırdı: Bombardıman Komutanlığı harekât boyunca yüzlerce uçak ve binlerce havacı kaybetti."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "“Varşova'nın Yahudi Mahallesi Artık Yok”",
+        "paragraphs": [
+          "Mayısa gelindiğinde Varşova gettosu bir yıkıntı denizine dönmüştü, ama savaşçılar ve siviller sığınaklarda ve bodrumlarda hâlâ direniyordu. 8 Mayıs'ta Alman askerleri Miła Sokağı 18 numaradaki Yahudi Savaş Örgütü komuta sığınağını buldu. Mordechai Anielewicz ve yoldaşlarının pek çoğu orada öldü; birçoğu teslim olmaktansa kendi canına kıydı. 10 Mayıs'ta, Simcha Rotem'in önderliğinde ve aralarında Marek Edelman ile Zivia Lubetkin'in de bulunduğu küçük bir sağ kalan savaşçı grubu, Polonyalı ve Yahudi yeraltı örgütlerinin yardımıyla kanalizasyondan geçerek Varşova'nın “Aryan tarafı”na kaçtı. Dağınık direniş haftalarca yıkıntılar arasında sürdü.",
+          "16 Mayıs akşamı saat 20.15'te Jürgen Stroop, zaferinin simgesi olarak getto duvarlarının hemen dışındaki Tłomackie Sokağı'nda bulunan Büyük Sinagog'un havaya uçurulmasını emretti ve operasyonun bittiğini ilan etti. Himmler'e sunduğu, günlük mesajlardan ve fotoğraflardan oluşan deri ciltli albüm biçimindeki raporun başlığı “Varşova'da Artık Yahudi Mahallesi Yok!” idi. Kendi hesabına göre 56.065 Yahudi yakalanmış ya da öldürülmüştü. Yakalananlardan birkaç bini Treblinka'ya gönderilip katledildi; ötekilerin çoğu Majdanek'e ve Lublin bölgesindeki çalışma kamplarına götürüldü, bunların büyük çoğunluğu da Kasım 1943'te katledilecekti. Stroop, Alman kayıplarının yalnızca 16 ölü ve 85 yaralı olduğunu iddia etti.",
+          "Londra'da haberler çaresizlikle izlendi. Yahudi İşçi Birliği'nin (Bund) önderlerinden olan ve sürgündeki Polonya Ulusal Konseyi'nde Polonya Yahudilerini temsil eden Szmul Zygielbojm, aylardır Müttefik hükümetleri harekete geçirmeye çalışıyordu. Karısı ve oğlu Varşova'da öldürülmüştü. 11 Mayıs'ta kendi canına kıydı; Polonya cumhurbaşkanına ve başbakanına bıraktığı mektuplarda, temsilcisi olduğu Polonya Yahudilerinden geriye kalanlar katledilirken susarak yaşamaya devam edemeyeceğini yazdı. Ölümüyle, dünyanın Yahudi halkının yok edilişini seyrettiği edilgenliği protesto etmek istediğini belirtti.",
+          "Başka yerlerde sürgünler ara vermeden sürdü. Westerbork'tan kalkan trenler her hafta Hollandalı Yahudileri Sobibor'a taşıyor, Selanik'ten gelen kafileler Auschwitz'e ulaşıyor, doğuda Almanlar gettoları birer birer boşaltıyordu. Yine de Varşova ayaklanması hafızalardan silinmedi. Örneği, Białystok ve Częstochowa gettolarındaki Yahudi savaşçılara ve ağustosta Treblinka'da, ekimde Sobibor'da isyan edecek tutsaklara ilham verdi."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Trident ve Komintern'in Sonu",
+        "paragraphs": [
+          "12–25 Mayıs tarihleri arasında Churchill, Roosevelt ve Birleşik Kurmay Başkanları Trident Konferansı için Washington'da toplandı. Amerikalılar Fransa çıkarması için kesin bir taahhütte ısrar ediyordu; İngilizler ise Kuzey Afrika zaferinden yararlanarak İtalya'yı savaş dışı bırakmak istiyordu. Sonuç bir uzlaşma oldu. Sonradan Overlord kod adını alacak Manş çıkarması, İngiltere'de toplanacak 29 tümenle 1 Mayıs 1944 tarihine bağlandı. Sicilya'dan sonra Eisenhower, İtalya'yı savaş dışı bırakmaya yönelik harekâtları planlayacaktı; ama bazı kuvvetler Fransa çıkarması için Akdeniz'den çekilecekti.",
+          "Konferans, Almanya'ya karşı Birleşik Bombardıman Taarruzu planını da onayladı, Romanya'daki Ploieşti petrol bölgelerinin bombalanmasını kararlaştırdı ve Japonya'ya karşı savaşı görüştü: Orta ve güneybatı Pasifik'teki taarruzlar sürecek, Himalayalar'ın “Kambur” (the Hump) diye anılan kesimi üzerinden Çin'e havadan daha çok malzeme taşınacaktı. 19 Mayıs'ta Churchill savaş sırasında ikinci kez Kongre'nin ortak oturumuna hitap etti. Ay sonunda da İtalya çıkarmasını Eisenhower ile görüşmek için General George Marshall ile birlikte Cezayir'e uçtu.",
+          "Moskova'da Stalin müttefiklerine yönelik bir jest yaptı. 15 Mayıs'ta, Lenin'in 1919'da dünyanın dört bir yanındaki komünist partileri koordine etmek ve devrimi yaymak için kurduğu Komünist Enternasyonal'in — Komintern'in — yürütme komitesi başkanlık divanı örgütün dağıtılmasına dair bir karar aldı; karar 22 Mayıs'ta yayımlandı. Stalin bu adımın, Moskova'nın başka ulusları “Bolşevikleştirmek” istediği yolundaki Nazi yalanını açığa çıkaracağını ve bütün ülkelerin yurtseverlerinin faşizme karşı birleşmesine yardım edeceğini söyledi. Uygulamada ise Moskova'nın yabancı komünist partiler üzerindeki denetimi başka kanallarla sürdü.",
+          "Stalin, Polonya'nın geleceğini biçimlendirmek için de adımlar attı. Nisanda Londra hükümetiyle ilişkileri kestikten sonra, mayısta Polonyalı Yurtseverler Birliği'nin yanı sıra, Sovyetler Birliği'nde Moskova'ya sadık Albay Zygmunt Berling komutasında bir Polonya piyade tümeninin kurulmasına izin verdi. Batılı liderler bu işaretleri huzursuzlukla izliyordu; ama kara savaşının asıl yükünü Kızıl Ordu taşırken Stalin'le karşı karşıya gelmeye istekli değillerdi."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Attu, Yamamoto'nun Halefi ve Çin'in Mücadelesi",
+        "paragraphs": [
+          "11 Mayıs'ta ABD 7. Piyade Tümeni, Alaska açıklarındaki Aleut Adaları'nın en batısında bulunan ve Japonya'nın Haziran 1942'de işgal ettiği Attu'ya çıktı. Birlikler çöl savaşı için eğitilmişti ve yetersiz giysi ve botlarla gelmişti. Sis, dondurucu yağmur, kar ve derin çamur, Albay Yasuyo Yamasaki komutasında dağlara gömülmüş yaklaşık 2.600 Japon savunucuya karşı ilerleyişi yavaşlattı. Amerikalılar yaklaşık üç hafta boyunca vadiler ve sırtlar boyunca savaşarak ilerledi; soğuk ısırığı ve siper ayağı hastalığı, düşman ateşi kadar askeri saf dışı bıraktı.",
+          "29 Mayıs şafağında Chichagof Limanı'nda köşeye sıkışan Yamasaki, garnizonunun kalıntılarını çaresiz bir toplu hücuma kaldırdı; hücum Amerikan hatlarını yardı ve durdurulmadan önce gerideki bölgelere kadar ulaştı. Garnizonun neredeyse tamamı öldü; yalnızca 28 Japon esir alındı. Amerikan kayıpları 550 kadar ölü ve 1.100'ü aşkın yaralıydı; soğuk ve hastalık yüzünden verilen kayıplar bunun da üstündeydi. Japonya'da hükümet garnizonun sonunu gyokusai — “mücevherlerin parçalanması” — sözcüğüyle anlattı ve yok oluşu onurlu bir fedakârlık gibi sundu. Bu terim, savaş Japonya'ya yaklaştıkça tekrar tekrar kullanılacaktı.",
+          "21 Mayıs'ta Tokyo, bir ay önce öldürülmüş olan Amiral Yamamoto'nun ölümünü sonunda duyurdu. Haber Japon halkı için bir şok oldu ve Yamamoto için haziranda devlet cenaze töreni düzenlendi. Birleşik Filo komutanlığında onun yerine Amiral Mineiçi Koga geçti. Denizde bir Japon denizaltısı 14 Mayıs'ta Avustralya hastane gemisi Centaur'u Queensland kıyısı açıklarında batırdı; gemideki 332 kişiden 268'i öldü ve olay Avustralya'da büyük öfke yarattı.",
+          "Çin'de Japon kuvvetleri mayısta Yangtze Nehri boyunca batı Hubei eyaletinde bir taarruz başlattı. General Chen Cheng komutasındaki Çin orduları, General Claire Chennault komutasındaki yeni ABD 14. Hava Kuvvetleri'nin uçaklarının desteğiyle, savaş dönemi başkenti Çungking'e uzanan boğazları tuttu; haziran başında Japonlar geri çekilmişti. Ama Çin son derece güçsüzdü: Enflasyon tırmanıyor, Henan'daki kıtlık bir milyonu aşkın insanın ölümüne yol açmış bulunuyordu; Trident'te de Amerikalılar, Chennault'un hava gücüne mi yoksa General Joseph Stilwell'in Çin ordusunu yeniden kurma planlarına mı yatırım yapılacağını kendi aralarında tartışıyordu."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Kale Harekâtı Erteleniyor: Kursk'ta Bekleme Oyunu",
+        "paragraphs": [
+          "Hitler Kursk çıkıntısına olabildiğince erken saldırmak istemişti, ama komutanları bölünmüştü. 3–4 Mayıs'ta Münih'teki bir toplantıda kuzeyden yapılacak saldırıyı yönetecek General Walter Model, giderek derinleşen Sovyet savunmalarını gösteren hava fotoğrafları sundu ve daha fazla tanka ihtiyaç olduğunu savundu. Başkaları her haftalık gecikmenin düşmana yaradığı konusunda uyardı. Hitler, üretimi ve onarımı programın gerisinde kalan yeni Panther orta tanklarının ve Tiger ağır tanklarının daha fazlasını beklemeye karar verdi. Kale Harekâtı hazirana — ardından yeniden temmuza — ertelendi.",
+          "Hitler'in kendisi de huzursuzdu. 10 Mayıs'ta Reich Şansölyeliği'nde zırhlı birlikler müfettişi General Heinz Guderian, Almanya'nın o yıl Doğu'da neden saldırması gerektiğini sordu. Mareşal Keitel siyasi nedenlerle saldırmak gerektiğini söyleyince Guderian, Kursk'un nerede olduğunu kaç kişinin bildiğini sordu. Guderian'ın anılarına göre Hitler ona tamamen haklı olduğunu, bu saldırıyı düşündükçe midesinin kalktığını söyledi. Yine de saldırıyı iptal etmedi.",
+          "Kızıl Ordu bu zamanı iyi değerlendirdi. Çıkıntının içinde askerler ve yüz binlerce sivil birbiri ardına birkaç savunma hattı kazdı: Binlerce kilometrelik siperler, tank hendekleri ve mayın tarlaları oluşturuldu, tanksavar topları da ateşlerini yaklaşan tanklar üzerinde toplayabilecek biçimde yerleştirildi. General Konstantin Rokossovski'nin Merkez Cephesi ile General Nikolay Vatutin'in Voronej Cephesi'nin gerisinde, karşı saldırı için stratejik bir yedek — yakında General İvan Konev komutasında Bozkır Cephesi olacak kuvvet — toplanıyordu.",
+          "Alman hatlarının gerisinde Sovyet partizanları, muharebe başladığında demiryollarına ve ikmal yollarına saldırmaya hazırlanıyordu. Bu arada Sovyet ve Alman uçakları Kuban üzerinde çarpışıyor, birbirlerinin cephe gerisini bombalıyordu. İki taraf da yazın Doğu Cephesi'ndeki belirleyici güç sınavını getireceğini biliyordu."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Cephe Gerisi: Kömür, Rosie ve Direniş Konseyi",
+        "paragraphs": [
+          "ABD'de John L. Lewis'in önderliğindeki Birleşik Maden İşçileri Sendikası'nın kömür madencileri, hükümetin ücret denetimlerine meydan okuyarak nisan sonunda daha yüksek ücret için greve çıktı. 1 Mayıs'ta Roosevelt, İçişleri Bakanı Harold Ickes'e madenlere federal hükümet adına el koyma emri verdi ve 2 Mayıs'taki radyo konuşmasında madencilerin yurtseverliğine seslendi. Madenciler işe döndü, ama anlaşmazlık yaz boyunca sürdü ve pek çok Amerikalıyı savaş zamanındaki grevlere karşı öfkelendirdi.",
+          "Savaş Amerikan toplumunu da değiştiriyordu. Milyonlarca kadın fabrikalarda, tersanelerde ve bürolarda işe girmişti. 29 Mayıs'ta Saturday Evening Post dergisi, Norman Rockwell'in “Perçinci Rosie” kapağını yayımladı: Tulumlu, kaslı bir kadın işçi, kucağında perçin tabancası, ayaklarının altında bir Kavgam kitabıyla öğle yemeğini yiyordu. Bu, Amerikan cephe gerisinin en tanınmış imgelerinden biri oldu.",
+          "İşgal altındaki Fransa'da direniş birliğe doğru belirleyici bir adım attı. 27 Mayıs'ta Paris'teki bir apartman dairesinde de Gaulle'ün temsilcisi Jean Moulin, başlıca direniş hareketlerini, siyasi partileri ve sendikaları de Gaulle'ün otoritesi altında bir araya getiren Ulusal Direniş Konseyi'nin (CNR) ilk toplantısına başkanlık etti. 30 Mayıs'ta de Gaulle, yönetimi General Giraud ile paylaşmak üzere bizzat Cezayir'e geldi. Bu arada Alman makamlarının Almanya'da çalıştırılmak üzere Fransız işçi talepleri, gençleri makilere itmeyi sürdürüyordu.",
+          "İngiltere'de Tunus zaferi, çölde yıllarca süren yenilgilerden sonra morali yükseltti. Almanya'da ise Afrika'dan gelen haberler ve Ruhr'daki seller, güvenlik servisinin kamuoyuna ilişkin gizli raporlarına yansıyan kasveti derinleştirdi. Pek çok Alman artık zaferden özel olarak kuşku duyuyordu; ama rejimden ve yenilginin getirebileceklerinden duyulan korku onları çalışmaya ve savaşmaya devam ettiriyordu."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Savaş Yaklaşıyor",
+      "paragraphs": [
+        "Mihver'in Tunus'taki çöküşü Türkiye'nin stratejik çevresini değiştirdi. Kuzey Afrika temizlendikten sonra Müttefik orduları ve hava kuvvetleri artık Akdeniz'de toplanmıştı ve sıradaki darbelerin güney Avrupa'ya ineceği açıktı. İngilizler Türkiye'nin de katılabileceğini, böylece Müttefik uçaklarının Türk üslerini Balkanlar'a ve Romanya petrol bölgelerine karşı kullanabileceğini ve hâlâ İtalyan ve Alman garnizonlarının elindeki Ege adalarına yönelik harekâtlara yardım edebileceğini umuyordu. Trident'te Müttefikler Türkiye'yi savaşa sokma çabalarını sürdürme konusunda anlaştı. Ankara'da ise hükümet, Türk ordusunun hazır olmadığına ve Balkanlar'daki Alman kuvvetlerinin İstanbul'a ve Trakya'ya hâlâ ağır darbeler indirebileceğine inanmayı sürdürüyordu.",
+        "Komintern'in dağıtılması Batı'da Sovyet iyi niyetinin bir işareti olarak karşılandı, ama Türk yöneticileri pek rahatlatmadı. Sovyetler Birliği daha birkaç hafta önce sürgündeki Polonya hükümetiyle ilişkileri kesmiş ve kendi Polonya ordusunu kurmaya başlamıştı. Ankara'ya göre Sovyetlerin Polonya politikası, Stalin'in niyetleri hakkında uluslararası bir örgütün kapatılmasından çok daha açık bir ipucuydu. Türkiye dengeyi korumayı sürdürdü: İngiliz silahlarını aldı, krom cevherini ve başka malları Müttefiklerin yanı sıra Almanya'ya da sattı ve Alman Büyükelçisi Franz von Papen'i, Berlin'le bağları koparmadan belli bir mesafede tuttu.",
+        "İçeride savaş ekonomisi ağırlığını koruyordu. Şehirlerde ekmek karneyle dağıtılıyor, fiyatlar yüksek seyrediyor, ordu pek çok erkeği tarlasından uzakta tutuyordu. Aşkale'deki ve Erzurum'daki Varlık Vergisi kamplarında borcunu ödeyemeyen gayrimüslim erkekler hâlâ tutuluyordu; ama yakınları borçlarını ödedikçe bazıları serbest bırakıldı. İstanbul, casusların ve diplomatların buluşma yeri ve küçük Yahudi mülteci gruplarının Filistin'e doğru geçtiği dar bir geçit olmayı sürdürdü."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Efendim, Tunus harekâtının sona erdiğini bildirmek görevimdir. Bütün düşman direnişi sona ermiştir. Kuzey Afrika kıyılarının efendisi artık biziz.",
+        "speaker": "General Sir Harold Alexander",
+        "role": "Müttefik 18. Ordular Grubu Komutanı",
+        "date": "1943-05-13",
+        "context": "Tunus'taki Mihver teslimiyetini Winston Churchill'e bildiren mesaj (çeviri).",
+        "sourceIds": [
+          "g08-083",
+          "g08-068"
+        ]
+      },
+      {
+        "quote": "Tamamen haklısınız. Bu saldırıyı ne zaman düşünsem midem kalkıyor.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer ve Wehrmacht Başkomutanı",
+        "date": "1943-05-10",
+        "context": "Kursk'ta bir taarruzun gerekliliğini sorgulayan General Heinz Guderian'a verdiği yanıt; Guderian'ın anılarında aktarıldığı biçimiyle (çeviri).",
+        "sourceIds": [
+          "g08-093"
+        ]
+      },
+      {
+        "quote": "Temsilcisi olduğum Polonya Yahudilerinden geriye kalanlar katledilirken yaşamaya ve susmaya devam edemem.",
+        "speaker": "Szmul Zygielbojm",
+        "role": "Londra'daki Polonya Ulusal Konseyi'nde Bund temsilcisi",
+        "date": "1943-05-11",
+        "context": "Canına kıymadan önce sürgündeki Polonya cumhurbaşkanına ve başbakanına yazdığı veda mektubu (çeviri).",
+        "sourceIds": [
+          "g08-077",
+          "g08-145"
+        ]
+      },
+      {
+        "quote": "Varşova'da Artık Yahudi Mahallesi Yok!",
+        "speaker": "Jürgen Stroop",
+        "role": "Varşova SS ve Polis Komutanı",
+        "date": "1943-05-16",
+        "context": "Varşova gettosunun yok edilişine ilişkin, Himmler'e sunulan ve sonradan Nürnberg'de delil olarak kullanılan raporunun başlığı (“Es gibt keinen jüdischen Wohnbezirk in Warschau mehr!”, çeviri).",
+        "sourceIds": [
+          "g08-116",
+          "g08-152"
+        ]
+      },
+      {
+        "quote": "Atlantik Muharebesi'ni kaybetmiştik.",
+        "speaker": "Karl Dönitz",
+        "role": "Alman Donanması Başkomutanı",
+        "date": "1943-05-24",
+        "context": "U-botlarını 24 Mayıs 1943'te Kuzey Atlantik'ten çekmeye zorlayan durum hakkında anılarında (1959) sonradan verdiği hüküm (çeviri).",
+        "sourceIds": [
+          "g08-092"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Paul Kennedy",
+        "work": "Engineers of Victory (“Zaferin Mühendisleri”, 2013)",
+        "point": "Kennedy, Atlantik'in 1943 baharında tek bir mucize silahla değil, radarı, çok uzun menzilli uçakları, eskort uçak gemilerini, destek gruplarını ve daha iyi taktikleri aynı anda bir araya getiren orta kademeden sorun çözücüler — bilim insanları, mühendisler, komutanlar ve örgütçüler — sayesinde kazanıldığını savunur.",
+        "sourceIds": [
+          "g08-121"
+        ]
+      },
+      {
+        "historian": "Rick Atkinson",
+        "work": "An Army at Dawn (“Şafaktaki Ordu”, 2002)",
+        "point": "Atkinson, Tunus zaferini Batılı Müttefikler için bir dönüm noktası olarak sunar: Esir sayısı Stalingrad'la yarıştı, ABD Ordusu pişmiş bir savaş gücü olarak ortaya çıktı ve İngiliz-Amerikan ortaklığı Kasım 1942'den bu yana geçen zorlu aylarda sağlamlaştı.",
+        "sourceIds": [
+          "g08-068"
+        ]
+      },
+      {
+        "historian": "Adam Tooze",
+        "work": "The Wages of Destruction (“Yıkımın Bedeli”, 2006)",
+        "point": "Tooze, RAF'ın 1943 ilkbahar ve yazındaki Ruhr Muharebesi'nin gerçek bir hasar verdiğini savunur: Kömür, çelik ve parça ikmalini vurarak Alman silah üretimindeki hızlı büyümeyi durdurdu. Ona göre Bombardıman Komutanlığı başka hedeflere yöneldiğinde bu başarıyı sonuna kadar değerlendiremedi.",
+        "sourceIds": [
+          "g08-074"
+        ]
+      },
+      {
+        "historian": "Kevin McDermott ve Jeremy Agnew",
+        "work": "The Comintern (“Komintern”, 1996)",
+        "point": "McDermott ve Agnew, Komintern'in dağıtılmasını Stalin'in Batılı müttefiklerini rahatlatmak ve geniş “ulusal cephe” siyasetini teşvik etmek için attığı taktik bir adım olarak görür; Moskova'nın yabancı komünist partiler üzerindeki denetimi ise Sovyet parti aygıtı aracılığıyla sürdü.",
+        "sourceIds": [
+          "g08-134"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 250.000",
+        "label": "Tunus'ta esir alınan, yaklaşık yarısı Alman Mihver askeri (tahminler 230.000 ile 275.000 arasında)"
+      },
+      {
+        "value": "41",
+        "label": "Mayıs 1943'te — “Kara Mayıs”ta — kaybedilen U-botu"
+      },
+      {
+        "value": "19 → 8",
+        "label": "Barajlar Baskını'na çıkan ve kaybedilen Lancaster sayısı; 133 havacıdan 53'ü öldü"
+      },
+      {
+        "value": "≈ 1.300–1.600",
+        "label": "Yıkılan barajlardan boşalan sularda ölen, çoğu zorunlu işçi olan insan (tahminler değişiyor)"
+      },
+      {
+        "value": "56.065",
+        "label": "Stroop'un kendi raporuna göre Varşova gettosunda yakalanan ya da öldürülen Yahudi"
+      },
+      {
+        "value": "28",
+        "label": "Yaklaşık 2.600 kişilik Attu garnizonundan esir alınan Japon askeri"
+      }
+    ],
+    "whyItMatters": "Mayıs 1943, Batılı Müttefiklere iki belirleyici zafer kazandırdı. Tunus'taki teslim Afrika'yı Mihver askerlerinden temizledi, Akdeniz'i yeniden açtı ve çeyrek milyon esiri Müttefiklerin eline verdi; U-botlarının yenilmesi ise Amerikan ordularının, uçaklarının ve malzemesinin Avrupa çıkarması için İngiltere'ye ulaşacağı Atlantik köprüsünü güvenceye aldı. Trident'te Müttefikler bu çıkarmanın tarihini belirledi. Yine de Varşova gettosunun yok edilmesi ve Zygielbojm'un çaresiz protestosu, zaferin Avrupa Yahudileri için çok ama çok yavaş geldiğini gösterdi. Doğu'da ise iki diktatör tarihin en büyük tank muharebesine hazırlanıyordu."
+  },
+  "sourceIds": [
+    "g08-049",
+    "g08-050",
+    "g08-062",
+    "g08-063",
+    "g08-065",
+    "g08-066",
+    "g08-067",
+    "g08-068",
+    "g08-069",
+    "g08-071",
+    "g08-073",
+    "g08-074",
+    "g08-075",
+    "g08-077",
+    "g08-078",
+    "g08-082",
+    "g08-083",
+    "g08-084",
+    "g08-086",
+    "g08-090",
+    "g08-092",
+    "g08-093",
+    "g08-094",
+    "g08-102",
+    "g08-104",
+    "g08-105",
+    "g08-110",
+    "g08-112",
+    "g08-116",
+    "g08-119",
+    "g08-121",
+    "g08-122",
+    "g08-123",
+    "g08-130",
+    "g08-132",
+    "g08-133",
+    "g08-134",
+    "g08-135",
+    "g08-145",
+    "g08-146",
+    "g08-149",
+    "g08-152",
+    "g08-154",
+    "g08-155",
+    "g08-156",
+    "g08-158",
+    "g08-162",
+    "g08-164",
+    "g08-166",
+    "g08-174",
+    "g08-184",
+    "g08-185",
+    "g08-187",
+    "g08-190"
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "id": "1945-04",
+  "title": { "en": "The End of the Dictators", "tr": "Diktatörlerin Sonu" },
+  "logline": {
+    "en": "Americans land on Okinawa, Roosevelt dies, the camps are opened to the world's eyes, Berlin is encircled and, in a bunker beneath the ruins, Hitler's war ends with his suicide.",
+    "tr": "Amerikalılar Okinawa'ya çıkar, Roosevelt ölür, kamplar dünyanın gözleri önüne serilir, Berlin kuşatılır ve harabelerin altındaki bir sığınakta Hitler'in savaşı onun intiharıyla biter."
+  },
+  "scenes": [
+    {
+      "kit": "landing",
+      "params": { "beach": "jungle-coast", "time": "day" },
+      "caption": { "en": "OKINAWA · 1 APRIL 1945", "tr": "OKINAWA · 1 NİSAN 1945" },
+      "characters": ["soldier_us"],
+      "action": "Hundreds of landing craft churn towards a quiet shore under a pale Easter sky; Marines wade in, rifles held high, glancing around at the eerie silence.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "1 April 1945, Easter Sunday. 60,000 Americans land on Okinawa, almost unopposed.",
+          "tr": "1 Nisan 1945, Paskalya Pazarı. 60.000 Amerikalı neredeyse hiç direnişle karşılaşmadan Okinawa'ya çıkar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The enemy waits in the south, in caves and tunnels. The battle will last almost three months.",
+          "tr": "Düşman güneyde, mağaralarda ve tünellerde beklemektedir. Muharebe neredeyse üç ay sürecektir." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "sinking", "time": "day", "weather": "fog" },
+      "caption": { "en": "EAST CHINA SEA · 7 APRIL 1945", "tr": "DOĞU ÇİN DENİZİ · 7 NİSAN 1945" },
+      "characters": ["sailor"],
+      "action": "Waves of carrier planes dive out of low cloud; the colossal battleship heels over, her guns still firing, and vanishes in a towering explosion.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "The Yamato, the largest battleship ever built, sails for Okinawa on a mission with no return.",
+          "tr": "Şimdiye dek yapılmış en büyük zırhlı Yamato, dönüşü olmayan bir görevle Okinawa'ya doğru yola çıkar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "American carrier planes sink her in about two hours. Some 3,000 of her crew die.",
+          "tr": "Amerikan uçak gemisi uçakları onu yaklaşık iki saatte batırır. Mürettebatından 3.000 kadarı ölür." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "lamp", "background": "office" },
+      "caption": { "en": "WASHINGTON · 12–13 APRIL 1945", "tr": "WASHINGTON · 12-13 NİSAN 1945" },
+      "characters": ["truman"],
+      "action": "In the harsh light of the White House, a bespectacled Truman stands with one hand raised; behind him, a portrait of Roosevelt draped in black.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "12 April. President Roosevelt dies in Georgia. That evening Harry S. Truman is sworn in.",
+          "tr": "12 Nisan. Başkan Roosevelt Georgia'da ölür. O akşam Harry S. Truman yemin eder." },
+        { "speaker": "truman", "type": "quote", "sourceIds": ["g12-116", "g12-115"],
+          "en": "Boys, if you ever pray, pray for me now.",
+          "tr": "Çocuklar, eğer dua ediyorsanız şimdi benim için dua edin." },
+        { "speaker": "truman", "type": "quote", "sourceIds": ["g12-116", "g12-115"],
+          "en": "…I felt like the moon, the stars, and all the planets had fallen on me.",
+          "tr": "…ay, yıldızlar ve bütün gezegenler üzerime düşmüş gibi hissettim." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "gate" },
+      "caption": { "en": "BUCHENWALD · BERGEN-BELSEN · APRIL 1945", "tr": "BUCHENWALD · BERGEN-BELSEN · NİSAN 1945" },
+      "characters": ["murrow"],
+      "action": "An iron gate stands open in the rain; beyond it, empty barracks and a field of small candles; the silhouette of a reporter lowers his microphone.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "11 April: Buchenwald. 15 April: Bergen-Belsen. Allied soldiers find tens of thousands of starving prisoners.",
+          "tr": "11 Nisan: Buchenwald. 15 Nisan: Bergen-Belsen. Müttefik askerleri açlıktan tükenmiş on binlerce tutsak bulur." },
+        { "speaker": "murrow", "type": "quote", "sourceIds": ["g12-120"],
+          "en": "I pray you to believe what I have said about Buchenwald.",
+          "tr": "Buchenwald hakkında söylediklerime inanmanız için size yalvarıyorum." },
+        { "speaker": "murrow", "type": "quote", "sourceIds": ["g12-120"],
+          "en": "I have reported what I saw and heard, but only part of it. For most of it I have no words.",
+          "tr": "Gördüklerimi ve duyduklarımı anlattım, ama yalnızca bir kısmını. Çoğunu anlatmaya kelimelerim yetmiyor." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "city-ruins", "units": ["artillery", "tanks", "infantry"], "side": "soviet", "time": "night", "weather": "smoke" },
+      "caption": { "en": "BERLIN · 16–30 APRIL 1945", "tr": "BERLİN · 16-30 NİSAN 1945" },
+      "characters": ["soldier_su"],
+      "action": "Searchlights stab through smoke over the Oder marshes; then burning streets, Soviet tanks grinding past gutted facades, a red banner carried towards a shattered dome.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "16 April. Two and a half million Soviet soldiers attack towards Berlin.",
+          "tr": "16 Nisan. İki buçuk milyon Sovyet askeri Berlin'e doğru taarruza geçer." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "By 25 April the city is surrounded. Its people hide in cellars as the battle moves street by street.",
+          "tr": "25 Nisan'da şehir kuşatılmıştır. Çarpışmalar sokak sokak ilerlerken halk mahzenlere sığınır." }
+      ]
+    },
+    {
+      "kit": "street",
+      "params": { "mood": "celebration", "city": "generic" },
+      "caption": { "en": "TORGAU, RIVER ELBE · 25 APRIL 1945", "tr": "TORGAU, ELBE NEHRİ · 25 NİSAN 1945" },
+      "characters": ["soldier_us", "soldier_su"],
+      "action": "On the broken bridge at Torgau, American and Soviet soldiers clamber over twisted girders to shake hands, laughing and swapping cigarettes.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "25 April. American and Soviet soldiers meet on the Elbe. Germany is cut in two.",
+          "tr": "25 Nisan. Amerikan ve Sovyet askerleri Elbe'de buluşur. Almanya ikiye bölünmüştür." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The same day in San Francisco, delegates of 46 nations, Turkey among them, begin to build the United Nations.",
+          "tr": "Aynı gün San Francisco'da, Türkiye'nin de aralarında olduğu 46 ulus Birleşmiş Milletler'i kurmaya başlar." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "under", "background": "bunker" },
+      "caption": { "en": "FÜHRERBUNKER, BERLIN · 28–30 APRIL 1945", "tr": "FÜHRER SIĞINAĞI, BERLİN · 28-30 NİSAN 1945" },
+      "characters": ["hitler"],
+      "action": "A stooped, grey-faced Hitler sits motionless beneath a bare bulb as the ceiling trembles with each shell; the pages of his testament lie on the table; a door closes.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "28 April. In Italy, Mussolini is captured and executed by partisans.",
+          "tr": "28 Nisan. İtalya'da Mussolini partizanlarca yakalanır ve idam edilir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "29 April. In his bunker, Hitler dictates a testament still full of hatred for the Jews.",
+          "tr": "29 Nisan. Hitler sığınağında, Yahudilere duyduğu nefretle dolu bir vasiyet yazdırır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "30 April. As Soviet troops close in, Hitler takes his own life. That night a red banner flies over the Reichstag.",
+          "tr": "30 Nisan. Sovyet birlikleri yaklaşırken Hitler canına kıyar. O gece Reichstag'da kızıl bayrak dalgalanır." }
+      ]
+    }
+  ],
+  "newCharacters": [
+    { "id": "murrow", "name": { "en": "Edward R. Murrow", "tr": "Edward R. Murrow" },
+      "look": "American radio correspondent, 37; lean face, dark hair slicked back, deep-set tired eyes, a cigarette between his fingers; war correspondent's uniform under a trench coat, microphone in hand." }
+  ],
+  "sourceIds": ["g12-067", "g12-070", "g12-083", "g12-115", "g12-116", "g12-117", "g12-120", "g12-121", "g12-122", "g12-123", "g12-124", "g12-125", "g12-127", "g12-128", "g12-130", "g12-141", "g12-149"]
+}

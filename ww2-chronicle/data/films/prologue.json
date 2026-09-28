@@ -1,0 +1,158 @@
+{
+  "id": "prologue",
+  "title": { "en": "The Road to War", "tr": "Savaşa Giden Yol" },
+  "logline": {
+    "en": "From the Hall of Mirrors to the Kremlin: how a resented peace, the Depression and a chain of unanswered aggressions led from Versailles to Munich and the Nazi–Soviet Pact.",
+    "tr": "Aynalı Salon'dan Kremlin'e: içerlenen bir barış, Buhran ve karşılıksız kalan saldırılar zinciri dünyayı Versay'dan Münih'e ve Nazi-Sovyet Paktı'na nasıl taşıdı?"
+  },
+  "newCharacters": [
+    { "id": "clemenceau", "name": { "en": "Georges Clemenceau", "tr": "Georges Clemenceau" },
+      "look": "French Premier, aged 77: heavy-set, bald dome, bushy white walrus moustache, hooded eyes; black frock coat, grey suede gloves always on his hands, walking stick." },
+    { "id": "wilson", "name": { "en": "Woodrow Wilson", "tr": "Woodrow Wilson" },
+      "look": "US President: tall and lean, long narrow face with a prominent jaw, neatly parted grey hair, rimless pince-nez; dark morning coat, stiff wing collar." },
+    { "id": "lloyd_george", "name": { "en": "David Lloyd George", "tr": "David Lloyd George" },
+      "look": "British Prime Minister: short and sturdy, mane of swept-back white hair, bushy white moustache, bright restless eyes; dark frock coat." }
+  ],
+  "scenes": [
+    {
+      "kit": "conference",
+      "params": { "room": "palace", "action": "signing", "time": "day" },
+      "caption": { "en": "VERSAILLES · 28 JUNE 1919", "tr": "VERSAY · 28 HAZİRAN 1919" },
+      "characters": ["clemenceau", "wilson", "lloyd_george"],
+      "action": "Hard sunlight through the tall windows of the Hall of Mirrors; Clemenceau, Wilson and Lloyd George watch as two pale German delegates bend over the treaty, their reflections multiplied in the mirrors.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "28 June 1919. In the Hall of Mirrors, Germany signs a peace it was not allowed to negotiate.",
+          "tr": "28 Haziran 1919. Aynalı Salon'da Almanya, müzakere etmesine izin verilmeyen bir barışı imzalar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "It loses land, colonies and most of its army, must accept blame for the war and pay reparations.",
+          "tr": "Toprak, sömürge ve ordusunun çoğunu yitirir; savaşın sorumluluğunu kabul edip tazminat ödeyecektir." }
+      ]
+    },
+    {
+      "kit": "street",
+      "params": { "mood": "parade", "city": "berlin", "time": "night" },
+      "caption": { "en": "BERLIN · 30 JANUARY 1933", "tr": "BERLİN · 30 OCAK 1933" },
+      "characters": ["hitler", "crowd"],
+      "action": "Columns of SA men carry blazing torches through the Brandenburg Gate; smoke and firelight roll along the facades while Hitler watches from a lit window of the Reich Chancellery.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Hyperinflation, then the Depression: six million Germans out of work. Hitler's Nazis surge.",
+          "tr": "Önce hiperenflasyon, sonra Buhran: altı milyon Alman işsiz. Hitler'in Nazileri yükselişte." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "30 January 1933: President Hindenburg appoints Hitler Chancellor. Within 18 months he is a dictator.",
+          "tr": "30 Ocak 1933: Cumhurbaşkanı Hindenburg, Hitler'i başbakan atar. On sekiz ay içinde Hitler diktatördür." }
+      ]
+    },
+    {
+      "kit": "map",
+      "params": { "region": "china",
+        "markers": [
+          { "name": { "en": "Mukden", "tr": "Mukden" }, "lon": 123.43, "lat": 41.8, "kind": "battle" },
+          { "name": { "en": "Marco Polo Bridge", "tr": "Marco Polo Köprüsü" }, "lon": 116.21, "lat": 39.85, "kind": "battle" },
+          { "name": { "en": "Shanghai", "tr": "Şanghay" }, "lon": 121.47, "lat": 31.23, "kind": "battle" },
+          { "name": { "en": "Nanjing", "tr": "Nankin" }, "lon": 118.8, "lat": 32.06, "kind": "massacre" }
+        ],
+        "arrows": [
+          { "from": [123.43, 41.8], "to": [116.4, 39.9], "side": "japan" },
+          { "from": [121.47, 31.23], "to": [118.8, 32.06], "side": "japan" }
+        ] },
+      "caption": { "en": "CHINA · 1931–1937", "tr": "ÇİN · 1931-1937" },
+      "characters": [],
+      "action": "Red Japanese arrows spread from Manchuria towards Beijing, then from Shanghai up the Yangtze; the Nanjing marker dims to a single cold light.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "September 1931: Japanese officers stage a railway bombing near Mukden and seize Manchuria.",
+          "tr": "Eylül 1931: Japon subaylar Mukden yakınında sahte bir demiryolu sabotajı düzenleyip Mançurya'yı ele geçirir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "July 1937: a clash at the Marco Polo Bridge near Beijing becomes all-out war.",
+          "tr": "Temmuz 1937: Pekin yakınındaki Marco Polo Köprüsü'nde çıkan çatışma topyekûn savaşa dönüşür." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "December 1937, Nanjing: mass murder of prisoners and civilians. Estimates: tens of thousands to 300,000.",
+          "tr": "Aralık 1937, Nankin: esirler ve siviller toplu hâlde katledilir. Tahminler: on binlerce ile 300.000 arası." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "chancellery", "action": "signing", "time": "night" },
+      "caption": { "en": "MUNICH · NIGHT OF 29–30 SEPTEMBER 1938", "tr": "MÜNİH · 29-30 EYLÜL 1938 GECESİ" },
+      "characters": ["hitler", "chamberlain", "daladier", "mussolini"],
+      "action": "Hard lamplight in the Führerbau; the four leaders sign at a cluttered table as exhausted aides look on. No one from Czechoslovakia is in the room.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Britain, France, Germany and Italy decide Czechoslovakia's fate. Czechoslovakia is not invited.",
+          "tr": "İngiltere, Fransa, Almanya ve İtalya Çekoslovakya'nın kaderini belirler. Çekoslovakya davet edilmemiştir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Soon after 1 a.m. they sign: German troops will occupy the Sudetenland from 1 October.",
+          "tr": "Gece 1'i biraz geçe imzalar atılır: Alman birlikleri 1 Ekim'den itibaren Südet bölgesini işgal edecektir." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "balcony", "crowd": true },
+      "caption": { "en": "LONDON · 30 SEPTEMBER 1938", "tr": "LONDRA · 30 EYLÜL 1938" },
+      "characters": ["chamberlain", "crowd"],
+      "action": "At Heston aerodrome Chamberlain holds up a sheet of paper to the newsreel cameras; that evening crowds pack Downing Street as he speaks from a first-floor window.",
+      "lines": [
+        { "speaker": "chamberlain", "type": "quote", "sourceIds": ["p00-032"],
+          "en": "This morning I had another talk with the German Chancellor, Herr Hitler,",
+          "tr": "Bu sabah Alman Başbakanı Herr Hitler ile bir görüşme daha yaptım" },
+        { "speaker": "chamberlain", "type": "quote", "sourceIds": ["p00-032"],
+          "en": "and here is the paper which bears his name upon it as well as mine.",
+          "tr": "ve işte benim adımla birlikte onun adını da taşıyan kâğıt." },
+        { "speaker": "chamberlain", "type": "document", "sourceIds": ["p00-032"],
+          "en": "…symbolic of the desire of our two peoples never to go to war with one another again.",
+          "tr": "…iki halkımızın bir daha asla birbiriyle savaşmama arzusunun simgesi…" },
+        { "speaker": "chamberlain", "type": "quote", "sourceIds": ["p00-032"],
+          "en": "My good friends, for the second time in our history, a British Prime Minister has returned from Germany",
+          "tr": "Sevgili dostlarım, tarihimizde ikinci kez bir İngiliz Başbakanı Almanya'dan" },
+        { "speaker": "chamberlain", "type": "quote", "sourceIds": ["p00-032"],
+          "en": "bringing peace with honour. I believe it is peace for our time.",
+          "tr": "onurlu bir barışla döndü. İnanıyorum ki bu, çağımız için barıştır." },
+        { "speaker": "chamberlain", "type": "quote", "sourceIds": ["p00-032"],
+          "en": "…Go home and get a nice quiet sleep.",
+          "tr": "…Evinize gidin ve güzel, huzurlu bir uyku çekin." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "kremlin", "action": "toast", "time": "night" },
+      "caption": { "en": "MOSCOW · THE KREMLIN · NIGHT OF 23–24 AUGUST 1939", "tr": "MOSKOVA · KREMLİN · 23-24 AĞUSTOS 1939 GECESİ" },
+      "characters": ["stalin", "molotov", "ribbentrop"],
+      "action": "Glasses glint under a single lamp; Stalin rises, glass in hand, while Ribbentrop and Molotov get to their feet. Pipe smoke drifts across a map of Eastern Europe.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Ribbentrop has flown in from Berlin. In the Kremlin the talks run past midnight.",
+          "tr": "Ribbentrop Berlin'den uçakla gelmiştir. Kremlin'deki görüşmeler gece yarısını aşar." },
+        { "speaker": "stalin", "type": "reported", "sourceIds": ["p00-036", "p00-037"],
+          "en": "I know how much the German nation loves its Führer; I should therefore like to drink to his health.",
+          "tr": "Alman milletinin Führer'ini ne kadar sevdiğini biliyorum; bu yüzden onun sağlığına kadeh kaldırmak isterim." },
+        { "speaker": "stalin", "type": "reported", "sourceIds": ["p00-036"],
+          "en": "…on his word of honour… the Soviet Union would not betray its partner.",
+          "tr": "…şeref sözü üzerine… Sovyetler Birliği ortağına ihanet etmeyecektir." }
+      ]
+    },
+    {
+      "kit": "signing",
+      "params": { "document": { "en": "Secret Additional Protocol", "tr": "Gizli Ek Protokol" }, "signers": ["molotov", "ribbentrop"] },
+      "caption": { "en": "MOSCOW · 23 AUGUST 1939", "tr": "MOSKOVA · 23 AĞUSTOS 1939" },
+      "characters": ["molotov", "ribbentrop", "stalin"],
+      "action": "Close-up: pens scratch across the protocol; beneath it a map of Poland is split by a pencil line along three rivers.",
+      "lines": [
+        { "speaker": "narrator", "type": "document", "sourceIds": ["p00-036"],
+          "en": "…the spheres of influence of Germany and the U.S.S.R. shall be bounded approximately",
+          "tr": "…Almanya ile SSCB'nin nüfuz alanları yaklaşık olarak" },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["p00-036"],
+          "en": "by the line of the rivers Narev, Vistula, and San.",
+          "tr": "Narev, Vistül ve San nehirlerinin çizdiği hatla sınırlanacaktır." },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["p00-036"],
+          "en": "This protocol shall be treated by both parties as strictly secret.",
+          "tr": "Bu protokol her iki tarafça kesinlikle gizli tutulacaktır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "31 August: SS men stage a fake Polish raid at Gleiwitz. At dawn, Germany invades Poland.",
+          "tr": "31 Ağustos: SS'ler Gleiwitz'te sahte bir Polonya baskını düzenler. Şafakta Almanya Polonya'yı işgal eder." }
+      ]
+    }
+  ],
+  "sourceIds": ["p00-001", "p00-002", "p00-009", "p00-011", "p00-015", "p00-016", "p00-017", "p00-029", "p00-030", "p00-032", "p00-036", "p00-037", "p00-051"]
+}

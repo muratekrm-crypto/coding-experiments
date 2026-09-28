@@ -1,0 +1,622 @@
+{
+  "id": "1943-04",
+  "year": 1943,
+  "month": 4,
+  "theaters": [
+    "europe-east",
+    "holocaust",
+    "diplomacy",
+    "pacific",
+    "southeast-asia",
+    "africa",
+    "resistance",
+    "science-tech",
+    "home-front",
+    "turkey"
+  ],
+  "en": {
+    "title": "Katyn, the Ghetto Rising and the Death of Yamamoto",
+    "dek": "Germany unveiled the Katyn graves to split its enemies, the last Jews of Warsaw rose against their murderers, and American fighters shot down the architect of Pearl Harbor.",
+    "summary": [
+      "On 13 April Radio Berlin announced that German troops had found mass graves of Polish officers in the Katyn forest near Smolensk, murdered — the Germans said correctly — by the Soviet secret police in 1940. When the Polish government in London asked the Red Cross to investigate, Stalin accused it of collaborating with Hitler and broke off relations on 25 April, opening a rift that would shape Poland's fate. On 19 April, the eve of Passover, German forces entering the Warsaw ghetto to deport its last inhabitants were driven back by Jewish fighters. The Warsaw Ghetto Uprising, the first mass urban revolt in occupied Europe, would last almost four weeks. That same day, in Bermuda, British and American officials opened a conference on refugees that produced no plan for rescue.",
+      "In the Pacific, Admiral Isoroku Yamamoto launched a great air offensive, then set out on an inspection tour. American codebreakers had read his itinerary, and on 18 April long-range P-38 fighters shot his aircraft down over Bougainville. In Tunisia, the Eighth Army broke through at Wadi Akarit and linked up with the Americans, and the Allies began their final offensive against the Axis bridgehead. On the Eastern Front the spring mud imposed a lull, as Hitler ordered preparations for Operation Citadel against the Kursk salient and Stalin's generals decided to meet it with a defensive battle. Turkey watched the Soviet–Polish rupture with deep unease."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-04-05",
+        "text": "Allied air forces begin Operation Flax, a campaign against the German transport aircraft supplying Tunisia."
+      },
+      {
+        "date": "1943-04-06",
+        "text": "The Eighth Army attacks and breaks the Axis line at Wadi Akarit in southern Tunisia (6–7 April)."
+      },
+      {
+        "date": "1943-04-07",
+        "text": "Patrols of the Eighth Army and the US II Corps meet on the road between Gafsa and Gabès. Yamamoto's Operation I-Go opens with a large air raid on Guadalcanal. Hitler and Mussolini begin talks at Klessheim Castle near Salzburg."
+      },
+      {
+        "date": "1943-04-08",
+        "text": "Marshal Zhukov advises Stalin to meet the expected German summer offensive at Kursk with a prepared defence before counter-attacking."
+      },
+      {
+        "date": "1943-04-10",
+        "text": "The Eighth Army enters the port of Sfax."
+      },
+      {
+        "date": "1943-04-13",
+        "text": "Radio Berlin announces the discovery of mass graves of Polish officers in the Katyn forest near Smolensk."
+      },
+      {
+        "date": "1943-04-15",
+        "text": "Hitler issues Operation Order No. 6 for ‘Citadel’, the attack on the Kursk salient. In Moscow, the Soviet Information Bureau blames the Katyn killings on the Germans."
+      },
+      {
+        "date": "1943-04-16",
+        "text": "Hitler and Ribbentrop receive the Hungarian regent, Miklós Horthy, at Klessheim (16–17 April) and press him over his peace feelers and Hungary's Jews."
+      },
+      {
+        "date": "1943-04-17",
+        "text": "The Polish government in exile asks the International Red Cross to investigate Katyn; Germany makes the same request."
+      },
+      {
+        "date": "1943-04-18",
+        "text": "US P-38 fighters from Guadalcanal shoot down Admiral Yamamoto's aircraft over Bougainville; he is killed. Over the Sicilian Channel, Allied fighters destroy dozens of German transport planes (the ‘Palm Sunday Massacre’)."
+      },
+      {
+        "date": "1943-04-19",
+        "text": "On the eve of Passover, German forces entering the Warsaw ghetto are driven back by Jewish fighters: the Warsaw Ghetto Uprising begins."
+      },
+      {
+        "date": "1943-04-19",
+        "text": "Three young Belgian resisters stop the twentieth deportation train from Mechelen to Auschwitz; over two hundred deportees escape."
+      },
+      {
+        "date": "1943-04-19",
+        "text": "The Anglo-American Bermuda Conference on refugees opens. In Moscow, the counter-intelligence organisation SMERSH is created."
+      },
+      {
+        "date": "1943-04-21",
+        "text": "Roosevelt announces that Japan has executed some of the American airmen captured after the Doolittle raid of April 1942."
+      },
+      {
+        "date": "1943-04-22",
+        "text": "The Allies launch their final offensive in Tunisia; British troops begin the battle for Longstop Hill."
+      },
+      {
+        "date": "1943-04-23",
+        "text": "Mordechai Anielewicz, commander of the Jewish Combat Organisation, writes his last letter from the besieged ghetto."
+      },
+      {
+        "date": "1943-04-25",
+        "text": "The Soviet Union breaks off relations with the Polish government in exile, accusing it of collaborating with Nazi propaganda over Katyn."
+      },
+      {
+        "date": "1943-04-26",
+        "text": "British troops capture Longstop Hill, the gateway to the Medjerda valley and Tunis."
+      },
+      {
+        "date": "1943-04-28",
+        "text": "A German-organised commission of forensic experts from twelve countries begins examining the Katyn graves (28–30 April)."
+      },
+      {
+        "date": "1943-04-29",
+        "text": "Mass strikes break out in the Netherlands against a German order to send former Dutch soldiers back into captivity."
+      },
+      {
+        "date": "1943-04-30",
+        "text": "The Bermuda Conference ends with no rescue plan. Off Huelva in Spain, a British submarine releases a corpse carrying fake invasion plans (Operation Mincemeat)."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Katyn: A Crime Uncovered, an Alliance Strained",
+        "paragraphs": [
+          "In the spring of 1940, after the Soviet Union had occupied eastern Poland, the NKVD — Stalin's secret police — murdered some 22,000 Polish prisoners: army officers, many of them reservists who in civilian life were doctors, lawyers, teachers and engineers, together with police officers and officials. The decision had been taken by the Soviet Politburo on 5 March 1940. The victims were killed at several places, including the Katyn forest near Smolensk and sites near Kharkov and Kalinin. Their families had received no word since the spring of 1940, and the Polish government had searched for them in vain.",
+          "Early in 1943 German troops learned from local people of graves in the forest, and at the end of March they began to exhume them. On 13 April Radio Berlin announced the discovery of thousands of bodies of Polish officers. Joseph Goebbels saw a chance to split the Allied coalition and turned the story into a propaganda campaign. Moscow answered on 15 April with a flat denial, claiming that the Germans themselves had murdered Polish prisoners captured in 1941. More than 4,000 bodies were eventually exhumed at Katyn itself; documents found on them — letters, diaries and newspapers — stopped in the spring of 1940, when the area was under Soviet control.",
+          "The Polish government in exile in London, led by General Władysław Sikorski, could not remain silent. On 17 April it asked the International Committee of the Red Cross to investigate; Germany made the same request that day, which allowed Stalin to present the Poles as Hitler's accomplices. The Red Cross said it could act only if all sides agreed, and the Soviet Union refused. On 25 April Foreign Minister Vyacheslav Molotov handed the Polish ambassador a note breaking off relations. Stalin was already building up a rival organisation of Polish communists in Moscow, the Union of Polish Patriots.",
+          "Churchill and Roosevelt privately suspected the truth, but they needed the Soviet Union to win the war and urged the Poles to drop the matter. A British diplomat, Sir Owen O'Malley, soon wrote a careful report pointing to Soviet guilt, but it was kept secret. In January 1944 a Soviet commission blamed the Germans, and at the Nuremberg trials the Soviet prosecutors tried to charge Katyn to the Nazi leaders, without success. Only in April 1990 did the Soviet Union officially admit that the NKVD had committed the crime. For Poles, Katyn became the symbol of a double betrayal: by Stalin, who ordered the killings, and by the Western Allies, who looked away."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "The Warsaw Ghetto Uprising",
+        "paragraphs": [
+          "After the January fighting, the remaining Jews of the Warsaw ghetto prepared for the end. Some 50,000–60,000 people were still living there, many in hidden bunkers dug beneath the buildings. The Jewish Combat Organisation (ŻOB), commanded by Mordechai Anielewicz, had about 500 fighters organised in some twenty groups, and the separate Jewish Military Union (ŻZW) perhaps 250 more. They had pistols smuggled in from the ‘Aryan side’, a few rifles and machine guns, and home-made grenades. They knew they could not win. Their aim was to resist, to make the Germans pay, and to choose how they would face death.",
+          "At dawn on 19 April, the eve of Passover, German SS and police units, with auxiliaries and Wehrmacht support, marched into the ghetto to deport its last inhabitants. At the corner of Nalewki and Gęsia streets and at Zamenhof Street they were met with fire from windows and rooftops and forced to retreat. The SS and police commander, Ferdinand von Sammern-Frankenegg, was removed the same day and replaced by SS-Brigadeführer Jürgen Stroop. At Muranowski Square the fighters of the ŻZW raised a blue-and-white Jewish flag and a red-and-white Polish flag, which flew for several days in full view of the city.",
+          "Unable to defeat the fighters street by street, Stroop changed tactics. From 22 April his men began to destroy the ghetto systematically, building by building, to force people out of the cellars and bunkers. Thousands were captured and deported to Treblinka and to labour camps; many died in the ruins. On the ‘Aryan side’, units of the Polish Home Army and the communist People's Guard made several attempts to attack the ghetto walls and to smuggle in weapons, at a cost in lives, but their help could not change the outcome. Smoke hung over Warsaw for weeks. On Easter Sunday, 25 April, a carousel near the ghetto wall at Krasiński Square kept turning for holiday crowds — a scene the poet Czesław Miłosz captured in his poem ‘Campo dei Fiori’.",
+          "On 23 April Anielewicz wrote to his deputy Yitzhak Zuckerman, who was outside the ghetto trying to obtain arms. ‘The dream of my life has come true,’ he wrote; Jewish self-defence in the ghetto had become a fact. The uprising was the largest act of Jewish armed resistance of the war and the first mass urban revolt anywhere in German-occupied Europe. News of it spread slowly through underground newspapers and broadcasts from London, and it inspired later revolts in other ghettos and even in the death camps of Treblinka and Sobibor. The fighting continued into May."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Bermuda, Klessheim and Mechelen: Words, Threats and One Rescue",
+        "paragraphs": [
+          "On 19 April — the very day the ghetto uprising began — British and American delegations met in Bermuda to discuss the refugee crisis. The island had been chosen partly because it kept the delegates far from the press and from campaigners who were demanding action. The British delegation was led by Richard Law of the Foreign Office, the American by Harold Dodds, president of Princeton University. Their instructions ruled out any change to American immigration quotas, any discussion of opening Palestine more widely to Jewish refugees, and any negotiation with Germany. Proposals to ship refugees to safety were rejected for lack of vessels.",
+          "The conference ended on 30 April. It agreed to revive an inter-governmental committee on refugees created in 1938 and to consider a small camp in North Africa for refugees who had escaped to Spain. Its conclusions were kept secret. Jewish organisations and some politicians in Britain and the United States condemned the meeting as a sham. Allied officials repeated that the best way to help the victims was to win the war as quickly as possible — a policy its critics summed up as ‘rescue through victory’. For the millions of Jews then in German hands, the conference offered nothing.",
+          "The Nazi leadership, meanwhile, was pressing its allies to hand over their Jews. At Klessheim Castle near Salzburg, Hitler met a series of allied leaders in April. Mussolini, ill and dispirited, came on 7–10 April and urged Hitler to make peace with the Soviet Union and concentrate on defending the Mediterranean; Hitler refused. On 16–17 April Hitler and Foreign Minister Joachim von Ribbentrop received the Hungarian regent, Admiral Miklós Horthy, whose government had been putting out peace feelers to the Western Allies. They also demanded tougher measures against Hungary's 800,000 Jews. According to the minutes kept by the interpreter Paul Schmidt, Ribbentrop told Horthy that the Jews must either be exterminated or taken to concentration camps. Horthy did not give way — for the time being.",
+          "One act of rescue stood out. On the night of 19 April, near Boortmeerbeek in Belgium, three young resisters — Youra Livchitz, Jean Franklemon and Robert Maistriau — stopped the twentieth deportation train from the Mechelen camp to Auschwitz using a lantern covered with red paper and a single pistol. Seventeen people escaped with their help, and many more jumped from the train as it travelled on through the night. In all, more than two hundred deportees escaped; some were recaptured or killed, but over a hundred survived the war. It is often described as the only armed attack by resisters on a deportation train bound for Auschwitz."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Operation Vengeance: The Death of Yamamoto",
+        "paragraphs": [
+          "After the losses of Guadalcanal and the Bismarck Sea, Admiral Isoroku Yamamoto, commander of Japan's Combined Fleet and planner of the attack on Pearl Harbor, moved to Rabaul to direct a counter-stroke. Operation I-Go brought together some 350 carrier and land-based aircraft. On 7 April more than 180 planes attacked shipping off Guadalcanal and Tulagi, and on 11, 12 and 14 April they struck Oro Bay, Port Moresby and Milne Bay in New Guinea. Japanese pilots claimed great victories, but the real damage was modest — a destroyer, a corvette, a tanker and a few transports sunk — and Japan lost many aircraft and crews it could not spare.",
+          "To raise morale after the offensive, Yamamoto planned a one-day tour of bases in the northern Solomons on 18 April. His itinerary was radioed to the units he would visit, in a naval code that American codebreakers could read. Admiral Chester Nimitz, commander of the US Pacific Fleet, approved an attempt to intercept him. Only the twin-engined P-38 Lightning had the range for the mission. On the morning of 18 April sixteen P-38s of the 339th Fighter Squadron, led by Major John Mitchell, flew some 700 kilometres from Guadalcanal, skimming low over the sea to avoid radar and navigating by compass and clock.",
+          "At almost exactly the predicted time the Americans met two twin-engined bombers and their fighter escort approaching Bougainville. Both bombers were shot down. Yamamoto's aircraft crashed in the jungle, and he was killed; his chief of staff, Admiral Matome Ugaki, survived the crash of the second bomber in the sea. One P-38 was lost. Which American pilot fired the decisive shots — Thomas Lanphier or Rex Barber — has been disputed ever since. Admiral William Halsey congratulated Mitchell's ‘hunters’, remarking that one of the ducks in their bag had been a peacock. Japan concealed the death until 21 May.",
+          "On 21 April Roosevelt told the American people that Japan had executed some of the airmen captured after the Doolittle raid on Tokyo a year before. The news caused outrage in the United States and hardened attitudes towards Japan. In Burma, meanwhile, the first Chindit expedition returned to India, weakened by losses and disease, and on the Arakan coast a Japanese counter-offensive pushed the British back towards their starting positions."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Tunisia: The Noose Tightens",
+        "paragraphs": [
+          "The Axis forces' new position at Wadi Akarit, north of Gabès, was strong: a narrow gap between the sea and salt marshes, overlooked by steep hills. On the night of 5–6 April the 4th Indian Division, including Gurkha soldiers skilled in mountain fighting, silently seized key heights, and on 6 April the Eighth Army broke through. The Axis army retreated north along the coast. On 7 April patrols of the Eighth Army and the US II Corps met on the road between Gafsa and Gabès: the two Allied armies advancing from Egypt and Algeria had joined hands. The Eighth Army took Sfax on 10 April and Sousse on 12 April, and the Axis forces fell back to a final defensive line at Enfidaville.",
+          "In the air, the Allies set out to strangle the Axis bridgehead. Operation Flax targeted the fleets of German transport aircraft that were ferrying fuel, ammunition and men from Sicily to Tunisia. On 18 April, Palm Sunday, American and British fighters caught a large formation of Junkers transports and their escorts off Cape Bon and destroyed dozens of them in minutes. Losses at sea were just as heavy, as Allied submarines, aircraft and warships sank supply ships in the narrow waters between Sicily and Tunis.",
+          "On 22 April the Allies launched their final offensive. In the north, British troops of the First Army fought for four days for Djebel el Ahmera, the hill they called Longstop, which guarded the Medjerda valley leading to Tunis; they took it on 26 April. The US II Corps, now commanded by General Omar Bradley after Patton had left to plan the invasion of Sicily, attacked towards Bizerte through rugged hills; its 34th Infantry Division stormed the fortified Hill 609 at the end of the month.",
+          "Behind the lines, a British deception was preparing the next campaign. On 30 April the submarine HMS Seraph released the body of a dead man, dressed as a Royal Marines officer called ‘Major William Martin’, off the Spanish coast near Huelva. Chained to him was a briefcase with forged letters suggesting that the Allies' next target would be Greece and Sardinia rather than Sicily. The papers reached German intelligence, and Hitler would soon send reinforcements to Greece. Operation Mincemeat became one of the most successful deceptions of the war."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "The Eastern Front Waits: Planning for Kursk",
+        "paragraphs": [
+          "With the spring thaw, fighting in the south died down, and both sides looked at the great bulge around Kursk. For Hitler, the salient offered a chance to regain the initiative: if German armies attacked from north and south at its base, they could encircle two Soviet fronts and destroy the Red Army's reserves before the Western Allies could land in Europe. On 15 April he issued Operation Order No. 6 for ‘Citadel’ (Zitadelle), demanding that the attack begin as soon as the ground was dry, and declaring that the victory at Kursk must shine like a beacon to the world.",
+          "The Soviet leadership had guessed where the blow would fall. On 8 April Marshal Georgy Zhukov advised Stalin not to attack first but to receive the German offensive on deep, prepared defences, wear down the panzer divisions and then counter-attack. Stalin, after hesitation, agreed. Soviet intelligence, drawing on its agents and on information passed by the British, gave increasingly precise warning of German plans. Hundreds of thousands of soldiers and civilians began to dig trenches, anti-tank ditches and minefields across the salient.",
+          "The quiet on the ground was not repeated in the air. Over the Kuban bridgehead in the western Caucasus, where the German 17th Army still held a foothold, the Luftwaffe and the Soviet air force fought a long series of air battles from April into June. Soviet fighter pilots, flying newer aircraft and learning new tactics, began to match their opponents; among them was Alexander Pokryshkin, who would become one of the most famous Soviet aces.",
+          "Behind the Soviet lines, the regime tightened its grip. On 19 April a new military counter-intelligence organisation, SMERSH — from the Russian for ‘Death to Spies’ — was created under Viktor Abakumov, to hunt German agents and to watch the Red Army's own soldiers. As territory was liberated, it would also screen civilians and returning prisoners, many of whom were treated with suspicion simply for having lived under German occupation."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Home Fronts and Hidden Laboratories",
+        "paragraphs": [
+          "In the German-occupied Netherlands, the occupiers announced at the end of April that former soldiers of the Dutch army, released in 1940, would be sent back into captivity in Germany, where they would be used as forced labour. The reaction was the largest wave of strikes in the country's wartime history. From 29 April factories, mines, offices and farms stopped work across the Netherlands. The Germans declared summary martial law, and within days dozens of strikers had been executed and many more killed by security forces. The strike was crushed, but it drove many young Dutchmen into hiding and into the resistance.",
+          "In the United States, President Roosevelt tried to stop wartime inflation. On 8 April he issued an executive order known as the ‘hold-the-line’ order, freezing most prices and wages at their current levels. On 13 April, the 200th anniversary of Thomas Jefferson's birth, he dedicated the Jefferson Memorial in Washington. Coal miners, whose wages had fallen behind prices, were meanwhile preparing to strike under their leader John L. Lewis — a challenge that would come to a head in May.",
+          "Far from public view, one of the war's great secret projects moved into a new phase. In April a new laboratory opened on a remote mesa at Los Alamos, New Mexico, under the direction of the physicist J. Robert Oppenheimer. Its task, known only to a small circle, was to design an atomic bomb. Scientists who arrived that spring were given a series of introductory lectures on the aims of the project, and the laboratory grew rapidly into a town of thousands.",
+          "In Germany, April brought no relief. Hitler's 54th birthday on 20 April was marked with the usual ceremonies, but the news from Tunisia and the growing weight of the bombing weighed on the population. Goebbels used the Katyn discovery to warn Germans of what ‘Bolshevism’ would bring if they lost the war — propaganda that sought to bind the population to the regime through fear. In Berlin itself the deportations of the last Jews continued, and the authorities would soon declare the capital ‘free of Jews’ — although several thousand people survived in hiding, sheltered by courageous helpers."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: Arms, Anxiety and the Soviet Question",
+      "paragraphs": [
+        "Through April British equipment promised at Adana continued to reach Turkey in small quantities, and British and Turkish officers discussed how the Turkish army and its airfields might be prepared for war. London still hoped that Turkey would enter the fighting later in 1943, perhaps once the Allies were established in the Mediterranean. Ankara, however, kept repeating that Turkey needed far more modern weapons before it could take such a step, and it avoided any promise of a date. Trade with Germany, including deliveries of chromite ore under the 1941 agreement, went on at the same time.",
+        "The Katyn affair and the Soviet break with the Polish government were followed closely in Ankara. Turkish leaders already distrusted Soviet intentions: in the autumn of 1939, when Foreign Minister Şükrü Saracoğlu visited Moscow, the Soviet side had pressed for a say over the Turkish Straits. Now the Soviet Union was treating the government of an Allied country with open contempt and preparing its own Polish government-in-waiting. For İnönü and his ministers, the lesson seemed to confirm their central fear — that a total German defeat might leave the Soviet Union dominant in Eastern Europe and the Balkans, with Turkey standing alone on its southern flank.",
+        "Wartime Istanbul was a crossroads of diplomats, spies and refugees. German, British, American and Soviet intelligence services all worked in the city, and Jewish emissaries from Palestine used it as a base to send money and messages into occupied Europe and to gather information about the deportations. Their reports from Poland, Slovakia and the Balkans reached Jerusalem and London through Istanbul. The Turkish police watched all of them, and the government kept a tight control over who could enter or pass through the country."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "The victory of Kursk must have the effect of a beacon seen around the world.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer and Supreme Commander of the Wehrmacht",
+        "date": "1943-04-15",
+        "context": "Operation Order No. 6 for Operation Citadel, the planned offensive against the Kursk salient (translation).",
+        "sourceIds": [
+          "g08-063"
+        ]
+      },
+      {
+        "quote": "The Jews must either be exterminated or taken to concentration camps. There was no other possibility.",
+        "speaker": "Joachim von Ribbentrop",
+        "role": "German Foreign Minister",
+        "date": "1943-04-17",
+        "context": "Remark to the Hungarian regent Horthy at Klessheim, as recorded in indirect speech in the minutes of the interpreter Paul Schmidt, later used as evidence at Nuremberg (translation; wording varies slightly between translations).",
+        "sourceIds": [
+          "g08-071",
+          "g08-152",
+          "g08-076"
+        ]
+      },
+      {
+        "quote": "Congratulations to you and Major Mitchell and his hunters. Sounds as though one of the ducks in their bag was a peacock.",
+        "speaker": "William F. Halsey",
+        "role": "Commander, US South Pacific Force",
+        "date": "1943-04-18",
+        "context": "Signal to the air commander on Guadalcanal after the interception of Yamamoto's aircraft.",
+        "sourceIds": [
+          "g08-111",
+          "g08-069"
+        ]
+      },
+      {
+        "quote": "The dream of my life has come true. Jewish self-defence in the ghetto has become a fact.",
+        "speaker": "Mordechai Anielewicz",
+        "role": "Commander of the Jewish Combat Organisation (ŻOB)",
+        "date": "1943-04-23",
+        "context": "Last letter to his deputy Yitzhak Zuckerman on the ‘Aryan side’ of Warsaw, written during the uprising (translation; wording varies between translations).",
+        "sourceIds": [
+          "g08-154",
+          "g08-078"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Anna M. Cienciala, Natalia S. Lebedeva and Wojciech Materski",
+        "work": "Katyn: A Crime Without Punishment (2007)",
+        "point": "Drawing on Soviet documents released after 1990, the editors show that the killings followed a Politburo decision of 5 March 1940 approved by Stalin, and that the Soviet Union then maintained a lie for half a century — while British and American leaders, aware of the likely truth, suppressed it to protect the alliance.",
+        "sourceIds": [
+          "g08-080"
+        ]
+      },
+      {
+        "historian": "Israel Gutman",
+        "work": "Resistance: The Warsaw Ghetto Uprising (1994)",
+        "point": "Gutman, himself a veteran of the uprising, presents it as the first mass urban revolt in occupied Europe. The fighters did not expect to survive; they fought to defend Jewish honour, to resist deportation and to decide the manner of their own deaths.",
+        "sourceIds": [
+          "g08-078"
+        ]
+      },
+      {
+        "historian": "David S. Wyman",
+        "work": "The Abandonment of the Jews (1984)",
+        "point": "Wyman argues that the Bermuda Conference was essentially a façade for inaction: its agenda excluded every measure that might have saved large numbers of people, and its main purpose was to relieve public pressure on the British and American governments.",
+        "sourceIds": [
+          "g08-082"
+        ]
+      },
+      {
+        "historian": "Ian W. Toll",
+        "work": "The Conquering Tide (2015)",
+        "point": "Toll describes Operation Vengeance as a product of codebreaking and long-range air power, and argues that Yamamoto's death deprived the Imperial Japanese Navy of its most famous and charismatic leader at the very moment it was being forced onto the defensive.",
+        "sourceIds": [
+          "g08-069"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 22,000",
+        "label": "Polish prisoners — officers, police and members of the educated elite — murdered by the NKVD in spring 1940 at Katyn and other sites"
+      },
+      {
+        "value": "4,000+",
+        "label": "Bodies exhumed in the Katyn forest in 1943"
+      },
+      {
+        "value": "≈ 50,000–60,000",
+        "label": "Jews still living in the Warsaw ghetto when the uprising began (estimates vary)"
+      },
+      {
+        "value": "≈ 750",
+        "label": "Organised Jewish fighters of the ŻOB and ŻZW at the start of the uprising (estimates vary)"
+      },
+      {
+        "value": "16",
+        "label": "US P-38 fighters that intercepted Yamamoto's aircraft after a flight of some 700 km"
+      },
+      {
+        "value": "200+",
+        "label": "Deportees who escaped from the twentieth train from Mechelen to Auschwitz on 19–20 April"
+      }
+    ],
+    "whyItMatters": "April 1943 laid bare the moral fault lines of the war. Katyn exposed a mass crime committed by an Allied power and showed how far London and Washington would go to keep Stalin in the war; the Soviet–Polish rupture foreshadowed Poland's post-war fate. The Warsaw Ghetto Uprising became the enduring symbol of Jewish resistance, while the Bermuda Conference showed how little the democracies were prepared to do for the victims. On the battlefields the Axis bridgehead in Tunisia was being crushed, Japan lost its most celebrated admiral, and in the East both Hitler and Stalin were preparing for the decisive battle at Kursk."
+  },
+  "tr": {
+    "title": "Katyn, Getto Ayaklanması ve Yamamoto'nun Ölümü",
+    "dek": "Almanya düşmanlarını bölmek için Katyn'deki toplu mezarları dünyaya duyurdu, Varşova'nın son Yahudileri katillerine karşı ayaklandı ve Amerikan avcı uçakları Pearl Harbor'ın mimarını düşürdü.",
+    "summary": [
+      "13 Nisan'da Berlin Radyosu, Alman birliklerinin Smolensk yakınlarındaki Katyn ormanında Polonyalı subaylara ait toplu mezarlar bulduğunu duyurdu. Almanların — haklı olarak — söylediğine göre bu insanlar 1940'ta Sovyet gizli polisi tarafından katledilmişti. Londra'daki Polonya hükümeti Kızılhaç'tan soruşturma isteyince Stalin onu Hitler'le işbirliği yapmakla suçladı ve 25 Nisan'da ilişkileri kesti; bu kopuş Polonya'nın kaderini biçimlendirecekti. 19 Nisan'da, Hamursuz Bayramı'nın arifesinde, Varşova gettosunun son sakinlerini sürmek için içeri giren Alman kuvvetleri Yahudi savaşçılar tarafından geri püskürtüldü. İşgal altındaki Avrupa'nın ilk büyük kent ayaklanması olan Varşova Gettosu Ayaklanması yaklaşık dört hafta sürecekti. Aynı gün Bermuda'da İngiliz ve Amerikalı yetkililer mültecilere ilişkin bir konferans açtı; konferanstan hiçbir kurtarma planı çıkmadı.",
+      "Pasifik'te Amiral İsoroku Yamamoto büyük bir hava taarruzu başlattı, ardından bir teftiş gezisine çıktı. Amerikan şifre çözücüler güzergâhını okumuştu; 18 Nisan'da uzun menzilli P-38 avcı uçakları Bougainville üzerinde uçağını düşürdü. Tunus'ta 8. Ordu Vadi Akarit'te cepheyi yardı ve Amerikalılarla birleşti; Müttefikler Mihver köprübaşına karşı son taarruzlarını başlattı. Doğu Cephesi'nde ilkbahar çamuru bir durgunluk dayatırken Hitler Kursk çıkıntısına karşı Kale (Zitadelle) Harekâtı'nın hazırlanmasını emretti; Stalin'in generalleri ise bu saldırıyı bir savunma muharebesiyle karşılamaya karar verdi. Türkiye, Sovyet-Polonya kopuşunu derin bir huzursuzlukla izledi."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-04-05",
+        "text": "Müttefik hava kuvvetleri, Tunus'u besleyen Alman nakliye uçaklarına karşı Flax Harekâtı'nı başlatır."
+      },
+      {
+        "date": "1943-04-06",
+        "text": "8. Ordu güney Tunus'ta Vadi Akarit'teki Mihver hattına saldırır ve hattı yarar (6–7 Nisan)."
+      },
+      {
+        "date": "1943-04-07",
+        "text": "8. Ordu ile ABD II. Kolordusu'nun devriyeleri Gafsa–Gabès yolunda buluşur. Yamamoto'nun I-Go Harekâtı Guadalcanal'a yapılan büyük bir hava saldırısıyla başlar. Hitler ile Mussolini, Salzburg yakınlarındaki Klessheim Şatosu'nda görüşmelere başlar."
+      },
+      {
+        "date": "1943-04-08",
+        "text": "Mareşal Jukov, Stalin'e beklenen Alman yaz taarruzunu Kursk'ta hazırlıklı bir savunmayla karşılamayı, ancak ondan sonra karşı saldırıya geçmeyi önerir."
+      },
+      {
+        "date": "1943-04-10",
+        "text": "8. Ordu Sfaks limanına girer."
+      },
+      {
+        "date": "1943-04-13",
+        "text": "Berlin Radyosu, Smolensk yakınlarındaki Katyn ormanında Polonyalı subaylara ait toplu mezarlar bulunduğunu duyurur."
+      },
+      {
+        "date": "1943-04-15",
+        "text": "Hitler, Kursk çıkıntısına yapılacak saldırı olan “Kale” için 6 Numaralı Harekât Emri'ni yayımlar. Moskova'da Sovyet Enformasyon Bürosu Katyn cinayetlerini Almanlara yükler."
+      },
+      {
+        "date": "1943-04-16",
+        "text": "Hitler ve Ribbentrop, Macaristan Naibi Miklós Horthy'yi Klessheim'da kabul eder (16–17 Nisan) ve barış yoklamaları ile Macaristan Yahudileri konusunda onu sıkıştırır."
+      },
+      {
+        "date": "1943-04-17",
+        "text": "Sürgündeki Polonya hükümeti Uluslararası Kızılhaç'tan Katyn'i soruşturmasını ister; Almanya da aynı talepte bulunur."
+      },
+      {
+        "date": "1943-04-18",
+        "text": "Guadalcanal'dan kalkan ABD P-38 avcıları Amiral Yamamoto'nun uçağını Bougainville üzerinde düşürür; Yamamoto ölür. Sicilya Kanalı üzerinde Müttefik avcıları onlarca Alman nakliye uçağını yok eder (“Palmiye Pazarı Katliamı”)."
+      },
+      {
+        "date": "1943-04-19",
+        "text": "Hamursuz Bayramı'nın arifesinde Varşova gettosuna giren Alman kuvvetleri Yahudi savaşçılarca geri püskürtülür: Varşova Gettosu Ayaklanması başlar."
+      },
+      {
+        "date": "1943-04-19",
+        "text": "Üç genç Belçikalı direnişçi Mechelen'den Auschwitz'e giden yirminci sürgün trenini durdurur; iki yüzü aşkın kişi kaçar."
+      },
+      {
+        "date": "1943-04-19",
+        "text": "İngiliz-Amerikan Bermuda Mülteci Konferansı açılır. Moskova'da karşı istihbarat örgütü SMERŞ kurulur."
+      },
+      {
+        "date": "1943-04-21",
+        "text": "Roosevelt, Japonya'nın Nisan 1942'deki Doolittle baskını sonrasında esir aldığı Amerikan havacılardan bazılarını idam ettiğini açıklar."
+      },
+      {
+        "date": "1943-04-22",
+        "text": "Müttefikler Tunus'ta son taarruzlarını başlatır; İngiliz birlikleri Longstop Tepesi için muharebeye girişir."
+      },
+      {
+        "date": "1943-04-23",
+        "text": "Yahudi Savaş Örgütü'nün komutanı Mordechai Anielewicz, kuşatılmış gettodan son mektubunu yazar."
+      },
+      {
+        "date": "1943-04-25",
+        "text": "Sovyetler Birliği, Katyn konusunda Nazi propagandasıyla işbirliği yapmakla suçladığı sürgündeki Polonya hükümetiyle ilişkilerini keser."
+      },
+      {
+        "date": "1943-04-26",
+        "text": "İngiliz birlikleri, Mecerda vadisine ve Tunus şehrine açılan kapı olan Longstop Tepesi'ni ele geçirir."
+      },
+      {
+        "date": "1943-04-28",
+        "text": "Almanların örgütlediği, on iki ülkeden adli tıp uzmanlarından oluşan bir komisyon Katyn mezarlarını incelemeye başlar (28–30 Nisan)."
+      },
+      {
+        "date": "1943-04-29",
+        "text": "Eski Hollanda askerlerinin yeniden esir kamplarına gönderilmesine ilişkin Alman emrine karşı Hollanda'da kitlesel grevler başlar."
+      },
+      {
+        "date": "1943-04-30",
+        "text": "Bermuda Konferansı hiçbir kurtarma planı çıkmadan sona erer. İspanya'da Huelva açıklarında bir İngiliz denizaltısı, sahte çıkarma planları taşıyan bir cesedi denize bırakır (Mincemeat Harekâtı)."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Katyn: Ortaya Çıkan Bir Suç, Sarsılan Bir İttifak",
+        "paragraphs": [
+          "1940 baharında, Sovyetler Birliği'nin doğu Polonya'yı işgal etmesinin ardından, Stalin'in gizli polisi NKVD yaklaşık 22.000 Polonyalı esiri katletti: Bunlar subaylardı — çoğu sivil hayatta doktor, avukat, öğretmen ve mühendis olan yedek subaylar — ve onlarla birlikte polisler ile memurlardı. Karar 5 Mart 1940'ta Sovyet Politbürosu tarafından alınmıştı. Kurbanlar, Smolensk yakınlarındaki Katyn ormanı ile Harkov ve Kalinin yakınlarındaki yerler de dahil olmak üzere birkaç ayrı noktada öldürüldü. Aileleri 1940 baharından beri hiçbir haber alamamıştı ve Polonya hükümeti onları boş yere arıyordu.",
+          "1943'ün başında Alman birlikleri yöre halkından ormandaki mezarları öğrendi ve mart sonunda mezarları açmaya başladı. 13 Nisan'da Berlin Radyosu, binlerce Polonyalı subayın cesedinin bulunduğunu duyurdu. Joseph Goebbels bunda Müttefik koalisyonunu bölme fırsatı gördü ve olayı bir propaganda kampanyasına dönüştürdü. Moskova 15 Nisan'da kesin bir inkârla karşılık verdi ve 1941'de ele geçirilen Polonyalı esirleri Almanların kendilerinin öldürdüğünü iddia etti. Sonunda yalnızca Katyn'de 4.000'i aşkın ceset çıkarıldı; üzerlerinde bulunan belgeler — mektuplar, günlükler ve gazeteler — bölgenin Sovyet denetiminde olduğu 1940 baharında kesiliyordu.",
+          "General Władysław Sikorski'nin başındaki sürgündeki Polonya hükümeti sessiz kalamazdı. 17 Nisan'da Uluslararası Kızılhaç Komitesi'nden soruşturma istedi; Almanya'nın da aynı gün aynı talepte bulunması, Stalin'e Polonyalıları Hitler'in suç ortağı gibi gösterme fırsatı verdi. Kızılhaç ancak bütün taraflar kabul ederse harekete geçebileceğini söyledi; Sovyetler Birliği reddetti. 25 Nisan'da Dışişleri Bakanı Vyaçeslav Molotov, Polonya büyükelçisine ilişkilerin kesildiğini bildiren bir nota verdi. Stalin, Moskova'da Polonyalı komünistlerden oluşan rakip bir örgüt olan Polonyalı Yurtseverler Birliği'ni çoktan kurmaya başlamıştı.",
+          "Churchill ve Roosevelt gerçeği özel olarak tahmin ediyordu; ama savaşı kazanmak için Sovyetler Birliği'ne ihtiyaçları vardı ve Polonyalılara meselenin üstüne gitmemelerini öğütlediler. İngiliz diplomat Sir Owen O'Malley kısa süre sonra Sovyet suçunu işaret eden dikkatli bir rapor yazdı, ama rapor gizli tutuldu. Ocak 1944'te bir Sovyet komisyonu suçu Almanlara yükledi; Nürnberg davalarında Sovyet savcılar Katyn'i Nazi liderlerinin hanesine yazmaya çalıştı, ama başaramadı. Sovyetler Birliği, suçu NKVD'nin işlediğini ancak Nisan 1990'da resmen kabul etti. Polonyalılar için Katyn çifte bir ihanetin simgesi oldu: Katliamı emreden Stalin'in ve başını çeviren Batılı Müttefiklerin ihaneti."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Varşova Gettosu Ayaklanması",
+        "paragraphs": [
+          "Ocak çatışmalarından sonra Varşova gettosunda kalan Yahudiler sona hazırlandı. Gettoda hâlâ 50.000–60.000 kadar insan yaşıyordu; pek çoğu binaların altına kazılmış gizli sığınaklardaydı. Mordechai Anielewicz komutasındaki Yahudi Savaş Örgütü'nün (ŻOB) yirmi kadar gruba ayrılmış 500 civarında savaşçısı vardı; ayrı bir örgüt olan Yahudi Askerî Birliği'nin (ŻZW) de belki 250 savaşçısı. Ellerinde “Aryan tarafı”ndan kaçırılmış tabancalar, birkaç tüfek ve makineli tüfek ile el yapımı bombalar vardı. Kazanamayacaklarını biliyorlardı. Amaçları direnmek, Almanlara bedel ödetmek ve ölümle nasıl yüzleşeceklerini kendileri seçmekti.",
+          "19 Nisan şafağında, Hamursuz Bayramı'nın arifesinde, yardımcı birlikler ve Wehrmacht desteğiyle SS ve polis birlikleri gettonun son sakinlerini sürmek için içeri yürüdü. Nalewki ile Gęsia sokaklarının köşesinde ve Zamenhof Sokağı'nda pencerelerden ve çatılardan açılan ateşle karşılaştılar ve geri çekilmek zorunda kaldılar. SS ve polis komutanı Ferdinand von Sammern-Frankenegg aynı gün görevden alındı; yerine SS Tuğgenerali Jürgen Stroop getirildi. Muranowski Meydanı'nda ŻZW savaşçıları mavi-beyaz bir Yahudi bayrağı ile kırmızı-beyaz bir Polonya bayrağı çekti; bayraklar birkaç gün boyunca bütün şehrin gözü önünde dalgalandı.",
+          "Savaşçıları sokak sokak yenemeyen Stroop taktik değiştirdi. 22 Nisan'dan itibaren adamları, insanları bodrumlardan ve sığınaklardan çıkmaya zorlamak için gettoyu bina bina, sistemli biçimde yok etmeye başladı. Binlerce kişi yakalanıp Treblinka'ya ve çalışma kamplarına sürüldü; pek çoğu yıkıntılar arasında can verdi. “Aryan tarafı”nda Polonya İç Ordusu ile komünist Halk Muhafızları'nın birlikleri getto duvarlarına saldırmak ve içeri silah sokmak için canları pahasına birkaç girişimde bulundu, ama yardımları sonucu değiştiremedi. Duman haftalarca Varşova'nın üzerinde asılı kaldı. 25 Nisan Paskalya Pazarı'nda, Krasiński Meydanı'nda getto duvarının yanındaki bir atlıkarınca bayram kalabalıkları için dönmeyi sürdürdü; şair Czesław Miłosz bu sahneyi “Campo dei Fiori” adlı şiirinde ölümsüzleştirdi.",
+          "23 Nisan'da Anielewicz, silah bulmaya çalışmak için getto dışında bulunan yardımcısı Yitzhak Zuckerman'a yazdı. “Hayatımın düşü gerçek oldu,” diyordu; gettoda Yahudi öz savunması bir gerçeğe dönüşmüştü. Ayaklanma, savaşın en büyük Yahudi silahlı direniş eylemi ve Alman işgalindeki Avrupa'nın herhangi bir yerinde görülen ilk büyük kent ayaklanmasıydı. Haberi yeraltı gazeteleri ve Londra'dan yapılan yayınlarla yavaş yavaş yayıldı; başka gettolardaki ve hatta Treblinka ile Sobibor ölüm kamplarındaki sonraki isyanlara da ilham verdi. Çatışmalar mayısa kadar sürdü."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Bermuda, Klessheim ve Mechelen: Sözler, Tehditler ve Bir Kurtarma",
+        "paragraphs": [
+          "19 Nisan'da — getto ayaklanmasının başladığı gün — İngiliz ve Amerikan heyetleri mülteci krizini görüşmek üzere Bermuda'da bir araya geldi. Ada, kısmen delegeleri basından ve harekete geçilmesini isteyen kampanyacılardan uzak tuttuğu için seçilmişti. İngiliz heyetine Dışişleri Bakanlığı'ndan Richard Law, Amerikan heyetine Princeton Üniversitesi Rektörü Harold Dodds başkanlık ediyordu. Talimatları; Amerikan göç kotalarının değiştirilmesini, Filistin'in Yahudi mültecilere daha geniş biçimde açılmasının tartışılmasını ve Almanya ile her türlü pazarlığı dışarıda bırakıyordu. Mültecileri gemilerle güvenli yerlere taşıma önerileri de gemi bulunmadığı gerekçesiyle reddedildi.",
+          "Konferans 30 Nisan'da sona erdi. 1938'de kurulmuş olan hükümetlerarası bir mülteci komitesinin canlandırılmasına ve İspanya'ya kaçmayı başarmış mülteciler için Kuzey Afrika'da küçük bir kamp kurulmasının düşünülmesine karar verdi. Vardığı sonuçlar gizli tutuldu. Yahudi kuruluşları ile İngiltere'de ve ABD'de bazı politikacılar toplantıyı bir göz boyama olarak kınadı. Müttefik yetkililer, kurbanlara yardım etmenin en iyi yolunun savaşı olabildiğince çabuk kazanmak olduğunu tekrarlıyordu; eleştirmenler bu politikayı “zaferle kurtarma” diye özetledi. O sırada Almanların elindeki milyonlarca Yahudi için konferans hiçbir şey sunmuyordu.",
+          "Bu arada Nazi liderliği müttefiklerini, ellerindeki Yahudileri teslim etmeleri için sıkıştırıyordu. Hitler nisanda Salzburg yakınlarındaki Klessheim Şatosu'nda müttefik liderleri art arda kabul etti. Hasta ve moralsiz Mussolini 7–10 Nisan'da geldi ve Hitler'e Sovyetler Birliği ile barış yapıp Akdeniz'in savunmasına yoğunlaşmasını önerdi; Hitler reddetti. 16–17 Nisan'da Hitler ve Dışişleri Bakanı Joachim von Ribbentrop, hükümeti Batılı Müttefiklere barış yoklamaları yapan Macaristan Naibi Amiral Miklós Horthy'yi kabul etti. Macaristan'daki 800.000 kadar Yahudi'ye karşı daha sert önlemler de istediler. Tercüman Paul Schmidt'in tuttuğu tutanağa göre Ribbentrop Horthy'ye, Yahudilerin ya imha edilmesi ya da toplama kamplarına götürülmesi gerektiğini söyledi. Horthy — şimdilik — geri adım atmadı.",
+          "Bir kurtarma eylemi ise öne çıktı. 19 Nisan gecesi Belçika'da Boortmeerbeek yakınlarında üç genç direnişçi — Youra Livchitz, Jean Franklemon ve Robert Maistriau — kırmızı kâğıtla kaplı bir fener ve tek bir tabancayla Mechelen kampından Auschwitz'e giden yirminci sürgün trenini durdurdu. Onların yardımıyla on yedi kişi kaçtı; çok daha fazlası da tren gece boyunca yoluna devam ederken vagonlardan atladı. Toplam iki yüzü aşkın kişi kaçtı; bazıları yeniden yakalandı ya da öldürüldü, ama yüzü aşkın kişi savaştan sağ çıktı. Bu olay, Auschwitz'e giden bir sürgün trenine direnişçilerin yaptığı tek silahlı saldırı olarak anılır."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "İntikam Harekâtı: Yamamoto'nun Ölümü",
+        "paragraphs": [
+          "Guadalcanal'ın ve Bismarck Denizi'nin kayıplarından sonra, Japon Birleşik Filosu'nun komutanı ve Pearl Harbor Baskını'nın planlayıcısı Amiral İsoroku Yamamoto, bir karşı darbeyi yönetmek için Rabaul'a geçti. I-Go Harekâtı, uçak gemilerinden ve kara üslerinden kalkan 350 kadar uçağı bir araya getirdi. 7 Nisan'da 180'i aşkın uçak Guadalcanal ve Tulagi açıklarındaki gemilere saldırdı; 11, 12 ve 14 Nisan'da Yeni Gine'deki Oro Körfezi'ni, Port Moresby'yi ve Milne Körfezi'ni vurdular. Japon pilotlar büyük zaferler kazandıklarını ileri sürdü; ama gerçek hasar mütevazıydı — bir muhrip, bir korvet, bir tanker ve birkaç nakliye gemisi batırıldı — ve Japonya gözden çıkaramayacağı çok sayıda uçak ve mürettebat kaybetti.",
+          "Yamamoto, taarruzdan sonra morali yükseltmek için 18 Nisan'da kuzey Solomonlar'daki üsleri kapsayan bir günlük bir teftiş gezisi planladı. Güzergâhı, ziyaret edeceği birliklere Amerikan şifre çözücülerin okuyabildiği bir deniz şifresiyle telsizle bildirildi. ABD Pasifik Filosu Komutanı Amiral Chester Nimitz, onu yolda yakalama girişimini onayladı. Bu görev için yeterli menzile yalnızca çift motorlu P-38 Lightning sahipti. 18 Nisan sabahı Binbaşı John Mitchell komutasındaki 339. Avcı Filosu'nun on altı P-38'i, radara yakalanmamak için denizin hemen üzerinden alçak uçuşla, pusula ve saate bakarak yol bularak Guadalcanal'dan yaklaşık 700 kilometre uçtu.",
+          "Amerikalılar, tam da hesaplanan saatte Bougainville'e yaklaşan iki çift motorlu bombardıman uçağı ve onların avcı eskortuyla karşılaştı. İki bombardıman uçağı da düşürüldü. Yamamoto'nun uçağı ormana düştü ve Yamamoto hayatını kaybetti; kurmay başkanı Amiral Matome Ugaki, denize düşen ikinci uçaktan sağ kurtuldu. Bir P-38 kaybedildi. Belirleyici atışları hangi Amerikan pilotunun — Thomas Lanphier mi, Rex Barber mı — yaptığı o günden beri tartışılıyor. Amiral William Halsey, Mitchell'in “avcıları”nı kutlarken torbalarındaki ördeklerden birinin bir tavus kuşu olduğunu söyledi. Japonya ölümü 21 Mayıs'a kadar gizledi.",
+          "21 Nisan'da Roosevelt, Amerikan halkına Japonya'nın bir yıl önceki Tokyo baskını (Doolittle baskını) sonrasında esir aldığı havacılardan bazılarını idam ettiğini açıkladı. Haber ABD'de öfke yarattı ve Japonya'ya karşı tutumları sertleştirdi. Bu arada Birmanya'da ilk Chindit seferi kayıplar ve hastalıklarla zayıflamış olarak Hindistan'a döndü; Arakan kıyısında da bir Japon karşı taarruzu İngilizleri başladıkları mevzilere doğru geri itti."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Tunus: İlmek Daralıyor",
+        "paragraphs": [
+          "Mihver kuvvetlerinin Gabès'in kuzeyindeki Vadi Akarit'te kurduğu yeni mevzi güçlüydü: Deniz ile tuz bataklıkları arasında, dik tepelerin hâkim olduğu dar bir geçit. 5–6 Nisan gecesi, aralarında dağ savaşında usta Gurka askerlerinin de bulunduğu 4. Hint Tümeni kilit tepeleri sessizce ele geçirdi ve 6 Nisan'da 8. Ordu cepheyi yardı. Mihver ordusu kıyı boyunca kuzeye çekildi. 7 Nisan'da 8. Ordu ile ABD II. Kolordusu'nun devriyeleri Gafsa–Gabès yolunda buluştu: Mısır'dan ve Cezayir'den ilerleyen iki Müttefik ordusu el ele vermişti. 8. Ordu 10 Nisan'da Sfaks'ı, 12 Nisan'da Sus'u aldı; Mihver kuvvetleri Enfidaville'deki son savunma hattına çekildi.",
+          "Havada Müttefikler Mihver köprübaşını boğmaya girişti. Flax Harekâtı, Sicilya'dan Tunus'a yakıt, cephane ve asker taşıyan Alman nakliye uçağı filolarını hedef aldı. 18 Nisan'da, Palmiye Pazarı'nda, Amerikan ve İngiliz avcıları Bon Burnu açıklarında büyük bir Junkers nakliye uçağı kolunu ve eskortlarını yakaladı ve birkaç dakika içinde onlarcasını düşürdü. Denizdeki kayıplar da aynı ölçüde ağırdı; Müttefik denizaltıları, uçakları ve savaş gemileri Sicilya ile Tunus arasındaki dar sularda ikmal gemilerini batırıyordu.",
+          "22 Nisan'da Müttefikler son taarruzlarını başlattı. Kuzeyde İngiliz 1. Ordusu'nun birlikleri, Tunus şehrine uzanan Mecerda vadisini koruyan ve “Longstop” adını verdikleri Djebel el Ahmera tepesi için dört gün savaştı ve 26 Nisan'da tepeyi aldı. Patton'ın Sicilya çıkarmasını planlamak üzere ayrılmasının ardından artık General Omar Bradley'nin komutasındaki ABD II. Kolordusu, sarp tepeler arasından Bizerte'ye doğru saldırdı; kolordunun 34. Piyade Tümeni ay sonunda tahkimli 609 Rakımlı Tepe'yi ele geçirdi.",
+          "Cephe gerisinde bir İngiliz aldatmacası bir sonraki harekâtı hazırlıyordu. 30 Nisan'da HMS Seraph denizaltısı, İspanya kıyısında Huelva açıklarında “Binbaşı William Martin” adlı bir Kraliyet Deniz Piyadesi subayı kılığına sokulmuş bir cesedi denize bıraktı. Cesede zincirle bağlı bir evrak çantasında, Müttefiklerin bir sonraki hedefinin Sicilya değil Yunanistan ile Sardunya olacağını ima eden sahte mektuplar vardı. Belgeler Alman istihbaratının eline geçti ve Hitler kısa süre sonra Yunanistan'a takviye gönderecekti. Mincemeat Harekâtı, savaşın en başarılı aldatma harekâtlarından biri oldu."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Doğu Cephesi Bekliyor: Kursk'un Planlanması",
+        "paragraphs": [
+          "İlkbahar erimesiyle güneydeki çarpışmalar durulurken iki taraf da Kursk çevresindeki büyük çıkıntıya baktı. Hitler için bu çıkıntı inisiyatifi yeniden ele geçirme fırsatıydı: Alman orduları çıkıntının tabanına kuzeyden ve güneyden saldırırsa iki Sovyet cephesini kuşatabilir ve Batılı Müttefikler Avrupa'ya çıkarma yapmadan önce Kızıl Ordu'nun yedeklerini yok edebilirdi. 15 Nisan'da Hitler “Kale” (Zitadelle) için 6 Numaralı Harekât Emri'ni yayımladı; saldırının toprak kurur kurumaz başlamasını istiyor ve Kursk zaferinin dünyaya bir işaret ateşi gibi parlaması gerektiğini ilan ediyordu.",
+          "Sovyet liderliği darbenin nereye ineceğini tahmin etmişti. 8 Nisan'da Mareşal Georgi Jukov, Stalin'e önce saldırmamayı, Alman taarruzunu derin ve hazırlıklı savunma mevzilerinde karşılamayı, panzer tümenlerini yıprattıktan sonra karşı saldırıya geçmeyi önerdi. Stalin bir süre tereddüt ettikten sonra kabul etti. Casuslarına ve İngilizlerin aktardığı bilgilere dayanan Sovyet istihbaratı, Alman planları hakkında gitgide daha kesin uyarılar verdi. Yüz binlerce asker ve sivil, çıkıntı boyunca siperler, tank hendekleri ve mayın tarlaları kazmaya başladı.",
+          "Karadaki sessizlik havada görülmüyordu. Alman 17. Ordusu'nun hâlâ tutunduğu batı Kafkasya'daki Kuban köprübaşının üzerinde Luftwaffe ile Sovyet hava kuvvetleri nisandan hazirana kadar uzun bir dizi hava muharebesine girişti. Daha yeni uçaklar kullanan ve yeni taktikler öğrenen Sovyet avcı pilotları rakiplerine denk olmaya başladı; bunlardan biri de en ünlü Sovyet aslarından biri olacak Aleksandr Pokrışkin'di.",
+          "Sovyet cephe gerisinde rejim denetimini sıkılaştırdı. 19 Nisan'da Viktor Abakumov'un yönetiminde, Rusça “Casuslara Ölüm” sözlerinin kısaltmasından adını alan yeni bir askerî karşı istihbarat örgütü, SMERŞ kuruldu. Görevi Alman ajanlarını avlamak ve Kızıl Ordu'nun kendi askerlerini gözetlemekti. Topraklar kurtarıldıkça SMERŞ sivilleri ve dönen esirleri de elekten geçirecekti; bunların pek çoğu yalnızca Alman işgali altında yaşamış oldukları için şüpheyle karşılandı."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Cephe Gerisi ve Gizli Laboratuvarlar",
+        "paragraphs": [
+          "Alman işgalindeki Hollanda'da işgalciler nisan sonunda, 1940'ta serbest bırakılmış eski Hollanda ordusu askerlerinin zorla çalıştırılmak üzere yeniden Almanya'daki esir kamplarına gönderileceğini duyurdu. Buna tepki, ülkenin savaş dönemi tarihindeki en büyük grev dalgası oldu. 29 Nisan'dan itibaren Hollanda'nın dört bir yanında fabrikalar, madenler, bürolar ve çiftlikler iş bıraktı. Almanlar olağanüstü sıkıyönetim ilan etti; birkaç gün içinde onlarca grevci idam edildi, çok daha fazlası da güvenlik kuvvetlerince öldürüldü. Grev bastırıldı, ama pek çok genç Hollandalıyı saklanmaya ve direnişe katılmaya itti.",
+          "ABD'de Başkan Roosevelt savaş dönemi enflasyonunu durdurmaya çalıştı. 8 Nisan'da “hattı tut” emri diye bilinen bir başkanlık kararnamesiyle fiyatların ve ücretlerin çoğunu o günkü düzeyinde dondurdu. 13 Nisan'da, Thomas Jefferson'ın doğumunun 200. yıldönümünde, Washington'daki Jefferson Anıtı'nı açtı. Ücretleri fiyatların gerisinde kalan kömür madencileri ise liderleri John L. Lewis'in önderliğinde greve hazırlanıyordu; bu meydan okuma mayısta doruğa ulaşacaktı.",
+          "Kamuoyunun gözünden uzakta, savaşın büyük gizli projelerinden biri yeni bir aşamaya geçti. Nisanda New Mexico'da Los Alamos'taki ıssız bir yaylada, fizikçi J. Robert Oppenheimer'ın yönetiminde yeni bir laboratuvar açıldı. Yalnızca küçük bir çevrenin bildiği görevi bir atom bombası tasarlamaktı. O bahar gelen bilim insanlarına projenin amaçlarını anlatan bir dizi tanıtım dersi verildi; laboratuvar da kısa sürede binlerce kişinin yaşadığı bir kasabaya dönüştü.",
+          "Almanya'da nisan ayı hiçbir ferahlık getirmedi. Hitler'in 20 Nisan'daki 54. doğum günü alışılmış törenlerle kutlandı; ama Tunus'tan gelen haberler ve giderek ağırlaşan bombardıman halkın üzerine çöktü. Goebbels Katyn'deki bulguları, savaş kaybedilirse “Bolşevizm”in neler getireceği konusunda Almanları uyarmak için kullandı; bu propaganda halkı rejime korku yoluyla bağlamaya çalışıyordu. Berlin'in kendisinde son Yahudilerin sürülmesi sürüyordu ve yetkililer kısa süre sonra başkenti “Yahudilerden arındırılmış” ilan edecekti; oysa birkaç bin kişi, cesur yardımcıların koruması altında saklanarak hayatta kaldı."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Silahlar, Kaygılar ve Sovyet Meselesi",
+      "paragraphs": [
+        "Nisan boyunca Adana'da vaat edilen İngiliz malzemesi Türkiye'ye küçük miktarlarda ulaşmayı sürdürdü; İngiliz ve Türk subaylar Türk ordusunun ve havaalanlarının savaşa nasıl hazırlanabileceğini görüştü. Londra, Türkiye'nin 1943'ün ilerleyen aylarında, belki de Müttefikler Akdeniz'de yerleştikten sonra, savaşa gireceğini hâlâ umuyordu. Ankara ise böyle bir adım atmadan önce çok daha fazla modern silaha ihtiyacı olduğunu tekrarlıyor ve tarih vermekten kaçınıyordu. Aynı dönemde Almanya ile ticaret, 1941 anlaşması çerçevesindeki krom cevheri teslimatları da dahil olmak üzere sürüyordu.",
+        "Katyn olayı ve Sovyetlerin Polonya hükümetiyle ilişkileri kesmesi Ankara'da yakından izlendi. Türk yöneticiler Sovyet niyetlerine zaten güvenmiyordu: 1939 sonbaharında Dışişleri Bakanı Şükrü Saracoğlu Moskova'yı ziyaret ettiğinde, Sovyet tarafı Türk Boğazları üzerinde söz hakkı istemişti. Şimdi Sovyetler Birliği müttefik bir ülkenin hükümetine açıkça hor bakıyor ve kendi bekleyen Polonya hükümetini hazırlıyordu. İnönü ve bakanları için bu ders, temel korkularını doğrular gibiydi: Almanya'nın tam bir yenilgisi, Sovyetler Birliği'ni Doğu Avrupa'da ve Balkanlar'da egemen kılabilir ve Türkiye'yi güney kanatta yapayalnız bırakabilirdi.",
+        "Savaş yıllarının İstanbul'u diplomatların, casusların ve mültecilerin kesiştiği bir kavşaktı. Alman, İngiliz, Amerikan ve Sovyet istihbarat servislerinin hepsi şehirde çalışıyordu; Filistin'den gelen Yahudi temsilciler de işgal altındaki Avrupa'ya para ve mesaj göndermek ve sürgünler hakkında bilgi toplamak için şehri üs olarak kullanıyordu. Onların Polonya'dan, Slovakya'dan ve Balkanlar'dan gönderdiği raporlar İstanbul üzerinden Kudüs'e ve Londra'ya ulaşıyordu. Türk polisi hepsini gözetliyor, hükümet de ülkeye kimin girip kimin geçebileceğini sıkı bir denetim altında tutuyordu."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Kursk zaferi, bütün dünyada görülen bir işaret ateşi etkisi yaratmalıdır.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer ve Wehrmacht Başkomutanı",
+        "date": "1943-04-15",
+        "context": "Kursk çıkıntısına karşı planlanan Kale Harekâtı için verilen 6 Numaralı Harekât Emri (çeviri).",
+        "sourceIds": [
+          "g08-063"
+        ]
+      },
+      {
+        "quote": "Yahudiler ya imha edilmeli ya da toplama kamplarına götürülmeliydi. Başka bir imkân yoktu.",
+        "speaker": "Joachim von Ribbentrop",
+        "role": "Almanya Dışişleri Bakanı",
+        "date": "1943-04-17",
+        "context": "Klessheim'da Macaristan Naibi Horthy'ye söylenen, tercüman Paul Schmidt'in tutanağında dolaylı anlatımla kaydedilen ve daha sonra Nürnberg'de delil olarak kullanılan sözler (çeviri; farklı çevirilerde ifade biraz değişir).",
+        "sourceIds": [
+          "g08-071",
+          "g08-152",
+          "g08-076"
+        ]
+      },
+      {
+        "quote": "Sizi, Binbaşı Mitchell'i ve avcılarını kutlarım. Anlaşılan torbanızdaki ördeklerden biri bir tavus kuşuymuş.",
+        "speaker": "William F. Halsey",
+        "role": "ABD Güney Pasifik Kuvvetleri Komutanı",
+        "date": "1943-04-18",
+        "context": "Yamamoto'nun uçağının düşürülmesinden sonra Guadalcanal'daki hava komutanına gönderilen mesaj (çeviri).",
+        "sourceIds": [
+          "g08-111",
+          "g08-069"
+        ]
+      },
+      {
+        "quote": "Hayatımın düşü gerçek oldu. Gettoda Yahudi öz savunması bir gerçek hâline geldi.",
+        "speaker": "Mordechai Anielewicz",
+        "role": "Yahudi Savaş Örgütü (ŻOB) komutanı",
+        "date": "1943-04-23",
+        "context": "Ayaklanma sırasında Varşova'nın “Aryan tarafı”ndaki yardımcısı Yitzhak Zuckerman'a yazdığı son mektup (çeviri; ifade çeviriden çeviriye değişir).",
+        "sourceIds": [
+          "g08-154",
+          "g08-078"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Anna M. Cienciala, Natalia S. Lebedeva ve Wojciech Materski",
+        "work": "Katyn: A Crime Without Punishment (“Katyn: Cezasız Kalan Bir Suç”, 2007)",
+        "point": "1990'dan sonra açılan Sovyet belgelerine dayanan editörler, cinayetlerin Stalin'in onayladığı 5 Mart 1940 tarihli bir Politbüro kararıyla işlendiğini ve Sovyetler Birliği'nin ardından yarım yüzyıl boyunca bir yalanı sürdürdüğünü gösterir. Olası gerçeğin farkında olan İngiliz ve Amerikan liderler ise ittifakı korumak için bunu örtbas etmişti.",
+        "sourceIds": [
+          "g08-080"
+        ]
+      },
+      {
+        "historian": "Israel Gutman",
+        "work": "Resistance: The Warsaw Ghetto Uprising (“Direniş: Varşova Gettosu Ayaklanması”, 1994)",
+        "point": "Ayaklanmaya bizzat katılmış olan Gutman, onu işgal altındaki Avrupa'nın ilk büyük kent isyanı olarak sunar. Savaşçılar hayatta kalmayı beklemiyordu; Yahudi onurunu savunmak, sürgüne direnmek ve kendi ölümlerinin biçimine kendileri karar vermek için savaştılar.",
+        "sourceIds": [
+          "g08-078"
+        ]
+      },
+      {
+        "historian": "David S. Wyman",
+        "work": "The Abandonment of the Jews (“Yahudilerin Terk Edilişi”, 1984)",
+        "point": "Wyman, Bermuda Konferansı'nın özünde eylemsizliği gizleyen bir vitrin olduğunu savunur: Gündemi, çok sayıda insanı kurtarabilecek her önlemi dışarıda bırakıyordu ve asıl amacı İngiliz ve Amerikan hükümetleri üzerindeki kamuoyu baskısını hafifletmekti.",
+        "sourceIds": [
+          "g08-082"
+        ]
+      },
+      {
+        "historian": "Ian W. Toll",
+        "work": "The Conquering Tide (“Fatih Dalga”, 2015)",
+        "point": "Toll, İntikam Harekâtı'nı şifre çözme ile uzun menzilli hava gücünün ürünü olarak anlatır ve Yamamoto'nun ölümünün, İmparatorluk Japon Donanması'nı savunmaya çekilmek zorunda kaldığı anda en ünlü ve karizmatik liderinden yoksun bıraktığını savunur.",
+        "sourceIds": [
+          "g08-069"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 22.000",
+        "label": "1940 baharında Katyn'de ve başka yerlerde NKVD tarafından katledilen Polonyalı esir — subaylar, polisler ve aydın kesimin üyeleri"
+      },
+      {
+        "value": "4.000+",
+        "label": "1943'te Katyn ormanında mezardan çıkarılan ceset"
+      },
+      {
+        "value": "≈ 50.000–60.000",
+        "label": "Ayaklanma başladığında Varşova gettosunda hâlâ yaşayan Yahudi (tahminler değişiyor)"
+      },
+      {
+        "value": "≈ 750",
+        "label": "Ayaklanmanın başında ŻOB ve ŻZW'nin örgütlü Yahudi savaşçısı (tahminler değişiyor)"
+      },
+      {
+        "value": "16",
+        "label": "Yaklaşık 700 km uçtuktan sonra Yamamoto'nun uçağını yakalayan ABD P-38 avcısı"
+      },
+      {
+        "value": "200+",
+        "label": "19–20 Nisan'da Mechelen'den Auschwitz'e giden yirminci trenden kaçan sürgün"
+      }
+    ],
+    "whyItMatters": "Nisan 1943, savaşın ahlaki fay hatlarını gözler önüne serdi. Katyn, Müttefik bir gücün işlediği bir toplu suçu açığa çıkardı ve Londra ile Washington'un Stalin'i savaşta tutmak için ne kadar ileri gidebileceğini gösterdi; Sovyet-Polonya kopuşu Polonya'nın savaş sonrası kaderinin habercisiydi. Varşova Gettosu Ayaklanması Yahudi direnişinin kalıcı simgesi olurken Bermuda Konferansı, demokrasilerin kurbanlar için ne kadar az şey yapmaya hazır olduğunu gösterdi. Cephelerde ise Tunus'taki Mihver köprübaşı eziliyor, Japonya en ünlü amiralini kaybediyor, Doğu'da da Hitler ile Stalin Kursk'taki belirleyici muharebeye hazırlanıyordu."
+  },
+  "sourceIds": [
+    "g08-049",
+    "g08-059",
+    "g08-063",
+    "g08-065",
+    "g08-068",
+    "g08-069",
+    "g08-071",
+    "g08-075",
+    "g08-076",
+    "g08-077",
+    "g08-078",
+    "g08-080",
+    "g08-081",
+    "g08-082",
+    "g08-086",
+    "g08-101",
+    "g08-104",
+    "g08-106",
+    "g08-111",
+    "g08-115",
+    "g08-116",
+    "g08-119",
+    "g08-124",
+    "g08-125",
+    "g08-135",
+    "g08-143",
+    "g08-144",
+    "g08-145",
+    "g08-151",
+    "g08-152",
+    "g08-154",
+    "g08-155",
+    "g08-162",
+    "g08-163",
+    "g08-164",
+    "g08-170",
+    "g08-171",
+    "g08-173",
+    "g08-174",
+    "g08-178",
+    "g08-181"
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "id": "1941-03",
+  "title": { "en": "Better War Than the Pact", "tr": "Pakt Yerine Savaş" },
+  "logline": {
+    "en": "German troops reach Turkey's border, Hitler writes to İnönü, Roosevelt signs Lend-Lease, Belgrade rises against Hitler's pact — and the Italian fleet is broken in a night battle off Cape Matapan.",
+    "tr": "Alman askerleri Türkiye'nin sınırına dayanır, Hitler İnönü'ye mektup yazar, Roosevelt Lend-Lease'i imzalar, Belgrad Hitler'in paktına karşı ayaklanır — ve İtalyan donanması Matapan Burnu açıklarındaki bir gece muharebesinde çökertilir."
+  },
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          { "name": { "en": "Vienna", "tr": "Viyana" }, "lon": 16.37, "lat": 48.21, "kind": "conference" },
+          { "name": { "en": "Sofia", "tr": "Sofya" }, "lon": 23.32, "lat": 42.7, "kind": "city" },
+          { "name": { "en": "Edirne", "tr": "Edirne" }, "lon": 26.56, "lat": 41.68, "kind": "city" },
+          { "name": { "en": "Belgrade", "tr": "Belgrad" }, "lon": 20.46, "lat": 44.82, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [26.1, 44.43], "to": [23.8, 41.6], "side": "axis" },
+          { "from": [26.1, 44.43], "to": [26.2, 41.9], "side": "axis" }
+        ]
+      },
+      "caption": { "en": "THE BALKANS · 1–2 MARCH 1941", "tr": "BALKANLAR · 1–2 MART 1941" },
+      "characters": [],
+      "action": "A pulse at Vienna; then grey German arrows pour across the Danube and fan out through Bulgaria towards the Greek frontier and Turkish Thrace.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "1 March. Bulgaria joins the Axis. The next day German divisions cross the Danube.", "tr": "1 Mart. Bulgaristan Mihver'e katılır. Ertesi gün Alman tümenleri Tuna'yı geçer." },
+        { "speaker": "narrator", "type": "narration", "en": "Within days they stand on the borders of Greece — and close to Turkey.", "tr": "Birkaç gün içinde Yunanistan sınırına dayanırlar — Türkiye'nin de hemen yakınına." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "fire", "background": "field" },
+      "caption": { "en": "KUFRA, LIBYA · 2 MARCH 1941", "tr": "KUFRA, LİBYA · 2 MART 1941" },
+      "characters": ["leclerc"],
+      "action": "Campfire light on Leclerc's gaunt face; behind him, dust-covered trucks and the dark walls of the captured fort under desert stars.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Deep in the Libyan desert, Free French troops have taken the Italian fort of Kufra.", "tr": "Libya çölünün derinliklerinde Özgür Fransız askerleri İtalyanların Kufra kalesini almıştır." },
+        { "speaker": "leclerc", "type": "reported", "sourceIds": ["g04-204", "g04-203"], "en": "Swear not to lay down your arms until our colours, our beautiful colours,", "tr": "Renklerimiz, güzel renklerimiz Strazburg Katedrali'nde dalgalanmadıkça" },
+        { "speaker": "leclerc", "type": "reported", "sourceIds": ["g04-204", "g04-203"], "en": "fly over the cathedral of Strasbourg.", "tr": "silah bırakmayacağınıza yemin edin." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "office", "action": "reading", "time": "day" },
+      "caption": { "en": "ANKARA · EARLY MARCH 1941", "tr": "ANKARA · MART 1941 BAŞI" },
+      "characters": ["papen", "inonu"],
+      "action": "In a sober presidential office, İnönü reads a letter in silence while Papen waits, hat in hand; winter light falls across the desk.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Ambassador von Papen brings President İnönü a personal letter from Hitler.", "tr": "Büyükelçi von Papen, Cumhurbaşkanı İnönü'ye Hitler'den kişisel bir mektup getirir." },
+        { "speaker": "narrator", "type": "narration", "en": "Its message: the German troops in Bulgaria are not aimed at Turkey.", "tr": "Mektubun mesajı şudur: Bulgaristan'daki Alman birlikleri Türkiye'yi hedef almamaktadır." },
+        { "speaker": "narrator", "type": "narration", "en": "İnönü replies politely — and keeps his army on guard in Thrace.", "tr": "İnönü nazik bir cevap verir — ve ordusunu Trakya'da tetikte tutar." }
+      ]
+    },
+    {
+      "kit": "signing",
+      "params": { "document": { "en": "An Act to Promote the Defense of the United States", "tr": "Birleşik Devletler'in Savunmasını Geliştirme Yasası" }, "signers": ["roosevelt"] },
+      "caption": { "en": "WASHINGTON · 11 MARCH 1941", "tr": "WASHINGTON · 11 MART 1941" },
+      "characters": ["roosevelt"],
+      "action": "Close-up: Roosevelt's hand signs the bill with a series of pens; flashbulbs flare in the darkened room.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "11 March. Roosevelt signs the Lend-Lease Act into law.", "tr": "11 Mart. Roosevelt, Lend-Lease Yasası'nı imzalayarak yürürlüğe koyar." },
+        { "speaker": "narrator", "type": "narration", "en": "America's factories will now arm the nations fighting Hitler.", "tr": "Amerika'nın fabrikaları artık Hitler'e karşı savaşan ulusları silahlandıracaktır." }
+      ]
+    },
+    {
+      "kit": "street",
+      "params": { "mood": "celebration", "city": "belgrade" },
+      "caption": { "en": "BELGRADE · 27 MARCH 1941", "tr": "BELGRAD · 27 MART 1941" },
+      "characters": ["crowd", "hitler"],
+      "action": "Dawn crowds flood the boulevards of Belgrade with flags and banners; then a hard cut to a dark office in Berlin where a typed order is laid on the desk.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "27 March. Two days after Yugoslavia signs Hitler's pact, officers overthrow the government.", "tr": "27 Mart. Yugoslavya'nın Hitler'in paktını imzalamasından iki gün sonra subaylar hükümeti devirir." },
+        { "speaker": "crowd", "type": "quote", "sourceIds": ["g04-102", "g04-175"], "en": "Better war than the pact!", "tr": "Pakt yerine savaş!" },
+        { "speaker": "crowd", "type": "quote", "sourceIds": ["g04-102", "g04-175"], "en": "Better the grave than a slave!", "tr": "Kölelik yerine mezar!" },
+        { "speaker": "hitler", "type": "document", "sourceIds": ["g04-152"], "en": "Yugoslavia… must be considered for the time being as an enemy and therefore crushed as speedily as possible.", "tr": "Yugoslavya… şimdilik düşman sayılmalı ve bu nedenle olabildiğince çabuk ezilmelidir." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "surface-battle", "time": "night", "weather": "clear" },
+      "caption": { "en": "OFF CAPE MATAPAN · 28 MARCH 1941", "tr": "MATAPAN BURNU AÇIKLARI · 28 MART 1941" },
+      "characters": [],
+      "action": "Total darkness; searchlights snap on and pin two Italian cruisers; the battleships' broadsides turn the night orange.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "28 March, off Cape Matapan. British radar finds Italian cruisers in the dark.", "tr": "28 Mart, Matapan Burnu açıkları. İngiliz radarı İtalyan kruvazörlerini karanlıkta bulur." },
+        { "speaker": "narrator", "type": "narration", "en": "The battleships open fire at close range. Three heavy cruisers and two destroyers go down.", "tr": "Zırhlılar yakın mesafeden ateş açar. Üç ağır kruvazör ile iki muhrip batar." },
+        { "speaker": "narrator", "type": "narration", "en": "About 2,300 Italian sailors die.", "tr": "Yaklaşık 2.300 İtalyan denizci hayatını kaybeder." }
+      ]
+    }
+  ],
+  "sourceIds": ["g04-022", "g04-081", "g04-096", "g04-097", "g04-102", "g04-142", "g04-143", "g04-152", "g04-153", "g04-175", "g04-196", "g04-197", "g04-203", "g04-204"]
+}

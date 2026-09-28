@@ -1,0 +1,110 @@
+{
+  "id": "1942-09",
+  "title": { "en": "Every House a Fortress", "tr": "Her Ev Bir Kale" },
+  "logline": {
+    "en": "As Stalingrad becomes a war of rooms and cellars and Marines cling to a ridge on Guadalcanal, a U-boat's act of mercy ends in an order to show none.",
+    "tr": "Stalingrad odalar ve bodrumlar savaşına dönüşürken ve deniz piyadeleri Guadalcanal'da bir sırta tutunurken, bir denizaltının merhamet gösterisi hiç merhamet gösterilmemesini isteyen bir emirle sona erer."
+  },
+  "newCharacters": [
+    { "id": "rumkowski", "name": { "en": "Chaim Rumkowski", "tr": "Haim Rumkowski" }, "look": "Man of 65 with a mane of white hair, round spectacles and a heavy dark overcoat, standing on a wooden platform before a silent crowd" },
+    { "id": "yeremenko", "name": { "en": "Andrei Yeremenko", "tr": "Andrey Yeryomenko" }, "look": "Soviet colonel general in his late forties; heavy build, broad face, close-cropped hair, general's tunic with red collar tabs, leaning on a walking stick" },
+    { "id": "khrushchev", "name": { "en": "Nikita Khrushchev", "tr": "Nikita Kruşçev" }, "look": "Stocky, bald Soviet political commissar in his late forties with a round face and small, sharp eyes, in a plain khaki military tunic" },
+    { "id": "hartenstein", "name": { "en": "Werner Hartenstein", "tr": "Werner Hartenstein" }, "look": "German U-boat commander in his early thirties; lean face, short dark beard, white-topped commander's cap, leather jacket, binoculars on his chest" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "east-europe",
+        "markers": [
+          { "name": { "en": "Stalingrad", "tr": "Stalingrad" }, "lon": 44.51, "lat": 48.71, "kind": "siege" },
+          { "name": { "en": "Novorossiysk", "tr": "Novorossiysk" }, "lon": 37.77, "lat": 44.72, "kind": "battle" },
+          { "name": { "en": "Mozdok", "tr": "Mozdok" }, "lon": 44.65, "lat": 43.74, "kind": "battle" },
+          { "name": { "en": "Grozny", "tr": "Grozni" }, "lon": 45.69, "lat": 43.32, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [43.5, 48.9], "to": [44.45, 48.72], "side": "axis" },
+          { "from": [43.2, 44.05], "to": [44.65, 43.74], "side": "axis" },
+          { "from": [38.9, 45.0], "to": [37.8, 44.72], "side": "axis" }
+        ]
+      },
+      "caption": { "en": "SEPTEMBER 1942", "tr": "EYLÜL 1942" },
+      "characters": [],
+      "action": "German arrows stall in the mountains of the Caucasus while a single thick arrow presses against the Volga at Stalingrad.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "September 1942. In the Caucasus, the German advance stalls in the mountains.", "tr": "Eylül 1942. Kafkasya'da Alman ilerleyişi dağlarda tıkanır." },
+        { "speaker": "narrator", "type": "narration", "en": "All eyes turn to Stalingrad, where the 6th Army is fighting its way into the city.", "tr": "Bütün gözler, 6. Ordu'nun çarpışarak şehre girdiği Stalingrad'a çevrilir." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "empty-street" },
+      "caption": { "en": "ŁÓDŹ GHETTO · 4 SEPTEMBER 1942", "tr": "ŁÓDŹ GETTOSU · 4 EYLÜL 1942" },
+      "characters": [],
+      "action": "An empty cobbled street under a grey sky; small shoes and a child's coat lie by a doorway as the words fade in.",
+      "lines": [
+        { "speaker": "rumkowski", "type": "quote", "sourceIds": ["g07-084"], "en": "Fathers and mothers: Give me your children!", "tr": "Babalar ve anneler: Çocuklarınızı bana verin!" },
+        { "speaker": "narrator", "type": "narration", "en": "In one week, some 15,000 children, elderly and sick people are taken from the Łódź ghetto and murdered.", "tr": "Bir hafta içinde Łódź Gettosu'ndan 15.000 kadar çocuk, yaşlı ve hasta götürülerek öldürülür." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "bunker", "action": "discussion", "time": "night" },
+      "caption": { "en": "STALINGRAD FRONT HQ · 12 SEPTEMBER 1942", "tr": "STALİNGRAD CEPHESİ KARARGÂHI · 12 EYLÜL 1942" },
+      "characters": ["chuikov", "yeremenko", "khrushchev"],
+      "action": "In a dugout lit by a swinging lamp, Yeremenko and Khrushchev face Chuikov across a map; dust trickles from the ceiling with each shell burst.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "12 September: General Vasily Chuikov takes command of the 62nd Army inside the city.", "tr": "12 Eylül: General Vasili Çuykov şehrin içindeki 62. Ordu'nun komutasını alır." },
+        { "speaker": "narrator", "type": "narration", "en": "Asked how he sees his task, he answers that his army will hold Stalingrad — or die there.", "tr": "Görevini nasıl gördüğü sorulunca, ordusunun Stalingrad'ı tutacağını ya da orada öleceğini söyler." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "city-ruins", "units": ["infantry", "artillery"], "side": "mixed", "time": "night", "weather": "smoke" },
+      "caption": { "en": "STALINGRAD · MID-SEPTEMBER 1942", "tr": "STALİNGRAD · EYLÜL ORTASI 1942" },
+      "characters": ["soldier_su", "soldier_de"],
+      "action": "Muzzle flashes stab through gutted apartment blocks; figures dart between floors, across rubble and down into cellars.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "The fighting goes from street to street, from house to house, from floor to floor.", "tr": "Çarpışmalar sokaktan sokağa, evden eve, kattan kata ilerler." },
+        { "speaker": "narrator", "type": "narration", "en": "Mamayev Kurgan, the railway station and the grain elevator change hands again and again.", "tr": "Mamayev Kurgan, tren istasyonu ve tahıl silosu tekrar tekrar el değiştirir." },
+        { "speaker": "narrator", "type": "narration", "en": "German soldiers have a name for it: the ‘rats' war’.", "tr": "Alman askerleri buna bir ad takar: “fareler savaşı”." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "jungle", "units": ["infantry", "artillery"], "side": "mixed", "time": "night", "weather": "rain" },
+      "caption": { "en": "GUADALCANAL · EDSON'S RIDGE · 13 SEPTEMBER 1942", "tr": "GUADALCANAL · EDSON SIRTI · 13 EYLÜL 1942" },
+      "characters": ["soldier_us", "soldier_jp"],
+      "action": "Flares light a grassy ridge above black jungle; waves of attackers surge up the slope into the flashes of Marine guns.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Guadalcanal: on a grassy ridge south of the airfield, about 800 Marines face wave after wave of night attacks.", "tr": "Guadalcanal: Havaalanının güneyindeki bir sırtta 800 kadar deniz piyadesi gece saldırılarına göğüs gerer." },
+        { "speaker": "narrator", "type": "narration", "en": "The ridge holds. Henderson Field stays in American hands.", "tr": "Sırt dayanır. Henderson Sahası Amerikalıların elinde kalır." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "u-boat", "time": "day", "weather": "clear" },
+      "caption": { "en": "SOUTH ATLANTIC · 13–16 SEPTEMBER 1942", "tr": "GÜNEY ATLANTİK · 13–16 EYLÜL 1942" },
+      "characters": ["hartenstein", "sailor"],
+      "action": "A surfaced U-boat, its deck crowded with survivors and a Red Cross flag spread over the gun platform, tows a line of lifeboats across a calm sea — until a bomber appears.",
+      "lines": [
+        { "speaker": "hartenstein", "type": "document", "sourceIds": ["g07-080", "g07-082"], "en": "If any ship will assist the ship-wrecked Laconia crew, I will not attack her", "tr": "Laconia'nın kazazede mürettebatına yardım edecek herhangi bir gemi olursa, ona saldırmayacağım" },
+        { "speaker": "hartenstein", "type": "document", "sourceIds": ["g07-080", "g07-082"], "en": "…providing I am not being attacked by ship or air forces.", "tr": "…yeter ki gemi ya da hava kuvvetlerince saldırıya uğramayayım." },
+        { "speaker": "narrator", "type": "narration", "en": "On 16 September an American bomber attacks the U-boat as it tows the lifeboats.", "tr": "16 Eylül'de bir Amerikan bombardıman uçağı, filikaları yedekleyen denizaltıya saldırır." },
+        { "speaker": "doenitz", "type": "document", "sourceIds": ["g07-083", "g07-081"], "en": "No attempt of any kind must be made at rescuing members of ships sunk.", "tr": "Batırılan gemilerin mürettebatını kurtarmak için hiçbir şekilde girişimde bulunulmayacaktır." }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "stalingrad", "state": "ruins", "time": "night" },
+      "caption": { "en": "STALINGRAD · 9 JANUARY SQUARE · LATE SEPTEMBER 1942", "tr": "STALİNGRAD · 9 OCAK MEYDANI · EYLÜL SONU 1942" },
+      "characters": ["soldier_su"],
+      "action": "A lone four-storey building stands scarred but upright over a cratered square; a faint light glows from a cellar window.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Late September: Sergeant Yakov Pavlov's squad seizes a four-storey building on a city square.", "tr": "Eylül sonu: Çavuş Yakov Pavlov'un mangası bir şehir meydanındaki dört katlı bir binayı ele geçirir." },
+        { "speaker": "narrator", "type": "narration", "en": "They will hold ‘Pavlov's House’ for almost two months.", "tr": "“Pavlov'un Evi”ni yaklaşık iki ay boyunca tutacaklardır." }
+      ]
+    }
+  ],
+  "sourceIds": ["g07-084", "g07-080", "g07-082", "g07-083", "g07-081", "g07-027", "g07-077", "g07-060", "g07-125"]
+}

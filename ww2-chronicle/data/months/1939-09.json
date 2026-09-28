@@ -1,0 +1,776 @@
+{
+  "id": "1939-09",
+  "year": 1939,
+  "month": 9,
+  "theaters": [
+    "europe-east",
+    "europe-west",
+    "atlantic",
+    "air-war",
+    "diplomacy",
+    "holocaust",
+    "china",
+    "home-front",
+    "turkey"
+  ],
+  "en": {
+    "title": "Poland Falls, Europe Goes to War",
+    "dek": "Germany invades Poland, Britain and France declare war but barely fight, the Soviet Union stabs Poland from the east, and occupation terror begins behind the front.",
+    "summary": [
+      "In the early hours of 1 September 1939, Germany invaded Poland without declaring war, a few hours after SS men staged a fake 'Polish' attack on a German radio station at Gleiwitz. About 1.5 million German soldiers, supported by more than 2,000 tanks and some 1,300 aircraft, struck from the north, west and south. Britain and France, which had guaranteed Poland's independence, declared war on 3 September, and Australia, New Zealand, India, South Africa and Canada followed within a week. Yet the Western Allies gave Poland almost no practical help: a cautious French advance into the German Saarland stopped after a few kilometres.",
+      "The Polish army fought hard – at the Westerplatte depot in Danzig, on the Bzura river and in besieged Warsaw – but it was outnumbered and outgunned, and from 17 September it was also attacked from the east, when the Red Army invaded under the secret terms of the Nazi–Soviet Pact. Warsaw surrendered on 28 September, the same day Germany and the Soviet Union signed a treaty dividing Poland between them. Behind the German lines, SS task forces, police and army units murdered thousands of Polish civilians and Jews. At sea, the U-boat war began on the very first evening. And in Moscow, Turkey's foreign minister Şükrü Saracoğlu began long and difficult talks with Stalin and Molotov."
+    ],
+    "keyDates": [
+      {
+        "date": "1939-08-31",
+        "text": "Context: SS men in Polish uniforms seize the German radio station at Gleiwitz (today Gliwice) and broadcast an anti-German message in Polish – a staged 'provocation' to justify the invasion."
+      },
+      {
+        "date": "1939-09-01",
+        "text": "04:40 – German dive-bombers begin destroying the undefended town of Wieluń; estimates of the civilian dead range from several hundred to about 1,300."
+      },
+      {
+        "date": "1939-09-01",
+        "text": "04:45 – The battleship Schleswig-Holstein opens fire on the Polish military depot at Westerplatte in Danzig; German armies cross the Polish border from Germany, East Prussia and Slovakia."
+      },
+      {
+        "date": "1939-09-01",
+        "text": "Hitler tells the Reichstag that Germany is 'returning the fire'; Danzig is annexed; Italy declares itself 'non-belligerent'; Britain begins evacuating children from its cities."
+      },
+      {
+        "date": "1939-09-03",
+        "text": "Britain's ultimatum expires at 11:00; at 11:15 Neville Chamberlain announces on the radio that the country is at war with Germany. France follows at 17:00; Australia, New Zealand and India are also declared at war."
+      },
+      {
+        "date": "1939-09-03",
+        "text": "Winston Churchill returns to the Admiralty as First Lord. In the evening, U-30 torpedoes the liner Athenia north-west of Ireland: 117 people die, 28 of them Americans."
+      },
+      {
+        "date": "1939-09-03",
+        "text": "President Roosevelt tells Americans in a fireside chat that the United States will remain neutral."
+      },
+      {
+        "date": "1939-09-05",
+        "text": "The United States formally proclaims its neutrality."
+      },
+      {
+        "date": "1939-09-06",
+        "text": "South Africa declares war after Jan Smuts replaces the neutralist Prime Minister J. B. M. Hertzog; German troops enter Kraków."
+      },
+      {
+        "date": "1939-09-07",
+        "text": "The Westerplatte garrison surrenders after holding out for seven days instead of the planned twelve hours. French troops begin a limited advance into the Saarland."
+      },
+      {
+        "date": "1939-09-08",
+        "text": "German tanks reach the outskirts of Warsaw. In Będzin, German soldiers burn the synagogue and neighbouring Jewish houses; dozens of Jews are killed."
+      },
+      {
+        "date": "1939-09-09",
+        "text": "The Polish Poznań Army launches a counter-attack on the Bzura river, the largest battle of the campaign. In Bydgoszcz, Germans publicly execute prominent Polish citizens."
+      },
+      {
+        "date": "1939-09-10",
+        "text": "Canada declares war on Germany, one week after Britain."
+      },
+      {
+        "date": "1939-09-12",
+        "text": "Britain's and France's leaders meet at Abbeville in the first Supreme War Council and decide against a major offensive; the French advance in the Saar is halted."
+      },
+      {
+        "date": "1939-09-14",
+        "text": "U-39 misses the aircraft carrier Ark Royal and is sunk by British destroyers – the first U-boat lost in the war."
+      },
+      {
+        "date": "1939-09-15",
+        "text": "In Moscow, Molotov and the Japanese ambassador Tōgō Shigenori sign a ceasefire ending the Soviet–Japanese border war at Khalkhin Gol; it takes effect the next day."
+      },
+      {
+        "date": "1939-09-17",
+        "text": "The Red Army invades eastern Poland, claiming the Polish state has 'ceased to exist'. That night Poland's president and government cross into Romania and are interned."
+      },
+      {
+        "date": "1939-09-17",
+        "text": "U-29 sinks the aircraft carrier HMS Courageous south-west of Ireland; 519 men die, including her captain."
+      },
+      {
+        "date": "1939-09-18",
+        "text": "The interned Polish submarine Orzeł escapes from Tallinn; after weeks at sea without charts she reaches Britain in October."
+      },
+      {
+        "date": "1939-09-19",
+        "text": "The Battle of the Bzura ends with the destruction of the Poznań and Pomorze armies; some survivors break through to Warsaw."
+      },
+      {
+        "date": "1939-09-21",
+        "text": "Heydrich orders the Einsatzgruppen to concentrate Poland's Jews in larger towns near railways and to set up Jewish councils. In Washington, Roosevelt asks Congress to repeal the arms embargo."
+      },
+      {
+        "date": "1939-09-22",
+        "text": "Lwów surrenders to the Red Army; German and Soviet troops hold a joint parade in Brest-Litovsk."
+      },
+      {
+        "date": "1939-09-23",
+        "text": "Foreign ministers of the American republics open a conference in Panama on how to keep war away from the Western Hemisphere."
+      },
+      {
+        "date": "1939-09-25",
+        "text": "The Luftwaffe carries out its heaviest raid yet on Warsaw. Turkish Foreign Minister Şükrü Saracoğlu arrives in Moscow."
+      },
+      {
+        "date": "1939-09-27",
+        "text": "Warsaw's defenders agree to capitulate. The same day an underground army, the Service for Poland's Victory, is founded in the city; in Berlin, Himmler creates the Reich Main Security Office (RSHA) under Heydrich."
+      },
+      {
+        "date": "1939-09-28",
+        "text": "Warsaw's surrender is signed. In Moscow, Ribbentrop and Molotov sign the German–Soviet Boundary and Friendship Treaty; Estonia is forced into a 'mutual assistance' pact with the USSR."
+      },
+      {
+        "date": "1939-09-29",
+        "text": "The fortress of Modlin, north of Warsaw, surrenders."
+      },
+      {
+        "date": "1939-09-30",
+        "text": "In Paris, Władysław Raczkiewicz becomes Polish president and General Władysław Sikorski prime minister of a government-in-exile. The raider Admiral Graf Spee sinks her first ship, the Clement, off Brazil."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "A Staged Pretext and a Three-Sided Attack",
+        "paragraphs": [
+          "The war began with a lie. On the evening of 31 August, a small SS team led by Alfred Naujocks, acting on orders from Reinhard Heydrich and the Gestapo chief Heinrich Müller, seized the German radio station at Gleiwitz in Upper Silesia, broadcast a short anti-German message in Polish and left a murdered local man at the scene as 'evidence'. The raid was the best known of several fake incidents staged along the border under the code name Operation Himmler. Their only purpose was to let Hitler claim that Poland had attacked first. Few foreign governments believed it, but German newspapers and radio repeated the story as the invasion began.",
+          "The German plan, Fall Weiss ('Case White'), used Poland's geography against it. Army Group North struck from Pomerania and East Prussia; Army Group South attacked from Silesia and from Slovakia, whose own troops joined in. About 1.5 million soldiers, more than 2,000 tanks and some 1,300 aircraft took part. The method later called Blitzkrieg ('lightning war') meant concentrating tanks, motorised infantry and dive-bombers at a few points, breaking through and racing deep into the rear before the defender could react. In reality most German infantry still marched on foot, and much of its supply was carried by horses.",
+          "Poland mobilised late. Its general mobilisation, first ordered for 29 August, had been postponed under British and French pressure so as not to 'provoke' Hitler, so many units were still assembling when the attack came. Marshal Edward Rydz-Śmigły's plan was to defend the whole long frontier in order to protect industrial areas and to hold out until France attacked in the west, as a Franco-Polish military agreement of May 1939 had promised. Stretched thin, with mostly light tanks and a small, outdated air force, the Polish armies were quickly outflanked by German armoured spearheads.",
+          "The first shots of the European war fell on Danzig and on a small Polish town. At 04:45 on 1 September the old battleship Schleswig-Holstein, on a 'courtesy visit' to Danzig, opened fire at close range on the Polish military depot of Westerplatte. Its garrison – traditionally counted as 182 men, although recent research suggests 210 to 240 – had been expected to hold out for twelve hours. Under Major Henryk Sucharski and Captain Franciszek Dąbrowski, it resisted naval shelling, dive-bomber attacks and repeated infantry assaults for seven days before surrendering on 7 September. In the city, Polish postal workers defended their post office for hours; most survivors were later executed as 'irregular combatants'.",
+          "Five minutes before Westerplatte, at 04:40, Junkers Ju 87 'Stuka' dive-bombers began attacking Wieluń, a small town with no military targets of importance. The first bombs hit the hospital. Most of the town centre was destroyed, and estimates of the civilian dead range from several hundred to about 1,300. Wieluń is often called 'the Polish Guernica', after the Basque town bombed by the German Condor Legion in 1937. Over the following weeks German aircraft repeatedly bombed towns, railway stations and columns of refugees on the roads, spreading panic and blocking Polish troop movements."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "From the Bzura to the Fall of Warsaw",
+        "paragraphs": [
+          "German armour advanced with astonishing speed. Kraków, the old royal capital, fell on 6 September, and on 8 September tanks of the 4th Panzer Division reached the south-western edge of Warsaw, where they were driven back in street fighting. The Polish government and high command had already left the capital for the east, which badly weakened the control of the war. In Warsaw itself, Mayor Stefan Starzyński became the voice of resistance: in daily radio speeches he urged citizens to dig trenches, build barricades and stay calm, and the city prepared for a siege.",
+          "The largest battle of the campaign took place west of Warsaw, on the Bzura river. General Tadeusz Kutrzeba noticed that the German 8th Army, pushing towards the capital, had left its northern flank weakly guarded. On the night of 9 September his Poznań Army, joined by the Pomorze Army, struck southwards and at first threw the Germans back. But the Germans quickly turned tank divisions and aircraft against the attackers, encircled them and pounded them from the air. By 19 September the two Polish armies had been destroyed; only some units fought their way through the forests into Warsaw or Modlin.",
+          "Warsaw, defended by General Juliusz Rómmel's Warsaw Army and General Walerian Czuma's garrison, held out for almost three weeks under shelling and bombing. On 25 September, after Hitler demanded a quick surrender, the Luftwaffe dropped about 560 tonnes of high-explosive bombs and 72 tonnes of incendiaries on the city in a single day. With water and electricity cut, hospitals overflowing and fires raging, the commanders and Mayor Starzyński decided that further resistance would only mean more civilian deaths. The capitulation was agreed on 27 September and signed on 28 September; about 100,000 Polish soldiers went into captivity. Estimates of the civilian dead of the siege run to around 25,000.",
+          "The fortress of Modlin surrendered on 29 September; isolated groups fought on into October. On the night of 17–18 September, after the Soviet invasion, President Ignacy Mościcki, the government and Marshal Rydz-Śmigły crossed into Romania, where they were interned. Poland did not surrender as a state: on 30 September a new president, Władysław Raczkiewicz, took office in Paris and appointed General Władysław Sikorski prime minister. In Warsaw, on the eve of capitulation, officers founded an underground organisation, the Service for Poland's Victory – the seed of the later Home Army. Poland lost around 66,000 soldiers killed fighting the Germans, and the Germans around 16,000, although estimates vary."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "The Second Invasion: The Red Army Crosses the Border",
+        "paragraphs": [
+          "The Nazi–Soviet Non-Aggression Pact of 23 August 1939 contained a secret protocol dividing Poland and Eastern Europe into German and Soviet 'spheres of influence'. As German armies raced east, Berlin urged Moscow to move in. Stalin waited: he wanted Poland's army to be broken first, and he wanted his war with Japan in Mongolia settled so that the Soviet Union would not have to fight on two fronts. The Soviet–Japanese ceasefire took effect on 16 September. Before dawn on 17 September, roughly half a million Red Army soldiers, with thousands of tanks and armoured vehicles, crossed Poland's eastern border.",
+          "A note handed to the Polish ambassador in Moscow claimed that 'the Polish-German War has revealed the internal instability of the Polish State', that the Polish government had ceased to exist, and that the Red Army was coming to protect the Ukrainians and Belarusians of eastern Poland. Rydz-Śmigły ordered his troops not to fight the Soviets unless attacked or unless the Soviets tried to disarm them. Yet there was fighting in several places, notably at Grodno, where soldiers, police and schoolboys defended the city for two days. Lwów, besieged first by the Germans, surrendered to the Red Army on 22 September. Polish officers taken prisoner were separated from their men; thousands of them would be murdered by the Soviet secret police (NKVD) in spring 1940.",
+          "The two invaders behaved like partners. On 22 September German and Soviet troops held a joint parade at Brest-Litovsk before the Germans handed the town over. On 27 September Joachim von Ribbentrop flew to Moscow for a second time. On 28 September, in Stalin's presence, he and Vyacheslav Molotov signed the German–Soviet Boundary and Friendship Treaty. A new secret protocol moved Lithuania into the Soviet sphere, while the province of Lublin and part of the province of Warsaw went to Germany. The new frontier ran roughly along the rivers Bug and San.",
+          "Another secret protocol committed both governments to tolerate no Polish 'agitation' that might affect the other's territory and to suppress it jointly. Historians see in this clause the core of the partnership: two dictatorships agreeing to destroy a nation's leadership together. In the Soviet zone the NKVD began arresting officials, police officers, landowners, priests and political activists. Moscow also turned at once to the Baltic states. On 28 September, under the threat of force, Estonia signed a 'mutual assistance' pact allowing Soviet military bases on its soil – the first step towards its annexation in 1940."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Britain and France Declare War – and Wait",
+        "paragraphs": [
+          "On 1 September Britain and France warned Germany that they would fulfil their obligations to Poland unless German troops withdrew. Two days of hesitation followed, partly because France wanted more time to mobilise and Mussolini floated the idea of a conference. At 09:00 on 3 September the British ambassador in Berlin, Sir Nevile Henderson, handed over an ultimatum expiring at 11:00. No reply came. At 11:15 Neville Chamberlain spoke on the radio from the Cabinet Room at 10 Downing Street, calling the failure of his long struggle for peace 'a bitter blow'. Minutes later air-raid sirens wailed over London – a false alarm. France's ultimatum ran out at 17:00.",
+          "The British Empire followed. Australia's prime minister, Robert Menzies, told his people that as a result of Britain's declaration Australia was also at war, and New Zealand declared war the same day. In India, the Viceroy, Lord Linlithgow, announced the country's entry into the war without consulting Indian political leaders – an act that led the Congress party's provincial governments to resign in protest a few weeks later. In South Africa, Parliament rejected Prime Minister Hertzog's policy of neutrality; Jan Smuts took over and declared war on 6 September. Canada's Parliament voted for war on 9 September, and the King proclaimed Canada at war on 10 September. Ireland stayed neutral.",
+          "France had promised Poland a major offensive within about two weeks of mobilisation. What came was the Saar Offensive. From 7 September French divisions edged across the border into the Saarland, occupying about a dozen abandoned villages and part of the Warndt forest and advancing no more than about 8 kilometres. They were slowed by minefields and booby traps, and never came close to the main German defensive line, the Westwall. On 12 September General Maurice Gamelin halted the advance, and that same day Chamberlain and the French premier Édouard Daladier, meeting at Abbeville, agreed that no major offensive was possible for now. In October the troops pulled back.",
+          "The Western Allies' strategy was to wait: to build up their armies, tighten a naval blockade of Germany and avoid heavy losses like those of 1914–18. The British Expeditionary Force under Lord Gort began crossing to France, and RAF bombers dropped millions of propaganda leaflets, rather than bombs, over German cities. This strange inactivity soon earned nicknames: the 'Phoney War' in English, the drôle de guerre in French and the Sitzkrieg ('sitting war') in German. For civilians, however, war had changed life at once: blackouts, air-raid shelters and, in Britain, the evacuation of well over a million children and mothers from the cities in the first days of September."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "War at Sea from the First Evening",
+        "paragraphs": [
+          "The war at sea began within hours of Britain's declaration. On the evening of 3 September the submarine U-30, commanded by Oberleutnant Fritz-Julius Lemp, torpedoed the British liner Athenia north-west of Ireland. She was carrying more than 1,100 passengers to Canada, among them many Americans, Canadians and refugees from Europe. 117 passengers and crew died, including 28 United States citizens. Lemp later claimed he had taken the darkened liner for an armed merchant cruiser. Berlin denied everything, and Nazi propaganda even claimed that Churchill had arranged the sinking to drag America into the war. The truth was hidden until after 1945.",
+          "Britain, remembering how close U-boats had come to starving it in 1917, reintroduced convoys at once: merchant ships sailed in groups escorted by warships. It also imposed a naval blockade on Germany and searched neutral ships for goods bound for the enemy. Germany, for its part, had sent two 'pocket battleships' – heavily armed cruisers built within treaty limits – into the Atlantic before the war began. The Admiral Graf Spee and the Deutschland waited at sea for orders; at the end of September they were released to attack British shipping, and the Graf Spee sank her first victim, the freighter Clement, off Brazil on 30 September.",
+          "The Royal Navy at first used its big aircraft carriers to hunt U-boats in the approaches to Britain, a costly mistake. On 14 September U-39 fired at the carrier Ark Royal and missed; British destroyers sank the submarine, the first U-boat lost in the war. Three days later U-29, under Kapitänleutnant Otto Schuhart, found HMS Courageous south-west of Ireland. Two torpedoes struck her; she capsized and sank in about twenty minutes. 519 men died, including her captain – the first British warship lost to enemy action in the war. The German U-boat commander, Karl Dönitz, called it 'a wonderful success', and the Admiralty withdrew its carriers from such patrols.",
+          "Some sea stories of September became legends of defiance. Three Polish destroyers had sailed for Britain just before the war and joined the Royal Navy. The Polish submarine Orzeł, interned in neutral Estonia's port of Tallinn, broke out on 18 September after her crew overpowered the guards. With no charts – they had been confiscated – her officers drew their own from memory and navigated through the mined Baltic and the Danish straits. She reached Britain in mid-October. For Churchill, now back at the Admiralty, such episodes were welcome proof that the war at sea could be fought and won."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Terror Behind the Lines: Poles and Jews as Targets",
+        "paragraphs": [
+          "From the first day, the German invasion was also a campaign of terror against civilians. Behind each army marched Einsatzgruppen – mobile task forces of the SS Security Police and Security Service, created by Reinhard Heydrich. Their mission was to crush any possible resistance by eliminating Poland's leadership class. They carried a 'special wanted persons book' (Sonderfahndungsbuch Polen) listing more than 61,000 Poles: politicians, officials, teachers, priests, lawyers, landowners and activists. In the operation code-named Tannenberg, Einsatzgruppen, police units and, in Pomerania, ethnic German militias (Selbstschutz) arrested and murdered thousands of people in the autumn of 1939.",
+          "The regular army was deeply involved as well. Soldiers who believed they were facing Polish partisans took brutal reprisals against villages; prisoners of war were killed in several places, for example at Ciepielów on 8 September. In Bydgoszcz, where on 3 September Polish troops and civilians had killed local ethnic Germans accused of firing on retreating soldiers, the Germans answered with mass executions of Polish hostages and public killings in the market square. Nazi propaganda wildly exaggerated the number of German victims to justify the terror. Historians estimate that German executions during the campaign alone claimed well over 10,000 Polish civilian lives.",
+          "Poland's 3.3 million Jews – the largest Jewish community in Europe – were singled out for humiliation, robbery and murder. In Będzin, German soldiers set fire to the synagogue and surrounding Jewish homes around 8 September; dozens of Jews were killed. In Przemyśl, in the second half of September, several hundred Jewish men were murdered. Across the occupied areas, Jews were beaten, forced into degrading labour, had their beards cut off in public and saw their shops looted. Tens of thousands fled east towards the Soviet-occupied zone, sometimes pushed across the new demarcation line by the Germans themselves.",
+          "On 21 September Heydrich sent the Einsatzgruppen commanders an express letter (Schnellbrief) that set the course for the coming years. Jews were to be removed from the countryside and concentrated in larger towns near railway lines, and in every community a 'council of Jewish elders' (Judenrat) was to be made responsible for carrying out German orders. The letter distinguished between these first steps and a secret 'final aim' (Endziel). Most historians think that in 1939 this meant mass deportation rather than systematic murder – but the measures created the ghettos in which, from 1941–42, the Holocaust would be carried out."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "The Wider World: America Neutral, Asia Recalculates",
+        "paragraphs": [
+          "In Washington, President Franklin D. Roosevelt spoke to Americans by radio on the evening of 3 September. The United States, he said, would remain neutral – but he could not ask every American to remain neutral in thought as well. On 5 September he issued a formal proclamation of neutrality. Under the Neutrality Acts of the 1930s, the United States could not sell weapons to any country at war, which in practice hurt Britain and France, who controlled the seas and could have bought them. On 21 September Roosevelt asked a special session of Congress to repeal this arms embargo, arguing that it gave passive aid to an aggressor.",
+          "Isolationists, among them the famous aviator Charles Lindbergh, warned on the radio against any step that could draw the country into another European war, and the debate would last until November. Meanwhile, the foreign ministers of the American republics met in Panama from 23 September. They proclaimed a wide 'security zone' around the Americas, stretching hundreds of miles into the ocean, inside which the warring powers were asked not to fight. The US Navy began a 'Neutrality Patrol' to watch the zone. Formally neutral, these steps in practice made life harder for German raiders.",
+          "On the other side of the world, the Soviet Union and Japan had been fighting an undeclared border war since May on the Khalkhin Gol river, where Mongolia met the Japanese puppet state of Manchukuo. In late August General Georgy Zhukov encircled and destroyed the Japanese forces there. Japan was already reeling from the Nazi–Soviet Pact, signed by its supposed German partner without warning; the government of Hiranuma Kiichirō resigned, and the new cabinet of General Abe Nobuyuki declared that Japan would stay out of the European war. On 15 September Molotov and the Japanese ambassador, Tōgō Shigenori, agreed a ceasefire that took effect the next day.",
+          "In China, the war against Japan was in its third year. The Nationalist government of Chiang Kai-shek had retreated to Chongqing, deep in the interior, while Japan occupied the coast and the great cities. In mid-September the Japanese 11th Army attacked south towards Changsha, capital of Hunan province. Chinese forces under General Xue Yue fought a stubborn defence, and by early October the Japanese had pulled back – a result Chinese propaganda hailed as a major victory. The outbreak of war in Europe meant that China, already largely alone, could expect even less help from Britain and France."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: Between London, Berlin and Moscow",
+      "paragraphs": [
+        "When war broke out, Turkey was led by President İsmet İnönü, Atatürk's successor since November 1938, who held the title Millî Şef ('National Chief'). Ankara's greatest fear in 1939 was Italy: Mussolini had seized Albania in April and held the Dodecanese islands just off the Turkish coast. Turkey had therefore moved towards Britain and France. On 12 May 1939 it issued a joint declaration with Britain promising mutual help if aggression led to war in the Mediterranean area; a similar Franco-Turkish declaration followed on 23 June, the same day France agreed to hand over the Sanjak of Alexandretta (Hatay). Negotiations for a full treaty were still under way when Germany invaded Poland.",
+        "Turkish policy rested on a further pillar: friendship with the Soviet Union, going back to Soviet help during the War of Independence and the 1925 Treaty of Friendship and Neutrality. Ankara hoped to add a Turkish–Soviet pact to its Western agreements, so that it would never have to choose between its great northern neighbour and the Western democracies. The Nazi–Soviet Pact of 23 August undermined that plan: Moscow was now Berlin's partner. Germany's ambassador in Ankara, Franz von Papen, worked to keep Turkey out of the Western camp, while Britain and France pressed for a treaty. Turkey did not enter the war in September; it watched Poland's collapse and kept its options open.",
+        "To find out what Moscow wanted, Foreign Minister Şükrü Saracoğlu accepted an invitation to the Soviet capital. He arrived on 25 September expecting a short visit; it stretched to more than three weeks. His talks were soon overshadowed by Ribbentrop's arrival on 27 September to sign the new German–Soviet treaty. In meetings with Molotov – and at key moments with Stalin himself – the Soviet side made demands that went far beyond a friendship pact. According to Turkish accounts, they included joint Turkish–Soviet defence of the Straits, changes to the Montreux Convention of 1936 to keep out the warships of non-Black Sea powers, a weakening of Turkey's planned alliance with Britain and France, and a reservation that the USSR would never be drawn into conflict with Germany.",
+        "Saracoğlu refused. He reported to Ankara that his first meeting had been a real struggle, and when Molotov later handed him a paper proposing changes to the Straits regime, he declined even to take it. (A dramatic anecdote about a sharp exchange with Stalin over the Straits is often repeated in Turkey, but it is poorly documented.) The talks dragged on into October. For Turkish leaders the lesson of September was stark: Poland had been crushed between Germany and the Soviet Union, and a Soviet Union working with Germany now looked like a threat rather than a friend. The failure in Moscow would push Ankara decisively towards London and Paris."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "This night for the first time Polish regular soldiers fired on our own territory. Since 5.45 a.m. we have been returning the fire, and from now on bombs will be met with bombs.",
+        "speaker": "Adolf Hitler",
+        "role": "German Führer and Reich Chancellor",
+        "date": "1939-09-01",
+        "context": "Speech to the Reichstag in the Kroll Opera House, Berlin (translation). The invasion had in fact begun an hour earlier, at 4.45.",
+        "sourceIds": [
+          "g01-116",
+          "g01-142"
+        ]
+      },
+      {
+        "quote": "This morning the British Ambassador in Berlin handed the German Government a final Note stating that unless we heard from them by 11 o'clock that they were prepared at once to withdraw their troops from Poland, a state of war would exist between us. I have to tell you now that no such undertaking has been received, and that consequently this country is at war with Germany.",
+        "speaker": "Neville Chamberlain",
+        "role": "British Prime Minister",
+        "date": "1939-09-03",
+        "context": "Radio broadcast from the Cabinet Room, 10 Downing Street, 11:15 a.m.",
+        "sourceIds": [
+          "g01-004",
+          "g01-005"
+        ]
+      },
+      {
+        "quote": "This nation will remain a neutral nation, but I cannot ask that every American remain neutral in thought as well. Even a neutral has a right to take account of facts.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "President of the United States",
+        "date": "1939-09-03",
+        "context": "Fireside chat on the war in Europe, broadcast from the White House on the evening of 3 September.",
+        "sourceIds": [
+          "g01-039",
+          "g01-040"
+        ]
+      },
+      {
+        "quote": "The Polish-German War has revealed the internal instability of the Polish State.",
+        "speaker": "Vyacheslav Molotov",
+        "role": "Soviet People's Commissar for Foreign Affairs",
+        "date": "1939-09-17",
+        "context": "Opening of the Soviet note read to the Polish ambassador in Moscow, Wacław Grzybowski, in the early hours of 17 September to justify the invasion; he refused to accept it (translation).",
+        "sourceIds": [
+          "g01-021",
+          "g01-019"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Alexander B. Rossino",
+        "work": "Hitler Strikes Poland: Blitzkrieg, Ideology, and Atrocity (2003)",
+        "point": "Rossino argues that the Polish campaign was not a 'clean' conventional war spoiled by a few SS excesses. The Einsatzgruppen and regular army units together committed mass killings of Poles and Jews from the first days, driven by ideology – which makes September 1939 a rehearsal for the war of annihilation waged against the Soviet Union from 1941.",
+        "sourceIds": [
+          "g01-104"
+        ]
+      },
+      {
+        "historian": "Timothy Snyder",
+        "work": "Bloodlands: Europe Between Hitler and Stalin (2010)",
+        "point": "Snyder stresses that Poland was destroyed by two regimes acting in parallel and in agreement. Both the German and the Soviet occupiers set out to decapitate Polish society by removing its educated and leading classes, so Poland's experience after 1939 cannot be understood by looking at only one of the invaders.",
+        "sourceIds": [
+          "g01-105"
+        ]
+      },
+      {
+        "historian": "Stuart D. Goldman",
+        "work": "Nomonhan, 1939: The Red Army's Victory That Shaped World War II (2012)",
+        "point": "Goldman argues that the Soviet victory at Khalkhin Gol shaped the wider war. Once the ceasefire of 15–16 September secured his eastern flank, Stalin could invade Poland the very next day; and Japan's defeat helped turn Tokyo away from a 'northern' war against the USSR towards expansion in South-East Asia.",
+        "sourceIds": [
+          "g01-107"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality (1989)",
+        "point": "Deringil describes Turkey's wartime course as an 'active neutrality' – a middle-sized power bargaining constantly between stronger ones. In his account, the Moscow talks of autumn 1939 showed Ankara that it could no longer balance between the West and a Soviet Union now aligned with Germany, which is why it chose the Western treaty while insisting on safeguards against war with the USSR.",
+        "sourceIds": [
+          "g01-109"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 1.5 million",
+        "label": "German soldiers (about 60 divisions) who invaded Poland"
+      },
+      {
+        "value": "2,000+ / ≈ 1,300",
+        "label": "German tanks / combat aircraft committed to the invasion"
+      },
+      {
+        "value": "≈ 500,000",
+        "label": "Red Army soldiers who crossed into eastern Poland on 17 September"
+      },
+      {
+        "value": "7 days",
+        "label": "How long the Westerplatte garrison held out – it had been expected to last 12 hours"
+      },
+      {
+        "value": "≈ 25,000",
+        "label": "Civilians estimated to have died in the siege of Warsaw (estimates vary)"
+      },
+      {
+        "value": "61,000+",
+        "label": "Names of Poles listed for arrest in the SS 'special wanted persons book'"
+      },
+      {
+        "value": "117",
+        "label": "People killed when U-30 sank the liner Athenia on 3 September, 28 of them Americans"
+      },
+      {
+        "value": "519",
+        "label": "Men lost with HMS Courageous, the first British warship sunk by the enemy"
+      }
+    ],
+    "whyItMatters": "September 1939 turned a German attack on Poland into a European war and, through the Soviet invasion and the Soviet–Japanese ceasefire, tied events in Europe and Asia together. It also revealed the patterns of the years to come. Germany showed that fast armoured warfare backed by air power could crush a large army in weeks; the Western Allies showed that they were neither ready nor willing to attack; and the Soviet Union showed that it would profit from Hitler's aggression. Above all, the occupation of Poland made clear from the very first days that this was a war against civilians – against a nation's leaders and against Jews – and not only a war between armies."
+  },
+  "tr": {
+    "title": "Polonya Düşüyor, Avrupa Savaşa Giriyor",
+    "dek": "Almanya Polonya'yı işgal eder; İngiltere ile Fransa savaş ilan eder ama neredeyse hiç savaşmaz; Sovyetler Birliği Polonya'yı doğudan vurur ve cephenin gerisinde işgal terörü başlar.",
+    "summary": [
+      "1 Eylül 1939 sabahının erken saatlerinde Almanya, savaş ilan etmeden Polonya'yı işgal etti. Bundan birkaç saat önce SS'liler, Gleiwitz'teki bir Alman radyo istasyonuna sözde \"Polonyalı\" bir saldırı sahnelemişti. Yaklaşık 1,5 milyon Alman askeri, 2.000'i aşkın tank ve 1.300 civarında uçağın desteğiyle kuzeyden, batıdan ve güneyden saldırdı. Polonya'nın bağımsızlığını güvence altına almış olan İngiltere ve Fransa 3 Eylül'de savaş ilan etti; bir hafta içinde Avustralya, Yeni Zelanda, Hindistan, Güney Afrika ve Kanada da onları izledi. Ne var ki Batılı Müttefikler Polonya'ya fiilen neredeyse hiç yardım etmedi: Fransızların Almanya'daki Saar bölgesine yaptığı çekingen ilerleyiş birkaç kilometre sonra durdu.",
+      "Polonya ordusu Danzig'deki Westerplatte cephaneliğinde, Bzura Nehri kıyısında ve kuşatılmış Varşova'da çetin bir direniş gösterdi; ancak sayıca da silahça da zayıftı. Üstelik 17 Eylül'den itibaren doğudan da saldırıya uğradı: Kızıl Ordu, Nazi-Sovyet Paktı'nın gizli hükümlerine dayanarak ülkeye girdi. Varşova 28 Eylül'de teslim oldu; aynı gün Almanya ile Sovyetler Birliği Polonya'yı aralarında paylaşan bir antlaşma imzaladı. Alman cephe hattının gerisinde SS birlikleri, polis ve ordu birlikleri binlerce Polonyalı sivili ve Yahudiyi katletti. Denizlerde U-botu savaşı daha ilk akşam başladı. Moskova'da ise Türkiye Dışişleri Bakanı Şükrü Saracoğlu, Stalin ve Molotov'la uzun ve çetin görüşmelere başladı."
+    ],
+    "keyDates": [
+      {
+        "date": "1939-08-31",
+        "text": "Bağlam: Polonya üniforması giymiş SS'liler Gleiwitz'teki (bugünkü Gliwice) Alman radyo istasyonunu basıp Lehçe Alman aleyhtarı bir bildiri okur. Amaç, işgale bahane olacak bir \"provokasyon\" sahnelemektir."
+      },
+      {
+        "date": "1939-09-01",
+        "text": "04.40 – Alman pike bombardıman uçakları savunmasız Wieluń kasabasını yerle bir etmeye başlar; hayatını kaybeden sivillerin sayısına ilişkin tahminler birkaç yüz ile 1.300 civarı arasında değişir."
+      },
+      {
+        "date": "1939-09-01",
+        "text": "04.45 – Schleswig-Holstein zırhlısı Danzig'deki Westerplatte'de bulunan Polonya askerî deposuna ateş açar; Alman orduları Almanya, Doğu Prusya ve Slovakya'dan Polonya sınırını geçer."
+      },
+      {
+        "date": "1939-09-01",
+        "text": "Hitler Reichstag'da Almanya'nın \"karşılık verdiğini\" söyler; Danzig ilhak edilir; İtalya kendini \"savaş dışı\" ilan eder; İngiltere büyük şehirlerden çocukları tahliye etmeye başlar."
+      },
+      {
+        "date": "1939-09-03",
+        "text": "İngiltere'nin ültimatomu saat 11.00'de dolar; 11.15'te Neville Chamberlain radyodan ülkenin Almanya ile savaşta olduğunu duyurur. Fransa saat 17.00'de onu izler; Avustralya, Yeni Zelanda ve Hindistan da savaşa girmiş sayılır."
+      },
+      {
+        "date": "1939-09-03",
+        "text": "Winston Churchill, Amirallik Birinci Lordu (Deniz Bakanı) olarak göreve geri döner. Akşam saatlerinde U-30, İrlanda'nın kuzeybatısında Athenia yolcu gemisini torpiller: 28'i Amerikalı 117 kişi ölür."
+      },
+      {
+        "date": "1939-09-03",
+        "text": "Başkan Roosevelt \"ocak başı sohbetleri\" adlı radyo konuşmalarından birinde Amerikalılara ABD'nin tarafsız kalacağını söyler."
+      },
+      {
+        "date": "1939-09-05",
+        "text": "ABD tarafsızlığını resmen ilan eder."
+      },
+      {
+        "date": "1939-09-06",
+        "text": "Tarafsızlık yanlısı Başbakan J. B. M. Hertzog'un yerine Jan Smuts'un geçmesinin ardından Güney Afrika savaş ilan eder; Alman birlikleri Krakov'a girer."
+      },
+      {
+        "date": "1939-09-07",
+        "text": "Westerplatte garnizonu, planlanan on iki saat yerine yedi gün dayandıktan sonra teslim olur. Fransız birlikleri Saar bölgesine sınırlı bir ilerleyişe başlar."
+      },
+      {
+        "date": "1939-09-08",
+        "text": "Alman tankları Varşova'nın eteklerine ulaşır. Będzin'de Alman askerleri sinagogu ve çevresindeki Yahudi evlerini ateşe verir; onlarca Yahudi öldürülür."
+      },
+      {
+        "date": "1939-09-09",
+        "text": "Polonya'nın Poznań Ordusu, seferin en büyük muharebesi olan Bzura karşı taarruzunu başlatır. Bydgoszcz'da Almanlar önde gelen Polonyalı şehir sakinlerini halkın gözü önünde idam eder."
+      },
+      {
+        "date": "1939-09-10",
+        "text": "Kanada, İngiltere'den tam bir hafta sonra Almanya'ya savaş ilan eder."
+      },
+      {
+        "date": "1939-09-12",
+        "text": "İngiltere ve Fransa liderleri ilk Yüksek Savaş Konseyi toplantısında Abbeville'de bir araya gelir ve büyük bir taarruza girişmeme kararı alır; Saar'daki Fransız ilerleyişi durdurulur."
+      },
+      {
+        "date": "1939-09-14",
+        "text": "U-39, Ark Royal uçak gemisini ıskalar ve İngiliz muhripleri tarafından batırılır; bu, savaşta kaybedilen ilk U-botudur."
+      },
+      {
+        "date": "1939-09-15",
+        "text": "Moskova'da Molotov ile Japon Büyükelçisi Tōgō Shigenori, Halhin Gol'deki Sovyet-Japon sınır savaşını bitiren ateşkesi imzalar; ateşkes ertesi gün yürürlüğe girer."
+      },
+      {
+        "date": "1939-09-17",
+        "text": "Kızıl Ordu, Polonya devletinin \"varlığının sona erdiğini\" ileri sürerek doğu Polonya'yı işgal eder. O gece Polonya cumhurbaşkanı ve hükümeti Romanya'ya geçer ve orada gözaltına alınır."
+      },
+      {
+        "date": "1939-09-17",
+        "text": "U-29, İrlanda'nın güneybatısında HMS Courageous uçak gemisini batırır; aralarında kaptanın da bulunduğu 519 kişi ölür."
+      },
+      {
+        "date": "1939-09-18",
+        "text": "Tallinn'de alıkonulan Polonya denizaltısı Orzeł kaçar; haftalarca haritasız seyrettikten sonra ekimde İngiltere'ye ulaşır."
+      },
+      {
+        "date": "1939-09-19",
+        "text": "Bzura Muharebesi, Poznań ve Pomorze ordularının imhasıyla sona erer; kurtulanların bir kısmı Varşova'ya ulaşmayı başarır."
+      },
+      {
+        "date": "1939-09-21",
+        "text": "Heydrich, Einsatzgruppen (SS ölüm mangaları) komutanlarına Polonya Yahudilerini demiryolu hatlarına yakın büyük kasabalarda toplamalarını ve Yahudi konseyleri kurmalarını emreder. Washington'da Roosevelt, Kongre'den silah ambargosunun kaldırılmasını ister."
+      },
+      {
+        "date": "1939-09-22",
+        "text": "Lwów, Kızıl Ordu'ya teslim olur; Alman ve Sovyet birlikleri Brest-Litovsk'ta ortak bir geçit töreni düzenler."
+      },
+      {
+        "date": "1939-09-23",
+        "text": "Amerika cumhuriyetlerinin dışişleri bakanları, savaşı Batı Yarımküre'den uzak tutmanın yollarını görüşmek üzere Panama'da bir konferans açar."
+      },
+      {
+        "date": "1939-09-25",
+        "text": "Luftwaffe Varşova'ya o güne kadarki en ağır hava saldırısını yapar. Türkiye Dışişleri Bakanı Şükrü Saracoğlu Moskova'ya varır."
+      },
+      {
+        "date": "1939-09-27",
+        "text": "Varşova'yı savunanlar teslim olmayı kabul eder. Aynı gün şehirde Polonya'nın Zaferi İçin Hizmet adlı bir yeraltı ordusu kurulur; Berlin'de Himmler, Heydrich'in başında olduğu Reich Ana Güvenlik Dairesi'ni (RSHA) oluşturur."
+      },
+      {
+        "date": "1939-09-28",
+        "text": "Varşova'nın teslim belgesi imzalanır. Moskova'da Ribbentrop ile Molotov, Alman-Sovyet Sınır ve Dostluk Antlaşması'nı imzalar; Estonya, Sovyetler Birliği ile bir \"karşılıklı yardım\" paktı imzalamaya zorlanır."
+      },
+      {
+        "date": "1939-09-29",
+        "text": "Varşova'nın kuzeyindeki Modlin kalesi teslim olur."
+      },
+      {
+        "date": "1939-09-30",
+        "text": "Paris'te Władysław Raczkiewicz Polonya cumhurbaşkanı, General Władysław Sikorski de sürgündeki hükümetin başbakanı olur. Korsan zırhlı Admiral Graf Spee, Brezilya açıklarında ilk avı olan Clement şilebini batırır."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Sahnelenmiş Bir Bahane ve Üç Yönden Saldırı",
+        "paragraphs": [
+          "Savaş bir yalanla başladı. 31 Ağustos akşamı Alfred Naujocks komutasındaki küçük bir SS ekibi, Reinhard Heydrich ile Gestapo şefi Heinrich Müller'den aldığı emirle Yukarı Silezya'daki Gleiwitz radyo istasyonunu ele geçirdi, Lehçe kısa bir Alman aleyhtarı bildiri yayımladı ve \"kanıt\" olsun diye olay yerine öldürülmüş bir yerel adamın cesedini bıraktı. Bu baskın, \"Himmler Harekâtı\" kod adıyla sınır boyunca sahnelenen sahte olayların en bilinenidir. Tek amaçları, Hitler'in ilk saldırının Polonya'dan geldiğini iddia edebilmesiydi. Bu hikâyeye pek az yabancı hükümet inandı; ama işgal başlarken Alman gazeteleri ve radyoları onu durmadan tekrarladı.",
+          "\"Beyaz Plan\" (Fall Weiss) adlı Alman harekât planı, Polonya'nın coğrafyasını ona karşı kullanıyordu. Kuzey Ordular Grubu Pomeranya ve Doğu Prusya'dan, Güney Ordular Grubu ise Silezya'dan ve kendi birlikleriyle harekâta katılan Slovakya'dan saldırdı. Yaklaşık 1,5 milyon asker, 2.000'i aşkın tank ve 1.300 civarında uçak harekâtta yer aldı. Sonradan Blitzkrieg (yıldırım savaşı) adı verilen yöntem; tankları, motorlu piyadeyi ve pike bombardıman uçaklarını birkaç noktada yoğunlaştırıp cepheyi yarmak ve savunan taraf toparlanamadan onun derinliklerine dalmak demekti. Gerçekte Alman piyadesinin çoğu hâlâ yürüyerek ilerliyor, ikmalin büyük bölümü atlarla taşınıyordu.",
+          "Polonya seferberliğe geç kaldı. İlk olarak 29 Ağustos için verilen genel seferberlik emri, Hitler'i \"kışkırtmamak\" amacıyla İngiltere ve Fransa'nın baskısıyla ertelenmişti; bu yüzden saldırı başladığında pek çok birlik henüz toplanma aşamasındaydı. Mareşal Edward Rydz-Śmigły'nin planı, sanayi bölgelerini korumak için uzun sınırın tamamını savunmak ve Mayıs 1939'daki Fransız-Polonya askerî anlaşmasında söz verildiği gibi Fransa batıdan saldırıya geçene kadar dayanmaktı. İnce bir hat hâlinde yayılmış, çoğu hafif tanklara ve küçük, eskimiş bir hava kuvvetine sahip Polonya orduları, Alman zırhlı kolları tarafından kısa sürede kuşatıldı.",
+          "Avrupa'daki savaşın ilk mermileri Danzig'e ve küçük bir Polonya kasabasına düştü. 1 Eylül saat 04.45'te Danzig'e \"nezaket ziyareti\" için gelmiş olan eski Schleswig-Holstein zırhlısı, Westerplatte'deki Polonya askerî deposuna çok yakın mesafeden ateş açtı. Geleneksel olarak 182 kişi olarak bilinen, ancak yeni araştırmalara göre 210 ile 240 arasında askerden oluşan garnizonun on iki saat dayanması bekleniyordu. Binbaşı Henryk Sucharski ve Yüzbaşı Franciszek Dąbrowski komutasındaki savunucular, deniz topçusu ateşine, pike bombardımanlarına ve tekrarlanan piyade hücumlarına yedi gün göğüs gerdi ve ancak 7 Eylül'de teslim oldu. Şehirde ise Polonyalı posta memurları postanelerini saatlerce savundu; hayatta kalanların çoğu daha sonra \"düzensiz savaşan\" oldukları gerekçesiyle idam edildi.",
+          "Westerplatte'den beş dakika önce, saat 04.40'ta, Junkers Ju 87 \"Stuka\" pike bombardıman uçakları önemli hiçbir askerî hedefi olmayan küçük Wieluń kasabasına saldırmaya başladı. İlk bombalar hastaneye isabet etti. Kasaba merkezinin büyük bölümü yıkıldı; hayatını kaybeden sivillerin sayısına ilişkin tahminler birkaç yüz ile 1.300 civarı arasında değişiyor. Wieluń, Alman Kondor Lejyonu'nun 1937'de bombaladığı Bask kasabasına atfen sık sık \"Polonya'nın Guernica'sı\" diye anılır. Sonraki haftalarda Alman uçakları kasabaları, tren istasyonlarını ve yollardaki mülteci kafilelerini defalarca bombalayarak panik yaydı ve Polonya birliklerinin hareketini felç etti."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Bzura'dan Varşova'nın Düşüşüne",
+        "paragraphs": [
+          "Alman zırhlı birlikleri şaşırtıcı bir hızla ilerledi. Eski kraliyet başkenti Krakov 6 Eylül'de düştü; 8 Eylül'de 4. Panzer Tümeni'nin tankları Varşova'nın güneybatı ucuna ulaştı, ancak sokak çatışmalarında geri püskürtüldü. Polonya hükümeti ve başkomutanlık o sırada başkenti bırakıp doğuya çekilmişti; bu da savaşın yönetimini ciddi biçimde zayıflattı. Varşova'da ise Belediye Başkanı Stefan Starzyński direnişin sesi oldu: her gün yaptığı radyo konuşmalarında halkı siper kazmaya, barikat kurmaya ve soğukkanlı olmaya çağırdı. Şehir bir kuşatmaya hazırlandı.",
+          "Seferin en büyük muharebesi Varşova'nın batısında, Bzura Nehri kıyısında yaşandı. General Tadeusz Kutrzeba, başkente doğru ilerleyen Alman 8. Ordusu'nun kuzey kanadını zayıf bıraktığını fark etti. 9 Eylül gecesi Poznań Ordusu, Pomorze Ordusu'nun da katılımıyla güneye doğru saldırdı ve başlangıçta Almanları geri püskürttü. Ancak Almanlar tank tümenlerini ve uçaklarını hızla saldıranların üzerine çevirdi, onları kuşattı ve havadan aralıksız bombaladı. 19 Eylül'e gelindiğinde iki Polonya ordusu da yok edilmişti; yalnızca bazı birlikler ormanların içinden savaşarak Varşova'ya ya da Modlin'e ulaşabildi.",
+          "General Juliusz Rómmel'in Varşova Ordusu ve General Walerian Czuma'nın garnizonu tarafından savunulan Varşova, top ve bomba yağmuru altında yaklaşık üç hafta direndi. Hitler'in bir an önce teslim alınmasını istemesinin ardından 25 Eylül'de Luftwaffe, tek bir günde şehre yaklaşık 560 ton yüksek patlayıcılı bomba ve 72 ton yangın bombası attı. Suyu ve elektriği kesilen, hastaneleri taşan, her yanı yangın içindeki şehirde komutanlar ve Başkan Starzyński, direnişi sürdürmenin yalnızca daha fazla sivilin ölümü anlamına geleceğine karar verdi. Teslim 27 Eylül'de kararlaştırıldı ve 28 Eylül'de imzalandı; yaklaşık 100.000 Polonya askeri esir düştü. Kuşatma sırasında ölen sivillerin sayısı 25.000 civarında tahmin ediliyor.",
+          "Modlin kalesi 29 Eylül'de teslim oldu; tek başına kalmış bazı gruplar ekime kadar savaşmayı sürdürdü. Sovyet işgalinin ardından, 17'yi 18 Eylül'e bağlayan gece Cumhurbaşkanı Ignacy Mościcki, hükümet ve Mareşal Rydz-Śmigły Romanya'ya geçti ve orada gözaltına alındı. Ama Polonya bir devlet olarak teslim olmadı: 30 Eylül'de Paris'te göreve başlayan yeni Cumhurbaşkanı Władysław Raczkiewicz, General Władysław Sikorski'yi başbakan atadı. Varşova'da teslimden bir gün önce subaylar \"Polonya'nın Zaferi İçin Hizmet\" adlı bir yeraltı örgütü kurdu; bu, sonraki İç Ordu'nun (Armia Krajowa) çekirdeği olacaktı. Tahminler değişmekle birlikte Polonya, Almanlara karşı savaşta 66.000 civarında asker kaybetti; Alman kayıpları ise 16.000 civarındaydı."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "İkinci İşgal: Kızıl Ordu Sınırı Geçiyor",
+        "paragraphs": [
+          "23 Ağustos 1939 tarihli Nazi-Sovyet Saldırmazlık Paktı, Polonya'yı ve Doğu Avrupa'yı Alman ve Sovyet \"nüfuz alanları\"na bölen gizli bir protokol içeriyordu. Alman orduları doğuya doğru hızla ilerlerken Berlin, Moskova'yı harekete geçmeye zorladı. Stalin ise bekledi: Önce Polonya ordusunun çökmesini istiyor, bir de Moğolistan'daki Japon savaşını bitirerek Sovyetler Birliği'nin iki cephede savaşmak zorunda kalmamasını sağlamak istiyordu. Sovyet-Japon ateşkesi 16 Eylül'de yürürlüğe girdi. 17 Eylül şafağından önce binlerce tank ve zırhlı araçla desteklenen yaklaşık yarım milyon Kızıl Ordu askeri Polonya'nın doğu sınırını geçti.",
+          "Moskova'daki Polonya büyükelçisine verilen bir notada \"Polonya-Alman Savaşı'nın Polonya Devleti'nin iç istikrarsızlığını açığa çıkardığı\", Polonya hükümetinin artık var olmadığı ve Kızıl Ordu'nun doğu Polonya'daki Ukraynalıları ve Belarusluları korumak için geldiği ileri sürülüyordu. Rydz-Śmigły, birliklerine saldırıya uğramadıkça ya da Sovyetler onları silahsızlandırmaya kalkmadıkça Sovyetlerle savaşmamalarını emretti. Yine de pek çok yerde çatışma çıktı; özellikle Grodno'da askerler, polisler ve okul çocukları şehri iki gün savundu. Önce Almanların kuşattığı Lwów, 22 Eylül'de Kızıl Ordu'ya teslim oldu. Esir alınan Polonyalı subaylar erlerinden ayrıldı; bunlardan binlercesi 1940 baharında Sovyet gizli polisi NKVD tarafından katledilecekti.",
+          "İki işgalci ortak gibi davrandı. 22 Eylül'de Alman ve Sovyet birlikleri, şehir Sovyetlere devredilmeden önce Brest-Litovsk'ta ortak bir geçit töreni yaptı. 27 Eylül'de Joachim von Ribbentrop ikinci kez Moskova'ya uçtu. 28 Eylül'de, Stalin'in de hazır bulunduğu bir törenle Ribbentrop ve Vyaçeslav Molotov Alman-Sovyet Sınır ve Dostluk Antlaşması'nı imzaladı. Yeni bir gizli protokol Litvanya'yı Sovyet nüfuz alanına bırakırken Lublin ili ile Varşova ilinin bir bölümü Almanya'ya geçti. Yeni sınır kabaca Bug ve San nehirleri boyunca uzanıyordu.",
+          "Bir başka gizli protokolle iki hükümet, birbirlerinin topraklarını etkileyebilecek hiçbir Polonya \"kışkırtmasına\" göz yummamayı ve bunu birlikte bastırmayı taahhüt etti. Tarihçiler bu hükümde ortaklığın özünü görür: İki diktatörlük, bir ulusun önderlerini birlikte yok etmekte anlaşmıştı. Sovyet bölgesinde NKVD memurları, polisleri, toprak sahiplerini, rahipleri ve siyasi eylemcileri tutuklamaya başladı. Moskova hemen Baltık devletlerine de yöneldi. 28 Eylül'de Estonya, güç kullanma tehdidi altında topraklarında Sovyet askerî üslerine izin veren bir \"karşılıklı yardım\" paktı imzaladı; bu, 1940'taki ilhakın ilk adımıydı."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "İngiltere ve Fransa Savaş İlan Ediyor – ve Bekliyor",
+        "paragraphs": [
+          "1 Eylül'de İngiltere ve Fransa, Alman birlikleri geri çekilmezse Polonya'ya karşı yükümlülüklerini yerine getireceklerini Almanya'ya bildirdi. Bunu iki günlük bir kararsızlık izledi; bunun bir nedeni Fransa'nın seferberlik için zaman istemesi, bir diğeri de Mussolini'nin bir konferans fikri ortaya atmasıydı. 3 Eylül sabahı saat 09.00'da İngiltere'nin Berlin Büyükelçisi Sir Nevile Henderson, saat 11.00'de sona erecek bir ültimatom verdi. Yanıt gelmedi. Saat 11.15'te Neville Chamberlain, Downing Sokağı 10 numaradaki Kabine Odası'ndan radyoda konuştu ve barış için verdiği uzun mücadelenin başarısızlığını \"acı bir darbe\" olarak niteledi. Birkaç dakika sonra Londra'da hava saldırısı sirenleri çaldı; alarm yanlıştı. Fransa'nın ültimatomu saat 17.00'de doldu.",
+          "Britanya İmparatorluğu da onu izledi. Avustralya Başbakanı Robert Menzies halkına, İngiltere'nin savaş ilanı sonucunda Avustralya'nın da savaşta olduğunu söyledi; Yeni Zelanda da aynı gün savaş ilan etti. Hindistan'da Genel Vali Lord Linlithgow, ülkenin savaşa girdiğini Hintli siyasi önderlere danışmadan duyurdu; bu tavır, birkaç hafta sonra Kongre Partisi'nin eyalet hükümetlerinin protesto amacıyla istifa etmesine yol açtı. Güney Afrika'da parlamento Başbakan Hertzog'un tarafsızlık politikasını reddetti; yerine geçen Jan Smuts 6 Eylül'de savaş ilan etti. Kanada parlamentosu 9 Eylül'de savaş kararı aldı ve Kral, 10 Eylül'de Kanada'nın savaşta olduğunu ilan etti. İrlanda tarafsız kaldı.",
+          "Fransa, Polonya'ya seferberlikten yaklaşık iki hafta sonra büyük bir taarruz başlatacağı sözünü vermişti. Ortaya çıkan ise Saar Taarruzu oldu. 7 Eylül'den itibaren Fransız tümenleri sınırı geçip Saar bölgesine temkinle girdi; boşaltılmış bir düzine kadar köyü ve Warndt ormanının bir kısmını işgal ettiler, ama en fazla 8 kilometre kadar ilerlediler. Mayın tarlaları ve bubi tuzakları onları yavaşlattı; Almanların ana savunma hattı olan Westwall'a (Siegfried Hattı) yaklaşamadılar bile. 12 Eylül'de General Maurice Gamelin ilerleyişi durdurdu. Aynı gün Abbeville'de buluşan Chamberlain ve Fransa Başbakanı Édouard Daladier, şimdilik büyük bir taarruzun mümkün olmadığında anlaştı. Ekimde birlikler geri çekildi.",
+          "Batılı Müttefiklerin stratejisi beklemekti: Ordularını güçlendirmek, Almanya'ya karşı deniz ablukasını sıkılaştırmak ve 1914-1918'dekine benzer ağır kayıplardan kaçınmak. Lord Gort komutasındaki İngiliz Seferi Kuvvetleri Fransa'ya geçmeye başladı; RAF bombardıman uçakları Alman şehirlerine bomba yerine milyonlarca propaganda bildirisi attı. Bu tuhaf hareketsizlik kısa sürede lakaplar kazandırdı: İngilizcede \"Phoney War\", Fransızcada drôle de guerre, Almancada Sitzkrieg (\"oturan savaş\"); Türkçede ise Garip Savaş ya da Oturan Savaş. Siviller içinse hayat bir anda değişmişti: karartmalar, sığınaklar ve İngiltere'de eylül ayının ilk günlerinde bir milyonu aşkın çocuğun ve annenin şehirlerden tahliyesi."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "Daha İlk Akşam Başlayan Deniz Savaşı",
+        "paragraphs": [
+          "Denizdeki savaş, İngiltere'nin savaş ilanından birkaç saat sonra başladı. 3 Eylül akşamı Oberleutnant Fritz-Julius Lemp komutasındaki U-30 denizaltısı, İngiliz yolcu gemisi Athenia'yı İrlanda'nın kuzeybatısında torpilledi. Gemide Kanada'ya giden, aralarında çok sayıda Amerikalı, Kanadalı ve Avrupa'dan kaçan mültecinin bulunduğu 1.100'ü aşkın yolcu vardı. 28'i ABD vatandaşı olmak üzere 117 yolcu ve mürettebat hayatını kaybetti. Lemp daha sonra ışıklarını karartmış gemiyi silahlı bir yardımcı kruvazör sandığını söyledi. Berlin her şeyi inkâr etti; Nazi propagandası, Amerika'yı savaşa sürüklemek için gemiyi Churchill'in batırttığını bile iddia etti. Gerçek ancak 1945'ten sonra ortaya çıktı.",
+          "1917'de U-botlarının kendisini neredeyse açlığa mahkûm ettiğini unutmayan İngiltere, konvoy sistemini derhâl yeniden başlattı: Ticaret gemileri savaş gemilerinin refakatinde gruplar hâlinde yol alıyordu. İngiltere ayrıca Almanya'ya deniz ablukası uyguladı ve tarafsız gemileri düşmana giden mallar için aradı. Almanya ise savaştan önce Atlantik'e iki \"cep zırhlısı\" göndermişti; bunlar antlaşma sınırları içinde inşa edilmiş, ağır silahlı kruvazörlerdi. Admiral Graf Spee ve Deutschland denizde emir bekledi; eylül sonunda İngiliz ticaret gemilerine saldırmalarına izin verildi. Graf Spee, ilk kurbanı olan Clement şilebini 30 Eylül'de Brezilya açıklarında batırdı.",
+          "Kraliyet Donanması başlangıçta büyük uçak gemilerini İngiltere'ye yaklaşan deniz yollarında U-botu avında kullandı; bu pahalıya mal olan bir hataydı. 14 Eylül'de U-39, Ark Royal uçak gemisine torpil attı ama ıskaladı; İngiliz muhripleri denizaltıyı batırdı. Bu, savaşta kaybedilen ilk U-botuydu. Üç gün sonra Kapitänleutnant Otto Schuhart komutasındaki U-29, İrlanda'nın güneybatısında HMS Courageous'u buldu. İki torpille vurulan gemi alabora oldu ve yirmi dakika kadar içinde battı. Aralarında kaptanın da bulunduğu 519 kişi öldü; bu, savaşta düşman eylemiyle kaybedilen ilk İngiliz savaş gemisiydi. Alman denizaltı filosunun komutanı Karl Dönitz bunu \"harika bir başarı\" diye niteledi; Amirallik ise uçak gemilerini bu tür devriyelerden çekti.",
+          "Eylül ayının bazı deniz öyküleri meydan okumanın efsanelerine dönüştü. Üç Polonya muhribi, savaştan hemen önce İngiltere'ye doğru yola çıkıp Kraliyet Donanması'na katılmıştı. Tarafsız Estonya'nın Tallinn limanında alıkonulan Polonya denizaltısı Orzeł ise mürettebatının nöbetçileri etkisiz hâle getirmesinin ardından 18 Eylül'de kaçtı. Haritalarına el konulduğu için subaylar kendi haritalarını ezberden çizdi ve mayınlarla dolu Baltık Denizi ile Danimarka boğazlarından geçerek yol buldu. Denizaltı ekim ortasında İngiltere'ye ulaştı. Amirallik'e geri dönmüş olan Churchill için bu tür olaylar, deniz savaşının verilebileceğinin ve kazanılabileceğinin sevindirici kanıtlarıydı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Cephenin Gerisinde Terör: Hedefteki Polonyalılar ve Yahudiler",
+        "paragraphs": [
+          "Alman işgali daha ilk günden itibaren sivillere yönelik bir terör kampanyasıydı. Her ordunun arkasından, Reinhard Heydrich'in kurduğu SS Güvenlik Polisi ve Güvenlik Servisi'nin seyyar görev kuvvetleri olan Einsatzgruppen (SS ölüm mangaları) ilerliyordu. Görevleri, Polonya'nın yönetici sınıfını ortadan kaldırarak her türlü olası direnişi ezmekti. Yanlarında 61.000'i aşkın Polonyalının adının yer aldığı bir \"özel aranan kişiler kitabı\" (Sonderfahndungsbuch Polen) taşıyorlardı: siyasetçiler, memurlar, öğretmenler, rahipler, avukatlar, toprak sahipleri ve eylemciler. \"Tannenberg\" kod adlı harekâtta Einsatzgruppen, polis birlikleri ve Pomeranya'da etnik Alman milisler (Selbstschutz), 1939 sonbaharında binlerce kişiyi tutuklayıp katletti.",
+          "Düzenli ordu da bu şiddetin derinden içindeydi. Polonyalı partizanlarla karşı karşıya olduklarına inanan askerler köylere karşı acımasız misillemelere giriştiler; savaş esirleri pek çok yerde öldürüldü, örneğin 8 Eylül'de Ciepielów'da. Bydgoszcz'da 3 Eylül'de Polonyalı askerler ve siviller, geri çekilen birliklere ateş açmakla suçlanan yerel etnik Almanları öldürmüştü; Almanlar buna Polonyalı rehinelerin toplu idamlarıyla ve pazar meydanında halkın gözü önünde gerçekleştirilen katliamlarla karşılık verdi. Nazi propagandası, terörü haklı göstermek için Alman kurbanların sayısını çılgınca abarttı. Tarihçilerin tahminine göre yalnızca sefer sırasında Almanların gerçekleştirdiği idamlar 10.000'i fazlasıyla aşan Polonyalı sivilin hayatına mal oldu.",
+          "Avrupa'nın en büyük Yahudi topluluğu olan Polonya'nın 3,3 milyon Yahudisi aşağılanma, yağma ve cinayet için özellikle hedef alındı. Będzin'de Alman askerleri 8 Eylül civarında sinagogu ve çevresindeki Yahudi evlerini ateşe verdi; onlarca Yahudi öldürüldü. Przemyśl'de eylülün ikinci yarısında birkaç yüz Yahudi erkek katledildi. İşgal edilen bölgelerin her yanında Yahudiler dövüldü, aşağılayıcı işlerde çalıştırıldı, sakalları herkesin önünde kesildi, dükkânları yağmalandı. On binlercesi doğuya, Sovyet işgal bölgesine kaçtı; kimi zaman bizzat Almanlar tarafından yeni sınır hattının öte yanına itildiler.",
+          "21 Eylül'de Heydrich, Einsatzgruppen komutanlarına sonraki yılların gidişatını belirleyecek bir \"acele mektup\" (Schnellbrief) gönderdi. Buna göre Yahudiler kırsaldan çıkarılıp demiryolu hatlarına yakın büyük kasabalarda toplanacak, her toplulukta Alman emirlerinin uygulanmasından sorumlu bir \"Yahudi ihtiyarlar konseyi\" (Judenrat) kurulacaktı. Mektup bu ilk adımları, gizli tutulacak bir \"nihai hedef\"ten (Endziel) ayırıyordu. Tarihçilerin çoğu, 1939'da bunun sistemli bir katliamdan çok toplu sürgün anlamına geldiğini düşünür; ne var ki bu önlemler, 1941-42'den itibaren Holokost'un (Yahudi Soykırımı) uygulanacağı gettoları yarattı."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Dünyanın Geri Kalanı: Tarafsız Amerika, Hesabını Yeniden Yapan Asya",
+        "paragraphs": [
+          "Washington'da Başkan Franklin D. Roosevelt, 3 Eylül akşamı radyodan Amerikalılara seslendi. ABD'nin tarafsız kalacağını, ancak her Amerikalıdan düşüncede de tarafsız kalmasını isteyemeyeceğini söyledi. 5 Eylül'de resmî tarafsızlık bildirisini yayımladı. 1930'lardaki Tarafsızlık Yasaları uyarınca ABD savaş hâlindeki hiçbir ülkeye silah satamıyordu; bu da uygulamada denizlere hâkim olan ve silah satın alabilecek durumdaki İngiltere ile Fransa'nın aleyhine işliyordu. 21 Eylül'de Roosevelt, olağanüstü toplantıya çağırdığı Kongre'den bu silah ambargosunu kaldırmasını istedi; ambargonun fiilen saldırgana yardım anlamına geldiğini savundu.",
+          "Aralarında ünlü havacı Charles Lindbergh'in de bulunduğu yalnızcılar (izolasyonistler), ülkeyi yeni bir Avrupa savaşına sürükleyebilecek her adıma karşı radyoda uyarılarda bulundu; tartışma kasıma kadar sürecekti. Bu arada Amerika cumhuriyetlerinin dışişleri bakanları 23 Eylül'den itibaren Panama'da toplandı. Amerika kıtalarının çevresinde, okyanusun yüzlerce mil içine uzanan geniş bir \"güvenlik bölgesi\" ilan ettiler ve savaşan devletlerden bu bölgede çatışmamalarını istediler. ABD Donanması da bölgeyi gözetlemek için bir \"Tarafsızlık Devriyesi\" başlattı. Görünüşte tarafsız olan bu adımlar, uygulamada Alman korsan gemilerinin işini zorlaştırıyordu.",
+          "Dünyanın öbür ucunda Sovyetler Birliği ile Japonya, mayıstan beri Moğolistan'ın Japon kuklası Mançukuo ile sınırdaş olduğu Halhin Gol Nehri kıyısında ilan edilmemiş bir sınır savaşı yürütüyordu. Ağustos sonunda General Georgi Jukov oradaki Japon kuvvetlerini kuşatıp yok etti. Japonya, sözde ortağı Almanya'nın hiçbir uyarı yapmadan imzaladığı Nazi-Sovyet Paktı'yla zaten sarsılmıştı; Hiranuma Kiichirō hükümeti istifa etti, General Abe Nobuyuki'nin yeni kabinesi de Japonya'nın Avrupa'daki savaşın dışında kalacağını açıkladı. 15 Eylül'de Molotov ile Japon Büyükelçisi Tōgō Shigenori, ertesi gün yürürlüğe giren bir ateşkes üzerinde anlaştı.",
+          "Çin'de Japonya'ya karşı savaş üçüncü yılındaydı. Çan Kay-şek'in Milliyetçi hükümeti ülkenin içlerindeki Çungking'e (Chongqing) çekilmiş, Japonya ise kıyıları ve büyük şehirleri işgal etmişti. Eylül ortasında Japon 11. Ordusu, Hunan eyaletinin başkenti Changsha'ya doğru güneye saldırdı. General Xue Yue komutasındaki Çin kuvvetleri inatçı bir savunma yaptı ve ekim başında Japonlar geri çekildi; Çin propagandası bunu büyük bir zafer olarak kutladı. Avrupa'da savaşın patlak vermesi, zaten büyük ölçüde yalnız kalmış olan Çin'in İngiltere ve Fransa'dan bekleyebileceği yardımın daha da azalması demekti."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Londra, Berlin ve Moskova Arasında",
+      "paragraphs": [
+        "Savaş patlak verdiğinde Türkiye'nin başında, Kasım 1938'den beri Atatürk'ün halefi olan ve \"Millî Şef\" unvanını taşıyan Cumhurbaşkanı İsmet İnönü vardı. Ankara'nın 1939'daki en büyük korkusu İtalya'ydı: Mussolini nisan ayında Arnavutluk'u ele geçirmişti ve Türkiye kıyılarının hemen açığındaki On İki Ada da İtalyan elindeydi. Bu yüzden Türkiye İngiltere ve Fransa'ya yaklaşmıştı. 12 Mayıs 1939'da İngiltere ile birlikte, bir saldırının Akdeniz bölgesinde savaşa yol açması hâlinde karşılıklı yardım vaat eden ortak bir deklarasyon yayımladı. Benzer bir Türk-Fransız deklarasyonu 23 Haziran'da geldi; Fransa aynı gün İskenderun Sancağı'nı (Hatay) Türkiye'ye bırakmayı kabul etti. Almanya Polonya'yı işgal ettiğinde kapsamlı bir antlaşma için müzakereler hâlâ sürüyordu.",
+        "Türk dış politikasının bir ayağı daha vardı: Kurtuluş Savaşı sırasındaki Sovyet yardımına ve 1925 Dostluk ve Tarafsızlık Antlaşması'na dayanan Sovyetler Birliği ile dostluk. Ankara, Batılı anlaşmalarına bir de Türk-Sovyet paktı ekleyerek büyük kuzey komşusu ile Batı demokrasileri arasında hiçbir zaman seçim yapmak zorunda kalmamayı umuyordu. 23 Ağustos'taki Nazi-Sovyet Paktı bu planın temelini sarstı: Moskova artık Berlin'in ortağıydı. Almanya'nın Ankara Büyükelçisi Franz von Papen, Türkiye'yi Batı kampının dışında tutmak için çabalarken İngiltere ve Fransa antlaşmanın imzalanması için baskı yapıyordu. Türkiye eylülde savaşa girmedi; Polonya'nın çöküşünü izledi ve bütün seçeneklerini açık tuttu.",
+        "Moskova'nın ne istediğini anlamak için Dışişleri Bakanı Şükrü Saracoğlu Sovyet başkentine yapılan daveti kabul etti. 25 Eylül'de kısa bir ziyaret beklentisiyle Moskova'ya vardı; ziyaret üç haftayı aştı. Görüşmeleri, yeni Alman-Sovyet antlaşmasını imzalamak için 27 Eylül'de gelen Ribbentrop'un gölgesinde kaldı. Molotov'la – ve kritik anlarda bizzat Stalin'le – yapılan görüşmelerde Sovyet tarafı bir dostluk paktının çok ötesine geçen taleplerde bulundu. Türk kaynaklarına göre bunlar arasında Boğazların Türkiye ile Sovyetler Birliği tarafından ortaklaşa savunulması, Karadeniz'e kıyısı olmayan devletlerin savaş gemilerini dışarıda tutmak için 1936 Montrö Boğazlar Sözleşmesi'nin değiştirilmesi, Türkiye'nin İngiltere ve Fransa ile kurmayı planladığı ittifakın sulandırılması ve Sovyetler Birliği'nin hiçbir zaman Almanya ile bir çatışmaya sürüklenmeyeceğine dair bir çekince vardı.",
+        "Saracoğlu bu talepleri reddetti. Ankara'ya gönderdiği raporda ilk görüşmenin tam bir mücadele olduğunu bildirdi; Molotov daha sonra ona Boğazlar rejiminde değişiklik öneren bir kâğıt uzattığında, kâğıdı almayı bile reddetti. (Stalin ile Boğazlar konusunda sert bir söz düellosu yaşandığını anlatan çarpıcı bir anekdot Türkiye'de sıkça tekrarlanır, ancak belgelere pek dayanmaz.) Görüşmeler ekime kadar uzadı. Türk yöneticileri için eylülün dersi çok açıktı: Polonya, Almanya ile Sovyetler Birliği arasında ezilmişti ve Almanya ile iş birliği yapan bir Sovyetler Birliği artık dost değil, bir tehdit gibi görünüyordu. Moskova'daki başarısızlık Ankara'yı kesin biçimde Londra ve Paris'e doğru itecekti."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Bu gece ilk kez Polonya'nın düzenli askerleri kendi topraklarımıza ateş açtı. Sabah 5.45'ten beri karşılık veriyoruz ve bundan böyle bombaya bombayla karşılık verilecektir.",
+        "speaker": "Adolf Hitler",
+        "role": "Almanya Führer'i ve Reich Şansölyesi",
+        "date": "1939-09-01",
+        "context": "Berlin'deki Kroll Operası'nda Reichstag'a yaptığı konuşma (çeviri). İşgal aslında bir saat önce, 4.45'te başlamıştı.",
+        "sourceIds": [
+          "g01-116",
+          "g01-142"
+        ]
+      },
+      {
+        "quote": "Bu sabah İngiltere'nin Berlin Büyükelçisi Alman Hükümeti'ne son bir nota verdi. Notada, saat 11'e kadar birliklerini Polonya'dan derhâl çekmeye hazır olduklarını bildirmedikleri takdirde aramızda savaş hâli doğacağı belirtiliyordu. Şimdi size böyle bir taahhüdün alınmadığını ve bunun sonucu olarak bu ülkenin Almanya ile savaş hâlinde olduğunu bildirmek zorundayım.",
+        "speaker": "Neville Chamberlain",
+        "role": "İngiltere Başbakanı",
+        "date": "1939-09-03",
+        "context": "Downing Sokağı 10 numaradaki Kabine Odası'ndan saat 11.15'te yapılan radyo konuşması (çeviri).",
+        "sourceIds": [
+          "g01-004",
+          "g01-005"
+        ]
+      },
+      {
+        "quote": "Bu ulus tarafsız bir ulus olarak kalacaktır; ama her Amerikalıdan düşüncede de tarafsız kalmasını isteyemem. Tarafsız birinin bile olguları hesaba katma hakkı vardır.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "ABD Başkanı",
+        "date": "1939-09-03",
+        "context": "3 Eylül akşamı Beyaz Saray'dan yayımlanan, Avrupa'daki savaş hakkındaki \"ocak başı sohbeti\" (çeviri).",
+        "sourceIds": [
+          "g01-039",
+          "g01-040"
+        ]
+      },
+      {
+        "quote": "Polonya-Alman Savaşı, Polonya Devleti'nin iç istikrarsızlığını açığa çıkarmıştır.",
+        "speaker": "Vyaçeslav Molotov",
+        "role": "Sovyetler Birliği Dışişleri Halk Komiseri",
+        "date": "1939-09-17",
+        "context": "İşgali haklı göstermek için 17 Eylül'ün ilk saatlerinde Moskova'daki Polonya Büyükelçisi Wacław Grzybowski'ye okunan Sovyet notasının giriş cümlesi; büyükelçi notayı kabul etmeyi reddetti (çeviri).",
+        "sourceIds": [
+          "g01-021",
+          "g01-019"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Alexander B. Rossino",
+        "work": "Hitler Strikes Poland: Blitzkrieg, Ideology, and Atrocity (2003)",
+        "point": "Rossino'ya göre Polonya seferi, birkaç SS aşırılığıyla gölgelenmiş \"temiz\" bir konvansiyonel savaş değildi. Einsatzgruppen ile düzenli ordu birlikleri, ideolojinin güdümünde, daha ilk günlerden itibaren Polonyalılara ve Yahudilere yönelik toplu katliamlar gerçekleştirdi. Bu da Eylül 1939'u, 1941'den itibaren Sovyetler Birliği'ne karşı yürütülecek imha savaşının bir provası hâline getirir.",
+        "sourceIds": [
+          "g01-104"
+        ]
+      },
+      {
+        "historian": "Timothy Snyder",
+        "work": "Bloodlands: Europe Between Hitler and Stalin (2010)",
+        "point": "Snyder, Polonya'nın birbirine paralel ve anlaşma içinde hareket eden iki rejim tarafından yok edildiğini vurgular. Hem Alman hem Sovyet işgalcileri, eğitimli ve önder sınıflarını ortadan kaldırarak Polonya toplumunu başsız bırakmayı amaçladı; bu yüzden Polonya'nın 1939 sonrası deneyimi, işgalcilerden yalnızca birine bakarak anlaşılamaz.",
+        "sourceIds": [
+          "g01-105"
+        ]
+      },
+      {
+        "historian": "Stuart D. Goldman",
+        "work": "Nomonhan, 1939: The Red Army's Victory That Shaped World War II (2012)",
+        "point": "Goldman, Kızıl Ordu'nun Halhin Gol'deki zaferinin savaşın genel seyrini biçimlendirdiğini savunur. 15-16 Eylül ateşkesi doğu kanadını güvenceye alınca Stalin hemen ertesi gün Polonya'yı işgal edebildi; Japonya'nın yenilgisi de Tokyo'yu Sovyetler Birliği'ne karşı bir \"kuzey\" savaşından uzaklaştırıp Güneydoğu Asya'da yayılmaya yöneltti.",
+        "sourceIds": [
+          "g01-107"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality (1989)",
+        "point": "Deringil, Türkiye'nin savaş yıllarındaki çizgisini \"aktif tarafsızlık\" olarak tanımlar: Daha güçlü devletler arasında sürekli pazarlık yapan orta büyüklükte bir devlet. Ona göre 1939 sonbaharındaki Moskova görüşmeleri, Ankara'ya artık Batı ile Almanya'nın yanında duran bir Sovyetler Birliği arasında denge kuramayacağını gösterdi; Türkiye bu yüzden Batılı antlaşmayı seçti, ama Sovyetlerle savaşa sürüklenmemek için güvenceler istedi.",
+        "sourceIds": [
+          "g01-109"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 1,5 milyon",
+        "label": "Polonya'yı işgal eden Alman askeri (yaklaşık 60 tümen)"
+      },
+      {
+        "value": "2.000+ / ≈ 1.300",
+        "label": "İşgalde kullanılan Alman tankı / savaş uçağı"
+      },
+      {
+        "value": "≈ 500.000",
+        "label": "17 Eylül'de doğu Polonya'ya giren Kızıl Ordu askeri"
+      },
+      {
+        "value": "7 gün",
+        "label": "Westerplatte garnizonunun direndiği süre – 12 saat dayanması bekleniyordu"
+      },
+      {
+        "value": "≈ 25.000",
+        "label": "Varşova kuşatmasında öldüğü tahmin edilen sivil (tahminler değişiyor)"
+      },
+      {
+        "value": "61.000+",
+        "label": "SS'in \"özel aranan kişiler kitabı\"nda tutuklanmak üzere adı yer alan Polonyalı"
+      },
+      {
+        "value": "117",
+        "label": "U-30'un 3 Eylül'de batırdığı Athenia'da ölenler; 28'i Amerikalıydı"
+      },
+      {
+        "value": "519",
+        "label": "Düşman tarafından batırılan ilk İngiliz savaş gemisi HMS Courageous'la birlikte kaybedilen denizci"
+      }
+    ],
+    "whyItMatters": "Eylül 1939, Almanya'nın Polonya'ya saldırısını bir Avrupa savaşına dönüştürdü; Sovyet işgali ve Sovyet-Japon ateşkesi aracılığıyla da Avrupa ile Asya'daki olayları birbirine bağladı. Bu ay, sonraki yılların örüntülerini de gözler önüne serdi. Almanya, hava gücüyle desteklenen hızlı zırhlı savaşın büyük bir orduyu birkaç haftada ezebileceğini gösterdi; Batılı Müttefikler saldırmaya ne hazır ne de istekli olduklarını; Sovyetler Birliği ise Hitler'in saldırganlığından kâr sağlayacağını gösterdi. Her şeyden önemlisi, Polonya'nın işgali daha ilk günlerden bunun yalnızca ordular arasında bir savaş değil, sivillere – bir ulusun önderlerine ve Yahudilere – karşı yürütülen bir savaş olduğunu açıkça ortaya koydu."
+  },
+  "sourceIds": [
+    "g01-001",
+    "g01-002",
+    "g01-003",
+    "g01-004",
+    "g01-005",
+    "g01-006",
+    "g01-007",
+    "g01-008",
+    "g01-009",
+    "g01-010",
+    "g01-011",
+    "g01-012",
+    "g01-013",
+    "g01-014",
+    "g01-015",
+    "g01-016",
+    "g01-017",
+    "g01-018",
+    "g01-019",
+    "g01-020",
+    "g01-021",
+    "g01-022",
+    "g01-023",
+    "g01-024",
+    "g01-025",
+    "g01-026",
+    "g01-027",
+    "g01-028",
+    "g01-029",
+    "g01-030",
+    "g01-031",
+    "g01-032",
+    "g01-033",
+    "g01-034",
+    "g01-035",
+    "g01-036",
+    "g01-037",
+    "g01-038",
+    "g01-039",
+    "g01-040",
+    "g01-041",
+    "g01-042",
+    "g01-043",
+    "g01-044",
+    "g01-045",
+    "g01-046",
+    "g01-047",
+    "g01-048",
+    "g01-049",
+    "g01-050",
+    "g01-051",
+    "g01-052",
+    "g01-053",
+    "g01-054",
+    "g01-057",
+    "g01-058",
+    "g01-059",
+    "g01-060",
+    "g01-064",
+    "g01-065",
+    "g01-066",
+    "g01-067",
+    "g01-068",
+    "g01-069",
+    "g01-070",
+    "g01-072",
+    "g01-073",
+    "g01-074",
+    "g01-075",
+    "g01-076",
+    "g01-077",
+    "g01-078",
+    "g01-079",
+    "g01-080",
+    "g01-081",
+    "g01-082",
+    "g01-083",
+    "g01-084",
+    "g01-085",
+    "g01-087",
+    "g01-088",
+    "g01-089",
+    "g01-090",
+    "g01-091",
+    "g01-092",
+    "g01-101",
+    "g01-102",
+    "g01-103",
+    "g01-104",
+    "g01-105",
+    "g01-106",
+    "g01-107",
+    "g01-108",
+    "g01-109",
+    "g01-110",
+    "g01-114",
+    "g01-116",
+    "g01-126",
+    "g01-130",
+    "g01-131",
+    "g01-136",
+    "g01-137",
+    "g01-138",
+    "g01-139",
+    "g01-140",
+    "g01-141",
+    "g01-142",
+    "g01-143",
+    "g01-144",
+    "g01-145",
+    "g01-147",
+    "g01-150",
+    "g01-151",
+    "g01-152",
+    "g01-153",
+    "g01-154",
+    "g01-155",
+    "g01-156",
+    "g01-158",
+    "g01-159"
+  ]
+}

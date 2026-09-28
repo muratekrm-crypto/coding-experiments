@@ -1,0 +1,734 @@
+{
+  "id": "1943-07",
+  "year": 1943,
+  "month": 7,
+  "theaters": [
+    "europe-east",
+    "mediterranean",
+    "air-war",
+    "resistance",
+    "holocaust",
+    "pacific",
+    "diplomacy",
+    "turkey"
+  ],
+  "en": {
+    "title": "Kursk, Sicily and the Fall of Mussolini",
+    "dek": "In one July the Wehrmacht launched its last great offensive in the East and failed, the Allies landed in Sicily, Mussolini was overthrown, and Hamburg burned.",
+    "summary": [
+      "July 1943 was the month in which the initiative in Europe passed, for good, to the Allies. On 5 July Germany attacked the Soviet bulge around Kursk with about 900,000 men and some 2,400 tanks and assault guns. The Red Army had seen the blow coming and was waiting behind deep belts of trenches and minefields. The German pincers barely dented the northern face; in the south they advanced further but were stopped around Prokhorovka on 12 July. The same day the Soviets counter-attacked north of Kursk, and within days Hitler called the offensive off. Germany would never again mount a strategic offensive in the East.",
+      "In the Mediterranean, American, British and Canadian troops landed in Sicily on 10 July, the largest amphibious assault of the war so far. The shock travelled straight to Rome: on the night of 24–25 July Mussolini's own Fascist Grand Council voted against him, and the next afternoon King Victor Emmanuel III dismissed and arrested him. Marshal Pietro Badoglio took over, declaring that 'the war continues' while secretly looking for a way out. Over Germany, the RAF and the US Eighth Air Force struck Hamburg; on 27–28 July a firestorm killed tens of thousands of civilians. The month had begun with a personal tragedy for occupied Poland — the death of its leader, General Władysław Sikorski, in an air crash at Gibraltar."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-07-04",
+        "text": "In Singapore, the Indian nationalist Subhas Chandra Bose takes over the Japanese-sponsored Indian Independence League; he soon assumes command of the Indian National Army."
+      },
+      {
+        "date": "1943-07-04",
+        "text": "At about 23:07 a Liberator carrying General Władysław Sikorski, Polish Prime Minister and Commander-in-Chief, crashes into the sea seconds after take-off from Gibraltar; his daughter Zofia also dies, and only the Czech pilot survives."
+      },
+      {
+        "date": "1943-07-05",
+        "text": "Operation Citadel begins: Model's Ninth Army attacks the northern face of the Kursk salient, Hoth's Fourth Panzer Army and Army Detachment Kempf the southern face."
+      },
+      {
+        "date": "1943-07-06",
+        "text": "Battle of Kula Gulf in the Solomon Islands: the US light cruiser Helena is sunk by torpedoes, but Japanese reinforcements still reach Kolombangara."
+      },
+      {
+        "date": "1943-07-06",
+        "text": "In the House of Commons, Churchill pays tribute to Sikorski as 'a great Polish patriot and staunch ally'."
+      },
+      {
+        "date": "1943-07-09",
+        "text": "Night: American and British airborne troops are dropped over Sicily; strong winds scatter many of them far from their targets."
+      },
+      {
+        "date": "1943-07-10",
+        "text": "Operation Husky: the US Seventh Army (Patton) lands around Licata, Gela and Scoglitti, the British Eighth Army (Montgomery) on the south-eastern tip of Sicily; Syracuse falls the same day."
+      },
+      {
+        "date": "1943-07-11",
+        "text": "German and Italian tanks counter-attack at Gela and are driven back, helped by naval gunfire; that night Allied ships and guns mistakenly shoot down more than twenty of their own transport aircraft."
+      },
+      {
+        "date": "1943-07-12",
+        "text": "Battle of Prokhorovka: the Soviet Fifth Guards Tank Army counter-attacks the II SS Panzer Corps and suffers very heavy losses, but the German drive in the south is halted."
+      },
+      {
+        "date": "1943-07-12",
+        "text": "Operation Kutuzov: the Soviet Western and Bryansk Fronts attack the German-held Orel salient north of Kursk."
+      },
+      {
+        "date": "1943-07-13",
+        "text": "Night action off Kolombangara: the Japanese light cruiser Jintsu is sunk, while an American destroyer is lost and three Allied cruisers are damaged."
+      },
+      {
+        "date": "1943-07-13",
+        "text": "At his headquarters in East Prussia, Hitler tells Field Marshals Manstein and Kluge that Citadel must be halted because of the landing in Sicily."
+      },
+      {
+        "date": "1943-07-14",
+        "text": "Stanisław Mikołajczyk becomes Prime Minister of the Polish government-in-exile in London."
+      },
+      {
+        "date": "1943-07-16",
+        "text": "In the Vilna ghetto, Itzik Wittenberg, commander of the Jewish underground (FPO), gives himself up to the Gestapo to spare the ghetto from destruction; he dies in custody."
+      },
+      {
+        "date": "1943-07-17",
+        "text": "Hitler formally ends Citadel and orders the SS Panzer Corps to be sent towards Italy; Soviet fronts in the south open offensives on the Mius and Donets rivers."
+      },
+      {
+        "date": "1943-07-19",
+        "text": "US bombers strike the San Lorenzo rail yards in Rome, the first bombing of the city; the same day Hitler lectures Mussolini at Feltre in northern Italy."
+      },
+      {
+        "date": "1943-07-22",
+        "text": "Patton's troops enter Palermo, the Sicilian capital."
+      },
+      {
+        "date": "1943-07-24",
+        "text": "Evening: the Fascist Grand Council meets in Rome for the first time since 1939; Dino Grandi presents a motion asking the king to resume his full powers."
+      },
+      {
+        "date": "1943-07-24",
+        "text": "Night: the RAF opens Operation Gomorrah against Hamburg, dropping 'Window' — strips of foil that blind German radar — for the first time."
+      },
+      {
+        "date": "1943-07-25",
+        "text": "In the early hours the Grand Council passes Grandi's motion by 19 votes to 8 with one abstention; that afternoon the king dismisses Mussolini at Villa Savoia and has him arrested."
+      },
+      {
+        "date": "1943-07-25",
+        "text": "Marshal Pietro Badoglio is appointed head of government and announces on the radio: 'The war continues'. Crowds tear down Fascist symbols in Italian cities."
+      },
+      {
+        "date": "1943-07-27",
+        "text": "Night of 27–28 July: a concentrated RAF raid on Hamburg's eastern districts creates a firestorm that kills tens of thousands of people."
+      },
+      {
+        "date": "1943-07-28",
+        "text": "In a fireside chat, President Roosevelt tells Americans that 'the first crack in the Axis has come'."
+      },
+      {
+        "date": "1943-07-28",
+        "text": "Mussolini is moved as a prisoner to the island of Ponza; in Washington, the Polish courier Jan Karski describes the murder of Poland's Jews to Roosevelt in person."
+      },
+      {
+        "date": "1943-07-29",
+        "text": "Under cover of fog, Japanese warships evacuate the entire garrison of Kiska in the Aleutians — more than 5,000 men — without the Americans noticing."
+      },
+      {
+        "date": "1943-07-29",
+        "text": "Night of 29–30 July: another heavy RAF raid on Hamburg; hundreds of thousands of survivors flee the city."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Kursk: Germany's Last Great Offensive in the East",
+        "paragraphs": [
+          "After the winter battles around Stalingrad and Kharkov, the front line in southern Russia had frozen into a strange shape. Around the city of Kursk the Soviet line bulged about 150 kilometres westward into German-held territory — a 'salient', a bulge surrounded on three sides by the enemy. To Hitler and many of his generals it looked like an invitation: if German armour struck the neck of the bulge from north and south at the same time, the two pincers could meet behind Kursk and trap a large part of the Red Army, as in the great encirclements of 1941.",
+          "The plan was named Zitadelle, 'Citadel'. In Operations Order No. 6 of 15 April Hitler declared that the victory of Kursk must act like a beacon for the whole world. Yet he postponed the attack again and again, from May to June and finally to July, largely to wait for new heavy tanks. Not all his commanders were enthusiastic. Heinz Guderian, the inspector of armoured troops, asked Hitler in May how many people even knew where Kursk was. The delay gave the Soviets exactly what they needed: time.",
+          "The Soviet command, guided by Marshals Georgy Zhukov and Aleksandr Vasilevsky, decided not to strike first but to let the Germans break their teeth on prepared defences and then counter-attack. Civilians and soldiers dug belts of trenches, anti-tank ditches and minefields, one behind another, many kilometres deep. Behind the Central Front (Konstantin Rokossovsky) in the north and the Voronezh Front (Nikolai Vatutin) in the south waited a strategic reserve, the Steppe Front under Ivan Konev. Together the Soviet fronts in and behind the salient held well over a million men and more tanks than the attackers.",
+          "Citadel began on 5 July with about 900,000 German troops, roughly 2,400 tanks and assault guns and more than 2,000 aircraft. In the north, Walter Model's Ninth Army gained only about 10–12 kilometres before stalling in bitter fighting around the village of Ponyri and the Olkhovatka heights. In the south, Hermann Hoth's Fourth Panzer Army and Army Detachment Kempf, spearheaded by the II SS Panzer Corps, pushed deeper — around 30 kilometres — but at heavy cost, as each new defensive belt had to be broken separately. The quick breakthrough that Blitzkrieg ('lightning war') depended on never came."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Prokhorovka, Kutuzov and the Turn of the Tide",
+        "paragraphs": [
+          "On 12 July the southern German spearhead reached the area of Prokhorovka, a railway station about 90 kilometres south-east of Kursk. There the Soviet Fifth Guards Tank Army under Pavel Rotmistrov launched a hurried counter-attack against the SS divisions. Soviet propaganda later turned this into 'the greatest tank battle in history', claiming hundreds of German tanks destroyed. Research in the Russian military archives, above all by the historian Valeriy Zamulin, tells a different story: Rotmistrov's army lost around 340 tanks and self-propelled guns damaged or destroyed on that single day, while German losses were far smaller.",
+          "And yet Prokhorovka was not a German victory in any meaningful sense. The SS Panzer Corps could not break through, and its losses since 5 July could not be replaced. Also on 12 July, north of Kursk, the Soviet Western and Bryansk Fronts launched Operation Kutuzov against the Orel salient, the German-held bulge directly behind Model's army. Model had to pull troops out of the attack to save his own rear. The northern pincer of Citadel was finished.",
+          "On 13 July Hitler summoned Erich von Manstein and Günther von Kluge to his headquarters, the 'Wolf's Lair' in East Prussia. The Western Allies, he said, had landed in Sicily, the Italians were hardly fighting, and new forces had to be found for Italy and the Balkans. Manstein argued that his southern pincer was close to success and asked to continue. Hitler allowed a few more days, but on 17 July he ended the offensive and ordered the SS Panzer Corps to be withdrawn for Italy. On the same day fresh Soviet offensives opened further south on the Mius and Donets rivers.",
+          "Historians still debate why Citadel was stopped. Hitler blamed Sicily, and many Germans later claimed that victory had been 'stolen' from them. Most modern studies, including those of David Glantz and Jonathan House and the German official history, conclude that the offensive had already failed on the battlefield: Soviet defences had absorbed the blow, and Soviet reserves were now striking back. German losses in Citadel alone were about 54,000 men. From now on, the Red Army held the initiative on the Eastern Front, and it would keep it until Berlin."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Operation Husky: The Allies Land in Sicily",
+        "paragraphs": [
+          "At the Casablanca Conference in January, Roosevelt and Churchill had agreed that after victory in North Africa their next target would be Sicily. The island, separated from mainland Italy only by the narrow Strait of Messina, would open the Mediterranean to Allied shipping and might knock Italy out of the war. The plan, codenamed Husky, was commanded by General Dwight D. Eisenhower, with General Harold Alexander in charge of the land forces. A British deception operation, which planted false papers on a corpse washed ashore in Spain, had encouraged Berlin to expect landings in Greece or Sardinia instead.",
+          "In the early hours of 10 July, after a night of airborne drops badly scattered by strong winds, a fleet of some 3,000 ships and landing craft put the invading armies ashore. The British Eighth Army under Bernard Montgomery, including Canadian troops, landed on the south-eastern corner of Sicily and took the port of Syracuse the same day. The American Seventh Army under George S. Patton landed around Licata, Gela and Scoglitti on the south coast. More assault troops came ashore on the first day than would land in Normandy eleven months later.",
+          "Sicily was defended by about 200,000 Italian and some 60,000 German troops. Many Italian coastal units, poorly armed and tired of the war, surrendered quickly. The Germans fought hard: on 11 July the Hermann Göring Division counter-attacked the American beachhead at Gela and was stopped only with the help of naval gunfire. That night nervous Allied gunners shot down more than twenty American transport planes carrying paratroopers, a tragic 'friendly fire' disaster. There were also crimes: on 14 July, near Biscari, American soldiers killed dozens of Italian and German prisoners, an episode later investigated by courts-martial.",
+          "The British pushed north along the east coast towards Catania, where German paratroopers blocked them at the Primosole Bridge and around Mount Etna. Patton, not content with a supporting role, swept west and north, and his troops entered Palermo on 22 July. By the end of the month the Axis forces had fallen back to a defensive line around Etna, covering the road to Messina. On 19 July, meanwhile, American bombers struck the rail yards of Rome for the first time, killing many civilians — a sign that the war had reached the heart of Italy."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "The Fall of Mussolini",
+        "paragraphs": [
+          "Benito Mussolini had ruled Italy since 1922. By the summer of 1943 his regime was exhausted: Italian armies had been destroyed in Russia and North Africa, cities were being bombed, food was scarce, and strikes had broken out in the northern factories in March. On 19 July Mussolini met Hitler at Feltre, near Belluno, hoping to ask for permission to leave the war; instead he listened in silence to a long lecture. Inside the regime, two conspiracies were now moving in parallel: one among leading Fascists, the other around the king and senior army officers.",
+          "On the evening of 24 July the Fascist Grand Council, the party's highest body, met for the first time since 1939. Dino Grandi, a former foreign minister, presented a motion asking King Victor Emmanuel III to take back full command of the armed forces and his constitutional powers. After about ten hours of debate the motion passed in the early hours of 25 July by 19 votes to 8, with one abstention. Among those who voted against the Duce were his own son-in-law, Galeazzo Ciano, and Marshal Emilio De Bono, one of the founders of Fascism.",
+          "That afternoon Mussolini went to see the king at Villa Savoia in Rome, apparently believing he still had the monarch's support. Instead Victor Emmanuel told him that he was now the most hated man in Italy and that Marshal Pietro Badoglio would replace him. As Mussolini left, carabinieri (military police) arrested him and drove him away in an ambulance. He was held first in Rome, then at Gaeta, and from 28 July on the island of Ponza. The Fascist regime, which had seemed so solid, collapsed in a single day without a shot being fired in its defence.",
+          "That evening Italian radio broadcast Badoglio's proclamation: by order of the king he was assuming the military government of the country with full powers, and 'the war continues'. Italians poured into the streets, celebrating the end of Fascism and tearing down its symbols, assuming that peace would soon follow. The new government, however, feared German revenge and began secret contacts with the Allies while still pretending loyalty to Berlin. Hitler was not fooled: German divisions started moving into northern Italy, and plans were drawn up to seize the country the moment it changed sides."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Operation Gomorrah: Hamburg's Firestorm",
+        "paragraphs": [
+          "Hamburg, Germany's second city and greatest port, was a centre of shipbuilding and U-boat construction. Air Marshal Arthur Harris of RAF Bomber Command chose it for a concentrated campaign with a grim biblical codename: Operation Gomorrah. The RAF attacked on four nights between 24 July and 3 August, while the US Eighth Air Force added two daylight raids on 25 and 26 July. On the first night the British used 'Window' for the first time — bundles of thin foil strips which, dropped by the thousand, filled German radar screens with false echoes. The night fighters and guns were blinded, and bomber losses were low.",
+          "The raid on the night of 27–28 July became something new in the history of war. The summer had been hot and dry, the city's fire brigades were exhausted and many were still fighting fires in the west of the city, and the bombs fell in a dense pattern on the crowded working-class districts east of the centre, such as Hammerbrook, Hamm and Rothenburgsort. Thousands of fires merged into a single 'firestorm': a column of superheated air that sucked in winds of hurricane strength from all sides. Temperatures in the streets reached hundreds of degrees; survivors later described being unable to cross roads where the asphalt burned.",
+          "Most victims died in cellars and shelters, or in the streets as they tried to reach the parks and canals. Estimates of the total death toll of the Hamburg raids range from about 34,000 to more than 40,000 — some sources give up to 46,000 — the great majority of them civilians, many women and children. Roughly a million people fled or were evacuated, and much of the city's housing was destroyed. Nazi officials were deeply shaken. Albert Speer, Hitler's armaments minister, later wrote that he warned Hitler that similar attacks on a handful of other big cities could bring German arms production to a halt.",
+          "Such attacks could not yet be repeated at will: weather, distance and German defences made most later raids less concentrated. But Hamburg showed what area bombing — the deliberate targeting of whole urban areas rather than single factories — could do, and it raised moral questions that are still debated. The historian Keith Lowe, who interviewed both survivors and aircrew, calls it one of the most devastating events of the European war. Meanwhile, over the Bay of Biscay and the Atlantic, Allied aircraft and escort groups kept up the pressure that had defeated the U-boats in May: more than thirty German submarines were sunk in July alone."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Poland Loses Its Leader",
+        "paragraphs": [
+          "General Władysław Sikorski had led Poland's government-in-exile and its armed forces since the defeat of 1939. He was the most respected Polish figure among the Allies and a realist who had signed an agreement with the Soviet Union in 1941 so that Polish prisoners in the USSR could be released and form an army. In April 1943, however, Germany announced the discovery of mass graves of Polish officers at Katyn, murdered by the Soviet NKVD in 1940. When the Polish government asked the International Red Cross to investigate, Stalin used this as a pretext to break off relations with it.",
+          "Sikorski had just visited Polish troops in the Middle East. On the night of 4 July his Liberator aircraft took off from Gibraltar and plunged into the sea about 16 seconds later. Sixteen of the seventeen people on board died, including his daughter Zofia and his chief of staff, General Tadeusz Klimecki; only the Czech pilot, Eduard Prchal, survived. A British court of inquiry concluded that it was an accident caused by a jammed control system, but could not explain exactly why it happened. Because the timing was so convenient for Stalin, rumours of sabotage — blaming the Soviets or even the British — began at once.",
+          "No proof of murder has ever been found. In 2008 Polish investigators exhumed Sikorski's remains and concluded that his injuries were consistent with an air crash. At the time, however, the loss was a political catastrophe. Churchill told the House of Commons on 6 July that Sikorski's death was one of the heaviest blows the Allies had suffered. Sikorski was buried in the Polish airmen's cemetery at Newark-on-Trent in England; in 1993, after the fall of communism, his remains were returned to Poland and placed in Wawel Cathedral in Kraków.",
+          "His successors lacked his standing. The peasant leader Stanisław Mikołajczyk became prime minister on 14 July, and General Kazimierz Sosnkowski, who was deeply suspicious of Moscow, became commander-in-chief. Inside occupied Poland the underground Home Army had also just lost its commander, General Stefan Rowecki, arrested by the Gestapo in Warsaw on 30 June; Tadeusz Bór-Komorowski took his place. With Poland's voice weakened just as Soviet armies began their advance westward, the question of Poland's future borders and government would be settled more and more over Polish heads."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "The Holocaust in Midsummer 1943",
+        "paragraphs": [
+          "By the summer of 1943 most of the Jews of Poland had already been murdered, and the German death machine was reaching out to the rest of Europe. From the Westerbork transit camp in the Netherlands, weekly trains had been running since March to Sobibor, an extermination camp in eastern Poland. By the second half of July about 34,000 Dutch Jews had been sent there; almost all were murdered within hours of their arrival. Only eighteen of them are known to have survived the war.",
+          "In Greece, most of the ancient Jewish community of Thessaloniki (Salonica) — some 45,000 people — had been deported to Auschwitz-Birkenau in a series of trains from March onwards; the last left in August. Most were murdered on arrival. In the east, Himmler had ordered on 21 June that the remaining ghettos in the Baltic states and Belarus be dissolved: those still fit for work were to be moved to camps, the rest killed. In the Vilna ghetto, the Jewish underground organisation FPO prepared to fight, but on 16 July its commander, Itzik Wittenberg, gave himself up to the Gestapo after the Germans threatened to destroy the whole ghetto. He died in custody.",
+          "The Allies knew. On 28 July Jan Karski, a courier of the Polish underground who had secretly entered the Warsaw ghetto and a transit camp in 1942, was received by President Roosevelt in the White House and described what he had seen. Karski had already briefed British leaders. His testimony, like the Allied declaration of December 1942 condemning the extermination of the Jews, produced sympathy but little action; the Allies argued that only military victory could save the victims. For millions it would come too late.",
+          "Yet resistance did not end with the crushing of the Warsaw ghetto uprising in May. In the camps of Operation Reinhard — Treblinka and Sobibor — and in the remaining ghettos, small groups of prisoners were secretly organising, knowing that the Germans intended to kill every witness. Their uprisings would come in August and October. The historian Saul Friedländer has stressed that such acts, though they could save only a few, are central to understanding the Holocaust from the side of its victims."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "The Pacific and Asia: Jungles, Night Battles and Fog",
+        "paragraphs": [
+          "In the South Pacific, the Allies were climbing the ladder of the Solomon Islands towards the great Japanese base at Rabaul. On 30 June American troops had landed on New Georgia to capture the airfield at Munda. The fighting in thick jungle was slow and miserable: inexperienced American units were exhausted by Japanese night infiltration, heat and disease, and many soldiers broke down from combat stress. Reinforcements had to be brought in, and Munda would not fall until early August.",
+          "At sea, both sides fought savage night battles in the channels known to sailors as 'the Slot'. In the Battle of Kula Gulf on 6 July the American light cruiser Helena was torpedoed and sank, with the loss of about 170 of her crew, although the Japanese also lost destroyers. A week later, off Kolombangara on the night of 12–13 July, the Japanese light cruiser Jintsu was destroyed, but Japanese long-range torpedoes sank an American destroyer and damaged three Allied cruisers. In both fights the Japanese still managed to land reinforcements.",
+          "In the far north, in the foggy Aleutian Islands off Alaska, American forces had retaken Attu in May after a bloody battle. Their next target was Kiska. But on 29 July, hidden by thick fog, a Japanese squadron of cruisers and destroyers slipped into Kiska harbour and in less than an hour took off the entire garrison of more than 5,000 men. The Americans did not notice, and kept bombarding an empty island for more than two weeks.",
+          "In Southeast Asia, the war took a political turn. On 4 July in Singapore, the Indian nationalist Subhas Chandra Bose, who had travelled from Germany by submarine, took over the Indian Independence League, and he soon took command of the Indian National Army, recruited largely from Indian prisoners of war taken by the Japanese. His slogan 'Chalo Delhi!' ('On to Delhi!') promised to free India from British rule with Japanese help — a promise that exposed the tensions of an empire fighting for freedom while ruling India by force."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: Watching Italy Crack",
+      "paragraphs": [
+        "In Ankara and Istanbul the news of July 1943 was followed with intense attention. Turkish newspapers reported the Sicily landings and the fall of Mussolini at length and discussed what the Badoglio government meant for the war. For Turkey the collapse of Fascism had a special meaning. In the 1930s Mussolini's talk of the Mediterranean as a 'Roman lake' and the fortification of the Italian-held Dodecanese islands, just off the Anatolian coast, had been one of the main reasons why Turkey signed its alliance with Britain and France in 1939. Now the regime that had worried Ankara for a decade had fallen in a single day — but thousands of Italian soldiers still sat on Rhodes, Kos and Leros, within sight of the Turkish shore, with uncertain loyalties.",
+        "President İsmet İnönü, the 'National Chief' (Millî Şef), and his foreign minister Numan Menemencioğlu kept to their cautious neutrality. Since the Adana meeting with Churchill in January, British weapons had been arriving, but Turkey refused to enter the war. German ambassador Franz von Papen hinted that the Luftwaffe could bomb Istanbul if Turkey moved closer to the Allies, and a group in the government, including Menemencioğlu and Chief of the General Staff Fevzi Çakmak, argued against any step that might provoke Germany. The Red Army's success at Kursk was also double-edged for Ankara: Turkish leaders feared a victorious Soviet Union, with its old ambitions towards the Straits, almost as much as they feared Germany.",
+        "Neutrality had its price at home. Under the Clodius agreement of 1941, Turkish chromite — an ore essential for hardening steel — had been flowing to Germany since January 1943, while Britain and the United States spent heavily on 'preclusive purchasing', buying up chromite, dried fruit and tobacco so that Germany could not have them. Prices soared, bread was rationed in the big cities, and the Capital Tax (Varlık Vergisi) of November 1942 still weighed heavily on the country. Assessed arbitrarily and at far higher rates for non-Muslim citizens, it ruined many Greek, Armenian and Jewish businesses; those unable to pay had been sent since January to forced labour at Aşkale in eastern Anatolia. The tax was not abolished until March 1944."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Victory at Kursk must serve as a beacon to the world.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer and Supreme Commander of the Wehrmacht",
+        "date": "1943-04-15",
+        "context": "Operations Order No. 6 for Operation Citadel, the attack that began on 5 July 1943 (translation; German: 'Der Sieg von Kursk muss für die Welt wie ein Fanal wirken').",
+        "sourceIds": [
+          "g09-031",
+          "g09-032"
+        ]
+      },
+      {
+        "quote": "His death in the air crash at Gibraltar was one of the heaviest strokes we have sustained.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1943-07-06",
+        "context": "Tribute to General Władysław Sikorski in the House of Commons.",
+        "sourceIds": [
+          "g09-004"
+        ]
+      },
+      {
+        "quote": "You are the most hated man in Italy; you have not a single friend left, except for me.",
+        "speaker": "King Victor Emmanuel III",
+        "role": "King of Italy",
+        "date": "1943-07-25",
+        "context": "Words to Mussolini during their audience at Villa Savoia, Rome, shortly before his arrest, as later recounted by Mussolini (translation).",
+        "sourceIds": [
+          "g09-019"
+        ]
+      },
+      {
+        "quote": "By order of His Majesty the King and Emperor, I assume the military government of the country, with full powers. The war continues.",
+        "speaker": "Pietro Badoglio",
+        "role": "Marshal of Italy, new head of government",
+        "date": "1943-07-25",
+        "context": "Radio proclamation announcing Mussolini's replacement (translation from the Italian).",
+        "sourceIds": [
+          "g09-021",
+          "g09-022"
+        ]
+      },
+      {
+        "quote": "The first crack in the Axis has come. The criminal, corrupt Fascist regime in Italy is going to pieces.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "President of the United States",
+        "date": "1943-07-28",
+        "context": "Fireside chat broadcast from the White House on the fall of Mussolini.",
+        "sourceIds": [
+          "g09-023",
+          "g09-024"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Glantz and Jonathan M. House",
+        "work": "The Battle of Kursk (1999)",
+        "point": "Using Soviet archives, they argue that Citadel failed on the battlefield before Hitler cancelled it: deep Soviet defences absorbed the German armour and the counter-offensives at Orel and later Kharkov, not the Sicily landing, decided the outcome. After Kursk the strategic initiative in the East belonged permanently to the Red Army.",
+        "sourceIds": [
+          "g09-050"
+        ]
+      },
+      {
+        "historian": "Valeriy Zamulin",
+        "work": "Demolishing the Myth: The Tank Battle at Prokhorovka (2011)",
+        "point": "Zamulin shows that the Soviet counter-attack at Prokhorovka on 12 July was rushed and extremely costly, with around 340 tanks and self-propelled guns of the Fifth Guards Tank Army damaged or destroyed; the image of a huge Soviet tank victory was built afterwards. Even so, the Germans could not break through and lost the operational initiative.",
+        "sourceIds": [
+          "g09-009",
+          "g09-008"
+        ]
+      },
+      {
+        "historian": "Keith Lowe",
+        "work": "Inferno: The Fiery Destruction of Hamburg, 1943 (2007)",
+        "point": "Drawing on interviews with survivors and aircrews, Lowe describes Gomorrah as an unprecedented catastrophe — over 9,000 tons of bombs in ten days, more than a million people displaced and some 40,000 dead — and asks readers to face both the military logic of the raids and their human cost.",
+        "sourceIds": [
+          "g09-028"
+        ]
+      },
+      {
+        "historian": "F. W. Deakin",
+        "work": "The Brutal Friendship (1962)",
+        "point": "Deakin's classic study shows that Mussolini fell because two separate plots converged: the dissident Fascists around Grandi, who wanted to save the regime by removing its leader, and the king and army chiefs, who used the Grand Council vote as cover to remove Fascism itself and prepare Italy's exit from the war.",
+        "sourceIds": [
+          "g09-085"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 900,000",
+        "label": "German soldiers committed to Operation Citadel, with about 2,400 tanks and assault guns"
+      },
+      {
+        "value": "≈ 1.3 million",
+        "label": "Soviet troops of the Central and Voronezh Fronts defending the Kursk salient, with more in reserve"
+      },
+      {
+        "value": "≈ 54,000",
+        "label": "German casualties in Citadel (5–16 July) alone"
+      },
+      {
+        "value": "≈ 340",
+        "label": "Soviet tanks and self-propelled guns damaged or destroyed at Prokhorovka on 12 July (Zamulin)"
+      },
+      {
+        "value": "≈ 3,000",
+        "label": "ships and landing craft in the Sicily invasion fleet"
+      },
+      {
+        "value": "19 – 8 – 1",
+        "label": "Grand Council vote against Mussolini (for, against, abstention)"
+      },
+      {
+        "value": "≈ 34,000–46,000",
+        "label": "people killed in the Hamburg raids — estimates vary"
+      },
+      {
+        "value": "> 1 million",
+        "label": "people who fled or were evacuated from Hamburg"
+      }
+    ],
+    "whyItMatters": "July 1943 is the hinge of the war in Europe. At Kursk, Germany gambled its last strategic reserves in the East and lost; from now on the Red Army attacked and the Wehrmacht retreated. In the Mediterranean, the landing in Sicily brought down the first Axis dictator and forced Hitler to send divisions to Italy and the Balkans that he badly needed in Russia. Over Hamburg, the Allied bomber offensive showed its terrible new power over German cities. For Turkey and the other neutrals watching from the sidelines, the question was no longer whether the Axis would lose, but how, how soon, and who would dominate Europe afterwards."
+  },
+  "tr": {
+    "title": "Kursk, Sicilya ve Mussolini'nin Düşüşü",
+    "dek": "Tek bir temmuz ayında Wehrmacht Doğu'daki son büyük taarruzunu başlattı ve başarısız oldu; Müttefikler Sicilya'ya çıktı, Mussolini devrildi, Hamburg alevler içinde kaldı.",
+    "summary": [
+      "Temmuz 1943, Avrupa'da inisiyatifin kesin olarak Müttefiklere geçtiği aydır. Almanya 5 Temmuz'da yaklaşık 900.000 asker ve 2.400 kadar tank ile hücum topuyla Kursk çevresindeki Sovyet çıkıntısına saldırdı. Kızıl Ordu darbenin geleceğini önceden görmüş, kat kat siperlerin ve mayın tarlalarının ardında bekliyordu. Alman kıskacı kuzeyde neredeyse hiç ilerleyemedi; güneyde daha derine girdiyse de 12 Temmuz'da Prohorovka çevresinde durduruldu. Aynı gün Sovyetler Kursk'un kuzeyinde karşı taarruza geçti ve birkaç gün içinde Hitler harekâtı durdurdu. Almanya Doğu'da bir daha asla stratejik ölçekte bir taarruz yapamayacaktı.",
+      "Akdeniz'de Amerikan, İngiliz ve Kanada birlikleri 10 Temmuz'da Sicilya'ya çıktı; bu, o güne kadar savaşın en büyük amfibi harekâtıydı. Sarsıntı doğrudan Roma'ya ulaştı: 24-25 Temmuz gecesi Mussolini'nin kendi Faşist Büyük Konseyi ona karşı oy verdi, ertesi öğleden sonra da Kral III. Vittorio Emanuele onu görevden alıp tutuklattı. Yönetimi devralan Mareşal Pietro Badoglio \"savaş devam ediyor\" diye ilan ederken gizlice bir çıkış yolu aramaya başladı. Almanya semalarında ise Kraliyet Hava Kuvvetleri (RAF) ile ABD 8. Hava Ordusu Hamburg'u vurdu; 27-28 Temmuz gecesi çıkan ateş fırtınası on binlerce sivili öldürdü. Ay, işgal altındaki Polonya için kişisel bir trajediyle başlamıştı: Ülkenin lideri General Władysław Sikorski, Cebelitarık'ta bir uçak kazasında hayatını kaybetti."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-07-04",
+        "text": "Hint milliyetçisi Subhas Chandra Bose, Singapur'da Japon destekli Hindistan Bağımsızlık Birliği'nin başına geçer; kısa süre sonra Hindistan Millî Ordusu'nun komutasını da üstlenir."
+      },
+      {
+        "date": "1943-07-04",
+        "text": "Saat 23.07 sıralarında, Polonya Başbakanı ve Başkomutanı General Władysław Sikorski'yi taşıyan Liberator uçağı Cebelitarık'tan kalkıştan saniyeler sonra denize düşer; kızı Zofia da ölür, yalnızca Çek pilot kurtulur."
+      },
+      {
+        "date": "1943-07-05",
+        "text": "Citadel (Zitadelle) Harekâtı başlar: Model'in 9. Ordusu Kursk çıkıntısının kuzey yüzüne, Hoth'un 4. Panzer Ordusu ile Kempf Ordu Müfrezesi güney yüzüne saldırır."
+      },
+      {
+        "date": "1943-07-06",
+        "text": "Solomon Adaları'nda Kula Körfezi Muharebesi: ABD hafif kruvazörü Helena torpidolarla batırılır, ancak Japon takviyeleri yine de Kolombangara'ya ulaşır."
+      },
+      {
+        "date": "1943-07-06",
+        "text": "Churchill, Avam Kamarası'nda Sikorski'yi \"büyük bir Polonyalı yurtsever ve sadık bir müttefik\" olarak anar."
+      },
+      {
+        "date": "1943-07-09",
+        "text": "Gece: Amerikan ve İngiliz hava indirme birlikleri Sicilya'ya bırakılır; kuvvetli rüzgârlar askerlerin çoğunu hedeflerinden çok uzağa savurur."
+      },
+      {
+        "date": "1943-07-10",
+        "text": "Husky Harekâtı: ABD 7. Ordusu (Patton) Licata, Gela ve Scoglitti çevresine, İngiliz 8. Ordusu (Montgomery) Sicilya'nın güneydoğu ucuna çıkar; Siraküza aynı gün düşer."
+      },
+      {
+        "date": "1943-07-11",
+        "text": "Alman ve İtalyan tankları Gela'da karşı taarruza geçer ve deniz topçusunun da yardımıyla geri püskürtülür; o gece Müttefik gemileri ve topları yanlışlıkla kendi nakliye uçaklarından yirmiden fazlasını düşürür."
+      },
+      {
+        "date": "1943-07-12",
+        "text": "Prohorovka Muharebesi: Sovyet 5. Muhafız Tank Ordusu, II. SS Panzer Kolordusu'na karşı taarruz eder ve çok ağır kayıp verir; ama güneydeki Alman ilerleyişi durdurulur."
+      },
+      {
+        "date": "1943-07-12",
+        "text": "Kutuzov Harekâtı: Sovyet Batı ve Bryansk cepheleri, Kursk'un kuzeyindeki Alman elindeki Oryol çıkıntısına saldırır."
+      },
+      {
+        "date": "1943-07-13",
+        "text": "Kolombangara açıklarında gece çatışması: Japon hafif kruvazörü Jintsu batırılır; bir Amerikan muhribi batar, üç Müttefik kruvazörü hasar görür."
+      },
+      {
+        "date": "1943-07-13",
+        "text": "Hitler, Doğu Prusya'daki karargâhında mareşaller Manstein ve Kluge'ye, Sicilya çıkarması yüzünden Citadel'in durdurulması gerektiğini söyler."
+      },
+      {
+        "date": "1943-07-14",
+        "text": "Stanisław Mikołajczyk, Londra'daki sürgündeki Polonya hükümetinin başbakanı olur."
+      },
+      {
+        "date": "1943-07-16",
+        "text": "Vilnius gettosunda Yahudi yeraltı örgütü FPO'nun komutanı Itzik Wittenberg, gettonun yok edilmesini önlemek için Gestapo'ya teslim olur; gözaltında ölür."
+      },
+      {
+        "date": "1943-07-17",
+        "text": "Hitler Citadel'e resmen son verir ve SS Panzer Kolordusu'nun İtalya'ya kaydırılmasını emreder; güneydeki Sovyet cepheleri Mius ve Donets nehirlerinde taarruza geçer."
+      },
+      {
+        "date": "1943-07-19",
+        "text": "ABD bombardıman uçakları Roma'daki San Lorenzo demiryolu tesislerini vurur; bu, kentin ilk bombalanmasıdır. Aynı gün Hitler, Kuzey İtalya'daki Feltre'de Mussolini'ye uzun bir nutuk çeker."
+      },
+      {
+        "date": "1943-07-22",
+        "text": "Patton'ın birlikleri Sicilya'nın başkenti Palermo'ya girer."
+      },
+      {
+        "date": "1943-07-24",
+        "text": "Akşam: Faşist Büyük Konsey 1939'dan beri ilk kez Roma'da toplanır; Dino Grandi, kraldan bütün yetkilerini geri almasını isteyen bir önerge sunar."
+      },
+      {
+        "date": "1943-07-24",
+        "text": "Gece: RAF, Hamburg'a karşı Gomorra Harekâtı'nı başlatır ve Alman radarlarını kör eden ince folyo şeritleri (\"Window\") ilk kez kullanır."
+      },
+      {
+        "date": "1943-07-25",
+        "text": "Sabaha karşı Büyük Konsey, Grandi önergesini 8'e karşı 19 oyla, bir çekimserle kabul eder; öğleden sonra kral, Villa Savoia'da Mussolini'yi görevden alır ve tutuklatır."
+      },
+      {
+        "date": "1943-07-25",
+        "text": "Mareşal Pietro Badoglio hükümetin başına getirilir ve radyoda \"Savaş devam ediyor\" diye ilan eder. İtalyan kentlerinde kalabalıklar Faşist simgeleri yıkar."
+      },
+      {
+        "date": "1943-07-27",
+        "text": "27-28 Temmuz gecesi: RAF'ın Hamburg'un doğu semtlerine yoğunlaştırdığı saldırı, on binlerce kişiyi öldüren bir ateş fırtınası yaratır."
+      },
+      {
+        "date": "1943-07-28",
+        "text": "Başkan Roosevelt, radyo sohbetinde Amerikalılara \"Mihver'deki ilk çatlağın\" oluştuğunu söyler."
+      },
+      {
+        "date": "1943-07-28",
+        "text": "Mussolini tutuklu olarak Ponza Adası'na götürülür; Washington'da Polonyalı kurye Jan Karski, Polonya Yahudilerinin katledilişini Roosevelt'e bizzat anlatır."
+      },
+      {
+        "date": "1943-07-29",
+        "text": "Japon savaş gemileri, sisin örtüsü altında Aleut Adaları'ndaki Kiska'nın 5.000'i aşkın kişilik garnizonunu Amerikalılar fark etmeden tahliye eder."
+      },
+      {
+        "date": "1943-07-29",
+        "text": "29-30 Temmuz gecesi: RAF Hamburg'a yeniden ağır bir saldırı düzenler; yüz binlerce kişi kentten kaçar."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Kursk: Almanya'nın Doğu'daki Son Büyük Taarruzu",
+        "paragraphs": [
+          "Stalingrad ve Harkov çevresindeki kış muharebelerinden sonra Güney Rusya'daki cephe hattı tuhaf bir biçim almıştı. Kursk kenti çevresinde Sovyet hattı, Almanların elindeki topraklara doğru yaklaşık 150 kilometre batıya uzanan bir \"çıkıntı\" oluşturuyordu; yani üç yanı düşmanla çevrili bir cep. Hitler ve generallerinin çoğuna bu durum bir davet gibi göründü: Alman zırhlı birlikleri çıkıntının boynuna kuzeyden ve güneyden aynı anda yüklenirse, iki kıskaç Kursk'un gerisinde birleşebilir ve 1941'deki büyük kuşatmalarda olduğu gibi Kızıl Ordu'nun önemli bir bölümünü tuzağa düşürebilirdi.",
+          "Plana Zitadelle, yani \"Kale\" adı verildi. Hitler 15 Nisan tarihli 6 Numaralı Harekât Emri'nde Kursk zaferinin bütün dünyaya bir işaret ateşi gibi parlaması gerektiğini ilan etmişti. Yine de saldırıyı mayıstan hazirana, sonunda da temmuza defalarca erteledi; bunun başlıca nedeni yeni ağır tankların cepheye ulaşmasını beklemekti. Komutanlarının hepsi de istekli değildi. Zırhlı birlikler müfettişi Heinz Guderian, mayıs ayında Hitler'e, Kursk'un nerede olduğunu kaç kişinin bildiğini sormuştu. Bu gecikme Sovyetlere tam da ihtiyaç duydukları şeyi, yani zamanı kazandırdı.",
+          "Mareşal Georgi Jukov ile Aleksandr Vasilevski'nin yönlendirdiği Sovyet komutanlığı, önce saldırmak yerine Almanların hazırlıklı savunmalara çarpıp dişlerini kırmasını beklemeye, ardından karşı taarruza geçmeye karar verdi. Askerler ve siviller birbiri ardına uzanan, kilometrelerce derinlikte siper hatları, tanksavar hendekleri ve mayın tarlaları kazdı. Kuzeyde Konstantin Rokossovski'nin Merkez Cephesi, güneyde Nikolay Vatutin'in Voronej Cephesi hazır bekliyordu; bunların gerisinde de İvan Konev komutasındaki Bozkır Cephesi stratejik yedek olarak duruyordu. Çıkıntının içinde ve gerisinde bulunan Sovyet kuvvetleri bir milyonu çok aşan asker ve saldırgandan daha fazla tank barındırıyordu.",
+          "Citadel 5 Temmuz'da yaklaşık 900.000 Alman askeri, 2.400 kadar tank ve hücum topu ve 2.000'i aşkın uçakla başladı. Kuzeyde Walter Model'in 9. Ordusu ancak 10-12 kilometre kadar ilerleyebildi ve Ponıri köyü ile Olhovatka tepeleri çevresindeki kanlı çarpışmalarda saplanıp kaldı. Güneyde ise II. SS Panzer Kolordusu'nun öncülük ettiği Hermann Hoth'un 4. Panzer Ordusu ve Kempf Ordu Müfrezesi 30 kilometre kadar daha derine girdi; ama her savunma kuşağının ayrı ayrı yarılması gerektiğinden bedeli çok ağır oldu. Blitzkrieg'in (yıldırım savaşının) dayandığı hızlı yarma bir türlü gerçekleşmedi."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Prohorovka, Kutuzov ve Dönüm Noktası",
+        "paragraphs": [
+          "12 Temmuz'da güneydeki Alman mızrak ucu, Kursk'un yaklaşık 90 kilometre güneydoğusundaki bir demiryolu istasyonu olan Prohorovka bölgesine ulaştı. Orada Pavel Rotmistrov komutasındaki Sovyet 5. Muhafız Tank Ordusu, SS tümenlerine karşı aceleyle hazırlanmış bir karşı taarruz başlattı. Sovyet propagandası bunu daha sonra \"tarihin en büyük tank savaşı\" hâline getirdi ve yüzlerce Alman tankının imha edildiğini ileri sürdü. Oysa Rus askerî arşivlerinde yapılan araştırmalar, özellikle tarihçi Valeriy Zamulin'in çalışmaları, farklı bir tablo ortaya koyuyor: Rotmistrov'un ordusu yalnızca o gün yaklaşık 340 tank ve kundağı motorlu topunu hasarlı ya da tamamen kayıp olarak yitirdi; Alman kayıpları ise çok daha düşüktü.",
+          "Buna rağmen Prohorovka, anlamlı hiçbir açıdan bir Alman zaferi değildi. SS Panzer Kolordusu cepheyi yaramadı ve 5 Temmuz'dan beri verdiği kayıpları yerine koyamıyordu. Yine 12 Temmuz'da, Kursk'un kuzeyinde Sovyet Batı ve Bryansk cepheleri, Model'in ordusunun tam arkasındaki Alman elindeki çıkıntıya, yani Oryol cebine karşı Kutuzov Harekâtı'nı başlattı. Model kendi gerisini kurtarmak için taarruzdaki birliklerini geri çekmek zorunda kaldı. Böylece Citadel'in kuzey kıskacı fiilen sona ermiş oldu ve Alman planının temel mantığı çöktü.",
+          "13 Temmuz'da Hitler, Erich von Manstein ile Günther von Kluge'yi Doğu Prusya'daki \"Kurt İni\" karargâhına çağırdı. Batılı Müttefiklerin Sicilya'ya çıktığını, İtalyanların neredeyse hiç savaşmadığını, İtalya ve Balkanlar için yeni kuvvetler bulunması gerektiğini söyledi. Manstein, güney kıskacının başarıya çok yaklaştığını savunarak devam etmek için izin istedi. Hitler birkaç gün daha tanıdı; ama 17 Temmuz'da taarruzu tamamen durdurdu ve SS Panzer Kolordusu'nun İtalya için cepheden çekilmesini emretti. Aynı gün daha güneyde, Mius ve Donets nehirleri boyunca yeni Sovyet taarruzları başladı.",
+          "Tarihçiler Citadel'in neden durdurulduğunu hâlâ tartışıyor. Hitler suçu Sicilya'ya yükledi; birçok Alman da sonradan zaferin ellerinden \"çalındığını\" iddia etti. David Glantz ile Jonathan House'un eserleri ve Alman resmî tarihi başta olmak üzere modern araştırmaların çoğu ise taarruzun zaten savaş alanında başarısız olduğu sonucuna varıyor: Sovyet savunmaları darbeyi emmiş, Sovyet yedekleri de karşılık vermeye başlamıştı. Almanların yalnızca Citadel'deki kaybı yaklaşık 54.000 kişiydi. Bundan sonra Doğu Cephesi'nde inisiyatif Kızıl Ordu'daydı ve Berlin'e kadar da onda kalacaktı."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Husky Harekâtı: Müttefikler Sicilya'da",
+        "paragraphs": [
+          "Ocak ayındaki Kazablanka Konferansı'nda Roosevelt ile Churchill, Kuzey Afrika'daki zaferden sonraki hedefin Sicilya olacağı konusunda anlaşmıştı. İtalya anakarasından yalnızca dar Messina Boğazı ile ayrılan ada, Akdeniz'i Müttefik gemilerine açacak ve belki de İtalya'yı savaşın dışına itecekti. Husky kod adlı harekâtın başkomutanı General Dwight D. Eisenhower, kara kuvvetlerinin komutanı ise General Harold Alexander'dı. İngilizlerin, İspanya kıyısına vuran bir cesedin üzerine sahte belgeler yerleştirdiği bir aldatma operasyonu da Berlin'i çıkarmanın Yunanistan'a ya da Sardinya'ya yapılacağına inandırmaya yardım etmişti.",
+          "10 Temmuz'un ilk saatlerinde, kuvvetli rüzgârların paraşütçüleri dağıttığı bir gecenin ardından, 3.000 kadar gemi ve çıkarma gemisinden oluşan bir filo işgal ordularını karaya çıkardı. Kanada birliklerini de içeren Bernard Montgomery komutasındaki İngiliz 8. Ordusu adanın güneydoğu köşesine çıktı ve Siraküza limanını aynı gün ele geçirdi. George S. Patton komutasındaki Amerikan 7. Ordusu ise güney kıyısında Licata, Gela ve Scoglitti çevresine çıktı. İlk gün karaya çıkan hücum birliklerinin sayısı, on bir ay sonra Normandiya'ya çıkacak olanlardan bile fazlaydı.",
+          "Sicilya'yı yaklaşık 200.000 İtalyan ve 60.000 kadar Alman askeri savunuyordu. Kötü silahlanmış ve savaştan bıkmış İtalyan kıyı birliklerinin çoğu kısa sürede teslim oldu. Almanlar ise sert direndi: 11 Temmuz'da Hermann Göring Tümeni Gela'daki Amerikan çıkarma bölgesine karşı taarruz etti ve ancak deniz topçusunun yardımıyla durdurulabildi. O gece tedirgin Müttefik topçuları, paraşütçü taşıyan yirmiden fazla Amerikan nakliye uçağını düşürdü; bu trajik bir \"dost ateşi\" felaketiydi. Suçlar da işlendi: 14 Temmuz'da Biscari yakınlarında Amerikan askerleri onlarca İtalyan ve Alman esiri öldürdü; olay sonradan askerî mahkemelerde yargılandı.",
+          "İngilizler doğu kıyısı boyunca kuzeye, Katanya'ya doğru ilerledi; ancak Alman paraşütçüleri onları Primosole Köprüsü'nde ve Etna Dağı çevresinde durdurdu. Destek rolüyle yetinmeyen Patton ise batıya ve kuzeye doğru hızla ilerledi; birlikleri 22 Temmuz'da Palermo'ya girdi. Ay sonuna gelindiğinde Mihver kuvvetleri, Messina yolunu koruyan Etna çevresindeki bir savunma hattına çekilmişti. Bu arada 19 Temmuz'da Amerikan bombardıman uçakları Roma'nın demiryolu tesislerini ilk kez vurarak çok sayıda sivili öldürdü; bu, savaşın artık İtalya'nın kalbine ulaştığının açık bir işaretiydi."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Mussolini'nin Düşüşü",
+        "paragraphs": [
+          "Benito Mussolini 1922'den beri İtalya'yı yönetiyordu. 1943 yazında rejimi tükenmişti: İtalyan orduları Rusya'da ve Kuzey Afrika'da yok olmuş, kentler bombalanıyor, yiyecek kıtlaşıyordu; mart ayında kuzeydeki fabrikalarda grevler patlak vermişti. Mussolini 19 Temmuz'da Belluno yakınlarındaki Feltre'de Hitler'le buluştu; savaştan çekilmek için izin istemeyi umuyordu, ama uzun bir nutku sessizce dinlemekle yetindi. Rejimin içinde artık iki komplo birbirine paralel ilerliyordu: Biri önde gelen Faşistler arasında, diğeri kral ve üst düzey subaylar çevresinde örülüyordu.",
+          "24 Temmuz akşamı partinin en yüksek organı olan Faşist Büyük Konsey, 1939'dan beri ilk kez toplandı. Eski dışişleri bakanı Dino Grandi, Kral III. Vittorio Emanuele'den silahlı kuvvetlerin tam komutasını ve anayasal yetkilerini geri almasını isteyen bir önerge sundu. Yaklaşık on saat süren tartışmanın ardından önerge 25 Temmuz sabahına karşı 8'e karşı 19 oyla, bir çekimserle kabul edildi. Duçe'ye karşı oy verenler arasında kendi damadı Galeazzo Ciano ve Faşizmin kurucularından Mareşal Emilio De Bono da vardı.",
+          "O öğleden sonra Mussolini, hâlâ hükümdarın desteğine sahip olduğuna inanarak Roma'daki Villa Savoia'ya kralı görmeye gitti. Oysa Vittorio Emanuele ona artık İtalya'nın en nefret edilen adamı olduğunu ve yerine Mareşal Pietro Badoglio'nun geçeceğini söyledi. Mussolini köşkten ayrılırken karabinyeriler (askerî inzibat) onu tutukladı ve bir ambulansa bindirerek götürdü. Önce Roma'da, sonra Gaeta'da, 28 Temmuz'dan itibaren de Ponza Adası'nda tutuldu. O kadar sağlam görünen Faşist rejim, onu savunmak için tek bir kurşun bile atılmadan tek bir günde yıkıldı.",
+          "O akşam İtalyan radyosu Badoglio'nun bildirisini yayımladı: Kralın emriyle ülkenin askerî yönetimini tam yetkiyle üstlendiğini ve \"savaşın devam ettiğini\" duyuruyordu. İtalyanlar Faşizmin sonunu kutlamak için sokaklara döküldü, simgelerini yerle bir etti ve barışın yakında geleceğini sandı. Oysa Alman intikamından korkan yeni hükümet, Berlin'e sadık görünmeye devam ederken Müttefiklerle gizli temaslara başladı. Hitler kanmadı: Alman tümenleri Kuzey İtalya'ya akmaya başladı ve İtalya taraf değiştirdiği anda ülkeyi ele geçirmek için planlar hazırlandı."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Gomorra Harekâtı: Hamburg'da Ateş Fırtınası",
+        "paragraphs": [
+          "Almanya'nın ikinci büyük kenti ve en büyük limanı olan Hamburg, gemi inşasının ve denizaltı yapımının merkeziydi. RAF Bombardıman Komutanlığı'nın başındaki Hava Mareşali Arthur Harris, burayı Kutsal Kitap'tan alınmış ürkütücü bir kod adla, Gomorra Harekâtı adıyla yoğunlaştırılmış bir saldırı dizisi için seçti. RAF, 24 Temmuz ile 3 Ağustos arasında dört gece saldırdı; ABD 8. Hava Ordusu da 25 ve 26 Temmuz'da iki gündüz akını ekledi. İlk gece İngilizler \"Window\" adlı yöntemi ilk kez kullandı: Binlercesi birden atılan ince folyo şeritler Alman radar ekranlarını sahte yankılarla doldurdu. Gece avcıları ve uçaksavarlar körleşti, bombardıman uçaklarının kayıpları düşük kaldı.",
+          "27-28 Temmuz gecesi yapılan akın, savaş tarihinde yeni bir şeydi. Yaz sıcak ve kurak geçmişti; kentin itfaiyesi yorgundu ve ekiplerin çoğu batı semtlerindeki yangınlarla uğraşıyordu. Bombalar da merkezin doğusundaki Hammerbrook, Hamm ve Rothenburgsort gibi kalabalık işçi semtlerine yoğun biçimde düştü. Binlerce yangın birleşerek tek bir \"ateş fırtınası\"na dönüştü: Aşırı ısınmış havadan oluşan dev bir sütun, dört bir yandan kasırga gücünde rüzgârları içine çekiyordu. Sokaklarda sıcaklık yüzlerce dereceye ulaştı; hayatta kalanlar daha sonra asfaltın yandığı caddeleri geçemediklerini anlatacaktı.",
+          "Kurbanların çoğu bodrumlarda ve sığınaklarda ya da parklara ve kanallara ulaşmaya çalışırken sokaklarda can verdi. Hamburg akınlarının toplam ölü sayısına ilişkin tahminler yaklaşık 34.000 ile 40.000'in üzeri arasında değişiyor; bazı kaynaklar 46.000'e kadar rakamlar veriyor. Ölenlerin büyük çoğunluğu sivildi, aralarında çok sayıda kadın ve çocuk vardı. Yaklaşık bir milyon kişi kentten kaçtı ya da tahliye edildi; konutların büyük kısmı yok oldu. Nazi yöneticileri derinden sarsıldı. Hitler'in silahlanma bakanı Albert Speer, daha sonra Hitler'i birkaç büyük kentin daha böyle saldırılara uğraması hâlinde Alman silah üretiminin durabileceği konusunda uyardığını yazacaktı.",
+          "Bu tür saldırılar henüz istenildiği zaman tekrarlanamıyordu: Hava koşulları, mesafe ve Alman savunmaları sonraki akınların çoğunu daha dağınık kıldı. Yine de Hamburg, tek tek fabrikalar yerine bütün kentsel alanları hedef alan \"alan bombardımanı\"nın neler yapabileceğini gösterdi ve bugün hâlâ tartışılan ahlaki sorular doğurdu. Hem hayatta kalanlarla hem uçak mürettebatıyla görüşen tarihçi Keith Lowe, Hamburg'u Avrupa savaşının en yıkıcı olaylarından biri olarak niteliyor. Bu sırada Biskay Körfezi ve Atlantik üzerinde Müttefik uçakları ve eskort grupları, mayısta Alman denizaltılarını yenilgiye uğratan baskıyı sürdürüyordu: Yalnızca temmuzda otuzdan fazla U-botu (Alman denizaltısı) batırıldı."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Polonya Liderini Kaybediyor",
+        "paragraphs": [
+          "General Władysław Sikorski, 1939 yenilgisinden beri Polonya'nın sürgündeki hükümetine ve silahlı kuvvetlerine önderlik ediyordu. Müttefikler arasında en saygın Polonyalı isimdi; SSCB'deki Polonyalı esirlerin serbest bırakılıp bir ordu kurabilmesi için 1941'de Sovyetlerle anlaşma imzalayacak kadar da gerçekçiydi. Ancak Nisan 1943'te Almanya, 1940'ta Sovyet NKVD'si tarafından öldürülmüş Polonyalı subayların Katın'daki toplu mezarlarını bulduğunu duyurdu. Polonya hükümeti Uluslararası Kızılhaç'tan soruşturma isteyince Stalin bunu bahane ederek bu hükümetle ilişkilerini kesti. Bu kopuş, Polonya'nın savaştan sonraki geleceği açısından son derece tehlikeli bir durum yaratmıştı.",
+          "Sikorski Orta Doğu'daki Polonya birliklerini ziyaret edip dönüyordu. 4 Temmuz gecesi Liberator uçağı Cebelitarık'tan havalandı ve yaklaşık 16 saniye sonra denize çakıldı. Uçaktaki on yedi kişiden on altısı, aralarında kızı Zofia ve kurmay başkanı General Tadeusz Klimecki de olmak üzere öldü; yalnızca Çek pilot Eduard Prchal kurtuldu. Bir İngiliz soruşturma kurulu, kazanın sıkışan bir kumanda sisteminden kaynaklandığı sonucuna vardı, ama bunun tam olarak neden olduğunu açıklayamadı. Zamanlama Stalin'in işine o kadar yaradı ki, Sovyetleri hatta İngilizleri suçlayan sabotaj söylentileri hemen başladı.",
+          "Bir cinayet olduğuna dair hiçbir kanıt bulunamadı. 2008'de Polonyalı araştırmacılar Sikorski'nin naaşını mezardan çıkararak incelediler ve yaralarının bir uçak kazasıyla uyumlu olduğu sonucuna vardılar. Ne var ki o dönemde bu kayıp siyasi bir felaketti. Churchill 6 Temmuz'da Avam Kamarası'nda, Sikorski'nin ölümünün Müttefiklerin aldığı en ağır darbelerden biri olduğunu söyledi. Sikorski, İngiltere'de Newark-on-Trent'teki Polonyalı havacılar mezarlığına gömüldü; komünizmin çöküşünden sonra, 1993'te naaşı Polonya'ya getirilerek Krakov'daki Wawel Katedrali'ne yerleştirildi. Bugün de Polonya'nın savaş dönemi liderleri arasında en çok saygı görenlerden biri olarak anılır.",
+          "Halefleri onun saygınlığından yoksundu. Köylü partisinin lideri Stanisław Mikołajczyk 14 Temmuz'da başbakan oldu; Moskova'ya derinden kuşkuyla bakan General Kazimierz Sosnkowski de başkomutanlığa getirildi. İşgal altındaki Polonya'da yeraltındaki İç Ordu da, komutanı General Stefan Rowecki'nin 30 Haziran'da Varşova'da Gestapo tarafından tutuklanmasıyla başsız kalmış, yerine Tadeusz Bór-Komorowski geçmişti. Sovyet orduları batıya doğru ilerlemeye başladığı bir sırada Polonya'nın sesi zayıflayınca, ülkenin gelecekteki sınırları ve hükümeti giderek Polonyalılara sorulmadan belirlenecekti. Sikorski'nin ölümü bu yüzden yalnızca kişisel bir trajedi değil, Polonya davası için de bir dönüm noktasıydı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "1943 Yazında Holokost",
+        "paragraphs": [
+          "1943 yazına gelindiğinde Polonya Yahudilerinin büyük çoğunluğu çoktan katledilmişti; Alman ölüm makinesi artık Avrupa'nın geri kalanına uzanıyordu. Hollanda'daki Westerbork geçiş kampından mart ayından beri her hafta, doğu Polonya'daki bir imha kampı olan Sobibor'a trenler kalkıyordu. Temmuzun ikinci yarısına gelindiğinde oraya yaklaşık 34.000 Hollandalı Yahudi gönderilmişti; neredeyse hepsi varışlarından birkaç saat sonra öldürüldü. Bunlardan savaşın sonunu görebildiği bilinenlerin sayısı yalnızca on sekizdir. Bu rakam, kampın işleyişinin ne kadar acımasız ve sistemli olduğunu tek başına gözler önüne serer.",
+          "Yunanistan'da, Selanik'in köklü Yahudi cemaatinin büyük bölümü, yani 45.000 kadar kişi, mart ayından itibaren bir dizi trenle Auschwitz-Birkenau'ya sürülmüştü; sonuncusu ağustosta yola çıktı. Çoğu varışta öldürüldü. Doğuda Himmler 21 Haziran'da Baltık ülkeleri ile Belarus'taki geriye kalan gettoların dağıtılmasını emretmişti: Çalışabilecek durumda olanlar kamplara taşınacak, geri kalanlar öldürülecekti. Vilnius gettosunda Yahudi yeraltı örgütü FPO direnişe hazırlanıyordu; ama Almanlar bütün gettoyu yok etmekle tehdit edince örgütün komutanı Itzik Wittenberg 16 Temmuz'da Gestapo'ya teslim oldu. Gözaltında öldü.",
+          "Müttefikler olup biteni biliyordu. 1942'de Varşova gettosuna ve bir geçiş kampına gizlice giren Polonya yeraltının kuryesi Jan Karski, 28 Temmuz'da Beyaz Saray'da Başkan Roosevelt tarafından kabul edildi ve gördüklerini anlattı. Karski daha önce İngiliz liderlerini de bilgilendirmişti. Tanıklığı, Yahudilerin yok edilişini kınayan Aralık 1942 tarihli Müttefik bildirisi gibi, sempati uyandırdı ama pek az eyleme dönüştü; Müttefikler kurbanları ancak askerî zaferin kurtarabileceğini savunuyordu. Milyonlarca insan için bu zafer çok geç gelecekti.",
+          "Yine de direniş, Varşova gettosu ayaklanmasının mayısta ezilmesiyle sona ermedi. Reinhard Harekâtı kampları olan Treblinka ve Sobibor'da ve geriye kalan gettolarda, küçük tutsak grupları Almanların her tanığı ortadan kaldırmak istediğini bilerek gizlice örgütleniyordu. Ayaklanmaları ağustos ve ekim aylarında gelecekti. Tarihçi Saul Friedländer, yalnızca birkaç kişiyi kurtarabilmiş olsalar bile bu tür eylemlerin Holokost'u kurbanların gözünden anlamak için merkezî bir önem taşıdığını vurgular. Bu gizli hazırlıklar, en umutsuz koşullarda bile insan onurunu korumanın bir yoluydu."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Pasifik ve Asya: Ormanlar, Gece Çarpışmaları ve Sis",
+        "paragraphs": [
+          "Güney Pasifik'te Müttefikler, Rabaul'daki büyük Japon üssüne doğru Solomon Adaları'nın basamaklarını tek tek tırmanıyordu. 30 Haziran'da Amerikan birlikleri Munda'daki havaalanını ele geçirmek için Yeni Georgia Adası'na çıkmıştı. Sık ormandaki çarpışmalar yavaş ve yıpratıcıydı: Deneyimsiz Amerikan birlikleri Japonların gece sızmaları, sıcak ve hastalıklar karşısında tükendi; pek çok asker savaş stresi yüzünden çöktü. Takviye birlikler getirilmesi gerekti ve Munda ancak ağustos başında düşecekti. Yeni Georgia'daki bu ağır deneyim, Amerikalılara orman savaşının bambaşka bir hazırlık gerektirdiğini acı biçimde öğretti.",
+          "Denizde iki taraf, denizcilerin \"Oluk\" (the Slot) dediği kanallarda vahşi gece çarpışmalarına girdi. 6 Temmuz'daki Kula Körfezi Muharebesi'nde Amerikan hafif kruvazörü Helena torpillenip battı ve mürettebatından 170 kadarı hayatını kaybetti; Japonlar da muhriplerini yitirdi. Bir hafta sonra, 12-13 Temmuz gecesi Kolombangara açıklarında Japon hafif kruvazörü Jintsu yok edildi; ama Japonların uzun menzilli torpidoları bir Amerikan muhribini batırdı ve üç Müttefik kruvazörüne hasar verdi. Her iki çarpışmada da Japonlar takviye birliklerini karaya çıkarmayı başardı.",
+          "Çok kuzeyde, Alaska açıklarındaki sisli Aleut Adaları'nda Amerikan kuvvetleri mayısta kanlı bir muharebeden sonra Attu'yu geri almıştı. Sıradaki hedefleri Kiska'ydı. Ancak 29 Temmuz'da yoğun sisin arkasına gizlenen bir Japon kruvazör ve muhrip filosu Kiska limanına süzüldü ve bir saatten kısa bir sürede 5.000'i aşkın kişilik garnizonun tamamını adadan aldı. Amerikalılar bunu fark etmedi ve iki haftadan uzun bir süre boyunca boş bir adayı bombalamaya devam etti. Ağustosta adaya çıkan Amerikan ve Kanada askerleri yalnızca terk edilmiş mevzilerle karşılaşacaktı.",
+          "Güneydoğu Asya'da savaş siyasi bir boyut kazandı. Almanya'dan denizaltıyla gelen Hint milliyetçisi Subhas Chandra Bose, 4 Temmuz'da Singapur'da Hindistan Bağımsızlık Birliği'nin yönetimini devraldı; kısa süre sonra da büyük ölçüde Japonların esir aldığı Hintli askerlerden oluşturulan Hindistan Millî Ordusu'nun komutasını üstlendi. \"Chalo Delhi!\" (\"Delhi'ye!\") sloganı, Hindistan'ı Japon yardımıyla İngiliz egemenliğinden kurtarmayı vaat ediyordu. Bu vaat, özgürlük için savaşırken Hindistan'ı zorla yöneten bir imparatorluğun çelişkilerini de açığa vuruyordu. Bose'un ordusu 1944'te Japonlarla birlikte Hindistan sınırına kadar ilerleyecekti."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: İtalya'nın Çatırdayışını İzlerken",
+      "paragraphs": [
+        "Temmuz 1943'ün haberleri Ankara'da ve İstanbul'da büyük bir dikkatle izlendi. Türk gazeteleri Sicilya çıkarmasını ve Mussolini'nin düşüşünü uzun uzun aktardı, Badoglio hükümetinin savaş açısından ne anlama geldiğini tartıştı. Faşizmin çöküşünün Türkiye için özel bir anlamı vardı. 1930'larda Mussolini'nin Akdeniz'i bir \"Roma gölü\" olarak gören söylemi ve Anadolu kıyısının hemen açığındaki İtalyan elindeki Oniki Ada'nın tahkim edilmesi, Türkiye'nin 1939'da Türk-İngiliz-Fransız Üçlü İttifak Antlaşması'nı imzalamasının başlıca nedenlerinden biriydi. On yıldır Ankara'yı kaygılandıran rejim şimdi tek bir günde yıkılmıştı; ama Rodos'ta, İstanköy'de (Kos) ve İleriye'de (Leros), Türk kıyısından çıplak gözle görülebilen adalarda, sadakati belirsiz binlerce İtalyan askeri hâlâ bekliyordu.",
+        "Millî Şef Cumhurbaşkanı İsmet İnönü ve Dışişleri Bakanı Numan Menemencioğlu temkinli tarafsızlık politikasını sürdürdü. Ocak ayında Churchill'le yapılan Adana Görüşmesi'nden beri İngiliz silahları geliyordu, ama Türkiye savaşa girmeyi reddediyordu. Almanya'nın Ankara Büyükelçisi Franz von Papen, Türkiye Müttefiklere yaklaşırsa Luftwaffe'nin İstanbul'u bombalayabileceğini ima ediyordu; hükümet içinde Menemencioğlu ile Genelkurmay Başkanı Fevzi Çakmak'ın da bulunduğu bir grup, Almanya'yı kışkırtabilecek her adıma karşı çıkıyordu. Kızıl Ordu'nun Kursk'taki başarısı da Ankara için iki yüzlü bir haberdi: Türk yöneticileri, Boğazlar üzerinde eski emelleri bulunan muzaffer bir Sovyetler Birliği'nden neredeyse Almanya kadar korkuyordu.",
+        "Tarafsızlığın içeride de bir bedeli vardı. 1941 tarihli Clodius anlaşması uyarınca, çeliği sertleştirmek için vazgeçilmez bir maden olan Türk kromu Ocak 1943'ten beri Almanya'ya akıyordu. İngiltere ve ABD ise Almanya eline geçmesin diye krom, kuru meyve ve tütün satın alarak \"önleyici alımlara\" büyük paralar harcıyordu. Fiyatlar fırladı, büyük kentlerde ekmek karneye bağlandı ve Kasım 1942'de çıkarılan Varlık Vergisi ülkenin üzerine ağır bir yük olarak çökmeye devam etti. Keyfî biçimde ve gayrimüslim vatandaşlara çok daha yüksek oranlarla tarh edilen vergi, pek çok Rum, Ermeni ve Yahudi işletmesini batırdı; ödeyemeyenler ocak ayından beri Doğu Anadolu'daki Aşkale'ye zorunlu çalışmaya gönderiliyordu. Vergi ancak Mart 1944'te kaldırılacaktı."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Kursk zaferi bütün dünyaya bir işaret ateşi olmalıdır.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer ve Wehrmacht Başkomutanı",
+        "date": "1943-04-15",
+        "context": "5 Temmuz 1943'te başlayan Citadel Harekâtı için verilen 6 Numaralı Harekât Emri (çeviri; Almancası: \"Der Sieg von Kursk muss für die Welt wie ein Fanal wirken\").",
+        "sourceIds": [
+          "g09-031",
+          "g09-032"
+        ]
+      },
+      {
+        "quote": "Cebelitarık'taki uçak kazasında ölümü, uğradığımız en ağır darbelerden biri oldu.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1943-07-06",
+        "context": "Avam Kamarası'nda General Władysław Sikorski'yi anma konuşması (çeviri).",
+        "sourceIds": [
+          "g09-004"
+        ]
+      },
+      {
+        "quote": "Sen İtalya'nın en nefret edilen adamısın; benden başka tek bir dostun kalmadı.",
+        "speaker": "Kral III. Vittorio Emanuele",
+        "role": "İtalya Kralı",
+        "date": "1943-07-25",
+        "context": "Roma'daki Villa Savoia'da, tutuklanmasından kısa süre önce Mussolini'ye söyledikleri; Mussolini'nin sonradan aktardığı biçimiyle (çeviri).",
+        "sourceIds": [
+          "g09-019"
+        ]
+      },
+      {
+        "quote": "Kral ve İmparator Hazretleri'nin emriyle ülkenin askerî yönetimini tam yetkiyle üstleniyorum. Savaş devam ediyor.",
+        "speaker": "Pietro Badoglio",
+        "role": "İtalya Mareşali, yeni hükümet başkanı",
+        "date": "1943-07-25",
+        "context": "Mussolini'nin görevden alındığını duyuran radyo bildirisi (İtalyancadan çeviri).",
+        "sourceIds": [
+          "g09-021",
+          "g09-022"
+        ]
+      },
+      {
+        "quote": "Mihver'deki ilk çatlak oluştu. İtalya'daki suçlu, yozlaşmış Faşist rejim parçalanıyor.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "ABD Başkanı",
+        "date": "1943-07-28",
+        "context": "Mussolini'nin düşüşü üzerine Beyaz Saray'dan yayımlanan radyo sohbeti (çeviri).",
+        "sourceIds": [
+          "g09-023",
+          "g09-024"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Glantz ve Jonathan M. House",
+        "work": "The Battle of Kursk (1999)",
+        "point": "Sovyet arşivlerine dayanarak, Citadel'in Hitler onu iptal etmeden önce savaş alanında başarısız olduğunu savunurlar: Derin Sovyet savunmaları Alman zırhlı birliklerini emmiş, sonucu Sicilya çıkarması değil, Oryol'da ve ardından Harkov'da başlayan karşı taarruzlar belirlemiştir. Kursk'tan sonra Doğu'da stratejik inisiyatif kalıcı olarak Kızıl Ordu'ya geçmiştir.",
+        "sourceIds": [
+          "g09-050"
+        ]
+      },
+      {
+        "historian": "Valeriy Zamulin",
+        "work": "Demolishing the Myth: The Tank Battle at Prokhorovka (2011)",
+        "point": "Zamulin, 12 Temmuz'daki Prohorovka karşı taarruzunun aceleye getirildiğini ve son derece pahalıya mal olduğunu, 5. Muhafız Tank Ordusu'nun yaklaşık 340 tank ve kundağı motorlu topunun hasar gördüğünü ya da yok olduğunu gösterir; büyük bir Sovyet tank zaferi imgesi sonradan inşa edilmiştir. Yine de Almanlar cepheyi yaramamış ve harekât inisiyatifini kaybetmiştir.",
+        "sourceIds": [
+          "g09-009",
+          "g09-008"
+        ]
+      },
+      {
+        "historian": "Keith Lowe",
+        "work": "Inferno: The Fiery Destruction of Hamburg, 1943 (2007)",
+        "point": "Hayatta kalanlar ve uçak mürettebatıyla yaptığı görüşmelere dayanan Lowe, Gomorra'yı eşi görülmemiş bir felaket olarak anlatır: On günde 9.000 tonu aşkın bomba, yerinden edilen bir milyonu aşkın insan ve 40.000 kadar ölü. Okurdan hem akınların askerî mantığıyla hem de insani bedeliyle yüzleşmesini ister.",
+        "sourceIds": [
+          "g09-028"
+        ]
+      },
+      {
+        "historian": "F. W. Deakin",
+        "work": "The Brutal Friendship (1962)",
+        "point": "Deakin'in klasik incelemesi, Mussolini'nin iki ayrı komplonun kesişmesiyle düştüğünü gösterir: Bir yanda rejimi liderinden kurtararak yaşatmak isteyen Grandi çevresindeki muhalif Faşistler, öte yanda Büyük Konsey oylamasını Faşizmin kendisini tasfiye etmek ve İtalya'nın savaştan çıkışını hazırlamak için bir kılıf olarak kullanan kral ve ordu komutanları vardı.",
+        "sourceIds": [
+          "g09-085"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 900.000",
+        "label": "Citadel Harekâtı'na sürülen Alman askeri; yanlarında 2.400 kadar tank ve hücum topu"
+      },
+      {
+        "value": "≈ 1,3 milyon",
+        "label": "Kursk çıkıntısını savunan Merkez ve Voronej cephelerindeki Sovyet askeri; gerilerinde ayrıca yedekler"
+      },
+      {
+        "value": "≈ 54.000",
+        "label": "Yalnızca Citadel'de (5-16 Temmuz) verilen Alman kaybı"
+      },
+      {
+        "value": "≈ 340",
+        "label": "12 Temmuz'da Prohorovka'da hasar gören ya da yok olan Sovyet tankı ve kundağı motorlu topu (Zamulin)"
+      },
+      {
+        "value": "≈ 3.000",
+        "label": "Sicilya çıkarma filosundaki gemi ve çıkarma gemisi"
+      },
+      {
+        "value": "19 – 8 – 1",
+        "label": "Büyük Konsey'in Mussolini aleyhine oylaması (kabul, ret, çekimser)"
+      },
+      {
+        "value": "≈ 34.000–46.000",
+        "label": "Hamburg akınlarında ölenler; tahminler farklıdır"
+      },
+      {
+        "value": "> 1 milyon",
+        "label": "Hamburg'dan kaçan ya da tahliye edilen insan"
+      }
+    ],
+    "whyItMatters": "Temmuz 1943, Avrupa'daki savaşın menteşesidir. Almanya Kursk'ta Doğu'daki son stratejik yedeklerini ortaya koydu ve kaybetti; bundan sonra Kızıl Ordu saldıracak, Wehrmacht geri çekilecekti. Akdeniz'de Sicilya çıkarması ilk Mihver diktatörünü devirdi ve Hitler'i Rusya'da çok ihtiyaç duyduğu tümenleri İtalya'ya ve Balkanlar'a göndermeye zorladı. Hamburg semalarında ise Müttefik bombardıman taarruzu, Alman kentleri üzerindeki korkunç yeni gücünü gösterdi. Türkiye ve kenardan izleyen öteki tarafsız ülkeler için soru artık Mihver'in kaybedip kaybetmeyeceği değil; nasıl, ne kadar sürede kaybedeceği ve savaştan sonra Avrupa'ya kimin egemen olacağıydı."
+  },
+  "sourceIds": [
+    "g09-001",
+    "g09-002",
+    "g09-003",
+    "g09-004",
+    "g09-005",
+    "g09-006",
+    "g09-007",
+    "g09-008",
+    "g09-009",
+    "g09-010",
+    "g09-011",
+    "g09-012",
+    "g09-013",
+    "g09-014",
+    "g09-015",
+    "g09-016",
+    "g09-017",
+    "g09-018",
+    "g09-019",
+    "g09-021",
+    "g09-022",
+    "g09-023",
+    "g09-024",
+    "g09-025",
+    "g09-026",
+    "g09-027",
+    "g09-028",
+    "g09-029",
+    "g09-030",
+    "g09-031",
+    "g09-032",
+    "g09-033",
+    "g09-034",
+    "g09-035",
+    "g09-036",
+    "g09-037",
+    "g09-038",
+    "g09-039",
+    "g09-041",
+    "g09-042",
+    "g09-044",
+    "g09-046",
+    "g09-047",
+    "g09-050",
+    "g09-052",
+    "g09-054",
+    "g09-059",
+    "g09-060",
+    "g09-061",
+    "g09-064",
+    "g09-076",
+    "g09-085",
+    "g09-117",
+    "g09-119",
+    "g09-120",
+    "g09-121",
+    "g09-132",
+    "g09-139",
+    "g09-140"
+  ]
+}

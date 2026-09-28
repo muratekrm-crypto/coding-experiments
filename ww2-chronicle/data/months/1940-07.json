@@ -1,0 +1,658 @@
+{
+  "id": "1940-07",
+  "year": 1940,
+  "month": 7,
+  "theaters": [
+    "mediterranean",
+    "africa",
+    "europe-west",
+    "air-war",
+    "home-front",
+    "diplomacy",
+    "europe-east",
+    "southeast-asia",
+    "china",
+    "holocaust",
+    "turkey"
+  ],
+  "en": {
+    "title": "Britain Fights On, France Submits",
+    "dek": "Britain destroys the French fleet it cannot trust, the Third Republic hands power to Pétain, the Luftwaffe opens the Battle of Britain—and Hitler, rebuffed, starts thinking about Russia.",
+    "summary": [
+      "July 1940 opened with a shock. On 3 July the Royal Navy opened fire on the French fleet at Mers-el-Kébir in Algeria, killing nearly 1,300 French sailors who until a fortnight earlier had been Britain's allies. Churchill's government feared that the French warships would fall into German hands; it chose a terrible act to prove that Britain would fight on alone. A week later, in the spa town of Vichy, the French parliament voted full powers to Marshal Philippe Pétain, who abolished the Republic in all but name and began building an authoritarian 'French State' that would work with the occupier.",
+      "Over the English Channel the Luftwaffe began attacking convoys and ports: the opening phase of the Battle of Britain. Hitler offered peace in a Reichstag speech on 19 July, but without terms; London said no. He had already ordered preparations for an invasion, Operation Sea Lion, and on 31 July he told his generals that the Soviet Union must be destroyed in the spring of 1941. Meanwhile Stalin absorbed Estonia, Latvia and Lithuania, and in Tokyo a new cabinet under Prince Konoe prepared to push south as Britain closed the Burma Road to China. Turkey, still formally Britain's ally, clung to 'non-belligerence'."
+    ],
+    "keyDates": [
+      {
+        "date": "1940-07-01",
+        "text": "Marshal Pétain's government settles in Vichy, a spa town in the unoccupied south whose many hotels can house ministries."
+      },
+      {
+        "date": "1940-07-01",
+        "text": "German troops land on Jersey, a day after Guernsey. The Channel Islands become the only British Crown territory in Europe occupied by Germany during the war."
+      },
+      {
+        "date": "1940-07-01",
+        "text": "Romanian soldiers retreating from northern Bukovina kill Jewish civilians in the town of Dorohoi, one of several pogroms during Romania's withdrawal."
+      },
+      {
+        "date": "1940-07-03",
+        "text": "Operation Catapult: after a day of fruitless talks, Force H bombards the French squadron at Mers-el-Kébir. The battleship Bretagne blows up; 1,297 French sailors die. French ships in British ports are seized."
+      },
+      {
+        "date": "1940-07-04",
+        "text": "Churchill explains the attack to the House of Commons and is cheered to the echo. The same day Italian forces seize the Sudanese border posts of Kassala and Gallabat."
+      },
+      {
+        "date": "1940-07-08",
+        "text": "Swordfish torpedo bombers from the carrier HMS Hermes damage the new French battleship Richelieu in the harbour of Dakar."
+      },
+      {
+        "date": "1940-07-09",
+        "text": "Battle of Calabria (Punta Stilo): in the first fleet action between the Royal Navy and the Italian Navy, HMS Warspite hits the battleship Giulio Cesare at very long range and the Italians withdraw."
+      },
+      {
+        "date": "1940-07-10",
+        "text": "Meeting at Vichy as the National Assembly, deputies and senators vote full powers to Pétain by 569 votes to 80."
+      },
+      {
+        "date": "1940-07-10",
+        "text": "The official British start date of the Battle of Britain: a large air battle develops over a coastal convoy in the Channel."
+      },
+      {
+        "date": "1940-07-11",
+        "text": "Pétain signs constitutional acts that make him 'Head of the French State' with sweeping powers; parliament is adjourned indefinitely."
+      },
+      {
+        "date": "1940-07-14",
+        "text": "Churchill broadcasts that this is 'a War of the Unknown Warriors'. In the occupied Baltic states, single-list 'elections' are held on 14–15 July."
+      },
+      {
+        "date": "1940-07-16",
+        "text": "Hitler signs Directive No. 16 ordering preparations for a landing in England—Operation Sea Lion. In Tokyo, the army brings down the cabinet of Admiral Yonai Mitsumasa."
+      },
+      {
+        "date": "1940-07-17",
+        "text": "Britain, unable to risk war with Japan, agrees to close the Burma Road to war supplies for China for three months from 18 July."
+      },
+      {
+        "date": "1940-07-18",
+        "text": "The Democratic convention in Chicago ends having renominated Franklin D. Roosevelt for an unprecedented third term, with Henry Wallace as his running mate."
+      },
+      {
+        "date": "1940-07-19",
+        "text": "In the Reichstag, Hitler makes his 'appeal to reason' to Britain, promotes twelve generals to field marshal and elevates Göring to Reichsmarschall."
+      },
+      {
+        "date": "1940-07-19",
+        "text": "Off Crete, the Australian cruiser HMAS Sydney sinks the Italian cruiser Bartolomeo Colleoni at the Battle of Cape Spada. In Washington, Roosevelt signs the Two-Ocean Navy Act."
+      },
+      {
+        "date": "1940-07-21",
+        "text": "The new Soviet-controlled assemblies in Estonia, Latvia and Lithuania proclaim Soviet republics and ask to be admitted to the USSR."
+      },
+      {
+        "date": "1940-07-22",
+        "text": "Foreign Secretary Lord Halifax rejects Hitler's offer in a broadcast. In London the War Cabinet approves the Special Operations Executive (SOE) to foster sabotage in occupied Europe."
+      },
+      {
+        "date": "1940-07-22",
+        "text": "Prince Konoe Fumimaro forms his second cabinet in Tokyo, with Matsuoka Yōsuke as foreign minister and General Tōjō Hideki as army minister."
+      },
+      {
+        "date": "1940-07-23",
+        "text": "US Under-Secretary of State Sumner Welles declares that the United States will not recognise the Soviet absorption of the Baltic states."
+      },
+      {
+        "date": "1940-07-26",
+        "text": "Konoe's cabinet adopts an 'Outline of Basic National Policy' calling for a 'New Order in Greater East Asia'; Washington moves to license exports of aviation fuel and top-grade scrap metal."
+      },
+      {
+        "date": "1940-07-31",
+        "text": "At the Berghof, Hitler tells his army chiefs that Russia must be destroyed and names the spring of 1941 as the date—the seed of Operation Barbarossa."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "mediterranean",
+        "heading": "Mers-el-Kébir: Britain Turns Its Guns on the French Fleet",
+        "paragraphs": [
+          "The armistice France signed on 22 June left intact one of the largest navies in the world. Its terms said French warships would return to their home ports to be disarmed under German or Italian supervision, and Hitler promised not to use them. Churchill's War Cabinet did not believe such promises. If the modern French ships fell into Axis hands, the naval balance in the Mediterranean—and perhaps in the Atlantic—could tip against Britain at the very moment it stood alone. The cabinet therefore approved Operation Catapult: French warships within British reach would be taken over, neutralised or, if necessary, destroyed.",
+          "The main target lay at Mers-el-Kébir, the naval base next to Oran in Algeria, where Admiral Marcel Gensoul commanded a powerful squadron that included the fast modern battleships Dunkerque and Strasbourg. On 3 July Force H arrived from Gibraltar under Vice-Admiral Sir James Somerville, with the battlecruiser Hood, two battleships and the carrier Ark Royal. Captain Cedric Holland, a French-speaking officer, carried an ultimatum: sail with the British, sail with reduced crews to a British port, go to a French port in the West Indies or to the United States to be disarmed—or scuttle the ships within hours. Gensoul refused to act under threat, and the talks dragged on through the day.",
+          "Shortly before six in the evening the British opened fire. Within minutes the old battleship Bretagne exploded and capsized, taking almost a thousand men with her; Dunkerque and Provence were badly damaged, while Strasbourg broke out and escaped to Toulon. In all 1,297 French sailors were killed. On the same day French ships in Portsmouth and Plymouth were boarded and seized, and at Alexandria the British commander, Admiral Andrew Cunningham, reached a peaceful agreement with Admiral René-Émile Godfroy to immobilise his squadron. On 8 July carrier aircraft damaged the battleship Richelieu at Dakar.",
+          "The political shock was enormous. Pétain's government broke off diplomatic relations with Britain, and French bitterness—already sharp after Dunkirk—made it harder for General de Gaulle to recruit Free French volunteers. Yet to the rest of the world, and especially to Washington, the attack proved that Britain would fight on, ruthlessly if need be, rather than seek terms. Churchill later called it the most hateful and painful decision he was ever involved in. When he explained it to the House of Commons on 4 July, members from all parties rose to cheer him—the first time many Conservatives had done so wholeheartedly.",
+          "Britain's war against Mussolini's Italy was meanwhile gathering pace. On 9 July, off Calabria, Cunningham's Mediterranean Fleet met the Italian battle fleet; a shell from HMS Warspite struck the battleship Giulio Cesare at very long range and the Italians turned away under smoke. On 19 July the Australian cruiser HMAS Sydney sank the Italian cruiser Bartolomeo Colleoni off Cape Spada in Crete. In East Africa, Italian troops from Eritrea and Ethiopia seized the Sudanese border posts of Kassala and Gallabat on 4 July and Moyale in Kenya later in the month—small gains, but a sign that Mussolini meant to wage his own 'parallel war'."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Vichy: The Third Republic Votes Itself Away",
+        "paragraphs": [
+          "The armistice split France in two. German troops occupied the north, Paris and the whole Atlantic coast—roughly three-fifths of the country—while a French government kept authority over the south and over the colonies and fleet. After stops in Bordeaux and Clermont-Ferrand, that government settled on 1 July in Vichy, a spa town whose many hotels could house ministries. There, the deputy prime minister, Pierre Laval, worked the corridors to persuade parliamentarians that the Republic itself had failed and must give way to something new under the eighty-four-year-old Marshal Pétain, the hero of Verdun in 1916.",
+          "On 10 July the Chamber of Deputies and the Senate met together as the National Assembly in Vichy's Grand Casino. By 569 votes to 80 they gave 'all powers to the government of the Republic, under the authority and signature of Marshal Pétain', to draw up a new constitution. Many parliamentarians were absent. Some, including Édouard Daladier and Georges Mandel, had sailed to North Africa on the liner Massilia in June, hoping to continue the war from there, and were denounced as deserters. The eighty who voted no—later honoured as 'the Vichy 80'—were a small, brave minority.",
+          "The next day Pétain signed a series of 'constitutional acts' that made him Head of the French State, with legislative and executive power almost without limit. Parliament was adjourned indefinitely; the word 'Republic' vanished from official documents, replaced by 'French State', and the revolutionary motto 'Liberty, Equality, Fraternity' gave way to 'Work, Family, Fatherland'. Laval was named Pétain's designated successor. The new regime promised a 'National Revolution': authoritarian, Catholic and rural in spirit, hostile to parliament, trade unions, Freemasons and foreigners. A law of 22 July ordered a review of every naturalisation granted since 1927—an early sign of the exclusion that would soon strike France's Jews.",
+          "In London, General Charles de Gaulle's Free French numbered only a few thousand men. In July a Vichy military court sentenced him in absentia to prison, and in early August another court martial condemned him to death. Most French people, stunned by defeat, trusted the old marshal to protect them. Few yet understood that Vichy would not merely endure the occupation but actively seek a place in Hitler's Europe. Meanwhile the Germans treated Alsace and part of Lorraine as annexed territory, appointing Nazi Gauleiters and expelling people they regarded as undesirable into Vichy France."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "The Kanalkampf: The Battle of Britain Begins",
+        "paragraphs": [
+          "With France beaten, the Luftwaffe moved to airfields along the Channel coast, in Belgium, the Netherlands and Norway. German planners agreed that any invasion of Britain required command of the air over southern England. In early July they began attacking coastal convoys and Channel ports: the Kanalkampf, or 'Channel battle'. The aim was both to close the Channel to British shipping and to draw the RAF's fighters into combat. British historians date the start of the Battle of Britain to 10 July, when a big air battle broke out over a convoy off the Kent coast.",
+          "Britain's defence rested on RAF Fighter Command, led by Air Chief Marshal Sir Hugh Dowding. His real strength was a system rather than a single weapon. A chain of radar stations along the coast could detect incoming aircraft far out to sea; the volunteers of the Observer Corps tracked them once they crossed the coast; reports flowed by telephone to filter rooms and operations rooms, where plotters moved markers across large table maps. Controllers then sent squadrons of Hurricanes and Spitfires to intercept. This 'Dowding system'—the world's first integrated air-defence network—let a smaller force be used economically, instead of wasting fuel and pilots on standing patrols.",
+          "On paper the odds favoured Germany. The Luftwaffe had roughly 2,500 serviceable aircraft facing Britain: Heinkel He 111, Dornier Do 17 and Junkers Ju 88 bombers, Ju 87 'Stuka' dive-bombers and Messerschmitt Bf 109 and Bf 110 fighters. Fighter Command had perhaps 600–700 serviceable fighters. But British factories, driven by Lord Beaverbrook at the new Ministry of Aircraft Production, were turning out fighters roughly twice as fast as German plants, and pilots who baled out over England could fly again, while German crews shot down there were lost for good.",
+          "July's fighting was a costly sparring match. Stukas sank ships and destroyers in the Channel, and by late July the Admiralty had withdrawn its destroyers from Dover. The RAF learned hard lessons too: on 19 July the turret-armed Boulton Paul Defiants of No. 141 Squadron were caught by Bf 109s and most were shot down within minutes. By the end of the month the Germans had lost more aircraft than the RAF, but the decisive assault on Fighter Command itself had not yet begun.",
+          "On the ground Britain braced for invasion. The Local Defence Volunteers, formed in May, were renamed the Home Guard at Churchill's urging and already counted well over a million men, many still armed only with shotguns, old rifles or improvised weapons. Road signs and station names were removed to confuse invaders, beaches were mined and wired, and concrete pillboxes rose along 'stop lines' across the countryside. On 19 July General Sir Alan Brooke took over Home Forces, preferring mobile reserves to static defences."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "An 'Appeal to Reason', an Invasion Order and a Glance East",
+        "paragraphs": [
+          "Hitler expected Britain to make peace once France fell. When no offer came, he signed Directive No. 16 on 16 July, ordering preparations for a landing in England, code-named Seelöwe ('Sea Lion'). The aim was to eliminate Britain as a base for continuing the war and, if necessary, to occupy it. From the start the services disagreed: the army wanted a broad landing along much of the south coast, while the navy—badly weakened by its losses off Norway—could protect only a narrow corridor. Both agreed that nothing could happen until the Luftwaffe controlled the sky.",
+          "On 19 July Hitler addressed the Reichstag in Berlin's Kroll Opera House. In a long victory speech he promoted twelve generals to field marshal, made Göring 'Reichsmarschall', and made what he called 'an appeal to reason' to Britain. He offered no concrete terms. Within an hour the journalist Sefton Delmer, speaking on the BBC's German service on his own initiative, scornfully rejected it; the official answer came from Lord Halifax on 22 July. The Luftwaffe later dropped the speech over England as a leaflet entitled 'A Last Appeal to Reason'.",
+          "Britain placed its hopes in endurance, blockade, bombing, the resources of the Empire and, in time, the United States. It also looked for ways to strike back in occupied Europe. On 22 July the War Cabinet approved the Special Operations Executive (SOE) to organise sabotage and help resistance movements; Churchill told its minister, Hugh Dalton, 'And now set Europe ablaze.' Across the Atlantic, Roosevelt was renominated for a third term and on 19 July signed the Two-Ocean Navy Act, which authorised a vast expansion of the US fleet—a building programme that would take years but would eventually dwarf every other navy.",
+          "The most fateful words of the month were spoken at Hitler's mountain retreat, the Berghof, on 31 July. According to the notes of the army chief of staff, General Franz Halder, Hitler argued that Britain's hope lay in Russia and America: if Russia were eliminated, Britain would lose its last potential ally on the Continent, and Japan would be free to threaten the United States. He therefore concluded that Russia must be destroyed, 'Spring 1941', in a campaign of about five months. Army planners began work almost at once. The invasion of Britain was still being prepared, but Hitler's mind was already turning east."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Stalin Collects the Baltic States",
+        "paragraphs": [
+          "The secret protocols of the Nazi–Soviet Pact of 1939 had placed Estonia, Latvia and Lithuania in the Soviet sphere. In autumn 1939 Moscow forced them to accept Soviet military bases. In mid-June 1940, while the world watched France collapse, the Soviet government accused the three governments of plotting against it and issued ultimatums; the Red Army marched in almost unopposed. At the end of June Romania, too, was forced to hand over Bessarabia and northern Bukovina. Stalin was collecting everything the pact had promised him while Germany was busy in the west.",
+          "Special envoys from Moscow—Andrei Zhdanov in Tallinn, Andrei Vyshinsky in Riga and Vladimir Dekanozov in Kaunas—installed 'people's governments'. On 14–15 July elections were held with only one approved list of candidates; the official results claimed enormous turnouts and near-unanimous support. On 21 July the new assemblies proclaimed Soviet republics and asked to join the USSR, which formally 'admitted' them in early August. Some six million people changed rulers without any free choice.",
+          "The Soviet security police, the NKVD, began arresting politicians, army officers, police officials and others considered hostile. The presidents of Latvia and Estonia, Kārlis Ulmanis and Konstantin Päts, were deported to the Soviet interior, where both died in captivity; Lithuania's president Antanas Smetona escaped abroad. Mass deportations of ordinary citizens would follow in June 1941. On 23 July the United States declared that it would not recognise the annexation—a policy it maintained, with most Western states, until the Baltic countries regained independence in 1991."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Japan Turns South",
+        "paragraphs": [
+          "For Tokyo, Germany's victories opened what many officers called a 'golden opportunity'. France and the Netherlands had been defeated, and their rich colonies in Indochina and the East Indies seemed orphaned; Britain was fighting for its life. Japan's army had been bogged down in China since 1937 and wanted to cut the supply routes that kept Chiang Kai-shek's government fighting. In June the French in Indochina had already agreed to stop transit to China and to admit Japanese inspectors. Now Tokyo demanded that Britain close the Burma Road, the mountain lorry route of about 1,100 kilometres from Lashio in Burma to Kunming in China.",
+          "On 17 July Britain, unable to risk a war in Asia while facing invasion at home, agreed to close the road to war supplies for three months, a period that coincided with the monsoon rains. Chiang's China was left with only the long route from Soviet Central Asia and a trickle of air transport. The closure bitterly disappointed the Chinese and alarmed American opinion, which saw it as a new act of appeasement.",
+          "In Tokyo the army brought down the cautious cabinet of Admiral Yonai Mitsumasa on 16 July by withdrawing its army minister. On 22 July Prince Konoe Fumimaro formed his second government, with the talkative, pro-Axis Matsuoka Yōsuke as foreign minister and General Tōjō Hideki as army minister. On 26 July the cabinet adopted an 'Outline of Basic National Policy' calling for a 'New Order in Greater East Asia', and the next day a liaison conference of ministers and military chiefs approved an advance to the south, by force if a favourable chance appeared. Washington answered by restricting exports of aviation fuel and high-grade scrap metal—the first turn of an economic screw that would tighten over the next year."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Persecution: The Madagascar Plan and Violence in Romania",
+        "paragraphs": [
+          "In occupied Poland, Jews had already been stripped of property, forced into labour and, in Łódź, sealed inside a ghetto since the spring. The fall of France encouraged Nazi planners to imagine something larger. In the summer of 1940 officials of the German Foreign Office, notably Franz Rademacher, and of Reinhard Heydrich's Reich Security Main Office, where Adolf Eichmann worked on the details, drafted the 'Madagascar Plan': after a peace with Britain, some four million European Jews would be shipped to the French island colony of Madagascar and held there under SS police rule.",
+          "Historians regard the plan as a murderous fantasy rather than a humane alternative: the island could not have supported such numbers, and mass death was built into the idea. It also depended on British defeat and control of the sea lanes, so it faded once Britain refused to make peace. Its importance lies in what it reveals—the Nazi leadership was already thinking in terms of removing Europe's Jews entirely. Meanwhile, from the annexed parts of Alsace and Lorraine, German officials expelled Jews and others they considered undesirable into Vichy France.",
+          "In Romania, the forced cession of Bessarabia and northern Bukovina to the USSR unleashed violence against Jews, whom nationalist propaganda falsely blamed for the humiliation. At the end of June and on 1 July, retreating Romanian soldiers and local mobs killed Jewish civilians in Galați and Dorohoi; estimates of the dead range from dozens to several hundred. These pogroms foreshadowed the far greater crimes of the Romanian state after it joined the war against the USSR in 1941."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: Non-Belligerence in a Changed World",
+      "paragraphs": [
+        "The fall of France knocked away one of the two pillars of Turkey's security policy. Under the Anglo-French-Turkish Treaty of October 1939, Turkey had promised to help its allies if a war spread to the Mediterranean. When Italy entered the war on 10 June, Ankara could have been called on to act. Instead it invoked Protocol No. 2 of the treaty, which exempted Turkey from any action that might drag it into war with the Soviet Union, and declared itself 'non-belligerent'—an ally of Britain in principle, outside the fighting in practice. With France gone, Italian bases in the Dodecanese a few kilometres off the Anatolian coast and German power spreading into the Balkans, Turkey's position looked more exposed than at any time since the founding of the Republic.",
+        "In early July Berlin made propaganda use of French General Staff files captured in June at La Charité-sur-Loire. The published documents, later collected in an official German 'White Book', revealed the Anglo-French plans of early 1940 to bomb the Soviet oil centres of Baku and Batumi, and suggested that Turkish leaders had known about them. For Ankara the timing could hardly have been worse. The Soviet Union, still Germany's partner, had just taken Bessarabia and was absorbing the Baltic states; the revelations fed Soviet suspicion that Turkey might serve as a springboard against the Caucasus, and Turkish fears that Moscow and Berlin could one day settle the question of the Straits over Turkey's head.",
+        "At home, Prime Minister Refik Saydam's government kept a large army mobilised and used the sweeping powers of the National Protection Law (Millî Korunma Kanunu) of January 1940 to fix prices, requisition goods and direct labour. Mobilisation took men from the fields and pushed prices up; shortages, hoarding and profiteering became everyday grievances. President İsmet İnönü and Foreign Minister Şükrü Saracoğlu kept channels open to Berlin, where Hitler's ambassador in Ankara, Franz von Papen, was working to loosen Turkey's ties with Britain, while assuring London that the alliance still stood. Trade with Germany, badly disrupted in 1939, began to revive during the summer."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "I leave the judgment of our action, with confidence, to Parliament. I leave it to the nation, and I leave it to the United States. I leave it to the world and to history.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1940-07-04",
+        "context": "Closing his statement to the House of Commons on the action against the French fleet at Mers-el-Kébir.",
+        "sourceIds": [
+          "g03-040",
+          "g03-122"
+        ]
+      },
+      {
+        "quote": "We shall seek no terms, we shall tolerate no parley; we may show mercy—we shall ask for none.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1940-07-14",
+        "context": "BBC broadcast known as 'The War of the Unknown Warriors'.",
+        "sourceIds": [
+          "g03-041",
+          "g03-122"
+        ]
+      },
+      {
+        "quote": "As England, in spite of her hopeless military situation, still shows no signs of willingness to come to terms, I have decided to prepare, and if necessary to carry out, a landing operation against her.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer and Supreme Commander of the Wehrmacht",
+        "date": "1940-07-16",
+        "context": "Opening of Führer Directive No. 16 on Operation Sea Lion (translation).",
+        "sourceIds": [
+          "g03-043",
+          "g03-037"
+        ]
+      },
+      {
+        "quote": "I consider myself in a position to make this appeal since I am not the vanquished begging favours, but the victor speaking in the name of reason. I can see no reason why this war must go on.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer and Reich Chancellor",
+        "date": "1940-07-19",
+        "context": "Speech to the Reichstag in the Kroll Opera House, Berlin (translation).",
+        "sourceIds": [
+          "g03-042",
+          "g03-039"
+        ]
+      },
+      {
+        "quote": "Russia's destruction must therefore be made a part of this struggle. Spring 1941.",
+        "speaker": "Adolf Hitler (as noted by General Franz Halder)",
+        "role": "Führer; Halder was Chief of the Army General Staff",
+        "date": "1940-07-31",
+        "context": "Halder's diary notes of Hitler's remarks at the Berghof conference (translation).",
+        "sourceIds": [
+          "g03-038"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Robert O. Paxton",
+        "work": "Vichy France: Old Guard and New Order, 1940–1944 (1972)",
+        "point": "Paxton showed from German and French archives that collaboration was not simply forced on a helpless France. Vichy's leaders chose it, hoping to win a favoured place in Hitler's Europe and a free hand for their own authoritarian 'National Revolution' at home. The vote of 10 July was the starting point of that choice.",
+        "sourceIds": [
+          "g03-020"
+        ]
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "Fateful Choices: Ten Decisions That Changed the World, 1940–1941 (2007)",
+        "point": "Kershaw traces how Hitler's decision to attack the Soviet Union took shape in July 1940 as his answer to Britain's refusal to make peace: by destroying the USSR he hoped to remove Britain's last continental hope and secure Germany's future, turning a strategic dead end into a war of conquest in the east.",
+        "sourceIds": [
+          "g03-011",
+          "g03-038"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality (1989)",
+        "point": "Deringil describes İnönü's policy as 'active neutrality'—not passive waiting but constant balancing between Britain, Germany and the USSR to keep Turkey out of the war. After the fall of France, Ankara kept its British alliance formally alive while using the treaty's Soviet protocol to justify staying out of the fighting.",
+        "sourceIds": [
+          "g03-013"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "1,297",
+        "label": "French sailors killed at Mers-el-Kébir on 3 July (almost a thousand of them aboard the Bretagne)"
+      },
+      {
+        "value": "569 to 80",
+        "label": "Vote of the French National Assembly giving full powers to Pétain, 10 July"
+      },
+      {
+        "value": "≈ 2,500",
+        "label": "Serviceable Luftwaffe aircraft facing Britain in summer 1940 (estimates vary)"
+      },
+      {
+        "value": "≈ 600–700",
+        "label": "Serviceable RAF Fighter Command fighters in July 1940 (estimates vary)"
+      },
+      {
+        "value": "12",
+        "label": "Generals promoted to field marshal by Hitler on 19 July"
+      },
+      {
+        "value": "≈ 6 million",
+        "label": "People in Estonia, Latvia and Lithuania brought under Soviet rule"
+      },
+      {
+        "value": "3 months",
+        "label": "Period for which Britain agreed to close the Burma Road to China"
+      }
+    ],
+    "whyItMatters": "July 1940 fixed the pattern of the following year. By firing on the French fleet and rejecting Hitler's 'appeal to reason', Britain made clear that it would not be a second France, and the Battle of Britain began. In Vichy, a defeated democracy voted itself into dictatorship and opened the road to collaboration. Hitler, unable either to persuade or yet to invade Britain, turned his thoughts to the Soviet Union: the decision recorded at the Berghof on 31 July led directly to the largest and most murderous campaign in history. Stalin's seizure of the Baltic states and Japan's turn south showed that the war was becoming global, and neutrals such as Turkey had to navigate an ever narrower path."
+  },
+  "tr": {
+    "title": "İngiltere Direniyor, Fransa Boyun Eğiyor",
+    "dek": "İngiltere güvenemediği Fransız donanmasını topa tutar, Üçüncü Cumhuriyet bütün yetkiyi Pétain'e devreder, Luftwaffe Britanya Muharebesi'ni başlatır; barış teklifi reddedilen Hitler ise gözünü Rusya'ya çevirir.",
+    "summary": [
+      "Temmuz 1940 büyük bir şokla başladı. 3 Temmuz'da Kraliyet Donanması, Cezayir'deki Mers-el-Kebir limanında demirli Fransız filosuna ateş açtı; daha iki hafta öncesine kadar İngiltere'nin müttefiki olan yaklaşık 1.300 Fransız denizci öldü. Churchill hükümeti Fransız savaş gemilerinin Almanların eline geçmesinden korkuyordu; İngiltere'nin tek başına da olsa savaşmayı sürdüreceğini kanıtlamak için korkunç bir karar aldı. Bir hafta sonra kaplıca kasabası Vichy'de toplanan Fransız parlamentosu, Mareşal Philippe Pétain'e olağanüstü yetkiler verdi. Pétain cumhuriyeti adı dışında her şeyiyle ortadan kaldırdı ve işgalciyle iş birliği yapacak otoriter bir “Fransız Devleti” kurmaya girişti.",
+      "Manş Denizi üzerinde Luftwaffe konvoylara ve limanlara saldırmaya başladı: Britanya Muharebesi'nin ilk evresi buydu. Hitler 19 Temmuz'da Reichstag'da yaptığı konuşmada barış önerdi, ama hiçbir somut şart ortaya koymadı; Londra bu çağrıyı reddetti. Hitler zaten Deniz Aslanı adlı bir çıkarma harekâtının hazırlanmasını emretmişti. 31 Temmuz'da ise generallerine Sovyetler Birliği'nin 1941 baharında yok edilmesi gerektiğini söyledi. İtalya da Akdeniz'de ve Doğu Afrika'da kendi savaşını başlatmıştı. Bu sırada Stalin Estonya, Letonya ve Litvanya'yı yuttu; Tokyo'da Prens Konoe'nin yeni kabinesi güneye yayılmaya hazırlanırken İngiltere, Çin'e giden Burma Yolu'nu kapattı. Kâğıt üzerinde hâlâ İngiltere'nin müttefiki olan Türkiye ise “gayrimuhariplik” politikasına sımsıkı sarıldı."
+    ],
+    "keyDates": [
+      {
+        "date": "1940-07-01",
+        "text": "Mareşal Pétain hükümeti, işgal edilmemiş güney bölgesindeki kaplıca kasabası Vichy'ye yerleşir; kasabanın çok sayıdaki oteli bakanlıklara yer sağlar."
+      },
+      {
+        "date": "1940-07-01",
+        "text": "Guernsey'den bir gün sonra Alman birlikleri Jersey adasına çıkar. Manş Adaları, savaş boyunca Almanya'nın işgal ettiği, Avrupa'daki tek Britanya Tacı toprağı olur."
+      },
+      {
+        "date": "1940-07-01",
+        "text": "Kuzey Bukovina'dan çekilen Rumen askerleri Dorohoi kasabasında Yahudi sivilleri öldürür; bu, Romanya'nın geri çekilişi sırasındaki pogromlardan biridir."
+      },
+      {
+        "date": "1940-07-03",
+        "text": "Catapult (Mancınık) Harekâtı: Bütün gün süren sonuçsuz görüşmelerin ardından H Kuvveti, Mers-el-Kebir'deki Fransız filosunu topa tutar. Bretagne zırhlısı infilak eder; 1.297 Fransız denizci ölür. İngiliz limanlarındaki Fransız gemilerine el konur."
+      },
+      {
+        "date": "1940-07-04",
+        "text": "Churchill saldırıyı Avam Kamarası'nda açıklar ve coşkuyla alkışlanır. Aynı gün İtalyan kuvvetleri Sudan sınırındaki Kassala ve Gallabat karakollarını ele geçirir."
+      },
+      {
+        "date": "1940-07-08",
+        "text": "HMS Hermes uçak gemisinden kalkan Swordfish torpido uçakları, Dakar limanındaki yeni Fransız zırhlısı Richelieu'yü hasara uğratır."
+      },
+      {
+        "date": "1940-07-09",
+        "text": "Kalabriya (Punta Stilo) Muharebesi: Kraliyet Donanması ile İtalyan donanması arasındaki ilk filo çarpışmasında HMS Warspite, Giulio Cesare zırhlısını çok uzak mesafeden vurur; İtalyanlar geri çekilir."
+      },
+      {
+        "date": "1940-07-10",
+        "text": "Vichy'de Ulusal Meclis olarak toplanan milletvekilleri ve senatörler, 80'e karşı 569 oyla Pétain'e tam yetki verir."
+      },
+      {
+        "date": "1940-07-10",
+        "text": "İngilizlerin kabul ettiği resmî başlangıç tarihiyle Britanya Muharebesi başlar: Manş'taki bir kıyı konvoyunun üzerinde büyük bir hava çarpışması yaşanır."
+      },
+      {
+        "date": "1940-07-11",
+        "text": "Pétain, kendisini geniş yetkilerle donatılmış \"Fransız Devleti Başkanı\" yapan anayasal kararnameleri imzalar; parlamento süresiz olarak tatile gönderilir."
+      },
+      {
+        "date": "1940-07-14",
+        "text": "Churchill radyoda bu savaşın \"Meçhul Askerlerin Savaşı\" olduğunu söyler. İşgal altındaki Baltık ülkelerinde 14-15 Temmuz'da tek listeli \"seçimler\" yapılır."
+      },
+      {
+        "date": "1940-07-16",
+        "text": "Hitler, İngiltere'ye çıkarma hazırlıklarını emreden 16 No'lu Direktifi imzalar: Deniz Aslanı Harekâtı. Tokyo'da ordu, Amiral Yonai Mitsumasa kabinesini düşürür."
+      },
+      {
+        "date": "1940-07-17",
+        "text": "Japonya ile savaşı göze alamayan İngiltere, Burma Yolu'nu 18 Temmuz'dan itibaren üç ay süreyle Çin'e giden savaş malzemesine kapatmayı kabul eder."
+      },
+      {
+        "date": "1940-07-18",
+        "text": "Chicago'daki Demokrat Parti kurultayı, Franklin D. Roosevelt'i emsalsiz bir üçüncü dönem için yeniden aday göstererek sona erer; yardımcı adayı Henry Wallace'tır."
+      },
+      {
+        "date": "1940-07-19",
+        "text": "Hitler Reichstag'da İngiltere'ye \"akla çağrı\"sını yapar, on iki generali mareşalliğe yükseltir ve Göring'e \"Reichsmarschall\" unvanını verir."
+      },
+      {
+        "date": "1940-07-19",
+        "text": "Girit açıklarındaki Spada Burnu Muharebesi'nde Avustralya kruvazörü HMAS Sydney, İtalyan kruvazörü Bartolomeo Colleoni'yi batırır. Washington'da Roosevelt İki Okyanus Donanması Yasası'nı imzalar."
+      },
+      {
+        "date": "1940-07-21",
+        "text": "Estonya, Letonya ve Litvanya'da Sovyet denetimindeki yeni meclisler sovyet cumhuriyeti ilan eder ve SSCB'ye katılmak için başvurur."
+      },
+      {
+        "date": "1940-07-22",
+        "text": "Dışişleri Bakanı Lord Halifax, radyo konuşmasıyla Hitler'in önerisini reddeder. Londra'da Savaş Kabinesi, işgal altındaki Avrupa'da sabotajı örgütleyecek Özel Harekât Birimi'nin (SOE) kurulmasını onaylar."
+      },
+      {
+        "date": "1940-07-22",
+        "text": "Prens Konoe Fumimaro Tokyo'da ikinci kabinesini kurar; dışişleri bakanı Matsuoka Yōsuke, ordu bakanı General Tōjō Hideki'dir."
+      },
+      {
+        "date": "1940-07-23",
+        "text": "ABD Dışişleri Müsteşarı Sumner Welles, Birleşik Devletler'in Baltık ülkelerinin Sovyetler Birliği'ne katılmasını tanımayacağını açıklar."
+      },
+      {
+        "date": "1940-07-26",
+        "text": "Konoe kabinesi, \"Büyük Doğu Asya'da Yeni Düzen\" kurulmasını öngören \"Temel Ulusal Politika İlkeleri\"ni kabul eder; Washington uçak yakıtı ve birinci sınıf hurda metal ihracatını izne bağlamaya yönelir."
+      },
+      {
+        "date": "1940-07-31",
+        "text": "Hitler, Berghof'ta ordu komutanlarına Rusya'nın yok edilmesi gerektiğini söyler ve tarih olarak 1941 baharını gösterir: Barbarossa Harekâtı'nın tohumu atılmıştır."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "mediterranean",
+        "heading": "Mers-el-Kebir: İngiltere Toplarını Fransız Donanmasına Çeviriyor",
+        "paragraphs": [
+          "Fransa'nın 22 Haziran'da imzaladığı mütareke, dünyanın en büyük donanmalarından birini olduğu gibi bırakmıştı. Şartlara göre Fransız savaş gemileri kendi limanlarına dönecek ve Alman ya da İtalyan denetiminde silahsızlandırılacaktı; Hitler de bu gemileri kullanmayacağına söz vermişti. Churchill'in Savaş Kabinesi bu vaatlere inanmadı. Modern Fransız gemileri Mihver'in eline geçerse Akdeniz'de, belki de Atlantik'te deniz dengesi tam İngiltere'nin yalnız kaldığı anda onun aleyhine dönebilirdi. Kabine bu yüzden Catapult (Mancınık) Harekâtı'nı onayladı: İngilizlerin erişebileceği Fransız savaş gemileri ele geçirilecek, etkisiz hâle getirilecek ya da gerekirse batırılacaktı.",
+          "Asıl hedef, Cezayir'de Oran'ın hemen yanındaki Mers-el-Kebir deniz üssüydü. Burada Amiral Marcel Gensoul komutasında, hızlı ve modern Dunkerque ile Strasbourg zırhlılarını da içeren güçlü bir filo bulunuyordu. 3 Temmuz'da Koramiral Sir James Somerville komutasındaki H Kuvveti, Hood muharebe kruvazörü, iki zırhlı ve Ark Royal uçak gemisiyle Cebelitarık'tan geldi. Fransızca bilen Yüzbaşı Cedric Holland bir ültimatom getirdi: İngilizlerle birlikte savaşmak, azaltılmış mürettebatla bir İngiliz limanına gitmek, silahsızlandırılmak üzere Batı Hint Adaları'ndaki bir Fransız limanına ya da ABD'ye yelken açmak veya gemileri birkaç saat içinde batırmak. Gensoul tehdit altında hareket etmeyi reddetti ve görüşmeler bütün gün sürüncemede kaldı.",
+          "Akşam saat altıya doğru İngilizler ateş açtı. Birkaç dakika içinde eski zırhlı Bretagne infilak edip alabora oldu ve yaklaşık bin denizciyle birlikte battı; Dunkerque ile Provence ağır hasar gördü, Strasbourg ise ateş hattını yararak Toulon'a kaçmayı başardı. Toplam 1.297 Fransız denizci hayatını kaybetti. Aynı gün Portsmouth ve Plymouth'taki Fransız gemilerine baskın yapılarak el kondu. İskenderiye'de ise İngiliz komutan Amiral Andrew Cunningham, Amiral René-Émile Godfroy ile anlaşarak Fransız filosunu kan dökülmeden hareketsiz bıraktı. 8 Temmuz'da uçak gemisinden kalkan uçaklar Dakar'daki Richelieu zırhlısını vurdu.",
+          "Siyasi sarsıntı çok büyük oldu. Pétain hükümeti İngiltere ile diplomatik ilişkilerini kesti; Dunkerque'den beri zaten keskinleşmiş olan Fransız öfkesi, General de Gaulle'ün Özgür Fransızlara gönüllü bulmasını zorlaştırdı. Buna karşılık dünyanın geri kalanı, özellikle de Washington, İngiltere'nin barış istemek yerine gerekirse acımasızca savaşmayı sürdüreceğini gördü. Churchill daha sonra bunu hayatında içinde bulunduğu en nefret edilesi ve en acı karar olarak nitelendirdi. 4 Temmuz'da olayı Avam Kamarası'nda anlattığında bütün partilerden milletvekilleri ayağa kalkıp onu alkışladı; pek çok Muhafazakâr ilk kez ona içtenlikle destek veriyordu.",
+          "Bu arada İngiltere'nin Mussolini İtalyası'na karşı savaşı da hızlanıyordu. 9 Temmuz'da Kalabriya açıklarında Cunningham'ın Akdeniz Filosu İtalyan savaş filosuyla karşılaştı; HMS Warspite'tan atılan bir mermi Giulio Cesare zırhlısını çok uzak bir mesafeden vurdu ve İtalyanlar sis perdesi arkasında geri çekildi. 19 Temmuz'da Avustralya kruvazörü HMAS Sydney, Girit'teki Spada Burnu açıklarında İtalyan kruvazörü Bartolomeo Colleoni'yi batırdı. Doğu Afrika'da Eritre ve Habeşistan'dan gelen İtalyan birlikleri 4 Temmuz'da Sudan sınırındaki Kassala ve Gallabat karakollarını, ayın ilerleyen günlerinde de Kenya'daki Moyale'yi aldı. Kazanımlar küçüktü ama Mussolini'nin kendi \"paralel savaşını\" yürütmeye kararlı olduğunu gösteriyordu."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Vichy: Üçüncü Cumhuriyet Kendi Sonunu Oyluyor",
+        "paragraphs": [
+          "Mütareke Fransa'yı ikiye böldü. Alman birlikleri kuzeyi, Paris'i ve bütün Atlantik kıyısını, yani ülkenin kabaca beşte üçünü işgal etti; bir Fransız hükümeti ise güney bölgesi ile sömürgeler ve donanma üzerindeki yetkisini korudu. Bordeaux ve Clermont-Ferrand'daki kısa duraklardan sonra hükümet 1 Temmuz'da, çok sayıda oteli bakanlıklara yer sağlayabilen kaplıca kasabası Vichy'ye yerleşti. Burada başbakan yardımcısı Pierre Laval, parlamenterleri cumhuriyetin iflas ettiğine ve yerini seksen dört yaşındaki Mareşal Pétain önderliğinde yeni bir düzene bırakması gerektiğine ikna etmek için kulis yaptı. Pétain, 1916'daki Verdun Muharebesi'nin kahramanı olarak büyük saygı görüyordu.",
+          "10 Temmuz'da Temsilciler Meclisi ile Senato, Vichy'nin Büyük Gazinosu'nda Ulusal Meclis olarak birlikte toplandı. 80'e karşı 569 oyla, yeni bir anayasa hazırlamak üzere \"Mareşal Pétain'in yetkisi ve imzası altındaki Cumhuriyet hükümetine tüm yetkileri\" verdiler. Pek çok parlamenter salonda yoktu. Édouard Daladier ve Georges Mandel'in de aralarında bulunduğu bir grup, savaşı oradan sürdürmek umuduyla Haziran'da Massilia gemisiyle Kuzey Afrika'ya gitmiş ve kaçak ilan edilmişti. Hayır oyu veren seksen kişi, sonradan \"Vichy'nin 80'i\" olarak onurlandırılacak küçük ve cesur bir azınlıktı.",
+          "Ertesi gün Pétain, kendisini neredeyse sınırsız yasama ve yürütme yetkisine sahip \"Fransız Devleti Başkanı\" yapan bir dizi \"anayasal kararname\" imzaladı. Parlamento süresiz olarak tatile gönderildi; resmî belgelerde \"Cumhuriyet\" sözcüğü kayboldu ve yerini \"Fransız Devleti\" aldı. Devrimden kalma \"Özgürlük, Eşitlik, Kardeşlik\" şiarının yerine \"Çalışma, Aile, Vatan\" geldi. Laval, Pétain'in halefi olarak belirlendi. Yeni rejim bir \"Ulusal Devrim\" vaat ediyordu: otoriter, Katolik ve kırsal değerlere dayanan, parlamentoya, sendikalara, masonlara ve yabancılara düşman bir düzen. 22 Temmuz tarihli bir yasa, 1927'den beri verilen bütün vatandaşlıkların yeniden incelenmesini emretti; bu, kısa süre sonra Fransa Yahudilerini vuracak dışlanmanın ilk işaretlerinden biriydi.",
+          "Londra'da General Charles de Gaulle'ün Özgür Fransızları yalnızca birkaç bin kişiden oluşuyordu. Temmuz'da bir Vichy askerî mahkemesi de Gaulle'ü gıyabında hapis cezasına çarptırdı; Ağustos başında başka bir divan-ı harp onu ölüme mahkûm etti. Yenilginin sersemlettiği Fransızların çoğu, yaşlı mareşalin kendilerini koruyacağına güveniyordu. Vichy'nin işgale yalnızca katlanmakla kalmayıp Hitler'in Avrupa'sında kendine etkin biçimde yer arayacağını henüz pek az kişi anlamıştı. Bu sırada Almanlar Alsace'ı ve Lorraine'in bir bölümünü ilhak edilmiş topraklar gibi yönetiyor, buralara Nazi Gauleiter'leri atıyor ve istenmeyen saydıkları insanları Vichy Fransası'na sürüyordu."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Kanal Muharebesi: Britanya Muharebesi Başlıyor",
+        "paragraphs": [
+          "Fransa yenilince Luftwaffe, Manş kıyısındaki, Belçika'daki, Hollanda'daki ve Norveç'teki havaalanlarına yerleşti. Alman planlamacılar, İngiltere'ye yapılacak herhangi bir çıkarmanın ön şartının güney İngiltere semalarında hava hâkimiyeti olduğunda hemfikirdi. Temmuz başında kıyı konvoylarına ve Manş limanlarına saldırmaya başladılar: \"Kanalkampf\", yani Kanal Muharebesi. Amaç hem Manş'ı İngiliz gemilerine kapatmak hem de RAF avcılarını çarpışmaya çekmekti. İngiliz tarihçiler Britanya Muharebesi'nin başlangıcını, Kent kıyısı açıklarındaki bir konvoyun üzerinde büyük bir hava savaşının patlak verdiği 10 Temmuz olarak kabul eder.",
+          "İngiltere'nin savunması, Hava Orgenerali Sir Hugh Dowding komutasındaki Kraliyet Hava Kuvvetleri (RAF) Avcı Komutanlığı'na dayanıyordu. Asıl gücü tek bir silahta değil, bir sistemdeydi. Kıyı boyunca uzanan radar istasyonları zinciri, yaklaşan uçakları daha denizin üzerindeyken tespit edebiliyordu; kıyıyı geçen uçakları Gözcü Kolordusu'nun gönüllüleri izliyordu. Raporlar telefonla süzme odalarına ve harekât odalarına akıyor, buradaki personel büyük masa haritalarının üzerinde işaretleri hareket ettiriyordu. Ardından kontrolörler Hurricane ve Spitfire filolarını önleme için havalandırıyordu. Dünyanın ilk bütünleşik hava savunma ağı olan bu \"Dowding sistemi\", sayıca küçük bir kuvvetin yakıt ve pilot israf edilmeden, sürekli devriyeye gerek kalmadan verimli kullanılmasını sağladı.",
+          "Kâğıt üzerinde üstünlük Almanya'daydı. Luftwaffe'nin İngiltere karşısında kullanıma hazır yaklaşık 2.500 uçağı vardı: Heinkel He 111, Dornier Do 17 ve Junkers Ju 88 bombardıman uçakları, Ju 87 \"Stuka\" pike bombardıman uçakları ile Messerschmitt Bf 109 ve Bf 110 avcıları. Avcı Komutanlığı'nın elindeyse belki 600-700 kullanılabilir avcı uçağı bulunuyordu. Ama Lord Beaverbrook'un yönettiği yeni Uçak Üretimi Bakanlığı'nın zorlamasıyla İngiliz fabrikaları, Alman fabrikalarının kabaca iki katı hızla avcı uçağı üretiyordu. Üstelik İngiltere üzerinde paraşütle atlayan İngiliz pilotlar yeniden uçabiliyor, orada düşürülen Alman mürettebatı ise sonsuza dek kaybediliyordu.",
+          "Temmuz çarpışmaları pahalıya mal olan bir yoklama maçı gibiydi. Stukalar Manş'ta gemileri ve muhripleri batırdı; ay sonunda Amirallik muhriplerini Dover'dan çekmek zorunda kalmıştı. RAF da acı dersler aldı: 19 Temmuz'da 141. Filo'nun taretli Boulton Paul Defiant uçakları Bf 109'ların saldırısına uğradı ve çoğu birkaç dakika içinde düşürüldü. Ay sonunda Almanlar RAF'tan daha fazla uçak kaybetmişti, ancak Avcı Komutanlığı'nın kendisine yönelik belirleyici saldırı henüz başlamamıştı.",
+          "Karada İngiltere işgale hazırlanıyordu. Mayıs'ta kurulan Yerel Savunma Gönüllüleri, Churchill'in ısrarıyla \"Ev Muhafızları\" (Home Guard) adını aldı ve şimdiden bir milyonu çok aşan üyeye ulaştı; bunların çoğu hâlâ yalnızca av tüfekleri, eski tüfekler ya da derme çatma silahlarla donanmıştı. İşgalcileri şaşırtmak için yol levhaları ve istasyon tabelaları söküldü, plajlara mayın döşendi ve dikenli tel çekildi, kırsal kesimi boydan boya kesen \"durdurma hatları\" boyunca beton sığınaklar yükseldi. 19 Temmuz'da Yurt İçi Kuvvetleri'nin komutasını, sabit savunmalar yerine hareketli yedekleri tercih eden General Sir Alan Brooke devraldı."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "\"Akla Çağrı\", Bir Çıkarma Emri ve Doğuya Çevrilen Bakışlar",
+        "paragraphs": [
+          "Hitler, Fransa düştükten sonra İngiltere'nin barış isteyeceğini bekliyordu. Böyle bir teklif gelmeyince 16 Temmuz'da, İngiltere'ye bir çıkarma hazırlanmasını emreden 16 No'lu Direktifi imzaladı; harekâtın şifre adı \"Seelöwe\", yani Deniz Aslanı'ydı. Amaç, İngiltere'yi savaşın sürdürülebileceği bir üs olmaktan çıkarmak ve gerekirse tamamen işgal etmekti. Silahlı kuvvetler en başından anlaşmazlığa düştü: Ordu güney kıyısının büyük bölümüne yayılan geniş bir çıkarma istiyordu; Norveç açıklarındaki kayıplarla ağır biçimde zayıflamış olan donanma ise ancak dar bir koridoru koruyabileceğini söylüyordu. İki taraf da Luftwaffe gökyüzüne hâkim olmadan hiçbir şey yapılamayacağında birleşiyordu.",
+          "19 Temmuz'da Hitler, Berlin'deki Kroll Operası'nda toplanan Reichstag'a hitap etti. Uzun bir zafer konuşmasında on iki generali mareşalliğe yükseltti, Göring'i \"Reichsmarschall\" yaptı ve İngiltere'ye \"akla çağrı\" dediği bir seslenişte bulundu. Ancak hiçbir somut şart önermedi. Bir saat geçmeden gazeteci Sefton Delmer, BBC'nin Almanca yayınında kendi inisiyatifiyle bu çağrıyı alaycı bir dille reddetti; resmî yanıtı ise 22 Temmuz'da Lord Halifax verdi. Luftwaffe daha sonra konuşmanın metnini \"Akla Son Çağrı\" başlıklı bir bildiri olarak İngiltere üzerine attı.",
+          "İngiltere umudunu dayanıklılığa, ablukaya, bombardımana, İmparatorluğun kaynaklarına ve zamanla da ABD'ye bağlamıştı. Aynı zamanda işgal altındaki Avrupa'da karşılık vermenin yollarını arıyordu. 22 Temmuz'da Savaş Kabinesi, sabotajı örgütlemek ve direniş hareketlerine yardım etmek için Özel Harekât Birimi'ni (SOE) onayladı; Churchill birimden sorumlu bakan Hugh Dalton'a \"Şimdi Avrupa'yı ateşe verin\" dedi. Atlantik'in öte yakasında Roosevelt üçüncü dönem için yeniden aday gösterildi ve 19 Temmuz'da ABD donanmasının muazzam ölçüde büyütülmesine izin veren İki Okyanus Donanması Yasası'nı imzaladı. Bu inşa programı yıllar alacak, ama sonunda diğer bütün donanmaları gölgede bırakacaktı.",
+          "Ayın en kader belirleyici sözleri 31 Temmuz'da Hitler'in dağ evi Berghof'ta söylendi. Kara Kuvvetleri Kurmay Başkanı General Franz Halder'in notlarına göre Hitler, İngiltere'nin umudunun Rusya ve Amerika olduğunu savundu: Rusya ortadan kaldırılırsa İngiltere kıtadaki son olası müttefikini yitirecek, Japonya da ABD'yi tehdit etmekte serbest kalacaktı. Buradan Rusya'nın \"1941 baharında\", yaklaşık beş ay sürecek bir harekâtla yok edilmesi gerektiği sonucuna vardı. Ordu planlamacıları hemen işe koyuldu. İngiltere'ye çıkarma hâlâ hazırlanıyordu, ama Hitler'in aklı çoktan doğuya dönmüştü."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Stalin Baltık Ülkelerini Topluyor",
+        "paragraphs": [
+          "1939 Nazi-Sovyet Saldırmazlık Paktı'nın gizli protokolleri Estonya, Letonya ve Litvanya'yı Sovyet nüfuz alanına bırakmıştı. Moskova 1939 sonbaharında bu ülkeleri Sovyet askerî üslerini kabul etmeye zorladı. Haziran 1940'ın ortasında, dünya Fransa'nın çöküşünü izlerken Sovyet hükümeti üç ülkenin hükümetlerini kendisine karşı komplo kurmakla suçladı ve ültimatomlar verdi; Kızıl Ordu neredeyse hiç direnişle karşılaşmadan içeri girdi. Haziran sonunda Romanya da Besarabya ile Kuzey Bukovina'yı teslim etmek zorunda kaldı. Almanya batıyla meşgulken Stalin, paktın kendisine vaat ettiği her şeyi topluyordu.",
+          "Moskova'dan gelen özel temsilciler, Tallinn'de Andrey Jdanov, Riga'da Andrey Vişinski ve Kaunas'ta Vladimir Dekanozov, \"halk hükümetleri\" kurdu. 14-15 Temmuz'da yalnızca onaylı tek bir aday listesinin bulunduğu seçimler yapıldı; resmî sonuçlar çok yüksek katılım ve neredeyse oybirliğiyle destek ilan etti. 21 Temmuz'da yeni meclisler sovyet cumhuriyetleri ilan etti ve SSCB'ye katılma başvurusunda bulundu; SSCB onları Ağustos başında resmen \"kabul etti\". Yaklaşık altı milyon insan, hiçbir özgür seçim yapmadan yönetici değiştirmiş oldu.",
+          "Sovyet gizli polisi NKVD, politikacıları, subayları, polis yöneticilerini ve düşman sayılan diğer kişileri tutuklamaya başladı. Letonya ve Estonya'nın cumhurbaşkanları Kārlis Ulmanis ile Konstantin Päts Sovyetler Birliği'nin iç bölgelerine sürüldü ve ikisi de tutsaklık içinde öldü; Litvanya Cumhurbaşkanı Antanas Smetona ise yurt dışına kaçtı. Sıradan yurttaşların kitlesel sürgünü Haziran 1941'de gelecekti. 23 Temmuz'da ABD bu ilhakı tanımayacağını açıkladı; Batılı devletlerin çoğuyla birlikte sürdürdüğü bu politika, Baltık ülkeleri 1991'de bağımsızlıklarını yeniden kazanana kadar sürdü."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Japonya Güneye Dönüyor",
+        "paragraphs": [
+          "Almanya'nın zaferleri, Tokyo'daki birçok subayın gözünde \"altın bir fırsat\" yaratmıştı. Fransa ve Hollanda yenilmişti; Çinhindi'ndeki ve Doğu Hint Adaları'ndaki zengin sömürgeleri sahipsiz kalmış gibi görünüyordu; İngiltere ise varlık savaşı veriyordu. 1937'den beri Çin'de bataklığa saplanmış olan Japon ordusu, Çan Kay-şek hükümetinin savaşmayı sürdürmesini sağlayan ikmal yollarını kesmek istiyordu. Haziran'da Çinhindi'ndeki Fransız yönetimi Çin'e transit geçişi durdurmayı ve Japon denetçilerini kabul etmeyi zaten kabullenmişti. Şimdi Tokyo, İngiltere'den Burma Yolu'nu kapatmasını istiyordu. Bu yol, Burma'daki Lashio'dan Çin'deki Kunming'e uzanan, yaklaşık 1.100 kilometrelik dağlık bir kamyon yoluydu.",
+          "Evde işgal tehdidiyle karşı karşıyayken Asya'da bir savaşı göze alamayan İngiltere, 17 Temmuz'da yolu savaş malzemesine üç ay süreyle kapatmayı kabul etti; bu süre muson yağmurları mevsimine denk geliyordu. Çan Kay-şek'in Çin'ine yalnızca Sovyet Orta Asya'sından gelen uzun yol ve hava yoluyla taşınan küçük miktarlar kaldı. Kapatma kararı Çinlileri derin bir hayal kırıklığına uğrattı ve bunu yeni bir yatıştırma örneği olarak gören Amerikan kamuoyunu tedirgin etti.",
+          "Tokyo'da ordu, 16 Temmuz'da kendi bakanını geri çekerek Amiral Yonai Mitsumasa'nın temkinli kabinesini düşürdü. 22 Temmuz'da Prens Konoe Fumimaro ikinci hükümetini kurdu; dışişlerine konuşkan ve Mihver yanlısı Matsuoka Yōsuke, ordu bakanlığına General Tōjō Hideki getirildi. 26 Temmuz'da kabine, \"Büyük Doğu Asya'da Yeni Düzen\" çağrısı yapan \"Temel Ulusal Politika İlkeleri\"ni kabul etti; ertesi gün bakanlar ve askerî şeflerden oluşan bir koordinasyon toplantısı, uygun bir fırsat doğarsa güç kullanarak güneye ilerlenmesini onayladı. Washington buna uçak yakıtı ve yüksek kaliteli hurda metal ihracatını kısıtlayarak karşılık verdi. Bu, sonraki yıl boyunca giderek sıkılaşacak ekonomik baskının ilk adımıydı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Zulüm: Madagaskar Planı ve Romanya'daki Şiddet",
+        "paragraphs": [
+          "İşgal altındaki Polonya'da Yahudilerin mallarına el konmuş, zorla çalıştırılmaya başlanmışlardı; Łódź'de ise ilkbahardan beri kapatılmış bir gettoda yaşamaya mahkûm edilmişlerdi. Fransa'nın düşüşü, Nazi planlamacılarını daha büyük tasarılar kurmaya yöneltti. 1940 yazında Alman Dışişleri Bakanlığı'ndan başta Franz Rademacher olmak üzere bazı yetkililer ile Reinhard Heydrich'in Reich Güvenlik Ana Dairesi'nde ayrıntılar üzerinde çalışan Adolf Eichmann, \"Madagaskar Planı\"nı hazırladı. Buna göre İngiltere ile barış yapıldıktan sonra Avrupa'daki yaklaşık dört milyon Yahudi, Fransa'nın sömürgesi olan Madagaskar adasına gemilerle taşınacak ve orada SS polisinin denetiminde tutulacaktı.",
+          "Tarihçiler bu planı insani bir alternatif olarak değil, cinayet içeren bir fantezi olarak değerlendirir: Ada bu kadar insanı barındıramazdı ve kitlesel ölüm fikrin özünde vardı. Plan ayrıca İngiltere'nin yenilgisine ve deniz yollarının denetimine bağlıydı; İngiltere barışı reddedince unutulup gitti. Önemi, ortaya koyduğu gerçekte yatar: Nazi yönetimi daha o tarihte Avrupa Yahudilerini tümüyle ortadan kaldırmayı düşünüyordu. Bu sırada Alman yetkililer, ilhak edilen Alsace ve Lorraine topraklarından Yahudileri ve istenmeyen saydıkları başka insanları Vichy Fransası'na sürüyordu.",
+          "Romanya'da Besarabya ile Kuzey Bukovina'nın SSCB'ye zorla bırakılması, milliyetçi propagandanın bu aşağılanmadan haksız yere sorumlu tuttuğu Yahudilere karşı şiddeti tetikledi. Haziran sonunda ve 1 Temmuz'da geri çekilen Rumen askerleri ve yerel kalabalıklar Galați ve Dorohoi'de Yahudi sivilleri öldürdü; ölü sayısına ilişkin tahminler birkaç düzineden birkaç yüze kadar uzanır. Bu pogromlar, Romanya devletinin 1941'de SSCB'ye karşı savaşa katıldıktan sonra işleyeceği çok daha büyük suçların habercisiydi."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Değişen Dünyada Gayrimuhariplik",
+      "paragraphs": [
+        "Fransa'nın çöküşü, Türkiye'nin güvenlik politikasının iki ayağından birini yıktı. Ekim 1939'da imzalanan Türk-İngiliz-Fransız Üçlü İttifak Antlaşması'na göre Türkiye, savaş Akdeniz'e sıçrarsa müttefiklerine yardım edeceğine söz vermişti. İtalya 10 Haziran'da savaşa girince Ankara'dan harekete geçmesi istenebilirdi. Bunun yerine hükümet, Türkiye'yi Sovyetler Birliği ile savaşa sürükleyebilecek her türlü eylemden muaf tutan 2 No'lu Protokol'e dayandı ve \"gayrimuharip\" olduğunu açıkladı: İlke olarak İngiltere'nin müttefiki, uygulamada savaşın dışında. Fransa'nın yok oluşu, Anadolu kıyısının birkaç kilometre açığındaki Oniki Ada'da bulunan İtalyan üsleri ve Balkanlar'a yayılan Alman gücü karşısında Türkiye'nin konumu, Cumhuriyet'in kuruluşundan beri hiç olmadığı kadar savunmasız görünüyordu.",
+        "Temmuz başında Berlin, Haziran'da La Charité-sur-Loire'da ele geçirilen Fransız Genelkurmay belgelerini propaganda amacıyla kullandı. Yayımlanan ve daha sonra resmî bir Alman \"Beyaz Kitap\"ında toplanan belgeler, İngiltere ve Fransa'nın 1940 başında Sovyetler Birliği'nin petrol merkezleri Bakü ile Batum'u bombalama planlarını gözler önüne seriyor, Türk yöneticilerinin bu planlardan haberdar olduğunu ima ediyordu. Ankara açısından zamanlama bundan daha kötü olamazdı. Hâlâ Almanya'nın ortağı olan Sovyetler Birliği Besarabya'yı yeni almış, Baltık ülkelerini yutmaktaydı. Bu açıklamalar, Türkiye'nin Kafkasya'ya karşı bir sıçrama tahtası olabileceği yönündeki Sovyet kuşkularını beslerken, Moskova ile Berlin'in bir gün Boğazlar meselesini Türkiye'nin başının üstünden çözebileceği yolundaki Türk korkularını da artırdı.",
+        "İçeride Başbakan Refik Saydam hükümeti büyük bir orduyu silah altında tutuyor, Ocak 1940'ta çıkarılan Millî Korunma Kanunu'nun verdiği geniş yetkilerle fiyatları belirliyor, mallara el koyuyor ve iş gücünü yönlendiriyordu. Seferberlik erkekleri tarlalardan kopardı ve fiyatları yükseltti; kıtlık, istifçilik ve vurgunculuk gündelik şikâyet konuları hâline geldi. Millî Şef İsmet İnönü ile Dışişleri Bakanı Şükrü Saracoğlu, Hitler'in Ankara Büyükelçisi Franz von Papen'in Türkiye'nin İngiltere ile bağlarını gevşetmeye çalıştığı Berlin'le iletişim kanallarını açık tutarken Londra'ya da ittifakın yürürlükte olduğu güvencesini veriyordu. 1939'da ciddi biçimde sekteye uğrayan Almanya ile ticaret, yaz boyunca yeniden canlanmaya başladı."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Eylemimizin yargısını güvenle Parlamento'ya bırakıyorum. Onu millete bırakıyorum, Birleşik Devletler'e bırakıyorum. Onu dünyaya ve tarihe bırakıyorum.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1940-07-04",
+        "context": "Mers-el-Kebir'deki Fransız filosuna yönelik harekât hakkında Avam Kamarası'nda yaptığı açıklamanın kapanışı.",
+        "sourceIds": [
+          "g03-040",
+          "g03-122"
+        ]
+      },
+      {
+        "quote": "Hiçbir şart aramayacağız, hiçbir pazarlığa göz yummayacağız; merhamet gösterebiliriz, ama merhamet dilemeyeceğiz.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1940-07-14",
+        "context": "\"Meçhul Askerlerin Savaşı\" olarak bilinen BBC radyo konuşması.",
+        "sourceIds": [
+          "g03-041",
+          "g03-122"
+        ]
+      },
+      {
+        "quote": "İngiltere, askerî açıdan umutsuz durumuna rağmen hâlâ uzlaşmaya hazır olduğuna dair hiçbir işaret vermediğinden, ona karşı bir çıkarma harekâtı hazırlamaya ve gerekirse gerçekleştirmeye karar verdim.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer ve Wehrmacht Başkomutanı",
+        "date": "1940-07-16",
+        "context": "Deniz Aslanı Harekâtı'na ilişkin 16 No'lu Führer Direktifi'nin giriş cümlesi (çeviri).",
+        "sourceIds": [
+          "g03-043",
+          "g03-037"
+        ]
+      },
+      {
+        "quote": "Bu çağrıyı yapabilecek konumda olduğumu düşünüyorum, çünkü lütuf dilenen bir mağlup değil, akıl adına konuşan bir galibim. Bu savaşın sürmesi için hiçbir neden göremiyorum.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer ve Reich Şansölyesi",
+        "date": "1940-07-19",
+        "context": "Berlin'deki Kroll Operası'nda toplanan Reichstag'da yaptığı konuşma (çeviri).",
+        "sourceIds": [
+          "g03-042",
+          "g03-039"
+        ]
+      },
+      {
+        "quote": "Bu nedenle Rusya'nın yok edilmesi bu mücadelenin bir parçası hâline getirilmelidir. 1941 baharı.",
+        "speaker": "Adolf Hitler (General Franz Halder'in notlarına göre)",
+        "role": "Führer; Halder Kara Kuvvetleri Kurmay Başkanıydı",
+        "date": "1940-07-31",
+        "context": "Halder'in Berghof toplantısında Hitler'in sözlerine ilişkin günlük notları (çeviri).",
+        "sourceIds": [
+          "g03-038"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Robert O. Paxton",
+        "work": "Vichy France: Old Guard and New Order, 1940–1944 (1972)",
+        "point": "Paxton, Alman ve Fransız arşivlerine dayanarak iş birliğinin çaresiz bir Fransa'ya zorla dayatılmadığını gösterdi. Vichy'nin yöneticileri, Hitler'in Avrupa'sında ayrıcalıklı bir yer kazanmayı ve içeride kendi otoriter \"Ulusal Devrim\"lerini serbestçe uygulamayı umarak bu yolu kendileri seçti. 10 Temmuz oylaması bu tercihin başlangıç noktasıydı.",
+        "sourceIds": [
+          "g03-020"
+        ]
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "Fateful Choices: Ten Decisions That Changed the World, 1940–1941 (2007)",
+        "point": "Kershaw, Hitler'in Sovyetler Birliği'ne saldırma kararının Temmuz 1940'ta İngiltere'nin barışı reddetmesine verilen bir yanıt olarak nasıl şekillendiğini izler: Hitler SSCB'yi yok ederek İngiltere'nin kıtadaki son umudunu ortadan kaldırmayı ve Almanya'nın geleceğini güvenceye almayı umuyordu. Böylece stratejik bir çıkmaz, doğuda bir fetih savaşına dönüştü.",
+        "sourceIds": [
+          "g03-011",
+          "g03-038"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality (1989)",
+        "point": "Deringil, İnönü'nün politikasını \"etkin tarafsızlık\" olarak tanımlar: Bu, edilgen bir bekleyiş değil, Türkiye'yi savaşın dışında tutmak için İngiltere, Almanya ve SSCB arasında sürekli bir denge kurma çabasıydı. Fransa'nın düşüşünden sonra Ankara, İngiliz ittifakını resmen yaşatırken savaşa girmemesini antlaşmanın Sovyetler Birliği'ne ilişkin protokolüyle gerekçelendirdi.",
+        "sourceIds": [
+          "g03-013"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "1.297",
+        "label": "3 Temmuz'da Mers-el-Kebir'de ölen Fransız denizci sayısı (yaklaşık bini Bretagne zırhlısında)"
+      },
+      {
+        "value": "569'a karşı 80",
+        "label": "10 Temmuz'da Pétain'e tam yetki veren Fransız Ulusal Meclisi oylaması"
+      },
+      {
+        "value": "≈ 2.500",
+        "label": "1940 yazında İngiltere karşısında kullanıma hazır Luftwaffe uçağı (tahminler değişir)"
+      },
+      {
+        "value": "≈ 600-700",
+        "label": "Temmuz 1940'ta RAF Avcı Komutanlığı'nın kullanılabilir avcı uçağı (tahminler değişir)"
+      },
+      {
+        "value": "12",
+        "label": "Hitler'in 19 Temmuz'da mareşalliğe yükselttiği general sayısı"
+      },
+      {
+        "value": "≈ 6 milyon",
+        "label": "Sovyet yönetimi altına giren Estonya, Letonya ve Litvanya nüfusu"
+      },
+      {
+        "value": "3 ay",
+        "label": "İngiltere'nin Burma Yolu'nu Çin'e kapatmayı kabul ettiği süre"
+      }
+    ],
+    "whyItMatters": "Temmuz 1940, sonraki bir yılın biçimini belirledi. İngiltere Fransız filosuna ateş açarak ve Hitler'in \"akla çağrısı\"nı reddederek ikinci bir Fransa olmayacağını açıkça gösterdi; Britanya Muharebesi başladı. Vichy'de yenik düşmüş bir demokrasi kendi eliyle diktatörlüğe geçti ve iş birliğinin yolunu açtı. İngiltere'yi ne ikna edebilen ne de henüz işgal edebilen Hitler, düşüncelerini Sovyetler Birliği'ne çevirdi: 31 Temmuz'da Berghof'ta kayda geçen karar, doğrudan tarihin en büyük ve en kanlı harekâtına götürdü. Stalin'in Baltık ülkelerine el koyması ve Japonya'nın güneye yönelmesi savaşın küreselleştiğini gösteriyordu; Türkiye gibi tarafsızlar ise giderek daralan bir yolda ilerlemek zorundaydı."
+  },
+  "sourceIds": [
+    "g03-001",
+    "g03-003",
+    "g03-004",
+    "g03-005",
+    "g03-006",
+    "g03-007",
+    "g03-008",
+    "g03-010",
+    "g03-011",
+    "g03-012",
+    "g03-013",
+    "g03-014",
+    "g03-015",
+    "g03-016",
+    "g03-017",
+    "g03-019",
+    "g03-020",
+    "g03-021",
+    "g03-022",
+    "g03-023",
+    "g03-024",
+    "g03-027",
+    "g03-029",
+    "g03-030",
+    "g03-031",
+    "g03-032",
+    "g03-035",
+    "g03-037",
+    "g03-038",
+    "g03-039",
+    "g03-040",
+    "g03-041",
+    "g03-042",
+    "g03-043",
+    "g03-057",
+    "g03-058",
+    "g03-060",
+    "g03-063",
+    "g03-065",
+    "g03-066",
+    "g03-067",
+    "g03-068",
+    "g03-069",
+    "g03-070",
+    "g03-071",
+    "g03-077",
+    "g03-078",
+    "g03-087",
+    "g03-088",
+    "g03-090",
+    "g03-093",
+    "g03-114",
+    "g03-119",
+    "g03-120",
+    "g03-122",
+    "g03-126"
+  ]
+}

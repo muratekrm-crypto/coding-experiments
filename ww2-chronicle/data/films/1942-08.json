@@ -1,0 +1,95 @@
+{
+  "id": "1942-08",
+  "title": { "en": "Islands and Rivers", "tr": "Adalar ve Nehirler" },
+  "logline": {
+    "en": "From the beaches of Guadalcanal to a burning Stalingrad, August 1942 opens the battles that will decide the war — while India rises and Churchill faces Stalin.",
+    "tr": "Guadalcanal kumsallarından alevler içindeki Stalingrad'a, Ağustos 1942 savaşın kaderini belirleyecek muharebeleri başlatır; bu sırada Hindistan ayaklanır, Churchill de Stalin'le yüz yüze gelir."
+  },
+  "newCharacters": [
+    { "id": "gandhi", "name": { "en": "Mohandas K. Gandhi", "tr": "Mohandas K. Gandhi" }, "look": "Slight, bald man of 72 with round wire-rimmed spectacles and a grey moustache; bare-chested in a white homespun dhoti and shawl, speaking quietly from a low platform" }
+  ],
+  "scenes": [
+    {
+      "kit": "landing",
+      "params": { "beach": "jungle-coast", "time": "dawn" },
+      "caption": { "en": "GUADALCANAL · 7 AUGUST 1942", "tr": "GUADALCANAL · 7 AĞUSTOS 1942" },
+      "characters": ["soldier_us"],
+      "action": "Landing boats grind onto a palm-fringed beach under a smoky dawn; Marines wade ashore toward a silent jungle and a half-built airstrip.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "7 August: US Marines land on Guadalcanal — America's first offensive of the war.", "tr": "7 Ağustos: ABD deniz piyadeleri Guadalcanal'a çıkar. Bu, Amerika'nın savaştaki ilk taarruzudur." },
+        { "speaker": "narrator", "type": "narration", "en": "They seize a half-built Japanese airfield. They will call it Henderson Field.", "tr": "Yarım kalmış bir Japon havaalanını ele geçirirler. Adını Henderson Sahası koyacaklardır." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "rally", "crowd": true },
+      "caption": { "en": "BOMBAY · 8 AUGUST 1942", "tr": "BOMBAY · 8 AĞUSTOS 1942" },
+      "characters": ["gandhi", "crowd"],
+      "action": "Lamplight over a vast open-air gathering; Gandhi speaks softly from a low platform as thousands lean in to listen.",
+      "lines": [
+        { "speaker": "gandhi", "type": "quote", "sourceIds": ["g07-067"], "en": "Here is a mantra, a short one, that I give you.", "tr": "İşte size vereceğim bir mantra, kısa bir mantra." },
+        { "speaker": "gandhi", "type": "quote", "sourceIds": ["g07-067"], "en": "The mantra is: ‘Do or Die’.", "tr": "Mantra şudur: “Yap ya da Öl.”" },
+        { "speaker": "gandhi", "type": "quote", "sourceIds": ["g07-067"], "en": "We shall either free India or die in the attempt.", "tr": "Ya Hindistan'ı özgürleştireceğiz ya da bu uğurda öleceğiz." },
+        { "speaker": "narrator", "type": "narration", "en": "Before dawn, Gandhi and the Congress leaders are arrested. India erupts.", "tr": "Şafaktan önce Gandhi ve Kongre liderleri tutuklanır. Hindistan ayağa kalkar." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "surface-battle", "time": "night", "weather": "storm" },
+      "caption": { "en": "SAVO ISLAND · 9 AUGUST 1942 · 01:40", "tr": "SAVO ADASI · 9 AĞUSTOS 1942 · 01.40" },
+      "characters": ["sailor"],
+      "action": "Flares hang over a black sea; searchlights snap on and torpedo tracks streak toward the silhouettes of Allied cruisers, which erupt in flame.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Two nights later, Japanese cruisers strike the Allied screen off Savo Island.", "tr": "İki gece sonra Japon kruvazörleri Savo Adası açıklarında Müttefik perdesine saldırır." },
+        { "speaker": "narrator", "type": "narration", "en": "Four Allied heavy cruisers are sunk; about 1,000 sailors die. The Marines are left alone.", "tr": "Dört Müttefik ağır kruvazörü batar; yaklaşık 1.000 denizci ölür. Deniz piyadeleri yalnız kalır." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "kremlin", "action": "discussion", "time": "night" },
+      "caption": { "en": "MOSCOW · THE KREMLIN · 12 AUGUST 1942", "tr": "MOSKOVA · KREMLİN · 12 AĞUSTOS 1942" },
+      "characters": ["churchill", "stalin"],
+      "action": "A long green-baize table under a single lamp; Churchill sketches a crocodile on a sheet of paper and slides it across to an unsmiling Stalin.",
+      "lines": [
+        { "speaker": "churchill", "type": "reported", "sourceIds": ["g07-039"], "en": "It was like carrying a large lump of ice to the North Pole.", "tr": "Kuzey Kutbu'na koca bir buz kütlesi taşımak gibiydi." },
+        { "speaker": "narrator", "type": "narration", "en": "Churchill brings bad news: no second front in France in 1942. Then he reveals the landing in North Africa.", "tr": "Churchill kötü haber getirir: 1942'de Fransa'da ikinci cephe yok. Ardından Kuzey Afrika çıkarmasını açıklar." },
+        { "speaker": "stalin", "type": "reported", "sourceIds": ["g07-039"], "en": "May God prosper this undertaking.", "tr": "Tanrı bu teşebbüsü başarıya ulaştırsın." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "lamp", "background": "map" },
+      "caption": { "en": "EL ALAMEIN · 13 AUGUST 1942", "tr": "EL ALAMEYN · 13 AĞUSTOS 1942" },
+      "characters": ["montgomery"],
+      "action": "In a sand-blown caravan, the new commander stands before a map of the Alamein line, pointer in hand, his eyes hard and bright.",
+      "lines": [
+        { "speaker": "montgomery", "type": "quote", "sourceIds": ["g07-065", "g07-066"], "en": "Here we will stand and fight; there will be no further withdrawal.", "tr": "Burada durup savaşacağız; artık geri çekilme olmayacak." },
+        { "speaker": "narrator", "type": "narration", "en": "On 30 August Rommel attacks at Alam Halfa. Warned by decoded signals, Montgomery is waiting.", "tr": "30 Ağustos'ta Rommel Alam Halfa'da saldırır. Çözülen mesajlarla uyarılan Montgomery onu beklemektedir." }
+      ]
+    },
+    {
+      "kit": "landing",
+      "params": { "beach": "dieppe", "time": "dawn" },
+      "caption": { "en": "DIEPPE · 19 AUGUST 1942", "tr": "DIEPPE · 19 AĞUSTOS 1942" },
+      "characters": ["soldier_uk"],
+      "action": "Tanks bog down on steep shingle beneath white cliffs; smoke drifts over stranded landing craft as the tide rises.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "19 August, Dieppe: about 6,000 men, most of them Canadians, storm a fortified French port.", "tr": "19 Ağustos, Dieppe: Çoğu Kanadalı yaklaşık 6.000 asker, tahkimatlı bir Fransız limanına saldırır." },
+        { "speaker": "narrator", "type": "narration", "en": "By afternoon, more than 3,300 Canadians are dead, wounded or captured.", "tr": "Öğleden sonra 3.300'ü aşkın Kanadalı ölmüş, yaralanmış ya da esir düşmüştür." }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "stalingrad", "state": "burning", "time": "dusk" },
+      "caption": { "en": "STALINGRAD · 23 AUGUST 1942", "tr": "STALİNGRAD · 23 AĞUSTOS 1942" },
+      "characters": ["civilian_woman"],
+      "action": "Bombers drone over the Volga; oil tanks explode on the bank and the river glows red beneath towers of black smoke.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "23 August: German tanks reach the Volga just north of Stalingrad.", "tr": "23 Ağustos: Alman tankları Stalingrad'ın hemen kuzeyinde Volga'ya ulaşır." },
+        { "speaker": "narrator", "type": "narration", "en": "The Luftwaffe sets the city ablaze. Thousands of civilians die.", "tr": "Luftwaffe şehri ateşe verir. Binlerce sivil hayatını kaybeder." },
+        { "speaker": "narrator", "type": "narration", "en": "Far to the south, German mountain troops plant their flag on Mount Elbrus.", "tr": "Çok daha güneyde Alman dağ birlikleri Elbruz Dağı'na bayraklarını diker." }
+      ]
+    }
+  ],
+  "sourceIds": ["g07-067", "g07-039", "g07-065", "g07-066", "g07-060", "g07-061", "g07-063", "g07-064", "g07-027"]
+}

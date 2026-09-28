@@ -1,0 +1,135 @@
+{
+  "id": "1945-01",
+  "title": { "en": "Winter of Flight", "tr": "Kaçış Kışı" },
+  "logline": {
+    "en": "As the Red Army storms from the Vistula to the Oder, the camps are emptied, Auschwitz is liberated and a nation of refugees takes to the ice and the sea.",
+    "tr": "Kızıl Ordu Vistül'den Oder'e atılırken kamplar boşaltılır, Auschwitz kurtarılır ve bir mülteci seli buza ve denize açılır."
+  },
+  "scenes": [
+    {
+      "kit": "landing",
+      "params": { "beach": "jungle-coast", "time": "dawn" },
+      "caption": { "en": "LINGAYEN GULF, LUZON · 9 JANUARY 1945", "tr": "LINGAYEN KÖRFEZİ, LUZON · 9 OCAK 1945" },
+      "characters": ["soldier_us"],
+      "action": "Landing craft grind onto grey sand under a smoky dawn; offshore, a burning kamikaze streaks down towards a battleship.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "9 January 1945. The US Sixth Army lands on Luzon: 68,000 men come ashore on the first day.",
+          "tr": "9 Ocak 1945. ABD 6. Ordusu Luzon'a çıkar: İlk gün 68.000 asker karaya ayak basar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The beaches are almost silent. The danger comes from the sky, as kamikaze pilots dive onto the fleet.",
+          "tr": "Kumsallar neredeyse sessizdir. Tehlike gökten gelir: Kamikaze pilotları filonun üzerine dalar." }
+      ]
+    },
+    {
+      "kit": "map",
+      "params": {
+        "region": "east-europe",
+        "markers": [
+          { "name": { "en": "Sandomierz bridgehead", "tr": "Sandomierz köprübaşı" }, "lon": 21.75, "lat": 50.68, "kind": "battle" },
+          { "name": { "en": "Warsaw", "tr": "Varşova" }, "lon": 21.01, "lat": 52.23, "kind": "city" },
+          { "name": { "en": "Auschwitz", "tr": "Auschwitz" }, "lon": 19.20, "lat": 50.03, "kind": "massacre" },
+          { "name": { "en": "Königsberg", "tr": "Königsberg" }, "lon": 20.51, "lat": 54.71, "kind": "siege" },
+          { "name": { "en": "Oder at Kienitz", "tr": "Kienitz'de Oder" }, "lon": 14.44, "lat": 52.66, "kind": "battle" },
+          { "name": { "en": "Berlin", "tr": "Berlin" }, "lon": 13.40, "lat": 52.52, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [21.7, 50.6], "to": [17.0, 51.1], "side": "soviet" },
+          { "from": [21.3, 51.7], "to": [14.5, 52.6], "side": "soviet" },
+          { "from": [22.4, 54.6], "to": [20.6, 54.7], "side": "soviet" }
+        ]
+      },
+      "caption": { "en": "12–31 JANUARY 1945", "tr": "12–31 OCAK 1945" },
+      "characters": [],
+      "action": "Red arrows burst out of the Vistula bridgeheads and race west; Warsaw's marker flickers from grey to red; the arrows halt on the Oder.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "12 January. From the Vistula bridgeheads, more than two million Soviet soldiers attack.",
+          "tr": "12 Ocak. Vistül köprübaşlarından iki milyonu aşkın Sovyet askeri taarruza geçer." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Ruined Warsaw is liberated on the 17th. On 31 January the Red Army reaches the Oder, 70 km from Berlin.",
+          "tr": "Harabeye dönmüş Varşova 17'sinde kurtarılır. 31 Ocak'ta Kızıl Ordu Oder'dedir; Berlin 70 km ötededir." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "commons", "crowd": false },
+      "caption": { "en": "HOUSE OF COMMONS, LONDON · 18 JANUARY 1945", "tr": "AVAM KAMARASI, LONDRA · 18 OCAK 1945" },
+      "characters": ["churchill"],
+      "action": "Churchill rises at the dispatch box in the dim chamber, papers in hand; rain streaks the tall windows behind the benches.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "In the snows of the Ardennes, Hitler's last offensive in the West has failed.",
+          "tr": "Ardenler'in karları arasında Hitler'in Batı'daki son taarruzu çökmüştür." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g12-032", "g12-033", "g12-093"],
+          "en": "This is undoubtedly the greatest American battle of the war…",
+          "tr": "Bu, kuşkusuz savaşın en büyük Amerikan muharebesidir…" },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g12-032", "g12-033", "g12-093"],
+          "en": "…and will, I believe, be regarded as an ever-famous American victory.",
+          "tr": "…ve inanıyorum ki hep anılacak bir Amerikan zaferi olarak görülecektir." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "snowfield" },
+      "caption": { "en": "AUSCHWITZ · 27 JANUARY 1945", "tr": "AUSCHWITZ · 27 OCAK 1945" },
+      "characters": [],
+      "action": "Endless footprints in the snow lead away from a dark watchtower; the wire fades into white; four riders appear, silhouetted, at the gate.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "From 17 January the SS drives about 60,000 prisoners out of Auschwitz on death marches.",
+          "tr": "17 Ocak'tan itibaren SS, yaklaşık 60.000 tutsağı ölüm yürüyüşleriyle Auschwitz'ten çıkarır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On 27 January Soviet soldiers enter the camp. About 7,000 sick and starving prisoners are still alive.",
+          "tr": "27 Ocak'ta Sovyet askerleri kampa girer. Hasta ve açlıktan bitkin yaklaşık 7.000 tutsak hâlâ hayattadır." },
+        { "speaker": "primo_levi", "type": "reported", "sourceIds": ["g12-054", "g12-056"],
+          "en": "They did not greet us, nor did they smile;",
+          "tr": "Bizi selamlamadılar, gülümsemediler de;" },
+        { "speaker": "primo_levi", "type": "reported", "sourceIds": ["g12-054", "g12-056"],
+          "en": "they seemed oppressed not only by compassion but by a confused restraint…",
+          "tr": "yalnızca merhametin değil, belirsiz bir çekingenliğin de ağırlığı altında ezilmiş gibiydiler…" }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "de", "time": "night", "weather": "snow" },
+      "caption": { "en": "GERMANY · 30 JANUARY 1945", "tr": "ALMANYA · 30 OCAK 1945" },
+      "characters": ["hitler", "civilian_woman"],
+      "action": "A mother and child sit in their coats beside a small wireless in a cold kitchen; the dial glows; packed suitcases wait by the door.",
+      "lines": [
+        { "speaker": "hitler", "type": "quote", "sourceIds": ["g12-025", "g12-026"],
+          "en": "However grave the crisis may be at the moment, it will, despite everything,…",
+          "tr": "Kriz şu anda ne kadar ağır olursa olsun, her şeye rağmen…" },
+        { "speaker": "hitler", "type": "quote", "sourceIds": ["g12-025", "g12-026"],
+          "en": "…finally be mastered by our unalterable will, by our readiness for sacrifice and by our abilities.",
+          "tr": "…sarsılmaz irademiz, fedakârlığa hazır oluşumuz ve yeteneklerimizle sonunda aşılacaktır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "It is Hitler's last radio address. Outside, millions of Germans are fleeing west through the snow.",
+          "tr": "Bu, Hitler'in son radyo konuşmasıdır. Dışarıda milyonlarca Alman karda batıya kaçmaktadır." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "sinking", "time": "night", "weather": "storm" },
+      "caption": { "en": "BALTIC SEA · 30 JANUARY 1945", "tr": "BALTIK DENİZİ · 30 OCAK 1945" },
+      "characters": ["civilian_woman", "sailor"],
+      "action": "A great liner lists in black, freezing water; lifeboats hang jammed in icy davits; far off, a periscope slides away beneath the falling snow.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "The liner Wilhelm Gustloff leaves Gotenhafen with some 10,000 people: refugees, wounded, sailors.",
+          "tr": "Wilhelm Gustloff yolcu gemisi 10.000 kadar insanla Gotenhafen'den ayrılır: mülteciler, yaralılar, denizciler." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "That night the Soviet submarine S-13 fires three torpedoes. The ship sinks in about an hour.",
+          "tr": "O gece Sovyet denizaltısı S-13 üç torpido atar. Gemi yaklaşık bir saatte batar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "About 9,000 people die in the icy Baltic: the deadliest shipwreck in history.",
+          "tr": "Buz gibi Baltık'ta yaklaşık 9.000 kişi ölür: tarihin en ölümcül deniz felaketi." }
+      ]
+    }
+  ],
+  "newCharacters": [
+    { "id": "primo_levi", "name": { "en": "Primo Levi", "tr": "Primo Levi" },
+      "look": "Italian chemist, 25; gaunt young face, hollow cheeks, dark watchful eyes, shaven head; striped camp uniform under a threadbare blanket." }
+  ],
+  "sourceIds": ["g12-001", "g12-005", "g12-006", "g12-008", "g12-009", "g12-012", "g12-016", "g12-022", "g12-023", "g12-024", "g12-025", "g12-026", "g12-032", "g12-033", "g12-054", "g12-056", "g12-093"]
+}

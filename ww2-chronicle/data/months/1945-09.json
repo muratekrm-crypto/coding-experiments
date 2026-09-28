@@ -1,0 +1,712 @@
+{
+  "id": "1945-09",
+  "year": 1945,
+  "month": 9,
+  "theaters": [
+    "pacific",
+    "home-front",
+    "southeast-asia",
+    "china",
+    "diplomacy",
+    "holocaust",
+    "science-tech",
+    "turkey"
+  ],
+  "en": {
+    "title": "Surrender in Tokyo Bay and a Fractured Peace",
+    "dek": "Japan formally surrenders aboard USS Missouri, ending the Second World War, but across Asia the handover of power creates new divisions, from Korea to Vietnam.",
+    "summary": [
+      "On 2 September 1945, six years and a day after Germany invaded Poland, Japan's representatives signed the Instrument of Surrender on the deck of the battleship USS Missouri in Tokyo Bay. Foreign Minister Mamoru Shigemitsu signed for the Emperor and the government, General Yoshijirō Umezu for the armed forces, and General Douglas MacArthur accepted the surrender for the Allied Powers, closing the ceremony with the words 'These proceedings are closed.' That same day in Hanoi, Ho Chi Minh declared Vietnam's independence. Over the following weeks Japanese commanders surrendered one after another: in the Philippines, at Nanjing to Chiang Kai-shek's representative, in Seoul to the Americans, at Singapore to Admiral Mountbatten and in Hong Kong to the British.",
+      "Peace, however, arrived unevenly. Korea was split at the 38th parallel between American and Soviet occupation zones. In Saigon, British troops helped the French return, and fighting began. In China, Nationalists and Communists competed to take over from the Japanese. Tens of thousands of starved Allied prisoners and civilian internees left camps across Asia, while millions of Japanese soldiers and settlers waited to go home — hundreds of thousands of them bound for Soviet labour camps instead. In Japan the American occupation began calmly, and a photograph of Hirohito beside MacArthur showed where power now lay. In London, the victors' foreign ministers met to prepare peace treaties and could not agree. Turkey, formally among the victors, faced continuing Soviet pressure over the Straits and its eastern provinces."
+    ],
+    "keyDates": [
+      {
+        "date": "1945-09-01",
+        "text": "Late evening in Washington (already 2 September in Tokyo) — Shortly after the signing, Truman broadcasts to the nation and proclaims 2 September as V-J Day."
+      },
+      {
+        "date": "1945-09-02",
+        "text": "About 09:00 — Aboard USS Missouri in Tokyo Bay, Foreign Minister Mamoru Shigemitsu and General Yoshijirō Umezu sign the Instrument of Surrender; MacArthur signs for the Allied Powers, followed by representatives of nine Allied nations."
+      },
+      {
+        "date": "1945-09-02",
+        "text": "General Order No. 1 is issued, telling Japanese forces to whom they must surrender in each region — among other things, to the Soviets north of the 38th parallel in Korea and to the Americans south of it."
+      },
+      {
+        "date": "1945-09-02",
+        "text": "In Ba Đình Square, Hanoi, Ho Chi Minh reads the Declaration of Independence of the Democratic Republic of Vietnam before a vast crowd."
+      },
+      {
+        "date": "1945-09-02",
+        "text": "Stalin addresses the Soviet people, presenting victory over Japan as revenge for Russia's defeat in the war of 1904–05."
+      },
+      {
+        "date": "1945-09-03",
+        "text": "General Tomoyuki Yamashita surrenders the Japanese forces in the Philippines at Baguio; Generals Jonathan Wainwright and Arthur Percival, just freed from captivity, attend. China celebrates its victory over Japan."
+      },
+      {
+        "date": "1945-09-04",
+        "text": "Japanese commanders sign the surrender of Singapore aboard the cruiser HMS Sussex; British and Indian troops land in the city the next day."
+      },
+      {
+        "date": "1945-09-05",
+        "text": "Soviet troops complete their occupation of the southern Kuril Islands. In Ottawa, Igor Gouzenko, a cipher clerk at the Soviet embassy, defects with documents on Soviet espionage. London's Daily Express publishes Wilfred Burchett's report from Hiroshima, 'The Atomic Plague'."
+      },
+      {
+        "date": "1945-09-06",
+        "text": "In Seoul, Korean political leaders proclaim a 'Korean People's Republic'. At Rabaul on New Britain, General Hitoshi Imamura surrenders the Japanese Eighth Area Army aboard the aircraft carrier HMS Glory."
+      },
+      {
+        "date": "1945-09-08",
+        "text": "The US XXIV Corps under Lieutenant General John R. Hodge lands at Incheon, the port of Seoul. American troops enter Tokyo."
+      },
+      {
+        "date": "1945-09-09",
+        "text": "09:00 in Nanjing — General Yasuji Okamura surrenders the China Expeditionary Army, more than a million men, to General He Yingqin, representing Chiang Kai-shek."
+      },
+      {
+        "date": "1945-09-09",
+        "text": "In Seoul, Governor-General Nobuyuki Abe signs the surrender of Japanese forces south of the 38th parallel; the Japanese flag is lowered and the US flag raised. British and Indian troops land unopposed on the west coast of Malaya."
+      },
+      {
+        "date": "1945-09-11",
+        "text": "The Council of Foreign Ministers of the United States, the Soviet Union, Britain, France and China opens at Lancaster House in London. In Tokyo, former Prime Minister Hideki Tōjō shoots himself as American military police arrive to arrest him, but survives."
+      },
+      {
+        "date": "1945-09-11",
+        "text": "Secretary of War Henry Stimson urges Truman in a memorandum to approach the Soviet Union directly about the international control of atomic energy."
+      },
+      {
+        "date": "1945-09-12",
+        "text": "In the Municipal Building in Singapore, General Seishirō Itagaki signs the surrender of Japanese forces in South-East Asia to Admiral Lord Louis Mountbatten."
+      },
+      {
+        "date": "1945-09-16",
+        "text": "Japanese commanders surrender Hong Kong to Rear Admiral Cecil Harcourt at Government House."
+      },
+      {
+        "date": "1945-09-17",
+        "text": "The Belsen trial of Josef Kramer and other former staff of the Bergen-Belsen and Auschwitz camps opens before a British military court at Lüneburg. A powerful typhoon strikes western Japan, killing thousands, many in Hiroshima Prefecture."
+      },
+      {
+        "date": "1945-09-19",
+        "text": "Occupation headquarters issues a press code for Japan's newspapers, forbidding criticism of the Allied forces; reporting on the atomic bombings is tightly restricted in the years that follow."
+      },
+      {
+        "date": "1945-09-21",
+        "text": "At his last cabinet meeting, Stimson's proposal for a direct approach to Moscow is debated; the administration is divided and no decision is taken."
+      },
+      {
+        "date": "1945-09-22",
+        "text": "Washington publishes its 'Initial Post-Surrender Policy for Japan': disarmament, punishment of war criminals and encouragement of democracy, with the Supreme Commander ruling through the Japanese government."
+      },
+      {
+        "date": "1945-09-23",
+        "text": "In Saigon, French troops, released from internment and rearmed with British consent, seize public buildings from the Viet Minh; fighting spreads in southern Vietnam."
+      },
+      {
+        "date": "1945-09-26",
+        "text": "Lieutenant Colonel A. Peter Dewey of the US Office of Strategic Services is shot dead near Saigon — the first American killed in Vietnam."
+      },
+      {
+        "date": "1945-09-27",
+        "text": "Emperor Hirohito calls on MacArthur at the US Embassy in Tokyo. The photograph of the tall general in open-necked khaki beside the Emperor in formal morning dress shocks many Japanese."
+      },
+      {
+        "date": "1945-09-29",
+        "text": "British and Indian troops begin landing at Batavia (Jakarta) to accept the Japanese surrender in Java, where Indonesian republicans oppose any return of Dutch rule. The White House releases Earl Harrison's report on Jewish survivors in displaced-persons camps."
+      },
+      {
+        "date": "1945-09-30",
+        "text": "US Marines land in north China near Tianjin to secure ports, railways and mines for the Nationalist government."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "pacific",
+        "heading": "Tokyo Bay, 2 September: Surrender on the Missouri",
+        "paragraphs": [
+          "The formal surrender had been delayed by a typhoon and by the need to bring the Allied fleets and the first occupation troops safely into Japan. By the morning of Sunday 2 September hundreds of Allied warships lay at anchor in Tokyo Bay. The ceremony took place on the deck of the battleship USS Missouri, named after President Truman's home state. Nearby hung a 31-star American flag once flown by Commodore Matthew Perry, whose squadron had forced Japan to open its ports to the outside world in 1853–54 — a pointed reminder of where the story of modern Japan's encounter with the West had begun.",
+          "The Japanese delegation of eleven men came out by launch. Foreign Minister Mamoru Shigemitsu, who had lost a leg in a bomb attack by a Korean independence activist in Shanghai in 1932, climbed aboard with difficulty, leaning on a cane. General Yoshijirō Umezu, chief of the Army General Staff, had reportedly agreed to attend only at the Emperor's personal request. Shortly after 9 a.m. MacArthur spoke briefly, expressing the hope that 'a better world shall emerge out of the blood and carnage of the past'. Shigemitsu then signed first, on behalf of the Emperor and the government, and Umezu signed for Imperial General Headquarters.",
+          "MacArthur signed next as Supreme Commander for the Allied Powers, using several pens. He handed the first ones to two gaunt men standing behind him: Lieutenant General Jonathan Wainwright, who had surrendered Corregidor in the Philippines in 1942, and Lieutenant General Arthur Percival, who had surrendered Singapore — both just released from Japanese prison camps. Admiral Chester Nimitz signed for the United States, followed by representatives of China, Britain, the Soviet Union, Australia, Canada, France, the Netherlands and New Zealand. The Canadian delegate signed on the wrong line, pushing later signatures out of place on the Japanese copy, which had to be corrected by hand. Then MacArthur declared: 'Let us pray that peace be now restored to the world, and that God will preserve it always. These proceedings are closed.' As the Japanese left, hundreds of Allied aircraft thundered overhead.",
+          "In a radio address from the ship, MacArthur told the world: 'Today the guns are silent. A great tragedy has ended. A great victory has been won.' In Washington, where it was still the evening of 1 September, Truman proclaimed 2 September V-J Day and recalled the attack that had brought America into the war: 'We shall not forget Pearl Harbor. The Japanese militarists will not forget the U.S.S. Missouri.' In Moscow, Stalin told the Soviet people that the defeat of 1904–05 had at last been avenged. The same day General Order No. 1 was issued, dividing among the Allies the task of accepting the surrender of Japanese forces across Asia and the Pacific."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Japan Under Occupation: The First Weeks",
+        "paragraphs": [
+          "The occupation began with surprising calm. MacArthur, who had landed at Atsugi on 30 August, set up his headquarters first in Yokohama and then, from mid-September, in the Dai-Ichi Life Insurance building in Tokyo, facing the Imperial Palace across the moat. American troops entered the capital on 8 September. Unlike Germany, Japan was not governed directly by the Allies. Instead, the Supreme Commander for the Allied Powers — SCAP, a title used both for MacArthur and for his headquarters — ruled through the existing Japanese government and civil service, issuing orders that the cabinet was expected to carry out. Although the occupation was formally an Allied one, in practice it was run by the Americans.",
+          "On 22 September Washington published its 'Initial Post-Surrender Policy for Japan'. Its aim was to ensure that Japan would never again threaten world peace: complete disarmament, the punishment of war criminals, the break-up of the great family-owned business empires (zaibatsu), freedom of speech and religion, and support for democratic government. The hunt for war criminals had already begun. On 11 September, as American military police arrived to arrest him, former Prime Minister Hideki Tōjō shot himself in the chest; American doctors saved his life so that he could stand trial. Several other senior officers took their own lives rather than face arrest.",
+          "The occupiers also controlled what the Japanese could read. A press code issued on 19 September forbade criticism of the Allied forces, and in the years that followed censors tightly restricted reporting on the atomic bombings. Yet some news escaped. The Australian journalist Wilfred Burchett reached Hiroshima by train on his own on 3 September, and his report, published in London's Daily Express on 5 September under the headline 'The Atomic Plague', described people who had seemed unhurt falling ill and dying weeks after the attack. American officials publicly played down such reports. In mid-September, American and Japanese survey teams began studying the ruined cities, and a powerful typhoon on 17–18 September added floods and landslides to the misery of Hiroshima Prefecture.",
+          "On 27 September Hirohito went to the American Embassy to call on MacArthur, the first of several meetings between the two men. The photograph taken that day — the tall general in open-necked khaki, hands on his hips, beside the smaller Emperor in formal morning dress — shocked many Japanese. The government tried to stop newspapers from printing it, but MacArthur's headquarters ordered its publication. The image announced a new order: the Emperor remained, but power now lay with the Americans. MacArthur had already concluded that keeping Hirohito on the throne would make the occupation easier to run, a choice that would also shield the Emperor from being tried for the war waged in his name."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Vietnam: A Declaration of Independence and the Return of France",
+        "paragraphs": [
+          "On the afternoon of 2 September, hours after the ceremony in Tokyo Bay, an enormous crowd gathered in Ba Đình Square in Hanoi. Ho Chi Minh — a veteran revolutionary who had helped found the Indochinese Communist Party in 1930 and had spent some three decades abroad before returning to lead the Viet Minh — stepped up to read the Declaration of Independence of the Democratic Republic of Vietnam. He began with the words of the American Declaration of Independence of 1776: 'All men are created equal. They are endowed by their Creator with certain unalienable rights, among these are Life, Liberty, and the pursuit of Happiness.' He then cited France's own Declaration of the Rights of Man and of the Citizen, before listing the injustices of French colonial rule.",
+          "The choice of words was deliberate. Ho hoped for support from the United States, whose wartime intelligence service, the Office of Strategic Services (OSS), had worked with the Viet Minh against the Japanese, and a small OSS team was in Hanoi that day. But Washington had other priorities, above all good relations with France, an ally it needed in post-war Europe. Under the Allied plan, Chinese Nationalist troops were to accept the Japanese surrender in Indochina north of the 16th parallel, and British forces south of it.",
+          "In Saigon, tensions exploded. The first units of Major General Douglas Gracey's 20th Indian Division arrived in mid-September. Gracey saw his task as restoring order until the French could return, and he soon declared martial law. On 23 September French soldiers — former prisoners of the Japanese, freed and rearmed — seized public buildings from the Viet Minh with British approval. Vietnamese resistance, strikes and reprisals followed, including attacks on French civilians. On 26 September Lieutenant Colonel A. Peter Dewey of the OSS was shot dead at a Viet Minh roadblock after being mistaken for a Frenchman — the first American to die in Vietnam.",
+          "In the north, some 150,000–200,000 Chinese Nationalist troops under General Lu Han poured in to disarm the Japanese, living off a country still recovering from famine. Ho's government survived by bargaining with them and with the French. Historians see September 1945 as the moment when Vietnam's colonial past and the coming Cold War collided: little more than a year later, France and the Viet Minh would be at open war, the beginning of three decades of conflict."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Nanjing, 9 September, and the Race for China",
+        "paragraphs": [
+          "China's surrender ceremony took place in Nanjing, the pre-war capital where Japanese troops had carried out the massacre of December 1937. At 9 a.m. on 9 September — the ninth hour of the ninth day of the ninth month, a date rich in symbolism in Chinese tradition — General Yasuji Okamura, commander of the China Expeditionary Army, signed the surrender in the auditorium of the Central Military Academy. He handed it to General He Yingqin, commander-in-chief of the Chinese Army, who represented Chiang Kai-shek. The surrender covered more than a million Japanese soldiers in China outside Manchuria, in Taiwan and in northern Indochina.",
+          "The ceremony hid a harder reality. The Nationalist government had to take over a vast territory with an army worn down by eight years of war. American aircraft and ships carried Nationalist divisions to Shanghai, Nanjing, Beijing and other cities, and on 30 September US Marines began landing in north China to guard ports, railways and coal mines. Japanese troops were ordered to hold their positions and keep order until relieved; in some areas they went on guarding railways against Communist forces for weeks, even months.",
+          "Meanwhile the Communists raced north. In Manchuria, still occupied by the Red Army, Soviet commanders often looked the other way as Communist troops arrived and took over captured Japanese weapons, while Soviet engineers dismantled factories and shipped them to the USSR. In Chongqing, Mao and Chiang talked throughout September; in October they would announce a vague agreement, but neither side trusted the other. On 16 September, Japanese commanders surrendered Hong Kong to the British Rear Admiral Cecil Harcourt, who, as a compromise, accepted the surrender on behalf of both Britain and Chiang Kai-shek — London had insisted on recovering the colony itself.",
+          "For Chinese civilians the end of the war brought joy but also new suffering. Prices soared, suspected collaborators were hunted down, and officials arriving from Chongqing were often accused of seizing property and businesses in the liberated cities for themselves. For China as a whole, the long war had cost somewhere between 14 and 20 million lives (estimates vary widely) and had turned tens of millions of people into refugees. Within a year the country would slide into full-scale civil war. In Taiwan, which Japan had ruled since 1895, Chinese officials would take over in October."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Singapore, 12 September, and the Freeing of the Prisoners",
+        "paragraphs": [
+          "In South-East Asia, the British returned first to Malaya and Singapore. On 4 September Japanese commanders signed the surrender of Singapore aboard the cruiser HMS Sussex, and British and Indian troops came ashore the next day. On 9 September a large force landed unopposed on the west coast of Malaya, in an operation that had been planned as a full-scale invasion. On 12 September, in the Municipal Building of Singapore, General Seishirō Itagaki signed the surrender of the Japanese forces in South-East Asia to Admiral Lord Louis Mountbatten. He signed on behalf of Field Marshal Count Hisaichi Terauchi, the Southern Army commander, who had been disabled by a stroke.",
+          "Elsewhere, surrenders followed one after another: General Tomoyuki Yamashita in the Philippines on 3 September, the great base of Rabaul on New Britain on 6 September, and many island and jungle garrisons over the following weeks. On 29 September British and Indian troops began landing at Batavia (Jakarta). They found a republic that had declared independence in August and wanted no return of Dutch rule; within weeks this would lead to bloody fighting, above all at Surabaya in November. In Burma, where British and Indian troops had retaken Rangoon in May, scattered Japanese units were still being rounded up.",
+          "For Allied prisoners of war and civilian internees, liberation came at last. Japan had held roughly 140,000 Western Allied servicemen, and more than a quarter of them had died of starvation, disease, forced labour — notoriously on the Burma–Thailand 'Death Railway' — and brutality. Tens of thousands of Western civilians had also been interned. From late August American bombers dropped food, medicine and clothing by parachute onto camps in Japan, China and Korea, and teams of the Recovery of Allied Prisoners of War and Internees organisation (RAPWI) reached camps across South-East Asia. Many of the freed prisoners were severely malnourished and ill. The Asian labourers conscripted by Japan, known as rōmusha, had died in far greater numbers, yet received far less attention.",
+          "Japan's own soldiers and civilians faced a long road home. At the surrender some 6.5 million Japanese — about half of them military — were outside the home islands. Most were shipped back between 1945 and 1947, often in American vessels. In Soviet-held areas the story was different: from September onwards trains carried hundreds of thousands of Japanese prisoners from Manchuria, Korea, Sakhalin and the Kurils to labour camps across the USSR. Many did not return until the late 1940s, some not until 1956, and tens of thousands died in captivity."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Korea Divided at the 38th Parallel",
+        "paragraphs": [
+          "For Koreans, liberation from 35 years of Japanese colonial rule turned quickly into occupation by two foreign armies. North of the 38th parallel, the Soviet 25th Army, which had arrived in August, worked through the local 'people's committees' while gradually placing reliable Communists in control. In September Kim Il-sung, a former anti-Japanese guerrilla leader who had spent the war years in the Soviet Union serving with the Red Army, returned to Korea; the Soviets would soon promote him as the leader of the north. The Soviet command set up its headquarters in Pyongyang, and Soviet-backed committees soon took over local administration.",
+          "South of the line, Koreans had already begun to govern themselves. On 6 September a gathering in Seoul proclaimed a 'Korean People's Republic', built on the people's committees formed since August. Two days later the US XXIV Corps under Lieutenant General John R. Hodge landed at Incheon, the port of Seoul. On 9 September Governor-General Nobuyuki Abe signed the surrender in the Government-General Building in Seoul; outside, the Japanese flag was lowered — and the American flag, not the Korean one, was raised in its place. The driving force behind it was Lyuh Woon-hyung's independence committee.",
+          "Hodge's orders were to occupy, not to build a nation, and he and his officers knew very little about Korea. At first the Americans kept Japanese officials in their posts, provoking outrage; they soon removed them, but went on relying heavily on Koreans who had worked in the colonial administration and police, and on conservative politicians. The US military government refused to recognise the People's Republic, which it regarded as dominated by the left. In October the veteran nationalist Syngman Rhee returned from long exile in the United States. Hodge, a tough combat general, had been chosen mainly because his corps, on Okinawa, was the nearest available.",
+          "Neither Washington nor Moscow intended the line to be permanent; it had been drawn in a hurry simply to divide the task of accepting a surrender. But as the two occupations built opposing political systems on either side of it, the 38th parallel hardened into a border. Historians such as Bruce Cumings trace the roots of the Korean War of 1950–53 to these first months, when the division turned a colonial society's struggle over its future into a Cold War confrontation. In 1948 two separate states, each claiming the whole peninsula, would be founded on either side of the line."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "London and the World After the War",
+        "paragraphs": [
+          "At Potsdam the victors had created a Council of Foreign Ministers to prepare the peace treaties. Its first session opened at Lancaster House in London on 11 September, bringing together James Byrnes of the United States, Vyacheslav Molotov of the Soviet Union, Ernest Bevin of Britain, Georges Bidault of France and Wang Shijie of China. Their main task was to draft treaties with Italy, Romania, Bulgaria, Hungary and Finland, Germany's former allies. It went badly almost from the start. Later sessions would produce the peace treaties signed in Paris in February 1947.",
+          "The United States and Britain refused to recognise the Soviet-backed governments of Romania and Bulgaria until they were broadened and free elections were held. Molotov demanded a Soviet say in the control of Japan and even asked for a trusteeship over Tripolitania, part of Italy's former colony of Libya. Later in the session he insisted that France and China be excluded from the talks on the Balkan and Finnish treaties, citing the Potsdam formula. Byrnes, who privately hoped that America's monopoly of the atomic bomb would make the Soviets more accommodating, found Molotov answering with sarcastic jokes about the bomb. The conference broke up on 2 October without agreement — an early sign of the Cold War.",
+          "The atomic question was already dividing Washington. On 11 September Henry Stimson, the Secretary of War who had overseen the Manhattan Project, urged Truman to approach the Soviet Union directly about controlling the new weapon, warning that using it as a diplomatic threat would only breed suspicion and an arms race. The chief lesson of his long life, he wrote, was that 'the only way you can make a man trustworthy is to trust him'. The cabinet debated his proposal on 21 September, his last day in office, without reaching a decision. The Soviets, meanwhile, were racing to build their own bomb with the help of espionage — as the defection in Ottawa on 5 September of Igor Gouzenko, a cipher clerk at the Soviet embassy, would soon reveal.",
+          "In Europe, the first summer of peace left millions uprooted. In May the Allies had found somewhere between 7 and 11 million displaced persons in Germany and Austria (estimates vary); most had now gone home, but hundreds of thousands remained in camps, among them Jewish survivors of the Holocaust and people who refused to return to Soviet-controlled countries. A report to Truman by the American envoy Earl G. Harrison, made public at the end of September, condemned the conditions in which many Jewish survivors were still held, sometimes behind barbed wire. On 17 September the Belsen trial opened at Lüneburg, the first major trial of Nazi camp staff, while preparations for the Nuremberg tribunal went ahead. The world was beginning to count the cost of the war: somewhere between 70 and 85 million dead."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: Peace Without Security",
+      "paragraphs": [
+        "For Turkey, the end of the war in Asia brought no sense of safety. The 1925 Turkish-Soviet treaty of friendship would expire in November, and Moscow's price for a new one — the provinces of Kars and Ardahan in the east and military bases on the Straits — still stood. Soviet forces remained in Bulgaria, on Turkey's European border, and in northern Iran, not far from its eastern frontier. Under the 1942 treaty with Iran, British and Soviet troops were to leave that country within six months of the end of the war; with Japan's surrender on 2 September, the deadline was generally understood to fall on 2 March 1946, and Ankara watched closely to see whether the Red Army would honour it.",
+        "The London Council of Foreign Ministers did not take up the Straits, which the Big Three had agreed at Potsdam to pursue in separate talks with Ankara. Turkish diplomacy therefore worked to keep Britain engaged and to win American sympathy. Washington, however, was not yet ready for a commitment: the American proposals for revising the Montreux Convention, delivered in November, still envisaged changes to the Straits regime, although they did not accept Soviet bases.",
+        "At home, the political opening gathered pace. In September the Republican People's Party (CHP) expelled Adnan Menderes and Fuat Köprülü, two signatories of the 'Memorandum of the Four', after they published articles criticising the government in the newspaper Vatan; Celal Bayar soon left parliament and then the party as well. Together with Refik Koraltan they would found the Democrat Party in January 1946, and President İnönü himself would accept that Turkey needed a genuine opposition. Wartime controls and shortages still shaped daily life, but how the country should be governed after the war was now debated in the open.",
+        "Seven months later, the battleship on which Japan had surrendered would sail into Istanbul. In April 1946 USS Missouri brought home the body of Münir Ertegün, Turkey's ambassador in Washington, who had died there in 1944 — a gesture widely read as a sign of American support against Soviet pressure, and a first step towards the Truman Doctrine of 1947 and Turkey's entry into NATO in 1952. In September 1945, however, those guarantees still lay in the future, and Turkey faced the post-war world largely on its own."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "We hereby proclaim the unconditional surrender to the Allied Powers of the Japanese Imperial General Headquarters and of all Japanese armed forces and all armed forces under Japanese control wherever situated.",
+        "speaker": "Mamoru Shigemitsu and Yoshijirō Umezu",
+        "role": "Signatories for Japan (Foreign Minister; Chief of the Army General Staff)",
+        "date": "1945-09-02",
+        "context": "Instrument of Surrender, signed aboard USS Missouri in Tokyo Bay.",
+        "sourceIds": [
+          "g14-031"
+        ]
+      },
+      {
+        "quote": "Let us pray that peace be now restored to the world, and that God will preserve it always. These proceedings are closed.",
+        "speaker": "Douglas MacArthur",
+        "role": "Supreme Commander for the Allied Powers",
+        "date": "1945-09-02",
+        "context": "Closing words of the surrender ceremony on the deck of USS Missouri.",
+        "sourceIds": [
+          "g14-032",
+          "g14-034"
+        ]
+      },
+      {
+        "quote": "Today the guns are silent. A great tragedy has ended. A great victory has been won.",
+        "speaker": "Douglas MacArthur",
+        "role": "Supreme Commander for the Allied Powers",
+        "date": "1945-09-02",
+        "context": "Radio address broadcast from USS Missouri after the ceremony.",
+        "sourceIds": [
+          "g14-032",
+          "g14-033"
+        ]
+      },
+      {
+        "quote": "We shall not forget Pearl Harbor. The Japanese militarists will not forget the U.S.S. Missouri.",
+        "speaker": "Harry S. Truman",
+        "role": "President of the United States",
+        "date": "1945-09-01",
+        "context": "Radio address from the White House after the signing of the surrender (the evening of 1 September in Washington, 2 September in Tokyo).",
+        "sourceIds": [
+          "g14-001"
+        ]
+      },
+      {
+        "quote": "All men are created equal. They are endowed by their Creator with certain unalienable rights, among these are Life, Liberty, and the pursuit of Happiness.",
+        "speaker": "Ho Chi Minh",
+        "role": "President of the Provisional Government of the Democratic Republic of Vietnam",
+        "date": "1945-09-02",
+        "context": "Opening of the Declaration of Independence read in Ba Đình Square, Hanoi, quoting the US Declaration of Independence of 1776 (translation).",
+        "sourceIds": [
+          "g14-030",
+          "g14-029"
+        ]
+      },
+      {
+        "quote": "The chief lesson I have learned in a long life is that the only way you can make a man trustworthy is to trust him…",
+        "speaker": "Henry L. Stimson",
+        "role": "US Secretary of War",
+        "date": "1945-09-11",
+        "context": "Memorandum to President Truman proposing a direct approach to the Soviet Union on the control of atomic energy.",
+        "sourceIds": [
+          "g14-036",
+          "g14-038"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "John W. Dower",
+        "work": "Embracing Defeat: Japan in the Wake of World War II (1999)",
+        "point": "Dower describes the occupation as a remarkable 'revolution from above' in which American reformers and a war-weary Japanese population worked together, often with genuine enthusiasm, to demilitarise and democratise the country. He also stresses its contradictions: the occupiers preached democracy while ruling by decree and censoring the press, and their decision to keep Hirohito on the throne and shield him from responsibility blurred Japan's reckoning with its war.",
+        "sourceIds": [
+          "g14-007"
+        ]
+      },
+      {
+        "historian": "Ronald H. Spector",
+        "work": "In the Ruins of Empire: The Japanese Surrender and the Battle for Postwar Asia (2007)",
+        "point": "Spector shows that for much of Asia September 1945 was not the end of war but the start of new struggles. In China, Korea, Vietnam and Indonesia, the sudden collapse of Japanese rule opened contests between returning colonial powers, nationalists and Communists, and the victors often relied on surrendered Japanese troops to keep order.",
+        "sourceIds": [
+          "g14-027"
+        ]
+      },
+      {
+        "historian": "Bruce Cumings",
+        "work": "The Origins of the Korean War, Volume I (1981)",
+        "point": "Cumings argues that the Korean War had deep roots in 1945. The hasty division at the 38th parallel, and the American military government's decision to reject the left-leaning people's committees and rely on conservatives and former colonial officials, turned a society's struggle over its own future into a Cold War confrontation.",
+        "sourceIds": [
+          "g14-022"
+        ]
+      },
+      {
+        "historian": "Fredrik Logevall",
+        "work": "Embers of War: The Fall of an Empire and the Making of America's Vietnam (2012)",
+        "point": "Logevall treats Ho Chi Minh's quotation of the American Declaration as a deliberate appeal to Washington. By accepting France's return to Indochina for the sake of its European alliance, he argues, the United States took the first step on a road that would lead, through the French war, to its own long war in Vietnam.",
+        "sourceIds": [
+          "g14-029"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "9",
+        "label": "Allied nations whose representatives signed on USS Missouri after MacArthur, the Supreme Commander"
+      },
+      {
+        "value": "> 1 million",
+        "label": "Japanese troops in China, Taiwan and northern Indochina covered by the surrender at Nanjing on 9 September"
+      },
+      {
+        "value": "≈ 6.5 million",
+        "label": "Japanese soldiers and civilians outside the home islands at the surrender, waiting to be repatriated"
+      },
+      {
+        "value": "> 25%",
+        "label": "Share of the roughly 140,000 Western Allied prisoners of war held by Japan who died in captivity"
+      },
+      {
+        "value": "38°N",
+        "label": "The parallel dividing Korea into US and Soviet occupation zones"
+      },
+      {
+        "value": "≈ 2.6–3.1 million",
+        "label": "Estimated Japanese war dead, soldiers and civilians, 1937–45"
+      },
+      {
+        "value": "≈ 14–20 million",
+        "label": "Estimated Chinese war dead, 1937–45 (estimates vary widely)"
+      },
+      {
+        "value": "≈ 70–85 million",
+        "label": "Estimated deaths in the Second World War worldwide, the majority of them civilians"
+      }
+    ],
+    "whyItMatters": "September 1945 marks the formal end of the Second World War, the deadliest conflict in history. The ceremony on the Missouri closed a war that had begun in Europe in 1939 and in China even earlier, and it opened an occupation that would rebuild Japan as a disarmed democracy with the Emperor as a symbol of the nation. But the month also shows that the end of a war is not the same as peace. The division of Korea, the return of colonial powers to Vietnam and Indonesia, the renewed struggle for China and the deadlock in London all grew out of how the surrender was organised. Those decisions shaped the Cold War and the wars of decolonisation for decades."
+  },
+  "tr": {
+    "title": "Tokyo Körfezi'nde Teslimiyet ve Parçalı Bir Barış",
+    "dek": "Japonya USS Missouri'nin güvertesinde resmen teslim olur ve İkinci Dünya Savaşı sona erer; ama Asya'nın dört bir yanında iktidarın el değiştirmesi Kore'den Vietnam'a yeni bölünmeler doğurur.",
+    "summary": [
+      "2 Eylül 1945'te, Almanya'nın Polonya'yı işgalinden altı yıl bir gün sonra, Japonya'nın temsilcileri Tokyo Körfezi'nde USS Missouri zırhlısının güvertesinde Teslim Belgesi'ni imzaladı. Dışişleri Bakanı Mamoru Shigemitsu İmparator ve hükümet adına, General Yoshijirō Umezu silahlı kuvvetler adına imza attı; General Douglas MacArthur teslimiyeti Müttefik Devletler adına kabul etti ve töreni “Bu tören sona ermiştir” sözleriyle kapattı. Aynı gün Hanoi'de Ho Chi Minh, Vietnam'ın bağımsızlığını ilan etti. Sonraki haftalarda Japon komutanlar birbiri ardına teslim oldu: Filipinler'de, Nankin'de Çan Kay-şek'in temsilcisine, Seul'de Amerikalılara, Singapur'da Amiral Mountbatten'e ve Hong Kong'da İngilizlere.",
+      "Ne var ki barış her yere aynı biçimde gelmedi. Kore, 38. paralelden Amerikan ve Sovyet işgal bölgelerine bölündü. Saygon'da İngiliz birlikleri Fransızların geri dönmesine yardım etti ve çatışmalar başladı. Çin'de Milliyetçiler ile Komünistler, Japonların yerini almak için yarıştı. Açlıktan bitap düşmüş on binlerce Müttefik savaş esiri ve sivil enterne Asya'nın dört bir yanındaki kamplardan çıkarken milyonlarca Japon asker ve göçmen eve dönmeyi bekliyordu; bunların yüz binlercesi ise evleri yerine Sovyet çalışma kamplarına gönderilecekti. Japonya'da Amerikan işgali sakin başladı; Hirohito'yu MacArthur'un yanında gösteren bir fotoğraf, iktidarın artık kimde olduğunu gösterdi. Londra'da galip devletlerin dışişleri bakanları barış antlaşmalarını hazırlamak için toplandı ve anlaşamadı. Resmen galipler arasında yer alan Türkiye ise Boğazlar ve doğu illeri konusunda süren Sovyet baskısıyla karşı karşıyaydı."
+    ],
+    "keyDates": [
+      {
+        "date": "1945-09-01",
+        "text": "Washington'da gece geç saatler (Tokyo'da 2 Eylül) — İmzadan kısa süre sonra Truman ulusa radyodan seslenir ve 2 Eylül'ü VJ Günü (Japonya'ya Karşı Zafer Günü) ilan eder."
+      },
+      {
+        "date": "1945-09-02",
+        "text": "Saat 09.00 sularında — Tokyo Körfezi'nde USS Missouri'de Dışişleri Bakanı Mamoru Shigemitsu ile General Yoshijirō Umezu Teslim Belgesi'ni imzalar; ardından MacArthur Müttefik Devletler adına, onu da dokuz Müttefik ülkenin temsilcileri izler."
+      },
+      {
+        "date": "1945-09-02",
+        "text": "Japon kuvvetlerine her bölgede kime teslim olacaklarını bildiren 1 Numaralı Genel Emir yayımlanır; buna göre Kore'de 38. paralelin kuzeyinde Sovyetlere, güneyinde Amerikalılara teslim olunacaktır."
+      },
+      {
+        "date": "1945-09-02",
+        "text": "Hanoi'deki Ba Đình Meydanı'nda Ho Chi Minh, büyük bir kalabalığın önünde Vietnam Demokratik Cumhuriyeti'nin Bağımsızlık Bildirgesi'ni okur."
+      },
+      {
+        "date": "1945-09-02",
+        "text": "Stalin Sovyet halkına seslenir ve Japonya'ya karşı kazanılan zaferi Rusya'nın 1904–05 savaşındaki yenilgisinin rövanşı olarak sunar."
+      },
+      {
+        "date": "1945-09-03",
+        "text": "General Tomoyuki Yamashita, Filipinler'deki Japon kuvvetlerini Baguio'da teslim eder; esaretten yeni kurtulan Generaller Jonathan Wainwright ve Arthur Percival törende hazır bulunur. Çin, Japonya'ya karşı kazandığı zaferi kutlar."
+      },
+      {
+        "date": "1945-09-04",
+        "text": "Japon komutanlar Singapur'un teslimini HMS Sussex kruvazöründe imzalar; İngiliz ve Hint birlikleri ertesi gün şehre çıkar."
+      },
+      {
+        "date": "1945-09-05",
+        "text": "Sovyet birlikleri güney Kuril Adaları'nın işgalini tamamlar. Ottawa'da Sovyet büyükelçiliğinin şifre memuru İgor Guzenko, Sovyet casusluğuna dair belgelerle iltica eder. Londra'daki Daily Express, Wilfred Burchett'in Hiroşima'dan yazdığı “Atom Vebası” haberini yayımlar."
+      },
+      {
+        "date": "1945-09-06",
+        "text": "Seul'de Koreli siyasi önderler bir “Kore Halk Cumhuriyeti” ilan eder. Yeni Britanya'daki Rabaul'da General Hitoshi Imamura, Japon Sekizinci Bölge Ordusu'nu HMS Glory uçak gemisinde teslim eder."
+      },
+      {
+        "date": "1945-09-08",
+        "text": "Korgeneral John R. Hodge komutasındaki ABD XXIV. Kolordusu, Seul'ün limanı İnçon'a çıkar. Amerikan birlikleri Tokyo'ya girer."
+      },
+      {
+        "date": "1945-09-09",
+        "text": "Nankin'de saat 09.00 — General Yasuji Okamura, bir milyonu aşkın askerden oluşan Çin Seferî Ordusu'nu, Çan Kay-şek'i temsil eden General He Yingqin'e teslim eder."
+      },
+      {
+        "date": "1945-09-09",
+        "text": "Seul'de Genel Vali Nobuyuki Abe, 38. paralelin güneyindeki Japon kuvvetlerinin teslim belgesini imzalar; Japon bayrağı indirilir, ABD bayrağı çekilir. İngiliz ve Hint birlikleri Malaya'nın batı kıyısına direnişle karşılaşmadan çıkar."
+      },
+      {
+        "date": "1945-09-11",
+        "text": "ABD, Sovyetler Birliği, İngiltere, Fransa ve Çin Dışişleri Bakanları Konseyi Londra'da Lancaster House'da toplanır. Tokyo'da eski Başbakan Hideki Tojo, Amerikan askerî inzibatları onu tutuklamaya geldiğinde kendini vurur, ama hayatta kalır."
+      },
+      {
+        "date": "1945-09-11",
+        "text": "Savaş Bakanı Henry Stimson bir muhtırayla Truman'a, atom enerjisinin uluslararası denetimi konusunda Sovyetler Birliği'ne doğrudan başvurmasını önerir."
+      },
+      {
+        "date": "1945-09-12",
+        "text": "Singapur Belediye Binası'nda General Seishirō Itagaki, Güneydoğu Asya'daki Japon kuvvetlerinin teslim belgesini Amiral Lord Louis Mountbatten'e imzalar."
+      },
+      {
+        "date": "1945-09-16",
+        "text": "Japon komutanlar Hong Kong'u Hükümet Konağı'nda Tuğamiral Cecil Harcourt'a teslim eder."
+      },
+      {
+        "date": "1945-09-17",
+        "text": "Josef Kramer ve Bergen-Belsen ile Auschwitz kamplarının diğer eski personelinin yargılandığı Belsen davası, Lüneburg'da bir İngiliz askerî mahkemesinde başlar. Güçlü bir tayfun batı Japonya'yı vurur; binlerce kişi, çoğu Hiroşima vilayetinde, hayatını kaybeder."
+      },
+      {
+        "date": "1945-09-19",
+        "text": "İşgal karargâhı, Japon gazeteleri için Müttefik kuvvetlerin eleştirilmesini yasaklayan bir basın yönergesi çıkarır; sonraki yıllarda atom bombalarına dair haberler sıkı biçimde kısıtlanır."
+      },
+      {
+        "date": "1945-09-21",
+        "text": "Stimson'ın son kabine toplantısında, Moskova'ya doğrudan başvurma önerisi tartışılır; yönetim bölünmüştür ve bir karar çıkmaz."
+      },
+      {
+        "date": "1945-09-22",
+        "text": "Washington “Japonya için Teslimiyet Sonrası İlk Politika”yı yayımlar: silahsızlanma, savaş suçlularının cezalandırılması ve demokrasinin teşviki; Başkomutan ülkeyi Japon hükümeti aracılığıyla yönetecektir."
+      },
+      {
+        "date": "1945-09-23",
+        "text": "Saygon'da enternelikten kurtarılıp İngilizlerin onayıyla yeniden silahlandırılan Fransız askerleri, kamu binalarını Viet Minh'in elinden alır; çatışmalar güney Vietnam'a yayılır."
+      },
+      {
+        "date": "1945-09-26",
+        "text": "ABD Stratejik Hizmetler Bürosu'ndan (OSS) Yarbay A. Peter Dewey, Saygon yakınlarında vurularak öldürülür; Vietnam'da ölen ilk Amerikalıdır."
+      },
+      {
+        "date": "1945-09-27",
+        "text": "İmparator Hirohito, Tokyo'daki ABD Büyükelçiliği'nde MacArthur'u ziyaret eder. Yakası açık haki üniformalı uzun boylu generali resmî sabahlıklı İmparator'un yanında gösteren fotoğraf pek çok Japonu sarsar."
+      },
+      {
+        "date": "1945-09-29",
+        "text": "İngiliz ve Hint birlikleri, Cava'daki Japon teslimiyetini kabul etmek üzere Batavya'ya (Cakarta) çıkmaya başlar; Endonezyalı cumhuriyetçiler Hollanda yönetiminin geri dönmesine karşıdır. Beyaz Saray, Earl Harrison'ın yerinden edilmiş kişiler kamplarındaki Yahudi hayatta kalanlara dair raporunu yayımlar."
+      },
+      {
+        "date": "1945-09-30",
+        "text": "ABD deniz piyadeleri, Milliyetçi hükümet adına limanları, demiryollarını ve madenleri güvence altına almak için kuzey Çin'de Tianjin yakınlarında karaya çıkar."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "pacific",
+        "heading": "Tokyo Körfezi, 2 Eylül: Missouri'de Teslimiyet",
+        "paragraphs": [
+          "Resmî teslimiyet, bir tayfun yüzünden ve Müttefik filolarıyla ilk işgal birliklerinin Japonya'ya güvenle getirilmesi gerektiği için ertelenmişti. 2 Eylül Pazar sabahı Tokyo Körfezi'nde yüzlerce Müttefik savaş gemisi demirliydi. Tören, adını Başkan Truman'ın memleketi olan eyaletten alan USS Missouri zırhlısının güvertesinde yapıldı. Yakınlarda, 1853–54'te filosuyla Japonya'yı limanlarını dış dünyaya açmaya zorlayan Komodor Matthew Perry'nin bir zamanlar dalgalandırdığı 31 yıldızlı bir Amerikan bayrağı asılıydı. Bu, modern Japonya'nın Batı ile karşılaşmasının nerede başladığını manidar biçimde hatırlatıyordu.",
+          "On bir kişilik Japon heyeti gemiye bir motorla geldi. 1932'de Şanghay'da Koreli bir bağımsızlık militanının bombalı saldırısında bir bacağını kaybetmiş olan Dışişleri Bakanı Mamoru Shigemitsu, bastonuna dayanarak güçlükle güverteye tırmandı. Ordu Genelkurmay Başkanı General Yoshijirō Umezu'nun törene ancak İmparator'un şahsi ricası üzerine katılmayı kabul ettiği bildirilir. Saat 9'u biraz geçe MacArthur kısa bir konuşma yaptı ve “geçmişin kanından ve katliamından daha iyi bir dünyanın doğması” umudunu dile getirdi. Ardından ilk imzayı İmparator ve hükümet adına Shigemitsu attı; Umezu da İmparatorluk Genel Karargâhı adına imzaladı.",
+          "Ardından MacArthur, Müttefik Devletler Başkomutanı sıfatıyla birkaç kalem kullanarak imzaladı. İlk kalemleri arkasında duran iki sıska adama verdi: 1942'de Filipinler'de Corregidor'u teslim etmek zorunda kalan Korgeneral Jonathan Wainwright ile Singapur'u teslim eden Korgeneral Arthur Percival. İkisi de Japon esir kamplarından yeni kurtulmuştu. ABD adına Amiral Chester Nimitz imzaladı; onu Çin, İngiltere, Sovyetler Birliği, Avustralya, Kanada, Fransa, Hollanda ve Yeni Zelanda temsilcileri izledi. Kanada temsilcisi yanlış satıra imza atınca Japon nüshasındaki sonraki imzalar kaydı ve belge elle düzeltilmek zorunda kalındı. Sonra MacArthur şunları söyledi: “Dua edelim ki barış artık dünyaya geri dönsün ve Tanrı onu daima korusun. Bu tören sona ermiştir.” Japonlar ayrılırken yüzlerce Müttefik uçağı gökyüzünü gürültüyle doldurdu.",
+          "MacArthur gemiden yaptığı radyo konuşmasında dünyaya şöyle seslendi: “Bugün silahlar sustu. Büyük bir trajedi sona erdi. Büyük bir zafer kazanıldı.” Henüz 1 Eylül akşamını yaşayan Washington'da Truman, 2 Eylül'ü VJ Günü ilan etti ve Amerika'yı savaşa sokan saldırıyı hatırlattı: “Pearl Harbor'ı unutmayacağız. Japon militaristler de USS Missouri'yi unutmayacak.” Moskova'da Stalin, Sovyet halkına 1904–05 yenilgisinin sonunda öcünün alındığını söyledi. Aynı gün 1 Numaralı Genel Emir yayımlandı; bu emir, Asya ve Pasifik'teki Japon kuvvetlerinin teslimiyetini kabul etme görevini Müttefikler arasında paylaştırıyordu."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "İşgal Altında Japonya: İlk Haftalar",
+        "paragraphs": [
+          "İşgal şaşırtıcı bir sakinlikle başladı. 30 Ağustos'ta Atsugi'ye inen MacArthur karargâhını önce Yokohama'da, Eylül ortasından itibaren de Tokyo'da, hendeğin karşısından İmparatorluk Sarayı'na bakan Dai-Ichi Sigorta binasında kurdu. Amerikan birlikleri başkente 8 Eylül'de girdi. Japonya, Almanya'nın aksine, Müttefikler tarafından doğrudan yönetilmedi. Bunun yerine hem MacArthur'u hem de karargâhını anlatan kısaltmayla SCAP, yani Müttefik Devletler Başkomutanı, var olan Japon hükümeti ve bürokrasisi aracılığıyla yönetti; kabinenin uygulaması beklenen emirler çıkardı. İşgal resmen bir Müttefik işgaliydi, ama uygulamada onu Amerikalılar yürütüyordu.",
+          "22 Eylül'de Washington “Japonya için Teslimiyet Sonrası İlk Politika”yı yayımladı. Amaç, Japonya'nın bir daha asla dünya barışını tehdit etmemesini sağlamaktı: tam silahsızlanma, savaş suçlularının cezalandırılması, aile denetimindeki dev iş imparatorluklarının (zaibatsu) dağıtılması, ifade ve din özgürlüğü ve demokratik yönetimin desteklenmesi. Savaş suçlularının peşine düşülmüştü bile. 11 Eylül'de Amerikan askerî inzibatları onu tutuklamaya geldiğinde eski Başbakan Hideki Tojo kendini göğsünden vurdu; Amerikalı doktorlar yargılanabilmesi için hayatını kurtardı. Başka bazı üst düzey subaylar tutuklanmaktansa canlarına kıydı.",
+          "İşgalciler Japonların ne okuyabileceğini de denetledi. 19 Eylül'de çıkarılan bir basın yönergesi Müttefik kuvvetlerin eleştirilmesini yasakladı; sonraki yıllarda sansürcüler atom bombalarına dair haberleri sıkı biçimde kısıtladı. Yine de bazı haberler sızdı. Avustralyalı gazeteci Wilfred Burchett 3 Eylül'de trenle, tek başına Hiroşima'ya ulaştı; Londra'daki Daily Express'te 5 Eylül'de “Atom Vebası” başlığıyla yayımlanan haberi, yara almamış görünen insanların saldırıdan haftalar sonra hastalanıp öldüğünü anlatıyordu. Amerikalı yetkililer bu tür haberleri kamuoyu önünde önemsizleştirdi. Eylül ortasında Amerikalı ve Japon inceleme ekipleri yıkılmış şehirleri incelemeye başladı; 17–18 Eylül'deki güçlü bir tayfun da Hiroşima vilayetinin çilesine sel ve toprak kaymalarını ekledi.",
+          "27 Eylül'de Hirohito, MacArthur'u ziyaret etmek için Amerikan Büyükelçiliği'ne gitti; bu, iki adam arasındaki birkaç görüşmenin ilkiydi. O gün çekilen fotoğraf, yani yakası açık haki üniformasıyla elleri belinde duran uzun boylu generali resmî sabahlıklı, daha kısa boylu İmparator'un yanında gösteren kare, pek çok Japonu sarstı. Hükümet gazetelerin fotoğrafı basmasını engellemeye çalıştı, ama MacArthur'un karargâhı yayımlanmasını emretti. Görüntü yeni bir düzenin ilanıydı: İmparator yerinde kalıyordu, ama güç artık Amerikalılardaydı. MacArthur, Hirohito'yu tahtta tutmanın işgali yönetmeyi kolaylaştıracağı sonucuna çoktan varmıştı; bu tercih aynı zamanda İmparator'u, onun adına yürütülen savaş nedeniyle yargılanmaktan da koruyacaktı."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Vietnam: Bir Bağımsızlık Bildirgesi ve Fransa'nın Dönüşü",
+        "paragraphs": [
+          "2 Eylül öğleden sonra, Tokyo Körfezi'ndeki törenden saatler sonra, Hanoi'deki Ba Đình Meydanı'nda muazzam bir kalabalık toplandı. 1930'da Çinhindi Komünist Partisi'nin kuruluşunda yer almış ve Viet Minh'in başına geçmek üzere dönmeden önce otuz yıla yakın bir süreyi yurt dışında geçirmiş kıdemli bir devrimci olan Ho Chi Minh, Vietnam Demokratik Cumhuriyeti'nin Bağımsızlık Bildirgesi'ni okumak üzere kürsüye çıktı. Söze 1776 tarihli Amerikan Bağımsızlık Bildirgesi'nin cümleleriyle başladı: “Bütün insanlar eşit yaratılmıştır. Yaradanları onlara devredilemez bazı haklar bahşetmiştir; bunların arasında Yaşam, Özgürlük ve Mutluluğu Arama hakkı vardır.” Ardından Fransa'nın kendi İnsan ve Yurttaş Hakları Bildirgesi'ni andı ve Fransız sömürge yönetiminin haksızlıklarını tek tek sıraladı.",
+          "Bu sözcükler bilinçli olarak seçilmişti. Ho, savaş döneminde istihbarat servisi Stratejik Hizmetler Bürosu (OSS) Japonlara karşı Viet Minh ile birlikte çalışmış olan ABD'den destek umuyordu; o gün Hanoi'de küçük bir OSS ekibi de bulunuyordu. Ama Washington'un başka öncelikleri vardı; bunların başında savaş sonrası Avrupa'da ihtiyaç duyduğu müttefik Fransa ile iyi ilişkiler geliyordu. Müttefik planına göre Çinhindi'nde 16. paralelin kuzeyinde Japon teslimiyetini Çinli Milliyetçi birlikler, güneyinde ise İngiliz kuvvetleri kabul edecekti.",
+          "Saygon'da gerginlik patlak verdi. Tümgeneral Douglas Gracey'nin 20. Hint Tümeni'nin ilk birlikleri Eylül ortasında geldi. Gracey görevini Fransızlar dönene kadar düzeni sağlamak olarak görüyordu ve kısa süre sonra sıkıyönetim ilan etti. 23 Eylül'de Japonların elinden kurtarılıp yeniden silahlandırılan eski esir Fransız askerleri, İngilizlerin onayıyla kamu binalarını Viet Minh'in elinden aldı. Ardından Vietnamlıların direnişi, grevler ve misillemeler geldi; Fransız sivillere yönelik saldırılar da yaşandı. 26 Eylül'de OSS'ten Yarbay A. Peter Dewey, bir Viet Minh barikatında Fransız sanılarak vurulup öldürüldü; Vietnam'da ölen ilk Amerikalı oydu.",
+          "Kuzeyde ise General Lu Han komutasındaki 150.000–200.000 kadar Çinli Milliyetçi asker Japonları silahsızlandırmak için ülkeye aktı ve kıtlıktan henüz toparlanmaya çalışan bir ülkenin sırtından geçindi. Ho'nun hükümeti hem onlarla hem de Fransızlarla pazarlık ederek ayakta kaldı. Tarihçiler Eylül 1945'i, Vietnam'ın sömürge geçmişi ile yaklaşan Soğuk Savaş'ın çarpıştığı an olarak görür: bir yıldan biraz fazla bir süre sonra Fransa ile Viet Minh açık savaşa tutuşacak, otuz yıllık bir çatışma dönemi başlayacaktı."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Nankin, 9 Eylül ve Çin İçin Yarış",
+        "paragraphs": [
+          "Çin'deki teslim töreni, Japon birliklerinin Aralık 1937'de katliam yaptığı savaş öncesi başkent Nankin'de düzenlendi. 9 Eylül'de saat 9'da, yani Çin geleneğinde simgesel anlamı büyük olan dokuzuncu ayın dokuzuncu gününün dokuzuncu saatinde, Çin Seferî Ordusu komutanı General Yasuji Okamura, Merkezî Askerî Akademi'nin salonunda teslim belgesini imzaladı. Belgeyi, Çan Kay-şek'i temsil eden Çin Kara Kuvvetleri Başkomutanı General He Yingqin'e teslim etti. Teslimiyet, Mançurya dışındaki Çin'de, Tayvan'da ve kuzey Çinhindi'nde bulunan bir milyonu aşkın Japon askerini kapsıyordu.",
+          "Tören daha çetin bir gerçeği gizliyordu. Milliyetçi hükümet, sekiz yıllık savaşla yıpranmış bir orduyla uçsuz bucaksız bir toprağı devralmak zorundaydı. Amerikan uçakları ve gemileri Milliyetçi tümenleri Şanghay'a, Nankin'e, Pekin'e ve diğer şehirlere taşıdı; 30 Eylül'de ABD deniz piyadeleri limanları, demiryollarını ve kömür madenlerini korumak için kuzey Çin'e çıkmaya başladı. Japon birliklerine yerlerini devralacak kuvvetler gelene kadar mevzilerini korumaları ve düzeni sağlamaları emredildi; bazı bölgelerde haftalarca, hatta aylarca demiryollarını Komünist kuvvetlere karşı korumayı sürdürdüler.",
+          "Bu arada Komünistler kuzeye doğru yarışıyordu. Hâlâ Kızıl Ordu'nun işgalindeki Mançurya'da Sovyet komutanlar, gelen Komünist birliklerin ele geçirilmiş Japon silahlarını devralmasına çoğu zaman göz yumdu; Sovyet mühendisler de fabrikaları söküp SSCB'ye taşıdı. Chongqing'de Mao ile Çan Eylül boyunca görüştü; Ekim'de muğlak bir anlaşma açıklayacaklardı, ama iki taraf da birbirine güvenmiyordu. 16 Eylül'de Japon komutanlar Hong Kong'u İngiliz Tuğamiral Cecil Harcourt'a teslim etti. Londra koloniyi bizzat geri almakta ısrar etmişti; bir uzlaşma olarak Harcourt teslimiyeti hem İngiltere hem de Çan Kay-şek adına kabul etti.",
+          "Çinli siviller için savaşın sonu sevinç getirdi, ama yeni acılar da getirdi. Fiyatlar fırladı, işbirlikçi olduğundan kuşkulanılanların peşine düşüldü; Chongqing'den gelen yetkililer de kurtarılan şehirlerde mülklere ve işletmelere kendi hesaplarına el koymakla sık sık suçlandı. Uzun savaş Çin'e bütünüyle 14 ila 20 milyon arasında cana mal olmuştu (tahminler çok farklıdır) ve on milyonlarca insanı mülteciye çevirmişti. Bir yıl içinde ülke topyekûn bir iç savaşa sürüklenecekti. Japonya'nın 1895'ten beri yönettiği Tayvan'ı ise Çinli yetkililer Ekim'de devralacaktı."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Singapur, 12 Eylül ve Esirlerin Kurtuluşu",
+        "paragraphs": [
+          "Güneydoğu Asya'da İngilizler ilk olarak Malaya'ya ve Singapur'a döndü. 4 Eylül'de Japon komutanlar Singapur'un teslimini HMS Sussex kruvazöründe imzaladı; İngiliz ve Hint birlikleri ertesi gün karaya çıktı. 9 Eylül'de büyük bir kuvvet, aslında topyekûn bir çıkarma olarak planlanmış bir harekâtla, Malaya'nın batı kıyısına direnişle karşılaşmadan çıktı. 12 Eylül'de Singapur Belediye Binası'nda General Seishirō Itagaki, Güneydoğu Asya'daki Japon kuvvetlerinin teslim belgesini Amiral Lord Louis Mountbatten'e imzaladı. Itagaki, felç geçirdiği için görev yapamayan Güney Ordusu komutanı Mareşal Kont Hisaichi Terauchi adına imza atıyordu.",
+          "Başka yerlerde de teslimiyetler birbirini izledi: 3 Eylül'de Filipinler'de General Tomoyuki Yamashita, 6 Eylül'de Yeni Britanya'daki büyük Rabaul üssü ve sonraki haftalarda pek çok ada ve orman garnizonu. 29 Eylül'de İngiliz ve Hint birlikleri Batavya'ya (Cakarta) çıkmaya başladı. Karşılarında Ağustos'ta bağımsızlığını ilan etmiş ve Hollanda yönetiminin geri dönmesini asla istemeyen bir cumhuriyet buldular; birkaç hafta içinde bu durum, en başta Kasım'da Surabaya'da olmak üzere kanlı çatışmalara yol açacaktı. İngiliz ve Hint birliklerinin Mayıs'ta Rangun'u geri aldığı Burma'da ise dağınık Japon birlikleri hâlâ toplanıyordu.",
+          "Müttefik savaş esirleri ve sivil enterneler için kurtuluş sonunda geldi. Japonya yaklaşık 140.000 Batılı Müttefik askeri esir tutmuştu; bunların dörtte birinden fazlası açlıktan, hastalıktan, zorla çalıştırmadan (en kötü şöhretlisi Burma–Tayland “Ölüm Demiryolu”ydu) ve vahşetten ölmüştü. On binlerce Batılı sivil de enterne edilmişti. Ağustos sonundan itibaren Amerikan bombardıman uçakları Japonya, Çin ve Kore'deki kamplara paraşütle yiyecek, ilaç ve giysi attı; Müttefik Savaş Esirleri ve Enternelerini Kurtarma örgütünün (RAPWI) ekipleri Güneydoğu Asya'nın dört bir yanındaki kamplara ulaştı. Kurtarılan esirlerin çoğu ağır biçimde yetersiz beslenmiş ve hastaydı. Japonya'nın zorla çalıştırdığı, rōmusha denen Asyalı işçiler ise çok daha büyük sayılarda ölmüştü; ama onlara çok daha az ilgi gösterildi.",
+          "Japonya'nın kendi askerlerini ve sivillerini de eve uzun bir yol bekliyordu. Teslimiyet anında yaklaşık yarısı asker olmak üzere 6,5 milyon kadar Japon ana adaların dışındaydı. Çoğu 1945–47 arasında, sık sık Amerikan gemileriyle geri getirildi. Sovyetlerin elindeki bölgelerde ise durum farklıydı: Eylül'den itibaren trenler yüz binlerce Japon esiri Mançurya'dan, Kore'den, Sahalin'den ve Kurillerden SSCB'nin dört bir yanındaki çalışma kamplarına taşıdı. Pek çoğu 1940'ların sonuna, bazıları 1956'ya kadar dönemedi; on binlercesi esarette öldü."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "38. Paralelde Bölünen Kore",
+        "paragraphs": [
+          "Koreliler için 35 yıllık Japon sömürge yönetiminden kurtuluş, kısa sürede iki yabancı ordunun işgaline dönüştü. 38. paralelin kuzeyinde, Ağustos'ta gelen Sovyet 25. Ordusu yerel “halk komiteleri” aracılığıyla çalışırken güvendiği Komünistleri adım adım yönetime yerleştirdi. Eylül'de, savaş yıllarını Sovyetler Birliği'nde Kızıl Ordu'da görev yaparak geçirmiş eski bir Japon karşıtı gerilla önderi olan Kim İl-sung Kore'ye döndü; Sovyetler çok geçmeden onu kuzeyin lideri olarak öne çıkaracaktı. Sovyet komutanlığı karargâhını Pyongyang'da kurdu ve Sovyet destekli komiteler kısa sürede yerel yönetimi devraldı.",
+          "Çizginin güneyinde Koreliler kendilerini yönetmeye çoktan başlamıştı. 6 Eylül'de Seul'de toplanan bir kurultay, Ağustos'tan beri oluşturulan halk komitelerine dayanan bir “Kore Halk Cumhuriyeti” ilan etti. İki gün sonra Korgeneral John R. Hodge komutasındaki ABD XXIV. Kolordusu, Seul'ün limanı İnçon'a çıktı. 9 Eylül'de Genel Vali Nobuyuki Abe, Seul'deki Genel Valilik Binası'nda teslim belgesini imzaladı; dışarıda Japon bayrağı indirildi ve yerine Kore bayrağı değil, Amerikan bayrağı çekildi. Bu girişimin arkasındaki itici güç, Lyuh Woon-hyung'un bağımsızlık komitesiydi.",
+          "Hodge'un emirleri bir ulus inşa etmek değil, işgal etmekti; o da subayları da Kore hakkında çok az şey biliyordu. Amerikalılar başlangıçta Japon memurları görevlerinde tutarak öfkeye yol açtı; kısa süre sonra onları görevden aldılar, ama sömürge yönetiminde ve polisinde çalışmış Korelilere ve muhafazakâr politikacılara büyük ölçüde dayanmayı sürdürdüler. ABD askerî yönetimi, solun hâkim olduğunu düşündüğü Halk Cumhuriyeti'ni tanımayı reddetti. Ekim'de kıdemli milliyetçi Syngman Rhee, ABD'deki uzun sürgününden döndü. Sert bir muharip general olan Hodge, esas olarak Okinawa'daki kolordusu bölgeye en yakın birlik olduğu için seçilmişti.",
+          "Ne Washington ne de Moskova çizginin kalıcı olmasını amaçlamıştı; çizgi yalnızca bir teslimiyeti kabul etme görevini bölüşmek için aceleyle çekilmişti. Ama iki işgal, çizginin iki yanında birbirine karşıt siyasi sistemler kurdukça 38. paralel bir sınıra dönüştü. Bruce Cumings gibi tarihçiler 1950–53 Kore Savaşı'nın köklerini, bölünmenin sömürge sonrası bir toplumun geleceği üzerine verdiği mücadeleyi bir Soğuk Savaş çatışmasına dönüştürdüğü bu ilk aylarda arar. 1948'de çizginin iki yanında, her biri bütün yarımada üzerinde hak iddia eden iki ayrı devlet kurulacaktı."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Londra ve Savaştan Sonraki Dünya",
+        "paragraphs": [
+          "Galipler Potsdam'da barış antlaşmalarını hazırlamak için bir Dışişleri Bakanları Konseyi kurmuştu. Konseyin ilk oturumu 11 Eylül'de Londra'da Lancaster House'da açıldı ve ABD'den James Byrnes'ı, Sovyetler Birliği'nden Vyaçeslav Molotov'u, İngiltere'den Ernest Bevin'i, Fransa'dan Georges Bidault'yu ve Çin'den Wang Shijie'yi bir araya getirdi. Başlıca görevleri, Almanya'nın eski müttefikleri İtalya, Romanya, Bulgaristan, Macaristan ve Finlandiya ile yapılacak antlaşmaların taslaklarını hazırlamaktı. Toplantı neredeyse daha başından kötü gitti. Sonraki oturumlar, Şubat 1947'de Paris'te imzalanacak barış antlaşmalarını hazırlayacaktı.",
+          "ABD ve İngiltere, Sovyet destekli Romanya ve Bulgaristan hükümetlerini genişletilip serbest seçimler yapılana kadar tanımayı reddetti. Molotov, Japonya'nın denetiminde Sovyetlere söz hakkı verilmesini istedi, hatta İtalya'nın eski sömürgesi Libya'nın bir parçası olan Trablusgarp üzerinde bir vesayet yönetimi talep etti. Oturumun ilerleyen günlerinde, Potsdam formülünü gerekçe göstererek Fransa ile Çin'in Balkan ve Finlandiya antlaşmalarına dair görüşmelerden dışlanmasında ısrar etti. Amerika'nın atom bombası tekelinin Sovyetleri daha uzlaşmacı yapacağını içten içe uman Byrnes, Molotov'un bomba hakkında iğneleyici şakalarla karşılık verdiğini gördü. Konferans 2 Ekim'de anlaşma olmadan dağıldı; bu, Soğuk Savaş'ın erken bir işaretiydi.",
+          "Atom meselesi Washington'u da şimdiden bölüyordu. 11 Eylül'de Manhattan Projesi'ni denetlemiş olan Savaş Bakanı Henry Stimson, Truman'a yeni silahın denetimi konusunda Sovyetler Birliği'ne doğrudan başvurmasını önerdi; bombayı diplomatik bir tehdit olarak kullanmanın yalnızca kuşku ve silahlanma yarışı doğuracağı uyarısında bulundu. Uzun hayatından çıkardığı en önemli dersin “bir insanı güvenilir kılmanın tek yolunun ona güvenmek” olduğunu yazdı. Kabine, Stimson'ın görevdeki son günü olan 21 Eylül'de önerisini tartıştı, ama bir karara varamadı. Sovyetler ise bu arada casusluğun da yardımıyla kendi bombalarını yapmak için yarışıyordu; Sovyet büyükelçiliğinin şifre memuru İgor Guzenko'nun 5 Eylül'de Ottawa'da iltica etmesi bunu kısa süre sonra gün ışığına çıkaracaktı.",
+          "Avrupa'da barışın ilk yazı milyonlarca insanı yurdundan kopmuş halde bıraktı. Müttefikler Mayıs'ta Almanya ve Avusturya'da 7 ila 11 milyon arasında yerinden edilmiş kişi bulmuştu (tahminler farklıdır); çoğu artık evine dönmüştü, ama aralarında Holokost'tan (Yahudi Soykırımı) sağ kurtulan Yahudiler ve Sovyet denetimindeki ülkelere dönmeyi reddedenler de bulunan yüz binlercesi kamplarda kalmıştı. Amerikalı temsilci Earl G. Harrison'ın Truman'a sunduğu ve Eylül sonunda kamuoyuna açıklanan rapor, pek çok Yahudi hayatta kalanın hâlâ, bazen dikenli teller ardında tutulduğu koşulları kınıyordu. 17 Eylül'de Nazi kamp personelinin ilk büyük davası olan Belsen davası Lüneburg'da başlarken Nürnberg mahkemesi için hazırlıklar sürüyordu. Dünya savaşın bedelini saymaya başlamıştı: 70 ila 85 milyon arasında ölü."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Güvenliksiz Bir Barış",
+      "paragraphs": [
+        "Asya'da savaşın bitmesi Türkiye'ye bir güven duygusu getirmedi. 1925 tarihli Türk-Sovyet dostluk antlaşmasının süresi Kasım'da dolacaktı ve Moskova'nın yeni bir antlaşma için istediği bedel, yani doğudaki Kars ve Ardahan illeri ile Boğazlarda askerî üsler, masada duruyordu. Sovyet kuvvetleri Türkiye'nin Avrupa sınırındaki Bulgaristan'da ve doğu sınırından çok uzak olmayan kuzey İran'da bulunmayı sürdürüyordu. İran ile yapılan 1942 antlaşmasına göre İngiliz ve Sovyet birlikleri savaşın bitiminden sonraki altı ay içinde bu ülkeden çekilecekti. Japonya'nın 2 Eylül'deki teslimiyetiyle bu sürenin genellikle 2 Mart 1946'da dolacağı kabul edildi; Ankara, Kızıl Ordu'nun bu taahhüde uyup uymayacağını yakından izliyordu.",
+        "Londra'daki Dışişleri Bakanları Konseyi, “Üç Büyükler”in Potsdam'da Ankara ile ayrı ayrı görüşmeler yoluyla ele almayı kararlaştırdığı Boğazlar meselesini gündemine almadı. Bu yüzden Türk diplomasisi İngiltere'yi sürece bağlı tutmaya ve Amerika'nın sempatisini kazanmaya çalıştı. Ancak Washington henüz bir taahhüde hazır değildi: Montrö Boğazlar Sözleşmesi'nin değiştirilmesine dair Kasım'da iletilen Amerikan önerileri, Sovyet üslerini kabul etmese de Boğazlar rejiminde değişiklikler öngörüyordu.",
+        "İç siyasette açılım hızlandı. Eylül'de Cumhuriyet Halk Partisi (CHP), “Dörtlü Takrir”i imzalayanlardan Adnan Menderes ile Fuat Köprülü'yü Vatan gazetesinde hükümeti eleştiren yazılar yayımladıkları için partiden ihraç etti; Celal Bayar da kısa süre sonra önce milletvekilliğinden, ardından partiden ayrıldı. Refik Koraltan ile birlikte Ocak 1946'da Demokrat Parti'yi kuracaklardı; Cumhurbaşkanı İnönü de Türkiye'nin gerçek bir muhalefete ihtiyacı olduğunu kabul edecekti. Savaş dönemi denetimleri ve kıtlıklar gündelik hayatı hâlâ belirliyordu, ama ülkenin savaştan sonra nasıl yönetileceği artık açıkça tartışılıyordu.",
+        "Yedi ay sonra, Japonya'nın teslim olduğu zırhlı İstanbul'a demirleyecekti. Nisan 1946'da USS Missouri, 1944'te Washington'da görevdeyken ölen Türkiye'nin ABD Büyükelçisi Münir Ertegün'ün naaşını yurduna getirdi. Bu jest, Sovyet baskısına karşı Amerikan desteğinin bir işareti olarak yorumlandı ve 1947'deki Truman Doktrini ile Türkiye'nin 1952'de NATO'ya girişine giden yolda ilk adım oldu. Ne var ki Eylül 1945'te bu güvenceler henüz geleceğe aitti ve Türkiye savaş sonrası dünyayla büyük ölçüde tek başına yüzleşiyordu."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Japon İmparatorluk Genel Karargâhı'nın, tüm Japon silahlı kuvvetlerinin ve nerede bulunursa bulunsun Japon denetimindeki tüm silahlı kuvvetlerin Müttefik Devletler'e kayıtsız şartsız teslimiyetini işbu belgeyle ilan ediyoruz.",
+        "speaker": "Mamoru Shigemitsu ve Yoshijirō Umezu",
+        "role": "Japonya adına imzalayanlar (Dışişleri Bakanı; Ordu Genelkurmay Başkanı)",
+        "date": "1945-09-02",
+        "context": "Tokyo Körfezi'nde USS Missouri'de imzalanan Teslim Belgesi.",
+        "sourceIds": [
+          "g14-031"
+        ]
+      },
+      {
+        "quote": "Dua edelim ki barış artık dünyaya geri dönsün ve Tanrı onu daima korusun. Bu tören sona ermiştir.",
+        "speaker": "Douglas MacArthur",
+        "role": "Müttefik Devletler Başkomutanı",
+        "date": "1945-09-02",
+        "context": "USS Missouri'nin güvertesindeki teslim töreninin kapanış sözleri.",
+        "sourceIds": [
+          "g14-032",
+          "g14-034"
+        ]
+      },
+      {
+        "quote": "Bugün silahlar sustu. Büyük bir trajedi sona erdi. Büyük bir zafer kazanıldı.",
+        "speaker": "Douglas MacArthur",
+        "role": "Müttefik Devletler Başkomutanı",
+        "date": "1945-09-02",
+        "context": "Törenin ardından USS Missouri'den yayınlanan radyo konuşması.",
+        "sourceIds": [
+          "g14-032",
+          "g14-033"
+        ]
+      },
+      {
+        "quote": "Pearl Harbor'ı unutmayacağız. Japon militaristler de USS Missouri'yi unutmayacak.",
+        "speaker": "Harry S. Truman",
+        "role": "ABD Başkanı",
+        "date": "1945-09-01",
+        "context": "Teslim belgesinin imzalanmasının ardından Beyaz Saray'dan yapılan radyo konuşması (Washington'da 1 Eylül akşamı, Tokyo'da 2 Eylül).",
+        "sourceIds": [
+          "g14-001"
+        ]
+      },
+      {
+        "quote": "Bütün insanlar eşit yaratılmıştır. Yaradanları onlara devredilemez bazı haklar bahşetmiştir; bunların arasında Yaşam, Özgürlük ve Mutluluğu Arama hakkı vardır.",
+        "speaker": "Ho Chi Minh",
+        "role": "Vietnam Demokratik Cumhuriyeti Geçici Hükümeti Başkanı",
+        "date": "1945-09-02",
+        "context": "Hanoi'deki Ba Đình Meydanı'nda okunan Bağımsızlık Bildirgesi'nin girişi; 1776 tarihli ABD Bağımsızlık Bildirgesi'nden alıntı (çeviri).",
+        "sourceIds": [
+          "g14-030",
+          "g14-029"
+        ]
+      },
+      {
+        "quote": "Uzun bir hayatta öğrendiğim en önemli ders şudur: Bir insanı güvenilir kılmanın tek yolu ona güvenmektir…",
+        "speaker": "Henry L. Stimson",
+        "role": "ABD Savaş Bakanı",
+        "date": "1945-09-11",
+        "context": "Atom enerjisinin denetimi konusunda Sovyetler Birliği'ne doğrudan başvurulmasını öneren, Başkan Truman'a sunulan muhtıra.",
+        "sourceIds": [
+          "g14-036",
+          "g14-038"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "John W. Dower",
+        "work": "Embracing Defeat: Japan in the Wake of World War II (1999)",
+        "point": "Dower işgali, Amerikalı reformcuların ve savaştan bıkmış Japon halkının ülkeyi silahsızlandırmak ve demokratikleştirmek için çoğu zaman gerçek bir coşkuyla birlikte çalıştığı olağanüstü bir “yukarıdan devrim” olarak tanımlar. Çelişkilerinin de altını çizer: işgalciler demokrasiyi öğütlerken kararnamelerle yönetiyor ve basını sansürlüyordu; Hirohito'yu tahtta tutma ve onu sorumluluktan koruma kararları da Japonya'nın savaşıyla yüzleşmesini bulanıklaştırdı.",
+        "sourceIds": [
+          "g14-007"
+        ]
+      },
+      {
+        "historian": "Ronald H. Spector",
+        "work": "In the Ruins of Empire: The Japanese Surrender and the Battle for Postwar Asia (2007)",
+        "point": "Spector, Asya'nın büyük bölümü için Eylül 1945'in savaşın sonu değil, yeni mücadelelerin başlangıcı olduğunu gösterir. Çin'de, Kore'de, Vietnam'da ve Endonezya'da Japon yönetiminin ani çöküşü, geri dönen sömürgeci güçler, milliyetçiler ve Komünistler arasında çekişmelerin önünü açtı; galipler düzeni sağlamak için çoğu zaman teslim olmuş Japon birliklerine dayandı.",
+        "sourceIds": [
+          "g14-027"
+        ]
+      },
+      {
+        "historian": "Bruce Cumings",
+        "work": "The Origins of the Korean War, Volume I (1981)",
+        "point": "Cumings, Kore Savaşı'nın köklerinin 1945'e uzandığını savunur. 38. paralelde aceleyle yapılan bölünme ve Amerikan askerî yönetiminin sola yakın halk komitelerini reddedip muhafazakârlara ve eski sömürge memurlarına dayanma kararı, bir toplumun kendi geleceği üzerine verdiği mücadeleyi bir Soğuk Savaş çatışmasına dönüştürdü.",
+        "sourceIds": [
+          "g14-022"
+        ]
+      },
+      {
+        "historian": "Fredrik Logevall",
+        "work": "Embers of War: The Fall of an Empire and the Making of America's Vietnam (2012)",
+        "point": "Logevall, Ho Chi Minh'in Amerikan Bildirgesi'nden alıntı yapmasını Washington'a yönelik bilinçli bir çağrı olarak ele alır. Ona göre ABD, Avrupa'daki ittifakı uğruna Fransa'nın Çinhindi'ne dönüşünü kabul ederek, Fransız savaşı üzerinden kendi uzun Vietnam Savaşı'na uzanacak yolda ilk adımı attı.",
+        "sourceIds": [
+          "g14-029"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "9",
+        "label": "USS Missouri'de Başkomutan MacArthur'dan sonra temsilcileri imza atan Müttefik ülke sayısı"
+      },
+      {
+        "value": "> 1 milyon",
+        "label": "9 Eylül'de Nankin'deki teslimiyetin kapsadığı, Çin, Tayvan ve kuzey Çinhindi'ndeki Japon askeri"
+      },
+      {
+        "value": "≈ 6,5 milyon",
+        "label": "Teslimiyet anında ana adaların dışında bulunan ve yurda dönmeyi bekleyen Japon asker ve sivil"
+      },
+      {
+        "value": "> %25",
+        "label": "Japonya'nın elindeki yaklaşık 140.000 Batılı Müttefik savaş esirinden esarette ölenlerin oranı"
+      },
+      {
+        "value": "38°K",
+        "label": "Kore'yi ABD ve Sovyet işgal bölgelerine ayıran paralel"
+      },
+      {
+        "value": "≈ 2,6–3,1 milyon",
+        "label": "1937–45 arasında ölen Japon asker ve sivillerin tahmini sayısı"
+      },
+      {
+        "value": "≈ 14–20 milyon",
+        "label": "1937–45 arasında ölen Çinlilerin tahmini sayısı (tahminler çok farklıdır)"
+      },
+      {
+        "value": "≈ 70–85 milyon",
+        "label": "İkinci Dünya Savaşı'nda dünya genelinde ölenlerin tahmini sayısı; çoğunluğu sivil"
+      }
+    ],
+    "whyItMatters": "Eylül 1945, tarihin en ölümcül çatışması olan İkinci Dünya Savaşı'nın resmen sona erdiği aydır. Missouri'deki tören, Avrupa'da 1939'da, Çin'de ise daha da önce başlamış bir savaşı kapattı ve Japonya'yı İmparator'un ulusun simgesi olduğu, silahsızlandırılmış bir demokrasi olarak yeniden kuracak işgali başlattı. Ama bu ay, bir savaşın sona ermesinin barışla aynı şey olmadığını da gösterir. Kore'nin bölünmesi, sömürgeci güçlerin Vietnam'a ve Endonezya'ya dönüşü, Çin için yeniden alevlenen mücadele ve Londra'daki kilitlenme, teslimiyetin nasıl düzenlendiğinden doğdu. Bu kararlar, onlarca yıl boyunca Soğuk Savaş'ı ve sömürgesizleşme savaşlarını biçimlendirdi."
+  },
+  "sourceIds": [
+    "g14-001",
+    "g14-002",
+    "g14-003",
+    "g14-006",
+    "g14-007",
+    "g14-011",
+    "g14-015",
+    "g14-019",
+    "g14-020",
+    "g14-021",
+    "g14-022",
+    "g14-024",
+    "g14-026",
+    "g14-027",
+    "g14-028",
+    "g14-029",
+    "g14-030",
+    "g14-031",
+    "g14-032",
+    "g14-033",
+    "g14-034",
+    "g14-035",
+    "g14-036",
+    "g14-038",
+    "g14-039",
+    "g14-040",
+    "g14-041",
+    "g14-042",
+    "g14-043",
+    "g14-044",
+    "g14-045",
+    "g14-047",
+    "g14-048",
+    "g14-049",
+    "g14-050",
+    "g14-051",
+    "g14-052",
+    "g14-054",
+    "g14-055",
+    "g14-056",
+    "g14-057",
+    "g14-058",
+    "g14-062"
+  ]
+}

@@ -1,0 +1,373 @@
+{
+  "id": "1940-08",
+  "title": {
+    "en": "The Few",
+    "tr": "Bir Avuç İnsan"
+  },
+  "logline": {
+    "en": "August 1940: the Luftwaffe tries to smash the RAF, Churchill honours 'the Few', bombs fall on London and Berlin, and Hitler carves up Romania.",
+    "tr": "Ağustos 1940: Luftwaffe RAF'ı ezmeye çalışır, Churchill “bir avuç insanı” onurlandırır, bombalar Londra'ya ve Berlin'e düşer, Hitler de Romanya'yı paylaştırır."
+  },
+  "newCharacters": [
+    {
+      "id": "ciano",
+      "name": {
+        "en": "Galeazzo Ciano",
+        "tr": "Galeazzo Ciano"
+      },
+      "look": "tall, sleek black hair combed straight back, handsome fleshy face, dark eyes, self-satisfied half-smile; elegant double-breasted suit or black Fascist diplomatic uniform; Italy's foreign minister and Mussolini's son-in-law"
+    },
+    {
+      "id": "trotsky",
+      "name": {
+        "en": "Leon Trotsky",
+        "tr": "Lev Troçki"
+      },
+      "look": "sixty years old, shock of grey-white hair, pointed grey goatee, round wire-rimmed spectacles, intense eyes; white shirt and dark waistcoat, at a desk piled with books and manuscripts"
+    }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          {
+            "name": {
+              "en": "London",
+              "tr": "Londra"
+            },
+            "lon": -0.12,
+            "lat": 51.51,
+            "kind": "bombing"
+          },
+          {
+            "name": {
+              "en": "Kenley",
+              "tr": "Kenley"
+            },
+            "lon": -0.09,
+            "lat": 51.3,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Biggin Hill",
+              "tr": "Biggin Hill"
+            },
+            "lon": 0.03,
+            "lat": 51.33,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Berlin",
+              "tr": "Berlin"
+            },
+            "lon": 13.4,
+            "lat": 52.52,
+            "kind": "bombing"
+          },
+          {
+            "name": {
+              "en": "Vienna",
+              "tr": "Viyana"
+            },
+            "lon": 16.37,
+            "lat": 48.21,
+            "kind": "conference"
+          },
+          {
+            "name": {
+              "en": "Cluj",
+              "tr": "Kolojvar (Cluj)"
+            },
+            "lon": 23.59,
+            "lat": 46.77,
+            "kind": "city"
+          }
+        ],
+        "arrows": [
+          {
+            "from": [
+              1.86,
+              50.95
+            ],
+            "to": [
+              -0.1,
+              51.4
+            ],
+            "side": "axis"
+          },
+          {
+            "from": [
+              -1.62,
+              49.64
+            ],
+            "to": [
+              -1.4,
+              50.9
+            ],
+            "side": "axis"
+          },
+          {
+            "from": [
+              5.73,
+              58.97
+            ],
+            "to": [
+              -1.61,
+              54.97
+            ],
+            "side": "axis"
+          },
+          {
+            "from": [
+              -0.5,
+              53.2
+            ],
+            "to": [
+              13.4,
+              52.52
+            ],
+            "side": "allies"
+          }
+        ]
+      },
+      "caption": {
+        "en": "AUGUST 1940",
+        "tr": "AĞUSTOS 1940"
+      },
+      "characters": [],
+      "action": "Swarms of German arrows cross the Channel and the North Sea towards England's airfields; late in the month a thin British arrow reaches back to Berlin.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "August 1940. Göring sends the Luftwaffe to destroy the RAF, the last obstacle to an invasion of Britain.",
+          "tr": "Ağustos 1940. Göring, İngiltere'ye çıkarmanın önündeki son engel olan RAF'ı yok etmesi için Luftwaffe'yi gönderir."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In the Balkans and far beyond, other borders are being redrawn.",
+          "tr": "Balkanlar'da ve çok daha uzaklarda başka sınırlar da yeniden çizilmektedir."
+        }
+      ]
+    },
+    {
+      "kit": "warroom",
+      "params": {
+        "type": "plotting-room",
+        "region": "west-europe"
+      },
+      "caption": {
+        "en": "No. 11 GROUP OPERATIONS ROOM, UXBRIDGE · 16 AUGUST 1940",
+        "tr": "11. GRUP HAREKÂT ODASI, UXBRIDGE · 16 AĞUSTOS 1940"
+      },
+      "characters": [
+        "churchill",
+        "civilian_woman",
+        "officer"
+      ],
+      "action": "In a bunker lit by hard lamps, young women in uniform push markers across a vast table map with long rakes; Churchill watches from the gallery, cigar unlit, as the squadron board fills with red lights.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Deep underground, plotters move markers across a map as radar reports pour in.",
+          "tr": "Yerin derinliklerinde, radar raporları yağarken görevliler haritanın üzerinde işaretleri kaydırır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Churchill watches squadron after squadron sent into battle.",
+          "tr": "Churchill, filoların birbiri ardına savaşa gönderilişini izler."
+        },
+        {
+          "speaker": "churchill",
+          "type": "reported",
+          "sourceIds": [
+            "g03-127"
+          ],
+          "en": "Don't speak to me; I have never been so moved.",
+          "tr": "Benimle konuşma; hiç bu kadar duygulanmamıştım."
+        }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": {
+        "type": "dogfight",
+        "aircraft": [
+          "hurricane",
+          "spitfire",
+          "bf109",
+          "ju88",
+          "stuka"
+        ],
+        "below": "countryside"
+      },
+      "caption": {
+        "en": "OVER KENT · 18 AUGUST 1940",
+        "tr": "KENT ÜZERİ · 18 AĞUSTOS 1940"
+      },
+      "characters": [
+        "pilot"
+      ],
+      "action": "Vapour trails scrawl across a summer sky above hop fields and oast houses; a Stuka trails smoke into the trees while Hurricanes break through the German escort.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Day after day, bombers pound the airfields. Exhausted pilots take off again and again.",
+          "tr": "Bombardıman uçakları gün be gün havaalanlarını döver. Bitkin pilotlar tekrar tekrar havalanır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Poles, Czechs, Canadians and New Zealanders fly beside the British.",
+          "tr": "Polonyalılar, Çekler, Kanadalılar ve Yeni Zelandalılar İngilizlerle omuz omuza uçar."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Fighter Command bends, but does not break.",
+          "tr": "Avcı Komutanlığı esner, ama kırılmaz."
+        }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": {
+        "venue": "commons",
+        "crowd": true
+      },
+      "caption": {
+        "en": "HOUSE OF COMMONS, LONDON · 20 AUGUST 1940",
+        "tr": "AVAM KAMARASI, LONDRA · 20 AĞUSTOS 1940"
+      },
+      "characters": [
+        "churchill"
+      ],
+      "action": "Churchill leans on the dispatch box, spectacles low on his nose; the chamber is utterly still as he reaches the sentence everyone will remember.",
+      "lines": [
+        {
+          "speaker": "churchill",
+          "type": "quote",
+          "sourceIds": [
+            "g03-044",
+            "g03-122"
+          ],
+          "en": "Never in the field of human conflict was so much owed by so many to so few.",
+          "tr": "İnsanlık çatışmaları tarihinde hiçbir zaman bu kadar çok kişi, bu kadar az kişiye bu kadar çok şey borçlu olmamıştı."
+        },
+        {
+          "speaker": "churchill",
+          "type": "quote",
+          "sourceIds": [
+            "g03-044",
+            "g03-122"
+          ],
+          "en": "Let it roll. Let it roll on full flood… to broader lands and better days.",
+          "tr": "Bırakın aksın. Bırakın bütün gürlüğüyle… daha geniş topraklara ve daha iyi günlere doğru aksın."
+        }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": {
+        "city": "berlin",
+        "state": "bombing",
+        "time": "night"
+      },
+      "caption": {
+        "en": "BERLIN · NIGHT OF 25–26 AUGUST 1940",
+        "tr": "BERLİN · 25-26 AĞUSTOS 1940 GECESİ"
+      },
+      "characters": [
+        "civilian_man"
+      ],
+      "action": "Searchlights sweep a cloudy sky over the capital; flak bursts in silence while a startled crowd stares upward from a street of heavy stone buildings.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "A night earlier, German bombs had fallen on central London, apparently by mistake.",
+          "tr": "Bir gece önce Alman bombaları, anlaşılan o ki yanlışlıkla, Londra'nın merkezine düşmüştü."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Now RAF bombers reach Berlin. The damage is slight. Hitler's fury is not.",
+          "tr": "Şimdi RAF bombardıman uçakları Berlin'e ulaşır. Hasar hafiftir. Hitler'in öfkesi ise değil."
+        }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": {
+        "room": "palace",
+        "action": "reading",
+        "time": "day"
+      },
+      "caption": {
+        "en": "BELVEDERE PALACE, VIENNA · 30 AUGUST 1940",
+        "tr": "BELVEDERE SARAYI, VİYANA · 30 AĞUSTOS 1940"
+      },
+      "characters": [
+        "ribbentrop",
+        "ciano"
+      ],
+      "action": "Under baroque ceilings Ribbentrop reads out the award while Ciano looks on; a map with a new red line across Transylvania lies on the table before the stunned Romanian delegation.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Ribbentrop and Ciano hand northern Transylvania from Romania to Hungary.",
+          "tr": "Ribbentrop ve Ciano, Kuzey Transilvanya'yı Romanya'dan alıp Macaristan'a verir."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Seeing the new border on the map, Romania's foreign minister faints.",
+          "tr": "Yeni sınırı haritada gören Romanya Dışişleri Bakanı bayılır."
+        }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": {
+        "light": "lamp",
+        "background": "office"
+      },
+      "caption": {
+        "en": "COYOACÁN, MEXICO · 20 AUGUST 1940",
+        "tr": "COYOACÁN, MEKSİKA · 20 AĞUSTOS 1940"
+      },
+      "characters": [
+        "trotsky"
+      ],
+      "action": "An old man reads a manuscript under a desk lamp; a shadow falls across the papers from a visitor standing behind him. The lamp goes out.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In Mexico, Leon Trotsky, Stalin's old rival, works behind high walls.",
+          "tr": "Meksika'da Stalin'in eski rakibi Lev Troçki, yüksek duvarların ardında çalışmaktadır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "A visitor he trusts is an agent of Stalin's secret police. Trotsky dies the next day.",
+          "tr": "Güvendiği ziyaretçi, Stalin'in gizli polisinin ajanıdır. Troçki ertesi gün ölür."
+        }
+      ]
+    }
+  ],
+  "sourceIds": [
+    "g03-044",
+    "g03-122",
+    "g03-127"
+  ]
+}

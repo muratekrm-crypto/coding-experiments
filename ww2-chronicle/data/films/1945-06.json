@@ -1,0 +1,155 @@
+{
+  "id": "1945-06",
+  "title": { "en": "The Price of Victory", "tr": "Zaferin Bedeli" },
+  "logline": {
+    "en": "In June 1945 the victors carve up Germany, Stalin names his price to Turkey, Okinawa falls at a terrible human cost, and fifty nations sign the UN Charter.",
+    "tr": "Haziran 1945'te galipler Almanya'yı paylaşır, Stalin Türkiye'ye bedelini açıklar, Okinawa korkunç bir insan kaybıyla düşer ve elli ülke BM Antlaşması'nı imzalar."
+  },
+  "newCharacters": [
+    { "id": "de_lattre", "name": { "en": "Jean de Lattre de Tassigny", "tr": "Jean de Lattre de Tassigny" },
+      "look": "tall, slim French general in his fifties, sharp aquiline nose, greying swept-back hair, clean-shaven, khaki uniform with rows of medals, kepi with gold oak-leaf embroidery, white gloves" },
+    { "id": "sarper", "name": { "en": "Selim Sarper", "tr": "Selim Sarper" },
+      "look": "middle-aged Turkish ambassador, dark hair combed back, serious composed face, dark double-breasted suit, white shirt and dark tie, overcoat over his arm, leather briefcase" },
+    { "id": "ota_minoru", "name": { "en": "Rear Admiral Ōta Minoru", "tr": "Tuğamiral Ota Minoru" },
+      "look": "Japanese rear admiral in his fifties, cropped greying hair, round tired face, dark naval uniform with collar insignia, seated at a field table in a rock tunnel lit by a single hanging lamp" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "world",
+        "markers": [
+          { "name": { "en": "Berlin", "tr": "Berlin" }, "lon": 13.40, "lat": 52.52, "kind": "conference" },
+          { "name": { "en": "Moscow", "tr": "Moskova" }, "lon": 37.62, "lat": 55.75, "kind": "city" },
+          { "name": { "en": "Kars", "tr": "Kars" }, "lon": 43.10, "lat": 40.60, "kind": "city" },
+          { "name": { "en": "The Straits", "tr": "Boğazlar" }, "lon": 29.00, "lat": 41.05, "kind": "city" },
+          { "name": { "en": "Okinawa", "tr": "Okinawa" }, "lon": 127.80, "lat": 26.30, "kind": "battle" },
+          { "name": { "en": "Osaka", "tr": "Osaka" }, "lon": 135.50, "lat": 34.70, "kind": "bombing" },
+          { "name": { "en": "San Francisco", "tr": "San Francisco" }, "lon": -122.42, "lat": 37.77, "kind": "conference" }
+        ],
+        "arrows": [
+          { "from": [145.60, 15.00], "to": [135.50, 34.70], "side": "allies" },
+          { "from": [44.80, 41.70], "to": [43.10, 40.60], "side": "soviet" }
+        ] },
+      "caption": { "en": "JUNE 1945", "tr": "HAZİRAN 1945" },
+      "characters": [],
+      "action": "The globe turns from ruined Europe to the burning Pacific; markers pulse over Berlin, Moscow, the Straits, Okinawa and San Francisco; bomber arrows reach towards Japan.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "June 1945. Europe is at peace, but its roads are full of the uprooted. In the Pacific, Okinawa still burns.",
+          "tr": "Haziran 1945. Avrupa barışta, ama yolları yerinden edilmişlerle dolu. Pasifik'te Okinawa hâlâ yanıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The victors must now decide what peace will look like — and who will pay for it.",
+          "tr": "Galipler şimdi barışın neye benzeyeceğine ve bedelini kimin ödeyeceğine karar vermek zorunda." }
+      ]
+    },
+    {
+      "kit": "signing",
+      "params": { "document": { "en": "Declaration regarding the Defeat of Germany", "tr": "Almanya'nın Yenilgisine İlişkin Bildiri" },
+        "signers": ["eisenhower", "zhukov", "montgomery", "de_lattre"] },
+      "caption": { "en": "BERLIN · 5 JUNE 1945", "tr": "BERLİN · 5 HAZİRAN 1945" },
+      "characters": ["eisenhower", "zhukov", "montgomery", "de_lattre"],
+      "action": "In a requisitioned villa on the edge of ruined Berlin, four commanders sign in turn under hard lamplight; flash bulbs pop.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Four commanders meet on the edge of ruined Berlin. Germany no longer has a government of its own.",
+          "tr": "Dört komutan, harabeye dönmüş Berlin'in kenarında buluşur. Almanya'nın artık kendi hükûmeti yoktur." },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g13-016"],
+          "en": "…hereby assume supreme authority with respect to Germany…",
+          "tr": "…Almanya üzerinde en yüksek otoriteyi işbu bildiriyle üstlenirler…" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Germany is cut into four zones. Berlin, deep inside the Soviet zone, is divided as well.",
+          "tr": "Almanya dört bölgeye ayrılır. Sovyet bölgesinin derinliklerindeki Berlin de bölünür." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "kremlin", "action": "argument", "time": "night" },
+      "caption": { "en": "MOSCOW · 7 JUNE 1945", "tr": "MOSKOVA · 7 HAZİRAN 1945" },
+      "characters": ["molotov", "sarper"],
+      "action": "Across a long green-baize table, Molotov speaks without emotion; Sarper listens, then closes his folder and sits very straight.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Molotov receives the Turkish ambassador, Selim Sarper, and names the price of a new treaty.",
+          "tr": "Molotov, Türkiye Büyükelçisi Selim Sarper'i kabul eder ve yeni bir antlaşmanın bedelini açıklar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Kars and Ardahan. Soviet bases on the Straits. A new Montreux, agreed by Moscow and Ankara alone.",
+          "tr": "Kars ve Ardahan. Boğazlarda Sovyet üsleri. Yalnızca Moskova ile Ankara arasında yeni bir Montrö." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Sarper refuses: no Turkish government can give up land or accept foreign bases. Ankara backs him.",
+          "tr": "Sarper reddeder: hiçbir Türk hükûmeti toprak veremez, yabancı üs kabul edemez. Ankara arkasındadır." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "telegraph",
+        "text": { "en": "Thus have the people of Okinawa fought. I ask that special consideration be given to them in the days to come.",
+                  "tr": "Okinawa halkı işte böyle savaştı. Gelecekte bu halka özel bir ilgi gösterilmesini rica ederim." } },
+      "caption": { "en": "OROKU, OKINAWA · 6 JUNE 1945", "tr": "OROKU, OKİNAWA · 6 HAZİRAN 1945" },
+      "characters": ["ota_minoru"],
+      "action": "Deep in a rock tunnel, a signaller taps out the message by lamplight while the admiral stands behind him; dust trickles from the ceiling.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "In a tunnel headquarters on Okinawa, Rear Admiral Ōta Minoru sends his last message to Tokyo.",
+          "tr": "Okinawa'da bir tünel karargâhında Tuğamiral Ota Minoru, Tokyo'ya son mesajını gönderir." },
+        { "speaker": "ota_minoru", "type": "document", "sourceIds": ["g13-006", "g13-062"],
+          "en": "Thus have the people of Okinawa fought.",
+          "tr": "Okinawa halkı işte böyle savaştı." },
+        { "speaker": "ota_minoru", "type": "document", "sourceIds": ["g13-006", "g13-062"],
+          "en": "I ask that special consideration be given to them in the days to come.",
+          "tr": "Gelecekte bu halka özel bir ilgi gösterilmesini rica ederim." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "names" },
+      "caption": { "en": "OKINAWA · 23 JUNE 1945", "tr": "OKİNAWA · 23 HAZİRAN 1945" },
+      "characters": [],
+      "action": "Rain runs down long rows of dark stone engraved with names; a single candle burns at the foot of the wall.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "After 82 days the battle ends. More than 12,000 Americans and up to 110,000 Japanese soldiers are dead.",
+          "tr": "82 gün sonra muharebe biter. 12.000'i aşkın Amerikalı ve 110.000'e varan Japon askeri ölmüştür." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Civilians suffer most: an estimated 94,000 to 150,000 Okinawans lose their lives.",
+          "tr": "En ağır bedeli siviller öder: tahminen 94.000 ile 150.000 Okinawalı hayatını kaybeder." }
+      ]
+    },
+    {
+      "kit": "street",
+      "params": { "mood": "parade", "city": "moscow" },
+      "caption": { "en": "RED SQUARE, MOSCOW · 24 JUNE 1945", "tr": "KIZIL MEYDAN, MOSKOVA · 24 HAZİRAN 1945" },
+      "characters": ["zhukov", "rokossovsky", "stalin", "soldier_su"],
+      "action": "Under driving rain, columns of soldiers march past the Mausoleum; drums roll as captured banners are flung onto the wet stones.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Rain over Red Square. Marshal Zhukov rides out on a white horse to take the Victory Parade.",
+          "tr": "Kızıl Meydan'da yağmur. Mareşal Jukov, Zafer Geçidi'nin selamını almak için beyaz bir atla çıkar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "To the beat of drums, soldiers hurl some 200 captured German banners at the foot of Lenin's tomb.",
+          "tr": "Davul sesleri eşliğinde askerler, yaklaşık 200 Alman sancağını Lenin'in anıt mezarının önüne fırlatır." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "congress", "crowd": true },
+      "caption": { "en": "SAN FRANCISCO · 26 JUNE 1945", "tr": "SAN FRANCISCO · 26 HAZİRAN 1945" },
+      "characters": ["truman", "crowd"],
+      "action": "Delegates rise as Truman steps to the microphones beneath a row of fifty flags; the signed Charter lies on a table below the stage.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Fifty nations sign the Charter of the United Nations. Turkey is among the founding members.",
+          "tr": "Elli ülke Birleşmiş Milletler Antlaşması'nı imzalar. Türkiye de kurucu üyeler arasındadır." },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g13-017"],
+          "en": "We the peoples of the United Nations determined to save succeeding generations from the scourge of war…",
+          "tr": "Biz Birleşmiş Milletler halkları, gelecek kuşakları savaş belasından korumaya azmederek…" },
+        { "speaker": "truman", "type": "quote", "sourceIds": ["g13-020"],
+          "en": "The Charter of the United Nations which you have just signed",
+          "tr": "Az önce imzaladığınız Birleşmiş Milletler Antlaşması," },
+        { "speaker": "truman", "type": "quote", "sourceIds": ["g13-020"],
+          "en": "is a solid structure upon which we can build a better world.",
+          "tr": "üzerine daha iyi bir dünya kurabileceğimiz sağlam bir yapıdır." }
+      ]
+    }
+  ],
+  "sourceIds": ["g13-016", "g13-022", "g13-021", "g13-038", "g13-005", "g13-006", "g13-062", "g13-027", "g13-026", "g13-017", "g13-018", "g13-020", "g13-012", "g13-013"]
+}

@@ -1,0 +1,135 @@
+{
+  "id": "1943-04",
+  "title": { "en": "The Ghetto Fights Back", "tr": "Getto Direniyor" },
+  "logline": {
+    "en": "Graves in a Russian forest split the Allies, Hitler presses his allies to hand over their Jews, Warsaw's ghetto rises — and codebreakers send sixteen fighters after Admiral Yamamoto.",
+    "tr": "Bir Rus ormanındaki mezarlar Müttefikleri böler, Hitler müttefiklerini Yahudilerini teslim etmeye zorlar, Varşova gettosu ayaklanır — ve şifre çözücüler on altı avcı uçağını Amiral Yamamoto'nun peşine takar."
+  },
+  "newCharacters": [
+    { "id": "anielewicz", "name": { "en": "Mordechai Anielewicz", "tr": "Mordechai Anielewicz" },
+      "look": "23-year-old Jewish resistance commander, slim and wiry, dark curly hair, thin face with intense dark eyes, worn jacket over a heavy sweater, cap pushed back, soot on his face" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          { "name": { "en": "Katyn", "tr": "Katyn" }, "lon": 31.79, "lat": 54.77, "kind": "massacre" },
+          { "name": { "en": "Warsaw", "tr": "Varşova" }, "lon": 21.01, "lat": 52.23, "kind": "battle" },
+          { "name": { "en": "Klessheim", "tr": "Klessheim" }, "lon": 12.99, "lat": 47.82, "kind": "conference" },
+          { "name": { "en": "Tunis", "tr": "Tunus" }, "lon": 10.18, "lat": 36.8, "kind": "battle" }
+        ],
+        "arrows": [
+          { "from": [9.0, 34.2], "to": [10.0, 36.3], "side": "allies" },
+          { "from": [8.4, 36.6], "to": [9.9, 36.8], "side": "allies" }
+        ]
+      },
+      "caption": { "en": "APRIL 1943", "tr": "NİSAN 1943" },
+      "characters": [],
+      "action": "A dark marker pulses in a forest near Smolensk; a fire-red marker flares in Warsaw; Allied arrows squeeze the Axis bridgehead around Tunis.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "April 1943. In a forest near Smolensk, the Germans uncover mass graves of Polish officers.",
+          "tr": "Nisan 1943. Smolensk yakınlarındaki bir ormanda Almanlar, Polonyalı subaylara ait toplu mezarlar bulur." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In Warsaw, the last Jews of the ghetto prepare to fight.",
+          "tr": "Varşova'da gettonun son Yahudileri savaşmaya hazırlanır." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "names" },
+      "caption": { "en": "KATYN FOREST · 13 APRIL 1943", "tr": "KATYN ORMANI · 13 NİSAN 1943" },
+      "characters": [],
+      "action": "Columns of Polish names scroll slowly across a dark wall of birch trees; officers' caps and a faded family photograph lie in the snow-wet earth.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Berlin radio blames the Soviets. This time it is true: the NKVD murdered some 22,000 Poles in 1940.",
+          "tr": "Berlin radyosu Sovyetleri suçlar. Bu kez doğrudur: NKVD 1940'ta yaklaşık 22.000 Polonyalıyı katletmiştir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Moscow denies it, and on 25 April breaks with the Polish government in London.",
+          "tr": "Moskova inkâr eder ve 25 Nisan'da Londra'daki Polonya hükümetiyle ilişkilerini keser." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The Soviet Union will admit the crime only in 1990.",
+          "tr": "Sovyetler Birliği suçu ancak 1990'da kabul edecektir." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "palace", "action": "argument", "time": "day" },
+      "caption": { "en": "KLESSHEIM CASTLE, NEAR SALZBURG · 17 APRIL 1943", "tr": "KLESSHEIM ŞATOSU, SALZBURG YAKINLARI · 17 NİSAN 1943" },
+      "characters": ["hitler", "ribbentrop", "horthy", "schmidt_interpreter"],
+      "action": "In a baroque hall with tall windows, Hitler and Ribbentrop lean towards an elderly admiral in naval uniform; an interpreter writes steadily in a notebook.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Hitler and Ribbentrop press Hungary's regent, Admiral Horthy, over his country's Jews.",
+          "tr": "Hitler ve Ribbentrop, Macaristan Naibi Amiral Horthy'yi ülkesindeki Yahudiler konusunda sıkıştırır." },
+        { "speaker": "ribbentrop", "type": "reported", "sourceIds": ["g08-071", "g08-152"],
+          "en": "The Jews must either be exterminated or taken to concentration camps.",
+          "tr": "Yahudiler ya imha edilmeli ya da toplama kamplarına götürülmeliydi." },
+        { "speaker": "ribbentrop", "type": "reported", "sourceIds": ["g08-071", "g08-152"],
+          "en": "There was no other possibility.",
+          "tr": "Başka bir imkân yoktu." }
+      ]
+    },
+    {
+      "kit": "street",
+      "params": { "mood": "ghetto", "city": "warsaw" },
+      "caption": { "en": "WARSAW GHETTO · 19 APRIL 1943", "tr": "VARŞOVA GETTOSU · 19 NİSAN 1943" },
+      "characters": ["anielewicz", "soldier_de"],
+      "action": "At dawn, a German column enters a narrow street between tall tenements; muzzle flashes spark from windows and rooftops and the column falls back. Later, smoke rises over the ruins.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "19 April, the eve of Passover. German troops enter the ghetto — and are met with gunfire.",
+          "tr": "19 Nisan, Hamursuz Bayramı arifesi. Alman askerleri gettoya girer — ve ateşle karşılanır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Outnumbered and poorly armed, the fighters hold out for weeks as the ghetto is destroyed around them.",
+          "tr": "Sayıca az ve kötü silahlanmış savaşçılar, getto çevrelerinde yok edilirken haftalarca direnir." },
+        { "speaker": "anielewicz", "type": "document", "sourceIds": ["g08-154", "g08-078"],
+          "en": "The dream of my life has come true.",
+          "tr": "Hayatımın düşü gerçek oldu." },
+        { "speaker": "anielewicz", "type": "document", "sourceIds": ["g08-154", "g08-078"],
+          "en": "Jewish self-defence in the ghetto has become a fact.",
+          "tr": "Gettoda Yahudi öz savunması bir gerçek hâline geldi." }
+      ]
+    },
+    {
+      "kit": "enigma",
+      "params": { "type": "cipher-office" },
+      "caption": { "en": "PEARL HARBOR — BOUGAINVILLE · 18 APRIL 1943", "tr": "PEARL HARBOR — BOUGAINVILLE · 18 NİSAN 1943" },
+      "characters": ["halsey", "yamamoto"],
+      "action": "Codebreakers bend over intercept sheets under green lamps; a pin is pushed into Bougainville on a wall chart. Far away, a bomber trails smoke into the jungle canopy.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "US Navy codebreakers read Admiral Yamamoto's travel plans. Sixteen long-range P-38 fighters set out.",
+          "tr": "ABD Donanması'nın şifre çözücüleri Yamamoto'nun yolculuk planını okur. On altı uzun menzilli P-38 havalanır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Over Bougainville they find his aircraft exactly on time. Yamamoto dies in the jungle.",
+          "tr": "Bougainville üzerinde uçağını tam vaktinde bulurlar. Yamamoto ormanda can verir." },
+        { "speaker": "halsey", "type": "document", "sourceIds": ["g08-111", "g08-069"],
+          "en": "Congratulations to you and Major Mitchell and his hunters.",
+          "tr": "Sizi, Binbaşı Mitchell'i ve avcılarını kutlarım." },
+        { "speaker": "halsey", "type": "document", "sourceIds": ["g08-111", "g08-069"],
+          "en": "Sounds as though one of the ducks in their bag was a peacock.",
+          "tr": "Anlaşılan torbalarındaki ördeklerden biri bir tavus kuşuymuş." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "hall", "action": "discussion", "time": "day" },
+      "caption": { "en": "BERMUDA · 19–30 APRIL 1943", "tr": "BERMUDA · 19–30 NİSAN 1943" },
+      "characters": ["officer", "journalist"],
+      "action": "Sunlight and palm shadows fall across a long table of British and American officials; outside, the sea is calm and empty.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "British and American officials meet on Bermuda, far from the press, to discuss refugees.",
+          "tr": "İngiliz ve Amerikalı yetkililer, basından uzakta, Bermuda'da mültecileri görüşür." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "They agree on almost nothing that could save lives. Their conclusions are kept secret.",
+          "tr": "Hayat kurtarabilecek neredeyse hiçbir şey üzerinde anlaşamazlar. Vardıkları sonuçlar gizli tutulur." }
+      ]
+    }
+  ],
+  "sourceIds": ["g08-071", "g08-152", "g08-154", "g08-078", "g08-111", "g08-069", "g08-080", "g08-082", "g08-116", "g08-143"]
+}

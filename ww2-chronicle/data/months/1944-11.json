@@ -1,0 +1,597 @@
+{
+  "id": "1944-11",
+  "year": 1944,
+  "month": 11,
+  "theaters": [
+    "europe-west",
+    "air-war",
+    "pacific",
+    "china",
+    "balkans",
+    "holocaust",
+    "diplomacy",
+    "home-front",
+    "turkey"
+  ],
+  "en": {
+    "title": "A Fourth Term, the Tirpitz and Strasbourg",
+    "dek": "Roosevelt won an unprecedented fourth term, the RAF sank the Tirpitz, French tanks freed Strasbourg, the port of Antwerp finally opened—and B-29s bombed Tokyo from the Marianas for the first time.",
+    "summary": [
+      "November 1944 was a month of hard, slow fighting and of symbolic milestones. In the Netherlands British and Canadian troops stormed Walcheren island, and on 28 November the first Allied supply ships finally unloaded at Antwerp. On the German border the Americans bled in the Hürtgen Forest and around Metz, while in Alsace French troops reached the Rhine and, on 23 November, liberated Strasbourg—fulfilling an oath sworn in the Libyan desert in 1941. The RAF sank the battleship Tirpitz in a Norwegian fjord, and V-2 rockets kept falling on London and Antwerp. In Canada, heavy losses caused a political crisis over sending conscripts overseas.",
+      "In the United States Franklin D. Roosevelt was elected to a fourth term on 7 November. In the Pacific, B-29 Superfortresses from the Marianas bombed Tokyo on 24 November, the first raid on the Japanese capital since 1942, while the battle for Leyte went on in the mud. In China, Japan’s Ichi-Go offensive reached its high tide with the capture of Guilin and Liuzhou. Albania was liberated by its communist partisans. In Hungary the Arrow Cross drove tens of thousands of Budapest’s Jews on foot towards the Austrian border, and the young poet and parachutist Hannah Szenes was executed in Budapest. For Turkey, the month underlined how deeply the war had worn down its economy and society, while the rise of communist movements in the Balkans made Ankara uneasy."
+    ],
+    "keyDates": [
+      {
+        "date": "1944-11-01",
+        "text": "British commandos and Canadian and British infantry assault Walcheren island at the mouth of the Scheldt; a US reconnaissance B-29 flies over Tokyo, the first American aircraft over the city since the Doolittle raid of 1942."
+      },
+      {
+        "date": "1944-11-02",
+        "text": "The US 28th Infantry Division attacks through the Hürtgen Forest towards the village of Schmidt; within two weeks it has suffered some 6,000 casualties."
+      },
+      {
+        "date": "1944-11-03",
+        "text": "Japan launches its first balloon bombs across the Pacific towards North America."
+      },
+      {
+        "date": "1944-11-06",
+        "text": "In his speech on the anniversary of the October Revolution, Stalin publicly calls Japan an aggressor."
+      },
+      {
+        "date": "1944-11-07",
+        "text": "Franklin D. Roosevelt is elected to a fourth term; Hannah Szenes is executed in Budapest; in Tokyo, the Soviet spy Richard Sorge is executed; US envoy Patrick Hurley flies to Yan’an to meet Mao Zedong."
+      },
+      {
+        "date": "1944-11-08",
+        "text": "Patton’s Third Army opens its offensive against Metz; the last Germans on Walcheren surrender; forced marches of Budapest Jews towards the Austrian border begin."
+      },
+      {
+        "date": "1944-11-10",
+        "text": "Churchill tells the House of Commons that V-2 rockets have been falling on Britain; the Japanese take Guilin (10 November) and Liuzhou (11 November); Wang Jingwei, head of the Japanese-backed Chinese government, dies in Japan."
+      },
+      {
+        "date": "1944-11-11",
+        "text": "Churchill and de Gaulle lead the first free Armistice Day parade in Paris since 1939."
+      },
+      {
+        "date": "1944-11-12",
+        "text": "RAF Lancasters sink the German battleship Tirpitz near Tromsø, Norway; about 1,000 of her crew are killed."
+      },
+      {
+        "date": "1944-11-14",
+        "text": "The French First Army opens its offensive through the Belfort Gap."
+      },
+      {
+        "date": "1944-11-16",
+        "text": "The US First and Ninth Armies launch Operation Queen towards the Roer river after a massive air bombardment that devastates Düren and Jülich."
+      },
+      {
+        "date": "1944-11-17",
+        "text": "Albanian partisans led by Enver Hoxha liberate Tirana."
+      },
+      {
+        "date": "1944-11-19",
+        "text": "French troops reach the Rhine near the Swiss border—the first Allied army to stand on the river."
+      },
+      {
+        "date": "1944-11-20",
+        "text": "Hitler leaves his East Prussian headquarters, the Wolfsschanze, for the last time."
+      },
+      {
+        "date": "1944-11-21",
+        "text": "The US submarine Sealion sinks the Japanese battleship Kongō; French troops enter Mulhouse."
+      },
+      {
+        "date": "1944-11-22",
+        "text": "US troops take the city of Metz, although several of its forts hold out into December."
+      },
+      {
+        "date": "1944-11-23",
+        "text": "General Leclerc’s French 2nd Armoured Division liberates Strasbourg, and the tricolour is raised over the cathedral."
+      },
+      {
+        "date": "1944-11-24",
+        "text": "111 B-29s take off from Saipan for the first raid on Tokyo from the Marianas; in London, Polish Prime Minister Stanisław Mikołajczyk resigns."
+      },
+      {
+        "date": "1944-11-25",
+        "text": "A V-2 rocket hits a crowded Woolworths store in New Cross, south-east London, killing 168 people."
+      },
+      {
+        "date": "1944-11-28",
+        "text": "The first Allied convoy docks at Antwerp after the Scheldt has been cleared of mines."
+      },
+      {
+        "date": "1944-11-29",
+        "text": "Albania is fully liberated; the giant Japanese aircraft carrier Shinano is sunk by the US submarine Archerfish only days after her commissioning."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-west",
+        "heading": "Walcheren, Antwerp and the Hürtgen Forest",
+        "paragraphs": [
+          "The last obstacle on the way to Antwerp was Walcheren, an island at the mouth of the Scheldt whose German guns commanded the channel. After RAF bombers had breached its sea dykes in October, much of the island lay under water. On 1 November British commandos landed at Flushing (Vlissingen) and Royal Marine commandos at Westkapelle, while Canadian and British infantry fought their way along a narrow causeway from the mainland. The last German defenders surrendered on 8 November. Minesweepers then spent three weeks clearing the river, and on 28 November the first Allied convoy docked at Antwerp.",
+          "Opening the port had cost the Allies nearly 13,000 casualties, about half of them Canadian, in one of the most miserable campaigns of the war, fought in cold, flooded polders. From now on Antwerp would supply the Allied armies in the north—which is why it became the main target of the German V-weapons, and why Hitler would soon make it the goal of his great winter offensive. The heavy losses among Canada’s volunteer infantry also caused a political crisis in Ottawa: on 22 November Prime Minister William Lyon Mackenzie King agreed to send conscripts overseas.",
+          "Further south, the US First Army was fighting one of its grimmest battles in the Hürtgen Forest, a dark, hilly woodland of tall firs just inside the German border. On 2 November the 28th Infantry Division attacked towards the village of Schmidt; German counter-attacks drove it back along a narrow forest track, and in two weeks the division suffered some 6,000 casualties. In the dense forest American tanks and aircraft counted for little, while well-hidden German defences and constant shellfire took a terrible toll.",
+          "On 16 November the US First and Ninth Armies launched Operation Queen towards the Roer river after one of the heaviest air bombardments of the war in support of ground troops; the German towns of Düren and Jülich were largely destroyed, with thousands of civilian deaths. Progress was measured in hundreds of metres. Only slowly did American commanders realise that the Germans could flood the Roer valley by opening the great dams upstream. By the end of the Hürtgen campaign in early 1945, American casualties from combat, cold and exhaustion numbered about 33,000."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Metz and Strasbourg: The Allies Reach the Rhine",
+        "paragraphs": [
+          "In Lorraine, Patton’s Third Army opened its offensive on 8 November in pouring rain, with rivers in flood. Its target was Metz, a fortress city ringed by old forts that had been strengthened over generations. After two weeks of fighting the Americans took the city on 22 November, but several forts held out into December. Autumn weather, mud and German determination made every advance slow and costly. Metz, a German city from 1871 to 1918 and annexed again in 1940, had been fortified by generations of French and German engineers.",
+          "Further south the 6th Army Group moved faster. On 14 November the French First Army of General Jean de Lattre de Tassigny attacked through the Belfort Gap, between the Vosges mountains and Switzerland; on 19 November its tanks reached the Rhine near the Swiss border, the first Allied troops to stand on the river, and on 21 November they entered Mulhouse. The US Seventh Army forced the passes of the Vosges. In the mountains American troops also found Natzweiler-Struthof, the only concentration camp on French soil, already emptied by the SS.",
+          "On 23 November General Philippe Leclerc’s French 2nd Armoured Division burst into Strasbourg, taking the surprised German garrison almost without a fight, and the French flag was raised over the cathedral. For Leclerc and his men it was the fulfilment of the oath they had sworn at Kufra in the Libyan desert in March 1941: not to lay down their arms until the French flag flew over Strasbourg. The capital of Alsace, annexed by Germany in 1871 and again in 1940, was French once more. Yet the Germans held on to a large bridgehead around Colmar, and on 20 November Hitler left his East Prussian headquarters for the last time, turning his attention to a secret plan for a counter-offensive in the West."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "The Sinking of the Tirpitz and the Rockets on London",
+        "paragraphs": [
+          "The battleship Tirpitz, sister ship of the Bismarck, had spent most of the war in Norwegian fjords. She rarely left harbour, yet her mere presence forced the Royal Navy to keep powerful ships in home waters to guard the Arctic convoys to the Soviet Union. After years of attacks by midget submarines, carrier aircraft and bombers, she was moved to Tromsø, within range of bombers flying from Scotland. On 12 November Lancasters of Nos. 9 and 617 Squadrons, carrying the heaviest bombs then in service, struck her in clear weather. Within minutes she capsized; about 1,000 of her crew were killed.",
+          "The V-2 campaign continued. On 10 November Churchill finally told the House of Commons that German long-range rockets had been falling on Britain for several weeks. On 25 November, at lunchtime on a busy Saturday, a V-2 hit the Woolworths store in New Cross, south-east London, killing 168 people, many of them women and children queueing for a delivery of saucepans—the deadliest single V-2 strike on Britain. Across the Channel, Antwerp suffered even more heavily. The rockets struck at random, and Londoners who had endured the Blitz and the V-1 now faced a danger they could neither see nor hear coming.",
+          "Allied bombers, meanwhile, were pounding Germany’s oil plants, railways and cities. By the autumn of 1944 German fuel production had collapsed, and the Luftwaffe could no longer train its pilots properly or fly many of its aircraft. But the bombing also struck the civilian population hard: towns such as Düren and Freiburg were devastated in November, with thousands of dead. The strategic air offensive was now at its heaviest, and it would grow heavier still in the last months of the war. Albert Speer’s ministry tried to keep production going by dispersing factories, but the collapse of transport and fuel supplies meant that new weapons often could not reach the front."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "B-29s over Tokyo and the Battle for Leyte",
+        "paragraphs": [
+          "On 1 November a reconnaissance version of the B-29 flew over Tokyo—the first American aircraft over the city since the Doolittle raid of April 1942—and photographed its factories. On 24 November 111 B-29 Superfortresses of the new XXI Bomber Command took off from Saipan to attack the Nakajima aircraft-engine plant at Musashino, on the edge of Tokyo. High winds at altitude and heavy cloud scattered the bombing: only about two dozen aircraft hit the main target, and the damage was slight. But the strategic bombing of Japan from the Marianas had begun, and in the months ahead it would bring destruction to almost every Japanese city.",
+          "Japan answered with an extraordinary weapon. From 3 November it launched thousands of large paper balloons carrying small bombs, which rode the high-altitude winds across the Pacific to North America. About 9,000 were released over the winter, and several hundred reached the United States and Canada. They did little damage, and the American government kept the attacks secret so that the Japanese would not learn of their success; the only deaths came in May 1945, when six people on a picnic in Oregon found one of the balloons. Those six were the only people killed by enemy action on the American mainland during the entire war.",
+          "On Leyte the ground battle ground on through torrential rain. General Yamashita poured reinforcements into the island through the western port of Ormoc, and American aircraft attacked the convoys again and again, sinking transports full of soldiers. American infantry fought for weeks for mountain positions such as ‘Breakneck Ridge’. At sea the US Navy struck at what was left of the Japanese fleet: on 21 November the submarine Sealion sank the battleship Kongō, and on 29 November the submarine Archerfish sank the Shinano—converted from a Yamato-class battleship into the largest aircraft carrier yet built—on her first voyage, only days after commissioning."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "China: The High Tide of Ichi-Go",
+        "paragraphs": [
+          "In southern China Japan’s Ichi-Go offensive reached its climax. The cities of Guilin and Liuzhou, with the airfields from which the US Fourteenth Air Force had attacked Japanese shipping, fell on 10 and 11 November. Chinese armies retreated in disorder, and hundreds of thousands of refugees fled westward along roads and railways, many of them dying of hunger and disease. By early December Japanese columns would push into Guizhou province, causing panic in Chongqing, the wartime capital, and in Kunming, the terminus of the airlift from India. The Japanese army was trying above all to open a land corridor from northern China to Indochina and to destroy the airfields from which American bombers could threaten Japan.",
+          "The crisis showed how exhausted Nationalist China was after more than seven years of war, and how much damage the Stilwell affair had done to relations with Washington. General Albert Wedemeyer, Stilwell’s successor, began to reorganise the Chinese forces around Kunming. At the same time the Americans tried to bring the Nationalists and the Communists together. On 7 November President Roosevelt’s envoy, General Patrick Hurley, flew to Yan’an, the Communist capital in the north-west, and drew up with Mao Zedong a proposal for a coalition government—which Chiang Kai-shek rejected. Hurley had come to China in the autumn as Roosevelt’s personal representative to Chiang and was soon named American ambassador.",
+          "On 10 November Wang Jingwei, the former Nationalist leader who had headed a Japanese-sponsored government in Nanjing since 1940, died while undergoing medical treatment in Nagoya, in Japan. His collaboration regime outlived him by less than a year. For China, November 1944 was one of the darkest months of the war; yet the Japanese had exhausted themselves too, and their offensive would soon run out of strength. Behind the Japanese lines, meanwhile, the Chinese Communists were steadily expanding their base areas in northern China, preparing for the struggle that would follow Japan’s defeat."
+        ]
+      },
+      {
+        "theater": "balkans",
+        "heading": "Albania Free, Greece on the Brink",
+        "paragraphs": [
+          "As the German Army Group E withdrew from Greece through Macedonia and Kosovo towards Bosnia, the Balkans changed hands. In Albania the communist-led National Liberation Army under Enver Hoxha drove the last Germans out, entering Tirana on 17 November; by 29 November the whole country was free. Albania was one of the very few European countries liberated mainly by its own partisans, without Allied armies on its soil—and Hoxha would rule it as a closed, harshly repressive communist state until his death in 1985.",
+          "In Yugoslavia Tito and Ivan Šubašić, prime minister of the royal government-in-exile, agreed on 1 November to form a joint government, an arrangement that in practice left power in the hands of Tito’s movement. Soviet troops, having helped to liberate Belgrade, moved north into Hungary, where the Red Army reached the eastern outskirts of Budapest in early November but could not yet take the city. In the north and west of the country heavy fighting continued between the Partisans and the Germans and their Croatian Ustaše allies.",
+          "In Greece the tension between the returning government of Georgios Papandreou, backed by British troops, and the communist-led resistance grew week by week. The central question was the disarming of the guerrilla armies: EAM and ELAS demanded that government forces loyal to the king, such as the Mountain Brigade that had fought in Italy, be disbanded too. As the deadline for demobilisation set by the British commander, General Ronald Scobie, approached, both sides prepared for a confrontation that would explode in Athens in the first days of December. Churchill, determined that Greece should not fall to the communists, began to reinforce the British troops in the country."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Death Marches from Budapest and the End at Birkenau",
+        "paragraphs": [
+          "In Budapest the Arrow Cross regime handed the Germans the Jews they had been unable to deport in the summer. From 8 November tens of thousands of Jewish men and women were driven on foot along the roads towards Hegyeshalom on the Austrian border, some 200 kilometres away, to be put to work building fortifications for the Germans. In cold rain, with almost no food or shelter, many died on the way or were murdered by their guards. Raoul Wallenberg and other neutral diplomats followed the columns, handing out protective papers and pulling hundreds of people out of the marches.",
+          "On 7 November Hannah Szenes was executed in Budapest. Born in the city in 1921, she had emigrated to Palestine in 1939 and volunteered for a British mission to help the Allies and to reach the Jews of Hungary. She had parachuted into Yugoslavia in March 1944 and crossed into Hungary in June, where she was caught. Tortured and tried, she refused to give away her comrades. Her poems, above all ‘Blessed is the Match’, made her one of the best-known Jewish heroines of the war. Her mother, who had been arrested in Budapest and held in the same prison, survived the war.",
+          "At Auschwitz-Birkenau the mass murder came to an end in November. With the Red Army approaching, Himmler ordered the killing installations to be dismantled and the evidence destroyed, and the SS began to demolish them and to move prisoners westward to camps in Germany. Among those transferred at the end of October had been Anne and Margot Frank, who were now in Bergen-Belsen, where overcrowding, hunger and disease were already taking a terrible toll. At the end of the month the Arrow Cross authorities also ordered the Jews of Budapest into a closed ghetto in the city centre. Tens of thousands of prisoners were still held in the Auschwitz complex and its sub-camps, most of them forced to work in factories and mines."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "A Fourth Term for Roosevelt and a Shifting Alliance",
+        "paragraphs": [
+          "On 7 November Americans re-elected Franklin D. Roosevelt for a fourth term, something no president had ever achieved or would ever achieve again. He defeated the Republican governor of New York, Thomas E. Dewey, by 432 electoral votes to 99, with about 53 per cent of the popular vote. His running mate, Senator Harry S. Truman, became vice-president. Voters were told little about the president’s health: doctors had found serious heart disease in the spring, and those who saw him close up were shocked by how tired and thin he looked.",
+          "Europe’s political map kept shifting. On 11 November Churchill and de Gaulle walked together at the head of the first free Armistice Day parade in Paris since 1939, cheered by enormous crowds—a symbol of France’s return among the Allies. In London the Polish Prime Minister, Stanisław Mikołajczyk, resigned on 24 November after failing to persuade his colleagues to accept Stalin’s demand for the Curzon Line as Poland’s eastern border; his successor, the socialist Tomasz Arciszewski, rejected any compromise, which only strengthened the Soviet-backed Lublin Committee.",
+          "In Moscow, Stalin used his speech on the anniversary of the October Revolution, on 6 November, to call Japan an aggressor—a first public hint that the Soviet Union, still formally neutral in the Pacific, would turn against Tokyo after Germany’s defeat. In Chicago, meanwhile, delegates from more than fifty countries met from 1 November to write the rules of post-war civil aviation, another piece of the international order the Allies were building even as the war went on. The Chicago Convention, signed in December, created the International Civil Aviation Organization, which still sets many of the rules of flying today."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: The Hidden Costs of Neutrality",
+      "paragraphs": [
+        "November was a quiet month in Turkey’s diplomacy, but it was a good moment to see how much the war had cost a country that had not fought. Since 1941 Turkey had kept an army of around a million men under arms to deter invasion, taking young farmers away from their fields. Imports of machinery, fuel and consumer goods had shrunk, and prices in 1944 were several times higher than before the war. Bread had been rationed since 1942, and the National Protection Law of 1940 allowed the government to fix prices, requisition goods and even compel people to work, for example in the coal mines of Zonguldak.",
+        "The burden fell unevenly. Traders and large landowners who could sell on the black market grew rich, while civil servants, workers and poor peasants saw their incomes eaten away by inflation. The wartime Capital Tax (Varlık Vergisi) of 1942, which had fallen most heavily on non-Muslim citizens and ruined many of them, had been abolished only in March 1944, and an in-kind tax on agricultural produce still weighed on the countryside. Discontent with the single-party regime of the Republican People’s Party was spreading quietly, and after the war it would help to open the way to multi-party politics.",
+        "Abroad, Ankara watched the Balkans with growing unease. By the end of November communist-led movements held power or were rising in Bulgaria, Yugoslavia and Albania, and they were strong in Greece. Soviet troops stood in Bulgaria, and Moscow’s coolness towards Turkey had not changed. Roosevelt’s re-election at least promised continuity in Washington, and Turkish diplomacy increasingly counted on the United States, as well as Britain, as a counterweight to Soviet power. And the question of the Straits, raised by Stalin in Moscow in October, hung over all of Ankara’s calculations."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Swear not to lay down your arms until our colours, our beautiful colours, fly over the cathedral of Strasbourg.",
+        "speaker": "Philippe Leclerc de Hauteclocque",
+        "role": "Free French colonel, later general commanding the 2nd Armoured Division",
+        "date": "1941-03-02",
+        "context": "The ‘Oath of Kufra’, sworn with his men after they captured the Italian fort at Kufra in the Libyan desert; fulfilled when his division liberated Strasbourg on 23 November 1944 (translation).",
+        "sourceIds": [
+          "g11-154"
+        ]
+      },
+      {
+        "quote": "Tissu est dans iode.",
+        "speaker": "French 2nd Armoured Division",
+        "role": "Radio message from the leading tank column",
+        "date": "1944-11-23",
+        "context": "Coded message meaning ‘The tanks are in Strasbourg’ (tissu = the armour, iode = Strasbourg), sent as Leclerc’s tanks entered the city.",
+        "sourceIds": [
+          "g11-154",
+          "g11-113"
+        ]
+      },
+      {
+        "quote": "Blessed is the match consumed in kindling flame.",
+        "speaker": "Hannah Szenes",
+        "role": "Poet and parachutist of the British-Jewish mission to occupied Europe",
+        "date": "1944-05",
+        "context": "Opening line of her poem ‘Blessed is the Match’, written in Yugoslavia shortly before she crossed into Hungary; she was executed in Budapest on 7 November 1944 (translation from Hebrew).",
+        "sourceIds": [
+          "g11-152"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Edward G. Miller",
+        "work": "A Dark and Bloody Ground: The Hürtgen Forest and the Roer River Dams (1995)",
+        "point": "Miller argues that the Hürtgen campaign was a costly mistake: American commanders sent division after division into a forest that cancelled out their advantages in tanks and air power, and they grasped the importance of the Roer dams far too late.",
+        "sourceIds": [
+          "g11-151"
+        ]
+      },
+      {
+        "historian": "Kenneth P. Werrell",
+        "work": "Blankets of Fire: U.S. Bombers over Japan during World War II (1996)",
+        "point": "Werrell shows that the first high-altitude B-29 raids from the Marianas were disappointing because of jet-stream winds, cloud and mechanical problems—failures that led to a drastic change of tactics in 1945.",
+        "sourceIds": [
+          "g11-149"
+        ]
+      },
+      {
+        "historian": "Doris Kearns Goodwin",
+        "work": "No Ordinary Time: Franklin and Eleanor Roosevelt—The Home Front in World War II (1994)",
+        "point": "Goodwin describes how Roosevelt won the 1944 election while hiding the true state of his health, and how the campaign became a referendum on keeping an experienced war leader in office until victory.",
+        "sourceIds": [
+          "g11-153"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "432 : 99",
+        "label": "Electoral votes for Roosevelt and Dewey on 7 November"
+      },
+      {
+        "value": "≈ 1,000",
+        "label": "Men of the Tirpitz’s crew killed when she capsized on 12 November"
+      },
+      {
+        "value": "168",
+        "label": "People killed by the V-2 that hit Woolworths in New Cross on 25 November"
+      },
+      {
+        "value": "111",
+        "label": "B-29s that took off from Saipan for the first raid on Tokyo from the Marianas (24 November)"
+      },
+      {
+        "value": "≈ 13,000",
+        "label": "Allied casualties in opening the Scheldt and the port of Antwerp (about half Canadian)"
+      },
+      {
+        "value": "≈ 33,000",
+        "label": "US casualties in the Hürtgen Forest campaign, September 1944–February 1945 (including cold and exhaustion)"
+      },
+      {
+        "value": "≈ 9,000",
+        "label": "Japanese balloon bombs launched towards North America over the winter of 1944–45"
+      }
+    ],
+    "whyItMatters": "November 1944 laid the foundations for the last phase of the war. With Antwerp open, the Western Allies at last had a great port close to the front; with the Tirpitz gone, British warships were freed for the Pacific; and with Roosevelt re-elected, the United States kept the same leadership for the decisive months ahead. The first B-29 raid on Tokyo began the bombing that would devastate Japan’s cities. Yet the month also showed how far victory still was: the Hürtgen Forest and Metz proved that Germany would fight hard for every village, while in Budapest the Arrow Cross turned the persecution of Jews into death marches. For Turkey, it was a moment to count the heavy economic and social costs of armed neutrality."
+  },
+  "tr": {
+    "title": "Dördüncü Dönem, Tirpitz ve Strazburg",
+    "dek": "Roosevelt emsalsiz bir dördüncü dönem kazandı, RAF Tirpitz'i batırdı, Fransız tankları Strazburg'u kurtardı, Anvers limanı nihayet açıldı ve B-29'lar Mariana Adaları'ndan ilk kez Tokyo'yu bombaladı.",
+    "summary": [
+      "Kasım 1944 zorlu ve ağır ilerleyen çarpışmaların, bir de simgesel dönüm noktalarının ayıydı. Hollanda'da İngiliz ve Kanada birlikleri Walcheren adasına saldırdı ve 28 Kasım'da ilk Müttefik ikmal gemileri nihayet Anvers'e yük boşalttı. Alman sınırında Amerikalılar Hürtgen Ormanı'nda ve Metz çevresinde kan kaybederken Alsas'ta Fransız birlikleri Ren'e ulaştı ve 23 Kasım'da, 1941'de Libya çölünde edilen bir yemini yerine getirerek Strazburg'u kurtardı. RAF, Tirpitz zırhlısını bir Norveç fiyordunda batırdı; V-2 roketleri ise Londra'ya ve Anvers'e düşmeyi sürdürdü. Kanada'da ağır kayıplar, zorunlu askerlerin cepheye gönderilmesi konusunda siyasi bir krize yol açtı.",
+      "ABD'de Franklin D. Roosevelt 7 Kasım'da dördüncü kez başkan seçildi. Pasifik'te Mariana Adaları'ndan kalkan B-29 Superfortress'ler 24 Kasım'da Tokyo'yu bombaladı; bu, 1942'den beri Japon başkentine yapılan ilk hava saldırısıydı. Leyte'deki muharebe ise çamurun içinde sürüyordu. Çin'de Japonya'nın Ichi-Go taarruzu Guilin ve Liuzhou'nun ele geçirilmesiyle doruğuna ulaştı. Arnavutluk komünist partizanları tarafından kurtarıldı. Macaristan'da Ok Haçlılar Budapeşte'nin on binlerce Yahudisini yaya olarak Avusturya sınırına doğru sürdü; genç şair ve paraşütçü Hannah Szenes de Budapeşte'de idam edildi. Türkiye için bu ay, savaşın ekonomiyi ve toplumu ne kadar derinden yıprattığını gözler önüne serdi; Balkanlar'daki komünist yükseliş de Ankara'yı tedirgin ediyordu."
+    ],
+    "keyDates": [
+      {
+        "date": "1944-11-01",
+        "text": "İngiliz komandoları ile Kanadalı ve İngiliz piyadeler Schelde'nin ağzındaki Walcheren adasına saldırır; bir ABD keşif B-29'u Tokyo üzerinde uçar: 1942'deki Doolittle baskınından beri şehrin üzerine gelen ilk Amerikan uçağıdır."
+      },
+      {
+        "date": "1944-11-02",
+        "text": "ABD 28. Piyade Tümeni Hürtgen Ormanı'nın içinden Schmidt köyüne doğru saldırır; iki hafta içinde 6.000 kadar kayıp verir."
+      },
+      {
+        "date": "1944-11-03",
+        "text": "Japonya, Pasifik üzerinden Kuzey Amerika'ya doğru ilk balon bombalarını salar."
+      },
+      {
+        "date": "1944-11-06",
+        "text": "Stalin, Ekim Devrimi'nin yıl dönümü konuşmasında Japonya'yı açıkça saldırgan olarak nitelendirir."
+      },
+      {
+        "date": "1944-11-07",
+        "text": "Franklin D. Roosevelt dördüncü kez başkan seçilir; Hannah Szenes Budapeşte'de idam edilir; Tokyo'da Sovyet casusu Richard Sorge idam edilir; ABD temsilcisi Patrick Hurley, Mao Zedong'la görüşmek için Yan'an'a uçar."
+      },
+      {
+        "date": "1944-11-08",
+        "text": "Patton'ın 3. Ordusu Metz'e yönelik taarruzunu başlatır; Walcheren'deki son Almanlar teslim olur; Budapeşte Yahudilerinin Avusturya sınırına doğru zorla yürütülmesi başlar."
+      },
+      {
+        "date": "1944-11-10",
+        "text": "Churchill Avam Kamarası'nda V-2 roketlerinin İngiltere'ye düşmekte olduğunu açıklar; Japonlar Guilin'i (10 Kasım) ve Liuzhou'yu (11 Kasım) alır; Japon destekli Çin hükûmetinin başı Wang Jingwei Japonya'da ölür."
+      },
+      {
+        "date": "1944-11-11",
+        "text": "Churchill ve de Gaulle, 1939'dan beri Paris'te yapılan ilk özgür Mütareke Günü geçit töreninin başında yürür."
+      },
+      {
+        "date": "1944-11-12",
+        "text": "RAF'ın Lancaster uçakları Alman zırhlısı Tirpitz'i Norveç'te Tromsø yakınlarında batırır; mürettebatından yaklaşık 1.000 kişi ölür."
+      },
+      {
+        "date": "1944-11-14",
+        "text": "Fransız 1. Ordusu Belfort Geçidi'nden taarruza geçer."
+      },
+      {
+        "date": "1944-11-16",
+        "text": "ABD 1. ve 9. Orduları, Düren ve Jülich'i harabeye çeviren büyük bir hava bombardımanının ardından Roer Nehri'ne doğru Queen Harekâtı'nı başlatır."
+      },
+      {
+        "date": "1944-11-17",
+        "text": "Enver Hoca önderliğindeki Arnavut partizanları Tiran'ı kurtarır."
+      },
+      {
+        "date": "1944-11-19",
+        "text": "Fransız birlikleri İsviçre sınırı yakınlarında Ren'e ulaşır; nehre varan ilk Müttefik ordusu budur."
+      },
+      {
+        "date": "1944-11-20",
+        "text": "Hitler, Doğu Prusya'daki karargâhı Wolfsschanze'den son kez ayrılır."
+      },
+      {
+        "date": "1944-11-21",
+        "text": "ABD denizaltısı Sealion Japon zırhlısı Kongō'yu batırır; Fransız birlikleri Mulhouse'a girer."
+      },
+      {
+        "date": "1944-11-22",
+        "text": "ABD birlikleri Metz şehrini alır; ancak şehrin çevresindeki kalelerin bir kısmı Aralık'a kadar direnir."
+      },
+      {
+        "date": "1944-11-23",
+        "text": "General Leclerc'in Fransız 2. Zırhlı Tümeni Strazburg'u kurtarır ve katedralin üzerine Fransız bayrağı çekilir."
+      },
+      {
+        "date": "1944-11-24",
+        "text": "111 B-29, Mariana Adaları'ndan Tokyo'ya yapılacak ilk saldırı için Saipan'dan havalanır; Londra'da Polonya Başbakanı Stanisław Mikołajczyk istifa eder."
+      },
+      {
+        "date": "1944-11-25",
+        "text": "Bir V-2 roketi Güneydoğu Londra'daki New Cross'ta kalabalık bir Woolworths mağazasını vurur ve 168 kişiyi öldürür."
+      },
+      {
+        "date": "1944-11-28",
+        "text": "Schelde mayınlardan temizlendikten sonra ilk Müttefik konvoyu Anvers'e yanaşır."
+      },
+      {
+        "date": "1944-11-29",
+        "text": "Arnavutluk'un tamamı kurtarılır; dev Japon uçak gemisi Shinano, hizmete girişinden yalnızca günler sonra ABD denizaltısı Archerfish tarafından batırılır."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-west",
+        "heading": "Walcheren, Anvers ve Hürtgen Ormanı",
+        "paragraphs": [
+          "Anvers yolundaki son engel, Schelde'nin ağzında Alman toplarının kanalı denetlediği Walcheren adasıydı. RAF bombardıman uçakları Ekim'de deniz setlerini yıktıktan sonra adanın büyük kısmı sular altında kalmıştı. 1 Kasım'da İngiliz komandoları Flushing'e (Vlissingen), Kraliyet Deniz Piyadeleri komandoları da Westkapelle'e çıktı; Kanadalı ve İngiliz piyadeler ise anakaradan uzanan dar bir set yolu üzerinden savaşarak ilerledi. Son Alman savunucular 8 Kasım'da teslim oldu. Mayın tarama gemileri üç hafta boyunca nehri temizledi ve 28 Kasım'da ilk Müttefik konvoyu Anvers'e yanaştı.",
+          "Limanın açılması, savaşın en berbat harekâtlarından birinde, soğuk ve sular altındaki polderlerde Müttefiklere 13.000'e yakın kayba mal olmuştu; bu kayıpların yaklaşık yarısı Kanadalıydı. Anvers bundan sonra kuzeydeki Müttefik ordularını besleyecekti; Alman V silahlarının başlıca hedefi olmasının ve Hitler'in kısa süre sonra büyük kış taarruzunun hedefi olarak burayı seçmesinin nedeni de buydu. Kanada'nın gönüllülerden oluşan piyade birliklerindeki ağır kayıplar Ottawa'da siyasi bir krize de yol açtı: Başbakan William Lyon Mackenzie King 22 Kasım'da zorunlu askerlerin de denizaşırı cepheye gönderilmesini kabul etti.",
+          "Daha güneyde ABD 1. Ordusu, Alman sınırının hemen içindeki uzun köknarlarla kaplı karanlık ve engebeli Hürtgen Ormanı'nda en çetin muharebelerinden birini veriyordu. 2 Kasım'da 28. Piyade Tümeni Schmidt köyüne doğru saldırdı; Alman karşı taarruzları tümeni dar bir orman yolu boyunca geri püskürttü ve iki hafta içinde tümen 6.000 kadar kayıp verdi. Sık ormanda Amerikan tankları ve uçakları pek işe yaramıyor; iyi gizlenmiş Alman savunma mevzileri ve aralıksız topçu ateşi ise korkunç kayıplara yol açıyordu.",
+          "16 Kasım'da ABD 1. ve 9. Orduları, savaşın kara birliklerine destek amacıyla yapılan en ağır hava bombardımanlarından birinin ardından Roer Nehri'ne doğru Queen Harekâtı'nı başlattı; Alman kasabaları Düren ve Jülich büyük ölçüde yıkıldı, binlerce sivil hayatını kaybetti. İlerleme yüzlerce metreyle ölçülüyordu. Amerikalı komutanlar, Almanların yukarıdaki büyük barajların kapaklarını açarak Roer vadisini sular altında bırakabileceğini ancak yavaş yavaş kavradı. 1945 başında Hürtgen harekâtı sona erdiğinde çatışma, soğuk ve bitkinlik nedeniyle verilen Amerikan kayıpları yaklaşık 33.000'i bulmuştu."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Metz ve Strazburg: Müttefikler Ren'e Ulaşıyor",
+        "paragraphs": [
+          "Lorraine'de Patton'ın 3. Ordusu taarruzunu 8 Kasım'da sağanak yağmur altında, nehirler taşmışken başlattı. Hedefi, kuşaklar boyunca güçlendirilmiş eski kalelerle çevrili bir kale şehir olan Metz'di. İki haftalık çarpışmanın ardından Amerikalılar 22 Kasım'da şehri aldı; ama birkaç kale Aralık'a kadar direndi. Sonbahar havası, çamur ve Alman kararlılığı her ilerleyişi yavaş ve pahalı hâle getiriyordu. Patton'ın yaz aylarındaki hızlı ilerleyişinden eser kalmamıştı. 1871-1918 arasında Alman şehri olan ve 1940'ta yeniden ilhak edilen Metz, kuşaklar boyunca Fransız ve Alman mühendislerince tahkim edilmişti.",
+          "Daha güneyde 6. Ordular Grubu daha hızlı ilerledi. 14 Kasım'da General Jean de Lattre de Tassigny'nin Fransız 1. Ordusu, Vosges Dağları ile İsviçre arasındaki Belfort Geçidi'nden saldırdı; 19 Kasım'da tankları İsviçre sınırı yakınlarında Ren'e ulaştı ve böylece nehrin kıyısına varan ilk Müttefik birlikleri oldu; 21 Kasım'da da Mulhouse'a girdiler. ABD 7. Ordusu Vosges'daki geçitleri zorladı. Amerikan birlikleri dağlarda, Fransız topraklarındaki tek toplama kampı olan ve SS tarafından çoktan boşaltılmış Natzweiler-Struthof'u da buldu.",
+          "23 Kasım'da General Philippe Leclerc'in Fransız 2. Zırhlı Tümeni Strazburg'a daldı; şaşkına dönen Alman garnizonunu neredeyse hiç çarpışmadan ele geçirdi ve katedralin üzerine Fransız bayrağı çekildi. Leclerc ve askerleri için bu, Mart 1941'de Libya çölündeki Kufra'da ettikleri yeminin, yani Fransız bayrağı Strazburg'da dalgalanana kadar silahlarını bırakmama yemininin yerine getirilmesiydi. 1871'de ve yeniden 1940'ta Almanya'nın ilhak ettiği Alsas'ın başkenti bir kez daha Fransız'dı. Yine de Almanlar Colmar çevresinde geniş bir köprübaşını elde tutuyordu. Hitler ise 20 Kasım'da Doğu Prusya'daki karargâhından son kez ayrıldı; dikkatini Batı'da gizli bir karşı taarruz planına çevirmişti."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Tirpitz'in Batışı ve Londra'ya Düşen Roketler",
+        "paragraphs": [
+          "Bismarck'ın kardeş gemisi Tirpitz zırhlısı savaşın büyük bölümünü Norveç fiyortlarında geçirmişti. Limandan nadiren çıkıyordu; ama yalnızca varlığı bile Kraliyet Donanması'nı, Sovyetler Birliği'ne giden Kuzey Kutbu konvoylarını korumak için güçlü gemilerini İngiltere sularında tutmaya zorluyordu. Cep denizaltılarının, uçak gemisi uçaklarının ve bombardıman uçaklarının yıllar süren saldırılarından sonra gemi, İskoçya'dan kalkan bombardıman uçaklarının menzilindeki Tromsø'ya taşındı. 12 Kasım'da 9. ve 617. Filoların Lancaster'ları, o dönemin en ağır bombalarını taşıyarak açık havada gemiye saldırdı. Tirpitz dakikalar içinde alabora oldu; mürettebatından yaklaşık 1.000 kişi öldü.",
+          "V-2 saldırıları sürüyordu. 10 Kasım'da Churchill nihayet Avam Kamarası'na Alman uzun menzilli roketlerinin birkaç haftadır İngiltere'ye düşmekte olduğunu açıkladı. 25 Kasım'da, kalabalık bir cumartesi öğle saatinde bir V-2, Güneydoğu Londra'daki New Cross'ta bulunan Woolworths mağazasını vurdu ve çoğu tencere satışı için kuyrukta bekleyen kadın ve çocuk 168 kişiyi öldürdü. Bu, İngiltere'ye düşen V-2'lerin tek seferde en çok can alanıydı. Manş'ın öte yakasında Anvers daha da ağır darbeler aldı. Roketler rastgele düşüyordu; Blitz'e ve V-1'lere katlanmış olan Londralılar şimdi ne görebildikleri ne de gelişini duyabildikleri bir tehlikeyle karşı karşıyaydı.",
+          "Bu arada Müttefik bombardıman uçakları Almanya'nın petrol tesislerini, demiryollarını ve şehirlerini dövüyordu. 1944 sonbaharına gelindiğinde Alman akaryakıt üretimi çökmüştü; Luftwaffe artık pilotlarını doğru dürüst eğitemiyor, uçaklarının çoğunu uçuramıyordu. Ama bombardıman sivil halkı da ağır biçimde vuruyordu: Kasım'da Düren ve Freiburg gibi şehirler harabeye döndü, binlerce kişi öldü. Stratejik hava taarruzu en yoğun dönemini yaşıyordu ve savaşın son aylarında daha da şiddetlenecekti. Albert Speer'in bakanlığı fabrikaları dağıtarak üretimi sürdürmeye çalıştı; ama ulaşımın ve akaryakıt ikmalinin çökmesi, yeni silahların çoğu zaman cepheye ulaşamaması demekti."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Tokyo Üzerinde B-29'lar ve Leyte Muharebesi",
+        "paragraphs": [
+          "1 Kasım'da B-29'un keşif amaçlı bir türü Tokyo'nun üzerinde uçtu ve şehrin fabrikalarını fotoğrafladı; bu, Nisan 1942'deki Doolittle baskınından beri şehrin üzerine gelen ilk Amerikan uçağıydı. 24 Kasım'da yeni kurulan 21. Bombardıman Komutanlığı'nın 111 B-29 Superfortress'i, Tokyo'nun kenarındaki Musashino'da bulunan Nakajima uçak motoru fabrikasına saldırmak için Saipan'dan havalandı. Yüksek irtifadaki şiddetli rüzgârlar ve yoğun bulutlar bombalamayı dağıttı: ancak iki düzine kadar uçak asıl hedefi vurabildi ve hasar hafif kaldı. Ama Japonya'nın Mariana Adaları'ndan stratejik bombardımanı başlamıştı; önümüzdeki aylarda neredeyse bütün Japon şehirleri yıkıma uğrayacaktı.",
+          "Japonya olağanüstü bir silahla karşılık verdi. 3 Kasım'dan itibaren, küçük bombalar taşıyan ve yüksek irtifa rüzgârlarıyla Pasifik'i aşarak Kuzey Amerika'ya ulaşan binlerce büyük kâğıt balon saldı. Kış boyunca yaklaşık 9.000 balon salındı ve birkaç yüzü ABD'ye ve Kanada'ya ulaştı. Balonlar pek hasar vermedi; Amerikan hükûmeti de Japonlar başarılarını öğrenmesin diye saldırıları gizli tuttu. Tek ölümler Mayıs 1945'te, Oregon'da pikniğe çıkan altı kişinin balonlardan birini bulmasıyla yaşandı. Bu altı kişi, bütün savaş boyunca ABD anakarasında düşman eylemi sonucu ölen tek insanlardı.",
+          "Leyte'de kara muharebesi sağanak yağmurlar altında sürüp gidiyordu. General Yamashita adanın batısındaki Ormoc limanından takviye akıtıyor, Amerikan uçakları da bu konvoylara defalarca saldırarak askerle dolu nakliye gemilerini batırıyordu. Amerikan piyadeleri 'Kırık Boyun Sırtı' (Breakneck Ridge) gibi dağ mevzileri için haftalarca savaştı. Denizde ABD donanması Japon filosundan geriye kalanları vurmayı sürdürdü: 21 Kasım'da denizaltı Sealion zırhlı Kongō'yu batırdı; 29 Kasım'da da denizaltı Archerfish, bir Yamato sınıfı zırhlıdan o güne kadar yapılmış en büyük uçak gemisine dönüştürülen Shinano'yu, hizmete girişinden yalnızca günler sonra ilk yolculuğunda batırdı."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Çin: Ichi-Go'nun Doruk Noktası",
+        "paragraphs": [
+          "Güney Çin'de Japonya'nın Ichi-Go taarruzu doruğuna ulaştı. ABD 14. Hava Kuvvetleri'nin Japon gemilerine saldırdığı havaalanlarına ev sahipliği yapan Guilin ve Liuzhou şehirleri 10 ve 11 Kasım'da düştü. Çin orduları düzensizce geri çekildi; yüz binlerce mülteci yollar ve demiryolları boyunca batıya kaçtı, pek çoğu açlıktan ve hastalıktan öldü. Aralık başında Japon kolları Guizhou eyaletine girecek; savaş dönemi başkenti Chongqing'de ve Hindistan'dan yapılan hava köprüsünün son durağı Kunming'de paniğe yol açacaktı. Japon ordusu her şeyden önce Kuzey Çin'den Çinhindi'ne uzanan bir kara koridoru açmaya ve Amerikan bombardıman uçaklarının Japonya'yı tehdit edebileceği havaalanlarını yok etmeye çalışıyordu.",
+          "Kriz, yedi yılı aşkın savaşın ardından Milliyetçi Çin'in ne kadar tükendiğini ve Stilwell meselesinin Washington'la ilişkilere ne kadar zarar verdiğini gösterdi. Stilwell'in halefi General Albert Wedemeyer, Çin kuvvetlerini Kunming çevresinde yeniden örgütlemeye başladı. Amerikalılar aynı zamanda Milliyetçilerle Komünistleri bir araya getirmeye çalışıyordu. 7 Kasım'da Başkan Roosevelt'in temsilcisi General Patrick Hurley, kuzeybatıdaki Komünist başkent Yan'an'a uçtu ve Mao Zedong'la birlikte bir koalisyon hükûmeti önerisi hazırladı; Çan Kay-şek bu öneriyi reddetti. Hurley sonbaharda Roosevelt'in Çan nezdindeki kişisel temsilcisi olarak Çin'e gelmişti ve kısa süre sonra ABD büyükelçisi oldu.",
+          "10 Kasım'da, 1940'tan beri Nankin'de Japon güdümlü bir hükûmetin başında bulunan eski Milliyetçi lider Wang Jingwei, Japonya'nın Nagoya şehrinde tedavi görürken öldü. İşbirlikçi rejimi ondan ancak bir yıldan kısa bir süre fazla yaşayacaktı. Kasım 1944, Çin için savaşın en karanlık aylarından biriydi; ama Japonlar da tükenmişti ve taarruzları kısa süre sonra gücünü yitirecekti. Bu arada Japon hatlarının gerisinde Çinli Komünistler kuzeydeki üs bölgelerini adım adım genişletiyor, Japonya'nın yenilgisinden sonra gelecek mücadeleye hazırlanıyordu."
+        ]
+      },
+      {
+        "theater": "balkans",
+        "heading": "Arnavutluk Özgür, Yunanistan Eşikte",
+        "paragraphs": [
+          "Alman E Ordular Grubu Yunanistan'dan Makedonya ve Kosova üzerinden Bosna'ya doğru çekilirken Balkanlar el değiştiriyordu. Arnavutluk'ta Enver Hoca komutasındaki komünist önderlikli Ulusal Kurtuluş Ordusu son Almanları da ülkeden çıkardı; 17 Kasım'da Tiran'a girdi ve 29 Kasım'da ülkenin tamamı özgürdü. Arnavutluk, topraklarında Müttefik orduları bulunmadan esas olarak kendi partizanlarınca kurtarılan çok az sayıdaki Avrupa ülkesinden biriydi. Hoca ise ülkeyi 1985'teki ölümüne kadar dışa kapalı ve son derece baskıcı bir komünist devlet olarak yönetecekti.",
+          "Yugoslavya'da Tito ile sürgündeki kraliyet hükûmetinin başbakanı İvan Šubašić, 1 Kasım'da ortak bir hükûmet kurmak üzere anlaştı; bu düzenleme pratikte iktidarı Tito'nun hareketinin elinde bırakıyordu. Belgrad'ın kurtuluşuna yardım eden Sovyet birlikleri kuzeye, Macaristan'a yöneldi; Kızıl Ordu Kasım başında Budapeşte'nin doğu eteklerine ulaştı, ama şehri henüz alamadı. Macar başkentini bekleyen uzun ve kanlı kuşatmanın ilk işaretleri belirmeye başlamıştı. Ülkenin kuzeyinde ve batısında Partizanlar ile Almanlar ve onların Hırvat Ustaşa müttefikleri arasında ağır çarpışmalar sürüyordu.",
+          "Yunanistan'da İngiliz birliklerinin desteklediği, sürgünden dönen Yorgos Papandreu hükûmeti ile komünist önderlikli direniş arasındaki gerginlik haftadan haftaya büyüdü. Asıl mesele gerilla ordularının silahsızlandırılmasıydı: EAM ve ELAS, İtalya'da savaşmış olan Dağ Tugayı gibi krala bağlı hükûmet birliklerinin de dağıtılmasını istiyordu. İngiliz komutan General Ronald Scobie'nin belirlediği terhis tarihi yaklaştıkça iki taraf da Aralık'ın ilk günlerinde Atina'da patlayacak bir hesaplaşmaya hazırlandı. Yunanistan'ın komünistlerin eline geçmemesine kararlı olan Churchill, ülkedeki İngiliz birliklerini takviye etmeye başladı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Budapeşte'den Ölüm Yürüyüşleri ve Birkenau'da Son",
+        "paragraphs": [
+          "Budapeşte'de Ok Haçlı rejimi, yazın sürülemeyen Yahudileri Almanlara teslim etti. 8 Kasım'dan itibaren on binlerce Yahudi kadın ve erkek, Almanlar için tahkimat inşa etmek üzere 200 kilometre kadar uzaktaki Avusturya sınırında bulunan Hegyeshalom'a doğru yollar boyunca yaya olarak sürüldü. Soğuk yağmur altında, neredeyse hiç yiyecek ve barınak olmadan pek çoğu yolda öldü ya da muhafızlarınca katledildi. Raoul Wallenberg ve öteki tarafsız ülke diplomatları kafileleri izleyerek koruma belgeleri dağıttı ve yüzlerce insanı yürüyüşlerden kurtardı.",
+          "7 Kasım'da Hannah Szenes Budapeşte'de idam edildi. 1921'de bu şehirde doğan Szenes, 1939'da Filistin'e göç etmiş ve Müttefiklere yardım etmek ve Macaristan Yahudilerine ulaşmak için bir İngiliz görevine gönüllü olmuştu. Mart 1944'te Yugoslavya'ya paraşütle atlamış, Haziran'da Macaristan'a geçmiş ve orada yakalanmıştı. İşkence gördü, yargılandı, ama arkadaşlarını ele vermedi. Şiirleri, özellikle de 'Ne Mutlu Kibrite', onu savaşın en tanınmış Yahudi kahramanlarından biri yaptı. Budapeşte'de tutuklanıp aynı cezaevinde tutulan annesi ise savaştan sağ çıktı.",
+          "Auschwitz-Birkenau'da toplu katliam Kasım'da sona erdi. Kızıl Ordu yaklaşırken Himmler ölüm tesislerinin sökülmesini ve kanıtların yok edilmesini emretti; SS bunları yıkmaya ve mahkûmları batıya, Almanya'daki kamplara taşımaya başladı. Ekim sonunda nakledilenler arasında bulunan Anne ve Margot Frank artık Bergen-Belsen'deydi; orada aşırı kalabalık, açlık ve hastalık şimdiden korkunç sayıda can alıyordu. Ay sonunda Ok Haçlı yetkilileri Budapeşte Yahudilerinin şehir merkezinde kapalı bir gettoya toplanmasını da emretti. Auschwitz kompleksinde ve ona bağlı alt kamplarda hâlâ on binlerce mahkûm tutuluyor, çoğu fabrikalarda ve madenlerde çalışmaya zorlanıyordu."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Roosevelt'e Dördüncü Dönem ve Değişen İttifak",
+        "paragraphs": [
+          "7 Kasım'da Amerikalılar Franklin D. Roosevelt'i dördüncü kez başkan seçti; bunu daha önce hiçbir başkan başaramamıştı ve bir daha da başaran olmayacaktı. Roosevelt, New York'un Cumhuriyetçi valisi Thomas E. Dewey'i 99'a karşı 432 seçici oyuyla ve halk oylarının yüzde 53 kadarını alarak yendi. Başkan yardımcısı adayı Senatör Harry S. Truman başkan yardımcısı oldu. Seçmenlere başkanın sağlığı hakkında pek az şey söylendi: doktorlar ilkbaharda ciddi bir kalp hastalığı saptamıştı ve onu yakından görenler ne kadar yorgun ve zayıf göründüğüne şaşırıyordu.",
+          "Avrupa'nın siyasi haritası değişmeye devam ediyordu. 11 Kasım'da Churchill ve de Gaulle, 1939'dan beri Paris'te yapılan ilk özgür Mütareke Günü geçit töreninin başında dev kalabalıkların alkışları arasında birlikte yürüdü; bu, Fransa'nın Müttefikler arasına dönüşünün simgesiydi. Londra'da Polonya Başbakanı Stanisław Mikołajczyk, Stalin'in Polonya'nın doğu sınırı olarak Curzon Hattı'nı dayatmasını kabul etmeleri için arkadaşlarını ikna edemeyince 24 Kasım'da istifa etti. Halefi sosyalist Tomasz Arciszewski her türlü uzlaşmayı reddetti; bu da yalnızca Sovyet destekli Lublin Komitesi'nin elini güçlendirdi.",
+          "Moskova'da Stalin, 6 Kasım'daki Ekim Devrimi yıl dönümü konuşmasında Japonya'yı saldırgan olarak nitelendirdi; bu, Pasifik'te resmen hâlâ tarafsız olan Sovyetler Birliği'nin Almanya'nın yenilgisinden sonra Tokyo'ya karşı döneceğine dair ilk açık işaretti. Chicago'da ise elliyi aşkın ülkenin delegeleri 1 Kasım'dan itibaren savaş sonrası sivil havacılığın kurallarını yazmak için toplandı. Bu da Müttefiklerin savaş sürerken kurmakta olduğu uluslararası düzenin bir başka parçasıydı. Aralık'ta imzalanan Chicago Sözleşmesi, bugün de uçuş kurallarının pek çoğunu belirleyen Uluslararası Sivil Havacılık Örgütü'nü (ICAO) kurdu."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Tarafsızlığın Görünmeyen Bedeli",
+      "paragraphs": [
+        "Kasım, Türk diplomasisi açısından sakin bir aydı; ama savaşmamış bir ülkeye savaşın ne kadar pahalıya mal olduğunu görmek için iyi bir andı. Türkiye 1941'den beri bir istilayı caydırmak için bir milyon civarında askeri silah altında tutuyor, genç çiftçileri tarlalarından koparıyordu. Makine, akaryakıt ve tüketim malı ithalatı azalmıştı; 1944'te fiyatlar savaş öncesinin birkaç katına çıkmıştı. Ekmek 1942'den beri karneyle dağıtılıyordu; 1940 tarihli Millî Korunma Kanunu ise hükûmete fiyatları belirleme, mallara el koyma, hatta insanları örneğin Zonguldak kömür havzasında çalışmaya zorlama yetkisi veriyordu.",
+        "Yük eşit dağılmadı. Karaborsada satış yapabilen tüccarlar ve büyük toprak sahipleri zenginleşirken memurlar, işçiler ve yoksul köylüler gelirlerinin enflasyon karşısında eriyip gittiğini gördü. En ağır biçimde gayrimüslim vatandaşlara yüklenen ve pek çoğunu yıkıma uğratan 1942 tarihli Varlık Vergisi ancak Mart 1944'te kaldırılmıştı; tarım ürünlerinden ayni olarak alınan bir vergi de hâlâ kırsalın sırtında bir yüktü. Cumhuriyet Halk Partisi'nin tek parti yönetimine karşı hoşnutsuzluk sessizce yayılıyordu; bu hoşnutsuzluk savaştan sonra çok partili hayata geçişin yolunu açmaya yardım edecekti.",
+        "Ankara dışarıda da Balkanlar'ı giderek artan bir tedirginlikle izliyordu. Kasım sonuna gelindiğinde komünist önderlikli hareketler Bulgaristan'da, Yugoslavya'da ve Arnavutluk'ta iktidardaydı ya da iktidara yürüyordu; Yunanistan'da da güçlüydüler. Sovyet birlikleri Bulgaristan'daydı ve Moskova'nın Türkiye'ye karşı soğukluğu değişmemişti. Roosevelt'in yeniden seçilmesi en azından Washington'da süreklilik vaat ediyordu; Türk diplomasisi de Sovyet gücüne karşı bir denge unsuru olarak İngiltere'nin yanı sıra giderek daha fazla ABD'ye güveniyordu. Stalin'in Ekim'de Moskova'da gündeme getirdiği Boğazlar meselesi de Ankara'nın bütün hesaplarının üzerinde bir gölge gibi duruyordu."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Renklerimiz, güzel renklerimiz Strazburg Katedrali'nin üzerinde dalgalanana dek silahlarınızı bırakmayacağınıza yemin edin.",
+        "speaker": "Philippe Leclerc de Hauteclocque",
+        "role": "Özgür Fransız albayı, sonradan 2. Zırhlı Tümen komutanı general",
+        "date": "1941-03-02",
+        "context": "Libya çölündeki Kufra'da İtalyan kalesini ele geçirdikten sonra askerleriyle ettiği 'Kufra Yemini'; tümeni 23 Kasım 1944'te Strazburg'u kurtardığında yerine getirildi (çeviri).",
+        "sourceIds": [
+          "g11-154"
+        ]
+      },
+      {
+        "quote": "Tissu est dans iode.",
+        "speaker": "Fransız 2. Zırhlı Tümeni",
+        "role": "Öncü tank kolundan gelen telsiz mesajı",
+        "date": "1944-11-23",
+        "context": "Leclerc'in tankları şehre girerken gönderilen ve 'Tanklar Strazburg'da' anlamına gelen şifreli mesaj (tissu = zırhlı birlikler, iode = Strazburg).",
+        "sourceIds": [
+          "g11-154",
+          "g11-113"
+        ]
+      },
+      {
+        "quote": "Ne mutlu, alev tutuştururken tükenen kibrite.",
+        "speaker": "Hannah Szenes",
+        "role": "İşgal altındaki Avrupa'ya gönderilen İngiliz-Yahudi görevinin şair paraşütçüsü",
+        "date": "1944-05",
+        "context": "Macaristan'a geçmeden kısa süre önce Yugoslavya'da yazdığı 'Ne Mutlu Kibrite' şiirinin ilk dizesi; Szenes 7 Kasım 1944'te Budapeşte'de idam edildi (İbraniceden çeviri).",
+        "sourceIds": [
+          "g11-152"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Edward G. Miller",
+        "work": "A Dark and Bloody Ground: The Hürtgen Forest and the Roer River Dams (1995)",
+        "point": "Miller'a göre Hürtgen harekâtı pahalı bir hataydı: Amerikalı komutanlar tank ve hava gücündeki üstünlüklerini sıfırlayan bir ormana tümen üstüne tümen sürdüler ve Roer barajlarının önemini çok geç kavradılar.",
+        "sourceIds": [
+          "g11-151"
+        ]
+      },
+      {
+        "historian": "Kenneth P. Werrell",
+        "work": "Blankets of Fire: U.S. Bombers over Japan during World War II (1996)",
+        "point": "Werrell, Mariana Adaları'ndan yapılan ilk yüksek irtifa B-29 saldırılarının jet akımı rüzgârları, bulutlar ve teknik sorunlar yüzünden hayal kırıklığı yarattığını ve bu başarısızlıkların 1945'te taktiklerin köklü biçimde değişmesine yol açtığını gösterir.",
+        "sourceIds": [
+          "g11-149"
+        ]
+      },
+      {
+        "historian": "Doris Kearns Goodwin",
+        "work": "No Ordinary Time: Franklin and Eleanor Roosevelt—The Home Front in World War II (1994)",
+        "point": "Goodwin, Roosevelt'in 1944 seçimini sağlığının gerçek durumunu gizleyerek nasıl kazandığını ve kampanyanın, deneyimli bir savaş liderini zafere kadar görevde tutma konusunda bir referanduma nasıl dönüştüğünü anlatır.",
+        "sourceIds": [
+          "g11-153"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "432 : 99",
+        "label": "7 Kasım'da Roosevelt ve Dewey'in aldığı seçici oyu"
+      },
+      {
+        "value": "≈ 1.000",
+        "label": "12 Kasım'da alabora olan Tirpitz'in ölen mürettebatı"
+      },
+      {
+        "value": "168",
+        "label": "25 Kasım'da New Cross'taki Woolworths'ü vuran V-2'nin öldürdüğü kişi"
+      },
+      {
+        "value": "111",
+        "label": "Mariana Adaları'ndan Tokyo'ya ilk saldırı için Saipan'dan kalkan B-29 (24 Kasım)"
+      },
+      {
+        "value": "≈ 13.000",
+        "label": "Schelde'nin ve Anvers limanının açılması için verilen Müttefik kaybı (yaklaşık yarısı Kanadalı)"
+      },
+      {
+        "value": "≈ 33.000",
+        "label": "Eylül 1944-Şubat 1945 arasındaki Hürtgen Ormanı harekâtında ABD kayıpları (soğuk ve bitkinlik dahil)"
+      },
+      {
+        "value": "≈ 9.000",
+        "label": "1944-45 kışında Kuzey Amerika'ya doğru salınan Japon balon bombası"
+      }
+    ],
+    "whyItMatters": "Kasım 1944, savaşın son evresinin temellerini attı. Anvers'in açılmasıyla Batılı Müttefikler nihayet cepheye yakın büyük bir limana kavuştu; Tirpitz'in batmasıyla İngiliz savaş gemileri Pasifik'e gönderilebilir hâle geldi; Roosevelt'in yeniden seçilmesiyle ABD belirleyici aylara aynı liderlikle girdi. Tokyo'ya yapılan ilk B-29 saldırısı, Japon şehirlerini harabeye çevirecek bombardımanı başlattı. Ama bu ay zaferin hâlâ ne kadar uzak olduğunu da gösterdi: Hürtgen Ormanı ve Metz, Almanya'nın her köy için çetin savaşacağını kanıtladı; Budapeşte'de ise Ok Haçlılar Yahudilere yönelik zulmü ölüm yürüyüşlerine dönüştürdü. Türkiye için bu ay, silahlı tarafsızlığın ağır ekonomik ve toplumsal bedelini hesaplama zamanıydı."
+  },
+  "sourceIds": [
+    "g11-030",
+    "g11-031",
+    "g11-032",
+    "g11-065",
+    "g11-067",
+    "g11-068",
+    "g11-086",
+    "g11-098",
+    "g11-099",
+    "g11-100",
+    "g11-101",
+    "g11-104",
+    "g11-105",
+    "g11-109",
+    "g11-112",
+    "g11-113",
+    "g11-120",
+    "g11-121",
+    "g11-122",
+    "g11-123",
+    "g11-129",
+    "g11-134",
+    "g11-142",
+    "g11-147",
+    "g11-148",
+    "g11-149",
+    "g11-150",
+    "g11-151",
+    "g11-152",
+    "g11-153",
+    "g11-154",
+    "g11-155",
+    "g11-156",
+    "g11-157",
+    "g11-158",
+    "g11-160",
+    "g11-161",
+    "g11-162",
+    "g11-163",
+    "g11-164",
+    "g11-165",
+    "g11-173",
+    "g11-179",
+    "g11-180",
+    "g11-181"
+  ]
+}

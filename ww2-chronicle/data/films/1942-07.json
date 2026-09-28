@@ -1,0 +1,109 @@
+{
+  "id": "1942-07",
+  "title": { "en": "Summer of Retreat", "tr": "Geri Çekiliş Yazı" },
+  "logline": {
+    "en": "From the fall of Sevastopol to Stalin's ‘Not a step back!’, a month in which the Allies retreat on every front — and the first death trains leave Paris and Warsaw.",
+    "tr": "Sivastopol'ün düşüşünden Stalin'in “Geri adım yok!” emrine; Müttefiklerin her cephede geri çekildiği ve ilk ölüm trenlerinin Paris ile Varşova'dan kalktığı bir ay."
+  },
+  "newCharacters": [
+    { "id": "bevan", "name": { "en": "Aneurin Bevan", "tr": "Aneurin Bevan" }, "look": "Welsh Labour MP in his mid-forties; thick swept-back dark hair, broad face, heavy dark eyebrows, dark three-piece suit and tie, standing with an accusing finger raised" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "east-europe",
+        "markers": [
+          { "name": { "en": "Sevastopol", "tr": "Sivastopol" }, "lon": 33.52, "lat": 44.62, "kind": "siege" },
+          { "name": { "en": "Voronezh", "tr": "Voronej" }, "lon": 39.2, "lat": 51.67, "kind": "battle" },
+          { "name": { "en": "Rostov", "tr": "Rostov" }, "lon": 39.72, "lat": 47.23, "kind": "battle" },
+          { "name": { "en": "Stalingrad", "tr": "Stalingrad" }, "lon": 44.51, "lat": 48.71, "kind": "city" },
+          { "name": { "en": "Maykop", "tr": "Maykop" }, "lon": 40.1, "lat": 44.61, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [36.19, 51.73], "to": [39.2, 51.67], "side": "axis" },
+          { "from": [36.23, 49.99], "to": [39.72, 47.23], "side": "axis" },
+          { "from": [39.5, 49.3], "to": [44.3, 48.8], "side": "axis" },
+          { "from": [39.72, 47.23], "to": [40.1, 44.8], "side": "axis" }
+        ]
+      },
+      "caption": { "en": "SOUTHERN RUSSIA · JULY 1942", "tr": "GÜNEY RUSYA · TEMMUZ 1942" },
+      "characters": [],
+      "action": "German arrows pour across the steppe from Kursk and Kharkov to the Don; Sevastopol's marker goes dark; on 23 July the arrows split, one toward Stalingrad, one toward the Caucasus.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Summer 1942. Germany's Operation Blue tears open the Soviet front in the south.", "tr": "1942 yazı. Almanya'nın Mavi Harekâtı, Sovyet cephesini güneyde yarıp geçer." },
+        { "speaker": "narrator", "type": "narration", "en": "Sevastopol falls on 4 July. By the 24th, Rostov — gateway to the Caucasus — is in German hands.", "tr": "Sivastopol 4 Temmuz'da düşer. 24'ünde Kafkasya'nın kapısı Rostov da Almanların elindedir." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "desert", "units": ["tanks", "artillery", "infantry"], "side": "mixed", "time": "dusk", "weather": "dust" },
+      "caption": { "en": "EL ALAMEIN · EGYPT · JULY 1942", "tr": "EL ALAMEYN · MISIR · TEMMUZ 1942" },
+      "characters": ["soldier_uk"],
+      "action": "Dust-choked gun lines on a flat ridge; silhouettes of German tanks halt against a red sky as British and South African guns flash.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "In Egypt, Rommel reaches El Alamein, 100 km from Alexandria. In Cairo, the British burn their secret files.", "tr": "Mısır'da Rommel, İskenderiye'ye 100 km uzaklıktaki El Alameyn'e ulaşır. Kahire'de İngilizler gizli dosyalarını yakar." },
+        { "speaker": "narrator", "type": "narration", "en": "Auchinleck's Eighth Army holds the line. By 27 July, Rommel's drive on Egypt has been stopped.", "tr": "Auchinleck'in 8. Ordusu hattı tutar. 27 Temmuz'da Rommel'in Mısır taarruzu durdurulmuştur." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "commons", "crowd": true },
+      "caption": { "en": "LONDON · HOUSE OF COMMONS · 2 JULY 1942", "tr": "LONDRA · AVAM KAMARASI · 2 TEMMUZ 1942" },
+      "characters": ["bevan", "churchill"],
+      "action": "Bevan rises on the green benches and points across the dispatch box; Churchill, arms folded, stares back through cigar smoke.",
+      "lines": [
+        { "speaker": "bevan", "type": "quote", "sourceIds": ["g07-052"], "en": "The Prime Minister wins debate after debate and loses battle after battle.", "tr": "Başbakan tartışmaları birbiri ardına kazanıyor, muharebeleri ise birbiri ardına kaybediyor." },
+        { "speaker": "narrator", "type": "narration", "en": "Churchill survives the vote of no confidence by 475 votes to 25.", "tr": "Churchill güvensizlik oylamasını 25'e karşı 475 oyla atlatır." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "convoy", "time": "day", "weather": "fog" },
+      "caption": { "en": "BARENTS SEA · 4 JULY 1942 · 21:36", "tr": "BARENTS DENİZİ · 4 TEMMUZ 1942 · 21.36" },
+      "characters": ["sailor"],
+      "action": "Under a pale midnight sun, a signal lamp flickers; the escorts turn away at speed and the merchant ships fan out alone across the fog-streaked sea.",
+      "lines": [
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g07-005", "g07-008"], "en": "Owing to threat from surface ships, convoy is to disperse and proceed to Russian ports.", "tr": "Su üstü gemilerinden gelen tehdit nedeniyle konvoy dağılacak ve Rus limanlarına ilerleyecektir." },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g07-005", "g07-008"], "en": "Convoy is to scatter.", "tr": "Konvoy dağılacaktır." },
+        { "speaker": "narrator", "type": "narration", "en": "Left alone, 24 of the 35 merchant ships of PQ 17 are sunk by U-boats and bombers.", "tr": "Yalnız kalan PQ 17'nin 35 ticaret gemisinden 24'ü denizaltılar ve bombardıman uçaklarınca batırılır." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "window", "background": "office" },
+      "caption": { "en": "ANKARA · 9 JULY 1942", "tr": "ANKARA · 9 TEMMUZ 1942" },
+      "characters": ["saracoglu"],
+      "action": "Şükrü Saracoğlu at a tall window, a map of the Caucasus pinned behind him, reading the news from the front.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Turkey's Prime Minister Refik Saydam dies suddenly. İnönü appoints Şükrü Saracoğlu in his place.", "tr": "Başbakan Refik Saydam aniden ölür. İnönü yerine Şükrü Saracoğlu'nu atar." },
+        { "speaker": "narrator", "type": "narration", "en": "Neutral Ankara watches the German armies roll toward the Caucasus — and its own eastern border.", "tr": "Tarafsız Ankara, Kafkasya'ya ve kendi doğu sınırına doğru ilerleyen Alman ordularını kaygıyla izler." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "rails" },
+      "caption": { "en": "PARIS · WARSAW · 16–23 JULY 1942", "tr": "PARİS · VARŞOVA · 16–23 TEMMUZ 1942" },
+      "characters": [],
+      "action": "Empty rails vanish into mist; a child's shoe rests on a sleeper as the names of Paris and Warsaw fade in and out.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Paris, 16–17 July: French police arrest 13,152 Jews, among them 4,115 children.", "tr": "Paris, 16–17 Temmuz: Fransız polisi, 4.115'i çocuk 13.152 Yahudiyi tutuklar." },
+        { "speaker": "narrator", "type": "narration", "en": "Warsaw, 22 July: the ghetto's Great Deportation begins. The trains go to Treblinka.", "tr": "Varşova, 22 Temmuz: Gettoda Büyük Sürgün başlar. Trenler Treblinka'ya gider." },
+        { "speaker": "narrator", "type": "narration", "en": "By 21 September, about 265,000 people from the Warsaw ghetto will have been murdered there.", "tr": "21 Eylül'e kadar Varşova Gettosu'ndan götürülen yaklaşık 265.000 kişi orada öldürülmüş olacaktır." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "teletype", "text": { "en": "ORDER No. 227 — NOT ONE STEP BACK!", "tr": "227 SAYILI EMİR — GERİ ADIM YOK!" } },
+      "caption": { "en": "MOSCOW · 28 JULY 1942", "tr": "MOSKOVA · 28 TEMMUZ 1942" },
+      "characters": ["stalin"],
+      "action": "A teletype hammers out the order in the Kremlin night; Stalin's shadow falls across the tape as it spools toward every front.",
+      "lines": [
+        { "speaker": "stalin", "type": "document", "sourceIds": ["g07-050", "g07-022"], "en": "It is time to finish retreating. Not one step back!", "tr": "Geri çekilmeye son verme zamanı geldi. Geri adım yok!" },
+        { "speaker": "stalin", "type": "document", "sourceIds": ["g07-050", "g07-022"], "en": "Such should now be our main slogan.", "tr": "Bundan böyle ana şiarımız bu olmalıdır." },
+        { "speaker": "narrator", "type": "narration", "en": "The order is read aloud to every unit of the Red Army. Ahead lies Stalingrad.", "tr": "Emir Kızıl Ordu'nun her birliğine yüksek sesle okunur. İleride Stalingrad vardır." }
+      ]
+    }
+  ],
+  "sourceIds": ["g07-052", "g07-005", "g07-008", "g07-050", "g07-022", "g07-001", "g07-012", "g07-015", "g07-019", "g07-055"]
+}

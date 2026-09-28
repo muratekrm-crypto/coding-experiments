@@ -1,0 +1,9 @@
+{"id":"1939-09","title":{"en":"The First Shots","tr":"İlk Kurşunlar"},
+"scenes":[
+ {"kit":"map","params":{"region":"europe","markers":[{"name":{"en":"Danzig","tr":"Danzig"},"lon":18.65,"lat":54.35,"kind":"battle"},{"name":{"en":"Warsaw","tr":"Varşova"},"lon":21.0,"lat":52.23,"kind":"siege"},{"name":{"en":"Wieluń","tr":"Wieluń"},"lon":18.57,"lat":51.22,"kind":"bombing"},{"name":{"en":"London","tr":"Londra"},"lon":-0.12,"lat":51.5,"kind":"city"}],
+ "arrows":[{"from":[15.0,53.8],"to":[20.2,52.4],"side":"axis"},{"from":[18.0,50.2],"to":[20.6,51.8],"side":"axis"},{"from":[20.5,54.3],"to":[21.1,52.6],"side":"axis"},{"from":[28.5,53.0],"to":[24.0,52.2],"side":"soviet"}]},
+ "caption":{"en":"1 SEPTEMBER 1939","tr":"1 EYLÜL 1939"},
+ "lines":[{"speaker":"narrator","type":"narration","en":"At dawn on 1 September, Germany invades Poland from the west, north and south.","tr":"1 Eylül şafağında Almanya, Polonya'yı batıdan, kuzeyden ve güneyden işgal eder."},{"speaker":"narrator","type":"narration","en":"On 17 September the Red Army crosses Poland's eastern frontier.","tr":"17 Eylül'de Kızıl Ordu, Polonya'nın doğu sınırını geçer."}]},
+ {"kit":"map","params":{"region":"pacific","markers":[{"name":{"en":"Pearl Harbor","tr":"Pearl Harbor"},"lon":-157.95,"lat":21.35,"kind":"bombing"},{"name":{"en":"Midway","tr":"Midway"},"lon":-177.37,"lat":28.2,"kind":"battle"},{"name":{"en":"Tokyo","tr":"Tokyo"},"lon":139.7,"lat":35.7,"kind":"city"}],"arrows":[{"from":[141,36],"to":[-158,21],"side":"japan"}]},
+ "caption":{"en":"THE PACIFIC","tr":"PASİFİK"},"lines":[{"speaker":"narrator","type":"narration","en":"The war spreads across the Pacific.","tr":"Savaş Pasifik'e yayılır."}]}
+]}

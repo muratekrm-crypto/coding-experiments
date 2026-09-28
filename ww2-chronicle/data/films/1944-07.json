@@ -1,0 +1,144 @@
+{
+  "id": "1944-07",
+  "title": { "en": "The Summer Everything Broke", "tr": "Her Şeyin Kırıldığı Yaz" },
+  "logline": {
+    "en": "As the Red Army smashes Army Group Centre and the Americans break out in Normandy, a colonel’s briefcase bomb fails to kill Hitler—and on Rhodes a Turkish consul saves people the Nazis had marked for death.",
+    "tr": "Kızıl Ordu Merkez Ordular Grubu'nu ezip Amerikalılar Normandiya'da cepheyi yararken bir albayın çantasındaki bomba Hitler'i öldüremez; Rodos'ta ise bir Türk konsolos, Nazilerin ölüme yolladığı insanları kurtarır."
+  },
+  "newCharacters": [
+    { "id": "tresckow", "name": { "en": "Henning von Tresckow", "tr": "Henning von Tresckow" },
+      "look": "Tall, lean German major general of 43; high forehead with receding fair hair, long narrow face, grave and composed expression; field-grey Wehrmacht uniform with red-and-gold general's collar patches, Knight's Cross at the throat, peaked cap held under the arm." },
+    { "id": "ulkumen", "name": { "en": "Selahattin Ülkümen", "tr": "Selahattin Ülkümen" },
+      "look": "Slim Turkish diplomat of about 30; dark hair neatly combed back, clean-shaven, alert dark eyes; dark three-piece civilian suit, white shirt and dark tie, grey felt hat; a folder of consular papers and passports in hand." }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          { "name": { "en": "Minsk", "tr": "Minsk" }, "lon": 27.56, "lat": 53.90, "kind": "battle" },
+          { "name": { "en": "Vilnius", "tr": "Vilnius" }, "lon": 25.28, "lat": 54.69, "kind": "battle" },
+          { "name": { "en": "Lviv", "tr": "Lviv" }, "lon": 24.03, "lat": 49.84, "kind": "battle" },
+          { "name": { "en": "Majdanek (Lublin)", "tr": "Majdanek (Lublin)" }, "lon": 22.60, "lat": 51.22, "kind": "massacre" },
+          { "name": { "en": "Wolfsschanze", "tr": "Wolfsschanze" }, "lon": 21.49, "lat": 54.08, "kind": "conference" },
+          { "name": { "en": "Caen", "tr": "Caen" }, "lon": -0.37, "lat": 49.18, "kind": "battle" },
+          { "name": { "en": "Saint-Lô", "tr": "Saint-Lô" }, "lon": -1.09, "lat": 49.12, "kind": "battle" }
+        ],
+        "arrows": [
+          { "from": [30.2, 55.2], "to": [27.56, 53.90], "side": "soviet" },
+          { "from": [29.2, 53.1], "to": [27.56, 53.90], "side": "soviet" },
+          { "from": [27.56, 53.90], "to": [25.28, 54.69], "side": "soviet" },
+          { "from": [25.3, 51.2], "to": [22.57, 51.25], "side": "soviet" },
+          { "from": [22.57, 51.25], "to": [21.3, 52.0], "side": "soviet" },
+          { "from": [-1.09, 49.12], "to": [-1.36, 48.68], "side": "allies" }
+        ]
+      },
+      "caption": { "en": "EASTERN AND WESTERN FRONTS · JULY 1944", "tr": "DOĞU VE BATI CEPHELERİ · TEMMUZ 1944" },
+      "characters": [],
+      "action": "Red Soviet arrows converge on Minsk and sweep west towards Vilnius, Lublin and the Vistula; in Normandy a single Allied arrow breaks south from Saint-Lô to Avranches.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "3 July 1944: the Red Army retakes Minsk. Army Group Centre, Germany’s strongest army group, has collapsed.",
+          "tr": "3 Temmuz 1944: Kızıl Ordu Minsk'i geri alır. Almanya'nın en güçlü ordular grubu Merkez çökmüştür." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "By the end of the month Soviet tanks stand on the Vistula. In Normandy the Americans finally break through.",
+          "tr": "Ay sonunda Sovyet tankları Vistül'e dayanır. Normandiya'da Amerikalılar nihayet cepheyi yarar." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "lamp", "background": "map" },
+      "caption": { "en": "EASTERN FRONT · SUMMER 1944", "tr": "DOĞU CEPHESİ · 1944 YAZI" },
+      "characters": ["tresckow"],
+      "action": "In a lamp-lit field headquarters, Tresckow stands before a map covered with retreat arrows and dictates his answer to Stauffenberg.",
+      "lines": [
+        { "speaker": "tresckow", "type": "reported", "sourceIds": ["g11-021", "g11-090"],
+          "en": "The assassination must be attempted, at any cost.",
+          "tr": "Suikast ne pahasına olursa olsun denenmelidir." },
+        { "speaker": "tresckow", "type": "reported", "sourceIds": ["g11-021", "g11-090"],
+          "en": "We must prove to the world and to future generations that the men of the German Resistance…",
+          "tr": "Dünyaya ve gelecek kuşaklara kanıtlamalıyız ki Alman Direniş Hareketi'nin insanları…" },
+        { "speaker": "tresckow", "type": "reported", "sourceIds": ["g11-021", "g11-090"],
+          "en": "…dared to take the decisive step and to hazard their lives upon it.",
+          "tr": "…belirleyici adımı atmaya ve bunun için hayatlarını ortaya koymaya cesaret etti." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "office", "action": "discussion", "time": "day" },
+      "caption": { "en": "WOLFSSCHANZE, EAST PRUSSIA · 20 JULY 1944 · 12:42", "tr": "WOLFSSCHANZE, DOĞU PRUSYA · 20 TEMMUZ 1944 · 12.42" },
+      "characters": ["hitler", "keitel", "stauffenberg"],
+      "action": "Officers lean over a heavy oak map table in a wooden hut; Stauffenberg leaves a briefcase beneath it and slips out. Moments later a white flash fills the room and the windows burst outward.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Colonel von Stauffenberg leaves a briefcase bomb under the map table and walks out to ‘take a call’.",
+          "tr": "Albay von Stauffenberg, harita masasının altına bombalı bir çanta bırakır ve 'telefona bakmak' için çıkar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "At 12:42 the bomb explodes. Four men die. Hitler, shielded by the table’s heavy support, survives.",
+          "tr": "Saat 12.42'de bomba patlar. Dört kişi ölür. Masanın kalın ayağının koruduğu Hitler kurtulur." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "de", "time": "night", "weather": "clear" },
+      "caption": { "en": "GERMANY · 21 JULY 1944 · ABOUT 1 A.M.", "tr": "ALMANYA · 21 TEMMUZ 1944 · GECE SAAT 1 SULARI" },
+      "characters": ["hitler"],
+      "action": "A German family, woken in the night, listens in silence as the Führer’s voice crackles from the set.",
+      "lines": [
+        { "speaker": "hitler", "type": "quote", "sourceIds": ["g11-018", "g11-019"],
+          "en": "A very small clique of ambitious, unscrupulous, criminal and stupid officers formed a conspiracy…",
+          "tr": "Hırslı, vicdansız, cani ve aptal subaylardan oluşan çok küçük bir klik bir komplo kurdu…" },
+        { "speaker": "hitler", "type": "quote", "sourceIds": ["g11-018", "g11-019"],
+          "en": "…to do away with me and at the same time to wipe out virtually the entire staff of the German High Command.",
+          "tr": "…beni ortadan kaldırmak ve Alman Yüksek Komutanlığı'nın neredeyse bütün kurmayını yok etmek için." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "spot", "background": "dark" },
+      "caption": { "en": "BENDLERBLOCK, BERLIN · SHORTLY AFTER MIDNIGHT", "tr": "BENDLERBLOCK, BERLİN · GECE YARISINDAN HEMEN SONRA" },
+      "characters": ["stauffenberg"],
+      "action": "Stauffenberg stands upright in a dark courtyard, lit only by the harsh glare of a truck’s headlights; the frame cuts to black.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "The coup collapses within hours. Stauffenberg and three comrades are executed in the courtyard of army headquarters.",
+          "tr": "Darbe birkaç saat içinde çöker. Stauffenberg ve üç arkadaşı ordu karargâhının avlusunda idam edilir." },
+        { "speaker": "stauffenberg", "type": "reported", "sourceIds": ["g11-022", "g11-017"],
+          "en": "Long live sacred Germany!",
+          "tr": "Yaşasın kutsal Almanya!" }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "gate" },
+      "caption": { "en": "MAJDANEK · RHODES · JULY 1944", "tr": "MAJDANEK · RODOS · TEMMUZ 1944" },
+      "characters": [],
+      "action": "A camp gate stands open on an empty, silent field; the image dissolves to three old boats slipping out of a harbour at dusk.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "23–24 July: Soviet troops reach Majdanek, near Lublin—the first major Nazi camp to be liberated.",
+          "tr": "23-24 Temmuz: Sovyet askerleri Lublin yakınlarındaki Majdanek'e ulaşır. Kurtarılan ilk büyük Nazi kampıdır bu." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The same week about 1,700 Jews of Rhodes and Kos are deported to Auschwitz. Only 151 will survive.",
+          "tr": "Aynı hafta Rodos ve İstanköy'ün yaklaşık 1.700 Yahudisi Auschwitz'e sürülür. Yalnızca 151'i hayatta kalacaktır." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "window", "background": "office" },
+      "caption": { "en": "TURKISH CONSULATE-GENERAL, RHODES · JULY 1944", "tr": "TÜRK BAŞKONSOLOSLUĞU, RODOS · TEMMUZ 1944" },
+      "characters": ["ulkumen"],
+      "action": "The young consul sorts passports at his desk by the window, then puts on his hat and walks out towards German headquarters.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Turkish consul Selahattin Ülkümen demands that the Germans release Turkish citizens—and their families.",
+          "tr": "Türk başkonsolosu Selahattin Ülkümen, Almanlardan Türk vatandaşlarını ve ailelerini serbest bırakmalarını ister." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "He saves about 42 people. In 1989 Yad Vashem names him Righteous Among the Nations.",
+          "tr": "Yaklaşık 42 kişiyi kurtarır. Yad Vashem 1989'da ona 'Uluslar Arasında Dürüst' unvanını verir." }
+      ]
+    }
+  ],
+  "sourceIds": ["g11-002", "g11-003", "g11-005", "g11-016", "g11-017", "g11-018", "g11-019", "g11-021", "g11-022", "g11-025", "g11-033", "g11-037", "g11-044", "g11-049", "g11-090"]
+}

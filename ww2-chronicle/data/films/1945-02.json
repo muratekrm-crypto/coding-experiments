@@ -1,0 +1,134 @@
+{
+  "id": "1945-02",
+  "title": { "en": "Redrawing the Map", "tr": "Harita Yeniden Çiziliyor" },
+  "logline": {
+    "en": "In a Crimean palace three men decide the shape of the post-war world, while Dresden burns, Marines raise a flag over Iwo Jima and Ankara votes for war.",
+    "tr": "Kırım'daki bir sarayda üç adam savaş sonrası dünyanın biçimini belirlerken Dresden yanar, deniz piyadeleri Iwo Jima'ya bayrak diker ve Ankara savaş kararı alır."
+  },
+  "scenes": [
+    {
+      "kit": "conference",
+      "params": { "room": "palace", "action": "discussion", "time": "day" },
+      "caption": { "en": "LIVADIA PALACE, YALTA · 4–11 FEBRUARY 1945", "tr": "LİVADİA SARAYI, YALTA · 4-11 ŞUBAT 1945" },
+      "characters": ["roosevelt", "churchill", "stalin"],
+      "action": "Roosevelt, pale and gaunt, sits wrapped in his naval cape; Churchill chews an unlit cigar; Stalin, in a plain marshal's tunic, doodles; interpreters lean in under the chandeliers.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "4 February 1945. In a former tsar's palace in the Crimea, Roosevelt, Churchill and Stalin meet.",
+          "tr": "4 Şubat 1945. Kırım'da, çarlardan kalma bir sarayda Roosevelt, Churchill ve Stalin buluşur." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "They agree to divide Germany into zones, to shift Poland westward and to found the United Nations.",
+          "tr": "Almanya'yı bölgelere ayırmayı, Polonya'yı batıya kaydırmayı ve Birleşmiş Milletler'i kurmayı kararlaştırırlar." },
+        { "speaker": "stenographer", "type": "document", "sourceIds": ["g12-077"],
+          "en": "“It is our inflexible purpose to destroy German militarism and Nazism…”",
+          "tr": "“Alman militarizmini ve Nazizmi yok etmek sarsılmaz amacımızdır…”" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In secret, Stalin promises to fight Japan two or three months after Germany surrenders.",
+          "tr": "Stalin gizlice, Almanya teslim olduktan iki-üç ay sonra Japonya'ya karşı savaşa girmeyi vaat eder." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "teletype",
+        "text": { "en": "…such of the Associated Nations as have declared war on the common enemy by the 1st March, 1945.",
+                  "tr": "…Ortak Uluslardan 1 Mart 1945'e kadar ortak düşmana savaş ilan etmiş olanlar." } },
+      "caption": { "en": "YALTA PROTOCOL · 11 FEBRUARY 1945", "tr": "YALTA PROTOKOLÜ · 11 ŞUBAT 1945" },
+      "characters": ["stenographer"],
+      "action": "A teletype hammers out the clause on invitations to San Francisco; the paper curls up into a pool of lamplight.",
+      "lines": [
+        { "speaker": "stenographer", "type": "document", "sourceIds": ["g12-076"],
+          "en": "…such of the Associated Nations as have declared war on the common enemy by the 1st March, 1945.",
+          "tr": "…Ortak Uluslardan 1 Mart 1945'e kadar ortak düşmana savaş ilan etmiş olanlar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The protocol names only one country: Turkey. To sit at the peace table, it must enter the war.",
+          "tr": "Protokol tek bir ülkenin adını anar: Türkiye. Barış masasına oturmak için savaşa girmesi gerekir." }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "dresden", "state": "burning", "time": "night" },
+      "caption": { "en": "DRESDEN · 13–14 FEBRUARY 1945", "tr": "DRESDEN · 13-14 ŞUBAT 1945" },
+      "characters": [],
+      "action": "The baroque skyline glows red; church domes stand as black silhouettes against a wall of flame; smoke boils up into the night.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Night of 13 February. British bombers strike Dresden in two waves; American bombers follow by day.",
+          "tr": "13 Şubat gecesi. İngiliz uçakları Dresden'i iki dalga hâlinde vurur; gündüz Amerikan uçakları gelir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "A firestorm consumes the old city. Up to 25,000 people die.",
+          "tr": "Bir ateş fırtınası eski şehri yutar. 25.000'e kadar insan ölür." }
+      ]
+    },
+    {
+      "kit": "landing",
+      "params": { "beach": "volcanic", "time": "day" },
+      "caption": { "en": "IWO JIMA · 19 FEBRUARY 1945", "tr": "IWO JIMA · 19 ŞUBAT 1945" },
+      "characters": ["soldier_us"],
+      "action": "Marines struggle up terraces of black ash; amphibious tractors bog down; the cone of Mount Suribachi looms through the smoke.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "19 February. US Marines land on the black volcanic sand of Iwo Jima.",
+          "tr": "19 Şubat. ABD deniz piyadeleri Iwo Jima'nın siyah volkanik kumuna çıkar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "About 21,000 Japanese defenders wait in tunnels. Nearly all of them will die.",
+          "tr": "Yaklaşık 21.000 Japon savunucu tünellerde bekler. Neredeyse hepsi ölecektir." }
+      ]
+    },
+    {
+      "kit": "flag",
+      "params": { "type": "raising", "flag": "us", "place": "summit" },
+      "caption": { "en": "MOUNT SURIBACHI · 23 FEBRUARY 1945", "tr": "SURIBACHI DAĞI · 23 ŞUBAT 1945" },
+      "characters": ["soldier_us", "forrestal"],
+      "action": "Six Marines strain to plant a long pipe bearing the flag on the windswept summit; far below on the beach, a civilian in a helmet looks up.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "23 February. Marines raise the flag on Mount Suribachi. Joe Rosenthal's photograph goes around the world.",
+          "tr": "23 Şubat. Deniz piyadeleri Suribachi Dağı'na bayrağı diker. Joe Rosenthal'ın fotoğrafı dünyayı dolaşır." },
+        { "speaker": "forrestal", "type": "reported", "sourceIds": ["g12-086"],
+          "en": "Holland, the raising of that flag on Suribachi…",
+          "tr": "Holland, Suribachi'ye o bayrağın dikilmesi…" },
+        { "speaker": "forrestal", "type": "reported", "sourceIds": ["g12-086"],
+          "en": "…means a Marine Corps for the next five hundred years.",
+          "tr": "…önümüzdeki beş yüz yıl için bir Deniz Piyadeleri Kolordusu demektir." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "parliament", "action": "discussion", "time": "day" },
+      "caption": { "en": "GRAND NATIONAL ASSEMBLY, ANKARA · 23 FEBRUARY 1945", "tr": "TÜRKİYE BÜYÜK MİLLET MECLİSİ, ANKARA · 23 ŞUBAT 1945" },
+      "characters": ["saracoglu"],
+      "action": "Deputies in dark suits fill the benches; Prime Minister Saracoğlu stands at the rostrum; hands rise together as the vote is taken.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "The same day in Ankara, the Grand National Assembly votes unanimously for war on Germany and Japan.",
+          "tr": "Aynı gün Ankara'da Meclis, Almanya ve Japonya'ya savaş ilanını oybirliğiyle kabul eder." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "No Turkish soldier will fight. But Turkey has earned its seat among the founders of the United Nations.",
+          "tr": "Hiçbir Türk askeri çarpışmayacaktır. Ama Türkiye, Birleşmiş Milletler'in kurucuları arasındaki yerini kazanmıştır." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "commons", "crowd": false },
+      "caption": { "en": "HOUSE OF COMMONS · 27 FEBRUARY 1945", "tr": "AVAM KAMARASI · 27 ŞUBAT 1945" },
+      "characters": ["churchill"],
+      "action": "Churchill, spectacles low on his nose, reads from his notes to a packed chamber; a few members on the back benches shake their heads.",
+      "lines": [
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g12-093", "g12-094"],
+          "en": "…Marshal Stalin and the Soviet leaders wish to live in honourable friendship…",
+          "tr": "…Mareşal Stalin ve Sovyet liderleri onurlu bir dostluk…" },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g12-093", "g12-094"],
+          "en": "…and equality with the Western democracies. I feel also that their word is their bond.",
+          "tr": "…ve eşitlik içinde Batılı demokrasilerle yaşamak istiyor. Sözlerinin senet olduğunu da hissediyorum." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Within weeks, the promises made at Yalta begin to unravel.",
+          "tr": "Birkaç hafta içinde Yalta'da verilen sözler çözülmeye başlar." }
+      ]
+    }
+  ],
+  "newCharacters": [
+    { "id": "forrestal", "name": { "en": "James Forrestal", "tr": "James Forrestal" },
+      "look": "US Secretary of the Navy, 53; lean, hard face with a flattened boxer's nose, thinning dark hair combed back; khaki field clothes and a steel helmet on the beach." }
+  ],
+  "sourceIds": ["g12-035", "g12-039", "g12-074", "g12-075", "g12-076", "g12-077", "g12-078", "g12-079", "g12-083", "g12-085", "g12-086", "g12-087", "g12-093", "g12-094"]
+}

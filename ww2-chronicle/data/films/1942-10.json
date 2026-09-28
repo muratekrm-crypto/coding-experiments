@@ -1,0 +1,99 @@
+{
+  "id": "1942-10",
+  "title": { "en": "Turning Point", "tr": "Dönüm Noktası" },
+  "logline": {
+    "en": "A rocket touches the edge of space, battleships pound an island airfield, Stalingrad's factories burn — and at El Alamein nine hundred guns announce the turning of the tide.",
+    "tr": "Bir roket uzayın eşiğine dokunur, zırhlılar bir ada havaalanını döver, Stalingrad'ın fabrikaları yanar; El Alameyn'de ise dokuz yüz top talihin döndüğünü haber verir."
+  },
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "world",
+        "markers": [
+          { "name": { "en": "Peenemünde", "tr": "Peenemünde" }, "lon": 13.8, "lat": 54.14, "kind": "city" },
+          { "name": { "en": "Stalingrad", "tr": "Stalingrad" }, "lon": 44.51, "lat": 48.71, "kind": "siege" },
+          { "name": { "en": "El Alamein", "tr": "El Alameyn" }, "lon": 28.95, "lat": 30.83, "kind": "battle" },
+          { "name": { "en": "Guadalcanal", "tr": "Guadalcanal" }, "lon": 160.0, "lat": -9.43, "kind": "battle" }
+        ],
+        "arrows": []
+      },
+      "caption": { "en": "OCTOBER 1942", "tr": "EKİM 1942" },
+      "characters": [],
+      "action": "Four markers pulse across a dark globe — the Baltic coast, the Volga, the Egyptian desert and a speck in the Solomon Islands.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "October 1942. From the Baltic to the South Pacific, the year's great battles reach their climax.", "tr": "Ekim 1942. Baltık'tan Güney Pasifik'e, yılın büyük muharebeleri doruğa ulaşır." },
+        { "speaker": "narrator", "type": "narration", "en": "Everywhere the Axis advance has been halted — but not yet turned back.", "tr": "Mihver'in ilerleyişi her yerde durdurulmuştur, ama henüz geri püskürtülmemiştir." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "bomber-stream", "aircraft": ["v2"], "below": "clouds" },
+      "caption": { "en": "PEENEMÜNDE · 3 OCTOBER 1942", "tr": "PEENEMÜNDE · 3 EKİM 1942" },
+      "characters": [],
+      "action": "A single slender rocket rises vertically from a Baltic test stand, its white trail bending as it climbs above the clouds into a darkening sky.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "3 October: a German A4 rocket climbs to about 85 kilometres — the edge of space.", "tr": "3 Ekim: Bir Alman A4 roketi yaklaşık 85 kilometreye, uzayın eşiğine tırmanır." },
+        { "speaker": "narrator", "type": "narration", "en": "It will become the V-2. Prisoners forced to build it will die in their thousands.", "tr": "Roket ileride V-2 olacaktır. Onu üretmeye zorlanan mahkûmlar binlerce ölecektir." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "surface-battle", "time": "night", "weather": "clear" },
+      "caption": { "en": "GUADALCANAL · 13–14 OCTOBER 1942", "tr": "GUADALCANAL · 13–14 EKİM 1942" },
+      "characters": ["soldier_us"],
+      "action": "Two battleship silhouettes flash offshore; on land, aircraft and fuel dumps explode as Marines press into their foxholes.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Night of 13 October: two Japanese battleships shell Henderson Field for more than an hour.", "tr": "13 Ekim gecesi: İki Japon zırhlısı Henderson Sahası'nı bir saati aşkın süre topa tutar." },
+        { "speaker": "narrator", "type": "narration", "en": "Half the aircraft are wrecked. Ten days later the Japanese attack — and the airfield still holds.", "tr": "Uçakların yarısı parçalanır. On gün sonra Japonlar saldırır; havaalanı yine de dayanır." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "city-ruins", "units": ["tanks", "infantry", "artillery"], "side": "axis", "time": "day", "weather": "smoke" },
+      "caption": { "en": "STALINGRAD · TRACTOR PLANT · 14 OCTOBER 1942", "tr": "STALİNGRAD · TRAKTÖR FABRİKASI · 14 EKİM 1942" },
+      "characters": ["soldier_de", "soldier_su"],
+      "action": "German tanks grind through the shattered halls of a vast factory; Soviet riflemen fire from gantries and furnace pits amid falling girders.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "14 October: German divisions storm Stalingrad's Tractor Plant. It falls the next day.", "tr": "14 Ekim: Alman tümenleri Stalingrad'ın Traktör Fabrikası'na saldırır. Fabrika ertesi gün düşer." },
+        { "speaker": "narrator", "type": "narration", "en": "Chuikov's army is split in two — but it still clings to the bank of the Volga.", "tr": "Çuykov'un ordusu ikiye bölünür, ama Volga kıyısına tutunmayı sürdürür." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "typewriter", "text": { "en": "COMMANDO ORDER — 18 OCTOBER 1942 — TOP SECRET", "tr": "KOMANDO EMRİ — 18 EKİM 1942 — ÇOK GİZLİ" } },
+      "caption": { "en": "FÜHRER HEADQUARTERS · 18 OCTOBER 1942", "tr": "FÜHRER KARARGÂHI · 18 EKİM 1942" },
+      "characters": ["hitler"],
+      "action": "A typewriter hammers out a short order under a desk lamp; a hand stamps it ‘Geheime Kommandosache’.",
+      "lines": [
+        { "speaker": "hitler", "type": "document", "sourceIds": ["g07-089", "g07-083"], "en": "…whether armed or unarmed, in battle or in flight, are to be slaughtered to the last man.", "tr": "…silahlı ya da silahsız, çarpışırken ya da kaçarken, son adamına kadar katledilecektir." },
+        { "speaker": "narrator", "type": "narration", "en": "Captured Allied commandos are to be killed, even in uniform. It is a war crime.", "tr": "Yakalanan Müttefik komandoları üniformalı olsalar bile öldürülecektir. Bu bir savaş suçudur." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "desert", "units": ["artillery", "infantry", "tanks"], "side": "allies", "time": "night", "weather": "dust" },
+      "caption": { "en": "EL ALAMEIN · 23 OCTOBER 1942 · 21:40", "tr": "EL ALAMEYN · 23 EKİM 1942 · 21.40" },
+      "characters": ["montgomery", "soldier_uk"],
+      "action": "The desert horizon erupts in a continuous wall of gun flashes; sappers with tape and lamps lead infantry into the minefields through drifting dust.",
+      "lines": [
+        { "speaker": "montgomery", "type": "document", "sourceIds": ["g07-088"], "en": "We are ready NOW.", "tr": "Artık hazırız." },
+        { "speaker": "montgomery", "type": "document", "sourceIds": ["g07-088"], "en": "The battle which is now about to begin will be one of the decisive battles of history.", "tr": "Şimdi başlamak üzere olan muharebe tarihin belirleyici muharebelerinden biri olacaktır." },
+        { "speaker": "montgomery", "type": "document", "sourceIds": ["g07-088"], "en": "It will be the turning point of the war.", "tr": "Savaşın dönüm noktası olacaktır." },
+        { "speaker": "narrator", "type": "narration", "en": "At 21:40 almost 900 guns open fire at once. The Second Battle of El Alamein has begun.", "tr": "Saat 21.40'ta yaklaşık 900 top aynı anda ateş açar. İkinci El Alameyn Muharebesi başlamıştır." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "carrier-battle", "time": "day", "weather": "clear" },
+      "caption": { "en": "SANTA CRUZ ISLANDS · 26 OCTOBER 1942", "tr": "SANTA CRUZ ADALARI · 26 EKİM 1942" },
+      "characters": ["pilot"],
+      "action": "Dive-bombers plunge through black flak bursts onto a burning carrier; on the horizon, the survivors of a Japanese air group turn for home in thinning numbers.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "26 October, Santa Cruz: the American carrier Hornet is lost.", "tr": "26 Ekim, Santa Cruz: Amerikan uçak gemisi Hornet kaybedilir." },
+        { "speaker": "narrator", "type": "narration", "en": "But Japan loses about a hundred aircraft — and many of its last veteran pilots.", "tr": "Ama Japonya yaklaşık yüz uçak ve son deneyimli pilotlarının pek çoğunu kaybeder." }
+      ]
+    }
+  ],
+  "sourceIds": ["g07-088", "g07-089", "g07-083", "g07-086", "g07-060", "g07-061", "g07-027", "g07-042", "g07-151"]
+}

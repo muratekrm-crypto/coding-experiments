@@ -1,0 +1,152 @@
+{
+  "id": "epilogue",
+  "title": { "en": "After the War", "tr": "Savaştan Sonra" },
+  "logline": {
+    "en": "From ruined cities and refugee roads to Nuremberg, the United Nations and Turkey’s road to NATO, a shattered world counts its dead and tries to build a lasting peace.",
+    "tr": "Yıkık şehirlerden ve mülteci yollarından Nürnberg’e, Birleşmiş Milletler’e ve Türkiye’nin NATO yoluna kadar, paramparça bir dünya ölülerini sayıyor ve kalıcı bir barış kurmaya çalışıyor."
+  },
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "world",
+        "markers": [
+          { "name": { "en": "Warsaw", "tr": "Varşova" }, "lon": 21.01, "lat": 52.23, "kind": "city" },
+          { "name": { "en": "Berlin", "tr": "Berlin" }, "lon": 13.40, "lat": 52.52, "kind": "city" },
+          { "name": { "en": "Nuremberg", "tr": "Nürnberg" }, "lon": 11.08, "lat": 49.45, "kind": "conference" },
+          { "name": { "en": "Hiroshima", "tr": "Hiroşima" }, "lon": 132.46, "lat": 34.39, "kind": "bombing" },
+          { "name": { "en": "Tokyo", "tr": "Tokyo" }, "lon": 139.69, "lat": 35.69, "kind": "conference" },
+          { "name": { "en": "New York (UN)", "tr": "New York (BM)" }, "lon": -74.00, "lat": 40.71, "kind": "conference" }
+        ],
+        "arrows": [
+          { "from": [20.51, 54.71], "to": [10.00, 53.55], "side": "neutral" },
+          { "from": [17.04, 51.11], "to": [13.40, 52.52], "side": "neutral" }
+        ]
+      },
+      "caption": { "en": "1945 · THE RECKONING", "tr": "1945 · HESAPLAŞMA" },
+      "characters": [],
+      "action": "A night-dark world map; ember-red markers pulse over ruined cities while thin grey arrows of refugees crawl westward across Central Europe.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "The guns are silent. Between 70 and 85 million people are dead — most of them civilians.",
+          "tr": "Silahlar sustu. 70 ila 85 milyon insan hayatını kaybetti; çoğu sivildi." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Now the living must bury the dead, feed the hungry — and decide what justice means.",
+          "tr": "Şimdi hayatta kalanlar ölülerini gömmeli, açları doyurmalı ve adaletin ne demek olduğuna karar vermeli." }
+      ]
+    },
+    {
+      "kit": "street",
+      "params": { "mood": "refugees", "city": "berlin" },
+      "caption": { "en": "GERMANY · WINTER 1945–46", "tr": "ALMANYA · 1945–46 KIŞI" },
+      "characters": ["civilian_woman", "civilian_man"],
+      "action": "Snow drifts over a ruined street; women pass bricks from hand to hand, a handcart piled with bundles creaks past a burnt-out tram, and a child clutches a cardboard suitcase with a name tag.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Millions are on the move: freed forced labourers, prisoners of war, survivors of the camps.",
+          "tr": "Milyonlarca insan yollarda: serbest kalan zorunlu işçiler, savaş esirleri, kamplardan sağ çıkanlar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Between 12 and 14 million Germans flee or are driven from the East. Many die on the way.",
+          "tr": "12 ila 14 milyon Alman doğudan kaçar ya da sürülür. Pek çoğu yollarda hayatını kaybeder." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "hall", "action": "reading", "time": "day" },
+      "caption": { "en": "NUREMBERG · 21 NOVEMBER 1945", "tr": "NÜRNBERG · 21 KASIM 1945" },
+      "characters": ["robert_jackson", "goering", "ribbentrop", "keitel", "speer"],
+      "action": "Hard white light floods a panelled courtroom; the defendants sit in two rows behind white-helmeted guards, headphones on, as Jackson reads from the lectern.",
+      "lines": [
+        { "speaker": "robert_jackson", "type": "quote", "sourceIds": ["e00-007", "e00-006"],
+          "en": "The wrongs which we seek to condemn and punish have been so calculated, so malignant, and so devastating,",
+          "tr": "Mahkûm edip cezalandırmak istediğimiz kötülükler öylesine hesaplı, öylesine habis ve öylesine yıkıcıdır ki," },
+        { "speaker": "robert_jackson", "type": "quote", "sourceIds": ["e00-007", "e00-006"],
+          "en": "that civilization cannot tolerate their being ignored, because it cannot survive their being repeated.",
+          "tr": "uygarlık bunların görmezden gelinmesine katlanamaz; çünkü tekrarlanmalarından sağ çıkamaz." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "1 October 1946: twelve defendants are sentenced to death; three are acquitted.",
+          "tr": "1 Ekim 1946: Sanıklardan on ikisi ölüm cezasına çarptırılır; üçü beraat eder." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "congress", "crowd": true },
+      "caption": { "en": "PARIS · 10 DECEMBER 1948", "tr": "PARİS · 10 ARALIK 1948" },
+      "characters": ["eleanor_roosevelt"],
+      "action": "Under the high lights of the Palais de Chaillot, delegates raise their hands; Eleanor Roosevelt watches as the result is read out and the hall rises to applaud.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "October 1945: the United Nations is born, pledged to save the world from “the scourge of war”.",
+          "tr": "Ekim 1945: Birleşmiş Milletler doğar; gelecek kuşakları “savaş belasından” korumaya ant içmiştir." },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["e00-010"],
+          "en": "All human beings are born free and equal in dignity and rights.",
+          "tr": "Bütün insanlar hür, haysiyet ve haklar bakımından eşit doğarlar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The Universal Declaration of Human Rights is adopted: 48 votes for, none against, 8 abstentions.",
+          "tr": "İnsan Hakları Evrensel Beyannamesi kabul edilir: 48 kabul, hiç ret yok, 8 çekimser." }
+      ]
+    },
+    {
+      "kit": "map",
+      "params": {
+        "region": "world",
+        "markers": [
+          { "name": { "en": "Istanbul", "tr": "İstanbul" }, "lon": 28.98, "lat": 41.01, "kind": "city" },
+          { "name": { "en": "Ankara", "tr": "Ankara" }, "lon": 32.85, "lat": 39.93, "kind": "city" },
+          { "name": { "en": "Kars", "tr": "Kars" }, "lon": 43.10, "lat": 40.60, "kind": "city" },
+          { "name": { "en": "Ardahan", "tr": "Ardahan" }, "lon": 42.70, "lat": 41.11, "kind": "city" },
+          { "name": { "en": "Busan", "tr": "Busan" }, "lon": 129.04, "lat": 35.18, "kind": "landing" },
+          { "name": { "en": "Kunu-ri", "tr": "Kunuri" }, "lon": 125.90, "lat": 39.60, "kind": "battle" }
+        ],
+        "arrows": [
+          { "from": [36.17, 36.59], "to": [129.04, 35.18], "side": "allies" }
+        ]
+      },
+      "caption": { "en": "TURKEY · 1945–1952", "tr": "TÜRKİYE · 1945–1952" },
+      "characters": ["truman"],
+      "action": "A red shadow presses on Kars, Ardahan and the Straits; then a single allied arrow sails from İskenderun to Korea, and Turkey lights up inside the NATO line.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "1945–46: Moscow demands bases on the Straits and the return of Kars and Ardahan. Ankara refuses.",
+          "tr": "1945–46: Moskova, Boğazlarda üs ve Kars ile Ardahan’ın iadesini ister. Ankara reddeder." },
+        { "speaker": "truman", "type": "quote", "sourceIds": ["e00-013"],
+          "en": "I believe that it must be the policy of the United States to support free peoples",
+          "tr": "Silahlı azınlıkların ya da dış baskıların boyunduruk altına alma girişimlerine direnen" },
+        { "speaker": "truman", "type": "quote", "sourceIds": ["e00-013"],
+          "en": "who are resisting attempted subjugation by armed minorities or by outside pressures.",
+          "tr": "özgür halkları desteklemenin ABD’nin politikası olması gerektiğine inanıyorum." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "July 1950: Turkey sends a brigade of about 4,500 men to Korea. More than 700 Turks will die there.",
+          "tr": "Temmuz 1950: Türkiye Kore’ye 4.500 kişilik bir tugay gönderir. 700’ü aşkın Türk askeri orada can verecek." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "18 February 1952: Turkey joins NATO.",
+          "tr": "18 Şubat 1952: Türkiye NATO’ya katılır." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "candles" },
+      "caption": { "en": "REMEMBRANCE", "tr": "ANMA" },
+      "characters": [],
+      "action": "In darkness, candles are lit one by one before a long wall of names; their small flames hold steady as snow begins to fall.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "About six million Jews were murdered in the Holocaust.",
+          "tr": "Holokost’ta yaklaşık altı milyon Yahudi katledildi." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Nazi Germany also murdered Roma, disabled people and millions of Soviet prisoners of war.",
+          "tr": "Nazi Almanyası Romanları, engellileri ve milyonlarca Sovyet savaş esirini de öldürdü." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The last witnesses are leaving us. What remains is the duty to remember — truthfully.",
+          "tr": "Son tanıklar aramızdan ayrılıyor. Geriye kalan, hatırlama görevidir: dürüstçe." }
+      ]
+    }
+  ],
+  "newCharacters": [
+    { "id": "robert_jackson", "name": { "en": "Robert H. Jackson", "tr": "Robert H. Jackson" },
+      "look": "American Supreme Court justice and chief prosecutor, 53; round clean-shaven face, receding dark hair combed back, heavy brows; dark three-piece suit and tie, interpreter’s headphones around his neck, papers spread on a wooden lectern." },
+    { "id": "eleanor_roosevelt", "name": { "en": "Eleanor Roosevelt", "tr": "Eleanor Roosevelt" },
+      "look": "American delegate to the UN and former First Lady, 64; tall, long face, greying hair pinned back, warm attentive eyes; dark dress with a brooch at the collar, a string of pearls, delegation papers in hand." }
+  ],
+  "sourceIds": ["e00-006", "e00-007", "e00-009", "e00-010", "e00-013", "e00-036", "e00-017", "e00-025", "e00-001", "e00-059", "e00-061"]
+}

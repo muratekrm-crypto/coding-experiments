@@ -1,0 +1,161 @@
+{
+  "id": "1945-09",
+  "title": { "en": "The Guns Are Silent", "tr": "Silahlar Sustu" },
+  "logline": {
+    "en": "On the deck of a battleship in Tokyo Bay the Second World War formally ends, while across Asia new flags, new borders and new wars are already rising.",
+    "tr": "Tokyo Körfezi'nde bir zırhlının güvertesinde İkinci Dünya Savaşı resmen sona erer; Asya'nın dört bir yanında ise yeni bayraklar, yeni sınırlar ve yeni savaşlar şimdiden yükselmektedir."
+  },
+  "newCharacters": [
+    { "id": "shigemitsu", "name": { "en": "Mamoru Shigemitsu", "tr": "Mamoru Shigemitsu" },
+      "look": "Japanese diplomat in his late fifties; round spectacles, short dark hair, calm and tired face; formal morning coat, striped trousers and silk top hat; walks stiffly on an artificial leg, leaning on a cane" },
+    { "id": "umezu", "name": { "en": "Yoshijirō Umezu", "tr": "Yoshijirō Umezu" },
+      "look": "Japanese general in his early sixties; close-cropped grey hair, small moustache, impassive face; khaki Imperial Army uniform with rows of medal ribbons and an aiguillette, white gloves, peaked cap" },
+    { "id": "ho_chi_minh", "name": { "en": "Ho Chi Minh", "tr": "Ho Chi Minh" },
+      "look": "slight, thin Vietnamese man of about fifty-five; high forehead, thinning hair, wispy goatee beard; simple high-collared khaki tunic buttoned to the neck; gentle but intense gaze" },
+    { "id": "bevin", "name": { "en": "Ernest Bevin", "tr": "Ernest Bevin" },
+      "look": "heavy-set British Foreign Secretary in his sixties; broad fleshy face, round spectacles, thinning hair combed back; rumpled dark three-piece suit with a watch chain" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "pacific",
+        "markers": [
+          { "name": { "en": "Tokyo Bay", "tr": "Tokyo Körfezi" }, "lon": 139.75, "lat": 35.35, "kind": "surrender" },
+          { "name": { "en": "Seoul", "tr": "Seul" }, "lon": 126.98, "lat": 37.57, "kind": "surrender" },
+          { "name": { "en": "Nanjing", "tr": "Nankin" }, "lon": 118.8, "lat": 32.06, "kind": "surrender" },
+          { "name": { "en": "Hong Kong", "tr": "Hong Kong" }, "lon": 114.17, "lat": 22.3, "kind": "surrender" },
+          { "name": { "en": "Hanoi", "tr": "Hanoi" }, "lon": 105.85, "lat": 21.03, "kind": "city" },
+          { "name": { "en": "Singapore", "tr": "Singapur" }, "lon": 103.85, "lat": 1.29, "kind": "surrender" }
+        ],
+        "arrows": [] },
+      "caption": { "en": "SEPTEMBER 1945", "tr": "EYLÜL 1945" },
+      "characters": [],
+      "action": "A dark map of Asia and the Pacific; Japanese-held areas glow dull red, then one by one the surrender markers begin to pulse, starting with Tokyo Bay.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Across Asia, millions of Japanese troops still hold their weapons, waiting for the order to surrender.",
+          "tr": "Asya'nın dört bir yanında milyonlarca Japon askeri hâlâ silah başında; teslim olma emrini bekliyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On 2 September Japan signs. The deadliest war in history ends six years and one day after it began.",
+          "tr": "2 Eylül'de Japonya imzalar. Tarihin en ölümcül savaşı, başlamasından altı yıl bir gün sonra sona erer." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "ship-deck", "action": "signing", "time": "day" },
+      "caption": { "en": "USS MISSOURI · TOKYO BAY · 2 SEPTEMBER 1945 · 09:00", "tr": "USS MISSOURI · TOKYO KÖRFEZİ · 2 EYLÜL 1945 · 09.00" },
+      "characters": ["macarthur", "shigemitsu", "umezu", "nimitz", "wainwright", "percival", "sailor"],
+      "action": "Grey morning light on a crowded battleship deck; sailors fill every gun turret. The Japanese delegation stands in rigid silence. MacArthur speaks at a microphone before a table covered in green cloth; Shigemitsu, leaning on his cane, steps forward to sign.",
+      "lines": [
+        { "speaker": "macarthur", "type": "quote", "sourceIds": ["g14-032"],
+          "en": "It is my earnest hope — indeed the hope of all mankind —",
+          "tr": "En içten umudum — aslında bütün insanlığın umudu —" },
+        { "speaker": "macarthur", "type": "quote", "sourceIds": ["g14-032"],
+          "en": "that from this solemn occasion a better world shall emerge out of the blood and carnage of the past…",
+          "tr": "bu ciddi törenden, geçmişin kanından ve katliamından daha iyi bir dünyanın doğmasıdır…" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Foreign Minister Shigemitsu, leaning on his cane, signs first. General Umezu signs for the army.",
+          "tr": "Bastonuna dayanan Dışişleri Bakanı Shigemitsu ilk imzayı atar. General Umezu ordu adına imzalar." }
+      ]
+    },
+    {
+      "kit": "signing",
+      "params": { "document": { "en": "INSTRUMENT OF SURRENDER", "tr": "TESLİM BELGESİ" }, "signers": ["shigemitsu", "umezu", "macarthur", "nimitz"] },
+      "caption": { "en": "TOKYO BAY · 2 SEPTEMBER 1945", "tr": "TOKYO KÖRFEZİ · 2 EYLÜL 1945" },
+      "characters": ["shigemitsu", "umezu", "macarthur", "nimitz"],
+      "action": "Close-up of hands and pens moving across the heavy document, one signature after another; at the end, aircraft thunder low over the ship in a long formation.",
+      "lines": [
+        { "speaker": "shigemitsu", "type": "document", "sourceIds": ["g14-031"],
+          "en": "We hereby proclaim the unconditional surrender to the Allied Powers",
+          "tr": "Japon İmparatorluk Genel Karargâhı'nın ve tüm Japon silahlı kuvvetlerinin" },
+        { "speaker": "shigemitsu", "type": "document", "sourceIds": ["g14-031"],
+          "en": "of the Japanese Imperial General Headquarters and of all Japanese armed forces…",
+          "tr": "Müttefik Devletler'e kayıtsız şartsız teslimiyetini işbu belgeyle ilan ediyoruz…" },
+        { "speaker": "macarthur", "type": "quote", "sourceIds": ["g14-032"],
+          "en": "Let us pray that peace be now restored to the world, and that God will preserve it always.",
+          "tr": "Dua edelim ki barış artık dünyaya geri dönsün ve Tanrı onu daima korusun." },
+        { "speaker": "macarthur", "type": "quote", "sourceIds": ["g14-032"],
+          "en": "These proceedings are closed.",
+          "tr": "Bu tören sona ermiştir." },
+        { "speaker": "macarthur", "type": "quote", "sourceIds": ["g14-032"],
+          "en": "Today the guns are silent. A great tragedy has ended. A great victory has been won.",
+          "tr": "Bugün silahlar sustu. Büyük bir trajedi sona erdi. Büyük bir zafer kazanıldı." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "square", "crowd": true },
+      "caption": { "en": "HANOI · BA ĐÌNH SQUARE · 2 SEPTEMBER 1945", "tr": "HANOİ · BA ĐÌNH MEYDANI · 2 EYLÜL 1945" },
+      "characters": ["ho_chi_minh", "crowd"],
+      "action": "A slight figure on a wooden stage above a sea of people and red flags; the afternoon light is hazy. He pauses, looks out over the crowd and reads from a sheet of paper.",
+      "lines": [
+        { "speaker": "ho_chi_minh", "type": "quote", "sourceIds": ["g14-030"],
+          "en": "All men are created equal. They are endowed by their Creator with certain unalienable rights,",
+          "tr": "Bütün insanlar eşit yaratılmıştır. Yaradanları onlara devredilemez bazı haklar bahşetmiştir;" },
+        { "speaker": "ho_chi_minh", "type": "quote", "sourceIds": ["g14-030"],
+          "en": "among these are Life, Liberty, and the pursuit of Happiness.",
+          "tr": "bunların arasında Yaşam, Özgürlük ve Mutluluğu Arama hakkı vardır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Ho Chi Minh borrows America's words to proclaim a free Vietnam. France intends to return.",
+          "tr": "Ho Chi Minh, özgür bir Vietnam'ı Amerika'nın sözleriyle ilan eder. Fransa ise geri dönmeye kararlıdır." }
+      ]
+    },
+    {
+      "kit": "flag",
+      "params": { "type": "raising", "flag": "us", "place": "square" },
+      "caption": { "en": "SEOUL · 9 SEPTEMBER 1945", "tr": "SEUL · 9 EYLÜL 1945" },
+      "characters": ["soldier_us", "soldier_jp", "crowd"],
+      "action": "In front of a massive colonial government building, the Japanese flag slides down its pole; American soldiers raise the Stars and Stripes while Korean onlookers watch in silence.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "In Seoul, after 35 years of colonial rule, the Japanese flag comes down — and the American flag goes up.",
+          "tr": "Seul'de 35 yıllık sömürge yönetiminin ardından Japon bayrağı iner; yerine Amerikan bayrağı çekilir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "North of the 38th parallel stands the Red Army. A line drawn in haste will divide Korea for generations.",
+          "tr": "38. paralelin kuzeyinde Kızıl Ordu bekler. Aceleyle çizilen bir çizgi Kore'yi kuşaklar boyu bölecektir." }
+      ]
+    },
+    {
+      "kit": "map",
+      "params": { "region": "southeast-asia",
+        "markers": [
+          { "name": { "en": "Nanjing", "tr": "Nankin" }, "lon": 118.8, "lat": 32.06, "kind": "surrender" },
+          { "name": { "en": "Hong Kong", "tr": "Hong Kong" }, "lon": 114.17, "lat": 22.3, "kind": "surrender" },
+          { "name": { "en": "Saigon", "tr": "Saygon" }, "lon": 106.7, "lat": 10.78, "kind": "battle" },
+          { "name": { "en": "Singapore", "tr": "Singapur" }, "lon": 103.85, "lat": 1.29, "kind": "surrender" },
+          { "name": { "en": "Batavia", "tr": "Batavya" }, "lon": 106.85, "lat": -6.2, "kind": "landing" }
+        ],
+        "arrows": [] },
+      "caption": { "en": "9–29 SEPTEMBER 1945", "tr": "9–29 EYLÜL 1945" },
+      "characters": [],
+      "action": "Surrender markers light up across China and South-East Asia; Saigon flickers with the first fighting; thin lines of freed prisoners move towards the ports.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "9 September: at Nanjing, General Okamura surrenders more than a million men to Chiang Kai-shek's army.",
+          "tr": "9 Eylül: Nankin'de General Okamura, bir milyonu aşkın askerini Çan Kay-şek'in ordusuna teslim eder." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "12 September: in Singapore, Mountbatten receives the surrender of Japan's forces in South-East Asia.",
+          "tr": "12 Eylül: Singapur'da Mountbatten, Güneydoğu Asya'daki Japon kuvvetlerinin teslimini kabul eder." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "From the camps, freed Allied prisoners emerge. More than one in four did not live to see this day.",
+          "tr": "Kamplardan kurtulan Müttefik esirler gün ışığına çıkar. Dörtte birinden fazlası bu günü göremedi." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "hall", "action": "argument", "time": "day" },
+      "caption": { "en": "LONDON · LANCASTER HOUSE · 11 SEPTEMBER 1945", "tr": "LONDRA · LANCASTER HOUSE · 11 EYLÜL 1945" },
+      "characters": ["byrnes", "molotov", "bevin"],
+      "action": "A gilded hall under grey London light. Around a long table, Byrnes, Molotov and Bevin face each other across stacks of papers; Molotov leans back unmoved as the others argue. The camera slowly pulls away into darkness.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "In London, the victors' foreign ministers meet to write the peace treaties. They cannot agree.",
+          "tr": "Londra'da galip devletlerin dışişleri bakanları barış antlaşmalarını yazmak için toplanır. Anlaşamazlar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The Second World War is over. Some 70 to 85 million people are dead. The peace has yet to be built.",
+          "tr": "İkinci Dünya Savaşı bitti. Yaklaşık 70 ila 85 milyon insan öldü. Barış ise henüz kurulmadı." }
+      ]
+    }
+  ],
+  "sourceIds": ["g14-001", "g14-022", "g14-027", "g14-029", "g14-030", "g14-031", "g14-032", "g14-034", "g14-038", "g14-056"]
+}

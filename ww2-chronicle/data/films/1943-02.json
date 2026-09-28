@@ -1,0 +1,399 @@
+{
+  "id": "1943-02",
+  "title": {
+    "en": "Do You Want Total War?",
+    "tr": "Topyekûn Savaş İstiyor musunuz?"
+  },
+  "logline": {
+    "en": "Stalingrad falls silent and Guadalcanal is abandoned; in Berlin Goebbels whips a crowd into roaring for total war, while in Munich two students scatter leaflets that cost them their lives.",
+    "tr": "Stalingrad susar, Guadalcanal terk edilir; Berlin'de Goebbels kalabalığı topyekûn savaş için haykırtırken Münih'te iki öğrenci, canlarına mal olacak bildirileri savurur."
+  },
+  "newCharacters": [
+    {
+      "id": "patch",
+      "name": {
+        "en": "Alexander M. Patch",
+        "tr": "Alexander M. Patch"
+      },
+      "look": "American major general in his fifties, lean weathered face, short greying hair, khaki shirt with open collar and two-star insignia, garrison cap, sweat-stained in tropical heat"
+    },
+    {
+      "id": "hans_scholl",
+      "name": {
+        "en": "Hans Scholl",
+        "tr": "Hans Scholl"
+      },
+      "look": "24-year-old medical student, slim, dark wavy hair swept back, earnest intense face, grey suit jacket over an open-necked shirt, no hat"
+    },
+    {
+      "id": "sophie_scholl",
+      "name": {
+        "en": "Sophie Scholl",
+        "tr": "Sophie Scholl"
+      },
+      "look": "21-year-old student, slight build, short dark hair with a side parting, round face with serious dark eyes, knitted cardigan over a white collared blouse, carrying a small brown suitcase"
+    }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "east-europe",
+        "markers": [
+          {
+            "name": {
+              "en": "Stalingrad",
+              "tr": "Stalingrad"
+            },
+            "lon": 44.51,
+            "lat": 48.71,
+            "kind": "surrender"
+          },
+          {
+            "name": {
+              "en": "Kursk",
+              "tr": "Kursk"
+            },
+            "lon": 36.19,
+            "lat": 51.73,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Kharkov",
+              "tr": "Harkov"
+            },
+            "lon": 36.23,
+            "lat": 49.99,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Rostov",
+              "tr": "Rostov"
+            },
+            "lon": 39.72,
+            "lat": 47.23,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Zaporozhye",
+              "tr": "Zaporijya"
+            },
+            "lon": 35.14,
+            "lat": 47.84,
+            "kind": "city"
+          }
+        ],
+        "arrows": [
+          {
+            "from": [
+              38.2,
+              51.4
+            ],
+            "to": [
+              36.4,
+              51.7
+            ],
+            "side": "soviet"
+          },
+          {
+            "from": [
+              37.9,
+              50.3
+            ],
+            "to": [
+              36.4,
+              50.0
+            ],
+            "side": "soviet"
+          },
+          {
+            "from": [
+              41.0,
+              47.4
+            ],
+            "to": [
+              39.9,
+              47.25
+            ],
+            "side": "soviet"
+          },
+          {
+            "from": [
+              35.4,
+              48.2
+            ],
+            "to": [
+              36.6,
+              49.4
+            ],
+            "side": "axis"
+          }
+        ]
+      },
+      "caption": {
+        "en": "FEBRUARY 1943",
+        "tr": "ŞUBAT 1943"
+      },
+      "characters": [],
+      "action": "The Stalingrad marker turns from siege to surrender; red arrows surge west to Kursk, Kharkov and Rostov — then a grey German arrow curls up from the Dnieper into their flank.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "2 February: the last Germans in Stalingrad surrender. About 91,000 men march into captivity.",
+          "tr": "2 Şubat: Stalingrad'daki son Almanlar teslim olur. Yaklaşık 91.000 kişi esarete yürür."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "The Red Army rolls west and retakes Kursk, Rostov and Kharkov — until Manstein strikes back.",
+          "tr": "Kızıl Ordu batıya yuvarlanır; Kursk'u, Rostov'u ve Harkov'u geri alır — ta ki Manstein karşılık verene dek."
+        }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": {
+        "place": "home",
+        "listeners": "family",
+        "nation": "de",
+        "time": "night",
+        "weather": "snow"
+      },
+      "caption": {
+        "en": "GERMANY · 3 FEBRUARY 1943",
+        "tr": "ALMANYA · 3 ŞUBAT 1943"
+      },
+      "characters": [
+        "civilian_woman",
+        "civilian_man"
+      ],
+      "action": "A German family sits frozen around the wireless in a dark parlour; a framed photograph of a young soldier stands beside the set as muffled drums give way to the announcer's voice.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "document",
+          "sourceIds": [
+            "g08-100"
+          ],
+          "en": "The battle of Stalingrad has ended.",
+          "tr": "Stalingrad Muharebesi sona ermiştir."
+        },
+        {
+          "speaker": "narrator",
+          "type": "document",
+          "sourceIds": [
+            "g08-100"
+          ],
+          "en": "True to their oath to fight to the last breath,",
+          "tr": "Son nefeslerine kadar savaşma yeminine sadık kalan"
+        },
+        {
+          "speaker": "narrator",
+          "type": "document",
+          "sourceIds": [
+            "g08-100"
+          ],
+          "en": "the Sixth Army … has been overcome by the superiority of the enemy …",
+          "tr": "6. Ordu … düşmanın üstünlüğü karşısında yenik düşmüştür …"
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Three days of national mourning follow. Theatres and cinemas close.",
+          "tr": "Ardından üç günlük ulusal yas ilan edilir. Tiyatrolar ve sinemalar kapanır."
+        }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": {
+        "type": "evacuation",
+        "time": "night",
+        "weather": "night"
+      },
+      "caption": {
+        "en": "GUADALCANAL · 7–9 FEBRUARY 1943",
+        "tr": "GUADALCANAL · 7–9 ŞUBAT 1943"
+      },
+      "characters": [
+        "patch",
+        "soldier_jp"
+      ],
+      "action": "Dark destroyers idle off a black beach; gaunt Japanese soldiers wade out to boats in silence. At dawn an American general reads a signal on an empty shore.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Guadalcanal. On three dark nights Japanese destroyers slip in and take off 10,652 starving soldiers.",
+          "tr": "Guadalcanal. Üç karanlık gecede Japon muhripleri gizlice gelir ve aç 10.652 askeri adadan çıkarır."
+        },
+        {
+          "speaker": "patch",
+          "type": "document",
+          "sourceIds": [
+            "g08-117",
+            "g08-070"
+          ],
+          "en": "Total and complete defeat of Japanese forces on Guadalcanal effected 1625 today.",
+          "tr": "Guadalcanal'daki Japon kuvvetlerinin tam ve kesin yenilgisi bugün saat 16.25'te gerçekleşmiştir."
+        },
+        {
+          "speaker": "patch",
+          "type": "document",
+          "sourceIds": [
+            "g08-117",
+            "g08-070"
+          ],
+          "en": "‘Tokyo Express’ no longer has terminus on Guadalcanal.",
+          "tr": "“Tokyo Ekspresi”nin artık Guadalcanal'da durağı yoktur."
+        }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": {
+        "venue": "rally",
+        "crowd": true
+      },
+      "caption": {
+        "en": "BERLIN · SPORTPALAST · 18 FEBRUARY 1943",
+        "tr": "BERLİN · SPORTPALAST · 18 ŞUBAT 1943"
+      },
+      "characters": [
+        "goebbels",
+        "crowd"
+      ],
+      "action": "Under a vast banner, a small figure grips the lectern; spotlights cut through smoke above thousands of raised arms.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Before a hand-picked crowd, Goebbels demands the mobilisation of every German.",
+          "tr": "Özenle seçilmiş bir kalabalığın önünde Goebbels her Alman'ın seferber edilmesini ister."
+        },
+        {
+          "speaker": "goebbels",
+          "type": "quote",
+          "sourceIds": [
+            "g08-047"
+          ],
+          "en": "I ask you: Do you want total war?",
+          "tr": "Size soruyorum: Topyekûn savaş istiyor musunuz?"
+        },
+        {
+          "speaker": "goebbels",
+          "type": "quote",
+          "sourceIds": [
+            "g08-047"
+          ],
+          "en": "If necessary, do you want a war more total and radical than anything that we can even imagine today?",
+          "tr": "Gerekirse, bugün hayal bile edemeyeceğimiz kadar topyekûn ve radikal bir savaş istiyor musunuz?"
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "The hall roars ‘Yes!’ The speech is broadcast across the Reich.",
+          "tr": "Salon “Evet!” diye gürler. Konuşma bütün Reich'a yayımlanır."
+        }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": {
+        "terrain": "mountains",
+        "units": [
+          "tanks",
+          "infantry",
+          "artillery"
+        ],
+        "side": "axis",
+        "time": "dawn",
+        "weather": "dust"
+      },
+      "caption": {
+        "en": "KASSERINE PASS, TUNISIA · 20 FEBRUARY 1943",
+        "tr": "KASSERINE GEÇİDİ, TUNUS · 20 ŞUBAT 1943"
+      },
+      "characters": [
+        "rommel",
+        "soldier_us"
+      ],
+      "action": "German tanks grind through a rocky pass in swirling dust; abandoned American trucks burn by the roadside, and on a ridge beyond, Allied guns flash in the dusk.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Tunisia. Rommel's panzers rout inexperienced American troops and break through the Kasserine Pass.",
+          "tr": "Tunus. Rommel'in panzerleri deneyimsiz Amerikan birliklerini bozguna uğratır ve Kasserine Geçidi'ni yarar."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Massed Allied guns stop them before Thala and Tebessa. The Americans learn fast.",
+          "tr": "Müttefiklerin yığınak hâlindeki topları onları Thala ve Tebessa önünde durdurur. Amerikalılar çabuk öğrenir."
+        }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": {
+        "medium": "leaflet",
+        "text": {
+          "en": "FELLOW STUDENTS! SHAKEN AND BROKEN, OUR PEOPLE BEHOLD THE LOSS OF THE MEN OF STALINGRAD.",
+          "tr": "ÖĞRENCİ ARKADAŞLAR! HALKIMIZ SARSILMIŞ VE YIKILMIŞ HÂLDE STALİNGRAD'DAKİ ADAMLARININ KAYBINA BAKIYOR."
+        }
+      },
+      "caption": {
+        "en": "UNIVERSITY OF MUNICH · 18 FEBRUARY 1943",
+        "tr": "MÜNİH ÜNİVERSİTESİ · 18 ŞUBAT 1943"
+      },
+      "characters": [
+        "sophie_scholl",
+        "hans_scholl"
+      ],
+      "action": "Leaflets flutter down through shafts of light into a vaulted, glass-roofed atrium; below, a janitor looks up and points at the two young figures on the gallery.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "document",
+          "sourceIds": [
+            "g08-097"
+          ],
+          "en": "Fellow Students! Shaken and broken, our people behold the loss of the men of Stalingrad.",
+          "tr": "Öğrenci arkadaşlar! Halkımız sarsılmış ve yıkılmış hâlde Stalingrad'daki adamlarının kaybına bakıyor."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "A janitor catches Hans and Sophie Scholl. Four days later they and Christoph Probst are executed.",
+          "tr": "Bir kapıcı Hans ve Sophie Scholl'u yakalar. Dört gün sonra ikisi ve Christoph Probst idam edilir."
+        },
+        {
+          "speaker": "hans_scholl",
+          "type": "reported",
+          "sourceIds": [
+            "g08-097"
+          ],
+          "en": "Long live freedom!",
+          "tr": "Yaşasın özgürlük!"
+        }
+      ]
+    }
+  ],
+  "sourceIds": [
+    "g08-100",
+    "g08-117",
+    "g08-070",
+    "g08-047",
+    "g08-097",
+    "g08-012",
+    "g08-017",
+    "g08-062",
+    "g08-068",
+    "g08-172"
+  ]
+}

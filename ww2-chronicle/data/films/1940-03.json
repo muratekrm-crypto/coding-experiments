@@ -1,0 +1,98 @@
+{
+  "id": "1940-03",
+  "title": { "en": "A Hard Peace", "tr": "Ağır Bir Barış" },
+  "logline": {
+    "en": "Finland buys its survival with a tenth of its land, while in a Moscow office a typed memorandum condemns thousands of Polish prisoners, and the dictators of Germany and Italy meet in a snowbound train.",
+    "tr": "Finlandiya varlığını topraklarının onda biriyle satın alırken Moskova'da daktiloyla yazılmış bir yazı binlerce Polonyalı esiri ölüme mahkûm eder, Almanya ile İtalya'nın diktatörleri de karlı bir geçitteki trende buluşur."
+  },
+  "newCharacters": [
+    { "id": "ryti", "name": { "en": "Risto Ryti", "tr": "Risto Ryti" }, "look": "tall Finnish statesman in his early fifties; high forehead and receding hair; calm, severe face; dark three-piece suit with a white shirt and dark tie; heavy winter overcoat" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          { "name": { "en": "Viipuri", "tr": "Viipuri" }, "lon": 28.75, "lat": 60.71, "kind": "battle" },
+          { "name": { "en": "Moscow", "tr": "Moskova" }, "lon": 37.62, "lat": 55.75, "kind": "conference" },
+          { "name": { "en": "Kozelsk camp", "tr": "Kozelsk kampı" }, "lon": 35.77, "lat": 54.03, "kind": "massacre" },
+          { "name": { "en": "Brenner Pass", "tr": "Brenner Geçidi" }, "lon": 11.51, "lat": 47.0, "kind": "conference" },
+          { "name": { "en": "Paris", "tr": "Paris" }, "lon": 2.35, "lat": 48.86, "kind": "city" },
+          { "name": { "en": "Baku", "tr": "Bakü" }, "lon": 49.87, "lat": 40.41, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [30.3, 59.95], "to": [28.8, 60.65], "side": "soviet" },
+          { "from": [41.0, 36.6], "to": [49.8, 40.4], "side": "allies" }
+        ]
+      },
+      "caption": { "en": "MARCH 1940", "tr": "MART 1940" },
+      "characters": [],
+      "action": "Red arrows close on Viipuri across a frozen bay; far to the south-east, a faint dotted Allied arrow reaches from Syria toward Baku — a raid that will never be flown.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "March 1940. The Red Army crosses the frozen Bay of Viipuri. Finland is at the end of its strength.", "tr": "Mart 1940. Kızıl Ordu donmuş Viipuri Körfezi'ni geçer. Finlandiya'nın gücü tükenmek üzeredir." },
+        { "speaker": "narrator", "type": "narration", "en": "In London and Paris, planners dream of bombing Stalin's oil at Baku.", "tr": "Londra ve Paris'te plancılar Stalin'in Bakü'deki petrolünü bombalamanın hayalini kurar." }
+      ]
+    },
+    {
+      "kit": "signing",
+      "params": { "document": { "en": "PEACE TREATY BETWEEN FINLAND AND THE USSR", "tr": "FİNLANDİYA İLE SSCB ARASINDA BARIŞ ANTLAŞMASI" }, "signers": ["molotov", "ryti"] },
+      "caption": { "en": "THE KREMLIN, MOSCOW · 12 MARCH 1940", "tr": "KREMLİN, MOSKOVA · 12 MART 1940" },
+      "characters": ["molotov", "ryti"],
+      "action": "Under a green-shaded lamp, Ryti's pen hesitates over the treaty; across the table Molotov waits, expressionless.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Late on 12 March, in the Kremlin, Finland signs a peace it cannot refuse.", "tr": "12 Mart gecesi Kremlin'de Finlandiya reddedemeyeceği bir barışı imzalar." },
+        { "speaker": "narrator", "type": "narration", "en": "It gives up the Karelian Isthmus, Viipuri and the shores of Lake Ladoga — a tenth of its land.", "tr": "Karelya Kıstağı'nı, Viipuri'yi ve Ladoga Gölü kıyılarını, yani topraklarının onda birini bırakır." },
+        { "speaker": "narrator", "type": "narration", "en": "At 11 a.m. on 13 March, after 105 days, the guns fall silent.", "tr": "13 Mart'ta saat 11.00'de, 105 günün ardından toplar susar." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "window", "background": "flag" },
+      "caption": { "en": "MIKKELI, FINNISH HEADQUARTERS · 14 MARCH 1940", "tr": "MIKKELI, FİN KARARGÂHI · 14 MART 1940" },
+      "characters": ["mannerheim"],
+      "action": "Grey light falls on the old marshal's face; behind him a Finnish flag hangs at half-mast outside the window.",
+      "lines": [
+        { "speaker": "mannerheim", "type": "document", "sourceIds": ["g02-123"], "en": "Soldiers of the glorious Finnish army! Peace has been concluded between our country and the Soviet Union,", "tr": "Şanlı Fin ordusunun askerleri! Ülkemiz ile Sovyetler Birliği arasında barış yapıldı;" },
+        { "speaker": "mannerheim", "type": "document", "sourceIds": ["g02-123"], "en": "an exacting peace which has ceded to Soviet Russia nearly every battlefield on which you have shed your blood…", "tr": "kanınızı döktüğünüz savaş alanlarının neredeyse tamamını Sovyet Rusya'ya bırakan ağır bir barış…" },
+        { "speaker": "narrator", "type": "narration", "en": "More than 400,000 Karelians pack what they can carry and leave their homes.", "tr": "400.000'i aşkın Karelyalı taşıyabildiğini toplar ve evini terk eder." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "typewriter", "text": { "en": "NKVD USSR · No. 794/B · TOP SECRET · To Comrade Stalin", "tr": "SSCB NKVD · No. 794/B · ÇOK GİZLİ · Yoldaş Stalin'e" } },
+      "caption": { "en": "MOSCOW · 5 MARCH 1940", "tr": "MOSKOVA · 5 MART 1940" },
+      "characters": ["beria", "stalin"],
+      "action": "Typewriter keys strike in a dim office; the page is carried down a corridor and laid on Stalin's desk, where a blue pencil moves across it.",
+      "lines": [
+        { "speaker": "beria", "type": "document", "sourceIds": ["g02-143", "g02-093"], "en": "They are all hardened, incorrigible enemies of Soviet authority.", "tr": "Hepsi, Sovyet iktidarının katılaşmış, ıslah olmaz düşmanlarıdır." },
+        { "speaker": "narrator", "type": "narration", "en": "The Politburo approves: Polish officers, policemen and officials held by the NKVD are to be shot without trial.", "tr": "Politbüro onaylar: NKVD'nin elindeki Polonyalı subaylar, polisler ve memurlar yargılanmadan kurşuna dizilecektir." },
+        { "speaker": "narrator", "type": "narration", "en": "Nearly 22,000 people will be murdered that spring. For fifty years, Moscow will deny it.", "tr": "O bahar 22.000'e yakın insan öldürülecek. Moskova bunu elli yıl boyunca inkâr edecektir." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "train-car", "action": "discussion", "time": "day" },
+      "caption": { "en": "BRENNER PASS · 18 MARCH 1940", "tr": "BRENNER GEÇİDİ · 18 MART 1940" },
+      "characters": ["hitler", "mussolini", "ribbentrop"],
+      "action": "Snowy peaks fill the train windows; Hitler talks and gestures over a map while Mussolini, arms folded, listens and nods.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "On the Alpine border, in Hitler's train, Mussolini promises to join the war — when the moment is right.", "tr": "Alp sınırında, Hitler'in treninde, Mussolini savaşa katılacağına söz verir: Zamanı geldiğinde." },
+        { "speaker": "narrator", "type": "narration", "en": "In Paris, Daladier falls. Paul Reynaud takes over — with a majority of a single vote.", "tr": "Paris'te Daladier düşer. Paul Reynaud iş başına gelir: tek bir oyluk çoğunlukla." }
+      ]
+    },
+    {
+      "kit": "warroom",
+      "params": { "type": "map-table", "region": "middle-east" },
+      "caption": { "en": "SUPREME WAR COUNCIL, LONDON · 28 MARCH 1940", "tr": "YÜKSEK SAVAŞ KONSEYİ, LONDRA · 28 MART 1940" },
+      "characters": ["chamberlain", "reynaud", "officer"],
+      "action": "British and French leaders sign a short declaration; at the end of the table officers slide aside a map of the Caucasus marked with oil derricks.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Chamberlain and Reynaud pledge that neither country will make peace without the other:", "tr": "Chamberlain ve Reynaud, iki ülkeden hiçbirinin diğeri olmadan barış yapmayacağına söz verir:" },
+        { "speaker": "reynaud", "type": "document", "sourceIds": ["g02-145"], "en": "…they will neither negotiate nor conclude an armistice or treaty of peace except by mutual agreement.", "tr": "…karşılıklı mutabakat olmaksızın ne bir mütareke ne de bir barış antlaşması müzakere edecek ya da imzalayacaklardır." },
+        { "speaker": "narrator", "type": "narration", "en": "Their planners still study a raid on Baku, flying over Turkey or Iran. In Ankara, alarm grows.", "tr": "Plancıları hâlâ Türkiye ya da İran üzerinden uçarak Bakü'ye bir akın tasarlıyor. Ankara'da kaygı büyüyor." }
+      ]
+    }
+  ],
+  "sourceIds": ["g02-030", "g02-048", "g02-093", "g02-100", "g02-117", "g02-123", "g02-142", "g02-143", "g02-145", "g02-166"]
+}

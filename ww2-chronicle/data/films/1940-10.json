@@ -1,0 +1,138 @@
+{
+  "id": "1940-10",
+  "title": { "en": "The Answer Is No", "tr": "Cevap: Hayır" },
+  "logline": {
+    "en": "October 1940: Hitler courts Franco and Pétain, Vichy chooses collaboration, the Warsaw ghetto is decreed, and at 3 a.m. Greece answers Mussolini's ultimatum.",
+    "tr": "Ekim 1940: Hitler Franco'yu ve Pétain'i kazanmaya çalışır, Vichy iş birliğini seçer, Varşova Gettosu kararlaştırılır ve sabaha karşı saat üçte Yunanistan, Mussolini'nin ültimatomuna yanıt verir."
+  },
+  "newCharacters": [
+    { "id": "metaxas", "name": { "en": "Ioannis Metaxas", "tr": "Ioannis Metaksas" },
+      "look": "sixty-nine, short and stout, round balding head, small grey moustache, round spectacles; woken at night, in a dressing gown over pyjamas, standing very straight" },
+    { "id": "grazzi", "name": { "en": "Emanuele Grazzi", "tr": "Emanuele Grazzi" },
+      "look": "Italian diplomat in his fifties, pale and ill at ease, dark overcoat over a formal suit, holding a typed document in both hands" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "europe",
+        "markers": [
+          { "name": { "en": "Hendaye", "tr": "Hendaye" }, "lon": -1.78, "lat": 43.36, "kind": "conference" },
+          { "name": { "en": "Montoire", "tr": "Montoire" }, "lon": 0.86, "lat": 47.75, "kind": "conference" },
+          { "name": { "en": "Florence", "tr": "Floransa" }, "lon": 11.25, "lat": 43.77, "kind": "conference" },
+          { "name": { "en": "Warsaw", "tr": "Varşova" }, "lon": 21.01, "lat": 52.23, "kind": "city" },
+          { "name": { "en": "Ioannina", "tr": "Yanya" }, "lon": 20.85, "lat": 39.66, "kind": "battle" },
+          { "name": { "en": "Athens", "tr": "Atina" }, "lon": 23.73, "lat": 37.98, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [20.14, 40.08], "to": [20.85, 39.66], "side": "axis" },
+          { "from": [20.78, 40.62], "to": [21.20, 40.05], "side": "axis" },
+          { "from": [29.92, 31.20], "to": [24.10, 35.49], "side": "allies" }
+        ] },
+      "caption": { "en": "OCTOBER 1940", "tr": "EKİM 1940" },
+      "characters": [],
+      "action": "Hitler's train traces a line down France to the Spanish border and back; then Italian arrows cut south from Albania into the Greek mountains.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "October 1940. With the invasion of Britain postponed, Hitler looks for allies in the west.",
+          "tr": "Ekim 1940. İngiltere'ye çıkarma ertelenince Hitler batıda müttefik arar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "At Hendaye, Franco's price for entering the war proves too high. Hitler says he would rather have teeth pulled.",
+          "tr": "Hendaye'de Franco'nun savaşa girme bedeli fazla yüksek çıkar. Hitler diş çektirmeyi yeğleyeceğini söyler." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Mussolini, meanwhile, prepares a surprise of his own.",
+          "tr": "Mussolini ise kendi sürprizini hazırlamaktadır." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "train-car", "action": "handshake", "time": "day" },
+      "caption": { "en": "MONTOIRE-SUR-LE-LOIR · 24 OCTOBER 1940", "tr": "MONTOIRE-SUR-LE-LOIR · 24 EKİM 1940" },
+      "characters": ["hitler", "petain", "laval"],
+      "action": "On a small station platform lined with guards, the old marshal in his kepi steps forward; Hitler takes his hand as cameras flash. Laval hovers behind.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "At a small country station, Hitler shakes hands with Marshal Pétain.",
+          "tr": "Küçük bir taşra istasyonunda Hitler, Mareşal Pétain'in elini sıkar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Nothing is signed. But the handshake becomes the symbol of a policy.",
+          "tr": "Hiçbir şey imzalanmaz. Ama bu tokalaşma bir politikanın simgesi olur." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "fr", "time": "night", "weather": "rain" },
+      "caption": { "en": "FRANCE · 30 OCTOBER 1940", "tr": "FRANSA · 30 EKİM 1940" },
+      "characters": ["petain", "civilian_woman", "civilian_man"],
+      "action": "A French family listens to the wireless in a cold kitchen; the old man's voice fills the room while the mother stares at an empty chair at the table.",
+      "lines": [
+        { "speaker": "petain", "type": "quote", "sourceIds": ["g03-048", "g03-020"],
+          "en": "It is with honour and in order to maintain French unity…",
+          "tr": "Onurla ve Fransız birliğini korumak için…" },
+        { "speaker": "petain", "type": "quote", "sourceIds": ["g03-048", "g03-020"],
+          "en": "…that I enter today upon the path of collaboration.",
+          "tr": "…bugün iş birliği yoluna giriyorum." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "wire" },
+      "caption": { "en": "WARSAW · 12 OCTOBER 1940 · YOM KIPPUR", "tr": "VARŞOVA · 12 EKİM 1940 · YOM KİPUR" },
+      "characters": [],
+      "action": "A line of barbed wire and half-built brick wall cuts across an empty street; a single handcart with a bundle of belongings stands abandoned in the rain.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "On the holiest day of the Jewish year, the Germans announce a ghetto in Warsaw.",
+          "tr": "Yahudi takviminin en kutsal gününde Almanlar Varşova'da bir getto kurulacağını duyurur." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Some 138,000 Jews must leave their homes. More than 400,000 people will be crowded behind its walls.",
+          "tr": "Yaklaşık 138.000 Yahudi evini terk etmek zorundadır. 400.000'i aşkın insan onun duvarları ardına yığılacaktır." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "office", "action": "reading", "time": "night" },
+      "caption": { "en": "KIFISSIA, ATHENS · 28 OCTOBER 1940 · 03:00", "tr": "KİFİSİA, ATİNA · 28 EKİM 1940 · 03.00" },
+      "characters": ["metaxas", "grazzi"],
+      "action": "In a dim hallway lit by one lamp, the Greek leader in his dressing gown reads the typed ultimatum; the Italian envoy stands stiffly, avoiding his eyes.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "At three in the morning, Italy's envoy hands Metaxas an ultimatum: open Greece to Italian troops.",
+          "tr": "Sabaha karşı saat üçte İtalya'nın elçisi Metaksas'a bir ültimatom verir: Yunanistan'ı İtalyan askerlerine açın." },
+        { "speaker": "metaxas", "type": "reported", "sourceIds": ["g03-083"],
+          "en": "Alors, c'est la guerre. — Then it is war.",
+          "tr": "Alors, c'est la guerre. — Öyleyse bu savaş demektir." }
+      ]
+    },
+    {
+      "kit": "train",
+      "params": { "type": "presidential", "time": "day", "weather": "clear" },
+      "caption": { "en": "FLORENCE · 28 OCTOBER 1940", "tr": "FLORANSA · 28 EKİM 1940" },
+      "characters": ["hitler", "mussolini"],
+      "action": "Hitler's special train pulls into a flag-draped station; Mussolini strides down the platform, beaming, to meet him.",
+      "lines": [
+        { "speaker": "mussolini", "type": "reported", "sourceIds": ["g03-085"],
+          "en": "Führer, we are on the march!",
+          "tr": "Führer, ilerliyoruz!" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Hitler had come to stop this very adventure. He hides his anger.",
+          "tr": "Hitler tam da bu macerayı durdurmak için gelmişti. Öfkesini gizler." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "mountains", "units": ["infantry", "horses", "artillery"], "side": "mixed", "time": "dawn", "weather": "rain" },
+      "caption": { "en": "EPIRUS · 28 OCTOBER 1940", "tr": "EPİR · 28 EKİM 1940" },
+      "characters": ["soldier_it", "civilian_woman"],
+      "action": "Italian columns struggle up muddy mountain tracks in the rain; above them Greek riflemen hold a ridge while village women lead mules loaded with ammunition up the slope.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Italian columns push into the mountains. Greek soldiers, helped by villagers carrying supplies, hold them.",
+          "tr": "İtalyan kolları dağlara ilerler. Erzak taşıyan köylülerin yardım ettiği Yunan askerleri onları durdurur." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Greece remembers the day as 'Ohi'—'No'.",
+          "tr": "Yunanistan bu günü “Ohi”, yani “Hayır” günü olarak anar." }
+      ]
+    }
+  ],
+  "sourceIds": ["g03-020", "g03-048", "g03-083", "g03-085"]
+}

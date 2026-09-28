@@ -1,0 +1,138 @@
+{
+  "id": "1943-03",
+  "title": { "en": "Knife-Edge", "tr": "Bıçak Sırtı" },
+  "logline": {
+    "en": "In the freezing mid-Atlantic the U-boats come closest to victory, Manstein retakes Kharkov, two bombs meant for Hitler fail — and the trains begin to leave Thessaloniki.",
+    "tr": "Dondurucu orta Atlantik'te U-botları zafere en çok yaklaşır, Manstein Harkov'u geri alır, Hitler'e yönelik iki bomba boşa çıkar — ve trenler Selanik'ten kalkmaya başlar."
+  },
+  "newCharacters": [
+    { "id": "tresckow", "name": { "en": "Henning von Tresckow", "tr": "Henning von Tresckow" },
+      "look": "German staff colonel in his early forties, tall and lean, high forehead with receding dark hair, calm grave eyes, grey Wehrmacht uniform with general-staff collar patches, Iron Cross at the collar" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "atlantic",
+        "markers": [
+          { "name": { "en": "New York", "tr": "New York" }, "lon": -74.0, "lat": 40.7, "kind": "city" },
+          { "name": { "en": "HX 229 / SC 122", "tr": "HX 229 / SC 122" }, "lon": -33.0, "lat": 51.5, "kind": "sinking" },
+          { "name": { "en": "Liverpool", "tr": "Liverpool" }, "lon": -2.98, "lat": 53.41, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [-72.5, 40.9], "to": [-4.0, 53.2], "side": "allies" },
+          { "from": [-22.0, 46.0], "to": [-31.5, 50.8], "side": "axis" },
+          { "from": [-40.0, 57.5], "to": [-34.0, 52.3], "side": "axis" }
+        ]
+      },
+      "caption": { "en": "MARCH 1943", "tr": "MART 1943" },
+      "characters": [],
+      "action": "A thin line of convoys crosses the dark ocean; grey arrows converge on it in the empty middle, beyond the reach of land-based aircraft.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "March 1943. In the mid-Atlantic ‘air gap’, beyond the reach of most aircraft, the U-boats gather.",
+          "tr": "Mart 1943. Orta Atlantik'teki “hava boşluğu”nda, uçakların çoğunun ulaşamadığı yerde U-botları toplanıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "16–20 March: about 40 U-boats fall on convoys HX 229 and SC 122. Twenty-two ships go down.",
+          "tr": "16–20 Mart: Yaklaşık 40 U-botu HX 229 ve SC 122 konvoylarına saldırır. Yirmi iki gemi batar." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "convoy", "time": "night", "weather": "storm" },
+      "caption": { "en": "NORTH ATLANTIC · 17 MARCH 1943", "tr": "KUZEY ATLANTİK · 17 MART 1943" },
+      "characters": ["sailor"],
+      "action": "Freighters labour through towering black seas; a tanker burns on the horizon, lighting the snow squalls orange, while a corvette's signal lamp blinks in the dark.",
+      "lines": [
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g08-132", "g08-091"],
+          "en": "The Germans never came so near to disrupting communications between the New World and the Old",
+          "tr": "Almanlar, Yeni Dünya ile Eski Dünya arasındaki bağlantıyı koparmaya hiçbir zaman" },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g08-132", "g08-091"],
+          "en": "as in the first twenty days of March 1943.",
+          "tr": "Mart 1943'ün ilk yirmi günündeki kadar yaklaşmadı." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Within weeks, escort carriers, long-range aircraft and codebreakers will turn the battle.",
+          "tr": "Birkaç hafta içinde eskort uçak gemileri, uzun menzilli uçaklar ve şifre çözücüler muharebeyi tersine çevirecek." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "city-ruins", "units": ["tanks", "infantry"], "side": "axis", "time": "day", "weather": "snow" },
+      "caption": { "en": "KHARKOV · 15 MARCH 1943", "tr": "HARKOV · 15 MART 1943" },
+      "characters": ["manstein", "soldier_de"],
+      "action": "German tanks in winter whitewash grind through a snow-covered square lined with gutted buildings; smoke rises over the city.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Ukraine. Manstein's counterstroke rolls north. On 15 March the Germans retake Kharkov.",
+          "tr": "Ukrayna. Manstein'ın karşı darbesi kuzeye yuvarlanır. 15 Mart'ta Almanlar Harkov'u geri alır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Then the thaw turns the steppe to mud. A great bulge in the front remains around Kursk.",
+          "tr": "Sonra erime bozkırı çamura çevirir. Cephede, Kursk çevresinde büyük bir çıkıntı kalır." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "dive-bombing", "aircraft": ["b17", "zero"], "below": "sea" },
+      "caption": { "en": "BISMARCK SEA · 3 MARCH 1943", "tr": "BISMARCK DENİZİ · 3 MART 1943" },
+      "characters": ["pilot"],
+      "action": "Allied bombers sweep in just above the waves towards a burning line of Japanese transports; plumes of spray and smoke rise across the gulf.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "New Guinea. Allied aircraft attack a Japanese troop convoy at mast height.",
+          "tr": "Yeni Gine. Müttefik uçakları bir Japon asker konvoyuna direk hizasından saldırır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "All eight transports and four destroyers are sunk. About 3,000 men die.",
+          "tr": "Sekiz nakliye gemisinin tamamı ve dört muhrip batırılır. Yaklaşık 3.000 kişi ölür." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "lamp", "background": "office" },
+      "caption": { "en": "SMOLENSK · 13 MARCH 1943", "tr": "SMOLENSK · 13 MART 1943" },
+      "characters": ["tresckow"],
+      "action": "A staff officer sits motionless beside a field telephone under a single lamp, a wrapped parcel on the desk before him, listening for news that never comes.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Officers of Army Group Centre send a bomb, disguised as a gift of liqueur, onto Hitler's plane.",
+          "tr": "Merkez Ordular Grubu'nun subayları, likör hediyesi kılığındaki bir bombayı Hitler'in uçağına gönderir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "It never goes off. A second attempt in Berlin on 21 March also fails.",
+          "tr": "Bomba patlamaz. 21 Mart'ta Berlin'de yapılan ikinci girişim de başarısız olur." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "rails" },
+      "caption": { "en": "THESSALONIKI · 15 MARCH 1943", "tr": "SELANİK · 15 MART 1943" },
+      "characters": [],
+      "action": "Empty rails run into grey dawn mist beside a deserted station platform; a single lamp swings in the wind.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "15 March. The first train leaves Thessaloniki for Auschwitz.",
+          "tr": "15 Mart. İlk tren Selanik'ten Auschwitz'e doğru yola çıkar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "By August some 45,000 of the city's Jews have been deported. Few return.",
+          "tr": "Ağustosa kadar şehrin yaklaşık 45.000 Yahudisi sürülür. Pek azı geri döner." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "From Bulgarian-occupied Thrace and Macedonia, 11,343 Jews are sent to Treblinka.",
+          "tr": "Bulgaristan'ın işgalindeki Trakya'dan ve Makedonya'dan 11.343 Yahudi Treblinka'ya gönderilir." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "uk", "time": "night", "weather": "rain" },
+      "caption": { "en": "LONDON · 21 MARCH 1943", "tr": "LONDRA · 21 MART 1943" },
+      "characters": ["churchill", "civilian_woman", "civilian_man"],
+      "action": "A family in a blacked-out kitchen leans towards the wireless; Churchill's silhouette at a BBC microphone dissolves into the rain on the window.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "21 March. Churchill tells Britain what peace should bring.",
+          "tr": "21 Mart. Churchill, barışın neler getirmesi gerektiğini İngilizlere anlatır." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g08-153"],
+          "en": "… national compulsory insurance for all classes for all purposes from the cradle to the grave.",
+          "tr": "… bütün sınıflar için, bütün amaçlarla, beşikten mezara zorunlu ulusal sigorta." }
+      ]
+    }
+  ],
+  "sourceIds": ["g08-132", "g08-091", "g08-153", "g08-062", "g08-139", "g08-101", "g08-095", "g08-096", "g08-079", "g08-126"]
+}

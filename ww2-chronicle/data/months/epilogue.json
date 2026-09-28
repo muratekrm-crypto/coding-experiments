@@ -1,0 +1,1024 @@
+{
+  "id": "epilogue",
+  "year": 1945,
+  "month": 10,
+  "theaters": [
+    "home-front",
+    "holocaust",
+    "europe-east",
+    "diplomacy",
+    "europe-west",
+    "pacific",
+    "southeast-asia",
+    "science-tech",
+    "turkey"
+  ],
+  "en": {
+    "title": "After the War: Justice, Ruins and a Divided World",
+    "dek": "From Nuremberg to NATO: how a world that had lost some 70–85 million lives counted its dead, judged the guilty, rebuilt its cities and split into rival camps.",
+    "summary": [
+      "The guns fell silent in 1945, but the war’s consequences shaped the rest of the century. Between 70 and 85 million people were dead, most of them civilians; about 6 million Jews had been murdered in the Holocaust; tens of millions of survivors were homeless, displaced or on the move, and whole cities from Warsaw to Tokyo lay in ruins. The victors tried to make sure this could never happen again. They put the leaders of Germany and Japan on trial at Nuremberg and Tokyo, founded the United Nations in October 1945, and wrote new rules for the world — the Universal Declaration of Human Rights, the Genocide Convention and the Geneva Conventions of 1949.",
+      "Victory, however, did not bring harmony. Within two years the wartime alliance between the Soviet Union and the Western powers had broken apart. An “iron curtain” divided Europe; Germany and Korea were split in two; the Berlin Blockade, the founding of NATO and the first Soviet atomic bomb turned rivalry into a Cold War. At the same time the colonial empires began to collapse, from India and Indonesia to Palestine and Vietnam, while the Bretton Woods institutions and the Marshall Plan rebuilt the economies of Western Europe and Japan. Turkey, which had stayed out of the fighting, faced Soviet demands on its territory and the Straits, moved to multi-party democracy, sent soldiers to Korea and joined NATO in 1952. This epilogue follows the story from October 1945 into the early 1950s."
+    ],
+    "keyDates": [
+      {
+        "date": "1945-10-24",
+        "text": "The Charter of the United Nations enters into force after ratification by the five great powers and a majority of signatories; the UN is born with 51 founding members, Turkey among them."
+      },
+      {
+        "date": "1945-11-20",
+        "text": "The International Military Tribunal opens in the Palace of Justice at Nuremberg; 21 of the 22 accused Nazi leaders sit in the dock, while Martin Bormann is tried in absentia."
+      },
+      {
+        "date": "1945-12-27",
+        "text": "The Bretton Woods agreements enter into force: the International Monetary Fund and the World Bank formally come into being."
+      },
+      {
+        "date": "1946-01-01",
+        "text": "In a New Year rescript, Emperor Hirohito rejects the “false conception” that the emperor is divine — the so-called Declaration of Humanity."
+      },
+      {
+        "date": "1946-01-07",
+        "text": "In Turkey, Celal Bayar, Adnan Menderes, Refik Koraltan and Fuat Köprülü found the Democrat Party (DP), opening the way to multi-party politics."
+      },
+      {
+        "date": "1946-01-10",
+        "text": "The first UN General Assembly opens at Central Hall, Westminster, in London; a week later the Security Council holds its first meeting."
+      },
+      {
+        "date": "1946-02-22",
+        "text": "The American diplomat George Kennan sends his “Long Telegram” from Moscow, urging a policy of firm, patient containment of Soviet power."
+      },
+      {
+        "date": "1946-03-05",
+        "text": "At Fulton, Missouri, Winston Churchill declares that an “iron curtain” has descended across Europe from Stettin to Trieste."
+      },
+      {
+        "date": "1946-04-05",
+        "text": "The battleship USS Missouri anchors at Istanbul, bringing home the body of the Turkish ambassador Münir Ertegün — a visible sign of American support for Turkey against Soviet pressure."
+      },
+      {
+        "date": "1946-04-10",
+        "text": "Japan holds its first postwar general election; women vote for the first time, and 39 women are elected to the House of Representatives."
+      },
+      {
+        "date": "1946-05-03",
+        "text": "The International Military Tribunal for the Far East opens in Tokyo, with judges from eleven nations and 28 accused Japanese leaders."
+      },
+      {
+        "date": "1946-06-14",
+        "text": "Bernard Baruch presents a US plan for international control of atomic energy to the UN Atomic Energy Commission; the Soviet Union rejects it."
+      },
+      {
+        "date": "1946-07-04",
+        "text": "The Philippines becomes independent of the United States. In Kielce, Poland, a mob murders 42 Jews, driving tens of thousands of survivors to leave Poland."
+      },
+      {
+        "date": "1946-07-21",
+        "text": "Turkey holds its first multi-party general election, with open voting and secret counting; the ruling CHP keeps a large majority, the Democrat Party wins only around 60 seats, and the opposition alleges fraud."
+      },
+      {
+        "date": "1946-08-07",
+        "text": "A Soviet note proposes that the Straits be governed by the Black Sea powers alone and defended jointly by Turkey and the USSR; backed by the United States and Britain, Ankara rejects it on 22 August."
+      },
+      {
+        "date": "1946-10-01",
+        "text": "The Nuremberg tribunal ends its two-day judgment: twelve defendants are sentenced to death, three to life imprisonment and four to prison terms, while three are acquitted."
+      },
+      {
+        "date": "1946-10-16",
+        "text": "Ten of the Nuremberg defendants are executed; Hermann Göring had taken his own life the night before."
+      },
+      {
+        "date": "1946-11-03",
+        "text": "Japan’s new constitution is promulgated; taking effect on 3 May 1947, it makes the people sovereign and, in Article 9, renounces war."
+      },
+      {
+        "date": "1946-12-19",
+        "text": "Fighting breaks out between the Viet Minh and French forces in Hanoi; the First Indochina War begins in earnest."
+      },
+      {
+        "date": "1947-02-10",
+        "text": "The Paris Peace Treaties are signed with Italy, Romania, Hungary, Bulgaria and Finland; Italy gives up its colonies and cedes the Dodecanese islands to Greece."
+      },
+      {
+        "date": "1947-03-12",
+        "text": "President Truman asks Congress for $400 million in aid for Greece and Turkey and proclaims the Truman Doctrine."
+      },
+      {
+        "date": "1947-06-05",
+        "text": "At Harvard University, Secretary of State George C. Marshall proposes American aid for European recovery — the start of the Marshall Plan."
+      },
+      {
+        "date": "1947-07-12",
+        "text": "President İsmet İnönü issues his “12 July Declaration”, promising the opposition equal treatment; the same day Turkey and the United States sign an aid agreement in Ankara under the Truman Doctrine."
+      },
+      {
+        "date": "1947-08-15",
+        "text": "British India becomes independent as two states, India and (a day earlier) Pakistan; partition sets off mass migration and communal violence."
+      },
+      {
+        "date": "1947-08-20",
+        "text": "At Nuremberg, the American tribunal in the Doctors’ Trial passes sentence; its judgment sets out the “Nuremberg Code” for medical research on human beings."
+      },
+      {
+        "date": "1947-10-30",
+        "text": "Twenty-three countries sign the General Agreement on Tariffs and Trade (GATT) in Geneva."
+      },
+      {
+        "date": "1947-11-29",
+        "text": "The UN General Assembly votes 33 to 13, with 10 abstentions, to partition Palestine into a Jewish and an Arab state."
+      },
+      {
+        "date": "1948-02-25",
+        "text": "President Edvard Beneš accepts a Communist-dominated government in Prague; the coup brings Czechoslovakia into the Soviet bloc."
+      },
+      {
+        "date": "1948-04-03",
+        "text": "Truman signs the Economic Cooperation Act, launching the European Recovery Program (Marshall Plan)."
+      },
+      {
+        "date": "1948-05-14",
+        "text": "David Ben-Gurion proclaims the State of Israel in Tel Aviv; neighbouring Arab states attack, and about 700,000 Palestinian Arabs flee or are expelled during the war."
+      },
+      {
+        "date": "1948-06-24",
+        "text": "Four days after the western currency reform, the Soviet Union blockades West Berlin; the Western Allies supply the city by air until the blockade is lifted on 12 May 1949."
+      },
+      {
+        "date": "1948-11-12",
+        "text": "The Tokyo tribunal convicts all 25 remaining defendants; seven, including Tojo Hideki, are sentenced to death and executed on 23 December."
+      },
+      {
+        "date": "1948-12-09",
+        "text": "The UN General Assembly adopts the Convention on the Prevention and Punishment of the Crime of Genocide."
+      },
+      {
+        "date": "1948-12-10",
+        "text": "Meeting in Paris, the General Assembly adopts the Universal Declaration of Human Rights by 48 votes to none, with eight abstentions."
+      },
+      {
+        "date": "1949-04-04",
+        "text": "Twelve Western states sign the North Atlantic Treaty in Washington, founding NATO."
+      },
+      {
+        "date": "1949-05-23",
+        "text": "The Basic Law is promulgated in Bonn, creating the Federal Republic of Germany (West Germany)."
+      },
+      {
+        "date": "1949-08-12",
+        "text": "The four Geneva Conventions are adopted; the Fourth Convention protects civilians in war and under occupation."
+      },
+      {
+        "date": "1949-08-29",
+        "text": "The Soviet Union secretly tests its first atomic bomb in Kazakhstan, ending the American nuclear monopoly."
+      },
+      {
+        "date": "1949-10-01",
+        "text": "Mao Zedong proclaims the People’s Republic of China in Beijing after the Communist victory in the civil war."
+      },
+      {
+        "date": "1949-10-07",
+        "text": "The German Democratic Republic (East Germany) is founded in the Soviet zone."
+      },
+      {
+        "date": "1949-12-27",
+        "text": "After four years of war, the Netherlands transfers sovereignty to Indonesia."
+      },
+      {
+        "date": "1950-05-09",
+        "text": "French Foreign Minister Robert Schuman proposes pooling French and German coal and steel — the first step towards today’s European Union."
+      },
+      {
+        "date": "1950-05-14",
+        "text": "In Turkey’s first election by secret ballot and open count under judicial supervision, the Democrat Party wins a landslide; İnönü hands over power peacefully, and on 22 May Celal Bayar is elected president."
+      },
+      {
+        "date": "1950-06-25",
+        "text": "North Korea invades South Korea; the UN Security Council calls on members to help the South."
+      },
+      {
+        "date": "1950-07-25",
+        "text": "The Turkish government decides to send a brigade of about 4,500 men to fight under the UN command in Korea."
+      },
+      {
+        "date": "1951-09-08",
+        "text": "Japan and 48 Allied nations sign the Treaty of San Francisco; the Soviet Union refuses to sign. The occupation ends when it takes effect on 28 April 1952."
+      },
+      {
+        "date": "1952-02-18",
+        "text": "Turkey and Greece join NATO."
+      },
+      {
+        "date": "1952-09-10",
+        "text": "In the Luxembourg Agreement, West Germany undertakes to pay reparations to Israel and to the Jewish Claims Conference."
+      },
+      {
+        "date": "1953-07-27",
+        "text": "An armistice ends the fighting in Korea, leaving the peninsula divided near the 38th parallel."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "home-front",
+        "heading": "Counting the Dead",
+        "paragraphs": [
+          "No one knows exactly how many people the Second World War killed. The most common estimates range from about 70 to 85 million dead between 1937 and 1945 — roughly three in every hundred people alive on Earth in 1940. For the first time in a major modern war, more civilians died than soldiers. The numbers remain uncertain for several reasons: records burned with the cities that kept them; borders moved, so that the same village could belong to three states in ten years; many people died not in battle but from hunger and disease, which are harder to count; and governments used the numbers for political ends. Stalin, for example, spoke of about 7 million Soviet dead in 1946; Khrushchev raised it to “more than 20 million” in 1961; researchers after the fall of the Soviet system arrived at about 27 million.",
+          "The heaviest losses fell on the East. The Soviet Union lost about 24 to 27 million people, of whom roughly 8.7 million were soldiers according to the standard Russian military study; Belarus lost about a quarter of its population. China lost at least 14 million people and perhaps 20 million or more, and tens of millions became refugees. Poland lost about 5.6 to 6 million citizens — around one in six — including some 3 million Polish Jews. Germany lost about 6.6 to 8.8 million people, including around 5.3 million soldiers, civilians killed by bombing and those who died in flight and expulsion. Japan lost about 2.5 to 3.1 million, most of them servicemen but also hundreds of thousands of civilians in the air raids, at Hiroshima and Nagasaki, on Okinawa and in Manchuria. Yugoslavia lost between 1 and 1.7 million people, many in its civil wars.",
+          "The war also killed through hunger in the colonies and occupied lands. The Bengal famine of 1943 in British India killed between about 1.5 million (the official inquiry’s figure) and 3 million people. A famine in northern Vietnam in 1944–45, under Japanese occupation and French colonial administration, killed perhaps 1 to 2 million. Famine, forced labour and massacres killed further millions in the Dutch East Indies, the Philippines and Burma, and hundreds of thousands starved in occupied Greece. By comparison, Britain lost about 450,000 people and the United States about 420,000; France and Italy each lost roughly half a million.",
+          "Behind every figure stood the living who carried the loss: millions of widows and orphans, and millions of maimed and traumatised veterans. In the Soviet Union, women greatly outnumbered men for a generation. Soviet officials counted 1,710 towns and some 70,000 villages destroyed. Warsaw had been largely levelled; Berlin, Hamburg, Dresden, Tokyo and more than sixty other Japanese cities lay in ruins. Sexual violence was part of the war’s cost too: Red Army soldiers raped hundreds of thousands of women in Germany in 1945 — some estimates reach two million — and the Japanese military had forced tens of thousands of women across Asia into sexual slavery as so-called “comfort women”."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "The Holocaust and the Other Victims of Nazi Persecution",
+        "paragraphs": [
+          "At the centre of the catastrophe stood the Holocaust (in Hebrew, the Shoah, “catastrophe”): the deliberate, state-organised murder of about 6 million Jews by Nazi Germany and its collaborators — roughly two-thirds of the Jews of Europe, including as many as 1.5 million children. Jews were murdered across the occupied Soviet Union, in the ghettos, and in the death camps that Germany built in occupied Poland. The figure of about 6 million comes from comparing pre-war and post-war population data with German documents; the historian Raul Hilberg, working mainly from German records, reached about 5.1 million, and other scholars close to 6 million. Poland’s Jewish community, about 3.3 million people before the war and the largest in Europe, lost around 90 per cent of its members.",
+          "Nazi racial ideology had other victims. Between 200,000 and 500,000 Roma and Sinti were murdered — a genocide Roma communities call the Porajmos (“the devouring”) or Samudaripen. From 1939 German doctors and officials killed about 250,000 to 300,000 people with mental and physical disabilities, first inside Germany, in the so-called “euthanasia” programmes. Around 3 million Soviet prisoners of war — more than half of the roughly 5.7 million captured — died in German hands, most of them through deliberate neglect and murder. About 1.8 to 2 million non-Jewish Polish civilians were killed, and political opponents, Jehovah’s Witnesses, gay men and millions of forced labourers suffered persecution, imprisonment and death.",
+          "Liberation did not end the survivors’ ordeal. Thousands died in the weeks after the camps were freed, too weak to recover. Many who went home found their families gone, their houses taken and their neighbours hostile. In the Polish town of Kielce, on 4 July 1946, a mob killed 42 Jews after a false rumour; the pogrom pushed tens of thousands of Polish Jews to flee westward. By 1947 about a quarter of a million Jewish displaced persons were living in camps in Germany, Austria and Italy, many waiting to reach Palestine or the United States.",
+          "The world was slow to grasp what had happened. At Nuremberg the murder of the Jews was documented in detail, but it was treated as one crime among many rather than as the central fact of the Nazi war. The Polish-Jewish lawyer Raphael Lemkin had coined the word “genocide” in 1944 to name the destruction of a people; in 1948 the United Nations made genocide a crime under international law. In 1952 West Germany agreed to pay reparations to Israel and to Jewish organisations. Wider public understanding came only later, with works such as Hilberg’s study of 1961 and, above all, the trial of Adolf Eichmann in Jerusalem the same year, where survivors told their stories to the world."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "A Continent on the Move: Displaced Persons and Expulsions",
+        "paragraphs": [
+          "In 1945 Europe’s roads were full of people trying to get home. The Allies called them “displaced persons”, or DPs: people forced out of their home countries by the war. In Germany and Austria alone there were somewhere between 7 and 11 million of them — former forced labourers, prisoners of war and camp survivors from all over Europe. The United Nations Relief and Rehabilitation Administration (UNRRA), created in 1943, and the Allied armies set up camps, fed them and organised trains home. Within a few months most had been repatriated.",
+          "Not everyone wanted to go back. Under the Yalta agreements the Western Allies handed over Soviet citizens, sometimes by force — as with the Cossacks surrendered by the British at Lienz in Austria in the summer of 1945. Returning Soviet prisoners and labourers passed through NKVD (secret police) “filtration” camps; many were treated as suspects, and some were sent to labour camps. About a million DPs — Poles, Ukrainians, Balts and Jews among them — refused to return to countries now under Soviet control. The International Refugee Organization (IRO), which replaced UNRRA, resettled most of them in the United States, Canada, Australia, Israel and elsewhere. Their fate helped shape the 1951 Refugee Convention, still the basis of refugee law today.",
+          "At the same time, between 12 and 14 million Germans fled or were expelled from East Prussia, Silesia, Pomerania and the Sudetenland, and from old German communities in Hungary, Romania and Yugoslavia. At Potsdam the Allies had agreed that these “transfers” should be carried out in an “orderly and humane manner”. The reality was often brutal: “wild” expulsions, internment camps, beatings, hunger and cold. Estimates of the deaths range from about half a million to two million and are still debated. The expulsions followed years of savage German occupation, but that context does not erase the suffering of the many civilians, especially women, children and the old, who paid for crimes they had not committed.",
+          "Borders moved and people were moved to match them. Poland was shifted westward: it lost its eastern lands to the Soviet Union and gained German territory up to the Oder–Neisse line. Poles from Lwów and Wilno were resettled in former German cities such as Breslau, now Wrocław, while Ukrainians were sent east; in 1947 Poland’s “Operation Vistula” forcibly scattered some 140,000 Ukrainians and Lemkos across its new western lands. In Asia, about 6.5 million Japanese soldiers and civilians were shipped home from a collapsed empire, while more than half a million Japanese prisoners were taken to Soviet labour camps; tens of thousands died there, and the last came home only in 1956."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Justice on Trial: Nuremberg, Tokyo and Their Limits",
+        "paragraphs": [
+          "On 8 August 1945 the United States, Britain, the Soviet Union and France signed the London Charter, creating an International Military Tribunal to try the leaders of Nazi Germany. It defined four charges: conspiracy; “crimes against peace” (planning and waging a war of aggression); war crimes (breaking the laws of war, for example by killing prisoners); and “crimes against humanity” (murder, extermination, enslavement and persecution of civilians). The trial opened on 20 November 1945 in the Palace of Justice in Nuremberg, the city of the Nazi party rallies and the 1935 race laws. There were 22 defendants, including Hermann Göring, Joachim von Ribbentrop, Wilhelm Keitel, Albert Speer and — in his absence — Martin Bormann. In a pioneering system, every word was interpreted simultaneously through headphones into English, French, Russian and German.",
+          "The prosecution relied above all on the regime’s own documents, backed by films shot in the liberated camps and by witnesses; the former Auschwitz commandant Rudolf Höss spoke of mass murder in calm, bureaucratic language. On 30 September and 1 October 1946 the tribunal delivered its judgment: twelve death sentences (one, Bormann’s, in absentia), three life sentences, four prison terms and three acquittals. Ten men were executed on 16 October; Göring took his own life the night before. The court also declared the SS, the Gestapo and SD, and the Nazi party leadership corps to be criminal organisations.",
+          "Nuremberg was only the beginning. Twelve further American trials there (1946–1949) judged doctors, lawyers, industrialists, commanders of the SS Einsatzgruppen and generals; the Doctors’ Trial produced the “Nuremberg Code”, which requires the voluntary consent of any person used in medical research. British, French, Soviet, Polish and other courts tried thousands more; Höss was executed at Auschwitz in 1947 after a trial in Poland. Denazification — removing Nazis from public life — reached millions through questionnaires and local tribunals, but by the early 1950s most Germans had been classed as mere “followers”, and amnesties allowed many perpetrators to resume their careers.",
+          "In Tokyo, the International Military Tribunal for the Far East, with judges from eleven nations, opened on 3 May 1946. Of 28 accused leaders, two died during the trial and one was found unfit. On 12 November 1948 all 25 remaining defendants were convicted: seven, including the wartime prime minister Tojo Hideki, were sentenced to death and executed on 23 December; sixteen received life sentences and two received prison terms. Across Asia, Allied courts tried some 5,700 lower-ranking Japanese for war crimes, and around 900 were executed. The Indian judge Radhabinod Pal dissented, arguing that the court applied new law after the fact and ignored the Allies’ own conduct.",
+          "The trials had real limits. Emperor Hirohito was never charged, because the Americans decided that he was useful for a peaceful occupation. Members of Japan’s Unit 731, which had carried out criminal experiments on prisoners in Manchuria, largely escaped prosecution after their research was handed to the Americans, and the “comfort women” system was mostly ignored. Allied actions — the bombing of cities, the Soviet invasion of Poland, the Katyn massacre, which Soviet prosecutors tried to blame on the Germans — stayed outside the courtroom. Critics called it “victors’ justice”. Yet the trials built a huge documentary record and established principles — that leaders are personally responsible and that “following orders” is no excuse — which later inspired the tribunals for the former Yugoslavia (1993) and Rwanda (1994) and the International Criminal Court (2002)."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "The United Nations and a New Language of Human Rights",
+        "paragraphs": [
+          "The United Nations formally came into existence on 24 October 1945, when its Charter had been ratified by the five great powers and a majority of the other signatories. It had 51 founding members, Turkey among them. Its Charter opened with a promise “to save succeeding generations from the scourge of war”. All members sat in the General Assembly with one vote each; real power lay with the Security Council, where the five permanent members — the United States, the Soviet Union, Britain, France and China — each held a veto, the right to block any decision. The first General Assembly met in London on 10 January 1946, the Norwegian Trygve Lie became the first Secretary-General, and the organisation soon moved to a permanent home in New York.",
+          "The veto was a deliberate lesson from the League of Nations, which had collapsed partly because the great powers ignored it: this time they would be inside the system, even at the price of paralysing it. The UN’s first crisis came in early 1946, when Iran complained that Soviet troops were refusing to leave its northern provinces; they withdrew that spring. Around the new organisation grew a family of specialised agencies — the Food and Agriculture Organization (1945), UNESCO for education and culture (1945), UNICEF for children (1946) and the World Health Organization (1948) — which fed, vaccinated and schooled millions.",
+          "The war also changed how the world spoke about the rights of individuals. A UN Commission on Human Rights, chaired by Eleanor Roosevelt, the widow of President Roosevelt, drafted a Universal Declaration of Human Rights. Its authors came from many traditions: the French jurist René Cassin, the Lebanese philosopher Charles Malik, the Chinese diplomat P. C. Chang and the Canadian lawyer John Humphrey, who wrote the first draft. India’s Hansa Mehta made sure the text said “all human beings” rather than “all men”. On 10 December 1948, meeting in Paris, the General Assembly adopted it by 48 votes to none, with eight abstentions — six Communist states led by the Soviet Union, plus Saudi Arabia and South Africa. The Declaration was not a binding treaty, but it became the foundation of modern human-rights law.",
+          "Binding law followed. On 9 December 1948 the UN adopted the Convention on the Prevention and Punishment of the Crime of Genocide, which came into force in 1951. The four Geneva Conventions of 12 August 1949 rewrote the laws of war; the fourth, for the first time, protected civilians under enemy occupation — a direct response to the horrors of 1939–45. In Europe, the Council of Europe (founded 1949) produced the European Convention on Human Rights in 1950, with a court to which individuals could one day appeal. The gap between ideals and reality remained wide: the same states that signed these texts still ruled colonies, ran labour camps or enforced racial segregation. But a new yardstick now existed against which governments could be measured."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Occupied Germany: From “Zero Hour” to Two States",
+        "paragraphs": [
+          "Germany in 1945 had no government of its own. The victors divided it into four occupation zones — American, British, French and Soviet — and split Berlin, deep inside the Soviet zone, into four sectors. An Allied Control Council in Berlin was supposed to run the country as a whole. Germans later called this moment the Stunde Null, “zero hour”. At Potsdam the Allies had agreed on their aims: to demilitarise Germany, remove Nazis from public life (denazification), rebuild democracy and break up the great industrial cartels, while taking reparations — largely by dismantling factories, which the Soviets did on a massive scale in their zone.",
+          "Everyday life was a struggle to survive among ruins. “Rubble women” (Trümmerfrauen) cleared bricks by hand; families lived in cellars; cigarettes served as currency on the black market. Official food rations sometimes fell below 1,000 calories a day, and the bitterly cold winter of 1946–47 brought hunger and death from cold. In the Soviet zone, mass rape by soldiers in 1945 left deep scars; the Soviet secret police held about 150,000 people in “special camps”, some of them former Nazi camps such as Buchenwald and Sachsenhausen, where tens of thousands died. In April 1946 the Communists forced the Social Democrats in their zone to merge with them into a single ruling party, the SED.",
+          "As relations with Moscow soured, Western policy shifted from punishing Germany to rebuilding it. In a speech at Stuttgart on 6 September 1946, US Secretary of State James Byrnes promised the Germans a place among free and peaceful nations. On 1 January 1947 the American and British zones merged into a “Bizone”. On 20 June 1948 a currency reform introduced the Deutsche Mark in the western zones; almost overnight, goods that had been hoarded reappeared in the shops. Stalin answered on 24 June by blockading the land and water routes to West Berlin. The Americans and British responded with the Berlin Airlift: in some 278,000 flights they carried about 2.3 million tonnes of food, coal and other supplies until the Soviets lifted the blockade on 12 May 1949.",
+          "The blockade split Germany for good. On 23 May 1949 the Basic Law created the Federal Republic of Germany in the west, with Bonn as its provisional capital; Konrad Adenauer became its first chancellor in September. On 7 October 1949 the Soviet zone became the German Democratic Republic, ruled by the SED. Austria, also divided into four zones, was luckier: the occupying powers withdrew after the Austrian State Treaty of 15 May 1955, in return for permanent neutrality. For many German families the war ended even later — the last prisoners of war returned from the Soviet Union only in 1955–56, after Adenauer’s visit to Moscow."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Occupied Japan and a Divided Korea",
+        "paragraphs": [
+          "Japan was occupied almost entirely by the Americans, under General Douglas MacArthur as Supreme Commander for the Allied Powers (SCAP). Unlike Germany, Japan kept its own government, which ruled under American orders. The army and navy were disbanded, some 200,000 people were purged from public life, and State Shinto — the official cult that had taught devotion to the emperor as divine — was separated from the state. On 1 January 1946 Emperor Hirohito issued a rescript, later called the “Declaration of Humanity”, in which he rejected the “false conception” that the emperor was divine.",
+          "Reform came quickly and went deep. Women voted for the first time in the general election of 10 April 1946, and 39 women were elected to parliament. Trade unions were legalised; a land reform turned millions of tenant farmers into owners of the fields they worked; the giant business conglomerates (zaibatsu) were partly broken up. A new constitution, drafted largely by MacArthur’s staff in a single week in February 1946, was promulgated on 3 November 1946 and came into force on 3 May 1947. It made the people sovereign, reduced the emperor to “the symbol of the State” and, in Article 9, renounced war as a sovereign right. Yet the occupiers also censored the press, including many accounts and images of the atomic bombings.",
+          "For most Japanese the first postwar years meant hunger, black markets and crowded ruins, as millions of soldiers and settlers returned home. From 1947–48, with the Cold War deepening, American priorities shifted from reform to economic recovery and anti-communism — a change the Japanese called the “reverse course”. Some purged politicians returned; Kishi Nobusuke, held for three years as a war-crimes suspect but never tried, became prime minister in 1957. The Korean War turned Japan into a supply base for the UN forces and set off an economic boom; in 1950 the Americans also created a “National Police Reserve”, the forerunner of today’s Self-Defense Forces.",
+          "Peace came with the Treaty of San Francisco, signed on 8 September 1951 by Japan and 48 Allied nations. The Soviet Union attended but refused to sign, and neither Chinese government was invited. The treaty came into force on 28 April 1952, ending the occupation. On the day of the signing Japan also concluded a security treaty allowing American forces to stay, and Okinawa remained under US administration until 1972. Korea, freed from 35 years of Japanese rule in 1945, had been divided at the 38th parallel into Soviet and American zones. In 1948 two rival states emerged, and on 25 June 1950 North Korea invaded the South. The war that followed lasted until the armistice of 27 July 1953 and left the peninsula divided to this day."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "An Iron Curtain Descends: The Division of Europe",
+        "paragraphs": [
+          "The wartime alliance did not survive victory for long. The Big Three quarrelled over Poland’s government, Germany’s future, reparations, Soviet troops in Iran and Soviet demands on Turkey. In February 1946 the American diplomat George Kennan sent his “Long Telegram” from Moscow, arguing that Soviet power could not be charmed but had to be firmly contained; “containment” became the core of US policy. On 5 March 1946, at Fulton, Missouri, Winston Churchill — now leader of the opposition — declared that an “iron curtain” had descended across Europe. Stalin compared him to Hitler. The phrase “cold war”, meaning a struggle waged by every means short of open war between the great powers, was popularised in 1947 by the American journalist Walter Lippmann.",
+          "Behind the Iron Curtain, Communist parties backed by the Red Army and the Soviet secret police took power step by step. Elections in Poland in January 1947 were rigged; in Hungary the Communists sliced away their rivals one by one, which their leader Mátyás Rákosi called “salami tactics”; Romania’s King Michael was forced to abdicate on 30 December 1947; and in February 1948 a Communist coup seized Czechoslovakia. Show trials followed, such as that of László Rajk in Hungary in 1949. Only Yugoslavia, whose partisans had largely liberated their own country, broke away: Tito defied Stalin and was expelled from the Soviet-led Cominform in June 1948. In Greece, a civil war between the government and Communist-led guerrillas raged from 1946 to 1949 and cost tens of thousands of lives.",
+          "In February 1947 Britain, nearly bankrupt, told Washington it could no longer support Greece and Turkey. On 12 March President Truman asked Congress for $400 million in aid to both countries and announced the principle that became known as the Truman Doctrine: the United States would support free peoples resisting subjugation. Three months later came the Marshall Plan. Moscow refused it and forced Poland and Czechoslovakia to withdraw, so the economic division of Europe followed the political one. After the Czechoslovak coup and the Berlin Blockade, twelve Western states signed the North Atlantic Treaty in Washington on 4 April 1949, creating NATO; its Article 5 treats an armed attack on one member as an attack on all.",
+          "The year 1949 changed the balance again. On 29 August the Soviet Union tested its first atomic bomb, ending the American monopoly, and on 1 October Mao Zedong proclaimed the People’s Republic of China after the Communists won the Chinese civil war. When North Korea invaded the South in June 1950, the Cold War became a hot war in Asia and both blocs rearmed. West Germany joined NATO in May 1955, and days later, on 14 May, the Soviet Union and its satellites formed the Warsaw Pact. Europe would stay divided for more than four decades, roughly along the line where the armies of 1945 had met, until the revolutions of 1989 and the collapse of the Soviet Union in 1991."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "The End of Empires",
+        "paragraphs": [
+          "The war fatally weakened the European colonial empires. Japan’s lightning conquests of 1941–42 had shown millions of Asians that British, Dutch and French rulers could be beaten. Colonial peoples had also fought for the Allies — the Indian Army, some 2.5 million strong, was the largest volunteer army in history — and they expected their reward. Britain and France emerged victorious but exhausted and in debt, while the two new superpowers, the United States and the Soviet Union, were both hostile, for different reasons, to old-style colonial rule. The United States itself granted the Philippines independence on 4 July 1946, as it had promised before the war.",
+          "The biggest change came in South Asia. On 14–15 August 1947 British India became independent as two states, India and Pakistan. Partition along religious lines set off one of the largest migrations in history: some 12 to 15 million Hindus, Sikhs and Muslims crossed the new borders, and communal violence killed somewhere between several hundred thousand and perhaps two million people. Mahatma Gandhi, who had tried to stop the killing, was assassinated by a Hindu nationalist on 30 January 1948. Burma and Ceylon (Sri Lanka) became independent the same year.",
+          "In Southeast Asia, nationalists moved in the vacuum left by Japan’s surrender. On 17 August 1945 Sukarno and Mohammad Hatta proclaimed the independence of Indonesia. The Dutch fought for four years to return, launching two large military offensives that they called “police actions”, until international pressure, above all from the United States and the UN, forced them to transfer sovereignty on 27 December 1949. On 2 September 1945, in Hanoi, Ho Chi Minh proclaimed an independent Vietnam, quoting the American Declaration of Independence. France returned instead, and from December 1946 the First Indochina War raged until the French defeat at Dien Bien Phu in May 1954 — the prelude to the later American war in Vietnam.",
+          "In the Middle East, French forces left Syria and Lebanon in 1946. In Palestine, ruled by Britain under a League of Nations mandate, Jewish survivors of the Holocaust sought refuge, Jewish and Arab communities clashed, and Britain handed the problem to the UN. On 29 November 1947 the General Assembly voted to partition the country into a Jewish and an Arab state. On 14 May 1948 David Ben-Gurion proclaimed the State of Israel, and neighbouring Arab states attacked. About 700,000 Palestinian Arabs fled or were expelled — an event Palestinians call the Nakba, “the catastrophe” — and in the following years hundreds of thousands of Jews left or fled Arab countries for Israel. In Africa, French forces crushed a rising at Sétif in Algeria in May 1945 and a revolt in Madagascar in 1947 with great loss of life; most African colonies won independence only around 1960."
+        ]
+      },
+      {
+        "theater": "science-tech",
+        "heading": "Living with the Bomb: The Nuclear Age",
+        "paragraphs": [
+          "The atomic bombs dropped on Hiroshima and Nagasaki in August 1945 killed an estimated 110,000 to 210,000 people by the end of that year. The survivors, known in Japan as hibakusha, lived for decades with illness, fear for their children’s health and social discrimination. An American-run Atomic Bomb Casualty Commission, set up in 1947, studied them but, to their lasting bitterness, did not treat them, and for years the occupation censors restricted what could be published in Japan about the bombings. The world had entered an age in which a single weapon could destroy a city.",
+          "Could such weapons be controlled? In June 1946 the American envoy Bernard Baruch proposed to the UN that atomic energy be placed under international control. The Soviet Union rejected the plan, insisting that the United States first give up its own bombs, and secretly pressed ahead with its own programme, helped by spies inside the Manhattan Project such as the physicist Klaus Fuchs. The Soviet Union tested its first atomic bomb on 29 August 1949; Britain followed in 1952, France in 1960 and China in 1964. In 1947 the Bulletin of the Atomic Scientists, founded by veterans of the Manhattan Project, set its “Doomsday Clock” at seven minutes to midnight.",
+          "An arms race followed. In January 1950 Truman ordered work on a new and far more destructive generation of nuclear weapons, and by 1953 both superpowers had tested them. In March 1954 an American test in the Pacific contaminated a Japanese fishing boat, the Lucky Dragon No. 5; one of its crew died months later, and a mass anti-nuclear movement arose in Japan, the only country to have suffered atomic attack. Peace now rested on deterrence — the knowledge that any nuclear war would destroy the attacker too. It was a terrifying kind of peace, but no nuclear weapon has been used in war since 9 August 1945.",
+          "The war had also made science a pillar of national power. Radar, jet engines, early electronic computers, penicillin and long-range rockets all came out of wartime research; the machines built to break enemy codes were among the ancestors of the computer age. Both superpowers recruited German scientists: the Americans brought rocket engineers such as Wernher von Braun to the United States, and the Soviets took hundreds of specialists east. Out of these programmes came the missiles of the Cold War and, later, the space race, which began with the Soviet satellite Sputnik in 1957."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Rebuilding the World Economy",
+        "paragraphs": [
+          "The Allies had planned the postwar economy before the war ended, determined not to repeat the mistakes of the 1930s, when trade wars and the Great Depression had helped bring dictators to power. At Bretton Woods, New Hampshire, in July 1944, delegates from 44 nations created the International Monetary Fund (IMF), to keep currencies stable, and the International Bank for Reconstruction and Development, today’s World Bank, to lend for rebuilding. Both formally came into being on 27 December 1945. Exchange rates were fixed to the US dollar, and the dollar to gold at $35 an ounce. In 1947, 23 countries signed the General Agreement on Tariffs and Trade (GATT) in Geneva to lower barriers to trade.",
+          "Recovery was slow at first. In 1946–47 much of Europe was short of food, coal and dollars. Britain, victorious but nearly bankrupt, took a large American loan and introduced bread rationing in 1946 — something it had avoided throughout the war; food rationing ended completely only in 1954. The savage winter of 1946–47 froze canals and railways and closed factories across the continent. The Soviet Union rebuilt its shattered industry with the labour of its own citizens, of prisoners and of German and Japanese prisoners of war, while a famine in 1946–47 killed perhaps a million or more of its people.",
+          "On 5 June 1947, at Harvard University, US Secretary of State George C. Marshall proposed that the United States help Europe recover if the Europeans drew up a joint plan. The European Recovery Program — the Marshall Plan — delivered about $13 billion in grants and loans between 1948 and 1952 to the countries of Western Europe, among them Britain, France, Italy, West Germany, the Netherlands, Greece and Turkey. The Soviet Union refused to take part and made its satellites refuse, creating its own Council for Mutual Economic Assistance (Comecon) in 1949. Historians still debate how much the Marshall Plan caused recovery, but it eased the shortage of dollars, restored confidence and pushed the Europeans to cooperate.",
+          "Cooperation soon grew into something new. On 9 May 1950 the French foreign minister Robert Schuman proposed pooling French and German coal and steel so that war between the two countries would become “not merely unthinkable, but materially impossible”. The resulting European Coal and Steel Community of six countries (1951) was the seed of today’s European Union. West Germany, helped by the 1948 currency reform and a 1953 agreement that halved its foreign debts, began its “economic miracle”; Japan, after tough financial reforms in 1949, boomed as a supplier during the Korean War. Britain created its National Health Service in 1948. Unlike after 1918, the victors chose to rebuild the defeated rather than squeeze them."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Memory and Remembrance",
+        "paragraphs": [
+          "Every nation remembered its own war. In the Soviet Union the “Great Patriotic War” became the founding story of the state; yet Stalin, wary of the prestige of his generals, made Victory Day, 9 May, an ordinary working day in 1947, and it became a public holiday again only in 1965. Britain remembered its “finest hour”, when it had stood alone in 1940. France and other occupied countries long preferred to remember resistance rather than collaboration; the American historian Robert Paxton’s study of Vichy France (1972) did much to break that comfortable story.",
+          "In West Germany, the first postwar years were marked by silence and self-pity rather than reckoning. Change came slowly: a trial of former Einsatzgruppen members at Ulm in 1958, the creation that year of a central office to investigate Nazi crimes, the Eichmann trial in 1961 and the Frankfurt Auschwitz trials of 1963–65. On 7 December 1970 Chancellor Willy Brandt knelt before the memorial to the Warsaw Ghetto Uprising. On 8 May 1985 President Richard von Weizsäcker called the day of Germany’s surrender a “day of liberation”. Germans gave this long, painful effort a name: Vergangenheitsbewältigung, “coming to terms with the past”. The Memorial to the Murdered Jews of Europe opened in the heart of Berlin in 2005.",
+          "In Japan, memory centred on the nation’s own suffering — above all Hiroshima and Nagasaki — more than on the suffering Japan had caused. Every 6 August a ceremony in Hiroshima’s Peace Memorial Park mourns the dead, and the ruined A-Bomb Dome beside it became a UNESCO World Heritage Site in 1996. But the enshrinement in 1978 of fourteen convicted Class A war criminals at Tokyo’s Yasukuni Shrine made visits there by Japanese leaders a lasting source of anger in China and Korea. Official apologies, such as the 1993 statement on the “comfort women” and Prime Minister Murayama’s statement of 1995, sat alongside disputes over school textbooks. In China, the Nanjing Massacre Memorial Hall opened in 1985.",
+          "The memory of the Holocaust grew over time from a subject many avoided into a moral touchstone. Poland turned Auschwitz-Birkenau into a state museum in 1947; the diary of Anne Frank, published the same year, gave millions of readers a face and a voice; Israel founded Yad Vashem in 1953, which also honours as “Righteous Among the Nations” non-Jews who risked their lives to save Jews — among them Selahattin Ülkümen, the Turkish consul on Rhodes, who protected Jews there in 1944 and was recognised in 1989. In 2005 the United Nations made 27 January, the anniversary of the liberation of Auschwitz in 1945, International Holocaust Remembrance Day. Today the last witnesses of the war are passing away; what remains are their recorded testimonies, the archives, the museums and the cemeteries — and the duty to remember accurately."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: From Soviet Pressure to NATO",
+      "paragraphs": [
+        "For Turkey, the end of the war brought a new danger. In March 1945 the Soviet Union announced that it would not renew the Turkish–Soviet Treaty of Friendship and Neutrality of 1925. In June, Foreign Minister Molotov told the Turkish ambassador Selim Sarper that a new treaty would require Soviet bases on the Straits and the return of the eastern provinces of Kars and Ardahan, which had belonged to the Russian Empire from 1878 to 1918. On 7 August 1946 a Soviet note demanded that the Straits be run by the Black Sea states alone and defended jointly by Turkey and the USSR. Ankara refused, with firm American and British backing — symbolised by the visit of the battleship USS Missouri to Istanbul in April 1946. Keeping a large army mobilised strained the economy for years; Moscow formally dropped its claims only after Stalin’s death, in May 1953.",
+        "At home, the country changed its political system. The hardships of the war years — high prices, bread rationing, the Varlık Vergisi (Capital Tax) of 1942 — had bred discontent, and a victory for the democracies made one-party rule harder to justify. In June 1945 four CHP deputies, Celal Bayar, Adnan Menderes, Refik Koraltan and Fuat Köprülü, submitted the “Memorandum of Four” demanding democratic reforms; President İsmet İnönü signalled that opposition parties would be allowed. The Democrat Party was founded on 7 January 1946. The early election of 21 July 1946, held with open voting and secret counting, left the ruling Republican People’s Party (CHP) firmly in power amid charges of fraud. But İnönü’s “12 July Declaration” of 1947 guaranteed the opposition’s rights, a new electoral law in 1950 introduced the secret ballot with open counting under judicial supervision, and on 14 May 1950 the Democrats won a landslide. İnönü handed over power peacefully; Celal Bayar became president and Adnan Menderes prime minister.",
+        "Turkey also anchored itself firmly in the West. Of the $400 million requested under the Truman Doctrine in March 1947, $100 million went to Turkey, mostly as military equipment and training; the aid agreement was signed in Ankara on 12 July 1947. Turkey became a founding member of the Organisation for European Economic Co-operation in 1948 and received Marshall Plan aid, which paid for tractors, roads and farm machinery and began to transform the countryside. In 1949 it joined the new Council of Europe.",
+        "The decisive step came in Korea. When NATO was founded in 1949 without Turkey, Ankara’s first requests to join were turned down. After North Korea’s invasion, the Menderes government decided on 25 July 1950 — without a vote in parliament, which the opposition criticised — to send a brigade of about 4,500 men under Brigadier General Tahsin Yazıcı to fight under the UN command. The brigade reached Korea in October, and at Kunu-ri in late November 1950, during the great Chinese offensive, it fought a costly rearguard action that won it wide praise among the Allies. In all, about 21,000 Turkish soldiers served in Korea and more than 700 were killed. The sacrifice helped open NATO’s door: on 18 February 1952 Turkey, together with Greece, became a member of the alliance."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "We the peoples of the United Nations determined to save succeeding generations from the scourge of war, which twice in our lifetime has brought untold sorrow to mankind…",
+        "speaker": "Charter of the United Nations",
+        "role": "Preamble",
+        "date": "1945-06-26",
+        "context": "Opening words of the Charter, signed at San Francisco on 26 June 1945; it entered into force on 24 October 1945, the day the UN was born.",
+        "sourceIds": [
+          "e00-009"
+        ]
+      },
+      {
+        "quote": "The wrongs which we seek to condemn and punish have been so calculated, so malignant, and so devastating, that civilization cannot tolerate their being ignored, because it cannot survive their being repeated.",
+        "speaker": "Robert H. Jackson",
+        "role": "US Chief Prosecutor at Nuremberg, Justice of the US Supreme Court",
+        "date": "1945-11-21",
+        "context": "Opening statement for the prosecution before the International Military Tribunal, Nuremberg.",
+        "sourceIds": [
+          "e00-007",
+          "e00-006"
+        ]
+      },
+      {
+        "quote": "From Stettin in the Baltic to Trieste in the Adriatic, an iron curtain has descended across the Continent.",
+        "speaker": "Winston Churchill",
+        "role": "Former British Prime Minister, Leader of the Opposition",
+        "date": "1946-03-05",
+        "context": "“The Sinews of Peace” speech at Westminster College, Fulton, Missouri, with President Truman on the platform.",
+        "sourceIds": [
+          "e00-012"
+        ]
+      },
+      {
+        "quote": "I believe that it must be the policy of the United States to support free peoples who are resisting attempted subjugation by armed minorities or by outside pressures.",
+        "speaker": "Harry S. Truman",
+        "role": "President of the United States",
+        "date": "1947-03-12",
+        "context": "Address to a joint session of Congress requesting $400 million in aid for Greece and Turkey — the Truman Doctrine.",
+        "sourceIds": [
+          "e00-013"
+        ]
+      },
+      {
+        "quote": "Our policy is directed not against any country or doctrine but against hunger, poverty, desperation and chaos.",
+        "speaker": "George C. Marshall",
+        "role": "US Secretary of State",
+        "date": "1947-06-05",
+        "context": "Commencement address at Harvard University proposing American aid for European recovery — the origin of the Marshall Plan.",
+        "sourceIds": [
+          "e00-014"
+        ]
+      },
+      {
+        "quote": "All human beings are born free and equal in dignity and rights.",
+        "speaker": "Universal Declaration of Human Rights",
+        "role": "Article 1",
+        "date": "1948-12-10",
+        "context": "First sentence of Article 1 of the Declaration adopted by the UN General Assembly at the Palais de Chaillot, Paris.",
+        "sourceIds": [
+          "e00-010",
+          "e00-036"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Keith Lowe",
+        "work": "Savage Continent: Europe in the Aftermath of World War II (2012)",
+        "point": "Lowe argues that the war did not end neatly in May 1945. For years afterwards large parts of Europe were a lawless landscape of revenge killings, ethnic cleansing and civil war, and the stable postwar order was built on the rubble of that violence.",
+        "sourceIds": [
+          "e00-001"
+        ]
+      },
+      {
+        "historian": "Tony Judt",
+        "work": "Postwar: A History of Europe Since 1945 (2005)",
+        "point": "Judt argues that postwar Europe’s stability rested partly on the brutal ethnic “unmixing” carried out by the war and the expulsions, and partly on a convenient silence about wartime collaboration and the fate of the Jews — a past Europe confronted fully only decades later.",
+        "sourceIds": [
+          "e00-002"
+        ]
+      },
+      {
+        "historian": "John W. Dower",
+        "work": "Embracing Defeat: Japan in the Wake of World War II (1999)",
+        "point": "Dower shows that many ordinary Japanese embraced the occupation’s reforms from below, but argues that the American decision to shield Emperor Hirohito from any accountability blurred the question of war responsibility in Japan for decades.",
+        "sourceIds": [
+          "e00-003"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "Blood and Ruins: The Great Imperial War, 1931–1945 (2021)",
+        "point": "Overy interprets the Second World War as the last great war for territorial empire. Its outcome discredited the very idea of empire and hastened the collapse of the European colonial systems in Asia and Africa.",
+        "sourceIds": [
+          "e00-004"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 70–85 million",
+        "label": "People killed by the war worldwide, most of them civilians (estimates vary)"
+      },
+      {
+        "value": "≈ 24–27 million",
+        "label": "Soviet dead — the largest national loss of the war"
+      },
+      {
+        "value": "≈ 6 million",
+        "label": "Jews murdered in the Holocaust"
+      },
+      {
+        "value": "12–14 million",
+        "label": "Germans who fled or were expelled from Central and Eastern Europe"
+      },
+      {
+        "value": "12 of 22",
+        "label": "Defendants sentenced to death at the main Nuremberg trial (one in absentia)"
+      },
+      {
+        "value": "48–0",
+        "label": "UN vote adopting the Universal Declaration of Human Rights (8 abstentions)"
+      },
+      {
+        "value": "≈ $13 billion",
+        "label": "Marshall Plan aid to Western Europe, 1948–1952"
+      },
+      {
+        "value": "≈ 21,000",
+        "label": "Turkish soldiers who served in Korea, 1950–1953; more than 700 were killed"
+      }
+    ],
+    "whyItMatters": "The years after 1945 built much of the world we still live in. The United Nations, the principle that leaders can be tried for aggression and crimes against humanity, the Genocide Convention and the Universal Declaration of Human Rights all grew directly out of the war’s horrors. So did the division of Europe and Asia, NATO, the nuclear balance of terror and the end of the colonial empires that gave birth to most of today’s states. Western Europe and Japan, rebuilt rather than punished, became prosperous democracies. For Turkey, the postwar years brought a real Soviet threat and a double transformation: multi-party democracy at home and membership of the Western alliance abroad. Remembering the war’s cost honestly — including the crimes of the victors — remains part of its legacy."
+  },
+  "tr": {
+    "title": "Savaştan Sonra: Adalet, Yıkıntılar ve Bölünmüş Bir Dünya",
+    "dek": "Nürnberg’den NATO’ya: 70–85 milyon can kaybetmiş bir dünya ölülerini nasıl saydı, suçluları nasıl yargıladı, şehirlerini nasıl yeniden kurdu ve nasıl rakip kamplara bölündü?",
+    "summary": [
+      "Silahlar 1945’te sustu; ama savaşın sonuçları yüzyılın geri kalanını biçimlendirdi. Çoğu sivil olmak üzere 70 ila 85 milyon insan ölmüştü; Holokost’ta yaklaşık 6 milyon Yahudi katledilmişti; hayatta kalan on milyonlarca insan evsiz, yurtsuz ya da yollardaydı ve Varşova’dan Tokyo’ya koca şehirler harabeye dönmüştü. Galipler, böyle bir felaketin bir daha asla yaşanmamasını sağlamaya çalıştı. Almanya’nın ve Japonya’nın liderlerini Nürnberg’de ve Tokyo’da yargıladılar, Ekim 1945’te Birleşmiş Milletler’i kurdular ve dünya için yeni kurallar yazdılar: İnsan Hakları Evrensel Beyannamesi, Soykırım Sözleşmesi ve 1949 Cenevre Sözleşmeleri.",
+      "Ne var ki zafer uyum getirmedi. İki yıl içinde Sovyetler Birliği ile Batılı devletler arasındaki savaş ittifakı dağıldı. Bir “demir perde” Avrupa’yı ikiye ayırdı; Almanya ve Kore bölündü; Berlin Ablukası, NATO’nun kuruluşu ve ilk Sovyet atom bombası rekabeti bir Soğuk Savaş’a dönüştürdü. Aynı dönemde Hindistan ve Endonezya’dan Filistin ve Vietnam’a sömürge imparatorlukları çözülmeye başladı; Bretton Woods kurumları ve Marshall Planı ise Batı Avrupa ile Japonya’nın ekonomilerini yeniden ayağa kaldırdı. Savaşa girmemiş olan Türkiye, topraklarına ve Boğazlara yönelik Sovyet talepleriyle karşılaştı, çok partili demokrasiye geçti, Kore’ye asker gönderdi ve 1952’de NATO’ya katıldı. Bu sonsöz, Ekim 1945’ten 1950’lerin başına uzanan hikâyeyi anlatıyor."
+    ],
+    "keyDates": [
+      {
+        "date": "1945-10-24",
+        "text": "Birleşmiş Milletler Şartı, beş büyük devlet ve imzacıların çoğunluğu tarafından onaylanarak yürürlüğe girer; Türkiye’nin de aralarında bulunduğu 51 kurucu üyeyle BM doğar."
+      },
+      {
+        "date": "1945-11-20",
+        "text": "Uluslararası Askerî Mahkeme, Nürnberg’deki Adalet Sarayı’nda çalışmaya başlar; yargılanan 22 Nazi liderinden 21’i sanık sırasındadır, Martin Bormann ise gıyabında yargılanır."
+      },
+      {
+        "date": "1945-12-27",
+        "text": "Bretton Woods anlaşmaları yürürlüğe girer: Uluslararası Para Fonu (IMF) ve Dünya Bankası resmen kurulur."
+      },
+      {
+        "date": "1946-01-01",
+        "text": "İmparator Hirohito, bir yeni yıl fermanıyla imparatorun tanrısal olduğu yönündeki “yanlış düşünceyi” reddeder; metin “İnsanlık Bildirisi” olarak anılacaktır."
+      },
+      {
+        "date": "1946-01-07",
+        "text": "Türkiye’de Celal Bayar, Adnan Menderes, Refik Koraltan ve Fuat Köprülü Demokrat Parti’yi (DP) kurar; çok partili hayatın yolu açılır."
+      },
+      {
+        "date": "1946-01-10",
+        "text": "BM Genel Kurulu ilk kez Londra’da, Westminster’daki Central Hall’da toplanır; bir hafta sonra Güvenlik Konseyi de ilk toplantısını yapar."
+      },
+      {
+        "date": "1946-02-22",
+        "text": "Amerikalı diplomat George Kennan, Moskova’dan gönderdiği “Uzun Telgraf”ta Sovyet gücünün kararlı ve sabırlı biçimde çevrelenmesini önerir."
+      },
+      {
+        "date": "1946-03-05",
+        "text": "Winston Churchill, Missouri’nin Fulton kasabasında Stettin’den Trieste’ye kadar Avrupa’nın üzerine bir “demir perde” indiğini söyler."
+      },
+      {
+        "date": "1946-04-05",
+        "text": "USS Missouri zırhlısı, Türkiye’nin Washington Büyükelçisi Münir Ertegün’ün naaşını getirerek İstanbul’a demir atar; ziyaret, Sovyet baskısına karşı Amerikan desteğinin açık bir işaretidir."
+      },
+      {
+        "date": "1946-04-10",
+        "text": "Japonya savaş sonrasının ilk genel seçimini yapar; kadınlar ilk kez oy kullanır ve Temsilciler Meclisi’ne 39 kadın seçilir."
+      },
+      {
+        "date": "1946-05-03",
+        "text": "Uzak Doğu Uluslararası Askerî Mahkemesi, on bir ülkeden yargıçlar ve 28 Japon sanıkla Tokyo’da çalışmaya başlar."
+      },
+      {
+        "date": "1946-06-14",
+        "text": "Bernard Baruch, atom enerjisinin uluslararası denetimine ilişkin ABD planını BM Atom Enerjisi Komisyonu’na sunar; Sovyetler Birliği planı reddeder."
+      },
+      {
+        "date": "1946-07-04",
+        "text": "Filipinler ABD’den bağımsızlığını kazanır. Polonya’nın Kielce kasabasında bir kalabalık 42 Yahudiyi katleder; pogrom, on binlerce Holokost kurtulanını Polonya’yı terk etmeye iter."
+      },
+      {
+        "date": "1946-07-21",
+        "text": "Türkiye’de açık oy ve gizli tasnif usulüyle ilk çok partili genel seçim yapılır; iktidardaki CHP büyük çoğunluğu korur, Demokrat Parti ancak 60 kadar milletvekilliği kazanır ve muhalefet seçime hile karıştırıldığını ileri sürer."
+      },
+      {
+        "date": "1946-08-07",
+        "text": "Bir Sovyet notası, Boğazların yalnızca Karadeniz devletlerince yönetilmesini ve Türkiye ile SSCB tarafından ortaklaşa savunulmasını önerir; ABD ve Britanya’nın desteğini alan Ankara, 22 Ağustos’ta öneriyi reddeder."
+      },
+      {
+        "date": "1946-10-01",
+        "text": "Nürnberg mahkemesi iki gün süren kararını tamamlar: On iki sanık ölüm cezasına, üçü ömür boyu hapse, dördü süreli hapis cezasına çarptırılır; üç sanık beraat eder."
+      },
+      {
+        "date": "1946-10-16",
+        "text": "Nürnberg sanıklarından on kişi idam edilir; Hermann Göring bir gece önce intihar etmiştir."
+      },
+      {
+        "date": "1946-11-03",
+        "text": "Japonya’nın yeni anayasası ilan edilir; 3 Mayıs 1947’de yürürlüğe girecek anayasa egemenliği halka verir ve 9. Maddesi ile savaşı reddeder."
+      },
+      {
+        "date": "1946-12-19",
+        "text": "Hanoi’de Viet Minh ile Fransız kuvvetleri arasında çatışma çıkar; Birinci Çinhindi Savaşı fiilen başlar."
+      },
+      {
+        "date": "1947-02-10",
+        "text": "İtalya, Romanya, Macaristan, Bulgaristan ve Finlandiya ile Paris Barış Antlaşmaları imzalanır; İtalya sömürgelerinden vazgeçer ve Onikiadalar’ı Yunanistan’a bırakır."
+      },
+      {
+        "date": "1947-03-12",
+        "text": "Başkan Truman, Kongre’den Yunanistan ve Türkiye için 400 milyon dolarlık yardım ister ve Truman Doktrini’ni ilan eder."
+      },
+      {
+        "date": "1947-06-05",
+        "text": "Dışişleri Bakanı George C. Marshall, Harvard Üniversitesi’nde Avrupa’nın toparlanması için Amerikan yardımı önerir; bu, Marshall Planı’nın başlangıcıdır."
+      },
+      {
+        "date": "1947-07-12",
+        "text": "Cumhurbaşkanı İsmet İnönü, muhalefete eşit muamele sözü veren “12 Temmuz Beyannamesi”ni yayımlar; aynı gün Türkiye ile ABD, Truman Doktrini kapsamındaki yardım anlaşmasını Ankara’da imzalar."
+      },
+      {
+        "date": "1947-08-15",
+        "text": "İngiliz Hindistanı, Hindistan ve (bir gün önce) Pakistan olmak üzere iki devlet hâlinde bağımsızlığını kazanır; bölünme kitlesel göçe ve topluluklar arası şiddete yol açar."
+      },
+      {
+        "date": "1947-08-20",
+        "text": "Nürnberg’deki Amerikan mahkemesi Doktorlar Davası’nda cezaları açıklar; karar, insanlar üzerinde yapılan tıbbi araştırmalara ilişkin “Nürnberg Kodu”nu ortaya koyar."
+      },
+      {
+        "date": "1947-10-30",
+        "text": "Yirmi üç ülke, Cenevre’de Gümrük Tarifeleri ve Ticaret Genel Anlaşması’nı (GATT) imzalar."
+      },
+      {
+        "date": "1947-11-29",
+        "text": "BM Genel Kurulu, 33 kabul, 13 ret ve 10 çekimser oyla Filistin’in bir Yahudi ve bir Arap devletine bölünmesine karar verir."
+      },
+      {
+        "date": "1948-02-25",
+        "text": "Cumhurbaşkanı Edvard Beneš, Prag’da komünistlerin hâkim olduğu bir hükümeti kabul eder; darbe Çekoslovakya’yı Sovyet bloğuna katar."
+      },
+      {
+        "date": "1948-04-03",
+        "text": "Truman, Avrupa İmar Programı’nı (Marshall Planı) başlatan Ekonomik İşbirliği Yasası’nı imzalar."
+      },
+      {
+        "date": "1948-05-14",
+        "text": "David Ben-Gurion Tel Aviv’de İsrail Devleti’ni ilan eder; komşu Arap devletleri saldırıya geçer ve savaş boyunca yaklaşık 700.000 Filistinli Arap kaçar ya da sürülür."
+      },
+      {
+        "date": "1948-06-24",
+        "text": "Batı bölgelerindeki para reformundan dört gün sonra Sovyetler Birliği Batı Berlin’i ablukaya alır; Batılı Müttefikler, abluka 12 Mayıs 1949’da kalkana dek şehri havadan besler."
+      },
+      {
+        "date": "1948-11-12",
+        "text": "Tokyo mahkemesi geri kalan 25 sanığın tamamını mahkûm eder; Tojo Hideki dahil yedisi ölüm cezasına çarptırılır ve 23 Aralık’ta idam edilir."
+      },
+      {
+        "date": "1948-12-09",
+        "text": "BM Genel Kurulu, Soykırım Suçunun Önlenmesine ve Cezalandırılmasına Dair Sözleşme’yi kabul eder."
+      },
+      {
+        "date": "1948-12-10",
+        "text": "Paris’te toplanan Genel Kurul, İnsan Hakları Evrensel Beyannamesi’ni 48 kabul oyuyla, hiç ret oyu olmadan ve sekiz çekimserle kabul eder."
+      },
+      {
+        "date": "1949-04-04",
+        "text": "On iki Batılı devlet Washington’da Kuzey Atlantik Antlaşması’nı imzalayarak NATO’yu kurar."
+      },
+      {
+        "date": "1949-05-23",
+        "text": "Bonn’da Temel Yasa ilan edilir ve Federal Almanya Cumhuriyeti (Batı Almanya) kurulur."
+      },
+      {
+        "date": "1949-08-12",
+        "text": "Dört Cenevre Sözleşmesi kabul edilir; Dördüncü Sözleşme savaşta ve işgal altında sivilleri koruma altına alır."
+      },
+      {
+        "date": "1949-08-29",
+        "text": "Sovyetler Birliği ilk atom bombasını Kazakistan’da gizlice dener ve Amerikan nükleer tekeline son verir."
+      },
+      {
+        "date": "1949-10-01",
+        "text": "Komünistlerin iç savaştaki zaferinin ardından Mao Zedong, Pekin’de Çin Halk Cumhuriyeti’ni ilan eder."
+      },
+      {
+        "date": "1949-10-07",
+        "text": "Sovyet bölgesinde Alman Demokratik Cumhuriyeti (Doğu Almanya) kurulur."
+      },
+      {
+        "date": "1949-12-27",
+        "text": "Dört yıllık savaşın ardından Hollanda, egemenliği Endonezya’ya devreder."
+      },
+      {
+        "date": "1950-05-09",
+        "text": "Fransa Dışişleri Bakanı Robert Schuman, Fransız ve Alman kömür ve çeliğinin ortak bir yönetime bırakılmasını önerir; bu, bugünkü Avrupa Birliği’ne giden ilk adımdır."
+      },
+      {
+        "date": "1950-05-14",
+        "text": "Türkiye’de gizli oy, açık tasnif ve yargı denetimiyle yapılan ilk seçimde Demokrat Parti büyük bir zafer kazanır; İnönü iktidarı barışçıl biçimde devreder ve 22 Mayıs’ta Celal Bayar cumhurbaşkanı seçilir."
+      },
+      {
+        "date": "1950-06-25",
+        "text": "Kuzey Kore Güney Kore’yi işgal eder; BM Güvenlik Konseyi üyeleri Güney’e yardıma çağırır."
+      },
+      {
+        "date": "1950-07-25",
+        "text": "Türk hükümeti, Kore’de BM komutası altında savaşmak üzere yaklaşık 4.500 kişilik bir tugay gönderme kararı alır."
+      },
+      {
+        "date": "1951-09-08",
+        "text": "Japonya ve 48 Müttefik ülke San Francisco Barış Antlaşması’nı imzalar; Sovyetler Birliği imzalamayı reddeder. İşgal, antlaşmanın 28 Nisan 1952’de yürürlüğe girmesiyle sona erer."
+      },
+      {
+        "date": "1952-02-18",
+        "text": "Türkiye ve Yunanistan NATO’ya katılır."
+      },
+      {
+        "date": "1952-09-10",
+        "text": "Lüksemburg Anlaşması ile Batı Almanya, İsrail’e ve Yahudi Talepler Konferansı’na (Claims Conference) tazminat ödemeyi taahhüt eder."
+      },
+      {
+        "date": "1953-07-27",
+        "text": "Kore’de çatışmaları sona erdiren mütareke imzalanır; yarımada 38. paralel yakınlarında bölünmüş kalır."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "home-front",
+        "heading": "Ölüleri Saymak",
+        "paragraphs": [
+          "İkinci Dünya Savaşı’nın kaç kişinin ölümüne yol açtığını kimse tam olarak bilmiyor. En yaygın tahminler, 1937–1945 arasında 70 ila 85 milyon kişinin öldüğünü söylüyor; bu, 1940’ta dünyada yaşayan her yüz kişiden aşağı yukarı üçü demek. Modern çağın büyük savaşlarında ilk kez sivil kayıplar asker kayıplarını geride bıraktı. Rakamların belirsiz kalmasının birkaç nedeni var: Kayıtlar, onları tutan şehirlerle birlikte yanıp kül oldu; sınırlar değişti, öyle ki aynı köy on yıl içinde üç ayrı devlete ait olabildi; pek çok insan cephede değil, açlık ve salgın hastalıklar yüzünden öldü ve bu ölümleri saymak çok daha zordur; hükümetler de rakamları siyasi amaçlarla kullandı. Örneğin Stalin 1946’da yaklaşık 7 milyon Sovyet ölüsünden söz etti; Hruşçov 1961’de bu sayıyı “20 milyonu aşkın” olarak açıkladı; Sovyet sisteminin çöküşünden sonra araştırmacılar yaklaşık 27 milyon rakamına ulaştı.",
+          "En ağır kayıplar Doğu’da yaşandı. Sovyetler Birliği 24 ila 27 milyon insanını yitirdi; standart Rus askerî araştırmasına göre bunların yaklaşık 8,7 milyonu askerdi. Belarus nüfusunun aşağı yukarı dörtte birini kaybetti. Çin en az 14 milyon, belki de 20 milyon ya da daha fazla insanını yitirdi; on milyonlarca Çinli de mülteci durumuna düştü. Polonya, aralarında yaklaşık 3 milyon Polonyalı Yahudinin de bulunduğu 5,6 ila 6 milyon vatandaşını, yani kabaca her altı kişiden birini kaybetti. Almanya’nın kaybı 6,6 ila 8,8 milyon arasındaydı: Yaklaşık 5,3 milyon asker, bombardımanlarda ölen siviller ve kaçış ile sürgün sırasında hayatını kaybedenler. Japonya 2,5 ila 3,1 milyon insan kaybetti; bunların çoğu askerdi, ama hava saldırılarında, Hiroşima ve Nagazaki’de, Okinawa’da ve Mançurya’da yüz binlerce sivil de öldü. Yugoslavya’nın kaybı, büyük kısmı iç savaşlarda olmak üzere 1 ila 1,7 milyon arasındaydı.",
+          "Savaş, sömürgelerde ve işgal altındaki topraklarda açlık yoluyla da can aldı. 1943’teki Bengal kıtlığı, İngiliz Hindistanı’nda 1,5 milyon (resmî soruşturmanın rakamı) ile 3 milyon arasında insanın ölümüne yol açtı. 1944–45’te Japon işgali ve Fransız sömürge yönetimi altındaki Kuzey Vietnam’da yaşanan kıtlık belki 1 ila 2 milyon kişinin hayatına mal oldu. Hollanda Doğu Hint Adaları’nda, Filipinler’de ve Birmanya’da kıtlık, zorla çalıştırma ve katliamlar milyonlarca kişinin daha ölümüne neden oldu; işgal altındaki Yunanistan’da da yüz binlerce kişi açlıktan öldü. Karşılaştırma yapmak gerekirse, Britanya yaklaşık 450.000, Amerika Birleşik Devletleri ise yaklaşık 420.000 kişi kaybetti; Fransa ile İtalya’nın kayıpları da her biri için kabaca yarım milyon civarındaydı.",
+          "Her rakamın ardında bu kaybı ömür boyu taşıyan insanlar vardı: milyonlarca dul ve yetim, milyonlarca sakat ve travmalı eski asker. Sovyetler Birliği’nde kadınların sayısı bir kuşak boyunca erkeklerinkini çok aştı. Sovyet yetkilileri 1.710 kasaba ile 70.000 kadar köyün yıkıldığını tespit etti. Varşova büyük ölçüde yerle bir olmuştu; Berlin, Hamburg, Dresden, Tokyo ve altmıştan fazla Japon şehri harabeye dönmüştü. Cinsel şiddet de savaşın bedelinin bir parçasıydı: Kızıl Ordu askerleri 1945’te Almanya’da yüz binlerce kadına tecavüz etti —bazı tahminler iki milyona kadar çıkıyor— ve Japon ordusu Asya’nın dört bir yanında on binlerce kadını “teselli kadınları” (comfort women) denilen cinsel köleliğe zorlamıştı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Holokost ve Nazi Zulmünün Diğer Kurbanları",
+        "paragraphs": [
+          "Felaketin tam merkezinde Holokost (Yahudi Soykırımı; İbranice adıyla Şoah, “felaket”) duruyordu: Nazi Almanyası ve işbirlikçileri tarafından yaklaşık 6 milyon Yahudinin kasıtlı ve devlet eliyle örgütlenmiş biçimde katledilmesi. Bu, Avrupa Yahudilerinin kabaca üçte ikisi demekti ve öldürülenler arasında 1,5 milyona varan çocuk vardı. Yahudiler işgal altındaki Sovyet topraklarının her yerinde, gettolarda ve Almanya’nın işgal altındaki Polonya’da kurduğu imha kamplarında katledildi. Yaklaşık 6 milyon rakamı, savaş öncesi ve sonrası nüfus verilerinin Alman belgeleriyle karşılaştırılmasından çıkar; ağırlıklı olarak Alman kayıtlarıyla çalışan tarihçi Raul Hilberg yaklaşık 5,1 milyona ulaşmış, başka araştırmacılar ise 6 milyona yakın rakamlar bulmuştur. Savaştan önce yaklaşık 3,3 milyon kişiyle Avrupa’nın en büyük Yahudi topluluğu olan Polonya Yahudilerinin yaklaşık yüzde 90’ı yok edildi.",
+          "Nazi ırk ideolojisinin başka kurbanları da vardı. 200.000 ile 500.000 arasında Roman ve Sinto öldürüldü; Roman toplulukları bu soykırımı Porajmos (“yutup yok etme”) ya da Samudaripen olarak adlandırır. 1939’dan itibaren Alman doktorlar ve memurlar, önce Almanya’nın içinde, sözde “ötanazi” programları çerçevesinde zihinsel ve bedensel engelli yaklaşık 250.000–300.000 kişiyi öldürdü. Esir alınan yaklaşık 5,7 milyon Sovyet askerinin yarısından fazlası, yani 3 milyon kadarı, Alman elinde çoğunlukla kasıtlı ihmal ve cinayet sonucu hayatını kaybetti. Yahudi olmayan 1,8 ila 2 milyon kadar Polonyalı sivil öldürüldü; siyasi muhalifler, Yehova Şahitleri, eşcinsel erkekler ve milyonlarca zorunlu işçi zulme, hapse ve ölüme maruz kaldı.",
+          "Kurtuluş, hayatta kalanların çilesini bitirmedi. Kamplar kurtarıldıktan sonraki haftalarda binlerce kişi, artık iyileşemeyecek kadar zayıf düştüğü için öldü. Evine dönen pek çok kişi ailesinin yok olduğunu, evine el konulduğunu ve komşularının düşmanca davrandığını gördü. Polonya’nın Kielce kasabasında 4 Temmuz 1946’da, asılsız bir söylentinin ardından bir kalabalık 42 Yahudiyi öldürdü; bu pogrom, on binlerce Polonyalı Yahudiyi batıya kaçmaya itti. 1947’ye gelindiğinde Almanya, Avusturya ve İtalya’daki kamplarda, çoğu Filistin’e ya da Amerika Birleşik Devletleri’ne gitmeyi bekleyen yaklaşık çeyrek milyon Yahudi “yerinden edilmiş kişi” yaşıyordu.",
+          "Dünya olup biteni kavramakta ağır davrandı. Nürnberg’de Yahudilerin katledilmesi ayrıntılı biçimde belgelendi; ama Nazi savaşının merkezindeki gerçek olarak değil, pek çok suçtan biri olarak ele alındı. Polonyalı Yahudi hukukçu Raphael Lemkin, bir halkın yok edilmesini adlandırmak için 1944’te “genocide” (soykırım) sözcüğünü türetmişti; 1948’de Birleşmiş Milletler soykırımı uluslararası hukukta suç olarak tanımladı. 1952’de Batı Almanya, İsrail’e ve Yahudi kuruluşlarına tazminat ödemeyi kabul etti. Kamuoyunun meseleyi geniş biçimde kavraması ise daha sonra, Hilberg’in 1961 tarihli çalışması gibi eserlerle ve hepsinden önemlisi, aynı yıl Kudüs’te görülen ve hayatta kalanların tanıklıklarını bütün dünyaya duyuran Adolf Eichmann davasıyla gerçekleşti."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Yollara Dökülen Bir Kıta: Yerinden Edilmiş Kişiler ve Sürgünler",
+        "paragraphs": [
+          "1945’te Avrupa’nın yolları evlerine dönmeye çalışan insanlarla doluydu. Müttefikler bunlara “yerinden edilmiş kişiler” (displaced persons, kısaca DP) diyordu: savaş yüzünden ülkelerinden koparılmış insanlar. Yalnızca Almanya ve Avusturya’da, Avrupa’nın dört bir yanından gelmiş eski zorunlu işçiler, savaş esirleri ve kamplardan sağ kurtulanlardan oluşan 7 ila 11 milyon arasında DP bulunuyordu. 1943’te kurulan Birleşmiş Milletler Yardım ve Rehabilitasyon İdaresi (UNRRA) ile Müttefik orduları kamplar kurdu, bu insanları doyurdu ve memleketlerine dönüş trenleri düzenledi. Birkaç ay içinde çoğu ülkesine geri gönderildi.",
+          "Herkes geri dönmek istemiyordu. Yalta anlaşmaları uyarınca Batılı Müttefikler Sovyet vatandaşlarını, zaman zaman zorla, Sovyet makamlarına teslim etti; İngilizlerin 1945 yazında Avusturya’nın Lienz kentinde teslim ettiği Kazaklar bunun en bilinen örneğiydi. Geri dönen Sovyet esirleri ve işçileri NKVD’nin (gizli polis) “süzgeç” kamplarından geçirildi; pek çoğuna şüpheli muamelesi yapıldı, bir kısmı da çalışma kamplarına gönderildi. Aralarında Polonyalıların, Ukraynalıların, Baltıklıların ve Yahudilerin bulunduğu bir milyon kadar DP, artık Sovyet denetimindeki ülkelerine dönmeyi reddetti. UNRRA’nın yerini alan Uluslararası Mülteci Örgütü (IRO), bunların çoğunu Amerika Birleşik Devletleri’ne, Kanada’ya, Avustralya’ya, İsrail’e ve başka ülkelere yerleştirdi. Onların yaşadıkları, bugün de mülteci hukukunun temeli olan 1951 tarihli Mültecilerin Hukuki Statüsüne İlişkin Sözleşme’nin biçimlenmesinde belirleyici oldu.",
+          "Aynı dönemde 12 ila 14 milyon Alman; Doğu Prusya’dan, Silezya’dan, Pomeranya’dan ve Südetler bölgesinden, ayrıca Macaristan, Romanya ve Yugoslavya’daki köklü Alman topluluklarından kaçtı ya da sürüldü. Müttefikler Potsdam’da bu “nakillerin” “düzenli ve insanca” yapılmasını kararlaştırmıştı. Gerçekte süreç çoğu zaman acımasızdı: “vahşi” sürgünler, toplama kampları, dayak, açlık ve soğuk. Ölü sayısına ilişkin tahminler yarım milyon ile iki milyon arasında değişiyor ve hâlâ tartışılıyor. Sürgünler, yıllar süren vahşi Alman işgalinin ardından geldi; ama bu bağlam, işlemedikleri suçların bedelini ödeyen pek çok sivilin, özellikle de kadınların, çocukların ve yaşlıların çektiği acıyı silmez.",
+          "Sınırlar değişti; insanlar da yeni sınırlara uydurulmak üzere yerlerinden edildi. Polonya adeta batıya kaydırıldı: Doğu topraklarını Sovyetler Birliği’ne bıraktı, buna karşılık Oder–Neisse hattına kadar uzanan Alman topraklarını aldı. Lwów ve Wilno’dan gelen Polonyalılar, adı artık Wrocław olan Breslau gibi eski Alman şehirlerine yerleştirilirken Ukraynalılar doğuya gönderildi; 1947’de Polonya’nın “Vistül Harekâtı”, 140.000 kadar Ukraynalı ve Lemko’yu zorla yerinden edip yeni batı topraklarına dağıttı. Asya’da ise çöken bir imparatorluktan yaklaşık 6,5 milyon Japon asker ve sivil gemilerle ülkesine taşındı; yarım milyonu aşkın Japon esir de Sovyet çalışma kamplarına götürüldü. Bunların on binlercesi orada öldü; sonuncuları ancak 1956’da evlerine dönebildi."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Yargılanan Adalet: Nürnberg, Tokyo ve Sınırları",
+        "paragraphs": [
+          "8 Ağustos 1945’te ABD, Britanya, Sovyetler Birliği ve Fransa, Nazi Almanyası’nın liderlerini yargılamak üzere bir Uluslararası Askerî Mahkeme kuran Londra Şartı’nı imzaladı. Şart dört suç tanımlıyordu: komplo (suç ortaklığı); “barışa karşı suçlar” (saldırı savaşı planlamak ve yürütmek); savaş suçları (örneğin esirleri öldürmek gibi savaş hukukunun ihlalleri); ve “insanlığa karşı suçlar” (sivillerin öldürülmesi, imhası, köleleştirilmesi ve zulme uğratılması). Dava 20 Kasım 1945’te, Nazi partisi mitinglerinin ve 1935 ırk yasalarının şehri Nürnberg’deki Adalet Sarayı’nda başladı. Aralarında Hermann Göring, Joachim von Ribbentrop, Wilhelm Keitel, Albert Speer ve —gıyabında— Martin Bormann’ın bulunduğu 22 sanık vardı. Öncü bir sistem sayesinde, salonda söylenen her söz kulaklıklar aracılığıyla anında İngilizce, Fransızca, Rusça ve Almancaya çevriliyordu.",
+          "İddia makamı her şeyden önce rejimin kendi belgelerine dayandı; bunları kurtarılan kamplarda çekilmiş filmler ve tanık ifadeleri destekledi. Eski Auschwitz komutanı Rudolf Höss, toplu katliamı soğukkanlı ve bürokratik bir dille anlattı. Mahkeme 30 Eylül ve 1 Ekim 1946’da kararını açıkladı: on iki ölüm cezası (biri, Bormann’ınki, gıyabi), üç ömür boyu hapis, dört süreli hapis cezası ve üç beraat. On kişi 16 Ekim’de idam edildi; Göring bir gece önce intihar etmişti. Mahkeme ayrıca SS’i, Gestapo ile SD’yi ve Nazi partisinin yönetici kadrosunu suç örgütü ilan etti.",
+          "Nürnberg yalnızca bir başlangıçtı. Aynı şehirde görülen on iki Amerikan davası (1946–1949) doktorları, hukukçuları, sanayicileri, Einsatzgruppen (SS ölüm mangaları) komutanlarını ve generalleri yargıladı; Doktorlar Davası, tıbbi araştırmalarda kullanılan her insanın gönüllü rızasını şart koşan “Nürnberg Kodu”nu ortaya çıkardı. İngiliz, Fransız, Sovyet, Polonya ve diğer mahkemeler binlerce kişiyi daha yargıladı; Höss, Polonya’daki davasının ardından 1947’de Auschwitz’te idam edildi. Nazilerin kamu hayatından temizlenmesi anlamına gelen denazifikasyon, anketler ve yerel mahkemeler aracılığıyla milyonlarca kişiye ulaştı; ancak 1950’lerin başına gelindiğinde Almanların çoğu yalnızca “yandaş” (Mitläufer) sayılmıştı ve aflar sayesinde pek çok fail kariyerine kaldığı yerden devam etti.",
+          "Tokyo’da, on bir ülkeden yargıçların görev yaptığı Uzak Doğu Uluslararası Askerî Mahkemesi 3 Mayıs 1946’da çalışmaya başladı. Yargılanan 28 liderden ikisi dava sürerken öldü, biri de yargılanamaz bulundu. 12 Kasım 1948’de geri kalan 25 sanığın tamamı mahkûm edildi: Savaş dönemi başbakanı Tojo Hideki dahil yedisi ölüm cezasına çarptırıldı ve 23 Aralık’ta idam edildi; on altısı ömür boyu, ikisi süreli hapis cezası aldı. Asya’nın dört bir yanında Müttefik mahkemeleri daha alt rütbeli yaklaşık 5.700 Japonu savaş suçlarından yargıladı ve bunların 900 kadarı idam edildi. Hintli yargıç Radhabinod Pal karşı oy yazarak, mahkemenin suçlar işlendikten sonra konmuş hukuku uyguladığını ve Müttefiklerin kendi eylemlerini görmezden geldiğini savundu.",
+          "Davaların gerçek sınırları vardı. İmparator Hirohito hiç yargılanmadı; çünkü Amerikalılar onun barışçıl bir işgal için yararlı olduğuna karar vermişti. Mançurya’da esirler üzerinde suç niteliğinde deneyler yapan Japon 731 Birimi’nin mensupları, araştırma sonuçlarını Amerikalılara teslim ettikten sonra büyük ölçüde yargılanmaktan kurtuldu; “teselli kadınları” sistemi de neredeyse hiç ele alınmadı. Müttefiklerin eylemleri —şehirlerin bombalanması, Sovyetlerin Polonya’yı işgali, Sovyet savcıların Almanlara yüklemeye çalıştığı Katyn katliamı— mahkeme salonunun dışında kaldı. Eleştirmenler buna “galiplerin adaleti” dedi. Yine de davalar muazzam bir belge arşivi bıraktı ve liderlerin kişisel olarak sorumlu olduğu, “emirlere uymanın” mazeret sayılamayacağı gibi ilkeler koydu. Bu ilkeler sonradan eski Yugoslavya (1993) ve Ruanda (1994) mahkemelerine ve Uluslararası Ceza Mahkemesi’ne (2002) ilham verdi."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Birleşmiş Milletler ve İnsan Haklarının Yeni Dili",
+        "paragraphs": [
+          "Birleşmiş Milletler, Şartı beş büyük devlet ve diğer imzacıların çoğunluğu tarafından onaylandıktan sonra, 24 Ekim 1945’te resmen kuruldu. Türkiye’nin de aralarında bulunduğu 51 kurucu üyesi vardı. Şart, “gelecek kuşakları savaş belasından korumak” kararlılığıyla açılıyordu. Bütün üyeler, her birinin tek oyu olduğu Genel Kurul’da yer alıyordu; asıl güç ise beş daimî üyenin —ABD, Sovyetler Birliği, Britanya, Fransa ve Çin— her birinin veto hakkına, yani herhangi bir kararı engelleme yetkisine sahip olduğu Güvenlik Konseyi’ndeydi. İlk Genel Kurul 10 Ocak 1946’da Londra’da toplandı; Norveçli Trygve Lie ilk Genel Sekreter oldu ve örgüt kısa süre sonra New York’taki kalıcı merkezine taşındı.",
+          "Veto hakkı, Milletler Cemiyeti’nden çıkarılmış bilinçli bir dersti: Cemiyet, kısmen büyük devletler onu hiçe saydığı için çökmüştü; bu kez büyük güçler, sistemi felç etme pahasına da olsa, sistemin içinde yer alacaktı. BM’nin ilk krizi 1946 başında, İran’ın Sovyet birliklerinin kuzey eyaletlerinden çekilmeyi reddettiğini şikâyet etmesiyle patlak verdi; Sovyet askerleri o bahar çekildi. Yeni örgütün çevresinde bir uzmanlık kuruluşları ailesi oluştu: Gıda ve Tarım Örgütü (FAO, 1945), eğitim ve kültür alanında UNESCO (1945), çocuklar için UNICEF (1946) ve Dünya Sağlık Örgütü (1948). Bu kuruluşlar milyonlarca insanı besledi, aşıladı ve okuttu.",
+          "Savaş, dünyanın bireylerin haklarından söz etme biçimini de değiştirdi. Başkan Roosevelt’in dul eşi Eleanor Roosevelt’in başkanlık ettiği BM İnsan Hakları Komisyonu bir İnsan Hakları Evrensel Beyannamesi hazırladı. Metnin yazarları farklı geleneklerden geliyordu: Fransız hukukçu René Cassin, Lübnanlı filozof Charles Malik, Çinli diplomat P. C. Chang ve ilk taslağı yazan Kanadalı hukukçu John Humphrey. Hindistan temsilcisi Hansa Mehta, metinde hem “insanlar” hem de “erkekler” anlamına gelebilen “all men” yerine “all human beings” (bütün insanlar) denmesini sağladı. Genel Kurul 10 Aralık 1948’de Paris’te Beyanname’yi 48 kabul oyuyla, hiç ret oyu olmadan ve sekiz çekimserle kabul etti; çekimser kalanlar Sovyetler Birliği’nin başını çektiği altı komünist devlet ile Suudi Arabistan ve Güney Afrika’ydı. Beyanname bağlayıcı bir antlaşma değildi; ama modern insan hakları hukukunun temeli oldu.",
+          "Ardından bağlayıcı hukuk geldi. BM 9 Aralık 1948’de Soykırım Suçunun Önlenmesine ve Cezalandırılmasına Dair Sözleşme’yi kabul etti; sözleşme 1951’de yürürlüğe girdi. 12 Ağustos 1949 tarihli dört Cenevre Sözleşmesi savaş hukukunu yeniden yazdı; dördüncüsü, 1939–45’in dehşetine doğrudan bir yanıt olarak, düşman işgali altındaki sivilleri ilk kez koruma altına aldı. Avrupa’da 1949’da kurulan Avrupa Konseyi, 1950’de Avrupa İnsan Hakları Sözleşmesi’ni hazırladı; sözleşme, bireylerin bir gün başvurabileceği bir mahkeme de öngörüyordu. İdeallerle gerçekler arasındaki uçurum ise derindi: Bu metinleri imzalayan devletlerin bir kısmı hâlâ sömürgeler yönetiyor, çalışma kampları işletiyor ya da ırk ayrımcılığı uyguluyordu. Ama artık hükümetlerin tartılabileceği yeni bir ölçü vardı."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "İşgal Altındaki Almanya: “Sıfır Saati”nden İki Devlete",
+        "paragraphs": [
+          "1945’te Almanya’nın kendi hükümeti yoktu. Galipler ülkeyi dört işgal bölgesine —Amerikan, İngiliz, Fransız ve Sovyet— ayırdı; Sovyet bölgesinin ortasında kalan Berlin’i de dört sektöre böldü. Berlin’deki Müttefik Kontrol Konseyi’nin ülkeyi bir bütün olarak yönetmesi öngörülüyordu. Almanlar sonradan bu ana Stunde Null, yani “sıfır saati” adını verdi. Müttefikler Potsdam’da hedeflerini belirlemişti: Almanya’yı silahsızlandırmak, Nazileri kamu hayatından temizlemek (denazifikasyon), demokrasiyi yeniden kurmak ve büyük sanayi kartellerini dağıtmak; bu arada da büyük ölçüde fabrikaları söküp götürerek tazminat almak. Sovyetler bunu kendi bölgelerinde çok geniş çapta yaptı.",
+          "Gündelik hayat, yıkıntılar arasında hayatta kalma mücadelesiydi. “Moloz kadınları” (Trümmerfrauen) tuğlaları elleriyle ayıklıyor, aileler bodrumlarda yaşıyor, karaborsada sigara para yerine geçiyordu. Resmî gıda tayınları zaman zaman günde 1.000 kalorinin altına düştü; 1946–47’nin dondurucu kışı açlık ve soğuktan ölümler getirdi. Sovyet bölgesinde, 1945’te askerlerin yaptığı toplu tecavüzler derin yaralar bıraktı; Sovyet gizli polisi, bir kısmı Buchenwald ve Sachsenhausen gibi eski Nazi kampları olan “özel kamplarda” 150.000 kadar insanı tuttu ve bunların on binlercesi orada öldü. Nisan 1946’da komünistler, kendi bölgelerindeki Sosyal Demokratları kendileriyle birleşmeye zorlayarak tek bir iktidar partisi, SED’i kurdu.",
+          "Moskova ile ilişkiler bozuldukça Batı’nın politikası Almanya’yı cezalandırmaktan yeniden inşa etmeye kaydı. ABD Dışişleri Bakanı James Byrnes, 6 Eylül 1946’da Stuttgart’ta yaptığı konuşmada Almanlara özgür ve barışçı milletler arasında bir yer vaat etti. 1 Ocak 1947’de Amerikan ve İngiliz bölgeleri birleşerek “Bizone”u oluşturdu. 20 Haziran 1948’deki para reformu batı bölgelerinde Deutsche Mark’ı tedavüle soktu; stoklanan mallar adeta bir gecede vitrinlere geri döndü. Stalin 24 Haziran’da Batı Berlin’e giden kara ve su yollarını ablukaya alarak karşılık verdi. Amerikalılar ve İngilizler Berlin Hava Köprüsü ile yanıt verdi: Sovyetler ablukayı 12 Mayıs 1949’da kaldırana kadar, 278.000 kadar uçuşla yaklaşık 2,3 milyon ton yiyecek, kömür ve başka malzeme taşıdılar.",
+          "Abluka Almanya’yı kalıcı olarak böldü. 23 Mayıs 1949’da ilan edilen Temel Yasa (Grundgesetz), batıda geçici başkenti Bonn olan Federal Almanya Cumhuriyeti’ni kurdu; Konrad Adenauer Eylül’de ilk şansölye oldu. 7 Ekim 1949’da Sovyet bölgesi, SED’in yönettiği Alman Demokratik Cumhuriyeti’ne dönüştü. Yine dört bölgeye ayrılmış olan Avusturya daha şanslıydı: İşgalci devletler, kalıcı tarafsızlık karşılığında, 15 Mayıs 1955 tarihli Avusturya Devlet Antlaşması’nın ardından ülkeden çekildi. Pek çok Alman ailesi için savaş çok daha geç bitti: Son savaş esirleri ancak 1955–56’da, Adenauer’in Moskova ziyaretinden sonra Sovyetler Birliği’nden dönebildi."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "İşgal Altındaki Japonya ve Bölünen Kore",
+        "paragraphs": [
+          "Japonya neredeyse tamamen Amerikalılar tarafından, Müttefik Devletler Başkomutanı (SCAP) sıfatıyla General Douglas MacArthur’un yönetiminde işgal edildi. Almanya’dan farklı olarak Japonya kendi hükümetini korudu; bu hükümet ülkeyi Amerikan emirleri doğrultusunda yönetti. Ordu ve donanma dağıtıldı, 200.000 kadar kişi kamu hayatından tasfiye edildi; imparatora tanrısal bir varlık olarak bağlılığı öğreten resmî kült, Devlet Şintoizmi, devletten ayrıldı. İmparator Hirohito 1 Ocak 1946’da, sonradan “İnsanlık Bildirisi” diye anılacak bir ferman yayımlayarak imparatorun tanrısal olduğu yönündeki “yanlış düşünceyi” reddetti.",
+          "Reformlar hızlı ve köklüydü. Kadınlar ilk kez 10 Nisan 1946 genel seçimlerinde oy kullandı ve 39 kadın milletvekili seçildi. Sendikalar yasallaştı; toprak reformu milyonlarca kiracı çiftçiyi işlediği tarlaların sahibi yaptı; dev iş holdingleri (zaibatsu) kısmen dağıtıldı. Büyük ölçüde MacArthur’un ekibi tarafından Şubat 1946’da tek bir haftada hazırlanan yeni anayasa 3 Kasım 1946’da ilan edildi ve 3 Mayıs 1947’de yürürlüğe girdi. Anayasa egemenliği halka verdi, imparatoru “devletin sembolü” konumuna indirdi ve 9. Maddesi ile savaşı bir egemenlik hakkı olarak reddetti. Öte yandan işgalciler basına sansür uyguladı; atom bombalarıyla ilgili pek çok anlatı ve görüntü de bu sansürden payını aldı.",
+          "Japonların çoğu için savaş sonrasının ilk yılları açlık, karaborsa ve kalabalık yıkıntılar demekti; milyonlarca asker ve yerleşimci ülkeye geri dönüyordu. 1947–48’den itibaren, Soğuk Savaş derinleştikçe, Amerikan öncelikleri reformdan ekonomik toparlanmaya ve komünizmle mücadeleye kaydı; Japonlar bu değişikliğe “ters rota” adını verdi. Tasfiye edilen bazı politikacılar geri döndü: Savaş suçu şüphelisi olarak üç yıl tutuklu kalan ama hiç yargılanmayan Kişi Nobusuke 1957’de başbakan oldu. Kore Savaşı Japonya’yı BM kuvvetlerinin ikmal üssüne dönüştürdü ve bir ekonomik patlama başlattı; Amerikalılar 1950’de, bugünkü Öz Savunma Kuvvetleri’nin öncülü olan “Ulusal Polis Yedeği”ni de kurdu.",
+          "Barış, 8 Eylül 1951’de Japonya ile 48 Müttefik ülke tarafından imzalanan San Francisco Barış Antlaşması ile geldi. Sovyetler Birliği konferansa katıldı ama antlaşmayı imzalamayı reddetti; iki Çin hükümetinden hiçbiri de davet edilmedi. Antlaşma 28 Nisan 1952’de yürürlüğe girerek işgale son verdi. Japonya imza günü, Amerikan kuvvetlerinin ülkede kalmasına izin veren bir güvenlik antlaşması da imzaladı; Okinawa ise 1972’ye kadar ABD yönetiminde kaldı. 1945’te 35 yıllık Japon yönetiminden kurtulan Kore, 38. paralelden Sovyet ve Amerikan bölgelerine ayrılmıştı. 1948’de iki rakip devlet ortaya çıktı ve 25 Haziran 1950’de Kuzey Kore Güney’i işgal etti. Ardından gelen savaş 27 Temmuz 1953 mütarekesine kadar sürdü ve yarımadayı bugüne dek bölünmüş bıraktı."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Demir Perde İniyor: Avrupa’nın Bölünmesi",
+        "paragraphs": [
+          "Savaş dönemi ittifakı zaferden sonra uzun ömürlü olmadı. Üç Büyükler Polonya’nın hükümeti, Almanya’nın geleceği, tazminatlar, İran’daki Sovyet birlikleri ve Sovyetlerin Türkiye’den talepleri konusunda karşı karşıya geldi. Şubat 1946’da Amerikalı diplomat George Kennan, Moskova’dan gönderdiği “Uzun Telgraf”ta Sovyet gücünün iyi niyetle yumuşatılamayacağını, kararlılıkla “çevrelenmesi” gerektiğini savundu; “çevreleme” (containment) ABD politikasının özü oldu. 5 Mart 1946’da Missouri eyaletinin Fulton kasabasında, artık muhalefet lideri olan Winston Churchill, Avrupa’nın üzerine bir “demir perde” indiğini ilan etti. Stalin onu Hitler’e benzetti. Büyük güçler arasında açık savaş dışında her yolla sürdürülen mücadele anlamına gelen “soğuk savaş” deyimini ise 1947’de Amerikalı gazeteci Walter Lippmann yaygınlaştırdı.",
+          "Demir Perde’nin ardında, Kızıl Ordu ve Sovyet gizli polisinin desteklediği komünist partiler iktidarı adım adım ele geçirdi. Polonya’da Ocak 1947 seçimlerine hile karıştırıldı; Macaristan’da komünistler rakiplerini dilim dilim tasfiye etti, liderleri Mátyás Rákosi buna “salam taktiği” diyordu; Romanya Kralı Mihai 30 Aralık 1947’de tahttan çekilmeye zorlandı; Şubat 1948’de bir komünist darbe Çekoslovakya’yı ele geçirdi. Ardından, Macaristan’da 1949’da László Rajk’ın yargılandığı dava gibi göstermelik davalar geldi. Partizanları ülkelerini büyük ölçüde kendi güçleriyle kurtarmış olan Yugoslavya ise ayrı bir yola girdi: Tito Stalin’e kafa tuttu ve Haziran 1948’de Sovyet önderliğindeki Kominform’dan ihraç edildi. Yunanistan’da hükümet ile komünistlerin önderlik ettiği gerillalar arasındaki iç savaş 1946’dan 1949’a kadar sürdü ve on binlerce can aldı.",
+          "Şubat 1947’de iflasın eşiğindeki Britanya, Washington’a artık Yunanistan’ı ve Türkiye’yi destekleyemeyeceğini bildirdi. Başkan Truman 12 Mart’ta Kongre’den iki ülke için 400 milyon dolarlık yardım istedi ve sonradan Truman Doktrini olarak anılacak ilkeyi açıkladı: ABD, boyunduruk altına alınmaya direnen özgür halkları destekleyecekti. Üç ay sonra Marshall Planı geldi. Moskova planı reddetti, Polonya ile Çekoslovakya’yı da geri çekilmeye zorladı; böylece Avrupa’nın siyasi bölünmesini ekonomik bölünme izledi. Çekoslovakya darbesi ve Berlin Ablukası’nın ardından on iki Batılı devlet 4 Nisan 1949’da Washington’da Kuzey Atlantik Antlaşması’nı imzalayarak NATO’yu kurdu; antlaşmanın 5. Maddesi, üyelerden birine yapılan silahlı saldırıyı hepsine yapılmış sayıyordu.",
+          "1949 yılı dengeleri bir kez daha değiştirdi. Sovyetler Birliği 29 Ağustos’ta ilk atom bombasını denedi ve Amerikan tekeline son verdi; 1 Ekim’de de, komünistlerin Çin iç savaşını kazanmasının ardından Mao Zedong Çin Halk Cumhuriyeti’ni ilan etti. Kuzey Kore Haziran 1950’de Güney’i işgal edince Soğuk Savaş Asya’da sıcak bir savaşa dönüştü ve iki blok da yeniden silahlandı. Batı Almanya Mayıs 1955’te NATO’ya katıldı; birkaç gün sonra, 14 Mayıs’ta, Sovyetler Birliği ve uyduları Varşova Paktı’nı kurdu. Avrupa, kabaca 1945 ordularının buluştuğu hat boyunca, 1989 devrimlerine ve 1991’de Sovyetler Birliği’nin dağılmasına kadar kırk yılı aşkın bir süre bölünmüş kalacaktı."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "İmparatorlukların Sonu",
+        "paragraphs": [
+          "Savaş, Avrupa sömürge imparatorluklarına ölümcül bir darbe vurdu. Japonya’nın 1941–42’deki yıldırım fetihleri, milyonlarca Asyalıya İngiliz, Hollandalı ve Fransız yöneticilerin yenilebileceğini göstermişti. Sömürge halkları Müttefikler için de savaşmıştı —2,5 milyon kişiye ulaşan Hindistan Ordusu tarihin en büyük gönüllü ordusuydu— ve bunun karşılığını bekliyorlardı. Britanya ve Fransa savaştan galip ama tükenmiş ve borç içinde çıktı; iki yeni süper güç, ABD ve Sovyetler Birliği ise farklı nedenlerle eski tarz sömürge yönetimine karşıydı. ABD de savaştan önce verdiği sözü tutarak 4 Temmuz 1946’da Filipinler’e bağımsızlık tanıdı.",
+          "En büyük değişim Güney Asya’da yaşandı. 14–15 Ağustos 1947’de İngiliz Hindistanı, Hindistan ve Pakistan adlı iki devlet olarak bağımsızlığını kazandı. Dinî çizgiler boyunca yapılan bölünme, tarihin en büyük göçlerinden birini tetikledi: 12 ila 15 milyon kadar Hindu, Sih ve Müslüman yeni sınırları aştı; topluluklar arası şiddet, birkaç yüz bin ile belki iki milyon arasında insanın ölümüne yol açtı. Katliamları durdurmaya çalışan Mahatma Gandi, 30 Ocak 1948’de Hindu milliyetçisi bir suikastçı tarafından öldürüldü. Birmanya ve Seylan (Sri Lanka) da aynı yıl bağımsızlığına kavuştu.",
+          "Güneydoğu Asya’da milliyetçiler, Japonya’nın teslimiyetinin bıraktığı boşluğu doldurdu. 17 Ağustos 1945’te Sukarno ve Muhammed Hatta Endonezya’nın bağımsızlığını ilan etti. Hollandalılar geri dönebilmek için dört yıl savaştı ve “polis harekâtı” adını verdikleri iki büyük askerî saldırı düzenledi; sonunda başta ABD ve BM olmak üzere uluslararası baskı, onları 27 Aralık 1949’da egemenliği devretmeye zorladı. 2 Eylül 1945’te Hanoi’de Ho Şi Min, Amerikan Bağımsızlık Bildirgesi’nden alıntı yaparak bağımsız bir Vietnam ilan etti. Ne var ki Fransa geri döndü ve Aralık 1946’dan itibaren Birinci Çinhindi Savaşı, Mayıs 1954’te Fransızların Dien Bien Phu’da yenilgisine kadar sürdü. Bu savaş, sonraki Amerikan Vietnam Savaşı’nın habercisiydi.",
+          "Orta Doğu’da Fransız kuvvetleri 1946’da Suriye ve Lübnan’dan çekildi. Milletler Cemiyeti mandasıyla Britanya’nın yönettiği Filistin’de, Holokost’tan sağ kurtulan Yahudiler sığınak arıyor, Yahudi ve Arap toplulukları çatışıyordu; Britanya sorunu BM’ye devretti. 29 Kasım 1947’de Genel Kurul ülkeyi bir Yahudi ve bir Arap devletine bölmeye karar verdi. 14 Mayıs 1948’de David Ben-Gurion İsrail Devleti’ni ilan etti ve komşu Arap devletleri saldırıya geçti. Yaklaşık 700.000 Filistinli Arap kaçtı ya da sürüldü —Filistinliler bu olaya Nekbe, yani “felaket” der— ve sonraki yıllarda yüz binlerce Yahudi, Arap ülkelerinden ayrılarak ya da kaçarak İsrail’e gitti. Afrika’da Fransız kuvvetleri Mayıs 1945’te Cezayir’in Sétif kentindeki bir ayaklanmayı ve 1947’de Madagaskar’daki bir isyanı büyük can kayıplarıyla bastırdı; Afrika sömürgelerinin çoğu ise ancak 1960 civarında bağımsızlığına kavuştu."
+        ]
+      },
+      {
+        "theater": "science-tech",
+        "heading": "Bombayla Yaşamak: Nükleer Çağ",
+        "paragraphs": [
+          "Ağustos 1945’te Hiroşima ve Nagazaki’ye atılan atom bombaları, o yılın sonuna kadar tahminen 110.000 ile 210.000 arasında insanın ölümüne yol açtı. Japonya’da hibakuşa diye anılan hayatta kalanlar, onlarca yıl boyunca hastalıkla, çocuklarının sağlığına dair korkuyla ve toplumsal ayrımcılıkla yaşadı. 1947’de kurulan ve Amerikalıların yönettiği Atom Bombası Kayıpları Komisyonu onları inceledi, ama derin bir kırgınlık yaratacak biçimde tedavi etmedi; işgal sansürü de yıllarca Japonya’da bombalar hakkında yayımlanabilecek şeyleri kısıtladı. Dünya, tek bir silahın koca bir şehri yok edebildiği bir çağa girmişti.",
+          "Bu silahlar denetim altına alınabilir miydi? Haziran 1946’da Amerikalı temsilci Bernard Baruch, BM’ye atom enerjisinin uluslararası denetime bırakılmasını önerdi. Sovyetler Birliği, önce ABD’nin kendi bombalarından vazgeçmesi gerektiğini söyleyerek planı reddetti ve Manhattan Projesi’ne sızmış fizikçi Klaus Fuchs gibi casusların da yardımıyla kendi programını gizlice sürdürdü. Sovyetler Birliği ilk atom bombasını 29 Ağustos 1949’da denedi; onu 1952’de Britanya, 1960’ta Fransa ve 1964’te Çin izledi. 1947’de Manhattan Projesi’nin eski çalışanlarının kurduğu Bulletin of the Atomic Scientists dergisi, “Kıyamet Saati”ni gece yarısına yedi dakika kala ayarladı.",
+          "Ardından silahlanma yarışı geldi. Ocak 1950’de Truman, çok daha yıkıcı yeni bir nükleer silah kuşağı üzerinde çalışılmasını emretti; 1953’e gelindiğinde iki süper güç de bu silahları denemişti. Mart 1954’te Pasifik’teki bir Amerikan denemesinin serpintisi, Japon balıkçı teknesi Beşinci Şanslı Ejder’in (Daigo Fukuryū Maru) mürettebatını etkiledi; denizcilerden biri aylar sonra öldü ve atom saldırısına uğramış tek ülke olan Japonya’da kitlesel bir nükleer karşıtı hareket doğdu. Barış artık caydırıcılığa, yani her nükleer savaşın saldırganı da yok edeceği bilgisine dayanıyordu. Bu dehşet verici bir barıştı; ama 9 Ağustos 1945’ten bu yana hiçbir nükleer silah savaşta kullanılmadı.",
+          "Savaş, bilimi de ulusal gücün temel direklerinden biri hâline getirmişti. Radar, jet motorları, ilk elektronik bilgisayarlar, penisilin ve uzun menzilli roketler savaş dönemi araştırmalarından doğdu; düşman şifrelerini kırmak için yapılan makineler de bilgisayar çağının ataları arasında yer aldı. İki süper güç de Alman bilim insanlarını kendi saflarına kattı: Amerikalılar Wernher von Braun gibi roket mühendislerini ABD’ye getirdi, Sovyetler de yüzlerce uzmanı doğuya götürdü. Bu programlardan Soğuk Savaş’ın füzeleri ve daha sonra, 1957’de Sovyet uydusu Sputnik’le başlayan uzay yarışı doğdu."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Dünya Ekonomisini Yeniden Kurmak",
+        "paragraphs": [
+          "Müttefikler savaş sonrası ekonomiyi daha savaş bitmeden planlamıştı; ticaret savaşlarının ve Büyük Buhran’ın diktatörleri iktidara taşımaya yardım ettiği 1930’ların hatalarını tekrarlamamaya kararlıydılar. Temmuz 1944’te New Hampshire’daki Bretton Woods’ta toplanan 44 ülkenin delegeleri, paraların istikrarını korumak için Uluslararası Para Fonu’nu (IMF) ve yeniden inşa için kredi verecek Uluslararası İmar ve Kalkınma Bankası’nı, yani bugünkü Dünya Bankası’nı kurdu. Her ikisi de 27 Aralık 1945’te resmen hayata geçti. Döviz kurları ABD dolarına, dolar da ons başına 35 dolardan altına bağlandı. 1947’de 23 ülke, ticaretin önündeki engelleri azaltmak için Cenevre’de Gümrük Tarifeleri ve Ticaret Genel Anlaşması’nı (GATT) imzaladı.",
+          "Toparlanma başlangıçta yavaştı. 1946–47’de Avrupa’nın büyük bölümünde yiyecek, kömür ve dolar sıkıntısı vardı. Galip ama iflasın eşiğindeki Britanya büyük bir Amerikan kredisi aldı ve savaş boyunca kaçındığı ekmek karnesini 1946’da uygulamaya koydu; gıda karneleri ancak 1954’te tamamen kalktı. 1946–47’nin sert kışı kıtanın dört bir yanında kanalları ve demiryollarını dondurdu, fabrikaları kapattı. Sovyetler Birliği yıkılan sanayisini kendi yurttaşlarının, mahkûmların ve Alman ile Japon savaş esirlerinin emeğiyle yeniden kurdu; bu arada 1946–47 kıtlığı belki bir milyon ya da daha fazla Sovyet vatandaşının ölümüne yol açtı.",
+          "ABD Dışişleri Bakanı George C. Marshall, 5 Haziran 1947’de Harvard Üniversitesi’nde yaptığı konuşmada, Avrupalılar ortak bir plan hazırlarsa ABD’nin Avrupa’nın toparlanmasına yardım edeceğini açıkladı. Avrupa İmar Programı —Marshall Planı— 1948–1952 arasında, aralarında Britanya, Fransa, İtalya, Batı Almanya, Hollanda, Yunanistan ve Türkiye’nin de bulunduğu Batı Avrupa ülkelerine hibe ve kredi olarak yaklaşık 13 milyar dolar sağladı. Sovyetler Birliği katılmayı reddetti, uydularını da reddetmeye zorladı ve 1949’da kendi Karşılıklı Ekonomik Yardımlaşma Konseyi’ni (Comecon) kurdu. Tarihçiler Marshall Planı’nın toparlanmadaki payını hâlâ tartışıyor; ama plan dolar kıtlığını hafifletti, güveni yeniden tesis etti ve Avrupalıları işbirliğine yöneltti.",
+          "İşbirliği kısa sürede yeni bir şeye dönüştü. 9 Mayıs 1950’de Fransa Dışişleri Bakanı Robert Schuman, iki ülke arasında savaşın “yalnızca düşünülemez değil, maddi olarak da imkânsız” hâle gelmesi için Fransız ve Alman kömür ve çelik üretiminin ortak bir yönetime bırakılmasını önerdi. Ortaya çıkan altı ülkeli Avrupa Kömür ve Çelik Topluluğu (1951), bugünkü Avrupa Birliği’nin tohumu oldu. 1948 para reformundan ve dış borçlarını yarıya indiren 1953 tarihli bir anlaşmadan güç alan Batı Almanya “ekonomik mucize”sine başladı; 1949’daki sert mali reformların ardından Japonya, Kore Savaşı sırasında bir tedarikçi olarak hızla büyüdü. Britanya 1948’de Ulusal Sağlık Hizmeti’ni (NHS) kurdu. 1918’den sonrakinin aksine galipler, yenilenleri sıkıştırmak yerine yeniden ayağa kaldırmayı seçti."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Hafıza ve Anma",
+        "paragraphs": [
+          "Her millet kendi savaşını hatırladı. Sovyetler Birliği’nde “Büyük Vatanseverlik Savaşı” devletin kurucu anlatısına dönüştü; ne var ki generallerinin saygınlığından çekinen Stalin, 1947’de Zafer Günü’nü (9 Mayıs) sıradan bir iş günü yaptı; gün ancak 1965’te yeniden resmî tatil oldu. Britanya, 1940’ta tek başına direndiği “en parlak saatini” hatırladı. Fransa ve işgal edilen diğer ülkeler uzun süre işbirlikçiliği değil direnişi hatırlamayı tercih etti; Amerikalı tarihçi Robert Paxton’ın Vichy Fransası üzerine 1972 tarihli çalışması bu rahatlatıcı anlatıyı kırmakta büyük rol oynadı.",
+          "Batı Almanya’da savaş sonrasının ilk yılları hesaplaşmadan çok sessizlik ve kendine acımayla geçti. Değişim yavaş geldi: 1958’de Ulm’da eski Einsatzgruppen mensuplarının yargılandığı dava, aynı yıl Nazi suçlarını soruşturmak üzere kurulan merkezî büro, 1961’deki Eichmann davası ve 1963–65 Frankfurt Auschwitz davaları. 7 Aralık 1970’te Şansölye Willy Brandt, Varşova Gettosu Ayaklanması anıtının önünde diz çöktü. 8 Mayıs 1985’te Cumhurbaşkanı Richard von Weizsäcker, Almanya’nın teslim olduğu günü bir “kurtuluş günü” olarak nitelendirdi. Almanlar bu uzun ve acılı çabaya bir ad verdi: Vergangenheitsbewältigung, yani “geçmişle hesaplaşma”. Avrupa’nın Katledilen Yahudileri Anıtı 2005’te Berlin’in tam kalbinde açıldı.",
+          "Japonya’da hafıza, ülkenin başkalarına yaşattığı acılardan çok, başta Hiroşima ve Nagazaki olmak üzere kendi acıları üzerinde yoğunlaştı. Her 6 Ağustos’ta Hiroşima Barış Anıtı Parkı’nda düzenlenen törenle ölüler anılıyor; parkın yanındaki yıkık Atom Bombası Kubbesi 1996’da UNESCO Dünya Mirası Listesi’ne alındı. Ancak mahkûm edilmiş on dört A sınıfı savaş suçlusunun 1978’de Tokyo’daki Yasukuni Tapınağı’nda anılanlar arasına katılması, Japon liderlerin tapınağı ziyaretlerini Çin ve Kore’de kalıcı bir öfke kaynağına dönüştürdü. 1993’te “teselli kadınları” hakkında yapılan açıklama ve Başbakan Murayama’nın 1995 bildirisi gibi resmî özürler, okul kitapları üzerine süren tartışmalarla yan yana var oldu. Çin’de Nankin Katliamı Anma Salonu 1985’te açıldı.",
+          "Holokost’un hafızası, zamanla pek çok kişinin kaçındığı bir konudan ahlaki bir mihenk taşına dönüştü. Polonya 1947’de Auschwitz-Birkenau’yu devlet müzesine çevirdi; aynı yıl yayımlanan Anne Frank’ın Hatıra Defteri milyonlarca okura bir yüz ve bir ses verdi; İsrail 1953’te Yad Vaşem’i kurdu. Kurum, Yahudileri kurtarmak için hayatını tehlikeye atan Yahudi olmayanları “Uluslar Arasında Adil İnsan” unvanıyla onurlandırır; bunlar arasında 1944’te Rodos’taki Yahudileri koruyan Türk konsolosu Selahattin Ülkümen de vardır ve 1989’da bu unvana layık görülmüştür. 2005’te Birleşmiş Milletler, 1945’te Auschwitz’in kurtarılışının yıl dönümü olan 27 Ocak’ı Uluslararası Holokost Anma Günü ilan etti. Bugün savaşın son tanıkları birer birer aramızdan ayrılıyor; geriye onların kayda geçmiş tanıklıkları, arşivler, müzeler ve mezarlıklar —ve doğru hatırlama yükümlülüğü— kalıyor."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Sovyet Baskısından NATO’ya",
+      "paragraphs": [
+        "Savaşın sonu Türkiye için yeni bir tehlike getirdi. Mart 1945’te Sovyetler Birliği, 1925 tarihli Türk-Sovyet Dostluk ve Tarafsızlık Antlaşması’nı yenilemeyeceğini bildirdi. Haziran’da Dışişleri Bakanı Molotov, Türkiye’nin Moskova Büyükelçisi Selim Sarper’e yeni bir antlaşmanın ancak Boğazlarda Sovyet üsleri ve 1878’den 1918’e kadar Rus İmparatorluğu’na ait olan Kars ile Ardahan’ın iadesi karşılığında mümkün olacağını söyledi. 7 Ağustos 1946 tarihli bir Sovyet notası, Boğazların yalnızca Karadeniz devletlerince yönetilmesini ve Türkiye ile SSCB tarafından ortaklaşa savunulmasını istedi. Ankara, ABD ve Britanya’nın kararlı desteğiyle bu talepleri reddetti; bu desteğin simgesi, Nisan 1946’da USS Missouri zırhlısının İstanbul ziyaretiydi. Büyük bir orduyu seferber hâlde tutmak ekonomiyi yıllarca zorladı; Moskova taleplerinden resmen ancak Stalin’in ölümünden sonra, Mayıs 1953’te vazgeçti.",
+        "Ülke içinde siyasi sistem değişti. Savaş yıllarının sıkıntıları —yüksek fiyatlar, ekmek karnesi, 1942’deki Varlık Vergisi— hoşnutsuzluk yaratmıştı; demokrasilerin zaferi de tek parti yönetimini savunmayı zorlaştırıyordu. Haziran 1945’te dört CHP milletvekili, Celal Bayar, Adnan Menderes, Refik Koraltan ve Fuat Köprülü, demokratik reformlar isteyen “Dörtlü Takrir”i verdi; Cumhurbaşkanı İsmet İnönü muhalefet partilerine izin verileceğinin işaretini verdi. Demokrat Parti 7 Ocak 1946’da kuruldu. Açık oy ve gizli tasnif usulüyle yapılan 21 Temmuz 1946 erken seçimi, hile iddiaları arasında Cumhuriyet Halk Partisi’ni (CHP) güçlü biçimde iktidarda bıraktı. Ancak İnönü’nün 1947 tarihli “12 Temmuz Beyannamesi” muhalefetin haklarını güvence altına aldı; 1950’de çıkarılan yeni seçim kanunu yargı denetiminde gizli oy ve açık tasnifi getirdi ve 14 Mayıs 1950’de Demokratlar ezici bir zafer kazandı. İnönü iktidarı barışçıl biçimde devretti; Celal Bayar cumhurbaşkanı, Adnan Menderes başbakan oldu.",
+        "Türkiye kendini Batı’ya da sıkıca bağladı. Mart 1947’de Truman Doktrini kapsamında istenen 400 milyon doların 100 milyonu, büyük ölçüde askerî teçhizat ve eğitim olarak Türkiye’ye ayrıldı; yardım anlaşması 12 Temmuz 1947’de Ankara’da imzalandı. Türkiye 1948’de Avrupa Ekonomik İşbirliği Örgütü’nün kurucu üyeleri arasında yer aldı ve Marshall yardımı aldı; bu yardım traktörler, yollar ve tarım makineleri için kullanıldı ve kırsalı dönüştürmeye başladı. 1949’da da yeni kurulan Avrupa Konseyi’ne katıldı.",
+        "Belirleyici adım Kore’de atıldı. NATO 1949’da Türkiye olmadan kurulmuş, Ankara’nın ilk katılım talepleri geri çevrilmişti. Kuzey Kore’nin saldırısının ardından Menderes hükümeti 25 Temmuz 1950’de —muhalefetin eleştirdiği biçimde, Meclis’in oyuna başvurmadan— Tuğgeneral Tahsin Yazıcı komutasında yaklaşık 4.500 kişilik bir tugayı BM komutası altında savaşmak üzere gönderme kararı aldı. Tugay Ekim’de Kore’ye ulaştı ve Kasım 1950’nin sonlarında, büyük Çin taarruzu sırasında Kunuri’de ağır kayıplar pahasına verdiği geri çekilme muharebesiyle Müttefikler arasında geniş takdir topladı. Kore’de toplam 21.000 kadar Türk askeri görev yaptı ve bunların 700’ü aşkını şehit düştü. Bu fedakârlık NATO’nun kapısını aralamaya yardım etti: 18 Şubat 1952’de Türkiye, Yunanistan’la birlikte ittifakın üyesi oldu."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Biz Birleşmiş Milletler halkları, hayatımız içinde iki kez insanlığa tarif edilemez acılar yaşatan savaş belasından gelecek kuşakları korumaya kararlı olarak…",
+        "speaker": "Birleşmiş Milletler Şartı",
+        "role": "Başlangıç bölümü",
+        "date": "1945-06-26",
+        "context": "26 Haziran 1945’te San Francisco’da imzalanan Şart’ın açılış sözleri (çeviri); Şart, BM’nin doğduğu gün olan 24 Ekim 1945’te yürürlüğe girdi.",
+        "sourceIds": [
+          "e00-009"
+        ]
+      },
+      {
+        "quote": "Mahkûm edip cezalandırmak istediğimiz kötülükler öylesine hesaplı, öylesine habis ve öylesine yıkıcıdır ki, uygarlık bunların görmezden gelinmesine katlanamaz; çünkü tekrarlanmalarından sağ çıkamaz.",
+        "speaker": "Robert H. Jackson",
+        "role": "Nürnberg’de ABD Başsavcısı, ABD Yüksek Mahkemesi Yargıcı",
+        "date": "1945-11-21",
+        "context": "Nürnberg’deki Uluslararası Askerî Mahkeme önünde iddia makamının açılış konuşması (çeviri).",
+        "sourceIds": [
+          "e00-007",
+          "e00-006"
+        ]
+      },
+      {
+        "quote": "Baltık’taki Stettin’den Adriyatik’teki Trieste’ye kadar kıtanın üzerine bir demir perde indi.",
+        "speaker": "Winston Churchill",
+        "role": "Eski İngiltere Başbakanı, Muhalefet Lideri",
+        "date": "1946-03-05",
+        "context": "Missouri’nin Fulton kasabasındaki Westminster College’da, kürsüde Başkan Truman da varken yaptığı “Barışın Dayanakları” (The Sinews of Peace) konuşması (çeviri).",
+        "sourceIds": [
+          "e00-012"
+        ]
+      },
+      {
+        "quote": "Silahlı azınlıkların ya da dış baskıların boyunduruk altına alma girişimlerine direnen özgür halkları desteklemenin Amerika Birleşik Devletleri’nin politikası olması gerektiğine inanıyorum.",
+        "speaker": "Harry S. Truman",
+        "role": "ABD Başkanı",
+        "date": "1947-03-12",
+        "context": "Yunanistan ve Türkiye için 400 milyon dolarlık yardım istediği, Kongre’nin ortak oturumuna hitaben yaptığı konuşma — Truman Doktrini (çeviri).",
+        "sourceIds": [
+          "e00-013"
+        ]
+      },
+      {
+        "quote": "Politikamız herhangi bir ülkeye ya da doktrine karşı değil; açlığa, yoksulluğa, çaresizliğe ve kaosa karşıdır.",
+        "speaker": "George C. Marshall",
+        "role": "ABD Dışişleri Bakanı",
+        "date": "1947-06-05",
+        "context": "Harvard Üniversitesi’nde Avrupa’nın toparlanması için Amerikan yardımı önerdiği mezuniyet töreni konuşması — Marshall Planı’nın doğuşu (çeviri).",
+        "sourceIds": [
+          "e00-014"
+        ]
+      },
+      {
+        "quote": "Bütün insanlar hür, haysiyet ve haklar bakımından eşit doğarlar.",
+        "speaker": "İnsan Hakları Evrensel Beyannamesi",
+        "role": "Madde 1",
+        "date": "1948-12-10",
+        "context": "BM Genel Kurulu’nun Paris’teki Palais de Chaillot’da kabul ettiği Beyanname’nin 1. maddesinin ilk cümlesi (yaygın Türkçe çevirisiyle).",
+        "sourceIds": [
+          "e00-010",
+          "e00-036"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Keith Lowe",
+        "work": "Savage Continent: Europe in the Aftermath of World War II (2012)",
+        "point": "Lowe, savaşın Mayıs 1945’te derli toplu biçimde sona ermediğini savunur. Sonraki yıllarda Avrupa’nın geniş bölümleri intikam cinayetlerinin, etnik temizliğin ve iç savaşların yaşandığı kanunsuz bir coğrafyaydı; istikrarlı savaş sonrası düzen, bu şiddetin enkazı üzerine kuruldu.",
+        "sourceIds": [
+          "e00-001"
+        ]
+      },
+      {
+        "historian": "Tony Judt",
+        "work": "Postwar: A History of Europe Since 1945 (2005)",
+        "point": "Judt’a göre savaş sonrası Avrupa’nın istikrarı kısmen savaşın ve sürgünlerin gerçekleştirdiği acımasız etnik “ayrıştırmaya”, kısmen de savaş dönemindeki işbirlikçilik ve Yahudilerin akıbeti hakkındaki işe gelen bir sessizliğe dayanıyordu; Avrupa bu geçmişle ancak onlarca yıl sonra tam anlamıyla yüzleşti.",
+        "sourceIds": [
+          "e00-002"
+        ]
+      },
+      {
+        "historian": "John W. Dower",
+        "work": "Embracing Defeat: Japan in the Wake of World War II (1999)",
+        "point": "Dower, pek çok sıradan Japonun işgal reformlarını aşağıdan benimsediğini gösterir; ancak Amerikalıların İmparator Hirohito’yu her türlü hesap verme yükümlülüğünden koruma kararının, Japonya’da savaş sorumluluğu meselesini onlarca yıl boyunca bulanıklaştırdığını savunur.",
+        "sourceIds": [
+          "e00-003"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "Blood and Ruins: The Great Imperial War, 1931–1945 (2021)",
+        "point": "Overy, İkinci Dünya Savaşı’nı toprak imparatorluğu uğruna yapılmış son büyük savaş olarak yorumlar. Savaşın sonucu imparatorluk fikrinin kendisini itibarsızlaştırdı ve Asya ile Afrika’daki Avrupa sömürge düzenlerinin çöküşünü hızlandırdı.",
+        "sourceIds": [
+          "e00-004"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 70–85 milyon",
+        "label": "Savaşta dünya genelinde ölenler; çoğu sivil (tahminler farklılık gösterir)"
+      },
+      {
+        "value": "≈ 24–27 milyon",
+        "label": "Sovyet kayıpları — savaşın en büyük ulusal kaybı"
+      },
+      {
+        "value": "≈ 6 milyon",
+        "label": "Holokost’ta katledilen Yahudiler"
+      },
+      {
+        "value": "12–14 milyon",
+        "label": "Orta ve Doğu Avrupa’dan kaçan ya da sürülen Almanlar"
+      },
+      {
+        "value": "22’de 12",
+        "label": "Nürnberg’deki ana davada ölüm cezasına çarptırılan sanıklar (biri gıyabında)"
+      },
+      {
+        "value": "48–0",
+        "label": "İnsan Hakları Evrensel Beyannamesi’nin BM’deki kabul oyu (8 çekimser)"
+      },
+      {
+        "value": "≈ 13 milyar $",
+        "label": "1948–1952 arasında Batı Avrupa’ya verilen Marshall yardımı"
+      },
+      {
+        "value": "≈ 21.000",
+        "label": "1950–1953 arasında Kore’de görev yapan Türk askeri; 700’ü aşkını şehit düştü"
+      }
+    ],
+    "whyItMatters": "1945’ten sonraki yıllar, bugün hâlâ içinde yaşadığımız dünyanın büyük bölümünü kurdu. Birleşmiş Milletler, liderlerin saldırı savaşı ve insanlığa karşı suçlardan yargılanabileceği ilkesi, Soykırım Sözleşmesi ve İnsan Hakları Evrensel Beyannamesi doğrudan savaşın dehşetinden doğdu. Avrupa’nın ve Asya’nın bölünmesi, NATO, nükleer dehşet dengesi ve bugünkü devletlerin çoğunu doğuran sömürge imparatorluklarının sonu da öyle. Cezalandırılmak yerine yeniden inşa edilen Batı Avrupa ve Japonya müreffeh demokrasilere dönüştü. Türkiye için savaş sonrası yıllar hem gerçek bir Sovyet tehdidi hem de çifte bir dönüşüm getirdi: içeride çok partili demokrasi, dışarıda Batı ittifakına üyelik. Savaşın bedelini, galiplerin suçları da dahil olmak üzere, dürüstçe hatırlamak bu mirasın bir parçası olmaya devam ediyor."
+  },
+  "sourceIds": [
+    "e00-001",
+    "e00-002",
+    "e00-003",
+    "e00-004",
+    "e00-005",
+    "e00-006",
+    "e00-007",
+    "e00-008",
+    "e00-009",
+    "e00-010",
+    "e00-011",
+    "e00-012",
+    "e00-013",
+    "e00-014",
+    "e00-015",
+    "e00-016",
+    "e00-017",
+    "e00-018",
+    "e00-019",
+    "e00-020",
+    "e00-021",
+    "e00-022",
+    "e00-023",
+    "e00-024",
+    "e00-025",
+    "e00-026",
+    "e00-027",
+    "e00-028",
+    "e00-029",
+    "e00-030",
+    "e00-031",
+    "e00-032",
+    "e00-033",
+    "e00-034",
+    "e00-035",
+    "e00-036",
+    "e00-037",
+    "e00-038",
+    "e00-039",
+    "e00-040",
+    "e00-041",
+    "e00-042",
+    "e00-043",
+    "e00-044",
+    "e00-045",
+    "e00-046",
+    "e00-047",
+    "e00-048",
+    "e00-049",
+    "e00-050",
+    "e00-051",
+    "e00-052",
+    "e00-053",
+    "e00-054",
+    "e00-055",
+    "e00-056",
+    "e00-057",
+    "e00-058",
+    "e00-059",
+    "e00-060",
+    "e00-061",
+    "e00-062",
+    "e00-063",
+    "e00-064"
+  ]
+}

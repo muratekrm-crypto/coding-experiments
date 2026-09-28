@@ -1,0 +1,723 @@
+{
+  "id": "1943-09",
+  "year": 1943,
+  "month": 9,
+  "theaters": [
+    "mediterranean",
+    "diplomacy",
+    "balkans",
+    "resistance",
+    "europe-east",
+    "holocaust",
+    "pacific",
+    "china",
+    "turkey"
+  ],
+  "en": {
+    "title": "Italy Changes Sides — and Germany Takes It Over",
+    "dek": "Italy surrendered, the Allies landed at Salerno, Germany seized most of the country and freed Mussolini, and the Red Army raced to the Dnieper.",
+    "summary": [
+      "On 8 September 1943 the world learned that Italy had surrendered. The armistice had been signed in secret five days earlier, but when it was announced the Italian government had prepared almost nothing. King Victor Emmanuel III and Marshal Badoglio fled Rome, leaving the army without clear orders. Germany, which had expected the betrayal, struck at once: in Operation Achse its troops disarmed about a million Italian soldiers, occupied Rome and shipped hundreds of thousands of prisoners to Germany. Where Italians resisted, as on the Greek island of Kefalonia, they were crushed and thousands were massacred after surrendering. The Italian fleet escaped to Malta, and on 12 September German paratroopers freed Mussolini from his mountain prison, allowing Hitler to set him up at the head of a puppet 'Italian Social Republic' in the north.",
+      "The Allies, meanwhile, landed on the Italian mainland — in Calabria on 3 September and at Salerno on 9 September, where German counter-attacks nearly drove them back into the sea. By the month's end the people of Naples had risen against the Germans. In the Aegean, British troops occupied Kos, Leros and Samos, just off the Turkish coast, in a gamble that Churchill hoped might bring Turkey into the war. On the Eastern Front the Red Army liberated the Donbas, Bryansk, Poltava and Smolensk, and seized the first bridgeheads across the Dnieper. In New Guinea, Australian and American forces took Lae in a model combined operation."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-09-03",
+        "text": "At Cassibile in Sicily, General Giuseppe Castellano and General Walter Bedell Smith secretly sign the 'short' Italian armistice; the British Eighth Army crosses the Strait of Messina into Calabria."
+      },
+      {
+        "date": "1943-09-04",
+        "text": "The Australian 9th Division lands east of Lae in New Guinea, Australia's first large amphibious assault since Gallipoli."
+      },
+      {
+        "date": "1943-09-05",
+        "text": "US paratroopers seize the airfield at Nadzab in New Guinea; Australian troops are flown in behind them."
+      },
+      {
+        "date": "1943-09-08",
+        "text": "Soviet troops liberate Stalino (Donetsk), the centre of the Donbas coal basin."
+      },
+      {
+        "date": "1943-09-08",
+        "text": "At 18:30 Eisenhower announces Italy's surrender on Radio Algiers; at 19:42 Badoglio confirms it on Italian radio. Germany launches Operation Achse to disarm the Italian forces."
+      },
+      {
+        "date": "1943-09-09",
+        "text": "Operation Avalanche: the US Fifth Army under Mark Clark lands at Salerno; British airborne troops land by sea at Taranto."
+      },
+      {
+        "date": "1943-09-09",
+        "text": "Before dawn, the king, Badoglio and the military chiefs flee Rome for Pescara and then Brindisi; in Rome, anti-Fascist parties form the Committee of National Liberation (CLN)."
+      },
+      {
+        "date": "1943-09-09",
+        "text": "German aircraft sink the Italian battleship Roma with radio-guided bombs as the fleet sails to surrender; about 1,400 men die, including Admiral Carlo Bergamini. Iran declares war on Germany."
+      },
+      {
+        "date": "1943-09-10",
+        "text": "After fighting at the Porta San Paolo and elsewhere, Rome surrenders to German forces."
+      },
+      {
+        "date": "1943-09-11",
+        "text": "Admiral Cunningham reports that the Italian battle fleet lies at anchor under the guns of Malta; on Rhodes, the Italian garrison capitulates to a much smaller German force."
+      },
+      {
+        "date": "1943-09-12",
+        "text": "German paratroopers and SS commandos land by glider at the Campo Imperatore hotel on the Gran Sasso and free Mussolini without a shot being fired."
+      },
+      {
+        "date": "1943-09-13",
+        "text": "Chiang Kai-shek is elected Chairman of the National Government of China; Free French troops begin landing in Corsica."
+      },
+      {
+        "date": "1943-09-13",
+        "text": "German counter-attacks at Salerno reach within a few kilometres of the beaches; Clark considers re-embarking part of his forces."
+      },
+      {
+        "date": "1943-09-14",
+        "text": "Mussolini is flown to Hitler's headquarters in East Prussia."
+      },
+      {
+        "date": "1943-09-15",
+        "text": "Hitler allows Army Group South to retreat behind the Dnieper; on Kefalonia, heavy fighting begins between the Italian Acqui Division and German troops."
+      },
+      {
+        "date": "1943-09-16",
+        "text": "The Fifth and Eighth Armies link up south of Salerno; the battleship Warspite is badly damaged by a guided bomb; Soviet forces liberate Novorossiysk."
+      },
+      {
+        "date": "1943-09-17",
+        "text": "The Red Army liberates Bryansk."
+      },
+      {
+        "date": "1943-09-18",
+        "text": "Mussolini speaks on the radio from Munich, announcing the return of Fascism."
+      },
+      {
+        "date": "1943-09-21",
+        "text": "Soviet troops liberate Chernigov; the first units reach the Dnieper north and south of Kiev."
+      },
+      {
+        "date": "1943-09-22",
+        "text": "The Acqui Division surrenders on Kefalonia; in the following days German troops murder thousands of its officers and men. Australian troops land at Finschhafen."
+      },
+      {
+        "date": "1943-09-22",
+        "text": "British midget submarines attack the battleship Tirpitz in a Norwegian fjord, putting her out of action for months."
+      },
+      {
+        "date": "1943-09-23",
+        "text": "Mussolini proclaims a new Fascist state in German-occupied northern Italy, later called the Italian Social Republic; the Red Army liberates Poltava."
+      },
+      {
+        "date": "1943-09-23",
+        "text": "The Germans begin the final liquidation of the Vilna ghetto; members of the Jewish underground escape to the forests."
+      },
+      {
+        "date": "1943-09-24",
+        "text": "General Antonio Gandin, commander of the Acqui Division, is murdered by the Germans on Kefalonia; a Soviet airborne drop at the Bukrin bend of the Dnieper fails."
+      },
+      {
+        "date": "1943-09-25",
+        "text": "Soviet troops liberate Smolensk, the ancient city on the road to Moscow."
+      },
+      {
+        "date": "1943-09-26",
+        "text": "SS officer Herbert Kappler demands 50 kg of gold from the Jewish community of Rome within 36 hours, promising safety in return."
+      },
+      {
+        "date": "1943-09-27",
+        "text": "The 'Four Days of Naples' begin: citizens rise against the German occupiers. The British take the Foggia airfields."
+      },
+      {
+        "date": "1943-09-29",
+        "text": "Eisenhower and Badoglio sign the 'long armistice' aboard HMS Nelson at Malta."
+      },
+      {
+        "date": "1943-09-30",
+        "text": "An Imperial Conference in Tokyo adopts an 'absolute national defence sphere', accepting that outlying garrisons will be used to buy time."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "diplomacy",
+        "heading": "Italy Surrenders — and Its Leaders Run",
+        "paragraphs": [
+          "Since Mussolini's fall, the Badoglio government had been playing a double game: assuring Berlin of its loyalty while sending emissaries to the Allies. On 3 September, in an olive grove at Cassibile in Sicily, General Giuseppe Castellano signed a short armistice with General Walter Bedell Smith, Eisenhower's chief of staff. Italy accepted unconditional surrender. The Italians hoped the Allies would land near Rome in great strength and protect the capital; the Allies, short of ships, planned a landing much further south, at Salerno, and a daring drop of American paratroopers on Rome's airfields.",
+          "The drop was cancelled at the last moment after an American general, Maxwell Taylor, slipped secretly into Rome and found the Italian army neither ready nor willing to help. Badoglio asked for the announcement to be postponed. Eisenhower refused. At 18:30 on 8 September he told the world over Radio Algiers that the Italian government had surrendered its armed forces unconditionally. More than an hour later Badoglio read his own proclamation on Italian radio: Italian forces were to cease all hostilities against the Anglo-Americans, but would react to attacks 'from any other quarter' — a phrase that left soldiers to guess whether they should fight the Germans.",
+          "Before dawn on 9 September the king, Badoglio and the chiefs of the armed forces left Rome by car for the Adriatic coast and sailed to Brindisi, in the south, under Allied protection. They left behind no clear orders for the army of about two million men in Italy, France, the Balkans and the Aegean. Some commanders fought, many simply disbanded their units, and hundreds of thousands of soldiers took off their uniforms and tried to walk home. In Rome, Italian troops and civilians fought the Germans at the Porta San Paolo, but the city surrendered on 10 September.",
+          "The navy was the exception. Obeying the armistice, the main fleet sailed from La Spezia and Taranto to surrender to the Allies. On 9 September German bombers attacked it off Sardinia with new radio-guided bombs and sank the flagship, the battleship Roma, with the loss of about 1,400 men, including the fleet commander, Admiral Carlo Bergamini. The rest reached Malta, and on 11 September Admiral Andrew Cunningham informed the Admiralty that the Italian battle fleet lay at anchor under the guns of the fortress. After three years of battles in the Mediterranean, it was a moment of quiet triumph."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Salerno: A Beachhead in Peril",
+        "paragraphs": [
+          "The Allied invasion of mainland Italy came in stages. On 3 September Montgomery's Eighth Army crossed the Strait of Messina into Calabria, meeting little resistance but advancing slowly over demolished roads. On 9 September came the main blow, Operation Avalanche: the US Fifth Army under Lieutenant General Mark Clark, with one American and one British corps, landed in the Gulf of Salerno, south of Naples. The same day British airborne troops came ashore by sea at the great naval base of Taranto. Many soldiers had heard the news of Italy's surrender on the way and expected an easy landing.",
+          "They were wrong. German forces had been ready for weeks, and the 16th Panzer Division was waiting on the hills above the beaches. The Allies got ashore, but the beachhead was shallow and split by the Sele River between the two corps. Field Marshal Albert Kesselring, the German commander in the south, rushed in reinforcements. On 12–14 September German tanks and infantry counter-attacked into the gap and came within a few kilometres of the sea. For a time Clark's headquarters even prepared plans to re-embark part of the force.",
+          "The crisis was mastered by firepower and reinforcements. Allied warships, including battleships, fired close-range support against German attacks; bombers pounded the roads behind the front; and American paratroopers of the 82nd Airborne Division were dropped straight into the beachhead at night. The Germans hit back with radio-guided bombs that badly damaged the battleship Warspite on 16 September. That day the leading units of the Eighth Army, coming up from the south, made contact with the Fifth Army. Kesselring began a fighting withdrawal northwards.",
+          "The Germans left destruction behind them. In Naples they wrecked the port, water and power supplies and rounded up men for forced labour. On 27 September the people of the city rose against them. For four days, known ever since as the 'Four Days of Naples', civilians, many of them teenagers, fought German troops in the streets, and the occupiers withdrew. On the Adriatic side, the British had taken the airfields around Foggia on 27 September, from which Allied bombers would soon strike southern Germany, Austria and the Balkans. The Allies entered Naples on 1 October."
+        ]
+      },
+      {
+        "theater": "balkans",
+        "heading": "Operation Achse and the Massacre on Kefalonia",
+        "paragraphs": [
+          "Hitler had never trusted the Badoglio government. For weeks German divisions had been moving into Italy, and plans for Operation Achse ('Axis') were ready. When the armistice was announced, German troops moved at once against their former allies from southern France to Greece. Italian units that were isolated and without orders were surrounded and disarmed, often after being promised that they could go home. In a few days about a million Italian soldiers were disarmed. Some joined the Germans; most refused. Around 600,000 were deported to Germany, where they were classed as 'military internees' — denied the protection of prisoners of war and forced to work in harsh conditions. Tens of thousands of them died.",
+          "Where Italians resisted, the Germans treated them as traitors. On the Greek island of Kefalonia, the Acqui Division under General Antonio Gandin — about 11,000 men — was ordered by the Germans to hand over its weapons. After days of tense negotiations, and with many of his officers and men demanding to fight, Gandin refused. From 15 September German mountain troops, supported by dive bombers, attacked. The Italians had no air cover and no help from the Allies. On 22 September the division surrendered.",
+          "What followed was one of the worst mass crimes committed against prisoners of war in the European war. Acting on Hitler's order that Italian officers who resisted were to be put to death, German troops killed Gandin on 24 September, together with most of his officers, and thousands of ordinary soldiers were killed after they had laid down their arms. Estimates of the total Italian dead on the island, in the fighting and the massacres, run into several thousand; later, more prisoners drowned when ships taking them to the mainland struck mines. Similar killings of captured Italian officers took place on Corfu and, in October, on Kos.",
+          "In Yugoslavia, Albania and Greece, the collapse of Italy's armies changed the balance between the occupiers and the resistance. Tito's Yugoslav Partisans seized huge quantities of Italian weapons, equipment and supplies, and some Italian soldiers joined them, forming their own units. In Greece and Albania, too, Italian soldiers fled into the mountains or went over to local guerrillas. For the Germans, the need to replace the Italian occupation forces across the Balkans tied down divisions they could not spare."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Mussolini Rescued, a Puppet Republic, and the Birth of the Resistance",
+        "paragraphs": [
+          "After his arrest Mussolini had been moved from island to island and then to the Campo Imperatore, a ski hotel high in the Gran Sasso mountains of the Abruzzo, reachable only by cable car. Hitler ordered his rescue. On 12 September German paratroopers, accompanied by the SS commando officer Otto Skorzeny, landed by glider on a meadow beside the hotel. The Italian guards, confused and without orders, did not resist. Mussolini was flown off the mountain in a tiny Fieseler Storch aircraft and taken via Vienna and Munich to Hitler's headquarters.",
+          "The Duce who met Hitler on 14 September was a tired and sick man, but Hitler wanted a Fascist government to give legitimacy to the German occupation. On 18 September Mussolini spoke on the radio from Munich, and on 23 September he proclaimed a new Fascist state in the north, later named the Italian Social Republic, often called the 'Republic of Salò' after the town on Lake Garda where several of its ministries were based. In reality it was a puppet: the Germans controlled its territory, its economy and its army, and annexed de facto the north-eastern provinces around Trieste and Bolzano.",
+          "Against both the Germans and the new Fascist regime, Italians began to organise resistance. On 9 September the anti-Fascist parties in Rome — from Communists and Socialists to Christian Democrats and Liberals — formed the Committee of National Liberation (CLN). Former soldiers who refused to serve the Germans, young men avoiding conscription, and political activists took to the mountains. The first partisan bands appeared in the Alps and Apennines in September and October. The historian Claudio Pavone later described the struggle that followed as three wars in one: a war of liberation, a civil war between Italians and a class war.",
+          "For ordinary Italians, 8 September became a byword for chaos and humiliation. The state seemed to dissolve overnight: the king had fled, the army had disintegrated, and the country was divided between the Allies in the south, the Germans and the Fascist republic in the north. The journalist and historian Ernesto Galli della Loggia later called it 'the death of the fatherland'. Yet from the same collapse emerged the resistance movement that would shape the Italian Republic after the war."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "The Dodecanese: Churchill's Aegean Gamble",
+        "paragraphs": [
+          "The Dodecanese, a chain of islands in the south-eastern Aegean, had been Italian since 1912. Some lie only a few kilometres off the Turkish coast: Kos faces Bodrum, and nearby Samos — a Greek island occupied by Italy since 1941 — is separated from Anatolia by a strait barely two kilometres wide. Rhodes, the largest, had good airfields; Leros had a fine naval base. Churchill had long dreamed of seizing them. With airfields in the Aegean, he argued, the Allies could strike the Balkans, open a supply route to the Black Sea and perhaps persuade Turkey to enter the war.",
+          "Everything depended on Rhodes. When Italy surrendered, a British officer, Major the Earl Jellicoe, parachuted onto the island to persuade the Italian governor, Admiral Inigo Campioni, to join the Allies. But a smaller, determined German division struck first, and on 11 September the Italian garrison of Rhodes capitulated. The British went ahead anyway. In the following days small forces were flown and shipped to Kos, Leros, Samos and several smaller islands, where the Italian garrisons welcomed them. Churchill urged his commanders to improvise and dare.",
+          "The weakness of the plan was in the air. Eisenhower and his commanders, focused on Salerno and the campaign in Italy, refused to divert more than a few aircraft or ships from the central Mediterranean, and the Americans regarded the Aegean as a distraction from the main effort. The only airfield the British held was on Kos, within easy range of German bombers based in Greece, Crete and now Rhodes. By late September German aircraft were attacking Kos and Leros daily, and the Luftwaffe controlled the skies over the eastern Aegean.",
+          "Supplying the islands meant running small ships and local sailing boats, known as caiques, along the Turkish coast at night, sometimes sheltering in Turkish waters. Neutral Turkey watched this war on its doorstep with great care. Ankara did not want to provoke Germany, but it quietly tolerated British movements along its shores. The Germans were preparing a counter-stroke, and in the first days of October they would land on Kos. The Aegean gamble, launched with so much hope in September, was heading for defeat."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "The Race to the Dnieper",
+        "paragraphs": [
+          "After Kharkov, the Red Army kept up relentless pressure all along the front. In early September the Southern and Southwestern Fronts cleared the Donbas, liberating the coal city of Stalino on 8 September and the port of Mariupol soon after. In the north, the Kalinin and Western Fronts broke through the German defences before Smolensk. On 15 September Hitler finally allowed Manstein's Army Group South to retreat behind the Dnieper, the broad river that runs through the heart of Ukraine.",
+          "The retreat became a race. German columns headed for the few bridges at Kiev, Kanev, Cherkassy, Kremenchug, Dnepropetrovsk and Zaporozhye, carrying out 'scorched earth' orders as they went: crops, factories and bridges were destroyed and much of the civilian population driven westward. Soviet armies raced to reach the river first and cross it before the Germans could organise a defence on the high western bank. Stalin promised the country's highest honour, Hero of the Soviet Union, to soldiers who were first across; in the end more than 2,000 would receive it for the Dnieper battles.",
+          "Soviet troops liberated Bryansk on 17 September, Chernigov on 21 September and Poltava — the site of Peter the Great's famous victory over Sweden in 1709 — on 23 September. From 21–22 September advanced units reached the Dnieper north and south of Kiev. With no bridging equipment at hand, soldiers crossed on rafts, fishing boats, planks and even barrels, often under fire, and seized small footholds on the far bank, such as the Lyutezh bridgehead north of Kiev and the Bukrin bend to the south. On the night of 24–25 September a Soviet airborne drop at Bukrin went badly wrong: the paratroopers were scattered and many landed among German troops.",
+          "On 25 September Soviet troops entered Smolensk, the ancient fortress-city that had guarded the road to Moscow since the Middle Ages and had fallen to the Germans in July 1941. By the end of September the Germans had got most of their forces behind the Dnieper, but the Red Army already held several bridgeheads on the western bank. The historians David Glantz and Jonathan House stress that crossing a major river 'on the run', before the enemy could organise, was one of the Red Army's great achievements of 1943 — and that the battles to expand these bridgeheads would be among the bloodiest of the war."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "The Hunt Moves South: Italy, Vilna and Denmark",
+        "paragraphs": [
+          "Italy's surrender was a catastrophe for the Jews who had lived under Italian protection. Mussolini's regime had passed harsh anti-Jewish laws in 1938, but Italian officials and officers had generally refused to hand Jews over to the Germans, both in Italy and in the Italian-occupied zones of France, Greece and Yugoslavia. Now German police units moved in. In Nice, on the French Riviera, SS officer Alois Brunner's men began hunting Jews in the streets. In northern Italy, SS troops murdered Jewish families living at Meina and other resorts on Lake Maggiore.",
+          "In Rome, on 26 September, the SS police chief Herbert Kappler summoned the leaders of the Jewish community and demanded 50 kilograms of gold within 36 hours, threatening to deport 200 Jews if it was not delivered. Jews and non-Jews alike brought rings, chains and coins, and the gold was handed over in time. The promise of safety was a lie: three weeks later, on 16 October, the Germans raided the old ghetto and began deporting Rome's Jews to Auschwitz.",
+          "In the east, the remaining ghettos were being destroyed. On 23–24 September the Germans liquidated the Vilna ghetto, once the home of one of the great centres of Jewish learning in Europe. Men judged fit for work were sent to labour camps in Estonia and women to camps in Latvia, while the old, the sick and many children were murdered. Members of the Jewish underground, including the poet Abba Kovner, escaped through the sewers to join the partisans in the forests.",
+          "Meanwhile, in Copenhagen, the collapse of Danish self-government on 29 August opened the way for a new crime. On 8 September the German plenipotentiary, Werner Best, proposed to Berlin that Denmark's Jews be deported, and Hitler approved. But the secret leaked. At the end of the month the German shipping attaché Georg Ferdinand Duckwitz warned Danish Social Democratic leaders of the date of the planned raid, and the warning began to spread through the city. What Danes did with that warning would be the story of October."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "New Guinea and the Pacific: Lae, Nadzab and Japan's New Line",
+        "paragraphs": [
+          "In New Guinea, General Douglas MacArthur's forces carried out one of the most skilful Allied operations of 1943. On 4 September the Australian 9th Division landed on the coast east of the Japanese base of Lae — the first large Australian amphibious assault since Gallipoli in 1915. The next day about 1,700 American paratroopers dropped on the old airstrip at Nadzab, inland from Lae, and Australian troops of the 7th Division were flown in behind them. Squeezed from two sides, the Japanese abandoned Salamaua and then Lae, which fell on 16 September.",
+          "Many Japanese soldiers escaped only by a terrible march across the Saruwaged mountains, where large numbers died of hunger, cold and disease. On 22 September Australian troops landed near Finschhafen, further along the coast, to control the straits between New Guinea and New Britain. The Allies now had airfields from which they could strike at Rabaul, the great Japanese base that the Quebec Conference had decided to isolate rather than capture.",
+          "In the central Pacific, a new generation of fast American aircraft carriers appeared. In early September carrier aircraft raided Marcus Island, and later in the month they struck Tarawa in the Gilbert Islands, the next major target. Faced with growing American strength, an Imperial Conference in Tokyo on 30 September defined an 'absolute national defence sphere' running from the Kurile Islands through the Marianas and Carolines to western New Guinea, the Dutch East Indies and Burma. Outlying garrisons beyond this line were expected to fight to the end to buy time.",
+          "In China, the elderly head of state, Lin Sen, had died on 1 August. On 13 September Chiang Kai-shek, already the dominant figure in Nationalist China, was elected Chairman of the National Government. His country had been at war with Japan since 1937 and was exhausted by inflation, famine and the Japanese blockade; supplies from the Allies arrived only by air over the Himalayas, a route pilots called 'the Hump'. Chiang hoped that his new title and his coming meeting with Roosevelt and Churchill would confirm China's place among the great powers."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: War Comes to the Islands Off Its Coast",
+      "paragraphs": [
+        "For Turkey, Italy's surrender removed an old danger and created a new one. Fascist Italy's ambitions in the eastern Mediterranean had worried Ankara since the 1930s, and the Dodecanese — Ottoman until the Italo-Turkish War of 1911–12, and confirmed as Italian by the Treaty of Lausanne in 1923 — had been fortified within sight of the Anatolian shore. Now the Italian garrisons were collapsing. On Rhodes the Germans took over; on Kos, Leros and Samos the British arrived. For the first time since 1941, active fighting between the great powers was taking place a few kilometres from Turkish towns such as Bodrum and Kuşadası.",
+        "Churchill hoped that British success in the Aegean would convince Turkey to join the Allies, or at least to let them use Turkish airfields near the coast, which could have given the islands the air cover they lacked. Ankara was cautious. Turkish leaders knew that German bombers based in Greece and on Rhodes could reach Istanbul and İzmir, and that their own air force and anti-aircraft defences were weak. Ambassador Franz von Papen repeatedly warned of the consequences of any breach of neutrality.",
+        "In practice Turkey leaned quietly towards the Allies. British small craft and caiques moved men and supplies along the Turkish coast and sometimes sheltered in Turkish waters, and the authorities largely looked the other way. Italian soldiers, Greek islanders and, later, British servicemen escaping from the islands reached the Anatolian shore, where they were interned or, often, allowed to move on. President İnönü and Foreign Minister Numan Menemencioğlu, however, would not go further without massive Allied support and a clear plan. The pressure on Ankara to enter the war would grow sharply in the autumn."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "This is General Dwight D. Eisenhower, Commander-in-Chief of the Allied forces. The Italian Government has surrendered its armed forces unconditionally.",
+        "speaker": "Dwight D. Eisenhower",
+        "role": "Allied Commander-in-Chief, Mediterranean",
+        "date": "1943-09-08",
+        "context": "Radio announcement of the Italian armistice, broadcast from Algiers at 18:30.",
+        "sourceIds": [
+          "g09-087",
+          "g09-052"
+        ]
+      },
+      {
+        "quote": "Consequently, all acts of hostility against the Anglo-American forces by Italian forces must cease everywhere. They will, however, react to eventual attacks from any other quarter.",
+        "speaker": "Pietro Badoglio",
+        "role": "Head of the Italian government",
+        "date": "1943-09-08",
+        "context": "Proclamation read on Italian radio at 19:42, announcing the armistice (translation).",
+        "sourceIds": [
+          "g09-020",
+          "g09-087"
+        ]
+      },
+      {
+        "quote": "Be pleased to inform Their Lordships that the Italian battle fleet now lies at anchor under the guns of the fortress of Malta.",
+        "speaker": "Admiral Sir Andrew Cunningham",
+        "role": "Allied Naval Commander, Mediterranean",
+        "date": "1943-09-11",
+        "context": "Signal to the British Admiralty after the Italian fleet's surrender.",
+        "sourceIds": [
+          "g09-146",
+          "g09-122"
+        ]
+      },
+      {
+        "quote": "This is the time to play high. Improvise and dare.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1943-09",
+        "context": "Telegram to General Sir Henry Maitland Wilson, Commander-in-Chief Middle East, urging bold action in the Dodecanese, as printed in Churchill's memoirs.",
+        "sourceIds": [
+          "g09-057",
+          "g09-091"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Elena Aga Rossi (Agarossi)",
+        "work": "A Nation Collapses: The Italian Surrender of September 1943 (2000)",
+        "point": "Aga Rossi shows that the disaster of 8 September was largely self-inflicted: the king and Badoglio put the survival of the monarchy and their own safety first, delayed decisions, and left the armed forces without orders, so that Germany could disarm a huge army almost without a fight.",
+        "sourceIds": [
+          "g09-087"
+        ]
+      },
+      {
+        "historian": "Claudio Pavone",
+        "work": "Una guerra civile (1991)",
+        "point": "Pavone argues that after 8 September Italians faced a personal moral choice, and that the Resistance was at once a patriotic war against the German occupier, a civil war against Italian Fascists, and a class war — an interpretation that transformed the historiography of the period.",
+        "sourceIds": [
+          "g09-088"
+        ]
+      },
+      {
+        "historian": "Gerhard Schreiber",
+        "work": "Die italienischen Militärinternierten im deutschen Machtbereich 1943 bis 1945 (1990)",
+        "point": "Schreiber documents how the Germans deliberately denied some 600,000 captured Italian soldiers the status of prisoners of war, calling them 'military internees' so that they could be exploited as forced labourers; the great majority refused to fight on for Germany or Mussolini, and tens of thousands died.",
+        "sourceIds": [
+          "g09-090"
+        ]
+      },
+      {
+        "historian": "Anthony Rogers",
+        "work": "Churchill's Folly: Leros and the Aegean (2003)",
+        "point": "Rogers presents the Dodecanese campaign as a gamble launched on Churchill's insistence without the air power needed to sustain it: with the Americans unwilling to help and the Luftwaffe dominant over the islands, the British garrisons could not be held — 'the last great British defeat' of the war.",
+        "sourceIds": [
+          "g09-091"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "5 days",
+        "label": "between the secret signing of the armistice (3 September) and its announcement (8 September)"
+      },
+      {
+        "value": "≈ 1 million",
+        "label": "Italian soldiers disarmed by German forces in Operation Achse"
+      },
+      {
+        "value": "≈ 600,000",
+        "label": "Italian soldiers deported to Germany as 'military internees'"
+      },
+      {
+        "value": "≈ 1,400",
+        "label": "men killed when the battleship Roma was sunk on 9 September"
+      },
+      {
+        "value": "≈ 11,000",
+        "label": "men of the Italian Acqui Division on Kefalonia; several thousand were killed in battle or executed after surrendering"
+      },
+      {
+        "value": "50 kg",
+        "label": "gold extorted from the Jews of Rome on 26 September — who were raided anyway three weeks later"
+      },
+      {
+        "value": "4 days",
+        "label": "of popular uprising in Naples (27–30 September) before the Germans left"
+      },
+      {
+        "value": "> 2,000",
+        "label": "Soviet soldiers later made Heroes of the Soviet Union for the Dnieper crossings"
+      }
+    ],
+    "whyItMatters": "September 1943 took Italy out of the Axis but did not take the war out of Italy. Germany's swift occupation turned the peninsula into a battlefield for another twenty months, divided Italians between the Allied-controlled south, the German-backed Fascist republic in the north and a growing resistance, and sent hundreds of thousands of Italian soldiers into captivity. The collapse also opened the Aegean and the Balkans, bringing fighting right to Turkey's shores and raising the question of Turkish entry into the war. In the East, the Red Army reached the Dnieper and crossed it, putting Kiev and the rest of Ukraine within reach."
+  },
+  "tr": {
+    "title": "İtalya Saf Değiştiriyor, Almanya Ülkeyi Ele Geçiriyor",
+    "dek": "İtalya teslim oldu, Müttefikler Salerno'ya çıktı, Almanya ülkenin büyük bölümünü ele geçirip Mussolini'yi kurtardı, Kızıl Ordu ise Dinyeper'e doğru yarıştı.",
+    "summary": [
+      "Dünya, İtalya'nın teslim olduğunu 8 Eylül 1943'te öğrendi. Mütareke beş gün önce gizlice imzalanmıştı; ama duyurulduğunda İtalyan hükümeti neredeyse hiçbir hazırlık yapmamıştı. Kral III. Vittorio Emanuele ile Mareşal Badoglio Roma'dan kaçtı ve orduyu açık emirler olmadan ortada bıraktı. İhaneti zaten bekleyen Almanya hemen harekete geçti: Achse Harekâtı'nda Alman birlikleri bir milyon kadar İtalyan askerini silahsızlandırdı, Roma'yı işgal etti ve yüz binlerce esiri Almanya'ya gönderdi. İtalyanların direndiği yerlerde, örneğin Yunanistan'ın Kefalonya Adası'nda, direniş ezildi ve teslim olduktan sonra binlerce asker katledildi. İtalyan donanması Malta'ya kaçtı; 12 Eylül'de Alman paraşütçüleri Mussolini'yi dağdaki hapsinden kurtardı ve Hitler onu kuzeyde kukla bir \"İtalyan Sosyal Cumhuriyeti\"nin başına geçirdi.",
+      "Bu arada Müttefikler İtalya anakarasına çıktı: 3 Eylül'de Calabria'ya, 9 Eylül'de de Alman karşı saldırılarının onları neredeyse denize döktüğü Salerno'ya. Ay sonunda Napoli halkı Almanlara karşı ayaklanmıştı. Ege'de İngiliz birlikleri, Türk kıyısının hemen açığındaki İstanköy'ü (Kos), İleriye'yi (Leros) ve Sisam'ı ele geçirdi; Churchill bu kumarın Türkiye'yi savaşa çekebileceğini umuyordu. Doğu Cephesi'nde Kızıl Ordu Donbas'ı, Bryansk'ı, Poltava'yı ve Smolensk'i kurtardı, Dinyeper'in öte yakasında ilk köprübaşlarını ele geçirdi. Yeni Gine'de ise Avustralya ve Amerikan kuvvetleri örnek bir birleşik harekâtla Lae'yi aldı."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-09-03",
+        "text": "Sicilya'daki Cassibile'de General Giuseppe Castellano ile General Walter Bedell Smith, \"kısa\" İtalyan mütarekesini gizlice imzalar; İngiliz 8. Ordusu Messina Boğazı'nı geçerek Calabria'ya çıkar."
+      },
+      {
+        "date": "1943-09-04",
+        "text": "Avustralya 9. Tümeni Yeni Gine'de Lae'nin doğusuna çıkar; bu, Çanakkale'den beri Avustralya'nın ilk büyük amfibi harekâtıdır."
+      },
+      {
+        "date": "1943-09-05",
+        "text": "ABD paraşütçüleri Yeni Gine'deki Nadzab havaalanını ele geçirir; arkalarından Avustralya birlikleri uçakla getirilir."
+      },
+      {
+        "date": "1943-09-08",
+        "text": "Sovyet birlikleri, Donbas kömür havzasının merkezi Stalino'yu (Donetsk) kurtarır."
+      },
+      {
+        "date": "1943-09-08",
+        "text": "Saat 18.30'da Eisenhower İtalya'nın teslim olduğunu Cezayir Radyosu'ndan duyurur; 19.42'de Badoglio bunu İtalyan radyosunda doğrular. Almanya, İtalyan kuvvetlerini silahsızlandırmak için Achse Harekâtı'nı başlatır."
+      },
+      {
+        "date": "1943-09-09",
+        "text": "Çığ (Avalanche) Harekâtı: Mark Clark komutasındaki ABD 5. Ordusu Salerno'ya çıkar; İngiliz hava indirme birlikleri denizden Taranto'ya çıkar."
+      },
+      {
+        "date": "1943-09-09",
+        "text": "Şafaktan önce kral, Badoglio ve askerî şefler Roma'dan Pescara'ya, oradan da Brindisi'ye kaçar; Roma'da anti-faşist partiler Ulusal Kurtuluş Komitesi'ni (CLN) kurar."
+      },
+      {
+        "date": "1943-09-09",
+        "text": "Teslim olmaya giden İtalyan donanmasına saldıran Alman uçakları, telsizle güdümlü bombalarla Roma zırhlısını batırır; aralarında Amiral Carlo Bergamini'nin de bulunduğu 1.400 kadar denizci ölür. İran, Almanya'ya savaş ilan eder."
+      },
+      {
+        "date": "1943-09-10",
+        "text": "Porta San Paolo'da ve başka yerlerde yaşanan çarpışmaların ardından Roma, Alman kuvvetlerine teslim olur."
+      },
+      {
+        "date": "1943-09-11",
+        "text": "Amiral Cunningham, İtalyan savaş filosunun Malta'nın topları altında demirli olduğunu bildirir; Rodos'ta İtalyan garnizonu çok daha küçük bir Alman kuvvetine teslim olur."
+      },
+      {
+        "date": "1943-09-12",
+        "text": "Alman paraşütçüleri ve SS komandoları Gran Sasso'daki Campo Imperatore oteline planörle iner ve tek kurşun atmadan Mussolini'yi kurtarır."
+      },
+      {
+        "date": "1943-09-13",
+        "text": "Çan Kay-şek, Çin Ulusal Hükümeti Başkanlığı'na seçilir; Özgür Fransız birlikleri Korsika'ya çıkmaya başlar."
+      },
+      {
+        "date": "1943-09-13",
+        "text": "Salerno'daki Alman karşı saldırıları sahillerin birkaç kilometre yakınına kadar ulaşır; Clark, kuvvetlerinin bir kısmını gemilere geri bindirmeyi düşünür."
+      },
+      {
+        "date": "1943-09-14",
+        "text": "Mussolini uçakla Hitler'in Doğu Prusya'daki karargâhına götürülür."
+      },
+      {
+        "date": "1943-09-15",
+        "text": "Hitler, Güney Ordular Grubu'nun Dinyeper'in gerisine çekilmesine izin verir; Kefalonya'da İtalyan Acqui Tümeni ile Alman birlikleri arasında şiddetli çarpışmalar başlar."
+      },
+      {
+        "date": "1943-09-16",
+        "text": "5. ve 8. ordular Salerno'nun güneyinde birleşir; Warspite zırhlısı güdümlü bir bombayla ağır hasar görür; Sovyet kuvvetleri Novorossiysk'i kurtarır."
+      },
+      {
+        "date": "1943-09-17",
+        "text": "Kızıl Ordu Bryansk'ı kurtarır."
+      },
+      {
+        "date": "1943-09-18",
+        "text": "Mussolini Münih'ten radyoda konuşarak Faşizmin geri döndüğünü ilan eder."
+      },
+      {
+        "date": "1943-09-21",
+        "text": "Sovyet birlikleri Çernigov'u kurtarır; ilk birlikler Kiev'in kuzeyinde ve güneyinde Dinyeper'e ulaşır."
+      },
+      {
+        "date": "1943-09-22",
+        "text": "Acqui Tümeni Kefalonya'da teslim olur; izleyen günlerde Alman birlikleri tümenin binlerce subayını ve erini katleder. Avustralya birlikleri Finschhafen'e çıkar."
+      },
+      {
+        "date": "1943-09-22",
+        "text": "İngiliz cep denizaltıları, bir Norveç fiyordundaki Tirpitz zırhlısına saldırır ve onu aylarca savaş dışı bırakır."
+      },
+      {
+        "date": "1943-09-23",
+        "text": "Mussolini, Alman işgalindeki Kuzey İtalya'da sonradan İtalyan Sosyal Cumhuriyeti adını alacak yeni bir Faşist devlet ilan eder; Kızıl Ordu Poltava'yı kurtarır."
+      },
+      {
+        "date": "1943-09-23",
+        "text": "Almanlar Vilnius gettosunun son tasfiyesine başlar; Yahudi yeraltı örgütünün üyeleri ormanlara kaçar."
+      },
+      {
+        "date": "1943-09-24",
+        "text": "Acqui Tümeni komutanı General Antonio Gandin, Kefalonya'da Almanlar tarafından öldürülür; Dinyeper'in Bukrin kıvrımına yapılan Sovyet hava indirmesi başarısız olur."
+      },
+      {
+        "date": "1943-09-25",
+        "text": "Sovyet birlikleri, Moskova yolu üzerindeki kadim kent Smolensk'i kurtarır."
+      },
+      {
+        "date": "1943-09-26",
+        "text": "SS subayı Herbert Kappler, Roma Yahudi cemaatinden güvenlik vaadi karşılığında 36 saat içinde 50 kilo altın ister."
+      },
+      {
+        "date": "1943-09-27",
+        "text": "\"Napoli'nin Dört Günü\" başlar: Kent halkı Alman işgalcilere karşı ayaklanır. İngilizler Foggia havaalanlarını ele geçirir."
+      },
+      {
+        "date": "1943-09-29",
+        "text": "Eisenhower ile Badoglio, Malta'da HMS Nelson zırhlısında \"uzun mütareke\"yi imzalar."
+      },
+      {
+        "date": "1943-09-30",
+        "text": "Tokyo'daki İmparatorluk Konferansı bir \"mutlak ulusal savunma alanı\" belirler ve dış garnizonların zaman kazanmak için feda edileceğini kabul eder."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "diplomacy",
+        "heading": "İtalya Teslim Oluyor, Liderleri Kaçıyor",
+        "paragraphs": [
+          "Mussolini'nin düşüşünden beri Badoglio hükümeti çifte bir oyun oynuyordu: Bir yandan Berlin'e sadakat güvencesi verirken öte yandan Müttefiklere gizli elçiler gönderiyordu. 3 Eylül'de Sicilya'daki Cassibile'de, bir zeytinliğin ortasında General Giuseppe Castellano, Eisenhower'ın kurmay başkanı General Walter Bedell Smith ile kısa bir mütareke imzaladı. İtalya kayıtsız şartsız teslimiyeti kabul ediyordu. İtalyanlar, Müttefiklerin Roma yakınlarına büyük bir kuvvetle çıkıp başkenti koruyacağını umuyordu; gemi sıkıntısı çeken Müttefikler ise çok daha güneyde, Salerno'da bir çıkarma ve Roma'nın havaalanlarına cesur bir Amerikan paraşüt indirmesi planlıyordu.",
+          "Paraşüt indirmesi, Amerikalı General Maxwell Taylor gizlice Roma'ya sızıp İtalyan ordusunun ne hazır ne de yardıma istekli olduğunu görünce son anda iptal edildi. Badoglio duyurunun ertelenmesini istedi, ama Eisenhower reddetti. 8 Eylül saat 18.30'da Cezayir Radyosu'ndan dünyaya İtalyan hükümetinin silahlı kuvvetleriyle birlikte kayıtsız şartsız teslim olduğunu duyurdu. Bir saatten fazla bir süre sonra Badoglio kendi bildirisini İtalyan radyosunda okudu: İtalyan kuvvetleri Anglo-Amerikalılara karşı her türlü düşmanca eylemi durduracak, ama \"başka herhangi bir yönden\" gelecek saldırılara karşılık verecekti. Bu ifade, askerleri Almanlarla savaşıp savaşmayacakları konusunda tahmin yürütmeye mahkûm etti.",
+          "9 Eylül şafağından önce kral, Badoglio ve silahlı kuvvetlerin komutanları otomobillerle Roma'dan Adriyatik kıyısına gitti ve oradan Müttefik koruması altındaki güneydeki Brindisi'ye geçti. İtalya'da, Fransa'da, Balkanlar'da ve Ege'de bulunan iki milyon kadar askerden oluşan orduya açık hiçbir emir bırakmadılar. Kimi komutanlar savaştı, pek çoğu birliklerini dağıttı; yüz binlerce asker üniformasını çıkarıp yürüyerek evine dönmeye çalıştı. Roma'da İtalyan askerleri ve siviller Porta San Paolo'da Almanlarla çarpıştı, ama kent 10 Eylül'de teslim oldu.",
+          "Donanma istisnaydı. Mütarekeye uyan ana filo, Müttefiklere teslim olmak üzere La Spezia'dan ve Taranto'dan denize açıldı. 9 Eylül'de Alman bombardıman uçakları filoya Sardinya açıklarında yeni telsizle güdümlü bombalarla saldırdı ve amiral gemisi Roma zırhlısını batırdı; filo komutanı Amiral Carlo Bergamini dahil 1.400 kadar denizci hayatını kaybetti. Geri kalan gemiler Malta'ya ulaştı ve 11 Eylül'de Amiral Andrew Cunningham, İngiliz Amiralliği'ne İtalyan savaş filosunun kalenin topları altında demirli olduğunu bildirdi. Akdeniz'de üç yıl süren çarpışmalardan sonra bu, sessiz bir zafer anıydı."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Salerno: Tehlikedeki Köprübaşı",
+        "paragraphs": [
+          "Müttefiklerin İtalya anakarasını işgali aşama aşama gerçekleşti. 3 Eylül'de Montgomery'nin 8. Ordusu Messina Boğazı'nı geçerek Calabria'ya çıktı; az direnişle karşılaştı, ama havaya uçurulmuş yollarda yavaş ilerledi. Asıl darbe 9 Eylül'de Çığ (Avalanche) Harekâtı ile geldi: Korgeneral Mark Clark komutasındaki ABD 5. Ordusu, biri Amerikan biri İngiliz iki kolorduyla Napoli'nin güneyindeki Salerno Körfezi'ne çıktı. Aynı gün İngiliz hava indirme birlikleri, büyük deniz üssü Taranto'ya denizden çıktı. Askerlerin çoğu İtalya'nın teslim olduğu haberini yolda duymuş ve kolay bir çıkarma bekliyordu.",
+          "Yanılıyorlardı. Alman kuvvetleri haftalardır hazırdı ve 16. Panzer Tümeni sahillerin üzerindeki tepelerde bekliyordu. Müttefikler karaya çıktı, ama köprübaşı sığdı ve iki kolordunun arasında Sele Nehri uzanıyordu. Güneydeki Alman komutanı Mareşal Albert Kesselring takviye kuvvetleri hızla bölgeye sevk etti. 12-14 Eylül'de Alman tankları ve piyadeleri iki kolordu arasındaki boşluğa karşı taarruz etti ve denize birkaç kilometre mesafeye kadar yaklaştı. Bir süre boyunca Clark'ın karargâhı, kuvvetlerin bir kısmını gemilere geri bindirme planları bile hazırladı.",
+          "Kriz ateş gücü ve takviyelerle atlatıldı. Zırhlılar dahil Müttefik savaş gemileri, Alman saldırılarına karşı yakın mesafeden destek ateşi açtı; bombardıman uçakları cephenin gerisindeki yolları dövdü; 82. Hava İndirme Tümeni'nin Amerikan paraşütçüleri geceleyin doğrudan köprübaşının içine atıldı. Almanlar, 16 Eylül'de Warspite zırhlısına ağır hasar veren telsizle güdümlü bombalarla karşılık verdi. O gün güneyden gelen 8. Ordu'nun öncü birlikleri 5. Ordu ile bağlantı kurdu. Kesselring kuzeye doğru savaşarak çekilmeye başladı. Salerno, çıkarmaların ne kadar kırılgan olabileceğini Müttefiklere acı biçimde hatırlattı.",
+          "Almanlar arkalarında yıkım bıraktı. Napoli'de limanı, su ve elektrik tesislerini tahrip ettiler, zorla çalıştırmak için erkekleri topladılar. 27 Eylül'de kent halkı onlara karşı ayaklandı. O günden beri \"Napoli'nin Dört Günü\" diye anılan bu dört gün boyunca, çoğu genç yaştaki siviller sokaklarda Alman askerleriyle çarpıştı ve işgalciler kentten çekildi. Adriyatik tarafında İngilizler 27 Eylül'de Foggia çevresindeki havaalanlarını ele geçirmişti; Müttefik bombardıman uçakları buradan kısa süre sonra Güney Almanya'yı, Avusturya'yı ve Balkanlar'ı vuracaktı. Müttefikler 1 Ekim'de Napoli'ye girdi."
+        ]
+      },
+      {
+        "theater": "balkans",
+        "heading": "Achse Harekâtı ve Kefalonya Katliamı",
+        "paragraphs": [
+          "Hitler, Badoglio hükümetine hiçbir zaman güvenmemişti. Haftalardır Alman tümenleri İtalya'ya kaydırılıyordu ve Achse (\"Mihver\") Harekâtı'nın planları hazırdı. Mütareke duyurulunca Alman birlikleri Güney Fransa'dan Yunanistan'a kadar eski müttefiklerine karşı derhal harekete geçti. Yalnız kalmış ve emirsiz İtalyan birlikleri, çoğu zaman evlerine gidebilecekleri sözü verilerek kuşatıldı ve silahsızlandırıldı. Birkaç gün içinde bir milyon kadar İtalyan askeri silahsızlandırıldı. Bir kısmı Almanların safına geçti; çoğu reddetti. 600.000 kadarı Almanya'ya sürüldü; orada \"askerî enterne\" sayılarak savaş esirlerine tanınan korumadan yoksun bırakıldılar ve ağır koşullarda çalıştırıldılar. On binlercesi hayatını kaybetti.",
+          "İtalyanların direndiği yerlerde Almanlar onlara hain muamelesi yaptı. Yunanistan'ın Kefalonya Adası'nda General Antonio Gandin komutasındaki 11.000 kadar kişilik Acqui Tümeni'ne Almanlar silahlarını teslim etmesini emretti. Günler süren gergin pazarlıklardan sonra, subaylarının ve askerlerinin çoğunun savaşmak istemesi üzerine Gandin reddetti. 15 Eylül'den itibaren pike bombardıman uçaklarıyla desteklenen Alman dağ birlikleri saldırıya geçti. İtalyanların ne hava desteği vardı ne de Müttefiklerden yardım geldi. Tümen 22 Eylül'de teslim oldu. Adadaki İtalyanlar son ana kadar direndi, ama sonuç baştan belliydi.",
+          "Ardından yaşananlar, Avrupa savaşında savaş esirlerine karşı işlenen en ağır toplu suçlardan biriydi. Almanlar, direnen İtalyan subaylarının öldürülmesini öngören Hitler emrine dayanarak 24 Eylül'de Gandin'i ve subaylarının çoğunu idam etti; binlerce sıradan asker de silahlarını bıraktıktan sonra öldürüldü. Adada çarpışmalarda ve katliamlarda ölen İtalyanların sayısına ilişkin tahminler binlerle ifade edilir; daha sonra esirleri anakaraya taşıyan gemiler mayınlara çarpınca pek çoğu da boğuldu. Esir alınan İtalyan subaylarına yönelik benzer katliamlar Korfu'da ve ekimde İstanköy'de de yaşandı.",
+          "Yugoslavya'da, Arnavutluk'ta ve Yunanistan'da İtalyan ordularının çöküşü, işgalciler ile direniş arasındaki dengeyi değiştirdi. Tito'nun Yugoslav partizanları büyük miktarda İtalyan silahını, teçhizatını ve erzakını ele geçirdi; bazı İtalyan askerleri de onlara katılarak kendi birliklerini kurdu. Yunanistan'da ve Arnavutluk'ta da İtalyan askerleri dağlara kaçtı ya da yerel gerillaların safına geçti. Almanlar için İtalyan işgal kuvvetlerinin Balkanlar'daki yerini doldurmak, ayıramayacakları tümenleri bağlamak demekti. Tito'nun hareketi bu ganimetle güçlenerek bölgedeki en büyük direniş ordusu hâline geldi. Balkanlar'daki savaş böylece daha da karmaşık bir hâl aldı."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Kurtarılan Mussolini, Kukla Bir Cumhuriyet ve Direnişin Doğuşu",
+        "paragraphs": [
+          "Tutuklanmasından sonra Mussolini adadan adaya taşınmış, sonunda Abruzzo'daki Gran Sasso dağlarının yükseklerinde, yalnızca teleferikle ulaşılabilen bir kayak oteli olan Campo Imperatore'ye götürülmüştü. Hitler onun kurtarılmasını emretti. 12 Eylül'de SS komando subayı Otto Skorzeny'nin de aralarında bulunduğu Alman paraşütçüleri, otelin yanındaki bir çayıra planörle indi. Kafası karışmış ve emirsiz kalmış İtalyan muhafızlar direnmedi. Mussolini minik bir Fieseler Storch uçağıyla dağdan kaçırıldı ve Viyana ile Münih üzerinden Hitler'in karargâhına götürüldü. Baskın, Nazi propagandası tarafından büyük bir kahramanlık öyküsü olarak kullanıldı.",
+          "14 Eylül'de Hitler'le buluşan Duçe yorgun ve hasta bir adamdı; ama Hitler, Alman işgaline meşruiyet kazandırmak için bir Faşist hükümet istiyordu. Mussolini 18 Eylül'de Münih'ten radyoda konuştu ve 23 Eylül'de kuzeyde, sonradan İtalyan Sosyal Cumhuriyeti adını alacak yeni bir Faşist devlet ilan etti. Bakanlıklarının bir kısmı Garda Gölü kıyısındaki Salò kasabasında bulunduğu için bu devlete sık sık \"Salò Cumhuriyeti\" denir. Gerçekte bir kuklaydı: Toprağını, ekonomisini ve ordusunu Almanlar denetliyordu; Trieste ve Bolzano çevresindeki kuzeydoğu illeri de fiilen Almanya'ya bağlanmıştı.",
+          "Hem Almanlara hem de yeni Faşist rejime karşı İtalyanlar direniş örgütlemeye başladı. 9 Eylül'de Roma'daki anti-faşist partiler, komünistlerden ve sosyalistlerden Hristiyan demokratlara ve liberallere kadar, Ulusal Kurtuluş Komitesi'ni (CLN) kurdu. Almanlara hizmet etmeyi reddeden eski askerler, askere alınmaktan kaçan gençler ve siyasi eylemciler dağlara çıktı. İlk partizan grupları eylül ve ekim aylarında Alpler'de ve Apeninler'de ortaya çıktı. Tarihçi Claudio Pavone, ardından gelen mücadeleyi iç içe geçmiş üç savaş olarak tanımlayacaktı: bir kurtuluş savaşı, İtalyanlar arasında bir iç savaş ve bir sınıf savaşı.",
+          "Sıradan İtalyanlar için 8 Eylül, kaosun ve aşağılanmanın simgesi hâline geldi. Devlet bir gecede dağılmış gibiydi: Kral kaçmış, ordu çözülmüş, ülke güneyde Müttefikler, kuzeyde ise Almanlar ve Faşist cumhuriyet arasında bölünmüştü. Gazeteci ve tarihçi Ernesto Galli della Loggia bunu sonradan \"vatanın ölümü\" olarak adlandıracaktı. Yine de aynı çöküşten, savaştan sonra İtalya Cumhuriyeti'ni biçimlendirecek direniş hareketi doğdu. Bu çelişki, İtalyan belleğinde bugün de canlılığını koruyor. Pek çok aile için ise o günler, kaybolan oğulların ve babaların haberini beklemekle geçti."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Oniki Ada: Churchill'in Ege Kumarı",
+        "paragraphs": [
+          "Güneydoğu Ege'deki bir takımada olan Oniki Ada, 1912'den beri İtalyan yönetimindeydi. Bazı adalar Türk kıyısının yalnızca birkaç kilometre açığındadır: İstanköy (Kos) Bodrum'un tam karşısındadır; yakınındaki Sisam (Samos) ise 1941'den beri İtalyan işgalinde bulunan bir Yunan adasıdır ve Anadolu'dan ancak iki kilometre kadar genişlikteki bir boğazla ayrılır. En büyük ada olan Rodos'un iyi havaalanları, İleriye'nin (Leros) ise mükemmel bir deniz üssü vardı. Churchill uzun zamandır bu adaları ele geçirmeyi düşlüyordu. Ona göre Ege'de havaalanları elde edilirse Balkanlar vurulabilir, Karadeniz'e bir ikmal yolu açılabilir ve belki de Türkiye savaşa girmeye ikna edilebilirdi.",
+          "Her şey Rodos'a bağlıydı. İtalya teslim olunca İngiliz subayı Binbaşı Jellicoe Kontu, İtalyan valisi Amiral Inigo Campioni'yi Müttefiklerin safına geçmeye ikna etmek için adaya paraşütle atladı. Ama daha küçük fakat kararlı bir Alman tümeni önce davrandı ve Rodos'taki İtalyan garnizonu 11 Eylül'de teslim oldu. İngilizler yine de planı sürdürdü. Sonraki günlerde küçük kuvvetler uçakla ve gemiyle İstanköy'e, İleriye'ye, Sisam'a ve daha küçük birkaç adaya taşındı; buralardaki İtalyan garnizonları onları iyi karşıladı. Churchill komutanlarını cesur olmaya ve doğaçlama yapmaya çağırıyordu.",
+          "Planın zayıf noktası havadaydı. Salerno'ya ve İtalya seferine odaklanmış olan Eisenhower ve komutanları, orta Akdeniz'den birkaç uçak ya da gemiden fazlasını ayırmayı reddetti; Amerikalılar Ege'yi asıl çabadan saptıran bir oyalanma olarak görüyordu. İngilizlerin elindeki tek havaalanı İstanköy'deydi ve Yunanistan'daki, Girit'teki ve artık Rodos'taki Alman bombardıman uçaklarının kolayca ulaşabileceği mesafedeydi. Eylül sonuna gelindiğinde Alman uçakları İstanköy'e ve İleriye'ye her gün saldırıyordu; Doğu Ege'nin göklerine Luftwaffe hâkimdi. İngiliz askerleri, korunmasız mevzilerde sürekli bombardıman altında yaşamaya başladı.",
+          "Adalara ikmal yapmak, küçük gemileri ve kayık denilen yerel yelkenli tekneleri geceleri Türk kıyısı boyunca yüzdürmek, zaman zaman da Türk karasularına sığınmak demekti. Tarafsız Türkiye kapısının önündeki bu savaşı büyük bir dikkatle izledi. Ankara Almanya'yı kışkırtmak istemiyordu, ama kıyıları boyunca yapılan İngiliz hareketlerine sessizce göz yumdu. Almanlar ise bir karşı darbe hazırlıyordu ve ekimin ilk günlerinde İstanköy'e çıkacaklardı. Eylülde büyük umutlarla başlatılan Ege kumarı yenilgiye doğru ilerliyordu. Türk kıyısı, bu savaşın gizli arka kapısı hâline gelmişti."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Dinyeper'e Doğru Yarış",
+        "paragraphs": [
+          "Harkov'dan sonra Kızıl Ordu bütün cephe boyunca amansız baskısını sürdürdü. Eylül başında Güney ve Güneybatı cepheleri Donbas'ı temizledi; 8 Eylül'de kömür kenti Stalino'yu, kısa süre sonra da Mariupol limanını kurtardı. Kuzeyde Kalinin ve Batı cepheleri Smolensk önündeki Alman savunmalarını yardı. 15 Eylül'de Hitler sonunda Manstein'ın Güney Ordular Grubu'nun, Ukrayna'nın kalbinden geçen geniş nehrin, Dinyeper'in gerisine çekilmesine izin verdi. Bu karar, Hitler'in bütün yaz boyunca direndiği bir geri çekilmenin kabulü anlamına geliyordu. Ama emir geldiğinde Sovyet orduları çoktan nehre doğru ilerlemekteydi.",
+          "Geri çekilme bir yarışa dönüştü. Alman kolları Kiev, Kanev, Çerkassi, Kremençuk, Dnepropetrovsk ve Zaporijya'daki az sayıdaki köprüye doğru yöneldi ve yol boyunca \"yakılmış toprak\" emirlerini uyguladı: Ekinler, fabrikalar ve köprüler yok edildi, sivil halkın büyük kısmı batıya sürüldü. Sovyet orduları ise nehre önce ulaşmak ve Almanlar yüksek batı kıyısında bir savunma kuramadan karşıya geçmek için yarıştı. Stalin, karşı kıyıya ilk geçen askerlere ülkenin en yüksek nişanı olan Sovyetler Birliği Kahramanı unvanını vaat etti; sonunda 2.000'i aşkın asker Dinyeper muharebeleri için bu unvanı alacaktı.",
+          "Sovyet birlikleri 17 Eylül'de Bryansk'ı, 21 Eylül'de Çernigov'u ve 23 Eylül'de, Büyük Petro'nun 1709'da İsveç'e karşı kazandığı ünlü zaferin yeri olan Poltava'yı kurtardı. 21-22 Eylül'den itibaren öncü birlikler Kiev'in kuzeyinde ve güneyinde Dinyeper'e ulaştı. Ellerinde köprü kurma malzemesi olmayan askerler sallarla, balıkçı kayıklarıyla, tahtalarla, hatta fıçılarla, çoğu zaman ateş altında karşıya geçti ve Kiev'in kuzeyindeki Lyutej köprübaşı ile güneydeki Bukrin kıvrımı gibi küçük tutunma noktaları ele geçirdi. 24-25 Eylül gecesi Bukrin'e yapılan Sovyet hava indirmesi ise kötü sonuçlandı: Paraşütçüler dağıldı, pek çoğu Alman birliklerinin arasına indi.",
+          "25 Eylül'de Sovyet birlikleri, Orta Çağ'dan beri Moskova yolunu koruyan ve Temmuz 1941'de Almanların eline geçen kadim kale-kent Smolensk'e girdi. Eylül sonuna gelindiğinde Almanlar kuvvetlerinin çoğunu Dinyeper'in gerisine çekmeyi başarmıştı; ama Kızıl Ordu batı kıyısında çoktan birkaç köprübaşı tutuyordu. Tarihçiler David Glantz ve Jonathan House, büyük bir nehri düşman savunma kuramadan \"koşar adım\" geçmenin Kızıl Ordu'nun 1943'teki büyük başarılarından biri olduğunu, bu köprübaşlarını genişletme savaşlarının ise savaşın en kanlıları arasında yer alacağını vurgular."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Av Güneye Kayıyor: İtalya, Vilnius ve Danimarka",
+        "paragraphs": [
+          "İtalya'nın teslim olması, İtalyan koruması altında yaşayan Yahudiler için bir felaketti. Mussolini rejimi 1938'de ağır Yahudi karşıtı yasalar çıkarmıştı; ama İtalyan yetkilileri ve subayları, hem İtalya'da hem de Fransa'nın, Yunanistan'ın ve Yugoslavya'nın İtalyan işgalindeki bölgelerinde Yahudileri Almanlara teslim etmeyi genellikle reddetmişti. Şimdi Alman polis birlikleri bu bölgelere girdi. Fransız Rivierası'ndaki Nice'te SS subayı Alois Brunner'in adamları sokaklarda Yahudi avına başladı. Kuzey İtalya'da SS birlikleri, Maggiore Gölü kıyısındaki Meina ve başka tatil yerlerinde yaşayan Yahudi aileleri katletti.",
+          "Roma'da 26 Eylül'de SS polis şefi Herbert Kappler, Yahudi cemaatinin önderlerini çağırdı ve 36 saat içinde 50 kilo altın istedi; altın teslim edilmezse 200 Yahudinin sürüleceği tehdidinde bulundu. Yahudiler ve Yahudi olmayanlar yüzüklerini, zincirlerini ve altın paralarını getirdi; altın zamanında teslim edildi. Güvenlik vaadi bir yalandı: Üç hafta sonra, 16 Ekim'de Almanlar eski gettoyu basıp Roma Yahudilerini Auschwitz'e sürmeye başladı. Bu olay, Nazilerin verdikleri sözlere hiçbir zaman güvenilemeyeceğinin acı bir kanıtıydı.",
+          "Doğuda geriye kalan gettolar da yok ediliyordu. 23-24 Eylül'de Almanlar, bir zamanlar Avrupa'nın en büyük Yahudi bilim ve kültür merkezlerinden birine ev sahipliği yapan Vilnius gettosunu tasfiye etti. Çalışabilecek durumda görülen erkekler Estonya'daki, kadınlar Letonya'daki çalışma kamplarına gönderildi; yaşlılar, hastalar ve çocukların çoğu ise katledildi. Şair Abba Kovner'in de aralarında bulunduğu Yahudi yeraltı örgütü üyeleri kanalizasyon tünellerinden kaçarak ormanlardaki partizanlara katıldı. Vilnius'un yüzyıllık Yahudi yaşamı birkaç gün içinde neredeyse tamamen yok edildi. Hayatta kalanların çoğu kamplarda ağır koşullarla boğuşacaktı.",
+          "Bu sırada Kopenhag'da, Danimarka öz yönetiminin 29 Ağustos'ta çökmesi yeni bir suçun yolunu açmıştı. 8 Eylül'de Almanya'nın tam yetkili temsilcisi Werner Best, Berlin'e Danimarka Yahudilerinin sürülmesini önerdi ve Hitler bunu onayladı. Ama sır sızdı. Ay sonunda Alman denizcilik ataşesi Georg Ferdinand Duckwitz, planlanan baskının tarihini Danimarkalı sosyal demokrat önderlere haber verdi ve uyarı kent içinde yayılmaya başladı. Danimarkalıların bu uyarıyla ne yaptığı, ekimin öyküsü olacaktı. Duckwitz'in cesareti, binlerce hayatın kurtulmasının ilk halkası oldu."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Yeni Gine ve Pasifik: Lae, Nadzab ve Japonya'nın Yeni Hattı",
+        "paragraphs": [
+          "Yeni Gine'de General Douglas MacArthur'un kuvvetleri 1943'ün en ustaca Müttefik harekâtlarından birini gerçekleştirdi. 4 Eylül'de Avustralya 9. Tümeni, Japonların Lae üssünün doğusundaki kıyıya çıktı; bu, 1915'teki Çanakkale'den beri Avustralya'nın ilk büyük amfibi taarruzuydu. Ertesi gün 1.700 kadar Amerikan paraşütçüsü Lae'nin iç kesimindeki eski Nadzab pistine atladı ve Avustralya 7. Tümeni'nin askerleri arkalarından uçakla getirildi. İki yandan sıkışan Japonlar önce Salamaua'yı, ardından 16 Eylül'de düşen Lae'yi terk etti. Harekât, kara, deniz ve hava kuvvetlerinin uyum içinde çalışabildiğini gösterdi.",
+          "Pek çok Japon askeri ancak Saruwaged dağlarını aşan korkunç bir yürüyüşle kaçabildi; bu yürüyüşte çok sayıda asker açlıktan, soğuktan ve hastalıktan öldü. 22 Eylül'de Avustralya birlikleri, Yeni Gine ile Yeni Britanya arasındaki boğazları denetlemek için kıyının daha ilerisindeki Finschhafen yakınlarına çıktı. Müttefikler artık, Quebec Konferansı'nın ele geçirmek yerine tecrit etmeye karar verdiği büyük Japon üssü Rabaul'u vurabilecekleri havaalanlarına sahipti. Japonların Yeni Gine'deki konumu böylece hızla çözülmeye başladı. Bu ilerleme, MacArthur'un Filipinler'e dönüş yolunun ilk basamaklarından biriydi.",
+          "Orta Pasifik'te yeni kuşak hızlı Amerikan uçak gemileri boy gösterdi. Eylül başında uçak gemisi uçakları Marcus Adası'na, ay içinde de sıradaki büyük hedef olan Gilbert Adaları'ndaki Tarawa'ya baskın düzenledi. Büyüyen Amerikan gücü karşısında Tokyo'daki İmparatorluk Konferansı 30 Eylül'de, Kuril Adaları'ndan Marianalar ve Karolinler üzerinden Batı Yeni Gine'ye, Hollanda Doğu Hint Adaları'na ve Birmanya'ya uzanan bir \"mutlak ulusal savunma alanı\" belirledi. Bu hattın dışında kalan garnizonların zaman kazandırmak için sonuna kadar savaşması bekleniyordu.",
+          "Çin'de yaşlı devlet başkanı Lin Sen 1 Ağustos'ta ölmüştü. Milliyetçi Çin'in zaten en güçlü ismi olan Çan Kay-şek, 13 Eylül'de Ulusal Hükümet Başkanlığı'na seçildi. Ülkesi 1937'den beri Japonya ile savaşıyordu ve enflasyondan, kıtlıktan ve Japon ablukasından bitap düşmüştü; Müttefik yardımı yalnızca pilotların \"Tümsek\" (the Hump) dediği Himalayalar üzerindeki hava yoluyla ulaşabiliyordu. Çan, yeni unvanının ve Roosevelt ile Churchill'le yapacağı görüşmenin Çin'in büyük güçler arasındaki yerini pekiştireceğini umuyordu. Bu umut, kasım ayında Kahire'de sınanacaktı."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Savaş Kıyının Açığındaki Adalara Geliyor",
+      "paragraphs": [
+        "İtalya'nın teslim olması Türkiye için eski bir tehlikeyi ortadan kaldırırken yenisini yarattı. Faşist İtalya'nın Doğu Akdeniz'deki emelleri 1930'lardan beri Ankara'yı kaygılandırıyordu. 1911-1912 Trablusgarp Savaşı'na kadar Osmanlı toprağı olan ve 1923 Lozan Antlaşması ile İtalya'ya bırakılan Oniki Ada, Anadolu kıyısından çıplak gözle görülebilecek bir mesafede tahkim edilmişti. Şimdi İtalyan garnizonları çöküyordu. Rodos'u Almanlar ele geçirdi; İstanköy'e, İleriye'ye ve Sisam'a İngilizler geldi. 1941'den beri ilk kez büyük güçler arasındaki fiilî çatışmalar, Bodrum ve Kuşadası gibi Türk kasabalarının birkaç kilometre ötesinde yaşanıyordu.",
+        "Churchill, İngilizlerin Ege'deki başarısının Türkiye'yi Müttefiklerin safına geçmeye ya da en azından kıyıya yakın Türk havaalanlarını kullandırmaya ikna edeceğini umuyordu; bu havaalanları adalara eksik olan hava desteğini sağlayabilirdi. Ankara temkinliydi. Türk yöneticileri, Yunanistan'daki ve Rodos'taki Alman bombardıman uçaklarının İstanbul'a ve İzmir'e ulaşabileceğini, kendi hava kuvvetlerinin ve uçaksavar savunmalarının ise zayıf olduğunu biliyordu. Büyükelçi Franz von Papen de tarafsızlığın herhangi bir biçimde çiğnenmesinin sonuçları konusunda defalarca uyarıda bulunuyordu.",
+        "Pratikte Türkiye sessizce Müttefiklere yaslandı. İngiliz küçük tekneleri ve kayıklar Türk kıyısı boyunca asker ve malzeme taşıdı, zaman zaman Türk karasularına sığındı; yetkililer ise büyük ölçüde görmezden geldi. İtalyan askerleri, Yunan adalılar ve daha sonra adalardan kaçan İngiliz askerleri Anadolu kıyısına ulaştı; bunlar enterne edildi ya da çoğu zaman yollarına devam etmelerine izin verildi. Cumhurbaşkanı İnönü ve Dışişleri Bakanı Numan Menemencioğlu ise büyük bir Müttefik desteği ve açık bir plan olmadan daha ileri gitmeye yanaşmadı. Ankara'nın savaşa girmesi yönündeki baskı sonbaharda keskin biçimde artacaktı."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Ben Müttefik kuvvetlerinin Başkomutanı General Dwight D. Eisenhower. İtalyan hükümeti silahlı kuvvetleriyle birlikte kayıtsız şartsız teslim olmuştur.",
+        "speaker": "Dwight D. Eisenhower",
+        "role": "Akdeniz'deki Müttefik Başkomutan",
+        "date": "1943-09-08",
+        "context": "Saat 18.30'da Cezayir'den yayımlanan İtalyan mütarekesi duyurusu (çeviri).",
+        "sourceIds": [
+          "g09-087",
+          "g09-052"
+        ]
+      },
+      {
+        "quote": "Bu nedenle İtalyan kuvvetleri, Anglo-Amerikan kuvvetlerine karşı her türlü düşmanca eylemi her yerde durduracaktır. Ancak başka herhangi bir yönden gelebilecek saldırılara karşılık vereceklerdir.",
+        "speaker": "Pietro Badoglio",
+        "role": "İtalyan hükümetinin başı",
+        "date": "1943-09-08",
+        "context": "Mütarekeyi duyuran ve saat 19.42'de İtalyan radyosunda okunan bildiri (çeviri).",
+        "sourceIds": [
+          "g09-020",
+          "g09-087"
+        ]
+      },
+      {
+        "quote": "Lordlarına bildirmekten memnuniyet duyarım ki İtalyan savaş filosu şu anda Malta kalesinin topları altında demirli bulunmaktadır.",
+        "speaker": "Amiral Sir Andrew Cunningham",
+        "role": "Akdeniz Müttefik Deniz Kuvvetleri Komutanı",
+        "date": "1943-09-11",
+        "context": "İtalyan filosunun teslim olmasından sonra İngiliz Amiralliği'ne gönderilen mesaj (çeviri).",
+        "sourceIds": [
+          "g09-146",
+          "g09-122"
+        ]
+      },
+      {
+        "quote": "Şimdi yüksek oynama zamanı. Doğaçlama yapın ve cesaret edin.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1943-09",
+        "context": "Orta Doğu Başkomutanı General Sir Henry Maitland Wilson'a Oniki Ada'da cesur davranmasını isteyen telgraf; Churchill'in anılarında yayımlandığı biçimiyle (çeviri).",
+        "sourceIds": [
+          "g09-057",
+          "g09-091"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Elena Aga Rossi (Agarossi)",
+        "work": "A Nation Collapses: The Italian Surrender of September 1943 (2000)",
+        "point": "Aga Rossi, 8 Eylül felaketinin büyük ölçüde kendi elleriyle yaratıldığını gösterir: Kral ve Badoglio monarşinin geleceğini ve kendi güvenliklerini her şeyin önünde tuttu, kararları erteledi ve silahlı kuvvetleri emirsiz bıraktı; böylece Almanya dev bir orduyu neredeyse savaşmadan silahsızlandırabildi.",
+        "sourceIds": [
+          "g09-087"
+        ]
+      },
+      {
+        "historian": "Claudio Pavone",
+        "work": "Una guerra civile (1991)",
+        "point": "Pavone, 8 Eylül'den sonra İtalyanların kişisel bir ahlaki seçimle yüz yüze geldiğini ve Direniş'in aynı anda Alman işgalcisine karşı bir vatan savaşı, İtalyan faşistlerine karşı bir iç savaş ve bir sınıf savaşı olduğunu savunur. Bu yorum, dönemin tarihyazımını kökten değiştirmiştir.",
+        "sourceIds": [
+          "g09-088"
+        ]
+      },
+      {
+        "historian": "Gerhard Schreiber",
+        "work": "Die italienischen Militärinternierten im deutschen Machtbereich 1943 bis 1945 (1990)",
+        "point": "Schreiber, Almanların esir aldıkları 600.000 kadar İtalyan askerini zorunlu işçi olarak sömürebilmek için onlara \"askerî enterne\" adını verip savaş esiri statüsünü bilerek tanımadığını belgeler. Bu askerlerin büyük çoğunluğu Almanya ya da Mussolini için savaşmayı reddetti; on binlercesi hayatını kaybetti.",
+        "sourceIds": [
+          "g09-090"
+        ]
+      },
+      {
+        "historian": "Anthony Rogers",
+        "work": "Churchill's Folly: Leros and the Aegean (2003)",
+        "point": "Rogers, Oniki Ada seferini Churchill'in ısrarıyla, onu sürdürmek için gereken hava gücü olmadan başlatılmış bir kumar olarak sunar: Amerikalılar yardım etmeye yanaşmadığı ve Luftwaffe adaların semalarına hâkim olduğu için İngiliz garnizonları tutulamadı. Bu, Rogers'a göre savaşın \"son büyük İngiliz yenilgisi\"dir.",
+        "sourceIds": [
+          "g09-091"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "5 gün",
+        "label": "mütarekenin gizlice imzalanması (3 Eylül) ile duyurulması (8 Eylül) arasındaki süre"
+      },
+      {
+        "value": "≈ 1 milyon",
+        "label": "Achse Harekâtı'nda Alman kuvvetlerince silahsızlandırılan İtalyan askeri"
+      },
+      {
+        "value": "≈ 600.000",
+        "label": "\"askerî enterne\" olarak Almanya'ya sürülen İtalyan askeri"
+      },
+      {
+        "value": "≈ 1.400",
+        "label": "9 Eylül'de Roma zırhlısının batmasıyla ölen denizci"
+      },
+      {
+        "value": "≈ 11.000",
+        "label": "Kefalonya'daki İtalyan Acqui Tümeni'nin mevcudu; binlercesi çarpışmada öldü ya da teslim olduktan sonra kurşuna dizildi"
+      },
+      {
+        "value": "50 kg",
+        "label": "26 Eylül'de Roma Yahudilerinden zorla alınan altın; üç hafta sonra yine de baskına uğradılar"
+      },
+      {
+        "value": "4 gün",
+        "label": "Almanlar çekilmeden önce Napoli'de süren halk ayaklanması (27-30 Eylül)"
+      },
+      {
+        "value": "> 2.000",
+        "label": "Dinyeper geçişleri için sonradan Sovyetler Birliği Kahramanı unvanı alan asker"
+      }
+    ],
+    "whyItMatters": "Eylül 1943, İtalya'yı Mihver'den çıkardı ama savaşı İtalya'dan çıkaramadı. Almanya'nın hızlı işgali yarımadayı yirmi ay daha sürecek bir savaş alanına çevirdi; İtalyanları Müttefik denetimindeki güney, Almanya destekli kuzeydeki Faşist cumhuriyet ve büyüyen bir direniş arasında böldü; yüz binlerce İtalyan askerini esaret yoluna soktu. Çöküş Ege'yi ve Balkanlar'ı da hareketlendirdi, çatışmaları Türkiye'nin kıyılarına kadar getirdi ve Türkiye'nin savaşa girip girmeyeceği sorusunu gündemin tam ortasına taşıdı. Doğu'da ise Kızıl Ordu Dinyeper'e ulaştı, nehri geçti ve Kiev ile Ukrayna'nın geri kalanını erişim menziline aldı."
+  },
+  "sourceIds": [
+    "g09-020",
+    "g09-041",
+    "g09-042",
+    "g09-043",
+    "g09-047",
+    "g09-051",
+    "g09-052",
+    "g09-055",
+    "g09-056",
+    "g09-057",
+    "g09-058",
+    "g09-059",
+    "g09-060",
+    "g09-061",
+    "g09-062",
+    "g09-063",
+    "g09-064",
+    "g09-065",
+    "g09-069",
+    "g09-070",
+    "g09-084",
+    "g09-085",
+    "g09-086",
+    "g09-087",
+    "g09-088",
+    "g09-089",
+    "g09-090",
+    "g09-091",
+    "g09-092",
+    "g09-100",
+    "g09-108",
+    "g09-118",
+    "g09-121",
+    "g09-122",
+    "g09-125",
+    "g09-126",
+    "g09-127",
+    "g09-141",
+    "g09-146",
+    "g09-147",
+    "g09-148",
+    "g09-149",
+    "g09-150"
+  ]
+}

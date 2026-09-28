@@ -1,0 +1,675 @@
+{
+  "id": "1944-10",
+  "year": 1944,
+  "month": 10,
+  "theaters": [
+    "resistance",
+    "europe-east",
+    "holocaust",
+    "diplomacy",
+    "balkans",
+    "europe-west",
+    "home-front",
+    "pacific",
+    "china",
+    "turkey"
+  ],
+  "en": {
+    "title": "Percentages, Leyte Gulf and the End of Warsaw",
+    "dek": "Warsaw surrendered, Churchill and Stalin divided the Balkans on half a sheet of paper, Athens and Belgrade were freed, Aachen fell—and at Leyte Gulf the Japanese navy fought its last great battle.",
+    "summary": [
+      "On 2 October, after 63 days of fighting, the Warsaw Uprising ended in surrender, and the Germans set about destroying what was left of the city. A week later Churchill flew to Moscow and, on a half-sheet of paper, proposed to Stalin how much influence Britain and the Soviet Union should have in each Balkan country. The Germans pulled out of Athens, Soviet and Yugoslav troops freed Belgrade, and in Hungary a German-backed coup brought the fascist Arrow Cross to power after Regent Horthy tried to leave the war. Soviet troops crossed into East Prussia, and on 21 October Aachen became the first German city to surrender to the Allies. In the Netherlands the Canadians began a grim battle to open the Scheldt and the port of Antwerp.",
+      "At Auschwitz-Birkenau, prisoners forced to work in the killing complex rose in revolt on 7 October. Field Marshal Erwin Rommel, accused of links to the July plot, was forced to take his own life. In the Pacific, American troops landed on Leyte on 20 October and General MacArthur announced to the Filipinos, ‘I have returned.’ The Japanese navy threw almost everything it had left against the landings; in the Battle of Leyte Gulf (23–26 October) it was shattered, and its pilots carried out the first organised kamikaze attacks. In Moscow, Stalin told Churchill that the Montreux Convention on the Turkish Straits was out of date. As Soviet troops advanced in Hungary, the Jews of Budapest faced the terror of the Arrow Cross."
+    ],
+    "keyDates": [
+      {
+        "date": "1944-10-02",
+        "text": "The Home Army signs the capitulation of Warsaw after 63 days of fighting; the US First Army attacks the Westwall north of Aachen; the Canadians open the battle to clear the Scheldt estuary."
+      },
+      {
+        "date": "1944-10-03",
+        "text": "RAF bombers breach the sea wall of Walcheren island at Westkapelle, flooding German defences—and Dutch villages."
+      },
+      {
+        "date": "1944-10-06",
+        "text": "The great tank battle of Debrecen in eastern Hungary begins; Soviet and Czechoslovak troops take the Dukla Pass in the Carpathians."
+      },
+      {
+        "date": "1944-10-07",
+        "text": "Prisoners of the Sonderkommando rise in revolt at Auschwitz-Birkenau."
+      },
+      {
+        "date": "1944-10-09",
+        "text": "Churchill and Stalin meet in the Kremlin; Churchill proposes his ‘percentages’ for the Balkans. The Dumbarton Oaks proposals for a United Nations organisation are published."
+      },
+      {
+        "date": "1944-10-10",
+        "text": "Soviet troops reach the Baltic coast near Memel, cutting off Army Group North in Courland."
+      },
+      {
+        "date": "1944-10-12",
+        "text": "The last German troops leave Athens; British paratroopers land at Megara airfield nearby."
+      },
+      {
+        "date": "1944-10-13",
+        "text": "Soviet troops take Riga, the Latvian capital."
+      },
+      {
+        "date": "1944-10-14",
+        "text": "Field Marshal Erwin Rommel is forced to take his own life at his home in Herrlingen; British troops enter Athens."
+      },
+      {
+        "date": "1944-10-15",
+        "text": "Regent Horthy announces on the radio that Hungary will seek an armistice; German commandos kidnap his son and seize control in Budapest."
+      },
+      {
+        "date": "1944-10-16",
+        "text": "Horthy abdicates and Ferenc Szálasi’s Arrow Cross takes power in Hungary; the Soviet 3rd Belorussian Front attacks into East Prussia; US troops close the ring around Aachen."
+      },
+      {
+        "date": "1944-10-18",
+        "text": "The Volkssturm militia is proclaimed in Germany; Rommel receives a state funeral in Ulm; the Greek government-in-exile of Georgios Papandreou returns to Athens."
+      },
+      {
+        "date": "1944-10-19",
+        "text": "Roosevelt recalls General Joseph Stilwell from China after his clash with Chiang Kai-shek; in the Philippines, Vice Admiral Ōnishi Takijirō organises the first kamikaze units (19–20 October)."
+      },
+      {
+        "date": "1944-10-20",
+        "text": "Soviet and Yugoslav Partisan troops liberate Belgrade; the Red Army takes Debrecen; US forces land on Leyte, and MacArthur wades ashore at Palo."
+      },
+      {
+        "date": "1944-10-21",
+        "text": "Aachen surrenders—the first German city to fall to the Western Allies; Soviet troops reach Nemmersdorf in East Prussia, where civilians are murdered."
+      },
+      {
+        "date": "1944-10-23",
+        "text": "The Battle of Leyte Gulf begins as US submarines ambush Admiral Kurita’s force in the Palawan Passage; the Allies formally recognise de Gaulle’s Provisional Government of France."
+      },
+      {
+        "date": "1944-10-24",
+        "text": "Battle of the Sibuyan Sea: American carrier aircraft sink the giant battleship Musashi; the US light carrier Princeton is lost."
+      },
+      {
+        "date": "1944-10-25",
+        "text": "Battles of Surigao Strait, Samar and Cape Engaño; the first organised kamikaze attacks sink the escort carrier St. Lo; Admiral Nimitz signals Halsey: ‘Where is Task Force Thirty Four?’"
+      },
+      {
+        "date": "1944-10-27",
+        "text": "German troops take Banská Bystrica, crushing the Slovak National Uprising."
+      },
+      {
+        "date": "1944-10-28",
+        "text": "Bulgaria signs an armistice in Moscow; the last transport from Theresienstadt reaches Auschwitz."
+      },
+      {
+        "date": "1944-10-29",
+        "text": "The Red Army opens its offensive against Budapest."
+      },
+      {
+        "date": "1944-10-30",
+        "text": "German troops leave Thessaloniki as the occupation of mainland Greece comes to an end."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "resistance",
+        "heading": "Warsaw and Slovakia: Two Risings Crushed",
+        "paragraphs": [
+          "By late September the Warsaw insurgents held only scattered districts, without food, water or ammunition, and with no prospect of relief. On 2 October General Bór-Komorowski signed the capitulation. After 63 days of fighting, the Germans agreed to treat Home Army soldiers as prisoners of war under the Geneva Convention, and some 15,000 fighters marched into captivity. The cost was appalling: about 16,000 insurgents had been killed, and estimates of civilian deaths range from 150,000 to 200,000.",
+          "The survivors were driven out of the city. Hundreds of thousands of civilians passed through a transit camp at Pruszków; many were sent to forced labour in Germany and tens of thousands to concentration camps. Then, on Hitler’s orders, German demolition squads went from street to street, blowing up and burning what was left—palaces, churches, libraries, archives. By the time the Red Army entered in January 1945, most of the left-bank city had been reduced to rubble. The deliberate destruction of a European capital was one of the great cultural crimes of the war.",
+          "The Slovak National Uprising suffered the same fate. The Soviet and Czechoslovak push through the Dukla Pass came too late to reach the insurgents, and in mid-October German forces closed in from several directions. On 27 October they took Banská Bystrica, the centre of the rising. Many fighters withdrew into the mountains to continue as partisans, but the uprising’s commanders were captured, and German units and their Slovak helpers carried out brutal reprisals against villagers, partisans and Jews through the winter. Like Warsaw, the Slovak rising showed how limited and late outside help to the insurgents of Central Europe could be."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Hungary’s Failed Exit, East Prussia and the Baltic",
+        "paragraphs": [
+          "Soviet armies entered Hungary from Romania in late September, and from 6 October a huge tank battle raged around Debrecen, in the east of the country. The Germans inflicted heavy losses on the Soviet armoured groups, but the Red Army took Debrecen on 20 October and pressed on towards Budapest, launching its offensive against the capital on 29 October. Hungary’s regent, Admiral Miklós Horthy, had secretly sent a delegation to Moscow to negotiate an armistice. Debrecen was one of the largest tank battles of the war, and Hungarian troops fought in it alongside the Germans.",
+          "On 15 October Horthy announced on the radio that Hungary would stop fighting. The Germans had been expecting it. The same morning SS commandos under Otto Skorzeny had kidnapped Horthy’s son, and German troops now seized Budapest’s Castle Hill. With his son’s life at stake, Horthy withdrew his proclamation, appointed Ferenc Szálasi, leader of the fascist Arrow Cross party, as prime minister, and abdicated. He was taken to Germany. Hungary stayed in the war, and the Arrow Cross began a reign of terror against the Jews of Budapest. So ended Horthy’s quarter of a century as regent.",
+          "On 16 October the Soviet 3rd Belorussian Front attacked into East Prussia, the first large Soviet offensive on German soil. In the village of Nemmersdorf, briefly occupied by Soviet troops, civilians were murdered. When the Germans retook the area they brought in journalists and cameras, and Goebbels’s propaganda turned Nemmersdorf into a symbol of what Soviet occupation would mean. How many people died there and in what circumstances is still disputed—later research suggests roughly two dozen—but the fear it spread was real, and it foreshadowed the terrible violence against German civilians in 1945.",
+          "Further north the Red Army reached the Baltic coast near Memel on 10 October, cutting off about thirty German divisions of Army Group North in the Courland peninsula of western Latvia. Riga fell on 13 October. Hitler refused to evacuate Courland by sea, and the trapped army remained there, uselessly, until the end of the war. These were troops Germany desperately needed to defend its own frontiers; General Heinz Guderian repeatedly asked for them to be brought home, but Hitler refused. Most of Estonia and Latvia now came under Soviet rule again, and memories of the annexation of 1940 and the mass deportations of 1941 filled many Baltic people with dread."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Revolt at Auschwitz, Terror in Budapest",
+        "paragraphs": [
+          "The Sonderkommando of Auschwitz-Birkenau were Jewish prisoners forced by the SS to work in the killing complex, handling the bodies of the murdered. Because they had seen everything, they knew they would be killed in turn. When the SS began to reduce their numbers in October, they rose in revolt. On 7 October prisoners attacked their guards, set fire to one of the killing installations and tried to break out. Three SS men were killed. All the escapers were caught; about 250 prisoners died in the fighting, and some 200 more were murdered afterwards. A few Sonderkommando members wrote down what they had witnessed and buried their notes in the grounds of the camp; some of these manuscripts were found after the war.",
+          "The revolt depended on the courage of young Jewish women who worked in a munitions factory near the camp and smuggled small amounts of explosive to the resistance. Four of them—Roza Robota, Ala Gertner, Regina Safirsztajn and Estusia Wajcblum—were arrested, tortured and publicly executed in January 1945, days before the camp was evacuated. By the end of October the last transports from Theresienstadt and Slovakia had arrived, and in November the SS ended the mass murder at Birkenau and began to erase its traces. The end of the mass murder at Birkenau did not end the dying: hunger, disease and brutality in the camps continued until the regime’s last day.",
+          "In Budapest the Arrow Cross seizure of power on 16 October was a catastrophe for the city’s surviving Jews. Adolf Eichmann returned to the capital, and Arrow Cross gangs began to rob, beat and murder Jews in the streets and along the Danube. Tens of thousands of Jewish men and women were rounded up for forced labour. Neutral diplomats—Raoul Wallenberg of Sweden, Carl Lutz of Switzerland and others—issued thousands of protective passports and set up ‘protected houses’, saving many lives in the terrible months that followed. Meanwhile Anne and Margot Frank were moved from Auschwitz to Bergen-Belsen in Germany at the end of the month."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Churchill and Stalin: The ‘Percentages Agreement’",
+        "paragraphs": [
+          "On 9 October Churchill, accompanied by Foreign Secretary Anthony Eden, met Stalin in the Kremlin for a conference that lasted until 19 October. Roosevelt, busy with his election campaign, was represented only by his ambassador, Averell Harriman, as an observer. Churchill wanted to protect British interests in the Mediterranean, above all in Greece, before the Red Army’s advance settled the fate of the Balkans by force. The meeting was code-named ‘Tolstoy’. It was Churchill’s second visit to Moscow, after August 1942, and the atmosphere was far warmer than on the first.",
+          "According to Churchill’s own account, he pushed across the table a half-sheet of paper on which he had written percentages of influence: Romania, 90 per cent Russia and 10 per cent the others; Greece, 90 per cent Great Britain (in accord with the United States) and 10 per cent Russia; Yugoslavia and Hungary 50–50; Bulgaria, 75 per cent Russia. Stalin looked at it, made a large tick with a blue pencil and passed it back. Churchill then suggested burning the paper, lest they seem cynical in disposing of the fate of millions so casually; Stalin told him to keep it. In the following days Eden and Molotov bargained over the figures for Hungary and Bulgaria in the Soviets’ favour.",
+          "Historians still argue about what the ‘percentages’ meant, but events soon followed the pattern: Stalin did not interfere when British troops fought Greek communists in December, while Britain accepted Soviet control of Romania and Bulgaria. Poland was harder. Mikołajczyk flew in from London, but Stalin insisted on the ‘Curzon Line’ as the new Soviet–Polish border, taking most of eastern Poland, and demanded that the London Poles share power with his Lublin Committee. Stalin also confirmed that the Soviet Union would enter the war against Japan after Germany’s defeat. On 23 October the Western Allies and the Soviet Union formally recognised de Gaulle’s Provisional Government of the French Republic."
+        ]
+      },
+      {
+        "theater": "balkans",
+        "heading": "Athens and Belgrade Liberated",
+        "paragraphs": [
+          "Threatened with being cut off by the Soviet advance through Romania and Bulgaria, the Germans evacuated Greece. On 12 October the last German troops left Athens, and crowds poured into the streets as the Greek flag was raised again over the Acropolis. British paratroopers landed nearby, British troops entered the city on 14 October, and on 18 October the government of national unity under Georgios Papandreou returned from exile. Greece was free, but it was a country ruined by occupation: famine in 1941–42 had killed well over 100,000 people, villages had been destroyed in reprisals, and most of Greece’s Jews had been deported and murdered.",
+          "Liberation also exposed deep divisions. The largest resistance movement, the communist-led EAM and its army ELAS, controlled much of the countryside and distrusted both the returning politicians and the king. The British, determined to keep Greece in the Western sphere, distrusted ELAS in turn. The Germans left Thessaloniki on 30 October, but they held on to Crete, Rhodes and other Aegean islands until the end of the war. In the first weeks of freedom EAM organised huge demonstrations in Athens, and the question of disarming the ELAS forces slowly turned into a crisis.",
+          "In Yugoslavia the Red Army and Tito’s Partisans launched a joint offensive on Belgrade in mid-October. After a week of street fighting the capital was liberated on 20 October. Tito’s movement, which had fought both the Germans and its Yugoslav rivals for three years, now controlled the state, and the Soviet troops soon moved north into Hungary. On 28 October Bulgaria signed its armistice in Moscow, agreeing to withdraw from the Greek and Yugoslav territories it had occupied since 1941. The liberation of Belgrade made Tito the strongest communist leader in the Balkans."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Aachen, the Scheldt and the Death of Rommel",
+        "paragraphs": [
+          "Aachen, the ancient city of Charlemagne just inside the German border, was the first large German city in the Allies’ path, and Hitler ordered it held to the last man. From 2 October the US First Army attacked the Westwall north and south of the city, closed the ring on 16 October and then fought house by house, street by street, through the ruins. On 21 October the garrison commander, Colonel Gerhard Wilck, surrendered. Aachen had fallen, but the battle had cost the Americans several thousand casualties and showed how fiercely the Germans would defend their own soil.",
+          "In the north the First Canadian Army, under the acting command of General Guy Simonds, fought to open the approaches to Antwerp. On 3 October RAF bombers breached the sea wall of Walcheren island at Westkapelle, flooding German positions—and the homes of Dutch civilians. Only on 16 October did Montgomery finally give the Scheldt absolute priority. Through October the Canadians, with British and Polish troops, cleared the flooded Breskens pocket on the south bank and the South Beveland peninsula, in some of the most miserable conditions of the war.",
+          "On 14 October two generals, Wilhelm Burgdorf and Ernst Maisel, arrived at Field Marshal Erwin Rommel’s house in Herrlingen, near Ulm, where he was recovering from his wounds. Interrogated conspirators had named him as a sympathiser of the July plot; how much he knew is still debated. Hitler offered him a choice: trial before the People’s Court, with all that it meant for his family and staff, or suicide in return for a state funeral and the safety of his wife and son. Rommel chose to take his own life that afternoon. The regime announced that he had died of his wounds, and on 18 October gave him a state funeral in Ulm.",
+          "The same day Himmler proclaimed the Volkssturm, a ‘people’s storm’ militia of all men aged 16 to 60 not already serving. Its members, often boys and elderly men with little training and few weapons, were meant to defend their home districts to the last. The date was chosen because it was the anniversary of the Battle of Leipzig of 1813, when Napoleon had been driven out of Germany—an attempt to wrap a desperate measure in national legend. In the last months of the war the Volkssturm sent hundreds of thousands of men into battle; many died in fighting that no longer had any military purpose."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Leyte: ‘I Have Returned’",
+        "paragraphs": [
+          "On 20 October the US Sixth Army under General Walter Krueger landed on the east coast of Leyte, in the central Philippines, after a heavy naval bombardment. Four divisions came ashore side by side near Tacloban and Dulag. That afternoon General Douglas MacArthur, who had left the Philippines in March 1942 promising to come back, waded ashore from a landing craft at Palo, accompanied by the Philippine president, Sergio Osmeña. Standing in the rain, he spoke into a field radio: ‘People of the Philippines, I have returned.’ The photograph of the general striding through the surf became one of the most famous images of the war.",
+          "The Japanese commander in the Philippines, General Yamashita Tomoyuki, had planned to fight the decisive battle on Luzon, but Tokyo ordered him to reinforce Leyte. Japanese troops were shipped in through the port of Ormoc on the island’s west coast, and the campaign turned into a long, muddy struggle in torrential rain across mountains and rice paddies. For Filipinos, who had endured nearly three years of harsh occupation, the landing brought hope—but also months of fighting in which many civilians would die. Japanese convoys carrying reinforcements to Ormoc were attacked again and again from the air.",
+          "Across the mainland of Asia the war went badly for the Allies. Japan’s Ichi-Go offensive advanced on Guilin and Liuzhou, overrunning the airfields of the US Fourteenth Air Force. The quarrel between Chiang Kai-shek and his American chief of staff, General Joseph Stilwell, came to a head, and on 19 October Roosevelt recalled Stilwell and replaced him with General Albert Wedemeyer. For Chiang it was a victory of prestige, but it also marked a cooling of American faith in China as a military partner. These crises strengthened the American tendency to defeat Japan through the Pacific islands and the carrier fleets rather than through China."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Leyte Gulf and the First Kamikazes",
+        "paragraphs": [
+          "To stop the Leyte landings the Japanese navy committed almost everything it had left in a complex plan called Shō-1. A force of carriers with very few aircraft, under Admiral Ozawa Jisaburō, would lure Admiral William Halsey’s powerful Third Fleet away to the north. Meanwhile Admiral Kurita Takeo’s Centre Force, with the giant battleships Yamato and Musashi, would pass through the San Bernardino Strait, and two smaller forces would come through the Surigao Strait further south, to trap and destroy the American invasion fleet in Leyte Gulf. The result, fought between 23 and 26 October, is often called the largest naval battle in history; some 200,000 men took part.",
+          "On 23 October two American submarines ambushed Kurita’s ships in the Palawan Passage and sank two heavy cruisers, including his flagship. On 24 October, in the Sibuyan Sea, waves of American carrier aircraft sank the Musashi, while a Japanese air attack destroyed the light carrier Princeton. That night, in the Surigao Strait, an American battle line under Admiral Jesse Oldendorf—five of its six battleships veterans of Pearl Harbor—destroyed the southern Japanese force in the last battleship-against-battleship action ever fought.",
+          "But Halsey had taken the bait. Believing Kurita beaten, he steamed north with all his carriers and battleships to attack Ozawa, leaving the San Bernardino Strait unguarded. At dawn on 25 October Kurita’s battleships burst upon a small group of escort carriers, destroyers and destroyer escorts off Samar, known by its radio call sign ‘Taffy 3’. The American destroyers charged the Japanese battleships to protect the carriers; three of the small ships and the escort carrier Gambier Bay were sunk. Yet Kurita, confused and believing he faced a much larger force, broke off and withdrew. Far to the north Halsey’s aircraft sank all four of Ozawa’s carriers, while Admiral Nimitz’s anxious signal asked where Halsey’s battleships were.",
+          "The same morning a new weapon appeared. Vice Admiral Ōnishi Takijirō, convinced that Japan’s outnumbered and poorly trained pilots could no longer win by conventional means, had organised ‘special attack units’—the kamikaze, named after the ‘divine wind’ that had wrecked a Mongol invasion fleet in the thirteenth century. On 25 October pilots led by Lieutenant Seki Yukio made the first organised suicide attacks, and the escort carrier St. Lo sank. The Japanese had lost four carriers, three battleships, ten cruisers and many other ships; the navy would never again fight as a fleet. But the kamikaze campaign had only begun."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: The Straits Question Returns",
+      "paragraphs": [
+        "Turkey was not on Churchill’s half-sheet of percentages, but it was discussed in Moscow. According to the British record, Stalin told Churchill that the Montreux Convention of 1936, which governed the passage of ships through the Bosphorus and the Dardanelles, was out of date and unfair to Russia, since it left Soviet shipping at the mercy of Turkey and gave a say even to Japan as a signatory. Churchill signalled sympathy for Russia’s wish for free access to the Mediterranean and accepted that the convention should be revised. The Turks were not consulted. The exchange showed that the Straits question, dormant since 1936, would return as soon as Germany was defeated.",
+        "The liberation of Greece changed the picture on Turkey’s western flank. British troops were now in Athens, and the armistice signed by Bulgaria on 28 October obliged it to withdraw from the Greek lands of Thrace and Macedonia that it had occupied since 1941. For Ankara this was welcome, but Soviet troops remained in Bulgaria, close to the Turkish border, and a communist-dominated government ruled in Sofia. Turkish diplomacy now looked more and more to London and Washington for support against possible Soviet demands. With Soviet power now present both in the Caucasus and in the Balkans, Turkey risked being squeezed by Moscow from two directions.",
+        "The end of the German occupation of mainland Greece also closed a humane chapter in which Turkey had played a part. Throughout the occupation, thousands of Greeks from the Aegean islands had escaped in small boats to the Turkish coast, from where they were taken on to Allied refugee camps in the Middle East. Turkey had also sent food to famine-stricken Greece from the autumn of 1941 aboard Red Crescent ships, beginning with the steamer Kurtuluş, which sank in the Sea of Marmara in early 1942 after several voyages. These relief voyages are remembered as one of the most concrete expressions of Turkish–Greek friendship during the war years."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "People of the Philippines, I have returned. By the grace of Almighty God our forces stand again on Philippine soil—soil consecrated in the blood of our two peoples.",
+        "speaker": "Douglas MacArthur",
+        "role": "General, Commander of Allied Forces in the South-West Pacific",
+        "date": "1944-10-20",
+        "context": "Radio broadcast from the beach at Palo, Leyte, shortly after he waded ashore.",
+        "sourceIds": [
+          "g11-133",
+          "g11-134"
+        ]
+      },
+      {
+        "quote": "Might it not be thought rather cynical if it seemed we had disposed of these issues, so fateful to millions of people, in such an offhand manner? Let us burn the paper.",
+        "speaker": "Winston S. Churchill",
+        "role": "British Prime Minister",
+        "date": "1944-10-09",
+        "context": "His words to Stalin after Stalin had ticked the ‘percentages’ list, as recorded in Churchill’s war memoirs (Triumph and Tragedy, 1954).",
+        "sourceIds": [
+          "g11-131"
+        ]
+      },
+      {
+        "quote": "No, you keep it.",
+        "speaker": "Joseph Stalin",
+        "role": "Soviet leader",
+        "date": "1944-10-09",
+        "context": "Stalin’s reply to Churchill’s suggestion that they burn the ‘percentages’ paper, as reported by Churchill.",
+        "sourceIds": [
+          "g11-131"
+        ]
+      },
+      {
+        "quote": "Where is, repeat, where is Task Force Thirty Four? The world wonders.",
+        "speaker": "Chester W. Nimitz",
+        "role": "Admiral, Commander-in-Chief US Pacific Fleet",
+        "date": "1944-10-25",
+        "context": "Signal to Admiral Halsey during the Battle off Samar. ‘The world wonders’ was padding added by a communications officer to confuse enemy codebreakers, but Halsey read it as a stinging rebuke.",
+        "sourceIds": [
+          "g11-135",
+          "g11-185"
+        ]
+      },
+      {
+        "quote": "I have just had to tell your mother that I shall be dead in a quarter of an hour.",
+        "speaker": "Erwin Rommel",
+        "role": "Field Marshal",
+        "date": "1944-10-14",
+        "context": "Words to his 15-year-old son Manfred at Herrlingen, as recorded in Manfred Rommel’s account published in The Rommel Papers (translation).",
+        "sourceIds": [
+          "g11-137"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Albert Resis",
+        "work": "‘The Churchill–Stalin Secret “Percentages” Agreement on the Balkans’, American Historical Review (1978)",
+        "point": "Resis argues that the percentages deal was a genuine spheres-of-influence bargain rather than a casual gesture, and that Stalin kept his side of it by standing aside when Britain crushed the communist rising in Greece.",
+        "sourceIds": [
+          "g11-132"
+        ]
+      },
+      {
+        "historian": "Ian W. Toll",
+        "work": "Twilight of the Gods: War in the Western Pacific, 1944–1945 (2020)",
+        "point": "Toll shows how Halsey’s decision to take his entire fleet north after Ozawa’s decoy carriers left the invasion beaches exposed, and how only the sacrifice of the small ships off Samar and Kurita’s withdrawal averted disaster; even so, Leyte Gulf ended the Japanese navy as a fighting force.",
+        "sourceIds": [
+          "g11-129"
+        ]
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "The End: Hitler’s Germany, 1944–45 (2011)",
+        "point": "Kershaw argues that the regime used fear of Soviet revenge—exploited in the Nemmersdorf propaganda—and new instruments such as the Volkssturm to bind Germans to the war, although the propaganda often produced panic rather than determination.",
+        "sourceIds": [
+          "g11-087"
+        ]
+      },
+      {
+        "historian": "Gideon Greif",
+        "work": "We Wept Without Tears: Testimonies of the Jewish Sonderkommando from Auschwitz (2005)",
+        "point": "Greif’s interviews with surviving Sonderkommando men challenge the idea that they were collaborators, showing prisoners forced into the most terrible work who nevertheless organised the only armed uprising in the history of Auschwitz-Birkenau.",
+        "sourceIds": [
+          "g11-138"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "63 days",
+        "label": "Duration of the Warsaw Uprising (1 August–2 October)"
+      },
+      {
+        "value": "≈ 150,000–200,000",
+        "label": "Civilians killed in Warsaw during the uprising (estimates)"
+      },
+      {
+        "value": "≈ 16,000",
+        "label": "Home Army fighters killed in the uprising"
+      },
+      {
+        "value": "90 · 90 · 75 · 50–50",
+        "label": "Churchill’s ‘percentages’: Soviet share in Romania, British share in Greece, Soviet share in Bulgaria; Yugoslavia and Hungary split"
+      },
+      {
+        "value": "≈ 450",
+        "label": "Sonderkommando prisoners killed in the Auschwitz revolt of 7 October and its aftermath"
+      },
+      {
+        "value": "≈ 200,000",
+        "label": "Sailors and airmen who took part in the Battle of Leyte Gulf"
+      },
+      {
+        "value": "4 / 3 / 10",
+        "label": "Japanese aircraft carriers / battleships / cruisers sunk at Leyte Gulf"
+      }
+    ],
+    "whyItMatters": "October 1944 settled the naval war in the Pacific and sketched the political map of post-war Europe. At Leyte Gulf the Japanese navy lost its power to fight as a fleet, while the first kamikaze attacks showed the desperate lengths to which Japan would now go. In Moscow, Churchill and Stalin divided south-eastern Europe into spheres of influence—a deal that decided the fate of Greece, Romania and Bulgaria for decades. Warsaw’s destruction, Hungary’s Arrow Cross terror and the fall of Aachen showed a war moving towards its most brutal phase on German soil. For Turkey, Stalin’s remarks about Montreux were an early warning of post-war Soviet pressure on the Straits."
+  },
+  "tr": {
+    "title": "Yüzdeler, Leyte Körfezi ve Varşova'nın Sonu",
+    "dek": "Varşova teslim oldu, Churchill ile Stalin Balkanlar'ı yarım sayfalık bir kâğıt üzerinde paylaştı, Atina ve Belgrad kurtuldu, Aachen düştü; Japon donanması ise son büyük savaşını Leyte Körfezi'nde verdi.",
+    "summary": [
+      "2 Ekim'de, 63 günlük çarpışmanın ardından Varşova Ayaklanması teslimiyetle sona erdi ve Almanlar şehirden geriye kalanları yok etmeye koyuldu. Bir hafta sonra Moskova'ya uçan Churchill, yarım sayfalık bir kâğıt üzerinde İngiltere ile Sovyetler Birliği'nin her Balkan ülkesinde ne kadar nüfuz sahibi olacağını Stalin'e önerdi. Almanlar Atina'dan çekildi, Sovyet ve Yugoslav birlikleri Belgrad'ı kurtardı; Macaristan'da ise Naip Horthy'nin savaştan çıkma girişiminin ardından Alman destekli bir darbe faşist Ok Haçlılar'ı iktidara getirdi. Sovyet birlikleri Doğu Prusya'ya girdi ve 21 Ekim'de Aachen, Müttefiklere teslim olan ilk Alman şehri oldu. Hollanda'da ise Kanadalılar, Schelde'yi ve Anvers limanının yolunu açmak için çetin bir savaşa girişti.",
+      "Auschwitz-Birkenau'da ölüm tesislerinde çalışmaya zorlanan mahkûmlar 7 Ekim'de ayaklandı. Temmuz suikastıyla bağlantılı olmakla suçlanan Mareşal Erwin Rommel canına kıymaya zorlandı. Pasifik'te Amerikan birlikleri 20 Ekim'de Leyte'ye çıktı ve General MacArthur Filipinlilere 'Geri döndüm' diye seslendi. Japon donanması elinde kalan neredeyse her şeyi çıkarmanın üzerine sürdü; 23-26 Ekim'deki Leyte Körfezi Muharebesi'nde paramparça oldu ve pilotları ilk örgütlü kamikaze saldırılarını gerçekleştirdi. Moskova'da ise Stalin, Churchill'e Türk Boğazları'na ilişkin Montrö Sözleşmesi'nin artık eskidiğini söyledi. Sovyet birlikleri Macaristan'da ilerlerken Budapeşte Yahudileri Ok Haçlı terörüyle yüz yüze kaldı."
+    ],
+    "keyDates": [
+      {
+        "date": "1944-10-02",
+        "text": "İç Ordu, 63 günlük çarpışmanın ardından Varşova'nın teslim belgesini imzalar; ABD 1. Ordusu Aachen'ın kuzeyinde Westwall'a saldırır; Kanadalılar Schelde halicini temizleme savaşını başlatır."
+      },
+      {
+        "date": "1944-10-03",
+        "text": "RAF bombardıman uçakları Walcheren adasının Westkapelle'deki deniz setini yıkar; sular Alman mevzilerini ve Hollanda köylerini basar."
+      },
+      {
+        "date": "1944-10-06",
+        "text": "Doğu Macaristan'da büyük Debrecen tank muharebesi başlar; Sovyet ve Çekoslovak birlikleri Karpatlar'daki Dukla Geçidi'ni alır."
+      },
+      {
+        "date": "1944-10-07",
+        "text": "Auschwitz-Birkenau'da Sonderkommando mahkûmları ayaklanır."
+      },
+      {
+        "date": "1944-10-09",
+        "text": "Churchill ile Stalin Kremlin'de görüşür; Churchill Balkanlar için 'yüzdeler'ini önerir. Birleşmiş Milletler örgütüne ilişkin Dumbarton Oaks önerileri yayımlanır."
+      },
+      {
+        "date": "1944-10-10",
+        "text": "Sovyet birlikleri Memel yakınlarında Baltık kıyısına ulaşarak Kuzey Ordular Grubu'nu Kurland'da kuşatma altında bırakır."
+      },
+      {
+        "date": "1944-10-12",
+        "text": "Son Alman birlikleri Atina'dan ayrılır; İngiliz paraşütçüler yakınlardaki Megara havaalanına iner."
+      },
+      {
+        "date": "1944-10-13",
+        "text": "Sovyet birlikleri Letonya'nın başkenti Riga'yı alır."
+      },
+      {
+        "date": "1944-10-14",
+        "text": "Mareşal Erwin Rommel, Herrlingen'deki evinde canına kıymaya zorlanır; İngiliz birlikleri Atina'ya girer."
+      },
+      {
+        "date": "1944-10-15",
+        "text": "Naip Horthy radyoda Macaristan'ın ateşkes isteyeceğini açıklar; Alman komandoları oğlunu kaçırır ve Budapeşte'de denetimi ele geçirir."
+      },
+      {
+        "date": "1944-10-16",
+        "text": "Horthy tahttan çekilir, Ferenc Szálasi'nin Ok Haçlıları Macaristan'da iktidarı alır; Sovyet 3. Beyaz Rusya Cephesi Doğu Prusya'ya saldırır; ABD birlikleri Aachen çevresindeki çemberi kapatır."
+      },
+      {
+        "date": "1944-10-18",
+        "text": "Almanya'da Volkssturm milisi ilan edilir; Rommel için Ulm'da devlet töreni düzenlenir; Yorgos Papandreu'nun sürgündeki Yunan hükûmeti Atina'ya döner."
+      },
+      {
+        "date": "1944-10-19",
+        "text": "Roosevelt, Çan Kay-şek ile çatışan General Joseph Stilwell'i Çin'den geri çağırır; Filipinler'de Koramiral Ōnishi Takijirō ilk kamikaze birliklerini kurar (19-20 Ekim)."
+      },
+      {
+        "date": "1944-10-20",
+        "text": "Sovyet birlikleri ve Yugoslav Partizanları Belgrad'ı kurtarır; Kızıl Ordu Debrecen'i alır; ABD kuvvetleri Leyte'ye çıkar ve MacArthur Palo'da sulardan yürüyerek karaya ayak basar."
+      },
+      {
+        "date": "1944-10-21",
+        "text": "Aachen teslim olur: Batılı Müttefiklerin eline geçen ilk Alman şehridir; Sovyet birlikleri Doğu Prusya'daki Nemmersdorf'a ulaşır, köyde siviller katledilir."
+      },
+      {
+        "date": "1944-10-23",
+        "text": "ABD denizaltılarının Palawan Geçidi'nde Amiral Kurita'nın kuvvetlerini pusuya düşürmesiyle Leyte Körfezi Muharebesi başlar; Müttefikler de Gaulle'ün Fransa Geçici Hükûmeti'ni resmen tanır."
+      },
+      {
+        "date": "1944-10-24",
+        "text": "Sibuyan Denizi Muharebesi: Amerikan uçak gemisi uçakları dev zırhlı Musashi'yi batırır; ABD hafif uçak gemisi Princeton kaybedilir."
+      },
+      {
+        "date": "1944-10-25",
+        "text": "Surigao Boğazı, Samar ve Engaño Burnu muharebeleri; ilk örgütlü kamikaze saldırıları eskort uçak gemisi St. Lo'yu batırır; Amiral Nimitz, Halsey'ye 'Otuz Dördüncü Görev Kuvveti nerede?' diye sorar."
+      },
+      {
+        "date": "1944-10-27",
+        "text": "Alman birlikleri Banská Bystrica'yı alarak Slovak Ulusal Ayaklanması'nı bastırır."
+      },
+      {
+        "date": "1944-10-28",
+        "text": "Bulgaristan Moskova'da ateşkes antlaşması imzalar; Theresienstadt'tan son sürgün treni Auschwitz'e ulaşır."
+      },
+      {
+        "date": "1944-10-29",
+        "text": "Kızıl Ordu Budapeşte'ye yönelik taarruzunu başlatır."
+      },
+      {
+        "date": "1944-10-30",
+        "text": "Alman birlikleri Selanik'ten çekilir; anakara Yunanistan'daki işgal sona erer."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "resistance",
+        "heading": "Varşova ve Slovakya: Bastırılan İki Ayaklanma",
+        "paragraphs": [
+          "Eylül sonunda Varşova'daki ayaklanmacıların elinde yalnızca birbirinden kopuk birkaç semt kalmıştı; yiyecekleri, suları ve cephaneleri tükenmişti, yardım gelme ihtimali de yoktu. 2 Ekim'de General Bór-Komorowski teslim belgesini imzaladı. 63 günlük çarpışmanın ardından Almanlar İç Ordu askerlerine Cenevre Sözleşmesi uyarınca savaş esiri muamelesi yapmayı kabul etti ve 15.000 kadar savaşçı esir kamplarına doğru yürüdü. Bedel korkunçtu: yaklaşık 16.000 ayaklanmacı hayatını kaybetmişti; sivil ölülerin sayısına ilişkin tahminler ise 150.000 ile 200.000 arasında değişiyor.",
+          "Hayatta kalanlar şehirden sürüldü. Yüz binlerce sivil Pruszków'daki bir geçiş kampından geçirildi; bunların çoğu Almanya'da zorla çalıştırılmak üzere, on binlercesi de toplama kamplarına gönderildi. Ardından Hitler'in emriyle Alman yıkım ekipleri sokak sokak dolaşarak geride kalan ne varsa (saraylar, kiliseler, kütüphaneler, arşivler) havaya uçurdu ve ateşe verdi. Kızıl Ordu Ocak 1945'te şehre girdiğinde Vistül'ün sol yakasındaki şehrin büyük kısmı bir moloz yığınıydı. Bir Avrupa başkentinin bilinçli olarak yok edilmesi, savaşın büyük kültürel suçlarından biriydi.",
+          "Slovak Ulusal Ayaklanması da aynı akıbete uğradı. Dukla Geçidi'nden yapılan Sovyet ve Çekoslovak taarruzu ayaklanmacılara ulaşmak için çok geç kaldı; Ekim ortasında Alman kuvvetleri birkaç yönden kıskacı daralttı. 27 Ekim'de ayaklanmanın merkezi Banská Bystrica'yı aldılar. Savaşçıların çoğu partizan olarak mücadeleyi sürdürmek üzere dağlara çekildi; ama ayaklanmanın komutanları yakalandı. Alman birlikleri ve onlara yardım eden Slovaklar, kış boyunca köylülere, partizanlara ve Yahudilere karşı acımasız misillemelere giriştiler. Varşova gibi Slovak ayaklanması da Orta Avrupa'daki ayaklanmacılara dışarıdan gelen yardımın ne kadar sınırlı ve geç kalabildiğini gösterdi."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Macaristan'ın Başarısız Çıkış Girişimi, Doğu Prusya ve Baltık",
+        "paragraphs": [
+          "Sovyet orduları Eylül sonunda Romanya'dan Macaristan'a girmişti; 6 Ekim'den itibaren ülkenin doğusundaki Debrecen çevresinde dev bir tank muharebesi yaşandı. Almanlar Sovyet zırhlı gruplarına ağır kayıplar verdirdi; ama Kızıl Ordu 20 Ekim'de Debrecen'i aldı ve Budapeşte'ye doğru ilerleyerek 29 Ekim'de başkente yönelik taarruzunu başlattı. Macaristan'ın naibi Amiral Miklós Horthy ise ateşkes görüşmeleri yapmak üzere Moskova'ya gizlice bir heyet göndermişti. Debrecen savaşın en büyük tank muharebelerinden biriydi; Macar birlikleri de bu muharebede Almanların yanında savaştı.",
+          "15 Ekim'de Horthy radyodan Macaristan'ın savaşı bırakacağını açıkladı. Almanlar bunu bekliyordu. Aynı sabah Otto Skorzeny komutasındaki SS komandoları Horthy'nin oğlunu kaçırmıştı; şimdi de Alman birlikleri Budapeşte'deki Kale Tepesi'ni ele geçirdi. Oğlunun hayatı tehlikedeyken Horthy bildirisini geri aldı, faşist Ok Haçlı Partisi'nin lideri Ferenc Szálasi'yi başbakan atadı ve görevinden çekildi. Almanya'ya götürüldü. Macaristan savaşta kaldı; Ok Haçlılar da Budapeşte Yahudilerine karşı bir terör dönemi başlattı. Horthy'nin çeyrek asırlık naipliği böyle sona erdi.",
+          "16 Ekim'de Sovyet 3. Beyaz Rusya Cephesi, Alman topraklarındaki ilk büyük Sovyet taarruzuyla Doğu Prusya'ya saldırdı. Sovyet birliklerinin kısa süreliğine ele geçirdiği Nemmersdorf köyünde siviller katledildi. Almanlar bölgeyi geri aldığında gazetecileri ve kameraları getirdi; Goebbels'in propagandası Nemmersdorf'u Sovyet işgalinin ne anlama geleceğinin simgesine dönüştürdü. Orada kaç kişinin hangi koşullarda öldüğü hâlâ tartışmalıdır; sonraki araştırmalar yaklaşık iki düzine kişiye işaret ediyor. Ama yayılan korku gerçekti ve 1945'te Alman sivillerine yönelecek korkunç şiddetin habercisiydi.",
+          "Daha kuzeyde Kızıl Ordu 10 Ekim'de Memel yakınlarında Baltık kıyısına ulaştı ve Kuzey Ordular Grubu'nun otuz kadar tümenini Letonya'nın batısındaki Kurland yarımadasında kuşatma altında bıraktı. Riga 13 Ekim'de düştü. Hitler Kurland'ın denizden boşaltılmasına izin vermedi; kapana kısılan ordu savaşın sonuna kadar orada, hiçbir işe yaramadan bekledi. Bu askerler, Almanya'nın kendi sınırlarını savunmak için umutsuzca ihtiyaç duyduğu bir güçtü; General Heinz Guderian onların geri getirilmesini defalarca istedi, ama Hitler reddetti. Estonya'nın ve Letonya'nın büyük bölümü yeniden Sovyet yönetimine girdi; 1940'taki ilhakın ve 1941'deki toplu sürgünlerin hatırası pek çok Baltık insanını dehşete düşürüyordu."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Auschwitz'de İsyan, Budapeşte'de Terör",
+        "paragraphs": [
+          "Auschwitz-Birkenau'daki Sonderkommando, SS tarafından ölüm tesislerinde çalışmaya ve katledilenlerin cesetlerini taşımaya zorlanan Yahudi mahkûmlardan oluşuyordu. Her şeye tanık oldukları için sıranın kendilerine de geleceğini biliyorlardı. SS Ekim'de sayılarını azaltmaya başlayınca isyan ettiler. 7 Ekim'de mahkûmlar gardiyanlara saldırdı, ölüm tesislerinden birini ateşe verdi ve kaçmaya çalıştı. Üç SS'li öldürüldü. Kaçanların hepsi yakalandı; çatışmada 250 kadar mahkûm öldü, sonrasında 200 kadarı daha katledildi. Birkaç Sonderkommando üyesi tanık olduklarını yazıya geçirip notlarını kampın toprağına gömdü; bu el yazmalarının bir kısmı savaştan sonra bulundu.",
+          "İsyan, kampın yakınındaki bir mühimmat fabrikasında çalışan ve direniş için küçük miktarlarda patlayıcı kaçıran genç Yahudi kadınların cesaretine dayanıyordu. Bunlardan dördü (Roza Robota, Ala Gertner, Regina Safirsztajn ve Estusia Wajcblum) tutuklandı, işkence gördü ve Ocak 1945'te, kampın boşaltılmasından günler önce herkesin gözü önünde idam edildi. Ekim sonunda Theresienstadt'tan ve Slovakya'dan son sürgün trenleri gelmişti; Kasım'da SS Birkenau'daki toplu katliamlara son verdi ve izlerini silmeye başladı. Birkenau'daki toplu katliamın sona ermesi ölümleri bitirmedi: kamplardaki açlık, hastalık ve zulüm rejimin son gününe kadar sürdü.",
+          "Budapeşte'de Ok Haçlıların 16 Ekim'de iktidarı ele geçirmesi, şehirde hayatta kalan Yahudiler için bir felaketti. Adolf Eichmann başkente döndü; Ok Haçlı çeteleri sokaklarda ve Tuna kıyısında Yahudileri soymaya, dövmeye ve öldürmeye başladı. On binlerce Yahudi kadın ve erkek zorla çalıştırılmak üzere toplandı. Tarafsız ülkelerin diplomatları (İsveç'ten Raoul Wallenberg, İsviçre'den Carl Lutz ve başkaları) binlerce koruma pasaportu dağıttı ve 'korunan evler' kurarak sonraki korkunç aylarda pek çok insanın hayatını kurtardı. Bu arada Anne ve Margot Frank ay sonunda Auschwitz'den Almanya'daki Bergen-Belsen'e gönderildi."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Churchill ve Stalin: 'Yüzdeler Anlaşması'",
+        "paragraphs": [
+          "9 Ekim'de Churchill, Dışişleri Bakanı Anthony Eden ile birlikte, 19 Ekim'e kadar sürecek bir konferans için Kremlin'de Stalin'le buluştu. Seçim kampanyasıyla meşgul olan Roosevelt'i yalnızca büyükelçisi Averell Harriman gözlemci olarak temsil ediyordu. Churchill, Kızıl Ordu'nun ilerleyişi Balkanlar'ın kaderini silah zoruyla belirlemeden önce İngiltere'nin Akdeniz'deki, özellikle de Yunanistan'daki çıkarlarını güvence altına almak istiyordu. Konferansın kod adı 'Tolstoy'du. Bu, Churchill'in Ağustos 1942'den sonra Moskova'ya ikinci ziyaretiydi ve hava ilkine göre çok daha sıcaktı.",
+          "Churchill'in kendi anlatımına göre, üzerine nüfuz yüzdelerini yazdığı yarım sayfalık bir kâğıdı masanın öbür yanına itti: Romanya'da yüzde 90 Rusya, yüzde 10 ötekiler; Yunanistan'da yüzde 90 Büyük Britanya (ABD ile uyum içinde), yüzde 10 Rusya; Yugoslavya ve Macaristan'da yarı yarıya; Bulgaristan'da yüzde 75 Rusya. Stalin kâğıda baktı, mavi bir kalemle büyük bir onay işareti koydu ve geri uzattı. Churchill, milyonlarca insanın kaderini bu kadar gelişigüzel belirlemiş görünmemek için kâğıdı yakmayı önerdi; Stalin ise onu saklamasını söyledi. Sonraki günlerde Eden ile Molotov, Macaristan ve Bulgaristan'a ilişkin rakamları Sovyetler lehine yeniden pazarlık ettiler.",
+          "Tarihçiler 'yüzdeler'in ne anlama geldiğini hâlâ tartışıyor; ama olaylar kısa sürede bu kalıba uydu: Aralık'ta İngiliz birlikleri Yunan komünistleriyle çarpışırken Stalin karışmadı, İngiltere de Romanya ve Bulgaristan'daki Sovyet denetimini kabullendi. Polonya ise daha çetin bir konuydu. Mikołajczyk Londra'dan Moskova'ya uçtu; ama Stalin yeni Sovyet-Polonya sınırı olarak Doğu Polonya'nın büyük bölümünü Sovyetlere bırakan 'Curzon Hattı'nda ısrar etti ve Londra'daki Polonyalıların iktidarı kendi Lublin Komitesi ile paylaşmasını istedi. Stalin, Sovyetler Birliği'nin Almanya'nın yenilgisinden sonra Japonya'ya karşı savaşa gireceğini de teyit etti. 23 Ekim'de Batılı Müttefikler ve Sovyetler Birliği, de Gaulle'ün Fransa Cumhuriyeti Geçici Hükûmeti'ni resmen tanıdı."
+        ]
+      },
+      {
+        "theater": "balkans",
+        "heading": "Atina ve Belgrad Kurtuluyor",
+        "paragraphs": [
+          "Romanya ve Bulgaristan üzerinden gelen Sovyet ilerleyişiyle bağlantıları kesilme tehlikesine düşen Almanlar Yunanistan'ı boşalttı. 12 Ekim'de son Alman birlikleri Atina'dan ayrıldı; Akropolis'e yeniden Yunan bayrağı çekilirken kalabalıklar sokaklara döküldü. İngiliz paraşütçüler yakınlara indi, İngiliz birlikleri 14 Ekim'de şehre girdi ve 18 Ekim'de Yorgos Papandreu başkanlığındaki ulusal birlik hükûmeti sürgünden döndü. Yunanistan özgürdü; ama işgalin yıkıma uğrattığı bir ülkeydi: 1941-42'deki kıtlık 100.000'i çok aşkın insanın ölümüne yol açmış, köyler misillemelerle yerle bir edilmiş, Yunanistan Yahudilerinin çoğu sürülüp katledilmişti.",
+          "Kurtuluş derin bölünmeleri de gün yüzüne çıkardı. En büyük direniş hareketi olan komünist önderlikli EAM ve onun ordusu ELAS kırsalın büyük bölümünü denetliyor, hem geri dönen politikacılara hem de krala güvenmiyordu. Yunanistan'ı Batı'nın nüfuz alanında tutmaya kararlı İngilizler de ELAS'a güvenmiyordu. Almanlar 30 Ekim'de Selanik'ten çekildi; ama Girit'i, Rodos'u ve öteki Ege adalarını savaşın sonuna kadar ellerinde tuttular. Kurtuluşun ilk haftalarında EAM Atina'da büyük gösteriler düzenledi; ELAS birliklerinin silahsızlandırılması meselesi de yavaş yavaş bir krize dönüştü.",
+          "Yugoslavya'da Kızıl Ordu ile Tito'nun Partizanları Ekim ortasında Belgrad'a karşı ortak bir taarruz başlattı. Bir haftalık sokak çarpışmalarının ardından başkent 20 Ekim'de kurtarıldı. Üç yıldır hem Almanlarla hem de Yugoslav rakipleriyle savaşan Tito'nun hareketi artık devleti denetliyordu; Sovyet birlikleri de kısa süre sonra kuzeye, Macaristan'a yöneldi. 28 Ekim'de Bulgaristan Moskova'da ateşkes antlaşmasını imzaladı ve 1941'den beri işgal ettiği Yunan ve Yugoslav topraklarından çekilmeyi kabul etti. Belgrad'ın kurtuluşu Tito'yu Balkanlar'ın en güçlü komünist lideri yaptı."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Aachen, Schelde ve Rommel'in Ölümü",
+        "paragraphs": [
+          "Alman sınırının hemen içindeki Şarlman'ın kadim şehri Aachen, Müttefiklerin yolu üzerindeki ilk büyük Alman şehriydi; Hitler şehrin son adamına kadar savunulmasını emretti. ABD 1. Ordusu 2 Ekim'den itibaren şehrin kuzeyinde ve güneyinde Westwall'a saldırdı, 16 Ekim'de çemberi kapattı ve ardından harabeler arasında ev ev, sokak sokak savaştı. 21 Ekim'de garnizon komutanı Albay Gerhard Wilck teslim oldu. Aachen düşmüştü; ama muharebe Amerikalılara birkaç bin kayba mal olmuş ve Almanların kendi topraklarını ne kadar kararlılıkla savunacağını göstermişti.",
+          "Kuzeyde, General Guy Simonds'un vekâleten komuta ettiği 1. Kanada Ordusu Anvers'in denize açılan yollarını açmak için savaşıyordu. 3 Ekim'de RAF bombardıman uçakları Walcheren adasının Westkapelle'deki deniz setini yıkarak Alman mevzilerini, ama aynı zamanda Hollandalı sivillerin evlerini de sular altında bıraktı. Montgomery ancak 16 Ekim'de Schelde'ye mutlak öncelik verdi. Ekim boyunca Kanadalılar, İngiliz ve Polonyalı birliklerle birlikte, güney kıyıdaki sular altındaki Breskens cebini ve Güney Beveland yarımadasını, savaşın en berbat koşullarından bazılarında temizledi.",
+          "14 Ekim'de iki general, Wilhelm Burgdorf ve Ernst Maisel, yaralarının iyileşmesini beklediği Ulm yakınlarındaki Herrlingen'de Mareşal Erwin Rommel'in evine geldi. Sorguya çekilen komplocular onun adını Temmuz suikastına sempati duyanlar arasında vermişti; ne kadarını bildiği hâlâ tartışılıyor. Hitler ona bir seçim sundu: ailesi ve karargâhı için doğuracağı bütün sonuçlarla birlikte Halk Mahkemesi'nde yargılanmak ya da devlet töreni ve eşiyle oğlunun güvenliği karşılığında canına kıymak. Rommel o öğleden sonra canına kıymayı seçti. Rejim onun yaralarından öldüğünü açıkladı ve 18 Ekim'de Ulm'da devlet töreni düzenledi.",
+          "Aynı gün Himmler, halihazırda askerlik yapmayan 16-60 yaş arasındaki bütün erkekleri kapsayan bir 'halk fırtınası' milisi olan Volkssturm'u ilan etti. Çoğu zaman eğitimsiz ve silahı kıt çocuklar ve yaşlılardan oluşan bu milisin üyeleri kendi yörelerini sonuna kadar savunacaktı. Tarih bilinçli seçilmişti: 18 Ekim, Napolyon'un Almanya'dan kovulduğu 1813 Leipzig Muharebesi'nin yıl dönümüydü. Çaresiz bir önlem, ulusal efsaneye sarılarak sunuluyordu. Savaşın son aylarında Volkssturm yüz binlerce insanı çatışmaya sürdü; pek çoğu artık hiçbir askerî anlamı kalmamış çarpışmalarda hayatını kaybetti."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Leyte: 'Geri Döndüm'",
+        "paragraphs": [
+          "20 Ekim'de General Walter Krueger komutasındaki ABD 6. Ordusu, ağır bir deniz bombardımanının ardından Orta Filipinler'deki Leyte adasının doğu kıyısına çıktı. Dört tümen Tacloban ve Dulag yakınlarında yan yana karaya ayak bastı. O öğleden sonra, Mart 1942'de geri döneceğine söz vererek Filipinler'den ayrılmış olan General Douglas MacArthur, Filipin Devlet Başkanı Sergio Osmeña ile birlikte Palo'da bir çıkarma gemisinden sulara inip yürüyerek karaya çıktı. Yağmur altında bir sahra telsizine konuştu: 'Filipin halkı, geri döndüm.' Generalin dalgaların arasından yürüdüğü fotoğraf savaşın en ünlü görüntülerinden biri oldu.",
+          "Filipinler'deki Japon komutan General Yamashita Tomoyuki belirleyici savaşı Luzon'da vermeyi planlamıştı; ama Tokyo ona Leyte'ye takviye göndermesini emretti. Japon birlikleri adanın batı kıyısındaki Ormoc limanından karaya çıkarıldı ve harekât, sağanak yağmurlar altında dağlarda ve pirinç tarlalarında süren uzun ve çamurlu bir mücadeleye dönüştü. Üç yıla yakın ağır bir işgal yaşamış Filipinliler için çıkarma umut getirdi; ama aynı zamanda pek çok sivilin öleceği aylar süren çarpışmaların da başlangıcıydı. Ormoc'a takviye taşıyan Japon konvoyları defalarca hava saldırısına uğradı.",
+          "Asya kıtasında savaş Müttefikler için kötü gidiyordu. Japonya'nın Ichi-Go taarruzu Guilin ve Liuzhou'ya doğru ilerleyerek ABD 14. Hava Kuvvetleri'nin havaalanlarını çiğnedi. Çan Kay-şek ile Amerikalı kurmay başkanı General Joseph Stilwell arasındaki kavga doruğa çıktı ve 19 Ekim'de Roosevelt Stilwell'i geri çağırıp yerine General Albert Wedemeyer'i atadı. Bu, Çan için bir prestij zaferiydi; ama aynı zamanda Amerika'nın Çin'e askerî ortak olarak duyduğu güvenin soğumaya başladığını gösteriyordu. Bu krizler, Amerikalıların Japonya'yı Çin üzerinden değil, Pasifik adaları ve uçak gemisi filoları aracılığıyla yenme eğilimini güçlendirdi."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Leyte Körfezi ve İlk Kamikazeler",
+        "paragraphs": [
+          "Leyte çıkarmasını durdurmak için Japon donanması, Shō-1 adlı karmaşık bir planla elinde kalan neredeyse her şeyi ortaya sürdü. Amiral Ozawa Jisaburō komutasındaki, uçakları neredeyse kalmamış bir uçak gemisi kuvveti, Amiral William Halsey'nin güçlü 3. Filosu'nu kuzeye çekecek bir yem olacaktı. Bu arada Amiral Kurita Takeo'nun dev zırhlılar Yamato ve Musashi'yi de içeren Merkez Kuvveti San Bernardino Boğazı'ndan, daha küçük iki kuvvet de güneydeki Surigao Boğazı'ndan geçerek Leyte Körfezi'ndeki Amerikan çıkarma filosunu kıskaca alıp yok edecekti. 23-26 Ekim arasında yaşanan çatışma, çoğu zaman tarihin en büyük deniz savaşı olarak anılır; muharebeye 200.000 kadar insan katıldı.",
+          "23 Ekim'de iki Amerikan denizaltısı Palawan Geçidi'nde Kurita'nın gemilerini pusuya düşürdü ve amiral gemisi de dahil iki ağır kruvazörü batırdı. 24 Ekim'de Sibuyan Denizi'nde dalga dalga gelen Amerikan uçak gemisi uçakları Musashi'yi batırdı; bir Japon hava saldırısı da hafif uçak gemisi Princeton'ı yok etti. O gece Surigao Boğazı'nda, altı zırhlısından beşi Pearl Harbor'dan sağ çıkmış olan Amiral Jesse Oldendorf komutasındaki Amerikan muharebe hattı güneydeki Japon kuvvetini yok etti; bu, tarihte zırhlıların zırhlılara karşı savaştığı son çarpışmaydı.",
+          "Ama Halsey yemi yutmuştu. Kurita'nın yenildiğine inanarak bütün uçak gemileri ve zırhlılarıyla Ozawa'ya saldırmak için kuzeye yöneldi ve San Bernardino Boğazı'nı korumasız bıraktı. 25 Ekim şafağında Kurita'nın zırhlıları Samar açıklarında, telsiz çağrı adıyla 'Taffy 3' denen küçük bir eskort uçak gemisi, muhrip ve eskort muhrip grubunun karşısına çıktı. Amerikan muhripleri uçak gemilerini korumak için Japon zırhlılarının üzerine atıldı; küçük gemilerden üçü ve eskort uçak gemisi Gambier Bay battı. Yine de şaşkınlık içindeki ve çok daha büyük bir kuvvetle karşı karşıya olduğunu sanan Kurita çarpışmayı kesip geri çekildi. Çok kuzeyde ise Halsey'nin uçakları Ozawa'nın dört uçak gemisinin hepsini batırırken Amiral Nimitz'in endişeli mesajı Halsey'nin zırhlılarının nerede olduğunu soruyordu.",
+          "Aynı sabah yeni bir silah ortaya çıktı. Japonya'nın sayıca az ve yetersiz eğitimli pilotlarının artık geleneksel yollarla kazanamayacağına inanan Koramiral Ōnishi Takijirō, 13. yüzyılda bir Moğol çıkarma filosunu dağıtan 'ilahi rüzgâr'dan adını alan 'özel saldırı birlikleri'ni, yani kamikazeleri kurmuştu. 25 Ekim'de Teğmen Seki Yukio'nun önderliğindeki pilotlar ilk örgütlü intihar saldırılarını gerçekleştirdi ve eskort uçak gemisi St. Lo battı. Japonlar dört uçak gemisi, üç zırhlı, on kruvazör ve daha pek çok gemi kaybetmişti; donanma bir daha asla bir filo olarak savaşamayacaktı. Ama kamikaze kampanyası daha yeni başlıyordu."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Boğazlar Meselesi Yeniden Gündemde",
+      "paragraphs": [
+        "Türkiye, Churchill'in yarım sayfalık yüzdeler listesinde yer almıyordu; ama Moskova'da konuşuldu. İngiliz kayıtlarına göre Stalin, Churchill'e gemilerin İstanbul ve Çanakkale boğazlarından geçişini düzenleyen 1936 tarihli Montrö Sözleşmesi'nin eskidiğini ve Rusya'ya haksızlık ettiğini söyledi: sözleşme Sovyet gemiciliğini Türkiye'nin insafına bırakıyor, imzacı olarak Japonya'ya bile söz hakkı tanıyordu. Churchill, Rusya'nın Akdeniz'e serbestçe açılma isteğine anlayış gösterdi ve sözleşmenin gözden geçirilmesi gerektiğini kabul etti. Türklere danışılmadı. Bu konuşma, 1936'dan beri uykuda olan Boğazlar meselesinin Almanya yenilir yenilmez yeniden masaya geleceğini gösteriyordu.",
+        "Yunanistan'ın kurtuluşu Türkiye'nin batı kanadındaki tabloyu değiştirdi. İngiliz birlikleri artık Atina'daydı; Bulgaristan'ın 28 Ekim'de imzaladığı ateşkes de onu 1941'den beri işgal ettiği Batı Trakya ve Makedonya'daki Yunan topraklarından çekilmeye zorluyordu. Bu Ankara için sevindiriciydi; ama Sovyet birlikleri Türk sınırının yakınında, Bulgaristan'da kalmaya devam ediyordu ve Sofya'da komünistlerin ağırlıkta olduğu bir hükûmet vardı. Türk diplomasisi olası Sovyet taleplerine karşı destek için gözünü giderek daha fazla Londra'ya ve Washington'a çeviriyordu. Sovyet gücü artık hem Kafkasya'da hem de Balkanlar'da bulunduğundan Türkiye, Moskova tarafından iki yönden sıkıştırılma tehlikesiyle karşı karşıyaydı.",
+        "Anakara Yunanistan'daki Alman işgalinin sona ermesi, Türkiye'nin de rol oynadığı insani bir sayfayı kapattı. İşgal boyunca Ege adalarından binlerce Yunan, küçük teknelerle Türkiye kıyılarına kaçmış, buradan Orta Doğu'daki Müttefik mülteci kamplarına götürülmüştü. Türkiye ayrıca 1941 sonbaharından itibaren kıtlıkla boğuşan Yunanistan'a Kızılay gemileriyle yiyecek göndermişti; bu seferleri ilk yapan Kurtuluş vapuru, birkaç sefer yaptıktan sonra 1942 başında Marmara'da batmıştı. Bu yardım seferleri, savaş yıllarında Türk-Yunan dostluğunun en somut ifadelerinden biri olarak hatırlanır."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Filipin halkı, geri döndüm. Yüce Tanrı'nın lütfuyla kuvvetlerimiz yeniden Filipin topraklarında, iki halkımızın kanıyla kutsanmış topraklarda duruyor.",
+        "speaker": "Douglas MacArthur",
+        "role": "General, Güneybatı Pasifik Müttefik Kuvvetleri Komutanı",
+        "date": "1944-10-20",
+        "context": "Leyte'deki Palo sahilinde karaya çıktıktan kısa süre sonra yaptığı radyo yayını (çeviri).",
+        "sourceIds": [
+          "g11-133",
+          "g11-134"
+        ]
+      },
+      {
+        "quote": "Milyonlarca insanın kaderini belirleyen bu meseleleri böylesine gelişigüzel bir biçimde halletmiş gibi görünmemiz biraz alaycı bulunmaz mı? Şu kâğıdı yakalım.",
+        "speaker": "Winston S. Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1944-10-09",
+        "context": "Stalin 'yüzdeler' listesini onayladıktan sonra ona söyledikleri; Churchill'in savaş anılarındaki (Triumph and Tragedy, 1954) aktarımıyla (çeviri).",
+        "sourceIds": [
+          "g11-131"
+        ]
+      },
+      {
+        "quote": "Hayır, siz saklayın.",
+        "speaker": "Josef Stalin",
+        "role": "Sovyet lider",
+        "date": "1944-10-09",
+        "context": "Churchill'in 'yüzdeler' kâğıdını yakma önerisine Stalin'in cevabı; Churchill'in aktarımı (çeviri).",
+        "sourceIds": [
+          "g11-131"
+        ]
+      },
+      {
+        "quote": "Otuz Dördüncü Görev Kuvveti nerede, tekrar ediyorum, nerede? Dünya merak ediyor.",
+        "speaker": "Chester W. Nimitz",
+        "role": "Amiral, ABD Pasifik Filosu Başkomutanı",
+        "date": "1944-10-25",
+        "context": "Samar açıklarındaki çatışma sırasında Amiral Halsey'ye gönderilen mesaj. 'Dünya merak ediyor' ifadesi, düşman şifre çözücülerini şaşırtmak için bir muhabere subayının eklediği dolgu sözcüklerdi; ama Halsey bunu ağır bir azar olarak okudu (çeviri).",
+        "sourceIds": [
+          "g11-135",
+          "g11-185"
+        ]
+      },
+      {
+        "quote": "Annene, çeyrek saat sonra ölmüş olacağımı söylemek zorunda kaldım.",
+        "speaker": "Erwin Rommel",
+        "role": "Mareşal",
+        "date": "1944-10-14",
+        "context": "Herrlingen'de 15 yaşındaki oğlu Manfred'e söyledikleri; Manfred Rommel'in The Rommel Papers'da yayımlanan anlatımından (çeviri).",
+        "sourceIds": [
+          "g11-137"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Albert Resis",
+        "work": "‘The Churchill–Stalin Secret “Percentages” Agreement on the Balkans’, American Historical Review (1978)",
+        "point": "Resis'e göre yüzdeler anlaşması gelişigüzel bir jest değil, gerçek bir nüfuz alanları pazarlığıydı; Stalin de İngiltere Yunanistan'daki komünist ayaklanmayı bastırırken kenarda durarak kendi payına düşeni yerine getirdi.",
+        "sourceIds": [
+          "g11-132"
+        ]
+      },
+      {
+        "historian": "Ian W. Toll",
+        "work": "Twilight of the Gods: War in the Western Pacific, 1944–1945 (2020)",
+        "point": "Toll, Halsey'nin bütün filosunu Ozawa'nın yem uçak gemilerinin peşinden kuzeye götürme kararının çıkarma sahillerini nasıl savunmasız bıraktığını, felaketi ancak Samar açıklarındaki küçük gemilerin fedakârlığının ve Kurita'nın geri çekilmesinin önlediğini gösterir; yine de Leyte Körfezi Japon donanmasını bir savaş gücü olmaktan çıkardı.",
+        "sourceIds": [
+          "g11-129"
+        ]
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "The End: Hitler's Germany, 1944–45 (2011)",
+        "point": "Kershaw, rejimin Almanları savaşa bağlamak için Nemmersdorf propagandasında kullandığı Sovyet intikamı korkusundan ve Volkssturm gibi yeni araçlardan yararlandığını, ama propagandanın çoğu zaman kararlılık yerine panik yarattığını savunur.",
+        "sourceIds": [
+          "g11-087"
+        ]
+      },
+      {
+        "historian": "Gideon Greif",
+        "work": "We Wept Without Tears: Testimonies of the Jewish Sonderkommando from Auschwitz (2005)",
+        "point": "Greif'in hayatta kalan Sonderkommando üyeleriyle yaptığı görüşmeler, onların işbirlikçi olduğu fikrine meydan okur: en korkunç işe zorlanan bu mahkûmlar, yine de Auschwitz-Birkenau tarihindeki tek silahlı ayaklanmayı örgütlemişti.",
+        "sourceIds": [
+          "g11-138"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "63 gün",
+        "label": "Varşova Ayaklanması'nın süresi (1 Ağustos-2 Ekim)"
+      },
+      {
+        "value": "≈ 150.000–200.000",
+        "label": "Ayaklanma sırasında Varşova'da ölen sivil (tahminler)"
+      },
+      {
+        "value": "≈ 16.000",
+        "label": "Ayaklanmada hayatını kaybeden İç Ordu savaşçısı"
+      },
+      {
+        "value": "90 · 90 · 75 · 50–50",
+        "label": "Churchill'in 'yüzdeleri': Romanya'da Sovyet, Yunanistan'da İngiliz, Bulgaristan'da Sovyet payı; Yugoslavya ve Macaristan yarı yarıya"
+      },
+      {
+        "value": "≈ 450",
+        "label": "7 Ekim Auschwitz isyanında ve sonrasında öldürülen Sonderkommando mahkûmu"
+      },
+      {
+        "value": "≈ 200.000",
+        "label": "Leyte Körfezi Muharebesi'ne katılan denizci ve havacı"
+      },
+      {
+        "value": "4 / 3 / 10",
+        "label": "Leyte Körfezi'nde batırılan Japon uçak gemisi / zırhlı / kruvazör"
+      }
+    ],
+    "whyItMatters": "Ekim 1944, Pasifik'teki deniz savaşının sonucunu belirledi ve savaş sonrası Avrupa'nın siyasi haritasını kabaca çizdi. Leyte Körfezi'nde Japon donanması bir filo olarak savaşma gücünü yitirdi; ilk kamikaze saldırıları ise Japonya'nın artık ne kadar çaresiz yollara başvuracağını gösterdi. Moskova'da Churchill ve Stalin Güneydoğu Avrupa'yı nüfuz alanlarına ayırdı; bu pazarlık Yunanistan'ın, Romanya'nın ve Bulgaristan'ın kaderini on yıllarca belirledi. Varşova'nın yok edilmesi, Macaristan'daki Ok Haçlı terörü ve Aachen'ın düşüşü, savaşın Alman topraklarında en acımasız evresine doğru ilerlediğini gösteriyordu. Türkiye için Stalin'in Montrö'ye ilişkin sözleri, savaş sonrasında Boğazlar üzerinde başlayacak Sovyet baskısının erken bir uyarısıydı."
+  },
+  "sourceIds": [
+    "g11-013",
+    "g11-016",
+    "g11-030",
+    "g11-031",
+    "g11-056",
+    "g11-057",
+    "g11-063",
+    "g11-065",
+    "g11-066",
+    "g11-081",
+    "g11-084",
+    "g11-086",
+    "g11-087",
+    "g11-098",
+    "g11-099",
+    "g11-100",
+    "g11-101",
+    "g11-104",
+    "g11-106",
+    "g11-107",
+    "g11-109",
+    "g11-115",
+    "g11-120",
+    "g11-121",
+    "g11-128",
+    "g11-129",
+    "g11-131",
+    "g11-132",
+    "g11-133",
+    "g11-134",
+    "g11-135",
+    "g11-136",
+    "g11-137",
+    "g11-138",
+    "g11-139",
+    "g11-140",
+    "g11-142",
+    "g11-143",
+    "g11-156",
+    "g11-158",
+    "g11-159",
+    "g11-160",
+    "g11-161",
+    "g11-162",
+    "g11-163",
+    "g11-164",
+    "g11-171",
+    "g11-172",
+    "g11-174",
+    "g11-175",
+    "g11-176",
+    "g11-185"
+  ]
+}

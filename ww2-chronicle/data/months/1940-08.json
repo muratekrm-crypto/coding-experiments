@@ -1,0 +1,647 @@
+{
+  "id": "1940-08",
+  "year": 1940,
+  "month": 8,
+  "theaters": [
+    "air-war",
+    "diplomacy",
+    "science-tech",
+    "africa",
+    "resistance",
+    "balkans",
+    "europe-east",
+    "china",
+    "southeast-asia",
+    "holocaust",
+    "turkey"
+  ],
+  "en": {
+    "title": "Eagle Day: The Battle for the Airfields",
+    "dek": "The Luftwaffe throws its full weight against RAF Fighter Command, Churchill salutes 'the Few', bombs fall on London and Berlin, and Hitler redraws the map of Romania.",
+    "summary": [
+      "In August 1940 the Battle of Britain reached its most dangerous stage. Under Hitler's Directive No. 17, the Luftwaffe set out to destroy the Royal Air Force as the precondition for invasion. After a confused 'Eagle Day' on 13 August, German bombers and fighters hammered radar stations, airfields and aircraft factories day after day. Fighter Command bent under the strain—pilots grew exhausted, and the key sector airfields around London were badly damaged—but it did not break. On 20 August Churchill told Parliament that never 'was so much owed by so many to so few'. On the night of 24 August German bombs fell on central London, apparently by mistake; the next night the RAF bombed Berlin, and the logic of the air war began to change.",
+      "Elsewhere, Mussolini's troops conquered British Somaliland, the only British colony Italy ever took, while French Equatorial Africa rallied to de Gaulle and gave Free France its first real territory. In Vienna on 30 August, Germany and Italy forced Romania to hand northern Transylvania to Hungary. In Mexico, Stalin's agent murdered Leon Trotsky. In north China, Communist forces launched the Hundred Regiments Offensive. For Turkey, the lesson of the month was stark: in the Balkans, frontiers were now redrawn by decree from Berlin and Moscow."
+    ],
+    "keyDates": [
+      {
+        "date": "1940-08-01",
+        "text": "Hitler issues Directive No. 17: the Luftwaffe is to overpower the RAF as fast as possible, then turn on ports and supplies; he reserves 'terror attacks' for his own decision."
+      },
+      {
+        "date": "1940-08-01",
+        "text": "Japan's foreign minister Matsuoka Yōsuke publicly proclaims the goal of a 'Greater East Asia Co-Prosperity Sphere'."
+      },
+      {
+        "date": "1940-08-02",
+        "text": "A Vichy court martial sentences General de Gaulle to death in absentia. In Moscow, the Moldavian Soviet Socialist Republic is created from most of Bessarabia."
+      },
+      {
+        "date": "1940-08-03",
+        "text": "Italian forces invade British Somaliland from Ethiopia. The USSR formally admits Lithuania as a Soviet republic."
+      },
+      {
+        "date": "1940-08-05",
+        "text": "Latvia is admitted to the USSR. General Erich Marcks presents the German army's first draft plan for an invasion of the Soviet Union."
+      },
+      {
+        "date": "1940-08-06",
+        "text": "Estonia is admitted to the USSR, completing the annexation of the Baltic states."
+      },
+      {
+        "date": "1940-08-07",
+        "text": "Churchill and de Gaulle sign an agreement by which Britain recognises and finances the Free French forces."
+      },
+      {
+        "date": "1940-08-11",
+        "text": "The Battle of Tug Argan begins in British Somaliland: a small British and Commonwealth force holds the passes towards Berbera for five days."
+      },
+      {
+        "date": "1940-08-12",
+        "text": "German bombers attack British radar stations and forward airfields; the station at Ventnor on the Isle of Wight is put out of action for days."
+      },
+      {
+        "date": "1940-08-13",
+        "text": "Adlertag ('Eagle Day'): the Luftwaffe's main offensive against the RAF opens amid bad weather and confused orders."
+      },
+      {
+        "date": "1940-08-15",
+        "text": "The Luftwaffe's biggest effort yet: bombers from Norway and Denmark raid north-east England and suffer heavy losses. In Greece, a submarine—later confirmed as Italian—sinks the cruiser Elli in Tinos harbour."
+      },
+      {
+        "date": "1940-08-16",
+        "text": "Flight Lieutenant James Nicolson earns Fighter Command's only Victoria Cross of the battle near Southampton, pressing home his attack on an enemy aircraft although his own Hurricane is on fire."
+      },
+      {
+        "date": "1940-08-17",
+        "text": "Germany declares a total blockade of the British Isles and warns that neutral ships entering the zone may be sunk without warning."
+      },
+      {
+        "date": "1940-08-18",
+        "text": "'The Hardest Day': heavy raids on Kenley and Biggin Hill; the Stuka's losses are so severe that it is largely withdrawn from the battle. At Ogdensburg, Roosevelt and Canada's Mackenzie King agree to a Permanent Joint Board on Defence."
+      },
+      {
+        "date": "1940-08-19",
+        "text": "Italian troops enter Berbera after the Royal Navy evacuates the British garrison and civilians to Aden. British Somaliland is lost."
+      },
+      {
+        "date": "1940-08-20",
+        "text": "Churchill's 'Few' speech in the Commons. In Coyoacán, Mexico, the NKVD agent Ramón Mercader strikes Leon Trotsky with an ice axe. In north China the Hundred Regiments Offensive begins."
+      },
+      {
+        "date": "1940-08-21",
+        "text": "Trotsky dies of his wounds in a Mexico City hospital."
+      },
+      {
+        "date": "1940-08-24",
+        "text": "German bombs fall on central London at night, apparently through a navigational error. The Luftwaffe begins its most intense attacks on Fighter Command's sector airfields."
+      },
+      {
+        "date": "1940-08-25",
+        "text": "On the night of 25–26 August RAF bombers raid Berlin for the first time. Damage is slight, but the shock in the German capital is great."
+      },
+      {
+        "date": "1940-08-26",
+        "text": "Chad, under its governor Félix Éboué, declares for de Gaulle; Cameroon and the French Congo follow within two days."
+      },
+      {
+        "date": "1940-08-30",
+        "text": "Second Vienna Award: Germany and Italy assign northern Transylvania to Hungary. In Tokyo, the Matsuoka–Henry agreement: Vichy France recognises Japan's 'pre-eminent interests' in the Far East and agrees in principle to Japanese military facilities in northern Indochina."
+      },
+      {
+        "date": "1940-08-31",
+        "text": "Polish No. 303 Squadron becomes operational in the RAF, a day after one of its pilots shot down a German aircraft during a training flight."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "air-war",
+        "heading": "Adlertag: The Luftwaffe Goes for Fighter Command",
+        "paragraphs": [
+          "On 1 August Hitler's Directive No. 17 told the Luftwaffe to overpower the RAF 'with all the forces at its command', striking at aircraft in the air and on the ground, at airfields, supply depots and the aircraft industry. Only then would it turn to ports and shipping. German commanders were confident. Their intelligence badly underestimated British fighter strength and misunderstood how the radar network worked; they expected to break Fighter Command in southern England within days and to finish the whole force within a few weeks, clearing the way for Sea Lion in September.",
+          "The offensive opened raggedly. On 12 August bombers hit several radar stations and put the one at Ventnor on the Isle of Wight out of action for days, but the others were soon working again and the Germans, doubting that the tall masts were worth the effort, largely stopped attacking them. 'Eagle Day' itself, 13 August, was marred by bad weather and a recall order that did not reach every unit, so some bomber formations flew on without fighter escort. On 15 August the Luftwaffe made its largest effort of the battle. Bombers from Norway and Denmark, assuming that the north of England had been stripped of fighters, were met by squadrons of Nos. 12 and 13 Groups and suffered so badly that the Germans called it 'Black Thursday'.",
+          "The next days brought some of the fiercest fighting of the war in the air. On 16 August Flight Lieutenant James Nicolson won Fighter Command's only Victoria Cross of the battle when he stayed in his burning Hurricane to attack a German aircraft before baling out. On 18 August, 'the Hardest Day', low-flying Dornier bombers wrecked much of Kenley airfield south of London while other raids struck Biggin Hill. The Ju 87 Stuka, so terrifying over Poland and France, proved easy prey for modern fighters; after its losses that day it was largely withdrawn from the battle.",
+          "From 24 August to early September the Luftwaffe concentrated on the sector stations around London—Biggin Hill, Kenley, Hornchurch, North Weald, Debden—and on aircraft factories. Bf 109 escorts were ordered to stay close to the bombers, which reduced their freedom to hunt. Fighter Command lost experienced pilots faster than it could replace them; newcomers sometimes arrived with only a few hours on Hurricanes or Spitfires. Air Vice-Marshal Keith Park of No. 11 Group, who bore the brunt, clashed with Trafford Leigh-Mallory of No. 12 Group, who favoured massing squadrons into 'Big Wings'. Roughly one in five of the airmen came from outside the United Kingdom—Poles, Czechs, New Zealanders, Canadians, Australians, South Africans and others. The Polish No. 303 Squadron, operational from 31 August, soon became one of the most successful units in the RAF.",
+          "On the night of 24 August German bombers, apparently off course, dropped bombs on the City of London and the East End. Churchill ordered a reprisal, and on the night of 25–26 August RAF bombers attacked Berlin, followed by further raids over the next nights. The damage was slight, but Berliners had been told that no enemy aircraft would ever reach their city. Hitler was furious. The raids gave him a pretext for turning the Luftwaffe's full weight against London—the decision that would open the Blitz in September."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "'So Much Owed by So Many to So Few'",
+        "paragraphs": [
+          "On 16 August Churchill spent the afternoon in the underground operations room of No. 11 Group at Uxbridge, watching the plotters' markers move as squadron after squadron was committed. According to his chief staff officer, General Hastings Ismay, Churchill said on the drive home, 'Don't speak to me; I have never been so moved', and then murmured the phrase that became the most famous tribute of the war. Four days later, on 20 August, he used it in the House of Commons in a long review of the war: 'Never in the field of human conflict was so much owed by so many to so few.'",
+          "The speech was not only about fighter pilots. Churchill also praised the bomber crews who flew night after night over Germany, and he spoke of Britain's growing ties with the United States. He announced that Britain was ready to lease bases in the western Atlantic to the Americans, a step that would soon be linked to the transfer of old US destroyers. The two English-speaking democracies, he said, would have to be 'somewhat mixed up together', and he compared the process to the Mississippi: 'Let it roll.'",
+          "The Americans were edging closer. On 18 August, at Ogdensburg in New York State, President Roosevelt and Canada's prime minister, William Lyon Mackenzie King, agreed to set up a Permanent Joint Board on Defence—a military partnership between the neutral United States and a country at war. In the same weeks the Tizard Mission crossed the Atlantic. Led by the scientist Sir Henry Tizard, it carried Britain's most precious technical secrets, among them the cavity magnetron, a small device that made powerful, compact radar possible. The British shared them in return for access to America's industrial capacity; an official American history later called the magnetron 'the most valuable cargo ever brought to our shores'.",
+          "Germany, meanwhile, tightened the screw at sea, declaring on 17 August a total blockade of the British Isles. In the United States the Republican candidate, Wendell Willkie, accepted his party's nomination on 17 August and broadly supported aid to Britain and a peacetime draft, which kept both issues out of partisan battle for the moment. Congress spent the month debating the first peacetime conscription bill in American history. The measure, known as the Burke–Wadsworth bill, would become law in mid-September."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Mussolini's Summer: British Somaliland Falls, Free France Takes Root",
+        "paragraphs": [
+          "In Italian East Africa the Duke of Aosta commanded more than a quarter of a million Italian and colonial troops, while the British in Sudan, Kenya and British Somaliland had only a few thousand. On 3 August an Italian force several times larger than the British garrison crossed from Ethiopia into British Somaliland, a small colony on the Gulf of Aden. Its defenders—the Somaliland Camel Corps, battalions of the King's African Rifles, Indian Punjabis, Northern Rhodesians and the 2nd Black Watch—fell back to a line of hills blocking the road to the port of Berbera.",
+          "At Tug Argan, from 11 to 15 August, they held the passes for five days against artillery, tanks and air attack. Their new commander, Major-General Alfred Reade Godwin-Austen, saw that the position was being outflanked and that there was no hope of relief. He ordered a retreat to Berbera, covered by a rearguard of the Black Watch. The Royal Navy then carried about 7,000 soldiers and civilians across the Gulf to Aden. On 19 August Italian troops entered Berbera.",
+          "British Somaliland was the only British colony Italy ever conquered, and Mussolini's propaganda made the most of it. British losses were about 260 men, Italian losses far higher—estimates of around 2,000 are common. In London, Churchill complained that so small a British casualty list suggested too little fighting; the commander-in-chief in the Middle East, General Sir Archibald Wavell, retorted that a big 'butcher's bill' was no proof of good tactics. The colony was retaken in March 1941.",
+          "France's African empire, meanwhile, began to split. On 7 August Churchill and de Gaulle signed an agreement under which Britain recognised him as leader of the Free French and promised to restore France's independence. On 26 August Félix Éboué, the governor of Chad—born in French Guiana and one of the very few Black senior officials in the French colonial service—declared for de Gaulle. On 27 August a small party led by a young officer calling himself Leclerc took over Cameroon, and on 28 August Colonel Edgard de Larminat took Brazzaville in the French Congo. The Free French called these days 'les Trois Glorieuses'.",
+          "The gains were more than symbolic. Free France now had territory, a capital at Brazzaville and soldiers to recruit. Chad also lay across the air route from Takoradi on the Gold Coast to Khartoum and Cairo, along which British fighters were flown in stages across Africa to reinforce Egypt. For de Gaulle, who until then had been a general with a microphone, August 1940 marked the moment when Free France became a real, if tiny, state in exile."
+        ]
+      },
+      {
+        "theater": "balkans",
+        "heading": "Carving Up Romania: The Second Vienna Award",
+        "paragraphs": [
+          "Romania had lost Bessarabia and northern Bukovina to the Soviet Union at the end of June. Its neighbours now pressed their own claims. Hungary wanted back Transylvania, which it had lost under the Treaty of Trianon in 1920; Bulgaria demanded Southern Dobruja, lost in 1913. Talks with Bulgaria went relatively smoothly and ended in September in the Treaty of Craiova. Talks with Hungary at Turnu Severin collapsed in late August, and both armies massed on the border. A war would have endangered the Ploiești oil fields, on which Germany depended, and might have invited Soviet intervention.",
+          "Hitler and Mussolini therefore imposed an 'arbitration'. On 30 August, in the Belvedere Palace in Vienna, the foreign ministers Ribbentrop and Ciano announced the Second Vienna Award: northern Transylvania—about 43,000 square kilometres with some 2.5 million people, among them more than a million Romanians—was assigned to Hungary. When the Romanian foreign minister, Mihail Manoilescu, saw the new frontier on the map, he fainted. In return Germany and Italy guaranteed what remained of Romania, a promise clearly aimed at Moscow.",
+          "The award satisfied no one. Romanians felt betrayed and humiliated, and within a week King Carol II was forced from his throne. Hungarians rejoiced, but thought they deserved more; both states would now compete for Hitler's favour in the hope of revising the settlement. The Soviet government complained that Germany had broken its promise to consult Moscow on matters of common interest. For Germany the result was a weak, dependent Romania and secure access to its oil—a key step towards war in the east.",
+          "Greece, too, felt the heat. On 15 August, the Feast of the Dormition of the Virgin, a submarine torpedoed the old cruiser Elli as she lay dressed with flags in the harbour of Tinos for the celebrations; nine sailors were killed. Fragments of the torpedoes showed that it was Italian, but the Greek government of Ioannis Metaxas kept silent in public, anxious not to give Mussolini a pretext. The Italian press meanwhile accused Greece of helping British warships. Quietly, Athens began to prepare for war."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Moscow: Annexation and Assassination",
+        "paragraphs": [
+          "In the first week of August the Supreme Soviet in Moscow completed the absorption of Stalin's new territories. On 2 August most of Bessarabia became the Moldavian Soviet Socialist Republic; Lithuania was 'admitted' to the USSR on 3 August, Latvia on 5 August and Estonia on 6 August. The Soviet security police widened its arrests of officials, officers, clergy, businessmen and others branded 'anti-Soviet'. Meanwhile trains loaded with Soviet oil, grain and manganese continued to roll into Germany under the trade agreements that accompanied the Nazi–Soviet Pact.",
+          "In Mexico, Stalin completed another piece of unfinished business. Leon Trotsky, the organiser of the Red Army in the Civil War and Stalin's defeated rival, had lived in exile since 1929 and in the Mexico City suburb of Coyoacán since 1937, surrounded by guards and high walls. An armed raid on his house in May, led by the painter David Alfaro Siqueiros, had failed. The NKVD then used a patient infiltrator: Ramón Mercader, a Spanish communist who had won the trust of Trotsky's circle under a false identity. On 20 August, alone with Trotsky in his study, Mercader struck him on the head with an ice axe. Trotsky died the next day.",
+          "Mercader served twenty years in a Mexican prison and, after his release in 1960, was quietly honoured in the Soviet Union as a Hero of the Soviet Union. The murder removed the most famous symbol of communist opposition to Stalin and crippled the small Fourth International that Trotsky had founded. It also showed how far the reach of Stalin's secret police extended. Few in August 1940 knew that German generals were already drafting plans to attack the Soviet Union: the first, by General Erich Marcks, was presented on 5 August."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "China: The Hundred Regiments Strike",
+        "paragraphs": [
+          "China's position in the summer of 1940 was grim. The Burma Road was closed, the railway from Indochina was cut, and through the summer Japanese bombers repeatedly struck the Nationalist wartime capital, Chongqing, killing and burning out thousands of civilians. The 'united front' between Chiang Kai-shek's Nationalists and Mao Zedong's Communists was fraying, while in the north the Communists had built guerrilla base areas behind Japanese lines. The Nationalist armies, meanwhile, were still recovering from the heavy defeats of 1937–38 and were short of weapons and ammunition.",
+          "On 20 August the Communist Eighth Route Army, under its deputy commander Peng Dehuai, launched the largest Communist-led conventional operation of the war: the Hundred Regiments Offensive. Some 105 regiments—estimates of the troops involved range from about 200,000 to 400,000—attacked railways, bridges, roads, blockhouses and coal mines across Shanxi and Hebei, above all the Zhengding–Taiyuan railway. For several weeks Japanese communications in north China were badly disrupted, and the offensive gave Chinese morale a welcome lift.",
+          "The price was high. From late 1940 and above all in 1941–42, Japanese forces retaliated with ruthless 'mopping-up' campaigns that devastated the Communist base areas, later remembered in China as the 'Three Alls'—kill all, burn all, loot all. Communist leaders later argued over whether Peng had revealed too much of their strength too soon. Meanwhile Tokyo kept pushing south: on 1 August Foreign Minister Matsuoka proclaimed a 'Greater East Asia Co-Prosperity Sphere', and on 30 August Vichy France agreed in principle to let Japanese forces use facilities in northern Indochina."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Persecution Spreads",
+        "paragraphs": [
+          "In mid-August Adolf Eichmann's office in the Reich Security Main Office produced a detailed version of the Madagascar Plan, envisaging the deportation of about four million Jews over four years to an island 'police state' run by the SS. It remained on paper because Britain still controlled the seas. In occupied Poland, meanwhile, the Germans set up labour camps in the Lublin district, near the new border with the Soviet Union, where thousands of Jewish men were forced to dig anti-tank ditches under brutal conditions; many died of exhaustion, beatings and disease.",
+          "Vichy France did not wait for German orders. On 27 August it repealed the 1939 Marchandeau decree, which had outlawed incitement to racial and religious hatred in the press, opening the floodgates to open antisemitic propaganda. Thousands of foreign Jews, many of them refugees from Germany and Austria, were already held in internment camps in the south such as Gurs. Far harsher measures would follow in the autumn. It was one of the first clear signs that Vichy's anti-Jewish policy sprang from its own ideology rather than from German pressure.",
+          "In Romania, the government of King Carol II, now leaning towards Germany, issued a decree-law on 8 August that defined Jews by 'blood' in the manner of the Nuremberg Laws, excluded them from public office and many professions and barred them from owning rural land. Across Axis-aligned Europe, anti-Jewish laws were becoming a token of loyalty to the new order that Germany was building. In Hungary, anti-Jewish laws passed in 1938 and 1939 were already in force, and in Slovakia the exclusion of Jews from economic life was accelerating."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: Watching the Balkans Crack",
+      "paragraphs": [
+        "For Ankara, the most alarming events of August took place not over England but in the Balkans. The Soviet seizure of Bessarabia and the Vienna Award showed that borders in south-eastern Europe could now be redrawn by decree from Berlin, Rome and Moscow. The German–Italian guarantee to Romania brought German influence to the western shore of the Black Sea, and Bulgaria—about to regain Southern Dobruja and still hoping for an outlet to the Aegean through Thrace—was emboldened. The Balkan Entente of 1934, which had joined Turkey, Greece, Yugoslavia and Romania in a pact to protect their frontiers, was effectively dead.",
+        "The sinking of the Greek cruiser Elli on 15 August was read in Ankara as a warning. Since the reconciliation between Atatürk and the Greek statesman Eleftherios Venizelos in 1930, Greece and Turkey had become friends and partners, and an Italian attack on Greece would bring the war to Turkey's doorstep in the Aegean, where Italian bases in the Dodecanese already faced the Anatolian coast. Turkish leaders let it be known that they valued their ties with Athens, but they avoided any step that might provoke Rome or Berlin.",
+        "Relations with Britain remained friendly but thin in substance. Turkey needed modern aircraft, anti-aircraft guns and tanks, yet Britain, fighting for its survival, could spare little. German diplomacy under Ambassador von Papen argued that London could no longer protect anyone in the region. At home the army stayed mobilised, the harvest had to be gathered with fewer hands, and price controls under the National Protection Law were widely evaded. The Turkish press followed the air battle over England day by day; for many readers its outcome would decide whether Turkey's alliance with Britain still meant anything."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Don't speak to me; I have never been so moved.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1940-08-16",
+        "context": "Words recalled by General Hastings Ismay, spoken on the drive back from No. 11 Group's operations room at Uxbridge.",
+        "sourceIds": [
+          "g03-127"
+        ]
+      },
+      {
+        "quote": "Never in the field of human conflict was so much owed by so many to so few.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1940-08-20",
+        "context": "Speech to the House of Commons reviewing the war.",
+        "sourceIds": [
+          "g03-044",
+          "g03-122"
+        ]
+      },
+      {
+        "quote": "The gratitude of every home in our Island, in our Empire, and indeed throughout the world, except in the abodes of the guilty, goes out to the British airmen who, undaunted by odds, unwearied in their constant challenge and mortal danger, are turning the tide of the world war by their prowess and by their devotion.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1940-08-20",
+        "context": "The same speech, just before the famous sentence about 'the Few'.",
+        "sourceIds": [
+          "g03-044",
+          "g03-122"
+        ]
+      },
+      {
+        "quote": "No one can stop it. Like the Mississippi, it just keeps rolling along. Let it roll. Let it roll on full flood, inexorable, irresistible, benignant, to broader lands and better days.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1940-08-20",
+        "context": "Closing words of the speech, on the growing partnership between Britain and the United States.",
+        "sourceIds": [
+          "g03-044",
+          "g03-122"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Stephen Bungay",
+        "work": "The Most Dangerous Enemy: A History of the Battle of Britain (2000)",
+        "point": "Bungay argues that the Luftwaffe fought without a clear strategy and with poor intelligence, underestimating British fighter numbers and misunderstanding the radar-based control system. Fighter Command, thanks to Dowding's system and rising aircraft production, was strained in late August but never as close to collapse as legend later claimed.",
+        "sourceIds": [
+          "g03-029"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "The Bombing War: Europe 1939–1945 (2013)",
+        "point": "Overy stresses that the German switch to bombing London was not simply an angry reaction to the RAF's raids on Berlin. Attacks on the capital were already under discussion as a way to force Fighter Command into a decisive battle and to break civilian morale; the Berlin raids provided Hitler with a convenient justification.",
+        "sourceIds": [
+          "g03-028"
+        ]
+      },
+      {
+        "historian": "Holly Case",
+        "work": "Between States: The Transylvanian Question and the European Idea during World War II (2009)",
+        "point": "Case shows how the Vienna Award turned Hungary and Romania into rivals competing for German favour, each hoping to revise the frontier by proving itself the more loyal ally. This competition bound both countries more tightly to Hitler's war.",
+        "sourceIds": [
+          "g03-079"
+        ]
+      },
+      {
+        "historian": "Robert Service",
+        "work": "Trotsky: A Biography (2009)",
+        "point": "Service challenges the image of Trotsky as a democratic alternative to Stalin, arguing that he shared much of the Bolshevik commitment to dictatorship and terror. His murder, Service shows, was the culmination of a long NKVD campaign against his family and followers.",
+        "sourceIds": [
+          "g03-061"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 3,000",
+        "label": "Aircrew who flew with Fighter Command in the Battle of Britain—'the Few' (about 2,900–2,950 by most counts)"
+      },
+      {
+        "value": "544",
+        "label": "Fighter Command aircrew killed during the battle as a whole (July–October), a commonly cited figure"
+      },
+      {
+        "value": "≈ 1 in 5",
+        "label": "Share of those airmen from outside the United Kingdom"
+      },
+      {
+        "value": "≈ 43,000 km²",
+        "label": "Territory of northern Transylvania assigned to Hungary on 30 August"
+      },
+      {
+        "value": "≈ 2.5 million",
+        "label": "Inhabitants of northern Transylvania, more than a million of them Romanians"
+      },
+      {
+        "value": "≈ 7,000",
+        "label": "Soldiers and civilians evacuated from Berbera to Aden"
+      },
+      {
+        "value": "105",
+        "label": "Regiments said to have taken part in the Hundred Regiments Offensive"
+      }
+    ],
+    "whyItMatters": "August 1940 was the month in which Germany tried to win the war in the air and failed to do so quickly. The Luftwaffe damaged Fighter Command but could not destroy it, because the Dowding system, British aircraft production and the courage of pilots from many nations held. The accidental bombing of London and the RAF's reply over Berlin pushed the air war towards the deliberate bombing of cities. In the Balkans, the Vienna Award showed Hitler turning south-eastern Europe into a German sphere with its oil secured for a future war in the east. Free France gained a territorial base, China showed it could still strike back, and Stalin's murder of Trotsky revealed the long reach of his terror."
+  },
+  "tr": {
+    "title": "Kartal Günü: Havaalanları İçin Savaş",
+    "dek": "Luftwaffe bütün gücüyle RAF Avcı Komutanlığı'nın üzerine yürür, Churchill “bir avuç insanı” selamlar, bombalar Londra'ya ve Berlin'e düşer, Hitler de Romanya'nın haritasını yeniden çizer.",
+    "summary": [
+      "Ağustos 1940'ta Britanya Muharebesi en tehlikeli evresine girdi. Hitler'in 17 No'lu Direktifi uyarınca Luftwaffe, çıkarmanın ön şartı olarak Kraliyet Hava Kuvvetleri'ni yok etmeye girişti. 13 Ağustos'taki karmaşık “Kartal Günü”nün ardından Alman bombardıman ve avcı uçakları gün be gün radar istasyonlarını, havaalanlarını ve uçak fabrikalarını dövdü. Avcı Komutanlığı ağır yük altında esnedi; pilotlar tükendi, Londra çevresindeki kilit sektör havaalanları ciddi hasar gördü. Ama kırılmadı. Churchill 20 Ağustos'ta parlamentoya, “insanlık çatışmaları tarihinde hiçbir zaman bu kadar çok kişinin bu kadar az kişiye bu kadar çok şey borçlu olmadığını” söyledi. 24 Ağustos gecesi Alman bombaları, anlaşılan o ki yanlışlıkla, Londra'nın merkezine düştü; ertesi gece RAF Berlin'i bombaladı ve hava savaşının mantığı değişmeye başladı.",
+      "Başka cephelerde Mussolini'nin askerleri, İtalya'nın ele geçirebildiği tek İngiliz sömürgesi olan İngiliz Somalisi'ni fethetti; Fransız Ekvator Afrikası ise de Gaulle'ün yanında yer alarak Özgür Fransa'ya ilk gerçek toprağını kazandırdı. 30 Ağustos'ta Viyana'da Almanya ve İtalya, Romanya'yı Kuzey Transilvanya'yı Macaristan'a bırakmaya zorladı. Meksika'da Stalin'in ajanı Lev Troçki'yi öldürdü. Kuzey Çin'de komünist kuvvetler Yüz Alay Taarruzu'nu başlattı. Türkiye açısından ayın dersi açıktı: Balkanlar'da sınırlar artık Berlin'den ve Moskova'dan gelen kararlarla yeniden çiziliyordu."
+    ],
+    "keyDates": [
+      {
+        "date": "1940-08-01",
+        "text": "Hitler 17 No'lu Direktifi yayımlar: Luftwaffe RAF'ı olabildiğince çabuk alt edecek, ardından limanlara ve ikmal hatlarına yönelecektir; “terör saldırıları” kararını ise kendisine saklar."
+      },
+      {
+        "date": "1940-08-01",
+        "text": "Japonya Dışişleri Bakanı Matsuoka Yōsuke, bir “Büyük Doğu Asya Ortak Refah Alanı” kurma hedefini kamuoyuna duyurur."
+      },
+      {
+        "date": "1940-08-02",
+        "text": "Bir Vichy divan-ı harbi General de Gaulle'ü gıyabında ölüme mahkûm eder. Moskova'da Besarabya'nın büyük bölümünden Moldova Sovyet Sosyalist Cumhuriyeti oluşturulur."
+      },
+      {
+        "date": "1940-08-03",
+        "text": "İtalyan kuvvetleri Habeşistan'dan İngiliz Somalisi'ne girer. SSCB, Litvanya'yı resmen bir sovyet cumhuriyeti olarak kabul eder."
+      },
+      {
+        "date": "1940-08-05",
+        "text": "Letonya SSCB'ye katılır. General Erich Marcks, Alman ordusunun Sovyetler Birliği'ni işgal için hazırladığı ilk taslak planı sunar."
+      },
+      {
+        "date": "1940-08-06",
+        "text": "Estonya'nın da SSCB'ye katılmasıyla Baltık ülkelerinin ilhakı tamamlanır."
+      },
+      {
+        "date": "1940-08-07",
+        "text": "Churchill ile de Gaulle, İngiltere'nin Özgür Fransız kuvvetlerini tanıyıp finanse etmesini öngören bir anlaşma imzalar."
+      },
+      {
+        "date": "1940-08-11",
+        "text": "İngiliz Somalisi'nde Tug Argan Muharebesi başlar: Küçük bir İngiliz ve İmparatorluk kuvveti, Berbera'ya giden geçitleri beş gün boyunca tutar."
+      },
+      {
+        "date": "1940-08-12",
+        "text": "Alman bombardıman uçakları İngiliz radar istasyonlarına ve ileri havaalanlarına saldırır; Wight Adası'ndaki Ventnor istasyonu günlerce devre dışı kalır."
+      },
+      {
+        "date": "1940-08-13",
+        "text": "“Adlertag” (Kartal Günü): Luftwaffe'nin RAF'a karşı ana taarruzu kötü hava ve karışık emirler arasında başlar."
+      },
+      {
+        "date": "1940-08-15",
+        "text": "Luftwaffe'nin o güne dek en büyük çabası: Norveç ve Danimarka'dan kalkan bombardıman uçakları kuzeydoğu İngiltere'ye saldırır ve ağır kayıplar verir. Yunanistan'da, sonradan İtalyan olduğu anlaşılan bir denizaltı, Tinos limanındaki Elli kruvazörünü batırır."
+      },
+      {
+        "date": "1940-08-16",
+        "text": "Pilot Yüzbaşı James Nicolson, kendi Hurricane'i alevler içindeyken bir düşman uçağına saldırmayı sürdürerek Southampton yakınlarında Avcı Komutanlığı'nın bu muharebedeki tek Victoria Haçı'nı kazanır."
+      },
+      {
+        "date": "1940-08-17",
+        "text": "Almanya Britanya Adaları'na tam abluka ilan eder ve bölgeye giren tarafsız gemilerin uyarısız batırılabileceğini bildirir."
+      },
+      {
+        "date": "1940-08-18",
+        "text": "“En Zor Gün”: Kenley ve Biggin Hill ağır saldırılara uğrar; Stuka'nın kayıpları o kadar ağırdır ki muharebeden büyük ölçüde çekilir. Ogdensburg'da Roosevelt ile Kanada Başbakanı Mackenzie King, Daimî Ortak Savunma Kurulu kurulması konusunda anlaşır."
+      },
+      {
+        "date": "1940-08-19",
+        "text": "Kraliyet Donanması İngiliz garnizonunu ve sivilleri Aden'e tahliye ettikten sonra İtalyan birlikleri Berbera'ya girer. İngiliz Somalisi kaybedilmiştir."
+      },
+      {
+        "date": "1940-08-20",
+        "text": "Churchill Avam Kamarası'nda “Bir Avuç İnsan” konuşmasını yapar. Meksika'nın Coyoacán semtinde NKVD ajanı Ramón Mercader, Lev Troçki'ye buz kazmasıyla saldırır. Kuzey Çin'de Yüz Alay Taarruzu başlar."
+      },
+      {
+        "date": "1940-08-21",
+        "text": "Troçki, Mexico City'deki bir hastanede aldığı yaralar nedeniyle ölür."
+      },
+      {
+        "date": "1940-08-24",
+        "text": "Alman bombaları, anlaşılan o ki bir seyrüsefer hatası sonucu, gece Londra'nın merkezine düşer. Luftwaffe, Avcı Komutanlığı'nın sektör havaalanlarına en yoğun saldırılarını başlatır."
+      },
+      {
+        "date": "1940-08-25",
+        "text": "25'i 26 Ağustos'a bağlayan gece RAF bombardıman uçakları Berlin'e ilk kez saldırır. Hasar hafiftir, ama Alman başkentinde yarattığı şok büyüktür."
+      },
+      {
+        "date": "1940-08-26",
+        "text": "Valisi Félix Éboué yönetimindeki Çad, de Gaulle'ün yanında yer aldığını ilan eder; Kamerun ve Fransız Kongosu iki gün içinde onu izler."
+      },
+      {
+        "date": "1940-08-30",
+        "text": "İkinci Viyana Hakem Kararı: Almanya ve İtalya Kuzey Transilvanya'yı Macaristan'a verir. Tokyo'da Matsuoka-Henry anlaşmasıyla Vichy Fransası, Japonya'nın Uzak Doğu'daki “üstün çıkarlarını” tanır ve Kuzey Çinhindi'nde Japon askerî kolaylıklarına ilke olarak onay verir."
+      },
+      {
+        "date": "1940-08-31",
+        "text": "Polonyalı 303. Filo, pilotlarından birinin bir gün önce eğitim uçuşu sırasında bir Alman uçağı düşürmesinin ardından RAF'ta muharebe görevine başlar."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "air-war",
+        "heading": "Kartal Günü: Luftwaffe Avcı Komutanlığı'nın Peşinde",
+        "paragraphs": [
+          "1 Ağustos'ta Hitler'in 17 No'lu Direktifi, Luftwaffe'ye RAF'ı “emrindeki bütün kuvvetlerle” alt etmesini, havadaki ve yerdeki uçakları, havaalanlarını, ikmal depolarını ve uçak sanayisini vurmasını emretti. Limanlara ve gemilere ancak bundan sonra sıra gelecekti. Alman komutanlar kendinden emindi. İstihbaratları İngiliz avcı gücünü fena hâlde küçümsüyor, radar ağının nasıl işlediğini de yanlış anlıyordu. Güney İngiltere'deki Avcı Komutanlığı'nı birkaç günde kırmayı, bütün kuvveti de birkaç haftada bitirmeyi ve böylece Eylül'de Deniz Aslanı'na yol açmayı bekliyorlardı.",
+          "Taarruz dağınık bir başlangıç yaptı. 12 Ağustos'ta bombardıman uçakları birkaç radar istasyonunu vurdu ve Wight Adası'ndaki Ventnor'u günlerce devre dışı bıraktı; ne var ki diğerleri kısa sürede yeniden çalışmaya başladı. Yüksek antenlerin bu kadar çabaya değdiğinden kuşkulanan Almanlar onlara saldırmayı büyük ölçüde bıraktı. Asıl “Kartal Günü” olan 13 Ağustos, kötü hava ve her birliğe ulaşmayan bir geri çağırma emri yüzünden karmakarışık geçti; bazı bombardıman kolları avcı refakati olmadan uçmayı sürdürdü. 15 Ağustos'ta Luftwaffe muharebenin en büyük çabasını gösterdi. Kuzey İngiltere'nin avcılardan arındırıldığını sanan ve Norveç ile Danimarka'dan kalkan bombardıman uçakları, 12. ve 13. Grupların filolarıyla karşılaştı ve öyle ağır kayıplar verdi ki Almanlar o güne “Kara Perşembe” adını verdi.",
+          "Sonraki günler savaşın en şiddetli hava çarpışmalarına sahne oldu. 16 Ağustos'ta Pilot Yüzbaşı James Nicolson, yanan Hurricane'ini terk etmeden önce bir Alman uçağına saldırmayı sürdürerek Avcı Komutanlığı'nın bu muharebedeki tek Victoria Haçı'nı kazandı. 18 Ağustos'ta, “En Zor Gün”de, alçaktan uçan Dornier bombardıman uçakları Londra'nın güneyindeki Kenley havaalanının büyük bölümünü harap etti; başka akınlar Biggin Hill'i vurdu. Polonya'da ve Fransa'da dehşet saçan Ju 87 Stuka, modern avcılar karşısında kolay av olduğunu gösterdi; o günkü kayıplarından sonra muharebeden büyük ölçüde çekildi.",
+          "24 Ağustos'tan Eylül başına kadar Luftwaffe, Londra çevresindeki sektör istasyonlarına, yani Biggin Hill, Kenley, Hornchurch, North Weald ve Debden'e, bir de uçak fabrikalarına yoğunlaştı. Bf 109 refakat avcılarına bombardıman uçaklarından ayrılmamaları emredildi; bu da onların av arama serbestliğini kısıtladı. Avcı Komutanlığı deneyimli pilotlarını, yerlerini doldurabildiğinden daha hızlı kaybediyordu; yeni gelenlerin bazılarının Hurricane ya da Spitfire'da ancak birkaç saatlik uçuşu vardı. Yükün ağırlığını taşıyan 11. Grup komutanı Hava Tümgenerali Keith Park, filoları büyük “Big Wing” (Büyük Kanat) düzenlerinde toplamayı savunan 12. Grup komutanı Trafford Leigh-Mallory ile çatıştı. Havacıların kabaca beşte biri Birleşik Krallık dışından geliyordu: Polonyalılar, Çekler, Yeni Zelandalılar, Kanadalılar, Avustralyalılar, Güney Afrikalılar ve başkaları. 31 Ağustos'ta göreve başlayan Polonyalı 303. Filo kısa sürede RAF'ın en başarılı birliklerinden biri oldu.",
+          "24 Ağustos gecesi rotasından saptığı anlaşılan Alman bombardıman uçakları, Londra City'sine ve Doğu Yakası'na (East End) bomba attı. Churchill misilleme emretti; 25'i 26 Ağustos'a bağlayan gece RAF bombardıman uçakları Berlin'e saldırdı ve sonraki gecelerde başka akınlar izledi. Hasar hafifti, ama Berlinlilere hiçbir düşman uçağının şehirlerine ulaşamayacağı söylenmişti. Hitler öfkeden kudurdu. Bu akınlar ona Luftwaffe'nin bütün gücünü Londra'ya çevirmek için bir bahane verdi: Eylül'de Blitz'i başlatacak karar buydu."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "“Bu Kadar Çok Kişi, Bu Kadar Az Kişiye”",
+        "paragraphs": [
+          "16 Ağustos'ta Churchill öğleden sonrasını Uxbridge'deki 11. Grup'un yeraltı harekât odasında geçirdi ve filolar birbiri ardına savaşa sürülürken haritadaki işaretlerin hareketini izledi. Churchill'in askerî kurmay başkanı General Hastings Ismay'in anlattığına göre dönüş yolunda Churchill, “Benimle konuşma; hiç bu kadar duygulanmamıştım” dedi ve ardından savaşın en ünlü övgüsü hâline gelecek cümleyi mırıldandı. Dört gün sonra, 20 Ağustos'ta, Avam Kamarası'nda savaşı uzun uzun değerlendirdiği konuşmasında bu cümleyi kullandı: “İnsanlık çatışmaları tarihinde hiçbir zaman bu kadar çok kişi, bu kadar az kişiye bu kadar çok şey borçlu olmamıştı.”",
+          "Konuşma yalnızca avcı pilotlarıyla ilgili değildi. Churchill her gece Almanya üzerine uçan bombardıman mürettebatını da övdü ve İngiltere'nin Birleşik Devletler ile gelişen bağlarından söz etti. İngiltere'nin Batı Atlantik'teki bazı üsleri Amerikalılara kiralamaya hazır olduğunu açıkladı; bu adım kısa süre sonra eski Amerikan muhriplerinin devriyle birleştirilecekti. İki İngilizce konuşan demokrasinin bazı işlerinde “biraz iç içe geçmesi” gerekeceğini söyledi ve bu süreci Mississippi Nehri'ne benzetti: “Bırakın aksın.”",
+          "Amerikalılar adım adım yaklaşıyordu. 18 Ağustos'ta New York eyaletindeki Ogdensburg'da Başkan Roosevelt ile Kanada Başbakanı William Lyon Mackenzie King, bir Daimî Ortak Savunma Kurulu kurulmasında anlaştı: Tarafsız ABD ile savaştaki bir ülke arasında askerî bir ortaklıktı bu. Aynı haftalarda Tizard Heyeti Atlantik'i geçti. Bilim insanı Sir Henry Tizard'ın başkanlık ettiği heyet, İngiltere'nin en değerli teknik sırlarını taşıyordu; bunların arasında güçlü ve küçük radarları mümkün kılan “boşluklu magnetron” adlı küçük bir cihaz da vardı. İngilizler bu sırları Amerika'nın sanayi kapasitesinden yararlanmak karşılığında paylaştı; resmî bir Amerikan tarihi, magnetronu sonradan “kıyılarımıza getirilmiş en değerli yük” olarak nitelendirecekti.",
+          "Almanya ise denizde kıskacı sıkıştırarak 17 Ağustos'ta Britanya Adaları'na tam abluka ilan etti. ABD'de Cumhuriyetçi aday Wendell Willkie aynı gün partisinin adaylığını kabul etti; İngiltere'ye yardımı ve barış zamanında zorunlu askerliği genel olarak desteklemesi, bu iki konuyu şimdilik parti kavgasının dışında tuttu. Kongre ise ayı, Amerikan tarihinin barış zamanındaki ilk zorunlu askerlik yasa tasarısını tartışarak geçirdi. Burke-Wadsworth tasarısı olarak bilinen bu metin, Eylül ortasında yasalaşacaktı."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Mussolini'nin Yazı: İngiliz Somalisi Düşüyor, Özgür Fransa Kök Salıyor",
+        "paragraphs": [
+          "İtalyan Doğu Afrikası'nda Aosta Dükü, dörtte bir milyonu aşkın İtalyan ve sömürge askerine komuta ediyordu; Sudan, Kenya ve İngiliz Somalisi'ndeki İngilizlerin elindeyse yalnızca birkaç bin asker vardı. 3 Ağustos'ta İngiliz garnizonundan kat kat büyük bir İtalyan kuvveti Habeşistan'dan, Aden Körfezi kıyısındaki küçük bir sömürge olan İngiliz Somalisi'ne girdi. Savunucular, yani Somaliland Deve Kolordusu, Kral'ın Afrika Tüfekçileri taburları, Hint Pencaplı askerler, Kuzey Rodezyalılar ve 2. Black Watch Taburu, Berbera limanına giden yolu kesen tepelere çekildi.",
+          "11-15 Ağustos arasında Tug Argan'da topçuya, tanklara ve hava saldırılarına karşı geçitleri beş gün tuttular. Yeni komutanları Tümgeneral Alfred Reade Godwin-Austen mevzinin kuşatılmakta olduğunu ve yardım gelme umudu bulunmadığını gördü. Black Watch'ın artçı koruması altında Berbera'ya çekilme emri verdi. Kraliyet Donanması ardından yaklaşık 7.000 asker ve sivili körfezin karşı yakasındaki Aden'e taşıdı. 19 Ağustos'ta İtalyan birlikleri Berbera'ya girdi. Tug Argan'daki direniş, küçük ve dağınık bir kuvvetin bile doğru mevzide İtalyan ilerleyişini günlerce yavaşlatabileceğini göstermişti.",
+          "İngiliz Somalisi, İtalya'nın ele geçirebildiği tek İngiliz sömürgesiydi ve Mussolini'nin propagandası bundan sonuna kadar yararlandı. İngilizlerin kaybı yaklaşık 260 kişiydi, İtalyanlarınki çok daha yüksekti; genellikle 2.000 civarında bir tahmin verilir. Londra'da Churchill bu kadar küçük bir İngiliz kayıp listesinin yeterince savaşılmadığını gösterdiğinden yakındı; Orta Doğu Başkomutanı General Sir Archibald Wavell ise büyük bir “kasap faturasının” iyi taktiğin kanıtı olmadığını söyleyerek karşılık verdi. Sömürge Mart 1941'de geri alınacaktı.",
+          "Bu arada Fransa'nın Afrika imparatorluğu bölünmeye başladı. 7 Ağustos'ta Churchill ile de Gaulle, İngiltere'nin onu Özgür Fransızların lideri olarak tanıdığı ve Fransa'nın bağımsızlığını yeniden sağlamayı taahhüt ettiği bir anlaşma imzaladı. 26 Ağustos'ta Fransız Guyanası doğumlu ve Fransız sömürge yönetimindeki çok az sayıdaki siyahi üst düzey yöneticiden biri olan Çad Valisi Félix Éboué, de Gaulle'ün yanında yer aldığını ilan etti. 27 Ağustos'ta kendine Leclerc adını veren genç bir subayın önderliğindeki küçük bir grup Kamerun'u ele geçirdi; 28 Ağustos'ta da Albay Edgard de Larminat Fransız Kongosu'ndaki Brazzaville'i aldı. Özgür Fransızlar bu günlere “Üç Şanlı Gün” (les Trois Glorieuses) adını verdi.",
+          "Bu kazanımlar sembolik olmanın ötesindeydi. Özgür Fransa'nın artık toprağı, Brazzaville'de bir başkenti ve asker toplayabileceği bir nüfusu vardı. Çad ayrıca Altın Kıyısı'ndaki Takoradi'den Hartum'a ve Kahire'ye uzanan, İngiliz avcı uçaklarının Mısır'ı takviye etmek için Afrika'yı aşamalar hâlinde geçtiği hava yolunun üzerindeydi. O güne dek mikrofonu olan bir generalden ibaret görülen de Gaulle için Ağustos 1940, Özgür Fransa'nın küçük de olsa gerçek bir sürgün devletine dönüştüğü andı."
+        ]
+      },
+      {
+        "theater": "balkans",
+        "heading": "Romanya'nın Parçalanması: İkinci Viyana Hakem Kararı",
+        "paragraphs": [
+          "Romanya, Haziran sonunda Besarabya'yı ve Kuzey Bukovina'yı Sovyetler Birliği'ne kaptırmıştı. Şimdi komşuları da kendi taleplerini dayatıyordu. Macaristan, 1920'de Trianon Antlaşması'yla kaybettiği Transilvanya'yı geri istiyor; Bulgaristan ise 1913'te yitirdiği Güney Dobruca'yı talep ediyordu. Bulgaristan'la görüşmeler görece sorunsuz ilerledi ve Eylül'de Craiova Antlaşması'yla sonuçlandı. Macaristan'la Turnu Severin'de yapılan görüşmeler ise Ağustos sonunda çöktü ve iki ordu sınırda yığınak yaptı. Bir savaş, Almanya'nın bağımlı olduğu Ploieşti petrol yataklarını tehlikeye atabilir, Sovyet müdahalesine de davetiye çıkarabilirdi.",
+          "Bu yüzden Hitler ve Mussolini bir “hakemlik” dayattı. 30 Ağustos'ta Viyana'daki Belvedere Sarayı'nda dışişleri bakanları Ribbentrop ile Ciano, İkinci Viyana Hakem Kararı'nı açıkladı: Yaklaşık 43.000 kilometrekarelik, aralarında bir milyonu aşkın Rumen'in de bulunduğu 2,5 milyon civarında nüfusa sahip Kuzey Transilvanya Macaristan'a verildi. Romanya Dışişleri Bakanı Mihail Manoilescu yeni sınırı haritada görünce bayıldı. Karşılığında Almanya ve İtalya, Romanya'nın geri kalanının sınırlarını garanti etti; bu güvencenin Moskova'ya yönelik olduğu açıktı.",
+          "Karar kimseyi memnun etmedi. Rumenler kendilerini ihanete uğramış ve aşağılanmış hissetti; bir hafta içinde Kral II. Carol tahttan indirildi. Macarlar sevindi, ama daha fazlasını hak ettiklerini düşünüyordu; iki devlet de bundan sonra kararı kendi lehine değiştirebilmek umuduyla Hitler'in gözüne girmek için yarışacaktı. Sovyet hükümeti, Almanya'nın ortak çıkarları ilgilendiren konularda Moskova'ya danışma sözünü tutmadığından yakındı. Almanya'nın elindeyse zayıf, bağımlı bir Romanya ve güvence altına alınmış petrol vardı: doğudaki savaşa giden yolda önemli bir adım.",
+          "Yunanistan da bu sıcaklığı hissediyordu. 15 Ağustos'ta, Meryem Ana'nın Göğe Alınışı Bayramı'nda, bir denizaltı Tinos limanında şenlik için bayraklarla donatılmış eski Elli kruvazörünü torpilledi; dokuz denizci öldü. Torpido parçaları saldırganın İtalyan olduğunu gösteriyordu, ama Ioannis Metaksas hükümeti Mussolini'ye bahane vermemek için kamuoyu önünde sessiz kaldı. İtalyan basını ise Yunanistan'ı İngiliz savaş gemilerine yardım etmekle suçluyordu. Atina sessiz sedasız savaşa hazırlanmaya başladı."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Moskova: İlhak ve Suikast",
+        "paragraphs": [
+          "Ağustos'un ilk haftasında Moskova'daki Yüksek Sovyet, Stalin'in yeni topraklarını yutma işini tamamladı. 2 Ağustos'ta Besarabya'nın büyük bölümü Moldova Sovyet Sosyalist Cumhuriyeti oldu; Litvanya 3 Ağustos'ta, Letonya 5 Ağustos'ta, Estonya 6 Ağustos'ta SSCB'ye “kabul edildi”. Sovyet gizli polisi, “Sovyet karşıtı” damgası vurduğu memurları, subayları, din adamlarını, iş insanlarını ve başkalarını tutuklama kampanyasını genişletti. Bu arada Nazi-Sovyet Paktı'na eşlik eden ticaret anlaşmaları uyarınca Sovyet petrolü, tahılı ve manganezi yüklü trenler Almanya'ya akmayı sürdürüyordu.",
+          "Stalin Meksika'da bir başka yarım kalmış işi de tamamladı. İç Savaş'ta Kızıl Ordu'nun örgütleyicisi olan ve Stalin'e yenik düşen rakibi Lev Troçki 1929'dan beri sürgündeydi; 1937'den beri de Mexico City'nin Coyoacán semtinde, korumalar ve yüksek duvarlarla çevrili bir evde yaşıyordu. Mayıs'ta ressam David Alfaro Siqueiros'un önderlik ettiği silahlı bir baskın başarısız olmuştu. NKVD bunun üzerine sabırlı bir sızma ajanı kullandı: Sahte bir kimlikle Troçki'nin çevresinin güvenini kazanan İspanyol komünist Ramón Mercader. 20 Ağustos'ta çalışma odasında Troçki ile yalnız kalan Mercader, onun başına buz kazmasıyla vurdu. Troçki ertesi gün öldü.",
+          "Mercader Meksika'da yirmi yıl hapis yattı ve 1960'ta serbest bırakıldıktan sonra Sovyetler Birliği'nde sessizce “Sovyetler Birliği Kahramanı” unvanıyla ödüllendirildi. Cinayet, Stalin'e karşı komünist muhalefetin en ünlü simgesini ortadan kaldırdı ve Troçki'nin kurduğu küçük Dördüncü Enternasyonal'i felce uğrattı. Stalin'in gizli polisinin elinin ne kadar uzağa uzanabildiğini de gösterdi. Ağustos 1940'ta Alman generallerinin şimdiden Sovyetler Birliği'ne saldırı planları hazırladığını pek az kişi biliyordu: Bunların ilki, General Erich Marcks tarafından 5 Ağustos'ta sunulmuştu."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Çin: Yüz Alay Saldırıyor",
+        "paragraphs": [
+          "1940 yazında Çin'in durumu içler acısıydı. Burma Yolu kapalıydı, Çinhindi'nden gelen demiryolu kesilmişti; Japon bombardıman uçakları yaz boyunca Milliyetçilerin savaş dönemi başkenti Chongqing'i defalarca vurarak binlerce sivili öldürmüş, evsiz bırakmıştı. Çan Kay-şek'in Milliyetçileri ile Mao Zedong'un Komünistleri arasındaki “birleşik cephe” çatırdarken, kuzeyde Komünistler Japon hatlarının gerisinde gerilla üs bölgeleri kurmuştu. Milliyetçi ordular ise 1937-38'deki ağır yenilgilerin ardından toparlanmaya çalışıyor, silah ve cephane sıkıntısı çekiyordu.",
+          "20 Ağustos'ta Komünist Sekizinci Yol Ordusu, komutan yardımcısı Peng Dehuai önderliğinde, savaşın Komünistlerce yönetilen en büyük konvansiyonel harekâtını başlattı: Yüz Alay Taarruzu. Yaklaşık 105 alay (katılan asker sayısına ilişkin tahminler 200.000 ile 400.000 arasında değişir) Shanxi ve Hebei boyunca demiryollarına, köprülere, yollara, küçük tahkimatlara ve kömür madenlerine, özellikle de Zhengding-Taiyuan demiryoluna saldırdı. Kuzey Çin'deki Japon ulaşım hatları haftalarca ağır biçimde aksadı ve taarruz Çin'in moraline hoş bir destek verdi.",
+          "Bedeli ağır oldu. 1940 sonundan itibaren, özellikle de 1941-42'de, Japon kuvvetleri Komünist üs bölgelerini harap eden acımasız “temizlik” harekâtlarıyla misilleme yaptı; bu harekâtlar Çin'de “Üç Hepsi” (hepsini öldür, hepsini yak, hepsini yağmala) politikası olarak hatırlanacaktı. Komünist liderler sonradan Peng'in güçlerini çok erken ve çok fazla açığa vurup vurmadığını tartıştı. Tokyo ise güneye itmeyi sürdürüyordu: 1 Ağustos'ta Dışişleri Bakanı Matsuoka bir “Büyük Doğu Asya Ortak Refah Alanı” ilan etti, 30 Ağustos'ta da Vichy Fransası Japon kuvvetlerinin Kuzey Çinhindi'ndeki tesisleri kullanmasına ilke olarak onay verdi."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Zulüm Yayılıyor",
+        "paragraphs": [
+          "Ağustos ortasında Reich Güvenlik Ana Dairesi'ndeki Adolf Eichmann'ın bürosu, Madagaskar Planı'nın ayrıntılı bir versiyonunu hazırladı. Plan, yaklaşık dört milyon Yahudi'nin dört yıl içinde SS tarafından yönetilecek bir ada “polis devleti”ne sürülmesini öngörüyordu. İngiltere denizlere hâkim olmayı sürdürdüğü için kâğıt üzerinde kaldı. İşgal altındaki Polonya'da ise Almanlar, Sovyetler Birliği ile yeni sınırın yakınındaki Lublin bölgesinde çalışma kampları kurdu; binlerce Yahudi erkek burada acımasız koşullar altında tank hendekleri kazmaya zorlandı. Pek çoğu bitkinlik, dayak ve hastalık yüzünden öldü.",
+          "Vichy Fransası Alman emirlerini beklemedi. 27 Ağustos'ta basında ırkçı ve dinsel nefrete kışkırtmayı yasaklayan 1939 tarihli Marchandeau kararnamesini kaldırarak açık antisemitik propagandanın önünü ardına kadar açtı. Çoğu Almanya'dan ve Avusturya'dan kaçmış mülteciler olan binlerce yabancı Yahudi, güneydeki Gurs gibi toplama kamplarında zaten tutuluyordu. Sonbaharda çok daha sert önlemler gelecekti. Bu adım, Vichy'nin Yahudi karşıtı politikasının Alman baskısından değil, kendi ideolojisinden kaynaklandığının ilk açık işaretlerinden biriydi.",
+          "Romanya'da artık Almanya'ya yaslanan Kral II. Carol hükümeti, 8 Ağustos'ta Nürnberg Yasaları'nı örnek alarak Yahudileri “kan” esasına göre tanımlayan, onları kamu görevlerinden ve pek çok meslekten dışlayan ve kırsal arazi edinmelerini yasaklayan bir kanun hükmünde kararname çıkardı. Mihver'e yakın Avrupa'nın her yerinde Yahudi karşıtı yasalar, Almanya'nın kurduğu yeni düzene sadakatin bir göstergesi hâline geliyordu. Macaristan'da 1938 ve 1939'da çıkarılan Yahudi yasaları zaten yürürlükteydi; Slovakya'da da Yahudilerin ekonomik hayattan dışlanması hızlanıyordu."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Çatırdayan Balkanları İzlerken",
+      "paragraphs": [
+        "Ankara için Ağustos'un en ürkütücü olayları İngiltere semalarında değil, Balkanlar'da yaşandı. Besarabya'nın Sovyetlerce alınması ve Viyana Hakem Kararı, Güneydoğu Avrupa'da sınırların artık Berlin'den, Roma'dan ve Moskova'dan gelen kararlarla yeniden çizilebileceğini gösterdi. Almanya ile İtalya'nın Romanya'ya verdiği güvence, Alman nüfuzunu Karadeniz'in batı kıyısına taşıdı. Güney Dobruca'yı geri almak üzere olan ve Trakya üzerinden Ege'ye çıkış umudunu hâlâ taşıyan Bulgaristan ise cesaret buldu. Türkiye, Yunanistan, Yugoslavya ve Romanya'yı sınırlarını korumak için bir araya getiren 1934 tarihli Balkan Antantı fiilen ölmüştü.",
+        "Yunan kruvazörü Elli'nin 15 Ağustos'ta batırılması Ankara'da bir uyarı olarak okundu. Atatürk ile Yunan devlet adamı Elefterios Venizelos arasında 1930'da sağlanan uzlaşmadan beri Türkiye ile Yunanistan dost ve ortak olmuştu. İtalya'nın Yunanistan'a saldırması, İtalyan üslerinin Oniki Ada'dan Anadolu kıyısına zaten baktığı Ege'de savaşı Türkiye'nin kapısına getirecekti. Türk yöneticiler Atina ile bağlarına değer verdiklerini hissettirdiler, ancak Roma'yı ya da Berlin'i kışkırtabilecek her adımdan kaçındılar.",
+        "İngiltere ile ilişkiler dostane ama içerik bakımından zayıftı. Türkiye'nin modern uçaklara, uçaksavar toplarına ve tanklara ihtiyacı vardı; oysa varlık savaşı veren İngiltere pek az şey ayırabiliyordu. Büyükelçi von Papen yönetimindeki Alman diplomasisi, Londra'nın artık bölgede kimseyi koruyamayacağını savunuyordu. İçeride ordu seferber durumdaydı, hasat daha az elle kaldırılmak zorundaydı ve Millî Korunma Kanunu'na dayanan fiyat denetimleri yaygın biçimde deliniyordu. Türk basını İngiltere üzerindeki hava savaşını gün gün izliyordu; pek çok okura göre bu savaşın sonucu, Türkiye'nin İngiltere ile ittifakının hâlâ bir anlam taşıyıp taşımadığını belirleyecekti."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Benimle konuşma; hiç bu kadar duygulanmamıştım.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1940-08-16",
+        "context": "General Hastings Ismay'in aktardığı, Uxbridge'deki 11. Grup harekât odasından dönüş yolunda söylenmiş sözler.",
+        "sourceIds": [
+          "g03-127"
+        ]
+      },
+      {
+        "quote": "İnsanlık çatışmaları tarihinde hiçbir zaman bu kadar çok kişi, bu kadar az kişiye bu kadar çok şey borçlu olmamıştı.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1940-08-20",
+        "context": "Avam Kamarası'nda savaşı değerlendirdiği konuşma.",
+        "sourceIds": [
+          "g03-044",
+          "g03-122"
+        ]
+      },
+      {
+        "quote": "Adamızdaki, İmparatorluğumuzdaki, hatta suçluların barınakları dışında bütün dünyadaki her evin şükranı, ezici üstünlükten yılmayan, sürekli meydan okumadan ve ölümcül tehlikeden usanmayan, ustalıkları ve bağlılıklarıyla dünya savaşının akışını tersine çeviren İngiliz havacılara yöneliyor.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1940-08-20",
+        "context": "Aynı konuşmada, “bir avuç insan” hakkındaki ünlü cümleden hemen önce.",
+        "sourceIds": [
+          "g03-044",
+          "g03-122"
+        ]
+      },
+      {
+        "quote": "Onu kimse durduramaz. Mississippi gibi akıp gidiyor. Bırakın aksın. Bırakın bütün gürlüğüyle, durdurulamaz, karşı konulamaz ve hayırlı biçimde, daha geniş topraklara ve daha iyi günlere doğru aksın.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1940-08-20",
+        "context": "Konuşmanın İngiltere ile ABD arasındaki gelişen ortaklığa ilişkin kapanış sözleri.",
+        "sourceIds": [
+          "g03-044",
+          "g03-122"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Stephen Bungay",
+        "work": "The Most Dangerous Enemy: A History of the Battle of Britain (2000)",
+        "point": "Bungay'e göre Luftwaffe net bir stratejiden yoksun ve zayıf bir istihbaratla savaştı; İngiliz avcı sayısını küçümsedi, radara dayalı kontrol sistemini de yanlış anladı. Dowding'in sistemi ve artan uçak üretimi sayesinde Avcı Komutanlığı Ağustos sonunda zorlandıysa da, efsanenin sonradan iddia ettiği kadar çökmenin eşiğine hiç gelmedi.",
+        "sourceIds": [
+          "g03-029"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "The Bombing War: Europe 1939–1945 (2013)",
+        "point": "Overy, Almanların Londra'yı bombalamaya yönelmesinin yalnızca RAF'ın Berlin akınlarına öfkeli bir tepki olmadığını vurgular. Başkente saldırı, Avcı Komutanlığı'nı belirleyici bir çarpışmaya zorlamanın ve sivil morali kırmanın bir yolu olarak zaten tartışılıyordu; Berlin akınları Hitler'e yalnızca uygun bir gerekçe sağladı.",
+        "sourceIds": [
+          "g03-028"
+        ]
+      },
+      {
+        "historian": "Holly Case",
+        "work": "Between States: The Transylvanian Question and the European Idea during World War II (2009)",
+        "point": "Case, Viyana Hakem Kararı'nın Macaristan ile Romanya'yı, her biri daha sadık müttefik olduğunu kanıtlayarak sınırı değiştirmeyi umduğu için Almanya'nın gözüne girmek üzere yarışan rakiplere dönüştürdüğünü gösterir. Bu yarış, iki ülkeyi de Hitler'in savaşına daha sıkı bağladı.",
+        "sourceIds": [
+          "g03-079"
+        ]
+      },
+      {
+        "historian": "Robert Service",
+        "work": "Trotsky: A Biography (2009)",
+        "point": "Service, Troçki'nin Stalin'e demokratik bir alternatif olduğu yönündeki imgeye karşı çıkar ve onun da Bolşeviklerin diktatörlüğe ve teröre bağlılığını büyük ölçüde paylaştığını savunur. Service'e göre bu cinayet, NKVD'nin Troçki'nin ailesine ve taraftarlarına karşı yürüttüğü uzun bir kampanyanın doruk noktasıydı.",
+        "sourceIds": [
+          "g03-061"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 3.000",
+        "label": "Britanya Muharebesi'nde Avcı Komutanlığı'yla uçan havacı sayısı, “Bir Avuç İnsan” (çoğu sayıma göre 2.900-2.950 kadar)"
+      },
+      {
+        "value": "544",
+        "label": "Muharebe boyunca (Temmuz-Ekim) hayatını kaybeden Avcı Komutanlığı havacısı; sık aktarılan bir rakam"
+      },
+      {
+        "value": "≈ 5'te 1",
+        "label": "Bu havacılar arasında Birleşik Krallık dışından gelenlerin oranı"
+      },
+      {
+        "value": "≈ 43.000 km²",
+        "label": "30 Ağustos'ta Macaristan'a verilen Kuzey Transilvanya'nın yüzölçümü"
+      },
+      {
+        "value": "≈ 2,5 milyon",
+        "label": "Kuzey Transilvanya'nın nüfusu; bunların bir milyonu aşkını Rumen"
+      },
+      {
+        "value": "≈ 7.000",
+        "label": "Berbera'dan Aden'e tahliye edilen asker ve sivil sayısı"
+      },
+      {
+        "value": "105",
+        "label": "Yüz Alay Taarruzu'na katıldığı söylenen alay sayısı"
+      }
+    ],
+    "whyItMatters": "Ağustos 1940, Almanya'nın savaşı havada kazanmaya çalıştığı ama bunu hızla başaramadığı aydı. Luftwaffe Avcı Komutanlığı'nı hırpaladı, ama yok edemedi; çünkü Dowding sistemi, İngiliz uçak üretimi ve pek çok ulustan pilotun cesareti ayakta kaldı. Londra'nın kazara bombalanması ve RAF'ın Berlin üzerinden verdiği karşılık, hava savaşını şehirlerin kasıtlı olarak bombalanmasına doğru itti. Balkanlar'da Viyana Hakem Kararı, Hitler'in Güneydoğu Avrupa'yı bir Alman nüfuz alanına çevirdiğini ve doğuda çıkacak bir savaş için petrolü güvenceye aldığını gösterdi. Özgür Fransa toprak kazandı, Çin karşılık verebileceğini kanıtladı, Stalin'in Troçki'yi öldürtmesi de onun terörünün ne kadar uzun bir kola sahip olduğunu ortaya koydu."
+  },
+  "sourceIds": [
+    "g03-001",
+    "g03-003",
+    "g03-005",
+    "g03-006",
+    "g03-007",
+    "g03-008",
+    "g03-010",
+    "g03-012",
+    "g03-013",
+    "g03-014",
+    "g03-016",
+    "g03-017",
+    "g03-019",
+    "g03-022",
+    "g03-025",
+    "g03-027",
+    "g03-028",
+    "g03-029",
+    "g03-030",
+    "g03-031",
+    "g03-036",
+    "g03-037",
+    "g03-044",
+    "g03-057",
+    "g03-058",
+    "g03-060",
+    "g03-061",
+    "g03-062",
+    "g03-066",
+    "g03-067",
+    "g03-070",
+    "g03-071",
+    "g03-077",
+    "g03-078",
+    "g03-079",
+    "g03-080",
+    "g03-081",
+    "g03-082",
+    "g03-083",
+    "g03-087",
+    "g03-090",
+    "g03-093",
+    "g03-095",
+    "g03-097",
+    "g03-101",
+    "g03-102",
+    "g03-111",
+    "g03-119",
+    "g03-122",
+    "g03-124",
+    "g03-125",
+    "g03-127",
+    "g03-128"
+  ]
+}
