@@ -2,7 +2,7 @@
 // provides a flat test world (3 km runway + grass + optional water) and simple "pilot" helpers.
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as THREE from 'three';
 import { loadJSBSimModule } from '../../src/aircraft/fdm/jsbsim.js';
 import { FlightModel } from '../../src/aircraft/fdm/flightmodel.js';
@@ -14,10 +14,16 @@ export { THREE, KT, FT, FPM, FDM_CONFIGS };
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 let modPromise = null;
+/** JSBSim module: WebAssembly build, or the pure-JS build when FDM=js is set in the environment. */
 export function loadModule(logs = []) {
   if (!modPromise) {
-    const wasmBytes = fs.readFileSync(path.join(ROOT, 'fdm/jsbsim.wasm'));
-    modPromise = loadJSBSimModule({ wasmBytes, onLog: (l, t) => { logs.push([l, t]); if (l >= 4) console.log('[jsbsim]', t.trim()); } });
+    const onLog = (l, t) => { logs.push([l, t]); if (l >= 4) console.log('[jsbsim]', t.trim()); };
+    if (process.env.FDM === 'js') {
+      modPromise = import(pathToFileURL(path.join(ROOT, 'fdm/jsbsim-asm.js')).href).then((m) => loadJSBSimModule({ factory: m.default, onLog }));
+    } else {
+      const wasmBytes = fs.readFileSync(path.join(ROOT, 'fdm/jsbsim.wasm'));
+      modPromise = loadJSBSimModule({ wasmBytes, onLog });
+    }
   }
   return modPromise;
 }

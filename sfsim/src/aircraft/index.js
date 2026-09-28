@@ -9,7 +9,7 @@
 // The visual model (agent M, src/aircraft/models) is placed at the pose by a second system (ORDER.AIRCRAFT_VIS).
 import * as THREE from 'three';
 import { ORDER } from '../core/engine.js';
-import { fetchArrayBuffer, fetchJSON } from '../core/net.js';
+import { fetchArrayBuffer, fetchJSON, fetchText } from '../core/net.js';
 import { AIRCRAFT, AIRCRAFT_BY_ID } from './types.js';
 import { loadJSBSimModule } from './fdm/jsbsim.js';
 import { FlightModel } from './fdm/flightmodel.js';
@@ -56,11 +56,26 @@ class AircraftSystem {
 
   async init(onProgress) {
     onProgress?.(0.05, 'flight model');
-    const [bytes, index] = await Promise.all([fetchArrayBuffer('fdm/jsbsim.wasm'), fetchJSON('fdm/aircraft.json')]);
-    onProgress?.(0.6, 'flight model');
-    this.index = index;
-    this.mod = await loadJSBSimModule({ wasmBytes: bytes, onLog: (level, text) => this._log(level, text) });
-    this.fdmModule = this.mod;
+    const onLog = (level, text) => this._log(level, text);
+    const forceJs = this.engine.params?.fdm === 'js';
+    this.index = await fetchJSON('fdm/aircraft.json');
+    let mod = null;
+    if (!forceJs) {
+      try {
+        const bytes = await fetchArrayBuffer('fdm/jsbsim.wasm');
+        onProgress?.(0.6, 'flight model');
+        mod = await loadJSBSimModule({ wasmBytes: bytes, onLog });
+      } catch (err) {
+        console.warn(`[aircraft] WebAssembly JSBSim unavailable (${err?.name || 'Error'}: ${String(err?.message || err).slice(0, 160)}) - using the JavaScript build`);
+      }
+    }
+    if (!mod) {
+      if (forceJs) console.info('[aircraft] fdm=js: using the JavaScript build of JSBSim');
+      mod = await loadJSBSimModule({ factory: await importJsBuild(), onLog });
+    }
+    this.mod = mod;
+    this.fdmModule = mod;
+    this.fdmKind = mod.kind;
     onProgress?.(1, 'flight model');
   }
 
@@ -247,6 +262,24 @@ class AircraftSystem {
     this.models.clear();
     this.fm?.dispose(); this.fm = null;
     this.engine.removeSystem(this.visual);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+/**
+ * Pure-JavaScript JSBSim (fdm/jsbsim-asm.js, ~4.5 MB) for pages whose CSP refuses WebAssembly. Kept out of app.js: loaded
+ * with a runtime dynamic import of a page-relative URL (esbuild leaves non-literal imports alone); if that is refused too,
+ * fetched as text and imported from a Blob URL.
+ */
+async function importJsBuild() {
+  const path = 'fdm/jsbsim-asm.js';
+  const url = new URL(path, document.baseURI).href;
+  try {
+    return (await import(/* @vite-ignore */ url)).default;
+  } catch (err) {
+    const text = await fetchText(path);
+    const blobUrl = URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
+    try { return (await import(/* @vite-ignore */ blobUrl)).default; } finally { URL.revokeObjectURL(blobUrl); }
   }
 }
 

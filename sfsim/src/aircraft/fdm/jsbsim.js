@@ -14,19 +14,33 @@ import createJSBSim from './jsbsim.mjs';
 
 const LOG_LEVELS = ['bulk', 'debug', 'info', 'warn', 'error', 'fatal', 'stdout'];
 
-/** Instantiate the JSBSim wasm module from raw bytes (never fetched by URL). */
-export async function loadJSBSimModule({ wasmBytes, onLog } = {}) {
-  if (!wasmBytes) throw new Error('loadJSBSimModule: wasmBytes required');
+/**
+ * Instantiate JSBSim. WebAssembly build: pass `wasmBytes` (never fetched by URL). Pure-JS fallback build (fdm/jsbsim-asm.js,
+ * for pages whose CSP forbids WebAssembly): pass its `factory` (the module's default export). Same API either way.
+ * Rejects (instead of hanging) when WebAssembly compilation is refused.
+ */
+export async function loadJSBSimModule({ wasmBytes, factory, onLog } = {}) {
+  if (!wasmBytes && !factory) throw new Error('loadJSBSimModule: wasmBytes or factory required');
   const instances = new Map();
   const log = onLog || ((level, text) => { if (level >= 4) console.warn('[jsbsim]', text.trim()); });
-  const mod = await createJSBSim({
-    instantiateWasm(imports, success) {
-      WebAssembly.instantiate(wasmBytes, imports).then((r) => success(r.instance, r.module), (e) => { console.error('[jsbsim] wasm instantiate failed', e); });
+  const opts = { print: (s) => log(6, String(s)), printErr: (s) => log(3, String(s)) };
+  let fail = null;
+  const failed = new Promise((_, reject) => { fail = reject; });
+  failed.catch(() => {});                                // late aborts after init must not become unhandled rejections
+  if (!factory) {
+    if (typeof WebAssembly !== 'object' || typeof WebAssembly.instantiate !== 'function') throw new Error('WebAssembly is not available');
+    opts.instantiateWasm = (imports, success) => {
+      let p;
+      try { p = WebAssembly.instantiate(wasmBytes, imports); } catch (e) { fail(e); return {}; }
+      p.then((r) => success(r.instance, r.module), (e) => fail(e));
       return {};
-    },
-    print: (s) => log(6, String(s)),
-    printErr: (s) => log(3, String(s)),
-  });
+    };
+    opts.onAbort = (what) => fail(new Error(`JSBSim wasm aborted: ${what}`));
+  }
+  const ready = (factory || createJSBSim)(opts);
+  ready.catch(() => {});
+  const mod = await Promise.race([ready, failed]);
+  mod.kind = factory ? 'js' : 'wasm';
   mod.onGround = (inst, lat, lon, alt, heap, idx) => {
     const fdm = instances.get(inst);
     if (fdm && fdm.onGround) fdm.onGround(lat, lon, alt, heap, idx);

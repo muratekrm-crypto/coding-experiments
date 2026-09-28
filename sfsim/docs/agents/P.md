@@ -9,7 +9,8 @@ queued behind other agents' jobs and cancelled; the same code paths are covered 
 
 | path | what |
 |---|---|
-| `tools/P/build-jsbsim.sh` | builds JSBSim 1.3.2.dev (`/home/user/tools/jsbsim`) + `tools/P/jsbsim_bind.cpp` with Emscripten → `fdm/jsbsim.wasm`, `src/aircraft/fdm/jsbsim.mjs` (ES6 glue, `-sENVIRONMENT=web,worker`, no fetch: the app passes the bytes). Objects cached in `/home/user/work/P/build/obj` (`--clean` to rebuild all, ~2 min with `-j2`). |
+| `tools/P/build-jsbsim.sh` | builds JSBSim 1.3.2.dev (`/home/user/tools/jsbsim`) + `tools/P/jsbsim_bind.cpp` with Emscripten → `fdm/jsbsim.wasm` + `src/aircraft/fdm/jsbsim.mjs` (ES6 glue, `-sENVIRONMENT=web,worker`, `-sDYNAMIC_EXECUTION=0`, no fetch: the app passes the bytes) **and** `fdm/jsbsim-asm.js` (JS build). Objects cached in `/home/user/work/P/build/obj` (wasm EH, -O3) and `obj-jsOs` (JS EH, -Os: wasm2js turns wasm locals into JS locals, and -O3's inlined giants overflowed Chrome's JS stack in LoadModel); `--clean`, `--wasm-only`, `--js-only`; ~2.5 min each with `-j2`. |
+| `fdm/jsbsim-asm.js` | **pure-JavaScript fallback build** (same C++ + binding, Emscripten `-sWASM=0` (wasm2js), JS exceptions, `-sDYNAMIC_EXECUTION=0`: no eval/new Function; 4.5 MB). Not part of app.js: `src/aircraft/index.js` tries WebAssembly first and, if instantiation throws/rejects (CSP without `'wasm-unsafe-eval'`, CompileError, no `WebAssembly`), logs one warning and loads this file with a runtime `import()` of the page-relative URL (fallback: fetch + Blob-URL import). `?fdm=js` forces it. `engine.aircraft.fdmKind` = `'wasm'` / `'js'`. |
 | `tools/P/jsbsim_bind.cpp` | thin C ABI: create/destroy, load, property handles (get/set/batch), run, RunIC, trim, reset, hold-down, state/gear snapshots, property catalog, **custom `FGGroundCallback` calling `Module.onGround` (EM_JS)** with a per-frame query cache, JSBSim log → `Module.onLog`. Missing properties referenced by an FDM are created on demand (logged) instead of aborting. |
 | `tools/P/fdm-sources.mjs` | which XML files each aircraft uses + patches (VRP alignment etc.) |
 | `tools/P/bundle-fdm.mjs` | → `fdm/aircraft.json` (index) + `fdm/aircraft-<id>.json` (minified XML per aircraft, loaded lazily on first spawn) |
@@ -141,6 +142,9 @@ lift-off: pitch capped ≈ 20°/AoA 7.5°, wings level, then hands-off climb 560
 gives a held 35° bank; A320 and F-16 take off, retract gear and hold altitude on the AP the same way (no crash).
 
 Per step (JSBSim + JS glue): C172 ≈ 45–70 µs, F-16 ≈ 60–150 µs, A320 ≈ 130–200 µs (Node, shared 4-core machine; browser 70 µs for the C172).
+JavaScript fallback build (`FDM=js` for the Node tools, `?fdm=js` in the app): **bit-identical results** to the wasm build
+(`test-flight.mjs c172p --only takeoff,landing --json`: identical JSON), ≈ 3.5× slower (C172 184 µs/step, A320 470 µs/step in
+Node) — still < 6 % of a 60 fps frame budget at 120 Hz for the C172.
 
 ## Known issues / next
 * C172: take-off ground roll (364 m) is ~30 % longer than the POH short-field figure (the test pilot does not use back
