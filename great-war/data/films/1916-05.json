@@ -5,7 +5,7 @@
   "tr": "Kumdaki Çizgiler"
  },
  "grade": "lamp",
- "poster": 17,
+ "poster": 80.8,
  "cast": {
   "sykes": {
    "ref": "sykes",
@@ -2699,6 +2699,7 @@
      }
     ]
    },
+   "in": "dissolve",
    "subs": [
     {
      "t": 0.5,
