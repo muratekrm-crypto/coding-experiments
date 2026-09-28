@@ -1314,3 +1314,324 @@
   };
   NF.KITS3D.landing = landing3d;
 })();
+
+/* ------------------------------------------------------------------ memorial (3D, symbolic, no people) */
+(function () {
+  'use strict';
+  const NF = window.NF;
+  const K = NF.KITS;
+  const W3 = NF.W3;
+  const W = NF.W, H = NF.H;
+  const flat = K.__flatMemorial || K.memorial;
+  K.__flatMemorial = flat;
+  const use3D = () => W3.available() && !NF.force2D;
+  const TAU = Math.PI * 2;
+  // engraved lines of text for the wall of names: illegible at a distance, like a memorial wall
+  function namesTexture(T, seed) {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 1024;
+    const g = c.getContext('2d');
+    g.fillStyle = '#6a665e';
+    g.fillRect(0, 0, 1024, 1024);
+    const R0 = W3.rng(seed);
+    const letters = 'ABCDEFGHIJKLMNOPRSTUVWZ';
+    const low = 'aeiouybcdfghklmnprstvwz';
+    g.font = '600 15px "Source Serif 4", Georgia, serif';
+    for (let row = 0; row < 54; row++) {
+      let x = 20;
+      while (x < 1000) {
+        let w = letters[Math.floor(R0() * letters.length)];
+        const n = 3 + Math.floor(R0() * 7);
+        for (let i = 0; i < n; i++) w += low[Math.floor(R0() * low.length)];
+        const tw = g.measureText(w).width;
+        if (x + tw > 1004) break;
+        // engraved: dark cut with a light lower edge
+        g.fillStyle = 'rgba(20,18,16,0.9)';
+        g.fillText(w, x, 20 + row * 18.6);
+        g.fillStyle = 'rgba(200,190,170,0.18)';
+        g.fillText(w, x + 0.6, 20.8 + row * 18.6);
+        x += tw + 14 + R0() * 10;
+      }
+    }
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.anisotropy = 4;
+    return t;
+  }
+  function memorial3d(scene, film) {
+    const p = scene.params || {};
+    const motif = p.motif || 'candles';
+    const seed = NF.seedOf(film.id + motif + (scene.caption ? scene.caption.en : ''));
+    const key = 'memorial|' + film.id + '|' + seed;
+    const build = () => {
+      const T = W3.T();
+      const R0 = W3.rng(seed);
+      const winter = motif === 'snowfield' || motif === 'rails' || motif === 'wire' || motif === 'gate';
+      const indoor = motif === 'candles' || motif === 'names';
+      const skyName = indoor ? 'night' : winter ? 'snow' : 'overcast';
+      const fogCol = indoor ? '#050507' : winter ? '#7a8088' : '#2e3238';
+      const world = new W3.World({ fov: indoor ? 32 : 36, fog: fogCol, fogDensity: indoor ? 0.04 : winter ? 0.012 : 0.02, skyLight: indoor ? '#101014' : '#8a929c', groundLight: '#0a0a0a', hemi: indoor ? 0.08 : 0.55 });
+      if (!indoor) W3.skyDome(world, skyName, { sunDir: [0.2, 0.25, -1], seed: seed % 97 });
+      else world.scene.background = new T.Color('#040405');
+      world.sun([0.3, 0.5, -1], indoor ? '#8a8aa0' : '#d8dce4', indoor ? 0.05 : 0.9, { shadows: !indoor, extent: 90, tz: -60 });
+      const ground = new T.MeshStandardMaterial({ color: winter ? '#b8bec6' : indoor ? '#121214' : '#2a2a2c', roughness: indoor ? 0.35 : 0.95, metalness: indoor ? 0.2 : 0 });
+      const floor = new T.Mesh(new T.PlaneGeometry(2000, 2000), ground);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      world.scene.add(floor);
+      world.height = () => 0;
+      const stone = new T.MeshStandardMaterial({ color: '#3a3834', roughness: 0.95 });
+      const iron = new T.MeshStandardMaterial({ color: '#1a1816', roughness: 0.7, metalness: 0.6 });
+      let camFn = null;
+      if (motif === 'candles' || motif === 'names') {
+        // rows of candles on the floor (and at the foot of the wall of names)
+        const n = motif === 'candles' ? 90 : 40;
+        const cands = [];
+        const wax = new T.MeshStandardMaterial({ color: '#d8d0c0', roughness: 0.6, emissive: '#ffb060', emissiveIntensity: 0.08 });
+        const cg = new T.CylinderGeometry(0.035, 0.035, 1, 12);
+        cg.translate(0, 0.5, 0);
+        const inst = new T.InstancedMesh(cg, wax, n);
+        const m4 = new T.Matrix4();
+        for (let i = 0; i < n; i++) {
+          const x = motif === 'names' ? -6 + R0() * 12 : (R0() - 0.5) * 7 + (R0() - 0.5) * 3;
+          const z = motif === 'names' ? -2.3 + R0() * 0.5 : -1 - R0() * 9;
+          const h = 0.08 + R0() * 0.22;
+          m4.compose(new T.Vector3(x, 0, z), new T.Quaternion(), new T.Vector3(1, h, 1));
+          inst.setMatrixAt(i, m4);
+          cands.push({ x, y: h + 0.01, z, size: 0.035, inten: 0.8 });
+        }
+        world.scene.add(inst);
+        // flames: small, calm
+        W3.particles(world, {
+          count: n * 2,
+          tex: 'flame',
+          additive: true,
+          order: 12,
+          fn: (i, t, out) => {
+            const c = cands[i >> 1];
+            const fl = 0.85 + 0.15 * Math.sin(t * 7 + i * 1.3) * Math.sin(t * 3.1 + i);
+            out.x = c.x + Math.sin(t * 2 + i) * 0.003;
+            out.y = c.y + 0.035;
+            out.z = c.z;
+            out.w = (i & 1 ? 0.035 : 0.06) * fl;
+            out.h = out.w * 2.2;
+            out.r = 3.2 * fl;
+            out.g = (i & 1 ? 2.6 : 1.7) * fl;
+            out.b = (i & 1 ? 1.4 : 0.5) * fl;
+            out.a = i & 1 ? 1 : 0.7;
+          },
+        });
+        W3.particles(world, {
+          count: n,
+          tex: 'glow',
+          additive: true,
+          order: 11,
+          fn: (i, t, out) => {
+            const c = cands[i];
+            out.x = c.x;
+            out.y = c.y + 0.04;
+            out.z = c.z;
+            out.w = out.h = 0.45;
+            out.r = 1.1;
+            out.g = 0.6;
+            out.b = 0.25;
+            out.a = 0.45 + 0.05 * Math.sin(t * 5 + i);
+          },
+        });
+        // a few warm point lights stand in for the candle field
+        for (let i = 0; i < 4; i++) {
+          const L = new T.PointLight('#ffb070', 2.2, 0, 2);
+          const c = cands[Math.floor((i / 4) * n)];
+          L.position.set(c.x, c.y + 0.25, c.z);
+          world.scene.add(L);
+          world.on((t) => (L.intensity = 2.0 + 0.3 * Math.sin(t * 6 + i)));
+        }
+        if (motif === 'names') {
+          const tex = namesTexture(T, seed);
+          tex.repeat.set(4, 1.4);
+          const wm = new T.MeshStandardMaterial({ color: '#8a867e', map: tex, roughness: 0.9, bumpMap: tex, bumpScale: 0.6 });
+          const wall = new T.Mesh(new T.PlaneGeometry(24, 6), wm);
+          wall.position.set(0, 3, -2.8);
+          world.scene.add(wall);
+          const rake = new T.SpotLight('#ffe0b8', 900, 40, 0.7, 0.7, 2);
+          rake.position.set(-10, 4.5, -1.6);
+          rake.target.position.set(3, 2, -2.8);
+          world.scene.add(rake);
+          world.scene.add(rake.target);
+          camFn = (t, c, e) => {
+            c.position.set(-2.5 + e * 3, 1.3, 3.2);
+            c.lookAt(-0.5 + e * 3, 1.9, -2.8);
+          };
+        } else {
+          camFn = (t, c, e) => {
+            c.position.set(-0.6 + e * 0.8, 0.55 + e * 0.15, 1.8 - e * 0.6);
+            c.lookAt(0.2, 0.15, -6);
+          };
+        }
+      } else if (motif === 'rails' || motif === 'gate') {
+        // railway track into the fog toward the gatehouse
+        const sleeper = new T.BoxGeometry(2.6, 0.16, 0.26);
+        const n = 220;
+        const inst = new T.InstancedMesh(sleeper, new T.MeshStandardMaterial({ color: '#2a2622', roughness: 1 }), n);
+        const m4 = new T.Matrix4();
+        for (let i = 0; i < n; i++) {
+          m4.makeTranslation((W3.hash(i) - 0.5) * 0.05, 0.08, 4 - i * 0.7);
+          inst.setMatrixAt(i, m4);
+        }
+        inst.receiveShadow = true;
+        world.scene.add(inst);
+        for (const x of [-0.72, 0.72]) {
+          const r = W3.box(0.08, 0.14, n * 0.7, iron, x, 0.22, 4 - (n * 0.7) / 2);
+          world.scene.add(r);
+        }
+        // gatehouse
+        const gate = new T.Group();
+        const bm = new T.MeshStandardMaterial({ color: '#4a3e36', roughness: 1 });
+        gate.add(W3.box(90, 7, 12, bm, 0, 3.5, 0));
+        gate.add(W3.box(14, 16, 14, bm, 0, 8, 0));
+        const roofG = new T.ConeGeometry(11, 6, 4);
+        const roof = new T.Mesh(roofG, new T.MeshStandardMaterial({ color: '#2a2622', roughness: 1 }));
+        roof.rotation.y = Math.PI / 4;
+        roof.position.set(0, 19, 0);
+        gate.add(roof);
+        const arch = W3.box(4.2, 5.6, 14.5, new T.MeshStandardMaterial({ color: '#050505' }), 0, 2.8, 0);
+        gate.add(arch);
+        gate.position.set(0, 0, motif === 'gate' ? -70 : -120);
+        world.scene.add(gate);
+        W3.precip(world, { kind: 'snow', count: 2200, box: 40, wind: 0.6 });
+        camFn = (t, c, e) => {
+          c.position.set(motif === 'gate' ? 2 : 0, motif === 'gate' ? 1.7 : 0.9, 6 - e * 6);
+          c.lookAt(0, motif === 'gate' ? 6 : 2.2, -120);
+        };
+      } else if (motif === 'wire') {
+        // concrete fence posts with insulators and wire, receding along a path
+        const pm = new T.MeshStandardMaterial({ color: '#8a8880', roughness: 1 });
+        const posts = [];
+        for (let i = 0; i < 26; i++) {
+          const g = new T.Group();
+          g.add(W3.box(0.22, 3.4, 0.22, pm, 0, 1.7, 0));
+          const top = W3.box(0.2, 0.9, 0.2, pm, 0, 3.6, 0.3);
+          top.rotation.x = 0.7;
+          g.add(top);
+          g.position.set(-3, 0, 2 - i * 4.2);
+          world.scene.add(g);
+          posts.push(g.position.clone());
+          const lamp = new T.Mesh(new T.CylinderGeometry(0.18, 0.08, 0.2, 10), iron);
+          lamp.position.set(-2.9, 4, 2.2 - i * 4.2);
+          world.scene.add(lamp);
+        }
+        for (let i = 0; i < posts.length - 1; i++)
+          for (let h = 0; h < 7; h++) {
+            const a = posts[i].clone(), b = posts[i + 1].clone();
+            a.y = b.y = 0.5 + h * 0.45;
+            const len = a.distanceTo(b);
+            const w = W3.cyl(0.006, 0.006, len, iron, 3);
+            w.position.copy(a).add(b).multiplyScalar(0.5);
+            w.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+            world.scene.add(w);
+          }
+        W3.precip(world, { kind: 'snow', count: 1800, box: 30, wind: 0.4 });
+        camFn = (t, c, e) => {
+          c.position.set(-1.2 + e * 0.6, 1.6, 4 - e * 5);
+          c.lookAt(-3.2, 2, -60);
+        };
+      } else if (motif === 'empty-street') {
+        // an empty street with abandoned luggage and open doors
+        const hm = new T.MeshStandardMaterial({ color: '#3a3632', roughness: 1 });
+        for (let i = 0; i < 16; i++)
+          for (const s of [-1, 1]) {
+            const h = 9 + W3.hash(i * 3 + s) * 7;
+            world.scene.add(W3.box(9.6, h, 10, hm, s * 9, h / 2, -i * 10));
+            if (W3.hash(i * 7 + s) < 0.3) {
+              const door = W3.box(0.1, 2.2, 1.1, new T.MeshStandardMaterial({ color: '#0a0806', emissive: '#ffb060', emissiveIntensity: 0.12 }), s * 4.2, 1.1, -i * 10);
+              world.scene.add(door);
+            }
+          }
+        const lm = new T.MeshStandardMaterial({ color: '#2a2018', roughness: 0.8 });
+        for (let i = 0; i < 22; i++) {
+          const b = W3.box(0.7, 0.45, 0.25, lm, (W3.hash(i) - 0.5) * 6, 0.22, -2 - W3.hash(i * 5) * 40);
+          b.rotation.y = W3.hash(i * 9) * 3;
+          if (W3.hash(i * 11) < 0.3) b.rotation.z = Math.PI / 2;
+          world.scene.add(b);
+        }
+        for (const [x, z] of [[3.6, -14], [-3.6, -38], [3.6, -62]]) {
+          const lamp = new T.PointLight('#ffc27a', 120, 0, 2);
+          lamp.position.set(x, 4.6, z);
+          world.scene.add(lamp);
+          const glow = new T.Mesh(new T.SphereGeometry(0.18, 8, 6), new T.MeshBasicMaterial({ color: '#ffd8a0' }));
+          glow.position.copy(lamp.position);
+          world.scene.add(glow);
+        }
+        world.hemi.intensity = 0.9;
+        world.hemi.color.set('#6a7688');
+        camFn = (t, c, e) => {
+          c.position.set(0.8 - e * 0.6, 1.6, 6 - e * 6);
+          c.lookAt(0, 2.4, -80);
+        };
+      } else {
+        // snowfield with a lone tree and a line of footprints fading into the fog
+        const tree = W3.mergeColor(
+          (() => {
+            const parts = [];
+            const R1 = W3.rng(seed);
+            const branch = (x, y, z, dx, dy, dz, len, r, depth) => {
+              const g = new T.CylinderGeometry(r * 0.6, r, len, 5);
+              g.translate(0, len / 2, 0);
+              const q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(dx, dy, dz).normalize());
+              g.applyQuaternion(q);
+              g.translate(x, y, z);
+              parts.push(g);
+              if (depth <= 0) return;
+              const ex = x + dx * len, ey = y + dy * len, ez = z + dz * len;
+              for (let k = 0; k < 3; k++) branch(ex, ey, ez, dx + (R1() - 0.5) * 1.3, dy + 0.2, dz + (R1() - 0.5) * 1.3, len * 0.72, r * 0.62, depth - 1);
+            };
+            branch(0, 0, 0, 0, 1, 0, 3.2, 0.28, 4);
+            return parts;
+          })(),
+          () => '#141210'
+        );
+        const tr = new T.Mesh(tree, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+        tr.position.set(6, 0, -34);
+        tr.castShadow = true;
+        world.scene.add(tr);
+        const fp = new T.InstancedMesh(new T.CircleGeometry(0.12, 8).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#6a727c', roughness: 1 }), 80);
+        const m4 = new T.Matrix4();
+        for (let i = 0; i < 80; i++) {
+          m4.makeTranslation((i % 2 ? 0.18 : -0.18) + Math.sin(i * 0.1) * 0.8, 0.01, 2 - i * 0.75);
+          fp.setMatrixAt(i, m4);
+        }
+        world.scene.add(fp);
+        W3.precip(world, { kind: 'snow', count: 2600, box: 36, wind: 0.8 });
+        camFn = (t, c, e) => {
+          c.position.set(-1 + e * 1.2, 1.5, 5 - e * 3);
+          c.lookAt(3, 3, -40);
+        };
+      }
+      world.camFn = (t, c) => {
+        const kk = world.dur ? Math.min(1, t / world.dur) : t / 8;
+        const e = kk * kk * (3 - 2 * kk);
+        camFn(t, c, e);
+      };
+      return world;
+    };
+    let world = null;
+    return {
+      minDur: 8,
+      grade: { sat: 0.3, contrast: 1.1, bloom: 0.85, thresh: 0.45, stint: [0, 0.006, 0.02], htint: [0.02, 0.012, 0.0], scratch: 0.35, ink: 0.1, exposure: 1.0 },
+      cam: () => ({}),
+      post: () => ({ flash: 0 }),
+      draw: (S, t, info) => {
+        world = W3.cached(key, build);
+        world.dur = info && info.dur;
+        const cv = world.render(t, S.pw, S.ph);
+        S.screen((g) => g.drawImage(cv, 0, 0, W, H));
+      },
+    };
+  }
+  K.memorial = function (scene, film) {
+    return use3D() ? memorial3d(scene, film) : flat(scene, film);
+  };
+  NF.KITS3D.memorial = memorial3d;
+})();

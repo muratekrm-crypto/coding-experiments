@@ -1,0 +1,8 @@
+{"id":"1942-07","title":{"en":"Memorial","tr":"Anma"},"scenes":[
+ {"kit":"memorial","params":{"motif":"candles"},"caption":{"en":"Candles","tr":"Mumlar"},"lines":[]},
+ {"kit":"memorial","params":{"motif":"names"},"caption":{"en":"Names","tr":"İsimler"},"lines":[]},
+ {"kit":"memorial","params":{"motif":"rails"},"caption":{"en":"Rails","tr":"Raylar"},"lines":[]},
+ {"kit":"memorial","params":{"motif":"wire"},"caption":{"en":"Wire","tr":"Tel"},"lines":[]},
+ {"kit":"memorial","params":{"motif":"empty-street"},"caption":{"en":"Street","tr":"Sokak"},"lines":[]},
+ {"kit":"memorial","params":{"motif":"snowfield"},"caption":{"en":"Snow","tr":"Kar"},"lines":[]}
+]}
