@@ -124,13 +124,9 @@ function hullOutline(L, B, bowFrac = 0.28, sternFrac = 0.92) {
   return [pts[0], ...right, ...left];
 }
 /** Split a convex-ish symmetric outline into convex quads for prismY (bow fan + body). */
-function hullPrism(g, L, B, y0, y1, colSide, colTop) {
-  const o = hullOutline(L, B);
-  // o = [bow, r1, r2, r3, r4(bowEnd), r5(stern side), r6(transom), l6, l5, l4, l3, l2, l1]
-  const n = o.length;
-  // outline is convex (monotone widening) → one prism
-  g.prismY(o, y0, y1, colSide, colTop, null);
-  void n;
+function hullPrism(g, L, B, y0, y1, colSide, colTop, dx = 0) {
+  // outline is convex (bow curve widens at a decreasing rate) → one prism (fan-triangulated caps)
+  g.prismY(hullOutline(L, B).map(([x, z]) => [x + dx, z]), y0, y1, colSide, colTop, null);
 }
 
 /** Container ship ~ 300 m (instances scale 0.7–1.0). Stacks of containers in random colours. */
@@ -174,7 +170,7 @@ export function tugGeometry() {
 /** Bay ferry (catamaran) ~ 42 m: two hulls, two-deck white/blue superstructure with window bands. */
 export function ferryGeometry() {
   const g = new GeoBuilder();
-  for (const x of [-4.2, 4.2]) hullPrism(g, 42, 3.4, -1.8, 1.4, HULL_WHITE);
+  for (const x of [-4.2, 4.2]) hullPrism(g, 42, 3.4, -1.8, 1.4, HULL_WHITE, null, x);
   g.prismY(hullOutline(41, 11.5), 1.4, 2.6, [0.1, 0.22, 0.45], DECK, HULL_WHITE);
   g.prismY(hullOutline(34, 11), 2.6, 3.4, HULL_WHITE, null, null);
   g.prismY(hullOutline(34, 11), 3.4, 4.9, GLASS, HULL_WHITE, null);

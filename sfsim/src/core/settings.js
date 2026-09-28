@@ -15,6 +15,7 @@ const DEFAULTS = {
   volume: 0.8,
   invertPitch: false,
   showHud: true,
+  hudTapes: false,           // compact PFD overlay in external views (off by default: clean MSFS-like view)
   timeFlow: 1,               // 0 frozen, 1 real time, >1 accelerated
   mouseSensitivity: 1.0,
   adaptiveResolution: true,

@@ -44,7 +44,7 @@ export function buildSettings(ui, { initialTab = 'general' } = {}) {
   const general = h('div.hx-set-group',
     row('set.language', langSeg),
     row('set.showHud', toggle('showHud', true)),
-    row('set.hudTapes', toggle('hudTapes', true)),
+    row('set.hudTapes', toggle('hudTapes', false)),
     row('set.fps', toggle('showFps', false)));
 
   // Graphics
