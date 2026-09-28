@@ -23,6 +23,8 @@ LT = f'{LIDAR}/tiles'
 SUN_AZ, SUN_EL = 160.0, 42.0
 SH_LEN = float(os.environ.get('A1_SH_LEN', 340))
 GF_R = float(os.environ.get('A1_GF_R', 18))
+SH_S2 = float(os.environ.get('A1_SH_S2', 0.55))
+SH_OUT = float(os.environ.get('A1_SH_OUT', 0.5))
 
 # ------------------------------------------------------------------ Satellogic tiles
 class SatTiles:
@@ -242,11 +244,13 @@ class HR:
             sh = shadows(pool(D, f, 'max'), px, SH_LEN)
             V = np.clip(np.maximum(vegp, vegs * 0.8), 0, 1)
             P = Ip * (1 - 0.62 * V)
-            P = P * (1 - 0.55 * sh * (1 - ws))
             P = np.sqrt(np.maximum(P, 1e-4))
             keep = np.clip(1 - np.maximum(nod, wat), 0, 1)
-            # --- S2 areas: two-guide guided upsampling (guides P and V at S2 resolution -> coefficients -> sharp guides)
+            # de-shadow the S2 base with the synthetic shadow map at S2 resolution, fit, then re-apply sharp shadows
             sg = max(4.0 / px, 0.8); r = max(int(round(GF_R / px)), 2)
+            shw = sh * (1 - ws)
+            sh_lr = ndi.gaussian_filter(shw, sg)
+            B2d = B2 / np.maximum(1 - SH_S2 * sh_lr, 0.3)[..., None]
             g1d = ndi.gaussian_filter(P, sg); g2d = ndi.gaussian_filter(V, sg)
             box = lambda a: ndi.uniform_filter(a, 2 * r + 1)
             m1, m2 = box(g1d), box(g2d)
@@ -254,13 +258,14 @@ class HR:
             det = C11 * C22 - C12 * C12
             res = np.empty_like(B2)
             for c in range(3):
-                Bc = np.log(B2[..., c])
+                Bc = np.log(B2d[..., c])
                 mb = box(Bc)
                 c1 = box(g1d * Bc) - m1 * mb; c2 = box(g2d * Bc) - m2 * mb
                 a1 = (C22 * c1 - C12 * c2) / det; a2 = (C11 * c2 - C12 * c1) / det
                 b = mb - a1 * m1 - a2 * m2
                 a1, a2, b = box(a1), box(a2), box(b)
                 res[..., c] = np.exp(a1 * P + a2 * V + b)
+            res = res * (1 - SH_OUT * shw)[..., None]
             s2hr = B2 * (1 - keep[..., None]) + res * keep[..., None]
             if satm is not None:
                 # Satellogic areas: HPM of the finest LiDAR detail (only below ~1 m)
