@@ -206,8 +206,8 @@ export function layoutGuardLights(set, lines, ground) {
       const bx = x + ux * 3, bz = z + uz * 3, y = ground(bx, bz) + 0.8;
       // faces the taxiing aircraft: perpendicular to the line; show both sides
       const dir = [-uz, 0, ux];
-      set.add([bx + ux * 0.25, y, bz + uz * 0.25], dir, COL.amber, 45, COL.amber, 45, { size: 0.4, mode: 3, a: 0, b: 0.8, beam: 3, day: 0.4 });
-      set.add([bx - ux * 0.25, y, bz - uz * 0.25], dir, COL.amber, 45, COL.amber, 45, { size: 0.4, mode: 3, a: 0.5, b: 0.8, beam: 3, day: 0.4 });
+      set.add([bx + ux * 0.25, y, bz + uz * 0.25], dir, COL.amber, 45, COL.amber, 45, { size: 0.4, mode: 3, a: 0, b: 0.8, beam: 3, day: 0.15 });
+      set.add([bx - ux * 0.25, y, bz - uz * 0.25], dir, COL.amber, 45, COL.amber, 45, { size: 0.4, mode: 3, a: 0.5, b: 0.8, beam: 3, day: 0.15 });
     }
   }
 }

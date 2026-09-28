@@ -62,10 +62,19 @@ python3 tools/F/build.py                 # apt.dat + Overture gates -> models/ai
 sh tools/F/convert_aircraft.sh           # FG AI liveries -> models/airport/ac/<id>/model.glb (needs tools/M)
 ```
 
-## Tests / screenshots (`shots/F/`)
-`01_cockpit_day` (first light test), `02_thr01r_air`, `03_terminal_air`, `04_final28l_2km` (diagnostics),
-`05_cockpit_day`, `06_tower_day`, `07_closeup_10ft`, `08_chase_golden`, `09_cockpit_night` (01R, with city),
-`10_final28l_day`, `11_final28l_night`, `12_overview3000_night` (28L 6 NM final, with city).
+## Tests / screenshots (`shots/F/`, 960×540 SwiftShader)
+* `/?autostart=1&test=1&only=terrain,water,airport&spawn=sfo-01r&camera=cockpit&time=14` (+ steps) → **ok: true**,
+  no engine/console errors: `05_cockpit_day`, `06_tower_day` (camera in the new cab), `07_closeup_10ft` (M / 1L-19R
+  hold sign, parked liveries, floodlight masts), `08_chase_golden` (edge/centreline/end/taxi lights at dusk),
+  `09_cockpit_night`.
+* `/?autostart=1&test=1&only=terrain,water,airport&spawn=sfo-28l-final&paused=1` → **ok: true**: `10_final28l_day`,
+  `11_final28l_night`, `12_overview3000_night` (whole field lit, both 28 ALS lines on their piers over the Bay).
+* Diagnostics: `01_cockpit_day`, `02_thr01r_air` (markings from 400 ft), `03_terminal_air` (49 parked airliners,
+  tower), `04_final28l_2km`.
+* With `city` added the same run loads without errors, but SwiftShader frames took > 240 s on the shared machine
+  (screenshot timeout), so no city screenshots were taken.
+* The faint large disc around the view centre in cockpit views (also at night) is the landing-light glare/beam
+  cone of the player aircraft (M), not an airport light.
 
 ## Known issues / todo
 * apt.dat in fgdata is the 2013 KSFO (no 1300 gate records, no 1201 taxi network): stands come from OSM gate
