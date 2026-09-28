@@ -270,7 +270,7 @@
       "cam": {"type": "keys", "on": "att", "keys": [{"t": 0, "pos": [1.5, 0.8, 5.4], "look": [0, 1.4, -30], "fov": 40}, {"t": 7, "pos": [1.4, 0.8, 5.1], "look": [0, 1.4, -30], "fov": 40}]},
       "exposure": 1.2,
       "subs": [
-        {"t": 0.4, "d": 6.3, "who": "narrator", "en": "For a week the Ottomans counter-attack by night. Warship searchlights and machine guns cut them down.", "tr": "Bir hafta boyunca Osmanlılar geceleri karşı taarruz eder. Gemi projektörleri ve makineli tüfekler onları biçer."}
+        {"t": 0.4, "d": 6.5, "who": "narrator", "en": "For a week the Ottomans counter-attack by night. Warship searchlights and machine guns cut them down.", "tr": "Bir hafta boyunca Osmanlılar geceleri karşı taarruz eder. Gemi projektörleri ve makineli tüfekler onları biçer."}
       ]
     },
     {

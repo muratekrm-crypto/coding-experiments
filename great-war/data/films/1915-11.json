@@ -164,6 +164,8 @@
      "type": "crowd",
      "id": "camp",
      "styles": [
+      "indian",
+      "indian",
       "british14"
      ],
      "n": 18,
@@ -1071,6 +1073,8 @@
      "type": "crowd",
      "id": "line1",
      "styles": [
+      "indian",
+      "indian",
       "british14"
      ],
      "n": 40,
@@ -1098,6 +1102,8 @@
      "type": "crowd",
      "id": "line2",
      "styles": [
+      "indian",
+      "indian",
       "british14"
      ],
      "n": 40,
@@ -1298,6 +1304,8 @@
      "type": "crowd",
      "id": "far",
      "styles": [
+      "indian",
+      "indian",
       "british14"
      ],
      "n": 50,
@@ -1401,6 +1409,8 @@
      "type": "crowd",
      "id": "storm",
      "styles": [
+      "indian",
+      "indian",
       "british14"
      ],
      "n": 60,
@@ -1998,6 +2008,8 @@
      "type": "crowd",
      "id": "column",
      "styles": [
+      "indian",
+      "indian",
       "british14"
      ],
      "n": 50,
@@ -2257,6 +2269,8 @@
      "type": "crowd",
      "id": "column",
      "styles": [
+      "indian",
+      "indian",
       "british14"
      ],
      "n": 40,

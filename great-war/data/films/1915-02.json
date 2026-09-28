@@ -213,7 +213,7 @@
       ],
       "cam": {"type": "keys", "on": "hardinge", "keys": [{"t": 0, "pos": [10, 3, -262], "look": [4, 8, -100], "fov": 38}, {"t": 7.4, "pos": [13, 3, -256], "look": [4, 8, -100], "fov": 38}]},
       "subs": [
-        {"t": 0.4, "d": 6.7, "who": "narrator", "en": "At dawn British and French warships joined the battle. Ottoman guns hit the armed troopship *Hardinge*.", "tr": "Şafakta İngiliz ve Fransız savaş gemileri çarpışmaya katıldı. Osmanlı topları silahlı nakliye gemisi *Hardinge*’i vurdu."}
+        {"t": 0.4, "d": 6.9, "who": "narrator", "en": "At dawn British and French warships joined the battle. Ottoman guns hit the armed troopship *Hardinge*.", "tr": "Şafakta İngiliz ve Fransız savaş gemileri çarpışmaya katıldı. Osmanlı topları silahlı nakliye gemisi *Hardinge*’i vurdu."}
       ]
     },
     {

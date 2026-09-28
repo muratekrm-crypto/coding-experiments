@@ -5,7 +5,7 @@
   "tr": "Sessiz Tahliye"
  },
  "grade": "night",
- "poster": 30,
+ "poster": 37.5,
  "cast": {
   "anzac": {
    "ref": "anzac",
@@ -162,7 +162,11 @@
      "tr": "Arıburnu, Gelibolu. Aralık 1915."
     }
    },
-   "in": "fade"
+   "in": "fade",
+   "gradeOverride": {
+    "exposure": 0.7,
+    "sat": 0.35
+   }
   },
   {
    "dur": 7.2,
@@ -183,18 +187,18 @@
     {
      "id": "anzac",
      "at": [
-      -26,
-      -6
+      -30,
+      -2
      ],
-     "face": 170,
+     "face": 150,
      "pose": "shoulder_arms",
      "acts": [
       {
        "t": 0,
        "walk": [
         [
-         -25,
-         3
+         -36,
+         6
         ]
        ],
        "speed": 0.9
@@ -205,18 +209,18 @@
      "id": "a2",
      "as": "anzac",
      "at": [
-      -27.5,
-      -9
+      -28.5,
+      -4.5
      ],
-     "face": 170,
+     "face": 150,
      "pose": "shoulder_arms",
      "acts": [
       {
        "t": 0.3,
        "walk": [
         [
-         -26.5,
-         0.5
+         -34.5,
+         3.5
         ]
        ],
        "speed": 0.9
@@ -227,18 +231,18 @@
      "id": "a3",
      "as": "nz",
      "at": [
-      -29,
-      -12
+      -27,
+      -7
      ],
-     "face": 168,
+     "face": 150,
      "pose": "shoulder_arms",
      "acts": [
       {
        "t": 0.6,
        "walk": [
         [
-         -28,
-         -2
+         -33,
+         1
         ]
        ],
        "speed": 0.9
@@ -249,18 +253,18 @@
      "id": "a4",
      "as": "anzac",
      "at": [
-      -30.5,
-      -15
+      -25.5,
+      -9.5
      ],
-     "face": 172,
+     "face": 150,
      "pose": "shoulder_arms",
      "acts": [
       {
        "t": 0.9,
        "walk": [
         [
-         -29.5,
-         -5
+         -31.5,
+         -1.5
         ]
        ],
        "speed": 0.9
@@ -268,75 +272,22 @@
      ]
     }
    ],
-   "props": [
-    {
-     "type": "crowd",
-     "id": "file",
-     "styles": [
-      "anzac"
-     ],
-     "n": 24,
-     "rows": {
-      "cols": 1,
-      "spacing": [
-       0.8,
-       1.6
-      ]
-     },
-     "at": [
-      -32,
-      -18
-     ],
-     "face": 170,
-     "mode": "walk",
-     "path": [
-      [
-       0,
-       0
-      ],
-      [
-       2,
-       8
-      ]
-     ],
-     "speed": 0.9
-    }
-   ],
+   "props": [],
    "cam": {
-    "type": "keys",
-    "on": "anzac",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       -18,
-       1.2,
-       8
-      ],
-      "look": [
-       -32,
-       6,
-       -30
-      ],
-      "fov": 40
-     },
-     {
-      "t": 7.2,
-      "pos": [
-       -18.5,
-       1.2,
-       7.4
-      ],
-      "look": [
-       -32,
-       6,
-       -30
-      ],
-      "fov": 40
-     }
-    ]
+    "type": "full",
+    "on": "a2",
+    "angle": 200,
+    "elev": 8,
+    "dist": 7,
+    "fov": 40,
+    "lookOff": [
+     -1,
+     -0.6,
+     6
+    ],
+    "shake": 0.04
    },
-   "exposure": 0.9,
+   "exposure": 0.6,
    "subs": [
     {
      "t": 0.4,
@@ -345,7 +296,11 @@
      "en": "On 7 December London decided to give up Anzac and Suvla. The men were told as little as possible.",
      "tr": "7 Aralık'ta Londra, Arıburnu ve Anafartalar'dan vazgeçmeye karar verdi. Askerlere olabildiğince az şey söylendi."
     }
-   ]
+   ],
+   "gradeOverride": {
+    "exposure": 0.55,
+    "sat": 0.35
+   }
   },
   {
    "dur": 5,
@@ -464,7 +419,9 @@
     "weather": "clear",
     "flares": [],
     "gunline": false,
-    "dugouts": 1
+    "dugouts": 1,
+    "cover": false,
+    "moon": 1.4
    },
    "actors": [
     {
@@ -507,28 +464,28 @@
      {
       "t": 0,
       "pos": [
-       2.4,
-       -0.45,
-       0.45
+       2.6,
+       0,
+       0.35
       ],
       "look": [
+       -0.8,
        -0.6,
-       -0.55,
-       -0.7
+       -0.6
       ],
       "fov": 40
      },
      {
       "t": 7.6,
       "pos": [
-       2.1,
-       -0.45,
-       0.4
+       2.3,
+       0,
+       0.35
       ],
       "look": [
+       -0.8,
        -0.6,
-       -0.55,
-       -0.7
+       -0.6
       ],
       "fov": 40
      }
@@ -550,7 +507,8 @@
      "en": "Lance Corporal William Scurry of the 7th Battalion and his mate Alf Lawrence rigged a rifle to fire itself.",
      "tr": "7. Tabur'dan Onbaşı William Scurry ve arkadaşı Alf Lawrence, kendi kendine ateş eden bir tüfek düzeneği kurdu."
     }
-   ]
+   ],
+   "exposure": 1.35
   },
   {
    "dur": 8,
@@ -563,7 +521,9 @@
     "weather": "clear",
     "flares": [],
     "gunline": false,
-    "dugouts": 1
+    "dugouts": 1,
+    "cover": false,
+    "moon": 1.4
    },
    "actors": [
     {
@@ -615,51 +575,38 @@
      "power": 2.2
     }
    ],
-   "fx": [
-    {
-     "type": "explosion",
-     "at": [
-      -0.8,
-      0.25,
-      -1.35
-     ],
-     "t": 5.2,
-     "size": 0.06,
-     "flash": 0.05,
-     "shake": 0
-    }
-   ],
+   "fx": [],
    "cam": {
     "type": "keys",
-    "on": "lawrence",
+    "on": "scurry",
     "keys": [
      {
       "t": 0,
       "pos": [
-       -2.2,
-       -0.5,
+       0.5,
+       0.2,
        0.5
       ],
       "look": [
-       0.6,
-       -0.5,
-       -0.5
+       0,
+       -0.45,
+       -1.4
       ],
-      "fov": 36
+      "fov": 44
      },
      {
       "t": 8,
       "pos": [
-       -1.9,
-       -0.5,
+       0.45,
+       0.15,
        0.45
       ],
       "look": [
-       0.6,
-       -0.5,
-       -0.5
+       0,
+       -0.45,
+       -1.4
       ],
-      "fov": 36
+      "fov": 44
      }
     ]
    },
@@ -679,7 +626,8 @@
      "en": "Water dripped into a tin tied to the trigger. When the tin was heavy enough, the rifle fired, with no one there.",
      "tr": "Su, tetiğe bağlı bir tenekeye damlıyordu. Teneke yeterince ağırlaşınca tüfek, başında kimse olmadan ateş ediyordu."
     }
-   ]
+   ],
+   "exposure": 1.35
   },
   {
    "dur": 7.8,
@@ -927,7 +875,9 @@
     "weather": "clear",
     "flares": [],
     "gunline": false,
-    "dugouts": 1
+    "dugouts": 1,
+    "cover": false,
+    "moon": 1.4
    },
    "actors": [
     {
@@ -1015,13 +965,13 @@
      {
       "t": 0,
       "pos": [
-       -5.8,
-       -0.3,
+       -6,
+       0.05,
        0.3
       ],
       "look": [
        4,
-       -0.2,
+       -0.3,
        -0.1
       ],
       "fov": 42
@@ -1029,20 +979,20 @@
      {
       "t": 6.8,
       "pos": [
-       -5,
-       -0.3,
+       -5.2,
+       0.05,
        0.3
       ],
       "look": [
        4,
-       -0.2,
+       -0.3,
        -0.1
       ],
       "fov": 42
      }
     ]
    },
-   "exposure": 1.2,
+   "exposure": 1.35,
    "subs": [
     {
      "t": 0.4,
@@ -1064,7 +1014,9 @@
     "weather": "clear",
     "flares": [],
     "gunline": false,
-    "dugouts": 1
+    "dugouts": 1,
+    "cover": false,
+    "moon": 1.4
    },
    "props": [
     {
@@ -1078,32 +1030,7 @@
      "power": 0.6
     }
    ],
-   "fx": [
-    {
-     "type": "explosion",
-     "at": [
-      -0.6,
-      0.25,
-      -1.35
-     ],
-     "t": 1.2,
-     "size": 0.06,
-     "flash": 0.05,
-     "shake": 0
-    },
-    {
-     "type": "explosion",
-     "at": [
-      2.2,
-      0.25,
-      -1.35
-     ],
-     "t": 3.6,
-     "size": 0.06,
-     "flash": 0.05,
-     "shake": 0
-    }
-   ],
+   "fx": [],
    "cam": {
     "type": "keys",
     "on": "firestep",
@@ -1112,12 +1039,12 @@
       "t": 0,
       "pos": [
        3.8,
-       -0.35,
+       0.05,
        0.35
       ],
       "look": [
        -2,
-       -0.4,
+       -0.5,
        -0.9
       ],
       "fov": 42
@@ -1126,19 +1053,19 @@
       "t": 5,
       "pos": [
        3.6,
-       -0.35,
+       0.05,
        0.35
       ],
       "look": [
        -2,
-       -0.4,
+       -0.5,
        -0.9
       ],
       "fov": 42
      }
     ]
    },
-   "exposure": 1.2,
+   "exposure": 1.35,
    "subs": [
     {
      "t": 0.4,
@@ -1225,7 +1152,11 @@
      "en": "20 December 1915, shortly after 4 a.m. The last boats leave Anzac.",
      "tr": "20 Aralık 1915, saat 04.00'ü biraz geçe. Son tekneler Arıburnu'ndan ayrılıyor."
     }
-   ]
+   ],
+   "gradeOverride": {
+    "exposure": 0.7,
+    "sat": 0.35
+   }
   },
   {
    "dur": 5.8,
@@ -1352,7 +1283,9 @@
     "weather": "clear",
     "flares": [],
     "gunline": false,
-    "dugouts": 1
+    "dugouts": 1,
+    "cover": false,
+    "moon": 1.4
    },
    "actors": [
     {
