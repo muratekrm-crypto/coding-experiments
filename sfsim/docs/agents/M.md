@@ -92,6 +92,13 @@ Shots in `shots/M/`.
 `int_a320_chase` (full sim with P/R/H: `ok: true`). Integration: `/?autostart=1&test=1&only=none&aircraft=a320&camera=chase`
 → ok: true (196 draw calls incl. shadows).
 
+## Lights (lights.js)
+Sprites are small HDR cores (nav 35, beacon 120, strobe 300 — R's table) whose projected size is clamped in pixels
+(nav 3–22 px, strobe 4–56, landing 4–70). Landing/taxi/logo glare: only at night (`smoothstep(nightFactor, .35, .85)`)
+and only when the lamp points at the camera (within ~1.6× the beam angle); never in cockpit view (nav/strobe cores
+≤ 8 px there). ≤ 2 SpotLights (landing + nose taxi) scaled 5 %…100 % with night; faint beam cones at night only,
+hidden in cockpit view.
+
 ## Gotchas for converter users
 * Properties outside `dynamic` fold to their FG default (0/false). FG models often *expect* Nasal-initialised values
   (e.g. C172 `sim/model/hide-yoke-alpha` = 1, crew poses) — put those in `static_props` / `static_props_from`, or the

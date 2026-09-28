@@ -12,15 +12,11 @@ function glowTexture() {
   const g = c.getContext('2d');
   const grd = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
   grd.addColorStop(0, 'rgba(255,255,255,1)');
-  grd.addColorStop(0.08, 'rgba(255,255,255,0.9)');
-  grd.addColorStop(0.22, 'rgba(255,255,255,0.35)');
-  grd.addColorStop(0.5, 'rgba(255,255,255,0.08)');
+  grd.addColorStop(0.06, 'rgba(255,255,255,0.85)');
+  grd.addColorStop(0.16, 'rgba(255,255,255,0.22)');
+  grd.addColorStop(0.35, 'rgba(255,255,255,0.04)');
   grd.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grd; g.fillRect(0, 0, s, s);
-  // subtle star streaks
-  g.globalCompositeOperation = 'lighter';
-  g.fillStyle = 'rgba(255,255,255,0.18)';
-  g.fillRect(0, s / 2 - 1, s, 2); g.fillRect(s / 2 - 1, 0, 2, s);
   _glowTex = new THREE.CanvasTexture(c);
   _glowTex.colorSpace = THREE.SRGBColorSpace;
   return _glowTex;
@@ -51,7 +47,7 @@ export class AircraftLights {
       spr.renderOrder = 10;
       spr.frustumCulled = false;
       this.group.add(spr);
-      const it = { def: d, type: d.type, pos, dir, color, spr, mat, size: d.size || (d.type === 'strobe' ? 0.9 : d.type === 'landing' || d.type === 'taxi' ? 1.1 : 0.45), spread: d.spread || 180, level: 0 };
+      const it = { def: d, type: d.type, pos, dir, color, spr, mat, size: d.size || (d.type === 'strobe' ? 0.5 : d.type === 'landing' || d.type === 'taxi' ? 0.45 : 0.25), spread: d.spread || 180, level: 0 };
       if ((d.type === 'landing' || d.type === 'taxi') && nspots < 2 && d.spot !== false) {
         const sl = new THREE.SpotLight(0xfff1dd, 0, d.range || 600, THREE.MathUtils.degToRad(d.angle || 14), 0.45, 1.6);
         sl.position.copy(pos);
@@ -98,47 +94,57 @@ export class AircraftLights {
    * lights: player.lights; props: FGProps (flash states); camLocal: camera position in model frame;
    * camDist: m; night: 0..1; pxAngle: radians per pixel (for a minimum on-screen size).
    */
-  update({ lights = {}, props, camLocal, camDist = 30, night = 0, pxAngle = 0.001, t = 0 }) {
+  update({ lights = {}, props, camLocal, camDist = 30, night = 0, pxAngle = 0.001, t = 0, view = 'external' }) {
     const V = props?.V || {};
-    const vis = 0.35 + 0.65 * night;                   // sprites are subtle in daylight (bloom would wash them out)
+    const cockpit = view === 'cockpit';
+    // landing/taxi/logo glare exists only in the dark (they are barely visible by day)
+    const darkGlare = THREE.MathUtils.smoothstep(night, 0.35, 0.85);
     for (const it of this.items) {
-      let on = 0, inten = 1;
+      let on = 0, inten = 1, minPx = 3, maxPx = 24;
       switch (it.type) {
-        case 'nav': on = lights.nav ? 1 : 0; inten = 35; break;
-        case 'beacon': on = lights.beacon ? (V.beacon ?? 0) : 0; inten = 120; break;
-        case 'strobe': on = lights.strobe ? (it.def.color === 'white' ? (V.strobe ?? 0) : (V.strobe ?? 0)) : 0; inten = 300; break;
-        case 'landing': on = lights.landing ? 1 : 0; inten = 150; break;
-        case 'taxi': on = lights.taxi ? 1 : 0; inten = 80; break;
-        case 'logo': on = lights.logo ? 1 : 0; inten = 6; break;
+        case 'nav': on = lights.nav ? 1 : 0; inten = 35; minPx = 3; maxPx = 22; break;
+        case 'beacon': on = lights.beacon ? (V.beacon ?? 0) : 0; inten = 120; minPx = 3; maxPx = 34; break;
+        case 'strobe': on = lights.strobe ? (V.strobe ?? 0) : 0; inten = 300; minPx = 4; maxPx = 56; break;
+        case 'landing': on = lights.landing ? darkGlare : 0; inten = 150; minPx = 4; maxPx = 70; break;
+        case 'taxi': on = lights.taxi ? darkGlare : 0; inten = 80; minPx = 3; maxPx = 48; break;
+        case 'logo': on = lights.logo ? darkGlare : 0; inten = 6; minPx = 2; maxPx = 18; break;
         default: on = 0;
       }
-      // directional sector falloff (nav lights, landing lights point forward)
+      // never draw the own aircraft's glare from the cockpit (lead request): only tiny nav/strobe cores remain
+      if (cockpit && (it.type === 'landing' || it.type === 'taxi' || it.type === 'logo')) on = 0;
       _v.copy(camLocal || _w.set(0, 0, 30)).sub(it.pos);
       const d = Math.max(0.3, _v.length());
       _v.divideScalar(d);
+      // angular visibility: nav = its sector; landing/taxi/logo = only when the lamp points at the camera
       let sector = 1;
-      if (it.type === 'nav' || it.type === 'landing' || it.type === 'taxi' || it.type === 'logo') {
-        const c = _v.dot(it.dir), half = THREE.MathUtils.degToRad(it.spread / 2);
-        const ang = Math.acos(Math.max(-1, Math.min(1, c)));
-        sector = it.type === 'nav' ? THREE.MathUtils.smoothstep(half + 0.12 - ang, 0, 0.24) : Math.pow(Math.max(0, c), it.type === 'logo' ? 0.5 : 6) * 1.0 + 0.04;
+      const c = _v.dot(it.dir);
+      if (it.type === 'nav') {
+        const half = THREE.MathUtils.degToRad(it.spread / 2), ang = Math.acos(Math.max(-1, Math.min(1, c)));
+        sector = THREE.MathUtils.smoothstep(half + 0.12 - ang, 0, 0.24);
+      } else if (it.type === 'landing' || it.type === 'taxi') {
+        const cone = Math.cos(THREE.MathUtils.degToRad((it.def.angle || 14) * 1.6));
+        sector = c <= cone ? 0 : Math.pow((c - cone) / (1 - cone), 2);
+      } else if (it.type === 'logo') {
+        sector = Math.max(0, c);
       }
       const level = on * sector;
       it.level = level;
-      const show = level > 0.002;
+      const show = level > 0.003;
       it.spr.visible = show;
       if (show) {
-        const k = inten * level * (it.type === 'strobe' || it.type === 'beacon' ? 1 : vis);
+        const k = inten * level * (it.type === 'strobe' || it.type === 'beacon' ? 1 : (0.35 + 0.65 * night));
         it.mat.color.copy(it.color).multiplyScalar(k);
-        // keep a minimum screen size so lights read at distance (MSFS style)
-        const minSize = pxAngle * d * (it.type === 'strobe' ? 18 : it.type === 'landing' ? 22 : 9);
-        const s = Math.max(it.size * (0.6 + 0.4 * Math.min(1, level)), minSize);
-        it.spr.scale.setScalar(s);
+        // world size, then clamp the projected size in pixels (small cores; bounded glare)
+        const px = (it.size * (0.5 + 0.5 * Math.min(1, level))) / Math.max(1e-6, d * pxAngle);
+        const maxP = cockpit ? Math.min(maxPx, 8) : maxPx;
+        const clamped = Math.min(maxP, Math.max(minPx, px));
+        it.spr.scale.setScalar(clamped * d * pxAngle);
       }
       if (it.spot) {
         const sOn = it.type === 'landing' ? (lights.landing ? 1 : 0) : (lights.taxi ? 1 : 0);
-        it.spot.intensity = sOn ? (it.type === 'landing' ? 1800 : 700) * (0.3 + 0.7 * night) : 0;   // R: 1 unit ~ 30 klx
+        it.spot.intensity = sOn ? (it.type === 'landing' ? 1800 : 700) * (0.05 + 0.95 * night) : 0;   // R: 1 unit ~ 30 klx
         it.spot.visible = sOn > 0;
-        if (it.cone) { it.cone.visible = sOn > 0 && night > 0.05; it.cone.material.uniforms.uI.value = sOn * night; }
+        if (it.cone) { it.cone.visible = sOn > 0 && darkGlare > 0.01 && !cockpit; it.cone.material.uniforms.uI.value = sOn * darkGlare; }
       }
     }
   }

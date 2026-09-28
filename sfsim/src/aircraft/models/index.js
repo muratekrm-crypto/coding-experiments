@@ -161,7 +161,7 @@ export async function loadAircraftModel(typeId, engine, opts = {}) {
       groups.cockpit.visible = view === 'cockpit' || ctx.camDist < cockpitRange;
       const night = env?.nightFactor ?? 0;
       const pxAngle = cam ? THREE.MathUtils.degToRad(cam.fov) / Math.max(1, engine.height || 720) : 0.001;
-      lights.update({ lights: player?.lights, props, camLocal: _camLocal, camDist: ctx.camDist, night, pxAngle, t });
+      lights.update({ lights: player?.lights, props, camLocal: _camLocal, camDist: ctx.camDist, night, pxAngle, t, view });
       if (flame) flame.update(dt, !!player?.state?.afterburner, player?.state?.throttle?.[0] ?? 1);
       if (displays && (view === 'cockpit' || ctx.camDist < 40)) displays.update(player, dt, props, night);
       for (let i = 0; i < lmUps.length; i++) lmUps[i](night);
