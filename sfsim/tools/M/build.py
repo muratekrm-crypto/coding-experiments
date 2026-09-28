@@ -629,9 +629,97 @@ class Builder:
         return key
 
     # ---------------------------------------------------------------------------------------
+    def atlas(self, out_dir):
+        """Pack small, non-tiling cockpit textures into 2048^2 atlases and merge their batches (fewer draw calls)."""
+        from PIL import Image
+        from textures import load_image
+        A = int(self.cfg.get('atlas_size', 2048))
+        cell_max = int(self.cfg.get('atlas_cell', 512))
+        cands = {}
+        for key, b in self.batches.items():
+            d = self.matdesc[key]
+            eff = d['eff'] or {}
+            if d['part'] != 'cockpit' or not d['tex'] or d['state'] is not None or d['emis'] or d.get('atest') \
+                    or (d['rule'] or {}).get('display') or eff.get('normalmap') or eff.get('lightmap') or eff.get('glass'):
+                continue
+            U = np.concatenate(b.uv)
+            if U.min() < -0.003 or U.max() > 1.003:
+                continue
+            cands.setdefault((d['amode'],), []).append(key)
+        made = 0
+        for (amode,), keys in cands.items():
+            texs = sorted(set(self.matdesc[k]['tex'] for k in keys))
+            if len(texs) < 3:
+                continue
+            imgs = {}
+            for t in texs:
+                try:
+                    im = load_image(t)
+                except Exception:  # noqa: BLE001
+                    continue
+                w, h = im.size
+                sc = min(1.0, cell_max / max(w, h))
+                imgs[t] = im.resize((max(8, int(w * sc)), max(8, int(h * sc))), Image.LANCZOS) if sc < 1 else im
+            # shelf packing (tallest first); may spill into several atlases
+            order = sorted(imgs, key=lambda t: -imgs[t].size[1])
+            atlases, cur, place = [], None, {}
+            pad = 4
+            for t in order:
+                w, h = imgs[t].size
+                if cur is None or (cur['x'] + w + pad > A and cur['y'] + cur['row'] + h + 2 * pad > A):
+                    cur = {'img': Image.new('RGBA', (A, A), (0, 0, 0, 0)), 'x': pad, 'y': pad, 'row': 0, 'n': len(atlases)}
+                    atlases.append(cur)
+                if cur['x'] + w + pad > A:
+                    cur['x'] = pad; cur['y'] += cur['row'] + pad; cur['row'] = 0
+                if cur['y'] + h + pad > A:
+                    cur = {'img': Image.new('RGBA', (A, A), (0, 0, 0, 0)), 'x': pad, 'y': pad, 'row': 0, 'n': len(atlases)}
+                    atlases.append(cur)
+                im = imgs[t].convert('RGBA')
+                x, y = cur['x'], cur['y']
+                # edge extrusion against mip bleeding
+                ext = im.resize((w + 2 * pad, h + 2 * pad), Image.NEAREST)
+                cur['img'].paste(ext, (x - pad, y - pad))
+                cur['img'].paste(im, (x, y))
+                place[t] = (cur['n'], x, y, w, h)
+                cur['x'] += w + 2 * pad
+                cur['row'] = max(cur['row'], h + pad)
+            paths = []
+            for at in atlases:
+                pth = os.path.join(self.cfg.get('cache_dir', '/home/user/work/M/cache'), f'{self.cfg.get("id", "m")}_atlas_{amode}_{at["n"]}.png')
+                os.makedirs(os.path.dirname(pth), exist_ok=True)
+                at['img'].save(pth)
+                paths.append(pth)
+            merged = {}
+            for k in keys:
+                d = self.matdesc[k]
+                if d['tex'] not in place:
+                    continue
+                n, x, y, w, h = place[d['tex']]
+                b = self.batches.pop(k)
+                for u in b.uv:
+                    np.clip(u, 0.0, 1.0, out=u)
+                    u[:, 0] = (x + u[:, 0] * w) / A
+                    u[:, 1] = (y + u[:, 1] * h) / A
+                nk = ('cockpit', paths[n], '', None, True, 'atlas', 0.6, None, amode, None)
+                if nk not in self.batches:
+                    self.batches[nk] = Batch()
+                    self.matdesc[nk] = {'tex': paths[n], 'eff': None, 'state': None, 'two': True, 'rule': {'match': 'atlas'},
+                                        'part': 'cockpit', 'emis': None, 'amode': amode, 'atest': None}
+                nb = self.batches[nk]
+                for f in ('pos', 'nrm', 'uv', 'bone', 'col', 'rough'):
+                    getattr(nb, f).extend(getattr(b, f))
+                nb.ntri += b.ntri
+                nb.objects |= b.objects
+                merged[n] = merged.get(n, 0) + 1
+            made += len(paths)
+            self.log(f'[build] atlas {amode}: {len(place)} textures -> {len(paths)} atlas(es), merged {sum(merged.values())} batches')
+        return made
+
     def run(self, root, out_dir):
         t0 = time.time()
         self.walk(root, np.eye(4), 0, None, None, 'exterior')
+        if self.cfg.get('atlas', True):
+            self.atlas(out_dir)
         self.log(f'[build] walk: {len(self.batches)} batches, {len(self.bones)} bones, {len(self.states)} states '
                  f'({time.time() - t0:.1f}s)')
         os.makedirs(out_dir, exist_ok=True)

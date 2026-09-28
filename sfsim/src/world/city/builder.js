@@ -137,14 +137,45 @@ export function cityBuilderFactory(earcut) {
   function rx(ob, s, t) { return s * ob[0] - t * ob[1]; }
   function rz(ob, s, t) { return s * ob[1] + t * ob[0]; }
 
+  // ------------------------------------------------------------------ footprint simplification
+  // Drops vertices closer than tol to the chord of their neighbours (and duplicate points); party-wall flags are kept
+  // (a vertex is only removed when both adjacent edges have the same flag). Returns a per-building compact copy.
+  const SB = { vertStart: new Uint32Array(65), xz: new Float64Array(8192), edge: new Uint8Array(4096), nr: 0 };
+  function simplify(B, b, tol) {
+    const r0 = B.ringStart[b], r1 = B.ringStart[b + 1], xz = B.xz, E = B.edge;
+    const nr = r1 - r0, nvMax = B.vertStart[r1] - B.vertStart[r0];
+    if (nr + 1 > SB.vertStart.length) SB.vertStart = new Uint32Array(nr * 2 + 1);
+    if (nvMax * 2 > SB.xz.length) { SB.xz = new Float64Array(nvMax * 4); SB.edge = new Uint8Array(nvMax * 2); }
+    const X = SB.xz, F = SB.edge;
+    let out = 0, rr = 0;
+    SB.vertStart[0] = 0;
+    for (let r = r0; r < r1; r++) {
+      const v0 = B.vertStart[r], n = B.vertStart[r + 1] - v0, start = out;
+      for (let k = 0; k < n; k++) {
+        const v = v0 + k, q = v0 + ((k + 1) % n);
+        const kept = out - start, left = n - k - 1;
+        if (tol > 0 && kept >= 1 && kept + left >= 3) {
+          const ax = X[2 * (out - 1)], az = X[2 * (out - 1) + 1], ef = F[out - 1] & 1;
+          const x = xz[2 * v], z = xz[2 * v + 1], bx = k + 1 < n ? xz[2 * q] : X[2 * start], bz = k + 1 < n ? xz[2 * q + 1] : X[2 * start + 1];
+          const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
+          const dev = L > 1e-6 ? Math.abs((x - ax) * dz - (z - az) * dx) / L : Math.hypot(x - ax, z - az);
+          const same = !E || ((E[v] & 1) === ef);
+          if (same && (dev < tol || Math.hypot(x - ax, z - az) < 0.05)) continue;
+        }
+        X[2 * out] = xz[2 * v]; X[2 * out + 1] = xz[2 * v + 1]; F[out] = E ? E[v] : 0; out++;
+      }
+      if (out - start < 3) { out = start; if (r === r0) return null; continue; }
+      rr++; SB.vertStart[rr] = out;
+    }
+    SB.nr = rr;
+    return SB;
+  }
+
   // ------------------------------------------------------------------ building roofs
-  function flatRoof(o, xz, B, b, y, dx, dz) {
-    const r0 = B.ringStart[b], r1 = B.ringStart[b + 1];
-    const v0 = B.vertStart[r0], v1 = B.vertStart[r1];
-    const n = v1 - v0; if (n < 3) return;
-    const data = new Float64Array(n * 2); const holes = [];
-    for (let v = v0; v < v1; v++) { data[2 * (v - v0)] = xz[2 * v]; data[2 * (v - v0) + 1] = xz[2 * v + 1]; }
-    for (let r = r0 + 1; r < r1; r++) holes.push(B.vertStart[r] - v0);
+  function flatRoof(o, G, y, dx, dz) {
+    const n = G.vertStart[G.nr]; if (n < 3) return;
+    const data = G.xz.subarray(0, 2 * n); const holes = [];
+    for (let r = 1; r < G.nr; r++) holes.push(G.vertStart[r]);
     let tris;
     try { tris = earcut(data, holes.length ? holes : null, 2); } catch (e) { return; }
     if (!tris.length) return;
@@ -284,20 +315,24 @@ export function cityBuilderFactory(earcut) {
 
   function processBuildings(o, tile, req, res) {
     const B = tile.B; if (!B || !B.count) return;
-    const mode = req.mode, near = mode === 'near', opts = req.opts || {};
+    const mode = req.mode, near = mode === 'near', near2 = mode === 'near2', opts = req.opts || {};
     const dx = tile.x0 - req.ox, dz = tile.z0 - req.oz, xz = B.xz;
-    const hAt = near ? heightSampler(req.hmap) : null;
-    const grid = near ? (res.grid = buildingGrid(B, tile.x0, tile.z0)) : null;
+    const hAt = near || near2 ? heightSampler(req.hmap) : null;
+    const grid = near || near2 ? (res.grid = buildingGrid(B, tile.x0, tile.z0)) : null;
     const excl = req.excl || [];
     const tallH = opts.tallH || 60;
     const obst = res.obst;
     const midBoxMinH = opts.midBoxMinH ?? 0;
+    const tol = near ? (opts.simplify ?? 0.3) : near2 ? 0.5 : 0.9;
+    const skipLod3 = mode === 'near' && opts.lod3 === false;
     for (let b = 0; b < B.count; b++) {
       const fl = B.flags[b];
       if (fl & F_OUTLINE) continue;
       const lod = B.lod ? B.lod[b] : 1;
       let box = false;
+      if (skipLod3 && lod > 2) continue;
       if (mode === 'mid') { if (lod > 2) continue; box = lod === 2; if (box && B.top[b] - B.ground[b] < midBoxMinH) continue; }
+      else if (near2) { if (lod > 2) continue; box = lod === 2; }
       else if (mode === 'far') { if (lod > 1) continue; box = lod === 1; }
       const r0 = B.ringStart[b], r1 = B.ringStart[b + 1];
       const ov0 = B.vertStart[r0], ov1 = B.vertStart[r0 + 1];
@@ -357,20 +392,22 @@ export function cityBuilderFactory(earcut) {
         } else eave = top;
         const wallTop = roofShape === R_FLAT ? flatY : eave;
         S.hTop = wallTop - g;
-        // walls (outer ring + holes)
-        for (let r = r0; r < r1; r++) {
-          const v0 = B.vertStart[r], v1 = B.vertStart[r + 1];
-          if (v1 - v0 < 3) continue;
-          const A = ringArea(xz, v0, v1);
-          const sgn = (A > 0 ? 1 : -1) * (r === r0 ? 1 : -1);
+        // walls (outer ring + holes) on the simplified rings
+        const G = simplify(B, b, tol);
+        if (!G) continue;
+        const gx = G.xz;
+        for (let r = 0; r < G.nr; r++) {
+          const v0 = G.vertStart[r], v1 = G.vertStart[r + 1];
+          const A = ringArea(gx, v0, v1);
+          const sgn = (A > 0 ? 1 : -1) * (r === 0 ? 1 : -1);
           for (let v = v0; v < v1; v++) {
             const w = v + 1 < v1 ? v + 1 : v0;
-            const ax = xz[2 * v], az = xz[2 * v + 1], bx = xz[2 * w], bz = xz[2 * w + 1];
+            const ax = gx[2 * v], az = gx[2 * v + 1], bx = gx[2 * w], bz = gx[2 * w + 1];
             const ex = bx - ax, ez = bz - az, el = Math.hypot(ex, ez);
             if (el < 0.05) continue;
             const nx = (ez / el) * sgn, nz = (-ex / el) * sgn;
             let bottom = yb, kind = 0;
-            if (r === r0 && B.edge && (B.edge[v] & 1)) {
+            if (r === 0 && (G.edge[v] & 1)) {
               kind = 2;
               if (grid) {
                 const nt = grid.topAt((ax + bx) / 2 + nx * 0.6, (az + bz) / 2 + nz * 0.6, b);
@@ -380,7 +417,7 @@ export function cityBuilderFactory(earcut) {
             wallQuad(o, ax + dx, az + dz, bx + dx, bz + dz, bottom, wallTop, nx, nz, kind);
           }
         }
-        if (roofShape === R_FLAT) flatRoof(o, xz, B, b, flatY, dx, dz);
+        if (roofShape === R_FLAT) flatRoof(o, G, flatY, dx, dz);
         else shapedRoof(o, roofShape, _ob, eave, top, dx, dz, mx, mz);
       }
       // obstruction lights
@@ -468,7 +505,7 @@ export function cityBuilderFactory(earcut) {
         if (hash2(k, tile.i * 131 + tile.j) > dens) continue;
         const x = T.xz[2 * k], z = T.xz[2 * k + 1];
         if (req.excl?.length && excluded(req.excl, x + tile.x0, z + tile.z0)) continue;
-        pushTree(tr, x + dx, T.y[k], z + dz, Math.max(2, T.height[k]), Math.max(0.8, T.radius[k]), T.type[k], hash2(k, 7) * 255);
+        pushTree(tr, x + dx, T.y[k], z + dz, Math.max(2, T.height[k]), Math.max(0.8, T.radius[k]), T.type[k], hash2(k, tile.i * 31 + tile.j) * 255.99);
       }
       return;
     }
@@ -504,7 +541,7 @@ export function cityBuilderFactory(earcut) {
       else if (type === 2) { h = 9 + 11 * h5; r = 3.5 + 3.5 * h5; }
       else if (type === 3) { h = 7 + 8 * h5; r = 1.8 + 1.0 * h5; }
       else { h = 16 + 18 * h5; r = 3.0 + 2.5 * h5; }
-      pushTree(tr, lx + dx, hAt(wx, wz), lz + dz, h, r, type, Math.floor(h1 * 255));
+      pushTree(tr, lx + dx, hAt(wx, wz), lz + dz, h, r, type, h5 * 255.99);
       if (++count >= cap) return;
     }
   }
@@ -533,7 +570,7 @@ export function cityBuilderFactory(earcut) {
   function buildNode(req) {
     const t0 = Date.now();
     let estV = 0;
-    for (const t of req.tiles) if (t.B) estV += t.B.xz.length * (req.mode === 'near' ? 3.2 : 1.2);
+    for (const t of req.tiles) if (t.B) estV += t.B.xz.length * (req.mode === 'near' ? 3.2 : 1.6);
     const o = makeOut(Math.max(1024, estV | 0), Math.max(4096, (estV * 1.6) | 0));
     const res = { buildings: 0, excluded: 0, tall: 0, maxH: 0, decks: 0, obst: [], lights: [], pools: [], trees: [], grid: null };
     S.minY = 1e9; S.maxY = -1e9;
@@ -541,7 +578,7 @@ export function cityBuilderFactory(earcut) {
       res.grid = null;
       processBuildings(o, tile, req, res);
       processLights(tile, req, res);
-      if (req.mode === 'near') { processRoads(o, tile, req, res); processTrees(tile, req, res); }
+      if (req.mode === 'near' || req.mode === 'near2') { processRoads(o, tile, req, res); processTrees(tile, req, res); }
     }
     const nv = o.nv, ni = o.ni;
     const geo = { pos: o.pos.slice(0, nv * 3), nrm: o.nrm.slice(0, nv * 3), wall: o.wall.slice(0, nv * 4), prm: o.prm.slice(0, nv * 4), col: o.col.slice(0, nv * 4),
@@ -549,10 +586,12 @@ export function cityBuilderFactory(earcut) {
     const lights = new Float32Array(res.lights.length + res.obst.length);
     lights.set(res.lights); lights.set(res.obst, res.lights.length);
     const tn = res.trees.length / 7, trees = { pos: new Float32Array(tn * 4), prm: new Float32Array(tn * 4), count: tn };
-    for (let k = 0; k < tn; k++) {
-      const s = res.trees;
-      trees.pos[4 * k] = s[7 * k]; trees.pos[4 * k + 1] = s[7 * k + 1]; trees.pos[4 * k + 2] = s[7 * k + 2]; trees.pos[4 * k + 3] = s[7 * k + 3];
-      trees.prm[4 * k] = s[7 * k + 4]; trees.prm[4 * k + 1] = s[7 * k + 5]; trees.prm[4 * k + 2] = s[7 * k + 6] / 255; trees.prm[4 * k + 3] = 0;
+    const order = new Uint32Array(tn); for (let k = 0; k < tn; k++) order[k] = k;
+    order.sort((a, b) => res.trees[7 * a + 6] - res.trees[7 * b + 6]);   // by seed: a prefix is a uniform random subset
+    for (let kk = 0; kk < tn; kk++) {
+      const s = res.trees, k0 = order[kk], k = kk;
+      trees.pos[4 * k] = s[7 * k0]; trees.pos[4 * k + 1] = s[7 * k0 + 1]; trees.pos[4 * k + 2] = s[7 * k0 + 2]; trees.pos[4 * k + 3] = s[7 * k0 + 3];
+      trees.prm[4 * k] = s[7 * k0 + 4]; trees.prm[4 * k + 1] = s[7 * k0 + 5]; trees.prm[4 * k + 2] = s[7 * k0 + 6] / 256; trees.prm[4 * k + 3] = 0;
     }
     const pools = new Float32Array(res.pools);
     const msg = { id: req.id, geo, lights, pools, trees, minY: nv ? S.minY : 0, maxY: nv ? S.maxY : 0,

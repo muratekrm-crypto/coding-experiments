@@ -11,7 +11,9 @@ import { BuildPool } from './workers.js';
 import { createBuildingMaterials, createLightMaterials, createTreeMaterials, makeTreeTemplate } from './materials.js';
 import { createBuildingCollider } from './colliders.js';
 
-const MODES = ['near', 'mid', 'far'];
+const MODES = ['near', 'mid', 'far', 'near2'];
+const SHIFT = [0, 1, 2, 0];            // node size = tile << SHIFT[level]
+const PRIO = [0, 2, 3, 1];
 const FADE_S = 0.8;
 const REFLECT_LAYER = 1;
 
@@ -81,9 +83,9 @@ class CitySystem {
     const S = this.data.tileSize, X0 = this.data.x0, Z0 = this.data.z0;
     let ground = 0; try { ground = this.engine.world.getTerrainHeight(cam.x, cam.z) || 0; } catch { /* ignore */ }
     const alt = Math.max(0, cam.y - Math.max(0, ground));
-    const near = st.near, far = st.far, mid = Math.min(far, near * 2.0);
+    const near = st.near, far = st.far, mid = Math.min(far, near * 2.0), inner = near * 0.5;
     const dist = (lv, i, j) => {
-      const sz = S << lv, x0 = X0 + i * sz, z0 = Z0 + j * sz;
+      const sz = S << SHIFT[lv], x0 = X0 + i * sz, z0 = Z0 + j * sz;
       const dx = Math.max(x0 - cam.x, 0, cam.x - (x0 + sz)), dz = Math.max(z0 - cam.z, 0, cam.z - (z0 + sz));
       return Math.sqrt(dx * dx + dz * dz + alt * alt);
     };
@@ -99,7 +101,7 @@ class CitySystem {
       for (let j2 = 2 * j4; j2 < 2 * j4 + 2; j2++) for (let i2 = 2 * i4; i2 < 2 * i4 + 2; i2++) {
         if (!this.hasNode[1].has(key(1, i2, j2))) continue;
         if (dist(1, i2, j2) >= near) { wanted.add(key(1, i2, j2)); continue; }
-        for (let j = 2 * j2; j < 2 * j2 + 2; j++) for (let i = 2 * i2; i < 2 * i2 + 2; i++) if (this.hasNode[0].has(key(0, i, j))) wanted.add(key(0, i, j));
+        for (let j = 2 * j2; j < 2 * j2 + 2; j++) for (let i = 2 * i2; i < 2 * i2 + 2; i++) if (this.hasNode[0].has(key(0, i, j))) wanted.add(dist(0, i, j) < inner ? key(0, i, j) : key(3, i, j));
       }
     }
     for (const n of this.nodes.values()) n.wanted = wanted.has(n.key);
@@ -107,8 +109,8 @@ class CitySystem {
       let n = this.nodes.get(k);
       if (!n) { n = this._makeNode(k); this.nodes.set(k, n); }
       n.wanted = true;
-      const lv = n.level, sz = S << lv;
-      n.prio = lv * 1e6 + dist(lv, n.i, n.j) / sz;
+      const lv = n.level, sz = S << SHIFT[lv];
+      n.prio = PRIO[lv] * 1e6 + dist(lv, n.i, n.j) / sz;
     }
     // forget nodes that are neither wanted nor shown
     for (const [k, n] of this.nodes) if (!n.wanted && !n.shown && !n.inTransition) { n.cancelled = true; this._disposeNode(n); this.nodes.delete(k); }
@@ -117,7 +119,7 @@ class CitySystem {
 
   _makeNode(k) {
     const level = Math.floor(k / 1e8), i = Math.floor((k % 1e8) / 1e4) - 5000, j = (k % 1e4) - 5000;
-    const S = this.data.tileSize << level;
+    const S = this.data.tileSize << SHIFT[level];
     return { key: k, level, i, j, x0: this.data.x0 + i * S, z0: this.data.z0 + j * S, size: S, state: 'new', wanted: true, shown: false, inTransition: false, prio: 0, objs: [] };
   }
 
@@ -134,7 +136,7 @@ class CitySystem {
   }
 
   async _loadAndBuild(n) {
-    const d = this.data, lv = n.level, per = 1 << lv;
+    const d = this.data, lv = n.level, per = 1 << SHIFT[lv], detail = lv === 0 || lv === 3;
     const ti0 = n.i * per, tj0 = n.j * per;
     const tiles = [];
     for (let j = tj0; j < tj0 + per; j++) for (let i = ti0; i < ti0 + per; i++) {
@@ -145,11 +147,11 @@ class CitySystem {
     }
     if (n.cancelled) return;
     const st = this.settings;
-    const maxLod = lv === 0 ? 3 : lv === 1 ? 2 : 1;
+    const maxLod = lv === 0 ? 3 : lv === 1 || lv === 3 ? 2 : 1;
     const req = {
       id: n.key, mode: MODES[lv], ox: n.x0, oz: n.z0,
-      tiles: tiles.map((t) => ({ i: t.i, j: t.j, x0: t.x0, z0: t.z0, B: pickBuildings(t.buildings, maxLod, lv === 0), T: lv === 0 ? t.trees || null : null, L: pickLights(t.lights), R: lv === 0 ? pickRoads(t.roads) : null })),
-      excl: this._exclusions(), hmap: lv === 0 ? this._heightTile(n) : null, mask: lv === 0 && st.trees > 0 ? this._maskTile(n) : null,
+      tiles: tiles.map((t) => ({ i: t.i, j: t.j, x0: t.x0, z0: t.z0, B: pickBuildings(t.buildings, maxLod, lv === 0), T: detail ? t.trees || null : null, L: pickLights(t.lights), R: detail ? pickRoads(t.roads) : null })),
+      excl: this._exclusions(), hmap: detail ? this._heightTile(n) : null, mask: detail && st.trees > 0 ? this._maskTile(n) : null,
       opts: { treeDensity: st.trees, lightsDensity: st.lights, tallH: 60, obstH: 100, midBoxMinH: 8 },
     };
     n.state = 'building';
@@ -269,6 +271,7 @@ class CitySystem {
       geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(n.x0 + n.size / 2, (msg.minY + msg.maxY) / 2 || 50, n.z0 + n.size / 2), n.size * 0.75 + 200);
       const mesh = new THREE.Mesh(geo, this._farTreeMat);
       mesh.name = `city-trees-${n.i},${n.j}`;
+      n.treeMesh = mesh;
       mesh.matrixAutoUpdate = false;
       mesh.receiveShadow = true;
       n.objs.push(mesh);
@@ -329,7 +332,7 @@ class CitySystem {
         for (const n of tr.inc) { n.inTransition = false; for (const o of n.objs) o.userData.fade?.value.set(1, 0); }
         for (const n of tr.out) { n.inTransition = false; this._disposeNode(n); if (!n.wanted) this.nodes.delete(n.key); else n.state = 'new'; }
         this.transitions.splice(k, 1);
-        this._treesDirty = true;
+        this._treesDirty = true; this._displayDirty = true;
       }
     }
   }
@@ -357,13 +360,15 @@ class CitySystem {
   _updateNearTrees(cam) {
     const R = this.tmat.shared.ctNearR.value;
     const moved = Math.hypot(cam.x - this._treeRef.x, cam.z - this._treeRef.z);
-    if (!this._treesDirty && moved < R * 0.12) return;
+    this._treeT = (this._treeT || 0) - this._dt;
+    if (moved < R * 0.12 && (!this._treesDirty || this._treeT > 0)) return;
+    this._treeT = 0.5;
     this._treesDirty = false; this._treeRef.copy(cam);
     const reach = R * 1.2 + 80, r2 = reach * reach;
     const geo = this.nearTrees.geometry, P = geo.attributes.iPos, Q = geo.attributes.iPrm;
     let m = 0;
     for (const n of this.nodes.values()) {
-      if (!n.trees || !n.shown || n.level !== 0) continue;
+      if (!n.trees || !n.shown || (n.level !== 0 && n.level !== 3)) continue;
       if (Math.max(n.x0 - cam.x, 0, cam.x - n.x0 - n.size) > reach || Math.max(n.z0 - cam.z, 0, cam.z - n.z0 - n.size) > reach) continue;
       const tp = n.trees.pos, tq = n.trees.prm;
       for (let k = 0; k < n.trees.count && m < this.nearCap; k++) {
@@ -389,6 +394,7 @@ class CitySystem {
     const t0 = performance.now();
     const e = this.engine, env = e.env, cam = e.camera.position;
     if (!this.visible) return;
+    this._dt = dt;
     // shared uniforms
     const nf = env.nightFactor || 0;
     this.bmat.shared.ctNight.value = nf;
@@ -401,6 +407,7 @@ class CitySystem {
     this.tmat.shared.ctCam.value.copy(cam);
     this.tmat.shared.ctNearR.value = Math.min(700, 250 + 450 * st.trees);
     this.tmat.shared.ctFarR.value = st.near;
+    const th = this.tmat.shared.ctThin.value; th.set(900, st.near * 1.1, 0.3);
     // selection (throttled)
     this._selT -= dt;
     if (this._dirty || (this._selT <= 0 && cam.distanceToSquared(this._lastSel) > 20 * 20)) {
@@ -415,14 +422,21 @@ class CitySystem {
       if (n.cancelled || this.nodes.get(n.key) !== n) continue;
       try { this._integrate(n, msg); } catch (err) { console.warn('[city] integrate failed', err); n.state = 'empty'; }
     }
-    if (this._displayDirty || this.transitions.length) { this._displayDirty = false; this._updateDisplay(); }
+    if (this._displayDirty) { this._displayDirty = false; this._updateDisplay(); }
     this._updateTransitions();
     // light sprites only at night
     const lightsOn = lu.uNight.value > 0.002;
     let tris = 0, shown = 0, lights = 0, trees = 0, draws = 0;
     for (const n of this.nodes.values()) {
       if (!n.shown) continue;
-      shown++; tris += n.tris || 0; if (n.trees) trees += n.trees.count;
+      shown++; tris += n.tris || 0;
+      if (n.trees && n.treeMesh) {   // far trees: draw the seed-sorted prefix matching the shader's distance thinning
+        const dx = Math.max(n.x0 - cam.x, 0, cam.x - n.x0 - n.size), dz = Math.max(n.z0 - cam.z, 0, cam.z - n.z0 - n.size), d = Math.hypot(dx, dz);
+        const f = d > st.near ? 0 : Math.min(1, Math.max(th.z, 1 - (d - th.x) / th.y));
+        n.treeMesh.geometry.instanceCount = Math.ceil(n.trees.count * f);
+        n.treeMesh.visible = f > 0;
+        trees += n.treeMesh.geometry.instanceCount;
+      }
       for (const o of n.objs) {
         if (o.userData.isLights) { o.visible = lightsOn; if (lightsOn) { lights += n.nLights || 0; draws++; } }
         else if (o.userData.isPools) {

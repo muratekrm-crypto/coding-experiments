@@ -36,17 +36,19 @@ float cloudLayer(vec3 p, bool hi, out float hf) {
   vec4 wa = texture(tWeather, q * uScales.z + uEvo.xy);
   vec4 wb = texture(tWeather, q * uScales.w + uEvo.zw);
   float n = wa.r * 0.6 + wb.g * 0.4;
-  float cov = clamp(uLayer.z + (n - 0.5) * uLayer2.z, 0.0, 1.0);
+  float cov = clamp(uLayer.z * 0.9 + (n - 0.5) * uLayer2.z, 0.0, 1.0);
   if (cov <= 0.01) return 0.0;
   float top = uLayer.y - (uLayer.y - uLayer.x) * uLayer2.w * (1.0 - wb.a);
   hf = (p.y - uLayer.x) / max(top - uLayer.x, 1.0);
   if (hf >= 1.0) return 0.0;
-  float cu = smoothstep(0.0, 0.05, hf) * (1.0 - smoothstep(0.25, 1.0, hf));
-  float sc = smoothstep(0.0, 0.14, hf) * (1.0 - smoothstep(0.45, 0.98, hf));
-  float prof = mix(cu, sc, uLayer.w);
   vec3 pq = vec3(q.x, p.y, q.y);
   float base = texture(tBase, (pq + uEvo3) * uScales.x).r;
-  float s = remap01(base * prof, 1.0 - cov, 1.0);
+  float cells = remap01(base, 1.0 - cov, 1.0);
+  if (cells <= 0.0) return 0.0;
+  // cumulus: flat base, dome top (a cell of strength c reaches hf ~ c/0.85); stratocumulus: flatter, fuller deck
+  float cu = smoothstep(0.0, 0.05, hf) * clamp((cells - hf * 0.85) * 3.0, 0.0, 1.0);
+  float sc = smoothstep(0.0, 0.14, hf) * clamp((cells + 0.35 - hf) * 2.2, 0.0, 1.0);
+  float s = mix(cu, sc, uLayer.w);
   if (s <= 0.0) return 0.0;
   if (hi) {
     float dn = texture(tDetail, (pq + uDetailScroll) * uScales.y).r;

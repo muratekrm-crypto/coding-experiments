@@ -1,9 +1,9 @@
 # D — city (buildings, trees, night lights)
 
 Status: **working (v1)** — streamed LOD buildings from A2's tiles with procedural PBR facades, orthophoto roofs,
-parametric roof shapes, night windows / street lights / obstruction lights, instanced trees (A2 LiDAR trees when
-present, otherwise procedural fill from A1's canopy mask), building colliders. Not done: elevated freeway decks,
-piers, ground light pools (see Known issues).
+parametric roof shapes, elevated road decks with pillars, night windows / street lights / ground light pools /
+obstruction lights, instanced trees (A2 LiDAR trees when present, otherwise procedural fill from A1's canopy mask),
+building colliders. Not done: piers/wharves, A2 roof meshes (see Known issues).
 
 ## Files (all owned by D)
 ```
@@ -31,19 +31,23 @@ Registered with the world: `engine.world.addColliderProvider(fn)` (sphere vs ext
 whenever its length changes, so E/F must register exclusions **before** the city streams (boot order does this).
 
 ## LOD / streaming
-Quadtree over A2's 1024 m L7 tile grid (distance = 3D distance from the camera to the node square incl. altitude):
-| level | node | used when | content |
+Quadtree over A2's 1024 m L7 tile grid (distance = 3D distance from the camera to the node square incl. altitude;
+R = `cityRadius`, F = `cityFarRadius`):
+| tier | node | used when | content |
 |---|---|---|---|
-| 0 near | 1 tile (1024 m) | d < `cityRadius` | every building (A2 lod 0–3): footprint walls (holes too), parametric roofs, party-wall culling (row houses: shared walls dropped or cut to the neighbour's height → no z-fighting), trees, lights, casts shadows |
-| 1 mid | 2×2 tiles | d < 2 × `cityRadius` | A2 lod 0–1 as footprints (flat roofs), lod 2 ≥ 8 m as oriented boxes, lights |
-| 2 far | 4×4 tiles | d < `cityFarRadius` | A2 lod 0 footprints + lod 1 boxes, lights |
-Beyond `cityFarRadius` nothing (T's night carpet starts at 0.85 × `cityFarRadius`).
+| near | 1 tile | d < R/2 | every building (A2 lod 0–3): footprint walls (holes too), parametric roofs, party-wall culling (row houses: shared walls dropped or cut to the neighbour's height → no z-fighting), elevated road decks + pillars, trees, lights + ground light pools, casts shadows |
+| near2 | 1 tile | R/2 ≤ d < R | lod 0–1 footprints, lod 2 houses as oriented boxes (same facade shader), lod 3 sheds dropped; decks, trees, lights |
+| mid | 2×2 tiles | R ≤ d < 2R | lod 0–1 footprints (flat roofs), lod 2 ≥ 8 m as boxes, lights |
+| far | 4×4 tiles | 2R ≤ d < F | lod 0 footprints + lod 1 boxes, lights |
+Beyond F nothing (T's night carpet starts at 0.85 F). A2 sorts buildings by LOD class, so mid/far requests send only
+a prefix of the arrays. Footprints are simplified (collinear vertices, 0.3 / 0.5 / 0.9 m).
 * Nodes are built in 2 Web Workers (Blob URL from the stringified builder; if `Worker`/Blob URLs are blocked the
   same builder runs on the main thread, one node per frame). Tile decoding is A2's `loadTile` (main thread).
 * New nodes fade in with a screen-space dither (0.8 s); replaced nodes fade out with the **complementary** dither
   (no double surfaces, no holes). A coarse node is only replaced once all its replacements are built.
-* One merged mesh per node (walls + roofs share one material → 1 draw call), one `THREE.Points` for its lights
-  (visible only at night), one instanced far-tree mesh per near tile + one global instanced near-tree mesh.
+* One merged mesh per node (walls + roofs + decks share one material → 1 draw call), one `THREE.Points` for its
+  lights and one instanced quad mesh for light pools (both only at night), one instanced far-tree mesh per
+  near/near2 tile + one global instanced near-tree mesh.
 * Tall nodes (any building ≥ 60 m) are also on camera layer 1 (T's planar water reflections).
 
 ## Vertex format (builder → GPU, 39 B/vertex)
@@ -74,9 +78,12 @@ CPU copies are released after the GPU upload.
   A1's canopy mask (B channel, 8 m/px) on a jittered 7 m / √treeDensity grid, rejecting water, paved, building
   footprints and exclusions; type mix by canopy density (parks: cypress / pine / eucalyptus; streets: broadleaf,
   palms), ground height from A1's height tile.
-* Near (< 250 + 450 × treeDensity m): global instanced icosphere crown (80 tris) + trunk, cast shadows, wind sway
-  (`uWind`), crown shapes by type (cone conifers, flat irregular cypress, tall eucalyptus, palms). Far (to
-  `cityRadius`): per-tile instanced octahedra (8 tris). Colour = type colour mixed with the orthophoto under the tree.
+* Near (< 250 + 450 × treeDensity m, per-tree jittered threshold): global instanced icosphere crown (80 tris) +
+  trunk, cast shadows (custom depth material), wind sway (`uWind`), crown shapes by type (cone conifers, flat
+  irregular cypress, tall eucalyptus, palms). Far (to `cityRadius`): per-tile instanced octahedra (8 tris), thinned
+  with distance (trees are stored sorted by a random seed, so `instanceCount` draws a uniform random subset;
+  crowns grow by 1/√fraction to keep the canopy closed; the shader applies the same per-tree rule, so near/far and
+  thinning never double-draw). Colour = type colour mixed with the orthophoto under the tree.
 
 ## Performance
 (see "Measurements" below; updated after the test shots)
@@ -87,7 +94,7 @@ CPU copies are released after the GPU upload.
   worker would need A2's decoder to be importable there.
 * No A2 roof meshes yet (flag `mesh` set, no arrays) — parametric roofs over the oriented box only.
 * Bridge towers present in A2's buildings (Bay Bridge) show as boxes unless E registers exclusions.
-* Not done: freeway viaducts, piers/wharves, ground light pools.
+* Not done: piers/wharves (imagery shows them flat), A2 roof meshes, bay-window geometry on row houses.
 
 ## Credits
 * earcut — Mapbox, ISC licence (copy from three.js r186 `src/extras/lib/earcut.js`).

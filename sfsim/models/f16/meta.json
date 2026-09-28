@@ -1,0 +1,160 @@
+{
+ "id": "f16",
+ "name": "F-16CJ Block 52 Fighting Falcon (USAF, 52FW 480FS)",
+ "source": "/home/user/fg/f16/Models/F-16.xml",
+ "frame": "body: +X right, +Y up, -Z forward; origin = FlightGear model origin (= JSBSim VRP)",
+ "offsets": "baked into geometry",
+ "eye": [
+  0.0,
+  0.93,
+  -4.15
+ ],
+ "eyePitchDeg": -10,
+ "fovDeg": 70,
+ "lights": [
+  {
+   "type": "nav",
+   "color": "red",
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "spread": 110,
+   "pos": [
+    -4.6,
+    0.0126,
+    1.602
+   ]
+  },
+  {
+   "type": "nav",
+   "color": "green",
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "spread": 110,
+   "pos": [
+    4.6,
+    0.0126,
+    1.602
+   ]
+  },
+  {
+   "type": "nav",
+   "color": "white",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "spread": 140,
+   "pos": [
+    0.0,
+    1.137,
+    5.507
+   ]
+  },
+  {
+   "type": "strobe",
+   "color": "white",
+   "pos": [
+    0.0,
+    3.2,
+    5.3
+   ]
+  },
+  {
+   "type": "beacon",
+   "color": "red",
+   "pos": [
+    0.0,
+    0.87,
+    -2.054
+   ]
+  },
+  {
+   "type": "landing",
+   "dir": [
+    0.0,
+    -0.0797,
+    -0.9968
+   ],
+   "angle": 12,
+   "range": 700,
+   "pos": [
+    -0.35,
+    -1.25,
+    -3.9
+   ]
+  },
+  {
+   "type": "taxi",
+   "dir": [
+    0.0,
+    -0.1772,
+    -0.9842
+   ],
+   "angle": 24,
+   "range": 250,
+   "pos": [
+    0.35,
+    -1.25,
+    -3.9
+   ]
+  }
+ ],
+ "fgLights": [
+  {
+   "name": "taxi-light",
+   "type": "spot",
+   "fg": [
+    -3.13064,
+    0.307693,
+    -1.23477
+   ]
+  },
+  {
+   "name": "land-light",
+   "type": "spot",
+   "fg": [
+    -3.13064,
+    0.307693,
+    -1.23477
+   ]
+  }
+ ],
+ "files": {
+  "model.glb": 1385440,
+  "cockpit.glb": 2112120
+ },
+ "triangles": {
+  "exterior": 41504,
+  "cockpit": 115539
+ },
+ "bones": 123,
+ "states": 3,
+ "livery": null,
+ "displays": {},
+ "hide_in_cockpit": [],
+ "cockpitRange": 35,
+ "credits": {
+  "model": "F-16 for FlightGear: Erik Hofman, Martin 'Pegasus' Schmitt, Pensacola, Nikolai V. Chr., J Maverick 16, Richard Harrison, Josh Davidson, Martien van der P., Jonathan Redpath, Gary Brown, Justin Nicholson, Enrico Castaldi, Timi, Barszczisbad, PH-JAKE, Bat Campion, LJQCN101 (f16-block-52-set.xml)",
+  "license": "GPL-2.0",
+  "source": "https://github.com/NikolaiVChr/f16"
+ },
+ "extra": {
+  "viewDist": 17,
+  "targetY": 1.4,
+  "shadowRadius": 12,
+  "afterburner": {
+   "fg": [
+    5.43,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

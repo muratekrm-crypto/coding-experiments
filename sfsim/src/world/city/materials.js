@@ -387,6 +387,7 @@ uniform vec3 ctCam;
 uniform float ctNearR;
 uniform float ctLod;
 uniform float ctFarR;
+uniform vec3 ctThin;
 uniform float ctTime;
 uniform vec3 ctWind;
 varying vec3 vTreeCol;
@@ -395,6 +396,9 @@ varying vec3 vTreeLocal;
 `;
 const TREE_VS_BODY = /* glsl */ `
   float tType = iPrm.y, tSeed = iPrm.z, tR = iPrm.x, tH = iPos.w;
+  float dCam = distance(iPos.xz, ctCam.xz);
+  float thin = ctLod > 0.5 ? 1.0 : clamp(1.0 - (dCam - ctThin.x) / ctThin.y, ctThin.z, 1.0);
+  tR *= min(inversesqrt(thin), 1.6);
   float crownH = tType < 0.5 ? tR * 0.85 : (tType < 1.5 ? tH * 0.36 : (tType < 2.5 ? tR * 0.5 : (tType < 3.5 ? tR * 0.32 : tH * 0.32)));
   crownH = min(crownH, tH * 0.48);
   float crownY = tH - crownH;
@@ -418,20 +422,19 @@ const TREE_VS_BODY = /* glsl */ `
   float sway = pow(clamp(p.y / max(tH, 1.0), 0.0, 1.0), 2.0);
   vec2 wv = ctWind.xz;
   p.xz += (wv * 0.012 + wv * 0.01 * sin(ctTime * 1.3 + tSeed * 40.0) + vec2(0.05) * sin(ctTime * 2.1 + tSeed * 13.0)) * sway * tH * 0.1;
-  float dCam = distance(iPos.xz, ctCam.xz);
   float thr = ctNearR * (0.85 + 0.3 * fract(tSeed * 13.7));
-  bool show = ctLod > 0.5 ? dCam < thr : (dCam >= thr && dCam < ctFarR);
+  bool show = ctLod > 0.5 ? dCam < thr : (dCam >= thr && dCam < ctFarR && tSeed < thin);
   vec3 transformed = show ? p + iPos.xyz : vec3(0.0, -1.0e5, 0.0);
 `;
 
 export function createTreeMaterials(engine) {
   const su = engine.sharedUniforms;
   const gt = engine.terrain?.groundTexture || null;
-  const shared = { ctCam: { value: new THREE.Vector3() }, ctNearR: { value: 500 }, ctFarR: { value: 4000 }, ctTime: su.uTime, ctWind: su.uWind };
+  const shared = { ctCam: { value: new THREE.Vector3() }, ctNearR: { value: 500 }, ctFarR: { value: 4000 }, ctThin: { value: new THREE.Vector3(900, 4000, 0.3) }, ctTime: su.uTime, ctWind: su.uWind };
   const COLORS = /* glsl */ `
   vec3 treeTypeColor(float t, float s) {
     vec3 c = t < 0.5 ? vec3(0.11, 0.16, 0.055) : (t < 1.5 ? vec3(0.05, 0.085, 0.04) : (t < 2.5 ? vec3(0.045, 0.075, 0.035) : (t < 3.5 ? vec3(0.13, 0.17, 0.07) : (t < 4.5 ? vec3(0.10, 0.12, 0.08) : vec3(0.09, 0.13, 0.05)))));
-    return c * (0.8 + 0.4 * fract(s * 7.31));
+    return c * 1.35 * (0.8 + 0.4 * fract(s * 7.31));
   }`;
   function patch(shader, lodVal, depth) {
     Object.assign(shader.uniforms, shared, { ctLod: { value: lodVal } });
@@ -442,7 +445,7 @@ export function createTreeMaterials(engine) {
         vTreeCol = treeTypeColor(iPrm.y, iPrm.z);
         #ifdef CT_GROUND
         vec3 ga = groundAlbedoLod(iPos.xz, 1.5);
-        vTreeCol = mix(vTreeCol, clamp(ga * vec3(0.9, 1.05, 0.8), 0.0, 0.35), 0.45);
+        vTreeCol = mix(vTreeCol, clamp(ga * vec3(0.95, 1.1, 0.85), vTreeCol * 0.7, vec3(0.3)), 0.4);
         #endif
       `));
     if (!depth) {

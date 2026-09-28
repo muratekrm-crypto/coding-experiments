@@ -11,7 +11,204 @@
  ],
  "eyePitchDeg": -16,
  "fovDeg": 63,
- "lights": [],
+ "lights": [
+  {
+   "type": "nav",
+   "color": "red",
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "spread": 110,
+   "pos": [
+    -16.66,
+    1.1481,
+    1.894
+   ]
+  },
+  {
+   "type": "nav",
+   "color": "green",
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "spread": 110,
+   "pos": [
+    16.66,
+    1.1481,
+    1.894
+   ]
+  },
+  {
+   "type": "nav",
+   "color": "white",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "spread": 140,
+   "pos": [
+    0.0,
+    1.5011,
+    18.85
+   ]
+  },
+  {
+   "type": "strobe",
+   "color": "white",
+   "pos": [
+    -16.73,
+    1.1501,
+    2.04
+   ]
+  },
+  {
+   "type": "strobe",
+   "color": "white",
+   "pos": [
+    16.73,
+    1.1501,
+    2.04
+   ]
+  },
+  {
+   "type": "strobe",
+   "color": "white",
+   "pos": [
+    0.0,
+    1.4511,
+    18.86
+   ]
+  },
+  {
+   "type": "beacon",
+   "color": "red",
+   "pos": [
+    0.0,
+    2.8111,
+    -3.586
+   ]
+  },
+  {
+   "type": "beacon",
+   "color": "red",
+   "pos": [
+    0.0,
+    -1.7029,
+    -3.97
+   ]
+  },
+  {
+   "type": "landing",
+   "dir": [
+    -0.1716,
+    -0.0932,
+    -0.9807
+   ],
+   "angle": 12,
+   "range": 900,
+   "pos": [
+    -2.22,
+    -0.8589,
+    -2.08
+   ]
+  },
+  {
+   "type": "landing",
+   "dir": [
+    0.1716,
+    -0.0932,
+    -0.9807
+   ],
+   "angle": 12,
+   "range": 900,
+   "spot": false,
+   "pos": [
+    2.22,
+    -0.8589,
+    -2.08
+   ]
+  },
+  {
+   "type": "taxi",
+   "dir": [
+    0.0,
+    -0.1961,
+    -0.9806
+   ],
+   "angle": 24,
+   "range": 300,
+   "pos": [
+    0.2,
+    -1.4569,
+    -13.46
+   ]
+  },
+  {
+   "type": "taxi",
+   "dir": [
+    -0.4911,
+    -0.1292,
+    -0.8615
+   ],
+   "angle": 30,
+   "range": 150,
+   "spot": false,
+   "pos": [
+    -0.21,
+    -2.0079,
+    -13.5
+   ]
+  },
+  {
+   "type": "taxi",
+   "dir": [
+    0.4911,
+    -0.1292,
+    -0.8615
+   ],
+   "angle": 30,
+   "range": 150,
+   "spot": false,
+   "pos": [
+    0.21,
+    -2.0079,
+    -13.5
+   ]
+  },
+  {
+   "type": "logo",
+   "dir": [
+    0.8452,
+    0.5071,
+    0.169
+   ],
+   "spread": 120,
+   "pos": [
+    -3.0,
+    2.0811,
+    16.4
+   ]
+  },
+  {
+   "type": "logo",
+   "dir": [
+    -0.8452,
+    0.5071,
+    0.169
+   ],
+   "spread": 120,
+   "pos": [
+    3.0,
+    2.0811,
+    16.4
+   ]
+  }
+ ],
  "fgLights": [
   {
    "name": "Pedestal Light",
@@ -241,7 +438,7 @@
  ],
  "files": {
   "model.glb": 2110500,
-  "cockpit.glb": 3379880
+  "cockpit.glb": 3351092
  },
  "triangles": {
   "exterior": 102052,
@@ -265,7 +462,11 @@
  },
  "hide_in_cockpit": [],
  "cockpitRange": 45,
- "credits": {},
+ "credits": {
+  "model": "Airbus A320-family for FlightGear: 3D model and textures Semir Gebran (CaptB) and Thorsten Herrmann (TH-555); systems/FDM Josh Davidson (Octal450), Jonathan Redpath (legoboyvdlp), Matthew Maring, merspieler, Andrea Vezzali and contributors; Delta Air Lines livery from the A320-family repository",
+  "license": "GPL-2.0",
+  "source": "https://github.com/Octal450/A320-family"
+ },
  "extra": {
   "viewDist": 42,
   "targetY": 2.5,

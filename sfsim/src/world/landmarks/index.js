@@ -6,6 +6,8 @@ import { ORDER } from '../../core/engine.js';
 import { fetchJSON, nextFrame } from '../../core/net.js';
 import { Ctx } from './lib/ctx.js';
 import { buildGoldenGate } from './goldenGate.js';
+import { buildBayBridge } from './bayBridge.js';
+import { buildSites } from './sites.js';
 
 const LOD_SCALE = { low: 0.55, medium: 0.8, high: 1.0, ultra: 1.4 };
 
@@ -16,6 +18,8 @@ export async function create(engine, { onProgress } = {}) {
   const ctx = new Ctx(engine, refs);
   const jobs = [
     ['Golden Gate Bridge', buildGoldenGate],
+    ['Bay Bridge', buildBayBridge],
+    ['Sites', buildSites],
   ];
   const built = {};
   for (let i = 0; i < jobs.length; i++) {
