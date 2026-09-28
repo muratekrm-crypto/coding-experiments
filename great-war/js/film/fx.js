@@ -183,7 +183,8 @@ FX.explosion = (o, ctx) => {
   const dirt = puffs({ n: 50, life: 2.2, rise: 9 * s, spread: 5 * s, size0: 40 * s, size1: 60 * s, color0: 0x2a2018, color1: 0x2a2018, opacity: 1.0, loop: false, period: 0.1, t0, at, wind: 0 });
   dirt.mat.uniforms.uDir.value.set(0, 1, 0);
   g.add(ball.object, smoke.object, dirt.object);
-  const light = new THREE.PointLight(0xffa050, 0, 80 * s, 1.4);
+  // very large blasts (mines) should not light a whole town hundreds of metres away
+  const light = new THREE.PointLight(0xffa050, 0, 80 * Math.min(s, 3), 1.4);
   light.position.set(at[0], at[1] + 3, at[2]);
   g.add(light);
   if (ctx) { ctx.flashes.push({ t: t0, d: 0.9, a: o.flash ?? 0.6 }); ctx.impulses.push({ t: t0, d: 1.2, a: o.shake ?? 1.2 }); }
@@ -192,7 +193,7 @@ FX.explosion = (o, ctx) => {
     update(t, c) {
       ball.update(t, c); smoke.update(t, c); dirt.update(t, c);
       const u = t - t0;
-      light.intensity = u >= 0 && u < 1.5 ? 400 * s * Math.exp(-u * 4) : 0;
+      light.intensity = u >= 0 && u < 1.5 ? 400 * Math.min(s, 4) * Math.exp(-u * 4) : 0;
     },
   };
 };

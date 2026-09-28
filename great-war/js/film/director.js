@@ -236,7 +236,14 @@ export class Actor {
     return [yaw, pitch];
   }
 
-  headPos(out) { return this.fig.bones.head.getWorldPosition(out).add(V.set(0, 0.07 * this.fig.k * this.scale, 0)); }
+  // eye level, following the head's tilt (a bowed head moves the point forward and down, so close-ups
+  // and eyelines find the face rather than the crown)
+  headPos(out) {
+    const b = this.fig.bones.head, s = this.fig.k * this.scale;
+    b.getWorldPosition(out);
+    b.getWorldQuaternion(Q);
+    return out.add(V.set(0, 0.07 * s, 0.02 * s).applyQuaternion(Q));
+  }
   chestPos(out) { return this.fig.bones.chest.getWorldPosition(out).add(V.set(0, 0.12 * this.fig.k * this.scale, 0)); }
 }
 
