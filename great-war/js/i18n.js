@@ -75,7 +75,7 @@ const S = {
   heroPlay: ["Watch the first film", "İlk filmi izle"],
   statChapters: ["chapters", "bölüm"],
   statEvents: ["dated events", "tarihli olay"],
-  statSources: ["cited sources", "kaynak"],
+  statSources: ["sources", "kaynak"],
   statBib: ["works in the bibliography", "eserlik kaynakça"],
   statFilms: ["films", "film"],
 

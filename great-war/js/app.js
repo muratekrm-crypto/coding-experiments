@@ -125,7 +125,7 @@ function renderHome() {
         <a class="btn btn-primary" href="#prologue">${esc(tt("heroStart"))}</a>
         ${first ? `<button type="button" class="btn btn-ghost" data-film="${first.id}"><span class="play-ico"></span>${esc(tt("heroPlay"))}</button>` : ""}
       </div>
-      <div class="stats">${stat(s.chapters, "statChapters")}${stat(s.events, "statEvents")}${stat(s.sources, "statSources")}${stat(s.bibliography, "statBib")}${stat(s.films, "statFilms")}</div>
+      <div class="stats">${stat(s.chapters, "statChapters")}${stat(s.events, "statEvents")}${stat(s.allSources ?? s.sources, "statSources")}${stat(s.films, "statFilms")}</div>
     </div>
   </section>
   <section class="section" aria-labelledby="calH">

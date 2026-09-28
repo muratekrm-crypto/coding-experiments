@@ -64,6 +64,11 @@ let bib = null;
 const bibFile = path.join(root, "data", "research", "bibliography.json");
 if (fs.existsSync(bibFile)) { try { bib = JSON.parse(fs.readFileSync(bibFile, "utf8")); } catch { bib = null; } }
 if (bib) fs.writeFileSync(path.join(outDir, "bibliography.json"), JSON.stringify(bib));
+// distinct works overall: the cited sources plus bibliography works not cited in any chapter
+const norm = (x) => String(x || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
+const seen = new Set(sources.map((s) => norm(s.author || s.site) + "|" + norm(s.title)));
+const citedDistinct = seen.size;   // the same work cited with slightly different spelling counts once
+const bibExtra = bib ? bib.works.filter((w) => !seen.has(norm(w.author) + "|" + norm(w.title))).length : 0;
 const index = {
   built: new Date().toISOString().slice(0, 10),
   hero: fs.existsSync(path.join(root, "assets", "hero.jpg")) ? "assets/hero.jpg" : null,
@@ -71,10 +76,10 @@ const index = {
   groups: Object.keys(groups),
   stats: {
     chapters: chapters.length, events: chapters.reduce((a, c) => a + c.eventCount, 0),
-    sources: sources.length, bibliography: bib ? bib.works.length : 0,
+    sources: citedDistinct, bibliography: bib ? bib.works.length : 0, bibExtra, allSources: citedDistinct + bibExtra,
     films: chapters.filter((c) => c.film && !c.film.pending).length,
   },
 };
 fs.writeFileSync(path.join(outDir, "index.json"), JSON.stringify(index));
-console.log(`chapters ${chapters.length}/${ORDER.length}; events ${index.stats.events}; sources ${sources.length}; bibliography ${index.stats.bibliography}; films ${index.stats.films}`);
+console.log(`chapters ${chapters.length}/${ORDER.length}; events ${index.stats.events}; sources ${citedDistinct}; bibliography ${index.stats.bibliography} (${bibExtra} not cited in chapters; ${index.stats.allSources} distinct works); films ${index.stats.films}`);
 if (missing.length) console.log("missing:", missing.join(" "));
