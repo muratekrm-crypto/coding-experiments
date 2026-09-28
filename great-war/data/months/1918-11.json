@@ -1,0 +1,1327 @@
+{
+  "id": "1918-11",
+  "title": {
+    "en": "The Eleventh Hour",
+    "tr": "On Birinci Saat"
+  },
+  "tagline": {
+    "en": "Empires fall in a week: the Unionist leaders flee, the Kaiser abdicates, and at 11:00 on 11 November the guns fall silent.",
+    "tr": "İmparatorluklar bir haftada yıkılıyor: İttihatçı liderler kaçıyor, Kayzer tahttan iniyor ve 11 Kasım’da saat 11.00’de toplar susuyor."
+  },
+  "lead": {
+    "en": "In November 1918 the First World War ended, and the empires that had fought it fell one after another. On the night of 1–2 November the leaders of the Committee of Union and Progress fled Istanbul aboard a German ship. On 3 November Austria-Hungary signed an armistice at Villa Giusti, and the same day sailors in Kiel rose in a mutiny that became a revolution. Within a week it reached Berlin. On 9 November the Kaiser’s abdication was announced and a republic was proclaimed from a window of the Reichstag; the next morning Wilhelm II crossed into the Netherlands. At about 05:10 on 11 November, in Foch’s railway carriage in the forest of Compiègne, German delegates signed an armistice, and at 11:00 the guns fell silent on the Western Front. Poland was reborn that day, and Emperor Karl stepped aside. On 13 November an Allied fleet anchored off Istanbul, and Mustafa Kemal arrived in the city. The war had killed some 9–10 million soldiers; a pandemic was killing millions more.",
+    "tr": "Kasım 1918’de Birinci Dünya Savaşı sona erdi; savaşı yürüten imparatorluklar da birbiri ardına yıkıldı. 1’i 2 Kasım’a bağlayan gece İttihat ve Terakki Cemiyeti’nin liderleri bir Alman gemisiyle İstanbul’dan kaçtı. 3 Kasım’da Avusturya-Macaristan Villa Giusti’de ateşkes imzaladı; aynı gün Kiel’de denizciler, kısa sürede bir devrime dönüşecek olan bir isyan başlattı. İsyan bir hafta içinde Berlin’e ulaştı. 9 Kasım’da Kayzer’in tahttan çekildiği duyuruldu ve Reichstag binasının bir penceresinden cumhuriyet ilan edildi; ertesi sabah II. Wilhelm Hollanda’ya geçti. 11 Kasım sabahı saat 05.10 sularında, Compiègne ormanında Mareşal Foch’un vagonunda Alman delegeler ateşkes antlaşmasını imzaladı; saat 11.00’de Batı Cephesi’nde toplar sustu. Aynı gün Polonya yeniden doğdu, İmparator Karl da devlet işlerinden elini çekti. 13 Kasım’da İtilaf donanması İstanbul önlerine demirledi; Mustafa Kemal Paşa da aynı gün şehre geldi. Savaş 9-10 milyon kadar askerin canına mal olmuştu; bir salgın ise milyonlarca insanı daha öldürüyordu."
+  },
+  "context": {
+    "en": "As November began, Germany stood alone. Bulgaria had left the war on 30 September, the Ottoman Empire’s armistice had come into force at noon on 31 October, and Austria-Hungary was breaking up into new national states while its army dissolved at Vittorio Veneto. On the Western Front the German armies were retreating towards the Meuse and the Belgian border, with no reserves left. In Berlin Prince Max of Baden’s government was waiting for the Allies’ armistice terms, after President Wilson had made it plain that he would not deal with the Kaiser’s regime. Ludendorff had been dismissed, and at Wilhelmshaven sailors had refused to sail for a last battle. In Istanbul Ahmed İzzet Paşa’s government was trying to live with the Armistice of Mudros.",
+    "tr": "Kasım başladığında Almanya yalnız kalmıştı. Bulgaristan 30 Eylül’de savaştan çekilmiş, Osmanlı Devleti’nin mütarekesi 31 Ekim öğlen yürürlüğe girmişti; Avusturya-Macaristan ise ordusu Vittorio Veneto’da dağılırken yeni ulus devletlere bölünüyordu. Batı Cephesi’nde hiç ihtiyatı kalmamış Alman orduları Meuse Nehri’ne ve Belçika sınırına doğru çekiliyordu. Berlin’de Baden Prensi Max’ın hükümeti, Başkan Wilson’ın Kayzer rejimiyle muhatap olmayacağını açıkça belli etmesinin ardından, İtilaf Devletlerinin ateşkes şartlarını bekliyordu. Ludendorff görevden alınmış, Wilhelmshaven’da denizciler son bir muharebe için denize açılmayı reddetmişti. İstanbul’da ise Ahmed İzzet Paşa hükümeti Mondros Mütarekesi’nin yarattığı yeni durumla baş etmeye çalışıyordu."
+  },
+  "events": [
+    {
+      "date": "1918-11-01/1918-11-30",
+      "place": {
+        "en": "Worldwide",
+        "tr": "Bütün dünya"
+      },
+      "front": "humanitarian",
+      "importance": 2,
+      "title": {
+        "en": "The pandemic outlasts the war",
+        "tr": "Salgın savaştan uzun sürüyor"
+      },
+      "body": {
+        "en": "The second and deadliest wave of the influenza pandemic, which had peaked in Europe and North America in October, was still raging when the fighting stopped. The crowds that filled the streets to celebrate the armistice helped the virus spread. It now reached places the war had barely touched. In Western Samoa, where the steamer *Talune* arrived from New Zealand on 7 November carrying the sick, about a fifth of the population died within weeks. In India, the worst-hit country, deaths ran into the millions. In Paris the poet Guillaume Apollinaire, weakened by a head wound from 1916, died of influenza on 9 November. Istanbul, crowded with refugees and hungry soldiers, suffered badly from what it called the *İspanyol nezlesi*. Unusually, many of the dead were healthy adults between 20 and 40. Estimates of the pandemic’s total toll, from 1918 to 1920, range from about 20 million to 50 million or more, far more than the war itself.",
+        "tr": "Ekim ayında Avrupa’da ve Kuzey Amerika’da doruğa ulaşan grip salgınının ikinci ve en ölümcül dalgası, çarpışmalar durduğunda hâlâ sürüyordu. Ateşkesi kutlamak için sokakları dolduran kalabalıklar virüsün yayılmasına yardım etti. Salgın artık savaşın pek dokunmadığı yerlere de ulaşıyordu. 7 Kasım’da Yeni Zelanda’dan hastalarla birlikte gelen *Talune* vapurunun demirlediği Batı Samoa’da, birkaç hafta içinde nüfusun yaklaşık beşte biri öldü. En ağır darbeyi yiyen ülke olan Hindistan’da ölü sayısı milyonları buldu. Paris’te 1916’da başından yaralanmış olan şair Guillaume Apollinaire, 9 Kasım’da gripten öldü. Göçmenlerle ve aç askerlerle dolup taşan İstanbul da ‘İspanyol nezlesi’ denilen hastalıktan ağır biçimde etkilendi. Salgının alışılmadık bir yanı, ölenlerin çoğunun 20 ile 40 yaş arasındaki sağlıklı yetişkinler olmasıydı. 1918-1920 arasında salgının toplam can kaybına ilişkin tahminler yaklaşık 20 milyon ile 50 milyon, hatta daha fazlası arasında değişir; bu, savaşın kendisinin yol açtığı ölümlerden çok daha fazladır."
+      }
+    },
+    {
+      "date": "1918-11-01/1918-11-02",
+      "place": {
+        "en": "Istanbul",
+        "tr": "İstanbul"
+      },
+      "front": "politics",
+      "importance": 3,
+      "title": {
+        "en": "The Unionist leaders flee Istanbul",
+        "tr": "İttihatçı liderler İstanbul’dan kaçıyor"
+      },
+      "body": {
+        "en": "On the night of 1–2 November Talat, Enver and Cemal Paşa, the three men who had ruled the empire through the war, left Istanbul secretly aboard a German vessel with other leading Unionists, among them Dr. Nazım and Dr. Bahaeddin Şakir of the party’s central committee. They crossed the Black Sea and made their way to Germany. The Allies were expected to demand their arrest, and many at home held them responsible for the war and its disasters. The same days, the Committee of Union and Progress held its last congress and dissolved itself; many of its members founded a successor, the Renewal Party (*Teceddüt Fırkası*). The flight caused a storm in Istanbul and helped bring down Ahmed İzzet Paşa’s government, which was accused of letting them go. In 1919 an Ottoman court-martial sentenced Talat, Enver, Cemal and Nazım to death in absentia, for dragging the empire into the war and for the deportations and massacres of the Armenians. None returned: Talat was assassinated in Berlin in 1921 by an Armenian survivor of the deportations, Cemal by Armenian assassins in Tiflis in 1922, and Enver was killed fighting the Red Army in Central Asia the same year.",
+        "tr": "1’i 2 Kasım’a bağlayan gece, imparatorluğu savaş boyunca yöneten üç isim, Talat, Enver ve Cemal Paşalar, aralarında cemiyetin merkez-i umumî üyeleri Dr. Nâzım ile Dr. Bahaeddin Şakir’in de bulunduğu başka önde gelen İttihatçılarla birlikte gizlice bir Alman gemisine binerek İstanbul’dan ayrıldı. Karadeniz’i geçip Almanların elindeki topraklara ulaştılar, oradan da Almanya’ya gittiler. İtilaf Devletlerinin tutuklanmalarını isteyeceği bekleniyordu; ülke içinde de pek çok kişi savaşın ve getirdiği felaketlerin sorumlusu olarak onları görüyordu. Aynı günlerde İttihat ve Terakki Cemiyeti son kongresini topladı ve kendini feshetti; üyelerinin birçoğu yerine Teceddüt Fırkası’nı kurdu. Kaçış İstanbul’da fırtına kopardı ve kaçmalarına göz yummakla suçlanan Ahmed İzzet Paşa hükümetinin düşmesinde rol oynadı. 1919’da bir Osmanlı divan-ı harbi, Talat, Enver, Cemal ve Nâzım’ı, imparatorluğu savaşa sürüklemek ile Ermeni tehciri ve katliamlarındaki sorumlulukları nedeniyle gıyaben idama mahkûm etti. Hiçbiri geri dönmedi: Talat Paşa 1921’de Berlin’de tehcirden sağ kurtulmuş bir Ermeni tarafından öldürüldü, Cemal Paşa 1922’de Tiflis’te Ermeni suikastçılar tarafından öldürüldü, Enver Paşa da aynı yıl Orta Asya’da Kızıl Ordu’ya karşı savaşırken hayatını kaybetti."
+      }
+    },
+    {
+      "date": "1918-11-03/1918-11-04",
+      "place": {
+        "en": "Villa Giusti, near Padua",
+        "tr": "Villa Giusti, Padova yakınları"
+      },
+      "front": "italian",
+      "importance": 3,
+      "title": {
+        "en": "Armistice of Villa Giusti: Austria-Hungary’s war ends",
+        "tr": "Villa Giusti Mütarekesi: Avusturya-Macaristan’ın savaşı bitiyor"
+      },
+      "body": {
+        "en": "At Villa Giusti, a country house outside Padua, an Austro-Hungarian delegation under General Viktor Weber von Webenau signed an armistice with the Italian army on 3 November, with General Pietro Badoglio signing for Italy. The fighting was to stop at 15:00 on 4 November. The terms were severe. The Austro-Hungarian army had to demobilise and withdraw behind a line that matched Italy’s claims under the secret Treaty of London of 1915, running to the Brenner Pass and taking in Trieste and Istria, and Allied troops were given free passage across Austrian territory towards Germany. In the confusion, the Austro-Hungarian high command told its troops to stop fighting on 3 November, a day before the Italians did, and many units simply laid down their arms. The Italians took some 300,000 or more prisoners in the last days. Their troops entered Trento and landed at Trieste on 3 November. In Italy, 4 November became the day of national victory, marked by General Armando Diaz’s ‘Victory Bulletin’.",
+        "tr": "Padova yakınlarındaki bir köşk olan Villa Giusti’de, General Viktor Weber von Webenau başkanlığındaki Avusturya-Macaristan heyeti 3 Kasım’da İtalyan ordusuyla bir mütareke imzaladı; İtalya adına General Pietro Badoglio imza attı. Çarpışmalar 4 Kasım günü saat 15.00’te sona erecekti. Şartlar ağırdı. Avusturya-Macaristan ordusu terhis edilecek ve İtalya’nın 1915 tarihli gizli Londra Antlaşması’ndaki taleplerine denk düşen, Brenner Geçidi’ne kadar uzanan, Trieste’yi ve İstria’yı da içine alan bir hattın gerisine çekilecekti. İtilaf birliklerine de Almanya’ya doğru Avusturya toprakları üzerinden serbest geçiş hakkı tanındı. Karışıklık içinde Avusturya-Macaristan başkomutanlığı birliklerine 3 Kasım’da, yani İtalyanlardan bir gün önce, çarpışmayı bırakmalarını emretti; birçok birlik silahlarını kendiliğinden bıraktı. İtalyanlar son günlerde 300.000’i aşkın esir aldı. İtalyan birlikleri 3 Kasım’da Trento’ya girdi ve Trieste’ye çıkarma yaptı. İtalya’da 4 Kasım, General Armando Diaz’ın ‘Zafer Bildirisi’ ile anılan millî zafer günü oldu."
+      }
+    },
+    {
+      "date": "1918-11-03/1918-11-08",
+      "place": {
+        "en": "Kiel, then all of Germany",
+        "tr": "Kiel, ardından bütün Almanya"
+      },
+      "front": "revolution",
+      "importance": 3,
+      "title": {
+        "en": "From Kiel to Munich: the German Revolution",
+        "tr": "Kiel’den Münih’e: Alman Devrimi"
+      },
+      "body": {
+        "en": "In Kiel, the navy’s great Baltic base, sailors and workers marched on 3 November to demand the release of comrades arrested after the refusal to sail at Wilhelmshaven. A patrol opened fire, killing several people and wounding dozens. The next day the sailors elected councils, disarmed their officers and took over the ships and the town. The governor of the naval station, facing them with almost no loyal troops, was Admiral Wilhelm Souchon, the man who had brought the *Goeben*, the Ottoman *Yavuz*, to Istanbul in 1914. The government sent the Social Democrat Gustav Noske to calm the port, and he ended up chairing its soldiers’ council. From Kiel the movement spread by train and rumour: Lübeck, Hamburg, Bremen and Wilhelmshaven by 6 November, Cologne, Hanover and many other cities by the 8th. Workers’ and soldiers’ councils took over town halls, mostly without bloodshed. On the night of 7–8 November in Munich, the socialist Kurt Eisner proclaimed Bavaria a republic, and King Ludwig III fled. The Wittelsbachs had ruled Bavaria for more than 700 years.",
+        "tr": "Donanmanın büyük Baltık üssü Kiel’de, 3 Kasım’da denizciler ve işçiler, Wilhelmshaven’da denize açılmayı reddettikten sonra tutuklanan arkadaşlarının serbest bırakılması için yürüyüşe geçti. Bir devriyenin açtığı ateşte birkaç kişi öldü, onlarca kişi yaralandı. Ertesi gün denizciler konseyler seçti, subaylarını silahsızlandırdı, gemilere ve şehre el koydu. Neredeyse hiç sadık askeri kalmamış olan deniz üssü valisi, 1914’te *Goeben*’i, yani Osmanlı’nın *Yavuz*’unu İstanbul’a getiren Amiral Wilhelm Souchon’du. Hükümet limanı yatıştırması için Sosyal Demokrat Gustav Noske’yi gönderdi; Noske sonunda şehrin asker konseyinin başına geçti. Hareket Kiel’den trenlerle ve söylentilerle yayıldı: 6 Kasım’a kadar Lübeck, Hamburg, Bremen ve Wilhelmshaven, 8 Kasım’a kadar da Köln, Hannover ve başka birçok şehir. İşçi ve asker konseyleri belediye binalarını çoğunlukla kan dökülmeden ele geçirdi. 7’yi 8 Kasım’a bağlayan gece Münih’te sosyalist Kurt Eisner Bavyera’yı cumhuriyet ilan etti, Kral III. Ludwig kaçtı. Wittelsbach hanedanı Bavyera’yı 700 yılı aşkın bir süredir yönetiyordu."
+      }
+    },
+    {
+      "date": "1918-11-08/1918-11-10",
+      "place": {
+        "en": "Forest of Compiègne, near Rethondes",
+        "tr": "Compiègne ormanı, Rethondes yakınları"
+      },
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {
+        "en": "Three days in the forest of Compiègne",
+        "tr": "Compiègne ormanında üç gün"
+      },
+      "body": {
+        "en": "On the evening of 7 November a German delegation crossed the lines near La Capelle under a white flag. It was led by Matthias Erzberger, a Catholic Centre Party politician and minister without portfolio, with the diplomat Count Alfred von Oberndorff, Major-General Detlof von Winterfeldt and Captain Ernst Vanselow of the navy. After a night journey by train they arrived on the morning of 8 November at a railway siding in the forest of Compiègne, where Marshal Foch’s headquarters train stood. At nine o’clock they faced Foch, his chief of staff General Maxime Weygand and the British First Sea Lord, Admiral Sir Rosslyn Wemyss, in Foch’s office carriage. Foch made them state that they were asking for an armistice; then Weygand read out the terms. The Germans had 72 hours to accept. Their plea for an immediate ceasefire, to stop the bloodshed and the spread of revolution, was refused. A courier took the terms to Spa. While the delegates waited, Germany’s monarchy collapsed, and it was the new chancellor, Friedrich Ebert, who authorised them to sign on the evening of 10 November.",
+        "tr": "7 Kasım akşamı bir Alman heyeti beyaz bayrakla La Capelle yakınlarında cephe hattını geçti. Heyete Katolik Merkez Partisi’nden bakan Matthias Erzberger başkanlık ediyordu; yanında diplomat Kont Alfred von Oberndorff, Tümgeneral Detlof von Winterfeldt ve donanmadan Yüzbaşı Ernst Vanselow vardı. Gece boyunca süren bir tren yolculuğundan sonra 8 Kasım sabahı Compiègne ormanında, Mareşal Foch’un karargâh treninin beklediği bir demiryolu yan hattına ulaştılar. Saat dokuzda, Foch’un büro olarak kullanılan vagonunda Foch, kurmay başkanı General Maxime Weygand ve İngiliz Deniz Kuvvetleri Komutanı Amiral Sir Rosslyn Wemyss ile karşı karşıya geldiler. Foch, Almanlara ateşkes istediklerini açıkça söyletti; ardından Weygand şartları okudu. Almanların kabul için 72 saati vardı. Kan dökülmesini ve devrimin yayılmasını durdurmak için derhal ateşkes ilan edilmesi yönündeki ricaları reddedildi. Bir kurye şartları Spa’ya götürdü. Delegeler beklerken Almanya’da monarşi çöktü; 10 Kasım akşamı onlara imza yetkisini veren de yeni şansölye Friedrich Ebert oldu."
+      }
+    },
+    {
+      "date": "1918-11-08/1918-11-11",
+      "place": {
+        "en": "Istanbul",
+        "tr": "İstanbul"
+      },
+      "front": "politics",
+      "importance": 1,
+      "title": {
+        "en": "İzzet Paşa falls; Tevfik Paşa forms a cabinet",
+        "tr": "İzzet Paşa düşüyor, Tevfik Paşa kabineyi kuruyor"
+      },
+      "body": {
+        "en": "Ahmed İzzet Paşa’s government, which had made the armistice, lasted barely a week longer. It was attacked for having let the Unionist leaders escape, and Sultan Mehmed VI Vahdeddin, who distrusted the Committee of Union and Progress, demanded that ministers linked to it be dropped. On 8 November İzzet Paşa resigned. On 11 November Ahmed Tevfik Paşa, a veteran diplomat in his seventies who had been ambassador in London, formed a new cabinet without Unionists. Its task was to deal with the victors: to carry out the armistice, to answer Allied demands for arrests and for the occupation of more ‘strategic points’, and to hope for moderate peace terms. The change strengthened the palace and weakened the Chamber of Deputies, still dominated by Unionists, which the Sultan would dissolve in December. For officers such as Mustafa Kemal, who wanted a government able to stand up to the Allies, it was a disappointment.",
+        "tr": "Mütarekeyi imzalayan Ahmed İzzet Paşa hükümeti ancak bir hafta kadar daha ayakta kalabildi. Hükümet İttihatçı liderlerin kaçmasına göz yummakla suçlanıyordu; İttihat ve Terakki’ye güvenmeyen Padişah VI. Mehmed Vahdeddin de cemiyetle bağlantılı nazırların kabineden çıkarılmasını istedi. İzzet Paşa 8 Kasım’da istifa etti. 11 Kasım’da, Londra büyükelçiliği de yapmış, yetmişini aşkın tecrübeli bir diplomat olan Ahmed Tevfik Paşa, İttihatçıların yer almadığı yeni bir kabine kurdu. Kabinenin görevi galiplerle uğraşmaktı: mütarekeyi uygulamak, İtilaf Devletlerinin tutuklama taleplerine ve yeni ‘stratejik noktaların’ işgali isteklerine cevap vermek ve ılımlı barış şartları elde etmeyi ummak. Bu değişiklik sarayı güçlendirdi, hâlâ İttihatçıların ağırlıkta olduğu ve padişahın aralıkta dağıtacağı Meclis-i Mebusan’ı ise zayıflattı. İtilaf Devletlerine karşı dik durabilecek bir hükümet isteyen Mustafa Kemal gibi subaylar için bu bir hayal kırıklığıydı."
+      }
+    },
+    {
+      "date": "1918-11-09",
+      "place": {
+        "en": "Berlin",
+        "tr": "Berlin"
+      },
+      "front": "revolution",
+      "importance": 3,
+      "title": {
+        "en": "Two republics proclaimed in one afternoon",
+        "tr": "Bir öğleden sonra iki cumhuriyet ilanı"
+      },
+      "body": {
+        "en": "On the morning of 9 November Berlin’s factories emptied as workers marched into the city centre, and the soldiers of the garrison went over to them. Around midday Chancellor Prince Max of Baden, without waiting for the Kaiser’s consent, announced that Wilhelm II had abdicated, and handed the chancellorship to Friedrich Ebert, leader of the Social Democrats. Ebert wanted a constituent assembly to decide Germany’s future form of government. But at about two o’clock his colleague Philipp Scheidemann, told that the Spartacist leader Karl Liebknecht was about to proclaim a soviet republic, stepped to a window of the Reichstag and proclaimed ‘the German Republic’ to the crowd below. By his own account, Ebert was furious. About two hours later Liebknecht spoke from a balcony of the Berlin Palace, the Hohenzollerns’ residence, and proclaimed ‘the free socialist Republic of Germany’. The next day a Council of People’s Deputies, three Majority Social Democrats and three Independent Social Democrats, took over the government. Germany had a revolution, and two rival ideas of where it should lead.",
+        "tr": "9 Kasım sabahı Berlin’in fabrikaları boşaldı; işçiler şehir merkezine yürüdü, garnizondaki askerler de onlara katıldı. Öğle saatlerinde Şansölye Baden Prensi Max, Kayzer’in onayını beklemeden II. Wilhelm’in tahttan çekildiğini açıkladı ve şansölyeliği Sosyal Demokratların lideri Friedrich Ebert’e devretti. Ebert, Almanya’nın gelecekteki yönetim biçimine bir kurucu meclisin karar vermesini istiyordu. Ancak saat iki sularında, Spartakist lider Karl Liebknecht’in bir sovyet cumhuriyeti ilan etmek üzere olduğunu öğrenen parti arkadaşı Philipp Scheidemann, Reichstag binasının bir penceresine çıkarak aşağıdaki kalabalığa ‘Alman Cumhuriyeti’ni ilan etti. Scheidemann’ın anlattığına göre Ebert buna çok öfkelendi. Yaklaşık iki saat sonra Liebknecht, Hohenzollern hanedanının ikametgâhı olan Berlin Sarayı’nın bir balkonundan konuşarak ‘özgür sosyalist Almanya Cumhuriyeti’ni ilan etti. Ertesi gün üç Çoğunluk Sosyal Demokratı ile üç Bağımsız Sosyal Demokrattan oluşan Halk Temsilcileri Konseyi yönetimi devraldı. Almanya bir devrim yaşıyordu ve bu devrimin nereye varacağına dair birbirine rakip iki anlayış vardı."
+      }
+    },
+    {
+      "date": "1918-11-10",
+      "place": {
+        "en": "Spa and Eijsden",
+        "tr": "Spa ve Eijsden"
+      },
+      "front": "politics",
+      "importance": 2,
+      "title": {
+        "en": "The Kaiser crosses into the Netherlands",
+        "tr": "Kayzer Hollanda’ya geçiyor"
+      },
+      "body": {
+        "en": "At army headquarters in the Belgian spa town of Spa, Wilhelm II had toyed with leading his troops back to Germany to restore order. On 9 November Hindenburg and Ludendorff’s successor, General Wilhelm Groener, told him the army would no longer follow him: it would march home in good order under its generals, but not under his command. Wilhelm still hoped to give up the imperial crown and remain King of Prussia, but Prince Max’s announcement in Berlin had overtaken him. Early on 10 November he left Spa and crossed the Dutch border at Eijsden, where he waited for hours at the station while the government in The Hague decided what to do with him. The neutral Netherlands granted him asylum, and on 11 November he was taken to the castle of Amerongen, the home of Count Godard Bentinck. There, on 28 November, he signed his formal abdication. The Netherlands later refused Allied demands to hand him over for trial, and he lived at Doorn until his death in 1941.",
+        "tr": "Belçika’nın kaplıca kasabası Spa’daki ordu karargâhında II. Wilhelm, düzeni yeniden sağlamak için birliklerinin başında Almanya’ya dönmeyi düşünmüştü. 9 Kasım’da Hindenburg ve Ludendorff’un halefi General Wilhelm Groener, ordunun artık onun peşinden gitmeyeceğini söyledi: Ordu kendi generallerinin emrinde düzen içinde yurda dönecek, ama onun komutası altında değil. Wilhelm imparatorluk tacından vazgeçip Prusya kralı olarak kalmayı hâlâ umuyordu; ne var ki Prens Max’ın Berlin’deki açıklaması onu çoktan geride bırakmıştı. 10 Kasım sabahı erkenden Spa’dan ayrıldı ve Eijsden’de Hollanda sınırını geçti; Lahey’deki hükümet onun hakkında karar verene kadar istasyonda saatlerce bekledi. Tarafsız Hollanda ona sığınma hakkı tanıdı; 11 Kasım’da Kont Godard Bentinck’in evi olan Amerongen Şatosu’na götürüldü. Resmî feragatnamesini 28 Kasım’da burada imzaladı. Hollanda daha sonra İtilaf Devletlerinin, yargılanmak üzere teslim edilmesi taleplerini reddetti; Wilhelm 1941’deki ölümüne kadar Doorn’da yaşadı."
+      }
+    },
+    {
+      "date": "1918-11-11",
+      "time": "05:10",
+      "place": {
+        "en": "Forest of Compiègne",
+        "tr": "Compiègne ormanı"
+      },
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {
+        "en": "The Armistice is signed in Foch’s carriage",
+        "tr": "Mütareke Foch’un vagonunda imzalanıyor"
+      },
+      "body": {
+        "en": "The final session in Foch’s carriage began a little after two in the morning on 11 November and went through the text article by article. The Germans won only small concessions: fewer machine-guns, aircraft and lorries to hand over, and a clause saying that the Allies would consider supplying Germany with food while the blockade continued. The signatures were set down between about 05:10 and 05:20, although the document was dated five o’clock. Foch and Wemyss signed for the Allies; Erzberger, Oberndorff, Winterfeldt and Vanselow for Germany. The 34 articles required Germany to evacuate France, Belgium, Luxembourg and Alsace-Lorraine within 15 days, to let the Allies occupy the left bank of the Rhine with bridgeheads at Mainz, Koblenz and Cologne, and to hand over 5,000 guns, 25,000 machine-guns, 5,000 locomotives and all its submarines. The High Seas Fleet was to be interned, and the treaties of Brest-Litovsk and Bucharest were annulled. Before signing, Erzberger read a protest against the harshness of the terms. The fighting was to stop at eleven o’clock, Paris time.",
+        "tr": "Foch’un vagonundaki son oturum 11 Kasım’da saat ikiyi biraz geçe başladı ve metin madde madde gözden geçirildi. Almanlar ancak küçük tavizler koparabildi: teslim edilecek makineli tüfek, uçak ve kamyon sayısında indirim ve abluka sürerken İtilaf Devletlerinin Almanya’ya yiyecek gönderilmesini değerlendireceğine dair bir madde. İmzalar saat 05.10 ile 05.20 arasında atıldı; belgenin üzerine ise saat beş yazıldı. İtilaf Devletleri adına Foch ve Wemyss, Almanya adına Erzberger, Oberndorff, Winterfeldt ve Vanselow imzaladı. 34 maddelik mütareke Almanya’nın Fransa’yı, Belçika’yı, Lüksemburg’u ve Alsace-Lorraine’i 15 gün içinde boşaltmasını, Ren Nehri’nin sol yakasının Mainz, Koblenz ve Köln’de köprübaşlarıyla birlikte İtilaf Devletlerince işgal edilmesini, 5.000 top, 25.000 makineli tüfek, 5.000 lokomotif ve bütün denizaltıların teslim edilmesini öngörüyordu. Açık Deniz Filosu gözaltına alınacak, Brest-Litovsk ve Bükreş antlaşmaları geçersiz sayılacaktı. İmzadan önce Erzberger şartların ağırlığını protesto eden bir bildiri okudu. Çarpışmalar Paris saatiyle saat on birde sona erecekti."
+      }
+    },
+    {
+      "date": "1918-11-11",
+      "time": "11:00",
+      "place": {
+        "en": "The Western Front",
+        "tr": "Batı Cephesi"
+      },
+      "front": "western",
+      "importance": 3,
+      "title": {
+        "en": "The eleventh hour: the guns fall silent",
+        "tr": "On birinci saat: toplar susuyor"
+      },
+      "body": {
+        "en": "News of the signing reached the front units during the morning, but most commanders kept fighting until the last minute, and men went on dying. Near Mons, where the British army’s war had begun in August 1914, Private George Ellison of the 5th Royal Irish Lancers was killed at about 09:30, the last British soldier to die in action. At Vrigne-Meuse the French soldier Augustin Trébuchon, a shepherd from the Lozère, was shot at about 10:45 while carrying a message; like the other French dead of that morning, he was officially recorded as killed on 10 November. At about 10:58 a sniper killed Private George Price of the Canadian 28th Battalion at Ville-sur-Haine. At 10:59 Private Henry Gunther of the US 79th Division charged a German machine-gun post near Chaumont-devant-Damvillers; the Germans tried to wave him back before they fired. Then, at eleven, the firing stopped. Men stood up in the open, cheered or sat in silence. Estimates of all casualties on that last day run to about 11,000, with more than 2,700 dead.",
+        "tr": "İmza haberi sabah saatlerinde cephedeki birliklere ulaştı; ama komutanların çoğu son dakikaya kadar çarpışmayı sürdürdü ve askerler ölmeye devam etti. İngiliz ordusunun savaşının Ağustos 1914’te başladığı Mons yakınlarında, 5. Kraliyet İrlanda Mızraklı Süvari Alayı’ndan er George Ellison saat 09.30 sularında öldürüldü; çarpışmada ölen son İngiliz askeriydi. Vrigne-Meuse’de Lozère’li bir çoban olan Fransız er Augustin Trébuchon saat 10.45 sularında bir haber götürürken vuruldu; o sabah ölen öteki Fransız askerler gibi onun ölümü de resmî kayıtlara 10 Kasım tarihiyle geçti. Saat 10.58 sularında Ville-sur-Haine’de bir keskin nişancı, Kanada 28. Taburu’ndan er George Price’ı öldürdü. Saat 10.59’da ABD 79. Tümeni’nden er Henry Gunther, Chaumont-devant-Damvillers yakınlarında bir Alman makineli tüfek mevziine hücum etti; Almanlar ateş etmeden önce el kol hareketleriyle onu geri çevirmeye çalıştı. Ve saat on birde ateş kesildi. Askerler açık araziye çıkıp ayağa kalktı; kimi tezahürat yaptı, kimi sessizce oturdu. Son gündeki toplam kayıplara ilişkin tahminler, 2.700’ü aşkın ölü dahil yaklaşık 11.000 kişiyi bulur."
+      }
+    },
+    {
+      "date": "1918-11-11",
+      "place": {
+        "en": "Warsaw",
+        "tr": "Varşova"
+      },
+      "front": "politics",
+      "importance": 3,
+      "title": {
+        "en": "Poland is reborn",
+        "tr": "Polonya yeniden doğuyor"
+      },
+      "body": {
+        "en": "For 123 years, since the third partition of 1795, there had been no Polish state. The war destroyed all three partitioning powers at once: Russia in revolution, Austria-Hungary in dissolution, Germany in defeat. Józef Piłsudski, the legionary leader whom the Germans had held in the fortress of Magdeburg since 1917, was released and arrived in Warsaw by train on 10 November. On 11 November the Regency Council, set up under German occupation, handed him command of the Polish armed forces, while Polish volunteers and soldiers disarmed the German garrison, whose own soldiers’ council negotiated its departure. Three days later the council dissolved itself and gave him full authority, and on 22 November he became Provisional Chief of State. The new state’s borders were still to be fought for. In Lwów (Lviv), Polish and Ukrainian forces had been fighting since 1 November; when Polish troops took the city on 22 November, a pogrom followed in which several dozen Jews were killed. Poles celebrate 11 November as Independence Day.",
+        "tr": "1795’teki üçüncü paylaşımdan beri, yani 123 yıldır bir Polonya devleti yoktu. Savaş, Polonya’yı paylaşan üç gücü birden çökertti: Rusya devrim içindeydi, Avusturya-Macaristan dağılıyor, Almanya yenilgiyi kabul ediyordu. Almanların 1917’den beri Magdeburg kalesinde tuttuğu lejyon komutanı Józef Piłsudski serbest bırakıldı ve 10 Kasım’da trenle Varşova’ya geldi. 11 Kasım’da Alman işgali altında kurulmuş olan Naiplik Konseyi, Polonya silahlı kuvvetlerinin komutasını ona devretti; bu sırada Polonyalı gönüllüler ve askerler Alman garnizonunu silahsızlandırıyor, garnizonun kendi asker konseyi de şehirden çekilmenin şartlarını görüşüyordu. Üç gün sonra konsey kendini feshederek bütün yetkiyi Piłsudski’ye bıraktı; Piłsudski 22 Kasım’da Geçici Devlet Başkanı oldu. Yeni devletin sınırları ise henüz savaşla belirlenecekti. Lwów’da (Lviv) Polonya ve Ukrayna kuvvetleri 1 Kasım’dan beri çarpışıyordu; Polonya birlikleri 22 Kasım’da şehri alınca patlak veren pogromda onlarca Yahudi öldürüldü. Polonyalılar 11 Kasım’ı Bağımsızlık Günü olarak kutlar."
+      }
+    },
+    {
+      "date": "1918-11-11/1918-11-16",
+      "place": {
+        "en": "Vienna and Budapest",
+        "tr": "Viyana ve Budapeşte"
+      },
+      "front": "politics",
+      "importance": 2,
+      "title": {
+        "en": "Emperor Karl steps back; Austria and Hungary become republics",
+        "tr": "İmparator Karl çekiliyor; Avusturya ve Macaristan cumhuriyet oluyor"
+      },
+      "body": {
+        "en": "On 11 November, at Schönbrunn Palace, Emperor Karl I signed a short proclamation. He did not use the word ‘abdication’. Instead he declared that he would not stand in the way of his peoples’ free development, recognised in advance whatever form of state German-Austria chose, and renounced ‘all participation in the affairs of state’. That evening he left Vienna for the hunting lodge of Eckartsau, east of the capital, and two days later he signed a similar declaration for Hungary. On 12 November the Provisional National Assembly in Vienna proclaimed the Republic of German-Austria and declared it part of the German Republic, a union the victors would forbid. On 16 November Hungary proclaimed itself a republic under Count Mihály Károlyi. The Habsburgs had ruled in Vienna since the thirteenth century. Karl left for Switzerland in March 1919, twice tried to regain the Hungarian throne in 1921, and died in exile on Madeira in 1922.",
+        "tr": "11 Kasım’da Schönbrunn Sarayı’nda İmparator I. Karl kısa bir bildiri imzaladı. ‘Tahttan feragat’ sözcüğünü kullanmadı. Onun yerine halklarının özgürce gelişmesinin önünde engel olmak istemediğini açıkladı, Alman-Avusturya’nın seçeceği devlet biçimini şimdiden tanıdığını bildirdi ve ‘devlet işlerine her türlü katılımdan’ vazgeçti. O akşam Viyana’dan ayrılıp başkentin doğusundaki Eckartsau av köşküne gitti; iki gün sonra Macaristan için de benzer bir bildiri imzaladı. 12 Kasım’da Viyana’daki Geçici Millî Meclis Alman-Avusturya Cumhuriyeti’ni ilan etti ve yeni devletin Alman Cumhuriyeti’nin bir parçası olduğunu açıkladı; galip devletler bu birleşmeyi yasaklayacaktı. 16 Kasım’da Macaristan, Kont Mihály Károlyi önderliğinde cumhuriyet oldu. Habsburglar Viyana’da 13. yüzyıldan beri hüküm sürüyordu. Karl Mart 1919’da İsviçre’ye gitti, 1921’de iki kez Macar tahtını geri almaya çalıştı ve 1922’de sürgünde, Madeira adasında öldü."
+      }
+    },
+    {
+      "date": "1918-11-13",
+      "place": {
+        "en": "Istanbul",
+        "tr": "İstanbul"
+      },
+      "front": "naval",
+      "importance": 3,
+      "title": {
+        "en": "An Allied fleet anchors off Istanbul",
+        "tr": "İtilaf donanması İstanbul önlerine demirliyor"
+      },
+      "body": {
+        "en": "Under the Armistice of Mudros the Straits had to be opened and their forts handed over. Minesweepers cleared the Dardanelles, and on 13 November an Allied fleet of some 55–60 British, French, Italian and Greek warships steamed up the Sea of Marmara and anchored off Istanbul, in the Bosphorus and before the palace of Dolmabahçe. Among them was the Greek armoured cruiser *Averof*, whose presence was felt as a special humiliation. Many of Istanbul’s Greek and Armenian inhabitants greeted the ships with flags and cheering crowds in Pera; much of Muslim Istanbul watched in silence. Allied officers came ashore to supervise the armistice. In the following weeks Allied troops took over barracks and buildings, and Allied control officers began to supervise the port and the railways. The formal military occupation of the city came only in March 1920, but for many Turks the ‘armistice years’ in Istanbul began that day.",
+        "tr": "Mondros Mütarekesi’ne göre Boğazlar açılacak, tabyaları teslim edilecekti. Mayın tarama gemileri Çanakkale Boğazı’nı temizledi; 13 Kasım’da İngiliz, Fransız, İtalyan ve Yunan savaş gemilerinden oluşan 55-60 kadar gemilik bir İtilaf donanması Marmara Denizi’ni geçerek İstanbul önlerine, Boğaz’a ve Dolmabahçe Sarayı’nın karşısına demirledi. Aralarında Yunan zırhlı kruvazörü *Averof* da vardı; bu geminin varlığı özellikle ağır bir aşağılanma olarak hissedildi. İstanbul’un Rum ve Ermeni sakinlerinin birçoğu gemileri bayraklarla ve Pera’yı dolduran coşkulu kalabalıklarla karşıladı; Müslüman İstanbul’un büyük kısmı ise olup biteni sessizce izledi. İtilaf subayları mütarekenin uygulanmasını denetlemek için karaya çıktı. Sonraki haftalarda İtilaf askerleri kışlalara ve binalara yerleşti, İtilaf kontrol subayları da limanı ve demiryollarını denetlemeye başladı. Şehrin resmen askerî işgali ancak Mart 1920’de gerçekleşecekti; ama pek çok Türk için İstanbul’daki ‘mütareke yılları’ o gün başladı."
+      }
+    },
+    {
+      "date": "1918-11-13",
+      "place": {
+        "en": "Haydarpaşa, Istanbul",
+        "tr": "Haydarpaşa, İstanbul"
+      },
+      "front": "politics",
+      "importance": 2,
+      "title": {
+        "en": "Mustafa Kemal arrives in Istanbul",
+        "tr": "Mustafa Kemal Paşa İstanbul’a geliyor"
+      },
+      "body": {
+        "en": "After the armistice Mustafa Kemal Paşa commanded the Yıldırım Army Group at Adana for a week. He clashed with Istanbul over British demands to land at Alexandretta (İskenderun), which he wanted to resist. On 7 November the army group was dissolved and he was called back to the capital. His train reached Haydarpaşa station on 13 November, the day the Allied fleet arrived. According to his aide Cevat Abbas (Gürer), recalling the scene years later, Mustafa Kemal looked at the warships and said: ‘*Geldikleri gibi giderler*’, ‘They will go as they came’. The words were not recorded at the time. In the capital he took a room at the Pera Palas hotel and later rented a house in Şişli. Over the following weeks he met Sultan Vahdeddin, talked with deputies and journalists, and tried, without success, to bring down Tevfik Paşa’s cabinet and to become minister of war. Only when these hopes failed did he turn to Anatolia, leaving Istanbul for Samsun in May 1919.",
+        "tr": "Mütarekeden sonra Mustafa Kemal Paşa bir hafta süreyle Adana’da Yıldırım Orduları Grubu’na komuta etti. İngilizlerin İskenderun’a asker çıkarma talebi yüzünden İstanbul’la ters düştü; o, bu çıkarmaya karşı konulmasını istiyordu. 7 Kasım’da ordular grubu lağvedildi ve Mustafa Kemal başkente çağrıldı. Treni 13 Kasım’da, yani İtilaf donanmasının geldiği gün Haydarpaşa Garı’na ulaştı. Yaveri Cevat Abbas’ın (Gürer) yıllar sonra anlattığına göre Mustafa Kemal savaş gemilerine bakarak ‘*Geldikleri gibi giderler*’ dedi. Bu söz o gün kayda geçirilmemiştir. Başkentte önce Pera Palas Oteli’nde bir oda tuttu, daha sonra Şişli’de bir ev kiraladı. Sonraki haftalarda Padişah Vahdeddin’le görüştü, mebuslarla ve gazetecilerle konuştu; Tevfik Paşa kabinesini düşürmeye ve Harbiye Nazırı olmaya çalıştı, ama başaramadı. Bu umutlar boşa çıkınca yüzünü Anadolu’ya döndü ve Mayıs 1919’da Samsun’a gitmek üzere İstanbul’dan ayrıldı."
+      }
+    },
+    {
+      "date": "1918-11-21",
+      "place": {
+        "en": "Firth of Forth",
+        "tr": "Forth Körfezi"
+      },
+      "front": "naval",
+      "importance": 2,
+      "title": {
+        "en": "The High Seas Fleet surrenders",
+        "tr": "Açık Deniz Filosu teslim oluyor"
+      },
+      "body": {
+        "en": "On the morning of 21 November, off the Firth of Forth in Scotland, the German High Seas Fleet came in to be interned under the armistice: nine battleships, five battlecruisers, seven light cruisers and 49 destroyers under Rear-Admiral Ludwig von Reuter. The British Grand Fleet under Admiral Sir David Beatty, with American and French ships, steamed out to meet it in two long columns, guns manned in case of treachery. The fleet that Tirpitz had built to challenge British sea power, and that had fought at Jutland in 1916, was escorted into the anchorage without a shot. Later that day Beatty signalled that the German flag was to be hauled down at sunset and not hoisted again without permission. The ships were then taken to Scapa Flow in the Orkneys, where their crews were reduced to skeleton parties. U-boats began surrendering at Harwich on 20 November. In June 1919, fearing that the ships would be handed over under the peace treaty, von Reuter ordered his crews to scuttle them.",
+        "tr": "21 Kasım sabahı, İskoçya’daki Forth Körfezi açıklarında Alman Açık Deniz Filosu, mütareke gereğince gözaltına alınmak üzere geldi: Tuğamiral Ludwig von Reuter komutasında dokuz zırhlı, beş muharebe kruvazörü, yedi hafif kruvazör ve 49 muhrip. Amiral Sir David Beatty komutasındaki İngiliz Büyük Filosu, Amerikan ve Fransız gemileriyle birlikte, olası bir hileye karşı toplarının başında nöbet tutan mürettebatıyla iki uzun kol hâlinde onu karşılamaya çıktı. Tirpitz’in İngiliz deniz gücüne meydan okumak için kurduğu ve 1916’da Jutland’da savaşan filo, tek bir kurşun atılmadan demir yerine götürüldü. Aynı gün Beatty, Alman bayrağının gün batımında indirileceğini ve izin verilmeden yeniden çekilmeyeceğini bildiren bir işaret gönderdi. Gemiler daha sonra Orkney adalarındaki Scapa Flow’a götürüldü ve mürettebatları asgari düzeye indirildi. Denizaltılar ise 20 Kasım’dan itibaren Harwich’te teslim olmaya başlamıştı. Haziran 1919’da, gemilerin barış antlaşmasıyla İtilaf Devletlerine verileceğinden korkan von Reuter, mürettebatına gemileri batırmalarını emretti."
+      }
+    },
+    {
+      "date": "1918-11-25",
+      "place": {
+        "en": "Abercorn (Mbala), Northern Rhodesia",
+        "tr": "Abercorn (Mbala), Kuzey Rodezya"
+      },
+      "front": "africa",
+      "importance": 2,
+      "title": {
+        "en": "Lettow-Vorbeck lays down his arms",
+        "tr": "Lettow-Vorbeck silah bırakıyor"
+      },
+      "body": {
+        "en": "The last German force still in the field was in Africa. Since 1914 General Paul von Lettow-Vorbeck had fought a campaign of raids and retreats from German East Africa into Portuguese Mozambique and back, and in November 1918 he had just invaded Northern Rhodesia, taking the town of Kasama on 9 November. On 13 November, near the Chambeshi River, he learned of the armistice from a British message. Under its terms German forces in East Africa had to be evacuated, and the British insisted on surrender. On 25 November at Abercorn, today’s Mbala in Zambia, he formally handed over his force to Brigadier-General W. F. S. Edwards: about 155 Germans and some 1,150–1,200 African soldiers, *askaris*, with porters, women and children. He had never been defeated in the field, and he returned to Berlin in 1919 as a hero. The price of his campaign had been paid above all by Africans: tens of thousands of carriers and civilians on all sides had died, mostly from disease, hunger and exhaustion.",
+        "tr": "Hâlâ sahada olan son Alman kuvveti Afrika’daydı. General Paul von Lettow-Vorbeck 1914’ten beri Alman Doğu Afrikası’ndan Portekiz Mozambiği’ne ve geri, baskınlar ve geri çekilmelerle dolu bir harekât yürütmüştü; Kasım 1918’de Kuzey Rodezya’ya yeni girmiş ve 9 Kasım’da Kasama kasabasını ele geçirmişti. 13 Kasım’da Chambeshi Nehri yakınlarında ateşkesi bir İngiliz mesajından öğrendi. Mütarekeye göre Doğu Afrika’daki Alman kuvvetleri tahliye edilecekti; İngilizler ise teslim olmakta ısrar etti. 25 Kasım’da bugün Zambiya’da bulunan ve Mbala adını taşıyan Abercorn’da kuvvetini resmen Tuğgeneral W. F. S. Edwards’a teslim etti: yaklaşık 155 Alman ve 1.150-1.200 kadar Afrikalı asker (*askari*), yanlarında da hamallar, kadınlar ve çocuklar. Sahada hiç yenilmemişti ve 1919’da Berlin’e bir kahraman olarak döndü. Harekâtının bedelini ise en çok Afrikalılar ödemişti: her iki taraftan on binlerce hamal ve sivil, çoğu hastalık, açlık ve bitkinlik yüzünden hayatını kaybetmişti."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "western",
+      "text": {
+        "en": "On 4 November the British forced the Sambre–Oise canal; among the dead was the poet Wilfred Owen. After 11:00 on 11 November the Germans began to withdraw, and from 17 November Allied armies marched towards the Rhine. French troops entered Metz on 19 November and Strasbourg on the 22nd, the day King Albert returned to Brussels.",
+        "tr": "4 Kasım’da İngilizler Sambre-Oise kanalını geçti; ölenler arasında şair Wilfred Owen da vardı. 11 Kasım saat 11.00’den sonra Almanlar geri çekilmeye başladı; 17 Kasım’dan itibaren İtilaf orduları Ren’e doğru yürüdü. Fransız birlikleri 19 Kasım’da Metz’e, 22 Kasım’da Strazburg’a girdi; Kral Albert de aynı gün Brüksel’e döndü."
+      }
+    },
+    {
+      "front": "italian",
+      "text": {
+        "en": "After Villa Giusti Italian troops occupied the Trentino and South Tyrol up to the Brenner, Trieste and Istria, and in mid-November they entered Fiume (Rijeka). Its future, like that of Dalmatia, became a bitter quarrel between Italy and the new South Slav state.",
+        "tr": "Villa Giusti’den sonra İtalyan birlikleri Brenner’e kadar Trentino’yu ve Güney Tirol’ü, Trieste’yi ve İstria’yı işgal etti; kasım ortasında da Fiume’ye (Rijeka) girdi. Fiume’nin, tıpkı Dalmaçya gibi, geleceği İtalya ile yeni Güney Slav devleti arasında çetin bir anlaşmazlık konusu oldu."
+      }
+    },
+    {
+      "front": "balkan",
+      "text": {
+        "en": "Serbian troops had re-entered Belgrade on 1 November, and the Allied Army of the Orient reached the Danube. Romania, forced into a separate peace in May, declared war on Germany again on 10 November, the day before the armistice, and began to take over Transylvania and Bukovina.",
+        "tr": "Sırp birlikleri 1 Kasım’da Belgrad’a yeniden girmiş, İtilaf Devletlerinin Şark Ordusu Tuna’ya ulaşmıştı. Mayısta ayrı bir barışa zorlanan Romanya, mütarekeden bir gün önce, 10 Kasım’da Almanya’ya yeniden savaş ilan etti ve Transilvanya ile Bukovina’yı ele geçirmeye başladı."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "On 13 November Soviet Russia annulled the Treaty of Brest-Litovsk. As German troops prepared to leave, the Red Army moved west towards the Baltic, Belarus and Ukraine. Latvia declared independence in Riga on 18 November, and in Ukraine a rising began against the German-backed Hetman Pavlo Skoropadsky.",
+        "tr": "13 Kasım’da Sovyet Rusya Brest-Litovsk Antlaşması’nı geçersiz ilan etti. Alman birlikleri çekilmeye hazırlanırken Kızıl Ordu Baltık’a, Beyaz Rusya’ya ve Ukrayna’ya doğru batıya ilerledi. Letonya 18 Kasım’da Riga’da bağımsızlığını ilan etti; Ukrayna’da ise Almanların desteklediği Hetman Pavlo Skoropadski’ye karşı bir ayaklanma başladı."
+      }
+    },
+    {
+      "front": "caucasus",
+      "text": {
+        "en": "Under the armistice Ottoman troops began to withdraw from Transcaucasia. On 17 November a British force under General William Thomson arrived in Baku, which Ottoman and Azerbaijani troops had taken in September, and the Ottoman Army of Islam under Nuri Paşa left the city.",
+        "tr": "Mütareke gereğince Osmanlı birlikleri Kafkasya’dan çekilmeye başladı. 17 Kasım’da General William Thomson komutasındaki bir İngiliz kuvveti, Osmanlı ve Azerbaycan birliklerinin eylülde aldığı Bakü’ye geldi; Nuri Paşa komutasındaki Kafkas İslam Ordusu şehirden ayrıldı."
+      }
+    },
+    {
+      "front": "palestine",
+      "text": {
+        "en": "British, French and Arab officials divided the administration of occupied Palestine, Lebanon and Syria. On 7 November an Anglo-French declaration promised the peoples of Syria and Mesopotamia governments ‘deriving their authority from the initiative and free choice of the indigenous populations’.",
+        "tr": "İşgal altındaki Filistin, Lübnan ve Suriye’nin yönetimi İngiliz, Fransız ve Arap yetkililer arasında paylaşıldı. 7 Kasım’da yayımlanan bir İngiliz-Fransız bildirisi, Suriye ve Irak halklarına ‘otoritesini yerli halkın inisiyatifinden ve özgür seçiminden alan’ hükümetler vaat etti."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "British troops occupied Mosul in the first half of November after forcing Ali İhsan Paşa’s Sixth Army to withdraw under protest, although the city had still been in Ottoman hands when the armistice took effect. The dispute over Mosul would last until 1926.",
+        "tr": "İngiliz birlikleri, mütareke yürürlüğe girdiğinde şehir hâlâ Osmanlıların elinde olmasına rağmen, Ali İhsan Paşa’nın 6. Ordusu’nu itirazlarına aldırmadan çekilmeye zorladıktan sonra kasımın ilk yarısında Musul’u işgal etti. Musul anlaşmazlığı 1926’ya kadar sürecekti."
+      }
+    },
+    {
+      "front": "arabia",
+      "text": {
+        "en": "In Medina Fahreddin Paşa refused to accept the armistice or to hand over the city of the Prophet, despite orders from Istanbul. His hungry, sick garrison held out, cut off from the world, until January 1919.",
+        "tr": "Medine’de Fahreddin Paşa, İstanbul’dan gelen emirlere rağmen mütarekeyi tanımayı ve Peygamber’in şehrini teslim etmeyi kesinlikle reddetti. Aç ve hastalıklı garnizonu, dünyayla bütün bağlantısı kesilmiş hâlde Ocak 1919’a kadar direnmeyi sürdürdü."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "The armistice years begin",
+      "tr": "Mütareke yılları başlıyor"
+    },
+    "body": {
+      "en": "November opened the period Turks remember as the *Mütareke*, the armistice years. The men who had led the empire into the war were gone. Talat, Enver and Cemal fled on the night of 1–2 November, and the Committee of Union and Progress dissolved itself. Before leaving, Talat had encouraged trusted Unionists to set up an underground organisation, Karakol, which would later smuggle officers and arms to Anatolia. In Istanbul power shifted to the palace. Sultan Vahdeddin, who distrusted the Unionists, helped push out İzzet Paşa, and on 11 November Tevfik Paşa formed a cabinet that hoped to win lenient treatment by cooperating with the victors. In the Chamber of Deputies, members demanded that the wartime ministers be tried, and before the year was out the government set up a commission of inquiry into crimes committed during the deportations of the Armenians; its files would feed the courts-martial of 1919–20.\n\nThe army was being taken apart under the armistice. The Yıldırım Army Group was dissolved on 7 November, and its last commander, Mustafa Kemal, returned to the capital after protesting against British demands to land at Alexandretta. British troops pushed on to Mosul. In the Caucasus the Ottoman forces withdrew towards the old frontier, and in Medina Fahreddin Paşa refused to surrender.\n\nOn 13 November the Allied fleet anchored off the city. Istanbul was hungry and overcrowded with Muslim refugees from the Caucasus and the Balkans, influenza was killing thousands, and prices were many times their pre-war level. Surviving Armenian and Greek deportees began to come home, often to find their houses and lands in other hands.\n\nThe cost of the war was immense. The empire had mobilised nearly three million men; estimates of its military dead run to roughly 750,000–800,000, most of whom died of disease. Civilian losses, among Armenians, Muslims of the eastern provinces, the famine-stricken people of Syria and Lebanon, Greeks and Assyrians, ran into the millions.",
+      "tr": "Kasım ayı, Türklerin ‘Mütareke yılları’ diye hatırladığı dönemin başlangıcı oldu. İmparatorluğu savaşa sokan adamlar gitmişti. Talat, Enver ve Cemal Paşalar 1’i 2 Kasım’a bağlayan gece kaçtı; İttihat ve Terakki Cemiyeti de kendini feshetti. Talat Paşa gitmeden önce güvendiği İttihatçıları, ileride Anadolu’ya subay ve silah kaçıracak olan Karakol adlı gizli bir örgüt kurmaya teşvik etmişti. İstanbul’da iktidar saraya kaydı. İttihatçılara güvenmeyen Padişah Vahdeddin, İzzet Paşa’nın düşürülmesinde rol oynadı; 11 Kasım’da Tevfik Paşa, galiplerle iş birliği yaparak yumuşak bir muamele görmeyi umut eden bir kabine kurdu. Meclis-i Mebusan’da savaş dönemi nazırlarının yargılanması istendi; yıl bitmeden hükümet, Ermeni tehciri sırasında işlenen suçları soruşturmak üzere bir tahkik heyeti kurdu. Bu heyetin dosyaları 1919-20 divan-ı harplerine temel oluşturacaktı.\n\nOrdu mütareke hükümlerine göre dağıtılıyordu. Yıldırım Orduları Grubu 7 Kasım’da lağvedildi; son komutanı Mustafa Kemal Paşa, İngilizlerin İskenderun’a asker çıkarma talebine itiraz ettikten sonra başkente döndü. İngiliz birlikleri Musul’a kadar ilerledi. Kafkasya’da Osmanlı kuvvetleri eski sınıra doğru çekildi; Medine’de ise Fahreddin Paşa teslim olmayı reddetti.\n\n13 Kasım’da İtilaf donanması şehrin önüne demirledi. İstanbul açtı; Kafkasya’dan ve Balkanlar’dan gelen Müslüman göçmenlerle dolup taşıyordu. İspanyol nezlesi binlerce kişinin canını alıyor, fiyatlar savaş öncesinin kat kat üstünde seyrediyordu. Tehcirden sağ kurtulan Ermeniler ve Rumlar evlerine dönmeye başladı; çoğu, evlerini ve topraklarını başkalarının elinde buldu.\n\nSavaşın bedeli çok ağırdı. İmparatorluk yaklaşık üç milyon kişiyi silah altına almıştı; askerî kayıplarına ilişkin tahminler 750.000 ile 800.000 arasındadır ve bunların çoğu hastalıktan ölmüştür. Ermeniler, doğu vilayetlerinin Müslümanları, kıtlık çeken Suriye ve Lübnan halkı, Rumlar ve Süryaniler arasında sivil kayıplar milyonları buldu."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Harry R. Rudin",
+      "work": "Armistice 1918 (1944)",
+      "text": {
+        "en": "Rudin reconstructed the German road to Compiègne from German documents. He showed that it was the High Command, Ludendorff and Hindenburg, that demanded an armistice at the end of September, when it judged that the army could no longer hold, and that civilians such as Erzberger were then left to sign and to take the blame. His account undercuts the ‘stab-in-the-back’ legend, which blamed the home front and the revolution for a defeat the generals had already admitted.",
+        "tr": "Rudin, Almanya’nın Compiègne’e giden yolunu Alman belgelerine dayanarak yeniden kurdu. Eylül sonunda, ordunun artık dayanamayacağına karar verdiği anda ateşkes isteyenin Ludendorff ve Hindenburg’un başında olduğu Başkomutanlık olduğunu; imzayı atmak ve suçu üstlenmek işinin ise Erzberger gibi sivillere kaldığını gösterdi. Onun anlatısı, generallerin çoktan kabul ettiği bir yenilgiyi iç cepheye ve devrime yükleyen ‘arkadan hançerlenme’ efsanesini boşa çıkarır."
+      }
+    },
+    {
+      "historian": "Bullitt Lowry",
+      "work": "Armistice 1918 (1996)",
+      "text": {
+        "en": "Lowry studies how the Allies drew up the terms. Haig, believing the German army could still fight, favoured moderate conditions; Pershing wanted to fight on to unconditional surrender; Foch and the French insisted on the Rhine. The result, he argues, was an armistice designed to make it impossible for Germany to resume the war, and so one that settled much of the peace before the peace conference met.",
+        "tr": "Lowry, İtilaf Devletlerinin şartları nasıl hazırladığını inceler. Alman ordusunun hâlâ savaşabileceğini düşünen Haig ılımlı şartlardan yanaydı; Pershing kayıtsız şartsız teslimiyete kadar savaşmak istiyordu; Foch ve Fransızlar ise Ren’de ısrar ediyordu. Lowry’ye göre sonuç, Almanya’nın savaşa yeniden başlamasını imkânsız kılacak biçimde tasarlanmış, dolayısıyla barış konferansı toplanmadan barışın büyük kısmını belirlemiş bir mütarekeydi."
+      }
+    },
+    {
+      "historian": "Robert Gerwarth",
+      "work": "The Vanquished: Why the First World War Failed to End, 1917–1923 (2016)",
+      "text": {
+        "en": "Gerwarth argues that 11 November brought peace only to western Europe. From the Baltic to Anatolia, the collapse of the Romanov, Habsburg, Hohenzollern and Ottoman empires unleashed revolutions, civil wars, border wars and expulsions that killed millions more before 1923. For the defeated peoples the end of the war opened a violent ‘post-war’ in which paramilitary violence became part of politics.",
+        "tr": "Gerwarth, 11 Kasım’ın yalnızca Batı Avrupa’ya barış getirdiğini savunur. Baltık’tan Anadolu’ya kadar Romanov, Habsburg, Hohenzollern ve Osmanlı imparatorluklarının çöküşü; 1923’e kadar milyonlarca insanın daha ölümüne yol açan devrimleri, iç savaşları, sınır savaşlarını ve sürgünleri başlattı. Yenilen halklar için savaşın bitişi, paramiliter şiddetin siyasetin bir parçası hâline geldiği kanlı bir ‘savaş sonrası’ dönemi açtı."
+      }
+    },
+    {
+      "historian": "Andrew Mango",
+      "work": "Atatürk (1999)",
+      "text": {
+        "en": "Mango warns against reading Mustafa Kemal’s later career back into November 1918. On arriving in Istanbul, he shows, the general first sought power within the Ottoman system: he courted the Sultan, lobbied deputies against Tevfik Paşa’s cabinet and hoped to become minister of war. Only when this failed did he look to Anatolia, where the remaining army, the Unionist networks and popular fear of partition offered him a base.",
+        "tr": "Mango, Mustafa Kemal’in sonraki kariyerini Kasım 1918’e geriye doğru yansıtmaya karşı uyarır. İstanbul’a vardığında Paşa’nın önce Osmanlı düzeni içinde iktidar aradığını gösterir: Padişah’ın gözüne girmeye çalıştı, mebusları Tevfik Paşa kabinesine karşı harekete geçirmeye uğraştı ve Harbiye Nazırı olmayı umdu. Ancak bu başarısız olunca, geriye kalan ordunun, İttihatçı ağların ve halkın bölünme korkusunun ona bir dayanak sunduğu Anadolu’ya yöneldi."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "Soldiers killed in the war, all armies",
+        "tr": "Savaşta ölen askerler (bütün ordular)"
+      },
+      "value": {
+        "en": "about 9–10 million",
+        "tr": "yaklaşık 9-10 milyon"
+      },
+      "note": {
+        "en": "Estimates range from about 8.5 to over 10 million; some 20 million more were wounded.",
+        "tr": "Tahminler yaklaşık 8,5 milyon ile 10 milyonun üzeri arasında değişir; ayrıca 20 milyon kadar asker yaralandı."
+      }
+    },
+    {
+      "label": {
+        "en": "Civilian deaths caused by the war",
+        "tr": "Savaşın yol açtığı sivil ölümler"
+      },
+      "value": {
+        "en": "about 6–13 million",
+        "tr": "yaklaşık 6-13 milyon"
+      },
+      "note": {
+        "en": "Estimates vary widely with how deaths from hunger, disease, massacre and deportation are counted.",
+        "tr": "Tahminler açlık, hastalık, katliam ve sürgün kaynaklı ölümlerin nasıl hesaplandığına göre büyük farklılık gösterir."
+      }
+    },
+    {
+      "label": {
+        "en": "Deaths in the influenza pandemic, 1918–20",
+        "tr": "Grip salgınında ölenler (1918-20)"
+      },
+      "value": {
+        "en": "about 20–50 million or more",
+        "tr": "yaklaşık 20-50 milyon, belki daha fazla"
+      },
+      "note": {
+        "en": "Some estimates go as high as 100 million.",
+        "tr": "Bazı tahminler 100 milyona kadar çıkar."
+      }
+    },
+    {
+      "label": {
+        "en": "Ottoman military dead",
+        "tr": "Osmanlı askerî kayıpları (ölü)"
+      },
+      "value": {
+        "en": "roughly 750,000–800,000",
+        "tr": "yaklaşık 750.000-800.000"
+      },
+      "note": {
+        "en": "Most died of disease; estimates differ (Erickson and others).",
+        "tr": "Çoğu hastalıktan öldü; tahminler farklıdır (Erickson ve başkaları)."
+      }
+    },
+    {
+      "label": {
+        "en": "Articles in the Armistice of Compiègne",
+        "tr": "Compiègne Mütarekesi’nin madde sayısı"
+      },
+      "value": {
+        "en": "34",
+        "tr": "34"
+      },
+      "note": {
+        "en": "Valid for 36 days, then renewed until the peace treaty.",
+        "tr": "36 gün geçerliydi, barış antlaşmasına kadar yenilendi."
+      }
+    },
+    {
+      "label": {
+        "en": "Time given to the German delegates to accept",
+        "tr": "Alman delegelere kabul için tanınan süre"
+      },
+      "value": {
+        "en": "72 hours",
+        "tr": "72 saat"
+      }
+    },
+    {
+      "label": {
+        "en": "Allied warships off Istanbul, 13 November",
+        "tr": "13 Kasım’da İstanbul önlerindeki İtilaf savaş gemileri"
+      },
+      "value": {
+        "en": "about 55–60",
+        "tr": "yaklaşık 55-60"
+      },
+      "note": {
+        "en": "Figures in different sources vary.",
+        "tr": "Kaynaklardaki rakamlar farklıdır."
+      }
+    },
+    {
+      "label": {
+        "en": "German warships interned on 21 November",
+        "tr": "21 Kasım’da gözaltına alınan Alman savaş gemileri"
+      },
+      "value": {
+        "en": "70",
+        "tr": "70"
+      },
+      "note": {
+        "en": "9 battleships, 5 battlecruisers, 7 light cruisers and 49 destroyers.",
+        "tr": "9 zırhlı, 5 muharebe kruvazörü, 7 hafif kruvazör ve 49 muhrip."
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "General Armando Diaz, Italian chief of staff, ‘Victory Bulletin’",
+        "tr": "İtalyan Genelkurmay Başkanı General Armando Diaz, ‘Zafer Bildirisi’"
+      },
+      "text": {
+        "en": "The remnants of what was one of the most powerful armies in the world are retreating in disorder and without hope up the valleys they had descended with proud confidence.",
+        "tr": "Dünyanın en güçlü ordularından biri olan ordunun kalıntıları, bir zamanlar gururlu bir özgüvenle indikleri vadileri şimdi dağınık ve umutsuz biçimde geri tırmanıyor."
+      },
+      "original": "I resti di quello che fu uno dei più potenti eserciti del mondo risalgono in disordine e senza speranza le valli, che avevano discese con orgogliosa sicurezza.",
+      "date": "1918-11-04",
+      "source": "Comando Supremo, war bulletin no. 1268 (‘Bollettino della Vittoria’), signed by Armando Diaz, 4 November 1918",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Philipp Scheidemann, from a window of the Reichstag",
+        "tr": "Philipp Scheidemann, Reichstag binasının bir penceresinden"
+      },
+      "text": {
+        "en": "The old and rotten, the monarchy, has collapsed. Long live the new! Long live the German Republic!",
+        "tr": "Eski ve çürümüş olan, monarşi, çöktü. Yaşasın yeni olan! Yaşasın Alman Cumhuriyeti!"
+      },
+      "original": "Das Alte und Morsche, die Monarchie ist zusammengebrochen. Es lebe das Neue! Es lebe die deutsche Republik!",
+      "date": "1918-11-09",
+      "source": "Philipp Scheidemann, Memoiren eines Sozialdemokraten (1928), vol. II; no verbatim record was made at the time, and versions differ",
+      "reliability": "memoir"
+    },
+    {
+      "speaker": {
+        "en": "Karl Liebknecht, from a balcony of the Berlin Palace",
+        "tr": "Karl Liebknecht, Berlin Sarayı’nın bir balkonundan"
+      },
+      "text": {
+        "en": "I proclaim the free socialist Republic of Germany.",
+        "tr": "Özgür sosyalist Almanya Cumhuriyeti’ni ilan ediyorum."
+      },
+      "original": "Ich proklamiere die freie sozialistische Republik Deutschland.",
+      "date": "1918-11-09",
+      "source": "As reported in the Berlin press of 10 November 1918",
+      "reliability": "reported"
+    },
+    {
+      "speaker": {
+        "en": "Declaration of the German delegates, read by Matthias Erzberger at the signing",
+        "tr": "Alman delegelerin imza sırasında Matthias Erzberger’in okuduğu bildirisi"
+      },
+      "text": {
+        "en": "The German people, which for fifty months has defied a world of enemies, will preserve its freedom and unity despite every kind of force. A people of seventy millions suffers, but it does not die.",
+        "tr": "Elli ay boyunca bir düşmanlar dünyasına kafa tutan Alman halkı, her türlü zora rağmen özgürlüğünü ve birliğini koruyacaktır. Yetmiş milyonluk bir halk acı çeker, ama ölmez."
+      },
+      "original": "Das deutsche Volk, das 50 Monate lang einer Welt von Feinden getrotzt hat, wird ungeachtet jeder Gewalt seine Freiheit und Einheit wahren. Ein Volk von 70 Millionen leidet, aber es stirbt nicht.",
+      "date": "1918-11-11",
+      "source": "Declaration of the German plenipotentiaries, Compiègne, 11 November 1918; text in Erzberger, Erlebnisse im Weltkrieg (1920)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Emperor Karl I, proclamation of 11 November",
+        "tr": "İmparator I. Karl, 11 Kasım bildirisi"
+      },
+      "text": {
+        "en": "Filled as ever with unchanging love for all My peoples, I will not set My person as an obstacle to their free development… I renounce all participation in the affairs of state.",
+        "tr": "Bütün halklarıma karşı her zamanki gibi değişmez bir sevgiyle dolu olarak, onların özgürce gelişmesinin önüne şahsımı bir engel olarak koymak istemiyorum… Devlet işlerine her türlü katılımdan vazgeçiyorum."
+      },
+      "original": "Nach wie vor von unwandelbarer Liebe für alle Meine Völker erfüllt, will Ich ihrer freien Entfaltung Meine Person nicht als Hindernis entgegenstellen … verzichte Ich auf jeden Anteil an den Staatsgeschäften.",
+      "date": "1918-11-11",
+      "source": "Proclamation of Emperor Karl I, Schönbrunn, 11 November 1918 (Wiener Zeitung, extra edition)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Mustafa Kemal Paşa, on seeing the Allied fleet from Haydarpaşa",
+        "tr": "Mustafa Kemal Paşa, Haydarpaşa’dan İtilaf donanmasını görünce"
+      },
+      "text": {
+        "en": "They will go as they came.",
+        "tr": "Geldikleri gibi giderler."
+      },
+      "original": "Geldikleri gibi giderler.",
+      "date": "1918-11-13",
+      "source": "Attributed to Mustafa Kemal in the later recollections of his aide Cevat Abbas (Gürer); not recorded at the time",
+      "reliability": "reported"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "The German army was never defeated; it was ‘stabbed in the back’ by revolutionaries at home.",
+        "tr": "Alman ordusu hiç yenilmedi; iç cephedeki devrimciler tarafından ‘arkadan hançerlendi’."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "Ludendorff and Hindenburg themselves demanded an armistice on 29 September 1918, weeks before the revolution, because the army was losing ground every week, had no reserves and could not stop the Allied offensives. The mutiny at Kiel followed the military collapse; it did not cause it. The legend was spread after the war by the generals, above all in Hindenburg’s testimony to a parliamentary inquiry in November 1919, and later exploited by the Nazis.",
+        "tr": "Bizzat Ludendorff ve Hindenburg, devrimden haftalar önce, 29 Eylül 1918’de ateşkes istemişti; çünkü ordu her hafta toprak kaybediyor, ihtiyatı kalmamıştı ve İtilaf taarruzlarını durduramıyordu. Kiel isyanı askerî çöküşün sonucuydu, sebebi değil. Efsaneyi savaştan sonra başta Hindenburg’un Kasım 1919’da bir meclis soruşturma komisyonundaki ifadesi olmak üzere generaller yaydı; daha sonra da Naziler istismar etti."
+      }
+    },
+    {
+      "claim": {
+        "en": "The Armistice was signed at the eleventh hour of the eleventh day of the eleventh month.",
+        "tr": "Mütareke on birinci ayın on birinci gününün on birinci saatinde imzalandı."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "It was signed in Foch’s railway carriage between about 05:10 and 05:20 on 11 November, and dated five o’clock. The ceasefire came into force six hours later, at 11:00 Paris time, to give time for the news to reach every unit. In those six hours thousands more men were killed or wounded, because many commanders kept attacking until the last minute.",
+        "tr": "Mütareke 11 Kasım’da Foch’un vagonunda saat 05.10 ile 05.20 arasında imzalandı ve belgeye saat beş tarihi atıldı. Ateşkes, haberin bütün birliklere ulaşabilmesi için altı saat sonra, Paris saatiyle 11.00’de yürürlüğe girdi. Bu altı saat içinde binlerce asker daha öldü ya da yaralandı; çünkü birçok komutan son dakikaya kadar saldırmayı sürdürdü."
+      }
+    },
+    {
+      "claim": {
+        "en": "The First World War ended everywhere on 11 November 1918.",
+        "tr": "Birinci Dünya Savaşı 11 Kasım 1918’de her yerde sona erdi."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "11 November ended the fighting on the Western Front. Bulgaria, the Ottoman Empire and Austria-Hungary had already signed their own armistices, and in East Africa Lettow-Vorbeck’s force fought on until it heard the news on 13 November. Legally the war ended only with the peace treaties: Versailles in 1919, and for Turkey the Treaty of Lausanne in 1923. Across Eastern Europe, Russia and Anatolia fighting went on for years.",
+        "tr": "11 Kasım, Batı Cephesi’ndeki çarpışmaları sona erdirdi. Bulgaristan, Osmanlı Devleti ve Avusturya-Macaristan kendi mütarekelerini daha önce imzalamıştı; Doğu Afrika’da ise Lettow-Vorbeck’in kuvveti haberi 13 Kasım’da alana kadar savaşmayı sürdürdü. Hukuken savaş ancak barış antlaşmalarıyla sona erdi: 1919’da Versay, Türkiye için ise 1923’te Lozan. Doğu Avrupa’da, Rusya’da ve Anadolu’da çarpışmalar yıllarca sürdü."
+      }
+    },
+    {
+      "claim": {
+        "en": "On seeing the Allied fleet, Mustafa Kemal said: ‘They will go as they came.’",
+        "tr": "Mustafa Kemal Paşa İtilaf donanmasını görünce ‘Geldikleri gibi giderler’ dedi."
+      },
+      "verdict": "disputed",
+      "explanation": {
+        "en": "The words are among the most quoted in modern Turkish history, but they rest on the later recollections of his aide Cevat Abbas (Gürer), not on any record made in November 1918. They may well be authentic, and they fit what Mustafa Kemal went on to do, but they cannot be verified. What is documented about his first weeks in the capital shows him working within Istanbul politics.",
+        "tr": "Bu söz modern Türk tarihinin en çok alıntılanan sözlerinden biridir; ancak Kasım 1918’de tutulmuş herhangi bir kayda değil, yaveri Cevat Abbas’ın (Gürer) sonraki hatıralarına dayanır. Gerçek olması pekâlâ mümkündür ve Mustafa Kemal’in sonra yaptıklarıyla da örtüşür; ama doğrulanamaz. Başkentteki ilk haftalarına dair belgelenmiş bilgiler ise onun önce İstanbul siyaseti içinde hareket ettiğini gösterir."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Ferdinand Foch",
+        "tr": "Ferdinand Foch"
+      },
+      "role": {
+        "en": "Marshal of France and Allied commander-in-chief; presented the armistice terms and signed at Compiègne",
+        "tr": "Fransa mareşali ve İtilaf başkomutanı; mütareke şartlarını sundu ve Compiègne’de imzaladı"
+      }
+    },
+    {
+      "name": {
+        "en": "Matthias Erzberger",
+        "tr": "Matthias Erzberger"
+      },
+      "role": {
+        "en": "Centre Party politician who led the German delegation; murdered by nationalists in 1921",
+        "tr": "Alman heyetine başkanlık eden Merkez Partisi siyasetçisi; 1921’de milliyetçiler tarafından öldürüldü"
+      }
+    },
+    {
+      "name": {
+        "en": "Rosslyn Wemyss",
+        "tr": "Rosslyn Wemyss"
+      },
+      "role": {
+        "en": "British First Sea Lord; signed the armistice for the Allies with Foch",
+        "tr": "İngiliz Deniz Kuvvetleri Komutanı; mütarekeyi Foch ile birlikte İtilaf Devletleri adına imzaladı"
+      }
+    },
+    {
+      "name": {
+        "en": "Wilhelm II",
+        "tr": "II. Wilhelm"
+      },
+      "role": {
+        "en": "German Emperor; his abdication was announced on 9 November and he fled to the Netherlands",
+        "tr": "Alman İmparatoru; 9 Kasım’da tahttan çekildiği duyuruldu, Hollanda’ya kaçtı"
+      }
+    },
+    {
+      "name": {
+        "en": "Friedrich Ebert",
+        "tr": "Friedrich Ebert"
+      },
+      "role": {
+        "en": "Social Democrat leader; chancellor from 9 November, later first president of the German Republic",
+        "tr": "Sosyal Demokrat lider; 9 Kasım’dan itibaren şansölye, sonra Alman Cumhuriyeti’nin ilk cumhurbaşkanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Philipp Scheidemann",
+        "tr": "Philipp Scheidemann"
+      },
+      "role": {
+        "en": "Social Democrat who proclaimed the German Republic from the Reichstag",
+        "tr": "Alman Cumhuriyeti’ni Reichstag’dan ilan eden Sosyal Demokrat"
+      }
+    },
+    {
+      "name": {
+        "en": "Karl Liebknecht",
+        "tr": "Karl Liebknecht"
+      },
+      "role": {
+        "en": "Spartacist leader who proclaimed a ‘free socialist republic’ from the Berlin Palace",
+        "tr": "Berlin Sarayı’ndan ‘özgür sosyalist cumhuriyet’ ilan eden Spartakist lider"
+      }
+    },
+    {
+      "name": {
+        "en": "Karl I",
+        "tr": "I. Karl"
+      },
+      "role": {
+        "en": "Last Habsburg emperor; renounced any part in state affairs on 11 November",
+        "tr": "Son Habsburg imparatoru; 11 Kasım’da devlet işlerine her türlü katılımdan vazgeçti"
+      }
+    },
+    {
+      "name": {
+        "en": "Józef Piłsudski",
+        "tr": "Józef Piłsudski"
+      },
+      "role": {
+        "en": "Given command of Poland’s forces on 11 November; Provisional Chief of State from 22 November",
+        "tr": "11 Kasım’da Polonya kuvvetlerinin komutasını aldı; 22 Kasım’dan itibaren Geçici Devlet Başkanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Talat Paşa",
+        "tr": "Talat Paşa"
+      },
+      "role": {
+        "en": "Former Grand Vizier and CUP leader; fled Istanbul with Enver and Cemal on 1–2 November",
+        "tr": "Eski sadrazam ve İttihat ve Terakki lideri; 1-2 Kasım gecesi Enver ve Cemal ile İstanbul’dan kaçtı"
+      }
+    },
+    {
+      "name": {
+        "en": "Mustafa Kemal Paşa",
+        "tr": "Mustafa Kemal Paşa"
+      },
+      "role": {
+        "en": "Last commander of the Yıldırım Army Group; arrived in Istanbul on 13 November",
+        "tr": "Yıldırım Orduları Grubu’nun son komutanı; 13 Kasım’da İstanbul’a geldi"
+      }
+    },
+    {
+      "name": {
+        "en": "Paul von Lettow-Vorbeck",
+        "tr": "Paul von Lettow-Vorbeck"
+      },
+      "role": {
+        "en": "German commander in East Africa; surrendered undefeated at Abercorn on 25 November",
+        "tr": "Doğu Afrika’daki Alman komutan; 25 Kasım’da Abercorn’da yenilmeden teslim oldu"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Armistice",
+        "tr": "Mütareke (ateşkes)"
+      },
+      "definition": {
+        "en": "An agreement to stop fighting while peace is negotiated. It is not a peace treaty, but in 1918 its terms were made so severe that Germany could not resume the war.",
+        "tr": "Barış görüşülürken çarpışmaların durdurulması için yapılan anlaşma. Bir barış antlaşması değildir; ama 1918’de şartları, Almanya’nın savaşa yeniden başlayamayacağı kadar ağır tutuldu."
+      }
+    },
+    {
+      "term": {
+        "en": "Workers’ and soldiers’ councils",
+        "tr": "İşçi ve asker konseyleri"
+      },
+      "definition": {
+        "en": "Elected committees (*Räte* in German, ‘soviets’ in Russian) that took over local power in the revolutions of 1917–18.",
+        "tr": "1917-18 devrimlerinde yerel yönetimi ele geçiren seçilmiş kurullar; Almancada *Räte*, Rusçada ‘sovyet’ denir."
+      }
+    },
+    {
+      "term": {
+        "en": "Spartacus League",
+        "tr": "Spartakist Birliği"
+      },
+      "definition": {
+        "en": "The revolutionary socialist group led by Karl Liebknecht and Rosa Luxemburg; at the turn of 1918–19 it founded the Communist Party of Germany.",
+        "tr": "Karl Liebknecht ve Rosa Luxemburg önderliğindeki devrimci sosyalist grup; 1918’in sonu ile 1919’un başında Almanya Komünist Partisi’ni kurdu."
+      }
+    },
+    {
+      "term": {
+        "en": "The armistice years (Mütareke)",
+        "tr": "Mütareke dönemi"
+      },
+      "definition": {
+        "en": "In Turkish memory, the years from the Armistice of Mudros in 1918 to the liberation of Istanbul in 1923, when Allied forces controlled the capital.",
+        "tr": "Türk hafızasında, 1918’deki Mondros Mütarekesi’nden 1923’te İstanbul’un kurtuluşuna kadar, İtilaf kuvvetlerinin başkenti denetim altında tuttuğu yıllar."
+      }
+    },
+    {
+      "term": {
+        "en": "Askari",
+        "tr": "Askari"
+      },
+      "definition": {
+        "en": "An African soldier serving in a European colonial army in East Africa, from the Swahili and Arabic word for ‘soldier’.",
+        "tr": "Doğu Afrika’da bir Avrupa sömürge ordusunda hizmet eden Afrikalı asker; Svahili ve Arapçada ‘asker’ anlamına gelen kelimeden."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "document",
+      "title": "Armistice Convention between the Allies and Germany, Compiègne, 11 November 1918 (34 articles)",
+      "year": "1918"
+    },
+    {
+      "type": "document",
+      "title": "Armistice between the Allied and Associated Powers and Austria-Hungary, Villa Giusti, 3 November 1918",
+      "year": "1918"
+    },
+    {
+      "type": "document",
+      "title": "Declaration of the German plenipotentiaries at the signing of the armistice, 11 November 1918",
+      "year": "1918"
+    },
+    {
+      "type": "document",
+      "author": "Emperor Karl I",
+      "title": "Proclamation of 11 November 1918, Schönbrunn (Wiener Zeitung, extra edition)",
+      "year": "1918"
+    },
+    {
+      "type": "document",
+      "author": "Armando Diaz",
+      "title": "Comando Supremo, war bulletin no. 1268 (‘Bollettino della Vittoria’), 4 November 1918",
+      "year": "1918"
+    },
+    {
+      "type": "document",
+      "title": "Anglo-French Declaration on Syria and Mesopotamia, 7 November 1918",
+      "year": "1918"
+    },
+    {
+      "type": "book",
+      "author": "Ferdinand Foch",
+      "title": "The Memoirs of Marshal Foch (trans. T. Bentley Mott)",
+      "year": "1931",
+      "publisher": "Doubleday, Doran"
+    },
+    {
+      "type": "book",
+      "author": "Matthias Erzberger",
+      "title": "Erlebnisse im Weltkrieg",
+      "year": "1920",
+      "publisher": "Deutsche Verlags-Anstalt"
+    },
+    {
+      "type": "book",
+      "author": "Philipp Scheidemann",
+      "title": "Memoiren eines Sozialdemokraten, 2 vols.",
+      "year": "1928",
+      "publisher": "Carl Reissner"
+    },
+    {
+      "type": "book",
+      "author": "Paul von Lettow-Vorbeck",
+      "title": "My Reminiscences of East Africa",
+      "year": "1920",
+      "publisher": "Hurst & Blackett"
+    },
+    {
+      "type": "book",
+      "author": "Harry R. Rudin",
+      "title": "Armistice 1918",
+      "year": "1944",
+      "publisher": "Yale University Press"
+    },
+    {
+      "type": "book",
+      "author": "Bullitt Lowry",
+      "title": "Armistice 1918",
+      "year": "1996",
+      "publisher": "Kent State University Press"
+    },
+    {
+      "type": "book",
+      "author": "David Stevenson",
+      "title": "With Our Backs to the Wall: Victory and Defeat in 1918",
+      "year": "2011",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Robert Gerwarth",
+      "title": "The Vanquished: Why the First World War Failed to End, 1917–1923",
+      "year": "2016",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Robert Gerwarth",
+      "title": "November 1918: The German Revolution",
+      "year": "2020",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Alexander Watson",
+      "title": "Ring of Steel: Germany and Austria-Hungary at War, 1914–1918",
+      "year": "2014",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Daniel Horn",
+      "title": "The German Naval Mutinies of World War I",
+      "year": "1969",
+      "publisher": "Rutgers University Press"
+    },
+    {
+      "type": "book",
+      "author": "Mark Thompson",
+      "title": "The White War: Life and Death on the Italian Front 1915–1919",
+      "year": "2008",
+      "publisher": "Faber and Faber"
+    },
+    {
+      "type": "book",
+      "author": "Pieter M. Judson",
+      "title": "The Habsburg Empire: A New History",
+      "year": "2016",
+      "publisher": "Harvard University Press"
+    },
+    {
+      "type": "book",
+      "author": "Norman Davies",
+      "title": "God’s Playground: A History of Poland, vol. II",
+      "year": "1981",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Joseph E. Persico",
+      "title": "Eleventh Month, Eleventh Day, Eleventh Hour: Armistice Day, 1918",
+      "year": "2004",
+      "publisher": "Random House"
+    },
+    {
+      "type": "book",
+      "author": "Paul G. Halpern",
+      "title": "A Naval History of World War I",
+      "year": "1994",
+      "publisher": "Naval Institute Press"
+    },
+    {
+      "type": "book",
+      "author": "Hew Strachan",
+      "title": "The First World War in Africa",
+      "year": "2004",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Edward Paice",
+      "title": "Tip and Run: The Untold Tragedy of the Great War in Africa",
+      "year": "2007",
+      "publisher": "Weidenfeld & Nicolson"
+    },
+    {
+      "type": "book",
+      "author": "John M. Barry",
+      "title": "The Great Influenza: The Story of the Deadliest Pandemic in History",
+      "year": "2004",
+      "publisher": "Viking"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Erik-Jan Zürcher",
+      "title": "Turkey: A Modern History (3rd ed.)",
+      "year": "2004",
+      "publisher": "I. B. Tauris"
+    },
+    {
+      "type": "book",
+      "author": "Erik-Jan Zürcher",
+      "title": "The Unionist Factor: The Role of the Committee of Union and Progress in the Turkish National Movement, 1905–1926",
+      "year": "1984",
+      "publisher": "Brill"
+    },
+    {
+      "type": "book",
+      "author": "M. Şükrü Hanioğlu",
+      "title": "Atatürk: An Intellectual Biography",
+      "year": "2011",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "book",
+      "author": "Andrew Mango",
+      "title": "Atatürk",
+      "year": "1999",
+      "publisher": "John Murray"
+    },
+    {
+      "type": "book",
+      "author": "Nur Bilge Criss",
+      "title": "Istanbul under Allied Occupation, 1918–1923",
+      "year": "1999",
+      "publisher": "Brill"
+    },
+    {
+      "type": "book",
+      "author": "Michael A. Reynolds",
+      "title": "Shattering Empires: The Clash and Collapse of the Ottoman and Russian Empires, 1908–1918",
+      "year": "2011",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Ordered to Die: A History of the Ottoman Army in the First World War",
+      "year": "2001",
+      "publisher": "Greenwood Press"
+    },
+    {
+      "type": "article",
+      "author": "Gwynne Dyer",
+      "title": "The Turkish Armistice of 1918: 2 – A Lost Opportunity: The Armistice Negotiations of Moudros",
+      "year": "1972",
+      "publisher": "Middle Eastern Studies 8:3"
+    },
+    {
+      "type": "article",
+      "author": "Antoine Prost",
+      "title": "The Dead, in Jay Winter (ed.), The Cambridge History of the First World War, vol. III",
+      "year": "2014",
+      "publisher": "Cambridge University Press"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "The Eleventh Hour",
+      "tr": "On Birinci Saat"
+    },
+    "logline": {
+      "en": "In a railway carriage hidden in a French forest, the war on the Western Front is ended at five in the morning and stops at eleven, and two days later an enemy fleet anchors off Istanbul.",
+      "tr": "Bir Fransız ormanında saklı bir vagonda Batı Cephesi’ndeki savaş sabah beşte bitirilir, saat on birde durur; iki gün sonra da bir düşman donanması İstanbul önlerine demirler."
+    },
+    "focus": "The armistice talks and signing in Marshal Foch’s railway carriage in the forest of Compiègne, 8–11 November 1918, and the silence at 11:00, with a closing image of the Allied fleet off Istanbul on 13 November. It is the war’s defining development and the one this whole site builds towards. Foch’s two spoken lines follow the minutes of the first meeting as given in his memoirs (reliability: memoir); Erzberger’s line is from the German declaration he read at the signing (documented). Foch’s reported ‘Très bien’, Gunther’s last charge and Mustafa Kemal’s ‘They will go as they came’ are given in narration with their sources made clear, because they rest on later accounts, not on contemporary records.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "Forest of Compiègne near Rethondes: two trains on parallel sidings in a clearing",
+        "place": {
+          "en": "Forest of Compiègne",
+          "tr": "Compiègne ormanı"
+        },
+        "date": "1918-11-08",
+        "time": "dawn",
+        "weather": "fog",
+        "visual": "Dawn fog hangs between tall bare trees; wet leaves cover the ground. Two trains stand on parallel sidings a short distance apart, built as spurs for railway guns, their lamps haloed in the mist. French sentries in horizon-blue greatcoats and Adrian helmets stand motionless beside a path of duckboards laid between the trains. Slow crane shot down through dripping branches to a single lit carriage window. Somewhere a locomotive hisses.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Forest of Compiègne, near Rethondes. 8 November 1918.",
+            "tr": "Compiègne ormanı, Rethondes yakınları. 8 Kasım 1918."
+          },
+          {
+            "who": "narrator",
+            "en": "In one train waits Marshal Foch. The other has brought a German delegation through the lines under a white flag.",
+            "tr": "Trenlerden birinde Mareşal Foch bekliyor. Öteki, beyaz bayrakla cephe hattını geçen bir Alman heyetini getirdi."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "Foch’s office carriage: a converted dining car with a long table, maps on the walls",
+        "place": {
+          "en": "Forest of Compiègne",
+          "tr": "Compiègne ormanı"
+        },
+        "date": "1918-11-08",
+        "time": "day",
+        "weather": "rain",
+        "visual": "Rain streaks the carriage windows. Inside, a long table under electric lamps, maps pinned to the panelled walls. Foch, small and upright, stands on one side with Weygand and Admiral Wemyss, whose monocle catches the light; facing them, Erzberger and Oberndorff in dark civilian coats. Close-ups alternate between Foch’s still face and Erzberger’s, as Weygand lays a typed document on the table.",
+        "cast": [
+          {
+            "id": "foch",
+            "name": "Marshal Ferdinand Foch",
+            "look": "Allied commander-in-chief, 67; short and wiry, thick grey moustache, horizon-blue uniform, képi with gold oak-leaf embroidery"
+          },
+          {
+            "id": "weygand",
+            "name": "General Maxime Weygand",
+            "look": "Foch’s chief of staff, 51; thin and sharp-featured, small moustache, horizon-blue uniform, riding boots"
+          },
+          {
+            "id": "wemyss",
+            "name": "Admiral Sir Rosslyn Wemyss",
+            "look": "British First Sea Lord, 54; tall, balding, monocle, dark-blue naval uniform with broad gold cuff lace"
+          },
+          {
+            "id": "erzberger",
+            "name": "Matthias Erzberger",
+            "look": "German state secretary, 43; stout, round face, small moustache, spectacles, dark civilian suit and overcoat"
+          },
+          {
+            "id": "oberndorff",
+            "name": "Count Alfred von Oberndorff",
+            "look": "German diplomat, 48; tall, grey-haired, dark civilian clothes"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Nine o’clock. Erzberger says the Germans have come to receive the Allies’ proposals for an armistice.",
+            "tr": "Saat dokuz. Erzberger, İtilaf Devletlerinin ateşkes önerilerini almaya geldiklerini söylüyor."
+          },
+          {
+            "who": "foch",
+            "en": "I have no proposals to make.",
+            "tr": "Yapacak hiçbir önerim yok.",
+            "source": "Foch’s account of the meeting of 8 November 1918, following its minutes, in The Memoirs of Marshal Foch (1931)",
+            "reliability": "memoir"
+          },
+          {
+            "who": "foch",
+            "en": "Do you ask for an armistice? If you do, I can inform you of the conditions under which it can be obtained.",
+            "tr": "Ateşkes mi istiyorsunuz? İstiyorsanız, hangi şartlarla elde edilebileceğini size bildirebilirim.",
+            "source": "Foch’s account of the meeting of 8 November 1918, following its minutes, in The Memoirs of Marshal Foch (1931)",
+            "reliability": "memoir"
+          },
+          {
+            "who": "narrator",
+            "en": "The Germans declare that they ask for an armistice. General Weygand reads out the terms.",
+            "tr": "Almanlar ateşkes istediklerini açıklıyor. General Weygand şartları okuyor."
+          },
+          {
+            "who": "narrator",
+            "en": "They have 72 hours to answer.",
+            "tr": "Cevap vermek için 72 saatleri var."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "The German delegation’s train in the forest, waiting",
+        "place": {
+          "en": "Forest of Compiègne",
+          "tr": "Compiègne ormanı"
+        },
+        "date": "1918-11-10",
+        "time": "night",
+        "weather": "rain",
+        "visual": "Night rain drums on the carriage roof. In a dim compartment Erzberger paces between a table of papers and the window, where only black trees are visible. An orderly brings a telegram form; Erzberger reads it under a small lamp, then sits heavily. Cutaway: an inked map of Germany on which red flags spring up city by city, and a lone car crossing a border barrier in the dark.",
+        "cast": [
+          {
+            "id": "erzberger",
+            "name": "Matthias Erzberger",
+            "look": "43; stout, spectacles, small moustache, dark suit, tie loosened"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "While they wait, Germany falls apart. A republic is proclaimed in Berlin, and the Kaiser flees to Holland.",
+            "tr": "Onlar beklerken Almanya çöküyor. Berlin’de cumhuriyet ilan ediliyor, Kayzer Hollanda’ya kaçıyor."
+          },
+          {
+            "who": "narrator",
+            "en": "On the evening of 10 November the new government’s answer arrives: sign.",
+            "tr": "10 Kasım akşamı yeni hükümetin cevabı geliyor: İmzalayın."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Foch’s office carriage during the final session and the signing",
+        "place": {
+          "en": "Forest of Compiègne",
+          "tr": "Compiègne ormanı"
+        },
+        "date": "1918-11-11",
+        "time": "night",
+        "weather": "fog",
+        "visual": "Past two in the morning. Lamplight, tobacco smoke, cold cups of coffee. The two delegations sit on either side of the long table, going through the typed articles page by page. Just after five, the final text lies in the centre; close-ups of pens as Foch and Wemyss sign, then the four Germans. Erzberger rises with a sheet of paper and reads; Foch listens without expression, then turns away. Outside, the first grey light seeps into the fog.",
+        "cast": [
+          {
+            "id": "foch",
+            "name": "Marshal Ferdinand Foch",
+            "look": "67; short, grey moustache, horizon-blue uniform"
+          },
+          {
+            "id": "wemyss",
+            "name": "Admiral Sir Rosslyn Wemyss",
+            "look": "54; tall, monocle, dark naval uniform"
+          },
+          {
+            "id": "erzberger",
+            "name": "Matthias Erzberger",
+            "look": "43; stout, spectacles, dark suit"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "11 November 1918, about 05:10. Hostilities to cease at 11:00, Paris time.",
+            "tr": "11 Kasım 1918, saat 05.10 sularında. Çarpışmalar Paris saatiyle 11.00’de sona erecek.",
+            "source": "Armistice Convention, Compiègne, 11 November 1918",
+            "reliability": "documented"
+          },
+          {
+            "who": "erzberger",
+            "en": "A people of seventy millions suffers, but it does not die.",
+            "tr": "Yetmiş milyonluk bir halk acı çeker, ama ölmez.",
+            "source": "Declaration of the German plenipotentiaries, read by Erzberger at the signing, 11 November 1918",
+            "reliability": "documented"
+          },
+          {
+            "who": "narrator",
+            "en": "By one account, Foch answered only: ‘Très bien.’",
+            "tr": "Bir anlatıma göre Foch yalnızca ‘Très bien’ (Pekâlâ) diye cevap verdi."
+          },
+          {
+            "who": "narrator",
+            "en": "Six hours remain. On the front, the killing goes on.",
+            "tr": "Altı saat kaldı. Cephede ise ölüm sürüyor."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "A foggy hillside in the Meuse sector near Chaumont-devant-Damvillers, American lines facing a German machine-gun post",
+        "place": {
+          "en": "Meuse sector",
+          "tr": "Meuse kesimi"
+        },
+        "date": "1918-11-11",
+        "time": "day",
+        "weather": "fog",
+        "visual": "Fog over a slope of shattered trees and wet grass. American soldiers in flat steel helmets crouch in a sunken road; an officer holds a pocket watch whose hands stand at 10:59. One soldier rises and runs uphill with his bayonet fixed; ahead, grey shapes behind a machine gun rise and wave their arms. A short burst, and the running figure drops out of frame, seen only as a silhouette in the mist. Close-up of the watch: the minute hand touches eleven. Silence; then, one by one, men stand up in the open.",
+        "cast": [
+          {
+            "id": "gunther",
+            "name": "Private Henry Gunther",
+            "look": "US soldier of the 313th Infantry, 23; olive-drab uniform, flat steel helmet, rifle with fixed bayonet"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Near Chaumont-devant-Damvillers, 10:59.",
+            "tr": "Chaumont-devant-Damvillers yakınları, saat 10.59."
+          },
+          {
+            "who": "narrator",
+            "en": "Private Henry Gunther of Baltimore charges a German machine-gun post. Witnesses said the Germans tried to wave him back before they fired.",
+            "tr": "Baltimore’lu er Henry Gunther bir Alman makineli tüfek mevziine hücum ediyor. Tanıklara göre Almanlar ateş etmeden önce onu el kol işaretleriyle geri çevirmeye çalıştı."
+          },
+          {
+            "who": "caption",
+            "en": "11:00.",
+            "tr": "11.00."
+          },
+          {
+            "who": "narrator",
+            "en": "After four years and three months, the Western Front falls silent.",
+            "tr": "Dört yıl üç ayın ardından Batı Cephesi’nde silahlar susuyor."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "Istanbul: the Bosphorus off Dolmabahçe filled with Allied warships, seen from the quay of Haydarpaşa station",
+        "place": {
+          "en": "Istanbul",
+          "tr": "İstanbul"
+        },
+        "date": "1918-11-13",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "A grey sky over the Bosphorus. Wide shot: rows of warships, their dark hulls and funnels trailing smoke, anchored before the white façade of Dolmabahçe Palace, with the minarets of the old city beyond. Reverse shot from the quay of Haydarpaşa station: a train has just come in, and a lean officer in a long greatcoat and kalpak stands apart from the crowd, looking across the water. The camera holds on his silhouette against the fleet, then rises slowly over the city.",
+        "cast": [
+          {
+            "id": "kemal",
+            "name": "Mustafa Kemal Paşa",
+            "look": "Last commander of the Yıldırım Army Group, 37; lean and straight-backed, pale eyes, khaki uniform, long greatcoat, grey kalpak"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Istanbul, 13 November 1918.",
+            "tr": "İstanbul, 13 Kasım 1918."
+          },
+          {
+            "who": "narrator",
+            "en": "Two days after the armistice in France, some sixty Allied warships anchor in the Bosphorus.",
+            "tr": "Fransa’daki mütarekeden iki gün sonra altmış kadar İtilaf savaş gemisi Boğaz’a demirliyor."
+          },
+          {
+            "who": "narrator",
+            "en": "At Haydarpaşa, Mustafa Kemal steps off the train from Adana. Years later his aide recalled his words: ‘They will go as they came.’",
+            "tr": "Mustafa Kemal Paşa Adana’dan gelen trenden Haydarpaşa’da iniyor. Yaverinin yıllar sonraki anlatımına göre şöyle demişti: ‘Geldikleri gibi giderler.’"
+          },
+          {
+            "who": "narrator",
+            "en": "The war was over. The struggle over what would remain of the Ottoman lands had only begun.",
+            "tr": "Savaş bitmişti. Osmanlı topraklarından geriye ne kalacağı mücadelesi ise daha yeni başlıyordu."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -91,3 +91,37 @@ by the chapter authors as not re-checked online; the fact-check pass must review
 - Omitted: "Friends in past and friends forever" signal, cigarette-case story at Kiel, Kaiser's "Jetzt oder nie"
   marginalia (July), German original of Franz Joseph's words, Red Week and riot death totals, Venizelos–Said Halim
   meeting plan, Kaiser's cancelled funeral trip. No Ortaylı/Şengör voice (no firm June 1914 citation).
+
+## 1914-07
+- No web checks. Quote wordings rest on Clark, Albertini and Geiss: Giesl's report to Berchtold (23 July), the
+  Kaiser's marginal note on the Serbian reply (28 July), the note's point 6 and deadline sentence, the Serbian reply
+  on point 6, the declaration-of-war telegram. Several details of the partial draft corrected.
+
+## 1915-04
+- No web checks. Spot-check: Yeni Mecmua publication details for Mustafa Kemal's 1918 Ruşen Eşref interview
+  (his two quotes marked memoir); the Cmd. 671 reference; first-day Anzac figures; Kumkale details.
+  Voices: Uyar, Akçam, Halaçoğlu (no citable Ortaylı/Şengör statement for April 1915).
+
+## 1915-05
+- No web checks. Recheck: Fisher's resignation letter wording; Asquith's "In the King's name" note; Aubrey Herbert's
+  lines about the 24 May truce (and the Turkish soldier's words he recorded); Triumph (78) and Majestic (49) losses;
+  Italy's 407–74 vote; the blindfolded Ottoman envoy. Voices: Halaçoğlu and Akçam.
+
+## 1916-12 / 1917-01 / 1917-02
+- No web checks. Quotes from memory: Yusupov and Purishkevich memoir lines; Bethmann's Pless line (condensed);
+  the Kaiser's 9 January order; the de Grey/Hall exchange. Also unchecked: House vote 403–13 (Feb 1917),
+  Rafah/Magdhaba casualties, date of Eşref Kuşçubaşı's capture, Captain William Boyle's command at Wejh.
+
+## 1917-04 / 1917-05
+- No web checks. Least certain: wording of Nivelle's order of the day; date of Kerensky's "rebellious slaves"
+  speech; Tenth Isonzo losses; the 1919 first printing of the Chanson de Craonne.
+
+## 1918-02 / 1918-11
+- No web checks. Least certain: Hoffmann's diary line; "Unerhört!" and Foch's "Très bien" (reported, given in
+  narration); Ottoman military death range; the Allied ship count off Istanbul (Nov 1918). "Geldikleri gibi
+  giderler" marked reported (later recollection) and disputed.
+
+## epilogue
+- No web checks. Recheck: Harold Nicolson's diary wording (Versailles, 28 June 1919); the 158-vote tally in the
+  Ankara assembly (29 Oct 1923); Scapa Flow scuttling casualties; İzmir casualties (September 1922).
+  One Ortaylı voice: a paraphrase of his books' overall argument, not a quote.
