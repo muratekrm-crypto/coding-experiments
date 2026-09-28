@@ -188,7 +188,7 @@ export function textTexture(key, draw, w = 1024, h = 1400) {
   if (texCache.has(key)) return texCache.get(key);
   const cv = document.createElement("canvas");
   cv.width = w; cv.height = h;
-  const g = cv.getContext("2d");
+  const g = cv.getContext("2d", { willReadFrequently: true });
   draw(g, w, h);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;

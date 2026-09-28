@@ -124,16 +124,37 @@ you need is missing, define the look in your film's cast (and mention it in your
 
 ## 3. Sets, props, effects
 
-Read the comment block at the top of each set/prop function for its options — the files are
-`js/film/rooms.js` (interiors: `room` with many `style`s, window light, furniture list),
-`js/film/props.js` (furniture and objects), `js/film/exteriors.js` + `urban-*.js` (street,
-city, square, station), `js/film/front.js` (trench, battlefield, guns), `js/film/lands.js`
-(coast, desert, snow, forest, sky), `js/film/naval.js` (sea, deck, ships, boats),
-`js/film/vehicles.js` (cars, carriages, trains, tanks, aircraft, zeppelins),
-`js/film/animals.js` (horses, camels, cavalry), `js/film/maps.js` (maps), `js/film/crowd.js`
-(`crowd` prop: `styles`, `n`, `area`, `face`, `mode`: stand | wave | cheer | march | flee),
-`js/film/fx.js` (effects: dust, snow, rain, embers, ash, flies, smoke, steam, funnel, fire, gas,
-explosion, barrage, gunline, flare, searchlight, fog, splash, lightning).
+**`content/CATALOG.md` lists every set, prop and effect with its options** (generated from the
+comment blocks in `js/film/*.js`; grep it for the type you need, e.g.
+`grep -n -A40 "set \`trench\`" content/CATALOG.md`). Read the option notes before using a set:
+each exterior set has its own layout, ground height and named `anchors` (points you can aim the
+camera at with `cam.on` or stand actors near).
+
+Set types: `room` (38 interior styles: ministry, office, study, palace_study, palace, salon, balkan,
+cabinet, legation, telegraph, farmhouse, hq, ward, cafe/kahvehane, bedroom, schoolroom,
+cellar/crypt, corridor, cabin/wardroom, carriage (Compiègne), dugout/pillbox, hall (Hall of
+Mirrors), chamber/reichstag/meclis, mosque …), `street` (15 town styles from Vienna and Paris to
+Istanbul, Arab towns and villages; quays, trams, ruins), `square`, `station`, `city` (13 panoramas:
+Istanbul, Belgrade, London, Petrograd …), `trench` (British, French, German, Gallipoli; night
+flares, flooding, snow), `battlefield` (verdun, somme, chalk, flanders, snow, desert, gallipoli),
+`coast` (Gallipoli: anzac, helles, ridge, suvla), `desert` (dunes, flat, lava, wadi, hills),
+`snow` (allahuekber, pass, isonzo, carpathians, kocatepe), `mountain`, `forest` (clearing, edge,
+lakes, fields, road, birch), `sky` (aerial), `sea` (open sea, straits with forts, anchorages),
+`deck` (a ship's bridge or quarterdeck), `map`, `studio`, `void`.
+
+Props (132): furniture and objects (`desk`, `table`, `chair`, `document`, `telegraph`, `typewriter`,
+`phone`, `lamp`, `oillamp`, `candles`, `chandelier`, `flag`, `portrait`, `staffmap`, `maptable`, …),
+vehicles (`car`, `staffcar`, `lorry`, `ambulance`, `carriage`, `landau`, `cart`, `wagon`,
+`limber`, `locomotive`, `train`, `railcar`, `tank`, `a7v`, `renault`, `armouredcar`, `aircraft`,
+`zeppelin`), animals (`horse`, `mule`, `camel`, `ox`, `cavalry`, `caravan`, `herd`), naval (`ship`
+with 20+ kinds incl. goeben/yavuz, nusret, agamemnon, lusitania; `boat`, `tow`, `searchlight`,
+`mine`), front (`gun`, `howitzer`, `mg`, `sandbags`, `wire`, `wirebelt`, `gunpit`, `pillbox`,
+`shells`, `aidpost`, …), nature (`tree`, `tent`, `grave`, `cross`, `headstone`), street dressing
+(`bridge`, `kiosk`, `fountain`, `telegraphpole`, `barricade`, `rubble`, …) and `crowd`
+(`styles`, `n`, `area`, `face`, `mode`: idle | walk | march | run | cheer | wave; distant
+figures are simplified automatically, so crowds of 100–300 are fine).
+Effects (`fx`): dust, snow, rain, embers, ash, flies, smoke, steam, funnel, fire, gas, explosion,
+barrage, gunline, flare, searchlight, fog, splash, lightning, groundsmoke.
 
 **Maps.** Many storyboards cut to maps. Use the `map` set (`view`: "table" | "wall" | "flat")
 or the `mapsheet` / `wallmap` props inside a room. A map spec gives `region` (europe,
@@ -178,15 +199,26 @@ and arrows as the history says — check coordinates.
   and put the quoted wording in a `caption` subtitle with `src`.
 * **Crowds and armies.** Use the `crowd` prop for many people; put named actors in front.
   Keep the number of individual actors per shot modest (≤ 8) for performance.
+* **The look, shot by shot.** Every frame should read as a still from a dark, high-end animated
+  film: one clear subject, lit, against a darker or hazier background; depth in layers (a dark
+  foreground edge, the lit subject, a misty background); low angles for power, high angles for
+  isolation; silhouettes against a bright window, sky, fire or searchlight for the big moments.
+  Avoid flat, evenly lit, eye-level frames of empty ground. Dress exteriors (carts, poles,
+  crates, wire, crowds, smoke) and use weather and fx (dust in lamp light, rain, snow, smoke,
+  fog) for atmosphere. Maps: the `map` set's `table` and `wall` views look best (lamp-lit period
+  sheet); animate fronts and arrows with `t0`/`t1`.
+* **Always give the camera a subject** (`cam.on`, an actor, prop or set anchor): the director
+  meters exposure on it. A shot with nothing to meter on can come out too bright or too dark.
 
 ## 5. Quality control (do not skip)
 
 1. `node tools/validate-film.mjs data/films/<id>.json` — fix every error and the warnings.
 2. Render contact sheets (the server is at http://localhost:8765/; restart it with
    `node tools/serve.mjs 8765 &` from `great-war/` if needed). The machine is shared and slow:
-   render small (w=480) and a few shots at a time, e.g. two frames per shot for shots 1–6:
-   `node tools/shot.mjs "http://localhost:8765/tools/qa/sheet.html?id=<id>&cols=3&w=480&t=1.5,4,…" /tmp/…/s1.png 1460 800 "window.done===true" 900000`
-   Then look at the image with the Read tool.
+   render small. One frame per shot at 60% of each shot:
+   `tools/qa/sheet.sh <id> <scratch>/<id>-a.png 400 4`
+   or given times (e.g. to check a subtitle or a camera move): `tools/qa/sheet.sh <id> <out.png> 480 3 12.5,14,15.5`.
+   Then look at the image with the Read tool. A 15-shot sheet takes about 1–3 minutes.
 3. Check every frame honestly: is the subject in frame and readable? Is the camera inside a
    wall, under the floor or behind an object? Is anything floating, sunk, intersecting, or
    out of scale? Is the frame too dark or washed out? Do the subtitles fit and read well

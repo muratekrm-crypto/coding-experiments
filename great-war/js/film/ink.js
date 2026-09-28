@@ -311,7 +311,7 @@ export function makeTAM(size = 256, seed = 7) {
   const cv = document.createElement("canvas");
   cv.getContext("2d", { willReadFrequently: true });
   cv.width = cv.height = size;
-  const ctx = cv.getContext("2d");
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
   const levels = [];
   const counts = [30, 56, 44, 90];
   const angles = [0.85, 0.9, -0.62, 0.8];

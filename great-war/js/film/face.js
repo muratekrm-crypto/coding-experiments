@@ -21,7 +21,7 @@ export function faceTexture(look = {}) {
   const N = 512;
   const cv = document.createElement("canvas");
   cv.width = cv.height = N;
-  const g = cv.getContext("2d");
+  const g = cv.getContext("2d", { willReadFrequently: true });
   const S = N / FACE_MAP.size;
   // head space (metres) → canvas pixels
   const X = (x) => (0.5 + x / FACE_MAP.size) * N;

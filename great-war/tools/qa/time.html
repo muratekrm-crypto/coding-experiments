@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>timing</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<canvas id="gl"></canvas>
+<script type="module">
+// Times loading and rendering of a film: ?id=<film>&t=1,2,3&w=480 (logs to the console)
+import { FilmEngine } from "../../js/film/engine.js";
+const q = new URLSearchParams(location.search);
+const id = q.get("id"), W = +(q.get("w") || 480);
+const T0 = performance.now();
+const log = (m) => console.log(`[${((performance.now() - T0) / 1000).toFixed(1)}s] ${m}`);
+const eng = new FilmEngine(document.getElementById("gl"), { lang: "en", preserve: true });
+eng.setSize(W, Math.round(W / 2.39));
+const film = await (await fetch(`../../data/films/${id}.json?${Date.now()}`)).json();
+log("fetched");
+await document.fonts.ready; log("fonts");
+await eng.load(film); log("loaded");
+for (const t of (q.get("t") || "1").split(",").map(Number)) {
+  const a = performance.now();
+  eng.renderAt(t);
+  eng.renderer.getContext().finish();
+  log(`t=${t} ${(performance.now() - a).toFixed(0)} ms`);
+  await new Promise((r) => setTimeout(r, 0));
+}
+window.done = true;
+</script>

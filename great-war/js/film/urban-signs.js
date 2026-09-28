@@ -35,7 +35,7 @@ export function signAtlas(names) {
   const H = Math.pow(2, Math.ceil(Math.log2(SH * rows)));
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
-  const g = cv.getContext("2d");
+  const g = cv.getContext("2d", { willReadFrequently: true });
   g.fillStyle = "#101010"; g.fillRect(0, 0, W, H);
   const rects = new Map();
   list.forEach((name, i) => {
@@ -88,7 +88,7 @@ export function posterAtlas(lang = "de") {
   if (atlasCache.has(key)) return atlasCache.get(key);
   const W = 1024, H = 1024, cw = 256, ch = 512;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const g = cv.getContext("2d");
+  const g = cv.getContext("2d", { willReadFrequently: true });
   const texts = POSTER_TEXT[lang] || POSTER_TEXT.de;
   const r = rng(hashStr(key));
   const cells = [];
@@ -137,7 +137,7 @@ export function wallAdAtlas(lang = "de") {
   if (atlasCache.has(key)) return atlasCache.get(key);
   const W = 1024, H = 1024, ch = 256;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const g = cv.getContext("2d");
+  const g = cv.getContext("2d", { willReadFrequently: true });
   const names = WALL_ADS[lang] || WALL_ADS.de;
   const r = rng(hashStr(key));
   const cells = [];

@@ -112,7 +112,7 @@ function markDecal(kind, size) {
   const mat = cached(key, () => {
     if (kind === "cross") return crossMaterial();
     const c = document.createElement("canvas"); c.width = c.height = 128;
-    const x = c.getContext("2d");
+    const x = c.getContext("2d", { willReadFrequently: true });
     if (kind === "balkenkreuz") { x.fillStyle = "#e8e4d8"; x.fillRect(38, 0, 52, 128); x.fillRect(0, 38, 128, 52); x.fillStyle = "#121212"; x.fillRect(48, 6, 32, 116); x.fillRect(6, 48, 116, 32); }
     else {
       const rings = kind === "cocarde" ? ["#9a1c1a", "#e8e4d8", "#1a2a6a"] : kind === "russian" ? ["#9a1c1a", "#1a2a6a", "#e8e4d8"] : kind === "italian" ? ["#9a1c1a", "#e8e4d8", "#1a6a3a"] : ["#1a2a6a", "#e8e4d8", "#9a1c1a"];

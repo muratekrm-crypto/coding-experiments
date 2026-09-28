@@ -337,7 +337,7 @@ PROPS.a7v = (p, ctx) => {
 function crossMaterial() {
   return cached("ironcrossmat", () => {
     const c = document.createElement("canvas"); c.width = c.height = 128;
-    const x = c.getContext("2d");
+    const x = c.getContext("2d", { willReadFrequently: true });
     const cross = (s, col) => { x.fillStyle = col; x.beginPath(); const m = 64; x.moveTo(m - 12 * s, m - 12 * s); x.lineTo(m - 26 * s, m - 60 * s); x.lineTo(m + 26 * s, m - 60 * s); x.lineTo(m + 12 * s, m - 12 * s); x.lineTo(m + 60 * s, m - 26 * s); x.lineTo(m + 60 * s, m + 26 * s); x.lineTo(m + 12 * s, m + 12 * s); x.lineTo(m + 26 * s, m + 60 * s); x.lineTo(m - 26 * s, m + 60 * s); x.lineTo(m - 12 * s, m + 12 * s); x.lineTo(m - 60 * s, m + 26 * s); x.lineTo(m - 60 * s, m - 26 * s); x.closePath(); x.fill(); };
     cross(1.0, "#e8e4d8"); cross(0.8, "#121212");
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;

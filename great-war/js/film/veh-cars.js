@@ -518,7 +518,7 @@ PROPS.ambulance = (p, ctx) => {
   if (p.cross !== false) {
     const mat = cached("redcrossmat", () => {
       const c = document.createElement("canvas"); c.width = c.height = 128;
-      const x = c.getContext("2d"); x.fillStyle = "#ddd8cc"; x.beginPath(); x.arc(64, 64, 62, 0, Math.PI * 2); x.fill();
+      const x = c.getContext("2d", { willReadFrequently: true }); x.fillStyle = "#ddd8cc"; x.beginPath(); x.arc(64, 64, 62, 0, Math.PI * 2); x.fill();
       x.fillStyle = "#9a1c1a"; x.fillRect(50, 18, 28, 92); x.fillRect(18, 50, 92, 28);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       return inkMaterial({ color: 0xffffff, map: t, transparent: true, roughness: 0.9, hatch: 0.5, lineW: 0.3 });

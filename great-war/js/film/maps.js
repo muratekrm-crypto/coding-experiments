@@ -85,7 +85,8 @@ function mapTexture(spec, lang) {
   if (H > 2048) { H = 2048; W = Math.round(H * P.aspect); }
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
-  const g = cv.getContext("2d");
+  // CPU raster: GPU-accelerated 2D canvas on software GL took minutes for a full map sheet
+  const g = cv.getContext("2d", { willReadFrequently: true });
   const X = (lon) => P.u(lon) * W, Y = (lat) => (1 - P.v(lat)) * H;
   const r = rng(spec.seed ?? 7);
   const S = W / 2048;
@@ -297,7 +298,7 @@ function mapSheet(spec, w, lang) {
     const raw = (ln.pts || []).map(toSheet).filter(Boolean);
     if (raw.length < 2) continue;
     const pts = ln.style === "border" ? raw : smooth(raw, 2);
-    const width = (ln.width ?? (ln.style === "front" ? 4 : ln.style === "arrow" ? 5 : 2.2)) * 0.001 * w;
+    const width = (ln.width ?? (ln.style === "front" ? 6 : ln.style === "arrow" ? 7 : 3)) * 0.001 * w;
     const { geo, total } = ribbon(pts, width);
     const mat = lineMaterial(colorOf(ln.color), ln.style === "route" || ln.style === "dash");
     mat.uniforms.uLen.value = total / w * 3;
@@ -361,7 +362,7 @@ function mapSheet(spec, w, lang) {
     const em = lineMaterial(colorOf(z.color), true);
     const e = new THREE.Mesh(edge.geo, em); e.position.z = lift * 0.8; e.renderOrder = 3; e.layers.set(1);
     group.add(e);
-    anim.push((t) => { const t0 = z.t0 ?? 0, t1 = z.t1 ?? t0 + 0.8; const k = t1 > t0 ? clamp((t - t0) / (t1 - t0)) : t >= t0 ? 1 : 0; mat.opacity = k * (z.alpha ?? 0.35); em.uniforms.uReveal.value = k <= 0 ? -1 : 1; });
+    anim.push((t) => { const t0 = z.t0 ?? 0, t1 = z.t1 ?? t0 + 0.8; const k = t1 > t0 ? clamp((t - t0) / (t1 - t0)) : t >= t0 ? 1 : 0; mat.opacity = k * (z.alpha ?? 0.5); em.uniforms.uReveal.value = k <= 0 ? -1 : 1; });
   }
   for (const pn of spec.pins || []) {
     const q = toSheet(pn.at); if (!q) continue;
@@ -378,7 +379,7 @@ function mapSheet(spec, w, lang) {
     const text = (lang === "tr" ? lb.tr : lb.en) || lb.en || "";
     const cv = document.createElement("canvas");
     const fs = 64;
-    const g2 = cv.getContext("2d");
+    const g2 = cv.getContext("2d", { willReadFrequently: true });
     g2.font = `${fs}px 'IM Fell English', Georgia, serif`;
     cv.width = Math.ceil(g2.measureText(text).width + 24); cv.height = fs + 24;
     g2.font = `${fs}px 'IM Fell English', Georgia, serif`;
@@ -398,8 +399,8 @@ let hatchTex = null;
 function hatchTexture() {
   if (hatchTex) return hatchTex;
   const cv = document.createElement("canvas"); cv.width = cv.height = 64;
-  const g = cv.getContext("2d");
-  g.fillStyle = "rgba(255,255,255,0.35)"; g.fillRect(0, 0, 64, 64);
+  const g = cv.getContext("2d", { willReadFrequently: true });
+  g.fillStyle = "rgba(255,255,255,0.5)"; g.fillRect(0, 0, 64, 64);
   g.strokeStyle = "rgba(255,255,255,1)"; g.lineWidth = 7;
   for (let i = -64; i < 128; i += 18) { g.beginPath(); g.moveTo(i, 64); g.lineTo(i + 64, 0); g.stroke(); }
   hatchTex = new THREE.CanvasTexture(cv); hatchTex.wrapS = hatchTex.wrapT = THREE.RepeatWrapping;
@@ -446,7 +447,7 @@ SETS.map = (s, ctx) => {
     group.add(sheet.group);
     group.add(new THREE.HemisphereLight(0xfff2dc, 0x3a3026, 2.4));
     const key = new THREE.DirectionalLight(0xfff0d8, 1.6); key.position.set(-1, 4, 2); group.add(key);
-    return { group, background: new THREE.Color(0x0a0908), grade: s.grade || "sepia", shadowCut: 0.05, rimAmt: 0, update: (t) => sheet.update(t), anchors: { map: [0, 0, 0] }, meterPoint: [0, 0, 0], fill: 0.6 };
+    return { group, background: new THREE.Color(0x0a0908), grade: s.grade || "sepia", shadowCut: 0.05, rimAmt: 0, update: (t) => sheet.update(t), anchors: { map: [0, 0, 0] }, meterPoint: [0, 0, 0], fill: 0.6, gradeOverride: { bloom: 0.15, sat: 0.75 } };
   }
   // table or wall in a dark room, lit by one lamp
   const wood = M("maptablewood", { color: 0x3a2618, roughness: 0.55, pattern: "planks", patScale: 1.2 });
@@ -481,5 +482,8 @@ SETS.map = (s, ctx) => {
   return {
     group, background: new THREE.Color(night ? 0x050505 : 0x16130f), grade: s.grade || "lamp", shadowCut: 0.1, rimAmt: 0.3,
     update: (t) => sheet.update(t), anchors: { map: view === "table" ? [0, 0.9, 0] : [0, 1.7, 0] },
+    // meter on the sheet itself (a pale sheet under a lamp otherwise burns out) and keep bloom low
+    meterPoint: view === "table" ? [0, 0.95, 0] : [0, 1.7, 0.08], lightScale: s.lightScale ?? 0.8,
+    gradeOverride: { bloom: 0.18, sat: 0.85 },
   };
 };

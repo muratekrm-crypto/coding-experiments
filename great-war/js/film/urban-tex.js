@@ -53,7 +53,7 @@ export function windowAtlas() {
   const mk = (lit) => {
     const cv = document.createElement("canvas");
     cv.width = CW * COLS; cv.height = 2048;
-    const g = cv.getContext("2d");
+    const g = cv.getContext("2d", { willReadFrequently: true });
     const r = rng(lit ? 91 : 17);
     g.fillStyle = "#000"; g.fillRect(0, 0, cv.width, cv.height);
     const types = ["T", "sash", "french", "cross", "grille", "lattice"];
@@ -141,7 +141,7 @@ export function railingMaterial() {
   if (railTex) return railTex;
   const cv = document.createElement("canvas");
   cv.width = 256; cv.height = 128;
-  const g = cv.getContext("2d");
+  const g = cv.getContext("2d", { willReadFrequently: true });
   g.clearRect(0, 0, 256, 128);
   g.strokeStyle = "#fff"; g.fillStyle = "#fff"; g.lineCap = "round";
   // rails

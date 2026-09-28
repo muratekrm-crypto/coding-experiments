@@ -10,7 +10,7 @@ export function canvasTex(key, w, h, draw, repeat = false) {
   if (cache.has(key)) return cache.get(key);
   const cv = document.createElement("canvas");
   cv.width = w; cv.height = h;
-  const g = cv.getContext("2d");
+  const g = cv.getContext("2d", { willReadFrequently: true });
   draw(g, w, h);
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
