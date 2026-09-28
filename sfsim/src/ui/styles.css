@@ -374,6 +374,12 @@
   .hx-hud-sep:not(.s-time) { display: none; }
   .hx-toast { font-size: 12.5px; min-height: 34px; }
 }
+@media (max-width: 480px) {
+  .hx-top-actions .hx-seg { display: none; }
+  .hx-brand-sm .hx-brand-title { font-size: 14px; letter-spacing: .14em; white-space: nowrap; }
+  .hx-brand-sm { gap: 9px; min-width: 0; }
+  .hx-top-btn { width: 34px; padding: 0; justify-content: center; }
+}
 /* cockpit view: HUD moves to the top so the instrument panel stays visible */
 .hx-view-cockpit .hx-hud { top: calc(14px + var(--hx-safe-t)); bottom: auto; }
 .hx-view-cockpit .hx-toasts { top: calc(84px + var(--hx-safe-t)); }

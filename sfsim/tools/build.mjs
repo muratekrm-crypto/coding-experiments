@@ -64,7 +64,7 @@ function copyTree(rel) {
     if (outBuf.length > 15 * 1048576) warn.push(`${outRel} ${(outBuf.length / 1048576).toFixed(1)} MB > 15 MB`);
   }
 }
-for (const d of ['data', 'models', 'fdm', 'audio']) copyTree(d);
+for (const d of ['data', 'models', 'fdm', 'audio', 'src/ui/img']) copyTree(d);
 fs.writeFileSync(path.join(DIST, 'files.json'), JSON.stringify(files));
 console.log(`[build] app.js ${(fs.statSync(path.join(DIST, 'app.js')).size / 1024).toFixed(0)} KB · ${count} files · ${(total / 1048576).toFixed(1)} MB total · ${Object.keys(files).length} wrapped binaries`);
 for (const w of warn) console.warn('[build] WARNING', w);

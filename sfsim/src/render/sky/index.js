@@ -105,6 +105,7 @@ class SkySystem {
     // --- key light + lighting API uniforms ---
     const light = this.sunLight = new KeyLight();
     light.name = 'sky.keyLight';
+    light.layers.enableAll();          // lights are layer-tested: keep it for reflection cameras (layer 1)
     scene.add(light);
     this.moonLight = light;  // single key light carries moonlight at night (see docs)
     const su = engine.sharedUniforms;
@@ -116,13 +117,27 @@ class SkySystem {
       sfKeyTOA: { value: new THREE.Vector3(SUN_E0, SUN_E0, SUN_E0) },
       sfAtmCam: { value: new THREE.Vector4(0, 0, this.atm.Rg, this.atm.Rt) },
     };
+    // Samplers must never be null: a null sampler2DShadow binds a texture of the wrong format/compare mode
+    // (GL_INVALID_OPERATION, draw dropped). Dummy = cleared 1x1 compare-mode depth texture (always lit).
+    const dDepth = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
+    dDepth.compareFunction = THREE.LessEqualCompare;
+    dDepth.minFilter = dDepth.magFilter = THREE.LinearFilter;
+    this._dummyShadowRT = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true, depthTexture: dDepth });
+    const prevT = renderer.getRenderTarget();
+    renderer.setRenderTarget(this._dummyShadowRT); renderer.clear(true, true, false); renderer.setRenderTarget(prevT);
+    this._dummyShadowTex = dDepth;
+    if (!su.uCloudShadowTex.value) {
+      const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+      white.needsUpdate = true; white.name = 'sky.cloudShadowDefault';
+      su.uCloudShadowTex.value = white;
+    }
     installMaterialUniformHook(this.keyUniforms);
     const sh = [];
     for (let i = 0; i < 9; i++) sh.push(new THREE.Vector3());
     this.lighting = {
       uniforms: {
         ...this.keyUniforms,
-        sfShadowMap: { value: null },
+        sfShadowMap: { value: this._dummyShadowTex },
         sfShadowMatrix: { value: light.shadow._matrices },
         sfShadowCascade: { value: light.shadow._cascadeData },
         sfShadowParams: { value: new THREE.Vector4(0, 1, 1.2, 1.7) },
@@ -389,7 +404,7 @@ class SkySystem {
     }
     const lu = this.lighting.uniforms;
     lu.sfShadowParams.value.w = light.shadow.radius;
-    lu.sfShadowMap.value = light.castShadow && light.shadow.map ? light.shadow.map.depthTexture : null;
+    lu.sfShadowMap.value = light.castShadow && light.shadow.map?.depthTexture ? light.shadow.map.depthTexture : this._dummyShadowTex;
     if (light.shadow.map) lu.sfShadowMapSize.value.set(light.shadow.map.width, light.shadow.map.height);
     lu.sfShadowParams.value.x = light.castShadow && !suspended ? 1 : 0;
   }
@@ -532,6 +547,7 @@ class SkySystem {
     this.skyMaterial.dispose(); this.starMaterial.dispose(); this.envMaterial.dispose(); this.milkyWay.dispose();
     this.stars.geometry.dispose(); this.skyMesh.geometry.dispose(); this._envQuad.geometry.dispose();
     this.sunLight.dispose();
+    this._dummyShadowRT.dispose(); this._dummyShadowTex.dispose();
   }
 }
 
