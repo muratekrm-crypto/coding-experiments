@@ -153,8 +153,12 @@ const puffSizes = (o, spread0, size0, size1) => {
 FX.smoke = (o) => puffs({ n: 70, life: 9, rise: 1.8, spread: 2.5, wind: 0.35, color0: 0x2a2826, color1: 0x7a7672, opacity: 0.75, ...puffSizes(o, 2.5, 90, 520), ...o });
 FX.steam = (o) => puffs({ n: 50, life: 4, rise: 2.5, spread: 0.6, wind: 0.6, color0: 0xd0ccc4, color1: 0x9a9894, opacity: 0.5, ...puffSizes(o, 0.6, 40, 260), ...o });
 FX.funnel = (o) => puffs({ n: 60, life: 10, rise: 3.5, spread: 3, wind: 1.2, color0: 0x141414, color1: 0x5a5856, opacity: 0.8, ...puffSizes(o, 3, 160, 900), ...o });
+// fire: size (1 = a campfire or brazier, 4 = a burning cart, 10+ = a burning building) scales the
+// flames, their spread and rise, and the light; explicit size0/size1/spread/power still win
 FX.fire = (o) => {
-  const f = puffs({ n: 60, life: 1.3, rise: 2.2, spread: 1.2, size0: 140, size1: 30, wind: 0.2, color0: 0xffd070, color1: 0xa02810, opacity: 1.3, additive: true, ...o });
+  const k = o.size ?? 1;
+  const f = puffs({ n: Math.round(60 * Math.min(3, Math.sqrt(k))), life: 1.3 * Math.min(2, Math.sqrt(k)), rise: 2.2 * Math.sqrt(k), spread: 1.2 * k, size0: 140 * k, size1: 30 * k, wind: 0.2, color0: 0xffd070, color1: 0xa02810, opacity: 1.3, additive: true, ...o });
+  o = { ...o, power: o.power ?? 30 * Math.min(k, 8), range: o.range ?? 30 * Math.sqrt(k) };
   const light = new THREE.PointLight(o.lightColor ?? 0xff8a3a, o.power ?? 30, o.range ?? 30, 1.6);
   light.position.set(...(o.at || [0, 0, 0])); light.position.y += 1.2;
   const g = new THREE.Group(); g.add(f.object, light);
