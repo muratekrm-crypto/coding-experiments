@@ -405,7 +405,7 @@ class CitySystem {
     lu.uPx.value = (e.sharedUniforms.uResolution.value.y || e.height || 720) / (2 * Math.tan(fov / 2));
     const st = this.settings;
     this.tmat.shared.ctCam.value.copy(cam);
-    this.tmat.shared.ctNearR.value = Math.min(700, 250 + 450 * st.trees);
+    this.tmat.shared.ctNearR.value = Math.min(500, 150 + 300 * st.trees);
     this.tmat.shared.ctFarR.value = st.near;
     const th = this.tmat.shared.ctThin.value; th.set(900, st.near * 1.1, 0.3);
     // selection (throttled)

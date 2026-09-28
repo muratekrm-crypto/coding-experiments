@@ -1,24 +1,50 @@
-"""Sample the USGS 1/3" DEM (A1's downloads, read-only) at local (x, z) points -> metres (NAVD88)."""
-import sys, os, glob
-import numpy as np, rasterio
+"""Terrain heights for E's pipeline: A1's height tile pyramid (data/tiles.json + data/terrain/*.pak, decoded with
+tools/A1/hcodec.py) = exactly what the runtime terrain uses. sample_xz([(x, z), ...]) -> metres MSL (bilinear on
+the finest level at each point)."""
+import sys, os, json
+import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
-from common import xz2ll
-DEM_DIR = os.environ.get('E_DEM', '/home/user/work/A1/dem')
-_ds = None
-def _open():
-    global _ds
-    if _ds is None: _ds = [rasterio.open(f) for f in sorted(glob.glob(f'{DEM_DIR}/USGS_13_*.tif'))]
-    return _ds
-def sample_ll(pts):
+sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'A1'))
+from common import REPO, xz2ll
+import hcodec
+_T = None; _cache = {}
+def _index():
+    global _T
+    if _T is None:
+        t = json.load(open(f'{REPO}/data/tiles.json'))
+        _T = {'root': t['root'], 'packs': t['packs'], 'h': {(r[1], r[2], r[3]): r for r in t['tiles'] if r[0] == 0}}
+    return _T
+def _blob(r):
+    pk = _index()['packs'][r[4]]['file']
+    with open(f'{REPO}/{pk}', 'rb') as f: f.seek(r[5]); return f.read(r[6])
+def tile(L, i, j):
+    key = (L, i, j)
+    if key in _cache: return _cache[key]
+    r = _index()['h'].get(key)
+    if r is None: return None
+    if L == 0: u = hcodec.decode(_blob(r))
+    else:
+        par = tile(L - 1, i >> 1, j >> 1)
+        if par is None: return None
+        u = hcodec.decode2(_blob(r), par, i & 1, j & 1)
+    u = np.asarray(u).reshape(129, 129); _cache[key] = u
+    return u
+def sample_xz(pts):
+    T = _index(); x0, z0, size = T['root']['x0'], T['root']['z0'], T['root']['size']
     out = np.full(len(pts), np.nan)
-    for ds in _open():
-        b = ds.bounds
-        idx = [i for i, (lo, la) in enumerate(pts) if b.left <= lo < b.right and b.bottom <= la < b.top and np.isnan(out[i])]
-        if not idx: continue
-        vals = list(ds.sample([pts[i] for i in idx]))
-        for i, v in zip(idx, vals): out[i] = float(v[0])
+    for n, (x, z) in enumerate(pts):
+        for L in range(8, -1, -1):
+            S = size / 2 ** L; i, j = int((x - x0) // S), int((z - z0) // S)
+            if (L, i, j) not in T['h']: continue
+            u = tile(L, i, j)
+            if u is None: continue
+            fx = (x - x0 - i * S) / S * 128; fz = (z - z0 - j * S) / S * 128
+            a, b = min(127, int(fx)), min(127, int(fz)); s, t = fx - a, fz - b
+            v = (u[b, a] * (1 - s) + u[b, a + 1] * s) * (1 - t) + (u[b + 1, a] * (1 - s) + u[b + 1, a + 1] * s) * t
+            out[n] = -300 + 0.025 * float(v); break
     return out
-def sample_xz(xz):
-    return sample_ll([xz2ll(x, z) for x, z in xz])
+def sample_ll(pts):
+    from common import ll2xz
+    return sample_xz([ll2xz(lo, la) for lo, la in pts])
 if __name__ == '__main__':
-    a = list(map(float, sys.argv[1:])); print(sample_ll([(a[i], a[i + 1]) for i in range(0, len(a), 2)]))
+    a = list(map(float, sys.argv[1:])); print(sample_xz([(a[i], a[i + 1]) for i in range(0, len(a), 2)]))

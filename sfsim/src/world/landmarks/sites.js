@@ -6,6 +6,7 @@
 // Ferry Building clock tower 75 m, Palace of Fine Arts rotunda 49 m.
 import * as THREE from 'three';
 import { GeoBuilder, V } from './lib/geom.js';
+import { Path } from './lib/path.js';
 import { facadeTextures, patchNight, unitCylinder, cylMatrix } from './lib/materials.js';
 import { MODE } from './lib/lights.js';
 
@@ -17,6 +18,7 @@ const FB = {
   chase: { c: [-652.04, -4758.63], h: 38.1, base: 2.5 }, fremont181: { c: [-1351.71, -7188.38], h: 244.4, base: 3.7 },
   millennium: { c: [-1427.27, -7259.85], h: 197, base: 2.3 },
   alcatraz: { c: [-3784.8, -11280.1], base: 39.9 },
+  oracle: { c: [-880, -5905], base: 3 },
 };
 
 export function buildSites(ctx) {
@@ -161,7 +163,7 @@ const BUILDERS = {
     for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; b.box(Math.cos(a) * 5.0 - 0.45, 60, Math.sin(a) * 5.0 - 0.45, Math.cos(a) * 5.0 + 0.45, 63.4, Math.sin(a) * 5.0 + 0.45); }
     b.prism(flute(4.2, 16), 60, 62.5, { caps: 1 });
     const win = new GeoBuilder(); win.prism(flute(5.25, 16), 52.5, 57.5, { caps: 0 });
-    const mat = flood(ctx, ctx.mats.concrete('coit', '#ddd4c2', { repeat: 0.2 }), [0, 1, 2, 3].map((i) => { const a = (i / 4) * Math.PI * 2 + 0.4; return warmFlood(g.localToWorld(V(Math.cos(a) * 30, 2, Math.sin(a) * 30)), new THREE.Vector3(-Math.cos(a), 2.2, -Math.sin(a)), 110); }));
+    const mat = flood(ctx, ctx.mats.concrete('coit', '#e2d3b6', { repeat: 0.2 }), [0, 1, 2, 3].map((i) => { const a = (i / 4) * Math.PI * 2 + 0.4; return warmFlood(g.localToWorld(V(Math.cos(a) * 30, 2, Math.sin(a) * 30)), new THREE.Vector3(-Math.cos(a), 2.2, -Math.sin(a)), 110); }));
     finish(ctx, 'Coit Tower', g, [[b, mat], [win, ctx.mats.plain('coit-win', '#1d2226', 0.3)]]);
     avi(ctx, g.localToWorld(V(0, 64, 0)), { steady: true, i: 25 });
     if (site.poly) ctx.excludePoly(site.poly, 6); else ctx.excludeCircle(site.c[0], site.c[1], 14);
@@ -367,6 +369,47 @@ const BUILDERS = {
     ctx.excludeCircle(W.c[0], W.c[1], 8); ctx.excludeCircle(Lh.c[0], Lh.c[1], 6);
     // cellhouse windows / yard lights at night
     for (let k = 0; k < 10; k++) ctx.lights.add(g.localToWorld(V((k - 5) * 9, 55, (k % 3) * 8 - 8)), { color: 0xffe2b0, intensity: 1.5, size: 0.4, minPx: 1.0 });
+    return g;
+  },
+
+  oracle(ctx, site) {
+    // Oracle Park: home plate + orientation from A1 imagery (home plate SW, centre field NE toward McCovey Cove).
+    const y0 = ctx.hasTerrain ? ctx.ground(site.c[0], site.c[1], 3) : 3;
+    const g = ctx.siteGroup('Oracle Park', site.c[0], y0, site.c[1], -Math.PI / 4);   // local +X = centre field (NE)
+    const field = new GeoBuilder(), dirt = new GeoBuilder(), stand = new GeoBuilder(), brick = new GeoBuilder(), roof = new GeoBuilder(), steel = new GeoBuilder();
+    // fair territory (quarter disc, radius 112 m), infield dirt, foul territory
+    const fan = [[0, 0]]; for (let k = 0; k <= 24; k++) { const a = -Math.PI / 4 + (k / 24) * (Math.PI / 2); fan.push([Math.cos(a) * 112, Math.sin(a) * 112]); }
+    field.prism(fan, -0.5, 0.05, { caps: 1 });
+    field.prism([[-22, -30], [45, -30], [45, 30], [-22, 30]].map(([x, z]) => [x, z]), -0.6, 0.02, { caps: 1 });
+    dirt.prism([[0, 0], [27.4 * Math.SQRT1_2, -27.4 * Math.SQRT1_2], [38.8, 0], [27.4 * Math.SQRT1_2, 27.4 * Math.SQRT1_2]].map(([x, z]) => [x, z]), 0.05, 0.09, { caps: 1 });
+    // grandstand: sweep a raked seating section around the foul lines (3B line -> home -> 1B line)
+    const pts = [];
+    const L3 = [Math.SQRT1_2, -Math.SQRT1_2], L1 = [Math.SQRT1_2, Math.SQRT1_2];     // 3B line (left), 1B line (right)
+    for (let d = 100; d >= 12; d -= 8) pts.push([L3[0] * d + L3[1] * 14, 0, L3[1] * d - L3[0] * 14]);
+    for (let k = 0; k <= 10; k++) { const a = Math.PI * 1.25 - (k / 10) * (Math.PI / 2); pts.push([Math.cos(a) * 20, 0, Math.sin(a) * 20]); }
+    for (let d = 12; d <= 92; d += 8) pts.push([L1[0] * d - L1[1] * 14, 0, L1[1] * d + L1[0] * 14]);
+    const path = new Path(pts), frames = path.frames(0, path.length, 6, 4);
+    // make 'right' point away from the field (the stands are outside the foul lines)
+    const fr = frames;                                                   // path runs 3B -> home -> 1B: right = away from the field
+    stand.sweep([[0, 1.5], [18, 11], [20, 12], [38, 25]].reverse(), fr);
+    brick.sweep([[38, 25], [40, 25], [40, 0]].reverse().map(([a, b]) => [a, b]), fr);
+    brick.sweep([[0, 1.5], [0, 0]], fr);
+    roof.sweep([[22, 31.5], [41, 31.5]].reverse(), fr);
+    roof.sweep([[22, 31], [41, 31]], fr);
+    // light towers on the roof
+    for (const k of [0.08, 0.3, 0.5, 0.7, 0.92]) {
+      const f = path.frame(path.length * k, 4);
+      const b0 = f.p.clone().addScaledVector(f.rh, 40), top = b0.clone().setY(52);
+      steel.cylinder(b0.clone().setY(25), top, 0.7, 0.5, 6, false);
+      steel.box(top.x - 3, 52, top.z - 3, top.x + 3, 57, top.z + 3);
+      ctx.lights.add(g.localToWorld(top.clone().setY(55)), { color: 0xf2f4ff, intensity: 6, size: 5, minPx: 1.8 });
+    }
+    // outfield wall / arcade along the cove (right field) and bleachers in left
+    brick.prism([[112 * Math.SQRT1_2, 112 * Math.SQRT1_2], [120 * Math.SQRT1_2, 120 * Math.SQRT1_2], [0, 128], [0, 118]].map(([x, z]) => [x * 0.95, z * 0.95]), -1, 7.5, {});
+    finish(ctx, 'Oracle Park', g, [[field, ctx.mats.plain('op-grass', '#3f7a35', 0.9)], [dirt, ctx.mats.plain('op-dirt', '#9a6a43', 0.95)],
+      [stand, ctx.mats.plain('op-seats', '#2d3f55', 0.75)], [brick, ctx.mats.concrete('op-brick', '#9b5a43', { repeat: 0.2 })],
+      [roof, ctx.mats.plain('op-roof', '#d9dad6', 0.5, 0.3)], [steel, ctx.mats.plain('op-steel', '#7d8a84', 0.5, 0.5)]], 30000);
+    ctx.excludeCircle(site.c[0] + 45, site.c[1] - 45, 120);
     return g;
   },
 

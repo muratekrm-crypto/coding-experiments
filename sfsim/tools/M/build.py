@@ -96,7 +96,7 @@ class Builder:
         self.paths = paths
         self.loader = loader
         self.log = log
-        self.C = Compiler(cfg.get('static_props', {}), cfg.get('dynamic'))
+        self.C = Compiler(cfg.get('static_props', {}), cfg.get('dynamic'), cfg.get('prop_map'))
         self.bones = [{'n': 'root', 'p': -1, 'pv': [0.0, 0.0, 0.0]}]
         self.states = []
         self.state_keys = {}
@@ -745,6 +745,8 @@ class Builder:
                 ex = {'part': d['part'], 'bones': info['bones'], 'tris': info['tris'],
                       'objects': sorted(b.objects)[:40]}
                 for pat, ratio in self.cfg.get('simplify', {}).items():
+                    if d['part'] != 'cockpit' and not self.cfg.get('simplify_exterior'):
+                        break
                     if any(re.search(pat, o or '') for o in b.objects):
                         ex['simplify'] = ratio
                         break

@@ -1,31 +1,180 @@
 {
-  "id": "f16", "name": "F-16CJ Block 52 Fighting Falcon (USAF, 52FW 480FS)",
-  "model": "/home/user/fg/f16/Models/F-16.xml",
-  "aircraft_dirs": {"f16": "/home/user/fg/f16"},
-  "fg_root": "/home/user/fg/fgdata",
-  "out": "models/f16",
-  "skip_paths": ["Effects/", "Armament/", "Pushback", "chocks", "Generic/", "mfd-ext", "irst"],
-  "static_props": {"sim/variant-id": 5, "sim/variant-engine": 2, "sim/model/livery/texture": "Liveries/Block50/91-0343.png",
-                   "sim/model/livery/actype": "F-16C-50", "sim/model/livery/block": 50, "sim/model/f16/dragchute": false,
-                   "sim/model/f16/cft": false, "sim/model/livery-specular": 0.3, "sim/rendering/shaders/skydome": true},
-  "dynamic": ["surface-positions/", "gear/", "engines/engine", "controls/(flight|gear|engines|lighting)", "fdm/jsbsim/(fcs|gear|propulsion|velocities|aero)",
-              "sim/time/", "sim/current-view/", "velocities/", "orientation/", "position/", "instrumentation/(airspeed|altimeter|attitude|heading|vertical-speed)", "accelerations/"],
-  "cockpit": ["interior"],
-  "pilot": ["Pilot_ext"],
-  "texture_max": 1024,
-  "texture_sizes": {"Liveries/Block50/": 2048, "Cockpit/": 512},
-  "eye": [0.0, 0.93, -4.15], "eye_pitch": -10, "fov": 70,
-  "cockpit_range": 35,
-  "meta": {"viewDist": 17, "targetY": 1.4, "shadowRadius": 12, "afterburner": {"fg": [5.43, 0.0, 0.0]}},
-  "simplify_error": 0.002,
-  "lights": [
-    {"type": "nav", "color": "red", "fg": [1.602, -4.60, 0.0126], "dir": [0, -1, 0], "spread": 110},
-    {"type": "nav", "color": "green", "fg": [1.602, 4.60, 0.0126], "dir": [0, 1, 0], "spread": 110},
-    {"type": "nav", "color": "white", "fg": [5.507, 0.0, 1.137], "dir": [1, 0, 0], "spread": 140},
-    {"type": "strobe", "color": "white", "fg": [5.3, 0.0, 3.2]},
-    {"type": "beacon", "color": "red", "fg": [-2.054, 0.0, 0.87]},
-    {"type": "landing", "fg": [-3.9, -0.35, -1.25], "dir": [-1, 0, -0.08], "angle": 12, "range": 700},
-    {"type": "taxi", "fg": [-3.9, 0.35, -1.25], "dir": [-1, 0, -0.18], "angle": 24, "range": 250}
-  ],
-  "credits": {"model": "F-16 for FlightGear: Erik Hofman, Martin 'Pegasus' Schmitt, Pensacola, Nikolai V. Chr., J Maverick 16, Richard Harrison, Josh Davidson, Martien van der P., Jonathan Redpath, Gary Brown, Justin Nicholson, Enrico Castaldi, Timi, Barszczisbad, PH-JAKE, Bat Campion, LJQCN101 (f16-block-52-set.xml)", "license": "GPL-2.0", "source": "https://github.com/NikolaiVChr/f16"}
+ "id": "f16",
+ "name": "F-16CJ Block 52 Fighting Falcon (USAF, 52FW 480FS)",
+ "model": "/home/user/fg/f16/Models/F-16.xml",
+ "aircraft_dirs": {
+  "f16": "/home/user/fg/f16"
+ },
+ "fg_root": "/home/user/fg/fgdata",
+ "out": "models/f16",
+ "skip_paths": [
+  "Effects/",
+  "Armament/",
+  "Pushback",
+  "chocks",
+  "Generic/",
+  "mfd-ext",
+  "irst"
+ ],
+ "static_props": {
+  "sim/variant-id": 5,
+  "sim/variant-engine": 2,
+  "sim/model/livery/texture": "Liveries/Block50/91-0343.png",
+  "sim/model/livery/actype": "F-16C-50",
+  "sim/model/livery/block": 50,
+  "sim/model/f16/dragchute": false,
+  "sim/model/f16/cft": false,
+  "sim/model/livery-specular": 0.3,
+  "sim/rendering/shaders/skydome": true
+ },
+ "dynamic": [
+  "surface-positions/",
+  "gear/",
+  "engines/engine",
+  "controls/(flight|gear|engines|lighting)",
+  "fdm/jsbsim/(fcs|gear|propulsion|velocities|aero)",
+  "sim/time/",
+  "sim/current-view/",
+  "velocities/",
+  "orientation/",
+  "position/",
+  "instrumentation/(airspeed|altimeter|attitude|heading|vertical-speed)",
+  "accelerations/"
+ ],
+ "cockpit": [
+  "interior"
+ ],
+ "pilot": [
+  "Pilot_ext"
+ ],
+ "texture_max": 1024,
+ "texture_sizes": {
+  "Liveries/Block50/": 2048,
+  "Cockpit/": 512
+ },
+ "eye": [
+  0.0,
+  0.93,
+  -4.15
+ ],
+ "eye_pitch": -10,
+ "fov": 70,
+ "cockpit_range": 35,
+ "meta": {
+  "viewDist": 17,
+  "targetY": 1.4,
+  "shadowRadius": 12,
+  "afterburner": {
+   "fg": [
+    5.43,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "simplify_error": 0.002,
+ "lights": [
+  {
+   "type": "nav",
+   "color": "red",
+   "fg": [
+    1.602,
+    -4.6,
+    0.0126
+   ],
+   "dir": [
+    0,
+    -1,
+    0
+   ],
+   "spread": 110
+  },
+  {
+   "type": "nav",
+   "color": "green",
+   "fg": [
+    1.602,
+    4.6,
+    0.0126
+   ],
+   "dir": [
+    0,
+    1,
+    0
+   ],
+   "spread": 110
+  },
+  {
+   "type": "nav",
+   "color": "white",
+   "fg": [
+    5.507,
+    0.0,
+    1.137
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "spread": 140
+  },
+  {
+   "type": "strobe",
+   "color": "white",
+   "fg": [
+    5.3,
+    0.0,
+    3.2
+   ]
+  },
+  {
+   "type": "beacon",
+   "color": "red",
+   "fg": [
+    -2.054,
+    0.0,
+    0.87
+   ]
+  },
+  {
+   "type": "landing",
+   "fg": [
+    -3.9,
+    -0.35,
+    -1.25
+   ],
+   "dir": [
+    -1,
+    0,
+    -0.08
+   ],
+   "angle": 12,
+   "range": 700
+  },
+  {
+   "type": "taxi",
+   "fg": [
+    -3.9,
+    0.35,
+    -1.25
+   ],
+   "dir": [
+    -1,
+    0,
+    -0.18
+   ],
+   "angle": 24,
+   "range": 250
+  }
+ ],
+ "credits": {
+  "model": "F-16 for FlightGear: Erik Hofman, Martin 'Pegasus' Schmitt, Pensacola, Nikolai V. Chr., J Maverick 16, Richard Harrison, Josh Davidson, Martien van der P., Jonathan Redpath, Gary Brown, Justin Nicholson, Enrico Castaldi, Timi, Barszczisbad, PH-JAKE, Bat Campion, LJQCN101 (f16-block-52-set.xml)",
+  "license": "GPL-2.0",
+  "source": "https://github.com/NikolaiVChr/f16"
+ },
+ "displays": {
+  "^HUDImage2$": "hud",
+  "^MFDimage1$": "mfd"
+ }
 }

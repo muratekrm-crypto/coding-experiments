@@ -103,3 +103,17 @@ export async function buildGroundMaps(tiles, { yieldEvery = 40 } = {}) {
   tex.userData.fromTerrain = ok;
   return tex;
 }
+
+/** Baked copy of the maps (data/clouds/ground.png, written by sandbox/C-bake.md procedure); null when missing. */
+export async function loadBakedGroundMaps(path = 'data/clouds/ground.png') {
+  try {
+    const { fetchImageBitmap } = await import('../../core/net.js');
+    const bm = await fetchImageBitmap(path);
+    if (!bm || bm.width !== MAP_N || bm.height !== MAP_N) return null;
+    const t = new THREE.Texture(bm);
+    t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false;
+    t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    t.needsUpdate = true; t.name = 'clouds.groundMaps'; t.userData.baked = true;
+    return t;
+  } catch { return null; }
+}

@@ -21,6 +21,7 @@ import { buildBones, compileState } from './anim.js';
 import { AircraftLights } from './lights.js';
 import { createDisplays } from './displays/index.js';
 import { tuneMaterial } from './materials.js';
+import { AfterburnerFlame } from './effects.js';
 
 export { FGProps };
 
@@ -123,6 +124,9 @@ export async function loadAircraftModel(typeId, engine, opts = {}) {
   let displays = null;
   try { displays = await createDisplays(typeId, { displayMats, props, meta, engine, object3d }); } catch (e) { console.warn('[models] displays failed', e); }
 
+  let flame = null;
+  const ab = meta.extra?.afterburner;
+  if (ab) { const f = ab.fg || [5.4, 0, 0]; flame = new AfterburnerFlame(object3d, { pos: [f[1], f[2], f[0] + 0.15], radius: ab.radius || 0.42, length: ab.length || 4.2 }); }
   const eye = new THREE.Vector3().fromArray(meta.eye || [0, 1, 0]);
   const cockpitRange = meta.cockpitRange || 60;
   let view = 'external';
@@ -158,11 +162,13 @@ export async function loadAircraftModel(typeId, engine, opts = {}) {
       const night = env?.nightFactor ?? 0;
       const pxAngle = cam ? THREE.MathUtils.degToRad(cam.fov) / Math.max(1, engine.height || 720) : 0.001;
       lights.update({ lights: player?.lights, props, camLocal: _camLocal, camDist: ctx.camDist, night, pxAngle, t });
+      if (flame) flame.update(dt, !!player?.state?.afterburner, player?.state?.throttle?.[0] ?? 1);
       if (displays && (view === 'cockpit' || ctx.camDist < 40)) displays.update(player, dt, props, night);
       for (let i = 0; i < lmUps.length; i++) lmUps[i](night);
     },
     dispose() {
       lights.dispose();
+      flame?.dispose();
       displays?.dispose?.();
       object3d.traverse((o) => {
         if (o.isMesh) {

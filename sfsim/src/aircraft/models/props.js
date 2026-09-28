@@ -76,6 +76,8 @@ export class FGProps {
       speedbrake: 0, trim: 0, spin: [0, 0, 0], wheel: [0, 0, 0],
     };
     this._defaults = CONST;
+    this._wheelPaths = [0, 1, 2].map((i) => `gear/unit[${i}]/wheel-speed-fps`);
+    this._fget = (p, d) => { const fdm = this.fdm; if (!fdm) return d; const v = fdm.get(p); return Number.isFinite(v) ? v : d; };
   }
 
   /** Per-frame refresh. player may be a fake object (viewer) with the same shape. */
@@ -83,8 +85,8 @@ export class FGProps {
     this.player = player; this.S = player?.state || {}; this.fdm = player?.fdm || null;
     this.env = env || null; if (view) this.view = view;
     this.t += dt;
-    const S = this.S, V = this.V, fdm = this.fdm;
-    const f = (p, d) => { if (!fdm) return d; const v = fdm.get(p); return Number.isFinite(v) ? v : d; };
+    const S = this.S, V = this.V;
+    const f = this._fget;
     // air data
     const iasKt = (S.ias || 0) * KT;
     V.asi = lag(V.asi, iasKt < 15 ? 0 : iasKt, dt, 0.25);
@@ -147,7 +149,7 @@ export class FGProps {
     V.trim = S.elevatorTrim || 0;
     // wheel roll speeds (m/s), integrated spin angles
     for (let i = 0; i < 3; i++) {
-      const fps = f(`gear/unit[${i}]/wheel-speed-fps`, NaN);
+      const fps = f(this._wheelPaths[i], NaN);
       V.wheel[i] = Number.isFinite(fps) ? fps * 0.3048 : (S.onGround ? (S.gs || 0) : 0);
     }
   }
@@ -340,11 +342,35 @@ export class FGProps {
       if (c !== undefined) return () => c;
       return () => 0;
     }
-    if (path.startsWith('fdm/jsbsim/')) { const p = path.slice(11); return fd(p, 0); }
+    if (path.startsWith('fdm/jsbsim/')) {
+      const p = path.slice(11);
+      const alt = FDM_FALLBACK[p];
+      return alt ? fdOr(p, () => alt(P.S)) : fd(p, 0);
+    }
     if (path in this._defaults) { const c = this._defaults[path]; return () => c; }
     this.unknown.add(path);
-    return () => 0;
+    // FlightGear-side property the FDM may provide (P emulates the FG FDM interface: /velocities, /gear, ...)
+    let h;
+    return () => {
+      const fdm = P.fdm;
+      if (!fdm) return 0;
+      if (h === undefined) h = fdm.has ? (fdm.has('/' + path) ? '/' + path : fdm.has(path) ? path : null) : null;
+      if (!h) return 0;
+      const v = fdm.get(h);
+      return Number.isFinite(v) ? v : typeof v === 'boolean' ? (v ? 1 : 0) : 0;
+    };
   }
 }
+
+/** JSBSim FCS outputs used by the A320 model, derived from player.state when no FDM is attached (viewer). */
+const FDM_FALLBACK = {
+  'fcs/aileron-l/final-deg': (S) => (S.aileron || 0) * 25, 'fcs/aileron-r/final-deg': (S) => -(S.aileron || 0) * 25,
+  'fcs/elevator-l/final-deg': (S) => (S.elevator || 0) * 30, 'fcs/elevator-r/final-deg': (S) => (S.elevator || 0) * 30,
+  'fcs/rudder/final-deg': (S) => (S.rudder || 0) * 25, 'fcs/stabilizer/final-deg': () => 0,
+  'fcs/slat-pos-norm': (S) => Math.min(1, (S.flapsPos || 0) * 1.6), 'fcs/flap-pos-norm': (S) => S.flapsPos || 0,
+  'fcs/steer-pos-deg': (S) => (S.onGround ? (S.rudder || 0) * 20 : 0),
+  'fcs/speedbrake-pos-norm': (S) => S.speedbrake || 0,
+};
+for (const sd of ['l', 'r']) for (let i = 1; i <= 5; i++) FDM_FALLBACK[`fcs/spoiler-${sd}${i}/final-deg`] = (S) => (S.speedbrake || 0) * (i === 1 ? 20 : 40);
 
 function norm(p) { return String(p).trim().replace(/^\/+/, '').replace(/\[0\]/g, ''); }

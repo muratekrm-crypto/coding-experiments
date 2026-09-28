@@ -30,3 +30,5 @@ const lanes = sys.getLanePaths(); console.log('lanes', lanes.map((l) => `${l.nam
 const probe = (x, y, z) => engine.world.collideSphere(new THREE.Vector3(x, y, z), 2)?.name || null;
 console.log('probe leg', probe(-8616.5, 150, -9881.3), 'cable mid', probe(-8689.2 + 13.66, 80.3, -10517.4 - 1.27), 'air', probe(-8630, 300, -9880));
 console.log('ground on deck', JSON.stringify(engine.world.getGround(-8690, -10520, 200)));
+// lane continuity check: max gap between consecutive points per lane
+for (const l of lanes) { let mg = 0, my = [Infinity, -Infinity]; for (const pl of l.lanes) for (let i = 1; i < pl.length; i++) { mg = Math.max(mg, Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][2] - pl[i - 1][2])); my[0] = Math.min(my[0], pl[i][1]); my[1] = Math.max(my[1], pl[i][1]); } console.log('lane', l.name, 'max gap', mg.toFixed(0), 'y', my.map((v) => v.toFixed(1)).join('..')); }

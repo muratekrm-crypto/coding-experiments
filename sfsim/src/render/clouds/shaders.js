@@ -29,21 +29,23 @@ uniform vec4 uFog;        // amount 0..1, top scale (m), sigma (1/m), max top (m
 uniform vec4 uMapXf;      // x0, z0, 1/size
 float remap01(float v, float lo, float hi) { return clamp((v - lo) / (hi - lo), 0.0, 1.0); }
 
-float cloudLayer(vec3 p, bool hi, out float hf) {
-  hf = 0.0;
-  if (p.y <= uLayer.x || p.y >= uLayer.y || uLayer.z <= 0.0) return 0.0;
-  vec2 q = p.xz - uOffs.xy;
+// cumulus coverage at air-mass position q: x = local coverage (0 = none), y = local top (m)
+vec2 cloudCoverage(vec2 q) {
   vec4 wa = texture(tWeather, q * uScales.z + uEvo.xy);
   vec4 wb = texture(tWeather, q * uScales.w + uEvo.zw);
   float n = wa.r * 0.6 + wb.g * 0.4;
   float cov = clamp(uLayer.z * 0.9 + (n - 0.5) * uLayer2.z, 0.0, 1.0);
-  if (cov <= 0.01) return 0.0;
-  float top = uLayer.y - (uLayer.y - uLayer.x) * uLayer2.w * (1.0 - wb.a);
-  hf = (p.y - uLayer.x) / max(top - uLayer.x, 1.0);
+  return vec2(cov, uLayer.y - (uLayer.y - uLayer.x) * uLayer2.w * (1.0 - wb.a));
+}
+float cloudShape(vec3 p, vec2 cv, bool hi, out float hf) {
+  hf = 0.0;
+  if (p.y <= uLayer.x || cv.x <= 0.01) return 0.0;
+  hf = (p.y - uLayer.x) / max(cv.y - uLayer.x, 1.0);
   if (hf >= 1.0) return 0.0;
+  vec2 q = p.xz - uOffs.xy;
   vec3 pq = vec3(q.x, p.y, q.y);
   float base = texture(tBase, (pq + uEvo3) * uScales.x).r;
-  float cells = remap01(base, 1.0 - cov, 1.0);
+  float cells = remap01(base, 1.0 - cv.x, 1.0);
   if (cells <= 0.0) return 0.0;
   // cumulus: flat base, dome top (a cell of strength c reaches hf ~ c/0.85); stratocumulus: flatter, fuller deck
   float cu = smoothstep(0.0, 0.05, hf) * clamp((cells - hf * 0.85) * 3.0, 0.0, 1.0);
@@ -57,16 +59,22 @@ float cloudLayer(vec3 p, bool hi, out float hf) {
   }
   return s * uLayer2.x;
 }
-
-float fogLayer(vec3 p, bool hi, out float hf) {
+float cloudLayer(vec3 p, bool hi, out float hf, out vec2 cv) {
+  hf = 0.0; cv = vec2(0.0);
+  if (p.y <= uLayer.x || p.y >= uLayer.y || uLayer.z <= 0.0) return 0.0;
+  cv = cloudCoverage(p.xz - uOffs.xy);
+  return cloudShape(p, cv, hi, hf);
+}
+// marine layer presence (footprint map x wind-scrolled breakup noise)
+float fogPresence(vec2 xz) {
+  float pres = texture(tMaps, (xz - uMapXf.xy) * uMapXf.z).r;
+  float en = texture(tWeather, (xz - uOffs.zw) * (1.0 / 5200.0)).a;
+  return clamp(pres - (1.0 - uFog.x) * 0.55 + (en - 0.5) * 0.4, 0.0, 1.0);
+}
+float fogShape(vec3 p, float pres, bool hi, out float hf) {
   hf = 0.0;
-  if (uFog.x <= 0.0 || p.y >= uFog.w) return 0.0;
-  vec2 mp = (p.xz - uMapXf.xy) * uMapXf.z;
-  float pres = texture(tMaps, mp).r;
+  if (pres <= 0.02 || p.y >= uFog.w) return 0.0;
   vec2 fq = p.xz - uOffs.zw;
-  float en = texture(tWeather, fq * (1.0 / 5200.0)).a;
-  pres = clamp(pres - (1.0 - uFog.x) * 0.55 + (en - 0.5) * 0.4, 0.0, 1.0);
-  if (pres <= 0.02) return 0.0;
   float bn = texture(tBase, vec3(fq.x, p.y * 2.5 + uEvo3.y, fq.y) * (1.0 / 2400.0)).r;
   float top = uFog.y * mix(0.35, 1.0, pres) + (bn - 0.5) * 0.5 * uFog.y;
   hf = p.y / max(top, 1.0);
@@ -77,6 +85,12 @@ float fogLayer(vec3 p, bool hi, out float hf) {
     s = remap01(s, dn * 0.55 * smoothstep(0.45, 1.0, hf), 1.0);
   }
   return s * uFog.z;
+}
+float fogLayer(vec3 p, bool hi, out float hf, out float pres) {
+  hf = 0.0; pres = 0.0;
+  if (uFog.x <= 0.0 || p.y >= uFog.w) return 0.0;
+  pres = fogPresence(p.xz);
+  return fogShape(p, pres, hi, hf);
 }
 `;
 
@@ -107,19 +121,22 @@ vec2 slab(float y0, float dy, float hb, float ht) {
   float t0 = (hb - y0) / dy, t1 = (ht - y0) / dy;
   return vec2(max(min(t0, t1), 0.0), max(t0, t1));
 }
-float density(vec3 p, bool hi, out float hf, out float fog) {
+float density(vec3 p, bool hi, out float hf, out float fog, out vec2 cv, out float pres) {
   float h1, h2;
-  float d1 = cloudLayer(p, hi, h1);
-  float d2 = fogLayer(p, hi, h2);
+  float d1 = cloudLayer(p, hi, h1, cv);
+  float d2 = fogLayer(p, hi, h2, pres);
   fog = d2 > d1 ? 1.0 : 0.0; hf = d2 > d1 ? h2 : h1;
   return d1 + d2;
 }
-float lightDepth(vec3 p) {
-  float tau = 0.0, t = 0.0, dt = 28.0, hf, fg;
+// optical depth toward the key light; reuses the sample's coverage / fog presence (they vary over km)
+float lightDepth(vec3 p, vec2 cv, float pres) {
+  float tau = 0.0, t = 0.0, dt = 28.0, hf;
+  bool cu = cv.x > 0.01, fg = pres > 0.02;   // (cumulus shadowing on the fog comes from the shadow map)
   for (int i = 0; i < 8; i++) {
     if (float(i) >= uMarch.y) break;
     vec3 q = p + uKeyDir * (t + dt * 0.5);
-    tau += density(q, i < 2 && uMarch.w > 0.5, hf, fg) * dt;
+    if (cu && q.y < uLayer.y) tau += cloudShape(q, cv, false, hf) * dt;
+    if (fg) tau += fogShape(q, pres, false, hf) * dt;
     t += dt; dt *= 2.0;
   }
   return tau;
@@ -166,10 +183,10 @@ void main() {
       float t = sg.x + len * pow((fi + jit) / n, pw);
       float dt = len * (pow((fi + 1.0) / n, pw) - pow(fi / n, pw));
       vec3 p = ro + rd * t;
-      float hf, fg;
-      float sig = density(p, hiQ, hf, fg);
+      float hf, fg, pres; vec2 cv;
+      float sig = density(p, hiQ, hf, fg, cv, pres);
       if (sig <= 1e-6) continue;
-      float tau = lightDepth(p);
+      float tau = lightDepth(p, cv, pres);
       float sh = 1.0;
       if (uShadowXf.w > 0.0 && p.y < uLayer.x) sh = texture(tShadow, (p.xz - uShadowXf.xy) * uShadowXf.z + 0.5).r;
       vec3 Ek = uKeyTOA * atmTransmittanceToward(p, uKeyDir) * sh;
@@ -233,9 +250,10 @@ void main() {
   vec3 L = normalize(vec3(uKeyDir.x, max(uKeyDir.y, 0.12), uKeyDir.z));
   float t0 = uLayer.x / L.y, t1 = uLayer.y / L.y, dt = (t1 - t0) / 10.0;
   float tau = 0.0, hf;
+  vec2 cv = cloudCoverage(xz + L.xz * (0.5 * (t0 + t1)) - uOffs.xy);
   for (int i = 0; i < 10; i++) {
     vec3 p = vec3(xz.x, 0.0, xz.y) + L * (t0 + (float(i) + 0.5) * dt);
-    tau += cloudLayer(p, false, hf) * dt;
+    tau += cloudShape(p, cv, false, hf) * dt;
   }
   float T = mix(exp(-tau), exp(-tau * 0.12), uShadowMap.w);   // thick clouds still pass some diffuse forward light
   oColor = vec4(T, uLayer.y, 0.0, 1.0);

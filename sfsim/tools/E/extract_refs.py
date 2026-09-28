@@ -37,7 +37,7 @@ def resample(line, step):
     return [(p.x, p.y) for p in (ls.interpolate(s) for s in np.linspace(0, ls.length, n))]
 
 def dem_profile(line):
-    return [R1(h) for h in sample_xz(line)]
+    return [R1(h) if np.isfinite(h) else 0.0 for h in sample_xz(line)]
 
 out = {'version': 1, 'source': 'Overture Maps (ODbL/CDLA) + USGS 3DEP 1/3" DEM', 'gg': {}, 'bay': {}, 'sites': {}, 'bridges': {}}
 
@@ -171,8 +171,22 @@ for r in load('building', (-122.4260, 37.8240, -122.4190, 37.8290), ['names', 'h
                 'area': R1(P.area), 'poly': pts(xz_poly(r['geometry'])), 'base': R1(sample_xz([(P.centroid.x, P.centroid.y)])[0])})
 out['sites']['alcatrazBuildings'] = sorted(isl, key=lambda b: -b['area'])[:25]
 
+# ------------------------------------------------------------------ San Mateo-Hayward Bridge carriageways
+smb = {}
+for r in load('segment', (-122.27, 37.57, -122.10, 37.64), ['names', 'subtype', 'class', 'road_flags']):
+    nm = (r['names'] or {}).get('primary') or ''
+    if r['subtype'] != 'road' or 'San Mateo' not in nm or 'Bridge' not in nm: continue
+    line = xz_line(r['geometry'])
+    key = 'eb' if line[0][0] < line[-1][0] else 'wb'
+    if key in smb and LineString(smb[key]).length > LineString(line).length: continue
+    smb[key] = line
+for k in list(smb):
+    ln = resample(smb[k], 25.0); smb[k] = pts(ln); smb['dem_' + k] = dem_profile(ln)
+out['bridges']['sanMateo'] = smb
+print('san mateo', {k: len(v) for k, v in smb.items()})
+
 os.makedirs(f'{REPO}/models/landmarks', exist_ok=True)
-with open(f'{REPO}/models/landmarks/refs.json', 'w') as f: json.dump(out, f, separators=(',', ':'))
+with open(f'{REPO}/models/landmarks/refs.json', 'w') as f: json.dump(out, f, separators=(',', ':'), allow_nan=False)
 print('wrote', f'{REPO}/models/landmarks/refs.json', os.path.getsize(f'{REPO}/models/landmarks/refs.json'), 'bytes')
 print('gg', gg['S'], gg['N'], gg['span'], gg['heading'], 'pylons', gg['pylonsU'], 'carriageway t', gg['carriagewayT'], len(gg['roadSouth']), len(gg['roadNorth']))
 print('bay', bay['W2'], bay['heading'], bay['towersU'], bay['anchorU'], 'sas', bay['sasTower'], 'supports', bay['supportsU'])

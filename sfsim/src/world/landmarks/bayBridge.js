@@ -192,8 +192,8 @@ export function buildBayBridge(ctx) {
 
   // ---------------------------------------------------------------- physics / registry
   const Wpt = (dy) => (u, t) => group.localToWorld(offsetPoint(FW(u), t, dy));
-  ctx.deckSurfaces('Bay Bridge upper deck', Wpt(0), uEnd0, uPortalW, -RW / 2, RW / 2);
-  ctx.deckSurfaces('Bay Bridge lower deck', Wpt(-DD), uEnd0, uPortalW, -RW / 2, RW / 2);
+  ctx.deckSurfaces('Bay Bridge upper deck', Wpt(0), uEnd0, uPortalW, -RW / 2, RW / 2, { tol: 0.2, maxLen: 80 });
+  ctx.deckSurfaces('Bay Bridge lower deck', Wpt(-DD), uEnd0, uPortalW, -RW / 2, RW / 2, { tol: 0.2, maxLen: 80 });
   const lanesOff = [-7.0, -3.5, 0, 3.5, 7.0];
   const wbWest = lanePolylines(group, FW, uEnd0, uPortalW, [...lanesOff].reverse(), 0.05, 20, -1);   // upper, toward SF
   const ebWest = lanePolylines(group, FW, uEnd0, uPortalW, lanesOff, -DD + 0.05, 20, 1);            // lower, toward YBI
@@ -403,7 +403,7 @@ function buildEastSpan(ctx, R, M, toWorldW, yPortalU) {
   whiteFar.visible = false;
   // physics + lanes
   for (const [D, nm] of [[E, 'Bay Bridge east span EB'], [W, 'Bay Bridge east span WB']]) {
-    ctx.deckSurfaces(nm, (ss, tt) => group.localToWorld(offsetPoint(D.F(ss), tt, 0)), 0, D.path.length, -DW / 2 + 0.6, DW / 2 - 0.6);
+    ctx.deckSurfaces(nm, (ss, tt) => group.localToWorld(offsetPoint(D.F(ss), tt, 0)), 0, D.path.length, -DW / 2 + 0.6, DW / 2 - 0.6, { tol: 0.2, maxLen: 80 });
   }
   const offs = [-8.4, -4.2, 0, 4.2, 8.4];
   const ebLanes = lanePolylines(group, E.F, 0, E.path.length, offs, 0.05, 20, 1);

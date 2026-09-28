@@ -235,7 +235,8 @@ async function main() {
     model.object3d.updateMatrixWorld(true);
     buildUI();
     setView(view);
-    sim.model = model;
+    sim.model = model; sim.setView = setView; sim.player = player; sim.setTime = setTime;
+    sim.look = (yaw, pitch) => { Q.set('look', `${yaw},${pitch}`); if (view === 'cockpit') cockpitCamera(); };
   } catch (e) {
     console.error('[M-viewer] load failed', e);
     sim.loadErrors.push({ module: 'M', message: String(e?.message || e), stack: e?.stack });

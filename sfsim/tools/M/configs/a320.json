@@ -17,7 +17,11 @@
   "Lights/",
   "Generic/"
  ],
- "static_props": {},
+ "static_props": {
+  "sim/multiplay/generic/int[12]": 0,
+  "sim/multiplay/generic/int[13]": 0,
+  "sim/multiplay/generic/int[14]": 1
+ },
  "dynamic": [
   "surface-positions/",
   "gear/",
@@ -134,11 +138,12 @@
   "engine": "Liveries/CFM/2k/DAL-engine.png"
  },
  "simplify": {
-  "^fd_main$": 0.3,
+  "^fd_main$": 0.2,
   "pedestal_low_glare": 0.4,
   "^Circle\\.018$": 0.3,
   "^Headset$": 0.3,
-  "^seat": 0.5
+  "^seat": 0.5,
+  ".*": 0.6
  },
  "drop_objects": [
   "^Headset",
@@ -155,7 +160,7 @@
   "^lecam\\.screen$": "sd",
   "^iesi\\.screen$": "iesi"
  },
- "simplify_error": 0.0025,
+ "simplify_error": 0.004,
  "eye": [
   -0.45,
   1.403,
@@ -371,5 +376,91 @@
   "model": "Airbus A320-family for FlightGear: 3D model and textures Semir Gebran (CaptB) and Thorsten Herrmann (TH-555); systems/FDM Josh Davidson (Octal450), Jonathan Redpath (legoboyvdlp), Matthew Maring, merspieler, Andrea Vezzali and contributors; Delta Air Lines livery from the A320-family repository",
   "license": "GPL-2.0",
   "source": "https://github.com/Octal450/A320-family"
+ },
+ "prop_map": {
+  "sim/multiplay/generic/float[1]": [
+   "/",
+   [
+    "p",
+    "fdm/jsbsim/fcs/steer-pos-deg"
+   ],
+   75
+  ],
+  "sim/multiplay/generic/float[4]": "fdm/jsbsim/fcs/elevator-l/final-deg",
+  "sim/multiplay/generic/float[5]": "fdm/jsbsim/fcs/elevator-r/final-deg",
+  "sim/multiplay/generic/float[6]": "fdm/jsbsim/fcs/aileron-l/final-deg",
+  "sim/multiplay/generic/float[7]": "fdm/jsbsim/fcs/aileron-r/final-deg",
+  "sim/multiplay/generic/float[8]": "fdm/jsbsim/fcs/rudder/final-deg",
+  "sim/multiplay/generic/float[9]": "fdm/jsbsim/fcs/stabilizer/final-deg",
+  "sim/multiplay/generic/float[10]": "controls/lighting/taxi-light",
+  "sim/multiplay/generic/float[11]": "fdm/jsbsim/fcs/slat-pos-norm",
+  "sim/multiplay/generic/float[12]": "fdm/jsbsim/fcs/flap-pos-norm",
+  "systems/hydraulic/gear/door-nose": [
+   "-",
+   1,
+   [
+    "abs",
+    [
+     "-",
+     [
+      "*",
+      2,
+      [
+       "p",
+       "gear/gear/position-norm"
+      ]
+     ],
+     1
+    ]
+   ]
+  ],
+  "systems/hydraulic/gear/door-left": [
+   "-",
+   1,
+   [
+    "abs",
+    [
+     "-",
+     [
+      "*",
+      2,
+      [
+       "p",
+       "gear/gear[1]/position-norm"
+      ]
+     ],
+     1
+    ]
+   ]
+  ],
+  "systems/hydraulic/gear/door-right": [
+   "-",
+   1,
+   [
+    "abs",
+    [
+     "-",
+     [
+      "*",
+      2,
+      [
+       "p",
+       "gear/gear[2]/position-norm"
+      ]
+     ],
+     1
+    ]
+   ]
+  ],
+  "systems/fcs/spoiler-l1/final-deg": "fdm/jsbsim/fcs/spoiler-l1/final-deg",
+  "systems/fcs/spoiler-l2/final-deg": "fdm/jsbsim/fcs/spoiler-l2/final-deg",
+  "systems/fcs/spoiler-l3/final-deg": "fdm/jsbsim/fcs/spoiler-l3/final-deg",
+  "systems/fcs/spoiler-l4/final-deg": "fdm/jsbsim/fcs/spoiler-l4/final-deg",
+  "systems/fcs/spoiler-l5/final-deg": "fdm/jsbsim/fcs/spoiler-l5/final-deg",
+  "systems/fcs/spoiler-r1/final-deg": "fdm/jsbsim/fcs/spoiler-r1/final-deg",
+  "systems/fcs/spoiler-r2/final-deg": "fdm/jsbsim/fcs/spoiler-r2/final-deg",
+  "systems/fcs/spoiler-r3/final-deg": "fdm/jsbsim/fcs/spoiler-r3/final-deg",
+  "systems/fcs/spoiler-r4/final-deg": "fdm/jsbsim/fcs/spoiler-r4/final-deg",
+  "systems/fcs/spoiler-r5/final-deg": "fdm/jsbsim/fcs/spoiler-r5/final-deg"
  }
 }

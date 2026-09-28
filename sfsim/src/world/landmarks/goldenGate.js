@@ -494,6 +494,17 @@ function buildTower(steel, concrete, steelFar, steelSil, parts, tu, isSouth) {
       // below-deck X bracing panels between the legs (tower plane)
     }
   }
+  // south pier fender: oval concrete ring (~60 m along the axis x 80 m across, imagery L7)
+  if (isSouth) {
+    const N = 56, frames = []; let acc = 0, prevP = null;
+    for (let k = N; k >= 0; k--) {
+      const a = (k / N) * Math.PI * 2, p = V(tu + Math.cos(a) * 30, 0, Math.sin(a) * 40);
+      const r = new THREE.Vector3(Math.cos(a) / 30, 0, Math.sin(a) / 40).normalize();
+      if (prevP) acc += p.distanceTo(prevP); prevP = p;
+      frames.push({ p, r, u: new THREE.Vector3(0, 1, 0), s: acc });
+    }
+    concrete.sweep([[-2.2, -12], [2.2, -12], [2.2, 4.2], [-2.2, 4.2], [-2.2, -12]], frames);
+  }
   // X bracing below the deck: panels 26-50 and 52-73
   for (const [ya, yb] of [[26, 50], [52, 72.5]]) {
     for (const s of [-1, 1]) {

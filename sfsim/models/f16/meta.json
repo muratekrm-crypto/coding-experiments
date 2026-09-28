@@ -128,7 +128,7 @@
  ],
  "files": {
   "model.glb": 1385440,
-  "cockpit.glb": 2112120
+  "cockpit.glb": 2114020
  },
  "triangles": {
   "exterior": 41504,
@@ -137,7 +137,10 @@
  "bones": 123,
  "states": 3,
  "livery": null,
- "displays": {},
+ "displays": {
+  "^HUDImage2$": "hud",
+  "^MFDimage1$": "mfd"
+ },
  "hide_in_cockpit": [],
  "cockpitRange": 35,
  "credits": {

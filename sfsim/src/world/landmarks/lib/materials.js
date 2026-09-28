@@ -196,7 +196,16 @@ export function facadeTextures(spec) {
  *  led: animated LED pattern name ('salesforce' | 'baylights') with intensity
  * shared: { uNight, uTime } uniform objects (engine.sharedUniforms)
  */
-export function patchNight(mat, shared, opt = {}) {
+export function patchNight(mat, shared, optIn = {}) {
+  // repeated calls on one material merge their options into a single shader patch
+  const prevOpt = mat.userData.nightOpt || {};
+  const opt = { ...prevOpt, ...optIn };
+  if (prevOpt.flood && optIn.flood) opt.flood = { ...prevOpt.flood, ...optIn.flood, lights: [...prevOpt.flood.lights, ...optIn.flood.lights] };
+  mat.userData.nightOpt = opt;
+  if (!('nightBaseCompile' in mat.userData)) {
+    mat.userData.nightBaseCompile = mat.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile ? mat.onBeforeCompile : null;
+    mat.userData.nightBaseKey = mat.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey ? mat.customProgramCacheKey.bind(mat) : null;
+  }
   const u = { uNight: shared.uNight, uTime: shared.uTime };
   const defs = [];
   let key = 'night';
@@ -218,10 +227,10 @@ export function patchNight(mat, shared, opt = {}) {
   }
   if (opt.led) { u.uLed = { value: opt.ledIntensity ?? 0.8 }; defs.push(`#define LED_${opt.led.toUpperCase()}`); key += ':l' + opt.led; }
   if (opt.thin) { defs.push('#define THIN_CYL'); if (opt.thinDither) defs.push('#define THIN_DITHER'); u.uThinMinPx = { value: opt.thinMinPx ?? 0.9 }; u.uThinGamma = { value: opt.thinGamma ?? 0.6 }; u.uResolution = shared.uResolution; key += ':t' + (opt.thinDither ? 'd' : ''); }
-  const prev = mat.onBeforeCompile;
+  const prev = mat.userData.nightBaseCompile;
   mat.userData.nightUniforms = u;
   mat.onBeforeCompile = (sh, r) => {
-    if (prev && prev !== THREE.Material.prototype.onBeforeCompile) prev(sh, r);
+    if (prev) prev(sh, r);
     Object.assign(sh.uniforms, u);
     const head = `${defs.join('\n')}\nuniform float uNight; uniform float uTime;\n`;
     sh.vertexShader = head + VERT_PARS + sh.vertexShader
@@ -231,7 +240,7 @@ export function patchNight(mat, shared, opt = {}) {
       .replace('#include <alphatest_fragment>', FRAG_ALPHA + '\n#include <alphatest_fragment>')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + FRAG_EMISSIVE);
   };
-  const baseKey = mat.customProgramCacheKey?.bind(mat);
+  const baseKey = mat.userData.nightBaseKey;
   mat.customProgramCacheKey = () => (baseKey ? baseKey() : '') + key;
   if (opt.thin && !opt.thinDither) mat.alphaToCoverage = true;
   mat.needsUpdate = true;

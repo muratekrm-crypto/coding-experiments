@@ -84,7 +84,7 @@ void main() {
   float fade = clamp(px / minPx, 0.0, 1.0);
   float k = gate * blink * uLightScale * mix(0.35, 1.0, sqrt(fade));
   vColor = aColor * k;
-  gl_PointSize = size;
+  gl_PointSize = min(size, 96.0);
   if (k < 0.002) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   #include <logdepthbuf_vertex>
 }

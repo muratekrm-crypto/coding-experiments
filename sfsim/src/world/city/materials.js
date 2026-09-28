@@ -197,7 +197,7 @@ void ctSurface(out vec3 alb, out float rough, out float metal, out vec3 emis, ou
     float c = ctHash(id * 1.37 + seed * 17.0);
     vec3 lc = c < 0.55 ? vec3(1.0, 0.70, 0.42) : (c < 0.85 ? vec3(1.0, 0.86, 0.68) : vec3(0.78, 0.88, 1.0));
     float li = 0.45 + 1.1 * ctHash(id.yx * 2.1 + seed);
-    vec3 avg = vec3(1.0, 0.78, 0.55) * litP;
+    vec3 avg = vec3(1.0, 0.78, 0.55) * litP * 0.45;
     vec3 win = mix(avg, lc * li * lit, detail);
     float wl = ctWin;
     if (gfloor && gtype < 1.5) { win = mix(vec3(1.0, 0.85, 0.65) * 0.8, vec3(1.0, 0.86, 0.66) * step(0.25, gh) * (0.7 + gh), detail); wl *= 3.0; }
@@ -220,7 +220,7 @@ export function createBuildingMaterials(engine) {
     ctStyleC: { value: STYLES.map((s) => new THREE.Vector4(...s[2])) },
     ctNight: { value: 0 },
     ctLit: { value: 0.5 },
-    ctWin: { value: 0.16 },
+    ctWin: { value: 0.09 },
   };
   const key = 'sfcity-bldg-v1' + (gt ? '-g' : '');
   function onBeforeCompile(shader) {
@@ -387,6 +387,7 @@ uniform vec3 ctCam;
 uniform float ctNearR;
 uniform float ctLod;
 uniform float ctFarR;
+uniform float ctShadowR;
 uniform vec3 ctThin;
 uniform float ctTime;
 uniform vec3 ctWind;
@@ -414,7 +415,7 @@ const TREE_VS_BODY = /* glsl */ `
     float tr = tType > 2.5 && tType < 3.5 ? 0.22 : clamp(tH * 0.018, 0.12, 0.45);
     p.xz *= tr;
     p.y *= crownY + crownH * 0.3;
-    vTreeAO = 0.6;
+    vTreeAO = -0.6;
   }
   float ang = tSeed * 6.2832;
   float ca = cos(ang), sa = sin(ang);
@@ -424,28 +425,31 @@ const TREE_VS_BODY = /* glsl */ `
   p.xz += (wv * 0.012 + wv * 0.01 * sin(ctTime * 1.3 + tSeed * 40.0) + vec2(0.05) * sin(ctTime * 2.1 + tSeed * 13.0)) * sway * tH * 0.1;
   float thr = ctNearR * (0.85 + 0.3 * fract(tSeed * 13.7));
   bool show = ctLod > 0.5 ? dCam < thr : (dCam >= thr && dCam < ctFarR && tSeed < thin);
+#ifdef CT_TREE_DEPTH
+  show = show && dCam < ctShadowR;
+#endif
   vec3 transformed = show ? p + iPos.xyz : vec3(0.0, -1.0e5, 0.0);
 `;
 
 export function createTreeMaterials(engine) {
   const su = engine.sharedUniforms;
   const gt = engine.terrain?.groundTexture || null;
-  const shared = { ctCam: { value: new THREE.Vector3() }, ctNearR: { value: 500 }, ctFarR: { value: 4000 }, ctThin: { value: new THREE.Vector3(900, 4000, 0.3) }, ctTime: su.uTime, ctWind: su.uWind };
+  const shared = { ctCam: { value: new THREE.Vector3() }, ctNearR: { value: 500 }, ctFarR: { value: 4000 }, ctThin: { value: new THREE.Vector3(900, 4000, 0.3) }, ctShadowR: { value: 260 }, ctTime: su.uTime, ctWind: su.uWind };
   const COLORS = /* glsl */ `
   vec3 treeTypeColor(float t, float s) {
     vec3 c = t < 0.5 ? vec3(0.11, 0.16, 0.055) : (t < 1.5 ? vec3(0.05, 0.085, 0.04) : (t < 2.5 ? vec3(0.045, 0.075, 0.035) : (t < 3.5 ? vec3(0.13, 0.17, 0.07) : (t < 4.5 ? vec3(0.10, 0.12, 0.08) : vec3(0.09, 0.13, 0.05)))));
-    return c * 1.35 * (0.8 + 0.4 * fract(s * 7.31));
+    return c * 1.15 * (0.75 + 0.5 * fract(s * 7.31));
   }`;
   function patch(shader, lodVal, depth) {
-    Object.assign(shader.uniforms, shared, { ctLod: { value: lodVal } });
+    Object.assign(shader.uniforms, shared, { ctLod: { value: lodVal }, ctLeafy: { value: lodVal } });
     if (gt && !depth) Object.assign(shader.uniforms, gt.uniforms);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\n' + TREE_VS_PARS + ((gt && !depth) ? '#define CT_GROUND\n' + gt.glslLod : '') + COLORS)
+      .replace('#include <common>', '#include <common>\n' + (depth ? '#define CT_TREE_DEPTH\n' : '') + TREE_VS_PARS + ((gt && !depth) ? '#define CT_GROUND\n' + gt.glslLod : '') + COLORS)
       .replace('#include <begin_vertex>', TREE_VS_BODY + (depth ? '' : `
         vTreeCol = treeTypeColor(iPrm.y, iPrm.z);
         #ifdef CT_GROUND
         vec3 ga = groundAlbedoLod(iPos.xz, 1.5);
-        vTreeCol = mix(vTreeCol, clamp(ga * vec3(0.95, 1.1, 0.85), vTreeCol * 0.7, vec3(0.3)), 0.4);
+        vTreeCol = mix(vTreeCol, clamp(ga * vec3(0.9, 1.1, 0.8), vTreeCol * 0.7, vTreeCol * 1.6), 0.3);
         #endif
       `));
     if (!depth) {
@@ -457,14 +461,21 @@ export function createTreeMaterials(engine) {
           float a = iPrm.z * 6.2832; float c = cos(a), s = sin(a);
           objectNormal.xz = vec2(c * objectNormal.x - s * objectNormal.z, s * objectNormal.x + c * objectNormal.z); }`);
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vTreeCol;\nvarying float vTreeAO;\nvarying vec3 vTreeLocal;\n' + CITY_GLSL_COMMON)
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTreeCol;\nvarying float vTreeAO;\nvarying vec3 vTreeLocal;\nuniform float ctLeafy;\n' + CITY_GLSL_COMMON)
         .replace('#include <color_fragment>', `#include <color_fragment>
           float lf = ctNoise(vTreeLocal.xz * 4.0 + vTreeLocal.y * 3.0) * 0.6 + ctNoise(vTreeLocal.xy * 9.0) * 0.4;
-          diffuseColor.rgb = vTreeCol * vTreeAO * (0.7 + 0.6 * lf);`);
+          if (ctLeafy > 0.5 && vTreeAO > 0.0) {
+            float camD = length(vViewPosition);
+            float lv = ctNoise(vTreeLocal.xz * 7.0 + vTreeLocal.y * 5.3) * 0.55 + ctNoise(vTreeLocal.zy * 13.0 + 3.1) * 0.45;
+            float edge = smoothstep(0.35, 1.0, length(vTreeLocal));
+            if (camD < 220.0 && lv < 0.18 + 0.32 * edge * (1.0 - smoothstep(120.0, 220.0, camD))) discard;
+            lf = mix(lf, lv, 0.6);
+          }
+          diffuseColor.rgb = (vTreeAO < 0.0 ? vec3(0.07, 0.055, 0.04) : vTreeCol * vTreeAO) * (0.55 + 0.8 * lf);`);
     }
   }
   function make(lod) {
-    const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0.0 });
+    const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0.0, side: lod ? THREE.DoubleSide : THREE.FrontSide });
     m.onBeforeCompile = (shader) => patch(shader, lod, false);
     m.customProgramCacheKey = () => 'sfcity-tree-v1-' + lod + (gt ? 'g' : '');
     return m;

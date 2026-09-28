@@ -437,14 +437,14 @@
   }
  ],
  "files": {
-  "model.glb": 2110500,
-  "cockpit.glb": 3351092
+  "model.glb": 2112472,
+  "cockpit.glb": 3127616
  },
  "triangles": {
-  "exterior": 102052,
-  "cockpit": 415168
+  "exterior": 102226,
+  "cockpit": 174398
  },
- "bones": 1242,
+ "bones": 1273,
  "states": 37,
  "livery": {
   "name": "Delta Air Lines (N347NW)",

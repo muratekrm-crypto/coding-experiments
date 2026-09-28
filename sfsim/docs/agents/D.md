@@ -78,15 +78,31 @@ CPU copies are released after the GPU upload.
   A1's canopy mask (B channel, 8 m/px) on a jittered 7 m / √treeDensity grid, rejecting water, paved, building
   footprints and exclusions; type mix by canopy density (parks: cypress / pine / eucalyptus; streets: broadleaf,
   palms), ground height from A1's height tile.
-* Near (< 250 + 450 × treeDensity m, per-tree jittered threshold): global instanced icosphere crown (80 tris) +
-  trunk, cast shadows (custom depth material), wind sway (`uWind`), crown shapes by type (cone conifers, flat
+* Near (< 150 + 300 × treeDensity m, per-tree jittered threshold): global instanced icosphere crown (80 tris) +
+  trunk, leafy alpha-tested crown edges/holes within 220 m (double-sided), cast shadows within 260 m (custom depth
+  material collapses farther instances), wind sway (`uWind`), crown shapes by type (cone conifers, flat
   irregular cypress, tall eucalyptus, palms). Far (to `cityRadius`): per-tile instanced octahedra (8 tris), thinned
   with distance (trees are stored sorted by a random seed, so `instanceCount` draws a uniform random subset;
   crowns grow by 1/√fraction to keep the canopy closed; the shader applies the same per-tree rule, so near/far and
   thinning never double-draw). Colour = type colour mixed with the orthophoto under the tree.
 
-## Performance
-(see "Measurements" below; updated after the test shots)
+## Performance (high preset: cityRadius 4 km, cityFarRadius 20 km; SwiftShader 960×540 test runs)
+Offline triangle budget of the selected node set (`node tools/D/budget.mjs x y z`, all shown nodes, before frustum
+culling): Mission 400 ft **2.58 M** (near 0.94 / near2 1.00 / mid 0.38 / far 0.26 M), downtown 1,500 ft **1.95 M**.
+In-app (`engine.city.stats`, whole shown set, no culling; renderer.info = whole frame incl. terrain, water, sky,
+shadow cascades and post):
+| view | city nodes | city tris | city draw calls (est.) | trees (far + near 3D) | frame calls / tris |
+|---|---|---|---|---|---|
+| Mission/Castro 400 ft 16:30 (before near2 tier) | 69 | 2.56 M | 135 | 146 k + 1.7 k | 211 / 5.4 M |
+| Golden Gate Park 800 ft 11:00 | 112 | 2.46 M | 188 | 155 k + 14.6 k | 196 / 6.9 M ¹ |
+| Church St street level 11:00 | 164 | 2.71 M | 240 | 100 k + 2.5 k | 198 / 3.6 M |
+| SoMa 3,000 ft 21:30 (night) | 147 | 1.83 M | 306 (incl. 147 light sprites) | 15 k | 237 / 2.2 M |
+¹ the near-tree set was drawn in all shadow cascades; fixed afterwards (near radius 150 + 300 × treeDensity m,
+shadow casters only within 260 m).
+* Builds: 2 workers, 4–110 ms per node off-thread; results integrated ≤ 2 per frame (12 in `test=1`).
+* `update()` CPU (EMA, SwiftShader machine under load, while streaming): 1.5–3.5 ms; steady state is a loop over
+  ~150 nodes (+ a near-tree refill every ≥ 0.5 s / 45 m of travel).
+* GPU memory: ~39 B/vertex; downtown far node (16 tiles) 10.5 MB, dense near tile ~4.7 MB; CPU copies released.
 
 ## Known issues / TODO
 * Main-thread fallback builds a whole node per frame (not time-sliced to 4 ms) — only used if workers are blocked.

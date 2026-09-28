@@ -107,6 +107,10 @@ def main():
                                 os.path.join(out, fname)] + (['--error', str(cfg['simplify_error'])] if 'simplify_error' in cfg else []),
                                capture_output=True, text=True)
             print((r.stdout or '').strip() or f'[convert] pack failed: {r.stderr.strip()[-300:]}')
+            import re as _re
+            mm = _re.search(r'-> (\d+) tris', r.stdout or '')
+            if mm:
+                meta['triangles']['cockpit' if fname.startswith('cockpit') else 'exterior'] = int(mm.group(1))
         for fname in files:
             meta['files'][fname] = os.path.getsize(os.path.join(out, fname))
         with open(os.path.join(out, 'meta.json'), 'w') as f:

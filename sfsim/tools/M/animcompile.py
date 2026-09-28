@@ -30,7 +30,9 @@ def norm_path(p):
 
 
 class Compiler:
-    def __init__(self, static_props=None, dynamic=None):
+    def __init__(self, static_props=None, dynamic=None, prop_map=None):
+        # prop_map: FG path -> replacement path (str) or expression JSON (list) evaluated instead
+        self.prop_map = {norm_path(k): v for k, v in (prop_map or {}).items()}
         self.static = {norm_path(k): v for k, v in (static_props or {}).items()}
         # properties matching `dynamic` (regex list) stay live; everything else folds to its
         # default (0 / false / '') unless listed in static_props. None = everything live.
@@ -44,6 +46,13 @@ class Compiler:
         path = norm_path(path)
         if not path:
             return 0.0
+        if path in self.prop_map:
+            m = self.prop_map[path]
+            if isinstance(m, list):
+                return self.fold(self._mapexpr(m))
+            path = norm_path(m)
+            self.props_used[path] = self.props_used.get(path, 0) + 1
+            return ['p', path]
         if path in self.static:
             v = self.static[path]
             if isinstance(v, bool):
@@ -56,6 +65,15 @@ class Compiler:
             return 0.0
         self.props_used[path] = self.props_used.get(path, 0) + 1
         return ['p', path]
+
+    def _mapexpr(self, e):
+        if isinstance(e, list) and e and e[0] == 'p':
+            p = norm_path(e[1])
+            self.props_used[p] = self.props_used.get(p, 0) + 1
+            return ['p', p]
+        if isinstance(e, list):
+            return [e[0]] + [self._mapexpr(x) for x in e[1:]]
+        return e
 
     def prop_ref(self, node, base=None):
         """<property> element (alias aware) -> expression."""
