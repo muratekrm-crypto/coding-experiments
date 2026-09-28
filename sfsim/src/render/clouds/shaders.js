@@ -115,6 +115,7 @@ uniform vec4 uLight2;            // back-lobe weight, powder, ms extinction a, m
 uniform vec4 uMarch;             // max steps, light steps, max distance (m), detail (0/1)
 uniform vec4 uMarch2;            // octaves, min step (m), -, -
 uniform vec4 uShadowXf;          // cx, cz, 1/size, enabled
+uniform int uLightSteps;
 float hg(float c, float g) { float g2 = g * g; return (1.0 - g2) / (12.5663706 * pow(max(1.0 + g2 - 2.0 * g * c, 1e-4), 1.5)); }
 vec2 slab(float y0, float dy, float hb, float ht) {
   if (abs(dy) < 1e-6) return (y0 >= hb && y0 <= ht) ? vec2(0.0, 1e9) : vec2(1e9, -1.0);
@@ -128,15 +129,12 @@ float density(vec3 p, bool hi, out float hf, out float fog, out vec2 cv, out flo
   fog = d2 > d1 ? 1.0 : 0.0; hf = d2 > d1 ? h2 : h1;
   return d1 + d2;
 }
-// optical depth toward the key light; reuses the sample's coverage / fog presence (they vary over km)
-float lightDepth(vec3 p, vec2 cv, float pres) {
+// optical depth toward the key light through the sample's own layer (reuses its coverage / fog presence)
+float lightDepth(vec3 p, vec2 cv, float pres, bool isFog) {
   float tau = 0.0, t = 0.0, dt = 28.0, hf;
-  bool cu = cv.x > 0.01, fg = pres > 0.02;   // (cumulus shadowing on the fog comes from the shadow map)
-  for (int i = 0; i < 8; i++) {
-    if (float(i) >= uMarch.y) break;
+  for (int i = 0; i < uLightSteps; i++) {
     vec3 q = p + uKeyDir * (t + dt * 0.5);
-    if (cu && q.y < uLayer.y) tau += cloudShape(q, cv, false, hf) * dt;
-    if (fg) tau += fogShape(q, pres, false, hf) * dt;
+    tau += (isFog ? fogShape(q, pres, false, hf) : cloudShape(q, cv, false, hf)) * dt;
     t += dt; dt *= 2.0;
   }
   return tau;
@@ -168,43 +166,44 @@ void main() {
   if (s0.y > s0.x && s1.y > s1.x && s1.x < s0.y) { s0.y = max(s0.y, s1.y); s1 = vec2(1e9, -1.0); }
 
   vec3 L = vec3(0.0); float T = 1.0, dAcc = 0.0, wAcc = 0.0;
-  float firstT = 1e9;
+  bool v0 = s0.y > s0.x, v1 = s1.y > s1.x;
+  float firstT = v0 ? s0.x : (v1 ? s1.x : 1e9);
+  float len0 = max(s0.y - s0.x, 0.0), len1 = max(s1.y - s1.x, 0.0);
+  float n0 = v0 ? clamp(ceil(len0 / uMarch2.y), 6.0, uMarch.x) : 0.0;
+  float n1 = v1 ? clamp(ceil(len1 / uMarch2.y), 6.0, uMarch.x) : 0.0;
+  float pw0 = 1.0 + clamp(log2(max(len0, 1.0) / (s0.x + 300.0)) * 0.2, 0.0, 1.0);
+  float pw1 = 1.0 + clamp(log2(max(len1, 1.0) / (s1.x + 300.0)) * 0.2, 0.0, 1.0);
   bool hiQ = uMarch.w > 0.5;
-  for (int sgi = 0; sgi < 2; sgi++) {
-    vec2 sg = sgi == 0 ? s0 : s1;
-    if (sg.y <= sg.x || T < 0.01) continue;
-    firstT = min(firstT, sg.x);
-    float len = sg.y - sg.x;
-    float n = clamp(ceil(len / uMarch2.y), 6.0, uMarch.x);
-    float pw = 1.0 + clamp(log2(len / (sg.x + 300.0)) * 0.2, 0.0, 1.0);
-    for (int i = 0; i < 160; i++) {
-      if (float(i) >= n || T < 0.01) break;
-      float fi = float(i);
-      float t = sg.x + len * pow((fi + jit) / n, pw);
-      float dt = len * (pow((fi + 1.0) / n, pw) - pow(fi / n, pw));
-      vec3 p = ro + rd * t;
-      float hf, fg, pres; vec2 cv;
-      float sig = density(p, hiQ, hf, fg, cv, pres);
-      if (sig <= 1e-6) continue;
-      float tau = lightDepth(p, cv, pres);
-      float sh = 1.0;
-      if (uShadowXf.w > 0.0 && p.y < uLayer.x) sh = texture(tShadow, (p.xz - uShadowXf.xy) * uShadowXf.z + 0.5).r;
-      vec3 Ek = uKeyTOA * atmTransmittanceToward(p, uKeyDir) * sh;
-      float a = uLight2.z, b = uLight2.w;
-      float ms = ph0 * exp(-tau) + b * ph1 * exp(-tau * a);
-      if (uMarch2.x > 2.5) ms += b * b * ph2 * exp(-tau * a * a);
-      if (uMarch2.x > 3.5) ms += b * b * b * ph3 * exp(-tau * a * a * a);
-      float sN = sig / max(fg > 0.5 ? uFog.z : uLayer2.x, 1e-5);
-      float powder = 1.0 - powderView * exp(-sN * 6.0);
-      vec3 amb = mix(uAmbBottom, uAmbTop, clamp(hf, 0.0, 1.0));
-      if (uCityGlow.r > 0.0) amb += uCityGlow * texture(tMaps, (p.xz - uMapXf.xy) * uMapXf.z).g * (1.0 - 0.8 * clamp(hf, 0.0, 1.0));
-      vec3 S = (Ek * (ms * powder * uLight.x) + amb * uLight.y) * sig;
-      float Ts = exp(-sig * dt);
-      L += T * (S - S * Ts) / sig;
-      float aw = T * (1.0 - Ts);
-      dAcc += aw * t; wAcc += aw;
-      T *= Ts;
-    }
+  int total = int(n0 + n1);
+  for (int i = 0; i < total; i++) {
+    if (T < 0.01) break;
+    bool first = float(i) < n0;
+    float fi = first ? float(i) : float(i) - n0;
+    float n = first ? n0 : n1, pw = first ? pw0 : pw1, len = first ? len0 : len1, t0 = first ? s0.x : s1.x;
+    float t = t0 + len * pow((fi + jit) / n, pw);
+    float dt = len * (pow((fi + 1.0) / n, pw) - pow(fi / n, pw));
+    vec3 p = ro + rd * t;
+    float hf, fg, pres; vec2 cv;
+    float sig = density(p, hiQ, hf, fg, cv, pres);
+    if (sig <= 1e-6) continue;
+    float tau = lightDepth(p, cv, pres, fg > 0.5);
+    float sh = 1.0;
+    if (uShadowXf.w > 0.0 && p.y < uLayer.x) sh = texture(tShadow, (p.xz - uShadowXf.xy) * uShadowXf.z + 0.5).r;
+    vec3 Ek = uKeyTOA * atmTransmittanceToward(p, uKeyDir) * sh;
+    float a = uLight2.z, b = uLight2.w;
+    float ms = ph0 * exp(-tau) + b * ph1 * exp(-tau * a);
+    if (uMarch2.x > 2.5) ms += b * b * ph2 * exp(-tau * a * a);
+    if (uMarch2.x > 3.5) ms += b * b * b * ph3 * exp(-tau * a * a * a);
+    float sN = sig / max(fg > 0.5 ? uFog.z : uLayer2.x, 1e-5);
+    float powder = 1.0 - powderView * exp(-sN * 6.0);
+    vec3 amb = mix(uAmbBottom, uAmbTop, clamp(hf, 0.0, 1.0));
+    if (uCityGlow.r > 0.0) amb += uCityGlow * texture(tMaps, (p.xz - uMapXf.xy) * uMapXf.z).g * (1.0 - 0.8 * clamp(hf, 0.0, 1.0));
+    vec3 S = (Ek * (ms * powder * uLight.x) + amb * uLight.y) * sig;
+    float Ts = exp(-sig * dt);
+    L += T * (S - S * Ts) / sig;
+    float aw = T * (1.0 - Ts);
+    dAcc += aw * t; wAcc += aw;
+    T *= Ts;
   }
   float dist = wAcc > 1e-5 ? dAcc / wAcc : min(firstT, 3.0e4);
   if (T < 0.9999) { vec3 ins, tr; aerialPerspectiveUv(vUv, dist, ins, tr); L = L * tr + (1.0 - T) * ins; }

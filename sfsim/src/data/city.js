@@ -51,6 +51,7 @@ export class CityData {
     const pal = (p) => { const a = new Uint8Array(256 * 3); (p || []).forEach((c, k) => { a[k * 3] = c[0]; a[k * 3 + 1] = c[1]; a[k * 3 + 2] = c[2]; }); return a; };
     this._wallPal = pal(this.enums.wallPalette); this._roofPal = pal(this.enums.roofPalette);
     this.stats = index.stats || {};
+    this.useWorker = typeof Worker !== 'undefined' && typeof Blob !== 'undefined' && typeof DecompressionStream !== 'undefined';
     this.attribution = index.attribution || [];
   }
 
@@ -107,13 +108,42 @@ export class CityData {
     if (!info) return Promise.resolve(null);
     p = (async () => {
       const buf = await this._pack(info.pack);
-      const raw = await inflate(new Uint8Array(buf, info.offset, info.length), 'deflate');
+      const bytes = new Uint8Array(buf, info.offset, info.length);
+      if (this.useWorker) {
+        try { return await this._decodeInWorker(bytes, info); } catch (err) { console.warn('[city] worker decode failed, using main thread', err?.message || err); this.useWorker = false; }
+      }
+      const raw = await inflate(bytes, 'deflate');
       return decodeTile(raw, info, this);
     })();
     p.then((v) => { p.value = v; }, (err) => { console.warn(`[city] tile ${i},${j} failed`, err); this._decoded.delete(k); });
     this._decoded.set(k, p); this._touch(k);
     return p;
   }
+
+  /** Decode a tile blob in a (lazily created) Blob worker; typed arrays are transferred back. */
+  _decodeInWorker(bytes, info) {
+    if (!this._workers) {
+      const src = workerSource();
+      const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+      const n = Math.max(1, Math.min(2, (globalThis.navigator?.hardwareConcurrency || 2) - 1));
+      this._workers = []; this._jobs = new Map(); this._jobId = 0; this._rr = 0;
+      for (let k = 0; k < n; k++) {
+        const w = new Worker(url);
+        w.onmessage = (e) => { const job = this._jobs.get(e.data.id); if (!job) return; this._jobs.delete(e.data.id); if (e.data.error) job.reject(new Error(e.data.error)); else job.resolve(e.data.tile); };
+        w.onerror = (e) => { e.preventDefault?.(); for (const [id, job] of this._jobs) { if (job.w === w) { this._jobs.delete(id); job.reject(new Error(e.message || 'worker error')); } } };
+        this._workers.push(w);
+      }
+      this._ctx = { hOffset: this.hOffset, hScale: this.hScale, tileSize: this.tileSize, enums: { roofShape: this.enums.roofShape }, _wallPal: this._wallPal, _roofPal: this._roofPal };
+    }
+    const w = this._workers[this._rr++ % this._workers.length];
+    const id = ++this._jobId, copy = bytes.slice();
+    return new Promise((resolve, reject) => {
+      this._jobs.set(id, { resolve, reject, w });
+      w.postMessage({ id, bytes: copy, info: { i: info.i, j: info.j, x0: info.x0, z0: info.z0 }, ctx: this._ctx }, [copy.buffer]);
+    });
+  }
+
+  dispose() { for (const w of this._workers || []) w.terminate(); this._workers = null; }
 
   _touch(k) {
     const n = this._lru.indexOf(k); if (n >= 0) this._lru.splice(n, 1);
@@ -168,10 +198,35 @@ export class CityData {
 
 function key(i, j) { return i * 65536 + j; }
 
+/** Collect the ArrayBuffers of all typed arrays in a decoded tile (for transfer). */
+function transferList(tile) {
+  const set = new Set();
+  for (const layer of Object.values(tile)) {
+    if (!layer || typeof layer !== 'object') continue;
+    for (const v of Object.values(layer)) if (ArrayBuffer.isView(v)) set.add(v.buffer);
+  }
+  return [...set];
+}
+
+// Worker source = the decoder functions below (self-contained, referenced by their runtime names so bundler
+// renaming stays consistent) + a message handler: { id, bytes (zlib), info, ctx } -> { id, tile } | { id, error }.
+function workerSource() {
+  const fns = [parseBlob, decodeXZ, decodeRuns, prefix, heights, decodeTile, transferList];
+  return fns.map((f) => f.toString()).join('\n') + `
+self.onmessage = async (e) => {
+  const { id, bytes, info, ctx } = e.data;
+  try {
+    const raw = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+    const tile = ${decodeTile.name}(raw, info, ctx);
+    self.postMessage({ id, tile }, ${transferList.name}(tile));
+  } catch (err) { self.postMessage({ id, error: String((err && err.message) || err) }); }
+};`;
+}
+
 // ---------------------------------------------------------------- decoding
 function parseBlob(raw) {
   const dv = new DataView(raw);
-  if (dv.getUint32(0, true) !== MAGIC) throw new Error('city tile: bad magic');
+  if (dv.getUint32(0, true) !== 0x31543241) throw new Error('city tile: bad magic'); // 'A2T1'
   const hlen = dv.getUint32(4, true);
   const header = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 8, hlen)));
   const base = 8 + hlen;

@@ -44,7 +44,8 @@ try {
   await page.goto(`http://127.0.0.1:${server.port}${url.startsWith('/') ? url : '/' + url}`, { waitUntil: 'load', timeout });
   await page.waitForFunction((ph) => window.__sim && (window.__sim.ready || window.__sim.phase === 'error' || (ph && window.__sim.phase === ph)), waitPhase || null, { timeout, polling: 500 });
   summary.loadSeconds = (Date.now() - t0) / 1000;
-  const frames = (n) => page.evaluate((n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
+  // n animation frames, but never hang forever if the page stops producing frames (GPU stall): 45 s per frame max.
+  const frames = (n) => page.evaluate((n) => new Promise((r) => { let i = 0; const to = setTimeout(() => { window.__sim && (window.__sim.frameStall = true); r(); }, 45000 * Math.max(1, n)); const f = () => (++i >= n ? (clearTimeout(to), r()) : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
   const runEval = (code) => page.evaluate(`(async () => { const sim = window.__sim, engine = sim.engine, THREE = sim.THREE; ${code}\n })()`);
   await frames(framesAfter);
   const steps = stepsFile ? JSON.parse(fs.readFileSync(stepsFile, 'utf8')) : [{ eval: evalCode, out }];

@@ -43,7 +43,7 @@ const PLACE = { downtown: 'salesforce', mission: [-122.4190, 37.7600], ggpark: '
   oakland: 'oaklandDowntown', presidio: 'presidio', richmond: [-122.4800, 37.7800], twinpeaks: 'twinPeaks', fidi: 'transamerica', treasure: 'treasureIsland' };
 let cx, cz;
 const layers = new Set((q.get('layers') || 'b,t,r,a,l,rl').split(','));
-try {
+async function main() { try {
   const city = await loadCityData(null, null);
   if (!city) throw new Error('no city data');
   AREA_NAMES = city.enums.areaClass || [];
@@ -82,7 +82,7 @@ try {
   const loop = () => { renderer.render(scene, camera); requestAnimationFrame(loop); };
   loop();
   sim.ready = true; sim.phase = 'ready';
-} catch (err) { console.error(err); sim.loadErrors.push({ module: 'A2-city', message: String(err?.message || err) }); info.textContent = 'error: ' + err; sim.phase = 'error'; }
+} catch (err) { console.error(err); sim.loadErrors.push({ module: 'A2-city', message: String(err?.message || err) }); info.textContent = 'error: ' + err; sim.phase = 'error'; } }
 
 function ROAD_COL(c) { return [0xff5a36, 0xff8a3d, 0xffc03d, 0xfff07a, 0xffffff, 0xe8e8e8, 0xd8d8d8, 0xbbbbbb, 0xdddddd, 0xcfc6b0, 0x9aa28f, 0x6fa7c7, 0xa89a82, 0x8a7d6b, 0xb09a78, 0x999999, 0x999999][c] ?? 0xffffff; }
 const AREA_COL = { park: 0x5f8f4a, grass: 0x78a55a, garden: 0x6a9a50, forest: 0x2f5a2c, scrub: 0x6d7a4a, pitch: 0x4f9f4f, track: 0xb0553a, playground: 0xc8b070,
@@ -207,6 +207,7 @@ function lightMesh(Lt) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   return new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffe08a, size: 3, sizeAttenuation: true }));
 }
+main();
 </script>
 </body>
 </html>

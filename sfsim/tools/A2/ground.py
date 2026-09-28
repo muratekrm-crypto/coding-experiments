@@ -120,6 +120,14 @@ class GroundModel:
         V = np.where(ok, V, np.nan)
         with np.errstate(all='ignore'):
             y = np.nanpercentile(V, 30, axis=0)
+        # remove towers/portals and other spikes (deck profiles are smooth): cap at the running median (~130 m) + 1 m
+        if n >= 5:
+            w = min(11, n if n % 2 else n - 1)
+            pad = np.pad(y, w // 2, mode='edge')
+            win = np.stack([pad[k:k + n] for k in range(w)])
+            with np.errstate(all='ignore'):
+                ref = np.nanmedian(win, axis=0)
+            y = np.where(np.isfinite(ref) & (y > ref + 1.0), ref + 1.0, y)
         # smooth along the line (running median of 5)
         if n >= 5:
             pad = np.pad(y, 2, mode='edge')

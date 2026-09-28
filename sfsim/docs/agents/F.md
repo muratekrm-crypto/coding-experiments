@@ -1,0 +1,50 @@
+STATUS: v1 — SFO pavement + FAA markings, apt.dat linear features, full lighting (runway/ALS on piers/PAPI/taxi/beacon/guard), signs, tower, jet bridges, windsocks, ILS, parked airliners, KOAK lights, physics surfaces, stands + taxi network API.
+
+# F — San Francisco International (KSFO)
+
+## Files
+| file | content |
+|---|---|
+| `src/world/airport/index.js` | `create()` → `engine.airport` system; builds everything, per-frame uniforms, API |
+| `src/world/airport/pavement.js` | runway meshes + shader (procedural FAA markings), taxiway/apron mesh + shader, linear-feature ribbons, physics surfaces |
+| `src/world/airport/layout.js` | light layout: HIRL (yellow caution zone, red displaced area), centreline (white → red/white → red), TDZ, threshold/end + wing bars, ALS per apt.dat code (ALSF-1/2, SSALR/SSALF/SALS, MALSR/MALSF/MALS, ODALS) with sequenced flashers, REIL, PAPI-4 / VASI, lights along linear features, runway guard lights |
+| `src/world/airport/lights.js` | `LightSet` + `createLightField` — one instanced HDR sprite field (additive, directional colours, modes: steady / sequenced flash / PAPI / pulse / rotating beacon / flashing) |
+| `src/world/airport/signs.js` | apt.dat row-20 signs → Canvas atlas + one merged mesh (lit at night) |
+| `src/world/airport/objects.js` | tower, jet bridges, ALS piers, ILS LOC/GS, blast fence, windsocks, floodlight masts + light pools, vehicles, parked airliners |
+| `tools/F/build.py` | apt.dat (KSFO) + Overture gates → `models/airport/ksfo.json` |
+| `tools/F/convert_aircraft.sh` | FlightGear AI liveries → `models/airport/ac/<id>/model.glb` via M's converter |
+| `models/airport/ksfo.json` | lines, lightLines, signs, windsocks, beacon, tower, startups, stands, taxi graph (≈ 470 KB) |
+| `models/airport/ac/*/model.glb` | 15 parked-airliner liveries (≈ 2.4 MB) |
+
+## API (`engine.airport`)
+* `getStands()` → `[{ name, ref, x, z, y, heading /*deg true, nose direction*/, size: 'medium'|'heavy', terminal, jetway, nose: {x,z}, occupied }]`
+  (62 stands: 61 gates from Overture/OSM `aeroway=gate` points, nose position from the apt.dat lead-in line or 7 m from the facade; + apt.dat startups). `occupied` = a static airliner is parked there.
+* `getTaxiNetwork()` → `{ nodes: [{x, z, y, kind: 'taxi'|'runway', runway?}], edges: [[a, b, lengthM, 'taxi'|'runway'|'link']] }` —
+  apt.dat yellow centrelines resampled at ~20 m + runway centrelines (60 m) linked to taxi nodes within 45 m.
+* `getRunways()` → runway ends (ident, x, z, y, heading, displaced), width, length.
+* `stats` → `{ drawCalls, triangles, lights, surfaces, stands, buildMs }`, `group` (THREE.Group).
+* Physics: `engine.world.addSurface` for every runway (50 m segments incl. shoulders/blast pads) and every
+  taxiway/apron polygon (clipped to 50 m cells), height = max terrain height in the piece (+2 cm).
+* Collider: tower (capsule). Building exclusion: tower (r 14 m).
+
+## Rendering notes
+* All pavement meshes sample A1's heights per vertex and are **pulled toward the camera in the vertex shader**
+  (`mv.xyz *= 1 - k`, k = 0.0011 aprons, 0.0016 runways, 0.0022 lines): screen position unchanged, depth
+  moves ~k·distance → no z-fighting with the terrain at any distance (log depth ignores polygonOffset).
+* Markings are analytic and box-filtered with the pixel footprint (`fwidth`) → crisp at 10 ft, no shimmer
+  far away; designators from a runtime glyph atlas sampled with `textureGrad`. Linear-feature ribbons grow
+  to ≥ 1.2 px and the pattern coverage fades accordingly.
+* Runway base colour = A1's orthophoto with painted marks suppressed (luminance clamp to the local mip-5
+  median) × procedural asphalt (paving lanes, patches, aggregate, grooves) + tyre rubber in the TDZs; the
+  outer 2 m fade into the terrain (alpha) → no seams with the surroundings.
+* Lights: one instanced field for SFO (~ lights), one for KOAK, one for object lights. Size = max(physical,
+  2.2 px); intensity × (physical/size)^1.3 (softened inverse-square so lights stay visible across the Bay).
+  Night factor `mix(dayFactor, 1, env.nightFactor)` per light (runway 0.22, ALS 0.45, PAPI 1.0, taxi 0).
+
+## Credits
+* Airport layout, linear features, signs, lighting codes: **X-Plane Scenery Gateway** KSFO/KOAK via FlightGear
+  `fgdata/Airports/apt.dat.gz` (GPL-2.0).
+* Gate positions: Overture Maps Foundation / **OpenStreetMap contributors** (`aeroway=gate`, ODbL).
+* Parked airliners: **FlightGear AI aircraft** (fgdata `AI/Aircraft`, GPL-2.0): 737-800 (Brett Harrison et al.),
+  A320/A321, 777-300ER, 787-8/-9 and their livery authors; converted with agent M's converter.
+* Everything else (tower, jet bridges, piers, signs, markings, lights) is procedural.

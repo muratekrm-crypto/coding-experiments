@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { ORDER } from '../../core/engine.js';
 import { WEATHER_PRESETS } from '../../core/env.js';
 import { createNoiseTextures, FullscreenDrawer } from './noise.js';
-import { buildGroundMaps, MAP_X0, MAP_Z0, MAP_SIZE, FOG_TOP } from './maps.js';
+import { buildGroundMaps, loadBakedGroundMaps, MAP_X0, MAP_Z0, MAP_SIZE, FOG_TOP } from './maps.js';
 import * as S from './shaders.js';
 
 /** Quality presets (settings key `clouds`). scale = march resolution per axis. */
@@ -106,7 +106,8 @@ class CloudSystem {
     this.stats.noiseMs = Math.round(performance.now() - t0);
     onProgress?.(0.5, 'clouds');
     const t1 = performance.now();
-    this.maps = await buildGroundMaps(engine.data?.tiles);
+    // baked copy (data/clouds/ground.png) when present, else computed from the terrain data (~1-4 s)
+    this.maps = (engine.params?.cloudmaps === 'compute' ? null : await loadBakedGroundMaps()) || await buildGroundMaps(engine.data?.tiles);
     this.stats.mapsMs = Math.round(performance.now() - t1);
     onProgress?.(0.9, 'clouds');
     this.fs = new FullscreenDrawer();
@@ -135,7 +136,7 @@ class CloudSystem {
       uAmbTop: { value: new THREE.Vector3() }, uAmbBottom: { value: new THREE.Vector3() }, uCityGlow: { value: new THREE.Vector3() },
       uLight: { value: new THREE.Vector4(2.2, 1.0, 0.8, -0.3) }, uLight2: { value: new THREE.Vector4(0.25, 0.6, 0.35, 0.55) },
       uMarch: { value: new THREE.Vector4() }, uMarch2: { value: new THREE.Vector4() },
-      uShadowXf: { value: new THREE.Vector4() },
+      uShadowXf: { value: new THREE.Vector4() }, uLightSteps: { value: 4 },
     });
     this.mDown = mk(S.DOWNSAMPLE_FS, { tSrc: { value: null }, uSrcMax: { value: new THREE.Vector2() } });
     this.mResolve = mk(S.RESOLVE_FS, { tCur: { value: null }, tCurDepth: { value: null }, tHist: { value: null },
@@ -237,6 +238,7 @@ class CloudSystem {
     if (ws > 0.1) mu.uCirrusDir.value.set(w.x / ws, w.z / ws);
     mu.uMarch.value.set(q.steps, q.lightSteps, q.maxDist, q.detail);
     mu.uMarch2.value.set(q.octaves, q.minStep, 0, 0);
+    mu.uLightSteps.value = q.lightSteps;
 
     this.visible = this.enabled && (cover > 0.005 || fogAmt > 0.005 || c.cirrus > 0.005);
     // camera cut detection -> restart temporal accumulation

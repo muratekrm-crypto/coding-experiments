@@ -235,7 +235,7 @@ def morton(i, j):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--max-pack-mb', type=float, default=7.0); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--max-pack-mb', type=float, default=4.5); a = ap.parse_args()
     t0 = time.time()
     import layers  # roads, rails, areas, trees, lights, graph (optional stage files)
     d = load_buildings()
@@ -286,11 +286,11 @@ def main():
                 fh.write(data); glob[k] = [len(packs), off, len(data)]; off += len(data)
         packs.append({'file': f'data/city/{name}', 'bytes': off, 'preload': False, 'global': True})
     # preload packs covering the default spawn (SFO) and downtown
-    pre = [(-490, 11760), (-1450, -7200)]
+    pre = [(-490, 11760)]      # default spawn (SFO 01R); everything else streams on demand
     for (px, pz) in pre:
         pi, pj = tile_of(px, pz, L)
         for t in tiles:
-            if abs(t[0] - int(pi)) <= 1 and abs(t[1] - int(pj)) <= 1: packs[t[2]]['preload'] = True
+            if t[0] == int(pi) and t[1] == int(pj): packs[t[2]]['preload'] = True
     index = {
         'version': 1, 'format': 'A2T1',
         'grid': {'x0': ROOT_X0, 'z0': ROOT_Z0, 'size': TS, 'level': L},
