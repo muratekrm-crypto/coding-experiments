@@ -140,7 +140,14 @@ export class FilmEngine {
 
   ensureBuilt(i) {
     if (this.built.has(i)) return this.built.get(i);
-    const shot = buildShot(this.film, this.film.shots[i], { aspect: this.aspect, lang: this.lang });
+    let shot;
+    try {
+      shot = buildShot(this.film, this.film.shots[i], { aspect: this.aspect, lang: this.lang });
+    } catch (err) {
+      // a shot that cannot be built must not stop the film: show a dark frame with its titles
+      console.error(`shot ${i + 1} failed to build:`, err);
+      shot = this.fallbackShot(i);
+    }
     shot.ctx.viewH = this.h;
     this.built.set(i, shot);
     // keep at most three shots alive
@@ -158,6 +165,11 @@ export class FilmEngine {
     return { index: i, local, subs, title, spec };
   }
 
+  fallbackShot(i) {
+    const spec = this.film.shots[i];
+    return buildShot(this.film, { dur: spec.dur, title: spec.title, subs: spec.subs, in: spec.in, out: spec.out, set: { type: "void" }, cam: { type: "keys", keys: [{ t: 0, pos: [0, 1.6, 6], look: [0, 1.4, 0] }] } }, { aspect: this.aspect, lang: this.lang });
+  }
+
   renderAt(t) {
     if (!this.film) return;
     t = Math.max(0, Math.min(this.duration - 1e-3, t));
@@ -165,9 +177,16 @@ export class FilmEngine {
     const spec = this.film.shots[i];
     const local = t - this.starts[i];
     const dur = spec.dur || 6;
-    const shot = this.ensureBuilt(i);
+    let shot = this.ensureBuilt(i);
     shot.ctx.viewH = this.h;
-    shot.update(local);
+    try { shot.update(local); } catch (err) {
+      console.error(`shot ${i + 1} failed to update:`, err);
+      shot.dispose();
+      shot = this.fallbackShot(i);
+      shot.ctx.viewH = this.h;
+      this.built.set(i, shot);
+      shot.update(local);
+    }
     // transitions
     const fin = spec.in || (i === 0 ? "fade" : "cut");
     const fout = spec.out || (i === this.film.shots.length - 1 ? "fade" : "cut");

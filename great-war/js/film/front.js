@@ -49,7 +49,9 @@ function weatherFx(rig) {
 }
 function flareFx(s, zc, span) {
   const out = [];
-  const list = typeof s.flares === "number" ? Array.from({ length: s.flares }, (_, i) => 0.3 + i * 2.2) : s.flares || [];
+  // flares: n | [t, …] | true (three) — anything else is ignored rather than breaking the shot
+  const nF = s.flares === true ? 3 : s.flares;
+  const list = typeof nF === "number" ? Array.from({ length: nF }, (_, i) => 0.3 + i * 2.2) : Array.isArray(nF) ? nF : [];
   const r = rng(91);
   list.forEach((t, i) => out.push({ type: "flare", at: [(r() - 0.5) * span, 0, zc + (r() - 0.5) * 16], t, height: 38 + r() * 20, hang: 10, power: 520, shadow: i === 0 && s.flareShadow !== false }));
   return out;
