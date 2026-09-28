@@ -1,0 +1,1384 @@
+{
+  "id": "1915-05",
+  "title": {
+    "en": "The War Widens",
+    "tr": "Savaş Genişliyor"
+  },
+  "tagline": {
+    "en": "Germany breaks the Russian front, a U-boat sinks the Lusitania, Italy joins the Allies, and at Arıburnu enemies stop firing to bury their dead.",
+    "tr": "Almanya Rus cephesini yarıyor, bir denizaltı Lusitania'yı batırıyor, İtalya İtilaf'a katılıyor; Arıburnu'nda düşmanlar ölülerini gömmek için ateşi kesiyor."
+  },
+  "lead": {
+    "en": "May 1915 widened the war on every side. On 2 May German and Austro-Hungarian armies broke through the Russian line at Gorlice–Tarnów and began to drive the Russians out of Galicia. Five days later a German submarine sank the liner *Lusitania* off Ireland, killing 1,198 people, and turned American opinion sharply against Germany. On 23 May Italy declared war on Austria-Hungary. In London a scandal over the shortage of shells and the resignation of the First Sea Lord, Admiral Fisher, forced Asquith into a coalition, and Churchill lost the Admiralty. At Gallipoli the Allies failed again at Krithia, and an Ottoman night attack at Arıburnu on 19 May cost some 10,000 casualties; five days later the two sides stopped firing for nine hours to bury the dead. At sea the destroyer *Muavenet-i Milliye* and the German submarine U-21 sank three British battleships. Inside the Ottoman Empire, the Temporary Law of Deportation of 27 May gave legal cover to the mass deportation of the Armenians.",
+    "tr": "1915 Mayısı savaşı her yöne doğru genişletti. 2 Mayıs'ta Alman ve Avusturya-Macaristan orduları Gorlice-Tarnów'da Rus hattını yardı ve Rusları Galiçya'dan söküp atmaya başladı. Beş gün sonra bir Alman denizaltısı İrlanda açıklarında Lusitania yolcu gemisini batırdı; 1.198 kişi öldü ve Amerikan kamuoyu Almanya'ya karşı sertçe döndü. 23 Mayıs'ta İtalya, Avusturya-Macaristan'a savaş ilan etti. Londra'da mermi kıtlığı skandalı ve Birinci Deniz Lordu Amiral Fisher'ın istifası Başbakan Asquith'i bir koalisyon hükümeti kurmaya zorladı; Churchill Amirallik'teki görevini kaybetti. Çanakkale Cephesi'nde İtilaf kuvvetleri Kirte'de bir kez daha başarısız oldu. Osmanlı ordusunun 19 Mayıs'ta Arıburnu'nda giriştiği gece taarruzu yaklaşık 10.000 kayba mal oldu; beş gün sonra iki taraf ölülerini gömmek için dokuz saat boyunca ateşi kesti. Denizde Muavenet-i Milliye muhribi ile Alman denizaltısı U-21 üç İngiliz zırhlısını batırdı. Osmanlı Devleti'nin içinde ise 27 Mayıs tarihli geçici Tehcir Kanunu, Ermenilerin toplu tehcirine hukuki bir çerçeve sağladı."
+  },
+  "context": {
+    "en": "As May began, the war was nine months old. In Flanders the Germans had released chlorine gas at Ypres on 22 April and were still pressing the salient around the town. On 25 April British, French, Australian and New Zealand troops had landed on the Gallipoli peninsula, at Helles (Seddülbahir) and Anzac (Arıburnu), but the Ottoman Fifth Army under Liman von Sanders held them close to the beaches. In the east the Russians were fighting in the Carpathians, short of shells and rifles. Italy had secretly signed the Treaty of London on 26 April and promised to enter the war within a month. In Istanbul, Armenian community leaders had been arrested on 24 April, and in Van the Armenians had been fighting the governor's forces since 20 April.",
+    "tr": "Mayıs başında savaş dokuzuncu ayını doldurmuştu. Flandre'da Almanlar 22 Nisan'da İpres'te klor gazı salmış, şehrin çevresindeki çıkıntıyı sıkıştırmaya devam ediyordu. 25 Nisan'da İngiliz, Fransız, Avustralyalı ve Yeni Zelandalı askerler Gelibolu Yarımadası'nda Seddülbahir'e ve Arıburnu'na çıkmış, ancak Liman von Sanders komutasındaki Osmanlı 5. Ordusu onları sahillerin hemen gerisinde durdurmuştu. Doğuda Ruslar mermi ve tüfek sıkıntısı içinde Karpatlarda savaşıyordu. İtalya 26 Nisan'da İtilaf Devletleri'yle gizli Londra Antlaşması'nı imzalamış, bir ay içinde savaşa girmeyi taahhüt etmişti. İstanbul'da 24 Nisan'da Ermeni cemaatinin önde gelenleri tutuklanmıştı; Van'da ise Ermeniler 20 Nisan'dan beri valinin kuvvetleriyle çarpışıyordu."
+  },
+  "events": [
+    {
+      "date": "1915-05-02",
+      "time": "06:00",
+      "place": {
+        "en": "Between Gorlice and Tarnów, western Galicia",
+        "tr": "Gorlice ile Tarnów arası, Batı Galiçya"
+      },
+      "front": "eastern",
+      "importance": 3,
+      "title": {
+        "en": "The breakthrough at Gorlice–Tarnów",
+        "tr": "Gorlice-Tarnów yarması"
+      },
+      "body": {
+        "en": "Through the winter Austria-Hungary had bled in the Carpathians, and its chief of staff, Franz Conrad von Hötzendorf, pressed Germany for help. Falkenhayn agreed to a joint blow in western Galicia. He formed a new German 11th Army from divisions brought from the Western Front and gave it to August von Mackensen, with Hans von Seeckt as chief of staff. It deployed around Gorlice, with the Austro-Hungarian 4th Army beside it towards Tarnów. At 6 a.m. on 2 May a mass of guns, including heavy howitzers and trench mortars, opened a four-hour bombardment on the shallow trenches of General Radko Dimitriev's Russian Third Army. At 10 a.m. the infantry advanced. The Russian line broke within two days, and Mackensen's orders kept the attackers moving without waiting for their neighbours. By mid-May the Russians had been thrown back more than 100 kilometres to the river San, losing perhaps 200,000 men, many of them as prisoners. Russia's Great Retreat had begun.",
+        "tr": "Kış boyunca Karpatlarda ağır kan kaybeden Avusturya-Macaristan'ın genelkurmay başkanı Franz Conrad von Hötzendorf, Almanya'dan ısrarla yardım istiyordu. Falkenhayn, Batı Galiçya'da ortak bir darbeye razı oldu. Batı Cephesi'nden getirilen tümenlerle yeni bir Alman 11. Ordusu kurdu ve bu orduyu, kurmay başkanlığına Hans von Seeckt'i vererek August von Mackensen'e emanet etti. Ordu Gorlice çevresinde mevzilendi; yanında, Tarnów yönünde Avusturya-Macaristan 4. Ordusu vardı. 2 Mayıs sabahı saat 6'da ağır obüsler ve siper havanları dahil yığınak halindeki toplar, General Radko Dimitriev'in Rus 3. Ordusu'nun sığ siperlerini dört saat boyunca dövdü. Saat 10'da piyade ileri atıldı. Rus hattı iki gün içinde çöktü; Mackensen'in emirleri, taarruz eden birliklerin yanlarındaki birlikleri beklemeden ilerlemeyi sürdürmesini istiyordu. Mayıs ortasına gelindiğinde Ruslar 100 kilometreden fazla geriye, San Nehri'ne kadar atılmış, çoğu esir olmak üzere belki 200.000 asker kaybetmişti. Rusya'nın Büyük Geri Çekilişi başlamıştı."
+      }
+    },
+    {
+      "date": "1915-05-03/1915-05-25",
+      "place": {
+        "en": "Ypres salient, Flanders",
+        "tr": "İpres çıkıntısı, Flandre"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "Ypres: the salient shrinks",
+        "tr": "İpres: çıkıntı daralıyor"
+      },
+      "body": {
+        "en": "The Second Battle of Ypres, opened by the German chlorine attack of 22 April, ground on through May. On the night of 3–4 May the British pulled back to a shorter line about three kilometres closer to the town, giving up ground won at great cost in 1914. From 8 to 13 May the Germans attacked Frezenberg Ridge behind heavy bombardments. British battalions and the Princess Patricia's Canadian Light Infantry were almost wiped out, and cavalrymen fought on foot in the trenches. Before dawn on 24 May the Germans released their largest gas cloud of the battle along several kilometres of front at Bellewaarde. Then the battle died away. Since 22 April the British Empire forces had lost some 59,000 men and the Germans about 35,000, and Ypres itself was a ruin. On 3 May, after burying a friend killed the day before, the Canadian army doctor John McCrae wrote the poem ‘In Flanders Fields’.",
+        "tr": "22 Nisan'daki Alman klor gazı saldırısıyla başlayan İkinci İpres Muharebesi mayıs boyunca sürdü. 3'ü 4 Mayıs'a bağlayan gece İngilizler, 1914'te büyük bedellerle kazanılan toprakları bırakarak şehre yaklaşık üç kilometre daha yakın, daha kısa bir hatta çekildi. 8-13 Mayıs arasında Almanlar ağır bombardımanların ardından Frezenberg sırtına saldırdı. İngiliz taburları ve Kanadalı Princess Patricia Hafif Piyade Alayı neredeyse yok oldu; süvariler atlarından inip siperlerde piyade gibi savaştı. 24 Mayıs şafağından önce Almanlar Bellewaarde'da, kilometrelerce genişlikte bir cephe boyunca muharebenin en büyük gaz bulutunu saldı. Ardından çarpışmalar söndü. 22 Nisan'dan bu yana Britanya İmparatorluğu kuvvetleri yaklaşık 59.000, Almanlar ise 35.000 kadar kayıp vermişti; İpres şehri bir harabeye dönmüştü. 3 Mayıs'ta, bir gün önce öldürülen arkadaşını toprağa veren Kanadalı askerî doktor John McCrae, ‘Flandre Tarlalarında’ (In Flanders Fields) şiirini yazdı."
+      }
+    },
+    {
+      "date": "1915-05-06/1915-05-08",
+      "place": {
+        "en": "Krithia (Kirte), Helles front",
+        "tr": "Kirte, Seddülbahir cephesi"
+      },
+      "front": "gallipoli",
+      "importance": 2,
+      "title": {
+        "en": "The Second Battle of Krithia",
+        "tr": "İkinci Kirte Muharebesi"
+      },
+      "body": {
+        "en": "After the landings, Ottoman night attacks against the Helles bridgehead on 1–2 and 3–4 May broke down with heavy losses. Hamilton now tried to take the village of Krithia and the hill behind it, Achi Baba (Alçıtepe). He gathered about 25,000 men: the battered 29th Division, a brigade of the newly arrived 42nd Division, battalions of the Royal Naval Division, the French on the right, and two brigades shipped down from Anzac, one Australian and one New Zealand. Short of shells, the gunners fired only brief bombardments, and the infantry attacked in daylight across open, rising ground towards Ottoman trenches they could not see. The same thing happened three days running. On the evening of 8 May the 2nd Australian Brigade crossed nearly a kilometre of open ground under heavy fire and lost about a thousand of its 2,900 men. The Allies gained some 600 yards (about 550 metres) at a cost of about 6,500 casualties, roughly a third of the force. Krithia remained out of reach, and Hamilton asked London for more divisions.",
+        "tr": "Çıkarmanın ardından Osmanlı birliklerinin 1-2 ve 3-4 Mayıs gecelerinde Seddülbahir'deki çıkarma bölgesine yaptığı taarruzlar ağır kayıplarla sonuçsuz kaldı. Hamilton bu kez Kirte köyünü ve arkasındaki Alçıtepe'yi almaya girişti. Yaklaşık 25.000 asker topladı: yıpranmış 29. Tümen, yeni gelen 42. Tümen'den bir tugay, Kraliyet Deniz Tümeni'nin taburları, sağ kanatta Fransızlar ve Arıburnu'ndan gemilerle getirilen biri Avustralyalı, biri Yeni Zelandalı iki tugay. Mermi kıtlığı yüzünden topçu ancak kısa bombardımanlar yapabildi; piyade güpegündüz, açık ve yukarı doğru yükselen bir arazide, göremediği Osmanlı siperlerine yürüdü. Aynı sahne üç gün üst üste tekrarlandı. 8 Mayıs akşamı 2. Avustralya Tugayı ağır ateş altında bir kilometreye yakın açık araziyi geçti ve 2.900 askerinden bin kadarını kaybetti. İtilaf kuvvetleri yaklaşık 550 metre ilerledi; bunun bedeli, kuvvetin üçte biri kadar, yaklaşık 6.500 kayıptı. Kirte ele geçirilemedi ve Hamilton Londra'dan yeni tümenler istedi."
+      }
+    },
+    {
+      "date": "1915-05-07",
+      "time": "14:10",
+      "place": {
+        "en": "Off the Old Head of Kinsale, southern Ireland",
+        "tr": "Old Head of Kinsale açıkları, güney İrlanda"
+      },
+      "front": "naval",
+      "importance": 3,
+      "title": {
+        "en": "A U-boat sinks the *Lusitania*",
+        "tr": "Bir denizaltı Lusitania'yı batırıyor"
+      },
+      "body": {
+        "en": "The Cunard liner *Lusitania*, one of the fastest ships afloat, left New York on 1 May with 1,959 people aboard. That morning a notice from the German embassy had appeared in New York newspapers, warning that ships under the British flag were liable to destruction in the war zone around the British Isles. At about 2.10 p.m. on 7 May, some 18 kilometres off the southern coast of Ireland, the submarine U-20 under Kapitänleutnant Walther Schwieger fired a single torpedo into her starboard side. A second, larger explosion followed inside the hull. The ship listed so steeply that many lifeboats could not be launched, and she sank in about 18 minutes. 1,198 people died, among them 128 Americans and nearly a hundred children. Germany answered the outcry by pointing to the cargo: the manifest listed some 4.2 million rifle cartridges and about 1,250 cases of shrapnel shells without explosive charges. What caused the second explosion is still debated.",
+        "tr": "Dünyanın en hızlı gemilerinden biri olan Cunard şirketinin yolcu gemisi Lusitania, 1 Mayıs'ta 1.959 kişiyle New York'tan yola çıktı. Aynı sabah New York gazetelerinde Alman Büyükelçiliği'nin bir ilanı çıkmış, Britanya Adaları çevresindeki savaş bölgesinde İngiliz bayrağı taşıyan gemilerin batırılabileceği konusunda yolcuları uyarmıştı. 7 Mayıs günü saat 14.10 sularında, İrlanda'nın güney kıyısının yaklaşık 18 kilometre açığında, Kapitänleutnant (deniz yüzbaşısı) Walther Schwieger komutasındaki U-20 denizaltısı geminin sancak tarafına tek bir torpido attı. Ardından gövdenin içinde ikinci ve daha büyük bir patlama oldu. Gemi öyle sert yan yattı ki filikaların çoğu denize indirilemedi; Lusitania yaklaşık 18 dakikada battı. Aralarında 128 Amerikalı ve yüze yakın çocuğun da bulunduğu 1.198 kişi öldü. Almanya tepkilere geminin yüküne işaret ederek karşılık verdi: yük listesinde yaklaşık 4,2 milyon tüfek fişeği ile patlayıcı dolgusu olmayan 1.250 kadar sandık şarapnel mermisi kayıtlıydı. İkinci patlamanın nedeni bugün de tartışılıyor."
+      }
+    },
+    {
+      "date": "1915-05-08/1915-05-13",
+      "place": {
+        "en": "Liverpool, London and Washington",
+        "tr": "Liverpool, Londra ve Washington"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "Riots in Britain, a protest from Washington",
+        "tr": "İngiltere'de öfke, Washington'dan protesto"
+      },
+      "body": {
+        "en": "News of the *Lusitania* set off riots across Britain. From 8 May crowds in Liverpool, the ship's home port, and then in London's East End and other cities smashed and looted shops owned by people with German-sounding names. On 12 May the government published the Bryce Report on German atrocities in Belgium, a collection of witness statements, many of them untested, that was read around the world. On 13 May Asquith announced that enemy alien men of military age would be interned. In the United States the anger was just as deep, but President Woodrow Wilson held back. On 10 May, speaking to newly naturalised citizens in Philadelphia, he said that there was ‘such a thing as a man being too proud to fight’. His first *Lusitania* note, sent on 13 May, demanded that Germany disavow the attack, make reparation and stop attacking unarmed merchant ships without warning. Wilson meant to keep America neutral while holding Germany to account.",
+        "tr": "Lusitania haberi İngiltere'nin dört bir yanında kargaşaya yol açtı. 8 Mayıs'tan itibaren önce geminin bağlı olduğu liman olan Liverpool'da, ardından Londra'nın doğu yakasında ve başka şehirlerde kalabalıklar Almanca isimli kişilere ait dükkânları kırıp yağmaladı. 12 Mayıs'ta hükümet, Belçika'daki Alman vahşetine dair Bryce Raporu'nu yayımladı; çoğu sınanmamış tanık ifadelerinden oluşan rapor bütün dünyada okundu. 13 Mayıs'ta Başbakan Asquith, askerlik çağındaki düşman uyruklu erkeklerin enterne edileceğini açıkladı. ABD'de de öfke büyüktü, ama Başkan Woodrow Wilson temkinli davrandı. 10 Mayıs'ta Philadelphia'da yeni vatandaşlığa kabul edilenlere hitap ederken ‘bir insanın dövüşmeye tenezzül etmeyecek kadar gururlu olması diye bir şey’ bulunduğunu söyledi. 13 Mayıs'ta gönderilen ilk Lusitania notası, Almanya'dan saldırıyı reddettiğini açıklamasını, zararı tazmin etmesini ve silahsız ticaret gemilerine uyarısız saldırmaktan vazgeçmesini istiyordu. Wilson, Almanya'dan hesap sorarken Amerika'yı tarafsız tutmak niyetindeydi."
+      }
+    },
+    {
+      "date": "1915-05-09",
+      "place": {
+        "en": "Vimy Ridge and Aubers Ridge, northern France",
+        "tr": "Vimy ve Aubers sırtları, Kuzey Fransa"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "Artois and Aubers Ridge",
+        "tr": "Artois ve Aubers Sırtı"
+      },
+      "body": {
+        "en": "On 9 May Joffre opened his spring offensive in Artois. After a bombardment lasting several days, General Victor d'Urbal's French Tenth Army attacked towards Vimy Ridge. In the centre, Philippe Pétain's XXXIII Corps, led by the Moroccan Division, advanced about four kilometres in less than two hours and reached the crest near Hill 140. But the reserves were too far behind, and German counter-attacks pushed the French back off the crest. Weeks of murderous fighting followed around Notre-Dame-de-Lorette, Neuville-Saint-Vaast and the maze of trenches called the Labyrinth. The same morning, further north, Haig's British First Army attacked Aubers Ridge after a bombardment of only 40 minutes, mostly with shrapnel. It barely touched the German breastworks and machine guns. The British lost more than 11,000 men in a day and gained nothing. A second attack at Festubert from 15 to 25 May, including the first British night assault of the war, won about a kilometre for some 16,000 casualties.",
+        "tr": "9 Mayıs'ta Joffre Artois'daki bahar taarruzunu başlattı. Birkaç gün süren bir bombardımanın ardından General Victor d'Urbal'in Fransız 10. Ordusu Vimy sırtlarına yüklendi. Merkezde, Fas Tümeni'nin öncülük ettiği Philippe Pétain'in 33. Kolordusu iki saatten kısa bir sürede yaklaşık dört kilometre ilerleyip 140 rakımlı tepenin yakınında sırtın doruğuna ulaştı. Ancak ihtiyatlar çok gerideydi ve Alman karşı taarruzları Fransızları doruktan geri itti. Ardından Notre-Dame-de-Lorette'te, Neuville-Saint-Vaast'ta ve ‘Labirent’ denilen siper ağında haftalarca süren kanlı çarpışmalar geldi. Aynı sabah daha kuzeyde Haig'in İngiliz 1. Ordusu, çoğu şarapnel olan yalnızca 40 dakikalık bir bombardımanın ardından Aubers sırtına saldırdı. Bu ateş Alman göğüs siperlerine ve makineli tüfeklere neredeyse hiç zarar vermedi. İngilizler bir günde 11.000'den fazla asker kaybetti ve hiçbir şey kazanamadı. 15-25 Mayıs'ta Festubert'de yapılan ve savaşın ilk İngiliz gece taarruzunu da içeren ikinci bir girişim, yaklaşık 16.000 kayıp pahasına bir kilometre kadar toprak kazandırdı."
+      }
+    },
+    {
+      "date": "1915-05-13",
+      "place": {
+        "en": "Morto Bay (Morto Koyu), at the mouth of the Dardanelles",
+        "tr": "Morto Koyu, Çanakkale Boğazı girişi"
+      },
+      "front": "naval",
+      "importance": 2,
+      "title": {
+        "en": "*Muavenet-i Milliye* sinks the *Goliath*",
+        "tr": "Muavenet-i Milliye, Goliath'ı batırıyor"
+      },
+      "body": {
+        "en": "The old British battleship *Goliath* lay at anchor in Morto Bay, just inside the mouth of the Straits, where her guns supported the French flank at Helles. In the dark early hours of 13 May the Ottoman destroyer *Muavenet-i Milliye*, commanded by the German Kapitänleutnant Rudolf Firle with a mixed Ottoman and German crew, crept down the Straits close to the shore. She got near enough to fire three torpedoes before the battleship could react. *Goliath* rolled over and sank within minutes, and about 570 of her crew died. The destroyer escaped back up the Straits unharmed, and Istanbul celebrated one of the finest moments in the navy's history. In London the sinking had another effect. Fisher insisted that the modern super-dreadnought *Queen Elizabeth*, the most valuable ship off Gallipoli, be sent home at once. Kitchener protested that the navy was abandoning the army, and the quarrel between Fisher and Churchill came to a head.",
+        "tr": "Eski İngiliz zırhlısı Goliath, Boğaz'ın hemen girişindeki Morto Koyu'nda demirli duruyor, topları Seddülbahir'deki Fransız kanadını destekliyordu. 13 Mayıs'ın karanlık ilk saatlerinde, Alman Kapitänleutnant (deniz yüzbaşısı) Rudolf Firle komutasındaki, Osmanlı ve Alman karışık mürettebatlı Muavenet-i Milliye muhribi kıyıya sokularak Boğaz'dan aşağı süzüldü. Zırhlı karşılık veremeden üç torpido atabilecek kadar yaklaştı. Goliath birkaç dakika içinde alabora olup battı; mürettebatından yaklaşık 570 kişi öldü. Muhrip hiçbir zarar görmeden Boğaz'a geri döndü ve İstanbul, Osmanlı donanma tarihinin en parlak anlarından birini kutladı. Londra'da ise batışın başka bir sonucu oldu. Fisher, Çanakkale açıklarındaki en değerli gemi olan modern süper drednot Queen Elizabeth'in derhal İngiltere'ye geri çağrılmasında direndi. Kitchener donanmanın orduyu yüzüstü bıraktığını söyleyerek itiraz etti ve Fisher ile Churchill arasındaki çekişme doruğa ulaştı."
+      }
+    },
+    {
+      "date": "1915-05-14",
+      "place": {
+        "en": "London",
+        "tr": "Londra"
+      },
+      "front": "politics",
+      "importance": 2,
+      "title": {
+        "en": "‘The want of high explosive’: the Shell Crisis",
+        "tr": "‘Yüksek infilaklı mermi yokluğu’: Mermi Krizi"
+      },
+      "body": {
+        "en": "Colonel Charles à Court Repington, military correspondent of *The Times*, had watched the failure at Aubers Ridge as a guest of the British commander-in-chief, Sir John French. His report, published on 14 May, blamed the defeat on a lack of shells: ‘The want of an unlimited supply of high explosive was a fatal bar to our success.’ French, who had briefed him, also sent officers to London with papers for leading politicians, among them the opposition leaders. The problem was real. British industry could not yet make enough shells; most of those it did make were shrapnel, which could cut barbed wire but not smash trenches; and guns at the front were rationed to a few rounds a day. On 21 May Lord Northcliffe's *Daily Mail* turned on the war minister under the headline ‘The Tragedy of the Shells: Lord Kitchener's Grave Error’. The attack backfired with the public, and copies of the paper were burned at the Stock Exchange. But munitions were taken out of Kitchener's hands.",
+        "tr": "The Times gazetesinin askerî muhabiri Albay Charles à Court Repington, Aubers sırtındaki başarısızlığı İngiliz başkomutanı Sir John French'in misafiri olarak izlemişti. 14 Mayıs'ta yayımlanan yazısı yenilgiyi mermi eksikliğine bağlıyordu: ‘Sınırsız miktarda yüksek infilaklı mermiden yoksun oluşumuz, başarımızın önünde ölümcül bir engel oldu.’ Muhabire bilgi veren French, muhalefet liderleri de dahil önde gelen siyasetçilere belge götürmeleri için Londra'ya subaylar da gönderdi. Sorun gerçekti. İngiliz sanayisi henüz yeterince mermi üretemiyordu; üretilenlerin çoğu, dikenli teli kesebilen ama siperi yıkamayan şarapneldi; cephedeki toplara günde ancak birkaç mermi düşüyordu. 21 Mayıs'ta Lord Northcliffe'in Daily Mail gazetesi ‘Mermi Trajedisi: Lord Kitchener'in Büyük Hatası’ manşetiyle Savaş Bakanı'na yüklendi. Saldırı halkın gözünde ters tepti; gazetenin nüshaları Londra Borsası'nda yakıldı. Yine de cephane üretimi Kitchener'in elinden alındı."
+      }
+    },
+    {
+      "date": "1915-05-15/1915-05-25",
+      "place": {
+        "en": "London",
+        "tr": "Londra"
+      },
+      "front": "politics",
+      "importance": 3,
+      "title": {
+        "en": "Fisher resigns, Churchill falls, a coalition is formed",
+        "tr": "Fisher istifa ediyor, Churchill düşüyor, koalisyon kuruluyor"
+      },
+      "body": {
+        "en": "On the morning of 15 May the First Sea Lord, the 74-year-old Admiral Lord Fisher, sent Churchill his resignation and walked out of the Admiralty. He had come to see the Dardanelles as a drain on the fleet, and Churchill's latest demand for more ships was the last straw. Asquith wrote to him: ‘In the King's name, I order you at once to return to your post.’ Fisher refused, and his later demand for near-total control of the navy as the price of staying ended his career. The Conservative leader, Andrew Bonar Law, learned of the resignation and warned that his party would not accept Churchill remaining at the Admiralty. With the shell scandal breaking at the same moment, Asquith gave way on 17 May. The coalition formed on 25 May brought in the Conservatives and Labour's Arthur Henderson. Balfour became First Lord of the Admiralty, Lloyd George took charge of a new Ministry of Munitions, and Churchill was demoted to the minor post of Chancellor of the Duchy of Lancaster.",
+        "tr": "15 Mayıs sabahı 74 yaşındaki Birinci Deniz Lordu Amiral Lord Fisher istifasını Churchill'e gönderdi ve Amirallik binasını terk etti. Çanakkale harekâtını donanmayı tüketen bir kuyu olarak görmeye başlamıştı; Churchill'in daha fazla gemi gönderme isteği bardağı taşıran son damla oldu. Başbakan Asquith ona şunu yazdı: ‘Kral adına, derhal görevinizin başına dönmenizi emrediyorum.’ Fisher dönmedi; görevde kalmanın bedeli olarak donanmanın neredeyse tamamen kendi denetimine verilmesini isteyince de kariyeri sona erdi. Muhafazakâr Parti lideri Andrew Bonar Law istifayı öğrenince, partisinin Churchill'in Amirallik'te kalmasını kabul etmeyeceğini bildirdi. Mermi skandalı da aynı anda patlayınca Asquith 17 Mayıs'ta geri adım attı. 25 Mayıs'ta kurulan koalisyon hükümetine Muhafazakârlar ve İşçi Partisi'nden Arthur Henderson katıldı. Balfour, Amirallik Birinci Lordu olarak donanmanın siyasi sorumluluğunu üstlendi; Lloyd George yeni kurulan Cephane Bakanlığı'nın başına geçti; Churchill ise Lancaster Dükalığı Kançılarlığı gibi önemsiz bir göreve indirildi."
+      }
+    },
+    {
+      "date": "1915-05-16/1915-05-20",
+      "place": {
+        "en": "Van, eastern Anatolia",
+        "tr": "Van, Doğu Anadolu"
+      },
+      "front": "caucasus",
+      "importance": 2,
+      "title": {
+        "en": "Russian troops and Armenian volunteers enter Van",
+        "tr": "Rus birlikleri ve Ermeni gönüllüler Van'a giriyor"
+      },
+      "body": {
+        "en": "Since 20 April the Armenians of Van had held the walled old city and the garden suburb of Aygestan against the forces of the governor, Cevdet Bey. Ottoman accounts call this a rebellion timed to help the advancing Russians; Armenian accounts call it self-defence after the killing of Armenian leaders and massacres in the surrounding villages. As a Russian column with Armenian volunteer units approached from the north-east, Cevdet withdrew his troops in mid-May, and much of the town's Muslim population fled with them. In the third week of May Russian troops and Armenian volunteers entered Van, and Aram Manukian, the local leader of the Armenian Revolutionary Federation (the Dashnaks), was made governor under Russian authority. Muslim quarters were burned, and many Muslims who had not escaped were killed in reprisals. For the Ottoman government, Van became the proof that the Armenians were fighting on the enemy's side. In late July, when the Russians fell back, most of Van's Armenians left with them.",
+        "tr": "20 Nisan'dan beri Van Ermenileri surlarla çevrili eski şehri ve bağlık-bahçelik Aygestan semtini Vali Cevdet Bey'in kuvvetlerine karşı elde tutuyordu. Osmanlı kaynakları bunu, ilerleyen Ruslara yardım etmek için zamanlanmış bir isyan olarak tanımlar; Ermeni kaynakları ise Ermeni liderlerin öldürülmesi ve çevre köylerdeki katliamlar karşısında bir öz savunma olarak anlatır. Kuzeydoğudan Ermeni gönüllü birliklerini de içeren bir Rus kolu yaklaşınca Cevdet Bey mayıs ortasında birliklerini çekti; şehrin Müslüman halkının büyük kısmı da onlarla birlikte kaçtı. Mayısın üçüncü haftasında Rus birlikleri ve Ermeni gönüllüler Van'a girdi; Taşnak Partisi'nin (Ermeni Devrimci Federasyonu) yerel lideri Aram Manukyan, Rus idaresi altında vali yapıldı. Müslüman mahalleleri yakıldı; kaçamayan Müslümanların birçoğu misilleme olarak öldürüldü. Osmanlı hükümeti için Van, Ermenilerin düşman saflarında savaştığının kanıtı oldu. Temmuz sonunda Ruslar geri çekilince Van Ermenilerinin çoğu da onlarla birlikte şehri terk etti."
+      }
+    },
+    {
+      "date": "1915-05-19",
+      "place": {
+        "en": "Anzac (Arıburnu), Gallipoli",
+        "tr": "Arıburnu, Gelibolu Yarımadası"
+      },
+      "front": "gallipoli",
+      "importance": 3,
+      "title": {
+        "en": "The great Ottoman attack at Anzac",
+        "tr": "Arıburnu'nda büyük Osmanlı taarruzu"
+      },
+      "body": {
+        "en": "Reinforced by the fresh 2nd Division from Istanbul, the Ottoman command decided to drive the Anzacs into the sea. Four divisions, roughly 40,000 men, were to attack the whole Anzac perimeter at once, in the dark and without a preliminary bombardment, trusting in surprise. Surprise was lost. On 18 May British aircraft spotted troops massing behind the Ottoman lines, and an unusually heavy bombardment that afternoon put the defenders on alert. When the waves of Ottoman infantry rose from their trenches shortly after 3 a.m. on 19 May, the Australians and New Zealanders were already standing to with rifles and machine guns. Many attackers were cut down within a few metres of their own parapet; some Anzacs sat up on the trench edge to fire. By late morning the attack had been called off. The Ottoman army lost about 10,000 men, some 3,000 of them killed; Anzac losses were about 160 killed and 470 wounded. Among the dead was John Simpson Kirkpatrick, the stretcher-bearer known for carrying wounded men down Monash Valley on a donkey.",
+        "tr": "İstanbul'dan getirilen taze 2. Tümen'le güçlenen Osmanlı komutanlığı, Anzakları denize dökmeye karar verdi. Dört tümen, yaklaşık 40.000 asker, sürprize güvenerek karanlıkta ve hazırlık bombardımanı yapmadan Arıburnu cephesinin tamamına aynı anda saldıracaktı. Ancak sürpriz sağlanamadı. 18 Mayıs'ta İngiliz uçakları Osmanlı hatlarının gerisindeki asker yığınağını gördü; aynı öğleden sonra başlayan alışılmadık derecede ağır bombardıman da savunanları tetikte tuttu. 19 Mayıs sabahı saat 3'ü biraz geçe Osmanlı piyade dalgaları siperlerinden fırladığında, Avustralyalı ve Yeni Zelandalı askerler tüfek ve makineli tüfekleriyle çoktan mevzideydi. Hücum edenlerin çoğu kendi siperlerinden birkaç metre uzaklaşamadan vuruldu; bazı Anzak askerleri daha iyi nişan almak için siper kenarına oturup ateş etti. Taarruz öğleye doğru durduruldu. Osmanlı ordusu yaklaşık 3.000'i ölü olmak üzere 10.000 kadar kayıp verdi; Anzakların kaybı yaklaşık 160 ölü ve 470 yaralıydı. Ölenler arasında, yaralıları eşeğiyle Monash Vadisi'nden aşağı taşımasıyla tanınan sedyeci John Simpson Kirkpatrick de vardı."
+      }
+    },
+    {
+      "date": "1915-05-22",
+      "place": {
+        "en": "Quintinshill, near Gretna, Scotland",
+        "tr": "Quintinshill, Gretna yakınları, İskoçya"
+      },
+      "front": "home-front",
+      "importance": 1,
+      "title": {
+        "en": "Disaster at Quintinshill",
+        "tr": "Quintinshill faciası"
+      },
+      "body": {
+        "en": "Early on the morning of 22 May a troop train carrying nearly 500 men of the 1/7th Battalion, Royal Scots, a Territorial unit from Leith, was heading south to Liverpool, where the men were to embark for Gallipoli. At the Quintinshill signal box near Gretna, close to the border between Scotland and England, it ran head-on into a local passenger train that had been left standing on the main line. Moments later a northbound express ploughed into the wreckage. The old wooden carriages, lit by gas, caught fire, and many soldiers trapped inside burned to death. About 226 people died, most of them soldiers, and some 246 were injured. It remains the worst railway disaster in British history. The two signalmen, who had forgotten the local train standing on the line, were convicted of culpable homicide. The rest of the battalion sailed on to Gallipoli.",
+        "tr": "22 Mayıs sabahının erken saatlerinde, Leith'ten gelen bir Territorial (gönüllü yedek) birliği olan Royal Scots Alayı 1/7. Taburu'nun yaklaşık 500 askerini taşıyan bir asker treni, askerlerin Gelibolu'ya gitmek üzere gemiye bineceği Liverpool'a doğru güneye ilerliyordu. İskoçya-İngiltere sınırına yakın Gretna'daki Quintinshill makas kulübesinin önünde, ana hatta bekletilen bir banliyö yolcu treniyle kafa kafaya çarpıştı. Hemen ardından kuzeye giden bir ekspres enkazın içine daldı. Gazla aydınlatılan eski ahşap vagonlar alev aldı; içlerinde sıkışan askerlerin birçoğu yanarak öldü. Çoğu asker olmak üzere yaklaşık 226 kişi hayatını kaybetti, 246 kadar kişi yaralandı. Bu, bugün de Britanya tarihinin en ağır demiryolu kazasıdır. Hatta bekletilen treni unutan iki makasçı, taksirle adam öldürmekten mahkûm edildi. Taburun geri kalanı Gelibolu'ya doğru yola devam etti."
+      }
+    },
+    {
+      "date": "1915-05-23",
+      "place": {
+        "en": "Rome and Vienna",
+        "tr": "Roma ve Viyana"
+      },
+      "front": "italian",
+      "importance": 3,
+      "title": {
+        "en": "Italy declares war on Austria-Hungary",
+        "tr": "İtalya, Avusturya-Macaristan'a savaş ilan ediyor"
+      },
+      "body": {
+        "en": "Under the secret Treaty of London of 26 April, Britain, France and Russia had promised Italy the Trentino and South Tyrol up to the Brenner Pass, Trieste, Istria and part of Dalmatia if it joined them within a month. In early May Rome renounced the Triple Alliance. But most deputies still followed the neutralist former premier Giovanni Giolitti, and some 300 of them left their visiting cards at his house in Rome as a sign of support. On 13 May Prime Minister Antonio Salandra offered his resignation. Interventionists filled the squares in the days Italians later called ‘Radiant May’, stirred by the poet Gabriele D'Annunzio and the ex-socialist editor Benito Mussolini. King Victor Emmanuel III refused the resignation, Giolitti declined to form a government, and on 20 May the Chamber voted the government full powers by 407 votes to 74. On 23 May Italy declared war on Austria-Hungary, though not yet on Germany. The next day the Austro-Hungarian fleet shelled Ancona and other Adriatic towns, and Italian troops crossed the frontier.",
+        "tr": "26 Nisan'da imzalanan gizli Londra Antlaşması'yla İngiltere, Fransa ve Rusya, İtalya bir ay içinde savaşa katılırsa ona Brenner Geçidi'ne kadar Trentino ile Güney Tirol'ü, Trieste'yi, İstria'yı ve Dalmaçya'nın bir kısmını vaat etmişti. Mayıs başında Roma Üçlü İttifak'tan çekildi. Ancak milletvekillerinin çoğu hâlâ tarafsızlık yanlısı eski başbakan Giovanni Giolitti'nin izinden gidiyordu; bunlardan 300 kadarı destek göstermek için Giolitti'nin Roma'daki evine kartvizit bıraktı. 13 Mayıs'ta Başbakan Antonio Salandra istifasını sundu. İtalyanların sonradan ‘Parlak Mayıs’ diye anacağı o günlerde, şair Gabriele D'Annunzio ile sosyalizmden kopmuş gazeteci Benito Mussolini'nin coşturduğu savaş yanlıları meydanları doldurdu. Kral III. Vittorio Emanuele istifayı kabul etmedi, Giolitti hükümet kurmayı reddetti ve 20 Mayıs'ta Temsilciler Meclisi hükümete 74'e karşı 407 oyla olağanüstü yetki verdi. İtalya 23 Mayıs'ta Avusturya-Macaristan'a savaş ilan etti; Almanya'ya ise henüz etmedi. Ertesi gün Avusturya-Macaristan donanması Ancona'yı ve Adriyatik kıyısındaki başka şehirleri bombaladı, İtalyan birlikleri de sınırı geçti."
+      }
+    },
+    {
+      "date": "1915-05-24",
+      "time": "07:30",
+      "place": {
+        "en": "Anzac (Arıburnu), Gallipoli",
+        "tr": "Arıburnu, Gelibolu Yarımadası"
+      },
+      "front": "gallipoli",
+      "importance": 2,
+      "title": {
+        "en": "Nine hours of peace: the burial truce at Anzac",
+        "tr": "Dokuz saatlik barış: Arıburnu'nda ölüleri gömme ateşkesi"
+      },
+      "body": {
+        "en": "After 19 May some 3,000 Ottoman dead lay in the narrow ground between the trenches, with older Anzac dead among them, swelling and rotting in the heat. On 20 May Red Crescent and white flags appeared and stretcher-bearers came out, but the local pause that followed was called off, and Birdwood's headquarters asked for a formal approach. Envoys crossed under white flags, and the two commands agreed a nine-hour suspension of arms for 24 May, from 7.30 a.m. to 4.30 p.m. Aubrey Herbert, a Conservative MP serving as an intelligence officer, who spoke fluent Turkish and had once been attached to the British embassy in Constantinople, interpreted in the talks. On the day he walked the lines with Ottoman officers, settling disputes over where each side's burial parties could work. A row of white flags marked the middle of no man's land. The stench was overpowering. Soldiers of both armies swapped cigarettes and small souvenirs, while officers quietly studied the other side's trenches. At 4.30 p.m. the men returned to their lines, and before long the firing began again.",
+        "tr": "19 Mayıs'tan sonra siperlerin arasındaki dar arazide, aralarında daha önceki çarpışmalardan kalma Anzak ölüleri de bulunan 3.000 kadar Osmanlı askerinin cesedi sıcakta şişip çürüyordu. 20 Mayıs'ta Hilal-i Ahmer (Kızılay) ve beyaz bayraklar göründü, sedyeciler ortaya çıktı; ama ardından gelen yerel duraklama durduruldu ve Birdwood'un karargâhı resmî bir başvuru yapılmasını istedi. Beyaz bayraklar altında elçiler karşı tarafa geçti ve iki komutanlık 24 Mayıs için, sabah 7.30'dan akşamüstü 4.30'a kadar sürecek dokuz saatlik bir ateşkes üzerinde anlaştı. İyi Türkçe konuşan, bir zamanlar İstanbul'daki İngiliz Büyükelçiliği'nde görev yapmış, istihbarat subayı olarak hizmet eden Muhafazakâr milletvekili Aubrey Herbert görüşmelerde tercümanlık yaptı. Ateşkes günü Osmanlı subaylarıyla birlikte hatları dolaşıp iki tarafın cenaze ekiplerinin nerelerde çalışabileceğine dair anlaşmazlıkları çözdü. Ölü bölgenin ortası bir sıra beyaz bayrakla işaretlendi. Koku dayanılmazdı. İki ordunun askerleri sigara ve küçük hatıra eşyaları değiş tokuş etti; subaylar da fırsattan yararlanıp karşı tarafın siperlerini sessizce inceledi. Saat 16.30'da askerler hatlarına döndü ve çok geçmeden ateş yeniden başladı."
+      }
+    },
+    {
+      "date": "1915-05-24",
+      "place": {
+        "en": "Paris, London and Petrograd",
+        "tr": "Paris, Londra ve Petrograd"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "The Allies denounce ‘crimes against humanity and civilisation’",
+        "tr": "İtilaf Devletleri ‘insanlığa ve medeniyete karşı suçları’ kınıyor"
+      },
+      "body": {
+        "en": "On 24 May France, Britain and Russia issued a joint declaration on the fate of the Ottoman Armenians. For about a month, it said, Kurds and Turks had been massacring Armenians ‘with the connivance and often assistance of Ottoman authorities’, and it named Erzurum, Bitlis, Muş, Sasun, Zeytun, Cilicia and the villages around Van. ‘In view of these new crimes of Turkey against humanity and civilisation’, the Allies announced that they would hold personally responsible all members of the Ottoman government and those of its agents implicated in the massacres. Russia had proposed the text with the words ‘crimes against Christianity and civilisation’; France changed ‘Christianity’ to ‘humanity’, partly so as not to offend the Muslims of its own empire. The declaration reached the Porte through the neutral United States. The Ottoman government rejected it, answering that it was entitled to act against rebels who had joined the enemy. The phrase echoed later in the Istanbul courts martial of 1919–20 and, as a defined crime, in the Nuremberg trials of 1945.",
+        "tr": "24 Mayıs'ta Fransa, İngiltere ve Rusya, Osmanlı Ermenilerinin durumu hakkında ortak bir bildiri yayımladı. Bildiriye göre yaklaşık bir aydır Kürtler ve Türkler ‘Osmanlı makamlarının göz yummasıyla ve çoğu zaman yardımıyla’ Ermenileri katlediyordu; metin Erzurum, Bitlis, Muş, Sason, Zeytun, Kilikya ve Van çevresindeki köyleri sayıyordu. İtilaf Devletleri, ‘Türkiye'nin insanlığa ve medeniyete karşı işlediği bu yeni suçlar karşısında’, Osmanlı hükümetinin bütün üyelerini ve katliamlara karışan memurlarını şahsen sorumlu tutacaklarını ilan etti. Metni öneren Rusya ‘Hristiyanlığa ve medeniyete karşı suçlar’ ifadesini kullanmıştı; Fransa, kısmen kendi sömürgelerindeki Müslümanları incitmemek için ‘Hristiyanlık’ yerine ‘insanlık’ kelimesini koydu. Bildiri Bâbıâli'ye tarafsız ABD aracılığıyla ulaştırıldı. Osmanlı hükümeti bildiriyi reddetti ve düşmana katılan isyancılara karşı önlem almanın hakkı olduğunu bildirdi. Bu ifade daha sonra 1919-1920 İstanbul divan-ı harplerinde, tanımlanmış bir suç olarak da 1945 Nürnberg yargılamalarında yankılandı."
+      }
+    },
+    {
+      "date": "1915-05-25/1915-05-27",
+      "place": {
+        "en": "Off Gaba Tepe (Kabatepe) and Cape Helles",
+        "tr": "Kabatepe ve Seddülbahir açıkları"
+      },
+      "front": "naval",
+      "importance": 2,
+      "title": {
+        "en": "U-21 sinks the *Triumph* and the *Majestic*",
+        "tr": "U-21, Triumph ve Majestic zırhlılarını batırıyor"
+      },
+      "body": {
+        "en": "The German submarine U-21 under Kapitänleutnant Otto Hersing had made a remarkable voyage from Germany, around the north of Scotland and through the Strait of Gibraltar to the Austro-Hungarian base at Cattaro (Kotor) in the Adriatic, and then on to the Dardanelles. Around midday on 25 May, off Gaba Tepe, Hersing torpedoed the old battleship *Triumph*, which was supporting the Anzacs. Thousands of soldiers on the hillsides watched her capsize and sink; 78 of her crew died. On the morning of 27 May, off W Beach at Helles, U-21 struck again and sank *Majestic* within minutes, with the loss of 49 men. The effect was immediate. The big ships withdrew to the sheltered harbours of Mudros and Imbros, and the troops ashore lost much of the naval gunfire that had supported them since the landings. Many soldiers felt the fleet had left them to their fate. Hersing received Germany's highest military decoration, the *Pour le Mérite*, and U-21 went on to Istanbul.",
+        "tr": "Kapitänleutnant (deniz yüzbaşısı) Otto Hersing komutasındaki Alman denizaltısı U-21, Almanya'dan İskoçya'nın kuzeyini dolaşıp Cebelitarık Boğazı'ndan geçerek Adriyatik'teki Avusturya-Macaristan üssü Cattaro'ya (Kotor), oradan da Çanakkale'ye uzanan olağanüstü bir yolculuk yapmıştı. 25 Mayıs günü öğle saatlerinde Hersing, Kabatepe açıklarında Anzaklara ateş desteği veren eski zırhlı Triumph'u torpiledi. Yamaçlardaki binlerce asker geminin alabora olup batışını seyretti; mürettebatından 78 kişi öldü. 27 Mayıs sabahı U-21, Seddülbahir'de W Sahili (Tekke Koyu) açıklarında yeniden vurdu ve Majestic'i birkaç dakika içinde batırdı; 49 denizci hayatını kaybetti. Sonuç hemen görüldü. Büyük gemiler korunaklı Mondros ve İmroz limanlarına çekildi; karadaki askerler çıkarmadan beri kendilerini destekleyen gemi toplarının büyük kısmından yoksun kaldı. Birçok asker donanmanın kendisini kaderine terk ettiğini hissetti. Hersing, Almanya'nın en yüksek askerî nişanı Pour le Mérite ile ödüllendirildi; U-21 de yoluna devam ederek İstanbul'a ulaştı."
+      }
+    },
+    {
+      "date": "1915-05-27",
+      "place": {
+        "en": "Istanbul and the eastern provinces",
+        "tr": "İstanbul ve doğu vilayetleri"
+      },
+      "front": "humanitarian",
+      "importance": 3,
+      "title": {
+        "en": "The Temporary Law of Deportation",
+        "tr": "Tehcir Kanunu (Sevk ve İskân Kanunu)"
+      },
+      "body": {
+        "en": "In late May the Interior Ministry under Talat Paşa ordered the Armenians of Erzurum, Van and Bitlis provinces, near the Russian front, to be moved south towards Mosul, Urfa and Zor; the Armenians of Zeytun had already been deported in April. On 27 May, with parliament in recess, the cabinet adopted a ‘temporary law’ on measures the military could take against those who opposed the government in wartime. It let army commanders crush armed resistance at once and deport the people of any village or town they suspected of espionage or treason. A cabinet decision of 30 May set rules for moving, feeding and protecting the deportees and for recording their property. In practice the law became the legal frame for uprooting almost the whole Armenian population of Anatolia, far beyond the war zone. Convoys were attacked and plundered, and very many deportees were killed or died of hunger and disease. Commonly cited estimates of Armenian deaths range from about 600,000 to over 1 million, some up to 1.5 million. Most genocide scholars and many states call these events genocide; the Republic of Turkey rejects the term and describes the deportation as a wartime security measure.",
+        "tr": "Mayıs sonunda Talat Paşa'nın başındaki Dahiliye Nezareti, Rus cephesine yakın Erzurum, Van ve Bitlis vilayetlerindeki Ermenilerin güneye, Musul, Urfa ve Zor yönüne sevk edilmesini emretti; Zeytun Ermenileri nisan ayında zaten sürülmüştü. Meclis tatildeyken kabine 27 Mayıs'ta, savaş zamanında hükümete karşı gelenlere askerî makamlarca alınacak tedbirlere dair bir ‘kanun-ı muvakkat’ (geçici kanun) kabul etti. Kanun, ordu komutanlarına silahlı direnişi derhal ezme ve casusluk ya da ihanetinden şüphelendikleri köy ve kasabaların halkını başka yerlere sevk etme yetkisi veriyordu. 30 Mayıs tarihli bir Meclis-i Vükelâ kararı, sürgünlerin nakli, iaşesi ve korunmasıyla mallarının kayda geçirilmesine dair kurallar koydu. Uygulamada kanun, cephe bölgesinin çok ötesinde, Anadolu'daki Ermeni nüfusunun neredeyse tamamının yerinden edilmesinin hukuki çerçevesi oldu. Kafileler saldırıya uğrayıp yağmalandı; sürgünlerin çok büyük bir kısmı öldürüldü ya da açlık ve salgınlar yüzünden hayatını kaybetti. Ölen Ermenilerin sayısı için yaygın tahminler yaklaşık 600.000 ile 1 milyonun üzeri arasında değişir, bazıları 1,5 milyona çıkar. Soykırım araştırmacılarının çoğu ve birçok devlet bu olayları soykırım olarak nitelendirir; Türkiye Cumhuriyeti ise bu nitelendirmeyi reddeder ve tehciri bir savaş dönemi güvenlik tedbiri olarak tanımlar."
+      }
+    },
+    {
+      "date": "1915-05-31",
+      "place": {
+        "en": "East London",
+        "tr": "Doğu Londra"
+      },
+      "front": "air",
+      "importance": 1,
+      "title": {
+        "en": "The first Zeppelin raid on London",
+        "tr": "Londra'ya ilk zeplin saldırısı"
+      },
+      "body": {
+        "en": "Kaiser Wilhelm II had long hesitated to let his airships bomb London. In May he allowed raids on the eastern part of the city, east of the Tower. On the night of 31 May the army airship LZ 38, commanded by Hauptmann Erich Linnarz, reached the capital unopposed. Over Stoke Newington, Hackney, Shoreditch and Whitechapel it dropped more than a hundred small bombs, most of them incendiaries. Seven people were killed, children among them, and about 35 were injured. The few British aircraft sent up failed to find the airship, and the guns could not hit it. Newspapers were allowed to print only a brief official statement, without place names. It was the first of many raids on London, and it brought the war to the streets of the capital: for its civilians, the front line was now overhead.",
+        "tr": "Kayzer II. Wilhelm, zeplinlerinin Londra'yı bombalamasına uzun süre izin vermemişti. Mayısta şehrin doğu kesimine, Tower'ın (Londra Kalesi) doğusuna saldırılmasına onay verdi. 31 Mayıs gecesi Hauptmann (yüzbaşı) Erich Linnarz komutasındaki ordu zeplini LZ 38, hiçbir engelle karşılaşmadan başkente ulaştı. Stoke Newington, Hackney, Shoreditch ve Whitechapel üzerine çoğu yangın bombası olan yüzden fazla küçük bomba attı. Aralarında çocukların da bulunduğu yedi kişi öldü, 35 kadar kişi yaralandı. Havalanan az sayıdaki İngiliz uçağı zeplini bulamadı, toplar da onu vuramadı. Gazetelerin yalnızca yer adı içermeyen kısa bir resmî açıklama yayımlamasına izin verildi. Bu, Londra'ya yapılacak pek çok saldırının ilkiydi ve savaşı başkentin sokaklarına taşıdı: artık Londralı siviller için cephe hattı başlarının üzerindeydi."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "gallipoli",
+      "text": {
+        "en": "Both bridgeheads held, but neither side could break the other. At Helles the Allies dug in below Krithia and prepared a third attack for 4 June; at Anzac the trenches were in places only metres apart, as at Quinn's Post. With the battleships withdrawn after the U-boat attacks, Hamilton pressed London for more divisions, while the Ottoman Fifth Army deepened its trenches and brought up fresh troops.",
+        "tr": "İki çıkarma bölgesi de tutunuyordu, ama hiçbir taraf öbürünü yarmayı başaramıyordu. Seddülbahir'de İtilaf kuvvetleri Kirte önünde siper kazıyor ve 4 Haziran için üçüncü bir taarruz hazırlıyordu; Arıburnu'nda, Quinn's Post gibi noktalarda iki siper hattı arasında yalnızca birkaç metre vardı. Denizaltı saldırılarından sonra zırhlıların çekilmesiyle Hamilton Londra'dan yeni tümenler istedi; Osmanlı 5. Ordusu ise siperlerini derinleştirip taze birlikler getirdi."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "By the end of May the Russians stood behind the San. German and Austro-Hungarian troops had crossed the river near Jarosław and were closing on the fortress of Przemyśl, which fell on 3 June. The Russian armies, short of shells and rifles, faced a long retreat. Behind the lines the Russian army expelled well over 100,000 Jews from the provinces of Kovno and Courland, accusing them of spying for Germany.",
+        "tr": "Mayıs sonunda Ruslar San Nehri'nin gerisine çekilmişti. Alman ve Avusturya-Macaristan birlikleri nehri Jarosław yakınlarında geçmiş, 3 Haziran'da düşecek olan Przemyśl kalesine yaklaşıyordu. Mermi ve tüfek sıkıntısı çeken Rus orduları uzun bir geri çekilişin başındaydı. Cephe gerisinde Rus ordusu, Almanya hesabına casusluk yaptıkları suçlamasıyla Kovno ve Kurland vilayetlerinden 100.000'i çok aşan sayıda Yahudiyi sürdü."
+      }
+    },
+    {
+      "front": "western",
+      "text": {
+        "en": "The Second Battle of Ypres ended on 25 May with the salient smaller but still held. In Artois the French were still fighting for Vimy Ridge and Notre-Dame-de-Lorette, and the British had closed down their attacks at Festubert. Both allies blamed the lack of heavy guns and high-explosive shells, and Britain began to reorganise munitions production under Lloyd George.",
+        "tr": "İkinci İpres Muharebesi 25 Mayıs'ta sona erdi; çıkıntı daralmış ama elde tutulmuştu. Artois'da Fransızlar Vimy sırtları ve Notre-Dame-de-Lorette için savaşmayı sürdürüyor, İngilizler Festubert taarruzlarını durdurmuş bulunuyordu. İki müttefik de başarısızlığı ağır top ve yüksek infilaklı mermi eksikliğine bağlıyordu; İngiltere cephane üretimini Lloyd George'un yönetiminde yeniden örgütlemeye başladı."
+      }
+    },
+    {
+      "front": "italian",
+      "text": {
+        "en": "Italian troops crossed the frontier on 24 May and advanced cautiously towards the Isonzo, taking ground the Austro-Hungarians had chosen not to defend. Cadorna prepared his first major offensive. The Austro-Hungarian Fifth Army under Svetozar Boroević dug in on the heights above the river and on the Carso plateau, and high in the Alps both sides began to fortify the passes.",
+        "tr": "İtalyan birlikleri 24 Mayıs'ta sınırı geçti ve Avusturya-Macaristan'ın savunmamayı seçtiği toprakları alarak İsonzo'ya doğru temkinli biçimde ilerledi. Cadorna ilk büyük taarruzunu hazırlıyordu. Svetozar Boroević komutasındaki Avusturya-Macaristan 5. Ordusu nehre hâkim tepelere ve Karst platosuna yerleşti; Alplerin yükseklerinde de iki taraf geçitleri tahkim etmeye başladı."
+      }
+    },
+    {
+      "front": "caucasus",
+      "text": {
+        "en": "The Russians held Van and pushed on around Lake Van towards Malazgirt, with Armenian volunteer units in their vanguard. The Ottoman Third Army, commanded since the winter by Mahmud Kâmil Paşa, was still rebuilding after Sarıkamış and gathering troops for a counter-attack. In the provinces behind the front, the deportation of the Armenian population was beginning.",
+        "tr": "Ruslar Van'ı elde tutuyor, öncülerinde Ermeni gönüllü birlikleriyle Van Gölü çevresinden Malazgirt'e doğru ilerliyordu. Kıştan beri Mahmud Kâmil Paşa komutasındaki Osmanlı 3. Ordusu, Sarıkamış'tan sonra hâlâ toparlanmaya ve bir karşı taarruz için kuvvet toplamaya çalışıyordu. Cephenin gerisindeki vilayetlerde Ermeni ahalinin tehciri başlıyordu."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "After the Ottoman defeat at Shaiba in April, the British held Basra and Qurna firmly. On 31 May Major-General Charles Townshend's 6th (Poona) Division attacked the Ottoman positions north of Qurna across the flooded marshes in local boats, the start of an advance up the Tigris towards Amara.",
+        "tr": "Nisandaki Şuayyibe yenilgisinden sonra İngilizler Basra'yı ve Kurna'yı sağlam biçimde elinde tutuyordu. 31 Mayıs'ta Tümgeneral Charles Townshend'in 6. (Poona) Tümeni, Kurna'nın kuzeyindeki Osmanlı mevzilerine sular altındaki bataklıkların içinden yerli teknelerle saldırdı; bu, Dicle boyunca Amare'ye doğru ilerleyişin başlangıcıydı."
+      }
+    },
+    {
+      "front": "naval",
+      "text": {
+        "en": "German U-boats had reached the eastern Mediterranean, and the Allied battleships off Gallipoli now sheltered behind nets in harbour. In the other direction, the British submarine E11 under Lieutenant-Commander Martin Nasmith passed through the Dardanelles on 19 May, sank transports in the Sea of Marmara and on 25 May torpedoed a ship alongside the quays of Istanbul, causing panic in the city.",
+        "tr": "Alman denizaltıları Doğu Akdeniz'e ulaşmıştı; Çanakkale açıklarındaki İtilaf zırhlıları artık limanlarda ağların arkasına sığınıyordu. Öte yandan Binbaşı Martin Nasmith komutasındaki İngiliz denizaltısı E11, 19 Mayıs'ta Çanakkale Boğazı'nı geçti, Marmara'da nakliye gemilerini batırdı ve 25 Mayıs'ta İstanbul rıhtımına bağlı bir gemiyi torpileyerek şehirde paniğe yol açtı."
+      }
+    },
+    {
+      "front": "africa",
+      "text": {
+        "en": "In German South West Africa, Louis Botha's South African forces entered the capital, Windhoek, on 12 May, and the German defenders fell back to the north. In East Africa Paul von Lettow-Vorbeck's small German force was still holding off the British.",
+        "tr": "Alman Güneybatı Afrikası'nda Louis Botha'nın Güney Afrika kuvvetleri 12 Mayıs'ta başkent Windhoek'e girdi; Alman savunucular kuzeye çekildi. Doğu Afrika'da ise Paul von Lettow-Vorbeck'in küçük Alman kuvveti İngilizlere karşı direnmeyi sürdürüyordu."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "Arıburnu, Morto Bay and the Tehcir Law",
+      "tr": "Arıburnu, Morto Koyu ve Tehcir Kanunu"
+    },
+    "body": {
+      "en": "For the Ottoman Empire May 1915 brought hard-won pride and fateful decisions. On the Gallipoli peninsula the Fifth Army under Liman von Sanders held both Allied bridgeheads. At Helles its Southern Group beat off the Second Battle of Krithia. At Arıburnu, Esat Paşa's Northern Group, including Mustafa Kemal's 19th Division, made the costly night attack of 19 May, which showed that massed infantry could not storm entrenched riflemen and machine guns. The navy had its finest night when *Muavenet-i Milliye* sank the *Goliath*, and the arrival of the German submarine U-21 drove the Allied battleships away from the coast. Yet the British submarine E11 was loose in the Sea of Marmara, and on 25 May it torpedoed a ship at the quays of Istanbul itself. Hospital ships and trains brought a stream of wounded to the capital.\n\nIn the east, the loss of Van to the Russians and Armenian volunteers deepened the government's fear of an Armenian rising behind the Caucasus front. The Unionist leadership answered with the Temporary Law of Deportation of 27 May and with orders that, over the following months, uprooted almost the entire Armenian population of Anatolia. Deportees died in very large numbers from killings, hunger and disease; commonly cited estimates of Armenian deaths range from about 600,000 to over 1 million, and some reach 1.5 million. Most genocide scholars, the International Association of Genocide Scholars and many states call these events genocide. The Republic of Turkey officially rejects that term. It describes the deportation as a wartime security measure made necessary by Armenian revolutionary activity and cooperation with Russia, above all at Van, and points to the heavy losses of Muslim civilians in the same region, killed in the fighting or dead in flight and epidemics.",
+      "tr": "Osmanlı Devleti için 1915 Mayısı hem zorlukla kazanılmış bir gurur hem de ağır sonuçlar doğuracak kararlar getirdi. Gelibolu Yarımadası'nda Liman von Sanders komutasındaki 5. Ordu iki çıkarma bölgesini de kuşatma altında tuttu. Seddülbahir'de Güney Grubu İkinci Kirte Muharebesi'ni püskürttü. Arıburnu'nda ise Mustafa Kemal'in 19. Tümeni'nin de içinde bulunduğu Esat Paşa'nın Kuzey Grubu, 19 Mayıs'ta pahalıya mal olan gece taarruzunu yaptı; bu taarruz, kitle halindeki piyadenin siperlere yerleşmiş tüfekçileri ve makineli tüfekleri yerinden sökemeyeceğini gösterdi. Donanma, Muavenet-i Milliye'nin Goliath'ı batırdığı gece en parlak anlarından birini yaşadı; Alman denizaltısı U-21'in gelişi de İtilaf zırhlılarını kıyıdan uzaklaştırdı. Buna karşılık İngiliz denizaltısı E11 Marmara'da serbestçe dolaşıyor, 25 Mayıs'ta İstanbul rıhtımında bir gemiyi torpiliyordu. Hastane gemileri ve trenler başkente durmadan yaralı taşıyordu.\n\nDoğuda Van'ın Ruslara ve Ermeni gönüllülere kaptırılması, hükümetin Kafkas Cephesi'nin gerisinde bir Ermeni ayaklanması korkusunu derinleştirdi. İttihatçı yönetim buna 27 Mayıs tarihli Tehcir Kanunu'yla ve sonraki aylarda Anadolu'daki Ermeni nüfusunun neredeyse tamamını yerinden eden emirlerle karşılık verdi. Sürgünler öldürülerek, açlıktan ve salgınlardan çok büyük sayılarda hayatını kaybetti; ölen Ermenilerin sayısı için yaygın tahminler yaklaşık 600.000 ile 1 milyonun üzeri arasında değişir, bazıları 1,5 milyona ulaşır. Soykırım araştırmacılarının çoğu, Uluslararası Soykırım Araştırmacıları Derneği ve birçok devlet bu olayları soykırım olarak nitelendirir. Türkiye Cumhuriyeti bu nitelendirmeyi resmen reddeder. Tehciri, Ermeni komitelerinin isyan hareketleri ve başta Van olmak üzere Rusya ile işbirliği karşısında zorunlu hale gelmiş bir savaş dönemi güvenlik tedbiri olarak tanımlar ve aynı bölgede çarpışmalarda öldürülen ya da kaçış ve salgınlar sırasında hayatını kaybeden çok sayıdaki Müslüman sivile dikkat çeker."
+    }
+  },
+  "voices": [
+    {
+      "historian": "Yusuf Halaçoğlu",
+      "text": {
+        "en": "Halaçoğlu, a former president of the Turkish Historical Society, presents the deportation of 1915 as a wartime security measure forced on the government by Armenian revolts and cooperation with the Russian army, of which Van was the clearest case. Drawing on Ottoman archival documents, he stresses the orders to protect, feed and resettle the deportees and the prosecution of officials who abused them. He argues that Armenian losses were far lower than usually claimed, attributes most deaths to epidemics, hardship and attacks by bandits and tribes, and rejects the term genocide.",
+        "tr": "Türk Tarih Kurumu'nun eski başkanlarından Halaçoğlu, 1915 tehcirini Ermeni isyanlarının ve en açık örneği Van olan Rus ordusuyla işbirliğinin hükümeti zorladığı bir savaş dönemi güvenlik tedbiri olarak sunar. Osmanlı arşiv belgelerine dayanarak sürgünlerin korunması, iaşesi ve yeniden iskânı için verilen emirleri ve onlara kötü davranan memurların yargılanmasını öne çıkarır. Ermeni kayıplarının genellikle ileri sürülenden çok daha az olduğunu savunur, ölümlerin çoğunu salgınlara, yol şartlarına ve eşkıya ile aşiret saldırılarına bağlar ve soykırım nitelendirmesini reddeder."
+      },
+      "source": "Yusuf Halaçoğlu, Ermeni Tehciri ve Gerçekler (1914–1918), Türk Tarih Kurumu, Ankara, 2001"
+    },
+    {
+      "historian": "Taner Akçam",
+      "text": {
+        "en": "Akçam, a Turkish historian who has worked for decades in Ottoman and German archives, reads the deportation law as the legal façade of a policy directed from the centre. Official orders spoke of relocation and resettlement, he argues, while other instructions, often passed through party channels, led to the killing of the convoys. He points to directives that Armenians should make up no more than 5 to 10 per cent of the population wherever they were settled, and treats the whole process as genocide bound up with the demographic engineering of Anatolia.",
+        "tr": "Onlarca yıldır Osmanlı ve Alman arşivlerinde çalışan Türk tarihçi Akçam, Tehcir Kanunu'nu merkezden yönetilen bir politikanın hukuki cephesi olarak okur. Ona göre resmî emirler sevk ve iskândan söz ederken, çoğu zaman parti kanallarıyla iletilen başka talimatlar kafilelerin katledilmesine yol açtı. Ermenilerin iskân edildikleri her yerde nüfusun yüzde 5 ila 10'unu aşmaması gerektiğini söyleyen talimatlara dikkat çeker ve bütün süreci, Anadolu'nun demografik mühendisliğiyle iç içe geçmiş bir soykırım olarak değerlendirir."
+      },
+      "source": "Taner Akçam, The Young Turks' Crime Against Humanity: The Armenian Genocide and Ethnic Cleansing in the Ottoman Empire, Princeton University Press, 2012"
+    }
+  ],
+  "historians": [
+    {
+      "historian": "Prit Buttar",
+      "work": "Germany Ascendant: The Eastern Front 1915 (2015)",
+      "text": {
+        "en": "Buttar sees Gorlice–Tarnów as the moment the war in the east turned. The attack worked, he argues, because the Germans massed overwhelming artillery on a narrow front, prepared it with great care and let their commanders push on without waiting for orders, while the Russians had built no proper defences in depth and kept their reserves too far back. The losses of the summer that followed, in his account, broke much of the pre-war Russian army.",
+        "tr": "Buttar, Gorlice-Tarnów'u doğudaki savaşın döndüğü an olarak görür. Ona göre taarruz başarılı oldu, çünkü Almanlar dar bir cephede ezici bir topçu gücü topladı, harekâtı büyük bir özenle hazırladı ve komutanlarının emir beklemeden ilerlemesine izin verdi; Ruslar ise derinliğine düzgün bir savunma kurmamış, ihtiyatlarını da çok geride tutmuştu. Buttar'ın anlatımında, ardından gelen yazın kayıpları savaş öncesi Rus ordusunun büyük bölümünü çökertti."
+      }
+    },
+    {
+      "historian": "Les Carlyon",
+      "work": "Gallipoli (2001)",
+      "text": {
+        "en": "Carlyon writes that the truce of 24 May changed the way the Anzacs saw their enemy. Before it, many had believed stories of Turkish cruelty; after a day spent burying the dead a few yards from Ottoman soldiers, swapping cigarettes and looking into their faces, they came to regard ‘Johnny Turk’ as a brave and fair fighter. That respect, in his account, became a lasting part of how Australians and New Zealanders remembered Gallipoli.",
+        "tr": "Carlyon, 24 Mayıs ateşkesinin Anzakların düşmanlarına bakışını değiştirdiğini yazar. Ateşkesten önce birçoğu Türklerin zalimliğine dair hikâyelere inanıyordu; Osmanlı askerlerinin birkaç metre ötesinde ölü gömerek, sigara değiş tokuş ederek ve onların yüzlerine bakarak geçen bir günün ardından ‘Johnny Turk’u cesur ve mert bir savaşçı olarak görmeye başladılar. Carlyon'a göre bu saygı, Avustralyalıların ve Yeni Zelandalıların Gelibolu'yu hatırlama biçiminin kalıcı bir parçası oldu."
+      }
+    },
+    {
+      "historian": "Ronald Grigor Suny",
+      "work": "“They Can Live in the Desert but Nowhere Else”: A History of the Armenian Genocide (2015)",
+      "text": {
+        "en": "Suny argues that the decision to deport and destroy the Armenians grew out of the crisis of spring 1915. The disaster at Sarıkamış, the Allied landings at Gallipoli and the fighting at Van convinced the Young Turk leaders that the Armenians were an internal enemy threatening the empire's survival. In his view fear, resentment and a search for security, more than religious hatred, turned deportation into genocide, which he treats as a policy directed from the centre.",
+        "tr": "Suny'ye göre Ermenileri sürme ve yok etme kararı 1915 baharının bunalımından doğdu. Sarıkamış felaketi, İtilaf kuvvetlerinin Gelibolu'ya çıkması ve Van'daki çarpışmalar, Jön Türk liderlerini Ermenilerin imparatorluğun varlığını tehdit eden bir iç düşman olduğuna inandırdı. Suny'nin görüşünde tehciri soykırıma dönüştüren, dinî nefretten çok korku, kin ve güvenlik arayışıydı; o da bunu merkezden yönetilen bir politika olarak ele alır."
+      }
+    },
+    {
+      "historian": "Guenter Lewy",
+      "work": "The Armenian Massacres in Ottoman Turkey: A Disputed Genocide (2005)",
+      "text": {
+        "en": "Lewy accepts that hundreds of thousands of Armenians died and that many were massacred, but he argues that the evidence does not prove a premeditated plan of extermination by the central government. He attributes the deaths chiefly to a deportation carried out with brutality and incompetence, to local officials and Kurdish tribes, and to famine and disease. Most genocide scholars reject his conclusions, and critics say he discounts evidence of central intent.",
+        "tr": "Lewy, yüz binlerce Ermeninin öldüğünü ve birçoğunun katledildiğini kabul eder; ancak eldeki kanıtların merkezî hükümetin önceden tasarlanmış bir imha planını ispatlamadığını savunur. Ölümleri esas olarak vahşet ve beceriksizlikle yürütülen bir sürgüne, yerel memurlara ve Kürt aşiretlerine, kıtlığa ve salgınlara bağlar. Soykırım araştırmacılarının çoğu onun vardığı sonuçları reddeder; eleştirmenleri, merkezî niyete dair kanıtları küçümsediğini söyler."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "People killed when the *Lusitania* sank (7 May)",
+        "tr": "Lusitania batarken ölenler (7 Mayıs)"
+      },
+      "value": {
+        "en": "1,198 of 1,959 aboard",
+        "tr": "gemideki 1.959 kişiden 1.198'i"
+      },
+      "note": {
+        "en": "Including 128 Americans and nearly a hundred children.",
+        "tr": "Bunların 128'i Amerikalı, yüze yakını çocuktu."
+      }
+    },
+    {
+      "label": {
+        "en": "Ottoman casualties in the attack at Anzac (19 May)",
+        "tr": "Arıburnu taarruzunda Osmanlı kayıpları (19 Mayıs)"
+      },
+      "value": {
+        "en": "about 10,000, some 3,000 of them killed",
+        "tr": "yaklaşık 10.000; bunların 3.000 kadarı ölü"
+      },
+      "note": {
+        "en": "Anzac losses: about 160 killed and 470 wounded.",
+        "tr": "Anzak kayıpları: yaklaşık 160 ölü ve 470 yaralı."
+      }
+    },
+    {
+      "label": {
+        "en": "Length of the burial truce at Anzac (24 May)",
+        "tr": "Arıburnu'nda ölüleri gömme ateşkesinin süresi (24 Mayıs)"
+      },
+      "value": {
+        "en": "9 hours (7.30 a.m.–4.30 p.m.)",
+        "tr": "9 saat (07.30-16.30)"
+      },
+      "note": {
+        "en": "Some 3,000 Ottoman dead lay between the lines.",
+        "tr": "Hatlar arasında 3.000 kadar Osmanlı askerinin cesedi yatıyordu."
+      }
+    },
+    {
+      "label": {
+        "en": "Allied casualties at Second Krithia (6–8 May)",
+        "tr": "İkinci Kirte Muharebesi'nde İtilaf kayıpları (6-8 Mayıs)"
+      },
+      "value": {
+        "en": "about 6,500",
+        "tr": "yaklaşık 6.500"
+      },
+      "note": {
+        "en": "For a gain of some 600 yards (about 550 metres).",
+        "tr": "Karşılığında yaklaşık 550 metre ilerlenebildi."
+      }
+    },
+    {
+      "label": {
+        "en": "British sailors lost with three battleships off Gallipoli",
+        "tr": "Çanakkale açıklarında batan üç zırhlıda ölen İngiliz denizciler"
+      },
+      "value": {
+        "en": "about 700",
+        "tr": "yaklaşık 700"
+      },
+      "note": {
+        "en": "*Goliath* (13 May) about 570, *Triumph* (25 May) 78, *Majestic* (27 May) 49.",
+        "tr": "Goliath (13 Mayıs) yaklaşık 570, Triumph (25 Mayıs) 78, Majestic (27 Mayıs) 49."
+      }
+    },
+    {
+      "label": {
+        "en": "British casualties at Aubers Ridge (9 May)",
+        "tr": "Aubers sırtında İngiliz kayıpları (9 Mayıs)"
+      },
+      "value": {
+        "en": "more than 11,000 in one day",
+        "tr": "bir günde 11.000'den fazla"
+      },
+      "note": {
+        "en": "Festubert (15–25 May) cost about 16,000 more.",
+        "tr": "Festubert (15-25 Mayıs) yaklaşık 16.000 kayba daha mal oldu."
+      }
+    },
+    {
+      "label": {
+        "en": "Italian Chamber vote giving the government war powers (20 May)",
+        "tr": "İtalyan Temsilciler Meclisi'nde hükümete savaş yetkisi veren oylama (20 Mayıs)"
+      },
+      "value": {
+        "en": "407 to 74",
+        "tr": "74'e karşı 407"
+      }
+    },
+    {
+      "label": {
+        "en": "Armenian deaths, 1915–16 (estimates)",
+        "tr": "Ölen Ermeniler, 1915-1916 (tahminler)"
+      },
+      "value": {
+        "en": "about 600,000 to over 1 million; some estimates 1.5 million",
+        "tr": "yaklaşık 600.000 ile 1 milyonun üzeri arası; bazı tahminlere göre 1,5 milyon"
+      },
+      "note": {
+        "en": "Commonly cited range; estimates depend on pre-war population figures that are themselves disputed.",
+        "tr": "Yaygın olarak verilen aralık; tahminler, kendisi de tartışmalı olan savaş öncesi nüfus rakamlarına göre değişir."
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Imperial German Embassy, Washington (newspaper notice)",
+        "tr": "Washington'daki Alman İmparatorluk Büyükelçiliği (gazete ilanı)"
+      },
+      "text": {
+        "en": "…vessels flying the flag of Great Britain, or of any of her allies, are liable to destruction in those waters and … travellers sailing in the war zone on ships of Great Britain or her allies do so at their own risk.",
+        "tr": "…İngiltere'nin ya da müttefiklerinden herhangi birinin bayrağını taşıyan gemiler bu sularda batırılabilir ve … savaş bölgesinde İngiltere'ye ya da müttefiklerine ait gemilerle yolculuk edenler bunu kendi sorumlulukları altında yaparlar."
+      },
+      "date": "1915-05-01",
+      "source": "Notice dated 22 April 1915, printed in New York newspapers on 1 May 1915, the day the Lusitania sailed",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "President Woodrow Wilson, to newly naturalised citizens in Philadelphia",
+        "tr": "Başkan Woodrow Wilson, Philadelphia'da yeni vatandaşlığa kabul edilenlere"
+      },
+      "text": {
+        "en": "There is such a thing as a man being too proud to fight. There is such a thing as a nation being so right that it does not need to convince others by force that it is right.",
+        "tr": "Bir insanın dövüşmeye tenezzül etmeyecek kadar gururlu olması diye bir şey vardır. Bir milletin, haklı olduğunu başkalarına zorla kabul ettirmeye ihtiyaç duymayacak kadar haklı olması diye bir şey vardır."
+      },
+      "date": "1915-05-10",
+      "source": "Address at Convention Hall, Philadelphia, 10 May 1915; The Papers of Woodrow Wilson, ed. Arthur S. Link",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Charles à Court Repington, military correspondent of The Times",
+        "tr": "The Times'ın askerî muhabiri Charles à Court Repington"
+      },
+      "text": {
+        "en": "The want of an unlimited supply of high explosive was a fatal bar to our success.",
+        "tr": "Sınırsız miktarda yüksek infilaklı mermiden yoksun oluşumuz, başarımızın önünde ölümcül bir engel oldu."
+      },
+      "date": "1915-05-14",
+      "source": "The Times, 14 May 1915",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Admiral Lord Fisher, letter of resignation to Winston Churchill",
+        "tr": "Amiral Lord Fisher, Winston Churchill'e istifa mektubu"
+      },
+      "text": {
+        "en": "After further anxious reflection I have come to the regretted conclusion I am unable to remain any longer as your colleague.",
+        "tr": "Uzun ve kaygılı bir düşünmenin ardından, üzülerek, artık sizin mesai arkadaşınız olarak kalamayacağım sonucuna vardım."
+      },
+      "date": "1915-05-15",
+      "source": "Fisher to Churchill, 15 May 1915, printed in Martin Gilbert, Winston S. Churchill, vol. III (1971)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Joint declaration of France, Britain and Russia",
+        "tr": "Fransa, İngiltere ve Rusya'nın ortak bildirisi"
+      },
+      "text": {
+        "en": "In view of these new crimes of Turkey against humanity and civilization, the Allied governments announce publicly to the Sublime Porte that they will hold personally responsible [for] these crimes all members of the Ottoman government and those of their agents who are implicated in such massacres.",
+        "tr": "Türkiye'nin insanlığa ve medeniyete karşı işlediği bu yeni suçlar karşısında Müttefik hükümetler, Osmanlı hükümetinin bütün üyelerini ve bu tür katliamlara karışan memurlarını söz konusu suçlardan şahsen sorumlu tutacaklarını Bâbıâli'ye alenen bildirirler."
+      },
+      "original": "…ces nouveaux crimes de la Turquie contre l'humanité et la civilisation…",
+      "date": "1915-05-24",
+      "source": "Declaration of 24 May 1915; English text in Papers Relating to the Foreign Relations of the United States, 1915, Supplement: The World War (telegram from Paris, 28 May 1915)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Aubrey Herbert, on the burial truce at Anzac",
+        "tr": "Aubrey Herbert, Arıburnu'ndaki ölü gömme ateşkesi üzerine"
+      },
+      "text": {
+        "en": "The dead fill acres of ground, mostly killed in the one big attack, but some in the previous fights. They fill the myrtle-grown gullies.",
+        "tr": "Ölüler dönümlerce araziyi dolduruyor; çoğu o tek büyük taarruzda, bir kısmı da daha önceki çarpışmalarda öldürülmüş. Mersin çalılarıyla kaplı dereleri dolduruyorlar."
+      },
+      "date": "1915-05-24",
+      "source": "Aubrey Herbert, Mons, Anzac and Kut (1919), diary entry for 24 May 1915",
+      "reliability": "memoir"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "The *Lusitania* was secretly carrying explosives, and that is why she sank so fast.",
+        "tr": "Lusitania gizlice patlayıcı taşıyordu ve bu yüzden çok hızlı battı."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "The ship did carry war material: some 4.2 million rifle cartridges, about 1,250 cases of shrapnel shells without bursting charges, and fuses. But it was listed on her manifest, not hidden, and she carried neither guns nor troops, as Germany claimed. The cause of the second explosion is still debated: investigators have blamed coal dust, a boiler or steam-line failure, or the cargo, and none has proved the case. Under the prize rules of the time, contraband did not justify sinking a liner without warning.",
+        "tr": "Gemi gerçekten savaş malzemesi taşıyordu: yaklaşık 4,2 milyon tüfek fişeği, patlayıcı dolgusu olmayan 1.250 kadar sandık şarapnel mermisi ve tapalar. Ancak bunlar gizlenmemiş, yük listesine yazılmıştı; Almanya'nın iddia ettiği gibi gemide ne top ne de asker vardı. İkinci patlamanın nedeni hâlâ tartışılıyor: araştırmacılar kömür tozunu, bir kazan ya da buhar borusu arızasını veya yükü sorumlu tuttu, ama hiçbiri iddiasını kanıtlayamadı. Dönemin ganimet kurallarına göre kaçak yük, bir yolcu gemisini uyarmadan batırmayı haklı kılmıyordu."
+      }
+    },
+    {
+      "claim": {
+        "en": "The sinking of the *Lusitania* brought the United States into the war.",
+        "tr": "Lusitania'nın batırılması ABD'yi savaşa soktu."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "The sinking turned many Americans against Germany, but the United States stayed neutral for almost two more years. Wilson answered with diplomatic notes, and Germany, anxious to avoid war with America, restricted its U-boat campaign after further crises in 1915 and 1916. The United States declared war only in April 1917, after Germany resumed unrestricted submarine warfare and the Zimmermann telegram was published. The *Lusitania* was part of the background, not the cause.",
+        "tr": "Batış birçok Amerikalıyı Almanya'ya karşı çevirdi, ama ABD neredeyse iki yıl daha tarafsız kaldı. Wilson diplomatik notalarla karşılık verdi; Amerika ile savaştan kaçınmak isteyen Almanya da 1915 ve 1916'daki yeni krizlerden sonra denizaltı savaşını sınırladı. ABD, ancak Almanya sınırsız denizaltı savaşına geri dönüp Zimmermann telgrafı yayımlandıktan sonra, Nisan 1917'de savaş ilan etti. Lusitania bu kararın nedeni değil, arka planının bir parçasıydı."
+      }
+    },
+    {
+      "claim": {
+        "en": "The term ‘crimes against humanity’ was invented at Nuremberg in 1945.",
+        "tr": "‘İnsanlığa karşı suçlar’ kavramı 1945'te Nürnberg'de icat edildi."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "The phrase appears in the Allied declaration of 24 May 1915, which accused the Ottoman government of ‘crimes against humanity and civilisation’ against the Armenians and threatened its members with personal responsibility, and writers had used similar words even earlier. What was new in 1945 was a legal definition: the Nuremberg Charter made crimes against humanity an offence for which individuals could be tried and punished under international law.",
+        "tr": "Bu ifade, Osmanlı hükümetini Ermenilere karşı ‘insanlığa ve medeniyete karşı suçlar’ işlemekle suçlayan ve üyelerini şahsen sorumlu tutmakla tehdit eden 24 Mayıs 1915 tarihli İtilaf bildirisinde geçer; bazı yazarlar benzer sözleri daha da önce kullanmıştı. 1945'teki yenilik hukuki bir tanımdı: Nürnberg Şartı, insanlığa karşı suçları kişilerin uluslararası hukuka göre yargılanıp cezalandırılabileceği bir suç haline getirdi."
+      }
+    },
+    {
+      "claim": {
+        "en": "The Anzac truce of 24 May was a spontaneous fraternisation, like the Christmas truce of 1914.",
+        "tr": "24 Mayıs'taki Arıburnu ateşkesi, 1914 Noel ateşkesi gibi kendiliğinden doğmuş bir kardeşleşmeydi."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "It was a formal suspension of arms, requested by the Ottoman side, negotiated by envoys and agreed by the two commands, with fixed hours from 7.30 a.m. to 4.30 p.m. and a marked line between the burial parties. Officers on both sides supervised it closely. Friendly contacts did happen, and soldiers swapped cigarettes and souvenirs, but the purpose was practical: to bury thousands of dead before they spread disease through both armies.",
+        "tr": "Bu, Osmanlı tarafının talep ettiği, elçilerin görüştüğü ve iki komutanlığın üzerinde anlaştığı resmî bir ateşkesti; saatleri 07.30 ile 16.30 arası olarak belirlenmiş, cenaze ekiplerinin arasına işaretli bir hat çekilmişti. İki tarafın subayları da ateşkesi yakından denetledi. Dostça temaslar elbette oldu, askerler sigara ve hatıra eşyası değiş tokuş etti; ama amaç pratikti: binlerce ölüyü, iki orduya da hastalık yaymadan önce toprağa vermek."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "August von Mackensen",
+        "tr": "August von Mackensen"
+      },
+      "role": {
+        "en": "German general whose new 11th Army broke the Russian front at Gorlice–Tarnów on 2 May",
+        "tr": "Yeni kurulan 11. Ordusu 2 Mayıs'ta Gorlice-Tarnów'da Rus cephesini yaran Alman general"
+      }
+    },
+    {
+      "name": {
+        "en": "Walther Schwieger",
+        "tr": "Walther Schwieger"
+      },
+      "role": {
+        "en": "Commander of the submarine U-20, which sank the *Lusitania* on 7 May",
+        "tr": "7 Mayıs'ta Lusitania'yı batıran U-20 denizaltısının komutanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Woodrow Wilson",
+        "tr": "Woodrow Wilson"
+      },
+      "role": {
+        "en": "US President; answered the *Lusitania* sinking with notes of protest, not war",
+        "tr": "ABD Başkanı; Lusitania'nın batırılmasına savaşla değil, protesto notalarıyla karşılık verdi"
+      }
+    },
+    {
+      "name": {
+        "en": "Admiral Lord Fisher",
+        "tr": "Amiral Lord Fisher"
+      },
+      "role": {
+        "en": "First Sea Lord; resigned on 15 May over the Dardanelles, setting off a political crisis",
+        "tr": "Birinci Deniz Lordu; 15 Mayıs'ta Çanakkale yüzünden istifa ederek siyasi bir krize yol açtı"
+      }
+    },
+    {
+      "name": {
+        "en": "Winston Churchill",
+        "tr": "Winston Churchill"
+      },
+      "role": {
+        "en": "First Lord of the Admiralty until the coalition of 25 May, then demoted to a minor post",
+        "tr": "25 Mayıs koalisyonuna kadar Amirallik Birinci Lordu; ardından önemsiz bir göreve indirildi"
+      }
+    },
+    {
+      "name": {
+        "en": "H. H. Asquith",
+        "tr": "H. H. Asquith"
+      },
+      "role": {
+        "en": "British Prime Minister; formed a coalition with the Conservatives and Labour in May",
+        "tr": "İngiltere Başbakanı; mayısta Muhafazakârlar ve İşçi Partisi ile koalisyon kurdu"
+      }
+    },
+    {
+      "name": {
+        "en": "David Lloyd George",
+        "tr": "David Lloyd George"
+      },
+      "role": {
+        "en": "Chancellor of the Exchequer who became Britain's first Minister of Munitions",
+        "tr": "İngiltere'nin ilk Cephane Bakanı olan Maliye Bakanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Antonio Salandra",
+        "tr": "Antonio Salandra"
+      },
+      "role": {
+        "en": "Italian Prime Minister who took Italy into the war on the Allied side",
+        "tr": "İtalya'yı İtilaf saflarında savaşa sokan İtalyan başbakan"
+      }
+    },
+    {
+      "name": {
+        "en": "Aubrey Herbert",
+        "tr": "Aubrey Herbert"
+      },
+      "role": {
+        "en": "British MP and intelligence officer; Turkish-speaking interpreter in the talks for the 24 May truce",
+        "tr": "İngiliz milletvekili ve istihbarat subayı; 24 Mayıs ateşkesi görüşmelerinde Türkçe bilen tercüman"
+      }
+    },
+    {
+      "name": {
+        "en": "Esat Paşa",
+        "tr": "Esat Paşa (Bülkat)"
+      },
+      "role": {
+        "en": "Ottoman general commanding the Northern Group at Arıburnu during the attack of 19 May",
+        "tr": "19 Mayıs taarruzu sırasında Arıburnu'ndaki Kuzey Grubu'nun komutanı Osmanlı generali"
+      }
+    },
+    {
+      "name": {
+        "en": "Talat Paşa",
+        "tr": "Talat Paşa"
+      },
+      "role": {
+        "en": "Ottoman Minister of the Interior; directed the deportation of the Armenians",
+        "tr": "Dahiliye Nazırı; Ermenilerin tehcirini yönetti"
+      }
+    },
+    {
+      "name": {
+        "en": "Otto Hersing",
+        "tr": "Otto Hersing"
+      },
+      "role": {
+        "en": "Commander of U-21; sank the battleships *Triumph* and *Majestic* off Gallipoli",
+        "tr": "U-21'in komutanı; Çanakkale açıklarında Triumph ve Majestic zırhlılarını batırdı"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Suspension of arms (truce)",
+        "tr": "Ateşkes (mütareke)"
+      },
+      "definition": {
+        "en": "A formal, temporary halt to fighting agreed by the commanders of both sides, often for a set purpose such as burying the dead or collecting the wounded.",
+        "tr": "İki tarafın komutanlarının üzerinde anlaştığı, çoğu zaman ölüleri gömmek ya da yaralıları toplamak gibi belirli bir amaçla yapılan resmî ve geçici çarpışma durdurma."
+      }
+    },
+    {
+      "term": {
+        "en": "Breakthrough",
+        "tr": "Yarma"
+      },
+      "definition": {
+        "en": "Breaking right through an enemy's trench system into the open country behind it, so that the attacker can manoeuvre again. Gorlice–Tarnów was the war's most successful example so far.",
+        "tr": "Düşmanın siper sistemini baştan başa delip gerisindeki açık araziye çıkmak ve böylece yeniden manevra yapabilmek. Gorlice-Tarnów, o güne kadarki en başarılı örnekti."
+      }
+    },
+    {
+      "term": {
+        "en": "Prize rules (cruiser rules)",
+        "tr": "Ganimet kuralları (kruvazör kuralları)"
+      },
+      "definition": {
+        "en": "Pre-war rules of naval warfare: a warship had to stop and search a merchant ship and see to the safety of passengers and crew before sinking it.",
+        "tr": "Savaş öncesinin deniz savaşı kuralları: bir savaş gemisi, bir ticaret gemisini batırmadan önce onu durdurup aramak ve yolcularla mürettebatın güvenliğini sağlamak zorundaydı."
+      }
+    },
+    {
+      "term": {
+        "en": "High explosive and shrapnel",
+        "tr": "Yüksek infilaklı mermi ve şarapnel"
+      },
+      "definition": {
+        "en": "High-explosive shells burst with great force and could smash trenches and wire; shrapnel shells scattered lead balls, deadly to men in the open but weak against earthworks.",
+        "tr": "Yüksek infilaklı mermiler büyük bir güçle patlayıp siperleri ve tel örgüleri parçalayabilirdi; şarapnel mermileri ise etrafa kurşun bilyeler saçardı, açıktaki askerler için öldürücü ama toprak tahkimata karşı zayıftı."
+      }
+    },
+    {
+      "term": {
+        "en": "Coalition government",
+        "tr": "Koalisyon hükümeti"
+      },
+      "definition": {
+        "en": "A government formed by more than one party. Britain's Liberals governed alone until May 1915, when Asquith brought in Conservatives and Labour.",
+        "tr": "Birden fazla partinin birlikte kurduğu hükümet. İngiltere'de Liberaller Mayıs 1915'e kadar tek başına iktidardaydı; o ay Asquith hükümete Muhafazakârları ve İşçi Partisi'ni de aldı."
+      }
+    },
+    {
+      "term": {
+        "en": "Crimes against humanity",
+        "tr": "İnsanlığa karşı suçlar"
+      },
+      "definition": {
+        "en": "Large-scale crimes against civilian populations, such as massacre and deportation. The phrase appeared in the Allied declaration of May 1915 and was defined in law at Nuremberg in 1945.",
+        "tr": "Sivil halka karşı katliam ve sürgün gibi geniş çaplı suçlar. İfade Mayıs 1915 İtilaf bildirisinde geçti, hukuki tanımına ise 1945'te Nürnberg'de kavuştu."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "book",
+      "author": "Prit Buttar",
+      "title": "Germany Ascendant: The Eastern Front 1915",
+      "year": "2015",
+      "publisher": "Osprey"
+    },
+    {
+      "type": "book",
+      "author": "Norman Stone",
+      "title": "The Eastern Front 1914–1917",
+      "year": "1975",
+      "publisher": "Hodder & Stoughton"
+    },
+    {
+      "type": "book",
+      "author": "Richard L. DiNardo",
+      "title": "Breakthrough: The Gorlice-Tarnow Campaign, 1915",
+      "year": "2010",
+      "publisher": "Praeger"
+    },
+    {
+      "type": "book",
+      "author": "Dennis Showalter",
+      "title": "Instrument of War: The German Army 1914–18",
+      "year": "2016",
+      "publisher": "Osprey"
+    },
+    {
+      "type": "book",
+      "author": "Hew Strachan",
+      "title": "The First World War",
+      "year": "2003",
+      "publisher": "Simon & Schuster"
+    },
+    {
+      "type": "book",
+      "author": "David Stevenson",
+      "title": "Cataclysm: The First World War as Political Tragedy",
+      "year": "2004",
+      "publisher": "Basic Books"
+    },
+    {
+      "type": "book",
+      "author": "Peter Gatrell",
+      "title": "A Whole Empire Walking: Refugees in Russia during World War I",
+      "year": "1999",
+      "publisher": "Indiana University Press"
+    },
+    {
+      "type": "book",
+      "author": "Robin Prior",
+      "title": "Gallipoli: The End of the Myth",
+      "year": "2009",
+      "publisher": "Yale University Press"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Gallipoli: The Ottoman Campaign",
+      "year": "2010",
+      "publisher": "Pen & Sword"
+    },
+    {
+      "type": "book",
+      "author": "Mesut Uyar and Edward J. Erickson",
+      "title": "A Military History of the Ottomans: From Osman to Atatürk",
+      "year": "2009",
+      "publisher": "Praeger Security International"
+    },
+    {
+      "type": "book",
+      "author": "Les Carlyon",
+      "title": "Gallipoli",
+      "year": "2001",
+      "publisher": "Macmillan"
+    },
+    {
+      "type": "book",
+      "author": "Peter Hart",
+      "title": "Gallipoli",
+      "year": "2011",
+      "publisher": "Profile Books"
+    },
+    {
+      "type": "book",
+      "author": "C. E. W. Bean",
+      "title": "The Official History of Australia in the War of 1914–1918, vol. II: The Story of ANZAC from 4 May 1915 to the Evacuation",
+      "year": "1924",
+      "publisher": "Angus & Robertson"
+    },
+    {
+      "type": "book",
+      "author": "Aubrey Herbert",
+      "title": "Mons, Anzac and Kut (first published anonymously ‘by an M.P.’)",
+      "year": "1919",
+      "publisher": "Edward Arnold"
+    },
+    {
+      "type": "book",
+      "author": "Ian Hamilton",
+      "title": "Gallipoli Diary, 2 vols",
+      "year": "1920",
+      "publisher": "Edward Arnold"
+    },
+    {
+      "type": "book",
+      "author": "Otto Liman von Sanders",
+      "title": "Five Years in Turkey (Fünf Jahre Türkei, 1920)",
+      "year": "1927",
+      "publisher": "United States Naval Institute"
+    },
+    {
+      "type": "book",
+      "author": "Paul G. Halpern",
+      "title": "A Naval History of World War I",
+      "year": "1994",
+      "publisher": "Naval Institute Press"
+    },
+    {
+      "type": "book",
+      "author": "Bernd Langensiepen and Ahmet Güleryüz",
+      "title": "The Ottoman Steam Navy 1828–1923",
+      "year": "1995",
+      "publisher": "Conway Maritime Press"
+    },
+    {
+      "type": "book",
+      "author": "Diana Preston",
+      "title": "Wilful Murder: The Sinking of the Lusitania",
+      "year": "2002",
+      "publisher": "Doubleday"
+    },
+    {
+      "type": "book",
+      "author": "Erik Larson",
+      "title": "Dead Wake: The Last Crossing of the Lusitania",
+      "year": "2015",
+      "publisher": "Crown"
+    },
+    {
+      "type": "book",
+      "author": "Arthur S. Link",
+      "title": "Wilson: The Struggle for Neutrality, 1914–1915",
+      "year": "1960",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "book",
+      "author": "John Horne and Alan Kramer",
+      "title": "German Atrocities, 1914: A History of Denial",
+      "year": "2001",
+      "publisher": "Yale University Press"
+    },
+    {
+      "type": "book",
+      "author": "Robert A. Doughty",
+      "title": "Pyrrhic Victory: French Strategy and Operations in the Great War",
+      "year": "2005",
+      "publisher": "Harvard University Press"
+    },
+    {
+      "type": "book",
+      "author": "J. E. Edmonds",
+      "title": "Military Operations: France and Belgium, 1915 (British official history), 2 vols",
+      "year": "1927–1928",
+      "publisher": "Macmillan"
+    },
+    {
+      "type": "book",
+      "author": "Martin Gilbert",
+      "title": "Winston S. Churchill, vol. III: 1914–1916",
+      "year": "1971",
+      "publisher": "Heinemann"
+    },
+    {
+      "type": "book",
+      "author": "George H. Cassar",
+      "title": "Asquith as War Leader",
+      "year": "1994",
+      "publisher": "Hambledon Press"
+    },
+    {
+      "type": "book",
+      "author": "Mark Thompson",
+      "title": "The White War: Life and Death on the Italian Front 1915–1919",
+      "year": "2008",
+      "publisher": "Faber & Faber"
+    },
+    {
+      "type": "book",
+      "author": "Ian Castle",
+      "title": "London 1914–17: The Zeppelin Menace",
+      "year": "2008",
+      "publisher": "Osprey"
+    },
+    {
+      "type": "book",
+      "author": "J. A. B. Hamilton",
+      "title": "Britain's Greatest Rail Disaster: The Quintinshill Blaze of 1915",
+      "year": "1969",
+      "publisher": "George Allen & Unwin"
+    },
+    {
+      "type": "book",
+      "author": "Ronald Grigor Suny",
+      "title": "“They Can Live in the Desert but Nowhere Else”: A History of the Armenian Genocide",
+      "year": "2015",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "book",
+      "author": "Taner Akçam",
+      "title": "The Young Turks' Crime Against Humanity: The Armenian Genocide and Ethnic Cleansing in the Ottoman Empire",
+      "year": "2012",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "book",
+      "author": "Donald Bloxham",
+      "title": "The Great Game of Genocide: Imperialism, Nationalism, and the Destruction of the Ottoman Armenians",
+      "year": "2005",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Raymond Kévorkian",
+      "title": "The Armenian Genocide: A Complete History",
+      "year": "2011",
+      "publisher": "I. B. Tauris"
+    },
+    {
+      "type": "book",
+      "author": "Guenter Lewy",
+      "title": "The Armenian Massacres in Ottoman Turkey: A Disputed Genocide",
+      "year": "2005",
+      "publisher": "University of Utah Press"
+    },
+    {
+      "type": "book",
+      "author": "Yusuf Halaçoğlu",
+      "title": "Ermeni Tehciri ve Gerçekler (1914–1918)",
+      "year": "2001",
+      "publisher": "Türk Tarih Kurumu"
+    },
+    {
+      "type": "book",
+      "author": "Justin McCarthy, Esat Arslan, Cemalettin Taşkıran and Ömer Turan",
+      "title": "The Armenian Rebellion at Van",
+      "year": "2006",
+      "publisher": "University of Utah Press"
+    },
+    {
+      "type": "document",
+      "title": "Temporary law on measures to be taken by the military against those who oppose government operations in wartime (Tehcir Kanunu), 27 May 1915; Takvim-i Vekayi, 1 June 1915"
+    },
+    {
+      "type": "document",
+      "title": "Joint declaration of France, Great Britain and Russia, 24 May 1915; Papers Relating to the Foreign Relations of the United States, 1915, Supplement: The World War",
+      "year": "1928",
+      "publisher": "US Government Printing Office"
+    },
+    {
+      "type": "document",
+      "title": "Charles à Court Repington, dispatch on the battle of Aubers Ridge, The Times, 14 May 1915"
+    },
+    {
+      "type": "document",
+      "title": "Woodrow Wilson, address to newly naturalised citizens, Philadelphia, 10 May 1915, and the first Lusitania note, 13 May 1915"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "The Truce",
+      "tr": "Ateşkes"
+    },
+    "logline": {
+      "en": "Five days after a failed night attack left thousands of dead between the trenches at Anzac, the two armies agreed to stop shooting for nine hours to bury them.",
+      "tr": "Arıburnu'nda başarısız bir gece taarruzu siperlerin arasında binlerce ölü bıraktıktan beş gün sonra, iki ordu onları gömmek için dokuz saat ateşi kesmeyi kabul eder."
+    },
+    "focus": "The burial truce at Anzac (Arıburnu) on 24 May 1915: an agreement reached between enemies in the middle of a campaign. The film follows the chain from the failed Ottoman night attack of 19 May, through the stench, the white flags and the talks, to nine hours of peace and the return to war. It is the month's clearest example of a negotiated agreement, it happened on the Ottoman front, and the day is unusually well documented, above all in Aubrey Herbert's diary. Character lines come only from Herbert's published diary (Mons, Anzac and Kut, 1919), including the words of a Turkish soldier as Herbert recorded them; everything else is narration or caption, with no invented speech.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "Anzac front line on the ridges above Anzac Cove, before dawn on 19 May 1915; Australian trench facing the Ottoman trenches across a few dozen metres of scrub",
+        "place": {
+          "en": "Anzac (Arıburnu)",
+          "tr": "Arıburnu"
+        },
+        "date": "1915-05-19",
+        "time": "night",
+        "weather": "clear",
+        "visual": "Wide shot: the black ridges above Anzac Cove against a faint, starlit sky, the sea a dark sheet below. Close on a narrow trench cut into the hillside, where Australian soldiers stand pressed shoulder to shoulder on the firing step, rifles resting on sandbags. From the darkness opposite rises a roar of voices; a flare bursts overhead, and in its hard white light a line of Ottoman infantry in kabalak helmets pours over the crest. Muzzle flashes ripple along the Anzac parapet, the attackers' silhouettes fold and fall, and the camera stays on the defenders' faces, lit in flickers. Grey dawn reveals the scrub in front strewn with still, dark shapes.",
+        "cast": [
+          {
+            "id": "anzac",
+            "name": "Australian infantryman",
+            "look": "Early 20s, sunburnt and unshaven, slouch hat, khaki shirt with sleeves rolled up, webbing, long Lee-Enfield rifle with fixed bayonet"
+          },
+          {
+            "id": "mehmetcik",
+            "name": "Ottoman infantryman",
+            "look": "Lean, moustached soldier in a cloth-wrapped kabalak helmet, khaki-brown tunic and puttees, bandolier across the chest, Mauser rifle with bayonet"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Arıburnu (Anzac), 19 May 1915, shortly after 3 a.m.",
+            "tr": "Arıburnu, 19 Mayıs 1915, saat 3'ü biraz geçe"
+          },
+          {
+            "who": "narrator",
+            "en": "Four Ottoman divisions attack the whole Anzac line at once, without a bombardment, hoping to drive the invaders into the sea.",
+            "tr": "Dört Osmanlı tümeni, hazırlık bombardımanı yapmadan bütün Arıburnu hattına birden saldırır. Amaç, çıkarma kuvvetlerini denize dökmektir."
+          },
+          {
+            "who": "narrator",
+            "en": "But the Anzacs are waiting, rifles on the parapet. By late morning some 10,000 Ottoman soldiers have fallen, about 3,000 of them dead.",
+            "tr": "Ama Anzaklar tüfekleri siper kenarında, beklemektedir. Öğleye doğru 10.000 kadar Osmanlı askeri düşmüştür; bunların 3.000 kadarı ölüdür."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "No man's land at Anzac in the heat of 20–22 May 1915, then Birdwood's headquarters dugout in the cliff above Anzac Cove",
+        "place": {
+          "en": "Anzac (Arıburnu)",
+          "tr": "Arıburnu"
+        },
+        "date": "1915-05-20/1915-05-22",
+        "time": "day",
+        "weather": "heat",
+        "visual": "Heat haze shimmers over the strip of scrub between the trenches, where the dead lie in rows and heaps; clouds of flies rise and settle. Anzac soldiers turn their faces away from the parapet. A Red Crescent flag lifts above the Ottoman trench; a few stretcher-bearers step out, hesitate and go back. Later, an Ottoman officer holding a white flag, his eyes bandaged, is guided through the Anzac lines by British officers towards a dugout cut into the cliff above the beach. Inside, by lamplight, the blindfold comes off, and a tall, thin, stooping British officer translates between the envoy and the generals.",
+        "cast": [
+          {
+            "id": "envoy",
+            "name": "Ottoman staff officer (envoy)",
+            "look": "Moustached officer in a dark astrakhan kalpak and belted khaki tunic, riding boots, carrying a white flag; eyes bandaged with a white cloth"
+          },
+          {
+            "id": "herbert",
+            "name": "Aubrey Herbert",
+            "look": "British MP serving as an intelligence officer, 35; tall, thin and slightly stooped, peers short-sightedly; khaki service dress and peaked cap, notebook in hand"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "For five days the dead lie where they fell, in the narrow ground between the trenches. In the May heat the smell reaches every dugout.",
+            "tr": "Beş gün boyunca ölüler düştükleri yerde, siperlerin arasındaki dar arazide yatar. Mayıs sıcağında koku her sığınağa ulaşır."
+          },
+          {
+            "who": "narrator",
+            "en": "Envoys cross under white flags. An Ottoman officer is led blindfolded through the lines to General Birdwood's headquarters.",
+            "tr": "Elçiler beyaz bayraklarla karşı tarafa geçer. Bir Osmanlı subayı, gözleri bağlı olarak hatlardan geçirilip General Birdwood'un karargâhına götürülür."
+          },
+          {
+            "who": "narrator",
+            "en": "The interpreter is Aubrey Herbert, a British MP who once served at the embassy in Constantinople and speaks Turkish.",
+            "tr": "Tercüman, bir zamanlar İstanbul'daki büyükelçilikte görev yapmış, Türkçe bilen İngiliz milletvekili Aubrey Herbert'tir."
+          },
+          {
+            "who": "caption",
+            "en": "Agreed: a suspension of arms to bury the dead. 24 May, 7.30 a.m. to 4.30 p.m.",
+            "tr": "Anlaşma: ölüleri gömmek için ateşkes. 24 Mayıs, saat 07.30-16.30."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "The Anzac line at first light on 24 May 1915, then no man's land as the truce begins",
+        "place": {
+          "en": "Anzac (Arıburnu)",
+          "tr": "Arıburnu"
+        },
+        "date": "1915-05-24",
+        "time": "dawn",
+        "weather": "overcast",
+        "visual": "Grey first light over the ridges; the sea below is flat and pale. At 7.30 the rifles fall quiet, and the camera holds on the sudden stillness: smoke thinning, a bird crossing the sky. Herbert and a small party of officers climb out carrying white flags on poles; from the opposite trench come Ottoman officers in kalpaks. They meet among the bodies, salute stiffly and begin planting the flags one by one down the middle of the ground, a pale line running along the slope. Behind both parapets, heads rise cautiously to watch.",
+        "cast": [
+          {
+            "id": "herbert",
+            "name": "Aubrey Herbert",
+            "look": "British MP serving as an intelligence officer, 35; tall, thin and slightly stooped, peers short-sightedly; khaki service dress and peaked cap, notebook in hand"
+          },
+          {
+            "id": "ottoman_officer",
+            "name": "Ottoman officer supervising the truce",
+            "look": "Moustached officer in a dark kalpak and belted khaki tunic, binoculars on a strap, upright bearing"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "24 May 1915, 7.30 a.m. The guns fall silent.",
+            "tr": "24 Mayıs 1915, sabah 7.30. Silahlar susar."
+          },
+          {
+            "who": "narrator",
+            "en": "Officers of both armies walk out together and mark the middle of no man's land with a line of white flags.",
+            "tr": "İki ordunun subayları birlikte ileri yürür ve ölü bölgenin ortasını bir sıra beyaz bayrakla işaretler."
+          },
+          {
+            "who": "herbert",
+            "en": "The dead fill acres of ground, mostly killed in the one big attack, but some in the previous fights.",
+            "tr": "Ölüler dönümlerce araziyi dolduruyor; çoğu o tek büyük taarruzda, bir kısmı da daha önceki çarpışmalarda öldürülmüş.",
+            "source": "Aubrey Herbert, Mons, Anzac and Kut (1919), diary entry for 24 May 1915",
+            "reliability": "memoir"
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "No man's land at Anzac around midday on 24 May 1915: burial parties at work on both sides of the white flags",
+        "place": {
+          "en": "Anzac (Arıburnu)",
+          "tr": "Arıburnu"
+        },
+        "date": "1915-05-24",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Wide shot: hundreds of men with shovels and stretchers spread across the scarred slope, Anzacs in shirtsleeves and slouch hats on one side of the flags, Ottoman soldiers in kabalaks on the other. Close-ups: earth thrown onto a shallow grave; a rifle laid aside; two soldiers from opposite armies sharing a cigarette and a light without a word of common language. Herbert, stooping, walks the line beside an Ottoman officer, stopping to settle a dispute over a grave. An Ottoman soldier leaning on his shovel speaks to him, pointing first to a row of fresh mounds, then to the bodies still lying in the myrtle scrub.",
+        "cast": [
+          {
+            "id": "herbert",
+            "name": "Aubrey Herbert",
+            "look": "British MP serving as an intelligence officer, 35; tall, thin and slightly stooped, peers short-sightedly; khaki service dress and peaked cap, notebook in hand"
+          },
+          {
+            "id": "ottoman_soldier",
+            "name": "Ottoman soldier in a burial party",
+            "look": "Weathered, moustached soldier in a cloth-wrapped kabalak, tunic sleeves rolled up, a shovel in his hands"
+          },
+          {
+            "id": "anzac",
+            "name": "Australian infantryman",
+            "look": "Early 20s, sunburnt and unshaven, slouch hat, khaki shirt with sleeves rolled up, carrying a stretcher"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Men who were trying to kill each other five days ago now dig graves a few metres apart. Some swap cigarettes.",
+            "tr": "Beş gün önce birbirini öldürmeye çalışan adamlar şimdi birkaç metre arayla mezar kazıyor. Bazıları sigara değiş tokuş ediyor."
+          },
+          {
+            "who": "herbert",
+            "en": "They fill the myrtle-grown gullies.",
+            "tr": "Mersin çalılarıyla kaplı dereleri dolduruyorlar.",
+            "source": "Aubrey Herbert, Mons, Anzac and Kut (1919), diary entry for 24 May 1915",
+            "reliability": "memoir"
+          },
+          {
+            "who": "ottoman_soldier",
+            "en": "That's politics.",
+            "tr": "İşte siyaset bu.",
+            "source": "Words of a Turkish soldier, pointing to the graves, as recorded by Aubrey Herbert, Mons, Anzac and Kut (1919), entry for 24 May 1915",
+            "reliability": "reported"
+          },
+          {
+            "who": "ottoman_soldier",
+            "en": "That's diplomacy. God pity all of us poor soldiers.",
+            "tr": "Bu da diplomasi. Allah hepimize, biz zavallı askerlere acısın.",
+            "source": "Words of a Turkish soldier, pointing to the unburied dead, as recorded by Aubrey Herbert, Mons, Anzac and Kut (1919), entry for 24 May 1915",
+            "reliability": "reported"
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "No man's land and the trenches at Anzac, 4.30 p.m. on 24 May 1915, as the truce ends",
+        "place": {
+          "en": "Anzac (Arıburnu)",
+          "tr": "Arıburnu"
+        },
+        "date": "1915-05-24",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Late afternoon light slants across the slope, laying long shadows over the new graves. The white flags are pulled up one by one, and the burial parties file back to their own trenches; at the line, Herbert and an Ottoman officer exchange a last salute and turn away. For a long moment nothing moves on the raw, empty ground. Then a single rifle cracks somewhere along the ridge, another answers, and the camera rises into the darkening sky over the lines as the firing spreads.",
+        "cast": [
+          {
+            "id": "herbert",
+            "name": "Aubrey Herbert",
+            "look": "British MP serving as an intelligence officer, 35; tall, thin and slightly stooped, peers short-sightedly; khaki service dress and peaked cap"
+          },
+          {
+            "id": "ottoman_officer",
+            "name": "Ottoman officer supervising the truce",
+            "look": "Moustached officer in a dark kalpak and belted khaki tunic, binoculars on a strap, upright bearing"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "4.30 p.m. The truce ends.",
+            "tr": "Saat 16.30. Ateşkes sona erer."
+          },
+          {
+            "who": "narrator",
+            "en": "The white flags come down and the burial parties file back to their trenches. Before long the firing begins again.",
+            "tr": "Beyaz bayraklar indirilir, cenaze ekipleri sırayla siperlerine döner. Çok geçmeden ateş yeniden başlar."
+          },
+          {
+            "who": "narrator",
+            "en": "The truce buried the dead of 19 May, not the deadlock. The two armies would face each other across the same narrow ground until the evacuation in December.",
+            "tr": "Ateşkes 19 Mayıs'ın ölülerini gömdü, ama kilitlenmeyi değil. İki ordu, aralıktaki tahliyeye kadar aynı dar toprağın iki yanında karşı karşıya kalacaktı."
+          }
+        ]
+      }
+    ]
+  }
+}

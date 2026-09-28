@@ -1,0 +1,69 @@
+{
+  "quotes": [
+    {"speaker": {"en": "Sir Arthur Nicolson, Permanent Under-Secretary at the British Foreign Office", "tr": "Sir Arthur Nicolson, İngiltere Dışişleri Bakanlığı Müsteşarı"},
+     "text": {"en": "Since I have been at the Foreign Office I have not seen such calm waters.", "tr": "Dışişleri Bakanlığı'na geldiğimden beri suları hiç bu kadar durgun görmedim."},
+     "date": "1914-05",
+     "source": "Private letter, May 1914; quoted in Margaret MacMillan, The War That Ended Peace (2013)",
+     "reliability": "documented"},
+    {"speaker": {"en": "Sir Edward Grey, British Foreign Secretary, in the House of Commons", "tr": "İngiltere Dışişleri Bakanı Sir Edward Grey, Avam Kamarası'nda"},
+     "text": {"en": "No such negotiations are in progress, and none are likely to be entered upon, as far as I can judge.", "tr": "Böyle bir müzakere sürmüyor; kestirebildiğim kadarıyla da böyle bir müzakereye girişilmesi olası değil."},
+     "date": "1914-06-11",
+     "source": "House of Commons Debates (Hansard), 11 June 1914, answer on a rumoured Anglo-Russian naval agreement",
+     "reliability": "documented"},
+    {"speaker": {"en": "Emperor Franz Joseph, on hearing the news at Bad Ischl", "tr": "İmparator Franz Joseph, haberi Bad Ischl'de alınca"},
+     "text": {"en": "Horrible! The Almighty does not allow himself to be challenged with impunity… A higher power has restored the order which I unfortunately was unable to maintain.", "tr": "Korkunç! Her şeye kadir olan Tanrı'ya cezasız meydan okunamaz… Ne yazık ki benim koruyamadığım düzeni daha yüce bir güç yeniden kurdu."},
+     "date": "1914-06-28",
+     "source": "Albert von Margutti, Vom alten Kaiser (Leipzig and Vienna, 1921); English edition The Emperor Francis Joseph and His Times (London, 1921); quoted in Clark, The Sleepwalkers (2012)",
+     "reliability": "reported"}
+  ],
+  "factcheck": [
+    {"claim": {"en": "The Archduke's death came about because Gavrilo Princip had stopped to buy a sandwich.", "tr": "Arşidük'ün ölümü, Gavrilo Princip'in sandviç almak için durmasının sonucuydu."},
+     "verdict": "false",
+     "explanation": {
+       "en": "No contemporary source mentions a sandwich: not the police and court records, not the newspapers of 1914, not the memoirs of those involved. The story appeared in popular retellings only many decades later and spread through television and the internet. It turns a political event into an accident of chance. What made Sarajevo matter was not a snack but the decisions taken in Vienna, Berlin, St Petersburg, Paris and London in the weeks that followed.",
+       "tr": "Hiçbir çağdaş kaynak bir sandviçten söz etmez: ne polis ve mahkeme kayıtları, ne 1914 gazeteleri, ne de olaylara karışanların anıları. Hikâye ancak onlarca yıl sonra popüler anlatılarda ortaya çıktı ve televizyon ile internet aracılığıyla yayıldı. Siyasi bir olayı bir tesadüf hikâyesine çevirir. Saraybosna'yı önemli kılan bir atıştırmalık değil, izleyen haftalarda Viyana'da, Berlin'de, St. Petersburg'da, Paris'te ve Londra'da alınan kararlardı."}},
+    {"claim": {"en": "Europe was eager for war in June 1914.", "tr": "1914 Haziranı'nda Avrupa savaşa can atıyordu."},
+     "verdict": "misleading",
+     "explanation": {
+       "en": "In June 1914 most diplomats thought the international climate calmer than it had been for years: Britain and Germany had just settled the Baghdad Railway question, and British warships were guests at Kiel. Markets were calm, statesmen were planning holidays, and no great power was preparing to mobilise. Yet dangerous currents ran beneath the surface: an arms race, military leaders in Berlin and Vienna who talked of preventive war, and nationalist movements in the Balkans. The crowds that cheered war in August were real, but historians have shown that they were far from the whole picture.",
+       "tr": "1914 Haziranı'nda diplomatların çoğu uluslararası havanın yıllardır olmadığı kadar sakin olduğunu düşünüyordu: İngiltere ile Almanya Bağdat Demiryolu meselesini daha yeni çözmüştü, İngiliz savaş gemileri Kiel'de konuktu. Piyasalar sakindi, devlet adamları tatil planı yapıyordu ve hiçbir büyük devlet seferberliğe hazırlanmıyordu. Ama yüzeyin altında tehlikeli akıntılar vardı: silahlanma yarışı, Berlin'de ve Viyana'da önleyici savaştan söz eden askerî liderler ve Balkanlar'daki milliyetçi hareketler. Ağustos'ta savaşı alkışlayan kalabalıklar gerçekti; ama tarihçiler bunun resmin tamamı olmaktan çok uzak olduğunu göstermiştir."}},
+    {"claim": {"en": "The Kaiser and Franz Ferdinand secretly agreed on a war at Konopiště in June 1914.", "tr": "Kayzer ile Franz Ferdinand, Haziran 1914'te Konopiště'de gizlice bir savaş kararlaştırdı."},
+     "verdict": "false",
+     "explanation": {
+       "en": "Wilhelm II and Franz Ferdinand did meet at Konopiště on 12–13 June, with Grand Admiral von Tirpitz present. During the war the British journalist Henry Wickham Steed, a former Vienna correspondent of *The Times*, claimed that they had agreed there on a war to redraw the map of Europe. No document supports this; the surviving records point to talk of Romania, Hungary and the Balkans. Historians regard the ‘Pact of Konopischt’ as wartime propaganda.",
+       "tr": "II. Wilhelm ile Franz Ferdinand gerçekten de 12-13 Haziran'da, Büyükamiral von Tirpitz'in de bulunduğu bir ziyarette Konopiště'de buluştu. Savaş sırasında The Times gazetesinin eski Viyana muhabiri İngiliz gazeteci Henry Wickham Steed, ikisinin orada Avrupa haritasını yeniden çizecek bir savaşta anlaştığını ileri sürdü. Bunu destekleyen hiçbir belge yoktur; günümüze ulaşan kayıtlar Romanya, Macaristan ve Balkanlar üzerine konuşulduğunu gösterir. Tarihçiler “Konopiště Paktı”nı savaş propagandası sayar."}},
+    {"claim": {"en": "Franz Ferdinand was a warmonger bent on crushing Serbia.", "tr": "Franz Ferdinand, Sırbistan'ı ezmeye kararlı bir savaş yanlısıydı."},
+     "verdict": "misleading",
+     "explanation": {
+       "en": "Franz Ferdinand was abrasive and autocratic, no friend of the Hungarian elite or of Serb nationalism, and he wanted a strong army and navy. But in the Balkan crises of 1912–13 he repeatedly restrained the chief of the general staff, Conrad von Hötzendorf, who wanted war with Serbia, because he feared that it would bring in Russia and destroy the monarchy. He hoped instead to reform the empire from within. His death removed a brake, not an accelerator.",
+       "tr": "Franz Ferdinand sert ve otoriter bir adamdı; ne Macar seçkinlerini ne de Sırp milliyetçiliğini severdi, güçlü bir ordu ve donanma isterdi. Ama 1912-13 Balkan krizlerinde, Sırbistan'la savaşmak isteyen Genelkurmay Başkanı Conrad von Hötzendorf'u defalarca frenledi; çünkü böyle bir savaşın Rusya'yı da işe karıştıracağından ve monarşiyi yıkacağından korkuyordu. Bunun yerine imparatorluğu içeriden reforme etmeyi umuyordu. Ölümü bir gaz pedalını değil, bir freni ortadan kaldırdı."}}
+  ],
+  "people": [
+    {"name": {"en": "Franz Joseph I", "tr": "Franz Joseph"}, "role": {"en": "Emperor of Austria and King of Hungary since 1848; 83 years old in June 1914.", "tr": "1848'den beri Avusturya İmparatoru ve Macaristan Kralı; Haziran 1914'te 83 yaşındaydı."}},
+    {"name": {"en": "Archduke Franz Ferdinand", "tr": "Arşidük Franz Ferdinand"}, "role": {"en": "Heir to the Habsburg throne and inspector-general of the armed forces; killed in Sarajevo on 28 June.", "tr": "Habsburg tahtının varisi ve silahlı kuvvetler genel müfettişi; 28 Haziran'da Saraybosna'da öldürüldü."}},
+    {"name": {"en": "Sophie, Duchess of Hohenberg", "tr": "Hohenberg Düşesi Sophie"}, "role": {"en": "Franz Ferdinand's wife, born a Bohemian countess; their marriage was morganatic, so their children could not inherit.", "tr": "Franz Ferdinand'ın eşi, Bohemyalı bir kontes olarak doğdu; evlilikleri morganatik olduğundan çocukları tahta çıkamazdı."}},
+    {"name": {"en": "Wilhelm II", "tr": "II. Wilhelm"}, "role": {"en": "German Emperor and King of Prussia; heard the news from Sarajevo during the Kiel regatta.", "tr": "Alman İmparatoru ve Prusya Kralı; Saraybosna haberini Kiel yat yarışları sırasında aldı."}},
+    {"name": {"en": "Count Leopold Berchtold", "tr": "Kont Leopold Berchtold"}, "role": {"en": "Austro-Hungarian foreign minister; commissioned the Matscheko memorandum on Balkan policy.", "tr": "Avusturya-Macaristan Dışişleri Bakanı; Balkan politikasına dair Matscheko muhtırasını hazırlattı."}},
+    {"name": {"en": "Franz Conrad von Hötzendorf", "tr": "Conrad von Hötzendorf"}, "role": {"en": "Chief of the Austro-Hungarian general staff; had long urged war on Serbia.", "tr": "Avusturya-Macaristan Genelkurmay Başkanı; uzun zamandır Sırbistan'a savaş açılmasını istiyordu."}},
+    {"name": {"en": "Sir Edward Grey", "tr": "Sir Edward Grey"}, "role": {"en": "British Foreign Secretary; allowed naval talks with Russia, then gave an evasive answer about them in the Commons.", "tr": "İngiltere Dışişleri Bakanı; Rusya ile deniz görüşmelerine izin verdi, sonra Avam Kamarası'nda bunlar hakkında kaçamak bir yanıt verdi."}},
+    {"name": {"en": "René Viviani", "tr": "René Viviani"}, "role": {"en": "Independent socialist; French prime minister and foreign minister from 13 June 1914.", "tr": "Bağımsız sosyalist; 13 Haziran 1914'ten itibaren Fransa Başbakanı ve Dışişleri Bakanı."}},
+    {"name": {"en": "Nikola Pašić", "tr": "Nikola Pašić"}, "role": {"en": "Prime minister of Serbia and leader of the Radical Party; at odds with the army's nationalist officers.", "tr": "Sırbistan Başbakanı ve Radikal Parti lideri; ordudaki milliyetçi subaylarla çatışma hâlindeydi."}},
+    {"name": {"en": "Talat Bey", "tr": "Talat Bey"}, "role": {"en": "CUP leader and Ottoman Interior Minister; sounded out Russia about an alliance at Livadia in May 1914.", "tr": "İttihat ve Terakki lideri ve Dahiliye Nazırı; Mayıs 1914'te Livadya'da Rusya'nın bir ittifaka bakışını yokladı."}},
+    {"name": {"en": "Enver Pasha", "tr": "Enver Paşa"}, "role": {"en": "Ottoman War Minister from January 1914; rebuilding the army with German advisers.", "tr": "Ocak 1914'ten beri Harbiye Nazırı; orduyu Alman danışmanlarla yeniden kuruyordu."}},
+    {"name": {"en": "Eleftherios Venizelos", "tr": "Eleftherios Venizelos"}, "role": {"en": "Prime minister of Greece; pressed the Ottomans over the Aegean islands and the expelled Greeks.", "tr": "Yunanistan Başbakanı; Ege adaları ve sürülen Rumlar konusunda Osmanlı hükümetine baskı yaptı."}}
+  ],
+  "glossary": [
+    {"term": {"en": "Morganatic marriage", "tr": "Morganatik evlilik"},
+     "definition": {"en": "A marriage between a royal and a partner of lower rank, in which the partner and their children receive no royal rank or right of succession.", "tr": "Bir hanedan mensubunun kendinden aşağı rütbeli biriyle yaptığı, eşe ve çocuklara hanedan unvanı ya da tahta çıkma hakkı tanımayan evlilik."}},
+    {"term": {"en": "Vidovdan", "tr": "Vidovdan (Aziz Vitus Günü)"},
+     "definition": {"en": "St Vitus's Day, 28 June: the Serbian feast that commemorates the battle of Kosovo against the Ottomans in 1389, a central date in Serbian national memory.", "tr": "Aziz Vitus Günü, 28 Haziran: 1389'da Osmanlılara karşı yapılan Kosova Savaşı'nı anan ve Sırp millî belleğinde merkezî yeri olan bayram."}},
+    {"term": {"en": "Home Rule", "tr": "Home Rule (İrlanda özerkliği)"},
+     "definition": {"en": "Self-government for Ireland, with its own parliament in Dublin, inside the United Kingdom. Irish nationalists demanded it; the Unionists of Ulster resisted it.", "tr": "İrlanda'nın Birleşik Krallık içinde, Dublin'de kendi parlamentosuyla kendini yönetmesi. İrlandalı milliyetçiler bunu istiyor, Ulster'deki birlikçiler karşı çıkıyordu."}},
+    {"term": {"en": "Three-Year Law", "tr": "Üç Yıl Kanunu"},
+     "definition": {"en": "The French law of 1913 that lengthened compulsory military service from two years to three, to enlarge the peacetime army against Germany.", "tr": "Barış dönemi ordusunu Almanya karşısında büyütmek için zorunlu askerlik süresini iki yıldan üç yıla çıkaran 1913 tarihli Fransız kanunu."}},
+    {"term": {"en": "Encirclement (Einkreisung)", "tr": "Kuşatılmışlık (Einkreisung)"},
+     "definition": {"en": "The widespread German belief that Britain, France and Russia were deliberately closing a ring around Germany to hold it down.", "tr": "İngiltere, Fransa ve Rusya'nın Almanya'yı bastırmak için bilerek çevresinde bir çember ördüğüne dair Almanya'da yaygın inanç."}},
+    {"term": {"en": "Muhacir", "tr": "Muhacir"},
+     "definition": {"en": "Ottoman term for a Muslim refugee or emigrant, above all those who fled the Balkans, the Crimea and the Caucasus for Ottoman lands.", "tr": "Başta Balkanlar, Kırım ve Kafkasya'dan Osmanlı topraklarına kaçanlar olmak üzere, Müslüman göçmen ya da mülteci için kullanılan Osmanlıca terim."}}
+  ]
+}

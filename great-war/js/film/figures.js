@@ -6,6 +6,9 @@ import * as THREE from "../vendor/three.module.min.js";
 import { inkMaterial } from "./ink.js";
 import { clamp, lerp, smoothstep, DEG, noise1, ease } from "./util.js";
 import * as A from "./anatomy.js";
+import { JOINTS, BIND } from "./skeleton.js";
+import { bodyKey, TAGS } from "./body.js";
+import { faceTexture } from "./face.js";
 
 // ---------------------------------------------------------------- materials
 const matCache = new Map();
@@ -14,9 +17,10 @@ function m(key, opts) {
   return matCache.get(key);
 }
 const cloth = (c) => m("cloth" + c, { color: c, roughness: 0.95, side: THREE.DoubleSide });
+const clothF = (c, o = {}) => m("clothF" + c + JSON.stringify(o), { color: c, roughness: 0.95, poster: 1.6, ...o });
 const leather = (c) => m("leather" + c, { color: c, roughness: 0.5, metalness: 0.05 });
 const metal = (c) => m("metal" + c, { color: c, roughness: 0.3, metalness: 0.75 });
-const skinMat = (c) => m("skin" + c, { color: c, roughness: 0.62, hatch: 1.3, lineW: 0.28 });
+const skinMat = (c) => m("skin" + c, { color: c, roughness: 0.8, hatch: 1.3, lineW: 0.28, poster: 2.2 });
 const hairMat = (c) => m("hair" + c, { color: c, roughness: 0.55, hatch: 2.2, pattern: "hair", lineW: 0.5 });
 
 // ---------------------------------------------------------------- geometry
@@ -284,26 +288,7 @@ function merge(geos) {
 export { merge, lathe, tube, box, ellipsoid, cached };
 
 // ---------------------------------------------------------------- skeleton
-// Joint layout for a 1.75 m adult; scaled by height.
-const JOINTS = {
-  hips: [null, 0, 0.93, 0],
-  spine: ["hips", 0, 0.1, 0],
-  chest: ["spine", 0, 0.2, 0],
-  neck: ["chest", 0, 0.255, 0.0],
-  head: ["neck", 0, 0.085, 0.01],
-  shL: ["chest", 0.182, 0.195, -0.01],
-  elL: ["shL", 0, -0.285, 0],
-  wrL: ["elL", 0, -0.255, 0],
-  shR: ["chest", -0.182, 0.195, -0.01],
-  elR: ["shR", 0, -0.285, 0],
-  wrR: ["elR", 0, -0.255, 0],
-  hipL: ["hips", 0.095, -0.03, 0],
-  knL: ["hipL", 0, -0.43, 0],
-  anL: ["knL", 0, -0.405, 0],
-  hipR: ["hips", -0.095, -0.03, 0],
-  knR: ["hipR", 0, -0.43, 0],
-  anR: ["knR", 0, -0.405, 0],
-};
+
 export const BONES = Object.keys(JOINTS);
 
 // ---------------------------------------------------------------- poses
@@ -377,6 +362,14 @@ export class Figure {
     }
     this.baseHipsY = this.bones.hips.position.y;
     this.build(spec);
+    if (this.body) {
+      // bind the sculpted body in the pose it was sculpted in
+      this.writePose(BIND);
+      this.root.updateMatrixWorld(true);
+      this.skeleton = new THREE.Skeleton(BONES.map((n) => this.bones[n]));
+      this.body.bind(this.skeleton);
+      this.writePose({});
+    }
     this.pose = {};
     this.applyPose(POSES[spec.pose || "stand"], 1);
     this.root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -406,6 +399,52 @@ export class Figure {
     const face = { ...(s.face || {}) };
     if (fem) face.fem = 1;
 
+    if (!s.rigid) this.buildBody(s, { skin, coatC, trou, boots, gloves });
+    else this.buildRigid(s, { skin, coat, trou, boots, gloves, coatC, b, fem });
+    this.buildHead(s, { skin, hair, hairC, face, coatC });
+  }
+
+  // One continuous sculpted, skinned body with its garments (see body.js).
+  buildBody(s, mt) {
+    const key = bodyKey(s);
+    const geo = A.bodyGeometry(key, s.lod ?? 1);
+    const dark = (c, f) => { const k = new THREE.Color(c); k.multiplyScalar(f); return k.getHex(); };
+    const coatF = clothF(mt.coatC);
+    const byTag = {
+      skin: mt.skin,
+      coat: coatF,
+      trousers: clothF(s.trousers ?? mt.coatC),
+      boots: m("boot" + (s.boots ?? 0x16130f) + (s.tallBoots ? "t" : ""), { color: s.boots ?? 0x16130f, roughness: s.tallBoots ? 0.28 : 0.45, metalness: 0.1, lineW: 1.2 }),
+      leather: leather(s.belt && s.belt !== true ? s.belt : 0x2a1d14),
+      metal: metal(s.buttonColor ?? C.gold),
+      collar: s.collarColor ? clothF(s.collarColor) : coatF,
+      cuff: s.cuff ? clothF(s.cuff) : coatF,
+      shirt: clothF(s.shirtFront ?? 0xdcd8cc, { hatch: 0.6 }),
+      tie: clothF(s.tie ?? 0x16161a),
+      puttees: clothF(s.puttees ?? mt.coatC, { hatch: 1.6 }),
+      skirt: s.skirtColor ? clothF(s.skirtColor) : coatF,
+      apron: clothF(s.apron ?? 0xe2ded4, { hatch: 0.6 }),
+      sash: clothF(s.sash ?? 0x7b1e1e),
+      epaulette: metal(s.epaulettes === true || !s.epaulettes ? C.gold : s.epaulettes),
+      pocket: coatF,
+      lapel: clothF(s.lapelColor ?? dark(mt.coatC, 0.8)),
+    };
+    const mats = TAGS.map((t) => byTag[t] || coatF);
+    const mesh = new THREE.SkinnedMesh(geo, mats);
+    mesh.name = "body";
+    mesh.frustumCulled = false;
+    mesh.scale.setScalar(this.k);
+    this.root.add(mesh);
+    this.body = mesh;
+    // hands stay rigid on the wrists; cuffs hide the join
+    for (const side of ["L", "R"]) {
+      const hand = this.add("wr" + side, A.handGeometry(!!s.gloves), mt.gloves, [0, 0.012, 0]);
+      if (side === "R") hand.scale.x *= -1;
+    }
+  }
+
+  buildRigid(s, mt) {
+    const { skin, coat, trou, boots, gloves, coatC, b, fem } = mt;
     // torso
     this.add("hips", A.pelvisGeometry(b, fem), trou);
     this.add("spine", A.abdomenGeometry(b, fem, s.belly ?? 0), coat);
@@ -478,17 +517,26 @@ export class Figure {
     if (s.pack) this.add("chest", box(0.3, 0.3, 0.13, 0.03), cloth(s.pack), [0, 0.08, -0.15]);
     if (s.bandolier) this.add("chest", box(0.04, 0.52, 0.02), leather(0x3a2a18), [0.0, 0.08, 0.104], [0, 0, -30]);
 
+  }
+
+  buildHead(s, mt) {
+    const { skin, hair, hairC, face, coatC } = mt;
     // head: sculpted face, hair, facial hair, irises
     const HO = [0, 0.07, 0.012];   // head-space origin (eye level) relative to the head bone
-    this.headMesh = this.add("head", A.headGeometry(face), skin, HO);
+    const ftex = s.drawnFace === false ? null : faceTexture({ ...s, face });
+    const skinC = s.skin ?? C.skin;
+    const faceMat = ftex ? m("face" + skinC + ftex.uuid, { color: skinC, roughness: 0.8, hatch: 1.3, lineW: 0.28, faceMap: ftex, poster: 2.2 }) : skin;
+    this.headMesh = this.add("head", A.headGeometry(face), faceMat, HO);
     const hg = A.hairGeometry(s.hair ?? "short", face);
     if (hg) this.add("head", hg, hair, HO);
     const fh = A.facialHairGeometry(s.mustache ?? "none", s.beard ?? "none", face);
     if (fh) this.add("head", fh, hairMat(s.beardColor ?? hairC), HO);
-    const irisM = m("iris", { color: 0x141210, roughness: 0.15, hatch: 0, ink: 0 });
-    const irisG = cached("iris", () => new THREE.CircleGeometry(0.0043, 18));
     const W = face.width ?? 1;
-    for (const sg of [1, -1]) this.add("head", irisG, irisM, [HO[0] + 0.031 * sg * W, HO[1] + 0.0095, HO[2] + 0.0873]);
+    if (!ftex) {
+      const irisM = m("iris", { color: 0x141210, roughness: 0.15, hatch: 0, ink: 0 });
+      const irisG = cached("iris", () => new THREE.CircleGeometry(0.0043, 18));
+      for (const sg of [1, -1]) this.add("head", irisG, irisM, [HO[0] + 0.031 * sg * W, HO[1] + 0.0095, HO[2] + 0.0873]);
+    }
     if (s.glasses) {
       const gm = metal(0x2b2a28);
       for (const sg of [1, -1]) this.add("head", cached("lens", () => new THREE.TorusGeometry(0.0165, 0.0018, 6, 20)), gm, [HO[0] + 0.031 * sg * W, HO[1] + 0.01, HO[2] + 0.1]);
@@ -543,8 +591,7 @@ export class Figure {
   // Write a pose object (degrees) into the bones.
   writePose(p) {
     for (const name of BONES) {
-      const v = p[name];
-      if (!v) continue;
+      const v = p[name] || [0, 0, 0];
       this.bones[name].rotation.set(v[0] * DEG, v[1] * DEG, v[2] * DEG, "ZXY");
     }
     this.bones.hips.position.y = this.baseHipsY + (p.hipsY || 0) * this.k;
@@ -589,7 +636,9 @@ export function figureShapeRequests(s = {}) {
   const b = s.build ?? 1, fem = s.sex === "f" ? 1 : 0;
   const face = { ...(s.face || {}) };
   if (fem) face.fem = 1;
+  const body = s.rigid ? [] : [["bodyGeometry", [bodyKey(s), s.lod ?? 1]]];
   return [
+    ...body,
     ["headGeometry", [face]],
     ["hairGeometry", [s.hair ?? "short", face]],
     ["facialHairGeometry", [s.mustache ?? "none", s.beard ?? "none", face]],

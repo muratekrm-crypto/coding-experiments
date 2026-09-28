@@ -1,0 +1,480 @@
+{
+  "id": "1917-05",
+  "title": {"en": "The French Army Mutinies", "tr": "Fransız Ordusunda İsyan"},
+  "tagline": {
+    "en": "French soldiers refuse to attack, Pétain takes command, America adopts the draft, convoys set sail and German bombers strike England by day.",
+    "tr": "Fransız askerleri taarruza kalkmayı reddediyor, Pétain komutayı alıyor, Amerika zorunlu askerliği benimsiyor, konvoylar yola çıkıyor, Alman bombardıman uçakları İngiltere'yi gündüz vuruyor."
+  },
+  "lead": {
+    "en": "In May 1917 the French army, the largest Allied army in the west, came close to breaking. After the failure of Nivelle's offensive, soldiers in dozens of divisions refused orders to go back into the line. They held meetings, sang the Internationale and shouted “Down with the war!”, yet most went on guarding their trenches. On 15 May General Philippe Pétain replaced Nivelle and set out to win back the army's trust with regular leave, better food and rest, an end to hopeless offensives and a limited but real repression. In the United States the Selective Service Act of 18 May introduced conscription, and General Pershing sailed for Europe. The Royal Navy ran its first experimental convoy, and Italy launched its tenth offensive on the Isonzo. On 25 May German Gotha bombers killed 95 people in and around Folkestone. In Russia, Kerensky became minister of war. And from the Red Sea coast a small party that included T. E. Lawrence set out on a long ride toward Aqaba.",
+    "tr": "Mayıs 1917'de İtilaf Devletleri'nin batıdaki en büyük ordusu olan Fransız ordusu kırılmanın eşiğine geldi. Nivelle taarruzunun başarısızlığından sonra onlarca tümende askerler yeniden cepheye çıkma emirlerini reddetti. Toplantılar yaptılar, Enternasyonal'i söylediler, “Kahrolsun savaş!” diye bağırdılar; ama çoğu siperlerini beklemeyi sürdürdü. 15 Mayıs'ta General Philippe Pétain, Nivelle'in yerini aldı; düzenli izinler, daha iyi yemek ve dinlenme, umutsuz taarruzlara son verilmesi ve sınırlı ama gerçek bir cezalandırmayla ordunun güvenini yeniden kazanmaya girişti. ABD'de 18 Mayıs tarihli Seçici Hizmet Yasası zorunlu askerliği getirdi, General Pershing de Avrupa'ya doğru yola çıktı. İngiliz donanması ilk deneme konvoyunu denize açtı; İtalya Isonzo'da onuncu taarruzunu başlattı. 25 Mayıs'ta Alman Gotha bombardıman uçakları Folkestone ve çevresinde 95 kişiyi öldürdü. Rusya'da Kerenski Savaş Bakanı oldu. Kızıldeniz kıyısından ise aralarında T. E. Lawrence'ın da bulunduğu küçük bir grup Akabe'ye doğru uzun bir yolculuğa çıktı."
+  },
+  "context": {
+    "en": "As May began, the Allies' spring offensives were running down. Nivelle's attack on the Chemin des Dames had failed to break through, at a cost of well over 100,000 French casualties, and the government had already placed Pétain beside him as chief of the general staff. At Arras the British were still attacking to take pressure off the French. The United States was at war, but its regular army numbered only about 130,000 men. In April U-boats had sunk more shipping than in any other month of the war. In Petrograd, Lenin was calling for all power to pass to the soviets, and the Provisional Government was about to face its first crisis. In Palestine the Ottomans had held Gaza against a second British attack.",
+    "tr": "Mayıs başladığında İtilaf Devletleri'nin bahar taarruzları sönmekteydi. Nivelle'in Chemin des Dames taarruzu, 100.000'i çok aşan Fransız kaybına rağmen cepheyi yaramamıştı; hükümet de Pétain'i genelkurmay başkanı olarak Nivelle'in yanına yerleştirmişti bile. Arras'ta İngilizler Fransızlar üzerindeki baskıyı hafifletmek için saldırmayı sürdürüyordu. ABD savaştaydı, ama düzenli ordusu ancak 130.000 kişi kadardı. Nisanda Alman denizaltıları savaşın başka hiçbir ayında olmadığı kadar gemi batırmıştı. Petrograd'da Lenin bütün iktidarın sovyetlere geçmesini istiyordu ve Geçici Hükümet ilk bunalımıyla yüz yüze gelmek üzereydi. Filistin'de ise Osmanlılar Gazze'yi ikinci bir İngiliz taarruzuna karşı başarıyla savunmuştu."
+  },
+  "events": [
+    {
+      "date": "1917-05-01/1917-05-04",
+      "place": {"en": "Petrograd", "tr": "Petrograd"},
+      "front": "revolution",
+      "importance": 2,
+      "title": {"en": "Milyukov's note and the “April Days”", "tr": "Milyukov'un notası ve “Nisan Günleri”"},
+      "body": {
+        "en": "On 1 May, which Russians marked as May Day together with the West although by their own calendar it was 18 April, the foreign minister, Pavel Milyukov, sent the Allies a note promising that Russia would fight on to “decisive victory” and honour its treaty obligations. Those obligations included the 1915 promise that Russia would receive Istanbul and the Straits, a prize Milyukov had championed so long that critics called him “Milyukov of the Dardanelles”. When the note was published on 3 May, it seemed to betray the Soviet's call for a peace “without annexations or indemnities”. Soldiers of the Finland Regiment marched with their rifles to the Mariinsky Palace, and crowds of workers followed with banners reading “Down with Milyukov!”. The next day rival demonstrations clashed on the Nevsky Prospekt and a few people were killed. General Lavr Kornilov, commander of the capital's garrison, wanted to call out troops, but the Soviet ruled that no unit could leave its barracks without its approval, and Kornilov resigned. Because Russia still used the Julian calendar, this crisis is known as the “April Days”. Within two weeks Milyukov and the war minister, Alexander Guchkov, were out of office.",
+        "tr": "Batı ile birlikte 1 Mayıs olarak kutlanan, ama Rus takvimine göre 18 Nisan olan günde Dışişleri Bakanı Pavel Milyukov müttefiklere bir nota göndererek Rusya'nın “kesin zafere” kadar savaşacağını ve antlaşmalardan doğan yükümlülüklerine sadık kalacağını bildirdi. Bu yükümlülüklerin içinde, 1915'te Rusya'ya İstanbul'un ve Boğazlar'ın vaat edilmesi de vardı; Milyukov bu hedefi öylesine uzun süre savunmuştu ki muhalifleri ona alaycı bir lakapla “Çanakkale Milyukov'u” (Milyukov-Dardanelski) diyordu. Nota 3 Mayıs'ta yayımlanınca Sovyet'in “ilhaksız ve tazminatsız” barış çağrısına ihanet gibi göründü. Finlandiya Alayı'nın askerleri silahlarıyla Mariinski Sarayı'na yürüdü; onları “Kahrolsun Milyukov!” yazılı pankartlar taşıyan işçi kalabalıkları izledi. Ertesi gün Nevski Caddesi'nde birbirine rakip gösteriler çatıştı ve birkaç kişi öldü. Başkentin garnizon komutanı General Lavr Kornilov askerleri sokağa çıkarmak istedi; ama Sovyet hiçbir birliğin kendi onayı olmadan kışlasından çıkamayacağını karara bağladı ve Kornilov istifa etti. Rusya hâlâ Jülyen takvimini kullandığı için bu bunalım “Nisan Günleri” olarak bilinir. İki hafta içinde Milyukov da Savaş Bakanı Aleksandr Guçkov da görevden ayrılmıştı."
+      }
+    },
+    {
+      "date": "1917-05-03/1917-05-05",
+      "place": {"en": "Arras and the Chemin des Dames", "tr": "Arras ve Chemin des Dames"},
+      "front": "western",
+      "importance": 1,
+      "title": {"en": "The last pushes at Arras and on the Aisne", "tr": "Arras'ta ve Aisne'de son hamleler"},
+      "body": {
+        "en": "The British went on attacking at Arras to keep German reserves away from the French. On 3 May they launched a pre-dawn assault along a wide front east of the town, the Third Battle of the Scarpe. In the dark units lost direction, German machine-gunners caught them against the first light, and almost everywhere the attack failed; only the Canadians, who took the village of Fresnoy, held on to their gains. The same day Australian and British troops attacked the Hindenburg Line at Bullecourt again. This time the Australians broke into it and held on through two weeks of counter-attacks, at a cost of some 7,000 Australian casualties. On the Aisne, French troops took Craonne and the Californie plateau above it on 4–5 May, winning more of the Chemin des Dames ridge. They were real gains, bought at a heavy price, but they came too late to restore faith in Nivelle. The Battle of Arras was allowed to die down in mid-May.",
+        "tr": "İngilizler, Alman ihtiyatlarını Fransızlardan uzak tutmak için Arras'ta saldırmayı sürdürdü. 3 Mayıs'ta şehrin doğusunda geniş bir cephede şafaktan önce taarruza kalktılar: Üçüncü Scarpe Muharebesi. Karanlıkta birlikler yönünü kaybetti, Alman makineli tüfekçileri onları ilk ışıkla birlikte hedef aldı ve taarruz hemen her yerde başarısız oldu; yalnızca Fresnoy köyünü alan Kanadalılar kazançlarını koruyabildi. Aynı gün Avustralyalı ve İngiliz birlikleri Bullecourt'ta Hindenburg Hattı'na yeniden saldırdı. Bu kez Avustralyalılar hatta girdi ve iki hafta süren karşı taarruzlara dayandı; bedeli 7.000 kadar Avustralyalı kayıptı. Aisne'de Fransız birlikleri 4–5 Mayıs'ta Craonne'u ve yukarısındaki Californie platosunu alarak Chemin des Dames sırtının bir bölümünü daha ele geçirdi. Bunlar ağır bir bedelle kazanılmış gerçek kazançlardı, ama Nivelle'e duyulan güveni geri getirmek için çok geç kalmışlardı. Arras Muharebesi mayıs ortasında kendi hâlinde sönmeye bırakıldı."
+      }
+    },
+    {
+      "date": "1917-05-09",
+      "place": {"en": "Wejh, on the Red Sea coast of the Hejaz", "tr": "Vech, Hicaz'ın Kızıldeniz kıyısı"},
+      "front": "arabia",
+      "importance": 2,
+      "title": {"en": "The ride to Aqaba begins", "tr": "Akabe yolculuğu başlıyor"},
+      "body": {
+        "en": "On 9 May a small party left Emir Faisal's camp at Wejh and rode north into the desert. It was led by Sharif Nasir, a Hashemite sharif from Medina, with Auda abu Tayi, the celebrated fighting chief of the Abu Tayi Howeitat, the Syrian nationalist Nesib el-Bekri and the British liaison officer Captain T. E. Lawrence, together with a few dozen tribesmen and camels carrying gold to win over the tribes. Their goal was Aqaba, the small Ottoman port at the head of the gulf that bears its name. Taking it would carry the Arab revolt out of the Hejaz and onto the flank of the Ottoman army in Palestine. A landing from the sea had been discussed, but the town's landward approaches were covered by Ottoman posts in the Wadi Itm gorge, and Lawrence feared that an Allied landing would put British and French troops at the head of the revolt. The plan was instead to swing far to the east, raise the Howeitat and other tribes in the Wadi Sirhan, and come down on Aqaba from the land. Lawrence went without clear authority from his superiors. The ride would take two months and cover some 1,000 kilometres.",
+        "tr": "9 Mayıs'ta küçük bir grup Emir Faysal'ın Vech'teki karargâhından ayrılıp kuzeye, çöle doğru yola çıktı. Grubun başında Medineli bir Haşimi şerifi olan Şerif Nasır vardı; yanında Huveytat'ın Ebu Tayi kolunun ünlü savaşçı şeyhi Auda Ebu Tayi, Suriyeli milliyetçi Nesib el-Bekri, İngiliz irtibat subayı Yüzbaşı T. E. Lawrence, birkaç düzine aşiret savaşçısı ve aşiretleri kazanmak için altın taşıyan develer bulunuyordu. Hedefleri, kendi adını taşıyan körfezin ucundaki küçük Osmanlı limanı Akabe'ydi. Burasının alınması Arap İsyanı'nı Hicaz'ın dışına, Filistin'deki Osmanlı ordusunun yanına taşıyacaktı. Denizden bir çıkarma da konuşulmuştu; ama kasabanın kara tarafındaki yaklaşma yolları İtm Vadisi geçidindeki Osmanlı karakollarının denetimindeydi ve Lawrence bir müttefik çıkarmasının İngiliz ve Fransız askerlerini isyanın başına geçireceğinden korkuyordu. Plan, bunun yerine doğuya doğru geniş bir yay çizmek, Sirhan Vadisi'nde Huveytat'ı ve başka aşiretleri ayaklandırmak ve Akabe'nin üzerine karadan inmekti. Lawrence üstlerinden açık bir yetki almadan yola çıktı. Yolculuk iki ay sürecek ve 1.000 kilometre kadar tutacaktı."
+      }
+    },
+    {
+      "date": "1917-05-10",
+      "place": {"en": "Gibraltar and the Atlantic", "tr": "Cebelitarık ve Atlas Okyanusu"},
+      "front": "naval",
+      "importance": 3,
+      "title": {"en": "The first convoy sails", "tr": "İlk konvoy yola çıkıyor"},
+      "body": {
+        "en": "For most of the war the Admiralty had rejected convoys, the grouping of merchant ships under naval escort that had protected trade in the age of sail. It argued that there were too few escorts, that merchant captains could not keep station at night, and that a mass of ships would only give U-boats a bigger target. Younger officers, the cabinet secretary Sir Maurice Hankey and Prime Minister Lloyd George disagreed, and so, on closer study, did the figures: the Admiralty's weekly count of arrivals and departures included thousands of coastal voyages, and the number of ocean-going ships needing protection each week was far smaller. After April's losses the Admiralty agreed to experiment. On 10 May a group of merchant ships left Gibraltar under escort, and on 20 May it reached Britain without losing a ship. The first transatlantic convoy sailed from Hampton Roads, Virginia, on 24 May. American destroyers, which had begun arriving at Queenstown in Ireland on 4 May, soon joined the escorts. Convoys became general over the summer and autumn, and losses among escorted ships fell to a small fraction of those among ships sailing alone.",
+        "tr": "Savaşın büyük bölümünde Amirallik, yelkenli gemiler çağında ticareti koruyan konvoy sistemini, yani ticaret gemilerinin savaş gemilerinin refakatinde toplu hâlde seyretmesini reddetmişti. Refakat gemisinin az olduğunu, ticaret kaptanlarının gece düzen tutamayacağını ve bir gemi kalabalığının denizaltılara yalnızca daha büyük bir hedef sunacağını ileri sürüyordu. Genç subaylar, kabine sekreteri Sir Maurice Hankey ve Başbakan Lloyd George aynı görüşte değildi; yakından incelenince rakamlar da onlara hak verdi: Amiralliğin haftalık giriş-çıkış sayımı binlerce kıyı seferini de içeriyordu ve her hafta korunması gereken okyanus gemilerinin sayısı çok daha azdı. Nisandaki kayıplardan sonra Amirallik denemeye razı oldu. 10 Mayıs'ta bir grup ticaret gemisi refakatle Cebelitarık'tan ayrıldı ve 20 Mayıs'ta tek gemi kaybetmeden Britanya'ya ulaştı. İlk Atlantik ötesi konvoy 24 Mayıs'ta Virginia'daki Hampton Roads'dan yola çıktı. 4 Mayıs'tan itibaren İrlanda'daki Queenstown'a gelmeye başlayan Amerikan muhripleri kısa sürede refakat görevine katıldı. Konvoylar yaz ve sonbahar boyunca yaygınlaştı; refakatle seyreden gemilerin kayıpları, tek başına seyredenlerinkinin küçük bir kesrine indi."
+      }
+    },
+    {
+      "date": "1917-05-12",
+      "place": {"en": "The Isonzo front, from Gorizia to the Carso", "tr": "Isonzo Cephesi, Gorizia'dan Karst'a"},
+      "front": "italian",
+      "importance": 2,
+      "title": {"en": "The Tenth Battle of the Isonzo", "tr": "Onuncu Isonzo Muharebesi"},
+      "body": {
+        "en": "On 12 May General Luigi Cadorna opened Italy's tenth offensive on the Isonzo river with a heavy bombardment. Two days later the infantry of the Second Army attacked the heights north of Gorizia, taking Monte Kuk and the Vodice ridge but failing at Monte Santo. On 23 May the Third Army, under the Duke of Aosta, struck across the stony Carso plateau toward Trieste and advanced several kilometres, pushing toward the Hermada, the last great height barring the way to the city. Then the Austro-Hungarian commander on the Isonzo, General Svetozar Boroević, counter-attacked, and early in June his troops retook much of the lost ground on the Carso. When the battle died away, Italy had lost, by commonly cited figures, some 150,000 men killed, wounded and captured, about twice the Austro-Hungarian total, for a few square kilometres of rock. The strain on both armies was immense. Italian morale was sagging, and Austria-Hungary, short of men and food, doubted it could survive many more battles like it. Cadorna began to plan an eleventh.",
+        "tr": "12 Mayıs'ta General Luigi Cadorna, İtalya'nın Isonzo nehri boyunca onuncu taarruzunu ağır bir bombardımanla başlattı. İki gün sonra 2. Ordu'nun piyadesi Gorizia'nın kuzeyindeki tepelere saldırdı; Kuk Dağı'nı ve Vodice sırtını aldı, ama Monte Santo'da başarısız oldu. 23 Mayıs'ta Aosta Dükü komutasındaki 3. Ordu, taşlık Karst (Carso) platosu üzerinden Trieste yönünde saldırıya geçti ve birkaç kilometre ilerleyerek şehrin yolunu kesen son büyük yükselti olan Hermada'ya doğru yaklaştı. Ardından Isonzo'daki Avusturya-Macaristan komutanı General Svetozar Boroević karşı taarruza geçti; haziran başında birlikleri Karst'ta kaybedilen toprağın büyük kısmını geri aldı. Muharebe söndüğünde İtalya, sık anılan rakamlara göre, ölü, yaralı ve esir olarak 150.000 kadar asker kaybetmişti; bu, Avusturya-Macaristan kaybının iki katı kadardı ve karşılığında birkaç kilometrekarelik kayalık elde edilmişti. İki ordu da ağır bir yıpranma içindeydi. İtalyan askerlerinin morali düşüyordu; insan ve yiyecek sıkıntısı çeken Avusturya-Macaristan ise buna benzer daha birçok muharebeyi kaldırabileceğinden kuşkuluydu. Cadorna on birinci taarruzu planlamaya başladı."
+      }
+    },
+    {
+      "date": "1917-05-15",
+      "place": {"en": "The Strait of Otranto", "tr": "Otranto Boğazı"},
+      "front": "naval",
+      "importance": 1,
+      "title": {"en": "Horthy's raid on the Otranto barrage", "tr": "Horthy'nin Otranto barajına baskını"},
+      "body": {
+        "en": "The Strait of Otranto, some 70 kilometres wide between the heel of Italy and Albania, was the gateway from the Adriatic to the Mediterranean for the German and Austro-Hungarian U-boats based at Cattaro (Kotor). To close it, the Allies kept a line of small British fishing drifters on patrol, trailing steel anti-submarine nets. Before dawn on 15 May three fast Austro-Hungarian cruisers, *Novara*, *Helgoland* and *Saida*, under Captain Miklós Horthy, swept along the line and sank 14 drifters, while Austro-Hungarian destroyers attacked a small Italian convoy nearby and sank its escorting destroyer. British and Italian cruisers caught the raiders on their way home, and in the running battle that followed Horthy was wounded and *Novara* was so badly damaged that she had to be towed. But all the Austro-Hungarian ships reached port, and the barrage, never very effective against submarines, had been shown to be vulnerable. It was the largest naval action of the war in the Adriatic, and it made Horthy, later regent of Hungary, a hero at home.",
+        "tr": "İtalya'nın topuğu ile Arnavutluk arasında 70 kilometre kadar genişlikteki Otranto Boğazı, Kotor'daki (Cattaro) Alman ve Avusturya-Macaristan denizaltılarının Adriyatik'ten Akdeniz'e açılan kapısıydı. Boğazı kapatmak için müttefikler, çelik denizaltı ağları çeken küçük İngiliz balıkçı teknelerinden oluşan bir hattı devriyede tutuyordu. 15 Mayıs'ta şafaktan önce Miklós Horthy komutasındaki üç hızlı Avusturya-Macaristan kruvazörü, *Novara*, *Helgoland* ve *Saida*, hat boyunca ilerleyerek 14 tekneyi batırdı; Avusturya-Macaristan muhripleri de yakınlardaki küçük bir İtalyan konvoyuna saldırıp ona refakat eden muhribi batırdı. İngiliz ve İtalyan kruvazörleri dönüş yolunda akıncılara yetişti; ardından gelen kovalamaca muharebesinde Horthy yaralandı, *Novara* öyle ağır hasar gördü ki yedekte çekilmek zorunda kaldı. Yine de Avusturya-Macaristan gemilerinin hepsi limana döndü; zaten denizaltılara karşı pek etkili olmayan ağ barajının kolayca delinebileceği de görülmüş oldu. Bu, savaş boyunca Adriyatik'teki en büyük deniz çarpışmasıydı ve sonradan Macaristan naibi olacak Horthy'yi ülkesinde bir kahramana dönüştürdü."
+      }
+    },
+    {
+      "date": "1917-05-15",
+      "place": {"en": "Paris and Compiègne", "tr": "Paris ve Compiègne"},
+      "front": "politics",
+      "importance": 3,
+      "title": {"en": "Pétain replaces Nivelle", "tr": "Pétain, Nivelle'in yerini alıyor"},
+      "body": {
+        "en": "On 15 May the government removed Robert Nivelle, five months after appointing him, and made Philippe Pétain commander-in-chief of the French armies of the North and North-East. General Ferdinand Foch succeeded Pétain as chief of the general staff in Paris. The choice of Pétain reflected what the politicians now feared most. He was sixty-one, reserved, sardonic and sparing of words, the general who had held Verdun in 1916 by husbanding his men and his guns, and he had opposed Nivelle's plan from the start. He believed that the Germans could be worn down by artillery and patience but not broken by a single great blow, and that France must not squander its remaining manpower before the Americans arrived. When he took over, reports of units refusing to go back into the line were multiplying. His first task was not to win a battle but to keep the army in being. Nivelle, who never accepted the blame, was later sent to a command in North Africa.",
+        "tr": "15 Mayıs'ta hükümet, atamasının üzerinden beş ay geçmişken Robert Nivelle'i görevden aldı ve Philippe Pétain'i Kuzey ve Kuzeydoğu Fransız Orduları başkomutanlığına getirdi. Paris'teki genelkurmay başkanlığında Pétain'in yerini General Ferdinand Foch aldı. Pétain'in seçilmesi, politikacıların artık en çok neden korktuğunu gösteriyordu. Altmış bir yaşındaki Pétain ağzı sıkı, alaycı ve az konuşan biriydi; 1916'da Verdun'u askerlerini ve toplarını idareli kullanarak tutan generaldi ve Nivelle'in planına en başından beri karşı çıkmıştı. Almanların topçu ve sabırla yıpratılabileceğine, ama tek bir büyük darbeyle kırılamayacağına; Fransa'nın da Amerikalılar gelmeden kalan insan gücünü heba etmemesi gerektiğine inanıyordu. Komutayı devraldığında cepheye dönmeyi reddeden birliklerle ilgili raporlar çoğalıyordu. İlk görevi bir muharebe kazanmak değil, orduyu ayakta tutmaktı. Suçu hiçbir zaman kabullenmeyen Nivelle daha sonra Kuzey Afrika'da bir komutaya gönderildi."
+      }
+    },
+    {
+      "date": "1917-05-18",
+      "place": {"en": "Washington", "tr": "Washington"},
+      "front": "home-front",
+      "importance": 3,
+      "title": {"en": "America adopts the draft", "tr": "Amerika zorunlu askerliği benimsiyor"},
+      "body": {
+        "en": "On 18 May Wilson signed the Selective Service Act. It required all men aged 21 to 30 to register for military service, and a national lottery would decide the order in which they were called. The planners, led by the army's Provost Marshal General, Enoch Crowder, remembered the Civil War draft, when a man could hire a substitute or pay 300 dollars to escape service, and New York had exploded in riots in 1863. This time there would be no substitutes and no payments. Registration and selection would be run not by soldiers but by local boards of respected civilians, and exemptions would protect men in vital industries and farming as well as married men with dependants. Opponents called conscription un-American; the Speaker of the House, Champ Clark, had said that in Missouri there was “precious little difference between a conscript and a convict”. Wilson also used his discretion under the act to turn down Theodore Roosevelt's offer to raise volunteer divisions. By the Armistice some 24 million men had registered and about 2.8 million had been drafted.",
+        "tr": "18 Mayıs'ta Wilson Seçici Hizmet Yasası'nı imzaladı. Yasa 21-30 yaş arasındaki bütün erkeklerin askerlik için kayıt yaptırmasını zorunlu kılıyordu; kimin hangi sırayla çağrılacağına ulusal bir kura karar verecekti. Orduda bu işten sorumlu general Enoch Crowder'ın başını çektiği planlamacılar İç Savaş'taki kurayı hatırlıyordu: o zaman bir erkek yerine bedel asker tutabiliyor ya da 300 dolar ödeyip askerlikten kurtulabiliyordu ve 1863'te New York ayaklanmalarla sarsılmıştı. Bu kez ne bedel asker olacaktı ne de para ödeyerek muafiyet. Kayıt ve seçim işini askerler değil, sözü dinlenen sivillerden oluşan yerel kurullar yürütecekti; muafiyetler hayati sanayilerde ve tarımda çalışanları ve geçindirmekle yükümlü olduğu bir ailesi bulunan evli erkekleri koruyacaktı. Karşı çıkanlar zorunlu askerliği Amerikan geleneğine aykırı buluyordu; Temsilciler Meclisi Başkanı Champ Clark, Missouri'de “kura askeri ile mahkûm arasında pek az fark” görüldüğünü söylemişti. Wilson, yasanın tanıdığı takdir yetkisini kullanarak Theodore Roosevelt'in gönüllü tümenler kurma teklifini de geri çevirdi. Mütarekeye kadar 24 milyon kadar erkek kayda geçecek, 2,8 milyon kadarı silah altına alınacaktı."
+      }
+    },
+    {
+      "date": "1917-05-18",
+      "place": {"en": "Petrograd", "tr": "Petrograd"},
+      "front": "revolution",
+      "importance": 2,
+      "title": {"en": "Kerensky becomes minister of war", "tr": "Kerenski Savaş Bakanı oluyor"},
+      "body": {
+        "en": "The April Days had shown that the Provisional Government could not govern against the Soviet. On 18 May (5 May, Old Style) Prince Georgy Lvov formed a coalition that brought leading socialists into the cabinet, among them the Menshevik Irakli Tsereteli and the Socialist Revolutionary leader Viktor Chernov. Milyukov's place at the foreign ministry went to Mikhail Tereshchenko, a young sugar magnate, and the new government adopted the Soviet's formula of a peace “without annexations or indemnities”, in effect abandoning Russia's claim to Istanbul and the Straits. Alexander Kerensky, the 36-year-old socialist lawyer who had been minister of justice, became minister of war and the navy. In a plain soldier's tunic, he set out to persuade a tired army to fight. Late in May he signed a Declaration of Soldiers' Rights that gave soldiers the civil rights of citizens, and he began touring the front, addressing huge meetings of troops. Soldiers nicknamed him the “persuader-in-chief”. His aim was a summer offensive that would restore discipline and prove to the Allies that the new Russia was still in the war.",
+        "tr": "Nisan Günleri, Geçici Hükümet'in Sovyet'e rağmen yönetemeyeceğini göstermişti. 18 Mayıs'ta (eski takvimle 5 Mayıs) Prens Georgi Lvov, aralarında Menşevik İrakli Tsereteli ile Sosyalist Devrimci lider Viktor Çernov'un da bulunduğu önde gelen sosyalistleri kabineye alan bir koalisyon kurdu. Dışişleri Bakanlığı'nda Milyukov'un yerine genç bir şeker sanayicisi olan Mihail Tereşçenko geçti; yeni hükümet Sovyet'in “ilhaksız ve tazminatsız barış” formülünü benimseyerek Rusya'nın İstanbul ve Boğazlar üzerindeki iddiasından fiilen vazgeçti. Adalet Bakanı olan 36 yaşındaki sosyalist avukat Aleksandr Kerenski Savaş ve Bahriye Bakanı oldu. Sade bir asker ceketi giyen Kerenski, yorgun bir orduyu savaşmaya ikna etmek için işe koyuldu. Mayıs sonunda askerlere yurttaşlık haklarını tanıyan Asker Hakları Bildirgesi'ni imzaladı ve cepheyi dolaşıp büyük asker kalabalıklarına nutuklar atmaya başladı. Askerler ona alaycı bir dille “İkna Başkomutanı” lakabını taktı. Amacı, disiplini yeniden kuracak ve müttefiklere yeni Rusya'nın hâlâ savaşta olduğunu kanıtlayacak bir yaz taarruzuydu."
+      }
+    },
+    {
+      "date": "1917-05-19",
+      "place": {"en": "French rest areas behind the front", "tr": "Cephe gerisindeki Fransız dinlenme bölgeleri"},
+      "front": "western",
+      "importance": 2,
+      "title": {"en": "Pétain's cure", "tr": "Pétain'in reçetesi"},
+      "body": {
+        "en": "On 19 May Pétain issued his Directive No. 1. The balance of forces, it argued, ruled out a breakthrough for the time being; the army would make only limited attacks, with overwhelming artillery and at the lowest possible cost, while it waited for American troops and new weapons, above all tanks. Then he turned to the soldiers' grievances, many of which his staff judged justified. Leave, often cancelled or unfairly shared out, was put on a regular rota, with more trains and better arrangements for the journey. Rest periods behind the lines were lengthened, billets improved, and cooking and rations looked after. Officers were told to explain orders and to listen. Pétain himself travelled from division to division, dozens of them over the following weeks, inspecting camps and kitchens and talking with the men. Alongside this came repression: ringleaders were arrested and tried, and Pétain pressed the government for swift military justice, but he wanted punishment to be exemplary rather than massive. Most historians see this mix of concession and limited force as what restored order.",
+        "tr": "19 Mayıs'ta Pétain 1 No.lu Direktifini yayımladı. Direktife göre güç dengesi şimdilik bir yarmaya imkân vermiyordu; ordu, Amerikan askerlerini ve yeni silahları, özellikle tankları beklerken yalnızca ezici topçu desteğine dayanan, mümkün olan en düşük bedelle yapılacak sınırlı saldırılar düzenleyecekti. Ardından askerlerin şikâyetlerine eğildi; kurmayları bunların çoğunu haklı buluyordu. Sık sık iptal edilen ya da adaletsizce dağıtılan izinler düzenli bir sıraya bağlandı; daha fazla tren konuldu, yolculuk koşulları iyileştirildi. Cephe gerisindeki dinlenme süreleri uzatıldı, konaklama yerleri düzeltildi, yemeğe ve erzaka özen gösterildi. Subaylara emirleri açıklamaları ve askerlerini dinlemeleri söylendi. Pétain de sonraki haftalarda onlarca tümeni tek tek dolaşarak kampları ve mutfakları denetledi, askerlerle konuştu. Bunların yanında cezalandırma da vardı: elebaşları tutuklanıp yargılandı; Pétain hükümetten hızlı işleyen bir askerî adalet istedi, ama cezaların kitlesel değil ibret verici olmasını istiyordu. Tarihçilerin çoğu düzeni yeniden kuranın bu taviz ve sınırlı zor bileşimi olduğu görüşündedir."
+      }
+    },
+    {
+      "date": "1917-05-25/1917-06-10",
+      "place": {"en": "The Aisne and Champagne fronts", "tr": "Aisne ve Şampanya cepheleri"},
+      "front": "western",
+      "importance": 3,
+      "title": {"en": "The mutinies at their height", "tr": "İsyanlar doruğunda"},
+      "body": {
+        "en": "Scattered refusals had begun in late April. In the second half of May they became a wave, peaking between about 25 May and 10 June. Most of the units involved had fought on the Chemin des Dames and were being sent back to it. The pattern was similar: men ordered up to the line gathered instead, held meetings, chose spokesmen, sang the Internationale, waved red flags or shouted “Down with the war!”. Some drew up petitions demanding leave, better treatment and peace; a few talked of marching on Paris to put their case to the Chamber of Deputies, and some tried to seize trains. Violence against officers was rare, and most mutineers said they would defend their trenches but would not attack. News from Russia, where soldiers now elected committees, and strikes in Paris, where thousands of women garment workers and then munitions workers walked out in May and June, fed the unrest. By the careful count of the historian Guy Pedroncini, incidents touched 68 of the army's roughly 110 divisions; estimates of those who took an active part run from about 30,000 to 40,000. Remarkably, the Germans learned little of it at the time.",
+        "tr": "Dağınık reddetmeler nisan sonunda başlamıştı. Mayısın ikinci yarısında bir dalgaya dönüştüler ve aşağı yukarı 25 Mayıs ile 10 Haziran arasında doruğa çıktılar. İsyana karışan birliklerin çoğu Chemin des Dames'da savaşmış ve oraya geri gönderilmek üzere olan birliklerdi. Olaylar birbirine benziyordu: cepheye çıkması emredilen askerler bunun yerine toplanıyor, toplantılar yapıyor, sözcüler seçiyor, Enternasyonal'i söylüyor, kızıl bayraklar sallıyor ya da “Kahrolsun savaş!” diye bağırıyordu. Bazıları izin, daha iyi muamele ve barış isteyen dilekçeler hazırladı; birkaçı davalarını Temsilciler Meclisi'ne anlatmak için Paris'e yürümekten söz etti, bazıları trenleri ele geçirmeye çalıştı. Subaylara karşı şiddet nadirdi; isyancıların çoğu siperlerini savunacaklarını, ama taarruza kalkmayacaklarını söylüyordu. Askerlerin artık komite seçtiği Rusya'dan gelen haberler ve mayıs ile haziranda binlerce kadın konfeksiyon işçisinin, ardından da cephane işçilerinin iş bıraktığı Paris'teki grevler huzursuzluğu besledi. Tarihçi Guy Pedroncini'nin titiz sayımına göre olaylar ordunun 110 kadar tümeninden 68'ini etkiledi; olaylara fiilen katılanların sayısına ilişkin tahminler 30.000 ile 40.000 arasında değişir. Şaşırtıcı biçimde Almanlar o sırada bunun pek azını öğrendi."
+      }
+    },
+    {
+      "date": "1917-05-25",
+      "place": {"en": "Folkestone and Shorncliffe, Kent", "tr": "Folkestone ve Shorncliffe, Kent"},
+      "front": "air",
+      "importance": 2,
+      "title": {"en": "Gothas over Folkestone", "tr": "Folkestone üzerinde Gotha'lar"},
+      "body": {
+        "en": "Late on the afternoon of 25 May, the Friday before Whitsun, some twenty twin-engined Gotha bombers of Kagohl 3, the German “England Squadron” under Captain Ernst Brandenburg, crossed the Essex coast heading for London. It was the first mass raid on England by bomber aeroplanes, a new kind of attack after the Zeppelins. Thick cloud over the capital made them turn south across Kent toward their secondary targets. They bombed the army camp at Shorncliffe, killing a number of Canadian soldiers, and then the seaside town of Folkestone, crowded with holiday shoppers. In Tontine Street a single bomb exploded among women and children queueing outside a greengrocer's shop. In all, 95 people were killed and 195 injured. No warning had been given, and the dozens of British fighters sent up failed to catch the bombers; one Gotha was shot down over the sea on the way home by British naval aircraft from Dunkirk. Public anger at the lack of defence would turn to fury when the Gothas reached London in June.",
+        "tr": "25 Mayıs'ta, Pentekost tatilinden önceki cuma günü öğleden sonra geç saatte, Yüzbaşı Ernst Brandenburg komutasındaki Alman “İngiltere Filosu” Kagohl 3'e ait yirmi kadar çift motorlu Gotha bombardıman uçağı Londra'ya yönelerek Essex kıyısını geçti. Bu, İngiltere'ye bombardıman uçaklarıyla yapılan ilk toplu akındı; Zeplinlerden sonra yeni türden bir saldırıydı. Başkentin üzerindeki kalın bulutlar uçakları güneye, Kent üzerinden yedek hedeflerine yönelmeye zorladı. Önce Shorncliffe'teki ordu kampını bombalayıp birkaç Kanadalı askeri öldürdüler, ardından tatil alışverişi yapanlarla dolu sahil kasabası Folkestone'u vurdular. Tontine Caddesi'nde tek bir bomba, bir manavın önünde kuyruk bekleyen kadın ve çocukların arasında patladı. Toplam 95 kişi öldü, 195 kişi yaralandı. Hiçbir uyarı yapılmamıştı; havalanan onlarca İngiliz avcı uçağı bombardıman uçaklarını yakalayamadı. Gotha'lardan biri dönüş yolunda, Dunkerque'te konuşlu İngiliz deniz havacılığı uçaklarınca denizin üzerinde düşürüldü. Savunmasızlığa duyulan öfke, haziranda Gotha'lar Londra'ya ulaşınca hiddete dönüşecekti."
+      }
+    },
+    {
+      "date": "1917-05-28",
+      "place": {"en": "New York", "tr": "New York"},
+      "front": "western",
+      "importance": 1,
+      "title": {"en": "Pershing sails for Europe", "tr": "Pershing Avrupa yolunda"},
+      "body": {
+        "en": "On 28 May Major-General John J. Pershing, chosen by Secretary of War Newton D. Baker to command the American Expeditionary Forces, sailed from New York for Liverpool on the British liner *Baltic*. With him went a staff of fewer than two hundred officers, clerks and soldiers, among them a young cavalry captain named George S. Patton. Pershing, 56, was a stern, upright professional who had fought in the Indian wars and in Cuba, served in the Philippines and led the 1916 expedition into Mexico in pursuit of Pancho Villa; in 1915 his wife and three young daughters had died in a fire at the Presidio in San Francisco. His orders gave him wide freedom and one firm rule: the American forces were to be “a separate and distinct component” of the Allied armies, not fed piecemeal into British and French units. That principle would cause friction with the Allies until the last months of the war. Pershing reached England on 8 June and France five days later, with almost no army behind him yet.",
+        "tr": "28 Mayıs'ta, Savaş Bakanı Newton D. Baker'ın Amerikan Seferi Kuvvetleri'nin komutanlığına seçtiği Tümgeneral John J. Pershing, İngiliz yolcu gemisi *Baltic* ile New York'tan Liverpool'a doğru yola çıktı. Yanında, aralarında George S. Patton adında genç bir süvari yüzbaşısının da bulunduğu, iki yüzden az subay, kâtip ve askerden oluşan bir kurmay heyeti vardı. 56 yaşındaki Pershing, Kızılderili savaşlarında ve Küba'da çarpışmış, Filipinler'de görev yapmış, 1916'da Pancho Villa'nın peşinden Meksika'ya giren seferi yönetmiş, sert ve dimdik bir meslek askeriydi; 1915'te eşi ve üç küçük kızı San Francisco'daki Presidio'da çıkan bir yangında ölmüştü. Aldığı talimat ona geniş bir serbestlik tanıyor, tek bir kesin kural koyuyordu: Amerikan kuvvetleri İtilaf ordularının “ayrı ve bağımsız bir unsuru” olacak, İngiliz ve Fransız birliklerinin arasına parça parça dağıtılmayacaktı. Bu ilke savaşın son aylarına kadar müttefiklerle sürtüşmeye yol açacaktı. Pershing 8 Haziran'da İngiltere'ye, beş gün sonra da, arkasında henüz neredeyse hiç ordu yokken Fransa'ya ulaştı."
+      }
+    },
+    {
+      "date": "1917-05-30",
+      "place": {"en": "Vienna", "tr": "Viyana"},
+      "front": "politics",
+      "importance": 1,
+      "title": {"en": "The Austrian parliament meets again", "tr": "Avusturya parlamentosu yeniden toplanıyor"},
+      "body": {
+        "en": "On 30 May the young Emperor Karl reopened the Reichsrat, the parliament of the Austrian half of the Habsburg monarchy, which had not met since March 1914. He hoped to show that the empire could reform itself and win back the loyalty of its peoples. The deputies instead used the platform to state national demands. The Czech Union called for the monarchy to become a federation of free and equal national states, with a Czech state that would include the Slovaks. The Yugoslav Club of South Slav deputies, led by the Slovene priest Anton Korošec, issued the “May Declaration”, demanding that all the Slovenes, Croats and Serbs of the monarchy be united in one self-governing state under the Habsburg crown. These were not yet demands for independence, but they showed how far three years of war had loosened the empire's hold on its nations. In July, Serbian and Yugoslav exiles would go further in the Corfu Declaration.",
+        "tr": "30 Mayıs'ta genç İmparator Karl, Habsburg monarşisinin Avusturya yarısının parlamentosu olan ve Mart 1914'ten beri toplanmayan Reichsrat'ı yeniden açtı. İmparatorluğun kendini yenileyebileceğini ve halklarının bağlılığını yeniden kazanabileceğini göstermeyi umuyordu. Milletvekilleri ise kürsüyü ulusal taleplerini dile getirmek için kullandı. Çek Birliği, monarşinin özgür ve eşit ulusal devletlerden oluşan bir federasyona dönüştürülmesini ve Slovakları da kapsayacak bir Çek devleti kurulmasını istedi. Güney Slav milletvekillerinin oluşturduğu Yugoslav Kulübü, Sloven rahip Anton Korošec önderliğinde “Mayıs Deklarasyonu”nu yayımladı: monarşideki bütün Slovenlerin, Hırvatların ve Sırpların Habsburg tacı altında kendi kendini yöneten tek bir devlette birleşmesini talep ediyordu. Bunlar henüz bağımsızlık talepleri değildi, ama üç yıllık savaşın imparatorluğun uluslar üzerindeki hâkimiyetini ne kadar gevşettiğini gösteriyordu. Temmuzda Sırp ve Yugoslav sürgünler Korfu Deklarasyonu ile daha da ileri gidecekti."
+      }
+    }
+  ],
+  "fronts": [
+    {"front": "western", "text": {
+      "en": "The Battle of Arras was over, but the French army was in crisis, with refusals peaking at the end of the month and into June. Pétain held the line and forbade costly attacks while he rebuilt morale. The main Allied effort passed to the British: Haig was preparing to strike at Messines Ridge in early June as the first step of an offensive in Flanders.",
+      "tr": "Arras Muharebesi bitmişti, ama Fransız ordusu bunalım içindeydi; reddetmeler ay sonunda ve haziranda doruğa çıkıyordu. Pétain maneviyatı yeniden kurarken hattı tuttu ve pahalı saldırıları yasakladı. İtilaf'ın asıl yükü İngilizlere geçti: Haig, bir Flandra taarruzunun ilk adımı olarak haziran başında Messines Sırtı'na saldırmaya hazırlanıyordu."}},
+    {"front": "italian", "text": {
+      "en": "The Tenth Battle of the Isonzo gave Italy the heights of Kuk and Vodice and a foothold on the Carso, at a cost of some 150,000 casualties. Austro-Hungarian counter-attacks in early June took back much of the Carso ground. Both armies were exhausted, and Cadorna was already planning an eleventh battle for August.",
+      "tr": "Onuncu Isonzo Muharebesi İtalya'ya Kuk ve Vodice tepelerini ve Karst'ta bir tutunma noktası kazandırdı; bedeli 150.000 kadar kayıptı. Haziran başındaki Avusturya-Macaristan karşı taarruzları Karst'taki toprağın büyük kısmını geri aldı. İki ordu da bitkindi ve Cadorna ağustos için on birinci bir muharebe planlamaya başlamıştı bile."}},
+    {"front": "eastern", "text": {
+      "en": "The front stayed quiet. Fraternisation and desertion went on, and soldiers' committees debated their orders. Kerensky, now war minister, toured the armies making speeches to rouse them for an offensive in Galicia planned for the summer, while the Germans kept their forces in the east to a minimum and watched Russia's slide.",
+      "tr": "Cephe sakin kaldı. Kardeşleşme ve firarlar sürdü, asker komiteleri aldıkları emirleri tartışıyordu. Artık Savaş Bakanı olan Kerenski, yaz için planlanan Galiçya taarruzuna orduyu hazırlamak üzere birlikleri dolaşıp nutuklar attı; Almanlar ise doğudaki kuvvetlerini asgaride tutup Rusya'nın çözülüşünü izledi."}},
+    {"front": "balkan", "text": {
+      "en": "On the Salonika front Sarrail's spring offensive failed. British attacks near Lake Doiran on 8–9 May were thrown back by the Bulgarians with heavy losses, and French and Serbian attacks further west made little progress. The offensive was called off before the month was out, while the Allies prepared to force King Constantine of Greece from his throne.",
+      "tr": "Selanik Cephesi'nde Sarrail'in bahar taarruzu başarısız oldu. İngilizlerin 8–9 Mayıs'ta Doyran Gölü yakınında yaptığı saldırılar Bulgarlar tarafından ağır kayıplarla püskürtüldü; daha batıdaki Fransız ve Sırp saldırıları da pek ilerleyemedi. Taarruz ay bitmeden durduruldu; müttefikler ise Yunan Kralı Konstantin'i tahttan indirmeye hazırlanıyordu."}},
+    {"front": "palestine", "text": {
+      "en": "After two defeats at Gaza the British stayed on the defensive along the Wadi Ghazze, while the Ottomans extended and strengthened their line toward Beersheba. In London the War Cabinet concluded that Palestine needed a new commander and more troops; General Allenby would be appointed in June.",
+      "tr": "Gazze'deki iki yenilginin ardından İngilizler Gazze Vadisi boyunca savunmada kaldı; Osmanlılar ise hatlarını Birüssebi'ye doğru uzatıp güçlendirdi. Londra'daki Savaş Kabinesi Filistin'e yeni bir komutan ve daha fazla asker gerektiği sonucuna vardı; haziranda General Allenby atanacaktı."}},
+    {"front": "arabia", "text": {
+      "en": "While Lawrence, Auda and Sharif Nasir rode north toward the Wadi Sirhan, Arab raiding parties with British officers kept cutting the Hejaz Railway between Ma'an and Medina. Fahreddin Paşa's garrison held Medina, but every train that reached it now had to run a gauntlet of broken track and ambushes.",
+      "tr": "Lawrence, Auda ve Şerif Nasır kuzeye, Sirhan Vadisi'ne doğru ilerlerken, İngiliz subaylarıyla birlikte hareket eden Arap akıncı grupları Maan ile Medine arasında Hicaz Demiryolu'nu kesmeyi sürdürdü. Fahreddin Paşa'nın garnizonu Medine'yi tutuyordu; ama şehre ulaşan her tren artık sökülmüş raylar ve pusular arasından geçmek zorundaydı."}},
+    {"front": "mesopotamia", "text": {
+      "en": "With summer temperatures climbing toward 50°C, major operations in Iraq stopped. Maude consolidated his hold on Baghdad and the country around it, while Halil Paşa's Sixth Army regrouped to the north. In Istanbul, Enver was already planning to retake the city with German help.",
+      "tr": "Yaz sıcakları 50 dereceye doğru tırmanırken Irak'ta büyük harekât durdu. Maude, Bağdat ve çevresindeki denetimini sağlamlaştırdı; Halil Paşa'nın 6. Ordusu ise kuzeyde yeniden toparlanıyordu. İstanbul'da Enver, şehri Alman yardımıyla geri almanın planlarını yapmaya başlamıştı bile."}},
+    {"front": "naval", "text": {
+      "en": "Convoys began: the first from Gibraltar arrived without loss on 20 May, and the first from Hampton Roads sailed on 24 May. U-boats still sank well over half a million tons of shipping during the month, and would sink more in June, but April's peak was never reached again. American destroyers based at Queenstown joined the escorts.",
+      "tr": "Konvoylar başladı: Cebelitarık'tan gelen ilki 20 Mayıs'ta kayıpsız ulaştı, Hampton Roads'dan ilki 24 Mayıs'ta yola çıktı. Denizaltılar ay boyunca yine yarım milyon tonun çok üzerinde gemi batırdı ve haziranda daha fazlasını batıracaktı, ama nisandaki doruğa bir daha hiç ulaşılmadı. Queenstown'da konuşlanan Amerikan muhripleri refakat kuvvetlerine katıldı."}},
+    {"front": "air", "text": {
+      "en": "The RFC began to recover from Bloody April as new fighters arrived, but it lost its most celebrated pilot: Captain Albert Ball, credited with 44 victories, was killed on 7 May. Over England, the first Gotha raid on 25 May opened a new phase of the air war against civilians.",
+      "tr": "RFC yeni avcı uçaklarının gelişiyle Kanlı Nisan'ın yaralarını sarmaya başladı, ama en ünlü pilotunu kaybetti: 44 zafer kazandığı kabul edilen Yüzbaşı Albert Ball 7 Mayıs'ta öldü. İngiltere semalarında ise 25 Mayıs'taki ilk Gotha akını, sivillere karşı hava savaşında yeni bir evre açtı."}}
+  ],
+  "ottoman": {
+    "title": {"en": "Enver's plan, Cemal Paşa's Syria", "tr": "Enver'in planı, Cemal Paşa'nın Suriye'si"},
+    "body": {
+      "en": "In May 1917 the Ottoman high command began to plan how the loss of Baghdad might be reversed. Enver Paşa, war minister and deputy commander-in-chief, believed that the revolution in Russia had changed the balance in the east. If the Russian Caucasus Army went on decaying, troops could be freed from the Caucasus, and the Ottoman divisions lent to the Galician front could come home. He turned to Germany for help. The German high command, keen to keep its ally fighting, was ready to provide staff officers, heavy artillery, machine-gun units and aircraft, and in time a small German expeditionary force. Out of these talks, over the summer, came the Ottoman–German army group called Yıldırım (“Lightning”), under the former German chief of staff Erich von Falkenhayn.\n\nNot everyone agreed that Baghdad should come first. Cemal Paşa, governor of Syria and commander of the Fourth Army, ruled from Damascus over a region stretching from northern Syria to the Sinai frontier. He argued that the real danger lay in Palestine, where the British had been stopped twice at Gaza but were plainly preparing a third attack, and in the Hejaz, where Faisal's raiders were cutting the railway to Medina and a small party was already riding toward Aqaba. Cemal was also wary of any German-led headquarters in his domain.\n\nSyria itself was in desperate straits. The Allied blockade of the coast, the locust plague of 1915, army requisitioning, hoarding and a collapsing paper currency had brought famine to Mount Lebanon and the coastal towns. Estimates of deaths in Mount Lebanon alone over the war range from about 100,000 to 200,000. Contemporaries and historians have blamed the blockade, the army's demands and Cemal's administration in differing proportions. His rule was also remembered for its harshness toward Arab political life: the hangings of Arab nationalists in Beirut and Damascus in 1915 and 1916 were fresh in everyone's mind.\n\nIn Istanbul, Talat Paşa's government watched Petrograd closely. The fall of Milyukov and the new Russian coalition's call for peace without annexations meant that Russia's claim to Istanbul and the Straits, the nightmare of Ottoman statesmen for a century, had in effect been given up.",
+      "tr": "Mayıs 1917'de Osmanlı yüksek komutası Bağdat'ın kaybını nasıl telafi edebileceğini planlamaya başladı. Harbiye Nazırı ve Başkomutan Vekili Enver Paşa, Rusya'daki devrimin doğudaki dengeyi değiştirdiğine inanıyordu. Rus Kafkas Ordusu çözülmeyi sürdürürse Kafkasya'dan asker çekilebilir, Galiçya cephesine verilen Osmanlı tümenleri de yurda dönebilirdi. Almanya'dan yardım istedi. Müttefikini savaşta tutmaya hevesli Alman yüksek komutası kurmay subaylar, ağır topçu, makineli tüfek birlikleri ve uçaklar, zamanla da küçük bir Alman sefer kuvveti vermeye hazırdı. Bu görüşmelerden yaz boyunca, eski Alman Genelkurmay Başkanı Erich von Falkenhayn komutasında Yıldırım adlı Osmanlı-Alman ordular grubu doğacaktı.\n\nHerkes Bağdat'ın öncelikli olduğu görüşünde değildi. Suriye valisi ve 4. Ordu komutanı Cemal Paşa, Şam'dan, kuzey Suriye'den Sina sınırına kadar uzanan geniş bir bölgeyi yönetiyordu. Asıl tehlikenin, İngilizlerin Gazze'de iki kez durdurulduğu ama açıkça üçüncü bir saldırıya hazırlandığı Filistin'de ve Faysal'ın akıncılarının Medine demiryolunu kestiği, küçük bir grubun şimdiden Akabe'ye doğru yol aldığı Hicaz'da olduğunu savunuyordu. Cemal Paşa ayrıca kendi bölgesinde Alman komutasındaki bir karargâh kurulmasından da hoşlanmıyordu.\n\nSuriye'nin kendisi ise çaresiz bir durumdaydı. Müttefiklerin kıyı ablukası, 1915'teki çekirge istilası, ordunun el koymaları, karaborsacılık ve değer yitiren kâğıt para Cebel-i Lübnan'da ve kıyı kasabalarında kıtlığa yol açmıştı. Yalnızca Cebel-i Lübnan'da savaş boyunca ölenlerin sayısına ilişkin tahminler 100.000 ile 200.000 arasında değişir. Çağdaşlar ve tarihçiler farklı oranlarda ablukayı, ordunun taleplerini ve Cemal Paşa yönetimini sorumlu tutmuştur. Bu yönetim Arap siyasi hayatına karşı sertliğiyle de hatırlanıyordu: 1915 ve 1916'da Beyrut'ta ve Şam'da Arap milliyetçilerinin idam edilmesi herkesin hafızasında tazeydi.\n\nİstanbul'da Talat Paşa hükümeti Petrograd'ı dikkatle izliyordu. Milyukov'un düşüşü ve yeni Rus koalisyonunun ilhaksız barış çağrısı, bir asırdır Osmanlı devlet adamlarının kâbusu olan Rusya'nın İstanbul ve Boğazlar üzerindeki iddiasından fiilen vazgeçildiği anlamına geliyordu."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {"historian": "Leonard V. Smith", "work": "Between Mutiny and Obedience: The Case of the French Fifth Infantry Division during World War I (1994)", "text": {
+      "en": "Smith reads the mutinies not as a collapse of discipline but as a negotiation. Studying one division, the 5th Infantry, he argues that French soldiers were citizens who had consented to the war and now set limits to that consent: they would hold the line but would not be thrown into hopeless attacks. The command, in practice, accepted those limits. In his view authority in the army had always been shared between officers and men; in 1917 the men made their share visible.",
+      "tr": "Smith isyanları disiplinin çöküşü olarak değil, bir pazarlık olarak okur. Tek bir tümeni, 5. Piyade Tümeni'ni inceleyerek Fransız askerlerinin savaşa rıza göstermiş yurttaşlar olduğunu ve şimdi bu rızaya sınır koyduklarını savunur: hattı tutacaklar, ama umutsuz saldırılara sürülmeyeceklerdi. Komuta kademesi de uygulamada bu sınırları kabul etti. Smith'e göre orduda otorite her zaman subaylar ile askerler arasında paylaşılmıştı; 1917'de askerler kendi paylarını görünür kıldı."}},
+    {"historian": "Guy Pedroncini", "work": "Les Mutineries de 1917 (1967)", "text": {
+      "en": "Pedroncini, the first historian allowed to study the army's own files on the mutinies, established their scale and chronology: incidents in 68 divisions, peaking in late May and early June, 3,427 convictions, 554 death sentences and 49 executions. He rejected the idea of a revolutionary plot. For him the mutinies were a crisis of confidence caused by the failed offensive and by poor conditions, and he gave Pétain much of the credit for ending them with reforms and restrained repression.",
+      "tr": "Ordunun isyanlara ilişkin kendi dosyalarını incelemesine izin verilen ilk tarihçi olan Pedroncini, olayların boyutunu ve kronolojisini ortaya koydu: 68 tümende olaylar, mayıs sonu ile haziran başında doruk, 3.427 mahkûmiyet, 554 ölüm cezası ve 49 infaz. Devrimci bir komplo fikrini reddetti. Ona göre isyanlar, başarısız taarruzun ve kötü koşulların yol açtığı bir güven bunalımıydı; bunalıma reformlar ve ölçülü bir cezalandırmayla son vermesinde Pétain'e büyük pay verdi."}},
+    {"historian": "André Loez", "work": "14-18. Les refus de la guerre: une histoire des mutins (2010)", "text": {
+      "en": "Loez finds more politics in the mutinies than earlier historians did. The mutineers' slogans, songs and demands for peace show soldiers drawing on civilian forms of protest, the strike, the meeting and the petition, and on the example of revolutionary Russia, to refuse the war itself and not merely a way of fighting it. Their movement was brief and uncoordinated, which is why it could be contained, but it revealed how conditional the consent of citizen-soldiers had become.",
+      "tr": "Loez isyanlarda önceki tarihçilerden daha fazla siyaset görür. İsyancıların sloganları, şarkıları ve barış talepleri, askerlerin grev, miting ve dilekçe gibi sivil protesto biçimlerinden ve devrimci Rusya örneğinden yararlanarak yalnızca savaşın bir yürütülüş biçimini değil, savaşın kendisini reddettiğini gösterir. Hareket kısa sürdü ve eşgüdümsüzdü, bu yüzden kontrol altına alınabildi; ama yurttaş-askerlerin rızasının ne kadar koşullu hâle geldiğini ortaya koydu."}},
+    {"historian": "David M. Kennedy", "work": "Over Here: The First World War and American Society (1980)", "text": {
+      "en": "Kennedy shows how the Wilson administration raised a mass army while claiming to respect American traditions of voluntarism and local self-government. Selective service was presented as patriotic “selection” rather than coercion; registration was run by local civilian boards and staged as a civic ceremony. The method worked far better than the Civil War draft, but it rested on intense social pressure, and those who resisted it, pacifists, socialists and so-called slackers, were treated harshly.",
+      "tr": "Kennedy, Wilson yönetiminin gönüllülük ve yerel özyönetim gibi Amerikan geleneklerine saygı gösterdiğini söylerken nasıl kitlesel bir ordu kurduğunu gösterir. Seçici hizmet, zorlama olarak değil, vatansever bir “seçim” olarak sunuldu; kayıt işlemi yerel sivil kurullarca yürütüldü ve bir yurttaşlık töreni gibi düzenlendi. Yöntem İç Savaş'taki kuradan çok daha iyi işledi, ama yoğun bir toplumsal baskıya dayanıyordu; buna direnenler, yani barışseverler, sosyalistler ve “kaytarıcı” denenler sert muameleyle karşılaştı."}}
+  ],
+  "numbers": [
+    {"label": {"en": "French divisions affected by collective indiscipline", "tr": "Toplu disiplinsizlikten etkilenen Fransız tümenleri"},
+     "value": {"en": "68 of about 110", "tr": "110 kadar tümenden 68'i"},
+     "note": {"en": "Guy Pedroncini's count; some older accounts give lower figures.", "tr": "Guy Pedroncini'nin sayımı; bazı eski anlatımlar daha düşük rakamlar verir."}},
+    {"label": {"en": "Soldiers taking an active part in the mutinies", "tr": "İsyanlara fiilen katılan askerler"},
+     "value": {"en": "about 30,000–40,000", "tr": "yaklaşık 30.000–40.000"},
+     "note": {"en": "An estimate; many more shared the mutineers' grievances.", "tr": "Tahmindir; isyancıların şikâyetlerini paylaşanlar çok daha fazlaydı."}},
+    {"label": {"en": "Convictions and death sentences by courts-martial", "tr": "Askerî mahkemelerin verdiği mahkûmiyet ve ölüm cezaları"},
+     "value": {"en": "3,427 convictions; 554 death sentences", "tr": "3.427 mahkûmiyet; 554 ölüm cezası"},
+     "note": {"en": "Pedroncini's figures; most death sentences were commuted.", "tr": "Pedroncini'nin rakamları; ölüm cezalarının çoğu hafifletildi."}},
+    {"label": {"en": "Mutineers actually executed", "tr": "Fiilen idam edilen isyancılar"},
+     "value": {"en": "from under 30 to about 50", "tr": "30'dan az ile 50 kadar arasında"},
+     "note": {"en": "Pedroncini counted 49; researchers who count only cases tied directly to the mutinies give lower figures.", "tr": "Pedroncini 49 saydı; yalnızca isyanlarla doğrudan bağlantılı davaları sayan araştırmacılar daha düşük rakamlar verir."}},
+    {"label": {"en": "Killed and injured in the Folkestone raid, 25 May", "tr": "25 Mayıs Folkestone akınında ölü ve yaralılar"},
+     "value": {"en": "95 killed, 195 injured", "tr": "95 ölü, 195 yaralı"}},
+    {"label": {"en": "Casualties in the Tenth Battle of the Isonzo", "tr": "Onuncu Isonzo Muharebesi'nde kayıplar"},
+     "value": {"en": "Italy c. 150,000; Austria-Hungary c. 75,000", "tr": "İtalya y. 150.000; Avusturya-Macaristan y. 75.000"},
+     "note": {"en": "Commonly cited figures; estimates vary.", "tr": "Sık anılan rakamlar; tahminler değişir."}},
+    {"label": {"en": "American men registered for the draft, 1917–1918", "tr": "1917–1918'de ABD'de askerlik kaydı yaptıran erkekler"},
+     "value": {"en": "about 24 million; some 2.8 million drafted", "tr": "yaklaşık 24 milyon; 2,8 milyon kadarı silah altına alındı"}},
+    {"label": {"en": "Ships lost by the first experimental convoy, Gibraltar to Britain", "tr": "Cebelitarık'tan Britanya'ya ilk deneme konvoyunun kaybettiği gemi"},
+     "value": {"en": "none", "tr": "hiç"}}
+  ],
+  "quotes": [
+    {"speaker": {"en": "La Chanson de Craonne, anonymous French soldiers' song", "tr": "Craonne Şarkısı, anonim Fransız asker şarkısı"},
+     "text": {"en": "Farewell life, farewell love, farewell to all the women… It's at Craonne, on the plateau, that we're to leave our skins, for we are all condemned: we are the sacrificed.", "tr": "Elveda hayat, elveda aşk, elveda bütün kadınlar… Craonne'da, o yaylada bırakacağız canımızı; çünkü hepimiz mahkûmuz, kurban edilenler biziz."},
+     "original": "Adieu la vie, adieu l'amour, / Adieu toutes les femmes… / C'est à Craonne, sur le plateau, / Qu'on doit laisser sa peau, / Car nous sommes tous condamnés, / C'est nous les sacrifiés !",
+     "date": "1917",
+     "source": "Anonymous song sung by French soldiers in 1917 to the tune of “Bonsoir m'amour” (1911); text first printed by Raymond Lefebvre and Paul Vaillant-Couturier in La Guerre des soldats (1919)",
+     "reliability": "reported"},
+    {"speaker": {"en": "Alexander Kerensky, to delegates from the front", "tr": "Aleksandr Kerenski, cepheden gelen delegelere"},
+     "text": {"en": "Is it possible that the free Russian state is a state of rebellious slaves?", "tr": "Yoksa özgür Rus devleti, isyan etmiş kölelerin devleti mi?"},
+     "original": "Неужели русское свободное государство есть государство взбунтовавшихся рабов?",
+     "date": "1917-05-12",
+     "source": "Kerensky's speech of 29 April (12 May) 1917 to delegates from the front in Petrograd, as printed in the press at the time",
+     "reliability": "documented"},
+    {"speaker": {"en": "Woodrow Wilson, proclamation on registration for the draft", "tr": "Woodrow Wilson, askerlik kaydı bildirisi"},
+     "text": {"en": "It is in no sense a conscription of the unwilling; it is, rather, selection from a nation which has volunteered in mass.", "tr": "Bu hiçbir şekilde isteksizlerin zorla askere alınması değildir; daha çok, topluca gönüllü olmuş bir ulusun içinden bir seçimdir."},
+     "date": "1917-05-18",
+     "source": "Wilson's proclamation of 18 May 1917 announcing registration under the Selective Service Act",
+     "reliability": "documented"},
+    {"speaker": {"en": "Champ Clark, Speaker of the House, in the draft debate", "tr": "Temsilciler Meclisi Başkanı Champ Clark, kura tartışmasında"},
+     "text": {"en": "…in the estimation of Missourians there is precious little difference between a conscript and a convict.", "tr": "…Missourililerin gözünde kura askeri ile mahkûm arasında pek az fark vardır."},
+     "date": "1917-04",
+     "source": "Speech in the House of Representatives during the debate on the draft bill, April 1917 (Congressional Record); quoted in David M. Kennedy, Over Here (1980)",
+     "reliability": "documented"},
+    {"speaker": {"en": "Attributed to General Philippe Pétain", "tr": "General Philippe Pétain'e atfedilen söz"},
+     "text": {"en": "I am waiting for the Americans and the tanks.", "tr": "Amerikalıları ve tankları bekliyorum."},
+     "original": "J'attends les Américains et les chars.",
+     "date": "1917",
+     "source": "Widely attributed to Pétain in 1917 as a summary of his policy; no contemporary record of these exact words has been traced",
+     "reliability": "traditional"}
+  ],
+  "factcheck": [
+    {"claim": {"en": "Lloyd George forced the convoy system on a reluctant Admiralty by descending on it in person on 30 April.", "tr": "Lloyd George, 30 Nisan'da Amiralliğe bizzat gelerek konvoy sistemini isteksiz amirallere zorla kabul ettirdi."},
+     "verdict": "misleading",
+     "explanation": {
+       "en": "Lloyd George did press for convoys, with Hankey and several junior officers, and his visit to the Admiralty on 30 April was real. But by then Rear-Admiral Duff had already recommended a trial convoy, on 26 April, and Jellicoe had approved it the next day. The prime minister's War Memoirs later made his own role decisive; the naval historian Arthur Marder concluded that the Admiralty was already moving, pushed by April's losses as much as by the politicians.",
+       "tr": "Lloyd George, Hankey ve bazı genç subaylarla birlikte konvoyları gerçekten savundu; 30 Nisan'daki Amirallik ziyareti de gerçektir. Ama o sırada Tuğamiral Duff 26 Nisan'da bir deneme konvoyu önermiş, Jellicoe de ertesi gün bunu onaylamıştı. Başbakan sonradan Savaş Anıları'nda kendi rolünü belirleyici gösterdi; deniz tarihçisi Arthur Marder ise Amiralliğin zaten harekete geçtiği, bunda politikacılar kadar nisan kayıplarının da etkili olduğu sonucuna vardı."}},
+    {"claim": {"en": "The French mutineers were revolutionaries who wanted France to lose the war.", "tr": "Fransız isyancılar Fransa'nın savaşı kaybetmesini isteyen devrimcilerdi."},
+     "verdict": "misleading",
+     "explanation": {
+       "en": "The high command at first blamed pacifist propaganda and agitators from Paris, and there were red flags, revolutionary songs and calls for peace. But no revolutionary organisation directed the movement, and most mutineers said they would go on defending their trenches against the Germans. They demanded leave, decent treatment, an end to futile attacks and, often, a negotiated peace. Historians differ on how political the movement was, but few see it as a plot for defeat.",
+       "tr": "Yüksek komuta başlangıçta suçu pasifist propagandaya ve Paris'ten gelen kışkırtıcılara yükledi; kızıl bayraklar, devrimci şarkılar ve barış çağrıları da gerçekten vardı. Ama harekete yön veren devrimci bir örgüt yoktu; isyancıların çoğu siperlerini Almanlara karşı savunmayı sürdüreceklerini söylüyordu. İzin, insanca muamele, boşuna saldırılara son verilmesi ve çoğu zaman müzakereyle bir barış istiyorlardı. Tarihçiler hareketin ne ölçüde siyasi olduğu konusunda ayrılır, ama pek azı onu yenilgi için kurulmuş bir komplo olarak görür."}},
+    {"claim": {"en": "The army offered a reward of a million francs to anyone who revealed the author of the Chanson de Craonne.", "tr": "Ordu, Craonne Şarkısı'nın yazarını ele verene bir milyon frank ödül vaat etti."},
+     "verdict": "disputed",
+     "explanation": {
+       "en": "The story has been repeated since the interwar years, but no document supporting it has been found. The song was not the work of one known author: soldiers fitted words to the tune of a pre-war love song, “Bonsoir m'amour”, and earlier versions named other battlefields, such as Lorette in 1915. It was sung, copied and remembered in many variants, and the version naming Craonne belongs to 1917. The reward is best treated as legend.",
+       "tr": "Hikâye iki savaş arası dönemden beri anlatılır, ama onu destekleyen hiçbir belge bulunamamıştır. Şarkı bilinen tek bir yazarın eseri değildi: askerler savaş öncesinin bir aşk şarkısı olan “Bonsoir m'amour”un ezgisine söz uydurmuştu; daha önceki versiyonlarda 1915'teki Lorette gibi başka muharebe alanlarının adı geçiyordu. Şarkı pek çok farklı biçimde söylendi, yazıya geçirildi ve hatırlandı; Craonne'un adını anan versiyon 1917'ye aittir. Ödül hikâyesini bir efsane saymak en doğrusudur."}},
+    {"claim": {"en": "The Selective Service Act of 1917 was America's first military draft.", "tr": "1917 Seçici Hizmet Yasası Amerika'nın ilk zorunlu askerlik uygulamasıydı."},
+     "verdict": "false",
+     "explanation": {
+       "en": "Both sides drafted soldiers in the Civil War: the Confederacy from April 1862 and the Union from March 1863. The Union draft let a man hire a substitute or pay a 300-dollar commutation fee, which made it “a rich man's war and a poor man's fight” in popular eyes, and it provoked the New York draft riots of July 1863. The 1917 act was designed to avoid those failures: no substitutes, no payments, and local civilian boards instead of army officers.",
+       "tr": "İç Savaş'ta iki taraf da zorunlu askerlik uyguladı: Konfederasyon Nisan 1862'den, Birlik Mart 1863'ten itibaren. Birlik'in kurası bedel asker tutmaya ya da 300 dolar ödeyerek muaf olmaya izin veriyordu; halkın gözünde savaş “zenginin savaşı, fakirin kavgası” hâline geldi ve Temmuz 1863'te New York'ta kura ayaklanmaları patlak verdi. 1917 yasası bu başarısızlıklardan kaçınmak için tasarlandı: bedel asker yoktu, para ödeyerek muafiyet yoktu ve ordu subayları yerine yerel sivil kurullar vardı."}}
+  ],
+  "people": [
+    {"name": {"en": "Philippe Pétain", "tr": "Philippe Pétain"}, "role": {"en": "French commander-in-chief from 15 May; calmed the mutinies with reforms and limited repression.", "tr": "15 Mayıs'tan itibaren Fransız başkomutan; isyanları reformlar ve sınırlı cezalarla yatıştırdı."}},
+    {"name": {"en": "Robert Nivelle", "tr": "Robert Nivelle"}, "role": {"en": "French commander-in-chief dismissed on 15 May after the failure on the Chemin des Dames.", "tr": "Chemin des Dames'daki başarısızlıktan sonra 15 Mayıs'ta görevden alınan Fransız başkomutan."}},
+    {"name": {"en": "Paul Painlevé", "tr": "Paul Painlevé"}, "role": {"en": "Mathematician and French war minister; doubted Nivelle and brought Pétain to the top.", "tr": "Matematikçi ve Fransız Savaş Bakanı; Nivelle'den kuşkulandı ve Pétain'i en üst makama taşıdı."}},
+    {"name": {"en": "Raymond Poincaré", "tr": "Raymond Poincaré"}, "role": {"en": "President of France; commuted most of the death sentences passed on mutineers.", "tr": "Fransa Cumhurbaşkanı; isyancılara verilen ölüm cezalarının çoğunu hafifletti."}},
+    {"name": {"en": "Alexander Kerensky", "tr": "Aleksandr Kerenski"}, "role": {"en": "Russian minister of war and the navy from 18 May; toured the front to rally the army.", "tr": "18 Mayıs'tan itibaren Rusya Savaş ve Bahriye Bakanı; orduyu toparlamak için cepheyi dolaştı."}},
+    {"name": {"en": "Pavel Milyukov", "tr": "Pavel Milyukov"}, "role": {"en": "Kadet foreign minister; forced out after his note promising war to “decisive victory”.", "tr": "Kadet partili Dışişleri Bakanı; “kesin zafere” kadar savaş sözü veren notasından sonra görevden ayrıldı."}},
+    {"name": {"en": "John J. Pershing", "tr": "John J. Pershing"}, "role": {"en": "Commander of the American Expeditionary Forces; sailed for Europe on 28 May.", "tr": "Amerikan Seferi Kuvvetleri komutanı; 28 Mayıs'ta Avrupa'ya doğru yola çıktı."}},
+    {"name": {"en": "T. E. Lawrence", "tr": "T. E. Lawrence"}, "role": {"en": "British liaison officer with the Arab forces; set out for Aqaba on 9 May.", "tr": "Arap kuvvetleri yanındaki İngiliz irtibat subayı; 9 Mayıs'ta Akabe yoluna çıktı."}},
+    {"name": {"en": "Auda abu Tayi", "tr": "Auda Ebu Tayi"}, "role": {"en": "Chief of the Abu Tayi Howeitat, whose warriors were the core of the Aqaba expedition.", "tr": "Huveytat'ın Ebu Tayi kolunun şeyhi; savaşçıları Akabe seferinin çekirdeğiydi."}},
+    {"name": {"en": "Luigi Cadorna", "tr": "Luigi Cadorna"}, "role": {"en": "Italian chief of staff; launched the Tenth Battle of the Isonzo.", "tr": "İtalyan Genelkurmay Başkanı; Onuncu Isonzo Muharebesi'ni başlattı."}},
+    {"name": {"en": "Cemal Paşa", "tr": "Cemal Paşa"}, "role": {"en": "Governor of Syria and commander of the Ottoman Fourth Army, based in Damascus.", "tr": "Şam'da oturan Suriye valisi ve Osmanlı 4. Ordu komutanı."}},
+    {"name": {"en": "Enver Paşa", "tr": "Enver Paşa"}, "role": {"en": "Ottoman war minister; planned a campaign to retake Baghdad with German help.", "tr": "Harbiye Nazırı ve Başkomutan Vekili; Bağdat'ı Alman yardımıyla geri almayı planladı."}}
+  ],
+  "glossary": [
+    {"term": {"en": "Collective indiscipline", "tr": "Toplu disiplinsizlik"},
+     "definition": {"en": "The French army's official term for the 1917 mutinies: refusals by groups of soldiers to obey orders, above all orders to go up the line.", "tr": "Fransız ordusunun 1917 isyanları için kullandığı resmî terim: asker gruplarının emirlere, özellikle cepheye çıkma emrine uymayı reddetmesi."}},
+    {"term": {"en": "Poilu", "tr": "Poilu"},
+     "definition": {"en": "“Hairy one”: the nickname of the French front-line soldier, from the beards and moustaches of men long in the trenches.", "tr": "“Kıllı”: uzun süre siperde kalan askerlerin sakal ve bıyıklarından gelen, Fransız cephe askerine verilen lakap."}},
+    {"term": {"en": "Convoy", "tr": "Konvoy"},
+     "definition": {"en": "A group of merchant ships sailing together under the protection of warships, instead of each sailing alone.", "tr": "Her biri tek başına seyretmek yerine savaş gemilerinin koruması altında birlikte seyreden ticaret gemileri grubu."}},
+    {"term": {"en": "Selective service", "tr": "Seçici hizmet"},
+     "definition": {"en": "The American draft of 1917: every man of military age registered, and local civilian boards decided who would serve and who was exempted.", "tr": "1917 Amerikan askerlik sistemi: askerlik çağındaki her erkek kayıt yaptırır, kimin askere alınacağına ve kimin muaf tutulacağına yerel sivil kurullar karar verirdi."}},
+    {"term": {"en": "Gotha", "tr": "Gotha"},
+     "definition": {"en": "A German twin-engined heavy bomber, named after the firm that built it, used from May 1917 in daylight raids on England.", "tr": "Adını üreticisinden alan, Mayıs 1917'den itibaren İngiltere'ye gündüz akınlarında kullanılan çift motorlu Alman ağır bombardıman uçağı."}},
+    {"term": {"en": "Yıldırım", "tr": "Yıldırım"},
+     "definition": {"en": "“Lightning”: the name of the Ottoman–German army group formed in 1917, recalling Sultan Bayezid I, known as Yıldırım.", "tr": "1917'de kurulan Osmanlı-Alman ordular grubunun adı; “Yıldırım” lakabıyla anılan Sultan I. Bayezid'e gönderme yapar."}}
+  ],
+  "sources": [
+    {"type": "book", "author": "Guy Pedroncini", "title": "Les Mutineries de 1917", "year": "1967", "publisher": "Presses Universitaires de France"},
+    {"type": "book", "author": "Leonard V. Smith", "title": "Between Mutiny and Obedience: The Case of the French Fifth Infantry Division during World War I", "year": "1994", "publisher": "Princeton University Press"},
+    {"type": "book", "author": "André Loez", "title": "14-18. Les refus de la guerre: une histoire des mutins", "year": "2010", "publisher": "Gallimard"},
+    {"type": "book", "author": "Leonard V. Smith, Stéphane Audoin-Rouzeau and Annette Becker", "title": "France and the Great War, 1914–1918", "year": "2003", "publisher": "Cambridge University Press"},
+    {"type": "book", "author": "Elizabeth Greenhalgh", "title": "The French Army and the First World War", "year": "2014", "publisher": "Cambridge University Press"},
+    {"type": "book", "author": "Robert A. Doughty", "title": "Pyrrhic Victory: French Strategy and Operations in the Great War", "year": "2005", "publisher": "Belknap Press of Harvard University Press"},
+    {"type": "book", "author": "David Stevenson", "title": "1917: War, Peace, and Revolution", "year": "2017", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "Hew Strachan", "title": "The First World War", "year": "2003", "publisher": "Simon & Schuster"},
+    {"type": "book", "author": "David M. Kennedy", "title": "Over Here: The First World War and American Society", "year": "1980", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "Frank E. Vandiver", "title": "Black Jack: The Life and Times of John J. Pershing", "year": "1977", "publisher": "Texas A&M University Press"},
+    {"type": "book", "author": "Arthur J. Marder", "title": "From the Dreadnought to Scapa Flow, Vol. IV: 1917, Year of Crisis", "year": "1969", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "Paul G. Halpern", "title": "A Naval History of World War I", "year": "1994", "publisher": "Naval Institute Press"},
+    {"type": "book", "author": "Mark Thompson", "title": "The White War: Life and Death on the Italian Front 1915–1919", "year": "2008", "publisher": "Faber and Faber"},
+    {"type": "book", "author": "Christopher Cole and E. F. Cheesman", "title": "The Air Defence of Britain 1914–1918", "year": "1984", "publisher": "Putnam"},
+    {"type": "book", "author": "Neil Hanson", "title": "First Blitz: The Secret German Plan to Raze London to the Ground in 1918", "year": "2008", "publisher": "Doubleday"},
+    {"type": "book", "author": "Orlando Figes", "title": "A People's Tragedy: The Russian Revolution 1891–1924", "year": "1996", "publisher": "Jonathan Cape"},
+    {"type": "book", "author": "Richard Pipes", "title": "The Russian Revolution", "year": "1990", "publisher": "Alfred A. Knopf"},
+    {"type": "book", "author": "S. A. Smith", "title": "Russia in Revolution: An Empire in Crisis, 1890–1928", "year": "2017", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "Pieter M. Judson", "title": "The Habsburg Empire: A New History", "year": "2016", "publisher": "Belknap Press of Harvard University Press"},
+    {"type": "book", "author": "T. E. Lawrence", "title": "Seven Pillars of Wisdom", "year": "1935", "publisher": "Jonathan Cape"},
+    {"type": "book", "author": "Scott Anderson", "title": "Lawrence in Arabia: War, Deceit, Imperial Folly and the Making of the Modern Middle East", "year": "2013", "publisher": "Doubleday"},
+    {"type": "book", "author": "Eugene Rogan", "title": "The Fall of the Ottomans: The Great War in the Middle East", "year": "2015", "publisher": "Basic Books"},
+    {"type": "book", "author": "Edward J. Erickson", "title": "Ordered to Die: A History of the Ottoman Army in the First World War", "year": "2001", "publisher": "Greenwood Press"},
+    {"type": "book", "author": "Melanie S. Tanielian", "title": "The Charity of War: Famine, Humanitarian Aid, and World War I in the Middle East", "year": "2017", "publisher": "Stanford University Press"},
+    {"type": "document", "title": "Selective Service Act of 18 May 1917 (40 Stat. 76)"},
+    {"type": "document", "title": "Woodrow Wilson, Proclamation of 18 May 1917 on registration under the Selective Service Act"},
+    {"type": "document", "title": "General Philippe Pétain, Directive No. 1, 19 May 1917"},
+    {"type": "document", "title": "P. N. Milyukov, note to the Allied governments, 18 April (1 May) 1917"},
+    {"type": "document", "title": "Declaration of the first coalition Provisional Government, 5 (18) May 1917"},
+    {"type": "document", "title": "The May Declaration of the Yugoslav Club in the Austrian Reichsrat, 30 May 1917"}
+  ],
+  "film": {
+    "title": {"en": "The Soldiers' Strike", "tr": "Siperlerde Grev"},
+    "logline": {
+      "en": "After a failed offensive, French soldiers refuse to be sent to their deaths, and a cautious general sets out to win back an army.",
+      "tr": "Başarısız bir taarruzun ardından Fransız askerleri ölüme sürülmeyi reddediyor; temkinli bir general de bir orduyu yeniden kazanmaya girişiyor."
+    },
+    "focus": "The French army mutinies of May–June 1917 and Pétain's response: the month's defining development, when the largest Allied army in the west refused to be spent in further futile offensives. The film moves from Nivelle's failed attack to a battalion's refusal, the spread of the movement, Pétain's appointment, directive and visits, the limited repression, and the quiet front that the Germans never saw through. The only sung character lines are verses of the anonymous Chanson de Craonne; everything else is narration or captions (Nivelle's order of the day, the slogan recorded in army reports), because no reliable verbatim words of individual mutineers or of Pétain on his visits are used.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "Chemin des Dames: a flooded French front-line trench below the ridge near Craonne, just before the attack",
+        "place": {"en": "Chemin des Dames", "tr": "Chemin des Dames"},
+        "date": "1917-04-16",
+        "time": "dawn",
+        "weather": "snow",
+        "visual": "Blue-grey light before dawn; sleet slants across a flooded trench. Poilus in horizon-blue greatcoats and Adrian helmets crouch shoulder to shoulder, bayonets fixed, breath steaming. A lieutenant reads a typed paper by the light of a shielded lantern; close-up of the order of the day, its ink running in the sleet. Whistles shrill and the men climb out; the camera rises with them to reveal the black ridge ahead, stitched with the flicker of machine guns. Dissolve to the same slope at dusk: empty, smoking, silent.",
+        "cast": [],
+        "lines": [
+          {"who": "caption", "en": "Chemin des Dames, 16 April 1917, 6 a.m.", "tr": "Chemin des Dames, 16 Nisan 1917, sabah 6.00"},
+          {"who": "caption", "en": "“The hour has come! Confidence! Courage! Long live France!” (General Nivelle's order of the day)", "tr": "“Saat geldi! Güven! Cesaret! Yaşasın Fransa!” (General Nivelle'in günlük emri)", "source": "Nivelle's order of the day for the offensive of 16 April 1917", "reliability": "documented"},
+          {"who": "narrator", "en": "Nivelle had promised to break the German front within two days. The ridge held.", "tr": "Nivelle Alman cephesini iki gün içinde yaracağına söz vermişti. Sırt düşmedi."},
+          {"who": "narrator", "en": "By the end of April well over 100,000 Frenchmen had been killed, wounded or gone missing, and the promised breakthrough had not come.", "tr": "Nisan sonuna kadar 100.000'i çok aşan Fransız askeri ölmüş, yaralanmış ya da kaybolmuştu; vaat edilen yarma ise gelmemişti."}
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "A shattered village behind the Aisne front: the square before the church, where a battalion has been ordered to fall in for the march back to the line",
+        "place": {"en": "Behind the Aisne front", "tr": "Aisne cephesinin gerisi"},
+        "date": "1917-05",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Low cloud over a village of broken roofs. A battalion in faded horizon blue has been ordered to fall in with full packs for the march back to the trenches. Instead the men drift into the square in knots, rifles slung, some sitting on the steps of the fountain, packs dumped on the cobbles. A bugle sounds; no one moves. A young lieutenant pleads, then falls silent. Somewhere a voice starts to sing, and the song spreads from group to group across the square.",
+        "cast": [
+          {"id": "soldiers", "name": "Soldiers of a French infantry battalion", "look": "poilus in faded horizon-blue greatcoats and puttees, Adrian helmets or soft caps, many bearded and hollow-eyed, packs on the ground"}
+        ],
+        "lines": [
+          {"who": "caption", "en": "Behind the Aisne front, late May 1917", "tr": "Aisne cephesinin gerisi, Mayıs 1917 sonu"},
+          {"who": "narrator", "en": "Ordered back to the line, battalion after battalion refused. Most said they would hold their trenches, but would not attack again.", "tr": "Cepheye dönmeleri emredilen taburlar birbiri ardına reddetti. Çoğu siperlerini tutacaklarını, ama bir daha taarruza kalkmayacaklarını söyledi."},
+          {"who": "soldiers", "en": "Farewell life, farewell love, farewell to all the women…", "tr": "Elveda hayat, elveda aşk, elveda bütün kadınlar…", "source": "La Chanson de Craonne, anonymous soldiers' song of 1917; text printed in Lefebvre and Vaillant-Couturier, La Guerre des soldats (1919)", "reliability": "reported"},
+          {"who": "soldiers", "en": "It's at Craonne, on the plateau, that we're to leave our skins, for we are all condemned: we are the sacrificed.", "tr": "Craonne'da, o yaylada bırakacağız canımızı; çünkü hepimiz mahkûmuz, kurban edilenler biziz.", "source": "La Chanson de Craonne, anonymous soldiers' song of 1917; text printed in Lefebvre and Vaillant-Couturier, La Guerre des soldats (1919)", "reliability": "reported"}
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "A railway yard behind the lines at night, crowded with soldiers",
+        "place": {"en": "Aisne front, a railway yard", "tr": "Aisne cephesi, bir demiryolu istasyonu"},
+        "date": "1917-06",
+        "time": "night",
+        "weather": "rain",
+        "visual": "Night rain drums on the roofs of a railway yard. Several hundred soldiers crowd the platforms; a red cloth tied to a rifle catches the glow of a signal lamp. Men clamber onto the steps of a stationary train while others argue with a knot of officers under a dripping awning. A fist goes up and the crowd roars. High wide shot: the glowing firebox of the engine, the dark mass of men, and the wet rails running away into the night toward Paris.",
+        "cast": [],
+        "lines": [
+          {"who": "caption", "en": "Recorded in army reports: “Down with the war!”", "tr": "Ordu raporlarına geçen slogan: “Kahrolsun savaş!”", "source": "French army reports on the mutinies, May–June 1917, as cited by Pedroncini (1967) and Loez (2010)", "reliability": "documented"},
+          {"who": "narrator", "en": "Some talked of going to Paris to put their case to the deputies. There were red flags and the Internationale, but little violence against officers.", "tr": "Bazıları davalarını milletvekillerine anlatmak için Paris'e gitmekten söz etti. Kızıl bayraklar ve Enternasyonal vardı, ama subaylara karşı şiddet pek azdı."},
+          {"who": "narrator", "en": "By one careful count, incidents touched 68 of the army's 110 divisions. Perhaps 30,000 to 40,000 men took an active part.", "tr": "Titiz bir sayıma göre olaylar ordunun 110 tümeninden 68'ini etkiledi. Belki 30.000 ile 40.000 arası asker olaylara fiilen katıldı."}
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "French General Headquarters at Compiègne: Pétain's office in the château at night",
+        "place": {"en": "Compiègne", "tr": "Compiègne"},
+        "date": "1917-05-19",
+        "time": "night",
+        "weather": "rain",
+        "visual": "Night in a high-ceilinged room of the château at Compiègne. Rain streams down tall windows. Pétain, erect and pale, stands alone before a wall map of the front studded with coloured pins, a single desk lamp throwing his shadow huge across it. He sits, uncaps a pen and writes in a small, precise hand. Close-up: the heading of the paper, Directive No. 1.",
+        "cast": [
+          {"id": "petain", "name": "General Philippe Pétain", "look": "61, tall and erect, pale blue eyes, white moustache, balding; horizon-blue tunic with general's stars, kepi with gold oak leaves lying on the desk; cold, reserved manner"}
+        ],
+        "lines": [
+          {"who": "narrator", "en": "On 15 May Pétain, the defender of Verdun, replaced Nivelle. He had opposed the offensive from the start.", "tr": "15 Mayıs'ta Verdun'un savunucusu Pétain, Nivelle'in yerini aldı. Taarruza en başından beri karşı çıkmıştı."},
+          {"who": "narrator", "en": "His first directive ended the hunt for a breakthrough: only limited attacks, with massive artillery, at the lowest possible cost.", "tr": "İlk direktifi yarma arayışına son verdi: yalnızca güçlü topçu desteğine dayanan, en düşük bedelle yapılacak sınırlı saldırılar."},
+          {"who": "narrator", "en": "A phrase long attributed to him summed up the policy: he was waiting for the Americans and the tanks.", "tr": "Uzun zamandır ona atfedilen bir söz bu politikayı özetler: Amerikalıları ve tankları bekliyordu."}
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "A divisional rest camp in open country behind the front",
+        "place": {"en": "Champagne, behind the front", "tr": "Şampanya, cephe gerisi"},
+        "date": "1917-06",
+        "time": "day",
+        "weather": "clear",
+        "visual": "Pale sunshine over a field of tents and wooden huts. A staff car stops; Pétain steps out and walks slowly along ranks of silent, wary soldiers, looking each man in the face. He stops at a field kitchen, lifts the lid of a steaming cauldron and questions the cook. Then he stands among a loose circle of men, hands clasped behind his back, listening while one of them speaks. Wide shot: the circle of blue figures in the open field, the general at its centre.",
+        "cast": [
+          {"id": "petain", "name": "General Philippe Pétain", "look": "61, tall and erect, white moustache, horizon-blue greatcoat and kepi with gold oak leaves, gloves in hand"}
+        ],
+        "lines": [
+          {"who": "narrator", "en": "Pétain went from division to division, dozens of them, to see the camps and hear the men's complaints for himself.", "tr": "Pétain kampları görmek ve askerlerin şikâyetlerini kendi kulaklarıyla duymak için tümen tümen dolaştı; onlarcasını ziyaret etti."},
+          {"who": "narrator", "en": "Leave came regularly again, with more trains. Rest camps, rations and field kitchens were improved, and officers were told to explain and to listen.", "tr": "İzinler yeniden düzenli verilmeye başladı, trenler artırıldı. Dinlenme kampları, erzak ve seyyar mutfaklar iyileştirildi; subaylara açıklamaları ve dinlemeleri söylendi."}
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "A court-martial in a requisitioned village schoolroom; then an office in the Élysée Palace in Paris",
+        "place": {"en": "Behind the front; Paris", "tr": "Cephe gerisi; Paris"},
+        "date": "1917-06",
+        "time": "night",
+        "weather": "rain",
+        "visual": "A schoolroom lit by oil lamps, the children's slates still hanging on the wall. Five officers sit behind a table covered with a grey army blanket; a bareheaded soldier stands before them, guards at the door. The presiding officer reads a verdict we do not hear. Cut to Paris: in a quiet office, President Poincaré, small and bearded, reads a file under a green-shaded lamp, pauses, and signs. The camera settles on the pen lifting from the paper.",
+        "cast": [
+          {"id": "poincare", "name": "President Raymond Poincaré", "look": "56, short and compact, neat grey pointed beard, dark suit, reading glasses"}
+        ],
+        "lines": [
+          {"who": "narrator", "en": "The repression was real but limited. Courts-martial convicted 3,427 men and passed 554 death sentences.", "tr": "Cezalandırma gerçekti ama sınırlıydı. Askerî mahkemeler 3.427 kişiyi mahkûm etti ve 554 ölüm cezası verdi."},
+          {"who": "narrator", "en": "President Poincaré commuted most of them. Estimates of the men actually shot range from under thirty to about fifty.", "tr": "Cumhurbaşkanı Poincaré bu cezaların çoğunu hafifletti. Gerçekten kurşuna dizilenlerin sayısına ilişkin tahminler otuzdan az ile elli kadar arasında değişir."}
+        ]
+      },
+      {
+        "id": "s7",
+        "setting": "A quiet stretch of French front-line trench on the Chemin des Dames",
+        "place": {"en": "Chemin des Dames", "tr": "Chemin des Dames"},
+        "date": "1917-06",
+        "time": "dusk",
+        "weather": "fog",
+        "visual": "Dusk, and mist rising along a quiet stretch of trench. A sentry in horizon blue stands on the fire step, rifle ready, eyes fixed on the German wire. Behind him men eat from mess tins and write letters by candlelight at the mouth of a dugout. The camera pulls back and up until the trench is a thin dark line across the ridge, and the fog closes over it.",
+        "cast": [],
+        "lines": [
+          {"who": "narrator", "en": "The front held. The Germans never grasped how close the French army had come to breaking.", "tr": "Cephe dayandı. Almanlar Fransız ordusunun kırılmaya ne kadar yaklaştığını hiçbir zaman tam olarak kavrayamadı."},
+          {"who": "narrator", "en": "For the rest of 1917 France would attack only where success was cheap and certain. The main weight of the war in the west passed to the British.", "tr": "1917'nin geri kalanında Fransa yalnızca başarının ucuz ve kesin olduğu yerlerde saldıracaktı. Batı'daki savaşın asıl yükü İngilizlere geçti."}
+        ]
+      }
+    ]
+  }
+}

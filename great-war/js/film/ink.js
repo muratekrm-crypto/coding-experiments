@@ -52,8 +52,13 @@ varying vec3 vInkWorld;
 uniform float uHatchScale, uHatchAmt, uShadowCut, uShadowSoft, uPosterize, uRimAmt, uSpecBoost;
 uniform vec3 uRimColor, uInkColor, uRimDir;
 uniform float uLightScale, uDebugL;
-uniform float uMatHatch, uMatHatchAmt, uMatInk, uMatRim;
+uniform float uMatHatch, uMatHatchAmt, uMatInk, uMatRim, uMatPoster;
 uniform sampler2D uTAM;
+uniform sampler2D uFaceMap;
+float inkCatch = 0.0;
+#if INK_FACE == 1
+varying vec3 vFacePos; varying vec3 vFaceN;
+#endif
 float tamSample(vec3 p, vec3 bw, float d) {
   vec4 t = texture2D(uTAM, p.zy) * bw.x + texture2D(uTAM, p.xz + 0.31) * bw.y + texture2D(uTAM, p.xy + 0.67) * bw.z;
   float lv = clamp(d, 0.0, 1.0) * 4.0;
@@ -166,9 +171,11 @@ const FRAG_MAIN = /* glsl */ `
   float nz = (inkNoise(vInkObj * 14.0) - 0.5) * 0.7 + (inkNoise(vInkObj * 3.0) - 0.5) * 0.3;
   float Ln = L * (1.0 + nz * 0.12);
   float c0 = uShadowCut, c1 = uShadowCut * 2.8;
-  // soft-banded tone: half posterised, half continuous
-  float q = floor(Ln * 4.0 + 0.5) / 4.0;
-  float tone = mix(Ln, q, uPosterize * 0.6);
+  // banded tone: posterised into three steps with slightly soft, hand-inked edges
+  float lv = Ln * 3.0;
+  float fl = floor(lv);
+  float qs = (fl + smoothstep(0.42, 0.58, lv - fl)) / 3.0;
+  float tone = mix(Ln, qs, clamp(uPosterize * 0.6 * uMatPoster, 0.0, 1.0));
   tone = max(tone, 0.16) * 0.95 + max(L - 1.4, 0.0) * 0.5;
   vec3 col = inkAlb * inkTint * tone;
   // hand-drawn hatching strokes (tonal art map) in the shadow tones
@@ -191,9 +198,24 @@ const FRAG_MAIN = /* glsl */ `
   float rim = smoothstep(0.62, 0.7, 1.0 - ndv) * rimMask;
   col += uRimColor * rim * uRimAmt * uMatRim;
   col += totalEmissiveRadiance;
+  col += vec3(0.9, 0.9, 0.95) * inkCatch * (0.35 + 0.65 * smoothstep(0.1, 0.5, L));
   if (uDebugL > 0.5) col = vec3(L * 0.5, Lr * uLightScale * 0.25, 0.0);
   outgoingLight = col;
 }
+`;
+
+// Drawn face (face.js): projected from the front in head space, laid over the skin albedo.
+const FACE_FRAG = /* glsl */ `
+#if INK_FACE == 1
+  {
+    vec2 fuv = vec2(0.5 + vFacePos.x / 0.24, (vFacePos.y + 0.15) / 0.28);
+    float front = smoothstep(0.05, 0.4, normalize(vFaceN).z) * step(0.0, vFacePos.z);
+    vec4 fm = texture2D(uFaceMap, fuv);
+    float fa = fm.a * front * step(0.0, fuv.x) * step(fuv.x, 1.0) * step(0.0, fuv.y) * step(fuv.y, 1.0);
+    diffuseColor.rgb = mix(diffuseColor.rgb, fm.rgb, fa);
+    inkCatch = step(2.9, fm.r + fm.g + fm.b) * fa;
+  }
+#endif
 `;
 
 let uid = 0;
@@ -215,7 +237,7 @@ export function inkMaterial(opts = {}) {
     vertexColors: opts.vertexColors ?? false,
   });
   const pat = { planks: 1, bricks: 2, stone: 3, panels: 4, wallpaper: 5, tiles: 6, plaster: 7, hair: 8 }[opts.pattern] ?? 0;
-  m.defines = { INK_PATTERN: pat };
+  m.defines = { INK_PATTERN: pat, INK_FACE: opts.faceMap ? 1 : 0 };
   const matU = {
     uPatScale: { value: opts.patScale ?? 1 },
     uPaint: { value: opts.paint ?? 0.12 },
@@ -224,6 +246,8 @@ export function inkMaterial(opts = {}) {
     uMatHatchAmt: { value: opts.hatchAmt ?? 1 },
     uMatInk: { value: opts.ink ?? 1 },
     uMatRim: { value: opts.rim ?? 0 },
+    uMatPoster: { value: opts.poster ?? 1 },
+    uFaceMap: { value: opts.faceMap ?? null },
   };
   m.userData.ink = matU;
   m.userData.lineW = opts.lineW ?? 1;
@@ -234,11 +258,15 @@ export function inkMaterial(opts = {}) {
       .replace("#include <common>", "#include <common>\n" + VERT_PARS + (vx ? vx.pars : ""))
       .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\n" + VERT_MAIN);
     if (vx) shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n" + vx.begin);
+    if (opts.faceMap) shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vFacePos; varying vec3 vFaceN;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvFacePos = position; vFaceN = normal;");
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\n" + FRAG_PARS)
+      .replace("#include <color_fragment>", "#include <color_fragment>\n" + FACE_FRAG)
       .replace("#include <opaque_fragment>", FRAG_MAIN + "\n#include <opaque_fragment>");
   };
-  m.customProgramCacheKey = () => "ink-v4-" + pat + (vx ? "-" + (vx.key || "vx") : "");
+  m.customProgramCacheKey = () => "ink-v6-" + pat + (opts.faceMap ? "-face" : "") + (vx ? "-" + (vx.key || "vx") : "");
   m.name = opts.name || `ink${uid++}`;
   return m;
 }

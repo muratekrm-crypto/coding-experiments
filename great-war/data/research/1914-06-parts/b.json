@@ -1,0 +1,81 @@
+{
+  "events": [
+    {
+      "date": "1914-05/1914-06-11",
+      "place": {"en": "London and Berlin", "tr": "Londra ve Berlin"},
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {"en": "Secret Anglo-Russian naval talks, and a leak to Berlin", "tr": "Gizli İngiliz-Rus deniz görüşmeleri ve Berlin'e sızan belgeler"},
+      "body": {
+        "en": "In spring 1914 Russia pressed Britain to turn the loose Triple Entente into something firmer. The Foreign Secretary, Sir Edward Grey, agreed to naval conversations between the Admiralty and the Russian naval staff, on the model of the talks Britain had held with France since 1912. They were meant to be secret, and they had barely begun. But a Baltic German diplomat at the Russian embassy in London, Benno von Siebert, was passing the embassy's papers to Berlin. In May the German press hinted at an Anglo-Russian naval convention. On 11 June, asked about it in the House of Commons, Grey replied that no such negotiations were in progress. In Berlin, where the leaked documents had reached Chancellor Theobald von Bethmann Hollweg, the answer confirmed the worst suspicions. Bethmann had hoped that better relations with Britain would loosen Germany's ‘encirclement’. Now he doubted that Britain would hold Russia back in a crisis.",
+        "tr": "1914 baharında Rusya, gevşek Üçlü İtilaf'ı daha sağlam bir bağa dönüştürmek için İngiltere'yi sıkıştırıyordu. Dışişleri Bakanı Sir Edward Grey, İngiltere'nin 1912'den beri Fransa ile yürüttüğü görüşmeleri örnek alarak Amirallik ile Rus deniz kurmayları arasında görüşmeler yapılmasını kabul etti. Görüşmeler gizli olacaktı ve henüz başlamıştı. Ne var ki Rusya'nın Londra Büyükelçiliği'nde görevli Baltık Almanı bir diplomat, Benno von Siebert, elçiliğin belgelerini Berlin'e aktarıyordu. Mayıs ayında Alman basını bir İngiliz-Rus deniz anlaşmasından söz etti. 11 Haziran'da Avam Kamarası'nda bu konuda soru yöneltilen Grey, böyle bir müzakerenin sürmediğini söyledi. Sızdırılan belgelerin Başbakan Theobald von Bethmann-Hollweg'in önüne geldiği Berlin'de bu yanıt en kötü şüpheleri doğruladı. Bethmann, İngiltere ile ilişkilerin düzelmesinin Almanya'nın “kuşatılmışlığını” gevşeteceğini ummuştu. Artık bir kriz anında İngiltere'nin Rusya'yı frenleyeceğinden kuşku duyuyordu."
+      }
+    },
+    {
+      "date": "1914-05/1914-06",
+      "place": {"en": "Eastern Thrace and the Aegean coast", "tr": "Doğu Trakya ve Ege kıyıları"},
+      "front": "humanitarian",
+      "importance": 2,
+      "title": {"en": "Ottoman Greeks driven from the Aegean coast", "tr": "Osmanlı Rumları Ege kıyılarından sürülüyor"},
+      "body": {
+        "en": "Since the Balkan Wars, hundreds of thousands of Muslim refugees (*muhacir*) from Macedonia and Thrace had poured into Ottoman lands, many bringing accounts of massacre and expulsion. In the first half of 1914 the Unionist government answered with a policy of its own. First in Eastern Thrace, then along the Aegean coast around Smyrna (İzmir), local officials, party organisers and armed irregular bands pressed Greek Orthodox villagers to leave through boycotts, threats and violence, and settled Muslim refugees in their place. In mid-June the Greek townspeople of Old Phocaea (Eski Foça), north of Smyrna, fled by sea after attacks by armed bands. Estimates of the Ottoman Greeks who left for Greece in 1914 range from about 100,000 to 150,000 or more, and others were moved inland. Athens protested, and talk of war revived. The two governments then began to discuss a voluntary exchange of Greek and Muslim populations under a mixed commission, but the European war cut the talks short.",
+        "tr": "Balkan Savaşları'ndan bu yana Makedonya ve Trakya'dan yüz binlerce Müslüman muhacir, çoğu katliam ve sürgün anlatılarıyla birlikte Osmanlı topraklarına akmıştı. 1914'ün ilk yarısında İttihatçı yönetim buna kendi politikasıyla karşılık verdi. Önce Doğu Trakya'da, ardından İzmir çevresindeki Ege kıyılarında yerel yöneticiler, cemiyetin örgütçüleri ve silahlı çeteler boykot, tehdit ve şiddet yoluyla Rum köylülerini göçe zorladı; boşalan köylere Müslüman muhacirler yerleştirildi. Haziran ortasında İzmir'in kuzeyindeki Eski Foça'nın Rum ahalisi, çetelerin saldırıları üzerine denizden kaçtı. 1914'te Yunanistan'a giden Osmanlı Rumlarının sayısına ilişkin tahminler yaklaşık 100.000 ile 150.000'in üzeri arasında değişir; bir kısmı da iç bölgelere nakledildi. Atina protesto etti ve savaş sözleri yeniden dolaşmaya başladı. Ardından iki hükümet, karma bir komisyonun gözetiminde gönüllü bir Rum-Müslüman nüfus mübadelesini görüşmeye başladı; ancak Avrupa savaşı bu görüşmeleri yarıda bıraktı."
+      }
+    },
+    {
+      "date": "1914-06-07/1914-06-14",
+      "place": {"en": "Ancona, the Marche and Romagna", "tr": "Ankona, Marche ve Romagna"},
+      "front": "politics",
+      "importance": 1,
+      "title": {"en": "Italy's ‘Red Week’", "tr": "İtalya'da “Kızıl Hafta”"},
+      "body": {
+        "en": "On Sunday 7 June, the Festa dello Statuto, Italy's constitution day, anarchists and republicans held an anti-militarist rally in Ancona. As the crowd dispersed, police opened fire and killed three young men. The anarchist Errico Malatesta and the young republican Pietro Nenni helped to spread the protest, and the socialist trade unions called a general strike across the country. In the Marche and Romagna rebels cut telegraph wires, occupied town halls and in a few places proclaimed local republics. The unions called off the strike after two days, and troops restored order within the week. Benito Mussolini, then the fiery editor of the socialist daily *Avanti!*, cheered the rising on. The ‘Red Week’ (*Settimana rossa*) shook Antonio Salandra's government, in office only since March, and showed how deeply divided Italy was. Its partners in the Triple Alliance, Germany and Austria-Hungary, took note.",
+        "tr": "7 Haziran Pazar günü, İtalya'nın anayasa bayramı Festa dello Statuto'da, anarşistler ve cumhuriyetçiler Ankona'da militarizm karşıtı bir miting düzenledi. Kalabalık dağılırken polis ateş açtı ve üç genç öldü. Anarşist Errico Malatesta ile genç cumhuriyetçi Pietro Nenni öfkenin yayılmasına öncülük etti; sosyalist sendikalar bütün ülkede genel grev ilan etti. Marche ve Romagna bölgelerinde isyancılar telgraf tellerini kesti, belediye binalarını işgal etti, birkaç kasabada yerel cumhuriyet bile ilan edildi. Sendikalar grevi iki gün sonra geri çekti; askerler bir hafta içinde düzeni yeniden sağladı. O sırada sosyalist Avanti! gazetesinin ateşli yayın yönetmeni olan Benito Mussolini ayaklanmayı coşkuyla alkışladı. “Kızıl Hafta” (Settimana rossa), ancak Mart ayında iş başına gelmiş olan Antonio Salandra hükümetini sarstı ve İtalya'nın ne denli bölünmüş olduğunu gösterdi. Üçlü İttifak'taki ortakları Almanya ve Avusturya-Macaristan da bunu not etti."
+      }
+    },
+    {
+      "date": "1914-06-12/1914-06-13",
+      "place": {"en": "Konopiště, Bohemia", "tr": "Konopiště, Bohemya"},
+      "front": "diplomacy",
+      "importance": 1,
+      "title": {"en": "The Kaiser visits the Archduke at Konopiště", "tr": "Kayzer, Konopiště'de Arşidük'ü ziyaret ediyor"},
+      "body": {
+        "en": "On 12–13 June Wilhelm II visited Archduke Franz Ferdinand at Konopiště, his castle south of Prague, famous for its rose gardens. Grand Admiral Alfred von Tirpitz came too, officially to see the gardens. The friendship between the Kaiser and the heir to the Habsburg throne mattered, for Austria-Hungary was Germany's only dependable ally. From the records that survive, the two men talked about the Balkans and about Romania, which was drifting away from its secret alliance with Vienna and Berlin. The Archduke blamed the Hungarian prime minister, István Tisza, whose government treated Hungary's large Romanian minority harshly, for driving Bucharest towards Russia. Nothing in the evidence suggests that a war was planned. During the war, propagandists turned the visit into the legend of a secret ‘Pact of Konopischt’; historians have found no basis for it.",
+        "tr": "12-13 Haziran'da II. Wilhelm, Arşidük Franz Ferdinand'ı Prag'ın güneyindeki, gül bahçeleriyle ünlü Konopiště Şatosu'nda ziyaret etti. Büyükamiral Alfred von Tirpitz de resmî açıklamaya göre bahçeleri görmek için ona eşlik etti. Kayzer ile Habsburg tahtının varisi arasındaki dostluk önemliydi, çünkü Avusturya-Macaristan Almanya'nın güvenebileceği tek müttefikti. Günümüze ulaşan kayıtlara göre iki adam Balkanlar'ı ve Viyana ile Berlin'e gizli bir ittifakla bağlı olduğu hâlde onlardan uzaklaşan Romanya'yı konuştu. Arşidük, Macaristan'daki kalabalık Rumen azınlığa sert davranan Macar Başbakanı István Tisza'yı Bükreş'i Rusya'ya doğru itmekle suçluyordu. Elimizdeki belgelerde bir savaşın planlandığına dair hiçbir iz yok. Savaş yıllarında ise propagandacılar bu ziyareti gizli bir “Konopiště Paktı” efsanesine dönüştürdü; tarihçiler bunu destekleyen hiçbir kanıt bulamadı."
+      }
+    },
+    {
+      "date": "1914-06-13",
+      "place": {"en": "Paris", "tr": "Paris"},
+      "front": "politics",
+      "importance": 2,
+      "title": {"en": "France: Viviani forms a government and keeps the Three-Year Law", "tr": "Fransa: Viviani hükümeti kuruyor, Üç Yıl Kanunu korunuyor"},
+      "body": {
+        "en": "The French elections of April and May 1914 moved the Chamber of Deputies to the left. Socialists and many Radicals had campaigned against the Three-Year Law of 1913, which had lengthened compulsory military service from two years to three so that France could match Germany's growing army. President Raymond Poincaré, who saw the law as vital, struggled to find a premier who would keep it. Alexandre Ribot's cabinet was voted down on its first appearance in the Chamber, on 12 June. On 13 June René Viviani, an independent socialist and a celebrated orator, formed a government after agreeing to leave the law in place. Viviani also took the Foreign Ministry, although he had little experience of diplomacy. The compromise saved three-year service, but it showed how divided France was over the price of security. In July Viviani would travel with Poincaré on a state visit to Russia.",
+        "tr": "Nisan ve Mayıs 1914 seçimleri Fransız Temsilciler Meclisi'ni sola kaydırdı. Sosyalistler ve Radikallerin çoğu, Fransa'nın büyüyen Alman ordusuna yetişebilmesi için zorunlu askerlik süresini iki yıldan üç yıla çıkaran 1913 tarihli Üç Yıl Kanunu'na karşı kampanya yürütmüştü. Kanunu hayati sayan Cumhurbaşkanı Raymond Poincaré, onu koruyacak bir başbakan bulmakta zorlandı. Alexandre Ribot'nun kabinesi 12 Haziran'da Meclis'e ilk çıktığı gün düşürüldü. 13 Haziran'da bağımsız sosyalist ve ünlü bir hatip olan René Viviani, kanuna dokunmamayı kabul ederek hükümeti kurdu. Diplomasi deneyimi pek az olduğu hâlde Dışişleri Bakanlığı'nı da üstlendi. Bu uzlaşma üç yıllık askerliği kurtardı, ama Fransa'nın güvenliğin bedeli konusunda ne kadar bölünmüş olduğunu da gösterdi. Viviani, Temmuz'da Poincaré ile birlikte Rusya'ya resmî ziyarete gidecekti."
+      }
+    },
+    {
+      "date": "1914-06-14",
+      "place": {"en": "Constanța, Romania", "tr": "Köstence, Romanya"},
+      "front": "diplomacy",
+      "importance": 1,
+      "title": {"en": "The Tsar at Constanța: Romania drifts towards Russia", "tr": "Çar Köstence'de: Romanya Rusya'ya yöneliyor"},
+      "body": {
+        "en": "On 14 June Tsar Nicholas II and his family sailed into the Romanian Black Sea port of Constanța to visit the aged King Carol I. Romania had been secretly allied to Austria-Hungary, and through it to Germany, since 1883, but Romanian opinion was growing hostile to Hungary, which ruled nearly three million Romanians in Transylvania. Newspapers speculated about a marriage between the Tsar's eldest daughter, Olga, and Prince Carol, grandson of the King's brother; nothing came of it. The Russian foreign minister, Sergei Sazonov, then took a motor drive with the Romanian prime minister, Ion I. C. Brătianu, across the border into Transylvania, on Hungarian soil. To Vienna the visit looked like proof that Romania was slipping away and that Russia was building a Balkan bloc against the monarchy. Restoring Austro-Hungarian influence in the region became the theme of the policy memorandum then being drafted on the Ballhausplatz.",
+        "tr": "14 Haziran'da Çar II. Nikolay ve ailesi, yaşlı Kral I. Carol'u ziyaret etmek için Romanya'nın Karadeniz limanı Köstence'ye geldi. Romanya 1883'ten beri Avusturya-Macaristan ile, onun aracılığıyla da Almanya ile gizlice müttefikti; ama Rumen kamuoyu, Erdel'de yaklaşık üç milyon Rumen'i yöneten Macaristan'a gitgide daha çok düşman oluyordu. Gazeteler Çar'ın büyük kızı Olga ile Kral'ın kardeşinin torunu Prens Carol arasında bir evlilikten söz etti; ama bu gerçekleşmedi. Rus Dışişleri Bakanı Sergey Sazonov ise Romanya Başbakanı Ion I. C. Brătianu ile birlikte otomobille sınırı geçip Macar toprağı olan Erdel'de bir gezinti yaptı. Viyana'ya göre bu ziyaret, Romanya'nın elden kaydığının ve Rusya'nın Avusturya-Macaristan'a karşı bir Balkan bloku kurduğunun kanıtıydı. O günlerde Ballhausplatz'da hazırlanan politika muhtırasının ana konusu da bölgede Avusturya-Macaristan nüfuzunu yeniden kurmaktı."
+      }
+    },
+    {
+      "date": "1914-06-15",
+      "place": {"en": "London", "tr": "Londra"},
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {"en": "Britain and Germany settle the Baghdad Railway", "tr": "İngiltere ile Almanya Bağdat Demiryolu'nda uzlaşıyor"},
+      "body": {
+        "en": "On 15 June British and German negotiators in London initialled an agreement on the Baghdad Railway, the German-financed line that was to link Constantinople with Baghdad. For more than a decade Britain had feared that it would carry German influence to the Persian Gulf and the approaches to India. Now Germany accepted that the line would end at Basra and would not reach the Gulf coast without British consent, and it recognised Britain's special position in the Gulf; Britain in turn dropped its opposition to the railway. The deal completed a set of agreements that the Ottoman envoy İbrahim Hakkı Pasha had negotiated in London since 1913, including British consent to higher Ottoman customs duties. Together with a 1913 agreement on Portugal's African colonies, it suggested that Britain and Germany could settle their imperial rivalries by bargaining. It was never ratified: the war came first.",
+        "tr": "15 Haziran'da İngiliz ve Alman müzakereciler Londra'da, Alman sermayesiyle yapılan ve İstanbul'u Bağdat'a bağlayacak olan Bağdat Demiryolu hakkında bir anlaşmayı parafe etti. İngiltere on yılı aşkın bir süredir bu hattın Alman nüfuzunu Basra Körfezi'ne ve Hindistan yollarına taşıyacağından korkuyordu. Artık Almanya, hattın Basra'da son bulacağını, İngiltere'nin rızası olmadan Körfez kıyısına uzanmayacağını kabul ediyor, İngiltere'nin Körfez'deki özel konumunu tanıyordu; İngiltere de karşılığında demiryoluna muhalefetinden vazgeçiyordu. Bu uzlaşma, Osmanlı temsilcisi İbrahim Hakkı Paşa'nın 1913'ten beri Londra'da yürüttüğü ve İngiltere'nin Osmanlı gümrük vergilerinin artırılmasına onay vermesini de içeren görüşmeleri tamamlıyordu. Portekiz'in Afrika sömürgeleri üzerine 1913'te varılan anlaşmayla birlikte, İngiltere ile Almanya'nın emperyal rekabetlerini pazarlıkla çözebileceğini gösteriyordu. Anlaşma hiçbir zaman onaylanmadı: Savaş ondan önce geldi."
+      }
+    }
+  ]
+}

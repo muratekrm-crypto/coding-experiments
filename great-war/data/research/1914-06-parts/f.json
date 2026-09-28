@@ -1,0 +1,141 @@
+{
+  "sources": [
+    {"type": "book", "author": "Christopher Clark", "title": "The Sleepwalkers: How Europe Went to War in 1914", "year": "2012", "publisher": "Allen Lane"},
+    {"type": "book", "author": "Margaret MacMillan", "title": "The War That Ended Peace: The Road to 1914", "year": "2013", "publisher": "Profile Books"},
+    {"type": "book", "author": "Hew Strachan", "title": "The First World War, Vol. I: To Arms", "year": "2001", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "T. G. Otte", "title": "July Crisis: The World's Descent into War, Summer 1914", "year": "2014", "publisher": "Cambridge University Press"},
+    {"type": "book", "author": "Annika Mombauer", "title": "Helmuth von Moltke and the Origins of the First World War", "year": "2001", "publisher": "Cambridge University Press"},
+    {"type": "book", "author": "Annika Mombauer (ed.)", "title": "The Origins of the First World War: Diplomatic and Military Documents", "year": "2013", "publisher": "Manchester University Press"},
+    {"type": "book", "author": "Luigi Albertini", "title": "The Origins of the War of 1914 (3 vols, trans. Isabella M. Massey)", "year": "1952–1957", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "Samuel R. Williamson Jr.", "title": "Austria-Hungary and the Origins of the First World War", "year": "1991", "publisher": "Macmillan"},
+    {"type": "book", "author": "Holger Afflerbach and David Stevenson (eds)", "title": "An Improbable War? The Outbreak of World War I and European Political Culture before 1914", "year": "2007", "publisher": "Berghahn Books"},
+    {"type": "book", "author": "Jeffrey Verhey", "title": "The Spirit of 1914: Militarism, Myth and Mobilization in Germany", "year": "2000", "publisher": "Cambridge University Press"},
+    {"type": "book", "author": "Niall Ferguson", "title": "The Pity of War", "year": "1998", "publisher": "Allen Lane"},
+    {"type": "book", "author": "Robert K. Massie", "title": "Dreadnought: Britain, Germany, and the Coming of the Great War", "year": "1991", "publisher": "Random House"},
+    {"type": "book", "author": "John C. G. Röhl", "title": "Wilhelm II: Into the Abyss of War and Exile, 1900–1941", "year": "2014", "publisher": "Cambridge University Press"},
+    {"type": "book", "author": "Greg King and Sue Woolmans", "title": "The Assassination of the Archduke: Sarajevo 1914 and the Romance That Changed the World", "year": "2013", "publisher": "St. Martin's Press"},
+    {"type": "book", "author": "Vladimir Dedijer", "title": "The Road to Sarajevo", "year": "1966", "publisher": "Simon and Schuster"},
+    {"type": "book", "author": "Albert von Margutti", "title": "The Emperor Francis Joseph and His Times (German original: Vom alten Kaiser, 1921)", "year": "1921", "publisher": "Hutchinson"},
+    {"type": "book", "author": "John F. V. Keiger", "title": "France and the Origins of the First World War", "year": "1983", "publisher": "Macmillan"},
+    {"type": "book", "author": "Gerd Krumeich", "title": "Armaments and Politics in France on the Eve of the First World War: The Introduction of Three-Year Conscription, 1913–1914", "year": "1984", "publisher": "Berg"},
+    {"type": "book", "author": "Denis Mack Smith", "title": "Modern Italy: A Political History", "year": "1997", "publisher": "Yale University Press"},
+    {"type": "book", "author": "Miranda Vickers", "title": "The Albanians: A Modern History", "year": "1995", "publisher": "I.B. Tauris"},
+    {"type": "book", "author": "Alvin Jackson", "title": "Home Rule: An Irish History, 1800–2000", "year": "2003", "publisher": "Weidenfeld & Nicolson"},
+    {"type": "book", "author": "Richard C. Hall", "title": "The Balkan Wars, 1912–1913: Prelude to the First World War", "year": "2000", "publisher": "Routledge"},
+    {"type": "book", "author": "Mustafa Aksakal", "title": "The Ottoman Road to War in 1914: The Ottoman Empire and the First World War", "year": "2008", "publisher": "Cambridge University Press"},
+    {"type": "book", "author": "M. Şükrü Hanioğlu", "title": "A Brief History of the Late Ottoman Empire", "year": "2008", "publisher": "Princeton University Press"},
+    {"type": "book", "author": "Feroz Ahmad", "title": "The Young Turks: The Committee of Union and Progress in Turkish Politics, 1908–1914", "year": "1969", "publisher": "Clarendon Press"},
+    {"type": "book", "author": "Erik-Jan Zürcher", "title": "Turkey: A Modern History", "year": "1993 (4th ed. 2017)", "publisher": "I.B. Tauris"},
+    {"type": "book", "author": "Ulrich Trumpener", "title": "Germany and the Ottoman Empire, 1914–1918", "year": "1968", "publisher": "Princeton University Press"},
+    {"type": "book", "author": "Eugene Rogan", "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920", "year": "2015", "publisher": "Basic Books"},
+    {"type": "book", "author": "Sean McMeekin", "title": "The Ottoman Endgame: War, Revolution, and the Making of the Modern Middle East, 1908–1923", "year": "2015", "publisher": "Penguin Press"},
+    {"type": "book", "author": "Ryan Gingeras", "title": "Fall of the Sultanate: The Great War and the End of the Ottoman Empire, 1908–1922", "year": "2016", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "Bernd Langensiepen and Ahmet Güleryüz", "title": "The Ottoman Steam Navy, 1828–1923", "year": "1995", "publisher": "Conway Maritime Press"},
+    {"type": "book", "author": "Fuat Dündar", "title": "Modern Türkiye'nin Şifresi: İttihat ve Terakki'nin Etnisite Mühendisliği (1913–1918)", "year": "2008", "publisher": "İletişim Yayınları"},
+    {"type": "book", "author": "Emre Erol", "title": "The Ottoman Crisis in Western Anatolia: Turkey's Belle Époque and the Transition to a Modern Nation State", "year": "2016", "publisher": "I.B. Tauris"},
+    {"type": "article", "author": "Matthias Bjørnlund", "title": "The 1914 Cleansing of Aegean Greeks as a Case of Violent Turkification", "year": "2008", "publisher": "Journal of Genocide Research 10:1"},
+    {"type": "book", "author": "Justin McCarthy", "title": "Death and Exile: The Ethnic Cleansing of Ottoman Muslims, 1821–1922", "year": "1995", "publisher": "Darwin Press"},
+    {"type": "document", "title": "House of Commons Debates (Hansard), 11 June 1914: question and answer on a rumoured Anglo-Russian naval agreement", "year": "1914", "publisher": "UK Parliament"}
+  ],
+  "film": {
+    "title": {"en": "The News Travels", "tr": "Haber Yayılıyor"},
+    "logline": {
+      "en": "On Sunday 28 June 1914 a telegram from Sarajevo interrupts a regatta at Kiel and an old emperor's summer at Bad Ischl, and turns Europe's calmest summer in years into a crisis.",
+      "tr": "28 Haziran 1914 Pazar günü Saraybosna'dan gelen bir telgraf, Kiel'deki yat yarışını ve yaşlı bir imparatorun Bad Ischl'deki yazını böler; Avrupa'nın yıllardır en sakin yazını bir krize çevirir."
+    },
+    "focus": "The reception of the news, not the killing. The film follows the telegram from Sarajevo to the Kaiser's yacht at Kiel, to Emperor Franz Joseph at Bad Ischl and to the Foreign Ministry in Vienna, because June 1914's defining development was political: how Europe's rulers read the event and what they chose to do with it. The attack is never shown or staged; one narration line states what happened. The only character line is Franz Joseph's reaction as recorded by his aide Albert von Margutti (reliability: reported); everything else is narration and captions.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "Kiel harbour during Kiel Week: German and British dreadnoughts at anchor, racing yachts under sail, the new locks of the widened canal at Holtenau",
+        "place": {"en": "Kiel", "tr": "Kiel"},
+        "date": "1914-06-24/1914-06-27",
+        "time": "day",
+        "weather": "clear",
+        "visual": "Wide establishing shot over the fjord: long grey hulls of British and German battleships lie in two dark lines, strings of signal flags snapping between their masts, white yacht sails sliding past like blades of light. Cut to the huge new lock gates of the canal swinging open, a warship's bow nosing through, crowds on the quay in straw boaters and summer dresses. On the quarterdeck of HMS King George V, the Kaiser, in the uniform of a British admiral of the fleet, is piped aboard; seen in hard silhouette against the bright sky, he shakes hands with British officers. Close on a mess table set with silver and two sets of naval caps, British and German, side by side.",
+        "cast": [
+          {"id": "wilhelm", "name": "Wilhelm II, German Emperor", "look": "55, upturned waxed moustache, greying hair; here in the dark uniform and gold-laced cap of a British admiral of the fleet; left arm shorter, held close to his body, hand resting on his sword hilt"}
+        ],
+        "lines": [
+          {"who": "caption", "en": "Kiel, Kiel Week. 24–27 June 1914.", "tr": "Kiel, Kiel Haftası. 24-27 Haziran 1914."},
+          {"who": "narrator", "en": "For a week the Royal Navy was Germany's guest. Four British dreadnoughts lay at anchor among the German fleet.", "tr": "Bir hafta boyunca Kraliyet Donanması Almanya'nın konuğuydu. Dört İngiliz dretnotu Alman filosunun arasında demirliydi."},
+          {"who": "narrator", "en": "On 24 June the Kaiser reopened the widened canal: now his largest battleships could pass between the Baltic and the North Sea.", "tr": "24 Haziran'da Kayzer genişletilen kanalı yeniden açtı: Artık en büyük zırhlıları Baltık ile Kuzey Denizi arasında geçebilecekti."},
+          {"who": "narrator", "en": "After a decade of naval rivalry, officers of both fleets dined together. Many thought the worst was over.", "tr": "On yıllık deniz rekabetinin ardından iki donanmanın subayları aynı sofraya oturdu. Pek çoğu en kötü günlerin geride kaldığını düşünüyordu."}
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "Kiel Fjord, the regatta course; the Kaiser's racing yacht Meteor under full sail; a naval steam launch approaching",
+        "place": {"en": "Kiel Fjord", "tr": "Kiel Körfezi"},
+        "date": "1914-06-28",
+        "time": "day",
+        "weather": "clear",
+        "visual": "The racing yacht Meteor heels hard in the wind, her great mainsail a white wall, the Kaiser at the rail in a white yachting cap. From the edge of the frame a small black steam launch cuts across the course, trailing a ribbon of smoke; in its bow stands a bearded admiral holding a slip of paper against the wind. Close-up: the paper passes from hand to hand; the Kaiser reads, and his face goes still. Slow push-in as the sails are let fly and flap loose. Final wide shot: across the harbour, flag after flag on the anchored battleships sinks to half-mast.",
+        "cast": [
+          {"id": "wilhelm", "name": "Wilhelm II, German Emperor", "look": "55, upturned waxed moustache; white yachting cap, dark double-breasted blazer with brass buttons; left arm shorter, held close to his body"},
+          {"id": "muller", "name": "Admiral Georg Alexander von Müller", "look": "Chief of the Kaiser's Naval Cabinet, 60, lean, trimmed grey beard, dark naval greatcoat and peaked cap, telegram form in hand"}
+        ],
+        "lines": [
+          {"who": "caption", "en": "Sunday, 28 June 1914. The Kaiser is racing his yacht Meteor.", "tr": "28 Haziran 1914, Pazar. Kayzer, Meteor adlı yatıyla yarışıyor."},
+          {"who": "narrator", "en": "A launch cut across the course. In its bow stood Admiral Georg von Müller, chief of the Kaiser's naval cabinet, with a telegram.", "tr": "Bir motorbot yarış parkurunu kesti. Pruvasında, elinde bir telgrafla Kayzer'in Deniz Kabinesi Başkanı Amiral Georg von Müller duruyordu."},
+          {"who": "narrator", "en": "That morning in Sarajevo, Archduke Franz Ferdinand, heir to the Habsburg throne, and his wife Sophie had been shot dead by a young Bosnian Serb nationalist.", "tr": "O sabah Saraybosna'da Habsburg tahtının varisi Arşidük Franz Ferdinand ile eşi Sophie, genç bir Bosnalı Sırp milliyetçi tarafından vurularak öldürülmüştü."},
+          {"who": "narrator", "en": "The Kaiser abandoned the race. Kiel Week was cancelled, and the flags of both fleets came down to half-mast.", "tr": "Kayzer yarışı bıraktı. Kiel Haftası iptal edildi, iki donanmanın bayrakları da yarıya indirildi."}
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "Bad Ischl, the Kaiservilla, Emperor Franz Joseph's plain study with its writing desk, hunting trophies and a window onto wooded Alpine hills",
+        "place": {"en": "Bad Ischl", "tr": "Bad Ischl"},
+        "date": "1914-06-28",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Grey Alpine light falls through a tall window onto a plain desk piled with state papers; antlers line the dark panelled walls. An elderly general enters, bows, and lays a telegram on the desk, then withdraws. The old Emperor reads it standing, then lowers himself slowly into his chair; the camera holds on his hands, flat on the paper. Later, in the same room, a younger aide stands at attention as the Emperor speaks, his face half in shadow. The shot ends on the window, where cloud drifts over the mountains.",
+        "cast": [
+          {"id": "franzjoseph", "name": "Emperor Franz Joseph", "look": "83, bald crown, white side-whiskers joined to a white moustache, shaven chin; pale blue-grey military tunic buttoned to the throat; upright but slow"},
+          {"id": "paar", "name": "Count Eduard Paar", "look": "The Emperor's adjutant-general, 76, white moustache, dark general's tunic with gold collar insignia, cap under his arm"},
+          {"id": "margutti", "name": "Albert von Margutti", "look": "The Emperor's aide-de-camp, about 45, slim, dark moustache, staff officer's uniform"}
+        ],
+        "lines": [
+          {"who": "caption", "en": "Bad Ischl, the Emperor's summer villa. The same day.", "tr": "Bad Ischl, İmparator'un yazlık köşkü. Aynı gün."},
+          {"who": "narrator", "en": "His adjutant-general, Count Eduard Paar, brought the telegram. Franz Joseph was 83 and had reigned for 65 years.", "tr": "Telgrafı yaveri Kont Eduard Paar getirdi. Franz Joseph 83 yaşındaydı ve 65 yıldır tahttaydı."},
+          {"who": "franzjoseph", "en": "Horrible! The Almighty does not allow himself to be challenged with impunity… A higher power has restored the order which I unfortunately was unable to maintain.", "tr": "Korkunç! Her şeye kadir olan Tanrı'ya cezasız meydan okunamaz… Ne yazık ki benim koruyamadığım düzeni daha yüce bir güç yeniden kurdu.", "source": "Albert von Margutti, Vom alten Kaiser (1921); English edition The Emperor Francis Joseph and His Times (1921)", "reliability": "reported"},
+          {"who": "narrator", "en": "He meant the Archduke's marriage to a countess of lower rank. The new heir was his great-nephew Karl, aged 26.", "tr": "Kastettiği, Arşidük'ün kendisinden aşağı rütbeli bir kontesle yaptığı evlilikti. Yeni veliaht, yeğeninin oğlu olan 26 yaşındaki Karl'dı."}
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Vienna, the Foreign Ministry on the Ballhausplatz; Count Berchtold's office late at night",
+        "place": {"en": "Vienna", "tr": "Viyana"},
+        "date": "1914-06-29/1914-06-30",
+        "time": "night",
+        "weather": "clear",
+        "visual": "Exterior: the dark baroque façade of the Ballhausplatz, one row of windows still lit, a cab waiting in the empty square under a gas lamp. Inside, green-shaded lamps throw pools of light on a long table covered with telegrams and a thick typed memorandum. Berchtold, in a dark frock coat, reads by lamplight while a clerk brings in more dispatches. Conrad, in grey uniform, stands at the window, hands clasped behind his back, his silhouette cut out against the lamps of the city. Close on a pen crossing out a paragraph of the memorandum and writing in the margin.",
+        "cast": [
+          {"id": "berchtold", "name": "Count Leopold Berchtold", "look": "Austro-Hungarian foreign minister, 51, slim and elegant, greying hair parted, thin moustache, dark frock coat, high stiff collar"},
+          {"id": "conrad", "name": "General Franz Conrad von Hötzendorf", "look": "Chief of the general staff, 61, short grey hair brushed back, large grey moustache, pike-grey uniform with general's collar insignia"}
+        ],
+        "lines": [
+          {"who": "caption", "en": "Vienna, the Foreign Ministry on the Ballhausplatz. 29–30 June 1914.", "tr": "Viyana, Ballhausplatz'taki Dışişleri Bakanlığı. 29-30 Haziran 1914."},
+          {"who": "narrator", "en": "Telegrams arrived from Sarajevo, Belgrade, Berlin and St Petersburg. The first interrogations in Sarajevo pointed to helpers in Serbia.", "tr": "Saraybosna'dan, Belgrad'dan, Berlin'den ve St. Petersburg'dan telgraflar geliyordu. Saraybosna'daki ilk sorgular Sırbistan'daki yardımcılara işaret ediyordu."},
+          {"who": "narrator", "en": "On Berchtold's desk lay a memorandum on Balkan policy, drafted before the killing. It was now rewritten as a case against Serbia.", "tr": "Berchtold'un masasında suikasttan önce yazılmış bir Balkan politikası muhtırası duruyordu. Şimdi Sırbistan'a karşı bir iddianame gibi yeniden yazılıyordu."},
+          {"who": "narrator", "en": "Conrad, the chief of staff, demanded war at once. Hungary's premier, Tisza, urged caution. Berchtold chose to ask Berlin first.", "tr": "Genelkurmay Başkanı Conrad derhâl savaş istiyordu. Macaristan Başbakanı Tisza ihtiyat öğütlüyordu. Berchtold önce Berlin'e danışmayı seçti."}
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "Artstetten Castle above the Danube in Lower Austria; the family crypt beneath the castle church",
+        "place": {"en": "Artstetten, Lower Austria", "tr": "Artstetten, Aşağı Avusturya"},
+        "date": "1914-07-04",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "High wide shot: the Danube valley under low cloud, a small castle with onion-domed towers on a wooded hill. A slow procession of black-draped carriages climbs the road; officers and villagers stand bareheaded along the way. Inside the crypt, candlelight flickers on bare stone as two coffins are set down side by side. The camera rises through the vault into grey daylight, and the frame fades slowly to black.",
+        "cast": [],
+        "lines": [
+          {"who": "caption", "en": "Artstetten, Lower Austria. 4 July 1914.", "tr": "Artstetten, Aşağı Avusturya. 4 Temmuz 1914."},
+          {"who": "narrator", "en": "Sophie was not of royal rank and could not lie in the imperial crypt in Vienna. So the Archduke had chosen his family's castle for them both.", "tr": "Sophie hanedan soyundan olmadığı için Viyana'daki imparatorluk mezarlığına gömülemezdi. Bu yüzden Arşidük ikisi için ailesinin şatosunu seçmişti."},
+          {"who": "narrator", "en": "Exactly one month after Sarajevo, on 28 July, Austria-Hungary declared war on Serbia. Within a week the great powers of Europe were at war.", "tr": "Saraybosna'dan tam bir ay sonra, 28 Temmuz'da Avusturya-Macaristan Sırbistan'a savaş ilan etti. Bir hafta içinde Avrupa'nın büyük devletleri savaştaydı."}
+        ]
+      }
+    ]
+  }
+}

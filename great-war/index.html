@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Great War, Month by Month</title>
+<meta name="description" content="The First World War told month by month, from Sarajevo to the Armistice, in English and Turkish, with an animated film for every month.">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="sr-only" href="#main" id="skip">Skip to content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#home" id="brand"><b>The Great War</b><span>Month by month · 1914–1918</span></a>
+    <nav class="nav" id="nav" aria-label="Site">
+      <a href="#home" data-k="navChapters">Chapters</a>
+      <a href="#films" data-k="navFilms">Films</a>
+      <a href="#sources" data-k="navSources">Sources</a>
+      <a href="#method" data-k="navMethod">Method</a>
+      <a href="#scholars" data-k="navScholars">Ortaylı &amp; Şengör</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language" id="lang">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="tr" aria-pressed="false">TR</button>
+    </div>
+    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="drawer">Menu</button>
+  </div>
+  <div class="drawer" id="drawer" hidden>
+    <div class="wrap">
+      <a href="#home" data-k="navChapters">Chapters</a>
+      <a href="#films" data-k="navFilms">Films</a>
+      <a href="#sources" data-k="navSources">Sources</a>
+      <a href="#method" data-k="navMethod">Method</a>
+      <a href="#scholars" data-k="navScholars">Ortaylı &amp; Şengör</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"><div class="wrap loading">Loading…</div></main>
+
+<footer class="site">
+  <div class="wrap"><span id="foot1">The Great War, Month by Month. Text in English and Turkish.</span><span id="foot2">Films rendered in real time with WebGL.</span></div>
+</footer>
+
+<div class="player" id="player" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="player-top">
+    <span><b id="pTitle"></b> <span id="pSub"></span></span>
+    <button type="button" class="player-x" id="pClose" aria-label="Close film">×</button>
+  </div>
+  <div class="player-stage">
+    <div class="player-screen" id="pScreen">
+      <canvas id="pCanvas"></canvas>
+      <div class="p-title" id="pCard"></div>
+      <div class="p-subs" id="pSubs" aria-live="polite"></div>
+      <div class="p-loading" id="pLoading"><div><span id="pLoadText">Preparing the film</span><div class="meter"><i id="pMeter"></i></div></div></div>
+      <div class="p-end" id="pEnd" hidden></div>
+    </div>
+  </div>
+  <div class="p-controls">
+    <button type="button" id="pPlay">Pause</button>
+    <button type="button" id="pRestart">Restart</button>
+    <div class="p-track" id="pTrack" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="bar2"><div class="fill" id="pFill"></div><div class="marks" id="pMarks"></div></div>
+    </div>
+    <span class="p-time" id="pTime">0:00 / 0:00</span>
+    <button type="button" id="pLang" aria-label="Subtitles">EN</button>
+    <button type="button" id="pFull">Full screen</button>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

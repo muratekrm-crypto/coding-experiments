@@ -54,7 +54,10 @@ export function toGeometry(d) {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(d.pos, 3));
   g.setAttribute("normal", new THREE.BufferAttribute(d.nor, 3));
+  if (d.skinIndex) g.setAttribute("skinIndex", new THREE.BufferAttribute(d.skinIndex, 4));
+  if (d.skinWeight) g.setAttribute("skinWeight", new THREE.BufferAttribute(d.skinWeight, 4));
   g.setIndex(new THREE.BufferAttribute(d.idx, 1));
+  if (d.groups) for (let i = 0; i < d.groups.length; i += 3) g.addGroup(d.groups[i + 1], d.groups[i + 2], d.groups[i]);
   g.computeBoundingSphere();
   return g;
 }

@@ -77,7 +77,7 @@ export const CROWD_STYLES = {
 };
 
 export function crowdLooks(style) {
-  return (CROWD_STYLES[style] || CROWD_STYLES.civilian).map((l) => ({ ...l, face: { ...(l.face || {}), lod: 2 } }));
+  return (CROWD_STYLES[style] || CROWD_STYLES.civilian).map((l) => ({ ...l, rigid: true, face: { ...(l.face || {}), lod: 2 } }));
 }
 
 const LIMB = { hipL: 1, knL: 1, anL: 1, hipR: 2, knR: 2, anR: 2, shL: 3, elL: 3, wrL: 3, shR: 4, elR: 4, wrR: 4 };

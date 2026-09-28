@@ -1,0 +1,476 @@
+{
+  "id": "1917-01",
+  "title": {"en": "The U-boat Gamble", "tr": "Denizaltı Kumarı"},
+  "tagline": {
+    "en": "At Pless, Germany bets the war on unrestricted U-boat warfare, Zimmermann courts Mexico, and Wilson calls for a peace without victory.",
+    "tr": "Almanya Pless'te savaşı sınırsız denizaltı savaşına bağlar, Zimmermann Meksika'ya ittifak önerir, Wilson ise zafersiz bir barış ister."
+  },
+  "lead": {
+    "en": "January 1917 was the month Germany chose to gamble. At the Kaiser's headquarters in the castle of Pless, on 9 January, Wilhelm II approved the admirals' plan: from 1 February U-boats would sink without warning every ship, enemy or neutral, in the seas around Britain, France and Italy. The generals and admirals expected this to bring the United States into the war and believed it would not matter. A week later Foreign Secretary Arthur Zimmermann cabled an offer of alliance to Mexico, with German support for Mexico to “reconquer” Texas, New Mexico and Arizona if America went to war. British codebreakers in Room 40 read the gist within a day. On 22 January President Wilson, unaware of either decision, told the Senate that only a “peace without victory” could last. In Sinai the last Ottoman post fell at Rafah; on the Red Sea coast the Arab Revolt moved north to Wejh. In Germany, hungry cities lived through the “turnip winter”. On 31 January Berlin told Washington what was coming.",
+    "tr": "Ocak 1917, Almanya'nın kumar oynamayı seçtiği aydı. 9 Ocak'ta Kayzer'in Pless Şatosu'ndaki karargâhında II. Wilhelm amirallerin planını onayladı: 1 Şubat'tan itibaren denizaltılar İngiltere, Fransa ve İtalya çevresindeki denizlerde, düşman ya da tarafsız ayırt etmeden, her gemiyi uyarmadan batıracaktı. Generaller ve amiraller bunun ABD'yi savaşa sokacağını bekliyor, ama bunun bir şey değiştirmeyeceğine inanıyordu. Bir hafta sonra Dışişleri Bakanı Arthur Zimmermann, Meksika'ya bir ittifak teklifi telgrafladı: ABD savaşa girerse Almanya, Meksika'nın Teksas, New Mexico ve Arizona'yı “geri almasını” destekleyecekti. Room 40'taki İngiliz şifre çözücüleri mesajın özünü bir gün içinde okudu. 22 Ocak'ta bu kararların hiçbirinden haberi olmayan Başkan Wilson Senato'da ancak “zafersiz bir barışın” kalıcı olabileceğini söyledi. Sina'da son Osmanlı mevzii Refah'ta düştü; Kızıldeniz kıyısında ise Arap İsyanı kuzeye, Vech'e taşındı. Almanya'da aç şehirler “şalgam kışını” yaşıyordu. 31 Ocak'ta Berlin, Washington'a olacakları bildirdi."
+  },
+  "context": {
+    "en": "As 1917 began, the peace notes of December had come to nothing. The Allies were preparing their answer to Wilson, and Germany's leaders had all but decided that only the submarine could win the war before their own home front gave way. The British blockade and a failed potato harvest had left German cities hungry. In Romania the Central Powers were pushing toward the Siret. In Petrograd, Rasputin's body had just been pulled from the river, and the Tsar's government was more isolated than ever. In Iraq Maude was grinding forward along the Tigris; in Sinai the British stood before Rafah; in the Hejaz, Fahreddin Pasha's offensive had stalled.",
+    "tr": "1917 başladığında aralıktaki barış notaları hiçbir sonuç vermemişti. İtilaf Devletleri Wilson'a verecekleri cevabı hazırlıyordu; Almanya'nın liderleri ise kendi iç cepheleri çökmeden savaşı ancak denizaltının kazanabileceğine neredeyse karar vermişti. İngiliz ablukası ve kötü geçen patates hasadı Alman şehirlerini aç bırakmıştı. Romanya'da İttifak Devletleri Seret'e doğru ilerliyordu. Petrograd'da Rasputin'in cesedi nehirden yeni çıkarılmıştı ve Çar'ın hükûmeti her zamankinden yalnızdı. Irak'ta Maude Dicle boyunca ağır ağır ilerliyor, Sina'da İngilizler Refah'ın önünde bekliyor, Hicaz'da ise Fahreddin Paşa'nın taarruzu durmuş bulunuyordu."
+  },
+
+  "events": [
+    {
+      "date": "1917-01",
+      "place": {"en": "Germany", "tr": "Almanya"},
+      "front": "home-front",
+      "importance": 2,
+      "title": {"en": "Germany's turnip winter", "tr": "Almanya'da şalgam kışı"},
+      "body": {
+        "en": "In the autumn of 1916 heavy rain and blight had ruined Germany's potato crop, roughly halving the harvest on which poorer families depended. The authorities fell back on the swede, a coarse yellow turnip normally fed to cattle. That winter Germans ate it as soup, bread, “coffee” and jam, and the winter of 1916–17 became known as the *Steckrübenwinter*, the turnip winter. Official rations of bread, fat and meat shrank far below what working adults needed, the black market thrived, and people queued for hours in one of the harshest winters of the century. The British naval blockade, which cut Germany off from imported food and fertiliser, took most of the blame, though poor planning, hoarding and the army's demands made the shortages worse. Hunger sapped health and morale, and it fed a popular longing for a weapon that could strike back at Britain. Many Germans saw that weapon in the U-boat.",
+        "tr": "1916 sonbaharında şiddetli yağmurlar ve mildiyö hastalığı Almanya'nın patates ürününü mahvetmiş, yoksul ailelerin geçimini sağladığı hasat yarı yarıya düşmüştü. Yetkililer normalde hayvan yemi olarak kullanılan kaba ve sarı bir şalgam türüne başvurdu. O kış Almanlar şalgamı çorba, ekmek, “kahve” ve reçel olarak tükettiler; 1916–17 kışı *Steckrübenwinter*, yani “şalgam kışı” diye anılır oldu. Resmî ekmek, yağ ve et tayınları çalışan yetişkinlerin ihtiyacının çok altına indi, karaborsa gelişti; insanlar yüzyılın en sert kışlarından birinde saatlerce kuyrukta bekledi. Almanya'yı ithal gıdadan ve gübreden yoksun bırakan İngiliz deniz ablukası suçun büyük kısmını üstlendi; ama kötü planlama, stokçuluk ve ordunun talepleri kıtlığı ağırlaştırdı. Açlık sağlığı ve morali çökertti; İngiltere'ye karşılık verebilecek bir silaha duyulan özlemi de besledi. Pek çok Alman o silahı denizaltıda görüyordu."
+      }
+    },
+    {
+      "date": "1917-01-01/1917-01-09",
+      "place": {"en": "Petrograd and Tsarskoe Selo", "tr": "Petrograd ve Tsarskoye Selo"},
+      "front": "politics",
+      "importance": 1,
+      "title": {"en": "Petrograd after Rasputin", "tr": "Rasputin'den sonra Petrograd"},
+      "body": {
+        "en": "On 1 January (19 December in the Russian calendar) police found Rasputin's frozen body under the ice of the Malaya Nevka, near the Petrovsky Bridge. Two days later he was buried in the park at Tsarskoe Selo, in the presence of the Tsar, the Empress and their daughters. Much of educated society celebrated the killing, but Nicholas refused to put the conspirators on trial. Grand Duke Dmitri was sent to the Russian army in Persia and Prince Yusupov to his estate in the provinces; Purishkevich, who had left for the front with his hospital train, was not touched. When members of the imperial family asked for mercy for Dmitri, the Tsar replied that no one had the right to commit murder. On 9 January he dismissed his prime minister, Alexander Trepov, and replaced him with the elderly Prince Nikolai Golitsyn, who had begged not to be appointed. The hated interior minister, Alexander Protopopov, stayed. In Duma circles and among some generals, talk turned to a palace coup.",
+        "tr": "1 Ocak'ta (Rus takvimiyle 19 Aralık) polis, Rasputin'in donmuş cesedini Petrovski Köprüsü yakınında Malaya Nevka'nın buzları altında buldu. İki gün sonra Rasputin, Çar'ın, Çariçe'nin ve kızlarının huzurunda Tsarskoye Selo'daki parka gömüldü. Eğitimli çevrelerin büyük kısmı cinayeti kutladı; ama Nikolay suikastçıları yargılatmayı reddetti. Grandük Dmitri İran'daki Rus ordusuna, Prens Yusupov da taşradaki malikânesine gönderildi; hastane treniyle cepheye dönmüş olan Purişkeviç'e ise dokunulmadı. İmparatorluk ailesinin bazı üyeleri Dmitri için af dilediğinde Çar, kimsenin cinayet işlemeye hakkı olmadığı cevabını verdi. 9 Ocak'ta Başbakan Aleksandr Trepov'u görevden aldı ve yerine, atanmamak için yalvaran yaşlı Prens Nikolay Golitsin'i getirdi. Nefret edilen İçişleri Bakanı Aleksandr Protopopov ise yerinde kaldı. Duma çevrelerinde ve bazı generaller arasında konuşmalar bir saray darbesine yöneldi."
+      }
+    },
+    {
+      "date": "1917-01-05/1917-01-08",
+      "place": {"en": "Brăila, Focșani and the Siret line", "tr": "Brăila, Focşani ve Seret hattı"},
+      "front": "eastern",
+      "importance": 1,
+      "title": {"en": "Romania holds on in Moldavia", "tr": "Romanya Boğdan'da tutunuyor"},
+      "body": {
+        "en": "After Bucharest, the Central Powers pressed on across Wallachia in rain and snow. In the first week of January they took the Danube port of Brăila and the town of Focșani, but there the offensive ran out of strength. Russian divisions had poured into Moldavia, and the front settled along the Siret and Putna rivers, a line that would hold, with small changes, until Romania left the war. The Romanian government, the court and what remained of the army crowded into Moldavia, about a third of the country, with the capital now at Iași. In the overcrowded and hungry province, typhus killed soldiers and civilians in great numbers that winter. A French military mission under General Henri Berthelot set about rebuilding the Romanian army with new weapons, training and officers. Germany, meanwhile, began shipping Romanian grain and, as the wells were repaired, Romanian oil to the Central Powers, one of the few real gains of the year for its hungry home front.",
+        "tr": "Bükreş'ten sonra İttifak Devletleri yağmur ve kar altında Eflak'ı geçerek ilerlemeyi sürdürdü. Ocağın ilk haftasında Tuna limanı Brăila'yı ve Focşani kasabasını aldılar; ama taarruz burada gücünü yitirdi. Rus tümenleri akın akın Boğdan'a girmişti ve cephe, Romanya savaştan çekilene kadar küçük değişikliklerle tutulacak olan Seret ve Putna ırmakları hattına oturdu. Romen hükûmeti, saray ve ordunun artakalanı ülkenin üçte biri kadarını oluşturan Boğdan'a sığıştı; başkent artık Yaş'tı. Kalabalık ve aç eyalette tifüs o kış çok sayıda asker ve sivilin ölümüne yol açtı. General Henri Berthelot komutasındaki bir Fransız askerî heyeti Romen ordusunu yeni silahlarla, eğitimle ve subaylarla yeniden kurmaya girişti. Almanya ise Romen tahılını ve kuyular onarıldıkça Romen petrolünü İttifak Devletlerine taşımaya başladı; bu, aç Alman iç cephesi için yılın pek az gerçek kazancından biriydi."
+      }
+    },
+    {
+      "date": "1917-01-09",
+      "place": {"en": "Castle of Pless, Upper Silesia", "tr": "Pless Şatosu, Yukarı Silezya"},
+      "front": "naval",
+      "importance": 3,
+      "title": {"en": "The decision at Pless", "tr": "Pless kararı"},
+      "body": {
+        "en": "The Kaiser's headquarters were at Pless (today Pszczyna in Poland), in the castle of a Silesian prince. There, on 8 January, Holtzendorff, Hindenburg and Ludendorff agreed that unrestricted submarine warfare must begin on 1 February, and they won over the Kaiser before the Chancellor arrived. Theobald von Bethmann Hollweg had resisted the idea for two years, fearing that it would bring the United States into the war. When he reached Pless on 9 January, he found the matter settled. At the conference that followed, the admirals promised to force Britain to seek peace within months, and Hindenburg declared the army ready for any consequences, including war with the Netherlands or Denmark. Bethmann repeated his doubts and then gave way, saying that he could not oppose the decision if the military authorities held it necessary. The Kaiser signed the order that evening. Bethmann did not resign. From now on, Germany's fate rested on the U-boats.",
+        "tr": "Kayzer'in karargâhı, bir Silezya prensine ait şatonun bulunduğu Pless'teydi (bugün Polonya'da Pszczyna). 8 Ocak'ta Holtzendorff, Hindenburg ve Ludendorff burada sınırsız denizaltı savaşının 1 Şubat'ta başlaması gerektiği konusunda anlaştılar ve Şansölye gelmeden Kayzer'i de ikna ettiler. Theobald von Bethmann Hollweg, ABD'yi savaşa sokacağı korkusuyla iki yıldır bu fikre direniyordu. 9 Ocak'ta Pless'e vardığında işin çoktan karara bağlandığını gördü. Ardından yapılan toplantıda amiraller İngiltere'yi birkaç ay içinde barış istemeye zorlayacaklarını vaat etti; Hindenburg ise ordunun Hollanda ya da Danimarka ile savaş da dahil her sonuca hazır olduğunu açıkladı. Bethmann kuşkularını yineledi, sonra geri adım attı: Askerî makamlar gerekli görüyorsa bu karara karşı çıkamayacağını söyledi. Kayzer emri o akşam imzaladı. Bethmann istifa etmedi. Bundan böyle Almanya'nın kaderi denizaltılara bağlıydı."
+      }
+    },
+    {
+      "date": "1917-01-09",
+      "place": {"en": "El Magruntein, near Rafah", "tr": "Refah yakınında El Mağrunteyn"},
+      "front": "palestine",
+      "importance": 2,
+      "title": {"en": "Rafah: Sinai is cleared", "tr": "Refah: Sina temizleniyor"},
+      "body": {
+        "en": "Rafah stood on the old frontier between Egyptian Sinai and Ottoman Palestine. Just south of it, at El Magruntein, some 2,000 Ottoman soldiers held a network of redoubts on a low, bare rise. On 9 January Lieutenant-General Sir Philip Chetwode's Desert Column, made up of Australian and New Zealand mounted troops, British yeomanry and the Imperial Camel Corps, surrounded the position after a night march and attacked in the morning. There was no cover. All day the attackers edged forward across open grassland under fire, while Ottoman reinforcements were reported approaching from the direction of Khan Yunis. In the late afternoon Chetwode ordered a withdrawal. At almost the same moment the New Zealand Mounted Rifles Brigade stormed the central redoubt with the bayonet, and the defence collapsed. About 1,500 Ottoman soldiers were captured; the attackers lost about 70 killed and 400 wounded. The Sinai peninsula was now clear, and the way lay open into Palestine, toward Gaza.",
+        "tr": "Refah, Mısır'a bağlı Sina ile Osmanlı Filistin'i arasındaki eski sınırın üzerindeydi. Hemen güneyindeki El Mağrunteyn'de 2.000 kadar Osmanlı askeri, alçak ve çıplak bir yükselti üzerindeki bir tabyalar ağını tutuyordu. 9 Ocak'ta Korgeneral Sir Philip Chetwode'un Avustralyalı ve Yeni Zelandalı atlılardan, İngiliz yeomanry süvarilerinden ve İmparatorluk Deveci Kolordusu'ndan oluşan Çöl Kolu (Desert Column), bir gece yürüyüşünün ardından mevziyi kuşattı ve sabah saldırıya geçti. Siper alacak hiçbir yer yoktu. Saldıranlar bütün gün ateş altında açık çayırlıkta adım adım ilerledi; bu arada Han Yunus yönünden Osmanlı takviyelerinin yaklaştığı haber veriliyordu. Akşamüstü Chetwode geri çekilme emri verdi. Neredeyse aynı anda Yeni Zelanda Atlı Tüfek Tugayı merkezdeki tabyaya süngü hücumu yaptı ve savunma çöktü. 1.500 kadar Osmanlı askeri esir düştü; saldıranlar yaklaşık 70 ölü ve 400 yaralı verdi. Sina Yarımadası artık temizlenmişti; Filistin'e, Gazze'ye giden yol açıktı."
+      }
+    },
+    {
+      "date": "1917-01-10",
+      "place": {"en": "Paris and Washington", "tr": "Paris ve Washington"},
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {"en": "The Allies state their war aims", "tr": "İtilaf Devletleri savaş amaçlarını açıklıyor"},
+      "body": {
+        "en": "On 10 January the Allies gave their reply to Wilson's request. Unlike the Central Powers, they named aims. Belgium, Serbia and Montenegro must be restored, with compensation; the occupied parts of France, Russia and Romania must be evacuated; Europe must be reorganised on the principle of nationality, and provinces taken by force in the past, which everyone understood to mean Alsace-Lorraine, returned. The note demanded the liberation of Italians, Slavs, Romanians and Czechoslovaks from foreign rule, the freeing of peoples living under what it called “the bloody tyranny of the Turks”, and “the expulsion from Europe of the Ottoman Empire”. It said nothing of the secret treaties the Allies had already signed, which promised Istanbul and the Straits to Russia and divided much of the Ottoman Middle East between Britain and France. In Vienna and Istanbul the note was read as a programme for dismembering their empires. It made compromise even harder, and it strengthened those in both capitals who argued that there was no choice but to fight on.",
+        "tr": "10 Ocak'ta İtilaf Devletleri Wilson'ın talebine cevaplarını verdi. İttifak Devletlerinin aksine amaçlarını açıkça sıraladılar. Belçika, Sırbistan ve Karadağ tazminatla birlikte yeniden kurulmalı; Fransa, Rusya ve Romanya'nın işgal edilen toprakları boşaltılmalı; Avrupa milliyet ilkesine göre yeniden düzenlenmeli, geçmişte zorla alınmış eyaletler, herkesin Alsas-Loren olarak anladığı topraklar, geri verilmeliydi. Nota İtalyanların, Slavların, Romenlerin ve Çekoslovakların yabancı egemenliğinden kurtarılmasını, “Türklerin kanlı zulmü” altında yaşadığını söylediği halkların özgürleştirilmesini ve “Osmanlı İmparatorluğu'nun Avrupa'dan atılmasını” istiyordu. İtilaf Devletlerinin çoktan imzaladıkları, İstanbul'u ve Boğazları Rusya'ya vaat eden ve Osmanlı Ortadoğusunun büyük bölümünü İngiltere ile Fransa arasında paylaştıran gizli antlaşmalardan ise hiç söz etmiyordu. Viyana'da ve İstanbul'da nota, imparatorluklarının parçalanması için bir program olarak okundu. Uzlaşmayı daha da zorlaştırdı ve her iki başkentte de savaşmayı sürdürmekten başka çare olmadığını savunanların elini güçlendirdi."
+      }
+    },
+    {
+      "date": "1917-01-16/1917-01-17",
+      "place": {"en": "Berlin and London", "tr": "Berlin ve Londra"},
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {"en": "The Zimmermann telegram is sent, and read", "tr": "Zimmermann telgrafı gönderiliyor ve okunuyor"},
+      "body": {
+        "en": "On 16 January Arthur Zimmermann, who had become German foreign secretary in November, sent a coded telegram to his ambassador in Washington, Count Johann von Bernstorff, to be passed on to the German minister in Mexico City, Heinrich von Eckardt. The idea had come from a Latin America specialist in his ministry, Hans Arthur von Kemnitz. If the United States entered the war, Eckardt was to offer Mexico an alliance, “generous financial support” and German consent for Mexico to “reconquer the lost territory in Texas, New Mexico, and Arizona”, and to ask President Venustiano Carranza to invite Japan to join. Britain had cut Germany's own transatlantic cables in 1914, so the message went by other routes, among them the US State Department's cable, which Wilson had allowed the Germans to use for peace diplomacy. Every route passed through British hands. On 17 January two codebreakers in the Admiralty's Room 40, Nigel de Grey and the Reverend William Montgomery, worked out enough of it to grasp its meaning, and took it to their chief, Captain William Reginald Hall.",
+        "tr": "16 Ocak'ta, kasımda Alman dışişleri bakanı olan Arthur Zimmermann, Washington'daki büyükelçisi Kont Johann von Bernstorff'a, Meksika'daki Alman elçisi Heinrich von Eckardt'a iletilmek üzere şifreli bir telgraf gönderdi. Fikir, bakanlığındaki Latin Amerika uzmanı Hans Arthur von Kemnitz'den çıkmıştı. ABD savaşa girerse Eckardt Meksika'ya ittifak, “cömert mali destek” ve Almanya'nın, Meksika'nın “Teksas, New Mexico ve Arizona'da kaybettiği toprakları geri almasına” onay vereceğini önerecek; Başkan Venustiano Carranza'dan da Japonya'yı ittifaka davet etmesini isteyecekti. İngiltere 1914'te Almanya'nın okyanus aşırı kablolarını kestiği için mesaj başka yollardan gönderildi; bunlardan biri, Wilson'ın barış diplomasisi için Almanların kullanmasına izin verdiği ABD Dışişleri Bakanlığı'nın kendi kablosuydu. Bu yolların hepsi İngilizlerin elinden geçiyordu. 17 Ocak'ta Amirallik'teki Room 40'ın (40 Numaralı Oda) iki şifre çözücüsü, Nigel de Grey ve Rahip William Montgomery, telgrafın anlamını kavrayacak kadarını çözdü ve şefleri Deniz Albayı William Reginald Hall'a götürdü."
+      }
+    },
+    {
+      "date": "1917-01-19",
+      "place": {"en": "Silvertown, East London", "tr": "Silvertown, Doğu Londra"},
+      "front": "home-front",
+      "importance": 1,
+      "title": {"en": "The Silvertown explosion", "tr": "Silvertown patlaması"},
+      "body": {
+        "en": "Britain's war industries also took lives at home. At Silvertown, a crowded district of docks and factories in the East End of London, the government had turned part of the Brunner Mond chemical works into a plant for purifying TNT, despite warnings about the danger. On the evening of 19 January a fire broke out in the melt-house. Workers and firemen fought it, but just before seven o'clock some 50 tons of TNT exploded. The blast flattened the works and hundreds of nearby houses, started fires in warehouses along the river, and was heard across London and far beyond; the glow of the flames was seen for miles. Seventy-three people were killed, among them firefighters and the works' chief chemist, and some 400 were injured. It was the worst explosion in London's history. Censorship kept the details out of the newspapers for a time, and the findings of the official inquiry were not made public until long after the war.",
+        "tr": "İngiltere'nin savaş sanayii yurt içinde de can alıyordu. Londra'nın doğusunda, rıhtımlar ve fabrikalarla dolu kalabalık bir semt olan Silvertown'da hükûmet, tehlike konusundaki uyarılara rağmen Brunner Mond kimya fabrikasının bir bölümünü TNT arıtma tesisine dönüştürmüştü. 19 Ocak akşamı eritme binasında yangın çıktı. İşçiler ve itfaiyeciler yangınla boğuştu, ama saat yediye birkaç dakika kala 50 ton kadar TNT infilak etti. Patlama fabrikayı ve çevredeki yüzlerce evi yerle bir etti, nehir boyundaki depoları tutuşturdu; Londra'nın her yerinden, hatta çok uzaklardan duyuldu, alevlerin kızıllığı kilometrelerce öteden görüldü. Aralarında itfaiyecilerin ve fabrikanın baş kimyagerinin de bulunduğu 73 kişi öldü, 400 kadar kişi yaralandı. Bu, Londra tarihinin en büyük patlamasıydı. Sansür ayrıntıları bir süre gazetelerden uzak tuttu; resmî soruşturmanın bulguları ise savaştan çok sonrasına kadar açıklanmadı."
+      }
+    },
+    {
+      "date": "1917-01-22",
+      "place": {"en": "Washington, the US Senate", "tr": "Washington, ABD Senatosu"},
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {"en": "Wilson calls for “peace without victory”", "tr": "Wilson “zafersiz barış” istiyor"},
+      "body": {
+        "en": "On 22 January Woodrow Wilson went before the Senate to describe the kind of peace the United States would help to guarantee. The replies to his December note had shown the two sides far apart, and he spoke over the heads of their governments to the peoples of Europe. The peace, he said, “must be a peace without victory”: a victor's peace, imposed on the vanquished, would leave “a sting, a resentment, a bitter memory”, and only a peace between equals could last. He set out principles: governments deriving their powers from the consent of the governed; a united, independent and autonomous Poland; access to the sea for every great people; freedom of the seas; limits on armaments; and a league of nations to keep the peace. Liberals and socialists in Europe cheered. Allied leaders, who believed they were winning, were cool. In Berlin the speech changed nothing. The decision for unrestricted submarine warfare had been taken two weeks earlier, and the U-boats were already putting to sea.",
+        "tr": "22 Ocak'ta Woodrow Wilson, ABD'nin güvence altına almaya yardım edeceği barışın nasıl bir barış olacağını anlatmak üzere Senato'nun karşısına çıktı. Aralıktaki notasına gelen cevaplar iki tarafın birbirinden çok uzak olduğunu göstermişti; Wilson hükûmetlerin başı üzerinden doğrudan Avrupa halklarına seslendi. Barışın “zafersiz bir barış olması” gerektiğini söyledi: Yenilene dayatılan bir galip barışı “bir acı, bir kırgınlık, buruk bir hatıra” bırakırdı; ancak eşitler arasındaki bir barış kalıcı olabilirdi. İlkelerini sıraladı: yetkilerini yönetilenlerin rızasından alan hükûmetler; birleşik, bağımsız ve özerk bir Polonya; her büyük halk için denize çıkış; denizlerin serbestliği; silahlanmanın sınırlandırılması ve barışı korumak için bir milletler birliği. Avrupa'daki liberaller ve sosyalistler konuşmayı alkışladı. Kazandıklarına inanan İtilaf liderleri ise soğuk karşıladı. Berlin'de konuşma hiçbir şeyi değiştirmedi. Sınırsız denizaltı savaşı kararı iki hafta önce alınmıştı ve denizaltılar çoktan denize açılıyordu."
+      }
+    },
+    {
+      "date": "1917-01-22",
+      "place": {"en": "Petrograd and Zurich", "tr": "Petrograd ve Zürih"},
+      "front": "revolution",
+      "importance": 1,
+      "title": {"en": "Strikes in Petrograd, a lecture in Zurich", "tr": "Petrograd'da grevler, Zürih'te bir konferans"},
+      "body": {
+        "en": "22 January was 9 January in Russia's Julian calendar: the anniversary of “Bloody Sunday” in 1905, when troops had shot down workers marching peacefully to petition the Tsar. In 1917 the anniversary brought large strikes. Well over 100,000 workers in Petrograd stopped work, and there were strikes and meetings in Moscow and other cities too. Police reports warned that hunger, high prices and endless queues were turning workers and soldiers' wives against the regime. That same day in Zurich the exiled Bolshevik leader, Vladimir Lenin, gave a lecture on the 1905 revolution to young Swiss socialists. Europe, he told them, was pregnant with revolution, but he added a gloomy thought: “We of the older generation may not live to see the decisive battles of this coming revolution.” He was 46. Seven weeks later the Tsar had abdicated, and in April Lenin was on his way back to Russia.",
+        "tr": "22 Ocak, Rusya'nın Jülyen takviminde 9 Ocak'a denk geliyordu: 1905'te Çar'a dilekçe vermek için barışçıl biçimde yürüyen işçilerin askerlerce kurşunlandığı “Kanlı Pazar”ın yıldönümü. 1917'de yıldönümü büyük grevlere sahne oldu. Petrograd'da 100.000'i çok aşkın işçi iş bıraktı; Moskova'da ve başka şehirlerde de grevler ve toplantılar yapıldı. Polis raporları açlığın, yüksek fiyatların ve bitmek bilmeyen kuyrukların işçileri ve asker eşlerini rejime karşı çevirdiği uyarısında bulunuyordu. Aynı gün Zürih'te sürgündeki Bolşevik lider Vladimir Lenin, genç İsviçreli sosyalistlere 1905 Devrimi üzerine bir konferans verdi. Avrupa'nın devrime gebe olduğunu söyledi, ama karamsar bir düşünce de ekledi: “Biz yaşlı kuşaktan olanlar, gelmekte olan bu devrimin belirleyici çarpışmalarını görecek kadar yaşamayabiliriz.” 46 yaşındaydı. Yedi hafta sonra Çar tahttan çekilmişti; nisanda ise Lenin Rusya'ya dönüş yolundaydı."
+      }
+    },
+    {
+      "date": "1917-01-23/1917-01-25",
+      "place": {"en": "Wejh, Red Sea coast", "tr": "Vech, Kızıldeniz kıyısı"},
+      "front": "arabia",
+      "importance": 2,
+      "title": {"en": "The Arab Revolt moves north to Wejh", "tr": "Arap İsyanı kuzeye, Vech'e taşınıyor"},
+      "body": {
+        "en": "With Fahreddin Pasha's columns threatening Yanbu and Rabigh, Faisal and his British advisers chose a bold answer: to march away from the danger, some 300 kilometres north along the coast, and seize the port of Wejh. From there the revolt could threaten the Hejaz Railway along hundreds of kilometres of its length and force the Ottomans to guard it instead of attacking Mecca. Faisal's army of several thousand tribesmen, with Lawrence among them, set out in January. The Royal Navy, under Captain William Boyle, was to carry a landing party of Arab fighters and British sailors and marines. On 23 January they landed north of the town and, after sharp fighting, took Wejh from its small Ottoman garrison. Faisal's main force, short of water, arrived two days late. Earlier that month, in the desert near Medina, forces of his brother Abdullah had captured Eşref Kuşçubaşı, a veteran of the Special Organisation, on his way to Yemen with gold. Fahreddin now turned to the defence of Medina and its railway lifeline.",
+        "tr": "Fahreddin Paşa'nın kolları Yenbu'yu ve Rabiğ'i tehdit ederken Faysal ve İngiliz danışmanları cüretli bir karşılık seçti: Tehlikeden uzaklaşıp kıyı boyunca 300 kilometre kadar kuzeye yürümek ve Vech limanını almak. İsyan oradan Hicaz Demiryolu'nu yüzlerce kilometre boyunca tehdit edebilir, Osmanlıları Mekke'ye saldırmak yerine demiryolunu korumaya zorlayabilirdi. Aralarında Lawrence'ın da bulunduğu birkaç bin kişilik aşiret ordusuyla Faysal ocakta yola çıktı. Kraliyet Donanması, Deniz Albayı William Boyle komutasında, Arap savaşçılar ile İngiliz denizci ve deniz piyadelerinden oluşan bir çıkarma kuvvetini taşıyacaktı. 23 Ocak'ta kasabanın kuzeyine çıkan bu kuvvet sert bir çarpışmanın ardından Vech'i küçük Osmanlı garnizonundan aldı. Suyu azalan Faysal'ın ana kuvveti iki gün geç geldi. Aynı ay içinde Medine yakınlarındaki çölde, kardeşi Abdullah'ın kuvvetleri Teşkilât-ı Mahsusa'nın emektarlarından Eşref Kuşçubaşı'nı altınla Yemen'e giderken esir almıştı. Fahreddin Paşa artık Medine'yi ve can damarı olan demiryolunu savunmaya yöneldi."
+      }
+    },
+    {
+      "date": "1917-01-31",
+      "place": {"en": "Washington and Berlin", "tr": "Washington ve Berlin"},
+      "front": "naval",
+      "importance": 3,
+      "title": {"en": "Germany announces the U-boat war", "tr": "Almanya denizaltı savaşını ilan ediyor"},
+      "body": {
+        "en": "In the late afternoon of 31 January Ambassador Bernstorff called on the Secretary of State, Robert Lansing, and handed him a note. From the next day, it announced, all sea traffic in wide zones around Britain, France and Italy and in the eastern Mediterranean would be stopped “with every available weapon and without further notice”. As a concession, one American passenger steamer a week might sail to Falmouth, painted with broad red and white vertical stripes and following a set route. With the note Bernstorff delivered, in confidence, a statement of the terms on which Germany would have made peace, including “guarantees” in Belgium and a frontier in the east that would protect it “strategically and economically”. It came too late to matter. In Berlin, Bethmann Hollweg explained the decision to the Reichstag's main committee the same day. In Washington, Wilson now had to decide whether to break with Germany.",
+        "tr": "31 Ocak öğleden sonra geç saatlerde Büyükelçi Bernstorff, Dışişleri Bakanı Robert Lansing'i ziyaret ederek ona bir nota verdi. Nota, ertesi günden itibaren İngiltere, Fransa ve İtalya çevresindeki geniş bölgelerde ve Doğu Akdeniz'de bütün deniz trafiğinin “eldeki her silahla ve başka bir uyarı yapılmaksızın” durdurulacağını bildiriyordu. Bir taviz olarak, geniş kırmızı ve beyaz dikey şeritlerle boyanmış ve belirli bir rotayı izleyen haftada bir Amerikan yolcu gemisinin Falmouth'a gitmesine izin verilecekti. Bernstorff notayla birlikte, Almanya'nın hangi şartlarla barış yapabileceğini gösteren gizli bir açıklama da teslim etti; bu şartlar arasında Belçika'da “güvenceler” ve doğuda Almanya'yı “stratejik ve ekonomik açıdan” koruyacak bir sınır vardı. Artık hiçbir önemi yoktu. Berlin'de Bethmann Hollweg aynı gün kararı Reichstag'ın ana komisyonuna açıkladı. Washington'da ise Wilson, Almanya ile ilişkileri kesip kesmeyeceğine karar vermek zorundaydı."
+      }
+    }
+  ],
+
+  "fronts": [
+    {"front": "western", "text": {
+      "en": "The British took over more of the front from the French to free divisions for Nivelle's spring offensive, and fought small, costly actions in the frozen mud of the Ancre. Behind the German lines, engineers and prisoners were completing the Siegfried Position, which the British would call the Hindenburg Line.",
+      "tr": "İngilizler Nivelle'in bahar taarruzuna tümen ayırabilmek için Fransızlardan cephenin bir bölümünü daha devraldı ve Ancre'nin donmuş çamurunda küçük ama pahalı çarpışmalara girdi. Alman hatlarının gerisinde istihkâmcılar ve savaş esirleri, İngilizlerin Hindenburg Hattı diyeceği Siegfried Mevzii'ni tamamlıyordu."}},
+    {"front": "eastern", "text": {
+      "en": "After the fall of Focșani the Romanian front settled on the Siret, while the Romanian army rebuilt in Moldavia under French guidance. Further north, a Russian surprise attack near Riga in early January gained little ground, and winter froze the rest of the front.",
+      "tr": "Focşani'nin düşüşünden sonra Romanya cephesi Seret boyunca durulmuş, Romen ordusu Boğdan'da Fransız rehberliğinde yeniden kuruluyordu. Daha kuzeyde, ocak başında Riga yakınlarında yapılan bir Rus baskın taarruzu pek az toprak kazandırdı; cephenin geri kalanını kış dondurmuştu."}},
+    {"front": "mesopotamia", "text": {
+      "en": "Maude's army ground forward along the south bank of the Tigris, clearing the Khadairi Bend and attacking the Ottoman salient on the Shatt al-Hai. Rain and floods slowed every move, but the Ottoman Sixth Army, losing men it could not replace, was being worn down.",
+      "tr": "Maude'un ordusu Dicle'nin güney kıyısında ağır ağır ilerleyerek Hadayri kıvrımını temizledi ve Hay ırmağı üzerindeki Osmanlı çıkıntısına saldırdı. Yağmurlar ve taşkınlar her hareketi yavaşlatıyordu; ama kayıplarını yerine koyamayan Osmanlı 6. Ordusu giderek yıpranıyordu."}},
+    {"front": "palestine", "text": {
+      "en": "After Rafah no Ottoman troops remained in Sinai. The British railway and water pipeline crept on toward the frontier, and General Murray planned an advance into southern Palestine, where Kress von Kressenstein was preparing the defence of Gaza.",
+      "tr": "Refah'tan sonra Sina'da hiç Osmanlı askeri kalmamıştı. İngiliz demiryolu ve su borusu sınıra doğru uzanıyor, General Murray güney Filistin'e bir ilerleyiş planlıyordu; Kress von Kressenstein ise takviye bekleyerek Gazze'nin savunmasını hazırlıyordu."}},
+    {"front": "arabia", "text": {
+      "en": "Faisal's army was established at Wejh, and British officers were preparing the first demolition raids on the Hejaz Railway north of Medina. Fahreddin Pasha drew his troops back to guard Medina and the line, the garrison's only link with Syria.",
+      "tr": "Faysal'ın ordusu Vech'e yerleşmişti; İngiliz subaylar Medine'nin kuzeyinde Hicaz Demiryolu'na ilk yıkım baskınlarını hazırlıyordu. Fahreddin Paşa birliklerini, Medine'yi ve garnizonun Suriye ile tek bağlantısı olan hattı korumak üzere geri çekti."}},
+    {"front": "naval", "text": {
+      "en": "The U-boats were putting to sea to be on station by 1 February; Germany had roughly a hundred in service. The Admiralty still relied on patrols, minefields, decoy ships and armed merchantmen, and resisted the idea of sailing merchant ships in escorted convoys.",
+      "tr": "Denizaltılar 1 Şubat'ta görev bölgelerinde olmak üzere denize açılıyordu; Almanya'nın hizmette yaklaşık yüz denizaltısı vardı. İngiliz Amirallik Dairesi hâlâ devriyelere, mayın tarlalarına, tuzak gemilere ve silahlı ticaret gemilerine güveniyor, ticaret gemilerini refakatli konvoylarla yola çıkarma fikrine direniyordu."}},
+    {"front": "caucasus", "text": {
+      "en": "Winter held the mountain front. Russian troops occupied a broad belt of eastern Anatolia from Trabzon to Erzincan, while the Ottoman Second and Third Armies, reduced by typhus and desertion, rebuilt what they could.",
+      "tr": "Dağlık cephede kış hüküm sürüyordu. Rus birlikleri Trabzon'dan Erzincan'a uzanan geniş bir Doğu Anadolu şeridini işgal altında tutarken tifüs ve firarla erimiş olan Osmanlı 2. ve 3. Orduları yapabildikleri kadarını yeniden toparlıyordu."}}
+  ],
+
+  "ottoman": {
+    "title": {"en": "A programme for partition", "tr": "Bir paylaşım programı"},
+    "body": {
+      "en": "The Allied note of 10 January put in writing what Ottoman leaders had long suspected. It spoke of “the bloody tyranny of the Turks” and demanded “the expulsion from Europe of the Ottoman Empire, which has proved itself so radically alien to Western civilisation”. In Istanbul it was read as a public promise of partition, and it stiffened the resolve of Enver, Talat and Cemal to fight on beside Germany. They did not know the details of the secret agreements the Allies had already signed, but they could guess.\n\nThe fronts gave little comfort. In Sinai, the defeat at Rafah on 9 January ended the Ottoman presence in the peninsula, and Cemal Pasha, commanding the Fourth Army from Damascus, and Kress von Kressenstein at the front began to prepare the defence of southern Palestine around Gaza. In Iraq, Halil Pasha's Sixth Army was being ground down on the Tigris, unable to replace its losses. In the Hejaz, the move of Faisal's army to Wejh turned Fahreddin Pasha's offensive into a defensive struggle for Medina and for the Hejaz Railway, the thin line of track that linked the holy city to Damascus, some 1,300 kilometres away. The capture of Eşref Kuşçubaşı on the road to Yemen showed how exposed the empire's southern links had become.\n\nGermany's decision for unrestricted submarine warfare touched the Ottomans too. German U-boats based at Pola and Cattaro in the Adriatic, and a few at Istanbul, had long hunted Allied shipping in the Mediterranean and the Black Sea; now most of the Mediterranean was declared a barred zone. For a hungry empire whose own sea lanes were closed by the Allied blockade, a campaign that promised to starve Britain seemed a hope worth sharing.\n\nAt home the winter was bitter. Bread was short in Istanbul, and in Anatolian villages women, children and old men worked the fields under the burden of war requisitions (*tekâlif-i harbiye*), which took grain, animals and carts for the army.",
+      "tr": "İtilaf Devletlerinin 10 Ocak notası, Osmanlı liderlerinin uzun süredir kuşkulandığı şeyi yazıya döktü. Nota “Türklerin kanlı zulmünden” söz ediyor ve “Batı uygarlığına bu kadar kökten yabancı olduğunu kanıtlamış olan Osmanlı İmparatorluğu'nun Avrupa'dan atılmasını” istiyordu. İstanbul'da bu, paylaşımın açık bir vaadi olarak okundu ve Enver, Talat ve Cemal'in Almanya'nın yanında savaşmayı sürdürme kararlılığını pekiştirdi. İtilaf Devletlerinin çoktan imzaladığı gizli antlaşmaların ayrıntılarını bilmiyorlardı, ama tahmin edebiliyorlardı.\n\nCepheler pek teselli vermiyordu. Sina'da 9 Ocak'taki Refah yenilgisi yarımadadaki Osmanlı varlığına son verdi; 4. Ordu'yu Şam'dan yöneten Cemal Paşa ile cephedeki Kress von Kressenstein, güney Filistin'in savunmasını Gazze çevresinde hazırlamaya başladı. Irak'ta Halil Paşa'nın 6. Ordusu Dicle boyunca kayıplarını yerine koyamadan eriyordu. Hicaz'da Faysal'ın ordusunun Vech'e geçmesi, Fahreddin Paşa'nın taarruzunu Medine ve Hicaz Demiryolu için bir savunma mücadelesine dönüştürdü; bu ince demiryolu hattı mukaddes şehri 1.300 kilometre kadar ötedeki Şam'a bağlıyordu. Eşref Kuşçubaşı'nın Yemen yolunda esir düşmesi, imparatorluğun güneydeki bağlantılarının ne kadar savunmasız kaldığını gösterdi.\n\nAlmanya'nın sınırsız denizaltı savaşı kararı Osmanlıları da ilgilendiriyordu. Adriyatik'teki Pola ve Kotor üslerinden, birkaçı da İstanbul'dan çıkan Alman denizaltıları uzun zamandır Akdeniz'de ve Karadeniz'de İtilaf gemilerini avlıyordu; şimdi Akdeniz'in büyük bölümü de yasak bölge ilan edildi. Kendi deniz yolları İtilaf ablukasıyla kapanmış aç bir imparatorluk için İngiltere'yi aç bırakmayı vaat eden bir harekât, paylaşılmaya değer bir umut gibi görünüyordu.\n\nİç cephede kış acımasızdı. İstanbul'da ekmek yetmiyordu; Anadolu köylerinde ise kadınlar, çocuklar ve yaşlılar, ordu için tahıla, hayvanlara ve arabalara el koyan savaş yükümlülüklerinin (*tekâlif-i harbiye*) ağırlığı altında tarlaları işliyordu."
+    }
+  },
+
+  "voices": [],
+
+  "historians": [
+    {"historian": "Holger H. Herwig", "work": "The First World War: Germany and Austria-Hungary 1914–1918 (1997)",
+     "text": {
+      "en": "Herwig treats the Pless decision as a leap into the dark by a leadership that preferred a gamble to a compromise peace. The navy's tables of tonnage, freight rates and grain stocks looked scientific but rested on hopeful assumptions: they underrated Britain's ability to adapt through convoys, rationing and new shipbuilding, and they dismissed American power. In his view the civilian government's surrender to the High Command at Pless was a decisive step toward military dominance over German policy.",
+      "tr": "Herwig, Pless kararını uzlaşmalı bir barış yerine kumarı tercih eden bir liderliğin karanlığa atlayışı olarak ele alır. Donanmanın tonaj, navlun ve tahıl stoku tabloları bilimsel görünüyordu ama iyimser varsayımlara dayanıyordu: İngiltere'nin konvoylar, karne sistemi ve yeni gemi inşasıyla uyum sağlama yeteneğini küçümsüyor, Amerikan gücünü ise hiç hesaba katmıyordu. Ona göre sivil hükûmetin Pless'te Yüksek Komuta'ya boyun eğmesi, Alman politikasında askerî egemenliğe doğru belirleyici bir adımdı."}},
+    {"historian": "Alexander Watson", "work": "Ring of Steel: Germany and Austria-Hungary at War, 1914–1918 (2014)",
+     "text": {
+      "en": "Watson places the U-boat decision inside German society. The turnip winter, the blockade and the losses of 1916 created a desperate longing for a weapon that could hit back at Britain, and the U-boat had become a popular symbol of hope, championed by the right-wing press and the navy's supporters. To a hungry public, Bethmann's caution looked like weakness. The decision was thus not only a military calculation but also a response to pressure from below, which made it almost impossible to reverse.",
+      "tr": "Watson, denizaltı kararını Alman toplumunun içine yerleştirir. Şalgam kışı, abluka ve 1916'nın kayıpları, İngiltere'ye karşılık verebilecek bir silaha yönelik umutsuz bir özlem yaratmıştı; sağcı basının ve donanma yanlılarının savunduğu denizaltı, halk gözünde bir umut simgesi hâline gelmişti. Aç bir kamuoyuna Bethmann'ın temkinliliği zayıflık gibi görünüyordu. Böylece karar yalnızca askerî bir hesap değil, aşağıdan gelen baskıya verilmiş bir cevaptı da; bu yüzden geri alınması neredeyse imkânsızdı."}},
+    {"historian": "Barbara W. Tuchman", "work": "The Zimmermann Telegram (1958)",
+     "text": {
+      "en": "Tuchman's classic tells the telegram's story as a thriller and gives it a decisive role. In her account, Room 40's coup and Hall's skilful handling turned an ill-judged German scheme into the event that ended American isolation, above all in the West and South-West, where the war had seemed remote until the threat to Texas and Arizona made it real. Later historians have found her too ready to credit the telegram alone, but her book fixed its place in popular memory.",
+      "tr": "Tuchman'ın klasikleşmiş kitabı telgrafın öyküsünü bir gerilim romanı gibi anlatır ve ona belirleyici bir rol verir. Onun anlatımında Room 40'ın başarısı ve Hall'un ustaca manevraları, özensiz bir Alman planını Amerikan yalnızcılığını sona erdiren olaya dönüştürdü; bu etki özellikle, Teksas ve Arizona'ya yönelik tehdit gerçek kılana kadar savaşın uzak göründüğü Batı ve Güneybatı'da hissedildi. Sonraki tarihçiler onu her şeyi telgrafa bağlamaya fazla hazır buldu; ama kitabı telgrafın popüler hafızadaki yerini belirledi."}},
+    {"historian": "Thomas Boghardt", "work": "The Zimmermann Telegram: Intelligence, Diplomacy, and America's Entry into World War I (2012)",
+     "text": {
+      "en": "Boghardt revises the legend. Drawing on archives in several countries, he shows that the Mexican scheme came from a mid-level official, Hans Arthur von Kemnitz, and was approved by Zimmermann with little scrutiny. He argues that the telegram's effect on American opinion was more uneven, and its part in bringing the United States into the war smaller, than the traditional story holds: the decisive factor was the U-boat campaign itself, and the telegram mostly confirmed views that Americans already held.",
+      "tr": "Boghardt efsaneyi yeniden gözden geçirir. Birçok ülkenin arşivlerine dayanarak Meksika planının orta düzey bir memur olan Hans Arthur von Kemnitz'den çıktığını ve Zimmermann tarafından pek incelenmeden onaylandığını gösterir. Ona göre telgrafın Amerikan kamuoyu üzerindeki etkisi geleneksel anlatının öne sürdüğünden daha dengesiz, ABD'nin savaşa girmesindeki payı ise daha küçüktü: Belirleyici olan denizaltı harekâtının kendisiydi; telgraf çoğunlukla Amerikalıların zaten sahip olduğu görüşleri doğruladı."}}
+  ],
+
+  "numbers": [
+    {"label": {"en": "The navy's promise at Pless", "tr": "Donanmanın Pless'teki vaadi"},
+     "value": {"en": "600,000 tons sunk a month; Britain to seek peace within five months", "tr": "ayda 600.000 ton batırmak; İngiltere'yi beş ay içinde barış istemeye zorlamak"}},
+    {"label": {"en": "German U-boats in service as the campaign began", "tr": "Harekât başlarken hizmetteki Alman denizaltıları"},
+     "value": {"en": "roughly 100–110", "tr": "yaklaşık 100–110"},
+     "note": {"en": "Only about a third could be at sea at any one time; the rest were in transit or refitting.", "tr": "Herhangi bir anda ancak üçte biri kadarı denizde olabiliyordu; kalanı yolda ya da bakımdaydı."}},
+    {"label": {"en": "Rafah, 9 January", "tr": "Refah, 9 Ocak"},
+     "value": {"en": "about 1,500 Ottoman prisoners; attackers lost about 70 killed and 400 wounded", "tr": "yaklaşık 1.500 Osmanlı esiri; saldıranların kaybı yaklaşık 70 ölü ve 400 yaralı"},
+     "note": {"en": "Prisoner totals in different accounts range from about 1,400 to 1,600.", "tr": "Farklı anlatımlarda esir sayısı yaklaşık 1.400 ile 1.600 arasında değişir."}},
+    {"label": {"en": "Silvertown explosion, 19 January", "tr": "Silvertown patlaması, 19 Ocak"},
+     "value": {"en": "73 killed, about 400 injured; some 50 tons of TNT", "tr": "73 ölü, yaklaşık 400 yaralı; 50 ton kadar TNT"}},
+    {"label": {"en": "Germany's potato harvest of 1916", "tr": "Almanya'nın 1916 patates hasadı"},
+     "value": {"en": "roughly half that of 1915", "tr": "1915'tekinin yaklaşık yarısı"}},
+    {"label": {"en": "Petrograd strikers on the anniversary of Bloody Sunday", "tr": "Kanlı Pazar yıldönümünde Petrograd'da grev yapanlar"},
+     "value": {"en": "well over 100,000", "tr": "100.000'i çok aşkın"},
+     "note": {"en": "22 January 1917, which was 9 January in the Russian calendar.", "tr": "22 Ocak 1917; Rus takvimiyle 9 Ocak."}},
+    {"label": {"en": "Length of the Hejaz Railway from Damascus to Medina", "tr": "Şam'dan Medine'ye Hicaz Demiryolu'nun uzunluğu"},
+     "value": {"en": "about 1,300 km", "tr": "yaklaşık 1.300 km"}}
+  ],
+
+  "quotes": [
+    {"speaker": {"en": "Woodrow Wilson, address to the US Senate", "tr": "Woodrow Wilson, ABD Senatosu'na hitabı"},
+     "text": {
+      "en": "…it must be a peace without victory… Victory would mean peace forced upon the loser, a victor's terms imposed upon the vanquished. It would be accepted in humiliation, under duress, at an intolerable sacrifice, and would leave a sting, a resentment, a bitter memory upon which terms of peace would rest, not permanently, but only as upon quicksand. Only a peace between equals can last.",
+      "tr": "…bu, zafersiz bir barış olmalıdır… Zafer, yenilene zorla kabul ettirilen bir barış, yenilmişe dayatılan galip şartları demektir. Böyle bir barış aşağılanma içinde, baskı altında, dayanılmaz bir fedakârlıkla kabul edilir ve geride bir acı, bir kırgınlık, buruk bir hatıra bırakır; barış şartları bunun üzerinde kalıcı olarak değil, ancak bataklık kum üzerindeymiş gibi durur. Yalnızca eşitler arasındaki bir barış kalıcı olabilir."},
+     "date": "1917-01-22",
+     "source": "Wilson's address to the Senate, 22 January 1917 (A. S. Link (ed.), The Papers of Woodrow Wilson, vol. 40)",
+     "reliability": "documented"},
+    {"speaker": {"en": "The Allied reply to President Wilson", "tr": "İtilaf Devletlerinin Başkan Wilson'a cevabı"},
+     "text": {
+      "en": "…the expulsion from Europe of the Ottoman Empire, which has proved itself so radically alien to Western civilisation.",
+      "tr": "…Batı uygarlığına bu kadar kökten yabancı olduğunu kanıtlamış olan Osmanlı İmparatorluğu'nun Avrupa'dan atılması."},
+     "original": "…le rejet hors d'Europe de l'Empire ottoman, décidément étranger à la civilisation occidentale.",
+     "date": "1917-01-10",
+     "source": "Allied note of 10 January 1917, in Papers Relating to the Foreign Relations of the United States, 1917, Supplement 1",
+     "reliability": "documented"},
+    {"speaker": {"en": "Arthur Zimmermann, telegram to the German minister in Mexico", "tr": "Arthur Zimmermann, Meksika'daki Alman elçisine telgraf"},
+     "text": {
+      "en": "…we make Mexico a proposal of alliance on the following basis: make war together, make peace together, generous financial support and an understanding on our part that Mexico is to reconquer the lost territory in Texas, New Mexico, and Arizona.",
+      "tr": "…Meksika'ya şu esaslar üzerinde bir ittifak öneriyoruz: birlikte savaş, birlikte barış, cömert mali destek ve Meksika'nın Teksas, New Mexico ve Arizona'da kaybettiği toprakları geri alması konusunda tarafımızdan mutabakat."},
+     "original": "…schlagen wir Mexiko auf folgender Grundlage Bündnis vor: Gemeinsame Kriegführung. Gemeinsamer Friedensschluß. Reichliche finanzielle Unterstützung und Einverständnis unsererseits, daß Mexiko in Texas, Neu-Mexiko, Arizona früher verlorenes Gebiet zurückerobert.",
+     "date": "1917-01-16",
+     "source": "The Zimmermann telegram, 16 January 1917; English text as decoded by Room 40 and given to the US government",
+     "reliability": "documented"},
+    {"speaker": {"en": "Vladimir Lenin, lecture on the 1905 revolution, Zurich", "tr": "Vladimir Lenin, Zürih'te 1905 Devrimi üzerine konferans"},
+     "text": {
+      "en": "We of the older generation may not live to see the decisive battles of this coming revolution.",
+      "tr": "Biz yaşlı kuşaktan olanlar, gelmekte olan bu devrimin belirleyici çarpışmalarını görecek kadar yaşamayabiliriz."},
+     "original": "Мы, старики, может быть, не доживем до решающих битв этой грядущей революции.",
+     "date": "1917-01-22",
+     "source": "Lecture on the 1905 Revolution, delivered 9 (22) January 1917; Lenin, Collected Works, vol. 23",
+     "reliability": "documented"},
+    {"speaker": {"en": "German note handed to Secretary of State Lansing", "tr": "Dışişleri Bakanı Lansing'e verilen Alman notası"},
+     "text": {
+      "en": "…all sea traffic will be stopped with every available weapon and without further notice.",
+      "tr": "…bütün deniz trafiği eldeki her silahla ve başka bir uyarı yapılmaksızın durdurulacaktır."},
+     "date": "1917-01-31",
+     "source": "German memorandum of 31 January 1917, in Papers Relating to the Foreign Relations of the United States, 1917, Supplement 1",
+     "reliability": "documented"}
+  ],
+
+  "factcheck": [
+    {"claim": {"en": "The Zimmermann telegram was intercepted because Germany sent it over an American cable.", "tr": "Zimmermann telgrafı, Almanya onu bir Amerikan kablosu üzerinden gönderdiği için ele geçirildi."},
+     "verdict": "true",
+     "explanation": {
+      "en": "Britain had cut Germany's transatlantic cables in August 1914. To help peace diplomacy, Wilson allowed German diplomats to send coded messages over the US State Department's own cable, whose route passed through Britain. The telegram travelled that way and also by a Swedish diplomatic route, and Room 40 read both. To hide the awkward fact that Britain read American diplomatic traffic, Hall later obtained a second copy in Mexico and let it be believed that this was his source.",
+      "tr": "İngiltere Ağustos 1914'te Almanya'nın okyanus aşırı kablolarını kesmişti. Barış diplomasisine yardımcı olmak için Wilson, Alman diplomatların şifreli mesajlarını güzergâhı İngiltere'den geçen ABD Dışişleri Bakanlığı kablosuyla göndermelerine izin verdi. Telgraf bu yoldan ve ayrıca bir İsveç diplomatik kanalından gönderildi; Room 40 ikisini de okudu. İngiltere'nin Amerikan diplomatik yazışmalarını okuduğu gibi utandırıcı bir gerçeği gizlemek için Hall sonradan Meksika'da ikinci bir kopya edindi ve kaynağının bu olduğuna inanılmasını sağladı."}},
+    {"claim": {"en": "Germany's leaders believed the United States would stay out of the war.", "tr": "Alman liderleri ABD'nin savaşın dışında kalacağına inanıyordu."},
+     "verdict": "false",
+     "explanation": {
+      "en": "At Pless they expected unrestricted submarine warfare to bring America in, and said so. Their gamble was that it would not matter: the navy calculated that Britain would be forced to seek peace within five months, long before the small American army could be expanded, trained and shipped to France. Hindenburg declared the army ready for the consequences, and the Zimmermann telegram itself was written on the assumption that war with the United States was likely.",
+      "tr": "Pless'te sınırsız denizaltı savaşının Amerika'yı savaşa sokacağını bekliyorlardı ve bunu açıkça söylediler. Kumarları bunun önemli olmayacağı üzerineydi: Donanmanın hesabına göre İngiltere beş ay içinde barış istemek zorunda kalacaktı; küçük Amerikan ordusu genişletilip eğitilerek Fransa'ya taşınmadan çok önce. Hindenburg ordunun sonuçlara hazır olduğunu açıkladı; Zimmermann telgrafı da ABD ile savaşın muhtemel olduğu varsayımıyla yazılmıştı."}},
+    {"claim": {"en": "By calling for “peace without victory”, Wilson showed that he did not care who won the war.", "tr": "Wilson “zafersiz barış” çağrısıyla savaşı kimin kazanacağını umursamadığını gösterdi."},
+     "verdict": "misleading",
+     "explanation": {
+      "en": "Wilson argued that a peace imposed by victors would breed resentment and another war, and that only a peace between equals could last. He paired the phrase with principles: government by consent, a free Poland, freedom of the seas, limits on armaments and a league to keep the peace. Allied leaders resented the implied equality with Germany, but Wilson was describing the kind of settlement the United States would help to guarantee, not declaring indifference to the outcome.",
+      "tr": "Wilson, galiplerin dayattığı bir barışın kırgınlık ve yeni bir savaş doğuracağını, yalnızca eşitler arasındaki bir barışın kalıcı olabileceğini savundu. Bu ifadeyi ilkelerle birlikte kullandı: rızaya dayalı yönetim, özgür bir Polonya, denizlerin serbestliği, silahların sınırlandırılması ve barışı koruyacak bir birlik. İtilaf liderleri Almanya ile eşit tutulmaktan rahatsız oldu; ama Wilson sonuca kayıtsız olduğunu değil, ABD'nin güvence altına almaya yardım edeceği düzenlemenin nasıl olacağını anlatıyordu."}}
+  ],
+
+  "people": [
+    {"name": {"en": "Wilhelm II", "tr": "II. Wilhelm"},
+     "role": {"en": "German Emperor; at Pless on 9 January signed the order for unrestricted U-boat warfare", "tr": "Alman İmparatoru; 9 Ocak'ta Pless'te sınırsız denizaltı savaşı emrini imzaladı"}},
+    {"name": {"en": "Theobald von Bethmann Hollweg", "tr": "Theobald von Bethmann-Hollweg"},
+     "role": {"en": "German Chancellor, 60; long opposed unrestricted U-boat war but gave way at Pless", "tr": "60 yaşındaki Alman Şansölyesi; sınırsız denizaltı savaşına uzun süre karşı çıktı, ama Pless'te geri adım attı"}},
+    {"name": {"en": "Paul von Hindenburg", "tr": "Paul von Hindenburg"},
+     "role": {"en": "Chief of the German General Staff; backed the navy and declared the army ready for any consequences", "tr": "Alman Genelkurmay Başkanı; donanmayı destekledi, ordunun her sonuca hazır olduğunu açıkladı"}},
+    {"name": {"en": "Erich Ludendorff", "tr": "Erich Ludendorff"},
+     "role": {"en": "First Quartermaster-General and driving force of the German war effort; pressed hard for the U-boat campaign", "tr": "Birinci Levazım Genel Müdürü ve Alman savaş çabasının itici gücü; denizaltı harekâtı için var gücüyle bastırdı"}},
+    {"name": {"en": "Henning von Holtzendorff", "tr": "Henning von Holtzendorff"},
+     "role": {"en": "Chief of the Admiralty Staff; promised the U-boats would force Britain to seek peace within five months", "tr": "Amirallik Kurmay Başkanı; denizaltıların İngiltere'yi beş ay içinde barış istemeye zorlayacağını vaat etti"}},
+    {"name": {"en": "Arthur Zimmermann", "tr": "Arthur Zimmermann"},
+     "role": {"en": "German Foreign Secretary since November 1916; sent the secret offer of alliance to Mexico", "tr": "Kasım 1916'dan beri Alman Dışişleri Bakanı; Meksika'ya gizli ittifak teklifini gönderdi"}},
+    {"name": {"en": "Woodrow Wilson", "tr": "Woodrow Wilson"},
+     "role": {"en": "US President; called on 22 January for a “peace without victory”", "tr": "ABD Başkanı; 22 Ocak'ta “zafersiz bir barış” çağrısı yaptı"}},
+    {"name": {"en": "William Reginald Hall", "tr": "William Reginald Hall"},
+     "role": {"en": "Director of British Naval Intelligence, nicknamed “Blinker”; kept the decoded telegram secret until he could use it", "tr": "“Blinker” lakaplı İngiliz Deniz İstihbaratı Direktörü; çözülen telgrafı kullanabileceği ana kadar gizli tuttu"}},
+    {"name": {"en": "Nigel de Grey", "tr": "Nigel de Grey"},
+     "role": {"en": "Room 40 codebreaker and former publisher; with Montgomery made the first partial decode of the telegram", "tr": "Room 40 şifre çözücüsü, eski yayıncı; Montgomery ile birlikte telgrafı ilk kez kısmen çözdü"}},
+    {"name": {"en": "Philip Chetwode", "tr": "Philip Chetwode"},
+     "role": {"en": "British commander of the Desert Column; won the action at Rafah on 9 January", "tr": "Çöl Kolu'nun İngiliz komutanı; 9 Ocak'ta Refah çarpışmasını kazandı"}},
+    {"name": {"en": "Faisal ibn Hussein", "tr": "Faysal bin Hüseyin"},
+     "role": {"en": "Son of Sharif Hussein; led the Arab army's march north to Wejh", "tr": "Şerif Hüseyin'in oğlu; Arap ordusunun kuzeye, Vech'e yürüyüşüne önderlik etti"}},
+    {"name": {"en": "Vladimir Lenin", "tr": "Vladimir Lenin"},
+     "role": {"en": "Bolshevik leader in exile in Zurich; on 22 January doubted he would live to see the revolution", "tr": "Zürih'te sürgündeki Bolşevik lider; 22 Ocak'ta devrimi görecek kadar yaşayacağından kuşku duydu"}}
+  ],
+
+  "glossary": [
+    {"term": {"en": "Room 40", "tr": "Room 40 (40 Numaralı Oda)"},
+     "definition": {"en": "The British Admiralty's codebreaking section, named after its first office in the Old Admiralty Building in London.", "tr": "İngiliz Amirallik Dairesi'nin şifre çözme birimi; adını Londra'daki Eski Amirallik Binası'nda ilk çalıştığı odadan alır."}},
+    {"term": {"en": "Prize rules", "tr": "Ganimet kuralları"},
+     "definition": {"en": "The international rules requiring a warship to stop a merchant ship, search it and see to the safety of its crew and passengers before sinking it.", "tr": "Bir savaş gemisinin bir ticaret gemisini batırmadan önce durdurmasını, aramasını ve mürettebatın ve yolcuların güvenliğini sağlamasını şart koşan uluslararası kurallar."}},
+    {"term": {"en": "Turnip winter (Steckrübenwinter)", "tr": "Şalgam kışı (Steckrübenwinter)"},
+     "definition": {"en": "The German winter of 1916–17, when a failed potato harvest left millions living largely on swedes, a turnip normally fed to cattle.", "tr": "Kötü geçen patates hasadı yüzünden milyonlarca Almanın büyük ölçüde normalde hayvan yemi olan bir şalgam türüyle beslendiği 1916–17 kışı."}},
+    {"term": {"en": "Code", "tr": "Şifre kitabı (kod)"},
+     "definition": {"en": "A system that replaces whole words or phrases with groups of numbers listed in a codebook; codebreakers rebuild the book by studying many intercepted messages.", "tr": "Kelimelerin ya da ifadelerin bir kod kitabında listelenen sayı gruplarıyla değiştirildiği sistem; şifre çözücüler kitabı ele geçirilen çok sayıda mesajı inceleyerek yeniden oluşturur."}},
+    {"term": {"en": "Supreme Army Command (OHL)", "tr": "Ordu Yüksek Komutanlığı (OHL)"},
+     "definition": {"en": "The *Oberste Heeresleitung*, the German army's high command, led from August 1916 by Hindenburg and Ludendorff.", "tr": "*Oberste Heeresleitung*; Ağustos 1916'dan itibaren Hindenburg ile Ludendorff'un yönettiği Alman ordusu yüksek komutanlığı."}}
+  ],
+
+  "sources": [
+    {"type": "book", "author": "Barbara W. Tuchman", "title": "The Zimmermann Telegram", "year": "1958", "publisher": "Viking"},
+    {"type": "book", "author": "Thomas Boghardt", "title": "The Zimmermann Telegram: Intelligence, Diplomacy, and America's Entry into World War I", "year": "2012", "publisher": "Naval Institute Press"},
+    {"type": "book", "author": "Patrick Beesly", "title": "Room 40: British Naval Intelligence 1914–18", "year": "1982", "publisher": "Hamish Hamilton"},
+    {"type": "book", "author": "William James", "title": "The Eyes of the Navy: A Biographical Study of Admiral Sir Reginald Hall", "year": "1955", "publisher": "Methuen"},
+    {"type": "book", "author": "Holger H. Herwig", "title": "The First World War: Germany and Austria-Hungary 1914–1918", "year": "1997", "publisher": "Arnold"},
+    {"type": "book", "author": "Holger H. Herwig", "title": "'Luxury' Fleet: The Imperial German Navy 1888–1918", "year": "1980", "publisher": "Allen & Unwin"},
+    {"type": "book", "author": "Alexander Watson", "title": "Ring of Steel: Germany and Austria-Hungary at War, 1914–1918", "year": "2014", "publisher": "Allen Lane"},
+    {"type": "book", "author": "David Stevenson", "title": "1914–1918: The History of the First World War", "year": "2004", "publisher": "Allen Lane"},
+    {"type": "book", "author": "David Stevenson", "title": "1917: War, Peace, and Revolution", "year": "2017", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "Hew Strachan", "title": "The First World War", "year": "2003", "publisher": "Simon & Schuster"},
+    {"type": "book", "author": "Avner Offer", "title": "The First World War: An Agrarian Interpretation", "year": "1989", "publisher": "Clarendon Press"},
+    {"type": "book", "author": "Karl E. Birnbaum", "title": "Peace Moves and U-Boat Warfare: A Study of Imperial Germany's Policy towards the United States, April 18, 1916–January 9, 1917", "year": "1958", "publisher": "Almqvist & Wiksell"},
+    {"type": "book", "author": "Paul G. Halpern", "title": "A Naval History of World War I", "year": "1994", "publisher": "Naval Institute Press"},
+    {"type": "book", "author": "Walter Görlitz (ed.)", "title": "The Kaiser and His Court: The Diaries, Note Books and Letters of Admiral Georg Alexander von Müller, Chief of the Naval Cabinet, 1914–1918", "year": "1961", "publisher": "Macdonald"},
+    {"type": "book", "author": "John Milton Cooper Jr.", "title": "Woodrow Wilson: A Biography", "year": "2009", "publisher": "Alfred A. Knopf"},
+    {"type": "book", "author": "Arthur S. Link (ed.)", "title": "The Papers of Woodrow Wilson, vol. 40", "year": "1982", "publisher": "Princeton University Press"},
+    {"type": "book", "author": "Orlando Figes", "title": "A People's Tragedy: The Russian Revolution 1891–1924", "year": "1996", "publisher": "Jonathan Cape"},
+    {"type": "book", "author": "Richard Pipes", "title": "The Russian Revolution", "year": "1990", "publisher": "Alfred A. Knopf"},
+    {"type": "book", "author": "Tsuyoshi Hasegawa", "title": "The February Revolution: Petrograd, 1917", "year": "1981", "publisher": "University of Washington Press"},
+    {"type": "book", "author": "Douglas Smith", "title": "Rasputin: Faith, Power, and the Twilight of the Romanovs", "year": "2016", "publisher": "Farrar, Straus and Giroux"},
+    {"type": "book", "author": "Glenn E. Torrey", "title": "The Romanian Battlefront in World War I", "year": "2011", "publisher": "University Press of Kansas"},
+    {"type": "book", "author": "H. S. Gullett", "title": "The Australian Imperial Force in Sinai and Palestine, 1914–1918 (Official History of Australia in the War of 1914–1918, vol. VII)", "year": "1923", "publisher": "Angus & Robertson"},
+    {"type": "book", "author": "George MacMunn and Cyril Falls", "title": "Military Operations: Egypt and Palestine, vol. I", "year": "1928", "publisher": "HMSO"},
+    {"type": "book", "author": "Eugene Rogan", "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920", "year": "2015", "publisher": "Allen Lane"},
+    {"type": "book", "author": "Edward J. Erickson", "title": "Ordered to Die: A History of the Ottoman Army in the First World War", "year": "2001", "publisher": "Greenwood Press"},
+    {"type": "book", "author": "T. E. Lawrence", "title": "Seven Pillars of Wisdom", "year": "1935", "publisher": "Jonathan Cape"},
+    {"type": "book", "author": "James Barr", "title": "Setting the Desert on Fire: T. E. Lawrence and Britain's Secret War in Arabia, 1916–18", "year": "2006", "publisher": "Bloomsbury"},
+    {"type": "book", "author": "Charles Townshend", "title": "When God Made Hell: The British Invasion of Mesopotamia and the Creation of Iraq, 1914–1921", "year": "2010", "publisher": "Faber and Faber"},
+    {"type": "book", "author": "Yiğit Akın", "title": "When the War Came Home: The Ottomans' Great War and the Devastation of an Empire", "year": "2018", "publisher": "Stanford University Press"},
+    {"type": "document", "title": "Order of Wilhelm II for unrestricted submarine warfare, Pless, 9 January 1917, and minutes of the Pless conference (printed by the Reichstag's commission of inquiry; English in Official German Documents Relating to the World War, Carnegie Endowment, 1923)"},
+    {"type": "document", "title": "The Zimmermann telegram, 16 January 1917 (decoded English text as given to the US government)"},
+    {"type": "document", "title": "Allied reply to President Wilson, 10 January 1917, and German memorandum to the United States, 31 January 1917 (Foreign Relations of the United States, 1917, Supplement 1)"},
+    {"type": "document", "title": "Woodrow Wilson, address to the Senate, 22 January 1917"},
+    {"type": "document", "title": "V. I. Lenin, Lecture on the 1905 Revolution, Zurich, 9 (22) January 1917"}
+  ],
+
+  "film": {
+    "title": {"en": "The Pless Decision", "tr": "Pless Kararı"},
+    "logline": {
+      "en": "At the Kaiser's winter headquarters in January 1917, Germany's generals and admirals overrule a reluctant Chancellor and stake the war on the U-boats.",
+      "tr": "Ocak 1917'de Kayzer'in kış karargâhında Alman generalleri ve amiralleri gönülsüz Şansölye'yi saf dışı bırakır ve savaşın kaderini denizaltılara bağlar."
+    },
+    "focus": "The decision for unrestricted submarine warfare, taken at the Kaiser's headquarters in the castle of Pless on 9 January 1917: the choice that, more than any other that month, set the course of 1917, bringing the United States into the war and staking Germany's fate on a statistical promise. The film runs from Holtzendorff's memorandum of 22 December through the conference to the Zimmermann telegram and the note handed to Lansing on 31 January. Words on screen come only from documents: the memorandum (paraphrased in narration), the minutes of the Pless conference (Bethmann's line, condensed), the Kaiser's order, the Zimmermann telegram and the German note of 31 January. Rooms and gestures are staged; no dialogue is invented.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "Berlin, the Admiralty Staff: an office lit by a single desk lamp",
+        "place": {"en": "Berlin", "tr": "Berlin"},
+        "date": "1916-12-22",
+        "time": "night",
+        "weather": "rain",
+        "visual": "Rain streaks a tall black window. Under a green desk lamp lie tables of figures, a graph of tonnage and a chart of the British Isles with shipping lanes inked in red. A grey-haired admiral in a dark-blue frock coat with broad gold sleeve rings signs the last page of a thick typed memorandum. A clerk seals the envelope, addressed to Field Marshal von Hindenburg, and carries it out down a long dark corridor.",
+        "cast": [
+          {"id": "holtzendorff", "name": "Admiral Henning von Holtzendorff", "look": "63, grey-haired and upright, dark-blue naval frock coat with broad gold sleeve rings, precise and confident"}
+        ],
+        "lines": [
+          {"who": "caption", "en": "Berlin, the Admiralty Staff. 22 December 1916.", "tr": "Berlin, Amirallik Kurmayı. 22 Aralık 1916."},
+          {"who": "narrator", "en": "Admiral Henning von Holtzendorff sent Hindenburg a memorandum thick with statistics: harvests, freight rates, tonnage.", "tr": "Amiral Henning von Holtzendorff, Hindenburg'a istatistiklerle dolu bir muhtıra gönderdi: hasatlar, navlun fiyatları, tonajlar."},
+          {"who": "narrator", "en": "Sink 600,000 tons of shipping a month, he argued, and within five months Britain would have to seek peace.", "tr": "Ayda 600.000 tonluk gemi batırılırsa, diyordu, İngiltere beş ay içinde barış istemek zorunda kalacaktı."}
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "The castle of Pless, Upper Silesia, the Kaiser's headquarters: the snowbound exterior, then a staff room with a large map table",
+        "place": {"en": "Pless (Pszczyna)", "tr": "Pless (Pszczyna)"},
+        "date": "1917-01-08",
+        "time": "dusk",
+        "weather": "snow",
+        "visual": "Wide shot: a pale castle in a snowbound park at dusk, its windows glowing, sentries in field-grey greatcoats stamping in the cold. Inside, a long table under hanging lamps is covered with maps. Three men lean over it: a massive, white-moustached field marshal, a heavy, jowly general, and the grey admiral with his papers. At the head of the table the Kaiser, moustache upturned, left arm held stiffly at his side, listens and then nods.",
+        "cast": [
+          {"id": "kaiser", "name": "Kaiser Wilhelm II", "look": "57, upturned waxed moustache, greying hair, withered left arm held against his side, field-grey uniform with a general's collar"},
+          {"id": "hindenburg", "name": "Field Marshal Paul von Hindenburg", "look": "69, massive and square-headed, close-cropped white hair, large white moustache, field-grey uniform, calm"},
+          {"id": "ludendorff", "name": "General Erich Ludendorff", "look": "51, heavy-set and jowly, clipped moustache, field-grey uniform, tense and forceful"},
+          {"id": "holtzendorff", "name": "Admiral Henning von Holtzendorff", "look": "Grey-haired, dark-blue naval frock coat, a folder of papers under his arm"}
+        ],
+        "lines": [
+          {"who": "caption", "en": "Pless, the Kaiser's headquarters. 8 January 1917.", "tr": "Pless, Kayzer'in karargâhı. 8 Ocak 1917."},
+          {"who": "narrator", "en": "Hindenburg and Ludendorff backed the admirals. By the time the Chancellor arrived, the Kaiser had made up his mind.", "tr": "Hindenburg ve Ludendorff amiralleri destekledi. Şansölye geldiğinde Kayzer kararını çoktan vermişti."}
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "Pless: the castle forecourt in the snow, morning",
+        "place": {"en": "Pless (Pszczyna)", "tr": "Pless (Pszczyna)"},
+        "date": "1917-01-09",
+        "time": "day",
+        "weather": "snow",
+        "visual": "Morning light, flat and white. A black car crunches through the snow to the castle steps. A very tall, stooped man in a long grey greatcoat climbs out and looks up at the windows. An aide hurries down and speaks close to his ear. The tall man stands still for a long moment while snow settles on his shoulders, then climbs the steps.",
+        "cast": [
+          {"id": "bethmann", "name": "Chancellor Theobald von Bethmann Hollweg", "look": "60, very tall and stooped, balding, close-trimmed grey beard, heavy-lidded tired eyes, long grey greatcoat"}
+        ],
+        "lines": [
+          {"who": "narrator", "en": "Chancellor Theobald von Bethmann Hollweg had resisted unrestricted submarine warfare for two years. He feared it would bring America into the war.", "tr": "Şansölye Theobald von Bethmann Hollweg iki yıldır sınırsız denizaltı savaşına direniyordu. Bunun Amerika'yı savaşa sokacağından korkuyordu."},
+          {"who": "narrator", "en": "When he reached Pless on 9 January, he found the question already decided.", "tr": "9 Ocak'ta Pless'e vardığında meselenin çoktan karara bağlandığını gördü."}
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Pless: a panelled conference room in the castle, lamps lit",
+        "place": {"en": "Pless (Pszczyna)", "tr": "Pless (Pszczyna)"},
+        "date": "1917-01-09",
+        "time": "night",
+        "weather": "snow",
+        "visual": "Lamplight on dark panelling; snow falls past tall windows. Around a table stand the Kaiser, the field marshal, the generals, the admiral and the Chancellor, their shadows long on the walls. The tall Chancellor speaks at length, hands spread; the others wait in silence. Close on his face as he stops. Then a pen scratches across a sheet of paper, a large signature, and a blotter presses down.",
+        "cast": [
+          {"id": "kaiser", "name": "Kaiser Wilhelm II", "look": "57, upturned moustache, field-grey uniform, standing at the head of the table"},
+          {"id": "bethmann", "name": "Chancellor Theobald von Bethmann Hollweg", "look": "60, very tall and stooped, grey beard, dark frock coat"},
+          {"id": "hindenburg", "name": "Field Marshal Paul von Hindenburg", "look": "69, massive, white moustache, field-grey uniform"}
+        ],
+        "lines": [
+          {"who": "narrator", "en": "That evening the admirals promised victory within months, and Hindenburg declared the army ready for any consequences.", "tr": "O akşam amiraller birkaç ay içinde zafer vaat etti, Hindenburg da ordunun her sonuca hazır olduğunu açıkladı."},
+          {"who": "bethmann", "en": "If the military authorities consider the U-boat war essential, I am not in a position to oppose it.", "tr": "Askerî makamlar denizaltı savaşını zorunlu görüyorsa, buna karşı çıkacak durumda değilim.", "source": "Minutes of the conference at Pless, 9 January 1917, printed by the Reichstag's commission of inquiry (English in Official German Documents Relating to the World War, 1923); wording condensed", "reliability": "documented"},
+          {"who": "caption", "en": "“I order that unrestricted U-boat warfare begin with the utmost energy on 1 February.” Wilhelm II, Pless, 9 January 1917", "tr": "“Sınırsız denizaltı savaşının 1 Şubat'ta bütün şiddetiyle başlamasını emrediyorum.” II. Wilhelm, Pless, 9 Ocak 1917", "source": "Order of Wilhelm II, Pless, 9 January 1917", "reliability": "documented"}
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "Berlin, the Foreign Office on the Wilhelmstrasse: a cipher room",
+        "place": {"en": "Berlin", "tr": "Berlin"},
+        "date": "1917-01-16",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "A clerk under a hanging lamp turns words into columns of number groups from a thick codebook. Over his shoulder, a stout man in a dark suit with a heavy moustache reads the draft and initials it. The finished sheet is carried away; somewhere a telegraph key begins to chatter. The camera follows the sound along wires strung into the grey sky.",
+        "cast": [
+          {"id": "zimmermann", "name": "Arthur Zimmermann, Foreign Secretary", "look": "52, stout, balding, heavy moustache, dark civilian suit"}
+        ],
+        "lines": [
+          {"who": "caption", "en": "“We intend to begin on the first of February unrestricted submarine warfare. We shall endeavor in spite of this to keep the United States of America neutral.”", "tr": "“1 Şubat'ta sınırsız denizaltı savaşına başlamak niyetindeyiz. Buna rağmen Amerika Birleşik Devletleri'ni tarafsız tutmaya çalışacağız.”", "source": "The Zimmermann telegram, 16 January 1917 (decoded text as given to the US government)", "reliability": "documented"},
+          {"who": "narrator", "en": "Foreign Secretary Arthur Zimmermann prepared for the war with America that the U-boats would bring: he offered Mexico an alliance.", "tr": "Dışişleri Bakanı Arthur Zimmermann, denizaltıların getireceği Amerika savaşına hazırlanıyordu: Meksika'ya ittifak önerdi."}
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "Washington, the State Department: the Secretary of State's office in the late afternoon; then the grey Atlantic",
+        "place": {"en": "Washington and the Atlantic", "tr": "Washington ve Atlas Okyanusu"},
+        "date": "1917-01-31",
+        "time": "dusk",
+        "weather": "overcast",
+        "visual": "Late winter light through tall windows onto a broad desk. An elegant German diplomat with a trim moustache hands over an envelope; a white-haired American with a white moustache opens it and reads, and his face hardens. Nobody speaks. Final shot: a grey sea at dusk, and the dark conning tower of a U-boat slipping beneath the waves.",
+        "cast": [
+          {"id": "bernstorff", "name": "Count Johann von Bernstorff, German ambassador", "look": "54, elegant, trim moustache, dark morning coat, composed"},
+          {"id": "lansing", "name": "Robert Lansing, Secretary of State", "look": "52, white hair, neat white moustache, dark suit, stiff and formal"}
+        ],
+        "lines": [
+          {"who": "narrator", "en": "On 31 January Ambassador Bernstorff handed the Secretary of State, Robert Lansing, Germany's note.", "tr": "31 Ocak'ta Büyükelçi Bernstorff, Almanya'nın notasını Dışişleri Bakanı Robert Lansing'e verdi."},
+          {"who": "caption", "en": "“…all sea traffic will be stopped with every available weapon and without further notice.” German note to the United States, 31 January 1917", "tr": "“…bütün deniz trafiği eldeki her silahla ve başka bir uyarı yapılmaksızın durdurulacaktır.” Almanya'nın ABD'ye notası, 31 Ocak 1917", "source": "German memorandum of 31 January 1917 (Foreign Relations of the United States, 1917, Supplement 1)", "reliability": "documented"},
+          {"who": "narrator", "en": "Three days later the United States broke off relations with Germany. The gamble had begun.", "tr": "Üç gün sonra ABD Almanya ile diplomatik ilişkilerini kesti. Kumar başlamıştı."}
+        ]
+      }
+    ]
+  }
+}

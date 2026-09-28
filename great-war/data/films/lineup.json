@@ -1,0 +1,280 @@
+{
+ "id": "lineup",
+ "grade": "day",
+ "cast": {
+  "ger": {
+   "name": {
+    "en": "German officer",
+    "tr": "Alman subay"
+   },
+   "coat": "#5f6358",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "hat": "pickelhaube",
+   "mustache": "kaiser",
+   "tallBoots": true,
+   "collar": "high",
+   "collarColor": "#3a3f36",
+   "epaulettes": true
+  },
+  "ott": {
+   "name": {
+    "en": "Ottoman officer",
+    "tr": "Osmanl\u0131 subay\u0131"
+   },
+   "coat": "#75694a",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "kalpak",
+   "mustache": "upturned",
+   "breeches": true,
+   "tallBoots": true,
+   "collar": "high"
+  },
+  "brit": {
+   "name": {
+    "en": "British soldier",
+    "tr": "\u0130ngiliz asker"
+   },
+   "coat": "#6f6446",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "brodie",
+   "puttees": "#6a5e42",
+   "collar": "low",
+   "bandolier": true
+  },
+  "dip": {
+   "name": {
+    "en": "Diplomat",
+    "tr": "Diplomat"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#2a2a2e",
+   "skirt": "frock",
+   "hat": "top",
+   "mustache": "full",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none"
+  },
+  "nurse": {
+   "name": {
+    "en": "Nurse",
+    "tr": "Hem\u015fire"
+   },
+   "sex": "f",
+   "coat": "#3a4a6a",
+   "skirt": "dress",
+   "apron": "#e4e0d8",
+   "hat": "nurse",
+   "hair": "bun",
+   "collar": "low"
+  },
+  "rus": {
+   "name": {
+    "en": "Russian soldier",
+    "tr": "Rus asker"
+   },
+   "coat": "#6d6a4c",
+   "skirt": "greatcoat",
+   "belt": true,
+   "hat": "papakha",
+   "mustache": "full",
+   "beard": "short",
+   "tallBoots": true,
+   "collar": "low",
+   "buttons": "double"
+  }
+ },
+ "shots": [
+  {
+   "dur": 4,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "ger",
+     "at": [
+      -2.5,
+      0
+     ],
+     "pose": "attention"
+    },
+    {
+     "id": "ott",
+     "at": [
+      -1.5,
+      0
+     ],
+     "pose": "behind"
+    },
+    {
+     "id": "brit",
+     "at": [
+      -0.5,
+      0
+     ],
+     "pose": "stand"
+    },
+    {
+     "id": "dip",
+     "at": [
+      0.5,
+      0
+     ],
+     "pose": "speak"
+    },
+    {
+     "id": "nurse",
+     "at": [
+      1.5,
+      0
+     ],
+     "pose": "stand"
+    },
+    {
+     "id": "rus",
+     "at": [
+      2.5,
+      0
+     ],
+     "pose": "hips_hands"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       1.2,
+       7.5
+      ],
+      "look": [
+       0,
+       0.95,
+       0
+      ],
+      "fov": 34
+     },
+     {
+      "t": 4,
+      "pos": [
+       0,
+       1.2,
+       7.5
+      ],
+      "look": [
+       0,
+       0.95,
+       0
+      ],
+      "fov": 34
+     }
+    ]
+   }
+  },
+  {
+   "dur": 4,
+   "set": {
+    "type": "studio"
+   },
+   "actors": [
+    {
+     "id": "ger",
+     "at": [
+      -0.6,
+      0
+     ],
+     "face": 30,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         0.4,
+         1.6
+        ]
+       ],
+       "speed": 0.6
+      }
+     ]
+    },
+    {
+     "id": "ott",
+     "at": [
+      0.8,
+      0.3
+     ],
+     "face": -40,
+     "pose": "sit"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.5,
+       1.3,
+       4.2
+      ],
+      "look": [
+       0,
+       0.9,
+       0.4
+      ],
+      "fov": 34
+     },
+     {
+      "t": 4,
+      "pos": [
+       2.5,
+       1.3,
+       4.2
+      ],
+      "look": [
+       0,
+       0.9,
+       0.4
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "key": false
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "studio"
+   },
+   "actors": [
+    {
+     "id": "ott",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "speak",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "ott",
+    "angle": 25,
+    "elev": 4
+   },
+   "key": false
+  }
+ ]
+}

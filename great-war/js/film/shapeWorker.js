@@ -6,8 +6,10 @@ self.onmessage = (e) => {
   try {
     const d = A.buildRaw(fn, args);
     if (!d || !d.pos) { self.postMessage({ id, data: null }); return; }
-    const data = { pos: d.pos.slice(), nor: d.nor.slice(), idx: d.idx.slice() };
-    self.postMessage({ id, data }, [data.pos.buffer, data.nor.buffer, data.idx.buffer]);
+    const data = {};
+    const transfer = [];
+    for (const k in d) if (ArrayBuffer.isView(d[k])) { data[k] = d[k].slice(); transfer.push(data[k].buffer); }
+    self.postMessage({ id, data }, transfer);
   } catch (err) {
     self.postMessage({ id, error: String(err && err.message || err) });
   }

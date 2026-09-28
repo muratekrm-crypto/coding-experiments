@@ -1,0 +1,511 @@
+{
+  "id": "1917-04",
+  "title": {"en": "America Goes to War", "tr": "Amerika Savaşa Giriyor"},
+  "tagline": {
+    "en": "The United States declares war on Germany, Lenin returns to Petrograd, Nivelle's great offensive fails, and the Ottomans hold Gaza a second time.",
+    "tr": "ABD Almanya'ya savaş ilan ediyor, Lenin Petrograd'a dönüyor, Nivelle'in büyük taarruzu çöküyor, Osmanlılar Gazze'yi ikinci kez elde tutuyor."
+  },
+  "lead": {
+    "en": "April 1917 began with the Allies' hopes higher than at any time since 1914 and ended with many of them in ruins. On 2 April President Woodrow Wilson asked Congress to recognise that Germany's submarine campaign amounted to war, declaring that “the world must be made safe for democracy”; on 6 April, Good Friday, the United States was at war. On Easter Monday British and Canadian troops attacked at Arras and stormed Vimy Ridge in driving sleet. On 16 April General Robert Nivelle launched the French offensive on the Chemin des Dames that he had promised would break the German front within two days. It did not, and its losses prepared the ground for mutiny. That same night Lenin, brought across Germany with German consent, reached Petrograd's Finland Station and called for a second revolution. British airmen lived through “Bloody April”, and U-boats sank more shipping than in any other month of the war. In Palestine the Ottomans beat off a second British attack on Gaza.",
+    "tr": "Nisan 1917, İtilaf Devletleri'nin umutlarının 1914'ten beri hiç olmadığı kadar yükseldiği bir havada başladı ve bu umutların çoğu yıkılmış olarak sona erdi. 2 Nisan'da Başkan Woodrow Wilson, Kongre'den Almanya'nın denizaltı harekâtının fiilen bir savaş olduğunu kabul etmesini istedi ve “dünya demokrasi için güvenli hâle getirilmelidir” dedi; Paskalya'dan önceki Kutsal Cuma günü, 6 Nisan'da ABD artık savaştaydı. Paskalya Pazartesisi İngiliz ve Kanadalı birlikler Arras'ta taarruza kalktı ve sulu sepken altında Vimy Sırtı'nı ele geçirdi. 16 Nisan'da General Robert Nivelle, Alman cephesini iki gün içinde yaracağına söz verdiği Chemin des Dames taarruzunu başlattı. Cephe yarılmadı; taarruzun ağır kayıpları isyanın zeminini hazırladı. Aynı gece, Almanya'nın izniyle bu ülkeyi trenle geçen Lenin, Petrograd'daki Finlandiya Garı'na ulaştı ve ikinci bir devrim çağrısı yaptı. İngiliz pilotlar “Kanlı Nisan”ı yaşadı; Alman denizaltıları da savaşın başka hiçbir ayında olmadığı kadar gemi batırdı. Filistin'de ise Osmanlı kuvvetleri Gazze'ye yönelen ikinci bir İngiliz taarruzunu püskürttü."
+  },
+  "context": {
+    "en": "As April began, the United States had broken off relations with Germany two months earlier, and U-boats had sunk three American merchant ships in mid-March. Russia, a month after the Tsar's fall, was governed by a Provisional Government that shared power with the Petrograd Soviet and promised to fight on. In France the Germans had just completed their withdrawal to the Hindenburg Line, upsetting part of Nivelle's plan, and the new French government doubted him. The British were massing men and guns around Arras, some of them in tunnels under the town. In the Middle East, Baghdad had fallen to the British on 11 March, but at Gaza on 26 March the Ottomans had repulsed a first British attack. Lenin was still in Zurich, looking for a way home.",
+    "tr": "Nisan başladığında ABD, Almanya ile diplomatik ilişkilerini iki ay önce kesmişti; mart ortasında Alman denizaltıları üç Amerikan ticaret gemisini batırmıştı. Çar'ın düşüşünün üzerinden bir ay geçmişti; Rusya'yı, iktidarı Petrograd Sovyeti ile paylaşan ve savaşa devam edeceğini vaat eden bir Geçici Hükümet yönetiyordu. Fransa'da Almanlar Hindenburg Hattı'na çekilmeyi yeni tamamlamış ve Nivelle'in planının bir kısmını boşa çıkarmıştı; yeni Fransız hükümeti de başkomutana güvenmiyordu. İngilizler Arras çevresinde asker ve top yığıyor, birliklerin bir kısmını şehrin altındaki tünellerde saklıyordu. Orta Doğu'da Bağdat 11 Mart'ta İngilizlerin eline geçmişti; ama 26 Mart'ta Gazze'de Osmanlı kuvvetleri ilk İngiliz taarruzunu geri püskürtmüştü. Lenin ise hâlâ Zürih'teydi ve yurda dönmenin bir yolunu arıyordu."
+  },
+  "events": [
+    {
+      "date": "1917-04-01/1917-04-30",
+      "place": {"en": "The skies over Arras", "tr": "Arras semaları"},
+      "front": "air",
+      "importance": 2,
+      "title": {"en": "“Bloody April” in the air", "tr": "Havada “Kanlı Nisan”"},
+      "body": {
+        "en": "The Arras offensive depended on aircraft. Slow British two-seaters, above all the B.E.2, had to photograph German trenches and direct the fire of thousands of guns, and the Royal Flying Corps (RFC) under Major-General Hugh Trenchard insisted on aggressive patrols deep over the German lines. Waiting for them were the new German fighter squadrons, the *Jagdstaffeln* or Jastas, flying the Albatros D.III, faster and better armed than most British machines. The prevailing westerly wind helped the Germans, carrying damaged British aircraft further behind German lines. The result was the worst month the British air service ever had. By the most commonly cited count, the RFC lost about 245 aircraft in April, with some 211 aircrew killed or missing and 108 taken prisoner; German losses were around 66 aircraft. Manfred von Richthofen's Jasta 11 did much of the damage. On 5 April it shot down four of six new Bristol Fighters on their first patrol, and their leader, Captain William Leefe Robinson, who had won the Victoria Cross for destroying an airship over England in 1916, was captured. Richthofen himself claimed more than twenty victories during the month, four of them on 29 April.",
+        "tr": "Arras taarruzu büyük ölçüde uçaklara bağlıydı. Başta B.E.2 olmak üzere yavaş İngiliz iki kişilik uçakları Alman siperlerini fotoğraflamak ve binlerce topun atışını yönlendirmek zorundaydı; Tümgeneral Hugh Trenchard komutasındaki Kraliyet Uçan Kolordusu (RFC) da Alman hatlarının derinliklerine saldırgan devriyeler göndermekte ısrar ediyordu. Onları, İngiliz uçaklarının çoğundan daha hızlı ve daha iyi silahlanmış Albatros D.III'lerle donatılmış yeni Alman av filoları, kısaca Jasta denen *Jagdstaffel*'ler bekliyordu. Hâkim batı rüzgârı da Almanların işine yarıyor, hasar gören İngiliz uçaklarını Alman hatlarının daha gerisine sürüklüyordu. Sonuç, İngiliz hava kuvvetlerinin yaşadığı en kötü ay oldu. En sık anılan hesaba göre RFC nisanda yaklaşık 245 uçak kaybetti; 211 kadar uçucu öldü ya da kayboldu, 108'i esir düştü. Alman kayıpları ise 66 uçak civarındaydı. Zararın büyüğünü Manfred von Richthofen'in Jasta 11'i verdi. 5 Nisan'da ilk devriyelerine çıkan altı yeni Bristol Fighter'dan dördünü düşürdü; devriyeye önderlik eden Yüzbaşı William Leefe Robinson, 1916'da İngiltere üzerinde bir hava gemisini düşürerek Victoria Haçı kazanmış bir pilottu; o da esir düştü. Richthofen ay boyunca yirmiden fazla zafer kaydetti; bunların dördü 29 Nisan'daydı."
+      }
+    },
+    {
+      "date": "1917-04-01/1917-04-30",
+      "place": {"en": "The Atlantic approaches to Britain", "tr": "Britanya'nın Atlantik yaklaşma yolları"},
+      "front": "naval",
+      "importance": 2,
+      "title": {"en": "The U-boats' most destructive month", "tr": "Denizaltıların en yıkıcı ayı"},
+      "body": {
+        "en": "When Germany resumed unrestricted submarine warfare on 1 February, its naval staff calculated that sinking about 600,000 tons of shipping a month would force Britain to seek peace within five or six months, before American help could matter. In April the U-boats did better than that. Allied and neutral losses reached roughly 860,000 to 880,000 gross tons, depending on whether ships lost to mines and surface raiders are counted: the highest monthly total of the whole war. Most victims were sunk in the western approaches to the British Isles, where the shipping lanes converged. The American admiral William S. Sims, who reached London in the second week of April, was shown the figures by the First Sea Lord, Admiral Sir John Jellicoe. By Sims's account, Jellicoe told him quietly that Britain could not go on with the war if such losses continued, and that he could see no solution. Yet one was being argued inside the Admiralty itself: gathering merchant ships into convoys under naval escort. On 26 April the director of the anti-submarine division, Rear-Admiral Alexander Duff, recommended a trial, and Jellicoe approved it the next day.",
+        "tr": "Almanya 1 Şubat'ta sınırsız denizaltı savaşını yeniden başlattığında deniz kurmayları, ayda yaklaşık 600.000 tonluk gemi batırılırsa İngiltere'nin, Amerikan yardımı etkili olamadan beş altı ay içinde barış istemek zorunda kalacağını hesaplamıştı. Nisanda denizaltılar bu hedefi de aştı. Mayınlara ve su üstü akıncılarına kaybedilen gemilerin sayılıp sayılmamasına göre, İtilaf Devletleri ile tarafsız ülkelerin kayıpları yaklaşık 860.000–880.000 grostona ulaştı: savaşın en yüksek aylık kaybı. Gemilerin çoğu, deniz yollarının birleştiği Britanya Adaları'nın batı yaklaşma yollarında batırıldı. Nisanın ikinci haftasında Londra'ya varan Amerikalı Amiral William S. Sims'e rakamları Birinci Deniz Lordu Amiral Sir John Jellicoe gösterdi. Sims'in anlattığına göre Jellicoe ona sakin bir sesle, bu kayıplar sürerse İngiltere'nin savaşa devam edemeyeceğini ve bir çözüm göremediğini söyledi. Oysa Amiralliğin içinde bir çözüm tartışılıyordu: ticaret gemilerini savaş gemilerinin koruduğu konvoylar hâlinde toplamak. 26 Nisan'da Denizaltı Savunma Dairesi'nin başındaki Tuğamiral Alexander Duff bir deneme yapılmasını önerdi; Jellicoe ertesi gün onay verdi."
+      }
+    },
+    {
+      "date": "1917-04-02",
+      "time": "20:30",
+      "place": {"en": "Washington, the Capitol", "tr": "Washington, Kongre Binası"},
+      "front": "politics",
+      "importance": 3,
+      "title": {"en": "Wilson asks Congress for war", "tr": "Wilson Kongre'den savaş istiyor"},
+      "body": {
+        "en": "Congress met in special session on 2 April. At half past eight that evening, after driving through the rain to the Capitol under a cavalry escort, President Woodrow Wilson addressed both houses in the chamber of the House of Representatives. For two and a half years he had kept the United States neutral, and in 1916 he had been re-elected as the man who “kept us out of war”. Now, he said, Germany's submarine campaign was “a warfare against mankind”. He advised Congress to declare that the German government's recent conduct was “in fact nothing less than war” against the United States, and to answer it with the country's full resources, including an army of at least 500,000 men raised on “the principle of universal liability to service”. America, he insisted, had “no quarrel with the German people”, only with their autocratic rulers, and the fall of the Tsar had made Russia “a fit partner for a League of Honor”. Then came the sentence that would define American war aims: “The world must be made safe for democracy.” The United States, he promised, sought “no conquest, no dominion”.",
+        "tr": "Kongre 2 Nisan'da olağanüstü oturumla toplandı. O akşam saat sekiz buçukta Başkan Woodrow Wilson, yağmur altında ve bir süvari birliğinin refakatinde Kongre Binası'na geldi ve Temsilciler Meclisi salonunda iki meclise birlikte hitap etti. İki buçuk yıl boyunca ABD'yi tarafsız tutmuş, 1916'da “bizi savaştan uzak tutan adam” olarak yeniden seçilmişti. Şimdi ise Almanya'nın denizaltı harekâtının “insanlığa karşı bir savaş” olduğunu söylüyordu. Kongre'ye, Alman hükümetinin son davranışlarının ABD'ye karşı “fiilen savaştan başka bir şey olmadığını” ilan etmesini ve buna ülkenin bütün kaynaklarıyla karşılık vermesini önerdi; buna “herkesin askerlik yükümlülüğü ilkesine” göre toplanacak en az 500.000 kişilik bir ordu da dahildi. Amerika'nın “Alman halkıyla bir kavgası” yoktu, kavgası yalnızca onları yöneten otokratlarlaydı; Çar'ın düşüşü de Rusya'yı “bir Onur Birliği için layık bir ortak” hâline getirmişti. Ardından Amerika'nın savaş amaçlarını tanımlayacak cümle geldi: “Dünya demokrasi için güvenli hâle getirilmelidir.” Wilson'a göre ABD “ne fetih ne de hâkimiyet” peşindeydi."
+      }
+    },
+    {
+      "date": "1917-04-04/1917-04-06",
+      "place": {"en": "Washington", "tr": "Washington"},
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {"en": "The United States declares war on Germany", "tr": "ABD Almanya'ya savaş ilan ediyor"},
+      "body": {
+        "en": "The Senate voted for war on 4 April by 82 to 6. Among the six was Robert La Follette of Wisconsin, who argued that most Americans did not want war. The House debated through 5 April and into the night, and voted in the early hours of the 6th: 373 to 50. The majority leader, Claude Kitchin, voted no, and so did Jeannette Rankin of Montana, the first woman ever elected to Congress: “I want to stand by my country, but I cannot vote for war.” Wilson signed the war resolution that afternoon, Good Friday. German merchant ships interned in American ports since 1914, among them the giant liner *Vaterland*, were seized. Cuba and Panama declared war on Germany the next day, and within days Austria-Hungary broke off relations. The United States chose to fight as an “Associated Power” rather than as one of the Allies, keeping a free hand for the peace. It declared war on Austria-Hungary only in December and never on the Ottoman Empire or Bulgaria. By the end of the month British and French missions, including the foreign secretary Arthur Balfour and Marshal Joseph Joffre, were in Washington asking for money, ships and, above all, men.",
+        "tr": "Senato 4 Nisan'da 6'ya karşı 82 oyla savaş kararı aldı. Karşı oy verenlerden biri, Amerikalıların çoğunun savaş istemediğini savunan Wisconsin senatörü Robert La Follette'ti. Temsilciler Meclisi 5 Nisan boyunca ve gece yarısından sonra da tartıştı; oylama 6 Nisan sabahının ilk saatlerinde yapıldı: 50'ye karşı 373. Çoğunluk lideri Claude Kitchin ret oyu verdi; Kongre'ye seçilen ilk kadın olan Montanalı Jeannette Rankin de öyle: “Ülkemin yanında durmak istiyorum, ama savaşa oy veremem.” Wilson savaş kararını o öğleden sonra, Kutsal Cuma günü imzaladı. 1914'ten beri Amerikan limanlarında bekletilen, aralarında dev yolcu gemisi *Vaterland*'ın da bulunduğu Alman ticaret gemilerine el konuldu. Ertesi gün Küba ve Panama Almanya'ya savaş ilan etti; birkaç gün içinde Avusturya-Macaristan da ABD ile ilişkilerini kesti. ABD, barış masasında elini serbest tutmak için İtilaf ittifakına resmen katılmak yerine “Ortak Devlet” (Associated Power) olarak savaşmayı seçti. Avusturya-Macaristan'a ancak aralıkta savaş ilan edecek, Osmanlı Devleti'ne ve Bulgaristan'a ise hiç etmeyecekti. Ay sonunda Dışişleri Bakanı Arthur Balfour ile Mareşal Joseph Joffre'nin de aralarında bulunduğu İngiliz ve Fransız heyetleri Washington'daydı; para, gemi ve her şeyden önce asker istiyorlardı."
+      }
+    },
+    {
+      "date": "1917-04-06",
+      "place": {"en": "Compiègne", "tr": "Compiègne"},
+      "front": "politics",
+      "importance": 2,
+      "title": {"en": "Doubts at Compiègne", "tr": "Compiègne'de kuşkular"},
+      "body": {
+        "en": "On the day America went to war, France's leaders met at Compiègne to question the offensive their commander-in-chief was about to launch. The new prime minister, Alexandre Ribot, and his war minister, the mathematician Paul Painlevé, had never trusted General Robert Nivelle's promise of a rapid breakthrough on the Aisne. The German retreat to the Hindenburg Line in March had removed part of his target, the Russian army could no longer be relied on to attack in the east, and some of Nivelle's own generals were uneasy. At the meeting, held in the presence of President Raymond Poincaré, General Joseph Micheler, who was to direct the main attack, voiced his doubts, and General Philippe Pétain argued openly that the means for a decisive victory were not there. Nivelle offered to resign. The politicians refused: with the British about to attack at Arras and the troops already in place, changing commanders seemed worse than going on. The offensive went ahead, on the understanding that it would be halted if it did not quickly succeed.",
+        "tr": "ABD'nin savaşa girdiği gün Fransa'nın yöneticileri, başkomutanlarının başlatmak üzere olduğu taarruzu sorgulamak için Compiègne'de toplandı. Yeni Başbakan Alexandre Ribot ile matematikçi Savaş Bakanı Paul Painlevé, General Robert Nivelle'in Aisne'de cepheyi hızla yarma vaadine hiç güvenmemişti. Almanların mart ayında Hindenburg Hattı'na çekilmesi hedefin bir kısmını ortadan kaldırmıştı; Rus ordusunun doğuda taarruza geçeceğine artık güvenilemezdi; Nivelle'in kendi generallerinden bazıları da huzursuzdu. Cumhurbaşkanı Raymond Poincaré'nin de katıldığı toplantıda, ana taarruzu yönetecek olan General Joseph Micheler kuşkularını dile getirdi; General Philippe Pétain ise kesin bir zafer için gereken imkânların bulunmadığını açıkça savundu. Nivelle istifa etmeyi önerdi. Politikacılar kabul etmedi: İngilizler Arras'ta saldırmak üzereyken ve birlikler yerlerini almışken komutan değiştirmek, devam etmekten daha kötü görünüyordu. Taarruz başladı; ama çabuk sonuç alınamazsa durdurulacağı herkesin malumuydu."
+      }
+    },
+    {
+      "date": "1917-04-09",
+      "time": "05:30",
+      "place": {"en": "Arras", "tr": "Arras"},
+      "front": "western",
+      "importance": 3,
+      "title": {"en": "Easter Monday at Arras", "tr": "Arras'ta Paskalya Pazartesisi"},
+      "body": {
+        "en": "The British offensive at Arras was meant to draw German reserves away from Nivelle's main blow further south. For months New Zealand tunnellers had been linking the old chalk quarries under the town into a network that could hide some 24,000 men, with exits close to the German front. At 05:30 on Easter Monday, 9 April, after a heavy bombardment lasting several days, the infantry of General Sir Edmund Allenby's Third Army advanced behind a creeping barrage, with sleet and snow blowing at their backs into German faces. The German Sixth Army had kept its reserves too far back, and the first day was the most successful the British had yet had on the Western Front: in places they advanced about 5 kilometres and took thousands of prisoners. Then the old problems returned. Guns and supplies could not keep up across the churned ground, and German reserves arrived. On 11 April British cavalry riding into Monchy-le-Preux were caught by shellfire, and at Bullecourt Australian infantry, attacking the Hindenburg Line behind tanks that broke down or were knocked out, lost some 3,000 men, more than 1,000 of them captured. The battle went on until mid-May.",
+        "tr": "Arras'taki İngiliz taarruzunun amacı, Alman ihtiyatlarını daha güneydeki Nivelle'in asıl darbesinden uzağa çekmekti. Yeni Zelandalı lağımcılar aylardır şehrin altındaki eski tebeşir ocaklarını birbirine bağlayarak, çıkışları Alman ön hattına çok yakın olan ve 24.000 kadar askeri saklayabilen bir tünel ağı kurmuştu. Paskalya Pazartesisi, 9 Nisan sabahı saat 05.30'da, günlerce süren ağır bir bombardımanın ardından General Sir Edmund Allenby'nin 3. Ordusu'nun piyadesi yürüyen baraj ateşinin arkasından ilerledi; sulu kar askerlerin sırtından Almanların yüzüne savruluyordu. Alman 6. Ordusu ihtiyatlarını fazla geride tutmuştu ve ilk gün, İngilizlerin Batı Cephesi'nde o güne dek yaşadığı en başarılı gün oldu: bazı kesimlerde 5 kilometre kadar ilerlediler ve binlerce esir aldılar. Sonra eski sorunlar geri döndü. Toplar ve ikmal, dövülmüş arazide piyadeye yetişemedi; Alman ihtiyatları yetişti. 11 Nisan'da Monchy-le-Preux'ye giren İngiliz süvarisi top ateşine yakalandı. Bullecourt'ta ise bozulan ya da vurulan tankların ardından Hindenburg Hattı'na saldıran Avustralya piyadesi, 1.000'den fazlası esir olmak üzere 3.000 kadar kayıp verdi. Muharebe mayıs ortasına kadar sürdü."
+      }
+    },
+    {
+      "date": "1917-04-09/1917-04-12",
+      "time": "05:30",
+      "place": {"en": "Vimy Ridge, north of Arras", "tr": "Vimy Sırtı, Arras'ın kuzeyi"},
+      "front": "western",
+      "importance": 3,
+      "title": {"en": "The Canadians take Vimy Ridge", "tr": "Kanadalılar Vimy Sırtı'nı alıyor"},
+      "body": {
+        "en": "On the northern flank of the Arras attack stood Vimy Ridge, a long, low escarpment that gave the Germans a view over the Allied lines and over the Douai plain behind their own. French attacks in 1915 had failed to take it at a terrible cost. In April 1917 the task fell to the Canadian Corps, whose four divisions attacked side by side for the first time, under the British general Sir Julian Byng. The preparation was meticulous. Troops rehearsed the attack on full-scale courses marked out with tape, maps were issued down to platoon level, tunnels brought men up to the front under cover, and careful counter-battery fire silenced many German guns. At 05:30 on 9 April the Canadians advanced behind a creeping barrage through snow and sleet, and by early afternoon they held most of the crest. The highest point, Hill 145, fell the next day, and the knoll known as “the Pimple” on 12 April. The Canadians took some 4,000 prisoners and lost 10,602 men, of whom 3,598 were killed. In Canada the victory became a national symbol, and in 1936 a great memorial was unveiled on the ridge.",
+        "tr": "Arras taarruzunun kuzey kanadında, Almanlara hem İtilaf hatlarını hem de kendi gerilerindeki Douai ovasını gözetleme imkânı veren uzun, alçak bir yamaç olan Vimy Sırtı yükseliyordu. Fransızların 1915'teki saldırıları korkunç kayıplar pahasına başarısız olmuştu. Nisan 1917'de görev, dört tümeni ilk kez yan yana saldıran Kanada Kolordusu'na düştü; kolordu İngiliz General Sir Julian Byng'in komutasındaydı. Hazırlık son derece titizdi. Askerler saldırıyı, gerçek ölçekte şeritlerle işaretlenmiş alanlarda prova etti; haritalar takım düzeyine kadar dağıtıldı; tüneller askerleri gizlice ön hatta taşıdı; dikkatli bir karşı batarya ateşi birçok Alman topunu susturdu. 9 Nisan sabahı 05.30'da Kanadalılar kar ve sepken altında yürüyen baraj ateşinin ardından ilerledi ve öğleden sonra sırtın büyük kısmını ele geçirmişti. En yüksek nokta olan Tepe 145 ertesi gün, “Sivilce” (the Pimple) denen tümsek ise 12 Nisan'da düştü. Kanadalılar 4.000 kadar esir aldı; 3.598'i ölü olmak üzere 10.602 kayıp verdiler. Zafer Kanada'da ulusal bir simgeye dönüştü; 1936'da sırtın üzerinde büyük bir anıt açıldı."
+      }
+    },
+    {
+      "date": "1917-04-09/1917-04-13",
+      "place": {"en": "From Zurich across Germany to Stockholm", "tr": "Zürih'ten Almanya üzerinden Stockholm'e"},
+      "front": "revolution",
+      "importance": 2,
+      "title": {"en": "Lenin's “sealed train”", "tr": "Lenin'in “mühürlü treni”"},
+      "body": {
+        "en": "When news of the Tsar's fall reached Switzerland, Vladimir Lenin, leader of the Bolsheviks, was desperate to get home. Britain and France would not let a man who preached an end to the war, and civil war instead, cross their territory. That left Germany. The Swiss socialist Fritz Platten negotiated terms with the German legation in Bern, and the German Foreign Office and Supreme Army Command agreed, calculating that Lenin's campaign against the war would weaken Russia. On 9 April about thirty Russian exiles, among them Lenin, his wife Nadezhda Krupskaya, Grigory Zinoviev, Inessa Armand and Karl Radek, left Zurich. At the German border they boarded a carriage whose passengers were to have no contact with Germans along the way. They crossed Germany by way of Frankfurt and Berlin to the Baltic coast, took the ferry from Sassnitz to Sweden on 12 April and reached Stockholm the next day. From there they travelled north around the Gulf of Bothnia to Tornio on the Finnish border, then part of the Russian Empire. Radek, an Austrian subject who could not enter Russia, stayed behind in Stockholm.",
+        "tr": "Çar'ın düştüğü haberi İsviçre'ye ulaştığında Bolşeviklerin lideri Vladimir Lenin yurda dönmek için can atıyordu. İngiltere ve Fransa, savaşın sona ermesini, onun yerine de iç savaşı vaaz eden bir adamı topraklarından geçirmeye yanaşmıyordu. Geriye Almanya kalıyordu. İsviçreli sosyalist Fritz Platten Bern'deki Alman elçiliğiyle şartları müzakere etti; Alman Dışişleri Bakanlığı ve Ordu Yüksek Komutanlığı, Lenin'in savaş karşıtı propagandasının Rusya'yı zayıflatacağı hesabıyla razı oldu. 9 Nisan'da, aralarında Lenin, eşi Nadejda Krupskaya, Grigori Zinovyev, Inessa Armand ve Karl Radek'in bulunduğu otuz kadar Rus sürgün Zürih'ten yola çıktı. Alman sınırında, yolcularının yol boyunca Almanlarla hiç temas etmeyeceği bir vagona bindiler. Frankfurt ve Berlin üzerinden Almanya'yı boydan boya geçip Baltık kıyısına ulaştılar, 12 Nisan'da Sassnitz'de İsveç feribotuna bindiler ve ertesi gün Stockholm'e vardılar. Oradan Botni Körfezi'ni kuzeyden dolanarak, o sırada Rus İmparatorluğu'na ait olan Finlandiya sınırındaki Tornio'ya gittiler. Avusturya uyruklu olduğu için Rusya'ya giremeyen Radek Stockholm'de kaldı."
+      }
+    },
+    {
+      "date": "1917-04-13/1917-04-24",
+      "place": {"en": "Washington", "tr": "Washington"},
+      "front": "home-front",
+      "importance": 1,
+      "title": {"en": "Selling the war to Americans", "tr": "Savaşı Amerikalılara benimsetmek"},
+      "body": {
+        "en": "The United States went to war divided. Many German-Americans and Irish-Americans, socialists, pacifists and farmers in the Midwest and South were unenthusiastic or hostile. On 13 April Wilson created the Committee on Public Information under the journalist George Creel to explain the war to Americans and to the world. It grew into a propaganda machine on a scale never seen before: posters, pamphlets in many languages, films, and tens of thousands of “Four Minute Men”, volunteers who gave short patriotic speeches in cinemas while the reels were changed. Money came next. On 24 April Congress authorised the Treasury to borrow 5 billion dollars by selling bonds, 3 billion of it to be lent to the Allies, whose own credit in America was nearly exhausted. The first “Liberty Loan” campaign followed in May and June, and buying bonds became a test of patriotism. The other side of the campaign for American minds was the punishment of dissent: the Espionage Act, passed in June, would send hundreds of opponents of the war to prison.",
+        "tr": "ABD savaşa bölünmüş olarak girdi. Alman ve İrlanda kökenli Amerikalıların, sosyalistlerin, barışseverlerin ve Orta Batı ile Güney'deki çiftçilerin çoğu savaşa ya ilgisizdi ya da düşmandı. 13 Nisan'da Wilson, savaşı Amerikalılara ve dünyaya anlatmak üzere gazeteci George Creel başkanlığında Kamuoyunu Bilgilendirme Komitesi'ni kurdu. Komite benzeri görülmemiş boyutta bir propaganda makinesine dönüştü: afişler, pek çok dilde broşürler, filmler ve sinemalarda film makaraları değiştirilirken kısa vatansever konuşmalar yapan on binlerce gönüllü, yani “Dört Dakika Adamları”. Sonra sıra paraya geldi. 24 Nisan'da Kongre, Hazine'ye tahvil satarak 5 milyar dolar borçlanma yetkisi verdi; bunun 3 milyarı, Amerika'daki kredileri neredeyse tükenmiş olan müttefiklere borç verilecekti. Mayıs ve haziranda ilk “Özgürlük İstikrazı” kampanyası geldi ve tahvil almak bir vatanseverlik sınavına dönüştü. Amerikalıların zihnini kazanma kampanyasının öbür yüzü muhalefetin cezalandırılmasıydı: haziranda çıkarılan Casusluk Yasası, savaşa karşı çıkan yüzlerce kişiyi hapse gönderecekti."
+      }
+    },
+    {
+      "date": "1917-04-16",
+      "time": "06:00",
+      "place": {"en": "Chemin des Dames, between Soissons and Reims", "tr": "Chemin des Dames, Soissons ile Reims arası"},
+      "front": "western",
+      "importance": 3,
+      "title": {"en": "Nivelle's offensive on the Chemin des Dames", "tr": "Nivelle'in Chemin des Dames taarruzu"},
+      "body": {
+        "en": "At 06:00 on 16 April, in cold rain and sleet, the French Fifth and Sixth Armies attacked along some 40 kilometres of front between Soissons and Reims, below the long ridge followed by the Chemin des Dames, the “Ladies' Path”. Nivelle had promised to rupture the German front within 24 to 48 hours, and the Tenth Army waited to pour through the gap. But the Germans had captured copies of French plans and were ready. Their machine-gunners had sheltered from the bombardment in deep quarries and caves inside the ridge, and their defences were organised in depth. The creeping barrage ran ahead of infantry struggling up steep, wooded slopes. Senegalese tirailleurs, West African infantry, suffered terribly in the cold. Near Berry-au-Bac the first French tanks went into action; many were knocked out and burned, and their commander, Major Louis Bossut, was killed. In places the French gained a few kilometres and took thousands of prisoners, but nowhere did they break through. The Fourth Army attacked east of Reims the next day and won some important heights. In the first ten days French losses were somewhere between about 95,000 and 135,000 killed, wounded and missing, by different counts.",
+        "tr": "16 Nisan sabahı saat 06.00'da, soğuk yağmur ve sepken altında Fransız 5. ve 6. Orduları, Soissons ile Reims arasında 40 kilometre kadar bir cephede, “Hanımlar Yolu” anlamına gelen Chemin des Dames'ın üzerinden geçtiği uzun sırtın eteklerinden taarruza kalktı. Nivelle Alman cephesini 24–48 saat içinde yaracağına söz vermişti; 10. Ordu açılacak gedikten akmak için bekliyordu. Ama Fransız planlarının kopyalarını ele geçirmiş olan Almanlar hazırdı. Makineli tüfekçileri bombardıman sırasında sırtın içindeki derin taş ocaklarına ve mağaralara sığınmıştı; savunmaları derinlemesine kurulmuştu. Yürüyen baraj ateşi, dik ve ağaçlık yamaçları tırmanmaya çalışan piyadenin çok önünden gitti. Batı Afrikalı piyadeler, *tirailleurs sénégalais*, soğukta korkunç acılar çekti. Berry-au-Bac yakınlarında ilk Fransız tankları savaşa girdi; birçoğu vurulup yandı, komutanları Binbaşı Louis Bossut öldü. Fransızlar bazı yerlerde birkaç kilometre ilerledi ve binlerce esir aldı, ama hiçbir yerde cepheyi yaramadı. 4. Ordu ertesi gün Reims'in doğusunda saldırdı ve bazı önemli tepeleri ele geçirdi. İlk on günde Fransız kayıpları, farklı hesaplara göre, ölü, yaralı ve kayıp olarak 95.000 ile 135.000 arasındaydı."
+      }
+    },
+    {
+      "date": "1917-04-16",
+      "place": {"en": "Petrograd, Finland Station", "tr": "Petrograd, Finlandiya Garı"},
+      "front": "revolution",
+      "importance": 3,
+      "title": {"en": "Lenin at the Finland Station", "tr": "Lenin Finlandiya Garı'nda"},
+      "body": {
+        "en": "Late on the evening of 16 April (3 April by the Russian calendar), Lenin's train pulled into the Finland Station in Petrograd. The Bolsheviks had organised a welcome: a guard of honour of Baltic Fleet sailors, a band, red banners, and crowds of workers in the square outside. In the former imperial waiting room the chairman of the Petrograd Soviet, the Georgian Menshevik Nikolai Chkheidze, greeted him with something close to a sermon: the task now was to defend the revolution, and he hoped Lenin would join the rest of the democratic camp in doing so. Lenin, looking past him, turned to the crowd. According to the Menshevik diarist Nikolai Sukhanov, who was there, he hailed the “worldwide proletarian army”, called the war a “piratical imperialist war” and ended: “Long live the worldwide Socialist revolution!” Outside, standing on an armoured car in the glare of a searchlight, he spoke again. Then he was driven to the Bolshevik headquarters in the mansion of the ballerina Mathilde Kschessinska, where, far into the night, he told his startled comrades that the revolution must not stop at a bourgeois republic.",
+        "tr": "16 Nisan akşamı geç saatte (Rus takvimiyle 3 Nisan) Lenin'in treni Petrograd'daki Finlandiya Garı'na girdi. Bolşevikler bir karşılama düzenlemişti: Baltık Filosu denizcilerinden bir tören kıtası, bando, kızıl flamalar ve dışarıdaki meydanı dolduran işçiler. Eskiden imparatorluk ailesine ayrılmış bekleme salonunda Petrograd Sovyeti'nin başkanı, Gürcü Menşevik Nikolay Çheidze, onu bir vaazı andıran sözlerle karşıladı: şimdiki görev devrimi savunmaktı ve Lenin'in bu işte demokratik cephenin geri kalanıyla birlikte hareket edeceğini umuyordu. Lenin ona bakmadan kalabalığa döndü. Orada bulunan Menşevik günlük yazarı Nikolay Suhanov'a göre “dünya proletarya ordusunu” selamladı, savaşı “yağmacı emperyalist savaş” diye niteledi ve şöyle bitirdi: “Yaşasın dünya sosyalist devrimi!” Dışarıda bir zırhlı otomobilin üstüne çıkıp projektör ışığı altında yeniden konuştu. Ardından balerin Matilda Kşesinskaya'nın konağındaki Bolşevik karargâhına götürüldü; orada gecenin geç saatlerine kadar şaşkın yoldaşlarına devrimin burjuva cumhuriyetinde durmaması gerektiğini anlattı."
+      }
+    },
+    {
+      "date": "1917-04-17/1917-04-20",
+      "place": {"en": "Petrograd, Tauride Palace", "tr": "Petrograd, Tavrida Sarayı"},
+      "front": "revolution",
+      "importance": 2,
+      "title": {"en": "The April Theses", "tr": "Nisan Tezleri"},
+      "body": {
+        "en": "On 17 April (4 April, Old Style) Lenin read ten short theses to Bolshevik delegates in the Tauride Palace, then to a joint meeting with the Mensheviks. Published in *Pravda* on 20 April as “The Tasks of the Proletariat in the Present Revolution”, they became known as the April Theses. Lenin rejected the “revolutionary defencism” most socialists had adopted, the idea that the war had become a war to defend the revolution: under the Provisional Government, he said, it remained a predatory imperialist war. There must be no support for that government. Power should pass to the soviets of workers' and poor peasants' deputies; the police, the army and the bureaucracy should be abolished; the landed estates should be confiscated and all land nationalised; the banks should be merged into one under soviet control. The party should rename itself Communist. Even many Bolsheviks were stunned. The editors of *Pravda*, Lev Kamenev and Joseph Stalin, had been offering the government conditional support, and the party's Petrograd committee at first rejected the theses. One Menshevik shouted that it was “the raving of a madman”. Within weeks, Lenin had won most of his party over.",
+        "tr": "17 Nisan'da (eski takvimle 4 Nisan) Lenin, Tavrida Sarayı'nda önce Bolşevik delegelere, ardından Menşeviklerle ortak bir toplantıya on kısa tez okudu. 20 Nisan'da *Pravda*'da “Proletaryanın Bugünkü Devrimdeki Görevleri” başlığıyla yayımlanan metin Nisan Tezleri olarak tanındı. Lenin, sosyalistlerin çoğunun benimsediği “devrimci savunmacılığı”, yani savaşın artık devrimi savunma savaşına dönüştüğü fikrini reddediyordu: Geçici Hükümet yönetiminde savaş, yağmacı bir emperyalist savaş olmayı sürdürüyordu. Bu hükümete hiçbir destek verilmemeliydi. İktidar işçi ve yoksul köylü vekilleri sovyetlerine geçmeli; polis, ordu ve bürokrasi kaldırılmalı; büyük toprak mülklerine el konulup bütün topraklar millîleştirilmeli; bankalar sovyet denetiminde tek bir bankada birleştirilmeliydi. Parti adını Komünist olarak değiştirmeliydi. Pek çok Bolşevik bile şaşkına döndü. *Pravda*'nın editörleri Lev Kamenev ve Josef Stalin hükümete şartlı destek veriyordu; partinin Petrograd komitesi de tezleri önce reddetti. Bir Menşevik bunun “bir delinin sayıklaması” olduğunu haykırdı. Yine de birkaç hafta içinde Lenin partisinin büyük kısmını kendi tarafına çekti."
+      }
+    },
+    {
+      "date": "1917-04-17/1917-04-19",
+      "place": {"en": "Gaza", "tr": "Gazze"},
+      "front": "palestine",
+      "importance": 3,
+      "title": {"en": "Second Battle of Gaza: the Ottomans hold again", "tr": "İkinci Gazze Muharebesi: Osmanlılar yine direniyor"},
+      "body": {
+        "en": "After the first battle at the end of March, General Sir Archibald Murray's reports had led London to believe that Gaza was almost taken, and he was ordered to try again. This time the Ottomans were ready. Under the German colonel Friedrich Kress von Kressenstein, their troops had dug a chain of trenches and redoubts running from Gaza south-east toward Beersheba, some 40 kilometres away. General Sir Charles Dobell's Eastern Force attacked with three infantry divisions, supported by mounted troops, eight tanks, warships offshore and some 4,000 gas shells, the first British use of gas against the Ottomans. After a preliminary advance on 17 April, the main assault went in on the 19th across open ground. The gas had little effect, the tanks were knocked out or broke down, and the infantry were stopped by machine-gun fire in front of the redoubts. British casualties were about 6,400, Ottoman losses around 2,000. Dobell was relieved of command, and in June Murray himself was replaced by General Edmund Allenby. The Gaza–Beersheba line would hold until Allenby's offensive at the end of October.",
+        "tr": "Mart sonundaki ilk muharebeden sonra General Sir Archibald Murray'nin raporları Londra'yı Gazze'nin neredeyse düştüğüne inandırmıştı; Murray'ye yeniden denemesi emredildi. Bu kez Osmanlılar hazırdı. Alman Albay Friedrich Kress von Kressenstein komutasındaki birlikler, Gazze'den güneydoğuya, 40 kilometre kadar ötedeki Birüssebi'ye doğru uzanan bir siper ve tabya zinciri kazmıştı. General Sir Charles Dobell'in Doğu Kuvvetleri üç piyade tümeniyle saldırdı; atlı birlikler, sekiz tank, açıktaki savaş gemileri ve 4.000 kadar gaz mermisi taarruzu destekliyordu. İngilizler Osmanlılara karşı ilk kez gaz kullanıyordu. 17 Nisan'daki ön ilerleyişin ardından asıl hücum 19 Nisan'da açık arazide yapıldı. Gazın pek etkisi olmadı, tanklar vuruldu ya da bozuldu, piyade tabyaların önünde makineli tüfek ateşiyle durduruldu. İngilizlerin kaybı 6.400 kadar, Osmanlıların kaybı 2.000 civarındaydı. Dobell görevden alındı; haziranda Murray'nin yerine de General Edmund Allenby getirildi. Gazze–Birüssebi hattı, Allenby'nin ekim sonundaki taarruzuna kadar dayanacaktı."
+      }
+    },
+    {
+      "date": "1917-04-19",
+      "place": {"en": "Saint-Jean-de-Maurienne, Savoy", "tr": "Saint-Jean-de-Maurienne, Savoie"},
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {"en": "Italy is promised İzmir", "tr": "İtalya'ya İzmir vaat ediliyor"},
+      "body": {
+        "en": "On 19 April the prime ministers of Britain and France, David Lloyd George and Alexandre Ribot, met the Italian foreign minister, Sidney Sonnino, at Saint-Jean-de-Maurienne, an Alpine railway town near the Italian border. Their main purpose was secret. The young Austrian emperor Karl had sent peace feelers through his brother-in-law, Prince Sixtus of Bourbon-Parma, and Lloyd George wanted to know whether Italy would accept a separate peace with Austria-Hungary. Sonnino would not give up any of the Austrian territory promised to Italy in 1915. Instead he pressed Italy's claim to a share of the Ottoman Empire, since Britain and France had already divided much of it between themselves in the Sykes–Picot agreement. The Allies agreed in principle that Italy should receive İzmir (Smyrna) and a large zone of south-western Anatolia, with Konya in an Italian sphere of influence. The terms were put on paper in the summer but made conditional on Russia's consent, which never came. The promise would haunt the peace: in 1919 the Allies let Greece, not Italy, land at İzmir.",
+        "tr": "19 Nisan'da İngiltere ve Fransa başbakanları David Lloyd George ile Alexandre Ribot, İtalya Dışişleri Bakanı Sidney Sonnino ile İtalyan sınırına yakın bir Alp demiryolu kasabası olan Saint-Jean-de-Maurienne'de buluştu. Asıl amaçları gizliydi. Genç Avusturya İmparatoru Karl, kayınbiraderi Bourbon-Parma Prensi Sixtus aracılığıyla barış yoklamaları yapmıştı; Lloyd George de İtalya'nın Avusturya-Macaristan ile ayrı bir barışa razı olup olmayacağını öğrenmek istiyordu. Sonnino, 1915'te İtalya'ya vaat edilen Avusturya topraklarının hiçbirinden vazgeçmedi. Bunun yerine, İngiltere ile Fransa Osmanlı topraklarının büyük kısmını Sykes-Picot Antlaşması'yla zaten aralarında paylaştığına göre, İtalya'nın da bu paydan hakkını istedi. Müttefikler, İzmir'in ve güneybatı Anadolu'da geniş bir bölgenin İtalya'ya verilmesini, Konya'nın da İtalyan nüfuz alanında kalmasını ilke olarak kabul etti. Şartlar yazın kâğıda döküldü, ama hiçbir zaman gelmeyecek olan Rus onayına bağlandı. Bu vaat barışın peşini bırakmayacaktı: 1919'da müttefikler İzmir'e İtalya'yı değil, Yunanistan'ı çıkaracaktı."
+      }
+    },
+    {
+      "date": "1917-04-20",
+      "place": {"en": "Istanbul and Washington", "tr": "İstanbul ve Washington"},
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {"en": "The Ottomans break with America, but no war follows", "tr": "Osmanlı ABD ile ilişkileri kesiyor, ama savaş çıkmıyor"},
+      "body": {
+        "en": "On 20 April, under German pressure, the Ottoman government of the Grand Vizier, Talat Paşa, broke off diplomatic relations with the United States. It went no further, and neither did Washington: the United States never declared war on the Ottoman Empire, nor on Bulgaria. Both sides had good reasons. Wilson's quarrel was with German submarines, and the Ottomans had nothing to gain from adding a distant enemy. America had large interests in the empire that war would put at risk: missionary schools and hospitals across Anatolia and Syria, and colleges such as Robert College in Istanbul and the Syrian Protestant College in Beirut. American relief committees were feeding refugees, Armenian survivors of the deportations and famine victims in Syria and Lebanon, and needed Ottoman consent to go on. Wilson's friend Cleveland H. Dodge, a trustee of Robert College, and leading missionaries argued against war. When Wilson asked Congress for war on Austria-Hungary in December, he called Turkey and Bulgaria “mere tools” of Germany that did “not yet stand in the direct path of our necessary action”.",
+        "tr": "20 Nisan'da Sadrazam Talat Paşa hükümeti, Almanya'nın baskısıyla ABD ile diplomatik ilişkilerini kesti. Ama daha ileri gitmedi; Washington da gitmedi: ABD, Osmanlı Devleti'ne de Bulgaristan'a da hiçbir zaman savaş ilan etmedi. İki tarafın da sağlam nedenleri vardı. Wilson'ın kavgası Alman denizaltılarıylaydı; Osmanlılar da uzaktaki bir düşman daha edinmekten bir şey kazanmayacaktı. Amerika'nın imparatorlukta, bir savaşın tehlikeye atacağı büyük çıkarları vardı: Anadolu'ya ve Suriye'ye yayılmış misyoner okulları ve hastaneleri, İstanbul'daki Robert Koleji ve Beyrut'taki Suriye Protestan Koleji gibi kurumlar. Amerikan yardım komiteleri mültecileri, tehcirden sağ kurtulan Ermenileri ve Suriye ile Lübnan'daki kıtlık kurbanlarını besliyordu; bunu sürdürebilmek için Osmanlı izni gerekiyordu. Wilson'ın dostu, Robert Koleji mütevellisi Cleveland H. Dodge ile önde gelen misyonerler savaşa karşı çıktı. Wilson aralıkta Kongre'den Avusturya-Macaristan'a savaş ilan edilmesini isterken Türkiye ile Bulgaristan'ı Almanya'nın “yalnızca aletleri” diye niteleyecek, bunların “henüz zorunlu eylemimizin doğrudan yolunda durmadığını” söyleyecekti."
+      }
+    },
+    {
+      "date": "1917-04-29",
+      "place": {"en": "Paris", "tr": "Paris"},
+      "front": "politics",
+      "importance": 2,
+      "title": {"en": "Pétain is set above Nivelle", "tr": "Pétain, Nivelle'in üstüne getiriliyor"},
+      "body": {
+        "en": "By the last days of April it was clear that Nivelle's offensive had failed in its purpose. Attacks went on for limited objectives on the ridge, but the promised breakthrough had not come, and the government that had doubted him at Compiègne now held him to his word. Nivelle refused to resign and tried to shift the blame onto his subordinates; General Charles Mangin, commander of the Sixth Army, lost his command. On 29 April the war minister, Paul Painlevé, had General Philippe Pétain appointed chief of the general staff, a post that gave the government its own senior military adviser, able to watch over the commander-in-chief. Pétain, the defender of Verdun in 1916, was known for his caution and for his conviction that firepower, not dash, decided battles. Everyone understood that he was Nivelle's successor in waiting. Meanwhile, in the rest areas behind the Aisne, the first scattered cases of collective indiscipline were being reported: groups of soldiers who would not go back up the line. In May they would spread through much of the French army.",
+        "tr": "Nisanın son günlerinde Nivelle taarruzunun amacına ulaşamadığı açıktı. Sırtta sınırlı hedeflere yönelik saldırılar sürüyordu, ama vaat edilen yarma gerçekleşmemişti; Compiègne'de Nivelle'den kuşkulanan hükümet şimdi onu verdiği sözle bağlıyordu. Nivelle istifa etmeyi reddetti ve suçu astlarına yüklemeye çalıştı; 6. Ordu komutanı General Charles Mangin görevini kaybetti. 29 Nisan'da Savaş Bakanı Paul Painlevé, General Philippe Pétain'i genelkurmay başkanlığına getirtti; bu makam hükümete, başkomutanı gözetebilecek kendi üst düzey askerî danışmanını sağlıyordu. 1916'da Verdun'u savunan Pétain temkinliliğiyle ve muharebeleri atılganlığın değil ateş gücünün belirlediğine olan inancıyla tanınıyordu. Herkes onun Nivelle'in yerini almayı bekleyen halef olduğunu anlamıştı. Bu arada Aisne gerisindeki dinlenme bölgelerinden ilk dağınık toplu disiplinsizlik vakaları bildiriliyordu: yeniden cepheye çıkmayı reddeden asker grupları. Mayısta bu hareket Fransız ordusunun büyük bir kısmına yayılacaktı."
+      }
+    }
+  ],
+  "fronts": [
+    {"front": "western", "text": {
+      "en": "Arras had become a slogging match, with the British attacking again on 23 April to keep German reserves away from the French. On the Aisne, Nivelle's offensive had won parts of the Chemin des Dames ridge but no breakthrough, at a heavy cost. By the month's end the French army's trust in its commanders was collapsing, and the first refusals to return to the line had appeared.",
+      "tr": "Arras bir yıpratma muharebesine dönmüştü; İngilizler Alman ihtiyatlarını Fransızlardan uzak tutmak için 23 Nisan'da yeniden saldırdı. Aisne'de Nivelle taarruzu ağır bir bedelle Chemin des Dames sırtının bazı kısımlarını almış, ama cepheyi yaramamıştı. Ay sonunda Fransız ordusunun komutanlarına güveni çöküyor, cepheye dönmeyi reddeden ilk birlikler ortaya çıkıyordu."}},
+    {"front": "eastern", "text": {
+      "en": "There was no major fighting. The Russian army, now run in part by elected soldiers' committees, was losing discipline: desertion rose, and soldiers fraternised with the enemy in no man's land, which the Germans encouraged. Berlin preferred to wait and let the revolution, and Lenin's agitation, do its work. The Provisional Government still promised the Allies an offensive.",
+      "tr": "Büyük bir çatışma olmadı. Artık kısmen seçilmiş asker komitelerince yönetilen Rus ordusu disiplinini yitiriyordu: firarlar arttı, askerler iki hat arasındaki boş arazide düşmanla kardeşleşti; Almanlar da bunu teşvik etti. Berlin beklemeyi, işi devrime ve Lenin'in propagandasına bırakmayı yeğledi. Geçici Hükümet ise müttefiklerine hâlâ bir taarruz sözü veriyordu."}},
+    {"front": "italian", "text": {
+      "en": "The front was quiet while snow still lay in the Alps. General Cadorna was massing men and guns for his tenth offensive on the Isonzo, aimed at the heights north of Gorizia and at the Carso plateau on the road to Trieste. Austria-Hungary, short of men and food, braced for the blow.",
+      "tr": "Alplerde kar henüz erimemişken cephe sakindi. General Cadorna, Gorizia'nın kuzeyindeki tepelere ve Trieste yolundaki Karst (Carso) platosuna yönelecek onuncu Isonzo taarruzu için asker ve top yığıyordu. İnsan ve yiyecek sıkıntısı çeken Avusturya-Macaristan darbeye hazırlanıyordu."}},
+    {"front": "balkan", "text": {
+      "en": "On the Salonika front the Allied armies under the French general Maurice Sarrail prepared a spring offensive. British attacks on the Bulgarian positions near Lake Doiran on 24–25 April were beaten back with heavy losses. Relations between the Allies and the royalist government in Athens remained tense.",
+      "tr": "Selanik Cephesi'nde Fransız General Maurice Sarrail komutasındaki İtilaf orduları bir bahar taarruzu hazırlıyordu. İngilizlerin 24–25 Nisan'da Doyran Gölü yakınındaki Bulgar mevzilerine saldırıları ağır kayıplarla geri püskürtüldü. İtilaf Devletleri ile Atina'daki kralcı hükümet arasındaki gerginlik sürüyordu."}},
+    {"front": "palestine", "text": {
+      "en": "After Second Gaza both sides dug in along the line from Gaza to Beersheba. The Ottomans, reinforced and confident, strengthened their redoubts. On the British side Dobell was removed, and the War Cabinet in London began to consider a new commander and much larger forces for Palestine.",
+      "tr": "İkinci Gazze'den sonra iki taraf da Gazze'den Birüssebi'ye uzanan hat boyunca toprağa gömüldü. Takviye alan ve kendine güvenen Osmanlılar tabyalarını güçlendirdi. İngiliz tarafında Dobell görevden alındı; Londra'daki Savaş Kabinesi Filistin için yeni bir komutan ve çok daha büyük kuvvetler düşünmeye başladı."}},
+    {"front": "mesopotamia", "text": {
+      "en": "General Maude kept pushing north from Baghdad to secure the city and its railway. His troops fought a sharp action at Istabulat on 21 April and soon afterwards occupied Samarra, the end of the railway line from Baghdad. Then the summer heat began to halt major operations.",
+      "tr": "General Maude, Bağdat'ı ve demiryolunu güvenceye almak için şehrin kuzeyine ilerlemeyi sürdürdü. Birlikleri 21 Nisan'da İstabulat'ta çetin bir çarpışmaya girdi ve kısa süre sonra Bağdat'tan gelen demiryolunun son durağı olan Samarra'yı işgal etti. Ardından yaz sıcağı büyük harekâtı durdurmaya başladı."}},
+    {"front": "arabia", "text": {
+      "en": "Emir Faisal's army at Wejh, on the Red Sea coast, raided the Hejaz Railway with British officers such as T. E. Lawrence, blowing up track and culverts. Fahreddin Paşa's garrison held Medina. In April the Howeitat chief Auda abu Tayi came to Faisal's camp, and the idea of a ride north to take Aqaba from the land took shape.",
+      "tr": "Kızıldeniz kıyısındaki Vech'te bulunan Emir Faysal'ın ordusu, T. E. Lawrence gibi İngiliz subaylarıyla birlikte Hicaz Demiryolu'na baskınlar düzenleyip rayları ve menfezleri havaya uçurdu. Fahreddin Paşa'nın garnizonu Medine'yi tutuyordu. Nisanda Huveytat şeyhi Auda Ebu Tayi Faysal'ın karargâhına geldi ve kuzeye uzanıp Akabe'yi karadan alma fikri şekillendi."}},
+    {"front": "naval", "text": {
+      "en": "April was the peak of the U-boat campaign, with roughly 860,000–880,000 tons of Allied and neutral shipping sunk. At the end of the month the Admiralty approved a trial of escorted convoys, and the first American destroyers were already crossing the Atlantic to join the anti-submarine war from Ireland.",
+      "tr": "Nisan, yaklaşık 860.000–880.000 ton İtilaf ve tarafsız gemisinin batırıldığı denizaltı harekâtının doruk noktasıydı. Ay sonunda Amirallik refakatli konvoy denemesini onayladı; ilk Amerikan muhripleri de İrlanda'dan denizaltılara karşı savaşa katılmak üzere Atlantik'i geçmekteydi."}},
+    {"front": "air", "text": {
+      "en": "“Bloody April” left the Royal Flying Corps badly mauled over Arras, outclassed by German Albatros fighters. Relief was coming: new British types such as the S.E.5, which reached France with No. 56 Squadron in April, and the Bristol Fighter, once its crews learned to fly it aggressively, would soon narrow the gap.",
+      "tr": "“Kanlı Nisan”, Alman Albatros avcılarına karşı geride kalan Kraliyet Uçan Kolordusu'nu Arras üzerinde ağır biçimde hırpaladı. Ama rahatlama yaklaşıyordu: nisanda 56. Filo ile Fransa'ya gelen S.E.5 gibi yeni İngiliz uçakları ve mürettebatı saldırgan uçmayı öğrendikten sonra Bristol Fighter aradaki farkı kısa sürede kapatacaktı."}}
+  ],
+  "ottoman": {
+    "title": {"en": "Gaza held, America kept at arm's length", "tr": "Gazze'de direniş, Amerika ile mesafeli kopuş"},
+    "body": {
+      "en": "For the Ottoman Empire April 1917 brought a second victory in Palestine and a careful piece of diplomacy.\n\nAt Gaza, Kress von Kressenstein's troops, Turkish and Arab conscripts side by side, held their trenches and redoubts against a far better supplied British army and inflicted three times their own losses. Coming a month after the loss of Baghdad, the victory restored confidence in the army and forced London to rethink the whole campaign.\n\nBehind the front, Cemal Paşa, governor of Syria and commander of the Fourth Army, feared a British landing on the coast. In early April he ordered the evacuation of Jaffa. Its civilians, among them several thousand Jews of Jaffa and of the new garden suburb of Tel Aviv, had to leave for the interior. Exaggerated reports of massacres reached the European and American press, and Germany, anxious about neutral opinion, urged restraint. Most of the Jewish evacuees could return only after the British arrived at the end of the year.\n\nThe break with the United States on 20 April was a compromise. Germany wanted its ally to show solidarity; Talat Paşa's government obliged by breaking off relations, but avoided war with a country whose colleges, missions and relief funds were active across the empire. The Americans made the same choice.\n\nIn Mesopotamia the British pushed up the Tigris and took Samarra, at the end of the railway from Baghdad, but the campaigning season was closing as the heat set in. In the Caucasus the Russian army was dissolving into committees and meetings, giving the exhausted Ottoman Second and Third Armies a breathing space.\n\nUnknown to Istanbul, the Allies were still dividing its lands. At Saint-Jean-de-Maurienne, Italy was promised İzmir and much of south-western Anatolia. The Ottomans would learn the full extent of the Allies' partition plans only when the Bolsheviks began to publish the secret treaties in November.",
+      "tr": "Nisan 1917, Osmanlı Devleti'ne Filistin'de ikinci bir zafer ve dikkatli bir diplomasi hamlesi getirdi.\n\nGazze'de Kress von Kressenstein komutasında omuz omuza savaşan Türk ve Arap askerleri, çok daha iyi donatılmış bir İngiliz ordusuna karşı siperlerini ve tabyalarını tuttu; düşmana kendi kayıplarının üç katı kadar kayıp verdirdi. Bağdat'ın kaybından bir ay sonra gelen bu zafer orduya duyulan güveni tazeledi ve Londra'yı bütün harekâtı yeniden düşünmeye zorladı.\n\nCephenin gerisinde, Suriye valisi ve 4. Ordu komutanı Cemal Paşa sahile bir İngiliz çıkarması yapılmasından çekiniyordu. Nisan başında Yafa'nın boşaltılmasını emretti. Aralarında Yafa'nın ve yeni bahçe mahallesi Tel Aviv'in birkaç bin Yahudi sakininin de bulunduğu siviller iç kesimlere gitmek zorunda kaldı. Avrupa ve Amerika basınına katliam yapıldığına dair abartılı haberler ulaştı; tarafsız ülkelerin kamuoyundan çekinen Almanya itidal tavsiye etti. Yahudi sürgünlerin çoğu ancak yıl sonunda İngilizler geldikten sonra evlerine dönebildi.\n\n20 Nisan'da ABD ile ilişkilerin kesilmesi bir uzlaşmaydı. Almanya müttefikinden dayanışma bekliyordu; Talat Paşa hükümeti ilişkileri keserek bu beklentiyi karşıladı, ama kolejleri, misyonları ve yardım fonları imparatorluğun dört bir yanında faaliyet gösteren bir ülkeyle savaştan kaçındı. Amerikalılar da aynı seçimi yaptı.\n\nIrak'ta İngilizler Dicle boyunca ilerleyip Bağdat demiryolunun ucundaki Samarra'yı aldı; ama sıcaklar bastırdıkça harekât mevsimi kapanıyordu. Kafkasya'da Rus ordusu komitelere ve mitinglere dağılıyor, yıpranmış Osmanlı 2. ve 3. Ordularına nefes alma fırsatı veriyordu.\n\nİstanbul'un haberi olmadan müttefikler imparatorluğun topraklarını paylaşmayı sürdürüyordu. Saint-Jean-de-Maurienne'de İtalya'ya İzmir ve güneybatı Anadolu'nun büyük kısmı vaat edildi. Osmanlılar müttefiklerin paylaşım planlarının boyutunu ancak kasımda Bolşevikler gizli antlaşmaları yayımlamaya başladığında öğrenecekti."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {"historian": "David Stevenson", "work": "1917: War, Peace, and Revolution (2017)", "text": {
+      "en": "Stevenson treats Germany's decision for unrestricted submarine warfare as the pivotal gamble of 1917. Berlin's leaders knew it would probably bring America in, but calculated that Britain would be starved into submission before American power could count. April showed how close the gamble came, with sinkings at their highest of the war. But the U-boats did not win, American credit rescued Allied finances that were nearly exhausted, and in the long run the gamble created the coalition that defeated Germany.",
+      "tr": "Stevenson, Almanya'nın sınırsız denizaltı savaşı kararını 1917'nin belirleyici kumarı olarak ele alır. Berlin'in yöneticileri bunun muhtemelen Amerika'yı savaşa sokacağını biliyor, ama Amerikan gücü devreye girmeden İngiltere'nin açlıkla teslim alınacağını hesaplıyordu. Batırılan gemilerin savaşın en yüksek düzeyine çıktığı nisan, kumarın başarıya ne kadar yaklaştığını gösterdi. Ama denizaltılar kazanamadı, Amerikan kredisi tükenmek üzere olan İtilaf maliyesini kurtardı ve kumar uzun vadede Almanya'yı yenecek koalisyonu yarattı."}},
+    {"historian": "David M. Kennedy", "work": "Over Here: The First World War and American Society (1980)", "text": {
+      "en": "Kennedy stresses how unready and divided the United States was in April 1917. Wilson led a reluctant nation into war on the strength of idealistic aims, partly because only a belligerent could hope to shape the peace. His government then had to build support almost from nothing, through Creel's propaganda, the Liberty Loans and conscription, and it grew harsh toward dissent. For Kennedy, the gap between Wilson's lofty goals and the methods used at home is one of the central American stories of the war.",
+      "tr": "Kennedy, Nisan 1917'de ABD'nin ne kadar hazırlıksız ve bölünmüş olduğunu vurgular. Wilson, kısmen barışı ancak savaşan bir devletin şekillendirebileceğini düşündüğü için, isteksiz bir ulusu idealist amaçlarla savaşa soktu. Hükümeti ardından Creel'in propagandası, Özgürlük İstikrazları ve zorunlu askerlikle desteği neredeyse sıfırdan kurmak zorunda kaldı ve muhalefete karşı sertleşti. Kennedy'ye göre Wilson'ın yüce hedefleriyle ülke içinde kullanılan yöntemler arasındaki uçurum, savaşın Amerika'daki ana hikâyelerinden biridir."}},
+    {"historian": "Robert A. Doughty", "work": "Pyrrhic Victory: French Strategy and Operations in the Great War (2005)", "text": {
+      "en": "Doughty argues that the Nivelle offensive was not the unrelieved disaster of legend. The French took ground and many prisoners, and their losses, though heavy, were not worse than in some earlier offensives. What made it a catastrophe was expectation. Nivelle had promised a quick, decisive breakthrough; the politicians doubted him but let him go ahead; and when the rupture failed, the gap between promise and result shattered the army's confidence in its leaders.",
+      "tr": "Doughty, Nivelle taarruzunun efsanedeki gibi baştan sona bir felaket olmadığını savunur. Fransızlar toprak kazandı, çok sayıda esir aldı; kayıpları ağır olsa da daha önceki bazı taarruzlardakinden kötü değildi. Taarruzu felakete dönüştüren, beklentilerdi. Nivelle hızlı ve kesin bir yarma vaat etmişti; politikacılar ondan kuşkulandığı hâlde izin vermişti; yarma gerçekleşmeyince vaat ile sonuç arasındaki uçurum ordunun komutanlarına güvenini paramparça etti."}},
+    {"historian": "Orlando Figes", "work": "A People's Tragedy: The Russian Revolution 1891–1924 (1996)", "text": {
+      "en": "Figes shows how isolated Lenin was on his return. The April Theses stunned even his own party, whose Petrograd leaders had been ready to give the Provisional Government conditional support. Lenin won them over by force of personality and by reading the mood of the streets and barracks better than they did. His demands for peace, land and power to the soviets matched what war-weary soldiers and workers increasingly wanted, which is why a position that had seemed eccentric in April soon found a mass following.",
+      "tr": "Figes, Lenin'in dönüşünde ne kadar yalnız olduğunu gösterir. Nisan Tezleri, Petrograd'daki önderleri Geçici Hükümet'e şartlı destek vermeye hazır olan kendi partisini bile şaşkına çevirdi. Lenin onları kişiliğinin gücüyle ve sokakların ve kışlaların havasını onlardan daha iyi okuyarak kazandı. Barış, toprak ve sovyetlere iktidar talepleri, savaştan bıkmış asker ve işçilerin giderek daha çok istediği şeylerle örtüşüyordu; nisanda tuhaf görünen bir tutumun kısa sürede kitlesel destek bulması bundandır."}}
+  ],
+  "numbers": [
+    {"label": {"en": "US votes for war, 4 and 6 April", "tr": "ABD'de savaş oylaması, 4 ve 6 Nisan"},
+     "value": {"en": "Senate 82–6; House 373–50", "tr": "Senato 82'ye 6; Temsilciler Meclisi 373'e 50"}},
+    {"label": {"en": "Allied and neutral shipping sunk in April", "tr": "Nisanda batırılan İtilaf ve tarafsız gemileri"},
+     "value": {"en": "about 860,000–880,000 tons", "tr": "yaklaşık 860.000–880.000 ton"},
+     "note": {"en": "The highest monthly total of the war; figures differ on whether losses to mines and surface raiders are included.", "tr": "Savaşın en yüksek aylık kaybı; rakamlar mayınlara ve su üstü akıncılarına verilen kayıpların dahil edilip edilmemesine göre değişir."}},
+    {"label": {"en": "RFC losses in “Bloody April”", "tr": "“Kanlı Nisan”da RFC kayıpları"},
+     "value": {"en": "about 245 aircraft; 211 aircrew killed or missing, 108 captured", "tr": "yaklaşık 245 uçak; 211 uçucu ölü ya da kayıp, 108 esir"},
+     "note": {"en": "German losses were about 66 aircraft (commonly cited figures).", "tr": "Alman kayıpları 66 uçak civarındaydı (sık anılan rakamlar)."}},
+    {"label": {"en": "Canadian casualties at Vimy Ridge, 9–12 April", "tr": "Vimy Sırtı'nda Kanada kayıpları, 9–12 Nisan"},
+     "value": {"en": "10,602, including 3,598 killed", "tr": "3.598'i ölü olmak üzere 10.602"}},
+    {"label": {"en": "British and Dominion casualties at Arras, 9 April to mid-May", "tr": "Arras'ta İngiliz İmparatorluğu kayıpları, 9 Nisan–mayıs ortası"},
+     "value": {"en": "about 158,000", "tr": "yaklaşık 158.000"},
+     "note": {"en": "By the usual reckoning, the highest daily rate of loss of any major British offensive of the war.", "tr": "Yaygın hesaba göre savaşın büyük İngiliz taarruzları içinde günlük kayıp oranı en yüksek olanı."}},
+    {"label": {"en": "French losses in the first ten days of the Nivelle offensive", "tr": "Nivelle taarruzunun ilk on gününde Fransız kayıpları"},
+     "value": {"en": "about 95,000–135,000", "tr": "yaklaşık 95.000–135.000"},
+     "note": {"en": "Killed, wounded and missing; counts differ, and totals for the whole offensive, which ran into May, are higher.", "tr": "Ölü, yaralı ve kayıp; hesaplar farklıdır ve mayısa kadar süren taarruzun tamamı için toplamlar daha yüksektir."}},
+    {"label": {"en": "Casualties at Second Gaza, 17–19 April", "tr": "İkinci Gazze'de kayıplar, 17–19 Nisan"},
+     "value": {"en": "British c. 6,400; Ottoman c. 2,000", "tr": "İngiliz y. 6.400; Osmanlı y. 2.000"}},
+    {"label": {"en": "US Regular Army when war was declared", "tr": "Savaş ilanında ABD düzenli ordusu"},
+     "value": {"en": "about 130,000 men", "tr": "yaklaşık 130.000 asker"}}
+  ],
+  "quotes": [
+    {"speaker": {"en": "Woodrow Wilson, address to a joint session of Congress", "tr": "Woodrow Wilson, Kongre'nin ortak oturumunda"},
+     "text": {"en": "The world must be made safe for democracy. Its peace must be planted upon the tested foundations of political liberty.", "tr": "Dünya demokrasi için güvenli hâle getirilmelidir. Barışı, siyasi özgürlüğün sınanmış temelleri üzerine kurulmalıdır."},
+     "date": "1917-04-02",
+     "source": "Wilson's address to a joint session of Congress, 2 April 1917 (Congressional Record; The Papers of Woodrow Wilson, vol. 41)",
+     "reliability": "documented"},
+    {"speaker": {"en": "Jeannette Rankin, during the House roll call", "tr": "Jeannette Rankin, Temsilciler Meclisi'ndeki yoklamalı oylamada"},
+     "text": {"en": "I want to stand by my country, but I cannot vote for war.", "tr": "Ülkemin yanında durmak istiyorum, ama savaşa oy veremem."},
+     "date": "1917-04-06",
+     "source": "Congressional Record, House of Representatives, 6 April 1917",
+     "reliability": "documented"},
+    {"speaker": {"en": "Admiral Sir John Jellicoe to Admiral William S. Sims", "tr": "Amiral Sir John Jellicoe'dan Amiral William S. Sims'e"},
+     "text": {"en": "It is impossible for us to go on with the war if losses like this continue.", "tr": "Kayıplar böyle sürerse savaşa devam etmemiz imkânsız."},
+     "date": "1917-04",
+     "source": "William S. Sims and Burton J. Hendrick, The Victory at Sea (1920), Sims's account of their meeting in April 1917",
+     "reliability": "reported"},
+    {"speaker": {"en": "General Robert Nivelle, order of the day to the armies before the attack", "tr": "General Robert Nivelle, taarruz öncesi ordulara günlük emir"},
+     "text": {"en": "The hour has come! Confidence! Courage! Long live France!", "tr": "Saat geldi! Güven! Cesaret! Yaşasın Fransa!"},
+     "original": "L'heure est venue ! Confiance ! Courage ! Vive la France !",
+     "date": "1917-04",
+     "source": "Nivelle's order of the day for the offensive of 16 April 1917; text quoted in French histories of the Chemin des Dames",
+     "reliability": "documented"},
+    {"speaker": {"en": "Lenin at the Finland Station, as recorded by Nikolai Sukhanov", "tr": "Lenin, Finlandiya Garı'nda (Nikolay Suhanov'un kaydıyla)"},
+     "text": {"en": "The piratical imperialist war is the beginning of civil war throughout Europe… Long live the worldwide Socialist revolution!", "tr": "Yağmacı emperyalist savaş, bütün Avrupa'da iç savaşın başlangıcıdır… Yaşasın dünya sosyalist devrimi!"},
+     "date": "1917-04-16",
+     "source": "N. N. Sukhanov, Zapiski o revoliutsii (1922); English: The Russian Revolution 1917: A Personal Record, ed. Joel Carmichael (1955)",
+     "reliability": "reported"},
+    {"speaker": {"en": "Winston Churchill, writing after the war", "tr": "Winston Churchill, savaştan sonra yazdığı eserde"},
+     "text": {"en": "They transported Lenin in a sealed truck like a plague bacillus from Switzerland into Russia.", "tr": "Lenin'i bir veba basili gibi mühürlü bir vagonla İsviçre'den Rusya'ya taşıdılar."},
+     "date": "1929",
+     "source": "Winston S. Churchill, The World Crisis: The Aftermath (1929)",
+     "reliability": "memoir"}
+  ],
+  "factcheck": [
+    {"claim": {"en": "The sinking of the Lusitania brought the United States into the war.", "tr": "ABD'yi savaşa Lusitania'nın batırılması soktu."},
+     "verdict": "misleading",
+     "explanation": {
+       "en": "The liner was torpedoed in May 1915 with the loss of nearly 1,200 lives, 128 of them American, and the outrage was real. But the United States stayed neutral for almost two more years. Wilson protested, and Germany scaled back its submarine campaign. What brought America in was Germany's decision to resume unrestricted submarine warfare on 1 February 1917, followed by the Zimmermann telegram and the sinking of American ships in March.",
+       "tr": "Yolcu gemisi Mayıs 1915'te torpillendi; 128'i Amerikalı olmak üzere 1.200'e yakın kişi öldü ve öfke gerçekti. Ama ABD neredeyse iki yıl daha tarafsız kaldı. Wilson protesto etti, Almanya da denizaltı harekâtını sınırladı. Amerika'yı savaşa sokan, Almanya'nın 1 Şubat 1917'de sınırsız denizaltı savaşını yeniden başlatma kararı, ardından gelen Zimmermann telgrafı ve martta Amerikan gemilerinin batırılmasıydı."}},
+    {"claim": {"en": "Lenin crossed Germany in a train that was literally sealed.", "tr": "Lenin Almanya'yı gerçekten mühürlenmiş bir trenle geçti."},
+     "verdict": "misleading",
+     "explanation": {
+       "en": "The phrase, made famous by Churchill, simplifies what happened. The exiles travelled in a single carriage attached to German trains, under an agreement that spared them passport checks and forbade contact with Germans along the way; travellers' accounts describe a chalk line on the floor marking off the German escort officers' part of the carriage. Accounts differ on whether any doors were actually sealed. What mattered was the promise of no contact, and after the Baltic the party used a ferry and ordinary Swedish trains.",
+       "tr": "Churchill'in ünlendirdiği ifade olup biteni basitleştirir. Sürgünler, Alman trenlerine eklenen tek bir vagonda, pasaport denetiminden muaf tutuldukları ve yol boyunca Almanlarla temaslarının yasaklandığı bir anlaşmayla yolculuk etti; yolcuların anlatımlarında vagonun Alman refakat subaylarına ayrılan bölümünü ayıran, yere tebeşirle çizilmiş bir çizgiden söz edilir. Kapıların gerçekten mühürlenip mühürlenmediği konusunda anlatımlar farklıdır. Önemli olan temas etmeme sözüydü; Baltık'tan sonra grup bir feribot ve sıradan İsveç trenleri kullandı."}},
+    {"claim": {"en": "The night before his war message, Wilson told a journalist that war would destroy American tolerance.", "tr": "Savaş mesajından önceki gece Wilson bir gazeteciye savaşın Amerikan hoşgörüsünü yok edeceğini söyledi."},
+     "verdict": "disputed",
+     "explanation": {
+       "en": "The story, first published in 1924, has Wilson confiding to Frank Cobb of the New York World that once the people were led into war they would forget there had ever been such a thing as tolerance. It is widely quoted, but it rests on second-hand recollections written down years later, not on any record made at the time. The historian Jerold Auerbach argued in 1967 that the words should be doubted, and many historians treat the scene as unproven.",
+       "tr": "İlk kez 1924'te yayımlanan hikâyeye göre Wilson, New York World gazetesinden Frank Cobb'a, halk bir kez savaşa sokulursa hoşgörü diye bir şeyin var olduğunu unutacağını söylemişti. Sık sık alıntılanır, ama o sırada tutulmuş bir kayda değil, yıllar sonra yazıya geçirilmiş dolaylı hatıralara dayanır. Tarihçi Jerold Auerbach 1967'de bu sözlerden kuşku duyulması gerektiğini savundu; birçok tarihçi de sahneyi kanıtlanmamış sayar."}},
+    {"claim": {"en": "Lenin was a German agent, and German money made the Bolshevik revolution.", "tr": "Lenin bir Alman ajanıydı ve Bolşevik devrimini Alman parası yaptı."},
+     "verdict": "misleading",
+     "explanation": {
+       "en": "Germany did help Lenin. It let him cross its territory, and German Foreign Ministry documents published after 1945 show that it channelled large sums to the Bolsheviks in 1917 to weaken Russia. But Lenin took orders from no one. He used German help for his own ends, as the Germans used him for theirs, and his success depended on the collapse of the Russian army and state and on slogans that millions wanted to hear. Historians still debate how much the money mattered.",
+       "tr": "Almanya Lenin'e gerçekten yardım etti. Topraklarından geçmesine izin verdi; 1945'ten sonra yayımlanan Alman Dışişleri belgeleri de Rusya'yı zayıflatmak için 1917'de Bolşeviklere büyük paralar aktarıldığını gösterir. Ama Lenin kimseden emir almadı. Almanlar onu kendi amaçları için kullandığı gibi, o da Alman yardımını kendi amaçları için kullandı; başarısı Rus ordusunun ve devletinin çöküşüne ve milyonların duymak istediği sloganlara dayanıyordu. Paranın ne kadar önemli olduğu tarihçiler arasında hâlâ tartışılıyor."}}
+  ],
+  "people": [
+    {"name": {"en": "Woodrow Wilson", "tr": "Woodrow Wilson"}, "role": {"en": "President of the United States; asked Congress on 2 April to recognise a state of war with Germany.", "tr": "ABD Başkanı; 2 Nisan'da Kongre'den Almanya ile savaş hâlini tanımasını istedi."}},
+    {"name": {"en": "Jeannette Rankin", "tr": "Jeannette Rankin"}, "role": {"en": "Montana Republican and the first woman in Congress; voted against war on 6 April.", "tr": "Montanalı Cumhuriyetçi, Kongre'ye seçilen ilk kadın; 6 Nisan'da savaşa karşı oy verdi."}},
+    {"name": {"en": "Robert La Follette", "tr": "Robert La Follette"}, "role": {"en": "Progressive senator from Wisconsin; one of the six senators who voted against war.", "tr": "Wisconsin'in ilerici senatörü; savaşa karşı oy veren altı senatörden biri."}},
+    {"name": {"en": "Vladimir Lenin", "tr": "Vladimir Lenin"}, "role": {"en": "Bolshevik leader; returned from Swiss exile on 16 April and issued the April Theses.", "tr": "Bolşevik lider; 16 Nisan'da İsviçre'deki sürgünden döndü ve Nisan Tezleri'ni ortaya koydu."}},
+    {"name": {"en": "Nikolai Chkheidze", "tr": "Nikolay Çheidze"}, "role": {"en": "Georgian Menshevik, chairman of the Petrograd Soviet; welcomed Lenin at the Finland Station.", "tr": "Gürcü Menşevik, Petrograd Sovyeti başkanı; Lenin'i Finlandiya Garı'nda karşıladı."}},
+    {"name": {"en": "Robert Nivelle", "tr": "Robert Nivelle"}, "role": {"en": "French commander-in-chief; promised to break the German front on the Aisne within 48 hours.", "tr": "Fransız başkomutan; Aisne'de Alman cephesini 48 saat içinde yarma sözü verdi."}},
+    {"name": {"en": "Philippe Pétain", "tr": "Philippe Pétain"}, "role": {"en": "French general sceptical of Nivelle's plan; made chief of the general staff on 29 April.", "tr": "Nivelle'in planına kuşkuyla bakan Fransız general; 29 Nisan'da genelkurmay başkanı oldu."}},
+    {"name": {"en": "Sir Julian Byng", "tr": "Sir Julian Byng"}, "role": {"en": "British general commanding the Canadian Corps at Vimy Ridge.", "tr": "Vimy Sırtı'nda Kanada Kolordusu'na komuta eden İngiliz general."}},
+    {"name": {"en": "Manfred von Richthofen", "tr": "Manfred von Richthofen"}, "role": {"en": "German fighter ace, the “Red Baron”; led Jasta 11 through Bloody April.", "tr": "“Kızıl Baron” lakaplı Alman as pilot; Kanlı Nisan boyunca Jasta 11'e komuta etti."}},
+    {"name": {"en": "Friedrich Kress von Kressenstein", "tr": "Albay Friedrich Kress von Kressenstein"}, "role": {"en": "German colonel commanding the Ottoman forces that held Gaza in March and April.", "tr": "Mart ve nisanda Gazze'yi savunan Osmanlı kuvvetlerine komuta eden Alman albay."}},
+    {"name": {"en": "Sidney Sonnino", "tr": "Sidney Sonnino"}, "role": {"en": "Italian foreign minister; won the promise of İzmir at Saint-Jean-de-Maurienne.", "tr": "İtalya Dışişleri Bakanı; Saint-Jean-de-Maurienne'de İzmir vaadini kopardı."}},
+    {"name": {"en": "Talat Paşa", "tr": "Talat Paşa"}, "role": {"en": "Ottoman Grand Vizier; his government broke off relations with the United States on 20 April.", "tr": "Sadrazam; hükümeti 20 Nisan'da ABD ile diplomatik ilişkileri kesti."}}
+  ],
+  "glossary": [
+    {"term": {"en": "Associated Power", "tr": "Ortak Devlet (Associated Power)"},
+     "definition": {"en": "The status the United States chose in 1917: fighting alongside the Allies without formally joining their alliance, so as to keep a free hand at the peace.", "tr": "ABD'nin 1917'de seçtiği statü: barışta elini serbest tutmak için ittifaka resmen katılmadan İtilaf Devletleri'nin yanında savaşmak."}},
+    {"term": {"en": "Creeping barrage", "tr": "Yürüyen baraj ateşi"},
+     "definition": {"en": "A curtain of shellfire moved forward in steps just ahead of advancing infantry, keeping the defenders under cover until the attackers reached them.", "tr": "İlerleyen piyadenin hemen önünde adım adım ileri kaydırılan ve saldıranlar varana kadar savunanları siperde tutan topçu ateşi perdesi."}},
+    {"term": {"en": "Chemin des Dames", "tr": "Chemin des Dames (Hanımlar Yolu)"},
+     "definition": {"en": "“The Ladies' Path”: a road along a ridge north of the Aisne, named after daughters of Louis XV who travelled it; the name came to stand for the battle of 1917.", "tr": "“Hanımlar Yolu”: Aisne'nin kuzeyindeki sırt boyunca uzanan, adını bu yolu kullanan XV. Louis'nin kızlarından alan yol; adı 1917 muharebesiyle özdeşleşti."}},
+    {"term": {"en": "April Theses", "tr": "Nisan Tezleri"},
+     "definition": {"en": "Lenin's programme of April 1917: no support for the Provisional Government, no “defence” of the war, all power to the soviets, the land to the peasants.", "tr": "Lenin'in Nisan 1917 programı: Geçici Hükümet'e destek yok, savaşı “savunmak” yok, bütün iktidar sovyetlere, toprak köylülere."}},
+    {"term": {"en": "Revolutionary defencism", "tr": "Devrimci savunmacılık"},
+     "definition": {"en": "The view of most Russian socialists in spring 1917 that the war should go on, but only to defend the revolution, not for conquest.", "tr": "1917 baharında Rus sosyalistlerinin çoğunun görüşü: savaş sürmeli, ama fetih için değil, yalnızca devrimi savunmak için."}},
+    {"term": {"en": "Jasta (Jagdstaffel)", "tr": "Jasta (Jagdstaffel)"},
+     "definition": {"en": "A German fighter squadron, literally “hunting squadron”, usually of about a dozen aircraft.", "tr": "Alman avcı uçağı filosu; kelime anlamıyla “av filosu”, genellikle bir düzine kadar uçaktan oluşurdu."}}
+  ],
+  "sources": [
+    {"type": "book", "author": "David Stevenson", "title": "1917: War, Peace, and Revolution", "year": "2017", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "David Stevenson", "title": "1914–1918: The History of the First World War", "year": "2004", "publisher": "Allen Lane"},
+    {"type": "book", "author": "Hew Strachan", "title": "The First World War", "year": "2003", "publisher": "Simon & Schuster"},
+    {"type": "book", "author": "David M. Kennedy", "title": "Over Here: The First World War and American Society", "year": "1980", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "John Milton Cooper Jr.", "title": "Woodrow Wilson: A Biography", "year": "2009", "publisher": "Alfred A. Knopf"},
+    {"type": "book", "author": "Orlando Figes", "title": "A People's Tragedy: The Russian Revolution 1891–1924", "year": "1996", "publisher": "Jonathan Cape"},
+    {"type": "book", "author": "Richard Pipes", "title": "The Russian Revolution", "year": "1990", "publisher": "Alfred A. Knopf"},
+    {"type": "book", "author": "S. A. Smith", "title": "Russia in Revolution: An Empire in Crisis, 1890–1928", "year": "2017", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "Catherine Merridale", "title": "Lenin on the Train", "year": "2016", "publisher": "Allen Lane"},
+    {"type": "book", "author": "N. N. Sukhanov", "title": "The Russian Revolution 1917: A Personal Record (ed. and trans. Joel Carmichael)", "year": "1955", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "Robert A. Doughty", "title": "Pyrrhic Victory: French Strategy and Operations in the Great War", "year": "2005", "publisher": "Belknap Press of Harvard University Press"},
+    {"type": "book", "author": "Elizabeth Greenhalgh", "title": "The French Army and the First World War", "year": "2014", "publisher": "Cambridge University Press"},
+    {"type": "book", "author": "Tim Cook", "title": "Shock Troops: Canadians Fighting the Great War, 1917–1918", "year": "2008", "publisher": "Viking Canada"},
+    {"type": "book", "author": "Geoffrey Hayes, Andrew Iarocci and Mike Bechthold (eds.)", "title": "Vimy Ridge: A Canadian Reassessment", "year": "2007", "publisher": "Wilfrid Laurier University Press"},
+    {"type": "book", "author": "Peter Hart", "title": "Bloody April: Slaughter in the Skies over Arras, 1917", "year": "2005", "publisher": "Weidenfeld & Nicolson"},
+    {"type": "book", "author": "Arthur J. Marder", "title": "From the Dreadnought to Scapa Flow, Vol. IV: 1917, Year of Crisis", "year": "1969", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "William S. Sims and Burton J. Hendrick", "title": "The Victory at Sea", "year": "1920", "publisher": "Doubleday, Page"},
+    {"type": "book", "author": "Eugene Rogan", "title": "The Fall of the Ottomans: The Great War in the Middle East", "year": "2015", "publisher": "Basic Books"},
+    {"type": "book", "author": "Edward J. Erickson", "title": "Ordered to Die: A History of the Ottoman Army in the First World War", "year": "2001", "publisher": "Greenwood Press"},
+    {"type": "book", "author": "George MacMunn and Cyril Falls", "title": "Military Operations: Egypt and Palestine, Vol. I (British official history)", "year": "1928", "publisher": "HMSO"},
+    {"type": "book", "author": "David Fromkin", "title": "A Peace to End All Peace: The Fall of the Ottoman Empire and the Creation of the Modern Middle East", "year": "1989", "publisher": "Henry Holt"},
+    {"type": "book", "author": "Joseph L. Grabill", "title": "Protestant Diplomacy and the Near East: Missionary Influence on American Policy, 1810–1927", "year": "1971", "publisher": "University of Minnesota Press"},
+    {"type": "book", "author": "Roger R. Trask", "title": "The United States Response to Turkish Nationalism and Reform, 1914–1939", "year": "1971", "publisher": "University of Minnesota Press"},
+    {"type": "book", "author": "Winston S. Churchill", "title": "The World Crisis: The Aftermath", "year": "1929", "publisher": "Thornton Butterworth"},
+    {"type": "article", "author": "Jerold S. Auerbach", "title": "Woodrow Wilson's “Prediction” to Frank Cobb: Words Historians Should Doubt Ever Got Spoken", "year": "1967", "publisher": "Journal of American History 54:3"},
+    {"type": "document", "title": "Woodrow Wilson, Address to a Joint Session of Congress requesting a declaration of war against Germany, 2 April 1917"},
+    {"type": "document", "title": "Joint Resolution declaring a state of war between the Imperial German Government and the United States, 6 April 1917"},
+    {"type": "document", "title": "V. I. Lenin, “The Tasks of the Proletariat in the Present Revolution” (the April Theses), Pravda, 7 (20) April 1917"},
+    {"type": "document", "title": "Woodrow Wilson, Annual Message to Congress, 4 December 1917"}
+  ],
+  "film": {
+    "title": {"en": "Safe for Democracy", "tr": "Demokrasi İçin Güvenli"},
+    "logline": {
+      "en": "On a rainy April night in Washington, a president elected to keep America out of the war stands before Congress and asks it to go to war.",
+      "tr": "Washington'da yağmurlu bir nisan gecesi, Amerika'yı savaştan uzak tutsun diye seçilmiş bir başkan Kongre'nin karşısına çıkıp savaş istiyor."
+    },
+    "focus": "President Wilson's address to the joint session of Congress on the evening of 2 April 1917 and the votes that followed: the decision that brought the United States into the war and, in time, tipped the balance against Germany. The film frames the speech with the U-boat sinkings that forced it, the drive to the Capitol, the night vote in the House and the signature on Good Friday. Every Wilson line is taken from the published text of the address, Jeannette Rankin's line from the Congressional Record; everything else is narration or captions.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "The North Atlantic, March 1917: an American merchant steamer at night",
+        "place": {"en": "North Atlantic", "tr": "Kuzey Atlantik"},
+        "date": "1917-03",
+        "time": "night",
+        "weather": "storm",
+        "visual": "Night and a heavy swell. A lone merchant steamer ploughs through black water, the Stars and Stripes painted large on her hull and lit by deck lamps to show she is neutral. Close on the waves: a thin periscope feather cuts across the swell and is gone. A column of white water rises silently amidships, lit from within by an orange flash. In the glare of a flare, lifeboats swing out on their davits and drop toward the sea; the ship begins to list. No bodies, only silhouettes at the rail and the lifeboats pulling away into the dark.",
+        "cast": [],
+        "lines": [
+          {"who": "caption", "en": "North Atlantic, March 1917", "tr": "Kuzey Atlantik, Mart 1917"},
+          {"who": "narrator", "en": "Germany had resumed unrestricted submarine warfare on 1 February. In mid-March its U-boats sank three American merchant ships in three days.", "tr": "Almanya 1 Şubat'ta sınırsız denizaltı savaşını yeniden başlatmıştı. Mart ortasında denizaltıları üç günde üç Amerikan ticaret gemisini batırdı."}
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "Washington, the White House: the President's study, late afternoon",
+        "place": {"en": "Washington", "tr": "Washington"},
+        "date": "1917-04-02",
+        "time": "dusk",
+        "weather": "rain",
+        "visual": "Rain beads on the tall windows of a book-lined study as the light fails. Woodrow Wilson, lean and upright, sits at his desk beside his own typewriter, reading through a sheaf of typed pages with a pencil in hand. He makes one small correction, squares the pages and slides them into a folder. Close-up of his eyes behind rimless pince-nez as he looks toward the window, where the lamps of Washington blur in the rain. His shadow lies long across the carpet from a single desk lamp.",
+        "cast": [
+          {"id": "wilson", "name": "President Woodrow Wilson", "look": "60, tall and lean, long narrow face with a strong jaw, rimless pince-nez, grey hair neatly combed, clean-shaven; dark formal suit with a white wing collar"}
+        ],
+        "lines": [
+          {"who": "narrator", "en": "Wilson wrote the war message himself and typed it on his own machine. Five months earlier he had been re-elected as the man who kept America out of war.", "tr": "Wilson savaş mesajını kendisi yazmış, kendi daktilosunda temize çekmişti. Beş ay önce Amerika'yı savaştan uzak tutan adam olarak yeniden seçilmişti."},
+          {"who": "narrator", "en": "That evening he would ask Congress to recognise that Germany was already making war on the United States.", "tr": "O akşam Kongre'den, Almanya'nın ABD'ye karşı zaten savaş yürüttüğünü kabul etmesini isteyecekti."}
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "Pennsylvania Avenue and the steps of the Capitol at night",
+        "place": {"en": "Washington", "tr": "Washington"},
+        "date": "1917-04-02",
+        "time": "night",
+        "weather": "rain",
+        "visual": "Night rain on a broad avenue. The President's closed car moves slowly between two files of mounted cavalry, street lamps reflected in the puddles and on the wet flanks of the horses. Crowds under umbrellas line the kerbs, faces pale in the lamplight. At the end of the avenue the white dome of the Capitol glows against the black sky. The car stops beneath the portico, and a tall figure in a dark coat climbs the steps between rows of soldiers.",
+        "cast": [
+          {"id": "wilson", "name": "President Woodrow Wilson", "look": "60, tall and lean, rimless pince-nez, dark overcoat and silk hat over a dark formal suit"}
+        ],
+        "lines": [
+          {"who": "caption", "en": "Washington, 2 April 1917, evening", "tr": "Washington, 2 Nisan 1917, akşam"},
+          {"who": "narrator", "en": "Under a cavalry escort, through the rain, the President drove to the Capitol to address both houses of Congress.", "tr": "Başkan, yağmur altında ve süvari refakatinde, Kongre'nin iki meclisine hitap etmek üzere Kongre Binası'na gitti."}
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "The chamber of the House of Representatives: a joint session of Congress, half past eight in the evening",
+        "place": {"en": "Washington, the Capitol", "tr": "Washington, Kongre Binası"},
+        "date": "1917-04-02",
+        "time": "night",
+        "weather": "rain",
+        "visual": "The packed chamber under hard electric light: senators and representatives shoulder to shoulder, justices of the Supreme Court and the cabinet in the front rows, the galleries above crammed with diplomats and spectators. Wilson stands at the rostrum, very still, reading from his typed pages in an even, unhurried voice. The camera moves slowly in from the back of the hall, past rows of attentive faces, until his face fills the frame. There is no sound but his voice and the rustle of paper.",
+        "cast": [
+          {"id": "wilson", "name": "President Woodrow Wilson", "look": "60, tall and lean, rimless pince-nez, grey hair, clean-shaven; dark formal suit, white wing collar, typed pages in his hands"}
+        ],
+        "lines": [
+          {"who": "wilson", "en": "The present German submarine warfare against commerce is a warfare against mankind. It is a war against all nations.", "tr": "Bugünkü Alman denizaltı savaşı, ticarete karşı yürütülen, insanlığa karşı bir savaştır. Bütün uluslara karşı bir savaştır.", "source": "Wilson's address to a joint session of Congress, 2 April 1917", "reliability": "documented"},
+          {"who": "wilson", "en": "…I advise that the Congress declare the recent course of the Imperial German Government to be in fact nothing less than war…", "tr": "…Kongre'ye, İmparatorluk Alman Hükümeti'nin son tutumunun fiilen savaştan başka bir şey olmadığını ilan etmesini öneriyorum…", "source": "Wilson's address to a joint session of Congress, 2 April 1917", "reliability": "documented"},
+          {"who": "wilson", "en": "We have no quarrel with the German people.", "tr": "Alman halkıyla hiçbir kavgamız yok.", "source": "Wilson's address to a joint session of Congress, 2 April 1917", "reliability": "documented"},
+          {"who": "wilson", "en": "The world must be made safe for democracy.", "tr": "Dünya demokrasi için güvenli hâle getirilmelidir.", "source": "Wilson's address to a joint session of Congress, 2 April 1917", "reliability": "documented"}
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "The same chamber at the close of the address",
+        "place": {"en": "Washington, the Capitol", "tr": "Washington, Kongre Binası"},
+        "date": "1917-04-02",
+        "time": "night",
+        "weather": "rain",
+        "visual": "The chamber erupts: members spring to their feet, cheering and waving papers, and the galleries roar. Wilson waits at the rostrum, his face showing nothing. In the middle of the standing crowd one stocky senator with a shock of grey hair brushed straight up stays in his place, arms folded, unmoving. Wilson lifts the last page and reads his final paragraph into the sudden silence, then closes the folder. Wide shot from the gallery: the whole chamber on its feet, one small figure still.",
+        "cast": [
+          {"id": "wilson", "name": "President Woodrow Wilson", "look": "60, tall and lean, rimless pince-nez, dark formal suit, composed and grave"},
+          {"id": "lafollette", "name": "Senator Robert La Follette", "look": "61, short and stocky, thick grey hair brushed straight up, dark suit, arms folded"}
+        ],
+        "lines": [
+          {"who": "wilson", "en": "It is a fearful thing to lead this great peaceful people into war…", "tr": "Bu büyük ve barışsever halkı savaşa sürüklemek korkunç bir şeydir…", "source": "Wilson's address to a joint session of Congress, 2 April 1917", "reliability": "documented"},
+          {"who": "wilson", "en": "But the right is more precious than peace…", "tr": "Ama hak, barıştan daha değerlidir…", "source": "Wilson's address to a joint session of Congress, 2 April 1917", "reliability": "documented"},
+          {"who": "wilson", "en": "…God helping her, she can do no other.", "tr": "…Tanrı yardımcısı olsun, başka türlü davranamaz.", "source": "Wilson's address to a joint session of Congress, 2 April 1917 (closing words)", "reliability": "documented"},
+          {"who": "narrator", "en": "Most of the chamber rose to cheer. A handful of opponents of the war, Senator Robert La Follette among them, did not.", "tr": "Salonun büyük kısmı ayağa kalkıp alkışladı. Aralarında Senatör Robert La Follette'in de bulunduğu birkaç savaş karşıtı alkışa katılmadı."}
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "The House chamber in the small hours of 6 April: the roll call on the war resolution",
+        "place": {"en": "Washington, the Capitol", "tr": "Washington, Kongre Binası"},
+        "date": "1917-04-06",
+        "time": "night",
+        "weather": "overcast",
+        "visual": "Past three in the morning. The chamber is half in shadow, members slumped in their seats after a debate that has run through the day and night, collars loosened, ashtrays full. A clerk calls the roll in a flat voice. A slim young woman in a dark dress rises from her seat and every head turns toward her. She speaks briefly and sits down. Close-up of the clerk's pen adding strokes to a tally sheet under a green-shaded lamp.",
+        "cast": [
+          {"id": "rankin", "name": "Representative Jeannette Rankin", "look": "36, slim, dark hair swept up, plain dark dress with a white collar; the only woman on the floor of the House"}
+        ],
+        "lines": [
+          {"who": "caption", "en": "Senate, 4 April: 82 votes to 6. House of Representatives, 6 April: 373 to 50.", "tr": "Senato, 4 Nisan: 6'ya karşı 82 oy. Temsilciler Meclisi, 6 Nisan: 50'ye karşı 373."},
+          {"who": "rankin", "en": "I want to stand by my country, but I cannot vote for war.", "tr": "Ülkemin yanında durmak istiyorum, ama savaşa oy veremem.", "source": "Congressional Record, House of Representatives, 6 April 1917", "reliability": "documented"},
+          {"who": "narrator", "en": "Jeannette Rankin of Montana, the first woman elected to Congress, voted no. So did the House majority leader, Claude Kitchin.", "tr": "Kongre'ye seçilen ilk kadın olan Montanalı Jeannette Rankin ret oyu verdi. Meclis çoğunluk lideri Claude Kitchin de öyle."}
+        ]
+      },
+      {
+        "id": "s7",
+        "setting": "The White House on Good Friday afternoon; then a map of the Atlantic",
+        "place": {"en": "Washington", "tr": "Washington"},
+        "date": "1917-04-06",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Grey afternoon light in a White House room. Wilson sits at a small table and signs the resolution with a steady hand while a few officials watch in silence. An aide gathers the paper and hurries out. The camera pulls back through the window into the overcast sky, and the shot dissolves into an inked map of the Atlantic, where a single thin line begins to creep from New York toward the coast of France.",
+        "cast": [
+          {"id": "wilson", "name": "President Woodrow Wilson", "look": "60, tall and lean, rimless pince-nez, dark suit, seated, pen in hand"}
+        ],
+        "lines": [
+          {"who": "narrator", "en": "That afternoon, Good Friday, Wilson signed the resolution. The United States was at war with Germany.", "tr": "O öğleden sonra, Kutsal Cuma günü, Wilson kararı imzaladı. Birleşik Devletler artık Almanya ile savaştaydı."},
+          {"who": "narrator", "en": "America had money, factories and ships, but only about 130,000 regular soldiers. The question was whether the Allies could hold on until its army arrived.", "tr": "Amerika'nın parası, fabrikaları ve gemileri vardı, ama düzenli ordusu ancak 130.000 kişiydi. Soru, müttefiklerin bu ordu gelene kadar dayanıp dayanamayacağıydı."}
+        ]
+      }
+    ]
+  }
+}

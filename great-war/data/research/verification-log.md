@@ -80,3 +80,14 @@ by the chapter authors as not re-checked online; the fact-check pass must review
   Rest from Stevenson, Middlebrook, Reynolds, Hovannisian, Greenhalgh, Bean (spot-check).
 - Hedged: first flu case (4 or 11 March), Ludendorff "punch a hole" (reported), casualty ranges.
 - Omitted: Lenin "obscene peace", Clemenceau/Foch "fine gift", Pétain "capitulate", Brest signatories.
+
+## 1914-06
+- No web checks (budget exhausted); written from Clark, MacMillan, Mombauer, Otte, Aksakal, Hanioğlu, Ahmad and others.
+  Spot-check: Grey's Hansard wording (11 June); Nicolson "calm waters" letter (May 1914); Margutti's wording of
+  Franz Joseph's remark (reported); dates of Constanța visit (14 June), Baghdad Railway initialling (15 June),
+  Thomson's death at Durazzo (15 June), Amending Bill (23 June), Serbian regency (24 June); Warrender squadron size.
+- Ranges/hedges: Ottoman Greeks leaving in 1914 (~100,000–150,000+); Balkan muhacir "hundreds of thousands";
+  Phocaea given as "mid-June". Sarajevo kept to plain sentences per tone rules; film never stages the attack.
+- Omitted: "Friends in past and friends forever" signal, cigarette-case story at Kiel, Kaiser's "Jetzt oder nie"
+  marginalia (July), German original of Franz Joseph's words, Red Week and riot death totals, Venizelos–Said Halim
+  meeting plan, Kaiser's cancelled funeral trip. No Ortaylı/Şengör voice (no firm June 1914 citation).

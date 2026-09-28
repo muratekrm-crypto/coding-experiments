@@ -1,0 +1,497 @@
+{
+  "id": "1916-12",
+  "title": {"en": "Peace Notes and a Murder", "tr": "Barış Notaları ve Bir Cinayet"},
+  "tagline": {
+    "en": "Bucharest falls, Lloyd George takes power, both Germany and Wilson talk of peace, Verdun ends, and Rasputin is murdered in a Petrograd palace.",
+    "tr": "Bükreş düşer, Lloyd George iktidara gelir, Almanya da Wilson da barıştan söz eder, Verdun sona erer ve Rasputin bir Petrograd sarayında öldürülür."
+  },
+  "lead": {
+    "en": "December 1916 was a month of peace talk and hard blows. On 6 December Mackensen entered Bucharest, and two-thirds of Romania was soon in the hands of the Central Powers. In London, Asquith fell and David Lloyd George became Prime Minister on 7 December, promising to run the war with more energy through a small War Cabinet. On 12 December Germany and its allies, the Ottoman Empire among them, offered to open peace talks but named no terms; on 18 December President Wilson asked all the warring powers to state their aims. Neither step brought peace. The same day the Battle of Verdun ended, after almost ten months and some 700,000 casualties. In Sinai, Anzac horsemen took Magdhaba, and in Iraq General Maude opened the offensive that would lead to Baghdad. In the small hours of 30 December, in the Yusupov Palace on the Moika in Petrograd, Rasputin was murdered by men who hoped to save the monarchy.",
+    "tr": "Aralık 1916, barış sözlerinin ve ağır darbelerin ayı oldu. 6 Aralık'ta Mackensen Bükreş'e girdi; kısa süre içinde Romanya'nın üçte ikisi İttifak Devletlerinin eline geçti. Londra'da Asquith düştü ve David Lloyd George 7 Aralık'ta başbakan oldu; savaşı küçük bir Savaş Kabinesi aracılığıyla çok daha enerjik biçimde yöneteceğine söz verdi. 12 Aralık'ta Almanya ve aralarında Osmanlı Devleti'nin de bulunduğu müttefikleri barış görüşmeleri açmayı önerdi, ama hiçbir şart açıklamadı; 18 Aralık'ta Başkan Wilson savaşan bütün devletlerden savaş amaçlarını bildirmelerini istedi. Bu adımların hiçbiri barış getirmedi. Aynı gün, neredeyse on ay süren ve iki tarafa toplam 700.000 kadar kayba mal olan Verdun Muharebesi sona erdi. Sina'da Anzak atlı birlikleri Magdaba'yı aldı; Irak'ta General Maude, Bağdat'a kadar uzanacak taarruzu başlattı. 30 Aralık'ın ilk saatlerinde ise Petrograd'da, Moyka kıyısındaki Yusupov Sarayı'nda, Rasputin monarşiyi kurtarmayı uman adamlar tarafından öldürüldü."
+  },
+  "context": {
+    "en": "As December began, Romania was collapsing. Falkenhayn's Ninth Army and Mackensen's Danube Army were closing on Bucharest from the west and the south, and the Romanian government was preparing to leave for Iași. On the Western Front the Somme had ended in November, and the Verdun forts of Douaumont and Vaux were French again. In London, Asquith's coalition was under fire from the press and from its own ministers for running the war too slowly. In Petrograd the Duma had turned on the Tsar's ministers, and rumours of treason at court centred on the Empress and her confidant Rasputin. In Germany the admirals were pressing for unrestricted submarine warfare, and in Washington the re-elected Wilson was preparing to offer mediation.",
+    "tr": "Aralık başladığında Romanya çöküyordu. Falkenhayn'ın 9. Ordusu batıdan, Mackensen'in Tuna Ordusu güneyden Bükreş'e yaklaşıyor, Romen hükûmeti de Yaş'a taşınmaya hazırlanıyordu. Batı Cephesi'nde Somme Muharebesi kasımda sona ermişti; Verdun'da Douaumont ve Vaux kaleleri yeniden Fransız'dı. Londra'da Asquith'in koalisyon hükûmeti, savaşı fazla ağır yürüttüğü gerekçesiyle hem basının hem de kendi bakanlarının eleştirileri altındaydı. Petrograd'da Duma, Çar'ın bakanlarına karşı cephe almıştı; sarayda ihanet olduğuna dair söylentiler Çariçe ile sırdaşı Rasputin'in çevresinde dönüyordu. Almanya'da amiraller sınırsız denizaltı savaşı için bastırıyor, Washington'da ise yeniden seçilen Wilson arabuluculuk teklif etmeye hazırlanıyordu."
+  },
+
+  "events": [
+    {
+      "date": "1916-12",
+      "place": {"en": "Wadi Safra and Yanbu, Hejaz", "tr": "Safra Vadisi ve Yenbu, Hicaz"},
+      "front": "arabia",
+      "importance": 2,
+      "title": {"en": "Fahreddin Pasha strikes toward the Red Sea", "tr": "Fahreddin Paşa Kızıldeniz'e yöneliyor"},
+      "body": {
+        "en": "Since June, Fahreddin Pasha had held Medina, the terminus of the Hejaz Railway, against the forces of Sharif Hussein of Mecca. Late in November he went over to the attack. Ottoman columns, backed by artillery the tribesmen could not match, pushed west through the hills of the Wadi Safra and scattered the Arab forces of Hussein's sons Faisal and Zeid. In December the road to the port of Yanbu lay open, and Faisal fell back on the town. Captain T. E. Lawrence, a British intelligence officer just attached to Faisal as liaison, was there with him. British warships in the harbour made ready to defend Yanbu with their guns and searchlights, and the Ottoman advance halted short of it. Further south, the threat to Rabigh, on the road to Mecca, alarmed Cairo and London, which argued for weeks about landing British troops there. None were sent. Stretched ever further from the railway and harassed on their flanks, Fahreddin's columns pulled back toward Medina in January, and the revolt survived its worst crisis.",
+        "tr": "Fahreddin Paşa haziran ayından beri Hicaz Demiryolu'nun son durağı Medine'yi Mekke Şerifi Hüseyin'in kuvvetlerine karşı savunuyordu. Kasım sonunda taarruza geçti. Aşiret kuvvetlerinin karşılık veremediği toplarla desteklenen Osmanlı kolları, Safra Vadisi'nin tepelerinden batıya ilerleyerek Hüseyin'in oğulları Faysal ile Zeyd'in Arap kuvvetlerini dağıttı. Aralıkta Yenbu limanına giden yol açılmıştı ve Faysal kasabaya çekildi. Faysal'ın yanına irtibat subayı olarak yeni verilmiş İngiliz istihbarat subayı Yüzbaşı T. E. Lawrence de onunla birlikteydi. Limandaki İngiliz savaş gemileri Yenbu'yu topları ve projektörleriyle savunmaya hazırlandı; Osmanlı ilerleyişi kasabaya varmadan durdu. Daha güneyde, Mekke yolu üzerindeki Rabiğ'e yönelen tehdit Kahire'yi ve Londra'yı telaşa düşürdü; oraya İngiliz askeri çıkarılıp çıkarılmayacağı haftalarca tartışıldı. Sonunda hiç asker gönderilmedi. Demiryolundan giderek uzaklaşan ve kanatlarından sürekli taciz edilen Fahreddin Paşa'nın kolları ocakta Medine'ye doğru geri çekildi; isyan en ağır bunalımını atlatmış oldu."
+      }
+    },
+    {
+      "date": "1916-12-01",
+      "place": {"en": "Athens and Piraeus", "tr": "Atina ve Pire"},
+      "front": "balkan",
+      "importance": 1,
+      "title": {"en": "Gunfire in Athens", "tr": "Atina'da silah sesleri"},
+      "body": {
+        "en": "Greece was split in two. King Constantine's government in Athens clung to neutrality, while the former prime minister Eleftherios Venizelos had set up a rival government in Salonika in October and sided with the Allies. The Allies demanded that Athens surrender batteries of mountain artillery, as a guarantee that the royal army would not threaten their forces in Macedonia. When the deadline expired on 1 December, a few thousand French and British sailors and marines landed at Piraeus and marched into Athens. Greek royalist troops opened fire. After a day of fighting that left dozens dead on both sides, and a bombardment by Allied warships that dropped shells near the royal palace, the landing parties withdrew. Royalist mobs then turned on Venizelos's supporters in the capital. Greeks call these days the *Noemvriana*, “the November events”, because Greece still used the Julian calendar, in which the date was 18 November. Britain and France answered with a naval blockade of royalist Greece.",
+        "tr": "Yunanistan ikiye bölünmüştü. Kral Konstantin'in Atina'daki hükûmeti tarafsızlığa sarılırken eski başbakan Elefterios Venizelos ekimde Selanik'te rakip bir hükûmet kurmuş ve İtilaf Devletlerinin yanında yer almıştı. İtilaf Devletleri, kraliyet ordusunun Makedonya'daki kuvvetlerini tehdit etmeyeceğinin güvencesi olarak Atina'dan dağ topu bataryalarını teslim etmesini istedi. Süre 1 Aralık'ta dolunca birkaç bin Fransız ve İngiliz denizci ile deniz piyadesi Pire'ye çıkıp Atina'ya yürüdü. Kralcı Yunan askerleri ateş açtı. İki taraftan onlarca kişinin öldüğü bir günlük çatışmanın ve mermilerinin bir kısmı kraliyet sarayının yakınına düşen İtilaf gemilerinin bombardımanının ardından çıkarma birlikleri geri çekildi. Ardından kralcı kalabalıklar başkentteki Venizelos yanlılarına saldırdı. Yunanlar bu günlere “Kasım olayları” anlamında *Noemvriana* der; çünkü Yunanistan hâlâ Jülyen takvimini kullanıyordu ve bu takvime göre tarih 18 Kasım'dı. İngiltere ve Fransa, kralcı Yunanistan'a deniz ablukası uygulayarak karşılık verdi."
+      }
+    },
+    {
+      "date": "1916-12-01/1916-12-06",
+      "place": {"en": "Bucharest and the Argeș river", "tr": "Bükreş ve Argeş ırmağı"},
+      "front": "eastern",
+      "importance": 3,
+      "title": {"en": "Bucharest falls", "tr": "Bükreş düşüyor"},
+      "body": {
+        "en": "By the end of November two armies were converging on Bucharest: Falkenhayn's Ninth Army from the west, and from the south Mackensen's Danube Army of German, Bulgarian and Ottoman troops. On 1 December the Romanian commander, General Constantin Prezan, threw his last reserves against the gap between them on the Argeș river. For a day the attack went well, but German reinforcements closed the gap, and by 3 December the Romanian army was in full retreat. On 6 December, his 67th birthday, Mackensen entered the capital unopposed. The oil town of Ploiești fell at about the same time, but the Germans found its wells and refineries wrecked: a British team under John Norton-Griffiths, an engineer and Member of Parliament, had set them ablaze. King Ferdinand's government and army withdrew into Moldavia, where by January, with Russian help, they held a new front along the Siret river. In a little over three months of war Romania had lost most of its territory and a large part of its army.",
+        "tr": "Kasım sonunda iki ordu Bükreş'e doğru yaklaşıyordu: batıdan Falkenhayn'ın 9. Ordusu, güneyden ise Alman, Bulgar ve Osmanlı birliklerinden oluşan Mackensen'in Tuna Ordusu. 1 Aralık'ta Romen komutan General Constantin Prezan, son yedeklerini Argeş ırmağı üzerinde iki ordunun arasındaki boşluğa sürdü. Saldırı bir gün boyunca iyi gitti; ama Alman takviyeleri boşluğu kapattı ve 3 Aralık'a gelindiğinde Romen ordusu tam bir geri çekilme içindeydi. 6 Aralık'ta, 67. doğum gününde, Mackensen başkente direnişle karşılaşmadan girdi. Petrol şehri Ploieşti de aşağı yukarı aynı günlerde düştü; ama Almanlar kuyuları ve rafinerileri harap hâlde buldu: Mühendis ve parlamento üyesi John Norton-Griffiths'in yönettiği bir İngiliz ekibi tesisleri ateşe vermişti. Kral Ferdinand'ın hükûmeti ve ordusu Boğdan'a çekildi; ocağa gelindiğinde Rus yardımıyla Seret ırmağı boyunca yeni bir cephe tutuyorlardı. Romanya savaşa girdikten sonraki üç aydan biraz fazla bir sürede topraklarının çoğunu ve ordusunun büyük bir bölümünü kaybetmişti."
+      }
+    },
+    {
+      "date": "1916-12-01/1916-12-07",
+      "place": {"en": "London", "tr": "Londra"},
+      "front": "politics",
+      "importance": 3,
+      "title": {"en": "Lloyd George becomes Prime Minister", "tr": "Lloyd George başbakan oluyor"},
+      "body": {
+        "en": "Herbert Asquith had led Britain since 1908, but by late 1916 many in Parliament and the press believed that his calm, deliberate style was losing the war. On 1 December David Lloyd George, the energetic Welsh Liberal who had become War Secretary after Kitchener's death, proposed that a small committee under his own chairmanship should run the war from day to day, with Asquith remaining Prime Minister. Backed by the Conservative leader Andrew Bonar Law, the plan seemed agreed on 3 December. The next day an article in *The Times*, which Asquith suspected Lloyd George of inspiring, portrayed the Prime Minister as sidelined, and Asquith withdrew his consent. Lloyd George resigned on 5 December; Asquith resigned the same evening, expecting that no one else could form a government. Bonar Law, asked first, declined. On 7 December Lloyd George accepted the King's invitation, with the support of the Conservatives, Labour and many Liberals. Asquith and his closest followers went into opposition, and the Liberal Party never recovered from the split.",
+        "tr": "Herbert Asquith 1908'den beri İngiltere'yi yönetiyordu; ama 1916'nın sonlarına gelindiğinde parlamentoda ve basında pek çok kişi onun sakin ve temkinli tarzının savaşı kaybettirdiğine inanıyordu. 1 Aralık'ta Kitchener'in ölümünden sonra Savaş Bakanı olan enerjik Galli liberal David Lloyd George, Asquith başbakan kalmak kaydıyla, savaşı günü gününe kendi başkanlığındaki küçük bir komitenin yönetmesini önerdi. Muhafazakâr lider Andrew Bonar Law'un desteklediği plan 3 Aralık'ta kabul edilmiş göründü. Ertesi gün *The Times*'ta çıkan ve Asquith'in Lloyd George tarafından esinlendiğinden şüphelendiği bir yazı, başbakanı devre dışı bırakılmış biri olarak gösterdi; Asquith onayını geri çekti. Lloyd George 5 Aralık'ta istifa etti; başka kimsenin hükûmet kuramayacağını düşünen Asquith de aynı akşam istifa etti. Hükûmeti kurma teklifi önce Bonar Law'a gitti, o da geri çevirdi. 7 Aralık'ta Lloyd George, Muhafazakârların, İşçi Partisi'nin ve pek çok liberalin desteğiyle Kral'ın davetini kabul etti. Asquith ve en yakın yandaşları muhalefete geçti; Liberal Parti bu bölünmeden bir daha kendini toparlayamadı."
+      }
+    },
+    {
+      "date": "1916-12-12",
+      "place": {"en": "Berlin, the Reichstag", "tr": "Berlin, Reichstag"},
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {"en": "The Central Powers offer to talk", "tr": "İttifak Devletleri görüşme öneriyor"},
+      "body": {
+        "en": "On 12 December, six days after the fall of Bucharest, Chancellor Theobald von Bethmann Hollweg told the Reichstag that Germany, Austria-Hungary, Bulgaria and the Ottoman Empire had sent notes through neutral governments proposing to enter at once into peace negotiations. The note spoke of the Central Powers' victories and of their readiness to fight on, and it named no terms. Bethmann hoped that talks, or at least the offer of talks, would divide the Allies and win over neutral opinion, above all in the United States. Hindenburg and Ludendorff agreed for a different reason: if the enemy refused, the blame for continuing the war would be theirs, and the way would be clear for unrestricted submarine warfare. Germany's private war aims still included control over Belgium and large gains in the east, which no Allied government could have accepted. On 30 December the Allies replied, rejecting the offer as a manoeuvre of war rather than a sincere step toward peace.",
+        "tr": "Bükreş'in düşüşünden altı gün sonra, 12 Aralık'ta, Şansölye Theobald von Bethmann Hollweg Reichstag'a, Almanya, Avusturya-Macaristan, Bulgaristan ve Osmanlı Devleti'nin tarafsız hükûmetler aracılığıyla notalar göndererek derhal barış görüşmelerine başlamayı önerdiklerini açıkladı. Nota İttifak Devletlerinin zaferlerinden ve savaşmayı sürdürmeye hazır olduklarından söz ediyor, ama hiçbir şart içermiyordu. Bethmann görüşmelerin, ya da en azından görüşme teklifinin, İtilaf Devletlerini bölmesini ve başta ABD olmak üzere tarafsız kamuoyunu kazanmasını umuyordu. Hindenburg ile Ludendorff ise başka bir nedenle razı oldu: Düşman reddederse savaşın sürmesinin sorumluluğu ona yüklenecek, sınırsız denizaltı savaşının önü de açılacaktı. Almanya'nın gizli savaş amaçları hâlâ Belçika üzerinde denetimi ve doğuda büyük toprak kazançlarını içeriyordu; hiçbir İtilaf hükûmeti bunları kabul edemezdi. İtilaf Devletleri 30 Aralık'ta verdikleri cevapta teklifi, samimi bir barış adımı değil bir savaş manevrası sayarak reddetti."
+      }
+    },
+    {
+      "date": "1916-12-12/1916-12-26",
+      "place": {"en": "Chantilly and Paris", "tr": "Chantilly ve Paris"},
+      "front": "western",
+      "importance": 2,
+      "title": {"en": "Nivelle replaces Joffre", "tr": "Nivelle, Joffre'un yerini alıyor"},
+      "body": {
+        "en": "Joseph Joffre had commanded the French armies since 1914. He had won the Marne, but he was blamed for leaving Verdun weakly defended in February and for the heavy cost of the Somme, and politicians in Paris wanted him gone. In mid-December the government gave command of the armies on the Western Front to General Robert Nivelle, 60, the artilleryman who had directed the recapture of Fort Douaumont in October. Joffre was moved to the empty post of technical adviser to the government; on 26 December he was made a Marshal of France, the first since 1870, and he soon gave up the advisory post. Nivelle was confident, persuasive and, thanks to his English mother, fluent in English, which charmed Lloyd George. He claimed that the methods used at Verdun, a short, crushing bombardment and infantry advancing close behind a creeping barrage, could break the German front in a single blow. He began planning a great spring offensive on the Aisne.",
+        "tr": "Joseph Joffre 1914'ten beri Fransız ordularının başındaydı. Marne'ı kazanmıştı; ama şubatta Verdun'u zayıf bir savunmayla bırakmakla ve Somme'un ağır bedeliyle suçlanıyordu; Paris'teki politikacılar onun gitmesini istiyordu. Aralık ortasında hükûmet Batı Cephesi'ndeki orduların komutasını, ekimde Douaumont Kalesi'nin geri alınmasını yöneten 60 yaşındaki topçu General Robert Nivelle'e verdi. Joffre, hükûmetin teknik danışmanlığı gibi içi boş bir göreve getirildi; 26 Aralık'ta 1870'ten beri ilk kez bir general Fransa Mareşali yapıldı ve bu kişi Joffre oldu. Kısa süre sonra danışmanlık görevini de bıraktı. Kendinden emin ve ikna edici bir adam olan Nivelle, annesi İngiliz olduğu için akıcı İngilizce konuşuyordu; bu da Lloyd George'u etkiledi. Verdun'da kullanılan yöntemlerin, yani kısa ve ezici bir bombardımanın ve yürüyen bir top ateşi perdesinin hemen arkasından ilerleyen piyadenin, Alman cephesini tek bir darbeyle yarabileceğini ileri sürüyordu. Aisne'de büyük bir bahar taarruzu planlamaya başladı."
+      }
+    },
+    {
+      "date": "1916-12-13/1916-12-14",
+      "place": {"en": "The Tigris near Kut al-Amara", "tr": "Kûtülamâre yakınında Dicle"},
+      "front": "mesopotamia",
+      "importance": 2,
+      "title": {"en": "Maude opens his offensive", "tr": "Maude taarruza geçiyor"},
+      "body": {
+        "en": "After the humiliation of Kut in April, the British rebuilt their army in Mesopotamia. Lieutenant-General Sir Frederick Stanley Maude, who took command in August, insisted on doing things properly: new shallow-draught river steamers, a light railway, roads, hospitals and ample supplies were put in place before a single attack was made. By December his Anglo-Indian army considerably outnumbered Halil Pasha's Ottoman Sixth Army, which had sent part of its strength into Persia and received few reinforcements. On the night of 13–14 December Maude struck. Rather than attack the strong Ottoman lines at Sannaiyat on the north bank of the Tigris head-on, his troops crossed the Shatt al-Hai south of Kut and began working their way along the south bank, trench by trench and river bend by river bend. It was slow, methodical fighting in rain and mud, and it would go on for ten weeks. Its prize was the road to Baghdad.",
+        "tr": "Nisanda Kût'ta uğradıkları ağır yenilginin ardından İngilizler Irak'taki ordularını yeniden kurdu. Ağustosta komutayı alan Korgeneral Sir Frederick Stanley Maude, her şeyin eksiksiz yapılmasında ısrar etti: Tek bir saldırı yapılmadan önce sığ sulara uygun yeni nehir gemileri, dar hatlı bir demiryolu, yollar, hastaneler ve bol ikmal hazırlandı. Aralığa gelindiğinde Maude'un İngiliz-Hint ordusu, gücünün bir kısmını İran'a göndermiş ve pek az takviye almış olan Halil Paşa'nın Osmanlı 6. Ordusu'ndan sayıca belirgin biçimde üstündü. Maude 13'ü 14 Aralık'a bağlayan gece harekete geçti. Dicle'nin kuzey kıyısındaki güçlü Sannaiyat mevzilerine cepheden saldırmak yerine, birlikleri Kût'un güneyinde Hay ırmağını (Şattülhay) geçti ve güney kıyısı boyunca siper siper, nehir kıvrımı kıvrım ilerlemeye başladı. Bu, yağmur ve çamur içinde ağır ve yöntemli bir mücadeleydi ve on hafta sürecekti. Ödülü ise Bağdat yoluydu."
+      }
+    },
+    {
+      "date": "1916-12-15/1916-12-18",
+      "place": {"en": "Verdun: Louvemont, Bezonvaux and Pepper Hill", "tr": "Verdun: Louvemont, Bezonvaux ve Poivre Tepesi"},
+      "front": "western",
+      "importance": 3,
+      "title": {"en": "The last blow at Verdun", "tr": "Verdun'da son darbe"},
+      "body": {
+        "en": "Nivelle's parting gift to Verdun came on 15 December. After a heavy bombardment, four French divisions under General Charles Mangin attacked north of Douaumont on a front of about ten kilometres, the infantry following close behind a creeping barrage. The German defenders, many of them sheltering in waterlogged shell holes rather than proper trenches, were overwhelmed. Within three days the French had retaken the Côte du Poivre (Pepper Hill), Louvemont and Bezonvaux, pushed the line forward by up to three kilometres and captured more than 11,000 prisoners and 115 guns. On 18 December the offensive ended, and with it the Battle of Verdun. It had lasted almost ten months. About three-quarters of the French army had passed through it, as divisions were rotated in and out of the line. France had regained most of the ground lost since February, though the Germans still held the heights of the Mort-Homme and Hill 304. Casualties on both sides together came to about 700,000, of whom some 300,000 were killed or missing.",
+        "tr": "Nivelle'in Verdun'a veda armağanı 15 Aralık'ta geldi. Ağır bir bombardımanın ardından General Charles Mangin komutasındaki dört Fransız tümeni, Douaumont'un kuzeyinde on kilometre kadar genişlikte bir cephede, yürüyen bir top ateşi perdesinin hemen arkasından taarruza geçti. Çoğu düzgün siperlerde değil su dolmuş mermi çukurlarında bekleyen Alman savunucular ezildi. Üç gün içinde Fransızlar Poivre Tepesi'ni (Côte du Poivre), Louvemont'u ve Bezonvaux'yu geri aldı, hattı üç kilometreye kadar ileri itti ve 11.000'i aşkın esir ile 115 top ele geçirdi. 18 Aralık'ta taarruz sona erdi; onunla birlikte Verdun Muharebesi de bitti. Muharebe neredeyse on ay sürmüştü. Tümenlerin sırayla cepheye girip çıktığı bu muharebeye Fransız ordusunun yaklaşık dörtte üçü katılmıştı. Fransa şubattan beri kaybettiği toprakların çoğunu geri almıştı; ama Mort-Homme sırtları ile 304 Rakımlı Tepe hâlâ Almanlardaydı. İki tarafın toplam kaybı 700.000 civarındaydı; bunların 300.000 kadarı ölü ya da kayıptı."
+      }
+    },
+    {
+      "date": "1916-12-18",
+      "place": {"en": "Washington", "tr": "Washington"},
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {"en": "Wilson asks both sides for their war aims", "tr": "Wilson iki taraftan savaş amaçlarını istiyor"},
+      "body": {
+        "en": "Woodrow Wilson, re-elected in November, had been drafting an appeal for peace for weeks, and the German note of 12 December forced his hand. His own note, dated 18 December and sent to all the belligerents, did not offer mediation outright. Instead it asked each side to state the terms on which it would end the war, so that the world could see how far apart they really were. One sentence caused fury in London and Paris: the objects of the statesmen on both sides, Wilson wrote, were “virtually the same, as stated in general terms”. To the Allies, who saw themselves as fighting German aggression, this was an insult. The note was further muddled when Secretary of State Robert Lansing told reporters that the United States was itself “drawing nearer the verge of war”, and then had to explain his words away. Germany replied on 26 December, proposing a conference of the belligerents without naming terms or inviting Wilson. The Allies took until 10 January to answer.",
+        "tr": "Kasımda yeniden seçilen Woodrow Wilson haftalardır bir barış çağrısı üzerinde çalışıyordu; Almanya'nın 12 Aralık notası onu harekete geçmeye zorladı. 18 Aralık tarihli ve savaşan bütün devletlere gönderilen notası doğrudan arabuluculuk teklif etmiyordu. Bunun yerine her iki taraftan savaşı hangi şartlarla bitirebileceklerini açıklamalarını istiyordu; böylece dünya iki tarafın birbirinden gerçekte ne kadar uzak olduğunu görebilecekti. Bir cümle Londra'yı ve Paris'i öfkelendirdi: Wilson'a göre her iki taraftaki devlet adamlarının amaçları “genel hatlarıyla ifade edildikleri şekliyle hemen hemen aynı” idi. Kendilerini Alman saldırganlığına karşı savaşıyor gören İtilaf Devletleri için bu bir hakaretti. Dışişleri Bakanı Robert Lansing gazetecilere ABD'nin de “savaşın eşiğine gittikçe yaklaştığını” söyleyip ardından sözlerini düzeltmek zorunda kalınca nota daha da bulanıklaştı. Almanya 26 Aralık'ta verdiği cevapta, şart belirtmeden ve Wilson'ı davet etmeden, savaşan devletlerin bir konferansta buluşmasını önerdi. İtilaf Devletleri ise 10 Ocak'a kadar cevap vermedi."
+      }
+    },
+    {
+      "date": "1916-12-21/1916-12-23",
+      "place": {"en": "El Arish and Magdhaba, Sinai", "tr": "El Ariş ve Magdaba, Sina"},
+      "front": "palestine",
+      "importance": 2,
+      "title": {"en": "El Arish and Magdhaba", "tr": "El Ariş ve Magdaba"},
+      "body": {
+        "en": "Since the Battle of Romani in August, the British had pushed a railway and a water pipeline across northern Sinai. As they approached El Arish, the Ottoman garrison slipped away, and British mounted troops entered the town unopposed on 21 December. Part of the garrison had fallen back to Magdhaba, a fortified post of five redoubts some 30 kilometres up the dry bed of the Wadi el-Arish. On the night of 22–23 December Major-General Harry Chauvel led the Anzac Mounted Division and the Imperial Camel Corps there and attacked at dawn, with aircraft spotting the redoubts. The defenders fought hard, and in the early afternoon Chauvel, whose horses could not go another night without water, decided to break off the action. Before the order took effect, Australian light horsemen and camel troops stormed the redoubts, and by late afternoon the garrison had surrendered. About 1,300 Ottoman soldiers were taken prisoner; the attackers lost 22 killed and about 120 wounded. Only Rafah, on the frontier, remained to the Ottomans in Sinai.",
+        "tr": "Ağustostaki Romani Muharebesi'nden beri İngilizler kuzey Sina boyunca bir demiryolu ve bir su borusu hattı döşüyordu. El Ariş'e yaklaştıklarında Osmanlı garnizonu kasabayı sessizce boşalttı; İngiliz atlı birlikleri 21 Aralık'ta kasabaya direnişle karşılaşmadan girdi. Garnizonun bir kısmı, El Ariş Vadisi'nin kuru yatağı boyunca 30 kilometre kadar içeride, beş tabyadan oluşan tahkimli bir mevzi olan Magdaba'ya çekilmişti. Tümgeneral Harry Chauvel, 22'yi 23 Aralık'a bağlayan gece Anzak Atlı Tümeni'ni ve İmparatorluk Deveci Kolordusu'nu (Imperial Camel Corps) oraya götürdü ve tabyaları uçaklarla keşfettirerek şafakta saldırdı. Savunucular sıkı dövüştü; öğleden sonranın ilk saatlerinde, atlarının bir gece daha susuz kalamayacağını bilen Chauvel çarpışmayı kesmeye karar verdi. Emir uygulanmadan önce Avustralyalı hafif süvariler ve deveci birlikler tabyalara hücum etti; akşamüstü garnizon teslim olmuştu. Yaklaşık 1.300 Osmanlı askeri esir düştü; saldıranlar 22 ölü ve 120 kadar yaralı verdi. Sina'da Osmanlıların elinde yalnızca sınırdaki Refah kalmıştı."
+      }
+    },
+    {
+      "date": "1916-12-22",
+      "place": {"en": "Berlin, Admiralty Staff", "tr": "Berlin, Amirallik Kurmayı"},
+      "front": "naval",
+      "importance": 2,
+      "title": {"en": "Holtzendorff's memorandum", "tr": "Holtzendorff'un muhtırası"},
+      "body": {
+        "en": "On 22 December Admiral Henning von Holtzendorff, chief of the Admiralty Staff, sent Hindenburg a long memorandum arguing that Germany could win the war at sea within months. Its method was statistical. Britain, it argued, lived on imported food and raw materials; the world harvest of 1916 had been poor, freight rates were high, and British shipping was already stretched. If the U-boats were allowed to sink every ship in the waters around the British Isles without warning, they could destroy some 600,000 tons of shipping a month and frighten neutral ships away altogether. Within five months, before the next harvest, Britain would be forced to seek peace. American entry into the war, the admiral argued, would come too late to matter. The campaign should begin on 1 February 1917. The memorandum gave the army leaders the arguments they wanted, and within three weeks it had become German policy.",
+        "tr": "22 Aralık'ta Amirallik Kurmay Başkanı Amiral Henning von Holtzendorff, Hindenburg'a Almanya'nın savaşı denizde birkaç ay içinde kazanabileceğini savunan uzun bir muhtıra gönderdi. Muhtıranın yöntemi istatistikti. İngiltere'nin ithal gıdaya ve hammaddeye bağımlı olduğunu, 1916 dünya hasadının kötü geçtiğini, navlun fiyatlarının yüksek ve İngiliz ticaret filosunun şimdiden zorlanmakta olduğunu ileri sürüyordu. Denizaltılara Britanya Adaları çevresindeki sularda her gemiyi uyarmadan batırma izni verilirse ayda 600.000 ton kadar gemi batırabilir, tarafsız gemileri de tamamen yıldırabilirlerdi. Beş ay içinde, yeni hasattan önce, İngiltere barış istemek zorunda kalacaktı. Amirale göre Amerika savaşa girse bile iş işten geçmiş olacaktı. Harekât 1 Şubat 1917'de başlamalıydı. Muhtıra ordu liderlerine aradıkları gerekçeleri verdi ve üç hafta içinde Almanya'nın resmî politikası hâline geldi."
+      }
+    },
+    {
+      "date": "1916-12-29/1916-12-30",
+      "place": {"en": "Yusupov Palace on the Moika, Petrograd", "tr": "Moyka kıyısındaki Yusupov Sarayı, Petrograd"},
+      "front": "politics",
+      "importance": 3,
+      "title": {"en": "The murder of Rasputin", "tr": "Rasputin'in öldürülmesi"},
+      "body": {
+        "en": "Grigori Rasputin, a Siberian peasant and self-styled holy man, had won the trust of Empress Alexandra because he seemed able to ease the bleeding of her haemophiliac son, Alexei. With Nicholas II away at army headquarters since 1915, the Empress and her “Friend” influenced the choice of ministers, and rumours, most of them false, accused both of pro-German treason. On 2 December (19 November in Russia's Julian calendar) the monarchist deputy Vladimir Purishkevich denounced the “dark forces” around the throne in the Duma. Prince Felix Yusupov, married to the Tsar's niece, drew him into a plot with Grand Duke Dmitri Pavlovich, the Tsar's cousin, an army doctor and a young officer. After midnight on the night of 29/30 December (16/17 December Old Style), Yusupov brought Rasputin to his palace on the Moika. What happened next is known mainly from the killers' own contradictory accounts. Before dawn Rasputin's body was pushed through a hole in the ice of the Malaya Nevka. It was found on 1 January.",
+        "tr": "Sibiryalı bir köylü ve kendi kendini ermiş ilan etmiş bir adam olan Grigori Rasputin, hemofili hastası oğlu Aleksey'in kanamalarını dindirebiliyor göründüğü için Çariçe Aleksandra'nın güvenini kazanmıştı. II. Nikolay 1915'ten beri ordu karargâhında bulunduğundan Çariçe ve “Dostumuz” dediği Rasputin bakan atamalarını etkiliyor, çoğu asılsız söylentiler de ikisini Almanlar hesabına ihanetle suçluyordu. 2 Aralık'ta (Rusya'nın kullandığı Jülyen takvimine göre 19 Kasım) monarşist milletvekili Vladimir Purişkeviç Duma'da tahtın çevresindeki “karanlık güçleri” yerden yere vurdu. Çar'ın yeğeniyle evli Prens Feliks Yusupov onu; Çar'ın kuzeni Grandük Dmitri Pavloviç, bir ordu doktoru ve genç bir subayla birlikte bir suikast planına kattı. 29'u 30 Aralık'a bağlayan gece (eski takvimle 16/17 Aralık), gece yarısından sonra Yusupov, Rasputin'i Moyka kıyısındaki sarayına getirdi. Sonrasında olanları büyük ölçüde katillerin kendi, birbiriyle çelişen anlatımlarından biliyoruz. Şafaktan önce Rasputin'in cesedi Malaya Nevka'nın buzundaki bir delikten suya itildi. Ceset 1 Ocak'ta bulundu."
+      }
+    },
+    {
+      "date": "1916-12-30",
+      "place": {"en": "Matthias Church, Budapest", "tr": "Matthias Kilisesi, Budapeşte"},
+      "front": "politics",
+      "importance": 1,
+      "title": {"en": "Karl crowned King of Hungary", "tr": "Karl, Macaristan kralı olarak taç giyiyor"},
+      "body": {
+        "en": "On 30 December, in the Matthias Church on Buda's castle hill, Emperor Karl and Empress Zita were crowned King and Queen of Hungary. The ceremony followed ancient forms. The Archbishop of Esztergom and the Hungarian prime minister, Count István Tisza, set the Holy Crown of St Stephen on Karl's head, and the new King Charles IV rode up a mound of earth gathered from every county of the kingdom and cut the air toward the four points of the compass with his sword, vowing to defend Hungary against all comers. Their four-year-old son, Crown Prince Otto, dressed in white with a plumed cap, became one of the best-remembered images of the day. Karl had hurried the coronation to secure Hungarian loyalty in wartime. But his coronation oath bound him to preserve the integrity of the lands of the Hungarian crown, which made it harder to grant the Slovaks, Romanians, Croats and Serbs of Hungary the reforms that might have held his empire together.",
+        "tr": "30 Aralık'ta Budin'deki kale tepesinde bulunan Matthias Kilisesi'nde İmparator Karl ve İmparatoriçe Zita, Macaristan kral ve kraliçesi olarak taç giydi. Tören eski geleneklere uygun yapıldı. Estergon Başpiskoposu ile Macaristan Başbakanı Kont István Tisza, Aziz István'ın Kutsal Tacı'nı Karl'ın başına koydu; yeni kral IV. Károly, krallığın bütün vilayetlerinden getirilen topraktan yığılmış bir tepeye atıyla çıkıp kılıcıyla dört yönü keserek Macaristan'ı her saldırıya karşı savunacağına ant içti. Beyazlar giymiş, başında tüylü bir başlık olan dört yaşındaki oğulları Veliaht Otto, günün en çok hatırlanan görüntülerinden biri oldu. Karl, savaş ortamında Macarların bağlılığını güvenceye almak için taç giyme törenini aceleye getirmişti. Ne var ki taç giyme yemini onu Macar tacına bağlı toprakların bütünlüğünü korumakla yükümlü kılıyordu; bu da imparatorluğunu bir arada tutabilecek reformları Macaristan'daki Slovaklara, Romenlere, Hırvatlara ve Sırplara tanımasını zorlaştırdı."
+      }
+    }
+  ],
+
+  "fronts": [
+    {"front": "western", "text": {
+      "en": "Verdun was quiet at last, and both armies wintered in the mud of the Somme and the Meuse. Nivelle, the new French commander, was drafting plans for a spring breakthrough on the Aisne, while the British prepared to take over more of the line to free French divisions for it.",
+      "tr": "Verdun nihayet sessizleşmişti; iki ordu da kışı Somme ve Meuse'ün çamurunda geçiriyordu. Yeni Fransız komutan Nivelle Aisne'de bir bahar yarması için planlar hazırlıyor, İngilizler de bu taarruza Fransız tümenlerini ayırabilmek için cephenin daha büyük bir bölümünü devralmaya hazırlanıyordu."}},
+    {"front": "eastern", "text": {
+      "en": "The Central Powers held Bucharest and most of Wallachia and were pushing the Romanians and their Russian allies back toward the Siret. Elsewhere on the Russian front winter had stopped all large operations, but the Russian army's morale, and its supply of food and fuel, were running low.",
+      "tr": "İttifak Devletleri Bükreş'i ve Eflak'ın çoğunu ele geçirmiş, Romenleri ve Rus müttefiklerini Seret'e doğru geri itiyordu. Rus cephesinin geri kalanında kış bütün büyük harekâtı durdurmuştu; ama Rus ordusunun morali de, yiyecek ve yakıt stoku da giderek azalıyordu."}},
+    {"front": "balkan", "text": {
+      "en": "After the clash in Athens, the Allies blockaded royalist Greece, and Venizelos's government in Salonika raised troops for the Allied cause. On the Macedonian front the Allies held Monastir, while the Bulgarians and Germans shelled it from the heights to the north.",
+      "tr": "Atina'daki çatışmadan sonra İtilaf Devletleri kralcı Yunanistan'ı ablukaya aldı; Venizelos'un Selanik'teki hükûmeti ise İtilaf safında savaşmak üzere asker topluyordu. Makedonya Cephesi'nde İtilaf Devletleri Manastır'ı tutuyor, Bulgarlar ve Almanlar da şehri kuzeydeki tepelerden topa tutuyordu."}},
+    {"front": "mesopotamia", "text": {
+      "en": "Maude's army had crossed the Shatt al-Hai and was working its way, bend by bend, along the south bank of the Tigris opposite Kut. The Ottoman Sixth Army held its fortified lines at Sannaiyat on the north bank, outnumbered and short of reinforcements.",
+      "tr": "Maude'un ordusu Hay ırmağını geçmiş, Kût'un karşısında Dicle'nin güney kıyısı boyunca kıvrım kıvrım ilerliyordu. Sayıca üstün düşman karşısında takviyeden yoksun kalan Osmanlı 6. Ordusu, kuzey kıyıdaki tahkimli Sannaiyat mevzilerini tutuyordu."}},
+    {"front": "palestine", "text": {
+      "en": "With El Arish and Magdhaba in British hands, the last Ottoman foothold in Sinai was at Rafah, on the old frontier with Palestine. The British railway was being pushed on toward El Arish, while Kress von Kressenstein prepared to defend southern Palestine.",
+      "tr": "El Ariş ve Magdaba İngilizlerin eline geçtiğine göre, Osmanlıların Sina'daki son dayanak noktası eski Filistin sınırındaki Refah'tı. İngiliz demiryolu El Ariş'e doğru uzatılıyor, Kress von Kressenstein ise güney Filistin'i savunmaya hazırlanıyordu."}},
+    {"front": "arabia", "text": {
+      "en": "Fahreddin Pasha's advance had stalled short of Yanbu and Rabigh, and the Arab forces had survived their worst crisis. Faisal and his British advisers were planning a bold move north along the Red Sea coast to the port of Wejh, from where the Hejaz Railway itself could be threatened.",
+      "tr": "Fahreddin Paşa'nın ilerleyişi Yenbu ve Rabiğ önlerinde durmuş, Arap kuvvetleri en ağır bunalımlarını atlatmıştı. Faysal ve İngiliz danışmanları, Kızıldeniz kıyısı boyunca kuzeye, Hicaz Demiryolu'nun kendisini tehdit edebilecekleri Vech limanına doğru cüretli bir harekât planlıyordu."}},
+    {"front": "naval", "text": {
+      "en": "U-boats were still bound by the prize rules, which required them to stop and search merchant ships, yet they sank more tonnage each month. Jellicoe had left the Grand Fleet to become First Sea Lord, with Beatty in command at sea, and in Berlin the admirals were winning the argument for unrestricted warfare.",
+      "tr": "Denizaltılar ticaret gemilerini durdurup aramalarını gerektiren ganimet kurallarına hâlâ bağlıydı; yine de her ay daha fazla tonaj batırıyorlardı. Jellicoe, Büyük Filo'dan ayrılarak Birinci Deniz Lordu olmuş, denizdeki komutayı Beatty devralmıştı. Berlin'de ise amiraller sınırsız denizaltı savaşı tartışmasını kazanmak üzereydi."}},
+    {"front": "caucasus", "text": {
+      "en": "Deep snow closed the mountain front. The Russians held Erzurum, Trabzon and Erzincan, while the Ottoman Second and Third Armies, weakened by cold, hunger and typhus, clung to their winter positions. Neither side planned to attack before spring.",
+      "tr": "Derin kar dağlık cepheyi kapatmıştı. Ruslar Erzurum'u, Trabzon'u ve Erzincan'ı elinde tutarken soğuk, açlık ve tifüsle zayıflayan Osmanlı 2. ve 3. Orduları kış mevzilerine tutunuyordu. İki taraf da bahardan önce saldırmayı düşünmüyordu."}}
+  ],
+
+  "ottoman": {
+    "title": {"en": "A third war winter", "tr": "Savaşın üçüncü kışı"},
+    "body": {
+      "en": "December 1916 found the Ottoman Empire fighting on more fronts than ever, and facing its hardest winter yet at home.\n\nIn Europe, Ottoman soldiers shared in the Central Powers' greatest success of the year. Divisions of the VI Corps fought through the Romanian campaign, and Ottoman troops were among the forces that drove the Romanians back toward Moldavia. The empire also put its name to the Central Powers' peace note of 12 December. The Allies' curt rejection, and the war aims they would publish in January, left little doubt that defeat would mean partition.\n\nNearer home, every front was under strain. In Sinai, the loss of El Arish and Magdhaba pushed the Ottoman line back to the edge of Palestine. In Iraq, Maude's offensive fell on a Sixth Army that had weakened itself by sending the XIII Corps under Ali İhsan Bey into Persia. In the Hejaz, Fahreddin Pasha's drive toward the Red Sea came close to crushing the Arab Revolt, but ran out of strength before Yanbu and Rabigh. In the east, the Second and Third Armies wintered in the snow, ravaged by typhus.\n\nBehind the lines, the war was eating the economy. Imports had almost stopped, the paper money issued since 1915 was losing value against gold, and prices in Istanbul had risen several times over. Merchants with political connections made fortunes out of scarcity, and the “war rich” (*harp zenginleri*) became a byword. Bread was scarce and often adulterated. In Syria and Mount Lebanon, blockade, locusts, hoarding and army requisitioning had brought famine; estimates of the deaths in Mount Lebanon alone by 1918 range from about 100,000 to 200,000. With millions of men under arms, women took on work long closed to them: in 1916 a society was founded under the patronage of Enver Pasha's wife, Naciye Sultan, to find paid employment for Muslim women in workshops and offices.",
+      "tr": "Aralık 1916, Osmanlı Devleti'ni her zamankinden çok cephede savaşırken ve iç cephede şimdiye kadarki en zor kışa girerken buldu.\n\nAvrupa'da Osmanlı askerleri İttifak Devletlerinin yılın en büyük başarısına ortak oldu. VI. Kolordu'nun tümenleri Romanya harekâtı boyunca savaştı; Osmanlı birlikleri Romenleri Boğdan'a doğru geri iten kuvvetler arasındaydı. Devlet, İttifak Devletlerinin 12 Aralık tarihli barış notasının altında imzası bulunan dört devletten biriydi. İtilaf Devletlerinin kestirip atan cevabı ve ocakta açıklayacakları savaş amaçları, yenilginin paylaşılmak anlamına geleceği konusunda pek kuşku bırakmadı.\n\nYurda daha yakın cephelerin hepsi zorlanıyordu. Sina'da El Ariş ve Magdaba'nın kaybı Osmanlı hattını Filistin'in kenarına kadar geri itti. Irak'ta Maude'un taarruzu, Ali İhsan Bey komutasındaki XIII. Kolordu'yu İran'a göndererek kendini zayıflatmış olan 6. Ordu'ya yöneldi. Hicaz'da Fahreddin Paşa'nın Kızıldeniz'e yönelik harekâtı Arap İsyanı'nı ezmeye çok yaklaştı, ama Yenbu ve Rabiğ önlerinde gücünü yitirdi. Doğuda 2. ve 3. Ordular kışı tifüsün kırıp geçirdiği karlı dağlarda geçiriyordu.\n\nCephe gerisinde savaş ekonomiyi kemiriyordu. İthalat neredeyse durmuş, 1915'ten beri basılan kâğıt para (*evrak-ı nakdiye*) altın karşısında değer yitiriyor, İstanbul'da fiyatlar savaş öncesinin birkaç katına çıkıyordu. Siyasi bağlantıları olan tüccarlar kıtlıktan servet yapıyor, “harp zenginleri” dillere düşüyordu. Ekmek kıttı ve çoğu zaman katkılıydı. Suriye'de ve Lübnan Dağı'nda abluka, çekirge istilası, karaborsacılık ve ordunun el koymaları kıtlığa yol açmıştı; 1918'e kadar yalnızca Lübnan Dağı'nda ölenlerin sayısına ilişkin tahminler 100.000 ile 200.000 arasında değişir. Milyonlarca erkek silah altındayken kadınlar uzun zamandır kendilerine kapalı olan işlere girdi: 1916'da Enver Paşa'nın eşi Naciye Sultan'ın himayesinde, Müslüman kadınlara atölyelerde ve bürolarda ücretli iş bulmak amacıyla Kadınları Çalıştırma Cemiyet-i İslamiyesi kuruldu."
+    }
+  },
+
+  "voices": [],
+
+  "historians": [
+    {"historian": "Paul Jankowski", "work": "Verdun: The Longest Battle of the Great War (2013)",
+     "text": {
+      "en": "Jankowski argues that Verdun had no single, coherent purpose. Falkenhayn's famous aim of “bleeding France white” appears clearly only in his post-war memoirs, and the battle took on a momentum of its own as both sides kept feeding in men for the sake of prestige. Militarily it decided little. Its importance, he suggests, lay in what it came to mean: for France above all, a symbol of national endurance, remembered by the many soldiers rotated through it.",
+      "tr": "Jankowski, Verdun'un tek ve tutarlı bir amacı olmadığını savunur. Falkenhayn'ın ünlü “Fransa'nın kanını akıtıp tüketme” hedefi ancak savaş sonrası yazdığı anılarda açıkça görünür; muharebe, iki tarafın da prestij uğruna asker sürmeyi sürdürmesiyle kendi ivmesini kazanmıştır. Askerî açıdan pek az şeyi belirledi. Ona göre önemi, zamanla kazandığı anlamdadır: Özellikle Fransa için, sırayla cepheden geçen sayısız askerin hatırladığı ulusal dayanıklılığın simgesi."}},
+    {"historian": "Douglas Smith", "work": "Rasputin: Faith, Power, and the Twilight of the Romanovs (2016)",
+     "text": {
+      "en": "Smith's biography separates the man from the myth. Rasputin did influence appointments in 1915–16, but the image of an all-powerful, debauched “holy devil” was largely built by gossip, the press and political enemies, and it did the monarchy more harm than anything he actually did. Smith reads the killers' memoirs as self-serving, embellished performances, shows how poorly they fit the forensic evidence, and is sceptical of later claims that British agents took part in the murder.",
+      "tr": "Smith'in biyografisi adamı efsaneden ayırır. Rasputin 1915–16'da atamaları gerçekten etkiledi; ama her şeye gücü yeten, ahlaksız bir “kutsal şeytan” imgesini büyük ölçüde dedikodular, basın ve siyasi düşmanları yarattı ve bu imge monarşiye onun gerçekte yaptığı her şeyden daha çok zarar verdi. Smith katillerin anılarını kendilerini aklamaya yönelik, süslenmiş anlatılar olarak okur, adli bulgularla ne kadar az örtüştüklerini gösterir ve İngiliz ajanlarının cinayete katıldığı yönündeki sonraki iddialara kuşkuyla yaklaşır."}},
+    {"historian": "David Stevenson", "work": "1914–1918: The History of the First World War (2004)",
+     "text": {
+      "en": "Stevenson sees the peace moves of December 1916 as a chance that was never really a chance. The German note named no terms because Berlin's real aims, including control over Belgium, could not be stated without wrecking the offer, and the High Command backed it mainly as a prelude to unrestricted submarine warfare. The Allies, now led by men pledged to a “knock-out”, would not negotiate from weakness, and Wilson lacked the leverage to force either side to the table.",
+      "tr": "Stevenson, Aralık 1916'daki barış girişimlerini aslında hiçbir zaman gerçek bir fırsat olmamış bir fırsat olarak görür. Alman notası hiçbir şart içermiyordu, çünkü Belçika üzerinde denetim de dahil Berlin'in gerçek amaçları açıklandığı anda teklif çökerdi; Yüksek Komuta ise notayı esas olarak sınırsız denizaltı savaşına bir başlangıç olarak destekledi. Artık “nakavta” kadar savaşmaya kararlı adamların yönettiği İtilaf Devletleri zayıf bir konumdan pazarlığa oturmayacaktı; Wilson'ın da iki tarafı masaya zorlayacak gücü yoktu."}},
+    {"historian": "John Grigg", "work": "Lloyd George: From Peace to War 1912–1916 (1985)",
+     "text": {
+      "en": "Grigg rejects the old charge that Lloyd George plotted to seize the premiership. In his account Lloyd George wanted to change the machinery for running the war, not to push Asquith out, and was ready to serve under him; the crisis came when Asquith accepted the plan and then went back on it. Once Asquith had resigned, Lloyd George became Prime Minister because he was the only man who could command a majority for a more vigorous war.",
+      "tr": "Grigg, Lloyd George'un başbakanlığı ele geçirmek için komplo kurduğu yolundaki eski suçlamayı reddeder. Onun anlatımına göre Lloyd George, Asquith'i devirmek değil savaşın yönetim mekanizmasını değiştirmek istiyordu ve onun altında görev yapmaya hazırdı; bunalım, Asquith'in planı kabul edip sonra geri adım atmasıyla patlak verdi. Asquith istifa edince, daha kararlı bir savaş için çoğunluğu arkasına alabilecek tek kişi olduğu için Lloyd George başbakan oldu."}}
+  ],
+
+  "numbers": [
+    {"label": {"en": "Casualties at Verdun, February–December 1916", "tr": "Verdun'da kayıplar, Şubat–Aralık 1916"},
+     "value": {"en": "about 700,000 in all (French c. 360,000–380,000; German c. 330,000–350,000)", "tr": "toplam yaklaşık 700.000 (Fransız y. 360.000–380.000; Alman y. 330.000–350.000)"},
+     "note": {"en": "Some 300,000 of them killed or missing. Figures vary with the source and the method of counting.", "tr": "Bunların 300.000 kadarı ölü ya da kayıptı. Rakamlar kaynağa ve sayım yöntemine göre değişir."}},
+    {"label": {"en": "Taken by the French at Verdun, 15–18 December", "tr": "Fransızların Verdun'da ele geçirdikleri, 15–18 Aralık"},
+     "value": {"en": "over 11,000 prisoners and 115 guns", "tr": "11.000'i aşkın esir ve 115 top"}},
+    {"label": {"en": "Share of Romania occupied by January 1917", "tr": "Ocak 1917'ye kadar işgal edilen Romanya toprakları"},
+     "value": {"en": "about two-thirds", "tr": "yaklaşık üçte iki"},
+     "note": {"en": "Wallachia and the Dobruja; the king and government held on in Moldavia.", "tr": "Eflak ve Dobruca; kral ve hükûmet Boğdan'da tutundu."}},
+    {"label": {"en": "Members of Lloyd George's War Cabinet", "tr": "Lloyd George'un Savaş Kabinesi üye sayısı"},
+     "value": {"en": "5", "tr": "5"},
+     "note": {"en": "Lloyd George, Bonar Law, Lord Curzon, Lord Milner and the Labour leader Arthur Henderson.", "tr": "Lloyd George, Bonar Law, Lord Curzon, Lord Milner ve İşçi Partisi lideri Arthur Henderson."}},
+    {"label": {"en": "Magdhaba, 23 December", "tr": "Magdaba, 23 Aralık"},
+     "value": {"en": "about 1,300 Ottoman prisoners; attackers lost 22 killed, about 120 wounded", "tr": "yaklaşık 1.300 Osmanlı esiri; saldıranların kaybı 22 ölü, 120 kadar yaralı"}},
+    {"label": {"en": "Holtzendorff's target for the U-boats", "tr": "Holtzendorff'un denizaltılara koyduğu hedef"},
+     "value": {"en": "600,000 tons a month, for five months", "tr": "beş ay boyunca ayda 600.000 ton"}},
+    {"label": {"en": "Gap between the Russian (Julian) and Western calendars", "tr": "Rus (Jülyen) ve Batı takvimleri arasındaki fark"},
+     "value": {"en": "13 days", "tr": "13 gün"},
+     "note": {"en": "Rasputin was killed on the night of 16/17 December by Russian reckoning, 29/30 December by Western.", "tr": "Rasputin, Rus takvimine göre 16/17 Aralık, Batı takvimine göre 29/30 Aralık gecesi öldürüldü."}}
+  ],
+
+  "quotes": [
+    {"speaker": {"en": "Woodrow Wilson, peace note to the belligerents", "tr": "Woodrow Wilson, savaşan devletlere barış notası"},
+     "text": {
+      "en": "…the objects which the statesmen of the belligerents on both sides have in mind in this war are virtually the same, as stated in general terms to their own people and to the world.",
+      "tr": "…her iki taraftaki savaşan devletlerin devlet adamlarının bu savaşta gözettikleri amaçlar, kendi halklarına ve dünyaya genel hatlarıyla açıklandıkları şekliyle, hemen hemen aynıdır."},
+     "date": "1916-12-18",
+     "source": "Wilson's note of 18 December 1916, in Papers Relating to the Foreign Relations of the United States, 1916, Supplement: The World War",
+     "reliability": "documented"},
+    {"speaker": {"en": "David Lloyd George, first speech as Prime Minister, on the German offer", "tr": "David Lloyd George, başbakan olarak ilk konuşmasında Alman teklifi hakkında"},
+     "text": {
+      "en": "To enter, on the invitation of Germany, proclaiming herself victorious, without any knowledge of the proposals she proposes to make, into a conference, is to put our heads into a noose with the rope end in the hands of Germany.",
+      "tr": "Kendini galip ilan eden Almanya'nın davetiyle, yapmayı düşündüğü teklifler hakkında hiçbir şey bilmeden bir konferansa girmek, ipin ucu Almanya'nın elindeyken başımızı bir ilmiğe sokmak demektir."},
+     "date": "1916-12-19",
+     "source": "House of Commons, 19 December 1916 (Hansard)",
+     "reliability": "documented"},
+    {"speaker": {"en": "Empress Alexandra, letter to Nicholas II at headquarters", "tr": "Çariçe Aleksandra, karargâhtaki II. Nikolay'a mektup"},
+     "text": {
+      "en": "We are sitting all together, you can imagine our feelings, thoughts… our Friend has disappeared.",
+      "tr": "Hep birlikte oturuyoruz; duygularımızı, düşüncelerimizi tahmin edebilirsin… Dostumuz ortadan kayboldu."},
+     "date": "1916-12-30",
+     "source": "Letter of 17 (30) December 1916, written in English, in J. T. Fuhrmann (ed.), The Complete Wartime Correspondence of Tsar Nicholas II and the Empress Alexandra (1999)",
+     "reliability": "documented"},
+    {"speaker": {"en": "Grigori Rasputin, as recorded by Vladimir Purishkevich", "tr": "Grigori Rasputin, Vladimir Purişkeviç'in kaydettiği şekliyle"},
+     "text": {
+      "en": "Felix, Felix, I will tell the Tsaritsa everything!",
+      "tr": "Feliks, Feliks, her şeyi Çariçe'ye anlatacağım!"},
+     "original": "Феликс, Феликс, все скажу царице!",
+     "date": "1916-12-30",
+     "source": "V. M. Purishkevich, diary of the murder (published after the revolution; English edition The Murder of Rasputin, 1985). Purishkevich says Rasputin shouted this as he ran across the snowy courtyard.",
+     "reliability": "reported"},
+    {"speaker": {"en": "Prince Felix Yusupov, recalling the night of the murder", "tr": "Prens Feliks Yusupov, cinayet gecesini anlatırken"},
+     "text": {
+      "en": "There was something appalling and monstrous in his diabolical refusal to die.",
+      "tr": "Onun bu şeytani ölmeme inadında dehşet verici, canavarca bir şey vardı."},
+     "date": "1916-12-30",
+     "source": "Felix Yusupov, Lost Splendour (1953), written more than 35 years after the event",
+     "reliability": "memoir"}
+  ],
+
+  "factcheck": [
+    {"claim": {"en": "Rasputin was poisoned with cyanide, shot several times and finally drowned under the ice.", "tr": "Rasputin siyanürle zehirlendi, birkaç kez vuruldu ve sonunda buzun altında boğuldu."},
+     "verdict": "misleading",
+     "explanation": {
+      "en": "The poison story comes from the killers themselves: Yusupov and Purishkevich both wrote that Rasputin ate cyanide-laced cakes and drank poisoned wine without effect. The autopsy by Professor Dmitry Kosorotov, as far as its findings survive, found no clear trace of poison. It recorded three bullet wounds, the last a shot to the forehead at close range, which would have killed him almost at once. The popular claim that water in his lungs proved he drowned is not supported by the medical evidence.",
+      "tr": "Zehir hikâyesi katillerin kendisinden gelir: Yusupov da Purişkeviç de Rasputin'in siyanürlü pastaları yiyip zehirli şarabı içtiğini ve hiçbir şey olmadığını yazdı. Profesör Dmitri Kosorotov'un yaptığı otopsi, bulgularının bugüne ulaşan kadarıyla, açık bir zehir izine rastlamadı. Otopside üç kurşun yarası kaydedildi; sonuncusu yakın mesafeden alna sıkılmıştı ve onu neredeyse anında öldürmüş olmalıydı. Ciğerlerinde su bulunduğu, dolayısıyla boğularak öldüğü yolundaki yaygın iddia tıbbi bulgularla desteklenmiyor."}},
+    {"claim": {"en": "British secret agents killed Rasputin.", "tr": "Rasputin'i İngiliz gizli ajanları öldürdü."},
+     "verdict": "disputed",
+     "explanation": {
+      "en": "Oswald Rayner, a British intelligence officer in Petrograd and a friend of Yusupov from Oxford, was in touch with the conspirators, and Nicholas II himself raised rumours that an Englishman was involved with the British ambassador, Sir George Buchanan, who denied them. In recent decades some writers have argued that Rayner fired the fatal shot. Their case rests on circumstantial evidence and later interpretation, and most historians regard British participation in the killing as unproven.",
+      "tr": "Petrograd'daki İngiliz istihbarat subayı ve Yusupov'un Oxford'dan arkadaşı Oswald Rayner suikastçılarla temas hâlindeydi; II. Nikolay da işin içinde bir İngiliz olduğu söylentilerini İngiliz Büyükelçisi Sir George Buchanan'a açmış, Buchanan bunları reddetmişti. Son on yıllarda bazı yazarlar ölümcül kurşunu Rayner'ın sıktığını ileri sürdü. Ancak bu iddia dolaylı kanıtlara ve sonradan yapılan yorumlara dayanıyor; tarihçilerin çoğu İngilizlerin cinayete katıldığını kanıtlanmamış sayar."}},
+    {"claim": {"en": "Falkenhayn planned Verdun from the start to “bleed France white”, as he explained to the Kaiser in a memorandum at Christmas 1915.", "tr": "Falkenhayn Verdun'u baştan “Fransa'nın kanını akıtıp tüketmek” için planladı ve bunu 1915 Noel'inde Kayzer'e sunduğu bir muhtırada açıkladı."},
+     "verdict": "disputed",
+     "explanation": {
+      "en": "The “Christmas memorandum” is known only from Falkenhayn's memoirs, published in 1919, after the battle had failed. No copy has been found in the German archives, and historians such as Holger Afflerbach and Paul Jankowski doubt that it existed in that form. Robert Foley argues that attrition was indeed central to Falkenhayn's thinking, but as part of a wider plan to provoke and then destroy a British relief offensive. The claim that the aim was simply to kill Frenchmen looks like a later justification.",
+      "tr": "“Noel muhtırası” yalnızca Falkenhayn'ın, muharebe başarısızlığa uğradıktan sonra 1919'da yayımlanan anılarından bilinir. Alman arşivlerinde hiçbir kopyası bulunamamıştır; Holger Afflerbach ve Paul Jankowski gibi tarihçiler muhtıranın bu biçimde var olduğundan kuşku duyar. Robert Foley'e göre yıpratma gerçekten Falkenhayn'ın düşüncesinin merkezindeydi, ama bir İngiliz yardım taarruzunu kışkırtıp ardından yok etmeyi amaçlayan daha geniş bir planın parçası olarak. Amacın yalnızca Fransız askeri öldürmek olduğu iddiası sonradan yapılmış bir gerekçelendirmeye benziyor."}},
+    {"claim": {"en": "The German peace offer of December 1916 was a real chance for peace that the Allies threw away.", "tr": "Almanya'nın Aralık 1916 barış teklifi, İtilaf Devletlerinin çöpe attığı gerçek bir barış fırsatıydı."},
+     "verdict": "misleading",
+     "explanation": {
+      "en": "The note named no terms, and Germany's leaders had privately agreed on aims, including guarantees in Belgium and gains in the east, that no Allied government could accept. The High Command supported the note chiefly so that an Allied refusal would justify the unrestricted submarine warfare it was already planning. The Allies' flat rejection handed Berlin a propaganda success, but there is little evidence that talks would have led anywhere at this stage of the war.",
+      "tr": "Nota hiçbir şart içermiyordu; Alman liderleri ise kendi aralarında, Belçika'da güvenceler ve doğuda toprak kazançları da dahil, hiçbir İtilaf hükûmetinin kabul edemeyeceği amaçlar üzerinde anlaşmıştı. Yüksek Komuta notayı esas olarak, İtilaf Devletlerinin reddi zaten planladığı sınırsız denizaltı savaşına gerekçe olsun diye destekledi. İtilaf Devletlerinin kesin reddi Berlin'e bir propaganda başarısı kazandırdı; ama savaşın bu aşamasında görüşmelerin bir sonuca varacağına dair pek kanıt yok."}}
+  ],
+
+  "people": [
+    {"name": {"en": "Grigori Rasputin", "tr": "Grigori Rasputin"},
+     "role": {"en": "Siberian peasant healer and confidant of the Empress; murdered on the night of 29/30 December, aged 47", "tr": "Sibiryalı köylü şifacı ve Çariçe'nin sırdaşı; 29/30 Aralık gecesi 47 yaşında öldürüldü"}},
+    {"name": {"en": "Prince Felix Yusupov", "tr": "Prens Feliks Yusupov"},
+     "role": {"en": "Heir to Russia's greatest fortune, 29, married to the Tsar's niece; organised the murder and later wrote two memoirs", "tr": "Rusya'nın en büyük servetinin 29 yaşındaki mirasçısı, Çar'ın yeğeniyle evli; cinayeti düzenledi, sonra iki anı kitabı yazdı"}},
+    {"name": {"en": "Vladimir Purishkevich", "tr": "Vladimir Purişkeviç"},
+     "role": {"en": "Monarchist Duma deputy who denounced the “dark forces” and took part in the killing; kept a diary of it", "tr": "“Karanlık güçleri” yerden yere vuran ve cinayete katılan monarşist Duma milletvekili; olayın günlüğünü tuttu"}},
+    {"name": {"en": "Grand Duke Dmitri Pavlovich", "tr": "Grandük Dmitri Pavloviç"},
+     "role": {"en": "The Tsar's cousin, 25; one of the conspirators, afterwards banished to the Persian front", "tr": "Çar'ın 25 yaşındaki kuzeni; suikastçılardan biri, sonra İran cephesine sürüldü"}},
+    {"name": {"en": "Empress Alexandra", "tr": "Çariçe Aleksandra"},
+     "role": {"en": "Nicholas II's German-born wife; Rasputin's protector and the target of rumours of treason", "tr": "II. Nikolay'ın Alman doğumlu eşi; Rasputin'in koruyucusu ve ihanet söylentilerinin hedefi"}},
+    {"name": {"en": "David Lloyd George", "tr": "David Lloyd George"},
+     "role": {"en": "Welsh Liberal who became British Prime Minister on 7 December and formed a five-man War Cabinet", "tr": "7 Aralık'ta İngiltere başbakanı olan ve beş kişilik bir Savaş Kabinesi kuran Galli liberal"}},
+    {"name": {"en": "Herbert Asquith", "tr": "Herbert Asquith"},
+     "role": {"en": "Prime Minister since 1908; resigned on 5 December and led the Liberals who went into opposition", "tr": "1908'den beri başbakan; 5 Aralık'ta istifa etti ve muhalefete geçen liberallere önderlik etti"}},
+    {"name": {"en": "Robert Nivelle", "tr": "Robert Nivelle"},
+     "role": {"en": "French general who replaced Joffre on the Western Front, promising a breakthrough in a single blow", "tr": "Batı Cephesi'nde Joffre'un yerini alan ve tek darbede yarma vaat eden Fransız general"}},
+    {"name": {"en": "August von Mackensen", "tr": "August von Mackensen"},
+     "role": {"en": "German field marshal who entered Bucharest on 6 December, his 67th birthday", "tr": "6 Aralık'ta, 67. doğum gününde Bükreş'e giren Alman mareşal"}},
+    {"name": {"en": "Henning von Holtzendorff", "tr": "Henning von Holtzendorff"},
+     "role": {"en": "Chief of the German Admiralty Staff; his memorandum of 22 December made the case for unrestricted U-boat war", "tr": "Alman Amirallik Kurmay Başkanı; 22 Aralık tarihli muhtırası sınırsız denizaltı savaşını savundu"}},
+    {"name": {"en": "Harry Chauvel", "tr": "Harry Chauvel"},
+     "role": {"en": "Australian commander of the Anzac Mounted Division; took Magdhaba on 23 December", "tr": "Anzak Atlı Tümeni'nin Avustralyalı komutanı; 23 Aralık'ta Magdaba'yı aldı"}},
+    {"name": {"en": "Fahreddin Pasha", "tr": "Fahreddin Paşa"},
+     "role": {"en": "Ottoman commander at Medina; his December drive toward the Red Sea nearly broke the Arab Revolt", "tr": "Medine'deki Osmanlı komutanı; aralıkta Kızıldeniz'e yönelen harekâtı Arap İsyanı'nı neredeyse çökertiyordu"}}
+  ],
+
+  "glossary": [
+    {"term": {"en": "Julian calendar (Old Style)", "tr": "Jülyen takvimi (eski takvim)"},
+     "definition": {"en": "The calendar still used in Russia and Greece in 1916, 13 days behind the Western (Gregorian) calendar. Russian dates are often written with both, e.g. 16/29 December.", "tr": "1916'da Rusya'da ve Yunanistan'da hâlâ kullanılan, Batı'nın (Gregoryen) takviminden 13 gün geride olan takvim. Rus tarihleri çoğu zaman ikisiyle birlikte yazılır, örneğin 16/29 Aralık."}},
+    {"term": {"en": "Creeping barrage", "tr": "Yürüyen top ateşi perdesi"},
+     "definition": {"en": "A curtain of shellfire that moves forward in steps just ahead of the advancing infantry, keeping the defenders' heads down until the attackers are upon them.", "tr": "İlerleyen piyadenin hemen önünde adım adım ileri kaydırılan top ateşi; saldıranlar üzerlerine gelene kadar savunanları siperlerinde başlarını kaldıramaz hâlde tutar."}},
+    {"term": {"en": "War Cabinet", "tr": "Savaş Kabinesi"},
+     "definition": {"en": "The small committee of five ministers formed by Lloyd George in December 1916, which met almost daily to direct Britain's war effort.", "tr": "Lloyd George'un Aralık 1916'da kurduğu, İngiltere'nin savaş çabasını yönetmek için neredeyse her gün toplanan beş bakanlık küçük kurul."}},
+    {"term": {"en": "Unrestricted submarine warfare", "tr": "Sınırsız denizaltı savaşı"},
+     "definition": {"en": "Sinking enemy and neutral merchant ships in a declared zone without warning, instead of stopping and searching them first as the prize rules required.", "tr": "İlan edilmiş bir bölgede düşman ve tarafsız ticaret gemilerini, ganimet kurallarının gerektirdiği gibi önce durdurup aramak yerine, uyarmadan batırmak."}},
+    {"term": {"en": "Redoubt", "tr": "Tabya"},
+     "definition": {"en": "A small, self-contained earthwork fort, built so that it can be defended from every side.", "tr": "Her yönden savunulabilecek biçimde yapılmış, kendi içinde kapalı küçük toprak tahkimat."}},
+    {"term": {"en": "Starets", "tr": "Starets"},
+     "definition": {"en": "In Russian Orthodoxy, a revered elder and spiritual guide. Rasputin's admirers saw him as one; his enemies saw a fraud.", "tr": "Rus Ortodoksluğunda saygı gören yaşlı ruhani rehber. Rasputin'e hayran olanlar onu böyle görüyor, düşmanları ise bir sahtekâr sayıyordu."}}
+  ],
+
+  "sources": [
+    {"type": "book", "author": "Douglas Smith", "title": "Rasputin: Faith, Power, and the Twilight of the Romanovs", "year": "2016", "publisher": "Farrar, Straus and Giroux"},
+    {"type": "book", "author": "Felix Yusupov", "title": "Lost Splendour", "year": "1953", "publisher": "Jonathan Cape"},
+    {"type": "book", "author": "Prince Felix Youssoupoff", "title": "Rasputin: His Malignant Influence and His Assassination", "year": "1927", "publisher": "Jonathan Cape"},
+    {"type": "book", "author": "V. M. Purishkevich", "title": "The Murder of Rasputin (ed. Michael E. Shaw; translation of Purishkevich's diary)", "year": "1985", "publisher": "Ardis"},
+    {"type": "book", "author": "Joseph T. Fuhrmann (ed.)", "title": "The Complete Wartime Correspondence of Tsar Nicholas II and the Empress Alexandra, April 1914–March 1917", "year": "1999", "publisher": "Greenwood Press"},
+    {"type": "book", "author": "Sir George Buchanan", "title": "My Mission to Russia and Other Diplomatic Memories", "year": "1923", "publisher": "Cassell"},
+    {"type": "book", "author": "Orlando Figes", "title": "A People's Tragedy: The Russian Revolution 1891–1924", "year": "1996", "publisher": "Jonathan Cape"},
+    {"type": "book", "author": "Richard Pipes", "title": "The Russian Revolution", "year": "1990", "publisher": "Alfred A. Knopf"},
+    {"type": "book", "author": "David Stevenson", "title": "1914–1918: The History of the First World War", "year": "2004", "publisher": "Allen Lane"},
+    {"type": "book", "author": "David Stevenson", "title": "The First World War and International Politics", "year": "1988", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "Hew Strachan", "title": "The First World War", "year": "2003", "publisher": "Simon & Schuster"},
+    {"type": "book", "author": "John Grigg", "title": "Lloyd George: From Peace to War 1912–1916", "year": "1985", "publisher": "Methuen"},
+    {"type": "book", "author": "Paul Jankowski", "title": "Verdun: The Longest Battle of the Great War", "year": "2013", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "Alistair Horne", "title": "The Price of Glory: Verdun 1916", "year": "1962", "publisher": "Macmillan"},
+    {"type": "book", "author": "Robert T. Foley", "title": "German Strategy and the Path to Verdun: Erich von Falkenhayn and the Development of Attrition, 1870–1916", "year": "2005", "publisher": "Cambridge University Press"},
+    {"type": "book", "author": "William Philpott", "title": "Attrition: Fighting the First World War", "year": "2014", "publisher": "Little, Brown"},
+    {"type": "book", "author": "Glenn E. Torrey", "title": "The Romanian Battlefront in World War I", "year": "2011", "publisher": "University Press of Kansas"},
+    {"type": "book", "author": "Holger H. Herwig", "title": "The First World War: Germany and Austria-Hungary 1914–1918", "year": "1997", "publisher": "Arnold"},
+    {"type": "book", "author": "Alexander Watson", "title": "Ring of Steel: Germany and Austria-Hungary at War, 1914–1918", "year": "2014", "publisher": "Allen Lane"},
+    {"type": "book", "author": "John Milton Cooper Jr.", "title": "Woodrow Wilson: A Biography", "year": "2009", "publisher": "Alfred A. Knopf"},
+    {"type": "book", "author": "H. S. Gullett", "title": "The Australian Imperial Force in Sinai and Palestine, 1914–1918 (Official History of Australia in the War of 1914–1918, vol. VII)", "year": "1923", "publisher": "Angus & Robertson"},
+    {"type": "book", "author": "George MacMunn and Cyril Falls", "title": "Military Operations: Egypt and Palestine, vol. I", "year": "1928", "publisher": "HMSO"},
+    {"type": "book", "author": "Charles Townshend", "title": "When God Made Hell: The British Invasion of Mesopotamia and the Creation of Iraq, 1914–1921", "year": "2010", "publisher": "Faber and Faber"},
+    {"type": "book", "author": "Eugene Rogan", "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920", "year": "2015", "publisher": "Allen Lane"},
+    {"type": "book", "author": "Edward J. Erickson", "title": "Ordered to Die: A History of the Ottoman Army in the First World War", "year": "2001", "publisher": "Greenwood Press"},
+    {"type": "book", "author": "T. E. Lawrence", "title": "Seven Pillars of Wisdom", "year": "1935", "publisher": "Jonathan Cape"},
+    {"type": "book", "author": "James Barr", "title": "Setting the Desert on Fire: T. E. Lawrence and Britain's Secret War in Arabia, 1916–18", "year": "2006", "publisher": "Bloomsbury"},
+    {"type": "book", "author": "Yiğit Akın", "title": "When the War Came Home: The Ottomans' Great War and the Devastation of an Empire", "year": "2018", "publisher": "Stanford University Press"},
+    {"type": "book", "author": "Zafer Toprak", "title": "İttihad-Terakki ve Cihan Harbi: Savaş Ekonomisi ve Türkiye'de Devletçilik (1914–1918)", "year": "2003", "publisher": "Homer Kitabevi"},
+    {"type": "book", "author": "Yavuz Selim Karakışla", "title": "Women, War and Work in the Ottoman Empire: Society for the Employment of Ottoman Muslim Women, 1916–1923", "year": "2005", "publisher": "Ottoman Bank Archives and Research Centre"},
+    {"type": "book", "author": "Leila Tarazi Fawaz", "title": "A Land of Aching Hearts: The Middle East in the Great War", "year": "2014", "publisher": "Harvard University Press"},
+    {"type": "document", "title": "Note of the Central Powers proposing peace negotiations, 12 December 1916, and the Allied reply of 30 December 1916"},
+    {"type": "document", "title": "President Wilson's note to the belligerent governments, 18 December 1916 (Foreign Relations of the United States, 1916, Supplement)"},
+    {"type": "document", "title": "Memorandum of Admiral von Holtzendorff to Field Marshal von Hindenburg, 22 December 1916 (Official German Documents Relating to the World War, Carnegie Endowment, 1923)"},
+    {"type": "document", "title": "David Lloyd George, speech in the House of Commons, 19 December 1916 (Hansard)"}
+  ],
+
+  "film": {
+    "title": {"en": "The Last Night of Rasputin", "tr": "Rasputin'in Son Gecesi"},
+    "logline": {
+      "en": "In the small hours of 30 December 1916 a prince, a grand duke and a monarchist deputy kill the peasant they blame for the monarchy's ruin, then tell the story in ways that do not agree.",
+      "tr": "30 Aralık 1916'nın ilk saatlerinde bir prens, bir grandük ve monarşist bir milletvekili, monarşinin yıkımından sorumlu tuttukları köylüyü öldürür; sonra olanları birbirini tutmayan biçimlerde anlatırlar."
+    },
+    "focus": "The murder of Grigori Rasputin in the Yusupov Palace on the Moika, Petrograd, on the night of 29/30 December 1916 (16/17 December Old Style): the month's most consequential act inside Russia, an attempt by the monarchy's own defenders to save it that instead exposed how isolated the Tsar had become, eleven weeks before he fell. The night is told only through the conspirators' testimony: Yusupov's memoirs (1927 and 1953) and Purishkevich's diary, marked as memoir, with the narration repeatedly flagging where the accounts disagree with each other and with the autopsy. The Empress's letter of 30 December is documented. No violence is shown directly: shots are sound and muzzle flashes in silhouette, never wounds.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "Petrograd, Tauride Palace: the white-columned debating hall of the State Duma; then a lamplit study in the Yusupov Palace",
+        "place": {"en": "Petrograd", "tr": "Petrograd"},
+        "date": "1916-12-02",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Wide establishing shot of the Tauride Palace in grey winter light, snow on the portico and the low dome. Inside, a long white hall of columns, rows of deputies in dark frock coats under electric chandeliers. At the rostrum a bald man with a pointed beard and pince-nez grips the lectern and leans forward; his shadow looms huge on the wall behind him. Slow push-in on his face as applause and shouts ripple along the benches. Cut to a lamplit study: a slim young man in a dark suit reads the speech in a newspaper, folds it slowly and stares into the fire.",
+        "cast": [
+          {"id": "purishkevich", "name": "Vladimir Purishkevich", "look": "46, stocky, bald head, short pointed dark beard, pince-nez on a cord, dark frock coat, restless and theatrical"},
+          {"id": "yusupov", "name": "Prince Felix Yusupov", "look": "29, slim and elegant, sleek dark hair, pale oval face, large dark eyes, dark tailored suit"}
+        ],
+        "lines": [
+          {"who": "caption", "en": "Petrograd, the State Duma. 2 December 1916 (19 November, Old Style).", "tr": "Petrograd, Devlet Duması. 2 Aralık 1916 (eski takvimle 19 Kasım)."},
+          {"who": "narrator", "en": "The monarchist deputy Vladimir Purishkevich rose to attack the “dark forces” around the throne. Everyone knew he meant Rasputin.", "tr": "Monarşist milletvekili Vladimir Purişkeviç tahtın çevresindeki “karanlık güçlere” saldırmak için kürsüye çıktı. Herkes Rasputin'i kastettiğini biliyordu."},
+          {"who": "narrator", "en": "Soon afterwards Prince Felix Yusupov went to see him. Yusupov had already decided that Rasputin must die.", "tr": "Kısa süre sonra Prens Feliks Yusupov onu ziyaret etti. Yusupov, Rasputin'in ölmesi gerektiğine çoktan karar vermişti."}
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "The Yusupov Palace on the Moika: exterior on the frozen river, then a vaulted basement room furnished as a dining room",
+        "place": {"en": "Petrograd", "tr": "Petrograd"},
+        "date": "1916-12-29",
+        "time": "night",
+        "weather": "snow",
+        "visual": "Exterior: the long pale facade of the palace above the frozen Moika, snow falling through the light of a single street lamp. Inside, a low vaulted cellar lit by lamps and a log fire: carpets, heavy old furniture, a white bearskin on the floor and, on an ebony cabinet, a crucifix of rock crystal and silver, all as Yusupov later described it. On a table, plates of small cakes and bottles of wine. Close-up: hands in rubber gloves crush crystals into powder over the cakes; the face stays in shadow. Upstairs, in a dark drawing room, the horn of a gramophone gleams.",
+        "cast": [],
+        "lines": [
+          {"who": "caption", "en": "Night of 29/30 December 1916 (16/17 December, Old Style). The Yusupov Palace.", "tr": "29'u 30 Aralık 1916'ya bağlayan gece (eski takvimle 16/17 Aralık). Yusupov Sarayı."},
+          {"who": "narrator", "en": "Rasputin had been told he would meet Yusupov's wife, Princess Irina. She was far away in the Crimea.", "tr": "Rasputin'e, Yusupov'un eşi Prenses İrina ile tanışacağı söylenmişti. İrina ise çok uzakta, Kırım'daydı."},
+          {"who": "narrator", "en": "According to both killers' memoirs, a doctor laced the cakes and the wine with cyanide.", "tr": "İki katilin anılarına göre bir doktor pastalara ve şaraba siyanür kattı."}
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "64 Gorokhovaya Street: the back staircase of Rasputin's apartment building and a closed car waiting in the courtyard",
+        "place": {"en": "Petrograd", "tr": "Petrograd"},
+        "date": "1916-12-30",
+        "time": "night",
+        "weather": "snow",
+        "visual": "A dark courtyard, snow drifting under a gas lamp. A closed car idles, its headlamps cutting two white cones through the falling snow; a man in a chauffeur's coat waits at the wheel. A slim figure in a long fur coat climbs a narrow back staircase by the light of a match. A door opens on a tall, bearded man in a pale embroidered silk blouse, velvet trousers and high boots, who pulls on a heavy fur coat. The two come down together, the car door slams, and the tail lights vanish into the snow.",
+        "cast": [
+          {"id": "yusupov", "name": "Prince Felix Yusupov", "look": "29, slim, sleek dark hair, long fur coat with the collar turned up"},
+          {"id": "rasputin", "name": "Grigori Rasputin", "look": "47, tall and broad-shouldered, long dark hair parted in the middle, long unkempt dark beard, deep-set pale eyes; pale silk peasant blouse embroidered with cornflowers, black velvet trousers, high boots, heavy fur coat"}
+        ],
+        "lines": [
+          {"who": "narrator", "en": "Shortly after midnight Yusupov fetched Rasputin himself, by the back stairs, so that the police watching the building would not see them leave.", "tr": "Gece yarısından biraz sonra Yusupov, binayı gözetleyen polisler çıktıklarını görmesin diye arka merdivenden çıkıp Rasputin'i bizzat aldı."}
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "The vaulted cellar of the Yusupov Palace",
+        "place": {"en": "Petrograd", "tr": "Petrograd"},
+        "date": "1916-12-30",
+        "time": "night",
+        "weather": "snow",
+        "visual": "Lamplight and firelight on the vaulted ceiling. Rasputin sits at the table eating a small cake, then another, and drinking from a wine glass, while Yusupov watches from across the table, very still. Muffled through the ceiling, a gramophone plays a jaunty tune again and again. Yusupov takes up a guitar and sings softly; Rasputin listens with half-closed eyes. The camera circles them slowly as the hands of a clock on the wall creep on.",
+        "cast": [
+          {"id": "yusupov", "name": "Prince Felix Yusupov", "look": "29, slim, sleek dark hair, dark suit, tense and pale"},
+          {"id": "rasputin", "name": "Grigori Rasputin", "look": "47, long dark hair and beard, pale embroidered silk blouse, relaxed in a heavy chair"}
+        ],
+        "lines": [
+          {"who": "narrator", "en": "Upstairs, Yusupov later wrote, a gramophone played “Yankee Doodle” over and over, so that it would sound like a party.", "tr": "Yusupov'un sonradan yazdığına göre yukarıda bir gramofon, bir davet varmış gibi görünsün diye durmadan “Yankee Doodle” çalıyordu."},
+          {"who": "narrator", "en": "Both memoirs say Rasputin ate the poisoned cakes and drank the wine, and nothing happened.", "tr": "İki anı kitabı da Rasputin'in zehirli pastaları yiyip şarabı içtiğini ve hiçbir şey olmadığını söyler."},
+          {"who": "narrator", "en": "Yusupov wrote that, at his guest's request, he sang to him with a guitar while he waited for the poison to work.", "tr": "Yusupov, zehrin etkisini beklerken konuğunun isteği üzerine ona gitarla şarkılar söylediğini yazdı."}
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "The cellar stairs and the snow-covered courtyard of the Yusupov Palace",
+        "place": {"en": "Petrograd", "tr": "Petrograd"},
+        "date": "1916-12-30",
+        "time": "night",
+        "weather": "snow",
+        "visual": "Close on Yusupov's hand holding a revolver behind his back; cut to black, and a single flash lights the vaulted ceiling. Later: a dark figure staggers up the stairs and bursts through a side door into the courtyard, a black silhouette against the snow, running for the gate. From a doorway a bald man in pince-nez raises a pistol; muzzle flashes stab the dark, loud in the silence. Far away, the running figure falls in the snow, a small dark shape. No wounds are shown.",
+        "cast": [
+          {"id": "yusupov", "name": "Prince Felix Yusupov", "look": "29, slim, dark suit, face white with shock"},
+          {"id": "purishkevich", "name": "Vladimir Purishkevich", "look": "46, stocky, bald, pointed beard, pince-nez, overcoat thrown over his shoulders"},
+          {"id": "rasputin", "name": "Grigori Rasputin", "look": "Seen only as a tall bearded silhouette against the snow"}
+        ],
+        "lines": [
+          {"who": "narrator", "en": "Yusupov wrote that he shot Rasputin in the cellar and left him for dead. Some time later, he says, the “dead” man rose.", "tr": "Yusupov, Rasputin'i mahzende vurup öldü sanarak bıraktığını yazdı. Anlattığına göre bir süre sonra “ölü” adam ayağa kalktı."},
+          {"who": "yusupov", "en": "There was something appalling and monstrous in his diabolical refusal to die.", "tr": "Onun bu şeytani ölmeme inadında dehşet verici, canavarca bir şey vardı.", "source": "Felix Yusupov, Lost Splendour (1953)", "reliability": "memoir"},
+          {"who": "caption", "en": "Purishkevich's diary: Rasputin ran across the courtyard shouting, “Felix, Felix, I will tell the Tsaritsa everything!”", "tr": "Purişkeviç'in günlüğü: Rasputin avluda koşarken “Feliks, Feliks, her şeyi Çariçe'ye anlatacağım!” diye bağırıyordu.", "source": "V. M. Purishkevich, diary of the murder (English edition The Murder of Rasputin, 1985)", "reliability": "memoir"},
+          {"who": "narrator", "en": "Purishkevich fired. Their accounts disagree on how many shots were fired, by whom and in what order.", "tr": "Purişkeviç ateş etti. İkisinin anlatımları kaç el ateş edildiği, kimin ve hangi sırayla ateş ettiği konusunda birbirini tutmaz."}
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "The Petrovsky Bridge over the frozen Malaya Nevka before dawn; then the Alexander Palace at Tsarskoe Selo",
+        "place": {"en": "Petrograd and Tsarskoe Selo", "tr": "Petrograd ve Tsarskoye Selo"},
+        "date": "1916-12-30",
+        "time": "dawn",
+        "weather": "overcast",
+        "visual": "A dark car stops on a long wooden bridge; figures heave a heavy bundle over the rail toward a black hole in the ice below. Only silhouettes and breath steaming in the frost. Cut to grey morning at Tsarskoe Selo: a tall woman in a grey dress writes fast at a desk by a frosted window. Final shot: the frozen river under a low sky, and on the snow at the bridge's edge a single abandoned boot.",
+        "cast": [
+          {"id": "alexandra", "name": "Empress Alexandra", "look": "44, tall, auburn hair piled high, pale and strained face, plain grey dress"}
+        ],
+        "lines": [
+          {"who": "narrator", "en": "Before dawn the body was driven to the Petrovsky Bridge and pushed through a hole in the ice. Yusupov at first told the police a guest had shot a dog.", "tr": "Şafaktan önce ceset Petrovski Köprüsü'ne götürülüp buzdaki bir delikten suya itildi. Yusupov önce polise, konuklardan birinin bir köpeği vurduğunu söyledi."},
+          {"who": "caption", "en": "“…you can imagine our feelings, thoughts… our Friend has disappeared.” Empress Alexandra to Nicholas II, 30 December 1916", "tr": "“…duygularımızı, düşüncelerimizi tahmin edebilirsin… Dostumuz ortadan kayboldu.” Çariçe Aleksandra'dan II. Nikolay'a, 30 Aralık 1916", "source": "Letter of 17 (30) December 1916, in Fuhrmann (ed.), The Complete Wartime Correspondence (1999)", "reliability": "documented"},
+          {"who": "narrator", "en": "The body was found on 1 January. The autopsy recorded three bullet wounds, the last to the forehead at close range, and reportedly no trace of poison.", "tr": "Ceset 1 Ocak'ta bulundu. Otopsi, sonuncusu yakın mesafeden alna isabet eden üç kurşun yarası kaydetti; anlatılanlara göre zehir izine rastlamadı."},
+          {"who": "narrator", "en": "The killers had meant to save the monarchy. Eleven weeks later it fell.", "tr": "Katiller monarşiyi kurtarmak istemişti. On bir hafta sonra monarşi yıkıldı."}
+        ]
+      }
+    ]
+  }
+}

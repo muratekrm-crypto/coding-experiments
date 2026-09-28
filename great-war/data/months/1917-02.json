@@ -1,0 +1,452 @@
+{
+  "id": "1917-02",
+  "title": {"en": "The Break with America", "tr": "Amerika ile Kopuş"},
+  "tagline": {
+    "en": "The U-boats strike without warning, America breaks with Germany, Room 40's secret reaches Washington, Kut falls again, and Petrograd queues for bread.",
+    "tr": "Denizaltılar uyarısız saldırır, Amerika Almanya ile ilişkisini keser, Room 40'ın sırrı Washington'a ulaşır, Kût yeniden düşer, Petrograd ekmek kuyruğuna girer."
+  },
+  "lead": {
+    "en": "February 1917 was the month the war turned toward America. On 1 February German U-boats began sinking ships without warning in the seas around Britain and France and in the Mediterranean; by the end of the month about half a million tons of shipping had gone down. On 3 February President Wilson broke off relations with Germany, though he still hoped to avoid war. In London the naval intelligence chief, Captain Reginald Hall, waited for the right moment to use the Zimmermann telegram, and on 24 February its decoded text was cabled to Washington. The Germans began laying waste the ground they meant to abandon for the Hindenburg Line. In Iraq, Maude's army crossed the Tigris at Shumran, retook Kut and drove the Ottomans back toward Baghdad. In Istanbul, Talat Pasha became Grand Vizier. And in Petrograd, in savage cold, bread queues lengthened and strikes spread: the revolution that Russians date to February was about to begin.",
+    "tr": "Şubat 1917, savaşın yönünü Amerika'ya çevirdiği aydı. 1 Şubat'ta Alman denizaltıları İngiltere ve Fransa çevresindeki denizlerde ve Akdeniz'de gemileri uyarmadan batırmaya başladı; ay sonuna kadar yaklaşık yarım milyon tonluk gemi batmıştı. 3 Şubat'ta Başkan Wilson, savaştan hâlâ kaçınmayı umsa da Almanya ile diplomatik ilişkileri kesti. Londra'da İngiliz deniz istihbaratının şefi Deniz Albayı Reginald Hall, Zimmermann telgrafını kullanmak için doğru anı bekledi; telgrafın çözülmüş metni 24 Şubat'ta Washington'a iletildi. Almanlar, Hindenburg Hattı'na çekilmek için bırakmayı planladıkları bölgeyi yakıp yıkmaya başladı. Irak'ta Maude'un ordusu Dicle'yi Şumran'da geçip Kût'u geri aldı ve Osmanlıları Bağdat'a doğru geri itti. İstanbul'da Talat Paşa sadrazam oldu. Petrograd'da ise dondurucu soğukta ekmek kuyrukları uzuyor, grevler yayılıyordu: Rusların “Şubat” diye andığı devrim başlamak üzereydi."
+  },
+  "context": {
+    "en": "As February began, Germany's U-boats were already at sea, waiting for the hour when they could attack without warning. Berlin had announced the campaign to Washington on 31 January, and Wilson had to decide how to respond. In London, Hall kept the partly decoded Zimmermann telegram in his safe. On the Tigris, Maude's army was closing on Kut bend by bend, and on the Western Front the Germans were putting the finishing touches to the Hindenburg Line. In Russia, frost and snowdrifts were choking the railways that fed the cities, while the Tsar's ministers seemed paralysed. In Istanbul, the Grand Vizier, Said Halim Pasha, was about to resign.",
+    "tr": "Şubat başladığında Alman denizaltıları çoktan denizdeydi ve uyarısız saldırabilecekleri saati bekliyordu. Berlin harekâtı 31 Ocak'ta Washington'a bildirmişti; Wilson nasıl karşılık vereceğine karar vermek zorundaydı. Londra'da Hall, kısmen çözülmüş Zimmermann telgrafını kasasında saklıyordu. Dicle'de Maude'un ordusu kıvrım kıvrım Kût'a yaklaşıyor, Batı Cephesi'nde Almanlar Hindenburg Hattı'na son rötuşları yapıyordu. Rusya'da ayaz ve kar yığınları şehirleri besleyen demiryollarını tıkıyor, Çar'ın bakanları ise felç olmuş görünüyordu. İstanbul'da Sadrazam Said Halim Paşa istifa etmek üzereydi."
+  },
+
+  "events": [
+    {
+      "date": "1917-02-01",
+      "place": {"en": "The seas around Britain and France, and the Mediterranean", "tr": "Britanya ve Fransa çevresindeki denizler ile Akdeniz"},
+      "front": "naval",
+      "importance": 3,
+      "title": {"en": "The U-boats strike without warning", "tr": "Denizaltılar uyarısız saldırıyor"},
+      "body": {
+        "en": "On 1 February the new rules came into force. In the barred zones, which covered the approaches to Britain and France, much of the North Sea and most of the Mediterranean, U-boats could now torpedo any merchant ship, enemy or neutral, without warning and without regard for the crew. The effect was immediate. Many neutral shipowners in the Netherlands and Scandinavia kept their ships in port at first, and sailings to Britain fell sharply. In February Allied and neutral losses to submarines rose to about half a million tons, far more than in any month of 1916, and they would climb higher still in March and April. The Admiralty had no answer ready. It relied on patrols over wide stretches of sea, on mines, on armed merchant ships and on decoy “Q-ships”, and it still rejected convoys, the escorted groups of merchant ships that would eventually defeat the U-boats. For a few months, the German gamble looked as if it might pay off.",
+        "tr": "1 Şubat'ta yeni kurallar yürürlüğe girdi. Britanya ve Fransa'nın deniz yaklaşımlarını, Kuzey Denizi'nin büyük kısmını ve Akdeniz'in çoğunu kapsayan yasak bölgelerde denizaltılar artık düşman ya da tarafsız her ticaret gemisini, mürettebatını hiç gözetmeden ve uyarmadan torpilleyebilirdi. Etkisi hemen görüldü. Hollanda'daki ve İskandinavya'daki pek çok tarafsız armatör başlangıçta gemilerini limanda tuttu; İngiltere'ye yapılan seferler keskin biçimde azaldı. Şubatta İtilaf ve tarafsız ülkelerin denizaltılara kaybettiği tonaj yaklaşık yarım milyon tona çıktı; bu, 1916'nın herhangi bir ayındakinden çok fazlaydı ve mart ile nisanda daha da artacaktı. Amirallik Dairesi'nin hazır bir cevabı yoktu. Geniş deniz alanlarında devriyelere, mayınlara, silahlı ticaret gemilerine ve “Q-gemisi” denen tuzak gemilere güveniyor, sonunda denizaltıları yenecek olan refakatli ticaret gemisi gruplarını, yani konvoyları hâlâ reddediyordu. Birkaç ay boyunca Alman kumarı kazanacakmış gibi göründü."
+      }
+    },
+    {
+      "date": "1917-02-03",
+      "place": {"en": "Washington", "tr": "Washington"},
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {"en": "America breaks with Germany", "tr": "Amerika Almanya ile ilişkilerini kesiyor"},
+      "body": {
+        "en": "Wilson took three days to decide. On 3 February he went before a joint session of Congress and announced that the United States had broken off diplomatic relations with Germany. Ambassador Bernstorff was handed his passports, and the American ambassador in Berlin, James W. Gerard, was recalled. Wilson did not ask for war. He told Congress that he still refused to believe that Germany would really do what it had threatened, and that only “actual overt acts” would convince him. That same day a German submarine stopped and sank the American grain ship *Housatonic* off the Isles of Scilly, after letting her crew take to the boats; no one was hurt. Wilson's cabinet was divided, and much of the country, especially in the Midwest and West, still wanted to stay out of the war. Rather than fight, Wilson moved toward “armed neutrality”: arming American merchant ships so that they could defend themselves against submarines.",
+        "tr": "Wilson karar vermek için üç gün düşündü. 3 Şubat'ta Kongre'nin ortak oturumuna çıkarak ABD'nin Almanya ile diplomatik ilişkilerini kestiğini açıkladı. Büyükelçi Bernstorff'a pasaportları verildi, ABD'nin Berlin Büyükelçisi James W. Gerard geri çağrıldı. Wilson savaş istemedi. Kongre'ye, Almanya'nın tehdit ettiği şeyi gerçekten yapacağına hâlâ inanmak istemediğini, onu ancak “fiilî, açık eylemlerin” ikna edebileceğini söyledi. Aynı gün bir Alman denizaltısı, Scilly Adaları açıklarında Amerikan tahıl gemisi *Housatonic*'i durdurdu ve mürettebatın filikalara binmesine izin verdikten sonra batırdı; kimse zarar görmedi. Wilson'ın kabinesi bölünmüştü; ülkenin büyük kısmı, özellikle Orta Batı ve Batı, hâlâ savaşın dışında kalmak istiyordu. Wilson savaşmak yerine “silahlı tarafsızlığa”, yani Amerikan ticaret gemilerini denizaltılara karşı kendilerini savunabilecek biçimde silahlandırmaya yöneldi."
+      }
+    },
+    {
+      "date": "1917-02-04",
+      "place": {"en": "Istanbul", "tr": "İstanbul"},
+      "front": "politics",
+      "importance": 2,
+      "title": {"en": "Talat Pasha becomes Grand Vizier", "tr": "Talat Paşa sadrazam oluyor"},
+      "body": {
+        "en": "On 3 February Said Halim Pasha, an Egyptian prince who had been Grand Vizier since 1913 and had signed the secret alliance with Germany in 1914, resigned. For some time real power had lain elsewhere, with the leaders of the Committee of Union and Progress. The next day Sultan Mehmed V appointed Talat, the party's leading figure and Minister of the Interior since 1913, as Grand Vizier, and with the office he received the rank of pasha. Born in 1874 in the province of Edirne, Talat had begun his working life as a telegraph and postal clerk and had risen through the Unionist underground. As interior minister he had directed the deportations of the Armenians in 1915. Now the Unionist leaders held the highest offices of state: Talat at the head of the government, Enver at the War Ministry, Cemal in command in Syria. Talat promised firmer management of the war economy and ever closer ties with Germany. He would remain Grand Vizier until October 1918, on the eve of defeat.",
+        "tr": "3 Şubat'ta, 1913'ten beri sadrazam olan ve 1914'te Almanya ile gizli ittifak antlaşmasını imzalayan Mısırlı prens Said Halim Paşa istifa etti. Gerçek iktidar bir süredir başka yerde, İttihat ve Terakki Cemiyeti'nin liderlerindeydi. Ertesi gün Sultan V. Mehmed Reşad, cemiyetin önde gelen ismi ve 1913'ten beri Dahiliye Nazırı olan Talat'ı sadrazamlığa getirdi; Talat bu makamla birlikte paşalık rütbesi de aldı. 1874'te Edirne vilayetinde doğan Talat, çalışma hayatına telgraf ve posta memuru olarak başlamış, İttihatçıların gizli örgütlenmesi içinde yükselmişti. Dahiliye Nazırı olarak 1915'te Ermeni tehcirini o yönetmişti. Artık İttihatçı liderler devletin en yüksek makamlarını tutuyordu: Hükûmetin başında Talat, Harbiye Nezareti'nde Enver, Suriye'de komutan olarak Cemal. Talat savaş ekonomisinin daha sıkı yönetileceğine ve Almanya ile bağların daha da güçlendirileceğine söz verdi. Ekim 1918'de, yenilginin arifesine kadar sadrazam kalacaktı."
+      }
+    },
+    {
+      "date": "1917-02-09",
+      "place": {"en": "Between Arras and Soissons", "tr": "Arras ile Soissons arası"},
+      "front": "western",
+      "importance": 2,
+      "title": {"en": "Operation Alberich begins", "tr": "Alberich Harekâtı başlıyor"},
+      "body": {
+        "en": "Since the autumn of 1916 tens of thousands of German soldiers, prisoners of war and forced civilian labourers had been building a new defensive line well behind the front, from near Arras to the Aisne. The Germans called it the Siegfried Position; the British would call it the Hindenburg Line. In early February Ludendorff ordered the armies holding the great salient in front of it to fall back to the new line in mid-March. First, the ground they would give up was to be made useless to the enemy. On 9 February the demolition programme began, code-named *Alberich* after the malicious dwarf of German legend. For five weeks engineers blew up houses, churches and bridges, felled orchards and roadside trees, blocked or fouled wells, mined crossroads and left booby traps, while civilians were moved out. Crown Prince Rupprecht of Bavaria, the army group commander, objected to the scale of the destruction but was overruled. In the last days of February the Germans began pulling back from their forward positions on the Ancre.",
+        "tr": "1916 sonbaharından beri on binlerce Alman askeri, savaş esiri ve zorla çalıştırılan sivil, cephenin çok gerisinde, Arras yakınlarından Aisne'e uzanan yeni bir savunma hattı inşa ediyordu. Almanlar ona Siegfried Mevzii diyordu; İngilizler Hindenburg Hattı diyecekti. Şubat başında Ludendorff, bu hattın önündeki büyük çıkıntıyı tutan ordulara mart ortasında yeni hatta çekilme emri verdi. Önce bırakılacak bölge düşman için işe yaramaz hâle getirilecekti. 9 Şubat'ta, Alman efsanelerindeki kötü cüce Alberich'in adı verilen yıkım programı başladı. İstihkâmcılar beş hafta boyunca evleri, kiliseleri ve köprüleri havaya uçurdu, meyve bahçelerini ve yol kenarındaki ağaçları kesti, kuyuları kapattı ya da kirletti, kavşakları mayınladı ve tuzaklar kurdu; siviller bölgeden çıkarıldı. Ordular grubunun komutanı Bavyera Veliahdı Rupprecht yıkımın boyutuna itiraz etti, ama itirazı dikkate alınmadı. Şubatın son günlerinde Almanlar Ancre üzerindeki ileri mevzilerinden çekilmeye başladı."
+      }
+    },
+    {
+      "date": "1917-02-09/1917-02-27",
+      "place": {"en": "Petrograd", "tr": "Petrograd"},
+      "front": "revolution",
+      "importance": 2,
+      "title": {"en": "Cold, hunger and strikes in Petrograd", "tr": "Petrograd'da soğuk, açlık ve grevler"},
+      "body": {
+        "en": "Russia's third war winter was one of its coldest. Frost and snowdrifts stranded trains, and the grain and fuel reaching Petrograd fell far short of what the swollen wartime capital needed. The problem was less a shortage of grain in the country than of transport and trust: peasants held on to their harvest rather than sell it for roubles that bought ever less. Bread queues formed in the night and lasted into the day, and police reports warned that the women who stood in them were ready to explode. On 9 February (27 January in Russia's calendar) the interior minister, Protopopov, had the leaders of the Workers' Group of the Central War Industries Committee arrested. They were moderate socialists who had been calling on workers to demonstrate when the Duma reopened, and their arrest removed the men most likely to restrain the strikers. When the Duma did reopen, on 27 February (14 February Old Style), tens of thousands of workers struck. The revolution Russians call “February” was days away, though by Western dates it would begin on 8 March.",
+        "tr": "Rusya'nın üçüncü savaş kışı en soğuklarından biriydi. Ayaz ve kar yığınları trenleri yollarda bıraktı; Petrograd'a ulaşan tahıl ve yakıt, savaşla nüfusu kabarmış başkentin ihtiyacının çok altında kaldı. Sorun ülkede tahıl bulunmamasından çok ulaşım ve güvenle ilgiliydi: Köylüler ürünlerini, gitgide daha az şey satın alan rubleler karşılığında satmak yerine ellerinde tutuyordu. Ekmek kuyrukları gece başlıyor, gün boyu sürüyordu; polis raporları bu kuyruklarda bekleyen kadınların patlamaya hazır olduğunu bildiriyordu. 9 Şubat'ta (Rus takvimiyle 27 Ocak) İçişleri Bakanı Protopopov, Merkezî Savaş Sanayii Komitesi'nin İşçi Grubu'nun liderlerini tutuklattı. Bunlar, Duma yeniden açıldığında işçileri gösteriye çağıran ılımlı sosyalistlerdi ve tutuklanmaları grevcileri dizginleyebilecek adamları ortadan kaldırdı. Duma 27 Şubat'ta (eski takvimle 14 Şubat) yeniden açıldığında on binlerce işçi greve çıktı. Rusların “Şubat” diye andığı devrime günler kalmıştı; ama Batı takvimine göre devrim 8 Mart'ta başlayacaktı."
+      }
+    },
+    {
+      "date": "1917-02-21",
+      "place": {"en": "The English Channel, off the Isle of Wight", "tr": "Manş Denizi, Wight Adası açıkları"},
+      "front": "humanitarian",
+      "importance": 1,
+      "title": {"en": "The sinking of the Mendi", "tr": "Mendi'nin batışı"},
+      "body": {
+        "en": "The troopship SS *Mendi* was carrying more than 800 men of the South African Native Labour Corps from Cape Town to France, where Black South Africans were employed in ports, on railways and in camps behind the lines; they were not allowed to bear arms. Early on the morning of 21 February, in thick fog south of the Isle of Wight, the much larger steamer *Darro* struck her amidships. The *Mendi* sank in about twenty minutes in the freezing water. The *Darro* did not stop to help, and 646 people died, most of them men of the Labour Corps. A later inquiry blamed the *Darro*'s master for going too fast in fog and for failing to assist. In South Africa the disaster became a symbol both of sacrifice and of injustice: the Black members of the Corps were refused the campaign medals given to white soldiers. The story that the men danced a “death drill” on the sinking deck, led by the Reverend Isaac Wauchope Dyobha, lives on in oral tradition.",
+        "tr": "Asker taşıyan SS *Mendi* gemisi, Güney Afrika Yerli İşçi Birliği'nden 800'ü aşkın adamı Cape Town'dan Fransa'ya götürüyordu; siyah Güney Afrikalılar orada cephe gerisindeki limanlarda, demiryollarında ve kamplarda çalıştırılıyor, silah taşımalarına izin verilmiyordu. 21 Şubat sabahı erken saatlerde, Wight Adası'nın güneyinde yoğun bir siste, çok daha büyük bir buharlı gemi olan *Darro*, Mendi'ye ortasından bindirdi. *Mendi* buz gibi suda yaklaşık yirmi dakikada battı. *Darro* yardım için durmadı; çoğu İşçi Birliği mensubu olmak üzere 646 kişi öldü. Sonradan yapılan soruşturma, *Darro*'nun kaptanını siste aşırı hız yapmakla ve yardım etmemekle suçladı. Güney Afrika'da facia hem fedakârlığın hem de adaletsizliğin simgesi oldu: Birliğin siyah üyelerine beyaz askerlere verilen sefer madalyaları verilmedi. Adamların Rahip Isaac Wauchope Dyobha önderliğinde batan güvertede bir “ölüm dansı” yaptığı hikâyesi sözlü gelenekte yaşamaya devam ediyor."
+      }
+    },
+    {
+      "date": "1917-02-22/1917-02-26",
+      "place": {"en": "Sannaiyat, the Shumran Bend and Kut al-Amara", "tr": "Sannaiyat, Şumran kıvrımı ve Kûtülamâre"},
+      "front": "mesopotamia",
+      "importance": 3,
+      "title": {"en": "Kut is retaken", "tr": "Kût geri alınıyor"},
+      "body": {
+        "en": "By mid-February Maude had cleared the south bank of the Tigris opposite Kut after weeks of hard fighting in mud and rain. Halil Pasha's Sixth Army, heavily outnumbered, still held the river and its lines at Sannaiyat on the north bank. On 22 February British and Indian infantry stormed the first Ottoman trenches at Sannaiyat, drawing the defenders' attention and reserves. Before dawn the next day, upstream beyond Kut at the Shumran Bend, men of the Norfolk Regiment and two Gurkha battalions rowed across the fast-flowing river in pontoon boats under fire. Once a foothold was won, engineers threw a bridge across, and by the afternoon a division was over. Threatened with encirclement, Halil ordered a general retreat. On 24 February the British reoccupied the ruins of Kut, where Townshend's army had surrendered ten months earlier. Their river gunboats chased the retreating Ottomans upstream and on 26 February recaptured the gunboat *Firefly*, lost in 1915. The road to Baghdad was open.",
+        "tr": "Şubat ortasına gelindiğinde Maude, çamur ve yağmur içinde haftalar süren ağır çarpışmalarla Kût'un karşısındaki güney kıyısını temizlemişti. Sayıca çok geride kalan Halil Paşa'nın 6. Ordusu nehri ve kuzey kıyıdaki Sannaiyat mevzilerini hâlâ tutuyordu. 22 Şubat'ta İngiliz ve Hint piyadeleri Sannaiyat'taki ilk Osmanlı siperlerine saldırarak savunanların dikkatini ve yedeklerini bu tarafa çekti. Ertesi gün şafaktan önce, Kût'un da ötesinde, nehrin yukarısındaki Şumran kıvrımında Norfolk Alayı'nın ve iki Gurka taburunun askerleri ateş altında hızlı akan nehri duba kayıklarıyla kürek çekerek geçti. Bir tutunma noktası kazanılınca istihkâmcılar nehre bir köprü kurdu; öğleden sonra bir tümen karşıya geçmişti. Kuşatılma tehlikesiyle karşılaşan Halil Paşa genel çekilme emri verdi. 24 Şubat'ta İngilizler, Townshend'in ordusunun on ay önce teslim olduğu Kût'un yıkıntılarını yeniden ele geçirdi. Nehir gambotları geri çekilen Osmanlıları yukarı doğru kovaladı ve 26 Şubat'ta 1915'te kaybedilen *Firefly* gambotunu geri aldı. Bağdat yolu açılmıştı."
+      }
+    },
+    {
+      "date": "1917-02-23/1917-02-24",
+      "place": {"en": "London and Washington", "tr": "Londra ve Washington"},
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {"en": "The telegram reaches Washington", "tr": "Telgraf Washington'a ulaşıyor"},
+      "body": {
+        "en": "For five weeks Captain Reginald Hall kept the Zimmermann telegram to himself. Using it meant solving two problems: proving it genuine, and hiding how Britain had read it, both because the Germans would change their codes and because the Americans would learn that Britain was reading their own diplomatic cables. A British agent in Mexico City obtained a copy of the version Bernstorff had forwarded to Mexico by commercial telegraph, in an older code that Room 40 could read in full. That gave Hall his cover story: the telegram had been found in Mexico. After the United States broke with Germany, Hall showed it to an official of the American embassy, and on 23 February the Foreign Secretary, Arthur Balfour, formally handed the text to the US ambassador, Walter Hines Page. Page cabled it to Washington on 24 February. Wilson was indignant and decided to make it public. He released it to the Associated Press, and on 1 March it was in the newspapers.",
+        "tr": "Deniz Albayı Reginald Hall beş hafta boyunca Zimmermann telgrafını kimseyle paylaşmadı. Telgrafı kullanmak iki sorunu çözmeyi gerektiriyordu: Gerçek olduğunu kanıtlamak ve İngiltere'nin onu nasıl okuduğunu gizlemek. Gizlilik şarttı, çünkü Almanlar şifrelerini değiştirebilir, Amerikalılar da İngiltere'nin kendi diplomatik kablolarını okuduğunu öğrenebilirdi. Mexico City'deki bir İngiliz ajanı, Bernstorff'un Meksika'ya ticari telgrafla ilettiği nüshanın bir kopyasını ele geçirdi; bu nüsha Room 40'ın tamamen okuyabildiği eski bir şifreyle yazılmıştı. Böylece Hall'un elinde bir örtü hikâyesi oldu: Telgraf Meksika'da bulunmuştu. ABD Almanya ile ilişkilerini kestikten sonra Hall telgrafı Amerikan büyükelçiliğinden bir yetkiliye gösterdi; 23 Şubat'ta Dışişleri Bakanı Arthur Balfour metni resmen ABD Büyükelçisi Walter Hines Page'e verdi. Page 24 Şubat'ta metni Washington'a telgrafla iletti. Öfkelenen Wilson telgrafı kamuoyuna açıklamaya karar verdi ve Associated Press ajansına verdi. Telgraf 1 Mart'ta gazetelerdeydi."
+      }
+    },
+    {
+      "date": "1917-02-25",
+      "place": {"en": "Off the south-west coast of Ireland", "tr": "İrlanda'nın güneybatı açıkları"},
+      "front": "naval",
+      "importance": 1,
+      "title": {"en": "The Laconia is sunk", "tr": "Laconia batırılıyor"},
+      "body": {
+        "en": "On the night of 25 February the Cunard liner *Laconia*, bound from New York to Liverpool, was torpedoed without warning off the Fastnet rock, near the south-west coast of Ireland. She carried some 290 passengers and crew. Most got away in the boats, but twelve people died, among them two American women from Chicago, Mary Hoy and her daughter Elizabeth, who died of exposure in a lifeboat during the cold night. On board was Floyd Gibbons, a correspondent of the *Chicago Tribune*, who had chosen the ship in the hope of witnessing a U-boat attack. His vivid report, cabled from Queenstown, was read across the United States within days. For many Americans the *Laconia* was exactly the kind of “overt act” Wilson had said he was waiting for. The sinking came a day before Wilson asked Congress for authority to arm merchant ships, and three days before he released the Zimmermann telegram.",
+        "tr": "25 Şubat gecesi New York'tan Liverpool'a giden Cunard yolcu gemisi *Laconia*, İrlanda'nın güneybatı kıyısına yakın Fastnet kayalığı açıklarında uyarısız torpillendi. Gemide yolcu ve mürettebat olarak 290 kadar kişi vardı. Çoğu filikalara binerek kurtuldu, ama on iki kişi öldü; aralarında Chicago'lu iki Amerikalı kadın, Mary Hoy ve kızı Elizabeth de vardı: Soğuk gecede bir filikada donarak öldüler. Gemide, bir denizaltı saldırısına tanık olmak umuduyla bu gemiyi seçen *Chicago Tribune* muhabiri Floyd Gibbons da bulunuyordu. Queenstown'dan telgrafla gönderdiği canlı haber, birkaç gün içinde bütün ABD'de okundu. Pek çok Amerikalıya göre *Laconia*, tam da Wilson'ın beklediğini söylediği türden bir “açık eylem”di. Batış, Wilson'ın ticaret gemilerini silahlandırma yetkisi istemek için Kongre'ye çıkmasından bir gün, Zimmermann telgrafını açıklamasından üç gün önce gerçekleşti."
+      }
+    },
+    {
+      "date": "1917-02-26",
+      "place": {"en": "Washington, Congress", "tr": "Washington, Kongre"},
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {"en": "Wilson asks to arm American ships", "tr": "Wilson Amerikan gemilerini silahlandırmak istiyor"},
+      "body": {
+        "en": "On 26 February Wilson went before Congress again. The U-boats, he said, had not yet committed the “overt act” he had spoken of, but American ships were staying in port for fear of them, and trade was being strangled. He asked for authority to arm merchant ships and to use “any other instrumentalities or methods” needed to protect American ships and lives at sea, insisting that he was not proposing war. On 1 March, the day the Zimmermann telegram appeared in the newspapers, the House of Representatives passed the Armed Ship Bill by a huge majority. In the Senate, however, a small group of anti-war senators, led by Robert La Follette of Wisconsin and George Norris of Nebraska, talked the bill out until the session expired on 4 March. It was the last attempt to secure “armed neutrality” through Congress. Wilson armed the ships on his own authority in March, and within six weeks of this speech the United States was at war.",
+        "tr": "26 Şubat'ta Wilson yeniden Kongre'nin karşısına çıktı. Denizaltıların sözünü ettiği “açık eylemi” henüz gerçekleştirmediğini, ama Amerikan gemilerinin onlardan korktuğu için limanlarda beklediğini ve ticaretin boğulduğunu söyledi. Ticaret gemilerini silahlandırmak ve denizlerde Amerikan gemilerini ve canlarını korumak için gereken “başka her türlü araç ve yöntemi” kullanmak üzere yetki istedi; savaş önermediğinde ise ısrar ediyordu. Zimmermann telgrafının gazetelerde çıktığı gün olan 1 Mart'ta Temsilciler Meclisi Silahlı Gemi Yasası'nı ezici bir çoğunlukla kabul etti. Senato'da ise Wisconsin'den Robert La Follette ve Nebraska'dan George Norris'in önderliğindeki küçük bir savaş karşıtı senatör grubu, dönem 4 Mart'ta sona erene kadar konuşarak yasayı engelledi. Bu, Kongre eliyle “silahlı tarafsızlık” sağlamaya yönelik son girişimdi. Wilson martta gemileri kendi yetkisiyle silahlandırdı; bu konuşmadan sonraki altı hafta içinde ABD savaşa girmişti."
+      }
+    },
+    {
+      "date": "1917-02-26/1917-02-27",
+      "place": {"en": "Calais", "tr": "Calais"},
+      "front": "western",
+      "importance": 2,
+      "title": {"en": "The Calais conference puts Haig under Nivelle", "tr": "Calais konferansı Haig'i Nivelle'in emrine veriyor"},
+      "body": {
+        "en": "Lloyd George had lost faith in Sir Douglas Haig after the slaughter of the Somme, and he was captivated by Nivelle's promise of a quick breakthrough. At a conference at Calais on 26–27 February, officially called to discuss problems on the French railways, the French unveiled, with Lloyd George's prior approval, a plan to place the British armies in France under Nivelle's command, with Haig reduced to little more than an administrator. Haig and the Chief of the Imperial General Staff, Sir William Robertson, had not been warned and were furious. After a night of argument a compromise was reached: for the coming offensive only, Haig would follow Nivelle's general directions, but he kept the right to appeal to London if he believed his army was endangered. The episode poisoned relations between Lloyd George and his generals for the rest of the war. It also tied the British to an offensive whose plan the Germans were about to upset by retreating to the Hindenburg Line.",
+        "tr": "Lloyd George, Somme'daki kıyımdan sonra Sir Douglas Haig'e güvenini yitirmiş, Nivelle'in hızlı bir yarma vaadine ise kapılmıştı. Resmî olarak Fransız demiryollarındaki sorunları görüşmek üzere 26–27 Şubat'ta Calais'de toplanan bir konferansta Fransızlar, Lloyd George'un önceden onayladığı bir planı ortaya koydu: Fransa'daki İngiliz orduları Nivelle'in komutasına verilecek, Haig ise neredeyse bir idareciye dönüşecekti. Önceden haberdar edilmeyen Haig ve İmparatorluk Genelkurmay Başkanı Sir William Robertson öfkeden kudurdu. Bir gece süren tartışmanın ardından bir uzlaşmaya varıldı: Haig yalnızca yaklaşan taarruz süresince Nivelle'in genel direktiflerine uyacak, ama ordusunun tehlikeye atıldığına inanırsa Londra'ya başvurma hakkını koruyacaktı. Olay, savaşın geri kalanı boyunca Lloyd George ile generalleri arasındaki ilişkileri zehirledi. Aynı zamanda İngilizleri, Almanların Hindenburg Hattı'na çekilerek planını bozmak üzere olduğu bir taarruza bağladı."
+      }
+    }
+  ],
+
+  "fronts": [
+    {"front": "western", "text": {
+      "en": "The Germans were stripping and wrecking the salient they meant to abandon, and on the Ancre they had begun to pull back. The British were preparing an April offensive at Arras and Vimy Ridge, and the French, under Nivelle, a great attack on the Aisne.",
+      "tr": "Almanlar bırakmayı planladıkları çıkıntıyı boşaltıp yakıp yıkıyor, Ancre'de ise geri çekilmeye başlamış bulunuyordu. İngilizler Arras ve Vimy Sırtı'nda bir nisan taarruzuna, Nivelle komutasındaki Fransızlar ise Aisne'de büyük bir saldırıya hazırlanıyordu."}},
+    {"front": "eastern", "text": {
+      "en": "The Russian front was frozen and quiet, but behind it the army was short of food and boots, and desertion was rising. In Moldavia the Romanian army was being rebuilt with French help, while typhus swept through the crowded province.",
+      "tr": "Rus cephesi donmuş ve sessizdi; ama cephe gerisinde ordu yiyecek ve postal sıkıntısı çekiyor, askerler arasında firarlar giderek artıyordu. Boğdan'da Romen ordusu Fransız yardımıyla yeniden kuruluyor, kalabalık eyaleti ise tifüs kasıp kavuruyordu."}},
+    {"front": "mesopotamia", "text": {
+      "en": "After the fall of Kut, the Ottoman Sixth Army was retreating up the Tigris toward Baghdad, harried by British cavalry and gunboats. Maude paused briefly to bring up supplies and then pressed on; he would reach the capital of Ottoman Iraq on 11 March.",
+      "tr": "Kût'un düşüşünden sonra Osmanlı 6. Ordusu, İngiliz süvarilerinin ve gambotlarının takibi altında Dicle boyunca Bağdat'a doğru çekiliyordu. Maude ikmal getirmek için kısa bir mola verdi, sonra ilerlemeyi sürdürdü; 11 Mart'ta Osmanlı Irak'ının başkentine ulaşacaktı."}},
+    {"front": "palestine", "text": {
+      "en": "The British railway and water pipeline were nearing the Palestine frontier, and General Murray's Eastern Force was preparing to attack Gaza in March. The Ottomans, reinforced, were digging in around the town under Kress von Kressenstein.",
+      "tr": "İngiliz demiryolu ve su borusu Filistin sınırına yaklaşıyor, General Murray'nin Doğu Kuvvetleri martta Gazze'ye saldırmaya hazırlanıyordu. Takviye alan Osmanlı birlikleri ise Kress von Kressenstein komutasında şehrin çevresinde ve doğusundaki sırtlarda mevziye giriyordu."}},
+    {"front": "arabia", "text": {
+      "en": "From Wejh, Faisal's tribesmen and British officers such as Stewart Newcombe and Herbert Garland began raiding the Hejaz Railway north of Medina, blowing up track and culverts. Fahreddin Pasha's garrison repaired the damage, and trains still ran to the holy city.",
+      "tr": "Vech'ten hareket eden Faysal'ın aşiret savaşçıları ile Stewart Newcombe ve Herbert Garland gibi İngiliz subaylar Medine'nin kuzeyinde Hicaz Demiryolu'na baskınlar düzenleyerek rayları ve menfezleri havaya uçurmaya başladı. Fahreddin Paşa'nın garnizonu hasarı onarıyor, trenler mukaddes şehre işlemeyi sürdürüyordu."}},
+    {"front": "naval", "text": {
+      "en": "The unrestricted U-boat campaign was in full swing, sinking about half a million tons of shipping in its first month. Neutral sailings to Britain had fallen sharply, and the Admiralty's patrols and decoy ships could not stem the losses.",
+      "tr": "Sınırsız denizaltı savaşı bütün hızıyla sürüyor, daha ilk ayında yaklaşık yarım milyon tonluk gemi batırıyordu. İngiltere'ye giden tarafsız gemilerin sayısı keskin biçimde düşmüştü; Amirallik Dairesi'nin devriyeleri ve tuzak gemileri ise kayıpları durdurmaya hiç yetmiyordu."}},
+    {"front": "caucasus", "text": {
+      "en": "The mountain front stayed frozen all winter. The Russians held a wide belt of eastern Anatolia from Trabzon to Erzincan, but the discipline of their army was beginning to fray, while the Ottoman Second and Third Armies, weakened by cold and typhus, waited for spring.",
+      "tr": "Dağlık cephe kış boyunca donmuş hâlde kaldı. Ruslar Trabzon'dan Erzincan'a uzanan geniş bir Doğu Anadolu şeridini tutuyordu, ama ordularının disiplini çözülmeye başlamıştı; soğuk ve tifüsle zayıflamış Osmanlı 2. ve 3. Orduları ise baharı bekliyordu."}}
+  ],
+
+  "ottoman": {
+    "title": {"en": "Talat takes the helm, and Kut is lost", "tr": "Talat Paşa dümende, Kût elden çıkıyor"},
+    "body": {
+      "en": "February 1917 brought a change at the top in Istanbul and a heavy blow on the Tigris.\n\nOn 4 February Talat Pasha became Grand Vizier. For the first time the leader of the Committee of Union and Progress formally headed the government, with Enver as Minister of War and Cemal governing Syria as commander of the Fourth Army. Talat, a man of modest origins and a skilled political manager, was very different from the aristocratic Said Halim, and his cabinet promised firmer control of food supply and finance. As interior minister he had directed the deportations of the Armenians in 1915; in May of that year Britain, France and Russia had declared that they would hold the members of the Ottoman government personally responsible for the massacres.\n\nThe blow was Kut. On 23–24 February Maude's army crossed the Tigris at Shumran and forced Halil Pasha's outnumbered Sixth Army to abandon the lines it had held for almost a year. The town whose capture in April 1916 had been celebrated as the empire's greatest victory since Gallipoli was lost again, and the retreat toward Baghdad began. The XIII Corps, far away in Persia, would be called back too late to help. Ottoman soldiers had fought stubbornly, but they could not match Maude's numbers, artillery and river transport.\n\nThe break between the United States and Germany did not extend to the Ottoman Empire. The American embassy in Istanbul stayed open, and American missionaries, schools and relief workers carried on. The Ottoman government would break off relations only in April, and the two countries never went to war with each other.\n\nAt home the winter went on. Istanbul's bread depended on grain hauled over an overstretched railway from Anatolia, and prices kept climbing. In Syria and Lebanon, the famine deepened.",
+      "tr": "Şubat 1917, İstanbul'da en üst düzeyde bir değişiklik ve Dicle'de ağır bir darbe getirdi.\n\n4 Şubat'ta Talat Paşa sadrazam oldu. İlk kez İttihat ve Terakki Cemiyeti'nin lideri hükûmetin başına resmen geçiyordu; Enver Harbiye Nazırı, Cemal ise 4. Ordu Komutanı olarak Suriye'nin yöneticisiydi. Mütevazı bir aileden gelen ve usta bir siyaset yöneticisi olan Talat, aristokrat Said Halim Paşa'dan çok farklıydı; kabinesi iaşe ve maliyenin daha sıkı yönetileceği sözünü verdi. Talat, Dahiliye Nazırı olarak 1915'te Ermeni tehcirini yönetmişti; İngiltere, Fransa ve Rusya aynı yılın mayısında yaptıkları ortak açıklamada katliamlardan Osmanlı hükûmetinin üyelerini şahsen sorumlu tutacaklarını bildirmişti.\n\nDarbe Kût'tan geldi. 23–24 Şubat'ta Maude'un ordusu Dicle'yi Şumran'da geçti ve sayıca çok geride kalan Halil Paşa'nın 6. Ordusu'nu neredeyse bir yıldır tuttuğu hatları bırakmaya zorladı. Nisan 1916'da alınışı Çanakkale'den bu yana imparatorluğun en büyük zaferi olarak kutlanan şehir yeniden kaybedildi ve Bağdat'a doğru çekilme başladı. Çok uzakta, İran'da bulunan XIII. Kolordu geri çağrıldığında yardım için artık çok geç olacaktı. Osmanlı askerleri inatla savaşmıştı, ama Maude'un sayısına, topçusuna ve nehir taşımacılığına denk gelemediler.\n\nABD ile Almanya arasındaki kopuş Osmanlı Devleti'ni kapsamadı. Amerika'nın İstanbul büyükelçiliği açık kaldı; Amerikan misyonerleri, okulları ve yardım görevlileri çalışmayı sürdürdü. Osmanlı hükûmeti ilişkileri ancak nisanda kesecekti ve iki ülke hiçbir zaman birbiriyle savaşmadı.\n\nİç cephede kış sürüyordu. İstanbul'un ekmeği, Anadolu'dan aşırı yüklenmiş bir demiryoluyla taşınan tahıla bağlıydı ve fiyatlar tırmanmaya devam ediyordu. Suriye'de ve Lübnan'da kıtlık derinleşti."
+    }
+  },
+
+  "voices": [],
+
+  "historians": [
+    {"historian": "David Stevenson", "work": "1917: War, Peace, and Revolution (2017)",
+     "text": {
+      "en": "Stevenson sees the first months of 1917 as the hinge of the war. Germany's U-boat decision, taken to win quickly, instead drew in the United States, whose money, ships and eventually soldiers outweighed anything Russia's collapse would give the Central Powers. He stresses how narrowly the gamble failed: the U-boats came close to their targets in the spring before convoys turned the tide. In his account, the choices made in Berlin and Washington that winter shaped the rest of the war and the peace that followed.",
+      "tr": "Stevenson, 1917'nin ilk aylarını savaşın dönüm noktası olarak görür. Almanya'nın hızlı bir zafer için aldığı denizaltı kararı bunun yerine ABD'yi savaşa çekti; ABD'nin parası, gemileri ve sonunda askerleri, Rusya'nın çöküşünün İttifak Devletlerine kazandıracağı her şeyden ağır bastı. Kumarın ne kadar kıl payı kaybedildiğini vurgular: Denizaltılar ilkbaharda hedeflerine çok yaklaştı, sonra konvoylar dengeyi değiştirdi. Ona göre o kış Berlin'de ve Washington'da yapılan seçimler savaşın geri kalanını ve ardından gelen barışı biçimlendirdi."}},
+    {"historian": "Charles Townshend", "work": "When God Made Hell: The British Invasion of Mesopotamia and the Creation of Iraq, 1914–1921 (2010)",
+     "text": {
+      "en": "Townshend presents Maude's campaign as a triumph of organisation more than of generalship. The humiliation of Kut had forced Britain to pour men, steamers, railways and money into Mesopotamia, and Maude used this overwhelming material advantage with methodical patience. The recapture of Kut, Townshend argues, restored British prestige in the East, but it also drew Britain deeper into a costly campaign whose purpose was shifting from protecting oil and India to seizing Baghdad and, in the end, ruling Iraq.",
+      "tr": "Townshend, Maude'un harekâtını komutanlıktan çok örgütlenmenin zaferi olarak sunar. Kût'taki aşağılanma İngiltere'yi Irak'a asker, nehir gemisi, demiryolu ve para yağdırmaya zorlamıştı; Maude bu ezici maddi üstünlüğü yöntemli bir sabırla kullandı. Townshend'e göre Kût'un geri alınması İngiltere'nin Doğu'daki prestijini onardı, ama onu amacı petrolü ve Hindistan'ı korumaktan Bağdat'ı ele geçirmeye ve sonunda Irak'ı yönetmeye kayan pahalı bir harekâtın daha da içine çekti."}},
+    {"historian": "Orlando Figes", "work": "A People's Tragedy: The Russian Revolution 1891–1924 (1996)",
+     "text": {
+      "en": "Figes argues that Petrograd's bread crisis was caused not by a lack of grain in Russia but by the breakdown of trade between town and country. Inflation and the shortage of manufactured goods gave peasants no reason to sell, the railways could not carry what they did sell, and the government's clumsy attempts at requisitioning made things worse. The hungry queues of the capital, full of soldiers' wives, turned economic grievance into political anger against a regime that seemed unable to feed its people.",
+      "tr": "Figes, Petrograd'daki ekmek krizinin Rusya'da tahıl bulunmamasından değil, şehir ile köy arasındaki ticaretin çökmesinden kaynaklandığını savunur. Enflasyon ve mamul mal kıtlığı köylülere ürünlerini satmaları için hiçbir neden bırakmıyor, demiryolları satılanı taşıyamıyor, hükûmetin beceriksiz el koyma girişimleri ise durumu kötüleştiriyordu. Başkentin asker eşleriyle dolu aç kuyrukları, ekonomik şikâyeti halkını doyuramayan bir rejime karşı siyasi öfkeye dönüştürdü."}},
+    {"historian": "Edward J. Erickson", "work": "Ordered to Die: A History of the Ottoman Army in the First World War (2001)",
+     "text": {
+      "en": "Erickson, who draws on Ottoman military records, credits the Sixth Army with a stubborn and skilful defence of the Tigris against heavy odds. He blames the defeat less on the soldiers than on strategic choices made in Istanbul: sending the XIII Corps into Persia in 1916 for doubtful gains, and keeping good divisions in Europe while the empire's own fronts were starved of men. In his view the loss of Kut, and then of Baghdad, followed from overstretch rather than collapse.",
+      "tr": "Osmanlı askerî kayıtlarından yararlanan Erickson, 6. Ordu'nun Dicle'yi ağır şartlar altında inatla ve ustalıkla savunduğunu kabul eder. Yenilgiyi askerlerden çok İstanbul'da yapılan stratejik tercihlere bağlar: 1916'da şüpheli kazançlar uğruna XIII. Kolordu'nun İran'a gönderilmesine ve imparatorluğun kendi cepheleri asker sıkıntısı çekerken iyi tümenlerin Avrupa'da tutulmasına. Ona göre önce Kût'un, ardından Bağdat'ın kaybı bir çöküşün değil, gücün aşırı yayılmasının sonucuydu."}}
+  ],
+
+  "numbers": [
+    {"label": {"en": "Shipping sunk by U-boats in February 1917", "tr": "Şubat 1917'de denizaltıların batırdığı gemi tonajı"},
+     "value": {"en": "about 500,000 tons", "tr": "yaklaşık 500.000 ton"},
+     "note": {"en": "Figures differ between sources. Losses rose further in March and peaked at over 800,000 tons in April.", "tr": "Rakamlar kaynaktan kaynağa değişir. Kayıplar martta daha da arttı ve nisanda 800.000 tonu aşarak zirveye ulaştı."}},
+    {"label": {"en": "Deaths in the sinking of the Mendi, 21 February", "tr": "Mendi'nin batışında ölenler, 21 Şubat"},
+     "value": {"en": "646", "tr": "646"},
+     "note": {"en": "Most were Black South African members of the Native Labour Corps.", "tr": "Çoğu Yerli İşçi Birliği'nin siyah Güney Afrikalı üyeleriydi."}},
+    {"label": {"en": "Deaths when the Laconia was torpedoed, 25 February", "tr": "Laconia torpillendiğinde ölenler, 25 Şubat"},
+     "value": {"en": "12, including two American women", "tr": "12; aralarında iki Amerikalı kadın"}},
+    {"label": {"en": "Time between Townshend's surrender at Kut and its recapture", "tr": "Townshend'in Kût'ta teslim olmasıyla şehrin geri alınması arasındaki süre"},
+     "value": {"en": "just under ten months (29 April 1916 to 24 February 1917)", "tr": "on aydan biraz az (29 Nisan 1916 – 24 Şubat 1917)"}},
+    {"label": {"en": "The Alberich demolition programme", "tr": "Alberich yıkım programı"},
+     "value": {"en": "35 days, from 9 February", "tr": "9 Şubat'tan başlayarak 35 gün"},
+     "note": {"en": "It prepared the German retreat to the Hindenburg Line in mid-March.", "tr": "Mart ortasındaki Alman çekilmesini hazırladı."}},
+    {"label": {"en": "US House of Representatives vote on the Armed Ship Bill, 1 March", "tr": "ABD Temsilciler Meclisi'nde Silahlı Gemi Yasası oylaması, 1 Mart"},
+     "value": {"en": "403 to 13", "tr": "13'e karşı 403"},
+     "note": {"en": "The bill then died in the Senate, talked out by a small group of opponents.", "tr": "Yasa ardından Senato'da, küçük bir muhalif grubun uzun konuşmalarıyla engellendi."}},
+    {"label": {"en": "Gap between the Russian and Western calendars", "tr": "Rus ve Batı takvimleri arasındaki fark"},
+     "value": {"en": "13 days", "tr": "13 gün"},
+     "note": {"en": "The Duma reopened on 27 February by Western dates, which was 14 February in Russia.", "tr": "Duma Batı takvimine göre 27 Şubat'ta, Rus takvimine göre 14 Şubat'ta yeniden açıldı."}}
+  ],
+
+  "quotes": [
+    {"speaker": {"en": "Woodrow Wilson, address to Congress breaking off relations with Germany", "tr": "Woodrow Wilson, Almanya ile ilişkileri kestiğini açıkladığı Kongre konuşması"},
+     "text": {
+      "en": "I refuse to believe that it is the intention of the German authorities to do in fact what they have warned us they will feel at liberty to do… Only actual overt acts on their part can make me believe it even now.",
+      "tr": "Alman makamlarının, bize yapmakta kendilerini serbest hissedeceklerini bildirdikleri şeyi fiilen yapmak niyetinde olduklarına inanmayı reddediyorum… Şu anda bile buna beni ancak onların fiilî, açık eylemleri inandırabilir."},
+     "date": "1917-02-03",
+     "source": "Wilson's address to a joint session of Congress, 3 February 1917 (A. S. Link (ed.), The Papers of Woodrow Wilson, vol. 41)",
+     "reliability": "documented"},
+    {"speaker": {"en": "Nigel de Grey of Room 40, to Captain Hall, as he later remembered it", "tr": "Room 40'tan Nigel de Grey, sonradan hatırladığı şekliyle Deniz Albayı Hall'a"},
+     "text": {
+      "en": "Do you want to bring America into the war?",
+      "tr": "Amerika'yı savaşa sokmak ister misiniz?"},
+     "date": "1917-01-17",
+     "source": "De Grey's later recollection, quoted in W. M. James, The Eyes of the Navy (1955), and B. W. Tuchman, The Zimmermann Telegram (1958)",
+     "reliability": "memoir"},
+    {"speaker": {"en": "Arthur Zimmermann, closing lines of the telegram to Mexico", "tr": "Arthur Zimmermann, Meksika'ya telgrafın son satırları"},
+     "text": {
+      "en": "Please call the President's attention to the fact that the ruthless employment of our submarines now offers the prospect of compelling England in a few months to make peace.",
+      "tr": "Lütfen Başkan'ın dikkatini, denizaltılarımızın acımasızca kullanılmasının artık İngiltere'yi birkaç ay içinde barışa zorlama imkânı sunduğu gerçeğine çekiniz."},
+     "original": "…daß rücksichtslose Anwendung unserer U-Boote jetzt Aussicht bietet, England in wenigen Monaten zum Frieden zu zwingen.",
+     "date": "1917-01-16",
+     "source": "The Zimmermann telegram, 16 January 1917; decoded text handed to Ambassador Page on 23 February and cabled to Washington on 24 February",
+     "reliability": "documented"},
+    {"speaker": {"en": "Woodrow Wilson, asking Congress for authority to arm merchant ships", "tr": "Woodrow Wilson, ticaret gemilerini silahlandırmak için Kongre'den yetki isterken"},
+     "text": {
+      "en": "I am not now proposing or contemplating war or any steps that need lead to it.",
+      "tr": "Şu anda ne savaş öneriyorum ne de savaşı ya da ona yol açması gereken herhangi bir adımı düşünüyorum."},
+     "date": "1917-02-26",
+     "source": "Wilson's address to a joint session of Congress, 26 February 1917 (The Papers of Woodrow Wilson, vol. 41)",
+     "reliability": "documented"}
+  ],
+
+  "factcheck": [
+    {"claim": {"en": "The February Revolution happened in February.", "tr": "Şubat Devrimi şubatta oldu."},
+     "verdict": "misleading",
+     "explanation": {
+      "en": "Russia used the Julian calendar, 13 days behind the Western one. The strikes and mutiny that toppled the Tsar began on 23 February by Russian reckoning, which was 8 March in the West, and Nicholas II abdicated on 2 March, which was 15 March. In the Western February of 1917 Petrograd saw hunger, strikes and arrests, the prelude to the revolution, but not the revolution itself. Russia adopted the Western calendar only in February 1918.",
+      "tr": "Rusya, Batı takviminden 13 gün geride olan Jülyen takvimini kullanıyordu. Çar'ı deviren grevler ve isyan Rus takvimine göre 23 Şubat'ta, Batı takvimine göre ise 8 Mart'ta başladı; II. Nikolay, Rus takvimiyle 2 Mart'ta, yani 15 Mart'ta tahttan çekildi. Petrograd, 1917'nin Batı takvimine göre şubat ayında açlık, grevler ve tutuklamalar yaşadı; bunlar devrimin habercisiydi, ama devrimin kendisi değildi. Rusya Batı takvimine ancak Şubat 1918'de geçti."}},
+    {"claim": {"en": "The Zimmermann telegram was a British forgery.", "tr": "Zimmermann telgrafı bir İngiliz sahtekârlığıydı."},
+     "verdict": "false",
+     "explanation": {
+      "en": "When the text appeared on 1 March, many Americans, especially opponents of war and German-Americans, suspected a British trick. But on 3 March Zimmermann himself admitted to an American journalist in Berlin that it was genuine, and the German Foreign Office's own records confirm it. What Britain did disguise was how it had obtained the message, since revealing Room 40's work, and its reading of American cables, would have been costly.",
+      "tr": "Metin 1 Mart'ta yayımlandığında, başta savaş karşıtları ve Alman kökenli Amerikalılar olmak üzere pek çok Amerikalı bunun bir İngiliz oyunu olduğundan şüphelendi. Ama 3 Mart'ta Zimmermann'ın kendisi Berlin'de bir Amerikalı gazeteciye telgrafın gerçek olduğunu kabul etti; Alman Dışişleri Bakanlığı'nın kendi kayıtları da bunu doğrular. İngiltere'nin gizlediği şey, mesajı nasıl ele geçirdiğiydi; çünkü Room 40'ın çalışmasını ve Amerikan kablolarının okunduğunu açığa vurmak pahalıya patlayabilirdi."}},
+    {"claim": {"en": "The Germans fell back to the Hindenburg Line because the Allies had beaten them.", "tr": "Almanlar İtilaf Devletlerine yenildikleri için Hindenburg Hattı'na çekildi."},
+     "verdict": "misleading",
+     "explanation": {
+      "en": "The withdrawal was planned, not forced. After the losses of the Somme, Hindenburg and Ludendorff decided in the autumn of 1916 to build a shorter, stronger line in the rear, to free divisions for reserve and avoid another battle of attrition on poor ground. The retreat, prepared by the Alberich demolitions from 9 February and carried out in March, was a skilful defensive move, though it was also an admission of how much the Somme had cost the German army.",
+      "tr": "Çekilme zorla değil, planlanarak yapıldı. Somme'daki kayıplardan sonra Hindenburg ve Ludendorff, yedek tümen ayırabilmek ve elverişsiz arazide yeni bir yıpratma muharebesinden kaçınmak için 1916 sonbaharında geride daha kısa ve daha güçlü bir hat kurmaya karar verdi. 9 Şubat'tan itibaren Alberich yıkımlarıyla hazırlanan ve martta uygulanan çekilme ustaca bir savunma hamlesiydi; ama aynı zamanda Somme'un Alman ordusuna ne kadar pahalıya mal olduğunun bir itirafıydı."}}
+  ],
+
+  "people": [
+    {"name": {"en": "Woodrow Wilson", "tr": "Woodrow Wilson"},
+     "role": {"en": "US President; broke off relations with Germany on 3 February but still hoped to avoid war", "tr": "ABD Başkanı; 3 Şubat'ta Almanya ile ilişkileri kesti, ama savaştan hâlâ kaçınmayı umuyordu"}},
+    {"name": {"en": "Count Johann von Bernstorff", "tr": "Kont Johann von Bernstorff"},
+     "role": {"en": "German ambassador in Washington; handed his passports on 3 February", "tr": "Almanya'nın Washington Büyükelçisi; 3 Şubat'ta pasaportları eline verildi"}},
+    {"name": {"en": "William Reginald Hall", "tr": "William Reginald Hall"},
+     "role": {"en": "Director of British Naval Intelligence, a captain nicknamed “Blinker”; chose when and how to reveal the telegram", "tr": "“Blinker” lakaplı deniz albayı, İngiliz Deniz İstihbaratı Direktörü; telgrafı ne zaman ve nasıl açıklayacağını o seçti"}},
+    {"name": {"en": "Nigel de Grey", "tr": "Nigel de Grey"},
+     "role": {"en": "Room 40 codebreaker, a publisher before the war; helped decode the telegram", "tr": "Savaştan önce yayıncı olan Room 40 şifre çözücüsü; telgrafın çözülmesine katkıda bulundu"}},
+    {"name": {"en": "William Montgomery", "tr": "William Montgomery"},
+     "role": {"en": "Presbyterian minister and translator of German theology; worked on the telegram in Room 40", "tr": "Presbiteryen rahip ve Alman teolojisi çevirmeni; Room 40'ta telgraf üzerinde çalıştı"}},
+    {"name": {"en": "Walter Hines Page", "tr": "Walter Hines Page"},
+     "role": {"en": "US ambassador in London; received the decoded telegram on 23 February and cabled it home", "tr": "ABD'nin Londra Büyükelçisi; çözülmüş telgrafı 23 Şubat'ta teslim aldı ve ülkesine iletti"}},
+    {"name": {"en": "Arthur Balfour", "tr": "Arthur Balfour"},
+     "role": {"en": "British Foreign Secretary; formally handed the Zimmermann telegram to the Americans", "tr": "İngiltere Dışişleri Bakanı; Zimmermann telgrafını resmen Amerikalılara verdi"}},
+    {"name": {"en": "Talat Pasha", "tr": "Talat Paşa"},
+     "role": {"en": "Unionist leader and interior minister since 1913; became Grand Vizier on 4 February", "tr": "İttihatçı lider, 1913'ten beri Dahiliye Nazırı; 4 Şubat'ta sadrazam oldu"}},
+    {"name": {"en": "Frederick Stanley Maude", "tr": "Frederick Stanley Maude"},
+     "role": {"en": "British commander in Mesopotamia; crossed the Tigris at Shumran and retook Kut", "tr": "Irak'taki İngiliz komutan; Dicle'yi Şumran'da geçti ve Kût'u geri aldı"}},
+    {"name": {"en": "Halil Pasha (Kut)", "tr": "Halil Paşa (Kut)"},
+     "role": {"en": "Commander of the Ottoman Sixth Army; forced to abandon Kut and retreat toward Baghdad", "tr": "Osmanlı 6. Ordu Komutanı; Kût'u bırakıp Bağdat'a doğru çekilmek zorunda kaldı"}},
+    {"name": {"en": "Crown Prince Rupprecht of Bavaria", "tr": "Bavyera Veliahdı Rupprecht"},
+     "role": {"en": "German army group commander who objected to the scale of the Alberich demolitions", "tr": "Alberich yıkımlarının boyutuna itiraz eden Alman ordular grubu komutanı"}},
+    {"name": {"en": "Alexander Protopopov", "tr": "Aleksandr Protopopov"},
+     "role": {"en": "Russian interior minister; had the Workers' Group arrested on 9 February", "tr": "Rus İçişleri Bakanı; 9 Şubat'ta İşçi Grubu'nu tutuklattı"}}
+  ],
+
+  "glossary": [
+    {"term": {"en": "Armed neutrality", "tr": "Silahlı tarafsızlık"},
+     "definition": {"en": "Arming a neutral country's merchant ships so that they can defend themselves, without declaring war.", "tr": "Tarafsız bir ülkenin, savaş ilan etmeden, ticaret gemilerini kendilerini savunabilecek biçimde silahlandırması."}},
+    {"term": {"en": "Q-ship", "tr": "Q-gemisi (tuzak gemi)"},
+     "definition": {"en": "A warship disguised as an unarmed merchant vessel, used to lure U-boats to the surface and then open fire on them.", "tr": "Silahsız bir ticaret gemisi kılığına sokulmuş savaş gemisi; denizaltıları su yüzüne çekip ardından ateş açmak için kullanılırdı."}},
+    {"term": {"en": "Convoy", "tr": "Konvoy"},
+     "definition": {"en": "A group of merchant ships sailing together under the protection of warships; adopted by Britain from the spring and summer of 1917, it proved the answer to the U-boat.", "tr": "Savaş gemilerinin koruması altında birlikte seyreden ticaret gemileri grubu; İngiltere'nin 1917 ilkbahar ve yazından itibaren benimsediği bu yöntem denizaltıya karşı çözüm oldu."}},
+    {"term": {"en": "Grand Vizier (Sadrazam)", "tr": "Sadrazam"},
+     "definition": {"en": "The head of the Ottoman government, appointed by the Sultan; in 1917 the office passed to the Unionist leader Talat.", "tr": "Padişah tarafından atanan Osmanlı hükûmetinin başı; 1917'de bu makam İttihatçı lider Talat'a geçti."}},
+    {"term": {"en": "Old Style / New Style", "tr": "Eski takvim / Yeni takvim"},
+     "definition": {"en": "Russia's Julian calendar (Old Style) ran 13 days behind the Western Gregorian calendar (New Style) until February 1918.", "tr": "Rusya'nın Jülyen takvimi (eski takvim), Şubat 1918'e kadar Batı'nın Gregoryen takviminden (yeni takvim) 13 gün geride kaldı."}}
+  ],
+
+  "sources": [
+    {"type": "book", "author": "Barbara W. Tuchman", "title": "The Zimmermann Telegram", "year": "1958", "publisher": "Viking"},
+    {"type": "book", "author": "Thomas Boghardt", "title": "The Zimmermann Telegram: Intelligence, Diplomacy, and America's Entry into World War I", "year": "2012", "publisher": "Naval Institute Press"},
+    {"type": "book", "author": "Patrick Beesly", "title": "Room 40: British Naval Intelligence 1914–18", "year": "1982", "publisher": "Hamish Hamilton"},
+    {"type": "book", "author": "William James", "title": "The Eyes of the Navy: A Biographical Study of Admiral Sir Reginald Hall", "year": "1955", "publisher": "Methuen"},
+    {"type": "book", "author": "Burton J. Hendrick", "title": "The Life and Letters of Walter H. Page", "year": "1922", "publisher": "Doubleday, Page"},
+    {"type": "book", "author": "John Milton Cooper Jr.", "title": "Woodrow Wilson: A Biography", "year": "2009", "publisher": "Alfred A. Knopf"},
+    {"type": "book", "author": "Arthur S. Link (ed.)", "title": "The Papers of Woodrow Wilson, vol. 41", "year": "1983", "publisher": "Princeton University Press"},
+    {"type": "book", "author": "David Stevenson", "title": "1917: War, Peace, and Revolution", "year": "2017", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "David Stevenson", "title": "1914–1918: The History of the First World War", "year": "2004", "publisher": "Allen Lane"},
+    {"type": "book", "author": "Hew Strachan", "title": "The First World War", "year": "2003", "publisher": "Simon & Schuster"},
+    {"type": "book", "author": "Holger H. Herwig", "title": "The First World War: Germany and Austria-Hungary 1914–1918", "year": "1997", "publisher": "Arnold"},
+    {"type": "book", "author": "Alexander Watson", "title": "Ring of Steel: Germany and Austria-Hungary at War, 1914–1918", "year": "2014", "publisher": "Allen Lane"},
+    {"type": "book", "author": "Paul G. Halpern", "title": "A Naval History of World War I", "year": "1994", "publisher": "Naval Institute Press"},
+    {"type": "book", "author": "William Philpott", "title": "Attrition: Fighting the First World War", "year": "2014", "publisher": "Little, Brown"},
+    {"type": "book", "author": "John Grigg", "title": "Lloyd George: War Leader 1916–1918", "year": "2002", "publisher": "Allen Lane"},
+    {"type": "book", "author": "Charles Townshend", "title": "When God Made Hell: The British Invasion of Mesopotamia and the Creation of Iraq, 1914–1921", "year": "2010", "publisher": "Faber and Faber"},
+    {"type": "book", "author": "F. J. Moberly", "title": "The Campaign in Mesopotamia 1914–1918 (British official history, 4 vols.)", "year": "1923–1927", "publisher": "HMSO"},
+    {"type": "book", "author": "Edward J. Erickson", "title": "Ordered to Die: A History of the Ottoman Army in the First World War", "year": "2001", "publisher": "Greenwood Press"},
+    {"type": "book", "author": "Eugene Rogan", "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920", "year": "2015", "publisher": "Allen Lane"},
+    {"type": "book", "author": "Erik-Jan Zürcher", "title": "Turkey: A Modern History", "year": "1993", "publisher": "I.B. Tauris"},
+    {"type": "book", "author": "M. Şükrü Hanioğlu", "title": "A Brief History of the Late Ottoman Empire", "year": "2008", "publisher": "Princeton University Press"},
+    {"type": "book", "author": "Feroz Ahmad", "title": "The Making of Modern Turkey", "year": "1993", "publisher": "Routledge"},
+    {"type": "book", "author": "Yiğit Akın", "title": "When the War Came Home: The Ottomans' Great War and the Devastation of an Empire", "year": "2018", "publisher": "Stanford University Press"},
+    {"type": "book", "author": "Orlando Figes", "title": "A People's Tragedy: The Russian Revolution 1891–1924", "year": "1996", "publisher": "Jonathan Cape"},
+    {"type": "book", "author": "Tsuyoshi Hasegawa", "title": "The February Revolution: Petrograd, 1917", "year": "1981", "publisher": "University of Washington Press"},
+    {"type": "book", "author": "Richard Pipes", "title": "The Russian Revolution", "year": "1990", "publisher": "Alfred A. Knopf"},
+    {"type": "book", "author": "S. A. Smith", "title": "Russia in Revolution: An Empire in Crisis, 1890–1928", "year": "2017", "publisher": "Oxford University Press"},
+    {"type": "book", "author": "Norman Clothier", "title": "Black Valour: The South African Native Labour Contingent, 1916–1918, and the Sinking of the Mendi", "year": "1987", "publisher": "University of Natal Press"},
+    {"type": "book", "author": "James Barr", "title": "Setting the Desert on Fire: T. E. Lawrence and Britain's Secret War in Arabia, 1916–18", "year": "2006", "publisher": "Bloomsbury"},
+    {"type": "document", "title": "The Zimmermann telegram, 16 January 1917, and Ambassador Page's cable to the State Department, 24 February 1917 (Foreign Relations of the United States, 1917, Supplement 1)"},
+    {"type": "document", "title": "Woodrow Wilson, addresses to joint sessions of Congress, 3 and 26 February 1917"},
+    {"type": "document", "title": "Joint declaration of Britain, France and Russia on the massacres in the Ottoman Empire, 24 May 1915"}
+  ],
+
+  "film": {
+    "title": {"en": "The Telegram", "tr": "Telgraf"},
+    "logline": {
+      "en": "In a London office two codebreakers crack a German telegram offering Mexico an alliance, and Britain's spymaster waits for the moment to hand it to America.",
+      "tr": "Londra'da bir odada iki şifre çözücü Meksika'ya ittifak öneren bir Alman telgrafını çözer; İngiltere'nin istihbarat şefi ise onu Amerika'ya vermek için doğru anı bekler."
+    },
+    "focus": "The interception, decoding and delivery of the Zimmermann telegram, from Room 40 in the Old Admiralty Building on 17 January to Page's cable of 24 February and publication on 1 March 1917: the month's defining development, the moment Germany's gamble was exposed to the United States and the break of 3 February began to turn into war. The telegram's own words appear on screen as captions (documented, from the decoded text given to the US government). The only character lines are the exchange between Nigel de Grey and Captain Hall, which rests on de Grey's later recollection (memoir, and reported for Hall's reply). Everything else is narration.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "London, the Old Admiralty Building: Room 40, a cluttered office of desks, files and home-made codebooks",
+        "place": {"en": "London", "tr": "Londra"},
+        "date": "1917-01-17",
+        "time": "day",
+        "weather": "fog",
+        "visual": "Establishing shot: Whitehall in yellow-grey fog, the dark bulk of the Admiralty, a sentry's silhouette under the arch. Inside, a crowded room under green-shaded lamps: desks piled with papers, sheets of number groups pinned to the walls, a small coal fire. Two men bend over a long sheet of figures; the younger, slight and quick, in naval uniform, pencils words above the numbers, while the older, in a dark civilian suit, turns the pages of a hand-built codebook. Close-up: the pencil writes a word, stops, and writes another.",
+        "cast": [
+          {"id": "degrey", "name": "Nigel de Grey", "look": "30, slight and quick, dark hair neatly parted, naval reserve officer's uniform, intent"},
+          {"id": "montgomery", "name": "The Reverend William Montgomery", "look": "Mid-forties, scholarly and deliberate, dark civilian suit, slightly stooped over the desk"}
+        ],
+        "lines": [
+          {"who": "caption", "en": "London, the Admiralty. Room 40. 17 January 1917.", "tr": "Londra, Amirallik. Room 40 (40 Numaralı Oda). 17 Ocak 1917."},
+          {"who": "narrator", "en": "Nigel de Grey, a publisher before the war, and the Reverend William Montgomery, a translator of German theology, had an intercepted German cable in front of them.", "tr": "Savaştan önce yayıncı olan Nigel de Grey ile Alman teolojisi çevirmeni Rahip William Montgomery'nin önünde ele geçirilmiş bir Alman telgrafı duruyordu."},
+          {"who": "narrator", "en": "It was in a new code, only partly broken. But enough came through: Mexico, Japan, unrestricted submarine warfare.", "tr": "Yeni bir şifreyle yazılmıştı ve ancak kısmen çözülebiliyordu. Ama yeterince şey okunuyordu: Meksika, Japonya, sınırsız denizaltı savaşı."}
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "The Admiralty: a corridor, then the office of the Director of Naval Intelligence",
+        "place": {"en": "London", "tr": "Londra"},
+        "date": "1917-01-17",
+        "time": "day",
+        "weather": "fog",
+        "visual": "A long corridor; de Grey half-runs along it, the sheet in his hand. He knocks and goes straight in. Behind a large desk, backlit by a fogged window, sits a naval captain with a bald dome, a hooked nose and bright, constantly blinking eyes. De Grey holds out the paper. The captain reads it, very still, then looks up with the ghost of a smile.",
+        "cast": [
+          {"id": "degrey", "name": "Nigel de Grey", "look": "30, slight, naval reserve uniform, breathless"},
+          {"id": "hall", "name": "Captain William Reginald “Blinker” Hall", "look": "46, bald dome, prominent hooked nose, bright eyes with a constant nervous blink, Royal Navy captain's uniform with four gold rings on the sleeves, energetic"}
+        ],
+        "lines": [
+          {"who": "degrey", "en": "Do you want to bring America into the war?", "tr": "Amerika'yı savaşa sokmak ister misiniz?", "source": "Nigel de Grey's later recollection, quoted in W. M. James, The Eyes of the Navy (1955), and B. W. Tuchman, The Zimmermann Telegram (1958)", "reliability": "memoir"},
+          {"who": "hall", "en": "Yes, my boy. Why?", "tr": "Evet, evlat. Neden?", "source": "Hall's reply as recorded in de Grey's recollection (James 1955; Tuchman 1958)", "reliability": "reported"},
+          {"who": "narrator", "en": "Hall locked the paper away. Using it would reveal that Britain read Germany's codes, and America's cables too.", "tr": "Hall kâğıdı kilit altına aldı. Onu kullanmak, İngiltere'nin Almanya'nın şifrelerini, hatta Amerika'nın kablolarını okuduğunu ortaya çıkarabilirdi."}
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "A telegraph office in Mexico City at night; then Hall's desk in London",
+        "place": {"en": "Mexico City and London", "tr": "Mexico City ve Londra"},
+        "date": "1917-02",
+        "time": "night",
+        "weather": "clear",
+        "visual": "Night in Mexico City: the shuttered front of a telegraph office under a single street lamp. Inside, in the shadow of a shaded bulb, a man copies a long column of numbers from a telegram form, glancing at the door. Cut to London: Hall lays two sheets side by side under his desk lamp, runs a finger down both columns, and nods slowly.",
+        "cast": [
+          {"id": "hall", "name": "Captain William Reginald Hall", "look": "46, bald, hooked nose, blinking eyes, naval uniform, lit from below by a desk lamp"}
+        ],
+        "lines": [
+          {"who": "narrator", "en": "Hall waited. On 1 February the U-boats began sinking ships without warning. On 3 February America broke with Germany, but did not declare war.", "tr": "Hall bekledi. 1 Şubat'ta denizaltılar gemileri uyarmadan batırmaya başladı. 3 Şubat'ta Amerika Almanya ile ilişkilerini kesti, ama savaş ilan etmedi."},
+          {"who": "narrator", "en": "In Mexico City a British agent obtained the copy Bernstorff had sent on to Mexico, in an older code Room 40 could read in full.", "tr": "Mexico City'de bir İngiliz ajanı, Bernstorff'un Meksika'ya ilettiği nüshayı ele geçirdi; bu nüsha Room 40'ın tamamen okuyabildiği eski bir şifreyle yazılmıştı."},
+          {"who": "narrator", "en": "Now Hall had his cover story: the telegram had been found in Mexico.", "tr": "Artık Hall'un bir örtü hikâyesi vardı: Telgraf Meksika'da bulunmuştu."}
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "London, the Foreign Office: the Foreign Secretary's room",
+        "place": {"en": "London", "tr": "Londra"},
+        "date": "1917-02-23",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "A tall room with dark portraits and a coal fire. A very tall, languid elderly statesman with a white moustache hands a typed sheet across a table to a grey-haired American in a dark morning coat. The American reads. The camera moves in on the page as the telegram's words appear over the image, typed line by line.",
+        "cast": [
+          {"id": "balfour", "name": "Arthur Balfour, Foreign Secretary", "look": "68, very tall and languid, white hair and white moustache, dark frock coat"},
+          {"id": "page", "name": "Walter Hines Page, US ambassador", "look": "61, tall, grey-haired, dark morning coat, spectacles in his hand"}
+        ],
+        "lines": [
+          {"who": "caption", "en": "“We intend to begin on the first of February unrestricted submarine warfare. We shall endeavor in spite of this to keep the United States of America neutral.”", "tr": "“1 Şubat'ta sınırsız denizaltı savaşına başlamak niyetindeyiz. Buna rağmen Amerika Birleşik Devletleri'ni tarafsız tutmaya çalışacağız.”", "source": "The Zimmermann telegram, 16 January 1917 (decoded text as given to the US government)", "reliability": "documented"},
+          {"who": "caption", "en": "“In the event of this not succeeding, we make Mexico a proposal of alliance on the following basis: make war together, make peace together, generous financial support…”", "tr": "“Bu başarılamazsa Meksika'ya şu esaslar üzerinde bir ittifak öneriyoruz: birlikte savaş, birlikte barış, cömert mali destek…”", "source": "The Zimmermann telegram, 16 January 1917", "reliability": "documented"},
+          {"who": "caption", "en": "“…and an understanding on our part that Mexico is to reconquer the lost territory in Texas, New Mexico, and Arizona.” Signed, ZIMMERMANN.", "tr": "“…ve Meksika'nın Teksas, New Mexico ve Arizona'da kaybettiği toprakları geri alması konusunda tarafımızdan mutabakat.” İmza: ZIMMERMANN.", "source": "The Zimmermann telegram, 16 January 1917", "reliability": "documented"}
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "Washington, the White House: the President's study at night; then a newspaper press room",
+        "place": {"en": "Washington", "tr": "Washington"},
+        "date": "1917-02",
+        "time": "night",
+        "weather": "overcast",
+        "visual": "Night. A long-faced man in pince-nez reads a cable form under a desk lamp in a book-lined study. He sets it down and stares at the dark window, where his own reflection looks back. Cut to a press room: great rolls of paper spinning, the thunder of the presses, headlines sliding past in heavy black type.",
+        "cast": [
+          {"id": "wilson", "name": "President Woodrow Wilson", "look": "60, long narrow face, pince-nez, grey hair, clean-shaven, dark suit"}
+        ],
+        "lines": [
+          {"who": "narrator", "en": "On 24 February Page cabled the text to Washington. Wilson was indignant, and he decided to make it public.", "tr": "24 Şubat'ta Page metni Washington'a telgrafla iletti. Wilson öfkelendi ve telgrafı kamuoyuna açıklamaya karar verdi."},
+          {"who": "caption", "en": "1 March 1917: the telegram is on front pages across the United States.", "tr": "1 Mart 1917: Telgraf ABD'nin dört bir yanında gazetelerin ilk sayfalarında."}
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "An American city street: a newsboy's corner in the rain",
+        "place": {"en": "United States", "tr": "Amerika Birleşik Devletleri"},
+        "date": "1917-03-01",
+        "time": "day",
+        "weather": "rain",
+        "visual": "Rain on a city street. Under an awning a newsboy holds up a paper with an enormous headline, and people crowd round, their umbrellas glistening black. A man reads aloud; faces turn to one another. Slow pull-back and rise into a grey sky full of telegraph wires.",
+        "cast": [],
+        "lines": [
+          {"who": "narrator", "en": "Many Americans cried forgery. Two days later Zimmermann himself admitted that the telegram was genuine.", "tr": "Pek çok Amerikalı bunun bir sahtekârlık olduğunu haykırdı. İki gün sonra Zimmermann'ın kendisi telgrafın gerçek olduğunu kabul etti."},
+          {"who": "narrator", "en": "Five weeks later the United States was at war with Germany.", "tr": "Beş hafta sonra ABD Almanya ile savaştaydı."}
+        ]
+      }
+    ]
+  }
+}

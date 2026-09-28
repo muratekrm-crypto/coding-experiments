@@ -2,13 +2,14 @@
 // All shapes are cached by their parameters; units are metres.
 import { ellipsoid, capsule, chain, roundBox, sphere, smin, smax, U, Sub, meshData, toGeometry, mirrorX } from "./sdf.js";
 import { smoothstep, lerp } from "./util.js";
+import { buildBody } from "./body.js";
 
 // Geometry cache shared by the main thread; filled synchronously or by the shape worker.
 const cache = new Map();
 export const shapeCache = cache;
 // Builders register "spec" functions returning [sdf, bounds, step]; mesh() is swapped for meshData in workers.
 let MESH = (f, b, st) => toGeometry(meshData(f, b, st));
-export function useRawMeshes() { MESH = (f, b, st) => meshData(f, b, st); }
+export function useRawMeshes() { MESH = (f, b, st) => meshData(f, b, st); RAW = true; }
 const mesh = (f, b, st) => MESH(f, b, st);
 let KEY_ONLY = false;
 const memo = (key, fn) => { if (KEY_ONLY) return key; if (!cache.has(key)) cache.set(key, fn()); return cache.get(key); };
@@ -252,8 +253,15 @@ export function bootGeometry(tall = false) {
   });
 }
 
+// Continuous sculpted, skinned body (see body.js); key = bodyKey(look).
+export function bodyGeometry(key, lod = 1) {
+  return memo("body" + lod + JSON.stringify(key), () => { const d = buildBody(key, lod); return RAW ? d : toGeometry(d); });
+}
+let RAW = false;
+export function useRawBodies() { RAW = true; }
+
 // ---- worker support ----------------------------------------------------------
-const API = { headGeometry, hairGeometry, facialHairGeometry, chestGeometry, abdomenGeometry, pelvisGeometry, handGeometry, bootGeometry };
+const API = { headGeometry, hairGeometry, facialHairGeometry, chestGeometry, abdomenGeometry, pelvisGeometry, handGeometry, bootGeometry, bodyGeometry };
 export function keyFor(fn, args) {
   KEY_ONLY = true;
   try { const k = API[fn](...args); return typeof k === "string" ? k : null; } finally { KEY_ONLY = false; }

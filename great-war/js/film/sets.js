@@ -108,6 +108,23 @@ SETS.void = (s) => {
   return { group, background: new THREE.Color(s.bg ?? 0x050507), grade: s.grade || "night" };
 };
 
+// ---------------------------------------------------------------- studio (look development)
+SETS.studio = (s) => {
+  const group = new THREE.Group();
+  group.add(new THREE.HemisphereLight(0x8a94a8, 0x2a2622, s.fill ?? 0.9));
+  const key = new THREE.DirectionalLight(0xfff0dc, s.key ?? 3.2);
+  key.position.set(3.5, 5.5, 5); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.camera.left = -5; key.shadow.camera.right = 5; key.shadow.camera.top = 5; key.shadow.camera.bottom = -2;
+  key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02;
+  group.add(key);
+  const rim = new THREE.DirectionalLight(0xb8c8ff, s.rim ?? 1.6); rim.position.set(-3, 4, -5); group.add(rim);
+  const cyc = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 12, 48, 1, true, Math.PI * 0.55, Math.PI * 0.9), inkMaterial({ color: s.backdrop ?? 0x8a8a86, roughness: 1, side: THREE.BackSide, hatch: 0.3 }));
+  cyc.position.set(0, 6, 4); cyc.receiveShadow = true; group.add(cyc);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), inkMaterial({ color: s.floor ?? 0x6a6660, hatch: 0.3 }));
+  fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; group.add(fl);
+  return { group, background: new THREE.Color(s.bg ?? 0x5a5a58), grade: s.grade || "day", shadowCut: 0.1, rimAmt: 0.5 };
+};
+
 // ---------------------------------------------------------------- interiors
 const ROOM_STYLES = {
   ministry: { w: 9, d: 8, h: 4.4, wall: 0x56685e, wallPat: "wallpaper", wains: 0x6a4630, floor: 0x74553a, floorPat: "planks", ceiling: 0x8a8474, windows: { side: "left", n: 2, w: 1.5, h: 2.8, y: 0.9 }, chandelier: false, portraits: 2, curtains: 0x4a1216, cornice: 0x6a5a3a },
