@@ -1,0 +1,6 @@
+{"id":"1943-11","title":{"en":"Rooms","tr":"Odalar"},"scenes":[
+ {"kit":"conference","params":{"room":"palace","action":"discussion","time":"day"},"caption":{"en":"Tehran","tr":"Tahran"},"characters":["stalin","roosevelt","churchill"],"lines":[{"speaker":"narrator","type":"narration","en":"The Big Three meet.","tr":"Üç Büyükler buluşuyor."}]},
+ {"kit":"conference","params":{"room":"kremlin","action":"discussion","time":"night"},"caption":{"en":"Kremlin","tr":"Kremlin"},"characters":["stalin","molotov","saracoglu"],"lines":[{"speaker":"narrator","type":"narration","en":"Talks in the Kremlin.","tr":"Kremlin'de görüşmeler."}]},
+ {"kit":"conference","params":{"room":"bunker","action":"argument","time":"night"},"caption":{"en":"Bunker","tr":"Sığınak"},"characters":["hitler","keitel","jodl"],"lines":[{"speaker":"narrator","type":"narration","en":"In the bunker.","tr":"Sığınakta."}]},
+ {"kit":"conference","params":{"room":"hall","action":"signing","time":"day"},"caption":{"en":"Signing","tr":"İmza"},"characters":["inonu","churchill","eden"],"lines":[{"speaker":"narrator","type":"narration","en":"A treaty is signed.","tr":"Bir antlaşma imzalanıyor."}]}
+]}

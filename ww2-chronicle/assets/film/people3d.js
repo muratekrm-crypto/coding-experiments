@@ -45,14 +45,15 @@
     return BODY;
   }
   // per-army geometry: inflated by region (loose uniforms), vertex colours, in metres
-  function bodyGeo(army) {
+  function bodyGeo(army, pal) {
     const B = BODY;
-    if (B.geos.has(army)) return B.geos.get(army);
-    const A = ARMY[army] || ARMY.de;
+    const gkey = pal ? JSON.stringify(pal) : army;
+    if (B.geos.has(gkey)) return B.geos.get(gkey);
+    const A = pal || ARMY[army] || ARMY.de;
     const n = B.pos.length / 3;
     const P = new Float32Array(n * 3), C = new Float32Array(n * 3);
-    const cols = [new THREE.Color(A.skin), new THREE.Color(A.tunic), new THREE.Color(A.trousers), new THREE.Color(A.boots), new THREE.Color(A.skin)];
-    const infl = [0, 0.32, 0.36, 0.18, 0];
+    const cols = [new THREE.Color(A.skin), new THREE.Color(A.tunic), new THREE.Color(A.trousers), new THREE.Color(A.boots), new THREE.Color(A.skin), new THREE.Color(A.hair || '#1c1712')];
+    const infl = [0, 0.32, 0.36, 0.18, 0, 0.08];
     for (let i = 0; i < n; i++) {
       const r = B.region[i];
       let d = infl[r];
@@ -77,7 +78,7 @@
     let minY = 1e9;
     for (let i = 0; i < n; i++) minY = Math.min(minY, P[i * 3 + 1]);
     geo.userData.footY = minY;
-    B.geos.set(army, geo);
+    B.geos.set(gkey, geo);
     return geo;
   }
 
@@ -121,8 +122,8 @@
   // ------------------------------------------------------------------ one person
   function person(world, army, o = {}) {
     if (!boot()) return null;
-    const A = ARMY[army] || ARMY.de;
-    const geo = bodyGeo(army);
+    const A = o.pal || ARMY[army] || ARMY.de;
+    const geo = bodyGeo(army, o.pal);
     const mat = o.mat || (world.personMat || (world.personMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 })));
     const bones = BODY.meta.bones.map((b) => {
       const bone = new THREE.Bone();
@@ -148,6 +149,7 @@
     mesh.frustumCulled = false;
     const root = bones[0];
     mesh.add(root);
+    mesh.updateMatrixWorld(true); // bone world matrices must be current before the bind pose is taken
     mesh.bind(new THREE.Skeleton(bones));
     const holder = new THREE.Group();
     holder.add(mesh);
@@ -262,6 +264,38 @@
       set('upperarm.R', -2.4, 0, -0.6);
       set('forearm.L', 0.5, 0, 0);
       set('forearm.R', 0.5, 0, 0);
+    } else if (kind === 'sit' || kind === 'sit_talk' || kind === 'sit_write') {
+      B.root.position.y -= 0.43;
+      set('thigh.L', -1.5, 0, 0.05);
+      set('thigh.R', -1.5, 0, -0.05);
+      set('shin.L', 1.5, 0, 0);
+      set('shin.R', 1.5, 0, 0);
+      set('spine', 0.12, 0, 0);
+      const talk = kind === 'sit_talk' ? Math.sin(t * 2.2 + P.phase * 9) : 0;
+      set('head', 0.08 + 0.05 * talk, 0.15 * Math.sin(t * 0.4 + P.phase * 7), 0);
+      set('upperarm.L', -0.55 - (kind === 'sit_talk' ? 0.25 + 0.15 * talk : 0), 0, 0.1);
+      set('upperarm.R', -0.55 - (kind === 'sit_write' ? 0.1 : 0), 0, -0.1);
+      set('forearm.L', -0.9 - (kind === 'sit_talk' ? 0.3 : 0), 0, 0);
+      set('forearm.R', -1.0, 0, 0);
+    } else if (kind === 'gesture' || kind === 'toast' || kind === 'handshake' || kind === 'behind') {
+      set('spine', 0.02, 0, 0);
+      set('head', 0.03 * Math.sin(t * 0.8 + P.phase * 5), 0.12 * Math.sin(t * 0.35 + P.phase * 9), 0);
+      if (kind === 'gesture') {
+        const g = Math.sin(t * 2.4 + P.phase * 9);
+        set('upperarm.R', -0.7 - 0.2 * g, 0, -0.2);
+        set('forearm.R', -0.9 - 0.2 * g, 0, 0);
+      } else if (kind === 'toast') {
+        set('upperarm.R', -1.1, 0, -0.1);
+        set('forearm.R', -1.4, 0, 0);
+      } else if (kind === 'handshake') {
+        set('upperarm.R', -0.6, 0, -0.35);
+        set('forearm.R', -0.5 + 0.08 * Math.sin(t * 5), 0, 0);
+      } else {
+        set('upperarm.L', 0.12, 0, 0.05);
+        set('upperarm.R', 0.12, 0, -0.05);
+        set('forearm.L', -0.25, 0, 0);
+        set('forearm.R', -0.25, 0, 0);
+      }
     } else if (kind === 'wave' || kind === 'cheer') {
       const w = Math.sin(t * 7 + P.phase * 10);
       set('upperarm.R', -2.6 + 0.2 * w, 0, 0.3);
@@ -350,4 +384,40 @@
     return P;
   };
   W3.peopleReady = () => !!(NF.B3 && NF.B3.body);
+  const OUTFIT = { suit: '#222226', morning: '#1c1c20', overcoat: '#26272a', tunic: '#4a4a3c', tunic_high: '#6b6552', naval: '#15182a', naval_white: '#cfccc2', greatcoat: '#3c3c34', cape: '#1e2026', dress: '#2a2228', ike: '#4a4632', raf: '#4a5468', sweater: '#3a3632', flightjacket: '#4a3222', overalls: '#3a3a40', sailor: '#1a1f36' };
+  /* palette for a named character, from its 2D spec and 3D look */
+  W3.paletteFor = function (id) {
+    const s = (NF.charSpec && NF.charSpec(id)) || {};
+    const look = NF.B3 && NF.B3.lookFor ? NF.B3.lookFor(id) : {};
+    const top = OUTFIT[s.outfit] || '#232327';
+    const bald = look.hair && (look.hair.style === 'bald' || look.hair.style === 'wisps');
+    return {
+      tunic: top,
+      trousers: s.outfit === 'naval_white' ? '#cfccc2' : s.outfit === 'suit' || s.outfit === 'morning' ? '#1c1c20' : top,
+      boots: '#0e0e0e',
+      skin: look.skin || '#c49a80',
+      hair: bald ? look.skin || '#c49a80' : (look.hair && look.hair.color) || '#1c1712',
+      dress: s.outfit === 'dress',
+    };
+  };
+  /* named characters (for rooms): list of {id, x, z, heading, pose, phase} */
+  W3.cast = function (world, list) {
+    if (!boot()) return null;
+    const P = list.map((s, i) => {
+      const p = person(world, 'civ', { pose: s.pose, phase: s.phase != null ? s.phase : W3.hash(i * 5.1), pal: W3.paletteFor(s.id), rifle: false, pack: false, helmet: false });
+      p.spec = s;
+      p.pose = s.pose || 'stand';
+      p.holder.scale.setScalar(s.scale || 1);
+      p.holder.position.set(s.x, s.y || 0, s.z);
+      p.holder.rotation.y = s.heading || 0;
+      return p;
+    });
+    world.on((t) => {
+      for (const p of P) {
+        p.pose = typeof p.spec.poseAt === 'function' ? p.spec.poseAt(t) : p.spec.pose || 'stand';
+        animate(p, t);
+      }
+    });
+    return P;
+  };
 })();

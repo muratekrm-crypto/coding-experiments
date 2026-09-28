@@ -121,6 +121,10 @@ for i, o in enumerate(orig):
     # boots: lower shin
     if region[i] == 2 and P1[i, 1] < -5.6:
         region[i] = 3
+    # hair: top and back of the skull
+    x, y, z = P1[i]
+    if region[i] == 0 and (y > 7.85 or (y > 6.9 and z < 0.15)):
+        region[i] = 5
 heads = []
 for n, parent, orig_bone in REDUCED:
     heads.append(jpos(B[orig_bone]['head']).tolist())

@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>People poses</title>
+<style>html,body{margin:0;background:#111}#out{display:block}</style></head>
+<body><canvas id="out" width="1600" height="700"></canvas>
+<script src="../assets/film/core.js"></script>
+<script>NF.assetBase='../';</script>
+<script src="../assets/film/figures.js"></script>
+<script src="../assets/film/bust3d.js"></script>
+<script src="../assets/film/bust3d_style.js"></script>
+<script src="../assets/film/world3d.js"></script>
+<script src="../assets/film/people3d.js"></script>
+<script>
+(async function(){
+  await NF.B3.init('../');
+  const W3 = NF.W3;
+  window.shot = function(poses, army, t){
+    const world = new W3.World({ fov: 30, hemi: 1.0, skyLight: '#9aa4b0', groundLight: '#3a3228' });
+    const T = W3.T();
+    world.scene.background = new T.Color('#2a2c30');
+    world.sun([0.5, 0.8, 0.8], '#ffffff', 2.2, { shadows: true, extent: 20 });
+    const f = new T.Mesh(new T.PlaneGeometry(60, 60), new T.MeshStandardMaterial({ color: '#4a4640' }));
+    f.rotation.x = -Math.PI/2; world.scene.add(f);
+    const list = poses.map((p, i) => ({ x: (i - (poses.length - 1) / 2) * 1.15, z: 0, heading: 0.6, pose: p, phase: 0.2 }));
+    if (army === 'cast') W3.cast(world, list.map((l, i) => Object.assign(l, { id: ['stalin','churchill','roosevelt','hitler','inonu','molotov','eden','tojo'][i % 8] })));
+    else window.PP = W3.people(world, army || 'de', 'stand', list.map(l => Object.assign(l, { speed: 0 })));
+    world.camFn = (tt, c) => { c.fov = 34; c.updateProjectionMatrix(); c.position.set(0, 1.6, 26); c.lookAt(0, 0.9, 0); };
+    const cv = world.render(t || 0.3, 1600, 700);
+    const g = document.getElementById('out').getContext('2d');
+    g.drawImage(cv, 0, 0);
+    const out = [];
+    if (window.PP) { const v = new T.Vector3(); const p = window.PP[0]; for (const n of ['upperarm.L','hand.L','hand.R']) { p.B[n].getWorldPosition(v); out.push(n + ':' + v.toArray().map(x=>x.toFixed(2)).join(',')); } out.push('rotZ ' + p.B['upperarm.L'].rotation.z.toFixed(2) + ' pose ' + p.pose); }
+    return out.join(' | ');
+  };
+  window.ready = true;
+})();
+</script></body></html>

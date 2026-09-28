@@ -536,6 +536,8 @@
     const flashes = [];
     if (action === 'photograph' || action === 'handshake' || action === 'signing') for (let i = 0; i < 6; i++) flashes.push(0.8 + i * 1.1 + R() * 0.6);
     const shot = {
+      segAt: confSeg,
+      info3d: { layout, room, roomKey, action, standing, chars, night, seed, flags: p.flags || room.flags || [] },
       minDur: 7,
       grade: { sat: 0.7, contrast: 1.16, bloom: 0.75, thresh: 0.52, htint: [0.035, 0.015, -0.015], stint: [0, 0.005, 0.018] },
       cam: (t, info) => {

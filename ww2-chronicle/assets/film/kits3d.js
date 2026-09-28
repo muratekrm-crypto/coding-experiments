@@ -1635,3 +1635,282 @@
   };
   NF.KITS3D.memorial = memorial3d;
 })();
+
+/* ------------------------------------------------------------------ conference wide shots (3D room + cast) */
+(function () {
+  'use strict';
+  const NF = window.NF;
+  const K = NF.KITS;
+  const W3 = NF.W3;
+  const W = NF.W, H = NF.H;
+  const base = K.__flatConference || K.conference;
+  K.__flatConference = base;
+  const use3D = () => W3.available() && !NF.force2D && W3.peopleReady && W3.peopleReady();
+  const TEX = {};
+  function canvasTex(T, key, w, h, draw, rep) {
+    if (TEX[key]) return TEX[key];
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    if (rep) t.wrapS = t.wrapT = T.RepeatWrapping;
+    TEX[key] = t;
+    return t;
+  }
+  function panelTex(T) {
+    return canvasTex(T, 'panels', 256, 256, (g, w, h) => {
+      g.fillStyle = '#8a8680';
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 2; i++) {
+        const x = 12 + i * 128;
+        g.fillStyle = '#6a6660';
+        g.fillRect(x, 16, 104, 224);
+        g.fillStyle = '#9a968e';
+        g.fillRect(x + 6, 22, 92, 212);
+        g.fillStyle = '#7e7a74';
+        g.fillRect(x + 10, 26, 84, 204);
+      }
+    }, true);
+  }
+  function parquetTex(T) {
+    return canvasTex(T, 'parquet', 256, 256, (g, w, h) => {
+      for (let y = 0; y < 16; y++)
+        for (let x = 0; x < 4; x++) {
+          const v = 70 + Math.floor(W3.hash(x * 7 + y * 13) * 40);
+          g.fillStyle = `rgb(${v + 30},${v + 12},${v - 8})`;
+          g.fillRect(x * 64 + (y % 2) * 32, y * 16, 63, 15);
+        }
+    }, true);
+  }
+  function flagTex(T, nation) {
+    return canvasTex(T, 'flag-' + nation, 128, 84, (g, w, h) => {
+      try {
+        NF.props.flagField(g, nation, w, h);
+      } catch (e) {
+        g.fillStyle = '#6a1a1a';
+        g.fillRect(0, 0, w, h);
+      }
+    });
+  }
+  function roomWorld(info, scene, film) {
+    const T = W3.T();
+    const r = info.roomKey;
+    const R0 = W3.rng(info.seed);
+    const big = r === 'palace' || r === 'hall' || r === 'parliament';
+    const Lr = r === 'train-car' ? 18 : r === 'bunker' ? 11 : big ? 26 : 17, Wr = r === 'train-car' ? 3.2 : r === 'bunker' ? 7 : big ? 15 : 10, Hr = r === 'bunker' ? 2.9 : r === 'train-car' ? 3 : big ? 8 : 4.6;
+    const world = new W3.World({ fov: 40, fog: '#050505', fogDensity: 0.01, skyLight: '#6a6a74', groundLight: '#2a2016', hemi: 0.45 });
+    world.scene.background = new T.Color('#030303');
+    const lightC = info.room.light || '#ffcf8a';
+    const wallCol = r === 'bunker' ? '#4a4a48' : r === 'villa' ? '#8a8272' : r === 'tent' ? '#6a5a40' : r === 'kremlin' ? '#5a4e40' : '#4a3e32';
+    const wallM = new T.MeshStandardMaterial({ color: wallCol, roughness: 0.85, map: r === 'bunker' || r === 'tent' || r === 'villa' ? null : panelTex(T), bumpMap: panelTex(T), bumpScale: r === 'bunker' ? 0 : 1.2 });
+    if (wallM.map) {
+      wallM.map = panelTex(T).clone();
+      wallM.map.repeat.set(Lr / 2.2, 1);
+      wallM.map.needsUpdate = true;
+    }
+    const floorM = new T.MeshStandardMaterial({ color: r === 'bunker' ? '#3a3a38' : '#6a4a32', roughness: 0.45, metalness: 0.05, map: r === 'bunker' || r === 'tent' ? null : parquetTex(T).clone() });
+    if (floorM.map) {
+      floorM.map.repeat.set(Lr / 2, Wr / 2);
+      floorM.map.needsUpdate = true;
+    }
+    const add = (m) => (world.scene.add(m), m);
+    const floor = add(new T.Mesh(new T.PlaneGeometry(Lr, Wr), floorM));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    const ceil = add(new T.Mesh(new T.PlaneGeometry(Lr, Wr), new T.MeshStandardMaterial({ color: '#1a1714', roughness: 1 })));
+    ceil.rotation.x = Math.PI / 2;
+    ceil.position.y = Hr;
+    // back wall, side walls
+    const back = add(new T.Mesh(new T.PlaneGeometry(Lr, Hr), wallM));
+    back.position.set(0, Hr / 2, -Wr / 2);
+    back.receiveShadow = true;
+    for (const sgn of [-1, 1]) {
+      const sw = add(new T.Mesh(new T.PlaneGeometry(Wr, Hr), wallM));
+      sw.position.set((sgn * Lr) / 2, Hr / 2, 0);
+      sw.rotation.y = -sgn * Math.PI / 2;
+    }
+    // windows on the back wall (emissive sky with mullions) + light shafts
+    const nw = info.room.windows || 0;
+    const night = info.night;
+    const skyC = night ? '#0e1622' : r === 'villa' ? '#8a7458' : '#56687c';
+    for (let i = 0; i < nw; i++) {
+      const wx = nw === 1 ? Lr * 0.28 : -Lr * 0.36 + (i * Lr * 0.72) / (nw - 1);
+      const ww = r === 'train-car' ? 1.0 : big ? 2.6 : 1.6, wh = r === 'train-car' ? 0.9 : big ? 5 : 2.8;
+      const wy = r === 'train-car' ? 1.7 : big ? 4 : 2.4;
+      const win = add(new T.Mesh(new T.PlaneGeometry(ww, wh), new T.MeshBasicMaterial({ color: skyC })));
+      win.position.set(wx, wy, -Wr / 2 + 0.02);
+      const mm = new T.MeshStandardMaterial({ color: '#1a1410', roughness: 0.9 });
+      add(W3.box(0.08, wh, 0.06, mm, wx, wy, -Wr / 2 + 0.05));
+      add(W3.box(ww, 0.08, 0.06, mm, wx, wy + wh * 0.18, -Wr / 2 + 0.05));
+      if (r !== 'train-car') {
+        for (const s of [-1, 1]) {
+          const cur = add(W3.box(0.5, wh + 0.8, 0.14, new T.MeshStandardMaterial({ color: '#3a1614', roughness: 1 }), wx + s * (ww / 2 + 0.25), wy - 0.2, -Wr / 2 + 0.12));
+          cur.castShadow = true;
+        }
+      }
+      if (!night) {
+        // light shaft
+        const sh = new T.Mesh(
+          new T.PlaneGeometry(ww * 1.1, 9),
+          new T.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            blending: T.AdditiveBlending,
+            side: T.DoubleSide,
+            uniforms: { uC: { value: new T.Color(skyC) } },
+            vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+            fragmentShader: 'uniform vec3 uC; varying vec2 vU; void main(){ float a = smoothstep(0.0, 0.35, vU.x) * smoothstep(1.0, 0.65, vU.x) * vU.y * 0.07; gl_FragColor = vec4(uC * a, a); }',
+          })
+        );
+        sh.position.set(wx, wy - 3.5, -Wr / 2 + 3.2);
+        sh.rotation.x = -0.75;
+        add(sh);
+      }
+    }
+    if (nw && !night) {
+      const sun = new T.DirectionalLight('#c8d4e2', 2.2);
+      sun.position.set(2, 10, -20);
+      sun.target.position.set(0, 0, 0);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 60 });
+      add(sun);
+      add(sun.target);
+    }
+    // wall map / portraits / flags
+    if (info.room.map || r === 'kremlin' || r === 'bunker') {
+      const mt = canvasTex(T, 'wallmap', 512, 320, (g, w, h) => {
+        g.fillStyle = '#b8a888';
+        g.fillRect(0, 0, w, h);
+        g.strokeStyle = 'rgba(60,50,40,0.6)';
+        g.lineWidth = 2;
+        for (let k = 0; k < 7; k++) {
+          g.beginPath();
+          let x = 0, y = 40 + k * 40;
+          g.moveTo(x, y);
+          while (x < w) {
+            x += 18;
+            y += (W3.hash(x + k * 99) - 0.5) * 22;
+            g.lineTo(x, y);
+          }
+          g.stroke();
+        }
+        g.fillStyle = 'rgba(140,30,30,0.7)';
+        for (let k = 0; k < 6; k++) g.fillRect(80 + k * 60, 120 + (k % 3) * 30, 30, 6);
+      });
+      const map = add(new T.Mesh(new T.PlaneGeometry(4.2, 2.6), new T.MeshStandardMaterial({ map: mt, roughness: 0.9 })));
+      map.position.set(-Lr * 0.18, Hr * 0.58, -Wr / 2 + 0.03);
+    }
+    const flags = info.flags || [];
+    flags.slice(0, 3).forEach((nat, i) => {
+      const f = add(new T.Mesh(new T.PlaneGeometry(1.4, 2.2, 6, 8), new T.MeshStandardMaterial({ map: flagTex(T, nat), roughness: 0.9, side: T.DoubleSide })));
+      f.position.set(Lr * 0.3 + i * 1.8, 2.4, -Wr / 2 + 0.4);
+      const pole = add(W3.cyl(0.03, 0.03, 3.6, new T.MeshStandardMaterial({ color: '#b08a3a', metalness: 0.8, roughness: 0.3 }), 6));
+      pole.position.set(Lr * 0.3 + i * 1.8 - 0.72, 1.8, -Wr / 2 + 0.4);
+    });
+    // table
+    const standing = info.standing && info.action !== 'signing';
+    const clothC = info.room.cloth || (r === 'kremlin' ? '#10281a' : '#1a1410');
+    const tableL = Math.min(Lr * 0.6, 3 + info.chars.length * 1.6);
+    const tm = new T.MeshStandardMaterial({ color: clothC, roughness: 0.9 });
+    if (!standing || info.action === 'signing') {
+      add(W3.box(tableL, 0.08, 2.0, tm, 0, 0.76, -0.6));
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(W3.box(0.1, 0.76, 0.1, new T.MeshStandardMaterial({ color: '#1a120c' }), sx * (tableL / 2 - 0.2), 0.38, -0.6 + sz * 0.85));
+      const pm = new T.MeshStandardMaterial({ color: '#d8d2c0', roughness: 0.8 });
+      for (let i = 0; i < info.chars.length * 2; i++) {
+        const pp = add(W3.box(0.3, 0.005, 0.42, pm, -tableL / 2 + 0.5 + (i * (tableL - 1)) / (info.chars.length * 2), 0.805, -0.6 + (i % 2 ? 0.5 : -0.5)));
+        pp.rotation.y = (W3.hash(i) - 0.5) * 0.4;
+      }
+    }
+    // lamps
+    const lamps = [];
+    if (info.room.lamp === 'chandelier') lamps.push([0, Hr - 1.2, -0.6], [-Lr * 0.3, Hr - 1.2, -0.6], [Lr * 0.3, Hr - 1.2, -0.6]);
+    else if (info.room.lamp === 'green' || info.room.lamp === 'bulb' || info.room.lamp === 'lantern') lamps.push([0, info.room.lamp === 'green' ? 1.3 : Hr - 0.5, -0.6]);
+    else lamps.push([0, Hr - 0.8, 0]);
+    for (const [x, y, z] of lamps) {
+      const L = new T.PointLight(lightC, info.room.lamp === 'chandelier' ? 70 : 28, 0, 2);
+      L.position.set(x, y, z);
+      L.castShadow = lamps.length === 1;
+      if (L.castShadow) L.shadow.mapSize.set(1024, 1024);
+      add(L);
+      const bulb = add(new T.Mesh(new T.SphereGeometry(info.room.lamp === 'chandelier' ? 0.35 : 0.12, 12, 8), new T.MeshBasicMaterial({ color: lightC })));
+      bulb.position.set(x, y, z);
+      if (info.room.lamp === 'green') {
+        const shade = add(new T.Mesh(new T.CylinderGeometry(0.12, 0.28, 0.2, 16, 1, true), new T.MeshStandardMaterial({ color: '#0c3a1c', side: T.DoubleSide, roughness: 0.4 })));
+        shade.position.set(x, y + 0.06, z);
+      }
+    }
+    // the cast
+    const list = info.layout.map((L, i) => {
+      const n = info.layout.length;
+      const u = n === 1 ? 0 : i / (n - 1) - 0.5;
+      const x = u * Math.max(2.5, tableL - 1.2);
+      if (info.action === 'signing') {
+        if (i === 0) return { id: L.id, x: 0, z: -0.6 + 1.15, heading: Math.PI, pose: 'sit_write' };
+        return { id: L.id, x: (i - (n - 1) / 2) * 0.9, z: -0.6 - 1.6, heading: 0.1 * (i % 2 ? 1 : -1), pose: 'behind' };
+      }
+      if (standing) {
+        const pose = info.action === 'toast' ? 'toast' : info.action === 'handshake' && i < 2 ? 'handshake' : info.action === 'argument' ? 'gesture' : 'behind';
+        const hx = info.action === 'handshake' && i < 2 ? (i === 0 ? -0.45 : 0.45) : u * (1.5 * n);
+        const hd = info.action === 'handshake' && i < 2 ? (i === 0 ? Math.PI / 2 : -Math.PI / 2) : Math.atan2(-hx, 3.5 - -0.8) * 0.5;
+        return { id: L.id, x: hx, z: -0.8 + Math.abs(u) * 0.6, heading: hd, pose };
+      }
+      // seated: alternate far side (facing camera) and near side (backs to camera)
+      const far = i % 2 === 0 || n <= 2;
+      return { id: L.id, x, z: far ? -0.6 - 1.15 : -0.6 + 1.15, heading: far ? 0 : Math.PI, pose: 'sit' };
+    });
+    const castP = W3.cast(world, list);
+    world.cast = castP;
+    world.castList = list;
+    // chairs
+    const cm = new T.MeshStandardMaterial({ color: '#241810', roughness: 0.7 });
+    for (const c of list) {
+      if (!/sit/.test(c.pose)) continue;
+      const g = new T.Group();
+      g.add(W3.box(0.5, 0.06, 0.5, cm, 0, 0.46, 0));
+      g.add(W3.box(0.5, 0.7, 0.06, cm, 0, 0.82, -0.24));
+      g.position.set(c.x, 0, c.z);
+      g.rotation.y = c.heading;
+      add(g);
+    }
+    world.camFn = (t, c) => {
+      const kk = world.dur ? Math.min(1, t / world.dur) : t / 8;
+      const e = kk * kk * (3 - 2 * kk);
+      const cz = r === 'train-car' ? 1.1 : Math.min(Wr / 2 - 0.4, 3.6);
+      c.position.set(-1.0 + e * 1.2, 1.55, cz - e * 0.5);
+      c.lookAt(0.2 * e, 1.0, -1.2);
+    };
+    return world;
+  }
+  K.conference = function (scene, film) {
+    const shot = base(scene, film);
+    if (!use3D() || !shot.segAt || !shot.info3d || shot.info3d.room.outdoor) return shot;
+    const draw2d = shot.draw;
+    const key = 'conf|' + film.id + '|' + shot.info3d.seed;
+    let world = null;
+    // speaking: people talk when their line plays
+    shot.draw = (S, t, info) => {
+      const seg = shot.segAt(info, t);
+      if (seg.type !== 'close' && seg.type !== 'insert') {
+        world = W3.cached(key, () => roomWorld(shot.info3d, scene, film));
+        world.dur = info && info.dur;
+        if (world.cast) {
+          const spk = info && info.speaker;
+          world.cast.forEach((p, i) => {
+            const L = world.castList[i];
+            if (L.pose === 'sit' || L.pose === 'sit_talk') L.pose = spk === L.id ? 'sit_talk' : 'sit';
+            else if (L.pose === 'behind' || L.pose === 'gesture') L.pose = spk === L.id ? 'gesture' : shot.info3d.action === 'argument' ? 'gesture' : 'behind';
+          });
+        }
+        const cv = world.render(t, S.pw, S.ph);
+        S.screen((g) => g.drawImage(cv, 0, 0, W, H));
+        return;
+      }
+      return draw2d(S, t, info);
+    };
+    return shot;
+  };
+  NF.KITS3D.conference = true;
+})();
