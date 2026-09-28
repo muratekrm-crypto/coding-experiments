@@ -6,7 +6,7 @@ import * as THREE from "../vendor/three.module.min.js";
 import { inkMaterial, glowMaterial } from "./ink.js";
 import { textTexture, flagTexture } from "./props.js";
 import { Parts, TRS, hullForm, hullBox, hullGeometry, hullTexture, mergeGeos, loftN, ellipsePts } from "./naval-geo.js";
-import { turret, shieldGun, funnel, tripod, pole, militaryMast, bridge, searchlight, cowl, casemate, nets, anchors, boat, davitBoat, rail, edgeRail, crane, flagstaff, rigging, cachedGeo, boatGeo } from "./naval-parts.js";
+import { turret, shieldGun, funnel, tripod, pole, militaryMast, bridge, searchlight, cowl, casemate, nets, anchors, boat, davitBoat, rail, edgeRail, crane, flagstaff, rigging, cachedGeo, boatGeo, house, deckGear } from "./naval-parts.js";
 import { clamp, lerp, DEG, rng } from "./util.js";
 
 // ---------------------------------------------------------------- palettes
@@ -16,7 +16,7 @@ export const PAL = {
   ottoman: { paint: 0x72777a, paint2: 0x7c8184, hull: 0x6c7174, dark: 0x18191b, deck: 0x7c705c, canvas: 0xb0aa98, wood: 0x6a5a44, funnel: 0x898e90, boot: 0x1a1a1a, bottom: 0x4a2622, turret: "german", ensign: "ottoman", jack: "ottoman" },
   french: { paint: 0x5e625e, paint2: 0x686c68, hull: 0x4e524f, dark: 0x161818, deck: 0x6e6452, canvas: 0xa8a290, wood: 0x6a5a44, funnel: 0x5e625f, boot: 0x161616, bottom: 0x40282a, turret: "french", ensign: "france", jack: "france" },
   russian: { paint: 0x62676a, paint2: 0x6c7176, hull: 0x5a5f63, dark: 0x17181a, deck: 0x746a58, canvas: 0xaaa696, wood: 0x6a5a44, funnel: 0x2a2a2a, boot: 0x151515, bottom: 0x3e2824, turret: "british", ensign: "stAndrew", jack: "russia" },
-  dark: { paint: 0x3e4246, paint2: 0x4a4e52, hull: 0x34383b, dark: 0x141516, deck: 0x6a5e4a, canvas: 0x8a8678, wood: 0x5a4a38, funnel: 0x2e3134, boot: 0x0e0e0e, bottom: 0x2e2220, turret: "small", ensign: "whiteensign" },
+  dark: { paint: 0x50555a, paint2: 0x5a5f64, hull: 0x464b50, dark: 0x141516, deck: 0x6a5e4a, canvas: 0x8a8678, wood: 0x5a4a38, funnel: 0x464b50, boot: 0x0e0e0e, bottom: 0x2e2220, turret: "small", ensign: "whiteensign" },
   merchant: { paint: 0xc8bea8, paint2: 0xd4ccb8, hull: 0x1f1e1d, dark: 0x151414, deck: 0x7a6a50, canvas: 0xa8a08a, wood: 0x5e4a34, funnel: 0x1c1c1c, boot: 0x5a2420, bottom: 0x4a2420, turret: "small", ensign: "redensign" },
   cunard: { paint: 0xd9d4c6, paint2: 0xe2ddd0, hull: 0x161616, dark: 0x121212, deck: 0x8a7a5e, canvas: 0xb8b2a0, wood: 0x6a5238, funnel: 0x9a4526, boot: 0x5c231d, bottom: 0x4a1f1a, turret: "small", ensign: "redensign" },
   launch: { paint: 0x2a2c2e, paint2: 0xc8c0aa, hull: 0x1c1d1e, dark: 0x111111, deck: 0x8a7a5e, canvas: 0xc2bca8, wood: 0x6a4a30, funnel: 0x2a2a2a, boot: 0x5a2420, bottom: 0x3a2420, turret: "small", ensign: "whiteensign" },
@@ -37,10 +37,10 @@ SHIPS.dreadnought = {
     const f = R(C);
     turret(C, { x: 64, cal: 13.5 });
     turret(C, { x: 49, cal: 13.5, level: 3.2 });
-    bridge(C, { x: 36, ct: { r: 3.1, rz: 2.6, h: 2.8, dx: 3.2 }, levels: [{ y: 5.6, w: 9, d: 6.5, dx: -1, house: { w: 8, d: 5, h: 5.6 }, wings: 21, sl: [] }, { y: 8.3, w: 7, d: 4.6, dx: -1.2, cab: [2.6, 3.6, 2.2], sl: [[-1, 3.2], [-1, -3.2]] }] });
+    bridge(C, { x: 36, ct: { r: 3.1, rz: 2.6, h: 2.8, dx: 3.2 }, levels: [{ y: 5.6, w: 9, d: 6.5, dx: -1, house: { w: 8, d: 5, h: 5.6 }, wings: 21, sl: [] }, { y: 8.3, w: 8.5, d: 6.0, dx: -1.0, wings: 12, cab: [2.4, 3.8, 2.2], sl: [[-0.5, 5.4], [-0.5, -5.4]] }] });
     const tp = tripod(C, { x: 29, h: 36, splay: 5.5, spread: 2.8, top: { w: 4.8, d: 4.4, h: 2.8 }, topmast: 13 });
     // boat deck / superstructure between the funnels
-    C.P.box("paint", 11, dk(C, 11) - 0.2, 0, 26, 3.0, 13);
+    house(C, 11, dk(C, 11) - 0.2, 0, 26, 3.0, 13, { door: true });
     funnel(C, { x: 20, rx: 3.5, rz: 2.4, top: 27, from: dk(C, 20) + 2.8, pipes: 2 });
     funnel(C, { x: 2, rx: 3.3, rz: 2.4, top: 27, from: dk(C, 2) + 2.8, pipes: 2 });
     for (const s of [-1, 1]) {
@@ -55,9 +55,10 @@ SHIPS.dreadnought = {
     C.P.box("paint", 12, dk(C, 12) + 3.0, 0, 3, 0.8, 1.2);
     turret(C, { x: -18, cal: 13.5 });
     // after superstructure with the mainmast and boat derrick
-    C.P.box("paint", -31, dk(C, -31) - 0.2, 0, 11, 3.0, 11);
-    C.P.box("paint", -31, dk(C, -31) + 2.8, 0, 6, 2.4, 6);
+    house(C, -31, dk(C, -31) - 0.2, 0, 11, 3.0, 11, { door: true });
+    house(C, -31, dk(C, -31) + 2.8, 0, 6, 2.4, 6);
     const mm = pole(C, { x: -30, h: 31, from: dk(C, -30) + 2.8, r: 0.55, topmast: 12, yards: [26] });
+    deckGear(C, -94, 90, [[-38, -24], [-3, 26], [30, 42]], 5);
     C.P.rod("paint", [-29.2, dk(C, -30) + 3.5, 0], [-12, dk(C, -12) + 15, 0], 0.32, 0.22, 6);
     turret(C, { x: -54, cal: 13.5, level: 3.2, bearing: 180 });
     turret(C, { x: -69, cal: 13.5, bearing: 180 });
@@ -82,10 +83,11 @@ SHIPS.battlecruiser = {
     const f = R(C);
     turret(C, { x: 72, cal: 13.5 });
     turret(C, { x: 57, cal: 13.5, level: 3.2 });
-    bridge(C, { x: 44, ct: { r: 3, rz: 2.5, h: 2.6, dx: 3.4 }, levels: [{ y: 5.4, w: 9, d: 6.5, dx: -1, house: { w: 8, d: 5, h: 5.4 }, wings: 20 }, { y: 8.1, w: 7, d: 4.6, dx: -1.2, cab: [2.6, 3.6, 2.2], sl: [[-1, 3.2], [-1, -3.2]] }] });
+    bridge(C, { x: 44, ct: { r: 3, rz: 2.5, h: 2.6, dx: 3.4 }, levels: [{ y: 5.4, w: 9, d: 6.5, dx: -1, house: { w: 8, d: 5, h: 5.4 }, wings: 20 }, { y: 8.1, w: 8.5, d: 6.0, dx: -1.0, wings: 12, cab: [2.4, 3.8, 2.2], sl: [[-0.5, 5.4], [-0.5, -5.4]] }] });
     const tp = tripod(C, { x: 37, h: 37, splay: 5.5, spread: 2.8, top: { w: 5, d: 4.6, h: 2.8 }, topmast: 12 });
-    C.P.box("paint", 16, dk(C, 16) - 0.2, 0, 34, 3.0, 12);
-    C.P.box("paint", -28, dk(C, -28) - 0.2, 0, 12, 3.0, 11);
+    house(C, 16, dk(C, 16) - 0.2, 0, 34, 3.0, 12, { door: true });
+    house(C, -28, dk(C, -28) - 0.2, 0, 12, 3.0, 11);
+    deckGear(C, -104, 100, [[-48, -22], [-2, 34], [38, 50]], 6);
     funnel(C, { x: 28, rx: 4.2, rz: 2.6, top: 29, from: dk(C, 28) + 2.8, pipes: 2 });
     funnel(C, { x: 5, rx: 3.6, rz: 2.5, top: 29, from: dk(C, 5) + 2.8, pipes: 2 });
     turret(C, { x: -12, cal: 13.5 });
@@ -146,9 +148,9 @@ SHIPS.queenelizabeth = {
     const f = R(C);
     turret(C, { x: 66, cal: 15 });
     turret(C, { x: 50, cal: 15, level: 3.4 });
-    bridge(C, { x: 36, ct: { r: 3.2, rz: 2.7, h: 2.9, dx: 3.4 }, levels: [{ y: 5.8, w: 9, d: 7, dx: -1, house: { w: 8, d: 5.4, h: 5.8 }, wings: 22 }, { y: 8.6, w: 7.4, d: 4.8, dx: -1.2, cab: [2.8, 3.8, 2.2], sl: [[-1, 3.4], [-1, -3.4]] }] });
+    bridge(C, { x: 36, ct: { r: 3.2, rz: 2.7, h: 2.9, dx: 3.4 }, levels: [{ y: 5.8, w: 9, d: 7, dx: -1, house: { w: 8, d: 5.4, h: 5.8 }, wings: 22 }, { y: 8.6, w: 8.6, d: 6.2, dx: -1.0, wings: 12.5, cab: [2.6, 4.0, 2.2], sl: [[-0.5, 5.6], [-0.5, -5.6]] }] });
     const tp = tripod(C, { x: 29, h: 37, splay: 5.8, spread: 2.9, top: { w: 5, d: 4.6, h: 3 }, topmast: 12 });
-    C.P.box("paint", 8, dk(C, 8) - 0.2, 0, 30, 3.0, 13);
+    house(C, 8, dk(C, 8) - 0.2, 0, 30, 3.0, 13, { door: true });
     funnel(C, { x: 18, rx: 4.4, rz: 2.8, top: 28, from: dk(C, 18) + 2.8, pipes: 2 });
     funnel(C, { x: -1, rx: 3.6, rz: 2.6, top: 27.5, from: dk(C, -1) + 2.8, pipes: 2 });
     for (const s of [-1, 1]) {
@@ -158,8 +160,9 @@ SHIPS.queenelizabeth = {
       for (const x of [42, 36, 30, 24, 16, 10]) casemate(C, x, f.deckEdgeY(x) - 2.4, s, 4.2, 0.17);
       for (const [dx, dz, h] of [[24, 6.0, 3.4], [-8, 5.8, 3.6]]) cowl(C, dx, dk(C, dx) + 2.8, s * dz, h, 0.55, s > 0 ? 180 : 0);
     }
-    C.P.box("paint", -24, dk(C, -24) - 0.2, 0, 12, 3.0, 11);
+    house(C, -24, dk(C, -24) - 0.2, 0, 12, 3.0, 11, { door: true });
     const mm = pole(C, { x: -24, h: 30, from: dk(C, -24) + 2.8, r: 0.5, topmast: 11, yards: [26] });
+    deckGear(C, -96, 92, [[-30, 24], [26, 40]], 8);
     turret(C, { x: -56, cal: 15, level: 3.4, bearing: 180 });
     turret(C, { x: -72, cal: 15, bearing: 180 });
     anchors(C, 86, [2, 1]);
@@ -177,10 +180,11 @@ SHIPS.predreadnought = {
   build(C) {
     const f = R(C);
     turret(C, { x: 42, cal: 12, style: "hood" });
-    bridge(C, { x: 29, ct: { r: 2.4, rz: 2.2, h: 2.6, dx: 3.2 }, levels: [{ y: 4.4, w: 7, d: 5, house: { w: 6, d: 4, h: 4.4 }, wings: 16 }, { y: 7.2, w: 6, d: 3.6, cab: [2.2, 3, 2], sl: [[-0.6, 2.8], [-0.6, -2.8]] }] });
+    bridge(C, { x: 29, ct: { r: 2.4, rz: 2.2, h: 2.6, dx: 3.2 }, levels: [{ y: 4.4, w: 7, d: 5, house: { w: 6, d: 4, h: 4.4 }, wings: 16 }, { y: 7.2, w: 7.4, d: 5.0, wings: 10, cab: [2.0, 3.2, 2.1], sl: [[-0.4, 4.4], [-0.4, -4.4]] }] });
     const fm = pole(C, { x: 24, h: 27, r: 0.6, tops: [{ y: 19.5, r: 2.2, h: 1.4, guns: 2 }], topmast: 12, yards: [23] });
-    C.P.box("paint", -4, dk(C, -4) - 0.2, 0, 34, 2.8, 12);
+    house(C, -4, dk(C, -4) - 0.2, 0, 34, 2.8, 12, { door: true });
     funnel(C, { x: 9, rx: 2.5, rz: 2.2, top: 25, from: dk(C, 9) + 2.6, pipes: 1, cap: 1.4 });
+    deckGear(C, -64, 62, [[-22, 14], [24, 34]], 9);
     funnel(C, { x: -5, rx: 2.5, rz: 2.2, top: 25, from: dk(C, -5) + 2.6, pipes: 1, cap: 1.4 });
     for (const s of [-1, 1]) {
       boat(C, { x: -14, y: dk(C, -14) + 2.7, z: s * 3.6, L: 10, kind: "pinnace", crutch: true });
@@ -209,9 +213,10 @@ SHIPS.agamemnon = {
   build(C) {
     const f = R(C);
     turret(C, { x: 46, cal: 12 });
-    bridge(C, { x: 32, ct: { r: 2.6, rz: 2.3, h: 2.6, dx: 3.2 }, levels: [{ y: 4.6, w: 8, d: 5.5, house: { w: 7, d: 4.4, h: 4.6 }, wings: 17 }, { y: 7.4, w: 6.4, d: 4, cab: [2.4, 3.2, 2.1], sl: [[-0.6, 3], [-0.6, -3]] }] });
+    bridge(C, { x: 32, ct: { r: 2.6, rz: 2.3, h: 2.6, dx: 3.2 }, levels: [{ y: 4.6, w: 8, d: 5.5, house: { w: 7, d: 4.4, h: 4.6 }, wings: 17 }, { y: 7.4, w: 7.8, d: 5.4, wings: 11, cab: [2.2, 3.4, 2.1], sl: [[-0.4, 4.8], [-0.4, -4.8]] }] });
     const tp = tripod(C, { x: 26, h: 31, splay: 4.8, spread: 2.5, top: { w: 4.2, d: 3.8, h: 2.4 }, topmast: 11 });
-    C.P.box("paint", 1, dk(C, 1) - 0.2, 0, 22, 2.8, 11);
+    house(C, 1, dk(C, 1) - 0.2, 0, 22, 2.8, 11, { door: true });
+    deckGear(C, -66, 64, [[-12, 14], [26, 36]], 10);
     funnel(C, { x: 9, rx: 3.0, rz: 2.4, top: 25, from: dk(C, 9) + 2.6, pipes: 2 });
     funnel(C, { x: -6, rx: 2.8, rz: 2.3, top: 24.5, from: dk(C, -6) + 2.6, pipes: 2 });
     for (const s of [-1, 1]) {
@@ -248,8 +253,9 @@ SHIPS.bouvet = {
       for (const x of [26, 15, -15, -26]) turret(C, { x, z: s * (f.halfW(x, f.deckEdgeY(x)) - 1.6), cal: 5.4, style: "french", deck: f.deckEdgeY(x), bearing: s * (x > 0 ? 60 : 120) });
     }
     // towering central superstructure and bridge around the foremast
-    C.P.box("paint", 20, dk(C, 20) - 0.2, 0, 18, 3.6, 11);
-    C.P.box("paint", -18, dk(C, -18) - 0.2, 0, 14, 3.2, 10);
+    house(C, 20, dk(C, 20) - 0.2, 0, 18, 3.6, 11, { door: true });
+    house(C, -18, dk(C, -18) - 0.2, 0, 14, 3.2, 10, { door: true });
+    deckGear(C, -58, 56, [[-26, 30]], 11);
     bridge(C, { x: 30, ct: { r: 2.6, rz: 2.3, h: 2.8, dx: 3.2 }, levels: [{ y: 6.2, w: 10, d: 6, house: { w: 8, d: 5, h: 2.6 }, wings: 17 }, { y: 9.0, w: 8, d: 4.6, cab: [2.4, 3.4, 2.2], sl: [[-0.6, 3.2], [-0.6, -3.2]] }, { y: 11.6, w: 5, d: 3.4 }] });
     const fm = militaryMast(C, { x: 26, h: 36, from: dk(C, 26) + 3.4, tops: [22, 30], topmast: 9 });
     funnel(C, { x: 12, rx: 2.5, rz: 2.3, top: 27, from: dk(C, 12) + 3.4, pipes: 1, cap: 1.2 });
@@ -270,7 +276,7 @@ SHIPS.goeben = {
   build(C) {
     const f = R(C);
     turret(C, { x: 64, cal: 11 });
-    bridge(C, { x: 51, ct: { r: 3.0, rz: 2.6, h: 2.8, dx: 2.8 }, levels: [{ y: 4.8, w: 8, d: 6, house: { w: 7, d: 5, h: 4.8 }, wings: 20, sl: [[0, 9], [0, -9]] }, { y: 7.4, w: 6, d: 4, cab: [2.4, 3.4, 2.2] }] });
+    bridge(C, { x: 51, ct: { r: 3.0, rz: 2.6, h: 2.8, dx: 2.8 }, levels: [{ y: 4.8, w: 9, d: 6.2, house: { w: 7.5, d: 5, h: 4.8 }, wings: 22, sl: [[0, 10], [0, -10]] }, { y: 7.6, w: 8.5, d: 5.8, wings: 12, cab: [2.2, 4.0, 2.2] }] });
     const fm = pole(C, { x: 45, h: 36, r: 0.6, tops: [{ y: 22, r: 2.4, h: 1.0 }, { y: 30, r: 1.4, h: 1.2 }], topmast: 10, yards: [33, 27] });
     funnel(C, { x: 30, rx: 3.4, rz: 2.6, top: 25.5, pipes: 2, cap: 1.2 });
     for (const s of [-1, 1]) {
@@ -283,10 +289,11 @@ SHIPS.goeben = {
       cowl(C, 21, dk(C, 21), s * 3.8, 3.6, 0.6, s > 0 ? 180 : 0);
       cowl(C, -6, dk(C, -6), s * 3.6, 3.6, 0.6, s > 0 ? 180 : 0);
     }
-    C.P.box("paint", 30, dk(C, 30) - 0.2, 0, 10, 2.6, 8);
+    house(C, 30, dk(C, 30) - 0.2, 0, 10, 2.6, 8, { door: true });
     funnel(C, { x: -8, rx: 3.4, rz: 2.6, top: 25.5, pipes: 2, cap: 1.2 });
-    C.P.box("paint", -8, dk(C, -8) - 0.2, 0, 10, 2.6, 8);
-    C.P.box("paint", -30, dk(C, -30) - 0.2, 0, 10, 3, 9);
+    house(C, -8, dk(C, -8) - 0.2, 0, 10, 2.6, 8);
+    house(C, -30, dk(C, -30) - 0.2, 0, 10, 3, 9, { door: true });
+    deckGear(C, -92, 90, [[-36, -2], [24, 36], [44, 56]], 7);
     const mm = pole(C, { x: -30, h: 32, from: dk(C, -30) + 2.8, r: 0.5, tops: [{ y: 20, r: 2.0, h: 1.0 }], topmast: 9, yards: [28] });
     turret(C, { x: -47, cal: 11, level: 2.9, bearing: 180 });
     turret(C, { x: -64, cal: 11, bearing: 180 });
@@ -334,7 +341,8 @@ SHIPS.cruiser = {
     turret(C, { x: -60, cal: 9.2, bearing: 180 });
     bridge(C, { x: 48, ct: { r: 2.4, rz: 2.1, h: 2.4, dx: 2.8 }, levels: [{ y: 4.6, w: 8, d: 5, house: { w: 6.4, d: 4, h: 4.6 }, wings: 16 }, { y: 7.2, w: 6, d: 3.6, cab: [2.2, 3, 2], sl: [[-0.6, 2.8], [-0.6, -2.8]] }] });
     const fm = tripod(C, { x: 42, h: 32, splay: 4.6, spread: 2.4, top: { w: 4, d: 3.6, h: 2.4 }, topmast: 11 });
-    C.P.box("paint", 6, dk(C, 6) - 0.2, 0, 56, 2.6, 10);
+    house(C, 6, dk(C, 6) - 0.2, 0, 56, 2.6, 10, { door: true });
+    deckGear(C, -76, 74, [[-24, 36], [42, 52]], 12);
     for (const x of [30, 15, 0, -15]) funnel(C, { x, rx: 2.3, rz: 2.0, top: 24, from: dk(C, x) + 2.4, pipes: 1, cap: 1.2 });
     for (const s of [-1, 1]) {
       for (const x of [36, 20, -2, -24, -40]) turret(C, { x, z: s * (f.halfW(x, f.deckEdgeY(x)) - 2.6), cal: 7.5, guns: 1, bearing: s * 90 });
@@ -446,7 +454,7 @@ SHIPS.minelayer = {
     const f = R(C);
     C.P.box("paint", 4.5, dk(C, 4.5) - 0.1, 0, 4, 2.2, 4.4);
     bridge(C, { x: 5, levels: [{ y: 2.2, w: 4.6, d: 3, wings: 6.8, sl: [[0.4, 2.9]] }] });
-    funnel(C, { x: 0, rx: 0.95, rz: 0.85, top: 10.5, rake: 6, cap: 0.7, pipes: 1, casing: false });
+    funnel(C, { x: 0, rx: 0.8, rz: 0.72, top: 10.2, rake: 6, cap: 0.7, pipes: 1, casing: false });
     C.P.box("paint", -4, dk(C, -4) - 0.1, 0, 5, 1.8, 3.6);
     const fm = pole(C, { x: 10, h: 12.5, r: 0.18, topmast: 3, yards: [10], derrick: { len: 7, ang: 30, dir: 1 } });
     const mm = pole(C, { x: -9, h: 11.5, r: 0.16, topmast: 3, yards: [9], derrick: { len: 6, ang: 30, dir: -1 } });
@@ -635,7 +643,7 @@ export function shipMaterials(sea, pal, key, tex, opts = {}) {
   const mk = (name, o) => {
     const k = key + "|" + name + (opts.lit ? "|lit" : "");
     if (cache.has(k)) return cache.get(k);
-    const m = inkMaterial({ name: "nv_" + name, ...o });
+    const m = inkMaterial({ name: "nv_" + name, rim: 0.6, ...o });
     if (sea) m.userData.normalMat = sea.clipNormalMaterial(o.lineW ?? 1);
     cache.set(k, m);
     return m;
@@ -758,19 +766,21 @@ function buildLevel(kind, lod, opts) {
   levelCache.set(vkey, out);
   return out;
 }
-// Build a ship Object3D. opts: { kind, sea, lit (lights on), lod (force 0/1/2), colors, nets, detail }
+// Build a ship Object3D. opts: { kind, sea, lit (lights on), lod (force 0/1/2), lodScale, colors, name,
+//   markings ("usa"), ensign, jack, ppmK (hull texture resolution factor) }
 export function buildShip(o = {}) {
   const kind = kindOf(o.kind || "dreadnought");
   const spec = SHIPS[kind];
   const pal = { ...PAL[spec.pal], ...(spec.colors || {}), ...(o.colors || {}) };
   const L0 = buildLevel(kind, 0, o);
   const form = L0.form, box = L0.box;
-  const texKey = `${kind}|${o.name || ""}|${o.markings || ""}|${JSON.stringify(o.colors || {})}`;
+  const ppm = (spec.tex?.ppm ?? (form.L > 150 ? 12 : form.L > 60 ? 18 : 26)) * (o.ppmK ?? 1);
+  const texKey = `${kind}|${o.name || ""}|${o.markings || ""}|${JSON.stringify(o.colors || {})}|${ppm}`;
   const tex = hullTexture({
-    key: "hull:" + texKey, form, ppm: spec.tex?.ppm ?? (form.L > 150 ? 12 : form.L > 60 ? 18 : 26), ...box,
+    key: "hull:" + texKey, form, ...box,
     hull: pal.hull, boot: pal.boot, bottom: pal.bottom, seed: 11, lights: !!spec.lights,
     casemates: L0.meta.casemates, hawse: L0.meta.hawse, name: o.name, markings: o.markings,
-    ...(spec.tex || {}), ...(o.tex || {}),
+    ...(spec.tex || {}), ...(o.tex || {}), ppm,
   });
   const mats = shipMaterials(o.sea, pal, texKey, tex, { lit: !!o.lit && !!spec.lights });
   const lodObj = new THREE.LOD();
@@ -808,7 +818,7 @@ export function buildShip(o = {}) {
       g.add(fm);
       flags.push(fm);
     }
-    levels.push({ group: g, turrets, lod, meta: L.meta });
+    levels.push({ group: g, turrets, lod, meta: L.meta, flags });
     lodObj.addLevel(g, o.lod != null ? 0 : LOD_DIST[lod] * (o.lodScale ?? 1));
   }
   const root = new THREE.Group();

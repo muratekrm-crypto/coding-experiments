@@ -124,7 +124,7 @@ export function marbleTex(c1 = 0xd8d2c4, c2 = 0x2a2624, kind = "check") {
 }
 
 // Encaustic / cement tiles (Ottoman, Balkan, cafe floors): 4 tiles per texture
-export function cementTileTex(c1 = 0x8a3a2a, c2 = 0xc8bca0, c3 = 0x2a3440) {
+export function cementTileTex(c1 = 0x5a2c22, c2 = 0x7a6e5c, c3 = 0x2e2e34) {
   return canvasTex("ctile:" + c1 + c2 + c3, 512, 512, (g, W, H) => {
     const S = W / 2;
     for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) {
@@ -209,71 +209,96 @@ export function iznikTex() {
 
 // ---------------------------------------------------------------- rugs
 const RUG_PALETTES = {
-  persian: { field: "#6a1e1a", border: "#1c2440", guard: "#c8b48a", motif: "#d8c8a0", accent: "#2a4a5a", dark: "#1a0e0c" },
-  tabriz: { field: "#7a2a20", border: "#d0c09a", guard: "#2a2a3a", motif: "#243a5a", accent: "#8a6a2a", dark: "#1c1010" },
-  blue: { field: "#1e2a44", border: "#6a1e1a", guard: "#c8b48a", motif: "#c8b48a", accent: "#7a3a2a", dark: "#0c0e16" },
-  green: { field: "#243a2a", border: "#5a1a16", guard: "#b8a47a", motif: "#c8b48a", accent: "#6a4a2a", dark: "#0c140e" },
-  kilim: { field: "#6a2e1e", border: "#3a2a22", guard: "#8a7a5a", motif: "#2a3244", accent: "#8a6a32", dark: "#1a0e0a" },
-  prayer: { field: "#6a1e1a", border: "#1c2440", guard: "#c8b48a", motif: "#d8c8a0", accent: "#2a5a4a", dark: "#1a0e0c" },
+  persian: { field: "#5a1c16", border: "#1e2234", guard: "#6e5c40", motif: "#8a6e4a", accent: "#2a3a44", dark: "#1a0e0c" },
+  tabriz: { field: "#6a2a1e", border: "#5a4a34", guard: "#2a2a34", motif: "#34405a", accent: "#7a5a2a", dark: "#1c1010" },
+  blue: { field: "#1e2638", border: "#5a1e18", guard: "#6a5a40", motif: "#7a6a4a", accent: "#5a3226", dark: "#0c0e16" },
+  green: { field: "#22322a", border: "#4a1a16", guard: "#5e5236", motif: "#7a6a48", accent: "#5a4228", dark: "#0c140e" },
+  kilim: { field: "#5e2418", border: "#4a1c14", guard: "#6a5234", motif: "#2a2a34", accent: "#7a4a24", dark: "#1a0e0a" },
+  prayer: { field: "#5e1c18", border: "#2a2030", guard: "#6a5838", motif: "#8a6a44", accent: "#2a4a40", dark: "#1a0e0c" },
 };
 export function rugTex(kind = "persian", seed = 1) {
   const P = RUG_PALETTES[kind] || RUG_PALETTES.persian;
-  return canvasTex("rug:" + kind + seed, 512, 768, (g, W, H) => {
+  return canvasTex("rug2:" + kind + seed, 512, 768, (g, W, H) => {
     const r = rng(seed * 31 + 7);
     g.fillStyle = P.field; g.fillRect(0, 0, W, H);
     if (kind === "kilim") {
-      // bands of stepped diamonds
-      const bands = 7;
+      // bands of stepped diamonds, earthy and low in contrast
+      const bands = 14;
       for (let b = 0; b < bands; b++) {
         const y0 = (b / bands) * H, bh = H / bands;
         g.fillStyle = b % 2 ? P.field : P.border; g.fillRect(0, y0, W, bh);
-        const c = [P.motif, P.guard, P.accent][b % 3];
+        const c = [P.motif, P.accent, P.guard][b % 3];
         for (let x = 0; x < W; x += bh) {
           g.fillStyle = c;
-          g.beginPath(); g.moveTo(x + bh / 2, y0 + 6); g.lineTo(x + bh - 6, y0 + bh / 2); g.lineTo(x + bh / 2, y0 + bh - 6); g.lineTo(x + 6, y0 + bh / 2); g.fill();
-          g.fillStyle = P.dark; g.fillRect(x + bh / 2 - 5, y0 + bh / 2 - 5, 10, 10);
+          for (let st = 0; st < 4; st++) { const s2 = (bh / 2 - 6) * (1 - st / 4); g.fillRect(x + bh / 2 - s2, y0 + bh / 2 - (st + 1) * bh / 10, s2 * 2, bh / 5); g.fillRect(x + bh / 2 - s2, y0 + bh / 2 + st * bh / 10, s2 * 2, bh / 5); }
+          g.fillStyle = P.dark; g.fillRect(x + bh / 2 - 4, y0 + bh / 2 - 4, 8, 8);
         }
-        g.fillStyle = P.guard; g.fillRect(0, y0, W, 4);
+        g.fillStyle = P.guard; g.fillRect(0, y0, W, 3);
       }
       wear(g, W, H, r);
       return;
     }
-    // borders: outer guard, main border with rosettes, inner guard
-    const b1 = 14, b2 = 58, b3 = 12;
+    const ros = (x, y, s, c, c2) => { g.fillStyle = c; for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; g.beginPath(); g.ellipse(x + Math.cos(a) * s * 0.42, y + Math.sin(a) * s * 0.42, s * 0.24, s * 0.1, a, 0, Math.PI * 2); g.fill(); } g.fillStyle = c2; g.beginPath(); g.arc(x, y, s * 0.18, 0, Math.PI * 2); g.fill(); };
+    const vine = (x0, y0, x1, y1, amp, c) => { g.strokeStyle = c; g.lineWidth = 2.5; g.beginPath(); const n = 40; for (let i = 0; i <= n; i++) { const u = i / n, x = lerp(x0, x1, u), y = lerp(y0, y1, u); const o = Math.sin(u * Math.PI * 12) * amp; if (x0 === x1) { if (i === 0) g.moveTo(x + o, y); else g.lineTo(x + o, y); } else { if (i === 0) g.moveTo(x, y + o); else g.lineTo(x, y + o); } } g.stroke(); };
+    // borders: guard / main / guard, all mid tones
+    const b1 = 10, b2 = 52, b3 = 9;
     g.fillStyle = P.guard; g.fillRect(0, 0, W, H);
     g.fillStyle = P.border; g.fillRect(b1, b1, W - 2 * b1, H - 2 * b1);
     g.fillStyle = P.guard; g.fillRect(b1 + b2, b1 + b2, W - 2 * (b1 + b2), H - 2 * (b1 + b2));
     const f0 = b1 + b2 + b3;
     g.fillStyle = P.field; g.fillRect(f0, f0, W - 2 * f0, H - 2 * f0);
-    // rosettes around the border
-    const ros = (x, y, s, c) => { g.fillStyle = c; for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; g.beginPath(); g.ellipse(x + Math.cos(a) * s * 0.45, y + Math.sin(a) * s * 0.45, s * 0.28, s * 0.12, a, 0, Math.PI * 2); g.fill(); } g.fillStyle = P.dark; g.beginPath(); g.arc(x, y, s * 0.2, 0, Math.PI * 2); g.fill(); };
     const bm = b1 + b2 / 2;
-    for (let x = bm; x < W; x += 58) { ros(x, bm, 40, P.motif); ros(x, H - bm, 40, P.motif); }
-    for (let y = bm + 58; y < H - 40; y += 58) { ros(bm, y, 40, P.motif); ros(W - bm, y, 40, P.motif); }
-    // field: an all-over trellis of small flowers and vines, low contrast against the ground
+    vine(b1 + 6, bm, W - b1 - 6, bm, 9, P.accent); vine(b1 + 6, H - bm, W - b1 - 6, H - bm, 9, P.accent);
+    vine(bm, b1 + 6, bm, H - b1 - 6, 9, P.accent); vine(W - bm, b1 + 6, W - bm, H - b1 - 6, 9, P.accent);
+    for (let x = bm; x < W; x += 44) { ros(x, bm, 30, P.motif, P.dark); ros(x, H - bm, 30, P.motif, P.dark); }
+    for (let y = bm + 44; y < H - 30; y += 44) { ros(bm, y, 30, P.motif, P.dark); ros(W - bm, y, 30, P.motif, P.dark); }
+    for (let i = 0; i < 2; i++) { g.fillStyle = P.dark; for (let x = 0; x < W; x += 6) { g.fillRect(x, b1 - 3 + i * (b2 + 3), 3, 3); g.fillRect(x, H - b1 + i * -(b2 + 3), 3, 3); } }
+    // field: dense herati-like repeat (lozenge with four leaves), low contrast against the ground
     g.save(); g.beginPath(); g.rect(f0, f0, W - 2 * f0, H - 2 * f0); g.clip();
-    g.strokeStyle = shadeHex(P.field, 0.7); g.lineWidth = 3;
-    for (let k = -20; k < 30; k++) { g.beginPath(); g.moveTo(f0 + k * 40, f0); g.lineTo(f0 + k * 40 + H, f0 + H); g.stroke(); g.beginPath(); g.moveTo(f0 + k * 40, f0); g.lineTo(f0 + k * 40 - H, f0 + H); g.stroke(); }
-    for (let y = f0 + 10; y < H; y += 20) for (let x = f0 + 10 + ((y / 20) % 2) * 20; x < W; x += 40) {
-      g.fillStyle = r() < 0.4 ? P.accent : r() < 0.6 ? shadeHex(P.field, 1.35) : P.dark;
-      for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2 + 0.78; g.beginPath(); g.ellipse(x + Math.cos(a) * 4, y + Math.sin(a) * 4, 4, 2.2, a, 0, Math.PI * 2); g.fill(); }
+    const fieldLite = shadeHex(P.field, 1.3), fieldDark = shadeHex(P.field, 0.62);
+    for (let y = f0 + 12; y < H; y += 24) for (let x = f0 + 12 + ((Math.round((y - f0) / 24) % 2) * 12); x < W; x += 24) {
+      g.fillStyle = fieldDark; g.beginPath(); g.moveTo(x, y - 7); g.lineTo(x + 5, y); g.lineTo(x, y + 7); g.lineTo(x - 5, y); g.fill();
+      g.fillStyle = r() < 0.5 ? P.accent : fieldLite;
+      for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2 + Math.PI / 4; g.beginPath(); g.ellipse(x + Math.cos(a) * 8, y + Math.sin(a) * 8, 4.5, 1.8, a, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = P.motif; g.fillRect(x - 1.5, y - 1.5, 3, 3);
     }
-    // central medallion and corner spandrels
-    const cx = W / 2, cy = H / 2;
-    g.fillStyle = P.border;
-    g.beginPath(); g.ellipse(cx, cy, W * 0.24, H * 0.2, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = P.motif;
-    g.beginPath(); g.ellipse(cx, cy, W * 0.17, H * 0.14, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = P.field;
-    g.beginPath(); g.ellipse(cx, cy, W * 0.1, H * 0.085, 0, 0, Math.PI * 2); g.fill();
-    ros(cx, cy, 60, P.accent);
-    for (const [px, py] of [[f0, f0], [W - f0, f0], [f0, H - f0], [W - f0, H - f0]]) { g.fillStyle = P.border; g.beginPath(); g.ellipse(px, py, W * 0.2, H * 0.14, 0, 0, Math.PI * 2); g.fill(); }
-    // pendants above and below the medallion
-    g.fillStyle = P.border;
-    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx - 30, cy + s * H * 0.19); g.lineTo(cx, cy + s * H * 0.29); g.lineTo(cx + 30, cy + s * H * 0.19); g.fill(); }
+    // central medallion: a lobed lozenge in the border colour, filled with its own small pattern
+    const cx = W / 2, cy = H / 2, mw = W * 0.26, mh = H * 0.22;
+    const lozenge = (sx, sy) => { g.beginPath(); for (let i = 0; i <= 48; i++) { const a = (i / 48) * Math.PI * 2; const lob = 1 + 0.08 * Math.sin(a * 8); const x = cx + Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), 1.4) * sx * lob, y = cy + Math.sign(Math.sin(a)) * Math.pow(Math.abs(Math.sin(a)), 1.4) * sy * lob; if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); } g.closePath(); };
+    g.fillStyle = P.border; lozenge(mw, mh); g.fill();
+    g.strokeStyle = P.guard; g.lineWidth = 4; lozenge(mw - 6, mh - 6); g.stroke();
+    g.save(); lozenge(mw - 10, mh - 10); g.clip();
+    for (let y = cy - mh; y < cy + mh; y += 18) for (let x = cx - mw; x < cx + mw; x += 18) { g.fillStyle = r() < 0.5 ? P.accent : shadeHex(P.border, 1.5); g.beginPath(); g.arc(x + (Math.round(y / 18) % 2) * 9, y, 3.5, 0, Math.PI * 2); g.fill(); }
+    g.restore();
+    g.fillStyle = P.field; lozenge(mw * 0.42, mh * 0.42); g.fill();
+    ros(cx, cy, 44, P.motif, P.dark);
+    for (const s2 of [-1, 1]) { g.fillStyle = P.border; g.beginPath(); g.moveTo(cx - 16, cy + s2 * mh * 0.95); g.lineTo(cx, cy + s2 * (mh + 34)); g.lineTo(cx + 16, cy + s2 * mh * 0.95); g.fill(); }
+    // corner spandrels (quarter medallions)
+    for (const [px, py] of [[f0, f0], [W - f0, f0], [f0, H - f0], [W - f0, H - f0]]) {
+      g.fillStyle = P.border; g.beginPath(); g.ellipse(px, py, W * 0.18, H * 0.12, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = P.guard; g.lineWidth = 3; g.beginPath(); g.ellipse(px, py, W * 0.18 - 6, H * 0.12 - 6, 0, 0, Math.PI * 2); g.stroke();
+      for (let k = 0; k < 10; k++) { g.fillStyle = P.accent; g.beginPath(); g.arc(px + (r() - 0.5) * W * 0.24, py + (r() - 0.5) * H * 0.16, 3, 0, Math.PI * 2); g.fill(); }
+    }
     g.restore();
     wear(g, W, H, r);
   });
+}
+// Rows of prayer rugs (saf) for a mosque floor: one rug per tile, niche toward the top; tiles seamlessly.
+export function prayerRowsTex() {
+  return canvasTex("prayerrows", 256, 384, (g, W, H) => {
+    const r = rng(19);
+    g.fillStyle = "#4a1612"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#6a2a1e"; g.fillRect(8, 8, W - 16, H - 16);
+    g.fillStyle = "#3a1410"; g.fillRect(20, 20, W - 40, H - 40);
+    // the niche (mihrab) shape of the prayer rug
+    g.fillStyle = "#5c1e16";
+    g.beginPath(); g.moveTo(34, H - 34); g.lineTo(34, 130); g.quadraticCurveTo(34, 60, W / 2, 44); g.quadraticCurveTo(W - 34, 60, W - 34, 130); g.lineTo(W - 34, H - 34); g.closePath(); g.fill();
+    g.strokeStyle = "#8a6a44"; g.lineWidth = 3; g.stroke();
+    for (let y = 150; y < H - 40; y += 20) for (let x = 46; x < W - 40; x += 20) { g.fillStyle = r() < 0.5 ? "#2a3a40" : "#7a5a3a"; g.beginPath(); g.arc(x + (Math.round(y / 20) % 2) * 10, y, 3, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = "#7a5a3a"; g.beginPath(); g.arc(W / 2, 90, 10, 0, Math.PI * 2); g.fill();
+    for (let x = 0; x < W; x += 6) { g.fillStyle = "#2a0e0a"; g.fillRect(x, 2, 3, 3); g.fillRect(x, H - 5, 3, 3); }
+    wear(g, W, H, r);
+  }, true);
 }
 function shadeHex(c, k) { const col = new THREE.Color(c); col.multiplyScalar(k); return "#" + col.getHexString(); }
 function wear(g, W, H, r) {
@@ -288,7 +313,7 @@ function wear(g, W, H, r) {
 export function wallMapTex(kind = "generic", seed = 3) {
   return canvasTex("wmap:" + kind + seed, 1024, 768, (g, W, H) => {
     const r = rng(seed);
-    g.fillStyle = "#d6cba8"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#c4b692"; g.fillRect(0, 0, W, H);
     const land = kind === "sea" ? 0.35 : kind === "desert" ? -0.4 : kind === "front" ? -0.6 : 0.0;
     const img = g.getImageData(0, 0, W, H);
     const d = img.data;
@@ -298,8 +323,8 @@ export function wallMapTex(kind = "generic", seed = 3) {
       const sea = n < -0.02;
       const i = (y * W + x) * 4;
       let c;
-      if (sea) { const depth = clamp(-n * 4); c = [lerp(178, 150, depth), lerp(184, 164, depth), lerp(170, 160, depth)]; }
-      else { const h = clamp(n * 2); c = [lerp(214, 196, h), lerp(203, 178, h), lerp(168, 138, h)]; }
+      if (sea) { const depth = clamp(-n * 4); c = [lerp(150, 120, depth), lerp(158, 136, depth), lerp(146, 134, depth)]; }
+      else { const h = clamp(n * 2); c = [lerp(196, 172, h), lerp(182, 154, h), lerp(144, 112, h)]; }
       for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const j = ((y + dy) * W + x + dx) * 4; d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; d[j + 3] = 255; }
     }
     g.putImageData(img, 0, 0);

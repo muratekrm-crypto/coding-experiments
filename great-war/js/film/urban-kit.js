@@ -97,6 +97,7 @@ export class Batch {
     // baked occlusion: faces looking down (soffits, undersides) and surfaces recessed behind the
     // current facade plane (reveals, doorways) are darkened in the vertex colours
     this.aoDown = 0.5;
+    this.grow = 0; // grow boxes in x/y by this much (closes T-junction cracks between wall pieces)
     this.aoRecess = 0.45;
     this.facadeInv = null;
   }
@@ -187,6 +188,7 @@ export class Batch {
   // axis-aligned box (in the current frame) centred at (cx,cy,cz); skip = bitmask of SKIP faces
   box(key, cx, cy, cz, w, h, d, color, skip = 0) {
     if (w <= 0 || h <= 0 || d <= 0) return;
+    if (this.grow) { w += this.grow * 2; h += this.grow * 2; }
     const hw = w / 2, hh = h / 2, hd = d / 2;
     const half = [hw, hh, hd];
     for (let f = 0; f < 6; f++) {
@@ -300,6 +302,20 @@ export class Batch {
     this.geom(key, latheGeo(profile, seg), color, _m4.clone().makeTranslation(x, y, z));
   }
 
+  // one bucket as a BufferGeometry (position, normal, color[, uv], index) — for instancing
+  toGeometry(key) {
+    const b = this.buckets.get(key);
+    const geo = new THREE.BufferGeometry();
+    if (!b) return geo;
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(b.p, 3));
+    geo.setAttribute("normal", new THREE.Float32BufferAttribute(b.n, 3));
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(b.c, 3));
+    if (b.uv) geo.setAttribute("uv", new THREE.Float32BufferAttribute(b.uv, 2));
+    geo.setIndex(b.nv > 65535 ? new THREE.Uint32BufferAttribute(b.i, 1) : new THREE.Uint16BufferAttribute(b.i, 1));
+    geo.computeBoundingSphere();
+    geo.userData.cached = true;
+    return geo;
+  }
   // -------- output
   // roles: { key: material } overrides; keys starting with "glow:<intensity>" become emissive;
   // keys "uv:<name>" must be given a material in `mats`.

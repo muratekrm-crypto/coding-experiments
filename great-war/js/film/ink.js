@@ -161,8 +161,10 @@ vec2 inkPattern(vec2 uv) {
 
 const FRAG_MAIN = /* glsl */ `
 {
-  vec3 inkAlb = max(diffuseColor.rgb, vec3(0.012));
-  vec3 inkLight = totalDiffuse / inkAlb;
+  // clamp: with MSAA, vertex colours are sampled at the pixel centre and can be extrapolated
+  // outside 0..1 on triangle edges, which made white specks
+  vec3 inkAlb = clamp(diffuseColor.rgb, vec3(0.012), vec3(1.0));
+  vec3 inkLight = max(totalDiffuse, vec3(0.0)) / max(diffuseColor.rgb, vec3(0.012));
   float patLine = 0.0;
 #if INK_PATTERN > 0
   {
@@ -177,7 +179,7 @@ const FRAG_MAIN = /* glsl */ `
   inkAlb *= 1.0 + (inkNoise(vInkObj * 1.7) - 0.5) * uPaint + (inkNoise(vInkObj * 9.0) - 0.5) * uPaint * 0.5;
   inkAlb *= 1.0 - uGrime * (1.0 - smoothstep(0.0, 1.2, vInkWorld.y));
   float Lr = dot(inkLight, vec3(0.2126, 0.7152, 0.0722));
-  vec3 inkTint = inkLight / max(Lr, 1e-4);
+  vec3 inkTint = min(inkLight / max(Lr, 1e-3), vec3(4.0));
   inkTint = mix(vec3(dot(inkTint, vec3(0.333))), inkTint, 0.85);
   float L = Lr * uLightScale;
   L = L / (L + 0.9) * 1.9;

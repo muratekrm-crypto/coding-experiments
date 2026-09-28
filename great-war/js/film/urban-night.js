@@ -48,6 +48,42 @@ export function rainStreaks(o = {}) {
   return { object: lines, update(t) { mat.uniforms.uTime.value = t; } };
 }
 
+// ---------------------------------------------------------------- snow
+// Small drifting flakes (sized in metres) in a box centred on the camera.
+export function snowFlakes(o = {}) {
+  const n = o.n ?? 14000;
+  const r = rng(o.seed ?? 23);
+  const seeds = new Float32Array(n * 4);
+  for (let i = 0; i < n * 4; i++) seeds[i] = r();
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  geo.setAttribute("seed", new THREE.BufferAttribute(seeds, 4));
+  const box = o.box || [40, 20, 40];
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false,
+    uniforms: { uTime: { value: 0 }, uBox: { value: new THREE.Vector3(...box) }, uFall: { value: o.fall ?? 0.9 }, uWind: { value: new THREE.Vector3(...(o.wind || [0.8, 0, 0.3])) }, uSize: { value: o.size ?? 0.07 }, uScale: { value: 500 }, uColor: { value: new THREE.Color(o.color ?? 0xe8eef6) }, uOpacity: { value: o.opacity ?? 0.85 } },
+    vertexShader: /* glsl */ `
+      attribute vec4 seed; uniform float uTime, uFall, uSize, uScale; uniform vec3 uBox, uWind; varying float vA;
+      void main() {
+        vec3 p = seed.xyz * uBox + vec3(uWind.x, -uFall * (0.7 + 0.6 * seed.w), uWind.z) * uTime;
+        p.x += sin(uTime * (0.6 + seed.w) + seed.y * 40.0) * 0.35; p.z += cos(uTime * (0.5 + seed.w) + seed.x * 40.0) * 0.35;
+        vec3 c = cameraPosition;
+        p = mod(p - c + uBox * 0.5, uBox) - uBox * 0.5 + c;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float d = -mv.z;
+        gl_PointSize = clamp(uSize * (0.6 + 0.8 * seed.w) * uScale / max(d, 0.3), 1.0, 7.0);
+        vA = smoothstep(0.4, 1.5, d) * (1.0 - smoothstep(uBox.z * 0.3, uBox.z * 0.5, d)) * step(0.0, p.y);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor; uniform float uOpacity; varying float vA;
+      void main() { float r = length(gl_PointCoord - 0.5) * 2.0; float a = smoothstep(1.0, 0.4, r) * vA * uOpacity; if (a < 0.02) discard; gl_FragColor = vec4(uColor, a); }`,
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false; pts.layers.set(1); pts.renderOrder = 6;
+  return { object: pts, update(t, ctx) { mat.uniforms.uTime.value = t; const cam = ctx?.camera; const vh = ctx?.viewH || 540; mat.uniforms.uScale.value = cam ? vh / (2 * Math.tan((cam.fov * Math.PI) / 360)) : vh; } };
+}
+
 // ---------------------------------------------------------------- wet ground
 // A transparent overlay just above a ground rectangle that adds the reflections of up to 48 lights:
 // long vertical streaks broken up by puddles, plus a faint sky sheen at grazing angles.
@@ -66,11 +102,12 @@ export function wetOverlay(o = {}) {
       uL: { value: pos }, uC: { value: colr }, uN: { value: lights.length }, uAmt: { value: o.amount ?? 1.0 }, uTime: { value: 0 },
       uSky: { value: new THREE.Color(o.sky ?? 0x404858) }, uSheen: { value: o.sheen ?? 0.25 }, uPuddle: { value: o.puddles ?? 0.55 },
       uGroundY: { value: o.y ?? 0.0 }, uFogC: { value: new THREE.Color(o.fogColor ?? 0x0c1018) }, uFogD: { value: o.fogDensity ?? 0.01 },
+      uWater: { value: o.water ? 1 : 0 },
     },
     vertexShader: /* glsl */ `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */ `
       #define MAXL ${MAXL}
-      uniform vec3 uL[MAXL]; uniform vec3 uC[MAXL]; uniform int uN; uniform float uAmt, uTime, uSheen, uPuddle, uGroundY, uFogD;
+      uniform vec3 uL[MAXL]; uniform vec3 uC[MAXL]; uniform int uN; uniform float uAmt, uTime, uSheen, uPuddle, uGroundY, uFogD, uWater;
       uniform vec3 uSky, uFogC; varying vec3 vW;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
       float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
@@ -84,6 +121,7 @@ export function wetOverlay(o = {}) {
         float pm = fbm(vW.xz * 0.28);
         float pud = smoothstep(0.62 - uPuddle * 0.25, 0.7 - uPuddle * 0.25, pm);
         float ripple = n(vW.xz * 9.0 + vec2(uTime * 3.0, 0.0)) * 0.5 + n(vW.xz * 17.0 - vec2(0.0, uTime * 4.0)) * 0.5;
+        if (uWater > 0.5) { pud = 1.0; ripple = smoothstep(0.35, 0.65, n(vec2(vW.x * 0.12, vW.z * 1.6 - uTime * 0.8))) * 1.3; }
         vec3 acc = vec3(0.0);
         for (int i = 0; i < MAXL; i++) {
           if (i >= uN) break;
@@ -96,7 +134,7 @@ export function wetOverlay(o = {}) {
           da = mod(da + 3.14159265, 6.2831853) - 3.14159265;
           float de = elV - asin(clamp(D.y, -1.0, 1.0));
           float sh = 0.45 / max(length(D.xz * dl), 1.0);
-          float sv = mix(0.05, 0.012, pud) + sh * 0.8;
+          float sv = (uWater > 0.5 ? 0.06 : mix(0.05, 0.012, pud)) + sh * 0.8;
           float s = exp(-da * da / (sh * sh * mix(1.8, 0.7, pud)) - de * de / (sv * sv));
           // streaks only run from the base of the light toward the camera
           s *= smoothstep(0.02, -0.004, de + 0.002 * (1.0 - pud));
@@ -183,6 +221,11 @@ export function townAtmosphere(group, s, rig, U, o = {}) {
     group.add(lightPools(near.slice(nL).map((L) => [L[0], L[1], L[2], (o.groundY ?? 0) + 0.03 + (Math.abs(L[2]) > (o.kerbZ ?? 7) ? (o.curb ?? 0.15) : 0)]), { radius: 5, amount: night ? 0.3 : 0.15 }));
     if (night || fog || rain) { const h = lampHalos(lamps, { size: fog ? 3.4 : 2.0, amount: fog ? 0.5 : 0.35 }); group.add(h.object); updates.push(h.update); }
   }
+  if (weather === "snow") {
+    rig.fx = rig.fx.filter((f) => f.type !== "snow");
+    const sf = snowFlakes({ opacity: night ? 0.7 : 0.85 });
+    group.add(sf.object); updates.push(sf.update);
+  }
   if (rain) {
     rig.fx = rig.fx.filter((f) => f.type !== "rain");
     const rs = rainStreaks({ opacity: night ? 0.5 : 0.35, color: night ? 0x9aaac0 : 0xb8c4d0, ground: o.groundY ?? 0 });
@@ -199,9 +242,39 @@ export function townAtmosphere(group, s, rig, U, o = {}) {
   }
   return { fx, update(t, ctx) { for (const u of updates) u(t, ctx); } };
 }
+// Default fog density for open town sets (squares, panoramas) so landmarks 100-200 m away stay legible.
+export function townFog(s, scale = 1) {
+  if (s.fogDensity != null) return;
+  const w = s.weather || "clear", t = s.time || "day";
+  const base = w === "fog" ? 0.022 : w === "snow" ? 0.0065 : ["overcast", "rain", "storm"].includes(w) ? 0.0055 : t === "night" ? 0.006 : 0.0042;
+  s.fogDensity = base * scale;
+}
+// Grade adjustments for towns: warm, not magenta, at dusk and dawn.
+export function townGrade(s) {
+  const t = s.time || "day";
+  if (t === "dusk") return { shadowTint: [0.6, 0.62, 0.76], highTint: [1.08, 0.94, 0.8], sat: 0.5 };
+  if (t === "dawn") return { shadowTint: [0.62, 0.66, 0.8], highTint: [1.04, 0.96, 0.88], sat: 0.46 };
+  return {};
+}
 // Default fill (shadow level relative to the key) for towns: deep inked shadows by day.
 export function townFill(s) {
   if (s.fill != null) return;
   const w = s.weather || "clear", t = s.time || "day";
   s.fill = t === "night" ? 0.1 : t === "dusk" || t === "dawn" ? 0.13 : ["overcast", "rain", "snow", "fog", "storm"].includes(w) ? 0.2 : 0.11;
+}
+
+// Restrained skies for towns: amber dusks instead of magenta, a faint city glow on the night horizon
+// so roofs and towers read as silhouettes. Adjusts the sky dome created by lightRig.
+export function townSky(rig, s, o = {}) {
+  const u = rig.sky?.material?.uniforms;
+  const t = s.time || "day", w = s.weather || "clear";
+  // softer, less saturated low sun; London fog is yellow-grey
+  if ((t === "dusk" || t === "dawn") && rig.sun) rig.sun.color.set(t === "dusk" ? 0xffb888 : 0xffcfb0);
+  if (w === "fog" && (o.fogTint || ["london", "whitehall", "downing"].includes(s.style))) { const c = new THREE.Color(o.fogTint ?? 0x8e8870); rig.fog.color.copy(c); rig.fogColor = c.toArray(); }
+  if (!u) return;
+  const overcast = ["overcast", "rain", "snow", "fog", "storm"].includes(w);
+  if (t === "dusk" && !overcast) { u.uTop.value.set(0x161c2a); u.uMid.value.set(o.glow ?? 0x8a6448); u.uBot.value.set(0x241c18); u.uCloudCol.value.set(0x30282a); u.uSunCol.value.set(0xffb070); }
+  if (t === "dawn" && !overcast) { u.uTop.value.set(0x1c2636); u.uMid.value.set(0x8a7a70); u.uBot.value.set(0x2a2624); u.uCloudCol.value.set(0x4a464c); }
+  if (t === "night") { u.uTop.value.set(0x03050a); u.uMid.value.set(o.nightGlow ?? 0x1c2434); u.uBot.value.set(0x07090c); u.uCloudCol.value.set(overcast ? 0x1a1e26 : 0x121824); if (overcast) u.uCloud.value = 0.9; }
+  if (t === "dusk" && overcast) { u.uMid.value.set(0x5a5048); u.uTop.value.set(0x1a1e26); }
 }

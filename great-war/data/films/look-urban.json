@@ -12,6 +12,41 @@
    "collar": "wing",
    "shirtFront": "#e0dcd0",
    "tie": "#101012"
+  },
+  "princip": {
+   "name": {
+    "en": "Princip"
+   },
+   "coat": "#26262a",
+   "skirt": "jacket",
+   "trousers": "#222226",
+   "hat": "none",
+   "mustache": "none",
+   "hairColor": "#1a1410"
+  },
+  "bobby": {
+   "name": {
+    "en": "Constable"
+   },
+   "coat": "#16181e",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "peaked",
+   "hatColor": "#16181e",
+   "mustache": "full"
+  },
+  "officer": {
+   "name": {
+    "en": "Officer"
+   },
+   "coat": "#6f6446",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "peaked",
+   "hatColor": "#6f6446",
+   "puttees": "#6a5e42",
+   "mustache": "toothbrush",
+   "tallBoots": true
   }
  },
  "shots": [
@@ -19,35 +54,60 @@
    "dur": 3,
    "set": {
     "type": "street",
-    "style": "vienna",
-    "time": "day"
+    "style": "sarajevo",
+    "time": "day",
+    "river": true,
+    "bridge": 30,
+    "signs": [
+     "MORITZ SCHILLER DELIKATESSEN"
+    ]
    },
-   "actors": [
-    {
-     "id": "civ",
-     "at": [
-      2,
-      -8.2
-     ],
-     "face": 90,
-     "pose": "stand"
-    }
-   ],
    "props": [
     {
      "type": "crowd",
      "styles": [
       "civilian"
      ],
-     "n": 30,
+     "n": 50,
      "area": [
-      -30,
-      -9.5,
-      30,
-      -7.2
+      -40,
+      7.6,
+      22,
+      9.2
+     ],
+     "face": 180,
+     "mode": "wave"
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 40,
+     "area": [
+      -40,
+      -9.6,
+      40,
+      -7.4
      ],
      "face": 0,
-     "mode": "walk"
+     "mode": "wave"
+    },
+    {
+     "type": "car",
+     "id": "car",
+     "path": [
+      [
+       -60,
+       1.5
+      ],
+      [
+       60,
+       1.5
+      ]
+     ],
+     "speed": 4.5,
+     "pennant": true
     }
    ],
    "cam": {
@@ -56,30 +116,30 @@
      {
       "t": 0,
       "pos": [
-       -14,
-       1.7,
-       -3
+       40,
+       3.6,
+       48
       ],
       "look": [
-       14,
-       5,
-       -9
+       20,
+       3.5,
+       -6
       ],
-      "fov": 50
+      "fov": 46
      },
      {
       "t": 3,
       "pos": [
-       -13,
-       1.7,
-       -3
+       39,
+       3.6,
+       48
       ],
       "look": [
-       15,
-       5,
-       -9
+       19,
+       3.5,
+       -6
       ],
-      "fov": 50
+      "fov": 46
      }
     ]
    }
@@ -88,18 +148,33 @@
    "dur": 3,
    "set": {
     "type": "street",
-    "style": "paris",
-    "time": "day"
+    "style": "sarajevo",
+    "time": "night",
+    "weather": "fog",
+    "river": true,
+    "bridge": 30
    },
    "actors": [
     {
-     "id": "civ",
+     "id": "princip",
      "at": [
-      0,
-      -9
+      16,
+      8.2
      ],
      "face": 90,
-     "pose": "stand"
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         25,
+         8.2
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
     }
    ],
    "cam": {
@@ -108,30 +183,291 @@
      {
       "t": 0,
       "pos": [
-       -20,
-       2.5,
-       4
+       12.5,
+       2.3,
+       3.2
       ],
       "look": [
-       20,
-       8,
-       -10
+       30,
+       0.9,
+       20
       ],
-      "fov": 50
+      "fov": 46
      },
      {
       "t": 3,
       "pos": [
-       -19,
-       2.5,
-       4
+       13.5,
+       2.3,
+       3.4
       ],
       "look": [
-       21,
-       8,
-       -10
+       30.5,
+       0.9,
+       20
       ],
-      "fov": 50
+      "fov": 46
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "city",
+    "city": "belgrade",
+    "time": "dusk"
+   },
+   "props": [
+    {
+     "type": "train",
+     "id": "tr",
+     "path": [
+      [
+       -420,
+       12.24,
+       -160
+      ],
+      [
+       -420,
+       12.24,
+       260
+      ]
+     ],
+     "speed": 7,
+     "cars": [
+      "passenger",
+      "passenger",
+      "saloon",
+      "van"
+     ],
+     "lit": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -250,
+       3,
+       -20
+      ],
+      "look": [
+       -420,
+       15,
+       -70
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3,
+      "pos": [
+       -252,
+       3,
+       -22
+      ],
+      "look": [
+       -420,
+       15,
+       -70
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "street",
+    "style": "belgrade",
+    "time": "day",
+    "shops": true,
+    "closed": true,
+    "sunDir": [
+     0.9,
+     0.36,
+     0.28
+    ]
+   },
+   "actors": [
+    {
+     "id": "civ",
+     "at": [
+      6,
+      -7.6
+     ],
+     "face": -90,
+     "pose": "stand"
+    }
+   ],
+   "props": [
+    {
+     "type": "carriage",
+     "id": "cab",
+     "path": [
+      [
+       -50,
+       -1.5
+      ],
+      [
+       40,
+       -1.5
+      ]
+     ],
+     "speed": 3.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       18,
+       1.6,
+       -4
+      ],
+      "look": [
+       -10,
+       3.2,
+       -2
+      ],
+      "fov": 46
+     },
+     {
+      "t": 3,
+      "pos": [
+       17.6,
+       1.6,
+       -4
+      ],
+      "look": [
+       -10,
+       3.2,
+       -2
+      ],
+      "fov": 46
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "square",
+    "preset": "ballhausplatz",
+    "time": "night",
+    "litChance": 0.25
+   },
+   "props": [
+    {
+     "type": "carriage",
+     "id": "cab",
+     "at": [
+      6,
+      12
+     ],
+     "face": 200,
+     "lit": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       16,
+       2.2,
+       22
+      ],
+      "look": [
+       -2,
+       8,
+       -24
+      ],
+      "fov": 48
+     },
+     {
+      "t": 3,
+      "pos": [
+       15,
+       2.2,
+       22
+      ],
+      "look": [
+       -2,
+       8,
+       -24
+      ],
+      "fov": 48
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "square",
+    "preset": "odeonsplatz",
+    "time": "day",
+    "size": [
+     60,
+     64
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian",
+      "civilian",
+      "worker"
+     ],
+     "n": 110,
+     "area": [
+      -26,
+      -18,
+      26,
+      28
+     ],
+     "face": 180,
+     "mode": "cheer"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -8,
+       7,
+       36
+      ],
+      "look": [
+       4,
+       11,
+       -30
+      ],
+      "fov": 48
+     },
+     {
+      "t": 3,
+      "pos": [
+       -6,
+       7,
+       35
+      ],
+      "look": [
+       4,
+       11,
+       -30
+      ],
+      "fov": 48
      }
     ]
    }
@@ -148,64 +484,23 @@
     {
      "id": "civ",
      "at": [
-      0,
-      -7.5
+      -2,
+      -7.6
      ],
      "face": 90,
-     "pose": "stand"
-    }
-   ],
-   "cam": {
-    "type": "keys",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       -16,
-       1.7,
-       -1
-      ],
-      "look": [
-       10,
-       4,
-       -4
-      ],
-      "fov": 48
-     },
-     {
-      "t": 3,
-      "pos": [
-       -15,
-       1.7,
-       -1
-      ],
-      "look": [
-       10,
-       4,
-       -4
-      ],
-      "fov": 48
-     }
-    ]
-   }
-  },
-  {
-   "dur": 3,
-   "set": {
-    "type": "street",
-    "style": "london",
-    "time": "day",
-    "weather": "overcast"
-   },
-   "actors": [
-    {
-     "id": "civ",
-     "at": [
-      0,
-      -8
-     ],
-     "face": 90,
-     "pose": "stand"
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         4,
+         -7.6
+        ]
+       ],
+       "speed": 1.2
+      }
+     ]
     }
    ],
    "cam": {
@@ -215,29 +510,334 @@
       "t": 0,
       "pos": [
        -12,
-       1.8,
-       4
+       1.6,
+       -3.5
       ],
       "look": [
-       10,
-       5,
-       -10
+       8,
+       3,
+       -8
+      ],
+      "fov": 46
+     },
+     {
+      "t": 3,
+      "pos": [
+       -11,
+       1.6,
+       -3.6
+      ],
+      "look": [
+       9,
+       3,
+       -8
+      ],
+      "fov": 46
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "street",
+    "style": "paris",
+    "time": "day",
+    "shops": true,
+    "closed": true,
+    "seed": 21
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 26,
+     "area": [
+      -6,
+      -12.6,
+      6,
+      -10.8
+     ],
+     "face": 180,
+     "mode": "idle"
+    },
+    {
+     "type": "wagon",
+     "at": [
+      14,
+      3
+     ],
+     "face": 90
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -8,
+       2.1,
+       -4
+      ],
+      "look": [
+       4,
+       2.5,
+       -13
       ],
       "fov": 48
      },
      {
       "t": 3,
       "pos": [
-       -11,
-       1.8,
+       -7.6,
+       2.1,
+       -4
+      ],
+      "look": [
+       4.4,
+       2.5,
+       -13
+      ],
+      "fov": 48
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "street",
+    "style": "downing",
+    "time": "dawn",
+    "weather": "overcast",
+    "roadW": 9
+   },
+   "actors": [
+    {
+     "id": "bobby",
+     "at": [
+      2.4,
+      -5.9
+     ],
+     "face": 160,
+     "pose": "attention",
+     "acts": [
+      {
+       "t": 1.2,
+       "turn": 120,
+       "dur": 1.2
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       5.5,
+       1.5,
+       2.2
+      ],
+      "look": [
+       0.6,
+       2.4,
+       -8
+      ],
+      "fov": 46
+     },
+     {
+      "t": 3,
+      "pos": [
+       5.1,
+       1.5,
+       2.0
+      ],
+      "look": [
+       0.6,
+       2.4,
+       -8
+      ],
+      "fov": 46
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "street",
+    "style": "whitehall",
+    "time": "day",
+    "weather": "fog",
+    "roadW": 22
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 24,
+     "area": [
+      -30,
+      -14,
+      20,
+      -12.2
+     ],
+     "face": 90,
+     "mode": "walk"
+    },
+    {
+     "type": "taxi",
+     "path": [
+      [
+       -60,
+       -4
+      ],
+      [
+       60,
+       -4
+      ]
+     ],
+     "speed": 5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -40,
+       3,
        4
       ],
       "look": [
-       11,
-       5,
-       -10
+       60,
+       16,
+       -1
       ],
-      "fov": 48
+      "fov": 44
+     },
+     {
+      "t": 3,
+      "pos": [
+       -38,
+       3,
+       4
+      ],
+      "look": [
+       62,
+       16,
+       -1
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "square",
+    "preset": "palace",
+    "time": "day",
+    "weather": "snow"
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "russian"
+     ],
+     "n": 110,
+     "area": [
+      -55,
+      -45,
+      55,
+      40
+     ],
+     "face": 180,
+     "mode": "cheer"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       18,
+       9,
+       62
+      ],
+      "look": [
+       0,
+       18,
+       -75
+      ],
+      "fov": 50
+     },
+     {
+      "t": 3,
+      "pos": [
+       15,
+       9,
+       61
+      ],
+      "look": [
+       0,
+       18,
+       -75
+      ],
+      "fov": 50
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "city",
+    "city": "istanbul",
+    "time": "dusk"
+   },
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -40,
+       10,
+       20
+      ],
+      "look": [
+       -120,
+       36,
+       -400
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       -36,
+       10,
+       18
+      ],
+      "look": [
+       -120,
+       36,
+       -400
+      ],
+      "fov": 38
      }
     ]
    }
@@ -247,17 +847,26 @@
    "set": {
     "type": "street",
     "style": "istanbul",
-    "time": "dusk"
+    "time": "dusk",
+    "vista": "porte",
+    "lampsLit": true,
+    "seed": 7
    },
-   "actors": [
+   "props": [
     {
-     "id": "civ",
-     "at": [
-      0,
-      -3
+     "type": "crowd",
+     "styles": [
+      "civilian"
      ],
-     "face": 90,
-     "pose": "stand"
+     "n": 34,
+     "area": [
+      -4,
+      -3,
+      14,
+      3
+     ],
+     "face": 270,
+     "mode": "idle"
     }
    ],
    "cam": {
@@ -266,28 +875,101 @@
      {
       "t": 0,
       "pos": [
-       -14,
-       1.7,
+       -12,
+       2.2,
+       1.2
+      ],
+      "look": [
+       30,
+       5,
+       0
+      ],
+      "fov": 46
+     },
+     {
+      "t": 3,
+      "pos": [
+       -11,
+       2.2,
+       1.2
+      ],
+      "look": [
+       31,
+       5,
+       0
+      ],
+      "fov": 46
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "station",
+    "kind": "canopy",
+    "style": "belgrade",
+    "time": "day",
+    "name": "\u0411\u0415\u041e\u0413\u0420\u0410\u0414",
+    "train": true
+   },
+   "actors": [
+    {
+     "id": "civ",
+     "at": [
+      6,
+      -3.0
+     ],
+     "y": 0.55,
+     "face": -90,
+     "pose": "stand"
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 24,
+     "area": [
+      -10,
+      -3,
+      20,
+      -1.5
+     ],
+     "face": 0,
+     "mode": "idle"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       24,
+       2.4,
        1.5
       ],
       "look": [
-       10,
-       4,
-       -2
+       -6,
+       3,
+       -5
       ],
       "fov": 50
      },
      {
       "t": 3,
       "pos": [
-       -13,
-       1.7,
+       23,
+       2.4,
        1.5
       ],
       "look": [
-       11,
-       4,
-       -2
+       -6,
+       3,
+       -5
       ],
       "fov": 50
      }
@@ -297,20 +979,49 @@
   {
    "dur": 3,
    "set": {
-    "type": "street",
-    "style": "vienna",
-    "time": "day",
-    "seed": 5
+    "type": "square",
+    "preset": "jaffa",
+    "time": "day"
    },
    "actors": [
     {
-     "id": "civ",
+     "id": "officer",
      "at": [
-      3,
-      -9.4
+      -7,
+      6
      ],
-     "face": 0,
-     "pose": "stand"
+     "face": 180,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -7.5,
+         1.5
+        ]
+       ],
+       "speed": 1.4
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "arab",
+      "civilian"
+     ],
+     "n": 60,
+     "area": [
+      -26,
+      2,
+      12,
+      18
+     ],
+     "face": 170,
+     "mode": "idle"
     }
    ],
    "cam": {
@@ -319,30 +1030,30 @@
      {
       "t": 0,
       "pos": [
-       0,
-       1.6,
-       -3.5
+       4,
+       3,
+       24
       ],
       "look": [
-       5,
-       7,
-       -12
+       -8,
+       11,
+       -28
       ],
-      "fov": 45
+      "fov": 50
      },
      {
       "t": 3,
       "pos": [
-       0.3,
-       1.6,
-       -3.5
+       3,
+       3,
+       23
       ],
       "look": [
-       5.3,
-       7,
-       -12
+       -8,
+       11,
+       -28
       ],
-      "fov": 45
+      "fov": 50
      }
     ]
    }

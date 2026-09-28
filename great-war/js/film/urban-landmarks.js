@@ -222,7 +222,7 @@ export function hagiaSophia(B, x, y, z, o = {}) {
 }
 // Imperial mosque with central dome, half-domes, weight towers, courtyard and n minarets (Blue Mosque = 6)
 export function imperialMosque(B, x, y, z, o = {}) {
-  const c = col(o.color ?? 0xcfc8b8), s = o.s ?? 1;
+  const c = col(o.color ?? 0xb8b2a4), s = o.s ?? 1;
   const R = (o.dome ?? 11.8) * s, halfDomes = o.halfDomes ?? 4;
   B.save(); B.translate(x, y, z); B.rotateY(o.rot ?? 0); B.scale(1, 1, 1);
   const hall = 32 * s, hH = 20 * s;
@@ -283,31 +283,44 @@ export function galataTower(B, x, y, z, o = {}) {
   B.lathe("lead", [[R + 0.4, 0], [R * 0.7, 5], [R * 0.3, 11], [0.05, 15]], 20, x, y + 57.5, z, col(LEAD));
   B.lathe("gilt", [[0.08, 0], [0.18, 0.4], [0.03, 1.8]], 6, x, y + 72.4, z, col(GILT));
 }
-// The Sublime Porte (Bâb-ı Âli) gate: a rococo gateway under a broad, curving projecting canopy
+// The Sublime Porte (Bâb-ı Âli) gate: a marble rococo portal with a wide round arch, paired pilasters,
+// the tughra panel, all under a broad wooden eave (saçak) that sweeps out and curls up at its edge.
 export function sublimePorte(B, x, y, z, o = {}) {
-  const marble = col(0xd8d2c4), wood = col(0x3a2c22), lead = col(LEAD);
+  const marble = col(0xd8d2c4), plaster = col(0xa8a092), wood = col(0x3a2c22), lead = col(LEAD), gilt = col(GILT);
   B.save(); B.translate(x, y, z); B.rotateY(o.rot ?? 0);
-  // flanking walls and pavilions
-  B.boxMM("ashlar", -16, 0, -4, 16, 9, 0, marble, SKIP.ny);
-  for (const s of [-1, 1]) { B.boxMM("ashlar", s * 5.2 - 1.2, 0, -4, s * 5.2 + 1.2, 11, 0.6, shade(marble, 1.03), SKIP.ny); B.boxMM("trim", s * 5.2 - 1.5, 11, -4.2, s * 5.2 + 1.5, 11.6, 0.9, marble, 0); }
-  // the gate arch
-  B.save(); B.translate(0, 0, 0.6); B.geom("ashlar", archFillGeo(9.2, 11, 5.2, 7, 2.2, 1.2, 12), marble); B.restore();
-  B.archPane("panel", 0, 0, -0.55, 5.2, 7, 2.2, wood);
-  B.save(); B.translate(0, 7, 0.62); B.geom("trim", archRingGeo(5.2, 2.2, 0.45, 0.2, 12), shade(marble, 1.05)); B.restore();
-  // tughra medallion
-  B.cyl("gilt", 0, 10.3, 0.72, 0.8, 0.8, 0.12, 16, col(GILT));
-  B.restore();
-  B.save(); B.translate(x, y, z); B.rotateY(o.rot ?? 0);
-  // broad projecting canopy (saçak) with an upturned curving edge on carved brackets
-  const cw = 15, cd = 5.2, cy = 12.2;
-  const prof = [[cy, -1], [cy + 1.2, 0.2], [cy + 1.5, cd * 0.55], [cy + 1.1, cd], [cy + 0.75, cd + 0.2], [cy + 0.6, cd]];
+  // flanking walls (plastered, lower) with barred windows
+  for (const s of [-1, 1]) {
+    B.boxMM("plaster", s > 0 ? 7 : -18, 0, -3, s > 0 ? 18 : -7, 7.5, 0, plaster, SKIP.ny);
+    B.boxMM("trim", s > 0 ? 7 : -18, 7.5, -3.2, s > 0 ? 18 : -7, 8.0, 0.3, shade(plaster, 1.15), 0);
+    for (const wx of [10, 14.5]) winQuad(B, s * wx, 2.6, 0.02, 1.2, 2.2, 0, { type: "grille", variant: 0, frameC: 0x6a6a66 });
+  }
+  // the marble portal block
+  B.boxMM("ashlar", -7, 0, -3.5, 7, 12.5, 0.8, marble, SKIP.ny);
+  B.save(); B.translate(0, 0, 0.8); B.geom("ashlar", archFillGeo(8.6, 12.5, 5.4, 6.2, 2.7, 0.9, 14), shade(marble, 1.02)); B.restore();
+  B.archPane("panel", 0, 0, -0.08, 5.4, 6.2, 2.7, wood);
+  for (const k of [-1, 1]) B.box("iron", k * 0.02, 3.4, -0.06, 0.04, 6.8, 0.02, col(0x0c0c0c), 0);
+  B.save(); B.translate(0, 6.2, 0.82); B.geom("trim", archRingGeo(5.4, 2.7, 0.55, 0.25, 14), shade(marble, 1.08)); B.restore();
+  B.box("trim", 0, 9.0, 1.05, 0.9, 1.2, 0.4, shade(marble, 1.1), 0);
+  // paired pilasters with rococo capitals, and the tughra panel
+  for (const s of [-1, 1]) for (const k of [0, 1]) { const px = s * (4.1 + k * 1.3); B.box("trim", px, 5.6, 1.05, 0.7, 10.4, 0.5, shade(marble, 1.06), 0); B.box("trim", px, 11.0, 1.15, 1.0, 0.8, 0.7, shade(marble, 1.1), 0); B.lathe("trim", [[0.3, 0], [0.5, 0.3], [0.2, 0.7]], 8, px, 11.4, 1.15, shade(marble, 1.1)); }
+  B.boxMM("trim", -6.2, 10.3, 0.8, 6.2, 11.6, 1.1, shade(marble, 0.96), 0);
+  B.cyl("gilt", 0, 10.95, 1.12, 0.95, 0.95, 0.1, 20, gilt);
+  B.boxMM("trim", -7.3, 11.8, -3.6, 7.3, 12.5, 1.5, shade(marble, 1.1), 0);
+  // the broad eave: concave sweep out from the wall, a thick fascia and an upturned lip
+  const cw = 17, cy = 13.8;
+  const prof = [[cy + 1.2, -2.5], [cy + 0.6, 0.6], [cy + 0.05, 2.6], [cy - 0.3, 4.4], [cy - 0.25, 5.4], [cy + 0.25, 6.0]];
   for (let i = 0; i < prof.length - 1; i++) {
     const [y0, z0] = prof[i], [y1, z1] = prof[i + 1];
-    B.quad("lead", [-cw / 2, y0, z0], [cw / 2, y0, z0], [cw / 2, y1, z1], [-cw / 2, y1, z1], lead);
+    const wa = cw / 2 + (z0 > 0 ? z0 * 0.18 : 0), wb = cw / 2 + (z1 > 0 ? z1 * 0.18 : 0);
+    B.quad("lead", [-wa, y0, z0], [wa, y0, z0], [wb, y1, z1], [-wb, y1, z1], shade(lead, 0.95 + i * 0.03));
   }
-  B.face("wood", 0, cy - 0.05, (cd - 1) / 2, cw / 2, 0, 0, 0, 0, (cd + 1) / 2, shade(wood, 1.4));
-  for (let i = 0; i < 7; i++) { const bx = -cw / 2 + 1 + i * (cw - 2) / 6; B.beam("wood", [bx, cy - 2.4, 0.6], [bx, cy - 0.1, cd - 0.5], 0.28, shade(wood, 1.2)); }
-  for (const s of [-1, 1]) B.tri("lead", [s * cw / 2, cy, -1], [s * cw / 2, cy + 1.2, 0.2], [s * cw / 2, cy + 0.6, cd], lead);
+  const tipW = cw / 2 + 6.0 * 0.18;
+  B.boxMM("wood", -tipW, cy - 0.75, 5.35, tipW, cy + 0.25, 6.05, shade(wood, 1.3), 0);
+  for (let xx = -tipW + 0.3; xx < tipW; xx += 0.6) B.tri("wood", [xx, cy - 0.75, 6.06], [xx + 0.6, cy - 0.75, 6.06], [xx + 0.3, cy - 1.05, 6.06], shade(wood, 1.3));
+  // soffit and carved brackets under the eave
+  B.quad("wood", [-cw / 2, cy - 0.8, 0.8], [-tipW, cy - 0.75, 5.4], [tipW, cy - 0.75, 5.4], [cw / 2, cy - 0.8, 0.8], shade(wood, 1.1));
+  for (let i = 0; i < 9; i++) { const bx = -cw / 2 + 0.8 + i * (cw - 1.6) / 8; B.beam("wood", [bx, cy - 3.2, 1.0], [bx, cy - 0.85, 4.8], 0.3, shade(wood, 1.25), 0.22); B.lathe("gilt", [[0.12, 0], [0.18, 0.2], [0.04, 0.45]], 6, bx, cy - 1.3, 5.2, gilt); }
+  for (const s of [-1, 1]) B.tri("lead", [s * cw / 2, cy + 1.2, -2.5], [s * cw / 2, cy + 0.6, 0.6], [s * cw / 2, cy - 0.8, 0.8], shade(lead, 0.8));
   B.restore();
 }
 
@@ -547,27 +560,70 @@ function lion(B, x, y, z, s) {
   for (const k of [-1, 1]) B.box("iron", k * 0.3, 0.35, 0.45, 0.22, 0.7, 0.25, bz, 0);
   B.restore();
 }
-// Theatinerkirche: ochre baroque facade with two scrolled towers and a high dome; facade faces +z
+// Theatinerkirche (St. Kajetan): ochre baroque/rococo facade in two orders with volutes and a curved
+// gable, twin towers with scrolled top stages and bulbous caps, the high dome behind; facade faces +z
 export function theatinerkirche(B, x, y, z, o = {}) {
-  const c = col(0xcfa45a), trim = col(0xe8dcc0);
+  const c = col(0xc9a256), trim = col(0xe6dcc4), dark = col(0x2a2016), lead = col(0x5a6a60);
   B.save(); B.translate(x, y, z); B.rotateY(o.rot ?? 0);
-  B.boxMM("plaster", -14, 0, -70, 14, 26, 0, c, SKIP.ny);
-  B.boxMM("plaster", -10, 26, -3, 10, 34, 0, c, SKIP.ny);
-  pedimentTri(B, -11, 11, 34, 0.4, trim);
-  for (const s of [-1, 1]) {
-    B.boxMM("plaster", s * 14 - (s > 0 ? 7 : 0), 0, -7, s * 14 + (s < 0 ? 7 : 0), 46, 1, c, SKIP.ny);
-    const tx = s * 17.5;
-    B.boxMM("trim", tx - 3.6, 30, -6.8, tx + 3.6, 31, 1.2, trim, 0);
-    for (const k of [-1, 1]) { B.lathe("trim", [[1.2, 0], [1.6, 1.5], [0.8, 4], [1.4, 6], [0.3, 8]], 10, tx + k * 2.8, 46, -3, trim); }
-    domeDrum(B, tx, 46, -3, 3.4, { drumH: 3, domeH: 3.4, onion: false, lead: 0x5e6e62, windows: 4, color: c, lantern: true });
+  // nave and choir behind the front
+  B.boxMM("plaster", -12, 0, -72, 12, 25, -2, c, SKIP.ny);
+  roofAlongZ(B, "slate", 0, 25, -2, -72, 24, 9, col(0x4a4e50));
+  // lower order
+  B.boxMM("plaster", -14, 0, -3, 14, 16, 0, c, SKIP.ny);
+  B.boxMM("rustic", -14.2, 0, -3, 14.2, 0.9, 0.3, shade(trim, 0.85), SKIP.ny);
+  for (const px of [-13, -10.2, 10.2, 13]) { B.box("trim", px, 8, 0.3, 1.2, 14.2, 0.6, trim, 0); B.box("trim", px, 15.3, 0.45, 1.5, 0.9, 0.9, trim, 0); B.box("trim", px, 1.3, 0.4, 1.5, 0.8, 0.8, trim, 0); }
+  for (const px of [-3.6, 3.6]) { B.cyl("stone", px, 1 + 6.5, 0.9, 0.55, 0.48, 13, 12, trim); B.box("trim", px, 14.4, 0.9, 1.4, 0.8, 1.4, trim, 0); }
+  B.archPane("panel", 0, 0, 0.02, 4.2, 5.8, 2.1, dark);
+  B.save(); B.translate(0, 5.8, 0.03); B.geom("trim", archRingGeo(4.2, 2.1, 0.5, 0.2, 12), trim); B.restore();
+  B.boxMM("trim", -5, 9.6, -0.1, 5, 10.4, 1.3, trim, 0);
+  pedimentTri(B, -5, 5, 10.4, 1.0, trim);
+  for (const s2 of [-1, 1]) {
+    // niches with statues
+    const nx = s2 * 6.9;
+    B.archPane("trim", nx, 3.2, 0.02, 1.9, 3.8, 0.95, shade(c, 0.55));
+    B.geom("iron", latheGeo([[0.001, 0], [0.42, 0.2], [0.38, 1.5], [0.3, 2.6], [0.22, 3.0], [0.001, 3.3]], 8), col(0xd8d0bc), new THREE.Matrix4().makeTranslation(nx, 3.3, -0.05));
+    B.archPane("glass", nx, 10.8, 0.02, 1.6, 2.4, 0.8, shade(0x14181c, 1));
   }
-  // giant pilasters and windows on the facade
-  for (const px of [-12, -6, 6, 12]) B.box("trim", px, 13, 0.25, 1.4, 26, 0.5, trim, 0);
-  for (const px of [-9, 9]) { B.archPane("glass", px, 14, 0.02, 2.2, 5, 1.1, shade(0x101214, 1)); }
-  B.archPane("panel", 0, 0, 0.02, 4.4, 6, 2.2, shade(0x2a2016, 1));
-  B.boxMM("trim", -14.5, 25, -0.6, 14.5, 26.5, 1.2, trim, 0);
+  B.boxMM("trim", -14.6, 16, -3, 14.6, 17.4, 1.2, trim, 0);
+  B.boxMM("trim", -14.9, 17.4, -3, 14.9, 17.8, 1.5, trim, 0);
+  // upper order with a great window, volutes and a curved gable carrying the arms
+  B.boxMM("plaster", -8, 17.8, -3, 8, 31, 0, c, 0);
+  for (const px of [-7.3, -4.6, 4.6, 7.3]) B.box("trim", px, 24.4, 0.25, 1.0, 13, 0.5, trim, 0);
+  B.archPane("glass", 0, 20, 0.02, 3.4, 5.5, 1.7, shade(0x12161a, 1));
+  B.save(); B.translate(0, 25.5, 0.03); B.geom("trim", archRingGeo(3.4, 1.7, 0.4, 0.15, 12), trim); B.restore();
+  for (const s2 of [-1, 1]) {
+    // volute scroll: a quarter-round slab with a curl at its foot
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI / 2, a2 = ((k + 1) / 8) * Math.PI / 2, R = 5.2;
+      const p0 = [s2 * (8 + Math.sin(a) * R), 17.8 + Math.cos(a) * R, -1.2], p1 = [s2 * (8 + Math.sin(a2) * R), 17.8 + Math.cos(a2) * R, -1.2];
+      B.beam("plaster", [s2 * 8, p0[1], -1.2], [s2 * 8, p1[1], -1.2], 0.2, c);
+      B.beam("trim", p0, p1, 0.55, trim, 2.6);
+    }
+    B.cyl("trim", s2 * 13.1, 18.4, -1.2, 0.7, 0.7, 2.6, 12, trim);
+  }
+  B.boxMM("trim", -8.6, 31, -3, 8.6, 32, 1.0, trim, 0);
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k / 10) * Math.PI, a2 = -Math.PI / 2 + ((k + 1) / 10) * Math.PI; B.beam("trim", [Math.sin(a) * 8, 32 + Math.cos(a) * 3.6, 0.3], [Math.sin(a2) * 8, 32 + Math.cos(a2) * 3.6, 0.3], 0.6, trim, 1.2); }
+  B.tri("plaster", [-7.8, 32, -0.2], [7.8, 32, -0.2], [0, 35.4, -0.2], c);
+  B.cyl("gilt", 0, 33.2, 0.4, 1.3, 1.3, 0.2, 16, col(0xc8b070));
+  // towers
+  for (const s2 of [-1, 1]) {
+    const tx = s2 * 18;
+    B.boxMM("plaster", tx - 4, 0, -6, tx + 4, 44, 1.2, c, SKIP.ny);
+    for (const yy of [16, 29, 44]) B.boxMM("trim", tx - 4.4, yy, -6.4, tx + 4.4, yy + 0.9, 1.6, trim, 0);
+    for (const px of [-3.5, 3.5]) B.box("trim", tx + px, 22, 1.3, 0.9, 44, 0.3, trim, 0);
+    B.archPane("glass", tx, 7, 1.22, 1.6, 3.2, 0.8, shade(0x14181c, 1));
+    B.archPane("glass", tx, 19.5, 1.22, 1.8, 5, 0.9, shade(0x14181c, 1));
+    B.archPane("trim", tx, 33, 1.22, 2.8, 6.8, 1.4, col(0x0c0c0c));
+    // scrolled top stage: four corner volutes around a smaller drum, bulbous cap and lantern
+    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.boxRotZ("trim", tx + dx * 3.4, 46.2, -2.4 + dz * 3.4, 0.8, 3.6, 0.8, dx * 0.35, trim, 0);
+    B.cyl("plaster", tx, 47.5, -2.4, 3, 3.2, 6, 12, c);
+    B.lathe("zinc", [[3.4, 0], [3.6, 1.2], [2.8, 3], [1.2, 4.2], [0.9, 4.6]], 12, tx, 50.5, -2.4, lead);
+    B.cyl("plaster", tx, 56, -2.4, 0.9, 0.9, 1.8, 8, c);
+    B.lathe("zinc", onionProfile(1.2, 3), 10, tx, 56.9, -2.4, lead);
+    B.lathe("gilt", [[0.05, 0], [0.15, 0.3], [0.03, 1.4]], 6, tx, 59.9, -2.4, col(GILT));
+  }
   // drum and dome over the crossing
-  domeDrum(B, 0, 26, -45, 9, { drumH: 12, domeH: 9, lead: 0x5e6e62, color: c, windows: 8, lantern: true });
+  domeDrum(B, 0, 25, -46, 9.5, { drumH: 13, domeH: 10, lead: 0x5a6a60, color: c, windows: 8, lantern: true, ribs: 8 });
   B.restore();
 }
 function pedimentTri(B, x0, x1, y, z, c) {

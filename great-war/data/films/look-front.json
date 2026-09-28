@@ -3,26 +3,34 @@
   "cast": {
     "tommy": {"name": {"en": "Tommy"}, "coat": "#6f6446", "skirt": "tunic", "belt": true, "hat": "brodie", "puttees": "#6a5e42", "right": "rifle", "pack": "#6a6048"},
     "fritz": {"name": {"en": "German"}, "coat": "#5f6358", "skirt": "tunic", "belt": true, "hat": "stahlhelm", "tallBoots": true, "right": "rifle"},
-    "mehmet": {"name": {"en": "Ottoman"}, "coat": "#75694a", "skirt": "tunic", "belt": true, "hat": "kabalak", "puttees": "#6a5e42", "right": "rifle"}
+    "mehmet": {"name": {"en": "Ottoman"}, "coat": "#75694a", "skirt": "tunic", "belt": true, "hat": "kabalak", "puttees": "#6a5e42", "right": "rifle"},
+    "poilu": {"name": {"en": "Poilu"}, "coat": "#6f8194", "skirt": "greatcoat", "belt": true, "hat": "adrian", "puttees": "#5a6a7a"}
   },
   "shots": [
-    {"dur": 3, "set": {"type": "trench", "time": "dawn", "army": "british"},
-     "actors": [{"id": "tommy", "at": [0, -0.85], "pose": "rifle_aim", "face": 180}, {"id": "t2", "as": "tommy", "at": [1.7, 0.15], "pose": "stand", "face": 215}],
-     "cam": {"keys": [{"t": 0, "pos": [3.9, 0.02, 0.38], "look": [0, 0.25, -0.75], "fov": 42}, {"t": 3, "pos": [3.7, 0.05, 0.35], "look": [0, 0.3, -0.75], "fov": 42}]}},
+    {"dur": 3, "set": {"type": "trench", "time": "dawn", "weather": "fog", "army": "british", "ground": "somme", "ladders": true},
+     "props": [{"type": "crowd", "styles": ["british16"], "n": 6, "area": [-4.2, -0.95, -1.2, -0.8], "face": 180}],
+     "actors": [{"id": "tommy", "at": [0.2, -0.85], "pose": "rifle_port", "face": 180}, {"id": "t2", "as": "tommy", "at": [1.6, 0.15], "pose": "rifle_port", "face": 200}],
+     "cam": {"keys": [{"t": 0, "pos": [3.9, 0.05, 0.35], "look": [-1.5, 0.1, -0.6], "fov": 44}, {"t": 3, "pos": [3.7, 0.08, 0.33], "look": [-1.5, 0.1, -0.6], "fov": 44}]}},
     {"dur": 3, "set": {"type": "trench", "time": "night", "army": "british", "flares": [0.2]},
      "actors": [{"id": "tommy", "at": [-2.2, -0.85], "pose": "rifle_port", "face": 180}, {"id": "t2", "as": "tommy", "at": [-0.6, -0.85], "pose": "stand", "face": 170}, {"id": "t3", "as": "tommy", "at": [1.2, 0.2], "pose": "crouch", "face": 60}],
      "cam": {"keys": [{"t": 0, "pos": [-4.1, -0.05, 0.3], "look": [1.2, -0.35, -0.3], "fov": 46}, {"t": 3, "pos": [-3.9, -0.03, 0.3], "look": [1.2, -0.35, -0.3], "fov": 46}]}},
     {"dur": 3, "set": {"type": "trench", "time": "day", "army": "german"},
      "actors": [{"id": "fritz", "at": [0.4, -0.95], "pose": "binoculars", "face": 180}, {"id": "f2", "as": "fritz", "at": [-1.4, 0.1], "pose": "stand", "face": 120}],
      "cam": {"keys": [{"t": 0, "pos": [4.3, -0.35, 0.35], "look": [0.2, 0.2, -0.8], "fov": 42}, {"t": 3, "pos": [4.1, -0.33, 0.33], "look": [0.2, 0.25, -0.8], "fov": 42}]}},
-    {"dur": 3, "set": {"type": "trench", "time": "day", "army": "ottoman", "weather": "clear"},
-     "actors": [{"id": "mehmet", "at": [0, -0.7], "pose": "rifle_aim", "face": 180}, {"id": "m2", "as": "mehmet", "at": [1.3, 0.05], "pose": "crouch", "face": 250}],
-     "cam": {"keys": [{"t": 0, "pos": [2.6, 0.05, 0.22], "look": [0, 0.55, -0.6], "fov": 44}, {"t": 3, "pos": [2.5, 0.07, 0.2], "look": [0, 0.6, -0.6], "fov": 44}]}},
-    {"dur": 3, "set": {"type": "trench", "time": "day", "army": "british", "weather": "overcast"},
+    {"dur": 3, "set": {"type": "trench", "time": "day", "army": "ottoman"},
+     "actors": [{"id": "mehmet", "at": [-0.5, -0.7], "pose": "rifle_aim", "face": 180}],
+     "cam": {"keys": [{"t": 0, "pos": [0.5, 1.05, -0.55], "look": [-1, 2.6, -20], "fov": 44}, {"t": 3, "pos": [0.45, 1.08, -0.6], "look": [-1, 2.6, -20], "fov": 44}]}},
+    {"dur": 3, "set": {"type": "trench", "time": "day", "army": "british", "sunDir": [0.7, 0.42, 0.55]},
      "props": [{"type": "crowd", "styles": ["british16"], "n": 7, "area": [-4, -0.95, 4, -0.8], "face": 180}],
      "cam": {"keys": [{"t": 0, "pos": [16, 11, 20], "look": [0, -1.5, -5], "fov": 40}, {"t": 3, "pos": [15, 11.5, 20], "look": [0, -1.5, -5], "fov": 40}]}},
-    {"dur": 3, "set": {"type": "trench", "time": "dawn", "army": "british", "weather": "fog"},
-     "actors": [{"id": "tommy", "at": [0.9, -0.85], "pose": "rifle_aim", "face": 180}],
-     "cam": {"keys": [{"t": 0, "pos": [1.45, 1.02, -0.35], "look": [0, 0.5, -25], "fov": 44}, {"t": 3, "pos": [1.4, 1.02, -0.4], "look": [0, 0.5, -25], "fov": 44}]}}
+    {"dur": 3, "set": {"type": "trench", "time": "dawn", "army": "french", "water": 1, "weather": "rain"},
+     "actors": [{"id": "poilu", "at": [-0.3, -0.85], "pose": "rifle_port", "face": 180}, {"id": "p2", "as": "poilu", "at": [1.4, 0.1], "pose": "crouch", "face": 210}],
+     "cam": {"keys": [{"t": 0, "pos": [3.7, 0.0, 0.3], "look": [-0.5, -0.3, -0.5], "fov": 44}, {"t": 3, "pos": [3.5, 0.02, 0.3], "look": [-0.5, -0.3, -0.5], "fov": 44}]}},
+    {"dur": 3, "set": {"type": "battlefield", "time": "dusk"}, "actors": [{"id": "fritz", "at": [0, 0], "pose": "rifle_charge", "face": 20}], "cam": {"type": "full", "on": "fritz", "angle": 150, "elev": 4, "dist": 7}},
+    {"dur": 3, "set": {"type": "battlefield", "ground": "flanders", "time": "dawn", "weather": "rain"}, "actors": [{"id": "tommy", "at": [1.2, 5], "pose": "rifle_port", "face": 180}], "cam": {"keys": [{"t": 0, "pos": [-3, 1.4, 16], "look": [2, 0.2, -10], "fov": 40}, {"t": 3, "pos": [-2.6, 1.4, 15.5], "look": [2, 0.2, -10], "fov": 40}]}},
+    {"dur": 3, "set": {"type": "battlefield", "ground": "somme", "time": "day", "trenches": [{"z": -45}], "barrage": {"t0": 0, "dur": 12, "from": -22, "to": -55, "rate": 7}}, "actors": [{"id": "tommy", "at": [0, 0], "pose": "rifle_port", "face": 180}, {"id": "t2", "as": "tommy", "at": [-5, 1.5], "pose": "rifle_port", "face": 180}, {"id": "t3", "as": "tommy", "at": [5, 1], "pose": "rifle_port", "face": 185}], "cam": {"keys": [{"t": 0, "pos": [3, 2.2, 9], "look": [0, 1.5, -25], "fov": 44}, {"t": 3, "pos": [3, 2.2, 8.5], "look": [0, 1.5, -25], "fov": 44}]}},
+    {"dur": 3, "set": {"type": "battlefield", "ground": "snow", "weather": "snow", "time": "day"}, "actors": [{"id": "fritz", "at": [0, 0], "pose": "rifle_port", "face": 150}], "cam": {"type": "full", "on": "fritz", "angle": 35, "elev": 5, "dist": 8}},
+    {"dur": 3, "set": {"type": "battlefield", "ground": "desert", "time": "day"}, "actors": [{"id": "mehmet", "at": [0, 0], "pose": "rifle_aim", "face": 200}], "cam": {"type": "full", "on": "mehmet", "angle": 150, "elev": 4, "dist": 7}},
+    {"dur": 3, "set": {"type": "battlefield", "ground": "chalk", "time": "dusk", "wire": [], "clearing": 10, "trees": 6}, "props": [{"type": "gun", "kind": "75", "at": [0, 0], "face": 160, "fire": [1.35], "pit": true}], "actors": [{"id": "poilu", "at": [1.5, 1.2], "pose": "crouch", "face": 160}], "cam": {"keys": [{"t": 0, "pos": [6.5, 1.7, -3.5], "look": [0, 1.0, 0.3], "fov": 40}, {"t": 3, "pos": [6.3, 1.7, -3.7], "look": [0, 1.0, 0.3], "fov": 40}]}}
   ]
 }

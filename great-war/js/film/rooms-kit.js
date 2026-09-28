@@ -64,7 +64,7 @@ export function roomMaterials(st) {
   if (fk === "parquet" || fk === "herringbone") floor = texMat("parq" + floorC, parquetTex(floorC, "herringbone"), { worldUV: PARQUET_M, roughness: 0.35 });
   else if (fk === "versailles") floor = texMat("vers" + floorC, parquetTex(floorC, "versailles"), { worldUV: 2.0, roughness: 0.35 });
   else if (fk === "marble") floor = texMat("marb" + (st.floor2 ?? 0) + floorC, marbleTex(floorC, st.floor2 ?? 0x2a2624), { worldUV: 1.2, roughness: 0.15 });
-  else if (fk === "cement") floor = texMat("cem" + floorC, cementTileTex(floorC, st.floor2 ?? 0xc8bca0, 0x2a3440), { worldUV: 0.5, roughness: 0.4 });
+  else if (fk === "cement") floor = texMat("cem" + floorC, cementTileTex(floorC, st.floor2 ?? 0x7a6e5c, 0x2e2e34), { worldUV: 0.5, roughness: 0.4 });
   else floor = M("rf" + fk + floorC, { color: floorC, roughness: fk === "carpet" ? 1 : fk === "deck" ? 0.6 : 0.55, pattern: { boards: "planks", deck: "planks", tiles: "tiles", flags: "stone", earth: "plaster", carpet: undefined, duckboards: "planks", concrete: "plaster" }[fk], patScale: fk === "tiles" ? 1.4 : fk === "flags" ? 0.9 : fk === "deck" ? 1.3 : 1, grime: fk === "earth" ? 0.3 : 0 });
   const ceilC = st.ceiling ?? 0x8a8474;
   const ceil = M("rc" + ceilC + (st.ceilPat || ""), { color: ceilC, roughness: 0.9, pattern: st.ceilPat || "plaster", patScale: 1.3 });
@@ -467,7 +467,14 @@ export function buildCeiling(room) {
   const { W, D, H, T, st, kit, mats } = room;
   const kind = st.ceilKind || "flat";
   if (kind === "none") return;
-  if (kind !== "vault" && kind !== "dome") kit.box(W + 2 * T + 0.4, 0.3, D + 2 * T + 0.4, mats.ceil, [0, H + 0.15, 0]);
+  if (st.skylight || room.s.skylight) {
+    // a slab with a central opening for a glass skylight (the special adds the glazing)
+    const sw = W * 0.55, sd = D * 0.55, TW = W + 2 * T + 0.4, TD = D + 2 * T + 0.4;
+    kit.box(TW, 0.3, (TD - sd) / 2, mats.ceil, [0, H + 0.15, -(sd + (TD - sd) / 2) / 2]);
+    kit.box(TW, 0.3, (TD - sd) / 2, mats.ceil, [0, H + 0.15, (sd + (TD - sd) / 2) / 2]);
+    kit.box((TW - sw) / 2, 0.3, sd, mats.ceil, [-(sw + (TW - sw) / 2) / 2, H + 0.15, 0]);
+    kit.box((TW - sw) / 2, 0.3, sd, mats.ceil, [(sw + (TW - sw) / 2) / 2, H + 0.15, 0]);
+  } else if (kind !== "vault" && kind !== "dome") kit.box(W + 2 * T + 0.4, 0.3, D + 2 * T + 0.4, mats.ceil, [0, H + 0.15, 0]);
   const orn = st.gilt ? mats.ornament : M("rceilorn" + (st.cornice ?? st.ceiling ?? 0), { color: st.cornice ?? st.ceiling ?? 0x8a8474, roughness: 0.7 });
   if (kind === "flat" || kind === "rose" || kind === "coffered") {
     if (st.rose !== false && (kind === "rose" || st.rose)) {
@@ -481,8 +488,9 @@ export function buildCeiling(room) {
     if (kind === "coffered") {
       const nx = Math.max(2, Math.round(W / (st.coffer ?? 1.8))), nz = Math.max(2, Math.round(D / (st.coffer ?? 1.8)));
       const bd = st.cofferDepth ?? 0.22;
-      for (let i = 1; i < nx; i++) kit.box(0.22, bd, D, orn, [-W / 2 + (i * W) / nx, H - bd / 2, 0]);
-      for (let j = 1; j < nz; j++) kit.box(W, bd, 0.22, orn, [0, H - bd / 2, -D / 2 + (j * D) / nz]);
+      const sky = st.skylight || room.s.skylight;
+      for (let i = 1; i < nx; i++) { const x = -W / 2 + (i * W) / nx; if (sky && Math.abs(x) < W * 0.28) { kit.box(0.22, bd, D * 0.22, orn, [x, H - bd / 2, -D * 0.39]); kit.box(0.22, bd, D * 0.22, orn, [x, H - bd / 2, D * 0.39]); } else kit.box(0.22, bd, D, orn, [x, H - bd / 2, 0]); }
+      for (let j = 1; j < nz; j++) { const z = -D / 2 + (j * D) / nz; if (sky && Math.abs(z) < D * 0.28) { kit.box(W * 0.22, bd, 0.22, orn, [-W * 0.39, H - bd / 2, z]); kit.box(W * 0.22, bd, 0.22, orn, [W * 0.39, H - bd / 2, z]); } else kit.box(W, bd, 0.22, orn, [0, H - bd / 2, z]); }
       if (st.gilt) for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) kit.frame(W / nx - 0.4, D / nz - 0.4, 0.04, 0.03, mats.ornament, [-W / 2 + (i + 0.5) * W / nx, H - 0.02, -D / 2 + (j + 0.5) * D / nz], [90, 0, 0]);
     }
   } else if (kind === "beams") {
@@ -606,8 +614,8 @@ export function buildFireplace(room, side, u, f) {
     }
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(ow * 0.9, oh * 0.7), glowMaterial(0xff7a30, 0.5, { transparent: true, opacity: 0.6, additive: true, depthWrite: false }));
     glow.position.set(0, oh * 0.4, z0 - 0.27); glow.layers.set(1); g.add(glow);
-    const light = new THREE.PointLight(0xffa868, f.power ?? (big ? 4.2 : 3.2), f.range ?? 8, 1.8);
-    light.position.set(0, big ? 0.6 : 0.45, z0 + 0.35);
+    const light = new THREE.PointLight(0xffb87c, f.power ?? (big ? 4.2 : 3.2), f.range ?? 8, 1.8);
+    light.position.set(0, big ? 0.5 : 0.32, z0 - 0.02);
     if (f.shadow) { light.castShadow = true; light.shadow.mapSize.set(1024, 1024); light.shadow.bias = -0.003; light.shadow.camera.near = 0.1; }
     g.add(light);
     const base = light.intensity;

@@ -16,7 +16,7 @@ export function M(key, opts) {
 export const MAT = {
   wood: () => M("pwood", { color: 0x4a2f1c, roughness: 0.45, pattern: "planks", patScale: 2.2 }),
   darkwood: () => M("pdwood", { color: 0x2c1b10, roughness: 0.4 }),
-  brass: () => M("pbrass", { color: 0x9a7a38, roughness: 0.3, metalness: 0.8, lineW: 0.6 }),
+  brass: () => M("pbrass", { color: 0xa88a48, roughness: 0.3, metalness: 0.45, lineW: 0.6 }),
   iron: () => M("piron", { color: 0x3a3c3f, roughness: 0.45, metalness: 0.7 }),
   steel: () => M("psteel", { color: 0x5b6064, roughness: 0.35, metalness: 0.75 }),
   paper: () => M("ppaper", { color: 0xe7e0cc, roughness: 0.9, hatch: 0.5, lineW: 0.5 }),
@@ -31,7 +31,7 @@ export const MAT = {
   oak: () => M("poak", { color: 0x6a4a2c, roughness: 0.5, pattern: "planks", patScale: 3.2 }),
   pine: () => M("ppine", { color: 0x7a5e3c, roughness: 0.7, pattern: "planks", patScale: 3 }),
   ebony: () => M("pebony", { color: 0x171210, roughness: 0.3 }),
-  gilt: () => M("pgilt", { color: 0xa88a44, roughness: 0.28, metalness: 0.75, lineW: 0.7 }),
+  gilt: () => M("pgilt", { color: 0xb89a54, roughness: 0.35, metalness: 0.35, lineW: 0.6 }),
   whitegilt: () => M("pwhitegilt", { color: 0xd8d0bc, roughness: 0.5 }),
   marble: (c = 0xd6d0c4) => M("pmarble" + c, { color: c, roughness: 0.18, hatch: 0.6 }),
   baize: (c = 0x21402a) => M("pbaize" + c, { color: c, roughness: 1.0 }),
@@ -790,7 +790,7 @@ PROPS.lamp = (p) => {
   const kind = p.kind || "green";
   const shadeC = p.shade ?? 0x1d4a2c;
   const shadeM = M("lampshade" + shadeC, { color: shadeC, side: THREE.DoubleSide, roughness: 0.25, lineW: 0.6 });
-  const col = p.color ?? 0xffc27a;
+  const col = p.color ?? 0xffd49a;
   let bulbY = 0.345, dir = [0, -1, 0];
   if (kind === "banker") {
     k.add(lathe([[0.1, 0], [0.1, 0.015], [0.07, 0.03], [0.02, 0.05]], 20, 1.5, 1), MAT.brass(), [0, 0, 0]);
@@ -876,13 +876,20 @@ PROPS.oillamp = (p) => {
   const glow = mesh(sphG(kind === "hanging" ? 0.03 : 0.02, 10, 8), glowMaterial(0xffb060, 12), [0, fy, 0]);
   glow.castShadow = false; glow.layers.set(1); g.add(glow);
   if (kind === "shaded") { const sh = mesh(sphG(0.108, 16, 12), glowMaterial(0xffd8a0, 1.3), [0, 0.3, 0]); sh.castShadow = false; sh.layers.set(1); g.add(sh); }
-  const light = new THREE.PointLight(0xffa850, power, p.range ?? (kind === "hanging" ? 9 : 6), 1.7);
+  const light = new THREE.PointLight(0xffc488, power, p.range ?? (kind === "hanging" ? 9 : 6), 1.7);
   light.position.set(0, fy + 0.04, 0);
-  if (p.shadow) { light.castShadow = true; light.shadow.mapSize.set(1024, 1024); light.shadow.bias = -0.003; light.shadow.camera.near = 0.05; }
   g.add(light);
   let spot = null;
+  if (p.shadow && kind !== "hanging") {
+    // shadows from a single wide spot (a point-light shadow would cost six passes)
+    spot = new THREE.SpotLight(0xffc488, power * 0.9, p.range ?? 6, 1.25, 0.8, 1.7);
+    spot.position.set(0, fy + 0.06, 0); spot.target.position.set(0, fy - 1, 0.05);
+    spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.002; spot.shadow.camera.near = 0.05;
+    g.add(spot, spot.target);
+    light.intensity = power * 0.55;
+  }
   if (kind === "hanging") {
-    spot = new THREE.SpotLight(0xffb060, power * 2.2, (p.range ?? 9) * 1.2, 1.15, 0.6, 1.5);
+    spot = new THREE.SpotLight(0xffc488, power * 1.5, (p.range ?? 9) * 1.2, 1.2, 0.65, 1.5);
     spot.position.set(0, fy, 0); spot.target.position.set(0, fy - 1, 0);
     if (p.shadow) { light.castShadow = false; spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.002; spot.shadow.camera.near = 0.1; }
     g.add(spot, spot.target);
@@ -942,9 +949,14 @@ PROPS.candles = (p) => {
   k.build(g);
   const power = p.power ?? 1.6;
   if (!lit) return { object: place(g, p, p.y ?? 0), focus: [0, top, 0] };
-  const light = new THREE.PointLight(0xffa050, power, p.range ?? 5, 1.8);
+  const light = new THREE.PointLight(0xffc080, power, p.range ?? 5, 1.8);
   light.position.set(0, top + 0.05, 0); g.add(light);
-  if (p.shadow) { light.castShadow = true; light.shadow.mapSize.set(512, 512); light.shadow.bias = -0.003; light.shadow.camera.near = 0.05; }
+  if (p.shadow) {
+    const sp = new THREE.SpotLight(0xffc080, power * 0.8, p.range ?? 5, 1.3, 0.9, 1.8);
+    sp.position.set(0, top + 0.06, 0); sp.target.position.set(0, top - 1, 0);
+    sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -0.002; sp.shadow.camera.near = 0.05;
+    g.add(sp, sp.target);
+  }
   return {
     object: place(g, p, p.y ?? 0), light, focus: [0, top, 0],
     update(t) { light.intensity = power * (1 + 0.12 * noise1(t * 11)); flames.forEach((f, i) => f && f.scale.set(1, 1 + 0.25 * noise1(t * 14 + i * 3.1), 1)); },
@@ -1042,17 +1054,17 @@ PROPS.pendant = (p) => {
   const bulb = mesh(sphG(0.04, 10, 8), glowMaterial(0xffd8a0, 10), [0, -0.02, 0]);
   bulb.castShadow = false; bulb.layers.set(1); g.add(bulb);
   k.build(g);
-  const spot = new THREE.SpotLight(p.color ?? 0xffc890, power * 2, p.range ?? 8, p.cone ?? 0.95, 0.5, 1.5);
+  const spot = new THREE.SpotLight(p.color ?? 0xffd6a4, power * 1.4, p.range ?? 8, p.cone ?? 1.1, 0.6, 1.5);
   spot.position.set(0, -0.02, 0); spot.target.position.set(0, -1, 0);
   if (p.shadow) { spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.002; spot.shadow.camera.near = 0.1; }
-  const spill = new THREE.PointLight(p.color ?? 0xffc890, power * 0.4, (p.range ?? 8) * 0.8, 1.7);
+  const spill = new THREE.PointLight(p.color ?? 0xffd6a4, power * 0.5, (p.range ?? 8) * 0.8, 1.7);
   spill.position.set(0, 0.2, 0);
   g.add(spot, spot.target, spill);
   const [x, , z] = at3(p);
   g.position.set(x, p.y ?? 2.0, z);
   return {
     object: g, light: spot, focus: [0, 0, 0],
-    update(t) { if (p.swing) { g.rotation.z = Math.sin(t * 1.3) * p.swing * DEG; g.rotation.x = Math.sin(t * 0.9 + 1) * p.swing * 0.5 * DEG; } spot.intensity = power * 2 * (1 + (p.flicker ?? 0) * noise1(t * 9)); },
+    update(t) { if (p.swing) { g.rotation.z = Math.sin(t * 1.3) * p.swing * DEG; g.rotation.x = Math.sin(t * 0.9 + 1) * p.swing * 0.5 * DEG; } spot.intensity = power * 1.4 * (1 + (p.flicker ?? 0) * noise1(t * 9)); },
   };
 };
 
@@ -1079,7 +1091,7 @@ PROPS.sconce = (p) => {
   b.castShadow = false; b.layers.set(1); g.add(b);
   if (kind === "shade") { const s = mesh(cylG(0.078, 0.039, 0.098, 16, true), glowMaterial(0xffd8a0, 1.4, { side: THREE.DoubleSide }), [0, 0.12, 0.18]); s.castShadow = false; s.layers.set(1); g.add(s); }
   let light = null;
-  if (p.light !== false) { light = new THREE.PointLight(0xffc080, p.power ?? 1.2, p.range ?? 3.5, 2); light.position.set(0, 0.12, 0.22); g.add(light); }
+  if (p.light !== false) { light = new THREE.PointLight(0xffcc90, p.power ?? 1.2, p.range ?? 3.5, 2); light.position.set(0, 0.12, 0.22); g.add(light); }
   const [x, yy, z] = at3(p, p.y ?? 2.0);
   g.position.set(x, p.y ?? yy, z);
   g.rotation.y = (p.face ?? 0) * DEG;
@@ -1087,6 +1099,7 @@ PROPS.sconce = (p) => {
 };
 
 // ---------------------------------------------------------------- decor
+// Terrestrial globe on a tripod stand with a meridian ring. { at, face, scale }
 PROPS.globe = (p) => {
   const k = new Kit();
   const tex = canvasTex("globe", 512, 256, (c, W, H) => {
@@ -1530,6 +1543,9 @@ PROPS.clock = (p) => {
   };
 };
 
+// Map table: a table with a staff map spread on it, pins, ruler and pencil.
+// { w, d, kind (table kind), map (wallMapTex kind: europe | balkans | front | sea | desert | generic), seed,
+//   mapTexture (a THREE texture to use instead), dressing: false (no pins/ruler) }
 PROPS.maptable = (p, ctx) => {
   const g = new THREE.Group();
   const w = p.w ?? 2.6, d = p.d ?? 1.6;
@@ -1549,6 +1565,7 @@ PROPS.maptable = (p, ctx) => {
   return { object: place(g, p), focus: [0, 0.9, 0], sheet };
 };
 
+// A hanging drape with folds. { w, h, color, folds, y, face, at }
 PROPS.curtain = (p) => {
   const w = p.w ?? 1.2, h = p.h ?? 3.2;
   const folds = p.folds ?? Math.max(3, Math.round(w * 9));
@@ -1946,4 +1963,46 @@ PROPS.palm = (p) => {
     }
   }
   return { object: place(k.build(), p) };
+};
+
+// Coffin on a bier (lying in state, crypts). { draped (a black pall with a cross), wreath, bier: true, color }
+PROPS.coffin = (p) => {
+  const k = new Kit();
+  const bierH = p.bier === false ? 0 : 0.62;
+  if (bierH) {
+    const cloth = MAT.cloth(0x121214);
+    k.box(0.9, bierH, 2.3, cloth, [0, bierH / 2, 0]);
+    k.box(0.96, 0.05, 2.36, MAT.gilt(), [0, bierH - 0.02, 0]);
+    for (const sz of [-1, 1]) for (const sx of [-1, 1]) k.box(0.08, 0.08, 0.08, MAT.gilt(), [sx * 0.45, 0.04, sz * 1.13]);
+  }
+  const wood = p.color != null ? M("coffin" + p.color, { color: p.color, roughness: 0.3 }) : M("coffinbronze", { color: 0x4a3c2c, roughness: 0.3, metalness: 0.35 });
+  const shape = cached("coffinShape", () => {
+    const s = new THREE.Shape();
+    s.moveTo(-0.24, -1.02); s.lineTo(0.24, -1.02); s.lineTo(0.34, 0.45); s.lineTo(0.27, 1.02); s.lineTo(-0.27, 1.02); s.lineTo(-0.34, 0.45); s.lineTo(-0.24, -1.02);
+    const g = new THREE.ExtrudeGeometry(s, { depth: 0.42, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 });
+    g.rotateX(-Math.PI / 2);
+    return g;
+  });
+  const lid = cached("coffinLid", () => {
+    const s = new THREE.Shape();
+    s.moveTo(-0.22, -0.98); s.lineTo(0.22, -0.98); s.lineTo(0.31, 0.45); s.lineTo(0.25, 0.98); s.lineTo(-0.25, 0.98); s.lineTo(-0.31, 0.45); s.lineTo(-0.22, -0.98);
+    const g = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 });
+    g.rotateX(-Math.PI / 2);
+    return g;
+  });
+  k.add(shape, wood, [0, bierH, 0]);
+  k.add(lid, wood, [0, bierH + 0.44, 0]);
+  for (const sx of [-1, 1]) for (const z of [-0.6, 0.1, 0.7]) k.box(0.03, 0.05, 0.14, MAT.gilt(), [sx * (0.3 - (z < 0 ? 0.05 : 0)), bierH + 0.22, z]);
+  if (p.draped) {
+    const pall = M("pall", { color: 0x141216, roughness: 1, side: THREE.DoubleSide, lineW: 0.8 });
+    k.add(box(0.95, 0.02, 2.25, 0.01), pall, [0, bierH + 0.62, 0]);
+    for (const sx of [-1, 1]) k.box(0.02, 0.5, 2.2, pall, [sx * 0.47, bierH + 0.38, 0]);
+    k.box(0.08, 0.004, 1.2, MAT.linen(), [0, bierH + 0.64, 0]);
+    k.box(0.6, 0.004, 0.08, MAT.linen(), [0, bierH + 0.64, -0.3]);
+  } else {
+    k.box(0.06, 0.02, 0.5, MAT.gilt(), [0, bierH + 0.63, -0.2]);
+    k.box(0.28, 0.02, 0.06, MAT.gilt(), [0, bierH + 0.63, -0.3]);
+  }
+  if (p.wreath !== false) k.add(cached("wreath", () => new THREE.TorusGeometry(0.16, 0.05, 6, 16)), M("laurel", { color: 0x2a3a24, roughness: 0.8, lineW: 0.6 }), [0, bierH + 0.66, 0.55], [90, 0, 0]);
+  return { object: finish(k, p), focus: [0, bierH + 0.5, 0] };
 };

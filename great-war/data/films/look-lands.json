@@ -1,18 +1,675 @@
 {
-  "id": "look-lands",
-  "cast": {
-    "ott": {"name": {"en": "Ottoman", "tr": "Osmanlı"}, "coat": "#75694a", "skirt": "tunic", "belt": true, "hat": "kabalak", "puttees": "#6a5e42", "mustache": "full", "right": "rifle"},
-    "anz": {"name": {"en": "Anzac", "tr": "Anzak"}, "coat": "#6f6446", "skirt": "tunic", "belt": true, "hat": "slouch", "puttees": "#6a5e42", "right": "rifle"}
+ "id": "look-lands",
+ "cast": {
+  "ott": {
+   "name": {
+    "en": "Ottoman",
+    "tr": "Osmanl\u0131"
+   },
+   "coat": "#75694a",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "kabalak",
+   "puttees": "#6a5e42",
+   "mustache": "full",
+   "right": "rifle"
   },
-  "shots": [
-    {"dur": 3, "set": {"type": "coast", "place": "anzac", "time": "dawn"},
-     "actors": [{"id": "anz", "at": [4, -2], "pose": "rifle_charge", "face": 180}],
-     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [60, 4, 420], "look": [-80, 50, -200], "fov": 38}, {"t": 3, "pos": [58, 4, 410], "look": [-80, 50, -200], "fov": 38}]}},
-    {"dur": 3, "set": {"type": "coast", "place": "anzac", "time": "dawn"},
-     "actors": [{"id": "anz", "at": [0, -4], "pose": "rifle_charge", "face": 180}, {"id": "anz2", "as": "anz", "at": [3, -1], "pose": "rifle_port", "face": 170}],
-     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [8, 1.6, 14], "look": [-4, 12, -80], "fov": 42}, {"t": 3, "pos": [7, 1.6, 13], "look": [-4, 12, -80], "fov": 42}]}},
-    {"dur": 3, "set": {"type": "coast", "place": "ridge", "time": "dawn"},
-     "actors": [{"id": "ott", "at": [0, 0], "pose": "binoculars", "face": 0}],
-     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [-3, 2.2, -6], "look": [10, -60, 600], "fov": 40}, {"t": 3, "pos": [-3.2, 2.2, -6], "look": [10, -60, 600], "fov": 40}]}}
-  ]
+  "kemal": {
+   "name": {
+    "en": "Officer",
+    "tr": "Subay"
+   },
+   "coat": "#6a6048",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "kalpak",
+   "hatColor": "#3a3430",
+   "mustache": "full",
+   "tallBoots": true
+  },
+  "anz": {
+   "name": {
+    "en": "Anzac",
+    "tr": "Anzak"
+   },
+   "coat": "#6f6446",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "slouch",
+   "puttees": "#6a5e42",
+   "right": "rifle"
+  },
+  "pasha": {
+   "name": {
+    "en": "Pasha",
+    "tr": "Pa\u015fa"
+   },
+   "coat": "#5e5846",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "kalpak",
+   "hatColor": "#2e2a26",
+   "beard": "short",
+   "mustache": "full",
+   "tallBoots": true
+  },
+  "brit": {
+   "name": {
+    "en": "British",
+    "tr": "\u0130ngiliz"
+   },
+   "coat": "#8a7a58",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "brodie",
+   "puttees": "#6a5e42",
+   "right": "rifle"
+  },
+  "ottw": {
+   "name": {
+    "en": "Ottoman",
+    "tr": "Osmanl\u0131"
+   },
+   "coat": "#5e5846",
+   "skirt": "greatcoat",
+   "belt": true,
+   "hat": "kabalak",
+   "puttees": "#4a4436",
+   "mustache": "full",
+   "right": "rifle"
+  },
+  "fr": {
+   "name": {
+    "en": "French",
+    "tr": "Frans\u0131z"
+   },
+   "coat": "#6a7890",
+   "skirt": "greatcoat",
+   "belt": true,
+   "hat": "adrian",
+   "hatColor": "#5a6a80",
+   "mustache": "full",
+   "puttees": "#5a6a7a",
+   "right": "rifle"
+  },
+  "ger": {
+   "name": {
+    "en": "German",
+    "tr": "Alman"
+   },
+   "coat": "#5f6358",
+   "skirt": "greatcoat",
+   "belt": true,
+   "hat": "stahlhelm",
+   "tallBoots": true,
+   "right": "rifle"
+  }
+ },
+ "shots": [
+  {
+   "dur": 3,
+   "set": {
+    "type": "coast",
+    "place": "anzac",
+    "time": "dawn"
+   },
+   "props": [
+    {
+     "type": "boat",
+     "at": [
+      30,
+      150
+     ],
+     "face": 180
+    },
+    {
+     "type": "boat",
+     "at": [
+      -40,
+      170
+     ],
+     "face": 185
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       40,
+       3,
+       380
+      ],
+      "look": [
+       -100,
+       40,
+       -200
+      ],
+      "fov": 40
+     },
+     {
+      "t": 3,
+      "pos": [
+       38,
+       3,
+       372
+      ],
+      "look": [
+       -100,
+       40,
+       -200
+      ],
+      "fov": 40
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "coast",
+    "place": "anzac",
+    "time": "dawn"
+   },
+   "actors": [
+    {
+     "id": "anz",
+     "at": [
+      -150,
+      -3
+     ],
+     "pose": "rifle_port",
+     "face": 210
+    },
+    {
+     "id": "anz2",
+     "as": "anz",
+     "at": [
+      -154,
+      0
+     ],
+     "pose": "rifle_charge",
+     "face": 230
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -138,
+       2.2,
+       2
+      ],
+      "look": "sphinx",
+      "fov": 44
+     },
+     {
+      "t": 3,
+      "pos": [
+       -139,
+       2.2,
+       1
+      ],
+      "look": "sphinx",
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      2,
+      14
+     ],
+     "pose": "binoculars",
+     "face": 5
+    },
+    {
+     "id": "ott",
+     "at": [
+      5.5,
+      12.5
+     ],
+     "pose": "stand",
+     "face": 20
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -3,
+       3.2,
+       3
+      ],
+      "look": [
+       30,
+       -190,
+       1200
+      ],
+      "fov": 46
+     },
+     {
+      "t": 3,
+      "pos": [
+       -3.4,
+       3.2,
+       3
+      ],
+      "look": [
+       30,
+       -190,
+       1200
+      ],
+      "fov": 46
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "coast",
+    "place": "helles",
+    "time": "dawn",
+    "weather": "overcast"
+   },
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       80,
+       5,
+       420
+      ],
+      "look": [
+       260,
+       25,
+       -60
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       84,
+       5,
+       415
+      ],
+      "look": [
+       260,
+       25,
+       -60
+      ],
+      "fov": 38
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "desert",
+    "terrain": "dunes",
+    "time": "night"
+   },
+   "props": [
+    {
+     "type": "camel",
+     "at": [
+      3,
+      -4
+     ],
+     "face": 70
+    },
+    {
+     "type": "camel",
+     "at": [
+      -5,
+      -9
+     ],
+     "face": 80
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 24,
+     "area": [
+      -30,
+      -22,
+      20,
+      -12
+     ],
+     "face": 90,
+     "mode": "march"
+    }
+   ],
+   "actors": [
+    {
+     "id": "ott",
+     "at": [
+      1,
+      2
+     ],
+     "pose": "shoulder_arms",
+     "face": 90
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       8,
+       1.8,
+       16
+      ],
+      "look": [
+       -10,
+       2,
+       -20
+      ],
+      "fov": 42
+     },
+     {
+      "t": 3,
+      "pos": [
+       7,
+       1.8,
+       15
+      ],
+      "look": [
+       -10,
+       2,
+       -20
+      ],
+      "fov": 42
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "dusk",
+    "river": {
+     "z": -90
+    },
+    "arch": {
+     "at": [
+      40,
+      -380
+     ]
+    },
+    "tomb": {
+     "at": [
+      -300,
+      -520
+     ]
+    }
+   },
+   "actors": [
+    {
+     "id": "brit",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "binoculars",
+     "face": 175
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -8,
+       1.8,
+       14
+      ],
+      "look": [
+       40,
+       16,
+       -380
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       -8.5,
+       1.8,
+       13
+      ],
+      "look": [
+       40,
+       16,
+       -380
+      ],
+      "fov": 38
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "snow",
+    "place": "allahuekber",
+    "time": "night",
+    "weather": "snow"
+   },
+   "actors": [
+    {
+     "id": "ottw",
+     "at": [
+      -8,
+      3.1
+     ],
+     "pose": "slump",
+     "face": 90
+    },
+    {
+     "id": "o2",
+     "as": "ottw",
+     "at": [
+      -4,
+      1.9
+     ],
+     "pose": "shoulder_arms",
+     "face": 95
+    },
+    {
+     "id": "o3",
+     "as": "ottw",
+     "at": [
+      0,
+      0.7
+     ],
+     "pose": "slump",
+     "face": 90
+    },
+    {
+     "id": "o4",
+     "as": "ottw",
+     "at": [
+      4,
+      0.3
+     ],
+     "pose": "shoulder_arms",
+     "face": 92
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       13,
+       4.4,
+       -0.8
+      ],
+      "look": [
+       -6,
+       2.8,
+       2.5
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3,
+      "pos": [
+       12.5,
+       4.4,
+       -0.6
+      ],
+      "look": [
+       -6,
+       2.8,
+       2.5
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "snow",
+    "place": "kocatepe",
+    "time": "dawn",
+    "weather": "clear"
+   },
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "binoculars",
+     "face": 180
+    },
+    {
+     "id": "k2",
+     "as": "kemal",
+     "at": [
+      -1.4,
+      0.8
+     ],
+     "pose": "stand",
+     "face": 175
+    },
+    {
+     "id": "k3",
+     "as": "kemal",
+     "at": [
+      1.5,
+      0.9
+     ],
+     "pose": "behind",
+     "face": 185
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3,
+       1.6,
+       9
+      ],
+      "look": [
+       -10,
+       -30,
+       -600
+      ],
+      "fov": 42
+     },
+     {
+      "t": 3,
+      "pos": [
+       2.6,
+       1.6,
+       8.6
+      ],
+      "look": [
+       -10,
+       -30,
+       -600
+      ],
+      "fov": 42
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "sky",
+    "time": "day",
+    "altitude": 1200
+   },
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "look": [
+       0,
+       -700,
+       -2200
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3,
+      "pos": [
+       0,
+       0,
+       -20
+      ],
+      "look": [
+       0,
+       -700,
+       -2220
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  }
+ ]
 }

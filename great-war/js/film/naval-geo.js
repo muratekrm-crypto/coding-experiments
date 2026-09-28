@@ -415,9 +415,9 @@ export function hullTexture(T) {
           g.fillStyle = "#0a0a0a"; g.beginPath(); g.ellipse(c, rr, 0.55 * ppm, 0.42 * ppm, 0, 0, Math.PI * 2); g.fill();
         }
         // draught marks at bow and stern
-        if (ppm >= 10) {
+        if (ppm >= 10 && T.form.L > 60) {
           g.fillStyle = "rgba(230,226,214,0.75)"; g.font = `bold ${Math.round(ppm * 0.3)}px serif`; g.textAlign = "center";
-          for (const x of [T.form.stemX(0) - 1.2, T.form.sternX(0) + 1.8]) for (let k = 1; k <= 4; k++) g.fillText(["XX", "XXII", "XXIV", "XXVI"][k - 1], col(x, s), row(k * 0.61 - 0.2, s));
+          for (const x of [T.form.stemX(0) - 1.2, T.form.sternX(0) + 1.8]) for (let k = -3; k <= 2; k++) g.fillText(["XXVI", "XXVIII", "XXX", "XXXII", "XXXIV", "XXXVI"][k + 3], col(x, s), row(k * 0.61 - 0.15, s));
         }
       }
       // portholes (lit ones go to the emissive map)

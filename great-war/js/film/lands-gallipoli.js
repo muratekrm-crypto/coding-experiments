@@ -28,7 +28,7 @@ export function anzac(o = {}) {
     { pts: [[-640, 25], [-600, -160], [-520, -380], [-420, -640]], w: 45, depth: 0.55 },               // below Walker's Ridge
     { pts: [[-1150, 30], [-1050, -300], [-900, -700], [-760, -1100]], w: 70, depth: 0.6 },             // the Aghyl / Chailak Dere
   ];
-  const sphinx = { x: -760, z: -175 };
+  const sphinx = { x: -700, z: -150 };
   const hf = (x, z) => {
     const zs = shoreZ(x), d = zs - z, b = beachW(x);
     if (d < -4) return W - 0.34 - 22 * (1 - Math.exp((d + 4) / 160)) + fbm2(x * 0.02, z * 0.02) * 0.4;
@@ -36,7 +36,10 @@ export function anzac(o = {}) {
     if (d < b) return yb + fbm2(x * 0.3, z * 0.3) * 0.05;
     const rise = d - b;
     // massif: plateau heights of ~100 m by the coast rising to the Sarı Bair range inland
-    let H = (92 + 26 * fbm2(x * 0.0035, z * 0.0035) + 0.11 * Math.max(0, d - 280) + 14 * bump((x + 700) / 260)) * amp;
+    let H = (92 + 26 * fbm2(x * 0.0035, z * 0.0035) + 0.11 * Math.max(0, d - 280)) * amp;
+    // Russell's Top above North Beach (high, flat) and the low knoll of Arıburnu point
+    H += 42 * bump((x + 690) / 200) * smoothstep(40, 170, d) * (1 - smoothstep(520, 900, d)) * amp;
+    H *= 1 - 0.6 * bump((x + 450) / 120) * (1 - smoothstep(70, 280, d));
     H = smin(H, 265, 40);
     const lam = 42 + 22 * (0.5 + 0.5 * fbm2(x * 0.006, 2.2));
     const p = 1 - Math.exp(-rise / lam) * (1 + rise / (lam * 3));
@@ -94,8 +97,8 @@ export function helles(o = {}) {
     let y = H1 * p1 * lerp(1, E, smoothstep(0, 60, rise) * (1 - smoothstep(200, 400, rise))) + H2 + head * p1;
     y += fbm2(x * 0.04, z * 0.04) * 1.6 * p1 + fbm2(x * 0.2, z * 0.2) * 0.4 * p1;
     // the fort platform
-    const fd = Math.max(Math.abs(x - fort.x) - 70, Math.abs(z - fort.z) - 55);
-    if (fd < 30) y = lerp(y, 36 + (o.amp ?? 1) * 0, 1 - smoothstep(0, 30, fd));
+    const fd = Math.max(Math.abs(x - fort.x) - 66, Math.abs(z - fort.z) - 52);
+    if (fd < 60) y = lerp(y, 33, 1 - smoothstep(0, 60, fd));
     return yb + y;
   };
   return { hf, W, shoreZ, beachW, fort, extent: [-2400, -3800, 2400, 2600], detail: [-650, -520, 600, 220], step: 4, focus: [0, -20] };
@@ -118,11 +121,12 @@ export function ridge(o = {}) {
       // seaward: long spurs and ravines down to the sea
       const zs = shoreZ(x);
       const u = clamp(dz / (zs - cz));
-      const prof = -top * (0.55 * (1 - Math.pow(1 - u, 1.7)) + 0.45 * u);
+      const prof = -top * (0.62 * (1 - Math.exp(-dz / 330)) + 0.38 * u);
       const wx = x * 0.006 + fbm2(x * 0.002, z * 0.002) * 1.3, wz = z * 0.0016;
       const rav = smoothstep(0, 0.5, Math.abs(noise2(wx, wz))) * (0.6 + 0.4 * smoothstep(0, 0.4, Math.abs(noise2(wx * 2.4 + 5, wz * 2.1))));
-      const depth = 120 * Math.sin(Math.PI * clamp(u * 1.15)) * smoothstep(0.0, 0.12, u);
+      const depth = 95 * Math.sin(Math.PI * clamp(u * 1.15)) * smoothstep(0.0, 0.1, u) * (1 - 0.4 * u);
       y = prof - depth * (1 - rav) + knolls * (1 - smoothstep(0, 0.25, u));
+      y = Math.max(y, W + 1.5 + (zs - z) * 0.03);
       // The Farm: a small plateau on a spur
       const fd = Math.hypot((x + 260) / 70, (z - 520) / 50);
       if (fd < 1.6) y = lerp(y, -150, (1 - smoothstep(0.8, 1.6, fd)) * 0.85);
@@ -170,8 +174,8 @@ export function suvla(o = {}) {
 // ---------------------------------------------------------------- paint
 const P = {
   wet: col(0x4e4a40), sand: col(0x8e8672), shingle: col(0x6e6a5e),
-  soil: col(0x8c7e5e), soil2: col(0x746848), scrub: col(0x3a3c28), scrub2: col(0x46442e), grass: col(0x7a7450),
-  clay: col(0x958769), clay2: col(0x746a52), rock: col(0x6a645a),
+  soil: col(0x7e7254), soil2: col(0x665c42), scrub: col(0x3a3c28), scrub2: col(0x46442e), grass: col(0x7a7450),
+  clay: col(0x9a8662), clay2: col(0x76684c), rock: col(0x6a645a),
 };
 // Gallipoli ground: sand and shingle, dry soil between the bushes near the focus, the maquis cover
 // painted in where individual bushes thin out, muted clay scarps where it is steep.
@@ -194,10 +198,11 @@ export function gallipoliPaint(T, o = {}) {
     // dry soil and bleached grass between the bushes
     let c = mix3(P.soil, P.soil2, clamp(0.5 + n2 * 1.2));
     c = mix3(c, P.grass, smoothstep(0.88, 1, ny) * 0.3 * clamp(0.5 + n1));
-    // maquis cover, stronger away from the focus where bushes are only clumps
+    // maquis cover: a near-continuous olive carpet with pale gaps and paths
     const dist = Math.hypot(x - fx, z - fz);
     const patch = smoothstep(-0.35, 0.25, fbm2(x * 0.02 + 11, z * 0.02) + 0.1);
-    const cover = scrubAmt * (0.25 + 0.6 * patch) * (0.35 + 0.65 * smoothstep(near * 0.5, near * 1.3, dist)) * (1 - bare);
+    const far = smoothstep(near * 0.5, near * 2.5, dist);
+    const cover = scrubAmt * (0.55 + 0.45 * patch) * (0.8 + 0.25 * far) * (1 - bare * (1 - 0.3 * far)) * (1 - 0.45 * smoothstep(0.92, 0.995, ny) * (1 - patch) * (1 - far));
     c = mix3(c, mix3(P.scrub, P.scrub2, clamp(0.5 + n2)), clamp(cover));
     const clay = mix3(P.clay, P.clay2, clamp(0.5 + fbm2(x * 0.02, y * 0.35) * 1.4));
     return mix3(c, clay, bare);
@@ -231,7 +236,7 @@ export function sphinxMesh() {
       const plan = [Math.cos(a) * 0.32, Math.sin(a) * 1.0];
       const taper = Math.pow(1 - u, 0.85) * 0.92 + 0.05;
       // vertical erosion flutes
-      const flute = 1 - 0.16 * Math.pow(Math.abs(Math.sin(a * 9 + noise2(u * 3, a) * 1.5)), 3) - 0.1 * noise2(a * 3, u * 6);
+      const flute = 1 - 0.2 * Math.pow(Math.abs(Math.sin(a * 13 + noise2(u * 3, a) * 1.8)), 2) - 0.12 * noise2(a * 4, u * 7) - 0.06 * Math.abs(Math.sin(a * 31 + u * 4));
       const crest = u > 0.72 ? 1 - (u - 0.72) * 1.2 * Math.abs(Math.sin(a * 2)) : 1;
       const r = taper * flute * crest;
       let x = plan[0] * r * 38, z = plan[1] * r * 70, y = u * 62;
@@ -250,7 +255,7 @@ export function sphinxMesh() {
       const y = pp.getY(i);
       const band = 0.5 + 0.5 * Math.sin(y * 0.9 + noise2(pp.getX(i) * 0.05, pp.getZ(i) * 0.05) * 3);
       const top = nn.getY(i) > 0.55 ? 1 : 0;
-      const c = top ? mix3(P.scrub, P.dry, 0.4) : mix3(P.clay, P.clay2, band * 0.7);
+      const c = top ? mix3(P.scrub, P.soil, 0.4) : mix3(col(0x8a7650), col(0x5e5038), band * 0.8);
       cc[i * 3] = c[0]; cc[i * 3 + 1] = c[1]; cc[i * 3 + 2] = c[2];
     }
     out.setAttribute("color", new THREE.BufferAttribute(cc, 3));
@@ -266,9 +271,9 @@ export function sphinxMesh() {
 export function seddulbahirFort(o = {}) {
   const g = new THREE.Group();
   const r = rng(o.seed ?? 44);
-  const stone = M("gal-fortstone", { color: 0x9e927a, roughness: 0.92, pattern: "stone", patScale: 1.1, grime: 0.6, paint: 0.25, lineW: 1.1 });
+  const stone = M("gal-fortstone", { color: 0x8a8068, roughness: 0.92, pattern: "stone", patScale: 1.1, grime: 0.6, paint: 0.3, lineW: 1.1 });
   const dark = M("gal-fortdark", { color: 0x2a2622, roughness: 0.95 });
-  const W = 130, D = 96, H = 11, T = 3.2;              // enclosure (seaward face toward +Z)
+  const W = 120, D = 90, H = 10, T = 3.4;              // enclosure (seaward face toward +Z)
   const damaged = (x) => (o.intact ? 0 : Math.max(0, noise2(x * 0.05, 3.3)) * 7);
   // curtain walls with a battered base and crenellations; breaches
   const walls = [
@@ -294,13 +299,15 @@ export function seddulbahirFort(o = {}) {
     }
   }
   // corner and seaward towers
-  const towers = [[-W / 2, D / 2, 9], [W / 2, D / 2, 9], [-W / 2, -D / 2, 6], [W / 2, -D / 2, 6], [0, D / 2 + 2, 7]];
-  for (const [x, z, R] of towers) {
-    const th = H + 4 - (o.intact ? 0 : r() * 6);
-    const tg = lathe([[R + 1.4, 0], [R + 0.6, 3], [R, 3.4], [R, th]], 24);
+  const towers = [[-W / 2, D / 2, 12, 19], [W / 2, D / 2, 12, 17], [-W / 2, -D / 2, 7, 15], [W / 2, -D / 2, 7, 14], [-W / 6, D / 2 + 3, 8, 15], [W / 6, D / 2 + 3, 8, 13]];
+  for (const [x, z, R, h0] of towers) {
+    const th = h0 - (o.intact ? 0 : r() * 5);
+    const tg = lathe([[R + 2.4, 0], [R + 1.2, 4], [R, 4.6], [R, th - 1.4], [R + 0.7, th - 1.2], [R + 0.7, th]], 28);
     g.add(mesh(tg, stone, [x, 0, z]));
-    g.add(mesh(new THREE.CylinderGeometry(R + 0.35, R + 0.35, 0.6, 24), stone, [x, th, z]));
-    for (let k = 0; k < 14; k++) { if (!o.intact && r() < 0.35) continue; const a = (k / 14) * Math.PI * 2; merlon.push([x + Math.cos(a) * (R - 0.1), th + 0.9, z + Math.sin(a) * (R - 0.1), -a]); }
+    g.add(mesh(new THREE.CylinderGeometry(R + 0.2, R + 0.2, 0.4, 28), stone, [x, th - 0.2, z]));
+    for (let k = 0; k < Math.round(R * 2.2); k++) { if (!o.intact && r() < 0.3) continue; const a = (k / Math.round(R * 2.2)) * Math.PI * 2; merlon.push([x + Math.cos(a) * (R + 0.2), th + 0.6, z + Math.sin(a) * (R + 0.2), -a]); }
+    // a dark gun embrasure band and a string course
+    g.add(mesh(new THREE.CylinderGeometry(R + 0.05, R + 0.05, 0.5, 28), M("gal-fortdark", { color: 0x2a2622, roughness: 0.95 }), [x, 4.9, z]));
     // embrasures
     for (let k = 0; k < 4; k++) { const a = Math.PI / 2 + (k - 1.5) * 0.5; g.add(mesh(new THREE.BoxGeometry(1.1, 1.3, 1.2), dark, [x + Math.cos(a) * R, th - 3, z + Math.sin(a) * R], [0, -a / DEG + 90, 0])); }
   }

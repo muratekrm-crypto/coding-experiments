@@ -14,7 +14,7 @@ Object.assign(POSES, {
   ride: { hipsY: -0.47, hipL: [-52, 0, 24], hipR: [-52, 0, -24], knL: [74, 0, 0], knR: [74, 0, 0], anL: [-14, 0, 0], anR: [-14, 0, 0], spine: [2, 0, 0], shL: [-30, 0, 9], elL: [-64, 16, 0], shR: [-30, 0, -9], elR: [-64, -16, 0], head: [-2, 0, 0] },
   ride_trot: { hipsY: -0.45, hipL: [-50, 0, 24], hipR: [-50, 0, -24], knL: [70, 0, 0], knR: [70, 0, 0], anL: [-14, 0, 0], anR: [-14, 0, 0], spine: [10, 0, 0], chest: [4, 0, 0], shL: [-36, 0, 9], elL: [-58, 16, 0], shR: [-36, 0, -9], elR: [-58, -16, 0], head: [-10, 0, 0] },
   ride_gallop: { hipsY: -0.43, hipL: [-60, 0, 24], hipR: [-60, 0, -24], knL: [88, 0, 0], knR: [88, 0, 0], anL: [-18, 0, 0], anR: [-18, 0, 0], spine: [22, 0, 0], chest: [10, 0, 0], neck: [-6, 0, 0], head: [-20, 0, 0], shL: [-48, 0, 10], elL: [-50, 16, 0], shR: [-48, 0, -10], elR: [-50, -16, 0] },
-  ride_charge: { hipsY: -0.43, hipL: [-60, 0, 24], hipR: [-60, 0, -24], knL: [88, 0, 0], knR: [88, 0, 0], anL: [-18, 0, 0], anR: [-18, 0, 0], spine: [20, 0, 0], chest: [10, 0, 0], neck: [-6, 0, 0], head: [-20, 0, 0], shL: [-46, 0, 10], elL: [-52, 16, 0], shR: [-92, 0, -8], elR: [-6, 0, 0] },
+  ride_charge: { hipsY: -0.42, hipL: [-62, 0, 24], hipR: [-62, 0, -24], knL: [92, 0, 0], knR: [92, 0, 0], anL: [-18, 0, 0], anR: [-18, 0, 0], spine: [26, 0, 0], chest: [14, 0, 0], neck: [-10, 0, 0], head: [-24, 0, 0], shL: [-46, 0, 10], elL: [-52, 16, 0], shR: [-100, 0, -8], elR: [-4, 0, 0] },
   ride_salute: { hipsY: -0.47, hipL: [-52, 0, 24], hipR: [-52, 0, -24], knL: [74, 0, 0], knR: [74, 0, 0], anL: [-14, 0, 0], anR: [-14, 0, 0], shL: [-30, 0, 9], elL: [-64, 16, 0], shR: [-55, 0, -70], elR: [-128, -15, 0], head: [-2, 0, 0] },
   ride_camel: { hipsY: -0.46, hipL: [-78, 0, 26], hipR: [-78, 0, -26], knL: [92, 0, 0], knR: [92, 0, 0], anL: [-6, 0, 0], anR: [-6, 0, 0], spine: [4, 0, 0], shL: [-34, 0, 10], elL: [-58, 16, 0], shR: [-26, 0, -10], elR: [-70, -16, 0], head: [-4, 0, 0] },
 });
@@ -31,8 +31,8 @@ export const RIDERS = {
   austrian: { coat: "#3a4a6a", trousers: "#8a1e1e", skirt: "tunic", belt: true, hat: "kepi", hatColor: "#3a4a6a", tallBoots: true, mustache: "full" },
   ottoman: { coat: "#75694a", skirt: "tunic", belt: true, hat: "kalpak", tallBoots: true, mustache: "full" },
   officer: { coat: "#5f6358", skirt: "tunic", belt: true, hat: "peaked", hatColor: "#5f6358", tallBoots: true, mustache: "full", epaulettes: true },
-  arab: { coat: "#d8d0bd", skirt: "robe", skirtColor: "#c8bca4", hat: "keffiyeh", beard: "short", mustache: "full", skin: 0xb08a6c, bandolier: true },
-  bedouin: { coat: "#4a3a2c", skirt: "robe", skirtColor: "#3a2e24", hat: "keffiyeh", hatColor: "#c8b8a0", beard: "full", skin: 0xb08a6c, bandolier: true },
+  arab: { coat: "#c8bea8", skirt: "tunic", trousers: "#b8ae98", hat: "keffiyeh", beard: "short", mustache: "full", skin: 0xb08a6c, bandolier: true, cape: "#4a3a2c" },
+  bedouin: { coat: "#4a3a2c", skirt: "tunic", trousers: "#3a2e24", hat: "keffiyeh", hatColor: "#c8b8a0", beard: "full", skin: 0xb08a6c, bandolier: true, cape: "#2a221a" },
   peasant: { coat: "#4a3a2a", skirt: "jacket", hat: "flatcap", beard: "short", mustache: "full" },
 };
 function riderLook(r, weapon) {
@@ -54,7 +54,7 @@ function lanceMesh(pennant = 0x8a1e1e) {
 // Baked rider in the saddle of a Beast (static pose; the body follows the animal's back).
 function mountRider(beast, r, o = {}) {
   const pose = o.pose || (beast.kind === "camel" ? "ride_camel" : o.gallop ? (o.weapon === "sword" || o.weapon === "sabre" ? "ride_charge" : "ride_gallop") : "ride");
-  const fig = bakedFigure(riderLook(r, o.weapon), pose);
+  const fig = bakedFigure(riderLook(r, o.weapon), pose, o.lod || "mid");
   beast.saddle.add(fig);
   if (o.weapon === "lance") {
     const l = lanceMesh(o.pennant);
@@ -76,10 +76,11 @@ function mountRider(beast, r, o = {}) {
 //          "ottoman", "officer", "arab", "bedouin", "peasant") | Figure look → baked rider
 //   riderPose (default "ride", "ride_charge"/"ride_gallop" at the gallop, "ride_camel"), weapon ("sword" | "lance" | "rifle")
 //   head: "up" | "down" (grazing); phase (stride phase offset); dust (trail of dust); scale
+//   inPlace: animate the gait at `speed` without moving (look development)
 // Actors can ride instead of baked riders: { attach: { to: id }, pose: "ride" } (seat is [0, 0, 0]).
 function animalProp(kind, p, ctx) {
   const tack = p.tack === "none" ? null : p.tack ?? (kind === "camel" ? "camel" : kind === "mule" ? "pack" : kind === "ox" || kind === "buffalo" ? null : "riding");
-  const beast = new Beast(kind, { coat: p.coat ?? p.color, tack, blanket: p.blanket, seed: p.phase ?? p.seed ?? 0, head: p.head, scale: p.scale });
+  const beast = new Beast(kind, { coat: p.coat ?? p.color, tack, blanket: p.blanket, seed: p.phase ?? p.seed ?? 0, head: p.head, scale: p.scale, lod: p.lod === "far" ? 1 : 0 });
   const root = new THREE.Group();
   root.add(beast.object);
   const gallop = p.gait === "gallop" || (p.speed ?? 0) > 8;
@@ -125,6 +126,8 @@ function offsetPath(pts, off) {
 //   spread (30), depth (12), spacing ([lateral, longitudinal] metres), files, ranks
 //   path, speed, start, accel, round, loop, gait, weapon ("sword" | "lance" | "rifle"), pennant (lance flag colour)
 //   coats (array of coat keys), jitter (0..1 random placement noise, default 0.35), dust (true / false), seed
+//   lod: "far" (default for n > 4: coarse animals and riders, ~15k triangles per horse and rider) | "mid"
+//   (single animals: lod "far" | default detailed)
 PROPS.cavalry = (p, ctx) => {
   const g = new THREE.Group();
   const r = rng(p.seed ?? 9);
@@ -152,9 +155,10 @@ PROPS.cavalry = (p, ctx) => {
     const [ox, oz] = offs[i];
     const mp = { ...p, path: offsetPath(basePath, ox), speed: (p.speed ?? 5) * (1 + (r() - 0.5) * 0.03), offset: oz, phase: r() * 7, loop: p.loop };
     const tack = p.tack ?? (riders ? (kind === "camel" ? "camel" : "riding") : kind === "mule" ? "pack" : kind === "camel" ? "camel" : null);
-    const beast = new Beast(kind, { coat: coats[i % coats.length], tack: tack === "none" ? null : tack, blanket: p.blanket, seed: i * 3 + 1, head: p.head });
+    const far = (p.lod ?? (n > 4 ? "far" : "mid")) === "far";
+    const beast = new Beast(kind, { coat: coats[i % coats.length], tack: tack === "none" ? null : tack, blanket: p.blanket, seed: i * 3 + 1, head: p.head, lod: far ? 1 : 0 });
     const root = new THREE.Group(); root.add(beast.object);
-    if (riders) mountRider(beast, riders[i % riders.length], { weapon: p.weapon, gallop, pose: p.riderPose, pennant: p.pennant });
+    if (riders) mountRider(beast, riders[i % riders.length], { weapon: p.weapon, gallop, pose: p.riderPose, pennant: p.pennant, lod: far ? "far" : "mid" });
     const state = travel(mp, ctx, { length: 2, width: 0.6, round: p.round ?? 6 });
     applyState(root, state(0));
     g.add(root);

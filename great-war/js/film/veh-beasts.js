@@ -77,8 +77,8 @@ function horseSpec(o = {}) {
     ...mirrorPart((s, n) => E([0.17 * s, 1.28, 0.6], [0.1, 0.3, 0.16], "sh" + n, 0.07, { rx: -25 })),
     ...mirrorPart((s, n) => E([0.16 * s, 1.02, 0.55], [0.09, 0.14, 0.13], "sh" + n, 0.06)),
     // neck
-    E([0, 1.45, 0.78], [0.16, 0.27, 0.22], "neck1", 0.1, { rx: 40 }),
-    E([0, 1.68, 0.98], [0.12, 0.21, 0.16], "neck1", 0.08, { rx: 45 }),
+    E([0, 1.45, 0.78], [0.17, 0.3, 0.23], "neck1", 0.1, { rx: 40 }),
+    E([0, 1.68, 0.98], [0.125, 0.22, 0.17], "neck1", 0.08, { rx: 45 }),
     E([0, 1.87, 1.14], [0.1, 0.15, 0.12], "neck2", 0.07, { rx: 40 }),
     C([0, 1.6, 0.58], [0, 1.86, 0.96], 0.075, 0.06, "neck1", 0.06),
     C([0, 1.86, 0.96], [0, 2.02, 1.2], 0.06, 0.05, "neck2", 0.05),
@@ -151,9 +151,9 @@ function horseSpec(o = {}) {
 const HORSE_GAITS = {
   // v0 m/s, stride m, sweep: stance travel m, off: leg phase offsets, flex: swing flexion (deg)
   walk: { v0: 1.6, stride: 1.75, sweep: 1.05, off: { LH: 0, LF: 0.25, RH: 0.5, RF: 0.75 }, bob: 0.014, bobN: 2, pitch: 0.6, nod: 5, nodN: 2, lift: [6, 22, 55, 35], hlift: [8, 16, 45, 30], tail: 0.1 },
-  trot: { v0: 3.8, stride: 2.6, sweep: 1.1, off: { LF: 0, RH: 0.02, RF: 0.5, LH: 0.52 }, bob: 0.04, bobN: 2, pitch: 1, nod: 2, nodN: 2, lift: [8, 36, 85, 45], hlift: [12, 26, 62, 42], tail: 0.25 },
+  trot: { v0: 3.8, stride: 2.6, sweep: 1.15, off: { LF: 0, RH: 0.02, RF: 0.5, LH: 0.52 }, bob: 0.045, bobN: 2, pitch: 1, nod: 2, nodN: 2, lift: [10, 44, 100, 50], hlift: [14, 30, 70, 46], tail: 0.25 },
   canter: { v0: 6.0, stride: 3.4, sweep: 1.15, off: { LH: 0, RH: 0.28, LF: 0.3, RF: 0.56 }, bob: 0.07, bobN: 1, pitch: 4, nod: 7, nodN: 1, lift: [10, 40, 95, 50], hlift: [14, 30, 72, 48], tail: 0.5 },
-  gallop: { v0: 12, stride: 5.8, sweep: 1.2, off: { LH: 0, RH: 0.11, LF: 0.36, RF: 0.47 }, bob: 0.08, bobN: 1, pitch: 5, nod: 9, nodN: 1, lift: [12, 46, 108, 55], hlift: [16, 34, 82, 52], tail: 0.9 },
+  gallop: { v0: 12, stride: 5.8, sweep: 1.55, off: { LH: 0, RH: 0.11, LF: 0.36, RF: 0.47 }, bob: 0.08, bobN: 1, pitch: 6, nod: 9, nodN: 1, lift: [14, 52, 112, 58], hlift: [18, 38, 88, 55], tail: 0.9 },
 };
 
 // Dromedary: long legs, deep narrow chest, single hump, long U-shaped neck.
@@ -188,19 +188,19 @@ function camelSpec() {
       C([x, 1.32, 0.55], [x, 0.72, 0.56], 0.085, 0.045, "fa" + n, 0.05),
       E([x, 1.18, 0.56], [0.075, 0.18, 0.085], "fa" + n, 0.05),
       E([x, 0.7, 0.565], [0.05, 0.06, 0.06], "fa" + n, 0.03, { tag: "pad" }),
-      C([x, 0.68, 0.565], [x, 0.18, 0.57], 0.035, 0.03, "ca" + n, 0.02),
+      C([x, 0.68, 0.565], [x, 0.18, 0.57], 0.042, 0.036, "ca" + n, 0.02),
       E([x, 0.16, 0.57], [0.04, 0.045, 0.05], "pa" + n, 0.02),
       C([x, 0.15, 0.575], [x, 0.05, 0.62], 0.035, 0.035, "pa" + n, 0.02),
-      E([x, 0.035, 0.63], [0.08, 0.04, 0.1], "pa" + n, 0.02, { cut: 0.0, tag: "foot" }),
+      E([x, 0.04, 0.63], [0.095, 0.045, 0.12], "pa" + n, 0.025, { cut: 0.0, tag: "foot" }),
     ];
     return [
       C([x, 1.25, -0.5], [x, 0.78, -0.68], 0.09, 0.045, "ga" + n, 0.05),
       E([x, 1.1, -0.56], [0.075, 0.17, 0.095], "ga" + n, 0.05, { rx: 20 }),
       E([x, 0.76, -0.69], [0.045, 0.06, 0.06], "ga" + n, 0.03),
-      C([x, 0.74, -0.69], [x, 0.18, -0.66], 0.034, 0.03, "hc" + n, 0.02),
+      C([x, 0.74, -0.69], [x, 0.18, -0.66], 0.042, 0.036, "hc" + n, 0.02),
       E([x, 0.16, -0.66], [0.04, 0.045, 0.05], "hp" + n, 0.02),
       C([x, 0.15, -0.655], [x, 0.05, -0.61], 0.034, 0.034, "hp" + n, 0.02),
-      E([x, 0.035, -0.6], [0.075, 0.04, 0.095], "hp" + n, 0.02, { cut: 0.0, tag: "foot" }),
+      E([x, 0.04, -0.6], [0.09, 0.045, 0.11], "hp" + n, 0.025, { cut: 0.0, tag: "foot" }),
     ];
   };
   const bones = {
@@ -305,9 +305,9 @@ const OX_GAITS = {
 
 // ---------------------------------------------------------------- coats
 export const COATS = {
-  bay: { body: 0x523826, points: 0x1a1512, hair: 0x14110e, muzzle: 0x2a201a, hoof: 0x2a2622 },
+  bay: { body: 0x4c3626, points: 0x1a1512, hair: 0x14110e, muzzle: 0x2a201a, hoof: 0x2a2622 },
   darkbay: { body: 0x3a2618, points: 0x151210, hair: 0x100e0c, muzzle: 0x1e1814, hoof: 0x2a2622 },
-  chestnut: { body: 0x6e3e20, points: 0x6a3a1e, hair: 0x5a2e16, muzzle: 0x4a2c1c, hoof: 0x3a3228 },
+  chestnut: { body: 0x5e3a22, points: 0x56341e, hair: 0x4a2a16, muzzle: 0x3e281a, hoof: 0x3a3228 },
   black: { body: 0x1e1c1a, points: 0x161412, hair: 0x100f0e, muzzle: 0x1a1816, hoof: 0x242220 },
   grey: { body: 0x8e8c86, points: 0x5a5854, hair: 0xb0aca4, muzzle: 0x4a4644, hoof: 0x3a3632 },
   dun: { body: 0x9a7e56, points: 0x2a2018, hair: 0x2a2018, muzzle: 0x4a3a2a, hoof: 0x3a3228 },
@@ -352,7 +352,7 @@ function tailGeometry(spec, boneIndex) {
 
 
 // ---------------------------------------------------------------- tack (skinned rigidly into the animal's mesh)
-const TACK_COL = { leather: 0x2a1a10, brass: 0x9a7a3a, iron: 0x3a3a3a, collar: 0x1e1612, rope: 0x3a3024, wood: 0x5a4028, cloak: 0x4a4a3a, box: 0x4a4030 };
+const TACK_COL = { leather: 0x4a2c18, brass: 0x9a7a3a, iron: 0x3a3a3a, collar: 0x1e1612, rope: 0x3a3024, wood: 0x5a4028, cloak: 0x4a4a3a, box: 0x4a4030 };
 function arcPlate(rx0, ry0, rx1, ry1, a0, a1, cy, len, n = 24) {
   const sh = new THREE.Shape();
   for (let i = 0; i <= n; i++) { const a = lerp(a0, a1, i / n) * DEG; const x = Math.cos(a) * rx1, y = cy + Math.sin(a) * ry1; i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
@@ -413,7 +413,7 @@ function tackChunks(kind, spec, tack, boneIndex, o = {}) {
     rigid(new THREE.CylinderGeometry(0.009, 0.009, 0.2, 5), "head", L, [0, 2.0, 1.4], [0, 0, 90]);
   }
   if (horseLike && tack === "riding") {
-    const bl = o.blanket ?? 0x2a2e3a;
+    const bl = o.blanket ?? 0x4a4a3e;
     rigid(arcPlate(0.305, 0.335, 0.322, 0.352, -16, 196, 0, 0.78), "body", bl, [0, 1.21, hs[2] + 0.02]);
     rigid(arcPlate(0.31, 0.34, 0.335, 0.365, 12, 168, 0, 0.56), "body", L, [0, 1.22, hs[2] + 0.02]);
     const seat = new THREE.SphereGeometry(1, 16, 8); seat.scale(0.17, 0.07, 0.27);
@@ -475,7 +475,7 @@ function tackChunks(kind, spec, tack, boneIndex, o = {}) {
   return out;
 }
 
-function buildGeometry(kind, spec, coat, tack = null, tackOpts = {}) {
+function buildGeometry(kind, spec, coat, tack = null, tackOpts = {}, lod = 0) {
   const names = ["root", ...Object.keys(spec.bones)];
   const boneIndex = Object.fromEntries(names.map((n, i) => [n, i]));
   const chunks = [];
@@ -498,8 +498,9 @@ function buildGeometry(kind, spec, coat, tack = null, tackOpts = {}) {
     return { ...data, si, sw, tags };
   };
   const torsoF = unionField(spec.torso);
-  chunks.push(skin(meshData(torsoF, spec.torsoBounds, spec.ox ? 0.03 : 0.026), spec.torso, 0.035));
-  for (const L of spec.legParts) chunks.push(skin(meshData(unionField(L.parts), L.bounds, 0.015), L.parts, 0.02));
+  const ts = lod ? 0.042 : spec.ox ? 0.03 : 0.026, ls = lod ? 0.024 : 0.015;
+  chunks.push(skin(meshData(torsoF, spec.torsoBounds, ts), spec.torso, 0.035));
+  for (const L of spec.legParts) chunks.push(skin(meshData(unionField(L.parts), L.bounds, ls), L.parts, 0.02));
   const tail = tailGeometry(spec, boneIndex);
   tail.tags = new Array(tail.pos.length / 3).fill("hair");
   chunks.push(tail);
@@ -559,11 +560,11 @@ const SPECS = {
 const SCALE = { horse: 1, draught: 1.07, mule: 0.88, camel: 1, ox: 1, buffalo: 1.02 };
 const DEFAULT_COAT = { horse: "bay", draught: "chestnut", mule: "mule", camel: "camel", ox: "ox", buffalo: "buffalo" };
 export function beastSpec(kind) { return cached("beastspec:" + kind, () => (SPECS[kind] || SPECS.horse)()); }
-function beastGeometry(kind, coatKey, tack = null, blanket = null) {
-  return cached(`beastgeo:${kind}:${coatKey}:${tack}:${blanket}`, () => {
+function beastGeometry(kind, coatKey, tack = null, blanket = null, lod = 0) {
+  return cached(`beastgeo:${kind}:${coatKey}:${tack}:${blanket}:${lod}`, () => {
     const spec = beastSpec(kind);
     const coat = typeof coatKey === "number" ? { ...COATS[DEFAULT_COAT[kind]], body: coatKey } : COATS[coatKey] || COATS[DEFAULT_COAT[kind]];
-    return buildGeometry(kind, spec, coat, tack, { blanket: blanket ?? undefined });
+    return buildGeometry(kind, spec, coat, tack, { blanket: blanket ?? undefined }, lod);
   });
 }
 const beastMat = () => M("beastcoat", { color: 0xffffff, vertexColors: true, roughness: 0.5, metalness: 0.05, hatch: 1.15, rim: 0.9, lineW: 0.85 });
@@ -587,7 +588,7 @@ const rotZY = (p, c, ang) => { // rotate [z, y] about centre c by rotation.x = a
 };
 
 // ---------------------------------------------------------------- the animal
-// new Beast(kind, { coat, scale, seed, head: "up" | "down" | "graze", tack: "riding" | "draught" | "pack" | "camel" | null })
+// new Beast(kind, { coat, scale, seed, head: "up" | "down" | "graze", tack: "riding" | "draught" | "pack" | "camel" | null, lod: 0 | 1 })
 // beast.object: Group (root on the ground); beast.saddle: Group at the rider's seat (follows the back);
 // beast.update(t, { dist, v, moving, gait? })
 export class Beast {
@@ -596,7 +597,7 @@ export class Beast {
     this.spec = beastSpec(kind);
     this.o = o;
     const coatKey = o.coat ?? DEFAULT_COAT[kind];
-    const { geo, names } = beastGeometry(kind, coatKey, o.tack || null, o.blanket ?? null);
+    const { geo, names } = beastGeometry(kind, coatKey, o.tack || null, o.blanket ?? null, o.lod ? 1 : 0);
     const root = new THREE.Group();
     this.bones = {};
     const boneRoot = new THREE.Bone(); boneRoot.name = "root";
@@ -717,7 +718,7 @@ export class Beast {
       if (!L.fore) { const pc = rotZY([bp.croup[2], bp.croup[1] + bob], bodyC, Rbody); A = rotZY(rotZY(J0, bodyC, Rbody), pc, flex); void croupC; }
       const F0 = L.J[4];
       const ph = ((phase + off) % 1 + 1) % 1;
-      const reach = L.fore ? sweep * 0.1 : -sweep * 0.05;
+      const reach = L.fore ? sweep * (gname === "gallop" ? 0.18 : 0.1) : -sweep * (gname === "gallop" ? 0.12 : 0.05);
       const lift = L.fore ? gait.lift : gait.hlift;
       let R;
       if (ph < duty) {
@@ -759,9 +760,10 @@ export class Beast {
     const headPose = this.o.head === "down" || this.o.head === "graze" ? 1 : this.o.head === "up" ? -1 : 0;
     const graze = headPose > 0 ? 1 : 0;
     const look = idle * (noise1(t * 0.3 + this.seed * 5) * 0.12);
-    B.neck1.rotation.set(nodA + graze * 0.9 - (headPose < 0 ? 0.2 : 0) + idle * 0.04 * n1 - (gname === "gallop" ? 0.22 * m : 0), look, 0);
-    B.neck2.rotation.set(nodA * 0.4 + graze * 0.3, look * 0.6, 0);
-    B.head.rotation.set(-nodA * 0.5 - graze * 0.2 + (headPose < 0 ? -0.1 : 0) + (gname === "gallop" ? 0.25 * m : 0), look * 0.4, 0);
+    const stretch = gname === "gallop" ? 0.3 * m : gname === "canter" ? 0.14 * m : 0;
+    B.neck1.rotation.set(nodA + graze * 0.9 - (headPose < 0 ? 0.2 : 0) + idle * 0.04 * n1 + stretch, look, 0);
+    B.neck2.rotation.set(nodA * 0.4 + graze * 0.3 + stretch * 0.3, look * 0.6, 0);
+    B.head.rotation.set(-nodA * 0.5 - graze * 0.2 + (headPose < 0 ? -0.1 : 0) - stretch * 0.9, look * 0.4, 0);
     // tail
     const tl = gait.tail * m;
     B.tail1.rotation.set(-tl * 0.9 - 0.05 + Math.sin(TAU * phase) * 0.05 * m, 0, Math.sin(t * 1.3 + this.seed) * 0.12 * (0.4 + idle));

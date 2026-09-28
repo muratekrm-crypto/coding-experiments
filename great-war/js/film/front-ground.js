@@ -4,14 +4,14 @@ import * as THREE from "../vendor/three.module.min.js";
 import { cached } from "./figures.js";
 import { M } from "./props.js";
 import { rng, clamp, lerp, smoothstep, fbm2, noise2 } from "./util.js";
-import { FM, lin, mix3, instances, mergeGeos, paintGeo, mat4, shatteredTreeGeo, clodGeo, picketGeo, stillWaterMaterial, xf, plankGeo, sandbagGeo } from "./front-kit.js";
+import { FM, lin, mix3, instances, mergeGeos, paintGeo, mat4, shatteredTreeGeo, clodGeo, picketGeo, stillWaterMaterial, xf, plankGeo, sandbagGeo, duckboardGeo, earthTexture, Bucket } from "./front-kit.js";
 
 // Soil palettes: surface, low/wet ground, freshly dug spoil, crater rims, crater floors.
 export const SOILS = {
-  verdun: { top: 0x8a806e, low: 0x5e5446, spoil: 0x9c8e78, rim: 0x928672, pit: 0x564c40, grass: 0 },
+  verdun: { top: 0x7e7462, low: 0x564c3e, spoil: 0x968a74, rim: 0x8c806c, pit: 0x4a4136, grass: 0 },
   somme: { top: 0x86866a, low: 0x66624e, spoil: 0xd6d4ca, rim: 0xc4c0b4, pit: 0x76705e, grass: 0.55, chalk: 1 },
   chalk: { top: 0xa6a496, low: 0x86826f, spoil: 0xdedcd2, rim: 0xcecabe, pit: 0x928c7c, grass: 0.1, chalk: 1 },
-  flanders: { top: 0x6e6456, low: 0x4a4238, spoil: 0x7e7466, rim: 0x6e6456, pit: 0x42392f, grass: 0, wet: 1 },
+  flanders: { top: 0x5e554a, low: 0x3e362e, spoil: 0x6e665a, rim: 0x6a6052, pit: 0x342c24, grass: 0, wet: 1 },
   snow: { top: 0xdadee2, low: 0xc0c6ce, spoil: 0x766a5c, rim: 0xa8a49c, pit: 0x928e88, grass: 0, snow: 1 },
   desert: { top: 0xc8ae84, low: 0xae966e, spoil: 0xd6c09a, rim: 0xbea67e, pit: 0xa89070, grass: 0, dry: 1 },
   gallipoli: { top: 0xa8966e, low: 0x887858, spoil: 0xbcac86, rim: 0xb09e76, pit: 0x7e6e52, grass: 0, dry: 1, scrub: 1 },
@@ -93,6 +93,8 @@ export function groundPainter(soil, extra = null) {
       c = mix3(c, pit, info.bowl * 0.7);
       if (info.spoil) c = mix3(c, spoil, info.spoil);
     }
+    // scrubland: patches of low dark bush between bare paths (Gallipoli)
+    if (soil.scrub) { const sc = smoothstep(-0.12, 0.18, fbm2(x * 0.22 + 4, z * 0.22, 3) + noise2(x * 1.3, z * 1.3) * 0.15); c = mix3(c, mix3(lin(0x3c3e28), lin(0x5e5c3c), clamp(0.5 + n2)), sc * 0.85 * (info ? 1 - (info.spoil || 0) : 1)); }
     // steep faces a touch darker, broken clods lighter
     c = mix3(c, low, clamp((1 - ny) * 1.5) * 0.35);
     const k = 0.92 + n2 * 0.08;
@@ -170,7 +172,7 @@ export function debris(o) {
     const y = o.heightAt(x, z);
     const s = (o.size ?? 0.12) * (0.5 + r() * 1.5);
     clods.push({ p: [x, y + s * 0.2, z], r: [r() * 6.3, (r() - 0.5) * 0.6, (r() - 0.5) * 0.6], s: [s, s, s * (0.7 + r() * 0.6)], c: o.clodColor ? lerpHex(o.clodColor, 0xffffff, r() * 0.15) : undefined });
-    if (o.boards !== false && r() < 0.06) boards.push({ p: [x, y + 0.03, z], r: [r() * 6.3, (r() - 0.5) * 0.3, (r() - 0.5) * 0.2], s: [0.6 + r() * 1.4, 0.8 + r() * 0.5, 1] });
+    if (o.boards !== false && r() < 0.03) boards.push({ p: [x, y + 0.03, z], r: [r() * 6.3, (r() - 0.5) * 0.3, (r() - 0.5) * 0.2], s: [0.4 + r() * 0.8, 0.6 + r() * 0.4, 1] });
     if (o.tins !== false && r() < 0.03) tins.push({ p: [x, y + 0.05, z], r: [r() * 6.3, 1.2 + r(), 0], s: 1 });
   }
   const cm = clods.length && instances(clodGeo(0), M("fr-clod" + (o.color ?? 0x5a5044), { color: o.color ?? 0x5a5044, roughness: 1, hatch: 1.3, paint: 0.3 }), clods, { cast: false });
@@ -194,13 +196,19 @@ export function scrub(o) {
     const s = (o.size ?? 0.45) * (0.5 + r());
     items.push({ p: [x, o.heightAt(x, z) - s * 0.15, z], r: [r() * 6.3, 0, 0], s: [s * (1 + r() * 0.8), s * (0.6 + r() * 0.5), s * (1 + r() * 0.8)], c: lerpHex(o.color ?? 0x3e4228, o.tip ?? 0x5a5a3a, r()) });
   }
-  const geo = cached("fk:bush", () => {
+  const lod = o.lod ?? 1;
+  const geo = cached("fk:bush3-" + lod, () => {
     const parts = [];
     const rr = rng(5);
-    for (let i = 0; i < 6; i++) { const b = new THREE.IcosahedronGeometry(0.5 + rr() * 0.3, 0); b.translate((rr() - 0.5) * 0.9, 0.25 + rr() * 0.3, (rr() - 0.5) * 0.9); parts.push(b); }
-    return mergeGeos(parts);
+    for (let i = 0; i < 5; i++) {
+      const b = new THREE.IcosahedronGeometry(0.46 + rr() * 0.25, lod ? 0 : 1);
+      const p = b.attributes.position;
+      for (let k = 0; k < p.count; k++) { const f = 0.8 + 0.35 * Math.abs(Math.sin(p.getX(k) * 9 + p.getZ(k) * 7 + i) * Math.cos(p.getY(k) * 8)); p.setXYZ(k, p.getX(k) * f, p.getY(k) * f * 0.75, p.getZ(k) * f); }
+      b.translate((rr() - 0.5) * 1.0, 0.2 + rr() * 0.22, (rr() - 0.5) * 1.0); parts.push(b);
+    }
+    const g = mergeGeos(parts); g.computeVertexNormals(); return g;
   });
-  return instances(geo, M("fr-bush", { color: 0xffffff, roughness: 0.95, hatch: 1.4, flat: true, lineW: 0.8 }), items, { cast: o.cast ?? false });
+  return instances(geo, M("fr-bush2", { color: 0xffffff, roughness: 0.95, hatch: 1.5, pattern: "curl", patScale: 0.28, lineW: 0.7 }), items, { cast: o.cast ?? false });
 }
 
 // ------------------------------------------------------------------ barbed wire
@@ -219,20 +227,27 @@ export function wireBelt(path, o = {}) {
     const [ax, az] = path[s], [bx, bz] = path[s + 1];
     const len = Math.hypot(bx - ax, bz - az);
     const dx = (bx - ax) / len, dz = (bz - az) / len, nx = -dz, nz = dx;
-    const step = o.spacing ?? 3;
+    const step = o.spacing ?? (kind === "low" ? 1.6 : 3);
     const n = Math.max(1, Math.round(len / step));
     let prevTop = null, prevMid = null, prevL = null, prevR = null;
     for (let i = 0; i <= n; i++) {
       const x = ax + (bx - ax) * (i / n) + (r() - 0.5) * 0.3, z = az + (bz - az) * (i / n) + (r() - 0.5) * 0.3;
       const y = hf(x, z);
       const broken = r() < (o.broken ?? 0.12);
-      const hgt = broken ? 0.5 + r() * 0.5 : 1.35 + (r() - 0.5) * 0.15;
+      const low = kind === "low";
+      const hgt = low ? 0.5 + r() * 0.2 : broken ? 0.5 + r() * 0.5 : 1.35 + (r() - 0.5) * 0.15;
       const lean = [(r() - 0.5) * (broken ? 0.9 : 0.16), (r() - 0.5) * (broken ? 0.9 : 0.16)];
-      tall.push({ p: [x, y - 0.05, z], r: [0, lean[0], lean[1]], s: [1, hgt / 1.45, 1] });
+      (low ? short : tall).push({ p: [x, y - 0.05, z], r: [0, lean[0], lean[1]], s: [1, low ? hgt / 0.6 : hgt / 1.45, 1] });
       const up = new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(lean[0], 0, lean[1], "YXZ"));
       const top = [x + up.x * hgt, y - 0.05 + up.y * hgt, z + up.z * hgt];
       const mid = [x + up.x * hgt * 0.5, y - 0.05 + up.y * hgt * 0.5, z + up.z * hgt * 0.5];
-      if (kind !== "concertina") {
+      if (low) {
+        // low entanglement: short pickets, strands at knee height and a loose tangle between
+        if (prevTop) {
+          addStrand(prevTop, top, 0.05 + r() * 0.05); addStrand(prevMid, mid, 0.04);
+          for (let k = 0; k < 3; k++) addStrand([prevTop[0] + (r() - 0.5) * 0.6, prevTop[1] * 0.5 + top[1] * 0.5 - 0.2 * r(), prevTop[2] + (r() - 0.5) * 1.2], [top[0] + (r() - 0.5) * 0.6, mid[1], top[2] + (r() - 0.5) * 1.2], 0.12, 3);
+        }
+      } else if (kind !== "concertina") {
         // anchors either side, diagonal aprons
         const aw = 1.6 + r() * 0.3;
         const L = [x + nx * aw, 0, z + nz * aw], R = [x - nx * aw, 0, z - nz * aw];
@@ -320,5 +335,143 @@ export function bagLine(path, o = {}) {
       items.push({ p: [x, hf(x, z) + 0.06 + c * 0.13 + (o.lift ?? 0), z], r: [yaw + (r() - 0.5) * 0.3, (r() - 0.5) * 0.12, (r() - 0.5) * 0.12], s: 1, c: cols[Math.floor(r() * cols.length)] });
     }
   }
+  if (o.lod === 0) {
+    const g = new THREE.Group();
+    for (let v = 0; v < 3; v++) { const im = instances(sandbagGeo(0, v), FM.bag(), items.filter((_, i) => i % 3 === v)); if (im) g.add(im); }
+    return g;
+  }
   return instances(sandbagGeo(1, 0), FM.bag(), items);
+}
+
+// ------------------------------------------------------------------ battlefield structures
+// German concrete shelter (MEBU pillbox), squat and shell-pocked, half sunk; firing slit faces +Z.
+export function pillbox(o = {}) {
+  const g = new THREE.Group();
+  const r = rng(o.seed ?? 61);
+  const W = o.w ?? 5.2, D = o.d ?? 4.2, H = o.h ?? 2.2;
+  const geo = cached("fk:mebu" + W + D + H, () => {
+    const b = new THREE.BoxGeometry(W, H, D, 14, 6, 12);
+    const p = b.attributes.position;
+    const rr = rng(5);
+    for (let i = 0; i < p.count; i++) {
+      let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      // chamfered roof, battered walls, shell scars
+      const top = (y + H / 2) / H;
+      x *= 1 - 0.1 * top; z *= 1 - 0.1 * top;
+      if (top > 0.95) y += 0.12 * (1 - Math.min(1, (x * x) / (W * W / 4) + (z * z) / (D * D / 4)));
+      const dent = noise2(x * 1.3 + z * 0.7, y * 1.5 + 3) * 0.08 + (rr() < 0.04 ? -0.12 * rr() : 0);
+      const n = Math.hypot(x, z) || 1;
+      x += (x / n) * dent; z += (z / n) * dent;
+      p.setXYZ(i, x, y, z);
+    }
+    b.computeVertexNormals();
+    return b;
+  });
+  const conc = M("fr-mebu", { color: 0x8e8a80, map: earthTexture("chalk"), roughness: 0.95, hatch: 1.2, paint: 0.3, lineW: 1.2 });
+  const body = new THREE.Mesh(geo, conc);
+  body.position.y = H / 2 - (o.sink ?? 0.55);
+  body.castShadow = body.receiveShadow = true;
+  g.add(body);
+  // firing slit (black) with a steel lip, entrance at the back
+  const black = M("fr-void", { color: 0x050404, roughness: 1, ink: 1 });
+  const slit = new THREE.Mesh(new THREE.BoxGeometry(W * 0.42, 0.16, 0.1), black);
+  slit.position.set(0, H * 0.62 - (o.sink ?? 0.55), D / 2 - 0.02);
+  g.add(slit);
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(W * 0.5, 0.05, 0.25), FM.steel(0x3a3834));
+  lip.position.set(0, H * 0.62 - (o.sink ?? 0.55) + 0.1, D / 2 + 0.05);
+  g.add(lip);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.5, 0.1), black);
+  door.position.set(W * 0.22, 0.75 - (o.sink ?? 0.55), -D / 2 + 0.02);
+  g.add(door);
+  // twisted reinforcing bars from a broken corner, earth heaped against the walls
+  const rebar = [];
+  for (let i = 0; i < 7; i++) rebar.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(W / 2 - 0.3 + r() * 0.2, H - 0.6, D / 2 - 0.4 - r() * 0.8), new THREE.Vector3(W / 2 + 0.1 + r() * 0.3, H - 0.1 + r() * 0.3, D / 2 - 0.3 - r() * 0.8), new THREE.Vector3(W / 2 + 0.2 + r() * 0.6, H - 0.3 + r() * 0.6, D / 2 - r() * 1.2)]), 6, 0.012, 3));
+  const rb = new THREE.Mesh(mergeGeos(rebar), M("fr-rebar", { color: 0x4a3226, roughness: 0.7, metalness: 0.3, lineW: 0.6 }));
+  rb.position.y = -(o.sink ?? 0.55);
+  g.add(rb);
+  return g;
+}
+
+// A duckboard track across mud or water: boards following a polyline on the ground or floating.
+export function duckTrack(path, o = {}) {
+  const r = rng(o.seed ?? 71);
+  const hf = o.heightAt || (() => 0);
+  const items = [], broken = [];
+  for (let s = 0; s < path.length - 1; s++) {
+    const [ax, az] = path[s], [bx, bz] = path[s + 1];
+    const len = Math.hypot(bx - ax, bz - az), yaw = Math.atan2(-(bz - az), bx - ax);
+    for (let d = 0.92; d < len; d += 1.86) {
+      const x = ax + ((bx - ax) * d) / len + (r() - 0.5) * 0.1, z = az + ((bz - az) * d) / len + (r() - 0.5) * 0.1;
+      const y = Math.max(hf(x, z) + 0.02, (o.water ?? -99) + 0.03) - (r() < 0.1 ? 0.08 : 0);
+      (r() < 0.12 ? broken : items).push({ p: [x, y, z], r: [yaw + (r() - 0.5) * 0.08, (r() - 0.5) * 0.08, (r() - 0.5) * 0.1], s: 1, c: new THREE.Color(0x7e6a50).multiplyScalar(0.7 + r() * 0.4).getHex() });
+    }
+  }
+  const g = new THREE.Group();
+  const a = instances(duckboardGeo(0), FM.plank(0xffffff), items), b = instances(duckboardGeo(1), FM.plank(0xffffff), broken);
+  if (a) g.add(a);
+  if (b) g.add(b);
+  return g;
+}
+
+// Prickly-pear cactus hedges (the Gaza defences): clumps of flat pads along a polyline.
+export function cactusHedge(path, o = {}) {
+  const r = rng(o.seed ?? 81);
+  const hf = o.heightAt || (() => 0);
+  const geo = cached("fk:cactus", () => {
+    const rr = rng(3), parts = [];
+    const pad = (x, y, z, s, a, b) => { const e = new THREE.SphereGeometry(1, 8, 6); e.scale(0.2 * s, 0.26 * s, 0.05 * s); e.rotateZ(a); e.rotateY(b); e.translate(x, y, z); parts.push(e); };
+    for (let i = 0; i < 16; i++) { const y = 0.25 + rr() * 1.6, s = 0.8 + rr() * 0.6; pad((rr() - 0.5) * 1.4, y, (rr() - 0.5) * 0.9, s, (rr() - 0.5) * 1.4, rr() * Math.PI); }
+    return mergeGeos(parts);
+  });
+  const items = [];
+  for (let s = 0; s < path.length - 1; s++) {
+    const [ax, az] = path[s], [bx, bz] = path[s + 1];
+    const len = Math.hypot(bx - ax, bz - az);
+    for (let d = 0; d < len; d += 1.1 + r() * 0.5) {
+      if (r() < 0.12) continue;
+      const x = ax + ((bx - ax) * d) / len, z = az + ((bz - az) * d) / len;
+      const sc = 0.8 + r() * 0.6;
+      items.push({ p: [x, hf(x, z) - 0.05, z], r: [r() * 6.3, 0, 0], s: [sc, sc * (0.8 + r() * 0.5), sc], c: new THREE.Color(0x6a7250).multiplyScalar(0.8 + r() * 0.35).getHex() });
+    }
+  }
+  return instances(geo, M("fr-cactus", { color: 0xffffff, roughness: 0.8, hatch: 1.3, lineW: 0.8 }), items);
+}
+
+// Bare birches for the Eastern Front snow: white trunks with dark bands, thin branches. Vertex coloured.
+export function birchGeo(v = 0) {
+  return cached("fk:birch" + v, () => {
+    const r = rng(201 + v * 11);
+    const Hh = 9 + r() * 6;
+    const parts = [];
+    const lean = [(r() - 0.5) * 0.4, (r() - 0.5) * 0.4];
+    const segs = 10;
+    for (let k = 0; k < segs; k++) {
+      const y0 = (k / segs) * Hh, y1 = ((k + 1) / segs) * Hh;
+      const r0 = 0.13 * (1 - (k / segs) * 0.8), r1 = 0.13 * (1 - ((k + 1) / segs) * 0.8);
+      const c = new THREE.CylinderGeometry(r1, r0, y1 - y0, 7);
+      c.translate(lean[0] * (y0 + y1) / 2 / Hh, (y0 + y1) / 2, lean[1] * (y0 + y1) / 2 / Hh);
+      parts.push(paintGeo(c.toNonIndexed(), k === 0 || r() < 0.3 ? 0x2e2a26 : 0xd4d0c6));
+    }
+    for (let i = 0; i < 14; i++) {
+      const y = Hh * (0.35 + r() * 0.6), a = r() * Math.PI * 2, L = 0.8 + r() * 2.2;
+      const bx = lean[0] * y / Hh, bz = lean[1] * y / Hh;
+      const pts = [[bx, y, bz], [bx + Math.cos(a) * L * 0.5, y + L * 0.45, bz + Math.sin(a) * L * 0.5], [bx + Math.cos(a) * L, y + L * 0.7 - 0.3, bz + Math.sin(a) * L]];
+      const curve = new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)));
+      parts.push(paintGeo(new THREE.TubeGeometry(curve, 5, 0.025, 3).toNonIndexed(), 0x3a342e));
+    }
+    return mergeGeos(parts, true);
+  });
+}
+export function birches(o) {
+  const r = rng(o.seed ?? 91);
+  const byV = [[], [], []];
+  const [x0, z0, x1, z1] = o.area;
+  for (let i = 0; i < (o.n ?? 60); i++) {
+    const x = lerp(x0, x1, r()), z = lerp(z0, z1, r());
+    if (o.avoid && o.avoid(x, z)) continue;
+    byV[i % 3].push({ p: [x, o.heightAt(x, z) - 0.1, z], r: [r() * 6.3, (r() - 0.5) * 0.08, (r() - 0.5) * 0.08], s: 0.8 + r() * 0.4 });
+  }
+  const g = new THREE.Group();
+  byV.forEach((items, v) => { const im = instances(birchGeo(v), FM.vc("birch", { hatch: 1.1, lineW: 0.8 }), items, { cast: o.cast ?? true }); if (im) g.add(im); });
+  return g;
 }

@@ -1,0 +1,452 @@
+{
+ "id": "look-lands-desert",
+ "cast": {
+  "ott": {
+   "name": {
+    "en": "Ottoman",
+    "tr": "Osmanl\u0131"
+   },
+   "coat": "#75694a",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "kabalak",
+   "puttees": "#6a5e42",
+   "mustache": "full",
+   "right": "rifle"
+  },
+  "pasha": {
+   "name": {
+    "en": "Pasha",
+    "tr": "Pa\u015fa"
+   },
+   "coat": "#5e5846",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "kalpak",
+   "hatColor": "#2e2a26",
+   "beard": "short",
+   "mustache": "full",
+   "tallBoots": true
+  },
+  "brit": {
+   "name": {
+    "en": "British",
+    "tr": "\u0130ngiliz"
+   },
+   "coat": "#8a7a58",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "brodie",
+   "puttees": "#6a5e42",
+   "right": "rifle"
+  }
+ },
+ "shots": [
+  {
+   "dur": 3,
+   "set": {
+    "type": "desert",
+    "terrain": "dunes",
+    "time": "night"
+   },
+   "props": [
+    {
+     "type": "camel",
+     "at": [
+      3,
+      -4
+     ],
+     "face": 70
+    },
+    {
+     "type": "camel",
+     "at": [
+      -5,
+      -9
+     ],
+     "face": 80
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 24,
+     "area": [
+      -30,
+      -22,
+      20,
+      -12
+     ],
+     "face": 90,
+     "mode": "march"
+    }
+   ],
+   "actors": [
+    {
+     "id": "ott",
+     "at": [
+      1,
+      2
+     ],
+     "pose": "shoulder_arms",
+     "face": 90
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       8,
+       1.8,
+       16
+      ],
+      "look": [
+       -10,
+       2,
+       -20
+      ],
+      "fov": 42
+     },
+     {
+      "t": 3,
+      "pos": [
+       7,
+       1.8,
+       15
+      ],
+      "look": [
+       -10,
+       2,
+       -20
+      ],
+      "fov": 42
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "desert",
+    "terrain": "dunes",
+    "time": "dusk"
+   },
+   "actors": [
+    {
+     "id": "pasha",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "binoculars",
+     "face": -100
+    },
+    {
+     "id": "ott",
+     "at": [
+      2,
+      1.5
+     ],
+     "pose": "stand",
+     "face": -90
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       9,
+       1.2,
+       6
+      ],
+      "look": [
+       -20,
+       3,
+       -8
+      ],
+      "fov": 40
+     },
+     {
+      "t": 3,
+      "pos": [
+       8.5,
+       1.2,
+       5.6
+      ],
+      "look": [
+       -20,
+       3,
+       -8
+      ],
+      "fov": 40
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "dusk",
+    "river": {
+     "z": -90
+    },
+    "arch": {
+     "at": [
+      40,
+      -380
+     ]
+    },
+    "tomb": {
+     "at": [
+      -300,
+      -520
+     ]
+    }
+   },
+   "actors": [
+    {
+     "id": "brit",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "binoculars",
+     "face": 175
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -8,
+       1.8,
+       14
+      ],
+      "look": [
+       40,
+       16,
+       -380
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       -8.5,
+       1.8,
+       13
+      ],
+      "look": [
+       40,
+       16,
+       -380
+      ],
+      "fov": 38
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "desert",
+    "terrain": "lava",
+    "time": "day",
+    "railway": {
+     "x": 12
+    },
+    "station": true
+   },
+   "props": [
+    {
+     "type": "camel",
+     "at": [
+      -3,
+      2
+     ],
+     "face": 30
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "arab"
+     ],
+     "n": 6,
+     "area": [
+      -8,
+      -4,
+      4,
+      4
+     ],
+     "face": 20
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -14,
+       3,
+       18
+      ],
+      "look": [
+       14,
+       2,
+       -60
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3,
+      "pos": [
+       -15,
+       3,
+       17
+      ],
+      "look": [
+       14,
+       2,
+       -60
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "desert",
+    "terrain": "wadi",
+    "time": "day"
+   },
+   "props": [
+    {
+     "type": "camel",
+     "at": [
+      2,
+      0
+     ],
+     "face": 180
+    }
+   ],
+   "actors": [
+    {
+     "id": "ott",
+     "at": [
+      -2,
+      3
+     ],
+     "pose": "stand",
+     "face": 160
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4,
+       2.2,
+       22
+      ],
+      "look": [
+       -10,
+       30,
+       -300
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3,
+      "pos": [
+       4,
+       2.2,
+       21
+      ],
+      "look": [
+       -10,
+       30,
+       -300
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "desert",
+    "terrain": "hills",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "brit",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "rifle_port",
+     "face": 150
+    },
+    {
+     "id": "brit2",
+     "as": "brit",
+     "at": [
+      2,
+      2
+     ],
+     "pose": "stand",
+     "face": 170
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4,
+       3.2,
+       16
+      ],
+      "look": [
+       -20,
+       12,
+       -150
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3,
+      "pos": [
+       3.5,
+       3.2,
+       15
+      ],
+      "look": [
+       -20,
+       12,
+       -150
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  }
+ ]
+}

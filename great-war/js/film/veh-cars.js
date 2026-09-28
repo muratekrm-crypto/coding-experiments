@@ -47,13 +47,13 @@ const radCore = () => M("vradcore", { color: 0x1a1a18, roughness: 0.6, pattern: 
 // ---------------------------------------------------------------- the parametric motor car
 const STYLE = {
   // Gräf & Stift 28/32 PS "Bois de Boulogne" double phaeton, 1911 (Franz Ferdinand's car at Sarajevo)
-  phaeton: { R: 0.45, wb: 3.15, track: 1.42, bonnetL: 1.12, bonnetH: 1.34, bonnetW: 0.74, frontZ: 2.22, dashZ: 0.74, bodyTop: 1.44, rearTop: 1.54, rearZ: -2.3, bodyW: 1.44, frontSeatZ: 0.02, rearSeatZ: -1.28, rearCushion: 1.26, frontCushion: 1.08, backTop: 1.74, sill: 0.74, tyres: 0xb4b0a4, wheelKind: "wood", spokes: 12, levers: true, radiator: "round", radArch: 0.09, body: 0x1c231f, trim: 0x0f1110, hood: "down", screen: true, scuttleStep: true, spare: true, lampZ: 0.05 },
+  phaeton: { R: 0.45, wb: 3.15, track: 1.42, bonnetL: 1.12, bonnetH: 1.34, bonnetW: 0.74, frontZ: 2.22, dashZ: 0.74, bodyTop: 1.44, rearTop: 1.54, rearZ: -2.3, bodyW: 1.44, frontSeatZ: 0.02, rearSeatZ: -1.28, rearCushion: 1.26, frontCushion: 1.08, backTop: 1.74, sill: 0.74, tyres: 0xb4b0a4, wheelKind: "wood", spokes: 12, levers: true, radiator: "round", radArch: 0.09, body: 0x2c3a31, trim: 0x101212, hood: "down", screen: true, scuttleStep: true, spare: true, lampZ: 0.05 },
   // 1914–18 torpedo tourer / staff car (Mercedes, Daimler, Vauxhall D, Renault)
-  tourer: { R: 0.44, wb: 3.3, track: 1.42, bonnetL: 1.4, bonnetH: 1.24, bonnetW: 0.72, frontZ: 2.35, dashZ: 0.8, bodyTop: 1.28, rearTop: 1.32, rearZ: -2.25, bodyW: 1.46, frontSeatZ: 0.05, rearSeatZ: -1.25, rearCushion: 1.1, frontCushion: 1.0, backTop: 1.5, sill: 0.7, tyres: 0x181716, wheelKind: "wood", spokes: 12, levers: false, radiator: "flat", radArch: 0.03, body: 0x3e4236, trim: 0x16171a, hood: "down", screen: true, scuttleStep: false, spare: true, lampZ: -0.08 },
+  tourer: { R: 0.44, wb: 3.3, track: 1.42, bonnetL: 1.4, bonnetH: 1.24, bonnetW: 0.72, frontZ: 2.35, dashZ: 0.8, bodyTop: 1.28, rearTop: 1.32, rearZ: -2.25, bodyW: 1.46, frontSeatZ: 0.05, rearSeatZ: -1.25, rearCushion: 1.1, frontCushion: 1.0, backTop: 1.5, sill: 0.7, tyres: 0x181716, wheelKind: "wood", spokes: 12, levers: false, radiator: "flat", radArch: 0.03, body: 0x4a4e40, trim: 0x16171a, hood: "down", screen: true, scuttleStep: false, spare: true, lampZ: -0.08 },
   // closed limousine (Pierce-Arrow, Delaunay-Belleville, Rolls-Royce)
-  limousine: { R: 0.45, wb: 3.4, track: 1.44, bonnetL: 1.4, bonnetH: 1.28, bonnetW: 0.74, frontZ: 2.4, dashZ: 0.82, bodyTop: 1.36, rearTop: 1.4, rearZ: -2.3, bodyW: 1.48, frontSeatZ: 0.12, rearSeatZ: -1.35, rearCushion: 1.12, frontCushion: 1.02, backTop: 1.6, sill: 0.72, tyres: 0x181716, wheelKind: "wood", spokes: 12, levers: false, radiator: "flat", radArch: 0.04, body: 0x121316, trim: 0x0c0c0e, hood: "closed", screen: true, scuttleStep: false, spare: true, roofY: 2.12, lampZ: -0.08 },
+  limousine: { R: 0.45, wb: 3.4, track: 1.44, bonnetL: 1.4, bonnetH: 1.28, bonnetW: 0.74, frontZ: 2.4, dashZ: 0.82, bodyTop: 1.36, rearTop: 1.4, rearZ: -2.3, bodyW: 1.48, frontSeatZ: 0.12, rearSeatZ: -1.35, rearCushion: 1.12, frontCushion: 1.02, backTop: 1.6, sill: 0.72, tyres: 0x181716, wheelKind: "wood", spokes: 12, levers: false, radiator: "flat", radArch: 0.04, body: 0x1e2024, trim: 0x0c0c0e, hood: "closed", screen: true, scuttleStep: false, spare: true, roofY: 2.12, lampZ: -0.08 },
   // London taxi: Unic 12/16 landaulette, c. 1910–14
-  taxi: { R: 0.4, wb: 2.62, track: 1.3, bonnetL: 0.95, bonnetH: 1.3, bonnetW: 0.7, frontZ: 1.95, dashZ: 0.95, bodyTop: 1.4, rearTop: 1.42, rearZ: -1.75, bodyW: 1.36, frontSeatZ: 0.42, rearSeatZ: -0.95, rearCushion: 1.12, frontCushion: 1.06, backTop: 1.62, sill: 0.72, tyres: 0x1a1918, wheelKind: "wood", spokes: 10, levers: true, radiator: "round", radArch: 0.14, body: 0x2e1c18, trim: 0x101010, hood: "landaulet", screen: true, scuttleStep: true, spare: false, roofY: 2.22, lampZ: 0.05 },
+  taxi: { R: 0.4, wb: 2.62, track: 1.3, bonnetL: 0.95, bonnetH: 1.3, bonnetW: 0.7, frontZ: 1.95, dashZ: 0.95, bodyTop: 1.4, rearTop: 1.42, rearZ: -1.75, bodyW: 1.36, frontSeatZ: 0.42, rearSeatZ: -0.95, rearCushion: 1.12, frontCushion: 1.06, backTop: 1.62, sill: 0.72, tyres: 0x1a1918, wheelKind: "wood", spokes: 10, levers: true, radiator: "round", radArch: 0.14, body: 0x3a2420, trim: 0x101010, hood: "landaulet", screen: true, scuttleStep: true, spare: false, roofY: 2.22, lampZ: 0.05 },
 };
 function carSpec(o) {
   const S = { ...(STYLE[o.style] || STYLE.phaeton) };
@@ -73,7 +73,7 @@ function carSpec(o) {
 function carParts(o, S) {
   const paint = VM.gloss(S.body), black = VM.gloss(S.trim), wingM = VM.gloss(S.trim, { side: THREE.DoubleSide });
   const brass = o.style === "tourer" || o.style === "limousine" ? VM.nickel() : VM.brass();
-  const lc = o.leather ?? 0x221612;
+  const lc = o.leather ?? (o.style === "phaeton" ? 0x3a1e16 : 0x2a1a14);
   const leather = VM.leather(lc), leatherT = M("vleathertuft" + lc, { color: lc, roughness: 0.5, pattern: "tiles", patScale: 2.6, rim: 0.6, lineW: 0.6 });
   const wood = VM.wood(0x4a3020, 5), rubber = VM.rubber(), glass = VM.glass(), dark = VM.dark(), iron = VM.iron(0x161616);
   const hoodM = VM.canvas(o.hoodColor ?? 0x1a1918);
@@ -278,7 +278,9 @@ function carProp(p, ctx, style) {
     const fp = new THREE.Group();
     const pole = new THREE.Mesh(G.cyl(0.008, 0.008, 0.55, 6), VM.nickel()); pole.position.y = 0.27; fp.add(pole);
     const fg = new THREE.PlaneGeometry(0.3, 0.2, 8, 2); fg.translate(0.15, 0, 0);
-    flag = new THREE.Mesh(fg, inkMaterial({ color: 0xffffff, map: flagTexture(p.pennant === true ? "austria" : p.pennant), side: THREE.DoubleSide, roughness: 0.9 }));
+    // the heir's pennant in the Habsburg black and yellow (or any flag kind from props.js flagTexture)
+    const tex = p.pennant === true ? flagTexture("habsburg", ["#141414", "#b8962a"]) : flagTexture(p.pennant);
+    flag = new THREE.Mesh(fg, inkMaterial({ color: 0xffffff, map: tex, side: THREE.DoubleSide, roughness: 0.9 }));
     flag.position.set(0, 0.45, 0);
     fp.add(flag);
     fp.position.set(S.track / 2 + 0.05, S.R + 0.52, S.wb / 2 + 0.28);
@@ -324,12 +326,13 @@ function carProp(p, ctx, style) {
 //   style: "phaeton" (1911 Gräf & Stift double phaeton, default) | "tourer" | "limousine" | "taxi"
 //   color (body), trim (wings/chassis), tyres (hex; the phaeton has pale 1911 rubber), leather, wheelKind
 //   hood: "down" | "up" | "closed" | "landaulet"; hoodColor; radiator: "round" | "flat" | "vee" (Mercedes)
-//   pennant: true (Habsburg standard) | flag kind (see flagTexture); plate: text (phaeton "A III 118")
+//   pennant: true (black-and-yellow Habsburg pennant) | flag kind (see flagTexture); plate: text (phaeton "A III 118")
 //   lit: lamps on (glowing lenses, beams, one spot light); beams, light, lampPower
 //   driver: true | CREW key ("chauffeur", "officer", "french", "british", "german") | Figure look
 //   dust / exhaust: world-space trail; engine: false stops the idle shake
 //   motion: at, face | path, speed, start, accel (m/s², eases in and out), round (corner radius, 4),
-//           loop, ground (follow the set's ground, default true), tilt [pitch, roll] degrees, scale
+//           loop, ground (follow the set's ground, default true), tilt [pitch, roll] degrees, scale,
+//           offset (metres along the path ahead (+) or behind (−): convoys share one path, e.g. offset −13)
 // Seats for actors (attach.seat, pose "sit_car"), also returned as prop.seats — phaeton:
 //   driver [-0.33, 0.67, 0.04], front [0.33, 0.67, 0.04], rearL [0.36, 0.85, -1.22], rearR [-0.36, 0.85, -1.22]
 PROPS.car = (p, ctx) => carProp(p, ctx, p.style || "phaeton");
@@ -432,7 +435,7 @@ PROPS.lorry = (p, ctx) => {
     const base = CREW[p.troops] || CREW.french;
     const looks = [base, { ...base, mustache: "none" }, { ...base, beard: "short" }];
     for (let i = 0; i < 8; i++) {
-      const f = bakedFigure(looks[i % 3], "sit");
+      const f = bakedFigure(looks[i % 3], "sit", "far");
       const sx = i % 2 ? 1 : -1;
       f.position.set(sx * 0.62, floorY - 0.02, -0.25 - Math.floor(i / 2) * 0.72);
       f.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2;

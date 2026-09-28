@@ -31,6 +31,7 @@ export function footprint(p) {
     case "palm": return [0.7, 0.7];
     case "samovar": case "nargile": return p.y ? null : [0.4, 0.4];
     case "radiator": return [p.w ?? 1.0, 0.2];
+    case "coffin": return [0.95, 2.35];
     case "flag": return p.stand ? [0.4, 0.4] : null;
     case "staffmap": return p.easel ? [1.2, 0.8] : null;
     case "blackboard": return p.easel ? [1.8, 0.6] : null;
@@ -564,9 +565,14 @@ DRESS.schoolroom = (R, H) => {
 DRESS.cellar = (R, H) => {
   const { W, D, night, st } = R;
   if (R.s.crypt ?? st.crypt) {
-    for (const s of [-1, 1]) H.floor(s * 0.75, -0.5, { type: "bed", kind: "stretcher", occupied: false });
-    for (const s of [-1, 1]) H.wall("back", s * 1.2, 0.3, { type: "candles", kind: "sticks", n: 2, power: 1.4 });
-    H.hang("back", 0, 2.0, { type: "icon", kind: "crucifix" });
+    // two coffins on biers, tall candlesticks at their heads, an altar cross
+    for (const s of [-1, 1]) {
+      H.floor(s * 0.75, -0.6, { type: "coffin", draped: s < 0, face: 0 });
+      H.floor(s * 0.75, -1.9, { type: "candles", kind: "candelabra", n: 3, power: 1.6, scale: 1.4, force: true });
+    }
+    H.wall("back", 0, 0.4, { type: "table", kind: "side", w: 1.2, d: 0.5, cloth: 0xd8d2c2, drop: 0.5 });
+    H.on(...toWorld("back", 0, 0.76, 0.4, R.W, R.D), { type: "candles", kind: "sticks", n: 2, power: 1.0 });
+    H.hang("back", 0, 1.9, { type: "icon", kind: "crucifix" });
     return;
   }
   if (H.center("table")) {
@@ -591,7 +597,7 @@ DRESS.corridor = (R, H) => {
     const u = -D / 2 + (i + 0.5) * D / n;
     for (const side of ["left", "right"]) {
       if (!H.free(side, u, 0.4, 2.5)) continue;
-      H.hang(side, u, 2.3, { type: "sconce", kind: "shade", power: night ? 1.0 : 0, light: night && i % 2 === 0 && side === "left" });
+      H.hang(side, u, 2.3, { type: "sconce", kind: "shade", power: night ? 1.4 : 0, light: night && (i + (side === "left" ? 0 : 1)) % 2 === 0, range: 5 });
       H.wall(side, u + 1.0, 0.3, { type: "chair", kind: "fauteuil", color: 0x5a2420 });
     }
   }

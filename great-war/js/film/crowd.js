@@ -76,10 +76,14 @@ export const CROWD_STYLES = {
   ],
 };
 
-export function crowdLooks(style) {
-  return (CROWD_STYLES[style] || CROWD_STYLES.civilian).map((l) => ({ ...l, lod: 4, drawnFace: false, face: { ...(l.face || {}), lod: 3 } }));
+// far = true: the distant level of detail (coarser head and hands, about half the triangles)
+export function crowdLooks(style, far = false) {
+  return (CROWD_STYLES[style] || CROWD_STYLES.civilian).map((l) => ({ ...l, lod: far ? 5 : 4, drawnFace: false, face: { ...(l.face || {}), lod: far ? 5 : 3 } }));
 }
 
+// crowd figures are small and far: lift the darkest cloth (linear colour) a little so dark suits and
+// greatcoats keep some shading instead of reading as solid black cut-outs
+const lift = (x) => x * 0.82 + 0.03;
 const LIMB = { hipL: 1, knL: 1, anL: 1, hipR: 2, knR: 2, anR: 2, shL: 3, elL: 3, wrL: 3, shR: 4, elR: 4, wrR: 4 };
 const bakeCache = new Map();
 // Bake a posed Figure into one geometry with colour, limb id and pivot height.
@@ -121,7 +125,7 @@ export function bakeFigure(look, poseName = "stand") {
           const vi = idx[t];
           pos.push(sp[vi * 3], sp[vi * 3 + 1], sp[vi * 3 + 2]);
           nor.push(N.getX(vi), N.getY(vi), N.getZ(vi));
-          col.push(c.r, c.g, c.b);
+          col.push(lift(c.r), lift(c.g), lift(c.b));
           const id = limbOf[vi];
           limb.push(id); piv.push(pivots[id] || 0);
         }
@@ -138,7 +142,7 @@ export function bakeFigure(look, poseName = "stand") {
     for (let i = 0; i < P.count; i++) {
       v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
       n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize();
-      pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); col.push(c.r, c.g, c.b); limb.push(id); piv.push(pivots[id] || 0);
+      pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); col.push(lift(c.r), lift(c.g), lift(c.b)); limb.push(id); piv.push(pivots[id] || 0);
     }
   });
   const out = new THREE.BufferGeometry();
@@ -200,14 +204,18 @@ const MODES = {
   wave: { freq: 2.2, leg: 0.0, arm: 0.25, raise: 1.2, bob: 0.01, sway: 0.3 },
 };
 
-// Crowd prop: { styles:[..], n, area:[x0,z0,x1,z1] | rows:{...}, mode, face (deg), pose, path (moves the whole block), speed, seed }
+// Crowd prop: { styles:[..], n, area:[x0,z0,x1,z1] | rows:{...}, mode, face (deg), pose, path (moves the whole block), speed, seed,
+//               lod: "auto" (default: near figures detailed, distant ones simplified each frame) | "near" | "far" }
 PROPS.crowd = (p, ctx) => {
   const r = rng(p.seed ?? 21);
   const mode = MODES[p.mode || "idle"];
   const uniforms = { uCTime: { value: 0 }, uCFreq: { value: mode.freq }, uCLeg: { value: mode.leg }, uCArm: { value: mode.arm }, uCRaise: { value: mode.raise }, uCBob: { value: mode.bob }, uCSway: { value: mode.sway } };
   const mat = crowdMaterials(uniforms);
-  const looks = (p.styles || [p.style || "civilian"]).flatMap((s) => crowdLooks(s));
+  const styles = p.styles || [p.style || "civilian"];
+  const looks = styles.flatMap((s) => crowdLooks(s));
+  const farLooks = styles.flatMap((s) => crowdLooks(s, true));
   const pose = p.pose || (p.mode === "march" ? "shoulder_arms" : p.mode === "run" ? "rifle_charge" : "stand");
+  const lodMode = p.lod || "auto";
   // placement
   const spots = [];
   const n = p.n ?? 40;
@@ -223,37 +231,88 @@ PROPS.crowd = (p, ctx) => {
   spots.forEach((s, i) => groups[Math.floor(r() * looks.length)].push(s));
   const o3 = new THREE.Object3D();
   const baseFace = (p.face ?? 0) * DEG;
+  // per look: a detailed and a simplified instanced mesh; each frame every figure goes to one of them
+  const batches = [];
+  const mkMesh = (look, count) => {
+    const geo = bakeFigure(look, pose).clone();
+    const inst = new THREE.InstancedMesh(geo, mat, count);
+    geo.setAttribute("aInst", new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3));
+    inst.castShadow = true; inst.receiveShadow = true;
+    inst.frustumCulled = false;
+    g.add(inst);
+    return inst;
+  };
   looks.forEach((look, li) => {
     const list = groups[li];
     if (!list.length) return;
-    const geo = bakeFigure(look, pose).clone();
-    const inst = new THREE.InstancedMesh(geo, mat, list.length);
-    const ia = new Float32Array(list.length * 3);
+    const m = list.length;
+    const mats = new Float32Array(m * 16), ia = new Float32Array(m * 3), pos = new Float32Array(m * 3);
     list.forEach(([x, z], k) => {
       o3.position.set(x, ctx?.groundY ? ctx.groundY(x + (p.at?.[0] ?? 0), z + (p.at?.[1] ?? 0)) : 0, z);
       o3.rotation.set(0, baseFace + (p.jitter ?? 0.25) * (r() - 0.5), 0);
       o3.scale.setScalar(0.92 + r() * 0.16);
-      o3.updateMatrix(); inst.setMatrixAt(k, o3.matrix);
+      o3.updateMatrix(); o3.matrix.toArray(mats, k * 16);
+      pos[k * 3] = o3.position.x; pos[k * 3 + 1] = o3.position.y + 1.5; pos[k * 3 + 2] = o3.position.z;
       ia[k * 3] = p.mode === "march" ? 0 : r(); ia[k * 3 + 1] = r(); ia[k * 3 + 2] = r();
     });
-    geo.setAttribute("aInst", new THREE.InstancedBufferAttribute(ia, 3));
-    inst.castShadow = true; inst.receiveShadow = true;
-    inst.frustumCulled = false;
-    g.add(inst);
+    const near = lodMode === "far" ? null : mkMesh(look, m);
+    const far = lodMode === "near" ? null : mkMesh(farLooks[li], m);
+    batches.push({ near, far, mats, ia, pos, m });
   });
+  // fill a mesh's instance buffers with the chosen figures
+  const fill = (inst, b, pick) => {
+    if (!inst) return;
+    const M = inst.instanceMatrix.array, A = inst.geometry.attributes.aInst.array;
+    let j = 0;
+    for (let k = 0; k < b.m; k++) {
+      if (!pick(k)) continue;
+      M.set(b.mats.subarray(k * 16, k * 16 + 16), j * 16);
+      A[j * 3] = b.ia[k * 3]; A[j * 3 + 1] = b.ia[k * 3 + 1]; A[j * 3 + 2] = b.ia[k * 3 + 2];
+      j++;
+    }
+    inst.count = j;
+    inst.instanceMatrix.needsUpdate = true;
+    inst.geometry.attributes.aInst.needsUpdate = true;
+  };
+  for (const b of batches) { fill(b.near, b, () => true); fill(b.far, b, () => !b.near); }
   const root = new THREE.Group(); root.add(g);
   const at = p.at || [0, 0];
   root.position.set(at[0], 0, at[1]);
+  const cp = new THREE.Vector3(), wp = new THREE.Vector3();
+  let lastSplit = "";
   return {
     object: root, focus: [0, 1.6, 0],
     update(t) {
       uniforms.uCTime.value = t;
       if (p.path) { const q = pathAt(p, t); if (q) { root.position.set(q.x, q.y, q.z); g.rotation.y = q.heading - baseFace; } }
     },
+    // after the camera is placed: figures whose head would be more than ~14 px tall stay detailed
+    late(t, c, camera) {
+      if (lodMode !== "auto" || !camera) return;
+      camera.getWorldPosition(cp);
+      g.updateMatrixWorld(true);
+      const viewH = c?.viewH || 540;
+      const dNear = (0.25 * viewH) / (14 * 2 * Math.tan((camera.fov * DEG) / 2)) * (p.lodScale ?? 1);
+      const d2 = dNear * dNear;
+      let sig = "";
+      const near = batches.map((b) => {
+        const flags = new Uint8Array(b.m);
+        for (let k = 0; k < b.m; k++) {
+          wp.set(b.pos[k * 3], b.pos[k * 3 + 1], b.pos[k * 3 + 2]).applyMatrix4(g.matrixWorld);
+          flags[k] = wp.distanceToSquared(cp) < d2 ? 1 : 0;
+        }
+        sig += flags.join("");
+        return flags;
+      });
+      if (sig === lastSplit) return;
+      lastSplit = sig;
+      batches.forEach((b, i) => { fill(b.near, b, (k) => near[i][k] === 1); fill(b.far, b, (k) => near[i][k] === 0); });
+    },
   };
 };
 
 export function crowdShapeRequests(p, figureShapeRequests) {
-  const looks = (p.styles || [p.style || "civilian"]).flatMap((s) => crowdLooks(s));
+  const styles = p.styles || [p.style || "civilian"];
+  const looks = [...(p.lod === "far" ? [] : styles.flatMap((s) => crowdLooks(s))), ...(p.lod === "near" ? [] : styles.flatMap((s) => crowdLooks(s, true)))];
   return looks.flatMap((l) => figureShapeRequests(l));
 }

@@ -23,15 +23,18 @@ function beamMaterial(color, amt, bars = 0, duty = 0.45) {
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, toneMapped: false,
     uniforms: { uColor: { value: new THREE.Color(color) }, uAmt: { value: amt }, uTime: { value: 0 }, uBars: { value: bars }, uDuty: { value: duty } },
-    vertexShader: `varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `varying vec2 vUv; varying vec3 vW; uniform vec3 uColor; uniform float uAmt, uTime, uBars, uDuty;
+    vertexShader: `attribute vec3 snrm; varying vec2 vUv; varying vec3 vW; varying vec3 vN; void main(){ vUv = uv; vN = snrm; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `varying vec2 vUv; varying vec3 vW; varying vec3 vN; uniform vec3 uColor; uniform float uAmt, uTime, uBars, uDuty;
       float h(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
       float n(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f);
         return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
       void main(){
         float edge = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
         if (uBars > 0.0) { float b = fract(vUv.x * uBars); edge *= smoothstep(0.0, 0.08, b) * smoothstep(uDuty + 0.08, uDuty, b) * 1.6; }
-        float fall = (1.0 - vUv.y * 0.7) * smoothstep(1.0, 0.7, vUv.y) * smoothstep(0.0, 0.06, vUv.y);
+        float fall = (1.0 - vUv.y * 0.7) * smoothstep(1.0, 0.65, vUv.y) * smoothstep(0.0, 0.2, vUv.y);
+        // slices seen edge-on would read as bright lines: fade them by how squarely they face the eye
+        float facing = abs(dot(normalize(vN), normalize(cameraPosition - vW)));
+        fall *= smoothstep(0.08, 0.45, facing) * 1.25;
         float dust = 0.65 + 0.7 * n(vW * 2.2 + vec3(0.0, -uTime * 0.04, uTime * 0.02)) * n(vW * 0.7 + 3.1);
         float cam = smoothstep(0.6, 3.0, distance(cameraPosition, vW));
         gl_FragColor = vec4(uColor * uAmt * edge * fall * dust * cam, 1.0);
@@ -59,17 +62,21 @@ export function lightBeam(corners, dir, color, amt, slices = 7, opts = {}) {
     const u = bars ? (i + 0.28) / bars : (i + 0.5) / nh;           // horizontal slices (one per bar of light)
     quads.push([bl.clone().lerp(tl, u), br.clone().lerp(tr, u)]);
   }
-  const pos = [], uv = [], idx = [];
+  const pos = [], uv = [], idx = [], nrm = [];
+  const e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
   for (const [a, b] of quads) {
     const a2 = toFloor(a), b2 = toFloor(b);
     const k = pos.length / 3;
     pos.push(a.x, a.y, a.z, b.x, b.y, b.z, b2.x, b2.y, b2.z, a2.x, a2.y, a2.z);
     uv.push(0, 0, 1, 0, 1, 1, 0, 1);
+    e1.subVectors(b, a); e2.subVectors(a2, a); const n = e1.cross(e2).normalize();
+    for (let i = 0; i < 4; i++) nrm.push(n.x, n.y, n.z);
     idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute("snrm", new THREE.Float32BufferAttribute(nrm, 3));
   geo.setIndex(idx);
   const m = new THREE.Mesh(geo, beamMaterial(color, amt / Math.sqrt(slices + nh * 0.5), bars, opts.duty ?? 0.45));
   m.layers.set(1);
@@ -127,6 +134,11 @@ function shaftDust(wins, dir, boxMin, boxSize, color, n = 700, opacity = 0.55) {
 }
 
 // ---------------------------------------------------------------- styles
+// Styles: ministry, office, study, palace_study (alias kaiser), palace, salon (drawing), balkan, cabinet,
+//  legation, telegraph, farmhouse, hq (maproom), ward (hospital), cafe, kahvehane, bedroom, schoolroom,
+//  cellar, crypt, corridor, cabin, wardroom, carriage (saloon), dugout, pillbox, hall (mirrors: the Hall of
+//  Mirrors), chamber (parliament), reichstag, meclis, tbmm, mosque. Special structures: rooms-special.js;
+//  default dressing: rooms-dress.js; architecture: rooms-kit.js; textures: rooms-tex.js.
 // Keys (all overridable per shot with `override: {...}`):
 //  w, d, h: room size (m); T: wall thickness; wall: colour; wallFinish: damask | stripe | wallpaper |
 //  plaster | whitewash | boiserie | panels | stone | brick | planks | tile | steel | chalk | concrete;
@@ -158,7 +170,7 @@ export const ROOM_STYLES = {
     doors: [{ side: "front", u: 1.8, w: 1.0, h: 2.4, kind: "glazed" }], view: "courtyard", dress: "office",
   },
   study: {
-    w: 7, d: 6.5, h: 4.3, T: 0.6, wall: 0x4a3222, wallFinish: "boiserie", wains: 0x3a2618, wainsH: 1.0, cornice: 0x4a3222, corniceH: 0.4, trim: 0x2e1e12,
+    w: 7, d: 6.5, h: 4.3, T: 0.6, wall: 0x6e5038, wallFinish: "boiserie", wains: 0x4a3222, wainsH: 1.0, cornice: 0x6e5038, corniceH: 0.4, trim: 0x3a2618,
     floor: 0x5a3a24, floorKind: "parquet", ceiling: 0x7a7060, ceilKind: "coffered", coffer: 1.6,
     windows: { side: "left", n: 1, w: 1.5, h: 2.9, y: 0.8, shutters: "folding", curtains: 0x3a2a1a, radiator: false },
     doors: [{ side: "front", u: -1.8, w: 1.3, h: 2.7, double: true }], view: "trees", dress: "study", stove: true,
@@ -197,7 +209,7 @@ export const ROOM_STYLES = {
   },
   legation: {
     w: 8, d: 10, h: 5.6, T: 0.7, wall: 0xb0a488, wallFinish: "plaster", wains: 0x8a7a5e, wainsH: 1.1, dadoKind: "paint", cornice: 0xc8bca0, corniceH: 0.5, trim: 0x5a4a36, pilasters: true, pilasterC: 0xc0b498,
-    floor: 0xd0c8b8, floor2: 0x2a2624, floorKind: "marble", ceiling: 0xc8bca8, ceilKind: "coffered", coffer: 2.0,
+    floor: 0xb8b0a0, floor2: 0x34302c, floorKind: "marble", ceiling: 0xc8bca8, ceilKind: "coffered", coffer: 2.0,
     windows: { side: "left", n: 2, w: 1.4, h: 3.2, y: 0.9, shutters: "folding", curtains: 0x5a4a2a },
     doors: [{ side: "back", u: 0, w: 1.7, h: 3.3, double: true, open: 0.55, beyond: "lit" }, { side: "front", u: 0, w: 1.8, h: 3.4, double: true }],
     stairs: { side: "back", depth: 2.6, height: 0.85, steps: 5 }, chandelier: "gasolier", view: "city", dress: "legation",
@@ -218,7 +230,7 @@ export const ROOM_STYLES = {
     w: 9, d: 8, h: 4.2, T: 0.5, wall: 0x7a7460, wallFinish: "wallpaper", wains: 0x4a3a2a, wainsH: 1.0, cornice: 0x9a9280, corniceH: 0.35, trim: 0x3a2a1c,
     floor: 0x4a3626, floorKind: "boards", ceiling: 0x9a9484, ceilKind: "flat",
     windows: { side: "left", n: 3, w: 1.3, h: 2.6, y: 0.9, curtains: 0x3a3024, radiator: true },
-    doors: [{ side: "front", u: 2.8, w: 1.4, h: 2.7, double: true }], view: "city", dress: "hq",
+    doors: [{ side: "front", u: 2.8, w: 1.4, h: 2.7, double: true }], view: "city", dress: "hq", chandelier: "gasolier",
   },
   ward: {
     w: 8.5, d: 16, h: 4.5, T: 0.55, wall: 0xc4c0b2, wallFinish: "whitewash", wains: 0x7a8a78, wainsH: 1.4, dadoKind: "paint", cornice: null, trim: 0x5a6a58, skirting: 0.15,
@@ -228,7 +240,7 @@ export const ROOM_STYLES = {
   },
   cafe: {
     w: 8, d: 7, h: 4.0, T: 0.45, wall: 0x4a2e1c, wallFinish: "boiserie", wains: 0x3a2214, wainsH: 1.1, cornice: 0x5a3a24, corniceH: 0.35, trim: 0x3a2214, picture: 2.4, panelW: 0.9,
-    floor: 0x8a3a2a, floor2: 0xc8bca0, floorKind: "cement", ceiling: 0xa89c80, ceilKind: "flat", ceilPat: "tiles",
+    floor: 0x5a2c22, floor2: 0x7a6e5c, floorKind: "cement", ceiling: 0xa89c80, ceilKind: "flat", ceilPat: "tiles",
     windows: { side: "left", n: 2, w: 2.2, h: 2.7, y: 0.5, curtains: false, bars: true },
     doors: [{ side: "front", u: -2.4, w: 1.1, h: 2.6, kind: "glazed" }], view: "city", dress: "cafe",
   },
@@ -246,7 +258,7 @@ export const ROOM_STYLES = {
   },
   cellar: {
     w: 7, d: 9, h: 2.3, T: 0.8, wall: 0x8a8272, wallFinish: "stone", wains: null, cornice: null, skirting: 0,
-    floor: 0x4a4640, floorKind: "flags", ceiling: 0x8a8272, ceilKind: "vault", ceilPat: "stone", vaultRise: 1.3, ribSpacing: 2.6,
+    floor: 0x6a645a, floorKind: "flags", ceiling: 0x8a8272, ceilKind: "vault", ceilPat: "stone", vaultRise: 1.3, ribSpacing: 2.6,
     windows: null, doors: [{ side: "front", u: 0, w: 1.1, h: 2.1, kind: "plank", arched: true }], chandelier: false, dress: "cellar", keyColor: 0xffc890,
   },
   corridor: {
@@ -256,13 +268,30 @@ export const ROOM_STYLES = {
     view: "none", dress: "corridor",
   },
   // legacy names kept working
-  cabin: { special: "cabin", w: 5.2, d: 6.5, h: 2.4, wall: 0x7a5a3e, wallFinish: "boiserie", wains: 0x3a2618, floor: 0x3a2818, floorKind: "boards", ceiling: 0x8a8272, portholes: true, cornice: null, view: "harbour" },
-  carriage: { special: "carriage", w: 2.75, d: 12, h: 2.35, wall: 0x5a3822, wallFinish: "boiserie", wains: 0x3a2214, floor: 0x3a2a20, floorKind: "carpet", ceiling: 0xb8ae94, cornice: null, view: "siding" },
-  hall: { special: "mirrors", w: 10.5, d: 73, h: 12.3, wall: 0xc8b890, gilt: true, floor: 0x6a4a2c, floorKind: "versailles", view: "trees" },
-  chamber: { special: "chamber", w: 18, d: 16, h: 9, wall: 0x6a5238, wallFinish: "boiserie", wains: 0x3a2618, floor: 0x3a2618, floorKind: "boards", ceiling: 0x8a7a5a, cornice: 0x8a6a3a, view: "city" },
-  mosque: { special: "mosque", w: 16, d: 16, h: 10, wall: 0xb8ac90, wallFinish: "plaster", floor: 0x6a1e1a, floorKind: "carpet", view: "minarets" },
-  dugout: { special: "dugout", w: 3.6, d: 5.5, h: 2.05, view: "none" },
-  wardroom: { special: "cabin", wardroom: true, w: 7, d: 9, h: 2.5, wall: 0x5a3a24, wallFinish: "boiserie", wains: 0x3a2214, floor: 0x3a2a20, floorKind: "carpet", ceiling: 0xd0ccc0, portholes: true, cornice: null, view: "harbour" },
+  cabin: {
+    special: "cabin", w: 5.2, d: 6.5, h: 2.4, T: 0.35, wall: 0xcfcabb, wallFinish: "boiserie", wains: 0x4a2616, wainsH: 0.9, panelW: 0.7, trim: 0x4a2616, cornice: null, skirting: 0.12,
+    floor: 0x4a3a2a, floorKind: "deck", ceiling: 0xd0ccc0, ceilKind: "flat", ceilPat: "plaster",
+    windows: { sides: ["left", "right"], n: 3, round: true, w: 0.44, h: 0.44, y: 1.25 }, portholes: true,
+    doors: [{ side: "front", u: 1.5, w: 0.8, h: 1.95, kind: "panel" }], view: "harbour", keyColor: 0xffe0c0,
+  },
+  carriage: {
+    special: "carriage", w: 2.75, d: 12, h: 2.1, T: 0.12, wall: 0x5a4430, wallFinish: "boiserie", wains: 0x3a2a1c, wainsH: 0.8, panelW: 0.6, trim: 0x3a2214, cornice: null, skirting: 0.1,
+    floor: 0x3a2a20, floorKind: "carpet", ceiling: 0xc8bca0, ceilKind: "none",
+    windows: { sides: ["left", "right"], n: 5, w: 0.85, h: 0.9, y: 0.82, bars: false, casing: true, casingW: 0.07, setback: 0.06, sillC: 0x3a2214 },
+    doors: [{ side: "back", u: 0, w: 0.8, h: 1.95, kind: "glazed" }, { side: "front", u: 0, w: 0.8, h: 1.95, kind: "glazed" }], view: "forest",
+  },
+  hall: { special: "mirrors", w: 10.5, d: 73, h: 12.3, T: 0.9, wall: 0xc8b890, gilt: true, floor: 0x6a4a2c, floorKind: "versailles", view: "trees", windows: null },
+  chamber: {
+    special: "chamber", w: 18, d: 16, h: 10, T: 0.7, wall: 0x866a4a, wallFinish: "boiserie", wains: 0x3a2618, wainsH: 1.2, panelW: 1.3, trim: 0x3a2618, floor: 0x3a2618, floorKind: "boards", ceiling: 0x8a7a5a, ceilKind: "coffered", coffer: 2.2, cornice: 0x8a6a3a, corniceH: 0.6,
+    windows: { sides: ["left", "right"], n: 4, w: 1.6, h: 2.8, y: 6.0, arched: true, bars: true }, doors: [{ side: "front", u: 0, w: 1.8, h: 3.2, double: true }], view: "city", sunElev: 38,
+  },
+  mosque: { special: "mosque", w: 16, d: 16, h: 10, wall: 0xb8ac90, wallFinish: "plaster", floor: 0x6a1e1a, floorKind: "carpet", view: "minarets", windows: null, doors: [] },
+  dugout: { special: "dugout", w: 3.6, d: 5.5, h: 2.05, view: "none", windows: null, doors: [] },
+  wardroom: {
+    special: "cabin", wardroom: true, w: 7, d: 9, h: 2.5, T: 0.35, wall: 0x5a3a24, wallFinish: "boiserie", wains: 0x3a2214, wainsH: 0.9, panelW: 0.8, trim: 0x3a2214, cornice: null, skirting: 0.12,
+    floor: 0x3a2a20, floorKind: "carpet", ceiling: 0xd0ccc0, ceilKind: "flat", windows: { sides: ["left", "right"], n: 4, round: true, w: 0.44, h: 0.44, y: 1.3 }, portholes: true,
+    doors: [{ side: "front", u: 2.2, w: 0.85, h: 1.95 }], fireplace: { side: "back", u: -1.8, kind: "wood" }, view: "harbour",
+  },
 };
 // aliases
 Object.assign(ROOM_STYLES, {
@@ -270,7 +299,7 @@ Object.assign(ROOM_STYLES, {
   hospital: { ...ROOM_STYLES.ward }, mirrors: { ...ROOM_STYLES.hall }, saloon: { ...ROOM_STYLES.carriage }, parliament: { ...ROOM_STYLES.chamber },
   reichstag: { ...ROOM_STYLES.chamber, layout: "hemicycle", skylight: true, flag: "germany" },
   meclis: { ...ROOM_STYLES.chamber, layout: "horseshoe", w: 16, d: 15, h: 8, wall: 0xc0b498, wallFinish: "plaster", floor: 0x6a1e1a, floorKind: "carpet", ottoman: true, flag: "ottoman" },
-  tbmm: { ...ROOM_STYLES.chamber, layout: "rows", w: 11, d: 14, h: 5.2, wall: 0xc8c0a8, wallFinish: "plaster", wains: 0x5a4028, floor: 0x6a5038, floorKind: "boards", ceiling: 0x6a5038, ceilKind: "beams", ottoman: true, flag: "ottoman", modest: true },
+  tbmm: { ...ROOM_STYLES.chamber, layout: "rows", w: 11, d: 14, h: 5.2, wall: 0xc8c0a8, wallFinish: "plaster", wains: 0x5a4028, dadoKind: "planks", floor: 0x6a5038, floorKind: "boards", ceiling: 0x6a5038, ceilKind: "beams", beamSpacing: 0.9, cornice: null, ottoman: true, flag: "ottoman", modest: true, windows: { sides: ["left", "right"], n: 5, w: 1.1, h: 2.0, y: 1.2, bars: true }, doors: [{ side: "front", u: 3.5, w: 1.2, h: 2.4, double: true }] },
   pillbox: { ...ROOM_STYLES.dugout, concrete: true, w: 3.4, d: 4.2, h: 2.1 },
   kahvehane: { ...ROOM_STYLES.cafe, kahvehane: true, wall: 0xc0b498, wallFinish: "whitewash", wains: 0x5a3a24, dadoKind: "planks", picture: undefined, floor: 0x7a6a52, floorKind: "boards", ceilPat: "planks", ceiling: 0x5a4028, ceilKind: "beams", view: "minarets" },
 });
@@ -279,7 +308,7 @@ function resolveStyle(name, s) {
   const base = ROOM_STYLES[name] || ROOM_STYLES.ministry;
   const st = { ...base, ...(s.override || {}) };
   // shot-level shortcuts
-  for (const k of ["fireplace", "doors", "view", "chandelier", "chandeliers", "stairs", "layout", "columns", "kahvehane", "crypt", "straw", "school", "trophies", "concrete", "chalk", "ruined", "treaty", "steel"]) if (s[k] !== undefined) st[k] = s[k];
+  for (const k of ["fireplace", "doors", "view", "chandelier", "chandeliers", "stairs", "layout", "columns", "kahvehane", "crypt", "straw", "school", "trophies", "concrete", "chalk", "ruined", "treaty", "steel", "skylight", "galleries", "rows", "blinds", "roof", "bays", "wardroom", "icons", "occupancy"]) if (s[k] !== undefined) st[k] = s[k];
   if (s.windows === false) st.windows = null;
   else if (s.windows && typeof s.windows === "object") st.windows = Array.isArray(s.windows) ? s.windows : { ...(Array.isArray(st.windows) ? st.windows[0] : st.windows || {}), ...s.windows };
   if (s.shutters !== undefined && st.windows && !Array.isArray(st.windows)) st.windows = { ...st.windows, louvres: s.shutters === false ? null : s.shutters };
@@ -298,8 +327,16 @@ function resolveStyle(name, s) {
 //  curtains; doors: [...]; fireplace: {...} | null; view; open: [sides] (walls left out);
 //  sun / moon (intensity), sunElev, sunAz (degrees), moonShadow (false), beams (false), beamAmt, rays,
 //  dust (false), fill (director fill ratio), lamps: false (style's practical lights off), fire: bool,
-//  chandelier: false | kind, chandelierPower, clockTime, keyPower. See rooms-special.js for layout,
-//  columns, stairs, treaty, kahvehane, crypt, straw, school, concrete, chalk, ruined, steel.
+//  chandelier: false | kind, chandelierPower, clockTime, keyPower, seats: false (no auto chair for sitting
+//  actors), bake: false (keep furniture as separate meshes), bounce: false, windowFill, fillScale, fills.
+//  See rooms-special.js for layout, rows, galleries, skylight, roof, blinds, bays, treaty, chalk, concrete,
+//  steel, wardroom; and columns, stairs, kahvehane, crypt, straw, school, trophies, icons, occupancy, ruined.
+//  Anchors (for cameras and lookAt): center, window, door, desk, table, head, lamp, fireplace, landing,
+//  tribune, president, benches, gallery, mihrab, minbar, dome, signing, stairs, slit, throne, key.
+//  Staging: the room is centred on the origin; the style's centrepiece desk faces +Z with its sitter at the
+//  -Z side; the cabinet table runs along Z (chairs at x = +-0.98, head seat at z = -len/2 - 0.5).
+//  Dressing keeps clear of film furniture, actors (and their walk paths), doors, windows, the fireplace
+//  and the estimated camera position / sight lines of the shot.
 SETS.room = (s, ctx) => {
   const style = ROOM_STYLES[s.style] ? s.style : "ministry";
   const st = resolveStyle(style, s);
@@ -313,14 +350,68 @@ SETS.room = (s, ctx) => {
   const kit = new Kit();
   const room = {
     s, st, ctx, style, W, D, H, T, time, night, low, dull, weather, kit, group, mats: roomMaterials(st),
-    walls: {}, fixtures: {}, anchors: {}, updates: [], lightsWanted: [], local: [], windows: [], occupied: [], decor: [],
+    walls: {}, fixtures: {}, anchors: {}, updates: [], lightsWanted: [], local: [], windows: [], occupied: [], decor: [], camZones: [],
     windowSide: null, keyColor: st.keyColor,
   };
   for (const side of ["back", "front", "left", "right"]) {
     room.walls[side] = { len: wallLen(side, W, D), pos: side === "back" ? [0, 0, -D / 2] : side === "front" ? [0, 0, D / 2] : side === "left" ? [-W / 2, 0, 0] : [W / 2, 0, 0], openings: [], skip: !!(s.open && s.open.includes(side)) };
   }
   planOpenings(room);
-  // shell
+  // ---------------------------------------------------------------- placement: film furniture, actors, camera
+  const furn = [];
+  const bake = s.bake !== false;
+  const addProp = (spec, baked = bake) => {
+    const make = PROPS[spec.type];
+    if (!make) { console.warn("unknown prop", spec.type); return null; }
+    const p = make(spec, ctx);
+    group.add(p.object);
+    if (baked) kit.bake(p.object, group);
+    if (p.update) furn.push(p);
+    return p;
+  };
+  room.addProp = addProp;
+  for (const a of ctx?.spec?.actors || []) {
+    const pts = [a.at || [0, 0]];
+    for (const act of a.acts || []) { const w = act.walk || act.run; if (w) for (const q of Array.isArray(w[0]) ? w : [w]) pts.push(q); }
+    for (const q of pts) room.occupied.push({ x0: q[0] - 0.4, x1: q[0] + 0.4, z0: q[1] - 0.4, z1: q[1] + 0.4, actor: true });
+  }
+  room.camZones = estimateCameras(ctx?.spec, room);
+  for (const f of s.furniture || []) {
+    const fp = footprint(f);
+    if (fp && f.at) occupy(room, f.at[0], f.at.length > 2 ? f.at[2] : f.at[1], fp, f.face ?? 0, "film");
+    addProp(f);
+  }
+  room.put = (spec, o = {}) => {
+    if (!o.onTop && !spec.force) {
+      const fp = footprint(spec);
+      if (fp) {
+        const [x, z] = [spec.at[0], spec.at.length > 2 ? spec.at[2] : spec.at[1]];
+        if (!fits(room, x, z, fp, spec.face ?? 0, o.wall, o.u, spec)) return null;
+        occupy(room, x, z, fp, spec.face ?? 0, "dress");
+      }
+    }
+    const lit = spec.type === "lamp" || spec.type === "oillamp" || spec.type === "candles" || spec.type === "pendant" || spec.type === "sconce" || spec.type === "stove" || spec.type === "chandelier";
+    if (lit && s.lamps === false) spec = { ...spec, power: 0, lit: false };
+    return addProp(spec) || null;
+  };
+  room.hang = (spec, side, u, y) => {
+    const w = (spec.w ?? 0.8) + 0.2, h = (spec.h ?? (spec.type === "sconce" ? 0.4 : spec.type === "clock" ? 0.5 : spec.type === "antlers" ? 0.6 : spec.type === "phone" ? 0.4 : 0.9)) + 0.1;
+    const wd = room.walls[side];
+    if (!wd || wd.skip) return null;
+    if (Math.abs(u) + w / 2 > wd.len / 2 - 0.1) return null;
+    for (const o of wd.openings) if (Math.abs(o.x - u) < o.w / 2 + 0.2 + w / 2 && y - h / 2 < o.y + o.h + 0.35 && y + h / 2 > o.y - 0.05) return null;
+    for (const d of room.decor) if (d.side === side && Math.abs(d.u - u) < (d.w + w) / 2 && Math.abs(d.y - y) < (d.h + h) / 2) return null;
+    const fx = room.fixtures.fireplace;
+    if (fx && fx.side === side && Math.abs(fx.u - u) < fx.width / 2 + w / 2 && y - h / 2 < fx.mantel + 0.1) return null;
+    room.decor.push({ side, u, y, w, h });
+    return room.put(spec, { onTop: true });
+  };
+  room.wallFree = (side, u, w, top = 3) => {
+    const wd = room.walls[side];
+    for (const o of wd.openings) if (Math.abs(o.x - u) < o.w / 2 + w / 2 && o.y < top) return false;
+    return true;
+  };
+  // ---------------------------------------------------------------- shell
   if (st.special && SPECIAL[st.special] && SPECIAL[st.special].replaceShell) SPECIAL[st.special](room);
   else {
     buildFloor(room);
@@ -331,7 +422,7 @@ SETS.room = (s, ctx) => {
       if (wd.skip) continue;
       kit.push(wd.pos, [0, SIDE_ROT[side], 0]);
       for (const o of wd.openings) {
-        if (o.kind === "window") buildWindow(room, side, o, o.win);
+        if (o.kind === "window" && !o.round) buildWindow(room, side, o, o.win);
         else if (o.kind === "door") buildDoor(room, side, o, o.door);
       }
       kit.pop();
@@ -359,58 +450,7 @@ SETS.room = (s, ctx) => {
     for (const l of room.local) if (l.side === side) wg.add(l.obj);
     if (wg.children.length) group.add(wg);
   }
-  // furniture: the film's own first (it has priority), then the style's dressing
-  const furn = [];
-  const bake = s.bake !== false;
-  const addProp = (spec, baked = bake) => {
-    const make = PROPS[spec.type];
-    if (!make) { console.warn("unknown prop", spec.type); return null; }
-    const p = make(spec, ctx);
-    group.add(p.object);
-    if (baked) kit.bake(p.object, group);
-    if (p.update) furn.push(p);
-    return p;
-  };
-  for (const a of ctx?.spec?.actors || []) {
-    const pts = [a.at || [0, 0]];
-    for (const act of a.acts || []) { const w = act.walk || act.run; if (w) for (const q of Array.isArray(w[0]) ? w : [w]) pts.push(q); }
-    for (const q of pts) room.occupied.push({ x0: q[0] - 0.4, x1: q[0] + 0.4, z0: q[1] - 0.4, z1: q[1] + 0.4, actor: true });
-  }
-  for (const f of s.furniture || []) {
-    const fp = footprint(f);
-    if (fp && f.at) occupy(room, f.at[0], f.at.length > 2 ? f.at[2] : f.at[1], fp, f.face ?? 0, "film");
-    addProp(f);
-  }
-  room.put = (spec, o = {}) => {
-    if (!o.onTop) {
-      const fp = footprint(spec);
-      if (fp) {
-        const [x, z] = [spec.at[0], spec.at[1]];
-        if (!fits(room, x, z, fp, spec.face ?? 0, o.wall, o.u, spec)) return null;
-        occupy(room, x, z, fp, spec.face ?? 0, "dress");
-      }
-    }
-    const lit = spec.type === "lamp" || spec.type === "oillamp" || spec.type === "candles" || spec.type === "pendant" || spec.type === "sconce" || spec.type === "stove";
-    if (lit && s.lamps === false) spec = { ...spec, power: 0, lit: false };
-    return addProp(spec) || null;
-  };
-  room.hang = (spec, side, u, y) => {
-    const w = (spec.w ?? 0.8) + 0.2, h = (spec.h ?? (spec.type === "sconce" ? 0.4 : spec.type === "clock" ? 0.5 : spec.type === "antlers" ? 0.6 : spec.type === "phone" ? 0.4 : 0.9)) + 0.1;
-    const wd = room.walls[side];
-    if (!wd || wd.skip) return null;
-    if (Math.abs(u) + w / 2 > wd.len / 2 - 0.1) return null;
-    for (const o of wd.openings) if (Math.abs(o.x - u) < o.w / 2 + 0.2 + w / 2 && y - h / 2 < o.y + o.h + 0.35 && y + h / 2 > o.y - 0.05) return null;
-    for (const d of room.decor) if (d.side === side && Math.abs(d.u - u) < (d.w + w) / 2 && Math.abs(d.y - y) < (d.h + h) / 2) return null;
-    const fx = room.fixtures.fireplace;
-    if (fx && fx.side === side && Math.abs(fx.u - u) < fx.width / 2 + w / 2 && y - h / 2 < fx.mantel + 0.1) return null;
-    room.decor.push({ side, u, y, w, h });
-    return room.put(spec, { onTop: true });
-  };
-  room.wallFree = (side, u, w, top = 3) => {
-    const wd = room.walls[side];
-    for (const o of wd.openings) if (Math.abs(o.x - u) < o.w / 2 + w / 2 && o.y < top) return false;
-    return true;
-  };
+  // ---------------------------------------------------------------- dressing
   for (const q of room.decorQueue || []) { const [x, , z] = toWorld(q.side, q.u, q.y, q.n, W, D); room.decor.push({ side: q.side, u: q.u, y: q.y, w: (q.spec.w ?? 1) + 0.3, h: (q.spec.h ?? 1) + 0.2 }); room.put({ ...q.spec, at: [x, z], y: q.y, face: faceOf(q.side) }, { onTop: true }); }
   if (s.dress !== false) for (const q of room.shelfQueue || []) room.put({ ...q.spec, at: toWorld(q.side, q.u, q.y, q.n, W, D), face: faceOf(q.side) }, { onTop: true });
   dressRoom(room);
@@ -432,7 +472,7 @@ SETS.room = (s, ctx) => {
     const near = [...(s.furniture || [])].some((f) => /chair|armchair|sofa|bench|bed/.test(f.type) && f.at && Math.hypot(f.at[0] - a.at[0], (f.at.length > 2 ? f.at[2] : f.at[1]) - a.at[1]) < 0.7);
     if (near) continue;
     const f = (a.face ?? 0) * DEG;
-    addProp({ type: "chair", kind: st.seatKind || (style === "farmhouse" || style === "telegraph" ? "kitchen" : style === "palace" || style === "palace_study" ? "fauteuil" : "dining"), at: [a.at[0] - Math.sin(f) * 0.2, a.at[1] - Math.cos(f) * 0.2], face: a.face ?? 0 });
+    addProp({ type: "chair", kind: st.seatKind || (style === "farmhouse" || style === "telegraph" || style === "dugout" ? "kitchen" : style === "palace" || style === "palace_study" ? "fauteuil" : "dining"), color: st.seatColor, at: [a.at[0] - Math.sin(f) * 0.2, (a.y ?? 0), a.at[1] - Math.cos(f) * 0.2], face: a.face ?? 0 });
   }
   // ---------------------------------------------------------------- light
   lightRoom(room);
@@ -502,7 +542,7 @@ function planOpenings(room) {
     const us = w.at || Array.from({ length: n }, (_, i) => -wd.len / 2 + ((i + 0.5) * wd.len) / n + (w.offset ?? 0));
     for (const u of us) {
       if (blocked(w.side, u, ww)) continue;
-      wd.openings.push({ x: u, w: ww, y: w.y ?? 0.9, h: wh, kind: "window", arched: !!w.arched, casing: 0.15, win: w });
+      wd.openings.push({ x: u, w: ww, y: w.y ?? 0.9, h: wh, kind: "window", arched: !!w.arched, round: !!w.round, casing: 0.15, win: w });
       if (!room.windowSide) room.windowSide = w.side;
     }
   }
@@ -545,6 +585,92 @@ function buildStairs(room, sp) {
   // the door onto the landing leads to the study: raise its openings' floor visually by the landing
 }
 
+// ---------------------------------------------------------------- camera estimate
+// Where will the director put the camera? Same framing maths as director.js (static part), so the
+// dressing can keep the camera position and its line of sight clear. Returns [{ pos, target }].
+const FRAME_H = { ecu: 0.2, closeup: 0.36, medium: 1.05, cowboy: 1.5, full: 2.3, wide: 6.5, vista: 22 };
+const FOV = { ecu: 22, closeup: 26, medium: 30, cowboy: 32, full: 34, wide: 36, vista: 38 };
+function estimateCameras(spec, room) {
+  const cam = spec && spec.cam;
+  if (!cam) return [];
+  const actors = new Map((spec.actors || []).map((a) => [a.id, a]));
+  const bounds = room.camBoundsEst || [[-room.W / 2 + 0.3, 0.3, -room.D / 2 + 0.3], [room.W / 2 - 0.3, room.H - 0.3, room.D / 2 - 0.3]];
+  const clampB = (p) => [clamp(p[0], bounds[0][0], bounds[1][0]), clamp(p[1], bounds[0][1], bounds[1][1]), clamp(p[2], bounds[0][2], bounds[1][2])];
+  const point = (id, part) => {
+    if (Array.isArray(id)) return id;
+    const a = actors.get(id);
+    if (!a) return room.anchors[id] || null;
+    const sit = /^sit/.test(a.pose || "") ? 0.45 : 0;
+    const y = (a.y ?? 0) + (part === "head" ? 1.64 : part === "chest" ? 1.35 : 0.95) - sit;
+    return [a.at?.[0] ?? 0, y, a.at?.[1] ?? 0];
+  };
+  const out = [];
+  if (cam.keys) {
+    for (const k of cam.keys) { const look = typeof k.look === "string" ? point(k.look, "head") : k.look; if (k.pos && look) out.push({ pos: clampB(k.pos), target: look, keyed: true }); }
+    return out;
+  }
+  const type = cam.type || "full";
+  const part = cam.part || (type === "closeup" || type === "ecu" ? "head" : type === "medium" ? "chest" : "body");
+  const sp = point(cam.on, part);
+  if (!sp) return [];
+  const fov = cam.fov ?? FOV[type] ?? 34;
+  let dist = cam.dist ?? ((cam.frame ?? FRAME_H[type] ?? 2.3) / 2) / Math.tan((fov * DEG) / 2);
+  const elev0 = (cam.elev ?? (type === "wide" || type === "vista" ? 12 : 2)) * DEG;
+  const a0 = (cam.angle ?? 20) * DEG;
+  const mv = cam.move || "static";
+  const samples = mv === "orbit" ? [-0.5, 0, 0.5].map((u) => a0 + u * (cam.arc ?? 60) * DEG) : [a0];
+  const dists = mv === "push" ? [dist * 1.28, dist * 0.88] : mv === "pull" ? [dist * 0.88, dist * 1.3] : [dist];
+  for (const ang of samples) for (const d of dists) {
+    if (type === "ots" && cam.from) {
+      const fp = point(cam.from, "head");
+      if (!fp) continue;
+      const dx = sp[0] - fp[0], dz = sp[2] - fp[2], dl = Math.hypot(dx, dz) || 1, side = cam.side === "left" ? 1 : -1;
+      out.push({ pos: clampB([fp[0] - (dx / dl) * 0.75 + (dz / dl) * 0.38 * side, fp[1] + 0.1, fp[2] - (dz / dl) * 0.75 - (dx / dl) * 0.38 * side]), target: point(cam.on, "head"), ots: cam.from });
+    } else if (type === "two" && cam.with) {
+      const bp = point(cam.with, part);
+      if (!bp) continue;
+      const mx = (sp[0] + bp[0]) / 2, my = (sp[1] + bp[1]) / 2, mz = (sp[2] + bp[2]) / 2;
+      const span = Math.hypot(sp[0] - bp[0], sp[2] - bp[2]);
+      const d2 = Math.max(d, (span * 0.8 + 0.8) / Math.tan((fov * DEG) / 2) * 0.62);
+      const base = Math.atan2(bp[0] - sp[0], bp[2] - sp[2]) + Math.PI / 2 + ang;
+      out.push({ pos: clampB([mx + Math.sin(base) * d2 * Math.cos(elev0), my + Math.sin(elev0) * d2, mz + Math.cos(base) * d2 * Math.cos(elev0)]), target: point(cam.on, "head"), extra: [point(cam.with, "head")] });
+    } else {
+      const a = actors.get(cam.on);
+      const base = ((a?.face ?? 0) * DEG) + ang;
+      out.push({ pos: clampB([sp[0] + Math.sin(base) * d * Math.cos(elev0), sp[1] + Math.sin(elev0) * d, sp[2] + Math.cos(base) * d * Math.cos(elev0)]), target: point(cam.on, "head") });
+    }
+  }
+  return out;
+}
+const HEIGHT = { coffin: 1.25, bookcase: 2.6, cabinet: 1.6, clock: 2.1, coatstand: 1.9, stove: 1.9, screen: 1.8, palm: 1.9, counter: 1.1, bed: 1.1, globe: 1.3, desk: 0.8, table: 0.78, maptable: 0.92, chair: 0.95, armchair: 0.95, sofa: 0.9, bench: 0.95, trunk: 0.6, crate: 0.55, radiator: 0.8, basin: 0.9, samovar: 0.6, flag: 2.8 };
+function heightOf(spec) { if (spec.type === "bed" && spec.kind === "bunk") return 1.7; if (spec.type === "cabinet" && spec.h) return spec.h; if (spec.type === "bookcase" && spec.h) return spec.h; return HEIGHT[spec.type] ?? 1.0; }
+function camBlocked(room, r, spec) {
+  if (spec.type === "rug") return false;
+  const h = heightOf(spec);
+  for (const c of room.camZones) {
+    const [px, py, pz] = c.pos;
+    // near the camera: nothing taller than the lens can stand there
+    const dx = Math.max(r.x0 - px, 0, px - r.x1), dz = Math.max(r.z0 - pz, 0, pz - r.z1);
+    if (Math.hypot(dx, dz) < 0.7 && h > py - 0.6) return true;
+    // along the line of sight to the subject's head (not for keyframed cameras: their look point is often a
+    // table or the floor, and what stands there is what the shot is about)
+    if (c.keyed) continue;
+    for (const tg of c.extra ? [c.target, ...c.extra] : [c.target]) {
+      if (!tg) continue;
+      const L = Math.hypot(tg[0] - px, tg[2] - pz);
+      const n = Math.max(2, Math.ceil(L / 0.25));
+      const stop = Math.max(0.5, 1 - 0.6 / Math.max(L, 0.6));
+      for (let i = 1; i < n - 1; i++) {
+        const u = i / n;
+        if (u > stop) break;
+        const x = px + (tg[0] - px) * u, z = pz + (tg[2] - pz) * u, y = py + (tg[1] - py) * u;
+        if (x > r.x0 - 0.15 && x < r.x1 + 0.15 && z > r.z0 - 0.15 && z < r.z1 + 0.15 && h > y - 0.15) return true;
+      }
+    }
+  }
+  return false;
+}
+
 // ---------------------------------------------------------------- occupancy
 function rectOf(x, z, fp, face) {
   const a = ((face % 180) + 180) % 180;
@@ -556,6 +682,7 @@ function fits(room, x, z, fp, face, wallSide, u, spec) {
   const r = rectOf(x, z, fp, face);
   const { W, D } = room;
   if (r.x0 < -W / 2 - 0.02 || r.x1 > W / 2 + 0.02 || r.z0 < -D / 2 - 0.02 || r.z1 > D / 2 + 0.02) return false;
+  if (camBlocked(room, r, spec)) return false;
   const pad = spec.type === "rug" ? -1 : 0.05;
   const central = spec.type === "desk" || spec.type === "table" || spec.type === "maptable" || spec.type === "rug" || spec.type === "counter";
   for (const o of room.occupied) {
@@ -591,8 +718,29 @@ function fits(room, x, z, fp, face, wallSide, u, spec) {
 function lightRoom(room) {
   const { s, st, W, D, H, T, night, low, dull, group, time } = room;
   const fillScale = s.fillScale ?? st.fillScale ?? 1;
+  // light bounced round the room by its practicals (lamps, candles, fire): one soft, low-decay source
+  // at their weighted centre, so walls a few metres from a lamp are dim rather than black
+  {
+    let sum = 0; const c = new THREE.Vector3(), p = new THREE.Vector3();
+    group.updateMatrixWorld(true);
+    group.traverse((o) => {
+      if (!o.isLight || o.isHemisphereLight || o.isDirectionalLight) return;
+      const I = o.intensity * (0.2126 * o.color.r + 0.7152 * o.color.g + 0.0722 * o.color.b);
+      if (I <= 0.001) return;
+      o.getWorldPosition(p);
+      c.addScaledVector(p, I); sum += I;
+    });
+    if (sum > 0.05 && s.bounce !== false) {
+      c.multiplyScalar(1 / sum);
+      c.x = clamp(c.x, -W / 2 + 0.6, W / 2 - 0.6); c.z = clamp(c.z, -D / 2 + 0.6, D / 2 - 0.6); c.y = clamp(c.y + 0.4, 1.0, Math.min(room.H * 0.6, 2.6));
+      const k = (s.practicalBounce ?? st.practicalBounce ?? (night ? 0.12 : 0.08));
+      const b = new THREE.PointLight(0xffd6a8, Math.min(sum * k, 2.6), Math.max(W, D) * 1.4, 1.2);
+      b.position.copy(c);
+      group.add(b);
+    }
+  }
   // ambient: a little bounce, cool at night
-  const hemi = new THREE.HemisphereLight(night ? 0x384258 : 0x8a8a84, night ? 0x0c0a08 : 0x3a3024, night ? 0.1 : dull ? 0.5 : 0.35);
+  const hemi = new THREE.HemisphereLight(night ? 0x384258 : 0x8a8a84, night ? 0x0c0a08 : 0x3a3024, night ? 0.08 : dull ? 0.4 : 0.22);
   group.add(hemi);
   // windows facing the light
   const allWins = [];
@@ -602,7 +750,8 @@ function lightRoom(room) {
     for (const o of wd.openings) if (o.kind === "window" || (o.kind === "door" && o.door && o.door.open > 0.3 && o.door.daylight)) allWins.push({ side, o });
   }
   const primary = room.windowSide;
-  if (!allWins.length || !primary) { room.fill = s.fill ?? (night ? 0.1 : 0.16); return; }
+  extraBeams(room);
+  if (!allWins.length || !primary) { room.fill = room.fill ?? s.fill ?? (night ? 0.13 : 0.16); return; }
   const inwardOf = (side) => new THREE.Vector3(...({ back: [0, 0, 1], front: [0, 0, -1], left: [1, 0, 0], right: [-1, 0, 0] }[side]));
   const tangentOf = (side) => new THREE.Vector3(...({ back: [1, 0, 0], front: [-1, 0, 0], left: [0, 0, -1], right: [0, 0, 1] }[side]));
   const nIn = inwardOf(primary), tan = tangentOf(primary);
@@ -614,9 +763,10 @@ function lightRoom(room) {
   room.rimDir = [-dir.x, 0.5, -dir.z];
   const wc = (w, du, dy, dn = 0) => new THREE.Vector3(...toWorld(w.side, w.o.x + du, w.o.y + dy, dn, W, D));
   const primWins = allWins.filter((w) => inwardOf(w.side).dot(dir) > 0.2);
+  const area = (o) => clamp(o.w * o.h / 4, 0.25, 2.5);
   if (direct) {
-    const col = night ? 0xb4c6ea : low ? 0xffb878 : 0xffe8c4;
-    const I = night ? (s.moon ?? 0.35) : (s.sun ?? (low ? 3.2 : 4.2));
+    const col = night ? 0xd0d6e2 : low ? 0xffdcb4 : 0xffe8c4;
+    const I = night ? (s.moon ?? 0.35) : (s.sun ?? (low ? 3.0 : 3.6));
     const sun = new THREE.DirectionalLight(col, I);
     const target = new THREE.Vector3(0, 0, 0);
     sun.position.copy(target).addScaledVector(dir, -40);
@@ -643,12 +793,23 @@ function lightRoom(room) {
         if (louv > 0.5) amt *= 1.4;
         if (closedIn) amt *= 0.25;
         const bars = louv > 0.5 ? Math.round(top / 0.065) : 0;
-        const beam = lightBeam(c, dir, night ? 0x7a96d8 : low ? 0xffb070 : 0xffd8a0, amt, 7, { bars: bars ? Math.min(bars, 40) : 0, duty: 0.4 });
+        const beam = lightBeam(c, dir, night ? 0x8aa0cc : low ? 0xffd0a0 : 0xffe0b0, amt, 7, { bars: bars ? Math.min(bars, 40) : 0, duty: 0.4 });
         group.add(beam); room.beams.push(beam);
         const cc = c[0].clone().add(c[2]).multiplyScalar(0.5);
         const ax = c[1].clone().sub(c[0]).normalize(), ay = c[3].clone().sub(c[0]).normalize();
         dustWins.push({ c: cc, ax, ay, nrm: inwardOf(w.side), hw, hh: top / 2 });
         if (!room.raysPos) room.raysPos = cc;
+      }
+      // light bounced off the sunlit floor patches fills the room from below, warm
+      if (!night && s.bounce !== false) {
+        for (const w of primWins.slice(0, 2)) {
+          const c = wc(w, 0, w.o.h * 0.45, 0);
+          const hit = c.clone().addScaledVector(dir, c.y / Math.max(0.1, -dir.y));
+          hit.x = clamp(hit.x, -W / 2 + 0.5, W / 2 - 0.5); hit.z = clamp(hit.z, -D / 2 + 0.5, D / 2 - 0.5); hit.y = 0.45;
+          const b = new THREE.PointLight(low ? 0xd0c4b4 : 0xd8c4a4, I * 0.22 * area(w.o) * (s.bounceAmt ?? 1) * (st.bounce ?? 1), Math.max(W, D) * 1.3, 1.15);
+          b.position.copy(hit);
+          group.add(b);
+        }
       }
       if (s.dust !== false && dustWins.length) {
         const d = shaftDust(dustWins, dir, new THREE.Vector3(-W / 2, 0, -D / 2), new THREE.Vector3(W, H, D), night ? 0x9ab4ff : 0xfff0d0, Math.round(Math.min(1400, W * D * 12)), night ? 0.35 : 0.6);
@@ -659,18 +820,17 @@ function lightRoom(room) {
   }
   // sky fill through each window: spot lights just outside, aimed in and down (no shadows)
   const fills = allWins.slice().sort((a, b) => Math.abs(a.o.x) - Math.abs(b.o.x)).slice(0, s.fills ?? 4);
-  const fcol = night ? 0x6a7898 : low ? 0xb8b4c0 : dull ? 0xc8ccd0 : 0xd0d8e4;
-  const area = (o) => clamp(o.w * o.h / 4, 0.25, 2.5);
+  const fcol = night ? 0x6a7898 : low ? 0xa4acc4 : dull ? 0xc8ccd0 : 0xd0d8e4;
   for (const w of fills) {
     const o = w.o, win = o.win || {};
     const louv = win.louvres != null && win.louvres !== false ? clamp(win.louvres === true ? 0.8 : win.louvres) : 0;
     const shut = win.shutters === "closed" ? 0.15 : 1;
-    const k = (1 - 0.8 * louv) * shut * fillScale * area(o) * (s.fill !== undefined ? 1 : 1);
-    const I = (night ? 0.7 : low ? 7 : dull ? 13 : 11) * k * (s.windowFill ?? 1);
+    const k = (1 - 0.8 * louv) * shut * fillScale * area(o) * (o.round ? 3 : 1);
+    const I = (night ? 0.3 : low ? 3.2 : dull ? 5.5 : 4.6) * k * (s.windowFill ?? 1);
     if (I < 0.02) continue;
     const pos = wc(w, 0, o.h * 0.62, -T - 0.9);
     const tgt = wc(w, 0, 0.2, 3.5);
-    const sp = new THREE.SpotLight(fcol, I, Math.max(W, D) * 1.4, 1.05, 1.0, 1.6);
+    const sp = new THREE.SpotLight(fcol, I, Math.max(W, D) * 1.6, 1.1, 1.0, night ? 1.6 : 1.15);
     sp.position.copy(pos); sp.target.position.copy(tgt);
     group.add(sp, sp.target);
   }
@@ -680,5 +840,26 @@ function lightRoom(room) {
     l.position.set(...toWorld(lw.side, lw.u, lw.y, lw.n, W, D));
     group.add(l);
   }
-  room.fill = s.fill ?? (night ? 0.1 : dull ? 0.26 : 0.24);
+  room.fill = room.fill ?? s.fill ?? (night ? 0.13 : dull ? 0.22 : 0.18);
+}
+// beams requested by special structures (mosque windows, pillbox slits), with dust in them
+function extraBeams(room) {
+  const { s, W, D, H, night, group } = room;
+  if (!room.extraBeams || !room.extraBeams.length || s.beams === false) return;
+  room.beams = room.beams || [];
+  const dustWins = [];
+  for (const b of room.extraBeams) {
+    const beam = lightBeam(b.corners, b.dir, b.color, s.beamAmt ?? b.amt, 7, {});
+    group.add(beam); room.beams.push(beam);
+    const [c0, c1, c2, c3] = b.corners;
+    const cc = c0.clone().add(c2).multiplyScalar(0.5);
+    const nrm = new THREE.Vector3().subVectors(c1, c0).cross(new THREE.Vector3().subVectors(c3, c0)).normalize();
+    if (nrm.dot(b.dir) < 0) nrm.negate();
+    dustWins.push({ c: cc, ax: c1.clone().sub(c0).normalize(), ay: c3.clone().sub(c0).normalize(), nrm, hw: c1.distanceTo(c0) / 2, hh: c3.distanceTo(c0) / 2 });
+  }
+  if (s.dust !== false) {
+    const d = shaftDust(dustWins.slice(0, 8), room.extraBeams[0].dir, new THREE.Vector3(-W / 2, 0, -D / 2), new THREE.Vector3(W, room.H, D), night ? 0x9ab4ff : 0xfff0d0, Math.round(Math.min(1400, W * D * 10)), 0.55);
+    group.add(d.object);
+    room.updates.push((t, ctx) => d.update(t, ctx));
+  }
 }

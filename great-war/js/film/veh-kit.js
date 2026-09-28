@@ -615,8 +615,11 @@ export function lamps(list, o = {}) {
 
 // ---------------------------------------------------------------- baked people (drivers, crews)
 // A posed period figure baked to one vertex-coloured mesh (see crowd.js). look: Figure spec.
-export function bakedFigure(look, pose = "sit_car") {
-  const geo = bakeFigure({ ...look, rigid: true, face: { ...(look.face || {}), lod: 2 } }, pose);
+// lod: "mid" (default: sculpted body lod 3, ~24k triangles), "far" (body lod 4, coarse head, ~7k) or "hero".
+const FIG_LOD = { hero: { lod: 1, face: 1 }, mid: { lod: 3, face: 2 }, far: { lod: 4, face: 5 } };
+export function bakedFigure(look, pose = "sit_car", lod = "mid") {
+  const L = FIG_LOD[lod] || FIG_LOD.mid;
+  const geo = bakeFigure({ ...look, lod: L.lod, drawnFace: lod === "hero" ? undefined : false, face: { ...(look.face || {}), lod: L.face } }, pose);
   const m = new THREE.Mesh(geo, M("vfigure", { color: 0xffffff, vertexColors: true, roughness: 0.85, rim: 1, lineW: 0.5 }));
   m.castShadow = true; m.receiveShadow = true;
   return m;

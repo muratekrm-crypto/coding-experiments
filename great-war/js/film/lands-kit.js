@@ -7,7 +7,7 @@ import { cached } from "./figures.js";
 import { sky } from "./sets.js";
 import { M } from "./props.js";
 import { rng, clamp, lerp, smoothstep, fbm2, noise2 } from "./util.js";
-import { vcSafe } from "./terrain.js";
+import { vcSafe, terrain as terrainMeshFn } from "./terrain.js";
 
 export const V3 = THREE.Vector3;
 export const col = (hex) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
@@ -123,6 +123,32 @@ export function bushGeometry(seed = 1, lumps = 4, detail = 1, spread = 0.6, crin
     return out;
   });
 }
+// Foliage clump: small rounded lumps heaped into a low dome (scalloped, hand-drawn silhouette).
+export function shrubGeometry(seed = 1, lumps = 6, detail = 0, flat = 0.75) {
+  return cached(`lk-shrub:${seed}:${lumps}:${detail}:${flat}`, () => {
+    const r = rng(seed * 29 + 5);
+    const parts = [];
+    for (let i = 0; i < lumps; i++) {
+      const g = new THREE.IcosahedronGeometry(1, detail);
+      const a = r() * Math.PI * 2, u = i === 0 ? 0 : Math.sqrt(r()) * 0.6;
+      const rad = (i === 0 ? 0.38 : 0.2 + r() * 0.18);
+      const cx = Math.cos(a) * u, cz = Math.sin(a) * u;
+      const cy = (Math.sqrt(Math.max(0, 0.4 - u * u)) * (0.7 + r() * 0.5) + 0.05) * flat;
+      const p = g.attributes.position, v = new V3();
+      const ox = r() * 30;
+      for (let k = 0; k < p.count; k++) {
+        v.fromBufferAttribute(p, k);
+        v.multiplyScalar(rad * (1 + noise2(v.x * 3 + ox, v.y * 3 + v.z * 2) * 0.22));
+        p.setXYZ(k, cx + v.x, cy + v.y * 0.85, cz + v.z);
+      }
+      g.computeVertexNormals();
+      parts.push(g);
+    }
+    const out = smoothNormals(mergeGeos(parts));
+    out.userData.cached = true;
+    return out;
+  });
+}
 // Average the normals of coincident vertices (soft shading on non-indexed geometry).
 export function smoothNormals(g) {
   const p = g.attributes.position, n = g.attributes.normal;
@@ -223,7 +249,7 @@ export function rockMat(key = "lk-rock", o = {}) {
   return vcSafe(M(key, { color: 0xffffff, roughness: 0.9, pattern: o.pattern ?? "plaster", patScale: o.patScale ?? 1.4, hatch: o.hatch ?? 1.2, lineW: o.lineW ?? 1.1, paint: 0.3, ...o }));
 }
 export function foliageMat(key = "lk-leaf", o = {}) {
-  return vcSafe(M(key, { color: 0xffffff, roughness: 0.95, pattern: o.pattern ?? "plaster", patScale: o.patScale ?? 2.5, hatch: o.hatch ?? 1.5, lineW: o.lineW ?? 0.7, paint: 0.35, ...o }));
+  return vcSafe(M(key, { color: 0xffffff, roughness: 0.95, pattern: o.pattern ?? "plaster", patScale: o.patScale ?? 2.5, hatch: o.hatch ?? 1.5, lineW: o.lineW ?? 0.4, paint: 0.35, rim: o.rim ?? 0, ...o }));
 }
 // Vertex-coloured ink material (cached), safe against colour extrapolation
 export function vcMat(key, o = {}) { return vcSafe(M(key, { color: 0xffffff, vertexColors: true, roughness: 0.95, ...o })); }
@@ -352,13 +378,39 @@ export function scrubRings(o) {
   return g;
 }
 
+// Continuous low vegetation (maquis, heather, scrub): a lumpy skin laid over the ground, sunk
+// below it where cover(x, z) is 0, so clumps emerge from the soil with natural outlines.
+// o: heightAt, cover(x, z) -> 0..1, height (m, default 0.9), focus [x, z], near (half size of the
+//    fine region, 70), far (half size, 330), step (0.6), color(x, z, lump) -> [r, g, b], material
+export function canopy(o) {
+  const [fx, fz] = o.focus;
+  const near = o.near ?? 70, far = o.far ?? 330, H = o.height ?? 0.9;
+  const lumpAt = (x, z) => {
+    const a = noise2(x * 0.55 + 3.1, z * 0.55 - 1.7), b = noise2(x * 1.25 - 7.3, z * 1.25 + 2.2);
+    return clamp(0.55 + 0.45 * a + 0.25 * b);
+  };
+  const hAt = (x, z) => {
+    const c = o.cover(x, z);
+    if (c <= 0.001) return o.heightAt(x, z) - 0.25;
+    return o.heightAt(x, z) - 0.25 + c * (0.25 + H * (0.35 + 0.65 * lumpAt(x, z)));
+  };
+  const ext = o.extent || [fx - far, fz - far, fx + far, fz + far];
+  const ter = terrainMesh({
+    height: hAt, extent: ext, detail: [fx - near, fz - near, fx + near, fz + near], step: o.step ?? 0.6, growth: o.growth ?? 0.07,
+    paint: (x, y, z, nx, ny, nz) => (o.color ? o.color(x, z, lumpAt(x, z), ny) : [0.06, 0.07, 0.04]),
+    material: o.material, castShadow: o.shadows ?? true,
+  });
+  return ter;
+}
+const terrainMesh = (o) => terrainMeshFn(o);
+
 // ---------------------------------------------------------------- palettes
 // Sky / fog / sea palettes for land exteriors, by time of day or weather.
 export const LAND_SKY = {
-  dawn: { grade: { highTint: [1.07, 0.98, 0.86] }, top: 0x121a2a, mid: 0x7a7678, bottom: 0x2a2a2c, sun: 1.1, sunColor: 0xffc88e, clouds: 0.55, cloudColor: 0x3e3a44, fog: 0x6c6a6e, seaDeep: 0x121a22, seaShallow: 0x2e3a42, seaSky: 0x5e5e66, hemi: [0x8e9ab4, 0x3a342e, 1.35], sunPower: 1.7 },
-  day: { top: 0x36547e, mid: 0xb4b8b4, bottom: 0x6a665e, sun: 0.7, sunColor: 0xfff2dc, clouds: 0.42, cloudColor: 0xd4d0c8, fog: 0x9ea4a8, seaDeep: 0x16283a, seaShallow: 0x3a5664, seaSky: 0x8a9aa6, hemi: [0x9ab0c8, 0x4a4032, 0.7] },
-  dusk: { top: 0x121a30, mid: 0x8a6252, bottom: 0x2a2322, sun: 1.1, sunColor: 0xffa066, clouds: 0.6, cloudColor: 0x34292e, fog: 0x604a44, seaDeep: 0x121218, seaShallow: 0x322c30, seaSky: 0x7a5a4c, hemi: [0x8a7c94, 0x3a2e28, 1.2], sunPower: 2.0 },
-  night: { top: 0x03050b, mid: 0x121b2b, bottom: 0x06080c, moon: 1, stars: 1, clouds: 0.35, cloudColor: 0x161d2a, fog: 0x0f1520, sunColor: 0xaec2ee, seaDeep: 0x04080e, seaShallow: 0x101a26, seaSky: 0x18202e, hemi: [0x33426a, 0x0a0a0e, 0.45] },
+  dawn: { fill: 0.13, grade: { highTint: [1.07, 0.98, 0.86] }, top: 0x121a2a, mid: 0x7a7678, bottom: 0x2a2a2c, sun: 1.1, sunColor: 0xffc88e, clouds: 0.55, cloudColor: 0x3e3a44, fog: 0x6c6a6e, seaDeep: 0x121a22, seaShallow: 0x2e3a42, seaSky: 0x5e5e66, hemi: [0x7e8aa8, 0x2e2a26, 1.0], sunPower: 1.8 },
+  day: { fill: 0.2, top: 0x36547e, mid: 0xb4b8b4, bottom: 0x6a665e, sun: 0.7, sunColor: 0xfff2dc, clouds: 0.42, cloudColor: 0xd4d0c8, fog: 0x9ea4a8, seaDeep: 0x16283a, seaShallow: 0x3a5664, seaSky: 0x8a9aa6, hemi: [0x9ab0c8, 0x4a4032, 0.7] },
+  dusk: { fill: 0.1, grade: { shadowTint: [0.6, 0.62, 0.78], highTint: [1.06, 0.95, 0.84] }, top: 0x121a30, mid: 0x8a6252, bottom: 0x2a2322, sun: 1.1, sunColor: 0xffa066, clouds: 0.6, cloudColor: 0x34292e, fog: 0x604a44, seaDeep: 0x121218, seaShallow: 0x322c30, seaSky: 0x7a5a4c, hemi: [0x7a6e88, 0x2e2622, 0.8], sunPower: 2.1 },
+  night: { lightScale: 0.4, fill: 0.14, top: 0x03050b, mid: 0x121b2b, bottom: 0x06080c, moon: 1, stars: 1, clouds: 0.35, cloudColor: 0x161d2a, fog: 0x0f1520, sunColor: 0xaec2ee, seaDeep: 0x04080e, seaShallow: 0x101a26, seaSky: 0x18202e, hemi: [0x33426a, 0x0a0a0e, 0.45] },
   overcast: { top: 0x50565e, mid: 0x92948f, bottom: 0x4a4a48, clouds: 0.9, cloudColor: 0x6e7278, fog: 0x80827f, seaDeep: 0x1e262c, seaShallow: 0x3e4a50, seaSky: 0x8a8e90 },
   storm: { top: 0x1a1e24, mid: 0x4a5058, bottom: 0x202224, clouds: 1, cloudColor: 0x2a2e34, fog: 0x44484c, seaDeep: 0x0e1418, seaShallow: 0x2a3438, seaSky: 0x4a5058 },
   fog: { top: 0x8a8c8a, mid: 0x9a9a96, bottom: 0x7a7a78, clouds: 0.2, cloudColor: 0x9a9a98, fog: 0x94948f, seaDeep: 0x2a3034, seaShallow: 0x4a5458, seaSky: 0x9a9a96 },

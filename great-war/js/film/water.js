@@ -24,8 +24,8 @@ import { rng, clamp, lerp, smoothstep } from "./util.js";
 
 // Wave spectrum: [wavelength m, direction offset from the wind (deg), steepness]
 const SPEC = [
-  [120, 0, 0.03], [72, -25, 0.05], [44, 20, 0.065], [27, -12, 0.075], [16.5, 38, 0.08], [10.2, -33, 0.08],
-  [6.3, 12, 0.075], [3.9, -52, 0.07], [2.4, 58, 0.06], [1.5, -18, 0.05], [0.93, 33, 0.045], [0.58, -62, 0.04],
+  [110, 0, 0.02], [66, -34, 0.04], [41, 26, 0.055], [26, -14, 0.07], [17, 46, 0.075], [10.7, -40, 0.08],
+  [6.6, 14, 0.075], [4.1, -60, 0.07], [2.6, 64, 0.06], [1.6, -22, 0.05], [1.0, 38, 0.045], [0.62, -68, 0.04],
 ];
 const NW = SPEC.length, NWV = 8;          // all components shade, the first NWV displace vertices
 const MAXW = 8, K = 10;                   // wakes, points per wake track
@@ -95,7 +95,7 @@ uniform int uWakeN, uPoolN, uLampN, uRingN;
 uniform vec4 uTrack[MAXW * K];   // x, z, arc length from the bow, age
 uniform vec4 uWakeA[MAXW];       // bow x, bow z, heading, speed
 uniform vec4 uWakeB[MAXW];       // length, beam, strength, type (0 ship, 1 small boat, 2 torpedo track)
-uniform vec4 uWakeC[MAXW];       // entry, run (fractions of the length), -, -
+uniform vec4 uWakeC[MAXW];       // entry, run (fractions of the length), track life (s, type 2), -
 uniform vec4 uPoolP[MAXP];       // light position xyz, cos outer
 uniform vec4 uPoolD[MAXP];       // direction xyz, cos inner
 uniform vec4 uPoolC[MAXP];       // colour rgb * intensity, range
@@ -198,28 +198,28 @@ void main() {
     float behind = sArc - Ls;            // metres behind the stern
     if (typ > 1.5) {
       // torpedo / periscope track: a line of bubbles
-      float w = 0.5 + sArc * 0.01;
-      float bub = smoothstep(w, 0.0, best) * (1.0 - smoothstep(20.0, 60.0, sAge));
+      float w = 0.3 + sArc * 0.03;
+      float bub = smoothstep(w, 0.0, best) * (1.0 - smoothstep(uWakeC[i].z * 0.2, uWakeC[i].z, sAge));
       float dots = step(0.45, vn(vec2(sArc * 1.6, best * 3.0) - vec2(uTime * 2.0, 0.0)));
       wakeFoam = max(wakeFoam, bub * (0.35 + 0.65 * dots) * str);
-      slick = max(slick, smoothstep(w * 2.5, 0.0, best) * 0.5 * (1.0 - smoothstep(10.0, 80.0, sAge)));
+      slick = max(slick, smoothstep(w * 2.5, 0.0, best) * 0.4 * (1.0 - smoothstep(4.0, 30.0, sAge)));
       continue;
     }
-    // turbulent wake behind the stern
-    float wk = Bm * (0.45 + 0.018 * max(behind, 0.0)) ;
-    float decay = exp(-max(behind, 0.0) / (Ls * 2.2 + 60.0)) * smoothstep(-Ls * 0.15, Ls * 0.05, behind);
+    // turbulent wake behind the stern: a foaming band that widens slowly, then a long smooth slick
+    float sp2 = clamp(spd / 8.0, 0.0, 1.5);
+    float wk = Bm * (0.5 + 0.0045 * max(behind, 0.0));
+    float decay = exp(-max(behind, 0.0) / (Ls * 2.4 + 15.0)) * smoothstep(-Ls * 0.15, Ls * 0.05, behind);
     float n2 = fbm(vec2(sArc * 0.08, best * 0.25) - vec2(uTime * 0.15, 0.0));
     float turb = smoothstep(wk, wk * 0.25, best) * decay;
-    float sp2 = clamp(spd / 8.0, 0.0, 1.5);
     wakeFoam = max(wakeFoam, smoothstep(0.35, 0.75, turb * (0.55 + 0.9 * n2)) * sp2 * str);
-    slick = max(slick, smoothstep(wk * 2.6, wk * 0.6, best) * exp(-max(behind, 0.0) / (Ls * 8.0 + 400.0)) * smoothstep(-Ls * 0.2, 0.0, behind) * min(sp2, 1.0));
-    // Kelvin arms from the bow (19.5 degrees)
+    slick = max(slick, smoothstep(wk * 1.6, wk * 0.5, best) * exp(-max(behind, 0.0) / (Ls * 9.0 + 60.0)) * smoothstep(-Ls * 0.2, 0.0, behind) * min(sp2 * sp2 * 1.5, 1.0) * (typ > 0.5 ? 0.5 : 0.8));
+    // Kelvin arms from the bow (19.5 degrees): lines of short broken crests
     float arm = Bm * 0.5 + sArc * 0.354;
-    float aw = 0.6 + sArc * 0.028;
-    float ka = smoothstep(aw, 0.0, abs(best - arm)) * exp(-sArc / (Ls * 3.0 + 80.0)) * smoothstep(0.0, Ls * 0.1, sArc);
+    float aw = 0.5 + sArc * 0.012;
+    float ka = smoothstep(aw, 0.0, abs(best - arm)) * exp(-sArc / (Ls * 1.6 + 20.0)) * smoothstep(0.0, Ls * 0.1, sArc);
     float n3 = vn(vec2(sArc * 0.35, best * 0.8 + sSide * 7.0) + uTime * vec2(0.4, 0.0));
-    wakeFoam = max(wakeFoam, ka * smoothstep(0.3, 0.8, n3) * sp2 * str * 0.8);
-    slick = max(slick, ka * 0.6 * min(sp2, 1.0));
+    wakeFoam = max(wakeFoam, ka * smoothstep(0.3, 0.8, n3) * sp2 * sp2 * str * 0.8);
+    slick = max(slick, ka * 0.25 * min(sp2 * sp2, 1.0));
   }
   // flatter water in the slick
   N = normalize(mix(N, vec3(0.0, 1.0, 0.0), slick * 0.55));
@@ -246,46 +246,53 @@ void main() {
   }
   N = normalize(mix(N, vec3(0.0, 1.0, 0.0), blast * 0.8));
 
-  // ---- shading
+  // ---- shading: sky reflection over a dark body, then inked into a few hand-drawn tones
   vec3 L = normalize(uSun);
   vec3 R = reflect(-V, N);
   R.y = abs(R.y) * 0.9 + 0.02;
-  float fres = 0.03 + 0.97 * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0);
-  vec3 skyR = mix(uSky, uSkyTop, pow(clamp(R.y, 0.0, 1.0), 0.45));
+  float ndv = clamp(dot(N, V), 0.0, 1.0);
+  float fres = 0.08 + 0.92 * pow(1.0 - ndv, 3.4);
+  vec3 skyR = mix(uSky, uSkyTop, pow(clamp(R.y, 0.0, 1.0), 0.5));
   float sd = max(dot(R, L), 0.0);
-  skyR += uSunCol * (pow(sd, 10.0) * 0.35 + pow(sd, 3.0) * 0.1) * (1.0 - uNight * 0.5);
+  skyR += uSunCol * pow(sd, 16.0) * 0.3 * (1.0 - uNight * 0.5);
   float ndl = max(dot(N, L), 0.0);
-  float lit = (0.55 + 0.45 * ndl) * clamp(uLightScale, 0.4, 2.5);
-  vec3 body = uDeep * lit;
-  body += uShallow * smoothstep(-0.1, 0.9, crest) * 0.35 * (0.4 + 0.6 * ndl);
+  float lit = (0.6 + 0.4 * ndl) * clamp(uLightScale, 0.4, 2.5);
+  vec3 body = uDeep * lit + uShallow * smoothstep(0.0, 1.0, crest) * 0.3 * (0.5 + 0.5 * ndl);
   vec3 col = mix(body, skyR, fres);
   // brighten the blast disc (pressure wave flattens and whitens the water)
   col = mix(col, uSky * 1.1 + 0.05, blast * 0.5);
 
-  // posterise into hand-inked bands
+  // posterise relative to the water's own mid tone: trough / body / sky-lit face / glare
+  float near = 1.0 - smoothstep(40.0, 420.0, dist);
   float l = luma(col);
-  float wob = (vn(vQ * 0.35 + 3.1) - 0.5) * 0.35;
-  float lp = sqrt(max(l, 0.0)) * 5.0 + wob;
-  float fl = floor(lp);
-  float q = (fl + smoothstep(0.4, 0.6, lp - fl)) / 5.0;
-  col *= mix(1.0, (q * q) / max(l, 1e-4), 0.55);
+  float lref = max(luma(mix(uDeep * lit, uSky, 0.35)), 1e-3);
+  float tq = l / lref;
+  float wob = (vn(vQ * vec2(0.08, 0.3) + 3.1) - 0.5) * 0.3 + (vn(vQ * 1.3) - 0.5) * 0.12;
+  float tb = tq + wob * 0.6;
+  float q = tb < 0.6 ? 0.32 : tb < 1.02 ? 0.8 : tb < 1.6 ? 1.22 : 1.55;
+  float e0 = smoothstep(0.56, 0.6, tb) * step(tb, 0.6), e1 = smoothstep(0.98, 1.02, tb) * step(0.6, tb) * step(tb, 1.02), e2 = smoothstep(1.56, 1.6, tb) * step(1.02, tb) * step(tb, 1.6);
+  q = mix(q, tb < 0.6 ? 0.8 : tb < 1.02 ? 1.22 : 1.55, max(max(e0, e1), e2) * 0.5);
+  // at grazing view angles the bands stretch into streaks: ease the posterisation off there
+  float graze = mix(0.3, 1.0, smoothstep(0.004, 0.07, V.y));
+  col *= mix(1.0, q / max(tq, 1e-3), mix(0.45, 0.9, near) * graze);
 
-  // inked wave backs and hatched troughs near the camera
+  // inked backs of the steepest waves and hatching in the troughs, near the camera
   float tilt = dot(N, V) - V.y;
-  float near = 1.0 - smoothstep(60.0, 260.0, dist);
-  float back = smoothstep(-0.05, -0.2, tilt) * near * uInk;
-  float hatchD = smoothstep(0.0, -0.25, tilt) * near;
-  float ht = tam(vQ * vec2(0.9, 0.35), hatchD) * (1.0 - smoothstep(0.03, 0.12, foot));
-  col = mix(col, vec3(0.01, 0.012, 0.016), clamp(back * 0.55 + ht * 0.45 * uInk, 0.0, 0.85));
+  float nearI = 1.0 - smoothstep(25.0, 160.0, dist);
+  float back = smoothstep(-0.16, -0.32, tilt) * nearI * uInk;
+  float ht = tam(vec2(dot(vQ, uW[1].xy) * 0.25, dot(vQ, vec2(-uW[1].y, uW[1].x)) * 1.1), smoothstep(0.7, 0.3, tq) * 0.8) * (1.0 - smoothstep(0.03, 0.1, foot)) * nearI;
+  float grazeI = smoothstep(0.03, 0.14, V.y);
+  col = mix(col, vec3(0.012, 0.014, 0.02), clamp(back * 0.6 + ht * 0.35 * uInk, 0.0, 0.8) * grazeI);
 
   // whitecaps (wave Jacobian) and storm streaks
   vec2 wq = vQ;
   float brk = fbm(wq * 0.35 + vec2(uTime * 0.05, 0.0));
   float cap = smoothstep(uFoamJ, uFoamJ - 0.28, J) * smoothstep(0.35, 0.65, brk + crest * 0.15);
+  cap = max(cap, uStorm * smoothstep(0.55, 0.8, crest) * smoothstep(0.45, 0.7, fbm(wq * 0.12 - uTime * 0.03)));
   float streak = 0.0;
   if (uStorm > 0.0) {
     vec2 sp = vec2(dot(wq, normalize(uW[0].xy)) * 0.04, dot(wq, vec2(-uW[0].y, uW[0].x)) * 0.5);
-    streak = smoothstep(0.62, 0.8, fbm(sp + vec2(uTime * 0.02, 0.0))) * uStorm * (1.0 - smoothstep(150.0, 600.0, dist));
+    streak = smoothstep(0.58, 0.78, fbm(sp + vec2(uTime * 0.02, 0.0))) * smoothstep(0.3, 0.7, fbm(wq * 0.05 + 11.0)) * uStorm * (1.0 - smoothstep(200.0, 700.0, dist));
   }
   float foam = clamp(cap * uFoam + streak * 0.6 + wakeFoam + ringFoam, 0.0, 1.0);
   foam *= 1.0 - smoothstep(0.35, 1.6, foot * 0.25);
@@ -293,9 +300,9 @@ void main() {
   col = mix(col, foamCol, smoothstep(0.25, 0.55, foam));
 
   // sun / moon glitter: hard broken strokes
-  float sp = pow(sd, 700.0) + pow(sd, 90.0) * 0.12;
-  float brokenG = vn(vec2(dot(vQ, vec2(0.7, 0.7)) * 1.3, dot(vQ, vec2(-0.7, 0.7)) * 5.0) + uTime * 0.6);
-  float gl = smoothstep(0.2, 0.34, sp * (0.7 + 0.6 * brokenG)) * uGlitter;
+  float sp = pow(sd, 900.0) + pow(sd, 160.0) * 0.06;
+  float brokenG = vn(vec2(dot(vQ, vec2(0.7, 0.7)) * 1.3, dot(vQ, vec2(-0.7, 0.7)) * 5.0) + uTime * 0.6) * 0.6 + vn(vQ * 3.3 - uTime * 0.9) * 0.4;
+  float gl = smoothstep(0.26, 0.42, sp * (0.55 + 0.8 * brokenG)) * uGlitter;
   col += uSunCol * gl * (1.2 + 1.5 * uNight);
 
   // searchlight pools on the water
@@ -317,9 +324,9 @@ void main() {
     if (i >= uLampN) break;
     vec3 lp3 = uLampP[i].xyz;
     vec3 Ld = normalize(lp3 - P);
-    float s2 = pow(max(dot(reflect(-V, N), Ld), 0.0), 220.0 / (1.0 + uLampP[i].w));
+    float s2 = pow(max(dot(reflect(-V, N), Ld), 0.0), 2600.0 / (1.0 + uLampP[i].w));
     float hz = distance(P.xz, lp3.xz);
-    col += uLampC[i].rgb * smoothstep(0.05, 0.25, s2) * (0.6 + 0.4 * vn(vQ * 3.0 + uTime)) / (1.0 + hz * 0.004);
+    col += uLampC[i].rgb * smoothstep(0.3, 0.6, s2) * step(0.5, vn(vQ * 2.2 + uTime * 1.5)) * 0.8 / (1.0 + hz * 0.006);
   }
   // fog
   float fogF = 1.0 - exp(-uFogDensity * uFogDensity * vDist * vDist);
@@ -424,7 +431,9 @@ export function sea(o = {}) {
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = false;
   mesh.frustumCulled = false;
-  mesh.onBeforeRender = (renderer, scene, camera) => { uniforms.uHorizonR.value = (camera.far || 900) * 0.95; };
+  // follow mode: pull far vertices inside the far plane so the sea reaches the true horizon
+  // (square grids of other sets keep the plain far-plane clip: their coarse edge cells would smear)
+  mesh.onBeforeRender = (renderer, scene, camera) => { uniforms.uHorizonR.value = follow ? (camera.far || 900) * 0.95 : 1e7; };
   const flow = uniforms.uFlow.value;
   // CPU copy of the wave height (for floating ships), same components as the vertex stage
   function waveAt(x, z, t) {
@@ -453,8 +462,8 @@ export function sea(o = {}) {
       const i = nWake++;
       uniforms.uWakeN.value = nWake;
       return {
-        set(track, bx, bz, heading, speed, length, beam, strength = 1, type = 0, entry = 0.35, run = 0.3) {
-          uniforms.uWakeC.value[i].set(entry, run, 0, 0);
+        set(track, bx, bz, heading, speed, length, beam, strength = 1, type = 0, entry = 0.35, run = 0.3, life = 30) {
+          uniforms.uWakeC.value[i].set(entry, run, life, 0);
           for (let j = 0; j < K; j++) { const p = track[j]; uniforms.uTrack.value[i * K + j].set(p[0], p[1], p[2], p[3]); }
           uniforms.uWakeA.value[i].set(bx, bz, heading, speed);
           uniforms.uWakeB.value[i].set(length, beam, strength, type);

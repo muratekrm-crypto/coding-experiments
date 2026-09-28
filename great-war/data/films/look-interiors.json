@@ -1,47 +1,1386 @@
 {
-  "id": "look-interiors",
-  "grade": "lamp",
-  "cast": {
-    "berchtold": {"name": {"en": "Berchtold", "tr": "Berchtold"}, "coat": "#1c1c20", "trousers": "#26262a", "skirt": "frock", "collar": "wing", "shirtFront": "#e0dcd0", "tie": "#101012", "mustache": "thin", "hair": "parted", "hairColor": "#6a6a66", "face": {"age": 0.4, "long": 1.05, "width": 0.95}},
-    "hoyos": {"name": {"en": "Hoyos", "tr": "Hoyos"}, "coat": "#2a2a30", "trousers": "#2a2a30", "skirt": "jacket", "collar": "wing", "shirtFront": "#e0dcd0", "tie": "#301818", "mustache": "full", "hair": "short", "hairColor": "#3a2a1c"},
-    "conrad": {"name": {"en": "Conrad", "tr": "Conrad"}, "coat": "#7d8790", "skirt": "tunic", "belt": false, "collar": "high", "mustache": "full", "hair": "short", "hairColor": "#b8b4ac", "tallBoots": false},
-    "pasic": {"name": {"en": "Pašić", "tr": "Paşiç"}, "coat": "#1c1c20", "skirt": "frock", "collar": "wing", "shirtFront": "#d8d4c8", "tie": "#101012", "mustache": "full", "beard": "long", "hair": "receding", "hairColor": "#e0dcd4", "face": {"age": 0.8}},
-    "giesl": {"name": {"en": "Giesl", "tr": "Giesl"}, "coat": "#18181c", "skirt": "frock", "collar": "wing", "shirtFront": "#e0dcd0", "tie": "#101012", "mustache": "full", "hair": "short", "hairColor": "#4a4038"},
-    "kaiser": {"name": {"en": "Wilhelm II", "tr": "II. Wilhelm"}, "coat": "#5f6358", "skirt": "tunic", "collar": "high", "mustache": "upturned", "hair": "parted", "hairColor": "#8a8070", "epaulettes": true, "tallBoots": true},
-    "clerk": {"name": {"en": "Clerk", "tr": "Memur"}, "coat": "#c8c2b4", "trousers": "#2a2a2a", "skirt": "jacket", "collar": "wing", "mustache": "full", "hair": "short", "hairColor": "#2a211b"},
-    "general": {"name": {"en": "General", "tr": "General"}, "coat": "#5f6358", "skirt": "tunic", "belt": true, "collar": "high", "mustache": "full", "hair": "bald", "hairColor": "#8a8a84", "tallBoots": true, "build": 1.15},
-    "staff": {"name": {"en": "Staff officer", "tr": "Kurmay"}, "coat": "#5f6358", "skirt": "tunic", "belt": true, "collar": "high", "mustache": "thin", "hair": "parted", "tallBoots": true},
-    "enver": {"name": {"en": "Enver", "tr": "Enver"}, "coat": "#75694a", "skirt": "tunic", "belt": true, "hat": "kalpak", "mustache": "upturned", "breeches": true, "tallBoots": true, "collar": "high", "epaulettes": true},
-    "wangenheim": {"name": {"en": "Wangenheim", "tr": "Wangenheim"}, "coat": "#1a1a1e", "skirt": "frock", "collar": "wing", "shirtFront": "#e0dcd0", "tie": "#101012", "mustache": "full", "hair": "bald", "hairColor": "#8a7a6a", "build": 1.15, "face": {"age": 0.3}}
+ "id": "look-interiors",
+ "grade": "lamp",
+ "cast": {
+  "berchtold": {
+   "name": {
+    "en": "Berchtold",
+    "tr": "Berchtold"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#26262a",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "mustache": "thin",
+   "hair": "parted",
+   "hairColor": "#6a6a66",
+   "face": {
+    "age": 0.4,
+    "long": 1.05,
+    "width": 0.95
+   }
   },
-  "shots": [
-    {"dur": 3, "set": {"type": "room", "style": "ministry", "time": "night"},
-     "actors": [{"id": "berchtold", "at": [0, -2.3], "face": 0, "pose": "sit_write"}, {"id": "conrad", "at": [-3.7, 1.9], "face": -90, "pose": "behind"}],
-     "cam": {"type": "medium", "on": "berchtold", "angle": 25, "elev": -4}},
-    {"dur": 3, "set": {"type": "room", "style": "ministry", "time": "day"},
-     "actors": [{"id": "berchtold", "at": [-2.2, 0.4], "face": 80, "pose": "speak", "lookAt": "hoyos"}, {"id": "hoyos", "at": [-1.1, 0.2], "face": -100, "pose": "behind", "lookAt": "berchtold"}],
-     "subs": [{"t": 0.2, "d": 2.6, "who": "berchtold", "en": "Vienna expects an answer by Saturday.", "tr": "Viyana cumartesiye kadar yanıt bekliyor."}],
-     "cam": {"type": "two", "on": "berchtold", "with": "hoyos", "angle": 20, "elev": 2}},
-    {"dur": 3, "set": {"type": "room", "style": "balkan", "time": "day", "view": "city"},
-     "actors": [{"id": "giesl", "at": [-0.9, 0.6], "face": 60, "pose": "stand", "lookAt": "pasic"}, {"id": "pasic", "at": [0.9, -0.3], "face": -110, "pose": "speak", "lookAt": "giesl"}],
-     "cam": {"type": "wide", "on": "pasic", "angle": -40, "elev": 6}},
-    {"dur": 3, "set": {"type": "room", "style": "cabinet", "time": "night", "view": "river"},
-     "actors": [{"id": "pasic", "at": [0, -3.45], "face": 0, "pose": "read"}, {"id": "hoyos", "at": [0.78, -1.3], "face": -90, "pose": "sit_lean"}, {"id": "berchtold", "at": [-0.78, 0.3], "face": 90, "pose": "sit_write"}],
-     "cam": {"type": "wide", "on": "pasic", "angle": 0, "elev": 10}},
-    {"dur": 3, "set": {"type": "room", "style": "palace_study", "time": "day"},
-     "actors": [{"id": "kaiser", "at": [0, -1.25], "face": 0, "pose": "read"}],
-     "cam": {"type": "medium", "on": "kaiser", "angle": -30, "elev": 2}},
-    {"dur": 3, "set": {"type": "room", "style": "telegraph", "time": "day"},
-     "actors": [{"id": "clerk", "at": [-1.75, 0.1], "face": -90, "pose": "sit_write"}],
-     "cam": {"type": "medium", "on": "clerk", "angle": 50, "elev": 4}},
-    {"dur": 3, "set": {"type": "room", "style": "farmhouse", "time": "night"},
-     "actors": [{"id": "general", "at": [0.2, -0.95], "face": 0, "pose": "lean_table"}, {"id": "staff", "at": [1.25, 0.4], "face": -130, "pose": "point"}],
-     "cam": {"type": "two", "on": "general", "with": "staff", "angle": 25, "elev": 6}},
-    {"dur": 3, "set": {"type": "room", "style": "legation", "time": "day"},
-     "actors": [{"id": "pasic", "at": [0.2, 0.8], "face": 180, "pose": "stand"}],
-     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [2.6, 1.7, 4.3], "look": [-0.6, 1.5, -3], "fov": 38}, {"t": 3, "pos": [2.4, 1.7, 4.2], "look": [-0.6, 1.5, -3], "fov": 38}]}},
-    {"dur": 3, "set": {"type": "room", "style": "office", "time": "dusk"},
-     "actors": [{"id": "enver", "at": [-0.9, 0.5], "face": 60, "pose": "behind", "lookAt": "wangenheim"}, {"id": "wangenheim", "at": [0.6, 0.9], "face": -110, "pose": "speak", "lookAt": "enver"}],
-     "cam": {"type": "two", "on": "enver", "with": "wangenheim", "angle": 20, "elev": 2}}
-  ]
+  "hoyos": {
+   "name": {
+    "en": "Hoyos",
+    "tr": "Hoyos"
+   },
+   "coat": "#2a2a30",
+   "trousers": "#2a2a30",
+   "skirt": "jacket",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#301818",
+   "mustache": "full",
+   "hair": "short",
+   "hairColor": "#3a2a1c"
+  },
+  "conrad": {
+   "name": {
+    "en": "Conrad",
+    "tr": "Conrad"
+   },
+   "coat": "#7d8790",
+   "skirt": "tunic",
+   "belt": false,
+   "collar": "high",
+   "mustache": "full",
+   "hair": "short",
+   "hairColor": "#b8b4ac",
+   "tallBoots": false
+  },
+  "pasic": {
+   "name": {
+    "en": "Pašić",
+    "tr": "Paşiç"
+   },
+   "coat": "#1c1c20",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#d8d4c8",
+   "tie": "#101012",
+   "mustache": "full",
+   "beard": "long",
+   "hair": "receding",
+   "hairColor": "#e0dcd4",
+   "face": {
+    "age": 0.8
+   }
+  },
+  "giesl": {
+   "name": {
+    "en": "Giesl",
+    "tr": "Giesl"
+   },
+   "coat": "#18181c",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "mustache": "full",
+   "hair": "short",
+   "hairColor": "#4a4038"
+  },
+  "kaiser": {
+   "name": {
+    "en": "Wilhelm II",
+    "tr": "II. Wilhelm"
+   },
+   "coat": "#5f6358",
+   "skirt": "tunic",
+   "collar": "high",
+   "mustache": "upturned",
+   "hair": "parted",
+   "hairColor": "#8a8070",
+   "epaulettes": true,
+   "tallBoots": true
+  },
+  "clerk": {
+   "name": {
+    "en": "Clerk",
+    "tr": "Memur"
+   },
+   "coat": "#c8c2b4",
+   "trousers": "#2a2a2a",
+   "skirt": "jacket",
+   "collar": "wing",
+   "mustache": "full",
+   "hair": "short",
+   "hairColor": "#2a211b"
+  },
+  "general": {
+   "name": {
+    "en": "General",
+    "tr": "General"
+   },
+   "coat": "#5f6358",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "mustache": "full",
+   "hair": "bald",
+   "hairColor": "#8a8a84",
+   "tallBoots": true,
+   "build": 1.15
+  },
+  "staff": {
+   "name": {
+    "en": "Staff officer",
+    "tr": "Kurmay"
+   },
+   "coat": "#5f6358",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "mustache": "thin",
+   "hair": "parted",
+   "tallBoots": true
+  },
+  "enver": {
+   "name": {
+    "en": "Enver",
+    "tr": "Enver"
+   },
+   "coat": "#75694a",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "kalpak",
+   "mustache": "upturned",
+   "breeches": true,
+   "tallBoots": true,
+   "collar": "high",
+   "epaulettes": true
+  },
+  "wangenheim": {
+   "name": {
+    "en": "Wangenheim",
+    "tr": "Wangenheim"
+   },
+   "coat": "#1a1a1e",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "mustache": "full",
+   "hair": "bald",
+   "hairColor": "#8a7a6a",
+   "build": 1.15,
+   "face": {
+    "age": 0.3
+   }
+  },
+  "deputy": {
+   "name": {
+    "en": "Deputy",
+    "tr": "Mebus"
+   },
+   "coat": "#1c1c20",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#d8d4c8",
+   "tie": "#101012",
+   "mustache": "full",
+   "hat": "fez"
+  },
+  "kemal": {
+   "name": {
+    "en": "Mustafa Kemal",
+    "tr": "Mustafa Kemal"
+   },
+   "coat": "#4a4a40",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "hat": "kalpak",
+   "mustache": "thin",
+   "hair": "swept"
+  },
+  "foch": {
+   "name": {
+    "en": "Foch",
+    "tr": "Foch"
+   },
+   "coat": "#3a4458",
+   "skirt": "tunic",
+   "collar": "high",
+   "mustache": "full",
+   "hair": "short",
+   "hairColor": "#c8c4bc",
+   "belt": false
+  },
+  "erzberger": {
+   "name": {
+    "en": "Erzberger",
+    "tr": "Erzberger"
+   },
+   "coat": "#1c1c20",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "mustache": "full",
+   "hair": "short"
+  },
+  "tommy": {
+   "name": {
+    "en": "Soldier",
+    "tr": "Asker"
+   },
+   "coat": "#6f6446",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "none",
+   "puttees": "#6a5e42",
+   "mustache": "full",
+   "hair": "short"
+  },
+  "tommy2": {
+   "name": {
+    "en": "Soldier",
+    "tr": "Asker"
+   },
+   "coat": "#6f6446",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "brodie",
+   "puttees": "#6a5e42",
+   "hair": "short"
+  },
+  "admiral": {
+   "name": {
+    "en": "Calthorpe",
+    "tr": "Calthorpe"
+   },
+   "coat": "#1b2230",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "mustache": "none",
+   "hair": "parted",
+   "hairColor": "#8a8a84",
+   "buttonColor": "#b08a3a"
+  },
+  "rauf": {
+   "name": {
+    "en": "Rauf Bey",
+    "tr": "Rauf Bey"
+   },
+   "coat": "#2a2a30",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "mustache": "full",
+   "hair": "short"
+  },
+  "imam": {
+   "name": {
+    "en": "Imam",
+    "tr": "İmam"
+   },
+   "coat": "#3a3a2e",
+   "skirt": "greatcoat",
+   "hat": "turban",
+   "beard": "full",
+   "mustache": "full",
+   "hairColor": "#c8c4bc"
+  },
+  "nurse": {
+   "name": {
+    "en": "Nurse",
+    "tr": "Hemşire"
+   },
+   "sex": "f",
+   "coat": "#d8d4c8",
+   "skirt": "frock",
+   "hat": "nurse",
+   "hair": "bun"
+  },
+  "doctor": {
+   "name": {
+    "en": "Doctor",
+    "tr": "Doktor"
+   },
+   "coat": "#75694a",
+   "skirt": "tunic",
+   "belt": true,
+   "mustache": "full",
+   "hair": "short",
+   "hat": "kalpak"
+  }
+ },
+ "shots": [
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "night"
+   },
+   "actors": [
+    {
+     "id": "berchtold",
+     "at": [
+      0,
+      -2.3
+     ],
+     "face": 0,
+     "pose": "sit_write"
+    },
+    {
+     "id": "conrad",
+     "at": [
+      -3.7,
+      1.9
+     ],
+     "face": -90,
+     "pose": "behind"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "berchtold",
+    "angle": 25,
+    "elev": -4
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "berchtold",
+     "at": [
+      -2.2,
+      0.4
+     ],
+     "face": 80,
+     "pose": "speak",
+     "lookAt": "hoyos"
+    },
+    {
+     "id": "hoyos",
+     "at": [
+      -1.1,
+      0.2
+     ],
+     "face": -100,
+     "pose": "behind",
+     "lookAt": "berchtold"
+    }
+   ],
+   "subs": [
+    {
+     "t": 0.2,
+     "d": 2.6,
+     "who": "berchtold",
+     "en": "Vienna expects an answer by Saturday.",
+     "tr": "Viyana cumartesiye kadar yanıt bekliyor."
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "berchtold",
+    "with": "hoyos",
+    "angle": 20,
+    "elev": 2
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "balkan",
+    "time": "day",
+    "view": "city"
+   },
+   "actors": [
+    {
+     "id": "giesl",
+     "at": [
+      -0.9,
+      0.6
+     ],
+     "face": 60,
+     "pose": "stand",
+     "lookAt": "pasic"
+    },
+    {
+     "id": "pasic",
+     "at": [
+      0.9,
+      -0.3
+     ],
+     "face": -110,
+     "pose": "speak",
+     "lookAt": "giesl"
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "pasic",
+    "angle": -40,
+    "elev": 6
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "night",
+    "view": "river"
+   },
+   "actors": [
+    {
+     "id": "pasic",
+     "at": [
+      0,
+      -3.45
+     ],
+     "face": 0,
+     "pose": "read"
+    },
+    {
+     "id": "hoyos",
+     "at": [
+      0.78,
+      -1.3
+     ],
+     "face": -90,
+     "pose": "sit_lean"
+    },
+    {
+     "id": "berchtold",
+     "at": [
+      -0.78,
+      0.3
+     ],
+     "face": 90,
+     "pose": "sit_write"
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "pasic",
+    "angle": 0,
+    "elev": 10
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "kaiser",
+     "at": [
+      0,
+      -1.25
+     ],
+     "face": 0,
+     "pose": "read"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "kaiser",
+    "angle": -30,
+    "elev": 2
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "telegraph",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "clerk",
+     "at": [
+      -1.75,
+      0.1
+     ],
+     "face": -90,
+     "pose": "sit_write"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "clerk",
+    "angle": 50,
+    "elev": 4
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "farmhouse",
+    "time": "night"
+   },
+   "actors": [
+    {
+     "id": "general",
+     "at": [
+      0.2,
+      -0.95
+     ],
+     "face": 0,
+     "pose": "lean_table"
+    },
+    {
+     "id": "staff",
+     "at": [
+      1.25,
+      0.4
+     ],
+     "face": -130,
+     "pose": "point"
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "general",
+    "with": "staff",
+    "angle": 25,
+    "elev": 6
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "legation",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "pasic",
+     "at": [
+      0.2,
+      0.8
+     ],
+     "face": 180,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.6,
+       1.7,
+       4.3
+      ],
+      "look": [
+       -0.6,
+       1.5,
+       -3
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       2.4,
+       1.7,
+       4.2
+      ],
+      "look": [
+       -0.6,
+       1.5,
+       -3
+      ],
+      "fov": 38
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "office",
+    "time": "dusk"
+   },
+   "actors": [
+    {
+     "id": "enver",
+     "at": [
+      -0.9,
+      0.5
+     ],
+     "face": 60,
+     "pose": "behind",
+     "lookAt": "wangenheim"
+    },
+    {
+     "id": "wangenheim",
+     "at": [
+      0.6,
+      0.9
+     ],
+     "face": -110,
+     "pose": "speak",
+     "lookAt": "enver"
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "enver",
+    "with": "wangenheim",
+    "angle": 20,
+    "elev": 2
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "reichstag",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "berchtold",
+     "at": [
+      0,
+      -4.8
+     ],
+     "face": 0,
+     "pose": "orate",
+     "y": 0.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4.2,
+       2.6,
+       3.2
+      ],
+      "look": [
+       0,
+       1.8,
+       -5.5
+      ],
+      "fov": 42
+     },
+     {
+      "t": 3,
+      "pos": [
+       4.0,
+       2.6,
+       3.0
+      ],
+      "look": [
+       0,
+       1.8,
+       -5.5
+      ],
+      "fov": 42
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "tbmm",
+    "time": "night"
+   },
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      0,
+      -4.1
+     ],
+     "face": 0,
+     "pose": "orate",
+     "y": 0.5
+    },
+    {
+     "id": "deputy",
+     "at": [
+      -1.8,
+      -0.6
+     ],
+     "face": 180,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.6,
+       2.0,
+       5.8
+      ],
+      "look": [
+       0,
+       1.4,
+       -4
+      ],
+      "fov": 40
+     },
+     {
+      "t": 3,
+      "pos": [
+       2.4,
+       2.0,
+       5.6
+      ],
+      "look": [
+       0,
+       1.4,
+       -4
+      ],
+      "fov": 40
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "hall",
+    "time": "day",
+    "treaty": true
+   },
+   "actors": [
+    {
+     "id": "foch",
+     "at": [
+      2.6,
+      -1.0
+     ],
+     "face": -90,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.2,
+       2.2,
+       20
+      ],
+      "look": [
+       -0.5,
+       3.2,
+       -10
+      ],
+      "fov": 42
+     },
+     {
+      "t": 3,
+      "pos": [
+       3.2,
+       2.2,
+       19
+      ],
+      "look": [
+       -0.5,
+       3.2,
+       -10
+      ],
+      "fov": 42
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "mosque",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "imam",
+     "at": [
+      0,
+      -5.5
+     ],
+     "face": 0,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.0,
+       1.7,
+       6.5
+      ],
+      "look": [
+       0,
+       3.2,
+       -6
+      ],
+      "fov": 46
+     },
+     {
+      "t": 3,
+      "pos": [
+       2.8,
+       1.7,
+       6.3
+      ],
+      "look": [
+       0,
+       3.3,
+       -6
+      ],
+      "fov": 46
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "carriage",
+    "time": "night",
+    "layout": "conference",
+    "view": "forest"
+   },
+   "actors": [
+    {
+     "id": "foch",
+     "at": [
+      0.55,
+      -0.5
+     ],
+     "face": -90,
+     "pose": "sit"
+    },
+    {
+     "id": "erzberger",
+     "at": [
+      -0.55,
+      -0.1
+     ],
+     "face": 90,
+     "pose": "sit_write"
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "foch",
+    "with": "erzberger",
+    "angle": 30,
+    "elev": 6
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "dugout",
+    "time": "night"
+   },
+   "actors": [
+    {
+     "id": "tommy",
+     "at": [
+      -0.55,
+      -1.2
+     ],
+     "face": 90,
+     "pose": "sit_lean"
+    },
+    {
+     "id": "tommy2",
+     "at": [
+      0.5,
+      0.4
+     ],
+     "face": -130,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "tommy",
+    "with": "tommy2",
+    "angle": 20,
+    "elev": 4
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "cabin",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "admiral",
+     "at": [
+      0.75,
+      -0.3
+     ],
+     "face": -90,
+     "pose": "sit"
+    },
+    {
+     "id": "rauf",
+     "at": [
+      -0.75,
+      0.3
+     ],
+     "face": 90,
+     "pose": "read"
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "admiral",
+    "with": "rauf",
+    "angle": 25,
+    "elev": 5
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "ward",
+    "time": "night"
+   },
+   "actors": [
+    {
+     "id": "nurse",
+     "at": [
+      0.4,
+      2.0
+     ],
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "id": "doctor",
+     "at": [
+      -0.6,
+      0.6
+     ],
+     "face": 90,
+     "pose": "slump"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.5,
+       1.7,
+       7.4
+      ],
+      "look": [
+       -0.5,
+       1.2,
+       -4
+      ],
+      "fov": 40
+     },
+     {
+      "t": 3,
+      "pos": [
+       1.3,
+       1.7,
+       7.3
+      ],
+      "look": [
+       -0.5,
+       1.2,
+       -4
+      ],
+      "fov": 40
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "cafe",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "hoyos",
+     "at": [
+      -2.3,
+      -1.4
+     ],
+     "face": 60,
+     "pose": "sit"
+    },
+    {
+     "id": "giesl",
+     "at": [
+      -1.1,
+      -0.6
+     ],
+     "face": -120,
+     "pose": "speak"
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "hoyos",
+    "with": "giesl",
+    "angle": 25,
+    "elev": 4
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "study",
+    "time": "day",
+    "trophies": true
+   },
+   "actors": [
+    {
+     "id": "conrad",
+     "at": [
+      0.4,
+      0.6
+     ],
+     "face": -120,
+     "pose": "attention"
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "conrad",
+    "angle": 30,
+    "elev": 4
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "salon",
+    "time": "night"
+   },
+   "actors": [
+    {
+     "id": "general",
+     "at": [
+      -0.4,
+      -1.3
+     ],
+     "face": 0,
+     "pose": "lean_table"
+    },
+    {
+     "id": "staff",
+     "at": [
+      0.9,
+      -0.5
+     ],
+     "face": -100,
+     "pose": "speak"
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "general",
+    "with": "staff",
+    "angle": 20,
+    "elev": 5
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "palace",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "kaiser",
+     "at": [
+      0,
+      1.0
+     ],
+     "face": 180,
+     "pose": "attention"
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "kaiser",
+    "angle": 160,
+    "elev": 8
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night"
+   },
+   "actors": [
+    {
+     "id": "general",
+     "at": [
+      -0.3,
+      -1.1
+     ],
+     "face": 10,
+     "pose": "lean_table"
+    },
+    {
+     "id": "staff",
+     "at": [
+      1.2,
+      0.2
+     ],
+     "face": -110,
+     "pose": "point"
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "general",
+    "with": "staff",
+    "angle": 25,
+    "elev": 8
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "crypt",
+    "time": "night"
+   },
+   "actors": [
+    {
+     "id": "hoyos",
+     "at": [
+      0,
+      1.6
+     ],
+     "face": 180,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.2,
+       1.6,
+       4.0
+      ],
+      "look": [
+       0,
+       0.8,
+       -2
+      ],
+      "fov": 42
+     },
+     {
+      "t": 3,
+      "pos": [
+       1.1,
+       1.6,
+       3.9
+      ],
+      "look": [
+       0,
+       0.8,
+       -2
+      ],
+      "fov": 42
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "corridor",
+    "time": "night"
+   },
+   "actors": [
+    {
+     "id": "hoyos",
+     "at": [
+      0.3,
+      -4
+     ],
+     "face": 180,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.6,
+       1.7,
+       9.2
+      ],
+      "look": [
+       0,
+       1.5,
+       -6
+      ],
+      "fov": 40
+     },
+     {
+      "t": 3,
+      "pos": [
+       0.6,
+       1.7,
+       9.0
+      ],
+      "look": [
+       0,
+       1.5,
+       -6
+      ],
+      "fov": 40
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "bedroom",
+    "time": "night"
+   },
+   "actors": [
+    {
+     "id": "hoyos",
+     "at": [
+      0.9,
+      -1.75
+     ],
+     "face": 180,
+     "pose": "sit_write"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "hoyos",
+    "angle": 40,
+    "elev": 4
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "kahvehane",
+    "time": "dusk"
+   },
+   "actors": [
+    {
+     "id": "deputy",
+     "at": [
+      -1.0,
+      0.2
+     ],
+     "face": 60,
+     "pose": "sit"
+    },
+    {
+     "id": "doctor",
+     "at": [
+      0.3,
+      0.9
+     ],
+     "face": -120,
+     "pose": "speak"
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "deputy",
+    "with": "doctor",
+    "angle": 20,
+    "elev": 4
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "schoolroom",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "general",
+     "at": [
+      1.2,
+      -2.6
+     ],
+     "face": 0,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "general",
+    "angle": 0,
+    "elev": 8
+   }
+  }
+ ]
 }

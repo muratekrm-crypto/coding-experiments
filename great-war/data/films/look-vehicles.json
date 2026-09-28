@@ -1,0 +1,1153 @@
+{
+ "id": "look-vehicles",
+ "title": {
+  "en": "Vehicles and animals look test"
+ },
+ "grade": "day",
+ "cast": {
+  "ff": {
+   "name": {
+    "en": "Franz Ferdinand"
+   },
+   "coat": "#c8c4b4",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "peaked",
+   "hatColor": "#2a3450",
+   "mustache": "handlebar",
+   "epaulettes": true,
+   "medals": 3
+  },
+  "soph": {
+   "name": {
+    "en": "Sophie"
+   },
+   "sex": "f",
+   "coat": "#e0dcd0",
+   "skirt": "dress",
+   "skirtColor": "#e0dcd0",
+   "hat": "womanhat",
+   "hatColor": "#f0ece4",
+   "hair": "bun"
+  },
+  "civ": {
+   "name": {
+    "en": "Giesl"
+   },
+   "coat": "#2a2a30",
+   "skirt": "frock",
+   "hat": "top",
+   "mustache": "full",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012"
+  },
+  "sentry": {
+   "coat": "#6d6a4c",
+   "skirt": "greatcoat",
+   "belt": true,
+   "hat": "papakha",
+   "tallBoots": true,
+   "beard": "short",
+   "mustache": "full",
+   "right": "rifle"
+  },
+  "poilu": {
+   "coat": "#6f8194",
+   "skirt": "greatcoat",
+   "belt": true,
+   "hat": "adrian",
+   "puttees": "#5a6a7a",
+   "mustache": "full"
+  },
+  "foch": {
+   "coat": "#2b3450",
+   "skirt": "tunic",
+   "belt": true,
+   "hat": "kepi",
+   "hatColor": "#2a2a3a",
+   "mustache": "full",
+   "tallBoots": true
+  },
+  "erz": {
+   "coat": "#1e1e22",
+   "skirt": "frock",
+   "hat": "homburg",
+   "mustache": "full"
+  }
+ },
+ "shots": [
+  {
+   "dur": 3,
+   "set": {
+    "type": "street",
+    "style": "sarajevo",
+    "time": "day",
+    "river": true,
+    "signs": [
+     "Moritz Schiller"
+    ]
+   },
+   "props": [
+    {
+     "type": "car",
+     "id": "car",
+     "path": [
+      [
+       -16,
+       1.5
+      ],
+      [
+       60,
+       1.5
+      ]
+     ],
+     "speed": 3.5,
+     "pennant": true
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 45,
+     "area": [
+      -30,
+      -9.6,
+      16,
+      -7.6
+     ],
+     "face": 0,
+     "mode": "wave"
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 18,
+     "area": [
+      -30,
+      7.0,
+      10,
+      7.9
+     ],
+     "face": 180,
+     "mode": "wave",
+     "seed": 5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -6.8,
+       1.55,
+       6.2
+      ],
+      "look": [
+       -11.0,
+       1.35,
+       1.5
+      ],
+      "fov": 34
+     },
+     {
+      "t": 3,
+      "pos": [
+       -6.3,
+       1.55,
+       6.2
+      ],
+      "look": [
+       -8.4,
+       1.35,
+       1.5
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "ff",
+     "attach": {
+      "to": "car",
+      "seat": [
+       -0.36,
+       0.85,
+       -1.22
+      ]
+     },
+     "pose": "sit_car"
+    },
+    {
+     "id": "soph",
+     "attach": {
+      "to": "car",
+      "seat": [
+       0.36,
+       0.85,
+       -1.22
+      ]
+     },
+     "pose": "sit_car"
+    }
+   ]
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "street",
+    "style": "belgrade",
+    "time": "day"
+   },
+   "props": [
+    {
+     "type": "carriage",
+     "id": "cr",
+     "path": [
+      [
+       -20,
+       2.4
+      ],
+      [
+       40,
+       2.4
+      ]
+     ],
+     "speed": 3.4,
+     "gait": "trot"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -3.5,
+       1.2,
+       8.5
+      ],
+      "look": [
+       -12.5,
+       1.4,
+       2.0
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       -3.5,
+       1.2,
+       8.5
+      ],
+      "look": [
+       -9.5,
+       1.4,
+       2.0
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "civ",
+     "at": [
+      -6.5,
+      -7.8
+     ],
+     "face": 160
+    }
+   ]
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "station",
+    "kind": "halt",
+    "snow": true,
+    "time": "night",
+    "weather": "snow",
+    "style": "petrograd"
+   },
+   "props": [
+    {
+     "type": "train",
+     "id": "tr",
+     "path": [
+      [
+       -22,
+       -5.5
+      ],
+      [
+       200,
+       -5.5
+      ]
+     ],
+     "speed": 4,
+     "accel": 0.5,
+     "livery": "imperial",
+     "cars": [
+      "imperial",
+      "saloon",
+      "saloon"
+     ],
+     "lit": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -9.5,
+       1.9,
+       -0.8
+      ],
+      "look": [
+       -22,
+       2.4,
+       -5.5
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "sentry",
+     "at": [
+      -14,
+      -2.6
+     ],
+     "y": 0.55,
+     "face": 200,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "sentry2",
+     "as": "sentry",
+     "at": [
+      -26,
+      -2.8
+     ],
+     "y": 0.55,
+     "face": 170,
+     "pose": "shoulder_arms"
+    }
+   ]
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "battlefield",
+    "ground": "chalk",
+    "time": "dusk",
+    "weather": "rain",
+    "craters": 40,
+    "clear": [
+     [
+      0,
+      0,
+      45
+     ],
+     [
+      45,
+      0,
+      45
+     ],
+     [
+      -45,
+      0,
+      45
+     ]
+    ],
+    "gunline": true
+   },
+   "props": [
+    {
+     "type": "lorry",
+     "id": "l1",
+     "path": [
+      [
+       -30,
+       0
+      ],
+      [
+       90,
+       0
+      ]
+     ],
+     "speed": 4.5,
+     "start": 0,
+     "lit": true,
+     "color": 5922918,
+     "marking": "RVF 14"
+    },
+    {
+     "type": "lorry",
+     "id": "l2",
+     "path": [
+      [
+       -30,
+       0
+      ],
+      [
+       90,
+       0
+      ]
+     ],
+     "speed": 4.5,
+     "offset": -13,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "id": "l3",
+     "path": [
+      [
+       -30,
+       0
+      ],
+      [
+       90,
+       0
+      ]
+     ],
+     "speed": 4.5,
+     "offset": -26,
+     "lit": true,
+     "color": 5922918
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -16.5,
+       0.65,
+       3.4
+      ],
+      "look": [
+       -24,
+       1.4,
+       0
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "poilu",
+     "at": [
+      -19.5,
+      -3.0
+     ],
+     "face": 20,
+     "pose": "slump"
+    },
+    {
+     "id": "poilu2",
+     "as": "poilu",
+     "at": [
+      -22.5,
+      -3.6
+     ],
+     "face": 60,
+     "pose": "stand"
+    }
+   ]
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "battlefield",
+    "ground": "somme",
+    "time": "dawn",
+    "fogAmount": 0.35
+   },
+   "props": [
+    {
+     "type": "tank",
+     "id": "t1",
+     "mark": "I",
+     "marking": "D17",
+     "path": [
+      [
+       -4,
+       18
+      ],
+      [
+       2,
+       -30
+      ]
+     ],
+     "speed": 1.3
+    },
+    {
+     "type": "tank",
+     "id": "t2",
+     "mark": "I",
+     "path": [
+      [
+       -22,
+       12
+      ],
+      [
+       -15,
+       -34
+      ]
+     ],
+     "speed": 1.2,
+     "start": 0.5
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "british16"
+     ],
+     "n": 24,
+     "area": [
+      -14,
+      18,
+      2,
+      26
+     ],
+     "face": 180,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       -40
+      ]
+     ],
+     "speed": 1.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4.5,
+       1.2,
+       7.5
+      ],
+      "look": [
+       -3,
+       1.8,
+       16
+      ],
+      "fov": 42
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "desert",
+    "time": "dusk",
+    "terrain": "flat"
+   },
+   "props": [
+    {
+     "type": "cavalry",
+     "id": "lh",
+     "n": 20,
+     "formation": "line",
+     "ranks": 2,
+     "spacing": [
+      3.2,
+      5
+     ],
+     "path": [
+      [
+       0,
+       -140
+      ],
+      [
+       0,
+       80
+      ]
+     ],
+     "speed": 11,
+     "gait": "gallop",
+     "rider": "anzac",
+     "weapon": "sword",
+     "start": -11,
+     "dust": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       7,
+       1.0,
+       12
+      ],
+      "look": [
+       0,
+       1.9,
+       -4
+      ],
+      "fov": 42
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "desert",
+    "time": "dawn",
+    "palms": 16,
+    "palmArea": [
+     -80,
+     -120,
+     80,
+     -40
+    ]
+   },
+   "props": [
+    {
+     "type": "caravan",
+     "id": "cv",
+     "n": 7,
+     "rider": [
+      "bedouin",
+      "arab"
+     ],
+     "path": [
+      [
+       8,
+       -8
+      ],
+      [
+       80,
+       -2
+      ]
+     ],
+     "speed": 1.4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       16,
+       1.5,
+       11
+      ],
+      "look": [
+       -6,
+       1.9,
+       -8
+      ],
+      "fov": 40
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "sky",
+    "time": "day"
+   },
+   "props": [
+    {
+     "type": "triplane",
+     "id": "dr",
+     "color": 6954520,
+     "path": [
+      [
+       -90,
+       52,
+       -70
+      ],
+      [
+       0,
+       56,
+       -48
+      ],
+      [
+       90,
+       62,
+       -80
+      ]
+     ],
+     "speed": 42
+    },
+    {
+     "type": "sopwith",
+     "id": "cm",
+     "path": [
+      [
+       -58,
+       54,
+       -64
+      ],
+      [
+       30,
+       58,
+       -46
+      ],
+      [
+       120,
+       64,
+       -84
+      ]
+     ],
+     "speed": 42
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "ease": "linear",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -80,
+       56,
+       -40
+      ],
+      "look": [
+       -88,
+       52.5,
+       -68
+      ],
+      "fov": 36
+     },
+     {
+      "t": 3,
+      "pos": [
+       35,
+       60,
+       -35
+      ],
+      "look": [
+       32,
+       57.5,
+       -60
+      ],
+      "fov": 36
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "sky",
+    "time": "night",
+    "city": true
+   },
+   "props": [
+    {
+     "type": "zeppelin",
+     "id": "z",
+     "path": [
+      [
+       -120,
+       0,
+       -300
+      ],
+      [
+       400,
+       0,
+       -300
+      ]
+     ],
+     "speed": 20,
+     "number": "L 31",
+     "black": true,
+     "caught": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       60,
+       -90,
+       -130
+      ],
+      "look": [
+       -70,
+       0,
+       -300
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "fx": [
+    {
+     "type": "searchlight",
+     "at": [
+      -120,
+      -900,
+      -260
+     ],
+     "length": 1100,
+     "r1": 30,
+     "sweep": [
+      [
+       -4,
+       8
+      ],
+      [
+       4,
+       14
+      ]
+     ],
+     "period": 16,
+     "strength": 0.4
+    },
+    {
+     "type": "searchlight",
+     "at": [
+      140,
+      -900,
+      -380
+     ],
+     "length": 1100,
+     "r1": 30,
+     "sweep": [
+      [
+       -12,
+       -12
+      ],
+      [
+       -6,
+       -8
+      ]
+     ],
+     "period": 20,
+     "strength": 0.35
+    }
+   ]
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "dusk",
+    "craters": 0,
+    "smoke": false,
+    "gunline": false
+   },
+   "props": [
+    {
+     "type": "cart",
+     "id": "w1",
+     "kind": "peasant",
+     "load": "bundles",
+     "riders": [
+      "peasant",
+      {
+       "sex": "f",
+       "coat": "#4a3a34",
+       "skirt": "dress",
+       "skirtColor": "#3a3030",
+       "hat": "none",
+       "hair": "bun"
+      }
+     ],
+     "path": [
+      [
+       10,
+       -2
+      ],
+      [
+       -80,
+       -6
+      ]
+     ],
+     "speed": 1.3,
+     "seed": 2
+    },
+    {
+     "type": "oxcart",
+     "id": "o1",
+     "load": "hay",
+     "path": [
+      [
+       10,
+       -2
+      ],
+      [
+       -80,
+       -6
+      ]
+     ],
+     "speed": 1.3,
+     "offset": -12
+    },
+    {
+     "type": "cart",
+     "id": "f1",
+     "kind": "farm",
+     "load": "furniture",
+     "path": [
+      [
+       10,
+       -2
+      ],
+      [
+       -80,
+       -6
+      ]
+     ],
+     "speed": 1.3,
+     "offset": 9
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker"
+     ],
+     "n": 26,
+     "area": [
+      -6,
+      -5,
+      16,
+      1
+     ],
+     "face": -90,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       -60,
+       -3
+      ]
+     ],
+     "speed": 1.3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -8.5,
+       1.5,
+       6.5
+      ],
+      "look": [
+       3.5,
+       1.5,
+       -3.0
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      -40,
+      0,
+      -90
+     ],
+     "power": 40,
+     "range": 60
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -40,
+      2,
+      -90
+     ],
+     "n": 60,
+     "size1": 1800,
+     "life": 16,
+     "opacity": 0.6
+    },
+    {
+     "type": "fire",
+     "at": [
+      60,
+      0,
+      -140
+     ],
+     "power": 30,
+     "range": 60
+    },
+    {
+     "type": "smoke",
+     "at": [
+      60,
+      2,
+      -140
+     ],
+     "n": 50,
+     "size1": 1600,
+     "life": 16,
+     "opacity": 0.5
+    }
+   ]
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "day",
+    "craters": 12,
+    "clear": [
+     [
+      0,
+      4,
+      50
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "limber",
+     "id": "gun",
+     "path": [
+      [
+       -40,
+       4
+      ],
+      [
+       80,
+       4
+      ]
+     ],
+     "speed": 9,
+     "gait": "gallop",
+     "start": -2.4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -3.0,
+       1.3,
+       15.0
+      ],
+      "look": [
+       1.5,
+       1.4,
+       4.0
+      ],
+      "fov": 48
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "forest",
+    "time": "day",
+    "weather": "overcast",
+    "kinds": [
+     "oak",
+     "poplar"
+    ]
+   },
+   "props": [
+    {
+     "type": "railway",
+     "id": "rw",
+     "at": [
+      0,
+      0
+     ],
+     "face": 90,
+     "length": 90
+    },
+    {
+     "type": "railcar",
+     "id": "wl",
+     "kind": "dining",
+     "at": [
+      -2,
+      0
+     ],
+     "face": 90
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       7.5,
+       1.7,
+       9.5
+      ],
+      "look": [
+       -1.5,
+       2.2,
+       0
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "foch",
+     "at": [
+      2.5,
+      3.2
+     ],
+     "face": 200,
+     "pose": "behind"
+    },
+    {
+     "id": "erz",
+     "at": [
+      1.2,
+      3.6
+     ],
+     "face": 150,
+     "pose": "stand"
+    }
+   ]
+  }
+ ]
+}

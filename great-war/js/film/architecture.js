@@ -84,7 +84,7 @@ export const STYLES = {
     shop: 0.45, awning: 0.45, gate: 0, door: "fanlight", doorCol: [0x141414, 0x1c2a22, 0x3a1a16], area: true,
   }),
   downing: S({
-    lang: "en", wall: [0x3e3430, 0x4a3c34, 0x352d2a], wallRole: "brick", base: "brick", baseTint: 1, trim: 0xd8d4c8, floors: [4, 4], groundH: 3.7,
+    lang: "en", wall: [0x6a574a, 0x74604f, 0x5e4e44], wallRole: "brick", base: "brick", baseTint: 1, trim: 0xb4ac9c, floors: [4, 4], groundH: 3.7,
     floorH: [3.6, 3.2, 2.8], pitch: [2.0, 2.2], margin: 0.8, winW: 1.0, winH: [2.2, 1.9, 1.5], groundWinH: 2.0, sill: 0.45, glazing: "sash",
     frame: [0xe8e4da], surround: false, heads: ["key", "key", "key"], bands: "light", cornice: "light", parapet: "solid", roof: "flat",
     roofCol: [0x3e4046], roofRole: "slate", chimneys: [2, 3], chimneyCol: 0x3a302a, shop: 0, gate: 0, door: "fanlight", doorCol: [0x0e0e10], area: true, curtains: 0.5,
@@ -107,7 +107,7 @@ export const STYLES = {
     lang: "tr", wall: [0x6b5442, 0x7e6450, 0x5a4a3c, 0x8a6e52, 0x76584a, 0x8e8474, 0x9a8058, 0x7a6e60], wallRole: "boards", base: "rubble", baseCol: 0x9a8e7c, baseTint: 1,
     trim: 0x3a2c22, trimTint: 1, floors: [2, 3], groundH: 3.2, floorH: [3.0, 2.9], pitch: [1.35, 1.6], margin: 0.5, winW: 0.9, winH: [1.55, 1.5], groundWinH: 1.3,
     sill: 0.75, reveal: 0.08, glazing: "cross", frame: [0x3a2c22, 0xd8ccb4], surround: true, heads: ["none"], bands: "timber", cornice: "eaves", apron: 0,
-    roof: "ottoman", roofCol: [0x8a4c38, 0x7e4634, 0x6e4a3a], pitchDeg: 24, dormers: 0, chimneys: [1, 2], chimneyCol: 0x9a8a7a, pots: false,
+    roof: "ottoman", roofCol: [0x7a5040, 0x6e4a3c, 0x66483c, 0x7a5a4a], pitchDeg: 24, dormers: 0, chimneys: [1, 2], chimneyCol: 0x9a8a7a, pots: false,
     shop: 0.5, awning: 0.6, awningCol: [[0x7a6a52, 0x7a6a52], [0x5a4a3a, 0x5a4a3a], [0x7a4a3a, 0x7a4a3a]], gate: 0, door: "plain", cumba: 0.75, kafes: 0.35, curtains: 0.2,
     shutters: 0.2, detached: true,
   }),
@@ -208,7 +208,7 @@ export function addBuilding(B, o = {}) {
   const cutAt = (c) => cut[c + 1];
   // ---- ground-floor programme
   const hasShop = o.shop ?? r() < st.shop;
-  const doorBay = cols >= 3 ? (grand || r() < 0.5 ? Math.floor(cols / 2) : (r() < 0.5 ? 0 : cols - 1)) : (cols === 1 ? 0 : Math.floor(r() * cols));
+  const doorBay = o.doorBay != null ? Math.min(cols - 1, o.doorBay) : cols >= 3 ? (grand || r() < 0.5 ? Math.floor(cols / 2) : (r() < 0.5 ? 0 : cols - 1)) : (cols === 1 ? 0 : Math.floor(r() * cols));
   const gateBay = !hasShop && st.gate && r() < st.gate && cols >= 3 ? doorBay : -1;
   const ground = [];
   for (let c = 0; c < cols; c++) {
@@ -255,6 +255,7 @@ export function addBuilding(B, o = {}) {
   const cumba = st.cumba && nF > 1 && r() < st.cumba ? { c0: Math.max(0, Math.floor(cols * 0.15)), c1: Math.min(cols - 1, Math.ceil(cols * 0.85) - 1), p: 0.95 } : null;
 
   // ------------------------------------------------ wall shell: per storey, per bay, pieces around openings
+  B.grow = 0.004;
   for (const F of fl) {
     const role = F.f === 0 ? baseRole : wallRole;
     const wc = F.f === 0 ? baseC : wallC;
@@ -288,6 +289,7 @@ export function addBuilding(B, o = {}) {
       } else if (top > o2.y1) B.boxMM(role, xa, o2.y1, -dep, xb, top, 0, wc, SKIP.nz);
     }
   }
+  B.grow = 0;
   // mass behind the facade (and firewalls)
   const massTop = ruin > 0 ? Math.min(...cut) : Hw;
   const massRole = st.detached ? wallRole : (st.wallRole === "brick" ? "brick" : "plaster"), massC = st.detached ? wallC : fireC;
@@ -355,6 +357,35 @@ export function addBuilding(B, o = {}) {
     for (const s of shopRuns) { const last = runs[runs.length - 1]; if (last && last[last.length - 1].c === s.c - 1) last.push(s); else runs.push([s]); }
     runs.forEach((run, ri) => shopfront(B, st, run, { r, night, lod, ruin, trimC, wallC, closed: o.closed, awning: o.awning, sign: ri === 0 ? o.sign : null, signs: o.signs, ri, gH: fl[0].h, litChance: o.litChance }, info));
   }
+  // London basement areas: a sunken light-well behind spear-headed railings, steps bridging it to the door
+  if (st.area && lod < 2 && ruin < 0.3) {
+    const iron = col(0x121314), zr = 1.35;
+    const dx0 = op[0][doorBay] ? op[0][doorBay].x0 - 0.35 : 0, dx1 = op[0][doorBay] ? op[0][doorBay].x1 + 0.35 : 0;
+    for (const [a, b] of [[-w / 2, dx0], [dx1, w / 2]]) {
+      if (b - a < 0.3) continue;
+      B.face("trim", (a + b) / 2, 0.006, zr / 2, (b - a) / 2, 0, 0, 0, 0, zr / 2 - 0.03, shade(0x080808, 1));
+      B.boxMM("iron", a, 0.95, zr - 0.03, b, 1.0, zr + 0.03, iron, 0);
+      B.boxMM("iron", a, 0.12, zr - 0.02, b, 0.16, zr + 0.02, iron, 0);
+      for (let xx = a + 0.08; xx < b; xx += 0.13) { B.box("iron", xx, 0.6, zr, 0.02, 0.9, 0.02, iron, SKIP.py | SKIP.ny); if (lod < 1) B.boxRotZ("iron", xx, 1.08, zr, 0.05, 0.05, 0.02, Math.PI / 4, iron, 0); }
+    }
+    if (op[0][doorBay]) for (const x of [dx0, dx1]) B.boxMM("iron", x - 0.03, 0, 0.3, x + 0.03, 1.0, zr + 0.03, iron, 0);
+    if (op[0][doorBay]) B.boxMM("ashlar", dx0, 0, 0, dx1, 0.16, zr, shade(0x8a867c, 1), SKIP.ny);
+  }
+  // No. 10 Downing Street: black door with its numerals, and the lamp on a wrought-iron arch over the step
+  if (o.no10 && op[0][doorBay]) {
+    const d0 = op[0][doorBay], cx = (d0.x0 + d0.x1) / 2, iron = col(0x0e0f10);
+    const zd = -gdep + 0.09;
+    // numerals "10" in white paint on the upper door rail
+    B.box("paper", cx - 0.1, 1.72, zd, 0.025, 0.16, 0.01, col(0xe8e4d8), 0);
+    for (const [ox, oy, ww, hh] of [[0.08, 0.08, 0.1, 0.02], [0.08, -0.08, 0.1, 0.02], [0.035, 0, 0.02, 0.16], [0.125, 0, 0.02, 0.16]]) B.box("paper", cx + ox, 1.72 + oy, zd, ww, hh, 0.01, col(0xe8e4d8), 0);
+    // the lamp arch from railing to railing, lantern hanging at its crown
+    const ax0 = d0.x0 - 0.35, ax1 = d0.x1 + 0.35, za = 1.35;
+    for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI, b = ((k + 1) / 10) * Math.PI; B.beam("iron", [cx - Math.cos(a) * (ax1 - ax0) / 2, 1.0 + Math.sin(a) * 1.9, za], [cx - Math.cos(b) * (ax1 - ax0) / 2, 1.0 + Math.sin(b) * 1.9, za], 0.035, iron); }
+    for (let k = 1; k < 5; k++) B.beam("iron", [ax0 + k * (ax1 - ax0) / 5, 1.0, za], [ax0 + k * (ax1 - ax0) / 5, 1.0 + Math.sin((k / 5) * Math.PI) * 1.9 - 0.05, za], 0.02, iron);
+    const inf = addLamp(B, cx, 2.35, za, { style: "hang", lit: night });
+    info.lamps.push(inf.lamp);
+    info.lights.push(inf.lamp);
+  }
   // bills pasted on the ground-floor piers
   if (o.posterCells && lod < 2 && r() < (o.posterChance ?? 0.45)) {
     const piers = [];
@@ -411,6 +442,8 @@ export function addBuilding(B, o = {}) {
       B.beam("wood", [x, yb, -0.6], [x + (r() - 0.5) * 0.8, yb + 1.2 + r() * 2.5, -d * (0.3 + r() * 0.4)], 0.14, shade(0x2a2018, 1));
     }
   }
+  // mud-brick houses: the ends of the palm-trunk roof beams stick out under the parapet
+  if (st.vigas && !broken && lod < 2) for (let x = -w / 2 + 0.4; x < w / 2 - 0.2; x += 0.62) B.beam("bark", [x, Hw - 0.3, -0.05], [x, Hw - 0.3 + (r() - 0.5) * 0.04, 0.36], 0.13, shade(0x3a2c20, 0.9 + r() * 0.2));
   // corner turret
   if (o.corner && st.corner && !broken && lod < 2) noAO(() => turret(B, st, o.corner * (w / 2 - 1.9), fl, Hw, top, { wallC, trimC, roofC, frameC, night, r }, info));
   // firewall advert (painted on the exposed side wall)

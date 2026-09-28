@@ -6,7 +6,7 @@ export const FX = {};
 
 const pointsVert = /* glsl */ `
 attribute vec4 seed;
-uniform float uTime, uSize, uScale;
+uniform float uTime, uSize, uScale, uMax;
 uniform vec3 uBox, uCenter, uDrift;
 uniform float uFall, uSwirl, uStretch;
 varying float vA;
@@ -21,7 +21,7 @@ void main() {
   p += uCenter;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = uSize * uScale / max(-mv.z, 0.3) * (0.6 + 0.8 * fract(seed.w * 13.1));
+  gl_PointSize = min(uSize * uScale / max(-mv.z, 0.3) * (0.6 + 0.8 * fract(seed.w * 13.1)), uMax);
   vA = (0.4 + 0.6 * fract(seed.w * 3.7)) * smoothstep(0.2, 1.2, -mv.z);
 }`;
 const pointsFrag = /* glsl */ `
@@ -48,7 +48,7 @@ function particleField(o, defaults) {
     vertexShader: pointsVert, fragmentShader: pointsFrag, transparent: true, depthWrite: false,
     blending: opt.additive === false ? THREE.NormalBlending : THREE.AdditiveBlending,
     uniforms: {
-      uTime: { value: 0 }, uSize: { value: opt.size }, uScale: { value: 700 }, uBox: { value: new THREE.Vector3(...opt.box) },
+      uTime: { value: 0 }, uSize: { value: opt.size }, uScale: { value: 700 }, uMax: { value: opt.maxSize ?? 26 }, uBox: { value: new THREE.Vector3(...opt.box) },
       uCenter: { value: new THREE.Vector3(...(opt.center || [0, opt.box[1] / 2, 0])) }, uDrift: { value: new THREE.Vector3(...(opt.drift || [0, 0, 0])) },
       uFall: { value: opt.fall ?? 0 }, uSwirl: { value: opt.swirl ?? 1 }, uStretch: { value: opt.stretch ?? 0 },
       uColor: { value: new THREE.Color(opt.color) }, uOpacity: { value: opt.opacity },
@@ -61,7 +61,7 @@ function particleField(o, defaults) {
     object: pts,
     update(t, ctx) {
       mat.uniforms.uTime.value = t + (opt.offset ?? 0);
-      if (ctx && ctx.camera) mat.uniforms.uScale.value = 700 * (ctx.viewH || 540) / 540;
+      if (ctx && ctx.camera) { mat.uniforms.uScale.value = 700 * (ctx.viewH || 540) / 540; mat.uniforms.uMax.value = (opt.maxSize ?? 26) * (ctx.viewH || 540) / 540; }
       if (opt.follow && ctx && ctx.camera) mat.uniforms.uCenter.value.copy(ctx.camera.position).add(new THREE.Vector3(0, 0, 0));
     },
   };

@@ -3,6 +3,7 @@
 //
 // SETS.square options (all optional):
 //   preset    odeonsplatz | palace (Petrograd Palace Square) | salonica (waterfront) | fatih (mosque court)
+//             | porte (Istanbul, before the Sublime Porte gate)
 //             | jaffa (Jerusalem, outside the Jaffa Gate) | townhall (French provincial) | ballhausplatz
 //             | church (village square) | mosque | generic
 //   focal     alias for preset via the focal building: feldherrnhalle | winterpalace | whitetower | mosque
@@ -10,7 +11,10 @@
 //   style     facade style for the side rows (see architecture.js)     size  [W, D] or W (square)
 //   time, weather, seed, night lamps (lampsLit), monument (true/false/"column"|"equestrian"|"obelisk"|"fountain")
 //   trees     true/false   ground  setts | cobble | earth | flags     ruin 0..1 (shelled square)
-//   sides     which sides get building rows, e.g. "NEW" (default by preset)
+//   sides     which sides get building rows, e.g. "NEW" (default by preset)   clutter 0 (no carts)
+//   closed    shops shuttered   litChance  lit windows at night   lampStyle  vienna | paris | london | plain
+//   clock     false: no Ottoman clock tower on the Jaffa Gate (it stood 1907-1922)   wet (0..1), fill, shadowCut
+// Crowds are props: keep them to ~100 figures per shot (each crowd figure is ~13k triangles).
 // anchors: centre, focal (in front of the focal building), steps, monument, balcony (salonica hotel)
 import * as THREE from "../vendor/three.module.min.js";
 import { SETS } from "./sets.js";
@@ -23,7 +27,7 @@ import { addRow, STREET_DEFAULTS } from "./urban-street.js";
 import { signAtlas, posterAtlas, wallAdAtlas, SHOP_NAMES, LANG } from "./urban-signs.js";
 import { addTree, addTreeGuard, addFountain, addBench, addCart, addBarrel, addAdColumn, addKiosk, addRubble } from "./urban-dress.js";
 import * as LM from "./urban-landmarks.js";
-import { townAtmosphere, townFill } from "./urban-night.js";
+import { townAtmosphere, townFill, townFog, townSky, townGrade } from "./urban-night.js";
 
 const PRESETS = {
   odeonsplatz: { style: "vienna", size: [66, 74], sides: "EW", ground: "setts", monument: "equestrian", lamps: "vienna" },
@@ -35,9 +39,10 @@ const PRESETS = {
   ballhausplatz: { style: "vienna", size: [60, 50], sides: "EWS", ground: "setts", monument: false, lamps: "vienna" },
   church: { style: "village", size: [46, 40], sides: "EWS", ground: "cobble", monument: "fountain", lamps: "wall", trees: true },
   mosque: { style: "ottoman", size: [50, 44], sides: "EWS", ground: "earth", monument: false, lamps: "plain", trees: true },
+  porte: { style: "ottoman", size: [54, 40], sides: "EWS", ground: "cobble", monument: false, lamps: "plain" },
   generic: { size: [90, 70], sides: "NEW", ground: "setts", monument: "column", lamps: "vienna" },
 };
-const FOCAL = { feldherrnhalle: "odeonsplatz", winterpalace: "palace", whitetower: "salonica", mosque: "fatih", gate: "jaffa", townhall: "townhall", church: "church", palace: "ballhausplatz", column: "generic" };
+const FOCAL = { sublimeporte: "porte", porte: "porte", feldherrnhalle: "odeonsplatz", winterpalace: "palace", whitetower: "salonica", mosque: "fatih", gate: "jaffa", townhall: "townhall", church: "church", palace: "ballhausplatz", column: "generic" };
 const BY_STYLE = { petrograd: "palace", istanbul: "fatih", ottoman: "fatih", jerusalem: "jaffa", arab: "jaffa", village: "townhall", munich: "odeonsplatz" };
 
 SETS.square = (s, ctx) => {
@@ -94,8 +99,8 @@ SETS.square = (s, ctx) => {
     for (const sgn of [-1, 1]) { B.save(); B.translate(sgn * (W / 2 + 12), curb, D / 2 + 30); B.rotateY(sgn > 0 ? -Math.PI / 2 : Math.PI / 2); addRow(B, { ...rowOpts, len: 50, seed: 40 + sgn, grandAt: [0] }); B.restore(); }
     for (let i = 0; i < 4; i++) { lampAt(-W / 2 + 6 + i * (W - 12) / 3, D / 2 - 6); }
     for (const x of [-12, 12]) lampAt(x, -D / 2 + 14);
-    LM.equestrian(B, -8, 0, D / 2 - 10, { rot: Math.PI });
-    anchors.monument = [-8, 4, D / 2 - 10];
+    LM.equestrian(B, -W / 2 + 9, 0, D / 2 - 14, { rot: Math.PI * 0.75 });
+    anchors.monument = [-W / 2 + 9, 4, D / 2 - 14];
   } else if (presetName === "palace") {
     LM.winterPalace(B, 0, 0, -D / 2, { night, len: 210 });
     LM.alexanderColumn(B, 0, 0, 0);
@@ -127,11 +132,12 @@ SETS.square = (s, ctx) => {
     for (let i = 0; i < 4; i++) LM.minaret(B, -60 + i * 45 + r() * 10, 12, -D / 2 - 60 - r() * 60, 34 + r() * 8, { color: 0xd8d0c0 });
   } else if (presetName === "fatih") {
     // the great mosque beyond the courtyard wall, a gate in the wall, plane trees in the outer court
-    LM.fatihMosque(B, 0, 0, -D / 2 - 45, { rot: Math.PI, court: true });
-    B.boxMM("rubble", -W / 2, 0, -D / 2 - 2, -8, 4.5, -D / 2, shade(0x9a9080, 1), SKIP.ny);
-    B.boxMM("rubble", 8, 0, -D / 2 - 2, W / 2, 4.5, -D / 2, shade(0x9a9080, 1), SKIP.ny);
-    B.boxMM("ashlar", -8, 0, -D / 2 - 2.5, 8, 9, -D / 2 + 0.5, shade(0xc8c0ac, 1), SKIP.ny);
-    B.archPane("panel", 0, 0, -D / 2 + 0.52, 4.4, 4.4, 2.2, shade(0x2a2016, 1));
+    // the mosque's courtyard front on the north side of the outer court; a gate portal in its wall
+    LM.fatihMosque(B, 0, 0, -D / 2 - 96, { court: true });
+    for (const sx of [-1, 1]) B.boxMM("rubble", sx * 32, 0, -D / 2 - 1, sx * (W / 2), 4.5, -D / 2 + 0.5, shade(0x9a9080, 1), SKIP.ny);
+    B.boxMM("ashlar", -5, 0, -D / 2 - 1.5, 5, 11, -D / 2 + 1.2, shade(0xb8b2a4, 1), SKIP.ny);
+    B.archPane("panel", 0, 0, -D / 2 + 1.22, 3.6, 4.2, 1.8, shade(0x2a2016, 1));
+    B.boxMM("trim", -5.4, 11, -D / 2 - 1.8, 5.4, 11.5, 1.6 - D / 2, shade(0xc8c0ac, 1), 0);
     anchors.steps = [0, 2, -D / 2 + 6];
     row("W", D - 10, { floors: 2 }); row("E", D - 10, { floors: 2 });
     for (let i = 0; i < 10; i++) addTree(B, (r() - 0.5) * (W - 20), 0, (r() - 0.5) * (D - 30), { kind: "plane", scale: 1.3 });
@@ -139,9 +145,22 @@ SETS.square = (s, ctx) => {
     B.save(); B.translate(0, 0, -D / 2); LM.jaffaGate(B, 0, 0, 0, { clock: s.clock !== false }); B.restore();
     anchors.gate = [-8, 2, -D / 2 + 4]; anchors.breach = [4, 1.6, -D / 2 + 2];
     row("S", W + 40, { floors: 3 });
-    // rooftops of the city inside the walls, a dome and a minaret or two
-    for (let i = 0; i < 26; i++) { const x = (r() - 0.5) * 220, z = -D / 2 - 18 - r() * 90; B.boxMM("ashlar", x - 4, 0, z - 4, x + 4, 8 + r() * 7, z + 4, shade(0xc8b48c, 0.85 + r() * 0.2), SKIP.ny); }
+    // the city inside the walls rising behind them: houses, domes, towers and minarets over the parapet
+    for (let i = 0; i < 60; i++) { const x = (r() - 0.5) * 240, z = -D / 2 - 16 - r() * 110, hh = 11 + r() * 9 + (z < -D / 2 - 60 ? 6 : 0); B.boxMM("ashlar", x - 4 - r() * 2, 0, z - 4, x + 4 + r() * 2, hh, z + 4, shade(0xc8b48c, 0.8 + r() * 0.25), SKIP.ny); if (r() < 0.35) LM.domeDrum(B, x, hh, z, 2 + r() * 1.5, { drumH: 0.4, domeH: 1.8, color: 0xc8b490, domeRole: "ashlar", lead: 0xc0ac88, windows: 0, finial: false }); }
     LM.domeDrum(B, -40, 18, -D / 2 - 70, 6, { drumH: 3, domeH: 5, color: 0xc8b48c });
+    LM.domeDrum(B, 36, 16, -D / 2 - 95, 7, { drumH: 4, domeH: 6, lead: 0x5a6068, color: 0xc0ac88, windows: 8 });
+    { const x = -70, z = -D / 2 - 80; B.boxMM("ashlar", x - 4, 0, z - 4, x + 4, 42, z + 4, col(0xc8b490), SKIP.ny); LM.spire(B, x, 42, z, 8, 9, { color: 0x5a6068 }); }
+    LM.minaret(B, 70, 12, -D / 2 - 70, 24, { color: 0xc8b490, balconies: 1, r: 1.1 });
+    // grime and soot along the foot of the wall, market stalls and awnings outside the gate
+    B.boxMM("rubble", -W / 2 - 60, 0, -D / 2 + 0.02, -14 + 0, 2.2, -D / 2 + 0.25, shade(0x8a7a5e, 1), 0);
+    B.boxMM("rubble", 10, 0, -D / 2 + 0.02, W / 2 + 60, 2.2, -D / 2 + 0.25, shade(0x8a7a5e, 1), 0);
+    for (let i = 0; i < 6; i++) {
+      const x = (i < 3 ? -W / 2 + 4 + i * 6 : 14 + (i - 3) * 6), z = -D / 2 + 4;
+      B.boxMM("wood", x - 2.2, 0, z - 1, x + 2.2, 0.9, z + 1, shade(0x5a4632, 1), SKIP.ny);
+      for (const [px, pz] of [[-2.1, -1.4], [2.1, -1.4], [-2.1, 1.4], [2.1, 1.4]]) B.cyl("wood", x + px, 1.2, z + pz, 0.05, 0.05, 2.4, 5, shade(0x3a2a1e, 1));
+      B.quadFacing("canvas", [x - 2.4, 2.5, z - 1.6], [x + 2.4, 2.5, z - 1.6], [x + 2.4, 2.1, z + 1.8], [x - 2.4, 2.1, z + 1.8], [0, 1, 0], shade(i % 2 ? 0xc8bca0 : 0x8a7a5a, 1));
+      for (let k = 0; k < 4; k++) addBarrel(B, x - 1.5 + k, 0.9, z + (r() - 0.5), 0.5, 0x6a5234);
+    }
   } else if (presetName === "townhall") {
     LM.townHall(B, 0, curb, -D / 2, { night, style: "vienna", color: 0xbeb49c });
     anchors.steps = [0, 1.6, -D / 2 + 3];
@@ -153,6 +172,12 @@ SETS.square = (s, ctx) => {
   } else if (presetName === "church") {
     LM.church(B, 0, 0, -D / 2 - 26, { rot: 0, len: 26, w: 12, towerH: 22, pinnacles: false });
     row("W", D + 10); row("E", D + 10); row("S", W + 10, { gaps: [[-6, 6]] });
+  } else if (presetName === "porte") {
+    // the gate of the Grand Vizierate under its broad canopy, the government offices either side
+    LM.sublimePorte(B, 0, 0, -D / 2);
+    anchors.gate = [0, 2, -D / 2 + 3];
+    for (const sx of [-1, 1]) { B.save(); B.translate(sx * 30, curb, -D / 2 - 2); addBuilding(B, { style: "vienna", w: 40, d: 18, floors: 3, seed: 150 + sx, night, grand: true, shop: false, color: 0xd8d0bc, roof: "hip", litChance: night ? 0.4 : 0 }); B.restore(); }
+    row("W", D + 6, { floors: 3 }); row("E", D + 6, { floors: 3 }); row("S", W + 6, { floors: 2, gaps: [[-5, 5]] });
   } else if (presetName === "mosque") {
     LM.mosque(B, 0, 0, -D / 2 - 2, { s: 1.2 });
     row("W", D + 6); row("E", D + 6); row("S", W + 6, { gaps: [[-5, 5]] });
@@ -173,7 +198,7 @@ SETS.square = (s, ctx) => {
   const mon = s.monument ?? P.monument;
   if (mon && presetName !== "palace" && presetName !== "odeonsplatz") {
     const mz = presetName === "townhall" || presetName === "church" ? 4 : 0;
-    if (mon === "fountain") LM.domeDrum && addFountain(B, 0, 0, mz, {});
+    if (mon === "fountain") addFountain(B, 0, 0, mz, {});
     else if (mon === "sadirvan") { B.cyl("ashlar", 0, 1.5, 4, 3.4, 3.4, 3, 8, col(0xc8c0ac)); B.cyl("stone", 0, 3.6, 4, 0.3, 0.3, 1.2, 6, col(0xb8b0a0)); LM.domeDrum(B, 0, 4.2, 4, 4.2, { drumH: 0, domeH: 2.2, color: 0xc8c0ac, lead: 0x5c6268 }); }
     else if (mon === "equestrian") LM.equestrian(B, 0, 0, mz, { rot: Math.PI });
     else if (mon === "obelisk") LM.obelisk(B, 0, 0, mz);
@@ -187,13 +212,16 @@ SETS.square = (s, ctx) => {
   group.add(g);
   // lighting
   townFill(s);
+  townFog(s);
   const lowSun = s.time === "dusk" || s.time === "dawn";
   const sunDir = s.sunDir || (!s.time || s.time === "day" ? [0.45, 0.72, 0.55] : lowSun ? [s.time === "dusk" ? 1 : -1, 0.15, 0.5] : undefined);
   const rig = lightRig(group, { ...s, sunDir, moon: s.moon ?? 0.6 }, { shadowSpan: Math.max(60, Math.min(160, Math.max(W, D) * 0.75)), center: [0, 0, -D * 0.15] });
   if (night) rig.hemi.intensity = 0.3;
+  townSky(rig, s);
   const atm = townAtmosphere(group, s, rig, U, { rect: [-W / 2 - 10, -D / 2 - 5, W / 2 + 10, D / 2 + 5], focusX: 0, focusZ: 0, curb: 0, kerbZ: 1e9 });
   return finish(group, rig, {
     update(t, c) { const w = group.userData.water; if (w) w.update(t); atm.update(t, c); },
     anchors, shadowCut: s.shadowCut ?? 0.18,
+    gradeOverride: { fogColor: rig.fogColor, fogDensity: rig.fogDensity, lineFar: 500, ...townGrade(s) },
   });
 };

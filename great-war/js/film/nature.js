@@ -8,7 +8,8 @@
 // forest(o) — instanced trees. Options (all optional):
 //   n (candidates), kinds [], area [x0, z0, x1, z1], heightAt(x, z), seed, scale, shadows, clear [[x, z, r]...]
 //   density(x, z, y) -> 0..1 keep probability · minNy (reject slopes steeper than this ground-normal y)
-//   lod { center: [x, z], near: m } — full detail within `near` of center, simplified beyond (default near 140)
+//   lod { center: [x, z], near: m, far: m } — full detail within `near` of center, simplified to `far` (default 3 × near),
+//   silhouettes beyond (default near 140)
 //   snow (bool) · tint (colour variation 0..1, default 0.18) · points [{x, z, kind?, s?}] explicit positions
 // PROPS.tree { kind, seed, at, face, scale, snow } — snaps to the set's ground when `at` is [x, z].
 // barbedWire(path, o) — concertina coils on screw pickets along [[x, z]...]; o.y (base height) or o.heightAt,
@@ -199,8 +200,8 @@ function frond(base, dir, len, droop, width, color, segs, r) {
   return g;
 }
 
-const BARK = { pine: 0x3a2e28, fir: 0x362a24, scots: 0x4a3426, oak: 0x3a3229, beech: 0x6e6a60, bare: 0x3e3830, birch: 0xd2ccbe, poplar: 0x4a4436, palm: 0x5e4e3c, olive: 0x4e473c, cypress: 0x3a2e24, dead: 0x3e3630, stump: 0x3e3630 };
-const LEAF = { pine: 0x223020, fir: 0x1e2c1e, scots: 0x2c3a24, oak: 0x3c4828, beech: 0x44502a, birch: 0x56662e, poplar: 0x46522c, palm: 0x58644a, olive: 0x6a7260, cypress: 0x1c281a, bush: 0x3a4428, scrub: 0x363e24, thorn: 0x6a6a4e };
+const BARK = { acacia: 0x3e342a, pine: 0x3a2e28, fir: 0x362a24, scots: 0x4a3426, oak: 0x3a3229, beech: 0x6e6a60, bare: 0x3e3830, birch: 0xd2ccbe, poplar: 0x4a4436, palm: 0x5e4e3c, olive: 0x4e473c, cypress: 0x3a2e24, dead: 0x3e3630, stump: 0x3e3630 };
+const LEAF = { acacia: 0x5a5e40, pine: 0x223020, fir: 0x1e2c1e, scots: 0x2c3a24, oak: 0x3c4828, beech: 0x44502a, birch: 0x56662e, poplar: 0x46522c, palm: 0x58644a, olive: 0x6a7260, cypress: 0x1c281a, bush: 0x3a4428, scrub: 0x363e24, thorn: 0x6a6a4e };
 
 // Tree geometry (vertex-coloured, merged) per kind
 export function treeGeometry(kind = "pine", seed = 1, o = {}) {
@@ -210,7 +211,35 @@ export function treeGeometry(kind = "pine", seed = 1, o = {}) {
     const bark = BARK[kind] ?? 0x3a2e26, leaf = LEAF[kind] ?? 0x3a4a2c;
     const parts = [];
     const rad = lod ? 4 : 6, seg = lod ? 3 : 6, det = lod ? 0 : 1;
-    const snowTop = (c) => c;
+    if (lod >= 2) {
+      // far silhouettes: a stacked cone (conifers), a lumpy ball (broadleaf), a thin column (poplar, cypress)
+      const conifer = ["pine", "fir", "cypress"].includes(kind), tall = ["poplar", "cypress"].includes(kind);
+      const h = kind === "palm" ? 11 : conifer ? (kind === "fir" ? 16 : 14) : tall ? 24 : kind === "olive" ? 5 : kind === "acacia" ? 6 : 15;
+      if (kind === "palm") {
+        parts.push(colored(new THREE.CylinderGeometry(0.2, 0.3, h, 4).translate(0, h / 2, 0), bark));
+        const cr = new THREE.IcosahedronGeometry(1, 0); cr.scale(3.8, 1.3, 3.8); cr.translate(0, h, 0); parts.push(colored(cr, leaf));
+      } else if (conifer) {
+        parts.push(colored(new THREE.CylinderGeometry(0.15, 0.3, h * 0.3, 4).translate(0, h * 0.15, 0), bark));
+        const w = kind === "cypress" ? 0.08 : kind === "fir" ? 0.17 : 0.22;
+        for (let i = 0; i < 2; i++) {
+          const cg = new THREE.ConeGeometry(h * w * (1 - i * 0.35), h * 0.55, 7, 1, false);
+          cg.translate(0, h * (0.42 + i * 0.3), 0);
+          const cc = colored(cg, leaf);
+          if (snow) { const p = cc.attributes.position, c = cc.attributes.color; for (let k = 0; k < p.count; k++) if ((p.getY(k) - h * (0.42 + i * 0.3)) > -h * 0.1) c.setXYZ(k, 0.85, 0.88, 0.92); }
+          parts.push(cc);
+        }
+      } else {
+        const trunkH = tall ? h * 0.1 : h * 0.4;
+        parts.push(colored(new THREE.CylinderGeometry(0.2, 0.35, trunkH, 4).translate(0, trunkH / 2, 0), bark));
+        const cr = new THREE.IcosahedronGeometry(1, 0);
+        if (tall) cr.scale(1.8, h * 0.45, 1.8); else if (kind === "acacia") cr.scale(4, 0.9, 4); else cr.scale(h * 0.32, h * 0.3, h * 0.32);
+        cr.translate(0, tall ? h * 0.55 : kind === "acacia" ? h * 0.9 : h * 0.68, 0);
+        if (kind !== "bare" && kind !== "dead" && kind !== "stump") parts.push(colored(cr, kind === "bare" ? bark : leaf));
+      }
+      const out = mergeColored(parts);
+      out.userData.cached = true;
+      return out;
+    }
     if (kind === "pine" || kind === "fir") {
       const h = (kind === "fir" ? 14 : 12) + r() * 7;
       const narrow = kind === "fir" ? 0.15 : 0.21;
@@ -238,7 +267,7 @@ export function treeGeometry(kind = "pine", seed = 1, o = {}) {
     } else if (kind === "oak" || kind === "beech" || kind === "bare") {
       const beech = kind === "beech";
       const h = (beech ? 18 : 14) + r() * 6;
-      const trunkH = h * (beech ? 0.42 : 0.3);
+      const trunkH = h * (beech ? 0.3 : 0.26);
       const tr0 = beech ? 0.42 : 0.55;
       parts.push(limb([[0, -0.3, 0], [0, trunkH * 0.5, 0], [(r() - 0.5) * 0.5, trunkH, (r() - 0.5) * 0.5]], tr0, tr0 * 0.72, lod ? 5 : 8, seg, bark, { bump: (u, a) => (u < 0.12 ? 0.25 * Math.max(0, Math.sin(a * 5)) * (1 - u / 0.12) : 0) }));
       const limbs = 4 + Math.floor(r() * 2);
@@ -276,17 +305,18 @@ export function treeGeometry(kind = "pine", seed = 1, o = {}) {
         for (const e of ends) if (!e.small) parts.push(limb([[0, trunkH - 0.3, 0], e.mid, e.end], tr0 * 0.3, 0.05, 3, 3, 0xe6ecf2, { taper: (u) => lerp(tr0 * 0.32, 0.03, u) }).translate(0, 0.12, 0));
       }
       if (kind !== "bare") {
-        const nl = lod ? 7 : 13 + Math.floor(r() * 4);
+        const nl = lod ? 8 : 15 + Math.floor(r() * 4);
         for (let i = 0; i < nl; i++) {
           const e = ends[i % ends.length];
           const a = e.a + (r() - 0.5) * 1.2;
-          const rr = (beech ? 2.2 : 2.8) + r() * 1.3;
-          const d = Math.hypot(e.end[0], e.end[2]) * (0.55 + r() * 0.5);
-          const y = e.end[1] + (r() - 0.35) * 3;
-          parts.push(lump(Math.cos(a) * d, y, Math.sin(a) * d, rr, rr * 0.78, rr, leaf, r, det, { snow }));
+          const rr = (beech ? 2.4 : 2.8) + r() * 1.3;
+          const d = Math.hypot(e.end[0], e.end[2]) * (0.45 + r() * 0.55);
+          const y = lerp(trunkH + rr * 0.9, e.end[1] + 0.5, 0.35 + r() * 0.65);
+          parts.push(lump(Math.cos(a) * d, y, Math.sin(a) * d, rr, rr * 0.82, rr, leaf, r, det, { snow }));
         }
-        // crown centre fill
-        parts.push(lump(0, h * 0.8, 0, h * 0.2, h * 0.16, h * 0.2, leaf, r, det, { snow }));
+        // crown centre fill, a deep crown
+        parts.push(lump(0, h * 0.72, 0, h * 0.22, h * 0.24, h * 0.22, leaf, r, det, { snow }));
+        parts.push(lump(0, h * 0.5, 0, h * 0.2, h * 0.16, h * 0.2, leaf, r, det, { snow }));
       }
     } else if (kind === "birch") {
       const h = 13 + r() * 6;
@@ -351,6 +381,22 @@ export function treeGeometry(kind = "pine", seed = 1, o = {}) {
         const R = 1.25 * Math.sin(Math.PI * lerp(0.25, 0.97, u)) * (1 - u * 0.35) + 0.25;
         parts.push(lump((r() - 0.5) * 0.25, lerp(h * 0.15, h * 0.9, u), (r() - 0.5) * 0.25, R, h / n * 0.9, R, leaf, r, det, { snow }));
       }
+    } else if (kind === "acacia") {
+      // umbrella thorn: a forked trunk under a flat, wide, layered crown
+      const h = 5 + r() * 3;
+      const lean = (r() - 0.5) * 0.8;
+      parts.push(limb([[0, -0.3, 0], [lean * 0.3, h * 0.35, 0], [lean, h * 0.5, 0]], 0.22, 0.14, rad, lod ? 2 : 4, bark));
+      const nb = 4;
+      for (let i = 0; i < nb; i++) {
+        const a = (i / nb) * Math.PI * 2 + r() * 0.8, L = 2.2 + r() * 1.8;
+        const end = [lean + Math.cos(a) * L, h * (0.85 + r() * 0.15), Math.sin(a) * L];
+        parts.push(limb([[lean, h * 0.48, 0], [lean + Math.cos(a) * L * 0.5, h * 0.7, Math.sin(a) * L * 0.5], end], 0.1, 0.04, lod ? 3 : 5, lod ? 2 : 4, bark));
+      }
+      const nl = lod ? 5 : 10;
+      for (let i = 0; i < nl; i++) {
+        const a = r() * Math.PI * 2, d = r() * 3.4;
+        parts.push(lump(lean + Math.cos(a) * d, h * (0.95 + r() * 0.1), Math.sin(a) * d, 1.6 + r() * 0.9, 0.42 + r() * 0.2, 1.6 + r() * 0.9, leaf, r, det));
+      }
     } else if (kind === "dead") {
       const h = 5 + r() * 6;
       const top = [(r() - 0.5) * 0.8, h, (r() - 0.5) * 0.8];
@@ -403,7 +449,8 @@ export function forest(o = {}) {
     const y = hf(x, z);
     if (o.density && r() > o.density(x, z, y)) return;
     if (o.minNy) { const e = 1.5; const dx = hf(x + e, z) - hf(x - e, z), dz = hf(x, z + e) - hf(x, z - e); if ((2 * e) / Math.hypot(dx, 2 * e, dz) < o.minNy) return; }
-    const lod = Math.hypot(x - lc[0], z - lc[1]) > near ? 1 : 0;
+    const dd = Math.hypot(x - lc[0], z - lc[1]);
+    const lod = dd > (o.lod?.far ?? near * 3) ? 2 : dd > near ? 1 : 0;
     const v = Math.floor(r() * 3);
     const key = kind + "|" + v + "|" + lod;
     if (!byKey.has(key)) byKey.set(key, { kind, v, lod, items: [] });

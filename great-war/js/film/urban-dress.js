@@ -12,14 +12,33 @@ const IRON = 0x1c1f22;
 
 // ---------------------------------------------------------------- trees
 // kind: plane | lime | chestnut | poplar | cypress | palm | bare (winter plane) ; s = scale
-const icoCache = new Map();
-function ico(r, detail = 1) { const k = r.toFixed(2) + ":" + detail; if (!icoCache.has(k)) { const g = new THREE.IcosahedronGeometry(r, detail); g.computeVertexNormals(); icoCache.set(k, g); } return icoCache.get(k); }
+// foliage lump: a smooth low sphere with a lumpy, displaced surface (indexed, smooth normals)
+const lumpCache = new Map();
+function lump(seed) {
+  const k = seed % 6;
+  if (lumpCache.has(k)) return lumpCache.get(k);
+  const g = new THREE.SphereGeometry(1, 9, 7);
+  const p = g.attributes.position, v = new THREE.Vector3();
+  const r = rng(k * 31 + 7);
+  const bumps = Array.from({ length: 7 }, () => [new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).normalize(), 0.12 + r() * 0.2]);
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    let d = 1;
+    for (const [b, a] of bumps) d += a * Math.max(0, v.dot(b) - 0.55) * 2.2;
+    d -= 0.18 * Math.max(0, -v.y);
+    v.multiplyScalar(d);
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+  lumpCache.set(k, g);
+  return g;
+}
 export function addTree(B, x, y, z, o = {}) {
   const r = rng(o.seed ?? Math.floor((x * 13.1 + z * 7.3) * 100));
   const kind = o.kind || "plane";
   const s = (o.scale ?? 1) * (0.85 + r() * 0.3);
   const bark = shade(kind === "plane" || kind === "bare" ? 0x7a7466 : 0x3e3428, 0.9 + r() * 0.2);
-  const leaf = shade(o.leaf ?? { plane: 0x4a5634, lime: 0x505c34, chestnut: 0x3e4a2a, poplar: 0x4a5430, cypress: 0x2a3424, palm: 0x4e5a2e }[kind] ?? 0x485432, 0.85 + r() * 0.3);
+  const leaf = shade(o.leaf ?? { plane: 0x484c3c, lime: 0x4c5240, chestnut: 0x3c4236, poplar: 0x464c38, cypress: 0x2a3028, palm: 0x565a3e }[kind] ?? 0x464c3a, 0.85 + r() * 0.25);
   B.save(); B.translate(x, y, z); B.rotateY(r() * Math.PI * 2);
   if (kind === "palm") {
     const h = 7 + r() * 5;
@@ -61,14 +80,16 @@ export function addTree(B, x, y, z, o = {}) {
   }
   if (kind !== "bare") {
     // crown: many small clumps scattered over an ellipsoid shell, lighter on top
-    const cy0 = th + 3.4 * s, rx = 3.6 * s, ry = 3.0 * s;
-    const n = o.clumps ?? 22;
+    // crown: a few big lumpy masses, the edges broken by smaller ones (reads as drawn foliage)
+    const cy0 = th + 3.2 * s, rx = 3.6 * s, ry = 2.8 * s;
+    const n = o.clumps ?? 16;
     for (let i = 0; i < n; i++) {
-      const u = r() * 2 - 1, a = r() * Math.PI * 2, sh = 0.72 + r() * 0.3;
-      const q = Math.sqrt(1 - u * u);
-      const cx = Math.cos(a) * q * rx * sh, cy = cy0 + u * ry * sh * (u > 0 ? 1 : 0.8), cz = Math.sin(a) * q * rx * sh;
-      const rad = (0.85 + r() * 0.7) * s;
-      B.geom("foliage", ico(1, 1), shade(leaf, 0.75 + r() * 0.2 + (u + 1) * 0.12), new THREE.Matrix4().compose(new THREE.Vector3(cx, cy, cz), new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 3, r() * 3, 0)), new THREE.Vector3(rad, rad * 0.75, rad)));
+      const big = i < 5;
+      const u = big ? (r() - 0.35) * 0.9 : r() * 1.7 - 0.7, a = r() * Math.PI * 2, sh = big ? 0.35 + r() * 0.25 : 0.8 + r() * 0.3;
+      const q = Math.sqrt(Math.max(0, 1 - u * u));
+      const cx = Math.cos(a) * q * rx * sh, cy = cy0 + u * ry * sh, cz = Math.sin(a) * q * rx * sh;
+      const rad = (big ? 2.1 + r() * 0.6 : 0.9 + r() * 0.6) * s;
+      B.geom("foliage", lump(i + Math.floor(r() * 6)), shade(leaf, 0.72 + r() * 0.16 + (u + 1) * 0.12), new THREE.Matrix4().compose(new THREE.Vector3(cx, cy, cz), new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 0.5, r() * 6, r() * 0.5)), new THREE.Vector3(rad * (1 + r() * 0.3), rad * 0.72, rad * (1 + r() * 0.3))));
     }
     for (const t of tops) B.beam("bark", t, [t[0] * 1.3, cy0 + ry * 0.4, t[2] * 1.3], tr * 0.25, bark);
   }
@@ -258,10 +279,14 @@ export function addFountain(B, x, y, z, o = {}) {
     B.cyl("gilt", 0, 1.2, 0.45, 0.03, 0.03, 0.3, 6, col(0x8a7040));
     B.restore(); return;
   }
-  B.cyl("stone", x, y + 0.35, z, 2.4, 2.5, 0.7, 20, stone);
-  B.face("glass", x, y + 0.66, z, 2.2, 0, 0, 0, 0, -2.2, col(0x182024));
-  B.cyl("stone", x, y + 1.4, z, 0.35, 0.45, 2.2, 10, stone);
-  B.lathe("stone", [[0.9, 0], [1.1, 0.15], [0.6, 0.3], [0.2, 0.5], [0.001, 0.55]], 14, x, y + 2.5, z, stone);
+  // octagonal basin with a moulded rim, a pillar with spouts, a small bowl and a finial
+  B.geom("ashlar", new THREE.CylinderGeometry(2.6, 2.7, 0.75, 8, 1), stone, new THREE.Matrix4().makeTranslation(x, y + 0.37, z));
+  B.geom("trim", new THREE.CylinderGeometry(2.75, 2.75, 0.14, 8, 1), shade(stone, 1.08), new THREE.Matrix4().makeTranslation(x, y + 0.8, z));
+  B.face("glass", x, y + 0.7, z, 2.3, 0, 0, 0, 0, -2.3, col(0x182024));
+  B.cyl("ashlar", x, y + 1.3, z, 0.5, 0.55, 1.8, 8, stone);
+  B.lathe("stone", [[0.3, 0], [1.1, 0.25], [1.2, 0.4], [0.3, 0.5]], 12, x, y + 2.2, z, stone);
+  B.lathe("stone", [[0.3, 0], [0.26, 0.9], [0.4, 1.0], [0.2, 1.3], [0.001, 1.6]], 8, x, y + 2.7, z, stone);
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2; B.beam("iron", [x + Math.sin(a) * 0.5, y + 1.6, z + Math.cos(a) * 0.5], [x + Math.sin(a) * 0.8, y + 1.55, z + Math.cos(a) * 0.8], 0.05, col(0x5a5040)); }
 }
 // rubble heaps and broken beams (shelled streets)
 export function addRubble(B, x, y, z, s = 1, seed = 1, c = 0x8a7a66) {

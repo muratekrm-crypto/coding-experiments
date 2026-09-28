@@ -407,7 +407,7 @@ export class Figure {
   // One continuous sculpted, skinned body with its garments (see body.js).
   buildBody(s, mt) {
     const key = bodyKey(s);
-    const geo = A.bodyGeometry(key, s.lod ?? 1);
+    const geo = A.bodyGeometry(key, Math.min(s.lod ?? 1, 5));
     const dark = (c, f) => { const k = new THREE.Color(c); k.multiplyScalar(f); return k.getHex(); };
     const coatF = clothF(mt.coatC);
     const byTag = {
@@ -438,7 +438,7 @@ export class Figure {
     this.body = mesh;
     // hands stay rigid on the wrists; cuffs hide the join
     for (const side of ["L", "R"]) {
-      const hand = this.add("wr" + side, A.handGeometry(!!s.gloves, (s.lod ?? 1) >= 3 ? 3 : 1), mt.gloves, [0, 0.012, 0]);
+      const hand = this.add("wr" + side, A.handGeometry(!!s.gloves, handLod(s)), mt.gloves, [0, 0.012, 0]);
       if (side === "R") hand.scale.x *= -1;
     }
   }
@@ -631,12 +631,15 @@ function handProp(kind) {
 }
 export { handProp };
 
+// hand detail by figure level of detail: hero, crowd (lod 3-4), distant crowd (lod 5)
+function handLod(s) { const l = s.lod ?? 1; return l >= 5 ? 5 : l >= 3 ? 3 : 1; }
+
 // The anatomy calls a Figure will make, so they can be pre-built in workers.
 export function figureShapeRequests(s = {}) {
   const b = s.build ?? 1, fem = s.sex === "f" ? 1 : 0;
   const face = { ...(s.face || {}) };
   if (fem) face.fem = 1;
-  const body = s.rigid ? [] : [["bodyGeometry", [bodyKey(s), s.lod ?? 1]]];
+  const body = s.rigid ? [] : [["bodyGeometry", [bodyKey(s), Math.min(s.lod ?? 1, 5)]]];
   return [
     ...body,
     ["headGeometry", [face]],
@@ -645,7 +648,7 @@ export function figureShapeRequests(s = {}) {
     ["chestGeometry", [b, fem]],
     ["abdomenGeometry", [b, fem, s.belly ?? 0]],
     ["pelvisGeometry", [b, fem]],
-    ["handGeometry", [!!s.gloves, (s.lod ?? 1) >= 3 ? 3 : 1]],
+    ["handGeometry", [!!s.gloves, handLod(s)]],
     ["bootGeometry", [!!s.tallBoots]],
   ];
 }

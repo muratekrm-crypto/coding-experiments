@@ -1,0 +1,540 @@
+{
+ "id": "look-lands-country",
+ "cast": {
+  "fr": {
+   "name": {
+    "en": "French",
+    "tr": "Frans\u0131z"
+   },
+   "coat": "#6a7890",
+   "skirt": "greatcoat",
+   "belt": true,
+   "hat": "adrian",
+   "hatColor": "#5a6a80",
+   "mustache": "full",
+   "puttees": "#5a6a7a",
+   "right": "rifle"
+  },
+  "ger": {
+   "name": {
+    "en": "German",
+    "tr": "Alman"
+   },
+   "coat": "#5f6358",
+   "skirt": "greatcoat",
+   "belt": true,
+   "hat": "stahlhelm",
+   "tallBoots": true,
+   "right": "rifle"
+  },
+  "rus": {
+   "name": {
+    "en": "Russian",
+    "tr": "Rus"
+   },
+   "coat": "#6d6a4c",
+   "skirt": "greatcoat",
+   "belt": true,
+   "hat": "papakha",
+   "tallBoots": true,
+   "beard": "short",
+   "mustache": "full",
+   "right": "rifle"
+  },
+  "civ": {
+   "name": {
+    "en": "Officer",
+    "tr": "Subay"
+   },
+   "coat": "#2a2e3a",
+   "skirt": "greatcoat",
+   "belt": true,
+   "hat": "kepi",
+   "hatColor": "#2a2e3a",
+   "mustache": "full",
+   "tallBoots": true
+  }
+ },
+ "shots": [
+  {
+   "dur": 3,
+   "set": {
+    "type": "forest",
+    "place": "clearing",
+    "time": "day",
+    "weather": "overcast",
+    "siding": true
+   },
+   "actors": [
+    {
+     "id": "civ",
+     "at": [
+      0,
+      4
+     ],
+     "pose": "stand",
+     "face": 160
+    },
+    {
+     "id": "c2",
+     "as": "civ",
+     "at": [
+      1.5,
+      5
+     ],
+     "pose": "behind",
+     "face": 200
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       14,
+       2.2,
+       22
+      ],
+      "look": [
+       -6,
+       3,
+       -20
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3,
+      "pos": [
+       13,
+       2.2,
+       21
+      ],
+      "look": [
+       -6,
+       3,
+       -20
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "forest",
+    "place": "edge",
+    "time": "dawn",
+    "season": "summer"
+   },
+   "actors": [
+    {
+     "id": "fr",
+     "at": [
+      0,
+      -20
+     ],
+     "pose": "rifle_port",
+     "face": 0
+    },
+    {
+     "id": "f2",
+     "as": "fr",
+     "at": [
+      3,
+      -24
+     ],
+     "pose": "rifle_charge",
+     "face": 10
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -6,
+       2.0,
+       -40
+      ],
+      "look": [
+       10,
+       2,
+       100
+      ],
+      "fov": 46
+     },
+     {
+      "t": 3,
+      "pos": [
+       -5.5,
+       2.0,
+       -39
+      ],
+      "look": [
+       10,
+       2,
+       100
+      ],
+      "fov": 46
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "forest",
+    "place": "lakes",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "rus",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "stand",
+     "face": 180
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       30,
+       22,
+       60
+      ],
+      "look": [
+       -60,
+       -2,
+       -250
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3,
+      "pos": [
+       29,
+       22,
+       59
+      ],
+      "look": [
+       -60,
+       -2,
+       -250
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "forest",
+    "place": "fields",
+    "time": "day"
+   },
+   "actors": [
+    {
+     "id": "ger",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "rifle_port",
+     "face": 200
+    },
+    {
+     "id": "g2",
+     "as": "ger",
+     "at": [
+      -3,
+      3
+     ],
+     "pose": "rifle_port",
+     "face": 190
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       5,
+       1.8,
+       10
+      ],
+      "look": [
+       -40,
+       6,
+       -300
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3,
+      "pos": [
+       4.5,
+       1.8,
+       9
+      ],
+      "look": [
+       -40,
+       6,
+       -300
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "forest",
+    "place": "road",
+    "time": "dusk"
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "german16"
+     ],
+     "n": 24,
+     "area": [
+      -60,
+      -2.5,
+      -10,
+      2.5
+     ],
+     "face": 90,
+     "mode": "march"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       14,
+       2.2,
+       0.5
+      ],
+      "look": [
+       -60,
+       4,
+       0
+      ],
+      "fov": 40
+     },
+     {
+      "t": 3,
+      "pos": [
+       13,
+       2.2,
+       0.5
+      ],
+      "look": [
+       -60,
+       4,
+       0
+      ],
+      "fov": 40
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "forest",
+    "place": "birch",
+    "time": "dawn",
+    "season": "summer"
+   },
+   "actors": [
+    {
+     "id": "ger",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "stand",
+     "face": 150
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       6,
+       2,
+       12
+      ],
+      "look": [
+       -10,
+       5,
+       -60
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3,
+      "pos": [
+       5.5,
+       2,
+       11
+      ],
+      "look": [
+       -10,
+       5,
+       -60
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "sky",
+    "time": "day",
+    "altitude": 1200
+   },
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "look": [
+       0,
+       -700,
+       -2200
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3,
+      "pos": [
+       0,
+       0,
+       -20
+      ],
+      "look": [
+       0,
+       -700,
+       -2220
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "sky",
+    "time": "day",
+    "ground": "front",
+    "altitude": 350,
+    "clouds": 20,
+    "cloudY": 250
+   },
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "look": [
+       0,
+       -330,
+       -700
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3,
+      "pos": [
+       0,
+       0,
+       -20
+      ],
+      "look": [
+       0,
+       -330,
+       -720
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "sky",
+    "time": "night",
+    "altitude": 1500,
+    "city": true,
+    "clouds": 40
+   },
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "look": [
+       0,
+       -900,
+       -1600
+      ],
+      "fov": 46
+     },
+     {
+      "t": 3,
+      "pos": [
+       0,
+       0,
+       -20
+      ],
+      "look": [
+       0,
+       -900,
+       -1620
+      ],
+      "fov": 46
+     }
+    ]
+   }
+  }
+ ]
+}

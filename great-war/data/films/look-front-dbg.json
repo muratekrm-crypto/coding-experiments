@@ -1,5 +1,0 @@
-{"id": "look-front-dbg", "cast": {},
- "shots": [
-  {"dur": 3, "set": {"type": "trench", "time": "day", "army": "british", "gunline": false, "mist": false, "sunDir": [0.05, 1, 0.08]}, "cam": {"keys": [{"t": 0, "pos": [0, 4.0, 0.01], "look": [0, -1.4, 0], "fov": 50}, {"t": 3, "pos": [0, 4.0, 0.01], "look": [0, -1.4, 0], "fov": 50}]}},
-  {"dur": 3, "set": {"type": "trench", "time": "day", "army": "british", "gunline": false, "mist": false, "sunDir": [0.05, 1, 0.08]}, "cam": {"keys": [{"t": 0, "pos": [-3.9, -0.5, 0.4], "look": [3, -1.0, -0.9], "fov": 60}, {"t": 3, "pos": [-3.9, -0.5, 0.4], "look": [3, -1.0, -0.9], "fov": 60}]}}
- ]}

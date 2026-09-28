@@ -7,7 +7,7 @@ import { glowMaterial } from "./ink.js";
 import { box, tube, cached } from "./figures.js";
 import { M } from "./props.js";
 import { rng, clamp, lerp, smoothstep, fbm2, noise2, noise1, DEG } from "./util.js";
-import { FM, Bucket, instances, mat4, xf, mergeGeos, paintGeo, quadFacing, sandbagGeo, plankGeo, beamGeo, stakeGeo, corrugatedGeo, hurdleGeo, duckboardGeo, clodGeo, stillWaterMaterial } from "./front-kit.js";
+import { FM, Bucket, instances, mat4, xf, mergeGeos, paintGeo, quadFacing, earthTexture, signTexture as signTextureCached, sandbagGeo, plankGeo, beamGeo, stakeGeo, corrugatedGeo, hurdleGeo, duckboardGeo, clodGeo, stillWaterMaterial } from "./front-kit.js";
 import { rifleKit, ladderKit, periscopeKit, brazierKit, ammoKit, bombBoxKit, tinKit, jarKit, shovelKit, pickKit, stretcherKit, gongKit, loopholeKit, kitInstances, kitObject, brazierGlow, signBoard, PMAT } from "./front-props.js";
 
 // Construction styles. revet: weighted revetment kinds for wall panels.
@@ -15,25 +15,25 @@ export const TRENCH_STYLES = {
   british: {
     floorW: 1.2, depth: 1.5, parapet: 0.76, parapetEarth: 0.2, parados: 0.5, stepH: 0.7, stepD: 0.55, batter: 0.16,
     revet: [["planks", 3], ["bags", 3], ["iron", 2], ["wattle", 1]], stepFace: ["planks", "bags"], duck: true, dugout: "british",
-    layout: "crenel", bay: 9, trav: 4.6, back: 3.4, gap: 75, wood: 0x8c7256, bagCols: [0xa89878, 0x958566, 0xb4a684, 0x847458, 0x9e8e6e, 0x7a6c52],
+    layout: "crenel", bay: 9, trav: 4.6, back: 3.4, gap: 75, wood: 0x847a68, bagCols: [0x9a8c70, 0x867a60, 0xa49678, 0x76694f, 0x8e8066, 0x6c6048],
     signs: ["FIRE BAY 4", "OXFORD ST.", "TO SUPPORT\nLINE", "DANGER\nSNIPER", "C COY H.Q."],
   },
   french: {
-    floorW: 1.15, depth: 1.55, parapet: 0.74, parapetEarth: 0.2, parados: 0.45, stepH: 0.68, stepD: 0.55, batter: 0.2,
+    floorW: 1.15, depth: 1.5, parapet: 0.74, parapetEarth: 0.2, parados: 0.45, stepH: 0.68, stepD: 0.55, batter: 0.2,
     revet: [["wattle", 4], ["bags", 2], ["planks", 1], ["iron", 1]], stepFace: ["wattle", "bags"], duck: true, dugout: "british",
-    layout: "crenel", bay: 8, trav: 4.4, back: 3.2, gap: 70, wood: 0x8a7458, bagCols: [0xa49c80, 0x8e876c, 0xb0a88c, 0x807a62],
+    layout: "crenel", bay: 8, trav: 4.4, back: 3.2, gap: 70, wood: 0x827866, bagCols: [0x969078, 0x827c66, 0xa09a82, 0x74705c],
     signs: ["BOYAU 12", "P.C. DU\nCOMMANDANT", "TRANCHÉE\nDES SAULES", "ABRI 3"],
   },
   german: {
-    floorW: 1.3, depth: 1.95, parapet: 0.7, parapetEarth: 0.2, parados: 0.55, stepH: 0.95, stepD: 0.62, batter: 0.1,
-    revet: [["timber", 6], ["wattle", 2], ["bags", 1]], stepFace: ["timber"], duck: true, dugout: "german",
-    layout: "crenel", bay: 10, trav: 4.8, back: 3.6, gap: 75, wood: 0x806850, bagCols: [0x969080, 0x86826e, 0xa29c88, 0x787462],
+    floorW: 1.3, depth: 1.85, parapet: 0.7, parapetEarth: 0.2, parados: 0.55, stepH: 1.0, stepD: 0.62, batter: 0.1,
+    revet: [["timber", 6], ["wattle", 2], ["bags", 1], ["concrete", 1.5]], stepFace: ["timber"], duck: true, dugout: "german",
+    layout: "crenel", bay: 10, trav: 4.8, back: 3.6, gap: 75, wood: 0x7a6e5c, bagCols: [0x8c8878, 0x7c7a6a, 0x969282, 0x6e6c5e],
     signs: ["GRABEN 7", "UNTERSTAND 12", "ACHTUNG!\nSCHARFSCHÜTZEN", "ZUM K.T.K."], concrete: true,
   },
   gallipoli: {
-    floorW: 0.95, depth: 1.62, parapet: 0.6, parapetEarth: 0.14, parados: 0.3, stepH: 0.6, stepD: 0.45, batter: 0.08,
+    floorW: 0.95, depth: 1.45, parapet: 0.55, parapetEarth: 0.14, parados: 0.3, stepH: 0.6, stepD: 0.45, batter: 0.08,
     revet: [["earth", 7], ["bags", 1]], stepFace: ["earth"], duck: false, dugout: "gallipoli",
-    layout: "winding", bay: 6, gap: 22, wood: 0x8a7658, bagCols: [0xa08e6a, 0x8c7c5c, 0xaa9a76, 0x968462], dry: true, cover: 0.3, rough: 0.12,
+    layout: "winding", bay: 6, gap: 22, wood: 0x8a7c64, bagCols: [0x9c8c6a, 0x887a5c, 0xa69674, 0x928260], dry: true, cover: 0.3, rough: 0.12,
     signs: [],
   },
 };
@@ -167,30 +167,67 @@ export function trenchPlan(s, st, ground0) {
   // mound profiles: parapet in front, parados behind
   const P = { earth: st.parapetEarth, total: s.parapet ?? st.parapet, slope: 4.2 };
   const R = { earth: 0.12, total: st.parados, slope: 3.2 };
-  const parapetH = (d) => d < 0.5 ? P.earth : d < 1.15 ? lerp(P.earth, P.total, smoothstep(0.5, 1.15, d)) : P.total * (1 - smoothstep(1.15, P.slope, d)) * (1 + 0.08 * Math.sin(d * 3));
+  const bank = P.total - 0.1;   // earth banked behind the bags stays below the bag crest
+  const parapetH = (d) => d < 0.5 ? P.earth : d < 1.15 ? lerp(P.earth, bank, smoothstep(0.5, 1.15, d)) : bank * (1 - smoothstep(1.15, P.slope, d)) * (1 + 0.06 * Math.sin(d * 3) * smoothstep(1.4, 2.2, d));
   const paradosH = (d) => d < 0.35 ? R.earth : d < 0.95 ? lerp(R.earth, R.total, smoothstep(0.35, 0.95, d)) : R.total * (1 - smoothstep(0.95, R.slope, d));
   // distance to the top-edge polygon and front/back classification (ray toward +Z crosses the trench)
+  // edges of the top polygon bucketed along X (the mound only reaches ~5 m from the line)
+  const BK = 3, MARGIN = 5.5, buckets = new Map();
+  for (let i = 0, j = topPoly.length - 1; i < topPoly.length; j = i++) {
+    const a = topPoly[j], b = topPoly[i];
+    const k0 = Math.floor((Math.min(a[0], b[0]) - MARGIN) / BK), k1 = Math.floor((Math.max(a[0], b[0]) + MARGIN) / BK);
+    for (let k = k0; k <= k1; k++) { if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push([a, b]); }
+  }
+  let memoK = NaN, memoV = null;
   const moundInfo = (x, z) => {
     if (x < bbox[0] - 5 || x > bbox[2] + 5 || z < bbox[1] - 5 || z > bbox[3] + 5) return null;
+    const key = x * 131071.3 + z;
+    if (key === memoK) return memoV;
+    const list = buckets.get(Math.floor(x / BK));
     let d = 1e9, cross = 0;
-    for (let i = 0, j = topPoly.length - 1; i < topPoly.length; j = i++) {
-      const a = topPoly[j], b = topPoly[i];
+    if (list) for (const [a, b] of list) {
       d = Math.min(d, segDist(x, z, a, b));
       // ray from (x,z) toward +Z: does edge a-b cross x at z' > z ?
       if ((a[0] > x) !== (b[0] > x)) { const zz = a[1] + ((x - a[0]) / (b[0] - a[0])) * (b[1] - a[1]); if (zz > z) cross++; }
     }
-    return { d, front: cross > 0 };
+    memoK = key; memoV = { d, front: cross > 0 };
+    return memoV;
   };
   const mound = (x, z) => {
     const mi = moundInfo(x, z);
     if (!mi) return [0, 0];
     const h = mi.front ? parapetH(mi.d) : paradosH(mi.d);
-    const n = noise2(x * 0.7, z * 0.7) * 0.04 * (mi.d < 3 ? 1 : 0);
+    const n = noise2(x * 0.7, z * 0.7) * 0.04 * (mi.d > 1.3 && mi.d < 3 ? 1 : 0);
     return [h + n, mi.d < 4.5 ? (mi.front ? 1 : 0.7) * (1 - smoothstep(1.5, 4.5, mi.d)) : 0];
   };
+  // dugouts: hero bay (nearest bay to heroX) and the next; rear wall (British/French) or front wall (German)
+  const dugouts = [];
+  const heroX = s.heroX ?? 0;
+  if (s.dugouts !== false) {
+    const nd = typeof s.dugouts === "number" ? s.dugouts : 2;
+    const bayList = segs.filter((sg) => sg.bay).sort((a, b) => Math.abs((a.a[0] + a.b[0]) / 2 - heroX) + Math.abs(a.a[1]) - Math.abs((b.a[0] + b.b[0]) / 2 - heroX) - Math.abs(b.a[1]));
+    for (let k = 0; k < nd && k < bayList.length; k++) {
+      const sg = bayList[k];
+      const german = st.dugout === "german";
+      const side = german ? sg.front : -sg.front;
+      const u = sg.len * (k === 0 ? (s.dugoutAt ?? 0.72) : 0.3);
+      const dg = { sg, side, u, german, w: german ? 0.95 : 0.9, h: german ? 1.4 : 1.6, gallipoli: st.dugout === "gallipoli", depthIn: 3.2, drop: 2.2 };
+      const B0 = lines[side].bot[sg.i];
+      dg.wallU = u + (sg.a[0] - B0[0]) * sg.d[0] + (sg.a[1] - B0[1]) * sg.d[1];
+      const out = [sg.n[0] * side, sg.n[1] * side];
+      const c = [B0[0] + sg.d[0] * dg.wallU, B0[1] + sg.d[1] * dg.wallU];
+      const P2 = (a, b) => [c[0] + sg.d[0] * a + out[0] * b, c[1] + sg.d[1] * a + out[1] * b];
+      const hw = dg.w / 2 + 0.25;
+      dg.foot = [P2(-hw, 0.08), P2(hw, 0.08), P2(hw, dg.depthIn + 0.3), P2(-hw, dg.depthIn + 0.3)];
+      dg.cap = [P2(-hw - 0.3, bat + 0.02), P2(hw + 0.3, bat + 0.02), P2(hw + 0.3, dg.depthIn + 0.6), P2(-hw - 0.3, dg.depthIn + 0.6)];
+      dg.floorY = lerp(sg.y0, sg.y1, clamp(u / sg.len));
+      dugouts.push(dg);
+    }
+  }
+  const inDugout = (x, z) => { for (const dg of dugouts) if (pointInPoly(x, z, dg.foot)) return dg; return null; };
   const inTrench = (x, z) => inBox(x, z) && pointInPoly(x, z, cutPoly);
   const inFloor = (x, z) => inBox(x, z) && pointInPoly(x, z, botPoly);
-  const plan = { segs, pts, lines, wf, stepD, stepH, bat, depth, P, R, bbox, nearest, floorAt, inTrench, inFloor, mound, moundInfo, st, r };
+  const plan = { segs, pts, lines, wf, stepD, stepH, bat, depth, P, R, bbox, nearest, floorAt, inTrench, inFloor, mound, moundInfo, st, r, dugouts, inDugout };
   return plan;
 }
 
@@ -198,6 +235,8 @@ export function trenchPlan(s, st, ground0) {
 export function trenchHeight(plan, base) {
   return (x, z) => {
     if (plan.inTrench(x, z)) { const q = plan.nearest(x, z); return plan.floorAt(q.sg, q.u) - 0.45; }
+    const dg = plan.dugouts.length ? plan.inDugout(x, z) : null;
+    if (dg) return dg.floorY - dg.drop - 0.8;      // carved for the stairwell (capped from above)
     return base(x, z) + plan.mound(x, z)[0];
   };
 }
@@ -223,11 +262,12 @@ export function walkFn(plan, terrainAt, o = {}) {
 function wallGeo(B0, B1, T0, T1, L0, L1, yb0, yb1, yt0, yt1, yl0, yl1, o) {
   const len = Math.hypot(B1[0] - B0[0], B1[1] - B0[1]);
   const H = Math.max(yt0 - yb0, yt1 - yb1);
-  const nu = Math.max(2, Math.round(len / 0.22)), nv = Math.max(3, Math.round(H / 0.2));
+  const nu = Math.max(2, Math.round(len / 0.22)), nv = Math.max(3, Math.round(H / 0.12));
   const rows = nv + 2;
-  const pos = [], idx = [];
+  const pos = [], idx = [], uvs = [];
   const inx = o.inward[0], inz = o.inward[1];
   const holes = o.holes || [];
+  const U0 = o.u0 ?? 0;
   for (let j = 0; j <= rows; j++) for (let i = 0; i <= nu; i++) {
     const u = i / nu;
     let x, y, z;
@@ -251,6 +291,7 @@ function wallGeo(B0, B1, T0, T1, L0, L1, yb0, yb1, yt0, yt1, yl0, yl1, o) {
       y = lerp(lerp(yt0, yt1, u), lerp(yl0, yl1, u), v) + (j === nv + 1 ? 0.03 : 0);
     }
     pos.push(x, y, z);
+    uvs.push((U0 + u * len) / 2.2, (j <= nv ? (j / nv) * H : H + (j - nv) * 0.3) / 2.2);
   }
   for (let j = 0; j < rows; j++) for (let i = 0; i < nu; i++) {
     const uc = ((i + 0.5) / nu) * len, vc = j < nv ? ((j + 0.5) / nv) * H : 99;
@@ -260,6 +301,7 @@ function wallGeo(B0, B1, T0, T1, L0, L1, yb0, yb1, yt0, yt1, yl0, yl1, o) {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
   if (o.color != null) {
@@ -287,10 +329,12 @@ function wallGeo(B0, B1, T0, T1, L0, L1, yb0, yb1, yt0, yt1, yl0, yl1, o) {
 function floorGeo(A0, A1, C0, C1, y0, y1, o = {}) {
   const len = Math.max(Math.hypot(A1[0] - A0[0], A1[1] - A0[1]), Math.hypot(C1[0] - C0[0], C1[1] - C0[1]));
   const nu = Math.max(2, Math.round(len / 0.2)), nv = 6;
-  const pos = [], idx = [];
+  const pos = [], idx = [], uvs = [];
+  const wid = Math.hypot(C0[0] - A0[0], C0[1] - A0[1]);
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
     const u = i / nu, v = j / nv;
     const x = lerp(lerp(A0[0], A1[0], u), lerp(C0[0], C1[0], u), v), z = lerp(lerp(A0[1], A1[1], u), lerp(C0[1], C1[1], u), v);
+    uvs.push(x / 2.4 + z * 0.13, z / 2.4 - x * 0.07 + v * wid / 2.4);
     const rut = (fbm2(x * 0.9, z * 0.9, 3) * 0.1 + noise2(x * 4, z * 4) * 0.02) * (o.rough ?? 1) - 0.03 * Math.sin(v * Math.PI) ** 2;
     pos.push(x, lerp(y0, y1, u) + rut, z);
   }
@@ -300,6 +344,7 @@ function floorGeo(A0, A1, C0, C1, y0, y1, o = {}) {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
@@ -321,15 +366,15 @@ export function buildTrench(plan, s, env) {
   const r = rng((s.seed ?? 3) * 13 + 5);
   const group = new THREE.Group();
   const B = new Bucket();
-  const wallMat = M("fr-wallvc", { color: 0xffffff, vertexColors: true, roughness: 0.95, pattern: "plaster", patScale: 1.6, hatch: 1.3, paint: 0.3 });
-  const wallCol = new THREE.Color(env.wallColor).convertSRGBToLinear().convertLinearToSRGB();
+  const earthKind = env.soil.chalk ? "chalk" : env.soil.key === "gallipoli" || env.soil.key === "desert" ? "gallipoli" : "clay";
+  const wallMat = M("fr-wallvc-" + earthKind, { color: 0xffffff, vertexColors: true, map: earthTexture(earthKind), roughness: 0.95, hatch: 1.3, paint: 0.25 });
   const floorMat = FM.mud(env.floorColor);
   const stepMat = FM.wallEarth(env.stepColor ?? env.wallColor);
   const heroX = env.heroX ?? 0;
   const dressR = s.dressRange ?? 26;
   const near = (x, z) => Math.abs(x - heroX) < dressR && Math.abs(z) < 12;
   const lod = (x) => (Math.abs(x - heroX) < 18 ? 0 : 1);
-  const bags = [[], []], bagV = [[[], [], []], [[], [], []]], planks = [], stakes = [], sheets = [], hurdles = [], boards = [], beams = [], stones = [], ducks = [[], []];
+  const bags = [[], []], bagV = [[[], [], []], [[], [], []]], beamsC = [], planks = [], stakes = [], sheets = [], hurdles = [], boards = [], beams = [], stones = [], ducks = [[], []];
   const bagCols = st.bagCols;
   const bagC = (hv = 1) => {
     let c = new THREE.Color(bagCols[Math.floor(r() * bagCols.length)]);
@@ -347,19 +392,7 @@ export function buildTrench(plan, s, env) {
   // which wall faces the parapet (front earth) — sampled just outside the wall
   const outsideFront = (x, z) => { const mi = plan.moundInfo(x, z); return mi ? mi.front : false; };
   const revetPick = () => { const tot = st.revet.reduce((a, b) => a + b[1], 0); let k = r() * tot; for (const [n, w] of st.revet) { if ((k -= w) <= 0) return n; } return st.revet[0][0]; };
-  // dugout placements: hero bay rear wall (british) or front wall (german), plus one more
-  const dugoutSpecs = [];
-  if (s.dugouts !== false && hero) {
-    const nd = typeof s.dugouts === "number" ? s.dugouts : 2;
-    const bayList = segs.filter((sg) => sg.bay).sort((a, b) => Math.abs((a.a[0] + a.b[0]) / 2 - heroX) - Math.abs((b.a[0] + b.b[0]) / 2 - heroX));
-    for (let k = 0; k < nd && k < bayList.length; k++) {
-      const sg = bayList[k];
-      const german = st.dugout === "german";
-      const side = german ? sg.front : -sg.front;
-      const u = sg.len * (k === 0 ? (s.dugoutAt ?? 0.72) : 0.3);
-      dugoutSpecs.push({ sg, side, u, german, w: german ? 0.95 : 0.9, h: german ? 1.4 : 1.6, gallipoli: st.dugout === "gallipoli" });
-    }
-  }
+  const dugoutSpecs = plan.dugouts;
   // overhead cover (Gallipoli): a few bays roofed with logs and sandbags, never the hero bay
   const covered = new Set();
   if (st.cover && s.cover !== false) for (const sg of segs) if (sg !== hero && sg.len > 2.5 && r() < (s.cover ?? st.cover)) covered.add(sg);
@@ -375,8 +408,7 @@ export function buildTrench(plan, s, env) {
       const holes = [];
       for (const dg of dugoutSpecs) if (dg.sg === sg && dg.side === side) {
         // the door is cut in the wall at along-distance (measured from the bottom join)
-        const off = (sg.a[0] - B0[0]) * sg.d[0] + (sg.a[1] - B0[1]) * sg.d[1];
-        dg.wallU = dg.u + off; holes.push([dg.wallU - dg.w / 2 - 0.05, dg.wallU + dg.w / 2 + 0.05, -1, dg.h + 0.06]);
+        holes.push([dg.wallU - dg.w / 2 - 0.05, dg.wallU + dg.w / 2 + 0.05, -1, dg.h + 0.06]);
       }
       const wg = wallGeo(B0, B1, T0, T1, L0, L1, yb0, yb1, yt0, yt1, yl0, yl1, { inward, holes, rough: st.rough ?? 0.04, flip: side === -1, color: env.wallColor, chalk: !!env.soil.chalk });
       B.addRaw(wallMat, wg);
@@ -461,18 +493,25 @@ export function buildTrench(plan, s, env) {
             beams.push({ p: pa, r: [yaw, pitch, 0], s: [u1 - u0, 0.12, 0.1], c: woodC(r, st.wood, 0.8) });
           }
           for (let u = u0 + 0.2; u < u1; u += 1.6) if (!skip(u)) { const p = wallP(u, Hw(u) / 2, 0.16); beams.push({ p, r: [yaw, pitch, 0], s: [0.14, Hw(u) + 0.1, 0.12], c: woodC(r, st.wood, 0.75) }); }
+        } else if (kind === "concrete") {
+          // cast concrete wall with shuttering marks, a plinth and weep holes
+          const um = (u0 + u1) / 2, hh = Math.max(0.6, Hw(um) - 0.12);
+          const p = wallP(um, hh / 2, 0.1);
+          beamsC.push({ p, r: [yaw, pitch, 0], s: [u1 - u0 - 0.04, hh, 0.2] });
+          const pl = wallP(um, 0.12, 0.16);
+          beamsC.push({ p: pl, r: [yaw, 0, 0], s: [u1 - u0 - 0.04, 0.24, 0.12] });
         } else if (kind === "earth") {
-          if (isNear) for (let k = 0; k < plen * 9; k++) {
+          if (isNear) for (let k = 0; k < plen * 4; k++) {
             const u = u0 + r() * plen, h = 0.1 + r() * (Hw(u) - 0.2);
             const sz = 0.025 + r() * r() * 0.07;
             const p = wallP(u, h, -sz * 0.45);
-            stones.push({ p, r: [r() * 6, r() * 6, r() * 6], s: [sz * 1.4, sz, sz * 1.1], c: r() < 0.5 ? 0xb4ac9c : r() < 0.5 ? 0x8e8676 : 0xa09480 });
+            stones.push({ p, r: [r() * 6, r() * 6, r() * 6], s: [sz * 1.4, sz, sz * 1.1], c: r() < 0.5 ? 0x8a8272 : r() < 0.5 ? 0x6e675a : 0x7e7464 });
           }
         }
         u0 = u1;
       }
       // ---------------- sandbags on top: parapet courses (front earth) or a parados course
-      const courses = front ? Math.max(0, Math.round((plan.P.total - plan.P.earth) / 0.128)) : (st.key === "gallipoli" ? 0 : 1);
+      const courses = front ? Math.max(0, Math.ceil((plan.P.total - plan.P.earth) / 0.122)) : (st.key === "gallipoli" ? 0 : 1);
       const lodK = lod((T0[0] + T1[0]) / 2);
       for (let c = 0; c < courses; c++) {
         const header = c % 2 === 1;
@@ -563,7 +602,7 @@ export function buildTrench(plan, s, env) {
         const x = sg.a[0] + sg.d[0] * u, z = sg.a[1] + sg.d[1] * u;
         const sunk = r() < 0.15;
         const y = plan.floorAt(sg, u) - 0.02 - (sunk ? 0.05 : 0) + (r() - 0.5) * 0.02;
-        ducks[r() < 0.12 ? 1 : 0].push({ p: [x + sg.n[0] * (r() - 0.5) * 0.06, y, z + sg.n[1] * (r() - 0.5) * 0.06], r: [yawD + (r() - 0.5) * 0.04, (r() - 0.5) * 0.05, (r() - 0.5) * 0.06], s: [Math.min(1, (sg.len - u + 0.6) / 1.83), 1, 1], c: woodC(r, 0x8e765a) });
+        ducks[r() < 0.12 ? 1 : 0].push({ p: [x + sg.n[0] * (r() - 0.5) * 0.06, y, z + sg.n[1] * (r() - 0.5) * 0.06], r: [yawD + (r() - 0.5) * 0.04, (r() - 0.5) * 0.05, (r() - 0.5) * 0.06], s: [Math.min(1, (sg.len - u + 0.6) / 1.83), 1, 1], c: woodC(r, 0x867a66) });
       }
     }
     if (sg.bay) rec.bays.push(sg);
@@ -577,7 +616,29 @@ export function buildTrench(plan, s, env) {
     B.addRaw(stepMat, quadFacing([Lb[0], yF - 0.1, Lb[1]], [Rb[0], yF - 0.1, Rb[1]], [Rt[0], env.surf(Rt[0], Rt[1]), Rt[1]], [Lt[0], env.surf(Lt[0], Lt[1]), Lt[1]], dir));
   }
   // ---------------------------------------------------------------- dugouts
-  for (const dg of dugoutSpecs) buildDugout(group, B, dg, plan, env, r, rec);
+  for (const dg of dugoutSpecs) {
+    buildDugout(group, B, dg, plan, env, r, rec);
+    // earth cap closing the carved terrain above the stairwell
+    const [c0, c1, c2, c3] = dg.cap, N = 10, pos = [], col = [], idx = [];
+    for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
+      const u = i / N, v = j / N;
+      const x = lerp(lerp(c0[0], c1[0], u), lerp(c3[0], c2[0], u), v), z = lerp(lerp(c0[1], c1[1], u), lerp(c3[1], c2[1], u), v);
+      const rim = i === 0 || j === 0 || i === N || j === N;
+      const y = env.surf(x, z) + (rim ? -0.04 : 0.006);
+      pos.push(x, y, z);
+      const c = env.paint ? env.paint(x, y, z, 0, 1, 0) : [0.3, 0.26, 0.2];
+      col.push(c[0], c[1], c[2]);
+    }
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+    const cg = new THREE.BufferGeometry();
+    cg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    cg.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    cg.setIndex(idx);
+    cg.computeVertexNormals();
+    if (cg.attributes.normal.getY(0) < 0) { const ia = cg.index.array; for (let k = 0; k < ia.length; k += 3) { const t = ia[k + 1]; ia[k + 1] = ia[k + 2]; ia[k + 2] = t; } cg.computeVertexNormals(); }
+    const cm = new THREE.Mesh(cg, FM.earth()); cm.receiveShadow = true; cm.castShadow = false;
+    group.add(cm);
+  }
   // ---------------------------------------------------------------- overhead cover
   for (const sg of covered) {
     const Lt = lines[1].top, Rt = lines[-1].top;
@@ -606,6 +667,18 @@ export function buildTrench(plan, s, env) {
   for (const v of [0, 1]) add(instances(hurdleGeo(v), FM.wattle(0x7a664a), hurdles.filter((h) => h.v === v)));
   add(instances(plankGeo(), FM.timber(0xffffff), boards));
   add(instances(beamGeo(), FM.timber(0xffffff), beams));
+  add(instances(beamGeo(), concreteMat(), beamsC));
+  // German concrete MG post set into the first traverse beside the hero bay
+  if (st.concrete && s.concrete !== false && hero) {
+    const nxt = segs[hero.i + 1], nxt2 = segs[hero.i + 2];
+    if (nxt && nxt2 && !nxt.bay) {
+      const cx = (nxt.a[0] + nxt2.b[0]) / 2, cz = Math.min(nxt.a[1], nxt2.a[1]) - 0.2;
+      const pb = concretePost();
+      pb.position.set(cx + 0.2, env.surf(cx, cz) - 0.95, cz);
+      group.add(pb);
+      rec.concretePost = [cx, env.surf(cx, cz) + 0.6, cz];
+    }
+  }
   add(instances(clodGeo(1), M("fr-stones", { color: 0xffffff, roughness: 0.9, hatch: 1.2, flat: true }), stones, { cast: false }));
   add(instances(duckboardGeo(0), FM.plank(0xffffff), ducks[0]));
   add(instances(duckboardGeo(1), FM.plank(0xffffff), ducks[1]));
@@ -639,8 +712,8 @@ function buildDugout(group, B, dg, plan, env, r, rec) {
   const yaw = yawTo(inward[0], inward[1]);
   const P = (a, b, y) => [c0[0] + t[0] * a + out[0] * b, y, c0[1] + t[1] * a + out[1] * b];   // a along wall, b into the ground
   const wood = FM.timber(dg.german ? 0x4a3a28 : 0x5a4632);
-  const dark = M("fr-dugout-dark", { color: 0x2a221a, roughness: 1, hatch: 1.4, pattern: "planks", patScale: 4 });
-  const depthIn = 3.2, drop = 2.2;
+  const dark = M("fr-dugout-dark", { color: 0x241c14, roughness: 1, hatch: 1.4, pattern: "planks", patScale: 4 });
+  const depthIn = dg.depthIn, drop = dg.drop;
   // stairwell: side walls, ceiling, steps, back wall
   const tt3 = [t[0], 0, t[1]], out3 = [out[0], 0, out[1]];
   const sideW = (a, dir) => quadFacing(P(a, -0.05, yF - drop - 0.2), P(a, depthIn, yF - drop - 0.2), P(a, depthIn, yF + h - drop), P(a, -0.05, yF + h + 0.02), dir);
@@ -656,11 +729,26 @@ function buildDugout(group, B, dg, plan, env, r, rec) {
   }
   // floor lip at the door
   B.add(dark, new THREE.BoxGeometry(w, 0.1, 0.3), P(0, 0.12, yF - 0.05), [yaw, 0, 0], 1);
+  if (dg.german && plan.st.concrete) {
+    // concrete portal: thick cheeks and a heavy lintel slab
+    const cm = concreteMat();
+    for (const a of [-w / 2 - 0.2, w / 2 + 0.2]) B.add(cm, new THREE.BoxGeometry(0.4, h + 0.35, 0.45), P(a, 0.1, yF + (h + 0.35) / 2 - 0.05), [yaw, 0, 0], 1);
+    B.add(cm, new THREE.BoxGeometry(w + 1.0, 0.36, 0.5), P(0, 0.1, yF + h + 0.18), [yaw, 0, 0], 1);
+  }
   // timber frames: two sets
   for (const b of [0.0, 0.55]) {
     const yb = yF - b * drop / depthIn * 0.4;
     for (const a of [-w / 2 - 0.09, w / 2 + 0.09]) B.add(wood, new THREE.BoxGeometry(0.18, h + 0.2, 0.16), P(a, b, yb + (h + 0.2) / 2 - 0.1), [yaw, 0, 0], 1);
     B.add(wood, new THREE.BoxGeometry(w + 0.5, 0.18, 0.2), P(0, b, yb + h + 0.09), [yaw, 0, 0], 1);
+  }
+  // a painted board over the door
+  if (!dg.gallipoli) {
+    const sb = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.03), FM.plank(0x6a5238));
+    const sp = P(0.1, -0.14, yF + h + 0.02);
+    sb.position.set(sp[0], sp[1], sp[2]); sb.rotation.y = yaw; group.add(sb);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.13), M("fr-sign-dug" + (dg.german ? "g" : "b"), { color: 0xffffff, map: signTextureCached(dg.german ? "UNTERSTAND 4" : "D. 2"), roughness: 0.9 }));
+    const fp = P(0.1, -0.157, yF + h + 0.02);
+    face.position.set(fp[0], fp[1], fp[2]); face.rotation.y = yaw; group.add(face);
   }
   // sandbags over the lintel and flanking
   const bagItems = [];
@@ -669,33 +757,37 @@ function buildDugout(group, B, dg, plan, env, r, rec) {
   if (bi) group.add(bi);
   // gas curtain: army blanket nailed to the lintel, drawn aside or rolled up
   const rolled = dg.german ? false : r() < 0.35;
-  const blanketM = M("fr-blanket", { color: 0x6e6856, roughness: 1, side: THREE.DoubleSide, hatch: 1.3, lineW: 0.8 });
+  const blanketM = M("fr-blanket-d", { color: 0x4c463a, roughness: 1, side: THREE.DoubleSide, hatch: 1.3, lineW: 0.8 });
   if (rolled) {
     B.add(blanketM, new THREE.CylinderGeometry(0.09, 0.09, w + 0.1, 10), P(0, -0.12, yF + h - 0.08), [yaw, 0, Math.PI / 2], 1);
   } else {
-    const cw = w * (dg.german ? 1.0 : 0.62), chh = h - 0.02;
-    const g = new THREE.PlaneGeometry(cw, chh, 14, 6);
+    const cw = w * (dg.german ? 0.55 : 0.5), chh = h - 0.02;
+    const g = new THREE.PlaneGeometry(cw, chh, 16, 8);
     const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, Math.sin(x * 22) * 0.025 * (0.4 + (chh / 2 - y) / chh) + (dg.german ? 0 : 0.04 * (chh / 2 - y) / chh)); }
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); const k = (chh / 2 - y) / chh; p.setZ(i, Math.sin(x * 34 + k * 2) * 0.035 * (0.3 + k) + 0.06 * k); p.setX(i, x * (1 - 0.35 * (1 - k) * (x > 0 ? 1 : 0.2))); }
     g.computeVertexNormals();
-    const ax = dg.german ? 0 : -w / 2 + cw / 2;
+    const ax = -w / 2 + cw / 2 - 0.02;
     B.add(blanketM, g, P(ax, -0.1, yF + chh / 2), [yaw, 0, 0], 1);
     // a stripe near the hem
     B.add(M("fr-blanket-stripe", { color: 0x2a2620, roughness: 1, side: THREE.DoubleSide }), new THREE.PlaneGeometry(cw, 0.06), P(ax, -0.125, yF + 0.28), [yaw, 0, 0], 1);
   }
   // warm light deep inside (candle / lamp) at night or dusk
   if (env.night || env.dusk) {
-    const lp = P(0, depthIn * 0.6, yF - drop * 0.4);
-    const light = new THREE.PointLight(0xffa04a, env.night ? 3.2 : 1.4, 5, 1.6);
+    // candle / lamp light from below: a warm glow climbing the stairs, spilling out past the curtain
+    const k = env.night ? 1 : 0.5;
+    const lp = P(0.1, 1.2, yF - 0.75);
+    const light = new THREE.PointLight(0xffa04a, 4.5 * k, 5.5, 1.5);
     light.position.set(lp[0], lp[1], lp[2]);
     group.add(light);
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.9, h * 0.8), glowMaterial(0xff9a4a, env.night ? 0.9 : 0.4, { transparent: true, opacity: 0.55, additive: true, depthWrite: false }));
-    const gp = P(0, depthIn - 0.02, yF + h * 0.4 - drop);
-    glow.position.set(gp[0], gp[1], gp[2]); glow.rotation.y = yaw; glow.layers.set(1);
-    group.add(glow);
+    const gl = new THREE.Mesh(cached("fk:dugglow", () => { const g = new THREE.PlaneGeometry(1, 1, 1, 8); const c = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < g.attributes.position.count; i++) { const v = g.attributes.position.getY(i) + 0.5; c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = (1 - v) * (1 - v); } g.setAttribute("color", new THREE.BufferAttribute(c, 3)); return g; }),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff9440).multiplyScalar(1.6 * k), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    gl.scale.set(w * 0.96, h * 0.98, 1);
+    const gp = P(0, 0.6, yF + h * 0.45);
+    gl.position.set(gp[0], gp[1], gp[2]); gl.rotation.y = yaw; gl.layers.set(1);
+    group.add(gl);
     rec.lights.push(light);
   }
-  rec.dugouts.push({ at: P(0, 0.2, yF + 1.0), yaw, sg });
+  rec.dugouts.push({ at: P(0, 0.2, yF + 1.0), yaw, sg, side });
 }
 function flipIf(g, f) {
   if (!f) return;
@@ -722,15 +814,15 @@ export function dressTrench(rec, plan, s, env) {
     const yawIn = yawTo(inward[0], inward[1]);
     const ptAt = (u, v) => [sg.a[0] + sg.d[0] * u + sg.n[0] * v, sg.a[1] + sg.d[1] * u + sg.n[1] * v];
     const vf = (x) => x * side;           // offset toward the front
-    const dugHere = rec.dugouts.filter((d) => d.sg === sg);
+    const dugHere = rec.dugouts.filter((d) => d.sg === sg && d.side === side);
     const free = (u, w = 0.5) => !dugHere.some((d) => Math.abs(((d.at[0] - sg.a[0]) * sg.d[0] + (d.at[2] - sg.a[1]) * sg.d[1]) - u) < w + 0.6);
     const yS = (u) => plan.floorAt(sg, u) + stepH;
     const wallFront = wf + stepD;
     // rifles leaning on the parapet, butts on the fire step
     if (s.rifles !== false) {
-      const n = bi === 0 ? 3 : 2;
+      const n = bi === 0 ? 4 : 3;
       for (let k = 0; k < n; k++) {
-        const u = sg.len * (0.18 + r() * 0.64);
+        const u = sg.len * (0.12 + (k + r() * 0.8) * 0.76 / n);
         if (!free(u)) continue;
         const [x, z] = ptAt(u, vf(wf + 0.18));
         const lean = 0.2 + r() * 0.12;
@@ -795,7 +887,7 @@ export function dressTrench(rec, plan, s, env) {
       bz.position.set(x, y, z);
       group.add(bz);
       if (env.night || env.dusk || s.brazier === "lit") {
-        const gl = brazierGlow({ power: env.night ? 7 : 3, seed: bi });
+        const gl = brazierGlow({ power: env.night ? 11 : 4, range: 9, seed: bi });
         gl.object.position.set(x, y, z);
         group.add(gl.object);
         rec.updates.push(gl.update);
@@ -836,4 +928,33 @@ export function dressTrench(rec, plan, s, env) {
   add(ammoKit(), boxes); add(bombBoxKit(), bombs); add(tinKit(), tins); add(jarKit(), jars); add(shovelKit(), shovels); add(pickKit(), picks);
   add(stretcherKit(), stretchers); add(gongKit(), gongs); add(loopholeKit(), loops);
   return { group, anchors };
+}
+
+// ------------------------------------------------------------------ German concrete
+function concreteMat() {
+  return M("fr-concrete-sh", { color: 0x9a968c, map: earthTexture("chalk"), roughness: 0.95, pattern: "planks", patScale: 1.2, hatch: 1.1, paint: 0.3, lineW: 1.1 });
+}
+// A squat concrete machine-gun post: thick box with chamfered roof and a firing slit toward -Z.
+function concretePost() {
+  const g = new THREE.Group();
+  const geo = cached("fr-cpost", () => {
+    const b = new THREE.BoxGeometry(2.6, 1.9, 2.3, 8, 4, 8);
+    const p = b.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const top = (y + 0.95) / 1.9;
+      const k = 1 - 0.12 * top;
+      p.setXYZ(i, x * k + noise2(y * 3, z * 3) * 0.02, y + (top > 0.9 ? 0.06 * (1 - Math.abs(x) / 1.3) : 0), z * k + noise2(x * 3, y * 3) * 0.02);
+    }
+    b.computeVertexNormals();
+    return b;
+  });
+  const body = new THREE.Mesh(geo, concreteMat());
+  body.position.y = 0.95; body.castShadow = body.receiveShadow = true;
+  g.add(body);
+  const slit = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 0.12), M("fr-void", { color: 0x050404, roughness: 1, ink: 1 }));
+  slit.position.set(0, 1.45, -1.12); g.add(slit);
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.06, 0.28), FM.steel(0x3a3834));
+  hood.position.set(0, 1.56, -1.2); g.add(hood);
+  return g;
 }

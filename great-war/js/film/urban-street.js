@@ -11,11 +11,16 @@
 //   tram         true/false (rails + overhead line)      wires true/false (telegraph poles)
 //   trees        true/false (boulevard trees)            clutter 0..1 (carts, barrels, columns, kiosks)
 //   focusX       x of the action (full detail near it)   wet (0..1: glossy ground)  winter (bare trees)
+//   signAt       [{x, name, side}] put a named shop sign on the building at x (e.g. Moritz Schiller's corner)
+//   vista        landmark closing the +x end: auto by style | false | stephansdom | admiralty | bigben | stpauls
+//                | invalides | cathedral | dome | mosque | minaret | minarets | church | porte | kalemegdan   vistaSide 1 | -1
+//   no10         true: Downing Street's No. 10 door with its lamp arch at x = 0 on the north side (downing style)
 import * as THREE from "../vendor/three.module.min.js";
 import { rng, clamp, lerp, DEG } from "./util.js";
 import { Batch, SKIP, col, shade } from "./urban-kit.js";
 import { STYLES, addBuilding, addLamp } from "./architecture.js";
 import { signAtlas, posterAtlas, wallAdAtlas, SHOP_NAMES, LANG } from "./urban-signs.js";
+import * as LM from "./urban-landmarks.js";
 import { addTree, addTreeGuard, addWire, addTelegraphPole, addTramRails, addTramWires, addAdColumn, addKiosk, addBench, addBarrel, addCrate, addSack, addCart, addCafe, addPillarBox, addBollard, addHydrant, addTrough, addFountain, addRubble } from "./urban-dress.js";
 
 export const STREET_DEFAULTS = {
@@ -123,11 +128,14 @@ export function streetBlock(o = {}) {
       const lod = Math.abs(xc - focusX) > (o.lodDist ?? 55) ? 1 : 0;
       B.save(); B.translate(xc, curb, zF); if (sgn > 0) B.rotateY(Math.PI);
       const local = sgn > 0 ? -1 : 1; // world side → local side
+      const named = (o.signAt || []).find((sa) => (sa.side ? sa.side === side : true) && sa.x >= b.x0 - 0.5 && sa.x <= b.x1 + 0.5);
       const inf = addBuilding(B, {
-        style, w: b.w, d: sd.depth, floors: b.floors, seed: b.seed, night, shop: o.shops, closed: o.closed, signs: atlas, lod,
+        style, w: b.w, d: sd.depth, floors: b.floors, seed: b.seed, night, shop: named ? true : o.shops, sign: named ? named.name : undefined, closed: o.closed, signs: atlas, lod,
         corner: cornerW ? cornerW * local : 0, ruin: ruin > 0 ? ruin * (0.5 + r() * 0.7) : 0, wallAd: wallAd * local, adAtlas: wa,
         posterCells: pa.cells, litChance: o.litChance, grand: o.grand ? r() < 0.4 : undefined,
+        no10: (o.no10 ?? style === "downing") && side === "north" && b.x0 <= 0 && b.x1 > 0, doorBay: (o.no10 ?? style === "downing") && side === "north" && b.x0 <= 0 && b.x1 > 0 ? 1 : undefined,
       });
+      for (const L of inf.lamps || []) out.lamps.push(toWorld(L, xc, zF, sgn, curb));
       B.restore();
       for (const g of inf.glows) out.glows.push(toWorld(g, xc, zF, sgn, curb));
       for (const l of inf.lights) out.lights.push(toWorld(l, xc, zF, sgn, curb));
@@ -199,6 +207,28 @@ export function streetBlock(o = {}) {
     }
   }
 
+  // ------------------------------------------------ a landmark closing the view down the street
+  const VISTA = { vienna: "stephansdom", petrograd: "admiralty", whitehall: "bigben", london: "stpauls", paris: "invalides", belgrade: "cathedral", sarajevo: "minarets", balkan: "minarets", ottoman: "mosque", arab: "minaret", hejaz: "minaret", mudbrick: "minaret", village: "church", berlin: "dome", downing: null };
+  const vista = o.vista === false ? null : (typeof o.vista === "string" ? o.vista : VISTA[style]);
+  if (vista && sides.length === 2) {
+    const vx = (o.vistaSide ?? 1) * (len / 2 + ({ church: 34, minaret: 40, minarets: 70, mosque: 80 }[vista] ?? 110));
+    const rot = (o.vistaSide ?? 1) > 0 ? -Math.PI / 2 : Math.PI / 2;
+    B.save(); B.translate(vx, 0, (o.vistaZ ?? 0)); B.rotateY(rot);
+    if (vista === "stephansdom") LM.stephansdom(B, 0, 0, 0, { rot: Math.PI / 2 });
+    else if (vista === "admiralty") LM.admiralty(B, 0, 0, 0);
+    else if (vista === "bigben") LM.bigBen(B, 0, 0, 0, { night });
+    else if (vista === "stpauls") LM.stPauls(B, 0, 0, -60);
+    else if (vista === "invalides") LM.invalides(B, 0, 0, -20);
+    else if (vista === "cathedral") LM.belgradeCathedral(B, 0, 0, 0);
+    else if (vista === "dome") { LM.domeDrum(B, 0, 30, -30, 16, { drumH: 10, domeH: 16, color: 0x9a948a, lead: 0x5a6a62, lantern: true, windows: 12 }); B.boxMM("ashlar", -30, 0, -60, 30, 30, 0, col(0x9a948a), SKIP.ny); }
+    else if (vista === "mosque") LM.imperialMosque(B, 0, 0, -40, { minarets: 2, halfDomes: 2, dome: 9, s: 0.8, court: false, minaretH: 56 });
+    else if (vista === "minaret") { LM.minaret(B, 0, 0, 0, 26, { color: 0xc8b490, balconies: 1, r: 1.1 }); LM.domeDrum(B, -8, 8, -6, 5, { drumH: 1, domeH: 4.5, color: 0xc8b48c, windows: 0 }); }
+    else if (vista === "minarets") { const rr = rng(77); for (let i = 0; i < 4; i++) LM.minaret(B, (rr() - 0.5) * 80, 4 + rr() * 20, -rr() * 80, 26 + rr() * 10, { color: 0xe0d8c8, balconies: 1, r: 1.1 }); }
+    else if (vista === "church") LM.church(B, 0, 0, 0, { rot: Math.PI, len: 24, w: 11, towerH: 22 });
+    else if (vista === "porte") LM.sublimePorte(B, 0, 0, 0);
+    else if (vista === "kalemegdan") { LM.cityWall(B, [[-60, 0], [-20, -8], [20, -8], [60, 0]], 12, { color: 0x6e6456, t: 4, towers: true, role: "rubble", merlons: false }); }
+    B.restore();
+  }
   // ------------------------------------------------ tram rails and overhead line
   const tram = o.tram ?? (sd.tram && roadW >= 11);
   if (tram) {

@@ -459,14 +459,15 @@ function surfaceNets(f, bounds, step) {
   return { pos: new Float32Array(pos), idx: new Uint32Array(idx), field, nx, ny, nz };
 }
 
-// Build a sculpted, tagged, skin-weighted body. lod 1 = hero (7 mm), 2 = crowd (14 mm).
+// Build a sculpted, tagged, skin-weighted body. lod 1 = hero (7 mm), 2 = crowd (14 mm), 3-4 = crowd
+// (24/34 mm), 5 = distant crowd (45 mm).
 export function buildBody(key, lod = 1) {
   const P = globalThis.PROF || {};
   let tm = Date.now();
   const lap = (k) => { const t = Date.now(); P[k] = t - tm; tm = t; };
   const S = sculpt(key);
   lap("sculpt");
-  const step = lod >= 4 ? 0.034 : lod >= 3 ? 0.024 : lod >= 2 ? 0.014 : 0.0072;
+  const step = lod >= 5 ? 0.045 : lod >= 4 ? 0.034 : lod >= 3 ? 0.024 : lod >= 2 ? 0.014 : 0.0072;
   const { pos, idx, field, nx, ny, nz } = surfaceNets(S.sdf, S.bounds, step);
   lap("nets");
   const n = pos.length / 3;

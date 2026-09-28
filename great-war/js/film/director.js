@@ -353,6 +353,8 @@ export function buildShot(film, spec, opts = {}) {
   if (set.fog) scene.fog = set.fog;
   ctx.set = set;
   ctx.groundY = set.groundY || null;
+  // sets with long vistas (sea, mountains) can extend the camera's clip range
+  if (set.far || set.near) { camera.far = set.far || camera.far; camera.near = set.near || camera.near; camera.updateProjectionMatrix(); }
   // actors
   for (const a of spec.actors || []) {
     const look = { ...(film.cast?.[a.id] || {}), ...(a.as ? film.cast?.[a.as] : {}) };
@@ -405,7 +407,10 @@ export function buildShot(film, spec, opts = {}) {
     metered = true;
     updateAt(dur * 0.5);
     const on = camSpec.on || (spec.actors && spec.actors[0] && spec.actors[0].id);
-    const P = set.meterPoint ? new THREE.Vector3(...set.meterPoint) : (on && ctx.pointOf(on, new THREE.Vector3(), "head")) || new THREE.Vector3(0, 1.5, 0);
+    // metering point: the set's, else the subject's head, else a point ahead of the camera
+    // (not the origin, which may be inside a hull or a wall)
+    const ahead = () => { camera.updateMatrixWorld(true); const f = camera.getWorldDirection(new THREE.Vector3()); return f.multiplyScalar(camSpec.dist ?? 12).add(camera.getWorldPosition(new THREE.Vector3())); };
+    const P = set.meterPoint ? new THREE.Vector3(...set.meterPoint) : (on && ctx.pointOf(on, new THREE.Vector3(), "head")) || ahead();
     const lum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
     const occluders = [];
     const skip = on ? ctx.actors.get(on)?.root : null;
@@ -416,6 +421,8 @@ export function buildShot(film, spec, opts = {}) {
     const lp = new THREE.Vector3(), tp = new THREE.Vector3(), d = new THREE.Vector3();
     scene.traverse((o) => {
       if (!o.isLight || !o.visible) return;
+      // sets can keep a light out of the metering (userData.noMeter), e.g. a sun grazing a head
+      if (o.userData.noMeter) return;
       const I = o.intensity * lum(o.color);
       if (o.isHemisphereLight) { eFill += o.intensity * (lum(o.color) + lum(o.groundColor)) * 0.5; return; }
       if (o.isAmbientLight) { eFill += I; return; }
@@ -443,7 +450,7 @@ export function buildShot(film, spec, opts = {}) {
     const ref = Math.max(eKey, eFill * 1.6, 1e-3);
     if (eFill < want * ref && spec.fill !== 0) {
       const night = time === "night";
-      const h = new THREE.HemisphereLight(night ? 0x6a7aa8 : time === "dusk" ? 0x9a8aa0 : 0xc8c8c4, night ? 0x1a1816 : 0x5a4e40, 1);
+      const h = new THREE.HemisphereLight(night ? 0x6a7aa8 : time === "dusk" ? 0x9c9690 : 0xc8c8c4, night ? 0x1a1816 : 0x5a4e40, 1);
       h.intensity = (want * ref - eFill) / ((lum(h.color) + lum(h.groundColor)) * 0.5);
       scene.add(h);
       eFill = want * ref;
@@ -509,6 +516,10 @@ export function buildShot(film, spec, opts = {}) {
     scene.updateMatrixWorld(true);
     rig.update(t, dur, camera);
     camera.updateMatrixWorld(true);
+    // late hooks: sets and props that depend on where the camera is this frame (level of detail,
+    // clearing furniture out of the lens)
+    if (set.late) set.late(t, ctx, camera);
+    for (const p of ctx.props.values()) p.late && p.late(t, ctx, camera);
     for (const k of keys) {
       const on = k.spec.on || camSpec.on;
       const hp = ctx.pointOf(on, V2, "head");

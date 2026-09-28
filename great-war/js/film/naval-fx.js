@@ -30,9 +30,9 @@ void main() {
   float r = length(vC);
   if (r > 1.0) discard;
   float seed = vD.z * 37.0;
-  float nz = vn(vC * 2.3 + seed) * 0.6 + vn(vC * 5.1 - seed) * 0.4;
-  float edge = r + (nz - 0.5) * 0.55;
-  float a = (1.0 - smoothstep(0.62, 0.9, edge)) * vD.w;
+  float nz = vn(vC * 2.1 + seed) * 0.55 + vn(vC * 4.7 - seed) * 0.3 + vn(vC * 9.3 + seed * 0.5) * 0.15;
+  float edge = r + (nz - 0.5) * 0.7;
+  float a = (1.0 - smoothstep(0.2, 0.95, edge)) * vD.w;
   if (a < 0.01) discard;
   vec3 col;
   if (uMode > 1.5) {
@@ -44,12 +44,13 @@ void main() {
     return;
   }
   vec3 n = normalize(vec3(vC * 0.9, sqrt(max(0.0, 1.0 - r * r)) + 0.25));
-  float d = dot(n, normalize(uLightV)) * 0.5 + 0.5 + (nz - 0.5) * 0.35;
-  float band = d < 0.42 ? 0.0 : d < 0.66 ? 0.55 : 1.0;
+  float d = dot(n, normalize(uLightV)) * 0.5 + 0.5 + (nz - 0.5) * 0.45;
+  float band = d < 0.38 ? 0.0 : d < 0.58 ? 0.4 : d < 0.76 ? 0.72 : 1.0;
+  band = mix(band, d, 0.25);
   col = mix(uShadeCol, uLitCol, band) * vTint;
   float fog = 1.0 - exp(-uFogDensity * uFogDensity * vDist * vDist);
-  col = mix(col, uFogColor, clamp(fog, 0.0, 1.0));
-  gl_FragColor = vec4(col, a * (1.0 - fog * 0.35));
+  col = mix(col, uFogColor, clamp(fog * 0.8, 0.0, 1.0));
+  gl_FragColor = vec4(col, a * (1.0 - fog * 0.3));
 }`;
 
 // A set of camera-facing particles. mode: "smoke" | "spray" | "glow"
@@ -140,7 +141,7 @@ export function emitSmoke(bb, e, t) {
     const y = o[1] + up + w[1] * age + sn(seed * 1.3 + age * 0.3 + 7) * sp * 0.5;
     const z = o[2] + w[2] * age + sn(seed * 0.7 + age * 0.33 + 3) * sp;
     const size = lerp(e.size0 ?? 2, e.size1 ?? 12, Math.sqrt(u)) * (0.75 + 0.5 * h1(seed + 2));
-    const a = (e.alpha ?? 0.8) * smoothstep(0, 0.06, u) * (1 - smoothstep(0.45, 1, u)) * (e.gain ? e.gain(birth) : 1);
+    const a = (e.alpha ?? 0.8) * smoothstep(0, 0.05, u) * Math.pow(1 - u, 1.3) * (1 - smoothstep(0.6, 1, u)) * (e.gain ? e.gain(birth) : 1);
     const tint = typeof e.tint === "function" ? e.tint(u) : (e.tint || [1, 1, 1]);
     bb.push(x, y, z, size, a, u, h1(seed + 5), tint[0], tint[1], tint[2]);
   }
@@ -184,12 +185,12 @@ export function beamMesh(len = 600, r0 = 0.5, r1 = 26, color = 0xc8d8ff, strengt
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     uniforms: { uColor: { value: new THREE.Color(color) }, uStrength: { value: strength }, uLen: { value: len }, uTime: { value: 0 }, uFogDensity: { value: 0.002 } },
-    vertexShader: `varying float vZ; varying vec3 vN; varying vec3 vV; varying float vDist; void main(){ vZ = -position.z; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vDist = -mv.z; gl_Position = projectionMatrix * mv; }`,
+    vertexShader: `varying float vZ; varying vec3 vN; varying vec3 vV; varying float vDist; void main(){ vZ = position.z; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vDist = -mv.z; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform vec3 uColor; uniform float uStrength, uLen, uTime, uFogDensity; varying float vZ; varying vec3 vN; varying vec3 vV; varying float vDist;
       float hsh(float n){ return fract(sin(n)*43758.5453); }
-      void main(){ float along = clamp(vZ / uLen, 0.0, 1.0); float edge = pow(abs(dot(vN, vV)), 1.6);
+      void main(){ float along = clamp(vZ / uLen, 0.0, 1.0); float edge = 0.3 + 0.7 * pow(abs(dot(vN, vV)), 1.2);
         float haze = 0.8 + 0.2 * sin(vZ * 0.05 - uTime * 1.3) * sin(vZ * 0.021 + uTime * 0.7);
-        float a = uStrength * pow(1.0 - along, 1.6) * edge * haze * smoothstep(0.0, 0.02, along);
+        float a = uStrength * pow(1.0 - along, 1.8) * edge * haze * smoothstep(0.0, 0.01, along);
         gl_FragColor = vec4(uColor * a, a); }`,
   });
   const m = new THREE.Mesh(geo, mat);
@@ -197,4 +198,38 @@ export function beamMesh(len = 600, r0 = 0.5, r1 = 26, color = 0xc8d8ff, strengt
   m.frustumCulled = false;
   m.renderOrder = 5;
   return m;
+}
+
+// ---------------------------------------------------------------- rain as thin pen strokes around the camera
+// (the core point-sprite rain grows huge right in front of the lens; strokes stay 1 px and read as ink)
+export function rainStrokes(o = {}) {
+  const n = o.n ?? 4000;
+  const r = rng(o.seed ?? 9);
+  const pos = new Float32Array(n * 6), seed = new Float32Array(n * 8);
+  for (let i = 0; i < n; i++) {
+    const a = [r(), r(), r(), r()];
+    for (let k = 0; k < 2; k++) seed.set([...a.slice(0, 3), k], (i * 2 + k) * 4);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 4));
+  const box = o.box || [60, 30, 60];
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uTime: { value: 0 }, uBox: { value: new THREE.Vector3(...box) }, uCam: { value: new THREE.Vector3() }, uFall: { value: o.fall ?? 11 }, uWind: { value: new THREE.Vector3(...(o.wind || [3, 0, 1])) }, uLen: { value: o.len ?? 0.9 }, uColor: { value: new THREE.Color(o.color ?? 0xb8c4d0) }, uOpacity: { value: o.opacity ?? 0.35 } },
+    vertexShader: `attribute vec4 aSeed; uniform float uTime, uFall, uLen; uniform vec3 uBox, uCam, uWind; varying float vA;
+      void main(){ vec3 v = uWind + vec3(0.0, -uFall, 0.0);
+        vec3 p = aSeed.xyz * uBox + v * uTime * (0.8 + 0.4 * aSeed.x);
+        p = mod(p - uCam + uBox * 0.5, uBox) - uBox * 0.5 + uCam;
+        p += normalize(v) * uLen * aSeed.w;
+        vec4 mv = viewMatrix * vec4(p, 1.0);
+        vA = smoothstep(1.0, 4.0, -mv.z) * (1.0 - smoothstep(uBox.x * 0.3, uBox.x * 0.5, length(p - uCam)));
+        gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying float vA; void main(){ gl_FragColor = vec4(uColor, uOpacity * vA); }`,
+  });
+  const ls = new THREE.LineSegments(g, mat);
+  ls.frustumCulled = false;
+  ls.layers.set(1);
+  ls.renderOrder = 6;
+  return { object: ls, update(t, camera) { mat.uniforms.uTime.value = t; if (camera) mat.uniforms.uCam.value.copy(camera.position); } };
 }

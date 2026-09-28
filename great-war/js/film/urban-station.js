@@ -7,8 +7,11 @@
 //   style     building style: vienna | berlin | belgrade | petrograd | ottoman | hejaz | village | london
 //   length    shed / platform length (default 130)      terminus  true: buffer stops and a head building
 //   time, weather, seed, snow (snow on the ground), steam (default true), lampsLit
-//   train     true: a locomotive and carriages standing at track 1 (z = -5.5)
+//   train     true | {PROPS.train options}: a train standing at track 1 (z = -5.5, facing +x)
+//   (returns railY 0.37: rail-top height used by the vehicles' trains placed as props)
 //   clutter   0..1 (luggage, trolleys, benches, clock, name boards)   name  station name board text
+//   focusX    where the action is (real lights on the nearest lamps)   cars (with train: true, number of cars)
+//   wet (default 1 in rain), fill, shadowCut, sunDir, moon
 // anchors: platform (main platform centre), track1 [x, 0, -5.5], track2 [x, 0, 5.5], clock, building, end
 import * as THREE from "../vendor/three.module.min.js";
 import { SETS } from "./sets.js";
@@ -20,7 +23,7 @@ import { Batch, SKIP, col, shade, instanced } from "./urban-kit.js";
 import { addBuilding, addLamp, winQuad } from "./architecture.js";
 import { signAtlas, posterAtlas } from "./urban-signs.js";
 import { addBench, addBarrel, addCrate, addTelegraphPole, addWire, addTree } from "./urban-dress.js";
-import { townAtmosphere, townFill, lampHalos } from "./urban-night.js";
+import { townAtmosphere, townFill, lampHalos, townSky, townGrade } from "./urban-night.js";
 
 const PH = 0.55; // platform height
 const IRON = 0x24282a;
@@ -99,7 +102,7 @@ SETS.station = (s, ctx) => {
           if (k < 10) {
             const yy2 = rib.cy + Math.cos(a2) * rib.R, zz2 = rib.cz + Math.sin(a2) * rib.R;
             const solid = k < 2 || k > 7;
-            if (solid) B.quadFacing("slate", [x, yy + 0.03, zz], [x + bay, yy + 0.03, zz], [x + bay, yy2 + 0.03, zz2], [x, yy2 + 0.03, zz2], [0, 1, 0], shade(0x4a4e50, 1));
+            if (solid) { B.quadFacing("slate", [x, yy + 0.03, zz], [x + bay, yy + 0.03, zz], [x + bay, yy2 + 0.03, zz2], [x, yy2 + 0.03, zz2], [0, 1, 0], shade(0x4a4e50, 1)); B.quadFacing("boards", [x, yy - 0.02, zz], [x + bay, yy - 0.02, zz], [x + bay, yy2 - 0.02, zz2], [x, yy2 - 0.02, zz2], [0, -1, 0], shade(0x3a3430, 1)); }
             else for (let gx = x + 0.75; gx < x + bay; gx += 0.75) B.beam("iron", [gx, yy + 0.05, zz], [gx, yy2 + 0.05, zz2], 0.05, col(IRON), 0.08);
           }
         }
@@ -163,13 +166,20 @@ SETS.station = (s, ctx) => {
     const hC = PH + 4.2;
     for (let x = -cL / 2; x <= cL / 2; x += 6) { column(B, x, PH, cz1 - 1.2, hC - PH); B.beam("iron", [x, hC - 1.2, cz1 - 1.2], [x, hC, cz1 - 0.2], 0.1, col(IRON)); }
     B.quadFacing("zinc", [-cL / 2, hC + 0.9, cz0], [cL / 2, hC + 0.9, cz0], [cL / 2, hC, cz1], [-cL / 2, hC, cz1], [0, 1, 0], shade(0x5a6064, 1));
+    B.quadFacing("boards", [-cL / 2, hC + 0.86, cz0], [cL / 2, hC + 0.86, cz0], [cL / 2, hC - 0.04, cz1], [-cL / 2, hC - 0.04, cz1], [0, -1, 0], shade(0x4a403a, 1));
+    for (let x = -cL / 2; x <= cL / 2; x += 3) B.beam("iron", [x, hC + 0.8, cz0 + 0.2], [x, hC - 0.02, cz1], 0.1, col(IRON), 0.16);
     for (let x = -cL / 2; x < cL / 2; x += 0.3) B.tri("wood", [x, hC, cz1 + 0.01], [x + 0.3, hC, cz1 + 0.01], [x + 0.15, hC - 0.4, cz1 + 0.01], shade(0xd8d0bc, 0.9));
     B.boxMM("wood", -cL / 2, hC - 0.05, cz1, cL / 2, hC + 0.1, cz1 + 0.05, shade(0xd8d0bc, 0.9), 0);
     for (let x = -cL / 2 + 3; x < cL / 2; x += 12) { const inf = addLamp(B, x, hC - 1.3, cz1 - 0.8, { style: "hang", lit }); U.lamps.push(inf.lamp); B.cyl("iron", x, hC - 0.25, cz1 - 0.8, 0.02, 0.02, 0.5, 4, col(IRON)); }
     // island platform umbrella canopies
     if (kind === "canopy") for (const zc of [0, 11]) {
       for (let x = -L / 2 + 10; x <= L / 2 - 10; x += 8) { column(B, x, PH, zc, 4.4); B.beam("iron", [x, PH + 3.8, zc], [x, PH + 4.5, zc - 2.8], 0.1, col(IRON)); B.beam("iron", [x, PH + 3.8, zc], [x, PH + 4.5, zc + 2.8], 0.1, col(IRON)); }
-      for (const sgn of [-1, 1]) B.quadFacing("zinc", [-L / 2 + 8, PH + 4.2, zc], [L / 2 - 8, PH + 4.2, zc], [L / 2 - 8, PH + 4.6, zc + sgn * 3.1], [-L / 2 + 8, PH + 4.6, zc + sgn * 3.1], [0, 1, 0], shade(0x5a6064, 1));
+      for (const sgn of [-1, 1]) {
+        B.quadFacing("zinc", [-L / 2 + 8, PH + 4.2, zc], [L / 2 - 8, PH + 4.2, zc], [L / 2 - 8, PH + 4.6, zc + sgn * 3.1], [-L / 2 + 8, PH + 4.6, zc + sgn * 3.1], [0, 1, 0], shade(0x5a6064, 1));
+        B.quadFacing("boards", [-L / 2 + 8, PH + 4.16, zc], [L / 2 - 8, PH + 4.16, zc], [L / 2 - 8, PH + 4.56, zc + sgn * 3.1], [-L / 2 + 8, PH + 4.56, zc + sgn * 3.1], [0, -1, 0], shade(0x4a403a, 1));
+        B.boxMM("wood", -L / 2 + 8, PH + 4.3, zc + sgn * 3.1 - 0.03, L / 2 - 8, PH + 4.62, zc + sgn * 3.1 + 0.03, shade(0xd8d0bc, 0.85), 0);
+        for (let x = -L / 2 + 8; x < L / 2 - 8; x += 0.3) B.tri("wood", [x, PH + 4.3, zc + sgn * 3.13], [x + 0.3, PH + 4.3, zc + sgn * 3.13], [x + 0.15, PH + 4.0, zc + sgn * 3.13], shade(0xd8d0bc, 0.85));
+      }
       for (let x = -L / 2 + 14; x < L / 2 - 10; x += 16) { const inf = addLamp(B, x, PH + 3.0, zc, { style: "hang", lit }); U.lamps.push(inf.lamp); }
     }
     // a water tower and sheds for the halt, telegraph line along the tracks
@@ -202,7 +212,7 @@ SETS.station = (s, ctx) => {
     const clockY = kind === "shed" ? 5.2 : PH + 3.2;
     B.cyl("iron", 6, clockY + 0.9, 0, 0.03, 0.03, kind === "shed" ? 8.5 - clockY : 1.6, 4, col(IRON));
     B.save(); B.translate(6, clockY, 0); B.rotateZ(Math.PI / 2); B.cyl("iron", 0, 0, 0, 0.62, 0.62, 0.3, 20, col(0x1a1e20)); B.restore();
-    for (const sx of [-1, 1]) { B.save(); B.translate(6 + sx * 0.16, clockY, 0); B.rotateZ(Math.PI / 2); B.cyl(lit ? "glow:1.8" : "paper", 0, 0, 0, 0.52, 0.52, 0.02, 20, lit ? 0xffe0b0 : 0xe8e0cc); B.restore(); }
+    for (const sx of [-1, 1]) { B.save(); B.translate(6 + sx * 0.16, clockY, 0); B.rotateZ(Math.PI / 2); B.cyl(lit ? "glow:0.9" : "paper", 0, 0, 0, 0.52, 0.52, 0.02, 20, lit ? 0xffe0b0 : 0xe8e0cc); B.restore(); }
     anchors.clock = [6, clockY, 0];
     for (const x of [-L / 2 + 20, L / 2 - 20]) {
       B.cyl("iron", x - 1.3, PH + 1.2, 0, 0.05, 0.05, 2.4, 6, col(IRON)); B.cyl("iron", x + 1.3, PH + 1.2, 0, 0.05, 0.05, 2.4, 6, col(IRON));
@@ -219,12 +229,13 @@ SETS.station = (s, ctx) => {
   }
   const g = B.build({ mats: { "uv:posters": pa.mat, "uv:signs": atlas.mat }, wet: s.weather === "rain" ? 1 : 0 });
   group.add(g);
-  // a train standing at track 1
-  if (s.train && PROPS.locomotive) {
+  // a train standing at track 1 (vehicles: PROPS.train sits on these rails, rail top 0.37 m)
+  let trainProp = null;
+  if (s.train && (PROPS.train || PROPS.locomotive)) {
     try {
-      const loco = PROPS.locomotive({ at: [L * 0.15, -5.5], face: s.trainFace ?? 90 }, ctx);
-      group.add(loco.object);
-      if (PROPS.carriage) for (let i = 0; i < (s.cars ?? 4); i++) { const c = PROPS.carriage({ at: [L * 0.15 - 14 - i * 21, -5.5], face: 90, lit: night, length: 20 }, ctx); group.add(c.object); }
+      const spec = { at: [L * 0.15, -5.5], face: s.trainFace ?? 90, y: 0.37, lit: night || s.time === "dusk", ...(typeof s.train === "object" ? s.train : {}) };
+      trainProp = PROPS.train ? PROPS.train(spec, ctx) : PROPS.locomotive(spec, ctx);
+      group.add(trainProp.object);
     } catch (e) { console.warn("station train", e); }
   }
   // lighting: overcast by default under the glass
@@ -232,8 +243,9 @@ SETS.station = (s, ctx) => {
   const sunDir = s.sunDir || (!s.time || s.time === "day" ? [0.35, 0.8, 0.45] : undefined);
   const rig = lightRig(group, { ...s, sunDir, weather: s.weather ?? (kind === "shed" ? "clear" : "clear"), moon: s.moon ?? 0.5 }, { shadowSpan: 70 });
   if (night) rig.hemi.intensity = 0.25;
+  townSky(rig, s);
   const atm = townAtmosphere(group, s, rig, U, { rect: [-L / 2 - 40, -22, L / 2 + 40, 22], focusX: s.focusX ?? 0, maxLights: 8, groundY: PH });
   const fx = [];
   if (s.steam !== false) { fx.push({ type: "steam", at: [L * 0.15 + 6, 4.5, -5.5], n: 40, life: 6, size1: 600, opacity: 0.35, rise: 1.2, spread: 1.2, wind: 0.8 }); fx.push({ type: "steam", at: [L * 0.15 + 2, 0.6, -4.2], n: 30, life: 5, size1: 500, opacity: 0.3, rise: 0.4, spread: 2 }); }
-  return finish(group, rig, { update(t, c) { atm.update(t, c); }, anchors, fx, shadowCut: s.shadowCut ?? 0.17 });
+  return finish(group, rig, { update(t, c) { atm.update(t, c); if (trainProp && trainProp.update) trainProp.update(t, c); }, anchors, fx: [...rig.fx, ...(trainProp ? fx.slice(1) : fx)], railY: 0.37, shadowCut: s.shadowCut ?? 0.17, gradeOverride: { fogColor: rig.fogColor, fogDensity: rig.fogDensity, ...townGrade(s) } });
 };

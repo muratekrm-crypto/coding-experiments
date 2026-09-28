@@ -222,7 +222,8 @@ export function pole(C, o) {
   if (o.derrick) {
     // cargo / boat derrick resting against the mast
     const d = o.derrick;
-    P.rod(o.color || "paint", [x + (d.dir ?? -1) * 0.8, y0 + 1.5, 0], [x + (d.dir ?? -1) * d.len * Math.cos((d.ang ?? 35) * DEG), y0 + 1.5 + d.len * Math.sin((d.ang ?? 35) * DEG), 0], 0.22, 0.14, 6);
+    P.rod(o.color || "paint", [x + (d.dir ?? -1) * 0.8, y0 + 1.5, 0], [x + (d.dir ?? -1) * d.len * Math.cos((d.ang ?? 35) * DEG), y0 + 1.5 + d.len * Math.sin((d.ang ?? 35) * DEG), 0], r * 0.55, r * 0.35, 6);
+    P.seg([x, y0 + 1.5 + d.len * 0.9, 0], [x + (d.dir ?? -1) * d.len * Math.cos((d.ang ?? 35) * DEG), y0 + 1.5 + d.len * Math.sin((d.ang ?? 35) * DEG), 0]);
   }
   C.meta.mastTops.push([X(yt + tm), yt + tm, 0]);
   return { top: [X(yt + tm), yt + tm, 0] };
@@ -257,8 +258,8 @@ export function bridge(C, o) {
         const wy = ly - Math.min(hs.h, 2.6) * 0.55;
         const hx = lx + (hs.dx ?? 0);
         const nz = Math.max(2, Math.round(hs.w / 1.3)), nx = Math.max(2, Math.round(hs.d / 1.3));
-        for (let i = 0; i < nz; i++) { const zz = (i - (nz - 1) / 2) * (hs.w / nz); P.box("dark", hx + hs.d / 2 + 0.01, wy, zz, 0.04, 0.55, 0.62); }
-        for (const s2 of [-1, 1]) for (let i = 0; i < nx; i++) { const xx = hx + (i - (nx - 1) / 2) * (hs.d / nx); P.box("dark", xx, wy, s2 * (hs.w / 2 + 0.01), 0.62, 0.55, 0.04); }
+        for (let i = 0; i < nz; i++) { const zz = (i - (nz - 1) / 2) * (hs.w / nz); windowPane(C, hx + hs.d / 2 + 0.02, wy, zz, 0.62, 0.55, 0); }
+        for (const s2 of [-1, 1]) for (let i = 0; i < nx; i++) { const xx = hx + (i - (nx - 1) / 2) * (hs.d / nx); windowPane(C, xx, wy, s2 * (hs.w / 2 + 0.02), 0.62, 0.55, -s2 * Math.PI / 2); }
         if (lod === 0) for (const s2 of [-1, 1]) P.box("dark", hx - hs.d * 0.25, ly - Math.min(hs.h, 2.6), s2 * (hs.w / 2 + 0.01), 0.8, 1.9, 0.05);
       }
     } else if (lod <= 1) {
@@ -271,13 +272,27 @@ export function bridge(C, o) {
     if (lod <= 1) {
       // canvas dodger / bulwark round the front and sides
       if (L.dodger !== false) {
-        const hh = 1.1;
-        P.box("canvas", lx + L.d / 2 - 0.05, ly + 0.26, 0, 0.1, hh, L.w);
-        for (const sz of [-1, 1]) P.box("canvas", lx + L.d * 0.1, ly + 0.26, sz * (L.w / 2 - 0.05), L.d * 0.8, hh, 0.1);
-        if (W > L.w) for (const sz of [-1, 1]) { P.box("canvas", lx + L.d * 0.15 + L.d * 0.27, ly + 0.26, sz * (L.w / 2 + (W - L.w) / 4), 0.1, hh, (W - L.w) / 2); P.box("canvas", lx + L.d * 0.15, ly + 0.26, sz * (W / 2 - 0.05), L.d * 0.55, hh, 0.1); }
+        // bridge screen: steel bulwark, canvas dodger above, wooden capping rail
+        const seg = (x0, z0, x1, z1) => {
+          const len = Math.hypot(x1 - x0, z1 - z0), ang = Math.atan2(z1 - z0, x1 - x0);
+          const cxm = (x0 + x1) / 2, czm = (z0 + z1) / 2;
+          P.add("paint", new THREE.BoxGeometry(len, 0.62, 0.08), TRS(cxm, ly + 0.26 + 0.31, czm, 0, -ang, 0));
+          P.add("canvas", new THREE.BoxGeometry(len, 0.5, 0.05), TRS(cxm, ly + 0.26 + 0.62 + 0.25, czm, 0, -ang, 0));
+          if (lod === 0) P.add("wood", new THREE.BoxGeometry(len + 0.1, 0.07, 0.2), TRS(cxm, ly + 0.26 + 1.15, czm, 0, -ang, 0));
+        };
+        seg(lx + L.d / 2 - 0.05, -L.w / 2, lx + L.d / 2 - 0.05, L.w / 2);
+        for (const sz of [-1, 1]) seg(lx - L.d * 0.3, sz * (L.w / 2 - 0.05), lx + L.d / 2 - 0.05, sz * (L.w / 2 - 0.05));
+        if (W > L.w) for (const sz of [-1, 1]) { seg(lx + L.d * 0.42, sz * L.w / 2, lx + L.d * 0.42, sz * W / 2); seg(lx - L.d * 0.12, sz * (W / 2 - 0.05), lx + L.d * 0.42, sz * (W / 2 - 0.05)); }
       }
-      if (L.cab) P.box("paint", lx - L.d * 0.15, ly + 0.28, 0, L.cab[0], L.cab[2], L.cab[1]);
-      if (L.cab && lod <= 1) { const n = Math.max(2, Math.round(L.cab[1] / 0.9)); for (let i = 0; i < n; i++) P.box("dark", lx - L.d * 0.15 + L.cab[0] / 2 + 0.01, ly + 0.28 + L.cab[2] * 0.55, (i - (n - 1) / 2) * (L.cab[1] / n), 0.04, L.cab[2] * 0.3, L.cab[1] / n * 0.7); for (const s2 of [-1, 1]) P.box("dark", lx - L.d * 0.15, ly + 0.28 + L.cab[2] * 0.55, s2 * (L.cab[1] / 2 + 0.01), L.cab[0] * 0.7, L.cab[2] * 0.3, 0.04); }
+      // chart house at the back of the platform, leaving the open compass platform in front
+      const cx = lx - L.d / 2 + (L.cab ? L.cab[0] / 2 : 0) + 0.15;
+      if (L.cab) P.box("paint", cx, ly + 0.28, 0, L.cab[0], L.cab[2], L.cab[1]);
+      if (L.cab && lod <= 1) {
+        const n = Math.max(2, Math.round(L.cab[1] / 0.95)), wy = ly + 0.28 + L.cab[2] * 0.6;
+        for (let i = 0; i < n; i++) windowPane(C, cx + L.cab[0] / 2 + 0.02, wy, (i - (n - 1) / 2) * (L.cab[1] / n), L.cab[1] / n * 0.66, L.cab[2] * 0.32, 0);
+        for (const s2 of [-1, 1]) { windowPane(C, cx + L.cab[0] * 0.18, wy, s2 * (L.cab[1] / 2 + 0.02), L.cab[0] * 0.36, L.cab[2] * 0.32, -s2 * Math.PI / 2); if (lod === 0) P.box("dark", cx - L.cab[0] * 0.28, ly + 0.3, s2 * (L.cab[1] / 2 + 0.02), 0.7, 1.85, 0.05); }
+        P.box("paint", cx + 0.1, ly + 0.28 + L.cab[2], 0, L.cab[0] + 0.5, 0.09, L.cab[1] + 0.4);
+      }
       // rail line round the platform
       const W2 = Math.max(W, L.w) / 2;
       P.poly([[lx - L.d / 2, ly + 1.3, -L.w / 2], [lx - L.d / 2, ly + 1.3, L.w / 2]]);
@@ -286,8 +301,22 @@ export function bridge(C, o) {
       if (lod === 0) for (let k = -2; k <= 2; k++) P.box("paint", lx, ly - 0.3, (k * L.w) / 5, L.d, 0.3, 0.14);
     }
     for (const [dx, zz] of L.sl || []) searchlight(C, lx + dx, ly + 0.28, zz, zz >= 0 ? 90 : -90);
-    C.meta.bridges.push({ x: lx, y: ly + 0.28, w: W, d: L.d });
+    C.meta.bridges.push({ x: lx, y: ly + 0.28, w: L.w, wings: W, d: L.d, cab: L.cab || null });
     prevY = ly;
+  }
+}
+
+// window with a frame and sill on a wall facing +x (ry rotates it), glass dark (or lit)
+export function windowPane(C, x, y, z, w, h, ry = 0, lit = false) {
+  const P = C.P;
+  const m = (dx, dy, dz) => { const c = Math.cos(ry), s = Math.sin(ry); return [x + dx * c + dz * s, y + dy, z - dx * s + dz * c]; };
+  P.add(lit ? "glow" : "dark", new THREE.BoxGeometry(0.04, h, w), TRS(...m(0, 0, 0), 0, ry, 0));
+  if (C.lod === 0) {
+    const fw = 0.07;
+    for (const sy of [-1, 1]) P.add("paint", new THREE.BoxGeometry(0.09, fw, w + fw * 2), TRS(...m(0.02, sy * (h / 2 + fw / 2), 0), 0, ry, 0));
+    for (const sz of [-1, 1]) P.add("paint", new THREE.BoxGeometry(0.09, h, fw), TRS(...m(0.02, 0, sz * (w / 2 + fw / 2)), 0, ry, 0));
+    P.add("paint", new THREE.BoxGeometry(0.09, h, 0.04), TRS(...m(0.03, 0, 0), 0, ry, 0));
+    P.add("paint", new THREE.BoxGeometry(0.16, 0.06, w + 0.2), TRS(...m(0.06, -h / 2 - 0.1, 0), 0, ry, 0));
   }
 }
 
@@ -362,12 +391,14 @@ export function anchors(C, x, n = [2, 1]) {
       const xx = x - i * 3.2, yy = f.deckEdgeY(xx) - 2.4 - i * 0.2;
       hawse.push({ x: xx, y: yy });
       if (C.lod <= 1) {
-        const hw = f.halfW(xx, yy);
-        const sc = f.L / 170;
-        P.box("dark", xx, yy - 3.2 * sc, s * (hw + 0.25), 0.55 * sc, 3.4 * sc, 0.35 * sc);
-        P.box("dark", xx, yy - 3.5 * sc, s * (hw + 0.35), 2.4 * sc, 0.7 * sc, 0.6 * sc, 0, 0, 0);
-        P.box("dark", xx - 0.9 * sc, yy - 3.0 * sc, s * (hw + 0.4), 0.5 * sc, 1.2 * sc, 0.5 * sc, 0, 0, 0.5);
-        P.box("dark", xx + 0.9 * sc, yy - 3.0 * sc, s * (hw + 0.4), 0.5 * sc, 1.2 * sc, 0.5 * sc, 0, 0, -0.5);
+        // stockless anchor housed in the hawse: crown and flukes flat against the plating
+        const sc = clamp(f.L / 170, 0.35, 1.2);
+        const ya = yy - 1.6 * sc;
+        const hw = f.halfW(xx, ya);
+        const g = new THREE.BoxGeometry(1.9 * sc, 0.55 * sc, 0.22 * sc);
+        P.add("dark", g, TRS(xx, ya - 0.2 * sc, s * (hw + 0.12 * sc)));
+        for (const k of [-1, 1]) P.add("dark", new THREE.BoxGeometry(0.5 * sc, 1.25 * sc, 0.2 * sc), TRS(xx + k * 0.72 * sc, ya + 0.25 * sc, s * (hw + 0.12 * sc), 0, 0, k * 0.28));
+        P.add("dark", new THREE.CylinderGeometry(0.2 * sc, 0.2 * sc, 1.6 * sc, 6), TRS(xx, ya + 0.6 * sc, s * (hw + 0.08 * sc)));
       }
     }
   });
@@ -478,5 +509,51 @@ export function rigging(C, fore, main) {
     if (!m) continue;
     const x = m[0], y0 = f.deckEdgeY(x);
     for (const s of [-1, 1]) for (const dx of [-3, -6]) P.seg([m[0], m[1] * 0.72 + y0 * 0.28, 0], [x + dx, y0 + 0.8, s * (f.halfW(x + dx, y0) - 0.3)]);
+  }
+}
+
+// ----------------------------------------------------------------- deckhouses and deck gear
+// a steel deckhouse with scuttles, doors and a roof rail; x,z centre, y0 base, d fore-aft, w athwart
+export function house(C, x, y0, z, d, h, w, o = {}) {
+  const P = C.P, lod = C.lod;
+  P.box(o.bucket || "paint", x, y0, z, d, h, w);
+  if (lod >= 2) return;
+  P.box(o.bucket || "paint", x, y0 + h, z, d + 0.25, 0.12, w + 0.25);
+  const sc = new THREE.CylinderGeometry(0.19, 0.19, 0.08, lod === 0 ? 10 : 6);
+  sc.rotateX(Math.PI / 2);
+  const n = Math.max(1, Math.floor(d / 2.4));
+  for (const s of [-1, 1]) for (let i = 0; i < n; i++) {
+    const xx = x - d / 2 + (i + 0.5) * (d / n);
+    if (o.door && i === Math.floor(n / 2)) { P.box("dark", xx, y0 + 0.08, z + s * (w / 2 + 0.01), 0.8, 1.85, 0.05); continue; }
+    P.add(o.lit ? "glow" : "dark", sc, TRS(xx, y0 + h * 0.62, z + s * (w / 2 + 0.03)));
+  }
+  if (lod === 0) {
+    for (const s of [-1, 1]) P.box("dark", x + s * (d / 2 + 0.01), y0 + 0.08, z + w * 0.2, 0.05, 1.85, 0.8);
+    rail(C, [[x - d / 2, y0 + h, z - w / 2], [x + d / 2, y0 + h, z - w / 2], [x + d / 2, y0 + h, z + w / 2], [x - d / 2, y0 + h, z + w / 2], [x - d / 2, y0 + h, z - w / 2]], 1.0);
+  }
+}
+// bollards, fairleads, mushroom vents, hatches and skylights along the weather decks (LOD 0-1)
+export function deckGear(C, x0, x1, avoid = [], seed = 3) {
+  const P = C.P, f = C.form, lod = C.lod;
+  if (lod >= 2) return;
+  const r = rng(seed);
+  const free = (x, pad = 0) => !avoid.some(([a, b]) => x > a - pad && x < b + pad) && !C.turrets.some((t) => Math.abs(x - t.x) < t.s * 6 + pad);
+  for (let x = x0 + 3; x < x1 - 3; x += 11 + r() * 4) {
+    if (!free(x)) continue;
+    for (const s of [-1, 1]) {
+      const y = f.deckEdgeY(x), hw = f.halfW(x, y) - 1.1;
+      const yy = f.deckY(x, s * hw);
+      P.cyl("dark", x - 0.35, yy, s * hw, 0.2, 0.55, 8, 0.2);
+      P.cyl("dark", x + 0.35, yy, s * hw, 0.2, 0.55, 8, 0.2);
+      if (lod === 0) { P.cyl("dark", x - 0.35, yy + 0.55, s * hw, 0.26, 0.06, 8); P.cyl("dark", x + 0.35, yy + 0.55, s * hw, 0.26, 0.06, 8); P.box("dark", x, yy, s * (hw + 0.8), 0.8, 0.35, 0.25); }
+    }
+  }
+  for (let x = x0 + 6; x < x1 - 4; x += 14 + r() * 6) {
+    if (!free(x, 2)) continue;
+    const kind = r();
+    const yc = f.deckY(x, 0);
+    if (kind < 0.35) { P.box("paint", x, yc, 0, 2.4, 0.55, 2.0); P.box("dark", x, yc + 0.55, 0, 2.2, 0.05, 1.8); }
+    else if (kind < 0.6) { P.box("paint", x, yc, 0, 1.8, 0.7, 1.4); for (const s of [-1, 1]) P.box("dark", x, yc + 0.72, s * 0.35, 1.6, 0.06, 0.6, s * 0.3, 0, 0); }
+    else for (const s of [-1, 1]) { const zz = s * f.halfW(x, f.deckEdgeY(x)) * 0.45; const yy = f.deckY(x, zz); P.cyl("paint", x, yy, zz, 0.22, 0.9, 8); P.cyl("paint", x, yy + 0.9, zz, 0.45, 0.3, 10, 0.2); }
   }
 }

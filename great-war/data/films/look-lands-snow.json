@@ -1,0 +1,29 @@
+{
+  "id": "look-lands-snow",
+  "cast": {
+    "ott": {"name": {"en": "Ottoman", "tr": "Osmanlı"}, "coat": "#5e5846", "skirt": "greatcoat", "belt": true, "hat": "kabalak", "puttees": "#4a4436", "mustache": "full", "right": "rifle"},
+    "kemal": {"name": {"en": "Officer", "tr": "Subay"}, "coat": "#5a5446", "skirt": "tunic", "belt": true, "hat": "kalpak", "hatColor": "#3a3430", "mustache": "full", "tallBoots": true},
+    "rom": {"name": {"en": "Romanian", "tr": "Romen"}, "coat": "#5a5e52", "skirt": "greatcoat", "belt": true, "hat": "kepi", "hatColor": "#4a4e44", "mustache": "full", "right": "rifle"},
+    "ita": {"name": {"en": "Italian", "tr": "İtalyan"}, "coat": "#6a6a58", "skirt": "greatcoat", "belt": true, "hat": "adrian", "hatColor": "#5a5e50", "mustache": "full", "right": "rifle"}
+  },
+  "shots": [
+    {"dur": 3, "set": {"type": "snow", "place": "allahuekber", "time": "night", "weather": "snow"},
+     "actors": [{"id": "ott", "at": [-8, 3.1], "pose": "slump", "face": 90}, {"id": "o2", "as": "ott", "at": [-4, 1.9], "pose": "shoulder_arms", "face": 95}, {"id": "o3", "as": "ott", "at": [0, 0.7], "pose": "slump", "face": 90}, {"id": "o4", "as": "ott", "at": [4, 0.3], "pose": "shoulder_arms", "face": 92}],
+     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [13, 4.4, -0.8], "look": [-6, 2.8, 2.5], "fov": 44}, {"t": 3, "pos": [12.5, 4.4, -0.6], "look": [-6, 2.8, 2.5], "fov": 44}]}},
+    {"dur": 3, "set": {"type": "snow", "place": "allahuekber", "time": "day", "weather": "overcast"},
+     "props": [{"type": "crowd", "styles": ["ottoman"], "n": 30, "area": [-20, -1, 20, 2], "face": 90, "mode": "march"}],
+     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [50, 30, 70], "look": [-20, 0, -20], "fov": 42}, {"t": 3, "pos": [48, 30, 68], "look": [-20, 0, -20], "fov": 42}]}},
+    {"dur": 3, "set": {"type": "snow", "place": "pass", "time": "night", "weather": "clear"},
+     "actors": [{"id": "ott", "at": [-3, 0], "pose": "shoulder_arms", "face": 90}, {"id": "o2", "as": "ott", "at": [1, 0.2], "pose": "shoulder_arms", "face": 90}],
+     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [-16, 2.2, 5], "look": [20, 3, -2], "fov": 44}, {"t": 3, "pos": [-15, 2.2, 5], "look": [20, 3, -2], "fov": 44}]}},
+    {"dur": 3, "set": {"type": "snow", "place": "isonzo", "time": "day", "weather": "overcast"},
+     "actors": [{"id": "ita", "at": [0, 0], "pose": "stand", "face": 180}],
+     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [5, 2.4, 14], "look": [-40, 60, -300], "fov": 50}, {"t": 3, "pos": [4.5, 2.4, 13], "look": [-40, 60, -300], "fov": 50}]}},
+    {"dur": 3, "set": {"type": "snow", "place": "carpathians", "time": "night", "weather": "clear", "snow": false},
+     "actors": [{"id": "rom", "at": [6, 1], "pose": "shoulder_arms", "face": 90}, {"id": "r2", "as": "rom", "at": [2, 0.4], "pose": "shoulder_arms", "face": 90}],
+     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [-12, 3, 8], "look": [20, 2, -2], "fov": 44}, {"t": 3, "pos": [-11, 3, 8], "look": [20, 2, -2], "fov": 44}]}},
+    {"dur": 3, "set": {"type": "snow", "place": "kocatepe", "time": "dawn", "weather": "clear"},
+     "actors": [{"id": "kemal", "at": [0, 0], "pose": "binoculars", "face": 180}, {"id": "k2", "as": "kemal", "at": [-1.4, 0.8], "pose": "stand", "face": 175}, {"id": "k3", "as": "kemal", "at": [1.5, 0.9], "pose": "behind", "face": 185}],
+     "cam": {"type": "keys", "keys": [{"t": 0, "pos": [3, 1.6, 9], "look": [-10, -30, -600], "fov": 42}, {"t": 3, "pos": [2.6, 1.6, 8.6], "look": [-10, -30, -600], "fov": 42}]}}
+  ]
+}

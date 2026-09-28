@@ -181,6 +181,9 @@ export function brazierGlow(o = {}) {
     s.layers.set(1);
     g.add(s);
   }
+  // warm halo over the coals (no outline, additive)
+  const halo = new THREE.Mesh(cached("fk:halo", () => new THREE.SphereGeometry(0.55, 12, 8)), glowMaterial(0xff7a30, 0.35 * (o.glow ?? 5) / 5, { transparent: true, opacity: 0.22, additive: true, depthWrite: false }));
+  halo.position.y = 0.55; halo.layers.set(1); g.add(halo);
   let light = null;
   if (o.light !== false) {
     light = new THREE.PointLight(0xff8a3a, o.power ?? 6, o.range ?? 7, 1.6);

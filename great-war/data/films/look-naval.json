@@ -1,14 +1,52 @@
 {
  "id": "look-naval",
  "cast": {
-  "off": {
+  "souchon": {
    "name": {
-    "en": "Officer"
+    "en": "Admiral Souchon",
+    "tr": "Amiral Souchon"
    },
    "coat": "#1c2232",
    "skirt": "greatcoat",
    "hat": "peaked",
    "hatColor": "#1c2232",
+   "mustache": "full",
+   "buttons": "double",
+   "beard": "short"
+  },
+  "captain": {
+   "name": {
+    "en": "Captain",
+    "tr": "Kaptan"
+   },
+   "coat": "#1c2232",
+   "skirt": "greatcoat",
+   "hat": "peaked",
+   "hatColor": "#1c2232",
+   "mustache": "full",
+   "buttons": "double"
+  },
+  "calthorpe": {
+   "name": {
+    "en": "Calthorpe",
+    "tr": "Calthorpe"
+   },
+   "coat": "#1c2232",
+   "skirt": "greatcoat",
+   "hat": "peaked",
+   "hatColor": "#1c2232",
+   "mustache": "walrus",
+   "buttons": "double"
+  },
+  "rauf": {
+   "name": {
+    "en": "Rauf Bey",
+    "tr": "Rauf Bey"
+   },
+   "coat": "#2a2a30",
+   "skirt": "greatcoat",
+   "hat": "kalpak",
+   "hatColor": "#3a3430",
    "mustache": "full",
    "buttons": "double"
   }
@@ -18,53 +56,182 @@
    "dur": 3,
    "set": {
     "type": "sea",
-    "time": "day"
+    "time": "day",
+    "sunDir": [
+     -0.35,
+     0.45,
+     -0.8
+    ],
+    "wind": [
+     -1,
+     -0.2
+    ]
    },
    "props": [
     {
      "type": "ship",
-     "id": "dn",
+     "id": "a",
+     "kind": "dreadnought",
      "at": [
-      0,
-      0
+      -40,
+      -120
      ],
-     "face": 90,
-     "kind": "dreadnought"
+     "face": 80,
+     "speed": 9
+    },
+    {
+     "type": "ship",
+     "id": "b",
+     "kind": "dreadnought",
+     "at": [
+      -250,
+      -165
+     ],
+     "face": 80,
+     "speed": 9,
+     "seed": 2
+    },
+    {
+     "type": "ship",
+     "id": "c",
+     "kind": "battlecruiser",
+     "at": [
+      -470,
+      -205
+     ],
+     "face": 80,
+     "speed": 9,
+     "seed": 3
     }
    ],
    "cam": {
     "type": "keys",
-    "on": "dn",
     "keys": [
      {
       "t": 0,
       "pos": [
-       20,
-       8,
-       160
+       60,
+       7,
+       170
       ],
       "look": [
-       0,
-       12,
-       0
+       -120,
+       14,
+       -150
       ],
-      "fov": 40
+      "fov": 38
      },
      {
       "t": 3,
       "pos": [
-       24,
-       8,
-       158
+       80,
+       7,
+       168
       ],
       "look": [
+       -100,
+       14,
+       -150
+      ],
+      "fov": 38
+     }
+    ],
+    "on": "a"
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "sea",
+    "time": "dawn",
+    "horizon": "hills",
+    "horizonDir": 60
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "g",
+     "kind": "goeben",
+     "path": [
+      [
        0,
-       12,
+       -200
+      ],
+      [
+       0,
        0
       ],
-      "fov": 40
+      [
+       60,
+       140
+      ],
+      [
+       200,
+       220
+      ]
+     ],
+     "speed": 13,
+     "start": -12
+    },
+    {
+     "type": "ship",
+     "id": "d",
+     "kind": "torpedoboat",
+     "path": [
+      [
+       -90,
+       -300
+      ],
+      [
+       -90,
+       -110
+      ],
+      [
+       -30,
+       40
+      ],
+      [
+       110,
+       130
+      ]
+     ],
+     "speed": 13,
+     "start": -12
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -170,
+       150,
+       90
+      ],
+      "look": [
+       10,
+       5,
+       30
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       -165,
+       148,
+       125
+      ],
+      "look": [
+       25,
+       5,
+       60
+      ],
+      "fov": 38
      }
-    ]
+    ],
+    "on": "g"
    }
   },
   {
@@ -72,161 +239,754 @@
    "set": {
     "type": "sea",
     "time": "day",
-    "weather": "overcast"
+    "coast": "both",
+    "width": 900,
+    "forts": true,
+    "town": "right",
+    "sunDir": [
+     -0.6,
+     0.55,
+     0.4
+    ]
    },
    "props": [
     {
      "type": "ship",
-     "id": "gb",
+     "id": "i",
+     "kind": "predreadnought",
+     "at": [
+      -60,
+      40
+     ],
+     "face": 180,
+     "speed": 2.5,
+     "fire": [
+      0.6,
+      2.0
+     ],
+     "aim": {
+      "bearing": 80,
+      "elev": 7
+     }
+    },
+    {
+     "type": "ship",
+     "id": "o",
+     "kind": "bouvet",
+     "at": [
+      -40,
+      -170
+     ],
+     "face": 180,
+     "speed": 2.5,
+     "fire": [
+      1.3
+     ],
+     "aim": {
+      "bearing": 75,
+      "elev": 7
+     },
+     "seed": 4
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      482,
+      40,
+      -260
+     ],
+     "t": 1.1,
+     "size": 2.2,
+     "flash": 0.1,
+     "shake": 0
+    },
+    {
+     "type": "explosion",
+     "at": [
+      470,
+      30,
+      120
+     ],
+     "t": 2.1,
+     "size": 2.0,
+     "flash": 0.1,
+     "shake": 0
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -330,
+       22,
+       60
+      ],
+      "look": [
+       300,
+       20,
+       -80
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       -326,
+       22,
+       52
+      ],
+      "look": [
+       300,
+       20,
+       -80
+      ],
+      "fov": 38
+     }
+    ],
+    "on": "i"
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "sea",
+    "time": "dawn",
+    "sunDir": [
+     0.7,
+     0.18,
+     -0.6
+    ]
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "g",
+     "kind": "goeben",
      "at": [
       0,
       0
      ],
      "face": 0,
-     "speed": 12,
-     "kind": "goeben"
+     "speed": 6,
+     "train": [
+      {
+       "t": 0,
+       "bearing": 20,
+       "elev": 2
+      },
+      {
+       "t": 1.6,
+       "bearing": 70,
+       "elev": 9
+      }
+     ],
+     "fire": [
+      2.2
+     ]
     }
    ],
    "cam": {
     "type": "keys",
-    "on": "gb",
     "keys": [
      {
       "t": 0,
       "pos": [
-       160,
-       90,
-       120
+       26,
+       16,
+       110
       ],
       "look": [
        0,
-       5,
-       0
+       12,
+       60
       ],
-      "fov": 40
+      "fov": 38
      },
      {
       "t": 3,
       "pos": [
-       160,
-       92,
+       24,
+       16,
+       118
+      ],
+      "look": [
+       0,
+       12,
+       68
+      ],
+      "fov": 38
+     }
+    ],
+    "on": "g"
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "deck",
+    "ship": "goeben",
+    "spot": "bridge",
+    "time": "dawn",
+    "speed": 9,
+    "horizon": "hills",
+    "horizonDir": -30,
+    "town": true,
+    "sunDir": [
+     0.7,
+     0.2,
+     0.5
+    ]
+   },
+   "actors": [
+    {
+     "id": "souchon",
+     "at": [
+      0.9,
+      0.9
+     ],
+     "face": 0,
+     "pose": "binoculars"
+    },
+    {
+     "id": "captain",
+     "at": [
+      -1.0,
+      0.3
+     ],
+     "face": 20,
+     "pose": "behind",
+     "lookAt": "souchon"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.6,
+       2.3,
+       4.6
+      ],
+      "look": [
+       0.2,
+       1.55,
+       0.3
+      ],
+      "fov": 34
+     },
+     {
+      "t": 3,
+      "pos": [
+       -1.2,
+       2.25,
+       4.4
+      ],
+      "look": [
+       0.2,
+       1.55,
+       0.3
+      ],
+      "fov": 34
+     }
+    ],
+    "on": "souchon"
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "sea",
+    "time": "day",
+    "weather": "overcast",
+    "anchorage": "mudros",
+    "calm": true
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "ag",
+     "kind": "agamemnon",
+     "at": [
+      -30,
+      -150
+     ],
+     "face": 60
+    },
+    {
+     "type": "ship",
+     "id": "la",
+     "kind": "launch",
+     "at": [
+      8,
+      10
+     ],
+     "face": -150,
+     "speed": 3.5
+    }
+   ],
+   "actors": [
+    {
+     "id": "rauf",
+     "attach": {
+      "to": "la",
+      "seat": [
+       0,
+       1.05,
+       -3.2
+      ],
+      "face": 180
+     },
+     "pose": "stand"
+    },
+    {
+     "id": "captain",
+     "as": "captain",
+     "attach": {
+      "to": "la",
+      "seat": [
+       0.6,
+       1.05,
+       4.8
+      ],
+      "face": 0
+     },
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       22,
+       3.2,
+       12
+      ],
+      "look": [
+       -10,
+       5,
+       -60
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       21,
+       3.2,
+       8
+      ],
+      "look": [
+       -14,
+       5,
+       -70
+      ],
+      "fov": 38
+     }
+    ],
+    "on": "la"
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "deck",
+    "ship": "agamemnon",
+    "spot": "quarterdeck",
+    "time": "day",
+    "weather": "overcast",
+    "anchorage": "mudros",
+    "calm": true
+   },
+   "actors": [
+    {
+     "id": "calthorpe",
+     "at": [
+      0.8,
+      0
+     ],
+     "face": 250,
+     "pose": "stand"
+    },
+    {
+     "id": "rauf",
+     "at": [
+      -1.0,
+      0.4
+     ],
+     "face": 70,
+     "pose": "attention"
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "calthorpe",
+    "with": "rauf",
+    "angle": 10,
+    "elev": 4
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "sea",
+    "time": "night",
+    "coast": "both",
+    "width": 800,
+    "searchlights": 2,
+    "calm": true
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "n",
+     "kind": "minelayer",
+     "at": [
+      0,
+      0
+     ],
+     "face": 180,
+     "speed": 2,
+     "mines": {
+      "t": 0.4,
+      "every": 0.7
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       34,
+       7,
+       24
+      ],
+      "look": [
+       -20,
+       4,
+       -60
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       35,
+       7,
+       22
+      ],
+      "look": [
+       -20,
+       4,
+       -62
+      ],
+      "fov": 38
+     }
+    ],
+    "on": "n"
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "sea",
+    "time": "day",
+    "weather": "storm"
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "l",
+     "kind": "battlecruiser",
+     "at": [
+      40,
+      0
+     ],
+     "face": 250,
+     "speed": 11
+    },
+    {
+     "type": "ship",
+     "id": "q",
+     "kind": "battlecruiser",
+     "at": [
+      -260,
+      -380
+     ],
+     "face": 250,
+     "speed": 11,
+     "explode": {
+      "t": 0.4,
+      "size": 1.3
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       150,
+       14,
        150
       ],
       "look": [
-       0,
-       5,
-       36
-      ],
-      "fov": 40
-     }
-    ]
-   }
-  },
-  {
-   "dur": 3,
-   "set": {
-    "type": "sea",
-    "time": "day"
-   },
-   "props": [
-    {
-     "type": "ship",
-     "id": "dn",
-     "at": [
-      0,
-      0
-     ],
-     "face": 90,
-     "kind": "dreadnought"
-    }
-   ],
-   "cam": {
-    "type": "keys",
-    "on": "dn",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
+       -60,
        70,
-       14,
-       40
+       -200
       ],
-      "look": [
-       50,
-       12,
-       0
-      ],
-      "fov": 40
+      "fov": 38
      },
      {
       "t": 3,
       "pos": [
-       70,
+       152,
        14,
-       41
+       146
       ],
       "look": [
-       50,
-       12,
-       0
+       -66,
+       70,
+       -206
       ],
-      "fov": 40
+      "fov": 38
      }
-    ]
+    ],
+    "on": "l"
    }
   },
   {
    "dur": 3,
    "set": {
     "type": "sea",
-    "time": "dusk"
+    "time": "day",
+    "weather": "overcast",
+    "amp": 0.4
    },
    "props": [
+    {
+     "type": "ship",
+     "id": "u",
+     "kind": "uboat",
+     "at": [
+      0,
+      0
+     ],
+     "face": 250,
+     "speed": 2.5,
+     "depth": "periscope"
+    },
     {
      "type": "ship",
      "id": "lu",
+     "kind": "liner",
      "at": [
-      0,
-      0
+      -150,
+      -620
      ],
-     "face": -80,
-     "speed": 8,
-     "kind": "liner"
+     "face": 100,
+     "speed": 9
     }
    ],
    "cam": {
     "type": "keys",
-    "on": "lu",
     "keys": [
      {
       "t": 0,
       "pos": [
-       -60,
-       12,
-       280
+       10,
+       2.2,
+       22
       ],
       "look": [
-       0,
-       20,
-       0
+       -60,
+       6,
+       -400
       ],
-      "fov": 40
+      "fov": 38
      },
      {
       "t": 3,
       "pos": [
+       10,
+       2.2,
+       21
+      ],
+      "look": [
        -60,
-       12,
-       280
+       6,
+       -400
+      ],
+      "fov": 38
+     }
+    ],
+    "on": "u"
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "sea",
+    "time": "dawn",
+    "horizon": "cliffs",
+    "horizonDir": 180,
+    "calm": true,
+    "sunDir": [
+     0.1,
+     0.02,
+     1.0
+    ],
+    "fogDensity": 0.0022
+   },
+   "props": [
+    {
+     "type": "tow",
+     "id": "t1",
+     "at": [
+      0,
+      0
+     ],
+     "face": 180,
+     "speed": 2.5,
+     "boats": 4,
+     "hat": "slouch"
+    },
+    {
+     "type": "tow",
+     "id": "t2",
+     "at": [
+      45,
+      20
+     ],
+     "face": 180,
+     "speed": 2.5,
+     "boats": 4,
+     "hat": "slouch",
+     "seed": 7
+    },
+    {
+     "type": "ship",
+     "id": "bb",
+     "kind": "predreadnought",
+     "at": [
+      -90,
+      300
+     ],
+     "face": 175,
+     "smoke": "light"
+    },
+    {
+     "type": "ship",
+     "id": "bb2",
+     "kind": "predreadnought",
+     "at": [
+      120,
+      360
+     ],
+     "face": 175,
+     "smoke": "light",
+     "seed": 3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -30,
+       2.0,
+       -34
+      ],
+      "look": [
+       15,
+       1.5,
+       40
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       -29,
+       2.0,
+       -38
+      ],
+      "look": [
+       15,
+       1.5,
+       36
+      ],
+      "fov": 38
+     }
+    ],
+    "on": "t1"
+   }
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "sea",
+    "time": "day",
+    "anchorage": "kiel",
+    "amp": 0.3
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "m",
+     "kind": "yacht",
+     "at": [
+      0,
+      0
+     ],
+     "face": 70,
+     "speed": 6,
+     "heel": 16
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       40,
+       6,
+       70
       ],
       "look": [
        0,
-       20,
+       14,
        0
       ],
-      "fov": 40
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       46,
+       6,
+       66
+      ],
+      "look": [
+       0,
+       14,
+       0
+      ],
+      "fov": 38
      }
-    ]
+    ],
+    "on": "m"
    }
   }
  ]
