@@ -1,0 +1,1858 @@
+{
+ "id": "1918-09",
+ "title": {
+  "en": "Spa, 29 September",
+  "tr": "Spa, 29 Eylül"
+ },
+ "grade": "lamp",
+ "poster": 27.8,
+ "cast": {
+  "ludendorff": {
+   "ref": "ludendorff",
+   "hat": "none",
+   "medals": 1
+  },
+  "hindenburg": {
+   "ref": "hindenburg",
+   "hat": "none",
+   "medals": 2
+  },
+  "wilhelm": {
+   "ref": "wilhelm",
+   "hat": "peaked",
+   "hatColor": "#5f6358",
+   "hairColor": "#8a8680"
+  },
+  "hintze": {
+   "name": {
+    "en": "Paul von Hintze",
+    "tr": "Paul von Hintze"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#26262a",
+   "skirt": "frock",
+   "collar": "high",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "hair": "receding",
+   "hairColor": "#3a3228",
+   "mustache": "full",
+   "face": {
+    "long": 1.04,
+    "brow": 1.1,
+    "age": 0.5
+   }
+  },
+  "clerk": {
+   "ref": "clerk"
+  },
+  "telegraphist": {
+   "ref": "telegraphist"
+  },
+  "sentry": {
+   "ref": "soldier-german",
+   "skirt": "greatcoat",
+   "coat": "#4e5248"
+  },
+  "franchet": {
+   "name": {
+    "en": "General Franchet d’Espèrey",
+    "tr": "General Franchet d’Espèrey"
+   },
+   "coat": "#6f8194",
+   "trousers": "#6f8194",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "kepi",
+   "hatColor": "#6f8194",
+   "hatBadge": "#b08a3a",
+   "mustache": "full",
+   "hair": "crew",
+   "hairColor": "#9a9690",
+   "build": 1.12,
+   "height": 1.7,
+   "face": {
+    "jaw": 1.15,
+    "width": 1.08,
+    "age": 0.6
+   }
+  },
+  "frenchofficer": {
+   "ref": "soldier-french",
+   "name": {
+    "en": "French officer",
+    "tr": "Fransız subayı"
+   },
+   "skirt": "tunic",
+   "hat": "kepi",
+   "hatColor": "#6f8194",
+   "tallBoots": true,
+   "puttees": null,
+   "right": null,
+   "pack": null,
+   "buttons": "single"
+  },
+  "bulgar": {
+   "name": {
+    "en": "Bulgarian delegate",
+    "tr": "Bulgar delegesi"
+   },
+   "coat": "#222226",
+   "trousers": "#26262a",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "mustache": "full",
+   "beard": "short",
+   "hairColor": "#3a2a1c",
+   "face": {
+    "age": 0.45
+   }
+  },
+  "bulgar2": {
+   "name": {
+    "en": "Bulgarian delegate",
+    "tr": "Bulgar delegesi"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#26262a",
+   "skirt": "jacket",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "mustache": "full",
+   "hair": "parted",
+   "hairColor": "#2a2018",
+   "face": {
+    "age": 0.35
+   }
+  },
+  "lukov": {
+   "name": {
+    "en": "General Lukov",
+    "tr": "General Lukov"
+   },
+   "coat": "#66685a",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "epaulettes": true,
+   "tallBoots": true,
+   "hat": "peaked",
+   "hatColor": "#66685a",
+   "mustache": "full",
+   "hairColor": "#6a6660",
+   "face": {
+    "age": 0.5
+   }
+  },
+  "staffofficer": {
+   "name": {
+    "en": "General Staff officer",
+    "tr": "Kurmay subay"
+   },
+   "coat": "#5f6358",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "collarColor": "#8a2a22",
+   "breeches": true,
+   "tallBoots": true,
+   "hair": "short",
+   "hairColor": "#4a3a2a",
+   "mustache": "full"
+  },
+  "youngmajor": {
+   "name": {
+    "en": "Young major",
+    "tr": "Genç binbaşı"
+   },
+   "coat": "#5f6358",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "collarColor": "#8a2a22",
+   "breeches": true,
+   "tallBoots": true,
+   "hair": "parted",
+   "hairColor": "#8a6a48",
+   "mustache": "none",
+   "face": {
+    "age": 0.0
+   }
+  },
+  "colonel": {
+   "name": {
+    "en": "Colonel",
+    "tr": "Albay"
+   },
+   "coat": "#5f6358",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "collarColor": "#8a2a22",
+   "breeches": true,
+   "tallBoots": true,
+   "hair": "crew",
+   "hairColor": "#b8b4ac",
+   "mustache": "walrus",
+   "face": {
+    "age": 0.6
+   }
+  }
+ },
+ "sources": [
+  "Erich Ludendorff, My War Memories, 1914–1918 (London, 1919), vol. II",
+  "Ludendorff’s address to OHL staff officers, 1 October 1918, as recorded in indirect speech in the diary of Col. Albrecht von Thaer (published 1958)",
+  "Diary of Col. Albrecht von Thaer, 1 October 1918, in Generalstabsdienst an der Front und in der O.H.L. (1958)",
+  "Imperial decree (Allerhöchster Erlass) of Wilhelm II, 30 September 1918"
+ ],
+ "shots": [
+  {
+   "dur": 5.0,
+   "set": {
+    "type": "street",
+    "style": "paris",
+    "floors": 4,
+    "time": "dusk",
+    "weather": "rain",
+    "wet": 1,
+    "lampsLit": true,
+    "shops": true,
+    "closed": true,
+    "signAt": [
+     {
+      "x": 3.5,
+      "name": "HÔTEL BRITANNIQUE",
+      "side": "north"
+     }
+    ],
+    "focusX": 3,
+    "seed": 11
+   },
+   "actors": [
+    {
+     "id": "sentry",
+     "at": [
+      2.0,
+      -8.3
+     ],
+     "face": 0,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "sentry2",
+     "as": "sentry",
+     "at": [
+      5.2,
+      -8.3
+     ],
+     "face": 0,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "props": [
+    {
+     "type": "car",
+     "id": "staffcar",
+     "style": "limousine",
+     "color": "#3a3c36",
+     "lit": true,
+     "driver": "german",
+     "path": [
+      [
+       -24,
+       3.2
+      ],
+      [
+       -7,
+       2.8
+      ],
+      [
+       1.5,
+       0.4
+      ],
+      [
+       4.2,
+       -3.0
+      ]
+     ],
+     "speed": 5.0,
+     "accel": 0.8
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sentry",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       11,
+       1.3,
+       5.5
+      ],
+      "look": [
+       -3,
+       3.2,
+       -8.5
+      ],
+      "fov": 46
+     },
+     {
+      "t": 5.0,
+      "pos": [
+       10,
+       1.35,
+       4.8
+      ],
+      "look": [
+       -3,
+       3.2,
+       -8.5
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 4.2,
+    "en": "Spa, 29 September",
+    "tr": "Spa, 29 Eylül",
+    "sub": {
+     "en": "Spa, Belgium. 28 September 1918.",
+     "tr": "Spa, Belçika. 28 Eylül 1918."
+    }
+   },
+   "in": "fade",
+   "subs": [
+    {
+     "t": 2.0,
+     "d": 2.9,
+     "who": "caption",
+     "en": "Headquarters of the German Supreme Army Command.",
+     "tr": "Alman Başkomutanlığı karargâhı."
+    }
+   ]
+  },
+  {
+   "dur": 4.9,
+   "set": {
+    "type": "map",
+    "view": "wall",
+    "time": "night",
+    "map": {
+     "region": [
+      31.8,
+      30.0,
+      38.6,
+      34.4
+     ],
+     "title": {
+      "en": "Palestine, September 1918",
+      "tr": "Filistin, Eylül 1918"
+     },
+     "cities": [
+      "jaffa",
+      "jerusalem",
+      "haifa",
+      "nazareth",
+      "amman",
+      "damascus",
+      "beirut",
+      "gaza"
+     ],
+     "lines": [
+      {
+       "pts": [
+        [
+         34.82,
+         32.22
+        ],
+        [
+         35.0,
+         32.12
+        ],
+        [
+         35.2,
+         32.03
+        ],
+        [
+         35.4,
+         31.98
+        ],
+        [
+         35.56,
+         32.06
+        ]
+       ],
+       "style": "front",
+       "color": "black",
+       "t0": 0.0,
+       "t1": 0.6
+      },
+      {
+       "pts": [
+        [
+         34.84,
+         32.18
+        ],
+        [
+         34.88,
+         32.45
+        ],
+        [
+         35.02,
+         32.6
+        ],
+        [
+         35.3,
+         32.7
+        ]
+       ],
+       "style": "arrow",
+       "color": "red",
+       "t0": 0.8,
+       "t1": 2.5
+      },
+      {
+       "pts": [
+        [
+         35.1,
+         32.55
+        ],
+        [
+         35.5,
+         32.5
+        ],
+        [
+         35.95,
+         32.62
+        ],
+        [
+         36.3,
+         33.3
+        ]
+       ],
+       "style": "arrow",
+       "color": "red",
+       "t0": 2.3,
+       "t1": 4.3
+      }
+     ]
+    }
+   },
+   "cam": {
+    "type": "keys",
+    "on": "map",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.05,
+       1.74,
+       2.6
+      ],
+      "look": [
+       -0.22,
+       1.7,
+       0
+      ],
+      "fov": 36
+     },
+     {
+      "t": 4.9,
+      "pos": [
+       -0.05,
+       1.72,
+       2.35
+      ],
+      "look": [
+       -0.22,
+       1.7,
+       0
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.1,
+     "who": "narrator",
+     "en": "In ten days Allenby has shattered the Ottoman front in Palestine.",
+     "tr": "On gün içinde Allenby Filistin’de Osmanlı cephesini paramparça etti."
+    }
+   ],
+   "exposure": 0.65
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "dusk",
+    "weather": "rain",
+    "chandelier": false
+   },
+   "actors": [
+    {
+     "id": "ludendorff",
+     "at": [
+      0,
+      -0.72
+     ],
+     "face": 0,
+     "pose": "lean_table",
+     "look": {
+      "right": "pen"
+     },
+     "acts": [
+      {
+       "t": 4.4,
+       "pose": "stand",
+       "dur": 0.9
+      }
+     ]
+    },
+    {
+     "id": "telegraphist",
+     "at": [
+      -3.3,
+      1.6
+     ],
+     "face": 90,
+     "pose": "sit_write"
+    },
+    {
+     "id": "telegraphist2",
+     "as": "telegraphist",
+     "at": [
+      3.2,
+      -2.4
+     ],
+     "face": -90,
+     "pose": "sit_write"
+    }
+   ],
+   "props": [
+    {
+     "type": "maptable",
+     "id": "maptable",
+     "at": [
+      0,
+      0
+     ],
+     "w": 1.8,
+     "d": 1.1,
+     "map": "balkans"
+    },
+    {
+     "type": "lamp",
+     "id": "greenlamp",
+     "kind": "green",
+     "at": [
+      0.62,
+      0.8,
+      -0.2
+     ],
+     "power": 2.4,
+     "shadow": true
+    },
+    {
+     "type": "desk",
+     "at": [
+      -2.8,
+      1.6
+     ],
+     "face": -90
+    },
+    {
+     "type": "telegraph",
+     "at": [
+      -2.75,
+      0.79,
+      1.6
+     ]
+    },
+    {
+     "type": "desk",
+     "at": [
+      2.7,
+      -2.4
+     ],
+     "face": 90
+    },
+    {
+     "type": "telegraph",
+     "at": [
+      2.65,
+      0.79,
+      -2.4
+     ]
+    },
+    {
+     "type": "staffmap",
+     "at": [
+      0,
+      -3.95
+     ],
+     "y": 2.1,
+     "w": 3.2,
+     "h": 1.9,
+     "kind": "front",
+     "face": 0
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "ludendorff",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.5,
+       1.15,
+       2.1
+      ],
+      "look": [
+       0,
+       1.2,
+       -0.7
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       1.3,
+       1.15,
+       1.75
+      ],
+      "look": [
+       0,
+       1.25,
+       -0.7
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "key": {
+    "on": "ludendorff",
+    "angle": 30,
+    "elev": -15,
+    "power": 8,
+    "color": "#ffd8a0"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.5,
+     "who": "narrator",
+     "en": "Now Bulgaria is asking for terms, and the Allies are attacking from the Argonne to Flanders.",
+     "tr": "Şimdi Bulgaristan ateşkes istiyor; İtilaf kuvvetleri Argonne’dan Flandre’a kadar saldırıyor."
+    }
+   ]
+  },
+  {
+   "dur": 8.1,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "night",
+    "weather": "rain",
+    "chandelier": false,
+    "fire": true
+   },
+   "actors": [
+    {
+     "id": "hindenburg",
+     "at": [
+      0,
+      -0.75
+     ],
+     "face": 0,
+     "pose": "sit",
+     "lookAt": "ludendorff"
+    },
+    {
+     "id": "ludendorff",
+     "at": [
+      0.3,
+      1.05
+     ],
+     "face": 185,
+     "pose": "stand",
+     "lookAt": "hindenburg"
+    }
+   ],
+   "props": [
+    {
+     "type": "lamp",
+     "kind": "green",
+     "at": [
+      -0.5,
+      0.79,
+      -0.1
+     ],
+     "power": 2.2,
+     "shadow": true
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "hindenburg",
+    "with": "ludendorff",
+    "angle": 35,
+    "elev": 0,
+    "fov": 30,
+    "move": "push",
+    "amount": 0.6,
+    "shake": 0.05
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.3,
+     "who": "narrator",
+     "en": "Ludendorff says Germany must ask for an armistice. Hindenburg answers that he had meant to say the same.",
+     "tr": "Ludendorff, Almanya’nın ateşkes istemesi gerektiğini söylüyor. Hindenburg da aynı şeyi söylemeye niyetlendiğini belirtiyor."
+    }
+   ],
+   "exposure": 1.2
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "night",
+    "weather": "rain",
+    "chandelier": false,
+    "fire": true
+   },
+   "actors": [
+    {
+     "id": "hindenburg",
+     "at": [
+      1.4,
+      0.2
+     ],
+     "face": 90,
+     "pose": "stand",
+     "lookAt": "ludendorff",
+     "acts": [
+      {
+       "t": 0.5,
+       "pose": "handshake",
+       "dur": 0.9
+      }
+     ]
+    },
+    {
+     "id": "ludendorff",
+     "at": [
+      2.3,
+      0.2
+     ],
+     "face": -90,
+     "pose": "stand",
+     "lookAt": "hindenburg",
+     "acts": [
+      {
+       "t": 0.3,
+       "pose": "handshake",
+       "dur": 0.9
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "hindenburg",
+    "with": "ludendorff",
+    "angle": 15,
+    "elev": 0,
+    "fov": 28,
+    "move": "push",
+    "amount": 0.4,
+    "shake": 0.04
+   },
+   "key": {
+    "on": "ludendorff",
+    "angle": 50,
+    "power": 9,
+    "color": "#ffc080"
+   },
+   "exposure": 1.0,
+   "fill": 0.1,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.7,
+     "who": "ludendorff",
+     "en": "We parted with a firm handclasp, like men who have buried their dearest hopes.",
+     "tr": "En değerli umutlarını gömmüş insanlar gibi, sımsıkı el sıkışarak ayrıldık.",
+     "src": "Erich Ludendorff, My War Memories, 1914–1918 (London, 1919), vol. II"
+    }
+   ]
+  },
+  {
+   "dur": 8.8,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "day",
+    "weather": "rain"
+   },
+   "actors": [
+    {
+     "id": "hintze",
+     "at": [
+      -0.98,
+      -0.2
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "ludendorff",
+     "acts": [
+      {
+       "t": 5.2,
+       "pose": "sit_write",
+       "dur": 0.8
+      }
+     ]
+    },
+    {
+     "id": "hindenburg",
+     "at": [
+      0.98,
+      -0.6
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "hintze"
+    },
+    {
+     "id": "ludendorff",
+     "at": [
+      0.95,
+      0.55
+     ],
+     "face": -95,
+     "pose": "lean_table",
+     "lookAt": "balkanmap",
+     "acts": [
+      {
+       "t": 3.2,
+       "look": "frontmap"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "mapsheet",
+     "id": "balkanmap",
+     "at": [
+      0.2,
+      0.78,
+      0.75
+     ],
+     "w": 0.6,
+     "face": -90,
+     "map": {
+      "region": "balkans"
+     }
+    },
+    {
+     "type": "mapsheet",
+     "id": "frontmap",
+     "at": [
+      0.15,
+      0.78,
+      -0.15
+     ],
+     "w": 0.6,
+     "face": -90,
+     "map": {
+      "region": "western-front"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "hintze",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.5,
+       1.45,
+       -2.5
+      ],
+      "look": [
+       0.4,
+       1.0,
+       0.3
+      ],
+      "fov": 44
+     },
+     {
+      "t": 8.8,
+      "pos": [
+       -1.35,
+       1.4,
+       -2.1
+      ],
+      "look": [
+       0.4,
+       1.0,
+       0.3
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "key": {
+    "on": "hintze",
+    "power": 7
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.9,
+     "who": "narrator",
+     "en": "Next morning the generals tell the Foreign Secretary, Paul von Hintze,",
+     "tr": "Ertesi sabah generaller Dışişleri Bakanı Paul von Hintze’ye,"
+    },
+    {
+     "t": 4.4,
+     "d": 4.1,
+     "who": "narrator",
+     "en": "that the army needs an armistice at once to avoid a catastrophe.",
+     "tr": "bir felaketi önlemek için ordunun derhal ateşkese ihtiyacı olduğunu söylüyor."
+    }
+   ]
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "day",
+    "weather": "rain"
+   },
+   "actors": [
+    {
+     "id": "hintze",
+     "at": [
+      -0.98,
+      -0.2
+     ],
+     "face": 90,
+     "pose": "sit_write",
+     "lookAt": "notebook"
+    }
+   ],
+   "props": [
+    {
+     "type": "document",
+     "id": "notebook",
+     "at": [
+      -0.55,
+      0.775,
+      -0.2
+     ],
+     "face": 90,
+     "w": 0.15,
+     "doc": {
+      "body": "Revolution von oben …",
+      "font": "hand"
+     },
+     "reveal": {
+      "t": 0.3,
+      "d": 4.5
+     }
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "hintze",
+    "angle": 35,
+    "elev": -12,
+    "fov": 30,
+    "move": "push",
+    "amount": 0.4,
+    "shake": 0.04
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.1,
+     "who": "narrator",
+     "en": "Hintze proposes a ‘revolution from above’: bring the Reichstag parties into government",
+     "tr": "Hintze bir “yukarıdan devrim” öneriyor: Reichstag partilerini hükümete almak"
+    }
+   ]
+  },
+  {
+   "dur": 4.5,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "day",
+    "weather": "rain"
+   },
+   "actors": [
+    {
+     "id": "hindenburg",
+     "at": [
+      0.98,
+      -0.6
+     ],
+     "face": -90,
+     "pose": "sit_write",
+     "lookAt": "hintze"
+    },
+    {
+     "id": "hintze",
+     "at": [
+      -0.98,
+      -0.2
+     ],
+     "face": 90,
+     "pose": "sit_write",
+     "lookAt": "hindenburg"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "hindenburg",
+    "angle": 30,
+    "elev": -8,
+    "fov": 34,
+    "move": "push",
+    "amount": 0.4,
+    "shake": 0.04
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.9,
+     "who": "narrator",
+     "en": "and appeal to President Wilson, before revolution comes from below.",
+     "tr": "ve Başkan Wilson’a başvurmak, aşağıdan bir devrim gelmeden önce."
+    }
+   ]
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "room",
+    "style": "salon",
+    "time": "day",
+    "weather": "overcast",
+    "chandelier": false,
+    "fire": false
+   },
+   "actors": [
+    {
+     "id": "wilhelm",
+     "at": [
+      -3.75,
+      0.0
+     ],
+     "face": -90,
+     "pose": "behind",
+     "acts": [
+      {
+       "t": 3.2,
+       "turn": 140
+      },
+      {
+       "t": 3.4,
+       "look": "hindenburg"
+      },
+      {
+       "t": 4.8,
+       "gesture": "nod"
+      }
+     ]
+    },
+    {
+     "id": "hindenburg",
+     "at": [
+      -1.6,
+      1.5
+     ],
+     "face": -120,
+     "pose": "attention",
+     "lookAt": "wilhelm"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "wilhelm",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.0,
+       1.5,
+       0.9
+      ],
+      "look": [
+       -3.75,
+       1.62,
+       0.0
+      ],
+      "fov": 38
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       -1.35,
+       1.5,
+       0.75
+      ],
+      "look": [
+       -3.75,
+       1.62,
+       0.0
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "key": {
+    "on": "wilhelm",
+    "angle": 45,
+    "power": 8
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "At his villa, Wilhelm II agrees to both: a request for an armistice, and a new government resting on parliament.",
+     "tr": "Köşkünde II. Wilhelm her ikisini de kabul ediyor: ateşkes talebini ve parlamentoya dayanan yeni bir hükümeti."
+    }
+   ],
+   "exposure": 0.85
+  },
+  {
+   "dur": 9.4,
+   "set": {
+    "type": "room",
+    "style": "study",
+    "time": "night",
+    "weather": "rain"
+   },
+   "actors": [
+    {
+     "id": "clerk",
+     "at": [
+      0,
+      -0.75
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "lookAt": "decree"
+    }
+   ],
+   "props": [
+    {
+     "type": "document",
+     "id": "decree",
+     "at": [
+      0.05,
+      0.79,
+      -0.3
+     ],
+     "face": 0,
+     "doc": {
+      "title": "Allerhöchster Erlaß",
+      "body": "Ich wünsche, daß das deutsche Volk wirksamer als bisher an der Bestimmung der Geschicke des Vaterlands mitarbeitet.",
+      "signature": "Wilhelm I.R."
+     },
+     "reveal": {
+      "t": 0.2,
+      "d": 8
+     }
+    },
+    {
+     "type": "lamp",
+     "kind": "student",
+     "at": [
+      -0.45,
+      0.79,
+      -0.35
+     ],
+     "power": 2.2,
+     "shadow": true
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      0.4,
+      0.79,
+      -0.4
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "decree",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.32,
+       1.22,
+       0.22
+      ],
+      "look": [
+       0.04,
+       0.8,
+       -0.32
+      ],
+      "fov": 38
+     },
+     {
+      "t": 9.4,
+      "pos": [
+       0.26,
+       1.14,
+       0.12
+      ],
+      "look": [
+       0.04,
+       0.8,
+       -0.32
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.4,
+     "who": "caption",
+     "en": "Imperial decree, 30 September 1918:",
+     "tr": "Kayzer fermanı, 30 Eylül 1918:",
+     "src": "Imperial decree (Allerhöchster Erlass) of Wilhelm II, 30 September 1918"
+    },
+    {
+     "t": 2.8,
+     "d": 6.3,
+     "who": "caption",
+     "en": "“I wish the German people to take a more effective part than hitherto in deciding the destiny of the Fatherland.”",
+     "tr": "“Alman halkının vatanın kaderinin belirlenmesine şimdiye kadar olduğundan daha etkin biçimde katılmasını istiyorum.”",
+     "src": "Imperial decree (Allerhöchster Erlass) of Wilhelm II, 30 September 1918"
+    }
+   ]
+  },
+  {
+   "dur": 10.6,
+   "set": {
+    "type": "room",
+    "style": "legation",
+    "time": "night",
+    "weather": "clear",
+    "chandelier": false,
+    "windows": false,
+    "override": {
+     "dress": "hq"
+    }
+   },
+   "actors": [
+    {
+     "id": "bulgar",
+     "at": [
+      0,
+      -1.35
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "lookAt": "bgterms"
+    },
+    {
+     "id": "bulgar2",
+     "at": [
+      -0.85,
+      -1.6
+     ],
+     "face": 20,
+     "pose": "behind",
+     "lookAt": "bgterms"
+    },
+    {
+     "id": "lukov",
+     "at": [
+      0.85,
+      -1.7
+     ],
+     "face": -15,
+     "pose": "attention",
+     "lookAt": "bgterms"
+    },
+    {
+     "id": "franchet",
+     "at": [
+      1.75,
+      -0.35
+     ],
+     "face": -60,
+     "pose": "behind",
+     "lookAt": "bulgar"
+    },
+    {
+     "id": "frenchofficer",
+     "at": [
+      -1.5,
+      -2.5
+     ],
+     "face": 10,
+     "pose": "attention",
+     "lookAt": "bulgar"
+    },
+    {
+     "id": "frenchofficer2",
+     "as": "frenchofficer",
+     "at": [
+      1.3,
+      -2.7
+     ],
+     "face": -10,
+     "pose": "attention",
+     "lookAt": "bulgar"
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "at": [
+      0,
+      -0.8
+     ],
+     "w": 1.7,
+     "d": 1.0,
+     "cloth": "#2a3a2a"
+    },
+    {
+     "type": "document",
+     "id": "bgterms",
+     "at": [
+      0,
+      0.775,
+      -0.95
+     ],
+     "face": 180,
+     "doc": {
+      "title": "CONVENTION MILITAIRE",
+      "body": "…",
+      "font": "type"
+     }
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "at": [
+      0.55,
+      0.775,
+      -0.7
+     ],
+     "power": 2.4,
+     "shadow": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "bulgar",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.5,
+       1.6,
+       2.7
+      ],
+      "look": [
+       0,
+       1.1,
+       -1.2
+      ],
+      "fov": 42
+     },
+     {
+      "t": 10.6,
+      "pos": [
+       0.4,
+       1.55,
+       2.2
+      ],
+      "look": [
+       0,
+       1.1,
+       -1.2
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "key": {
+    "on": "bulgar",
+    "power": 7,
+    "color": "#ffd8a8"
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 1.8,
+     "who": "caption",
+     "en": "Salonika, 29 September 1918.",
+     "tr": "Selanik, 29 Eylül 1918."
+    },
+    {
+     "t": 1.5,
+     "d": 3.8,
+     "who": "narrator",
+     "en": "The same day, far to the south, Bulgaria signs an armistice.",
+     "tr": "Aynı gün, çok uzaklarda, güneyde Bulgaristan ateşkes imzalıyor."
+    },
+    {
+     "t": 5.4,
+     "d": 5.0,
+     "who": "narrator",
+     "en": "The railway from Berlin to Istanbul is cut. Germany’s first ally is out.",
+     "tr": "Berlin’i İstanbul’a bağlayan demiryolu kesildi. Almanya’nın ilk müttefiki savaş dışı."
+    }
+   ],
+   "exposure": 1.5,
+   "fill": 0.15
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "room",
+    "style": "legation",
+    "time": "day",
+    "weather": "rain",
+    "chandelier": "gasolier",
+    "chandelierPower": 0,
+    "override": {
+     "dress": "hq"
+    }
+   },
+   "actors": [
+    {
+     "id": "ludendorff",
+     "at": [
+      0,
+      2.3
+     ],
+     "face": 180,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.0,
+       "walk": [
+        [
+         0,
+         1.6
+        ]
+       ],
+       "speed": 0.7
+      }
+     ]
+    },
+    {
+     "id": "staffofficer",
+     "at": [
+      -1.8,
+      -0.6
+     ],
+     "face": 5,
+     "pose": "attention",
+     "lookAt": "ludendorff"
+    },
+    {
+     "id": "staffofficer2",
+     "as": "staffofficer",
+     "at": [
+      -0.6,
+      -0.7
+     ],
+     "face": 0,
+     "pose": "attention",
+     "lookAt": "ludendorff",
+     "look": {
+      "mustache": "toothbrush",
+      "hairColor": "#2a2018"
+     }
+    },
+    {
+     "id": "staffofficer3",
+     "as": "staffofficer",
+     "at": [
+      0.6,
+      -0.65
+     ],
+     "face": -5,
+     "pose": "attention",
+     "lookAt": "ludendorff",
+     "look": {
+      "hair": "crew",
+      "hairColor": "#8a8680"
+     }
+    },
+    {
+     "id": "youngmajor",
+     "at": [
+      1.8,
+      -0.6
+     ],
+     "face": -10,
+     "pose": "attention",
+     "lookAt": "ludendorff"
+    },
+    {
+     "id": "colonel",
+     "at": [
+      -1.2,
+      -1.8
+     ],
+     "face": 5,
+     "pose": "attention",
+     "lookAt": "ludendorff"
+    },
+    {
+     "id": "staffofficer4",
+     "as": "staffofficer",
+     "at": [
+      1.1,
+      -1.85
+     ],
+     "face": -5,
+     "pose": "attention",
+     "lookAt": "ludendorff",
+     "look": {
+      "mustache": "none"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "ludendorff",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.5,
+       1.75,
+       -3.6
+      ],
+      "look": [
+       0.0,
+       1.45,
+       2.0
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       0.45,
+       1.72,
+       -3.3
+      ],
+      "look": [
+       0.0,
+       1.45,
+       2.0
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": {
+    "on": "ludendorff",
+    "power": 7
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 1.8,
+     "who": "caption",
+     "en": "Spa, 1 October 1918.",
+     "tr": "Spa, 1 Ekim 1918."
+    },
+    {
+     "t": 1.3,
+     "d": 4.0,
+     "who": "ludendorff",
+     "en": "The war can no longer be won; final defeat is probably inevitable.",
+     "tr": "Savaş artık kazanılamaz; kesin yenilgi büyük olasılıkla kaçınılmaz.",
+     "src": "Ludendorff’s address to OHL staff officers, 1 October 1918, as recorded in indirect speech in the diary of Col. Albrecht von Thaer (published 1958)"
+    }
+   ]
+  },
+  {
+   "dur": 6.3,
+   "set": {
+    "type": "room",
+    "style": "legation",
+    "time": "day",
+    "weather": "rain",
+    "chandelier": "gasolier",
+    "chandelierPower": 0,
+    "override": {
+     "dress": "hq"
+    }
+   },
+   "actors": [
+    {
+     "id": "ludendorff",
+     "at": [
+      0,
+      1.6
+     ],
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "id": "staffofficer",
+     "at": [
+      -1.8,
+      -0.6
+     ],
+     "face": 5,
+     "pose": "attention",
+     "lookAt": "ludendorff"
+    },
+    {
+     "id": "staffofficer2",
+     "as": "staffofficer",
+     "at": [
+      -0.6,
+      -0.7
+     ],
+     "face": 0,
+     "pose": "attention",
+     "lookAt": "ludendorff",
+     "look": {
+      "mustache": "toothbrush",
+      "hairColor": "#2a2018"
+     }
+    },
+    {
+     "id": "staffofficer3",
+     "as": "staffofficer",
+     "at": [
+      0.6,
+      -0.65
+     ],
+     "face": -5,
+     "pose": "attention",
+     "lookAt": "ludendorff",
+     "look": {
+      "hair": "crew",
+      "hairColor": "#8a8680"
+     }
+    },
+    {
+     "id": "youngmajor",
+     "at": [
+      1.8,
+      -0.6
+     ],
+     "face": -10,
+     "pose": "attention",
+     "lookAt": [
+      1.9,
+      0.0,
+      0.6
+     ]
+    },
+    {
+     "id": "colonel",
+     "at": [
+      -1.2,
+      -1.8
+     ],
+     "face": 5,
+     "pose": "attention",
+     "lookAt": "ludendorff",
+     "acts": [
+      {
+       "t": 2.6,
+       "turn": -80
+      },
+      {
+       "t": 2.8,
+       "look": [
+        -4.0,
+        1.6,
+        -1.5
+       ]
+      }
+     ]
+    },
+    {
+     "id": "staffofficer4",
+     "as": "staffofficer",
+     "at": [
+      1.1,
+      -1.85
+     ],
+     "face": -5,
+     "pose": "attention",
+     "lookAt": "ludendorff",
+     "look": {
+      "mustache": "none"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "youngmajor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.2,
+       1.62,
+       1.2
+      ],
+      "look": [
+       0.8,
+       1.55,
+       -0.9
+      ],
+      "fov": 36
+     },
+     {
+      "t": 6.3,
+      "pos": [
+       2.0,
+       1.6,
+       1.3
+      ],
+      "look": [
+       -1.0,
+       1.55,
+       -1.4
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "key": {
+    "on": "youngmajor",
+    "power": 6
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 5.6,
+     "who": "ludendorff",
+     "en": "They must now make the peace that has to be made. Let them eat the soup they have served us!",
+     "tr": "Şimdi yapılması gereken barışı onlar yapsın. Bize pişirdikleri çorbayı şimdi kendileri içsinler!",
+     "src": "Diary of Col. Albrecht von Thaer, 1 October 1918, in Generalstabsdienst an der Front und in der O.H.L. (1958)"
+    }
+   ]
+  },
+  {
+   "dur": 10.0,
+   "set": {
+    "type": "room",
+    "style": "legation",
+    "time": "day",
+    "weather": "rain",
+    "chandelier": "gasolier",
+    "chandelierPower": 0,
+    "windows": {
+     "n": 1
+    },
+    "override": {
+     "dress": "hq"
+    }
+   },
+   "actors": [
+    {
+     "id": "ludendorff",
+     "at": [
+      -3.3,
+      0.32
+     ],
+     "face": -90,
+     "pose": "behind"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "ludendorff",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.9,
+       1.35,
+       1.5
+      ],
+      "look": [
+       -4.0,
+       1.75,
+       0.0
+      ],
+      "fov": 40
+     },
+     {
+      "t": 10.0,
+      "pos": [
+       -1.4,
+       1.35,
+       1.1
+      ],
+      "look": [
+       -4.0,
+       1.75,
+       0.0
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": false,
+   "exposure": 0.5,
+   "fill": 0.05,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.9,
+     "who": "narrator",
+     "en": "The generals had lost the war. The civilians would have to sign for it, and later be blamed.",
+     "tr": "Savaşı generaller kaybetmişti. Yenilgiyi imzalamak, sonra da bunun suçunu taşımak sivillere kalacaktı."
+    },
+    {
+     "t": 6.6,
+     "d": 2.8,
+     "who": "narrator",
+     "en": "The ‘stab in the back’ legend begins here.",
+     "tr": "“Arkadan hançerlenme” efsanesi burada doğdu."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}

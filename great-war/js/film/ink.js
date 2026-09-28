@@ -282,7 +282,8 @@ export function inkMaterial(opts = {}) {
       .replace("#include <opaque_fragment>", FRAG_MAIN + "\n#include <opaque_fragment>");
   };
   m.customProgramCacheKey = () => "ink-v6-" + pat + (opts.faceMap ? "-face" : "") + (vx ? "-" + (vx.key || "vx") : "");
-  m.name = opts.name || `ink${uid++}`;
+  // three.js writes the name into the shader source (#define SHADER_NAME): keep it to one safe token
+  m.name = String(opts.name || `ink${uid++}`).replace(/[^\w.:-]+/g, "_");
   return m;
 }
 

@@ -423,7 +423,7 @@ SETS.battlefield = (s, ctx) => {
   if (pbs[0]) anchors.pillbox = [pbs[0][0], walk(pbs[0][0], pbs[0][1]) + 1.6, pbs[0][1]];
   if (lines[0]) anchors.trench = [0, walk(0, lines[0].z) + 1.5, lines[0].z];
   return finishFront(group, rig, {
-    groundY: walk, fx, anchors,
+    groundY: walk, groundProps: true, fx, anchors,
     fill: rig.fillRatio,
     shadowCut: s.shadowCut ?? 0.14,
     gradeOverride: { lineFar: 320 },

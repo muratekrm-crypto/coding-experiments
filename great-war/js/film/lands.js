@@ -201,7 +201,7 @@ SETS.coast = (s, ctx) => {
 
   const setFar = farPlane(s.far ?? (place === "ridge" ? 6500 : 4200));
   return finish(group, rig, {
-    groundY: H, waveAt: (x, z, t) => w.waveAt(x, z, t) + T.W, anchors,
+    groundY: H, groundProps: true, waveAt: (x, z, t) => w.waveAt(x, z, t) + T.W, anchors,
     meterPoint: s.meter === "subject" ? undefined : [focus[0], H(focus[0], focus[1]) + 90, focus[1] + 40], fill: pal.fill, lightScale: pal.lightScale,
     gradeOverride: { fogColor: rig.fogColor, fogDensity: rig.fog.density, lineFar: s.lineFar ?? 700, ...(pal.grade || {}) },
     fx: [...fx, ...(s.dust ? [{ type: "dust", n: 300 }] : [])],
@@ -390,7 +390,7 @@ SETS.desert = (s, ctx) => {
   if (s.weather === "storm") fx.push({ type: "smoke", at: [0, 0, -120], n: 60, life: 14, rise: 2, spread: 120, size0: 3000, size1: 12000, wind: 4, color0: 0x9c7c54, color1: 0xb8a078, opacity: 0.55 });
   const setFar = farPlane(s.far ?? 4000);
   return finish(group, rig, {
-    groundY: H, anchors, grade: s.grade || (night ? "night" : time === "day" ? "desert" : time),
+    groundY: H, groundProps: true, anchors, grade: s.grade || (night ? "night" : time === "day" ? "desert" : time),
     gradeOverride: { fogColor: rig.fogColor, fogDensity: rig.fog.density, lineFar: s.lineFar ?? 600, ...(pal.grade || {}) },
     meterPoint: s.meter === "subject" ? undefined : [0, H(0, 0) + 90, 40], fill: pal.fill, lightScale: pal.lightScale,
     shadowCut: time === "day" ? 0.2 : undefined, fx,
@@ -504,7 +504,7 @@ SETS.snow = (s, ctx) => {
   } else if (weather === "rain") fx.push({ type: "rain" });
   const setFar = farPlane(s.far ?? 5200);
   return finish(group, rig, {
-    groundY: H, anchors, grade: s.grade || (night ? "night" : snowGround && place !== "kocatepe" ? "snow" : time === "day" ? "day" : time),
+    groundY: H, groundProps: true, anchors, grade: s.grade || (night ? "night" : snowGround && place !== "kocatepe" ? "snow" : time === "day" ? "day" : time),
     gradeOverride: { fogColor: rig.fogColor, fogDensity: rig.fog.density, lineFar: s.lineFar ?? (storm ? 300 : 700), ...(pal.grade || {}) },
     meterPoint: s.meter === "subject" ? undefined : [0, H(0, 0) + 70, 30], fill: pal.fill, lightScale: pal.lightScale, fx,
     update(t, c) { setFar(c); w && w.update(t); },
@@ -635,7 +635,7 @@ SETS.forest = (s, ctx) => {
   if (s.mist ?? (woods || s.weather === "fog")) fx.push({ type: "fog", size: 600, y: 0.4, layers: 4, gap: 1.2, opacity: s.weather === "fog" ? 0.45 : 0.28, color: night ? 0x2e3646 : pal.fog });
   const setFar = farPlane(s.far ?? 4200);
   return finish(group, rig, {
-    groundY: H, anchors,
+    groundY: H, groundProps: true, anchors,
     gradeOverride: { fogColor: rig.fogColor, fogDensity: rig.fog.density, lineFar: s.lineFar ?? 500, ...(pal.grade || {}) },
     meterPoint: s.meter === "subject" ? undefined : [0, H(0, 0) + 60, 20], fill: pal.fill, lightScale: pal.lightScale, fx,
     update(t, c) { setFar(c); w && w.update(t); },

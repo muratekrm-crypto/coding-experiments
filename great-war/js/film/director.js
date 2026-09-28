@@ -340,6 +340,12 @@ function makeCamera(spec, ctx) {
   };
 }
 
+// props that follow the ground themselves (or float, sail or fly)
+const SELF_GROUNDED = new Set(("crowd wirebelt wire tree tent cross headstone grave a7v aircraft albatros ambulance armouredcar " +
+  "armouredtrain be2c biplane bleriot camel car caravan carriage cart cavalry fieldkitchen fokker gotha hearse herd horse landau " +
+  "limber limousine locomotive lorry mule ox oxcart railcar railway renault sopwith staffcar tank taxi train triplane wagon " +
+  "whippet zeppelin boat mine ship tow searchlight bridge mapsheet wallmap").split(" "));
+
 // ------------------------------------------------------------------ shot
 export function buildShot(film, spec, opts = {}) {
   const scene = new THREE.Scene();
@@ -367,6 +373,11 @@ export function buildShot(film, spec, opts = {}) {
     const make = PROPS[p.type];
     if (!make) { console.warn("unknown prop", p.type); continue; }
     const prop = make(p, ctx);
+    // on open terrain (sets that ask for it), stand props on the ground under them unless they
+    // place themselves (vehicles, animals, crowds, wire, trees, graves) or give their own y
+    if (set.groundProps && ctx.groundY && p.y == null && Array.isArray(p.at) && p.at.length === 2 && !SELF_GROUNDED.has(p.type) && prop.object) {
+      prop.object.position.y += ctx.groundY(p.at[0], p.at[1]);
+    }
     prop.id = p.id || p.type + ctx.props.size;
     prop.spec = p;
     ctx.props.set(prop.id, prop);

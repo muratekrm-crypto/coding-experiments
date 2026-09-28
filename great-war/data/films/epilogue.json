@@ -1,0 +1,2057 @@
+{
+ "id": "epilogue",
+ "title": {
+  "en": "From Versailles to Lausanne",
+  "tr": "Versay’dan Lozan’a"
+ },
+ "grade": "lamp",
+ "poster": 59.0,
+ "cast": {
+  "clemenceau": {
+   "ref": "clemenceau",
+   "hat": "none"
+  },
+  "wilson": {
+   "ref": "wilson"
+  },
+  "lloydgeorge": {
+   "ref": "lloydgeorge"
+  },
+  "nicolson": {
+   "name": {
+    "en": "Harold Nicolson",
+    "tr": "Harold Nicolson"
+   },
+   "coat": "#26262a",
+   "trousers": "#2a2a2e",
+   "skirt": "jacket",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "mustache": "thin",
+   "hair": "parted",
+   "hairColor": "#2a2018",
+   "build": 0.9,
+   "face": {
+    "age": 0.1
+   }
+  },
+  "muller": {
+   "name": {
+    "en": "Hermann Müller",
+    "tr": "Hermann Müller"
+   },
+   "coat": "#141416",
+   "trousers": "#1c1c20",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "mustache": "full",
+   "hair": "short",
+   "hairColor": "#2a2018",
+   "skin": "#d8c8b8",
+   "face": {
+    "age": 0.3
+   }
+  },
+  "bell": {
+   "name": {
+    "en": "Johannes Bell",
+    "tr": "Johannes Bell"
+   },
+   "coat": "#141416",
+   "trousers": "#1c1c20",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "mustache": "full",
+   "hair": "receding",
+   "hairColor": "#6a6660",
+   "skin": "#d8c8b8",
+   "build": 1.1,
+   "face": {
+    "age": 0.5
+   }
+  },
+  "frenchofficer": {
+   "ref": "soldier-french",
+   "name": {
+    "en": "French officer",
+    "tr": "Fransız subayı"
+   },
+   "skirt": "tunic",
+   "hat": "kepi",
+   "hatColor": "#6f8194",
+   "tallBoots": true,
+   "puttees": null,
+   "right": null,
+   "pack": null,
+   "buttons": "single"
+  },
+  "britishofficer": {
+   "ref": "soldier-british",
+   "name": {
+    "en": "British officer",
+    "tr": "İngiliz subayı"
+   },
+   "hat": "peaked",
+   "hatColor": "#6f6446",
+   "strap": true,
+   "tallBoots": true,
+   "puttees": null,
+   "right": null,
+   "pack": null,
+   "mustache": "full"
+  },
+  "kemal": {
+   "ref": "kemal"
+  },
+  "staff": {
+   "ref": "officer-ottoman",
+   "name": {
+    "en": "Staff officer",
+    "tr": "Kurmay subay"
+   },
+   "skirt": "greatcoat"
+  },
+  "fevzi": {
+   "ref": "fevzi"
+  },
+  "ismet": {
+   "ref": "ismet"
+  },
+  "venizelos": {
+   "ref": "venizelos"
+  },
+  "rumbold": {
+   "name": {
+    "en": "Sir Horace Rumbold",
+    "tr": "Sir Horace Rumbold"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#26262a",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "hair": "receding",
+   "hairColor": "#8a8680",
+   "mustache": "full",
+   "build": 1.2,
+   "height": 1.88,
+   "face": {
+    "width": 1.08,
+    "age": 0.5
+   }
+  },
+  "delegate": {
+   "ref": "diplomat",
+   "hat": "none"
+  },
+  "deputy": {
+   "name": {
+    "en": "Deputy",
+    "tr": "Milletvekili"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#26262a",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "hat": "fez",
+   "hatColor": "#7a1c1c",
+   "mustache": "full",
+   "hairColor": "#2a2018"
+  },
+  "deputy2": {
+   "name": {
+    "en": "Deputy",
+    "tr": "Milletvekili"
+   },
+   "coat": "#3a3630",
+   "trousers": "#2e2c28",
+   "skirt": "jacket",
+   "collar": "high",
+   "buttons": "single",
+   "hat": "kalpak",
+   "hatColor": "#3a3834",
+   "mustache": "full",
+   "beard": "short",
+   "hairColor": "#3a2a1c"
+  },
+  "deputy3": {
+   "name": {
+    "en": "Deputy",
+    "tr": "Milletvekili"
+   },
+   "coat": "#75694a",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "kalpak",
+   "hatColor": "#4a4844",
+   "mustache": "full",
+   "hairColor": "#2a2018"
+  },
+  "imam": {
+   "ref": "imam"
+  }
+ },
+ "sources": [
+  "“Faites entrer les Allemands”, as recorded by Harold Nicolson in his diary for 28 June 1919, published in Peacemaking 1919 (1933)",
+  "Harold Nicolson, diary for 28 June 1919, published in Peacemaking 1919 (1933)",
+  "Treaty of Versailles, 28 June 1919, Article 231",
+  "Nutuk (1927), opening sentence",
+  "Mustafa Kemal’s order to the armies, 1 September 1922 (text in Nutuk)",
+  "Treaty of Lausanne, 24 July 1923, Article 28",
+  "Law No. 364 of 29 October 1923 amending the Constitution of 1921"
+ ],
+ "shots": [
+  {
+   "dur": 5.0,
+   "set": {
+    "type": "room",
+    "style": "hall",
+    "time": "day",
+    "treaty": true
+   },
+   "actors": [
+    {
+     "id": "clemenceau",
+     "at": [
+      2.55,
+      0
+     ],
+     "face": -90,
+     "pose": "sit"
+    },
+    {
+     "id": "wilson",
+     "at": [
+      2.55,
+      -0.87
+     ],
+     "face": -90,
+     "pose": "sit"
+    },
+    {
+     "id": "lloydgeorge",
+     "at": [
+      2.55,
+      0.87
+     ],
+     "face": -90,
+     "pose": "sit"
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 60,
+     "area": [
+      -3.8,
+      9.5,
+      2.8,
+      16
+     ],
+     "face": 180,
+     "mode": "idle",
+     "seed": 4
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian",
+      "french16"
+     ],
+     "n": 40,
+     "area": [
+      -3.8,
+      -16,
+      2.8,
+      -9.5
+     ],
+     "face": 0,
+     "mode": "idle",
+     "seed": 5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "clemenceau",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -3.2,
+       2.6,
+       30
+      ],
+      "look": [
+       0.6,
+       2.8,
+       -12
+      ],
+      "fov": 44
+     },
+     {
+      "t": 5.0,
+      "pos": [
+       -3.0,
+       2.5,
+       27
+      ],
+      "look": [
+       0.6,
+       2.8,
+       -12
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 4.2,
+    "en": "Versailles",
+    "tr": "Versay",
+    "sub": {
+     "en": "Hall of Mirrors, Palace of Versailles. 28 June 1919.",
+     "tr": "Aynalı Salon, Versay Sarayı. 28 Haziran 1919."
+    }
+   },
+   "in": "fade",
+   "exposure": 0.75
+  },
+  {
+   "dur": 7.4,
+   "set": {
+    "type": "room",
+    "style": "hall",
+    "time": "day",
+    "treaty": true
+   },
+   "actors": [
+    {
+     "id": "clemenceau",
+     "at": [
+      2.55,
+      0
+     ],
+     "face": -90,
+     "pose": "sit"
+    },
+    {
+     "id": "wilson",
+     "at": [
+      2.55,
+      -0.87
+     ],
+     "face": -90,
+     "pose": "sit"
+    },
+    {
+     "id": "lloydgeorge",
+     "at": [
+      2.55,
+      0.87
+     ],
+     "face": -90,
+     "pose": "sit"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "clemenceau",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.35,
+       1.38,
+       0.75
+      ],
+      "look": [
+       2.55,
+       1.28,
+       -0.05
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.4,
+      "pos": [
+       0.0,
+       1.36,
+       0.6
+      ],
+      "look": [
+       2.55,
+       1.28,
+       -0.05
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": {
+    "on": "clemenceau",
+    "power": 7
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.7,
+     "who": "narrator",
+     "en": "Five years to the day after Sarajevo, the victors gather in the hall where the German Empire was proclaimed in 1871.",
+     "tr": "Saraybosna’dan tam beş yıl sonra galipler, 1871’de Alman İmparatorluğu’nun ilan edildiği salonda toplanıyor."
+    }
+   ]
+  },
+  {
+   "dur": 2.6,
+   "set": {
+    "type": "room",
+    "style": "hall",
+    "time": "day",
+    "treaty": true
+   },
+   "actors": [
+    {
+     "id": "clemenceau",
+     "at": [
+      2.55,
+      0
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": [
+      -6,
+      1.6,
+      12
+     ]
+    },
+    {
+     "id": "wilson",
+     "at": [
+      2.55,
+      -0.87
+     ],
+     "face": -90,
+     "pose": "sit"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "clemenceau",
+    "angle": 20,
+    "elev": 0,
+    "fov": 28,
+    "shake": 0.04
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 1.8,
+     "who": "clemenceau",
+     "en": "Bring in the Germans.",
+     "tr": "Almanları içeri alın.",
+     "src": "“Faites entrer les Allemands”, as recorded by Harold Nicolson in his diary for 28 June 1919, published in Peacemaking 1919 (1933)"
+    }
+   ]
+  },
+  {
+   "dur": 3.8,
+   "set": {
+    "type": "room",
+    "style": "hall",
+    "time": "day",
+    "treaty": true
+   },
+   "actors": [
+    {
+     "id": "frenchofficer",
+     "at": [
+      -3.9,
+      17.2
+     ],
+     "face": 180,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -3.9,
+         9.8
+        ]
+       ],
+       "speed": 1.0
+      }
+     ]
+    },
+    {
+     "id": "britishofficer",
+     "at": [
+      -3.9,
+      18.3
+     ],
+     "face": 180,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -3.9,
+         10.9
+        ]
+       ],
+       "speed": 1.0
+      }
+     ]
+    },
+    {
+     "id": "muller",
+     "at": [
+      -3.85,
+      19.7
+     ],
+     "face": 180,
+     "pose": "stand",
+     "lookAt": [
+      -3.9,
+      9,
+      0
+     ],
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -3.85,
+         12.3
+        ]
+       ],
+       "speed": 1.0
+      }
+     ]
+    },
+    {
+     "id": "bell",
+     "at": [
+      -3.95,
+      20.9
+     ],
+     "face": 180,
+     "pose": "stand",
+     "lookAt": [
+      -3.9,
+      9,
+      0
+     ],
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -3.95,
+         13.5
+        ]
+       ],
+       "speed": 1.0
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 40,
+     "area": [
+      0.6,
+      9.5,
+      3.4,
+      24
+     ],
+     "face": -90,
+     "mode": "idle",
+     "seed": 7
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "muller",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -2.3,
+       1.3,
+       8.0
+      ],
+      "look": [
+       -4.1,
+       1.5,
+       18.5
+      ],
+      "fov": 30
+     },
+     {
+      "t": 3.8,
+      "pos": [
+       -2.35,
+       1.3,
+       7.6
+      ],
+      "look": [
+       -4.1,
+       1.5,
+       18.5
+      ],
+      "fov": 30
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 1.0,
+     "d": 2.0,
+     "who": "nicolson",
+     "en": "The silence is terrifying.",
+     "tr": "Sessizlik dehşet verici.",
+     "src": "Harold Nicolson, diary for 28 June 1919, published in Peacemaking 1919 (1933)"
+    }
+   ],
+   "key": {
+    "on": "muller",
+    "power": 6
+   }
+  },
+  {
+   "dur": 8.4,
+   "set": {
+    "type": "room",
+    "style": "hall",
+    "time": "day",
+    "treaty": true
+   },
+   "props": [
+    {
+     "type": "document",
+     "id": "art231",
+     "at": [
+      -1.36,
+      0.785,
+      0.06
+     ],
+     "face": -90,
+     "w": 0.36,
+     "doc": {
+      "title": "PART VIII. REPARATION",
+      "body": "ARTICLE 231.\nThe Allied and Associated Governments affirm and Germany accepts the responsibility of Germany and her allies for causing all the loss and damage to which the Allied and Associated Governments and their nationals have been subjected as a consequence of the war imposed upon them by the aggression of Germany and her allies.",
+      "seal": true,
+      "seed": 5
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "art231",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.52,
+       1.08,
+       0.28
+      ],
+      "look": [
+       -1.36,
+       0.785,
+       0.08
+      ],
+      "fov": 30
+     },
+     {
+      "t": 8.4,
+      "pos": [
+       -1.5,
+       1.0,
+       0.14
+      ],
+      "look": [
+       -1.36,
+       0.785,
+       0.02
+      ],
+      "fov": 30
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.6,
+     "who": "caption",
+     "en": "Article 231: “Germany accepts the responsibility of Germany and her allies for causing all the loss and damage…”",
+     "tr": "231. madde: “Almanya… bütün kayıp ve zararlara Almanya ve müttefiklerinin sebep olduğunu ve bunlardan sorumlu olduğunu kabul eder…”",
+     "src": "Treaty of Versailles, 28 June 1919, Article 231"
+    }
+   ]
+  },
+  {
+   "dur": 8.0,
+   "set": {
+    "type": "room",
+    "style": "hall",
+    "time": "day",
+    "treaty": true
+   },
+   "actors": [
+    {
+     "id": "muller",
+     "at": [
+      -2.2,
+      0
+     ],
+     "face": 90,
+     "pose": "sit_write"
+    },
+    {
+     "id": "bell",
+     "at": [
+      -2.75,
+      0.75
+     ],
+     "face": 70,
+     "pose": "stand",
+     "lookAt": [
+      -1.4,
+      0.8,
+      0
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 30,
+     "area": [
+      -3.8,
+      9.5,
+      2.8,
+      14
+     ],
+     "face": 180,
+     "mode": "idle",
+     "seed": 8
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "muller",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.9,
+       1.35,
+       -0.65
+      ],
+      "look": [
+       -2.3,
+       1.05,
+       0.15
+      ],
+      "fov": 36
+     },
+     {
+      "t": 8.0,
+      "pos": [
+       -1.05,
+       1.32,
+       -0.5
+      ],
+      "look": [
+       -2.3,
+       1.05,
+       0.15
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "key": {
+    "on": "muller",
+    "power": 6
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.2,
+     "who": "narrator",
+     "en": "Hermann Müller and Johannes Bell sign for Germany. They had not been allowed to negotiate a single line face to face.",
+     "tr": "Hermann Müller ve Johannes Bell Almanya adına imzalıyor. Tek bir satırı bile yüz yüze pazarlık etmelerine izin verilmemişti."
+    }
+   ]
+  },
+  {
+   "dur": 8.0,
+   "set": {
+    "type": "sea",
+    "time": "dawn",
+    "weather": "clear",
+    "coast": "left",
+    "town": "left",
+    "width": 900,
+    "calm": true,
+    "sunDir": [
+     -0.85,
+     0.1,
+     -0.3
+    ]
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "bandirma",
+     "kind": "steamer",
+     "at": [
+      40,
+      -60
+     ],
+     "face": -75,
+     "speed": 2.5,
+     "smoke": "light"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "bandirma",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       150,
+       5,
+       -10
+      ],
+      "look": [
+       -120,
+       20,
+       -120
+      ],
+      "fov": 40
+     },
+     {
+      "t": 8.0,
+      "pos": [
+       140,
+       5,
+       -16
+      ],
+      "look": [
+       -130,
+       20,
+       -126
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.3,
+     "who": "narrator",
+     "en": "Four days after the Greek landing at Izmir, an Ottoman general arrives with orders to keep the peace. He will do the opposite.",
+     "tr": "Yunanlıların İzmir’e çıkmasından dört gün sonra, asayişi sağlama emriyle bir Osmanlı generali geliyor. Tam tersini yapacak."
+    }
+   ]
+  },
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "deck",
+    "ship": "steamer",
+    "spot": "forecastle",
+    "time": "dawn",
+    "weather": "clear",
+    "coast": "left",
+    "town": "left",
+    "width": 900,
+    "speed": 2.5,
+    "sunDir": [
+     -0.85,
+     0.12,
+     0.3
+    ]
+   },
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      0.3,
+      0.6
+     ],
+     "face": -40,
+     "pose": "behind",
+     "look": {
+      "skirt": "greatcoat"
+     },
+     "lookAt": [
+      -300,
+      12,
+      200
+     ]
+    },
+    {
+     "id": "staff",
+     "at": [
+      1.3,
+      -0.8
+     ],
+     "face": -30,
+     "pose": "stand"
+    },
+    {
+     "id": "staff2",
+     "as": "staff",
+     "at": [
+      -0.4,
+      -1.4
+     ],
+     "face": -45,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "kemal",
+    "angle": 25,
+    "elev": -8,
+    "fov": 30,
+    "move": "push",
+    "amount": 0.4,
+    "shake": 0.08
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.2,
+     "who": "kemal",
+     "en": "I landed at Samsun on the 19th day of May 1919.",
+     "tr": "1919 senesi Mayısının 19’uncu günü Samsun’a çıktım.",
+     "src": "Nutuk (1927), opening sentence"
+    }
+   ]
+  },
+  {
+   "dur": 8.0,
+   "set": {
+    "type": "snow",
+    "place": "kocatepe",
+    "time": "dawn",
+    "weather": "clear",
+    "sunDir": [
+     0.3,
+     0.1,
+     1.0
+    ]
+   },
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      0,
+      0
+     ],
+     "face": 180,
+     "pose": "binoculars"
+    },
+    {
+     "id": "fevzi",
+     "at": [
+      -1.3,
+      0.7
+     ],
+     "face": 172,
+     "pose": "stand"
+    },
+    {
+     "id": "ismet",
+     "at": [
+      1.35,
+      0.8
+     ],
+     "face": 188,
+     "pose": "behind"
+    }
+   ],
+   "props": [
+    {
+     "type": "sandbags",
+     "at": [
+      0.2,
+      -1.6
+     ],
+     "face": 0
+    },
+    {
+     "type": "tent",
+     "at": [
+      5.5,
+      6
+     ],
+     "face": 200
+    },
+    {
+     "type": "signalpost",
+     "at": [
+      -4.2,
+      3.5
+     ],
+     "face": 150,
+     "army": "ottoman"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "kemal",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.1,
+       -0.1,
+       -3.9
+      ],
+      "look": [
+       0.0,
+       1.75,
+       0.3
+      ],
+      "fov": 38
+     },
+     {
+      "t": 8.0,
+      "pos": [
+       0.9,
+       0.0,
+       -3.5
+      ],
+      "look": [
+       0.0,
+       1.75,
+       0.3
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 2.0,
+     "who": "caption",
+     "en": "Kocatepe. 26 August 1922, dawn.",
+     "tr": "Kocatepe. 26 Ağustos 1922, şafak."
+    },
+    {
+     "t": 1.6,
+     "d": 6.2,
+     "who": "narrator",
+     "en": "A year after Sakarya, the Turkish army attacks. Within five days the Greek army in Anatolia is broken.",
+     "tr": "Sakarya’dan bir yıl sonra Türk ordusu taarruza geçiyor. Beş gün içinde Anadolu’daki Yunan ordusu dağılıyor."
+    }
+   ],
+   "exposure": 0.6,
+   "fill": 0.1
+  },
+  {
+   "dur": 6.0,
+   "set": {
+    "type": "snow",
+    "place": "kocatepe",
+    "time": "dawn",
+    "weather": "clear",
+    "sunDir": [
+     0.25,
+     0.1,
+     -1.0
+    ]
+   },
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      0,
+      0
+     ],
+     "face": 180,
+     "pose": "binoculars"
+    },
+    {
+     "id": "fevzi",
+     "at": [
+      -1.3,
+      0.7
+     ],
+     "face": 172,
+     "pose": "stand"
+    },
+    {
+     "id": "ismet",
+     "at": [
+      1.35,
+      0.8
+     ],
+     "face": 188,
+     "pose": "behind"
+    }
+   ],
+   "props": [
+    {
+     "type": "sandbags",
+     "at": [
+      0.2,
+      -1.6
+     ],
+     "face": 0
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 70,
+     "area": [
+      -70,
+      -170,
+      50,
+      -130
+     ],
+     "face": 180,
+     "mode": "march",
+     "seed": 9
+    }
+   ],
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 260,
+     "y": -95,
+     "span": 800,
+     "n": 80
+    },
+    {
+     "type": "groundsmoke",
+     "area": [
+      -400,
+      -600,
+      400,
+      -250
+     ],
+     "opacity": 0.55
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "kemal",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.9,
+       1.8,
+       4.2
+      ],
+      "look": [
+       -10,
+       -70,
+       -500
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.0,
+      "pos": [
+       0.8,
+       1.9,
+       3.6
+      ],
+      "look": [
+       -10,
+       -70,
+       -500
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.2,
+     "who": "caption",
+     "en": "“Armies! Your first objective is the Mediterranean. Forward!” Order of 1 September 1922.",
+     "tr": "“Ordular! İlk hedefiniz Akdeniz’dir. İleri!” 1 Eylül 1922 tarihli emir.",
+     "src": "Mustafa Kemal’s order to the armies, 1 September 1922 (text in Nutuk)"
+    }
+   ],
+   "exposure": 0.6
+  },
+  {
+   "dur": 9.9,
+   "set": {
+    "type": "room",
+    "style": "legation",
+    "time": "day",
+    "weather": "clear",
+    "chandelier": false,
+    "override": {
+     "dress": "ministry"
+    },
+    "desk": false
+   },
+   "actors": [
+    {
+     "id": "ismet",
+     "at": [
+      -0.95,
+      0.35
+     ],
+     "face": 90,
+     "pose": "sit",
+     "look": {
+      "coat": "#1c1c20",
+      "trousers": "#26262a",
+      "skirt": "frock",
+      "collar": "wing",
+      "shirtFront": "#e0dcd0",
+      "tie": "#101012",
+      "belt": false,
+      "strap": false,
+      "breeches": false,
+      "tallBoots": false,
+      "hat": "none",
+      "hairColor": "#2a2018"
+     }
+    },
+    {
+     "id": "rumbold",
+     "at": [
+      0.95,
+      0.35
+     ],
+     "face": -90,
+     "pose": "sit"
+    },
+    {
+     "id": "venizelos",
+     "at": [
+      0.95,
+      -0.9
+     ],
+     "face": -90,
+     "pose": "sit"
+    },
+    {
+     "id": "delegate",
+     "at": [
+      -0.95,
+      -0.9
+     ],
+     "face": 90,
+     "pose": "sit"
+    },
+    {
+     "id": "delegate2",
+     "as": "delegate",
+     "at": [
+      0.95,
+      1.6
+     ],
+     "face": -90,
+     "pose": "sit",
+     "look": {
+      "mustache": "none"
+     }
+    },
+    {
+     "id": "delegate3",
+     "as": "delegate",
+     "at": [
+      -0.95,
+      1.6
+     ],
+     "face": 90,
+     "pose": "sit",
+     "look": {
+      "hairColor": "#8a8680"
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "at": [
+      0,
+      0.35
+     ],
+     "w": 4.2,
+     "d": 1.1,
+     "cloth": "#2a3a2a",
+     "face": 90
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 14,
+     "area": [
+      -2.8,
+      3.4,
+      2.8,
+      4.4
+     ],
+     "face": 180,
+     "mode": "idle",
+     "seed": 12
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "ismet",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.3,
+       2.3,
+       -3.9
+      ],
+      "look": [
+       0,
+       1.0,
+       1.4
+      ],
+      "fov": 46
+     },
+     {
+      "t": 9.9,
+      "pos": [
+       0.25,
+       2.15,
+       -3.4
+      ],
+      "look": [
+       0,
+       1.0,
+       1.4
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 2.4,
+     "who": "caption",
+     "en": "Palais de Rumine, Lausanne. 24 July 1923.",
+     "tr": "Palais de Rumine, Lozan. 24 Temmuz 1923."
+    },
+    {
+     "t": 1.6,
+     "d": 8.1,
+     "who": "narrator",
+     "en": "After eight months of talks, broken off in February and resumed in April, the victors of 1918 sign a peace they had to negotiate.",
+     "tr": "Şubat’ta kesilip Nisan’da yeniden başlayan sekiz aylık görüşmelerin ardından 1918’in galipleri, pazarlıkla varılmış bir barışı imzalıyor."
+    }
+   ],
+   "exposure": 1.2,
+   "fill": 0.35
+  },
+  {
+   "dur": 5.9,
+   "set": {
+    "type": "room",
+    "style": "legation",
+    "time": "day",
+    "weather": "clear",
+    "chandelier": false,
+    "override": {
+     "dress": "ministry"
+    },
+    "desk": false
+   },
+   "actors": [
+    {
+     "id": "ismet",
+     "at": [
+      -0.95,
+      0.35
+     ],
+     "face": 90,
+     "pose": "sit_lean",
+     "lookAt": "rumbold",
+     "acts": [
+      {
+       "t": 1.8,
+       "pose": "sit_write",
+       "dur": 0.8
+      },
+      {
+       "t": 2.0,
+       "look": "lausanne"
+      }
+     ],
+     "look": {
+      "coat": "#1c1c20",
+      "trousers": "#26262a",
+      "skirt": "frock",
+      "collar": "wing",
+      "shirtFront": "#e0dcd0",
+      "tie": "#101012",
+      "belt": false,
+      "strap": false,
+      "breeches": false,
+      "tallBoots": false,
+      "hat": "none",
+      "hairColor": "#2a2018"
+     }
+    },
+    {
+     "id": "rumbold",
+     "at": [
+      0.95,
+      0.35
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "ismet"
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "at": [
+      0,
+      0.35
+     ],
+     "w": 4.2,
+     "d": 1.1,
+     "cloth": "#2a3a2a",
+     "face": 90
+    },
+    {
+     "type": "document",
+     "id": "lausanne",
+     "at": [
+      -0.5,
+      0.775,
+      0.4
+     ],
+     "face": 90,
+     "doc": {
+      "title": "TRAITÉ DE PAIX",
+      "body": "Article 28.\nLes Hautes Parties Contractantes déclarent accepter, chacune en ce qui la concerne, l’abolition complète des Capitulations en Turquie à tous les points de vue.",
+      "signature": "M. Ismet",
+      "seal": true
+     },
+     "reveal": {
+      "t": -8,
+      "d": 10.5
+     }
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "ismet",
+    "angle": 35,
+    "elev": -8,
+    "fov": 30,
+    "move": "push",
+    "amount": 0.4,
+    "shake": 0.04
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.1,
+     "who": "caption",
+     "en": "Article 28: “…the complete abolition of the Capitulations in Turkey in every respect.”",
+     "tr": "28. madde: “…Türkiye’de kapitülasyonların her bakımdan tamamen kaldırılması…”",
+     "src": "Treaty of Lausanne, 24 July 1923, Article 28"
+    }
+   ],
+   "exposure": 1.35
+  },
+  {
+   "dur": 8.2,
+   "set": {
+    "type": "room",
+    "style": "legation",
+    "time": "day",
+    "weather": "clear",
+    "chandelier": false,
+    "override": {
+     "dress": "ministry"
+    },
+    "desk": false
+   },
+   "actors": [
+    {
+     "id": "ismet",
+     "at": [
+      -0.95,
+      0.35
+     ],
+     "face": 90,
+     "pose": "sit_write",
+     "look": {
+      "coat": "#1c1c20",
+      "trousers": "#26262a",
+      "skirt": "frock",
+      "collar": "wing",
+      "shirtFront": "#e0dcd0",
+      "tie": "#101012",
+      "belt": false,
+      "strap": false,
+      "breeches": false,
+      "tallBoots": false,
+      "hat": "none",
+      "hairColor": "#2a2018"
+     }
+    },
+    {
+     "id": "rumbold",
+     "at": [
+      0.95,
+      0.35
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "ismet"
+    },
+    {
+     "id": "venizelos",
+     "at": [
+      0.95,
+      -0.9
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "ismet"
+    },
+    {
+     "id": "delegate",
+     "at": [
+      -0.95,
+      -0.9
+     ],
+     "face": 90,
+     "pose": "sit"
+    },
+    {
+     "id": "delegate2",
+     "as": "delegate",
+     "at": [
+      0.95,
+      1.6
+     ],
+     "face": -90,
+     "pose": "sit",
+     "look": {
+      "mustache": "none"
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "at": [
+      0,
+      0.35
+     ],
+     "w": 4.2,
+     "d": 1.1,
+     "cloth": "#2a3a2a",
+     "face": 90
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 14,
+     "area": [
+      -2.8,
+      3.4,
+      2.8,
+      4.4
+     ],
+     "face": 180,
+     "mode": "idle",
+     "seed": 12
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "venizelos",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.45,
+       1.35,
+       -1.55
+      ],
+      "look": [
+       -0.9,
+       1.15,
+       0.4
+      ],
+      "fov": 38
+     },
+     {
+      "t": 8.2,
+      "pos": [
+       2.6,
+       2.1,
+       -3.4
+      ],
+      "look": [
+       -0.6,
+       1.05,
+       0.6
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.5,
+     "who": "narrator",
+     "en": "The peace had a human price: under the population exchange, hundreds of thousands of Greeks and Muslims were leaving their homes.",
+     "tr": "Barışın insani bir bedeli vardı: mübadele yüzünden yüz binlerce Rum ve Müslüman yurdunu terk ediyordu."
+    }
+   ],
+   "exposure": 1.2,
+   "fill": 0.35
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "room",
+    "style": "chamber",
+    "layout": "rows",
+    "time": "night",
+    "seats": false,
+    "override": {
+     "modest": true,
+     "w": 12,
+     "d": 12,
+     "h": 6,
+     "flag": "ottoman"
+    }
+   },
+   "actors": [
+    {
+     "id": "deputy",
+     "at": [
+      -2.2,
+      -0.45
+     ],
+     "face": 180,
+     "pose": "sit",
+     "acts": [
+      {
+       "t": 1.4,
+       "pose": "stand",
+       "dur": 1.0
+      }
+     ]
+    },
+    {
+     "id": "deputy2",
+     "at": [
+      -3.6,
+      -0.45
+     ],
+     "face": 180,
+     "pose": "sit",
+     "acts": [
+      {
+       "t": 1.9,
+       "pose": "stand",
+       "dur": 1.0
+      }
+     ]
+    },
+    {
+     "id": "deputy3",
+     "at": [
+      2.4,
+      -0.45
+     ],
+     "face": 180,
+     "pose": "sit",
+     "acts": [
+      {
+       "t": 1.6,
+       "pose": "stand",
+       "dur": 1.0
+      }
+     ]
+    },
+    {
+     "id": "imam",
+     "at": [
+      3.8,
+      -0.45
+     ],
+     "face": 180,
+     "pose": "sit",
+     "acts": [
+      {
+       "t": 2.3,
+       "pose": "stand",
+       "dur": 1.0
+      }
+     ]
+    },
+    {
+     "id": "deputyb",
+     "as": "deputy",
+     "at": [
+      -2.9,
+      0.6
+     ],
+     "face": 180,
+     "pose": "sit",
+     "acts": [
+      {
+       "t": 2.1,
+       "pose": "stand",
+       "dur": 1.0
+      }
+     ],
+     "look": {
+      "beard": "short"
+     }
+    },
+    {
+     "id": "deputyc",
+     "as": "deputy2",
+     "at": [
+      3.1,
+      0.6
+     ],
+     "face": 180,
+     "pose": "sit",
+     "acts": [
+      {
+       "t": 2.6,
+       "pose": "stand",
+       "dur": 1.0
+      }
+     ]
+    },
+    {
+     "id": "deputyd",
+     "as": "deputy3",
+     "at": [
+      -1.8,
+      1.65
+     ],
+     "face": 180,
+     "pose": "sit",
+     "acts": [
+      {
+       "t": 2.9,
+       "pose": "stand",
+       "dur": 1.0
+      }
+     ]
+    },
+    {
+     "id": "deputye",
+     "as": "deputy",
+     "at": [
+      2.2,
+      1.65
+     ],
+     "face": 180,
+     "pose": "sit",
+     "acts": [
+      {
+       "t": 3.1,
+       "pose": "stand",
+       "dur": 1.0
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "deputy",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.2,
+       2.3,
+       -3.8
+      ],
+      "look": [
+       0,
+       1.3,
+       2.0
+      ],
+      "fov": 48
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       0.2,
+       2.2,
+       -3.3
+      ],
+      "look": [
+       0,
+       1.3,
+       2.0
+      ],
+      "fov": 48
+     }
+    ]
+   },
+   "exposure": 1.2,
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 1.8,
+     "who": "caption",
+     "en": "Ankara. 29 October 1923.",
+     "tr": "Ankara. 29 Ekim 1923."
+    },
+    {
+     "t": 1.9,
+     "d": 3.6,
+     "who": "caption",
+     "en": "“The form of government of the Turkish State is a republic.”",
+     "tr": "“Türkiye Devletinin şekl-i hükûmeti Cumhuriyettir.”",
+     "src": "Law No. 364 of 29 October 1923 amending the Constitution of 1921"
+    }
+   ]
+  },
+  {
+   "dur": 8.8,
+   "set": {
+    "type": "square",
+    "preset": "generic",
+    "style": "istanbul",
+    "time": "night",
+    "lampsLit": true,
+    "monument": false,
+    "trees": true
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian",
+      "ottoman",
+      "worker"
+     ],
+     "n": 90,
+     "area": [
+      -18,
+      -8,
+      18,
+      14
+     ],
+     "face": 180,
+     "mode": "cheer",
+     "seed": 14
+    }
+   ],
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 200,
+     "y": 40,
+     "span": 400,
+     "n": 12
+    },
+    {
+     "type": "fire",
+     "at": [
+      -6,
+      2.3,
+      4
+     ],
+     "n": 8,
+     "size0": 26,
+     "size1": 6,
+     "spread": 0.12,
+     "rise": 0.5,
+     "opacity": 1.0
+    },
+    {
+     "type": "fire",
+     "at": [
+      -1,
+      2.3,
+      6
+     ],
+     "n": 8,
+     "size0": 26,
+     "size1": 6,
+     "spread": 0.12,
+     "rise": 0.5,
+     "opacity": 1.0
+    },
+    {
+     "type": "fire",
+     "at": [
+      4,
+      2.3,
+      3
+     ],
+     "n": 8,
+     "size0": 26,
+     "size1": 6,
+     "spread": 0.12,
+     "rise": 0.5,
+     "opacity": 1.0
+    },
+    {
+     "type": "fire",
+     "at": [
+      8,
+      2.3,
+      8
+     ],
+     "n": 8,
+     "size0": 26,
+     "size1": 6,
+     "spread": 0.12,
+     "rise": 0.5,
+     "opacity": 1.0
+    },
+    {
+     "type": "fire",
+     "at": [
+      -10,
+      2.3,
+      9
+     ],
+     "n": 8,
+     "size0": 26,
+     "size1": 6,
+     "spread": 0.12,
+     "rise": 0.5,
+     "opacity": 1.0
+    },
+    {
+     "type": "fire",
+     "at": [
+      1,
+      2.3,
+      11
+     ],
+     "n": 8,
+     "size0": 26,
+     "size1": 6,
+     "spread": 0.12,
+     "rise": 0.5,
+     "opacity": 1.0
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "focal",
+    "spline": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2,
+       2.0,
+       20
+      ],
+      "look": [
+       0,
+       4,
+       -20
+      ],
+      "fov": 46
+     },
+     {
+      "t": 4.5,
+      "pos": [
+       1,
+       8,
+       24
+      ],
+      "look": [
+       0,
+       5,
+       -30
+      ],
+      "fov": 46
+     },
+     {
+      "t": 8.8,
+      "pos": [
+       0,
+       24,
+       32
+      ],
+      "look": [
+       0,
+       6,
+       -70
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 7.6,
+     "who": "narrator",
+     "en": "That night the Assembly elected Mustafa Kemal the first President. Five years after Mudros, a republic had taken the empire’s place.",
+     "tr": "O gece Meclis Mustafa Kemal’i ilk Cumhurbaşkanı seçti. Mondros’tan beş yıl sonra imparatorluğun yerini bir cumhuriyet almıştı."
+    }
+   ],
+   "out": "fade",
+   "exposure": 1.3
+  }
+ ]
+}
