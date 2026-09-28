@@ -555,14 +555,15 @@
       const mountains = kind.includes('alps');
       if (mountains) {
         // the Untersberg across the valley: grey rock, snow in the gullies
-        g.fillStyle = sun ? '#8a8e96' : '#7a808a';
+        g.filter = 'blur(3px)';
+        g.fillStyle = sun ? '#5a5e66' : '#4e545e';
         g.beginPath();
         g.moveTo(0, h);
         for (let x = 0; x <= w; x += 6) g.lineTo(x, h * 0.34 + Math.sin(x * 0.005 + 1) * 55 + Math.sin(x * 0.019) * 22 + Math.sin(x * 0.07) * 6);
         g.lineTo(w, h);
         g.fill();
-        g.fillStyle = 'rgba(245,245,250,0.6)';
-        for (let i = 0; i < 70; i++) {
+        g.fillStyle = 'rgba(245,245,250,0.85)';
+        for (let i = 0; i < 90; i++) {
           const x = R() * w;
           const y = h * 0.34 + Math.sin(x * 0.005 + 1) * 55 + Math.sin(x * 0.019) * 22 + 10 + R() * 40;
           g.fillRect(x, y, 3 + R() * 8, 18 + R() * 40);
@@ -895,7 +896,8 @@
         const bd = new T.Mesh(new T.PlaneGeometry(bw, bh), new T.MeshBasicMaterial({ map: outT.map, color: night ? '#8a94a4' : '#d0d2d4', fog: false }));
         bd.userData.backdrop = true;
         // horizon (70% down the texture) at about eye height outside
-        bd.position.set(o.x, 1.4 + bh * 0.2, -9);
+        const alps = WN.out && WN.out.includes('alps');
+        bd.position.set(o.x, alps ? o.sill + o.h * 0.75 - 0.16 * bh : 1.4 + bh * 0.2, -9);
         g.add(bd);
         winList.push({ side, o, g });
         // curtains: two heavy drapes and a pelmet; a sheer across the glass
@@ -1431,10 +1433,10 @@
         }
         cg.position.set(x, y - 0.03, z);
         add(cg);
-        const L = new T.PointLight('#ffb870', 1.4, 0, 2);
-        L.position.set(x, y + 0.5, z);
+        const L = new T.PointLight('#ffb870', 0.35, 0, 2);
+        L.position.set(x, y + 0.62, z);
         add(L);
-        world.on((t) => (L.intensity = 1.3 + 0.15 * Math.sin(t * 8 + i * 2)));
+        world.on((t) => (L.intensity = 0.32 + 0.04 * Math.sin(t * 8 + i * 2)));
         W3.particles(world, {
           count: 3,
           tex: 'flame',
@@ -1618,7 +1620,7 @@
     key.target.position.set(0, 0, tcz);
     const kd2 = key.position.distanceToSquared(new T.Vector3(0, tb.top, tcz));
     const pale = V.table.cloth === 'linen' || V.table.shape === 'dinner';
-    key.intensity = (night ? (pale ? 1.7 : 3.2) : pale ? 0.8 : 1.2) * kd2;
+    key.intensity = (night ? (pale ? 1.0 : 3.2) : pale ? 0.7 : 1.2) * kd2;
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     key.shadow.bias = -0.0004;
@@ -1639,7 +1641,7 @@
           const a = (k / 3) * TAU;
           const p = new T.PointLight(lightC, 1, 0, 2);
           p.position.set(x + Math.cos(a) * 0.9, cy, tcz + Math.sin(a) * 0.9);
-          p.intensity = ((night ? 3.2 : 1.4) * d2) / 3;
+          p.intensity = ((night ? 2.4 : 1.4) * d2) / 3;
           world.scene.add(p);
           lamps.push(p);
         }
@@ -2523,7 +2525,7 @@
       const p = new T.SpotLight('#f4ecdc', 1, 0, 0.9, 0.7, 2);
       p.position.set(x, Hc - 0.2, z);
       p.target.position.set(x, 0, z);
-      p.intensity = 2.2 * Math.pow(Hc - 0.2, 2);
+      p.intensity = 4.5 * Math.pow(Hc - 0.2, 2);
       if (i === 1) {
         p.castShadow = true;
         p.shadow.mapSize.set(1024, 1024);
@@ -2575,33 +2577,40 @@
     floor.receiveShadow = true;
     // the pile: about 45,000 graphite blocks, a flattened ellipsoid about 7.5 m wide and 6 m high,
     // on a square timber frame
-    const graphite = new T.MeshStandardMaterial({ color: '#1e1e20', roughness: 0.55, metalness: 0.3 });
-    const blk = new T.BoxGeometry(0.4, 0.1, 0.1);
-    const pts = [];
-    const cx = 0, cz = -1.2, a = 3.7, b = 3.0;
-    for (let y = 0.05; y < 5.9; y += 0.1) {
-      const ry = (y - 2.95) / b;
-      const rr = a * Math.sqrt(Math.max(0, 1 - ry * ry));
-      if (rr < 0.4) continue;
-      // one visible ring of blocks per layer (the surface), alternating orientation
-      const n = Math.max(6, Math.round((TAU * rr) / 0.42));
-      for (let k = 0; k < n; k++) {
-        const ang = (k / n) * TAU + (Math.round(y * 10) % 2) * 0.1;
-        pts.push([cx + Math.cos(ang) * rr, y, cz + Math.sin(ang) * rr, ang]);
-      }
-    }
-    const inst = new T.InstancedMesh(blk, graphite, pts.length);
-    const m4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(1, 1, 1);
-    pts.forEach(([x, y, z, ang], i) => {
-      q.setFromAxisAngle(new T.Vector3(0, 1, 0), -ang + Math.PI / 2);
-      m4.compose(new T.Vector3(x, y, z), q, sc);
-      inst.setMatrixAt(i, m4);
+    const blocks = texOf('graphite', 512, 128, (g, w, h, R) => {
+      g.fillStyle = '#0c0c0e';
+      g.fillRect(0, 0, w, h);
+      // block ends 10 x 10 cm and sides 42 cm long, alternating by course
+      for (let y = 0; y < h; y += 32)
+        for (let x = (y / 32) % 2 ? -32 : 0; x < w; x += 64) {
+          const v = 72 + R() * 30;
+          g.fillStyle = `rgb(${v},${v},${v + 4})`;
+          g.fillRect(x + 2, y + 2, 60, 28);
+          g.fillStyle = 'rgba(255,255,255,0.06)';
+          g.fillRect(x + 2, y + 2, 60, 3);
+        }
     });
-    inst.castShadow = inst.receiveShadow = true;
-    add(inst);
-    const core = add(new T.Mesh(new T.SphereGeometry(1, 32, 24), graphite));
-    core.scale.set(a - 0.12, b - 0.05, a - 0.12);
-    core.position.set(cx, 2.95, cz);
+    const graphite = new T.MeshStandardMaterial({ map: blocks.map, color: '#c8c8d0', roughness: 0.45, metalness: 0.4 });
+    const cx = 0, cz = -1.2, a = 3.8, b = 3.05;
+    const nL = 30;
+    for (let k = 0; k < nL; k++) {
+      const y0 = (k / nL) * 2 * b, y1 = ((k + 1) / nL) * 2 * b;
+      const ym = (y0 + y1) / 2 - b;
+      const rr = a * Math.sqrt(Math.max(0, 1 - (ym * ym) / (b * b)));
+      if (rr < 0.3) continue;
+      const lg = new T.CylinderGeometry(rr, rr, y1 - y0, 40, 1, false);
+      const mt = graphite.clone();
+      mt.map = blocks.map.clone();
+      mt.map.repeat.set(Math.max(2, Math.round((TAU * rr) / 1.6)), 1);
+      mt.map.needsUpdate = true;
+      const layer = add(new T.Mesh(lg, mt));
+      layer.position.set(cx, (y0 + y1) / 2, cz);
+      layer.castShadow = layer.receiveShadow = true;
+    }
+    // the square balloon-cloth envelope drawn up above the pile
+    const cloth = new T.Mesh(new T.BoxGeometry(8.4, 0.02, 8.4, 8, 1, 8), mat({ color: '#4a4236', roughness: 1 }));
+    cloth.position.set(cx, 6.6, cz);
+    add(cloth);
     const timber = mat({ color: '#6a5034', roughness: 0.9 });
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(boxM(0.2, 6.4, 0.2, timber, cx + sx * 3.9, 3.2, cz + sz * 3.9));
     for (const y of [2, 4.2, 6.3]) {
@@ -2638,7 +2647,7 @@
     world.stage = { cast: [{ x: 3.4, y: 3.5, z: D / 2 - 1.6, heading: Math.PI + 0.35, pose: 'point' }, { x: 2.4, y: 3.5, z: D / 2 - 1.4, heading: Math.PI + 0.2, pose: 'behind' }] };
     world.shots = [
       { P: [7.5, 1.7, 3.8], L: [-0.5, 3.0, -1.2], to: [6.8, 1.8, 3.4] },
-      { P: [-4.5, 4.4, 1.8], L: [3.2, 4.2, 4], to: [-4.0, 4.4, 1.6] },
+      { P: [-7.2, 5.4, -2.2], L: [2.5, 3.9, 3.8], to: [-6.6, 5.2, -1.8] },
       { P: [0.5, 5.8, 3.6], L: [0, 2.2, -1.2], to: [0.2, 5.5, 3.4] },
     ];
     return world;
@@ -2883,7 +2892,8 @@
     const marbleM = texMat(marble('#7a3a2a', 'rgba(220,200,170,0.5)'), 1, 3, { roughness: 0.2, bumpScale: 0 });
     const paleM = texMat(marble('#d8ccb0', 'rgba(120,100,70,0.5)'), 2, 2, { roughness: 0.3, bumpScale: 0 });
     const giltM = gold();
-    const mirrorM = new T.MeshStandardMaterial({ color: '#a8a090', roughness: 0.06, metalness: 1, envMapIntensity: 1.6 });
+    // old mirror glass: silvery, catching the light of the windows opposite
+    const mirrorM = new T.MeshStandardMaterial({ color: '#d8d0bc', roughness: 0.04, metalness: 1, envMapIntensity: 2.2, emissive: '#5a5448', emissiveIntensity: 0.55 });
     const outT = outsideTex('day-sun-park');
     // the two long walls: 15 arched bays each; windows on the garden side (z = -Dg/2), mirrors opposite
     for (const side of [-1, 1]) {
@@ -2940,10 +2950,28 @@
       }
       blotch(g, w, h, R, 60, 'rgba(255,230,190,0.12)', 10, 40);
     });
-    const vault = add(new T.Mesh(new T.CylinderGeometry(Dg / 2, Dg / 2, Lg, 32, 1, true, Math.PI / 2, Math.PI), new T.MeshStandardMaterial({ map: vaultT.map, roughness: 0.8, side: T.BackSide })));
+    const vault = add(new T.Mesh(new T.CylinderGeometry(Dg / 2, Dg / 2, Lg, 32, 1, true, Math.PI / 2, Math.PI), new T.MeshStandardMaterial({ map: vaultT.map, roughness: 0.8, side: T.BackSide, emissive: '#ffffff', emissiveMap: vaultT.map, emissiveIntensity: 0.35 })));
     vault.rotation.z = Math.PI / 2;
     vault.scale.set(1, 1, (Hv - Hw) / (Dg / 2));
     vault.position.set(0, Hw + 0.6, 0);
+    // the end walls: arches opening onto the sunlit Salon de la Guerre and Salon de la Paix
+    for (const ex of [-1, 1]) {
+      const x = ex * (Lg / 2);
+      add(boxM(0.4, Hw, Dg, paleM, x, Hw / 2, 0));
+      const arch = new T.Shape();
+      arch.moveTo(-2.2, 0);
+      arch.lineTo(2.2, 0);
+      arch.lineTo(2.2, 5.2);
+      arch.absarc(0, 5.2, 2.2, 0, Math.PI, false);
+      arch.lineTo(-2.2, 0);
+      const glow = add(new T.Mesh(new T.ShapeGeometry(arch, 24), new T.MeshBasicMaterial({ color: '#f4e2c0', fog: false })));
+      glow.position.set(x - ex * 0.22, 0.02, 0);
+      glow.rotation.y = -ex * Math.PI / 2;
+      const gl = new T.PointLight('#ffe6c0', 1, 0, 2);
+      gl.position.set(x - ex * 2.5, 3.5, 0);
+      gl.intensity = 60;
+      add(gl);
+    }
     // crystal chandeliers down the gallery
     for (let i = 0; i < 7; i++) chandelier(world, -Lg / 2 + 5 + i * ((Lg - 10) / 6), Hw - 1.2, 0, 1.3, '#ffe0b0', false);
     // the table (a green baize horseshoe) and the assembly around it
@@ -2985,7 +3013,8 @@
       add(p);
       add(p.target);
     }
-    world.hemi.intensity = 0.8;
+    world.hemi.intensity = 1.1;
+    world.hemi.groundColor.set('#6a5236');
     world.stage = { cast: [{ x: 0, z: -2.6, heading: 0, pose: 'sit' }, { x: 0.8, z: -2.6, heading: 0, pose: 'sit' }, { x: -0.8, z: -2.6, heading: 0, pose: 'sit' }] };
     world.shots = [
       { P: [18, 2.4, 3.2], L: [-4, 1.6, -0.6], to: [16, 2.3, 3.0] },
@@ -3086,8 +3115,8 @@
     const key = 'conf3|' + film.id + '|' + shot.info3d.seed;
     let world = null;
     const g0 = shot.grade || {};
-    const EXP = { montoire: 1.5, court: 1.1, pile: 1.35, placentia: 1.1, missouri: 1.1, casablanca: 1.05, cairo: 1.05, assembly: 1.15, theatre: 1.3, mirrors: 1.05 };
-    shot.grade = Object.assign({}, g0, { sat: 0.62, contrast: 1.14, bloom: 0.7, thresh: 0.55, htint: [0.04, 0.016, -0.02], stint: [-0.01, 0.006, 0.024], exposure: EXP[V0.special] || (V0.night ? 1.45 : 1.15), lift: [0.016, 0.017, 0.024] });
+    const EXP = { montoire: 1.5, court: 1.35, pile: 1.35, placentia: 1.1, missouri: 1.1, casablanca: 1.05, cairo: 1.05, assembly: 1.15, theatre: 1.3, mirrors: 1.05 };
+    shot.grade = Object.assign({}, g0, { sat: 0.62, contrast: 1.14, bloom: 0.6, thresh: 0.64, htint: [0.04, 0.016, -0.02], stint: [-0.01, 0.006, 0.024], exposure: EXP[V0.special] || (V0.night ? 1.45 : 1.15), lift: [0.016, 0.017, 0.024] });
     shot.draw = (S, t, info) => {
       const seg = shot.segAt(info, t);
       if (seg.type === 'close' || seg.type === 'insert') return draw2d(S, t, info);

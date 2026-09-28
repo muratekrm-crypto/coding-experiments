@@ -1336,6 +1336,9 @@
     petain: { age: 85, weight: 0.35, hair: { style: 'short', color: '#e0dcd4' }, stache: 'walrus', stacheColor: '#e0dcd4' },
     franco: { age: 48, weight: 0.65, hair: { style: 'receding', color: '#241a12' }, stache: 'thin' },
     papen: { age: 60, hair: { style: 'short', color: '#8a8478' }, targets: { 'head/head-scale-vert-incr': 0.4 } },
+    // a white khadi shawl over the shoulders, no shirt or tie
+    gandhi: { age: 72, weight: 0.08, muscle: 0.3, skin: '#9a6a4a', stubble: 0.1, hair: { style: 'bald', color: '#9a9a94' }, glasses: 'round', outfit: 'cape', cloth: '#d6d0c0', shirt: '#b08a6a', tie: 'none', targets: { 'nose/nose-scale-vert-incr': 0.4, 'cheek/l-cheek-volume-decr': 0.7, 'cheek/r-cheek-volume-decr': 0.7 }, smile: 0.2 },
+    nehru: { age: 52, weight: 0.3, skin: '#a8795a', hair: { style: 'receding', color: '#4a4238' }, outfit: 'tunic_high', cloth: '#d8d2c4', collar: '#d8d2c4', buttons: '#8a7a50' },
   };
   B3.LOOK = LOOK;
   B3.lookFor = function (id) {
