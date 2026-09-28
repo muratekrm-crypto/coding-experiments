@@ -972,6 +972,7 @@ function mashrabiya(B, st, o2, fl, k, info) {
 function turret(B, st, x, fl, Hw, top, k, info) {
   const { wallC, trimC, roofC, frameC, night, r } = k;
   const whitehall = st.corner === "whitehall";
+  if (!whitehall && fl.length < 2) return;   // a one-storey building gets no corner turret
   const rad = whitehall ? 2.6 : 2.1, zc = whitehall ? -0.3 : 0.4, y0 = whitehall ? Hw : fl[1].y0;
   const segs = 8;
   B.cyl(st.wallRole, x, (y0 + Hw + 1.2) / 2, zc, rad, rad, Hw + 1.2 - y0, segs, wallC);

@@ -15,7 +15,10 @@ import "./maps.js";
 import { PROPS } from "./props.js";
 import { FX } from "./fx.js";
 
-const TALK_POSES = new Set(["stand", "speak", "speak2", "attention", "hips_hands", "behind", "orate", "crossed"]);
+// small right-arm gestures while a character speaks, per base pose: [shoulder flex, elbow flex, shoulder out]
+// (poses whose forearm is already raised get only a little, so the hand never rises to the face;
+// crossed arms, hands behind the back or on the hips get none)
+const TALK_ARM = { stand: [-14, -30, -5], attention: [-10, -22, -4], speak: [-6, -12, -4], speak2: [-5, -10, -3], orate: [-8, -8, -10] };
 const V = new THREE.Vector3(), V2 = new THREE.Vector3(), Q = new THREE.Quaternion();
 
 function blendPose(a, b, w) {
@@ -180,9 +183,10 @@ export class Actor {
     if (talk > 0) {
       pose.head[0] += (Math.sin(t * 4.3 + this.seed) * 2.2 + Math.sin(t * 7.1) * 1.1) * talk;
       pose.head[1] += Math.sin(t * 1.3 + this.seed) * 3 * talk;
-      if (TALK_POSES.has(poseName) && p.walking < 0.5) {
+      const arm = TALK_ARM[poseName];
+      if (arm && p.walking < 0.5) {
         const gsw = 0.5 + 0.5 * Math.sin(t * 1.1 + this.seed * 2);
-        pose.shR[0] += -18 * gsw * talk; pose.elR[0] += -38 * gsw * talk; pose.shR[2] += -6 * gsw * talk;
+        pose.shR[0] += arm[0] * gsw * talk; pose.elR[0] += arm[1] * gsw * talk; pose.shR[2] += arm[2] * gsw * talk;
       }
     }
     // gestures
