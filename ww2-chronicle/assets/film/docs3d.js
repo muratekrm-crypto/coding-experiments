@@ -2053,6 +2053,244 @@
     };
   }
 
+  /* ------------------------------------------------------------------ the treaty on the table (insert shot inside signing scenes) */
+  function treatyInsert(scene, film, p, signers) {
+    const seed = NF.seedOf(film.id + 'treaty' + JSON.stringify(p.document || ''));
+    const key = 'treaty|' + film.id + '|' + seed;
+    const pw = 0.21, ph = 0.297, PX = 6200;
+    const cw = Math.round(pw * PX), chh = Math.round(ph * PX);
+    const cvs = mk(cw, chh), g = cvs.getContext('2d');
+    const base = mk(cw, chh), bg = base.getContext('2d');
+    const tcv = mk(cw, chh), tg = tcv.getContext('2d');
+    let tex = null, lastKey = '', layoutLang = '';
+    const sig = signers.slice(0, 3);
+    const nameOf = (id, lang) => (NF.charName ? NF.charName(id, lang) : id);
+    const surname = (id) => {
+      const n = nameOf(id, 'en').replace(/\(.*?\)/g, '').trim().split(/\s+/);
+      return n[n.length - 1];
+    };
+    const slots = sig.map((id, i) => {
+      const cols = sig.length;
+      const x = cw * (cols === 1 ? 0.62 : cols === 2 ? 0.28 + i * 0.44 : 0.2 + i * 0.3);
+      return { id, x, y: chh * 0.84 };
+    });
+    const drawBase = (lang) => {
+      paperGround(bg, cw, chh, seed, { color: '#e4dcc8' });
+      // printed title
+      const title = loc(p.document, lang) || (lang === 'tr' ? 'ANTLAŞMA' : 'AGREEMENT');
+      bg.fillStyle = '#1e1a14';
+      bg.textAlign = 'center';
+      bg.textBaseline = 'middle';
+      let fs = 0.0068 * PX;
+      bg.font = `600 ${fs.toFixed(0)}px ${SERIF}`;
+      const words = title.toUpperCase().split(' ');
+      const lines = [];
+      let cur = '';
+      for (const w of words) {
+        const c = cur ? cur + ' ' + w : w;
+        if (bg.measureText(c).width > cw * 0.78 && cur) {
+          lines.push(cur);
+          cur = w;
+        } else cur = c;
+      }
+      if (cur) lines.push(cur);
+      lines.slice(0, 3).forEach((ln, i) => bg.fillText(ln, cw / 2, 0.034 * PX + i * fs * 1.35));
+      const y0 = 0.034 * PX + Math.min(3, lines.length) * fs * 1.35 + 0.01 * PX;
+      bg.fillRect(cw * 0.42, y0 - 0.005 * PX, cw * 0.16, 2);
+      // small print: set in a small serif, far too small to read from the camera, but it reads as type
+      const R = W3.rng(seed + 1);
+      const LET = 'eeeeeeaaaaiiiioooonnnnrrrrttttssssllhhddccuummffppggwwyybbvkj';
+      bg.fillStyle = 'rgba(30,26,20,0.78)';
+      bg.textAlign = 'left';
+      bg.textBaseline = 'alphabetic';
+      const lh = 0.0058 * PX;
+      bg.font = `400 ${(0.0032 * PX).toFixed(0)}px ${SERIF}`;
+      let y = y0 + 0.008 * PX;
+      const yEnd = chh * 0.7;
+      let para = 0;
+      while (y < yEnd) {
+        let x = cw * 0.12 + (para === 0 ? cw * 0.04 : 0);
+        const end = cw * 0.88 - (R() < 0.12 ? R() * cw * 0.4 : 0);
+        while (x < end) {
+          let wd = '';
+          const n = 2 + Math.floor(R() * 8);
+          for (let q = 0; q < n; q++) wd += LET[Math.floor(R() * LET.length)];
+          const ww = bg.measureText(wd).width;
+          if (x + ww > end) break;
+          bg.fillText(wd, x, y);
+          x += ww + bg.measureText(' ').width;
+        }
+        y += lh;
+        para = R() < 0.14 ? 0 : 1;
+        if (para === 0) y += lh * 0.6;
+      }
+      // signature blocks: a rule, the printed name, a place for the seal
+      bg.textAlign = 'center';
+      bg.font = `400 ${(0.0036 * PX).toFixed(0)}px ${SERIF}`;
+      for (const s of slots) {
+        bg.fillStyle = 'rgba(30,26,20,0.7)';
+        bg.fillRect(s.x - cw * 0.12, s.y, cw * 0.24, 2);
+        bg.fillText(nameOf(s.id, lang), s.x, s.y + 0.008 * PX);
+      }
+    };
+    const sigTimes = slots.map((s, i) => [0.18 + i * 0.26, 0.18 + i * 0.26 + 0.2]);
+    const drawDoc = (k, lang) => {
+      g.globalCompositeOperation = 'source-over';
+      g.drawImage(base, 0, 0);
+      tg.clearRect(0, 0, cw, chh);
+      tg.fillStyle = '#16183a';
+      tg.textBaseline = 'alphabetic';
+      tg.textAlign = 'left';
+      slots.forEach((s, i) => {
+        const [a, b] = sigTimes[i];
+        const f = clamp((k - a) / (b - a));
+        if (f <= 0) return;
+        const name = surname(s.id);
+        let fs = 0.013 * PX;
+        tg.font = `400 ${fs.toFixed(0)}px ${HAND}`;
+        const slotW = cw * (slots.length === 3 ? 0.26 : 0.36);
+        if (tg.measureText(name).width > slotW) {
+          fs *= slotW / tg.measureText(name).width;
+          tg.font = `400 ${fs.toFixed(0)}px ${HAND}`;
+        }
+        const w = tg.measureText(name).width;
+        const x0 = s.x - w / 2;
+        tg.save();
+        tg.translate(s.x, s.y - 0.004 * PX);
+        tg.rotate(-0.06 + hh(i * 7 + seed) * 0.08);
+        tg.beginPath();
+        tg.rect(-w / 2 - 10, -fs * 1.2, (w + 20) * f, fs * 1.8);
+        tg.clip();
+        tg.fillText(name, -w / 2, 0);
+        // the flourish under the name
+        if (f > 0.9) {
+          tg.strokeStyle = '#16183a';
+          tg.lineWidth = 2.2;
+          tg.beginPath();
+          tg.moveTo(-w / 2, fs * 0.25);
+          tg.quadraticCurveTo(0, fs * 0.55, w / 2 + 12, fs * 0.05);
+          tg.stroke();
+        }
+        tg.restore();
+        void x0;
+      });
+      tg.globalCompositeOperation = 'destination-out';
+      tg.drawImage(inkNoise(cw, chh, 'ink'), 0, 0);
+      tg.globalCompositeOperation = 'source-over';
+      g.globalCompositeOperation = 'multiply';
+      g.drawImage(tcv, 0, 0);
+      g.globalCompositeOperation = 'source-over';
+      tex.needsUpdate = true;
+    };
+    const build = () => {
+      T = W3.T();
+      const world = new W3.World({ fov: 30, hemi: 0.06 });
+      world.camera.near = 0.01;
+      world.camera.far = 30;
+      world.scene.background = new T.Color('#020202');
+      world.scene.fog = new T.FogExp2(new T.Color('#040302'), 0.3);
+      world.scene.environment = envMap(W3.renderer());
+      world.scene.environmentIntensity = 0.3;
+      const add = (m) => (world.scene.add(m), m);
+      const M = materials();
+      const st = SETTINGS.green;
+      room(world, st, { deskW: 2.6, deskD: 1.8 });
+      const pad = add(new T.Mesh(new T.PlaneGeometry(0.62, 0.44), surfMat('leather', 0.62 / 0.4, 0.44 / 0.4, { bumpScale: 0.6, mat: { roughness: 0.55 } })));
+      pad.rotation.x = -Math.PI / 2;
+      pad.position.set(0.02, 0.0015, 0.0);
+      pad.receiveShadow = true;
+      tex = new T.CanvasTexture(cvs);
+      tex.colorSpace = T.SRGBColorSpace;
+      tex.anisotropy = 8;
+      const pg = new T.PlaneGeometry(pw, ph, 16, 22);
+      const pp = pg.attributes.position;
+      for (let i = 0; i < pp.count; i++) {
+        const u = pp.getX(i) / pw + 0.5, v = pp.getY(i) / ph + 0.5;
+        pp.setZ(i, 0.003 * Math.pow(Math.max(0, v - 0.8) / 0.2, 2) + 0.0015 * Math.pow(u, 4));
+      }
+      pg.computeVertexNormals();
+      const paper = add(new T.Mesh(pg, new T.MeshStandardMaterial({ map: tex, roughness: 0.86, side: T.DoubleSide })));
+      paper.rotation.x = -Math.PI / 2;
+      paper.rotation.z = 0.04;
+      paper.position.set(0, 0.0028, 0);
+      paper.castShadow = paper.receiveShadow = true;
+      // the second sheet under it, slightly askew
+      const under = add(new T.Mesh(new T.PlaneGeometry(pw, ph), new T.MeshStandardMaterial({ color: '#d8d0bc', roughness: 0.9 })));
+      under.rotation.x = -Math.PI / 2;
+      under.rotation.z = -0.03;
+      under.position.set(0.006, 0.0022, -0.004);
+      under.receiveShadow = true;
+      add(fountainPen(M, 0.15, 0.1, -0.5));
+      add(inkwell(-0.2, -0.13));
+      add(bankersLamp(M, -0.26, -0.26, 0.6));
+      const mo = motion(st, seed);
+      const Lt = lights(world, st, { focus: [0, 0, 0.03], lampPos: [-0.23, 0.27, -0.2], irr: 1.6, angle: 0.8, penumbra: 0.95, hemi: 0.06 }, mo);
+      dust(world, Lt, st, mo, { box: [0, 0.2, 0, 0.5, 0.4, 0.4], gain: 0.8 });
+      return world;
+    };
+    let world = null;
+    return {
+      draw: (S2, t, dur, lang) => {
+        world = W3.cached(key, build);
+        world.dur = dur;
+        if (layoutLang !== lang) {
+          layoutLang = lang;
+          drawBase(lang);
+          lastKey = '';
+        }
+        const k = clamp(t / Math.max(1, dur));
+        const kk = lang + '|' + Math.floor(k * 90);
+        if (kk !== lastKey) {
+          lastKey = kk;
+          drawDoc(k, lang);
+        }
+        // from the printed title down to the signatures
+        const e = sstep(0, 0.75, k);
+        const c = world.camera;
+        c.fov = 30;
+        c.position.set(lerp(0.02, 0.05, e) + Math.sin(t * 0.2) * 0.003, lerp(0.36, 0.25, e), lerp(0.03, 0.22, e));
+        world.camFn = (tt, cam) => cam.lookAt(lerp(0, 0.01, e), 0, lerp(-0.1, 0.085, e));
+        const cv = world.render(t, S2.pw, S2.ph);
+        S2.screen((gg) => gg.drawImage(cv, 0, 0, W, H));
+      },
+    };
+  }
+  const flatSigning = K.__flatSigning || K.signing;
+  K.__flatSigning = flatSigning;
+  K.signing = function (scene, film) {
+    const shot = flatSigning(scene, film);
+    if (!use3D()) return shot;
+    const p = scene.params || {};
+    const signers = p.signers || (scene.characters || []).filter((c) => c !== 'narrator' && !/crowd|officer|soldier/.test(c));
+    const ins = treatyInsert(scene, film, p, signers.length ? signers : ['x', 'y']);
+    const draw2d = shot.draw;
+    shot.draw = (S, t, info) => {
+      const d = info.dur;
+      const a = Math.min(2.6, d * 0.3), b = d * 0.78;
+      if (t >= a && t < b) return ins.draw(S, t - a, b - a, info.lang || 'en');
+      return draw2d(S, t, info);
+    };
+    return shot;
+  };
+
+  /* conference scenes that end in a signature use the same table insert */
+  const SH = NF.shots;
+  if (SH && SH.insertSign) {
+    const flatInsertSign = SH.__flatInsertSign || SH.insertSign;
+    SH.__flatInsertSign = flatInsertSign;
+    const TREATY = new Map();
+    SH.insertSign = function (S, t, o) {
+      if (!use3D()) return flatInsertSign(S, t, o);
+      const seg = o.seg || { a: 0, b: 6 };
+      const k = (o.doc || '') + '|' + (o.signer || '') + '|' + (o.seed || 0);
+      let ins = TREATY.get(k);
+      if (!ins) {
+        ins = treatyInsert({}, { id: 'ins' + (o.seed || 0) }, { document: o.doc }, [o.signer || 'x']);
+        TREATY.set(k, ins);
+      }
+      return ins.draw(S, t - seg.a, seg.b - seg.a, NF.lang || 'en');
+    };
+  }
   function docs3d(scene, film) {
     const p = scene.params || {};
     const medium = p.medium || 'teletype';

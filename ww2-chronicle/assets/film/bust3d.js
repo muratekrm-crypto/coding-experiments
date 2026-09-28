@@ -263,12 +263,14 @@
           vec3 V = normalize(uCam - vW);
           vec3 N = normalize(vN);
           if (!gl_FrontFacing) N = -N;
-          float w = vnoise(vO * vec3(120.0, 12.0, 120.0)) * 0.5 + vnoise(vO * vec3(12.0, 120.0, 12.0)) * 0.5;
-          float folds = fbm3(vO * 2.2);
-          vec3 fg = vec3(fbm3(vO * 3.1 + vec3(5.0)), fbm3(vO * 3.1 + vec3(9.0)), fbm3(vO * 3.1 + vec3(13.0))) - 0.5;
-          float crease = pow(abs(sin(dot(vO, vec3(2.6, 3.4, 0.7)) + folds * 5.0)), 6.0);
-          N = normalize(N + fg * 0.55 + (vec3(folds) - 0.5) * 0.3 - N * crease * 0.3);
-          vec3 alb = uCloth * (0.82 + 0.3 * w * uWeave) * (0.8 + 0.35 * folds) * (1.0 - crease * 0.35);
+          // tailored cloth: a fine weave and twill, soft drape, only gentle creases
+          float w = vnoise(vO * vec3(150.0, 15.0, 150.0)) * 0.5 + vnoise(vO * vec3(15.0, 150.0, 15.0)) * 0.5;
+          float twill = sin(dot(vO, vec3(70.0, 70.0, 30.0))) * 0.5 + 0.5;
+          float folds = fbm3(vO * 1.4);
+          vec3 fg = vec3(fbm3(vO * 2.0 + vec3(5.0)), fbm3(vO * 2.0 + vec3(9.0)), fbm3(vO * 2.0 + vec3(13.0))) - 0.5;
+          float crease = pow(abs(sin(dot(vO, vec3(2.6, 3.4, 0.7)) + folds * 4.0)), 12.0);
+          N = normalize(N + fg * 0.16 + (vec3(folds) - 0.5) * 0.08 - N * crease * 0.1);
+          vec3 alb = uCloth * (0.9 + 0.14 * w * uWeave + 0.05 * twill * uWeave) * (0.95 + 0.07 * folds) * (1.0 - crease * 0.1);
           float nl = dot(N, uKeyDir);
           float sh = shadowAt(vL, nl) * spotF(vW);
           float diff = mix(clamp((nl + 0.2) / 1.2, 0.0, 1.0), smoothstep(0.0, 0.15, nl), uCrisp) * mix(0.1, 1.0, sh);

@@ -64,6 +64,7 @@
     italy: [6, 36, 19, 47.5],
     ussr: [18, 40, 60, 66],
     'north-atlantic': [-65, 40, 5, 66],
+    channel: [-6.5, 49.2, 4, 54],
   };
 
   // Turkish names for common map labels (countries & seas)
@@ -277,6 +278,117 @@
     g.restore();
     void seed;
   }
+
+  /* A printed paper map of a region, for map tables and wall maps in the 3D rooms. */
+  NF.mapTexture = function (region, cw, ch, o = {}) {
+    const bounds = (REGIONS[region] || REGIONS.europe).slice();
+    const [lo0, la0, lo1, la1] = bounds;
+    const wrap = lo1 > 180;
+    const k = Math.cos((((la0 + la1) / 2) * Math.PI) / 180);
+    const s = Math.max((cw * 0.98) / ((lo1 - lo0) * k), (ch * 0.98) / (la1 - la0));
+    const cx = (lo0 + lo1) / 2, cy = (la0 + la1) / 2;
+    const raw = (lon, lat) => [cw / 2 + (lon - cx) * k * s, ch / 2 - (lat - cy) * s];
+    const proj = (lon, lat) => {
+      if (wrap && lon < 0) lon += 360;
+      return raw(lon, lat);
+    };
+    proj.raw = raw;
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const g = c.getContext('2d');
+    g.fillStyle = o.sea || '#a4b0ae';
+    g.fillRect(0, 0, cw, ch);
+    // graticule
+    g.strokeStyle = 'rgba(40,50,60,0.25)';
+    g.lineWidth = 1;
+    const step = lo1 - lo0 > 80 ? 15 : lo1 - lo0 > 25 ? 5 : 1;
+    g.beginPath();
+    for (let lon = Math.floor(lo0 / step) * step; lon <= lo1 + step; lon += step) {
+      const a2 = proj(lon, la0 - 5), b2 = proj(lon, la1 + 5);
+      g.moveTo(a2[0], a2[1]);
+      g.lineTo(b2[0], b2[1]);
+    }
+    for (let lat = Math.floor(la0 / step) * step; lat <= la1 + step; lat += step) {
+      const a2 = proj(lo0 - 5, lat), b2 = proj(lo1 + 5, lat);
+      g.moveTo(a2[0], a2[1]);
+      g.lineTo(b2[0], b2[1]);
+    }
+    g.stroke();
+    if (GEO) {
+      const land = new Path2D();
+      for (const L of GEO.land) if (inView(L.b, bounds, wrap)) ringPath(land, L.r, proj, wrap);
+      g.save();
+      for (let i = 4; i >= 1; i--) {
+        g.strokeStyle = `rgba(60,80,90,${0.05 * (5 - i)})`;
+        g.lineWidth = i * 5;
+        g.stroke(land);
+      }
+      g.restore();
+      g.fillStyle = o.land || '#d6cba8';
+      g.fill(land);
+      const cs = (o.year || 1940) >= 1945 ? GEO.c1945 : GEO.c1938;
+      g.save();
+      g.strokeStyle = 'rgba(110,40,30,0.55)';
+      g.lineWidth = 1.6;
+      g.setLineDash([7, 4]);
+      for (const cc of cs) {
+        const p2 = new Path2D();
+        let any = false;
+        for (const Rr of cc.rings)
+          if (inView(Rr.b, bounds, wrap)) {
+            ringPath(p2, Rr.r, proj, wrap);
+            any = true;
+          }
+        if (any) g.stroke(p2);
+      }
+      g.restore();
+      g.strokeStyle = 'rgba(30,34,36,0.85)';
+      g.lineWidth = 1.8;
+      g.stroke(land);
+      // country names
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      const span = lo1 - lo0;
+      for (const cc of cs) {
+        let best = null, bestA = 0;
+        for (const Rr of cc.rings) {
+          const bb = Rr.b;
+          const ar = (bb[2] - bb[0]) * (bb[3] - bb[1]);
+          if (ar > bestA) {
+            bestA = ar;
+            best = Rr;
+          }
+        }
+        if (!best || bestA < span * span * 0.004) continue;
+        const cxl = (best.b[0] + best.b[2]) / 2, cyl = (best.b[1] + best.b[3]) / 2;
+        const nm = o.lang === 'tr' ? TR[cc.n] : LABEL_EN[cc.n] || cc.n.toUpperCase();
+        if (!nm || nm.length > 20) continue;
+        const q = proj(cxl, cyl);
+        if (q[0] < 20 || q[0] > cw - 20 || q[1] < 20 || q[1] > ch - 20) continue;
+        const fs = Math.max(12, Math.min(34, Math.sqrt(bestA) * s * 0.08));
+        g.font = `600 ${fs}px ${NF.fonts.serif}`;
+        g.fillStyle = 'rgba(40,34,26,0.7)';
+        g.fillText(nm, q[0], q[1]);
+      }
+    }
+    // paper wear
+    const R = NF.rng ? NF.rng(cw + ch) : Math.random;
+    for (let i = 0; i < 2600; i++) {
+      g.fillStyle = `rgba(80,60,30,${R() * 0.06})`;
+      g.fillRect(R() * cw, R() * ch, 1 + R() * 4, 1 + R() * 3);
+    }
+    for (const x of [cw / 3, (2 * cw) / 3]) {
+      const gr = g.createLinearGradient(x - 6, 0, x + 6, 0);
+      gr.addColorStop(0, 'rgba(0,0,0,0)');
+      gr.addColorStop(0.5, 'rgba(60,50,30,0.14)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.fillRect(x - 6, 0, 12, ch);
+    }
+    c.proj = proj;
+    return c;
+  };
 
   // ------------------------------------------------------------------ the kit
   NF.KITS = NF.KITS || {};

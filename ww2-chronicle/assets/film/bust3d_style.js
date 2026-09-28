@@ -646,7 +646,14 @@
           const w = wide * (0.3 + 0.7 * Math.sin(Math.min(1, t * 1.12) * Math.PI * 0.8));
           lg.push(Array.from({ length: 5 }, (_, c) => [side * (x0 + (c / 4) * w), y]));
         }
-        patch(rig, lg, jm, (t, u) => lift0 + 0.028 + 0.04 * (1 - u) * (1 - t * 0.5), { order: 4 });
+        const lapCol = new THREE.Color(col).multiplyScalar(1.14);
+        patch(rig, lg, cloth('#' + lapCol.getHexString(), { weave: 1.1, sheen: 0.3 }), (t, u) => lift0 + 0.04 + 0.06 * (1 - u) * (1 - t * 0.5), { order: 4 });
+        const eg = lg.map((row) => {
+          const [xo, y] = row[row.length - 1];
+          return [[xo - side * 0.018, y], [xo + side * 0.012, y]];
+        });
+        const edgeCol = new THREE.Color(col).multiplyScalar(0.42);
+        patch(rig, eg, cloth('#' + edgeCol.getHexString(), { weave: 0.6 }), () => lift0 + 0.022, { order: 5 });
       }
     }
     // collar
@@ -693,7 +700,28 @@
       const bow = new THREE.Mesh(bowGeo(), cloth(look.tieCol || '#15151c', { weave: 0.6 }));
       rig.attach.push({ mesh: bow, at: 'throat', off: [0, -0.02, 0.16] });
     }
-    // uniform details
+    // uniform details: breast pockets with buttoned flaps
+    if (o === 'tunic' || o === 'ike' || o === 'tunic_high') {
+      const pm = cloth('#' + new THREE.Color(col).multiplyScalar(0.92).getHexString(), { weave: 1.1 });
+      const fm = cloth('#' + new THREE.Color(col).multiplyScalar(0.78).getHexString(), { weave: 1.1 });
+      for (const side of [-1, 1]) {
+        const x0 = side * 0.36, x1 = side * 0.86;
+        const pg = [], fg = [];
+        for (let r = 0; r < 5; r++) {
+          const y = lerp(4.95, 4.35, r / 4);
+          pg.push(Array.from({ length: 4 }, (_, c) => [lerp(x0, x1, c / 3), y]));
+        }
+        for (let r = 0; r < 3; r++) {
+          const y = lerp(5.0, 4.8, r / 2);
+          const pinch = r === 2 ? 0.06 : 0;
+          fg.push(Array.from({ length: 4 }, (_, c) => [lerp(x0 + side * pinch, x1 - side * pinch, c / 3), y - (c === 1 || c === 2 ? pinch * 0.8 : 0)]));
+        }
+        patch(rig, pg, pm, () => lift0 + 0.012, { order: 3 });
+        patch(rig, fg, fm, () => lift0 + 0.03, { order: 4 });
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), flat(look.buttons || '#8a7a4a', 0.8));
+        rig.attach.push({ mesh: b, at: 'chest', off: [side * 0.61, 0.08, 0.16] });
+      }
+    }
     if (look.boards) {
       for (const side of [-1, 1]) {
         const g = new THREE.BoxGeometry(0.55, 0.05, 0.22);
@@ -815,12 +843,9 @@
         }
         add(new THREE.TorusGeometry(R + 0.05, 0.012, 5, 40), flat('#c9a44a', 0.9), [0, 0.3, 0.02], [Math.PI / 2, 0, 0]);
         break;
-      case 'garrison': {
-        const cg = new THREE.BoxGeometry(0.62, 0.42, 1.9, 1, 1, 6);
-        const m = add(cg, cloth(hc, { weave: 0.7 }), [0, 0.2, 0.1], [0, 0, 0.12]);
-        m.scale.set(1, 1, 1);
-        break;
-      }
+      case 'garrison':
+        // shown bareheaded: the folded side cap does not sit convincingly on the sculpted head
+        return null;
       case 'beret':
         add(new THREE.SphereGeometry(R + 0.28, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), cloth(hc, { weave: 0.4, sheen: 0.5 }), [0.12, 0.02, 0], [0, 0, -0.22], [1.05, 0.34, 1.08]);
         add(new THREE.CylinderGeometry(0.08, 0.08, 0.03, 16), flat(look.badge || '#c9a44a', 0.9), [-0.55, 0.28, 0.62], [1.2, 0, 0.3]);

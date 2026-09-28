@@ -83,6 +83,7 @@
     render(stage, post, T, opts) {
       opts = opts || {};
       const lang = opts.lang || 'en';
+      NF.lang = lang;
       const a = this.at(T);
       let fade = 0, flash = 0, flicker = 1;
       const tt = T;

@@ -360,12 +360,21 @@
         set('upperarm.L', 0.35 * s, 0, 0.05);
         set('forearm.L', -0.3, 0, 0);
       }
-    } else if (kind === 'point' || kind === 'lookup' || kind === 'umbrella' || kind === 'pass') {
+    } else if (kind === 'point' || kind === 'reach' || kind === 'lookup' || kind === 'umbrella' || kind === 'pass') {
       set('spine', 0.02 * Math.sin(t * 1.3 + P.phase * 9), 0, 0);
       if (kind === 'point') {
-        set('head', -0.2, 0.1, 0);
-        set('upperarm.R', -2.1, 0, -0.2);
-        set('forearm.R', -0.1, 0, 0);
+        // arm level, pointing ahead
+        set('head', -0.05, 0.1, 0);
+        set('upperarm.R', -1.45, 0, -0.15);
+        set('forearm.R', -0.08, 0, 0);
+      } else if (kind === 'reach') {
+        // leaning over a table, arm reaching forward and down
+        set('spine', 0.32, 0, 0);
+        set('head', 0.2, 0, 0);
+        set('upperarm.R', -1.05, 0, -0.1);
+        set('forearm.R', -0.25, 0, 0);
+        set('upperarm.L', -0.3, 0, 0.2);
+        set('forearm.L', -0.9, 0, 0);
       } else if (kind === 'lookup') {
         set('head', -0.45, 0.15 * Math.sin(t * 0.3 + P.phase * 7), 0);
         set('upperarm.L', 0.15, 0, 0.05);

@@ -2853,6 +2853,272 @@
       },
     };
   }
+  /* ------------------------------------------------------------------ war rooms: map tables, the RAF plotting room, a ship's bridge, a command tent */
+  function warWorld(info) {
+    T = W3.T();
+    const world = new W3.World({ fov: 40, hemi: 0.14 });
+    world.camera.near = 0.05;
+    world.camera.far = 400;
+    world.scene.background = new T.Color('#030303');
+    world.scene.fog = new T.FogExp2(new T.Color('#0a0908'), 0.028);
+    world.hemi.color.set('#6a6a74');
+    world.hemi.groundColor.set('#1a140c');
+    world.hemi.intensity = 0.45;
+    const add = (m) => (world.scene.add(m), m);
+    const type = info.type || 'map-table';
+    const plot = type === 'plotting-room', ship = type === 'ship-bridge', tent = type === 'command-tent', bunker = type === 'bunker';
+    const Lr = plot ? 22 : 13, Wr = plot ? 15 : 9.5, Hr = plot ? 7.5 : tent ? 3.2 : 3.6;
+    const lang = NF.lang || 'en';
+    const year = +(info.year || 1941);
+    // ---- the room
+    const wallName = bunker ? 'ashlar' : tent ? 'plaster' : 'wood';
+    const wallCol = bunker ? '#6a6862' : tent ? '#7a6a4a' : ship ? '#5a5e60' : '#5a4430';
+    const wm = surfMat(wallName, wallName === 'wood' ? 0.6 : 0.4, { bump: 0.8, mat: { color: wallCol, roughness: 0.85 } });
+    const floor = add(new T.Mesh(new T.PlaneGeometry(Lr, Wr), surfMat(ship ? 'flags' : 'wood', 0.8, { bump: 0.4, mat: { color: ship ? '#6a6a64' : '#6a4a30', roughness: 0.55 } })));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    const ceil = add(new T.Mesh(new T.PlaneGeometry(Lr, Wr), new T.MeshStandardMaterial({ color: '#181614', roughness: 1 })));
+    ceil.rotation.x = Math.PI / 2;
+    ceil.position.y = Hr;
+    const wallAt = (w, h, x, z, ry) => {
+      const m = add(new T.Mesh(new T.PlaneGeometry(w, h), wm));
+      m.position.set(x, h / 2, z);
+      m.rotation.y = ry;
+      m.receiveShadow = true;
+      return m;
+    };
+    if (!ship) {
+      wallAt(Lr, Hr, 0, -Wr / 2, 0);
+      wallAt(Wr, Hr, -Lr / 2, 0, Math.PI / 2);
+      wallAt(Wr, Hr, Lr / 2, 0, -Math.PI / 2);
+    }
+    // ---- the table and its map
+    const tL = plot ? 10 : ship ? 1.6 : 4.2, tW = plot ? 6.4 : ship ? 1.1 : 2.6, tH = plot ? 0.85 : 0.95;
+    const region = plot ? 'channel' : info.region || 'europe';
+    const mc = NF.mapTexture ? NF.mapTexture(region, 2048, Math.round((2048 * tW) / tL), { lang, year }) : null;
+    const top = add(new T.Mesh(new T.BoxGeometry(tL + 0.2, 0.08, tW + 0.2), new T.MeshStandardMaterial({ color: '#2a1a10', roughness: 0.45 })));
+    top.position.set(0, tH - 0.04, 0);
+    top.castShadow = top.receiveShadow = true;
+    if (mc) {
+      const mt = new T.CanvasTexture(mc);
+      mt.colorSpace = T.SRGBColorSpace;
+      mt.anisotropy = 8;
+      const map = add(new T.Mesh(new T.PlaneGeometry(tL, tW), new T.MeshStandardMaterial({ map: mt, roughness: 0.82 })));
+      map.rotation.x = -Math.PI / 2;
+      map.position.set(0, tH + 0.002, 0);
+      map.receiveShadow = true;
+      // markers and a few arrows on the map
+      const mk2 = new T.InstancedMesh(new T.BoxGeometry(plot ? 0.22 : 0.07, plot ? 0.06 : 0.04, plot ? 0.14 : 0.05), new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5 }), plot ? 60 : 24);
+      const col = new T.Color();
+      for (let i = 0; i < (plot ? 60 : 24); i++) {
+        mk2.setMatrixAt(i, new T.Matrix4().makeTranslation((hh(i * 1.7 + info.seed) - 0.5) * tL * 0.8, tH + 0.03, (hh(i * 2.9 + info.seed) - 0.5) * tW * 0.8));
+        col.set(hh(i * 5.1) < 0.5 ? '#9a1c18' : plot ? '#2a3a6a' : '#1c3a6a');
+        mk2.setColorAt(i, col);
+      }
+      mk2.castShadow = true;
+      add(mk2);
+      if (!plot && !ship) {
+        const arrow = new T.Shape();
+        arrow.moveTo(0, -0.05);
+        arrow.lineTo(0.5, -0.05);
+        arrow.lineTo(0.5, -0.12);
+        arrow.lineTo(0.72, 0);
+        arrow.lineTo(0.5, 0.12);
+        arrow.lineTo(0.5, 0.05);
+        arrow.lineTo(0, 0.05);
+        arrow.closePath();
+        for (let i = 0; i < 3; i++) {
+          const am = add(new T.Mesh(new T.ShapeGeometry(arrow), new T.MeshStandardMaterial({ color: i % 2 ? '#8a1a14' : '#1c2c5a', roughness: 0.6, side: T.DoubleSide })));
+          am.rotation.x = -Math.PI / 2;
+          am.rotation.z = hh(i * 7 + info.seed) * 6;
+          am.position.set((hh(i * 3 + info.seed) - 0.5) * tL * 0.6, tH + 0.006, (hh(i * 5 + info.seed) - 0.5) * tW * 0.5);
+        }
+      }
+    }
+    for (const [x, z] of [
+      [-tL / 2 + 0.2, -tW / 2 + 0.2],
+      [tL / 2 - 0.2, -tW / 2 + 0.2],
+      [-tL / 2 + 0.2, tW / 2 - 0.2],
+      [tL / 2 - 0.2, tW / 2 - 0.2],
+    ]) add(W3.box(0.12, tH - 0.08, 0.12, new T.MeshStandardMaterial({ color: '#1e140c', roughness: 0.6 }), x, (tH - 0.08) / 2, z));
+    // ---- the wall map, a clock, blackout curtains
+    if (!ship && !plot && NF.mapTexture) {
+      const wc = NF.mapTexture(info.region === 'pacific' ? 'pacific' : 'europe', 1600, 1000, { lang, year });
+      const wt = new T.CanvasTexture(wc);
+      wt.colorSpace = T.SRGBColorSpace;
+      const wmap = add(new T.Mesh(new T.PlaneGeometry(4.2, 2.6), new T.MeshStandardMaterial({ map: wt, roughness: 0.85 })));
+      wmap.position.set(-1.5, 2.0, -Wr / 2 + 0.03);
+      add(W3.box(4.4, 2.8, 0.05, new T.MeshStandardMaterial({ color: '#1a120c', roughness: 0.6 }), -1.5, 2.0, -Wr / 2 + 0.01));
+      const clock = add(new T.Mesh(new T.CircleGeometry(0.3, 32), new T.MeshStandardMaterial({ color: '#d8d0bc', roughness: 0.5 })));
+      clock.position.set(2.8, 2.6, -Wr / 2 + 0.03);
+      add(W3.box(1.2, 2.6, 0.12, new T.MeshStandardMaterial({ color: '#141212', roughness: 1 }), 4.6, 1.7, -Wr / 2 + 0.08));
+    }
+    // ---- the RAF plotting room: tote board and a gallery
+    if (plot) {
+      const tc = mk(1024, 512), tg = tc.getContext('2d');
+      tg.fillStyle = '#0c0c0c';
+      tg.fillRect(0, 0, 1024, 512);
+      const R = W3.rng(info.seed);
+      for (let r = 0; r < 8; r++)
+        for (let c = 0; c < 20; c++) {
+          const on = R() < 0.3;
+          tg.fillStyle = on ? ['#ffb050', '#ff5a3a', '#e8e0c0'][Math.floor(R() * 3)] : '#1e1e1c';
+          tg.fillRect(20 + c * 49, 30 + r * 58, 40, 36);
+        }
+      const tt = new T.CanvasTexture(tc);
+      tt.colorSpace = T.SRGBColorSpace;
+      const tote = add(new T.Mesh(new T.PlaneGeometry(14, 3.4), new T.MeshBasicMaterial({ map: tt, color: '#bbbbbb' })));
+      tote.position.set(0, 5.4, -Wr / 2 + 0.05);
+      // the gallery behind glass
+      add(W3.box(Lr, 0.3, 2.2, new T.MeshStandardMaterial({ color: '#2a2622', roughness: 0.8 }), 0, 3.2, -Wr / 2 + 1.1));
+      add(W3.box(Lr, 1.0, 0.08, new T.MeshStandardMaterial({ color: '#1a1816', roughness: 0.7 }), 0, 3.85, -Wr / 2 + 2.2));
+      const off = [0, 1, 2, 3, 4].map((i) => ({ x: -6 + i * 3, z: -Wr / 2 + 1.2, y: 3.35, heading: 0, speed: 0, v: i % 2 }));
+      crowdOn(world, [{ army: 'civ', pal: { tunic: '#4a5468', trousers: '#3e4658', boots: '#111', skin: '#c49a80' }, pose: 'behind', still: true }, { army: 'civ', pal: { tunic: '#3e4658', trousers: '#3e4658', boots: '#111', skin: '#d2ac96' }, pose: 'stand', still: true }], off);
+      // plotters round the table, reaching with their rakes
+      const wa = { tunic: '#4e586c', trousers: '#4e586c', boots: '#111', skin: '#e0bca6', hair: '#4a3a2a', dress: true };
+      const pl = [];
+      for (let i = 0; i < 16; i++) {
+        const side = i % 4;
+        const u = (Math.floor(i / 4) + 0.5) / 4;
+        const x = side < 2 ? (u - 0.5) * tL : (side === 2 ? -1 : 1) * (tL / 2 + 0.6);
+        const z = side < 2 ? (side === 0 ? -1 : 1) * (tW / 2 + 0.6) : (u - 0.5) * tW;
+        pl.push({ x, z, heading: Math.atan2(-x, -z), speed: 0, v: i % 2 });
+      }
+      crowdOn(world, [{ army: 'civ', pal: wa, pose: 'reach', still: true }, { army: 'civ', pal: wa, pose: 'stand', still: true }], pl);
+      const rake = new T.InstancedMesh(new T.CylinderGeometry(0.012, 0.012, 1.8, 5), new T.MeshStandardMaterial({ color: '#1a1410', roughness: 0.6 }), pl.length);
+      pl.forEach((q, i) => {
+        const dir = new T.Vector3(-q.x, 0, -q.z).normalize();
+        const m = new T.Matrix4().compose(new T.Vector3(q.x + dir.x * 1.0, 1.02, q.z + dir.z * 1.0), new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(dir.x, -0.3, dir.z).normalize()), new T.Vector3(1, 1, 1));
+        rake.setMatrixAt(i, m);
+      });
+      add(rake);
+    }
+    // ---- a ship's bridge: windows onto a grey sea
+    if (ship) {
+      W3.skyDome(world, 'overcast', { seed: info.seed % 97 });
+      world.scene.background = null;
+      world.scene.fog = new T.FogExp2(new T.Color('#4a525a'), 0.004);
+      const sea = add(new T.Mesh(new T.PlaneGeometry(2000, 2000), new T.MeshStandardMaterial({ color: '#1c2428', roughness: 0.3, metalness: 0.2 })));
+      sea.rotation.x = -Math.PI / 2;
+      sea.position.y = -18;
+      const steel = new T.MeshStandardMaterial({ color: '#4a4e50', roughness: 0.6, metalness: 0.4 });
+      add(W3.box(Lr, 1.1, 0.2, steel, 0, 0.55, -Wr / 2));
+      add(W3.box(Lr, 0.8, 0.2, steel, 0, Hr - 0.4, -Wr / 2));
+      for (let i = 0; i <= 8; i++) add(W3.box(0.14, Hr - 1.9, 0.14, steel, -Lr / 2 + (i * Lr) / 8, 1.1 + (Hr - 1.9) / 2, -Wr / 2));
+      wallAt(Wr, Hr, -Lr / 2, 0, Math.PI / 2).material = steel;
+      wallAt(Wr, Hr, Lr / 2, 0, -Math.PI / 2).material = steel;
+      const bin = add(W3.cyl(0.3, 0.4, 1.2, new T.MeshStandardMaterial({ color: '#8a6a3a', roughness: 0.3, metalness: 0.8 }), 16));
+      bin.position.set(0, 0.6, -1.5);
+      world.sun([0.3, 0.5, -1], '#c8d0d8', 1.6, { shadows: true, extent: 12 });
+      world.hemi.color.set('#9aa4ae');
+      world.hemi.intensity = 1.1;
+    }
+    // ---- a command tent
+    if (tent) {
+      const canvasM = new T.MeshStandardMaterial({ color: '#6a5a3c', roughness: 1, side: T.DoubleSide });
+      const roof = new T.Mesh(new T.CylinderGeometry(Wr / 2, Wr / 2, Lr, 4, 1, true, 0, Math.PI), canvasM);
+      roof.rotation.z = Math.PI / 2;
+      roof.rotation.y = Math.PI / 4;
+      roof.scale.set(1, 1, 0.5);
+      roof.position.y = Hr;
+      add(roof);
+    }
+    // ---- people round the table (named figures where known)
+    const chars = (info.chars || []).slice(0, ship ? 4 : 6);
+    if (!plot && chars.length && W3.cast) {
+      const list = chars.map((id, i) => {
+        const n = chars.length;
+        const a = ship ? 0 : ((i + 0.5) / n) * Math.PI * 1.2 + Math.PI * 0.9;
+        const x = ship ? -2.4 + i * 1.6 : Math.cos(a) * (tL / 2 + 0.55);
+        const z = ship ? -1.2 - (i % 2) * 0.8 : Math.sin(a) * (tW / 2 + 0.55);
+        return { id, x, z, heading: ship ? Math.PI : Math.atan2(-x, -z), pose: i === 0 ? 'gesture' : i % 2 ? 'behind' : 'stand' };
+      });
+      W3.cast(world, list);
+    }
+    // ---- light: lamps over the table, smoke in the beams
+    const lampC = info.lamp || '#ffc27a';
+    if (!ship) {
+      const nL = plot ? 4 : 2;
+      for (let i = 0; i < nL; i++) {
+        const x = nL === 1 ? 0 : (-0.5 + i / (nL - 1)) * tL * 0.6;
+        const L = new T.SpotLight(lampC, (plot ? 1.3 : 1.15) * Math.pow(Hr - 1.2 - tH, 2) * (plot ? 1.4 : 1), 0, plot ? 0.95 : 0.9, 0.85, 2);
+        L.position.set(x, Hr - 1.2, 0);
+        L.target.position.set(x, 0, 0);
+        L.castShadow = i === 0;
+        L.shadow.mapSize.set(1024, 1024);
+        L.shadow.bias = -0.0005;
+        add(L);
+        add(L.target);
+        const shade = add(new T.Mesh(new T.ConeGeometry(0.34, 0.3, 24, 1, true), new T.MeshStandardMaterial({ color: '#1f3a28', roughness: 0.3, side: T.DoubleSide })));
+        shade.position.set(x, Hr - 1.05, 0);
+        add(new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 1.05, 4), new T.MeshStandardMaterial({ color: '#111' }))).position.set(x, Hr - 0.5, 0);
+        const bulb = add(new T.Mesh(new T.SphereGeometry(0.07, 12, 8), new T.MeshBasicMaterial({ color: '#fff0d0' })));
+        bulb.position.set(x, Hr - 1.18, 0);
+      }
+      // light thrown back up off the map onto faces and uniforms, and a little on the walls
+      const fill = new T.PointLight(lampC, plot ? 60 : 22, 0, 2);
+      fill.position.set(0, tH + 0.35, 0);
+      add(fill);
+      const wallWash = new T.PointLight('#8a7a64', plot ? 40 : 14, 0, 2);
+      wallWash.position.set(0, Hr - 0.4, Wr * 0.2);
+      add(wallWash);
+    }
+    W3.particles(world, {
+      count: 40,
+      tex: 'puff',
+      order: 9,
+      fn: (i, t, out) => {
+        const life = 9;
+        const ph = ((t * 0.5 + hh(i) * life) % life) / life;
+        out.x = (hh(i * 3) - 0.5) * tL * 0.9 + Math.sin(t * 0.2 + i) * 0.3;
+        out.y = 1.6 + ph * (Hr - 1.8);
+        out.z = (hh(i * 5) - 0.5) * tW;
+        out.w = out.h = 0.8 + ph * 1.6;
+        out.r = out.g = 0.45;
+        out.b = 0.42;
+        out.a = Math.sin(ph * Math.PI) * 0.06;
+        out.rot = i + ph;
+      },
+    });
+    const R = Math.max(tL, tW);
+    world.camFn = (t, c) => {
+      const k = world.dur ? clamp(t / world.dur) : 0;
+      if (ship) {
+        // from the back of the bridge toward the windows: officers against the grey sea
+        c.position.set(lerp(2.2, 1.4, sstep(0, 1, k)), 1.72, lerp(2.6, 1.8, sstep(0, 1, k)));
+        c.lookAt(-0.4, 1.55, -Wr / 2);
+        return;
+      }
+      const a = lerp(-0.55, -0.25, sstep(0, 1, k));
+      const d = plot ? R * 0.9 : ship ? 4.2 : R * 1.05;
+      c.position.set(Math.sin(a) * d, plot ? 5.2 : ship ? 1.7 : 2.05, Math.cos(a) * d + (ship ? -1 : 0.6));
+      c.lookAt(0, ship ? 1.6 : tH + 0.45, ship ? -Wr / 2 : -0.3);
+    };
+    return world;
+  }
+  if (K.warroom) {
+    const flatWar = K.__flatWar || K.warroom;
+    K.__flatWar = flatWar;
+    K.warroom = function (scene, film) {
+      const shot = flatWar(scene, film);
+      if (!use3D() || !shot.segAt || !shot.info3d) return shot;
+      const draw2d = shot.draw;
+      const key = 'war|' + film.id + '|' + shot.info3d.seed;
+      const year = +(film.id || '1941').slice(0, 4) || 1941;
+      shot.draw = (S, t, info) => {
+        const seg = shot.segAt(info, t);
+        if (seg.type === 'wide') {
+          const world = W3.cached(key, () => warWorld(Object.assign({ year }, shot.info3d)));
+          world.dur = info.dur;
+          const cv = world.render(t, S.pw, S.ph);
+          S.screen((g) => g.drawImage(cv, 0, 0, W, H));
+          return;
+        }
+        return draw2d(S, t, info);
+      };
+      return shot;
+    };
+  }
   NF.STREET3D = { SCENES, building, street, car, tram, handcart, flagMesh, banner, rubble, bareTree, sky, lampLights, civVariants, materials, surfMat };
   K.street = function (scene, film) {
     return use3D() ? streetScene(scene, film) : flat(scene, film);

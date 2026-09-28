@@ -448,6 +448,8 @@
     const mapShot = NF.KITS.map(mapScene, film);
     return {
       minDur: 7,
+      segAt: segOf,
+      info3d: { type, region: p.region || 'europe', chars, seed, lamp, markers: p.markers || [] },
       grade: { sat: 0.7, contrast: 1.18, bloom: 0.75, thresh: 0.5 },
       cam: coverCam(segOf, seed),
       draw: (S, t, info) => {
