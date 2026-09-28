@@ -2111,3 +2111,141 @@
     return shot;
   };
 })();
+
+/* ------------------------------------------------------------------ radio wide shots (3D rooms with listeners) */
+(function () {
+  'use strict';
+  const NF = window.NF;
+  const K = NF.KITS;
+  const W3 = NF.W3;
+  const W = NF.W, H = NF.H;
+  const base = K.__flatRadio || K.radio;
+  K.__flatRadio = base;
+  const use3D = () => W3.available() && !NF.force2D && W3.peopleReady && W3.peopleReady() && W3.crowd;
+  function radioWorld(info) {
+    const T = W3.T();
+    const pl = info.place;
+    const R0 = W3.rng(info.seed);
+    const night = info.night || pl === 'home';
+    const world = new W3.World({ fov: 44, fog: '#060504', fogDensity: 0.02, skyLight: '#5a5a66', groundLight: '#2a1c12', hemi: 0.3 });
+    world.scene.background = new T.Color('#030303');
+    const add = (m) => (world.scene.add(m), m);
+    const street = pl === 'street';
+    const wallC = pl === 'barracks' ? '#4a4a3e' : pl === 'ship' ? '#5a5e60' : pl === 'office' ? '#3a3a36' : pl === 'pub' ? '#3a2616' : '#4a3a2c';
+    if (!street) {
+      const Lr = 9, Wr = 7, Hr = 3.2;
+      const wm = new T.MeshStandardMaterial({ color: wallC, roughness: 0.9 });
+      const fl = add(new T.Mesh(new T.PlaneGeometry(Lr, Wr), new T.MeshStandardMaterial({ color: pl === 'ship' ? '#3a3e40' : '#3a2616', roughness: 0.6 })));
+      fl.rotation.x = -Math.PI / 2;
+      fl.receiveShadow = true;
+      const back = add(new T.Mesh(new T.PlaneGeometry(Lr, Hr), wm));
+      back.position.set(0, Hr / 2, -Wr / 2);
+      back.receiveShadow = true;
+      for (const s of [-1, 1]) {
+        const sw = add(new T.Mesh(new T.PlaneGeometry(Wr, Hr), wm));
+        sw.position.set((s * Lr) / 2, Hr / 2, 0);
+        sw.rotation.y = -s * Math.PI / 2;
+      }
+      add(new T.Mesh(new T.PlaneGeometry(Lr, Wr), new T.MeshStandardMaterial({ color: '#141210' }))).position.y = Hr;
+      world.scene.children[world.scene.children.length - 1].rotation.x = Math.PI / 2;
+      // window with blackout curtains
+      const win = add(new T.Mesh(new T.PlaneGeometry(1.4, 1.7), new T.MeshBasicMaterial({ color: night ? '#0c1422' : '#56687c' })));
+      win.position.set(-2.6, 1.7, -Wr / 2 + 0.02);
+      for (const s of [-1, 1]) add(W3.box(0.5, 2.3, 0.1, new T.MeshStandardMaterial({ color: '#1c1a2a', roughness: 1 }), -2.6 + s * 0.95, 1.55, -Wr / 2 + 0.1));
+      // the radio: cabinet with a glowing dial
+      const rx = 1.6, rz = -Wr / 2 + 0.45;
+      add(W3.box(0.7, 1.0, 0.4, new T.MeshStandardMaterial({ color: '#3a2212', roughness: 0.4 }), rx, 0.5, rz));
+      const dial = add(new T.Mesh(new T.CircleGeometry(0.12, 24), new T.MeshBasicMaterial({ color: '#ffb458' })));
+      dial.position.set(rx, 0.78, rz + 0.205);
+      const dl = new T.PointLight('#ffb060', 3, 0, 2);
+      dl.position.set(rx, 0.8, rz + 0.5);
+      add(dl);
+      world.on((t) => (dl.intensity = 2.6 + 0.4 * Math.sin(t * 13) * Math.sin(t * 7)));
+      // lamp
+      const lamp = new T.PointLight('#ffc27a', pl === 'home' ? 14 : 22, 0, 2);
+      lamp.position.set(pl === 'home' ? -1.4 : 0, pl === 'home' ? 1.6 : 2.9, pl === 'home' ? -1.6 : -0.5);
+      lamp.castShadow = true;
+      lamp.shadow.mapSize.set(1024, 1024);
+      add(lamp);
+      const shade = add(new T.Mesh(new T.CylinderGeometry(0.16, 0.3, 0.3, 16, 1, true), new T.MeshStandardMaterial({ color: '#d8b888', side: T.DoubleSide, emissive: '#ffb060', emissiveIntensity: 0.5 })));
+      shade.position.copy(lamp.position);
+      // furniture and listeners
+      const cast = [];
+      if (pl === 'home') {
+        const chair = new T.MeshStandardMaterial({ color: '#3a2a22', roughness: 0.9 });
+        add(W3.box(0.9, 0.5, 0.9, chair, 0.4, 0.25, -1.2)).rotation.y = -0.7;
+        add(W3.box(1.8, 0.45, 0.8, chair, -1.2, 0.22, -2.4));
+        cast.push({ army: 'civ', pal: W3.randomPalette(info.seed + 1, 'men'), pose: 'sit', x: 0.4, z: -1.1, heading: -2.3 });
+        cast.push({ army: 'civ', pal: W3.randomPalette(info.seed + 2, 'women'), pose: 'sit', x: -1.1, z: -2.35, heading: 0.35 });
+        cast.push({ army: 'civ', pal: W3.randomPalette(info.seed + 3, 'men'), pose: 'stand', x: -0.3, z: -2.8, heading: 0.4, s: 0.72 });
+        // fireplace glow
+        const fire = new T.PointLight('#ff7a30', 4, 0, 2);
+        fire.position.set(-4.2, 0.4, -1);
+        add(fire);
+        world.on((t) => (fire.intensity = 3.4 + 0.8 * Math.sin(t * 9) * Math.sin(t * 5.3)));
+      } else if (pl === 'pub') {
+        add(W3.box(5, 1.1, 0.7, new T.MeshStandardMaterial({ color: '#2a1608', roughness: 0.5 }), 0, 0.55, -2.4));
+        for (let i = 0; i < 6; i++) cast.push({ army: 'civ', pal: W3.randomPalette(info.seed + i, 'men'), pose: i % 2 ? 'stand' : 'behind', x: -2 + i * 0.8, z: -1.6 + (i % 2) * 0.4, heading: Math.PI * 0.95 + (R0() - 0.5) * 0.4 });
+      } else {
+        const army = pl === 'barracks' ? 'uk' : pl === 'ship' ? 'sailor' : 'uk';
+        const pal = pl === 'ship' ? null : { tunic: '#3a3626', trousers: '#34301f', boots: '#141210', skin: '#b89078', hair: '#1c1712' };
+        for (let i = 0; i < 6; i++) cast.push({ army, pal, pose: i < 3 ? 'sit' : 'stand', x: -2.2 + i * 0.9, z: -1.2 - (i % 2) * 0.8, heading: 0.4 * (i % 2 ? 1 : -1) + Math.PI * 0.08 });
+        if (pl === 'barracks') for (let i = 0; i < 3; i++) add(W3.box(0.9, 0.5, 2, new T.MeshStandardMaterial({ color: '#3a3a30', roughness: 1 }), -2.6 + i * 2.6, 0.25, 1.8));
+      }
+      for (const c of cast) {
+        const P = W3.people(world, c.army, c.pose, [{ x: c.x, z: c.z, heading: c.heading, speed: 0, phase: R0(), scale: c.s || 1 }], { rifle: false, pack: false, helmet: false, pal: c.pal });
+        if (c.pal && P && P[0]) {
+          /* palette applied through W3.people option */
+        }
+      }
+      world.camFn = (t, c) => {
+        const kk = world.dur ? Math.min(1, t / world.dur) : t / 8;
+        const e = kk * kk * (3 - 2 * kk);
+        c.position.set(3.4 - e * 0.6, 1.55, 2.6 - e * 0.5);
+        c.lookAt(-0.4, 0.9, -2.2);
+      };
+    } else {
+      // a loudspeaker on a pole and a crowd listening in a square
+      world.scene.fog = new T.FogExp2(new T.Color(info.night ? '#0a0e16' : '#5a6068'), 0.008);
+      world.hemi.intensity = info.night ? 0.4 : 0.9;
+      W3.skyDome(world, info.night ? 'night' : 'overcast', { sunDir: [0.3, 0.4, -1], seed: info.seed % 97 });
+      world.scene.background = null;
+      world.sun([0.4, 0.5, 0.6], info.night ? '#8aa0c8' : '#e0e4ea', info.night ? 0.3 : 1.5, { shadows: true, extent: 40 });
+      const g = add(new T.Mesh(new T.PlaneGeometry(300, 300), new T.MeshStandardMaterial({ color: '#2a2826', roughness: 0.95 })));
+      g.rotation.x = -Math.PI / 2;
+      const hm = new T.MeshStandardMaterial({ color: '#3a3430', roughness: 1 });
+      for (let i = -5; i <= 5; i++) add(W3.box(9, 12 + W3.hash(i) * 8, 9, hm, i * 9.4, 7, -24));
+      add(W3.cyl(0.08, 0.1, 6, new T.MeshStandardMaterial({ color: '#1a1a1a' }), 6)).position.set(0, 3, -10);
+      add(new T.Mesh(new T.ConeGeometry(0.35, 0.7, 12, 1, true), new T.MeshStandardMaterial({ color: '#2a2a2a', side: T.DoubleSide }))).position.set(0, 5.8, -9.8);
+      const people = [];
+      for (let i = 0; i < 160; i++) people.push({ x: (R0() - 0.5) * 24, z: -8 + R0() * 14, heading: Math.PI + Math.atan2((R0() - 0.5) * 2, 3), v: Math.floor(R0() * 4) });
+      W3.crowd(world, [0, 1, 2, 3].map((k) => ({ army: 'civ', pal: W3.randomPalette(info.seed + k), pose: 'stand', t: 0.2 + k * 0.2 })), people);
+      world.camFn = (t, c) => {
+        const kk = world.dur ? Math.min(1, t / world.dur) : t / 8;
+        const e = kk * kk * (3 - 2 * kk);
+        c.position.set(-4 + e * 3, 3.2, 12 - e * 2);
+        c.lookAt(0, 3, -10);
+      };
+    }
+    return world;
+  }
+  K.radio = function (scene, film) {
+    const shot = base(scene, film);
+    if (!use3D() || !shot.segAt || !shot.info3d) return shot;
+    const draw2d = shot.draw;
+    const key = 'radio|' + film.id + '|' + shot.info3d.seed;
+    let world = null;
+    shot.draw = (S, t, info) => {
+      const seg = shot.segAt(info, t);
+      if (seg.type === 'wide') {
+        world = W3.cached(key, () => radioWorld(shot.info3d));
+        world.dur = info && info.dur;
+        const cv = world.render(t, S.pw, S.ph);
+        S.screen((g) => g.drawImage(cv, 0, 0, W, H));
+        return;
+      }
+      return draw2d(S, t, info);
+    };
+    return shot;
+  };
+})();

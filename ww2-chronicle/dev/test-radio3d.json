@@ -1,0 +1,6 @@
+{"id":"1939-09","title":{"en":"Radio","tr":"Radyo"},"scenes":[
+ {"kit":"radio","params":{"place":"home","time":"night"},"caption":{"en":"Home","tr":"Ev"},"characters":["chamberlain"],"lines":[{"speaker":"chamberlain","type":"narration","en":"This is London.","tr":"Burası Londra."}]},
+ {"kit":"radio","params":{"place":"pub"},"caption":{"en":"Pub","tr":"Birahane"},"characters":["churchill"],"lines":[{"speaker":"churchill","type":"narration","en":"A broadcast.","tr":"Bir yayın."}]},
+ {"kit":"radio","params":{"place":"barracks"},"caption":{"en":"Barracks","tr":"Koğuş"},"characters":["churchill"],"lines":[{"speaker":"churchill","type":"narration","en":"A broadcast.","tr":"Bir yayın."}]},
+ {"kit":"radio","params":{"place":"street","time":"day"},"caption":{"en":"Street","tr":"Sokak"},"characters":["inonu"],"lines":[{"speaker":"inonu","type":"narration","en":"A broadcast.","tr":"Bir yayın."}]}
+]}

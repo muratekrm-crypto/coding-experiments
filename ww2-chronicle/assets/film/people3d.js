@@ -362,7 +362,7 @@
   W3.people = function (world, army, pose, list, o = {}) {
     if (!boot()) return null;
     const P = list.map((s, i) => {
-      const p = person(world, army, { pose, phase: s.phase != null ? s.phase : W3.hash(i * 3.7), rifle: o.rifle !== false && !/civ|worker|sailor/.test(army), pack: o.pack !== false && !/civ|worker|sailor/.test(army), helmet: o.helmet });
+      const p = person(world, army, { pose, phase: s.phase != null ? s.phase : W3.hash(i * 3.7), pal: o.pal, rifle: o.rifle !== false && !/civ|worker|sailor/.test(army), pack: o.pack !== false && !/civ|worker|sailor/.test(army), helmet: o.helmet });
       p.spec = s;
       p.pose = s.pose || pose;
       p.holder.scale.setScalar(s.scale || 1);

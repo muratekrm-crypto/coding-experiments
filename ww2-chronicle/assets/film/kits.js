@@ -79,6 +79,8 @@
       return NF.shots.at(segs, t);
     };
     const shot = {
+      segAt: radioSeg,
+      info3d: { place, night, rain, seed, nation },
       minDur: 7,
       grade: { sat: 0.72, contrast: 1.15, bloom: 0.7, thresh: 0.5, stint: [0, 0.006, 0.02], htint: [0.03, 0.012, -0.012] },
       cam: (t, info) => {
