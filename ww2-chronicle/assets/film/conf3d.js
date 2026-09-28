@@ -830,7 +830,7 @@
       if (!WN || WN.wall !== side) return [];
       const out = [];
       for (let i = 0; i < WN.n; i++) {
-        const x = WN.n === 1 ? 0 : -len * 0.36 + (i * len * 0.72) / (WN.n - 1);
+        const x = WN.n === 1 ? WN.x || 0 : -len * 0.36 + (i * len * 0.72) / (WN.n - 1);
         out.push({ x, w: WN.w, h: WN.h, sill: WN.sill });
       }
       return out;
@@ -3076,6 +3076,548 @@
     return { P, Lk };
   }
 
+  /* ------------------------------------------------------------------ portrait plates
+     The portrait kit's bust stands in front of a real room or landscape, out of focus,
+     instead of a painted backdrop. One table entry per scene; `face` (+1: the subject
+     faces screen-right) decides which side of the plate carries the window or lamp. */
+  const PLATES = {
+    '1939-09#6': { room: 'office', window: 'rain', out: 'day-overcast' },
+    '1939-11#2': { room: 'cell' },
+    '1939-12#2': { room: 'spartan' },
+    '1940-01#3': { ext: 'crash' },
+    '1940-03#2': { room: 'office', flag: 'fi', out: 'snow-trees', wall: '#6a5c48' },
+    '1940-08#6': { room: 'study', shutters: true, out: 'day-sun-trees' },
+    '1941-01#4': { ext: 'bush' },
+    '1941-02#3': { room: 'office', colonial: true, map: true, out: 'day-sun' },
+    '1941-03#1': { ext: 'fort' },
+    '1941-04#6': { room: 'office', map: true, night: true },
+    '1941-05#2': { ext: 'moor' },
+    '1941-10#4': { room: 'office', flag: 'jp', out: 'day-overcast', wall: '#5a4a36' },
+    '1941-10#5': { room: 'office', kremlin: true, map: true, night: true },
+    '1942-01#3': { room: 'tunnel' },
+    '1942-02#4': { room: 'office', out: 'day-overcast' },
+    '1942-07#4': { room: 'office', out: 'day-sun' },
+    '1942-08#4': { room: 'caravan', map: true, night: true },
+    '1942-12#5': { room: 'office', colonial: true, night: true },
+    '1943-03#4': { room: 'hut', night: true },
+    '1943-09#5': { ext: 'mountain' },
+    '1943-10#6': { room: 'office', window: 'rain', night: true },
+    '1943-12#4': { room: 'office', colonial: true, map: true, out: 'day-sun' },
+    '1944-02#6': { room: 'study', map: true, night: true },
+    '1944-04#1': { room: 'annex', window: 'rain' },
+    '1944-06#6': { room: 'office', out: 'day-sun' },
+    '1944-07#1': { room: 'hut', map: true, night: true },
+    '1944-07#4': { ext: 'courtyard' },
+    '1944-07#6': { room: 'office', colonial: true, out: 'day-sun' },
+    '1944-09#6': { room: 'caravan', map: true },
+    '1944-10#3': { room: 'study', out: 'day-overcast-trees' },
+    '1945-03#5': { room: 'office', night: true },
+    '1945-04#2': { room: 'office', night: true, flag: 'us' },
+    '1945-04#6': { room: 'bunker' },
+  };
+  function flagStand(world, nat, x, z, ry) {
+    const g = new T.Group();
+    const c = mk(256, 170);
+    try {
+      NF.props.flagField(c.getContext('2d'), nat, 256, 170);
+    } catch (e) {}
+    const ft = new T.CanvasTexture(c);
+    ft.colorSpace = T.SRGBColorSpace;
+    const fg = new T.PlaneGeometry(1.2, 0.8, 12, 6);
+    const p = fg.attributes.position;
+    for (let k = 0; k < p.count; k++) p.setZ(k, Math.sin((p.getX(k) + 0.6) * 6) * 0.05 * (p.getX(k) + 0.6));
+    fg.computeVertexNormals();
+    fg.rotateZ(-Math.PI / 2);
+    const fl = new T.Mesh(fg, new T.MeshStandardMaterial({ map: ft, roughness: 0.85, side: T.DoubleSide }));
+    fl.position.set(0.43, 1.95, 0);
+    g.add(fl);
+    g.add(new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 2.8, 8), gold()).translateY(1.4));
+    g.position.set(x, 0, z);
+    g.rotation.y = ry || 0;
+    world.scene.add(g);
+  }
+  function deskWithLamp(world, x, z, ry, woodM) {
+    const g = new T.Group();
+    g.add(boxM(1.6, 0.06, 0.85, woodM, 0, 0.76, 0));
+    for (const sx of [-1, 1]) g.add(boxM(0.42, 0.72, 0.8, woodM, sx * 0.58, 0.36, 0));
+    const pm = new T.MeshStandardMaterial({ map: paperTex(2).map, roughness: 0.85 });
+    for (let k = 0; k < 3; k++) {
+      const s = new T.Mesh(new T.BoxGeometry(0.21, 0.004, 0.3), pm);
+      s.position.set(-0.2 + k * 0.17, 0.795 + k * 0.004, 0.05);
+      s.rotation.y = (k - 1) * 0.25;
+      g.add(s);
+    }
+    g.position.set(x, 0, z);
+    g.rotation.y = ry || 0;
+    world.scene.add(g);
+    return greenLamp(world, x + 0.5 * Math.cos(ry || 0), 0.79, z - 0.5 * Math.sin(ry || 0) - 0.15, ry || 0);
+  }
+  // rooms: an office (panelled or colonial), a study, a cell, a hut, a caravan, a tunnel, the bunker, the annex
+  function plateRoom(v, face, seed) {
+    const night = !!v.night;
+    const world = new W3.World({ fov: 34, hemi: 0.2 });
+    world.camera.near = 0.05;
+    world.camera.far = 200;
+    world.scene.background = new T.Color('#030303');
+    world.scene.fog = new T.FogExp2(new T.Color(night ? '#0a0806' : '#1a1814'), 0.04);
+    world.hemi.color.set(night ? '#2a2c34' : '#7a808c');
+    world.hemi.groundColor.set('#1a120a');
+    world.hemi.intensity = night ? 0.32 : 0.55;
+    const add = (m) => (world.scene.add(m), m);
+    const r = v.room;
+    const S0 = STYLE.office;
+    const wx = face * 1.3; // window / interest on the side the subject faces
+    let V = Object.assign({}, S0, { L: 7, D: 6, Hc: 3.4, night, decor: [], flags: [], table: { shape: 'desk' }, rug: S0.rug });
+    if (v.kremlin) Object.assign(V, STYLE.kremlin, { L: 7, D: 6, Hc: 4.2, night, decor: [], flags: [], table: { shape: 'desk' } });
+    if (v.colonial) Object.assign(V, { wall: '#c8c0ac', kind: 'paint', upper: null, dado: 0.9, floor: 'tiles', tileA: '#b8ae9a', tileB: '#6a5e4e', Hc: 4.2, rug: null });
+    if (v.wall) V.wall = v.wall;
+    if (r === 'study') Object.assign(V, { wall: '#3a2a1c', kind: 'walnut', upper: null, dado: 1.0, Hc: 3.2 });
+    if (r === 'cell') Object.assign(V, { wall: '#7a766c', kind: 'paint', upper: null, dado: 1.2, floor: 'concrete', rug: null, Hc: 3.2 });
+    if (r === 'spartan') Object.assign(V, { wall: '#8a8272', kind: 'paint', upper: null, dado: 1.0, floor: 'boards', floorTone: '#4a3a2a', rug: null, Hc: 3.2 });
+    if (r === 'hut') Object.assign(V, { dugout: true, floor: 'boards', floorTone: '#4a3a28', rug: null, Hc: 2.6, L: 6, D: 5 });
+    if (r === 'caravan') Object.assign(V, { wall: '#5a4028', kind: 'oak', upper: null, dado: 0.9, floor: 'boards', floorTone: '#3a2a1c', rug: null, Hc: 2.1, L: 5.5, D: 2.4 });
+    if (r === 'annex') Object.assign(V, { wall: '#8a7a5a', kind: 'paint', upper: null, dado: 0, floor: 'boards', floorTone: '#4a3a28', rug: null, Hc: 2.6, L: 4.5, D: 4 });
+    if (r === 'bunker' || r === 'tunnel') Object.assign(V, STYLE.bunker, { night: true, L: r === 'tunnel' ? 6 : 5, D: r === 'tunnel' ? 30 : 4.5, Hc: r === 'tunnel' ? 5 : 2.5, decor: [], flags: [], table: { shape: 'desk' }, windows: null });
+    // windows on the back wall, on the subject's side
+    if (r !== 'bunker' && r !== 'tunnel' && r !== 'cell') {
+      const small = r === 'hut' || r === 'caravan' || r === 'annex';
+      V.windows = {
+        wall: 'back',
+        n: small ? 1 : 2,
+        w: small ? 0.9 : 1.3,
+        h: small ? 1.0 : 2.3,
+        sill: small ? 1.0 : 0.85,
+        frame: v.colonial ? '#e8e2d6' : '#d0cabc',
+        curtain: v.colonial || small ? null : r === 'study' ? '#3a2a1c' : '#4a3a28',
+        blinds: !!v.shutters || (!v.colonial && !small && !night && r === 'office'),
+        out: night ? 'night' : v.out || 'day-overcast',
+      };
+    }
+    if (r === 'cell') V.windows = { wall: 'back', n: 1, w: 0.8, h: 0.5, sill: 2.4, frame: '#3a3a36', curtain: null, out: 'night' };
+    if (V.windows) {
+      // one window, on the side the subject faces
+      V.windows.n = 1;
+      V.windows.x = face * Math.min(1.3, V.L * 0.22);
+      if (!(r === 'hut' || r === 'caravan' || r === 'annex')) V.windows.w = 1.6;
+    }
+    const room = buildRoom(world, V, seed);
+    const { L, D, Hc } = V;
+    const woodM = texMat(herringbone('#4a2c18'), 1, 1, { roughness: 0.42, bumpScale: 0 });
+    woodM.map = boards('#3a2212').map.clone();
+    woodM.map.needsUpdate = true;
+    let lamp = null;
+    // furniture and dressing
+    if (r === 'office' || r === 'study') {
+      lamp = deskWithLamp(world, -face * 0.6, -D / 2 + 1.6, 0, woodM);
+      if (r === 'study' || !v.colonial) {
+        const bt = booksTex();
+        const bm = new T.MeshStandardMaterial({ map: bt.map, roughness: 0.8 });
+        const cm = mat({ color: '#2a1a10', roughness: 0.5 });
+        const bx = -face * (L / 2 - 1.1);
+        add(boxM(1.9, 2.3, 0.4, cm, bx, 1.15, -D / 2 + 0.2));
+        const f = add(new T.Mesh(new T.PlaneGeometry(1.75, 2.1), bm));
+        f.position.set(bx, 1.15, -D / 2 + 0.41);
+      }
+      if (v.colonial) {
+        // a ceiling fan
+        const fan = new T.Group();
+        fan.add(new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 0.6, 6), mat({ color: '#222' })).translateY(0.3));
+        for (let k = 0; k < 4; k++) {
+          const bl = boxM(0.7, 0.01, 0.12, mat({ color: '#3a2a1c', roughness: 0.6 }), 0.35, 0, 0, false);
+          const hub = new T.Group();
+          hub.add(bl);
+          hub.rotation.y = (k * Math.PI) / 2;
+          fan.add(hub);
+        }
+        fan.position.set(0, Hc - 0.7, -D / 2 + 2);
+        add(fan);
+        world.on((t) => (fan.rotation.y = t * 1.2));
+      }
+    }
+    if (v.map && NF.mapTexture) {
+      const region = v.region || (v.colonial ? 'north-africa' : v.kremlin ? 'ussr' : r === 'caravan' ? (seed % 2 ? 'north-africa' : 'west-europe') : 'europe');
+      const mc = NF.mapTexture(region, 1200, 760, { lang: NF.lang || 'en', year: 1942 });
+      const mt = new T.CanvasTexture(mc);
+      mt.colorSpace = T.SRGBColorSpace;
+      const m = add(new T.Mesh(new T.PlaneGeometry(r === 'caravan' ? 1.6 : 2.4, r === 'caravan' ? 1.0 : 1.5), new T.MeshStandardMaterial({ map: mt, roughness: 0.85 })));
+      m.position.set(-face * (r === 'caravan' ? 0.9 : 0.4), r === 'caravan' ? 1.35 : 1.75, -D / 2 + 0.05);
+    }
+    if (v.flag) flagStand(world, v.flag, face * (L / 2 - 1.0), -D / 2 + 0.7, 0);
+    if (r === 'cell') {
+      // a table and a chair under a hanging bulb; bars on the window
+      add(boxM(1.2, 0.05, 0.7, woodM, face * 0.4, 0.76, -D / 2 + 1.4));
+      const bm2 = mat({ color: '#1a1a1a', metalness: 0.7, roughness: 0.4 });
+      for (let k = 0; k < 5; k++) add(boxM(0.02, 0.5, 0.02, bm2, -0.3 + k * 0.15, 2.65, -D / 2 + 0.06, false));
+    }
+    if (r === 'hut') {
+      add(boxM(1.4, 0.05, 0.8, woodM, face * 0.5, 0.76, -D / 2 + 1.2));
+      for (let k = 0; k < 4; k++) {
+        const pp = add(new T.Mesh(new T.PlaneGeometry(0.21, 0.3), new T.MeshStandardMaterial({ map: paperTex(k).map, roughness: 0.9 })));
+        pp.position.set(-face * 0.8 + k * 0.28, 1.5 + (k % 2) * 0.12, -D / 2 + 0.2);
+        pp.rotation.z = (hh(k) - 0.5) * 0.2;
+      }
+    }
+    if (r === 'caravan') {
+      add(boxM(1.3, 0.05, 0.6, woodM, face * 0.9, 0.74, -D / 2 + 0.5));
+      add(boxM(L, 0.05, 0.4, woodM, 0, 1.95, -D / 2 + 0.2));
+    }
+    if (r === 'annex') {
+      // film-star pictures and postcards pinned on the wall, the sloping roof beam
+      for (let k = 0; k < 9; k++) {
+        const pp = add(new T.Mesh(new T.PlaneGeometry(0.13 + hh(k) * 0.06, 0.17 + hh(k * 3) * 0.06), mat({ color: ['#c8c0a8', '#a89878', '#d8d0b8'][k % 3], roughness: 0.9 })));
+        pp.position.set(-face * (0.5 + (k % 3) * 0.28), 1.3 + Math.floor(k / 3) * 0.24, -D / 2 + 0.02);
+        pp.rotation.z = (hh(k * 7) - 0.5) * 0.3;
+      }
+      const beam = add(boxM(L, 0.22, 0.2, mat({ color: '#3a2a1a', roughness: 0.9 }), 0, 0, 0));
+      beam.position.set(0, Hc - 0.4, -D / 2 + 1.0);
+      beam.rotation.x = 0.35;
+      add(boxM(1.0, 0.05, 0.55, woodM, face * 0.9, 0.72, -D / 2 + 0.45));
+    }
+    if (r === 'tunnel') {
+      // Malinta Tunnel: an arched concrete bore, beds and crates along the wall, bulbs receding
+      const arch = add(new T.Mesh(new T.CylinderGeometry(L / 2, L / 2, D, 24, 1, true, -Math.PI / 2, Math.PI), texMat(concreteTex(), 3, 8, { roughness: 0.95, bumpScale: 0, side: T.BackSide })));
+      arch.rotation.x = -Math.PI / 2;
+      arch.position.set(0, 1.8, 0);
+      const cm = mat({ color: '#4a3a24', roughness: 0.9 });
+      for (let k = 0; k < 12; k++) {
+        const z = D / 2 - 3 - k * 2.2;
+        add(boxM(0.8, 0.45, 1.9, mat({ color: '#6a6a5a', roughness: 1 }), -L / 2 + 0.6, 0.3, z));
+        if (k % 2) add(boxM(0.6, 0.5, 0.6, cm, L / 2 - 0.5, 0.25, z));
+        const b = new T.PointLight('#f0d8a8', 9, 0, 2);
+        b.position.set(0, 4.4, z);
+        add(b);
+        const bb = add(new T.Mesh(new T.SphereGeometry(0.05, 8, 6), new T.MeshBasicMaterial({ color: '#fff0d0' })));
+        bb.position.copy(b.position);
+      }
+    }
+    if (r === 'bunker') {
+      // the Führerbunker: a painting of Frederick the Great in a heavy gilt frame, a bench, a bulb
+      framed(world, paintingTex('portrait', 17), 0.8, 1.0, -face * 0.6, 1.55, -D / 2 + 0.05, 0);
+      add(boxM(1.6, 0.45, 0.5, mat({ color: '#3a2a1c', roughness: 0.8 }), face * 0.6, 0.22, -D / 2 + 0.35));
+      const b = new T.PointLight('#e8d4a8', 6, 0, 2);
+      b.position.set(face * 0.4, Hc - 0.3, -D / 2 + 1.4);
+      add(b);
+      const bb = add(new T.Mesh(new T.SphereGeometry(0.05, 8, 6), new T.MeshBasicMaterial({ color: '#fff0d0' })));
+      bb.position.copy(b.position);
+    }
+    // light: the lamp, the window (day: skylight; night: moon), a practical in the far corner
+    if (!night && room.winList.length) {
+      for (const wv of room.winList) {
+        const wp = new T.Vector3(wv.o.x, wv.o.sill + wv.o.h * 0.6, -1.4);
+        wv.g.localToWorld(wp);
+        const tgt = new T.Vector3(0, 1.0, 0);
+        const p = new T.SpotLight(v.out && v.out.includes('sun') ? '#fff0dc' : '#c4cedc', 1, 0, 1.0, 1, 2);
+        p.intensity = (v.out && v.out.includes('sun') ? 5 : 2.8) * wp.distanceToSquared(tgt);
+        p.position.copy(wp);
+        p.target.position.copy(tgt);
+        add(p);
+        add(p.target);
+      }
+    }
+    if (night && room.winList.length) {
+      const moon = new T.DirectionalLight('#7a8cb0', 1.0);
+      moon.position.set(face * 2, 5, -10);
+      add(moon);
+    }
+    if (lamp) lamp.intensity *= night ? 6 : 1.6;
+    if (r === 'hut' || r === 'caravan' || r === 'annex') {
+      // a hurricane lamp / a small table lamp near the table
+      const hl = new T.PointLight('#ffc27a', night ? 2.4 : 0.9, 0, 2);
+      hl.position.set(face * 0.7, 1.1, -D / 2 + 0.7);
+      add(hl);
+      const hb = add(new T.Mesh(new T.SphereGeometry(0.04, 8, 6), new T.MeshBasicMaterial({ color: '#ffe0b0' })));
+      hb.position.copy(hl.position);
+    }
+    const warm = new T.PointLight('#ffc27a', night ? 7 : 2, 0, 2);
+    warm.position.set(-face * (L / 2 - 0.8), 1.9, -D / 2 + 0.8);
+    add(warm);
+    if (r === 'cell' || r === 'spartan') {
+      const bulb = new T.PointLight('#f0dcb0', 2.6, 0, 2);
+      bulb.position.set(face * 0.3, Hc - 0.5, -D / 2 + 1.4);
+      add(bulb);
+      const bb = add(new T.Mesh(new T.SphereGeometry(0.05, 8, 6), new T.MeshBasicMaterial({ color: '#fff4dc' })));
+      bb.position.copy(bulb.position);
+    }
+    // camera: from where the subject stands, toward the back wall
+    const zc = r === 'tunnel' ? D / 2 - 1.2 : Math.min(D / 2 - 0.3, 1.2);
+    world.plateCam = (t, c, dur) => {
+      const k = clamp(t / Math.max(1, dur || 10));
+      c.position.set(face * (-0.45 + 0.25 * k), 1.45, zc);
+      c.lookAt(face * 0.6 + face * 0.2 * k, 1.35, r === 'tunnel' ? -D / 2 : -D / 2 + 0.5);
+    };
+    return world;
+  }
+  // landscapes at night or in winter light
+  function plateExt(v, face, seed) {
+    const e = v.ext;
+    const add = (m) => (world.scene.add(m), m);
+    const P = {
+      crash: { sky: 'snow', fog: '#8a929c', fogD: 0.012, hemi: 0.9, ground: '#8e949a' },
+      bush: { sky: 'night', fog: '#0a0c10', fogD: 0.02, hemi: 0.25, ground: '#2a2418' },
+      fort: { sky: 'night', fog: '#0c0e14', fogD: 0.012, hemi: 0.25, ground: '#3a3024' },
+      moor: { sky: 'moon', fog: '#243044', fogD: 0.012, hemi: 0.6, ground: '#2e3a26' },
+      mountain: { sky: 'overcast', fog: '#8a929a', fogD: 0.0009, hemi: 0.8, ground: '#5a5c44' },
+      courtyard: { sky: 'night', fog: '#0a0a0c', fogD: 0.03, hemi: 0.2, ground: '#2a2826' },
+    }[e];
+    const world = new W3.World({ fov: 34, hemi: P.hemi });
+    world.camera.near = 0.1;
+    world.camera.far = 3000;
+    W3.skyDome(world, P.sky, { sunDir: [face * 0.4, 0.25, -1], moonDir: [face * 0.5, 0.3, -1], seed: seed % 97 });
+    world.scene.fog = new T.FogExp2(new T.Color(P.fog), P.fogD);
+    const ground = add(new T.Mesh(new T.PlaneGeometry(2000, 2000, 60, 60), mat({ color: P.ground, roughness: 1 })));
+    const gp = ground.geometry.attributes.position;
+    for (let i = 0; i < gp.count; i++) gp.setZ(i, (W3.fbm(gp.getX(i) * 0.01 + seed, gp.getY(i) * 0.01, 4) - 0.5) * (e === 'mountain' ? 6 : 2));
+    ground.geometry.computeVertexNormals();
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    const dark = mat({ color: '#0e0c0a', roughness: 1 });
+    const fireAt = (x, z, s) => {
+      const L = new T.PointLight('#ff8a3a', 40 * s, 0, 2);
+      L.position.set(x, 1.2 * s, z);
+      add(L);
+      world.on((t) => (L.intensity = 40 * s * (0.85 + 0.15 * Math.sin(t * 9 + x) * Math.sin(t * 4.3 + z))));
+      W3.particles(world, {
+        count: 30,
+        tex: 'flame',
+        additive: true,
+        order: 12,
+        fn: (i, t, o) => {
+          const ph = (t * 1.3 + hh(i * 3.1)) % 1;
+          o.x = x + (hh(i) - 0.5) * 0.8 * s * (1 - ph);
+          o.y = ph * 1.8 * s;
+          o.z = z + (hh(i * 5) - 0.5) * 0.6 * s;
+          o.w = o.h = (0.5 - ph * 0.3) * s;
+          o.r = 3.2;
+          o.g = 1.6 * (1 - ph * 0.5);
+          o.b = 0.5;
+          o.a = Math.sin(ph * Math.PI) * 0.9;
+        },
+      });
+    };
+    if (e === 'crash') {
+      world.sun([face * 0.3, 0.5, -1], '#d8dce4', 0.9, { shadows: false });
+      // hedgerow, a farmhouse, the crashed Bf 108 in the field, papers smoking
+      for (let k = 0; k < 40; k++) {
+        const b = add(new T.Mesh(new T.IcosahedronGeometry(1.2 + hh(k) * 0.8, 0), dark));
+        b.position.set(-30 + k * 1.6, 0.8, -26 - hh(k * 3) * 2);
+      }
+      const farm = add(boxM(10, 5, 7, mat({ color: '#6a5a4a', roughness: 1 }), face * 24, 2.5, -60));
+      const roof = add(new T.Mesh(new T.ConeGeometry(6.5, 3.5, 4), mat({ color: '#2a2622', roughness: 1 })));
+      roof.rotation.y = Math.PI / 4;
+      roof.scale.set(1.2, 1, 0.8);
+      roof.position.set(face * 24, 6.7, -60);
+      void farm;
+      const plane = new T.Group();
+      const fus = new T.Mesh(lathe([[0, -4], [0.35, -3.2], [0.55, -1.5], [0.6, 0], [0.5, 1.5], [0.25, 3], [0.05, 3.6]], 16), mat({ color: '#6a6e66', roughness: 0.6 }));
+      fus.rotation.x = Math.PI / 2;
+      plane.add(fus);
+      const wing = boxM(10.5, 0.1, 1.5, mat({ color: '#6a6e66', roughness: 0.6 }), 0, -0.3, -0.8);
+      wing.rotation.z = 0.12;
+      plane.add(wing);
+      plane.add(boxM(3.2, 0.06, 0.8, mat({ color: '#6a6e66' }), 0, 0.1, 3.2));
+      plane.position.set(face * 6, 0.5, -16);
+      plane.rotation.set(0.1, face * 0.9, 0.25);
+      add(plane);
+      W3.particles(world, {
+        count: 30,
+        tex: 'puff',
+        order: 13,
+        fn: (i, t, o) => {
+          const ph = (t * 0.12 + hh(i)) % 1;
+          o.x = face * 2 + ph * 3;
+          o.y = 0.3 + ph * 6;
+          o.z = -9 - ph * 2;
+          o.w = o.h = 0.5 + ph * 3;
+          o.r = o.g = o.b = 0.35;
+          o.a = Math.sin(ph * Math.PI) * 0.3;
+        },
+      });
+      fireAt(face * 2, -9, 0.5);
+      W3.precip(world, { kind: 'snow', count: 600, box: 30, wind: 0.3 });
+    } else if (e === 'bush' || e === 'fort') {
+      world.hemi.color.set('#3a4458');
+      // acacia silhouettes / the fort on its rise, tents, a campfire
+      for (let k = 0; k < (e === 'bush' ? 14 : 3); k++) {
+        const x = -40 + k * 6 + hh(k) * 3, z = -25 - hh(k * 3) * 30;
+        const tr = new T.Group();
+        tr.add(boxM(0.25, 3, 0.25, dark, 0, 1.5, 0));
+        const top = new T.Mesh(new T.CylinderGeometry(2.6, 1.6, 0.8, 10), dark);
+        top.position.y = 3.2;
+        top.scale.set(1, 1, 0.7);
+        tr.add(top);
+        tr.position.set(x, 0, z);
+        add(tr);
+      }
+      if (e === 'fort') {
+        const fm = mat({ color: '#5a4a38', roughness: 1 });
+        add(boxM(60, 6, 4, fm, face * 30, 3, -120));
+        for (const x of [0, 60]) add(boxM(8, 10, 8, fm, face * 30 - 30 + x, 5, -120));
+        fireAt(face * 20, -116, 3);
+        fireAt(face * 40, -118, 2);
+      }
+      for (let k = 0; k < 3; k++) {
+        const tent = add(new T.Mesh(new T.ConeGeometry(2, 2.2, 4), mat({ color: '#4a4030', roughness: 1 })));
+        tent.position.set(-face * (6 + k * 5), 1.1, -14 - k * 3);
+        tent.rotation.y = Math.PI / 4;
+      }
+      fireAt(face * 3.5, -7, 1);
+      const men = [];
+      for (let k = 0; k < 5; k++) men.push({ x: face * 3.5 + Math.cos(k * 1.3) * 2, z: -7 + Math.sin(k * 1.3) * 1.6, heading: Math.atan2(-Math.cos(k * 1.3), -Math.sin(k * 1.3)), v: k % 2 });
+      W3.crowd(world, [{ army: 'civ', pal: { tunic: '#6a5e46', trousers: '#5a4e3a', boots: '#111', skin: '#6a4a34' }, pose: 'stand', t: 0.3 }, { army: 'civ', pal: { tunic: '#7a6a4e', trousers: '#6a5a40', boots: '#111', skin: '#8a5a3c' }, pose: 'behind', t: 0.3 }], men, { shadows: false });
+    } else if (e === 'moor') {
+      world.sun([face * 0.5, 0.35, -1], '#9aaac8', 1.2, { shadows: false });
+      const house = add(boxM(9, 5, 6, mat({ color: '#6a6a64', roughness: 1 }), -face * 14, 2.5, -40));
+      const hroof = add(new T.Mesh(new T.ConeGeometry(6, 3, 4), mat({ color: '#2a2a2e', roughness: 1 })));
+      hroof.rotation.y = Math.PI / 4;
+      hroof.scale.set(1.1, 1, 0.75);
+      hroof.position.set(-face * 14, 6.5, -40);
+      void house;
+      add(boxM(1, 1.2, 0.1, new T.MeshBasicMaterial({ color: '#ffb060' }), -face * 12, 2, -36.95));
+      const wl = new T.PointLight('#ffb060', 16, 0, 2);
+      wl.position.set(-face * 12, 2, -35);
+      add(wl);
+      // the wreck of the Bf 110 burning far off across the field
+      fireAt(face * 30, -90, 3);
+      W3.particles(world, {
+        count: 40,
+        tex: 'puff',
+        order: 13,
+        fn: (i, t, o) => {
+          const ph = (t * 0.08 + hh(i)) % 1;
+          o.x = face * 30 + ph * 12;
+          o.y = 2 + ph * 30;
+          o.z = -90;
+          o.w = o.h = 3 + ph * 14;
+          o.r = 0.25;
+          o.g = 0.22;
+          o.b = 0.2;
+          o.a = Math.sin(ph * Math.PI) * 0.35;
+        },
+      });
+      for (let k = 0; k < 20; k++) add(boxM(0.12, 1.1, 0.12, dark, -20 + k * 2.2, 0.55, -18));
+    } else if (e === 'mountain') {
+      world.sun([face * 0.7, 0.5, 0.5], '#dfe4ea', 2.0, { shadows: true, extent: 60 });
+      // the hotel at Campo Imperatore on the high plateau; the peaks of the Gran Sasso behind
+      const hm = texMat(plasterTex('#c8bca4'), 6, 2, { roughness: 1, bumpScale: 0 });
+      const hotel = new T.Group();
+      hotel.add(boxM(40, 14, 12, hm, 0, 7, 0));
+      hotel.add(boxM(41, 1.2, 13, mat({ color: '#3a3430', roughness: 1 }), 0, 14.6, 0));
+      for (let fl = 0; fl < 4; fl++) for (let k = 0; k < 14; k++) hotel.add(boxM(1.2, 1.6, 0.1, mat({ color: '#1a1a1c' }), -18 + k * 2.8, 2 + fl * 3.2, 6.02, false));
+      hotel.position.set(face * 20, 0, -90);
+      hotel.rotation.y = -face * 0.4;
+      add(hotel);
+      // the peaks of the Gran Sasso: a ridge heightfield, rock with snow in the gullies
+      const rg = new T.PlaneGeometry(3000, 900, 200, 60);
+      const rp = rg.attributes.position;
+      const cols = new Float32Array(rp.count * 3);
+      const rock = new T.Color('#5e5e5a'), snow = new T.Color('#c8ccd0');
+      for (let i = 0; i < rp.count; i++) {
+        const x = rp.getX(i), y = rp.getY(i);
+        const u = (y + 450) / 900;
+        const ridge = Math.pow(W3.fbm(x * 0.0035 + 11, 7.3, 6), 1.6) * 520 + W3.fbm(x * 0.02, u * 3, 4) * 60;
+        const hgt = ridge * Math.sin(Math.min(1, u * 1.2) * Math.PI * 0.5) * (1 - Math.max(0, u - 0.85) * 4);
+        rp.setZ(i, hgt);
+        const sn = Math.max(0, Math.min(1, (hgt - 260) / 120)) * (0.5 + 0.5 * W3.fbm(x * 0.05, y * 0.05, 3));
+        const c = rock.clone().lerp(snow, sn);
+        cols[i * 3] = c.r;
+        cols[i * 3 + 1] = c.g;
+        cols[i * 3 + 2] = c.b;
+      }
+      rg.setAttribute('color', new T.BufferAttribute(cols, 3));
+      rg.computeVertexNormals();
+      const ridgeM = add(new T.Mesh(rg, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 })));
+      ridgeM.rotation.x = -Math.PI / 2;
+      ridgeM.position.set(0, -10, -1100);
+      // a glider nosed into the slope
+      const gl = new T.Group();
+      gl.add(boxM(9, 0.8, 0.9, mat({ color: '#5a5e52' }), 0, 0, 0));
+      gl.add(boxM(1.2, 0.1, 21, mat({ color: '#5a5e52' }), 1, 0.4, 0));
+      gl.position.set(-face * 10, 0.6, -40);
+      gl.rotation.set(0.1, face * 0.6, 0.12);
+      add(gl);
+    } else if (e === 'courtyard') {
+      // the Bendlerblock courtyard: stone walls with dark windows; a lorry's headlights glaring
+      const wm = texMat(plasterTex('#5a5650'), 8, 4, { roughness: 1, bumpScale: 0 });
+      add(boxM(60, 20, 1, wm, 0, 10, -22));
+      add(boxM(1, 20, 40, wm, -face * 16, 10, -6));
+      for (let fl = 0; fl < 4; fl++) for (let k = 0; k < 14; k++) add(boxM(1.2, 2, 0.1, mat({ color: '#0a0a0c' }), -24 + k * 3.6, 3 + fl * 4.2, -21.4, false));
+      for (const dx of [-0.8, 0.8]) {
+        const hl = new T.SpotLight('#fff4e0', 1, 0, 0.5, 0.6, 2);
+        hl.position.set(face * 6 + dx, 1.0, -12);
+        hl.target.position.set(0, 1.2, 4);
+        hl.intensity = 260;
+        add(hl);
+        add(hl.target);
+        const glow = add(new T.Mesh(new T.CircleGeometry(0.16, 20), new T.MeshBasicMaterial({ color: '#ffffff' })));
+        glow.position.set(face * 6 + dx, 1.0, -11.9);
+        glow.lookAt(0, 1.4, 4);
+      }
+      add(boxM(3, 1.2, 1.4, mat({ color: '#1a1a18', roughness: 0.8 }), face * 6, 1.4, -13.5));
+      const sand = add(new T.Mesh(new T.SphereGeometry(2.2, 12, 8, 0, TAU, 0, Math.PI / 2), mat({ color: '#3a342a', roughness: 1 })));
+      sand.scale.set(1.4, 0.5, 1);
+      sand.position.set(-face * 4, 0, -20);
+      const sol = [];
+      for (let k = 0; k < 8; k++) sol.push({ x: face * (2 + k * 0.7), z: -9 - (k % 2) * 0.6, heading: Math.PI + face * 0.3, v: 0 });
+      W3.crowd(world, [{ army: 'de', pose: 'stand', t: 0.3, hat: 'de', hatCol: '#3e4238', rifle: true }], sol, { shadows: false });
+    }
+    world.plateCam = (t, c, dur) => {
+      const k = clamp(t / Math.max(1, dur || 10));
+      c.position.set(face * (-0.5 + 0.3 * k), 1.55, 4);
+      c.lookAt(face * 3 + face * 0.4 * k, e === 'mountain' ? 6 : 1.8, -30);
+    };
+    return world;
+  }
+  function plateWorld(v, face, seed) {
+    T = W3.T();
+    return v.ext ? plateExt(v, face, seed) : plateRoom(v, face, seed);
+  }
+  const basePortrait = K.portrait;
+  if (basePortrait) {
+    K.portrait = function (scene, film) {
+      if (!use3D()) return basePortrait(scene, film);
+      T = W3.T();
+      let idx = (film.scenes || []).indexOf(scene);
+      const v = PLATES[film.id + '#' + idx];
+      if (!v) return basePortrait(scene, film);
+      // the flat kit draws the bust and its light; its painted background is replaced
+      const p = scene.params || {};
+      const bg = p.background;
+      const shot = basePortrait(Object.assign({}, scene, { params: Object.assign({}, p, { background: 'plate' }) }), film);
+      const who = (scene.characters || []).find((c) => c !== 'narrator' && c !== 'crowd') || 'officer';
+      const seed = NF.seedOf(film.id + (scene.kit || '') + who + (scene.caption ? scene.caption.en : ''));
+      const face = NF.hash(seed) < 0.5 ? 1 : -1;
+      const key = 'plate|' + film.id + '|' + idx;
+      const draw2d = shot.draw;
+      shot.draw = (S, t, info) => {
+        const w = W3.cached(key, () => plateWorld(v, face, seed));
+        w.camFn = (tt, c) => w.plateCam(tt, c, info && info.dur);
+        const cv = w.render(t, S.pw, S.ph);
+        S.layer({ d: 0.2, blur: 0.8 }, (g) => {
+          g.setTransform(1, 0, 0, 1, 0, 0);
+          g.drawImage(cv, 0, 0, g.canvas.width, g.canvas.height);
+          const gr = g.createLinearGradient(0, 0, g.canvas.width, 0);
+          gr.addColorStop(face > 0 ? 0 : 1, 'rgba(0,0,0,0.5)');
+          gr.addColorStop(0.5, 'rgba(0,0,0,0.12)');
+          gr.addColorStop(face > 0 ? 1 : 0, 'rgba(0,0,0,0.0)');
+          g.fillStyle = gr;
+          g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+        });
+        const SH = NF.shots, cb = SH.closeBg;
+        SH.closeBg = () => {};
+        try {
+          draw2d(S, t, info);
+        } finally {
+          SH.closeBg = cb;
+        }
+        const W_ = NF.W, H_ = NF.H;
+        if (v.window === 'rain') S.world(1.2, (g) => NF.fx.windowRain(g, t, { x: face > 0 ? 1150 : 0, y: -50, w: 770, h: H_ + 100, seed, count: 70 }));
+        void bg;
+        void W_;
+      };
+      return shot;
+    };
+  }
+
   /* ------------------------------------------------------------------ kit */
   function specialWorld(info, scene, film) {
     T = W3.T();
@@ -3117,10 +3659,68 @@
     const g0 = shot.grade || {};
     const EXP = { montoire: 1.5, court: 1.35, pile: 1.35, placentia: 1.1, missouri: 1.1, casablanca: 1.05, cairo: 1.05, assembly: 1.15, theatre: 1.3, mirrors: 1.05 };
     shot.grade = Object.assign({}, g0, { sat: 0.62, contrast: 1.14, bloom: 0.6, thresh: 0.64, htint: [0.04, 0.016, -0.02], stint: [-0.01, 0.006, 0.024], exposure: EXP[V0.special] || (V0.night ? 1.45 : 1.15), lift: [0.016, 0.017, 0.024] });
+    const getWorld = () => W3.cached(key, () => (V0.special ? specialWorld(shot.info3d, scene, film) : confWorld(shot.info3d, scene, film)));
+    /* close-ups: the room itself, out of focus, behind the bust (instead of the painted
+       backdrop), seen from across the table with the speaker's own figure hidden */
+    function closePlate(S, t, info, seg) {
+      const w = getWorld();
+      w.dur = info && info.dur;
+      const i = w.castList ? w.castList.findIndex((c) => c.id === seg.who) : -1;
+      if (i < 0 || !w.cast || !w.cast[i]) return false;
+      const c = w.castList[i], p = w.cast[i];
+      const seated = /sit/.test(c.pose || '');
+      const head = new T.Vector3(c.x, (c.y || 0) + (seated ? 1.25 : 1.62), c.z);
+      const fwd = new T.Vector3(Math.sin(c.heading || 0), 0, Math.cos(c.heading || 0));
+      const L2 = (shot.info3d.layout || []).find((q) => q.id === seg.who);
+      const face = L2 ? (L2.x <= 960 ? 1 : -1) : 1;
+      const cam = head.clone().addScaledVector(fwd, 2.6);
+      cam.y += 0.08;
+      const r = new T.Vector3().crossVectors(fwd.clone().negate(), new T.Vector3(0, 1, 0)).normalize();
+      const look = head.clone().addScaledVector(r, face * 0.95);
+      const k = clamp((t - seg.a) / Math.max(0.5, seg.b - seg.a));
+      cam.addScaledVector(r, -face * 0.12 * k);
+      w.camFn = (tt, cc) => {
+        cc.position.copy(cam);
+        cc.lookAt(look);
+      };
+      const vis = p.holder.visible;
+      p.holder.visible = false;
+      const cv = w.render(t, S.pw, S.ph);
+      p.holder.visible = vis;
+      S.layer({ d: 0.2, blur: 0.85 }, (g) => {
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.drawImage(cv, 0, 0, g.canvas.width, g.canvas.height);
+        // let the bust stand out: darken toward its side of the frame
+        const gr = g.createLinearGradient(0, 0, g.canvas.width, 0);
+        gr.addColorStop(face > 0 ? 0 : 1, 'rgba(0,0,0,0.55)');
+        gr.addColorStop(0.55, 'rgba(0,0,0,0.15)');
+        gr.addColorStop(face > 0 ? 1 : 0, 'rgba(0,0,0,0.05)');
+        g.fillStyle = gr;
+        g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+      });
+      return true;
+    }
     shot.draw = (S, t, info) => {
       const seg = shot.segAt(info, t);
-      if (seg.type === 'close' || seg.type === 'insert') return draw2d(S, t, info);
-      world = W3.cached(key, () => (V0.special ? specialWorld(shot.info3d, scene, film) : confWorld(shot.info3d, scene, film)));
+      if (seg.type === 'insert') return draw2d(S, t, info);
+      if (seg.type === 'close') {
+        let plate = false;
+        try {
+          plate = closePlate(S, t, info, seg);
+        } catch (e) {
+          plate = false;
+        }
+        if (!plate) return draw2d(S, t, info);
+        // the flat close-up without its painted backdrop
+        const SH = NF.shots, bg = SH.closeBg;
+        SH.closeBg = () => {};
+        try {
+          return draw2d(S, t, info);
+        } finally {
+          SH.closeBg = bg;
+        }
+      }
+      world = getWorld();
       world.dur = info && info.dur;
       // which wide segment is this?
       const segs = [];

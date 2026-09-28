@@ -780,6 +780,11 @@
       ctx.fillRect(x, y, ww, hh);
     };
     switch (nation) {
+      case 'fi':
+        F('#ece8e0', 0, 0, w, h);
+        F('#1a3a7a', w * 0.28, 0, h * 0.28, h);
+        F('#1a3a7a', 0, h * 0.36, w, h * 0.28);
+        break;
       case 'uk':
         F('#1a2a5a', 0, 0, w, h);
         ctx.strokeStyle = '#e8e2d8';

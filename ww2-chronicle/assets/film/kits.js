@@ -516,7 +516,8 @@
       if (room.windows && !room.narrow) lights.push({ x: face > 0 ? 1650 : 270, y: 330, r: 120, color: '#9fb2c8' });
       NF.shots.closeBg(S, t, { wall: room.wall, lights, seed, windowGlow: room.windows ? { x: face > 0 ? 1200 : 0, w: 720, color: '#9fb2c8', alpha: night ? 0.04 : 0.1 } : null });
       // flags behind in close-ups
-      const flags = (p.flags || room.flags || []);
+      // (the symbol-free German placeholder banner reads as a fake party flag: left out)
+      const flags = (p.flags || room.flags || []).filter((f) => f !== 'de');
       if (flags.length) {
         S.layer({ d: 0.5, blur: 0.9, alpha: 0.8 }, (g) => {
           g.save();
