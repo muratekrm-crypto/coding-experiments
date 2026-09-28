@@ -3126,7 +3126,8 @@
         const z = ship ? -1.2 - (i % 2) * 0.8 : Math.sin(a) * (tW / 2 + 0.55);
         return { id, x, z, heading: ship ? Math.PI : Math.atan2(-x, -z), pose: i === 0 ? 'gesture' : i % 2 ? 'behind' : 'stand' };
       });
-      W3.cast(world, list);
+      world.cast = W3.cast(world, list);
+      world.castList = list;
     }
     // ---- light: lamps over the table, smoke in the beams
     const lampC = info.lamp || '#ffc27a';
@@ -3198,14 +3199,64 @@
       const draw2d = shot.draw;
       const key = 'war|' + film.id + '|' + shot.info3d.seed;
       const year = +(film.id || '1941').slice(0, 4) || 1941;
+      const getWorld = () => W3.cached(key, () => warWorld(Object.assign({ year }, shot.info3d)));
+      // close-ups: the war room itself behind the speaker, out of focus
+      function closePlate(S, t, info, seg) {
+        const world = getWorld();
+        const L = world.castList || [];
+        const i = L.findIndex((c) => c.id === seg.who);
+        const c = i >= 0 ? L[i] : null;
+        const hide = c && world.cast && world.cast[i] ? world.cast[i].holder : null;
+        const head = c ? new T.Vector3(c.x, 1.62, c.z) : new T.Vector3(0, 1.6, 2.5);
+        const hd = c ? c.heading : Math.PI;
+        const fwd = new T.Vector3(Math.sin(hd), 0, Math.cos(hd));
+        // a diagonal single: the lit table and the others fill the background beside the speaker
+        const side = new T.Vector3(fwd.z, 0, -fwd.x);
+        const cam = head.clone().addScaledVector(fwd, 2.3).addScaledVector(side, 1.1);
+        const look = head.clone().addScaledVector(fwd, 0.6).addScaledVector(side, -1.8);
+        look.y = 1.05;
+        const fcam = world.camFn;
+        world.camFn = (tt, cc) => {
+          cc.position.copy(cam);
+          cc.lookAt(look);
+        };
+        if (hide) hide.visible = false;
+        const cv = world.render(t, S.pw, S.ph);
+        if (hide) hide.visible = true;
+        world.camFn = fcam;
+        S.layer({ d: 0.2, blur: 0.85 }, (g) => {
+          g.setTransform(1, 0, 0, 1, 0, 0);
+          g.drawImage(cv, 0, 0, g.canvas.width, g.canvas.height);
+          g.fillStyle = 'rgba(0,0,0,0.25)';
+          g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+        });
+        return true;
+      }
       shot.draw = (S, t, info) => {
         const seg = shot.segAt(info, t);
         if (seg.type === 'wide') {
-          const world = W3.cached(key, () => warWorld(Object.assign({ year }, shot.info3d)));
+          const world = getWorld();
           world.dur = info.dur;
           const cv = world.render(t, S.pw, S.ph);
           S.screen((g) => g.drawImage(cv, 0, 0, W, H));
           return;
+        }
+        if (seg.type === 'close') {
+          let ok = false;
+          try {
+            ok = closePlate(S, t, info, seg);
+          } catch (e) {
+            ok = false;
+          }
+          if (ok) {
+            const SH = NF.shots, bg = SH.closeBg;
+            SH.closeBg = () => {};
+            try {
+              return draw2d(S, t, info);
+            } finally {
+              SH.closeBg = bg;
+            }
+          }
         }
         return draw2d(S, t, info);
       };
