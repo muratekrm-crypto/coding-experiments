@@ -126,7 +126,7 @@ export async function loadAircraftModel(typeId, engine, opts = {}) {
 
   let flame = null;
   const ab = meta.extra?.afterburner;
-  if (ab) { const f = ab.fg || [5.4, 0, 0]; flame = new AfterburnerFlame(object3d, { pos: [f[1], f[2], f[0] + 0.15], radius: ab.radius || 0.42, length: ab.length || 4.2 }); }
+  if (ab) { const f = ab.fg || [5.4, 0, 0]; flame = new AfterburnerFlame(object3d, { pos: [f[1], f[2], f[0] + 0.15], radius: ab.radius || 0.4, length: ab.length || 3.3 }); }
   const eye = new THREE.Vector3().fromArray(meta.eye || [0, 1, 0]);
   const cockpitRange = meta.cockpitRange || 60;
   let view = 'external';

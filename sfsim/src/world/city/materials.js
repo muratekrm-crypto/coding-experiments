@@ -184,6 +184,7 @@ void ctSurface(out vec3 alb, out float rough, out float metal, out vec3 emis, ou
   vec3 doorAlb = vec3(0.55, 0.53, 0.5) * (0.8 + 0.3 * gh);
   vec3 winAlb = door ? doorAlb : glassAlb;
   alb = mix(wall, winAlb, m);
+  bump *= 1.0 - m;
   float gRough = mix(0.12, 0.05 + 0.08 * gh * detail, glassy);
   rough = mix(SC.y, door ? 0.6 : gRough, m);
   metal = door ? 0.0 : m * glassy * 0.6;

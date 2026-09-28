@@ -270,6 +270,10 @@ export function createA320Displays({ displayMats, props }) {
   add('pfd1', drawPFD); add('pfd2', drawPFD); add('nd1', drawND); add('nd2', drawND);
   add('ewd', drawEWD); add('sd', drawSD); add('iesi', drawISIS);
   if (!list.length) return null;
+  // redraw schedule: captain PFD/ND most often (~18 / 12 Hz at 60 fps), the rest ~6 Hz
+  const weight = { pfd1: 3, nd1: 2 };
+  const sched = [];
+  for (let r = 0; r < 3; r++) for (const it of list) if ((weight[it.id] || 1) > r) sched.push(it);
   const d = { pitch: 0, roll: 0, ias: 0, iasTrend: 0, alt: 0, vs: 0, hdg: 0, trk: 0, gs: 0, tas: 0, onGround: true, ap: false, selAlt: 5000,
     n1: [0, 0], n2: [0, 0], egt: [0, 0], ff: [0, 0], flaps: 0, flapTxt: '', fob: 0, gearDown: true, windDir: 290, windKt: 8,
     wpt: 'SFO', brgWpt: 0, distWpt: 0, tat: 15, sat: 15, utcH: 0, utcM: 0, gw: 64000, brakeT: 0, fused: 0 };
@@ -279,7 +283,7 @@ export function createA320Displays({ displayMats, props }) {
     update(player, dt, P, night) {
       const V = P.V, st = player?.state || {};
       acc += dt;
-      if (acc < 1 / 60) return;             // at most one display per ~16 ms
+      if (acc < 1 / 75) return;             // at most one display per frame
       d.pitch = V.aiPitch; d.roll = V.aiRoll; d.ias = V.asi; d.alt = V.alt; d.vs = V.vsi; d.hdg = V.hdgInd;
       d.iasTrend = d.iasTrend + ((V.asi - prevIas) / Math.max(acc, 1e-3) * 10 - d.iasTrend) * 0.1; prevIas = V.asi;
       d.gs = V.gsKt; d.tas = V.tas; d.onGround = !!st.onGround; d.ap = !!player?.autopilot?.engaged;
@@ -296,7 +300,7 @@ export function createA320Displays({ displayMats, props }) {
       d.sat = 15 - V.alt * 0.00198; d.tat = d.sat + (V.tas / 100) ** 2 * 0.5;
       const tod = P.env?.timeOfDay ?? 12; const utc = (tod + 7) % 24; d.utcH = Math.floor(utc); d.utcM = Math.floor((utc % 1) * 60);
       // one display per call, round robin
-      const it = list[k % list.length]; k++; acc = 0;
+      const it = sched[k % sched.length]; k++; acc = 0;
       it.fn(it.disp.g, d);
       it.disp.tex.needsUpdate = true;
       const bright = 1.1 * (1 - night) + 0.12 * night;       // HDR radiance (R: exposure ~1 day, ~13 night)

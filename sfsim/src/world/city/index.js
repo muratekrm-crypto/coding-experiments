@@ -138,12 +138,12 @@ class CitySystem {
   async _loadAndBuild(n) {
     const d = this.data, lv = n.level, per = 1 << SHIFT[lv], detail = lv === 0 || lv === 3;
     const ti0 = n.i * per, tj0 = n.j * per;
-    const tiles = [];
-    for (let j = tj0; j < tj0 + per; j++) for (let i = ti0; i < ti0 + per; i++) {
-      if (!d.hasTile(i, j)) continue;
+    const tiles = [], keys = [];
+    for (let j = tj0; j < tj0 + per; j++) for (let i = ti0; i < ti0 + per; i++) if (d.hasTile(i, j)) keys.push([i, j]);
+    for (let k = 0; k < keys.length; k += 4) {       // 4 tiles in flight (A2 decodes on the main thread)
       if (n.cancelled) return;
-      const t = await d.loadTile(i, j);
-      if (t) tiles.push(t);
+      const got = await Promise.all(keys.slice(k, k + 4).map(([i, j]) => d.loadTile(i, j).catch(() => null)));
+      for (const t of got) if (t) tiles.push(t);
     }
     if (n.cancelled) return;
     const st = this.settings;

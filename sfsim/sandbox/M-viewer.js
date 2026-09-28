@@ -148,7 +148,7 @@ controls.enableDamping = true;
 let view = Q.get('view') || 'front34';
 
 function placeCamera() {
-  const r = model?.meta?.extra?.viewDist || { c172p: 9.5, a320: 42, f16: 17 }[id] || 20;
+  const r = model?.meta?.extra?.viewDist || { c172p: 9.5, a320: 42, f16: 17 }[curId] || 20;
   const dist = num('dist', r);
   const presets = { front34: [35, 12], rear: [160, 10], side: [90, 4], top: [30, 60], front: [0, 6], rear34: [215, 14], orbit: [35, 15] };
   const [az0, el0] = presets[view] || presets.front34;
@@ -164,7 +164,7 @@ function cockpitCamera() {
   const e = model.eye, look = (Q.get('look') || '').split(',').map(Number);
   const yaw = THREE.MathUtils.degToRad(Number.isFinite(look[0]) ? look[0] : 0);
   const pitch = THREE.MathUtils.degToRad(Number.isFinite(look[1]) ? look[1] : (model.meta.eyePitchDeg || -10));
-  camera.position.set(e.x, e.y + 0.0, e.z);
+  camera.position.copy(model.object3d.localToWorld(e.clone()));
   const dir = new THREE.Vector3(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
   camera.lookAt(camera.position.clone().add(dir));
   camera.fov = num('fov', model.meta.fovDeg || 60); camera.near = 0.02; camera.updateProjectionMatrix();
@@ -220,23 +220,30 @@ function setView(v) {
 }
 
 let spin = false;
+let curId = id;
+async function loadModel(newId) {
+  if (model) { model.dispose(); model = null; }
+  curId = newId;
+  model = await loadAircraftModel(newId, engine);
+  aircraft.position.set(0, 0, 0);
+  aircraft.add(model.object3d);
+  const R = model.meta.extra?.shadowRadius || (newId === 'a320' ? 30 : 14);
+  Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 200 });
+  sun.shadow.camera.updateProjectionMatrix();
+  const box = new THREE.Box3();
+  model.groups.exterior.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox); } });
+  aircraft.position.y = -box.min.y;
+  model.object3d.updateMatrixWorld(true);
+  sim.model = model;
+}
 async function main() {
   try {
-    model = await loadAircraftModel(id, engine);
-    aircraft.add(model.object3d);
-    // sun shadow frustum around the aircraft
-    const R = model.meta.extra?.shadowRadius || (id === 'a320' ? 30 : 14);
-    Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 200 });
-    sun.shadow.camera.updateProjectionMatrix();
-    // put the wheels on the ground: lowest point of the exterior at rest
-    const box = new THREE.Box3();
-    model.groups.exterior.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox); } });
-    aircraft.position.y = -box.min.y;
-    model.object3d.updateMatrixWorld(true);
+    await loadModel(id);
     buildUI();
     setView(view);
-    sim.model = model; sim.setView = setView; sim.player = player; sim.setTime = setTime;
+    sim.setView = setView; sim.player = player; sim.setTime = setTime;
     sim.look = (yaw, pitch) => { Q.set('look', `${yaw},${pitch}`); if (view === 'cockpit') cockpitCamera(); };
+    sim.switchAircraft = async (nid, v = 'front34') => { Q.delete('look'); await loadModel(nid); setView(v); };
   } catch (e) {
     console.error('[M-viewer] load failed', e);
     sim.loadErrors.push({ module: 'M', message: String(e?.message || e), stack: e?.stack });
@@ -251,13 +258,13 @@ async function main() {
     try {
       if (spin && view !== 'cockpit') { const a = dt * 0.25; const p = camera.position.clone().sub(controls.target); p.applyAxisAngle(new THREE.Vector3(0, 1, 0), a); camera.position.copy(controls.target).add(p); camera.lookAt(controls.target); }
       if (view !== 'cockpit') controls.update();
-      model.update(player, dt);
+      if (model) model.update(player, dt);
     } catch (e) { if (engine.errors.length < 5) { console.error(e); engine.errors.push({ where: 'model.update', message: String(e?.message || e), stack: e?.stack }); } }
     renderer.info.reset();
     composer.render(dt);
     if (++frames % 20 === 0 && !statsEl.classList.contains('hidden')) {
       const i = renderer.info;
-      statsEl.textContent = `${id}  calls ${i.render.calls}  tris ${(i.render.triangles / 1000).toFixed(0)}k  bones ${model.stats.bones}  meshes ${model.stats.meshes}  view ${view}`;
+      statsEl.textContent = `${id}  calls ${i.render.calls}  tris ${(i.render.triangles / 1000).toFixed(0)}k  bones ${model?.stats.bones}  meshes ${model?.stats.meshes}  view ${view}`;
     }
   };
   requestAnimationFrame(loop);

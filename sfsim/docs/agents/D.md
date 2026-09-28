@@ -97,19 +97,38 @@ shadow cascades and post):
 | Golden Gate Park 800 ft 11:00 | 112 | 2.46 M | 188 | 155 k + 14.6 k | 196 / 6.9 M ¹ |
 | Church St street level 11:00 | 164 | 2.71 M | 240 | 100 k + 2.5 k | 198 / 3.6 M |
 | SoMa 3,000 ft 21:30 (night) | 147 | 1.83 M | 306 (incl. 147 light sprites) | 15 k | 237 / 2.2 M |
+| **all modules** downtown 1,500 ft 15:00 (E landmarks, clouds, …) | 134 of 149 | 1.94 M | 177 | 14 k | 264 / 2.5 M |
+| **all modules** Sanchez St street level | 166 | 2.58 M | 242 | 105 k + 1 k | 221 / 3.3 M |
+| **all modules** SoMa 3,000 ft 21:30 | 146 of 185 | 2.03 M | 320 (incl. lights + pools) | 15 k | 312 / 2.5 M |
 ¹ the near-tree set was drawn in all shadow cascades; fixed afterwards (near radius 150 + 300 × treeDensity m,
 shadow casters only within 260 m).
-* Builds: 2 workers, 4–110 ms per node off-thread; results integrated ≤ 2 per frame (12 in `test=1`).
+City draw calls are counted over all shown nodes; three.js frustum culling removes most of them (whole frame incl.
+terrain/water/sky/shadows/post stayed at 196–315 calls). Worst city triangle load seen: 2.7 M (all nodes, no culling)
+≤ 3.5 M budget.
+* Builds: 2 workers, 4–110 ms per node off-thread; results integrated ≤ 2 per frame (12 in `test=1`); a node loads
+  its A2 tiles 4 at a time. Under SwiftShader (seconds per frame, all modules) the full 20 km set takes > 3 min to
+  stream, so `waitIdle(180000)` may return false with the far ring still arriving (near/mid tiers are prioritised).
 * `update()` CPU (EMA, SwiftShader machine under load, while streaming): 1.5–3.5 ms; steady state is a loop over
   ~150 nodes (+ a near-tree refill every ≥ 0.5 s / 45 m of travel).
 * GPU memory: ~39 B/vertex; downtown far node (16 tiles) 10.5 MB, dense near tile ~4.7 MB; CPU copies released.
+
+## Screenshots (`shots/D/`, 960×540, SwiftShader)
+`01_downtown_1500` (first version), `02_mission_400`, `03_ggp_800`, `04_street` (Church St, park trees),
+`05_soma_night_3000`, `06_downtown_golden_all` + `07_downtown_1500_all` + `08_street_sanchez` + `09_soma_night_all`
+(all modules: E's Bay Bridge / Oracle Park replace A2's placeholders through exclusions), `10_mission_cityonly`
+(`only=city`: no terrain → A2 roof colours, no procedural trees). Re-run: `tools/D/shot.sh name "x,y,z" "x,y,z" hour`
+or `node tools/shot.mjs … --steps tools/D/steps_b.json`.
 
 ## Known issues / TODO
 * Main-thread fallback builds a whole node per frame (not time-sliced to 4 ms) — only used if workers are blocked.
 * A2 decodes tiles on the main thread (5–40 ms per dense tile) — hitches while streaming fast; a decode in the
   worker would need A2's decoder to be importable there.
 * No A2 roof meshes yet (flag `mesh` set, no arrays) — parametric roofs over the oriented box only.
-* Bridge towers present in A2's buildings (Bay Bridge) show as boxes unless E registers exclusions.
+* Bridge towers present in A2's buildings (Bay Bridge) show as boxes unless E registers exclusions (E does).
+* Night: walls/roofs stay fairly readable because of R's night ambient boost + exposure 14; lit windows are
+  0.09 HDR (low end of R's table) with a darker distant average to avoid a glowing grey city.
+* Procedural tree fill relies on A1's canopy mask (8 m/px): parks/forest are right, individual street trees are
+  approximate; A2's LiDAR trees replace the fill automatically per tile when present.
 * Not done: piers/wharves (imagery shows them flat), A2 roof meshes, bay-window geometry on row houses.
 
 ## Credits

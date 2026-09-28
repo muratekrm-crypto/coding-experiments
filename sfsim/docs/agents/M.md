@@ -9,7 +9,7 @@
 
 | aircraft | exterior tris / meshes | cockpit tris / meshes | bones (animated FG groups) | size (glb) |
 |---|---|---|---|---|
-| C172P (c172p-team) | 45.3k / 34 | 80.6k / 98 | 222 | 2.1 + 3.8 MB |
+| C172P (c172p-team) | 45.3k / 34 | 86.4k / 98 | 222 | 2.1 + 3.9 MB |
 | A320-214 CFM, **Delta N347NW** | 102k / 20 | 174k / 80 (meshopt-simplified from 415k) | 1,273 | 2.1 + 3.1 MB |
 | F-16CJ block 52, USAF 91-0343 (52FW/480FS) | 41.5k / 47 | 116k / 63 (atlased from 156) | 123 | 1.4 + 2.1 MB |
 Total ≈ 15 MB (budget 25). Draw calls ≤ ~135 per aircraft incl. cockpit; the cockpit group is hidden beyond
@@ -85,6 +85,18 @@ diffuse/alpha), textranslate, texrotate, blend, alpha-test. `setView('cockpit')`
 &gear=1&rpm=2300&thr=.8&ail=.3&elev=-.2&rud=0&sb=0&ab=1&n1=35&look=yaw,pitch&ui=0`. Sliders for surfaces,
 flaps, gear, speedbrake, throttle/rpm/N1, IAS/alt/attitude/heading/VS, time of day, light toggles.
 Shots in `shots/M/`.
+
+## Screenshots (shots/M/)
+`c172p_02_front34`, `c172p_04_nose` (prop disc), `c172p_09_cockpit`, `a320_01_front34`, `a320_05_cockpit` (PFD/ND/E/WD/SD/ISIS),
+`a320_06_night` (landing/taxi pools, beacon/strobes), `f16_01_rear34_ab` (afterburner), `f16_02_cockpit` (HUD/MFD),
+`int_a320_chase` (full sim with P/R/H: `ok: true`). Integration: `/?autostart=1&test=1&only=none&aircraft=a320&camera=chase`
+→ ok: true (196 draw calls incl. shadows).
+
+## Gotchas for converter users
+* Properties outside `dynamic` fold to their FG default (0/false). FG models often *expect* Nasal-initialised values
+  (e.g. C172 `sim/model/hide-yoke-alpha` = 1, crew poses) — put those in `static_props` / `static_props_from`, or the
+  parts vanish (material alpha 0) or stand in default poses.
+* MP generic properties (`sim/multiplay/generic/*`) must be mapped with `prop_map` (A320 surfaces use them).
 
 ## Known gaps / next steps
 * No texture atlas for lightmapped instruments (C172 cockpit 98 draw calls); MCDU/DCDU are static textures.

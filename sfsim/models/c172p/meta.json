@@ -236,11 +236,11 @@
  ],
  "files": {
   "model.glb": 2084880,
-  "cockpit.glb": 3789968
+  "cockpit.glb": 3856732
  },
  "triangles": {
   "exterior": 45321,
-  "cockpit": 80596
+  "cockpit": 86380
  },
  "bones": 222,
  "states": 57,

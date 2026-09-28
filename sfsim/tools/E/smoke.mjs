@@ -32,3 +32,7 @@ console.log('probe leg', probe(-8616.5, 150, -9881.3), 'cable mid', probe(-8689.
 console.log('ground on deck', JSON.stringify(engine.world.getGround(-8690, -10520, 200)));
 // lane continuity check: max gap between consecutive points per lane
 for (const l of lanes) { let mg = 0, my = [Infinity, -Infinity]; for (const pl of l.lanes) for (let i = 1; i < pl.length; i++) { mg = Math.max(mg, Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][2] - pl[i - 1][2])); my[0] = Math.min(my[0], pl[i][1]); my[1] = Math.max(my[1], pl[i][1]); } console.log('lane', l.name, 'max gap', mg.toFixed(0), 'y', my.map((v) => v.toFixed(1)).join('..')); }
+// Bay Bridge probes: W2 tower leg (t = +10) at 120 m, SAS tower, deck from below, clear air
+const W2 = [-513.36, -7298.02], dir = [0.647916, -0.761712], rt = [-dir[1], dir[0]];
+console.log('bay tower', probe(W2[0] + rt[0] * 10, 120, W2[1] + rt[1] * 10), 'sas', probe(1894.9, 100, -10018.6), 'bay deck below', probe(W2[0] + dir[0] * 350, 55, W2[1] + dir[1] * 350), 'bay air', probe(W2[0] + dir[0] * 350, 120, W2[1] + dir[1] * 350));
+console.log('ground upper', engine.world.getGround(W2[0] + dir[0] * 350, W2[1] + dir[1] * 350, 200).height.toFixed(1), 'lower', engine.world.getGround(W2[0] + dir[0] * 350, W2[1] + dir[1] * 350, 65).height.toFixed(1));

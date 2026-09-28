@@ -61,7 +61,9 @@
   "sim/rendering/shaders/skydome": true,
   "sim/rendering/shaders/model": 1,
   "sim/rendering/rembrandt/enabled": false,
-  "sim/rendering/als-secondary-lights/use-landing-light": false
+  "sim/rendering/als-secondary-lights/use-landing-light": false,
+  "sim/model/hide-yoke": false,
+  "sim/model/hide-yoke-alpha": 1.0
  },
  "dynamic": [
   "surface-positions/",

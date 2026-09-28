@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 export class AfterburnerFlame {
-  constructor(parent, { pos = [0, 0, 5.4], radius = 0.42, length = 4.2 } = {}) {
+  constructor(parent, { pos = [0, 0, 5.4], radius = 0.4, length = 3.3 } = {}) {
     const geo = new THREE.CylinderGeometry(radius * 0.35, radius, length, 32, 24, true);
     geo.translate(0, -length / 2, 0);
     geo.rotateX(-Math.PI / 2);                  // axis -> +Z (aft), apex at z = length
@@ -31,10 +31,10 @@ export class AfterburnerFlame {
           float rim = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.2);
           float core = (1.0 - rim) * (1.0 - z);
           float fall = pow(1.0 - z, 1.6);
-          vec3 hot = vec3(1.0, 0.75, 0.45), blue = vec3(0.35, 0.55, 1.0);
+          vec3 hot = vec3(1.0, 0.55, 0.22), blue = vec3(0.3, 0.45, 1.0);
           vec3 col = mix(hot, blue, core * 0.7) * (0.6 + 0.8 * n) * diamonds;
           float a = uI * fall * (0.35 + 0.65 * (1.0 - rim));
-          gl_FragColor = vec4(col * a * 18.0, 1.0);
+          gl_FragColor = vec4(col * a * 6.0, 1.0);
         }`,
     });
     this.mesh = new THREE.Mesh(geo, mat);

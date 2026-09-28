@@ -60,10 +60,10 @@ export class AircraftLights {
         this.group.add(sl, sl.target);
         it.spot = sl; nspots++;
         // faint beam cone (visible in haze / at night)
-        const len = Math.min(60, (d.range || 600) * 0.1), rad = Math.tan(THREE.MathUtils.degToRad(d.angle || 14)) * len;
+        const len = Math.min(25, (d.range || 600) * 0.04), rad = Math.tan(THREE.MathUtils.degToRad(d.angle || 14)) * len;
         const cg = new THREE.ConeGeometry(rad, len, 24, 1, true);
         cg.translate(0, -len / 2, 0);
-        cg.rotateX(-Math.PI / 2);        // cone axis -> -Z... then orient to dir
+        cg.rotateX(Math.PI / 2);         // apex at origin, opening towards -Z; then oriented to dir
         const cm = new THREE.ShaderMaterial({
           uniforms: { uColor: { value: new THREE.Color(1, 0.95, 0.85) }, uI: { value: 0 }, uLen: { value: len } },
           vertexShader: `varying float vD; varying vec3 vN; varying vec3 vV; uniform float uLen;
@@ -78,7 +78,7 @@ export class AircraftLights {
             void main(){
               #include <logdepthbuf_fragment>
               float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.5);
-              float a = uI * (1.0 - vD) * (1.0 - vD) * edge * 0.06; gl_FragColor = vec4(uColor * a, 1.0); }`,
+              float a = uI * (1.0 - vD) * (1.0 - vD) * edge * 0.005; gl_FragColor = vec4(uColor * a, 1.0); }`,
           transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
         });
         const cone = new THREE.Mesh(cg, cm);

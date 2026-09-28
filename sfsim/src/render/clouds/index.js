@@ -98,7 +98,8 @@ class CloudSystem {
   // ------------------------------------------------------------------ setup
   async init(onProgress) {
     const engine = this.engine, r = engine.renderer;
-    this.setQualityName(engine.settings.get('clouds'), false);
+    const pickQuality = () => engine.params?.clouds || engine.settings.get('clouds');   // ?clouds= overrides (tests)
+    this.setQualityName(pickQuality(), false);
     onProgress?.(0.1, 'clouds');
     const t0 = performance.now();
     this.noise = createNoiseTextures(r, { baseSize: this.q.baseSize });
@@ -147,7 +148,7 @@ class CloudSystem {
     if (engine.pipeline?.addPass) {
       engine.pipeline.addPass({ name: 'clouds', stage: 'volumetrics', order: 0, render: (renderer, ctx) => this._render(renderer, ctx) });
     } else console.warn('[clouds] no render pipeline: volumetric clouds disabled (weather still active)');
-    engine.events.on('settings', ({ key }) => { if (key === 'clouds' || key === 'quality') this.setQualityName(engine.settings.get('clouds')); });
+    engine.events.on('settings', ({ key }) => { if (key === 'clouds' || key === 'quality') this.setQualityName(pickQuality()); });
     engine.events.on('spawn', () => { if (this.k < 1) { Object.assign(this.cur, this.to); this.k = 1; this._writeEnv(); } this.accum = 0; });
     this.gpu = true;
     onProgress?.(1, 'clouds');
