@@ -1,0 +1,1960 @@
+{
+ "id": "1916-09",
+ "title": {
+  "en": "The Tanks",
+  "tr": "Tanklar"
+ },
+ "grade": "overcast",
+ "poster": 36.7,
+ "cast": {
+  "officer": {
+   "name": {
+    "en": "British officer",
+    "tr": "İngiliz subay"
+   },
+   "coat": "#6f6446",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "low",
+   "breeches": true,
+   "puttees": "#6a5e42",
+   "hat": "peaked",
+   "hatColor": "#6f6446",
+   "mustache": "toothbrush",
+   "left": "lamp"
+  },
+  "crew": {
+   "name": {
+    "en": "Tank crewman",
+    "tr": "Tank mürettebatı"
+   },
+   "coat": "#6f6446",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "low",
+   "puttees": "#6a5e42",
+   "hat": "pilot",
+   "hatColor": "#4a3a2a",
+   "mustache": "none",
+   "stubble": 0.4
+  },
+  "tommy": {
+   "ref": "soldier-british"
+  },
+  "fritz": {
+   "ref": "soldier-german"
+  },
+  "fritz14": {
+   "ref": "soldier-german-1914",
+   "hatColor": "#8a8468"
+  },
+  "bearer": {
+   "ref": "soldier-british",
+   "name": {
+    "en": "Stretcher-bearer",
+    "tr": "Sedyeci"
+   },
+   "right": null,
+   "pack": null
+  },
+  "civ": {
+   "ref": "civilian",
+   "name": {
+    "en": "Londoner",
+    "tr": "Londralı"
+   }
+  }
+ },
+ "sources": [
+  "War diary, 15th Battalion, Hampshire Regiment, 15 September 1916 (quoted by the Tank Museum)",
+  "Newspaper version of an air report, September 1916 (quoted by the Library of Congress and Spartacus Educational)"
+ ],
+ "shots": [
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "battlefield",
+    "ground": "somme",
+    "time": "night",
+    "weather": "overcast",
+    "craters": 160,
+    "smoke": false,
+    "wire": [],
+    "moon": 1.6,
+    "sunDir": [
+     0.1,
+     0.12,
+     -1
+    ],
+    "clear": [
+     [
+      0,
+      0,
+      16
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "tank",
+     "id": "ta",
+     "mark": "I",
+     "path": [
+      [
+       -2,
+       1.5
+      ],
+      [
+       22,
+       1.5
+      ]
+     ],
+     "speed": 1.1
+    },
+    {
+     "type": "tank",
+     "id": "tb",
+     "mark": "I",
+     "female": true,
+     "path": [
+      [
+       -22,
+       -8
+      ],
+      [
+       10,
+       -8
+      ]
+     ],
+     "speed": 1.1
+    }
+   ],
+   "actors": [
+    {
+     "id": "officer",
+     "at": [
+      3.5,
+      3.2
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         11.5,
+         3.2
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 600,
+     "span": 1400,
+     "n": 50,
+     "glow": 2.6
+    }
+   ],
+   "exposure": 1.3,
+   "cam": {
+    "type": "keys",
+    "on": "ta",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4,
+       0.5,
+       10.5
+      ],
+      "look": [
+       3.8,
+       1,
+       -4
+      ],
+      "fov": 44
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       4.3,
+       0.5,
+       10.2
+      ],
+      "look": [
+       5.2,
+       1,
+       -4
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 3.6,
+    "en": "The Tanks",
+    "tr": "Tanklar",
+    "sub": {
+     "en": "The Somme, night of 14–15 September 1916",
+     "tr": "Somme, 14'ü 15 Eylül 1916'ya bağlayan gece"
+    }
+   },
+   "subs": [
+    {
+     "t": 4.1,
+     "d": 3.2,
+     "who": "narrator",
+     "en": "Forty-nine tanks had been earmarked for the attack.",
+     "tr": "Taarruz için kırk dokuz tank ayrılmıştı."
+    }
+   ],
+   "in": "fade",
+   "key": {
+    "on": "officer",
+    "side": "right",
+    "angle": 40,
+    "elev": -10,
+    "power": 3,
+    "color": "#ffb070"
+   }
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "battlefield",
+    "ground": "somme",
+    "time": "night",
+    "weather": "overcast",
+    "craters": 160,
+    "smoke": false,
+    "wire": [],
+    "moon": 1.6,
+    "sunDir": [
+     -0.62,
+     0.15,
+     -0.78
+    ],
+    "clear": [
+     [
+      0,
+      0,
+      16
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "tank",
+     "id": "tc",
+     "mark": "I",
+     "at": [
+      0,
+      -1
+     ],
+     "face": 30,
+     "tilt": [
+      14,
+      7
+     ],
+     "exhaust": false
+    }
+   ],
+   "actors": [
+    {
+     "id": "c1",
+     "as": "crew",
+     "at": [
+      2.4,
+      1.2
+     ],
+     "face": -125,
+     "pose": "stand",
+     "lookAt": "tc"
+    },
+    {
+     "id": "c2",
+     "as": "crew",
+     "at": [
+      3.2,
+      0.3
+     ],
+     "face": -110,
+     "pose": "hips_hands",
+     "lookAt": "tc"
+    },
+    {
+     "id": "c3",
+     "as": "crew",
+     "at": [
+      1.6,
+      2.2
+     ],
+     "face": -140,
+     "pose": "slump",
+     "lookAt": "tc"
+    }
+   ],
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 600,
+     "span": 1400,
+     "n": 50,
+     "glow": 2.6
+    }
+   ],
+   "exposure": 1.4,
+   "cam": {
+    "type": "keys",
+    "on": "tc",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4.8,
+       0.6,
+       5
+      ],
+      "look": [
+       0,
+       1.1,
+       -1.2
+      ],
+      "fov": 42
+     },
+     {
+      "t": 5.4,
+      "pos": [
+       4.5,
+       0.6,
+       4.6
+      ],
+      "look": [
+       0,
+       1.1,
+       -1.2
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.7,
+     "who": "narrator",
+     "en": "In the dark some broke down; others slid into shell holes and stuck.",
+     "tr": "Karanlıkta bazıları arızalandı, bazıları da mermi çukurlarına kayıp saplandı."
+    }
+   ]
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "battlefield",
+    "ground": "somme",
+    "time": "night",
+    "weather": "overcast",
+    "craters": 160,
+    "smoke": false,
+    "wire": [],
+    "moon": 1.6,
+    "sunDir": [
+     0.6,
+     0.12,
+     -1
+    ],
+    "clear": [
+     [
+      0,
+      0,
+      16
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "tank",
+     "id": "tk",
+     "mark": "I",
+     "at": [
+      0,
+      -0.5
+     ],
+     "face": 90,
+     "crewOnTop": true
+    }
+   ],
+   "actors": [
+    {
+     "id": "c1",
+     "as": "crew",
+     "at": [
+      0.9,
+      2.1
+     ],
+     "face": 160,
+     "pose": "stand",
+     "lookAt": [
+      0.2,
+      2.8,
+      -0.5
+     ]
+    },
+    {
+     "id": "c2",
+     "as": "crew",
+     "at": [
+      -0.6,
+      2.3
+     ],
+     "face": 190,
+     "pose": "hips_hands"
+    },
+    {
+     "id": "c3",
+     "as": "crew",
+     "at": [
+      2.3,
+      2
+     ],
+     "face": 210,
+     "pose": "crouch"
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      0.3,
+      3.4,
+      -1.1
+     ],
+     "n": 24,
+     "spread": 0.5,
+     "rise": 1.4,
+     "opacity": 0.35,
+     "life": 5
+    },
+    {
+     "type": "gunline",
+     "dist": 600,
+     "span": 1400,
+     "n": 50,
+     "glow": 2.6
+    }
+   ],
+   "key": {
+    "on": "c1",
+    "side": "left",
+    "angle": 35,
+    "elev": 35,
+    "power": 8,
+    "color": "#ff9a4a"
+   },
+   "exposure": 1.3,
+   "cam": {
+    "type": "keys",
+    "on": "c1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.6,
+       1.45,
+       4.8
+      ],
+      "look": [
+       0.5,
+       1.4,
+       1.2
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.6,
+      "pos": [
+       1.5,
+       1.45,
+       4.4
+      ],
+      "look": [
+       0.5,
+       1.45,
+       1.2
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.9,
+     "who": "narrator",
+     "en": "Each Mark I carried eight men, shut in with the heat, the din and the fumes of its engine.",
+     "tr": "Her Mark I'in içinde, motorun sıcağı, gürültüsü ve dumanıyla birlikte kapatılmış sekiz kişi vardı."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 4.4,
+   "set": {
+    "type": "trench",
+    "time": "dawn",
+    "weather": "fog",
+    "army": "british",
+    "ground": "somme",
+    "ladders": true
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "british16"
+     ],
+     "n": 6,
+     "area": [
+      -4.2,
+      -0.95,
+      -1.2,
+      -0.8
+     ],
+     "face": 180
+    }
+   ],
+   "actors": [
+    {
+     "id": "t1",
+     "as": "tommy",
+     "at": [
+      0.4,
+      -0.85
+     ],
+     "face": 180,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 1.3,
+       "gesture": "flinch"
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "as": "tommy",
+     "at": [
+      1.7,
+      -0.85
+     ],
+     "face": 185,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 1.4,
+       "gesture": "flinch"
+      }
+     ]
+    },
+    {
+     "id": "t3",
+     "as": "tommy",
+     "at": [
+      2.9,
+      -0.85
+     ],
+     "face": 175,
+     "pose": "rifle_port"
+    }
+   ],
+   "fx": [
+    {
+     "type": "barrage",
+     "area": [
+      -100,
+      -260,
+      100,
+      -120
+     ],
+     "n": 12,
+     "t0": 1.1,
+     "span": 3.2,
+     "size": 2.2,
+     "flash": 0.12,
+     "shake": 0.3
+    }
+   ],
+   "in": "fade",
+   "cam": {
+    "type": "keys",
+    "on": "t1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4.2,
+       0.05,
+       0.35
+      ],
+      "look": [
+       -1.5,
+       0.3,
+       -0.7
+      ],
+      "fov": 44
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       4,
+       0.08,
+       0.33
+      ],
+      "look": [
+       -1.5,
+       0.35,
+       -0.7
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 2.6,
+     "who": "caption",
+     "en": "06:20, 15 September. Zero hour.",
+     "tr": "15 Eylül, saat 06.20. Taarruz anı."
+    }
+   ]
+  },
+  {
+   "dur": 7.5,
+   "set": {
+    "type": "battlefield",
+    "ground": "somme",
+    "time": "dawn",
+    "weather": "overcast",
+    "fogAmount": 0,
+    "craters": 200,
+    "wire": [],
+    "smoke": true,
+    "clear": [
+     [
+      1,
+      0,
+      12
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "tank",
+     "id": "td",
+     "mark": "I",
+     "path": [
+      [
+       1,
+       3
+      ],
+      [
+       1,
+       -9
+      ]
+     ],
+     "speed": 1.3,
+     "ground": true
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "british16"
+     ],
+     "n": 20,
+     "area": [
+      -12,
+      11,
+      12,
+      15
+     ],
+     "face": 180,
+     "mode": "walk",
+     "pose": "rifle_port",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -10
+      ]
+     ],
+     "speed": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "type": "creeping",
+     "t0": 0,
+     "dur": 9,
+     "from": -28,
+     "to": -46,
+     "x0": -70,
+     "x1": -9,
+     "rate": 4,
+     "depth": 6,
+     "size": 1.6
+    },
+    {
+     "type": "creeping",
+     "t0": 0.4,
+     "dur": 9,
+     "from": -28,
+     "to": -46,
+     "x0": 9,
+     "x1": 70,
+     "rate": 4,
+     "depth": 6,
+     "size": 1.6
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "td",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.2,
+       1,
+       9
+      ],
+      "look": [
+       0,
+       0.5,
+       -14
+      ],
+      "fov": 44
+     },
+     {
+      "t": 7.5,
+      "pos": [
+       3,
+       1,
+       7.2
+      ],
+      "look": [
+       0,
+       0.5,
+       -18
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.7,
+     "who": "narrator",
+     "en": "Thirty-two tanks reached the start line. About eighteen went into action, most of them alone or in pairs.",
+     "tr": "Başlangıç hattına otuz iki tank ulaştı. On sekiz kadarı çarpışmaya girdi; çoğu tek başına ya da ikişer ikişer."
+    }
+   ],
+   "grade": "dawn"
+  },
+  {
+   "dur": 8.6,
+   "set": {
+    "type": "trench",
+    "time": "dawn",
+    "weather": "overcast",
+    "fogAmount": 0,
+    "army": "german",
+    "ground": "somme"
+   },
+   "props": [
+    {
+     "type": "tank",
+     "id": "te",
+     "mark": "I",
+     "path": [
+      [
+       2.2,
+       -15
+      ],
+      [
+       1.5,
+       -6.5
+      ]
+     ],
+     "speed": 1,
+     "fire": [
+      3,
+      6.2
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "g1",
+     "as": "fritz",
+     "at": [
+      0.3,
+      -1.05
+     ],
+     "face": 180,
+     "pose": "rifle_aim"
+    },
+    {
+     "id": "g2",
+     "as": "fritz14",
+     "at": [
+      -1.3,
+      -1.05
+     ],
+     "face": 185,
+     "pose": "stand",
+     "lookAt": "te"
+    },
+    {
+     "id": "g3",
+     "as": "fritz",
+     "at": [
+      1.8,
+      -1.05
+     ],
+     "face": 175,
+     "pose": "rifle_aim"
+    }
+   ],
+   "fx": [
+    {
+     "type": "embers",
+     "at": [
+      1.7,
+      1.4,
+      -7.4
+     ],
+     "box": [
+      3,
+      1.6,
+      1.5
+     ],
+     "n": 30,
+     "color": 16769184
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "g1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3,
+       0.8,
+       0.2
+      ],
+      "look": [
+       -0.3,
+       0.9,
+       -12
+      ],
+      "fov": 42
+     },
+     {
+      "t": 8.6,
+      "pos": [
+       2.9,
+       0.8,
+       0.2
+      ],
+      "look": [
+       0.3,
+       1.2,
+       -12
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.9,
+     "who": "narrator",
+     "en": "No soldier had ever faced such a machine. Rifle and machine-gun bullets sparked off its armour plate.",
+     "tr": "Hiçbir asker daha önce böyle bir makineyle karşılaşmamıştı. Tüfek ve makineli tüfek mermileri zırhından kıvılcım saçarak sekiyordu."
+    }
+   ],
+   "grade": "dawn"
+  },
+  {
+   "dur": 3.6,
+   "set": {
+    "type": "trench",
+    "time": "dawn",
+    "weather": "overcast",
+    "fogAmount": 0,
+    "army": "german",
+    "ground": "somme"
+   },
+   "props": [
+    {
+     "type": "tank",
+     "id": "tf",
+     "mark": "I",
+     "path": [
+      [
+       0.5,
+       -8
+      ],
+      [
+       0.5,
+       4
+      ]
+     ],
+     "speed": 1.5
+    }
+   ],
+   "actors": [
+    {
+     "id": "g2",
+     "as": "fritz14",
+     "at": [
+      -1.2,
+      0.1
+     ],
+     "face": -90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.6,
+       "run": [
+        [
+         -7,
+         0.1
+        ]
+       ],
+       "speed": 3
+      }
+     ]
+    },
+    {
+     "id": "g3",
+     "as": "fritz",
+     "at": [
+      -2.4,
+      0.2
+     ],
+     "face": -90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.3,
+       "run": [
+        [
+         -9,
+         0.2
+        ]
+       ],
+       "speed": 3
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "tf",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.4,
+       -0.6,
+       0.3
+      ],
+      "look": [
+       0.3,
+       1.6,
+       -3
+      ],
+      "fov": 46
+     },
+     {
+      "t": 3.6,
+      "pos": [
+       3.2,
+       -0.6,
+       0.3
+      ],
+      "look": [
+       0.4,
+       2.4,
+       -1
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "out": "fade",
+   "grade": "dawn"
+  },
+  {
+   "dur": 8.5,
+   "set": {
+    "type": "street",
+    "style": "village",
+    "time": "day",
+    "weather": "overcast",
+    "ruin": 0.7,
+    "clutter": 0.6,
+    "wires": false,
+    "tram": false
+   },
+   "props": [
+    {
+     "type": "tank",
+     "id": "d17",
+     "mark": "I",
+     "marking": "D17",
+     "path": [
+      [
+       -13,
+       0.4
+      ],
+      [
+       6,
+       0.4
+      ]
+     ],
+     "speed": 1.2
+    },
+    {
+     "type": "rubble",
+     "at": [
+      -4,
+      -3.8
+     ]
+    },
+    {
+     "type": "rubble",
+     "at": [
+      -12,
+      4.2
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "t1",
+     "as": "tommy",
+     "at": [
+      -22,
+      1.4
+     ],
+     "face": 90,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -12,
+         1.4
+        ]
+       ],
+       "speed": 1.2
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "as": "tommy",
+     "at": [
+      -23.5,
+      -0.2
+     ],
+     "face": 90,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -13.5,
+         -0.2
+        ]
+       ],
+       "speed": 1.2
+      }
+     ]
+    },
+    {
+     "id": "t3",
+     "as": "tommy",
+     "at": [
+      -25,
+      1
+     ],
+     "face": 90,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -15,
+         1
+        ]
+       ],
+       "speed": 1.2
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -10,
+      6,
+      -12
+     ],
+     "n": 40,
+     "spread": 6,
+     "rise": 1.4,
+     "opacity": 0.5,
+     "life": 12
+    },
+    {
+     "type": "ash"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "d17",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       8,
+       0.55,
+       -1.4
+      ],
+      "look": [
+       -10,
+       0.9,
+       0.4
+      ],
+      "fov": 40
+     },
+     {
+      "t": 8.5,
+      "pos": [
+       8.6,
+       0.55,
+       -1.5
+      ],
+      "look": [
+       -5,
+       0.9,
+       0.4
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.9,
+     "who": "narrator",
+     "en": "Tank D17, 'Dinnaken', commanded by Second Lieutenant Stuart Hastie, crawled up the main street of Flers with infantry close behind.",
+     "tr": "Asteğmen Stuart Hastie komutasındaki 'Dinnaken' adlı D17 tankı, piyade hemen arkasında, Flers'in ana caddesinde sürünerek ilerledi."
+    }
+   ],
+   "in": "fade",
+   "exposure": 0.75
+  },
+  {
+   "dur": 9.8,
+   "set": {
+    "type": "street",
+    "style": "village",
+    "time": "day",
+    "weather": "overcast",
+    "ruin": 0.7,
+    "clutter": 0.6,
+    "wires": false,
+    "tram": false
+   },
+   "props": [
+    {
+     "type": "tank",
+     "id": "d17",
+     "mark": "I",
+     "marking": "D17",
+     "path": [
+      [
+       -6,
+       0.6
+      ],
+      [
+       6,
+       0.6
+      ]
+     ],
+     "speed": 0.9,
+     "fire": [
+      1.4,
+      4.6
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "t1",
+     "as": "tommy",
+     "at": [
+      -13,
+      1.5
+     ],
+     "face": 90,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -4,
+         1.5
+        ]
+       ],
+       "speed": 0.9
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "as": "tommy",
+     "at": [
+      -14.5,
+      -0.3
+     ],
+     "face": 90,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -5.5,
+         -0.3
+        ]
+       ],
+       "speed": 0.9
+      }
+     ]
+    },
+    {
+     "id": "t3",
+     "as": "tommy",
+     "at": [
+      -16,
+      1.1
+     ],
+     "face": 90,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -7,
+         1.1
+        ]
+       ],
+       "speed": 0.9
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      6,
+      1,
+      -8.5
+     ],
+     "t": 1.6,
+     "size": 3,
+     "flash": 0.2,
+     "shake": 0.4
+    },
+    {
+     "type": "explosion",
+     "at": [
+      9,
+      1,
+      -8.5
+     ],
+     "t": 4.8,
+     "size": 2.5,
+     "flash": 0.15,
+     "shake": 0.3
+    },
+    {
+     "type": "ash"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "t1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -18,
+       1.5,
+       3.4
+      ],
+      "look": [
+       0,
+       1.6,
+       -3
+      ],
+      "fov": 42
+     },
+     {
+      "t": 9.8,
+      "pos": [
+       -12,
+       1.5,
+       3.4
+      ],
+      "look": [
+       4,
+       1.6,
+       -3
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 9,
+     "who": "caption",
+     "en": "“One of the armoured cars did most useful work smashing in the enemy's Strong Points… also gave the men great confidence.” War diary, 15th Hampshire",
+     "tr": "“Zırhlı araçlardan biri düşmanın dayanak noktalarını ezerek son derece yararlı iş gördü… askerlere de büyük güven verdi.” 15. Hampshire harp ceridesi",
+     "src": "War diary, 15th Battalion, Hampshire Regiment, 15 September 1916 (quoted by the Tank Museum)"
+    }
+   ],
+   "exposure": 0.75
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "sky",
+    "altitude": 450,
+    "ground": "front",
+    "time": "day",
+    "weather": "overcast",
+    "clouds": 12
+   },
+   "props": [
+    {
+     "type": "aircraft",
+     "id": "be",
+     "model": "be2c",
+     "markings": "roundel",
+     "path": [
+      [
+       -100,
+       0,
+       0
+      ],
+      [
+       100,
+       0,
+       0
+      ]
+     ],
+     "speed": 30
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "be",
+    "ease": "linear",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -99,
+       2.9,
+       3.4
+      ],
+      "look": [
+       -99.4,
+       2,
+       0
+      ],
+      "fov": 44
+     },
+     {
+      "t": 5.8,
+      "pos": [
+       75,
+       2.9,
+       3.4
+      ],
+      "look": [
+       74.6,
+       2,
+       0
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.1,
+     "who": "narrator",
+     "en": "Overhead, a British airman watched a tank and the troops moving through the village.",
+     "tr": "Yukarıda bir İngiliz havacı, köyün içinden geçen bir tankı ve askerleri izliyordu."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 6.1,
+   "set": {
+    "type": "street",
+    "style": "london",
+    "time": "dusk",
+    "weather": "overcast",
+    "lampsLit": true,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "kiosk",
+     "id": "k",
+     "at": [
+      -1.5,
+      -7.4
+     ]
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 36,
+     "area": [
+      -9,
+      -9.6,
+      7,
+      -5.6
+     ],
+     "face": 200,
+     "mode": "idle",
+     "seed": 5
+    },
+    {
+     "type": "lamppost",
+     "style": "london",
+     "lit": true,
+     "at": [
+      2.5,
+      -6.8
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "l3",
+     "as": "civ",
+     "at": [
+      0.6,
+      -4.9
+     ],
+     "face": 190,
+     "pose": "read",
+     "look": {
+      "right": "paper"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "k",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       5.5,
+       1.3,
+       3.5
+      ],
+      "look": [
+       -1,
+       1.2,
+       -7
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.1,
+      "pos": [
+       5,
+       1.3,
+       2.8
+      ],
+      "look": [
+       -1,
+       1.2,
+       -7
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.3,
+     "who": "caption",
+     "en": "“A tank is walking up the High Street of Flers with the British Army cheering behind.”",
+     "tr": "“Bir tank Flers'in ana caddesinde yürüyor, arkasında İngiliz ordusu tezahürat yapıyor.”",
+     "src": "Newspaper version of an air report, September 1916 (quoted by the Library of Congress and Spartacus Educational)"
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "street",
+    "style": "london",
+    "time": "dusk",
+    "weather": "overcast",
+    "lampsLit": true,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "kiosk",
+     "at": [
+      2,
+      -7.6
+     ]
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 30,
+     "area": [
+      -8,
+      -9.5,
+      8,
+      -5.5
+     ],
+     "face": 20,
+     "mode": "idle",
+     "seed": 3
+    }
+   ],
+   "actors": [
+    {
+     "id": "l1",
+     "as": "civ",
+     "at": [
+      -1.2,
+      -4.8
+     ],
+     "face": 160,
+     "pose": "read",
+     "look": {
+      "right": "paper"
+     }
+    },
+    {
+     "id": "l2",
+     "as": "civ",
+     "at": [
+      0.4,
+      -4.4
+     ],
+     "face": 200,
+     "pose": "read",
+     "look": {
+      "right": "paper",
+      "hat": "flatcap",
+      "mustache": "full"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "l1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.2,
+       1.55,
+       -1
+      ],
+      "look": [
+       -0.6,
+       1.5,
+       -6
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6.6,
+      "pos": [
+       1,
+       1.55,
+       -1.6
+      ],
+      "look": [
+       -0.6,
+       1.5,
+       -6
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.9,
+     "who": "narrator",
+     "en": "That was the newspapers' version of his report. Within days all Britain was talking about tanks.",
+     "tr": "Bu, onun raporunun gazetelerdeki hâliydi. Birkaç gün içinde bütün İngiltere tankları konuşuyordu."
+    }
+   ]
+  },
+  {
+   "dur": 7.1,
+   "set": {
+    "type": "battlefield",
+    "ground": "somme",
+    "time": "dusk",
+    "weather": "clear",
+    "craters": 220,
+    "wire": [],
+    "smoke": true,
+    "trees": 14,
+    "sunDir": [
+     0.25,
+     0.1,
+     -1
+    ],
+    "clear": [
+     [
+      0,
+      -4,
+      12
+     ],
+     [
+      -14,
+      -12,
+      8
+     ]
+    ]
+   },
+   "grade": "dusk",
+   "props": [
+    {
+     "type": "tank",
+     "id": "s1",
+     "mark": "I",
+     "at": [
+      0,
+      -4
+     ],
+     "face": 70,
+     "tilt": [
+      16,
+      -6
+     ],
+     "exhaust": false
+    },
+    {
+     "type": "tank",
+     "id": "s2",
+     "mark": "I",
+     "female": true,
+     "at": [
+      -14,
+      -12
+     ],
+     "face": 120,
+     "tilt": [
+      -4,
+      9
+     ],
+     "exhaust": false,
+     "color": "#2a2622"
+    }
+   ],
+   "actors": [
+    {
+     "id": "c1",
+     "as": "crew",
+     "at": [
+      2.2,
+      -1.6
+     ],
+     "face": 160,
+     "pose": "sit"
+    },
+    {
+     "id": "c2",
+     "as": "crew",
+     "at": [
+      3,
+      -2.4
+     ],
+     "face": 200,
+     "pose": "slump"
+    },
+    {
+     "id": "b1",
+     "as": "bearer",
+     "at": [
+      -8,
+      2
+     ],
+     "face": 90,
+     "pose": "carry",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         1,
+         3
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "as": "bearer",
+     "at": [
+      -10,
+      2
+     ],
+     "face": 90,
+     "pose": "carry",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -1,
+         3
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -14,
+      2,
+      -12
+     ],
+     "n": 30,
+     "spread": 1.5,
+     "rise": 2,
+     "opacity": 0.5,
+     "life": 10
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "s1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       5.5,
+       0.8,
+       7.5
+      ],
+      "look": [
+       -3,
+       1.1,
+       -6
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7.1,
+      "pos": [
+       5.1,
+       0.8,
+       7
+      ],
+      "look": [
+       -3,
+       1.1,
+       -6
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.4,
+     "who": "narrator",
+     "en": "By evening Flers, Courcelette, Martinpuich and High Wood were in British hands. There was no breakthrough.",
+     "tr": "Akşama kadar Flers, Courcelette, Martinpuich ve High Wood İngilizlerin eline geçmişti. Ama yarma olmadı."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 7.8,
+   "set": {
+    "type": "battlefield",
+    "ground": "somme",
+    "time": "dusk",
+    "weather": "clear",
+    "craters": 220,
+    "wire": [],
+    "smoke": true,
+    "trees": 40,
+    "sunDir": [
+     0.25,
+     0.1,
+     -1
+    ],
+    "clear": [
+     [
+      0,
+      -4,
+      12
+     ],
+     [
+      -14,
+      -12,
+      8
+     ]
+    ]
+   },
+   "grade": "dusk",
+   "props": [
+    {
+     "type": "tank",
+     "id": "s1",
+     "mark": "I",
+     "at": [
+      0,
+      -4
+     ],
+     "face": 70,
+     "tilt": [
+      16,
+      -6
+     ],
+     "exhaust": false
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      0,
+      4,
+      -40
+     ],
+     "n": 50,
+     "spread": 20,
+     "rise": 2,
+     "opacity": 0.45,
+     "life": 14
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "s1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       6,
+       2.4,
+       8
+      ],
+      "look": [
+       -2,
+       1.6,
+       -12
+      ],
+      "fov": 44
+     },
+     {
+      "t": 7.8,
+      "pos": [
+       8,
+       16,
+       14
+      ],
+      "look": [
+       -6,
+       0,
+       -50
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.5,
+     "who": "narrator",
+     "en": "Yet Haig asked for many more tanks. Fourteen months later, at Cambrai, they would attack in their hundreds.",
+     "tr": "Yine de Haig çok daha fazla tank istedi. On dört ay sonra Cambrai'de tanklar yüzlercesiyle saldıracaktı."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}

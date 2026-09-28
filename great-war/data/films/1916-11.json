@@ -1,0 +1,1683 @@
+{
+ "id": "1916-11",
+ "title": {
+  "en": "The Old Emperor",
+  "tr": "Yaşlı İmparator"
+ },
+ "grade": "lamp",
+ "poster": 9.4,
+ "cast": {
+  "franzjoseph": {
+   "ref": "franzjoseph",
+   "coat": "#9aa4ae"
+  },
+  "fj1848": {
+   "name": {
+    "en": "Franz Joseph, 1848",
+    "tr": "Franz Joseph, 1848"
+   },
+   "coat": "#e4e0d6",
+   "skirt": "tunic",
+   "belt": "#b08a3a",
+   "collar": "high",
+   "collarColor": "#7a1e22",
+   "epaulettes": true,
+   "trousers": "#6a1e22",
+   "hair": "swept",
+   "hairColor": "#8a6a48",
+   "mustache": "none",
+   "stubble": false,
+   "build": 0.85,
+   "height": 1.72,
+   "face": {
+    "age": 0,
+    "long": 1.04
+   }
+  },
+  "dignitary": {
+   "name": {
+    "en": "Court dignitary",
+    "tr": "Saray ileri geleni"
+   },
+   "coat": "#1a1a20",
+   "skirt": "frock",
+   "collar": "high",
+   "buttons": "single",
+   "buttonColor": "#b08a3a",
+   "mustache": "walrus",
+   "hair": "bald",
+   "hairColor": "#b8b4ac",
+   "face": {
+    "age": 0.7
+   }
+  },
+  "karl": {
+   "ref": "karl",
+   "coat": "#6a6a5c",
+   "hat": "none",
+   "hairColor": "#4a3a2a"
+  },
+  "zita": {
+   "name": {
+    "en": "Zita",
+    "tr": "Zita"
+   },
+   "sex": "f",
+   "coat": "#1a1a1e",
+   "skirt": "dress",
+   "skirtColor": "#1a1a1e",
+   "collar": "high",
+   "hat": "none",
+   "hair": "bun",
+   "hairColor": "#1a1410",
+   "build": 0.85,
+   "face": {
+    "age": 0.1
+   }
+  },
+  "otto": {
+   "name": {
+    "en": "Archduke Otto",
+    "tr": "Arşidük Otto"
+   },
+   "coat": "#e8e4dc",
+   "trousers": "#e8e4dc",
+   "skirt": "jacket",
+   "collar": "low",
+   "hat": "none",
+   "hair": "short",
+   "hairColor": "#b89a6a",
+   "mustache": "none",
+   "stubble": false,
+   "face": {
+    "age": 0
+   }
+  },
+  "doctor": {
+   "name": {
+    "en": "Court physician",
+    "tr": "Saray hekimi"
+   },
+   "coat": "#1c1c20",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "mustache": "full",
+   "beard": "short",
+   "beardColor": "#8a8680",
+   "hairColor": "#8a8680",
+   "glasses": true,
+   "face": {
+    "age": 0.6
+   }
+  },
+  "ketterl": {
+   "name": {
+    "en": "Eugen Ketterl",
+    "tr": "Eugen Ketterl"
+   },
+   "coat": "#1a1a20",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#d8d4c8",
+   "tie": "#101012",
+   "buttons": "double",
+   "buttonColor": "#b08a3a",
+   "mustache": "full",
+   "hair": "parted",
+   "hairColor": "#5a4a3a",
+   "face": {
+    "age": 0.45
+   },
+   "left": "lamp"
+  },
+  "officer": {
+   "name": {
+    "en": "Officer",
+    "tr": "Subay"
+   },
+   "coat": "#6a6a5c",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "epaulettes": true,
+   "tallBoots": true,
+   "hat": "none",
+   "mustache": "full",
+   "hairColor": "#6a6660",
+   "face": {
+    "age": 0.5
+   }
+  },
+  "sentry": {
+   "ref": "soldier-austrian",
+   "name": {
+    "en": "Sentry",
+    "tr": "Nöbetçi"
+   },
+   "skirt": "greatcoat",
+   "coat": "#6a6a5c",
+   "hatColor": "#6a6a5c"
+  },
+  "viennese": {
+   "ref": "worker",
+   "name": {
+    "en": "Viennese",
+    "tr": "Viyanalı"
+   },
+   "hat": "bowler",
+   "coat": "#2a2826"
+  }
+ },
+ "sources": [
+  "Franz Joseph, manifesto 'An Meine Völker!', 28 July 1914: “Ich habe alles geprüft und erwogen”",
+  "Karl I, manifesto 'An Meine Völker!', November 1916"
+ ],
+ "shots": [
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "square",
+    "preset": "ballhausplatz",
+    "time": "day",
+    "weather": "overcast",
+    "clutter": 0,
+    "sides": "EW",
+    "trees": true
+   },
+   "actors": [
+    {
+     "id": "s1",
+     "as": "sentry",
+     "at": [
+      -3.5,
+      -20.5
+     ],
+     "face": 0,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "focal",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -13,
+       0.9,
+       7
+      ],
+      "look": [
+       3,
+       13,
+       -25
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       -12,
+       0.9,
+       5.6
+      ],
+      "look": [
+       3,
+       13,
+       -25
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 3.6,
+    "en": "The Old Emperor",
+    "tr": "Yaşlı İmparator",
+    "sub": {
+     "en": "Schönbrunn Palace, Vienna. 21 November 1916",
+     "tr": "Schönbrunn Sarayı, Viyana. 21 Kasım 1916"
+    }
+   },
+   "in": "fade",
+   "exposure": 0.45
+  },
+  {
+   "dur": 8.6,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "day",
+    "weather": "overcast",
+    "desk": false
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk1",
+     "kind": "writing",
+     "wood": "dark",
+     "at": [
+      0.3,
+      -1.25
+     ]
+    },
+    {
+     "type": "lamp",
+     "id": "lmp",
+     "kind": "green",
+     "at": [
+      0.85,
+      -1.4
+     ],
+     "on": "desk1",
+     "power": 1.5
+    },
+    {
+     "type": "papers",
+     "kind": "files",
+     "at": [
+      -0.25,
+      -1.35
+     ],
+     "on": "desk1",
+     "n": 4,
+     "seed": 5
+    },
+    {
+     "type": "papers",
+     "kind": "stack",
+     "at": [
+      0.55,
+      -1.05
+     ],
+     "on": "desk1",
+     "n": 5
+    },
+    {
+     "type": "clock",
+     "kind": "mantel",
+     "at": [
+      -2.2,
+      -3.6
+     ],
+     "y": 1.2,
+     "time": "15:40"
+    }
+   ],
+   "actors": [
+    {
+     "id": "franzjoseph",
+     "at": [
+      0.3,
+      -1.95
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "acts": [
+      {
+       "t": 4.5,
+       "gesture": "sigh"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "franzjoseph",
+    "angle": 30,
+    "elev": -3,
+    "move": "push",
+    "amount": 0.35
+   },
+   "key": {
+    "on": "franzjoseph",
+    "side": "left",
+    "angle": 50,
+    "elev": 20,
+    "power": 1.4,
+    "color": "#ffd8a0"
+   },
+   "fill": 0.1,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.9,
+     "who": "narrator",
+     "en": "Franz Joseph was 86. He had pneumonia, yet he was still at his desk, reading files as he had done every day for decades.",
+     "tr": "Franz Joseph 86 yaşındaydı. Zatürreye yakalanmıştı ama yine de masasındaydı; on yıllardır her gün yaptığı gibi dosyaları okuyordu."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 4.6,
+   "grade": "sepia",
+   "set": {
+    "type": "room",
+    "style": "palace",
+    "time": "night",
+    "chandelier": "crystal"
+   },
+   "props": [
+    {
+     "type": "candles",
+     "kind": "candelabra",
+     "n": 5,
+     "at": [
+      -1.6,
+      -2.4
+     ],
+     "y": 1.1,
+     "power": 1.3
+    },
+    {
+     "type": "candles",
+     "kind": "candelabra",
+     "n": 5,
+     "at": [
+      1.6,
+      -2.4
+     ],
+     "y": 1.1,
+     "power": 1.3
+    }
+   ],
+   "actors": [
+    {
+     "id": "fj1848",
+     "at": [
+      0,
+      -2.2
+     ],
+     "face": 0,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 1,
+       "pose": "bow",
+       "dur": 1.2
+      }
+     ]
+    },
+    {
+     "id": "d1",
+     "as": "dignitary",
+     "at": [
+      -1.8,
+      -0.2
+     ],
+     "face": 150,
+     "pose": "bow"
+    },
+    {
+     "id": "d2",
+     "as": "dignitary",
+     "at": [
+      1.8,
+      -0.1
+     ],
+     "face": 210,
+     "pose": "bow",
+     "look": {
+      "hair": "parted",
+      "hairColor": "#3a2a1c",
+      "face": {
+       "age": 0.4
+      }
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "fj1848",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.35,
+       1.1,
+       1.4
+      ],
+      "look": [
+       0,
+       1.6,
+       -2.4
+      ],
+      "fov": 40
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       0.3,
+       1.1,
+       0.9
+      ],
+      "look": [
+       0,
+       1.6,
+       -2.4
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.9,
+     "who": "caption",
+     "en": "Olmütz, 2 December 1848. An eighteen-year-old becomes emperor.",
+     "tr": "Olmütz, 2 Aralık 1848. On sekiz yaşında bir genç imparator olur."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 9.2,
+   "grade": "sepia",
+   "set": {
+    "type": "room",
+    "style": "corridor",
+    "time": "night"
+   },
+   "props": [
+    {
+     "type": "portrait",
+     "kind": "uniform",
+     "at": [
+      -1.52,
+      2.6
+     ],
+     "y": 2.1,
+     "face": 90,
+     "seed": 3
+    },
+    {
+     "type": "portrait",
+     "kind": "uniform",
+     "at": [
+      -1.52,
+      -0.4
+     ],
+     "y": 2.1,
+     "face": 90,
+     "seed": 7
+    },
+    {
+     "type": "portrait",
+     "kind": "lady",
+     "at": [
+      -1.52,
+      -3.4
+     ],
+     "y": 2.1,
+     "face": 90,
+     "seed": 2
+    },
+    {
+     "type": "table",
+     "id": "t1",
+     "kind": "console",
+     "w": 0.9,
+     "d": 0.35,
+     "at": [
+      -1.35,
+      2.6
+     ],
+     "face": 90
+    },
+    {
+     "type": "table",
+     "id": "t2",
+     "kind": "console",
+     "w": 0.9,
+     "d": 0.35,
+     "at": [
+      -1.35,
+      -0.4
+     ],
+     "face": 90
+    },
+    {
+     "type": "table",
+     "id": "t3",
+     "kind": "console",
+     "w": 0.9,
+     "d": 0.35,
+     "at": [
+      -1.35,
+      -3.4
+     ],
+     "face": 90
+    },
+    {
+     "type": "candles",
+     "kind": "sticks",
+     "n": 2,
+     "at": [
+      -1.35,
+      2.6
+     ],
+     "on": "t1",
+     "power": 0.8
+    },
+    {
+     "type": "candles",
+     "kind": "sticks",
+     "n": 2,
+     "at": [
+      -1.35,
+      -0.4
+     ],
+     "on": "t2",
+     "power": 0.8
+    },
+    {
+     "type": "candles",
+     "kind": "sticks",
+     "n": 2,
+     "at": [
+      -1.35,
+      -3.4
+     ],
+     "on": "t3",
+     "power": 0.8
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "t2",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.9,
+       1.7,
+       5
+      ],
+      "look": [
+       -1.5,
+       1.9,
+       1.6
+      ],
+      "fov": 40
+     },
+     {
+      "t": 9.2,
+      "pos": [
+       0.9,
+       1.7,
+       -1.4
+      ],
+      "look": [
+       -1.5,
+       1.9,
+       -4.6
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8.4,
+     "who": "narrator",
+     "en": "His brother Maximilian was shot in Mexico. His only son, Rudolf, died by his own hand at Mayerling. His wife Elisabeth was stabbed in Geneva.",
+     "tr": "Kardeşi Maximilian Meksika'da kurşuna dizildi. Tek oğlu Rudolf Mayerling'de kendi canına kıydı. Karısı Elisabeth Cenevre'de bıçaklandı."
+    }
+   ]
+  },
+  {
+   "dur": 5.9,
+   "grade": "sepia",
+   "set": {
+    "type": "street",
+    "style": "vienna",
+    "time": "night",
+    "weather": "rain",
+    "lampsLit": true,
+    "trees": false,
+    "shops": false,
+    "closed": true,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "document",
+     "id": "procl",
+     "upright": true,
+     "at": [
+      -1.2,
+      1.5,
+      -9.93
+     ],
+     "face": 0,
+     "w": 0.62,
+     "doc": {
+      "title": "An Meine Völker!",
+      "body": "…\nIch habe alles geprüft und erwogen.\n…",
+      "signature": "Franz Joseph"
+     }
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker"
+     ],
+     "n": 7,
+     "area": [
+      -3.2,
+      -9.2,
+      0.8,
+      -8.2
+     ],
+     "face": 180,
+     "mode": "idle",
+     "seed": 2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "procl",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2,
+       1.6,
+       -2.5
+      ],
+      "look": [
+       -1.3,
+       1.6,
+       -9.5
+      ],
+      "fov": 42
+     },
+     {
+      "t": 5.9,
+      "pos": [
+       1.5,
+       1.6,
+       -3.5
+      ],
+      "look": [
+       -1.2,
+       1.65,
+       -9.8
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.2,
+     "who": "narrator",
+     "en": "In 1914 his heir was murdered at Sarajevo. The old emperor answered with war.",
+     "tr": "1914'te veliahdı Saraybosna'da öldürüldü. Yaşlı imparator buna savaşla karşılık verdi."
+    }
+   ]
+  },
+  {
+   "dur": 6.3,
+   "grade": "sepia",
+   "set": {
+    "type": "street",
+    "style": "vienna",
+    "time": "night",
+    "weather": "rain",
+    "lampsLit": true,
+    "trees": false,
+    "shops": false,
+    "closed": true,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "document",
+     "id": "procl",
+     "upright": true,
+     "at": [
+      -1.2,
+      1.5,
+      -9.93
+     ],
+     "face": 0,
+     "w": 0.62,
+     "doc": {
+      "title": "An Meine Völker!",
+      "body": "…\nIch habe alles geprüft und erwogen.\n…",
+      "signature": "Franz Joseph"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "procl",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.2,
+       1.8,
+       -8.6
+      ],
+      "look": [
+       -1.2,
+       1.6,
+       -9.93
+      ],
+      "fov": 30
+     },
+     {
+      "t": 6.3,
+      "pos": [
+       -1.2,
+       1.8,
+       -8.8
+      ],
+      "look": [
+       -1.2,
+       1.6,
+       -9.93
+      ],
+      "fov": 30
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.6,
+     "who": "caption",
+     "en": "“I have examined and weighed everything.” Franz Joseph, manifesto ‘To My Peoples’, July 1914",
+     "tr": "“Her şeyi inceledim ve tarttım.” Franz Joseph, ‘Halklarıma’ beyannamesi, Temmuz 1914",
+     "src": "Franz Joseph, manifesto 'An Meine Völker!', 28 July 1914: “Ich habe alles geprüft und erwogen”"
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "room",
+    "style": "corridor",
+    "time": "night"
+   },
+   "actors": [
+    {
+     "id": "doc1",
+     "as": "doctor",
+     "at": [
+      0.55,
+      -3.2
+     ],
+     "face": -60,
+     "pose": "crossed",
+     "lookAt": "doc2"
+    },
+    {
+     "id": "doc2",
+     "as": "doctor",
+     "at": [
+      -0.2,
+      -2.7
+     ],
+     "face": 120,
+     "pose": "speak",
+     "lookAt": "doc1",
+     "look": {
+      "beard": "none",
+      "mustache": "walrus",
+      "glasses": false,
+      "hairColor": "#4a4038"
+     }
+    },
+    {
+     "id": "karl",
+     "at": [
+      -0.75,
+      2.2
+     ],
+     "face": 170,
+     "pose": "behind",
+     "lookAt": [
+      1.6,
+      1.6,
+      -1.8
+     ]
+    },
+    {
+     "id": "zita",
+     "at": [
+      -0.1,
+      2.5
+     ],
+     "face": 180,
+     "pose": "stand",
+     "lookAt": "doc1"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "karl",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.5,
+       1.6,
+       9.2
+      ],
+      "look": [
+       -0.2,
+       1.45,
+       0
+      ],
+      "fov": 34
+     },
+     {
+      "t": 7.2,
+      "pos": [
+       0.45,
+       1.6,
+       8.4
+      ],
+      "look": [
+       -0.2,
+       1.45,
+       0
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "His fever was rising, but he would not stop. The heir, Archduke Karl, and his wife Zita waited at the palace.",
+     "tr": "Ateşi yükseliyordu ama çalışmayı bırakmıyordu. Veliaht Arşidük Karl ve eşi Zita sarayda bekliyordu."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "room",
+    "style": "bedroom",
+    "time": "night",
+    "dress": "sparse",
+    "chandelier": false
+   },
+   "props": [
+    {
+     "type": "bed",
+     "id": "bed",
+     "kind": "camp",
+     "occupied": true,
+     "blanket": "#4a4638",
+     "at": [
+      0.4,
+      -1.6
+     ],
+     "face": 90
+    },
+    {
+     "type": "table",
+     "id": "st",
+     "kind": "side",
+     "w": 0.5,
+     "d": 0.45,
+     "at": [
+      -0.9,
+      -2.2
+     ]
+    },
+    {
+     "type": "candles",
+     "kind": "sticks",
+     "n": 1,
+     "at": [
+      -0.9,
+      -2.2
+     ],
+     "on": "st",
+     "power": 0.9
+    }
+   ],
+   "actors": [
+    {
+     "id": "ketterl",
+     "at": [
+      1.2,
+      -1
+     ],
+     "face": 200,
+     "pose": "offer",
+     "lookAt": "bed"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "bed",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2,
+       1.35,
+       1.2
+      ],
+      "look": [
+       0.1,
+       0.75,
+       -1.7
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       1.8,
+       1.3,
+       0.9
+      ],
+      "look": [
+       0.1,
+       0.75,
+       -1.7
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.4,
+     "who": "narrator",
+     "en": "At last his valet, Eugen Ketterl, helped him to bed.",
+     "tr": "Sonunda oda uşağı Eugen Ketterl onu yatağına yatırdı."
+    }
+   ],
+   "key": {
+    "on": "ketterl",
+    "side": "left",
+    "angle": 60,
+    "elev": 10,
+    "power": 1.2,
+    "color": "#ffc88a"
+   }
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "room",
+    "style": "bedroom",
+    "time": "night",
+    "dress": "sparse",
+    "chandelier": false
+   },
+   "props": [
+    {
+     "type": "bed",
+     "id": "bed",
+     "kind": "camp",
+     "occupied": true,
+     "blanket": "#4a4638",
+     "at": [
+      0.4,
+      -1.6
+     ],
+     "face": 90
+    },
+    {
+     "type": "table",
+     "id": "st",
+     "kind": "side",
+     "w": 0.5,
+     "d": 0.45,
+     "at": [
+      -0.9,
+      -2.2
+     ]
+    },
+    {
+     "type": "candles",
+     "kind": "sticks",
+     "n": 1,
+     "at": [
+      -0.9,
+      -2.2
+     ],
+     "on": "st",
+     "power": 0.9
+    }
+   ],
+   "actors": [
+    {
+     "id": "ketterl",
+     "at": [
+      0.9,
+      -0.5
+     ],
+     "face": 200,
+     "pose": "stand",
+     "lookAt": "bed",
+     "acts": [
+      {
+       "t": 3.2,
+       "gesture": "nod"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "ketterl",
+    "angle": 30,
+    "elev": 4,
+    "move": "push",
+    "amount": 0.3
+   },
+   "key": {
+    "on": "ketterl",
+    "side": "left",
+    "angle": 60,
+    "elev": 10,
+    "power": 1.3,
+    "color": "#ffc88a"
+   },
+   "fill": 0.05,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.5,
+     "who": "narrator",
+     "en": "According to a story traced to his valet, he asked to be woken as usual at half past three the next morning.",
+     "tr": "Oda uşağına dayandırılan bir rivayete göre, ertesi sabah her zamanki gibi üç buçukta uyandırılmasını istedi."
+    }
+   ]
+  },
+  {
+   "dur": 4,
+   "set": {
+    "type": "room",
+    "style": "bedroom",
+    "time": "night",
+    "dress": "sparse",
+    "chandelier": false
+   },
+   "props": [
+    {
+     "type": "bed",
+     "id": "bed",
+     "kind": "camp",
+     "occupied": true,
+     "blanket": "#4a4638",
+     "at": [
+      0.4,
+      -1.6
+     ],
+     "face": 90
+    },
+    {
+     "type": "table",
+     "id": "st",
+     "kind": "side",
+     "w": 0.5,
+     "d": 0.45,
+     "at": [
+      -0.9,
+      -2.2
+     ]
+    },
+    {
+     "type": "candles",
+     "kind": "sticks",
+     "n": 1,
+     "at": [
+      -0.9,
+      -2.2
+     ],
+     "on": "st",
+     "power": 0.9
+    },
+    {
+     "type": "clock",
+     "kind": "mantel",
+     "at": [
+      -0.75,
+      -2.3
+     ],
+     "on": "st",
+     "time": "21:05"
+    }
+   ],
+   "exposure": 0.7,
+   "cam": {
+    "type": "keys",
+    "on": "bed",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.6,
+       1.5,
+       1.4
+      ],
+      "look": [
+       0,
+       0.8,
+       -1.8
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4,
+      "pos": [
+       1.9,
+       1.7,
+       2.3
+      ],
+      "look": [
+       0,
+       0.8,
+       -1.8
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.8,
+     "who": "narrator",
+     "en": "He died shortly after nine that evening.",
+     "tr": "O akşam saat dokuzu biraz geçe öldü."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 4.9,
+   "set": {
+    "type": "room",
+    "style": "salon",
+    "time": "night",
+    "weather": "rain",
+    "chandelier": "gasolier"
+   },
+   "actors": [
+    {
+     "id": "karl",
+     "at": [
+      0,
+      1.4
+     ],
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "id": "zita",
+     "at": [
+      0.75,
+      1.7
+     ],
+     "face": 190,
+     "pose": "stand"
+    },
+    {
+     "id": "dg",
+     "as": "dignitary",
+     "at": [
+      0.3,
+      -1.6
+     ],
+     "face": 0,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.6,
+       "pose": "bow",
+       "dur": 1
+      }
+     ]
+    },
+    {
+     "id": "o1",
+     "as": "officer",
+     "at": [
+      -1.3,
+      -1.2
+     ],
+     "face": 20,
+     "pose": "attention",
+     "acts": [
+      {
+       "t": 1.2,
+       "pose": "bow",
+       "dur": 1
+      }
+     ]
+    },
+    {
+     "id": "o2",
+     "as": "officer",
+     "at": [
+      1.4,
+      -1
+     ],
+     "face": -20,
+     "pose": "attention",
+     "look": {
+      "hairColor": "#3a2a1c",
+      "mustache": "upturned",
+      "face": {
+       "age": 0.3
+      }
+     },
+     "acts": [
+      {
+       "t": 1.6,
+       "pose": "bow",
+       "dur": 1
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "ots",
+    "on": "dg",
+    "from": "karl"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.2,
+     "who": "narrator",
+     "en": "The courtiers turned to a young man of 29. The new emperor was Karl I.",
+     "tr": "Saray erkânı 29 yaşındaki bir gence döndü. Yeni imparator I. Karl'dı."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 8.3,
+   "set": {
+    "type": "room",
+    "style": "salon",
+    "time": "night",
+    "weather": "rain",
+    "chandelier": "gasolier"
+   },
+   "actors": [
+    {
+     "id": "karl",
+     "at": [
+      0,
+      1.4
+     ],
+     "face": 180,
+     "pose": "stand",
+     "lookAt": [
+      0,
+      1.5,
+      -2
+     ]
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "karl",
+    "angle": 25,
+    "elev": -3,
+    "move": "push",
+    "amount": 0.3
+   },
+   "key": {
+    "on": "karl",
+    "side": "left",
+    "angle": 75,
+    "elev": 12,
+    "power": 1.5,
+    "color": "#ffd0a0"
+   },
+   "fill": 0.04,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.6,
+     "who": "caption",
+     "en": "“I will do everything to banish the horrors and sacrifices of the war as soon as possible…” Karl I, manifesto, November 1916",
+     "tr": "“Savaşın dehşetini ve fedakârlıklarını en kısa zamanda sona erdirmek için her şeyi yapacağım…” I. Karl, beyanname, Kasım 1916",
+     "src": "Karl I, manifesto 'An Meine Völker!', November 1916"
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 9.9,
+   "set": {
+    "type": "street",
+    "style": "vienna",
+    "time": "day",
+    "weather": "overcast",
+    "trees": false,
+    "lampsLit": false,
+    "clutter": 0
+   },
+   "grade": "overcast",
+   "props": [
+    {
+     "type": "hearse",
+     "id": "h",
+     "style": "hearse",
+     "horses": 4,
+     "path": [
+      [
+       -14,
+       0.6
+      ],
+      [
+       30,
+       0.6
+      ]
+     ],
+     "speed": 1.1
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker"
+     ],
+     "n": 60,
+     "area": [
+      -40,
+      -9.6,
+      24,
+      -7.6
+     ],
+     "face": 0,
+     "mode": "idle",
+     "seed": 5
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "austrian"
+     ],
+     "n": 18,
+     "area": [
+      -40,
+      -6.9,
+      24,
+      -6.6
+     ],
+     "face": 0,
+     "mode": "idle",
+     "seed": 2
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker"
+     ],
+     "n": 40,
+     "area": [
+      -40,
+      7.6,
+      24,
+      9.6
+     ],
+     "face": 180,
+     "mode": "idle",
+     "seed": 9
+    }
+   ],
+   "actors": [
+    {
+     "id": "karl",
+     "at": [
+      -24.5,
+      0.1
+     ],
+     "face": 90,
+     "pose": "stand",
+     "look": {
+      "hat": "kepi",
+      "hatColor": "#6a6a5c"
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -13.6,
+         0.1
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "otto",
+     "at": [
+      -24.5,
+      0.8
+     ],
+     "face": 90,
+     "pose": "stand",
+     "scale": 0.6,
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -13.6,
+         0.8
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "zita",
+     "at": [
+      -24.5,
+      1.5
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -13.6,
+         1.5
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "h",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       14,
+       6.5,
+       9
+      ],
+      "look": [
+       -12,
+       0.8,
+       -0.5
+      ],
+      "fov": 38
+     },
+     {
+      "t": 9.9,
+      "pos": [
+       12.5,
+       6.2,
+       8.5
+      ],
+      "look": [
+       -6,
+       0.8,
+       -0.5
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.2,
+     "who": "caption",
+     "en": "Vienna, 30 November 1916.",
+     "tr": "Viyana, 30 Kasım 1916."
+    },
+    {
+     "t": 2.9,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "The coffin was carried through a city in mourning to the Capuchin Crypt, where the Habsburgs bury their dead.",
+     "tr": "Tabut, yas içindeki şehirden geçirilerek Habsburgların ölülerini gömdüğü Kapusen Mahzeni'ne götürüldü."
+    }
+   ],
+   "in": "fade",
+   "exposure": 0.7
+  },
+  {
+   "dur": 9.9,
+   "set": {
+    "type": "room",
+    "style": "crypt",
+    "time": "night"
+   },
+   "props": [
+    {
+     "type": "coffin",
+     "id": "c1",
+     "at": [
+      0,
+      -0.6
+     ],
+     "draped": true,
+     "wreath": true
+    },
+    {
+     "type": "table",
+     "id": "ta",
+     "kind": "side",
+     "w": 0.5,
+     "d": 0.5,
+     "at": [
+      -1.4,
+      -0.6
+     ]
+    },
+    {
+     "type": "candles",
+     "kind": "candelabra",
+     "n": 5,
+     "at": [
+      -1.4,
+      -0.6
+     ],
+     "on": "ta",
+     "power": 1.3
+    },
+    {
+     "type": "table",
+     "id": "tb",
+     "kind": "side",
+     "w": 0.5,
+     "d": 0.5,
+     "at": [
+      1.4,
+      -0.6
+     ]
+    },
+    {
+     "type": "candles",
+     "kind": "candelabra",
+     "n": 5,
+     "at": [
+      1.4,
+      -0.6
+     ],
+     "on": "tb",
+     "power": 1.3
+    }
+   ],
+   "exposure": 1.1,
+   "cam": {
+    "type": "keys",
+    "on": "c1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.25,
+       1.5,
+       2.3
+      ],
+      "look": [
+       0,
+       0.7,
+       -0.7
+      ],
+      "fov": 40
+     },
+     {
+      "t": 9.9,
+      "pos": [
+       0.3,
+       2.2,
+       3.4
+      ],
+      "look": [
+       0,
+       0.8,
+       -0.7
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 9,
+     "who": "narrator",
+     "en": "He had held a vast, many-tongued empire together for almost 68 years. Within two years of his funeral it was gone.",
+     "tr": "Sayısız dilin konuşulduğu dev bir imparatorluğu yaklaşık 68 yıl bir arada tutmuştu. Cenazesinden sonraki iki yıl içinde o imparatorluk yok olacaktı."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}

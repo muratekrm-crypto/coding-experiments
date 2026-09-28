@@ -5,7 +5,7 @@
   "tr": "Pless'teki Karar"
  },
  "grade": "lamp",
- "poster": 70,
+ "poster": 26.4,
  "cast": {
   "ferdinand": {
    "name": {
@@ -187,7 +187,7 @@
  "sources": [],
  "shots": [
   {
-   "dur": 9.6,
+   "dur": 9.3,
    "set": {
     "type": "room",
     "style": "palace",
@@ -195,9 +195,15 @@
     "weather": "clear",
     "sunElev": 16,
     "chandelier": false,
+    "windows": {
+     "curtains": "#2e2a22"
+    },
     "override": {
      "seatKind": "dining",
-     "seatColor": "#2e3026"
+     "seatColor": "#2e3026",
+     "wall": "#a0906c",
+     "wains": "#8a7a58",
+     "pilasterC": "#a89870"
     }
    },
    "props": [
@@ -389,27 +395,27 @@
      {
       "t": 0,
       "pos": [
-       -2.1,
-       1.3,
-       2.8
+       -1.8,
+       1.6,
+       2.9
       ],
       "look": [
-       0.6,
-       1.05,
+       0.5,
+       0.95,
        -2.6
       ],
       "fov": 38
      },
      {
-      "t": 9.6,
+      "t": 9.3,
       "pos": [
-       -2,
-       1.25,
-       0.9
+       -1.7,
+       1.5,
+       1
       ],
       "look": [
        0.2,
-       1.05,
+       1,
        -3.3
       ],
       "fov": 38
@@ -428,7 +434,7 @@
    },
    "subs": [
     {
-     "t": 3.2,
+     "t": 3,
      "d": 6.2,
      "who": "narrator",
      "en": "Bucharest, 27 August 1916. King Ferdinand, born a Hohenzollern prince, calls his Crown Council.",
@@ -436,7 +442,7 @@
     }
    ],
    "in": "fade",
-   "exposure": 0.8,
+   "exposure": 0.75,
    "fill": 0.1
   },
   {
@@ -448,9 +454,15 @@
     "weather": "clear",
     "sunElev": 16,
     "chandelier": false,
+    "windows": {
+     "curtains": "#2e2a22"
+    },
     "override": {
      "seatKind": "dining",
-     "seatColor": "#2e3026"
+     "seatColor": "#2e3026",
+     "wall": "#a0906c",
+     "wains": "#8a7a58",
+     "pilasterC": "#a89870"
     }
    },
    "props": [
@@ -565,9 +577,15 @@
     "weather": "clear",
     "sunElev": 16,
     "chandelier": false,
+    "windows": {
+     "curtains": "#2e2a22"
+    },
     "override": {
      "seatKind": "dining",
-     "seatColor": "#2e3026"
+     "seatColor": "#2e3026",
+     "wall": "#a0906c",
+     "wains": "#8a7a58",
+     "pilasterC": "#a89870"
     }
    },
    "props": [
@@ -674,27 +692,24 @@
     "barrier": {
      "open": true
     },
-    "moon": 2.4
+    "moon": 2.6,
+    "sunDir": [
+     -1,
+     0.35,
+     -0.25
+    ],
+    "fogDensity": 0.03,
+    "fogColor": "#46526a"
    },
    "props": [
     {
      "type": "brazier",
      "id": "fire",
      "at": [
-      10.2,
-      8.1
+      14.5,
+      1
      ],
-     "power": 10
-    },
-    {
-     "type": "lamppost",
-     "style": "plain",
-     "lit": true,
-     "power": 6,
-     "at": [
-      13.2,
-      8.6
-     ]
+     "power": 12
     },
     {
      "type": "crowd",
@@ -871,30 +886,30 @@
      {
       "t": 0,
       "pos": [
-       19,
-       0.7,
-       6.5
+       19.5,
+       0.9,
+       4.6
       ],
       "look": [
-       5,
-       2.3,
-       1.5
+       6,
+       2,
+       1.2
       ],
-      "fov": 42
+      "fov": 40
      },
      {
       "t": 8.4,
       "pos": [
-       19.3,
-       0.75,
-       7.2
+       19.8,
+       0.9,
+       5.4
       ],
       "look": [
        8,
-       2.2,
-       3
+       2,
+       2
       ],
-      "fov": 42
+      "fov": 40
      }
     ]
    },
@@ -908,7 +923,44 @@
     }
    ],
    "in": "fade",
-   "exposure": 1.3
+   "exposure": 1.3,
+   "fx": [
+    {
+     "type": "embers",
+     "at": [
+      14.5,
+      1.2,
+      1
+     ],
+     "box": [
+      1.2,
+      2.5,
+      1.2
+     ],
+     "n": 40
+    },
+    {
+     "type": "smoke",
+     "at": [
+      14.5,
+      1.3,
+      1
+     ],
+     "n": 16,
+     "spread": 0.6,
+     "rise": 1.2,
+     "opacity": 0.3,
+     "life": 6
+    }
+   ],
+   "key": {
+    "on": "r1",
+    "side": "right",
+    "angle": 50,
+    "elev": 25,
+    "power": 4,
+    "color": "#ffb070"
+   }
   },
   {
    "dur": 4.4,
@@ -921,106 +973,192 @@
     "barrier": {
      "open": true
     },
-    "moon": 2.4
+    "moon": 2.6,
+    "sunDir": [
+     -1,
+     0.35,
+     -0.25
+    ],
+    "fogDensity": 0.03,
+    "fogColor": "#46526a"
    },
    "props": [
-    {
-     "type": "limber",
-     "id": "gun",
-     "path": [
-      [
-       -9,
-       -3.1
-      ],
-      [
-       3,
-       1
-      ],
-      [
-       14,
-       4.6
-      ]
-     ],
-     "speed": 1.4,
-     "gait": "walk",
-     "crew": {
-      "coat": "#5a5e52",
-      "skirt": "greatcoat",
-      "belt": true,
-      "hat": "kepi",
-      "hatColor": "#4a4e44",
-      "mustache": "full"
-     }
-    },
     {
      "type": "brazier",
      "id": "fire",
      "at": [
-      1.5,
-      4.8
+      6.2,
+      4.9
      ],
-     "power": 10
-    },
-    {
-     "type": "crowd",
-     "styles": [
-      "austrian"
-     ],
-     "n": 30,
-     "area": [
-      -34,
-      -12,
-      -16,
-      -5
-     ],
-     "face": 70,
-     "mode": "march",
-     "path": [
-      [
-       0,
-       0
-      ],
-      [
-       8,
-       3
-      ]
-     ],
-     "speed": 1.3,
-     "seed": 7
+     "power": 12
     }
    ],
-   "exposure": 1.3,
+   "actors": [
+    {
+     "id": "r7",
+     "as": "rom",
+     "at": [
+      2.5,
+      0.2
+     ],
+     "face": 80,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         9.5,
+         2.9
+        ]
+       ],
+       "speed": 1.4
+      }
+     ]
+    },
+    {
+     "id": "r8",
+     "as": "rom",
+     "at": [
+      1.2,
+      1.3
+     ],
+     "face": 80,
+     "pose": "shoulder_arms",
+     "look": {
+      "left": "lamp",
+      "mustache": "walrus"
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         8.2,
+         4
+        ]
+       ],
+       "speed": 1.4
+      }
+     ]
+    },
+    {
+     "id": "r9",
+     "as": "rom",
+     "at": [
+      0,
+      -0.1
+     ],
+     "face": 80,
+     "pose": "shoulder_arms",
+     "look": {
+      "beard": "short"
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         7,
+         2.6
+        ]
+       ],
+       "speed": 1.4
+      }
+     ]
+    },
+    {
+     "id": "r10",
+     "as": "rom",
+     "at": [
+      -1.3,
+      1
+     ],
+     "face": 80,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         5.7,
+         3.7
+        ]
+       ],
+       "speed": 1.4
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "embers",
+     "at": [
+      6.2,
+      1.2,
+      4.9
+     ],
+     "box": [
+      1.2,
+      2.5,
+      1.2
+     ],
+     "n": 40
+    },
+    {
+     "type": "smoke",
+     "at": [
+      6.2,
+      1.3,
+      4.9
+     ],
+     "n": 16,
+     "spread": 0.6,
+     "rise": 1.2,
+     "opacity": 0.3,
+     "life": 6
+    }
+   ],
+   "key": {
+    "on": "r8",
+    "side": "left",
+    "angle": 60,
+    "elev": 20,
+    "power": 5,
+    "color": "#ffb070"
+   },
+   "exposure": 1.4,
    "cam": {
     "type": "keys",
-    "on": "gun",
+    "on": "r8",
     "keys": [
      {
       "t": 0,
       "pos": [
-       5.5,
-       0.8,
-       7.5
+       6.6,
+       0.5,
+       6.2
       ],
       "look": [
-       -3,
-       1.5,
-       -1
+       4,
+       1.9,
+       0.5
       ],
-      "fov": 42
+      "fov": 40
      },
      {
       "t": 4.4,
       "pos": [
-       6,
-       0.85,
-       7.4
+       6.9,
+       0.5,
+       6.4
       ],
       "look": [
-       0,
-       1.5,
-       0
+       6,
+       1.9,
+       1
       ],
-      "fov": 42
+      "fov": 40
      }
     ]
    },
@@ -1140,7 +1278,7 @@
    "in": "fade"
   },
   {
-   "dur": 6.8,
+   "dur": 6.7,
    "set": {
     "type": "room",
     "style": "corridor",
@@ -1151,8 +1289,8 @@
     {
      "id": "orderly",
      "at": [
-      0.3,
-      -7
+      0.25,
+      -3.5
      ],
      "face": 180,
      "pose": "stand",
@@ -1161,11 +1299,11 @@
        "t": 0,
        "walk": [
         [
-         0.35,
-         5.6
+         0.3,
+         6.2
         ]
        ],
-       "speed": 1.85
+       "speed": 1.6
       }
      ]
     }
@@ -1173,35 +1311,34 @@
    "cam": {
     "type": "keys",
     "on": "orderly",
-    "ease": "linear",
     "keys": [
      {
       "t": 0,
       "pos": [
-       -0.5,
-       1.45,
-       -2.6
+       -0.1,
+       1.5,
+       9.5
       ],
       "look": [
-       0.3,
-       1.45,
-       -7
+       0.25,
+       1.4,
+       -2
       ],
-      "fov": 42
+      "fov": 32
      },
      {
-      "t": 6.8,
+      "t": 6.7,
       "pos": [
-       -0.5,
-       1.45,
+       -0.1,
+       1.5,
        9.2
       ],
       "look": [
-       0.35,
-       1.45,
-       5.4
+       0.3,
+       1.35,
+       4
       ],
-      "fov": 42
+      "fov": 32
      }
     ]
    },
@@ -1297,7 +1434,7 @@
    "cam": {
     "type": "closeup",
     "on": "falkenhayn",
-    "angle": 25,
+    "angle": 35,
     "elev": -3,
     "move": "push",
     "amount": 0.3
@@ -1328,11 +1465,13 @@
     "style": "salon",
     "time": "day",
     "weather": "overcast",
+    "dress": false,
+    "chandelier": false,
     "doors": [
      {
       "side": "back",
-      "u": 2.6,
-      "w": 1.6,
+      "u": 0,
+      "w": 1.7,
       "h": 3.1,
       "double": true,
       "open": 0.9,
@@ -1345,52 +1484,80 @@
      "type": "maptable",
      "id": "mt",
      "at": [
-      -2.4,
+      -2.2,
       -1.6
      ],
      "map": "europe"
+    },
+    {
+     "type": "portrait",
+     "kind": "uniform",
+     "at": [
+      2.2,
+      -3.85
+     ],
+     "y": 2.3,
+     "face": 0
+    },
+    {
+     "type": "chair",
+     "kind": "fauteuil",
+     "at": [
+      3.6,
+      1.8
+     ],
+     "face": -90
+    },
+    {
+     "type": "chair",
+     "kind": "fauteuil",
+     "at": [
+      3.6,
+      0.6
+     ],
+     "face": -90
     }
    ],
    "actors": [
     {
      "id": "hindenburg",
      "at": [
-      2.3,
-      -3.3
+      -0.35,
+      -3.6
      ],
-     "face": 200,
+     "face": 180,
      "pose": "stand",
      "acts": [
       {
        "t": 0.2,
        "walk": [
         [
-         1.6,
+         -0.35,
          -1
         ]
        ],
-       "speed": 0.8
+       "speed": 0.75
       }
      ]
     },
     {
      "id": "ludendorff",
      "at": [
-      3,
-      -3.7
+      0.45,
+      -4.1
      ],
-     "face": 200,
+     "face": 180,
      "pose": "stand",
      "acts": [
       {
        "t": 0.5,
        "walk": [
         [
-         2.5,
-         -1.6
+         0.45,
+         -1.5
         ]
        ],
-       "speed": 0.8
+       "speed": 0.75
       }
      ]
     }
@@ -1402,13 +1569,13 @@
      {
       "t": 0,
       "pos": [
-       0.1,
+       0.4,
        0.45,
-       2.4
+       2.9
       ],
       "look": [
-       2.1,
-       1.75,
+       0,
+       1.85,
        -2.6
       ],
       "fov": 40
@@ -1416,13 +1583,13 @@
      {
       "t": 6.4,
       "pos": [
-       0.2,
-       0.45,
-       2.2
+       0.4,
+       0.42,
+       2.6
       ],
       "look": [
-       1.9,
-       1.8,
+       0,
+       1.95,
        -1.6
       ],
       "fov": 40
@@ -1441,22 +1608,52 @@
    "in": "fade"
   },
   {
-   "dur": 6.8,
+   "dur": 6.7,
    "set": {
     "type": "room",
     "style": "salon",
     "time": "day",
-    "weather": "overcast"
+    "weather": "overcast",
+    "dress": false,
+    "chandelier": false
    },
    "props": [
     {
      "type": "maptable",
      "id": "mt",
      "at": [
-      -2.4,
+      -2.2,
       -1.6
      ],
      "map": "europe"
+    },
+    {
+     "type": "portrait",
+     "kind": "uniform",
+     "at": [
+      2.2,
+      -3.85
+     ],
+     "y": 2.3,
+     "face": 0
+    },
+    {
+     "type": "chair",
+     "kind": "fauteuil",
+     "at": [
+      3.6,
+      1.8
+     ],
+     "face": -90
+    },
+    {
+     "type": "chair",
+     "kind": "fauteuil",
+     "at": [
+      3.6,
+      0.6
+     ],
+     "face": -90
     }
    ],
    "actors": [
@@ -1524,7 +1721,7 @@
       "fov": 38
      },
      {
-      "t": 6.8,
+      "t": 6.7,
       "pos": [
        0.1,
        1.35,
@@ -1550,22 +1747,52 @@
    ]
   },
   {
-   "dur": 5.8,
+   "dur": 5.7,
    "set": {
     "type": "room",
     "style": "salon",
     "time": "day",
-    "weather": "overcast"
+    "weather": "overcast",
+    "dress": false,
+    "chandelier": false
    },
    "props": [
     {
      "type": "maptable",
      "id": "mt",
      "at": [
-      -2.4,
+      -2.2,
       -1.6
      ],
      "map": "europe"
+    },
+    {
+     "type": "portrait",
+     "kind": "uniform",
+     "at": [
+      2.2,
+      -3.85
+     ],
+     "y": 2.3,
+     "face": 0
+    },
+    {
+     "type": "chair",
+     "kind": "fauteuil",
+     "at": [
+      3.6,
+      1.8
+     ],
+     "face": -90
+    },
+    {
+     "type": "chair",
+     "kind": "fauteuil",
+     "at": [
+      3.6,
+      0.6
+     ],
+     "face": -90
     }
    ],
    "actors": [
@@ -1609,7 +1836,7 @@
    "cam": {
     "type": "closeup",
     "on": "ludendorff",
-    "angle": 25,
+    "angle": -35,
     "elev": -4,
     "move": "push",
     "amount": 0.3
@@ -1634,7 +1861,7 @@
    "out": "fade"
   },
   {
-   "dur": 7,
+   "dur": 6.8,
    "set": {
     "type": "station",
     "kind": "canopy",
@@ -1737,7 +1964,7 @@
       "fov": 40
      },
      {
-      "t": 7,
+      "t": 6.8,
       "pos": [
        -0.8,
        1.35,
@@ -1767,199 +1994,123 @@
   {
    "dur": 8.4,
    "set": {
-    "type": "room",
-    "style": "hq",
+    "type": "station",
+    "kind": "shed",
+    "style": "berlin",
     "time": "night",
-    "dress": false,
-    "desk": false,
-    "table": false,
-    "lamps": false,
-    "chandelier": false,
-    "override": {
-     "w": 18,
-     "d": 34,
-     "h": 10,
-     "wall": "#5a4a3e",
-     "wallFinish": "brick",
-     "wains": null,
-     "cornice": null,
-     "trim": "#2a2622",
-     "floor": "#4a4640",
-     "floorKind": "cement",
-     "ceiling": "#2a2622",
-     "ceilKind": "beams",
-     "beamC": "#1a1816",
-     "beamSpacing": 2.4,
-     "windows": null,
-     "doors": [],
-     "fireplace": null,
-     "view": "none"
+    "weather": "clear",
+    "lampsLit": true,
+    "clutter": 0,
+    "steam": false,
+    "focusX": -2,
+    "train": {
+     "livery": "prussian",
+     "cars": [
+      {
+       "kind": "flat",
+       "load": "gun",
+       "color": "#3a3a36"
+      },
+      {
+       "kind": "open",
+       "load": "crates",
+       "color": "#34302c"
+      },
+      {
+       "kind": "flat",
+       "load": "gun",
+       "color": "#3a3a36"
+      },
+      {
+       "kind": "open",
+       "load": "crates",
+       "color": "#34302c"
+      }
+     ]
     }
    },
    "props": [
     {
-     "type": "table",
-     "id": "b1",
-     "kind": "trestle",
-     "w": 3.2,
-     "d": 0.9,
-     "at": [
-      -2.4,
-      4
-     ],
-     "face": 90
-    },
-    {
-     "type": "table",
-     "id": "b2",
-     "kind": "trestle",
-     "w": 3.2,
-     "d": 0.9,
-     "at": [
-      2.4,
-      4
-     ],
-     "face": 90
-    },
-    {
-     "type": "table",
-     "id": "b3",
-     "kind": "trestle",
-     "w": 3.2,
-     "d": 0.9,
-     "at": [
-      -2.4,
-      -2
-     ],
-     "face": 90
-    },
-    {
-     "type": "table",
-     "id": "b4",
-     "kind": "trestle",
-     "w": 3.2,
-     "d": 0.9,
-     "at": [
-      2.4,
-      -2
-     ],
-     "face": 90
-    },
-    {
      "type": "shells",
      "kind": "heavy",
      "at": [
-      -5.5,
-      6
+      -3.5,
+      0.55,
+      -2.4
      ],
-     "n": 40,
+     "n": 36,
      "seed": 1
     },
     {
      "type": "shells",
      "kind": "heavy",
      "at": [
-      5.5,
-      6
+      -7.5,
+      0.55,
+      -2.4
      ],
-     "n": 40,
+     "n": 36,
      "seed": 2
     },
     {
      "type": "shells",
      "kind": "heavy",
      "at": [
-      -5.5,
-      0
+      -11.5,
+      0.55,
+      -2.4
      ],
-     "n": 40,
+     "n": 36,
      "seed": 3
     },
     {
-     "type": "shells",
-     "kind": "heavy",
+     "type": "ammo",
      "at": [
-      5.5,
-      0
+      -15,
+      0.55,
+      -1.8
      ],
-     "n": 40,
-     "seed": 4
-    },
-    {
-     "type": "shells",
-     "kind": "heavy",
-     "at": [
-      -5.5,
-      -6
-     ],
-     "n": 40,
-     "seed": 5
-    },
-    {
-     "type": "shells",
-     "kind": "heavy",
-     "at": [
-      5.5,
-      -6
-     ],
-     "n": 40,
-     "seed": 6
-    },
-    {
-     "type": "pendant",
-     "kind": "enamel",
-     "at": [
-      -2.4,
-      4
-     ],
-     "y": 2.6,
-     "power": 3
-    },
-    {
-     "type": "pendant",
-     "kind": "enamel",
-     "at": [
-      2.4,
-      4
-     ],
-     "y": 2.6,
-     "power": 3
-    },
-    {
-     "type": "pendant",
-     "kind": "enamel",
-     "at": [
-      -2.4,
-      -2
-     ],
-     "y": 2.6,
-     "power": 3
-    },
-    {
-     "type": "pendant",
-     "kind": "enamel",
-     "at": [
-      2.4,
-      -2
-     ],
-     "y": 2.6,
-     "power": 3
+     "n": 10,
+     "seed": 2
     },
     {
      "type": "crowd",
      "styles": [
       "worker"
      ],
-     "n": 26,
+     "n": 18,
      "area": [
-      -6,
-      -14,
-      6,
-      -7
+      -30,
+      -2.5,
+      -16,
+      2.5
      ],
-     "face": 0,
+     "y": 0.55,
+     "face": 90,
      "mode": "idle",
      "seed": 4
+    },
+    {
+     "type": "shells",
+     "kind": "heavy",
+     "at": [
+      0.8,
+      0.55,
+      1.6
+     ],
+     "n": 40,
+     "seed": 6
+    },
+    {
+     "type": "shells",
+     "kind": "heavy",
+     "at": [
+      -1.8,
+      0.55,
+      2.4
+     ],
+     "n": 40,
+     "seed": 7
     }
    ],
    "actors": [
@@ -1967,21 +2118,38 @@
      "id": "w1",
      "as": "wworker",
      "at": [
-      -1.65,
-      4.6
+      -0.6,
+      0.2
      ],
-     "face": 90,
-     "pose": "lean_table"
+     "y": 0.55,
+     "face": -100,
+     "pose": "carry",
+     "look": {
+      "right": "shell"
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -3.8,
+         -0.6
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
     },
     {
      "id": "w2",
      "as": "wworker",
      "at": [
-      -1.65,
-      3.2
+      -5.6,
+      -1.4
      ],
-     "face": 90,
-     "pose": "lean_table",
+     "y": 0.55,
+     "face": 170,
+     "pose": "crouch",
      "look": {
       "hairColor": "#6a4a30"
      }
@@ -1990,104 +2158,75 @@
      "id": "o1",
      "as": "oldworker",
      "at": [
-      1.65,
-      4.2
+      -8.2,
+      -0.6
      ],
-     "face": -90,
-     "pose": "lean_table"
+     "y": 0.55,
+     "face": -120,
+     "pose": "carry",
+     "look": {
+      "right": "shell"
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -9.6,
+         -1.9
+        ]
+       ],
+       "speed": 0.7
+      }
+     ]
     },
     {
      "id": "w3",
      "as": "wworker",
      "at": [
-      1.65,
-      -1.6
+      -10.4,
+      1.4
      ],
-     "face": -90,
-     "pose": "lean_table",
+     "y": 0.55,
+     "face": 200,
+     "pose": "crouch",
      "look": {
       "hairColor": "#2a2018"
-     }
-    },
-    {
-     "id": "w4",
-     "as": "wworker",
-     "at": [
-      -1.65,
-      -2.4
-     ],
-     "face": 90,
-     "pose": "carry",
-     "look": {
-      "right": "shell"
      }
     }
    ],
    "fx": [
     {
-     "type": "fire",
-     "at": [
-      -3,
-      0.3,
-      -15.5
-     ],
-     "power": 70,
-     "range": 45
-    },
-    {
-     "type": "fire",
-     "at": [
-      3.5,
-      0.3,
-      -15.5
-     ],
-     "power": 50,
-     "range": 40
-    },
-    {
-     "type": "embers",
-     "at": [
-      0,
-      1.5,
-      -13
-     ],
-     "box": [
-      10,
-      4,
-      5
-     ],
-     "n": 160
-    },
-    {
      "type": "smoke",
      "at": [
-      0,
-      4,
-      -12
+      -10,
+      7,
+      0
      ],
      "n": 40,
-     "spread": 7,
-     "rise": 0.6,
+     "spread": 10,
+     "rise": 0.4,
      "opacity": 0.3,
-     "life": 12,
-     "color0": 2761760,
-     "color1": 5917248
+     "life": 14,
+     "color0": 2762790,
+     "color1": 5920338
     },
     {
      "type": "dust",
      "at": [
-      0,
-      2.5,
-      3
+      -6,
+      3,
+      0
      ],
      "box": [
-      12,
+      16,
       5,
-      14
+      8
      ],
-     "color": 16763024
+     "color": 16767136
     }
    ],
+   "exposure": 1.1,
    "cam": {
     "type": "keys",
     "on": "w1",
@@ -2095,30 +2234,44 @@
      {
       "t": 0,
       "pos": [
-       -0.3,
-       1.3,
-       8.2
+       1.6,
+       1.55,
+       2.6
       ],
       "look": [
-       -0.6,
-       1.2,
-       -8
+       -3,
+       1.35,
+       -0.6
       ],
-      "fov": 44
+      "fov": 42
+     },
+     {
+      "t": 4.5,
+      "pos": [
+       1.3,
+       1.7,
+       2.4
+      ],
+      "look": [
+       -5,
+       1.4,
+       -1
+      ],
+      "fov": 42
      },
      {
       "t": 8.4,
       "pos": [
-       -0.2,
-       6.8,
-       7.6
+       1,
+       6.2,
+       1.8
       ],
       "look": [
-       0,
-       2.2,
-       -12
+       -14,
+       5,
+       -1
       ],
-      "fov": 44
+      "fov": 42
      }
     ]
    },
@@ -2131,85 +2284,114 @@
      "tr": "Yeni komuta birkaç gün içinde çok daha fazla top ve mermi, Alman ekonomisinin tümüyle seferber edilmesini talep ediyor."
     }
    ],
-   "in": "fade",
-   "grade": "fire"
+   "in": "fade"
   },
   {
-   "dur": 9.2,
+   "dur": 9,
    "set": {
     "type": "room",
-    "style": "salon",
-    "time": "day",
-    "weather": "overcast"
+    "style": "hq",
+    "time": "night",
+    "weather": "clear",
+    "dress": "sparse",
+    "desk": false,
+    "table": false,
+    "chandelier": false,
+    "windows": false
    },
    "props": [
     {
      "type": "maptable",
      "id": "mt",
      "at": [
-      -1.6,
-      -1
+      0,
+      -0.6
      ],
+     "w": 2.2,
+     "d": 1.3,
      "map": "europe"
+    },
+    {
+     "type": "lamp",
+     "id": "lmp",
+     "kind": "green",
+     "at": [
+      0.7,
+      -0.8
+     ],
+     "on": "mt",
+     "power": 4
+    },
+    {
+     "type": "staffmap",
+     "at": [
+      0,
+      -3.85
+     ],
+     "y": 2,
+     "w": 2.6,
+     "h": 1.6,
+     "kind": "europe",
+     "face": 0
     }
    ],
    "actors": [
     {
-     "id": "hindenburg",
-     "at": [
-      -3.25,
-      0.55
-     ],
-     "face": -90,
-     "pose": "behind"
-    },
-    {
      "id": "ludendorff",
      "at": [
-      -3.15,
-      -0.45
+      0.3,
+      -1.35
      ],
-     "face": -95,
-     "pose": "stand"
+     "face": 0,
+     "pose": "lean_table"
+    },
+    {
+     "id": "hindenburg",
+     "at": [
+      -0.95,
+      -1.55
+     ],
+     "face": 50,
+     "pose": "behind",
+     "lookAt": "mt"
     }
    ],
    "cam": {
     "type": "keys",
-    "on": "hindenburg",
+    "on": "ludendorff",
     "keys": [
      {
       "t": 0,
       "pos": [
-       -0.9,
+       1.55,
        0.95,
-       1.5
+       0.55
       ],
       "look": [
-       -4.5,
-       1.9,
-       -0.1
+       -0.35,
+       1.55,
+       -1.6
       ],
-      "fov": 46
+      "fov": 40
      },
      {
-      "t": 9.2,
+      "t": 9,
       "pos": [
-       -1.2,
+       1.35,
        0.9,
-       1.3
+       0.3
       ],
       "look": [
-       -4.5,
-       1.95,
-       -0.1
+       -0.35,
+       1.6,
+       -1.6
       ],
-      "fov": 46
+      "fov": 40
      }
     ]
    },
-   "exposure": 0.55,
-   "key": false,
-   "fill": 0.05,
+   "exposure": 0.9,
+   "fill": 0.03,
    "subs": [
     {
      "t": 0.5,
@@ -2220,7 +2402,15 @@
     }
    ],
    "in": "fade",
-   "out": "fade"
+   "out": "fade",
+   "key": {
+    "on": "ludendorff",
+    "side": "right",
+    "angle": 25,
+    "elev": -12,
+    "power": 3,
+    "color": "#ffd8a0"
+   }
   }
  ]
 }

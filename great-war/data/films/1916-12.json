@@ -1,0 +1,1348 @@
+{
+ "id": "1916-12",
+ "title": {
+  "en": "The Last Night of Rasputin",
+  "tr": "Rasputin'in Son Gecesi"
+ },
+ "grade": "night",
+ "poster": 11.5,
+ "cast": {
+  "purishkevich": {
+   "name": {
+    "en": "Vladimir Purishkevich",
+    "tr": "Vladimir Purişkeviç"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#26262a",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "hair": "bald",
+   "hairColor": "#3a2a1c",
+   "mustache": "full",
+   "beard": "goatee",
+   "beardColor": "#2a2018",
+   "glasses": true,
+   "build": 1.15,
+   "height": 1.7,
+   "face": {
+    "age": 0.4,
+    "width": 1.05
+   }
+  },
+  "deputy": {
+   "name": {
+    "en": "Deputy",
+    "tr": "Milletvekili"
+   },
+   "coat": "#1c1c20",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "mustache": "full",
+   "beard": "short",
+   "hairColor": "#5a4a3a"
+  },
+  "yusupov": {
+   "name": {
+    "en": "Prince Felix Yusupov",
+    "tr": "Prens Feliks Yusupov"
+   },
+   "coat": "#1a1a1e",
+   "trousers": "#1a1a1e",
+   "skirt": "jacket",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "hair": "parted",
+   "hairColor": "#1a1410",
+   "mustache": "none",
+   "stubble": false,
+   "build": 0.85,
+   "height": 1.78,
+   "face": {
+    "age": 0.05,
+    "long": 1.08,
+    "width": 0.9
+   }
+  },
+  "rasputin": {
+   "ref": "rasputin",
+   "coat": "#d8d0bc",
+   "skirt": "tunic",
+   "belt": "#6a5a3a",
+   "trousers": "#141414",
+   "tallBoots": true,
+   "collar": "none"
+  },
+  "doctor": {
+   "name": {
+    "en": "Doctor",
+    "tr": "Doktor"
+   },
+   "coat": "#1a1a1e",
+   "trousers": "#1a1a1e",
+   "skirt": "jacket",
+   "collar": "wing",
+   "shirtFront": "#d8d4c8",
+   "tie": "#101012",
+   "gloves": "#b8b0a0",
+   "mustache": "full",
+   "hair": "parted",
+   "hairColor": "#3a2a1c",
+   "face": {
+    "age": 0.35
+   }
+  },
+  "alexandra": {
+   "name": {
+    "en": "Empress Alexandra",
+    "tr": "Çariçe Aleksandra"
+   },
+   "sex": "f",
+   "coat": "#6a6a6e",
+   "skirt": "dress",
+   "skirtColor": "#6a6a6e",
+   "collar": "high",
+   "hat": "none",
+   "hair": "bun",
+   "hairColor": "#8a5a3a",
+   "height": 1.8,
+   "build": 0.9,
+   "face": {
+    "age": 0.45,
+    "long": 1.06
+   }
+  },
+  "police": {
+   "ref": "soldier-russian",
+   "name": {
+    "en": "Policeman",
+    "tr": "Polis"
+   },
+   "coat": "#1c1c22",
+   "skirt": "greatcoat",
+   "hat": "papakha",
+   "hatColor": "#1a1a1a",
+   "right": null,
+   "beard": "none"
+  }
+ },
+ "sources": [
+  "Felix Yusupov, Lost Splendour (1953)",
+  "V. M. Purishkevich, diary of the murder (English edition The Murder of Rasputin, 1985)",
+  "Letter of 17 (30) December 1916, in Fuhrmann (ed.), The Complete Wartime Correspondence (1999)"
+ ],
+ "shots": [
+  {
+   "dur": 4.4,
+   "set": {
+    "type": "room",
+    "style": "chamber",
+    "time": "day",
+    "weather": "overcast",
+    "chandelier": "crystal",
+    "chandeliers": 3,
+    "override": {
+     "layout": "hemicycle",
+     "wall": "#d4cec0",
+     "wallFinish": "plaster",
+     "wains": "#b8b0a0",
+     "galleries": true,
+     "columns": true,
+     "occupancy": 0.8
+    }
+   },
+   "actors": [
+    {
+     "id": "purishkevich",
+     "at": [
+      0,
+      -4.8
+     ],
+     "y": 0.5,
+     "face": 0,
+     "pose": "orate"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "purishkevich",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.5,
+       5,
+       7
+      ],
+      "look": [
+       0,
+       1.2,
+       -5
+      ],
+      "fov": 44
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       0.4,
+       4.6,
+       6
+      ],
+      "look": [
+       0,
+       1.2,
+       -5
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 3.8,
+    "en": "The Last Night of Rasputin",
+    "tr": "Rasputin'in Son Gecesi",
+    "sub": {
+     "en": "Petrograd, the State Duma. 2 December 1916 (19 November, Old Style)",
+     "tr": "Petrograd, Devlet Duması. 2 Aralık 1916 (eski takvimle 19 Kasım)"
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 9.9,
+   "set": {
+    "type": "room",
+    "style": "chamber",
+    "time": "day",
+    "weather": "overcast",
+    "chandelier": "crystal",
+    "chandeliers": 3,
+    "override": {
+     "layout": "hemicycle",
+     "wall": "#d4cec0",
+     "wallFinish": "plaster",
+     "wains": "#b8b0a0",
+     "galleries": true,
+     "columns": true,
+     "occupancy": 0.8
+    }
+   },
+   "actors": [
+    {
+     "id": "purishkevich",
+     "at": [
+      0,
+      -4.8
+     ],
+     "y": 0.5,
+     "face": 0,
+     "pose": "orate",
+     "acts": [
+      {
+       "t": 3.5,
+       "pose": "fist",
+       "dur": 0.8
+      },
+      {
+       "t": 6.5,
+       "pose": "orate",
+       "dur": 0.8
+      }
+     ]
+    }
+   ],
+   "key": {
+    "on": "purishkevich",
+    "side": "right",
+    "angle": 25,
+    "elev": -15,
+    "power": 2.2,
+    "color": "#ffe0b0"
+   },
+   "fill": 0.08,
+   "cam": {
+    "type": "medium",
+    "on": "purishkevich",
+    "angle": 15,
+    "elev": -12,
+    "move": "push",
+    "amount": 0.35
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "The monarchist deputy Vladimir Purishkevich rose to attack the “dark forces” around the throne.",
+     "tr": "Monarşist milletvekili Vladimir Purişkeviç tahtın çevresindeki “karanlık güçlere” saldırmak için kürsüye çıktı."
+    },
+    {
+     "t": 7.1,
+     "d": 2.6,
+     "who": "narrator",
+     "en": "Everyone knew he meant Rasputin.",
+     "tr": "Herkes Rasputin'i kastettiğini biliyordu."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "river": true,
+    "riverW": 26,
+    "time": "night",
+    "weather": "snow",
+    "lampsLit": true,
+    "sides": [
+     "north"
+    ],
+    "bridge": false,
+    "focusX": 0,
+    "wet": 0
+   },
+   "cam": {
+    "type": "keys",
+    "on": "street",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       6,
+       3,
+       36
+      ],
+      "look": [
+       -2,
+       6.5,
+       -10
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       4.5,
+       3,
+       35
+      ],
+      "look": [
+       -2,
+       6.5,
+       -10
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 5,
+     "who": "caption",
+     "en": "Night of 29/30 December 1916 (16/17 December, Old Style). The Yusupov Palace.",
+     "tr": "29'u 30 Aralık 1916'ya bağlayan gece (eski takvimle 16/17 Aralık). Yusupov Sarayı."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "room",
+    "style": "cellar",
+    "time": "night",
+    "dress": "sparse",
+    "fireplace": {
+     "side": "right",
+     "u": 0.5,
+     "kind": "stone",
+     "lit": true
+    }
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "tbl",
+     "kind": "round",
+     "w": 1.1,
+     "d": 1.1,
+     "cloth": "#3a1a18",
+     "drop": 0.3,
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "type": "bottles",
+     "at": [
+      0.15,
+      0.05
+     ],
+     "on": "tbl"
+    },
+    {
+     "type": "candles",
+     "kind": "sticks",
+     "n": 2,
+     "at": [
+      -0.2,
+      -0.15
+     ],
+     "on": "tbl",
+     "power": 0.9
+    },
+    {
+     "type": "rug",
+     "at": [
+      0.9,
+      2
+     ],
+     "color": "#dcd6c8",
+     "w": 1.8,
+     "d": 1.2
+    },
+    {
+     "type": "cabinet",
+     "at": [
+      -3.1,
+      -2.2
+     ],
+     "face": 90,
+     "color": "#161210"
+    },
+    {
+     "type": "armchair",
+     "at": [
+      -2.4,
+      2.6
+     ],
+     "face": 120
+    }
+   ],
+   "actors": [
+    {
+     "id": "doctor",
+     "at": [
+      0.05,
+      -0.75
+     ],
+     "face": 0,
+     "pose": "lean_table"
+    }
+   ],
+   "key": false,
+   "fill": 0.04,
+   "cam": {
+    "type": "keys",
+    "on": "tbl",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.8,
+       1.25,
+       1.3
+      ],
+      "look": [
+       0,
+       0.85,
+       -0.15
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6,
+      "pos": [
+       0.65,
+       1.2,
+       1.1
+      ],
+      "look": [
+       0,
+       0.85,
+       -0.15
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 5.3,
+     "who": "narrator",
+     "en": "According to both killers' memoirs, a doctor laced the cakes and the wine with cyanide.",
+     "tr": "İki katilin anılarına göre bir doktor pastalara ve şaraba siyanür kattı."
+    }
+   ]
+  },
+  {
+   "dur": 6.9,
+   "set": {
+    "type": "room",
+    "style": "cellar",
+    "time": "night",
+    "dress": "sparse",
+    "fireplace": {
+     "side": "right",
+     "u": 0.5,
+     "kind": "stone",
+     "lit": true
+    }
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "tbl",
+     "kind": "round",
+     "w": 1.1,
+     "d": 1.1,
+     "cloth": "#3a1a18",
+     "drop": 0.3,
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "type": "bottles",
+     "at": [
+      0.15,
+      0.05
+     ],
+     "on": "tbl"
+    },
+    {
+     "type": "candles",
+     "kind": "sticks",
+     "n": 2,
+     "at": [
+      -0.2,
+      -0.15
+     ],
+     "on": "tbl",
+     "power": 0.9
+    },
+    {
+     "type": "rug",
+     "at": [
+      0.9,
+      2
+     ],
+     "color": "#dcd6c8",
+     "w": 1.8,
+     "d": 1.2
+    },
+    {
+     "type": "cabinet",
+     "at": [
+      -3.1,
+      -2.2
+     ],
+     "face": 90,
+     "color": "#161210"
+    },
+    {
+     "type": "armchair",
+     "at": [
+      -2.4,
+      2.6
+     ],
+     "face": 120
+    }
+   ],
+   "actors": [
+    {
+     "id": "rasputin",
+     "at": [
+      -0.8,
+      0.1
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "yusupov"
+    },
+    {
+     "id": "yusupov",
+     "at": [
+      0.8,
+      0.1
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "rasputin"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "rasputin",
+    "spline": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.9,
+       1.35,
+       1.5
+      ],
+      "look": [
+       -0.4,
+       1,
+       -0.1
+      ],
+      "fov": 40
+     },
+     {
+      "t": 3.5,
+      "pos": [
+       1.1,
+       1.35,
+       1.95
+      ],
+      "look": [
+       -0.4,
+       1,
+       -0.1
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6.9,
+      "pos": [
+       0.3,
+       1.35,
+       2.05
+      ],
+      "look": [
+       -0.4,
+       1,
+       -0.1
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6.2,
+     "who": "narrator",
+     "en": "Both memoirs say Rasputin ate the poisoned cakes and drank the wine, and nothing happened.",
+     "tr": "İki anı kitabı da Rasputin'in zehirli pastaları yiyip şarabı içtiğini ve hiçbir şey olmadığını söyler."
+    }
+   ],
+   "key": {
+    "on": "rasputin",
+    "side": "right",
+    "angle": 50,
+    "elev": 10,
+    "power": 2.2,
+    "color": "#ffc080"
+   },
+   "fill": 0.08,
+   "exposure": 1.3
+  },
+  {
+   "dur": 8.2,
+   "set": {
+    "type": "room",
+    "style": "cellar",
+    "time": "night",
+    "dress": "sparse",
+    "fireplace": {
+     "side": "right",
+     "u": 0.5,
+     "kind": "stone",
+     "lit": true
+    },
+    "stairs": {
+     "side": "front",
+     "depth": 3,
+     "height": 1.4,
+     "steps": 7
+    }
+   },
+   "props": [
+    {
+     "type": "sconce",
+     "at": [
+      0.9,
+      4.2
+     ],
+     "y": 2.4,
+     "face": 180
+    }
+   ],
+   "exposure": 0.8,
+   "cam": {
+    "type": "keys",
+    "on": "stairs",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.3,
+       1.1,
+       -0.5
+      ],
+      "look": [
+       0,
+       1.9,
+       4.5
+      ],
+      "fov": 42
+     },
+     {
+      "t": 8.2,
+      "pos": [
+       0.2,
+       1.4,
+       0.8
+      ],
+      "look": [
+       0,
+       2.1,
+       4.5
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 7.5,
+     "who": "narrator",
+     "en": "Yusupov wrote that he shot Rasputin in the cellar and left him for dead. Some time later, he says, the “dead” man rose.",
+     "tr": "Yusupov, Rasputin'i mahzende vurup öldü sanarak bıraktığını yazdı. Anlattığına göre bir süre sonra “ölü” adam ayağa kalktı."
+    }
+   ]
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "room",
+    "style": "cellar",
+    "time": "night",
+    "dress": "sparse",
+    "fireplace": {
+     "side": "right",
+     "u": 0.5,
+     "kind": "stone",
+     "lit": true
+    }
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "tbl",
+     "kind": "round",
+     "w": 1.1,
+     "d": 1.1,
+     "cloth": "#3a1a18",
+     "drop": 0.3,
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "type": "bottles",
+     "at": [
+      0.15,
+      0.05
+     ],
+     "on": "tbl"
+    },
+    {
+     "type": "candles",
+     "kind": "sticks",
+     "n": 2,
+     "at": [
+      -0.2,
+      -0.15
+     ],
+     "on": "tbl",
+     "power": 0.9
+    },
+    {
+     "type": "rug",
+     "at": [
+      0.9,
+      2
+     ],
+     "color": "#dcd6c8",
+     "w": 1.8,
+     "d": 1.2
+    },
+    {
+     "type": "cabinet",
+     "at": [
+      -3.1,
+      -2.2
+     ],
+     "face": 90,
+     "color": "#161210"
+    },
+    {
+     "type": "armchair",
+     "at": [
+      -2.4,
+      2.6
+     ],
+     "face": 120
+    }
+   ],
+   "actors": [
+    {
+     "id": "yusupov",
+     "at": [
+      0.9,
+      1.6
+     ],
+     "face": 200,
+     "pose": "stand",
+     "lookAt": [
+      0,
+      1.4,
+      4
+     ]
+    }
+   ],
+   "key": {
+    "on": "yusupov",
+    "side": "left",
+    "angle": 80,
+    "elev": 10,
+    "power": 1.8,
+    "color": "#ffc890"
+   },
+   "fill": 0.03,
+   "cam": {
+    "type": "medium",
+    "on": "yusupov",
+    "angle": 35,
+    "elev": -2,
+    "move": "push",
+    "amount": 0.25
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 4.7,
+     "who": "yusupov",
+     "en": "There was something appalling and monstrous in his diabolical refusal to die.",
+     "tr": "Onun bu şeytani ölmeme inadında dehşet verici, canavarca bir şey vardı.",
+     "src": "Felix Yusupov, Lost Splendour (1953)"
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 7.9,
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "time": "night",
+    "weather": "snow",
+    "lampsLit": true,
+    "closed": true,
+    "roadW": 9,
+    "clutter": 0.2,
+    "focusX": 0,
+    "wet": 0
+   },
+   "props": [
+    {
+     "type": "lamppost",
+     "style": "plain",
+     "lit": true,
+     "power": 5,
+     "at": [
+      -3,
+      -5.4
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "street",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       6,
+       0.8,
+       2.5
+      ],
+      "look": [
+       -12,
+       1.6,
+       -2
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.9,
+      "pos": [
+       6,
+       0.9,
+       2.2
+      ],
+      "look": [
+       -12,
+       1.7,
+       -2.4
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 7.2,
+     "who": "caption",
+     "en": "Purishkevich's diary: Rasputin ran across the courtyard shouting, “Felix, Felix, I will tell the Tsaritsa everything!”",
+     "tr": "Purişkeviç'in günlüğü: Rasputin avluda koşarken “Feliks, Feliks, her şeyi Çariçe'ye anlatacağım!” diye bağırıyordu.",
+     "src": "V. M. Purishkevich, diary of the murder (English edition The Murder of Rasputin, 1985)"
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 8.4,
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "river": true,
+    "riverW": 26,
+    "time": "night",
+    "weather": "snow",
+    "lampsLit": true,
+    "sides": [
+     "north"
+    ],
+    "bridge": false,
+    "focusX": 0,
+    "wet": 0
+   },
+   "cam": {
+    "type": "keys",
+    "on": "street",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -4,
+       1.4,
+       5
+      ],
+      "look": [
+       8,
+       5.5,
+       -9
+      ],
+      "fov": 40
+     },
+     {
+      "t": 8.4,
+      "pos": [
+       -4.5,
+       1.4,
+       3.8
+      ],
+      "look": [
+       8,
+       6,
+       -9
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 7.7,
+     "who": "narrator",
+     "en": "Purishkevich fired. Their accounts disagree on how many shots were fired, by whom and in what order.",
+     "tr": "Purişkeviç ateş etti. İkisinin anlatımları kaç el ateş edildiği, kimin ve hangi sırayla ateş ettiği konusunda birbirini tutmaz."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 10.5,
+   "set": {
+    "type": "battlefield",
+    "ground": "snow",
+    "terrain": "flat",
+    "amp": 0.2,
+    "craters": 0,
+    "birches": 40,
+    "smoke": false,
+    "gunline": false,
+    "wire": [],
+    "time": "dawn",
+    "weather": "overcast",
+    "clearing": 40
+   },
+   "props": [
+    {
+     "type": "bridge",
+     "id": "br",
+     "kind": "wooden",
+     "length": 120,
+     "width": 8,
+     "deckY": 4,
+     "at": [
+      0,
+      -12
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "br",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       16,
+       1.3,
+       12
+      ],
+      "look": [
+       0,
+       3,
+       -12
+      ],
+      "fov": 42
+     },
+     {
+      "t": 10.5,
+      "pos": [
+       13,
+       1.3,
+       11
+      ],
+      "look": [
+       -2,
+       3,
+       -12
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 5.8,
+     "who": "narrator",
+     "en": "Before dawn the body was driven to the Petrovsky Bridge and pushed through a hole in the ice.",
+     "tr": "Şafaktan önce ceset Petrovski Köprüsü'ne götürülüp buzdaki bir delikten suya itildi."
+    },
+    {
+     "t": 6.3,
+     "d": 4.2,
+     "who": "narrator",
+     "en": "Yusupov at first told the police a guest had shot a dog.",
+     "tr": "Yusupov önce polise, konuklardan birinin bir köpeği vurduğunu söyledi."
+    }
+   ],
+   "in": "fade",
+   "grade": "dawn",
+   "exposure": 0.55
+  },
+  {
+   "dur": 8.7,
+   "set": {
+    "type": "room",
+    "style": "salon",
+    "time": "day",
+    "weather": "snow",
+    "view": "snow",
+    "desk": false
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "dk",
+     "kind": "writing",
+     "at": [
+      -3.3,
+      0.4
+     ]
+    },
+    {
+     "type": "document",
+     "id": "letter",
+     "at": [
+      -3.3,
+      0.35
+     ],
+     "on": "dk",
+     "w": 0.2,
+     "doc": {
+      "body": "…you can imagine our feelings, thoughts… our Friend has disappeared.",
+      "font": "hand"
+     },
+     "reveal": {
+      "t": 0.5,
+      "d": 6
+     }
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "at": [
+      -2.9,
+      0.55
+     ],
+     "on": "dk",
+     "power": 1
+    }
+   ],
+   "actors": [
+    {
+     "id": "alexandra",
+     "at": [
+      -3.3,
+      -0.3
+     ],
+     "face": 0,
+     "pose": "sit_write"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "alexandra",
+    "angle": -35,
+    "elev": 6,
+    "move": "push",
+    "amount": 0.3
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 8,
+     "who": "caption",
+     "en": "“…you can imagine our feelings, thoughts… our Friend has disappeared.” Empress Alexandra to Nicholas II, 30 December 1916",
+     "tr": "“…duygularımızı, düşüncelerimizi tahmin edebilirsin… Dostumuz ortadan kayboldu.” Çariçe Aleksandra'dan II. Nikolay'a, 30 Aralık 1916",
+     "src": "Letter of 17 (30) December 1916, in Fuhrmann (ed.), The Complete Wartime Correspondence (1999)"
+    }
+   ],
+   "in": "fade",
+   "out": "fade"
+  },
+  {
+   "dur": 9.7,
+   "set": {
+    "type": "battlefield",
+    "ground": "snow",
+    "terrain": "flat",
+    "amp": 0.2,
+    "craters": 0,
+    "birches": 40,
+    "smoke": false,
+    "gunline": false,
+    "wire": [],
+    "time": "day",
+    "weather": "overcast",
+    "clearing": 40
+   },
+   "props": [
+    {
+     "type": "bridge",
+     "id": "br",
+     "kind": "wooden",
+     "length": 120,
+     "width": 8,
+     "deckY": 4,
+     "at": [
+      0,
+      -12
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "p1",
+     "as": "police",
+     "at": [
+      5.5,
+      -1.4
+     ],
+     "face": 200,
+     "pose": "stand"
+    },
+    {
+     "id": "p2",
+     "as": "police",
+     "at": [
+      6.6,
+      -2.1
+     ],
+     "face": 250,
+     "pose": "crouch"
+    },
+    {
+     "id": "p3",
+     "as": "police",
+     "at": [
+      4.5,
+      -2.5
+     ],
+     "face": 120,
+     "pose": "stand"
+    },
+    {
+     "id": "p4",
+     "as": "police",
+     "at": [
+      7.5,
+      -0.8
+     ],
+     "face": 220,
+     "pose": "behind"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "p1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -4,
+       2.6,
+       7.5
+      ],
+      "look": [
+       6,
+       0.2,
+       -2.2
+      ],
+      "fov": 32
+     },
+     {
+      "t": 9.7,
+      "pos": [
+       -3,
+       2.5,
+       6.6
+      ],
+      "look": [
+       6,
+       0.2,
+       -2.2
+      ],
+      "fov": 32
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 9.1,
+     "who": "narrator",
+     "en": "The body was found on 1 January. The autopsy recorded three bullet wounds, the last to the forehead at close range, and reportedly no trace of poison.",
+     "tr": "Ceset 1 Ocak'ta bulundu. Otopsi, sonuncusu yakın mesafeden alna isabet eden üç kurşun yarası kaydetti; anlatılanlara göre zehir izine rastlamadı."
+    }
+   ],
+   "in": "fade",
+   "grade": "overcast",
+   "exposure": 0.7
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "battlefield",
+    "ground": "snow",
+    "terrain": "flat",
+    "amp": 0.2,
+    "craters": 0,
+    "birches": 40,
+    "smoke": false,
+    "gunline": false,
+    "wire": [],
+    "time": "dusk",
+    "weather": "overcast",
+    "clearing": 40
+   },
+   "props": [
+    {
+     "type": "bridge",
+     "id": "br",
+     "kind": "wooden",
+     "length": 120,
+     "width": 8,
+     "deckY": 4,
+     "at": [
+      0,
+      -12
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "br",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -10,
+       3,
+       18
+      ],
+      "look": [
+       4,
+       2,
+       -14
+      ],
+      "fov": 44
+     },
+     {
+      "t": 5.8,
+      "pos": [
+       -14,
+       9,
+       26
+      ],
+      "look": [
+       4,
+       1,
+       -14
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 4.6,
+     "who": "narrator",
+     "en": "The killers had meant to save the monarchy. Eleven weeks later it fell.",
+     "tr": "Katiller monarşiyi kurtarmak istemişti. On bir hafta sonra monarşi yıkıldı."
+    }
+   ],
+   "out": "fade",
+   "grade": "dusk",
+   "exposure": 0.6
+  }
+ ]
+}
