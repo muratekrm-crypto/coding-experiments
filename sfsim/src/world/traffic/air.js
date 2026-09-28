@@ -298,15 +298,17 @@ export class AirTraffic {
   update(sdt, simTime) {
     const t0 = performance.now();
     if (!this.types.length) return;
-    const dt = Math.min(sdt, 0.25);
-    if (dt > 0) {
-      // arrivals: a pair every ~95 s (both 28s)
+    // sub-step (time jumps / time acceleration): at most 15 sim-minutes per frame
+    let rem = Math.min(sdt, 900), st = simTime - rem;
+    while (rem > 1e-6) {
+      const dt = Math.min(rem, 0.25); rem -= dt; st += dt;
+      // arrivals: a pair every ~105 s (both 28s)
       this.nextArrival -= dt;
       if (this.nextArrival <= 0) {
         this.nextArrival = 85 + this.rand() * 40;
         this.arrRw.forEach((id, k) => this._spawnArrival(id, 17500 + k * (400 + this.rand() * 1600)));
       }
-      for (let i = this.agents.length - 1; i >= 0; i--) this._step(this.agents[i], dt, simTime);
+      for (let i = this.agents.length - 1; i >= 0; i--) this._step(this.agents[i], dt, st);
     }
     this._render(simTime);
     this.stats.agents = this.agents.length;

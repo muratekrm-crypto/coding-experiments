@@ -64,12 +64,23 @@ function shuttle(L, v, dwell, phase, t, out) {
   const r = 35, a = v / r, T = L / v + r, cyc = 2 * (T + dwell);
   let u = ((t / cyc + phase) % 1) * cyc;
   const leg = u < T + dwell ? 0 : 1; if (leg) u -= T + dwell;
-  let s, sp;
-  if (u < dwell) { s = 0; sp = 0; }
-  else { u -= dwell; if (u < r) { s = 0.5 * a * u * u; sp = a * u; } else if (u > T - r) { const w = Math.max(0, T - u); s = L - 0.5 * a * w * w; sp = a * w; } else { s = 0.5 * a * r * r + v * (u - r); sp = v; } }
+  let s = 0, sp = 0;
+  out.docked = u < dwell; out.df = out.docked ? u / dwell : 1;
+  if (!out.docked) {
+    u -= dwell;
+    if (u < r) { s = 0.5 * a * u * u; sp = a * u; } else if (u > T - r) { const w = Math.max(0, T - u); s = L - 0.5 * a * w * w; sp = a * w; } else { s = 0.5 * a * r * r + v * (u - r); sp = v; }
+  }
   s = Math.min(L, s);
-  out.s = leg ? L - s : s; out.dir = leg ? -1 : 1; out.speed = sp; out.docked = u < dwell;
+  out.s = leg ? L - s : s; out.dir = leg ? -1 : 1; out.speed = sp;
   return out;
+}
+/** Heading along a shuttle: travel direction, or at the dock a slow 180° turn at the end of the dwell. */
+function shuttleHeading(path, st, pt) {
+  if (!st.docked) return st.dir > 0 ? pt.hdg : pt.hdg + 180;
+  const dep = st.dir > 0 ? path.at(0, pt).hdg : path.at(path.length, pt).hdg + 180;
+  path.at(st.s, pt);
+  const k = Math.min(1, Math.max(0, (st.df - 0.7) / 0.3)), e = k * k * (3 - 2 * k);
+  return dep + 180 * (1 - e);
 }
 
 export class BoatTraffic {
@@ -165,8 +176,7 @@ export class BoatTraffic {
     this.ferries.forEach((f, i) => {
       shuttle(f.path.length, f.v, f.dwell, f.ph, t, st);
       f.path.at(st.s, pt);
-      let hdg = st.dir > 0 ? pt.hdg : pt.hdg + 180;
-      if (st.docked) hdg = st.dir > 0 ? f.path.at(0, pt).hdg : f.path.at(f.path.length, pt).hdg + 180, f.path.at(st.s, pt);
+      const hdg = shuttleHeading(f.path, st, pt);
       const y = this._wave(pt.x, pt.z, t) * 0.5;
       put(this.mFerry, i, pt.x, y, pt.z, hdg, 0.3 * Math.sin(t * 0.7 + i), 0.6 * Math.sin(t * 0.5 + i * 2), f.sc);
       if ((pt.x - cam.x) ** 2 + (pt.z - cam.z) ** 2 < far2) { wake(pt.x, pt.z, y, hdg, 42 * f.sc, 12 * f.sc, st.speed); nav(pt.x, y, pt.z, hdg, 5.5 * f.sc, 42 * f.sc, 11, 3); }
@@ -177,7 +187,7 @@ export class BoatTraffic {
     this.ships.forEach((s, i) => {
       shuttle(s.path.length, s.v, s.dwell, s.ph, t, st);
       s.path.at(st.s, pt);
-      const hdg = st.dir > 0 ? pt.hdg : pt.hdg + 180;
+      const hdg = shuttleHeading(s.path, st, pt);
       put(this.mShip, i, pt.x, 0, pt.z, hdg, 0, 0, s.sc);
       const L = 300 * s.sc;
       if ((pt.x - cam.x) ** 2 + (pt.z - cam.z) ** 2 < far2 * 4) {

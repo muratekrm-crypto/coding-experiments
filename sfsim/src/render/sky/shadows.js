@@ -164,7 +164,10 @@ vec3 sfTransmittanceToward(vec3 wp, vec3 dir) {
 float sfCloudShadow(vec3 wp) {
   if (sfCloudShadowParams.w <= 0.0) return 1.0;
   vec2 uv = (wp.xz - sfCloudShadowParams.xy) * sfCloudShadowParams.z + 0.5;
-  return mix(1.0, texture(sfCloudShadowTex, uv).r, clamp(sfCloudShadowParams.w, 0.0, 1.0));
+  vec4 cs = texture(sfCloudShadowTex, uv);
+  // G = top of the shadowing cloud layer (m, written by render/clouds): no cloud shadow above the deck.
+  float sh = cs.g > 1.0 ? mix(cs.r, 1.0, smoothstep(cs.g - 50.0, cs.g + 50.0, wp.y)) : cs.r;
+  return mix(1.0, sh, clamp(sfCloudShadowParams.w, 0.0, 1.0));
 }
 // Key-light colour at a world position: TOA illuminance x transmittance x cloud shadow.
 vec3 sfKeyLightColor(vec3 wp, vec3 fallbackColor) {

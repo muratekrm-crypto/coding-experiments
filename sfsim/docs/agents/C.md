@@ -91,7 +91,7 @@ then decode `shots[0].evalResult` (base64 → 320×320×4 uint8, row 0 = north) 
   marine layer and cirrus are all 0). `medium`/`low` (1/4 res) ≈ 0.7–1.2 ms. Resolve + composite + shadow map
   ≈ 0.2 ms. 5 draw calls per frame (march, resolve, composite, shadow map, +1 depth downsample at 1/4).
 * CPU: `update()` ≈ 0.02–0.05 ms, no allocations per frame. Startup: noise generation ~1 s CPU submit on
-  SwiftShader (GPU work async), blue noise 35 ms, baked ground map load < 50 ms (runtime fallback 1–4 s).
+  SwiftShader (GPU work async), blue noise 35 ms, baked ground map load < 50 ms (runtime fallback 1–4 s); `clouds.create` 1.6 s in the full app on SwiftShader.
 * SwiftShader (960×540, 4 contended cores): whole-app frames ~15–25 s at `high`; the tests pass without
   `?clouds=`, the quarter-res `?clouds=medium` is ~3× faster for iteration.
 
@@ -114,7 +114,9 @@ then decode `shots[0].evalResult` (base64 → 320×320×4 uint8, row 0 = north) 
   city and the ocean.
 * `05c_overcast_above.png` (`high`, 8,500 ft): lumpy stratocumulus sea with a hole onto the city (a few flat
   "plates" at the layer ceiling → profiles fixed afterwards, re-checked in `06b`).
-* `06a_fullapp_chase.png` / `06b_overcast_above.png`: full app (all modules) smoke test.
+* Full app (all modules, `/?autostart=1&test=1&time=12&weather=scattered`): every boot stage passes (clouds.create
+  1.6 s with the baked ground map), but that run hit the intermittent shared warm-up stall (reported to the lead),
+  so no full-app screenshot yet; the profile fix after `05c` is therefore not visually re-checked.
 * Also passed: `only=clouds` (no terrain; ground maps from tile data), `only=terrain,clouds`.
 
 ## 8. Requests to other modules
