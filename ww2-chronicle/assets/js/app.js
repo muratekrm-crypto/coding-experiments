@@ -462,8 +462,12 @@
         'Live web search was available only for the first part of the research: the session had a fixed budget of 200 searches, which was spent early. After that, the writers worked from established scholarship and cited standard works and document collections they could name with certainty. Sources with a web address come from live search results or from well-known stable pages; entries marked “print” are standard books and documents that were not re-checked online during this session.',
         'Each writer listed statements that should be verified again when search becomes available; those lists were kept, and the most uncertain points are phrased with care in the text (“about”, “estimates vary”).',
       ]],
+      ['Checking', [
+        'After the chapters were written, a second team of agents re-read every chapter and every film, in both languages, claim by claim — roughly 19,000 statements — against the same standard works. Wrong dates, names, ranks, places and figures were corrected; doubtful claims were softened or given as ranges; quotations whose wording could not be confirmed were turned into narration. Every change was logged with its reason, and the full list is below.',
+        'This checking was done without live web access, from the historiography the agents know. It catches many errors, but it is not the same as checking every point against the archive; the points the checkers still found doubtful are listed in their notes.',
+      ]],
       ['The films', [
-        'Each chapter has a short animated film rendered live in your browser by the chronicle’s own engine — silhouettes, gothic lighting, rain, smoke and film grain in the manner of dark graphic-novel animation. The films are dramatisations: the scenes are reconstructions, not archival footage.',
+        'Each chapter has a short film rendered live in your browser by the chronicle’s own engine: three-dimensional sets, crowds and faces (built on open MakeHuman models and three.js), noir lighting, rain, smoke and film grain in the manner of a dark graphic-novel animation. The films are dramatisations: the scenes are reconstructions, not archival footage, and the faces are likenesses rather than portraits.',
         'The words spoken on screen come from speeches, broadcasts, official documents, and the memoirs of witnesses such as interpreters and aides. Every quoted line is listed with its source beneath the film. Lines of narration are the chronicle’s own voice.',
         'Out of respect for the victims, the Holocaust and other mass crimes are shown through symbols — rails, gates, candles, names — and never through violence on screen.',
       ]],
@@ -477,8 +481,12 @@
         'Canlı web araması araştırmanın yalnızca ilk bölümünde kullanılabildi: oturumun 200 aramalık sabit bir sınırı vardı ve bu sınır erken doldu. Ardından yazarlar yerleşik akademik literatüre dayanarak çalıştı ve kesin olarak adlandırabildikleri standart eserleri ve belge derlemelerini kaynak gösterdi. Web adresi olan kaynaklar canlı arama sonuçlarından ya da iyi bilinen kalıcı sayfalardan gelir; “basılı” olarak işaretlenenler bu oturumda yeniden çevrimiçi kontrol edilmemiş standart kitap ve belgelerdir.',
         'Her yazar, arama yeniden mümkün olduğunda tekrar doğrulanması gereken ifadeleri listeledi; bu listeler saklandı ve metindeki en belirsiz noktalar dikkatli bir dille (“yaklaşık”, “tahminler farklıdır”) yazıldı.',
       ]],
+      ['Doğrulama', [
+        'Bölümler yazıldıktan sonra ikinci bir ajan ekibi her bölümü ve her filmi, iki dilde, ifade ifade — kabaca 19.000 ifade — aynı standart eserlere karşı yeniden okudu. Yanlış tarihler, adlar, rütbeler, yerler ve sayılar düzeltildi; şüpheli iddialar yumuşatıldı ya da aralık olarak verildi; ifadesi doğrulanamayan alıntılar anlatıma çevrildi. Her değişiklik gerekçesiyle kaydedildi; tam liste aşağıdadır.',
+        'Bu denetim canlı web erişimi olmadan, ajanların bildiği tarih yazımına dayanarak yapıldı. Birçok hatayı yakalar ama her noktayı arşive karşı kontrol etmekle aynı şey değildir; denetçilerin hâlâ şüpheli bulduğu noktalar notlarında listelenmiştir.',
+      ]],
       ['Filmler', [
-        'Her bölümün, kroniğin kendi motoruyla tarayıcınızda canlı olarak çizilen kısa bir animasyon filmi vardır: siluetler, gotik ışık, yağmur, duman ve film greni; karanlık grafik roman animasyonlarının üslubunda. Filmler dramatizasyondur: sahneler arşiv görüntüsü değil, yeniden kurgudur.',
+        'Her bölümün, kroniğin kendi motoruyla tarayıcınızda canlı olarak çizilen kısa bir filmi vardır: üç boyutlu mekânlar, kalabalıklar ve yüzler (açık kaynaklı MakeHuman modelleri ve three.js üzerine kurulu), kara film ışığı, yağmur, duman ve film greni; karanlık bir grafik roman animasyonunun üslubunda. Filmler dramatizasyondur: sahneler arşiv görüntüsü değil yeniden kurgudur ve yüzler portre değil, benzetmedir.',
         'Ekranda söylenen sözler konuşmalardan, radyo yayınlarından, resmî belgelerden ve tercümanlar, yaverler gibi tanıkların anılarından alınmıştır. Alıntılanan her satır, kaynağıyla birlikte filmin altında listelenir. Anlatım satırları kroniğin kendi sesidir.',
         'Kurbanlara saygı gereği Holokost ve diğer toplu suçlar semboller aracılığıyla — raylar, kapılar, mumlar, isimler — gösterilir; ekranda asla şiddet gösterilmez.',
       ]],
@@ -508,10 +516,13 @@
           <div><b>${fmt((st.sources_by_type.document || 0) + (st.sources_by_type.speech || 0))}</b><span>${L === 'tr' ? 'belge ve konuşma' : 'documents and speeches'}</span></div>
           <div><b>${fmt(L === 'tr' ? st.words_tr : st.words_en)}</b><span>${L === 'tr' ? 'kelime (bu dilde)' : 'words (this language)'}</span></div>
           <div><b>${st.films}</b><span>${L === 'tr' ? `film · ${st.film_minutes} dk` : `films · ${st.film_minutes} min`}</span></div>
+          ${st.factcheck_corrections ? `<div><b>${fmt(st.factcheck_corrections)}</b><span>${L === 'tr' ? 'kayıtlı düzeltme' : 'logged corrections'}</span></div>` : ''}
         </div>
         <div class="layout">
           <article class="prose">
             ${METHOD[L].map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map((p) => `<p>${esc(p)}</p>`).join('')}`).join('')}
+            <h2>${L === 'tr' ? 'Doğrulamada yapılan düzeltmeler' : 'What the fact-check changed'}</h2>
+            <div id="fc-list"><p class="mono" style="font-size:13px;color:var(--ink-3)">${esc(t('loading'))}</p></div>
             <h2>${L === 'tr' ? 'Kaynakça' : 'Bibliography'}</h2>
             <div class="filters">
               <label class="sr-only" for="src-q">${esc(t('search'))}</label>
@@ -530,6 +541,46 @@
           </aside>
         </div>
       </div>`;
+    // the fact-check log, grouped by chapter, in the reader's language
+    App.json('data/factcheck/summary.json')
+      .then((fc) => {
+        const box = $('#fc-list');
+        if (!box) return;
+        // one entry per reason; film-only changes (speaker, sources) count for both languages
+        const byCh = {}, seen = {};
+        let untranslated = 0;
+        (fc.groups || []).filter((g) => g.lang === L || g.lang === 'meta').forEach((g) => {
+          const key = g.chapter + '|' + g.reason;
+          if (!seen[key]) {
+            const why = L === 'tr' && g.reason_tr ? g.reason_tr : g.reason;
+            if (L === 'tr' && !g.reason_tr) untranslated++;
+            seen[key] = { why, pairs: [] };
+            (byCh[g.chapter] = byCh[g.chapter] || []).push(seen[key]);
+          }
+          seen[key].pairs.push(...g.pairs);
+        });
+        const chOf = (id) => (idx.chapters || []).find((c) => c.id === id);
+        const order = (idx.chapters || []).map((c) => c.id).concat(['turkey']);
+        const ids = Object.keys(byCh).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+        const n = ids.reduce((s, id) => s + byCh[id].length, 0);
+        const removed = L === 'tr' ? '(çıkarıldı)' : '(removed)';
+        box.innerHTML =
+          `<p>${L === 'tr' ? `Denetim ${fmt(fc.total)} ayrı düzeltme kaydetti (İngilizce ve Türkçe metin ayrı sayıldı). Aşağıda Türkçe metindeki ${fmt(n)} düzeltme, ${fmt(ids.length)} bölüme göre, gerekçesiyle birlikte listeleniyor: üstü çizili satır eski metin, altındaki yeni metindir. Ayrıca ${fmt(fc.notes)} not, kaynakların ayrıştığı ve şüpheli kalan noktaları kaydeder.` : `The checkers logged ${fmt(fc.total)} separate edits (English and Turkish text counted separately). Below are the ${fmt(n)} corrections to the English text, by chapter, each with its reason: the struck-out line is the old text, the line under it the new. A further ${fmt(fc.notes)} notes record points where sources disagree and doubt remains.`}</p>` +
+          (untranslated ? '<p class="mono" style="font-size:12px;color:var(--ink-3)">Bazı gerekçeler denetçilerin İngilizce notlarıdır.</p>' : '') +
+          ids
+            .map((id) => {
+              const ch = chOf(id);
+              const label = id === 'turkey' ? t('navTurkey') : ch ? App.chapterLabel(ch, L) : id;
+              return `<details class="fc"><summary>${esc(label)} <span class="mono">· ${byCh[id].length}</span></summary><ul>${byCh[id]
+                .map((it) => `<li><p class="fc-why">${esc(it.why)}</p>${it.pairs.map(([b, a]) => `${b ? `<p class="fc-was"><s>${esc(b)}</s></p>` : ''}<p class="fc-now">${a ? esc(a) : `<i>${removed}</i>`}</p>`).join('')}</li>`)
+                .join('')}</ul></details>`;
+            })
+            .join('');
+      })
+      .catch(() => {
+        const box = $('#fc-list');
+        if (box) box.innerHTML = '';
+      });
     const list = $('#src-list'), count = $('#src-count'), more = $('#src-more');
     const norm = (x) => (x || '').toLocaleLowerCase(L === 'tr' ? 'tr' : 'en');
     function apply() {

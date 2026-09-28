@@ -4,7 +4,7 @@ data/sources/all.json, and report problems.
 
 Usage: python3 tools/build.py [--strict]
 """
-import json, os, re, sys, glob, datetime
+import json, os, re, sys, glob, datetime, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = lambda *p: os.path.join(ROOT, 'data', *p)
@@ -231,6 +231,53 @@ def main():
     tk = load(D('extra', 'turkey.json')) or {}
     with open(D('srcmap', 'turkey.json'), 'w', encoding='utf-8') as f:
         json.dump({'sources': resolve(tk.get('sourceIds', [])), 'aliases': {}}, f, ensure_ascii=False, separators=(',', ':'))
+    # fact-check summary from the logs in data/factcheck (A.json ... I.json):
+    # one group per (chapter, language, reason), with the readable before/after pairs
+    INTERNAL = {'speaker', 'type', 'sourceIds', 'kit', 'pose', 'shot', 'setting', 'settings', 'props', 'cast'}
+    rtr_path = D('factcheck', 'reasons_tr.json')
+    rtr = load(rtr_path) if os.path.exists(rtr_path) else {}
+    rfix_path = D('factcheck', 'reasons_fix.json')  # plain-language rewrites of a few notes
+    rfix = load(rfix_path) if os.path.exists(rfix_path) else {}
+    rkey = lambda r: hashlib.sha1(r.encode('utf-8')).hexdigest()[:10]
+
+    def readable(fld, v):
+        if not isinstance(v, str) or v.lstrip().startswith(('[', '{')):
+            return None
+        last = re.split(r'[.\[\]]+', fld.strip('.]'))[-1] if fld else ''
+        return None if last in INTERNAL else v
+
+    fc_total, fc_notes, fc_chapters, groups, gi = 0, 0, {}, [], {}
+    for fp in sorted(glob.glob(D('factcheck', '[A-Z].json'))):
+        log = load(fp)
+        fc_notes += len(log.get('notes', []))
+        for c in log.get('corrections', []):
+            fld = c.get('field', '')
+            m = re.search(r'(?:^|\.)(en|tr)(?:\.|$|\[)', fld)
+            lang = m.group(1) if m else 'meta'
+            ch = c.get('chapter', '?')
+            reason = (c.get('reason') or '').strip()
+            fc_total += 1
+            fc_chapters[ch] = fc_chapters.get(ch, 0) + 1
+            k = (ch, lang, reason)
+            if k not in gi:
+                gi[k] = len(groups)
+                fx = rfix.get(rkey(reason), {})
+                g = {'chapter': ch, 'lang': lang, 'reason': fx.get('en', reason), 'pairs': []}
+                if fx.get('tr') or rtr.get(rkey(reason)):
+                    g['reason_tr'] = fx.get('tr') or rtr[rkey(reason)]
+                groups.append(g)
+            b, a = readable(fld, c.get('before', '')), readable(fld, c.get('after', ''))
+            if b is not None and a is not None and (b or a) and b != a:
+                a = '' if a.strip() in ('(removed)', '(deleted)') else a
+                groups[gi[k]]['pairs'].append([b, a])
+    missing_tr = sorted({g['reason'] for g in groups if g['reason'] and 'reason_tr' not in g})
+    if rtr and missing_tr:
+        problems.append(f'factcheck: {len(missing_tr)} reasons without a Turkish translation')
+    stats['factcheck_corrections'] = fc_total
+    stats['factcheck_chapters'] = len(fc_chapters)
+    stats['factcheck_notes'] = fc_notes
+    with open(D('factcheck', 'summary.json'), 'w', encoding='utf-8') as f:
+        json.dump({'total': fc_total, 'notes': fc_notes, 'chapters': fc_chapters, 'groups': groups}, f, ensure_ascii=False, separators=(',', ':'))
     index = {'generated': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'), 'chapters': chapters, 'stats': stats}
     with open(D('index.json'), 'w', encoding='utf-8') as f:
         json.dump(index, f, ensure_ascii=False, separators=(',', ':'))

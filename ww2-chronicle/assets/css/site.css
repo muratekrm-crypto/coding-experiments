@@ -298,3 +298,14 @@ details.box summary { cursor: pointer; font-family: "Courier Prime", monospace; 
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; }
 }
+
+/* fact-check log on the Sources page */
+details.fc { border-top: 1px solid var(--rule); padding: 0.4rem 0; }
+details.fc summary { cursor: pointer; font-family: var(--serif, Georgia, serif); font-size: 1.05rem; padding: 0.3rem 0; }
+details.fc summary .mono { font-size: 0.8rem; color: var(--ink-3); }
+details.fc ul { list-style: none; margin: 0.4rem 0 0.8rem; padding: 0; }
+details.fc li { margin: 0 0 0.9rem; padding-left: 0.9rem; border-left: 2px solid var(--rule); }
+details.fc li p { margin: 0.15rem 0; }
+.fc-why { font-size: 0.95rem; }
+.fc-was { font-size: 0.88rem; color: var(--ink-3); }
+.fc-now { font-size: 0.88rem; }
