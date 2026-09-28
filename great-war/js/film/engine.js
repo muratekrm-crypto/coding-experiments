@@ -59,6 +59,22 @@ class ShapeService {
     })));
   }
 }
+// Casting directory: cast entries may be { ref: "enver", ...overrides } (data/films/_casting.json).
+let castingP = null;
+export async function resolveCast(film) {
+  const cast = film.cast || {};
+  if (!Object.values(cast).some((c) => c && c.ref)) return film;
+  castingP ||= fetch(new URL("../../data/films/_casting.json", import.meta.url)).then((r) => r.json()).catch(() => ({}));
+  const dir = await castingP;
+  const out = {};
+  for (const [id, c] of Object.entries(cast)) {
+    if (!c || !c.ref) { out[id] = c; continue; }
+    const { ref, ...over } = c;
+    const base = dir[ref] || {};
+    out[id] = { ...base, ...over, face: { ...(base.face || {}), ...(over.face || {}) } };
+  }
+  return { ...film, cast: out };
+}
 export const shapes = new ShapeService(Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)));
 
 // ---------------------------------------------------------------- engine
@@ -90,12 +106,17 @@ export class FilmEngine {
 
   async load(film, onProgress) {
     this.dispose();
+    film = await resolveCast(film);
     this.film = film;
     this.starts = [];
     let t = 0;
     for (const s of film.shots) { this.starts.push(t); t += s.dur || 6; }
     this.duration = t;
     if (filmUsesMaps(film)) await loadGeo();
+    // canvas textures (maps, documents, signs) need their fonts loaded first
+    if (typeof document !== "undefined" && document.fonts?.load) {
+      try { await Promise.all(["30px 'IM Fell English'", "italic 30px 'IM Fell English'", "30px 'Special Elite'", "30px 'Bodoni Moda'", "30px 'Source Serif 4'", "italic 30px 'Source Serif 4'"].map((f) => document.fonts.load(f))); } catch { /* fall back to system fonts */ }
+    }
     // pre-build every sculpted character used by the film
     const reqs = [];
     const looks = [];
@@ -161,7 +182,12 @@ export class FilmEngine {
 
   // Called from the player's idle time to build the next shot without hitching mid-frame.
   buildPending() {
-    if (this.pendingBuild != null) { const i = this.pendingBuild; this.pendingBuild = null; this.ensureBuilt(i); }
+    if (this.pendingBuild != null) {
+      const i = this.pendingBuild; this.pendingBuild = null;
+      const shot = this.ensureBuilt(i);
+      // compile the next shot's shaders in the background so the cut does not stutter
+      if (this.renderer.compileAsync) this.renderer.compileAsync(shot.scene, shot.camera).catch(() => {});
+    }
   }
 
   dispose() {

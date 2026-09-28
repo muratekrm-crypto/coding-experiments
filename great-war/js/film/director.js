@@ -133,22 +133,41 @@ export class Actor {
     const poseName = typeof cur.pose === "string" ? cur.pose : "";
     // walk / run cycle
     if (p.walking > 0) {
-      const stride = p.run ? 2.3 : 1.45;
+      // Gait: phase 0 = left foot passing under the body, +90° = left heel strike,
+      // 90°…270° = left stance (the leg sweeps back), 270° = left toe-off.
+      const run = p.run;
+      const stride = run ? 2.3 : 1.45;
       const ph = (p.dist / stride) * Math.PI * 2;
       const W = p.walking;
-      const amp = p.run ? 42 : 26;
+      const amp = run ? 40 : 24;
       const s = Math.sin(ph), c = Math.cos(ph);
-      pose.hipL[0] += -s * amp * W; pose.hipR[0] += s * amp * W;
-      pose.knL[0] += (p.run ? 70 : 34) * Math.pow(Math.max(0, c), 1.4) * W + 4 * W;
-      pose.knR[0] += (p.run ? 70 : 34) * Math.pow(Math.max(0, -c), 1.4) * W + 4 * W;
-      pose.anL[0] += -8 * s * W; pose.anR[0] += 8 * s * W;
-      if (!["rifle_port", "shoulder_arms", "rifle_charge", "carry", "read", "binoculars"].includes(poseName)) {
-        pose.shL[0] += s * (p.run ? 34 : 17) * W; pose.shR[0] += -s * (p.run ? 34 : 17) * W;
-        pose.elL[0] += -(p.run ? 60 : 14) * W; pose.elR[0] += -(p.run ? 60 : 14) * W;
+      const leg = (sgn, knee, hip, ank) => {
+        const sv = s * sgn, cv = c * sgn;
+        pose[hip][0] += -sv * amp * W;
+        // swing: knee folds most just after toe-off; stance: a small give after heel strike
+        const swing = Math.pow(Math.max(0, cv), 1.25) * (run ? 88 : 52) * smoothstep(-0.2, 0.6, -sv + 0.9);
+        const x = (((ph - (sgn > 0 ? Math.PI / 2 : Math.PI * 1.5)) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const give = x < Math.PI / 2 ? Math.sin(2 * x) * (run ? 18 : 12) : 0;
+        pose[knee][0] += (swing + give + 3) * W;
+        // ankle: toes up at heel strike, push off at toe-off, clear the ground in swing
+        pose[ank][0] += (-9 * sv + 10 * Math.max(0, -cv) * Math.max(0, -sv) - 6 * Math.max(0, cv)) * W;
+      };
+      leg(1, "knL", "hipL", "anL");
+      leg(-1, "knR", "hipR", "anR");
+      if (!["rifle_port", "shoulder_arms", "rifle_charge", "carry", "read", "binoculars", "sit_car"].includes(poseName)) {
+        const armA = run ? 36 : 16;
+        pose.shL[0] += s * armA * W; pose.shR[0] += -s * armA * W;
+        pose.elL[0] += -((run ? 70 : 10) + (run ? 10 : 12) * Math.max(0, -s)) * W;
+        pose.elR[0] += -((run ? 70 : 10) + (run ? 10 : 12) * Math.max(0, s)) * W;
+        pose.shL[2] += 3 * W; pose.shR[2] -= 3 * W;
       }
-      pose.hips[1] += s * 5 * W; pose.chest[1] += -s * 4 * W;
-      pose.spine[0] += (p.run ? 14 : 3) * W;
-      pose.hipsY += (0.018 * Math.cos(2 * ph) - 0.01) * W - (p.run ? 0.05 : 0) * W;
+      // pelvis turns with the forward leg and drops on the swing side; the chest counter-turns
+      pose.hips[1] += s * (run ? 7 : 5) * W; pose.chest[1] += -s * (run ? 6 : 4) * W;
+      pose.hips[2] += c * 3.2 * W; pose.chest[2] += -c * 1.8 * W;
+      pose.spine[0] += (run ? 13 : 2.5) * W;
+      pose.head[0] += (run ? -8 : -1.5) * W;
+      // double bounce per stride: lowest just after each heel strike
+      pose.hipsY += (0.016 * Math.cos(2 * ph + 0.5) - 0.012) * W - (run ? 0.045 : 0) * W;
     }
     // breathing and idle sway
     const br = Math.sin(t * 1.5 + this.seed);

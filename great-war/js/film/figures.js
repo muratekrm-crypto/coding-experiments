@@ -438,7 +438,7 @@ export class Figure {
     this.body = mesh;
     // hands stay rigid on the wrists; cuffs hide the join
     for (const side of ["L", "R"]) {
-      const hand = this.add("wr" + side, A.handGeometry(!!s.gloves), mt.gloves, [0, 0.012, 0]);
+      const hand = this.add("wr" + side, A.handGeometry(!!s.gloves, (s.lod ?? 1) >= 3 ? 3 : 1), mt.gloves, [0, 0.012, 0]);
       if (side === "R") hand.scale.x *= -1;
     }
   }
@@ -645,7 +645,7 @@ export function figureShapeRequests(s = {}) {
     ["chestGeometry", [b, fem]],
     ["abdomenGeometry", [b, fem, s.belly ?? 0]],
     ["pelvisGeometry", [b, fem]],
-    ["handGeometry", [!!s.gloves]],
+    ["handGeometry", [!!s.gloves, (s.lod ?? 1) >= 3 ? 3 : 1]],
     ["bootGeometry", [!!s.tallBoots]],
   ];
 }

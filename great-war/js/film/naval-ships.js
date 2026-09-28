@@ -11,11 +11,11 @@ import { clamp, lerp, DEG, rng } from "./util.js";
 
 // ---------------------------------------------------------------- palettes
 export const PAL = {
-  rn: { paint: 0x7b8085, paint2: 0x868b90, hull: 0x767b80, dark: 0x1d1f21, deck: 0x8e7c5e, canvas: 0xaaa696, wood: 0x6a5a44, funnel: 0x7b8085, boot: 0x151515, bottom: 0x3e2824, turret: "british", ensign: "whiteensign", jack: "uk" },
-  german: { paint: 0x8d9295, paint2: 0x979c9e, hull: 0x878c8f, dark: 0x1e2022, deck: 0x9a8a6a, canvas: 0xb0aa98, wood: 0x6a5a44, funnel: 0x8d9295, boot: 0x1a1a1a, bottom: 0x4a2622, turret: "german", ensign: "kriegsflagge", jack: "germanjack" },
-  ottoman: { paint: 0x898e90, paint2: 0x959a9c, hull: 0x83888b, dark: 0x1e2022, deck: 0x9a8a6a, canvas: 0xb0aa98, wood: 0x6a5a44, funnel: 0x898e90, boot: 0x1a1a1a, bottom: 0x4a2622, turret: "german", ensign: "ottoman", jack: "ottoman" },
-  french: { paint: 0x6f736f, paint2: 0x7c807c, hull: 0x5e625f, dark: 0x1a1c1c, deck: 0x8a7a60, canvas: 0xa8a290, wood: 0x6a5a44, funnel: 0x5e625f, boot: 0x161616, bottom: 0x40282a, turret: "french", ensign: "france", jack: "france" },
-  russian: { paint: 0x74797c, paint2: 0x80858a, hull: 0x6c7175, dark: 0x1c1e20, deck: 0x8e7c5e, canvas: 0xaaa696, wood: 0x6a5a44, funnel: 0x2a2a2a, boot: 0x151515, bottom: 0x3e2824, turret: "british", ensign: "stAndrew", jack: "russia" },
+  rn: { paint: 0x646a70, paint2: 0x6e747a, hull: 0x5e6369, dark: 0x17181a, deck: 0x746a58, canvas: 0xaaa696, wood: 0x6a5a44, funnel: 0x7b8085, boot: 0x151515, bottom: 0x3e2824, turret: "british", ensign: "whiteensign", jack: "uk" },
+  german: { paint: 0x757a7e, paint2: 0x7f8488, hull: 0x6f7478, dark: 0x18191b, deck: 0x7c705c, canvas: 0xb0aa98, wood: 0x6a5a44, funnel: 0x8d9295, boot: 0x1a1a1a, bottom: 0x4a2622, turret: "german", ensign: "kriegsflagge", jack: "germanjack" },
+  ottoman: { paint: 0x72777a, paint2: 0x7c8184, hull: 0x6c7174, dark: 0x18191b, deck: 0x7c705c, canvas: 0xb0aa98, wood: 0x6a5a44, funnel: 0x898e90, boot: 0x1a1a1a, bottom: 0x4a2622, turret: "german", ensign: "ottoman", jack: "ottoman" },
+  french: { paint: 0x5e625e, paint2: 0x686c68, hull: 0x4e524f, dark: 0x161818, deck: 0x6e6452, canvas: 0xa8a290, wood: 0x6a5a44, funnel: 0x5e625f, boot: 0x161616, bottom: 0x40282a, turret: "french", ensign: "france", jack: "france" },
+  russian: { paint: 0x62676a, paint2: 0x6c7176, hull: 0x5a5f63, dark: 0x17181a, deck: 0x746a58, canvas: 0xaaa696, wood: 0x6a5a44, funnel: 0x2a2a2a, boot: 0x151515, bottom: 0x3e2824, turret: "british", ensign: "stAndrew", jack: "russia" },
   dark: { paint: 0x3e4246, paint2: 0x4a4e52, hull: 0x34383b, dark: 0x141516, deck: 0x6a5e4a, canvas: 0x8a8678, wood: 0x5a4a38, funnel: 0x2e3134, boot: 0x0e0e0e, bottom: 0x2e2220, turret: "small", ensign: "whiteensign" },
   merchant: { paint: 0xc8bea8, paint2: 0xd4ccb8, hull: 0x1f1e1d, dark: 0x151414, deck: 0x7a6a50, canvas: 0xa8a08a, wood: 0x5e4a34, funnel: 0x1c1c1c, boot: 0x5a2420, bottom: 0x4a2420, turret: "small", ensign: "redensign" },
   cunard: { paint: 0xd9d4c6, paint2: 0xe2ddd0, hull: 0x161616, dark: 0x121212, deck: 0x8a7a5e, canvas: 0xb8b2a0, wood: 0x6a5238, funnel: 0x9a4526, boot: 0x5c231d, bottom: 0x4a1f1a, turret: "small", ensign: "redensign" },
@@ -643,8 +643,8 @@ export function shipMaterials(sea, pal, key, tex, opts = {}) {
   const M = {
     hull: mk("hull", { color: 0xffffff, map: tex.map, roughness: 0.55, metalness: 0.1, paint: 0.1, hatch: 1 }),
     deck: mk("deck", { color: pal.deck, roughness: 0.85, pattern: "planks", patScale: 1.3, lineW: 0.6, paint: 0.25 }),
-    paint: mk("paint", { color: pal.paint, roughness: 0.55, metalness: 0.1, paint: 0.18 }),
-    paint2: mk("paint2", { color: pal.paint2, roughness: 0.6, paint: 0.15 }),
+    paint: mk("paint", { color: pal.paint, roughness: 0.55, metalness: 0.1, paint: 0.28, pattern: "panels", patScale: 0.42 }),
+    paint2: mk("paint2", { color: pal.paint2, roughness: 0.6, paint: 0.22, pattern: "panels", patScale: 0.42 }),
     dark: mk("dark", { color: pal.dark, roughness: 0.4, metalness: 0.35, lineW: 0.8 }),
     canvas: mk("canvas", { color: pal.canvas, roughness: 0.95, paint: 0.3, lineW: 0.7 }),
     wood: mk("wood", { color: pal.wood, roughness: 0.7, pattern: "planks", patScale: 5, lineW: 0.6 }),
@@ -665,7 +665,7 @@ export function shipMaterials(sea, pal, key, tex, opts = {}) {
   M.glow = glowMaterial(0xffc27a, 2.4);
   return M;
 }
-export const LINE_MAT = new THREE.LineBasicMaterial({ color: 0x1a1c1e, transparent: true, opacity: 0.85 });
+export const LINE_MAT = new THREE.LineBasicMaterial({ color: 0x1a1c1e, transparent: true, opacity: 0.55 });
 
 // ---------------------------------------------------------------- flags
 const FLAG_T = { value: 0 }, FLAG_W = { value: 1 };

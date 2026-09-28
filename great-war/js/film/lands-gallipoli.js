@@ -6,7 +6,7 @@ import { box, lathe, cached, tube } from "./figures.js";
 import { M, mesh } from "./props.js";
 import { building } from "./architecture.js";
 import { rng, clamp, lerp, smoothstep, fbm2, noise2, DEG } from "./util.js";
-import { ridged, smin, smax, col, mix3, mul3, polyDist, mergeGeos, rockGeometry, scatterPoints, instances, rockMat } from "./lands-kit.js";
+import { ridged, smin, smax, col, mix3, mul3, polyDist, mergeGeos, rockGeometry, scatterPoints, instances, rockMat, vcMat } from "./lands-kit.js";
 
 const sq = (v) => v * v;
 const bump = (u) => Math.exp(-u * u);
@@ -43,9 +43,10 @@ export function anzac(o = {}) {
     // valley network (valleys run inland); interfluves become ridges and plateaus
     const wx = x * 0.0048 + fbm2(x * 0.003, z * 0.003) * 1.1;
     const wz = z * 0.0021 + fbm2(x * 0.003 + 7, z * 0.003) * 0.8;
-    const v1 = smoothstep(0.0, 0.42, Math.abs(noise2(wx, wz)));
-    const v2 = smoothstep(0.0, 0.38, Math.abs(noise2(wx * 2.6 + 3.3, wz * 2.2 + 1.7)));
-    let E = 0.3 + 0.7 * v1 * (0.62 + 0.38 * v2);
+    const v1 = Math.pow(smoothstep(0.02, 0.36, Math.abs(noise2(wx, wz))), 0.8);
+    const v2 = smoothstep(0.0, 0.3, Math.abs(noise2(wx * 2.6 + 3.3, wz * 2.2 + 1.7)));
+    const v3 = smoothstep(0.0, 0.25, Math.abs(noise2(wx * 6.1 + 9.1, wz * 5.3 + 4.4)));
+    let E = 0.22 + 0.78 * v1 * (0.55 + 0.3 * v2 + 0.15 * v3);
     for (const gl of gullies) {
       const { d: gd, u } = polyDist(gl.pts, x, z);
       if (gd < gl.w * 2) E = Math.min(E, lerp(1, 1 - gl.depth * (1 - u * 0.5), 1 - smoothstep(gl.w * 0.12, gl.w, gd)));
@@ -54,8 +55,13 @@ export function anzac(o = {}) {
     const sd = Math.hypot((x - sphinx.x) / 70, (z - sphinx.z) / 110);
     E = Math.max(E, 1.05 * bump(sd * 0.9));
     let y = H * E * p;
-    y = smin(y, H * 0.97, 14);                        // flat-topped plateaus with sharp scarps
-    y += fbm2(x * 0.045, z * 0.045) * 3.2 * p + fbm2(x * 0.19, z * 0.19) * 0.7 * p;
+    y = smin(y, H * 0.95, 5);                         // flat-topped plateaus with sharp scarps
+    // clay and sandstone beds: faint steps on the steep faces
+    const step = 7.5, q = y / step, fq = q - Math.floor(q);
+    y += (smoothstep(0.55, 0.9, fq) - fq) * step * 0.35 * smoothstep(0.1, 0.5, p) * (0.6 + 0.4 * fbm2(x * 0.01, z * 0.01));
+    y += fbm2(x * 0.045, z * 0.045) * 2.6 * p + fbm2(x * 0.19, z * 0.19) * 0.6 * p;
+    // the inland heights: Baby 700, Battleship Hill, Chunuk Bair rising behind
+    y += 70 * smoothstep(500, 1400, d) * (0.6 + 0.4 * ridged(x * 0.0022 + 3.1, z * 0.0022, 3));
     return yb + y;
   };
   return { hf, W, shoreZ, beachW, sphinx, gullies, extent: [-2400, -2600, 2400, 2600], detail: [-850, -600, 650, 220], step: 4, focus: [0, -20] };
@@ -163,29 +169,36 @@ export function suvla(o = {}) {
 
 // ---------------------------------------------------------------- paint
 const P = {
-  wet: col(0x5e5648), sand: col(0xaea182), shingle: col(0x8a8272),
-  scrub: col(0x3a3d28), scrub2: col(0x4a4a30), dry: col(0x857a58), grass: col(0x6a6844),
-  clay: col(0xb4a47e), clay2: col(0x94845e), rock: col(0x7a7468), soil: col(0x6e5e46),
+  wet: col(0x4e4a40), sand: col(0x8e8672), shingle: col(0x6e6a5e),
+  soil: col(0x8c7e5e), soil2: col(0x746848), scrub: col(0x3a3c28), scrub2: col(0x46442e), grass: col(0x7a7450),
+  clay: col(0x958769), clay2: col(0x746a52), rock: col(0x6a645a),
 };
-// Gallipoli ground: sand and shingle, dark maquis on the slopes, pale clay scarps where it is steep.
+// Gallipoli ground: sand and shingle, dry soil between the bushes near the focus, the maquis cover
+// painted in where individual bushes thin out, muted clay scarps where it is steep.
 export function gallipoliPaint(T, o = {}) {
   const scrubAmt = o.scrub ?? 1;
+  const [fx, fz] = o.focus || T.focus || [0, 0];
+  const near = o.nearR ?? 240;
   return (x, y, z, nx, ny, nz) => {
     const d = T.shoreZ ? T.shoreZ(x) - z : 100;
     const b = T.beachW ? T.beachW(x) : 10;
     const hw = y - T.W;
-    if (hw < 0.12) return mix3(P.wet, mul3(P.sand, 0.8), clamp(hw / 0.12 + 0.3));
+    if (hw < 0.12) return mix3(P.wet, mul3(P.sand, 0.75), clamp(hw / 0.12 + 0.3));
     if (d < b + 1.5 && ny > 0.8) {
-      const sh = smoothstep(0.1, 0.5, fbm2(x * 0.08, z * 0.08) + (d / (b + 1)) * 0.4);
-      return mix3(mix3(P.wet, P.sand, smoothstep(0.1, 0.8, hw)), P.shingle, sh * 0.6);
+      const sh = smoothstep(0.0, 0.5, fbm2(x * 0.08, z * 0.08) + (d / (b + 1)) * 0.5);
+      return mix3(mix3(P.wet, P.sand, smoothstep(0.1, 0.6, hw)), P.shingle, sh * 0.7);
     }
     const steep = 1 - ny;
     const n1 = fbm2(x * 0.03, z * 0.03), n2 = fbm2(x * 0.11 + 3, z * 0.11);
-    // bare clay: steep faces, more on the upper scarps
     const bare = smoothstep(0.44, 0.6, steep + n1 * 0.12 + n2 * 0.06) * (o.clay ?? 1);
-    let c = mix3(P.scrub, P.scrub2, clamp(0.5 + n2 * 0.9));
-    c = mix3(c, P.dry, clamp(smoothstep(0.1, 0.5, n1 + 0.1) * (1 - steep * 2) * (1.2 - scrubAmt * 0.6)));
-    c = mix3(c, P.grass, smoothstep(0.85, 1, ny) * 0.25);
+    // dry soil and bleached grass between the bushes
+    let c = mix3(P.soil, P.soil2, clamp(0.5 + n2 * 1.2));
+    c = mix3(c, P.grass, smoothstep(0.88, 1, ny) * 0.3 * clamp(0.5 + n1));
+    // maquis cover, stronger away from the focus where bushes are only clumps
+    const dist = Math.hypot(x - fx, z - fz);
+    const patch = smoothstep(-0.35, 0.25, fbm2(x * 0.02 + 11, z * 0.02) + 0.1);
+    const cover = scrubAmt * (0.25 + 0.6 * patch) * (0.35 + 0.65 * smoothstep(near * 0.5, near * 1.3, dist)) * (1 - bare);
+    c = mix3(c, mix3(P.scrub, P.scrub2, clamp(0.5 + n2)), clamp(cover));
     const clay = mix3(P.clay, P.clay2, clamp(0.5 + fbm2(x * 0.02, y * 0.35) * 1.4));
     return mix3(c, clay, bare);
   };
@@ -244,7 +257,7 @@ export function sphinxMesh() {
     out.userData.cached = true;
     return out;
   });
-  const m = new THREE.Mesh(geo, M("gal-sphinx", { color: 0xffffff, vertexColors: true, roughness: 0.95, pattern: "plaster", patScale: 0.9, hatch: 1.3, lineW: 1.2, paint: 0.2 }));
+  const m = new THREE.Mesh(geo, vcMat("gal-sphinx", { pattern: "plaster", patScale: 0.9, hatch: 1.3, lineW: 1.2, paint: 0.2 }));
   m.castShadow = m.receiveShadow = true;
   return m;
 }

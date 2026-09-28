@@ -22,6 +22,7 @@ import { PROPS, M, mesh, place } from "./props.js";
 import { rng, clamp, lerp, DEG, noise1, noise2 } from "./util.js";
 import { pathAt } from "./vehicles.js";
 import { mergeGeos, smoothNormals } from "./lands-kit.js";
+import { vcSafe } from "./terrain.js";
 
 function colored(geo, color) {
   const g = geo.index ? geo.toNonIndexed() : geo.clone();
@@ -381,7 +382,7 @@ export function treeGeometry(kind = "pine", seed = 1, o = {}) {
 
 const vcMat = new Map();
 export function vcInk(key, opts = {}) {
-  if (!vcMat.has(key)) vcMat.set(key, inkMaterial({ name: "vc" + key, color: 0xffffff, vertexColors: true, roughness: 0.9, ...opts }));
+  if (!vcMat.has(key)) vcMat.set(key, vcSafe(inkMaterial({ name: "vc" + key, color: 0xffffff, vertexColors: true, roughness: 0.9, ...opts })));
   return vcMat.get(key);
 }
 const treeMat = () => vcInk("tree2", { pattern: "plaster", patScale: 2.2, hatch: 1.4, lineW: 0.8, paint: 0.3, side: THREE.DoubleSide });

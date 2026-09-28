@@ -77,7 +77,7 @@ export const CROWD_STYLES = {
 };
 
 export function crowdLooks(style) {
-  return (CROWD_STYLES[style] || CROWD_STYLES.civilian).map((l) => ({ ...l, rigid: true, face: { ...(l.face || {}), lod: 2 } }));
+  return (CROWD_STYLES[style] || CROWD_STYLES.civilian).map((l) => ({ ...l, lod: 4, drawnFace: false, face: { ...(l.face || {}), lod: 3 } }));
 }
 
 const LIMB = { hipL: 1, knL: 1, anL: 1, hipR: 2, knR: 2, anR: 2, shL: 3, elL: 3, wrL: 3, shR: 4, elR: 4, wrR: 4 };
@@ -92,8 +92,42 @@ export function bakeFigure(look, poseName = "stand") {
   const pivots = { 1: f.bones.hipL.getWorldPosition(new THREE.Vector3()).y, 2: f.bones.hipR.getWorldPosition(new THREE.Vector3()).y, 3: f.bones.shL.getWorldPosition(new THREE.Vector3()).y, 4: f.bones.shR.getWorldPosition(new THREE.Vector3()).y };
   const pos = [], nor = [], col = [], limb = [], piv = [];
   const nm = new THREE.Matrix3();
+  const BONE_LIMB = { hipL: 1, knL: 1, anL: 1, hipR: 2, knR: 2, anR: 2, shL: 3, elL: 3, wrL: 3, shR: 4, elR: 4, wrR: 4 };
   f.root.traverse((o) => {
     if (!o.isMesh) return;
+    if (o.isSkinnedMesh) {
+      // bake the skinned body in this pose: skinned positions, smooth normals, colour per garment
+      const src = o.geometry, P = src.attributes.position, SI = src.attributes.skinIndex, SW = src.attributes.skinWeight;
+      const v = new THREE.Vector3();
+      o.skeleton.update();
+      const sp = new Float32Array(P.count * 3);
+      for (let i = 0; i < P.count; i++) { o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld); sp[i * 3] = v.x; sp[i * 3 + 1] = v.y; sp[i * 3 + 2] = v.z; }
+      const tmp = new THREE.BufferGeometry();
+      tmp.setAttribute("position", new THREE.BufferAttribute(sp, 3));
+      tmp.setIndex(src.index);
+      tmp.computeVertexNormals();
+      const N = tmp.attributes.normal;
+      const limbOf = new Uint8Array(P.count);
+      const names = o.skeleton.bones.map((b) => b.name);
+      for (let i = 0; i < P.count; i++) {
+        let best = 0, bw = -1;
+        for (let k = 0; k < 4; k++) { const w = SW.getComponent(i, k); if (w > bw) { bw = w; best = SI.getComponent(i, k); } }
+        limbOf[i] = BONE_LIMB[names[best]] || 0;
+      }
+      const idx = src.index.array;
+      for (const grp of src.groups) {
+        const c = (Array.isArray(o.material) ? o.material[grp.materialIndex] : o.material).color || new THREE.Color(0.5, 0.5, 0.5);
+        for (let t = grp.start; t < grp.start + grp.count; t++) {
+          const vi = idx[t];
+          pos.push(sp[vi * 3], sp[vi * 3 + 1], sp[vi * 3 + 2]);
+          nor.push(N.getX(vi), N.getY(vi), N.getZ(vi));
+          col.push(c.r, c.g, c.b);
+          const id = limbOf[vi];
+          limb.push(id); piv.push(pivots[id] || 0);
+        }
+      }
+      return;
+    }
     let p = o, id = 0;
     while (p && p !== f.root) { if (LIMB[p.name]) { id = LIMB[p.name]; break; } p = p.parent; }
     const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;

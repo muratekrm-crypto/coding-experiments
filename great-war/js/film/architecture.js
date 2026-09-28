@@ -1016,6 +1016,13 @@ export function addLamp(B, x, y, z, o = {}) {
   const glassC = lit ? 0xffd08a : 0x2a3036;
   B.save(); B.translate(x, y, z); if (o.rot) B.rotateY(o.rot);
   let lampY = 3.7;
+  if (style === "hang") {
+    // lantern hanging from a rod (station sheds, canopies, arcades)
+    B.cyl("iron", 0, 0.95, 0, 0.02, 0.02, 0.5, 4, iron);
+    lantern(B, 0, 0, 0, iron, glassKey, glassC, 0.9);
+    B.restore();
+    return { lamp: [x, y + 0.35, z] };
+  }
   if (style === "wall") {
     // wall bracket lamp: arm out from the wall (+z), lantern hanging
     B.beam("iron", [0, 3.4, -0.05], [0, 3.4, 0.75], 0.05, iron);

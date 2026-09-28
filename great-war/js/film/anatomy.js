@@ -218,8 +218,8 @@ export function pelvisGeometry(b = 1, fem = 0) {
 }
 
 // Relaxed hand for the LEFT side, wrist at origin, fingers toward -Y, palm facing -X (the thigh).
-export function handGeometry(glove = false) {
-  return memo(`hand${glove}`, () => {
+export function handGeometry(glove = false, lod = 1) {
+  return memo(`hand${glove}${lod > 1 ? "l" + lod : ""}`, () => {
     const g = glove ? 1.08 : 1;
     const palm = roundBox([0, -0.045, 0.004], [0.013 * g, 0.042, 0.037 * g], 0.011);
     const fingers = capsule([0.0, -0.08, 0.02], [-0.006, -0.12, 0.012], 0.013 * g, 0.011 * g);
@@ -232,7 +232,7 @@ export function handGeometry(glove = false) {
       d = smin(d, thumb(x, y, z), 0.012);
       d = smin(d, (x2 => wrist(x2, y, z))(x), 0.012);
       return d;
-    }, [[-0.05, -0.15, -0.05], [0.05, 0.04, 0.08]], 0.0035);
+    }, [[-0.05, -0.15, -0.05], [0.05, 0.04, 0.08]], 0.0035 * lod);
   });
 }
 

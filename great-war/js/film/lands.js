@@ -27,6 +27,8 @@ function landAtmos(group, rig, s, o = {}) {
   const pal = { ...LAND_SKY[key], ...(o.palette?.[key] || {}), ...(s.sky || {}) };
   setSky(group, rig, { ...pal, radius: o.skyRadius ?? 2600, gain: pal.gain ?? 1 });
   setFog(rig, s.fogColor ?? pal.fog, s.fogDensity ?? o.fogDensity ?? 0.001);
+  if (pal.hemi && !s.keepFill) { rig.hemi.color.set(pal.hemi[0]); rig.hemi.groundColor.set(pal.hemi[1]); rig.hemi.intensity = pal.hemi[2] * (s.fillScale ?? 1); }
+  if (pal.sunPower && !s.sun) rig.sun.intensity = pal.sunPower;
   return { pal, key };
 }
 
@@ -53,7 +55,7 @@ SETS.coast = (s, ctx) => {
   const group = new THREE.Group();
   let hf = T.hf;
   if (s.trench) hf = carveTrenches(hf, [{ pts: s.trench, w: 1.1, d: s.trenchDepth ?? 1.3, parapet: 0.45 }]);
-  const ter = terrain({ height: hf, extent: T.extent, detail: s.detail || T.detail, step: s.step ?? T.step ?? 4, growth: 0.06, paint: gallipoliPaint({ ...T, hf }, s), castShadow: true, patScale: 0.4, hatch: 1.15, lineW: 0.5 });
+  const ter = terrain({ height: hf, extent: T.extent, detail: s.detail || T.detail, step: s.step ?? T.step ?? 4, growth: 0.06, paint: gallipoliPaint({ ...T, hf }, { ...s, focus: s.focus || T.focus, nearR: place === "ridge" ? 160 : 240 }), castShadow: true, patScale: 0.4, hatch: 1.15, lineW: 0.5 });
   group.add(ter.mesh);
   const H = ter.heightAt;
   const focus = s.focus || T.focus;
@@ -62,21 +64,21 @@ SETS.coast = (s, ctx) => {
   // maquis: bushes near the focus, clumps further out (rings of decreasing detail)
   const dens = scrubDensity({ ...T }, { amount: s.scrub ?? 1 });
   const leaf = foliageMat("gal-leaf", { patScale: 2.6 });
-  const tone = (p) => { const k = 0.75 + p.r * 0.45; const dry = fbm2(p.x * 0.02, p.z * 0.02) > 0.15 ? 1 : 0; return dry ? [0.13 * k, 0.12 * k, 0.07 * k] : [0.06 * k, 0.07 * k, 0.035 * k]; };
+  const tone = (p) => { const k = 0.75 + p.r * 0.5; const dry = fbm2(p.x * 0.02, p.z * 0.02) > 0.2 ? 1 : 0; return dry ? [0.085 * k, 0.08 * k, 0.045 * k] : [0.05 * k, 0.06 * k, 0.03 * k]; };
   const ridgeScrub = place === "ridge";
   group.add(scrubRings({
     heightAt: H, focus, box: [T.detail[0] - 150, T.detail[1] - 250, T.detail[2] + 150, T.detail[3]], density: dens, material: leaf, color: tone, seed: 21,
     rings: [
-      { r: 42, spacing: ridgeScrub ? 2.0 : 2.6, geos: [bushGeometry(1, 2, 1), bushGeometry(2, 3, 1)], scale: (p) => (ridgeScrub ? 0.45 + p.r * 0.85 : 0.7 + p.r * 1.1) },
-      { r: 240, spacing: 5.2, geos: [bushGeometry(3, 2, 0), bushGeometry(4, 3, 0)], scale: (p) => 1.1 + p.r * 1.6, shadows: true },
-      { spacing: 13, geos: [bushGeometry(5, 1, 0), bushGeometry(6, 1, 0)], scale: (p) => 3 + p.r * 3, tilt: 0.3, sink: -0.3, density: 0.9 },
+      { r: 42, spacing: ridgeScrub ? 1.7 : 2.4, geos: [bushGeometry(1, 2, 1, 0.7, 0.35), bushGeometry(2, 3, 1, 0.8, 0.35)], scale: (p) => { const k = ridgeScrub ? 0.5 + p.r * 0.8 : 0.7 + p.r * 1.1; return [k * 1.3, k * 0.8, k * 1.3]; } },
+      { r: 240, spacing: 5, geos: [bushGeometry(3, 2, 0, 0.7, 0.3), bushGeometry(4, 3, 0, 0.9, 0.3)], scale: (p) => { const k = 1.1 + p.r * 1.5; return [k * 1.3, k * 0.75, k * 1.3]; }, shadows: true },
+      { spacing: 13, geos: [bushGeometry(5, 1, 0, 0.6, 0.3), bushGeometry(6, 1, 0, 0.6, 0.3)], scale: (p) => { const k = 3 + p.r * 3; return [k * 1.2, k * 0.6, k * 1.2]; }, tilt: 0.3, sink: -0.3, density: 0.9 },
     ],
   }));
   const [dx0, dz0, dx1, dz1] = T.detail;
   // stones and boulders on the bare scarps and under the headlands
-  const rocks = scatterPoints({ area: [dx0, dz0, dx1, dz1], spacing: 6, heightAt: H, seed: 23,
-    density: (x, z, y, ny) => (y > T.W + 0.3 && ny < 0.72 ? 0.35 : y > T.W - 1 && y < T.W + 0.8 ? 0.06 : 0) });
-  group.add(instances(rocks, [rockGeometry(1, 0), rockGeometry(2, 0, 0.6), rockGeometry(3, 1)], rockMat("gal-rock"), { scale: (p) => 0.6 + p.r * p.r * 3.5, color: (p) => { const k = 0.8 + p.r * 0.35; return [0.36 * k, 0.32 * k, 0.24 * k]; }, sink: -0.2, seed: 6 }));
+  const rocks = scatterPoints({ area: [dx0, dz0, dx1, dz1], spacing: 7, heightAt: H, seed: 23,
+    density: (x, z, y, ny) => (s.rocks ?? 1) * (y > T.W + 0.3 && ny < 0.75 && ny > 0.45 ? 0.12 : y > T.W - 1 && y < T.W + 0.8 ? 0.05 : 0) });
+  group.add(instances(rocks, [rockGeometry(1, 0), rockGeometry(2, 0, 0.6), rockGeometry(3, 1)], rockMat("gal-rock"), { scale: (p) => 0.6 + p.r * p.r * 2.8, color: (p) => { const k = 0.7 + p.r * 0.4; return [0.14 * k, 0.125 * k, 0.1 * k]; }, sink: -0.25, seed: 6 }));
 
   const anchors = { beach: [focus[0], H(focus[0], focus[1]) + 1.6, focus[1]] };
   // landmarks
@@ -95,7 +97,7 @@ SETS.coast = (s, ctx) => {
     fort.rotation.y = -0.15;
     group.add(fort);
     anchors.fort = [T.fort.x, fort.position.y + 10, T.fort.z];
-    if (s.village !== false) for (let i = 0; i < 12; i++) {
+    if (s.village !== false) for (let i = 0; i < 7; i++) {
       const x = T.fort.x - 40 + (r() - 0.5) * 160, z = T.fort.z - 120 - r() * 110;
       const b = building({ style: "village", w: 6 + r() * 5, d: 6 + r() * 4, seed: 70 + i, floors: 1 + (r() < 0.3 ? 1 : 0), night });
       b.position.set(x, H(x, z) - 0.2, z); b.rotation.y = (r() - 0.5) * 0.6 + Math.PI; group.add(b);
@@ -131,10 +133,12 @@ SETS.coast = (s, ctx) => {
 
   // the sea (water.js) and the surf line
   const sunV = rig.sun.position.clone().sub(rig.sun.target.position).normalize();
+  // the sun's glitter only when the sun (or moon) stands over the sea
+  const glint = smoothstep(-0.1, 0.35, sunV.z);
   const w = sea({
     size: s.seaSize ?? 4200, amp: s.waves ?? (s.weather === "storm" ? 1.1 : 0.28), chop: s.weather === "storm" ? 1.2 : 0.75,
-    deep: night ? 0x04080e : pal.seaDeep ?? 0x1a2830, shallow: night ? 0x101a26 : pal.seaShallow ?? 0x3e5058,
-    sky: night ? 0x141c2a : pal.seaSky ?? pal.mid, sunDir: sunV.toArray(), sunColor: night ? 0x9ab0e0 : pal.sunColor ?? 0xffe0b0,
+    deep: pal.seaDeep ?? 0x1a2830, shallow: pal.seaShallow ?? 0x3e5058,
+    sky: pal.seaSky ?? pal.mid, sunDir: sunV.toArray(), sunColor: new THREE.Color(pal.sunColor ?? 0xffe0b0).multiplyScalar(glint).getHex(),
     fogColor: rig.fog.color.getHex(), fogDensity: rig.fog.density,
   });
   w.mesh.position.set(focus[0], T.W, (T.shoreZ ? T.shoreZ(focus[0]) : 0) + (s.seaSize ?? 4200) / 2 - 150);
@@ -142,7 +146,7 @@ SETS.coast = (s, ctx) => {
   group.add(w.mesh);
   const shore = [];
   if (T.shoreZ && place !== "ridge") for (let x = dx0 - 400; x <= dx1 + 400; x += 3) shore.push([x, T.shoreZ(x)]);
-  const surf = shore.length ? surfLine(shore, T.W, { color: night ? 0x6a7890 : 0xd8d6cc, heightAt: (x, z) => Math.max(T.W + 0.09, H(x, z) + 0.04), fogColor: rig.fog.color.getHex(), fogDensity: rig.fog.density }) : null;
+  const surf = shore.length ? surfLine(shore, T.W, { width: 4, opacity: 0.55, color: night ? 0x6a7890 : 0xd8d6cc, heightAt: (x, z) => Math.max(T.W + 0.09, H(x, z) + 0.04), fogColor: rig.fog.color.getHex(), fogDensity: rig.fog.density }) : null;
   if (surf) group.add(surf.object);
   anchors.sea = [focus[0], T.W + 2, (T.shoreZ ? T.shoreZ(focus[0]) : 0) + 400];
 
@@ -179,7 +183,7 @@ SETS.coast = (s, ctx) => {
   const setFar = farPlane(s.far ?? (place === "ridge" ? 6500 : 4200));
   return finish(group, rig, {
     groundY: H, waveAt: (x, z, t) => w.waveAt(x, z, t) + T.W, anchors,
-    gradeOverride: { fogColor: rig.fogColor, fogDensity: rig.fog.density, lineFar: s.lineFar ?? 700 },
+    gradeOverride: { fogColor: rig.fogColor, fogDensity: rig.fog.density, lineFar: s.lineFar ?? 700, ...(pal.grade || {}) },
     fx: [...fx, ...(s.dust ? [{ type: "dust", n: 300 }] : [])],
     update(t, c) { setFar(c); w.update(t); surf && surf.update(t); },
   });

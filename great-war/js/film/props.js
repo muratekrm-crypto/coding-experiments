@@ -827,13 +827,13 @@ PROPS.lamp = (p) => {
   spot.position.set(0, bulbY, 0);
   spot.target.position.set(dir[0], bulbY - 1, dir[2] + (kind === "banker" ? 0.25 : 0));
   if (p.shadow) { spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.002; spot.shadow.radius = 3; spot.shadow.camera.near = 0.05; }
-  const spill = new THREE.PointLight(col, power * 0.28, (p.range ?? 7) * 0.8, 1.7);
+  const spill = new THREE.PointLight(col, power * 0.45, (p.range ?? 7) * 0.8, 1.7);
   spill.position.set(0, bulbY + 0.06, 0);
   g.add(spot, spot.target, spill);
   const fl = p.flicker ?? 0.03;
   return {
     object: place(g, p), focus: [0, 0.35, 0], light: spot,
-    update(t) { const f = 1 + fl * (Math.sin(t * 13.1) * 0.5 + Math.sin(t * 7.3) * 0.5); spot.intensity = power * 1.6 * f; spill.intensity = power * 0.28 * f; },
+    update(t) { const f = 1 + fl * (Math.sin(t * 13.1) * 0.5 + Math.sin(t * 7.3) * 0.5); spot.intensity = power * 1.6 * f; spill.intensity = power * 0.45 * f; },
   };
 };
 
@@ -886,7 +886,7 @@ PROPS.oillamp = (p) => {
     spot.position.set(0, fy, 0); spot.target.position.set(0, fy - 1, 0);
     if (p.shadow) { light.castShadow = false; spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.002; spot.shadow.camera.near = 0.1; }
     g.add(spot, spot.target);
-    light.intensity = power * 0.45;
+    light.intensity = power * 0.7;
   }
   const baseY = kind === "hanging" ? (p.y ?? 2.2) : undefined;
   const obj = place(g, p, p.y ?? 0);
@@ -1045,7 +1045,7 @@ PROPS.pendant = (p) => {
   const spot = new THREE.SpotLight(p.color ?? 0xffc890, power * 2, p.range ?? 8, p.cone ?? 0.95, 0.5, 1.5);
   spot.position.set(0, -0.02, 0); spot.target.position.set(0, -1, 0);
   if (p.shadow) { spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.002; spot.shadow.camera.near = 0.1; }
-  const spill = new THREE.PointLight(p.color ?? 0xffc890, power * 0.15, (p.range ?? 8) * 0.7, 1.8);
+  const spill = new THREE.PointLight(p.color ?? 0xffc890, power * 0.4, (p.range ?? 8) * 0.8, 1.7);
   spill.position.set(0, 0.2, 0);
   g.add(spot, spot.target, spill);
   const [x, , z] = at3(p);
@@ -1315,10 +1315,11 @@ PROPS.papers = (p) => {
   const sp = p.spread ?? 0.5;
   for (let i = 0; i < n; i++) {
     const x = (r() - 0.5) * sp, z = (r() - 0.5) * sp * 0.6, a = (r() - 0.5) * 40;
-    if (kind === "stack" || (kind === "loose" && r() < 0.3)) {
-      const hh = 0.02 + r() * 0.08;
-      k.box(0.22, hh, 0.3, MAT.paper(), [x, hh / 2, z], [0, a * 0.2, 0]);
-      k.box(0.215, 0.002, 0.295, M("paperedge", { color: 0xb8ae90, roughness: 1, lineW: 0.4 }), [x, hh * 0.5, z + 0.004], [0, a * 0.2, 0]);
+    if (kind === "stack" || (kind === "loose" && r() < 0.25)) {
+      const hh = kind === "stack" ? 0.03 + r() * 0.06 : 0.008 + r() * 0.02;
+      k.box(0.21, hh, 0.29, M("paperedge", { color: 0xc8bea0, roughness: 1, lineW: 0.4 }), [x, hh / 2, z], [0, a * 0.2, 0]);
+      const pg = texMat("pagetype" + (i % 3), pageTex(i % 3 + 1, "type"), { roughness: 0.9, hatch: 0.35, lineW: 0.3 });
+      k.add(cached("sheettype", () => { const g = new THREE.PlaneGeometry(0.21, 0.29); g.rotateX(-Math.PI / 2); return g; }), pg, [x, hh + 0.001, z], [0, a * 0.2 + (r() - 0.5) * 6, 0]);
     } else if (kind === "files") {
       const hh = 0.015 + r() * 0.04;
       k.box(0.25, hh, 0.33, M("filebuff" + (i % 3), { color: [0x8a7a54, 0x5a4a34, 0x6a2a22][i % 3], roughness: 0.8, lineW: 0.5 }), [x, i * 0.035 + hh / 2, z], [0, a * 0.3, 0]);

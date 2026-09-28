@@ -407,8 +407,10 @@ export function travel(p, ctx, o = {}) {
   for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][2] - P[i - 1][2]));
   const L = cum[cum.length - 1] || 1e-6;
   const v = p.speed ?? o.speed ?? 5, a = p.accel ?? o.accel ?? 0, t0 = p.start ?? 0, loop = !!p.loop;
+  const dOff = p.offset ?? 0; // distance offset along the path (formations); extrapolates past both ends
   const at = (d) => {
     if (!loop && d < 0) { const A = P[0], B = P[1], l = Math.max(1e-6, cum[1]); return [A[0] + ((A[0] - B[0]) * -d) / l, A[1], A[2] + ((A[2] - B[2]) * -d) / l]; }
+    if (!loop && dOff > 0 && d > L) { const n = P.length, A = P[n - 1], B = P[n - 2], l = Math.max(1e-6, L - cum[n - 2]); return [A[0] + ((A[0] - B[0]) * (d - L)) / l, A[1], A[2] + ((A[2] - B[2]) * (d - L)) / l]; }
     if (loop) d = ((d % L) + L) % L; else d = clamp(d, 0, L);
     let i = 1;
     while (i < cum.length - 1 && cum[i] < d) i++;
@@ -441,7 +443,8 @@ export function travel(p, ctx, o = {}) {
   };
   // ext: extrapolate backwards before the start (for trails emitted before the shot began)
   return (t, ext) => {
-    const [d, vel] = distAt(t, ext);
+    const [d0, vel] = distAt(t, ext);
+    const d = d0 + dOff;
     const q = at(d);
     const [h0, slope] = headingAt(d);
     const h = h0 + (p.headingOffset ?? 0);

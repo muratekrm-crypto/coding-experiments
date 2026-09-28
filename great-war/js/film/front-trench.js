@@ -33,7 +33,7 @@ export const TRENCH_STYLES = {
   gallipoli: {
     floorW: 0.95, depth: 1.62, parapet: 0.6, parapetEarth: 0.14, parados: 0.3, stepH: 0.6, stepD: 0.45, batter: 0.08,
     revet: [["earth", 7], ["bags", 1]], stepFace: ["earth"], duck: false, dugout: "gallipoli",
-    layout: "winding", bay: 6, gap: 22, wood: 0x8a7658, bagCols: [0xa08e6a, 0x8c7c5c, 0xaa9a76, 0x968462], dry: true, cover: 0.3, rough: 0.07,
+    layout: "winding", bay: 6, gap: 22, wood: 0x8a7658, bagCols: [0xa08e6a, 0x8c7c5c, 0xaa9a76, 0x968462], dry: true, cover: 0.3, rough: 0.12,
     signs: [],
   },
 };
@@ -239,7 +239,10 @@ function wallGeo(B0, B1, T0, T1, L0, L1, yb0, yb1, yt0, yt1, yl0, yl1, o) {
       // earthy relief, fixed at the panel edges so corners stay closed
       const edge = Math.min(u, 1 - u) * len;
       const k = smoothstep(0, 0.35, edge) * smoothstep(0, 0.12, Math.min(v, 1 - v) * H);
-      const n = (fbm2(x * 2.3 + z * 1.7, y * 2.6, 3) + noise2(x * 9 + z * 7, y * 9) * 0.3) * (o.rough ?? 0.04) * k;
+      const q = x * 1.7 + z * 1.3;
+      const strata = y / 0.31 + fbm2(q * 0.4, 3.3, 2) * 0.8;
+      const ledge = smoothstep(0.72, 0.95, strata - Math.floor(strata)) * 0.9;
+      const n = (fbm2(q * 1.4, y * 1.6, 3) + noise2(q * 6, y * 5) * 0.35 + Math.max(0, noise2(q * 3.1, y * 11)) * 0.5 - ledge) * (o.rough ?? 0.04) * k;
       x += inx * n; z += inz * n;
     } else {
       const v = j === nv + 1 ? 0.45 : 1;
@@ -259,6 +262,25 @@ function wallGeo(B0, B1, T0, T1, L0, L1, yb0, yb1, yt0, yt1, yl0, yl1, o) {
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
+  if (o.color != null) {
+    // damp dark foot, soil strata, patches of lighter spoil, a lighter lip at the top
+    const base = new THREE.Color(o.color), c = new THREE.Color();
+    const col = new Float32Array(pos.length);
+    const yb = Math.min(yb0, yb1), H2 = Math.max(0.5, H);
+    for (let k = 0; k < pos.length / 3; k++) {
+      const x = pos[k * 3], y = pos[k * 3 + 1], z = pos[k * 3 + 2];
+      const hv = (y - yb) / H2;
+      const q = x * 0.8 + z * 0.6;
+      let f = 0.55 + 0.45 * smoothstep(0.0, 0.35, hv);
+      f *= 0.84 + 0.2 * Math.sin(y * (o.chalk ? 9 : 13) + fbm2(q * 0.7, y * 0.5, 2) * 4);
+      f *= 0.8 + 0.4 * (fbm2(q * 0.9 + 5, y * 1.3, 3) + 0.5);
+      if (hv > 1.02) f *= 1.08;
+      c.copy(base).multiplyScalar(f);
+      if (o.chalk && Math.sin(y * 7 + q * 0.3) > 0.93) c.multiplyScalar(0.55);
+      col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
+    }
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  }
   return g;
 }
 // Flat-ish strip between two edges (floor), grid with gentle ruts.
@@ -269,7 +291,7 @@ function floorGeo(A0, A1, C0, C1, y0, y1, o = {}) {
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
     const u = i / nu, v = j / nv;
     const x = lerp(lerp(A0[0], A1[0], u), lerp(C0[0], C1[0], u), v), z = lerp(lerp(A0[1], A1[1], u), lerp(C0[1], C1[1], u), v);
-    const rut = (fbm2(x * 1.3, z * 1.3, 3) * 0.08 + noise2(x * 5, z * 5) * 0.015) * (o.rough ?? 1) - 0.045 * Math.sin(v * Math.PI) ** 2;
+    const rut = (fbm2(x * 0.9, z * 0.9, 3) * 0.1 + noise2(x * 4, z * 4) * 0.02) * (o.rough ?? 1) - 0.03 * Math.sin(v * Math.PI) ** 2;
     pos.push(x, lerp(y0, y1, u) + rut, z);
   }
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
@@ -299,17 +321,21 @@ export function buildTrench(plan, s, env) {
   const r = rng((s.seed ?? 3) * 13 + 5);
   const group = new THREE.Group();
   const B = new Bucket();
-  const wallMat = FM.wallEarth(env.wallColor);
+  const wallMat = M("fr-wallvc", { color: 0xffffff, vertexColors: true, roughness: 0.95, pattern: "plaster", patScale: 1.6, hatch: 1.3, paint: 0.3 });
+  const wallCol = new THREE.Color(env.wallColor).convertSRGBToLinear().convertLinearToSRGB();
   const floorMat = FM.mud(env.floorColor);
   const stepMat = FM.wallEarth(env.stepColor ?? env.wallColor);
   const heroX = env.heroX ?? 0;
   const dressR = s.dressRange ?? 26;
   const near = (x, z) => Math.abs(x - heroX) < dressR && Math.abs(z) < 12;
   const lod = (x) => (Math.abs(x - heroX) < 18 ? 0 : 1);
-  const bags = [[], []], planks = [], stakes = [], sheets = [], hurdles = [], boards = [], beams = [], stones = [], ducks = [[], []];
+  const bags = [[], []], bagV = [[[], [], []], [[], [], []]], planks = [], stakes = [], sheets = [], hurdles = [], boards = [], beams = [], stones = [], ducks = [[], []];
   const bagCols = st.bagCols;
-  const bagC = () => {
+  const bagC = (hv = 1) => {
     let c = new THREE.Color(bagCols[Math.floor(r() * bagCols.length)]);
+    c.multiplyScalar(0.78 + 0.22 * r());
+    if (r() < 0.18) c.lerp(new THREE.Color(0x5a4e3e), 0.45);        // mud-caked
+    c.multiplyScalar(0.72 + 0.28 * clamp(hv));                          // wetter and dirtier low down
     if (env.snow) c.lerp(new THREE.Color(0xd8dce0), 0.15);
     if (env.wet) c.multiplyScalar(0.85);
     return c.getHex();
@@ -352,7 +378,7 @@ export function buildTrench(plan, s, env) {
         const off = (sg.a[0] - B0[0]) * sg.d[0] + (sg.a[1] - B0[1]) * sg.d[1];
         dg.wallU = dg.u + off; holes.push([dg.wallU - dg.w / 2 - 0.05, dg.wallU + dg.w / 2 + 0.05, -1, dg.h + 0.06]);
       }
-      const wg = wallGeo(B0, B1, T0, T1, L0, L1, yb0, yb1, yt0, yt1, yl0, yl1, { inward, holes, rough: st.rough ?? 0.04, flip: side === -1 });
+      const wg = wallGeo(B0, B1, T0, T1, L0, L1, yb0, yb1, yt0, yt1, yl0, yl1, { inward, holes, rough: st.rough ?? 0.04, flip: side === -1, color: env.wallColor, chalk: !!env.soil.chalk });
       B.addRaw(wallMat, wg);
       // ---------------- revetment
       const wlen = Math.hypot(B1[0] - B0[0], B1[1] - B0[1]);
@@ -403,7 +429,7 @@ export function buildTrench(plan, s, env) {
               if (skip(u)) continue;
               const p = wallP(u, h, header ? -0.2 : -0.1);
               const y2 = header ? yaw + Math.PI / 2 * (r() < 0.5 ? 1 : -1) : yaw;
-              bags[lodK].push({ p, r: [y2 + (r() - 0.5) * 0.12, (r() - 0.5) * 0.08 + (header ? 0 : pitch), (r() - 0.5) * 0.08], s: [0.95 + r() * 0.12, 0.9 + r() * 0.2, 0.95 + r() * 0.1], c: bagC() });
+              bags[lodK].push({ p, r: [y2 + (r() - 0.5) * 0.12, (r() - 0.5) * 0.08 + (header ? 0 : pitch), (r() - 0.5) * 0.08], s: [0.95 + r() * 0.12, 0.9 + r() * 0.2, 0.95 + r() * 0.1], c: bagC(h / 1.2) });
             }
           }
         } else if (kind === "iron") {
@@ -436,11 +462,11 @@ export function buildTrench(plan, s, env) {
           }
           for (let u = u0 + 0.2; u < u1; u += 1.6) if (!skip(u)) { const p = wallP(u, Hw(u) / 2, 0.16); beams.push({ p, r: [yaw, pitch, 0], s: [0.14, Hw(u) + 0.1, 0.12], c: woodC(r, st.wood, 0.75) }); }
         } else if (kind === "earth") {
-          if (isNear) for (let k = 0; k < plen * 3; k++) {
+          if (isNear) for (let k = 0; k < plen * 9; k++) {
             const u = u0 + r() * plen, h = 0.1 + r() * (Hw(u) - 0.2);
-            const p = wallP(u, h, 0.0);
-            const sz = 0.05 + r() * 0.1;
-            stones.push({ p, r: [r() * 6, r() * 6, r() * 6], s: [sz * 1.3, sz, sz], c: r() < 0.5 ? 0x8a8070 : 0x6a6252 });
+            const sz = 0.025 + r() * r() * 0.07;
+            const p = wallP(u, h, -sz * 0.45);
+            stones.push({ p, r: [r() * 6, r() * 6, r() * 6], s: [sz * 1.4, sz, sz * 1.1], c: r() < 0.5 ? 0xb4ac9c : r() < 0.5 ? 0x8e8676 : 0xa09480 });
           }
         }
         u0 = u1;
@@ -455,8 +481,8 @@ export function buildTrench(plan, s, env) {
         for (let u = 0.05 + (header ? 0.14 : 0.25) + (c % 4 === 2 ? 0.12 : 0); u < wlen - 0.05; u += pitchU) {
           if (topC && r() < 0.12) continue;
           const tu = u / wlen;
-          const px = lerp(T0[0], T1[0], tu) - inward[0] * (0.06 + c * 0.035 + (header ? 0.22 : 0.12)), pz = lerp(T0[1], T1[1], tu) - inward[1] * (0.06 + c * 0.035 + (header ? 0.22 : 0.12));
-          const y = lerp(yt0, yt1, tu) + 0.055 + c * 0.126;
+          const px = lerp(T0[0], T1[0], tu) - inward[0] * (0.05 + c * 0.018 + (header ? 0.22 : 0.12)), pz = lerp(T0[1], T1[1], tu) - inward[1] * (0.05 + c * 0.018 + (header ? 0.22 : 0.12));
+          const y = lerp(yt0, yt1, tu) + 0.06 + c * 0.122;
           const yw = header ? yaw + Math.PI / 2 * (r() < 0.5 ? 1 : -1) : yaw;
           const jit = topC ? 0.25 : 0.1;
           const col = env.snow && topC ? 0xd4d8dc : bagC();
@@ -470,7 +496,7 @@ export function buildTrench(plan, s, env) {
     const y0 = plan.floorAt(sg, 0), y1 = plan.floorAt(sg, sg.len);
     B.addRaw(floorMat, floorGeo(Lb[sg.i], Lb[sg.i + 1], Rb[sg.i], Rb[sg.i + 1], y0, y1, { rough: st.dry ? 0.6 : 1, flip: true }));
     if (env.water > 0) {
-      const lvl = -0.045 + env.water * 0.16;
+      const lvl = -0.075 + env.water * 0.2;
       const wq = quadFacing([Lb[sg.i][0], y0 + lvl, Lb[sg.i][1]], [Rb[sg.i][0], y0 + lvl, Rb[sg.i][1]], [Rb[sg.i + 1][0], y1 + lvl, Rb[sg.i + 1][1]], [Lb[sg.i + 1][0], y1 + lvl, Lb[sg.i + 1][1]], [0, 1, 0]);
       rec.waterGeos = rec.waterGeos || [];
       rec.waterGeos.push(wq);
@@ -548,7 +574,7 @@ export function buildTrench(plan, s, env) {
     const sg = segs[Math.min(end, segs.length - 1)];
     const yF = end === 0 ? sg.y0 : sg.y1;
     const dir = end === 0 ? [sg.d[0], 0, sg.d[1]] : [-sg.d[0], 0, -sg.d[1]];
-    B.addRaw(wallMat, quadFacing([Lb[0], yF - 0.1, Lb[1]], [Rb[0], yF - 0.1, Rb[1]], [Rt[0], env.surf(Rt[0], Rt[1]), Rt[1]], [Lt[0], env.surf(Lt[0], Lt[1]), Lt[1]], dir));
+    B.addRaw(stepMat, quadFacing([Lb[0], yF - 0.1, Lb[1]], [Rb[0], yF - 0.1, Rb[1]], [Rt[0], env.surf(Rt[0], Rt[1]), Rt[1]], [Lt[0], env.surf(Lt[0], Lt[1]), Lt[1]], dir));
   }
   // ---------------------------------------------------------------- dugouts
   for (const dg of dugoutSpecs) buildDugout(group, B, dg, plan, env, r, rec);
@@ -570,8 +596,10 @@ export function buildTrench(plan, s, env) {
   }
   // ---------------------------------------------------------------- instanced revetment
   const add = (o) => { if (o) group.add(o); };
-  add(instances(sandbagGeo(0), FM.bag(), bags[0]));
-  add(instances(sandbagGeo(1), FM.bag(), bags[1]));
+  for (const lodK of [0, 1]) {
+    bags[lodK].forEach((b, i) => bagV[lodK][i % 3].push(b));
+    for (let v = 0; v < 3; v++) add(instances(sandbagGeo(lodK, v), FM.bag(), bagV[lodK][v]));
+  }
   add(instances(plankGeo(), FM.plank(0xffffff), planks));
   add(instances(stakeGeo(), FM.stake(0x6a5640), stakes));
   add(instances(corrugatedGeo(), M("fr-corr", { color: 0xffffff, roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide, hatch: 1.1, paint: 0.4, lineW: 0.55 }), sheets));

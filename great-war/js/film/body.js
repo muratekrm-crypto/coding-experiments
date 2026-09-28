@@ -258,7 +258,7 @@ function sculpt(p) {
     // quick reject far from the figure
     const tor = torso(x, y, z);
     let d = tor - tc;
-    if (d > 0.6) return d;
+    if (d > 1.3) return d;
     d = smin(d, neck(x, y, z), 0.035);
     for (const S of limbs) {
       if (segDist(x, y, z, S.bArm[0], S.bArm[1]) - S.bArm[2] < d + 0.05) {
@@ -466,7 +466,7 @@ export function buildBody(key, lod = 1) {
   const lap = (k) => { const t = Date.now(); P[k] = t - tm; tm = t; };
   const S = sculpt(key);
   lap("sculpt");
-  const step = lod >= 2 ? 0.014 : 0.0072;
+  const step = lod >= 4 ? 0.034 : lod >= 3 ? 0.024 : lod >= 2 ? 0.014 : 0.0072;
   const { pos, idx, field, nx, ny, nz } = surfaceNets(S.sdf, S.bounds, step);
   lap("nets");
   const n = pos.length / 3;

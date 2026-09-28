@@ -19,6 +19,21 @@ import * as THREE from "../vendor/three.module.min.js";
 import { inkMaterial } from "./ink.js";
 import { fbm2, noise2, clamp, lerp, smoothstep, rng } from "./util.js";
 
+// Vertex colours are extrapolated at partially covered (MSAA) pixels and can go negative; the ink
+// shader divides light by albedo, so clamp the interpolated colour before lighting.
+export function vcSafe(m) {
+  if (m.userData.vcSafe) return m;
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (shader, renderer) => {
+    prev && prev.call(m, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )\n  diffuseColor.rgb = clamp( diffuseColor.rgb, vec3( 0.012 ), vec3( 1.0 ) );\n#endif");
+  };
+  const key = m.customProgramCacheKey.bind(m);
+  m.customProgramCacheKey = () => key() + "-vcsafe";
+  m.userData.vcSafe = true;
+  return m;
+}
+
 // Height functions ---------------------------------------------------------
 export function heightFn(kind = "rolling", o = {}) {
   const amp = o.amp ?? 1, sc = o.scale ?? 1;
@@ -136,11 +151,11 @@ export function terrain(o = {}) {
   }
   g.computeBoundingSphere();
   const vc = typeof o.paint === "function";
-  const mat = o.material || inkMaterial({
+  const mat = o.material || vcSafe(inkMaterial({
     color: vc ? 0xffffff : (o.color ?? 0x6a5a44), vertexColors: vc, roughness: 0.95,
     pattern: o.pattern ?? "plaster", patScale: o.patScale ?? 0.6, hatch: o.hatch ?? 0.8,
     paint: typeof o.paint === "number" ? o.paint : 0.25, lineW: o.lineW ?? 1,
-  });
+  }));
   const mesh = new THREE.Mesh(g, mat);
   mesh.receiveShadow = true;
   mesh.castShadow = !!o.castShadow;

@@ -7,6 +7,7 @@ import { cached } from "./figures.js";
 import { sky } from "./sets.js";
 import { M } from "./props.js";
 import { rng, clamp, lerp, smoothstep, fbm2, noise2 } from "./util.js";
+import { vcSafe } from "./terrain.js";
 
 export const V3 = THREE.Vector3;
 export const col = (hex) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
@@ -96,8 +97,8 @@ export function rockGeometry(seed = 1, detail = 1, flat = 0.7) {
   });
 }
 // A clump of foliage lumps (bush, scrub). Unit ~1 m high.
-export function bushGeometry(seed = 1, lumps = 4, detail = 1, spread = 0.6) {
-  return cached(`lk-bush:${seed}:${lumps}:${detail}:${spread}`, () => {
+export function bushGeometry(seed = 1, lumps = 4, detail = 1, spread = 0.6, crinkle = 0) {
+  return cached(`lk-bush:${seed}:${lumps}:${detail}:${spread}:${crinkle}`, () => {
     const r = rng(seed * 13 + 1);
     const parts = [];
     for (let i = 0; i < lumps; i++) {
@@ -106,7 +107,8 @@ export function bushGeometry(seed = 1, lumps = 4, detail = 1, spread = 0.6) {
       const ox = r() * 40, oz = r() * 40;
       for (let k = 0; k < p.count; k++) {
         v.fromBufferAttribute(p, k);
-        v.multiplyScalar(1 + noise2(v.x * 2.4 + ox, v.y * 2.4 + v.z * 1.3 + oz) * 0.3);
+        v.multiplyScalar(1 + noise2(v.x * 2.4 + ox, v.y * 2.4 + v.z * 1.3 + oz) * 0.3 + (crinkle ? (noise2(v.x * 7.3 + oz, v.z * 7.3 + v.y * 5.1 + ox) - 0.1) * crinkle : 0));
+        if (crinkle && v.y < -0.3) v.y = -0.3 + (v.y + 0.3) * 0.4;
         p.setXYZ(k, v.x, v.y, v.z);
       }
       const s = (i === 0 ? 0.55 : 0.32 + r() * 0.22);
@@ -115,7 +117,8 @@ export function bushGeometry(seed = 1, lumps = 4, detail = 1, spread = 0.6) {
       g.translate(Math.cos(a) * d, s * 0.7 + (i === 0 ? 0.05 : r() * 0.2), Math.sin(a) * d);
       parts.push(g);
     }
-    const out = smoothNormals(mergeGeos(parts.map((g) => { g.computeVertexNormals(); return g; })));
+    const out = mergeGeos(parts.map((g) => { g.computeVertexNormals(); return g; }));
+    if (!crinkle) smoothNormals(out);
     out.userData.cached = true;
     return out;
   });
@@ -217,11 +220,13 @@ export function instances(points, geos, material, o = {}) {
 
 // ---------------------------------------------------------------- materials
 export function rockMat(key = "lk-rock", o = {}) {
-  return M(key, { color: 0xffffff, roughness: 0.9, pattern: o.pattern ?? "plaster", patScale: o.patScale ?? 1.4, hatch: o.hatch ?? 1.2, lineW: o.lineW ?? 1.1, paint: 0.3, ...o });
+  return vcSafe(M(key, { color: 0xffffff, roughness: 0.9, pattern: o.pattern ?? "plaster", patScale: o.patScale ?? 1.4, hatch: o.hatch ?? 1.2, lineW: o.lineW ?? 1.1, paint: 0.3, ...o }));
 }
 export function foliageMat(key = "lk-leaf", o = {}) {
-  return M(key, { color: 0xffffff, roughness: 0.95, pattern: o.pattern ?? "plaster", patScale: o.patScale ?? 2.5, hatch: o.hatch ?? 1.5, lineW: o.lineW ?? 0.7, paint: 0.35, ...o });
+  return vcSafe(M(key, { color: 0xffffff, roughness: 0.95, pattern: o.pattern ?? "plaster", patScale: o.patScale ?? 2.5, hatch: o.hatch ?? 1.5, lineW: o.lineW ?? 0.7, paint: 0.35, ...o }));
 }
+// Vertex-coloured ink material (cached), safe against colour extrapolation
+export function vcMat(key, o = {}) { return vcSafe(M(key, { color: 0xffffff, vertexColors: true, roughness: 0.95, ...o })); }
 
 // ---------------------------------------------------------------- distant silhouettes
 // A band of hills / mountains beyond the terrain: a ring segment of ridges at distance `dist`,
@@ -237,7 +242,8 @@ export function distantRidge(o = {}) {
   for (let i = 0; i <= n; i++) {
     const a = lerp(a0, a1, i / n);
     const sx = Math.sin(a), sz = -Math.cos(a);
-    const ridge = o.profile ? o.profile(i / n) : (0.55 + 0.45 * ridged(i / n * (o.freq ?? 5) + ox, 0.5, 4)) * (o.shape ? o.shape(i / n) : 1);
+    const env = o.shape ? o.shape(i / n) : Math.pow(Math.sin(Math.PI * clamp(i / n)), o.taper ?? 0.6);
+    const ridge = o.profile ? o.profile(i / n) : (0.55 + 0.45 * ridged(i / n * (o.freq ?? 5) + ox, 0.5, 4)) * env;
     const hh = base + h * ridge;
     const cx = o.center?.[0] ?? 0, cz = o.center?.[1] ?? 0;
     pos.push(cx + sx * dist, base - 40, cz + sz * dist, cx + sx * (dist - 1), hh, cz + sz * (dist - 1));
@@ -349,10 +355,10 @@ export function scrubRings(o) {
 // ---------------------------------------------------------------- palettes
 // Sky / fog / sea palettes for land exteriors, by time of day or weather.
 export const LAND_SKY = {
-  dawn: { top: 0x223047, mid: 0xa8948a, bottom: 0x3a3533, sun: 0.85, sunColor: 0xffc59c, clouds: 0.45, cloudColor: 0x5e5662, fog: 0x8a7f7a, seaDeep: 0x1a2630, seaShallow: 0x3a4a52, seaSky: 0x9a8e8e },
-  day: { top: 0x3e5e88, mid: 0xc4c6c0, bottom: 0x6a665e, sun: 0.7, sunColor: 0xfff2dc, clouds: 0.42, cloudColor: 0xdcd8d0, fog: 0xaab0b2, seaDeep: 0x1c3040, seaShallow: 0x44606a, seaSky: 0xa8b8c0 },
-  dusk: { top: 0x18203a, mid: 0xa0705a, bottom: 0x2a2322, sun: 1.0, sunColor: 0xffa468, clouds: 0.6, cloudColor: 0x3e3238, fog: 0x735a50, seaDeep: 0x18181e, seaShallow: 0x3a3438, seaSky: 0x9a6a58 },
-  night: { top: 0x03050b, mid: 0x121b2b, bottom: 0x06080c, moon: 1, stars: 1, clouds: 0.35, cloudColor: 0x161d2a, fog: 0x0f1520, sunColor: 0xaec2ee },
+  dawn: { grade: { highTint: [1.07, 0.98, 0.86] }, top: 0x121a2a, mid: 0x7a7678, bottom: 0x2a2a2c, sun: 1.1, sunColor: 0xffc88e, clouds: 0.55, cloudColor: 0x3e3a44, fog: 0x6c6a6e, seaDeep: 0x121a22, seaShallow: 0x2e3a42, seaSky: 0x5e5e66, hemi: [0x8e9ab4, 0x3a342e, 1.35], sunPower: 1.7 },
+  day: { top: 0x36547e, mid: 0xb4b8b4, bottom: 0x6a665e, sun: 0.7, sunColor: 0xfff2dc, clouds: 0.42, cloudColor: 0xd4d0c8, fog: 0x9ea4a8, seaDeep: 0x16283a, seaShallow: 0x3a5664, seaSky: 0x8a9aa6, hemi: [0x9ab0c8, 0x4a4032, 0.7] },
+  dusk: { top: 0x121a30, mid: 0x8a6252, bottom: 0x2a2322, sun: 1.1, sunColor: 0xffa066, clouds: 0.6, cloudColor: 0x34292e, fog: 0x604a44, seaDeep: 0x121218, seaShallow: 0x322c30, seaSky: 0x7a5a4c, hemi: [0x8a7c94, 0x3a2e28, 1.2], sunPower: 2.0 },
+  night: { top: 0x03050b, mid: 0x121b2b, bottom: 0x06080c, moon: 1, stars: 1, clouds: 0.35, cloudColor: 0x161d2a, fog: 0x0f1520, sunColor: 0xaec2ee, seaDeep: 0x04080e, seaShallow: 0x101a26, seaSky: 0x18202e, hemi: [0x33426a, 0x0a0a0e, 0.45] },
   overcast: { top: 0x50565e, mid: 0x92948f, bottom: 0x4a4a48, clouds: 0.9, cloudColor: 0x6e7278, fog: 0x80827f, seaDeep: 0x1e262c, seaShallow: 0x3e4a50, seaSky: 0x8a8e90 },
   storm: { top: 0x1a1e24, mid: 0x4a5058, bottom: 0x202224, clouds: 1, cloudColor: 0x2a2e34, fog: 0x44484c, seaDeep: 0x0e1418, seaShallow: 0x2a3438, seaSky: 0x4a5058 },
   fog: { top: 0x8a8c8a, mid: 0x9a9a96, bottom: 0x7a7a78, clouds: 0.2, cloudColor: 0x9a9a98, fog: 0x94948f, seaDeep: 0x2a3034, seaShallow: 0x4a5458, seaSky: 0x9a9a96 },
@@ -375,13 +381,18 @@ export function surfLine(pts, W, o = {}) {
       void main(){
         float across = vUv.x;                     // 0: seaward edge, 1: landward edge
         float along = vUv.y;
-        float ph = uTime / 7.0 + n(vec2(along * 0.01, 0.0)) * 1.7;
-        float k = fract(ph);
-        float front = mix(0.15, 0.78, sqrt(k));   // wash runs up the beach, then fades
-        float band = smoothstep(front - 0.16, front, across) * (1.0 - smoothstep(front, front + 0.04, across));
-        float lace = step(0.52, n(vec2(along * 0.9, across * 6.0 + uTime * 0.3)) * 0.7 + n(vec2(along * 3.1, across * 17.0)) * 0.5);
-        float a = band * (1.0 - k * 0.8) * (0.55 + 0.45 * lace);
-        a = max(a, (1.0 - smoothstep(0.02, 0.08, abs(across - 0.47))) * 0.4 * lace);
+        float ph = uTime / 7.0 + n(vec2(along * 0.012, 0.0)) * 1.3;
+        float a = 0.0;
+        for (int i = 0; i < 2; i++) {
+          float k = fract(ph + float(i) * 0.5);
+          float front = mix(0.28, 0.72, sqrt(k)) + (n(vec2(along * 0.15, float(i) * 7.0)) - 0.5) * 0.06;
+          float w = mix(0.035, 0.012, k);
+          float line = 1.0 - smoothstep(w * 0.5, w, abs(across - front));
+          float dash = step(0.35, n(vec2(along * 0.6 + float(i) * 13.0, k * 3.0)));
+          float lace = step(0.62, n(vec2(along * 1.3, across * 22.0 + float(i) * 5.0))) * smoothstep(front - 0.18, front - 0.02, across) * (1.0 - step(front, across));
+          a = max(a, (line * dash * 0.9 + lace * 0.35) * (1.0 - k * 0.85));
+        }
+        a = max(a, (1.0 - smoothstep(0.004, 0.012, abs(across - 0.47))) * 0.5 * step(0.3, n(vec2(along * 0.4, 3.0))));
         float d = distance(cameraPosition, vW);
         float fog = 1.0 - exp(-uFogDensity * uFogDensity * d * d);
         gl_FragColor = vec4(mix(uColor, uFogColor, fog), a * uAmt * (1.0 - fog * 0.8));

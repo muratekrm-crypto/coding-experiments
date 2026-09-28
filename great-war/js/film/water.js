@@ -95,6 +95,7 @@ uniform int uWakeN, uPoolN, uLampN, uRingN;
 uniform vec4 uTrack[MAXW * K];   // x, z, arc length from the bow, age
 uniform vec4 uWakeA[MAXW];       // bow x, bow z, heading, speed
 uniform vec4 uWakeB[MAXW];       // length, beam, strength, type (0 ship, 1 small boat, 2 torpedo track)
+uniform vec4 uWakeC[MAXW];       // entry, run (fractions of the length), -, -
 uniform vec4 uPoolP[MAXP];       // light position xyz, cos outer
 uniform vec4 uPoolD[MAXP];       // direction xyz, cos inner
 uniform vec4 uPoolC[MAXP];       // colour rgb * intensity, range
@@ -159,18 +160,26 @@ void main() {
     vec2 rel = P.xz - A.xy;
     vec2 fwd = vec2(sin(A.z), cos(A.z));
     float along = dot(rel, fwd), cross2 = rel.x * fwd.y - rel.y * fwd.x;
-    // bow wave and hull-side foam (ship frame)
-    if (typ < 1.5 && along < Bm && along > -Ls * 1.1 && abs(cross2) < Bm * 3.0 + 6.0) {
+    // bow wave and hull-side foam (ship frame): a crest hugging the entrance, flaring outward aft
+    if (typ < 1.5 && along < Bm * 0.6 && along > -Ls * 1.05 && abs(cross2) < Bm * 2.5 + 8.0) {
       float u = clamp(-along / Ls, 0.0, 1.0);
-      float hb = Bm * 0.5 * min(1.0, sqrt(u / 0.22)) * (u > 0.8 ? sqrt(max(0.0, 1.0 - (u - 0.8) / 0.2) * 0.8 + 0.2) : 1.0);
+      float en = max(uWakeC[i].x, 0.05), rn = max(uWakeC[i].y, 0.05);
+      float hb = Bm * 0.5;
+      if (u < en) hb *= pow(max(0.0, 1.0 - pow(1.0 - u / en, 1.7)), 0.85);
+      if (u > 1.0 - rn) hb *= sqrt(max(0.0, 1.0 - pow((u - (1.0 - rn)) / rn, 2.2)));
       float off = abs(cross2) - hb;
       float sp = clamp(spd / 9.0, 0.0, 1.6);
-      float bw = (0.4 + 2.2 * sp) * (1.0 - smoothstep(0.0, 0.45, u)) + 0.35;
       float n1 = vn(vec2(along * 0.6, cross2 * 0.9) + uTime * vec2(0.0, 1.3));
-      float band = smoothstep(bw, bw * 0.3, off) * smoothstep(-0.8, 0.0, off);
-      wakeFoam = max(wakeFoam, band * (0.35 + 0.65 * sp) * str * (0.6 + 0.8 * n1) * (typ > 0.5 ? 0.8 : 1.0));
-      // lapping foam line at rest
-      wakeFoam = max(wakeFoam, smoothstep(0.7, 0.0, abs(off - 0.1)) * 0.35 * min(uAmpN, 1.0) * str * step(u, 1.0));
+      if (along <= 0.0) {
+        float reach = (0.4 + 2.4 * sp) * (1.0 - smoothstep(0.0, 0.5, u)) + max(-along, 0.0) * 0.16 * sp * (1.0 - smoothstep(0.1, 0.5, u));
+        float band = smoothstep(reach + 0.3, reach * 0.35, off) * smoothstep(-0.6, 0.1, off);
+        wakeFoam = max(wakeFoam, band * sp * str * (0.55 + 0.9 * n1) * (typ > 0.5 ? 0.8 : 1.0));
+        // lapping foam along the waterline, broken, also at rest in a seaway
+        wakeFoam = max(wakeFoam, smoothstep(0.9, 0.0, abs(off - 0.2)) * smoothstep(0.45, 0.75, n1) * 0.6 * min(uAmpN * 1.5, 1.0) * str);
+      } else {
+        float cap = 1.0 + 1.8 * sp;
+        wakeFoam = max(wakeFoam, smoothstep(cap, cap * 0.3, length(vec2(along, cross2))) * sp * str * (0.6 + 0.8 * n1));
+      }
     }
     // along the track: closest segment
     vec4 T0 = uTrack[i * K];
@@ -406,7 +415,7 @@ export function sea(o = {}) {
     uStorm: { value: o.storm ?? clamp((amp * chop - 1.0) / 0.8) }, uNight: { value: o.night ? 1 : 0 },
     uLightScale: inkUniforms.uLightScale, uTAM: inkUniforms.uTAM,
     uWakeN: { value: 0 }, uTrack: { value: Array.from({ length: MAXW * K }, () => new THREE.Vector4()) },
-    uWakeA: { value: Array.from({ length: MAXW }, () => new THREE.Vector4()) }, uWakeB: { value: Array.from({ length: MAXW }, () => new THREE.Vector4()) },
+    uWakeA: { value: Array.from({ length: MAXW }, () => new THREE.Vector4()) }, uWakeB: { value: Array.from({ length: MAXW }, () => new THREE.Vector4()) }, uWakeC: { value: Array.from({ length: MAXW }, () => new THREE.Vector4(0.35, 0.3, 0, 0)) },
     uPoolN: { value: 0 }, uPoolP: { value: Array.from({ length: MAXP }, () => new THREE.Vector4()) }, uPoolD: { value: Array.from({ length: MAXP }, () => new THREE.Vector4()) }, uPoolC: { value: Array.from({ length: MAXP }, () => new THREE.Vector4()) },
     uLampN: { value: 0 }, uLampP: { value: Array.from({ length: MAXL }, () => new THREE.Vector4()) }, uLampC: { value: Array.from({ length: MAXL }, () => new THREE.Vector4()) },
     uRingN: { value: 0 }, uRing: { value: Array.from({ length: MAXR }, () => new THREE.Vector4()) }, uRingB: { value: Array.from({ length: MAXR }, () => new THREE.Vector4()) },
@@ -438,13 +447,14 @@ export function sea(o = {}) {
       mesh.updateWorldMatrix(true, false);
       uniforms.uSeaY.value = mesh.matrixWorld.elements[13];
     },
-    // wake slot: set(track[K][x,z,arc,age], bow[x,z], heading, speed, length, beam, strength, type)
+    // wake slot: set(track[K][x,z,arc,age], bow[x,z], heading, speed, length, beam, strength, type, entry, run)
     addWake() {
       if (nWake >= MAXW) return null;
       const i = nWake++;
       uniforms.uWakeN.value = nWake;
       return {
-        set(track, bx, bz, heading, speed, length, beam, strength = 1, type = 0) {
+        set(track, bx, bz, heading, speed, length, beam, strength = 1, type = 0, entry = 0.35, run = 0.3) {
+          uniforms.uWakeC.value[i].set(entry, run, 0, 0);
           for (let j = 0; j < K; j++) { const p = track[j]; uniforms.uTrack.value[i * K + j].set(p[0], p[1], p[2], p[3]); }
           uniforms.uWakeA.value[i].set(bx, bz, heading, speed);
           uniforms.uWakeB.value[i].set(length, beam, strength, type);

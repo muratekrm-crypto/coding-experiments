@@ -27,7 +27,12 @@ function check(file) {
   if (!f.id) E("id missing");
   if (f.id && path.basename(file, ".json") !== f.id) E(`id "${f.id}" does not match file name`);
   bi(f.title, "title");
-  const cast = f.cast || {};
+  const casting = JSON.parse(fs.readFileSync(new URL("../data/films/_casting.json", import.meta.url), "utf8"));
+  const cast = {};
+  for (const [id, c] of Object.entries(f.cast || {})) {
+    if (c && c.ref) { if (!casting[c.ref]) E(`cast.${id}: unknown ref "${c.ref}"`); cast[id] = { ...(casting[c.ref] || {}), ...c }; }
+    else cast[id] = c;
+  }
   for (const [id, c] of Object.entries(cast)) bi(c.name, `cast.${id}.name`);
   if (!Array.isArray(f.shots) || !f.shots.length) { E("shots missing"); return { errors, warns }; }
   let total = 0;

@@ -1,187 +1,187 @@
 {
-  "intro": {
-    "en": "The brief for this project asked that two Turkish scholars be consulted: İlber Ortaylı, one of the best-known historians of the late Ottoman Empire, and A. M. Celâl Şengör, a geologist of international standing who also writes and speaks about the history of science, education and Turkey's past. Their work was read alongside the international scholarship on the war, and the chapters cite them only where a relevant, citable statement was found. The rule is simple: nothing is attributed to either of them unless it can be traced to a named book, article or column. Their views are paraphrased here, not quoted, and each paraphrase names its source.",
-    "tr": "Projenin başında iki Türk bilim insanına özellikle başvurulması istendi: son dönem Osmanlı tarihinin en tanınmış isimlerinden İlber Ortaylı ile dünyaca tanınan bir yerbilimci olan ve bilim tarihi, eğitim ve Türkiye'nin geçmişi üzerine de yazıp konuşan A. M. Celâl Şengör. Eserleri, savaş üzerine uluslararası literatürle birlikte okundu; bölümlerde ise ancak konuyla ilgili ve kaynağı gösterilebilen bir görüşleri bulunduğunda anıldılar. Kural basittir: adı verilebilen bir kitaba, makaleye ya da köşe yazısına dayandırılamayan hiçbir görüş onlara atfedilmez. Bu sayfada görüşleri alıntılanmaz, özetlenir; her özetin kaynağı belirtilir."
-  },
-  "scholars": [
+ "intro": {
+  "en": "Two Turkish scholars were consulted in particular: İlber Ortaylı, one of the best-known historians of the late Ottoman Empire, and A. M. Celâl Şengör, a geologist of international standing who also writes and speaks about the history of science, education and Turkey's past. Their work was read alongside the international scholarship on the war, and the chapters cite them only where a relevant, citable statement was found. The rule is simple: nothing is attributed to either of them unless it can be traced to a named book, article or column. Their views are paraphrased here, not quoted, and each paraphrase names its source.",
+  "tr": "İki Türk bilim insanına özellikle başvuruldu: son dönem Osmanlı tarihinin en tanınmış isimlerinden İlber Ortaylı ile dünyaca tanınan bir yerbilimci olan ve bilim tarihi, eğitim ve Türkiye'nin geçmişi üzerine de yazıp konuşan A. M. Celâl Şengör. Eserleri, savaş üzerine uluslararası literatürle birlikte okundu; bölümlerde ise ancak konuyla ilgili ve kaynağı gösterilebilen bir görüşleri bulunduğunda anıldılar. Kural basittir: adı verilebilen bir kitaba, makaleye ya da köşe yazısına dayandırılamayan hiçbir görüş onlara atfedilmez. Bu sayfada görüşleri alıntılanmaz, özetlenir; her özetin kaynağı belirtilir."
+ },
+ "scholars": [
+  {
+   "name": "İlber Ortaylı",
+   "dates": "1947–",
+   "role": {
+    "en": "Historian of the late Ottoman Empire, its administration and its relations with Europe; director of the Topkapı Palace Museum from 2005 to 2012.",
+    "tr": "Son dönem Osmanlı tarihi, Osmanlı idare tarihi ve Osmanlı-Avrupa ilişkileri üzerine çalışan tarihçi; 2005–2012 yıllarında Topkapı Sarayı Müzesi müdürü."
+   },
+   "bio": {
+    "en": "İlber Ortaylı was born in 1947 in Bregenz, Austria, to a Crimean Tatar family, and grew up in Turkey. After graduating from the Faculty of Political Science (Mülkiye) of Ankara University he continued his studies in Vienna and at the University of Chicago, where he studied under Halil İnalcık. He taught for many years at the Faculty of Political Science in Ankara, and from 2005 to 2012 he was director of the Topkapı Palace Museum in Istanbul.\n\nHis research centres on the Ottoman nineteenth century. His early books dealt with provincial and local administration after the Tanzimat (1974) and with German influence in the empire under Abdülhamid II (1981); his study of the reform era, *İmparatorluğun En Uzun Yüzyılı* (1983), is still widely read. Through popular books, newspaper columns and television he has become one of Turkey's most widely followed historians.",
+    "tr": "İlber Ortaylı 1947'de Avusturya'nın Bregenz kentinde, Kırım Tatarı bir ailenin çocuğu olarak dünyaya geldi ve Türkiye'de büyüdü. Ankara Üniversitesi Siyasal Bilgiler Fakültesi'ni (Mülkiye) bitirdikten sonra öğrenimini Viyana'da ve Chicago Üniversitesi'nde sürdürdü; Chicago'da Halil İnalcık'ın öğrencisi oldu. Uzun yıllar Mülkiye'de ders verdi; 2005–2012 yıllarında İstanbul'daki Topkapı Sarayı Müzesi'nin müdürlüğünü yaptı.\n\nAraştırmalarının merkezinde Osmanlı'nın 19. yüzyılı yer alır. Erken dönem kitapları Tanzimat sonrasında taşra ve mahalli idareler (1974) ile II. Abdülhamid döneminde imparatorluktaki Alman nüfuzu (1981) üzerinedir; reform çağını ele aldığı *İmparatorluğun En Uzun Yüzyılı* (1983) bugün de geniş bir okur kitlesine sahiptir. Popüler kitapları, gazete yazıları ve televizyon programlarıyla Türkiye'nin en çok okunan ve izlenen tarihçilerinden biri olmuştur."
+   },
+   "works": [
     {
-      "name": "İlber Ortaylı",
-      "dates": "1947–",
-      "role": {
-        "en": "Historian of the late Ottoman Empire, its administration and its relations with Europe; director of the Topkapı Palace Museum from 2005 to 2012.",
-        "tr": "Son dönem Osmanlı tarihi, Osmanlı idare tarihi ve Osmanlı-Avrupa ilişkileri üzerine çalışan tarihçi; 2005–2012 yıllarında Topkapı Sarayı Müzesi müdürü."
-      },
-      "bio": {
-        "en": "İlber Ortaylı was born in 1947 in Bregenz, Austria, to a Crimean Tatar family, and grew up in Turkey. After graduating from the Faculty of Political Science (Mülkiye) of Ankara University he continued his studies in Vienna and at the University of Chicago, where he studied under Halil İnalcık. He taught for many years at the Faculty of Political Science in Ankara, and from 2005 to 2012 he was director of the Topkapı Palace Museum in Istanbul.\n\nHis research centres on the Ottoman nineteenth century. His early books dealt with provincial and local administration after the Tanzimat (1974) and with German influence in the empire under Abdülhamid II (1981); his study of the reform era, *İmparatorluğun En Uzun Yüzyılı* (1983), is still widely read. Through popular books, newspaper columns and television he has become one of Turkey's most widely followed historians.",
-        "tr": "İlber Ortaylı 1947'de Avusturya'nın Bregenz kentinde, Kırım Tatarı bir ailenin çocuğu olarak dünyaya geldi ve Türkiye'de büyüdü. Ankara Üniversitesi Siyasal Bilgiler Fakültesi'ni (Mülkiye) bitirdikten sonra öğrenimini Viyana'da ve Chicago Üniversitesi'nde sürdürdü; Chicago'da Halil İnalcık'ın öğrencisi oldu. Uzun yıllar Mülkiye'de ders verdi; 2005–2012 yıllarında İstanbul'daki Topkapı Sarayı Müzesi'nin müdürlüğünü yaptı.\n\nAraştırmalarının merkezinde Osmanlı'nın 19. yüzyılı yer alır. Erken dönem kitapları Tanzimat sonrasında taşra ve mahalli idareler (1974) ile II. Abdülhamid döneminde imparatorluktaki Alman nüfuzu (1981) üzerinedir; reform çağını ele aldığı *İmparatorluğun En Uzun Yüzyılı* (1983) bugün de geniş bir okur kitlesine sahiptir. Popüler kitapları, gazete yazıları ve televizyon programlarıyla Türkiye'nin en çok okunan ve izlenen tarihçilerinden biri olmuştur."
-      },
-      "works": [
-        {
-          "title": "Tanzimattan Sonra Mahalli İdareler (1840–1878)",
-          "year": "1974",
-          "note": {
-            "en": "His early study of how the Tanzimat reorganised provincial and municipal government: the new provinces (vilayets), their administrative councils and the first municipalities. Background to the system of governors and councils through which the late empire was run.",
-            "tr": "Tanzimat'ın taşra ve belediye yönetimini nasıl yeniden düzenlediğini inceleyen erken dönem çalışması: yeni vilayetler, idare meclisleri ve ilk belediyeler. Son dönem imparatorluğun yönetildiği vali ve meclislerden oluşan taşra düzenine arka plan sunar."
-          }
-        },
-        {
-          "title": "İkinci Abdülhamit Döneminde Osmanlı İmparatorluğu'nda Alman Nüfuzu",
-          "year": "1981",
-          "note": {
-            "en": "How Germany built up its position in the empire under Abdülhamid II: the military mission of Colmar von der Goltz, the Anatolian and Baghdad railway concessions, banks and trade. The long prehistory of the 1914 alliance. Later editions appeared as *Osmanlı İmparatorluğu'nda Alman Nüfuzu*.",
-            "tr": "Almanya'nın II. Abdülhamid döneminde imparatorluktaki konumunu nasıl güçlendirdiğini inceler: Colmar von der Goltz'un askerî ıslah heyeti, Anadolu ve Bağdat demiryolu imtiyazları, bankalar ve ticaret. 1914 ittifakının uzun ön tarihi. Sonraki baskıları *Osmanlı İmparatorluğu'nda Alman Nüfuzu* adıyla çıktı."
-          }
-        },
-        {
-          "title": "İmparatorluğun En Uzun Yüzyılı",
-          "year": "1983",
-          "note": {
-            "en": "A classic study of the nineteenth century as an age of reform that reshaped the army, law, schools, cities and administration. Essential background to the state that entered the war in 1914 and to the institutions the Republic inherited.",
-            "tr": "19. yüzyılı orduyu, hukuku, okulları, şehirleri ve idareyi yeniden biçimlendiren bir reform çağı olarak ele alan klasikleşmiş bir çalışma. 1914'te savaşa giren devleti ve Cumhuriyet'in devraldığı kurumları anlamak için temel bir arka plan sunar."
-          }
-        },
-        {
-          "title": "Osmanlı'yı Yeniden Keşfetmek",
-          "note": {
-            "en": "A popular book for general readers on Ottoman state and society. It reflects his broader view of the empire rather than the war itself.",
-            "tr": "Osmanlı devleti ve toplumu üzerine geniş okur kitlesine yönelik popüler bir kitap; savaşın kendisinden çok imparatorluğa genel bakışını yansıtır."
-          }
-        },
-        {
-          "title": "Osmanlı Barışı",
-          "note": {
-            "en": "On the long Ottoman order, the ‘Pax Ottomana’, under which many religious and linguistic communities lived in one state. Background to the empire's break-up between 1912 and 1923.",
-            "tr": "Pek çok din ve dil topluluğunu tek bir devletin çatısı altında bir arada tutan uzun soluklu Osmanlı düzenini, “Pax Ottomana”yı ele alır. İmparatorluğun 1912–1923 arasındaki dağılışına arka plan sunar."
-          }
-        },
-        {
-          "title": "Gazi Mustafa Kemal Atatürk",
-          "note": {
-            "en": "A biography for general readers. Relevant here for Mustafa Kemal's wartime career, from Gallipoli to the Caucasus front and Syria.",
-            "tr": "Geniş okur kitlesine yönelik bir biyografi. Mustafa Kemal'in Çanakkale'den Kafkas cephesine ve Suriye'ye uzanan savaş yıllarındaki kariyeri açısından önemlidir."
-          }
-        }
-      ],
-      "themes": [
-        {
-          "title": {
-            "en": "The longest century",
-            "tr": "En uzun yüzyıl"
-          },
-          "text": {
-            "en": "Ortaylı calls the nineteenth century the empire's ‘longest century’: an age so crowded with reform that it remade the army, law, schools, cities and administration. In his reading the late Ottoman state was not simply in decline; it built the institutions and trained the cadres that the Republic of Turkey would inherit.",
-            "tr": "Ortaylı, 19. yüzyılı “imparatorluğun en uzun yüzyılı” olarak niteler: ordudan hukuka, okullardan şehirlere ve idareye kadar her şeyi yeniden biçimlendiren, reformlarla dolu bir çağ. Onun yorumunda son dönem Osmanlı devleti yalnızca bir çöküş hikâyesi değildir; Türkiye Cumhuriyeti'nin devralacağı kurumları kurmuş ve kadroları yetiştirmiştir."
-          },
-          "where": "*İmparatorluğun En Uzun Yüzyılı* (1983)",
-          "confidence": "high"
-        },
-        {
-          "title": {
-            "en": "German influence before the alliance",
-            "tr": "İttifaktan önce Alman nüfuzu"
-          },
-          "text": {
-            "en": "Ortaylı traced how Germany built up its position in the Ottoman Empire from the 1880s onwards, a generation before the alliance of 1914: through Colmar von der Goltz's mission to reform the Ottoman army, the Anatolian and Baghdad railway concessions, German banks and growing trade.",
-            "tr": "Ortaylı, Almanya'nın 1914 ittifakından bir kuşak önce, 1880'lerden itibaren Osmanlı Devleti'ndeki konumunu nasıl güçlendirdiğini izler: Colmar von der Goltz'un Osmanlı ordusunu ıslah heyeti, Anadolu ve Bağdat demiryolu imtiyazları, Alman bankaları ve büyüyen ticaret."
-          },
-          "where": "*İkinci Abdülhamit Döneminde Osmanlı İmparatorluğu'nda Alman Nüfuzu* (1981)",
-          "confidence": "high"
-        },
-        {
-          "title": {
-            "en": "The Ottoman peace",
-            "tr": "Osmanlı barışı"
-          },
-          "text": {
-            "en": "Ortaylı describes the long Ottoman order as a ‘Pax Ottomana’, under which communities of different religions and languages lived within one state and kept much of their own communal life and institutions. In his account it was the nationalisms of the nineteenth and early twentieth centuries that broke this order apart.",
-            "tr": "Ortaylı, uzun soluklu Osmanlı düzenini, farklı din ve dillerden toplulukların tek bir devletin çatısı altında yaşayıp kendi cemaat hayatlarını ve kurumlarını büyük ölçüde koruyabildiği bir “Pax Ottomana” olarak tarif eder. Onun anlatımında bu düzeni parçalayan, 19. yüzyılın ve 20. yüzyıl başının milliyetçilikleri olmuştur."
-          },
-          "where": "*Osmanlı Barışı*",
-          "confidence": "medium"
-        },
-        {
-          "title": {
-            "en": "Haydarpaşa, September 1917",
-            "tr": "Haydarpaşa, Eylül 1917"
-          },
-          "text": {
-            "en": "In a column marking the hundredth anniversary, Ortaylı recalled that in September 1917 Haydarpaşa, where troop shipments bound for Arabia, ammunition and an oil depot were concentrated, was shaken by successive explosions and a terrible fire. He wrote that the nature of the incident as sabotage has never been fully cleared up, but that it appears to have been aimed at weakening the defence of the Middle Eastern front; hundreds were killed or wounded.",
-            "tr": "Olayın yüzüncü yılında kaleme aldığı yazıda Ortaylı, Eylül 1917'de Arabistan'a gidecek asker sevkiyatının, cephanenin ve bir petrol deposunun bulunduğu Haydarpaşa'nın art arda patlamalar ve korkunç bir yangınla sarsıldığını hatırlatır. Olayın bir sabotaj olarak mahiyetinin hiçbir zaman tam aydınlanmadığını, ancak Orta Doğu'daki savaşın savunmasını zayıflatmaya yönelik göründüğünü yazar; yüzlerce kişi ölmüş ya da yaralanmıştır."
-          },
-          "where": "“100 yıl önce Haydarpaşa'da büyük patlama”, *Hürriyet*, 2017-09-10",
-          "confidence": "high"
-        }
-      ],
-      "onsite": [
-        "prologue",
-        "1916-01",
-        "1917-09"
-      ]
+     "title": "Tanzimattan Sonra Mahalli İdareler (1840–1878)",
+     "year": "1974",
+     "note": {
+      "en": "His early study of how the Tanzimat reorganised provincial and municipal government: the new provinces (vilayets), their administrative councils and the first municipalities. Background to the system of governors and councils through which the late empire was run.",
+      "tr": "Tanzimat'ın taşra ve belediye yönetimini nasıl yeniden düzenlediğini inceleyen erken dönem çalışması: yeni vilayetler, idare meclisleri ve ilk belediyeler. Son dönem imparatorluğun yönetildiği vali ve meclislerden oluşan taşra düzenine arka plan sunar."
+     }
     },
     {
-      "name": "A. M. Celâl Şengör",
-      "dates": "1955–",
-      "role": {
-        "en": "Geologist at Istanbul Technical University: tectonics of Turkey and Eurasia, history of geology; an outspoken public voice on science and education.",
-        "tr": "İstanbul Teknik Üniversitesi'nde jeolog: Türkiye ve Avrasya tektoniği, jeoloji tarihi; bilim ve eğitim üzerine açık sözlü bir kamusal ses."
-      },
-      "bio": {
-        "en": "Ali Mehmet Celâl Şengör was born in Istanbul in 1955. He trained as a geologist in the United States, taking his doctorate at the State University of New York at Albany, and made his career at Istanbul Technical University (İTÜ). His research on the tectonics of Turkey and Eurasia (the closing of the Tethys oceans, the ‘Cimmerian’ continent, the Altaid mountain belts of Central Asia and the North Anatolian Fault) brought him international recognition; he is a foreign associate of the US National Academy of Sciences.\n\nHe is also a historian of science, the author of long studies of the history of geological ideas and of the Austrian geologist Eduard Suess. In Turkey he is a prominent and outspoken voice on science, education and earthquake risk. He is not a historian of the First World War.",
-        "tr": "Ali Mehmet Celâl Şengör 1955'te İstanbul'da doğdu. Jeoloji eğitimini ABD'de aldı, doktorasını New York Eyalet Üniversitesi'nde (Albany) tamamladı ve akademik kariyerini İstanbul Teknik Üniversitesi'nde (İTÜ) sürdürdü. Türkiye ve Avrasya tektoniği üzerine araştırmaları (Tetis okyanuslarının kapanması, “Kimmerya” kıtası, Orta Asya'nın Altaid dağ kuşakları ve Kuzey Anadolu Fayı) ona uluslararası bir ün kazandırdı; ABD Ulusal Bilimler Akademisi'nin yabancı üyesidir.\n\nAynı zamanda bir bilim tarihçisidir: jeolojik düşüncenin tarihi ve Avusturyalı jeolog Eduard Suess üzerine kapsamlı çalışmalar yayımlamıştır. Türkiye'de bilim, eğitim ve deprem riski üzerine açık sözlü çıkışlarıyla tanınan, önde gelen bir kamusal figürdür. Birinci Dünya Savaşı tarihçisi değildir."
-      },
-      "works": [
-        {
-          "title": "Tethyan evolution of Turkey: a plate tectonic approach",
-          "year": "1981",
-          "note": {
-            "en": "Written with Yücel Yılmaz: a plate-tectonic account of how Anatolia was assembled as the Tethys oceans closed, and a standard reference on the geology of Turkey. Not about the war; listed to show his main field.",
-            "tr": "Yücel Yılmaz ile birlikte: Tetis okyanuslarının kapanmasıyla Anadolu'nun nasıl bir araya geldiğini levha tektoniğiyle açıklayan, Türkiye jeolojisinin temel başvuru kaynaklarından biri. Savaşla ilgili değildir; asıl uzmanlık alanını göstermek için anılmıştır."
-          }
-        },
-        {
-          "title": "The Cimmeride Orogenic System and the Tectonics of Eurasia",
-          "year": "1984",
-          "note": {
-            "en": "Published by the Geological Society of America: his synthesis of the ‘Cimmerian’ continent and the closing of the Palaeo-Tethys ocean across Eurasia. Not about the war.",
-            "tr": "Amerika Jeoloji Derneği tarafından yayımlandı: “Kimmerya” kıtası ve Paleo-Tetis okyanusunun Avrasya boyunca kapanması üzerine kurduğu sentez. Savaşla ilgili değildir."
-          }
-        },
-        {
-          "title": "Is the Present the Key to the Past or the Past the Key to the Present? James Hutton and Adam Smith versus Abraham Gottlob Werner and Karl Marx in Interpreting History",
-          "year": "2001",
-          "note": {
-            "en": "A study in the history and philosophy of science, published by the Geological Society of America, comparing two ways of interpreting history in geology and in the study of society (see below).",
-            "tr": "Amerika Jeoloji Derneği tarafından yayımlanan, bilim tarihi ve felsefesi alanında bir çalışma: jeolojide ve toplum incelemesinde tarihi yorumlamanın iki yolunu karşılaştırır (aşağıya bakınız)."
-          }
-        },
-        {
-          "title": "The Large-Wavelength Deformations of the Lithosphere: Materials for a History of the Evolution of Thought from the Earliest Times to Plate Tectonics",
-          "year": "2003",
-          "note": {
-            "en": "A book-length history, published by the Geological Society of America, of ideas about the broad uplift and subsidence of the Earth's surface, from the earliest times to plate tectonics.",
-            "tr": "Yeryüzünün geniş ölçekli yükselme ve alçalma hareketlerine dair düşüncelerin en eski çağlardan levha tektoniğine kadar uzanan tarihini inceleyen, Amerika Jeoloji Derneği tarafından yayımlanmış kitap boyutunda bir çalışma."
-          }
-        }
-      ],
-      "themes": [
-        {
-          "title": {
-            "en": "Two ways of explaining history",
-            "tr": "Tarihi açıklamanın iki yolu"
-          },
-          "text": {
-            "en": "Şengör contrasts two ways of explaining history. The first, which he traces to James Hutton in geology and Adam Smith in political economy, reconstructs the past from processes that can be observed at work in the present. The second, which he associates with Abraham Gottlob Werner and Karl Marx, starts from a fixed scheme of stages through which history is supposed to pass and reads the present through it. He argues for the first, in the study of the Earth and of human societies alike. The work is not about the First World War; it is included because it sets out how he thinks history should be explained.",
-            "tr": "Şengör, tarihi açıklamanın iki yolunu karşılaştırır. Jeolojide James Hutton'a, ekonomi politikte Adam Smith'e dayandırdığı birincisi, geçmişi bugün de işlediği gözlenebilen süreçlerden yola çıkarak yeniden kurar. Abraham Gottlob Werner ve Karl Marx ile özdeşleştirdiği ikincisi ise tarihin geçmesi gereken sabit bir aşamalar şemasından yola çıkar ve bugünü bu şemaya göre okur. Şengör, hem yeryüzünün hem de insan toplumlarının incelenmesinde birinci yolu savunur. Eser Birinci Dünya Savaşı'yla ilgili değildir; tarihin nasıl açıklanması gerektiğine dair görüşünü ortaya koyduğu için buraya alınmıştır."
-          },
-          "where": "*Is the Present the Key to the Past or the Past the Key to the Present? James Hutton and Adam Smith versus Abraham Gottlob Werner and Karl Marx in Interpreting History* (Geological Society of America, 2001)",
-          "confidence": "medium"
-        }
-      ],
-      "onsite": []
+     "title": "İkinci Abdülhamit Döneminde Osmanlı İmparatorluğu'nda Alman Nüfuzu",
+     "year": "1981",
+     "note": {
+      "en": "How Germany built up its position in the empire under Abdülhamid II: the military mission of Colmar von der Goltz, the Anatolian and Baghdad railway concessions, banks and trade. The long prehistory of the 1914 alliance. Later editions appeared as *Osmanlı İmparatorluğu'nda Alman Nüfuzu*.",
+      "tr": "Almanya'nın II. Abdülhamid döneminde imparatorluktaki konumunu nasıl güçlendirdiğini inceler: Colmar von der Goltz'un askerî ıslah heyeti, Anadolu ve Bağdat demiryolu imtiyazları, bankalar ve ticaret. 1914 ittifakının uzun ön tarihi. Sonraki baskıları *Osmanlı İmparatorluğu'nda Alman Nüfuzu* adıyla çıktı."
+     }
+    },
+    {
+     "title": "İmparatorluğun En Uzun Yüzyılı",
+     "year": "1983",
+     "note": {
+      "en": "A classic study of the nineteenth century as an age of reform that reshaped the army, law, schools, cities and administration. Essential background to the state that entered the war in 1914 and to the institutions the Republic inherited.",
+      "tr": "19. yüzyılı orduyu, hukuku, okulları, şehirleri ve idareyi yeniden biçimlendiren bir reform çağı olarak ele alan klasikleşmiş bir çalışma. 1914'te savaşa giren devleti ve Cumhuriyet'in devraldığı kurumları anlamak için temel bir arka plan sunar."
+     }
+    },
+    {
+     "title": "Osmanlı'yı Yeniden Keşfetmek",
+     "note": {
+      "en": "A popular book for general readers on Ottoman state and society. It reflects his broader view of the empire rather than the war itself.",
+      "tr": "Osmanlı devleti ve toplumu üzerine geniş okur kitlesine yönelik popüler bir kitap; savaşın kendisinden çok imparatorluğa genel bakışını yansıtır."
+     }
+    },
+    {
+     "title": "Osmanlı Barışı",
+     "note": {
+      "en": "On the long Ottoman order, the ‘Pax Ottomana’, under which many religious and linguistic communities lived in one state. Background to the empire's break-up between 1912 and 1923.",
+      "tr": "Pek çok din ve dil topluluğunu tek bir devletin çatısı altında bir arada tutan uzun soluklu Osmanlı düzenini, “Pax Ottomana”yı ele alır. İmparatorluğun 1912–1923 arasındaki dağılışına arka plan sunar."
+     }
+    },
+    {
+     "title": "Gazi Mustafa Kemal Atatürk",
+     "note": {
+      "en": "A biography for general readers. Relevant here for Mustafa Kemal's wartime career, from Gallipoli to the Caucasus front and Syria.",
+      "tr": "Geniş okur kitlesine yönelik bir biyografi. Mustafa Kemal'in Çanakkale'den Kafkas cephesine ve Suriye'ye uzanan savaş yıllarındaki kariyeri açısından önemlidir."
+     }
     }
-  ],
-  "limits": {
-    "en": "This dossier was written without live web access, from the chapters' citations and from works whose existence and content we could establish with confidence. Publication details were not re-checked against the books, and some paraphrases rest on a book's overall argument rather than a specific passage. Where no citable statement exists, none is attributed. Apart from a 2017 column on the Haydarpaşa explosion, we found no statement by Ortaylı tied to a specific month of the war, and none by Şengör; a remark about Enver Pasha attributed to him circulates online without an original source and is not used.",
-    "tr": "Bu dosya canlı web erişimi olmadan hazırlandı; bölümlerde yapılmış atıflara ve varlığından ve içeriğinden emin olabildiğimiz eserlere dayanır. Yayın bilgileri kitapların kendisiyle yeniden karşılaştırılamadı; bazı özetler belirli bir pasaja değil, kitabın genel savına dayanıyor. Kaynağı gösterilebilen bir ifade bulunmayan yerde hiçbir görüş atfedilmedi. Haydarpaşa patlaması üzerine 2017 tarihli bir köşe yazısı dışında Ortaylı'nın savaşın belirli bir ayına dair bir değerlendirmesine rastlamadık; Şengör'ün ise bu türden hiçbir değerlendirmesine rastlamadık. İnternette ona atfedilen, Enver Paşa hakkındaki bir söz özgün bir kaynağa dayanmadığı için kullanılmadı."
+   ],
+   "themes": [
+    {
+     "title": {
+      "en": "The longest century",
+      "tr": "En uzun yüzyıl"
+     },
+     "text": {
+      "en": "Ortaylı calls the nineteenth century the empire's ‘longest century’: an age so crowded with reform that it remade the army, law, schools, cities and administration. In his reading the late Ottoman state was not simply in decline; it built the institutions and trained the cadres that the Republic of Turkey would inherit.",
+      "tr": "Ortaylı, 19. yüzyılı “imparatorluğun en uzun yüzyılı” olarak niteler: ordudan hukuka, okullardan şehirlere ve idareye kadar her şeyi yeniden biçimlendiren, reformlarla dolu bir çağ. Onun yorumunda son dönem Osmanlı devleti yalnızca bir çöküş hikâyesi değildir; Türkiye Cumhuriyeti'nin devralacağı kurumları kurmuş ve kadroları yetiştirmiştir."
+     },
+     "where": "*İmparatorluğun En Uzun Yüzyılı* (1983)",
+     "confidence": "high"
+    },
+    {
+     "title": {
+      "en": "German influence before the alliance",
+      "tr": "İttifaktan önce Alman nüfuzu"
+     },
+     "text": {
+      "en": "Ortaylı traced how Germany built up its position in the Ottoman Empire from the 1880s onwards, a generation before the alliance of 1914: through Colmar von der Goltz's mission to reform the Ottoman army, the Anatolian and Baghdad railway concessions, German banks and growing trade.",
+      "tr": "Ortaylı, Almanya'nın 1914 ittifakından bir kuşak önce, 1880'lerden itibaren Osmanlı Devleti'ndeki konumunu nasıl güçlendirdiğini izler: Colmar von der Goltz'un Osmanlı ordusunu ıslah heyeti, Anadolu ve Bağdat demiryolu imtiyazları, Alman bankaları ve büyüyen ticaret."
+     },
+     "where": "*İkinci Abdülhamit Döneminde Osmanlı İmparatorluğu'nda Alman Nüfuzu* (1981)",
+     "confidence": "high"
+    },
+    {
+     "title": {
+      "en": "The Ottoman peace",
+      "tr": "Osmanlı barışı"
+     },
+     "text": {
+      "en": "Ortaylı describes the long Ottoman order as a ‘Pax Ottomana’, under which communities of different religions and languages lived within one state and kept much of their own communal life and institutions. In his account it was the nationalisms of the nineteenth and early twentieth centuries that broke this order apart.",
+      "tr": "Ortaylı, uzun soluklu Osmanlı düzenini, farklı din ve dillerden toplulukların tek bir devletin çatısı altında yaşayıp kendi cemaat hayatlarını ve kurumlarını büyük ölçüde koruyabildiği bir “Pax Ottomana” olarak tarif eder. Onun anlatımında bu düzeni parçalayan, 19. yüzyılın ve 20. yüzyıl başının milliyetçilikleri olmuştur."
+     },
+     "where": "*Osmanlı Barışı*",
+     "confidence": "medium"
+    },
+    {
+     "title": {
+      "en": "Haydarpaşa, September 1917",
+      "tr": "Haydarpaşa, Eylül 1917"
+     },
+     "text": {
+      "en": "In a column marking the hundredth anniversary, Ortaylı recalled that in September 1917 Haydarpaşa, where troop shipments bound for Arabia, ammunition and an oil depot were concentrated, was shaken by successive explosions and a terrible fire. He wrote that the nature of the incident as sabotage has never been fully cleared up, but that it appears to have been aimed at weakening the defence of the Middle Eastern front; hundreds were killed or wounded.",
+      "tr": "Olayın yüzüncü yılında kaleme aldığı yazıda Ortaylı, Eylül 1917'de Arabistan'a gidecek asker sevkiyatının, cephanenin ve bir petrol deposunun bulunduğu Haydarpaşa'nın art arda patlamalar ve korkunç bir yangınla sarsıldığını hatırlatır. Olayın bir sabotaj olarak mahiyetinin hiçbir zaman tam aydınlanmadığını, ancak Orta Doğu'daki savaşın savunmasını zayıflatmaya yönelik göründüğünü yazar; yüzlerce kişi ölmüş ya da yaralanmıştır."
+     },
+     "where": "“100 yıl önce Haydarpaşa'da büyük patlama”, *Hürriyet*, 2017-09-10",
+     "confidence": "high"
+    }
+   ],
+   "onsite": [
+    "prologue",
+    "1916-01",
+    "1917-09"
+   ]
+  },
+  {
+   "name": "A. M. Celâl Şengör",
+   "dates": "1955–",
+   "role": {
+    "en": "Geologist at Istanbul Technical University: tectonics of Turkey and Eurasia, history of geology; an outspoken public voice on science and education.",
+    "tr": "İstanbul Teknik Üniversitesi'nde jeolog: Türkiye ve Avrasya tektoniği, jeoloji tarihi; bilim ve eğitim üzerine açık sözlü bir kamusal ses."
+   },
+   "bio": {
+    "en": "Ali Mehmet Celâl Şengör was born in Istanbul in 1955. He trained as a geologist in the United States, taking his doctorate at the State University of New York at Albany, and made his career at Istanbul Technical University (İTÜ). His research on the tectonics of Turkey and Eurasia (the closing of the Tethys oceans, the ‘Cimmerian’ continent, the Altaid mountain belts of Central Asia and the North Anatolian Fault) brought him international recognition; he is a foreign associate of the US National Academy of Sciences.\n\nHe is also a historian of science, the author of long studies of the history of geological ideas and of the Austrian geologist Eduard Suess. In Turkey he is a prominent and outspoken voice on science, education and earthquake risk. He is not a historian of the First World War.",
+    "tr": "Ali Mehmet Celâl Şengör 1955'te İstanbul'da doğdu. Jeoloji eğitimini ABD'de aldı, doktorasını New York Eyalet Üniversitesi'nde (Albany) tamamladı ve akademik kariyerini İstanbul Teknik Üniversitesi'nde (İTÜ) sürdürdü. Türkiye ve Avrasya tektoniği üzerine araştırmaları (Tetis okyanuslarının kapanması, “Kimmerya” kıtası, Orta Asya'nın Altaid dağ kuşakları ve Kuzey Anadolu Fayı) ona uluslararası bir ün kazandırdı; ABD Ulusal Bilimler Akademisi'nin yabancı üyesidir.\n\nAynı zamanda bir bilim tarihçisidir: jeolojik düşüncenin tarihi ve Avusturyalı jeolog Eduard Suess üzerine kapsamlı çalışmalar yayımlamıştır. Türkiye'de bilim, eğitim ve deprem riski üzerine açık sözlü çıkışlarıyla tanınan, önde gelen bir kamusal figürdür. Birinci Dünya Savaşı tarihçisi değildir."
+   },
+   "works": [
+    {
+     "title": "Tethyan evolution of Turkey: a plate tectonic approach",
+     "year": "1981",
+     "note": {
+      "en": "Written with Yücel Yılmaz: a plate-tectonic account of how Anatolia was assembled as the Tethys oceans closed, and a standard reference on the geology of Turkey. Not about the war; listed to show his main field.",
+      "tr": "Yücel Yılmaz ile birlikte: Tetis okyanuslarının kapanmasıyla Anadolu'nun nasıl bir araya geldiğini levha tektoniğiyle açıklayan, Türkiye jeolojisinin temel başvuru kaynaklarından biri. Savaşla ilgili değildir; asıl uzmanlık alanını göstermek için anılmıştır."
+     }
+    },
+    {
+     "title": "The Cimmeride Orogenic System and the Tectonics of Eurasia",
+     "year": "1984",
+     "note": {
+      "en": "Published by the Geological Society of America: his synthesis of the ‘Cimmerian’ continent and the closing of the Palaeo-Tethys ocean across Eurasia. Not about the war.",
+      "tr": "Amerika Jeoloji Derneği tarafından yayımlandı: “Kimmerya” kıtası ve Paleo-Tetis okyanusunun Avrasya boyunca kapanması üzerine kurduğu sentez. Savaşla ilgili değildir."
+     }
+    },
+    {
+     "title": "Is the Present the Key to the Past or the Past the Key to the Present? James Hutton and Adam Smith versus Abraham Gottlob Werner and Karl Marx in Interpreting History",
+     "year": "2001",
+     "note": {
+      "en": "A study in the history and philosophy of science, published by the Geological Society of America, comparing two ways of interpreting history in geology and in the study of society (see below).",
+      "tr": "Amerika Jeoloji Derneği tarafından yayımlanan, bilim tarihi ve felsefesi alanında bir çalışma: jeolojide ve toplum incelemesinde tarihi yorumlamanın iki yolunu karşılaştırır (aşağıya bakınız)."
+     }
+    },
+    {
+     "title": "The Large-Wavelength Deformations of the Lithosphere: Materials for a History of the Evolution of Thought from the Earliest Times to Plate Tectonics",
+     "year": "2003",
+     "note": {
+      "en": "A book-length history, published by the Geological Society of America, of ideas about the broad uplift and subsidence of the Earth's surface, from the earliest times to plate tectonics.",
+      "tr": "Yeryüzünün geniş ölçekli yükselme ve alçalma hareketlerine dair düşüncelerin en eski çağlardan levha tektoniğine kadar uzanan tarihini inceleyen, Amerika Jeoloji Derneği tarafından yayımlanmış kitap boyutunda bir çalışma."
+     }
+    }
+   ],
+   "themes": [
+    {
+     "title": {
+      "en": "Two ways of explaining history",
+      "tr": "Tarihi açıklamanın iki yolu"
+     },
+     "text": {
+      "en": "Şengör contrasts two ways of explaining history. The first, which he traces to James Hutton in geology and Adam Smith in political economy, reconstructs the past from processes that can be observed at work in the present. The second, which he associates with Abraham Gottlob Werner and Karl Marx, starts from a fixed scheme of stages through which history is supposed to pass and reads the present through it. He argues for the first, in the study of the Earth and of human societies alike. The work is not about the First World War; it is included because it sets out how he thinks history should be explained.",
+      "tr": "Şengör, tarihi açıklamanın iki yolunu karşılaştırır. Jeolojide James Hutton'a, ekonomi politikte Adam Smith'e dayandırdığı birincisi, geçmişi bugün de işlediği gözlenebilen süreçlerden yola çıkarak yeniden kurar. Abraham Gottlob Werner ve Karl Marx ile özdeşleştirdiği ikincisi ise tarihin geçmesi gereken sabit bir aşamalar şemasından yola çıkar ve bugünü bu şemaya göre okur. Şengör, hem yeryüzünün hem de insan toplumlarının incelenmesinde birinci yolu savunur. Eser Birinci Dünya Savaşı'yla ilgili değildir; tarihin nasıl açıklanması gerektiğine dair görüşünü ortaya koyduğu için buraya alınmıştır."
+     },
+     "where": "*Is the Present the Key to the Past or the Past the Key to the Present? James Hutton and Adam Smith versus Abraham Gottlob Werner and Karl Marx in Interpreting History* (Geological Society of America, 2001)",
+     "confidence": "medium"
+    }
+   ],
+   "onsite": []
   }
+ ],
+ "limits": {
+  "en": "This dossier was written without live web access, from the chapters' citations and from works whose existence and content we could establish with confidence. Publication details were not re-checked against the books, and some paraphrases rest on a book's overall argument rather than a specific passage. Where no citable statement exists, none is attributed. Apart from a 2017 column on the Haydarpaşa explosion, we found no statement by Ortaylı tied to a specific month of the war, and none by Şengör; a remark about Enver Pasha attributed to him circulates online without an original source and is not used.",
+  "tr": "Bu dosya canlı web erişimi olmadan hazırlandı; bölümlerde yapılmış atıflara ve varlığından ve içeriğinden emin olabildiğimiz eserlere dayanır. Yayın bilgileri kitapların kendisiyle yeniden karşılaştırılamadı; bazı özetler belirli bir pasaja değil, kitabın genel savına dayanıyor. Kaynağı gösterilebilen bir ifade bulunmayan yerde hiçbir görüş atfedilmedi. Haydarpaşa patlaması üzerine 2017 tarihli bir köşe yazısı dışında Ortaylı'nın savaşın belirli bir ayına dair bir değerlendirmesine rastlamadık; Şengör'ün ise bu türden hiçbir değerlendirmesine rastlamadık. İnternette ona atfedilen, Enver Paşa hakkındaki bir söz özgün bir kaynağa dayanmadığı için kullanılmadı."
+ }
 }

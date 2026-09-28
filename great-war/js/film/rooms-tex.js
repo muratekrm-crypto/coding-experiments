@@ -213,7 +213,7 @@ const RUG_PALETTES = {
   tabriz: { field: "#7a2a20", border: "#d0c09a", guard: "#2a2a3a", motif: "#243a5a", accent: "#8a6a2a", dark: "#1c1010" },
   blue: { field: "#1e2a44", border: "#6a1e1a", guard: "#c8b48a", motif: "#c8b48a", accent: "#7a3a2a", dark: "#0c0e16" },
   green: { field: "#243a2a", border: "#5a1a16", guard: "#b8a47a", motif: "#c8b48a", accent: "#6a4a2a", dark: "#0c140e" },
-  kilim: { field: "#8a3a22", border: "#2a2a2a", guard: "#d0c4a4", motif: "#1e2a44", accent: "#c89a3a", dark: "#1a0e0a" },
+  kilim: { field: "#6a2e1e", border: "#3a2a22", guard: "#8a7a5a", motif: "#2a3244", accent: "#8a6a32", dark: "#1a0e0a" },
   prayer: { field: "#6a1e1a", border: "#1c2440", guard: "#c8b48a", motif: "#d8c8a0", accent: "#2a5a4a", dark: "#1a0e0c" },
 };
 export function rugTex(kind = "persian", seed = 1) {
@@ -250,11 +250,13 @@ export function rugTex(kind = "persian", seed = 1) {
     const bm = b1 + b2 / 2;
     for (let x = bm; x < W; x += 58) { ros(x, bm, 40, P.motif); ros(x, H - bm, 40, P.motif); }
     for (let y = bm + 58; y < H - 40; y += 58) { ros(bm, y, 40, P.motif); ros(W - bm, y, 40, P.motif); }
-    // field: small lozenge repeat
+    // field: an all-over trellis of small flowers and vines, low contrast against the ground
     g.save(); g.beginPath(); g.rect(f0, f0, W - 2 * f0, H - 2 * f0); g.clip();
-    for (let y = f0; y < H; y += 34) for (let x = f0 + ((y / 34) % 2) * 17; x < W; x += 34) {
-      g.fillStyle = r() < 0.5 ? P.accent : P.dark;
-      g.beginPath(); g.moveTo(x, y - 8); g.lineTo(x + 6, y); g.lineTo(x, y + 8); g.lineTo(x - 6, y); g.fill();
+    g.strokeStyle = shadeHex(P.field, 0.7); g.lineWidth = 3;
+    for (let k = -20; k < 30; k++) { g.beginPath(); g.moveTo(f0 + k * 40, f0); g.lineTo(f0 + k * 40 + H, f0 + H); g.stroke(); g.beginPath(); g.moveTo(f0 + k * 40, f0); g.lineTo(f0 + k * 40 - H, f0 + H); g.stroke(); }
+    for (let y = f0 + 10; y < H; y += 20) for (let x = f0 + 10 + ((y / 20) % 2) * 20; x < W; x += 40) {
+      g.fillStyle = r() < 0.4 ? P.accent : r() < 0.6 ? shadeHex(P.field, 1.35) : P.dark;
+      for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2 + 0.78; g.beginPath(); g.ellipse(x + Math.cos(a) * 4, y + Math.sin(a) * 4, 4, 2.2, a, 0, Math.PI * 2); g.fill(); }
     }
     // central medallion and corner spandrels
     const cx = W / 2, cy = H / 2;
@@ -273,6 +275,7 @@ export function rugTex(kind = "persian", seed = 1) {
     wear(g, W, H, r);
   });
 }
+function shadeHex(c, k) { const col = new THREE.Color(c); col.multiplyScalar(k); return "#" + col.getHexString(); }
 function wear(g, W, H, r) {
   for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(${r() < 0.5 ? "0,0,0" : "255,240,220"},${0.03 + r() * 0.04})`; g.fillRect(r() * W, r() * H, 1 + r() * 3, 1 + r() * 2); }
   const gr = g.createRadialGradient(W / 2, H / 2, W * 0.1, W / 2, H / 2, H * 0.7);

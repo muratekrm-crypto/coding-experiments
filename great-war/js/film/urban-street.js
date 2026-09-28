@@ -297,3 +297,37 @@ function toWorld(p, xc, zF, sgn, curb) {
   // building-local (x, y, z) → street coords (building at xc, facade at zF; south side rotated by π)
   return sgn < 0 ? [xc + p[0], p[1] + curb, zF + p[2]] : [xc - p[0], p[1] + curb, zF - p[2]];
 }
+
+// A row of buildings along local X from -len/2 to len/2, facades on z = 0 facing +z, emitted into B.
+// o: { style, len, depth, seed, night, floors, shop, signs (atlas), posterCells, adAtlas, lod, ruin, gaps:[[x0,x1]], grandAt:[x], litChance, closed }
+export function addRow(B, o = {}) {
+  const style = alias[o.style] || o.style || "vienna";
+  const st = STYLES[style] || STYLES.vienna;
+  const sd = STREET_DEFAULTS[style] || STREET_DEFAULTS.vienna;
+  const r = rng((o.seed ?? 3) * 977 + 11);
+  const len = o.len ?? 60;
+  const out = { glows: [], lights: [], buildings: [] };
+  let x = -len / 2;
+  let k = 0;
+  const gaps = o.gaps || [];
+  while (x < len / 2 - 2) {
+    const g = gaps.find((gg) => gg[0] < x + 4 && gg[1] > x);
+    if (g) { x = g[1]; continue; }
+    let w = o.width ? lerp(o.width[0], o.width[1], r()) : lerp(sd.width[0], sd.width[1], r());
+    const nextGap = gaps.filter((gg) => gg[0] >= x).sort((a, b) => a[0] - b[0])[0];
+    const limit = nextGap ? nextGap[0] : len / 2;
+    if (limit - (x + w) < sd.width[0] * 0.7) w = limit - x;
+    if (w < 3) { x += w + 0.1; continue; }
+    const floors = o.floors ?? r.int(st.floors[0], st.floors[1]);
+    const grand = (o.grandAt || []).some((gx) => gx >= x && gx <= x + w);
+    B.save(); B.translate(x + w / 2, o.y ?? 0, 0);
+    const inf = addBuilding(B, { style, w, d: o.depth ?? sd.depth, floors: grand ? Math.max(floors, 3) : floors, seed: (o.seed ?? 3) * 53 + k * 17, night: o.night, shop: o.shop, closed: o.closed, signs: o.signs, posterCells: o.posterCells, adAtlas: o.adAtlas, lod: o.lod ?? 0, ruin: o.ruin, grand: grand || undefined, litChance: o.litChance, corner: (x <= -len / 2 + 0.1 && o.cornerL) ? -1 : (x + w >= len / 2 - 0.1 && o.cornerR) ? 1 : 0 });
+    B.restore();
+    for (const gl of inf.glows) out.glows.push(B.point(gl[0] + x + w / 2, gl[1] + (o.y ?? 0), gl[2]).toArray());
+    for (const l of inf.lights) out.lights.push(B.point(l[0] + x + w / 2, l[1] + (o.y ?? 0), l[2]).toArray());
+    out.buildings.push({ x0: x, x1: x + w, H: inf.H });
+    x += w + (sd.gap ? lerp(sd.gap[0], sd.gap[1], r()) : 0.02);
+    k++;
+  }
+  return out;
+}

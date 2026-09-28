@@ -320,5 +320,5 @@ export function bagLine(path, o = {}) {
       items.push({ p: [x, hf(x, z) + 0.06 + c * 0.13 + (o.lift ?? 0), z], r: [yaw + (r() - 0.5) * 0.3, (r() - 0.5) * 0.12, (r() - 0.5) * 0.12], s: 1, c: cols[Math.floor(r() * cols.length)] });
     }
   }
-  return instances(sandbagGeo(1), FM.bag(), items);
+  return instances(sandbagGeo(1, 0), FM.bag(), items);
 }

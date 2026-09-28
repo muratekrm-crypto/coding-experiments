@@ -89,7 +89,8 @@ SETS.trench = (s, ctx) => {
   // broad ground: undulating, quiet near the line; Gallipoli rises toward the enemy
   const ground0 = (x, z) => {
     const q = smoothstep(5, 18, Math.abs(z));
-    return fbm2(x * 0.017 + 3, z * 0.017, 3) * 1.8 * (0.2 + 0.8 * q) + fbm2(x * 0.12, z * 0.12, 2) * 0.14 * q + slope * z + (gallipoli ? fbm2(x * 0.03, 9.1, 3) * 2 * smoothstep(30, 80, -z) : 0);
+    return fbm2(x * 0.017 + 3, z * 0.017, 3) * 1.8 * (0.2 + 0.8 * q) + fbm2(x * 0.12, z * 0.12, 2) * 0.14 * q + slope * z + (gallipoli ? fbm2(x * 0.03, 9.1, 3) * 2 * smoothstep(30, 80, -z) : 0)
+      + fbm2(x * 0.004, z * 0.004, 3) * 7 * smoothstep(140, 480, Math.hypot(x, z));
   };
   const plan = trenchPlan({ ...s, seed }, st, ground0);
   const { bbox } = plan;
@@ -152,9 +153,10 @@ SETS.trench = (s, ctx) => {
   group.add(outer.mesh);
   const near = { heightAt: (x, z) => (inBand(x, z) ? band.heightAt(x, z) : outer.heightAt(x, z)) };
   // far land to the horizon, sunk under the near terrain; the lines continue as scars
+  // (sunk deep under the near meshes so it never shows inside the trench)
   const farH = (x, z) => {
-    const inside = Math.max(0, Math.min(1, (Math.min(230 - Math.abs(x), z + gap + 180, 140 - z)) / 25));
-    return ground0(x, z) + fbm2(x * 0.004, z * 0.004, 3) * 6 * smoothstep(200, 500, Math.hypot(x, z)) - 0.35 * inside;
+    const e = Math.min(240 - Math.abs(x), z + gap + 190, 150 - z);
+    return ground0(x, z) - 8 * smoothstep(0, 22, e);
   };
   const farPaint = (x, y, z, nx, ny, nz) => {
     let c = painter(x, y, z, nx, ny, nz, { rim: 0, bowl: 0, spoil: 0 });
@@ -168,7 +170,7 @@ SETS.trench = (s, ctx) => {
   far.mesh.receiveShadow = false;
   group.add(far.mesh);
   // the trench itself
-  const water = s.water ?? (soil.wet ? 0.6 : gallipoli || s.dry || soil.snow ? 0 : 0.28);
+  const water = s.water ?? (soil.wet ? 0.55 : gallipoli || s.dry || soil.snow ? 0 : 0.3);
   const heroX = 0;
   const env = {
     surf, soil, night, dusk, time, weather, water, snow: !!soil.snow, wet: !!soil.wet, heroX, fx: [],
@@ -206,7 +208,7 @@ SETS.trench = (s, ctx) => {
   const fx = [...env.fx];
   if (s.mist !== false) {
     const mistY = s.fogY ?? (weather === "fog" || time === "dawn" ? 0.25 : -0.4);
-    const amt = s.fogAmount ?? (weather === "fog" ? 0.45 : time === "dawn" ? 0.32 : night ? 0.16 : 0.18);
+    const amt = s.fogAmount ?? (weather === "fog" ? 0.4 : time === "dawn" ? 0.3 : night ? 0.16 : 0);
     if (amt > 0) fx.push({ type: "fog", size: 300, y: mistY, layers: 3, gap: 0.9, opacity: amt, color: night ? 0x3a4458 : time === "dawn" ? 0xa8a8a8 : dusk ? 0x7a6e6a : 0xa0a09c });
   }
   if (s.gunline !== false) fx.push({ type: "gunline", dist: 320, span: 700, glow: night ? 0.9 : dusk ? 0.35 : 0.12 });
@@ -233,7 +235,9 @@ SETS.trench = (s, ctx) => {
     groundY: walk, fx, anchors,
     update(t) { for (const u of rec.updates) u(t); },
     camBounds: s.inside ? [[hx0 + 0.35, yF + 0.3, -(plan.wf + plan.stepD) + 0.12], [hx1 - 0.35, yF + plan.depth + 1.4, plan.wf - 0.12]] : undefined,
-    fill: s.fill ?? (night ? 0.15 : undefined),
+    // trench interiors are mostly in shade: keep the sky fill well above the ink threshold
+    fill: s.fill ?? (weather === "fog" ? 0.5 : night ? 0.24 : time === "dawn" || dusk ? 0.4 : 0.3),
+    shadowCut: s.shadowCut ?? 0.13,
     gradeOverride: { lineFar: 300 },
   });
   out.trench = { plan, hero, floorY: yF, stepY: yF + plan.stepH };

@@ -1,184 +1,1127 @@
-// The war at sea: open sea and straits, warships, liners, boats.
+// The war at sea: open sea and straits, anchorages, a ship's deck, warships, liners and boats.
+// Ship geometry lives in naval-ships.js / naval-parts.js / naval-geo.js, effects in naval-fx.js,
+// the water surface in water.js.
 import * as THREE from "../vendor/three.module.min.js";
 import { inkMaterial, glowMaterial } from "./ink.js";
-import { box, lathe, cached, ellipsoid, merge, tube } from "./figures.js";
-import { SETS, sky, skyFor } from "./sets.js";
-import { PROPS, M, MAT, mesh, place, textTexture } from "./props.js";
-import { terrain, heightFn, sea } from "./terrain.js";
-import { forest, barbedWire, treeGeometry, vcInk } from "./nature.js";
+import { box, cached } from "./figures.js";
+import { SETS } from "./sets.js";
+import { PROPS, M, mesh, place } from "./props.js";
+import { terrain } from "./terrain.js";
+import { sea, WAKE_AGES, WAKE_K } from "./water.js";
 import { lightRig, finish } from "./rig.js";
-import { rng, clamp, lerp, ease, smoothstep, DEG, noise1, catmull } from "./util.js";
-import { pathAt, movable } from "./vehicles.js";
+import { rng, clamp, lerp, ease, smoothstep, DEG, noise1, fbm2 } from "./util.js";
+import { SHIPS as SHIP_SPECS, ALIASES, buildShip, kindOf, setFlagTime, flagMesh, shipMaterials, PAL } from "./naval-ships.js";
+import { Parts, TRS, hullForm, mergeGeos } from "./naval-geo.js";
+import { boatGeo } from "./naval-parts.js";
+import { Billboards, emitSmoke, emitBurst, beamMesh } from "./naval-fx.js";
 
-// ---------------------------------------------------------------- sea (with optional straits)
-SETS.sea = (s, ctx) => {
-  const group = new THREE.Group();
-  const night = s.time === "night";
-  const rig = lightRig(group, s, { shadowSpan: 200 });
-  const w = sea({ size: 4000, amp: s.amp ?? (s.weather === "storm" ? 1.6 : 0.7), chop: s.chop ?? 1, deep: night ? 0x060c14 : 0x142230, shallow: night ? 0x1a2838 : 0x3a5064, sky: night ? 0x1a2436 : s.time === "dusk" ? 0x8a6a5a : 0x8a9aa8, sunDir: rig.sun.position.clone().normalize().toArray(), sunColor: night ? 0xaec4ff : 0xffe6c0, fogColor: rig.fogColor ? new THREE.Color(...rig.fogColor) : 0x2a3038, fogDensity: s.fogDensity ?? 0.0018 });
-  w.mesh.layers.set(1);
-  group.add(w.mesh);
-  if (s.coast) {
-    // hills on both sides (the Dardanelles narrows) or one side
-    const sides = s.coast === "both" ? [-1, 1] : [s.coast === "left" ? -1 : 1];
-    for (const sx of sides) {
-      const hf = (x, z) => { const d = sx * x - (s.width ?? 700) / 2; return d < 0 ? -8 : Math.min(120, d * 0.35) * (0.6 + 0.4 * Math.sin(z * 0.004 + sx)) + (Math.sin(x * 0.02) + Math.cos(z * 0.013)) * 6; };
-      const t = terrain({ size: 3000, seg: 160, height: hf, color: 0x6a624a, pattern: "plaster", patScale: 0.2 });
-      group.add(t.mesh);
-      if (s.forts) for (let i = 0; i < 3; i++) { const fx2 = sx * ((s.width ?? 700) / 2 + 40), fz = -300 + i * 250; group.add(mesh(new THREE.BoxGeometry(40, 10, 30), M("fort", { color: 0x8a8068, pattern: "stone", patScale: 0.5 }), [fx2, hf(fx2, fz) + 4, fz])); }
-    }
-  }
-  rig.fog.density = s.fogDensity ?? (night ? 0.0022 : 0.0014);
-  return finish(group, rig, { waveAt: w.waveAt, update(t) { w.update(t); }, gradeOverride: { fogColor: rig.fogColor, fogDensity: rig.fog.density, lineFar: 1200 } });
-};
+export const SHIPS = SHIP_SPECS;
+export { buildShip };
+const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), M4 = new THREE.Matrix4(), Q1 = new THREE.Quaternion();
 
-
-// ---------------------------------------------------------------- ships
-const SHIPS = {
-  dreadnought: { L: 170, B: 26, free: 7.5, funnels: [[-8, 4.4, 17], [12, 4.4, 17]], turrets: [[62, 1], [45, 1.5], [-10, 1], [-45, 1.5], [-62, 1]], tripods: [22], bridge: [26, 16, 12], color: 0x7c8084 },
-  battlecruiser: { L: 186, B: 29, free: 7, funnels: [[10, 4.6, 16], [-18, 4.6, 16]], turrets: [[64, 1], [40, 1.3], [-30, 1], [-52, 1.5], [-68, 1]], tripods: [28], bridge: [30, 16, 12], color: 0x6f7378 },
-  predreadnought: { L: 125, B: 22, free: 8.5, funnels: [[4, 3.4, 15], [-12, 3.4, 15]], turrets: [[42, 1], [-44, 1]], masts: [26, -30], bridge: [26, 14, 10], color: 0x6a6e70, casemates: true },
-  cruiser: { L: 138, B: 13.5, free: 6, funnels: [[22, 2.4, 12], [8, 2.4, 12], [-6, 2.4, 12], [-20, 2.4, 12]], turrets: [[52, 0.6], [-52, 0.6]], masts: [34, -40], bridge: [36, 9, 7], color: 0x7a7e80, light: true },
-  destroyer: { L: 80, B: 8, free: 4, funnels: [[6, 1.6, 7], [-8, 1.6, 7]], turrets: [[30, 0.4], [-30, 0.4]], masts: [16], bridge: [22, 6, 5], color: 0x5a5e60, light: true },
-  liner: { L: 230, B: 27, free: 16, funnels: [[42, 5.5, 24], [14, 5.5, 24], [-14, 5.5, 24], [-42, 5.5, 24]], turrets: [], masts: [90, -90], bridge: [70, 14, 10], color: 0x141414, upper: 0xe6e2d8, funnelColor: 0x9a4a2a, liner: true },
-  minelayer: { L: 40, B: 7.5, free: 3, funnels: [[-2, 1.4, 6]], turrets: [], masts: [10], bridge: [6, 5, 4], color: 0x5c6064, light: true },
-  collier: { L: 120, B: 16, free: 7, funnels: [[-40, 2.6, 12]], turrets: [], masts: [30, -10], bridge: [-38, 10, 8], color: 0x3a3a3a },
-  steamer: { L: 45, B: 8, free: 2.5, funnels: [[4, 1.2, 8]], turrets: [], masts: [], bridge: [8, 7, 4], color: 0x6a5a48, light: true, paddle: true },
-};
-function hullGeometry(L, B, free, draft = 4) {
-  return cached(`hull${L}|${B}|${free}`, () => {
-    const s = new THREE.Shape();
-    const hl = L / 2, hb = B / 2;
-    s.moveTo(hl, 0);
-    s.bezierCurveTo(hl * 0.8, hb * 0.5, hl * 0.55, hb, hl * 0.35, hb);
-    s.lineTo(-hl * 0.6, hb);
-    s.bezierCurveTo(-hl * 0.85, hb, -hl, hb * 0.6, -hl, 0);
-    s.bezierCurveTo(-hl, -hb * 0.6, -hl * 0.85, -hb, -hl * 0.6, -hb);
-    s.lineTo(hl * 0.35, -hb);
-    s.bezierCurveTo(hl * 0.55, -hb, hl * 0.8, -hb * 0.5, hl, 0);
-    const g = new THREE.ExtrudeGeometry(s, { depth: free + draft, bevelEnabled: false, curveSegments: 12 });
-    g.rotateX(-Math.PI / 2);          // extrude along +Y
-    g.translate(0, -draft, 0);
-    // sheer: raise the bow a little
-    const pos = g.attributes.position, v = new THREE.Vector3();
-    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); if (v.y > 0) v.y += Math.pow(Math.max(0, v.x / hl), 2) * free * 0.35; pos.setXYZ(i, v.x, v.y, v.z); }
-    g.rotateY(-Math.PI / 2);          // length along +Z (bow toward +Z)
-    g.computeVertexNormals();
-    return g;
-  });
+// ---------------------------------------------------------------- sea palettes by time / weather
+function seaLook(s, rig) {
+  const time = s.time || "day", weather = s.weather || "clear";
+  const night = time === "night", dusk = time === "dusk", dawn = time === "dawn";
+  const storm = weather === "storm", fog = weather === "fog", over = ["overcast", "rain", "snow", "fog", "storm"].includes(weather);
+  const fc = new THREE.Color(...rig.fogColor);
+  const L = {
+    deep: night ? 0x04080d : storm ? 0x121a1c : over ? 0x18222a : dusk ? 0x121824 : 0x142230,
+    shallow: night ? 0x101c28 : storm ? 0x3a4a48 : over ? 0x3a4a54 : 0x34505e,
+    sky: night ? 0x1a2434 : fc.clone().lerp(new THREE.Color(dusk ? 0xc08a68 : dawn ? 0xb0a09a : over ? 0x9a9ea2 : 0xb4bcc2), 0.55).getHex(),
+    skyTop: night ? 0x070b12 : storm ? 0x2a3036 : over ? 0x4a5058 : dusk ? 0x2a2a3a : 0x3e5474,
+    sun: night ? 0xc8d4ff : dusk ? 0xffb070 : dawn ? 0xffc8a0 : over ? 0x9a9ea4 : 0xfff0d0,
+    glitter: s.glitter ?? (night ? (s.moon === false ? 0 : 0.9) : over ? 0.15 : 1),
+    foam: storm ? 1.0 : 0.6,
+  };
+  return L;
 }
-export function ship(o = {}) {
-  const T = SHIPS[o.kind] || SHIPS.dreadnought;
-  const s = o.scale ?? 1;
+
+// hills along one or both sides of a strait, a distant coast ring, and forts
+function shoreHeight(side, width, o = {}) {
+  const hw = width / 2;
+  const rough = o.rough ?? 1;
+  return (x, z) => {
+    const d = side * x - hw - fbm2(z * 0.004 + side * 3, 1.7, 3) * 60 * rough;
+    if (d < -20) return -12;
+    const beach = smoothstep(-20, 8, d) * 2.5;
+    const hill = smoothstep(0, o.cliff ?? 60, d) * (o.h ?? 110) * (0.55 + 0.45 * fbm2(z * 0.003 + side, 4.1, 3) + 0.25 * Math.sin(z * 0.0021 + side * 2));
+    return beach + hill + fbm2(x * 0.03, z * 0.03, 3) * 4 * smoothstep(0, 30, d) - (d < 0 ? 4 : 0);
+  };
+}
+function castle(P, x, y, z, s = 1, face = 0, seed = 1) {
+  // old stone fort: curtain walls with a parapet, round corner towers, a square keep
+  const r = rng(seed);
+  const w = 60 * s, d = 36 * s, h = 9 * s;
+  const rot = face * DEG, c = Math.cos(rot), sn = Math.sin(rot);
+  const at = (lx, lz) => [x + lx * c + lz * sn, z - lx * sn + lz * c];
+  const wall = (lx0, lz0, lx1, lz1) => {
+    const [ax, az] = at(lx0, lz0), [bx, bz] = at(lx1, lz1);
+    const len = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bz - az, bx - ax);
+    P.add("stone", new THREE.BoxGeometry(len, h, 3 * s), TRS((ax + bx) / 2, y + h / 2 - 2, (az + bz) / 2, 0, -ang, 0));
+    const n = Math.floor(len / (3 * s));
+    for (let i = 0; i < n; i += 2) { const u = (i + 0.5) / n; P.add("stone", new THREE.BoxGeometry(1.6 * s, 1.3 * s, 3.2 * s), TRS(lerp(ax, bx, u), y + h - 2 + 0.6 * s, lerp(az, bz, u), 0, -ang, 0)); }
+  };
+  wall(-w / 2, -d / 2, w / 2, -d / 2); wall(w / 2, -d / 2, w / 2, d / 2); wall(w / 2, d / 2, -w / 2, d / 2); wall(-w / 2, d / 2, -w / 2, -d / 2);
+  for (const [lx, lz] of [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]]) {
+    const [tx, tz] = at(lx, lz);
+    const th = h * (1.3 + r() * 0.3);
+    P.add("stone", new THREE.CylinderGeometry(6 * s, 7 * s, th, 16), TRS(tx, y + th / 2 - 2, tz));
+    P.add("stoneDark", new THREE.CylinderGeometry(6.2 * s, 6.2 * s, 0.8 * s, 16), TRS(tx, y + th - 2.4, tz));
+  }
+  const [kx, kz] = at(-w * 0.1, 0);
+  P.add("stone", new THREE.BoxGeometry(16 * s, h * 2.3, 16 * s), TRS(kx, y + h * 1.15 - 2, kz, 0, -rot, 0));
+  P.add("stoneDark", new THREE.BoxGeometry(16.4 * s, 1.2 * s, 16.4 * s), TRS(kx, y + h * 2.3 - 2.4, kz, 0, -rot, 0));
+  // earthwork battery with guns in front
+  for (let i = 0; i < 4; i++) {
+    const [gx, gz] = at(-w / 2 + (i + 0.5) * (w / 4), -d / 2 - 10 * s);
+    P.add("earth", new THREE.BoxGeometry(9 * s, 2.2 * s, 5 * s), TRS(gx, y + 0.6, gz, 0, -rot, 0));
+    P.add("stoneDark", new THREE.CylinderGeometry(0.35 * s, 0.45 * s, 7 * s, 8), TRS(gx, y + 2.2 * s, gz - 3 * s * Math.cos(rot), Math.PI / 2 - 0.12, -rot, 0));
+  }
+}
+function village(P, x, y, z, n, spread, seed = 3, hf = null) {
+  const r = rng(seed);
+  for (let i = 0; i < n; i++) {
+    const hx = x + (r() - 0.5) * spread, hz = z + (r() - 0.5) * spread * 0.6;
+    const hy = hf ? hf(hx, hz) : y;
+    const w = 6 + r() * 6, d = 5 + r() * 5, h = 4 + r() * 4;
+    const rot = r() * 0.4 - 0.2;
+    P.add(r() < 0.8 ? "white" : "stone", new THREE.BoxGeometry(w, h, d), TRS(hx, hy + h / 2 - 1, hz, 0, rot, 0));
+    const roof = new THREE.ConeGeometry(Math.max(w, d) * 0.72, 2.5, 4); roof.rotateY(Math.PI / 4); roof.scale(w / Math.max(w, d), 1, d / Math.max(w, d));
+    P.add("roof", roof, TRS(hx, hy + h - 1 + 1.25, hz, 0, rot, 0));
+  }
+  if (n > 8) { const mx = x + 10, mz = z; const my = hf ? hf(mx, mz) : y; P.add("white", new THREE.CylinderGeometry(1.3, 1.6, 26, 10), TRS(mx, my + 12, mz)); P.add("roof", new THREE.ConeGeometry(1.7, 5, 10), TRS(mx, my + 27.5, mz)); }
+}
+function landMats() {
+  return {
+    stone: M("nv_fortstone", { color: 0x8e8470, roughness: 0.95, pattern: "stone", patScale: 0.9, paint: 0.3 }),
+    stoneDark: M("nv_fortdark", { color: 0x4a4438, roughness: 0.95 }),
+    earth: M("nv_earthwork", { color: 0x7a6a4c, roughness: 1, pattern: "plaster", patScale: 0.4 }),
+    white: M("nv_whitehouse", { color: 0xb8b0a0, roughness: 0.9, pattern: "plaster", patScale: 1 }),
+    roof: M("nv_roof", { color: 0x6a3a2a, roughness: 0.9, pattern: "tiles", patScale: 1.5 }),
+  };
+}
+function partsToGroup(P, mats) {
   const g = new THREE.Group();
-  const col = o.color ?? T.color;
-  const hullM = M("hull" + col, { color: col, roughness: 0.6, grime: 0 });
-  const upM = M("ship_up" + (T.upper ?? col), { color: T.upper ?? col, roughness: 0.6 });
-  const deckM = M("deck", { color: 0x8a7a60, roughness: 0.8, pattern: "planks", patScale: 0.8 });
-  const darkM = M("shipdark", { color: 0x2a2c2e, roughness: 0.5 });
-  const L = T.L, B = T.B, free = T.free;
-  g.add(mesh(hullGeometry(L, B, free), hullM));
-  g.add(mesh(new THREE.BoxGeometry(B * 0.92, 0.3, L * 0.9), deckM, [0, free + 0.1, -L * 0.03]));
-  // boot-top stripe
-  g.add(mesh(new THREE.BoxGeometry(B + 0.1, 0.8, L * 0.86), darkM, [0, 0.2, -L * 0.02]));
-  // superstructure
-  const [bz, bh, bw] = T.bridge;
-  g.add(mesh(new THREE.BoxGeometry(bw, bh * 0.6, bw * 0.9), upM, [0, free + bh * 0.3, bz]));
-  g.add(mesh(new THREE.BoxGeometry(bw * 0.8, bh * 0.25, bw * 0.6), upM, [0, free + bh * 0.72, bz]));
-  if (T.liner) {
-    for (let k = 0; k < 4; k++) g.add(mesh(new THREE.BoxGeometry(B * 0.86, 3, L * (0.62 - k * 0.1)), upM, [0, free + 1.5 + k * 3, -L * 0.02]));
-    // rows of portholes / lit windows
-    const winM = o.night ? glowMaterial(0xffc27a, 2.4) : M("porth", { color: 0x2a2a2e });
-    for (let k = 0; k < 60; k++) for (const sx of [-1, 1]) g.add(mesh(new THREE.CircleGeometry(0.35, 8), winM, [sx * (B / 2 + 0.02), free - 2.5, -L * 0.4 + k * (L * 0.8) / 60], [0, sx * 90, 0]));
-  }
-  // funnels
-  for (const [fz, fr, fh] of T.funnels) {
-    const f = mesh(new THREE.CylinderGeometry(fr, fr * 1.05, fh, 16), M("funnel" + (T.funnelColor ?? col), { color: T.funnelColor ?? col, roughness: 0.55 }), [0, free + fh / 2 + 2, fz]);
-    f.scale.z = 1.35;
-    g.add(f);
-    g.add(mesh(new THREE.CylinderGeometry(fr * 1.02, fr * 1.02, 1.2, 16), darkM, [0, free + fh + 2, fz], [0, 0, 0]));
-  }
-  // masts (tripod or pole)
-  for (const mz of T.tripods || []) {
-    for (const [dx, dz] of [[0, 0], [-2.2, -4], [2.2, -4]]) g.add(mesh(new THREE.CylinderGeometry(0.5, 0.7, 36, 8), upM, [dx * 0.5, free + 18, mz + dz * 0.5], [dz * -3, 0, dx * -3]));
-    g.add(mesh(new THREE.BoxGeometry(6, 3, 6), upM, [0, free + 34, mz]));
-  }
-  for (const mz of T.masts || []) g.add(mesh(new THREE.CylinderGeometry(0.35, 0.55, 30, 8), upM, [0, free + 15, mz]));
-  // turrets with twin guns
-  const turrets = [];
-  for (const [tz, lvl] of T.turrets) {
-    const tg = new THREE.Group();
-    const r = T.light ? 2.4 : 5.2;
-    tg.add(mesh(new THREE.CylinderGeometry(r, r * 1.08, T.light ? 1.6 : 3.2, 18), hullM));
-    const gl = T.light ? 6 : 16;
-    for (const sx of T.light ? [0] : [-1.1, 1.1]) tg.add(mesh(new THREE.CylinderGeometry(T.light ? 0.18 : 0.42, T.light ? 0.22 : 0.52, gl, 10), darkM, [sx, 0.4, gl / 2 + r * 0.6], [90, 0, 0]));
-    tg.position.set(0, free + lvl * (T.light ? 1.6 : 3.2) + 0.8, tz);
-    if (tz < 0) tg.rotation.y = Math.PI;
-    g.add(tg);
-    turrets.push(tg);
-  }
-  if (T.casemates) for (let k = 0; k < 5; k++) for (const sx of [-1, 1]) g.add(mesh(new THREE.CylinderGeometry(0.25, 0.25, 5, 8), darkM, [sx * (B / 2 + 1.8), free - 1.6, -20 + k * 10], [0, 0, 90]));
-  if (T.paddle) for (const sx of [-1, 1]) g.add(mesh(new THREE.CylinderGeometry(3.4, 3.4, 2.4, 18), hullM, [sx * (B / 2 + 1.2), free - 0.6, 2], [0, 0, 90]));
-  g.scale.setScalar(s);
-  g.userData.funnels = T.funnels.map(([fz, fr, fh]) => new THREE.Vector3(0, free + fh + 2.5, fz).multiplyScalar(s));
-  g.userData.turrets = turrets;
-  g.userData.length = L * s;
+  const b = P.build();
+  for (const [k, geo] of b.geos) { const m = new THREE.Mesh(geo, mats[k] || mats.stone); m.castShadow = true; m.receiveShadow = true; g.add(m); }
   return g;
 }
 
-PROPS.ship = (p, ctx) => {
-  const s = ship({ kind: p.kind, scale: p.scale, color: p.color, night: p.night ?? ctx?.spec?.set?.time === "night" });
-  const root = new THREE.Group();
-  root.add(s);
-  place(root, p, p.y ?? 0);
-  const fires = p.fire || [];
-  const sink = p.sink; // {t, d, list, trim}
-  const flashes = [];
-  for (const tg of s.userData.turrets) {
-    const f = mesh(new THREE.SphereGeometry(4, 10, 8), glowMaterial(0xffc070, 14), [0, 1, 22]);
-    f.visible = false; f.castShadow = false; tg.add(f); flashes.push(f);
+// anchored fleets for harbour backdrops
+const ANCHORAGES = {
+  mudros: { ships: ["predreadnought", "dreadnought", "transport", "cargo", "cruiser", "transport", "predreadnought", "cargo", "destroyer", "transport", "cargo", "destroyer", "agamemnon"], hills: 0x7a7060, h: 150, heading: 30 },
+  scapa: { ships: ["dreadnought", "dreadnought", "dreadnought", "battlecruiser", "dreadnought", "cruiser", "destroyer", "destroyer", "dreadnought", "queenelizabeth"], hills: 0x5a5a4a, h: 70, heading: -20, lines: true },
+  kiel: { ships: ["goeben", "dreadnought", "goeben", "dreadnought", "battlecruiser", "breslau", "dreadnought", "goeben"], hills: 0x4e5a3e, h: 60, heading: 90, lines: true, dress: true, yachts: 5 },
+  harbour: { ships: ["cargo", "cargo", "steamer", "transport", "cargo", "launch", "steamer"], hills: 0x6a6252, h: 90, heading: 0 },
+};
+
+// ---------------------------------------------------------------- SETS.sea
+// Open sea, straits and anchorages.
+// Options: time (day|dawn|dusk|night), weather (clear|overcast|rain|fog|storm), sunDir,
+//   amp (wave height: 0.1 calm harbour … 0.6 moderate … 1.5 storm), chop, wind [x,z] (waves and smoke),
+//   calm (true = harbour water), fogDensity, glitter (sun/moon path strength), moon (false = no moon glitter),
+//   coast ("both"|"left"|"right": hills along a strait running along z), width (strait width, default 700),
+//   forts (true: old forts and batteries on the shores), town ("left"|"right": a white town on a shore),
+//   horizon ("hills"|"cliffs"|"low": a distant coastline at ~800 m), horizonDir (deg, default 0 = −z),
+//   anchorage ("mudros"|"scapa"|"kiel"|"harbour": fills the background with anchored ships and shores),
+//   fogBanks (true), searchlights (n shore searchlights sweeping at night, or [{at,sweep,period,phase}]),
+//   flow [vx,vz] (water drift for ship-fixed frames), seed.
+SETS.sea = (s, ctx) => {
+  const group = new THREE.Group();
+  const time = s.time || "day", weather = s.weather || "clear";
+  const night = time === "night";
+  const rig = lightRig(group, s, { shadowSpan: s.shadowSpan ?? 240, center: s.center });
+  rig.sky.onBeforeRender = (r, sc, cam) => { rig.sky.position.copy(cam.position); rig.sky.updateMatrixWorld(); };
+  const storm = weather === "storm";
+  const density = s.fogDensity ?? (weather === "fog" ? 0.009 : storm ? 0.0038 : weather === "rain" ? 0.003 : ["overcast", "snow"].includes(weather) ? 0.0017 : night ? 0.0019 : time === "day" ? 0.0011 : 0.0014);
+  rig.fog.density = density;
+  const look = seaLook(s, rig);
+  const wind = s.wind || [1, 0.45];
+  const amp = s.amp ?? (s.calm ? 0.1 : storm ? 1.5 : weather === "rain" ? 0.85 : 0.55);
+  const w = sea({
+    size: 20000, follow: true, amp, chop: s.chop ?? (storm ? 1.2 : 1), wind, flow: s.flow,
+    deep: look.deep, shallow: look.shallow, sky: look.sky, skyTop: look.skyTop, sunColor: look.sun, glitter: look.glitter,
+    sunDir: rig.sun.position.clone().normalize().toArray(), fogColor: new THREE.Color(...rig.fogColor), fogDensity: density,
+    foam: s.foam ?? look.foam, night, seed: s.seed ?? 7,
+  });
+  w.mesh.layers.set(1);
+  group.add(w.mesh);
+  const lm = landMats();
+  const hfs = [];
+  // strait shores
+  if (s.coast) {
+    const sides = s.coast === "both" ? [-1, 1] : [s.coast === "left" ? -1 : 1];
+    const width = s.width ?? 700;
+    for (const sx of sides) {
+      const hf = shoreHeight(sx, width, { h: s.hillHeight ?? 110, rough: 1 });
+      hfs.push(hf);
+      const t = terrain({ size: 1800, depth: 2400, seg: 180, height: hf, center: [sx * (width / 2 + 700), 0], color: s.coastColor ?? 0x7a6e52, pattern: "plaster", patScale: 0.12, hatch: 1.0 });
+      group.add(t.mesh);
+      const P = new Parts();
+      if (s.forts) {
+        const fz = [-260, 120, 420];
+        fz.forEach((z, i) => { const x = sx * (width / 2 + 30 + i * 12); castle(P, x, hf(x, z) + 1, z, 0.8 + (i % 2) * 0.3, sx > 0 ? 90 : -90, 11 + i + (sx > 0 ? 5 : 0)); });
+      }
+      if (s.town === (sx < 0 ? "left" : "right") || s.town === true) village(P, sx * (width / 2 + 90), 0, -80, 34, 220, 5 + sx, hf);
+      if (P.b.size) group.add(partsToGroup(P, lm));
+    }
   }
-  const base = { y: p.y ?? 0 };
-  const upd = movable(root, p);
+  // a distant coastline ring (aerial perspective does the rest)
+  if (s.horizon || s.anchorage) {
+    const an = ANCHORAGES[s.anchorage] || {};
+    const dir = (s.horizonDir ?? 0) * DEG;
+    const H = s.horizonHeight ?? an.h ?? (s.horizon === "cliffs" ? 140 : s.horizon === "low" ? 35 : 110);
+    const arc = s.anchorage ? Math.PI * 2 : (s.horizonArc ?? 140) * DEG;
+    const R0 = s.horizonDist ?? 780;
+    const hf = (x, z) => {
+      const a = Math.atan2(x, -z) - dir;
+      const aa = Math.atan2(Math.sin(a), Math.cos(a));
+      const r = Math.hypot(x, z);
+      const inArc = arc >= Math.PI * 2 - 0.01 ? 1 : 1 - smoothstep(arc / 2 - 0.3, arc / 2, Math.abs(aa));
+      const rr = R0 + fbm2(aa * 3.1, 2.2, 3) * 90;
+      const d = r - rr;
+      const prof = s.horizon === "cliffs" ? smoothstep(0, 25, d) : smoothstep(-10, 160, d);
+      return (prof * H * (0.55 + 0.45 * fbm2(aa * 4.0, 6.1, 4)) + fbm2(x * 0.01, z * 0.01, 3) * 8) * inArc - 14 * (1 - smoothstep(-40, 0, d));
+    };
+    const t = terrain({ size: 2200, seg: 220, height: hf, color: s.horizonColor ?? an.hills ?? 0x6e6650, pattern: "plaster", patScale: 0.08, hatch: 0.8 });
+    group.add(t.mesh);
+    if (s.town && !s.coast) { const P = new Parts(); const a = dir; village(P, Math.sin(a) * (R0 + 40), 0, -Math.cos(a) * (R0 + 40), 40, 260, 9, hf); group.add(partsToGroup(P, lm)); }
+  }
+  const out = finish(group, rig, {
+    sea: w, waveAt: w.waveAt, wind: [wind[0] * 4, 0, wind[1] * 4], seaLook: look, night,
+    gradeOverride: { fogColor: rig.fogColor, fogDensity: density, lineFar: 1500 },
+    update(t, c) { w.update(t); if (c && c.camera) out._cam = c.camera; for (const u of out._upd) u(t, c); },
+  });
+  out._upd = [];
+  // anchored fleet
+  if (s.anchorage && ANCHORAGES[s.anchorage]) {
+    const an = ANCHORAGES[s.anchorage];
+    const r = rng(s.seed ?? 21);
+    const fake = { set: out, spec: { set: s }, flashes: [], impulses: [], props: new Map() };
+    an.ships.forEach((kind, i) => {
+      let x, z;
+      if (an.lines) { const line = i % 2; x = (line ? 1 : -1) * (170 + line * 90) + (r() - 0.5) * 30; z = -120 - Math.floor(i / 2) * 170 + (r() - 0.5) * 40; }
+      else { const a = (i / an.ships.length) * Math.PI * 1.6 - 0.8 * Math.PI + (r() - 0.5) * 0.3 + Math.PI; const d = 260 + r() * 420; x = Math.sin(a) * d; z = Math.cos(a) * d * 0.8 - 120; }
+      const ship = PROPS.ship({ kind, at: [x, z], face: an.heading + (r() - 0.5) * 16, smoke: r() < 0.5 ? "light" : false, lod: 1, dress: an.dress, wake: false, seed: i }, fake);
+      group.add(ship.object);
+      out._upd.push((t, c) => ship.update(t, { ...fake, camera: c?.camera }));
+    });
+    if (an.yachts) for (let i = 0; i < an.yachts; i++) {
+      const y = PROPS.ship({ kind: "yacht", at: [-60 + i * 55 + r() * 20, -200 - r() * 200], face: 60 + r() * 40, speed: 5 + r() * 2, heel: 14, wake: i < 2, seed: 40 + i }, fake);
+      group.add(y.object);
+      out._upd.push((t, c) => y.update(t, { ...fake, camera: c?.camera }));
+    }
+  }
+  // fog banks drifting over the water
+  if (s.fogBanks) {
+    const fb = fogBanks(s, rig);
+    group.add(fb.object);
+    out._upd.push(fb.update);
+  }
+  // shore searchlights
+  const sls = Array.isArray(s.searchlights) ? s.searchlights : s.searchlights ? Array.from({ length: s.searchlights }, (_, i) => ({ at: [(i % 2 ? 1 : -1) * ((s.width ?? 700) / 2 + 40), 18, -300 + i * 180], phase: i * 2.3 })) : [];
+  for (const sl of sls) {
+    const L = searchlightRig({ ...sl, sea: w, fogDensity: density });
+    group.add(L.object);
+    out._upd.push(L.update);
+  }
+  return out;
+};
+
+// low fog banks: large noise sheets stacked near the water
+function fogBanks(s, rig) {
+  const g = new THREE.Group();
+  const col = new THREE.Color(...rig.fogColor).lerp(new THREE.Color(0xffffff), s.time === "night" ? 0.05 : 0.25);
+  const mats = [];
+  for (let i = 0; i < 5; i++) {
+    const mat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { uTime: { value: 0 }, uColor: { value: col }, uOpacity: { value: (s.fogOpacity ?? 0.55) / (1 + i * 0.35) }, uSeed: { value: i * 13.1 } },
+      vertexShader: `varying vec3 vW; void main(){ vW = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW,1.0); }`,
+      fragmentShader: `uniform float uTime, uOpacity, uSeed; uniform vec3 uColor; varying vec3 vW;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+        float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+        float fbm(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<5;i++){ v+=a*n(p); p*=2.03; a*=0.5; } return v; }
+        void main(){ vec2 p = vW.xz * 0.006 + vec2(uTime * 0.004, uSeed);
+          float f = fbm(p) * 1.4 - 0.25 + fbm(p * 3.1 + 7.0) * 0.3;
+          float r = length(vW.xz) / 1400.0;
+          float a = smoothstep(0.3, 0.75, f) * uOpacity * (1.0 - smoothstep(0.7, 1.0, r));
+          gl_FragColor = vec4(uColor, a); }`,
+    });
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(2800, 2800, 1, 1), mat);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.y = 1.5 + i * (s.fogGap ?? 5);
+    plane.layers.set(1);
+    plane.renderOrder = 3;
+    g.add(plane);
+    mats.push(mat);
+  }
+  return { object: g, update(t) { for (const m of mats) m.uniforms.uTime.value = t; } };
+}
+
+// searchlight on a shore or a ship: beam, spot light and pool on the water.
+// o: { at [x,y,z], sweep [[yaw,pitch],[yaw,pitch]] (deg; yaw 0 = −z, pitch below horizontal),
+//      period, phase, color, power, length, target (fn t → [x,y,z]), sea, light (true: real spot light) }
+function searchlightRig(o) {
+  const g = new THREE.Group();
+  const at = new THREE.Vector3(...(o.at || [0, 20, 0]));
+  const beam = beamMesh(o.length ?? 900, 0.5, o.spread ?? 30, o.color ?? 0xd0dcff, o.strength ?? 0.42);
+  beam.position.copy(at);
+  g.add(beam);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.9, 10, 8), glowMaterial(0xf0f4ff, 30));
+  lamp.position.copy(at); lamp.layers.set(1); g.add(lamp);
+  let spot = null;
+  if (o.light !== false) {
+    spot = new THREE.SpotLight(o.color ?? 0xd8e2ff, o.power ?? 9000, 1400, (o.cone ?? 1.6) * DEG, 0.4, 1.2);
+    spot.position.copy(at);
+    g.add(spot, spot.target);
+  }
+  const pool = o.sea ? o.sea.addPool() : null;
+  const sweep = o.sweep || [[-40, 4], [40, 2]];
+  const period = o.period ?? 14;
+  const dir = new THREE.Vector3();
   return {
-    object: root, focus: [0, 12, 0], ship: s,
-    update(t, ctx) {
-      upd(t, ctx);
-      const wav = ctx?.set?.waveAt;
-      const x = root.position.x, z = root.position.z;
-      const bob = wav ? wav(x, z, t) * 0.6 : Math.sin(t * 0.6) * 0.3;
-      root.position.y = (p.path ? root.position.y : base.y) + bob;
-      s.rotation.z = Math.sin(t * 0.5 + x * 0.01) * 0.015;
-      s.rotation.x = Math.sin(t * 0.37 + z * 0.01) * 0.008;
-      // guns
-      let k = 0;
-      for (const ft of fires) { const u = t - ft; if (u >= 0 && u < 0.5) k = Math.max(k, Math.exp(-u * 9)); }
-      flashes.forEach((f, i) => { f.visible = k > 0.1 && (i % 2 === 0 || k > 0.5); f.scale.setScalar(0.5 + k * 1.5); });
-      if (ctx && !this._reg) { this._reg = true; for (const ft of fires) ctx.flashes.push({ t: ft, d: 0.5, a: 0.18 }); }
-      // sinking: list, trim, settle
-      if (sink) {
-        const u = clamp((t - sink.t) / (sink.d ?? 20));
-        const e = ease.in(u);
-        s.rotation.z += (sink.list ?? 0.5) * e;
-        s.rotation.x += (sink.trim ?? -0.15) * e;
-        s.position.y = -(sink.depth ?? 25) * e;
+    object: g,
+    update(t) {
+      if (o.target) { const p = o.target(t); dir.set(p[0] - at.x, p[1] - at.y, p[2] - at.z).normalize(); }
+      else {
+        const u = 0.5 - 0.5 * Math.cos(((t + (o.phase ?? 0)) / period) * Math.PI * 2);
+        const yaw = lerp(sweep[0][0], sweep[1][0], u) * DEG, pitch = lerp(sweep[0][1], sweep[1][1], u) * DEG;
+        dir.set(Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+      }
+      beam.quaternion.setFromUnitVectors(V1.set(0, 0, 1), dir);
+      beam.material.uniforms.uTime.value = t;
+      if (spot) { spot.target.position.copy(at).addScaledVector(dir, 100); spot.target.updateMatrixWorld(); }
+      if (pool) pool.set(at, dir, Math.cos((o.cone ?? 1.6) * DEG * 1.25), Math.cos((o.cone ?? 1.6) * DEG * 0.6), o.color ?? 0xd8e2ff, o.poolPower ?? 3.2, o.range ?? 500);
+    },
+  };
+}
+export { searchlightRig };
+
+// ---------------------------------------------------------------- ship motion
+// Smooth path (Catmull-Rom through the points), constant speed, extrapolated backwards before the start
+// so wakes and smoke trails already exist when the shot opens.
+function shipMotion(p) {
+  const at = p.at || [0, 0];
+  const x0 = at[0], z0 = at.length > 2 ? at[2] : at[1];
+  const speed = p.speed ?? 0, t0 = p.start ?? 0;
+  const hOff = (p.headingOffset ?? 0);
+  if (p.path && p.path.length >= 2) {
+    const pts = p.path.map((q) => (q.length === 2 ? [q[0], q[1]] : [q[0], q[2]]));
+    const dense = [];
+    const n = pts.length;
+    for (let i = 0; i < n - 1; i++) {
+      const a = pts[Math.max(i - 1, 0)], b = pts[i], c = pts[i + 1], d = pts[Math.min(i + 2, n - 1)];
+      const segs = Math.max(4, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / 4));
+      for (let k = 0; k < segs; k++) {
+        const u = k / segs, u2 = u * u, u3 = u2 * u;
+        const f = (A, B, Cc, D) => 0.5 * (2 * B + (-A + Cc) * u + (2 * A - 5 * B + 4 * Cc - D) * u2 + (-A + 3 * B - 3 * Cc + D) * u3);
+        dense.push([f(a[0], b[0], c[0], d[0]), f(a[1], b[1], c[1], d[1])]);
+      }
+    }
+    dense.push(pts[n - 1]);
+    const cum = [0];
+    for (let i = 1; i < dense.length; i++) cum.push(cum[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]));
+    const len = cum[cum.length - 1];
+    const sp = speed || 5;
+    const at_d = (d) => {
+      if (p.loop) d = ((d % len) + len) % len;
+      if (d <= 0) {
+        const h = Math.atan2(dense[1][0] - dense[0][0], dense[1][1] - dense[0][1]);
+        return { x: dense[0][0] + Math.sin(h) * d, z: dense[0][1] + Math.cos(h) * d, h };
+      }
+      if (d >= len) { const m = dense.length; const h = Math.atan2(dense[m - 1][0] - dense[m - 2][0], dense[m - 1][1] - dense[m - 2][1]); return { x: dense[m - 1][0], z: dense[m - 1][1], h, stop: true }; }
+      let lo = 0, hi = cum.length - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (cum[mid] < d) lo = mid; else hi = mid; }
+      const k = (d - cum[lo]) / Math.max(1e-6, cum[hi] - cum[lo]);
+      const a = dense[lo], b = dense[hi];
+      return { x: lerp(a[0], b[0], k), z: lerp(a[1], b[1], k), h: Math.atan2(b[0] - a[0], b[1] - a[1]) };
+    };
+    return {
+      moving: true,
+      poseAt(t) {
+        let d = (t - t0) * sp;
+        if (p.underway === false) d = Math.max(0, d);
+        const q = at_d(d);
+        const q2 = at_d(d + sp * 0.5);
+        let dh = q2.h - q.h; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI;
+        return { x: q.x, z: q.z, h: q.h + hOff, v: q.stop ? 0 : sp, turn: q.stop ? 0 : dh / 0.5 };
+      },
+    };
+  }
+  const h0 = (p.face ?? 0) * DEG;
+  return {
+    moving: speed > 0,
+    poseAt(t) {
+      const d = speed * (t - t0);
+      return { x: x0 + Math.sin(h0) * d, z: z0 + Math.cos(h0) * d, h: h0 + hOff, v: speed, turn: 0 };
+    },
+  };
+}
+// ship-local (x fwd, y up, z starboard) → world, for a pose {x, z, h}
+function shipToWorld(lx, ly, lz, pose, y0 = 0, sc = 1) {
+  const c = Math.cos(pose.h), s = Math.sin(pose.h);
+  // prop frame: +z bow, −x starboard; local (lx,ly,lz) → prop (−lz, ly, lx)
+  const px = -lz * sc, pz = lx * sc;
+  return [pose.x + px * c + pz * s, y0 + ly * sc, pose.z - px * s + pz * c];
+}
+function findSea(set) {
+  if (!set) return null;
+  if (set.sea && set.sea.addWake) return set.sea;
+  let found = null;
+  set.group && set.group.traverse((o) => { if (!found && o.userData && o.userData.sea) found = o.userData.sea; });
+  return found;
+}
+
+// ---------------------------------------------------------------- PROPS.ship
+// Options:
+//   kind      dreadnought | battlecruiser | invincible | queenelizabeth | predreadnought | agamemnon | bouvet |
+//             goeben (yavuz) | breslau (midilli) | cruiser | aurora | destroyer | torpedoboat | uboat |
+//             minelayer (nusret) | liner (lusitania) | steamer (bandirma) | cargo (collier) | transport |
+//             launch (pinnace) | boat | yacht   (aliases: see naval-ships.js ALIASES)
+//   at [x,z] | [x,y,z], face (deg, 0 = bow toward +z), y, scale
+//   speed (m/s; without a path the ship steams straight ahead along face), path [[x,z],...], start, loop,
+//     underway (default true: already steaming before the path starts, so the wake and smoke exist)
+//   smoke: true | "heavy" | "light" | false (default: heavy when under way, light at anchor)
+//   wake: false to disable;   bob: wave-motion multiplier (default 1);   heel: fixed heel (deg, + to port)
+//   fire: [t,...] or [{t, turrets:[i..]}] — salvos with flashes, cordite smoke, blast on the water
+//   aim: {bearing, elev} (deg; bearing 0 = ahead, 90 = starboard) or train: [{t, bearing, elev}] keyframes,
+//     aimAt: [x,y,z] (world point)
+//   hits: [{t, at:[x (m from midships), y, side ±1], kind: "shell"|"mine"|"torpedo"}]
+//   explode: {t, size} — magazine explosion; the ship sinks within seconds
+//   fires: [{at:[x,y,z], size}] burning (ship-local metres)
+//   sink: {t, d, list, trim, depth, roll} (radians; roll = capsize angle)
+//   lit (portholes and windows lit), lights (riding lights at night), searchlights (true | [{i, sweep, period}])
+//   name, markings ("usa"), colors {hull, paint, ...}, ensign, jack, dress (flags overall)
+//   depth (uboat): "surfaced" | "awash" | "periscope" | "submerged"; dive: {t, d} (surfaced → periscope)
+//   mines: {t, every} (minelayer: roll mines off the stern from t), lod (force 0|1|2), lodScale
+PROPS.ship = (p, ctx) => {
+  const kind = kindOf(p.kind || "dreadnought");
+  const spec = SHIP_SPECS[kind];
+  const setSpec = ctx?.spec?.set || {};
+  const night = p.night ?? setSpec.time === "night";
+  const seaObj = findSea(ctx?.set);
+  const lit = p.lit ?? (night && !!spec.lights);
+  const S = buildShip({ kind, sea: seaObj, lit, lod: p.lod, lodScale: p.lodScale, colors: p.colors, name: p.name, markings: p.markings, ensign: p.ensign, jack: p.jack });
+  const form = S.form;
+  const sc = p.scale ?? 1;
+  const root = new THREE.Group();
+  const motionG = new THREE.Group();
+  const sinkG = new THREE.Group();
+  root.add(motionG); motionG.add(sinkG); sinkG.add(S.root);
+  root.scale.setScalar(sc);
+  const at = p.at || [0, 0];
+  const baseY = p.y ?? (at.length > 2 ? at[1] : 0);
+  const motion = shipMotion(p);
+  const r = rng((p.seed ?? 0) * 7 + kind.length);
+  // sails (yachts)
+  if (S.meta.sails) addSails(S, p);
+  // mines on deck
+  let mineMeshes = null;
+  if (S.meta.mines) {
+    const g = new THREE.SphereGeometry(0.45, 12, 9);
+    const mm = new THREE.InstancedMesh(g, M("nv_mine", { color: 0x1c1d1e, roughness: 0.5, metalness: 0.4 }), S.meta.mines.length);
+    S.meta.mines.forEach((m, i) => { M4.makeTranslation(m[0], m[1] + 0.75, m[2]); mm.setMatrixAt(i, M4); });
+    mm.castShadow = true;
+    S.levels[0].group.add(mm);
+    mineMeshes = mm;
+  }
+  // dress overall: strings of signal flags from bow to mastheads to stern
+  if (p.dress && S.meta.mastTops.length) addDress(S);
+  // periscope-depth U-boat: hide the hull, keep the periscope
+  let uState = null;
+  if (kind === "uboat") uState = { depth: p.depth || "surfaced" };
+  // riding lights
+  const lamps = [];
+  if (night && (p.lights ?? lit)) {
+    for (const mt of S.meta.mastTops.slice(0, 2)) {
+      const l = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), glowMaterial(0xfff0d0, 14));
+      l.position.set(mt[0], mt[1] - 1.2, 0); l.layers.set(1); S.levels[0].group.add(l); lamps.push(l);
+    }
+  }
+  // sea hooks
+  const wakeH = p.wake === false || !seaObj ? null : seaObj.addWake();
+  const lampRefl = seaObj && lamps.length ? lamps.map(() => seaObj.addLamp(null, 0xffe8c0, 1.2, 1)) : [];
+  // smoke
+  const moving = motion.moving;
+  const smokeMode = p.smoke === false || spec.smoke === "none" ? null : p.smoke === "light" ? "light" : p.smoke === "heavy" ? "heavy" : moving ? (spec.smoke === "oil" ? "light" : "heavy") : "light";
+  const wind = ctx?.set?.wind || [-3, 0, -1.2];
+  const funnels = S.meta.funnels;
+  const nPer = smokeMode === "heavy" ? (funnels.length > 2 ? 18 : 24) : 12;
+  const smokeK = funnels.length > 2 ? 0.75 : 1;
+  const smokeBB = funnels.length && smokeMode ? new Billboards(funnels.length * nPer + 80, "smoke", { lit: smokeMode === "heavy" ? 0x75716a : 0xa8a49c, shade: smokeMode === "heavy" ? 0x1a1918 : 0x4a4845 }) : null;
+  const glowBB = new Billboards(160, "glow");
+  const sprayBB = new Billboards(260, "spray", { lit: 0xe8ecec, shade: 0x8a9294 });
+  const worldFx = new THREE.Group();
+  if (smokeBB) worldFx.add(smokeBB.mesh);
+  worldFx.add(glowBB.mesh, sprayBB.mesh);
+  const look = ctx?.set?.seaLook;
+  const fogC = ctx?.set?.fog ? ctx.set.fog.color : new THREE.Color(0x8a9096);
+  const fogD = ctx?.set?.fog ? ctx.set.fog.density : 0.0015;
+  for (const bb of [smokeBB, glowBB, sprayBB]) if (bb) { bb.uniforms.uFogColor.value.copy(fogC); bb.uniforms.uFogDensity.value = fogD; }
+  const sunDir = ctx?.set?.group ? (() => { let d = null; ctx.set.group.traverse((o) => { if (!d && o.isDirectionalLight) d = o.position.clone().normalize(); }); return d; })() : null;
+  if (sunDir) for (const bb of [smokeBB, sprayBB]) if (bb) bb.lightDir.copy(sunDir);
+  if (night) { if (smokeBB) { smokeBB.uniforms.uLitCol.value.set(0x3a3e48); smokeBB.uniforms.uShadeCol.value.set(0x0a0b0e); } sprayBB.uniforms.uLitCol.value.set(0x8a96aa); sprayBB.uniforms.uShadeCol.value.set(0x2a3038); }
+  // fire events
+  const fires = (p.fire || []).map((f) => (typeof f === "number" ? { t: f } : f));
+  const hits = p.hits || [];
+  const burning = p.fires || [];
+  let flashLight = null;
+  if (fires.length || hits.length || p.explode) {
+    flashLight = new THREE.PointLight(0xffb070, 0, form.L * 3, 1.2);
+    root.add(flashLight);
+    for (const f of fires) ctx?.flashes?.push({ t: f.t, d: 0.5, a: p.flash ?? 0.15 });
+    for (const h of hits) ctx?.flashes?.push({ t: h.t, d: 0.6, a: 0.12 });
+    if (p.explode) ctx?.flashes?.push({ t: p.explode.t, d: 1.2, a: 0.5 });
+  }
+  const aimAt = (t) => {
+    if (p.train && p.train.length) {
+      const ks = p.train;
+      let i = 0; while (i < ks.length - 1 && ks[i + 1].t <= t) i++;
+      const a = ks[i], b = ks[Math.min(i + 1, ks.length - 1)];
+      const k = b === a ? 0 : ease.inOut(clamp((t - a.t) / Math.max(1e-3, b.t - a.t)));
+      return { bearing: lerp(a.bearing ?? 0, b.bearing ?? a.bearing ?? 0, k), elev: lerp(a.elev ?? 0, b.elev ?? a.elev ?? 0, k) };
+    }
+    if (p.aimAt) {
+      const pose = motion.poseAt(t);
+      const dx = p.aimAt[0] - pose.x, dz = p.aimAt[2] - pose.z;
+      let b = Math.atan2(dx, dz) - pose.h;
+      b = -Math.atan2(Math.sin(b), Math.cos(b)) / DEG;
+      const dist = Math.hypot(dx, dz);
+      return { bearing: b, elev: p.aimAt.elev ?? clamp(dist / 900, 0, 15) };
+    }
+    if (p.aim != null) return typeof p.aim === "number" ? { bearing: p.aim, elev: 5 } : { bearing: p.aim.bearing ?? 0, elev: p.aim.elev ?? 0 };
+    return null;
+  };
+  const turretBearing = (T, aim) => {
+    const base = -T.spec.rot / DEG;
+    if (!aim) return base;
+    let d = aim.bearing - base; while (d > 180) d -= 360; while (d < -180) d += 360;
+    return base + clamp(d, -150, 150);
+  };
+  // muzzle positions in world space at time tt (analytic: pose + turret training)
+  const muzzleWorld = (T, gi, tt) => {
+    const aim = aimAt(tt);
+    const b = turretBearing(T, aim) * DEG, el = (aim ? aim.elev : 0) * DEG;
+    const m = T.muzzles[gi];
+    const cx = m[0] * Math.cos(el), cy = m[0] * Math.sin(el);
+    const lx = T.spec.x + (T.spec.trun[0] + cx) * Math.cos(-b) + m[2] * Math.sin(-b);
+    const lz = T.spec.z - (T.spec.trun[0] + cx) * Math.sin(-b) + m[2] * Math.cos(-b);
+    const ly = T.spec.y + T.spec.trun[1] + cy;
+    return shipToWorld(lx, ly, lz, motion.poseAt(tt), baseY, sc);
+  };
+  // blasts on the water at fire time
+  if (seaObj) for (const f of fires) { const pose = motion.poseAt(f.t); seaObj.addRing(pose.x, pose.z, f.t, form.L * 0.6 * sc, "blast", 0.9, 180); }
+  if (seaObj) for (const h of hits) if (h.kind === "mine" || h.kind === "torpedo") { const pose = motion.poseAt(h.t); const w0 = shipToWorld(h.at?.[0] ?? 0, 0, (h.at?.[2] ?? 1) * form.B * 0.5, pose, baseY, sc); seaObj.addRing(w0[0], w0[2], h.t, 30, "splash", 1, 12); }
+  // mines rolled off the stern
+  const mineDrops = [];
+  if (p.mines && S.meta.mines && seaObj) {
+    const t0 = p.mines.t ?? 0.5, every = p.mines.every ?? 1.2;
+    for (let i = 0; i < Math.min(8, S.meta.mines.length); i++) {
+      const tt = t0 + i * every;
+      const pose = motion.poseAt(tt);
+      const w0 = shipToWorld(form.sternX(1) - 1.2, 0, (i % 2 ? 1 : -1) * 2.3, pose, baseY, sc);
+      seaObj.addRing(w0[0], w0[2], tt, 5, "splash", 0.9, 5);
+      mineDrops.push({ t: tt, at: w0 });
+    }
+  }
+  // focus: a point in open air on the sunward side at deck height, so the director's exposure meter
+  // (which samples the key light at cam.on) reads the lit side of the ship rather than its inside
+  let sdx = 0.6, sdz = 0.8;
+  if (sunDir) { const l = Math.hypot(sunDir.x, sunDir.z) || 1; sdx = sunDir.x / l; sdz = sunDir.z / l; }
+  const fr = (form.B / 2 + 6) * sc;
+  const pl = { object: root, focus: p.focus || [sdx * fr, (form.F + 3) * sc, sdz * fr], ship: S, seatParent: motionG, faceOffset: 0 };
+  let added = false;
+  pl.update = (t, c) => {
+    if (!added && root.parent) { root.parent.add(worldFx); added = true; }
+    const pose = motion.poseAt(t);
+    root.position.set(pose.x, baseY, pose.z);
+    root.rotation.y = pose.h;
+    // waves: heave, pitch and roll from the water under the hull
+    const wav = c?.set?.waveAt;
+    const Ls = form.L * sc, Bs = form.B * sc, bobK = p.bob ?? 1;
+    let heave = 0, pitch = 0, roll = 0;
+    if (wav) {
+      const fx = Math.sin(pose.h), fz = Math.cos(pose.h), sx = -Math.cos(pose.h), sz = Math.sin(pose.h);
+      const hb = wav(pose.x + fx * Ls * 0.35, pose.z + fz * Ls * 0.35, t), ha = wav(pose.x - fx * Ls * 0.35, pose.z - fz * Ls * 0.35, t);
+      const hs = wav(pose.x + sx * Bs * 0.42, pose.z + sz * Bs * 0.42, t), hp = wav(pose.x - sx * Bs * 0.42, pose.z - sz * Bs * 0.42, t);
+      const hc = wav(pose.x, pose.z, t);
+      heave = (hb + ha + hs + hp + hc) / 5;
+      pitch = Math.atan2(hb - ha, Ls * 0.7);
+      roll = Math.atan2(hs - hp, Bs * 0.84) * 0.8;
+    } else { heave = Math.sin(t * 0.6) * 0.2; }
+    const heelTurn = clamp(pose.turn * pose.v * 0.12, -0.12, 0.12);
+    motionG.position.y = heave * bobK;
+    motionG.rotation.set(-pitch * bobK, 0, -roll * bobK + heelTurn + (p.heel ?? 0) * DEG, "YXZ");
+    // U-boat depth
+    if (uState) {
+      let depth = uState.depth === "periscope" ? 1 : uState.depth === "awash" ? 0.45 : uState.depth === "submerged" ? 1.4 : 0;
+      if (p.dive) depth = Math.max(depth, smoothstep(p.dive.t, p.dive.t + (p.dive.d ?? 8), t) * (p.dive.to === "submerged" ? 1.4 : 1));
+      sinkG.position.y = -depth * (form.F + 2.3 + 3.2);
+      sinkG.rotation.x = p.dive ? Math.sin(clamp((t - p.dive.t) / (p.dive.d ?? 8)) * Math.PI) * 0.05 : 0;
+    }
+    // sinking / capsizing
+    const sink = p.sink || (p.explode ? { t: p.explode.t + 1.5, d: p.explode.sink ?? 14, list: 0.3, trim: -0.35, depth: 30 } : null);
+    if (sink) {
+      const u = clamp((t - sink.t) / (sink.d ?? 20));
+      const e = ease.in(u);
+      sinkG.rotation.z = (sink.list ?? 0.5) * e + (sink.roll ?? 0) * ease.inOut(u);
+      sinkG.rotation.x = (sink.trim ?? -0.15) * e;
+      sinkG.position.y = -(sink.depth ?? 25) * e;
+    }
+    // turrets
+    const aim = aimAt(t);
+    for (const lv of S.levels) for (const T of lv.turrets) {
+      T.group.rotation.y = -turretBearing(T, aim) * DEG;
+      T.cradle.rotation.z = (aim ? aim.elev : 0) * DEG;
+    }
+    setFlagTime(t, p.wind ?? (1 + pose.v * 0.04));
+    // wake
+    if (wakeH) {
+      const trk = [];
+      let arc = 0, prev = null;
+      const bowL = form.stemX(0) * sc;
+      for (let j = 0; j < WAKE_K; j++) {
+        const q = motion.poseAt(t - WAKE_AGES[j]);
+        const bx = q.x + Math.sin(q.h) * bowL, bz = q.z + Math.cos(q.h) * bowL;
+        if (prev) arc += Math.hypot(bx - prev[0], bz - prev[1]);
+        trk.push([bx, bz, arc, WAKE_AGES[j]]);
+        prev = [bx, bz];
+      }
+      const sinking = sink ? 1 - clamp((t - sink.t) / (sink.d ?? 20)) : 1;
+      const uDepth = uState ? (sinkG.position.y < -3 ? 2 : 0) : 0;
+      wakeH.set(trk, trk[0][0], trk[0][1], pose.h, pose.v * sinking, (form.stemX(0) - form.sternX(0)) * sc * (uDepth ? 0.05 : 1), form.B * sc * (uDepth ? 0.08 : 1), 1, uDepth || (spec.small ? 1 : 0), spec.hull.entry ?? 0.35, spec.hull.run ?? 0.3);
+    }
+    const cam = c?.camera;
+    // funnel smoke
+    if (smokeBB) {
+      smokeBB.begin();
+      const heavy = smokeMode === "heavy";
+      funnels.forEach((f, i) => {
+        emitSmoke(smokeBB, {
+          origin: (tb) => { const q = motion.poseAt(tb); return shipToWorld(f.x, f.y + 0.5, f.z, q, baseY + (sinkG.position.y), sc); },
+          n: nPer, life: heavy ? 16 : 11, size0: f.r * (heavy ? 1.2 : 0.8) * sc, size1: f.r * (heavy ? 7 : 4.5) * sc * smokeK, rise: heavy ? 6 : 2.5, riseTau: 2, buoy: heavy ? 0.6 : 0.8,
+          wind, spread: f.r * 0.9 * sc, alpha: (heavy ? 0.78 : 0.38) * smokeK, seed: i + 1 + (p.seed ?? 0) * 13, tint: (u) => [0.85 + u * 0.55, 0.85 + u * 0.55, 0.87 + u * 0.55],
+        }, t);
+      });
+      // smoke from fires and hits
+      for (const bf of burning) emitSmoke(smokeBB, { origin: (tb) => shipToWorld(bf.at[0], bf.at[1], bf.at[2], motion.poseAt(tb), baseY, sc), n: 16, life: 12, size0: 3 * (bf.size ?? 1), size1: 26 * (bf.size ?? 1), rise: 4, wind, alpha: 0.9, seed: 91, tint: [0.6, 0.58, 0.55] }, t);
+      for (const h of hits) if (t > h.t) emitSmoke(smokeBB, { origin: (tb) => shipToWorld(h.at?.[0] ?? 0, h.at?.[1] ?? form.F + 3, (h.at?.[2] ?? 1) * form.B * 0.3, motion.poseAt(tb), baseY, sc), start: h.t, n: 12, life: 12, size0: 4, size1: 30, rise: 3, wind, alpha: 0.85, seed: 77 + h.t, tint: [0.5, 0.48, 0.46] }, t);
+      // gun smoke
+      for (const [fi, f] of fires.entries()) {
+        const age = t - f.t;
+        if (age < 0 || age > 14) continue;
+        for (const [ti, T] of S.levels[0].turrets.entries()) {
+          if (f.turrets && !f.turrets.includes(ti)) continue;
+          const m = muzzleWorld(T, 0, f.t);
+          const aim = aimAt(f.t); const b = (turretBearing(T, aim) * DEG);
+          const q = motion.poseAt(f.t);
+          const dir = [Math.sin(q.h - (-b) * 1) * 0, 0, 0];
+          const hb = q.h + (-b) * -1 * 0 + (-b);
+          const d3 = [Math.sin(q.h - b), 0.1, Math.cos(q.h - b)];
+          emitBurst(smokeBB, { at: m, t0: f.t, n: 10, life: 10, v: 26, dir: d3, cone: 0.35, drag: 1.4, size0: 3 * T.spec.s, size1: 22 * T.spec.s, alpha: 0.8, rise: 1.2, wind, seed: fi * 31 + ti, tint: (u) => [1.25, 1.12, 0.95], fadeOut: 0.35 }, t);
+        }
+      }
+      if (p.explode) {
+        const ex = p.explode, age = t - ex.t;
+        if (age > 0) {
+          const q = motion.poseAt(ex.t);
+          const at0 = shipToWorld(ex.at ?? form.L * 0.18, form.F, 0, q, baseY, sc);
+          const k = ex.size ?? 1;
+          emitBurst(smokeBB, { at: at0, t0: ex.t, n: 60, life: 30, v: 80 * k, dir: [0, 1, 0], cone: 0.22, drag: 0.35, size0: 20 * k, size1: 90 * k, alpha: 0.95, rise: 3, wind, seed: 5, tint: [0.35, 0.33, 0.31], jitter: 3, fadeOut: 0.8 }, t);
+        }
+      }
+      smokeBB.end(cam);
+    }
+    // flashes, fires and sparks
+    glowBB.begin();
+    let flashI = 0;
+    for (const f of fires) {
+      const age = t - f.t;
+      if (age < 0 || age > 0.45) continue;
+      const k = Math.exp(-age * 9);
+      flashI = Math.max(flashI, k);
+      for (const [ti, T] of S.levels[0].turrets.entries()) {
+        if (f.turrets && !f.turrets.includes(ti)) continue;
+        for (let gi = 0; gi < T.muzzles.length; gi++) {
+          const m = muzzleWorld(T, gi, t);
+          const s0 = 9 * T.spec.s * (0.5 + k);
+          glowBB.push(m[0], m[1], m[2], s0, k, 0.1, ti * 0.3 + gi * 0.11, 1.4, 0.9, 0.45);
+          glowBB.push(m[0], m[1], m[2], s0 * 0.45, k, 0.1, 0.5, 2.2, 1.9, 1.4);
+        }
+      }
+    }
+    for (const bf of burning) {
+      const wpos = shipToWorld(bf.at[0], bf.at[1], bf.at[2], pose, baseY + motionG.position.y, sc);
+      for (let i = 0; i < 6; i++) { const a = t * 3 + i * 1.7; glowBB.push(wpos[0] + Math.sin(a) * 1.2, wpos[1] + ((t * 2.2 + i * 0.37) % 1) * 4 * (bf.size ?? 1), wpos[2] + Math.cos(a * 1.3) * 1.2, (2.5 + Math.sin(a * 2) * 0.8) * (bf.size ?? 1), 0.8, 0.3, i * 0.13, 1.3, 0.6, 0.2); }
+      flashI = Math.max(flashI, 0.25 + 0.1 * Math.sin(t * 13));
+    }
+    for (const h of hits) {
+      const age = t - h.t;
+      if (age < 0 || age > 0.6) continue;
+      const wpos = shipToWorld(h.at?.[0] ?? 0, h.at?.[1] ?? form.F + 2, (h.at?.[2] ?? 1) * form.B * 0.5, motion.poseAt(h.t), baseY, sc);
+      const k = Math.exp(-age * 6);
+      glowBB.push(wpos[0], wpos[1], wpos[2], 16 * k + 4, k, 0.1, 0.3, 1.5, 0.8, 0.35);
+      flashI = Math.max(flashI, k * 1.5);
+    }
+    if (p.explode) {
+      const age = t - p.explode.t;
+      if (age > 0 && age < 6) {
+        const q = motion.poseAt(p.explode.t);
+        const at0 = shipToWorld(p.explode.at ?? form.L * 0.18, form.F, 0, q, baseY, sc);
+        const k = Math.exp(-age * 1.1);
+        for (let i = 0; i < 8; i++) glowBB.push(at0[0] + (i - 4) * 4, at0[1] + age * 18 * (0.5 + (i % 3) * 0.3), at0[2], (40 + i * 6) * k * (p.explode.size ?? 1), k, 0.2, i * 0.1, 1.4, 0.7, 0.3);
+        flashI = Math.max(flashI, k * 3);
+      }
+    }
+    glowBB.end(cam);
+    if (flashLight) { flashLight.intensity = flashI * form.L * 60; flashLight.position.set(0, form.F + 8, 0); }
+    // spray: bow spray under way in a seaway, hit columns, mine drops, explosion columns
+    sprayBB.begin();
+    const seaAmp = seaObj ? seaObj.params.amp : 0.3;
+    if (pose.v > 3 && !uState) {
+      const bow = shipToWorld(form.stemX(0) - 1, 1, 0, pose, baseY, sc);
+      const slam = Math.max(0, Math.sin(t * 0.9 + (p.seed ?? 0)) * 1.4 - 0.4) * clamp(seaAmp, 0.2, 1.6) * clamp(pose.v / 10, 0, 1.5);
+      if (slam > 0.02) for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2 + t;
+        const up = ((t * 1.7 + i * 0.13) % 1);
+        sprayBB.push(bow[0] + Math.sin(a) * form.B * 0.4 * sc * up, bow[1] + up * 6 * slam * sc, bow[2] + Math.cos(a) * form.B * 0.4 * sc * up, (1.5 + up * 4) * sc * Math.sqrt(slam), 0.6 * slam * (1 - up), up, i * 0.07);
+      }
+    }
+    for (const h of hits) {
+      if (h.kind !== "mine" && h.kind !== "torpedo") continue;
+      const q = motion.poseAt(h.t);
+      const at0 = shipToWorld(h.at?.[0] ?? 0, 0, (h.at?.[2] ?? 1) * form.B * 0.55, q, baseY, sc);
+      emitBurst(sprayBB, { at: at0, t0: h.t, n: 70, life: 5, v: 42, dir: [0, 1, 0], cone: 0.16, drag: 0.4, gravity: 9.8, size0: 3, size1: 11, alpha: 0.9, seed: 13, floor: -1, fadeOut: 0.6 }, t);
+      emitBurst(smokeBB || sprayBB, { at: [at0[0], at0[1] + 8, at0[2]], t0: h.t + 0.2, n: 16, life: 12, v: 10, dir: [0, 1, 0], cone: 0.6, drag: 0.5, size0: 6, size1: 34, alpha: 0.85, rise: 3, wind, seed: 17, tint: [0.3, 0.29, 0.28] }, t);
+    }
+    for (const md of mineDrops) emitBurst(sprayBB, { at: md.at, t0: md.t, n: 16, life: 1.6, v: 6, dir: [0, 1, 0], cone: 0.8, drag: 0.8, gravity: 9.8, size0: 0.6, size1: 1.6, alpha: 0.8, seed: 3 + md.t, floor: -0.5 }, t);
+    sprayBB.end(cam);
+    // mines rolling off
+    if (mineMeshes && p.mines) {
+      mineDrops.forEach((md, i) => { if (t > md.t) { M4.makeTranslation(0, -1000, 0); mineMeshes.setMatrixAt(i, M4); } });
+      mineMeshes.instanceMatrix.needsUpdate = true;
+    }
+    // riding light reflections
+    lamps.forEach((l, i) => { if (lampRefl[i]) { l.getWorldPosition(V1); lampRefl[i].set([V1.x, V1.y, V1.z], 1.0); } });
+  };
+  return pl;
+};
+
+// yacht sails from meta.sails (gaff mainsail and jibs), slightly bellied
+function addSails(S, p) {
+  const g = new THREE.Group();
+  const mat = S.mats.sail;
+  for (const sd of S.meta.sails) {
+    let geo;
+    if (sd.kind === "gaff") {
+      const [mx, my] = sd.mast;
+      const pts = [[mx - 0.3, sd.foot], [mx - 0.3, sd.head], [mx - sd.gaffLen * 0.9, sd.head + sd.gaffLen * 0.45], [mx - sd.boom, sd.foot + 0.6]];
+      geo = quadSail(pts, 1.6);
+    } else {
+      geo = triSail(sd.tack, sd.head, sd.clew, 1.2);
+    }
+    const m = new THREE.Mesh(geo, mat);
+    m.castShadow = true;
+    g.add(m);
+  }
+  S.levels.forEach((lv) => { if (lv.lod < 2) lv.group.add(g.clone()); else lv.group.add(g.clone()); });
+}
+function quadSail(pts, belly) {
+  const nu = 8, nv = 10;
+  const pos = [], idx = [];
+  for (let i = 0; i <= nv; i++) for (let j = 0; j <= nu; j++) {
+    const u = j / nu, v = i / nv;
+    const a = [lerp(pts[0][0], pts[1][0], v), lerp(pts[0][1], pts[1][1], v)];
+    const b = [lerp(pts[3][0], pts[2][0], v), lerp(pts[3][1], pts[2][1], v)];
+    const x = lerp(a[0], b[0], u), y = lerp(a[1], b[1], u);
+    const z = Math.sin(u * Math.PI) * Math.sin(v * Math.PI * 0.9 + 0.1) * belly;
+    pos.push(x, y, z);
+  }
+  for (let i = 0; i < nv; i++) for (let j = 0; j < nu; j++) { const a = i * (nu + 1) + j, b = a + 1, c = a + nu + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+function triSail(a, b, c, belly) {
+  const n = 8, pos = [], idx = [];
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) {
+    const u = i / n, v = j / n, w = 1 - u - v;
+    const x = a[0] * w + b[0] * u + c[0] * v, y = a[1] * w + b[1] * u + c[1] * v;
+    pos.push(x, y, Math.sin(Math.PI * Math.min(1, v * 1.6)) * Math.sin(Math.PI * Math.min(1, u * 1.1)) * belly);
+  }
+  let k = 0; const row = [];
+  for (let i = 0; i <= n; i++) { row.push(k); k += n - i + 1; }
+  for (let i = 0; i < n; i++) for (let j = 0; j < n - i; j++) { const a0 = row[i] + j, b0 = row[i + 1] + j, c0 = a0 + 1; idx.push(a0, b0, c0); if (j < n - i - 1) idx.push(b0, b0 + 1, c0); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+// strings of signal flags (dressed overall)
+function addDress(S) {
+  const f = S.form;
+  const tops = S.meta.mastTops;
+  const bow = [f.stemX(f.deckEdgeY(f.hl)), f.deckEdgeY(f.hl) + 1, 0], stern = [f.sternX(f.deckEdgeY(-f.hl)), f.deckEdgeY(-f.hl) + 1, 0];
+  const chain = [bow, ...tops.slice().sort((a, b) => b[0] - a[0]), stern];
+  const cols = [0xb3141e, 0xe4dcc8, 0x1b3a8a, 0xd8b030, 0x141414];
+  const r = rng(5);
+  const mats = cols.map((c) => M("nv_sig" + c, { color: c, roughness: 0.9, side: THREE.DoubleSide }));
+  const geo = new THREE.PlaneGeometry(1.2, 0.9);
+  const counts = cols.map(() => []);
+  for (let s = 0; s < chain.length - 1; s++) {
+    const a = chain[s], b = chain[s + 1];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const n = Math.floor(len / 2.2);
+    for (let i = 1; i < n; i++) {
+      const u = i / n, sag = 4 * u * (1 - u) * len * 0.03;
+      counts[Math.floor(r() * cols.length)].push([lerp(a[0], b[0], u), lerp(a[1], b[1], u) - sag - 0.5, 0]);
+    }
+  }
+  const g = new THREE.Group();
+  counts.forEach((list, ci) => {
+    if (!list.length) return;
+    const im = new THREE.InstancedMesh(geo, mats[ci], list.length);
+    list.forEach((q, i) => { M4.makeTranslation(q[0], q[1], q[2]); im.setMatrixAt(i, M4); });
+    g.add(im);
+  });
+  S.levels.forEach((lv) => lv.group.add(g.clone()));
+}
+
+// ---------------------------------------------------------------- PROPS.boat
+// Ship's cutter / whaler / landing boat, rowed or packed with men. Actors can ride in it (seatParent).
+// Options: kind ("cutter" transom stern | "whaler" double-ended), length, color, at, face, path, speed, start,
+//   oars (default true), rowers (true: simple rowing figures), men (n seated soldiers), hat ("slouch"|"brodie"|
+//   "cap"|"kabalak"|"fez"), rifles (true), rowing (true: animate the stroke), wake (default true when moving)
+PROPS.boat = (p, ctx) => {
+  const g = new THREE.Group();
+  const L = p.length ?? (p.kind === "whaler" ? 8.2 : 9.2), B = L * 0.27;
+  const hullG = openBoatGeo(L, B, p.kind || "cutter");
+  const wood = M("nv_boatwood" + (p.color ?? 0x5a4a38), { color: p.color ?? 0x5a4a38, roughness: 0.7, pattern: "planks", patScale: 6, side: THREE.DoubleSide, lineW: 0.7 });
+  const seaObj = findSea(ctx?.set);
+  const hm = new THREE.Mesh(hullG, wood);
+  if (seaObj) wood.userData.normalMat = wood.userData.normalMat || seaObj.clipNormalMaterial(0.7);
+  hm.castShadow = true; hm.receiveShadow = true;
+  g.add(hm);
+  const P = new Parts();
+  const D = B * 0.42;
+  for (let i = 0; i < 5; i++) P.box("wood", -L * 0.32 + i * L * 0.16, D * 0.35, 0, 0.22, 0.05, B * 0.9);
+  P.box("wood", L * 0.36, D * 0.35, 0, 0.8, 0.05, B * 0.5);
+  const pb = P.build();
+  for (const [k, geo] of pb.geos) { const m = new THREE.Mesh(geo, M("nv_thwart", { color: 0x6a563e, roughness: 0.75, pattern: "planks", patScale: 6 })); m.castShadow = true; g.add(m); }
+  const oars = [];
+  if (p.oars !== false) for (let i = 0; i < 4; i++) for (const sx of [-1, 1]) {
+    const o = new THREE.Group();
+    const loom = mesh(new THREE.CylinderGeometry(0.035, 0.035, 4.2, 6), M("nv_oar", { color: 0x9a8a6a, roughness: 0.7 }), [0, 0, 0]);
+    loom.rotation.z = Math.PI / 2; loom.position.x = sx * 1.4;
+    const blade = mesh(new THREE.BoxGeometry(0.9, 0.02, 0.16), M("nv_oar", { color: 0x9a8a6a }), [sx * 3.2, 0, 0]);
+    o.add(loom, blade);
+    o.position.set(sx * B * 0.45, D * 0.95, L * 0.22 - i * L * 0.16);
+    o.userData.side = sx;
+    g.add(o); oars.push(o);
+  }
+  // men: seated soldiers (simple inked silhouettes) and rowers
+  const men = p.men ?? 0;
+  if (men > 0 || p.rowers) g.add(boatMen(L, B, men, p.rowers ? 8 : 0, p.hat || "slouch", p.rifles !== false, p.seed ?? 1, seaObj));
+  const inner = new THREE.Group();
+  inner.add(g);
+  g.rotation.y = -Math.PI / 2;
+  const root = new THREE.Group(); const motionG = new THREE.Group();
+  root.add(motionG); motionG.add(inner);
+  place(root, p);
+  const motion = shipMotion(p);
+  const wakeH = seaObj && p.wake !== false && motion.moving ? seaObj.addWake() : null;
+  const hullL = L;
+  return {
+    object: root, seatParent: motionG, focus: [0, 0.8, 0],
+    update(t, c) {
+      const pose = motion.poseAt(t);
+      root.position.set(pose.x, p.y ?? 0, pose.z); root.rotation.y = pose.h;
+      const w = c?.set?.waveAt;
+      if (w) {
+        const fx = Math.sin(pose.h), fz = Math.cos(pose.h), sx = -Math.cos(pose.h), sz = Math.sin(pose.h);
+        const hb = w(pose.x + fx * L * 0.4, pose.z + fz * L * 0.4, t), ha = w(pose.x - fx * L * 0.4, pose.z - fz * L * 0.4, t);
+        const hs = w(pose.x + sx * B * 0.5, pose.z + sz * B * 0.5, t), hp = w(pose.x - sx * B * 0.5, pose.z - sz * B * 0.5, t);
+        motionG.position.y = (hb + ha + hs + hp) / 4 + 0.05;
+        motionG.rotation.set(-Math.atan2(hb - ha, L * 0.8), 0, -Math.atan2(hs - hp, B) * 0.8, "YXZ");
+      }
+      const row = p.rowing ?? motion.moving;
+      oars.forEach((o) => {
+        const ph = t * 2.4;
+        o.rotation.y = row ? Math.sin(ph) * 0.45 * o.userData.side : 0.1 * o.userData.side;
+        o.rotation.x = row ? Math.max(0, Math.cos(ph)) * 0.12 : 0;
+        o.rotation.z = (row ? -0.18 + Math.max(0, -Math.cos(ph)) * 0.16 : -0.05) * o.userData.side;
+      });
+      if (wakeH) {
+        const trk = [];
+        let arc = 0, prev = null;
+        for (let j = 0; j < WAKE_K; j++) { const q = motion.poseAt(t - WAKE_AGES[j]); const bx = q.x + Math.sin(q.h) * hullL * 0.5, bz = q.z + Math.cos(q.h) * hullL * 0.5; if (prev) arc += Math.hypot(bx - prev[0], bz - prev[1]); trk.push([bx, bz, arc, WAKE_AGES[j]]); prev = [bx, bz]; }
+        wakeH.set(trk, trk[0][0], trk[0][1], pose.h, pose.v, hullL, B, 0.8, 1);
       }
     },
   };
 };
-
-PROPS.boat = (p) => {
-  // ship's cutter / landing boat with oars
+function openBoatGeo(L, B, kind) {
+  return cached(`nvopenboat${L}|${B}|${kind}`, () => {
+    const D = B * 0.42;
+    const form = hullForm({ L, B, T: D * 0.4, F: D * 0.6, sheerF: D * 0.4, sheerA: D * 0.28, bow: { type: "straight", rake: 0.35, forefoot: 0.5 }, stern: kind === "whaler" ? { type: "canoe", over: 0.3 } : { type: "transom", over: 0.2, transom: 0.6 }, entry: 0.42, run: kind === "whaler" ? 0.42 : 0.24, flare: 0.3, bilge: 2.2 });
+    // open hull: side surfaces only (double-sided material shows the inside), a bottom boards floor
+    const nu = 40, rows = [1, 0.8, 0.5, 0.2, 0, 0.3, 0.7, 1];
+    const pos = [], idx = [];
+    for (const s of [1, -1]) {
+      const base = pos.length / 3;
+      for (let i = 0; i <= nu; i++) {
+        const u = i / nu;
+        for (let j = 0; j < rows.length; j++) {
+          const y = j < 4 ? -rows[j] * form.T : rows[j] * form.deckEdgeY(form.xAt(u, form.F));
+          const x = form.xAt(u, y), z = (B / 2) * form.planK(u) * form.secK(u, y);
+          pos.push(x, y, s * z);
+        }
+      }
+      const nr = rows.length;
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nr - 1; j++) { const a = base + i * nr + j, b = a + nr, c = a + 1, d = b + 1; if (s > 0) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const floor = new THREE.BoxGeometry(L * 0.72, 0.06, B * 0.55); floor.translate(0, -form.T * 0.45, 0);
+    const gun = new THREE.BoxGeometry(L * 0.9, 0.08, 0.1);
+    const parts = [[g, null], [floor, null]];
+    for (const s of [-1, 1]) { const gg = gun.clone(); gg.translate(0, form.deckEdgeY(0) + 0.02, s * B * 0.46); parts.push([gg, null]); }
+    if (kind !== "whaler") { const tr = new THREE.BoxGeometry(0.08, form.deckEdgeY(-L / 2) + form.T * 0.5, B * 0.56); tr.translate(form.sternX(0.2) + 0.1, (form.deckEdgeY(-L / 2) - form.T * 0.5) / 2, 0); parts.push([tr, null]); }
+    return mergeGeos(parts);
+  });
+}
+// seated men in a boat: torso, head, hat, rifle, instanced silhouettes
+function boatMen(L, B, n, rowers, hat, rifles, seed, seaObj) {
   const g = new THREE.Group();
-  const s = new THREE.Shape();
-  s.moveTo(4, 0); s.quadraticCurveTo(2.5, 1.0, 0, 1.0); s.lineTo(-3.4, 0.9); s.lineTo(-3.4, -0.9); s.lineTo(0, -1.0); s.quadraticCurveTo(2.5, -1.0, 4, 0);
-  const hull = new THREE.ExtrudeGeometry(s, { depth: 1.0, bevelEnabled: false });
-  hull.rotateX(-Math.PI / 2); hull.translate(0, -0.3, 0); hull.rotateY(-Math.PI / 2);
-  g.add(mesh(hull, M("boatwood", { color: p.color ?? 0x5a4a38, roughness: 0.7, pattern: "planks", patScale: 3 })));
-  const oars = [];
-  for (let i = 0; i < 4; i++) for (const sx of [-1, 1]) { const o = mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.4, 6), M("oar", { color: 0x8a7a5a }), [sx * 1.3, 0.6, 1.5 - i * 1.1], [0, 0, sx * 70]); g.add(o); oars.push(o); }
+  const r = rng(seed);
+  const cloth = M("nv_mencloth", { color: 0x4a4434, roughness: 0.95, rim: 1, lineW: 0.5 });
+  const skin = M("nv_menskin", { color: 0x8a6a54, roughness: 0.85, lineW: 0.4 });
+  const hatM = M("nv_menhat" + hat, { color: hat === "fez" ? 0x7a1e1e : hat === "cap" ? 0x2a2c34 : 0x5a5038, roughness: 0.9, lineW: 0.5 });
+  const dark = M("nv_menrifle", { color: 0x2a2420, roughness: 0.6 });
+  const torso = cached("nv_mantorso", () => { const t = new THREE.CylinderGeometry(0.2, 0.24, 0.62, 8); t.translate(0, 0.31, 0); const pk = new THREE.BoxGeometry(0.36, 0.4, 0.2); pk.translate(0, 0.35, -0.2); return mergeGeos([[t, null], [pk, null]]); });
+  const head = cached("nv_manhead", () => { const h = new THREE.SphereGeometry(0.11, 10, 8); h.translate(0, 0.78, 0.02); return h; });
+  const hatG = cached("nv_manhat" + hat, () => {
+    if (hat === "brodie") { const h = new THREE.SphereGeometry(0.19, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); h.scale(1, 0.5, 1.05); h.translate(0, 0.84, 0.02); const b = new THREE.CylinderGeometry(0.21, 0.21, 0.015, 14); b.translate(0, 0.84, 0.02); return mergeGeos([[h, null], [b, null]]); }
+    if (hat === "fez" || hat === "cap") { const h = new THREE.CylinderGeometry(0.09, 0.11, hat === "fez" ? 0.14 : 0.07, 10); h.translate(0, 0.9, 0.02); return h; }
+    if (hat === "kabalak") { const h = new THREE.SphereGeometry(0.14, 10, 6); h.scale(1, 0.65, 1.1); h.translate(0, 0.88, 0.01); return h; }
+    const c = new THREE.CylinderGeometry(0.1, 0.12, 0.12, 10); c.translate(0, 0.92, 0.02); const b = new THREE.CylinderGeometry(0.26, 0.26, 0.015, 14); b.translate(0, 0.86, 0.02); return mergeGeos([[c, null], [b, null]]);
+  });
+  const rifle = cached("nv_manrifle", () => { const r2 = new THREE.CylinderGeometry(0.018, 0.022, 1.25, 5); r2.translate(0.16, 0.9, 0.15); r2.rotateX(-0.12); return r2; });
+  const spots = [];
+  const D = B * 0.42;
+  const nMen = n + rowers;
+  for (let i = 0; i < nMen; i++) {
+    const row = Math.floor(i / 3), col = i % 3;
+    const x = L * 0.34 - row * 0.85 - r() * 0.1, z = (col - 1) * B * 0.28 + (r() - 0.5) * 0.08;
+    if (x < -L * 0.4) break;
+    spots.push([x, z]);
+  }
+  const mk = (geo, mat) => {
+    const im = new THREE.InstancedMesh(geo, mat, spots.length);
+    const o3 = new THREE.Object3D();
+    spots.forEach(([x, z], i) => { o3.position.set(x, D * 0.35 - 0.05, z); o3.rotation.set(r() * 0.1 - 0.05, -Math.PI / 2 + (r() - 0.5) * 0.4, r() * 0.08 - 0.04); o3.scale.setScalar(0.96 + r() * 0.08); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); });
+    im.castShadow = true; im.receiveShadow = true;
+    return im;
+  };
+  g.add(mk(torso, cloth), mk(head, skin), mk(hatG, hatM));
+  if (rifles) g.add(mk(rifle, dark));
+  return g;
+}
+
+// ---------------------------------------------------------------- PROPS.tow
+// A steam pinnace towing a string of boats packed with men (the Gallipoli landings).
+// Options: at, face, path, speed, start, boats (default 4), men (per boat, default 26), hat, spacing (m), seed
+PROPS.tow = (p, ctx) => {
+  const n = p.boats ?? 4, sp = p.spacing ?? 16;
+  const pin = PROPS.ship({ ...p, kind: "launch", smoke: p.smoke ?? "light", lod: 0 }, ctx);
+  const motion = shipMotion(p);
+  const boats = [];
+  const group = new THREE.Group();
+  for (let i = 0; i < n; i++) {
+    const b = PROPS.boat({ kind: "cutter", men: p.men ?? 24, hat: p.hat, oars: false, rowing: false, wake: i === n - 1, seed: (p.seed ?? 1) + i }, ctx);
+    boats.push(b);
+    group.add(b.object);
+  }
+  const lines = new THREE.BufferGeometry();
+  lines.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 6), 3));
+  const ropes = new THREE.LineSegments(lines, new THREE.LineBasicMaterial({ color: 0x1a1816 }));
+  ropes.layers.set(1); ropes.frustumCulled = false;
+  const holder = new THREE.Group();
+  pin.object.add(new THREE.Group());
+  let added = false;
+  return {
+    object: pin.object, seatParent: pin.seatParent, focus: pin.focus, boats,
+    update(t, c) {
+      pin.update(t, c);
+      if (!added && pin.object.parent) { pin.object.parent.add(group, ropes); added = true; }
+      const pa = lines.attributes.position.array;
+      for (let i = 0; i < n; i++) {
+        const lag = (sp * (i + 1) + 6) / Math.max(0.5, p.speed ?? 3);
+        const q = motion.poseAt(t - lag);
+        boats[i].object.position.set(q.x, 0, q.z);
+        boats[i].object.rotation.y = q.h;
+        const bspec = { ...p, path: p.path, speed: p.speed, start: (p.start ?? 0) + lag };
+        boats[i].update(t, c);
+        boats[i].object.position.set(q.x, 0, q.z); boats[i].object.rotation.y = q.h;
+        const prev = i === 0 ? motion.poseAt(t) : motion.poseAt(t - (sp * i + 6) / Math.max(0.5, p.speed ?? 3));
+        const back = i === 0 ? 8 : 4.6;
+        pa.set([prev.x - Math.sin(prev.h) * back, 0.8, prev.z - Math.cos(prev.h) * back, q.x + Math.sin(q.h) * 4.4, 0.7, q.z + Math.cos(q.h) * 4.4], i * 6);
+      }
+      lines.attributes.position.needsUpdate = true;
+    },
+  };
+};
+
+// ---------------------------------------------------------------- PROPS.searchlight
+// A shore or ship searchlight with a volumetric beam, a spot light and a pool on the water.
+// Options: at [x,y,z], sweep [[yaw,pitch],[yaw,pitch]] (deg), period, phase, color, power, target (prop id), light
+PROPS.searchlight = (p, ctx) => {
+  const seaObj = findSea(ctx?.set);
+  let tgt = null;
+  const rig = searchlightRig({ ...p, sea: seaObj, target: p.target ? (t) => { const o = ctx.props.get(p.target); if (!o) return [0, 0, 0]; o.object.getWorldPosition(V2); return [V2.x, V2.y + 6, V2.z]; } : null });
+  const g = new THREE.Group();
+  g.add(rig.object);
+  const P = new Parts();
+  const at = p.at || [0, 20, 0];
+  P.cyl("paint", at[0], at[1] - 2.6, at[2], 0.9, 2.2, 10);
+  const pb = P.build();
+  for (const [k, geo] of pb.geos) g.add(new THREE.Mesh(geo, M("nv_slbase", { color: 0x3a3c3e, roughness: 0.6 })));
+  return { object: g, focus: at, update(t) { rig.update(t); } };
+};
+
+// ---------------------------------------------------------------- PROPS.mine
+// A moored or drifting contact mine (horned sphere). Options: at, depth (0 = awash), t (appears at t)
+PROPS.mine = (p, ctx) => {
+  const g = new THREE.Group();
+  const m = M("nv_mine", { color: 0x1c1d1e, roughness: 0.5, metalness: 0.4 });
+  g.add(mesh(new THREE.SphereGeometry(0.5, 14, 10), m));
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; const h = mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.28, 6), m, [Math.cos(a) * 0.4, 0.28, Math.sin(a) * 0.4]); h.lookAt(Math.cos(a) * 2, 1.4, Math.sin(a) * 2); h.rotateX(Math.PI / 2); g.add(h); }
   const root = new THREE.Group(); root.add(g);
   place(root, p);
-  const upd = movable(root, p);
-  return { object: root, seatParent: g, focus: [0, 0.8, 0], update(t, ctx) { upd(t, ctx); const w = ctx?.set?.waveAt; if (w) root.position.y = w(root.position.x, root.position.z, t) + 0.1; g.rotation.z = Math.sin(t * 1.3) * 0.04; oars.forEach((o, i) => { o.rotation.x = Math.sin(t * 2.2) * 0.5; }); } };
+  return { object: root, focus: [0, 0, 0], update(t, c) { const w = c?.set?.waveAt; root.visible = t >= (p.t ?? -1); if (w) root.position.y = w(root.position.x, root.position.z, t) - (p.depth ?? 0.25); } };
 };
+
+// ---------------------------------------------------------------- SETS.deck
+// On board: a deck position of a ship with the sea around it. The spot's floor is at y = 0 and the
+// ship's bow points to +z (starboard −x), so actors at [x, z] near the origin stand on that deck.
+// Options: ship (kind, default "dreadnought"), spot ("bridge"|"wing"|"quarterdeck"|"forecastle"|"waist"|
+//   "boatdeck"|"cockpit"), time, weather, amp, wind, speed (m/s: the sea streams past, wake and smoke trail),
+//   roll (deg, amplitude of the slow roll), others: [{kind, at:[x,z], face, speed, ...PROPS.ship options}],
+//   plus the SETS.sea scenery options (coast, width, forts, horizon, anchorage, fogBanks, searchlights).
+// Anchors: "bridge", "wing", "rail", "deck", "horizon".
+SETS.deck = (s, ctx) => {
+  const kind = kindOf(s.ship || "dreadnought");
+  const speed = s.speed ?? 0;
+  const seaSpec = { ...s, flow: [0, -speed] };
+  const base = SETS.sea(seaSpec, ctx);
+  const seaObj = base.sea;
+  const S = buildShip({ kind, sea: seaObj, lod: 0, lit: s.time === "night" && !!SHIP_SPECS[kind].lights });
+  const f = S.form, meta = S.meta;
+  // pick the spot (ship-local)
+  const br = meta.bridges.length ? meta.bridges[meta.bridges.length - 1] : { x: f.L * 0.2, y: f.deckEdgeY(f.L * 0.2), w: 6, d: 4 };
+  const qx = f.sternX(f.deckEdgeY(-f.hl)) + Math.min(14, f.L * 0.1);
+  const spots = {
+    bridge: [br.x, br.y, 0], wing: [br.x + br.d * 0.15, br.y, (br.w / 2 - 1.2)],
+    quarterdeck: [qx, f.deckY(qx, 0), 0], forecastle: [f.hl * 0.78, f.deckY(f.hl * 0.78, 0), 0],
+    waist: [0, f.deckY(0, f.B * 0.3), f.B * 0.3], boatdeck: meta.spots.boatdeck || [0, f.deckY(0), 0],
+    cockpit: meta.spots.cockpit || [br.x, br.y, 0],
+  };
+  const spot = spots[s.spot || "bridge"] || spots.bridge;
+  const [sx, sy, sz] = spot;
+  // ship placed so the spot is at the origin: world = (−lz, ly, lx) + offset
+  const holder = new THREE.Group();
+  const motionG = new THREE.Group();
+  holder.add(motionG);
+  S.root.position.set(sz, -sy, -sx);
+  motionG.add(S.root);
+  base.group.add(holder);
+  // the sea level is now at y = −sy
+  seaObj.mesh.position.y = -sy;
+  const waveAt0 = seaObj.waveAt;
+  const detail = deckDetail(S, s.spot || "bridge", spot, seaObj);
+  detail.position.copy(S.root.position);
+  detail.rotation.copy(S.root.rotation);
+  motionG.add(detail);
+  const roll = (s.roll ?? (s.weather === "storm" ? 5 : 1.2)) * DEG;
+  const wake = seaObj.addWake();
+  // funnel smoke streaming aft
+  const smokeBB = speed > 0.5 || s.smoke ? new Billboards(meta.funnels.length * 26, "smoke", { lit: 0x75716a, shade: 0x1a1918 }) : null;
+  if (smokeBB) { smokeBB.uniforms.uFogColor.value.copy(base.fog.color); smokeBB.uniforms.uFogDensity.value = base.fog.density; base.group.add(smokeBB.mesh); }
+  const toWorld = (lx, ly, lz) => [-lz + sz, ly - sy, lx - sx];
+  const out = {
+    ...base,
+    waveAt: (x, z, t) => waveAt0(x, z, t) - sy,
+    groundY: (x, z) => {
+      const lx = z + sx, lz = sz - x;
+      if (Math.abs(lx - sx) < (s.spot === "bridge" || s.spot === "wing" ? br.d * 0.5 : 20) && Math.abs(lz - sz) < (s.spot === "bridge" || s.spot === "wing" ? br.w * 0.5 + 0.5 : f.B)) return (s.spot === "bridge" || s.spot === "wing") ? 0 : f.deckY(lx, lz) - sy;
+      return f.deckY(lx, lz) - sy;
+    },
+    anchors: { bridge: toWorld(br.x, br.y + 1.6, 0), wing: toWorld(br.x, br.y + 1.6, br.w / 2 - 1), rail: toWorld(sx + 1, sy + 1.6, f.halfW(sx, f.deckEdgeY(sx)) - 0.8), deck: [0, 1.6, 0], horizon: [0, 2, -600] },
+    update(t, c) {
+      base.update(t, c);
+      motionG.rotation.set(Math.sin(t * 0.37) * roll * 0.35, 0, Math.sin(t * 0.52 + 0.7) * roll, "YXZ");
+      motionG.position.y = Math.sin(t * 0.41) * 0.15 * (s.amp ?? 0.6);
+      setFlagTime(t, 1 + speed * 0.05);
+      const bowZ = f.stemX(0) - sx, bowX = sz;
+      const trk = WAKE_AGES.map((a, j) => [bowX, bowZ - speed * a, speed * a, a]);
+      wake.set(trk, bowX, bowZ, 0, speed, f.stemX(0) - f.sternX(0), f.B, 1, 0, S.spec.hull.entry ?? 0.35, S.spec.hull.run ?? 0.3);
+      if (smokeBB) {
+        smokeBB.begin();
+        meta.funnels.forEach((fn, i) => emitSmoke(smokeBB, { origin: (tb) => { const w = toWorld(fn.x, fn.y + 0.5, fn.z); return [w[0], w[1], w[2] - speed * (t - tb)]; }, n: 24, life: 14, size0: fn.r * 1.3, size1: fn.r * 8, rise: 5, riseTau: 2, wind: base.wind, spread: fn.r, alpha: 0.85, seed: i + 3, tint: (u) => [0.8 + u * 0.5, 0.8 + u * 0.5, 0.82 + u * 0.5] }, t));
+        smokeBB.end(c?.camera);
+      }
+    },
+  };
+  // other ships in view
+  for (const o of s.others || []) {
+    const pr = PROPS.ship({ ...o, lod: o.lod }, { ...ctx, set: out, spec: ctx?.spec });
+    base.group.add(pr.object);
+    base._upd.push((t, c) => pr.update(t, { ...ctx, ...c, set: out }));
+  }
+  return out;
+};
+
+// fittings around the chosen deck position (bridge instruments, deck gear), built in ship-local metres
+function deckDetail(S, spot, at, seaObj) {
+  const f = S.form;
+  const P = new Parts();
+  const C = { P, lod: 0, form: f, meta: { funnels: [], muzzles: [], searchlights: [], casemates: [], hawse: [], flags: [], spots: {}, bridges: [], mastTops: [], yards: [] }, turrets: [] };
+  const [x, y, z] = at;
+  if (spot === "bridge" || spot === "wing") {
+    const br = S.meta.bridges[S.meta.bridges.length - 1];
+    // grating floor, binnacle, telegraphs, voice pipes, chart table, signal lamps, rail on the dodger
+    P.box("wood", br.x, br.y - 0.02, 0, br.d - 0.2, 0.06, br.w - 0.2);
+    P.cyl("brass", x + 0.8, y, 0, 0.22, 1.0, 12, 0.18);
+    P.add("brass", new THREE.SphereGeometry(0.3, 14, 10), TRS(x + 0.8, y + 1.15, 0));
+    P.cyl("dark", x + 0.8, y + 1.3, 0, 0.2, 0.16, 12, 0.08);
+    for (const zz of [-1.4, 1.4]) { P.cyl("brass", x + 0.2, y, zz, 0.14, 0.95, 10); P.cyl("brass", x + 0.2, y + 0.95, zz, 0.24, 0.3, 14); P.cyl("dark", x + 0.2, y + 1.1, zz + Math.sign(zz) * 0.02, 0.2, 0.02, 14); }
+    for (let i = 0; i < 6; i++) { const zz = -2.2 + i * 0.9; P.cyl("brass", x + br.d / 2 - 0.45, y, zz, 0.05, 1.05, 8); P.add("brass", new THREE.CylinderGeometry(0.1, 0.06, 0.16, 10), TRS(x + br.d / 2 - 0.45, y + 1.12, zz)); }
+    P.box("wood", x - br.d * 0.3, y, -2.2, 1.1, 0.95, 0.8);
+    P.box("wood", x - br.d * 0.3, y + 0.95, -2.2, 1.2, 0.05, 0.9, 0.12, 0, 0);
+    P.box("wood", br.x + br.d / 2 - 0.05, y + 1.34, 0, 0.18, 0.06, br.w - 0.2);
+    for (const zz of [-1, 1]) P.box("wood", br.x, y + 1.34, zz * (br.w / 2 - 0.05), br.d, 0.06, 0.16);
+    P.box("dark", x - br.d * 0.3 - 0.4, y + 0.98, -2.2, 0.4, 0.02, 0.5);
+  } else {
+    // deck gear near the spot: bollards, a hatch, ready-use lockers, lifebuoy and the rail
+    for (const dx of [-6, 6]) for (const s2 of [-1, 1]) { const hw = f.halfW(x + dx, f.deckEdgeY(x + dx)) - 0.8; const yy = f.deckY(x + dx, s2 * hw); P.cyl("dark", x + dx - 0.3, yy, s2 * hw, 0.18, 0.55, 10); P.cyl("dark", x + dx + 0.3, yy, s2 * hw, 0.18, 0.55, 10); }
+    P.box("dark", x - 3, f.deckY(x - 3, 0), 0, 2.2, 0.5, 1.8);
+    P.box("paint", x + 3, f.deckY(x + 3, 0), -2, 1.2, 0.8, 0.7);
+    P.cyl("paint", x - 8, f.deckY(x - 8, 0), 0, 0.9, 0.9, 14, 0.75);
+  }
+  // a stanchion rail in geometry along the deck edge near the spot
+  const x0 = x - 16, x1 = x + 16;
+  for (const s2 of [-1, 1]) {
+    const pts = [];
+    for (let i = 0; i <= 8; i++) { const xx = lerp(x0, x1, i / 8), yy = f.deckEdgeY(xx); pts.push([xx, yy, s2 * (f.halfW(xx, yy) - 0.12)]); }
+    if (spot !== "bridge" && spot !== "wing") { for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; const n = 3; for (let k = 0; k < n; k++) { const u = k / n; P.box("paint", lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u), 0.05, 1.05, 0.05); } for (const hh of [1.05, 0.55]) P.rod("paint", [a[0], a[1] + hh, a[2]], [b[0], b[1] + hh, b[2]], 0.025, 0.025, 5); } }
+  }
+  const b = P.build();
+  const mats = S.mats;
+  const g = new THREE.Group();
+  for (const [k, geo] of b.geos) { const m = new THREE.Mesh(geo, mats[k] || mats.paint); m.castShadow = true; m.receiveShadow = true; g.add(m); }
+  const inner = new THREE.Group();
+  inner.rotation.y = -Math.PI / 2;
+  inner.add(g);
+  return inner;
+}

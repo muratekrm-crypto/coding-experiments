@@ -1,0 +1,23 @@
+{"id": "look-vehicles-dev2", "grade": "day",
+ "cast": {"rid": {"coat": "#6f6446", "skirt": "tunic", "belt": true, "hat": "peaked", "hatColor": "#6f6446", "puttees": "#6a5e42", "mustache": "full"}},
+ "shots": [
+  {"dur": 1, "set": {"type": "studio"}, "props": [{"type": "horse", "id": "h", "at": [0, 0], "face": 90, "inPlace": true, "speed": 1.6, "gait": "walk"}],
+   "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0.2, 1.3, 6.2], "look": [0.2, 1.1, 0], "fov": 36}]}},
+  {"dur": 1, "set": {"type": "studio"}, "props": [{"type": "horse", "id": "h", "at": [0, 0], "face": 90, "inPlace": true, "speed": 3.8, "gait": "trot", "coat": "chestnut"}],
+   "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0.2, 1.3, 6.2], "look": [0.2, 1.1, 0], "fov": 36}]}},
+  {"dur": 1, "set": {"type": "studio"}, "props": [{"type": "horse", "id": "h", "at": [0, 0], "face": 90, "inPlace": true, "speed": 12, "gait": "gallop", "rider": "british", "weapon": "sword", "coat": "black"}],
+   "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0.2, 1.4, 6.6], "look": [0.2, 1.3, 0], "fov": 36}]}},
+  {"dur": 1, "set": {"type": "studio"}, "props": [{"type": "horse", "id": "h", "at": [0, 0], "face": 30, "coat": "grey"}],
+   "actors": [{"id": "rid", "attach": {"to": "h"}, "pose": "ride"}],
+   "cam": {"type": "keys", "keys": [{"t": 0, "pos": [2.6, 2.0, 4.2], "look": [0, 1.5, 0.3], "fov": 36}]}},
+  {"dur": 1, "set": {"type": "studio"}, "props": [{"type": "camel", "id": "c", "at": [0, 0], "face": 90, "inPlace": true, "speed": 1.4, "rider": "arab"}],
+   "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0.2, 1.6, 7.2], "look": [0.2, 1.5, 0], "fov": 36}]}},
+  {"dur": 1, "set": {"type": "studio"}, "props": [{"type": "ox", "id": "o", "at": [0, 0], "face": 70, "inPlace": true, "speed": 1.1}],
+   "cam": {"type": "keys", "keys": [{"t": 0, "pos": [1.0, 1.2, 5.4], "look": [0.2, 0.9, 0], "fov": 36}]}},
+  {"dur": 1, "set": {"type": "studio"}, "props": [{"type": "mule", "id": "m", "at": [0, 0], "face": 60, "inPlace": true, "speed": 1.5}],
+   "cam": {"type": "keys", "keys": [{"t": 0, "pos": [1.5, 1.3, 5.0], "look": [0.2, 1.0, 0], "fov": 36}]}},
+  {"dur": 1, "set": {"type": "studio"}, "props": [{"type": "horse", "id": "h", "at": [0, 0], "face": -140, "tack": "draught", "coat": "chestnut", "kind": "draught"}],
+   "cam": {"type": "keys", "keys": [{"t": 0, "pos": [-2.6, 1.9, 3.6], "look": [0, 1.4, 0], "fov": 36}]}},
+  {"dur": 1, "set": {"type": "desert", "time": "day"}, "props": [{"type": "cavalry", "id": "cav", "n": 16, "formation": "line", "ranks": 2, "path": [[-10, -60], [-10, 60]], "speed": 11, "gait": "gallop", "rider": "anzac", "weapon": "sword", "start": -3}],
+   "cam": {"type": "keys", "keys": [{"t": 0, "pos": [22, 3.0, 14], "look": [-10, 1.5, 0], "fov": 40}]}}
+ ]}

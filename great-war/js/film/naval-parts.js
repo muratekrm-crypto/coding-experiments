@@ -85,7 +85,7 @@ export function turret(C, o) {
     return hp.build().geos;
   });
   const trunX = H.trun[0] * s, trunY = H.trun[1] * s;
-  const len = (o.len ?? (o.cal ?? 12) * 0.0254 * 45 * 0.78) * (o.lenK ?? 1);
+  const len = (o.len ?? (o.cal ?? 12) * 0.0254 * 45 * 0.9) * (o.lenK ?? 1);
   const gunKey = `guns${style}|${s.toFixed(2)}|${guns}|${len.toFixed(1)}|${lod}`;
   const gunG = cachedGeo(gunKey, () => {
     const gp = new Parts();
@@ -253,10 +253,13 @@ export function bridge(C, o) {
       const hs = L.house;
       P.box("paint", lx + (hs.dx ?? 0), prevY === dy ? dy - 0.2 : ly - hs.h, 0, hs.d, prevY === dy ? L.y + 0.2 - (hs.lift ?? 0) : hs.h, hs.w);
       if (lod <= 1) {
-        // window band
-        const wy = ly - (hs.h ?? L.y) * 0.45;
-        P.box("dark", lx + (hs.dx ?? 0), wy, 0, hs.d + 0.05, 0.6, hs.w * 0.86);
-        P.box("dark", lx + (hs.dx ?? 0), wy, 0, hs.d * 0.8, 0.6, hs.w + 0.05);
+        // rows of windows / scuttles on the house
+        const wy = ly - Math.min(hs.h, 2.6) * 0.55;
+        const hx = lx + (hs.dx ?? 0);
+        const nz = Math.max(2, Math.round(hs.w / 1.3)), nx = Math.max(2, Math.round(hs.d / 1.3));
+        for (let i = 0; i < nz; i++) { const zz = (i - (nz - 1) / 2) * (hs.w / nz); P.box("dark", hx + hs.d / 2 + 0.01, wy, zz, 0.04, 0.55, 0.62); }
+        for (const s2 of [-1, 1]) for (let i = 0; i < nx; i++) { const xx = hx + (i - (nx - 1) / 2) * (hs.d / nx); P.box("dark", xx, wy, s2 * (hs.w / 2 + 0.01), 0.62, 0.55, 0.04); }
+        if (lod === 0) for (const s2 of [-1, 1]) P.box("dark", hx - hs.d * 0.25, ly - Math.min(hs.h, 2.6), s2 * (hs.w / 2 + 0.01), 0.8, 1.9, 0.05);
       }
     } else if (lod <= 1) {
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) P.rod("paint", [lx + sx * L.d * 0.4, prevY, sz * L.w * 0.35], [lx + sx * L.d * 0.4, ly, sz * L.w * 0.35], 0.14, 0.14, 6);
@@ -274,7 +277,11 @@ export function bridge(C, o) {
         if (W > L.w) for (const sz of [-1, 1]) { P.box("canvas", lx + L.d * 0.15 + L.d * 0.27, ly + 0.26, sz * (L.w / 2 + (W - L.w) / 4), 0.1, hh, (W - L.w) / 2); P.box("canvas", lx + L.d * 0.15, ly + 0.26, sz * (W / 2 - 0.05), L.d * 0.55, hh, 0.1); }
       }
       if (L.cab) P.box("paint", lx - L.d * 0.15, ly + 0.28, 0, L.cab[0], L.cab[2], L.cab[1]);
-      if (L.cab && lod <= 1) P.box("dark", lx - L.d * 0.15, ly + 0.28 + L.cab[2] * 0.55, 0, L.cab[0] + 0.05, L.cab[2] * 0.25, L.cab[1] + 0.05);
+      if (L.cab && lod <= 1) { const n = Math.max(2, Math.round(L.cab[1] / 0.9)); for (let i = 0; i < n; i++) P.box("dark", lx - L.d * 0.15 + L.cab[0] / 2 + 0.01, ly + 0.28 + L.cab[2] * 0.55, (i - (n - 1) / 2) * (L.cab[1] / n), 0.04, L.cab[2] * 0.3, L.cab[1] / n * 0.7); for (const s2 of [-1, 1]) P.box("dark", lx - L.d * 0.15, ly + 0.28 + L.cab[2] * 0.55, s2 * (L.cab[1] / 2 + 0.01), L.cab[0] * 0.7, L.cab[2] * 0.3, 0.04); }
+      // rail line round the platform
+      const W2 = Math.max(W, L.w) / 2;
+      P.poly([[lx - L.d / 2, ly + 1.3, -L.w / 2], [lx - L.d / 2, ly + 1.3, L.w / 2]]);
+      if (W > L.w) { P.poly([[lx + L.d * 0.15 - L.d * 0.27, ly + 1.2, -W2], [lx + L.d * 0.15 - L.d * 0.27, ly + 1.2, -L.w / 2]]); P.poly([[lx + L.d * 0.15 - L.d * 0.27, ly + 1.2, W2], [lx + L.d * 0.15 - L.d * 0.27, ly + 1.2, L.w / 2]]); }
       // under-platform support beams
       if (lod === 0) for (let k = -2; k <= 2; k++) P.box("paint", lx, ly - 0.3, (k * L.w) / 5, L.d, 0.3, 0.14);
     }
@@ -314,13 +321,15 @@ export function cowl(C, x, y0, z, h = 3, r = 0.5, face = 0) {
     P.add("paint", g, TRS(x, y0 + h - r * 0.4, z, 0, rot, 0));
   }
 }
-export function casemate(C, x, y, side, len = 5.5, r = 0.2) {
+export function casemate(C, x, y, side, len = 5.5, r = 0.2, o = {}) {
   const f = C.form;
   const hw = f.halfW(x, y);
   C.meta.casemates.push({ x, y, w: 2.0, h: 1.5 });
   if (C.lod <= 1) {
-    const a = [x + 0.3, y, side * (hw - 0.5)], b = [x + 0.3 + len * 0.12, y, side * (hw + len)];
-    C.P.rod("dark", a, b, r * 1.25, r, 8);
+    const th = (o.train ?? 38) * DEG;
+    const a = [x - 0.6, y, side * (hw - 0.9)], b = [a[0] + Math.cos(th) * len * 0.8, y, a[2] + side * Math.sin(th) * len * 0.8];
+    C.P.rod("dark", a, b, r * 1.3, r, 8);
+    if (C.lod === 0) { C.P.rod("dark", [b[0] - Math.cos(th) * 0.3, y, b[2] - side * Math.sin(th) * 0.3], b, r * 1.25, r * 1.25, 8); C.P.box("paint", x, y - 0.95, side * (hw + 0.1), 2.6, 0.12, 0.5); }
     C.meta.muzzles.push(b);
   }
 }
@@ -334,12 +343,13 @@ export function nets(C, x0, x1, n = 9) {
       const xa = lerp(x0, x1, i / N), xb = lerp(x0, x1, (i + 1) / N);
       const ya = f.deckEdgeY(xa) - 1.3, yb = f.deckEdgeY(xb) - 1.3;
       const za = s * (f.halfW(xa, ya) + 0.45), zb = s * (f.halfW(xb, yb) + 0.45);
-      P.rod("dark", [xa, ya, za], [xb, yb, zb], 0.42, 0.42, 6, false);
+      P.rod("dark", [xa, ya, za], [xb, yb, zb], 0.26, 0.26, 6, false);
+      if (C.lod === 0) P.box("paint", (xa + xb) / 2, (ya + yb) / 2 - 0.34, (za + zb) / 2 - s * 0.1, Math.abs(xb - xa) + 0.02, 0.08, 0.7);
     }
     for (let i = 0; i <= n; i++) {
-      const xh = lerp(x0 + 6, x1, i / n), yh = 2.2;
-      const xt = xh - 11, yt = f.deckEdgeY(xt) - 1.0;
-      P.rod("paint", [xh, yh, s * (f.halfW(xh, yh) + 0.15)], [xt, yt, s * (f.halfW(xt, yt) + 0.25)], 0.11, 0.09, 5);
+      const xh = lerp(x0 + 6, x1, i / n), yh = 2.4;
+      const xt = xh - 10.5, yt = f.deckEdgeY(xt) - 1.45;
+      P.rod("paint", [xh, yh, s * (f.halfW(xh, yh) + 0.08)], [xt, yt, s * (f.halfW(xt, yt) + 0.12)], 0.075, 0.06, 5);
     }
   }
 }
@@ -455,8 +465,9 @@ export function rigging(C, fore, main) {
   const P = C.P, f = C.form;
   const bowX = f.stemX(f.deckEdgeY(f.hl)) - 0.5, bowY = f.deckEdgeY(f.hl) + 0.5;
   const sternX = f.sternX(f.deckEdgeY(-f.hl)) + 1, sternY = f.deckEdgeY(-f.hl) + 0.5;
-  if (fore) P.wire([bowX, bowY, 0], fore, 0.6);
-  if (main) P.wire(main, [sternX, sternY, 0], 0.6);
+  // light jumper stays to the jack- and ensign-staffs (signal halyards)
+  if (fore) P.wire([bowX, bowY + 3, 0], [fore[0], fore[1] * 0.62, 0], 0.5);
+  if (main) P.wire([main[0], main[1] * 0.62, 0], [sternX, sternY + 4, 0], 0.5);
   if (fore && main) {
     // wireless aerials between the mastheads
     for (const dz of [-1.5, 0, 1.5]) P.wire([fore[0] - 0.4, fore[1] - 1, dz], [main[0] + 0.4, main[1] - 1, dz], 1.8, 8);

@@ -122,8 +122,9 @@ DRESS.ministry = (R, H) => {
   }
   H.floor(0, -D / 2 + 2.6, { type: "rug", kind: "persian", w: Math.min(4, W - 3), d: Math.min(4.8, D - 2.4), seed: 2 });
   // back wall: glazed bookcases, a portrait over the desk
-  for (const u of [-W / 2 + 1.1, -W / 2 + 2.8, W / 2 - 2.8, W / 2 - 1.1]) H.wall("back", u, 0.24, { type: "bookcase", w: 1.6, h: 2.7, glazed: true, seed: 11 + Math.round(u * 3) });
-  H.hang("back", 0, 3.3, { type: "portrait", w: 1.0, h: 1.3, seed: 3, kind: "uniform" });
+  for (const u of [-W / 2 + 1.15, -W / 2 + 2.8, W / 2 - 3.05, W / 2 - 1.1]) H.wall("back", u, 0.24, { type: "bookcase", w: 1.6, h: 2.7, glazed: true, seed: 11 + Math.round(u * 3) });
+  H.hang("back", 0, 3.35, { type: "portrait", w: 1.0, h: 1.3, seed: 3, kind: "uniform" });
+  for (const s of [-1, 1]) H.hang("back", s * 0.85, 2.05, { type: "sconce", kind: "shade", power: night ? 1.3 : 0, range: 3.5 });
   // fireplace side: armchairs, side table, sconces
   const fp = R.fixtures.fireplace;
   if (fp) {

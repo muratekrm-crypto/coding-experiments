@@ -278,7 +278,7 @@ export function hullGeometry(form, lod = 0, box = hullBox(form)) {
     }
     for (let i = 0; i < grid.length - 1; i++) for (let j = 0; j < nRows - 1; j++) {
       const a = base + i * nRows + j, b = a + nRows, c = a + 1, d = b + 1;
-      if (s > 0) side.idx.push(a, c, b, b, c, d); else side.idx.push(a, b, c, b, d, c);
+      if (s > 0) side.idx.push(a, b, c, b, d, c); else side.idx.push(a, c, b, b, c, d);
     }
   }
   const sg = new THREE.BufferGeometry();
@@ -312,7 +312,7 @@ export function hullGeometry(form, lod = 0, box = hullBox(form)) {
     const col = grid[0];
     for (let j = 0; j < nRows - 1; j++) {
       const [x0, y0, z0] = col[j], [x1, y1, z1] = col[j + 1];
-      tp.push(x0, y0, -z0, x1, y1, -z1, x1, y1, z1, x0, y0, -z0, x1, y1, z1, x0, y0, z0);
+      tp.push(x0, y0, -z0, x1, y1, z1, x1, y1, -z1, x0, y0, -z0, x0, y0, z0, x1, y1, z1);
     }
     tg = new THREE.BufferGeometry();
     tg.setAttribute("position", new THREE.Float32BufferAttribute(tp, 3));

@@ -262,7 +262,7 @@ export class Player {
       card.innerHTML = `<h2>${esc(pick(c.title, L))}</h2>${c.title.sub ? `<p>${esc(pick(c.title.sub, L))}</p>` : ""}`;
       requestAnimationFrame(() => card.classList.add("on"));
     } else card.classList.remove("on");
-    const cast = this.film.cast || {};
+    const cast = this.engine.film?.cast || this.film.cast || {};
     this.el.subs.innerHTML = c.subs.map((s) => {
       const cls = s.who === "caption" ? "cap" : !s.who || s.who === "narrator" ? "narr" : "";
       const name = cls ? "" : pick(cast[s.who]?.name, L) || s.who;

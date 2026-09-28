@@ -381,8 +381,9 @@ export function buildView(room, side, len) {
 
 // ---------------------------------------------------------------- doors
 // door: { x, w, h, double, open (0..1), kind: "panel" | "plank" | "glazed" | "baize", beyond: "dark" | "lit" | "hall" }
-export function buildDoor(room, side, o, door) {
+export function buildDoor(room, side, o, door, yOff = 0) {
   const { kit, mats, st, T } = room;
+  if (o.y > 0.001) { kit.push([0, o.y, 0]); buildDoor(room, side, { ...o, y: 0 }, door, o.y); kit.pop(); return; }
   const l = o.x - o.w / 2, r = o.x + o.w / 2, t = o.h;
   const cm = st.gilt ? mats.ornament : mats.trim;
   const doorC = door.color ?? st.doorC ?? null;
@@ -450,9 +451,9 @@ export function buildDoor(room, side, o, door) {
     kit.box(o.w + 1.6, t + 0.8, 0.1, bm, [o.x, (t + 0.8) / 2, -T - bd]);
     if (beyond === "lit" || beyond === "hall") {
       const gp = new THREE.Mesh(new THREE.PlaneGeometry(o.w * 0.9, t * 0.9), glowMaterial(room.night ? 0xffb870 : 0xe8e0d0, room.night ? 1.6 : 1.4));
-      gp.position.set(o.x + 0.3, t * 0.5, -T - bd + 0.06); gp.layers.set(1); gp.castShadow = false;
+      gp.position.set(o.x + 0.3, t * 0.5 + yOff, -T - bd + 0.06); gp.layers.set(1); gp.castShadow = false;
       room.local.push({ side, obj: gp });
-      room.lightsWanted.push({ kind: "doorway", side, u: o.x, y: t * 0.6, n: -T - 1.5, color: room.night ? 0xffa860 : 0xd8d8d0, power: room.night ? 2.5 : 2 });
+      room.lightsWanted.push({ kind: "doorway", side, u: o.x, y: t * 0.6 + yOff, n: -T - 1.5, color: room.night ? 0xffa860 : 0xd8d8d0, power: room.night ? 2.5 : 2 });
     }
   }
 }
@@ -605,7 +606,7 @@ export function buildFireplace(room, side, u, f) {
     }
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(ow * 0.9, oh * 0.7), glowMaterial(0xff7a30, 0.5, { transparent: true, opacity: 0.6, additive: true, depthWrite: false }));
     glow.position.set(0, oh * 0.4, z0 - 0.27); glow.layers.set(1); g.add(glow);
-    const light = new THREE.PointLight(0xff8a3a, f.power ?? (big ? 6 : 4.5), f.range ?? 9, 1.7);
+    const light = new THREE.PointLight(0xffa868, f.power ?? (big ? 4.2 : 3.2), f.range ?? 8, 1.8);
     light.position.set(0, big ? 0.6 : 0.45, z0 + 0.35);
     if (f.shadow) { light.castShadow = true; light.shadow.mapSize.set(1024, 1024); light.shadow.bias = -0.003; light.shadow.camera.near = 0.1; }
     g.add(light);

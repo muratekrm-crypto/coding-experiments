@@ -160,7 +160,7 @@ export const FM = {
   earth: (c = 0xffffff) => M("fr-earth" + c, { color: c, vertexColors: true, roughness: 0.95, pattern: "plaster", patScale: 0.9, hatch: 1.1, paint: 0.3 }),
   wallEarth: (c) => M("fr-wall" + c, { color: c, roughness: 0.95, pattern: "plaster", patScale: 1.6, hatch: 1.3, paint: 0.35 }),
   mud: (c = 0x3a3026) => M("fr-mud" + c, { color: c, roughness: 0.55, pattern: "plaster", patScale: 1.2, hatch: 1.2, paint: 0.3 }),
-  bag: () => M("fr-bag", { color: 0xffffff, roughness: 1, hatch: 1.4, paint: 0.4, lineW: 1.1, pattern: "plaster", patScale: 3 }),
+  bag: () => M("fr-bag", { color: 0xffffff, roughness: 1, hatch: 1.5, paint: 0.45, lineW: 0.75, pattern: "plaster", patScale: 3 }),
   plank: (c = 0x5a4632) => M("fr-plank" + c, { color: c, roughness: 0.85, pattern: "planks", patScale: 4.5, hatch: 1.2, paint: 0.3 }),
   timber: (c = 0x4a3a2a) => M("fr-timber" + c, { color: c, roughness: 0.85, pattern: "planks", patScale: 3, hatch: 1.2, paint: 0.25 }),
   stake: (c = 0x3e3024) => M("fr-stake" + c, { color: c, roughness: 0.9, hatch: 1.2 }),
@@ -177,26 +177,29 @@ export const FM = {
 
 // ------------------------------------------------------------------ geometry library (cached)
 // Sandbag: a filled hessian bag, 0.5 x 0.14 x 0.27 m, pinched ends, tied ear at +x.
-export function sandbagGeo(lod = 0) {
-  return cached("fk:bag" + lod, () => {
-    const g = lod ? new THREE.BoxGeometry(1, 1, 1, 2, 1, 2) : new THREE.BoxGeometry(1, 1, 1, 5, 2, 3);
+export function sandbagGeo(lod = 0, v = 0) {
+  return cached("fk:bag" + lod + ":" + v, () => {
+    const g = lod ? new THREE.BoxGeometry(1, 1, 1, 2, 1, 2) : new THREE.BoxGeometry(1, 1, 1, 6, 2, 3);
     const p = g.attributes.position;
+    const ph = v * 1.7 + 0.3;
     for (let i = 0; i < p.count; i++) {
-      let u = p.getX(i) * 2, v = p.getY(i) * 2, w = p.getZ(i) * 2;
-      // squarish cross-section with softened corners (superellipse, exponent 5)
-      const r = Math.pow(Math.pow(Math.abs(v), 5) + Math.pow(Math.abs(w), 5), 1 / 5) || 1;
-      const k = Math.max(Math.abs(v), Math.abs(w)) / r;
-      v *= k; w *= k;
-      // ends slightly gathered; the tied end at +x folds into a short flat ear
-      const end = Math.pow(Math.abs(u), 6);
-      const pinch = 1 - end * (u > 0 ? 0.42 : 0.22);
-      const flat = u > 0.8 ? lerp(1, 0.55, (u - 0.8) / 0.2) : 1;
-      const x = u * 0.25 + (u > 0.9 ? (u - 0.9) * 0.3 : 0);
-      let y = v * 0.068 * pinch * flat;
-      const z = w * 0.135 * pinch * (1 + 0.05 * (1 - v * v));
-      // settled under load: flat bottom and top, a little belly on the long faces
-      if (y < 0) y *= 0.85;
-      p.setXYZ(i, x, y, z * (1 + 0.04 * (1 - u * u)));
+      let u = p.getX(i) * 2, vv = p.getY(i) * 2, w = p.getZ(i) * 2;
+      // soft cross-section (superellipse, exponent 3)
+      const r = Math.pow(Math.pow(Math.abs(vv), 3) + Math.pow(Math.abs(w), 3), 1 / 3) || 1;
+      const k = Math.max(Math.abs(vv), Math.abs(w)) / r;
+      vv *= k; w *= k;
+      // gathered ends: the tied mouth at +x is pinched into a short flat ear
+      const end = Math.pow(Math.abs(u), 5);
+      const pinch = 1 - end * (u > 0 ? 0.5 : 0.25);
+      const flat = u > 0.8 ? lerp(1, 0.5, (u - 0.8) / 0.2) : 1;
+      const x = u * 0.25 + (u > 0.9 ? (u - 0.9) * 0.35 : 0);
+      // lumps of the fill, different in each variant
+      const lump = 1 + 0.07 * Math.sin(u * 3.1 + ph) * Math.cos(w * 2.3 + ph * 2) + 0.04 * Math.sin(u * 7 + w * 3 + ph * 3);
+      let y = vv * 0.062 * pinch * flat * lump;
+      const z = w * 0.135 * pinch * (1 + 0.06 * (1 - vv * vv)) * (1 + 0.03 * Math.sin(u * 4 + ph));
+      if (y < 0) y *= 0.8;
+      y += 0.008 * Math.sin(u * 2.2 + ph) * (1 - Math.abs(w));
+      p.setXYZ(i, x, y, z);
     }
     g.computeVertexNormals();
     return g;
@@ -406,6 +409,7 @@ export function frontRig(group, s, o = {}) {
   } else if (time === "dawn") {
     sun.color.set(overcast ? 0xd0ccc8 : 0xffd2b4); sun.intensity = overcast ? 1.5 : 2.8;
     hemi.color.set(0x98a4bc); hemi.groundColor.set(0x3a342c); hemi.intensity = overcast ? 1.0 : 0.8;
+    if (!overcast) { const u = rig.sky.material.uniforms; u.uMid.value.set(0xb8a898); u.uTop.value.set(0x2a3a58); u.uSunAmt.value = 1.1; }
   } else if (time === "night") {
     sun.color.set(0x9cb2e6); sun.intensity = s.moon ?? 1.7;
     hemi.color.set(0x3a4a70); hemi.groundColor.set(0x0c0c10); hemi.intensity = 0.45;
@@ -426,6 +430,8 @@ export function frontRig(group, s, o = {}) {
     hemi.color.set(time === "night" ? 0x3a4a68 : 0xb4b8c0); hemi.groundColor.set(time === "night" ? 0x10121a : 0x6a6660);
   } else if (time === "night") {
     fogC.set(0x10161f);
+  } else if (overcast && weather !== "rain" && weather !== "snow" && weather !== "storm") {
+    rig.fog.density = s.fogDensity ?? 0.008;
   } else if (time === "dawn" || time === "dusk") {
     fogC.copy(sky.uMid.value).lerp(new THREE.Color(time === "dawn" ? 0x7a7a80 : 0x5a4e4e), 0.5);
   }
