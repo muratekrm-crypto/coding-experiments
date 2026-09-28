@@ -1611,7 +1611,7 @@
       depthWrite: false,
       blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
       fog: !additive || fade > 0,
-      uniforms: Object.assign({ uTex: { value: texAny(o.tex || 'puff') }, uSoft: { value: o.soft == null ? 1 : o.soft }, uFade: { value: fade } }, THREE.UniformsLib.fog),
+      uniforms: Object.assign({ uTex: { value: o.texture || texAny(o.tex || 'puff') }, uSoft: { value: o.soft == null ? 1 : o.soft }, uFade: { value: fade } }, THREE.UniformsLib.fog),
       vertexShader: `
         attribute vec3 iPos; attribute vec2 iSize; attribute vec4 iCol; attribute float iRot;
         varying vec2 vUv; varying vec4 vCol;

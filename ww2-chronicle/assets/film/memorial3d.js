@@ -813,8 +813,8 @@
     for (let i = 0; i < 1500; i++) {
       const x = R() * S, y = R() * S, rr = 10 + R() * 26, a0 = -0.6 + R() * 1.2 + (R() < 0.5 ? Math.PI : 0);
       wrap(S, x, y, rr, (X, Y) => {
-        g.strokeStyle = 'rgba(50,38,24,0.35)';
-        g.lineWidth = 3 + R() * 3;
+        g.strokeStyle = 'rgba(60,46,30,0.16)';
+        g.lineWidth = 2 + R() * 3;
         g.beginPath();
         g.arc(X, Y, rr, a0, a0 + 0.9);
         g.stroke();
@@ -830,9 +830,9 @@
         gh.stroke();
       });
     }
-    for (let i = 0; i < 5000; i++) {
-      const x = R() * S, y = R() * S, rr = 0.8 + R() * 2.6;
-      g.fillStyle = rgba(40, 30, 20, 0.5 + R() * 0.4);
+    for (let i = 0; i < 3200; i++) {
+      const x = R() * S, y = R() * S, rr = 0.8 + R() * 2.2;
+      g.fillStyle = rgba(52, 40, 28, 0.2 + R() * 0.3);
       g.beginPath();
       g.arc(x, y, rr, 0, TAU);
       g.fill();
@@ -844,7 +844,7 @@
     // pale pumice and dark scoria inclusions
     for (let i = 0; i < 400; i++) {
       const x = R() * S, y = R() * S, rr = 2 + R() * 6;
-      g.fillStyle = R() < 0.5 ? 'rgba(220,210,180,0.5)' : 'rgba(40,30,26,0.55)';
+      g.fillStyle = R() < 0.5 ? 'rgba(220,210,180,0.35)' : 'rgba(50,40,32,0.3)';
       g.beginPath();
       g.ellipse(x, y, rr, rr * 0.7, R() * 3, 0, TAU);
       g.fill();
@@ -947,51 +947,55 @@
     return { c, h };
   }
   TDEF.plasterOld = () => {
-    // weathered render with patches fallen away to the brick beneath (1024 px ~ 4 m)
+    // weathered render: broad mottling, rain streaks from the top, a few losses down to the brick (1024 px ~ 4 m)
     const S = 1024, R = W3.rng(103);
     const c = cv(S), g = c.getContext('2d');
     const h = cv(S), gh = h.getContext('2d');
-    noiseLayer(g, S, { P: 4, oct: 5, seed: 103, ramp: (n) => [176 + n * 60, 172 + n * 58, 162 + n * 54] });
+    noiseLayer(g, S, { P: 4, oct: 5, seed: 103, ramp: (n) => [170 + n * 64, 166 + n * 62, 156 + n * 58] });
+    noiseLayer(g, S, { P: 2, oct: 3, seed: 104, op: 'multiply', alpha: 0.5, ramp: (n) => [200 + n * 55, 196 + n * 55, 188 + n * 55] });
     gh.fillStyle = '#c8c8c8';
     gh.fillRect(0, 0, S, S);
-    for (let i = 0; i < 22; i++) {
-      const x = R() * S, y = R() * S, l = 80 + R() * 300, w = 6 + R() * 30;
+    noiseLayer(gh, S, { P: 8, oct: 4, seed: 105, alpha: 0.35, ramp: (n) => [100 + n * 150, 100 + n * 150, 100 + n * 150] });
+    for (let i = 0; i < 30; i++) {
+      const x = R() * S, y = R() * S * 0.6, l = 120 + R() * 400, w = 8 + R() * 40;
       const gr = g.createLinearGradient(0, y, 0, y + l);
-      gr.addColorStop(0, `rgba(40,36,30,${0.1 + R() * 0.15})`);
-      gr.addColorStop(1, 'rgba(40,36,30,0)');
+      gr.addColorStop(0, `rgba(60,54,44,${0.06 + R() * 0.1})`);
+      gr.addColorStop(1, 'rgba(60,54,44,0)');
       g.fillStyle = gr;
-      g.fillRect(x, y, w, l);
+      for (const ox of [-S, 0, S]) g.fillRect(x + ox, y, w, l);
     }
-    for (let i = 0; i < 16; i++) {
-      const x = R() * S, y = R() * S, rx = 20 + R() * 70, ry = 14 + R() * 46;
-      const pts = polyPts(rx, ry, 11, 0.4, R);
+    for (let i = 0; i < 3; i++) {
+      const x = R() * S, y = S * (0.55 + R() * 0.4), rx = 40 + R() * 90, ry = 26 + R() * 50;
+      const pts = polyPts(rx, ry, 14, 0.45, R);
       wrap(S, x, y, rx * 1.5, (X, Y) => {
+        // a halo of loosened, paler render around the loss
+        polyPath(g, pts.map(([px, py]) => [px * 1.25, py * 1.25]), X, Y);
+        g.fillStyle = 'rgba(214,208,196,0.35)';
+        g.fill();
         g.save();
         polyPath(g, pts, X, Y);
         g.clip();
-        g.fillStyle = '#7a6a5a';
+        g.fillStyle = '#9a8c7c';
         g.fillRect(X - rx * 2, Y - ry * 2, rx * 4, ry * 4);
         for (let yy = Math.floor((Y - ry * 2) / 16) * 16; yy < Y + ry * 2; yy += 16) {
           const off = (yy / 16) % 2 ? 32 : 0;
           for (let xx = X - rx * 2 - 64 + off; xx < X + rx * 2; xx += 64) {
-            const v = 0.75 + R() * 0.45;
-            g.fillStyle = rgb(120 * v, 64 * v, 50 * v);
+            const v = 0.85 + R() * 0.3;
+            g.fillStyle = rgb(162 * v, 124 * v, 104 * v);
             g.fillRect(xx + 2, yy + 2, 60, 12);
           }
         }
+        // remnants of render clinging inside the loss
+        for (let k = 0; k < 6; k++) blob(g, S, X + (R() - 0.5) * rx * 1.4, Y + (R() - 0.5) * ry * 1.4, 8 + R() * 20, 'rgba(180,172,160,0.6)');
         g.restore();
-        polyPath(g, pts, X, Y);
-        g.strokeStyle = 'rgba(60,54,46,0.6)';
-        g.lineWidth = 2.5;
-        g.stroke();
         polyPath(gh, pts, X, Y);
-        gh.fillStyle = '#6a6a6a';
+        gh.fillStyle = '#707070';
         gh.fill();
       });
     }
-    specks(g, S, R, 12000, '40,36,30', 0.04, 0.2, 1, 2.5);
-    for (let i = 0; i < 14; i++) {
-      g.strokeStyle = `rgba(40,36,30,${0.2 + R() * 0.25})`;
+    specks(g, S, R, 6000, '50,46,40', 0.04, 0.16, 1, 2.2);
+    for (let i = 0; i < 10; i++) {
+      g.strokeStyle = `rgba(50,46,40,${0.15 + R() * 0.2})`;
       g.lineWidth = 0.8;
       let x = R() * S, y = R() * S;
       g.beginPath();
@@ -1446,6 +1450,25 @@
     specks(g, S, R, 2000, '0,0,0', 0.05, 0.2, 1, 2);
     return { c };
   };
+  TDEF.clothCheck = () => {
+    // a woollen shawl or blanket: faded check woven into the cloth
+    const S = 256, R = W3.rng(121);
+    const c = cv(S), g = c.getContext('2d');
+    noiseLayer(g, S, { P: 4, oct: 4, seed: 121, res: 128, ramp: (n) => [176 + n * 50, 170 + n * 48, 160 + n * 46] });
+    for (const [off, w, a] of [[0, 18, 0.35], [40, 6, 0.25], [70, 10, 0.3], [100, 4, 0.2]]) {
+      g.fillStyle = `rgba(60,44,40,${a})`;
+      for (let k = 0; k < S; k += 128) {
+        g.fillRect(k + off, 0, w, S);
+        g.fillRect(0, k + off, S, w);
+      }
+    }
+    for (let y = 0; y < S; y += 2) {
+      g.fillStyle = `rgba(0,0,0,${0.05 + R() * 0.05})`;
+      g.fillRect(0, y, S, 1);
+    }
+    specks(g, S, R, 1500, '0,0,0', 0.05, 0.18, 1, 2);
+    return { c };
+  };
   TDEF.leather = () => {
     const S = 512, R = W3.rng(120);
     const c = cv(S), g = c.getContext('2d');
@@ -1747,7 +1770,30 @@ gl_Position = projectionMatrix * mvPosition;`
     if (m.side === T.BackSide) m.side = T.DoubleSide;
     m.needsUpdate = true;
   }
+  /* a canvas texture that belongs to one world only (signs, pages, flags): freed with that world */
+  function ownTex(c) {
+    const t = new T.CanvasTexture(c);
+    t.userData.memOwn = true;
+    return t;
+  }
+  const TEXKEYS = ['map', 'bumpMap', 'emissiveMap', 'roughnessMap', 'alphaMap'];
   function finish(world) {
+    // World.dispose frees geometry and materials; also free the textures made for this world alone
+    // (shared procedural textures stay cached for the next scene)
+    if (!world.userData) world.userData = {};
+    if (!world.userData.memDispose) {
+      world.userData.memDispose = true;
+      const base = world.dispose.bind(world);
+      world.dispose = () => {
+        const own = new Set();
+        world.scene.traverse((o) => {
+          const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+          for (const m of ms) for (const k of TEXKEYS) if (m[k] && m[k].userData && m[k].userData.memOwn) own.add(m[k]);
+        });
+        base();
+        own.forEach((t) => t.dispose());
+      };
+    }
     const swaps = [];
     world.scene.traverse((o) => {
       if (!o.isMesh && !o.isLine) return;
@@ -1974,6 +2020,7 @@ gl_Position = projectionMatrix * mvPosition;`
     const pm = new T.PMREMGenerator(W3.renderer());
     ENVC[key] = pm.fromEquirectangular(t).texture;
     pm.dispose();
+    t.dispose();
     return ENVC[key];
   }
 
@@ -2027,7 +2074,8 @@ gl_Position = projectionMatrix * mvPosition;`
         out.x = q.x;
         out.y = q.y;
         out.z = q.z;
-        out.w = out.h = q.s;
+        out.w = q.s;
+        out.h = q.h || q.s;
         out.r = q.c[0] * f;
         out.g = q.c[1] * f;
         out.b = q.c[2] * f;
@@ -2797,9 +2845,9 @@ gl_Position = projectionMatrix * mvPosition;`
       const h = 2 + R() * 2.2;
       const top = [Math.cos(a) * h * 0.35, h, Math.sin(a) * h * 0.35];
       wood.push(tube([[0, 0.6, 0], [top[0] * 0.5, h * 0.55, top[2] * 0.5], top], [0.11, 0.09, 0.07], 6));
-      for (let k = 0; k < 16; k++) {
-        const b = R() * TAU, len = 1.3 + R() * 0.8, el = -0.3 + R() * 1.1;
-        const g = new T.PlaneGeometry(0.09, len, 1, 4);
+      for (let k = 0; k < 42; k++) {
+        const b = R() * TAU, len = 1.0 + R() * 0.8, el = -0.9 + R() * 1.9;
+        const g = new T.PlaneGeometry(0.12, len, 1, 4);
         const p = g.attributes.position;
         for (let q = 0; q < p.count; q++) {
           const y = p.getY(q) + len / 2, u = y / len;
@@ -2815,7 +2863,7 @@ gl_Position = projectionMatrix * mvPosition;`
       const a = R() * TAU;
       wood.push(cyAB([Math.cos(a) * 0.9, 0, Math.sin(a) * 0.9], [0, 0.9, 0], 0.035, 0.05, 5));
     }
-    return { wood: merge(wood), leaves: tint(merge(lv), '#5a6a44'), leafMat: 'strap', bark: 'barkGrey', barkRep: [2, 2], h: 4 };
+    return { wood: merge(wood), leaves: tint(merge(lv), '#76885a'), leafMat: 'strap', bark: 'barkGrey', barkRep: [2, 2], h: 4 };
   };
   /* plant a species: list of [x, z, scale, ry] -> instanced wood + foliage, a few variants */
   function plant(world, sp, list, o = {}) {
@@ -2825,11 +2873,18 @@ gl_Position = projectionMatrix * mvPosition;`
     for (let v = 0; v < nv; v++) V.push(SP[sp]((o.seed || 1) * 97 + v * 13, o));
     const barkM = {}, leafM = {};
     const getBark = (b, rep) => barkM[b] || (barkM[b] = mat(b, { rep: rep || [1 / 0.8, 1 / 1.6], vc: true, rough: 0.95, bump: o.barkBump == null ? 2.5 : o.barkBump, color: o.barkTint || '#ffffff' }));
-    const getLeaf = (lt) => {
-      if (leafM[lt]) return leafM[lt];
+    const getLeaf = (lt, blend) => {
+      const key = lt + (blend ? '#b' : '');
+      if (leafM[key]) return leafM[key];
       const m = mat(lt, { rep: 1, vc: true, rough: 0.85, color: o.leafTint || '#ffffff', alphaTest: o.alphaTest || 0.45 });
+      if (blend) {
+        // fine twigs: blended rather than cut out, so they thin to a haze instead of vanishing
+        m.transparent = true;
+        m.depthWrite = false;
+        m.alphaTest = 0.02;
+      }
       if (o.wind !== false) windy(m, { amp: o.windAmp == null ? 0.12 : o.windAmp, h: o.windH || V[0].h || 10 });
-      return (leafM[lt] = m);
+      return (leafM[key] = m);
     };
     for (let v = 0; v < nv; v++) {
       const vv = V[v];
@@ -2845,8 +2900,8 @@ gl_Position = projectionMatrix * mvPosition;`
       const woodMat = vv.woodMat === 'leafMass' ? plain('#ffffff', 0.95, 0, { vertexColors: true }) : getBark(vv.bark, vv.barkRep);
       inst(world, vv.wood, woodMat, mats, { cast: o.cast !== false, colors: cols });
       if (vv.leaves) {
-        const lm = vv.leafMat === 'strap' ? plain('#ffffff', 0.8, 0, { vertexColors: true, side: T.DoubleSide }) : getLeaf(vv.leafTex);
-        inst(world, vv.leaves, lm, mats, { cast: o.cast !== false && o.leafShadow !== false, colors: cols });
+        const lm = vv.leafMat === 'strap' ? plain('#ffffff', 0.8, 0, { vertexColors: true, side: T.DoubleSide }) : getLeaf(vv.leafTex, vv.blend);
+        inst(world, vv.leaves, lm, mats, { cast: o.cast !== false && o.leafShadow !== false && !vv.blend, colors: cols });
       }
       if (vv.snow) inst(world, vv.snow, getLeaf('snowCard'), mats, { cast: false });
     }
@@ -2936,6 +2991,419 @@ gl_Position = projectionMatrix * mvPosition;`
     const m = o.mat || mat(o.tex || 'rock', { rep: o.rep || 0.5, rough: 0.95, bump: 2 });
     return inst(world, g, m, list.map((q) => M4(q[0], q[1], q[2], q[4] || hh(q[0] * 3 + q[2]) * TAU, q[3], q[5] || 0, q[6] || 0)), { cast: o.cast !== false, colors: o.colors });
   }
+
+  /* ------------------------------------------------------------------ winter broadleaf, far treelines, footprints */
+  /* a card whose base sits at p and which reaches along dir, rolled about that axis */
+  function dirCard(p, dir, roll, w, len) {
+    const g = new T.PlaneGeometry(w, len);
+    g.translate(0, len / 2, 0);
+    g.rotateY(roll);
+    g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().normalize()));
+    g.translate(p.x, p.y, p.z);
+    return g;
+  }
+  TDEF.twigsFine = () => {
+    // a spray of fine winter twigs (512 px ~ 2 m): drawn anti-aliased so it melts into a lacy haze at distance
+    const S = 512, R = W3.rng(57);
+    const { c, g } = card(S);
+    g.lineCap = 'round';
+    const br = (x, y, a, l, w, d) => {
+      const x1 = x + Math.cos(a) * l, y1 = y + Math.sin(a) * l;
+      const v = 40 + R() * 16;
+      g.strokeStyle = rgb(v, v * 0.93, v * 0.88);
+      g.lineWidth = w;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo((x + x1) / 2 + (R() - 0.5) * l * 0.25, (y + y1) / 2 + (R() - 0.5) * l * 0.12, x1, y1);
+      g.stroke();
+      if (d > 0) {
+        const k = d > 4 ? 2 : 2 + (R() < 0.5 ? 1 : 0);
+        for (let i = 0; i < k; i++) {
+          const f = i === k - 1 ? 1 : 0.45 + R() * 0.4;
+          const bx0 = x + (x1 - x) * f, by0 = y + (y1 - y) * f;
+          br(bx0, by0, a + (i === k - 1 ? (R() - 0.5) * 0.4 : (R() < 0.5 ? -1 : 1) * (0.35 + R() * 0.55)), l * (0.62 + R() * 0.16), Math.max(0.7, w * 0.68), d - 1);
+        }
+      }
+    };
+    br(256, 511, -Math.PI / 2 + (R() - 0.5) * 0.1, 120, 5, 6);
+    br(236, 511, -Math.PI / 2 - 0.5, 80, 3, 5);
+    br(276, 511, -Math.PI / 2 + 0.5, 80, 3, 5);
+    return { c, alpha: true };
+  };
+  /* a field tree in winter (oak / lime): a heavy trunk, five or six scaffold limbs that sag and turn up,
+     twigs branching off along each limb, and fine twig cards that read as a grey lace at distance */
+  SP.bare = (seed, o = {}) => {
+    const R = W3.rng(seed);
+    const Hh = (o.h || 12) * (0.9 + R() * 0.2);
+    const wood = [], cards = [], tips = [];
+    const trunkH = Hh * (o.bole || 0.3);
+    const r0 = (o.r || Hh * 0.032) * (0.9 + R() * 0.2);
+    const tp = [], tr = [];
+    const lx = (R() - 0.5) * 0.6, lz = (R() - 0.5) * 0.6;
+    for (let i = 0; i <= 8; i++) {
+      const k = i / 8;
+      tp.push([lx * k * k + Math.sin(k * 5 + seed) * 0.07, k * trunkH, lz * k * k + Math.cos(k * 4 + seed) * 0.07]);
+      tr.push(r0 * (1 - 0.24 * k) * (1 + 0.6 * Math.exp(-k * 18)));
+    }
+    wood.push(tube(tp, tr, 12));
+    const V = (a) => new T.Vector3(a[0], a[1], a[2]);
+    const ctr = new T.Vector3(tp[8][0], trunkH + (Hh - trunkH) * 0.45, tp[8][2]);
+    const ax = new T.Vector3();
+    const deflect = (dir, th, phi) => {
+      const perp = Math.abs(dir.y) < 0.95 ? new T.Vector3(0, 1, 0).cross(dir).normalize() : new T.Vector3(1, 0, 0).cross(dir).normalize();
+      ax.copy(perp).applyAxisAngle(dir, phi);
+      return dir.clone().applyAxisAngle(ax, th);
+    };
+    const limb = (p, dir, len, r, d) => {
+      const n = d >= 3 ? 4 : d >= 1 ? 3 : 2;
+      const pts = [p.clone()], rads = [r];
+      const dd = dir.clone();
+      let q = p.clone();
+      const sag = d >= 3 ? (o.sag == null ? 0.16 : o.sag) : -(o.lift == null ? 0.2 : o.lift);
+      for (let s = 1; s <= n; s++) {
+        dd.y -= (sag / n) * (0.6 + R() * 0.8);
+        dd.x += (R() - 0.5) * 0.28;
+        dd.z += (R() - 0.5) * 0.28;
+        dd.normalize();
+        q = q.clone().addScaledVector(dd, len / n);
+        pts.push(q);
+        rads.push(Math.max(0.006, r * (1 - 0.42 * (s / n))));
+      }
+      wood.push(tube(pts.map((v) => [v.x, v.y, v.z]), rads, d >= 4 ? 9 : d >= 3 ? 7 : d >= 1 ? 5 : 3));
+      if (d <= 0) {
+        tips.push([q, dd.clone(), len]);
+        return;
+      }
+      if (d <= 1) tips.push([pts[1], pts[2].clone().sub(pts[1]).normalize(), len * 0.6]);
+      const kids = d >= 3 ? 3 : 2 + (R() < 0.45 ? 1 : 0);
+      let phi = R() * TAU;
+      for (let c = 0; c < kids; c++) {
+        const last = c === kids - 1;
+        const idx = last ? n : Math.min(n - 1, 1 + Math.floor(R() * (n - 1)));
+        const at = pts[idx];
+        const pd = idx < n ? pts[idx + 1].clone().sub(pts[idx]).normalize() : dd.clone();
+        phi += 2.4 + (R() - 0.5) * 0.5;
+        const th = last ? 0.15 + R() * 0.25 : 0.55 + R() * 0.4;
+        const nd = deflect(pd, th, phi);
+        const out = at.clone().sub(ctr);
+        out.y = 0;
+        if (out.lengthSq() > 1e-4) nd.addScaledVector(out.normalize(), 0.22);
+        nd.y += o.up == null ? 0.16 : o.up;
+        nd.normalize();
+        const rr = rads[idx] * (last ? 0.8 : 0.62);
+        limb(at, nd, len * (last ? 0.74 : 0.6 + R() * 0.14), rr, d - 1);
+      }
+    };
+    const nL = o.limbs || 5;
+    for (let i = 0; i < nL; i++) {
+      const a = (i / nL) * TAU + R() * 0.7;
+      const el = 0.55 + R() * 0.5;
+      const dir = new T.Vector3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el));
+      limb(V(tp[5 + (i % 4)]), dir, Hh * (0.34 + R() * 0.08), r0 * (0.5 + R() * 0.12), o.depth || 4);
+    }
+    limb(V(tp[8]), new T.Vector3((R() - 0.5) * 0.2, 1, (R() - 0.5) * 0.2).normalize(), Hh * 0.32, r0 * 0.55, o.depth || 4);
+    for (const [p, d, len] of tips) {
+      for (let k = 0; k < (o.twigN || 2); k++) {
+        const s = (o.twig || 1.7) * (0.7 + R() * 0.5);
+        const dir = d.clone().add(new T.Vector3((R() - 0.5) * 0.7, 0.2 + R() * 0.35, (R() - 0.5) * 0.7)).normalize();
+        cards.push(dirCard(p.clone().addScaledVector(d, -len * 0.25), dir, R() * TAU, s * 0.85, s));
+      }
+    }
+    const leaves = roundNormals(merge(cards), [ctr.x, ctr.y, ctr.z], 0.8);
+    cardTones(leaves, R, 0.82, 1.08);
+    return { wood: merge(wood), leaves, leafTex: 'twigsFine', bark: 'barkGrey', barkRep: [2, 2], h: Hh, blend: true };
+  };
+
+  /* far treelines: a band of vertical cards carrying painted silhouettes (conifer or bare woods),
+     softened by the scene's own fog — cheap depth for horizons */
+  function treeSil(g, x, base, h, w, v, R, kind) {
+    if (kind === 'broad') {
+      // a summer tree at distance: short trunk, a crown built of overlapping rounded masses
+      g.fillStyle = rgb(v, v * 1.02, v * 0.96);
+      g.fillRect(x - w * 0.03, base - h * 0.4, w * 0.06, h * 0.4);
+      const cy0 = base - h * 0.62, rw = w * 0.5, rh = h * 0.38;
+      for (let k = 0; k < 14; k++) {
+        const a = R() * TAU, d = Math.sqrt(R());
+        const px = x + Math.cos(a) * rw * 0.6 * d, py = cy0 + Math.sin(a) * rh * 0.55 * d;
+        const r = (0.28 + R() * 0.22) * Math.min(rw, rh * 1.6);
+        g.beginPath();
+        g.ellipse(px, py, r, r * 0.85, 0, 0, TAU);
+        g.fill();
+      }
+      return;
+    }
+    if (kind === 'bare') {
+      g.strokeStyle = rgba(v, v, v, 1);
+      g.lineCap = 'round';
+      const br = (bx0, by0, a, l, lw, d) => {
+        const x1 = bx0 + Math.cos(a) * l, y1 = by0 + Math.sin(a) * l;
+        g.lineWidth = lw;
+        g.beginPath();
+        g.moveTo(bx0, by0);
+        g.lineTo(x1, y1);
+        g.stroke();
+        if (d > 0) for (let i = 0; i < 2 + (R() < 0.4 ? 1 : 0); i++) br(x1, y1, a + (R() - 0.5) * 1.1, l * (0.66 + R() * 0.14), Math.max(0.6, lw * 0.66), d - 1);
+      };
+      br(x, base, -Math.PI / 2 + (R() - 0.5) * 0.12, h * 0.34, Math.max(1.2, w * 0.07), 5);
+      return;
+    }
+    g.fillStyle = rgb(v, v * 1.02, v);
+    g.beginPath();
+    g.moveTo(x, base - h);
+    const tiers = 8 + ((R() * 6) | 0);
+    const L = [];
+    for (let k = 1; k <= tiers; k++) {
+      const yy = base - h + (h * k) / tiers;
+      const ww = (w / 2) * Math.pow(k / tiers, 0.9) * (0.75 + R() * 0.5);
+      g.lineTo(x + ww, yy);
+      g.lineTo(x + ww * 0.45, yy + 1.5);
+      L.push([x - ww, yy, x - ww * 0.45]);
+    }
+    g.lineTo(x + w * 0.05, base);
+    g.lineTo(x - w * 0.05, base);
+    for (let k = L.length - 1; k >= 0; k--) {
+      g.lineTo(L[k][2], L[k][1] + 1.5);
+      g.lineTo(L[k][0], L[k][1]);
+    }
+    g.closePath();
+    g.fill();
+  }
+  function treelineTex(kind, seed) {
+    const W = 1024, H = 256, R = W3.rng(seed);
+    const { c, g } = card(W, H);
+    const n = kind === 'bare' ? 70 : kind === 'broad' ? 46 : 130;
+    const items = [];
+    for (let i = 0; i < n; i++) items.push([R() * W, H * (kind === 'bare' ? 0.5 + R() * 0.45 : kind === 'broad' ? 0.45 + R() * 0.5 : 0.3 + R() * 0.65), R()]);
+    items.sort((a, b) => a[1] - b[1]);
+    for (const [x, h, r] of items) {
+      const v = 26 + r * 22;
+      const w = kind === 'bare' ? h * 0.8 : kind === 'broad' ? h * (0.7 + r * 0.4) : h * (0.2 + r * 0.1);
+      for (const off of [-W, 0, W]) if (x + off > -w && x + off < W + w) treeSil(g, x + off, H, h, w, v, W3.rng(seed * 7 + ((x * 13) | 0)), kind);
+    }
+    g.fillStyle = rgb(30, 31, 30);
+    g.fillRect(0, H - (kind === 'bare' ? 8 : 14), W, 14);
+    return { c, alpha: true };
+  }
+  TDEF.treelineConifer = () => treelineTex('conifer', 401);
+  TDEF.treelineBare = () => treelineTex('bare', 402);
+  TDEF.treelineBroad = () => treelineTex('broad', 403);
+  /* pts: [[x,z],...] along the edge of the wood; h: height of the card in metres; tileW: metres per texture repeat */
+  function treeline(world, pts, o = {}) {
+    const t = tex(o.kind === 'bare' ? 'treelineBare' : o.kind === 'broad' ? 'treelineBroad' : 'treelineConifer');
+    const h = o.h || 22, tileW = o.tileW || h * 4;
+    const pos = [], uv = [], idx = [];
+    let along = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const [x, z] = pts[i];
+      if (i > 0) along += Math.hypot(x - pts[i - 1][0], z - pts[i - 1][1]);
+      const y = (o.y != null ? o.y : world.height ? world.height(x, z) : 0) - (o.sink || 1);
+      pos.push(x, y, z, x, y + h, z);
+      uv.push(along / tileW + (o.shift || 0), 0, along / tileW + (o.shift || 0), 1);
+      if (i > 0) {
+        const a = (i - 1) * 2;
+        idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+      }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    const map = t.map.clone();
+    map.wrapS = T.RepeatWrapping;
+    map.wrapT = T.ClampToEdgeWrapping;
+    map.needsUpdate = true;
+    const m = new T.MeshBasicMaterial({ map, color: new T.Color(o.color || '#2a2e30'), alphaTest: o.kind === 'bare' ? 0.02 : 0.45, transparent: o.kind === 'bare', depthWrite: o.kind !== 'bare', side: T.DoubleSide });
+    return add(world, g, m, { cast: false, receive: false });
+  }
+  /* an arc of treeline around a centre, from angle a0 to a1 (radians, 0 = -z) */
+  function treeArc(world, cx, cz, rad, a0, a1, o = {}) {
+    const pts = [];
+    const n = Math.max(4, Math.ceil((Math.abs(a1 - a0) * rad) / 20));
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + ((a1 - a0) * i) / n;
+      const rr = rad * (1 + (hh(i * 3.7 + rad) - 0.5) * (o.jitter || 0.08));
+      pts.push([cx + Math.sin(a) * rr, cz - Math.cos(a) * rr]);
+    }
+    return treeline(world, pts, o);
+  }
+
+  /* footprints: a multiply decal of many overlapping boot prints (white = untouched snow) laid along a path */
+  TDEF.trampled = () => {
+    const W = 512, H = 1024, R = W3.rng(77);
+    const c = cv(W, H), g = c.getContext('2d');
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, W, H);
+    // compacted snow down the middle of the band
+    for (let i = 0; i < 60; i++) {
+      const x = W / 2 + (R() - 0.5) * W * 0.5, y = R() * H;
+      const gr = g.createRadialGradient(x, y, 0, x, y, 60 + R() * 60);
+      gr.addColorStop(0, 'rgba(214,220,230,0.35)');
+      gr.addColorStop(1, 'rgba(214,220,230,0)');
+      g.fillStyle = gr;
+      for (const off of [-H, 0, H]) g.fillRect(x - 130, y - 130 + off, 260, 260);
+    }
+    g.globalCompositeOperation = 'multiply';
+    const print = (x, y, a, s, deep) => {
+      g.save();
+      g.translate(x, y);
+      g.rotate(a);
+      const L = 52 * s, Wd = 19 * s;
+      const col = (k) => {
+        const v = 255 - (255 - [168, 176, 192][k]) * deep;
+        return v | 0;
+      };
+      const gr = g.createRadialGradient(0, -L * 0.12, 0, 0, -L * 0.12, L * 0.55);
+      gr.addColorStop(0, `rgb(${col(0)},${col(1)},${col(2)})`);
+      gr.addColorStop(0.75, `rgb(${col(0) + 20},${col(1) + 18},${col(2) + 14})`);
+      gr.addColorStop(1, 'rgb(255,255,255)');
+      g.fillStyle = gr;
+      g.beginPath();
+      g.ellipse(0, -L * 0.14, Wd * 0.55, L * 0.36, 0, 0, TAU);
+      g.fill();
+      g.beginPath();
+      g.ellipse(0, L * 0.32, Wd * 0.45, L * 0.17, 0, 0, TAU);
+      g.fill();
+      // the toe pushes deepest
+      g.fillStyle = `rgba(${col(0) - 12},${col(1) - 12},${col(2) - 8},0.5)`;
+      g.beginPath();
+      g.ellipse(0, -L * 0.4, Wd * 0.4, L * 0.1, 0, 0, TAU);
+      g.fill();
+      g.restore();
+    };
+    for (let i = 0; i < 420; i++) {
+      const u = (R() + R() + R()) / 3;
+      const x = W * (0.08 + u * 0.84), y = R() * H;
+      const a = (R() - 0.5) * 0.5 + (R() < 0.08 ? Math.PI : 0);
+      const s = 0.85 + R() * 0.3, deep = (0.55 + R() * 0.45) * (1 - Math.abs(u - 0.5) * 0.9);
+      for (const off of [-H, 0, H]) if (y + off > -60 && y + off < H + 60) print(x, y + off, a, s, deep);
+    }
+    return { c, alpha: false };
+  };
+  /* a decal ribbon following [[x,z],...]: w wide, tile metres per texture repeat, fading to nothing toward the end */
+  function trackDecal(world, pts, o = {}) {
+    const w = o.w || 3, tile = o.tile || w * 2;
+    const pos = [], uv = [], col = [], idx = [];
+    let along = 0;
+    const total = pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[Math.min(pts.length - 1, i + 1)], pr = pts[Math.max(0, i - 1)];
+      if (i > 0) along += Math.hypot(p[0] - pr[0], p[1] - pr[1]);
+      const dx = q[0] - pr[0], dz = q[1] - pr[1], L = Math.hypot(dx, dz) || 1;
+      const nx = -dz / L, nz = dx / L;
+      const f = along / total;
+      const k = clamp((o.fade0 == null ? 0 : o.fade0) + f * (o.fade == null ? 1 : o.fade));
+      for (const s of [-1, 1]) {
+        const x = p[0] + nx * s * w * 0.5, z = p[1] + nz * s * w * 0.5;
+        pos.push(x, (world.height ? world.height(x, z) : 0) + (o.lift || 0.02), z);
+        uv.push(0.5 + (s * w) / (2 * (o.texW || 3)), along / (o.texL || 6));
+        col.push(k, k, k);
+      }
+      if (i > 0) {
+        const a = (i - 1) * 2;
+        idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+      }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    // colour = mix(print, white, k): done in the shader by adding k to the texture
+    const map = tex(o.tex || 'trampled').map.clone();
+    map.needsUpdate = true;
+    const m = new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: true, blending: T.MultiplyBlending, premultipliedAlpha: true, polygonOffset: true, polygonOffsetFactor: -2, vertexColors: true });
+    m.onBeforeCompile = (sh) => {
+      // multiply decal: fades to white (no effect) along the path and with the scene's fog
+      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = mix( clamp( 1.0 - ( 1.0 - diffuseColor.rgb ) * ' + (o.strength || 1).toFixed(2) + ', 0.0, 1.0 ), vec3( 1.0 ), vColor.r );').replace(
+        '#include <fog_fragment>',
+        `#ifdef USE_FOG
+#ifdef FOG_EXP2
+  float fogF = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
+#else
+  float fogF = smoothstep( fogNear, fogFar, vFogDepth );
+#endif
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, vec3( 1.0 ), clamp( fogF * ${(o.fogK || 1.8).toFixed(2)}, 0.0, 1.0 ) );
+#endif`
+      );
+    };
+    m.customProgramCacheKey = () => 'mem3d-decal-fade' + (o.fogK || 1.8) + '-' + (o.strength || 1);
+    m.userData.mPatched = true;
+    return add(world, g, m, { cast: false, receive: false });
+  }
+  /* a ploughed field under the first thin snow: eight furrows per 5.6 m tile, earth showing on the ridges */
+  TDEF.snowFurrows = () => {
+    const S = 1024, R = W3.rng(91);
+    const c = cv(S), g = c.getContext('2d');
+    const h = cv(S), gh = h.getContext('2d');
+    const ridge = (n, u) => 0.5 + 0.5 * Math.cos(u * TAU * 8 + (n - 0.5) * 2.2);
+    noiseLayer(g, S, { res: 512, P: 6, oct: 4, seed: 91, ramp: (n, u) => {
+      const r = ridge(n, u);
+      const e = sstep(0.6, 0.92, r * (0.5 + n * 0.75)) * 0.85;
+      const s = 206 + n * 44 - (1 - r) * 14;
+      return [lerp(s, 84 + n * 30, e), lerp(s + 5, 76 + n * 26, e), lerp(s + 14, 68 + n * 22, e)];
+    } });
+    noiseLayer(gh, S, { res: 512, P: 6, oct: 4, seed: 91, ramp: (n, u) => {
+      const v = 60 + ridge(n, u) * 140 + n * 50;
+      return [v, v, v];
+    } });
+    specks(g, S, R, 5000, '60,52,44', 0.1, 0.4, 1, 3);
+    specks(g, S, R, 3000, '255,255,255', 0.15, 0.5, 1, 2);
+    return { c, h };
+  };
+  /* dry stalks and seed heads standing out of the snow */
+  TDEF.stalks = () => {
+    const S = 256, R = W3.rng(93);
+    const { c, g } = card(S);
+    g.lineCap = 'round';
+    for (let i = 0; i < 34; i++) {
+      const x0 = 20 + R() * 216, hgt = 70 + R() * 180, lean = (R() - 0.5) * 0.5, bend = (R() - 0.5) * 40;
+      const v = 120 + R() * 70;
+      g.strokeStyle = rgb(v, v * 0.88, v * 0.66);
+      g.lineWidth = 1.1 + R() * 1.4;
+      const x1 = x0 + Math.sin(lean) * hgt, y1 = 256 - Math.cos(lean) * hgt;
+      g.beginPath();
+      g.moveTo(x0, 256);
+      g.quadraticCurveTo((x0 + x1) / 2 + bend, (256 + y1) / 2, x1, y1);
+      g.stroke();
+      if (R() < 0.35) {
+        g.fillStyle = rgb(v * 0.8, v * 0.7, v * 0.5);
+        g.beginPath();
+        g.ellipse(x1, y1 + 6, 2.2, 8, lean, 0, TAU);
+        g.fill();
+      }
+    }
+    return { c, alpha: true };
+  };
+  /* earth thrown up onto the snow around a hole: dark clods and crumbs thinning outward (white = untouched) */
+  TDEF.spoil = () => {
+    const S = 512, R = W3.rng(97);
+    const c = cv(S), g = c.getContext('2d');
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, S, S);
+    g.globalCompositeOperation = 'multiply';
+    for (let i = 0; i < 40; i++) {
+      const a = R() * TAU, r = Math.abs((R() + R() - 1) * 120) + 40;
+      const x = S / 2 + Math.cos(a) * r, y = S / 2 + Math.sin(a) * r;
+      const gr = g.createRadialGradient(x, y, 0, x, y, 30 + R() * 50);
+      gr.addColorStop(0, 'rgba(150,140,130,0.6)');
+      gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr;
+      g.fillRect(x - 90, y - 90, 180, 180);
+    }
+    for (let i = 0; i < 900; i++) {
+      const a = R() * TAU, r = Math.abs((R() + R() + R() - 1.5) * 150) + 50;
+      const x = S / 2 + Math.cos(a) * r, y = S / 2 + Math.sin(a) * r * 0.9;
+      const v = 50 + R() * 50, sz = (1.5 + R() * 7) * (1.2 - r / 300);
+      if (sz <= 0.3) continue;
+      g.fillStyle = rgb(v + 20, v + 8, v);
+      g.beginPath();
+      g.ellipse(x, y, sz, sz * (0.5 + R() * 0.5), R() * 3, 0, TAU);
+      g.fill();
+    }
+    return { c };
+  };
 
   /* ------------------------------------------------------------------ architecture */
   /* a wall panel in XY (x 0..w, y 0..top) extruded to z = depth, with openings (rect or arched) */
@@ -3431,7 +3899,7 @@ gl_Position = projectionMatrix * mvPosition;`
       g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
       g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
       g.computeVertexNormals();
-      add(world, g, o.railMat || new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.7, envMap: o.env || null, envMapIntensity: 0.5 }), { cast: true });
+      add(world, g, o.railMat || new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.7, envMap: o.env || null, envMapIntensity: 0.34 }), { cast: true });
     }
     return { curve, L, frames, railY, yTop };
   }
@@ -3800,13 +4268,13 @@ gl_Position = projectionMatrix * mvPosition;`
     const ph = [R() * 5, R() * 5];
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const n = 1 + (W3.fbm(x * 5 + ph[0], y * 5 + z * 4 + ph[1], 3) - 0.5) * 0.45 + Math.sin(Math.atan2(z, x) * 5 + y * 8) * 0.04;
+      const n = 1 + (W3.fbm(x * 5 + ph[0], y * 5 + z * 4 + ph[1], 3) - 0.5) * 0.28 + Math.sin(Math.atan2(z, x) * 7 + y * 6) * 0.05 * sstep(-0.2 * s, 0.6 * s, y);
       p.setXYZ(i, x * n * 1.15, Math.max(y * n * 0.72, -s * 0.5), z * n);
     }
     const g2 = boxUV(toNI(geo), 2);
     g2.computeVertexNormals();
     tint(g2, o.col || '#6a5a4a');
-    const cm = mat('cloth', { rep: 3, rough: 0.95, vc: true });
+    const cm = mat(o.tex || 'cloth', { rep: o.tex ? 2 : 3, rough: 0.95, vc: true });
     add(null, g2, cm, { parent: g, pos: [0, s * 0.5, 0] });
     // the knot and its ears
     const k = [toNI(new T.SphereGeometry(s * 0.16, 8, 6).translate(0, s * 1.05, 0))];
@@ -3938,13 +4406,15 @@ gl_Position = projectionMatrix * mvPosition;`
     if (kind === 'm33')
       prof = [[0.001, 0.165], [0.05, 0.16], [0.09, 0.145], [0.118, 0.118], [0.132, 0.08], [0.138, 0.03], [0.142, 0.0], [0.154, -0.018], [0.15, -0.02]];
     else prof = [[0.001, 0.105], [0.05, 0.102], [0.088, 0.09], [0.112, 0.068], [0.124, 0.04], [0.128, 0.022], [0.17, 0.004], [0.182, -0.004], [0.18, -0.008]];
-    const pts = prof.map(([r, y]) => new T.Vector2(r, y));
+    // rim first, crown last: the lathe's outer surface then faces outward (outward normals keep the
+    // shadow normal-bias from pushing the lookup inside the shell and self-shadowing it)
+    const pts = prof.map(([r, y]) => new T.Vector2(r, y)).reverse();
     const lg = new T.LatheGeometry(pts, 36);
     if (kind === 'brodie') lg.scale(1, 1, 0.9);
     lg.computeVertexNormals();
     const geo = boxUV(toNI(lg), 6);
     tint(geo, o.col || (kind === 'm33' ? '#5a5e4e' : '#4e4a38'));
-    const m = mat('concrete', { rep: 4, rough: 0.75, bump: 0.5, vc: true, side: T.DoubleSide });
+    const m = mat('concrete', { rep: 14, rough: o.rough || 0.75, bump: 0.3, vc: true, side: T.DoubleSide, env: o.env, envI: o.envI });
     add(null, geo, m, { parent: g, pos: [0, 0.02, 0] });
     // chin strap lying loose
     const st = tube([[-0.1, 0.02, 0.06], [0, 0.005, 0.2], [0.08, 0.004, 0.24], [0.14, 0.004, 0.2]], [0.006, 0.006, 0.006, 0.006], 4);
@@ -3970,18 +4440,24 @@ gl_Position = projectionMatrix * mvPosition;`
     }
     if (o.name) {
       cg.fillStyle = '#1a1612';
-      cg.font = '700 26px "Source Sans 3", Arial, sans-serif';
+      // on the white sections, along the top of the tube (v = 0.25)
+      cg.font = '700 22px "Source Sans 3", Arial, sans-serif';
       cg.textAlign = 'center';
       cg.textBaseline = 'middle';
-      cg.fillText(o.name, 64 + 32, 34);
-      cg.fillText(o.name, 320 + 32, 34);
+      for (const x of [96, 352]) {
+        cg.save();
+        cg.translate(x, 47);
+        cg.scale(0.62, 1);
+        cg.fillText(o.name, 0, 0);
+        cg.restore();
+      }
     }
     const R2 = W3.rng(4);
     for (let i = 0; i < 900; i++) {
       cg.fillStyle = `rgba(40,30,20,${R2() * 0.25})`;
       cg.fillRect(R2() * 512, R2() * 64, 1 + R2() * 4, 1 + R2() * 3);
     }
-    const t = new T.CanvasTexture(c);
+    const t = ownTex(c);
     t.colorSpace = T.SRGBColorSpace;
     const tor = new T.TorusGeometry(0.34, 0.075, 12, 40);
     // map u around the ring, v around the tube
@@ -4059,9 +4535,9 @@ gl_Position = projectionMatrix * mvPosition;`
     add(null, tint(pw, '#e0dcd2'), cloth, { parent: g, pos: [-L / 2 + 0.3, 0.62, 0] });
     // folded blanket at the foot, grey with two stripes
     const bl = roundedBoxGeo(0.5, 0.1, Wd - 0.12, 0.03, 2);
-    add(null, tint(bl, o.blanket || '#6a6a66'), cloth, { parent: g, pos: [L / 2 - 0.4, 0.63, 0] });
+    add(null, tint(bl, o.blanket || '#aaa69c'), cloth, { parent: g, pos: [L / 2 - 0.4, 0.63, 0] });
     const stp = merge([bx(0.03, 0.105, Wd - 0.1, L / 2 - 0.55, 0.63, 0), bx(0.03, 0.105, Wd - 0.1, L / 2 - 0.25, 0.63, 0)]);
-    add(null, tint(stp, '#3a3a38'), cloth, { parent: g });
+    add(null, tint(stp, '#5e5a52'), cloth, { parent: g });
     g.userData = { L, Wd };
     return g;
   }
@@ -4281,7 +4757,7 @@ gl_Position = projectionMatrix * mvPosition;`
     const world = mkWorld({
       fov: winter ? 36 : 30,
       fog: winter ? '#687078' : graves ? '#7e8486' : '#6e665c',
-      fogD: winter ? 0.024 : graves ? 0.016 : 0.013,
+      fogD: winter ? 0.024 : graves ? 0.013 : 0.013,
       hfD: winter ? 0.02 : graves ? 0.05 : 0.05,
       hfK: 0.35,
       hfB: 0,
@@ -4316,8 +4792,8 @@ gl_Position = projectionMatrix * mvPosition;`
         ]
       : graves
         ? [
-            { p: [-7.5, 1.6, 9.5], l: [3, 1.3, -6] },
-            { p: [-5.2, 1.55, 5.2], l: [4.2, 1.6, -6] },
+            { p: [-4.4, 1.5, 5.6], l: [3.5, 2.3, -4.8] },
+            { p: [-2.4, 1.45, 2.8], l: [3.8, 2.4, -5.4] },
           ]
         : [
             { p: [trackX(7) + 0.2, 1.15, 7], l: [trackX(-40), 1.9, -40] },
@@ -4446,7 +4922,7 @@ gl_Position = projectionMatrix * mvPosition;`
     }
     if (graves) {
       // fresh sand mounds in the clearing, and a birch cross
-      const sandM = mat('sand', { rep: 0.4, rough: 0.95, bump: 1.4, color: '#e8dcc0' });
+      const sandM = mat('sand', { rep: 0.4, rough: 0.95, bump: 1.4, color: '#f4e6c8' });
       const mounds = [[clear[0] - 2.5, clear[1] + 2, 6.5, 2.2, 0.75, 0.1], [clear[0] + 4, clear[1] - 2, 8, 2.6, 0.9, -0.2], [clear[0] - 5, clear[1] - 5, 5, 2, 0.6, 0.35], [clear[0] + 1, clear[1] - 8, 7, 2.4, 0.7, 0.05]];
       for (const [mx, mz, len, wid, mh, ang] of mounds) {
         const g = new T.PlaneGeometry(len * 1.4, wid * 1.6, 40, 20);
@@ -4469,7 +4945,7 @@ gl_Position = projectionMatrix * mvPosition;`
       const [cx, cz] = [clear[0] - 1.5, clear[1] + 2.2];
       const cy0 = hgt(cx, cz) + 0.72;
       const bark = mat('barkBirch', { rep: [1 / 0.6, 1 / 0.6], rough: 0.8, bump: 1.5 });
-      const cr = merge([tube([[0, -0.6, 0], [0.03, 1.6, 0], [0, 3.9, 0.01]], [0.085, 0.078, 0.07], 9), tube([[-1.0, 2.75, 0.09], [0, 2.8, 0.09], [1.0, 2.72, 0.09]], [0.065, 0.066, 0.058], 9)]);
+      const cr = merge([tube([[0, -0.6, 0], [0.03, 1.6, 0], [0, 3.9, 0.01]], [0.11, 0.1, 0.09], 10), tube([[-1.1, 2.75, 0.11], [0, 2.8, 0.11], [1.1, 2.72, 0.11]], [0.085, 0.086, 0.078], 10), cyAB([-0.12, 2.62, 0.02], [0.12, 2.9, 0.2], 0.012, 0.012, 4), cyAB([0.12, 2.62, 0.02], [-0.12, 2.9, 0.2], 0.012, 0.012, 4)]);
       const cm = add(world, cr, bark, { pos: [cx, cy0, cz] });
       cm.rotation.y = 0.35;
       cm.rotation.z = 0.03;
@@ -4488,7 +4964,7 @@ gl_Position = projectionMatrix * mvPosition;`
       beams(world, list, { color: '#ffc890', fadeA: 0.05, fadeB: 0.75 });
       mist(world, { area: [-60, 60, -100, 0], y: 0.2, dy: 1.4, size: 9, color: '#9a8c7a', alpha: 0.2, count: 60, drift: [0.25, 0.02], ground: hgt, near: 5 });
     } else if (graves) {
-      mist(world, { area: [-40, 50, -70, 5], y: 0.2, dy: 1.6, size: 10, color: '#a0a4a6', alpha: 0.2, count: 60, drift: [0.2, 0.03], ground: hgt, near: 5 });
+      mist(world, { area: [-40, 50, -70, 5], y: 0.2, dy: 1.4, size: 10, color: '#a0a4a6', alpha: 0.13, count: 50, drift: [0.2, 0.03], ground: hgt, near: 7 });
     } else {
       snowfall(world, { count: 3000, box: 24, height: 16, speed: 0.8, size: 0.03, color: '#dde2ea', alpha: 0.85, wind: [0.4, -0.3] });
       mist(world, { area: [-50, 50, -100, 0], y: 0.4, dy: 2, size: 12, color: '#7a8088', alpha: 0.18, count: 40, drift: [0.3, 0.05], ground: hgt, near: 6 });
@@ -4612,11 +5088,12 @@ gl_Position = projectionMatrix * mvPosition;`
   B.ramp = (P) => {
     const R = W3.rng(P.seed);
     const world = mkWorld({ fov: 30, fog: '#8a8c86', fogD: 0.0042, hfD: 0.03, hfK: 0.55, hfB: 0, sky: '#c0c4c4', gnd: '#5a5a48', hemi: 1.5, near: 0.15 });
-    const sunDir = [-0.3, 0.3, -1];
-    sky(world, { zen: '#5a6268', hor: '#9c9c94', sunDir, sunCol: '#ffe2b8', glow: 0.5, cLit: '#a8a8a0', cDark: '#6a6e70', cov: 0.8, seed: 11, haze: 0.2 });
-    sunLight(world, sunDir, '#ffe0bc', 1.9, { shadow: true, extent: 60, at: [0, 0, 20], map: 2048 });
-    fogGlow(world, sunDir, '#5a4c38', 6);
-    sunLight(world, [0.2, 0.35, 1], '#9aa6b4', 0.55, {}); // skylight from the open side behind the camera
+    // early light low from behind the camera and to the left: it rakes across the brick of the long front
+    const sunDir = [-0.55, 0.3, 0.78];
+    sky(world, { zen: '#586068', hor: '#9a9c98', sunDir, sunCol: '#ffe2b8', glow: 0.4, cLit: '#b0aea6', cDark: '#666a6e', cov: 0.75, seed: 11, haze: 0.2 });
+    sunLight(world, sunDir, '#ffe2c0', 2.3, { shadow: true, extent: 60, at: [0, 0, 20], map: 2048 });
+    fogGlow(world, sunDir, '#4a4032', 5);
+    sunLight(world, [0.3, 0.35, 1], '#9aa6b4', 0.3, {}); // skylight from the open side behind the camera
     const env = envMap('ramp', '#8a9098', '#d8d6cc', '#4a4a40');
     // ground: meadow and packed earth
     const hgt = (x, z) => (W3.fbm(x * 0.02, z * 0.02, 3) - 0.5) * 0.8 * sstep(8, 40, Math.abs(x)) + (W3.fbm(x * 0.3, z * 0.3, 2) - 0.5) * 0.08;
@@ -4788,7 +5265,7 @@ gl_Position = projectionMatrix * mvPosition;`
     };
     hand(((3 + 15 / 60) / 12) * TAU, 62, 9);
     hand((15 / 60) * TAU, 96, 5);
-    const ct = new T.CanvasTexture(cc);
+    const ct = ownTex(cc);
     ct.colorSpace = T.SRGBColorSpace;
     const clock = new T.Mesh(new T.CircleGeometry(0.75, 32), new T.MeshStandardMaterial({ map: ct, roughness: 0.6 }));
     clock.position.set(0, 7.9, TD / 2 + 0.02);
@@ -4815,7 +5292,7 @@ gl_Position = projectionMatrix * mvPosition;`
       gg.fillRect(x - 2, 8, 5, 72);
       gg.fillRect(x - 2, 176, 5, 72);
     }
-    const gt = new T.CanvasTexture(gc);
+    const gt = ownTex(gc);
     gt.colorSpace = T.SRGBColorSpace;
     const top = new T.Mesh(new T.PlaneGeometry(3.7, 0.92), new T.MeshStandardMaterial({ map: gt, transparent: true, alphaTest: 0.4, roughness: 0.6, metalness: 0.5, side: T.DoubleSide }));
     top.position.set(0, 2.9, TD / 2 - 0.25);
@@ -4838,7 +5315,7 @@ gl_Position = projectionMatrix * mvPosition;`
     const world = mkWorld({
       fov: buch ? 34 : 32,
       fog: snow ? '#9aa0a6' : fire ? '#4a4648' : maj ? '#a8a294' : buch ? '#9aa0a0' : '#7c8084',
-      fogD: snow ? 0.011 : fire ? 0.008 : maj ? 0.0075 : buch ? 0.006 : 0.011,
+      fogD: snow ? 0.011 : fire ? 0.0055 : maj ? 0.0075 : buch ? 0.0095 : 0.011,
       hfD: snow ? 0.02 : fire ? 0.012 : maj ? 0.008 : buch ? 0.006 : 0.03,
       hfK: 0.35,
       sky: snow ? '#b8c0c8' : fire ? '#6a6068' : maj ? '#c8c4b8' : buch ? '#b8c4cc' : '#9aa2aa',
@@ -4849,7 +5326,7 @@ gl_Position = projectionMatrix * mvPosition;`
     sky(world, snow
       ? { zen: '#5e666e', hor: '#9aa0a6', cLit: '#9aa2aa', cDark: '#6a7278', cov: 0.95, seed: 3, haze: 0.2 }
       : fire
-        ? { zen: '#1e1c22', hor: '#4a4448', cLit: '#5a5054', cDark: '#282428', cov: 0.9, seed: 4, haze: 0.15, glowDir: [0.25, 0, -1], glowCol: '#8a3a18', glowPow: 18 }
+        ? { zen: '#1e1c22', hor: '#4a4448', cLit: '#5a5054', cDark: '#282428', cov: 0.9, seed: 4, haze: 0.15, glowDir: [0.55, 0.04, -0.83], glowCol: '#a8481c', glowPow: 7 }
         : maj
           ? { zen: '#6a7480', hor: '#c8c0ac', sunDir, sunCol: '#fff0d0', glow: 0.8, disc: 0, cLit: '#d8d0c0', cDark: '#9a9a94', cov: 0.35, seed: 5, haze: 0.18 }
           : buch
@@ -4863,12 +5340,12 @@ gl_Position = projectionMatrix * mvPosition;`
       fogGlow(world, sunDir, '#4a4a40', 4);
     } else if (fire) {
       sunLight(world, [0.2, 0.6, 0.5], '#7a8090', 0.25, {});
-      fogGlow(world, [0.25, 0.05, -1], '#8a3a14', 10);
+      fogGlow(world, [0.55, 0.05, -0.83], '#9a4216', 7);
     } else {
       sunLight(world, sunDir, snow ? '#d8dee6' : '#c8ccd4', snow ? 0.7 : 0.6, { shadow: true, extent: 40, at: [4, 0, -12], map: 1024 });
       fogGlow(world, sunDir, '#2a2e32', 4);
     }
-    const env = envMap('camp' + v, '#6a7078', '#a8acb0', '#3a3834');
+    const env = fire ? envMap('campfire', '#1e1c22', '#7a4430', '#141214') : envMap('camp' + v, '#6a7078', '#a8acb0', '#3a3834');
     const hgt = (x, z) => (W3.fbm(x * 0.03, z * 0.03, 3) - 0.5) * 0.6 + (W3.fbm(x * 0.4, z * 0.4, 2) - 0.5) * (snow ? 0.12 : 0.08);
     const gtex = snow ? 'snow' : maj ? 'dryGround' : buch ? 'gravel' : 'mud';
     terrain(world, {
@@ -4916,13 +5393,13 @@ gl_Position = projectionMatrix * mvPosition;`
       for (const s of [-1, 1]) campFence(world, [[s * gate.userData.wingEnd, -3], [s * 150, -3]], { double: false, gap: 3.2, inside: s > 0 ? -1 : 1, lampEvery: 3 });
       const tw = bake(towerGroup({ h: 7, col: '#7a6e62', cw: 3, roofH: 1.2 }));
       instParts(world, tw, [M4(-60, 0, -1, 0.1), M4(62, 0, -1, -0.05), M4(-120, 0, -1, 0)]);
-      // beech forest beyond, fresh spring leaves
+      // the beech wood on the Ettersberg, still bare in mid-April
       const trees = [];
-      for (let i = 0; i < 70; i++) {
-        const x = (R() - 0.5) * 260, z = -22 - R() * 60;
-        trees.push([x, z, 1.0 + R() * 0.5]);
+      for (let i = 0; i < 46; i++) {
+        const x = (R() - 0.5) * 260, z = -30 - R() * 80;
+        trees.push([x, z, 0.9 + R() * 0.4]);
       }
-      plant(world, 'broad', trees, { seed: 31, h: 20, leaf: 'leafSummer', leafTint: '#b8c890', card: 2.6, bole: 0.4, depth: 4, variants: 3, cast: false });
+      plant(world, 'bare', trees, { seed: 31, h: 24, bole: 0.42, limbs: 5, sag: 0.02, lift: 0.3, up: 0.45, twig: 2.4, twigN: 3, leafTint: '#c4ccb4', barkTint: '#b8b8b4', variants: 3, cast: false, windAmp: 0.04 });
       // the roll-call square edges: kerb stones and a few lamp posts
       const lp = [];
       for (const x of [-18, 18]) lp.push(merge([cy(0.1, 0.08, 6, 8), bx(0.9, 0.08, 0.08, 0.4, 6, 0)]).translate(x, 0, 12));
@@ -4948,14 +5425,14 @@ gl_Position = projectionMatrix * mvPosition;`
       if (wood) woodpile(world, -9, -6, { len: 5, w: 2, layers: 12, seed: 6, tarp: false });
       if (fire) {
         // the burning building is hidden behind the barracks: its smoke, glow and sparks rise above them
-        const src = [60, 0, -95];
+        const src = [46, 0, -58];
         smokeCols(world, [
-          { x: src[0], y: 5, z: src[2], size: 12, rise: 85, life: 20, dark: 0.07, lit: 1.3, alpha: 0.92, spread: 3.4, topLit: 0.2 },
-          { x: src[0] + 9, y: 4, z: src[2] - 6, size: 9, rise: 65, life: 16, dark: 0.08, lit: 1.1, alpha: 0.88, spread: 3, topLit: 0.2 },
-          { x: src[0] - 7, y: 4, z: src[2] + 3, size: 8, rise: 50, life: 14, dark: 0.08, lit: 1.0, alpha: 0.85, spread: 2.6, topLit: 0.2 },
-        ], { per: 44, wind: [2.2, 0, -0.5], lit: '#ff6420', top: '#4a4040' });
+          { x: src[0], y: 5, z: src[2], size: 13, rise: 90, life: 20, dark: 0.04, lit: 0.9, alpha: 0.96, spread: 3.4, topLit: 0.12 },
+          { x: src[0] + 9, y: 4, z: src[2] - 6, size: 10, rise: 70, life: 16, dark: 0.045, lit: 0.8, alpha: 0.92, spread: 3, topLit: 0.12 },
+          { x: src[0] - 7, y: 4, z: src[2] + 3, size: 9, rise: 55, life: 14, dark: 0.05, lit: 0.7, alpha: 0.9, spread: 2.6, topLit: 0.12 },
+        ], { per: 60, wind: [2.2, 0, -0.5], lit: '#ff5a18', top: '#3a3232' });
         embers(world, { area: [src[0] - 8, src[0] + 8, src[2] - 8, src[2] + 4], y: 4, rise: 22, count: 180, size: 0.14, wind: 1.2 });
-        glows(world, [{ x: src[0], y: 1, z: src[2], s: 34, c: [1.3, 0.42, 0.1], a: 0.35 }, { x: src[0] - 14, y: 1, z: src[2] + 4, s: 26, c: [1.2, 0.38, 0.1], a: 0.25 }, { x: src[0] + 14, y: 1, z: src[2] - 3, s: 26, c: [1.2, 0.38, 0.1], a: 0.25 }]);
+        glows(world, [{ x: src[0], y: 6, z: src[2], s: 30, c: [1.2, 0.36, 0.08], a: 0.2 }, { x: src[0] - 14, y: 5, z: src[2] + 4, s: 22, c: [1.1, 0.32, 0.08], a: 0.14 }, { x: src[0] + 14, y: 5, z: src[2] - 3, s: 22, c: [1.1, 0.32, 0.08], a: 0.14 }]);
         const fl = lamp(world, [src[0], 6, src[2] + 8], '#ff7a30', 0.9, 40);
         world.on((t) => (fl.intensity = 0.9 * 1600 * (0.85 + 0.15 * Math.sin(t * 7) * Math.sin(t * 3.3))));
         // lamps along the fence are lit at dusk
@@ -4986,7 +5463,7 @@ gl_Position = projectionMatrix * mvPosition;`
     const R = W3.rng(P.seed);
     const world = mkWorld({
       fov: 32,
-      fog: war ? '#9a9486' : sal ? '#9aa2a8' : '#a4a8aa',
+      fog: war ? '#86827a' : sal ? '#9aa2a8' : '#a4a8aa',
       fogD: war ? 0.0065 : sal ? 0.0009 : 0.014,
       hfD: war ? 0.006 : sal ? 0.004 : 0.05,
       hfK: fos ? 0.3 : 0.2,
@@ -4995,9 +5472,9 @@ gl_Position = projectionMatrix * mvPosition;`
       hemi: war ? 0.95 : sal ? 1.0 : 1.35,
     });
     const sunDir = war ? [-0.5, 0.85, 0.3] : sal ? [-0.85, 0.2, -0.55] : [0.2, 0.3, -1];
-    if (war) sky(world, { zen: '#6a7684', hor: '#c8bca4', sunDir, sunCol: '#fff0d0', glow: 0.8, cLit: '#d8d0c0', cDark: '#9a9890', cov: 0.3, seed: 12, haze: 0.2 });
-    else if (sal) sky(world, { zen: '#4a6078', hor: '#c0bcb0', sunDir, sunCol: '#ffd8a8', glow: 1.0, disc: 0.4, cLit: '#e0d4c4', cDark: '#7a8490', cov: 0.45, seed: 13, haze: 0.12 });
-    else sky(world, { zen: '#8a9096', hor: '#b8bcbe', cLit: '#b8bcbe', cDark: '#9aa0a4', cov: 0.9, seed: 14, haze: 0.3 });
+    if (war) sky(world, { zen: '#5e6874', hor: '#a8a090', sunDir, sunCol: '#fff0d0', glow: 0.6, cLit: '#c8c0b0', cDark: '#8a8880', cov: 0.35, seed: 12, haze: 0.2 });
+    else if (sal) sky(world, { zen: '#40546a', hor: '#aaa69c', sunDir, sunCol: '#ffd8a8', glow: 0.8, disc: 0.3, cLit: '#ccc0b0', cDark: '#6a7480', cov: 0.55, seed: 13, haze: 0.12 });
+    else sky(world, { zen: '#6e7478', hor: '#a2a6a8', cLit: '#a8acae', cDark: '#868c90', cov: 0.9, seed: 14, haze: 0.3 });
     if (war) {
       sunLight(world, sunDir, '#ffe6c4', 2.8, { shadow: true, extent: 45, at: [0, 0, -18] });
       fogGlow(world, sunDir, '#5a4a30', 5);
@@ -5042,11 +5519,11 @@ gl_Position = projectionMatrix * mvPosition;`
       else bnd.push([x, gy + platH, z, R() * TAU, 0.8 + R() * 0.4]);
     }
     for (let i = 0; i < 6; i++) bag.push([1.9 + R() * 1.5, hgt(2.5, -10) + 0.3, 10 - R() * 50, R() * TAU, 1]);
-    props(world, suitcase({ lie: true, col: '#5a3e28' }), bag.filter((_, i) => i % 3 === 0));
-    props(world, suitcase({ lie: true, col: '#3a3632', w: 0.7, h: 0.42 }), bag.filter((_, i) => i % 3 === 1));
-    props(world, suitcase({ lie: true, fibre: true, col: '#7a6448', w: 0.52, h: 0.36 }), bag.filter((_, i) => i % 3 === 2));
-    props(world, bundle({ col: '#5a4e44', seed: 3 }), bnd.filter((_, i) => i % 2 === 0));
-    props(world, bundle({ col: '#4a4a52', seed: 4, s: 0.3 }), bnd.filter((_, i) => i % 2 === 1));
+    props(world, suitcase({ lie: true, col: '#7e5a3e' }), bag.filter((_, i) => i % 3 === 0));
+    props(world, suitcase({ lie: true, col: '#6a625a', w: 0.7, h: 0.42 }), bag.filter((_, i) => i % 3 === 1));
+    props(world, suitcase({ lie: true, fibre: true, col: '#9a8462', w: 0.52, h: 0.36 }), bag.filter((_, i) => i % 3 === 2));
+    props(world, bundle({ col: '#9a8a78', seed: 3, tex: 'clothCheck' }), bnd.filter((_, i) => i % 2 === 0));
+    props(world, bundle({ col: '#7a7a80', seed: 4, s: 0.3 }), bnd.filter((_, i) => i % 2 === 1));
     if (war) {
       // the walled yard: a high brick wall behind the platform, tall blocks beyond
       add(world, bx(0.5, 3.4, 150, -9, 1.7, -40, 0, 0, 0, true), mat('brick', { rep: 0.5, rough: 0.95, bump: 1.5, color: '#b8a498' }));
@@ -5214,7 +5691,7 @@ gl_Position = projectionMatrix * mvPosition;`
       addC(x, z);
     }
     const waxG = [candleGeo(1, 1)];
-    const wax = mat('cloth', { rep: 1, rough: 0.6, color: '#e6dccb', pbr: true, emissive: '#ff9448', ei: 0.3 });
+    const wax = plain('#eee6d8', 0.5, 0, { pbr: true, emissive: '#ffa860', emissiveIntensity: 0.16 });
     const mats = list.map((q) => M4(q.x, 0, q.z, R() * TAU, [q.r, q.glass ? q.h * 0.75 : q.h, q.r]));
     inst(world, waxG[0], wax, mats, { cast: false });
     // glass cups around the small lights
@@ -5233,6 +5710,8 @@ gl_Position = projectionMatrix * mvPosition;`
       fn: (i, t, out) => {
         const q = fl[i];
         const f = 0.8 + 0.2 * Math.sin(t * 9 + i * 1.3) * Math.sin(t * 4.1 + i);
+        const cp = camPos(world);
+        const dc = Math.hypot(q.x - cp.x, q.z - cp.z);
         out.x = q.x;
         out.y = -q.y - 0.05;
         out.z = q.z;
@@ -5241,7 +5720,7 @@ gl_Position = projectionMatrix * mvPosition;`
         out.r = 0.9 * f;
         out.g = 0.45 * f;
         out.b = 0.15 * f;
-        out.a = 0.55;
+        out.a = 0.55 * sstep(1.2, 3.5, dc);
       },
     });
     glows(world, fl.filter((_, i) => i % 2 === 0).map((q, i) => ({ x: q.x, y: q.y + 0.03, z: q.z, s: 0.5, c: [0.55, 0.3, 0.12], a: 0.6, fl: 0.1 })));
@@ -5447,7 +5926,7 @@ gl_Position = projectionMatrix * mvPosition;`
       g.fillRect(R() * Wd, R() * Hd, 1 + R() * 5, 1 + R() * 3);
     }
     for (let i = 0; i < 8; i++) blob(g, Wd, R() * Wd, R() * Hd, 20 + R() * 80, `rgba(90,70,40,${0.06 + R() * 0.1})`, Hd);
-    const t = new T.CanvasTexture(c);
+    const t = ownTex(c);
     t.colorSpace = T.SRGBColorSpace;
     t.anisotropy = 8;
     return t;
@@ -5470,14 +5949,14 @@ gl_Position = projectionMatrix * mvPosition;`
       g.fillStyle = `rgba(40,30,20,${R() * 0.2})`;
       g.fillRect(R() * 256, R() * 256, 1 + R() * 3, 1 + R() * 2);
     }
-    const t = new T.CanvasTexture(c);
+    const t = ownTex(c);
     t.colorSpace = T.SRGBColorSpace;
     return t;
   }
   /* ---- a Warsaw street cut by the ghetto wall: brick, glass on top, a gate, a sentry box, the sign */
   function ghettoWallAcross(world, z, halfW, o = {}) {
     const H = 3.1;
-    const brick = mat('brick', { rep: 0.5, rough: 0.95, bump: 1.6, color: '#c0a898' });
+    const brick = mat('brick', { rep: 0.5, rough: 0.95, bump: 1.6, color: o.brickCol || '#d4bcac' });
     const gw = 4.4, gh = 2.9;
     const p = panel(halfW * 2, H, { depth: 0.38, holes: [{ x: halfW - gw / 2 - 0.9, y: 0.02, w: gw, h: gh }] });
     p.translate(-halfW, 0, z);
@@ -5491,7 +5970,7 @@ gl_Position = projectionMatrix * mvPosition;`
     inst(world, shard, new T.MeshStandardMaterial({ color: '#8a9a8a', roughness: 0.05, metalness: 0.3, envMap: o.env || null, envMapIntensity: 1.4 }), sl, { cast: false });
     // the gate: two plank leaves in an iron frame
     const gx = -0.9;
-    const leaf = mat('boards', { rep: 0.6, rough: 0.9, color: '#8a7a68' });
+    const leaf = mat('boards', { rep: 0.6, rough: 0.9, color: '#a89480' });
     const iron = plain('#1e1c1a', 0.6, 0.5, { pbr: true });
     const open = o.open || 0;
     for (const s of [-1, 1]) {
@@ -5506,9 +5985,10 @@ gl_Position = projectionMatrix * mvPosition;`
     // the sign beside the gate
     const tex = signTex([{ text: 'SEUCHENSPERRGEBIET', size: 116 }, { text: 'Nur Durchfahrt gestattet', size: 74, weight: 600 }], { w: 1024, h: 340 });
     const sg = new T.Mesh(new T.PlaneGeometry(1.9, 0.63), new T.MeshStandardMaterial({ map: tex, roughness: 0.7 }));
-    sg.position.set(gx + gw / 2 + 1.5, 2.1, z + 0.2);
+    // (the wall's street face is at z + 0.38)
+    sg.position.set(gx + gw / 2 + 1.5, 2.1, z + 0.425);
     world.scene.add(sg);
-    add(world, bx(2.0, 0.72, 0.04, gx + gw / 2 + 1.5, 2.1, z + 0.18), plain('#2a2420', 0.8));
+    add(world, bx(2.0, 0.72, 0.03, gx + gw / 2 + 1.5, 2.1, z + 0.395), plain('#2a2420', 0.8));
     // the sentry box on the pavement side
     const sb = new T.Group();
     const cm = new T.MeshStandardMaterial({ map: chevronTex(), roughness: 0.8 });
@@ -5536,7 +6016,8 @@ gl_Position = projectionMatrix * mvPosition;`
     if (night) {
       sunLight(world, [0.4, 0.6, -0.6], '#7a8aa8', 0.12, {});
     } else {
-      sunLight(world, [0.35, 0.8, 0.2], '#d8dce2', 0.8, { shadow: true, extent: 40, at: [0, 0, -20] });
+      // an overcast autumn day: soft light from the open sky behind us, down the street onto the wall
+      sunLight(world, [0.12, 0.8, 0.6], '#dfe2e6', 1.5, { shadow: true, extent: 40, at: [0, 0, -20] });
     }
     const env = envMap('gw' + (night ? 'n' : 'd'), night ? '#0a0c10' : '#8a9096', night ? '#1a1e26' : '#b0b4b8', night ? '#050505' : '#3a3834', night ? [[60, 60, 10, 'rgba(255,190,110,0.8)'], [190, 62, 8, 'rgba(255,190,110,0.7)']] : null);
     const S = S3();
@@ -5575,10 +6056,10 @@ gl_Position = projectionMatrix * mvPosition;`
     const v = P.v || 'empty';
     const vil = v === 'vilna', lodz = v === 'lodz', emp = v === 'empty';
     const R = W3.rng(P.seed);
-    const world = mkWorld({ fov: 34, fog: vil ? '#2a303c' : lodz ? '#8a8c8c' : '#a09c92', fogD: vil ? 0.028 : lodz ? 0.018 : 0.013, hfD: vil ? 0.02 : 0.012, hfK: 0.3, sky: vil ? '#6a7890' : lodz ? '#c0c4c8' : '#c8c8c0', gnd: vil ? '#5a6068' : '#6a6458', hemi: vil ? 0.75 : lodz ? 1.55 : 1.0 });
+    const world = mkWorld({ fov: 34, fog: vil ? '#2a303c' : lodz ? '#8a8c8c' : '#8e8a80', fogD: vil ? 0.028 : lodz ? 0.018 : 0.013, hfD: vil ? 0.02 : 0.012, hfK: 0.3, sky: vil ? '#6a7890' : lodz ? '#c0c4c8' : '#c8c8c0', gnd: vil ? '#5a6068' : '#6a6458', hemi: vil ? 0.75 : lodz ? 1.55 : 1.0 });
     if (vil) sky(world, { zen: '#0a0c12', hor: '#262c36', cLit: '#2a3038', cDark: '#12151a', cov: 0.9, seed: 33, haze: 0.25 });
     else if (lodz) sky(world, { zen: '#5c646c', hor: '#9aa0a4', cLit: '#a0a6aa', cDark: '#6a7278', cov: 0.95, seed: 34, haze: 0.2 });
-    else sky(world, { zen: '#6a7684', hor: '#c4c0b4', sunDir: [0.6, 0.6, -0.5], sunCol: '#fff0d8', glow: 0.6, cLit: '#d8d4c8', cDark: '#9a9a94', cov: 0.35, seed: 35, haze: 0.2 });
+    else sky(world, { zen: '#5e6a78', hor: '#aaa69a', sunDir: [0.6, 0.6, -0.5], sunCol: '#fff0d8', glow: 0.45, cLit: '#c8c4b8', cDark: '#8a8a84', cov: 0.4, seed: 35, haze: 0.2 });
     if (vil) sunLight(world, [0.2, 0.7, -0.5], '#7a8aa8', 0.35, {});
     else if (lodz) sunLight(world, [0.3, 0.8, -0.3], '#d8dce0', 0.7, { shadow: true, extent: 36, at: [0, 0, -16], map: 1024 });
     else sunLight(world, [0.6, 0.6, -0.5], '#fff0dc', 2.4, { shadow: true, extent: 40, at: [0, 0, -16] });
@@ -5653,9 +6134,9 @@ gl_Position = projectionMatrix * mvPosition;`
       pr.rotation.y = 0.5;
       world.scene.add(pr);
       aoDecal(world, 0.6, -6, 1.6, 1.2, { a: 0.5, rot: 0.5 });
-      props(world, bundle({ col: '#5a4e44', seed: 5 }), [[-1.8, 0.01, -3.5, 0.4], [2.6, 0.01, -12, 1.2, 0.8], [-0.4, 0.01, -18, 2]]);
-      props(world, suitcase({ lie: true, col: '#4a3a2a' }), [[1.6, 0.01, -2.2, 0.8], [-2.8, 0.01, -9, 2.2, 0.9]]);
-      props(world, coat({ col: '#3a3634', seed: 3 }), [[-1.2, 0.012, -1.2, 0.3], [2.2, 0.012, -15, 1.9]]);
+      props(world, bundle({ col: '#9a8a78', seed: 5, tex: 'clothCheck' }), [[-1.8, 0.01, -3.5, 0.4], [2.6, 0.01, -12, 1.2, 0.8], [-0.4, 0.01, -18, 2]]);
+      props(world, suitcase({ lie: true, col: '#7a5a40' }), [[1.6, 0.01, -2.2, 0.8], [-2.8, 0.01, -9, 2.2, 0.9]]);
+      props(world, coat({ col: '#5a5550', seed: 3 }), [[-1.2, 0.012, -1.2, 0.3], [2.2, 0.012, -15, 1.9]]);
       const chair = merge([bx(0.42, 0.04, 0.42, 0, 0.45, 0), bx(0.04, 0.45, 0.04, -0.19, 0.225, -0.19), bx(0.04, 0.45, 0.04, 0.19, 0.225, -0.19), bx(0.04, 0.45, 0.04, -0.19, 0.225, 0.19), bx(0.04, 0.9, 0.04, 0.19, 0.45, 0.19), bx(0.04, 0.9, 0.04, -0.19, 0.45, 0.19), bx(0.42, 0.3, 0.03, 0, 0.75, 0.19)]);
       const ch = add(world, chair, mat('woodDark', { rep: 2, rough: 0.7, color: '#8a6a50' }), { pos: [-2.6, 0.01, -13] });
       ch.rotation.set(0, 0.6, Math.PI / 2 - 0.1);
@@ -5726,14 +6207,14 @@ gl_Position = projectionMatrix * mvPosition;`
   B.town = (P) => {
     const barn = P.v === 'barn';
     const R = W3.rng(P.seed);
-    const world = mkWorld({ fov: 33, near: 0.05, fog: barn ? '#8e8e88' : '#8a7c6c', fogD: barn ? 0.012 : 0.01, hfD: barn ? 0.012 : 0.03, hfK: 0.3, sky: barn ? '#b8bcbc' : '#a8a0a0', gnd: '#4a4034', hemi: barn ? 1.25 : 0.7 });
-    const sunDir = barn ? [0.3, 0.8, -0.4] : [0.15, 0.12, -1];
+    const world = mkWorld({ fov: 33, near: 0.05, fog: barn ? '#8e8e88' : '#8a7c6c', fogD: barn ? 0.0095 : 0.0085, hfD: barn ? 0.012 : 0.03, hfK: 0.3, sky: barn ? '#b8bcbc' : '#b0a8a8', gnd: '#4a4034', hemi: barn ? 1.25 : 1.05 });
+    const sunDir = barn ? [0.3, 0.8, -0.4] : [0.86, 0.16, -0.48];
     if (barn) sky(world, { zen: '#5e666c', hor: '#a4a6a4', cLit: '#b0b2b0', cDark: '#70767a', cov: 0.95, seed: 41, haze: 0.2 });
-    else sky(world, { zen: '#40506a', hor: '#c89a74', sunDir, sunCol: '#ffb070', glow: 1.0, disc: 0.5, cLit: '#c8a08a', cDark: '#56505a', cov: 0.4, seed: 42, haze: 0.12 });
+    else sky(world, { zen: '#40506a', hor: '#b09078', sunDir, sunCol: '#ffb070', glow: 0.8, disc: 0.3, cLit: '#c8a08a', cDark: '#56505a', cov: 0.45, seed: 42, haze: 0.12 });
     if (barn) sunLight(world, sunDir, '#e4e6e8', 0.8, { shadow: true, extent: 40, at: [0, 0, -18], map: 1024 });
     else {
-      sunLight(world, sunDir, '#ffc890', 3.4, { shadow: true, extent: 44, at: [0, 0, -18] });
-      fogGlow(world, sunDir, '#8a5a30', 6);
+      sunLight(world, sunDir, '#ffc890', 3.2, { shadow: true, extent: 44, at: [0, 0, -18] });
+      fogGlow(world, sunDir, '#7a5030', 5);
     }
     const env = envMap('town' + P.v, '#6a7280', '#b8a898', '#3a3228');
     const half = 5.2;
@@ -5761,23 +6242,26 @@ gl_Position = projectionMatrix * mvPosition;`
     world.scene.add(ch);
     // fences and a well sweep? keep: picket fences in the gaps
     // what was left in the street: a bundle, a child's shoe, a cap
-    const shoeG = shoe({ col: '#3a261a' });
+    const shoeG = shoe({ col: '#9a7454' });
     shoeG.position.set(0.55, 0.02, 4.2);
     shoeG.rotation.set(0, 2.4, 0.18);
     world.scene.add(shoeG);
     aoDecal(world, 0.55, 4.2, 0.35, 0.25, { a: 0.5 });
-    const bd = bundle({ col: '#6a5a4c', seed: 11, s: 0.32 });
+    const bd = bundle({ col: '#a8967c', seed: 11, s: 0.32 });
     bd.position.set(-1.3, 0.02, 1.2);
     bd.rotation.y = 0.8;
     world.scene.add(bd);
     aoDecal(world, -1.3, 1.2, 0.9, 0.8, { a: 0.55 });
     props(world, coat({ col: '#4a4038', seed: 13, len: 0.9 }), [[1.9, 0.025, -6, 1.2]]);
+    // light thrown back from the house fronts onto the cobbles where the things lie
+    lamp(world, [0.9, 1.5, 3.4], barn ? '#d8dce0' : '#f0c8a0', barn ? 0.7 : 0.9, 1.6, { range: 7 });
     // smoke rising behind the roofs
     if (barn) {
+      // the barn burning at the edge of the town: a heavy column rising behind the church
       smokeCols(world, [
-        { x: -46, y: 4, z: -150, size: 12, rise: 110, life: 26, dark: 0.06, lit: 0.3, alpha: 0.9, spread: 3.6, topLit: 0.35 },
-        { x: -40, y: 4, z: -158, size: 10, rise: 90, life: 22, dark: 0.07, lit: 0.25, alpha: 0.85, spread: 3.2, topLit: 0.35 },
-      ], { per: 40, wind: [2.6, 0, 0.3], lit: '#ff7a30', top: '#6a6664' });
+        { x: -15, y: 2, z: -78, size: 11, rise: 100, life: 30, dark: 0.035, lit: 0.18, alpha: 1.0, spread: 3.2, topLit: 0.14 },
+        { x: -10, y: 2, z: -84, size: 9, rise: 90, life: 26, dark: 0.04, lit: 0.15, alpha: 0.95, spread: 3.0, topLit: 0.14 },
+      ], { per: 60, wind: [1.6, 0, 0.3], lit: '#ff7a30', top: '#4a4644' });
     } else {
       smokeCols(world, [{ x: 30, y: 4, z: -170, size: 8, rise: 70, life: 22, dark: 0.08, lit: 0.1, alpha: 0.55, spread: 3, topLit: 0.4 }, { x: -20, y: 4, z: -200, size: 7, rise: 60, life: 20, dark: 0.08, lit: 0.05, alpha: 0.45, spread: 3, topLit: 0.4 }], { per: 30, wind: [1.5, 0, 0], top: '#9a8c80' });
       mist(world, { area: [-20, 20, -110, 8], y: 0.2, dy: 1.4, size: 10, color: '#b09a84', alpha: 0.16, count: 40, drift: [0.2, 0], near: 5 });
@@ -5791,11 +6275,12 @@ gl_Position = projectionMatrix * mvPosition;`
     plant(world, 'broad', tl, { seed: 21, h: 11, leaf: 'leafSummer', leafTint: '#a8b890', card: 2.2, depth: 4, variants: 3, cast: false });
     // the camera starts on the shoe and rises to the street
     camRig(world, [
-      { p: [1.35, 0.32, 5.6], l: [0.5, 0.1, 4.0], fov: 30 },
-      { p: [1.6, 0.9, 7.4], l: [0.2, 0.9, -8], fov: 32 },
+      { p: [1.45, 0.72, 6.9], l: [-0.2, -1.6, -30], fov: 31 },
+      { p: [1.5, 0.78, 7.2], l: [-0.2, -1.4, -30], fov: 31 },
+      { p: [1.6, 1.1, 8.0], l: [0.0, 0.8, -40], fov: 32 },
       { p: [1.8, 1.7, 9.2], l: [-0.4, 3.2, -60], fov: 33 },
-    ], { ease: 0.8 });
-    world.grade = barn ? { sat: 0.28, contrast: 1.12, stint: [0, 0.006, 0.02] } : { sat: 0.4, contrast: 1.13, htint: [0.04, 0.016, -0.006], stint: [0, 0.008, 0.024] };
+    ], { ease: 0.6 });
+    world.grade = barn ? { sat: 0.28, contrast: 1.12, stint: [0, 0.006, 0.02] } : { sat: 0.4, contrast: 1.13, htint: [0.04, 0.016, -0.006], stint: [0, 0.008, 0.024], exposure: 1.1 };
     return world;
   };
 
@@ -5902,8 +6387,8 @@ gl_Position = projectionMatrix * mvPosition;`
     // warm light left inside through open doors (a lamp or a stove still burning)
     lamp(world, [-9, 1.4, -6], '#ffa860', 0.4, 2);
     // what was dropped in the road
-    const bd = bundle({ col: cau ? '#5a4a44' : '#7a5a44', seed: 9, s: 0.34 });
-    bd.position.set(roadX(3) + 1.4, hgt(1.4, 3) + 0.02, 3);
+    const bd = bundle({ col: cau ? '#a09080' : '#b09a80', seed: 9, s: 0.34, tex: 'clothCheck' });
+    bd.position.set(roadX(-1) + 1.5, hgt(1.5, -1) + 0.02, -1);
     bd.rotation.y = 0.4;
     world.scene.add(bd);
     props(world, coat({ col: cau ? '#4a3c34' : '#5a4a3c', seed: 17, len: 1.0 }), [[roadX(-4) - 1.2, hgt(-1.2, -4) + 0.03, -4, 1.6]]);
@@ -5913,7 +6398,7 @@ gl_Position = projectionMatrix * mvPosition;`
       vt.position.set(-26, hgt(-26, -70), -70);
       vt.rotation.y = 0.3;
       world.scene.add(vt);
-      mountains(world, { z: -2600, w: 7000, d: 1800, amp: 1300, snowLine: 380, lo: '#4a525c', hi: '#d8dde4', base: -40 });
+      mountains(world, { z: -2600, w: 7000, d: 1800, amp: 700, snowLine: 260, lo: '#4a525c', hi: '#d8dde4', base: -40 });
       const pl = [];
       for (let i = 0; i < 26; i++) pl.push([(R() - 0.5) * 120, -40 - R() * 120, 0.6 + R() * 0.4]);
       plant(world, 'broad', pl, { seed: 41, h: 9, depth: 4, variants: 2, cast: false, barkTint: '#8a8480' });
@@ -5997,7 +6482,7 @@ gl_Position = projectionMatrix * mvPosition;`
         row++;
       }
     specks(g, Wd, R, 5000, '60,50,36', 0.03, 0.16, 1, 2.5, Hd);
-    const t = new T.CanvasTexture(c);
+    const t = ownTex(c);
     t.colorSpace = T.SRGBColorSpace;
     t.anisotropy = 8;
     return t;
@@ -6014,11 +6499,12 @@ gl_Position = projectionMatrix * mvPosition;`
     const edgeC = cv(64, 256), eg = edgeC.getContext('2d');
     eg.fillStyle = '#cfc6b0';
     eg.fillRect(0, 0, 64, 256);
+    const Re = W3.rng(271);
     for (let y = 0; y < 256; y += 2) {
-      eg.fillStyle = `rgba(90,80,60,${0.15 + Math.random() * 0.25})`;
+      eg.fillStyle = `rgba(90,80,60,${0.15 + Re() * 0.25})`;
       eg.fillRect(0, y, 64, 1);
     }
-    const et = new T.CanvasTexture(edgeC);
+    const et = ownTex(edgeC);
     et.colorSpace = T.SRGBColorSpace;
     const edgeM = new T.MeshStandardMaterial({ map: et, roughness: 0.9 });
     [-1, 1].forEach((s, k) => {
@@ -6202,7 +6688,7 @@ gl_Position = projectionMatrix * mvPosition;`
     }
     add(world, merge(rad), new T.MeshStandardMaterial({ color: '#c8c4bc', roughness: 0.5, metalness: 0.3 }));
     // beds along both walls, heads to the wall, blankets folded at the foot
-    const bed = bedGroup({ frame: '#dcd8d0', blanket: '#6a6c68' });
+    const bed = bedGroup({ frame: '#dcd8d0', blanket: '#a4a49c' });
     const bl = [];
     for (let i = 0; i < 8; i++) {
       const z = 2 - (2.2 + i * 3.5) - 0.725 + 1.75;
@@ -6258,7 +6744,7 @@ gl_Position = projectionMatrix * mvPosition;`
       { p: [0.6, 1.55, 1.6], l: [-0.6, 1.25, -20] },
       { p: [0.4, 1.58, -1.8], l: [-0.8, 1.3, -22] },
     ], { fov: 36, breath: 0.005 });
-    world.grade = { sat: 0.24, contrast: 1.1, stint: [0, 0.008, 0.024], htint: [0.0, 0.006, 0.014], exposure: 1.0 };
+    world.grade = { sat: 0.24, contrast: 1.1, stint: [0, 0.008, 0.024], htint: [0.0, 0.006, 0.014], exposure: 1.16 };
     return world;
   };
 
@@ -6319,7 +6805,7 @@ gl_Position = projectionMatrix * mvPosition;`
     };
     lines(40, Wd / 2 - 30, 60, 20);
     lines(Wd / 2 + 40, Wd - 30, 60, 11);
-    const t = new T.CanvasTexture(c);
+    const t = ownTex(c);
     t.colorSpace = T.SRGBColorSpace;
     t.anisotropy = 8;
     return t;
@@ -6362,7 +6848,7 @@ gl_Position = projectionMatrix * mvPosition;`
     add(world, gw, mat('brick', { rep: 0.5, rough: 0.95, color: '#a88a78' }));
     add(world, merge([bx(0.9, 0.05, 0.05, 0, 1.05, gz - 0.12), bx(0.9, 0.05, 0.05, 0, 2.08, gz - 0.12), bx(0.05, 1.05, 0.05, -0.43, 1.57, gz - 0.12), bx(0.05, 1.05, 0.05, 0.43, 1.57, gz - 0.12), bx(0.04, 1.05, 0.04, 0, 1.57, gz - 0.12), bx(0.9, 0.04, 0.04, 0, 1.6, gz - 0.12)]), plain('#d8d0c0', 0.6));
     // outside: the chestnut tree in full leaf, and the tower of the Westerkerk beyond the roofs
-    plant(world, 'broad', [[1.5, gz - 9, 1.2, 0.4, -9], [-4, gz - 12, 1.0, 1.1, -10]], { seed: 81, h: 16, leaf: 'leafChestnut', leafTint: '#b8c890', card: 2.6, bole: 0.3, depth: 4, variants: 2, cast: false });
+    plant(world, 'broad', [[1.5, gz - 9, 1.2, 0.4, -9], [-4, gz - 12, 1.0, 1.1, -10]], { seed: 81, h: 16, leaf: 'leafChestnut', leafTint: '#b8c890', card: 3.0, cards: 420, bole: 0.3, depth: 4, variants: 2, cast: false });
     const tower = new T.Group();
     add(null, bx(5, 30, 5, 0, 15, 0), mat('brick', { rep: 0.5, color: '#b89080' }), { parent: tower });
     add(null, bx(4, 8, 4, 0, 34, 0), mat('plaster', { rep: 0.4, color: '#c8bca8' }), { parent: tower });
@@ -6393,12 +6879,16 @@ gl_Position = projectionMatrix * mvPosition;`
     const sunDir = [0.25, 0.45, -1];
     sunLight(world, sunDir, '#ffe2b8', 3.6, { shadow: true, extent: 5, at: [0, 1, gz + 1], map: 2048, nb: 0.01, bias: -0.0003 });
     world.hemi.color.set('#a08a74');
-    lamp(world, [0.1, 0.9, gz + 1.3], '#ffd0a0', 0.35, 1.2, { range: 8 });
-    lamp(world, [0.2, 0.3, gz + 2.4], '#e8b890', 0.25, 1.5, { range: 8 });
+    world.hemi.intensity = 1.3;
+    lamp(world, [0.1, 0.9, gz + 1.3], '#ffd0a0', 0.7, 1.2, { range: 8 });
+    lamp(world, [0.2, 0.3, gz + 2.4], '#e8b890', 0.5, 1.5, { range: 8 });
+    // daylight spilling in round the window: the gable wall, the rafters and the floor pick it up
+    lamp(world, [0, 1.7, gz + 0.5], '#f0dcc0', 0.9, 1.5, { range: 12 });
+    lamp(world, [0, 2.9, gz + 3.2], '#c8b09a', 0.35, 1.5, { range: 10 });
     const Ld = new T.Vector3(...sunDir).normalize();
     const a = [0, 1.57, gz - 0.2];
-    beams(world, [{ a, b: [a[0] - Ld.x * 4, a[1] - Ld.y * 4, a[2] - Ld.z * 4], r0: 0.42, r1: 0.62, amt: 0.09 }], { color: '#ffe8c8', fadeA: 0.02, fadeB: 0.8, noise: 0.5 });
-    motes(world, { box: [-0.8, 0.9, 0.5, 2.1, gz, gz + 2.5], count: 420, size: 0.0022, gain: 2.4, color: '#fff0d8', speed: 0.006, lit: (x, y, z) => {
+    beams(world, [{ a, b: [a[0] - Ld.x * 2.3, a[1] - Ld.y * 2.3, a[2] - Ld.z * 2.3], r0: 0.4, r1: 0.5, amt: 0.2 }], { color: '#ffe8c8', fadeA: 0.04, fadeB: 0.7, noise: 0.5 });
+    motes(world, { box: [-0.8, 0.9, 0.5, 2.1, gz, gz + 2.5], count: 800, size: 0.0035, gain: 2.6, color: '#fff0d8', speed: 0.006, lit: (x, y, z) => {
       const dx = x - a[0], dy = y - a[1], dz = z - a[2];
       const tt = -(dx * Ld.x + dy * Ld.y + dz * Ld.z);
       const d2 = (x - (a[0] - Ld.x * tt)) ** 2 + (y - (a[1] - Ld.y * tt)) ** 2 + (z - (a[2] - Ld.z * tt)) ** 2;
@@ -6443,11 +6933,25 @@ gl_Position = projectionMatrix * mvPosition;`
   function synagogueIn(P) {
     const R = W3.rng(P.seed);
     const world = mkWorld({ fov: 36, near: 0.05, fog: '#6a6866', fogD: 0.016, hfD: 0.02, hfK: 0.25, sky: '#c0c4c8', gnd: '#4a4038', hemi: 1.25 });
-    sky(world, { zen: '#5a6068', hor: '#9a9c9e', cLit: '#aaaeb0', cDark: '#666c72', cov: 0.92, seed: 81, haze: 0.2 });
-    sunLight(world, [0.3, 0.9, -0.3], '#d8dce2', 2.0, { shadow: true, extent: 22, at: [0, 4, -10] });
+    sky(world, { zen: '#454b54', hor: '#80848a', cLit: '#8e9296', cDark: '#50565e', cov: 0.92, seed: 81, haze: 0.2 });
+    // a low winter sun from the south-west, through the empty windows on the right
+    const sunV = [0.72, 0.42, -0.3];
+    sunLight(world, sunV, '#e4e0d8', 2.6, { shadow: true, extent: 24, at: [0, 4, -10] });
     const Lh = 26, Wh = 16, Hh = 12;
     const z0 = 4;
-    const wallM = mat('plasterOld', { rep: 0.3, rough: 0.95, bump: 1.4, color: '#a09482' });
+    const wallM = mat('plaster', { rep: 0.3, rough: 0.95, bump: 1.4, color: '#b4a898', vc: true });
+    // the fire has blackened the walls from the top down; the window heads carry the heaviest soot
+    const sootGrade = (g) => {
+      const p = g.attributes.position, ca = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const n = W3.fbm(x * 0.3 + z * 0.3, y * 0.4, 3);
+        const k = lerp(1, 0.16 + n * 0.12, sstep(2.5 + n * 3, 10.5, y)) * (0.86 + n * 0.2);
+        ca.set([k, k * 0.97, k * 0.93], i * 3);
+      }
+      g.setAttribute('color', new T.BufferAttribute(ca, 3));
+      return g;
+    };
     const wins = [];
     for (let i = 0; i < 5; i++) wins.push({ x: 2.5 + i * 4.6, y: 3.2, w: 1.8, h: 6.2, arch: true });
     const top = (len, seed) => (x) => Hh - Math.abs(W3.fbm(x * 0.25 + seed, seed, 3) - 0.5) * 3.2 - (x > len * 0.6 && x < len * 0.8 ? 2.2 : 0);
@@ -6456,24 +6960,24 @@ gl_Position = projectionMatrix * mvPosition;`
       p.rotateY(s < 0 ? Math.PI / 2 : -Math.PI / 2);
       if (s < 0) p.translate(-Wh / 2 - 0.7, 0, z0);
       else p.translate(Wh / 2 + 0.7, 0, z0 - Lh);
-      add(world, p, wallM);
+      add(world, sootGrade(p), wallM);
     }
     // the east wall: the ark niche, a round window above
     const east = panel(Wh + 1.4, Hh, { depth: 0.8, holes: [{ x: (Wh + 1.4) / 2 - 2.2, y: 0.02, w: 4.4, h: 7.4, arch: true }], top: top(Wh, 7), topN: 20 });
     east.translate(-(Wh + 1.4) / 2, 0, z0 - Lh - 0.8);
-    add(world, east, wallM);
-    add(world, merge([bx(4.9, 7.8, 0.3, 0, 3.9, z0 - Lh - 2.3), bx(0.3, 7.8, 1.6, -2.35, 3.9, z0 - Lh - 1.5), bx(0.3, 7.8, 1.6, 2.35, 3.9, z0 - Lh - 1.5), bx(4.9, 0.3, 1.6, 0, 7.75, z0 - Lh - 1.5)]), wallM);
+    add(world, sootGrade(east), wallM);
+    add(world, sootGrade(merge([bx(4.9, 7.8, 0.3, 0, 3.9, z0 - Lh - 2.3), bx(0.3, 7.8, 1.6, -2.35, 3.9, z0 - Lh - 1.5), bx(0.3, 7.8, 1.6, 2.35, 3.9, z0 - Lh - 1.5), bx(4.9, 0.3, 1.6, 0, 7.75, z0 - Lh - 1.5)])), wallM);
     add(world, merge([bx(5.4, 0.3, 2.2, 0, 0.15, z0 - Lh - 1.4), bx(4.8, 0.3, 1.6, 0, 0.45, z0 - Lh - 1.7)]), mat('fieldstone', { rep: 0.6, color: '#8a8278' }));
     // soot over every window
     const sm = sootMat();
     const sootG = [];
     for (const s of [-1, 1]) for (const q of wins) sootG.push(new T.PlaneGeometry(3.2, 5).rotateY(s < 0 ? Math.PI / 2 : -Math.PI / 2).translate(s * (Wh / 2 - 0.02), q.y + q.h + 1.5, s < 0 ? z0 - q.x - q.w / 2 : z0 - Lh + q.x + q.w / 2));
     add(world, merge(sootG), sm, { cast: false }).renderOrder = 2;
-    // the women's gallery on iron columns, its balustrade partly fallen
+    // the women's gallery has burned away: only charred joists stand out from the walls above the iron columns
     const gal = [];
     for (const s of [-1, 1]) {
-      gal.push(bx(2.6, 0.3, Lh - 4, s * (Wh / 2 - 1.3), 5.2, z0 - Lh / 2 - 1));
-      for (let z = z0 - 3; z > z0 - Lh + 2; z -= 3.3) if (R() < 0.85) gal.push(bx(0.08, 0.9, 3.2, s * (Wh / 2 - 2.6), 5.8, z - 1.6));
+      for (let z = z0 - 2; z > z0 - Lh + 1.5; z -= 1.1) if (R() < 0.7) gal.push(bx(2.6 * (0.3 + R() * 0.7), 0.22, 0.18, s * (Wh / 2 - 1.3 * (0.3 + R() * 0.4)), 5.2 - R() * 0.2, z, 0, 0, s * (R() - 0.5) * 0.2));
+      gal.push(bx(0.26, 0.34, Lh - 4, s * (Wh / 2 - 2.6), 5.05, z0 - Lh / 2 - 1));
     }
     add(world, merge(gal), mat('charred', { rep: 1, rough: 0.95, color: '#8a8480' }));
     const cols = [];
@@ -6505,16 +7009,27 @@ gl_Position = projectionMatrix * mvPosition;`
     rubble(world, [[-5, z0 - 20, 3, 1.2], [5.5, z0 - 12, 2.5, 0.9], [0, z0 - 23, 3.5, 1.4], [-6.5, z0 - 8, 2, 0.8]]);
     // embers still glowing in the debris, wisps of smoke, ash and snow falling through the open roof
     const em = [];
-    for (let i = 0; i < 26; i++) em.push({ x: (R() - 0.5) * 12, y: 0.15 + R() * 0.4, z: z0 - 4 - R() * 20, s: 0.5 + R() * 1.4, c: [1.6, 0.5, 0.12], a: 0.55, fl: 0.4 });
+    for (let i = 0; i < 44; i++) em.push({ x: (R() - 0.5) * 12, y: 0.12 + R() * 0.35, z: z0 - 4 - R() * 20, s: 0.3 + R() * 1.1, c: [1.6, 0.5, 0.12], a: 0.6, fl: 0.4 });
     glows(world, em);
     const Lf = [];
-    for (let i = 0; i < 3; i++) Lf.push(lamp(world, [(R() - 0.5) * 8, 0.6, z0 - 8 - i * 6], '#ff7a30', 0.35, 2, { range: 12 }));
-    world.on((t) => Lf.forEach((L, i) => (L.intensity = 0.35 * 4 * (0.8 + 0.2 * Math.sin(t * 5 + i * 2) * Math.sin(t * 2.3 + i)))));
+    for (let i = 0; i < 3; i++) Lf.push(lamp(world, [(R() - 0.5) * 8, 0.6, z0 - 8 - i * 6], '#ff7a30', 1.3, 2, { range: 14 }));
+    const LfI = Lf[0].intensity;
+    world.on((t) => Lf.forEach((L, i) => (L.intensity = LfI * (0.8 + 0.2 * Math.sin(t * 5 + i * 2) * Math.sin(t * 2.3 + i)))));
+    // the sun through the empty windows on the right, slanting across the nave in the smoke
+    const sd = new T.Vector3(...sunV).normalize();
+    const shafts = [];
+    for (const q of wins) {
+      const z = z0 - Lh + q.x + q.w / 2;
+      const A = [Wh / 2 + 0.2, q.y + q.h * 0.55, z];
+      shafts.push({ a: A, b: [A[0] - sd.x * 16, A[1] - sd.y * 16, A[2] - sd.z * 16], r0: 0.75, r1: 1.0, amt: 0.07 });
+    }
+    beams(world, shafts, { color: '#e8e4dc', fadeA: 0.04, fadeB: 0.8, noise: 0.55 });
+    mist(world, { area: [-7, 7, z0 - 24, z0 - 2], y: 0.1, dy: 1.6, size: 6, color: '#6a4a38', alpha: 0.2, count: 24, drift: [0.15, 0], near: 3 });
     smokeCols(world, [{ x: -3, y: 0.5, z: z0 - 14, size: 2, rise: 18, life: 14, dark: 0.3, alpha: 0.25, spread: 3, topLit: 0.3 }, { x: 4, y: 0.5, z: z0 - 19, size: 2.5, rise: 20, life: 16, dark: 0.3, alpha: 0.22, spread: 3, topLit: 0.3 }], { per: 18, wind: [0.4, 0, -0.2], top: '#8a8a8a' });
     snowfall(world, { count: 1400, box: 16, height: 14, speed: 0.6, size: 0.025, color: '#b8b8b8', alpha: 0.7, wind: [0.2, -0.1] });
     camRig(world, [
-      { p: [-1.4, 1.1, z0 - 1], l: [0.4, 4.2, z0 - Lh], fov: 36 },
-      { p: [-0.6, 1.25, z0 - 4.5], l: [0.3, 4.6, z0 - Lh], fov: 35 },
+      { p: [-0.6, 1.72, z0 - 0.5], l: [0.3, 5.6, z0 - Lh], fov: 38 },
+      { p: [-0.2, 1.78, z0 - 4.5], l: [0.2, 6.2, z0 - Lh], fov: 37 },
     ]);
     world.grade = { sat: 0.3, contrast: 1.14, htint: [0.02, 0.01, 0.0], stint: [0, 0.006, 0.02] };
     return world;
@@ -6539,11 +7054,6 @@ gl_Position = projectionMatrix * mvPosition;`
     const front = panel(40, 16, { depth: 1.2, holes: [0, 1, 2, 3, 4, 5].filter((i) => i !== 2 && i !== 3).map((i) => ({ x: 3 + i * 6, y: 4, w: 2.4, h: 7, arch: true })).concat([{ x: 17.4, y: 0.02, w: 5.2, h: 8, arch: true }]), top: (x) => 16 - (x > 26 ? (x - 26) * 0.55 : 0) - Math.abs(W3.fbm(x * 0.3, 3, 3) - 0.5) * 2.5, topN: 30 });
     front.translate(-20, 0, fz);
     add(world, front, stone);
-    // soot above the openings
-    const sg = [];
-    for (let i = 0; i < 6; i++) if (i !== 2 && i !== 3) sg.push(new T.PlaneGeometry(4, 6).translate(-20 + 3 + i * 6 + 1.2, 13, fz + 1.22));
-    sg.push(new T.PlaneGeometry(8, 8).translate(0, 11, fz + 1.22));
-    add(world, merge(sg), sootMat(), { cast: false }).renderOrder = 2;
     // side walls and the burnt interior
     for (const s of [-1, 1]) {
       const sw = panel(30, 14, { depth: 1.0, holes: [0, 1, 2, 3].map((i) => ({ x: 3 + i * 6.6, y: 4, w: 2.2, h: 6.5, arch: true })), top: (x) => 14 - Math.abs(W3.fbm(x * 0.25 + s, 5, 3) - 0.5) * 5 - (x > 18 ? (x - 18) * 0.5 : 0), topN: 24 });
@@ -6590,6 +7100,11 @@ gl_Position = projectionMatrix * mvPosition;`
       { x: -40, y: 4, z: fz - 80, size: 16, rise: 120, life: 26, dark: 0.07, lit: 0.9, alpha: 0.85, spread: 3.4, topLit: 0.3 },
     ], { per: 36, wind: [2, 0, -0.3], lit: '#ff5a1c', top: '#5a4640' });
     glows(world, [{ x: -8, y: 4, z: fz - 14, s: 30, c: [1.3, 0.4, 0.1], a: 0.4 }, { x: 30, y: 2, z: fz - 60, s: 40, c: [1.3, 0.4, 0.1], a: 0.35 }]);
+    // the tenements burning on the left of the square throw a flickering light across the portico
+    const fl = lamp(world, [-24, 7, fz + 16], '#ff8a40', 0.9, 16, { range: 70 });
+    const flI = fl.intensity;
+    world.on((t) => (fl.intensity = flI * (0.85 + 0.15 * Math.sin(t * 5.3) * Math.sin(t * 2.1 + 1))));
+    glows(world, [{ x: -30, y: 6, z: fz + 16, s: 26, c: [1.2, 0.4, 0.1], a: 0.28, fl: 0.2 }]);
     embers(world, { area: [-14, 0, fz - 20, fz - 8], y: 6, rise: 20, count: 120, size: 0.18, wind: 1 });
     // tenements on the square, gutted
     cityBlock(world, [
@@ -6737,11 +7252,12 @@ gl_Position = projectionMatrix * mvPosition;`
   /* ---- 'erased': Lidice, June 1942 — a levelled field, foundation stubs, the pear tree, far smoke */
   B.erased = (P) => {
     const R = W3.rng(P.seed);
-    const world = mkWorld({ fov: 32, fog: '#5e5a56', fogD: 0.006, hfD: 0.01, hfK: 0.2, sky: '#8a8c8e', gnd: '#3a3228', hemi: 0.85 });
-    const sunDir = [-0.6, 0.18, -1];
-    sky(world, { zen: '#1c2026', hor: '#6a625a', sunDir, sunCol: '#d89060', glow: 0.5, cLit: '#6a625e', cDark: '#262a30', cov: 0.9, seed: 84, haze: 0.14, soft: 0.4 });
-    sunLight(world, sunDir, '#e8b890', 1.2, { shadow: true, extent: 40, at: [4, 0, -14] });
-    fogGlow(world, sunDir, '#4a3424', 5);
+    const world = mkWorld({ fov: 32, fog: '#5e5a56', fogD: 0.006, hfD: 0.01, hfK: 0.2, sky: '#9a9a98', gnd: '#4a4034', hemi: 1.45 });
+    // a low sun breaking under the cloud bank beyond the tree: the tree stands dark against the pale band
+    const sunDir = [-0.5, 0.12, -1];
+    sky(world, { zen: '#181c22', hor: '#8a7c6c', sunDir, sunCol: '#e0a070', glow: 0.7, cLit: '#7a706a', cDark: '#23272d', cov: 0.9, seed: 84, haze: 0.16, soft: 0.4 });
+    sunLight(world, sunDir, '#f0c090', 1.8, { shadow: true, extent: 44, at: [4, 0, -18] });
+    fogGlow(world, sunDir, '#5a4028', 5);
     const hgt = (x, z) => (W3.fbm(x * 0.02, z * 0.02, 4) - 0.5) * 2.4;
     terrain(world, {
       w: 700, d: 700, cz: -200, nx: 140, nz: 140, h: hgt,
@@ -6792,24 +7308,25 @@ gl_Position = projectionMatrix * mvPosition;`
   /* ---- 'farm': a Flanders farmyard at dusk in the drizzle (Le Paradis, 27 May 1940) — a helmet in the mud */
   B.farm = (P) => {
     const R = W3.rng(P.seed);
-    const world = mkWorld({ fov: 33, near: 0.05, fog: '#5e6064', fogD: 0.016, hfD: 0.025, hfK: 0.3, sky: '#8a909a', gnd: '#3a342c', hemi: 1.25 });
-    const sunDir = [-0.8, 0.1, -0.6];
-    sky(world, { zen: '#2e343c', hor: '#9a8274', sunDir, sunCol: '#e0a070', glow: 0.8, cLit: '#8a7e78', cDark: '#3a3e44', cov: 0.85, seed: 85, haze: 0.18 });
-    sunLight(world, sunDir, '#e0b898', 1.3, { shadow: true, extent: 26, at: [0, 0, -8], map: 1024 });
+    const world = mkWorld({ fov: 33, near: 0.05, fog: '#6a6c70', fogD: 0.014, hfD: 0.025, hfK: 0.3, sky: '#a4aab4', gnd: '#4a4238', hemi: 1.5 });
+    // the last light comes low from the west, behind the camera and to the right, under the rain clouds
+    const sunDir = [0.72, 0.13, 0.66];
+    sky(world, { zen: '#2e343c', hor: '#8a8a8c', sunDir, sunCol: '#e0a070', glow: 0.6, cLit: '#8e8a88', cDark: '#3e4248', cov: 0.9, seed: 85, haze: 0.2 });
+    sunLight(world, sunDir, '#e8b890', 1.7, { shadow: true, extent: 30, at: [-2, 0, -10], map: 1024 });
     fogGlow(world, sunDir, '#3a2e28', 5);
-    const env = envMap('farm', '#262c34', '#8a7a70', '#1a1816');
+    const env = envMap('farm', '#2a3038', '#6a6664', '#1a1816');
     const hgt = (x, z) => (W3.fbm(x * 0.05, z * 0.05, 3) - 0.5) * 0.5 + (W3.fbm(x * 0.5, z * 0.5, 2) - 0.5) * 0.06;
-    terrain(world, { w: 300, d: 300, cz: -100, nx: 150, nz: 150, h: hgt, mat: mat('mud', { rep: 1 / 3, vc: true, rough: 0.9, wet: 1, bump: 1.6 }), col: (x, z) => { const k = 0.7 + W3.fbm(x * 0.07, z * 0.07, 3) * 0.45; return [k, k * 0.96, k * 0.9]; } });
+    terrain(world, { w: 300, d: 300, cz: -100, nx: 150, nz: 150, h: hgt, mat: mat('mud', { rep: 1 / 3, vc: true, rough: 0.75, wet: 1, bump: 1.6, env, envI: 0.45 }), col: (x, z) => { const k = 0.7 + W3.fbm(x * 0.07, z * 0.07, 3) * 0.45; return [k, k * 0.96, k * 0.9]; } });
     const pud = [];
     for (let i = 0; i < 9; i++) pud.push([(R() - 0.5) * 14, 1 - R() * 16, 0.25 + R() * 0.9, 400 + i, 1 + R()]);
-    patches(world, pud, mat('ripples', { rep: 1.2, rough: 0.08, metal: 0.2, pbr: true, bump: 0.5, color: '#2a2c2e', env, envI: 0.55 }), { lift: 0.012 });
+    patches(world, pud, mat('ripples', { rep: 1.2, rough: 0.12, metal: 0.1, pbr: true, bump: 0.6, color: '#3a3836', env, envI: 0.4 }), { lift: 0.012 });
     // the long barn: red brick, tiled roof, ventilation slits, big doors
     const bM = houseMats({ wall: 'brick', wallCol: '#c0a090', roofTex: 'tiles', roofCol: '#a89088' });
     const slits = [];
     for (let i = 0; i < 9; i++) slits.push({ side: 'front', x: 2 + i * 3.3, y: 2.2, w: 0.14, h: 0.9 });
-    const barn = house({ M: bM, w: 32, d: 10, h: 4.6, roof: 'gable', pitch: 1.0, seed: 17, win: slits, door: { side: 'front', x: 14, w: 3.6, h: 3.6, open: 0 }, plinthCol: '#6a5a50' });
-    barn.position.set(-7, hgt(-7, -12), -14);
-    barn.rotation.y = 0.5;
+    const barn = house({ M: bM, w: 32, d: 10, h: 4.6, roof: 'gable', pitch: 1.0, seed: 17, win: slits, door: { side: 'front', x: 14, w: 3.6, h: 3.6, open: 0 }, plinthCol: '#6a5a50', frameCol: '#3a2e24' });
+    barn.position.set(-8, hgt(-8, -14), -16);
+    barn.rotation.y = 0.28;
     world.scene.add(barn);
     const fh = house({ M: houseMats({ wall: 'brick', wallCol: '#b8a090', roofTex: 'tiles', roofCol: '#9a8a84' }), w: 14, d: 8, h: 5, roof: 'gable', pitch: 1.0, seed: 19, win: [{ side: 'front', x: 2, y: 1.2, w: 1.1, h: 1.4, shut: 'closed' }, { side: 'front', x: 5, y: 1.2, w: 1.1, h: 1.4, shut: 'open' }, { side: 'front', x: 10, y: 1.2, w: 1.1, h: 1.4, shut: 'closed' }], door: { side: 'front', x: 7.4, w: 1.1, h: 2.2, open: 0 }, chimney: [3, 0], shutCol: '#3a4a3e' });
     fh.position.set(16, hgt(16, -30), -30);
@@ -6820,9 +7337,9 @@ gl_Position = projectionMatrix * mvPosition;`
     c.rotation.y = 2.2;
     world.scene.add(c);
     // the helmet in the mud, tipped on its side
-    const hm = helmet('brodie', { col: '#4a4636' });
-    hm.position.set(0.3, hgt(0.3, 2.2) - 0.03, 2.2);
-    hm.rotation.set(0.35, 0.8, 0.25);
+    const hm = helmet('brodie', { col: '#8a8464', rough: 0.45, env, envI: 0.6 });
+    hm.position.set(0.3, hgt(0.3, 2.2) + 0.035, 2.2);
+    hm.rotation.set(1.05, 0.7, 0.1);
     world.scene.add(hm);
     aoDecal(world, 0.3, 2.2, 0.6, 0.5, { a: 0.5 });
     // pollard willows and a wet hedge line
@@ -6832,11 +7349,12 @@ gl_Position = projectionMatrix * mvPosition;`
     rainfall(world, { count: 1600, box: 14, speed: 6.5, alpha: 0.22, color: '#a8b0b8', len: 0.4, wind: 0.6 });
     mist(world, { area: [-40, 40, -60, 0], y: 0.2, dy: 1.2, size: 12, color: '#5a5c60', alpha: 0.16, count: 30, drift: [0.3, 0], ground: hgt, near: 5 });
     camRig(world, [
-      { p: [0.9, 0.45, 3.9], l: [0.1, 0.2, 1.4], fov: 32 },
-      { p: [1.3, 0.8, 5.6], l: [-2, 1.2, -10], fov: 33 },
-      { p: [1.6, 1.35, 7.2], l: [-4, 2.0, -16], fov: 34 },
-    ], { ease: 0.8 });
-    world.grade = { sat: 0.28, contrast: 1.13, stint: [0, 0.008, 0.026], htint: [0.02, 0.012, 0.0] };
+      { p: [1.1, 0.4 + hgt(1.1, 3.8), 3.8], l: [-1.2, -1.5, -12], fov: 32 },
+      { p: [1.15, 0.45 + hgt(1.15, 4.1), 4.1], l: [-1.5, -1.2, -12], fov: 32 },
+      { p: [1.4, 0.95, 6.0], l: [-2.5, 1.5, -12], fov: 33 },
+      { p: [1.6, 1.35, 7.4], l: [-4, 2.2, -18], fov: 34 },
+    ], { ease: 0.6 });
+    world.grade = { sat: 0.3, contrast: 1.13, stint: [0, 0.008, 0.026], htint: [0.024, 0.014, 0.0], exposure: 1.18 };
     return world;
   };
 
@@ -6894,7 +7412,7 @@ gl_Position = projectionMatrix * mvPosition;`
     // long dry grass, swaying; thistles
     const vd = viewDist([{ p: [-1.6, 1.2, 8], l: [30, 4, -600] }, { p: [1.6, 1.3, 6], l: [30, 4, -600] }], 32, 160, 6);
     grass(world, {
-      count: 9000, seed: 23, h: [0.55, 1.15], w: 0.75, c0: '#b0a064', c1: '#e8d098', wind: 0.18, wdir: [1, 0.2],
+      count: 6800, seed: 23, h: [0.55, 1.15], w: 0.8, c0: '#b0a064', c1: '#e8d098', wind: 0.18, wdir: [1, 0.2],
       place: (r) => {
         const z = 10 - Math.pow(r(), 1.6) * 150, x = (r() - 0.5) * (8 + (10 - z) * 1.2);
         if (Math.abs(x - trackX(z)) < 1.6 || vd(x, z) < 0) return null;
@@ -6903,9 +7421,17 @@ gl_Position = projectionMatrix * mvPosition;`
     });
     // the fortress on its rock, far away across the valley, and a few trees
     fortress(world, 260, -900, 1.1);
+    // hedgerows and orchard trees along the far field edges
+    // a row of poplars along a lane crossing the fields
     const tl = [];
-    for (let i = 0; i < 14; i++) tl.push([(R() - 0.3) * 300, -120 - R() * 500, 0.8 + R() * 0.5]);
-    plant(world, 'broad', tl, { seed: 71, h: 12, leaf: 'leafSummer', leafTint: '#a8a880', card: 2.4, variants: 2, cast: false });
+    for (let i = 0; i < 13; i++) {
+      const x = -110 + i * 9 + (R() - 0.5) * 2;
+      if (R() < 0.15) continue;
+      tl.push([x, -150 - x * 0.3 + (R() - 0.5) * 2, 0.85 + R() * 0.3]);
+    }
+    plant(world, 'poplar', tl, { seed: 71, h: 20, leaf: 'leafSummer', leafTint: '#9aa07a', variants: 3, cast: false, windAmp: 0.06 });
+    treeline(world, [[-500, -260], [-200, -250], [0, -275], [200, -262], [500, -280]], { h: 13, kind: 'broad', color: '#4a4c44', tileW: 90, y: null });
+    treeline(world, [[-700, -520], [-300, -505], [100, -530], [700, -515]], { h: 16, kind: 'broad', color: '#5a5c56', tileW: 110, shift: 0.4 });
     camRig(world, [
       { p: [-1.8, hgt(-1.8, 8) + 1.15, 8], l: [26, 8, -600] },
       { p: [1.4, hgt(1.4, 6) + 1.3, 6], l: [30, 9, -600] },
@@ -6919,52 +7445,60 @@ gl_Position = projectionMatrix * mvPosition;`
     const R = W3.rng(P.seed);
     const world = mkWorld({ fov: 34, fog: '#8a8c8a', fogD: 0.009, hfD: 0.03, hfK: 0.08, hfB: -14, sky: '#b8bcbe', gnd: '#5a5040', hemi: 1.2 });
     sky(world, { zen: '#50585e', hor: '#9a9e9e', cLit: '#a8acae', cDark: '#60686e', cov: 0.95, seed: 87, haze: 0.18, drift: 0.03 });
-    sunLight(world, [0.3, 0.7, 0.4], '#dfe2e6', 0.9, { shadow: true, extent: 40, at: [0, -2, -14] });
+    sunLight(world, [0.3, 0.7, 0.4], '#dfe2e6', 0.9, { shadow: true, extent: 40, at: [0, -2, -14], map: 1024 });
     // the ravine meanders to the left of the path; its walls are bare sand
     const rx = (z) => -14 + Math.sin(z * 0.03) * 6;
     const depth = 16;
+    // runnels cut by rain down the bare sand of the walls
+    const runnel = (x, z) => {
+      const d = Math.abs(x - rx(z)) / 9;
+      const wall = sstep(0.35, 0.7, d) * (1 - sstep(1.05, 1.3, d));
+      const r = 0.5 + 0.5 * Math.sin(z * 1.25 + W3.fbm(x * 0.2, z * 0.2, 2) * 7);
+      return wall * r * r;
+    };
     const hgt = (x, z) => {
       const d = (x - rx(z)) / 9;
       const cut = depth * Math.exp(-Math.pow(Math.abs(d), 2.6));
-      return -cut + (W3.fbm(x * 0.05, z * 0.05, 3) - 0.5) * 1.2 + (W3.fbm(x * 0.4, z * 0.4, 2) - 0.5) * 0.12;
+      return -cut + (W3.fbm(x * 0.05, z * 0.05, 3) - 0.5) * 1.2 + (W3.fbm(x * 0.4, z * 0.4, 2) - 0.5) * 0.12 - runnel(x, z) * 0.7;
     };
     terrain(world, {
-      w: 500, d: 500, cz: -150, nx: 220, nz: 220, h: hgt,
+      w: 260, d: 300, cx: -10, cz: -110, nx: 200, nz: 230, h: hgt,
       mat: mat('sand', { rep: 1 / 3, vc: true, rough: 0.95, bump: 1.5, color: '#e0d4bc' }),
       col: (x, z, y) => {
-        const slope = sstep(-1.5, -5, y);
+        const slope = sstep(-1.2, -4, y);
         const n = W3.fbm(x * 0.08, z * 0.08, 3);
         const grassC = [0.55 + n * 0.2, 0.52 + n * 0.18, 0.36 + n * 0.1];
-        const sandC = [0.95, 0.88, 0.74];
+        const k = 1 - runnel(x, z) * 0.28;
+        const sandC = [0.95 * k, 0.87 * k, 0.72 * k];
         return mixc(grassC, sandC, slope);
       },
     });
     // birches with yellow leaves and scrub along the rim
-    const vd = viewDist([{ p: [0, 1.6, 12], l: [-8, 0, -50] }, { p: [0, 1.6, 2], l: [-8, 0, -50] }], 34, 140, 10);
+    const pathX = (z) => rx(z) + 16.5 + Math.sin(z * 0.11) * 0.5;
+    const vd = viewDist([{ p: [pathX(12), 1.6, 12], l: [pathX(-40) - 6, 0, -40] }, { p: [pathX(3), 1.6, 3], l: [pathX(-46) - 6, 0, -46] }], 34, 140, 10);
     const bl = [], scrub = [];
     for (let i = 0; i < 160; i++) {
       const z = 20 - R() * 160, side = R() < 0.35 ? -1 : 1;
-      const x = side < 0 ? rx(z) - 9 - R() * 30 : 4 + R() * 40;
+      const x = side < 0 ? rx(z) - 11 - R() * 30 : pathX(z) + 4 + R() * 40;
       if (vd(x, z) < 0) continue;
       (R() < 0.45 ? bl : scrub).push([x, z, 0.7 + R() * 0.5]);
     }
-    plant(world, 'birch', bl, { seed: 91, h: 13, leaf: 'leafBirchAutumn', card: 1.5, variants: 3, windAmp: 0.2 });
+    plant(world, 'birch', bl, { seed: 91, h: 13, leaf: 'leafBirchAutumn', card: 1.5, variants: 3, windAmp: 0.2, leafShadow: false });
     grass(world, { count: 1400, seed: 29, h: [0.6, 1.4], w: 1.1, c0: '#5a5230', c1: '#8a7a44', wind: 0.12, cross3: true, place: (r) => { const q = scrub[Math.floor(r() * scrub.length)]; return q ? [q[0] + (r() - 0.5) * 3, q[1] + (r() - 0.5) * 3] : null; } });
-    grass(world, { count: 5000, seed: 31, h: [0.2, 0.55], w: 0.55, c0: '#6a6440', c1: '#a09460', wind: 0.2, place: (r) => { const z = 16 - r() * 90, x = rx(z) + 6 + r() * 30; return hgt(x, z) > -0.8 && Math.abs(x - 0.4) > 1 ? [x, z] : null; } });
+    grass(world, { count: 5000, seed: 31, h: [0.2, 0.55], w: 0.55, c0: '#6a6440', c1: '#a09460', wind: 0.2, place: (r) => { const z = 16 - r() * 90, x = rx(z) + 9 + r() * 30; return hgt(x, z) > -0.8 && Math.abs(x - pathX(z)) > 1.3 ? [x, z] : null; } });
     // the path along the rim, and what was left on it
     {
       const g = new T.PlaneGeometry(1, 1, 8, 160);
       const p = g.attributes.position, uv = g.attributes.uv;
       for (let i = 0; i < p.count; i++) {
         const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5;
-        const z = 20 - v * 140, x = 0.4 + (u - 0.5) * 2.2 + Math.sin(z * 0.05) * 0.8;
+        const z = 20 - v * 140, x = pathX(z) + (u - 0.5) * 2.0;
         p.setXYZ(i, x, hgt(x, z) + 0.03, z);
         uv.setXY(i, x, -z);
       }
       g.computeVertexNormals();
-      add(world, g, mat('dirt', { rep: 1 / 3, rough: 0.95, color: '#a89880' }), { cast: false });
+      add(world, g, mat('dirt', { rep: 1 / 3, rough: 0.95, color: '#d4c4a8' }), { cast: false });
     }
-    const pathX = (z) => 0.4 + Math.sin(z * 0.05) * 0.8;
     const bags = [], bags2 = [], bds = [], cts = [];
     for (let z = 6; z > -70; z -= 1.3 + R() * 2.2) {
       const side = R() < 0.5 ? -1 : 1, x = pathX(z) + side * (1.3 + R() * 0.8);
@@ -6975,18 +7509,18 @@ gl_Position = projectionMatrix * mvPosition;`
       else if (k < 0.7) bds.push([x, y + 0.01, z, R() * TAU, 0.8 + R() * 0.4]);
       else cts.push([x, y + 0.02, z, R() * TAU, 0.9 + R() * 0.2]);
     }
-    props(world, suitcase({ lie: true, col: '#5a4030' }), bags);
-    props(world, suitcase({ lie: true, fibre: true, col: '#6a5a44', w: 0.55, h: 0.36 }), bags2);
-    props(world, bundle({ col: '#5a5048', seed: 21 }), bds);
-    props(world, coat({ col: '#3a3632', seed: 23 }), cts.filter((_, i) => i % 2 === 0));
-    props(world, coat({ col: '#4a4038', seed: 24, len: 0.95 }), cts.filter((_, i) => i % 2 === 1));
+    props(world, suitcase({ lie: true, col: '#8a6446' }), bags);
+    props(world, suitcase({ lie: true, fibre: true, col: '#9a8a68', w: 0.55, h: 0.36 }), bags2);
+    props(world, bundle({ col: '#b0a490', seed: 21, s: 0.4, tex: 'clothCheck' }), bds);
+    props(world, coat({ col: '#5e5a54', seed: 23 }), cts.filter((_, i) => i % 2 === 0));
+    props(world, coat({ col: '#6e5e4c', seed: 24, len: 0.95 }), cts.filter((_, i) => i % 2 === 1));
     // wind: leaves and papers along the ground
-    blowing(world, { count: 70, area: [-8, 6, -40, 12], w: 0.06, h: 0.05, wind: [1.3, -0.2], lift: 0.4, mat: plain('#b89040', 0.9, 0, { side: T.DoubleSide }), colors: ['#c8a040', '#a88030', '#d8b050', '#8a7040'], ground: hgt });
-    blowing(world, { count: 16, area: [-2, 3, -30, 10], wind: [1.0, -0.1], lift: 0.3, mat: mat('paperSheet', { rep: 1, rough: 0.9, side: T.DoubleSide }), ground: hgt });
+    blowing(world, { count: 70, area: [pathX(0) - 6, pathX(0) + 6, -40, 12], w: 0.06, h: 0.05, wind: [1.3, -0.2], lift: 0.4, mat: plain('#b89040', 0.9, 0, { side: T.DoubleSide }), colors: ['#c8a040', '#a88030', '#d8b050', '#8a7040'], ground: hgt });
+    blowing(world, { count: 16, area: [pathX(0) - 2, pathX(0) + 3, -30, 10], wind: [1.0, -0.1], lift: 0.3, mat: mat('paperSheet', { rep: 1, rough: 0.9, side: T.DoubleSide }), ground: hgt });
     mist(world, { area: [-40, -2, -120, 10], y: -12, dy: 6, size: 16, color: '#9a9c9a', alpha: 0.16, count: 30, drift: [0.4, 0], ground: (x, z) => Math.max(-14, hgt(x, z)), near: 8 });
     camRig(world, [
-      { p: [pathX(10) + 0.4, hgt(0.4, 10) + 1.3, 10], l: [-4, -1.2, -30] },
-      { p: [pathX(3) + 0.3, hgt(0.3, 3) + 1.4, 3], l: [-5, -1.6, -36] },
+      { p: [pathX(12) + 1.1, hgt(pathX(12) + 1.1, 12) + 1.45, 12], l: [pathX(-40) - 5, -1.6, -40] },
+      { p: [pathX(4) + 1.0, hgt(pathX(4) + 1.0, 4) + 1.5, 4], l: [pathX(-46) - 5, -1.8, -46] },
     ], { fov: 34 });
     world.grade = { sat: 0.32, contrast: 1.12, htint: [0.025, 0.018, 0.0], stint: [0, 0.006, 0.02] };
     return world;
@@ -6995,9 +7529,9 @@ gl_Position = projectionMatrix * mvPosition;`
   /* ---- 'road': the Bataan march, April 1942 — a tropical dirt road at noon, cogon grass, palms, dust */
   B.road = (P) => {
     const R = W3.rng(P.seed);
-    const world = mkWorld({ fov: 34, near: 0.05, fog: '#c4bca8', fogD: 0.0095, hfD: 0.012, hfK: 0.2, sky: '#e8e4d8', gnd: '#8a7a5a', hemi: 1.3 });
+    const world = mkWorld({ fov: 34, near: 0.05, fog: '#aaa290', fogD: 0.0085, hfD: 0.012, hfK: 0.2, sky: '#d8d4c8', gnd: '#7a6a4a', hemi: 1.1 });
     const sunDir = [0.2, 1, 0.25];
-    sky(world, { zen: '#8a969c', hor: '#e2dac8', sunDir, sunCol: '#fff4dc', glow: 0.5, cLit: '#e8e4dc', cDark: '#b0aea4', cov: 0.35, seed: 88, haze: 0.3 });
+    sky(world, { zen: '#6e7e88', hor: '#c8c0ac', sunDir, sunCol: '#fff4dc', glow: 0.4, cLit: '#dcd8d0', cDark: '#9e9c94', cov: 0.4, seed: 88, haze: 0.3 });
     sunLight(world, sunDir, '#fff2dc', 3.6, { shadow: true, extent: 36, at: [0, 0, -14] });
     const roadX = (z) => Math.sin(z * 0.015) * 4;
     const hgt = (x, z) => (W3.fbm(x * 0.02, z * 0.02, 3) - 0.5) * 2 * sstep(4, 18, Math.abs(x - roadX(z)));
@@ -7026,7 +7560,7 @@ gl_Position = projectionMatrix * mvPosition;`
     plant(world, 'palm', pl, { seed: 41, h: 13, variants: 3, leafTint: '#b8c090', windAmp: 0.18, windH: 12 });
     plant(world, 'broad', bt, { seed: 43, h: 12, leaf: 'leafSummer', leafTint: '#a8b080', card: 2.6, variants: 2, cast: false });
     // what was dropped by the road: a helmet and a canteen
-    const hm = helmet('brodie', { col: '#5a5840' });
+    const hm = helmet('brodie', { col: '#7a7656', rough: 0.55 });
     hm.position.set(roadX(4) - 3.1, hgt(roadX(4) - 3.1, 4) + 0.01, 4);
     hm.rotation.set(0.08, 1.9, 0.05);
     world.scene.add(hm);
@@ -7056,31 +7590,52 @@ gl_Position = projectionMatrix * mvPosition;`
       },
     });
     camRig(world, [
-      { p: [roadX(6) - 3.9, 0.6, 6.2], l: [roadX(3) - 2.7, 0.15, 3.6], fov: 32 },
+      { p: [roadX(6.6) - 1.9, 0.95, 6.6], l: [roadX(4) - 3.0, 0.02, 3.9], fov: 32 },
+      { p: [roadX(6.9) - 1.8, 1.0, 6.9], l: [roadX(3.8) - 2.9, 0.08, 3.6], fov: 32 },
       { p: [roadX(8) - 3.2, 1.2, 8.5], l: [roadX(-40), 1.5, -40], fov: 34 },
       { p: [roadX(10) - 2.4, 1.65, 10.5], l: [roadX(-60), 2.2, -60], fov: 34 },
-    ], { ease: 0.8 });
-    world.grade = { sat: 0.28, contrast: 1.08, exposure: 1.04, htint: [0.04, 0.03, 0.0], stint: [0.01, 0.006, 0.0] };
+    ], { ease: 0.6 });
+    world.grade = { sat: 0.3, contrast: 1.14, exposure: 0.96, htint: [0.04, 0.03, 0.0], stint: [0.01, 0.006, 0.0] };
     return world;
   };
 
   /* ---- a dry-stone field wall */
   function stoneWall(world, pts, o = {}) {
+    // a dry-stone field wall: a battered core of laid stone, a row of rough capstones, a few stones fallen at its foot
     const R = W3.rng(o.seed || 3);
-    const list = [];
+    const H = o.h || 1.0, T0 = o.th || 0.7;
+    const core = [], caps = [], fallen = [];
     for (let s = 0; s < pts.length - 1; s++) {
       const [x0, z0] = pts[s], [x1, z1] = pts[s + 1];
-      const L = Math.hypot(x1 - x0, z1 - z0);
-      for (let d = 0; d < L; d += 0.32) {
-        const x = lerp(x0, x1, d / L), z = lerp(z0, z1, d / L);
-        const H = o.h || 1.0;
-        for (let y = 0.15; y < H; y += 0.22) {
-          const sc = 0.13 + R() * 0.07;
-          list.push([x + (R() - 0.5) * 0.12, world.height(x, z) + y + (R() - 0.5) * 0.05, z + (R() - 0.5) * 0.3, sc * (1 - y / H * 0.3), R() * TAU]);
+      const L = Math.hypot(x1 - x0, z1 - z0), ang = Math.atan2(x1 - x0, z1 - z0);
+      const dx = (x1 - x0) / L, dz = (z1 - z0) / L;
+      for (let d = 0; d < L; d += 1.2) {
+        const l = Math.min(1.2, L - d) + 0.04, x = x0 + dx * (d + l / 2), z = z0 + dz * (d + l / 2);
+        const y = world.height(x, z) - 0.15;
+        const hh2 = H * (0.94 + R() * 0.1);
+        // battered section: wide at the foot, narrower under the capstones
+        const sh = new T.Shape();
+        sh.moveTo(-T0 / 2, 0);
+        sh.lineTo(T0 / 2, 0);
+        sh.lineTo(T0 * 0.34, hh2 + 0.15);
+        sh.lineTo(-T0 * 0.34, hh2 + 0.15);
+        sh.closePath();
+        const g = new T.ExtrudeGeometry(sh, { depth: l, bevelEnabled: false });
+        g.translate(0, 0, -l / 2);
+        g.rotateY(ang);
+        const gg = boxUV(toNI(g));
+        gg.translate(x, y, z);
+        core.push(gg);
+        for (let k = 0; k < 4; k++) {
+          const t = d + (k + 0.5) * (l / 4);
+          const cx = x0 + dx * t + (R() - 0.5) * 0.08, cz = z0 + dz * t + (R() - 0.5) * 0.08;
+          caps.push([cx, world.height(x, z) - 0.15 + hh2 + 0.12 + R() * 0.05, cz, 0.2 + R() * 0.08, ang + (R() - 0.5) * 0.4, (R() - 0.5) * 0.2, (R() - 0.5) * 0.2]);
         }
+        if (R() < 0.25) fallen.push([x + (R() - 0.5) * 0.8 + dz * 0.6, world.height(x, z) + 0.05, z - dx * 0.6, 0.12 + R() * 0.1, R() * TAU]);
       }
     }
-    return rocks(world, list, { tex: o.tex || 'limestone', rep: 2, detail: 1, rough: 0.25, colors: list.map(() => new T.Color().setHSL(0.1, 0.08, 0.55 + R() * 0.25)) });
+    add(world, merge(core), mat(o.tex || 'fieldstone', { rep: 0.8, rough: 0.95, bump: 2, color: o.col || '#d8cfc0' }), { cast: true });
+    rocks(world, caps.concat(fallen), { tex: 'limestone', rep: 2, detail: 1, rough: 0.25, colors: caps.concat(fallen).map(() => new T.Color().setHSL(0.1, 0.08, 0.6 + R() * 0.25)) });
   }
   /* ---- 'coast': Kefalonia, September 1943 — the rocky Ionian shore at sunset, an Italian helmet on a wall */
   B.coast = (P) => {
@@ -7090,9 +7645,15 @@ gl_Position = projectionMatrix * mvPosition;`
     sky(world, { zen: '#2e3a50', hor: '#c08a66', sunDir, sunCol: '#ffa868', glow: 0.55, disc: 0.5, cLit: '#b88070', cDark: '#3e3848', cov: 0.4, seed: 89, haze: 0.05, scale: 0.6 });
     sunLight(world, sunDir, '#ffb070', 2.4, { shadow: true, extent: 30, at: [0, 8, -8] });
     fogGlow(world, sunDir, '#5a3a22', 7);
-    sunLight(world, [0.5, 0.6, 0.6], '#5a6a8a', 0.35, {});
-    W3.ocean(world, { amp: 0.35, hor: '#d8a888', top: '#4a5a78', deep: '#0e1a24', lightDir: sunDir, lightCol: '#ffc080', glitter: 1.2, foam: 0.25, size: 1200, seg: 160, z: -600 });
-    const hgt = (x, z) => Math.max(-4, 12 + (z - 5) * 0.3 + (W3.fbm(x * 0.03, z * 0.03, 4) - 0.5) * 6 + Math.abs(x) * 0.04);
+    sunLight(world, [0.5, 0.6, 0.6], '#7a88a8', 0.9, {});
+    W3.ocean(world, { amp: 0.3, hor: '#c89a80', top: '#4a5a78', deep: '#26303c', lightDir: sunDir, lightCol: '#ffc080', glitter: 0.75, foam: 0.2, size: 1200, seg: 160, z: -600 });
+    // a walled terrace on the hillside; below its edge the slope falls to the rocks and the sea
+    const hgt = (x, z) => {
+      const n = (W3.fbm(x * 0.03, z * 0.03, 4) - 0.5);
+      const terrace = 12 + n * 0.6 + Math.max(0, z - 12) * 0.25;
+      const slope = 12 - (-0.9 - z) * 0.42 + n * 5 + Math.abs(x) * 0.03;
+      return Math.max(-4, z > -0.9 ? terrace : Math.min(terrace, slope));
+    };
     terrain(world, { w: 400, d: 220, cz: 20, nx: 160, nz: 100, h: hgt, mat: mat('limestone', { rep: 1 / 3, vc: true, rough: 0.95, bump: 2, color: '#d8cab4' }), col: (x, z, y) => { const k = 0.65 + W3.fbm(x * 0.06, z * 0.06, 3) * 0.5; const scrub = sstep(-1, 3, y) * sstep(0.45, 0.6, W3.fbm(x * 0.1, z * 0.1, 2)); return mixc([k, k * 0.95, k * 0.86], [0.42, 0.44, 0.3], scrub); } });
     // rocks at the waterline and on the slope
     const rl = [];
@@ -7105,23 +7666,27 @@ gl_Position = projectionMatrix * mvPosition;`
     const ol = [], cp = [];
     for (let i = 0; i < 40; i++) {
       const x = (R() - 0.5) * 140, z = 34 - R() * 50;
-      if (Math.abs(x) < 16 && z < 12) continue;
+      if (Math.abs(x) < 16 && z < 14) continue;
       (R() < 0.6 ? ol : cp).push([x, z, 0.8 + R() * 0.5]);
     }
-    cp.push([9, -4, 1.2], [12, 0, 1.0], [-14, 2, 1.1], [-17, -2, 0.9]);
+    cp.push([-7.5, -4.5, 1.15], [-10, -6.5, 1.0], [12.5, -5, 1.1], [15, -3, 0.9]);
     plant(world, 'olive', ol, { seed: 51, variants: 3, leafTint: '#c8d0b8', windAmp: 0.08 });
     plant(world, 'cypress', cp, { seed: 53, h: 12, variants: 3, leafTint: '#5a6a4a', windAmp: 0.05 });
-    grass(world, { count: 2400, seed: 35, h: [0.2, 0.45], w: 0.5, c0: '#a09060', c1: '#d0b880', wind: 0.12, place: (r) => { const x = (r() - 0.5) * 40, z = 12 - r() * 30; return hgt(x, z) > 1 && Math.hypot(x - 1.5, z - 6) > 2.2 ? [x, z] : null; } });
+    grass(world, { count: 2600, seed: 35, h: [0.18, 0.42], w: 0.5, c0: '#a09060', c1: '#d0b880', wind: 0.12, place: (r) => { const x = (r() - 0.5) * 40, z = 14 - r() * 34; return hgt(x, z) > 1 && Math.hypot(x + 1, z - 4.5) > 2.2 && Math.abs(z + 0.7) > 0.8 ? [x, z] : null; } });
     // the dry-stone wall running toward the sea, the helmet resting on it
-    stoneWall(world, [[-1.2, 10], [-0.6, 2], [0.4, -8], [1.6, -18]], { h: 1.0, seed: 7 });
-    const hm = helmet('m33', { col: '#5a5a48' });
-    hm.position.set(-0.72, hgt(-0.72, 3.2) + 1.08, 3.2);
+    stoneWall(world, [[-16, -0.5], [-4, -0.7], [6, -0.6], [16, -0.9]], { h: 1.0, seed: 7 });
+    const hm = helmet('m33', { col: '#8a8a70', rough: 0.55, env: envMap('coastHelm', '#3a4658', '#d0a080', '#3a3028'), envI: 0.8 });
+    hm.position.set(1.2, hgt(1.2, -0.65) + 1.13, -0.65);
     hm.rotation.set(0.12, 0.8, -0.1);
     world.scene.add(hm);
+    // low beside the wall: the helmet stands against the sea and the sinking sun
+    const hy = hgt(-1, 7.5) + 1.6;
     camRig(world, [
-      { p: [1.9, hgt(1.9, 6.4) + 1.35, 6.4], l: [-1.2, hgt(-1.2, 1.5) + 0.7, 1.5], fov: 30 },
-      { p: [2.2, hgt(2.2, 7.6) + 1.7, 7.6], l: [-8, 2, -60], fov: 32 },
-    ], { ease: 0.8 });
+      { p: [-0.5, hy - 0.05, 3.1], l: [2.8, hy - 2.0, -20], fov: 30 },
+      { p: [-0.45, hy - 0.06, 2.9], l: [2.7, hy - 2.0, -20], fov: 30 },
+      { p: [-0.7, hy + 0.25, 4.3], l: [2.0, hy - 2.6, -30], fov: 32 },
+      { p: [-0.9, hy + 0.5, 5.2], l: [1.0, hy - 2.9, -30], fov: 33 },
+    ], { ease: 0.6 });
     world.grade = { sat: 0.4, contrast: 1.14, htint: [0.05, 0.02, -0.01], stint: [0, 0.008, 0.028] };
     return world;
   };
@@ -7129,12 +7694,13 @@ gl_Position = projectionMatrix * mvPosition;`
   /* ---- 'cliffs': the southern coast of Okinawa at dusk, June 1945 — coral limestone, sea, grass, smoke */
   B.cliffs = (P) => {
     const R = W3.rng(P.seed);
-    const world = mkWorld({ fov: 34, near: 0.05, fog: '#6a6660', fogD: 0.0035, hfD: 0.005, hfK: 0.04, hfB: -10, sky: '#a8a098', gnd: '#4a4234', hemi: 0.95 });
-    const sunDir = [-1, 0.13, 0.35];
-    sky(world, { zen: '#1e2634', hor: '#b07a58', sunDir, sunCol: '#ff9a58', glow: 0.8, disc: 0.2, cLit: '#a07060', cDark: '#34303a', cov: 0.6, seed: 90, haze: 0.08 });
-    sunLight(world, sunDir, '#ffa068', 1.8, { shadow: true, extent: 40, at: [0, 0, -14] });
+    const world = mkWorld({ fov: 34, near: 0.05, fog: '#7a746e', fogD: 0.0032, hfD: 0.006, hfK: 0.05, hfB: -6, sky: '#a8a4a4', gnd: '#5a5040', hemi: 1.1 });
+    // the sun is going down in the west-north-west, behind us: the cliffs ahead take its last light
+    const sunDir = [-0.72, 0.22, 0.66];
+    sky(world, { zen: '#34425a', hor: '#b89484', sunDir, sunCol: '#ff9a58', glow: 0.8, disc: 0, cLit: '#c8a498', cDark: '#4a4a58', cov: 0.55, seed: 90, haze: 0.12 });
+    sunLight(world, sunDir, '#ffa468', 2.6, { shadow: true, extent: 50, at: [0, 0, -40] });
     fogGlow(world, sunDir, '#6a4028', 5);
-    W3.ocean(world, { amp: 0.6, hor: '#b08a70', top: '#3a4a60', deep: '#0c1620', lightDir: sunDir, lightCol: '#ffa060', glitter: 0.9, foam: 0.6, size: 1400, seg: 160, x: -500, z: -400 });
+    W3.ocean(world, { amp: 0.6, hor: '#a89088', top: '#4a5a70', deep: '#0e1822', lightDir: sunDir, lightCol: '#ffa060', glitter: 0.5, foam: 0.7, size: 1400, seg: 160, x: -500, z: -400 });
     // the cliff edge runs along z; land to the right (+x), sheer drop to the sea on the left
     const edge = (z) => -6 + 18 * Math.exp(-(((z + 48) / 18) ** 2)) + Math.sin(z * 0.07) * 1.5;
     const hgt = (x, z) => {
@@ -7142,13 +7708,13 @@ gl_Position = projectionMatrix * mvPosition;`
       const top = 28 + (W3.fbm(x * 0.02, z * 0.02, 4) - 0.5) * 6;
       return d > 0 ? top + Math.min(0, d * 0.4 - 1) * 0 : lerp(-8, top, sstep(-9, 0, d) ** 0.4) + (W3.fbm(x * 0.2, z * 0.1, 3) - 0.5) * 3 * sstep(0, -6, d);
     };
-    terrain(world, { w: 600, d: 600, cx: 200, cz: -200, nx: 240, nz: 200, h: hgt, mat: mat('limestone', { rep: 1 / 4, vc: true, rough: 0.95, bump: 2.5, color: '#d0c8b8' }), col: (x, z, y) => { const d = x - edge(z); const k = 0.7 + W3.fbm(x * 0.05, z * 0.05, 3) * 0.4; return d > 1 ? [0.5 * k, 0.5 * k, 0.34 * k] : [k, k * 0.96, k * 0.88]; } });
+    terrain(world, { w: 600, d: 600, cx: 200, cz: -200, nx: 240, nz: 200, h: hgt, mat: mat('limestone', { rep: 1 / 4, vc: true, rough: 0.95, bump: 2.5, color: '#d0c8b8' }), col: (x, z, y) => { const d = x - edge(z); const k = 0.7 + W3.fbm(x * 0.05, z * 0.05, 3) * 0.4; return d > 1 ? [0.68 * k, 0.66 * k, 0.48 * k] : [k, k * 0.96, k * 0.88]; } });
     // grass and pandanus on the cliff top, blown by the sea wind
-    grass(world, { count: 7000, seed: 37, h: [0.4, 0.9], w: 0.6, c0: '#5a6a3a', c1: '#a09a60', wind: 0.22, wdir: [1, -0.3], place: (r) => { const z = 16 - Math.pow(r(), 1.3) * 120, x = edge(z) + 1 + r() * 30; return [x, z]; } });
+    grass(world, { count: 7000, seed: 37, h: [0.4, 0.9], w: 0.6, c0: '#8a9a5a', c1: '#d4c48c', wind: 0.22, wdir: [1, -0.3], place: (r) => { const z = 16 - Math.pow(r(), 1.3) * 120, x = edge(z) + 1 + r() * 30; return [x, z]; } });
     const pd = [];
     for (let i = 0; i < 30; i++) {
       const z = 10 - R() * 110, x = edge(z) + 2 + R() * 25;
-      if (z > -12 && x < edge(z) + 14) continue;
+      if (z > -30 && x < edge(z) + 18) continue;
       pd.push([x, z, 0.8 + R() * 0.5]);
     }
     plant(world, 'pandanus', pd, { seed: 57, variants: 3, windAmp: 0.1, windH: 4 });
@@ -7159,23 +7725,23 @@ gl_Position = projectionMatrix * mvPosition;`
     ], { per: 30, wind: [-3, 0, -0.5], top: '#8a7a6a' });
     mist(world, { area: [-60, 0, -200, 0], y: -8, dy: 6, size: 24, color: '#9a8a7c', alpha: 0.14, count: 30, drift: [0.4, 0], near: 12 });
     camRig(world, [
-      { p: [edge(10) + 2.2, hgt(edge(10) + 2.2, 10) + 1.7, 10], l: [9, 6, -50] },
-      { p: [edge(5) + 1.8, hgt(edge(5) + 1.8, 5) + 1.75, 5], l: [10, 5, -54] },
+      { p: [edge(12) + 3.2, hgt(edge(12) + 3.2, 12) + 1.65, 12], l: [-14, 16, -130] },
+      { p: [edge(6) + 2.4, hgt(edge(6) + 2.4, 6) + 1.7, 6], l: [-12, 15, -130] },
     ], { fov: 34 });
-    world.grade = { sat: 0.38, contrast: 1.15, htint: [0.045, 0.02, -0.008], stint: [0, 0.008, 0.028] };
+    world.grade = { sat: 0.38, contrast: 1.14, htint: [0.045, 0.02, -0.008], stint: [0, 0.008, 0.028], exposure: 1.05 };
     return world;
   };
 
   /* ---- 'sea': the Black Sea off the Bosphorus at night, 24 February 1942 — wreckage, the Struma's lifebuoy */
   B.sea = (P) => {
     const R = W3.rng(P.seed);
-    const world = mkWorld({ fov: 34, near: 0.05, fog: '#141a24', fogD: 0.0055, hfD: 0.01, hfK: 0.1, sky: '#3a4458', gnd: '#0a0c10', hemi: 0.35 });
-    sky(world, { zen: '#05070c', hor: '#1c2432', cLit: '#26303e', cDark: '#0c1018', cov: 0.75, seed: 92, haze: 0.08, moon: 0.9, moonDir: [-0.5, 0.42, -1], stars: 0.35 });
+    const world = mkWorld({ fov: 34, near: 0.05, fog: '#1c2330', fogD: 0.0021, hfD: 0.01, hfK: 0.1, sky: '#4a5670', gnd: '#0e1016', hemi: 0.45 });
+    sky(world, { zen: '#06080e', hor: '#2c3646', cLit: '#3c465a', cDark: '#10141c', cov: 0.7, seed: 92, haze: 0.1, moon: 0.9, moonDir: [-0.5, 0.42, -1], stars: 0.35, glowDir: [-0.5, 0.3, -1], glowCol: '#243044', glowPow: 4 });
     sunLight(world, [-0.5, 0.25, -1], '#8a9ab8', 0.7, {});
-    sunLight(world, [0.4, 0.5, 1], '#3a4660', 0.35, {});
+    sunLight(world, [0.4, 0.5, 1], '#6a7890', 1.0, {});
     fogGlow(world, [-0.5, 0.2, -1], '#1a2230', 8);
-    W3.ocean(world, { amp: 0.9, hor: '#2a3444', top: '#10161e', deep: '#030507', lightDir: [-0.5, 0.42, -1], lightCol: '#a8b8d0', glitter: 0.22, foam: 0.25, size: 900, seg: 240, z: -300 });
-    const sea = (x, z, t) => W3.seaHeight(x, z, t, 0.9);
+    W3.ocean(world, { amp: 0.62, hor: '#3a4658', top: '#182030', deep: '#04070a', lightDir: [-0.5, 0.42, -1], lightCol: '#a8b8d0', glitter: 0.5, foam: 0.25, size: 900, seg: 240, z: -300 });
+    const sea = (x, z, t) => W3.seaHeight(x, z, t, 0.62);
     // the far coast: dark hills with a few lights, and the lighthouse
     const hills = new T.PlaneGeometry(3000, 300, 120, 10);
     const hp = hills.attributes.position;
@@ -7183,12 +7749,12 @@ gl_Position = projectionMatrix * mvPosition;`
       const x = hp.getX(i), y = hp.getY(i);
       hp.setY(i, y > 0 ? 30 + W3.fbm(x * 0.004, 2, 4) * 90 : -10);
     }
-    hills.translate(0, 0, -1600);
+    hills.translate(0, 0, -950);
     add(world, hills, plain('#0a0c10', 0.95), { cast: false });
     const lights = [];
-    for (let i = 0; i < 18; i++) lights.push({ x: -500 + R() * 1100, y: 8 + R() * 30, z: -1580, s: 5 + R() * 5, c: [1.1, 0.8, 0.5], a: 0.5 + R() * 0.4, fl: 0.1 });
+    for (let i = 0; i < 18; i++) lights.push({ x: -500 + R() * 1100, y: 8 + R() * 30, z: -930, s: 4 + R() * 4, c: [1.1, 0.8, 0.5], a: 0.5 + R() * 0.4, fl: 0.1 });
     glows(world, lights);
-    const lh = [320, 40, -1570];
+    const lh = [260, 34, -925];
     add(world, merge([cy(4, 3, 28, 12).translate(0, 0, 0)]), plain('#8a8a88', 0.9), { pos: [lh[0], 12, lh[2]], cast: false });
     glows(world, [{ x: lh[0], y: lh[1] + 2, z: lh[2], s: 30, c: [1.6, 1.4, 1.0], a: (t) => 0.45 + 0.55 * Math.pow(Math.max(0, Math.cos(t * 0.9)), 8) }]);
     const beam = beams(world, [{ a: [0, 0, 0], b: [0, 0, -900], r0: 1.5, r1: 60, amt: 0.02 }], { color: '#d8d8c8', fadeA: 0.01, fadeB: 0.7, noise: 0.3, far: 0.001 })[0];
@@ -7218,7 +7784,7 @@ gl_Position = projectionMatrix * mvPosition;`
       obj.rotation.set(Math.atan(dz / 1.2), ph + t * 0.02, -Math.atan(dx / 1.2));
     };
     world.on((t) => {
-      float(lb, -0.9, -3.6, t, 0.3, 0.02);
+      float(lb, -2.2, -3.8, t, 0.3, 0.02);
       float(crate, 4.5, -12, t, 1.3, 0.12);
       float(hatch, -6, -16, t, 2.1, 0.03);
       planks.forEach((p, i) => {
@@ -7235,94 +7801,352 @@ gl_Position = projectionMatrix * mvPosition;`
     // the camera rides the swell just above the water
     world.camFn = (t, c) => {
       const d = world.dur || 12, u = clamp(t / d), e2 = u * u * (3 - 2 * u);
-      const x = lerp(1.2, -0.2, e2), z = lerp(1.5, -0.8, e2);
-      const y = sea(x, z, t) * 0.6 + 1.25;
+      const x = lerp(1.0, 0.3, e2), z = lerp(2.6, 1.6, e2);
+      const y = sea(x, z, t) * 0.5 + 2.0;
       c.position.set(x, y, z);
-      c.lookAt(lerp(-0.9, -2.2, e2), sea(-0.9, -3.6, t) * 0.3 - 0.1, -6 - e2 * 3);
-      c.rotation.z += Math.sin(t * 0.7) * 0.02;
+      c.lookAt(lerp(-3.4, -3.6, e2), y - 2.15 + sea(-2.2, -3.8, t) * 0.2, -8.5);
+      c.rotation.z += Math.sin(t * 0.7) * 0.015;
     };
     world.grade = { sat: 0.3, contrast: 1.15, stint: [0, 0.01, 0.034], htint: [0.02, 0.02, 0.02], exposure: 1.15 };
     return world;
   };
 
-  /* ---- 'danube': the Pest embankment, November 1944, night — fog on the river, one candle on the stones */
+  /* ---- 'danube': the Pest embankment, November 1944, night — mist on the river, the Buda bank, one candle */
+  TDEF.facadeNight = () => {
+    // 512 px = 16 m of a dark stone façade: four storeys of windows, cornices; lit windows in a second (emissive) canvas
+    const S = 512, R = W3.rng(301), px = S / 16;
+    const c = cv(S), g = c.getContext('2d');
+    const e = cv(S), ge = e.getContext('2d');
+    noiseLayer(g, S, { P: 4, oct: 4, seed: 301, ramp: (n) => [104 + n * 40, 100 + n * 38, 94 + n * 36] });
+    ge.fillStyle = '#000000';
+    ge.fillRect(0, 0, S, S);
+    for (let f = 0; f < 4; f++) {
+      const y0 = f * 4 * px;
+      g.fillStyle = 'rgba(150,146,138,0.5)';
+      g.fillRect(0, y0 + 3.7 * px, S, 0.3 * px);
+      for (let k = 0; k < 5; k++) {
+        const x = (k * 3.2 + 1.0) * px, y = y0 + 1.1 * px, w = 1.2 * px, h = 2.1 * px;
+        g.fillStyle = 'rgb(18,19,22)';
+        g.fillRect(x, y, w, h);
+        g.fillStyle = 'rgba(120,116,108,0.8)';
+        g.fillRect(x - 3, y + h, w + 6, 4);
+        g.fillRect(x + w / 2 - 1, y, 2, h);
+        g.fillRect(x, y + h * 0.36, w, 2);
+        const r = R();
+        if (r < 0.07) {
+          const v = 0.6 + R() * 0.4;
+          ge.fillStyle = `rgb(${(255 * v) | 0},${(170 * v) | 0},${(96 * v) | 0})`;
+          ge.fillRect(x + 1, y + 1, w - 2, h - 2);
+          ge.fillStyle = 'rgba(0,0,0,0.55)';
+          ge.fillRect(x + w / 2 - 1, y, 2, h);
+          ge.fillRect(x, y + h * 0.36, w, 2);
+          if (R() < 0.5) ge.fillRect(x, y, w, h * (0.3 + R() * 0.4));
+        } else if (r < 0.1) {
+          ge.fillStyle = 'rgb(40,52,80)';
+          ge.fillRect(x + 1, y + 1, w - 2, h - 2);
+        }
+      }
+    }
+    specks(g, S, R, 3000, '40,38,34', 0.1, 0.4, 1, 3);
+    TDEF.facadeNight.emis = e;
+    return { c };
+  };
+  function nightFacadeMat(rep, color, ei) {
+    const t = tex('facadeNight');
+    const map = t.map.clone();
+    map.repeat.set(rep, rep);
+    map.needsUpdate = true;
+    const em = ctex(TDEF.facadeNight.emis, true);
+    em.userData.memOwn = true;
+    em.repeat.set(rep, rep);
+    return new T.MeshLambertMaterial({ map, color: new T.Color(color || '#ffffff'), emissive: new T.Color('#ffffff'), emissiveMap: em, emissiveIntensity: ei == null ? 1 : ei });
+  }
+  function riverMat(world, o) {
+    const U = Object.assign(
+      {
+        uTime: world.uTime,
+        uHor: { value: new T.Color(o.hor) },
+        uTop: { value: new T.Color(o.top) },
+        uDeep: { value: new T.Color(o.deep) },
+        uMoonDir: { value: new T.Vector3(...o.moonDir).normalize() },
+        uMoonCol: { value: new T.Color(o.moonCol) },
+        uGlit: { value: o.glitter == null ? 1 : o.glitter },
+        uFlow: { value: o.flow || 0.5 },
+      },
+      T.UniformsLib.fog
+    );
+    return new T.ShaderMaterial({
+      fog: true,
+      uniforms: U,
+      vertexShader: `varying vec3 vW;
+#include <fog_pars_vertex>
+void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;
+#include <fog_vertex>
+}`,
+      fragmentShader: `uniform vec3 uHor, uTop, uDeep, uMoonDir, uMoonCol; uniform float uTime, uGlit, uFlow;
+varying vec3 vW;
+#include <fog_pars_fragment>
+float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 x){ vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+void main(){
+  vec3 V = normalize(cameraPosition - vW);
+  float dist = length(cameraPosition - vW);
+  vec2 q = vW.xz * vec2(0.18, 0.55) + vec2(uTime * uFlow * 0.2, 0.0);
+  vec2 q2 = vW.xz * vec2(0.6, 1.5) + vec2(uTime * uFlow * 0.45, uTime * 0.05);
+  float e = 0.02;
+  float a0 = vn(q) + 0.5 * vn(q2), ax = vn(q + vec2(e, 0.0)) + 0.5 * vn(q2 + vec2(e * 3.3, 0.0)), az = vn(q + vec2(0.0, e)) + 0.5 * vn(q2 + vec2(0.0, e * 2.7));
+  float k = 0.22 * (1.0 - smoothstep(30.0, 420.0, dist)) + 0.04;
+  vec3 N = normalize(vec3(-(ax - a0) / e * k, 1.0, -(az - a0) / e * k));
+  float fres = 0.02 + 0.98 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+  vec3 R = reflect(-V, N);
+  vec3 sky = mix(uHor, uTop, smoothstep(0.0, 0.3, R.y));
+  vec3 col = mix(uDeep, sky, fres);
+  float sp = max(dot(R, uMoonDir), 0.0);
+  col += uMoonCol * (pow(sp, 400.0) * 2.5 + pow(sp, 40.0) * 0.18) * uGlit;
+  gl_FragColor = vec4(col, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  #include <fog_fragment>
+}`,
+    });
+  }
+  /* a solid gable roof: a triangular prism along x, eaves at y=0 */
+  function prism(w, d, h) {
+    const sh = new T.Shape();
+    sh.moveTo(-d / 2, 0);
+    sh.lineTo(d / 2, 0);
+    sh.lineTo(0, h);
+    sh.closePath();
+    const g = new T.ExtrudeGeometry(sh, { depth: w, bevelEnabled: false });
+    g.translate(0, 0, -w / 2);
+    g.rotateY(Math.PI / 2);
+    return boxUV(toNI(g));
+  }
+  function domeGroup(M, o) {
+    // a drum ringed by columns, a ribbed dome, a lantern: the Buda palace dome in silhouette
+    const g = new T.Group();
+    const r = o.r || 12;
+    const parts = [cy(r * 0.95, r * 0.95, o.drum || 10, 24)];
+    for (let i = 0; i < 20; i++) {
+      const a = (i / 20) * TAU;
+      parts.push(cy(0.5, 0.45, (o.drum || 10) - 1, 6).translate(Math.cos(a) * (r + 0.6), 0.5, Math.sin(a) * (r + 0.6)));
+    }
+    parts.push(toNI(new T.CylinderGeometry(r + 1.4, r + 1.4, 1.1, 24).translate(0, o.drum || 10, 0)));
+    const prof = [];
+    for (let k = 0; k <= 12; k++) {
+      const a = (k / 12) * Math.PI * 0.5;
+      prof.push(new T.Vector2(Math.cos(a) * r * 1.02 + 0.01, Math.sin(a) * r * 1.45));
+    }
+    parts.push(toNI(new T.LatheGeometry(prof, 24).translate(0, (o.drum || 10) + 0.5, 0)));
+    const top = (o.drum || 10) + 0.5 + r * 1.45;
+    parts.push(cy(2.6, 2.4, 5, 12).translate(0, top - 0.5, 0), toNI(new T.SphereGeometry(2.7, 12, 6, 0, TAU, 0, Math.PI / 2).translate(0, top + 4.5, 0)), cy(0.5, 0.1, 5, 6).translate(0, top + 7, 0));
+    add(null, merge(parts), M, { parent: g, cast: false });
+    return g;
+  }
+  TDEF.streak = () => {
+    // a light's broken reflection on moving water: soft across, rippled bands along (v = 1 at the light)
+    const W = 64, H = 512, R = W3.rng(313);
+    const c = cv(W, H), g = c.getContext('2d');
+    g.fillStyle = '#000000';
+    g.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 2) {
+      const v = 1 - y / H;
+      const band = Math.max(0, 0.35 + 0.65 * Math.sin(y * 0.21 + R() * 2) * (0.6 + R() * 0.4));
+      const a = band * Math.pow(1 - v, 1.4) * (0.4 + 0.6 * sstep(0, 0.1, 1 - v));
+      const wd = W * (0.18 + 0.3 * v) * (0.7 + R() * 0.6);
+      const gr = g.createLinearGradient(W / 2 - wd, 0, W / 2 + wd, 0);
+      gr.addColorStop(0, 'rgba(255,255,255,0)');
+      gr.addColorStop(0.5, `rgba(255,255,255,${a})`);
+      gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr;
+      g.fillRect(W / 2 - wd + (R() - 0.5) * 6, y, wd * 2, 2);
+    }
+    return { c };
+  };
+  /* reflections of distant lights: additive strips lying on the water, reaching toward the camera */
+  function reflStreaks(world, list, y) {
+    const quads = [], cols = [];
+    for (const q of list) {
+      const g = new T.PlaneGeometry(q.w, q.len).rotateX(-Math.PI / 2).translate(q.x, y, q.z + q.len / 2);
+      quads.push(g);
+      cols.push(new T.Color(q.c[0] * q.a, q.c[1] * q.a, q.c[2] * q.a));
+    }
+    const m = new T.MeshBasicMaterial({ map: tex('streak').map, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexColors: true, fog: true });
+    const mesh = add(world, merge(quads, cols), m, { cast: false, receive: false });
+    mesh.renderOrder = 12;
+    return mesh;
+  }
   B.danube = (P) => {
     const R = W3.rng(P.seed);
-    const world = mkWorld({ fov: 34, near: 0.02, fog: '#1e2430', fogD: 0.0045, hfD: 0.05, hfK: 0.35, hfB: -3, sky: '#3a4458', gnd: '#0e0e10', hemi: 0.3 });
-    sky(world, { zen: '#06080e', hor: '#262e3c', cLit: '#2a3240', cDark: '#0e1218', cov: 0.9, seed: 93, haze: 0.12 });
-    sunLight(world, [0.3, 0.4, -1], '#6a7a98', 0.18, {});
-    fogGlow(world, [0.2, 0.05, -1], '#1a2230', 6);
-    const env = envMap('danube', '#06080e', '#2a3040', '#08080a', [[128, 60, 40, 'rgba(255,190,110,0.25)']]);
-    // the embankment: a stone parapet-less edge, granite slabs, the quay wall down to the water
-    const edgeZ = -3;
-    add(world, bx(80, 0.4, 14, 0, -0.2, edgeZ + 7, 0, 0, 0, true), mat('stoneFloor', { rep: 1 / 2, rough: 0.35, pbr: true, env, envI: 0.8, color: '#8a8680', bump: 0.6 }));
-    add(world, bx(80, 5.2, 1.2, 0, -2.6, edgeZ - 0.6, 0, 0, 0, true), mat('fieldstoneDark', { rep: 0.4, rough: 0.9, color: '#8a8680' }));
-    add(world, bx(80, 0.25, 0.7, 0, -0.12, edgeZ - 0.1, 0, 0, 0, true), mat('concrete', { rep: 1, rough: 0.8, color: '#a8a49c' }));
+    const yw = -2.4;
+    const world = mkWorld({ fov: 32, near: 0.02, far: 3000, fog: '#232a36', fogD: 0.0016, hfD: 0.03, hfK: 0.09, hfB: yw, sky: '#4a5468', gnd: '#1a1c22', hemi: 0.5 });
+    const moonDir = [0.2, 0.2, -1];
+    sky(world, { zen: '#070a10', hor: '#3a4458', cLit: '#4c5670', cDark: '#161c26', cov: 0.82, soft: 0.6, seed: 93, haze: 0.14, moon: 0.24, moonDir, glowDir: moonDir, glowCol: '#34425c', glowPow: 3 });
+    sunLight(world, moonDir, '#8898b8', 0.32, {});
+    fogGlow(world, moonDir, '#2a3448', 4);
+    // ---- the near embankment: granite slabs, a kerb of dressed blocks, the quay wall dropping to the water
+    // damp granite: a little of the night sky caught in it
+    const env = envMap('danubeNight', '#0c1018', '#46506a', '#0a0a0c', [[128, 58, 22, 'rgba(180,196,224,0.5)']]);
+    add(world, bx(90, 0.4, 16, 0, -0.2, 8, 0, 0, 0, true), mat('stoneFloor', { rep: 1 / 2.2, rough: 0.6, pbr: true, env, envI: 0.9, color: '#b4b0a8', bump: 0.8 }));
+    const kerb = [];
+    for (let x = -45; x < 45; ) {
+      const L = 1.1 + R() * 0.8;
+      kerb.push(M4(x + L / 2, 0.11 + (R() - 0.5) * 0.012, -0.23, (R() - 0.5) * 0.006, [L - 0.012, 1, 1]));
+      x += L;
+    }
+    inst(world, bx(1, 0.22, 0.46, 0, 0, 0, 0, 0, 0, true), mat('limestone', { rep: 1 / 1.2, rough: 0.85, color: '#a09c94', bump: 1.2 }), kerb, { cast: true });
+    add(world, bx(90, -yw + 1.2, 0.8, 0, (yw - 1.2) / 2, -0.85, 0, 0, 0, true), mat('fieldstoneDark', { rep: 0.45, rough: 0.9, color: '#8a8680' }));
+    // cast-iron bollards and a mooring ring
     const bol = [];
-    for (let x = -30; x <= 30; x += 9) bol.push(toNI(new T.CylinderGeometry(0.18, 0.24, 0.55, 12).translate(x, 0.27, edgeZ + 0.3)));
-    add(world, merge(bol), plain('#1a1a1a', 0.6, 0.5, { pbr: true, env }));
-    // the river, dark and slow, fog lying on it
-    W3.ocean(world, { amp: 0.08, hor: '#2a3242', top: '#141a24', deep: '#040608', lightDir: [0.2, 0.2, -1], lightCol: '#6a7890', glitter: 0.2, foam: 0, size: 900, seg: 120, z: -455 });
-    world.scene.children[world.scene.children.length - 1].position.y = -2.4;
-    world.scene.children[world.scene.children.length - 2].position.y = -2.4;
-    // the far bank: the castle hill with the palace dome, the Chain Bridge to the left, a few dim lights
-    const hill = new T.PlaneGeometry(1600, 200, 160, 8);
-    const hp = hill.attributes.position;
+    for (let x = -34; x <= 34; x += 11) {
+      const prof = [[0, 0], [0.15, 0], [0.13, 0.06], [0.11, 0.42], [0.15, 0.5], [0.16, 0.56], [0.1, 0.6], [0, 0.61]].map(([a, b]) => new T.Vector2(a, b));
+      bol.push(toNI(new T.LatheGeometry(prof, 14)).translate(x + 3.3, 0, 0.35));
+    }
+    add(world, merge(bol), plain('#1c1c1e', 0.5, 0.6, { pbr: true }));
+    add(world, toNI(new T.TorusGeometry(0.1, 0.017, 6, 18)).translate(1.2, -0.12, -0.5), plain('#1c1c1e', 0.5, 0.6, { pbr: true }));
+    // a lamp post of the embankment, dark (blackout)
+    const lp = lampPostGeo({ h: 4.4 });
+    add(world, lp.geo, plain('#18181a', 0.55, 0.5, { pbr: true }), { pos: [-3.4, 0, 1.4] });
+    // ---- the river
+    add(world, new T.PlaneGeometry(3000, 385, 1, 1).rotateX(-Math.PI / 2).translate(0, yw, -193), riverMat(world, { hor: '#2a3242', top: '#101620', deep: '#040608', moonDir, moonCol: '#b8c4dc', glitter: 0.8, flow: 0.6 }), { cast: false });
+    // ---- the Buda side: quay, a row of houses, Castle Hill with the palace, the church spire, the bridge
+    const zq = -386;
+    add(world, bx(3000, -yw + 0.4, 2, 0, (yw + 0.4) / 2 - 0.2, zq - 1, 0, 0, 0, true), plain('#2a2a2c', 0.95));
+    add(world, bx(3000, 0.4, 14, 0, 0, zq - 8, 0, 0, 0, true), plain('#2a2a2c', 0.95));
+    const Hp = (x) => 15 + 38 * sstep(-430, -300, x) * (1 - sstep(230, 380, x));
+    const hillY = (x, z) => {
+      const d = zq - z;
+      return Hp(x) * sstep(14, 95, d) * (1 - sstep(230, 330, d)) + (W3.fbm(x * 0.012, z * 0.012, 3) - 0.5) * 7 * sstep(10, 40, d);
+    };
+    const hill = new T.PlaneGeometry(2400, 330, 240, 40).rotateX(-Math.PI / 2).translate(0, 0, zq - 165);
+    const hp = hill.attributes.position, hc = new Float32Array(hp.count * 3);
     for (let i = 0; i < hp.count; i++) {
-      const x = hp.getX(i), y = hp.getY(i);
-      const h = 18 + Math.exp(-(((x - 60) / 180) ** 2)) * 38 + W3.fbm(x * 0.01, 3, 3) * 14;
-      hp.setY(i, y > 0 ? h : -3);
+      const x = hp.getX(i), z = hp.getZ(i);
+      hp.setY(i, hillY(x, z));
+      const k = 0.55 + W3.fbm(x * 0.05, z * 0.05, 3) * 0.5;
+      hc.set([k, k * 1.02, k * 1.05], i * 3);
     }
-    hill.translate(0, 0, -420);
-    add(world, hill, plain('#0e1016', 0.95), { cast: false });
-    const pal = new T.Group();
-    add(null, bx(160, 18, 20, 0, 9, 0), plain('#12141a', 0.95), { parent: pal });
-    add(null, toNI(new T.CylinderGeometry(9, 9, 12, 16).translate(0, 24, 0)), plain('#12141a', 0.95), { parent: pal });
-    add(null, toNI(new T.SphereGeometry(9.5, 16, 8, 0, TAU, 0, Math.PI / 2).translate(0, 30, 0)), plain('#12141a', 0.95), { parent: pal });
-    pal.position.set(60, 50, -440);
-    world.scene.add(pal);
-    const br = new T.Group();
-    const bm = plain('#16181e', 0.9);
-    for (const x of [0, 120]) {
-      const tw = panel(12, 24, { depth: 6, holes: [{ x: 3.5, y: 0.02, w: 5, h: 13, arch: true }] });
-      tw.translate(-6, 0, -3);
-      tw.rotateY(Math.PI / 2);
-      add(null, tw.translate(x, 0, 0), bm, { parent: br });
-    }
-    const ch = [];
-    for (const zz of [-4, 4]) {
-      const pts = [];
-      for (let i = 0; i <= 30; i++) {
-        const x = -60 + i * 8;
-        const y = x < 0 ? 24 - (-x / 60) * 20 : x > 120 ? 24 - ((x - 120) / 60) * 20 : 24 - Math.sin((x / 120) * Math.PI) * 17;
-        pts.push([x, y, zz]);
+    hill.setAttribute('color', new T.BufferAttribute(hc, 3));
+    hill.computeVertexNormals();
+    add(world, hill, plain('#2a2e36', 0.95, 0, { vertexColors: true }), { cast: false });
+    // trees on the slopes: bare November woods as a lace in front of the hill
+    treeline(world, [[-900, zq - 40], [-300, zq - 38], [300, zq - 42], [900, zq - 40]], { h: 22, y: 6, kind: 'bare', color: '#161a20', tileW: 70 });
+    treeline(world, [[-900, zq - 80], [900, zq - 84]], { h: 20, y: 34, kind: 'bare', color: '#1a1e26', tileW: 60, shift: 0.4 });
+    // the riverside row
+    const houseM = nightFacadeMat(1 / 16, '#8a8a8c', 0.9);
+    const roofM = plain('#2a2c30', 0.9);
+    const hs = [], rs = [];
+    for (let x = -900; x < 900; ) {
+      const w = 16 + R() * 18, h = 13 + R() * 11, d = 14;
+      if (R() < 0.12) {
+        x += w * 0.6;
+        continue;
       }
-      ch.push(tube(pts, pts.map(() => 0.35), 5));
+      const b = bx(w, h, d, x + w / 2, h / 2, zq - 16 - d / 2, 0, 0, 0, true);
+      hs.push(b);
+      rs.push(prism(w + 0.6, d + 0.8, d * (0.28 + R() * 0.22)).translate(x + w / 2, h, zq - 16 - d / 2));
+      x += w + 0.5;
     }
-    ch.push(bx(240, 1.2, 12, 60, 4, 0));
-    add(null, merge(ch), bm, { parent: br });
-    br.position.set(-250, -2.4, -170);
-    br.rotation.y = 0.35;
-    world.scene.add(br);
+    add(world, merge(hs), houseM, { cast: false });
+    add(world, merge(rs), roofM, { cast: false });
+    // houses of the Castle District along the plateau
+    const cs = [], cr = [];
+    for (let x = -10; x < 330; ) {
+      const w = 12 + R() * 12, h = 10 + R() * 6, d = 12, z = -510 - R() * 8;
+      const y0 = hillY(x + w / 2, z) - 2;
+      cs.push(bx(w, h, d, x + w / 2, y0 + h / 2, z, 0, 0, 0, true));
+      cr.push(prism(w + 0.5, d + 0.8, d * 0.45).translate(x + w / 2, y0 + h, z));
+      x += w + 0.4;
+    }
+    add(world, merge(cs), nightFacadeMat(1 / 14, '#7a7a7e', 0.6), { cast: false });
+    add(world, merge(cr), roofM, { cast: false });
+    // the royal palace: a long façade on the southern plateau, the dome at its centre
+    const palM = nightFacadeMat(1 / 20, '#a4a2a0', 0.7);
+    const py = hillY(-100, -485) - 3;
+    add(world, merge([bx(230, 27, 30, -105, py + 13.5, -490, 0, 0, 0, true), bx(60, 30, 34, -105, py + 15, -488, 0, 0, 0, true), bx(26, 24, 60, -212, py + 12, -505, 0, 0, 0, true)]), palM, { cast: false });
+    add(world, prism(231, 31, 8).translate(-105, py + 27, -490), roofM, { cast: false });
+    const dome = domeGroup(plain('#303a3a', 0.8), { r: 12, drum: 11 });
+    dome.position.set(-105, py + 30, -488);
+    world.scene.add(dome);
+    // the church of Matthias: nave, steep roof, the tall spire; the bastion turrets below
+    const chY = hillY(150, -540) - 2;
+    const ch = [bx(20, 24, 60, 150, chY + 12, -548, 0, 0, 0, true), prism(60, 21, 16).rotateY(Math.PI / 2).translate(150, chY + 24, -548), bx(11, 50, 11, 138, chY + 25, -522, 0, 0, 0, true), toNI(new T.ConeGeometry(6.4, 30, 8)).translate(138, chY + 65, -522)];
+    for (let k = 0; k < 4; k++) ch.push(toNI(new T.ConeGeometry(1.3, 9, 6)).translate(138 + (k & 1 ? 5 : -5), chY + 54, -522 + (k & 2 ? 5 : -5)));
+    for (let k = 0; k < 7; k++) {
+      const x = 95 + k * 16;
+      ch.push(cy(3.2, 3, 9, 8).translate(x, chY - 6, -505 - (k % 2) * 3), toNI(new T.ConeGeometry(3.8, 7, 8)).translate(x, chY + 6.5, -505 - (k % 2) * 3));
+    }
+    add(world, merge(ch), plain('#34363a', 0.9), { cast: false });
+    // the Chain Bridge, standing that November: two arched stone towers, the chains, the deck
+    const Xb = -105, deckY = yw + 10.6;
+    const brM = plain('#2e3034', 0.9);
+    const bparts = [];
+    for (const zt of [-95, -290]) {
+      const tw = panel(24, 46, { depth: 9, holes: [{ x: 6.2, y: 10.7, w: 11.6, h: 14, arch: true }] });
+      tw.translate(Xb - 12, yw, zt - 4.5);
+      bparts.push(tw, bx(27, 2.2, 11, Xb, yw + 46, zt, 0, 0, 0, true), bx(30, 5, 16, Xb, yw - 1.5, zt, 0, 0, 0, true));
+    }
+    bparts.push(bx(15, 1.4, 390, Xb, deckY - 0.7, -193, 0, 0, 0, true));
+    for (const sx of [-7.2, 7.2]) {
+      for (const lift of [0, 2.6]) {
+        const pts = [];
+        const top = yw + 43.5 - lift;
+        for (let z = -2; z >= -386; z -= 6) {
+          let y;
+          if (z > -95) y = lerp(deckY + 1, top, sstep(-2, -95, z) ** 0.8);
+          else if (z < -290) y = lerp(top, deckY + 1, sstep(-290, -384, z) ** 0.8);
+          else {
+            const u = (z + 192.5) / 97.5;
+            y = top - (top - deckY - 2.2 - lift * 0.3) * (1 - u * u);
+          }
+          pts.push([Xb + sx, y, z]);
+        }
+        bparts.push(tube(pts, pts.map(() => 0.45), 5));
+      }
+    }
+    add(world, merge(bparts), brM, { cast: false });
+    // ---- the few lights of a blacked-out city, and their long reflections
     const lights = [];
-    for (let i = 0; i < 14; i++) lights.push({ x: -300 + R() * 600, y: 2 + R() * 30, z: -400, s: 3 + R() * 3, c: [1.0, 0.72, 0.42], a: 0.35 + R() * 0.3 });
-    for (let i = 0; i < 4; i++) lights.push({ x: -250 + 30 * i * Math.cos(0.35), y: 3, z: -170 - 30 * i * Math.sin(0.35), s: 3, c: [1, 0.75, 0.45], a: 0.35 });
-    glows(world, lights);
-    glows(world, lights.map((l) => ({ x: l.x, y: -2.3, z: l.z + 4, s: l.s * 1.4, c: [l.c[0] * 0.4, l.c[1] * 0.4, l.c[2] * 0.4], a: 0.4 })));
-    mist(world, { area: [-160, 160, -380, -8], y: -2.2, dy: 5, size: 30, color: '#3a4250', alpha: 0.18, count: 50, drift: [0.6, 0], near: 12 });
-    // the candle on the embankment stones, its light and its reflection
-    const cx = 0.35, cz = edgeZ + 1.4;
-    add(world, candleGeo(1, 1).scale(0.032, 0.12, 0.032), mat('cloth', { rep: 1, rough: 0.6, color: '#e8e0d0', pbr: true, emissive: '#ff9448', ei: 0.35 }), { pos: [cx, 0, cz] });
-    flames(world, [{ x: cx, y: 0.118, z: cz, h: 0.045 }], { gain: 1.2 });
-    glows(world, [{ x: cx, y: 0.14, z: cz, s: 0.7, c: [0.9, 0.5, 0.2], a: 0.7, fl: 0.15 }, { x: cx, y: 0.14, z: cz, s: 2.4, c: [0.35, 0.18, 0.08], a: 0.5, fl: 0.1 }]);
-    const cl = lamp(world, [cx, 0.2, cz], '#ffa860', 0.9, 0.5, { range: 6 });
-    world.on((t) => (cl.intensity = 0.9 * 0.25 * (0.85 + 0.15 * Math.sin(t * 9.1) * Math.sin(t * 3.7))));
+    for (let i = 0; i < 22; i++) {
+      const x = -700 + R() * 1400;
+      lights.push({ x, y: 1.8 + R() * 2, z: zq - 5 - R() * 6, s: 2.4 + R() * 1.6, c: [1.0, 0.7, 0.4], a: 0.3 + R() * 0.35 });
+    }
+    for (let z = -20; z > -380; z -= 42) lights.push({ x: Xb + 7.8, y: deckY + 3.2, z, s: 2.6, c: [1.0, 0.72, 0.42], a: 0.4 });
+    lights.push({ x: 138, y: chY + 22, z: -516, s: 2.2, c: [1, 0.7, 0.4], a: 0.25 });
+    // a scatter of lit windows in the houses and on the hill
+    const wins = [];
+    for (let i = 0; i < 70; i++) {
+      const x = -520 + R() * 1040, hill = R() < 0.35;
+      const z = hill ? -500 - R() * 30 : zq - 16.2;
+      const y = hill ? hillY(x, z) + 3 + R() * 8 : 3 + Math.floor(R() * 4) * 4 + 1.8;
+      const v = 0.5 + R() * 0.5;
+      wins.push({ x, y, z, s: 1.1 + R() * 0.6, c: [1.0 * v, 0.68 * v, 0.38 * v], a: 0.5 + R() * 0.4 });
+    }
+    for (let i = 0; i < 9; i++) wins.push({ x: -205 + R() * 200, y: py + 5 + Math.floor(R() * 3) * 7, z: -474.5, s: 1.3, c: [1.0, 0.7, 0.4], a: 0.35 + R() * 0.3 });
+    glows(world, lights.concat(wins));
+    reflStreaks(world, lights.map((l) => ({ x: l.x, z: zq + 1, w: 3.5 + R() * 2, len: 60 + (l.y - yw) * 8 + R() * 60, c: l.c, a: l.a * 0.6 })).concat(wins.filter((w) => w.z > zq - 20 && R() < 0.5).map((l) => ({ x: l.x, z: zq + 1, w: 2.4, len: 40 + R() * 50, c: l.c, a: l.a * 0.3 }))), yw + 0.03);
+    // mist lying on the water
+    mist(world, { area: [-420, 420, -380, -14], y: yw + 0.3, dy: 7, size: 60, color: '#3a4454', alpha: 0.2, count: 60, drift: [1.2, 0], near: 20 });
+    // ---- the candle on the kerb, its light and its halo
+    const cx = 0.3, cz = -0.2, cy0 = 0.22;
+    add(world, candleGeo(0.115, 0.034), plain('#f2ece2', 0.55, 0, { pbr: true, emissive: '#ffb070', emissiveIntensity: 0.1 }), { pos: [cx, cy0, cz] });
+    add(world, toNI(new T.CylinderGeometry(0.05, 0.056, 0.006, 16)).translate(cx, cy0 + 0.003, cz), plain('#e0d8c8', 0.6, 0, { pbr: true }));
+    flames(world, [{ x: cx, y: cy0 + 0.108, z: cz, h: 0.042 }], { gain: 1.0 });
+    glows(world, [{ x: cx, y: cy0 + 0.13, z: cz, s: 0.09, c: [1.0, 0.7, 0.4], a: 0.6, fl: 0.15 }, { x: cx, y: cy0 + 0.13, z: cz, s: 0.5, c: [0.5, 0.28, 0.12], a: 0.35, fl: 0.1 }, { x: cx, y: cy0 + 0.13, z: cz, s: 1.6, c: [0.22, 0.12, 0.05], a: 0.3 }]);
+    const cl = lamp(world, [cx, cy0 + 0.16, cz], '#ffa860', 4.2, 0.4, { range: 9, shadow: true, map: 256 });
+    // the flame's spill down the face of the kerb and onto the slabs (a soft fill standing in for the bounce)
+    const fill = lamp(world, [cx - 0.1, 0.4, cz + 0.8], '#ff9c58', 1.4, 0.6, { range: 5 });
+    const base = cl.intensity, fb = fill.intensity;
+    world.on((t) => {
+      const f = 0.88 + 0.12 * Math.sin(t * 9.1) * Math.sin(t * 3.7);
+      cl.intensity = base * f;
+      fill.intensity = fb * f;
+    });
     camRig(world, [
-      { p: [1.1, 0.34, cz + 1.2], l: [cx, 0.12, cz], fov: 30 },
-      { p: [1.6, 0.9, cz + 2.4], l: [-10, 2, -200], fov: 33 },
-      { p: [1.9, 1.35, cz + 3.4], l: [-20, 6, -300], fov: 34 },
-    ], { ease: 0.8, breath: 0.004 });
-    world.grade = { sat: 0.36, contrast: 1.14, htint: [0.04, 0.02, -0.01], stint: [0, 0.01, 0.034], exposure: 1.12 };
+      { p: [-0.55, 0.5, 3.7], l: [14, 2.6, -140], fov: 31 },
+      { p: [-0.42, 0.44, 2.3], l: [12, 2.4, -140], fov: 31 },
+    ], { ease: 0.85, breath: 0.003 });
+    world.grade = { sat: 0.36, contrast: 1.13, htint: [0.04, 0.02, -0.01], stint: [0, 0.01, 0.034], exposure: 1.18 };
     return world;
   };
 
@@ -7361,21 +8185,25 @@ gl_Position = projectionMatrix * mvPosition;`
   }
   B.cave = (P) => {
     const R = W3.rng(P.seed);
-    const world = mkWorld({ fov: 38, near: 0.05, far: 400, fog: '#2a2620', fogD: 0.03, hfD: 0, sky: '#8a8478', gnd: '#2a2018', hemi: 0.12 });
-    sky(world, { zen: '#8a96a4', hor: '#d8d0c0', cLit: '#e0dcd4', cDark: '#aab0b8', cov: 0.5, seed: 94, haze: 0.3 });
-    // the main gallery: from the camera toward the mouth, a slight bend
+    const mouthZ = -27;
+    const world = mkWorld({ fov: 40, near: 0.05, far: 600, fog: '#5a5246', fogD: 0.013, hfD: 0, sky: '#d8d0c0', gnd: '#4a3a2a', hemi: 0.3 });
+    const sunDir = [0.12, 0.42, -1];
+    sky(world, { zen: '#8a9aac', hor: '#e4dccc', sunDir, sunCol: '#fff4e0', glow: 1.2, cLit: '#ece6dc', cDark: '#b4b8bc', cov: 0.45, seed: 94, haze: 0.5 });
+    fogGlow(world, sunDir, '#d8c8a8', 3);
+    sunLight(world, sunDir, '#fff0d8', 3.4, { shadow: true, extent: 30, at: [0, 0, -16], map: 1024 });
+    // the gallery: an irregular vault cut in the tuff, running from behind the camera to the mouth
+    const cxAt = (z) => Math.sin(z * 0.05) * 1.2;
     const prof = [];
-    const Wt = 2.3, Ht = 4.4;
+    const Wt = 2.25, Ht = 4.3;
     prof.push([-Wt, 0], [-Wt * 0.5, -0.05], [0, -0.06], [Wt * 0.5, -0.05], [Wt, 0]);
-    for (let k = 0; k <= 12; k++) {
-      const a = (k / 12) * Math.PI;
-      prof.push([Math.cos(a) * Wt, 1.4 + Math.sin(a) * (Ht - 1.4)]);
+    for (let k = 0; k <= 14; k++) {
+      const a = (k / 14) * Math.PI;
+      prof.push([Math.cos(a) * Wt * (1 + Math.sin(a) * 0.04), 1.5 + Math.sin(a) * (Ht - 1.5)]);
     }
     prof.push([-Wt, 0]);
     const pts = [];
-    for (let z = 8; z >= -46; z -= 0.8) pts.push([Math.sin(z * 0.04) * 1.8, 0, z]);
-    const tg = tunnelGeo(pts, prof, { rough: 0.3 });
-    // flip so the inside faces the camera
+    for (let z = 10; z >= mouthZ - 0.4; z -= 0.7) pts.push([cxAt(z), 0, z]);
+    const tg = tunnelGeo(pts, prof, { rough: 0.34 });
     const ix = tg.index.array;
     for (let i = 0; i < ix.length; i += 3) {
       const t = ix[i + 1];
@@ -7383,55 +8211,93 @@ gl_Position = projectionMatrix * mvPosition;`
       ix[i + 2] = t;
     }
     tg.computeVertexNormals();
-    const tuffM = mat('tuff', { rep: [1 / 3, 1 / 3], rough: 0.95, bump: 3, color: '#c8b494' });
+    const tuffM = mat('tuff', { rep: [1 / 2.6, 1 / 2.6], rough: 0.95, bump: 3.2, color: '#c8b89c' });
     add(world, tg, tuffM, { cast: true });
-    // side galleries: dark mouths in the walls
-    const sideM = new T.MeshBasicMaterial({ color: '#060504' });
-    for (const [z, s] of [[-6, -1], [-17, 1], [-27, -1]]) {
-      const x = Math.sin(z * 0.04) * 1.8 + s * (Wt - 0.12);
+    // the face of the hillside around the mouth, the arch a little narrower than the gallery
+    const face = panel(40, 22, { depth: 1.2, holes: [{ x: 20 - 1.9 + cxAt(mouthZ), y: 0.02, w: 3.8, h: 3.9, arch: true }] });
+    face.translate(-20, -0.4, mouthZ - 1.2);
+    add(world, face, mat('tuff', { rep: [1 / 3, 1 / 3], rough: 0.95, bump: 3, color: '#b8a88c' }), { cast: true });
+    // side galleries: black mouths in the walls
+    const gc = cv(128, 128), gg = gc.getContext('2d');
+    const grd = gg.createRadialGradient(64, 90, 4, 64, 80, 80);
+    grd.addColorStop(0, '#000000');
+    grd.addColorStop(0.35, '#050403');
+    grd.addColorStop(0.8, '#261e15');
+    grd.addColorStop(1, '#3a2e22');
+    gg.fillStyle = grd;
+    gg.fillRect(0, 0, 128, 128);
+    const gtex = ownTex(gc);
+    gtex.colorSpace = T.SRGBColorSpace;
+    const sideM = new T.MeshBasicMaterial({ map: gtex });
+    for (const [z, s, w] of [[-4, 1, 0.95], [-11.5, -1, 1.05], [-17, 1, 0.9]]) {
+      const x = cxAt(z) + s * (Wt - 0.2);
       const sh = new T.Shape();
-      sh.moveTo(-1.2, 0);
-      sh.lineTo(1.2, 0);
-      sh.lineTo(1.2, 1.9);
-      sh.absarc(0, 1.9, 1.2, 0, Math.PI, false);
+      const pts2 = [[-w, 0], [w, 0]];
+      for (let k = 0; k <= 16; k++) {
+        const a = (k / 16) * Math.PI, rr = w * (1 + (hh(k * 3.1 + z) - 0.5) * 0.18);
+        pts2.push([Math.cos(a) * rr, 1.7 + Math.sin(a) * rr * 1.25 + (hh(k * 1.7 + z) - 0.5) * 0.12]);
+      }
+      sh.moveTo(pts2[0][0], pts2[0][1]);
+      for (const q of pts2.slice(1)) sh.lineTo(q[0], q[1]);
       sh.closePath();
-      const g = new T.ShapeGeometry(sh, 10);
+      const g = new T.ShapeGeometry(sh, 12);
+      const guv = g.attributes.uv, gpp = g.attributes.position;
+      for (let k = 0; k < guv.count; k++) guv.setXY(k, (gpp.getX(k) / w + 1) / 2, gpp.getY(k) / (1.7 + w * 1.3));
       g.rotateY(s < 0 ? Math.PI / 2 : -Math.PI / 2);
-      g.translate(x, 0, z);
+      g.translate(x, -0.02, z);
       add(world, g, sideM, { cast: false });
     }
-    // the floor: pozzolana dust, tracks worn in it
-    const fl = new T.PlaneGeometry(6, 60, 12, 120).rotateX(-Math.PI / 2);
+    // the floor: pozzolana dust, a few fallen blocks along the walls
+    const fl = new T.PlaneGeometry(6, 40, 12, 80).rotateX(-Math.PI / 2);
     const fp = fl.attributes.position;
     for (let i = 0; i < fp.count; i++) {
-      const z = fp.getZ(i) - 19;
-      fp.setXYZ(i, fp.getX(i) + Math.sin(z * 0.04) * 1.8, 0.02 + (W3.fbm(fp.getX(i) * 0.8, z * 0.5, 3) - 0.5) * 0.08, z);
+      const z = fp.getZ(i) - 9;
+      fp.setXYZ(i, fp.getX(i) + cxAt(z), 0.02 + (W3.fbm(fp.getX(i) * 0.8, z * 0.5, 3) - 0.5) * 0.08 + Math.max(0, Math.abs(fp.getX(i)) - 1.3) * 0.12, z);
     }
     fl.computeVertexNormals();
     const fu = fl.attributes.uv;
     for (let i = 0; i < fu.count; i++) fu.setXY(i, fp.getX(i), -fp.getZ(i));
-    add(world, fl, mat('dirt', { rep: 1 / 2, rough: 0.95, color: '#9a8466' }), { cast: false });
-    // daylight at the mouth: the opening is the end of the tube; outside, bright haze
-    const mouthZ = -46;
-    const L1 = spot(world, [Math.sin(mouthZ * 0.04) * 1.8, 3.4, mouthZ - 6], [0.5, 0, -18], '#e8ecf0', 1.4, { angle: 0.45, pen: 0.8, shadow: true, near: 1, far: 60, map: 1024 });
-    void L1;
-    glows(world, [{ x: Math.sin(mouthZ * 0.04) * 1.8, y: 2.2, z: mouthZ - 1, s: 9, c: [0.9, 0.88, 0.84], a: 0.45 }]);
-    add(world, new T.PlaneGeometry(10, 8).translate(Math.sin(mouthZ * 0.04) * 1.8, 3, mouthZ - 8), new T.MeshBasicMaterial({ color: new T.Color('#e8e4dc').multiplyScalar(1.3) }), { cast: false });
-    // the work lamp: a bare bulb on its cable, mid-gallery
-    const lz = -13, lx = Math.sin(lz * 0.04) * 1.8 + 0.6;
-    add(world, merge([cyAB([lx, Ht - 0.1, lz], [lx, 2.9, lz], 0.006, 0.006, 4), toNI(new T.ConeGeometry(0.16, 0.12, 12, 1, true).translate(lx, 2.84, lz))]), plain('#1a1816', 0.6, 0.3, { pbr: true, side: T.DoubleSide }));
-    add(world, new T.SphereGeometry(0.05, 10, 8).translate(lx, 2.76, lz), new T.MeshBasicMaterial({ color: new T.Color('#ffe0b0').multiplyScalar(3) }), { cast: false });
-    const wl = lamp(world, [lx, 2.7, lz], '#ffc080', 1.3, 2.5, { range: 22 });
-    void wl;
-    glows(world, [{ x: lx, y: 2.76, z: lz, s: 1.2, c: [1.3, 0.9, 0.5], a: 0.8 }]);
-    // dust hanging in the air, lit by the lamp and the daylight
-    motes(world, { box: [-2.2, 2.6, 0.3, 4, -44, 6], count: 700, size: 0.005, gain: 1.6, color: '#ffe8c8', speed: 0.01, lit: (x, y, z) => Math.max(Math.exp(-((x - lx) ** 2 + (y - 2.7) ** 2 + (z - lz) ** 2) / 8), sstep(-20, -44, z) * 0.8) });
-    beams(world, [{ a: [Math.sin(mouthZ * 0.04) * 1.8, 3, mouthZ - 2], b: [0.8, 0.3, -24], r0: 1.8, r1: 2.3, amt: 0.05 }], { color: '#e8eef4', fadeA: 0.05, fadeB: 0.7, noise: 0.6 });
+    add(world, fl, mat('dirt', { rep: 1 / 2, rough: 0.95, color: '#a89478' }), { cast: false });
+    const blocks = [];
+    for (let i = 0; i < 14; i++) {
+      const z = 2 - R() * 26, s = R() < 0.5 ? -1 : 1;
+      blocks.push([cxAt(z) + s * (Wt - 0.45 - R() * 0.3), 0.05, z, 0.12 + R() * 0.28, R() * TAU, R(), R()]);
+    }
+    rocks(world, blocks, { mat: mat('tuff', { rep: 0.8, rough: 0.95, bump: 2, color: '#9a8a70' }), cast: true });
+    // outside: the path, dry grass and shrubs, umbrella pines of the Campagna in the haze
+    terrain(world, { w: 300, d: 200, cz: mouthZ - 100, nx: 40, nz: 30, h: (x, z) => (z < mouthZ - 2 ? (W3.fbm(x * 0.03, z * 0.03, 2) - 0.5) * 3 + Math.max(0, mouthZ - 30 - z) * 0.05 : -0.2), mat: mat('dryGround', { rep: 1 / 4, rough: 0.95, color: '#e0d4b8' }), setHeight: false });
+    world.height = (x, z) => (z < mouthZ - 2 ? (W3.fbm(x * 0.03, z * 0.03, 2) - 0.5) * 3 + Math.max(0, mouthZ - 30 - z) * 0.05 : 0);
+    grass(world, { count: 900, seed: 71, h: [0.3, 0.8], w: 0.7, c0: '#a0946a', c1: '#d8c898', place: (r) => {
+      const x = (r() - 0.5) * 40, z = mouthZ - 2 - r() * 40;
+      return Math.abs(x - cxAt(z)) < 1.2 && z > mouthZ - 14 ? null : [x, z];
+    } });
+    plant(world, 'broad', [[-9, mouthZ - 40, 1.1, 0.3], [7, mouthZ - 62, 1.2, 1.4], [-20, mouthZ - 85, 1.0, 2.5]], { seed: 83, h: 14, bole: 0.66, leaf: 'needles', leafTint: '#8a9a78', card: 2.6, up: 0.02, stems: 5, depth: 3, cards: 90, variants: 3, cast: false });
+    // the work lamp: a bare bulb under a tin shade on its cable
+    const lz = -12.5, lx = cxAt(lz) - 0.5;
+    const cable = [];
+    for (let z = 6; z >= -20; z -= 1) cable.push([cxAt(z) - 0.5 + Math.sin(z * 0.9) * 0.03, Ht - 0.22 - Math.abs(Math.sin(z * 0.5)) * 0.08, z]);
+    const shade = [tube(cable, cable.map(() => 0.008), 4)];
+    const bulbs = [];
+    for (const z of [-4.5, lz]) {
+      const x = cxAt(z) - 0.5;
+      shade.push(cyAB([x, Ht - 0.26, z], [x, 2.95, z], 0.006, 0.006, 4), toNI(new T.ConeGeometry(0.17, 0.12, 14, 1, true).translate(x, 2.88, z)));
+      add(world, new T.SphereGeometry(0.045, 10, 8).translate(x, 2.8, z), new T.MeshBasicMaterial({ color: new T.Color('#ffe2b8').multiplyScalar(3) }), { cast: false });
+      lamp(world, [x, 2.72, z], '#ffc080', z === lz ? 2.4 : 1.5, 2.4, { range: 16 });
+      bulbs.push({ x, y: 2.79, z, s: 0.35, c: [1.4, 1.0, 0.6], a: 0.7 }, { x, y: 2.79, z, s: 1.6, c: [0.4, 0.28, 0.16], a: 0.35 });
+    }
+    add(world, merge(shade.map(toNI)), plain('#1c1a18', 0.6, 0.3, { pbr: true, side: T.DoubleSide }));
+    glows(world, bulbs);
+    // daylight bouncing in off the floor of the mouth, and a faint spill behind the camera
+    lamp(world, [cxAt(mouthZ + 3), 1.6, mouthZ + 3], '#e8dcc8', 1.6, 3, { range: 30 });
+    lamp(world, [0.3, 3.4, 4], '#c8a078', 0.55, 3, { range: 14 });
+    // dust hanging in the light
+    motes(world, { box: [-2.2, 2.6, 0.3, 4, mouthZ, 4], count: 800, size: 0.005, gain: 1.7, color: '#ffe8c8', speed: 0.01, lit: (x, y, z) => Math.max(Math.exp(-((x - lx) ** 2 + (y - 2.7) ** 2 + (z - lz) ** 2) / 6), sstep(-14, mouthZ, z) * 0.9) });
+    beams(world, [{ a: [cxAt(mouthZ) + 0.2, 3.2, mouthZ - 1], b: [cxAt(mouthZ + 12) - 0.2, 0.2, mouthZ + 13], r0: 1.4, r1: 2.0, amt: 0.07 }], { color: '#fff0dc', fadeA: 0.05, fadeB: 0.8, noise: 0.6 });
     camRig(world, [
-      { p: [0.4, 1.55, 5], l: [Math.sin(-40 * 0.04) * 1.8, 2.0, -40], fov: 38 },
-      { p: [0.2, 1.6, -2], l: [Math.sin(-44 * 0.04) * 1.8, 2.1, -44], fov: 37 },
+      { p: [cxAt(3) + 0.35, 1.62, 3], l: [cxAt(mouthZ), 1.8, mouthZ], fov: 40 },
+      { p: [cxAt(-5) - 0.15, 1.58, -5], l: [cxAt(mouthZ), 1.85, mouthZ], fov: 38 },
     ], { breath: 0.004 });
-    world.grade = { sat: 0.32, contrast: 1.14, htint: [0.02, 0.014, 0.004], stint: [0.004, 0.004, 0.014], exposure: 1.05 };
+    world.grade = { sat: 0.3, contrast: 1.12, htint: [0.03, 0.02, 0.004], stint: [0.004, 0.004, 0.012], exposure: 1.0 };
     return world;
   };
 
@@ -7466,78 +8332,93 @@ gl_Position = projectionMatrix * mvPosition;`
     wireMesh(world, wires, { r: 0.004, col: '#2a2826' });
     if (coils.length) inst(world, new T.TorusGeometry(0.45, 0.006, 3, 16), plain('#3a3834', 0.6, 0.5, { pbr: true }), coils, { cast: false });
   }
-  /* ---- 'powCamp': Stalag Luft III, Sagan, the night of 24-25 March 1944 — snow, huts on stilts, a searchlight */
+  /* ---- 'powCamp': Stalag Luft III, Sagan, the night of 24-25 March 1944 — seen from the edge of the wood where 'Harry' came up */
   B.powCamp = (P) => {
     const R = W3.rng(P.seed);
-    const world = mkWorld({ fov: 34, near: 0.05, fog: '#1c2230', fogD: 0.02, hfD: 0.02, hfK: 0.3, sky: '#4a5670', gnd: '#aab0bc', hemi: 0.4 });
-    sky(world, { zen: '#05070c', hor: '#1e2634', cLit: '#222a36', cDark: '#0a0d12', cov: 0.7, seed: 95, haze: 0.15, moon: 0.6, moonDir: [0.5, 0.4, -1], stars: 0.3 });
-    sunLight(world, [0.5, 0.4, -1], '#8a9ac0', 0.3, { shadow: true, extent: 40, at: [0, 0, -18], map: 1024 });
-    const hgt = (x, z) => (W3.fbm(x * 0.03, z * 0.03, 3) - 0.5) * 0.8;
-    terrain(world, { w: 400, d: 400, cz: -120, nx: 120, nz: 120, h: hgt, mat: mat('snow', { rep: 1 / 4, vc: true, rough: 0.85, bump: 0.6 }), col: (x, z) => { const k = 0.9 + W3.fbm(x * 0.05, z * 0.05, 3) * 0.12; return [k * 0.93, k * 0.96, k]; } });
-    // the double fence runs across the view; the huts beyond; the tower at the corner
-    const fz = -14;
-    wireFence(world, [[-70, fz], [70, fz]], { double: true, sep: 2.2, gap: 3.2, h: 2.7 });
-    // the warning wire, a low rail inside
+    const world = mkWorld({ fov: 33, near: 0.05, fog: '#1e2533', fogD: 0.0105, hfD: 0.02, hfK: 0.3, sky: '#56627e', gnd: '#8a94a8', hemi: 0.42 });
+    const moonDir = [-0.45, 0.52, -0.75];
+    sky(world, { zen: '#05070c', hor: '#222a3a', cLit: '#2e384c', cDark: '#0c1016', cov: 0.62, seed: 95, haze: 0.16, moon: 0.35, moonDir, stars: 0.35, glowDir: moonDir, glowCol: '#1c2638', glowPow: 4 });
+    sunLight(world, moonDir, '#94a4c8', 0.62, { shadow: true, extent: 44, at: [0, 0, -16], map: 2048 });
+    fogGlow(world, moonDir, '#222c40', 5);
+    const hgt = (x, z) => (W3.fbm(x * 0.03, z * 0.03, 3) - 0.5) * 0.7;
+    terrain(world, { w: 420, d: 420, cz: -120, nx: 140, nz: 140, h: hgt, mat: mat('snow', { rep: 1 / 4, vc: true, rough: 0.85, bump: 0.7 }), col: (x, z) => { const k = 0.88 + W3.fbm(x * 0.05, z * 0.05, 3) * 0.14; return [k * 0.93, k * 0.96, k]; } });
+    // the double wire fence, coiled wire between; the warning rail inside
+    const fz = -16;
+    wireFence(world, [[-90, fz], [90, fz]], { double: true, sep: 2.4, gap: 3.2, h: 2.8 });
     const ww = [];
-    for (let x = -70; x < 70; x += 6) ww.push(cy(0.04, 0.04, 0.5, 5).translate(x, hgt(x, fz - 9), fz - 9));
+    for (let x = -90; x < 90; x += 5) ww.push(cy(0.05, 0.045, 0.55, 5).translate(x, hgt(x, fz - 10), fz - 10));
     add(world, merge(ww), mat('planks', { rep: 1, color: '#8a7a6a' }));
-    wireMesh(world, [[-70, 0.5, fz - 9], [70, 0.5, fz - 9]], { r: 0.012, col: '#6a6258' });
-    const hut = bake(barrackGroup({ kind: 'hut', stilts: true, col: '#6a6458', roofCol: '#dce0e6', len: 30, w: 10 }));
+    wireMesh(world, [[-90, 0.5, fz - 10], [90, 0.5, fz - 10]], { r: 0.015, col: '#7a7266' });
+    // the huts on their stilts, snow on the roofs; the guard tower at the wire
+    const hut = bake(barrackGroup({ kind: 'hut', stilts: true, col: '#6e685c', roofCol: '#d4d8e0', len: 30, w: 10 }));
     const hl = [];
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) hl.push(M4(-36 + i * 24, 0.7, fz - 28 - j * 26, Math.PI / 2 + (R() - 0.5) * 0.02));
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) hl.push(M4(-44 + i * 22 + (j ? 6 : 0), 0.65, fz - 32 - j * 30, Math.PI / 2 + (R() - 0.5) * 0.02));
     instParts(world, hut, hl);
-    const tw = towerGroup({ h: 5.5, col: '#6a5e50', cw: 2.8, roofH: 1.1, roofCol: '#d0d4da' });
-    tw.position.set(18, hgt(18, fz - 3), fz - 3);
+    const tx = 12, tz = fz - 1.2;
+    const tw = towerGroup({ h: 5.4, col: '#6a5e50', cw: 2.8, roofH: 1.1, roofCol: '#c8ccd4' });
+    tw.position.set(tx, hgt(tx, tz), tz);
     world.scene.add(tw);
-    // the searchlight sweeping from the tower
-    const sp = [18, 7.2, fz - 3];
-    const sl = new T.SpotLight('#dce6ff', 900, 90, 0.09, 0.4, 2);
-    sl.position.set(sp[0], sp[1], sp[2]);
+    // lamps on the fence, shades tilted to the wire
+    const lampXs = [-40, -20, 0, 20, 40];
+    const lpg = [];
+    for (const x of lampXs) lpg.push(cy(0.07, 0.06, 4.6, 6).translate(x, hgt(x, fz + 1.6), fz + 1.6), toNI(new T.ConeGeometry(0.28, 0.22, 10, 1, true)).translate(x, 4.55, fz + 1.2));
+    add(world, merge(lpg), plain('#2a2a2c', 0.8), { cast: true });
+    const lamps = lampXs.map((x) => ({ x, y: 4.45, z: fz + 1.2, s: 0.9, c: [1.3, 1.1, 0.8], a: 0.85 }));
+    glows(world, lamps);
+    glows(world, lampXs.map((x) => ({ x, y: 4.2, z: fz + 1.2, s: 5, c: [0.3, 0.26, 0.18], a: 0.5 })));
+    for (const x of [-20, 0, 20]) lamp(world, [x, 4.35, fz + 1.2], '#ffd49a', 1.1, 4.3, { range: 22 });
+    // the searchlight on the tower, sweeping the strip between the wire and the trees
+    const sp = [tx, 5.4 + 2.55, tz + 0.6];
+    add(world, merge([cy(0.32, 0.32, 0.5, 14).rotateX(Math.PI / 2).translate(sp[0], sp[1], sp[2]), bx(0.1, 0.5, 0.1, sp[0], sp[1] - 0.4, sp[2])]), plain('#1e1e20', 0.5, 0.5, { pbr: true }), { cast: false });
+    const sl = new T.SpotLight('#e4ecff', 300, 0, 0.1, 0.9, 2);
+    sl.position.set(sp[0], sp[1], sp[2] + 0.3);
     world.scene.add(sl, sl.target);
-    const bm = beams(world, [{ a: [0, 0, 0], b: [0, 0, 60], r0: 0.2, r1: 5.4, amt: 0.05 }], { color: '#dce6ff', fadeA: 0.02, fadeB: 0.75, noise: 0.35, far: 0.004 })[0];
-    bm.position.set(sp[0], sp[1], sp[2]);
-    const dir = new T.Vector3();
+    const bm = beams(world, [{ a: [0, 0, 0], b: [0, 0, 70], r0: 0.28, r1: 6.0, amt: 0.11 }], { color: '#dfe8ff', fadeA: 0.02, fadeB: 0.8, noise: 0.35, far: 0.004 })[0];
+    const dir = new T.Vector3(), tgt = new T.Vector3(), up = new T.Vector3(0, 0, 1);
     world.on((t) => {
-      const az = -2.4 + Math.sin(t * 0.32) * 0.9, el = -0.12 + Math.sin(t * 0.21) * 0.04;
-      dir.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
-      sl.target.position.set(sp[0] + dir.x * 40, sp[1] + dir.y * 40, sp[2] + dir.z * 40);
-      bm.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), dir);
-      bm.material.uniforms.uA.value.set(sp[0], sp[1], sp[2]);
+      const u = 0.5 + 0.5 * Math.sin(t * 0.22 - 0.9);
+      tgt.set(lerp(18, -12, u), 0, -5.5 + Math.sin(t * 0.37) * 2.5);
+      tgt.y = hgt(tgt.x, tgt.z);
+      dir.copy(tgt).sub(sl.position).normalize();
+      sl.target.position.copy(tgt);
+      bm.position.set(sp[0], sp[1], sp[2] + 0.3);
+      bm.quaternion.setFromUnitVectors(up, dir);
+      bm.material.uniforms.uA.value.set(sp[0], sp[1], sp[2] + 0.3);
       bm.material.uniforms.uD.value.copy(dir);
     });
-    glows(world, [{ x: sp[0], y: sp[1], z: sp[2], s: 1.6, c: [1.6, 1.7, 2.0], a: 0.9 }]);
-    // lamps along the fence
-    const lamps = [];
-    for (let x = -60; x <= 60; x += 20) lamps.push({ x, y: 3.4, z: fz + 1.4, s: 1.4, c: [1.2, 1.0, 0.7], a: 0.7 });
-    glows(world, lamps);
-    for (const l of lamps.slice(2, 5)) lamp(world, [l.x, l.y, l.z], '#ffd8a0', 0.25, 3, { range: 20 });
-    // the tunnel's exit: a hole in the snow short of the trees, a few boards, footprints into the forest
-    const hx = -3.5, hz = 6;
-    add(world, new T.CircleGeometry(0.42, 20).rotateX(-Math.PI / 2).translate(hx, hgt(hx, hz) + 0.02, hz), new T.MeshBasicMaterial({ color: '#050404' }), { cast: false });
-    add(world, merge([bx(1.1, 0.05, 0.14, hx, hgt(hx, hz) + 0.04, hz - 0.5, 0.2), bx(1.0, 0.05, 0.14, hx + 0.1, hgt(hx, hz) + 0.04, hz + 0.52, -0.1), bx(0.14, 0.05, 1.0, hx - 0.52, hgt(hx, hz) + 0.04, hz, 0.1)]), mat('planks', { rep: 1, color: '#6a5a4a' }));
-    const fpG = new T.CircleGeometry(0.13, 10).rotateX(-Math.PI / 2);
-    fpG.scale(0.7, 1, 1.3);
-    const fps = [];
-    for (let i = 0; i < 26; i++) {
-      const z = hz + 0.8 + i * 0.62, x = hx - 0.6 - i * 0.12 + (i % 2 ? 0.16 : -0.16);
-      fps.push(M4(x, hgt(x, z) + 0.012, z, -0.18));
+    glows(world, [{ x: sp[0], y: sp[1], z: sp[2] + 0.35, s: 1.1, c: [1.6, 1.7, 2.0], a: 0.9 }]);
+    // 'Harry': the shaft came up short of the trees — a square hole, its boards, the rope to the wood, the trodden snow
+    const hx = -0.9, hz = -3.6, hy = hgt(hx, hz);
+    add(world, bx(0.72, 1.2, 0.72, hx, hy - 0.58, hz), new T.MeshBasicMaterial({ color: '#030304' }), { cast: false });
+    const rim = [bx(0.9, 0.08, 0.12, hx, hy + 0.02, hz - 0.42), bx(0.9, 0.08, 0.12, hx, hy + 0.02, hz + 0.42), bx(0.12, 0.08, 0.72, hx - 0.42, hy + 0.02, hz), bx(0.12, 0.08, 0.72, hx + 0.42, hy + 0.02, hz)];
+    rim.push(bx(1.3, 0.04, 0.2, hx + 0.9, hy + 0.03, hz + 0.3, 0.4), bx(1.1, 0.04, 0.18, hx + 0.7, hy + 0.05, hz + 0.6, -0.3));
+    add(world, merge(rim), mat('planks', { rep: 1, color: '#7a6a58' }), { cast: true });
+    const rope = [];
+    for (let i = 0; i <= 16; i++) {
+      const k = i / 16, x = lerp(hx - 0.3, -4.6, k), z = lerp(hz + 0.3, 1.4, k);
+      rope.push([x, hgt(x, z) + 0.03 + Math.sin(k * Math.PI) * 0.01 + (k > 0.94 ? (k - 0.94) * 12 : 0), z]);
     }
-    inst(world, fpG, new T.MeshBasicMaterial({ color: '#4a5260', transparent: true, opacity: 0.55, depthWrite: false }), fps, { cast: false });
-    // the pine forest behind the camera and around the compound
-    const keys = [
-      { p: [-6.5, 1.1, 12.5], l: [6, 3.4, -40] },
-      { p: [-4.8, 1.2, 9.5], l: [7, 3.5, -40] },
-    ];
-    const trees = [];
-    for (let i = 0; i < 90; i++) {
-      const x = (R() - 0.5) * 180, z = R() < 0.6 ? 8 + R() * 40 : -70 - R() * 60;
-      if (Math.hypot(x - hx, z - hz) < 5 || (z > 5 && z < 16 && x > -9 && x < 4)) continue;
+    add(world, tube(rope, rope.map(() => 0.012), 5), plain('#6a5e4c', 0.9));
+    trackDecal(world, [[hx, hz], [hx - 0.8, hz + 2.2], [-3.2, 0.8], [-5.2, 3.6], [-7.4, 7], [-9.4, 11]], { w: 1.6, fade0: 0.05, fade: 0.45, fogK: 1.2, strength: 1.9 });
+    trackDecal(world, [[hx, hz - 1.5], [hx, hz + 1.5]], { w: 3, texW: 3, texL: 3, tex: 'spoil', fade0: 0, fade: 0, strength: 1.4 });
+    // moonlight thrown back off the snow onto the trunks around us
+    lamp(world, [1, 2, 13], '#8a9ac0', 0.1, 7, { range: 30 });
+    // the pine wood: big trunks at the edge where we stand, the forest closing the camp's far side
+    const trees = [[-4.2, 0.5, 1.05], [8.4, 1.6, 1.1], [7.8, 7.4, 1.0], [-6.8, 8.8, 0.95], [2.8, 12.5, 1.0], [-10, 4, 1.0], [12, -1, 0.95], [-2.4, 14, 1]];
+    for (let i = 0; i < 40; i++) {
+      const x = (R() - 0.5) * 120, z = 6 + R() * 40;
+      if (Math.abs(x) < 12 && z < 16) continue;
       trees.push([x, z, 0.85 + R() * 0.3]);
     }
-    plant(world, 'pine', trees, { seed: 23, h: 20, snow: true, variants: 3, upper: '#9a7058', cast: false });
-    snowfall(world, { count: 1200, box: 18, height: 12, speed: 0.5, size: 0.022, color: '#a8b0c0', alpha: 0.6, wind: [0.3, -0.1] });
-    camRig(world, keys, { fov: 34 });
-    world.grade = { sat: 0.26, contrast: 1.15, stint: [0, 0.012, 0.036], htint: [0.02, 0.022, 0.03], exposure: 1.15 };
+    plant(world, 'pine', trees, { seed: 23, h: 21, variants: 3, cast: true, leafShadow: false });
+    treeline(world, [[-400, -120], [-150, -126], [100, -118], [400, -124]], { h: 24, color: '#141a24', kind: 'conifer', tileW: 100 });
+    treeline(world, [[-500, -170], [500, -175]], { h: 28, color: '#1a2130', kind: 'conifer', tileW: 120, shift: 0.3 });
+    snowfall(world, { count: 900, box: 18, height: 12, speed: 0.5, size: 0.024, color: '#aab4c8', alpha: 0.55, wind: [0.3, -0.1] });
+    camRig(world, [
+      { p: [0.9, 1.6, 9.2], l: [5, 0.9, -40], fov: 34 },
+      { p: [0.3, 1.52, 6.0], l: [4.5, 0.7, -40], fov: 33 },
+    ], { breath: 0.004 });
+    world.grade = { sat: 0.26, contrast: 1.15, stint: [0, 0.012, 0.036], htint: [0.02, 0.022, 0.03], exposure: 1.2 };
     return world;
   };
 
@@ -7545,34 +8426,52 @@ gl_Position = projectionMatrix * mvPosition;`
   B.snowfield = (P) => {
     const cross = P.v === 'crossroads';
     const R = W3.rng(P.seed);
-    const world = mkWorld({ fov: 33, fog: '#a4aab2', fogD: 0.018, hfD: 0.02, hfK: 0.2, sky: '#c8ced6', gnd: '#c8ccd2', hemi: 1.25 });
-    sky(world, { zen: '#6a727c', hor: '#a8aeb4', cLit: '#b8bec4', cDark: '#7a8288', cov: 0.95, seed: 96, haze: 0.25 });
-    sunLight(world, [0.3, 0.7, -0.6], '#dfe4ea', 0.7, { shadow: true, extent: 36, at: [0, 0, -14], map: 1024 });
-    const hgt = (x, z) => (W3.fbm(x * 0.02, z * 0.02, 3) - 0.5) * 2;
-    terrain(world, { w: 500, d: 500, cz: -150, nx: 120, nz: 120, h: hgt, mat: mat('snow', { rep: 1 / 4, vc: true, rough: 0.85, bump: 0.6 }), col: (x, z) => { const k = 0.9 + W3.fbm(x * 0.04, z * 0.04, 3) * 0.12; return [k * 0.95, k * 0.97, k]; } });
-    const trackPts = (i) => {
-      const z = 6 - i * 0.7;
-      return [Math.sin(z * 0.04) * 3 + (cross ? 0 : -2), z];
+    const world = mkWorld({ fov: 33, fog: '#80868e', fogD: 0.0105, hfD: 0.035, hfK: 0.22, sky: '#8a929c', gnd: '#a8acb4', hemi: 0.78 });
+    sky(world, { zen: '#343a42', hor: '#7c828a', cLit: '#8c9298', cDark: '#474d55', cov: 0.97, seed: cross ? 98 : 96, haze: 0.34, soft: 0.8 });
+    const sunDir = cross ? [-0.62, 0.46, 0.62] : [0.38, 0.42, -0.82];
+    sunLight(world, sunDir, '#d4d9e0', 0.62, { shadow: true, extent: 42, at: [2, 0, -16], map: 1024 });
+    fogGlow(world, sunDir, '#40464e', 5);
+    const hgt = (x, z) => (W3.fbm(x * 0.018, z * 0.018, 3) - 0.5) * 2.4 + Math.max(0, -z - 120) * 0.02;
+    // thin snow over a harvested field: dark earth and stubble show through in streaks
+    const col = (x, z) => {
+      const n = W3.fbm(x * 0.05, z * 0.05, 3), m = W3.fbm(x * 0.4 + 7, z * 0.12, 2);
+      const k = 0.84 + n * 0.12 - Math.max(0, m - 0.58) * 0.9;
+      return [k * 0.95, k * 0.97, k];
     };
+    terrain(world, { w: 520, d: 520, cz: -170, nx: 150, nz: 150, h: hgt, mat: cross ? mat('snow', { rep: 1 / 4, vc: true, rough: 0.85, bump: 0.7 }) : mat('snowFurrows', { rep: 1 / 5.6, vc: true, rough: 0.9, bump: 1.6 }), col });
+    // dry stalks standing out of the snow near the lens
+    const camX = cross ? 1.0 : 0.4;
+    grass(world, { count: cross ? 2600 : 1400, seed: 81, tex: 'stalks', alphaTest: 0.3, h: [0.22, 0.55], w: 0.4, c0: '#8a7a60', c1: '#c4b090', wind: 0.04, place: (r) => {
+      const x = camX + (r() - 0.5) * 60, z = 9 - r() * 50;
+      if (cross && (Math.abs(x) < 3.6 || Math.abs(z + 14) < 3.6)) return null;
+      if (r() > 0.4 + 0.6 * W3.fbm(x * 0.15, z * 0.15, 2)) return null;
+      return [x, z];
+    } });
+    // the far woods closing the horizon, and a nearer copse to one side
+    treeArc(world, 0, 10, 330, -1.25, 1.25, { h: 26, color: cross ? '#23282c' : '#2a2e32', kind: 'conifer', tileW: 110 });
+    if (cross) treeArc(world, -70, -40, 70, -0.9, 0.2, { h: 22, color: '#1c2024', kind: 'conifer', tileW: 90, shift: 0.3 });
+    else treeArc(world, -120, -10, 110, -0.7, 0.35, { h: 16, color: '#2c3034', kind: 'bare', tileW: 60, shift: 0.5 });
     if (!cross) {
-      // many feet have trampled a band across the field, going into the fog
-      const fpG = new T.CircleGeometry(0.12, 10).rotateX(-Math.PI / 2);
-      fpG.scale(0.75, 1, 1.35);
-      const fps = [];
-      for (let i = 0; i < 140; i++) {
-        const [x0, z0] = trackPts(i);
-        for (let k = 0; k < 6; k++) {
-          const x = x0 + (hh(i * 7 + k) - 0.5) * 3.2, z = z0 + (hh(i * 3 + k) - 0.5) * 0.6;
-          fps.push(M4(x, hgt(x, z) + 0.012, z, (hh(i + k) - 0.5) * 0.3));
-        }
+      // many feet have trampled a band across the field; it runs on into the fog
+      const pts = [];
+      for (let i = 0; i <= 110; i++) {
+        const z = 14 - i * 2.2;
+        pts.push([-1.6 + Math.sin(z * 0.018 + 0.6) * 5 + Math.max(0, -z) * 0.05, z]);
       }
-      inst(world, fpG, new T.MeshBasicMaterial({ color: '#8a929e', transparent: true, opacity: 0.5, depthWrite: false }), fps, { cast: false });
-      plant(world, 'broad', [[7, -16, 1.2, 0.5]], { seed: 67, h: 10, depth: 5, variants: 1, cast: true, barkTint: '#8a8680' });
+      trackDecal(world, pts, { w: 3.6, tile: 7.2, fade0: 0, fade: 1.25 });
+      plant(world, 'bare', [[8.5, -19, 1.0, 0.5]], { seed: 67, h: 13, variants: 1, cast: true, barkTint: '#9a948c', windAmp: 0.03 });
+      // a few fence posts left from a boundary, leaning
+      const posts = [];
+      for (let i = 0; i < 9; i++) {
+        const x = -22 + i * 3.4 + (R() - 0.5) * 0.4, z = -34 - i * 1.1;
+        posts.push(M4(x, hgt(x, z) - 0.1, z, R() * TAU, [1, 0.85 + R() * 0.3, 1], (R() - 0.5) * 0.14, (R() - 0.5) * 0.14));
+      }
+      inst(world, cy(0.075, 0.06, 1.4, 6), mat('barkGrey', { rep: [2, 1], rough: 0.95, color: '#6a645c' }), posts, { cast: true });
     } else {
-      // the crossroads: two roads with tracks, fence posts, a signpost, the farmhouse on the corner
-      const roadM = mat('snow', { rep: 1 / 4, vc: true, rough: 0.85, bump: 0.8 });
-      for (const [ax, az, len, ang] of [[0, -40, 160, 0], [0, -14, 160, Math.PI / 2]]) {
-        const g = new T.PlaneGeometry(6, len, 24, 200);
+      // the crossroads: two roads with frozen ruts, fence posts and wire, the signpost, the café-farmhouse on the corner
+      const roadM = mat('snow', { rep: 1 / 4, vc: true, rough: 0.85, bump: 0.9 });
+      for (const [ax, az, len, ang] of [[0, -60, 180, 0], [0, -14, 200, Math.PI / 2]]) {
+        const g = new T.PlaneGeometry(8, len, 40, 260);
         g.rotateX(-Math.PI / 2);
         g.rotateY(ang);
         const p = g.attributes.position;
@@ -7581,10 +8480,13 @@ gl_Position = projectionMatrix * mvPosition;`
           const x = p.getX(i) + ax, z = p.getZ(i) + az;
           const lx = ang ? z - az : x - ax;
           let rut = 0;
-          for (const s0 of [-0.85, 0.85]) rut = Math.max(rut, Math.exp(-((lx - s0) ** 2) / 0.05));
-          p.setXYZ(i, x, hgt(x, z) + 0.04 - rut * 0.05, z);
-          const k = 1 - rut * 0.3;
-          ca.set([k * 0.92, k * 0.94, k], i * 3);
+          for (const s0 of [-1.6, -0.8, 0.8, 1.6]) rut = Math.max(rut, Math.exp(-((lx - s0 + Math.sin((ang ? x : z) * 0.13) * 0.08) ** 2) / 0.035));
+          const edge = sstep(2.4, 3.8, Math.abs(lx));
+          const n = W3.fbm(x * 0.5, z * 0.5, 2);
+          p.setXYZ(i, x, hgt(x, z) + lerp(0.05 - rut * 0.06, 0.012, edge), z);
+          const tc = col(x, z);
+          const k = (1 - rut * 0.5 * (0.7 + n * 0.6)) * (0.9 - (1 - edge) * (n - 0.4) * 0.14);
+          ca.set([lerp(k * 0.9, tc[0], edge), lerp(k * 0.9, tc[1], edge), lerp(k * 0.94, tc[2], edge)], i * 3);
         }
         g.setAttribute('color', new T.BufferAttribute(ca, 3));
         const uv = g.attributes.uv;
@@ -7592,40 +8494,59 @@ gl_Position = projectionMatrix * mvPosition;`
         g.computeVertexNormals();
         add(world, g, roadM, { cast: false });
       }
-      const posts = [];
-      for (let x = 6; x < 70; x += 3.2) posts.push(M4(x, hgt(x, -8), -8, R(), [1, 0.9 + R() * 0.2, 1], (R() - 0.5) * 0.08, (R() - 0.5) * 0.08));
-      for (let z = -20; z > -90; z -= 3.2) posts.push(M4(4, hgt(4, z), z, R(), [1, 0.9 + R() * 0.2, 1], (R() - 0.5) * 0.08, (R() - 0.5) * 0.08));
-      inst(world, cy(0.07, 0.06, 1.3, 6), mat('barkGrey', { rep: [2, 1], rough: 0.95, color: '#6a625a' }), posts, { cast: true });
+      const posts = [], caps = [];
+      const post = (x, z) => {
+        const y = hgt(x, z), s = 0.9 + R() * 0.2, rx = (R() - 0.5) * 0.08, rz = (R() - 0.5) * 0.08;
+        posts.push(M4(x, y, z, R() * TAU, [1, s, 1], rx, rz));
+        caps.push(M4(x + rz * -1.3 * s, y + 1.3 * s, z + rx * 1.3 * s, R() * TAU, [1, 1, 1]));
+      };
+      for (let x = 5; x < 90; x += 3.1) post(x, -9.2);
+      for (let z = -19; z > -120; z -= 3.1) post(4.6, z);
+      for (let x = -6; x > -60; x -= 3.1) post(x, -18.8);
+      inst(world, cy(0.07, 0.06, 1.3, 7), mat('barkGrey', { rep: [2, 1], rough: 0.95, color: '#7a7268' }), posts, { cast: true });
+      inst(world, new T.SphereGeometry(0.085, 8, 4, 0, TAU, 0, Math.PI / 2).scale(1, 0.55, 1), mat('snow', { rep: 1, rough: 0.9, color: '#f2f4f8' }), caps, { cast: false });
       const wires = [];
-      for (let x = 6; x < 67; x += 3.2) for (const h of [0.6, 1.1]) wires.push([x, hgt(x, -8) + h, -8], [x + 3.2, hgt(x + 3.2, -8) + h, -8]);
-      wireMesh(world, wires, { r: 0.004, col: '#3a3632' });
-      // signpost with two arms
+      for (let x = 5; x < 86; x += 3.1) for (const h of [0.55, 1.05]) wires.push([x, hgt(x, -9.2) + h, -9.2], [x + 3.1, hgt(x + 3.1, -9.2) + h - 0.04, -9.2]);
+      for (let z = -19; z > -116; z -= 3.1) for (const h of [0.55, 1.05]) wires.push([4.6, hgt(4.6, z) + h, z], [4.6, hgt(4.6, z - 3.1) + h - 0.04, z - 3.1]);
+      wireMesh(world, wires, { r: 0.005, col: '#34302c' });
+      // signpost: cast-iron post, white arms with black lettering
       const sgn = new T.Group();
-      add(null, cy(0.07, 0.06, 2.6, 8), mat('planks', { rep: 1, color: '#6a5a4a' }), { parent: sgn });
-      for (const [txt, ry, y] of [['MALMEDY', 0.4, 2.35], ['LIGNEUVILLE', -1.1, 2.05]]) {
-        const tx = signTex([{ text: txt, size: 150, weight: 700 }], { w: 1024, h: 200, bg: '#e8e4da', fg: '#1a1816' });
-        const arm = new T.Mesh(new T.PlaneGeometry(1.0, 0.2), new T.MeshStandardMaterial({ map: tx, roughness: 0.7, side: T.DoubleSide }));
-        arm.position.set(0.5, y, 0);
+      const iron = plain('#26262a', 0.6, 0.4, { pbr: true });
+      add(null, merge([cy(0.065, 0.052, 2.9, 10), cy(0.12, 0.1, 0.3, 10), new T.SphereGeometry(0.07, 10, 6).translate(0, 2.92, 0)]), iron, { parent: sgn });
+      for (const [txt, ry, y] of [['MALMEDY', 0.25, 2.6], ['LIGNEUVILLE', Math.PI + 0.1, 2.28], ['WAIMES', -1.35, 1.96]]) {
+        const tx = signTex([{ text: txt, size: 150, weight: 700 }], { w: 1024, h: 190, bg: '#e6e4de', fg: '#16161a' });
         const piv = new T.Group();
+        const arm = new T.Mesh(new T.BoxGeometry(1.25, 0.22, 0.03), new T.MeshLambertMaterial({ map: tx }));
+        arm.position.set(0.72, y, 0);
+        arm.castShadow = true;
         piv.add(arm);
+        const tip = new T.Mesh(new T.ConeGeometry(0.11, 0.18, 3).rotateZ(-Math.PI / 2).scale(1, 1, 0.14), plain('#d8d6d0', 0.8));
+        tip.position.set(1.43, y, 0);
+        piv.add(tip);
         piv.rotation.y = ry;
         sgn.add(piv);
       }
-      sgn.position.set(-4.6, hgt(-4.6, -9.5), -9.5);
+      sgn.position.set(3.7, hgt(3.7, -6.2) - 0.05, -6.2);
+      sgn.rotation.y = -0.15;
       world.scene.add(sgn);
-      // the farmhouse (café) at the corner
-      const fh = house({ M: houseMats({ wall: 'fieldstone', wallCol: '#c8c0b4', roofTex: 'shingles', roofCol: '#b8bcc4' }), w: 12, d: 8, h: 5.2, roof: 'gable', pitch: 1.1, seed: 31, win: [{ side: 'front', x: 1.5, y: 1.2, w: 1.0, h: 1.3, shut: 'closed' }, { side: 'front', x: 4, y: 1.2, w: 1.0, h: 1.3 }, { side: 'front', x: 8.5, y: 1.2, w: 1.0, h: 1.3 }, { side: 'front', x: 4, y: 3.6, w: 0.9, h: 1.1 }, { side: 'front', x: 8.5, y: 3.6, w: 0.9, h: 1.1 }], door: { side: 'front', x: 6.2, w: 1.1, h: 2.2, open: 0 }, chimney: [3, 0], shutCol: '#5a5a4e' });
-      fh.position.set(-16, hgt(-16, -30), -30);
-      fh.rotation.y = 0.6;
+      // the farmhouse (café) at the corner: fieldstone, snow on the roof, shutters closed
+      const fh = house({ M: houseMats({ wall: 'fieldstone', wallCol: '#d0c8bc', roofTex: 'snow', roofCol: '#e8ecf0' }), w: 13, d: 8.5, h: 5.4, roof: 'gable', pitch: 1.0, seed: 31, win: [{ side: 'front', x: 1.4, y: 1.1, w: 1.0, h: 1.35, shut: 'closed' }, { side: 'front', x: 3.8, y: 1.1, w: 1.0, h: 1.35 }, { side: 'front', x: 8.6, y: 1.1, w: 1.0, h: 1.35 }, { side: 'front', x: 11, y: 1.1, w: 1.0, h: 1.35, shut: 'closed' }, { side: 'front', x: 3.8, y: 3.5, w: 0.9, h: 1.15 }, { side: 'front', x: 8.6, y: 3.5, w: 0.9, h: 1.15, shut: 'closed' }, { side: 'right', x: 3, y: 1.1, w: 0.9, h: 1.3 }, { side: 'right', x: 5.8, y: 3.4, w: 0.8, h: 1.0 }], door: { side: 'front', x: 6.1, w: 1.1, h: 2.25, open: 0 }, chimney: [3.2, 0], shutCol: '#4e5248', plinth: true });
+      fh.position.set(-17, hgt(-17, -31) - 0.1, -31);
+      fh.rotation.y = 0.45;
       world.scene.add(fh);
-      plant(world, 'broad', [[10, -24, 1.1, 1.2]], { seed: 69, h: 11, depth: 5, variants: 1, cast: true, barkTint: '#8a8680' });
+      // the barn beside it, lower, boarded gable
+      const barn = house({ M: houseMats({ wall: 'fieldstone', wallCol: '#a8a094', roofTex: 'snow', roofCol: '#e4e8ec' }), w: 10, d: 8, h: 4.2, roof: 'gable', pitch: 0.9, seed: 33, win: [{ side: 'front', x: 2, y: 1.4, w: 0.7, h: 0.8 }], door: { side: 'front', x: 6.5, w: 3.0, h: 3.2, open: 0 }, shutCol: '#4e4a42' });
+      barn.position.set(-29.5, hgt(-29.5, -38) - 0.1, -38.5);
+      barn.rotation.y = 0.45;
+      world.scene.add(barn);
+      plant(world, 'bare', [[13, -27, 1.0, 1.2], [-30, -24, 0.8, 2.2]], { seed: 69, h: 13, variants: 2, cast: true, barkTint: '#9a948c', windAmp: 0.03 });
     }
-    snowfall(world, { count: 3000, box: 22, height: 14, speed: 0.75, size: 0.03, color: '#e4e8ee', alpha: 0.85, wind: [0.6, -0.2] });
-    mist(world, { area: [-60, 60, -120, 5], y: 0.3, dy: 2.5, size: 16, color: '#b8bec6', alpha: 0.18, count: 40, drift: [0.3, 0], ground: hgt, near: 8 });
+    snowfall(world, { count: 2600, box: 22, height: 14, speed: 0.75, size: 0.034, color: '#e8ecf2', alpha: 0.9, wind: [0.7, -0.2] });
+    mist(world, { area: [-80, 80, -160, 0], y: 0.2, dy: 3, size: 22, color: '#9aa0a8', alpha: 0.2, count: 46, drift: [0.4, 0], ground: hgt, near: 10 });
     camRig(world, cross
-      ? [{ p: [2.6, 1.6, 10], l: [-4, 1.6, -24] }, { p: [1.8, 1.65, 4], l: [-5, 1.8, -24] }]
-      : [{ p: [0.6, 1.5, 10], l: [3, 2.2, -30] }, { p: [0.2, 1.55, 4], l: [3.5, 2.4, -30] }], { fov: 33 });
-    world.grade = { sat: 0.2, contrast: 1.1, stint: [0, 0.008, 0.024], htint: [0, 0.006, 0.014], exposure: 1.03 };
+      ? [{ p: [1.6, 1.62, 7.5], l: [-6.5, 1.9, -26] }, { p: [1.1, 1.66, 2.2], l: [-7.5, 2.1, -26] }]
+      : [{ p: [0.2, 1.45, 11], l: [4.2, 2.6, -30] }, { p: [-0.3, 1.5, 4.5], l: [4.6, 2.9, -30] }], { fov: 33 });
+    world.grade = { sat: 0.18, contrast: 1.16, stint: [0, 0.008, 0.026], htint: [0.004, 0.008, 0.014], exposure: 0.94 };
     return world;
   };
 
@@ -7674,7 +8595,7 @@ gl_Position = projectionMatrix * mvPosition;`
   function algFlagTex() {
     // green and white halves with a red crescent and star (the flag carried at Sétif)
     const c = cv(512, 340), g = c.getContext('2d');
-    g.fillStyle = '#1c6a3a';
+    g.fillStyle = '#248c46';
     g.fillRect(0, 0, 256, 340);
     g.fillStyle = '#ece8e0';
     g.fillRect(256, 0, 256, 340);
@@ -7691,7 +8612,7 @@ gl_Position = projectionMatrix * mvPosition;`
     g.arc(290, 170, 70, 0, TAU);
     g.fill();
     g.restore();
-    g.fillStyle = '#1c6a3a';
+    g.fillStyle = '#248c46';
     g.save();
     g.beginPath();
     g.rect(0, 0, 256, 340);
@@ -7717,23 +8638,23 @@ gl_Position = projectionMatrix * mvPosition;`
       g.fillRect(R() * 512, R() * 340, 1 + R() * 4, 1 + R() * 3);
     }
     for (let i = 0; i < 10; i++) blob(g, 512, R() * 512, R() * 340, 20 + R() * 70, `rgba(120,96,60,${0.1 + R() * 0.12})`, 340);
-    const t = new T.CanvasTexture(c);
+    const t = ownTex(c);
     t.colorSpace = T.SRGBColorSpace;
     return t;
   }
   /* ---- 'algeria': Sétif, 8 May 1945 — whitewashed arcades in the afternoon dust, a flag left in the street */
   B.algeria = (P) => {
     const R = W3.rng(P.seed);
-    const world = mkWorld({ fov: 34, near: 0.04, fog: '#c8b89c', fogD: 0.012, hfD: 0.02, hfK: 0.25, sky: '#e0dccc', gnd: '#a89070', hemi: 1.0 });
-    const sunDir = [0.75, 0.42, -0.35];
-    sky(world, { zen: '#6a86a4', hor: '#e0d0b0', sunDir, sunCol: '#fff0d0', glow: 0.8, cLit: '#f0e8dc', cDark: '#c0c4c8', cov: 0.2, seed: 97, haze: 0.3 });
-    sunLight(world, sunDir, '#fff0d4', 3.6, { shadow: true, extent: 34, at: [0, 0, -12] });
-    fogGlow(world, sunDir, '#6a5a3c', 4);
+    const world = mkWorld({ fov: 34, near: 0.04, fog: '#aa9c84', fogD: 0.0085, hfD: 0.016, hfK: 0.25, sky: '#dcd8cc', gnd: '#a89070', hemi: 0.95 });
+    const sunDir = [0.6, 0.78, 0.22];
+    sky(world, { zen: '#6a88a8', hor: '#c4b8a0', sunDir, sunCol: '#fff0d0', glow: 0.5, cLit: '#e8e0d4', cDark: '#b4b8bc', cov: 0.25, seed: 97, haze: 0.32 });
+    sunLight(world, sunDir, '#fff0d4', 3.4, { shadow: true, extent: 36, at: [0, 0, -14] });
+    fogGlow(world, sunDir, '#4a3e2a', 3);
     const S = S3();
     const road = new T.PlaneGeometry(12, 160).rotateX(-Math.PI / 2).translate(0, 0.005, -60);
     const ru = road.attributes.uv;
     for (let i = 0; i < ru.count; i++) ru.setXY(i, ru.getX(i) * 12, ru.getY(i) * 160);
-    add(world, road, mat('dirt', { rep: 1 / 3, rough: 0.95, color: '#e0d0b4' }), { cast: false });
+    add(world, road, mat('dirt', { rep: 1 / 3, rough: 0.95, color: '#f2e4ca' }), { cast: false });
     for (const s of [-1, 1]) {
       const pv = S.surfMat('flags', 0.5, { bump: 0.6, mat: { color: '#d8ccb8', roughness: 0.9 } });
       const pg = bx(4, 0.16, 160, s * 8, 0.08, -60, 0, 0, 0, true);
@@ -7762,23 +8683,33 @@ gl_Position = projectionMatrix * mvPosition;`
         i++;
       }
     }
+    // the avenue closes on a building across its far end
+    const endB = arcadeBlock({ len: 34, floors: 2, col: '#e4d8c4', shutCol: '#5a6a5a' });
+    endB.position.set(-endB.userData.len / 2, 0.16, -122);
+    world.scene.add(endB);
     // trees along the avenue: plane trees
     const tl = [];
     for (let z = 12; z > -110; z -= 9) for (const s of [-1, 1]) tl.push([s * 6.8, z + (R() - 0.5), 0.9 + R() * 0.2]);
     plant(world, 'broad', tl, { seed: 73, h: 10, leaf: 'leafSummer', leafTint: '#b8c098', card: 2.2, bole: 0.4, variants: 3, cast: true });
-    // the flag, fallen in the street
-    const fg = new T.PlaneGeometry(1.5, 1.0, 24, 16);
+    // the flag, fallen in the street: a cloth lying in folds, the pole beside it
+    const fg = new T.PlaneGeometry(1.5, 1.0, 40, 28);
     fg.rotateX(-Math.PI / 2);
     const fp = fg.attributes.position;
     for (let i = 0; i < fp.count; i++) {
       const x = fp.getX(i), z = fp.getZ(i);
-      fp.setY(i, 0.02 + Math.max(0, Math.sin(x * 5 + 1) * 0.04 + Math.sin(z * 7 + x * 2) * 0.025) + Math.max(0, W3.fbm(x * 2 + 3, z * 2, 2) - 0.45) * 0.2);
+      const fold = Math.max(0, Math.sin(x * 6.2 + z * 1.4 + 0.8)) ** 2 * 0.05 + Math.max(0, Math.sin(x * 11 - z * 3 + 2)) ** 3 * 0.025;
+      const lump = Math.max(0, W3.fbm(x * 1.6 + 3, z * 1.6, 2) - 0.45) * 0.16;
+      const nearPole = Math.exp(-(((x + 0.75) / 0.12) ** 2)) * 0.03;
+      fp.setXYZ(i, x + Math.sin(z * 3) * 0.03, 0.012 + fold + lump + nearPole, z + Math.sin(x * 2.2) * 0.05);
     }
     fg.computeVertexNormals();
-    const flag = add(world, fg, new T.MeshStandardMaterial({ map: algFlagTex(), roughness: 0.95, side: T.DoubleSide }), { pos: [-0.8, 0, 2.4] });
-    flag.rotation.y = 0.45;
-    const pole = add(world, cyAB([0, 0.04, 0], [2.1, 0.06, 0.2], 0.018, 0.016, 8), mat('planks', { rep: 2, color: '#8a6a4a' }), { pos: [-1.9, 0.02, 2.9] });
-    pole.rotation.y = 0.35;
+    const fgrp = new T.Group();
+    add(null, fg, new T.MeshStandardMaterial({ map: algFlagTex(), roughness: 0.95, side: T.DoubleSide }), { parent: fgrp });
+    // the pole along the hoist, running on past the cloth
+    add(null, cyAB([-0.79, 0.024, -0.62], [-0.72, 0.026, 1.75], 0.02, 0.017, 8), mat('planks', { rep: 2, color: '#9a7a58' }), { parent: fgrp });
+    fgrp.position.set(-0.35, 0, 1.9);
+    fgrp.rotation.y = 0.42;
+    world.scene.add(fgrp);
     // dust in the afternoon air
     motes(world, { box: [-9, 9, 0.2, 5, -30, 8], count: 700, size: 0.009, gain: 1.2, color: '#fff0d0', speed: 0.02, dx: 1 });
     W3.particles(world, {
@@ -7799,11 +8730,12 @@ gl_Position = projectionMatrix * mvPosition;`
       },
     });
     camRig(world, [
-      { p: [0.9, 0.55, 4.6], l: [-0.8, 0.02, 2.4], fov: 32 },
-      { p: [1.4, 1.1, 6.2], l: [-1, 1.4, -14], fov: 34 },
-      { p: [1.8, 1.6, 7.6], l: [-1.2, 2.6, -40], fov: 34 },
-    ], { ease: 0.8 });
-    world.grade = { sat: 0.36, contrast: 1.12, htint: [0.04, 0.03, 0.005], stint: [0.004, 0.006, 0.02], exposure: 1.02 };
+      { p: [1.3, 1.45, 5.2], l: [-0.35, 0.05, 1.9], fov: 33 },
+      { p: [1.4, 1.5, 5.5], l: [-0.4, 0.15, 1.7], fov: 33 },
+      { p: [1.8, 1.9, 6.6], l: [-0.6, 1.3, -14], fov: 34 },
+      { p: [2.05, 2.25, 7.4], l: [-0.8, 2.6, -40], fov: 34 },
+    ], { ease: 0.6 });
+    world.grade = { sat: 0.46, contrast: 1.12, htint: [0.04, 0.03, 0.005], stint: [0.004, 0.006, 0.012], exposure: 1.0 };
     return world;
   };
 
@@ -7886,11 +8818,20 @@ gl_Position = projectionMatrix * mvPosition;`
       cam: () => ({}),
       post: () => ({ flash: 0 }),
       draw: (S, t, info) => {
-        const world = W3.cached(wkey, () => {
-          const w = B[name](P);
-          finish(w);
-          return w;
-        });
+        if (shot.flat) return shot.flat.draw(S, t, info);
+        let world;
+        try {
+          world = W3.cached(wkey, () => {
+            const w = B[name](P);
+            finish(w);
+            return w;
+          });
+        } catch (e) {
+          // never leave a black frame: fall back to the 2D memorial for this scene
+          console.error('memorial3d: building ' + name + ' failed', e);
+          shot.flat = (K.__flatMemorial || prevMemorial)(scene, film);
+          return shot.flat.draw(S, t, info);
+        }
         if (world.grade && !shot.graded) {
           Object.assign(shot.grade, world.grade);
           shot.graded = true;

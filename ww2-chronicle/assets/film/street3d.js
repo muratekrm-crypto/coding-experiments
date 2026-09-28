@@ -1156,6 +1156,24 @@
         g.fillStyle = col;
         g.fillRect((i * 256) / 3, 0, 256 / 3 + 1, 160);
       });
+      // the Kingdom's flag carried the Savoy shield: a white cross on red, bordered in blue
+      const shield = (pad) => {
+        g.beginPath();
+        g.moveTo(106 + pad, 48 + pad);
+        g.lineTo(150 - pad, 48 + pad);
+        g.lineTo(150 - pad, 90);
+        g.quadraticCurveTo(150 - pad, 112 - pad, 128, 118 - pad * 1.4);
+        g.quadraticCurveTo(106 + pad, 112 - pad, 106 + pad, 90);
+        g.closePath();
+        g.fill();
+      };
+      g.fillStyle = '#1c3a8a';
+      shield(0);
+      g.fillStyle = '#b01c1c';
+      shield(4);
+      g.fillStyle = '#e8e6e0';
+      g.fillRect(124, 54, 8, 58);
+      g.fillRect(111, 72, 34, 8);
     } else if (kind === 'fr') {
       ['#1c2c6a', '#e8e6e0', '#b01c1c'].forEach((col, i) => {
         g.fillStyle = col;

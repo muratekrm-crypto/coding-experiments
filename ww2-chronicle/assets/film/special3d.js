@@ -452,7 +452,7 @@
     // the Compagnie Internationale des Wagons-Lits dining car: varnished teak, gold letters
     const g = new T.Group();
     const L = 19;
-    const teak = new T.MeshPhysicalMaterial({ color: '#5a3018', roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+    const teak = new T.MeshPhysicalMaterial({ color: '#3e2416', roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.3 });
     const roofM = new T.MeshStandardMaterial({ color: '#2a2a2a', roughness: 0.7 });
     const dark = new T.MeshStandardMaterial({ color: '#141414', roughness: 0.6, metalness: 0.4 });
     const addm = (m) => (g.add(m), (m.castShadow = m.receiveShadow = true), m);
@@ -460,7 +460,7 @@
     addm(W3.box(L + 0.3, 0.35, 3.1, roofM, 0, 4.05, 0, 0.15));
     addm(W3.box(L - 4, 0.45, 1.6, roofM, 0, 4.4, 0));
     const lc = S3.mk(2048, 128), lg = lc.getContext('2d');
-    lg.fillStyle = '#5a3018';
+    lg.fillStyle = '#3e2416';
     lg.fillRect(0, 0, 2048, 128);
     lg.fillStyle = '#c8a050';
     lg.font = '600 58px "Source Serif 4", Georgia, serif';
@@ -495,7 +495,7 @@
   function coach(o = {}) {
     const g = new T.Group();
     const L = o.len || 20;
-    const paint = new T.MeshPhysicalMaterial({ color: o.color || '#1c2a22', roughness: 0.4, clearcoat: 0.5 });
+    const paint = new T.MeshPhysicalMaterial({ color: o.color || '#1c2a22', roughness: 0.4, clearcoat: 0.5, emissive: o.bounce || '#000000' });
     const roofM = new T.MeshStandardMaterial({ color: '#2a2a2a', roughness: 0.7 });
     const dark = new T.MeshStandardMaterial({ color: '#141414', roughness: 0.6, metalness: 0.4 });
     const addm = (m) => (g.add(m), (m.castShadow = m.receiveShadow = true), m);
@@ -527,7 +527,7 @@
     const dark = new T.MeshStandardMaterial({ color: '#141414', roughness: 0.7, metalness: 0.3 });
     const addm = (m) => (g.add(m), (m.castShadow = m.receiveShadow = true), m);
     addm(W3.box(L, 2.4, 2.8, wood, 0, 2.2, 0));
-    const roof = addm(new T.Mesh(new T.CylinderGeometry(3, 3, L + 0.2, 20, 1, true, -0.5, 1.0), new T.MeshStandardMaterial({ color: o.snow ? '#d8dade' : '#2a2624', roughness: 0.9, side: T.DoubleSide })));
+    const roof = addm(new T.Mesh(new T.CylinderGeometry(3, 3, L + 0.2, 20, 1, true, Math.PI / 2 - 0.5, 1.0), new T.MeshStandardMaterial({ color: o.snow ? '#d8dade' : '#2a2624', roughness: 0.9, side: T.DoubleSide })));
     roof.rotation.z = Math.PI / 2;
     roof.position.set(0, 0.85, 0);
     roof.scale.set(1, 1, 1);
@@ -549,18 +549,18 @@
     return g;
   }
   function track(world, x0, x1, o = {}) {
-    const len = x1 - x0;
+    const len = x1 - x0, z0 = o.z || 0;
     const bal = add(world, new T.Mesh(new T.BoxGeometry(len, 0.3, 4.2), new T.MeshStandardMaterial({ color: o.snow ? '#c8ccd0' : '#6a645a', roughness: 1 })));
-    bal.position.set((x0 + x1) / 2, 0.02, 0);
+    bal.position.set((x0 + x1) / 2, 0.02, z0);
     bal.receiveShadow = true;
     const n = Math.floor(len / 0.7);
     const sl = new T.InstancedMesh(new T.BoxGeometry(0.24, 0.16, 2.6), new T.MeshStandardMaterial({ color: '#3a2c20', roughness: 1 }), n);
-    for (let i = 0; i < n; i++) sl.setMatrixAt(i, new T.Matrix4().makeTranslation(x0 + i * 0.7, 0.2, 0));
+    for (let i = 0; i < n; i++) sl.setMatrixAt(i, new T.Matrix4().makeTranslation(x0 + i * 0.7, 0.2, z0));
     sl.receiveShadow = true;
     add(world, sl);
     for (const s of [-1, 1]) {
       const r = add(world, new T.Mesh(new T.BoxGeometry(len, 0.14, 0.08), new T.MeshStandardMaterial({ color: '#7a7a78', roughness: 0.35, metalness: 0.9 })));
-      r.position.set((x0 + x1) / 2, 0.35, s * 0.72);
+      r.position.set((x0 + x1) / 2, 0.35, z0 + s * 0.72);
     }
   }
   function steamPuffs(world, src, o = {}) {
@@ -583,6 +583,230 @@
         out.rot = i + ph;
       },
     });
+  }
+  /* a goods wagon of the deportation trains: planked sides, iron straps, a barred vent high up, the
+     sliding door open on a black interior, snow lying on the curved roof */
+  function goodsWagon(o = {}) {
+    const g = new T.Group();
+    const L = 7.6;
+    const wood = S3.surfMat('wood', 0.7, { bump: 1.4, mat: { color: o.color || '#5a3424', roughness: 0.9 } });
+    const iron = new T.MeshStandardMaterial({ color: '#141312', roughness: 0.6, metalness: 0.5 });
+    const snowM = new T.MeshStandardMaterial({ color: '#dfe4ea', roughness: 0.85 });
+    const inside = new T.MeshStandardMaterial({ color: '#060504', roughness: 1 });
+    const addm = (m) => (g.add(m), (m.castShadow = m.receiveShadow = true), m);
+    // body with the door opening cut out of the near side
+    const dw = 1.9, bh = 2.4, by = 2.25;
+    addm(W3.box(L, bh, 0.08, wood, 0, by, -1.36));
+    for (const s of [-1, 1]) addm(W3.box((L - dw) / 2, bh, 0.08, wood, s * (dw / 2 + (L - dw) / 4), by, 1.36));
+    addm(W3.box(dw, 0.25, 0.08, wood, 0, by + bh / 2 - 0.125, 1.36));
+    for (const s of [-1, 1]) addm(W3.box(0.08, bh, 2.8, wood, s * (L / 2 - 0.04), by, 0));
+    addm(W3.box(L - 0.1, 0.08, 2.7, wood, 0, by - bh / 2 + 0.04, 0));
+    addm(W3.box(dw - 0.02, bh - 0.3, 0.05, inside, 0, by - 0.12, 1.1));
+    // roof and the snow on it
+    // (the arc of a cylinder laid along x: theta runs from +z, so the crown sits at a quarter turn)
+    const roof = addm(new T.Mesh(new T.CylinderGeometry(3.2, 3.2, L + 0.3, 24, 1, true, Math.PI / 2 - 0.47, 0.94), new T.MeshStandardMaterial({ color: '#2a2624', roughness: 0.9, side: T.DoubleSide })));
+    roof.rotation.z = Math.PI / 2;
+    roof.position.set(0, by + bh / 2 - 3.2 * Math.cos(0.47) + 0.02, 0);
+    const snow = addm(new T.Mesh(new T.CylinderGeometry(3.24, 3.24, L + 0.2, 24, 1, true, Math.PI / 2 - 0.4, 0.8), snowM));
+    snow.rotation.z = Math.PI / 2;
+    snow.position.copy(roof.position);
+    // iron corner straps, the diagonal braces, the door rail
+    for (const s of [-1, 1]) {
+      addm(W3.box(0.1, bh, 0.1, iron, s * (L / 2 - 0.05), by, 1.4));
+      addm(W3.box(0.1, bh, 0.1, iron, s * (L / 2 - 0.05), by, -1.4));
+      const br = addm(W3.box(0.07, 2.9, 0.04, iron, s * (L / 2 - 1.55), by, 1.42));
+      br.rotation.z = s * 0.62;
+    }
+    addm(W3.box(L - 0.4, 0.07, 0.07, iron, 0, by + bh / 2 - 0.08, 1.45));
+    addm(W3.box(L - 0.4, 0.07, 0.07, iron, 0, by - bh / 2 + 0.1, 1.45));
+    // the sliding door, pushed back along the rail; it closes late in the shot
+    const door = addm(W3.box(dw + 0.1, bh - 0.12, 0.07, wood, dw + 0.25, by, 1.5));
+    for (const dx of [-0.6, 0, 0.6]) {
+      const st = W3.box(0.06, bh - 0.2, 0.03, iron, dx, 0, 0.05);
+      door.add(st);
+    }
+    // the small barred vent near the roof
+    for (const s of [-1, 1]) {
+      addm(W3.box(0.55, 0.32, 0.1, inside, s * 2.5, by + 0.72, 1.36));
+      for (let k = 0; k < 4; k++) addm(W3.box(0.025, 0.34, 0.03, iron, s * 2.5 - 0.2 + k * 0.13, by + 0.72, 1.42));
+    }
+    // chassis, axle boxes, wheels, buffers
+    addm(W3.box(L + 0.3, 0.3, 2.2, iron, 0, 0.95, 0));
+    for (const s of [-1, 1]) {
+      for (const x of [-2.1, 2.1]) {
+        const wh = wheel(0.5, 0.12, iron);
+        wh.position.set(x, 0.5, s * 0.8);
+        g.add(wh);
+        addm(W3.box(0.35, 0.3, 0.18, iron, x, 0.65, s * 0.98));
+      }
+      for (const z of [-0.85, 0.85]) {
+        const bf = addm(new T.Mesh(new T.CylinderGeometry(0.17, 0.17, 0.4, 12), iron));
+        bf.rotation.z = Math.PI / 2;
+        bf.position.set(s * (L / 2 + 0.3), 1.0, z);
+      }
+    }
+    // the stove pipe of a 'teplushka'
+    const pipe = addm(new T.Mesh(new T.CylinderGeometry(0.07, 0.07, 0.7, 8), iron));
+    pipe.position.set(-2.6, by + bh / 2 + 0.55, -0.6);
+    g.userData.door = door;
+    g.userData.doorOpen = dw + 0.25;
+    g.userData.length = L;
+    return g;
+  }
+  /* Soviet-occupied Poland, 10 February 1940, before dawn: a snowbound halt, a line of goods wagons
+     receding into the dark, lamps and lanterns, NKVD guards, families with bundles climbing in */
+  function deportationWorld(info) {
+    const world = baseWorld({ fov: 40, far: 3000 });
+    const seed = info.seed;
+    W3.skyDome(world, 'night', { top: '#0a1120', mid: '#1c2a42', hor: '#3e5070', cloud: '#1a2436', cloudAmt: 0.7, seed: seed % 97, horizonFog: '#2a3850', horizonFogAmt: 0.7, horizonFogH: 0.1 });
+    world.scene.background = null;
+    world.scene.fog = new T.FogExp2(new T.Color('#1a2232'), 0.022);
+    world.hemi.color.set('#6a7c9c');
+    world.hemi.groundColor.set('#1a1e26');
+    world.hemi.intensity = 0.55;
+    const moon = world.sun([-0.4, 0.55, 0.5], '#9ab0d8', 0.35, { shadows: true, extent: 40, tx: -8, tz: 0, map: 2048 });
+    moon.shadow.normalBias = 0.05;
+    W3.precip(world, { kind: 'snow', count: 2600, box: 36, wind: 0.5 });
+    // snow over everything, trodden into ruts where the people have walked
+    W3.field(world, { kind: 'snow', cx: 0, cz: 0, sx: 300, sf: 400, sn: 120, seg: 170, amp: 0.3, drifts: 0.6, roads: [{ pts: [[20, 18], [6, 8], [-10, 3.5], [-40, 3.2]], w: 7 }] });
+    track(world, -130, 60, { snow: true });
+    // the platform edge: a low kerb of stones half buried
+    const kerb = add(world, W3.box(90, 0.35, 0.6, new T.MeshStandardMaterial({ color: '#4a4a4e', roughness: 1 }), -20, 0.15, 3.1));
+    kerb.receiveShadow = true;
+    const loco = locomotive();
+    loco.position.set(30, 0.35, 0);
+    world.scene.add(loco);
+    const wagons = [];
+    for (let i = 0; i < 12; i++) {
+      const w = goodsWagon({ color: ['#5a3424', '#4a2c20', '#5e3a28', '#523020'][i % 4] });
+      w.position.set(17 - i * 8.3, 0.35, 0);
+      world.scene.add(w);
+      wagons.push(w);
+    }
+    steamPuffs(world, () => [loco.position.x + 5.3, 4.2, 0], { rate: 0.4, drift: 1.5, rise: 6, alpha: 0.3 });
+    // steam leaking round the wheels, white in the lamplight
+    steamPuffs(world, () => [loco.position.x + 3, 0.8, 1.2], { rate: 0.6, drift: -2, rise: 1.5, alpha: 0.22 });
+    // the station house: timber, a pitched roof, one lit window
+    const wall = S3.surfMat('wood', 0.5, { bump: 1, mat: { color: '#4a3a2e', roughness: 0.9 } });
+    const house = new T.Group();
+    house.add(W3.box(12, 4.2, 7, wall, 0, 2.1, 0));
+    const rf = new T.Mesh(new T.CylinderGeometry(0.01, 5.2, 2.6, 4, 1), new T.MeshStandardMaterial({ color: '#dfe4ea', roughness: 0.85 }));
+    rf.rotation.y = Math.PI / 4;
+    rf.scale.set(1.6, 1, 0.95);
+    rf.position.y = 5.5;
+    house.add(rf);
+    const win = new T.Mesh(new T.PlaneGeometry(1.1, 1.3), new T.MeshBasicMaterial({ color: '#e0a860' }));
+    win.position.set(-2.5, 2.3, -3.52);
+    win.rotation.y = Math.PI;
+    house.add(win);
+    const win2 = win.clone();
+    win2.position.x = 1.5;
+    win2.material = new T.MeshBasicMaterial({ color: '#6a4a30' });
+    house.add(win2);
+    // the gable end toward the tracks: two lit windows, a door with a lamp over it
+    for (const [z, lit] of [[-1.6, '#e8b068'], [1.8, '#c88a50']]) {
+      const w = new T.Mesh(new T.PlaneGeometry(1.0, 1.25), new T.MeshBasicMaterial({ color: lit }));
+      w.position.set(6.02, 2.3, z);
+      w.rotation.y = Math.PI / 2;
+      house.add(w);
+      for (const dy of [-0.2, 0.2]) house.add(W3.box(0.04, 0.05, 1.02, new T.MeshStandardMaterial({ color: '#141210' }), 6.04, 2.3 + dy, z));
+      house.add(W3.box(0.04, 1.27, 0.05, new T.MeshStandardMaterial({ color: '#141210' }), 6.04, 2.3, z));
+    }
+    const door = new T.Mesh(new T.PlaneGeometry(1.1, 2.2), new T.MeshStandardMaterial({ color: '#2a1e16', roughness: 0.8 }));
+    door.position.set(6.02, 1.1, 0.1);
+    door.rotation.y = Math.PI / 2;
+    house.add(door);
+    house.traverse((m) => m.isMesh && (m.castShadow = m.receiveShadow = true));
+    house.position.set(-14, 0, 13);
+    const dl = new T.PointLight('#ffb070', 14, 12, 2);
+    dl.position.set(-7.4, 2.9, 13.1);
+    world.scene.add(dl);
+    for (const z of [11.4, 14.8]) {
+      const wl2 = new T.PointLight('#ffb070', 5, 8, 2);
+      wl2.position.set(-7.2, 2.3, z);
+      world.scene.add(wl2);
+    }
+    world.scene.add(house);
+    const wl = new T.PointLight('#ffb070', 30, 18, 2);
+    wl.position.set(-16.5, 2.4, 8.8);
+    world.scene.add(wl);
+    // lamps on poles along the platform
+    const lamps = [];
+    const poleM = new T.MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.6, metalness: 0.4 });
+    for (const x of [12, -4, -20, -36, -52]) {
+      add(world, W3.box(0.14, 5.2, 0.14, poleM, x, 2.6, 4.2)).castShadow = true;
+      add(world, W3.box(0.8, 0.08, 0.08, poleM, x, 5.1, 3.9));
+      lamps.push({ x, y: 4.9, z: 3.6 });
+    }
+    S3.lampLights(world, lamps, [8, 1.7, 9], { count: 4, power: 55, glow: 0.8, color: '#ffc27a' });
+    // lanterns carried across the yard by the guards
+    const lan = [];
+    for (let i = 0; i < 3; i++) {
+      const L = new T.PointLight('#ffc27a', 7, 12, 2);
+      world.scene.add(L);
+      lan.push(L);
+    }
+    W3.particles(world, {
+      count: 3,
+      tex: 'glow',
+      additive: true,
+      order: 14,
+      fn: (i, t, out) => {
+        const p = lan[i].position;
+        out.x = p.x;
+        out.y = p.y;
+        out.z = p.z;
+        out.w = out.h = 1.0;
+        out.r = 1;
+        out.g = 0.72;
+        out.b = 0.38;
+        out.a = 1;
+      },
+    });
+    // families with their bundles, walking in from the sledges to the open doors
+    const V = S3.civVariants(seed, 8, { pose: 'suitcase', women: 0.55, womenHats: ['headscarf', 'headscarf'], menHats: ['ushanka', 'flatcap', 'fedora'], coats: ['#3a3430', '#2e2c2a', '#4a4038', '#3e3a36', '#2a2622'] });
+    const V2 = S3.civVariants(seed + 3, 6, { pose: 'mournwalk', women: 0.6, womenHats: ['headscarf'], menHats: ['ushanka'], coats: ['#3a3430', '#2e2c2a', '#4a4038'] });
+    const fam = [], fam2 = [];
+    for (let i = 0; i < 46; i++) {
+      const wi = Math.floor(hh(i * 7.3) * 6);
+      const tx = 17 - wi * 8.3 + (hh(i * 2.1) - 0.5) * 1.2;
+      const L = { x: tx + 3 + hh(i * 3) * 9, z: 8 + hh(i * 5) * 14, phase: hh(i * 9), v: i };
+      const sp = 0.65 + hh(i * 11) * 0.3;
+      const dx = tx - L.x, dz = 2.1 - L.z, dl = Math.hypot(dx, dz);
+      L.fn = (t, out) => {
+        const d = Math.min(dl, sp * (t + hh(i * 13) * 6));
+        out.x = L.x + (dx / dl) * d;
+        out.z = L.z + (dz / dl) * d;
+        out.heading = Math.atan2(dx, dz);
+        out.moving = d < dl ? 1 : 0;
+        // at the door they climb in and are gone
+        out.hide = d >= dl;
+      };
+      (i % 3 ? fam : fam2).push(L);
+    }
+    S3.crowdOn(world, V, fam);
+    S3.crowdOn(world, V2, fam2);
+    // a few already at the doors, being helped up
+    const up = [];
+    for (let i = 0; i < 5; i++) up.push({ x: 17 - i * 8.3 + 0.3, z: 2.0, heading: Math.PI, speed: 0 });
+    W3.people(world, 'civ', 'reach', up, { rifle: false, pack: false, pal: { tunic: '#3a3430', trousers: '#2a2622', boots: '#0e0e0e', skin: '#c49a80', helmet: 'headscarf', helmetCol: '#4a3e38' } });
+    // the guards: greatcoats, rifles, one pointing the way
+    const guards = [];
+    for (let i = 0; i < 7; i++) guards.push({ x: 20 - i * 8.3 + 2.2, z: 3.4 + (i % 2) * 0.6, heading: 0.4 + (i % 3) * 0.3, speed: 0 });
+    W3.people(world, 'su', 'stand', guards, { rifle: true, pack: false });
+    W3.people(world, 'su', 'point', [{ x: 9.5, z: 6.5, heading: -2.2, speed: 0 }], { rifle: false, pack: false });
+    world.on((t) => {
+      const d = world.dur || 12;
+      lan.forEach((L, i) => L.position.set(4 - i * 9 + Math.sin(t * 0.35 + i) * 3, 1.05 + Math.abs(Math.sin(t * 2.8 + i)) * 0.06, 5 + Math.cos(t * 0.3 + i * 2) * 1.5));
+      // the doors are pushed shut near the end, one after another
+      wagons.forEach((w, i) => (w.userData.door.position.x = lerp(w.userData.doorOpen, 0, sstep(d * (0.72 + i * 0.02), d * (0.8 + i * 0.02), t))));
+    });
+    S3.camPath(world, [
+      { t: 0, p: [9.5, 1.7, 10.5], l: [-12, 2.1, 0], fov: 42 },
+      { t: 1, p: [7.5, 1.6, 8.5], l: [-14, 2.2, 0.5], fov: 38 },
+    ]);
+    world.plateCam = { p: [2, 1.7, 7.5], l: [-14, 2.4, 0], drift: 0.3 };
+    return world;
   }
   function trainWorld(info) {
     const world = baseWorld({ fov: 38 });
@@ -611,153 +835,215 @@
       const ids = (info.chars || []).filter((id) => !/officer|crowd|soldier/.test(id)).slice(0, 4);
       if (W3.cast && ids.length)
         W3.cast(world, ids.map((id, i) => ({ id, x: 6 - i * 1.3, z: 3.6 + (i % 2) * 0.6, heading: -Math.PI / 2 - 0.3, pose: 'stand' })));
+      // the granite slab of the clearing, laid in 1922; Hitler read it on 21 June and walked on
+      const sc = S3.mk(1024, 512), sg = sc.getContext('2d');
+      sg.fillStyle = '#6e6c68';
+      sg.fillRect(0, 0, 1024, 512);
+      for (let i = 0; i < 3000; i++) {
+        const v = 80 + hh(i * 1.7) * 60;
+        sg.fillStyle = `rgba(${v},${v},${v - 4},0.35)`;
+        sg.fillRect(hh(i * 2.3) * 1024, hh(i * 3.1) * 512, 2, 2);
+      }
+      sg.fillStyle = '#2a2826';
+      sg.font = '600 40px "Cinzel", "Source Serif 4", Georgia, serif';
+      sg.textAlign = 'center';
+      ['ICI LE 11 NOVEMBRE 1918', "SUCCOMBA LE CRIMINEL ORGUEIL", "DE L'EMPIRE ALLEMAND", 'VAINCU PAR LES PEUPLES LIBRES', "QU'IL PRÉTENDAIT ASSERVIR"].forEach((ln, i) => sg.fillText(ln, 512, 110 + i * 72));
+      const stt = new T.CanvasTexture(sc);
+      stt.colorSpace = T.SRGBColorSpace;
+      const slab = add(world, new T.Mesh(new T.BoxGeometry(5.2, 0.25, 2.6), [0, 1, 2, 3, 4, 5].map((i) => new T.MeshStandardMaterial(i === 2 ? { map: stt, roughness: 0.6 } : { color: '#5e5c58', roughness: 0.7 }))));
+      slab.position.set(7.2, 0.12, 8.4);
+      slab.rotation.y = 0.12;
+      slab.receiveShadow = true;
+      const gravel = add(world, new T.Mesh(new T.PlaneGeometry(9, 5), new T.MeshStandardMaterial({ color: '#8a8478', roughness: 1 })));
+      gravel.rotation.x = -Math.PI / 2;
+      gravel.position.set(7.2, 0.015, 8.4);
+      gravel.receiveShadow = true;
       S3.camPath(world, [
-        { t: 0, p: [14, 2.2, 16], l: [0, 2.2, 0], fov: 38 },
-        { t: 1, p: [9, 1.8, 12], l: [1, 2.4, 0], fov: 34 },
+        { t: 0, p: [8.9, 1.9, 12.1], l: [6.9, 0.1, 8.1], fov: 40 },
+        { t: 0.3, p: [9.5, 2.1, 14.2], l: [2.5, 1.4, 2], fov: 40 },
+        { t: 1, p: [11, 2.0, 14], l: [0.5, 2.3, 0], fov: 36 },
       ]);
+      world.plateCam = { p: [6, 1.7, 9], l: [-4, 2.4, 0], drift: 0.3 };
       return world;
     }
     if (type === 'presidential') {
-      // Florence, 28 October 1940: the special train pulls in; the platform hung with Italian flags
-      S3.sky(world, { time: 'day', seed: info.seed, fog: 0.008, fogColor: '#a8aca8', sunDir: [0.35, 0.42, 0.84], tz: 0, extent: 50, hemi: 1.3 });
-      const g = add(world, new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshStandardMaterial({ color: '#5a5650', roughness: 1 })));
+      // Florence, Santa Maria Novella, 28 October 1940: the special train runs in under the platform
+      // canopy, hung with Italian flags and red banners; beyond the station roofs, the dome and the
+      // campanile. Mussolini comes down the platform to meet Hitler.
+      const sunDir = [-0.35, 0.62, 0.7];
+      S3.sky(world, { time: 'day', seed: info.seed, fog: 0.0026, fogColor: '#b8bcb8', sunDir, tx: 10, tz: 4, extent: 45, hemi: 1.1, skyCols: { top: '#4a6a90', mid: '#8aa2b8', hor: '#c8ccc4', cloud: '#e0e2de', cloudAmt: 0.3 } });
+      world.hemi.groundColor.set('#9a9080');
+      const stone = S3.surfMat('flags', 0.45, { bump: 0.8, mat: { color: '#c8bea8', roughness: 0.8 } });
+      const trav = stoneMat('#d4cab4', 0.3);
+      // (the canopy's underside takes the light thrown up off the sunlit platform)
+      const conc = new T.MeshStandardMaterial({ color: '#bab4a8', roughness: 0.9, emissive: '#5a544a', emissiveIntensity: 0.55 });
+      const iron = new T.MeshStandardMaterial({ color: '#2a2c2c', roughness: 0.5, metalness: 0.6 });
+      const g = add(world, new T.Mesh(new T.PlaneGeometry(900, 900), new T.MeshStandardMaterial({ color: '#5e5a52', roughness: 1 })));
       g.rotation.x = -Math.PI / 2;
       g.receiveShadow = true;
-      track(world, -140, 60);
-      const plat = add(world, new T.Mesh(new T.BoxGeometry(120, 1.0, 6), S3.surfMat('flags', 0.5, { mat: { color: '#b0aca4', roughness: 0.9 } })));
-      plat.position.set(-10, 0.5, 5.2);
-      plat.receiveShadow = true;
-      const iron = new T.MeshStandardMaterial({ color: '#2a2c2c', roughness: 0.5, metalness: 0.6 });
-      for (let x = -60; x <= 40; x += 8) {
-        add(world, W3.box(0.25, 5, 0.25, iron, x, 3.5, 6.5));
-        const f = S3.flagMesh('it', 1.3, 0.9);
-        f.position.set(x + 0.15, 4.6, 6.5);
-        f.rotation.y = Math.PI / 2;
-        world.scene.add(f);
-        world.on((t) => f.userData.wave(t + x, 0.4));
+      for (const z of [0, -9.6, -15]) track(world, -160, 70, { z });
+      // the platforms: ours along the train, an island beyond
+      for (const [z, w] of [[5.3, 7.6], [-4.8, 6]]) {
+        const pl = add(world, new T.Mesh(new T.BoxGeometry(135, 1.0, w), stone));
+        pl.position.set(-2, 0.5, z);
+        pl.receiveShadow = true;
+        stone.map && stone.map.repeat && stone.map.repeat.set(60, 4);
+        const edge = add(world, W3.box(135, 0.06, 0.35, trav, -2, 1.03, z + (z > 0 ? -w / 2 + 0.17 : w / 2 - 0.17)));
+        edge.receiveShadow = true;
       }
-      const roof = add(world, W3.box(110, 0.25, 9, new T.MeshStandardMaterial({ color: '#3a3836', roughness: 0.8 }), -10, 6.1, 5));
-      roof.castShadow = true;
+      // canopies on a single row of columns, cantilevered both ways; pale concrete, lit from below
+      for (const [z, w] of [[5.8, 9.5], [-4.8, 8]]) {
+        const cn = add(world, W3.box(118, 0.35, w, conc, 2, 6.6, z));
+        cn.castShadow = cn.receiveShadow = true;
+        add(world, W3.box(118, 0.6, 0.25, conc, 2, 6.35, z - w / 2 + 0.12)).castShadow = true;
+        for (let x = -54; x <= 58; x += 9) {
+          const col = add(world, W3.box(0.45, 5.7, 0.45, conc, x, 3.85, z + (z > 0 ? 1.4 : 0)));
+          col.castShadow = col.receiveShadow = true;
+        }
+      }
+      // the head building across the end of the tracks: long travertine bands, a wall of glass
+      const head = new T.Group();
+      head.add(W3.box(8, 10, 70, trav, 0, 5, 0));
+      head.add(W3.box(0.3, 6, 58, new T.MeshStandardMaterial({ color: '#1e2226', roughness: 0.15, metalness: 0.5 }), -4.1, 4.6, 0));
+      for (let k = -28; k <= 28; k += 2.4) head.add(W3.box(0.25, 6, 0.18, iron, -4.3, 4.6, k));
+      for (const y of [1.4, 7.8, 9.8]) head.add(W3.box(0.35, 0.45, 70, trav, -4.2, y, 0));
+      head.add(W3.box(20, 8, 30, trav, 14, 4, 26));
+      head.traverse((m) => m.isMesh && (m.castShadow = m.receiveShadow = true));
+      head.position.set(84, 0, -2);
+      world.scene.add(head);
+      // Florence beyond: tiled roofs, Brunelleschi's dome, Giotto's campanile, the tower of the Palazzo Vecchio
+      const rc = S3.mk(256, 256), rg = rc.getContext('2d');
+      rg.fillStyle = '#8a4a30';
+      rg.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 70; i++) {
+        const v = hh(i * 3.3);
+        rg.fillStyle = `rgba(${90 + v * 60},${40 + v * 30},${24 + v * 16},0.9)`;
+        rg.fillRect(hh(i * 1.1) * 256 - 20, hh(i * 2.2) * 256 - 14, 30 + hh(i * 4.4) * 50, 20 + hh(i * 5.5) * 30);
+        rg.fillStyle = 'rgba(0,0,0,0.3)';
+        rg.fillRect(hh(i * 1.1) * 256 - 20, hh(i * 2.2) * 256 - 1, 30 + hh(i * 4.4) * 50, 2);
+      }
+      const rt = new T.CanvasTexture(rc);
+      rt.colorSpace = T.SRGBColorSpace;
+      // house fronts: ochre and stone plaster, rows of shuttered windows
+      const fc = S3.mk(128, 128), fg = fc.getContext('2d');
+      fg.fillStyle = '#cdb896';
+      fg.fillRect(0, 0, 128, 128);
+      for (let r = 0; r < 4; r++)
+        for (let c = 0; c < 5; c++) {
+          fg.fillStyle = hh(r * 7 + c) < 0.3 ? '#5a4a3a' : '#2a2622';
+          fg.fillRect(8 + c * 24, 10 + r * 30, 10, 17);
+        }
+      fg.fillStyle = 'rgba(0,0,0,0.25)';
+      fg.fillRect(0, 0, 128, 4);
+      const ft = new T.CanvasTexture(fc);
+      ft.colorSpace = T.SRGBColorSpace;
+      const topM = new T.MeshStandardMaterial({ map: rt, roughness: 0.85 }), sideM = new T.MeshStandardMaterial({ map: ft, roughness: 0.95 });
+      const bl = [];
+      for (let i = 0; i < 900; i++) {
+        const x = 110 + hh(i * 1.3) * 900, z = -500 + hh(i * 2.9) * 1000;
+        if (Math.abs(z) < 40 && x < 200) continue;
+        bl.push([x, z, 14 + hh(i * 3.7) * 22, 12 + hh(i * 5.1) * 20, x < 320 ? 7 + hh(i * 7.3) * 5 : 11 + hh(i * 7.3) * 11]);
+      }
+      const im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), [sideM, sideM, topM, sideM, sideM, sideM], bl.length);
+      bl.forEach(([x, z, w, d, h], i) => im.setMatrixAt(i, new T.Matrix4().compose(new T.Vector3(x, h / 2, z), new T.Quaternion(), new T.Vector3(w, h, d))));
+      im.castShadow = im.receiveShadow = true;
+      add(world, im);
+      const marble = new T.MeshStandardMaterial({ color: '#e0dccc', roughness: 0.7 });
+      const tile = new T.MeshStandardMaterial({ color: '#a4502e', roughness: 0.75 });
+      const duomo = new T.Group();
+      duomo.add(W3.box(150, 38, 42, marble, -30, 19, 0));
+      const drum = new T.Mesh(new T.CylinderGeometry(24, 24, 22, 8), marble);
+      drum.position.y = 52;
+      duomo.add(drum);
+      const shell = new T.Mesh(new T.SphereGeometry(24, 8, 12, 0, TAU, 0, Math.PI / 2), tile);
+      shell.scale.set(1, 1.55, 1);
+      shell.position.y = 63;
+      duomo.add(shell);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU;
+        const rib = new T.Mesh(new T.TorusGeometry(24, 0.8, 5, 16, Math.PI / 2), marble);
+        rib.rotation.y = a;
+        rib.scale.set(1, 1.55, 1);
+        rib.position.y = 63;
+        duomo.add(rib);
+      }
+      const lant = new T.Mesh(new T.CylinderGeometry(3, 4, 12, 8), marble);
+      lant.position.y = 106;
+      duomo.add(lant);
+      const cone = new T.Mesh(new T.ConeGeometry(3.4, 9, 8), new T.MeshStandardMaterial({ color: '#6a6a5e', roughness: 0.5, metalness: 0.4 }));
+      cone.position.y = 116;
+      duomo.add(cone);
+      const camp = new T.Group();
+      camp.add(W3.box(15, 82, 15, marble, 0, 41, 0));
+      for (const y of [20, 38, 56, 70]) camp.add(W3.box(15.4, 0.8, 15.4, new T.MeshStandardMaterial({ color: '#5a7a6a', roughness: 0.7 }), 0, y, 0));
+      for (const y of [48, 63, 76]) for (const s of [-1, 1]) camp.add(W3.box(0.3, y === 76 ? 9 : 6, 4.5, new T.MeshStandardMaterial({ color: '#1a1a1a' }), s * 7.6, y, 0));
+      camp.position.set(-64, 0, -30);
+      duomo.add(camp);
+      duomo.traverse((m) => m.isMesh && (m.castShadow = m.receiveShadow = true));
+      duomo.position.set(560, 0, 60);
+      world.scene.add(duomo);
+      const pv = new T.Group();
+      pv.add(W3.box(40, 34, 36, new T.MeshStandardMaterial({ color: '#b0a088', roughness: 0.9 }), 0, 17, 0));
+      pv.add(W3.box(8, 60, 8, new T.MeshStandardMaterial({ color: '#b0a088', roughness: 0.9 }), 8, 60, 0));
+      pv.add(W3.box(10, 7, 10, new T.MeshStandardMaterial({ color: '#8a7a64', roughness: 0.9 }), 8, 90, 0));
+      pv.position.set(720, 0, 190);
+      world.scene.add(pv);
+      // flags along the canopy edge: the tricolour of the kingdom, and plain red banners
+      for (let x = -46, k = 0; x <= 52; x += 9, k++) {
+        const f = S3.flagMesh(k % 2 ? 'red' : 'it', 1.2, 1.9);
+        f.position.set(x + 4.5, 5.0, 1.02);
+        world.scene.add(f);
+        world.on((t) => f.userData.wave(t * 0.6 + x, 0.25));
+      }
+      // the train: an Italian locomotive and the dark green carriages of the special
       const loco = locomotive();
       world.scene.add(loco);
-      const cars = [coach(), coach(), coach({ color: '#2a2a2a' })];
+      const cars = [0, 1, 2, 3].map(() => coach({ color: '#4a5e50', bounce: '#1c221e' }));
       cars.forEach((c) => world.scene.add(c));
-      const stopT = 0.42;
+      const stopT = 0.4;
       world.on((t) => {
         const d = world.dur || 12;
         const k = clamp(t / (d * stopT));
-        const x = lerp(-38, 6, 1 - Math.pow(1 - k, 2.2));
+        const x = lerp(-90, 30, 1 - Math.pow(1 - k, 2.4));
         loco.position.set(x, 0.35, 0);
         let cx = x - 12.2 - 10.5;
         for (const c of cars) {
           c.position.set(cx, 0.35, 0);
           cx -= 20.6;
         }
-        const v = (44 * 2.2 * Math.pow(1 - k, 1.2)) / (d * stopT);
         for (const sp of loco.userData.spin) sp.m.rotation.z = -(x / sp.r);
-        void v;
       });
-      steamPuffs(world, () => [loco.position.x + 5.3, 4.1, 0], { rate: 1, drift: 2, rise: 6, alpha: 0.35 });
-      W3.people(world, 'it', 'stand', [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ x: -20 + i * 2.2, z: 7.4, y: 1.0, heading: Math.PI, speed: 0 })), { rifle: true, pack: false });
+      steamPuffs(world, () => [loco.position.x + 5.3, 4.1, 0], { rate: 0.9, drift: 3, rise: 6, alpha: 0.4 });
+      steamPuffs(world, () => [loco.position.x + 3.5, 0.9, 1.3], { rate: 1.2, drift: -2, rise: 1.2, alpha: 0.25 });
+      // the honour guard along the back of the platform, officials by the door the Führer will use
+      W3.people(world, 'it', 'stand', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: -9 + i * 2.0, z: 6.3, y: 1.0, heading: Math.PI, speed: 0 })), { rifle: true, pack: false });
       if (W3.cast) {
         const ids = (info.chars || []).filter((id) => !/officer|crowd|soldier/.test(id)).slice(0, 2);
         const ms = ids.includes('mussolini') ? 'mussolini' : ids[1];
         const ht = ids.includes('hitler') ? 'hitler' : ids[0];
         const list = [];
-        if (ms) list.push({ id: ms, x: 12, z: 4.6, y: 1.0, heading: -Math.PI / 2, pose: 'walk', poseAt: (t) => 'walk' });
-        if (ht) list.push({ id: ht, x: -8, z: 3.9, y: 1.0, heading: Math.PI / 2, pose: 'stand' });
+        if (ms) list.push({ id: ms, x: 28, z: 4.0, y: 1.0, heading: -Math.PI / 2, pose: 'walk' });
+        if (ht) list.push({ id: ht, x: 3, z: 2.5, y: 1.0, heading: Math.PI / 2, pose: 'stand' });
         const P = W3.cast(world, list);
-        if (P && P[0] && ms) world.on((t) => (P[0].holder.position.x = 12 - Math.min(t * 1.1, 14)));
+        if (P && P[0] && ms)
+          world.on((t) => {
+            const d = world.dur || 12;
+            const k = sstep(d * 0.25, d * 0.85, t);
+            P[0].holder.position.x = lerp(28, 4.8, k);
+            P[0].pose = k < 1 ? 'walk' : 'stand';
+          });
+        if (P && P[1] && ht) world.on((t) => (P[1].holder.visible = t > (world.dur || 12) * 0.42));
       }
       S3.camPath(world, [
-        { t: 0, p: [26, 2.6, 10], l: [-10, 2.4, 0], fov: 40 },
-        { t: 1, p: [20, 2.2, 9], l: [0, 2.2, 2], fov: 36 },
+        { t: 0, p: [-14, 1.7, 4.6], l: [30, 5.5, 3.2], fov: 44 },
+        { t: 0.45, p: [-11, 1.65, 4.5], l: [22, 4.0, 3.2], fov: 40 },
+        { t: 1, p: [-8.5, 1.65, 4.4], l: [12, 2.6, 3.0], fov: 34 },
       ]);
+      world.hemi.intensity = 1.35;
+      world.plateCam = { p: [-2, 1.75, 6.0], l: [-16, 2.4, 0.5], drift: 0.4 };
       return world;
     }
-    // deportation, February 1940: a snowy station yard at night; families with bundles; the doors slide shut
-    S3.sky(world, { time: 'night', seed: info.seed, fog: 0.02, fogColor: '#141820', snow: true, sunDir: [0.3, 0.6, 0.4], hemi: 0.5 });
-    const g = add(world, new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshStandardMaterial({ color: '#b8bcc4', roughness: 0.95 })));
-    g.rotation.x = -Math.PI / 2;
-    g.receiveShadow = true;
-    track(world, -80, 50, { snow: true });
-    const loco = locomotive();
-    loco.position.set(24, 0.35, 0);
-    world.scene.add(loco);
-    const wagons = [];
-    for (let i = 0; i < 7; i++) {
-      const w = wagon({ snow: true, color: i % 2 ? '#3a2418' : '#4a2c1e' });
-      w.position.set(11 - i * 8.2, 0.35, 0);
-      world.scene.add(w);
-      wagons.push(w);
-    }
-    steamPuffs(world, () => [loco.position.x + 5.3, 4.1, 0], { rate: 0.5, drift: 1, rise: 5, alpha: 0.28 });
-    // the station house with one lit window
-    const st = add(world, W3.box(14, 5, 7, new T.MeshStandardMaterial({ color: '#4a3a2c', roughness: 0.9 }), -30, 2.5, 16));
-    st.castShadow = true;
-    const win = add(world, new T.Mesh(new T.PlaneGeometry(1.2, 1.4), new T.MeshBasicMaterial({ color: '#d8a060' })));
-    win.position.set(-28, 2.4, 12.48);
-    win.rotation.y = Math.PI;
-    const wl = new T.PointLight('#ffb070', 60, 20, 2);
-    wl.position.set(-28, 2.4, 11);
-    world.scene.add(wl);
-    // families with bundles walking to the wagons, guards with lanterns
-    const V = S3.civVariants(info.seed, 8, { pose: 'suitcase', women: 0.55, womenHats: ['headscarf'], menHats: ['ushanka', 'flatcap'] });
-    const V2 = S3.civVariants(info.seed + 3, 4, { pose: 'mournwalk', women: 0.6, womenHats: ['headscarf'] });
-    const fam = [], fam2 = [];
-    for (let i = 0; i < 60; i++) {
-      const tx = 11 - Math.floor(hh(i * 7) * 7) * 8.2;
-      const L = { x: tx + (hh(i * 3) - 0.5) * 3, z: 14 + hh(i * 5) * 16, phase: hh(i * 9), v: i };
-      const sp = 0.6 + hh(i * 11) * 0.25;
-      L.fn = (t, out) => {
-        const zz = Math.max(2.6, L.z - sp * t);
-        out.x = L.x;
-        out.z = zz;
-        out.heading = Math.PI;
-        out.moving = zz > 2.6 ? 1 : 0;
-        out.hide = zz <= 2.6 && t > (L.z - 2.6) / sp + 1.5;
-      };
-      (i % 3 ? fam : fam2).push(L);
-    }
-    S3.crowdOn(world, V, fam);
-    S3.crowdOn(world, V2, fam2);
-    const guards = [];
-    for (let i = 0; i < 8; i++) guards.push({ x: 14 - i * 7.5, z: 3.6, heading: 0.3, speed: 0 });
-    W3.people(world, 'su', 'stand', guards, { rifle: true, pack: false });
-    // lanterns bobbing across the yard
-    const lan = [];
-    for (let i = 0; i < 4; i++) {
-      const L = new T.PointLight('#ffc27a', 9, 14, 2);
-      world.scene.add(L);
-      lan.push(L);
-    }
-    W3.particles(world, {
-      count: 4,
-      tex: 'glow',
-      additive: true,
-      fn: (i, t, out) => {
-        const p = lan[i].position;
-        out.x = p.x;
-        out.y = p.y;
-        out.z = p.z;
-        out.w = out.h = 1.2;
-        out.r = 1;
-        out.g = 0.7;
-        out.b = 0.35;
-        out.a = 1;
-      },
-    });
-    world.on((t) => {
-      const d = world.dur || 12;
-      lan.forEach((L, i) => L.position.set(-20 + i * 11 + Math.sin(t * 0.4 + i) * 5, 1.1 + Math.abs(Math.sin(t * 3 + i)) * 0.08, 7 + Math.cos(t * 0.3 + i * 2) * 4));
-      // the doors slide shut in the last part of the shot
-      wagons.forEach((w, i) => (w.userData.door.position.x = lerp(1.9, 0, sstep(d * (0.7 + i * 0.03), d * (0.8 + i * 0.03), t))));
-    });
-    S3.camPath(world, [
-      { t: 0, p: [-4, 2.4, 26], l: [-4, 1.6, 0], fov: 40 },
-      { t: 1, p: [-8, 2.0, 20], l: [-6, 1.8, 0], fov: 36 },
-    ]);
-    return world;
+    return deportationWorld(info);
   }
   if (K.train) {
     const flatTrain = K.__flatTrain || K.train;
@@ -769,12 +1055,40 @@
       const key = 'train|' + film.id + '|' + shot.info3d.seed;
       shot.draw = (S, t, info) => {
         const seg = shot.segAt(info, t);
+        const world = W3.cached(key, () => trainWorld(shot.info3d));
+        world.dur = info.dur;
         if (seg.type === 'wide') {
-          const world = W3.cached(key, () => trainWorld(shot.info3d));
-          world.dur = info.dur;
           const cv = world.render(t, S.pw, S.ph);
           S.screen((g) => g.drawImage(cv, 0, 0, W, H));
           return;
+        }
+        if (seg.type === 'close' && world.plateCam) {
+          // the close-up stands in front of the scene itself, out of focus
+          const pc = world.plateCam, cf = world.camFn;
+          const k = clamp((t - seg.a) / Math.max(0.5, seg.b - seg.a));
+          world.camFn = (tt, c) => {
+            c.position.set(pc.p[0] + (pc.drift || 0) * k, pc.p[1], pc.p[2]);
+            c.lookAt(pc.l[0], pc.l[1], pc.l[2]);
+          };
+          let cv;
+          try {
+            cv = world.render(t, S.pw, S.ph);
+          } finally {
+            world.camFn = cf;
+          }
+          S.layer({ d: 0.2, blur: 0.85 }, (g) => {
+            g.setTransform(1, 0, 0, 1, 0, 0);
+            g.drawImage(cv, 0, 0, g.canvas.width, g.canvas.height);
+            g.fillStyle = 'rgba(0,0,0,0.3)';
+            g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+          });
+          const SH = NF.shots, bg = SH.closeBg;
+          SH.closeBg = () => {};
+          try {
+            return draw2d(S, t, info);
+          } finally {
+            SH.closeBg = bg;
+          }
         }
         return draw2d(S, t, info);
       };
@@ -782,156 +1096,521 @@
       return shot;
     };
   }
-  /* ------------------------------------------------------------------ the atomic tests: a fireball and a rising cloud, seen from far away */
+  /* ------------------------------------------------------------------ the atomic tests
+     The cloud is a few thousand soft puffs, sorted back to front every frame so they overlap like
+     a solid body: a rolling toroidal cap with a dome over it, a stem that narrows under the cap
+     and flares at the foot, a skirt of dust racing out along the ground. Each puff is shaded from
+     its place in the cloud (lit toward the sun, dark underneath and deep inside) and glows from
+     the heat while the cloud is young. Real time is compressed: the minute or two in which such a
+     cloud climbs to seven or eight kilometres passes in the length of the shot. */
+  let billowT = null;
+  function billowTex() {
+    if (billowT) return billowT;
+    const N = 256, c = S3.mk(N, N), g = c.getContext('2d');
+    // a knot of round lobes, each a little darker toward its rim: the cauliflower of a cumulus head
+    for (let i = 0; i < 16; i++) {
+      const a = hh(i * 3.1 + 0.4) * TAU, d = Math.sqrt(hh(i * 5.3 + 0.2)) * 58;
+      const r = 30 + hh(i * 7.7 + 0.9) * 32;
+      const x = N / 2 + Math.cos(a) * d, y = N / 2 + Math.sin(a) * d;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(255,255,255,0.9)');
+      gr.addColorStop(0.62, 'rgba(236,236,236,0.8)');
+      gr.addColorStop(0.9, 'rgba(206,206,206,0.35)');
+      gr.addColorStop(1, 'rgba(190,190,190,0)');
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(x, y, r, 0, TAU);
+      g.fill();
+    }
+    // fine grain in the alpha so the edges fray instead of ending in a clean circle
+    const img = g.getImageData(0, 0, N, N), D = img.data;
+    for (let y = 0; y < N; y++)
+      for (let x = 0; x < N; x++) {
+        const k = (y * N + x) * 4;
+        const n = W3.fbm(x / 18 + 1.3, y / 18 + 4.1, 4);
+        const r = Math.hypot(x - N / 2, y - N / 2) / (N / 2);
+        D[k + 3] = Math.max(0, Math.min(255, D[k + 3] * (0.62 + 0.55 * n) * (1 - Math.max(0, r - 0.82) / 0.18)));
+        const v = 0.86 + 0.14 * n;
+        D[k] = D[k] * v;
+        D[k + 1] = D[k + 1] * v;
+        D[k + 2] = D[k + 2] * v;
+      }
+    g.putImageData(img, 0, 0);
+    billowT = new T.CanvasTexture(c);
+    billowT.colorSpace = T.SRGBColorSpace;
+    return billowT;
+  }
+  /* o: x, z (ground zero), t0 (the flash, scene seconds), speed (real seconds per scene second),
+        burstH (m), scale, sunDir, sunCol, sunI, ambCol, ambI, dustCol, dustStem (a tower shot
+        sucks the desert up the stem), glow */
   function mushroom(world, o) {
-    const n = 900;
-    const S = o.scale || 1;
+    const S = o.scale || 1, sp = o.speed || 8, tf = o.t0;
+    const L = new T.Vector3(...o.sunDir).normalize();
+    const sunC = new T.Color(o.sunCol || '#fff0dc'), ambC = new T.Color(o.ambCol || '#5a6474'), dustC = new T.Color(o.dustCol || '#8a7a66');
+    const hotC = new T.Color('#ff6a1c'), deepC = new T.Color('#c02a10');
+    const sunI = o.sunI == null ? 1.3 : o.sunI, ambI = o.ambI == null ? 0.5 : o.ambI;
+    const nCap = 1150, nDome = 520, nStem = 700, nDust = 650, N = nCap + nDome + nStem + nDust;
+    const P = new Float32Array(N * 10), idx = new Array(N), dep = new Float32Array(N);
+    for (let i = 0; i < N; i++) idx[i] = i;
+    const cam = world.camera.position;
+    const geo = (tau) => {
+      const Rc = S * (170 + 2500 * (1 - Math.exp(-tau / 58)));
+      const yc = S * ((o.burstH || 30) + 140 + 7400 * (1 - Math.exp(-tau / 80)));
+      return { Rc, yc, top: yc + 0.52 * Rc };
+    };
+    let lastT = null;
+    const compute = (t) => {
+      const age = t - tf;
+      const tau = Math.max(0, age) * sp;
+      const { Rc, yc } = geo(tau);
+      const heat = Math.exp(-tau / 16);
+      const on = age > 0 ? sstep(0.2, 3.5, tau) : 0;
+      for (let i = 0; i < N; i++) {
+        let x = 0, y = 0, z = 0, w = 1, nx = 0, ny = 1, nz = 0, occl = 1, a = 0, dust = 0, core = 0;
+        if (i < nCap) {
+          // the rolling rim: hot air rising in the middle turns outward over the top and down the outside
+          const ph = hh(i * 1.7 + 0.3) * TAU + tau * 0.004;
+          const th = hh(i * 2.9 + 0.1) * TAU + tau * 0.03 * (0.7 + 0.6 * hh(i * 8.1));
+          const f = Math.pow(hh(i * 3.3 + 0.7), 0.4);
+          const rt = 0.42 * Rc, Rr = 0.55 * Rc;
+          const rr = Rr + Math.cos(th) * rt * f;
+          x = Math.cos(ph) * rr;
+          z = Math.sin(ph) * rr;
+          y = yc + Math.sin(th) * rt * f * 0.78 - 0.05 * Rc;
+          nx = Math.cos(ph) * Math.cos(th);
+          nz = Math.sin(ph) * Math.cos(th);
+          ny = Math.sin(th);
+          occl = 0.25 + 0.75 * f;
+          core = 1 - f;
+          w = rt * (0.62 + 0.4 * hh(i * 5.1));
+          a = 0.62 * on;
+        } else if (i < nCap + nDome) {
+          // the dome that closes the ring over the top
+          const j = i - nCap;
+          const ph = hh(j * 4.1 + 0.5) * TAU, c = Math.pow(hh(j * 6.7 + 0.2), 0.7), s = Math.sqrt(1 - c * c);
+          const f = Math.pow(hh(j * 9.1 + 0.3), 0.35);
+          x = Math.cos(ph) * s * 0.68 * Rc * f;
+          z = Math.sin(ph) * s * 0.68 * Rc * f;
+          y = yc + 0.02 * Rc + c * 0.5 * Rc * f;
+          nx = Math.cos(ph) * s;
+          nz = Math.sin(ph) * s;
+          ny = c;
+          occl = 0.3 + 0.7 * f;
+          core = 1 - f;
+          w = 0.4 * Rc * (0.65 + 0.45 * hh(j * 2.3));
+          a = 0.6 * on;
+        } else if (i < nCap + nDome + nStem) {
+          // the stem: dust and smoke drawn up into the cloud
+          const j = i - nCap - nDome;
+          const u = hh(j * 4.3 + 0.6);
+          const ytop = yc - 0.18 * Rc;
+          y = u * ytop;
+          const rs = Rc * (0.1 + 0.3 * Math.pow(1 - u, 5) + 0.12 * Math.pow(u, 7)) + S * 50;
+          const ph = hh(j * 6.1 + 0.4) * TAU + tau * 0.015 * (1 + u);
+          const f = Math.pow(hh(j * 7.7 + 0.8), 0.5);
+          const wob = Math.sin(u * 7 + tau * 0.02 + j) * 0.08 * Rc * u;
+          x = Math.cos(ph) * rs * f + wob;
+          z = Math.sin(ph) * rs * f;
+          nx = Math.cos(ph);
+          nz = Math.sin(ph);
+          ny = 0.1;
+          occl = 0.35 + 0.65 * f;
+          w = rs * (0.95 + 0.6 * hh(j * 3.9));
+          // the column fills from the ground upward
+          const fill = clamp((tau - 3) / (o.dustStem ? 35 : 45));
+          a = (u < fill ? 0.5 : 0) * on * (1 - 0.35 * u);
+          dust = o.dustStem ? 0.85 * (1 - u * 0.6) : (o.stemDust || 0.35) * (1 - u * 0.5);
+        } else {
+          // the base surge: a ring of dust and smoke running out over the ground
+          const j = i - nCap - nDome - nStem;
+          const Rd = S * (150 + 30 * tau) * (o.skirt || 1);
+          const ph = hh(j * 8.3 + 0.7) * TAU;
+          const r = Rd * (0.15 + 0.9 * Math.sqrt(hh(j * 9.1 + 0.2)));
+          x = Math.cos(ph) * r;
+          z = Math.sin(ph) * r;
+          y = Rd * 0.1 * (0.2 + hh(j * 2.2 + 0.1)) * (1.2 - r / Rd);
+          nx = Math.cos(ph) * 0.4;
+          nz = Math.sin(ph) * 0.4;
+          ny = 0.8;
+          occl = 0.45 + 0.55 * hh(j * 4.4);
+          w = Rd * (0.2 + 0.18 * hh(j * 5.5));
+          a = 0.5 * clamp(tau / 5) * on;
+          dust = 1;
+        }
+        // light: the sun side, the sky from above, darkness underneath and deep inside
+        const nl = nx * L.x + ny * L.y + nz * L.z;
+        const dif = Math.max(0, 0.3 + 0.7 * nl) * occl;
+        const amb = (0.45 + 0.55 * Math.max(0, ny * 0.5 + 0.5)) * occl;
+        let r = sunC.r * sunI * dif + ambC.r * ambI * amb;
+        let g = sunC.g * sunI * dif + ambC.g * ambI * amb;
+        let b = sunC.b * sunI * dif + ambC.b * ambI * amb;
+        if (dust) {
+          r *= 1 - dust + dust * dustC.r * 1.6;
+          g *= 1 - dust + dust * dustC.g * 1.6;
+          b *= 1 - dust + dust * dustC.b * 1.6;
+        }
+        // heat: the young cloud burns from inside, the core longest
+        const hk = heat * (0.35 + 1.2 * core) * (o.glow == null ? 1 : o.glow) * (i < nCap + nDome ? 1 : 0.25);
+        r += (hotC.r * (1 - core) + deepC.r * core) * hk * 4;
+        g += (hotC.g * (1 - core) + deepC.g * core) * hk * 4;
+        b += (hotC.b * (1 - core) + deepC.b * core) * hk * 4;
+        const k = i * 10;
+        P[k] = o.x + x;
+        P[k + 1] = y;
+        P[k + 2] = o.z + z;
+        P[k + 3] = w;
+        P[k + 4] = r;
+        P[k + 5] = g;
+        P[k + 6] = b;
+        P[k + 7] = a;
+        P[k + 8] = hh(i * 0.37) * TAU + tau * 0.002;
+        const dx = P[k] - cam.x, dy = P[k + 1] - cam.y, dz = P[k + 2] - cam.z;
+        dep[i] = a > 0 ? dx * dx + dy * dy + dz * dz : -1;
+      }
+      idx.sort((p, q) => dep[q] - dep[p]);
+    };
     W3.particles(world, {
-      count: n,
-      tex: 'puff',
+      count: N,
+      texture: billowTex(),
       order: 9,
       fn: (i, t, out) => {
-        const age = t - o.t0;
-        if (age < 0.15) {
-          out.a = 0;
-          return;
+        if (i === 0 || lastT !== t) {
+          compute(t);
+          lastT = t;
         }
-        const rise = 1 - Math.exp(-age / 5.5);
-        const Hc = S * (900 + 5200 * rise);
-        const R = S * (320 + 1900 * (1 - Math.exp(-age / 4)));
-        const heat = Math.exp(-age / 2.2);
-        const cool = 1 - heat;
-        const f = i / n;
-        if (f < 0.55) {
-          // the cap: a rolling torus
-          const a = hh(i * 1.7) * TAU, b = hh(i * 2.9) * TAU + age * 0.5;
-          const r = R * (0.35 + 0.25 * hh(i * 3.3));
-          const rr = R * 0.7 + r * Math.cos(b);
-          out.x = o.x + Math.cos(a) * rr;
-          out.z = o.z + Math.sin(a) * rr;
-          out.y = Hc + r * Math.sin(b) * 0.8;
-          out.w = out.h = R * (0.7 + 0.45 * hh(i * 5.1));
-        } else if (f < 0.9) {
-          // the stem
-          const u = hh(i * 4.3);
-          const a = hh(i * 6.1) * TAU;
-          const rs = R * (0.08 + 0.12 * u) * (0.5 + 0.5 * hh(i * 7.7));
-          out.x = o.x + Math.cos(a) * rs;
-          out.z = o.z + Math.sin(a) * rs;
-          out.y = u * Hc * 0.92;
-          out.w = out.h = R * (0.4 + 0.35 * u);
-        } else {
-          // dust skirt at the base
-          const a = hh(i * 8.3) * TAU, r = R * (0.4 + 1.3 * hh(i * 9.1)) * Math.min(1, age / 4);
-          out.x = o.x + Math.cos(a) * r;
-          out.z = o.z + Math.sin(a) * r;
-          out.y = R * 0.08 * hh(i * 2.2);
-          out.w = out.h = R * 0.5;
-        }
-        // glowing when young, lit by the low sun as it cools
-        const lit = o.lit || [0.9, 0.62, 0.5];
-        out.r = 3.2 * heat + (lit[0] * 0.55 + 0.1) * cool;
-        out.g = 1.5 * heat + (lit[1] * 0.55 + 0.1) * cool;
-        out.b = 0.4 * heat + (lit[2] * 0.55 + 0.12) * cool;
-        out.a = Math.min(1, age * 1.5) * (f < 0.55 ? 0.55 : f < 0.9 ? 0.4 : 0.3);
-        out.rot = hh(i) * TAU + age * 0.05;
+        const k = idx[i] * 10;
+        if (P[k + 7] <= 0) return;
+        out.x = P[k];
+        out.y = P[k + 1];
+        out.z = P[k + 2];
+        out.w = out.h = P[k + 3];
+        out.r = P[k + 4];
+        out.g = P[k + 5];
+        out.b = P[k + 6];
+        out.a = P[k + 7];
+        out.rot = P[k + 8];
       },
     });
-    // the fireball
-    const fb = new T.Mesh(new T.SphereGeometry(1, 32, 16), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, fog: false }));
+    // the fireball: white, then yellow, orange and a dull red as it climbs into the cap
+    const fb = new T.Mesh(new T.SphereGeometry(1, 40, 20), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, fog: false, toneMapped: false, depthWrite: false }));
+    fb.renderOrder = 8;
     world.scene.add(fb);
+    const halo = new T.Sprite(new T.SpriteMaterial({ map: W3.tex('glow'), color: '#ffd8a0', transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
+    halo.renderOrder = 11;
+    world.scene.add(halo);
+    const c1 = new T.Color('#ffffff'), c2 = new T.Color('#ffd070'), c3 = new T.Color('#ff7a2a'), c4 = new T.Color('#7a1c0c');
     world.on((t) => {
-      const age = t - o.t0;
-      fb.visible = age > 0 && age < 3.2;
+      const age = t - tf;
+      const tau = Math.max(0, age) * sp;
+      fb.visible = halo.visible = age > 0 && tau < 22;
       if (!fb.visible) return;
-      const k = age / 3.2;
-      fb.scale.setScalar(S * (120 + 700 * Math.sqrt(k)));
-      fb.position.set(o.x, S * (80 + 900 * k * k), o.z);
-      fb.material.color.setRGB(1, 1 - 0.45 * k, 1 - 0.85 * k);
-      fb.material.opacity = 1 - k * 0.6;
+      const { Rc, yc } = geo(tau);
+      const rf = S * (40 + 190 * (1 - Math.exp(-tau / 0.7)));
+      fb.scale.set(Math.min(rf, 0.7 * Rc), Math.min(rf, 0.7 * Rc) * 0.92, Math.min(rf, 0.7 * Rc));
+      fb.position.set(o.x, Math.max(yc * Math.min(1, tau / 6), (o.burstH || 30) * S + rf * 0.6), o.z);
+      const k = tau / 22;
+      const col = k < 0.1 ? c1.clone().lerp(c2, k / 0.1) : k < 0.45 ? c2.clone().lerp(c3, (k - 0.1) / 0.35) : c3.clone().lerp(c4, (k - 0.45) / 0.55);
+      fb.material.color.copy(col).multiplyScalar(k < 0.1 ? 3 : 1.6);
+      fb.material.opacity = 1 - sstep(0.4, 1, k);
+      halo.position.copy(fb.position);
+      halo.scale.setScalar(rf * (6 - 4 * k));
+      halo.material.opacity = (1 - k) * 0.9;
     });
+    return { geo };
+  }
+  /* the flat delta city of Hiroshima: blocks of low timber houses under dark tiled roofs, a few
+     concrete buildings near the centre, the castle keep, the river branches running to the bay */
+  function deltaCity(world, o) {
+    const GZ = o.gz;
+    const rivers = [-1900, -1150, -420, 260, 980, 1700].map((x, i) => ({ x, w: 90 + hh(i * 3.3) * 90, m: 120 + hh(i * 1.7) * 160, f: 0.0005 + hh(i * 2.1) * 0.0004 }));
+    const riverX = (R, z) => GZ[0] + R.x + Math.sin((z - GZ[1]) * R.f + R.x) * R.m;
+    const inRiver = (x, z, pad) => rivers.some((R) => Math.abs(x - riverX(R, z)) < R.w / 2 + pad);
+    // river ribbons
+    const wm = new T.MeshStandardMaterial({ color: o.water || '#5e6e76', roughness: 0.12, metalness: 0.35 });
+    for (const R of rivers) {
+      const pts = [], n = 60, z0 = GZ[1] + 3600, z1 = GZ[1] - 3800;
+      const pos = [], ind = [];
+      for (let i = 0; i <= n; i++) {
+        const z = z0 + ((z1 - z0) * i) / n, x = riverX(R, z), w = R.w * (1 + (1 - i / n) * -0.2 + (i / n) * 0.5);
+        pos.push(x - w / 2, 0.6, z, x + w / 2, 0.6, z);
+        if (i < n) ind.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
+      }
+      void pts;
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      g.setIndex(ind);
+      g.computeVertexNormals();
+      add(world, new T.Mesh(g, wm)).receiveShadow = true;
+    }
+    // the town blocks: one instance per block of houses, its roofscape painted on top
+    const rc = S3.mk(256, 256), rg = rc.getContext('2d');
+    rg.fillStyle = '#2a2a2c';
+    rg.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 90; i++) {
+      const x = hh(i * 1.1) * 256, y = hh(i * 2.3) * 256, w = 24 + hh(i * 3.7) * 40, h = 18 + hh(i * 4.9) * 30;
+      const v = 38 + hh(i * 6.1) * 40;
+      rg.fillStyle = `rgb(${v},${v},${v + 4})`;
+      rg.fillRect(x - w / 2, y - h / 2, w, h);
+      rg.fillStyle = `rgba(0,0,0,0.5)`;
+      rg.fillRect(x - w / 2, y - 1, w, 2); // the ridge
+      rg.fillStyle = `rgba(255,255,255,0.08)`;
+      rg.fillRect(x - w / 2, y - h / 2, w, h / 2 - 1); // the sunny slope
+    }
+    rg.fillStyle = 'rgba(120,112,100,0.8)';
+    for (let i = 0; i < 6; i++) rg.fillRect(0, i * 43 + hh(i) * 8, 256, 3);
+    const rt = new T.CanvasTexture(rc);
+    rt.colorSpace = T.SRGBColorSpace;
+    const top = new T.MeshStandardMaterial({ map: rt, roughness: 0.8 });
+    const side = new T.MeshStandardMaterial({ color: '#8a8072', roughness: 0.95 });
+    const bgeo = new T.BoxGeometry(1, 1, 1);
+    const blocks = [];
+    const B = 58, half = o.half || 2600;
+    for (let gx = -half; gx < half; gx += B)
+      for (let gz = -half; gz < half; gz += B) {
+        const x = GZ[0] + gx + (hh(gx * 0.3 + gz) - 0.5) * 6, z = GZ[1] + gz;
+        const d = Math.hypot(gx * 0.9, gz);
+        if (d > half * (0.82 + 0.25 * W3.fbm(gx * 0.0007 + 3, gz * 0.0007, 3))) continue;
+        if (inRiver(x, z, 30)) continue;
+        if (hh(gx * 1.3 + gz * 0.7) < 0.06) continue; // a park, a temple yard, an empty lot
+        blocks.push({ x, z, w: B - 9 - hh(gx + gz * 3) * 6, d: B - 9 - hh(gx * 7 + gz) * 6, h: 5 + hh(gx * 2 + gz * 5) * 4 });
+      }
+    const im = new T.InstancedMesh(bgeo, [side, side, top, side, side, side], blocks.length);
+    const m4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(), ps = new T.Vector3();
+    blocks.forEach((b, i) => {
+      ps.set(b.x, b.h / 2, b.z);
+      sc.set(b.w, b.h, b.d);
+      m4.compose(ps, q, sc);
+      im.setMatrixAt(i, m4);
+    });
+    im.receiveShadow = im.castShadow = true;
+    add(world, im);
+    // concrete buildings of the centre, and the Industrial Promotion Hall with its dome
+    const conc = new T.MeshStandardMaterial({ color: '#b8b2a6', roughness: 0.85 });
+    const cb = [];
+    for (let i = 0; i < 70; i++) {
+      const a = hh(i * 3.9) * TAU, r = Math.pow(hh(i * 5.1), 1.6) * 1500;
+      const x = GZ[0] + Math.cos(a) * r, z = GZ[1] + Math.sin(a) * r;
+      if (inRiver(x, z, 20)) continue;
+      cb.push({ x, z, w: 25 + hh(i * 7) * 40, d: 18 + hh(i * 9) * 30, h: 12 + hh(i * 11) * 18 });
+    }
+    const ci = new T.InstancedMesh(bgeo, conc, cb.length);
+    cb.forEach((b, i) => {
+      ps.set(b.x, b.h / 2, b.z);
+      sc.set(b.w, b.h, b.d);
+      m4.compose(ps, q, sc);
+      ci.setMatrixAt(i, m4);
+    });
+    ci.castShadow = ci.receiveShadow = true;
+    add(world, ci);
+    const hallX = GZ[0] + 120, hallZ = GZ[1] + 160;
+    add(world, W3.box(40, 16, 22, conc, hallX, 8, hallZ)).castShadow = true;
+    const dome = add(world, new T.Mesh(new T.SphereGeometry(7, 20, 10, 0, TAU, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: '#4a6a5e', roughness: 0.5, metalness: 0.4 })));
+    dome.scale.set(1, 1.3, 1);
+    dome.position.set(hallX, 22, hallZ);
+    // the castle keep to the north of the centre, dark boards and white plaster
+    const keep = new T.Group();
+    const wall = new T.MeshStandardMaterial({ color: '#3a3430', roughness: 0.9 }), roof = new T.MeshStandardMaterial({ color: '#2a2c2e', roughness: 0.7 });
+    keep.add(W3.box(34, 12, 30, new T.MeshStandardMaterial({ color: '#6a665e', roughness: 1 }), 0, 6, 0));
+    for (let k = 0; k < 5; k++) {
+      const s = 1 - k * 0.16;
+      keep.add(W3.box(20 * s, 5, 17 * s, wall, 0, 14.5 + k * 5.6, 0));
+      const r = new T.Mesh(new T.CylinderGeometry(9 * s, 15 * s, 2.2, 4), roof);
+      r.rotation.y = Math.PI / 4;
+      r.scale.set(1, 1, 0.85);
+      r.position.set(0, 17.6 + k * 5.6, 0);
+      keep.add(r);
+    }
+    keep.traverse((m) => m.isMesh && (m.castShadow = m.receiveShadow = true));
+    keep.position.set(GZ[0] - 350, 0, GZ[1] + 1000);
+    world.scene.add(keep);
+    return { blocks, im, cb, ci, inRiver };
   }
   function atomicWorld(p, seed, trinity) {
-    const world = baseWorld({ fov: 34, far: 60000 });
-    world.flashT = 2.2;
-    const tf = world.flashT;
-    const GZ = trinity ? [0, -9000] : [0, -14000];
-    // sky: before dawn at Trinity; a summer morning over Hiroshima
-    W3.skyDome(world, trinity ? 'dawn' : 'day', trinity ? { top: '#05070e', mid: '#141a2c', hor: '#4a3a44', cloud: '#1a1c24', cloudAmt: 0.2, sun: '#ff9060', sunDir: [0.9, 0.02, -0.2], seed: seed % 97 } : { top: '#3a4658', mid: '#5e6a78', hor: '#8a9298', cloud: '#7a828a', cloudAmt: 0.35, seed: seed % 97 });
-    world.scene.background = null;
-    world.scene.fog = new T.FogExp2(new T.Color(trinity ? '#1a1a22' : '#7a8288'), trinity ? 0.00005 : 0.000045);
-    world.hemi.color.set(trinity ? '#3a4058' : '#b8c4d0');
-    world.hemi.groundColor.set(trinity ? '#1a140e' : '#4a4a3a');
-    world.hemi.intensity = trinity ? 0.35 : 0.8;
-    // ground and far mountains
-    const gm = new T.MeshStandardMaterial({ color: trinity ? '#6a5a44' : '#4a5a3a', roughness: 1 });
-    const ground = add(world, new T.Mesh(new T.PlaneGeometry(80000, 80000), gm));
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    const ridge = new T.PlaneGeometry(60000, 3000, 240, 12);
-    const rp = ridge.attributes.position;
-    for (let i = 0; i < rp.count; i++) {
-      const x = rp.getX(i), y = rp.getY(i);
-      rp.setZ(i, Math.max(0, (W3.fbm(x * 0.0004 + seed, 3.1, 5) - 0.35) * (trinity ? 2600 : 1800)) * Math.max(0, 1 - Math.abs(y) / 1500));
-    }
-    ridge.computeVertexNormals();
-    const rm = add(world, new T.Mesh(ridge, new T.MeshStandardMaterial({ color: trinity ? '#2a2420' : '#3a4a36', roughness: 1 })));
-    rm.rotation.x = -Math.PI / 2;
-    rm.position.set(0, -10, GZ[1] - 9000);
-    if (!trinity) {
-      // the city on its river delta, far off in the morning haze
-      const city = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ color: '#8a8478', roughness: 1 }), 1600);
-      for (let i = 0; i < 1600; i++) {
-        const x = (hh(i * 1.3) - 0.5) * 6000, z = GZ[1] + (hh(i * 2.1) - 0.5) * 3800;
-        const hgt = 6 + hh(i * 3.7) * (hh(i) < 0.05 ? 28 : 12);
-        city.setMatrixAt(i, new T.Matrix4().compose(new T.Vector3(x, hgt / 2, z), new T.Quaternion(), new T.Vector3(18 + hh(i * 5) * 30, hgt, 14 + hh(i * 7) * 26)));
-      }
-      city.receiveShadow = city.castShadow = true;
-      add(world, city);
-      const river = add(world, new T.Mesh(new T.PlaneGeometry(260, 12000), new T.MeshStandardMaterial({ color: '#6a7a80', roughness: 0.2 })));
-      river.rotation.x = -Math.PI / 2;
-      river.rotation.z = 0.3;
-      river.position.set(-600, 0.5, GZ[1]);
-      // the hills in the foreground where we stand
-      const hill = add(world, new T.Mesh(new T.SphereGeometry(900, 32, 16, 0, TAU, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: '#3a4a30', roughness: 1 })));
-      hill.scale.set(1.6, 0.18, 1);
-      hill.position.set(300, -40, 400);
-      S3.leafyTrees(world, [[-40, 90, 150, 6], [60, 110, 200, 7], [-140, 70, 60, 6]], seed, { leafTint: '#8a9a70' });
-    }
-    // the light of the flash and afterwards
-    const sun = world.sun(trinity ? [0.9, 0.02, -0.2] : [0.5, 0.55, 0.4], trinity ? '#ff9a70' : '#fff0dc', trinity ? 0.05 : 1.5, { shadows: true, extent: 60, tx: 0, tz: 0 });
-    const flash = new T.DirectionalLight('#ffffff', 0);
-    flash.position.set(GZ[0], 2000, GZ[1]);
+    T = W3.T();
+    const world = new W3.World({ fov: 34, hemi: 0.4 });
+    world.camera.near = 1;
+    world.camera.far = 90000;
+    const tf = (world.flashT = trinity ? 2.2 : 2.8);
+    const GZ = trinity ? [0, -9000] : [0, -9500];
+    const sunDir = trinity ? [0.96, 0.02, -0.26] : [-0.62, 0.5, 0.6];
+    const skyO = trinity
+      ? { top: '#04060c', mid: '#0e1220', hor: '#3a2c38', cloud: '#141620', cloudAmt: 0.18, sun: '#ff8a50', sunDir, seed: seed % 97, horizonFog: '#1a1418', horizonFogAmt: 0.5, horizonFogH: 0.05 }
+      : { top: '#34507a', mid: '#6a88aa', hor: '#b4c2cc', cloud: '#d8dce0', cloudAmt: 0.22, sunDir, seed: seed % 97, horizonFog: '#a8b4bc', horizonFogAmt: 0.6, horizonFogH: 0.07 };
+    const skyMat = W3.skyDome(world, trinity ? 'dawn' : 'day', skyO);
+    skyMat.toneMapped = false;
+    world.scene.fog = new T.FogExp2(new T.Color(trinity ? '#12121a' : '#a4b0b8'), trinity ? 0.000045 : 0.00005);
+    world.hemi.color.set(trinity ? '#2a3048' : '#b8c8d8');
+    world.hemi.groundColor.set(trinity ? '#140e0a' : '#5a5444');
+    world.hemi.intensity = trinity ? 0.25 : 0.9;
+    const sun = world.sun(sunDir, trinity ? '#ff9a70' : '#fff2dc', trinity ? 0.04 : 2.2, { shadows: true, extent: trinity ? 30 : 700, tx: 0, tz: trinity ? 4 : -400, map: 2048 });
+    // the flash: a hard light from ground zero, then the afterglow
+    const flash = new T.DirectionalLight('#fff6e8', 0);
+    flash.position.set(GZ[0], 1500, GZ[1]);
     flash.target.position.set(0, 0, 0);
     flash.castShadow = true;
     flash.shadow.mapSize.set(2048, 2048);
-    Object.assign(flash.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 100, far: 20000 });
+    Object.assign(flash.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 100, far: 30000 });
     flash.shadow.bias = -0.0005;
     world.scene.add(flash, flash.target);
+    let ground;
+    if (trinity) {
+      // the Jornada del Muerto: flat scrub desert, the Oscura range beyond
+      ground = add(world, new T.Mesh(new T.PlaneGeometry(90000, 90000), new T.MeshStandardMaterial({ color: '#5a4c3c', roughness: 1 })));
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      W3.field(world, { kind: 'sand', cx: 0, cz: -40, sx: 5000, sf: 6000, sn: 140, seg: 200, amp: 0.6, look: { c: ['#6a5a46', '#5a4c3c', '#3a3026'] } });
+      W3.tufts(world, { seed: seed + 3, dry: true, count: 1600, x0: -60, x1: 60, z0: -160, z1: 18, density: 0.55, size: 0.9, color: '#6a6250' });
+      W3.mountains(world, { seed: (seed % 11) + 2, x0: -30000, x1: 30000, z0: GZ[1] - 6000, z1: GZ[1] - 26000, height: 1500, rise: 5000, freq: 0.00018, rock: '#4a3e34', rock2: '#2e2620', veg: '#3a3428', vegAmt: 0.3, vegLine: 900, haze: '#1a161c', hazeDensity: 0.00005, hazeMax: 0.6, segX: 200, segZ: 60 });
+      // the steel tower's lamps before the shot
+      const lamp = add(world, new T.Mesh(new T.SphereGeometry(3, 8, 6), new T.MeshBasicMaterial({ color: '#ffd8a0', fog: false })));
+      lamp.position.set(GZ[0], 30, GZ[1]);
+      world.on((t) => (lamp.visible = t < tf));
+    } else {
+      // the hills east of the city where the camera stands, the delta, the bay and its islands
+      const hillH = (x, z) => {
+        const d = z - (GZ[1] + 3400); // metres from the foot of the hills toward the camera
+        return Math.max(0, d) * 0.19 + (W3.fbm(x * 0.004 + 2, z * 0.004, 4) - 0.5) * 60 * Math.min(1, Math.max(0, d) / 400);
+      };
+      W3.field(world, { kind: 'grass', base: hillH, cx: 0, cz: GZ[1] + 3600, sx: 7000, sf: 9000, sn: 4200, seg: 220, look: { c: ['#4e5a3a', '#3e4a30', '#2a3020'] } });
+      ground = add(world, new T.Mesh(new T.PlaneGeometry(90000, 90000), new T.MeshStandardMaterial({ color: '#4a5238', roughness: 1 })));
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -0.4;
+      ground.receiveShadow = true;
+      const bay = add(world, new T.Mesh(new T.PlaneGeometry(60000, 30000), new T.MeshStandardMaterial({ color: '#6e8290', roughness: 0.15, metalness: 0.3 })));
+      bay.rotation.x = -Math.PI / 2;
+      bay.position.set(0, 0.8, GZ[1] - 3400 - 15000);
+      const city = deltaCity(world, { gz: GZ, half: 2700 });
+      world.city = city;
+      // hills round the delta on both sides, islands out in the bay
+      for (const s of [-1, 1]) W3.mountains(world, { seed: (seed % 7) + (s > 0 ? 4 : 1), x0: s < 0 ? -16000 : 3400, x1: s < 0 ? -3400 : 16000, z0: 2000, z1: GZ[1] - 8000, height: 520, rise: 2200, freq: 0.0005, rock: '#5a5a4a', rock2: '#3a3a30', veg: '#34402c', vegAmt: 0.85, vegLine: 700, haze: '#a4b0b8', hazeDensity: 0.00007, hazeMax: 0.7, segX: 160, segZ: 80 });
+      W3.mountains(world, { seed: (seed % 5) + 9, x0: -9000, x1: 9000, z0: GZ[1] - 7000, z1: GZ[1] - 16000, height: 620, rise: 1800, freq: 0.0004, peaks: [{ x: -1800, z: GZ[1] - 9000, h: 500, r: 900, pow: 1.4 }], rock: '#5a5e58', rock2: '#3e423c', veg: '#3a4636', vegAmt: 0.8, vegLine: 500, haze: '#a8b4bc', hazeDensity: 0.00008, hazeMax: 0.8, segX: 160, segZ: 60 });
+      // pines on the hillside in front of the lens
+      W3.trees(world, { kind: 'conifer', pine: 1, count: 160, seed: seed + 5, x0: -900, x1: 900, z0: GZ[1] + 6000, z1: GZ[1] + 7300, scale: 1.5, density: 0.6, avoid: (x, z) => Math.abs(x + 60) < 160 && z > GZ[1] + 6850 });
+    }
     world.on((t) => {
       const e = t - tf;
-      flash.intensity = e < 0 ? 0 : 14 * Math.exp(-e * 1.6) + (trinity ? 0.8 * Math.exp(-e / 6) : 0.4 * Math.exp(-e / 4));
+      flash.intensity = e < 0 ? 0 : 20 * Math.exp(-e * 1.8) + (trinity ? 0.9 * Math.exp(-e / 6) : 0.5 * Math.exp(-e / 3));
       if (trinity) {
-        sun.intensity = 0.05 + 0.6 * sstep(0, 12, e);
-        world.hemi.intensity = 0.35 + 0.5 * sstep(0, 10, e);
+        // dawn comes up behind the cloud
+        sun.intensity = 0.04 + 0.9 * sstep(0, 14, e);
+        world.hemi.intensity = 0.25 + 0.45 * sstep(0, 12, e);
       }
     });
-    mushroom(world, { x: GZ[0], z: GZ[1], t0: tf, scale: trinity ? 1 : 1.25, lit: trinity ? [1, 0.6, 0.55] : [0.85, 0.8, 0.78] });
-    if (trinity) {
-      // observers lying face-down in the dark; after the flash they get up slowly
-      const obs = W3.people(world, 'civ', 'prone', [0, 1, 2, 3, 4, 5, 6].map((i) => ({ x: -9 + i * 2.6, z: 4 + (i % 2) * 1.2, heading: Math.PI, speed: 0 })), { rifle: false, pack: false, pal: { tunic: '#3a3630', trousers: '#2e2a26', boots: '#141210', skin: '#c49a80', helmet: 'fedora', helmetCol: '#2a2622' } });
+    const M = mushroom(world, trinity
+      ? { x: GZ[0], z: GZ[1], t0: tf, speed: 9, burstH: 30, scale: 1, sunDir: [0.9, 0.18, -0.3], sunCol: '#ffb488', sunI: 1.5, ambCol: '#5a4c6a', ambI: 0.35, dustCol: '#9a8266', dustStem: true, glow: 1.2 }
+      : { x: GZ[0], z: GZ[1], t0: tf, speed: 8.5, burstH: 580, scale: 1.1, sunDir, sunCol: '#fff2e0', sunI: 1.05, ambCol: '#7a8898', ambI: 0.55, dustCol: '#6a5e52', stemDust: 0.55, skirt: 1.3, glow: 0.8 });
+    if (!trinity) {
+      // the blast runs out through the city: roofs go down, fires start, smoke rises from the ruins
+      const C = world.city, m4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(), ps = new T.Vector3();
+      const flat = C.blocks.map((b) => Math.hypot(b.x - GZ[0], b.z - GZ[1]));
+      let lastR = -1;
       world.on((t) => {
-        (obs || []).forEach((q, i) => (q.pose = t > tf + 4.5 + i * 0.5 ? 'stand' : 'prone'));
+        const R = t < tf ? 0 : Math.min(3600, (t - tf) * 8.5 * 380);
+        if (Math.abs(R - lastR) < 1) return;
+        lastR = R;
+        C.blocks.forEach((b, i) => {
+          const hit = flat[i] < R ? Math.max(0.15, Math.min(1, (flat[i] - 900) / 2700)) : 1;
+          ps.set(b.x, (b.h * hit) / 2, b.z);
+          sc.set(b.w, b.h * hit, b.d);
+          m4.compose(ps, q, sc);
+          C.im.setMatrixAt(i, m4);
+        });
+        C.im.instanceMatrix.needsUpdate = true;
       });
-      S3.camPath(world, [
-        { t: 0, p: [-2, 1.1, 14], l: [0, 400, GZ[1]], fov: 34 },
-        { t: 1, p: [-3, 1.5, 16], l: [0, 1400, GZ[1]], fov: 38 },
-      ]);
+      const fires = [], smokes = [];
+      for (let i = 0; i < 26; i++) {
+        const a = hh(i * 2.7) * TAU, r = 200 + Math.pow(hh(i * 4.3), 0.8) * 1900;
+        const x = GZ[0] + Math.cos(a) * r, z = GZ[1] + Math.sin(a) * r;
+        if (C.inRiver(x, z, 10)) continue;
+        fires.push({ x, y: 2, z, size: 30 + hh(i) * 40, inten: 0.5, wide: 3, t0: tf + 0.6 + (r / 380 / 8.5) + hh(i * 9) * 1.5 });
+        smokes.push({ x, y: 30, z, size: 160 + hh(i * 3) * 140, rise: 900, lit: 0.35, dark: 0.06, alpha: 0.75, life: 16, t0: tf + 1 + hh(i * 5) * 2 });
+      }
+      // fires break out behind the blast; smoke climbs from them and drifts inland
+      W3.particles(world, {
+        count: fires.length * 8,
+        tex: 'flame',
+        additive: true,
+        order: 12,
+        fogFade: 0.5,
+        fn: (i, t, out) => {
+          const f = fires[Math.floor(i / 8)];
+          const age = t - f.t0;
+          if (age < 0) return;
+          const life = 0.7 + hh(i * 3.1) * 0.5;
+          const ph = ((t + hh(i * 7.7) * life) % life) / life;
+          out.x = f.x + (hh(i * 1.3) - 0.5) * f.size * 1.8;
+          out.z = f.z + (hh(i * 2.9) - 0.5) * f.size;
+          out.y = f.y + ph * f.size * 0.8;
+          out.w = f.size * (0.7 + 0.5 * (1 - ph));
+          out.h = out.w * 1.5;
+          const g = Math.min(1, age / 1.5) * (1 - ph) * f.inten;
+          out.r = 2.6 * g;
+          out.g = 1.1 * g;
+          out.b = 0.28 * g;
+          out.a = 1;
+          out.rot = (hh(i * 5.3) - 0.5) * 0.3;
+        },
+      });
+      W3.particles(world, {
+        count: smokes.length * 9,
+        tex: 'puff',
+        order: 9,
+        fn: (i, t, out) => {
+          const s = smokes[Math.floor(i / 9)];
+          const age = t - s.t0;
+          if (age < 0) return;
+          const life = s.life * (0.8 + hh(i * 1.7) * 0.4);
+          const ph = Math.min(age / life + hh(i * 3.3) * 0.5, 1.4);
+          out.x = s.x + (hh(i * 2.1) - 0.5) * s.size * 0.6 + 60 * ph * life;
+          out.z = s.z + (hh(i * 4.2) - 0.5) * s.size * 0.6 - 20 * ph * life;
+          out.y = s.y + ph * s.rise;
+          out.w = out.h = s.size * (0.5 + ph * 1.8);
+          const li = Math.max(0, 1 - ph * 2.5) * 0.35;
+          out.r = 0.1 + 0.9 * li;
+          out.g = 0.09 + 0.45 * li;
+          out.b = 0.09 + 0.15 * li;
+          out.a = Math.min(1, age / 1.2) * Math.min(1, (1.4 - ph) * 2) * s.alpha;
+          out.rot = hh(i * 8.8) * TAU + ph * 0.5;
+        },
+      });
+    }
+    if (trinity) {
+      // observers face-down in the dark, feet toward the tower; after the flash they get up and turn
+      const list = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ x: -8.5 + i * 2.7 + hh(i) * 0.6, z: 3.5 + (i % 2) * 1.3 + hh(i * 3), heading: Math.PI + (hh(i * 5) - 0.5) * 0.3, speed: 0 }));
+      let obs = null;
+      world.on((t) => {
+        if (!obs) return;
+        obs.forEach((q, i) => {
+          const tu = tf + 3.2 + i * 0.45;
+          q.pose = t < tu ? 'prone' : t < tu + 1.4 ? 'kneel' : 'stand';
+          q.spec.heading = t < tu + 1.4 ? list[i].h0 : list[i].h0 + (-Math.PI + 0.15 * (i - 3) * 0.3 - list[i].h0 + Math.PI) * sstep(tu + 1.4, tu + 3, t);
+        });
+      });
+      list.forEach((s) => (s.h0 = s.heading));
+      obs = W3.people(world, 'civ', 'prone', list, { rifle: false, pack: false, pal: { tunic: '#4a463e', trousers: '#2e2a26', boots: '#141210', skin: '#c49a80', helmet: 'fedora', helmetCol: '#2a2622' } });
+      world.camFn = (t, c) => {
+        const k = sstep(tf, (world.dur || 12) * 0.95, t);
+        c.position.set(-1.5, 1.05 + 0.25 * k, 13 + 1.5 * k);
+        c.fov = 34 + 16 * k;
+        c.updateProjectionMatrix();
+        c.lookAt(0, 250 + 2600 * k * k, GZ[1]);
+      };
     } else {
-      S3.camPath(world, [
-        { t: 0, p: [0, 120, 2500], l: [0, 150, GZ[1]], fov: 30 },
-        { t: 1, p: [0, 130, 2600], l: [0, 1500, GZ[1]], fov: 38 },
-      ]);
+      world.camFn = (t, c) => {
+        const d = world.dur || 12;
+        const k = sstep(tf + 0.4, tf + 0.7 * (d - tf), t);
+        const top = M.geo(Math.max(0, t - tf) * 8.5).top;
+        const cz = GZ[1] + 7000, cy = world.height ? world.height(-60, cz) + 12 : 650;
+        c.position.set(-60, cy, cz);
+        c.fov = 32 + 24 * k;
+        c.updateProjectionMatrix();
+        // hold on the waking city, then tilt up with the cloud and keep its head in frame
+        c.lookAt(0, lerp(0, cy + (top - cy) * 0.52, k), GZ[1]);
+        // the blast wave reaches the hills a few seconds later
+        const hitT = tf + (Math.hypot(7000, cy) / 340) / 8.5;
+        const sh = t > hitT ? Math.exp(-(t - hitT) * 3) * 0.004 : 0;
+        c.rotation.z += Math.sin(t * 60) * sh;
+      };
     }
     return world;
   }
@@ -948,7 +1627,7 @@
       grade: { sat: trinity ? 0.55 : 0.42, contrast: 1.1, bloom: 0.9, thresh: 0.5, scratch: 0.3, exposure: 1.0 },
       cam: () => ({}),
       post: (t) => {
-        const e = t - 2.2;
+        const e = t - (trinity ? 2.2 : 2.8);
         return { flash: e >= 0 && e < 1.6 ? (1 - e / 1.6) * 0.95 : 0 };
       },
       draw: (S, t, info) => {

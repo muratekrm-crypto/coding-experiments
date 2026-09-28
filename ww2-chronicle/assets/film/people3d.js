@@ -361,6 +361,8 @@
       barrel.translate(0, 0.01, 0.7);
       parts.push(barrel);
       g = W3.mergeColor(parts, (i) => (i === 0 ? '#2a1c12' : '#141414'));
+      // a service rifle is about 1.15 m from butt to muzzle; the trigger stays at the origin
+      g.scale(1, 1, 0.8);
     } else if (kind === 'pack') {
       g = new THREE.BoxGeometry(0.3, 0.34, 0.14);
       g.translate(0, 0, -0.12);
@@ -491,6 +493,24 @@
     reachArm(P, 'R', hr.toArray(), [-1, -0.35, -0.2]);
     reachArm(P, 'L', hl.toArray(), [0.35, -1, 0]);
   }
+  /* carrying a rifle: hand targets are offsets from each shoulder in person space.
+     'port' — across the chest on the march; 'ready' — at the hip, muzzle forward, advancing;
+     'order' — upright at the right side, butt by the foot, standing */
+  function holdRifle(P, how) {
+    P.mesh.updateMatrixWorld(true);
+    const SR = _hv(P, 'upperarm.R'), SL = _hv(P, 'upperarm.L');
+    if (how === 'order') {
+      reachArm(P, 'R', [SR.x - 0.04, 0.8, SR.z + 0.1], [-0.6, -0.2, -1]);
+      P.mesh.updateMatrixWorld(true);
+      aimBone(P, 'upperarm.L', 'forearm.L', [0.12, -1, 0.0]);
+      aimBone(P, 'forearm.L', 'hand.L', [0.06, -1, 0.1]);
+      return;
+    }
+    const r = how === 'ready' ? [0.07, -0.38, 0.2] : [0.1, -0.42, 0.17];
+    const l = how === 'ready' ? [-0.22, -0.25, 0.37] : [-0.1, -0.12, 0.3];
+    reachArm(P, 'R', [SR.x + r[0], SR.y + r[1], SR.z + r[2]], [-1, -0.2, -0.6]);
+    reachArm(P, 'L', [SL.x + l[0], SL.y + l[1], SL.z + l[2]], [0.5, -1, -0.1]);
+  }
   function aimArms(P, ul, fl, ur, fr) {
     aimBone(P, 'upperarm.L', 'forearm.L', ul);
     aimBone(P, 'forearm.L', 'hand.L', fl);
@@ -524,11 +544,8 @@
       set('spine', run ? 0.32 : adv ? 0.35 : 0.06, 0.06 * s, 0);
       set('head', run ? -0.2 : adv ? -0.25 : -0.05, 0, 0);
       if (P.rifle) {
-        // rifle held across the body (port arms)
-        set('upperarm.L', -0.55, 0.2, 0.55);
-        set('forearm.L', -1.35, 0, 0);
-        set('upperarm.R', -0.35, -0.2, -0.45);
-        set('forearm.R', -1.1, 0, 0);
+        // on the march the rifle is carried across the chest; advancing, at the hip and forward
+        holdRifle(P, adv ? 'ready' : 'port');
       } else {
         set('upperarm.L', 0.4 * s * (run ? 1.6 : 1), 0, 0);
         set('upperarm.R', -0.4 * s * (run ? 1.6 : 1), 0, 0);
@@ -750,10 +767,8 @@
       // stand, with breathing
       set('spine', 0.02 * Math.sin(t * 1.3 + P.phase * 9), 0, 0);
       set('head', 0.03 * Math.sin(t * 0.7 + P.phase * 5), 0.1 * Math.sin(t * 0.3 + P.phase * 7), 0);
-      if (P.rifle) {
-        set('upperarm.R', 0.05, 0, -0.35);
-        set('forearm.R', -0.5, 0, 0);
-      } else if (kind === 'stand') {
+      if (P.rifle) holdRifle(P, 'order');
+      else if (kind === 'stand') {
         P.mesh.updateMatrixWorld(true);
         aimArms(P, [0.18, -1, 0.02], [0.1, -1, 0.2], [-0.18, -1, 0.02], [-0.1, -1, 0.2]);
       }
@@ -773,17 +788,15 @@
       // dropped on the ground beside the body
       r.position.set(hR.x - 0.15, 0.04, hR.z + 0.2);
       r.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(-0.45, 0, 0.9).normalize()));
-    } else if (kind === 'aim' || kind === 'kneel' || kind === 'prone') {
+    } else if (kind === 'aim' || kind === 'kneel' || kind === 'prone' || /walk|march|run|advance/.test(kind)) {
+      // gripped at the right hand, the barrel laid through the left
       const dir = hL.clone().sub(hR).normalize();
       r.position.copy(hR).addScaledVector(dir, 0.1);
       r.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir));
     } else {
-      const mid = hL.clone().add(hR).multiplyScalar(0.5);
-      const dir = hL.clone().sub(hR).normalize();
-      dir.y += 0.9;
-      dir.normalize();
-      r.position.copy(mid);
-      r.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir));
+      // order arms: upright beside the right foot, held at the upper band
+      r.position.set(hR.x + 0.03, hR.y - 0.36, hR.z + 0.02);
+      r.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0.02, 1, 0.05).normalize()));
     }
   }
 
