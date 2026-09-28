@@ -1,0 +1,294 @@
+{
+  "id": "1918-01",
+  "title": { "en": "Fourteen Points", "tr": "On Dört Madde" },
+  "grade": "lamp",
+  "poster": 14,
+  "cast": {
+    "lloydgeorge": { "ref": "lloydgeorge" },
+    "delegate": { "name": { "en": "Union delegate", "tr": "Sendika delegesi" }, "coat": "#2a2826", "trousers": "#26241f", "skirt": "jacket", "collar": "wing", "shirtFront": "#d8d4c8", "tie": "#101012", "mustache": "full", "hair": "parted", "hairColor": "#3a2a1c" },
+    "wilson": { "ref": "wilson" },
+    "house": { "ref": "house" },
+    "member": { "name": { "en": "Member of Congress", "tr": "Kongre üyesi" }, "coat": "#1c1c20", "trousers": "#222226", "skirt": "frock", "collar": "wing", "shirtFront": "#e0dcd0", "tie": "#101012", "buttons": "none", "hair": "parted", "hairColor": "#5a4a3a", "mustache": "none" },
+    "trotsky": { "ref": "trotsky" },
+    "hoffmann": { "ref": "hoffmann", "hat": "none" },
+    "kuhlmann": { "name": { "en": "Richard von Kühlmann", "tr": "Richard von Kühlmann" }, "coat": "#1c1c20", "trousers": "#222226", "skirt": "frock", "collar": "wing", "shirtFront": "#e0dcd0", "tie": "#101012", "buttons": "none", "hair": "receding", "hairColor": "#4a3a2c", "mustache": "none", "build": 1.25, "belly": 0.45, "height": 1.84, "face": { "width": 1.12, "jaw": 1.12, "chin": 1.08, "age": 0.3 } },
+    "sovdel": { "name": { "en": "Soviet delegate", "tr": "Sovyet delegesi" }, "coat": "#2a2826", "trousers": "#26241f", "skirt": "jacket", "collar": "wing", "shirtFront": "#d8d4c8", "tie": "#101012", "hair": "swept", "hairColor": "#2a2018", "mustache": "full", "beard": "full", "beardColor": "#2a2018", "glasses": true },
+    "austrian": { "ref": "diplomat", "hat": "none", "name": { "en": "Austro-Hungarian diplomat", "tr": "Avusturya-Macaristan diplomatı" }, "hair": "parted", "hairColor": "#6a5a48" },
+    "aydin": { "name": { "en": "Istanbul intellectual", "tr": "İstanbullu aydın" }, "coat": "#23232a", "trousers": "#23232a", "skirt": "jacket", "collar": "wing", "shirtFront": "#dcd8cc", "tie": "#101012", "hat": "fez", "mustache": "full", "hair": "short", "hairColor": "#1e1814" }
+  },
+  "sources": [
+    "Lloyd George, statement of British war aims, Caxton Hall, 5 January 1918",
+    "Diary of Edward M. House on the session of Saturday 5 January 1918, in C. Seymour (ed.), The Intimate Papers of Colonel House, vol. III (1928)",
+    "Woodrow Wilson, address to Congress, 8 January 1918, Point I",
+    "Woodrow Wilson, address to Congress, 8 January 1918, Point XII"
+  ],
+  "shots": [
+    {
+      "dur": 7.6,
+      "set": { "type": "street", "style": "whitehall", "time": "day", "weather": "fog", "vista": "bigben", "lampsLit": true, "roadW": 22, "clutter": 0.7, "focusX": -36, "winter": true },
+      "props": [
+        { "type": "crowd", "styles": ["civilian"], "n": 22, "area": [-40, -14, 6, -12.2], "face": 90, "mode": "walk", "seed": 3 },
+        { "type": "crowd", "styles": ["civilian"], "n": 14, "area": [-34, 12.2, 6, 14], "face": 270, "mode": "walk", "seed": 7 },
+        { "type": "taxi", "path": [[-80, -4], [70, -4]], "speed": 4.2 }
+      ],
+      "cam": { "type": "keys", "on": "street", "keys": [ { "t": 0, "pos": [-46, 1.6, 9.5], "look": [40, 11, -1], "fov": 44 }, { "t": 7.6, "pos": [-43, 1.7, 9.2], "look": [40, 11, -1], "fov": 44 } ] },
+      "title": { "t": 0.4, "d": 4.2, "en": "Fourteen Points", "tr": "On Dört Madde", "sub": { "en": "London, 5 January 1918", "tr": "Londra, 5 Ocak 1918" } },
+      "subs": [
+        { "t": 1.0, "d": 6.5, "who": "narrator", "en": "Britain needs more men from the factories, and the unions want to know what they are fighting for.", "tr": "İngiltere’nin fabrikalardan daha fazla askere ihtiyacı var; sendikalar da ne için savaştıklarını bilmek istiyor." }
+      ],
+      "in": "fade"
+    },
+    {
+      "dur": 3.4,
+      "set": { "type": "room", "style": "chamber", "time": "day", "weather": "fog", "rows": 0, "windows": { "y": 5.4, "h": 2.4 }, "override": { "layout": "rows", "w": 14, "d": 16, "h": 9, "wall": "#6e5a44", "wains": "#3a2618", "galleries": true } },
+      "actors": [
+        { "id": "lloydgeorge", "at": [0, -5.5], "y": 0.5, "face": 0, "pose": "orate" },
+        { "id": "delegate", "at": [1.5, 5.3], "face": 172, "pose": "stand" },
+        { "id": "delegate2", "as": "delegate", "at": [-1.3, 5.7], "face": 188, "pose": "crossed", "look": { "mustache": "walrus", "coat": "#33302a", "hairColor": "#8a8680" } }
+      ],
+      "props": [
+        { "type": "crowd", "styles": ["civilian"], "n": 80, "area": [-6, -2.6, 6, 4.4], "face": 180, "mode": "idle", "seed": 11 },
+        { "type": "wallmap", "id": "lgmap", "at": [-2.7, 3.6, -7.94], "w": 2.6, "face": 0, "map": { "region": [-10, 27, 52, 58], "cities": ["london", "paris", "berlin", "vienna", "constantinople", "petrograd", "rome", "cairo", "baghdad", "jerusalem"] } },
+        { "type": "pendant", "kind": "opal", "at": [-3, -1], "y": 4.2, "drop": 4.6, "power": 3.5 },
+        { "type": "pendant", "kind": "opal", "at": [3, -1], "y": 4.2, "drop": 4.6, "power": 3.5 },
+        { "type": "pendant", "kind": "opal", "at": [-3, 4], "y": 4.2, "drop": 4.6, "power": 3 },
+        { "type": "pendant", "kind": "opal", "at": [3, 4], "y": 4.2, "drop": 4.6, "power": 3 }
+      ],
+      "fx": [
+        { "type": "smoke", "at": [-2.5, 2.3, 1], "n": 12, "life": 10, "rise": 0.1, "spread": 2.5, "size0": 60, "size1": 260, "wind": 0.04, "color0": "#9a948a", "color1": "#6a6660", "opacity": 0.12 },
+        { "type": "smoke", "at": [2.5, 2.3, -1], "n": 12, "life": 10, "rise": 0.1, "spread": 2.5, "size0": 60, "size1": 260, "wind": 0.04, "color0": "#9a948a", "color1": "#6a6660", "opacity": 0.12 },
+        { "type": "dust" }
+      ],
+      "cam": { "type": "keys", "on": "lloydgeorge", "keys": [ { "t": 0, "pos": [2.2, 2.6, 7.4], "look": [0, 2.3, -5.5], "fov": 40 }, { "t": 3.4, "pos": [1.9, 2.6, 6.7], "look": [0, 2.3, -5.5], "fov": 40 } ] },
+      "key": { "on": "lloydgeorge", "side": "right", "angle": 30, "elev": 30, "power": 3, "color": "#ffe2b8" }
+    },
+    {
+      "dur": 7.4,
+      "set": { "type": "room", "style": "chamber", "time": "day", "weather": "fog", "rows": 0, "windows": { "y": 5.4, "h": 2.4 }, "override": { "layout": "rows", "w": 14, "d": 16, "h": 9, "wall": "#6e5a44", "wains": "#3a2618", "galleries": true } },
+      "actors": [
+        { "id": "lloydgeorge", "at": [0, -5.5], "y": 0.5, "face": 0, "pose": "orate", "acts": [ { "t": 3.2, "pose": "speak", "dur": 0.8 }, { "t": 5.8, "pose": "orate", "dur": 0.8 } ] }
+      ],
+      "props": [
+        { "type": "wallmap", "id": "lgmap", "at": [-2.7, 3.6, -7.94], "w": 2.6, "face": 0, "map": { "region": [-10, 27, 52, 58], "cities": ["london", "paris", "berlin", "vienna", "constantinople", "petrograd", "rome", "cairo", "baghdad", "jerusalem"] } },
+        { "type": "pendant", "kind": "opal", "at": [-3, -1], "y": 4.2, "drop": 4.6, "power": 3.5 },
+        { "type": "pendant", "kind": "opal", "at": [3, -1], "y": 4.2, "drop": 4.6, "power": 3.5 }
+      ],
+      "fx": [ { "type": "smoke", "at": [0, 2.8, -3], "n": 10, "life": 10, "rise": 0.1, "spread": 2.2, "size0": 60, "size1": 240, "wind": 0.04, "color0": "#9a948a", "color1": "#6a6660", "opacity": 0.1 } ],
+      "cam": { "type": "medium", "on": "lloydgeorge", "angle": 24, "elev": -12, "move": "push", "amount": 0.3 },
+      "key": { "on": "lloydgeorge", "side": "right", "angle": 40, "elev": 20, "power": 2.5, "color": "#ffe0b0" },
+      "fill": 0.12,
+      "subs": [
+        { "t": 0.4, "d": 6.8, "who": "lloydgeorge", "en": "Nor are we fighting to deprive Turkey of its capital, or of the rich and renowned lands of Asia Minor and Thrace…", "tr": "Türkiye’yi başkentinden ya da Küçük Asya’nın ve Trakya’nın zengin ve ünlü topraklarından yoksun bırakmak için de savaşmıyoruz…", "src": "Lloyd George, statement of British war aims, Caxton Hall, 5 January 1918" }
+      ]
+    },
+    {
+      "dur": 5.6,
+      "set": { "type": "room", "style": "study", "time": "day", "weather": "overcast", "desk": false, "seats": false, "view": "trees" },
+      "actors": [
+        { "id": "wilson", "at": [0, -0.78], "face": 0, "pose": "sit_write", "lookAt": "tw" },
+        { "id": "house", "at": [-1.9, -0.2], "face": 105, "pose": "sit", "lookAt": "wilson" }
+      ],
+      "props": [
+        { "type": "desk", "id": "desk", "kind": "partners", "wood": "mahogany", "at": [0, 0], "face": 0 },
+        { "type": "typewriter", "id": "tw", "at": [0, -0.2], "on": "desk", "face": 180, "paper": true, "typing": 1 },
+        { "type": "mapsheet", "at": [0.6, 0.1], "on": "desk", "w": 0.5, "face": 12, "map": { "region": "europe" } },
+        { "type": "mapsheet", "at": [-0.6, 0.06], "on": "desk", "w": 0.46, "face": -8, "map": { "region": "middle-east" } },
+        { "type": "papers", "kind": "stack", "at": [0.62, -0.3], "on": "desk", "n": 4 },
+        { "type": "lamp", "kind": "green", "at": [-0.72, -0.3], "on": "desk", "power": 1.2 },
+        { "type": "armchair", "kind": "club", "color": "#3a2418", "at": [-1.9, -0.2], "face": 105 },
+        { "type": "clock", "kind": "wall", "time": "12:30", "rate": 0, "at": [-3.44, 1.9], "y": 2.3, "face": 90, "r": 0.2 },
+        { "type": "bookcase", "at": [-1.4, -3.05], "w": 1.8, "h": 2.6, "face": 0 },
+        { "type": "bookcase", "at": [1.4, -3.05], "w": 1.8, "h": 2.6, "face": 0 }
+      ],
+      "cam": { "type": "keys", "on": "wilson", "keys": [ { "t": 0, "pos": [2.6, 1.5, 2.7], "look": [-0.7, 1.0, -0.5], "fov": 46 }, { "t": 5.6, "pos": [2.35, 1.5, 2.45], "look": [-0.7, 1.0, -0.5], "fov": 46 } ] },
+      "key": { "on": "wilson", "side": "left", "angle": 60, "elev": 25, "power": 1.5, "color": "#dfe4ea" },
+      "subs": [
+        { "t": 0.4, "d": 5.0, "who": "narrator", "en": "Washington, the same day. President Wilson and his adviser, Colonel Edward House…", "tr": "Washington, aynı gün. Başkan Wilson ve danışmanı Albay Edward House…" }
+      ]
+    },
+    {
+      "dur": 4.9,
+      "set": { "type": "room", "style": "study", "time": "day", "weather": "overcast", "desk": false, "seats": false, "view": "trees" },
+      "actors": [
+        { "id": "wilson", "at": [0, -0.78], "face": 0, "pose": "sit_write", "lookAt": "tw" }
+      ],
+      "props": [
+        { "type": "desk", "id": "desk", "kind": "partners", "wood": "mahogany", "at": [0, 0], "face": 0 },
+        { "type": "typewriter", "id": "tw", "at": [0, -0.2], "on": "desk", "face": 180, "paper": true, "typing": 1 },
+        { "type": "mapsheet", "at": [0.6, 0.1], "on": "desk", "w": 0.5, "face": 12, "map": { "region": "europe" } },
+        { "type": "mapsheet", "at": [-0.6, 0.06], "on": "desk", "w": 0.46, "face": -8, "map": { "region": "middle-east" } },
+        { "type": "papers", "kind": "stack", "at": [0.62, -0.3], "on": "desk", "n": 4 },
+        { "type": "lamp", "kind": "green", "at": [-0.72, -0.3], "on": "desk", "power": 1.2 }
+      ],
+      "cam": { "type": "keys", "on": "tw", "keys": [ { "t": 0, "pos": [0.5, 1.12, 0.55], "look": [0, 0.9, -0.28], "fov": 40 }, { "t": 4.9, "pos": [0.42, 1.08, 0.44], "look": [0, 0.9, -0.28], "fov": 40 } ] },
+      "key": { "on": "tw", "side": "left", "angle": 60, "elev": 30, "power": 1.4, "color": "#dfe4ea" },
+      "subs": [
+        { "t": 0.2, "d": 4.5, "who": "narrator", "en": "…work through maps and memoranda prepared by a team of experts.", "tr": "…bir uzmanlar ekibinin hazırladığı haritalar ve raporlar üzerinde çalışıyor." }
+      ]
+    },
+    {
+      "dur": 9.4,
+      "set": { "type": "room", "style": "study", "time": "day", "weather": "overcast", "desk": false, "seats": false, "view": "trees" },
+      "actors": [
+        { "id": "wilson", "at": [0, -0.78], "face": 0, "pose": "sit_write", "lookAt": "tw", "acts": [ { "t": 5.5, "look": "house" } ] },
+        { "id": "house", "at": [-1.9, -0.2], "face": 105, "pose": "sit", "lookAt": "wilson" }
+      ],
+      "props": [
+        { "type": "desk", "id": "desk", "kind": "partners", "wood": "mahogany", "at": [0, 0], "face": 0 },
+        { "type": "typewriter", "id": "tw", "at": [0, -0.2], "on": "desk", "face": 180, "paper": true },
+        { "type": "mapsheet", "at": [-0.6, 0.06], "on": "desk", "w": 0.46, "face": -8, "map": { "region": "middle-east" } },
+        { "type": "lamp", "kind": "green", "at": [-0.72, -0.3], "on": "desk", "power": 1.2 },
+        { "type": "armchair", "kind": "club", "color": "#3a2418", "at": [-1.9, -0.2], "face": 105 },
+        { "type": "clock", "kind": "wall", "time": "12:30", "rate": 0, "at": [-3.44, 1.9], "y": 2.3, "face": 90, "r": 0.2 }
+      ],
+      "cam": { "type": "ots", "on": "house", "from": "wilson", "shake": 0.04 },
+      "key": { "on": "house", "side": "right", "angle": 30, "elev": 15, "power": 1.6, "color": "#e8e4dc" },
+      "subs": [
+        { "t": 0.4, "d": 8.8, "who": "house", "en": "We actually got down to work at half past ten and finished remaking the map of the world, as we would have it, at half past twelve o’clock.", "tr": "Saat on buçukta işe koyulduk ve dünya haritasını, olmasını istediğimiz gibi yeniden çizme işini saat on iki buçukta bitirdik.", "src": "Diary of Edward M. House on the session of Saturday 5 January 1918, in C. Seymour (ed.), The Intimate Papers of Colonel House, vol. III (1928)" }
+      ]
+    },
+    {
+      "dur": 3.8,
+      "set": { "type": "room", "style": "chamber", "time": "day", "weather": "overcast", "rows": 0, "skylight": true, "seats": false, "override": { "layout": "hemicycle", "flag": "usa" } },
+      "actors": [
+        { "id": "wilson", "at": [0, -5.5], "y": 0.5, "face": 0, "pose": "read" },
+        { "id": "speaker", "as": "member", "at": [-0.5, -7.55], "y": 1.3, "face": 0, "pose": "sit", "look": { "build": 1.25, "belly": 0.5, "hairColor": "#8a8680" } },
+        { "id": "vp", "as": "member", "at": [0.5, -7.55], "y": 1.3, "face": 0, "pose": "sit", "look": { "mustache": "full", "hairColor": "#9a9690" } },
+        { "id": "member", "at": [1.2, 3.6], "face": 185, "pose": "stand" },
+        { "id": "member2", "as": "member", "at": [-1.4, 4.2], "face": 175, "pose": "stand", "look": { "skirt": "jacket", "mustache": "walrus", "hairColor": "#8a8680" } },
+        { "id": "member3", "as": "member", "at": [2.8, 2.2], "face": 190, "pose": "behind", "look": { "coat": "#2a2826", "build": 1.2 } },
+        { "id": "member4", "as": "member", "at": [-3.0, 2.6], "face": 170, "pose": "stand", "look": { "hairColor": "#2a2018", "mustache": "full" } },
+        { "id": "member5", "as": "member", "at": [0.2, 5.4], "face": 180, "pose": "crossed", "look": { "skirt": "jacket", "coat": "#26262a" } }
+      ],
+      "props": [
+        { "type": "flag", "flag": "usa", "at": [-2.3, 4.9, -7.88], "pole": 2.75, "w": 4.6, "h": 2.6, "hang": 0, "wind": 0 }
+      ],
+      "cam": { "type": "keys", "on": "wilson", "keys": [ { "t": 0, "pos": [0.9, 1.45, 7.6], "look": [0, 3.2, -5.5], "fov": 44 }, { "t": 3.8, "pos": [0.7, 1.4, 6.9], "look": [0, 3.2, -5.5], "fov": 44 } ] },
+      "key": { "on": "wilson", "side": "left", "angle": 30, "elev": 35, "power": 3, "color": "#f0ece4" },
+      "subs": [
+        { "t": 0.3, "d": 3.2, "who": "caption", "en": "Washington, the Capitol — 8 January 1918", "tr": "Washington, Kongre Binası — 8 Ocak 1918" }
+      ]
+    },
+    {
+      "dur": 3.7,
+      "set": { "type": "room", "style": "chamber", "time": "day", "weather": "overcast", "rows": 0, "skylight": true, "seats": false, "override": { "layout": "hemicycle", "flag": "usa" } },
+      "actors": [
+        { "id": "wilson", "at": [0, -5.5], "y": 0.5, "face": 0, "pose": "read" },
+        { "id": "speaker", "as": "member", "at": [-0.5, -7.55], "y": 1.3, "face": 0, "pose": "sit", "look": { "build": 1.25, "belly": 0.5, "hairColor": "#8a8680" } },
+        { "id": "vp", "as": "member", "at": [0.5, -7.55], "y": 1.3, "face": 0, "pose": "sit", "look": { "mustache": "full", "hairColor": "#9a9690" } }
+      ],
+      "props": [
+        { "type": "flag", "flag": "usa", "at": [-2.3, 4.9, -7.88], "pole": 2.75, "w": 4.6, "h": 2.6, "hang": 0, "wind": 0 }
+      ],
+      "cam": { "type": "medium", "on": "wilson", "angle": -18, "elev": -14, "move": "push", "amount": 0.25 },
+      "key": { "on": "wilson", "side": "left", "angle": 35, "elev": 30, "power": 2.2, "color": "#f0ece4" },
+      "fill": 0.12,
+      "subs": [
+        { "t": 0.4, "d": 3.0, "who": "wilson", "en": "Open covenants of peace, openly arrived at…", "tr": "Açıkça varılmış açık barış antlaşmaları…", "src": "Woodrow Wilson, address to Congress, 8 January 1918, Point I" }
+      ]
+    },
+    {
+      "dur": 6.9,
+      "set": { "type": "map", "view": "table", "time": "night", "map": { "region": "ottoman", "title": { "en": "The Ottoman Empire, 1918", "tr": "Osmanlı İmparatorluğu, 1918" }, "pins": [ { "at": "constantinople", "color": "red", "t": 0.8 } ], "labels": [ { "at": [33, 39.3], "en": "ANATOLIA", "tr": "ANADOLU", "t": 1.6, "size": 1.3 }, { "at": [26.8, 41.6], "en": "THRACE", "tr": "TRAKYA", "t": 2.4, "size": 1.0 } ] } },
+      "cam": { "type": "keys", "on": "map", "keys": [ { "t": 0, "pos": [-0.15, 1.62, 0.35], "look": [-0.45, 0.9, -0.62], "fov": 36 }, { "t": 6.9, "pos": [-0.25, 1.48, 0.12], "look": [-0.45, 0.9, -0.66], "fov": 36 } ] },
+      "subs": [
+        { "t": 0.4, "d": 6.3, "who": "caption", "en": "XII. The Turkish portion of the present Ottoman Empire should be assured a secure sovereignty…", "tr": "XII. Bugünkü Osmanlı İmparatorluğu’nun Türk kısmına güvenli bir egemenlik sağlanmalı…", "src": "Woodrow Wilson, address to Congress, 8 January 1918, Point XII" }
+      ]
+    },
+    {
+      "dur": 9.3,
+      "set": { "type": "map", "view": "table", "time": "night", "map": { "region": "ottoman", "title": { "en": "The Ottoman Empire, 1918", "tr": "Osmanlı İmparatorluğu, 1918" }, "pins": [ { "at": "constantinople", "color": "red", "t": 0 } ], "labels": [ { "at": [37.4, 35.2], "en": "SYRIA", "tr": "SURİYE", "t": 1.2, "size": 1.1 }, { "at": [44.2, 32.4], "en": "MESOPOTAMIA", "tr": "MEZOPOTAMYA", "t": 2.6, "size": 1.1 }, { "at": [44.5, 24.5], "en": "ARABIA", "tr": "ARABİSTAN", "t": 4.0, "size": 1.2 }, { "at": [42.4, 40.2], "en": "ARMENIA", "tr": "ERMENİSTAN", "t": 5.4, "size": 1.1 } ] } },
+      "cam": { "type": "keys", "on": "map", "keys": [ { "t": 0, "pos": [0.35, 1.95, 1.05], "look": [0.05, 0.9, -0.22], "fov": 38 }, { "t": 9.3, "pos": [0.15, 2.05, 0.9], "look": [0.05, 0.9, -0.28], "fov": 38 } ] },
+      "subs": [
+        { "t": 0.4, "d": 8.7, "who": "caption", "en": "…but the other nationalities which are now under Turkish rule should be assured… an absolutely unmolested opportunity of autonomous development…", "tr": "…fakat şu anda Türk yönetimi altındaki diğer milletlere… hiçbir engelle karşılaşmadan özerk biçimde gelişme imkânı güvence altına alınmalı…", "src": "Woodrow Wilson, address to Congress, 8 January 1918, Point XII" }
+      ]
+    },
+    {
+      "dur": 8.8,
+      "set": { "type": "map", "view": "table", "time": "night", "map": { "region": "straits", "title": { "en": "The Straits", "tr": "Boğazlar" }, "lines": [ { "pts": [[25.85, 39.97], [26.18, 40.03], [26.33, 40.1], [26.4, 40.17], [26.5, 40.27], [26.62, 40.36], [26.72, 40.44], [27.1, 40.62], [27.8, 40.75], [28.6, 40.9], [28.99, 41.02], [29.06, 41.1], [29.12, 41.24], [29.3, 41.45]], "style": "arrow", "color": "blue", "width": 3, "t0": 0.8, "t1": 7.0 } ] } },
+      "cam": { "type": "keys", "on": "map", "keys": [ { "t": 0, "pos": [-0.45, 1.55, 1.05], "look": [-0.55, 0.9, 0.18], "fov": 38 }, { "t": 8.8, "pos": [0.35, 1.62, 0.85], "look": [0.45, 0.9, -0.22], "fov": 38 } ] },
+      "subs": [
+        { "t": 0.4, "d": 8.2, "who": "caption", "en": "…and the Dardanelles should be permanently opened as a free passage to the ships and commerce of all nations under international guarantees.", "tr": "…ve Çanakkale Boğazı uluslararası güvenceler altında bütün milletlerin gemilerine ve ticaretine serbest geçit olarak sürekli açık tutulmalıdır.", "src": "Woodrow Wilson, address to Congress, 8 January 1918, Point XII" }
+      ]
+    },
+    {
+      "dur": 4.6,
+      "set": { "type": "map", "view": "table", "time": "night", "map": { "region": "ottoman", "title": { "en": "The Ottoman Empire, 1918", "tr": "Osmanlı İmparatorluğu, 1918" }, "pins": [ { "at": "constantinople", "color": "red", "t": 0 } ] } },
+      "cam": { "type": "keys", "on": "map", "keys": [ { "t": 0, "pos": [-0.3, 1.45, 0.05], "look": [-0.4, 0.9, -0.6], "fov": 36 }, { "t": 4.6, "pos": [0.2, 2.5, 1.5], "look": [0, 0.9, -0.1], "fov": 38 } ] },
+      "subs": [
+        { "t": 0.4, "d": 3.9, "who": "narrator", "en": "Which lands were the ‘Turkish portion’? Point XII did not say.", "tr": "‘Türk kısmı’ hangi topraklardı? XII. madde bunu söylemiyordu." }
+      ]
+    },
+    {
+      "dur": 5.0,
+      "set": { "type": "room", "style": "cabinet", "time": "day", "weather": "snow", "view": "snow", "seats": true },
+      "actors": [
+        { "id": "trotsky", "at": [-0.98, -0.4], "face": 90, "pose": "sit", "lookAt": "hmap" },
+        { "id": "sovdel", "at": [-0.98, 0.4], "face": 90, "pose": "sit", "lookAt": "hoffmann" },
+        { "id": "sovdel2", "as": "sovdel", "at": [-0.98, -1.2], "face": 90, "pose": "sit", "lookAt": "hmap", "look": { "beard": "goatee", "glasses": false, "hairColor": "#4a3a2a" } },
+        { "id": "hoffmann", "at": [1.3, -0.4], "face": -90, "pose": "stand", "lookAt": "trotsky", "acts": [ { "t": 0.6, "pose": "lean_table", "dur": 1.0 }, { "t": 1.0, "look": "hmap" } ] },
+        { "id": "kuhlmann", "at": [0.98, 0.4], "face": -90, "pose": "sit", "lookAt": "trotsky" },
+        { "id": "austrian", "at": [0.98, 1.2], "face": -90, "pose": "sit", "lookAt": "hmap" }
+      ],
+      "props": [
+        { "type": "mapsheet", "id": "hmap", "at": [0.1, -0.4], "y": 0.775, "w": 1.0, "face": -90, "map": { "region": [17, 50, 33, 59], "cities": ["riga", "warsaw", "brest-litovsk", "konigsberg", "kiev", "petrograd"] } }
+      ],
+      "cam": { "type": "keys", "on": "hoffmann", "keys": [ { "t": 0, "pos": [0.35, 1.9, 4.4], "look": [0, 1.0, -0.8], "fov": 44 }, { "t": 5.0, "pos": [0.3, 1.8, 3.8], "look": [0, 1.0, -0.8], "fov": 44 } ] },
+      "fx": [ { "type": "dust" } ],
+      "subs": [
+        { "t": 0.3, "d": 2.2, "who": "caption", "en": "Brest-Litovsk", "tr": "Brest-Litovsk" },
+        { "t": 0.9, "d": 3.8, "who": "narrator", "en": "On 18 January General Hoffmann ends the debate with a map.", "tr": "18 Ocak’ta General Hoffmann tartışmayı bir haritayla bitirir." }
+      ]
+    },
+    {
+      "dur": 5.0,
+      "set": { "type": "room", "style": "cabinet", "time": "day", "weather": "snow", "view": "snow", "seats": true },
+      "actors": [
+        { "id": "trotsky", "at": [-0.98, -0.4], "face": 90, "pose": "sit", "lookAt": "hmap" },
+        { "id": "hoffmann", "at": [1.3, -0.4], "face": -90, "pose": "lean_table", "lookAt": "hmap" },
+        { "id": "kuhlmann", "at": [0.98, 0.4], "face": -90, "pose": "sit", "lookAt": "trotsky" }
+      ],
+      "props": [
+        { "type": "mapsheet", "id": "hmap", "at": [0.1, -0.4], "y": 0.775, "w": 1.0, "face": -90, "map": { "region": [17, 50, 33, 59], "cities": ["riga", "warsaw", "brest-litovsk", "konigsberg", "kiev", "petrograd"], "lines": [ { "pts": [[24.6, 57.25], [24.9, 56.8], [25.9, 56.5], [26.5, 55.9], [26.6, 55.2], [26.8, 54.8], [26.3, 54.4], [26.0, 53.4], [26.1, 52.2], [25.6, 51.6]], "style": "front", "color": "red", "width": 6, "t0": 0.4, "t1": 3.6 } ] } }
+      ],
+      "cam": { "type": "keys", "on": "hmap", "keys": [ { "t": 0, "pos": [-1.62, 1.62, 0.05], "look": [0.15, 0.8, -0.45], "fov": 40 }, { "t": 5.0, "pos": [-1.5, 1.55, 0.0], "look": [0.15, 0.8, -0.45], "fov": 40 } ] },
+      "subs": [
+        { "t": 0.4, "d": 4.4, "who": "narrator", "en": "The line shows what Germany means to keep.", "tr": "Haritadaki çizgi, Almanya’nın elinde tutmak istediği toprakları gösterir." }
+      ]
+    },
+    {
+      "dur": 6.0,
+      "set": { "type": "city", "city": "istanbul", "time": "dusk", "weather": "clear", "boats": true },
+      "props": [
+        { "type": "ship", "id": "yavuz", "kind": "goeben", "at": [-70, -35], "face": 100, "smoke": "light", "ensign": "ottoman" }
+      ],
+      "cam": { "type": "keys", "on": "yavuz", "keys": [ { "t": 0, "pos": [-40, 4, 150], "look": [-150, 24, -320], "fov": 40 }, { "t": 6.0, "pos": [-33, 4, 142], "look": [-150, 24, -320], "fov": 40 } ] },
+      "subs": [
+        { "t": 0.3, "d": 1.8, "who": "caption", "en": "Istanbul", "tr": "İstanbul" },
+        { "t": 0.6, "d": 5.2, "who": "narrator", "en": "In October 1918 Germany will ask for an armistice on the basis of the Fourteen Points.", "tr": "Ekim 1918’de Almanya, On Dört Madde’yi temel alarak ateşkes isteyecek." }
+      ]
+    },
+    {
+      "dur": 8.6,
+      "set": { "type": "room", "style": "study", "time": "night", "view": "minarets", "desk": false, "seats": true },
+      "actors": [
+        { "id": "aydin", "at": [0, -0.85], "face": 0, "pose": "sit", "lookAt": "paper" },
+        { "id": "aydin2", "as": "aydin", "at": [0.85, 0.05], "face": -90, "pose": "sit", "lookAt": "aydin", "look": { "mustache": "thin", "glasses": true } },
+        { "id": "aydin3", "as": "aydin", "at": [-0.85, 0.05], "face": 90, "pose": "sit", "lookAt": "paper", "look": { "beard": "short", "hairColor": "#6a6258", "coat": "#2e2a26" } },
+        { "id": "aydin4", "as": "aydin", "at": [0.7, -1.35], "face": -30, "pose": "behind", "lookAt": "paper", "look": { "mustache": "walrus", "coat": "#1c1c20" } }
+      ],
+      "props": [
+        { "type": "table", "id": "table", "kind": "round", "w": 1.3, "at": [0, 0], "cloth": "#3a2a20" },
+        { "type": "oillamp", "kind": "shaded", "at": [0.25, 0.3], "on": "table", "power": 3 },
+        { "type": "document", "id": "paper", "at": [0, -0.15], "on": "table", "face": 0, "w": 0.3, "doc": { "body": "", "seed": 4 } },
+        { "type": "papers", "kind": "loose", "at": [-0.3, 0.2], "on": "table", "n": 4 }
+      ],
+      "cam": { "type": "keys", "on": "aydin", "keys": [ { "t": 0, "pos": [-0.6, 1.25, 2.6], "look": [0, 1.0, -0.3], "fov": 42 }, { "t": 8.6, "pos": [-0.45, 1.2, 1.9], "look": [0, 1.0, -0.4], "fov": 42 } ] },
+      "key": { "on": "aydin", "side": "right", "angle": 20, "elev": 10, "power": 2.5, "color": "#ffcf90" },
+      "subs": [
+        { "t": 0.4, "d": 7.9, "who": "narrator", "en": "And in Istanbul, within a year, Turkish intellectuals will found a ‘Wilsonian Principles Society’, appealing to these very words.", "tr": "İstanbul’da ise bir yıl içinde Türk aydınları, tam da bu sözlere dayanarak ‘Wilson Prensipleri Cemiyeti’ni kuracak." }
+      ],
+      "out": "fade"
+    }
+  ]
+}

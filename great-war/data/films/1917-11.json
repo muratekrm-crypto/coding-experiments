@@ -1,0 +1,1993 @@
+{
+ "id": "1917-11",
+ "title": {
+  "en": "A Letter and a Palace",
+  "tr": "Bir Mektup ve Bir Saray"
+ },
+ "grade": "lamp",
+ "poster": 40,
+ "cast": {
+  "balfour": {
+   "ref": "balfour"
+  },
+  "tommy": {
+   "ref": "soldier-british"
+  },
+  "redguard": {
+   "ref": "worker",
+   "right": "rifle",
+   "name": {
+    "en": "Red Guard",
+    "tr": "Kızıl Muhafız"
+   }
+  },
+  "sailor": {
+   "ref": "sailor-rn",
+   "right": "rifle",
+   "name": {
+    "en": "Sailor",
+    "tr": "Bahriyeli"
+   }
+  },
+  "minister": {
+   "ref": "diplomat",
+   "hat": "none",
+   "name": {
+    "en": "Minister",
+    "tr": "Bakan"
+   }
+  },
+  "antonov": {
+   "name": {
+    "en": "Vladimir Antonov-Ovseenko",
+    "tr": "Vladimir Antonov-Ovseyenko"
+   },
+   "coat": "#26262a",
+   "trousers": "#26262a",
+   "skirt": "greatcoat",
+   "collar": "low",
+   "hat": "homburg",
+   "hatColor": "#2a2622",
+   "hair": "long",
+   "hairColor": "#8a4a2a",
+   "glasses": true,
+   "mustache": "thin",
+   "right": "pistol",
+   "build": 0.85,
+   "height": 1.76,
+   "face": {
+    "long": 1.08,
+    "width": 0.92,
+    "age": 0.1
+   }
+  },
+  "lenin": {
+   "ref": "lenin",
+   "hat": "none"
+  },
+  "printer": {
+   "ref": "worker",
+   "apron": "#4a4640",
+   "hat": "none",
+   "name": {
+    "en": "Printer",
+    "tr": "Matbaacı"
+   }
+  }
+ },
+ "sources": [
+  "Balfour Declaration, 2 November 1917 (British Library, Add MS 41178)",
+  "As recalled by the justice minister Pavel Maliantovich, “In the Winter Palace, 25–26 October 1917”, Byloe (1918)",
+  "John Reed, Ten Days That Shook the World (1919), ch. 5",
+  "Decree on Peace, 26 October (8 November) 1917"
+ ],
+ "shots": [
+  {
+   "dur": 4.8,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "day",
+    "weather": "rain",
+    "desk": false,
+    "chandelier": false,
+    "lamps": false,
+    "dress": "sparse"
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "at": [
+      0,
+      0
+     ],
+     "kind": "pedestal",
+     "wood": "mahogany",
+     "w": 1.7
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "on": "desk",
+     "at": [
+      0.5,
+      0.18
+     ],
+     "power": 5,
+     "shadow": true
+    },
+    {
+     "type": "document",
+     "id": "letter",
+     "on": "desk",
+     "at": [
+      -0.05,
+      -0.18
+     ],
+     "face": 0,
+     "w": 0.22,
+     "doc": {
+      "letterhead": "Foreign Office,",
+      "title": "November 2nd, 1917.",
+      "body": "Dear Lord Rothschild,\nI have much pleasure in conveying to you, on behalf of His Majesty's Government, the following declaration of sympathy with Jewish Zionist aspirations which has been submitted to, and approved by, the Cabinet.\n\"His Majesty's Government view with favour the establishment in Palestine of a national home for the Jewish people, and will use their best endeavours to facilitate the achievement of this object, it being clearly understood that nothing shall be done which may prejudice the civil and religious rights of existing non-Jewish communities in Palestine, or the rights and political status enjoyed by Jews in any other country.\"",
+      "signature": "Arthur James Balfour",
+      "font": "type"
+     }
+    },
+    {
+     "type": "inkwell",
+     "on": "desk",
+     "at": [
+      0.25,
+      0.3
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "balfour",
+     "at": [
+      0,
+      -0.62
+     ],
+     "face": 0,
+     "pose": "read",
+     "look": {
+      "right": "paper"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "balfour",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -2.3,
+       1.15,
+       2.6
+      ],
+      "look": [
+       0.4,
+       1.4,
+       -1.6
+      ],
+      "fov": 46
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       -2,
+       1.15,
+       2.3
+      ],
+      "look": [
+       0.4,
+       1.4,
+       -1.6
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 4.1,
+    "en": "A LETTER AND A PALACE",
+    "tr": "BİR MEKTUP VE BİR SARAY",
+    "sub": {
+     "en": "Foreign Office, London. 2 November 1917.",
+     "tr": "Dışişleri Bakanlığı, Londra. 2 Kasım 1917."
+    }
+   },
+   "exposure": 1.15,
+   "in": "fade"
+  },
+  {
+   "dur": 9.6,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "day",
+    "weather": "rain",
+    "desk": false,
+    "chandelier": false,
+    "lamps": false,
+    "dress": "sparse"
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "at": [
+      0,
+      0
+     ],
+     "kind": "pedestal",
+     "wood": "mahogany",
+     "w": 1.7
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "on": "desk",
+     "at": [
+      0.5,
+      0.18
+     ],
+     "power": 5,
+     "shadow": true
+    },
+    {
+     "type": "document",
+     "id": "letter",
+     "on": "desk",
+     "at": [
+      -0.05,
+      -0.18
+     ],
+     "face": 0,
+     "w": 0.22,
+     "doc": {
+      "letterhead": "Foreign Office,",
+      "title": "November 2nd, 1917.",
+      "body": "Dear Lord Rothschild,\nI have much pleasure in conveying to you, on behalf of His Majesty's Government, the following declaration of sympathy with Jewish Zionist aspirations which has been submitted to, and approved by, the Cabinet.\n\"His Majesty's Government view with favour the establishment in Palestine of a national home for the Jewish people, and will use their best endeavours to facilitate the achievement of this object, it being clearly understood that nothing shall be done which may prejudice the civil and religious rights of existing non-Jewish communities in Palestine, or the rights and political status enjoyed by Jews in any other country.\"",
+      "signature": "Arthur James Balfour",
+      "font": "type"
+     }
+    },
+    {
+     "type": "inkwell",
+     "on": "desk",
+     "at": [
+      0.25,
+      0.3
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "balfour",
+     "at": [
+      0,
+      -0.62
+     ],
+     "face": 0,
+     "pose": "read",
+     "look": {
+      "right": "paper"
+     },
+     "acts": [
+      {
+       "t": 4.2,
+       "pose": "sit_write",
+       "dur": 1
+      },
+      {
+       "t": 4.3,
+       "look": "letter"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "balfour",
+    "angle": 32,
+    "elev": -5,
+    "fov": 36,
+    "move": "push",
+    "amount": 0.25,
+    "shake": 0.03
+   },
+   "key": {
+    "on": "balfour",
+    "side": "right",
+    "elev": 5,
+    "power": 4,
+    "color": "#ffd9a8"
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 8.8,
+     "who": "narrator",
+     "en": "After months of drafts, the War Cabinet has approved one sentence. Arthur Balfour signs it as a letter to Lord Rothschild.",
+     "tr": "Aylar süren taslaklardan sonra Savaş Kabinesi tek bir cümleyi onaylamıştır. Arthur Balfour onu Lord Rothschild'e yazılmış bir mektup olarak imzalıyor."
+    }
+   ],
+   "exposure": 1.1
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "day",
+    "weather": "rain",
+    "desk": false,
+    "chandelier": false,
+    "lamps": false,
+    "dress": "sparse"
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "at": [
+      0,
+      0
+     ],
+     "kind": "pedestal",
+     "wood": "mahogany",
+     "w": 1.7
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "on": "desk",
+     "at": [
+      0.5,
+      0.18
+     ],
+     "power": 5,
+     "shadow": true
+    },
+    {
+     "type": "document",
+     "id": "letter",
+     "on": "desk",
+     "at": [
+      -0.05,
+      -0.18
+     ],
+     "face": 0,
+     "w": 0.22,
+     "doc": {
+      "letterhead": "Foreign Office,",
+      "title": "November 2nd, 1917.",
+      "body": "Dear Lord Rothschild,\nI have much pleasure in conveying to you, on behalf of His Majesty's Government, the following declaration of sympathy with Jewish Zionist aspirations which has been submitted to, and approved by, the Cabinet.\n\"His Majesty's Government view with favour the establishment in Palestine of a national home for the Jewish people, and will use their best endeavours to facilitate the achievement of this object, it being clearly understood that nothing shall be done which may prejudice the civil and religious rights of existing non-Jewish communities in Palestine, or the rights and political status enjoyed by Jews in any other country.\"",
+      "signature": "Arthur James Balfour",
+      "font": "type"
+     }
+    }
+   ],
+   "actors": [
+    {
+     "id": "balfour",
+     "at": [
+      0,
+      -0.62
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "letter"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "letter",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.05,
+       1.18,
+       0.12
+      ],
+      "look": [
+       -0.05,
+       0.79,
+       -0.2
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       -0.05,
+       1.08,
+       0.06
+      ],
+      "look": [
+       -0.05,
+       0.79,
+       -0.21
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.9,
+     "who": "caption",
+     "en": "“His Majesty's Government view with favour the establishment in Palestine of a national home for the Jewish people…”",
+     "tr": "“Majestelerinin Hükümeti, Filistin'de Yahudi halkı için bir milli yurt kurulmasını olumlu karşılamaktadır…”",
+     "src": "Balfour Declaration, 2 November 1917 (British Library, Add MS 41178)"
+    }
+   ],
+   "exposure": 1.1
+  },
+  {
+   "dur": 8.1,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "day",
+    "weather": "rain",
+    "desk": false,
+    "chandelier": false,
+    "lamps": false,
+    "dress": "sparse"
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "at": [
+      0,
+      0
+     ],
+     "kind": "pedestal",
+     "wood": "mahogany",
+     "w": 1.7
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "on": "desk",
+     "at": [
+      0.5,
+      0.18
+     ],
+     "power": 5,
+     "shadow": true
+    },
+    {
+     "type": "document",
+     "id": "letter",
+     "on": "desk",
+     "at": [
+      -0.05,
+      -0.18
+     ],
+     "face": 0,
+     "w": 0.22,
+     "doc": {
+      "letterhead": "Foreign Office,",
+      "title": "November 2nd, 1917.",
+      "body": "Dear Lord Rothschild,\nI have much pleasure in conveying to you, on behalf of His Majesty's Government, the following declaration of sympathy with Jewish Zionist aspirations which has been submitted to, and approved by, the Cabinet.\n\"His Majesty's Government view with favour the establishment in Palestine of a national home for the Jewish people, and will use their best endeavours to facilitate the achievement of this object, it being clearly understood that nothing shall be done which may prejudice the civil and religious rights of existing non-Jewish communities in Palestine, or the rights and political status enjoyed by Jews in any other country.\"",
+      "signature": "Arthur James Balfour",
+      "font": "type"
+     }
+    }
+   ],
+   "actors": [
+    {
+     "id": "balfour",
+     "at": [
+      0,
+      -0.62
+     ],
+     "face": 0,
+     "pose": "sit",
+     "lookAt": "letter"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "letter",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.4,
+       1.6,
+       0.9
+      ],
+      "look": [
+       -0.05,
+       0.8,
+       -0.2
+      ],
+      "fov": 42
+     },
+     {
+      "t": 8.1,
+      "pos": [
+       1.2,
+       4.3,
+       2.4
+      ],
+      "look": [
+       -0.05,
+       0.8,
+       -0.2
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.4,
+     "who": "caption",
+     "en": "“…nothing shall be done which may prejudice the civil and religious rights of existing non-Jewish communities in Palestine…”",
+     "tr": "“…Filistin'de mevcut Yahudi olmayan toplulukların medeni ve dinî haklarına halel getirecek hiçbir şey yapılmayacaktır…”",
+     "src": "Balfour Declaration, 2 November 1917 (British Library, Add MS 41178)"
+    }
+   ],
+   "exposure": 1,
+   "out": "fade"
+  },
+  {
+   "dur": 8,
+   "set": {
+    "type": "street",
+    "style": "jerusalem",
+    "time": "dawn",
+    "weather": "clear",
+    "ruin": 0.75,
+    "vista": "minaret",
+    "roadW": 9,
+    "clutter": 0.2,
+    "seed": 4
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "file",
+     "styles": [
+      "british16"
+     ],
+     "n": 12,
+     "rows": {
+      "n": 12,
+      "cols": 1,
+      "gap": 1.7
+     },
+     "path": [
+      [
+       -20,
+       0.9
+      ],
+      [
+       40,
+       0.9
+      ]
+     ],
+     "mode": "march",
+     "speed": 1.1
+    },
+    {
+     "type": "rubble",
+     "at": [
+      -14,
+      -2.8
+     ]
+    },
+    {
+     "type": "rubble",
+     "at": [
+      -6,
+      2.9
+     ],
+     "seed": 3
+    },
+    {
+     "type": "rubble",
+     "at": [
+      4,
+      -2.6
+     ],
+     "seed": 5
+    },
+    {
+     "type": "horse",
+     "id": "rider",
+     "rider": "officer",
+     "coat": "darkbay",
+     "at": [
+      -9,
+      -2.2
+     ],
+     "face": 80
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      14,
+      6,
+      -9
+     ],
+     "n": 40,
+     "life": 12,
+     "rise": 1.8,
+     "spread": 4,
+     "size0": 1200,
+     "size1": 5000,
+     "color0": 2762790,
+     "color1": 5920852,
+     "opacity": 0.6,
+     "wind": 0.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "file",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -24,
+       1.3,
+       -1.8
+      ],
+      "look": [
+       30,
+       7,
+       0.5
+      ],
+      "fov": 42
+     },
+     {
+      "t": 8,
+      "pos": [
+       -22.5,
+       1.3,
+       -1.6
+      ],
+      "look": [
+       30,
+       7.5,
+       0.5
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 7.2,
+     "who": "narrator",
+     "en": "Palestine is still Ottoman land. About nine-tenths of its roughly 700,000 people are Arabs. They have not been asked.",
+     "tr": "Filistin hâlâ Osmanlı toprağıdır. Yaklaşık 700.000 kişilik nüfusunun onda dokuzu Araptır. Onlara hiçbir şey sorulmamıştır."
+    }
+   ],
+   "grade": "dawn",
+   "in": "fade"
+  },
+  {
+   "dur": 7.5,
+   "set": {
+    "type": "street",
+    "style": "jerusalem",
+    "time": "dawn",
+    "weather": "clear",
+    "ruin": 0.75,
+    "vista": "minaret",
+    "roadW": 9,
+    "clutter": 0.2,
+    "seed": 4
+   },
+   "props": [
+    {
+     "type": "rubble",
+     "at": [
+      -6,
+      2.9
+     ],
+     "seed": 3
+    },
+    {
+     "type": "rubble",
+     "at": [
+      4,
+      -2.6
+     ],
+     "seed": 5
+    },
+    {
+     "type": "rubble",
+     "at": [
+      -2,
+      -3.4
+     ],
+     "seed": 6
+    },
+    {
+     "type": "horse",
+     "id": "rider",
+     "rider": "officer",
+     "coat": "darkbay",
+     "at": [
+      -9,
+      -2.2
+     ],
+     "face": 80
+    }
+   ],
+   "actors": [
+    {
+     "id": "tommy",
+     "at": [
+      -3,
+      0.6
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         4,
+         0.9
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    },
+    {
+     "id": "tommy2",
+     "as": "tommy",
+     "at": [
+      -5,
+      1
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         2,
+         1.2
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    },
+    {
+     "id": "tommy3",
+     "as": "tommy",
+     "at": [
+      -7,
+      0.4
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.6,
+       "walk": [
+        [
+         0,
+         0.5
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "tommy",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.5,
+       1.1,
+       -3.2
+      ],
+      "look": [
+       -4,
+       1.5,
+       0.8
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7.5,
+      "pos": [
+       4,
+       1.1,
+       -3.4
+      ],
+      "look": [
+       0,
+       1.5,
+       1
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.8,
+     "who": "narrator",
+     "en": "On 7 November, after the Ottoman garrison slips away in the night, British troops enter the ruins of Gaza.",
+     "tr": "7 Kasım'da, Osmanlı garnizonu gece sessizce çekildikten sonra, İngiliz birlikleri Gazze'nin yıkıntılarına giriyor."
+    }
+   ],
+   "grade": "dawn",
+   "out": "fade"
+  },
+  {
+   "dur": 5,
+   "set": {
+    "type": "square",
+    "preset": "palace",
+    "time": "night",
+    "weather": "overcast",
+    "litChance": 0.12,
+    "clutter": 0
+   },
+   "props": [
+    {
+     "type": "barricade",
+     "at": [
+      0,
+      18.5
+     ],
+     "face": 0
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "sailor",
+      "russian"
+     ],
+     "n": 34,
+     "area": [
+      -22,
+      19.5,
+      22,
+      25
+     ],
+     "face": 180,
+     "mode": "idle",
+     "pose": "crouch",
+     "seed": 11
+    }
+   ],
+   "actors": [
+    {
+     "id": "redguard",
+     "at": [
+      2.2,
+      19.8
+     ],
+     "face": 180,
+     "pose": "rifle_aim"
+    },
+    {
+     "id": "sailor",
+     "at": [
+      -1.4,
+      20.2
+     ],
+     "face": 175,
+     "pose": "crouch"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "redguard",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4.2,
+       1.15,
+       23.5
+      ],
+      "look": [
+       -2,
+       7,
+       -40
+      ],
+      "fov": 44
+     },
+     {
+      "t": 5,
+      "pos": [
+       4,
+       1.15,
+       23
+      ],
+      "look": [
+       -2,
+       7,
+       -40
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.4,
+     "who": "caption",
+     "en": "Petrograd, 7 November 1917 (25 October by the Russian calendar). 21:40.",
+     "tr": "Petrograd, 7 Kasım 1917 (Rus takvimine göre 25 Ekim). Saat 21.40."
+    }
+   ],
+   "grade": "night",
+   "in": "fade"
+  },
+  {
+   "dur": 9.4,
+   "set": {
+    "type": "city",
+    "city": "petrograd",
+    "time": "night",
+    "weather": "overcast",
+    "reflections": true,
+    "bridge": true
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "aurora",
+     "kind": "aurora",
+     "at": [
+      -70,
+      -150
+     ],
+     "face": 95,
+     "speed": 0,
+     "smoke": "light",
+     "lights": true,
+     "fire": [
+      {
+       "t": 3.4,
+       "turrets": [
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "aurora",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       40,
+       3,
+       40
+      ],
+      "look": [
+       -60,
+       14,
+       -260
+      ],
+      "fov": 40
+     },
+     {
+      "t": 9.4,
+      "pos": [
+       36,
+       3,
+       34
+      ],
+      "look": [
+       -60,
+       14,
+       -260
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 8.6,
+     "who": "narrator",
+     "en": "The cruiser *Aurora* fires a single blank round: the signal to take the Winter Palace, where the last ministers of the Provisional Government sit.",
+     "tr": "*Aurora* kruvazörü tek bir kuru sıkı atış yapıyor: Geçici Hükümet'in son bakanlarının oturduğu Kışlık Saray'ın alınması için işaret."
+    }
+   ],
+   "grade": "night"
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "room",
+    "style": "salon",
+    "time": "night",
+    "weather": "overcast",
+    "table": false,
+    "dress": "sparse",
+    "doors": [
+     {
+      "side": "back",
+      "u": 0,
+      "w": 1.7,
+      "h": 3,
+      "double": true,
+      "open": false,
+      "beyond": "lit"
+     }
+    ]
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "table",
+     "at": [
+      0,
+      0.3
+     ],
+     "w": 1.1,
+     "d": 2.6
+    },
+    {
+     "type": "candles",
+     "on": "table",
+     "at": [
+      0,
+      0.3
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "min0",
+     "as": "minister",
+     "at": [
+      -0.85,
+      -0.5
+     ],
+     "face": 90,
+     "pose": "sit",
+     "seed": 0
+    },
+    {
+     "id": "min1",
+     "as": "minister",
+     "at": [
+      -0.85,
+      0.3
+     ],
+     "face": 90,
+     "pose": "sit_lean",
+     "seed": 1
+    },
+    {
+     "id": "min2",
+     "as": "minister",
+     "at": [
+      -0.85,
+      1.1
+     ],
+     "face": 90,
+     "pose": "sit",
+     "seed": 2
+    },
+    {
+     "id": "min3",
+     "as": "minister",
+     "at": [
+      0.85,
+      -0.5
+     ],
+     "face": -90,
+     "pose": "sit",
+     "seed": 3
+    },
+    {
+     "id": "min4",
+     "as": "minister",
+     "at": [
+      0.85,
+      0.3
+     ],
+     "face": -90,
+     "pose": "sit_lean",
+     "seed": 4
+    },
+    {
+     "id": "min5",
+     "as": "minister",
+     "at": [
+      0.85,
+      1.1
+     ],
+     "face": -90,
+     "pose": "sit",
+     "seed": 5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "min1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.6,
+       2.3,
+       3.4
+      ],
+      "look": [
+       0,
+       0.9,
+       -0.4
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       2.3,
+       2.2,
+       3.1
+      ],
+      "look": [
+       0,
+       0.9,
+       -0.4
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.4,
+     "who": "narrator",
+     "en": "Soon after two in the morning, the attackers find the room where the ministers are waiting.",
+     "tr": "Sabah saat ikiyi biraz geçe saldıranlar, bakanların beklediği odayı buluyor."
+    }
+   ],
+   "exposure": 1.1,
+   "in": "dissolve"
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "room",
+    "style": "salon",
+    "time": "night",
+    "weather": "overcast",
+    "table": false,
+    "dress": "sparse",
+    "doors": [
+     {
+      "side": "back",
+      "u": 0,
+      "w": 1.7,
+      "h": 3,
+      "double": true,
+      "open": true,
+      "beyond": "lit"
+     }
+    ]
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "table",
+     "at": [
+      0,
+      0.3
+     ],
+     "w": 1.1,
+     "d": 2.6
+    },
+    {
+     "type": "candles",
+     "on": "table",
+     "at": [
+      0,
+      0.3
+     ]
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "sailor",
+      "worker"
+     ],
+     "n": 8,
+     "area": [
+      -0.8,
+      -5.2,
+      0.8,
+      -4.1
+     ],
+     "face": 0,
+     "mode": "idle",
+     "seed": 4
+    }
+   ],
+   "actors": [
+    {
+     "id": "min0",
+     "as": "minister",
+     "at": [
+      -0.85,
+      -0.5
+     ],
+     "face": 90,
+     "pose": "sit",
+     "seed": 0
+    },
+    {
+     "id": "min1",
+     "as": "minister",
+     "at": [
+      -0.85,
+      0.3
+     ],
+     "face": 90,
+     "pose": "sit_lean",
+     "seed": 1
+    },
+    {
+     "id": "min2",
+     "as": "minister",
+     "at": [
+      -0.85,
+      1.1
+     ],
+     "face": 90,
+     "pose": "sit",
+     "seed": 2
+    },
+    {
+     "id": "min3",
+     "as": "minister",
+     "at": [
+      0.85,
+      -0.5
+     ],
+     "face": -90,
+     "pose": "sit",
+     "seed": 3
+    },
+    {
+     "id": "antonov",
+     "at": [
+      0,
+      -3.1
+     ],
+     "face": 0,
+     "pose": "stand",
+     "lookAt": "min1",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         0,
+         -2.2
+        ]
+       ],
+       "speed": 1.2
+      }
+     ]
+    },
+    {
+     "id": "sailor",
+     "at": [
+      0.9,
+      -3.6
+     ],
+     "face": 10,
+     "pose": "rifle_port"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "antonov",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.5,
+       1.45,
+       3.4
+      ],
+      "look": [
+       0,
+       1.6,
+       -3
+      ],
+      "fov": 38
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       -0.45,
+       1.45,
+       3
+      ],
+      "look": [
+       0,
+       1.6,
+       -3
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "key": {
+    "on": "antonov",
+    "side": "left",
+    "power": 4,
+    "color": "#ffe0b0"
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.6,
+     "who": "antonov",
+     "en": "I declare to you, all of you, members of the Provisional Government, that you are under arrest.",
+     "tr": "Size, hepinize, Geçici Hükümet üyelerine, tutuklu olduğunuzu bildiriyorum.",
+     "src": "As recalled by the justice minister Pavel Maliantovich, “In the Winter Palace, 25–26 October 1917”, Byloe (1918)"
+    }
+   ],
+   "exposure": 1.1,
+   "out": "fade"
+  },
+  {
+   "dur": 4.4,
+   "set": {
+    "type": "room",
+    "style": "palace",
+    "time": "night",
+    "weather": "overcast",
+    "table": false,
+    "desk": false,
+    "dress": "sparse",
+    "chandelier": "crystal"
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "tribune",
+     "at": [
+      0,
+      -2
+     ],
+     "w": 1.4,
+     "d": 0.7
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "sailor",
+      "russian",
+      "worker"
+     ],
+     "n": 80,
+     "area": [
+      -5,
+      -0.6,
+      5,
+      6.5
+     ],
+     "face": 180,
+     "mode": "cheer",
+     "seed": 12
+    }
+   ],
+   "actors": [
+    {
+     "id": "lenin",
+     "at": [
+      0,
+      -2.6
+     ],
+     "face": 0,
+     "pose": "lean_table"
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      0,
+      3,
+      2
+     ],
+     "n": 30,
+     "life": 10,
+     "rise": 0.1,
+     "spread": 6,
+     "size0": 2000,
+     "size1": 6000,
+     "color0": 9080470,
+     "color1": 10133158,
+     "opacity": 0.12,
+     "wind": 0.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lenin",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1,
+       2,
+       3.6
+      ],
+      "look": [
+       0,
+       1.7,
+       -2.6
+      ],
+      "fov": 38
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       0.9,
+       2,
+       3.2
+      ],
+      "look": [
+       0,
+       1.7,
+       -2.6
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "key": {
+    "on": "lenin",
+    "side": "right",
+    "power": 4,
+    "color": "#fff0d8"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.6,
+     "who": "lenin",
+     "en": "We shall now proceed to construct the socialist order!",
+     "tr": "Şimdi sosyalist düzeni kurmaya geçeceğiz!",
+     "src": "John Reed, Ten Days That Shook the World (1919), ch. 5"
+    }
+   ],
+   "exposure": 1.05,
+   "in": "fade"
+  },
+  {
+   "dur": 5.2,
+   "set": {
+    "type": "room",
+    "style": "palace",
+    "time": "night",
+    "weather": "overcast",
+    "table": false,
+    "desk": false,
+    "dress": "sparse",
+    "chandelier": "crystal"
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "tribune",
+     "at": [
+      0,
+      -2
+     ],
+     "w": 1.4,
+     "d": 0.7
+    },
+    {
+     "type": "document",
+     "id": "decree",
+     "on": "tribune",
+     "at": [
+      0,
+      -2.05
+     ],
+     "face": 0,
+     "w": 0.22,
+     "doc": {
+      "title": "ДЕКРЕТЪ О МИРѢ",
+      "body": "Рабочее и крестьянское правительство, созданное революціей 24—25 октября и опирающееся на Совѣты Рабочихъ, Солдатскихъ и Крестьянскихъ Депутатовъ, предлагаетъ всѣмъ воюющимъ народамъ и ихъ правительствамъ начать немедленно переговоры о справедливомъ демократическомъ мирѣ.",
+      "font": "type"
+     }
+    }
+   ],
+   "actors": [
+    {
+     "id": "lenin",
+     "at": [
+      0,
+      -2.6
+     ],
+     "face": 0,
+     "pose": "lean_table"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "decree",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.05,
+       1.35,
+       -1.5
+      ],
+      "look": [
+       0,
+       0.9,
+       -2.05
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       0.05,
+       1.28,
+       -1.6
+      ],
+      "look": [
+       0,
+       0.9,
+       -2.05
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.5,
+     "who": "caption",
+     "en": "Decree on Peace: “…immediate negotiations for a just, democratic peace.”",
+     "tr": "Barış Kararnamesi: “…adil ve demokratik bir barış için derhâl görüşmeler.”",
+     "src": "Decree on Peace, 26 October (8 November) 1917"
+    }
+   ],
+   "exposure": 1.1,
+   "out": "fade"
+  },
+  {
+   "dur": 9.7,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "weather": "snow",
+    "chandelier": false,
+    "lamps": false,
+    "desk": false,
+    "table": false,
+    "dress": false,
+    "override": {
+     "wall": "#5a4a3e",
+     "wallFinish": "brick",
+     "wains": null
+    }
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "bench",
+     "at": [
+      0,
+      0
+     ],
+     "w": 2.2,
+     "d": 1.1
+    },
+    {
+     "type": "pendant",
+     "kind": "enamel",
+     "at": [
+      0,
+      0
+     ],
+     "y": 2.2,
+     "power": 6,
+     "shadow": true
+    },
+    {
+     "type": "document",
+     "id": "paper",
+     "on": "bench",
+     "at": [
+      -0.25,
+      0.05
+     ],
+     "face": 0,
+     "w": 0.42,
+     "doc": {
+      "letterhead": "ИЗВѢСТІЯ",
+      "title": "ТАЙНЫЕ ДОГОВОРЫ",
+      "body": "Мы начинаемъ сегодня печатаніе тайныхъ дипломатическихъ документовъ…",
+      "font": "type"
+     }
+    },
+    {
+     "type": "mapsheet",
+     "id": "zones",
+     "on": "bench",
+     "at": [
+      0.45,
+      0.1
+     ],
+     "face": 0,
+     "w": 0.5,
+     "map": {
+      "region": [
+       32,
+       28.5,
+       49,
+       38.5
+      ],
+      "cities": [
+       "aleppo",
+       "damascus",
+       "baghdad",
+       "mosul",
+       "jerusalem",
+       "basra"
+      ],
+      "zones": [
+       {
+        "pts": [
+         [
+          35.6,
+          33
+         ],
+         [
+          36.3,
+          34.6
+         ],
+         [
+          36,
+          36.9
+         ],
+         [
+          37.5,
+          37.2
+         ],
+         [
+          36.6,
+          35.3
+         ],
+         [
+          35.9,
+          33
+         ]
+        ],
+        "color": "blue"
+       },
+       {
+        "pts": [
+         [
+          36.3,
+          33.3
+         ],
+         [
+          37.5,
+          37
+         ],
+         [
+          42,
+          37.3
+         ],
+         [
+          44.5,
+          36
+         ],
+         [
+          42,
+          34
+         ],
+         [
+          38.5,
+          32.6
+         ]
+        ],
+        "color": "blue",
+        "alpha": 0.35
+       },
+       {
+        "pts": [
+         [
+          44,
+          33.8
+         ],
+         [
+          45.5,
+          34.8
+         ],
+         [
+          48.5,
+          30.5
+         ],
+         [
+          47.8,
+          29.8
+         ],
+         [
+          45,
+          31.5
+         ]
+        ],
+        "color": "red"
+       },
+       {
+        "pts": [
+         [
+          34.9,
+          29.6
+         ],
+         [
+          38.5,
+          32.6
+         ],
+         [
+          42,
+          34
+         ],
+         [
+          44,
+          33.8
+         ],
+         [
+          45,
+          31.5
+         ],
+         [
+          39.5,
+          29.5
+         ]
+        ],
+        "color": "red",
+        "alpha": 0.35
+       },
+       {
+        "pts": [
+         [
+          34.6,
+          31.3
+         ],
+         [
+          35.1,
+          33
+         ],
+         [
+          35.9,
+          32.9
+         ],
+         [
+          35.6,
+          31.3
+         ]
+        ],
+        "color": "brown"
+       }
+      ]
+     }
+    },
+    {
+     "type": "papers",
+     "on": "bench",
+     "at": [
+      0.7,
+      -0.35
+     ],
+     "kind": "stack",
+     "n": 6
+    }
+   ],
+   "actors": [
+    {
+     "id": "printer",
+     "at": [
+      -1.4,
+      -0.9
+     ],
+     "face": 45,
+     "pose": "lean_table"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "paper",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.1,
+       1.55,
+       0.95
+      ],
+      "look": [
+       0.1,
+       0.8,
+       0.05
+      ],
+      "fov": 42
+     },
+     {
+      "t": 9.7,
+      "pos": [
+       0.2,
+       1.35,
+       0.75
+      ],
+      "look": [
+       0.15,
+       0.8,
+       0.05
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 8.8,
+     "who": "narrator",
+     "en": "Within weeks the Bolsheviks publish the Allies' secret treaties, Sykes–Picot among them, and ask Germany for an armistice.",
+     "tr": "Birkaç hafta içinde Bolşevikler, Sykes-Picot da dahil olmak üzere İtilaf Devletleri'nin gizli antlaşmalarını yayımlıyor ve Almanya'dan ateşkes istiyor."
+    }
+   ],
+   "exposure": 1.1,
+   "in": "fade"
+  },
+  {
+   "dur": 6.8,
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "time": "night",
+    "weather": "snow",
+    "lampsLit": true,
+    "focusX": 0,
+    "litChance": 0.3
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "queue",
+     "styles": [
+      "worker",
+      "civilian",
+      "russian"
+     ],
+     "n": 26,
+     "rows": {
+      "n": 26,
+      "cols": 1,
+      "gap": 0.7
+     },
+     "path": [
+      [
+       -2,
+       5.5
+      ],
+      [
+       -20,
+       5.5
+      ]
+     ],
+     "mode": "idle",
+     "face": 90,
+     "seed": 9
+    },
+    {
+     "type": "kiosk",
+     "at": [
+      2,
+      5.8
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "queue",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       6,
+       1.6,
+       1.5
+      ],
+      "look": [
+       -8,
+       2.2,
+       5.5
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.8,
+      "pos": [
+       6.8,
+       2.2,
+       0.8
+      ],
+      "look": [
+       -8,
+       2.4,
+       5.5
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.9,
+     "who": "narrator",
+     "en": "A letter in London and a night in Petrograd: both would shape the century that followed the war.",
+     "tr": "Londra'da bir mektup ve Petrograd'da bir gece: ikisi de savaştan sonraki yüzyılı biçimlendirecekti."
+    }
+   ],
+   "grade": "night",
+   "out": "fade"
+  }
+ ]
+}
