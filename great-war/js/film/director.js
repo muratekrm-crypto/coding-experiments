@@ -392,7 +392,8 @@ export function buildShot(film, spec, opts = {}) {
     // on: "<propId>" — rest on another prop's top surface (a document on a desk, a lamp on a table)
     if (p.on && p.y == null && prop.object) {
       const base = ctx.props.get(p.on);
-      if (base && base.top != null) prop.object.position.y = base.object.position.y + base.top + (p.lift ?? 0.004);
+      // (1 cm clear of the top's surface: desk tops carry leather or cloth a few millimetres thick)
+      if (base && base.top != null) prop.object.position.y = base.object.position.y + base.top + (p.lift ?? 0.01);
     }
     prop.id = p.id || p.type + ctx.props.size;
     prop.spec = p;
@@ -436,7 +437,17 @@ export function buildShot(film, spec, opts = {}) {
     const on = camSpec.on || (spec.actors && spec.actors[0] && spec.actors[0].id);
     // metering point: the set's, else the subject's head, else a point ahead of the camera
     // (not the origin, which may be inside a hull or a wall)
-    const ahead = () => { camera.updateMatrixWorld(true); const f = camera.getWorldDirection(new THREE.Vector3()); return f.multiplyScalar(camSpec.dist ?? 12).add(camera.getWorldPosition(new THREE.Vector3())); };
+    // (the first surface the camera looks at, pulled back a little toward the camera; at most 12 m)
+    const ahead = () => {
+      camera.updateMatrixWorld(true);
+      const o = camera.getWorldPosition(new THREE.Vector3()), f = camera.getWorldDirection(new THREE.Vector3());
+      const rc = new THREE.Raycaster(o, f, 0.1, camSpec.dist ?? 12);
+      const meshes = [];
+      scene.traverse((m) => { if (m.isMesh && m.visible && m.layers.test(camera.layers) && !m.isInstancedMesh) meshes.push(m); });
+      const hit = rc.intersectObjects(meshes, false)[0];
+      const d = hit ? Math.max(0.1, hit.distance - 0.15) : (camSpec.dist ?? 12);
+      return f.multiplyScalar(d).add(o);
+    };
     const P = set.meterPoint ? new THREE.Vector3(...set.meterPoint) : (on && ctx.pointOf(on, new THREE.Vector3(), "head")) || ahead();
     const lum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
     const occluders = [];

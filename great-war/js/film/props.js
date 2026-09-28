@@ -1297,7 +1297,9 @@ PROPS.document = (p) => {
   const matl = inkMaterial({ color: 0xffffff, map: tex, roughness: 0.9, hatch: 0.35, hatchAmt: 0.5, lineW: 0.4 });
   const sheet = new THREE.Mesh(geo, matl);
   sheet.rotation.x = -Math.PI / 2;
-  sheet.receiveShadow = true;
+  // a sheet lying a few millimetres above a desk top picks up shadow-map acne from the desk itself
+  // (diagonal dark bands); paper on a desk reads better without received shadows
+  sheet.receiveShadow = false;
   const g = new THREE.Group();
   g.add(sheet);
   g.position.set(...at3(p, p.y ?? 0.79));
@@ -1306,9 +1308,15 @@ PROPS.document = (p) => {
   // reveal mask: a paper-coloured cover sliding down
   let cover = null;
   if (p.reveal) {
-    cover = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.96, h * 0.86), inkMaterial({ color: doc.tint ? new THREE.Color(`rgb(${doc.tint.join(",")})`) : 0xe9e0c8, roughness: 0.95, hatch: 0.35, hatchAmt: 0.5 }));
-    cover.rotation.x = -Math.PI / 2;
-    cover.position.y = 0.0006;
+    // the cover is the same sheet of paper without the text (identical tint, fibres and foxing), so
+    // the reveal line is the only thing that shows
+    const blank = documentTexture({ tint: doc.tint, seed: doc.seed }).clone();
+    blank.needsUpdate = true;
+    cover = new THREE.Mesh(new THREE.PlaneGeometry(w, h), inkMaterial({ color: 0xffffff, map: blank, roughness: 0.9, hatch: 0.35, hatchAmt: 0.5, lineW: 0 }));
+    cover.userData.tex = blank;
+    // the cover lies in the sheet's own plane (flat on the desk, or upright with the sheet)
+    if (p.upright) cover.position.z = 0.0006;
+    else { cover.rotation.x = -Math.PI / 2; cover.position.y = 0.0006; }
     g.add(cover);
     g.userData.dynamic = true;
   }
@@ -1318,10 +1326,13 @@ PROPS.document = (p) => {
       if (!cover) return;
       const r = p.reveal;
       const u = clamp((t - (r.t ?? 0)) / (r.d ?? 4));
-      const vis = 1 - u;
-      cover.scale.set(1, Math.max(0.0001, vis), 1);
-      cover.position.z = (h * 0.86 * (1 - vis)) / 2 + h * 0.03;
-      cover.visible = vis > 0.001;
+      // the covered part runs from the reveal line (moving down the text block, 7%–93% of the page)
+      // to the foot of the page; its texture window is the matching lower part of the blank sheet
+      const top = h * (0.07 + 0.86 * u), k = Math.max(0.0001, (h - top) / h);
+      cover.scale.set(1, k, 1);
+      if (p.upright) cover.position.y = -top / 2; else cover.position.z = top / 2;
+      cover.userData.tex.repeat.set(1, k);
+      cover.visible = u < 0.999;
     },
   };
 };
