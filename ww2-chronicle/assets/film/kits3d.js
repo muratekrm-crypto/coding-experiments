@@ -1156,3 +1156,161 @@
   };
   NF.KITS3D.city = city3d;
 })();
+
+/* ------------------------------------------------------------------ landing (3D) */
+(function () {
+  'use strict';
+  const NF = window.NF;
+  const K = NF.KITS;
+  const W3 = NF.W3;
+  const W = NF.W, H = NF.H;
+  const flat = K.__flatLanding || K.landing;
+  K.__flatLanding = flat;
+  const use3D = () => W3.available() && !NF.force2D && W3.ocean;
+  const BEACH = {
+    normandy: { sand: ['#6e6658', '#4e483e'], bluff: 22, army: 'us', obstacles: 'hedgehog', palms: 0, sky: 'overcast' },
+    dieppe: { sand: ['#5a5650', '#3e3a36'], bluff: 30, army: 'uk', obstacles: 'wire', palms: 0, sky: 'dawn', cliffs: true },
+    sicily: { sand: ['#8a7658', '#6a5a44'], bluff: 14, army: 'us', obstacles: 'none', palms: 0, sky: 'dawn', houses: true },
+    salerno: { sand: ['#7e6c54', '#5e5040'], bluff: 16, army: 'us', obstacles: 'wire', palms: 0, sky: 'dawn', houses: true, hills: true },
+    anzio: { sand: ['#7a6a54', '#5a4e40'], bluff: 8, army: 'uk', obstacles: 'none', palms: 0, sky: 'overcast', hills: true },
+    'north-africa': { sand: ['#9a8462', '#7a6a4e'], bluff: 6, army: 'us', obstacles: 'none', palms: 0.2, sky: 'dawn', houses: true },
+    atoll: { sand: ['#b8ae98', '#9a9080'], bluff: 2, army: 'us', obstacles: 'logs', palms: 1, sky: 'tropic' },
+    volcanic: { sand: ['#24221f', '#161412'], bluff: 6, army: 'us', obstacles: 'none', palms: 0, sky: 'overcast', volcano: true },
+    'jungle-coast': { sand: ['#6a6048', '#4a4436'], bluff: 4, army: 'us', obstacles: 'none', palms: 1, sky: 'tropic', jungle: true },
+  };
+  function landing3d(scene, film) {
+    const p = scene.params || {};
+    const beachK = BEACH[p.beach] ? p.beach : 'normandy';
+    const B = BEACH[beachK];
+    const time = p.time || 'dawn';
+    const txt = JSON.stringify(scene.caption || '').toLowerCase();
+    const army = /british|canad|commonwealth|gold|juno|sword|dieppe/.test(txt) ? 'uk' : /japan/.test(txt) ? 'jp' : /soviet|red army/.test(txt) ? 'su' : B.army;
+    const seed = NF.seedOf(film.id + beachK + time + txt);
+    const key = 'landing|' + film.id + '|' + seed;
+    const build = () => {
+      const T = W3.T();
+      const R0 = W3.rng(seed);
+      const skyName = time === 'dawn' ? (B.sky === 'tropic' ? 'dawn' : 'dawn') : B.sky === 'tropic' ? 'tropic' : 'overcast';
+      const S = W3.SKY[skyName];
+      const fogCol = time === 'dawn' ? '#5a4a4a' : B.sky === 'tropic' ? '#6a7470' : '#5a6068';
+      const world = new W3.World({ fov: 38, fog: fogCol, fogDensity: 0.0035, skyLight: S.mid, groundLight: '#1a1612', hemi: 0.7 });
+      const sunDir = time === 'dawn' ? [-0.4, 0.1, -1] : [0.4, 0.55, -0.7];
+      W3.skyDome(world, skyName, { sunDir, seed: seed % 97 });
+      world.sun(sunDir, time === 'dawn' ? '#ffb27a' : '#f0f0ea', time === 'dawn' ? 1.8 : 2.2, { shadows: true, extent: 140, tz: -140 });
+      W3.ocean(world, { amp: 0.45, size: 1400, seg: 380, lightDir: sunDir, lightCol: time === 'dawn' ? '#ffb070' : '#ffffff', deep: '#0c1a1c', hor: fogCol, top: S.mid, foam: 0.6 });
+      // beach rises from the waterline at z = -150
+      const shore = -150;
+      const hgt = (x, z) => {
+        const d = shore - z; // metres inland
+        if (d < 0) return -3 + d * 0.02;
+        let h = d * 0.04 + W3.fbm(x * 0.02, z * 0.02, 4) * 0.8 - 0.3;
+        if (d > 70) h += Math.min(B.bluff, (d - 70) * (B.cliffs ? 0.9 : 0.35)) * (0.8 + 0.4 * W3.fbm(x * 0.01 + 7, z * 0.01, 3));
+        if (B.hills && d > 150) h += (d - 150) * 0.25 * W3.fbm(x * 0.004, 3, 4);
+        if (B.volcano) {
+          const r = Math.hypot(x + 240, z + 520);
+          h += 150 * Math.exp(-Math.pow(r / 150, 2)) * (0.85 + 0.3 * W3.fbm(x * 0.03, z * 0.03, 3)) - (r < 30 ? (30 - r) * 0.8 : 0);
+        }
+        return h;
+      };
+      W3.terrain(world, { size: 2000, seg: 220, height: hgt, color: B.sand[0], color2: B.sand[1], bump: 0.8 });
+      world.height = (x, z) => Math.max(hgt(x, z), W3.seaHeight(x, z, 0, 0.45) * 0.2 - 0.2);
+      if (B.palms) W3.trees(world, { kind: 'palm', count: 260 * B.palms, seed, x0: -500, x1: 500, z0: -420, z1: -210, scale: 1.2 });
+      if (B.jungle) W3.trees(world, { kind: 'broadleaf', count: 400, seed: seed + 3, x0: -600, x1: 600, z0: -600, z1: -240, scale: 1.8 });
+      if (B.houses) {
+        const hm = new T.MeshStandardMaterial({ color: '#8a8070', roughness: 1 });
+        for (let i = 0; i < 40; i++) {
+          const x = -400 + R0() * 800, z = shore - 110 - R0() * 200;
+          const w = 8 + R0() * 8, hh = 6 + R0() * 8;
+          const b = W3.box(w, hh, 8 + R0() * 6, hm, x, hgt(x, z) + hh / 2, z);
+          world.scene.add(b);
+        }
+      }
+      // beach obstacles
+      if (B.obstacles === 'hedgehog') {
+        const om = new T.MeshStandardMaterial({ color: '#2a2622', roughness: 0.7, metalness: 0.5 });
+        for (let i = 0; i < 70; i++) {
+          const g = new T.Group();
+          for (let a = 0; a < 3; a++) {
+            const bar = W3.box(2.2, 0.18, 0.18, om);
+            bar.rotation.set(a === 0 ? 0 : 0.8, a * 1.05, a === 2 ? 0.8 : 0.3);
+            g.add(bar);
+          }
+          const x = -300 + R0() * 600, z = shore + 10 - R0() * 60;
+          g.position.set(x, Math.max(hgt(x, z), -0.8) + 0.7, z);
+          world.scene.add(g);
+        }
+      } else if (B.obstacles === 'logs' || B.obstacles === 'wire') {
+        const om = new T.MeshStandardMaterial({ color: '#2a2016', roughness: 1 });
+        for (let i = 0; i < 40; i++) {
+          const x = -300 + R0() * 600, z = shore - 20 - R0() * 40;
+          const post = W3.cyl(0.15, 0.2, 2.2, om, 6);
+          post.position.set(x, hgt(x, z) + 1, z);
+          post.rotation.z = (R0() - 0.5) * 0.4;
+          world.scene.add(post);
+        }
+      }
+      // landing craft coming in, troops wading and advancing
+      const boats = [];
+      for (let i = 0; i < 9; i++) boats.push({ type: 'lcvp', x: -130 + i * 34 + R0() * 10, z: -80 - R0() * 30 - (i % 3) * 18, heading: Math.PI / 2 - 0.02 + (R0() - 0.5) * 0.1, speed: 3.2 });
+      for (let i = 0; i < 4; i++) boats.push({ type: i % 2 ? 'destroyer' : 'lst', x: -400 + i * 260, z: 260 + R0() * 120, heading: 0, speed: 1 });
+      // lcvp heading: towards -z (shore)
+      for (const b of boats) if (b.type === 'lcvp') b.heading = Math.PI / 2;
+      const F = W3.fleet(world, boats.map((b) => Object.assign({}, b, { heading: b.type === 'lcvp' ? -Math.PI / 2 + Math.PI : b.heading })));
+      // simpler: rotate craft so bow points to the shore (-z): heading = PI/2 with our fleet convention (x forward)
+      F.forEach(({ s }) => {
+        if (s.type === 'lcvp') s.heading = Math.PI / 2;
+      });
+      W3.wakes(world, F);
+      if (W3.peopleReady()) {
+        const wading = [];
+        for (let i = 0; i < 36; i++) wading.push({ x: -150 + R0() * 300, z: shore + 30 - R0() * 40, heading: Math.PI, speed: 1.6, phase: R0(), pose: R0() < 0.15 ? 'run' : 'advance' });
+        W3.people(world, army, 'advance', wading);
+        const cover = [];
+        for (let i = 0; i < 10; i++) cover.push({ x: -120 + R0() * 240, z: shore - 20 - R0() * 30, heading: Math.PI, pose: i % 3 ? 'prone' : 'kneel', phase: R0() });
+        W3.people(world, army, 'kneel', cover);
+      }
+      // bombardment
+      const booms = [];
+      for (let i = 0; i < 10; i++) {
+        const x = -250 + R0() * 500, z = shore - 30 - R0() * 180;
+        booms.push({ t: 0.5 + i * 0.8 + R0() * 0.5, x, y: hgt(x, z), z, size: 6 + R0() * 8 });
+      }
+      W3.explosions(world, booms, { power: 20 });
+      const spl = [];
+      for (let i = 0; i < 8; i++) spl.push({ t: 0.8 + i * 0.9, x: -200 + R0() * 400, z: -20 - R0() * 110, size: 4 + R0() * 3 });
+      W3.splashes(world, spl);
+      W3.smoke(world, [0, 1, 2, 3].map((i) => ({ x: -220 + i * 150, y: hgt(-220 + i * 150, shore - 120), z: shore - 120 - R0() * 60, size: 26, rise: 160, lit: 0.3, dark: 0.05, alpha: 0.8, life: 18 })), { per: 20, wind: [6, 0, 1] });
+      W3.tracers(world, [
+        { from: [-80, B.bluff + 4, shore - 90], dir: [0.1, -0.15, 0.98], rate: 7, color: '#ffb060', speed: 180 },
+        { from: [120, B.bluff + 3, shore - 100], dir: [-0.15, -0.12, 0.98], rate: 6, color: '#ffb060', speed: 180 },
+      ]);
+      // camera: in the water behind a landing craft, low
+      world.camFn = (t, c) => {
+        const kk = world.dur ? Math.min(1, t / world.dur) : t / 8;
+        const e = kk * kk * (3 - 2 * kk);
+        const fl = world.flashAt(t);
+        const bob = W3.seaHeight(-10, 20, t, 0.45) * 0.5;
+        c.position.set(-12 + e * 6, 2.6 + bob + (W3.hash(Math.floor(t * 24)) - 0.5) * fl * 0.5, -62 - e * 18);
+        c.lookAt(10, 3 + B.bluff * 0.3, shore - 70);
+      };
+      return world;
+    };
+    let world = null;
+    return {
+      minDur: 7,
+      grade: { sat: 0.58, contrast: 1.15, bloom: 0.75, thresh: 0.52, htint: time === 'dawn' ? [0.04, 0.012, -0.02] : [0.012, 0.008, -0.006], stint: [0, 0.01, 0.024], ink: 0.14, exposure: 1.03 },
+      cam: () => ({}),
+      post: (t) => ({ flash: world ? Math.min(0.18, world.flashAt(t) * 0.18) : 0 }),
+      draw: (S, t, info) => {
+        world = W3.cached(key, build);
+        world.dur = info && info.dur;
+        const cv = world.render(t, S.pw, S.ph);
+        S.screen((g) => g.drawImage(cv, 0, 0, W, H));
+      },
+    };
+  }
+  K.landing = function (scene, film) {
+    return use3D() ? landing3d(scene, film) : flat(scene, film);
+  };
+  NF.KITS3D.landing = landing3d;
+})();

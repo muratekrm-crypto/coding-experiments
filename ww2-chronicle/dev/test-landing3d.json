@@ -1,0 +1,6 @@
+{"id":"1944-06","title":{"en":"Landings","tr":"Çıkarmalar"},"scenes":[
+ {"kit":"landing","params":{"beach":"normandy","time":"dawn"},"caption":{"en":"Omaha Beach","tr":"Omaha"},"lines":[]},
+ {"kit":"landing","params":{"beach":"atoll","time":"day"},"caption":{"en":"Tarawa","tr":"Tarawa"},"lines":[]},
+ {"kit":"landing","params":{"beach":"volcanic","time":"day"},"caption":{"en":"Iwo Jima","tr":"Iwo Jima"},"lines":[]},
+ {"kit":"landing","params":{"beach":"dieppe","time":"dawn"},"caption":{"en":"Dieppe, Canadians","tr":"Dieppe"},"lines":[]}
+]}
