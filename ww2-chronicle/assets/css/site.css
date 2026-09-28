@@ -223,6 +223,8 @@ details.box summary { cursor: pointer; font-family: "Courier Prime", monospace; 
 .page h1 { font-family: "Cinzel", Georgia, serif; font-weight: 600; letter-spacing: 0.05em; font-size: clamp(30px, 4.4vw, 50px); line-height: 1.1; margin: 10px 0 10px; text-wrap: balance; }
 .page .dek { font-size: 20px; color: var(--ink-2); font-style: italic; max-width: 62ch; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 26px 0; }
+.stats-src { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) { .stats-src { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .stats div { background: var(--panel); border: 1px solid var(--rule); border-radius: 3px; padding: 14px 16px; }
 .stats b { display: block; font-family: "Cinzel", Georgia, serif; font-size: 30px; font-variant-numeric: tabular-nums; }
 .stats span { font-family: "Courier Prime", monospace; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); }

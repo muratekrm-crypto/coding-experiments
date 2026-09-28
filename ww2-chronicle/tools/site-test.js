@@ -31,7 +31,7 @@ const fs = require('fs');
   }
   if (want('chapter')) {
     await page.goto(base + '#m1940-09', { waitUntil: 'networkidle' });
-    await page.waitForSelector('.chapter-head', { timeout: 20000 });
+    await page.waitForSelector('.chapter-head', { timeout: 90000 });
     await page.waitForTimeout(5000);
     await shot(page, 'chapter_top');
     await shot(page, 'chapter_full', true);

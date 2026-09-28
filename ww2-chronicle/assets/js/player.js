@@ -162,7 +162,11 @@
         .catch((e) => console.warn('poster skipped', e));
     loadImg(App.base + 'assets/img/posters/' + ch.id + '.jpg')
       .then((im) => document.body.contains(canvas) && coverImg(canvas, im))
-      .catch(live);
+      .catch(() => {
+        // no still on disk: draw one from the film once the page itself has settled
+        if (window.requestIdleCallback) requestIdleCallback(live, { timeout: 2500 });
+        else setTimeout(live, 500);
+      });
   };
   function metaFor(ch) {
     return { label: App.chapterLabel(ch, 'en'), labelTr: App.chapterLabel(ch, 'tr'), nation: 'uk' };

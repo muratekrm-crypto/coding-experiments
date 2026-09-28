@@ -509,7 +509,7 @@
       <div class="wrap page">
         <div class="crumbs mono"><a href="#home">${esc(t('navChronicle'))}</a><span>·</span><span>${esc(t('navSources'))}</span></div>
         <h1>${esc(t('sourcesTitle'))}</h1>
-        <div class="stats">
+        <div class="stats stats-src">
           <div><b>${fmt(st.sources_unique)}</b><span>${L === 'tr' ? 'benzersiz kaynak' : 'unique sources'}</span></div>
           <div><b>${fmt(st.sources_with_url)}</b><span>${L === 'tr' ? 'web adresli kaynak' : 'with a web address'}</span></div>
           <div><b>${fmt((st.sources_by_type.book || 0) + (st.sources_by_type.memoir || 0))}</b><span>${L === 'tr' ? 'kitap ve anı' : 'books and memoirs'}</span></div>
@@ -517,6 +517,7 @@
           <div><b>${fmt(L === 'tr' ? st.words_tr : st.words_en)}</b><span>${L === 'tr' ? 'kelime (bu dilde)' : 'words (this language)'}</span></div>
           <div><b>${st.films}</b><span>${L === 'tr' ? `film · ${st.film_minutes} dk` : `films · ${st.film_minutes} min`}</span></div>
           ${st.factcheck_corrections ? `<div><b>${fmt(st.factcheck_corrections)}</b><span>${L === 'tr' ? 'kayıtlı düzeltme' : 'logged corrections'}</span></div>` : ''}
+          ${st.factcheck_notes ? `<div><b>${fmt(st.factcheck_notes)}</b><span>${L === 'tr' ? 'tartışmalı nokta notu' : 'notes on disputed points'}</span></div>` : ''}
         </div>
         <div class="layout">
           <article class="prose">
