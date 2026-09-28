@@ -72,6 +72,11 @@ export async function buildGroundMaps(tiles, { yieldEvery = 40 } = {}) {
     for (let j = 1; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; F[k] = Math.max(F[k], F[k - N] * (0.965 * W[k] + 0.85 * (1 - W[k])) * (1 - smooth(fogTopOf(F[k - N]) * 0.75, fogTopOf(F[k - N]) * 1.05, H[k]))); }
     for (let j = N - 2; j >= 0; j--) for (let i = 0; i < N; i++) { const k = j * N + i; F[k] = Math.max(F[k], F[k + N] * (0.965 * W[k] + 0.85 * (1 - W[k])) * (1 - smooth(fogTopOf(F[k + N]) * 0.75, fogTopOf(F[k + N]) * 1.05, H[k]))); }
   }
+  // east of the Presidio the Bay/downtown air is warmer: the tongue thins out (downtown + East Bay mostly clear)
+  for (let i = 0; i < N; i++) {
+    const x = MAP_X0 + (i + 0.5) * CELL, k = Math.exp(-Math.max(0, x + 8000) / 6000);
+    for (let j = 0; j < N; j++) F[j * N + i] *= k;
+  }
   if (yieldEvery) await pause();
   // ---- city light: built-up fraction, box-blurred (~1.3 km) twice ----
   let G = B;

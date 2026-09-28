@@ -15,7 +15,7 @@ import * as S from './shaders.js';
 export const CLOUD_QUALITY = {
   low:    { scale: 0.25, steps: 40,  lightSteps: 3, detail: 0, octaves: 2, minStep: 60, baseSize: 64,  shadowSize: 128, maxDist: 50000,  blend: 0.14 },
   medium: { scale: 0.25, steps: 64,  lightSteps: 4, detail: 1, octaves: 3, minStep: 45, baseSize: 128, shadowSize: 256, maxDist: 70000,  blend: 0.12 },
-  high:   { scale: 0.5,  steps: 72,  lightSteps: 5, detail: 1, octaves: 3, minStep: 40, baseSize: 128, shadowSize: 256, maxDist: 90000,  blend: 0.1 },
+  high:   { scale: 0.5,  steps: 64,  lightSteps: 5, detail: 1, octaves: 3, minStep: 40, baseSize: 128, shadowSize: 256, maxDist: 90000,  blend: 0.1 },
   ultra:  { scale: 0.5,  steps: 112, lightSteps: 6, detail: 1, octaves: 4, minStep: 28, baseSize: 128, shadowSize: 512, maxDist: 120000, blend: 0.08 },
 };
 /** C's per-preset extras (WEATHER_PRESETS in core/env.js is the lead's table). */
@@ -118,7 +118,7 @@ class CloudSystem {
     const d = this.du = {
       tBase: { value: this.noise.base }, tDetail: { value: this.noise.detail }, tWeather: { value: this.noise.weather }, tMaps: { value: this.maps },
       uLayer: { value: new THREE.Vector4() }, uLayer2: { value: new THREE.Vector4() },
-      uScales: { value: new THREE.Vector4(1 / 5200, 1 / 650, 1 / 24000, 1 / 9000) },
+      uScales: { value: new THREE.Vector4(1 / 5200, 1 / 800, 1 / 24000, 1 / 9000) },
       uOffs: { value: new THREE.Vector4() }, uEvo: { value: new THREE.Vector4() }, uEvo3: { value: new THREE.Vector3() },
       uDetailScroll: { value: new THREE.Vector3() }, uFog: { value: new THREE.Vector4() },
       uMapXf: { value: new THREE.Vector4(MAP_X0, MAP_Z0, 1 / MAP_SIZE, 0) },
@@ -134,7 +134,7 @@ class CloudSystem {
       uFrame: { value: 0 }, uCirrus: { value: new THREE.Vector4() }, uCirrusDir: { value: new THREE.Vector2(1, 0) },
       uKeyTOA: { value: new THREE.Vector3(4, 4.28, 4.8) },
       uAmbTop: { value: new THREE.Vector3() }, uAmbBottom: { value: new THREE.Vector3() }, uCityGlow: { value: new THREE.Vector3() },
-      uLight: { value: new THREE.Vector4(2.2, 1.0, 0.8, -0.3) }, uLight2: { value: new THREE.Vector4(0.25, 0.6, 0.35, 0.55) },
+      uLight: { value: new THREE.Vector4(3.0, 1.0, 0.8, -0.3) }, uLight2: { value: new THREE.Vector4(0.25, 0.6, 0.35, 0.55) },
       uMarch: { value: new THREE.Vector4() }, uMarch2: { value: new THREE.Vector4() },
       uShadowXf: { value: new THREE.Vector4() }, uLightSteps: { value: 4 },
     });
@@ -211,7 +211,7 @@ class CloudSystem {
     const cover = c.cloudCover, type = smooth(0.55, 0.88, cover);
     const base = Math.max(50, c.cloudBase), top = Math.max(base + 150, c.cloudTop);
     d.uLayer.value.set(base, top, cover > 0.005 ? cover : 0, type);
-    d.uLayer2.value.set(0.036 - 0.008 * type, 0.34 - 0.12 * type, 1.5 * (1 - 0.8 * cover), 0.5 * (1 - type));
+    d.uLayer2.value.set(0.04 - 0.01 * type, 0.55 - 0.25 * type, 1.5 * (1 - 0.8 * cover), 0.5 * (1 - type));
     d.uOffs.value.set(this.offCu.x, this.offCu.y, this.offFog.x, this.offFog.y);
     const ev = this.evo;
     d.uEvo.value.set(ev * 1.1e-6, ev * -0.6e-6, ev * -2.2e-6, ev * 1.4e-6);

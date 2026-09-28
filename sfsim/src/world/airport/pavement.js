@@ -236,7 +236,7 @@ void main() {
   #include <logdepthbuf_fragment>
   float a = vAux.x, t = vAux.y; int id = int(vAux.z + 0.5);
   vec2 fw = max(fwidth(vAux.xy), vec2(1e-4));
-  vec3 Y = vec3(0.70, 0.46, 0.025), K = vec3(0.025), Wt = vec3(0.75), R = vec3(0.55, 0.04, 0.03);
+  vec3 Y = vec3(0.80, 0.40, 0.015), K = vec3(0.025), Wt = vec3(0.75), R = vec3(0.55, 0.04, 0.03);
   vec3 col = Y; float cov = 0.0, blk = 0.0;
   if (id == 1) { cov = box1(t, -0.076, 0.076, fw.y); }                                                  // solid yellow CL
   else if (id == 51) { cov = box1(t, -0.076, 0.076, fw.y); blk = box1(t, -0.23, 0.23, fw.y); }            // CL + black border

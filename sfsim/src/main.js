@@ -71,17 +71,22 @@ async function boot() {
   const pWarm = stage('warmup');
   engine.startFlight = startFlight;
   const defaults = { aircraft: params.aircraft || 'c172p', spawn: params.spawn || 'sfo-01r', time: params.time ?? 17.25, weather: params.weather || 'fewClouds', camera: params.camera || 'chase' };
+  sim.bootSub = 'warm-startFlight';
   await startFlight(defaults, { silent: true });
   engine.setPaused(true);
+  sim.bootSub = 'warm-frames';
   engine.start();
   for (let i = 0; i < 4; i++) { pWarm(i / 4, 'shaders'); await nextFrame(); }
+  sim.bootSub = 'warm-compile';
   try { engine.renderer.compile(engine.scene, engine.camera); } catch (e) { console.warn('[main] compile warm-up failed', e); }
+  sim.bootSub = 'menu';
   pWarm(1, 'ready');
   loading.hide();
   sim.phase = 'menu';
   if (params.autostart || !engine.ui?.showMainMenu) await startFlight(defaults);
   else await startFlight({ ...defaults, ...(await engine.ui.showMainMenu(defaults)) });
   if (params.paused) engine.setPaused(true);
+  sim.bootSub = 'final-frames';
   for (let i = 0; i < 3; i++) await nextFrame();
   sim.ready = true; sim.phase = 'flying'; engine.ready = true;
   sim.bootLog.push({ stage: 'ready', t: Math.round(performance.now() - t0) });
@@ -95,13 +100,16 @@ async function startFlight(opts, { silent = false } = {}) {
   if (opts.weather) engine.clouds?.setWeather?.(opts.weather);
   const spawn = resolveSpawn(engine, opts.spawn);
   engine.currentFlight = { ...opts, spawn };
+  sim.flightSub = 'aircraft.spawn';
   if (engine.aircraft?.spawn) await engine.aircraft.spawn(opts.aircraft, spawn);
+  sim.flightSub = 'camera';
   engine.cameraRig?.setMode?.(opts.camera || 'chase', { instant: true });
   if (params.pos) {
     const pos = new THREE.Vector3(...params.pos), look = params.look ? new THREE.Vector3(...params.look) : null;
     if (engine.cameraRig?.setFree) engine.cameraRig.setFree(pos, look); else { engine.camera.position.copy(pos); if (look) engine.camera.lookAt(look); }
   }
   engine.events.emit('spawn', { ...opts, spawn, silent });
+  sim.flightSub = 'done';
   if (!silent) engine.setPaused(false);
 }
 

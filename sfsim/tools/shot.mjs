@@ -40,6 +40,16 @@ try {
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   page.on('console', (m) => { const t = m.type(); if (t === 'error' || t === 'warning' || (!quiet && t === 'log')) lines.push(`[${t}] ${m.text()}`.slice(0, 600)); });
   page.on('pageerror', (e) => lines.push(`[pageerror] ${e.message}\n${(e.stack || '').split('\n').slice(0, 4).join('\n')}`));
+  const inflight = new Map();
+  page.on('request', (r) => inflight.set(r, Date.now()));
+  page.on('requestfinished', (r) => inflight.delete(r));
+  page.on('requestfailed', (r) => { lines.push(`[requestfailed] ${r.url().slice(-80)} ${r.failure()?.errorText}`); inflight.delete(r); });
+  summary._diag = async () => {
+    const now = Date.now();
+    const pending = [...inflight].map(([r, t]) => `${Math.round((now - t) / 1000)}s ${r.url().replace(/^https?:\/\/[^/]+/, '')}`).slice(0, 20);
+    const state = await Promise.race([page.evaluate(() => { const s = window.__sim, e = s?.engine; return { phase: s?.phase, bootStage: s?.bootStage, bootSub: s?.bootSub, flightSub: s?.flightSub, frame: e?.time.frame, aircraftReady: e?.aircraft?.ready, terrainPending: e?.terrain?.pending, errors: e?.errors?.slice(0, 5) }; }), new Promise((r) => setTimeout(() => r('main thread unresponsive (8 s)'), 8000))]).catch((err) => String(err));
+    return { pendingRequests: pending, state };
+  };
   const t0 = Date.now();
   await page.goto(`http://127.0.0.1:${server.port}${url.startsWith('/') ? url : '/' + url}`, { waitUntil: 'load', timeout });
   await page.waitForFunction((ph) => window.__sim && (window.__sim.ready || window.__sim.phase === 'error' || (ph && window.__sim.phase === ph)), waitPhase || null, { timeout, polling: 500 });
@@ -63,5 +73,5 @@ try {
       systems: e.systems.map((x) => x.name), camera: e.camera.position.toArray().map((v) => Math.round(v)) };
   }));
   summary.ok = summary.ready && !summary.loadErrors?.length && !summary.engineErrors?.length;
-} catch (err) { summary.error = String(err?.message || err); }
-finally { summary.console = [...new Set(lines)].slice(0, 60); console.log(JSON.stringify(summary, null, 2)); await browser.close(); await server.close(); release(); }
+} catch (err) { summary.error = String(err?.message || err); try { summary.stall = await summary._diag(); } catch { /**/ } }
+finally { delete summary._diag; summary.console = [...new Set(lines)].slice(0, 60); console.log(JSON.stringify(summary, null, 2)); await browser.close(); await server.close(); release(); }

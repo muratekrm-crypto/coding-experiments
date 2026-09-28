@@ -21,7 +21,7 @@ export function layoutRunwayLights(set, rw, ground, { koak = false, piers = null
   const dirA = [-fr.fx, 0, -fr.fz];   // faces observers landing from A (they are on the A side)
   const DA = fr.A.displaced || 0, DB = fr.B.displaced || 0;
   const inst = !koak || true;
-  const day = koak ? 0.0 : 0.22;
+  const day = koak ? 0.0 : 0.15;
   // edge lights (HIRL), both sides, ~60 m
   const n = Math.max(2, Math.round(L / 60));
   for (let i = 0; i <= n; i++) {
@@ -77,7 +77,7 @@ export function layoutApproach(set, rw, which, ground, isWater, structures, { ko
   const T = { x: ef.x + ef.fx * ef.D, z: ef.z + ef.fz * ef.D };
   const Ty = ef.e.y ?? ground(T.x, T.z);
   const toApp = [-ef.fx, 0, -ef.fz];
-  const day = koak ? 0 : 0.45;
+  const day = koak ? 0 : 0.2;
   const pos = (s, t, h = 0.6) => {
     const x = T.x - ef.fx * s + ef.rx * t, z = T.z - ef.fz * s + ef.rz * t;
     const g = ground(x, z), water = isWater(x, z) || g < Ty - 1.2;
@@ -87,7 +87,7 @@ export function layoutApproach(set, rw, which, ground, isWater, structures, { ko
     for (let k = 0; k < nl; k++) { const t = nl === 1 ? t0 : t0 + ((t1 - t0) * k) / (nl - 1); const p = pos(s, t); set.add(p, toApp, col, I, undefined, 0, { size: 0.55, beam: 4, day, ...opt }); }
   };
   const station = (s, halfW = 2.1) => { bar(s, -halfW, halfW, 5, COL.alsWhite, 110); const p = pos(s, 0, 0); structures?.push({ x: p[0], z: p[2], y: p[1], water: p[3], s, halfW, fx: ef.fx, fz: ef.fz, rx: ef.rx, rz: ef.rz }); };
-  const flashers = (s0, s1, step) => { const list = []; for (let s = s1; s >= s0 - 0.1; s -= step) list.push(s); list.forEach((s, i) => set.add(pos(s, 0, 1.1), toApp, COL.strobe, 260, undefined, 0, { size: 0.7, mode: 1, a: i / (list.length * 2 + 2), b: 2, beam: 6, day: 0.8 })); };
+  const flashers = (s0, s1, step) => { const list = []; for (let s = s1; s >= s0 - 0.1; s -= step) list.push(s); list.forEach((s, i) => set.add(pos(s, 0, 1.1), toApp, COL.strobe, 260, undefined, 0, { size: 0.7, mode: 1, a: i / (list.length * 2 + 2), b: 2, beam: 6, day: 0.4 })); };
   const sq = code;
   if (sq === 1 || sq === 2) {          // ALSF-1 / ALSF-2: 2400 ft
     for (let s = 100; s <= 2400; s += 100) station(s * FT);
@@ -144,12 +144,12 @@ export function layoutPapi(set, vis, runways, ground) {
       const offs = [0.5, 0.1667, -0.1667, -0.5];
       for (let k = 0; k < 4; k++) {
         const o = (1.5 - k) * 9, x = p.x + tx * o, z = p.z + tz * o;
-        set.add([x, ground(x, z) + 0.9, z], toApp, COL.white, 190, COL.red, 170, { size: 1.0, mode: 2, a: gs + (offs[k] * Math.PI) / 180, beam: 6, day: 1.0 });
+        set.add([x, ground(x, z) + 0.9, z], toApp, COL.white, 120, COL.red, 110, { size: 1.0, mode: 2, a: gs + (offs[k] * Math.PI) / 180, beam: 6, day: 0.4 });
       }
     } else if (p.type === 1) {
       for (const [ds, off] of [[-75, -0.5], [75, 0.5]]) for (let k = 0; k < 3; k++) {
         const x = p.x + ef.fx * ds + tx * (k - 1) * 3, z = p.z + ef.fz * ds + tz * (k - 1) * 3;
-        set.add([x, ground(x, z) + 0.9, z], toApp, COL.white, 170, COL.red, 150, { size: 0.9, mode: 2, a: gs + (off * Math.PI) / 180, beam: 6, day: 1.0 });
+        set.add([x, ground(x, z) + 0.9, z], toApp, COL.white, 110, COL.red, 100, { size: 0.9, mode: 2, a: gs + (off * Math.PI) / 180, beam: 6, day: 0.4 });
       }
     }
   }

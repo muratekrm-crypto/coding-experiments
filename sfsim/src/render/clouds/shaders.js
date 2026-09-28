@@ -34,7 +34,7 @@ vec2 cloudCoverage(vec2 q) {
   vec4 wa = texture(tWeather, q * uScales.z + uEvo.xy);
   vec4 wb = texture(tWeather, q * uScales.w + uEvo.zw);
   float n = wa.r * 0.6 + wb.g * 0.4;
-  float cov = clamp(uLayer.z * 0.9 + (n - 0.5) * uLayer2.z, 0.0, 1.0);
+  float cov = clamp(uLayer.z * 1.05 + (n - 0.5) * uLayer2.z, 0.0, 1.0);
   return vec2(cov, uLayer.y - (uLayer.y - uLayer.x) * uLayer2.w * (1.0 - wb.a));
 }
 float cloudShape(vec3 p, vec2 cv, bool hi, out float hf) {
@@ -45,10 +45,13 @@ float cloudShape(vec3 p, vec2 cv, bool hi, out float hf) {
   vec2 q = p.xz - uOffs.xy;
   vec3 pq = vec3(q.x, p.y, q.y);
   float base = texture(tBase, (pq + uEvo3) * uScales.x).r;
-  float cells = remap01(base, 1.0 - cv.x, 1.0);
+  if (base <= 1.0 - cv.x) return 0.0;
+  // second, 3.1x octave carves turrets / concavities into the single-cell blobs (cumulus look)
+  float base2 = texture(tBase, (pq + uEvo3) * (uScales.x * 3.1) + vec3(0.37, 0.11, 0.73)).r;
+  float cells = remap01(base - (1.0 - base2) * 0.22 * (1.0 - 0.6 * uLayer.w), 1.0 - cv.x, 1.0);
   if (cells <= 0.0) return 0.0;
   // cumulus: flat base, dome top (a cell of strength c reaches hf ~ c/0.85); stratocumulus: flatter, fuller deck
-  float cu = smoothstep(0.0, 0.05, hf) * clamp((cells - hf * 0.85) * 3.0, 0.0, 1.0);
+  float cu = smoothstep(0.0, 0.05, hf) * clamp((cells - hf * 0.8) * 1.6, 0.0, 1.0);
   float sc = smoothstep(0.0, 0.14, hf) * clamp((cells + 0.35 - hf) * 2.2, 0.0, 1.0);
   float s = mix(cu, sc, uLayer.w);
   if (s <= 0.0) return 0.0;
@@ -56,6 +59,7 @@ float cloudShape(vec3 p, vec2 cv, bool hi, out float hf) {
     float dn = texture(tDetail, (pq + uDetailScroll) * uScales.y).r;
     float m = mix(dn, 1.0 - dn, clamp(hf * 4.0, 0.0, 1.0));
     s = remap01(s, m * uLayer2.y, 1.0);
+    s *= s * (3.0 - 2.0 * s);   // sharper billow edges
   }
   return s * uLayer2.x;
 }
@@ -188,7 +192,8 @@ void main() {
     if (sig <= 1e-6) continue;
     float tau = lightDepth(p, cv, pres, fg > 0.5);
     float sh = 1.0;
-    if (uShadowXf.w > 0.0 && p.y < uLayer.x) sh = texture(tShadow, (p.xz - uShadowXf.xy) * uShadowXf.z + 0.5).r;
+    // cumulus shadow on the fog deck (lateral multiple scattering keeps shadowed fog at >= 30 %)
+    if (uShadowXf.w > 0.0 && p.y < uLayer.x) sh = mix(0.3, 1.0, texture(tShadow, (p.xz - uShadowXf.xy) * uShadowXf.z + 0.5).r);
     vec3 Ek = uKeyTOA * atmTransmittanceToward(p, uKeyDir) * sh;
     float a = uLight2.z, b = uLight2.w;
     float ms = ph0 * exp(-tau) + b * ph1 * exp(-tau * a);

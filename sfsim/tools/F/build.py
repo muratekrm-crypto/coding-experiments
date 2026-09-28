@@ -118,8 +118,10 @@ def main():
         for li, pts in merge_runs(segs, 2):
             light_lines.append({'l': li, 'pts': flat(pts)})
 
-    signs, socks, startups, beacon, tower = [], [], [], None, None
+    signs, socks, startups, beacon, tower, pav_hdg = [], [], [], None, None, {}
     for p in rows:
+        if p[0] == '110' and len(p) > 4:
+            pav_hdg[' '.join(p[4:])] = float(p[3])
         if p[0] == '20':
             v = xz(p[1], p[2]); sides = parse_sign(' '.join(p[6:]))
             signs.append({'x': round(float(v[0]), 2), 'z': round(float(v[1]), 2), 'hdg': float(p[3]), 'size': int(p[5]), 'front': sides[0], 'back': sides[1]})
@@ -220,7 +222,7 @@ def main():
 
     out = {'version': 1, 'icao': 'KSFO', 'source': 'apt.dat 1000 (X-Plane Scenery Gateway via FlightGear fgdata, GPL-2.0); gates: Overture Maps / OpenStreetMap (ODbL)',
            'lines': lines, 'lightLines': light_lines, 'signs': signs, 'windsocks': socks, 'beacon': beacon, 'tower': tower,
-           'startups': startups, 'stands': kept, 'taxi': taxi}
+           'startups': startups, 'stands': kept, 'taxi': taxi, 'pavementHeadings': pav_hdg}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w') as f: json.dump(out, f, separators=(',', ':'))
     print(f'lines {len(lines)} lightLines {len(light_lines)} signs {len(signs)} socks {len(socks)} stands {len(kept)} '

@@ -62,36 +62,39 @@ export async function buildObjects(engine, { airport, fdata, ground, isWater, gr
   }
 
   // ---------------------------------------------------------------- control tower (2016 SFO ATCT, ~67 m)
+  // The 2016 SFO ATCT stands between T1 and T2 (LiDAR: 71 m antenna peak at -327, 12109; the apt.dat tower
+  // viewpoint is the old T2 tower). Move the viewpoint (read by H's tower camera) into the new cab.
+  const TOWER = { x: -335.1, z: 12109.6 };
   const tw = airport.tower;
+  if (tw) { const g = ground(TOWER.x, TOWER.z); Object.assign(tw, { x: TOWER.x, z: TOWER.z, ground: g, y: g + 61 }); }
   if (tw) {
     const g0 = tw.ground ?? ground(tw.x, tw.z), eye = tw.y ?? g0 + 61;
-    const cab0 = eye - 3.2, cab1 = eye + 3.8, H = cab1 + 2.6 - g0;
+    const cab0 = eye - 4.0, cab1 = eye + 3.5, H = 71;
     // shaft: lathe profile (radius, height above ground) — slim waist, flaring "torch" under the cab
-    const prof = [[5.2, 0], [4.6, 6], [3.9, 14], [3.6, 24], [3.7, 34], [4.4, cab0 - g0 - 14], [5.8, cab0 - g0 - 7], [7.2, cab0 - g0 - 2.2], [7.6, cab0 - g0 - 0.6], [7.8, cab0 - g0]];
+    const prof = [[5.6, 0], [4.9, 6], [4.2, 14], [3.9, 24], [4.0, 34], [4.9, cab0 - g0 - 14], [6.6, cab0 - g0 - 7], [8.6, cab0 - g0 - 2.2], [9.3, cab0 - g0 - 0.6], [9.6, cab0 - g0]];
     const shaftGeo = new THREE.LatheGeometry(prof.map(([r, h]) => new THREE.Vector2(r, h)), 24);
     const shaftMat = new THREE.MeshStandardMaterial({ color: 0xdedbd3, roughness: 0.55, metalness: 0.05 });
     const shaft = new THREE.Mesh(shaftGeo, shaftMat); shaft.position.set(tw.x, g0, tw.z); shaft.castShadow = shaft.receiveShadow = true; shaft.name = 'tower-shaft';
     // fins that twist up the shaft (the tower's vertical "torch" ribs)
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2;
-      boxes.add([tw.x + Math.sin(a) * 4.3, g0 + 22, tw.z + Math.cos(a) * 4.3], [0.5, 40, 1.6], a, 0xc8c4bb);
+      boxes.add([tw.x + Math.sin(a) * 4.6, g0 + 22, tw.z + Math.cos(a) * 4.6], [0.5, 40, 1.6], a, 0xc8c4bb);
     }
-    const cabGeo = new THREE.CylinderGeometry(8.3, 7.6, cab1 - cab0, 16, 1, true);
+    const cabGeo = new THREE.CylinderGeometry(10.3, 9.6, cab1 - cab0, 16, 1, true);
     const cabMat = new THREE.MeshStandardMaterial({ color: 0x223038, roughness: 0.06, metalness: 0.6, emissive: 0x2a3d44, emissiveIntensity: 0, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.FrontSide });
     const cab = new THREE.Mesh(cabGeo, cabMat); cab.position.set(tw.x, (cab0 + cab1) / 2, tw.z); cab.name = 'tower-cab'; cab.renderOrder = 20;
-    const roofGeo = new THREE.CylinderGeometry(9.6, 8.6, 1.6, 16);
+    const roofGeo = new THREE.CylinderGeometry(11.6, 10.4, 1.6, 16);
     const roof = new THREE.Mesh(roofGeo, shaftMat); roof.position.set(tw.x, cab1 + 0.8, tw.z); roof.castShadow = true; roof.name = 'tower-roof';
-    const floor = new THREE.Mesh(new THREE.CylinderGeometry(8.4, 8.4, 0.6, 16), shaftMat); floor.position.set(tw.x, cab0 - 0.3, tw.z);
+    const floor = new THREE.Mesh(new THREE.CylinderGeometry(9.7, 9.7, 0.6, 16), shaftMat); floor.position.set(tw.x, cab0 - 0.3, tw.z);
     // mullions
-    for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2 + Math.PI / 16; boxes.add([tw.x + Math.sin(a) * 8.0, (cab0 + cab1) / 2, tw.z + Math.cos(a) * 8.0], [0.18, cab1 - cab0, 0.25], a, 0x2b2d30); }
-    cyls.add([tw.x, cab1 + 1.6 + 4, tw.z], [0.25, 8, 0.25], 0, 0xd0d0d0);                  // antenna mast
+    for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2 + Math.PI / 16; boxes.add([tw.x + Math.sin(a) * 9.9, (cab0 + cab1) / 2, tw.z + Math.cos(a) * 9.9], [0.18, cab1 - cab0, 0.25], a, 0x2b2d30); }
+    cyls.add([tw.x, (cab1 + 1.6 + g0 + H) / 2, tw.z], [0.25, g0 + H - cab1 - 1.6, 0.25], 0, 0xd0d0d0);                  // antenna mast
     boxes.add([tw.x, cab1 + 2.2, tw.z], [4, 1.2, 4], 0, 0x9a9a9a);                           // roof equipment
-    boxes.add([tw.x + 12, g0 + 6, tw.z + 4], [22, 12, 26], 0.3, 0xcfcac0);                   // base building
-    lights.add([tw.x, cab1 + 9.7, tw.z], null, COL.red, 110, undefined, 0, { size: 0.5, mode: 5, a: 0, b: 0.5, day: 1.0 });
+    lights.add([tw.x, g0 + H + 0.2, tw.z], null, COL.red, 110, undefined, 0, { size: 0.5, mode: 5, a: 0, b: 0.5, day: 1.0 });
     for (const m of [shaft, cab, roof, floor]) { group.add(m); out.meshes.push(m); }
     updaters.push(() => { cabMat.emissiveIntensity = 0.6 * engine.env.nightFactor; });
-    engine.world.addBuildingExclusion({ x: tw.x, z: tw.z, radius: 14 });
-    engine.world.addCollider({ name: 'SFO tower', type: 'capsule', a: new THREE.Vector3(tw.x, g0, tw.z), b: new THREE.Vector3(tw.x, g0 + H, tw.z), radius: 7 });
+    engine.world.addBuildingExclusion({ x: tw.x, z: tw.z, radius: 16 });
+    engine.world.addCollider({ name: 'SFO tower', type: 'capsule', a: new THREE.Vector3(tw.x, g0, tw.z), b: new THREE.Vector3(tw.x, g0 + H, tw.z), radius: 9 });
   }
 
   // ---------------------------------------------------------------- jet bridges
@@ -128,7 +131,7 @@ export async function buildObjects(engine, { airport, fdata, ground, isWater, gr
     const cv = document.createElement('canvas'); cv.width = 64; cv.height = 8;
     const c2 = cv.getContext('2d'); for (let i = 0; i < 5; i++) { c2.fillStyle = i % 2 ? '#f2f2f2' : '#ff5a12'; c2.fillRect((i * 64) / 5, 0, 64 / 5 + 1, 8); }
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-    const geo = new THREE.CylinderGeometry(0.45, 0.22, 3.6, 12, 4, true); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, -1.8);
+    const geo = new THREE.CylinderGeometry(0.22, 0.45, 3.6, 12, 4, true); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, -1.8);
     // UV: along the sock = u
     const uvs = geo.attributes.uv, p = geo.attributes.position; for (let i = 0; i < uvs.count; i++) uvs.setXY(i, -p.getZ(i) / 3.6, uvs.getY(i));
     const mat = new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.8, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0 });
