@@ -89,7 +89,7 @@ Shots in `shots/M/`.
 ## Screenshots (shots/M/)
 `c172p_02_front34`, `c172p_04_nose` (prop disc), `c172p_09_cockpit`, `a320_01_front34`, `a320_05_cockpit` (PFD/ND/E/WD/SD/ISIS),
 `a320_06_night` (landing/taxi pools, beacon/strobes), `f16_01_rear34_ab` (afterburner), `f16_02_cockpit` (HUD/MFD),
-`int_a320_chase` (full sim with P/R/H: `ok: true`). Integration: `/?autostart=1&test=1&only=none&aircraft=a320&camera=chase`
+`a320_07_night_chase` + `a320_08_night_cockpit` (glare fix), `int_a320_chase` / `int_f16_cockpit` (full sim: `ok: true`). Integration: `/?autostart=1&test=1&only=none&aircraft=a320&camera=chase`
 → ok: true (196 draw calls incl. shadows).
 
 ## Lights (lights.js)
