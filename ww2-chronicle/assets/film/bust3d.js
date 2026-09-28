@@ -29,12 +29,16 @@
       }),
       fetch(abs('assets/film/heads/body.json')).then((r) => r.json()).catch(() => null),
       fetch(abs('assets/film/heads/body.bin')).then((r) => r.arrayBuffer()).catch(() => null),
+      fetch(abs('assets/film/heads/body_hi.json')).then((r) => r.json()).catch(() => null),
+      fetch(abs('assets/film/heads/body_hi.bin')).then((r) => r.arrayBuffer()).catch(() => null),
     ])
-      .then(([mod, meta, buf, eyeImg, bodyMeta, bodyBuf]) => {
+      .then(([mod, meta, buf, eyeImg, bodyMeta, bodyBuf, hiMeta, hiBuf]) => {
         THREE = mod;
         DATA = unpack(meta, buf);
         DATA.eyeImg = eyeImg;
         if (bodyMeta && bodyBuf) B3.body = { meta: bodyMeta, buf: bodyBuf };
+        // a denser body for the few people seen up close in rooms
+        if (hiMeta && hiBuf) B3.bodyHi = { meta: hiMeta, buf: hiBuf };
         setup();
         B3.ready = true;
       })
@@ -252,25 +256,54 @@
   }
   function clothMaterial() {
     return new THREE.ShaderMaterial({
-      uniforms: Object.assign(lightUniforms(), { uCloth: { value: new THREE.Color('#2a2a2e') }, uWeave: { value: 1 }, uSheen: { value: 0.35 } }),
+      uniforms: Object.assign(lightUniforms(), { uCloth: { value: new THREE.Color('#2a2a2e') }, uWeave: { value: 1 }, uSheen: { value: 0.35 }, uFold: { value: 1 } }),
       vertexShader: COMMON_V,
       fragmentShader: `
         ${NOISE}
         ${LIGHT_F}
-        uniform vec3 uCloth; uniform float uWeave; uniform float uSheen;
+        uniform vec3 uCloth; uniform float uWeave; uniform float uSheen; uniform float uFold;
         varying vec3 vW; varying vec3 vN; varying vec3 vO; varying float vCav; varying vec4 vL;
+        // fold relief (base space, dm): stress folds from the armpits, drape below the chest,
+        // bunching on the sleeves, and a soft undulation everywhere
+        float foldH(vec3 p){
+          float nz = fbm3(p * 1.3);
+          float h = (nz - 0.5) * 0.7;
+          float ax = abs(p.x);
+          // stress folds fanning from the armpit (|x| 1.52, y 4.7) across the front of the chest
+          vec2 d = vec2(1.52 - ax, p.y - 4.7);
+          float r = length(d);
+          float ang = atan(d.y, d.x);
+          float wA = smoothstep(1.05, 0.4, r) * smoothstep(0.1, 0.32, r) * smoothstep(0.2, 0.6, p.z) * smoothstep(-1.2, -0.2, ang) * smoothstep(1.3, 0.5, ang);
+          h += wA * (1.0 - abs(sin(ang * 7.0 + nz * 2.0 + r * 1.5))) * 0.9;
+          // drape: soft vertical folds below the chest
+          float below = smoothstep(4.35, 3.8, p.y) * smoothstep(1.35, 1.0, ax) * smoothstep(0.1, 0.5, p.z);
+          h += below * (1.0 - abs(sin(p.x * 3.4 + nz * 2.4))) * 0.7;
+          // sleeves: soft, irregular bunching across the upper arm (arm axis runs down and out)
+          float s2 = dot(vec2(ax - 1.6, 5.3 - p.y), vec2(0.54, 0.84));
+          float arm = smoothstep(1.5, 1.8, ax);
+          float nz2 = fbm3(p * 3.1 + vec3(4.0));
+          h += arm * (1.0 - abs(sin(s2 * (4.5 + 3.0 * nz2) + nz * 5.0))) * 0.45 * smoothstep(0.3, 0.7, nz2);
+          return h;
+        }
+        vec3 bumpN(vec3 N, vec3 P, float h){
+          vec3 dpx = dFdx(P), dpy = dFdy(P);
+          float dhx = dFdx(h), dhy = dFdy(h);
+          vec3 r1 = cross(dpy, N), r2 = cross(N, dpx);
+          float det = dot(dpx, r1);
+          vec3 g = sign(det) * (dhx * r1 + dhy * r2);
+          return normalize(abs(det) * N - g);
+        }
         void main(){
           vec3 V = normalize(uCam - vW);
           vec3 N = normalize(vN);
           if (!gl_FrontFacing) N = -N;
-          // tailored cloth: a fine weave and twill, soft drape, only gentle creases
-          float w = vnoise(vO * vec3(150.0, 15.0, 150.0)) * 0.5 + vnoise(vO * vec3(15.0, 150.0, 15.0)) * 0.5;
+          // wool cloth: weave, fold relief (bump from screen derivatives) and occlusion in the folds
+          float w = vnoise(vO * vec3(40.0, 4.0, 40.0)) * 0.5 + vnoise(vO * vec3(4.0, 40.0, 4.0)) * 0.5;
           float twill = sin(dot(vO, vec3(70.0, 70.0, 30.0))) * 0.5 + 0.5;
-          float folds = fbm3(vO * 1.4);
-          vec3 fg = vec3(fbm3(vO * 2.0 + vec3(5.0)), fbm3(vO * 2.0 + vec3(9.0)), fbm3(vO * 2.0 + vec3(13.0))) - 0.5;
-          float crease = pow(abs(sin(dot(vO, vec3(2.6, 3.4, 0.7)) + folds * 4.0)), 12.0);
-          N = normalize(N + fg * 0.16 + (vec3(folds) - 0.5) * 0.08 - N * crease * 0.1);
-          vec3 alb = uCloth * (0.9 + 0.14 * w * uWeave + 0.05 * twill * uWeave) * (0.95 + 0.07 * folds) * (1.0 - crease * 0.1);
+          float fh = foldH(vO);
+          N = bumpN(N, vW, fh * 0.04 * uFold);
+          float occl = mix(0.72, 1.0, smoothstep(0.0, 0.9, fh + 0.35));
+          vec3 alb = uCloth * (0.9 + 0.12 * w * uWeave + 0.04 * twill * uWeave) * occl;
           float nl = dot(N, uKeyDir);
           float sh = shadowAt(vL, nl) * spotF(vW);
           float diff = mix(clamp((nl + 0.2) / 1.2, 0.0, 1.0), smoothstep(0.0, 0.15, nl), uCrisp) * mix(0.1, 1.0, sh);

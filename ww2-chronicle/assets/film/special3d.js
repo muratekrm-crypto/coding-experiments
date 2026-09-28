@@ -1191,5 +1191,6 @@
   };
   NF.KITS3D = NF.KITS3D || {};
   NF.KITS3D.flag = true;
-  NF.SPECIAL3D = { flagWorld, flagPole, baseWorld, stoneMat };
+  const ready3 = (fn) => (...a) => ((T = W3.T()), fn(...a));
+  NF.SPECIAL3D = { flagWorld, flagPole, baseWorld, stoneMat, locomotive: ready3(locomotive), coach: ready3(coach), wagonLits: ready3(wagonLits), track: ready3(track) };
 })();

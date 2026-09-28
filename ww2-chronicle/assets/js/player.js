@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const App = window.App;
-  const ENGINE = ['core', 'stage', 'post', 'fx', 'figures', 'props', 'sets', 'bust', 'bust3d', 'bust3d_style', 'shots', 'kits', 'kits2', 'kits3', 'world3d', 'people3d', 'sea3d', 'air3d', 'kits3d', 'docs3d', 'street3d', 'special3d', 'map', 'film'];
+  const ENGINE = ['core', 'stage', 'post', 'fx', 'figures', 'props', 'sets', 'bust', 'bust3d', 'bust3d_style', 'shots', 'kits', 'kits2', 'kits3', 'world3d', 'people3d', 'sea3d', 'air3d', 'kits3d', 'docs3d', 'street3d', 'special3d', 'memorial3d', 'conf3d', 'voice3d', 'skysea3d', 'map', 'film'];
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let enginePromise = null;
 
@@ -69,9 +69,38 @@
     title: { en: 'The Blitz', tr: 'Blitz' },
     scenes: [{ kit: 'city', params: { city: 'london', state: 'burning' }, lines: [] }],
   };
+  // pre-rendered stills (tools/stills.js): cheaper than building a 3D world on page load
+  function loadImg(src) {
+    return new Promise((res, rej) => {
+      const im = new Image();
+      im.decoding = 'async';
+      im.onload = () => res(im);
+      im.onerror = rej;
+      im.src = src;
+    });
+  }
+  function coverImg(target, im) {
+    const w = target.clientWidth || 800, h = target.clientHeight || 335;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    target.width = Math.round(w * dpr);
+    target.height = Math.round(h * dpr);
+    const g = target.getContext('2d');
+    const sr = im.naturalWidth / im.naturalHeight, tr = target.width / target.height;
+    let sw = im.naturalWidth, sh = im.naturalHeight, sx = 0, sy = 0;
+    if (tr > sr) {
+      sh = sw / tr;
+      sy = (im.naturalHeight - sh) / 2;
+    } else {
+      sw = sh * tr;
+      sx = (im.naturalWidth - sw) / 2;
+    }
+    g.drawImage(im, sx, sy, sw, sh, 0, 0, target.width, target.height);
+  }
+  const HERO_STILLS = 4;
   App.renderHero = function (canvas) {
     if (!canvas) return;
-    const go = () =>
+    const box = canvas.parentNode;
+    const live = () =>
       App.loadEngine()
         .then(() => {
           if (!document.body.contains(canvas)) return;
@@ -79,21 +108,61 @@
           drawStill(canvas, film, NF.TITLE_DUR + 3.6, App.lang);
         })
         .catch((e) => console.warn('hero render skipped', e));
-    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 });
-    else setTimeout(go, 300);
+    // a slow cross-fade through stills from the films; the live render only if they are missing
+    loadImg(App.base + 'assets/img/hero/1.jpg')
+      .then((im) => {
+        if (!document.body.contains(canvas)) return;
+        coverImg(canvas, im);
+        canvas.classList.add('hero-still');
+        const t0 = performance.now();
+        if (reduced || !box) return;
+        let n = 1;
+        const cycle = () => {
+          if (!document.body.contains(canvas)) return;
+          n = (n % HERO_STILLS) + 1;
+          loadImg(App.base + 'assets/img/hero/' + n + '.jpg')
+            .then((im2) => {
+              if (!document.body.contains(canvas)) return;
+              const c2 = canvas.cloneNode();
+              c2.removeAttribute('id');
+              c2.style.opacity = '0';
+              // keep the slow drift of both layers in step
+              c2.style.animationDelay = -((performance.now() - t0) / 1000) + 's';
+              box.insertBefore(c2, canvas.nextSibling);
+              coverImg(c2, im2);
+              requestAnimationFrame(() => (c2.style.opacity = ''));
+              setTimeout(() => {
+                if (!document.body.contains(canvas)) return;
+                coverImg(canvas, im2);
+                c2.remove();
+                setTimeout(cycle, 7000);
+              }, 2600);
+            })
+            .catch(() => {});
+        };
+        setTimeout(cycle, 7000);
+      })
+      .catch(() => {
+        if (window.requestIdleCallback) requestIdleCallback(live, { timeout: 1500 });
+        else setTimeout(live, 300);
+      });
   };
   App.renderPoster = function (canvas, brief, ch) {
     if (!canvas || !brief || !brief.scenes || !brief.scenes.length) return;
-    App.loadEngine()
-      .then(() => {
-        if (!document.body.contains(canvas)) return;
-        const film = new NF.Film(brief, metaFor(ch));
-        // poster: the first dramatic scene (not the map or a document insert)
-        const flat = { map: 1, telegram: 1 };
-        const s0 = film.scenes.find((s) => !flat[s.sc.kit]) || film.scenes[0];
-        drawStill(canvas, film, s0.start + s0.dur * 0.45, App.lang);
-      })
-      .catch((e) => console.warn('poster skipped', e));
+    const live = () =>
+      App.loadEngine()
+        .then(() => {
+          if (!document.body.contains(canvas)) return;
+          const film = new NF.Film(brief, metaFor(ch));
+          // poster: the first dramatic scene (not the map or a document insert)
+          const flat = { map: 1, telegram: 1 };
+          const s0 = film.scenes.find((s) => !flat[s.sc.kit]) || film.scenes[0];
+          drawStill(canvas, film, s0.start + s0.dur * 0.45, App.lang);
+        })
+        .catch((e) => console.warn('poster skipped', e));
+    loadImg(App.base + 'assets/img/posters/' + ch.id + '.jpg')
+      .then((im) => document.body.contains(canvas) && coverImg(canvas, im))
+      .catch(live);
   };
   function metaFor(ch) {
     return { label: App.chapterLabel(ch, 'en'), labelTr: App.chapterLabel(ch, 'tr'), nation: 'uk' };

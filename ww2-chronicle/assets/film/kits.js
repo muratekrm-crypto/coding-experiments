@@ -525,7 +525,7 @@
           g.restore();
         });
       }
-      NF.shots.bust(S, t, { who: L.id, face, u: 300, key: { color: room.light, side: roomKey === 'bunker' ? 'front' : 'front', amt: night ? 0.85 : 1 }, backColor: '#8fa6c8', speaking: speaking(info, L.id), seed: seed + 3 });
+      NF.shots.bust(S, t, { who: L.id, hats: room.outdoor ? 'all' : 'none', face, u: 300, key: { color: room.light, side: roomKey === 'bunker' ? 'front' : 'front', amt: night ? 0.85 : 1 }, backColor: '#8fa6c8', speaking: speaking(info, L.id), seed: seed + 3 });
       // the listener's shoulder in the foreground (over-the-shoulder framing)
       const other = layout.find((q) => q.id !== L.id);
       if (other) {

@@ -1430,14 +1430,27 @@
   }
   function grassMat(rep) {
     if (!TX.grass) {
-      const c = mk(512, 512), g = c.getContext('2d');
-      g.fillStyle = '#5a6a3a';
-      g.fillRect(0, 0, 512, 512);
+      const c = mk(1024, 1024), g = c.getContext('2d');
+      g.fillStyle = '#4e5c32';
+      g.fillRect(0, 0, 1024, 1024);
       const R = W3.rng(3);
-      for (let i = 0; i < 30000; i++) {
+      // patches: worn earth, clover, darker tussocks
+      for (let i = 0; i < 90; i++) {
+        const x = R() * 1024, y = R() * 1024, r = 30 + R() * 140;
+        const col = R() < 0.3 ? '96,84,56' : R() < 0.6 ? '38,50,22' : '110,128,70';
+        for (const ox of [-1024, 0, 1024])
+          for (const oy of [-1024, 0, 1024]) {
+            const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+            gr.addColorStop(0, `rgba(${col},${0.25 + R() * 0.2})`);
+            gr.addColorStop(1, `rgba(${col},0)`);
+            g.fillStyle = gr;
+            g.fillRect(x + ox - r, y + oy - r, 2 * r, 2 * r);
+          }
+      }
+      for (let i = 0; i < 120000; i++) {
         const v = R();
-        g.fillStyle = `rgba(${v < 0.5 ? '40,52,24' : '120,140,80'},${0.05 + R() * 0.2})`;
-        g.fillRect(R() * 512, R() * 512, 1, 2 + R() * 4);
+        g.fillStyle = `rgba(${v < 0.5 ? '30,40,16' : v < 0.85 ? '104,124,66' : '150,150,110'},${0.06 + R() * 0.22})`;
+        g.fillRect(R() * 1024, R() * 1024, 1, 2 + R() * 5);
       }
       const t = new T.CanvasTexture(c);
       t.colorSpace = T.SRGBColorSpace;
@@ -2001,6 +2014,39 @@
     wall.castShadow = wall.receiveShadow = true;
     world.scene.add(wall);
     leafyTrees(world, treePos, P.seed, { leafTint: '#a8b88a' });
+    // tram poles along the outside of the bend carrying the overhead wire
+    const poleM = new T.MeshStandardMaterial({ color: '#2a2c2a', roughness: 0.6, metalness: 0.4 });
+    const polePts = [];
+    for (let u = 0.02; u <= 0.98; u += 0.07) {
+      const p = curve.getPointAt(u), tg = curve.getTangentAt(u);
+      // on the outside of the bend (the garden wall is on the inside)
+      polePts.push({ x: p.x - tg.z * 8.6, z: p.z + tg.x * 8.6, wx: p.x, wz: p.z, a: Math.atan2(tg.x, tg.z) });
+    }
+    const poleG = new T.CylinderGeometry(0.1, 0.14, 7.2, 8);
+    poleG.translate(0, 3.6, 0);
+    const poles = new T.InstancedMesh(poleG, poleM, polePts.length);
+    polePts.forEach((q, i) => poles.setMatrixAt(i, new T.Matrix4().makeTranslation(q.x, 0, q.z)));
+    poles.castShadow = true;
+    world.scene.add(poles);
+    const wireM = new T.MeshBasicMaterial({ color: '#1a1a1a' });
+    const span = (a, b, y, r) => {
+      const len = Math.hypot(b[0] - a[0], b[2] - a[2]);
+      const w = new T.Mesh(new T.CylinderGeometry(r, r, len, 4), wireM);
+      w.position.set((a[0] + b[0]) / 2, y, (a[2] + b[2]) / 2);
+      w.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(b[0] - a[0], 0, b[2] - a[2]).normalize());
+      world.scene.add(w);
+    };
+    for (let i = 0; i < polePts.length; i++) {
+      const q = polePts[i];
+      span([q.x, 0, q.z], [q.wx, 0, q.wz], 6.4, 0.012); // cross-span to the contact wire
+      if (i) span([polePts[i - 1].wx, 0, polePts[i - 1].wz], [q.wx, 0, q.wz], 6.0, 0.008);
+    }
+    // people waiting at the tram stop on the outside of the bend
+    const stopP = curve.getPointAt(0.34), stopT = curve.getTangentAt(0.34);
+    const SV = civVariants(P.seed + 5, 6, { pose: 'stand', still: true, women: 0.5, menHats: ['fedora', 'flatcap'], womenHats: ['headscarf', 'beret', null], t: 0.2 });
+    const stopL = [];
+    for (let i = 0; i < 6; i++) stopL.push({ x: stopP.x - stopT.z * 7.8 + stopT.x * (i - 2.5) * 0.9, y: 0.14, z: stopP.z + stopT.x * 7.8 + stopT.z * (i - 2.5) * 0.9, heading: Math.atan2(stopT.z, -stopT.x) + (hh(i) - 0.5) * 0.6, speed: 0, v: i % SV.length });
+    crowdOn(world, SV, stopL);
     // the tram passes through the bend
     const tr = tram({ colors: ['#8a1c18', '#d8ccb0'], route: '3' });
     tr.traverse((m) => m.isMesh && (m.castShadow = m.receiveShadow = true));
@@ -2044,8 +2090,8 @@
       man.pose = sm > 0 && sm < 1 ? 'walk' : sm >= 1 ? 'stand' : 'stand';
     });
     camPath(world, [
-      { t: 0, p: [-9, 2.4, 12], l: [0, 1.4, -10], fov: 38 },
-      { t: 1, p: [-6, 2.1, 9], l: [2, 1.2, -9], fov: 34 },
+      { t: 0, p: [-13, 1.5, 7], l: [2, 1.6, -12], fov: 40 },
+      { t: 1, p: [-10, 1.35, 4.5], l: [3, 1.4, -11], fov: 34 },
     ]);
     return { world };
   };

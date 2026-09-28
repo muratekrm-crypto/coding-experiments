@@ -66,7 +66,7 @@
         g.font = `700 34px ${NF.fonts.sans}`;
         g.fillText('ON AIR', 1520, 162);
       });
-      SH.bust(S, t, { who: speaker, face, u: 300, x: W * 0.4, key: { color: light }, speaking: spk(info, speaker), seed });
+      SH.bust(S, t, { who: speaker, hats: outdoor ? 'all' : 'none', face, u: 300, x: W * 0.4, key: { color: light }, speaking: spk(info, speaker), seed });
       // microphones in the foreground
       S.layer({ d: 1.25, blur: 0.35, rim: NF.rig([0, -1], light, 2) }, (g) => {
         g.fillStyle = '#040404';
@@ -271,7 +271,7 @@
             g.stroke();
           }
         });
-        SH.bust(S, t, { who, face, u: 320, x: face > 0 ? W * 0.38 : W * 0.62, key: { color: keyC }, speaking: spk(info, who), seed });
+        SH.bust(S, t, { who, hats: bg === 'field' ? 'all' : 'military', face, u: 320, x: face > 0 ? W * 0.38 : W * 0.62, key: { color: keyC }, speaking: spk(info, who), seed });
         // venetian-blind shadows / flicker
         if (bg === 'office' || bg === 'window-rain') S.world(1, (g) => {
           g.save();
@@ -458,7 +458,7 @@
           const i = chars.indexOf(seg.who);
           const face = i % 2 ? -1 : 1;
           SH.closeBg(S, t, { wall: type === 'ship-bridge' ? ['#0c1218', '#030405'] : ['#14110d', '#040404'], lights: [{ x: face > 0 ? 1400 : 520, y: 90, r: 80, color: lamp }], seed });
-          SH.bust(S, t, { who: seg.who, face, u: 300, key: { color: lamp }, speaking: spk(info, seg.who), seed: seed + i });
+          SH.bust(S, t, { who: seg.who, hats: 'none', face, u: 300, key: { color: lamp }, speaking: spk(info, seg.who), seed: seed + i });
           return;
         }
         if (seg.type === 'insert') {

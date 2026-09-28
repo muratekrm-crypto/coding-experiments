@@ -6,7 +6,8 @@ Takes the MakeHuman hm08 base mesh (CC0), its default skeleton and weights
 triangles, reduces the skeleton to 19 bones and writes
 assets/film/heads/body.bin + body.json.
 
-Usage: python3 tools/mh_body.py <makehuman-cache-dir>   (needs numpy, fast-simplification)
+Usage: python3 tools/mh_body.py <makehuman-cache-dir> [reduction=0.885] [name=body]
+       (needs numpy, fast-simplification); 'body_hi' at 0.6 is used for the conference casts
 """
 import json, os, sys
 
@@ -14,6 +15,8 @@ import numpy as np
 import fast_simplification
 
 CACHE = sys.argv[1] if len(sys.argv) > 1 else '.'
+RED = float(sys.argv[2]) if len(sys.argv) > 2 else 0.885  # fraction of triangles removed
+NAME = sys.argv[3] if len(sys.argv) > 3 else 'body'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'assets', 'film', 'heads')
 
@@ -40,7 +43,7 @@ P0 = V[used]
 F0 = remap[tris]
 print('body verts', len(P0), 'tris', len(F0))
 
-P1, F1 = fast_simplification.simplify(P0.astype(np.float32), F0.astype(np.int32), target_reduction=0.885)
+P1, F1 = fast_simplification.simplify(P0.astype(np.float32), F0.astype(np.int32), target_reduction=RED)
 print('decimated verts', len(P1), 'tris', len(F1))
 
 # nearest original (body) vertex for every decimated vertex
@@ -149,10 +152,10 @@ add('idx', F1.astype(np.uint16).ravel())
 add('skinIndex', SI.ravel())
 add('skinWeight', SW.ravel())
 add('region', region)
-with open(os.path.join(OUT, 'body.bin'), 'wb') as f:
+with open(os.path.join(OUT, NAME + '.bin'), 'wb') as f:
     f.write(blob)
-with open(os.path.join(OUT, 'body.json'), 'w') as f:
+with open(os.path.join(OUT, NAME + '.json'), 'w') as f:
     json.dump(meta, f, separators=(',', ':'))
-print('body.bin', len(blob), 'bytes; regions', np.bincount(region))
+print(NAME + '.bin', len(blob), 'bytes; regions', np.bincount(region))
 for b in meta['bones']:
     print(b['name'], [round(x, 2) for x in b['head']])

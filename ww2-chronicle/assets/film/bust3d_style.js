@@ -166,6 +166,33 @@
     mesh.renderOrder = o.order || 1;
     const taper = o.taper == null ? 0.65 : o.taper;
     const push = o.push || 0;
+    // drape: cloth hangs over the hollows of the body instead of hugging its anatomy.
+    // Laplacian smoothing of the offset surface, projected back outside the body each pass;
+    // the displacement is shared (rig.drapeOff) so patches laid on the jacket follow it.
+    let DR = null;
+    if (o.drape) {
+      const sets = Array.from({ length: m }, () => new Set());
+      const edges = new Map();
+      for (let k = 0; k < idx.length; k += 3) {
+        const t3 = [idx[k], idx[k + 1], idx[k + 2]];
+        for (let e = 0; e < 3; e++) {
+          const u = t3[e], v = t3[(e + 1) % 3];
+          sets[u].add(v);
+          sets[v].add(u);
+          const key = u < v ? u * 70000 + v : v * 70000 + u;
+          edges.set(key, (edges.get(key) || 0) + 1);
+        }
+      }
+      const pinned = new Uint8Array(m);
+      edges.forEach((c, key) => {
+        if (c === 1) {
+          pinned[Math.floor(key / 70000)] = 1;
+          pinned[key % 70000] = 1;
+        }
+      });
+      DR = { nb: sets.map((q) => Int32Array.from(q)), pinned, a0: new Float32Array(m * 3), tmp: new Float32Array(m * 3) };
+      if (!rig.drapeOff) rig.drapeOff = new Float32Array(n * 3);
+    }
     const upd = (p, nrm) => {
       const a = pos.array;
       for (let j = 0; j < m; j++) {
@@ -174,6 +201,53 @@
         a[j * 3] = p[s * 3] + nrm[s * 3] * th;
         a[j * 3 + 1] = p[s * 3 + 1] + nrm[s * 3 + 1] * th;
         a[j * 3 + 2] = p[s * 3 + 2] + nrm[s * 3 + 2] * th;
+      }
+      if (DR) {
+        const { nb, pinned, a0, tmp } = DR;
+        a0.set(a.subarray(0, m * 3));
+        const iters = o.drape.iters || 14, lam = o.drape.lam || 0.55;
+        for (let it = 0; it < iters; it++) {
+          for (let j = 0; j < m; j++) {
+            const N = nb[j], q = j * 3;
+            if (pinned[j] || !N.length) {
+              tmp[q] = a[q];
+              tmp[q + 1] = a[q + 1];
+              tmp[q + 2] = a[q + 2];
+              continue;
+            }
+            let sx = 0, sy = 0, sz = 0;
+            for (let k = 0; k < N.length; k++) {
+              const r = N[k] * 3;
+              sx += a[r];
+              sy += a[r + 1];
+              sz += a[r + 2];
+            }
+            const inv = 1 / N.length;
+            tmp[q] = a[q] + lam * (sx * inv - a[q]);
+            tmp[q + 1] = a[q + 1] + lam * (sy * inv - a[q + 1]);
+            tmp[q + 2] = a[q + 2] + lam * (sz * inv - a[q + 2]);
+          }
+          // never inside the body: at least the cloth thickness above the skin
+          for (let j = 0; j < m; j++) {
+            const s = src[j], q = j * 3, b = s * 3;
+            const minT = TH[s] * (o.drape.keep == null ? 0.85 : o.drape.keep);
+            const d = (tmp[q] - p[b]) * nrm[b] + (tmp[q + 1] - p[b + 1]) * nrm[b + 1] + (tmp[q + 2] - p[b + 2]) * nrm[b + 2];
+            if (d < minT) {
+              const k = minT - d;
+              tmp[q] += nrm[b] * k;
+              tmp[q + 1] += nrm[b + 1] * k;
+              tmp[q + 2] += nrm[b + 2] * k;
+            }
+          }
+          a.set(tmp.subarray(0, m * 3));
+        }
+        const off = rig.drapeOff;
+        for (let j = 0; j < m; j++) {
+          const s = src[j] * 3, q = j * 3;
+          off[s] = a[q] - a0[q];
+          off[s + 1] = a[q + 1] - a0[q + 1];
+          off[s + 2] = a[q + 2] - a0[q + 2];
+        }
       }
       pos.needsUpdate = true;
       geo.computeVertexNormals();
@@ -293,7 +367,20 @@
     if (!h.style || h.style === 'none') return;
     const seed = (NF.seedOf ? NF.seedOf(rig.id) : 3) % 50;
     const N = h.style === 'bald' || h.style === 'wisps' ? 3 : 6;
-    const mask = hairMask(h.style);
+    const full = hairMask(h.style);
+    const capped = look.hat && look.hat !== 'none' && look.hat !== 'garrison';
+    const mask = !capped
+      ? full
+      : (x, y, z) => {
+          const r = full(x, y, z);
+          if (!r) return null;
+          const q = sph(x, y, z);
+          // the band covers the head down to ~4 deg above the ear line (lower at the nape)
+          const lim = 4 - 10 * smooth(90, 160, Math.abs(q.az));
+          if (q.el > lim) return null;
+          r.th = Math.min(r.th, 0.045);
+          return r;
+        };
     let mat = null;
     for (let i = 0; i < N; i++) {
       const layer = N > 1 ? i / (N - 1) : 1;
@@ -464,6 +551,13 @@
           nz += nrm[j + 2] * w;
         }
         const l = Math.hypot(nx, ny, nz) || 1;
+        const DO = rig.drapeOff;
+        if (DO) for (let k = 0; k < 3; k++) {
+          const j = s.idx[k] * 3, w = s.w[k];
+          x += DO[j] * w;
+          y += DO[j + 1] * w;
+          z += DO[j + 2] * w;
+        }
         P[i] = [x, y, z];
         N[i] = [nx / l, ny / l, nz / l];
       }
@@ -565,6 +659,13 @@
           const l = Math.hypot(nx, ny, nz) || 1;
           const L = lift(r / (rows - 1), c / (cols - 1));
           const q = (r * cols + c) * 3;
+          const DO = rig.drapeOff;
+          if (DO) for (let k = 0; k < s.idx.length; k++) {
+            const j = s.idx[k] * 3, w = s.w[k];
+            x += DO[j] * w;
+            y += DO[j + 1] * w;
+            z += DO[j + 2] * w;
+          }
           arr[q] = x + (nx / l) * L;
           arr[q + 1] = y + (ny / l) * L;
           arr[q + 2] = z + (nz / l) * L;
@@ -622,7 +723,7 @@
         return { w: 1, th };
       },
       jm,
-      { taper: 0, order: 1, need: 3 }
+      { taper: 0, order: 1, need: 3, drape: { iters: 16, lam: 0.55, keep: 0.8 } }
     );
     const shirtCol = look.shirt || (o === 'tunic' || o === 'ike' ? '#7a7058' : o === 'raf' ? '#8494aa' : '#dcd7cb');
     const lift0 = jacketTh + 0.012;
@@ -770,6 +871,32 @@
   function lathe(points, seg = 48) {
     return new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), seg);
   }
+  // a visor attached to the lower edge of the cap band: a conical strip that widens toward
+  // the front and dips at an angle, hinged exactly on the band (radius r0, height y0)
+  function visorGeo(r0, len, halfA, tilt, y0) {
+    const NA = 28, NR = 6, pos = [], idx = [];
+    for (let i = 0; i <= NA; i++) {
+      const a = -halfA + (2 * halfA * i) / NA;
+      const u = Math.cos((a / halfA) * Math.PI * 0.5);
+      const L = len * Math.pow(Math.max(0, u), 0.55);
+      for (let j = 0; j <= NR; j++) {
+        const d = (L * j) / NR, r = r0 + d;
+        // slight downward curl toward the rim
+        const y = y0 - d * Math.tan(tilt) - 0.04 * Math.pow(j / NR, 2) * u;
+        pos.push(Math.sin(a) * r, y, Math.cos(a) * r);
+      }
+    }
+    for (let i = 0; i < NA; i++)
+      for (let j = 0; j < NR; j++) {
+        const a = i * (NR + 1) + j, b = a + NR + 1;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  }
   function hatMesh(type, look) {
     const g = new THREE.Group();
     const add = (geo, mat, pos, rot, scale) => {
@@ -794,14 +921,11 @@
         const cg = lathe([[R + 0.03, 0.38], [R + 0.28, 0.5], [R + 0.3, 0.6], [R + 0.18, 0.7], [0.001, 0.72]], 56);
         const cm = add(cg, cloth(crownCol, { weave: 0.7 }), [0, 0, 0.06], [-0.1, 0, 0], [1, 1, 1.08]);
         cm.userData.crown = true;
-        // visor
-        const vs = new THREE.Shape();
-        vs.absarc(0, 0, R + 0.06, -2.4, -0.74, false);
-        vs.absarc(0, 0.1, R + 0.62, -0.84, -2.3, true);
-        const vg = new THREE.ExtrudeGeometry(vs, { depth: 0.03, bevelEnabled: false, curveSegments: 24 });
-        add(vg, flat('#0b0b0c', 0.8), [0, 0.04, 0.02], [Math.PI / 2 + 0.42, 0, 0]);
+        // visor: black patent leather, hinged on the lower edge of the band
+        add(visorGeo(R + 0.035, 0.46, 1.25, 0.52, 0.03), flat('#0b0b0c', 0.85), [0, 0, 0.02]);
         add(new THREE.CylinderGeometry(0.08, 0.08, 0.03, 20), flat(look.badge || '#c9a44a', 0.9), [0, 0.5, R + 0.27], [Math.PI / 2 - 0.2, 0, 0]);
-        if (type !== 'peaked_jp') add(new THREE.TorusGeometry(R + 0.06, 0.018, 6, 48, Math.PI * 0.9), flat(look.cord || '#b8962e', 0.9), [0, 0.16, 0.02], [0, Math.PI * 0.55, 0]);
+        // chin cord across the front of the band, above the visor
+        if (type !== 'peaked_jp') add(new THREE.TorusGeometry(R + 0.065, 0.02, 6, 48, Math.PI * 0.62), flat(look.cord || '#b8962e', 0.9), [0, 0.13, 0.02], [Math.PI / 2, 0, Math.PI / 2 - Math.PI * 0.31]);
         break;
       }
       case 'homburg':
@@ -835,12 +959,7 @@
       case 'kepi':
         add(lathe([[R + 0.03, 0], [R + 0.02, 0.62], [R - 0.06, 0.66], [0.001, 0.66]]), cloth(hc, { weave: 0.6 }), [0, 0, 0.02], [-0.12, 0, 0]);
         add(lathe([[R + 0.04, 0.02], [R + 0.05, 0.18], [R + 0.04, 0.2]]), cloth(look.hatBand || '#1c1c20', { weave: 0.4 }));
-        {
-          const vs = new THREE.Shape();
-          vs.absarc(0, 0, R + 0.05, -2.2, -0.94, false);
-          vs.absarc(0, 0.06, R + 0.45, -1.0, -2.14, true);
-          add(new THREE.ExtrudeGeometry(vs, { depth: 0.03, bevelEnabled: false }), flat('#0b0b0c', 0.8), [0, 0.02, 0.02], [Math.PI / 2 + 0.55, 0, 0]);
-        }
+        add(visorGeo(R + 0.035, 0.34, 1.0, 0.3, 0.02), flat('#0b0b0c', 0.85), [0, 0, 0.02]);
         add(new THREE.TorusGeometry(R + 0.05, 0.012, 5, 40), flat('#c9a44a', 0.9), [0, 0.3, 0.02], [Math.PI / 2, 0, 0]);
         break;
       case 'garrison':
@@ -1090,6 +1209,13 @@
           m.position.set(tp.x + a.off[0], tp.y + a.off[1], tp.z + a.off[2]);
         } else if (A[a.at] != null) {
           const q = P(A[a.at]);
+          // buttons, badges and ribbons ride on the draped cloth
+          if (rig.drapeOff && a.at !== 'throat') {
+            const j = A[a.at] * 3, DO = rig.drapeOff;
+            q.x += DO[j];
+            q.y += DO[j + 1];
+            q.z += DO[j + 2];
+          }
           m.position.set(q.x + a.off[0], q.y + a.off[1], q.z + a.off[2]);
           if (a.rotZ) m.rotation.z = a.rotZ;
           if (a.rotY) m.rotation.y = a.rotY;
@@ -1148,7 +1274,7 @@
     if (L.acc.includes('bowtie')) L.tie = 'bow';
     if (L.acc.includes('holder')) L.acc = L.acc.concat([]);
     // colours by outfit
-    const OC = { suit: '#232327', morning: '#1c1c20', tunic: '#4a4a3c', tunic_high: '#5a5646', naval: '#15182a', naval_white: '#cfccc2', greatcoat: '#3c3c34', overcoat: '#26272a', cape: '#1e2026', dress: '#2a2228', ike: '#4a4632', raf: '#4a5468', sweater: '#3a3632', flightjacket: '#4a3222', overalls: '#3a3a40', sailor: '#1a1f36' };
+    const OC = { suit: '#232327', morning: '#1c1c20', tunic: '#4a4a3c', tunic_high: '#55574a', naval: '#15182a', naval_white: '#cfccc2', greatcoat: '#3c3c34', overcoat: '#26272a', cape: '#1e2026', dress: '#2a2228', ike: '#4a4632', raf: '#4a5468', sweater: '#3a3632', flightjacket: '#4a3222', overalls: '#3a3a40', sailor: '#1a1f36' };
     L.cloth = OC[L.outfit] || '#26262a';
     if (L.outfit === 'naval') Object.assign(L, { buttons: '#c9a44a', double: true, boards: '#c9a44a', tieCol: '#0a0a0c' });
     if (L.outfit === 'tunic' || L.outfit === 'ike') Object.assign(L, { buttons: '#8a7a4a' });
@@ -1175,7 +1301,7 @@
   // likeness overrides for the principal figures (ages are for 1939–45)
   const LOOK = {
     churchill: { age: 67, weight: 0.95, muscle: 0.3, skin: '#d4a894', blush: '#c0685a', stubble: 0.05, hair: { style: 'wisps', color: '#9a8a74' }, tie: 'bow', tieCol: '#1a1c2c', targets: { 'head/head-round': 0.6, 'neck/neck-double-incr': 1, 'cheek/l-cheek-volume-incr': 0.8, 'cheek/r-cheek-volume-incr': 0.8, 'nose/nose-scale-vert-decr': 0.5, 'nose/nose-point-up': 0.4, 'mouth/mouth-angles-down': 0.6, 'chin/chin-prominent-decr': 0.3 }, sad: 0.25, press: 0.2 },
-    stalin: { age: 63, weight: 0.62, muscle: 0.55, skin: '#b88a6c', stubble: 0.2, hair: { style: 'swept', color: '#3a342e' }, stache: 'walrus', stacheColor: '#3a322a', brows: { thick: 1.4 }, outfit: 'tunic_high', cloth: '#6b6552', collar: '#6b6552', buttons: '#8a7a50', targets: { 'nose/nose-scale-vert-incr': 0.4, 'nose/nose-hump-incr': 0.3, 'head/head-square': 0.4, 'cheek/l-cheek-bones-incr': 0.4, 'cheek/r-cheek-bones-incr': 0.4 } },
+    stalin: { age: 63, weight: 0.62, muscle: 0.55, skin: '#b88a6c', stubble: 0.2, hair: { style: 'swept', color: '#3a342e' }, stache: 'walrus', stacheColor: '#3a322a', brows: { thick: 1.4 }, outfit: 'tunic_high', cloth: '#63645a', collar: '#63645a', buttons: '#8a7a50', targets: { 'nose/nose-scale-vert-incr': 0.4, 'nose/nose-hump-incr': 0.3, 'head/head-square': 0.4, 'cheek/l-cheek-bones-incr': 0.4, 'cheek/r-cheek-bones-incr': 0.4 } },
     hitler: { age: 52, weight: 0.45, skin: '#c8a08a', stubble: 0.15, hair: { style: 'sidepart', color: '#241a12' }, stache: 'toothbrush', stacheColor: '#1c140e', outfit: 'tunic', cloth: '#4a4a3e', shirt: '#e0dcd2', tieCol: '#141414', targets: { 'nose/nose-scale-vert-incr': 0.5, 'nose/nose-scale-depth-incr': 0.4, 'eyebrows/eyebrows-trans-forward': 0.3 } },
     roosevelt: { age: 60, weight: 0.5, muscle: 0.5, skin: '#cba08a', stubble: 0.05, hair: { style: 'receding', color: '#7a746a' }, glasses: 'pince', outfit: 'cape', cloth: '#26282e', targets: { 'head/head-rectangular': 0.5, 'chin/chin-prominent-incr': 0.6, 'chin/chin-width-incr': 0.5, 'nose/nose-scale-vert-incr': 0.3 }, smile: 0.25 },
     inonu: { age: 57, weight: 0.3, skin: '#c09478', hair: { style: 'receding', color: '#7a746a' }, stache: 'small', stacheColor: '#5a544a', targets: { 'nose/nose-scale-vert-incr': 0.6, 'nose/nose-hump-incr': 0.5 } },

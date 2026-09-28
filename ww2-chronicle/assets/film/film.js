@@ -23,7 +23,7 @@
       }
       this.scenes = [];
       let t = TITLE_DUR;
-      const film = { id: brief.id, nation: this.meta.nation, meta: this.meta };
+      const film = { id: brief.id, nation: this.meta.nation, meta: this.meta, scenes: brief.scenes || [] };
       for (const sc of brief.scenes || []) {
         const kit = NF.KITS[sc.kit] || NF.KITS.fallback;
         let shot;

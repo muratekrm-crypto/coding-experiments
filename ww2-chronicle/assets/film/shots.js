@@ -132,7 +132,20 @@
     S.layer({ d: 1 }, (g) => g.drawImage(cv, 0, 0, cv.width, cv.height, x0, y0, sizeD, sizeD * aspect));
     return true;
   }
+  // hats by setting: 'all' outdoors, 'military' (caps and helmets only) for indoor portraits,
+  // 'none' at conferences, in parliaments and studios
+  const MIL_HATS = /^(peaked|peaked_us|peaked_jp|naval|kepi|beret|ushanka|kalpak|pith|slouch|campaign|flying|sailor|garrison|fez_fascist|helmet_.*)$/;
+  function hatPolicy(o) {
+    const pol = o.hats || 'all';
+    if (pol === 'all' || typeof o.who !== 'string') return o;
+    const look = NF.B3 && NF.B3.lookFor ? NF.B3.lookFor(o.who) : null;
+    const hat = look && look.hat;
+    if (!hat || hat === 'none') return o;
+    if (pol === 'military' && MIL_HATS.test(hat)) return o;
+    return Object.assign({}, o, { who: { id: o.who, hat: 'none' } });
+  }
   SH.bust = function (S, t, o) {
+    o = hatPolicy(o);
     if (NF.B3 && NF.B3.ready && !o.flat2d && bust3d(S, t, o)) return;
     const face = o.face || 1;
     const u = o.u || 290;
