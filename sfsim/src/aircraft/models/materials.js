@@ -51,6 +51,7 @@ export function tuneMaterial(src, { typeId, maxAniso = 4, part = 'exterior', met
   } else {
     mat.envMapIntensity = ex.envMapIntensity ?? (part === 'cockpit' ? 0.6 : 0.9);
   }
+  if (/^prop/i.test(tex) || /^prop/i.test(src.name || '')) { mat.roughness = 1; mat.metalness = 0; mat.envMapIntensity = 0.15; }
   if (ex.metalness !== undefined) mat.metalness = ex.metalness;
   if (ex.roughness !== undefined && !isGlass) mat.roughness = ex.roughness;
   // textures: anisotropy + colour spaces (GLTFLoader already sets sRGB for colour maps)

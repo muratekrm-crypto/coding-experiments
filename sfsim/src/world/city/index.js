@@ -148,14 +148,14 @@ class CitySystem {
     const maxLod = lv === 0 ? 3 : lv === 1 ? 2 : 1;
     const req = {
       id: n.key, mode: MODES[lv], ox: n.x0, oz: n.z0,
-      tiles: tiles.map((t) => ({ i: t.i, j: t.j, x0: t.x0, z0: t.z0, B: pickBuildings(t.buildings, maxLod, lv === 0), T: lv === 0 ? t.trees || null : null, L: pickLights(t.lights) })),
+      tiles: tiles.map((t) => ({ i: t.i, j: t.j, x0: t.x0, z0: t.z0, B: pickBuildings(t.buildings, maxLod, lv === 0), T: lv === 0 ? t.trees || null : null, L: pickLights(t.lights), R: lv === 0 ? pickRoads(t.roads) : null })),
       excl: this._exclusions(), hmap: lv === 0 ? this._heightTile(n) : null, mask: lv === 0 && st.trees > 0 ? this._maskTile(n) : null,
-      opts: { treeDensity: st.trees, lightsDensity: st.lights, tallH: 60, obstH: 90, midBoxMinH: 8 },
+      opts: { treeDensity: st.trees, lightsDensity: st.lights, tallH: 60, obstH: 100, midBoxMinH: 8 },
     };
     n.state = 'building';
     const t0 = performance.now();
     const transfer = [];
-    for (const t of req.tiles) { if (t.B) for (const v of Object.values(t.B)) if (v?.buffer) transfer.push(v.buffer); if (t.L) transfer.push(t.L.xz.buffer, t.L.y.buffer, t.L.type.buffer); }
+    for (const t of req.tiles) { if (t.B) for (const v of Object.values(t.B)) if (v?.buffer) transfer.push(v.buffer); if (t.L) transfer.push(t.L.xz.buffer, t.L.y.buffer, t.L.type.buffer); if (t.R) transfer.push(t.R.xz.buffer, t.R.y.buffer); }
     if (req.hmap) transfer.push(req.hmap.data.buffer);
     const msg = await this.pool.build(req, this.pool.fallback ? [] : transfer, n.prio).catch((err) => { if (String(err?.message) !== 'cancelled') throw err; return null; });
     if (!msg || n.cancelled) return;
@@ -240,6 +240,23 @@ class CitySystem {
       pts.visible = false;
       n.objs.push(pts);
       n.nLights = msg.lights.length / 4;
+    }
+    if (msg.pools?.length) {
+      const ib = new THREE.InstancedInterleavedBuffer(msg.pools, 6);
+      const geo = new THREE.InstancedBufferGeometry();
+      geo.setIndex(this.lmat.quad.index.clone()); geo.setAttribute('position', this.lmat.quad.attributes.position.clone());
+      geo.setAttribute('iPool', new THREE.InterleavedBufferAttribute(ib, 4, 0));
+      geo.setAttribute('iSlope', new THREE.InterleavedBufferAttribute(ib, 2, 4));
+      geo.instanceCount = msg.pools.length / 6;
+      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(n.size / 2, (msg.minY + msg.maxY) / 2 || 50, n.size / 2), n.size * 0.75 + 300);
+      const mat = this.lmat.makePool();
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.name = `city-pools-${n.i},${n.j}`;
+      mesh.position.set(n.x0, 0, n.z0); mesh.matrixAutoUpdate = false; mesh.updateMatrix();
+      mesh.renderOrder = 9;
+      mesh.userData.fade = mat.userData.ctFade; mesh.userData.isPools = true;
+      mesh.visible = false;
+      n.objs.push(mesh);
     }
     if (msg.trees?.count) {
       const tr = msg.trees, c = tr.count;
@@ -358,9 +375,11 @@ class CitySystem {
       }
     }
     geo.instanceCount = m;
-    P.clearUpdateRanges(); Q.clearUpdateRanges();
-    P.addUpdateRange(0, m * 4); Q.addUpdateRange(0, m * 4);
-    P.needsUpdate = true; Q.needsUpdate = true;
+    if (m > 0) {
+      P.clearUpdateRanges(); Q.clearUpdateRanges();
+      P.addUpdateRange(0, m * 4); Q.addUpdateRange(0, m * 4);
+      P.needsUpdate = true; Q.needsUpdate = true;
+    }
     geo.boundingSphere.center.set(cam.x, cam.y, cam.z); geo.boundingSphere.radius = reach + 60 + Math.abs(cam.y);
     this.stats.nearTrees = m;
   }
@@ -404,7 +423,14 @@ class CitySystem {
     for (const n of this.nodes.values()) {
       if (!n.shown) continue;
       shown++; tris += n.tris || 0; if (n.trees) trees += n.trees.count;
-      for (const o of n.objs) { if (o.userData.isLights) { o.visible = lightsOn; if (lightsOn) { lights += n.nLights || 0; draws++; } } else draws++; }
+      for (const o of n.objs) {
+        if (o.userData.isLights) { o.visible = lightsOn; if (lightsOn) { lights += n.nLights || 0; draws++; } }
+        else if (o.userData.isPools) {
+          const dx = Math.max(n.x0 - cam.x, 0, cam.x - n.x0 - n.size), dz = Math.max(n.z0 - cam.z, 0, cam.z - n.z0 - n.size);
+          o.visible = lightsOn && Math.hypot(dx, dz, cam.y - 50) < lu.uPoolR.value;
+          if (o.visible) draws++;
+        } else draws++;
+      }
     }
     this._updateNearTrees(cam);
     const s = this.stats;
@@ -448,6 +474,11 @@ function key(level, i, j) { return level * 1e8 + (i + 5000) * 1e4 + (j + 5000); 
 function smooth(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 function freeAfterUpload(attr) { attr.onUpload(function () { this.array = null; }); return attr; }
 
+function pickRoads(R) {
+  if (!R || !R.count) return null;
+  let any = false; for (let k = 0; k < R.count; k++) if ((R.flags[k] & 4) && R.cls[k] <= 3) { any = true; break; }
+  return any ? { count: R.count, vertStart: R.vertStart, xz: R.xz.slice(), y: R.y.slice(), cls: R.cls.slice(), flags: R.flags.slice(), width: R.width } : null;
+}
 function pickLights(L) { return L && L.count ? { count: L.count, xz: L.xz.slice(), y: L.y.slice(), type: L.type.slice() } : null; }
 
 /** Copy (a prefix of) A2's building arrays for the worker: buildings are sorted by LOD class, so lod <= maxLod is a prefix. */

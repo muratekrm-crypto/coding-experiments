@@ -216,7 +216,7 @@ export function patchNight(mat, shared, opt = {}) {
     u.uPoolCol = { value: new THREE.Vector3(p.color.r, p.color.g, p.color.b) };
     defs.push('#define ROAD_POOLS'); key += ':p';
   }
-  if (opt.led) { u.uLed = { value: opt.ledIntensity ?? 20 }; defs.push(`#define LED_${opt.led.toUpperCase()}`); key += ':l' + opt.led; }
+  if (opt.led) { u.uLed = { value: opt.ledIntensity ?? 0.8 }; defs.push(`#define LED_${opt.led.toUpperCase()}`); key += ':l' + opt.led; }
   if (opt.thin) { defs.push('#define THIN_CYL'); if (opt.thinDither) defs.push('#define THIN_DITHER'); u.uThinMinPx = { value: opt.thinMinPx ?? 0.9 }; u.uThinGamma = { value: opt.thinGamma ?? 0.6 }; u.uResolution = shared.uResolution; key += ':t' + (opt.thinDither ? 'd' : ''); }
   const prev = mat.onBeforeCompile;
   mat.userData.nightUniforms = u;

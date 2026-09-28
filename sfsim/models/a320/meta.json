@@ -1,0 +1,274 @@
+{
+ "id": "a320",
+ "name": "Airbus A320-214 (CFM56-5B4) Delta Air Lines",
+ "source": "/home/user/fg/A320-family/Models/A320-200-CFM.xml",
+ "frame": "body: +X right, +Y up, -Z forward; origin = FlightGear model origin (= JSBSim VRP)",
+ "offsets": "baked into geometry",
+ "eye": [
+  -0.45,
+  1.403,
+  -16.193
+ ],
+ "eyePitchDeg": -16,
+ "fovDeg": 63,
+ "lights": [],
+ "fgLights": [
+  {
+   "name": "Pedestal Light",
+   "type": "spot",
+   "fg": [
+    0.510226,
+    -0.000203,
+    1.10204
+   ]
+  },
+  {
+   "name": "Left Overhead Reading Light",
+   "type": "spot",
+   "fg": [
+    0.71802,
+    -0.272788,
+    1.19352
+   ]
+  },
+  {
+   "name": "Right Overhead Reading Light",
+   "type": "spot",
+   "fg": [
+    0.586497,
+    0.220913,
+    1.1432
+   ]
+  },
+  {
+   "name": "Panel Flood Light Far Left",
+   "type": "spot",
+   "fg": [
+    -0.520043,
+    -0.714193,
+    0.450317
+   ]
+  },
+  {
+   "name": "Panel Flood Light Center Left",
+   "type": "spot",
+   "fg": [
+    -0.57573,
+    -0.16723,
+    0.44432
+   ]
+  },
+  {
+   "name": "Panel Flood Light Center Right",
+   "type": "spot",
+   "fg": [
+    -0.57609,
+    0.175827,
+    0.44651
+   ]
+  },
+  {
+   "name": "Panel Flood Light Far Right",
+   "type": "spot",
+   "fg": [
+    -0.52009,
+    0.71444,
+    0.4476
+   ]
+  },
+  {
+   "name": "Left Map Light",
+   "type": "spot",
+   "fg": [
+    -0.381531,
+    -0.50947,
+    0.467942
+   ]
+  },
+  {
+   "name": "Right Map Light",
+   "type": "spot",
+   "fg": [
+    -0.381531,
+    0.50947,
+    0.467942
+   ]
+  },
+  {
+   "name": "Left Console Light 1",
+   "type": "spot",
+   "fg": [
+    0.62414,
+    -1.4042,
+    0.195
+   ]
+  },
+  {
+   "name": "Left Console Light 2",
+   "type": "spot",
+   "fg": [
+    0.140123,
+    -1.20421,
+    0.23
+   ]
+  },
+  {
+   "name": "Left Console Light 3",
+   "type": "spot",
+   "fg": [
+    -0.141133,
+    -1.08799,
+    0.215
+   ]
+  },
+  {
+   "name": "Left Console Light 4",
+   "type": "spot",
+   "fg": [
+    -0.083548,
+    -0.953093,
+    -0.008889
+   ]
+  },
+  {
+   "name": "Right Console Light 1",
+   "type": "spot",
+   "fg": [
+    0.62414,
+    1.4042,
+    0.195
+   ]
+  },
+  {
+   "name": "Right Console Light 2",
+   "type": "spot",
+   "fg": [
+    0.140123,
+    1.20421,
+    0.23
+   ]
+  },
+  {
+   "name": "Right Console Light 3",
+   "type": "spot",
+   "fg": [
+    -0.141133,
+    1.08799,
+    0.215
+   ]
+  },
+  {
+   "name": "Right Console Light 4",
+   "type": "spot",
+   "fg": [
+    -0.083548,
+    0.953093,
+    -0.008889
+   ]
+  },
+  {
+   "name": "Bottom Beacon Compositor",
+   "type": "point",
+   "fg": [
+    -3.97011,
+    -0.001032,
+    -2.52394
+   ]
+  },
+  {
+   "name": "Top Beacon Compositor",
+   "type": "point",
+   "fg": [
+    -3.58595,
+    -0.001033,
+    1.94988
+   ]
+  },
+  {
+   "name": "Landing Light Left Compositor",
+   "type": "spot",
+   "fg": [
+    -2.08,
+    -2.22016,
+    -1.69034
+   ]
+  },
+  {
+   "name": "Landing Light Right Compositor",
+   "type": "spot",
+   "fg": [
+    -2.08,
+    2.22016,
+    -1.69034
+   ]
+  },
+  {
+   "name": "Taxi Light Compositor",
+   "type": "spot",
+   "fg": [
+    -13.461,
+    0.20414,
+    -2.28819
+   ]
+  },
+  {
+   "name": "Left Turnoff Compositor",
+   "type": "spot",
+   "fg": [
+    -13.5034,
+    -0.20993,
+    -2.83921
+   ]
+  },
+  {
+   "name": "Right Turnoff Compositor",
+   "type": "spot",
+   "fg": [
+    -13.5034,
+    0.20914,
+    -2.83921
+   ]
+  },
+  {
+   "name": "Nose Landing Light Compositor",
+   "type": "spot",
+   "fg": [
+    -13.5119,
+    -0.185175,
+    -2.30747
+   ]
+  }
+ ],
+ "files": {
+  "model.glb": 2110500,
+  "cockpit.glb": 3379880
+ },
+ "triangles": {
+  "exterior": 102052,
+  "cockpit": 415168
+ },
+ "bones": 1242,
+ "states": 37,
+ "livery": {
+  "name": "Delta Air Lines (N347NW)",
+  "fuselage": "Liveries/CFM/4k/DAL-fuselage.png",
+  "engine": "Liveries/CFM/2k/DAL-engine.png"
+ },
+ "displays": {
+  "^pfd1\\.screen$": "pfd1",
+  "^pfd2\\.screen$": "pfd2",
+  "^ND\\.screen$": "nd1",
+  "^ND_R\\.screen$": "nd2",
+  "^uecam\\.screen$": "ewd",
+  "^lecam\\.screen$": "sd",
+  "^iesi\\.screen$": "iesi"
+ },
+ "hide_in_cockpit": [],
+ "cockpitRange": 45,
+ "credits": {},
+ "extra": {
+  "viewDist": 42,
+  "targetY": 2.5,
+  "shadowRadius": 30
+ }
+}

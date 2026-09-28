@@ -84,6 +84,15 @@ void ctSurface(out vec3 alb, out float rough, out float metal, out vec3 emis, ou
       rc = mix(rc, vec3(0.42, 0.42, 0.40), box * (1.0 - smoothstep(0.15, 0.4, fwc)));
       rc *= 1.0 - 0.45 * sh * (1.0 - smoothstep(0.15, 0.4, fwc));
     }
+    // shingle / tile rows on pitched roofs (world normal from derivatives)
+    vec3 wn = normalize(cross(dFdx(vWPos), dFdy(vWPos)));
+    if (abs(wn.y) < 0.97 && length(wn.xz) > 0.05) {
+      float sc = dot(vWPos.xz, normalize(wn.xz)) / 0.32;
+      float fsc = max(fwidth(sc), 1e-3);
+      float row = ctPulse(sc, 0.0, 0.18, fsc);
+      rc *= 1.0 - 0.22 * (row - 0.18) * (1.0 - smoothstep(0.3, 0.8, fsc));
+      bump.y += 0.0;
+    }
     alb = clamp(rc, 0.0, 1.0);
     rough = 0.88;
     return;
@@ -100,8 +109,8 @@ void ctSurface(out vec3 alb, out float rough, out float metal, out vec3 emis, ou
   // wall colour: A2 palette (sRGB), moderately desaturated, luminance clamped
   vec3 base = ctLin(vCol.rgb);
   float lum = dot(base, vec3(0.2126, 0.7152, 0.0722));
-  base = mix(vec3(lum), base, 0.8);
-  base *= clamp(lum, 0.05, 0.62) / max(lum, 1e-3);
+  base = max(mix(vec3(lum), base, 1.25), 0.0);
+  base *= clamp(lum, 0.05, 0.5) / max(lum, 1e-3);
   float pat = SB.z;
   // patterns (filtered)
   if (pat > 0.5 && pat < 1.5) {        // wooden siding
@@ -304,16 +313,65 @@ void main() {
   #include <logdepthbuf_fragment>
 }`;
 
+const POOL_VS = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute vec4 iPool;
+attribute vec2 iSlope;
+uniform float uNight;
+uniform float uPoolR;
+uniform float uPoolI;
+uniform vec3 uCam;
+uniform vec2 ctFade;
+varying vec2 vUv;
+varying vec3 vCol;
+varying float vA;
+void main() {
+  float t = floor(iPool.w), ph = fract(iPool.w);
+  float r = (t > 1.5 && t < 2.5) ? 17.0 : ((t > 2.5 && t < 3.5) ? 6.0 : 11.0);
+  vec3 wc = (modelMatrix * vec4(iPool.xyz, 1.0)).xyz;
+  float d = distance(wc, uCam);
+  vUv = position.xy;
+  vCol = ph < 0.3 ? vec3(1.0, 0.55, 0.2) : (ph < 0.86 ? vec3(1.0, 0.82, 0.6) : vec3(0.85, 0.9, 1.0));
+  vA = uPoolI * uNight * (1.0 - smoothstep(uPoolR * 0.55, uPoolR, d)) * (ctFade.y < 0.5 ? ctFade.x : 1.0 - ctFade.x);
+  vec3 p = iPool.xyz + vec3(position.x * r, 0.3 + (position.x * iSlope.x + position.y * iSlope.y) * r, position.y * r);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  if (vA < 1e-4) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  #include <logdepthbuf_vertex>
+}`;
+const POOL_FS = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_fragment>
+varying vec2 vUv;
+varying vec3 vCol;
+varying float vA;
+void main() {
+  float r2 = dot(vUv, vUv);
+  if (r2 > 1.0) discard;
+  float g = (1.0 - r2) * (1.0 - r2);
+  gl_FragColor = vec4(vCol * vA * g, 1.0);
+  #include <logdepthbuf_fragment>
+}`;
+
 export function createLightMaterials(engine) {
   const su = engine.sharedUniforms;
-  const shared = { uNight: { value: 0 }, uTime: su.uTime, uPx: { value: 500 }, uStreet: { value: 2.6 }, uObst: { value: 45 } };
+  const shared = { uNight: { value: 0 }, uTime: su.uTime, uPx: { value: 500 }, uStreet: { value: 2.6 }, uObst: { value: 45 }, uPoolR: { value: 600 }, uPoolI: { value: 0.05 }, uCam: su.uCamPos };
   function make() {
     const m = new THREE.ShaderMaterial({ uniforms: { ...shared, ctFade: { value: new THREE.Vector2(1, 0) } }, vertexShader: LIGHT_VS, fragmentShader: LIGHT_FS,
       transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending });
     m.userData.ctFade = m.uniforms.ctFade;
     return m;
   }
-  return { shared, make };
+  function makePool() {
+    const m = new THREE.ShaderMaterial({ uniforms: { ...shared, ctFade: { value: new THREE.Vector2(1, 0) } }, vertexShader: POOL_VS, fragmentShader: POOL_FS,
+      transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    m.userData.ctFade = m.uniforms.ctFade;
+    return m;
+  }
+  const quad = new THREE.InstancedBufferGeometry();
+  quad.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
+  quad.setIndex([0, 2, 1, 0, 3, 2]);
+  return { shared, make, makePool, quad };
 }
 
 // ------------------------------------------------------------------------------------------------ trees

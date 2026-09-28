@@ -1,0 +1,4 @@
+[
+ { "eval": "engine.settings.set('showHud', false); await engine.terrain?.waitIdle?.(90000); const ok = await engine.city.waitIdle(180000); await new Promise(r => setTimeout(r, 2000)); const i = engine.renderer.info.render; return { view: 'golden', ok, calls: i.calls, tris: i.triangles, city: { ...engine.city.stats } }", "frames": 4, "out": "shots/D/06_downtown_golden_all.png" },
+ { "eval": "engine.sky.setTimeOfDay(15.0); await new Promise(r => setTimeout(r, 1500)); const i = engine.renderer.info.render; return { view: '1500', calls: i.calls, tris: i.triangles, city: { ...engine.city.stats } }", "frames": 4, "out": "shots/D/07_downtown_1500_all.png" }
+]

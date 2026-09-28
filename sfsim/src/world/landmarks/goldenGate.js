@@ -268,7 +268,7 @@ export function buildGoldenGate(ctx) {
       fix.beam(top, head, 0.16, 0.16, V(0, 1, 0));
       fix.beam(head.clone().addScaledVector(f.rh, side * 0.35), head.clone().addScaledVector(f.rh, -side * 0.45), 0.45, 0.28, V(0, 1, 0));
       const hw = group.localToWorld(head.clone().setY(head.y - 0.2));
-      ctx.lights.add(hw, { color: 0xffb35c, intensity: 45, size: 0.55, minPx: 1.4, mode: MODE.NIGHT });
+      ctx.lights.add(hw, { color: 0xffb35c, intensity: 3.2, size: 0.55, minPx: 1.4, mode: MODE.NIGHT });
     }
   }
 
@@ -276,16 +276,16 @@ export function buildGoldenGate(ctx) {
   for (const tu of towersU) {
     for (const side of [-1, 1]) {
       const p = group.localToWorld(V(tu, 228.2, side * 13.6));
-      ctx.lights.add(p, { color: 0xff2a14, intensity: 90, size: 0.7, minPx: 2.2, mode: MODE.DUSK, blink: { period: 2.0, duty: 0.55, phase: 0.1 } });
+      ctx.lights.add(p, { color: 0xff2a14, intensity: 120, size: 0.7, minPx: 2.2, mode: MODE.DUSK, blink: { period: 2.0, duty: 0.55, phase: 0.1 } });
     }
     // mid-level steady obstruction lights on the outer leg faces
     for (const side of [-1, 1]) for (const e of [-1, 1]) {
       const p = group.localToWorld(V(tu + e * 5.0, 152, side * 17.6));
-      ctx.lights.add(p, { color: 0xff2a14, intensity: 40, size: 0.5, minPx: 1.4, mode: MODE.DUSK });
+      ctx.lights.add(p, { color: 0xff2a14, intensity: 25, size: 0.5, minPx: 1.4, mode: MODE.DUSK });
     }
   }
   // navigation lights under the main span (green centre, red at piers)
-  ctx.lights.add(group.localToWorld(V(L / 2, yRoad(L / 2) - 9.2, 0)), { color: 0x30ff70, intensity: 40, size: 0.6, minPx: 1.4 });
+  ctx.lights.add(group.localToWorld(V(L / 2, yRoad(L / 2) - 9.2, 0)), { color: 0x30ff70, intensity: 20, size: 0.6, minPx: 1.4 });
 
   // ------------------------------------------------------------------ meshes + LOD
   lod0.add(ctx.mesh('GG steel', steel, M.steel, { cast: true, receive: true }));
@@ -390,8 +390,8 @@ function ggMaterials(ctx, toWorld, L) {
   const steel = lib.paint('gg', GG_ORANGE, { roughness: 0.58, repeat: 0.25 });
   // tower floodlights (virtual, per pixel): pier-level lights in front of each face + deck-level lights
   const lights = [];
-  const col = new THREE.Color(1.0, 0.82, 0.6).multiplyScalar(26000);
-  const colDeck = new THREE.Color(1.0, 0.8, 0.55).multiplyScalar(9000);
+  const col = new THREE.Color(1.0, 0.82, 0.6).multiplyScalar(3200);
+  const colDeck = new THREE.Color(1.0, 0.8, 0.55).multiplyScalar(900);
   for (const tu of [0, L]) {
     for (const e of [-1, 1]) {
       const [x, z] = toWorld(tu + e * 34, 0);
@@ -416,7 +416,7 @@ function ggMaterials(ctx, toWorld, L) {
         { v: 9.45 - 6.4, w: 0.12, color: '#ecebe3', dash: [3.05, 9.14] }, { v: 9.45 - 3.35, w: 0.12, color: '#ecebe3', dash: [3.05, 9.14] },
         { v: 9.45 + 3.35, w: 0.12, color: '#ecebe3', dash: [3.05, 9.14] }, { v: 9.45 + 6.4, w: 0.12, color: '#ecebe3', dash: [3.05, 9.14] },
       ],
-    }, { spacing: LAMP, offset: 20, radius: 13, color: new THREE.Color(1.0, 0.62, 0.25).multiplyScalar(1.6), across: [0.0, 1.0], falloff: 0.02 }),
+    }, { spacing: LAMP, offset: 20, radius: 13, color: new THREE.Color(1.0, 0.62, 0.25).multiplyScalar(0.6), across: [0.0, 1.0], falloff: 0.02 }),
     walk: lib.concrete('ggwalk', '#a9a49a', { repeat: 0.3 }),
     barrier: lib.plain('ggbarrier', '#9d978b', 0.7),
     rail: lib.std('ggrail', { color: new THREE.Color(GG_ORANGE), roughness: 0.6, side: THREE.DoubleSide, alphaTest: 0.5 }, (m) => {

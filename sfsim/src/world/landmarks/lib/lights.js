@@ -45,7 +45,7 @@ export class LightBatch {
     this.material = m;
     const pts = new THREE.Points(g, m);
     pts.frustumCulled = false; pts.name = 'E:lights'; pts.renderOrder = 1;
-    pts.castShadow = false; pts.receiveShadow = false;
+    pts.castShadow = false; pts.receiveShadow = false; pts.layers.enable(1);
     this.points = pts;
     return pts;
   }

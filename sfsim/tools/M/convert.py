@@ -100,6 +100,17 @@ def main():
     if loader.stats['unmatched']:
         print(f'[convert] {len(loader.stats["unmatched"])} animations matched no object, e.g. '
               f'{loader.stats["unmatched"][:6]}')
+    if cfg.get('pack', True):
+        import subprocess
+        for fname in files:
+            r = subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pack.mjs'),
+                                os.path.join(out, fname)] + (['--error', str(cfg['simplify_error'])] if 'simplify_error' in cfg else []),
+                               capture_output=True, text=True)
+            print((r.stdout or '').strip() or f'[convert] pack failed: {r.stderr.strip()[-300:]}')
+        for fname in files:
+            meta['files'][fname] = os.path.getsize(os.path.join(out, fname))
+        with open(os.path.join(out, 'meta.json'), 'w') as f:
+            json.dump(meta, f, indent=1)
     print(f'[convert] done in {time.time() - t0:.1f}s -> {out}')
 
 

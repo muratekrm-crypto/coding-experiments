@@ -512,6 +512,16 @@ class Builder:
             uv[..., 0] += uvoff[0]
             uv[..., 1] += uvoff[1]
         sov = sov or {}
+        disp = None
+        for pat, did in self.cfg.get('displays', {}).items():
+            if re.search(pat, obj.name or ''):
+                disp = did
+        if disp:
+            state = None
+            u0, u1 = uv[..., 0].min(), uv[..., 0].max()
+            v0, v1 = uv[..., 1].min(), uv[..., 1].max()
+            uv[..., 0] = (uv[..., 0] - u0) / max(u1 - u0, 1e-9)
+            uv[..., 1] = (uv[..., 1] - v0) / max(v1 - v0, 1e-9)
         tex = None
         if obj.name in self.obj_tex_over:
             tex = self.obj_tex_over[obj.name]
@@ -552,7 +562,7 @@ class Builder:
                 s2 = sel & (((obj.tri_flags & 0x20) != 0) == bool(two))
                 if not s2.any():
                     continue
-                mkey = self.material_key(props, tex, eff, state, bool(two), rule, part)
+                mkey = self.material_key(props, tex, eff, state, bool(two), rule if not disp else {'match': 'display:' + disp, 'display': disp}, part)
                 b = self.batches.get(mkey)
                 if b is None:
                     b = self.batches[mkey] = Batch()
@@ -646,6 +656,10 @@ class Builder:
                 ntri += info['tris']
                 ex = {'part': d['part'], 'bones': info['bones'], 'tris': info['tris'],
                       'objects': sorted(b.objects)[:40]}
+                for pat, ratio in self.cfg.get('simplify', {}).items():
+                    if any(re.search(pat, o or '') for o in b.objects):
+                        ex['simplify'] = ratio
+                        break
                 if d['state'] is not None:
                     ex['state'] = d['state']
                 mesh = glb.mesh(f'{d["part"]}:{len(root_children)}', [prim], ex)
@@ -787,7 +801,7 @@ class Builder:
             if eff.get('reflection'):
                 ex['reflection'] = eff['reflection']
         for k in ('clearcoat', 'clearcoatRoughness', 'envMapIntensity', 'glass', 'sheen', 'emissiveScale',
-                  'transparent', 'opacity', 'kind', 'polygonOffset', 'noShadow', 'color', 'displays'):
+                  'transparent', 'opacity', 'kind', 'polygonOffset', 'noShadow', 'color', 'display'):
             if k in rule:
                 ex[k] = rule[k]
         if d['state'] is not None:

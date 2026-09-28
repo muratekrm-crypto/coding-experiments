@@ -1,0 +1,375 @@
+{
+ "id": "a320",
+ "name": "Airbus A320-214 (CFM56-5B4) Delta Air Lines",
+ "model": "/home/user/fg/A320-family/Models/A320-200-CFM.xml",
+ "aircraft_dirs": {
+  "A320-family": "/home/user/fg/A320-family"
+ },
+ "fg_root": "/home/user/fg/fgdata",
+ "out": "models/a320",
+ "skip_paths": [
+  "Effects/",
+  "Particles",
+  "Services/",
+  "Autopush",
+  "hoskosh",
+  "groundservices",
+  "Lights/",
+  "Generic/"
+ ],
+ "static_props": {},
+ "dynamic": [
+  "surface-positions/",
+  "gear/",
+  "engines/engine",
+  "controls/",
+  "instrumentation/",
+  "fdm/jsbsim/(fcs|gear|propulsion|velocities|aero)",
+  "sim/time/",
+  "sim/current-view/",
+  "velocities/",
+  "orientation/",
+  "position/",
+  "systems/",
+  "consumables/",
+  "fcs/",
+  "sim/model/lights/"
+ ],
+ "cockpit": [
+  "Interior"
+ ],
+ "texture_max": 1024,
+ "object_textures": {
+  "AileronL": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "AileronR": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "Antenna1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "Antenna2": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "ApuFlap": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "AvionicsVentDoor": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "Cargo1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "Cargo2": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "Cargo3": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "DoorL1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "DoorL4": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "DoorR1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "DoorR4": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "ElevatorL": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "ElevatorR": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "EngineFairingL": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "EngineFairingR": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "FairingL1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "FairingL2": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "FairingL3": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "FairingR1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "FairingR2": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "FairingR3": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "FlapL1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "FlapL2": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "FlapR1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "FlapR2": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "Fuselage": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "GPUServiceDoor": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "Hstabs": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "MLGGearDoorL": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "MLGGearDoorR": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "MLGWingDoorL1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "MLGWingDoorL2": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "MLGWingDoorR1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "MLGWingDoorR2": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "NLGAftDoorL": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "NLGAftDoorR": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "NLGFittingPanel": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "NLGForewardDoorL": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "NLGForewardDoorR": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "OutflowValveDoor1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "OutflowValveDoor2": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "RatDoorL": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "RatDoorR": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "Rudder": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "Sharklet": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "SlatL1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "SlatL2": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "SlatR1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "SlatR2": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "SpoilerL1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "SpoilerL2": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "SpoilerL3": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "SpoilerL4": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "SpoilerL5": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "SpoilerR1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "SpoilerR2": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "SpoilerR3": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "SpoilerR4": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "SpoilerR5": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "Wings": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "WingtipFence": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "AOASensorL1": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "AOASensorL2": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "AOASensorR": "/home/user/fg/A320-family/Models/Liveries/CFM/4k/DAL-fuselage.png",
+  "EngineCFM56L": "/home/user/fg/A320-family/Models/Liveries/CFM/2k/DAL-engine.png",
+  "EngineCFM56R": "/home/user/fg/A320-family/Models/Liveries/CFM/2k/DAL-engine.png",
+  "ReverserLDoor1": "/home/user/fg/A320-family/Models/Liveries/CFM/2k/DAL-engine.png",
+  "ReverserLDoor2": "/home/user/fg/A320-family/Models/Liveries/CFM/2k/DAL-engine.png",
+  "ReverserLDoor3": "/home/user/fg/A320-family/Models/Liveries/CFM/2k/DAL-engine.png",
+  "ReverserLDoor4": "/home/user/fg/A320-family/Models/Liveries/CFM/2k/DAL-engine.png",
+  "ReverserRDoor1": "/home/user/fg/A320-family/Models/Liveries/CFM/2k/DAL-engine.png",
+  "ReverserRDoor2": "/home/user/fg/A320-family/Models/Liveries/CFM/2k/DAL-engine.png",
+  "ReverserRDoor3": "/home/user/fg/A320-family/Models/Liveries/CFM/2k/DAL-engine.png",
+  "ReverserRDoor4": "/home/user/fg/A320-family/Models/Liveries/CFM/2k/DAL-engine.png",
+  "PylonCFM56L": "/home/user/fg/A320-family/Models/Liveries/CFM/2k/DAL-engine.png",
+  "PylonCFM56R": "/home/user/fg/A320-family/Models/Liveries/CFM/2k/DAL-engine.png",
+  "IntakeCFM56L": "/home/user/fg/A320-family/Models/Liveries/CFM/2k/DAL-engine.png",
+  "IntakeCFM56R": "/home/user/fg/A320-family/Models/Liveries/CFM/2k/DAL-engine.png"
+ },
+ "texture_sizes": {
+  "DAL-fuselage": 2048,
+  "DAL-engine": 1024,
+  "FlightDeck/res/(fd_main|fd_other|fd_buttons)": 1024,
+  "FlightDeck/res/": 512,
+  "LandingGears|Static-Elements": 1024
+ },
+ "livery": {
+  "name": "Delta Air Lines (N347NW)",
+  "fuselage": "Liveries/CFM/4k/DAL-fuselage.png",
+  "engine": "Liveries/CFM/2k/DAL-engine.png"
+ },
+ "simplify": {
+  "^fd_main$": 0.3,
+  "pedestal_low_glare": 0.4,
+  "^Circle\\.018$": 0.3,
+  "^Headset$": 0.3,
+  "^seat": 0.5
+ },
+ "drop_objects": [
+  "^Headset",
+  "^EFB_",
+  "^extinguisher",
+  "^Circle\\.018$"
+ ],
+ "displays": {
+  "^pfd1\\.screen$": "pfd1",
+  "^pfd2\\.screen$": "pfd2",
+  "^ND\\.screen$": "nd1",
+  "^ND_R\\.screen$": "nd2",
+  "^uecam\\.screen$": "ewd",
+  "^lecam\\.screen$": "sd",
+  "^iesi\\.screen$": "iesi"
+ },
+ "simplify_error": 0.0025,
+ "eye": [
+  -0.45,
+  1.403,
+  -16.193
+ ],
+ "eye_pitch": -16,
+ "fov": 63,
+ "cockpit_range": 45,
+ "meta": {
+  "viewDist": 42,
+  "targetY": 2.5,
+  "shadowRadius": 30
+ },
+ "lights": [
+  {
+   "type": "nav",
+   "color": "red",
+   "fg": [
+    1.894,
+    -16.66,
+    1.14809
+   ],
+   "dir": [
+    0,
+    -1,
+    0
+   ],
+   "spread": 110
+  },
+  {
+   "type": "nav",
+   "color": "green",
+   "fg": [
+    1.894,
+    16.66,
+    1.14809
+   ],
+   "dir": [
+    0,
+    1,
+    0
+   ],
+   "spread": 110
+  },
+  {
+   "type": "nav",
+   "color": "white",
+   "fg": [
+    18.85,
+    0.0,
+    1.50109
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "spread": 140
+  },
+  {
+   "type": "strobe",
+   "color": "white",
+   "fg": [
+    2.04,
+    -16.73,
+    1.15009
+   ]
+  },
+  {
+   "type": "strobe",
+   "color": "white",
+   "fg": [
+    2.04,
+    16.73,
+    1.15009
+   ]
+  },
+  {
+   "type": "strobe",
+   "color": "white",
+   "fg": [
+    18.86,
+    0.0,
+    1.45109
+   ]
+  },
+  {
+   "type": "beacon",
+   "color": "red",
+   "fg": [
+    -3.586,
+    0.0,
+    2.8110899999999996
+   ]
+  },
+  {
+   "type": "beacon",
+   "color": "red",
+   "fg": [
+    -3.97,
+    0.0,
+    -1.70291
+   ]
+  },
+  {
+   "type": "landing",
+   "fg": [
+    -2.08,
+    -2.22,
+    -0.85891
+   ],
+   "dir": [
+    -1,
+    -0.175,
+    -0.095
+   ],
+   "angle": 12,
+   "range": 900
+  },
+  {
+   "type": "landing",
+   "fg": [
+    -2.08,
+    2.22,
+    -0.85891
+   ],
+   "dir": [
+    -1,
+    0.175,
+    -0.095
+   ],
+   "angle": 12,
+   "range": 900,
+   "spot": false
+  },
+  {
+   "type": "taxi",
+   "fg": [
+    -13.46,
+    0.2,
+    -1.4569099999999997
+   ],
+   "dir": [
+    -1,
+    0,
+    -0.2
+   ],
+   "angle": 24,
+   "range": 300
+  },
+  {
+   "type": "taxi",
+   "fg": [
+    -13.5,
+    -0.21,
+    -2.00791
+   ],
+   "dir": [
+    -1,
+    -0.57,
+    -0.15
+   ],
+   "angle": 30,
+   "range": 150,
+   "spot": false
+  },
+  {
+   "type": "taxi",
+   "fg": [
+    -13.5,
+    0.21,
+    -2.00791
+   ],
+   "dir": [
+    -1,
+    0.57,
+    -0.15
+   ],
+   "angle": 30,
+   "range": 150,
+   "spot": false
+  },
+  {
+   "type": "logo",
+   "fg": [
+    16.4,
+    -3.0,
+    2.08109
+   ],
+   "dir": [
+    0.2,
+    1,
+    0.6
+   ],
+   "spread": 120
+  },
+  {
+   "type": "logo",
+   "fg": [
+    16.4,
+    3.0,
+    2.08109
+   ],
+   "dir": [
+    0.2,
+    -1,
+    0.6
+   ],
+   "spread": 120
+  }
+ ],
+ "credits": {
+  "model": "Airbus A320-family for FlightGear: 3D model and textures Semir Gebran (CaptB) and Thorsten Herrmann (TH-555); systems/FDM Josh Davidson (Octal450), Jonathan Redpath (legoboyvdlp), Matthew Maring, merspieler, Andrea Vezzali and contributors; Delta Air Lines livery from the A320-family repository",
+  "license": "GPL-2.0",
+  "source": "https://github.com/Octal450/A320-family"
+ }
+}

@@ -41,13 +41,13 @@ export class Ctx {
   mesh(name, builder, material, { cast = false, receive = false } = {}) {
     const geo = builder.isBufferGeometry ? builder : builder.toGeometry();
     const m = new THREE.Mesh(geo, material); m.name = name;
-    m.castShadow = cast; m.receiveShadow = receive; m.matrixAutoUpdate = false;
+    m.castShadow = cast; m.receiveShadow = receive; m.matrixAutoUpdate = false; m.layers.enable(1);
     this.stats.meshes++; this.stats.triangles += (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
     return m;
   }
   instanced(name, geo, material, matrices, { cast = false, receive = false } = {}) {
     const m = new THREE.InstancedMesh(geo, material, Math.max(1, matrices.length));
-    m.name = name; m.castShadow = cast; m.receiveShadow = receive;
+    m.name = name; m.castShadow = cast; m.receiveShadow = receive; m.layers.enable(1);
     for (let i = 0; i < matrices.length; i++) m.setMatrixAt(i, matrices[i]);
     m.count = matrices.length; m.instanceMatrix.needsUpdate = true;
     m.computeBoundingSphere(); m.frustumCulled = true;

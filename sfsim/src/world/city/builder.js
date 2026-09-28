@@ -384,14 +384,74 @@ export function cityBuilderFactory(earcut) {
         else shapedRoof(o, roofShape, _ob, eave, top, dx, dz, mx, mz);
       }
       // obstruction lights
-      if (H >= tallH && obst) {
+      if (H >= (opts.obstH || 100) && obst) {
         const y = top + 0.6;
         obb(xz, ov0, ov1, a % Math.PI, _ob);
         const ph = hash2(b, tile.i * 7 + tile.j);
-        if (_ob[3] - _ob[2] > 22 || _ob[5] - _ob[4] > 22) {
-          for (const [s, t] of [[_ob[2], _ob[4]], [_ob[3], _ob[4]], [_ob[3], _ob[5]], [_ob[2], _ob[5]]]) obst.push(rx(_ob, s, t) + dx, y, rz(_ob, s, t) + dz, 10 + ph * 0.99);
-        } else obst.push(mx + dx, y, mz + dz, 10 + ph * 0.99);
-        if (H > 150) obst.push(mx + dx, top + 4, mz + dz, 10 + ph * 0.99);
+        const wide = _ob[3] - _ob[2] > 22 || _ob[5] - _ob[4] > 22;
+        const cs = [[_ob[2], _ob[4]], [_ob[3], _ob[5]], [_ob[3], _ob[4]], [_ob[2], _ob[5]]];
+        if (wide) for (let c = 0; c < (H > 150 ? 4 : 2); c++) obst.push(rx(_ob, cs[c][0], cs[c][1]) + dx, y, rz(_ob, cs[c][0], cs[c][1]) + dz, 10 + ph * 0.99);
+        else obst.push(mx + dx, y, mz + dz, 10 + ph * 0.99);
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ elevated road decks (viaducts, overpasses)
+  const DECK_W = [15, 13, 11, 9];
+  function quadN(o, p0, p1, p2, p3, nx, ny, nz, kind, L) {   // explicit normal; points CCW seen from the normal side
+    grow(o, 4, 6);
+    const v = vtx(o, p0[0], p0[1], p0[2], nx, ny, nz, 0, L, kind); vtx(o, p1[0], p1[1], p1[2], nx, ny, nz, L, L, kind);
+    vtx(o, p2[0], p2[1], p2[2], nx, ny, nz, L, L, kind); vtx(o, p3[0], p3[1], p3[2], nx, ny, nz, 0, L, kind);
+    const ax = p1[0] - p0[0], ay = p1[1] - p0[1], az = p1[2] - p0[2], bx = p2[0] - p0[0], by = p2[1] - p0[1], bz = p2[2] - p0[2];
+    const gx = ay * bz - az * by, gy = az * bx - ax * bz, gz = ax * by - ay * bx;
+    if (gx * nx + gy * ny + gz * nz >= 0) { tri(o, v, v + 1, v + 2); tri(o, v, v + 2, v + 3); } else { tri(o, v, v + 2, v + 1); tri(o, v, v + 3, v + 2); }
+  }
+  function box(o, cx, cz, hx, hz, ax, az, y0, y1) {   // vertical box, half sizes along (ax,az) and its perpendicular
+    const px = -az, pz = ax;
+    const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [cx + ax * hx * a + px * hz * b, cz + az * hx * a + pz * hz * b]);
+    for (let k = 0; k < 4; k++) {
+      const p = c[k], q = c[(k + 1) % 4], mx = (p[0] + q[0]) / 2 - cx, mz = (p[1] + q[1]) / 2 - cz, l = Math.hypot(mx, mz) || 1;
+      wallQuad(o, p[0], p[1], q[0], q[1], y0, y1, mx / l, mz / l, 2);
+    }
+  }
+  function processRoads(o, tile, req, res) {
+    const R = tile.R; if (!R || !R.count) return;
+    const hAt = heightSampler(req.hmap); if (!hAt) return;
+    const dx = tile.x0 - req.ox, dz = tile.z0 - req.oz, excl = req.excl || [];
+    for (let k = 0; k < R.count; k++) {
+      const fl = R.flags[k], cls = R.cls[k];
+      if (!(fl & 4) || (fl & 8) || cls > 3) continue;
+      const w = Math.max(R.width[k] || 0, DECK_W[cls]) * (fl & 16 ? 0.6 : 1), hw = w / 2;
+      S.style = 15; S.fh16 = 248; S.flags = 0; S.seed = (k * 37) & 255;
+      S.wr = 168; S.wg = 165; S.wb = 158; S.rr = 96; S.rg = 96; S.rb = 98;
+      let run = 0;
+      for (let v = R.vertStart[k]; v < R.vertStart[k + 1] - 1; v++) {
+        const ax = R.xz[2 * v], az = R.xz[2 * v + 1], bx = R.xz[2 * v + 2], bz = R.xz[2 * v + 3];
+        const ex = bx - ax, ez = bz - az, L = Math.hypot(ex, ez); if (L < 0.5) continue;
+        const ux = ex / L, uz = ez / L, nx = -uz, nz = ux;
+        const ya = R.y[v], yb = R.y[v + 1];
+        const ga = hAt(ax + tile.x0, az + tile.z0), gb = hAt(bx + tile.x0, bz + tile.z0);
+        if (ya - ga < 3 && yb - gb < 3) { run = 0; continue; }          // at grade / not really elevated
+        if (excl.length && excluded(excl, (ax + bx) / 2 + tile.x0, (az + bz) / 2 + tile.z0)) continue;
+        // extend each segment by half a width so consecutive segments overlap at the joints
+        const e0 = Math.min(hw, L * 0.5), sx = ax - ux * e0 + dx, sz = az - uz * e0 + dz, tx = bx + ux * e0 + dx, tz = bz + uz * e0 + dz;
+        S.g = Math.min(ga, gb); S.hTop = Math.max(ya, yb) - S.g;
+        const T = 1.5, P = 0.9;
+        const A = (x, z, off, y) => [x + nx * off, y, z + nz * off];
+        // deck top (orthophoto via the roof path), underside, sides with parapets
+        quadN(o, A(sx, sz, -hw, ya + 0.05), A(tx, tz, -hw, yb + 0.05), A(tx, tz, hw, yb + 0.05), A(sx, sz, hw, ya + 0.05), 0, 1, 0, 1, L);
+        quadN(o, A(sx, sz, hw, ya - T), A(tx, tz, hw, yb - T), A(tx, tz, -hw, yb - T), A(sx, sz, -hw, ya - T), 0, -1, 0, 2, L);
+        quadN(o, A(sx, sz, hw, ya - T), A(sx, sz, hw, ya + P), A(tx, tz, hw, yb + P), A(tx, tz, hw, yb - T), nx, 0, nz, 2, L);
+        quadN(o, A(tx, tz, -hw, yb - T), A(tx, tz, -hw, yb + P), A(sx, sz, -hw, ya + P), A(sx, sz, -hw, ya - T), -nx, 0, -nz, 2, L);
+        // pillars every ~32 m where the deck is > 4 m above the ground
+        for (let d = (32 - run % 32) % 32; d < L; d += 32) {
+          const px = ax + ux * d, pz = az + uz * d, y = ya + (yb - ya) * (d / L), g = hAt(px + tile.x0, pz + tile.z0);
+          if (y - g < 4) continue;
+          if (w > 12) { box(o, px + dx + nx * hw * 0.55, pz + dz + nz * hw * 0.55, 0.9, 0.9, ux, uz, g - 1, y - T); box(o, px + dx - nx * hw * 0.55, pz + dz - nz * hw * 0.55, 0.9, 0.9, ux, uz, g - 1, y - T); }
+          else box(o, px + dx, pz + dz, 0.9, Math.min(hw * 0.6, 2.5), ux, uz, g - 1, y - T);
+        }
+        run += L;
+        res.decks++;
       }
     }
   }
@@ -449,14 +509,23 @@ export function cityBuilderFactory(earcut) {
     }
   }
 
+  const LAMP_H = [8, 10, 12, 4, 8];
   function processLights(tile, req, res) {
     const L = tile.L; if (!L || !L.count) return;
     const dens = req.opts?.lightsDensity ?? 1, dx = tile.x0 - req.ox, dz = tile.z0 - req.oz, out = res.lights;
+    const hAt = req.mode === 'near' ? heightSampler(req.hmap) : null, pools = res.pools;
     for (let k = 0; k < L.count; k++) {
       const hs = hash2(k, tile.i * 977 + tile.j);
       if (hs > dens) continue;
-      const x = L.xz[2 * k], z = L.xz[2 * k + 1];
-      out.push(x + dx, L.y[k], z + dz, L.type[k] + hs * 0.99);
+      const x = L.xz[2 * k], z = L.xz[2 * k + 1], info = L.type[k] + hs * 0.99;
+      out.push(x + dx, L.y[k], z + dz, info);
+      if (req.mode === 'near') {
+        // ground light pool: terrain point under the lamp + local slope
+        const wx = x + tile.x0, wz = z + tile.z0;
+        let gy = L.y[k] - (LAMP_H[L.type[k]] || 8), sx = 0, sz = 0;
+        if (hAt) { gy = hAt(wx, wz); sx = (hAt(wx + 4, wz) - hAt(wx - 4, wz)) / 8; sz = (hAt(wx, wz + 4) - hAt(wx, wz - 4)) / 8; }
+        pools.push(x + dx, gy, z + dz, info, sx, sz);
+      }
     }
   }
 
@@ -466,13 +535,13 @@ export function cityBuilderFactory(earcut) {
     let estV = 0;
     for (const t of req.tiles) if (t.B) estV += t.B.xz.length * (req.mode === 'near' ? 3.2 : 1.2);
     const o = makeOut(Math.max(1024, estV | 0), Math.max(4096, (estV * 1.6) | 0));
-    const res = { buildings: 0, excluded: 0, tall: 0, maxH: 0, obst: [], lights: [], trees: [], grid: null };
+    const res = { buildings: 0, excluded: 0, tall: 0, maxH: 0, decks: 0, obst: [], lights: [], pools: [], trees: [], grid: null };
     S.minY = 1e9; S.maxY = -1e9;
     for (const tile of req.tiles) {
       res.grid = null;
       processBuildings(o, tile, req, res);
       processLights(tile, req, res);
-      if (req.mode === 'near') processTrees(tile, req, res);
+      if (req.mode === 'near') { processRoads(o, tile, req, res); processTrees(tile, req, res); }
     }
     const nv = o.nv, ni = o.ni;
     const geo = { pos: o.pos.slice(0, nv * 3), nrm: o.nrm.slice(0, nv * 3), wall: o.wall.slice(0, nv * 4), prm: o.prm.slice(0, nv * 4), col: o.col.slice(0, nv * 4),
@@ -485,9 +554,10 @@ export function cityBuilderFactory(earcut) {
       trees.pos[4 * k] = s[7 * k]; trees.pos[4 * k + 1] = s[7 * k + 1]; trees.pos[4 * k + 2] = s[7 * k + 2]; trees.pos[4 * k + 3] = s[7 * k + 3];
       trees.prm[4 * k] = s[7 * k + 4]; trees.prm[4 * k + 1] = s[7 * k + 5]; trees.prm[4 * k + 2] = s[7 * k + 6] / 255; trees.prm[4 * k + 3] = 0;
     }
-    const msg = { id: req.id, geo, lights, trees, minY: nv ? S.minY : 0, maxY: nv ? S.maxY : 0,
-      stats: { buildings: res.buildings, excluded: res.excluded, tall: res.tall, maxH: res.maxH, verts: nv, tris: ni / 3, lights: res.lights.length / 4, obst: res.obst.length / 4, trees: tn, ms: Date.now() - t0 } };
-    const transfer = [geo.pos.buffer, geo.nrm.buffer, geo.wall.buffer, geo.prm.buffer, geo.col.buffer, geo.idx.buffer, lights.buffer, trees.pos.buffer, trees.prm.buffer];
+    const pools = new Float32Array(res.pools);
+    const msg = { id: req.id, geo, lights, pools, trees, minY: nv ? S.minY : 0, maxY: nv ? S.maxY : 0,
+      stats: { buildings: res.buildings, decks: res.decks, excluded: res.excluded, tall: res.tall, maxH: res.maxH, verts: nv, tris: ni / 3, lights: res.lights.length / 4, obst: res.obst.length / 4, trees: tn, ms: Date.now() - t0 } };
+    const transfer = [geo.pos.buffer, geo.nrm.buffer, geo.wall.buffer, geo.prm.buffer, geo.col.buffer, geo.idx.buffer, lights.buffer, pools.buffer, trees.pos.buffer, trees.prm.buffer];
     return { msg, transfer };
   }
   return { buildNode };

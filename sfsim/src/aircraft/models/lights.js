@@ -104,12 +104,12 @@ export class AircraftLights {
     for (const it of this.items) {
       let on = 0, inten = 1;
       switch (it.type) {
-        case 'nav': on = lights.nav ? 1 : 0; inten = 7; break;
-        case 'beacon': on = lights.beacon ? (V.beacon ?? 0) : 0; inten = 30; break;
-        case 'strobe': on = lights.strobe ? (it.def.color === 'white' ? (V.strobe ?? 0) : (V.strobe ?? 0)) : 0; inten = 120; break;
-        case 'landing': on = lights.landing ? 1 : 0; inten = 40; break;
-        case 'taxi': on = lights.taxi ? 1 : 0; inten = 25; break;
-        case 'logo': on = lights.logo ? 1 : 0; inten = 3; break;
+        case 'nav': on = lights.nav ? 1 : 0; inten = 35; break;
+        case 'beacon': on = lights.beacon ? (V.beacon ?? 0) : 0; inten = 120; break;
+        case 'strobe': on = lights.strobe ? (it.def.color === 'white' ? (V.strobe ?? 0) : (V.strobe ?? 0)) : 0; inten = 300; break;
+        case 'landing': on = lights.landing ? 1 : 0; inten = 150; break;
+        case 'taxi': on = lights.taxi ? 1 : 0; inten = 80; break;
+        case 'logo': on = lights.logo ? 1 : 0; inten = 6; break;
         default: on = 0;
       }
       // directional sector falloff (nav lights, landing lights point forward)
@@ -136,7 +136,7 @@ export class AircraftLights {
       }
       if (it.spot) {
         const sOn = it.type === 'landing' ? (lights.landing ? 1 : 0) : (lights.taxi ? 1 : 0);
-        it.spot.intensity = sOn ? (it.type === 'landing' ? 60000 : 25000) * (0.25 + 0.75 * night) : 0;
+        it.spot.intensity = sOn ? (it.type === 'landing' ? 1800 : 700) * (0.3 + 0.7 * night) : 0;   // R: 1 unit ~ 30 klx
         it.spot.visible = sOn > 0;
         if (it.cone) { it.cone.visible = sOn > 0 && night > 0.05; it.cone.material.uniforms.uI.value = sOn * night; }
       }
