@@ -76,10 +76,10 @@ function check(file) {
         if (cps > 19) Wn(`${w}: ${lang} reads at ${cps.toFixed(1)} chars/s (aim ≤ 17): lengthen d or split`);
         if (n > 150) Wn(`${w}: ${lang} is ${n} chars (split it)`);
       }
+      if (sub.src) quoted.push(sub.src);   // document captions with a source are credited too
       if (!sub.who || WHO_SPECIAL.has(sub.who)) continue;
       if (!cast[sub.who]) E(`${w}: speaker "${sub.who}" not in cast`);
       if (!sub.src) E(`${w}: a character line needs "src" (the documented source of the words)`);
-      else quoted.push(sub.src);
     }
   });
   if (total < 50 || total > 120) Wn(`total length ${total.toFixed(1)}s (aim 60–100s)`);
