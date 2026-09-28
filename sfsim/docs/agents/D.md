@@ -116,7 +116,8 @@ terrain/water/sky/shadows/post stayed at 196–315 calls). Worst city triangle l
 `01_downtown_1500` (first version), `02_mission_400`, `03_ggp_800`, `04_street` (Church St, park trees),
 `05_soma_night_3000`, `06_downtown_golden_all` + `07_downtown_1500_all` + `08_street_sanchez` + `09_soma_night_all`
 (all modules: E's Bay Bridge / Oracle Park replace A2's placeholders through exclusions), `10_mission_cityonly`
-(`only=city`: no terrain → A2 roof colours, no procedural trees). Re-run: `tools/D/shot.sh name "x,y,z" "x,y,z" hour`
+(`only=city`: no terrain module → roofs fall back to A2 roof colours; trees still come from A1's data).
+All runs `ok: true` with no console errors (`only=terrain,water,city`, `only=city`, and all modules). Re-run: `tools/D/shot.sh name "x,y,z" "x,y,z" hour`
 or `node tools/shot.mjs … --steps tools/D/steps_b.json`.
 
 ## Known issues / TODO
