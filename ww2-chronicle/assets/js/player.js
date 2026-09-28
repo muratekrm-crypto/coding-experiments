@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const App = window.App;
-  const ENGINE = ['core', 'stage', 'post', 'fx', 'figures', 'props', 'sets', 'bust', 'bust3d', 'bust3d_style', 'shots', 'kits', 'kits2', 'kits3', 'world3d', 'people3d', 'sea3d', 'air3d', 'kits3d', 'docs3d', 'map', 'film'];
+  const ENGINE = ['core', 'stage', 'post', 'fx', 'figures', 'props', 'sets', 'bust', 'bust3d', 'bust3d_style', 'shots', 'kits', 'kits2', 'kits3', 'world3d', 'people3d', 'sea3d', 'air3d', 'kits3d', 'docs3d', 'street3d', 'map', 'film'];
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let enginePromise = null;
 

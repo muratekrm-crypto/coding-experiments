@@ -1,0 +1,5 @@
+{"id":"test-street3d","title":{"en":"Streets","tr":"Sokaklar"},"scenes":[
+ {"kit":"street","params":{"mood":"mourning","city":"prague","place":"funeral"},"caption":{"en":"Prague","tr":"Prag"},"lines":[
+  {"speaker":"narrator","type":"narration","en":"A test line that is long enough to keep the scene on screen for a while.","tr":"Deneme."},
+  {"speaker":"narrator","type":"narration","en":"A test line that is long enough to keep the scene on screen for a while.","tr":"Deneme."}]}
+]}

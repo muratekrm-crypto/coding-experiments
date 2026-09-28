@@ -333,13 +333,14 @@
   }
   function mergeColor(parts, colorOf) {
     let n = 0;
-    for (const p of parts) n += p.toNonIndexed().attributes.position.count;
+    const flatOf = (p) => (p.index ? p.toNonIndexed() : p);
+    for (const p of parts) n += flatOf(p).attributes.position.count;
     const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
     let o = 0;
     const c = new THREE.Color();
     parts.forEach((p, i) => {
-      const q = p.toNonIndexed();
-      q.computeVertexNormals();
+      const q = flatOf(p);
+      if (p.index || !q.attributes.normal) q.computeVertexNormals();
       const P = q.attributes.position, N = q.attributes.normal;
       for (let k = 0; k < P.count; k++) {
         pos[o * 3] = P.getX(k);

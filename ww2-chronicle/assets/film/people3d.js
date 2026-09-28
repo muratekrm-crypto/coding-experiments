@@ -60,8 +60,9 @@
       const y = B.pos[i * 3 + 1];
       // skirt / coat hem flare for dresses
       if (A.dress && r === 2 && y > -3.2) d += 0.8 * Math.max(0, Math.min(1, (0.8 - y) / 4));
+      if (A.coat && r === 2 && y > -3.9) d += 0.34 * Math.max(0, Math.min(1, (0.8 - y) / 4.7));
       for (let k = 0; k < 3; k++) P[i * 3 + k] = (B.pos[i * 3 + k] + B.normal[i * 3 + k] * d) * 0.105; // dm -> m, ~1.75 m tall
-      const c = cols[r];
+      const c = A.coat && r === 2 && y > -3.9 ? cols[1] : cols[r];
       const v = 0.85 + 0.3 * W3.hash(i * 1.7);
       C[i * 3] = c.r * v;
       C[i * 3 + 1] = c.g * v;
@@ -98,6 +99,19 @@
     else if (kind === 'su') g = lathe([[r + 0.035, 0.02], [r + 0.03, 0.09], [r - 0.02, 0.19], [0.001, 0.215]]);
     else if (kind === 'jp' || kind === 'it' || kind === 'fr') g = lathe([[r + 0.03, 0.04], [r + 0.022, 0.11], [r - 0.03, 0.2], [0.001, 0.22]]);
     else if (kind === 'fi_cap' || kind === 'cap' || kind === 'sailor') g = lathe([[r + 0.012, 0.07], [r + 0.02, 0.13], [r - 0.02, 0.17], [0.001, 0.175]]);
+    else if (kind === 'fedora') g = lathe([[0.15, 0.072], [0.146, 0.08], [0.104, 0.084], [0.1, 0.12], [0.095, 0.168], [0.062, 0.182], [0.022, 0.172], [0.001, 0.174]], 22);
+    else if (kind === 'ushanka') g = lathe([[0.114, 0.0], [0.122, 0.08], [0.114, 0.16], [0.074, 0.205], [0.001, 0.21]], 18);
+    else if (kind === 'headscarf') g = lathe([[0.102, -0.08], [0.108, 0.02], [0.105, 0.11], [0.072, 0.175], [0.001, 0.185]], 18);
+    else if (kind === 'beret') g = lathe([[0.101, 0.095], [0.118, 0.13], [0.1, 0.158], [0.001, 0.163]], 18);
+    else if (kind === 'kepi' || kind === 'flatcap') {
+      const parts = [kind === 'kepi' ? lathe([[0.102, 0.065], [0.104, 0.15], [0.094, 0.166], [0.001, 0.166]], 18) : lathe([[0.104, 0.075], [0.114, 0.108], [0.098, 0.138], [0.001, 0.143]], 18)];
+      const visor = new THREE.CylinderGeometry(0.09, 0.09, 0.01, 16, 1, false, -0.9, 1.8);
+      visor.scale(1, 1, 0.62);
+      visor.translate(0, kind === 'kepi' ? 0.07 : 0.078, 0.058);
+      parts.push(visor);
+      g = W3.mergeColor(parts, () => '#ffffff');
+      g.deleteAttribute('color');
+    }
     else if (kind === 'rifle') {
       const parts = [];
       const stock = new THREE.BoxGeometry(0.05, 0.1, 0.45);
@@ -316,6 +330,67 @@
       set('upperarm.R', -0.7, 0, -0.3);
       set('forearm.L', -1.1, 0, 0);
       set('forearm.R', -1.1, 0, 0);
+    } else if (kind === 'mournwalk' || kind === 'torch' || kind === 'suitcase') {
+      // slow procession walk with bowed head / torch-bearing march / walking with a case in one hand
+      const amp = kind === 'mournwalk' ? 0.26 : kind === 'torch' ? 0.42 : 0.34;
+      set('thigh.L', -amp * s, 0, 0);
+      set('thigh.R', amp * s, 0, 0);
+      set('shin.L', 0.12 + 0.6 * Math.max(0, c), 0, 0);
+      set('shin.R', 0.12 + 0.6 * Math.max(0, -c), 0, 0);
+      set('foot.L', -0.15 * Math.max(0, c), 0, 0);
+      set('foot.R', -0.15 * Math.max(0, -c), 0, 0);
+      B.root.position.y += 0.018 * Math.abs(c);
+      if (kind === 'mournwalk') {
+        set('spine', 0.14, 0, 0);
+        set('head', 0.38, 0, 0);
+        set('upperarm.L', 0.12 * s, 0, 0.08);
+        set('upperarm.R', -0.12 * s, 0, -0.08);
+        set('forearm.L', -0.2, 0, 0);
+        set('forearm.R', -0.2, 0, 0);
+      } else if (kind === 'torch') {
+        set('spine', 0.04, 0, 0);
+        set('upperarm.R', -1.85, 0, -0.25);
+        set('forearm.R', -0.55, 0, 0);
+        set('upperarm.L', 0.35 * s, 0, 0);
+        set('forearm.L', -0.25, 0, 0);
+      } else {
+        set('spine', 0.06, 0, 0.06);
+        set('upperarm.R', 0.03, 0, -0.12);
+        set('forearm.R', -0.05, 0, 0);
+        set('upperarm.L', 0.35 * s, 0, 0.05);
+        set('forearm.L', -0.3, 0, 0);
+      }
+    } else if (kind === 'point' || kind === 'lookup' || kind === 'umbrella' || kind === 'pass') {
+      set('spine', 0.02 * Math.sin(t * 1.3 + P.phase * 9), 0, 0);
+      if (kind === 'point') {
+        set('head', -0.2, 0.1, 0);
+        set('upperarm.R', -2.1, 0, -0.2);
+        set('forearm.R', -0.1, 0, 0);
+      } else if (kind === 'lookup') {
+        set('head', -0.45, 0.15 * Math.sin(t * 0.3 + P.phase * 7), 0);
+        set('upperarm.L', 0.15, 0, 0.05);
+        set('upperarm.R', 0.15, 0, -0.05);
+        set('forearm.L', -0.3, 0, 0);
+        set('forearm.R', -0.3, 0, 0);
+      } else if (kind === 'umbrella') {
+        set('head', 0.05, 0.1 * Math.sin(t * 0.3 + P.phase * 7), 0);
+        set('upperarm.R', -1.05, 0, -0.35);
+        set('forearm.R', -1.35, 0, 0);
+      } else {
+        // passing bricks along a line: turn to take, turn to give
+        const k = Math.sin(t * 2.6 + P.phase * 9);
+        set('spine', 0.3 + 0.1 * Math.abs(k), 0.55 * k, 0);
+        set('head', 0.15, 0.2 * k, 0);
+        set('upperarm.L', -0.9, 0, 0.3);
+        set('upperarm.R', -0.9, 0, -0.3);
+        set('forearm.L', -0.7, 0, 0);
+        set('forearm.R', -0.7, 0, 0);
+        set('thigh.L', -0.08, 0, 0.08);
+        set('thigh.R', -0.08, 0, -0.08);
+        set('shin.L', 0.12, 0, 0);
+        set('shin.R', 0.12, 0, 0);
+        B.root.position.y -= 0.015;
+      }
     } else if (kind === 'mourn') {
       set('spine', 0.25, 0, 0);
       set('head', 0.5, 0, 0);
@@ -372,7 +447,7 @@
       for (const p of P) {
         const s = p.spec;
         const hd = s.heading || 0;
-        const moving = /walk|march|run|advance|carry/.test(p.pose);
+        const moving = /walk|march|run|advance|carry|torch|suitcase/.test(p.pose);
         const d = moving ? (s.speed || 1.3) * t : 0;
         const x = s.x + Math.sin(hd) * d, z = s.z + Math.cos(hd) * d;
         const y = world.height ? world.height(x, z) : 0;
@@ -387,11 +462,11 @@
   /* Crowds: bodies baked into a pose once (CPU skinning) and drawn with instancing.
      variants: [{army|pal, pose, t}] ; positions: [{x, y, z, heading, v (variant index), s (scale)}] */
   const BAKED = new Map();
-  function baked(world, army, pal, pose, t) {
-    const key = army + '|' + JSON.stringify(pal || '') + '|' + pose + '|' + t;
+  function baked(world, army, pal, pose, t, hat, hatCol, rifle) {
+    const key = army + '|' + JSON.stringify(pal || '') + '|' + pose + '|' + t + '|' + (hat || '') + (hatCol || '') + (rifle ? '|r' : '');
     if (BAKED.has(key)) return BAKED.get(key);
     const tmp = { scene: new THREE.Scene(), on() {} };
-    const p = person(tmp, army, { pose, phase: 0, pal, rifle: false, pack: false, helmet: false });
+    const p = person(tmp, army, { pose, phase: 0, pal, rifle: !!rifle, pack: false, helmet: false });
     p.pose = pose;
     animate(p, t);
     p.holder.updateMatrixWorld(true);
@@ -409,9 +484,63 @@
       out[i * 3 + 2] = v.z;
     }
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(out, 3));
-    g.setAttribute('color', src.attributes.color);
-    g.setIndex(src.index);
+    if (hat && gearGeo(hat)) {
+      // merge the hat, placed on the posed head, into the baked body
+      const hg = gearGeo(hat).index ? gearGeo(hat).clone() : gearGeo(hat).clone();
+      hg.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(0, 0.005, 0.01), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1.12)));
+      p.B.head.updateMatrixWorld(true);
+      hg.applyMatrix4(p.B.head.matrixWorld);
+      const hp = hg.attributes.position;
+      const m = hp.count;
+      const P2 = new Float32Array((n + m) * 3), C2 = new Float32Array((n + m) * 3);
+      P2.set(out);
+      C2.set(src.attributes.color.array);
+      const hc = new THREE.Color(hatCol || '#1c1a18');
+      for (let i = 0; i < m; i++) {
+        P2[(n + i) * 3] = hp.getX(i);
+        P2[(n + i) * 3 + 1] = hp.getY(i);
+        P2[(n + i) * 3 + 2] = hp.getZ(i);
+        const v2 = 0.9 + 0.2 * W3.hash(i * 3.1);
+        C2[(n + i) * 3] = hc.r * v2;
+        C2[(n + i) * 3 + 1] = hc.g * v2;
+        C2[(n + i) * 3 + 2] = hc.b * v2;
+      }
+      const bi = src.index.array;
+      let hi;
+      if (hg.index) hi = hg.index.array;
+      else {
+        hi = new Uint32Array(m);
+        for (let i = 0; i < m; i++) hi[i] = i;
+      }
+      const I2 = new Uint32Array(bi.length + hi.length);
+      I2.set(bi);
+      for (let i = 0; i < hi.length; i++) I2[bi.length + i] = hi[i] + n;
+      g.setAttribute('position', new THREE.BufferAttribute(P2, 3));
+      g.setAttribute('color', new THREE.BufferAttribute(C2, 3));
+      g.setIndex(new THREE.BufferAttribute(I2, 1));
+    } else {
+      g.setAttribute('position', new THREE.BufferAttribute(out, 3));
+      g.setAttribute('color', src.attributes.color);
+      g.setIndex(src.index);
+    }
+    if (rifle && p.rifle) {
+      p.rifle.updateMatrixWorld(true);
+      const rg = p.rifle.geometry.clone();
+      rg.applyMatrix4(p.rifle.matrixWorld);
+      const P0 = g.attributes.position.array, C0 = g.attributes.color.array, I0 = g.index.array;
+      const n0 = P0.length / 3, m = rg.attributes.position.count;
+      const P2 = new Float32Array((n0 + m) * 3), C2 = new Float32Array((n0 + m) * 3);
+      P2.set(P0);
+      C2.set(C0);
+      P2.set(rg.attributes.position.array, n0 * 3);
+      C2.set(rg.attributes.color.array, n0 * 3);
+      const I2 = new Uint32Array(I0.length + m);
+      I2.set(I0);
+      for (let i = 0; i < m; i++) I2[I0.length + i] = n0 + i;
+      g.setAttribute('position', new THREE.BufferAttribute(P2, 3));
+      g.setAttribute('color', new THREE.BufferAttribute(C2, 3));
+      g.setIndex(new THREE.BufferAttribute(I2, 1));
+    }
     g.computeVertexNormals();
     BAKED.set(key, g);
     return g;
@@ -426,7 +555,7 @@
     variants.forEach((vr, k) => {
       const list = groups[k];
       if (!list.length) return;
-      const geo = baked(world, vr.army || 'civ', vr.pal || null, vr.pose || 'stand', vr.t || 0.3);
+      const geo = baked(world, vr.army || 'civ', vr.pal || null, vr.pose || 'stand', vr.t || 0.3, vr.hat, vr.hatCol, vr.rifle);
       const inst = new THREE.InstancedMesh(geo, mat, list.length);
       list.forEach((q, i) => {
         qu.setFromAxisAngle(up, q.heading || 0);
@@ -442,6 +571,73 @@
       meshes.push(inst);
     });
     return meshes;
+  };
+  /* Animated crowds: every variant is baked into F frames of a periodic pose (walk, march, run,
+     carry, cheer...) and each person shows the frame for its own phase, so hundreds of people can
+     walk for the cost of a few instanced draws. list: [{x, y, z, heading, speed, phase, rate, v, s,
+     fn(t, out)}] — fn may move a person (out.x/y/z/heading), stop them (out.moving = 0) or hide them. */
+  W3.walkers = function (world, variants, list, o = {}) {
+    if (!boot()) return null;
+    const F = o.frames || 8;
+    const mat = world.crowdMat || (world.crowdMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
+    const groups = variants.map(() => []);
+    list.forEach((q) => groups[(q.v || 0) % variants.length].push(q));
+    const sets = [];
+    variants.forEach((vr, k) => {
+      const L = groups[k];
+      if (!L.length) return;
+      const pose = vr.pose || 'walk';
+      const period = vr.period || (pose === 'run' ? 0.62 : 1.05);
+      const frames = [];
+      const nF = vr.still ? 1 : F;
+      for (let f = 0; f < nF; f++) {
+        const geo = baked(world, vr.army || 'civ', vr.pal || null, pose, vr.still ? vr.t || 0.3 : (f / nF) * period, vr.hat, vr.hatCol, vr.rifle);
+        const inst = new THREE.InstancedMesh(geo, mat, L.length);
+        inst.count = 0;
+        inst.castShadow = !!o.shadows;
+        inst.receiveShadow = true;
+        inst.frustumCulled = false;
+        world.scene.add(inst);
+        frames.push(inst);
+      }
+      sets.push({ frames, L, period });
+    });
+    const m4 = new THREE.Matrix4(), qu = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+    const out = { x: 0, y: 0, z: 0, heading: 0, moving: 1, hide: false };
+    world.on((t) => {
+      for (const G of sets) {
+        for (const f of G.frames) f.count = 0;
+        for (const q of G.L) {
+          out.x = q.x;
+          out.y = q.y || 0;
+          out.z = q.z;
+          out.heading = q.heading || 0;
+          out.moving = q.speed === 0 && !q.fn ? 0 : 1;
+          out.hide = false;
+          if (q.fn) q.fn(t, out);
+          else if (q.speed) {
+            const d = q.speed * t;
+            out.x += Math.sin(out.heading) * d;
+            out.z += Math.cos(out.heading) * d;
+          }
+          if (out.hide) continue;
+          let fi = 0;
+          if (G.frames.length > 1) {
+            const ph = out.moving ? (t / G.period) * (q.rate || 1) + (q.phase || 0) : q.phase || 0;
+            fi = Math.floor((((ph % 1) + 1) % 1) * G.frames.length) % G.frames.length;
+          }
+          const inst = G.frames[fi];
+          qu.setFromAxisAngle(up, out.heading);
+          const s = q.s || 1;
+          sc.set(s, s, s);
+          ps.set(out.x, out.y, out.z);
+          m4.compose(ps, qu, sc);
+          inst.setMatrixAt(inst.count++, m4);
+        }
+        for (const f of G.frames) f.instanceMatrix.needsUpdate = true;
+      }
+    });
+    return sets;
   };
   W3.randomPalette = function (seed, kind) {
     const R = (k) => W3.hash(seed * 13.1 + k);
