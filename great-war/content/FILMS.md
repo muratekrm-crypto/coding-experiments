@@ -155,7 +155,8 @@ with 20+ kinds incl. goeben/yavuz, nusret, agamemnon, lusitania; `boat`, `tow`, 
 german14, german16, french14, french16, british14, british16, anzac, indian, russian, austrian,
 italian, american, sailor, arab; `n`, `area`, `face`, `mode`: idle | walk | march | run | cheer |
 wave; distant figures are simplified automatically, so crowds of 100–300 are fine).
-Effects (`fx`): dust, snow, rain, embers, ash, flies, smoke, steam, funnel, fire, gas, explosion,
+Effects (`fx`): dust, snow, rain, embers, ash, flies, smoke, steam, funnel, fire (`size`: 1 a
+brazier, 4 a burning cart, 10+ a burning building; `t0` to ignite), gas, explosion (`size` ≥ 0.5),
 barrage, gunline, flare, searchlight, fog, splash, lightning, groundsmoke.
 
 **Maps.** Many storyboards cut to maps. Use the `map` set (`view`: "table" | "wall" | "flat")
