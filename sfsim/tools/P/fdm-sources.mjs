@@ -81,9 +81,9 @@ const A320_READY = {
   '/services/chocks/enable': 0, '/controls/engines/engine[0]/cutoff': 0, '/controls/engines/engine[1]/cutoff': 0,
   '/engines/engine[0]/state': 3, '/engines/engine[1]/state': 3, '/FMGC/internal/vmo-mmo': 350, '/FMGC/FCU-working': 1,
   '/controls/gear/lever-cockpit': 3, '/controls/gear/lever': 1, '/controls/gear/nws-switch': 1,
-  '/systems/acconfig/options/separate-tiller-axis': 1, '/controls/flight/aileron-drives-tiller': 0,
+  '/systems/acconfig/options/separate-tiller-axis': 1, '/options/maxflap': 35, '/controls/flight/aileron-drives-tiller': 0,
   '/it-fbw/law': 0, '/it-fbw/yaw-law': 0, '/systems/fbw/sidestick/active[0]': 1, '/systems/fbw/sidestick/active[1]': 0,
-  '/options/maxflap': 0.8, '/systems/fadec/limit/flex-active': 0,
+'/systems/fadec/limit/flex-active': 0,
 };
 
 // ---------------------------------------------------------------------------------------------

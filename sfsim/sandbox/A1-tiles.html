@@ -163,8 +163,13 @@ async function main() {
   if (params.get('level')) lv.value = params.get('level');
   info.textContent = `${manifest.tiles.length} tiles, ${manifest.packs.length} packs`;
   resize();
+  // stub for tools/shot.mjs (waits for window.__sim.ready)
+  const pending = () => [...cache.values()].filter((v) => v === 'loading').length;
+  for (let k = 0; k < 200 && pending(); k++) await new Promise((r) => setTimeout(r, 100));
+  window.__sim = { ready: true, phase: 'flying', loadErrors: [], engine: { errors: [], systems: [], camera: { position: { toArray: () => [view.cx, 0, view.cz] } },
+    renderer: { info: { render: { calls: 0, triangles: 0 }, memory: { geometries: 0, textures: cache.size }, programs: [] } } } };
 }
-main().catch((e) => { info.textContent = 'error: ' + e.message; console.error(e); });
+main().catch((e) => { info.textContent = 'error: ' + e.message; console.error(e); window.__sim = { ready: false, phase: 'error', loadErrors: [{ module: 'A1-tiles', message: String(e.message) }], engine: { errors: [], systems: [], camera: { position: { toArray: () => [0, 0, 0] } }, renderer: { info: { render: {}, memory: {}, programs: [] } } } }; });
 </script>
 </body>
 </html>

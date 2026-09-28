@@ -112,6 +112,7 @@ export class FlightModel {
     this.fdm.setDt(1 / 120);
     this.contacts = parseContacts(bundle.files);
     for (const c of this.contacts) c.kind = classifyContact(c);
+    for (const [p, v] of Object.entries(this.cfg.payload || {})) this.fdm.set(p, v);   // typical load (config)
     this.fdm.set('ic/h-sl-ft', 5000); this.fdm.set('ic/vc-kts', 100);
     this.fdm.runIC();                               // computes the mass properties (CG)
     const ref = this.fdm.refPoints();
@@ -243,8 +244,9 @@ export class FlightModel {
 
   // -------------------------------------------------------------------------------------------
   /** Place the aircraft per a resolveSpawn() object: runway (settled on its gear) or air (trimmed). */
-  spawn(sp, { settleSeconds = 1.5 } = {}) {
+  spawn(sp0, { settleSeconds = 1.5, trimLever } = {}) {
     const f = this.fdm, c = this.cfg;
+    const sp = this.adaptSpawn(sp0);
     this.spawnInfo = sp;
     this.crash = null; this.events.length = 0; this.state.crashed = false; this.state.crashReason = '';
     const ll = localToLonLat(sp.position.x, sp.position.z);
@@ -258,7 +260,7 @@ export class FlightModel {
     if (air) {
       f.set('ic/h-sl-ft', (sp.altitude ?? sp.position.y) / FT);
       f.set('ic/vc-kts', (sp.speed ?? 50) / KT);
-      f.set('ic/gamma-deg', 0);
+      f.set('ic/gamma-deg', sp.gamma ?? 0);
     } else {
       f.set('ic/vn-fps', 0); f.set('ic/ve-fps', 0); f.set('ic/vd-fps', 0);
       f.set('ic/h-agl-ft', this.restAglFt + 0.2);
@@ -279,8 +281,9 @@ export class FlightModel {
     if (this.h.gear >= 0) f.setH(this.h.gear, this.cmd.gear);
     let trimmed = false;
     if (air) {
-      trimmed = f.trim(1) || f.trim(0);
-      if (trimmed) {
+      trimmed = !c.dynamicTrim && (f.trim(1) || f.trim(0));
+      if (!trimmed) trimmed = this._dynamicTrim(sp, { lever: trimLever });
+      else if (trimmed) {
         for (let i = 0; i < c.engines; i++) this.cmd.throttle[i] = this._throttleFromFdm(f.getH(this.he[i].throttle));
         this.cmd.pitchTrim = clamp(-f.getH(this.h.pitchTrim), -1, 1);   // cmd.pitchTrim + = nose up
         this.trimOffset.aileron = clamp(f.getH(this.h.aileron), -0.3, 0.3);
@@ -291,7 +294,7 @@ export class FlightModel {
       trimmed = f.trim(2);
       this._writeControls(true);
       const n = Math.round(settleSeconds * 120);
-      for (let k = 0; k < n; k++) { this._writeControls(true); f.run(1); }
+      for (let k = 0; k < n; k++) { this._writeControls(true); this._preRun(1 / 120); f.run(1); this._readState(false); }
     }
     this.trimmed = trimmed;
     this._engineStart = null;
@@ -300,6 +303,98 @@ export class FlightModel {
     this.prev.position.copy(this.pose.position); this.prev.quaternion.copy(this.pose.quaternion);
     this._vsPrev = this.state.verticalSpeed;
     return trimmed;
+  }
+
+  /**
+   * Adapt a generic spawn (core/spawns.js speeds are Cessna speeds) to this aircraft: approach spawns (gear down, flaps
+   * >= 0.5) fly the type's approach speed in landing configuration on a 3° path; other air spawns at least the type's
+   * clean manoeuvring speed. Runway spawns: flaps set to the take-off setting.
+   */
+  adaptSpawn(sp) {
+    const c = this.cfg, cf = sp.config || {};
+    if (sp.onGround) return { ...sp, config: { ...cf, flaps: c.takeoffFlaps ?? cf.flaps ?? 0 } };
+    const approach = (cf.gear ?? 0) > 0.5;
+    const kt = (sp.speed ?? 0) / KT;
+    if (approach) {
+      return { ...sp, speed: Math.max(kt, c.speeds.approach) * KT, gamma: sp.gamma ?? -3,
+        config: { ...cf, flaps: c.flaps[c.flaps.length - 1], gear: 1 } };
+    }
+    return { ...sp, speed: Math.max(kt, c.speeds.cleanSpawn ?? 0) * KT, gamma: sp.gamma ?? 0, config: { ...cf, flaps: 0, gear: 0 } };
+  }
+
+  /**
+   * "Fly-in" trim for FDMs whose control laws defeat JSBSim's static trim (the FG A320's normal-law FBW): solve alpha for
+   * 1 g with RunIC, then fly short windows at the spawn state while the FCS integrators, stabiliser trim and engine spool
+   * settle, re-placing the aircraft at the spawn state after every window with RunIC (keeps FCS/engine state). The thrust
+   * lever starts from cfg.leverTable (calibrated offline by tools/P/calibrate-lever.mjs) and is corrected from the measured
+   * acceleration. Returns true when level/steady flight was reached.
+   */
+  _dynamicTrim(sp, { lever, maxWindows = 50 } = {}) {
+    const f = this.fdm, c = this.cfg, s = this.state, cmd = this.cmd;
+    const gamma = sp.gamma ?? 0, cg = Math.cos(gamma * Math.PI / 180);
+    const tgtKt = (sp.speed ?? 50) / KT;
+    const hInhibit = f.has('/systems/fadec/inhibit-alpha-floor') ? f.handle('/systems/fadec/inhibit-alpha-floor') : -1;
+    if (hInhibit >= 0) f.setH(hInhibit, 1);                  // no alpha-floor TOGA while the configuration settles
+    const place = (a) => {
+      f.set('ic/vc-kts', tgtKt); f.set('ic/gamma-deg', gamma); f.set('ic/alpha-deg', a); f.set('ic/beta-deg', 0); f.set('ic/phi-deg', 0);
+      f.set('ic/p-rad_sec', 0); f.set('ic/q-rad_sec', 0); f.set('ic/r-rad_sec', 0);
+      f.runIC();
+      return f.getH(this.h.nz) - cg;
+    };
+    const solveAlpha = (guess) => {           // secant on Nz = cos(gamma) with RunIC (keeps FCS/engine state)
+      let a0 = guess, a1 = guess + 1.5, n0 = place(a0), n1 = place(a1);
+      for (let k = 0; k < 8 && Math.abs(n1) > 0.004 && Math.abs(n1 - n0) > 1e-7; k++) {
+        const a2 = clamp(a1 - n1 * (a1 - a0) / (n1 - n0), -4, 16);
+        a0 = a1; n0 = n1; a1 = a2; n1 = place(a1);
+      }
+      this._readState(false);
+      return a1;
+    };
+    let L = lever ?? this.leverFor(tgtKt, cmd.flaps, cmd.gear, gamma);
+    let alpha = 3, accel = 0, good = 0, wait = 0, prev = null, ok = false;
+    for (let w = 0; w < maxWindows; w++) {
+      alpha = solveAlpha(alpha);
+      const v0 = s.ias / KT, vsT = Math.sin(gamma * Math.PI / 180) * s.tas;
+      for (let k = 0; k < 120; k++) {
+        const q = f.getH(this.h.q) * R2D;
+        cmd.pitch = clamp((vsT - s.verticalSpeed) * 0.06 - q * 0.08, -0.4, 0.4);
+        cmd.roll = clamp(-s.roll * 0.04 - f.getH(this.h.p) * R2D * 0.02, -0.3, 0.3);
+        for (let i = 0; i < c.engines; i++) cmd.throttle[i] = L;
+        this._writeControls(false);
+        this._preRun(1 / 120);
+        f.run(1);
+        this._readState(false);
+      }
+      accel = s.ias / KT - v0;                               // kt/s over the window
+      const cur = { flaps: s.flapsPos, gear: s.gearPos, n1: s.n1[0] };
+      const settled = prev && Math.abs(cur.flaps - prev.flaps) < 0.003 && Math.abs(cur.gear - prev.gear) < 0.003 && Math.abs(cur.n1 - prev.n1) < 0.4;
+      prev = cur;
+      if (this.debugTrim) console.log('dyn w', w, 'L', L.toFixed(3), 'accel', accel.toFixed(2), 'alpha', alpha.toFixed(2), 'n1', s.n1[0].toFixed(1), 'flaps', s.flapsPos.toFixed(3), settled ? 'S' : '');
+      if (!settled || wait-- > 0) continue;
+      if (Math.abs(accel) < 0.12) { if (++good >= 2) { ok = true; break; } continue; }
+      good = 0;
+      L = clamp(L - accel * (c.leverPerKtps ?? 0.05), 0.02, 1);
+      wait = 1;                                              // let the engines respond
+    }
+    alpha = solveAlpha(alpha);
+    if (hInhibit >= 0) f.setH(hInhibit, 0);
+    cmd.pitch = 0; cmd.roll = 0;
+    for (let i = 0; i < c.engines; i++) cmd.throttle[i] = L;
+    this._writeControls(false);
+    this.trimAccel = accel;
+    return ok;
+  }
+
+  /** Initial thrust-lever guess from cfg.leverTable [[kt, flaps, gear, gammaDeg, lever], ...] (nearest config, linear in speed). */
+  leverFor(kt, flaps, gear, gamma = 0) {
+    const T = this.cfg.leverTable;
+    if (!T || !T.length) return this.cmd.throttle[0] || 0.5;
+    const rows = T.filter((r) => Math.abs(r[1] - flaps) < 0.05 && (r[2] > 0.5) === (gear > 0.5) && Math.abs(r[3] - gamma) < 1.5);
+    const set = rows.length ? rows : T;
+    set.sort((a, b) => a[0] - b[0]);
+    if (kt <= set[0][0]) return set[0][4];
+    for (let i = 1; i < set.length; i++) if (kt <= set[i][0]) { const a = set[i - 1], b = set[i], u = (kt - a[0]) / (b[0] - a[0]); return a[4] + (b[4] - a[4]) * u; }
+    return set[set.length - 1][4];
   }
 
   flapIndexFor(v) {
@@ -410,7 +505,7 @@ export class FlightModel {
     this._vsPrev = this.state.verticalSpeed;
     if ((this._stepN & 7) === 0) this._applyWind();
     this._writeControls(false);
-    for (let k = 0; k < this._fg.length; k++) { const e = this._fg[k]; this.fdm.setH(e.h, e.get(this, e.i)); }
+    this._preRun(dt);
     this._waterTouch = 0; this._surfTouch = 0;
     try { this.fdm.run(1); } catch (err) { this._setCrash('Flight model failure', String(err?.message || err)); return; }
     this._stepN++;
@@ -536,6 +631,12 @@ export class FlightModel {
         if (hit) { this._setCrash(`Collision${hit.name ? ' with ' + hit.name : ''}`, pr.name); return; }
       }
     }
+  }
+
+  /** FlightGear-interface properties + per-aircraft hook (FG property rules ported to JS), before every Run. */
+  _preRun(dt) {
+    for (let k = 0; k < this._fg.length; k++) { const e = this._fg[k]; this.fdm.setH(e.h, e.get(this, e.i)); }
+    if (this.cfg.preStep) this.cfg.preStep(this, dt);
   }
 
   /** Interpolated pose between the last two steps. */

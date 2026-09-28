@@ -19,7 +19,7 @@ import { STARS_B64, STAR_COUNT, MILKYWAY_B64, MILKYWAY_W, MILKYWAY_H } from './s
 export const SUN_E0 = 4.0;                        // sun illuminance above the atmosphere (scene units)
 const SUN_TINT = [1.0, 1.07, 1.2];               // 'camera white balance': noon sunlight ~neutral after Rayleigh
 const MOON_TINT = [0.78, 0.88, 1.0];              // moonlight rendered slightly blue (night vision convention)
-export const MOON_E0 = SUN_E0 * 0.035;            // full-moon illuminance (boosted ~15000x: readable moonlit terrain)
+export const MOON_E0 = SUN_E0 * 0.022;            // full-moon illuminance (boosted ~10000x: readable moonlit terrain)
 const MOON_SKY_SCALE = 0.22;                      // moonlit sky (and its haze glow) darker than the moonlit ground
 const SUN_DISK_RADIANCE = 22000;                  // capped (half-float safe); true value ~ SUN_E0 / (pi r^2)
 const TZ_OFFSET = 7;                              // PDT = UTC-7
@@ -35,7 +35,7 @@ const SHADOW_PRESETS = {
 const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** Exposure hint (multiplier) vs. sun elevation (deg): ~1 at noon, ~14 at night. */
-const EXPOSURE_CURVE = [[20, 1.0], [8, 1.1], [3, 1.35], [0, 2.0], [-3, 4.5], [-6, 9.0], [-9, 12.5], [-12, 14], [-18, 14.5]];
+const EXPOSURE_CURVE = [[20, 1.0], [8, 1.2], [3, 1.9], [0, 2.8], [-3, 5.0], [-6, 9.0], [-9, 12.5], [-12, 14], [-18, 14.5]];
 /** Artificial twilight compression: the sun's *sky* scattering is boosted below the horizon so the blue hour
  *  stays readable (physically the sky dims ~10x per 2 deg of sun depression). Direct sunlight is not boosted. */
 export function twilightBoost(sunEl) { return Math.pow(2, 0.75 * Math.min(9, Math.max(0, -sunEl))); }
@@ -256,7 +256,8 @@ class SkySystem {
 
   applyShadowSettings() {
     const s = this.engine.settings, renderer = this.engine.renderer, light = this.sunLight;
-    const preset = SHADOW_PRESETS[s.get('shadows')] ?? SHADOW_PRESETS.high;
+    const mode = s.get('shadows') ?? 'high';
+    const preset = mode === 'off' || mode === false ? null : (SHADOW_PRESETS[mode] || SHADOW_PRESETS.high);
     this._shadowPreset = preset;
     const was = renderer.shadowMap.enabled;
     if (!preset) {
@@ -418,7 +419,7 @@ class SkySystem {
     const night = env.nightFactor;
     const vis = (env.weather?.visibility ?? 50000) / 1000;
     const cover = env.weather?.cloudCover ?? 0;
-    su.uNightSky.value.set(0.0065 * (1 - 0.6 * smoothstep(0, 1, this.moonBrightness * smoothstep(-2, 15, this.moon.elApparent))), 0.0005, 0.0028 * THREE.MathUtils.clamp(40 / vis, 0.6, 2.5), night);
+    su.uNightSky.value.set(0.004 * (1 - 0.6 * smoothstep(0, 1, this.moonBrightness * smoothstep(-2, 15, this.moon.elApparent))), 0.0005, 0.0028 * THREE.MathUtils.clamp(40 / vis, 0.6, 2.5), night);
     const overcast = (env.sunColor.g * Math.max(this.sunDir.y, 0) * 0.55 + env.moonColor.g * Math.max(this.moonDir.y, 0) * 0.5 + 0.002) / Math.PI * 0.9 + 0.02 * smoothstep(-6, 10, this.sun.elApparent);
     su.uWeatherSky.value.set(cover, overcast, vis, 0.1);
     this.starUniforms.uStarScale.value = night > 0.02 ? 0.35 * night : 0;

@@ -24,6 +24,7 @@ vec3 viewRay(vec2 uv) { vec4 v = uInvProj * vec4(uv * 2.0 - 1.0, 1.0, 1.0); vec3
 export const FS_HALF_DEPTH = /* glsl */ `${HEAD}
 uniform sampler2D tDepth;
 uniform vec2 uSrcSize;
+uniform float uFar;
 ${DEPTH}
 void main() {
   vec2 base = floor(gl_FragCoord.xy) * 2.0;
@@ -32,7 +33,7 @@ void main() {
     vec2 p = min(base + vec2(float(i), float(j)), uSrcSize - 1.0);
     dmin = min(dmin, texelFetch(tDepth, ivec2(p), 0).r);
   }
-  float z = dmin >= 1.0 ? 1e7 : logDepthToViewZ(dmin);
+  float z = dmin >= 1.0 ? uFar : min(logDepthToViewZ(dmin), uFar);
   fragColor = vec4(z, 0.0, 0.0, 1.0);
 }
 `;
@@ -51,7 +52,7 @@ float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00
 void main() {
   vec2 uv = vUv;
   float z = textureLod(tHalfDepth, uv, 0.0).r;
-  if (z > 5e6) { fragColor = vec4(1.0); return; }
+  if (z > 6.0e4) { fragColor = vec4(1.0); return; }
   vec3 P = viewRay(uv) * z;
   vec2 texel = 1.0 / uSize;
   vec3 pr = posAt(uv + vec2(texel.x, 0.0)), pl = posAt(uv - vec2(texel.x, 0.0));
@@ -493,7 +494,7 @@ void main() {
   if (ma > 1.0) hist = cc + v / ma;
   float speed = length(vel / uTexel);
   float alpha = mix(0.09, 0.35, clamp(speed / 16.0, 0.0, 1.0));
-  vec3 res = mix(fromYCoCg(hist), toYCoCg(cur), alpha);
+  vec3 res = mix(hist, toYCoCg(cur), alpha);
   fragColor = vec4(itm(max(fromYCoCg(res), 0.0)), 1.0);
 }
 `;

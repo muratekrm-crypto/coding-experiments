@@ -1,6 +1,7 @@
 # Agent P — flight physics (JSBSim → WebAssembly)
 
-Status: **working, being tuned** (see "Status / next" at the end). This file is kept current.
+Status: **working** — JSBSim 1.3.2 in WebAssembly drives all three aircraft (runway + air spawns, keyboard/gamepad/touch, assists,
+autopilot, crash/reset, wind/turbulence). Browser smoke tests `ok: true`. Known gaps at the end.
 
 ## What exists
 
@@ -15,7 +16,12 @@ Status: **working, being tuned** (see "Status / next" at the end). This file is 
 | `src/aircraft/fdm/configs.js` | per-aircraft mapping: properties, flap detents, speeds, limits, assist + autopilot tuning |
 | `src/aircraft/controls/` | `keymap.js` (flight key map, en/tr labels — `engine.aircraft.keymap`), `index.js` (keyboard/gamepad/touch, assists, autopilot) |
 | `src/aircraft/index.js` | the `engine.aircraft` system |
-| `tools/P/harness.mjs`, `tools/P/test-flight.mjs` | headless Node tests (flat world, test pilot) |
+| `tools/P/harness.mjs`, `tools/P/test-flight.mjs`, `tools/P/test-keyboard.mjs` | headless Node tests: flat world + test pilot; keyboard test drives the real `core/input.js` + controls through the emulated frame loop |
+| `tools/P/browser-takeoff.js` | `--eval` body for `tools/shot.mjs`: keyboard take-off in the browser |
+| `tools/P/proplist.mjs` | FlightGear PropertyList flattener (A320 glue defaults) |
+
+Regenerate: `tools/P/build-jsbsim.sh` (wasm + glue), `node tools/P/bundle-fdm.mjs` (XML bundles), then
+`node tools/P/test-flight.mjs [ids]` and `node tools/P/test-keyboard.mjs <id>`.
 
 ## API (`engine.aircraft`, ARCHITECTURE §7)
 
@@ -62,7 +68,11 @@ Key map exactly as ARCHITECTURE §7 (exported as `FLIGHT_KEYMAP`). Keyboard stic
 and exponential response; authority scales down with airspeed. Assists (settings keys, default on): `assistRudder`
 (sideslip → rudder), `assistTrim` (auto-trim: holds the pitch attitude after you release the pitch keys and offloads held
 stick into trim; off for FBW aircraft), `assistBrakes` (differential braking with rudder when braking on the ground).
-Always on: tail-strike / over-rotation protection near the ground, nose-wheel steering from rudder fading out with speed.
+`assistProtect` (keyboard/gamepad pitch-up is faded out before the stall-warning AoA and above a pitch limit, conventional
+aircraft; FBW aircraft use their own protections). With `assistTrim` a conventional aircraft also holds the bank after the
+roll keys are released (wings level when |bank| < 7°, else holds up to 35°). On the ground `assistRudder` damps yaw rate
+(keeps the take-off roll straight). Always on: tail-strike / over-rotation protection near the ground, nose-wheel steering
+from rudder fading out with speed. Keyboard roll/pitch authority per type (`assist.kbRollMax/kbPitchMax`, F-16 0.45/0.6).
 `invertPitch` respected. KeyA autopilot holds heading + altitude (disengages on stick input). KeyE auto-start/shut-down
 (JSBSim engine start dynamics: piston a few s, jets ~30–40 s). Gamepad (standard): left stick pitch/roll, LB/RB rudder,
 LT/RT throttle rate, A gear, B flaps down, X flaps up, Y brakes. Touch: `input.virtual` (stick, absolute throttle, brakes,
@@ -86,11 +96,48 @@ deck/pier, terrain `ground` (static ×0.8·friction/0.55, rolling ×4, bumpiness
 drag → ditching logic).
 
 ## Requests to other agents
-* lead (core/touch.js): the touch flap buttons inject `KeyF`/`KeyV`; KeyV is H's view-cycle key. P accepts injected
-  KeyF/KeyV as flaps, but please map the touch flap buttons to `BracketRight`/`BracketLeft` (and `cam` to KeyV) so H
-  does not cycle views on "flaps up". touch.js also reads `player.state.controls.throttle`; P exposes `player.controls.throttle`.
+* (done by lead) touch.js sends BracketLeft/Right for flaps and reads `player.controls.throttle`.
+* M: `pose.position` is the FDM VRP; for the A320 and F-16 the VRPs equal the FlightGear model origins (FG A320 FDE's own
+  VRP (0, 0, −0.831 m); F-16 VRP moved to the FG f16 model origin). For the C172 the repo FDM's VRP was moved so its gear
+  matches the FG c172p model's gear relative to the FG VRP (34, 0, 35.75 in). So: object3d at the pose + FG `<offsets>` = correct.
 
 ## Credits
 JSBSim (LGPL-2.1), © the JSBSim team (Jon S. Berndt, Bertrand Coconnier, Agostino De Marco, David Culp, Erik Hofman et al.),
 https://github.com/JSBSim-Team/jsbsim — compiled to WebAssembly unmodified (binding in `tools/P/jsbsim_bind.cpp`).
-Aircraft FDMs: see "FDM choice".
+Aircraft FDMs: JSBSim repo `aircraft/c172p` and `aircraft/f16` (+ `engine/eng_io320`, `prop_75in2f`, `F100-PW-229`, `direct`;
+JSBSim team, F-16 by Erik Hofman et al. from NASA TP-1538 data; LGPL-2.1 with JSBSim). A320: FlightGear A320-family FDE
+(`FDE/`, `Systems/a320-{core,fbw,fcs,spoilers,cfm56-5b4-engine-fadec}.xml`, `Engines/cfm56-5b4_*`), © Josh Davidson (Octal450),
+Jonathan Redpath, Matthew Maring et al., GPL-2.0 (https://github.com/Octal450/A320-family); the JS port of its
+`a320-fbw-rules.xml` load-factor controller is derived from it (GPL-2.0).
+
+## FDM choice and patches (tools/P/fdm-sources.mjs)
+| aircraft | FDM | why / patches |
+|---|---|---|
+| C172P | JSBSim repo `aircraft/c172p` (+ `engine/eng_io320`, `prop_75in2f`) | The FG c172p-team FDM depends on ~130 FG/Nasal properties (engine start, fuel, damage, bushkit, floats…) and 17 systems; the repo model is standalone and trims cleanly. Patch: VRP → (34.9, 0, 35.5) in so its main/nose gear sit where the FG c172p model's wheels are relative to the model origin. Payload: pilot + passenger + 60 lb bags (≈ 2,120 lb). |
+| A320 | **FlightGear A320-family FDE** (Josh Davidson/Octal450 et al., GPL-2.0): `FDE/A320-200-CFM.xml` + `FDE/Config/*` + systems `a320-core, a320-fbw, a320-fcs, a320-spoilers, a320-cfm56-5b4-engine-fadec` + CFM56-5B4 engines | Much better aero than the repo A320 (which reached Mach 1.05 at 10,000 ft) and a JSBSim normal-law FBW (C* pitch law, auto-trim THS, bank/alpha protection) = pleasant keyboard flying; matches M's FG model exactly. Nasal-driven systems (electrics, hydraulics, pneumatics, ECAM, FMGC, fuel transfer…) dropped; `Systems/sfsim-a320-glue.xml` (generated) declares the ~160 FG properties they would provide with "powered, ready" values (buses 28/115 V, 3000 psi, FCC switches on, `/options/maxflap` 35). Engines feed from centre/wing tanks directly; APU removed. FlightModel emulates the FG FDM interface (`/velocities/*`, `/orientation/*`, `/gear/gear[n]/wow`, `/engines/engine[n]/*`, `/position/altitude-agl-ft`…) and pilot inputs go to FG `/controls/*` like FlightGear does. The FG property rule the FBW needs (`a320-fbw-rules.xml` load-factor PI) and the IAS predictor from `core-rules.xml` are ported to JS (`configs.js` `preStep`). Thrust lever = FG lever: IDLE 0, CL 0.60–0.65, FLX/MCT 0.78–0.83, TOGA ≥ 0.95. JSBSim's static trim cannot trim an FBW aircraft, so air spawns use a "fly-in trim" (alpha secant for 1 g + 1 s windows re-placed with RunIC until speed/configuration/engines are steady; 0.2–1.3 s at spawn). |
+| F-16 | JSBSim repo `aircraft/f16` (NASA TP-1538 data, FLCS in XML) + `F100-PW-229` | The FG f16 FDM needs 125 FG/Nasal properties (electrics, hydraulics, avionics, pushback…) and ~12k lines of XML; the repo model is self-contained, trims, flies its FLCS and goes supersonic. Patches: VRP → FG f16 model origin, nose gear z matched to the FG model. Throttle: lever 0–0.85 = idle–MIL, 0.85–1 = afterburner. |
+
+## Test results (tools/P/test-flight.mjs, flat 3 m field, ISA, no wind; test pilot = simple PD loops)
+| | C172P (2,120 lb) | A320 (60 t, CONF 1+F, TOGA) | F-16 |
+|---|---|---|---|
+| Vr / ground roll | 55 KIAS at 236 m, liftoff 60 kt at 290 m (POH 890 ft @ 2,400 lb) | Vr 145 at 822 m, liftoff 169 kt at 1,154 m | Vr 150 at 231 m, liftoff 205 kt at 450 m (MIL+AB) |
+| climb | 1,200 fpm at 80 KIAS (POH ≈ 850 fpm at this weight — repo model is strong) | ~3,000–6,000 fpm at 250 kt (TOGA→CL) | 18,700 fpm at 478 kt (AB) |
+| level flight | max 137 KTAS at 5,000 ft (prop overspeeds to 2,900 rpm; POH ≈ 120 KTAS) | N1 ≈ 50 % at 210–300 kt / 2,000 ft; approach 145 kt FULL on 3° N1 ≈ 73 % | Mach 1.17 at 20,000 ft (MIL); **Mach 1.71 at 30,000 ft (AB)**, M1 in 5 s from 350 kt |
+| 30° bank turn | 5.9 °/s (theory 6.2), 1.15 g | 2.4 °/s (theory 2.4), 1.16 g | 1.4 °/s at 350 kt (theory 1.7) |
+| approach / landing | 65 kt, touchdown 66 kt, stops in 364 m | 137–145 kt; FBW flare with the crude test pilot still lands hard | 155 kt, td 593 fpm at 9.9° pitch, stops in 730 m |
+| stall | clean 51 KIAS, flaps 30° 47 KIAS (POH 44/33 KCAS) | normal-law alpha protection: cannot stall, min ≈ 157 kt clean / 113 kt FULL | FLCS AoA limiter, min ≈ 146 kt |
+Keyboard test (`test-keyboard.mjs`, real key events, assists on): C172 — Shift+B, Shift+PageUp, hold ↓ at Vr for 6 s after
+lift-off: pitch capped ≈ 20°/AoA 7.5°, wings level, then hands-off climb 560 fpm at 62 kt, AP holds 250 ft ±20 ft, 2 s of →
+gives a held 35° bank; A320 and F-16 take off, retract gear and hold altitude on the AP the same way (no crash).
+
+Per step (JSBSim + JS glue): C172 ≈ 45–70 µs, F-16 ≈ 60–150 µs, A320 ≈ 130–200 µs (Node, shared 4-core machine; browser 70 µs for the C172).
+
+## Known issues / next
+* C172 (JSBSim repo model) is too strong: ~1,200 fpm climb at 2,120 lb and the fixed-pitch prop overspeeds (2,900 rpm) at full
+  throttle in level flight. Candidate fix: port the FG c172p-team aero/engine (needs its Nasal-driven systems replaced like the A320).
+* A320: the crude Node test pilot does not flare the FBW aircraft well (hard landing in the test; the aircraft itself is fine).
+  A/THR, autobrake, reversers (FG FADEC reverse logic is lever-driven below idle) and the FG "flare law" are not simulated.
+  The FG A320's level-flight N1 (~50 % at 250 kt) and approach N1 (~73 %) come from Octal450's model.
+* F-16: the FG f16 FDM (Richard Harrison / Nikolai V. Chr.) is not ported (125 external properties); the repo F-16 is used.
+* Engine start (KeyE) uses JSBSim's starter/cutoff dynamics; turbines need ~30–40 s.
+* Water: contact above ~12 kt → "Ditched"; below that the aircraft sits on the water surface (no hydrodynamics).

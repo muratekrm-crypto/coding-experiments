@@ -85,12 +85,24 @@ export class TestPilot {
   pitchTo(theta, dt, k = {}) {
     const s = this.fm.state, kp = k.kp ?? 0.06, kd = k.kd ?? 0.05, ki = k.ki ?? 0.02;
     const e = theta - s.pitch;
+    if (this.fm.cfg.fbw && !s.onGround) {                   // C*-type laws integrate the stick themselves: P-D only
+      this.fm.cmd.pitch = clamp(e * 0.05 - this.q() * 0.03, -1, 1);
+      return;
+    }
     this.iPitch = clamp(this.iPitch + e * dt * ki, -0.5, 0.5);
     this.fm.cmd.pitch = clamp(e * kp - this.q() * kd + this.iPitch, -1, 1);
   }
+  /** Hold a vertical speed (m/s): FBW -> stick is a g demand; conventional -> pitch attitude loop. */
+  vsTo(vsT, dt) {
+    const s = this.fm.state;
+    if (this.fm.cfg.fbw) { this.fm.cmd.pitch = clamp((vsT - s.verticalSpeed) * 0.025 - this.q() * 0.01, -0.6, 0.6); return; }
+    this.pitchTo(s.pitch + clamp((vsT - s.verticalSpeed) * 0.3, -2, 2), dt, { kp: 0.05, kd: 0.06, ki: 0.03 });
+  }
+  altTo(altM, dt, maxVs = 8) { this.vsTo(clamp((altM - this.fm.state.altitudeMSL) * 0.08, -maxVs, maxVs), dt); }
   bankTo(phi, dt, k = {}) {
     const s = this.fm.state, kp = k.kp ?? 0.04, kd = k.kd ?? 0.02;
     const e = phi - s.roll;
+    if (this.fm.cfg.fbw && !s.onGround && this.fm.typeId === 'a320') { this.fm.cmd.roll = clamp(e * 0.025 - this.p() * 0.01, -0.6, 0.6); return; }
     this.iBank = clamp(this.iBank + e * dt * 0.01, -0.2, 0.2);
     this.fm.cmd.roll = clamp(e * kp - this.p() * kd + this.iBank, -1, 1);
   }

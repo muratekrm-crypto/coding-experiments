@@ -10,7 +10,7 @@
   "a320": {
    "model": "A320",
    "file": "fdm/aircraft-a320.json",
-   "bytes": 226308,
+   "bytes": 226307,
    "origin": "FlightGear A320-family FDE (Josh Davidson/Octal450 et al., GPL-2.0), reduced to the flight-relevant systems"
   },
   "f16": {

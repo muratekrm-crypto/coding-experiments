@@ -168,7 +168,7 @@ export class OceanFFT {
       magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false, stencilBuffer: false, generateMipmaps: true, count: 2, anisotropy });
     // three's RenderTarget clones textures[1..] from a plain Texture before the array texture replaces [0]
     const t1 = out.texture.clone();
-    t1.source = new THREE.Source({ width: N, height: N, depth: C, data: null });
+    t1.source = new THREE.TextureSource({ width: N, height: N, depth: C, data: null });
     t1.isRenderTargetTexture = true; t1.renderTarget = out;
     out.textures[1] = t1;
     this.out = out;
@@ -194,16 +194,16 @@ export class OceanFFT {
   }
 
   /** Update spectrum parameters (cheap; the spectrum is evaluated on the GPU every frame). */
-  setConditions({ windDirX, windDirZ, windSpeed, swellDirX, swellDirZ, swellPeriod, swellHs }) {
+  setConditions(windDirX, windDirZ, windSpeed, swellDirX, swellDirZ, swellPeriod, swellHs) {
     const p = this.params;
     const wl = Math.hypot(windDirX, windDirZ) || 1;
-    const nd = [windDirX / wl, windDirZ / wl];
+    const ndx = windDirX / wl, ndz = windDirZ / wl;
     const sk = swellPeriod > 0 ? (2 * Math.PI / swellPeriod) ** 2 / G : 0;
-    if (Math.abs(p.windSpeed - windSpeed) > 0.25 || Math.abs(p.windDir.x - nd[0]) + Math.abs(p.windDir.y - nd[1]) > 0.02 ||
+    if (Math.abs(p.windSpeed - windSpeed) > 0.25 || Math.abs(p.windDir.x - ndx) + Math.abs(p.windDir.y - ndz) > 0.02 ||
         Math.abs(p.swellHs - swellHs) > 0.05 || Math.abs(p.swellK - sk) > 1e-4) this._cpuDirty = true;
-    p.windDir.set(nd[0], nd[1]); p.windSpeed = windSpeed; p.swellK = sk; p.swellHs = swellHs;
+    p.windDir.set(ndx, ndz); p.windSpeed = windSpeed; p.swellK = sk; p.swellHs = swellHs;
     const sl = Math.hypot(swellDirX, swellDirZ) || 1; p.swellDir.set(swellDirX / sl, swellDirZ / sl);
-    this.u.uWind.value.set(nd[0], nd[1], Math.max(0.3, windSpeed), p.spread);
+    this.u.uWind.value.set(ndx, ndz, Math.max(0.3, windSpeed), p.spread);
     this.u.uSwell.value.set(p.swellDir.x, p.swellDir.y, sk, swellHs);
   }
 
@@ -285,7 +285,9 @@ export class OceanFFT {
   heightAt(x, z, t, s0, s1) {
     if (this._cpuDirty || !this.components) this._buildComponents();
     let h = 0;
-    for (const q of this.components) {
+    const cs = this.components;
+    for (let n = 0; n < cs.length; n++) {
+      const q = cs[n];
       const ph = q.w * t, ce = Math.cos(ph), se = Math.sin(ph);
       // h(k,t) = h0 e^{iwt} + conj(h0m) e^{-iwt}
       const hr = q.h0r * ce - q.h0i * se + q.hmr * ce - q.hmi * se;

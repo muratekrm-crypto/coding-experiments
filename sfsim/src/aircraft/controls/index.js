@@ -55,7 +55,7 @@ export class FlightControls {
     this.stick.pitch = this.stick.roll = this.stick.yaw = 0;
     this.kb.pitch = this.kb.roll = this.kb.yaw = 0;
     this.throttleRate = 0; this.throttleAbs = null; this.brakeTarget = 0; this.brakes = 0; this.trimRate = 0;
-    this.noPitchTime = 10; this.holdPitch = null;
+    this.noPitchTime = 10; this.holdPitch = null; this.noRollTime = 10; this.holdBank = null;
     this.autopilot.engaged = false; this.autopilot._int = 0;
     this.controls.throttle = fm.cmd.throttle[0] ?? 0;
     this._touchThrottleSeen = null;
@@ -111,10 +111,7 @@ export class FlightControls {
     if (v && v.active && enabled) {
       if (Math.abs(v.pitch) + Math.abs(v.roll) > 0.01) { ap += v.pitch; ar += v.roll; analogActive = true; }
       if (v.throttle !== null && v.throttle !== undefined && v.throttle !== this._touchThrottleSeen) { this.throttleAbs = v.throttle; this._touchThrottleSeen = v.throttle; }
-      if (v.brakes) brake = 1;
-      // touch.js injects KeyF / KeyV for flaps (one-frame presses)
-      if (inp._pendingRelease?.has?.('KeyF') && inp.pressed('KeyF')) this.actions.push({ type: 'flaps', dir: 1 });
-      if (inp._pendingRelease?.has?.('KeyV') && inp.pressed('KeyV')) this.actions.push({ type: 'flaps', dir: -1 });
+      if (v.brakes) brake = 1;   // touch flap/gear buttons inject the normal key codes (BracketLeft/Right, KeyG)
     }
     this.analog.pitch = ap; this.analog.roll = ar; this.analog.yaw = ay; this.analog.active = analogActive;
     this.throttleRate = tr; this.brakeTarget = brake; this.trimRate = trim;
@@ -206,8 +203,8 @@ export class FlightControls {
       this.stick[k] = cur + clamp(d, -r * dt, r * dt);
     }
     const expo = (x, e) => Math.sign(x) * (e * Math.abs(x) ** 3 + (1 - e) * Math.abs(x));
-    let pitch = expo(this.stick.pitch, A.expo) + this.analog.pitch;
-    let roll = expo(this.stick.roll, A.expo * 0.8) + this.analog.roll;
+    let pitch = expo(this.stick.pitch, A.expo) * (A.kbPitchMax ?? 1) + this.analog.pitch;
+    let roll = expo(this.stick.roll, A.expo * 0.8) * (A.kbRollMax ?? 1) + this.analog.roll;
     let yaw = expo(this.stick.yaw, 0.3) + this.analog.yaw;
     if (invert) pitch = -pitch;
     // speed-dependent authority (keeps keyboard pulls within the aircraft's g envelope)
@@ -234,6 +231,13 @@ export class FlightControls {
       if (s.pitch > lim - 1.5 && qd > 0) pitch -= clamp(qd * 0.08, 0, 0.5);
       if (s.onGround && qd > 4 && pitch > 0) pitch *= clamp(1 - (qd - 4) / 4, 0.2, 1);   // gentle rotation rate
     }
+    // envelope protection for digital (keyboard) pitch: no stall / over-pitch from a held key (setting assistProtect)
+    if (this.setting('assistProtect', true) !== false && !c.fbw && !s.onGround && pitch > 0) {
+      const aLim = c.stallWarnAlpha - 1.5, thLim = c.limits.maxPitch ?? 22;
+      const qd = fm.fdm.getH(fm.h.q) * R2D;
+      const k = Math.min(clamp((aLim - s.alpha) / 3, 0, 1), clamp((thLim - s.pitch) / 6, 0, 1));
+      pitch = pitch * k - (k < 1 ? clamp(qd * 0.05, 0, 0.3) : 0);
+    }
     // auto-trim: attitude hold when the pilot lets go (not FBW, not AP)
     const hasPitchInput = Math.abs(pilotPitch) > 0.02 || this.trimRate !== 0;
     if (hasPitchInput) { this.noPitchTime = 0; this.holdPitch = null; } else this.noPitchTime += dt;
@@ -243,13 +247,28 @@ export class FlightControls {
       if (hasPitchInput && this.kb.pitch !== 0) {
         cmd.pitchTrim = clamp(cmd.pitchTrim + pilotPitch * A.trimRate * 0.35 * dt, -1, 1);   // offload the stick into trim
       } else if (this.noPitchTime > 0.35) {
-        if (this.holdPitch === null) this.holdPitch = clamp(s.pitch, -12, 15);
+        if (this.holdPitch == null) this.holdPitch = clamp(s.pitch, -8, A.holdPitchMax ?? 10);
+        if (s.alpha > c.stallWarnAlpha - 2.5) this.holdPitch -= 2 * dt;          // never trim into a stall
         const err = (this.holdPitch - s.pitch) * 0.08 - qd * 0.12;
         cmd.pitchTrim = clamp(cmd.pitchTrim + clamp(err, -1, 1) * A.trimRate * dt, -1, 1);
       }
     }
-    // auto-coordination (sideslip -> rudder), airborne only
+    // bank hold (assistTrim, conventional aircraft): after the roll input is released, level the wings when |bank| < 7°,
+    // else hold the bank angle (≤ 35°) — keyboard flying without constant corrections
+    const hasRoll = Math.abs(pilotRoll) > 0.02;
+    if (hasRoll) { this.noRollTime = 0; this.holdBank = null; this.bankI = 0; } else this.noRollTime = (this.noRollTime ?? 0) + dt;
+    if (assistTrim && !c.fbw && !ap.engaged && !s.onGround && s.altitudeAGL > 3 && this.noRollTime > 0.3) {
+      if (this.holdBank == null) this.holdBank = Math.abs(s.roll) < 7 ? 0 : clamp(s.roll, -35, 35);
+      const pd = fm.fdm.getH(fm.h.p) * R2D, eb = this.holdBank - s.roll;
+      this.bankI = clamp((this.bankI ?? 0) + eb * 0.01 * dt, -0.15, 0.15);
+      roll = clamp(roll + eb * 0.03 - pd * 0.02 + this.bankI, -0.4, 0.4);
+    }
+    // auto-coordination (sideslip -> rudder) in the air; on the ground keep straight (yaw-rate damping) when no rudder input
     if (assistRudder && !s.onGround && A.beta > 0 && iasKt > 30) yaw = clamp(yaw + clamp(s.beta * A.beta, -0.5, 0.5), -1, 1);
+    if (assistRudder && s.onGround && gsKt > 3 && Math.abs(this.kb.yaw) + Math.abs(this.analog.yaw) < 0.01) {
+      const rd = fm.fdm.getH(fm.h.r) * R2D;                 // + = nose right
+      yaw = clamp(yaw - rd * 0.35, -0.6, 0.6);
+    }
     // throttle
     const n = c.engines;
     if (this.throttleAbs !== null) { this.controls.throttle = clamp(this.throttleAbs, 0, 1); this.throttleAbs = null; }

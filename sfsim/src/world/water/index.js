@@ -9,14 +9,11 @@ import { ORDER } from '../../core/engine.js';
 import { GLSL_NOISE, GLSL_SKY_UV } from '../../core/glsl.js';
 import { lonLatToLocal, dirOfHeading } from '../../core/geo.js';
 import { OceanFFT } from './ocean-fft.js';
-import { WATER_VERT, waterFrag } from './shaders.js';
+import { WATER_VERT, waterFrag, POLY_LONLAT, makeRing } from './shaders.js';
 import { FALLBACK_LIGHTING } from '../terrain/shaders.js';
 
 export const REFLECT_LAYER = 1;
 const STRIDE = 32;
-// Ocean / Bay dividing line (north -> south; west = open Pacific). Crosses water only in the Golden Gate.
-const POLY_LONLAT = [[-123.8, 40.4], [-122.62, 38.02], [-122.535, 37.905], [-122.495, 37.845], [-122.4805, 37.8325],
-  [-122.4775, 37.806], [-122.47, 37.785], [-122.48, 37.70], [-122.40, 37.30], [-121.5, 35.8]];
 
 export async function create(engine, { onProgress } = {}) {
   const sys = new WaterSystem(engine);
@@ -83,10 +80,10 @@ class WaterSystem {
       uSurf: { value: new THREE.Vector4(12, 70, 1 / 60, 0.9) },
       tTime: { value: 0 },
       tHorizon: { value: new THREE.Vector3(0.5, 0.6, 0.75) }, tZenith: { value: new THREE.Vector3(0.15, 0.3, 0.6) },
-      uColOceanDeep: { value: new THREE.Vector3(0.004, 0.016, 0.038) },
-      uColOceanShallow: { value: new THREE.Vector3(0.02, 0.075, 0.08) },
-      uColBayDeep: { value: new THREE.Vector3(0.016, 0.032, 0.038) },
-      uColBayShallow: { value: new THREE.Vector3(0.032, 0.062, 0.05) },
+      uColOceanDeep: { value: new THREE.Vector3(0.0045, 0.013, 0.028) },
+      uColOceanShallow: { value: new THREE.Vector3(0.014, 0.04, 0.046) },
+      uColBayDeep: { value: new THREE.Vector3(0.017, 0.028, 0.032) },
+      uColBayShallow: { value: new THREE.Vector3(0.03, 0.045, 0.038) },
       tSunDir: su.uSunDir, tSunColor: su.uSunColor, tAmbient: su.uAmbient,
       ...(lighting?.uniforms || {}),
     };
@@ -199,12 +196,12 @@ class WaterSystem {
     u.tZenith.value.set(env.skyZenithColor.r, env.skyZenithColor.g, env.skyZenithColor.b);
     // wind & waves
     let wx = env.wind.x, wz = env.wind.z, U = Math.hypot(wx, wz);
-    if (U < 0.2) { const w = env.weather || {}; U = w.windSpeed ?? 5; const d = dirOfHeading(((w.windDir ?? 290) + 180) % 360); wx = d.x; wz = d.z; }
+    if (U < 0.2) { const w = env.weather || _empty; U = w.windSpeed ?? 5; const d = dirOfHeading(((w.windDir ?? 290) + 180) % 360, _d1); wx = d.x; wz = d.z; }
     const swellHs = 1.1 + 0.06 * U;
     u.uWave.value.set(U, THREE.MathUtils.lerp(-0.3, 0.55, THREE.MathUtils.smoothstep(U, 4, 16)), THREE.MathUtils.smoothstep(U, 5, 12) * 0.9, this.fft ? 1 : 0);
     if (this.fft) {
-      const sd = dirOfHeading(110);
-      this.fft.setConditions({ windDirX: wx, windDirZ: wz, windSpeed: U, swellDirX: sd.x, swellDirZ: sd.z, swellPeriod: 12, swellHs });
+      const sd = dirOfHeading(110, _d2);
+      this.fft.setConditions(wx, wz, U, sd.x, sd.z, 12, swellHs);
       this.fft.render(time);
       this.stats.fft++;
     }
@@ -218,6 +215,7 @@ class WaterSystem {
       this.stats.instances = n;
     }
     if (this.reflOn && this.reflRT) this._renderReflection();
+    this.stats.reflection = !!(this.reflOn && this.uniforms.uReflOn.value);
   }
 
   _waveHeight(x, z, t = this.engine.time.simTime) {
@@ -246,6 +244,7 @@ class WaterSystem {
 }
 
 const _v1 = new THREE.Vector3(), _look = new THREE.Vector3(), _rot = new THREE.Matrix4(), _up = new THREE.Vector3(0, 1, 0);
+const _d1 = {}, _d2 = {}, _empty = {};
 const _plane = new THREE.Plane(), _clip = new THREE.Vector4(), _q = new THREE.Vector4(), _cc = new THREE.Color();
 
 function exposureCPU(poly, x, z) {
@@ -258,23 +257,4 @@ function exposureCPU(poly, x, z) {
     if (d < best) { best = d; sg = abx * apz - abz * apx >= 0 ? 1 : -1; }
   }
   return THREE.MathUtils.smoothstep(best * sg, -1500, 2500);
-}
-
-/** Square ring of quads from the unit root square (±65536 m) out to ±524288 m (16 segments per side and ring). */
-function makeRing() {
-  const pos = [], idx = [];
-  const radii = [65536, 131072, 262144, 524288];
-  const seg = 16;
-  const ringPts = (R) => { const pts = []; for (let s = 0; s < seg; s++) pts.push([-R + (2 * R * s) / seg, -R]); for (let s = 0; s < seg; s++) pts.push([R, -R + (2 * R * s) / seg]);
-    for (let s = 0; s < seg; s++) pts.push([R - (2 * R * s) / seg, R]); for (let s = 0; s < seg; s++) pts.push([-R, R - (2 * R * s) / seg]); return pts; };
-  const rings = radii.map(ringPts), n = rings[0].length;
-  for (const r of rings) for (const [x, z] of r) pos.push(x, 0, z);
-  for (let k = 0; k < rings.length - 1; k++) for (let s = 0; s < n; s++) {
-    const a = k * n + s, b = k * n + ((s + 1) % n), c = (k + 1) * n + ((s + 1) % n), d = (k + 1) * n + s;
-    idx.push(a, c, b, a, d, c);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setIndex(idx);
-  return g;
 }

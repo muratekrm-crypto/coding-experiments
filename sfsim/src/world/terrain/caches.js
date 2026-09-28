@@ -108,15 +108,16 @@ export class MaskCache {
     this.tiles = tiles; this.cap = cap; this.size = size;
     this.slots = new Slots(cap);
     this.arr = new LayerArray(renderer, { width: size, height: size, layers: cap, format: THREE.RGBAFormat, type: THREE.UnsignedByteType, mipmaps: true, name: 'T-mask' });
-    this.uploads = 0;
+    this.uploads = 0; this.pending = 0;
   }
   get(L, i, j, frame, allowUpload) {
     const k = tkey(L, i, j);
     let s = this.slots.map.get(k);
     if (s !== undefined) { this.slots.used[s] = frame; return s; }
     if (!allowUpload) return -1;
-    const img = this.tiles.getMaskTile(L, i, j);
-    if (!img || img.width !== this.size || img.height !== this.size) return -1;
+    const img = this.tiles.getMaskTile(L, i, j);     // A1: null while the bitmap is being decoded
+    if (!img) { this.pending++; return -1; }
+    if (img.width !== this.size || img.height !== this.size) return -1;
     s = this.slots.alloc(frame, null);
     if (s < 0) return -1;
     this.arr.upload(s, img);
@@ -215,7 +216,7 @@ export class ImageryCache {
         if (e.L <= PT_LEVEL) this._ptAdd(e);
         this.uploads++; this.totalUploads++; n++;
       }
-      if (n) this.ready.splice(0, n);
+      if (n) { const r = this.ready; for (let k = n; k < r.length; k++) r[k - n] = r[k]; r.length -= n; }
     }
     // requests
     const nReq = this.nReq;

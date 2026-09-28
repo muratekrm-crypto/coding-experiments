@@ -1,6 +1,23 @@
 # R — render core (sky, lighting, shadows, atmosphere, HDR pipeline)
 
-Status: **in progress** (see "Status" at the end).
+Status: **working** — sky/sun/moon/stars, Hillaire atmosphere + aerial perspective, cascaded shadows on
+all built-in lit materials, cloud-shadow hook, PMREM/SH sky lighting, HDR pipeline (GTAO, bloom, auto
+exposure, ACES, FXAA/TAA/CAS) and the pass-hook API. Main app smoke test `?only=none` → `ok: true`.
+
+## 0. Quick start for other agents (C: clouds, T: terrain/water, D/E/F/I/M: materials & lights)
+1. **Built-in materials** (`MeshStandardMaterial` etc.): nothing to do — sun/moon light with atmospheric
+   transmittance, 4 shadow cascades, cloud shadows and sky light are automatic. Set `castShadow` /
+   `receiveShadow`. No fog, no lights, no `scene.background`.
+2. **Custom shaders**: `fragmentShader = engine.sky.lighting.glsl + engine.sky.atmosphere.glsl + yours`,
+   `uniforms: { ...engine.sky.lighting.uniforms, ...engine.sky.atmosphere.uniforms, ...yours }`
+   (spread = by reference; both GLSL blocks are include-guarded). Output **linear HDR radiance**, no fog.
+3. **Post passes** (clouds etc.): `engine.pipeline.addPass({ name, stage: 'volumetrics', order, render(renderer, ctx) })`
+   — read `ctx.colorTex`, write `ctx.writeTarget` (see §5 for the full example).
+4. **Emissive lights**: see the table in §1 (e.g. windows 0.04–0.3 × nightFactor, street lights 1–4,
+   runway edge 10–40, approach/strobes 60–300).
+5. **Cloud shadows (C)**: set `engine.sharedUniforms.uCloudShadowTex.value` and
+   `uCloudShadowParams.value.set(centerX, centerZ, 1/size, strength)`; texture `.r` = sun transmittance.
+
 
 Files (all owned by R):
 ```
@@ -25,11 +42,11 @@ All radiance in the scene (materials, sky, clouds, emissives) is **linear, in on
 | sun illuminance above the atmosphere (`SUN_E0`) | 4.0 (× white-balance tint 1.0/1.07/1.2) |
 | sun illuminance at sea level, noon (Sep 27, el 50°) | ≈ 3.4 → a white Lambert surface facing the sun has radiance ≈ 1.1 |
 | clear blue sky radiance (zenith … horizon) | ≈ 0.1 … 0.6 |
-| full-moon illuminance (boosted ~6000× for playability) | ≈ 0.048 × phase |
-| auto exposure (multiplier before tone mapping) | ≈ 1.0 noon, 1.3–1.8 golden hour/sunset, 5 at −6°, ≈ 13–15 at night |
+| full-moon illuminance (boosted ~10000× for playability) | ≈ 0.088 × phase law (bluish tint) |
+| exposure hint `env.exposure` (multiplier before tone mapping) | 1.0 (sun ≥ 20°), 1.9 (3°), 2.8 (0°), 5 (−3°), 9 (−6°), 12.5 (−9°), 14–14.5 (night) |
 
 `env.exposure` is the **exposure hint** (a function of sun elevation); the GPU auto exposure measures
-the frame (centre-weighted log average) and stays within **0.45×…2.2×** of the hint, adapting smoothly
+the frame (centre-weighted log average) and stays within **0.5×…2.3×** of the hint, adapting smoothly
 (eye adaptation). So night scenes are exposed ~13× brighter than noon.
 
 ### Emissive guidance (MeshBasicMaterial colour or `emissive × emissiveIntensity`)
@@ -129,7 +146,7 @@ engine.pipeline.removePass('clouds');
 | `colorTex` | current HDR colour (linear, HalfFloat) = `readTarget.texture` |
 | `readTarget` / `writeTarget` | ping-pong targets (same size); write your full result to `writeTarget` |
 | `depthTex` | full-res **log** depth (decode with `GLSL_LOGDEPTH` + `sharedUniforms.uLogDepthFC`); 1.0 = sky |
-| `halfDepthTex` | half-res **linear view depth in metres** (R32F, closest of 2×2; sky = 1e7) |
+| `halfDepthTex` | half-res **linear view depth in metres** (R32F, closest of 2×2; sky = 1e7 — or R16F with sky/far = 6.5e4 on devices without float targets: treat ≥ 6e4 as sky) |
 | `halfRes` | `{ width, height }` of the half-res buffers |
 | `camera`, `width`, `height`, `frame`, `dt`, `jitter` (uv offset of this frame's TAA jitter) | |
 | `fullscreen(material, target)` | draws a full-screen triangle (use `glslVersion: THREE.GLSL3`, VS gets `position.xy` in NDC) |
@@ -164,7 +181,7 @@ engine.pipeline.addPass({ name: 'clouds', stage: 'volumetrics', order: 0, render
 
 | setting | effect |
 |---|---|
-| `shadows` off / low / high / ultra | none / 4×1024 cascades 6 taps / 4×2048 8 taps / 4×2048 12 taps |
+| `shadows` off / low / high / ultra | none / 4×1024 cascades 6 taps / 4×2048 8 taps / 4×2048 12 taps (PCF radius widens for a low sun) |
 | `shadowDistance` | outer cascade radius (600 / 1200 / 2000 / 3500 m); cascades geometric from ~distance/40 |
 | `msaa` 4 | MSAA scene target; otherwise FXAA (or TAA when `taa`) |
 | `ao` off / low / high | none / GTAO 2 slices × 4 steps r 2.4 m / 3 × 5 r 3.2 m (half res) |
@@ -197,5 +214,40 @@ when the sun moves > 0.4° / weather or altitude changes (amortised over 2 frame
 * GTAO: Jimenez et al. 2016 (+ XeGTAO notes); bloom: Jimenez 2014 (CoD AW); FXAA: T. Lottes;
   CAS: AMD FidelityFX (MIT); ACES fit: S. Hill; AgX: three.js/Blender implementation (MIT).
 
+## 10. Implementation notes
+* Sky dome = full-screen triangle at the far plane (depth 1.0, `renderOrder 1e7`, layers 0+1 so planar
+  reflection cameras see it); stars = 5044 `THREE.Points` (V ≤ 6, B−V colours, extinction, twinkle);
+  Milky Way = 256×128 equatorial texture; airglow + Bay-Area light pollution + a dark-blue night floor.
+* Twilight: the sun's *sky* scattering is boosted by 2^(0.75·depression°) (≤ 9°) so the blue hour stays
+  readable; env lighting gets an extra ambient boost (≤ 3.5×) at night. Direct light is never boosted.
+* Key light: `sunLight` follows the sun until −4°, then the moon (fading in to −9°). Shadow rendering is
+  suspended while the key light is below the horizon.
+* Shadows: `CascadedSunShadow` (camera-centred spheres pushed 0.3 R forward, texel-snapped, 4×1 atlas,
+  scissored partial updates: c0–1 every frame, c2 every 2nd, c3 every 4th); receivers pick the finest
+  cascade containing them (box test) with a 10 % blend band and a fade at the outer edge; normal-offset +
+  slope-scaled bias in texel units; Vogel-disk PCF rotated by interleaved gradient noise.
+* ShaderChunk patches (applied in `sky.create`, before world modules): `shadowmap_pars_fragment`
+  (4 cascades + our `getSunShadow`), `lights_pars_begin` (key-light helpers), `lights_fragment_begin`
+  (per-fragment transmittance × cloud shadow for the sun light). Uniforms reach every material through an
+  accessor on `Material.prototype.onBeforeCompile` (user `onBeforeCompile` functions still run and keep
+  their program-cache keys).
+* Env: `env.skyEquirect` (512×256 high / 256×128) every 2nd frame; PMREM from a three-convention equirect
+  when the key light moved > 0.4°, visibility/cloud cover/altitude changed, or every 20 s (source frame N,
+  PMREM frame N+1); SH from a 32×16 probe via async readback.
+* TAA (medium preset): Halton(2,3) jitter, depth-based reprojection with closest-depth dilation, YCoCg
+  variance clipping, Catmull-Rom history, cut detection. Objects moving with the camera (player aircraft)
+  have no motion vectors: clipping limits ghosting, they are simply less anti-aliased.
+
+## 11. Validation (SwiftShader, 960×540, `shots/R/`)
+* Sandbox `sandbox/R-lighting.html?time=H&cam=city|west|east|high|up|low|shadow|south&vis=&cover=&cshadow=1&rdebug=`:
+  noon (`t02_noon_city`), 15:00 shadows close-up (`t03_1500_shadow`: crisp, no acne/peter-panning),
+  high-altitude AP (`t02_1400_high`: distant cones fade into blue haze, continuous horizon), golden hour
+  (`t02_1870_west`, `t05_1870_city`), civil twilight (`t03_1935_west`), moonrise (`t03_1960_east`),
+  moonlit night (`t05_2200_city`), Milky Way (`t03_2300_up`), 12 km visibility (`t03_fog12k_noon`),
+  low preset (`t05_low_1730`: shadows off, FXAA), medium preset (`t05_medium_1730`: TAA).
+* Main app `/?autostart=1&test=1&only=none&time=17.5` → `ok: true`, no console errors (`main_none_1730`).
+
 ## Status
-Work in progress — see final report.
+Done: everything listed at the top. Known limits: froxel AP is 48×27 in screen space (thin halos
+possible at MSAA edges against distant terrain); no volumetric light shafts; moon has a procedural
+albedo; the `taa` path has no per-object motion vectors.

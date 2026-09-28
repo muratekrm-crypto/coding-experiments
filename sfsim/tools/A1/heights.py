@@ -12,12 +12,12 @@ import hcodec
 D = f'{WORK}/dem'
 ST = f'{WORK}/stage/h'
 G4_X0 = -18432.0
-Q = {0: 64, 1: 64, 2: 64, 3: 64, 4: 64, 5: 16, 6: 16, 7: 8, 8: 4}
-TOL = {6: 1.0, 7: 0.5, 8: 0.3}
+Q = {0: 64, 1: 64, 2: 64, 3: 64, 4: 64, 5: 64, 6: 32, 7: 20, 8: 12}
+TOL = {6: 1.5, 7: 1.0, 8: 0.6}
 
 # L8 regions (local rects) — SF city + TI, SFO, Marin Headlands/Sausalito, Oakland/Alameda waterfront
 MUST_RECTS = [(-3500, 8800, 3800, 14600)]   # SFO airport: always full detail
-L8_RECTS = [(-12900, -13200, 3300, 2300), (-4300, 6100, 4300, 15500), (-15400, -17400, -7200, -11200), (3300, -10600, 10300, -4400)]
+L8_RECTS = [(-12900, -13200, 3300, 2300), (-4300, 6100, 4300, 15500)]
 
 def decimate(g):
     k = np.array([0.25, 0.5, 0.25], np.float32)
@@ -90,22 +90,29 @@ def main():
         up[1::2, ::2] = (q[:-1] + q[1:]) / 2
         up[:, 1::2] = (up[:, :-2:2] + up[:, 2::2]) / 2
         return np.percentile(np.abs(h - up), 99)
-    present = set()
-    for L in range(0, 9):
+    # bottom-up refinement decision for L6..L8: a tile is kept if it (or any descendant) adds detail
+    need = {}
+    for L in (8, 7, 6):
         nt = 1 << L; s = tile_size(L)
         for i in range(nt):
             for j in range(nt):
+                x0, z0, x1, z1 = tile_bounds(L, i, j)
+                if L == 6 and max(abs(x0 + s / 2), abs(z0 + s / 2)) > 33000: continue
+                if L == 8 and not rect_hit(x0, z0, x1, z1, L8_RECTS): continue
+                h = tile_h(L, i, j)
+                if h is None or h.max() < -1.0: continue
+                kids = any(need.get((L + 1, 2 * i + a, 2 * j + b)) for a in (0, 1) for b in (0, 1))
+                own = rect_hit(x0, z0, x1, z1, MUST_RECTS) or upsample_err(h, tile_h(L - 1, i // 2, j // 2), i % 2, j % 2) >= TOL[L]
+                if own or kids: need[(L, i, j)] = True
+    present = set()
+    for L in range(0, 9):
+        nt = 1 << L
+        for i in range(nt):
+            for j in range(nt):
                 if L > 0 and (L - 1, i // 2, j // 2) not in present: continue
+                if L >= 6 and not need.get((L, i, j)): continue
                 h = tile_h(L, i, j)
                 if h is None: continue
-                x0, z0, x1, z1 = tile_bounds(L, i, j)
-                if L >= 6:
-                    if L == 6 and max(abs(x0 + s / 2), abs(z0 + s / 2)) > 33000: continue
-                    if h.max() < -1.0: continue
-                    if L == 8 and not rect_hit(x0, z0, x1, z1, L8_RECTS): continue
-                    hp = tile_h(L - 1, i // 2, j // 2)
-                    must = rect_hit(x0, z0, x1, z1, MUST_RECTS)
-                    if not must and upsample_err(h, hp, i % 2, j % 2) < TOL[L]: continue
                 present.add((L, i, j))
                 sizes[L] = sizes.get(L, 0) + emit(L, i, j, h)
     cnt = {}

@@ -13,7 +13,7 @@ from common import *
 S2 = f'{WORK}/s2'
 ST = f'{WORK}/stage/i'
 TR = Transformer.from_crs(4326, 32610, always_xy=True)
-QUALITY = {0: 70, 1: 70, 2: 70, 3: 68, 4: 66, 5: 68, 6: 72, 7: 76, 8: 80, 9: 80}
+QUALITY = {0: 70, 1: 70, 2: 70, 3: 68, 4: 66, 5: 68, 6: 70, 7: 74, 8: 76, 9: 76}
 COLOR = dict(dark=[0.0052, 0.0085, 0.0125], gain=[3.6, 3.67, 3.89], shoulder=0.25, sat=1.25)
 
 def srgb(x):
@@ -57,7 +57,7 @@ class S2Pyramid:
             out = prev[:, :H // 2 * 2, :W // 2 * 2].astype(np.float32).reshape(C, H // 2, 2, W // 2, 2).mean((2, 4)).astype(np.float16)
         self.lv[k] = out
         return out
-    def sample(self, E, N, px_m):
+    def sample(self, E, N, px_m, order=1):
         """bilinear sample at UTM coords arrays (h,w) with prefilter level for pixel size px_m."""
         k = max(0, int(math.floor(math.log2(max(px_m / 10.0, 1.0)))))
         k = min(k, 6)
@@ -69,7 +69,7 @@ class S2Pyramid:
             r1 = int(np.ceil(rows.max())) + 3; c1 = int(np.ceil(cols.max())) + 3
             for b in range(4):
                 a = np.asarray(self.mm[b][r0:r1, c0:c1]).astype(np.float32) / 10000
-                out[..., b] = ndi.map_coordinates(a, [rows - r0, cols - c0], order=1, mode='nearest')
+                out[..., b] = ndi.map_coordinates(a, [rows - r0, cols - c0], order=order, mode='nearest')
         else:
             lv = self.level(k)
             for b in range(4):
@@ -77,6 +77,7 @@ class S2Pyramid:
         return out
 
 def tile_utm(L, i, j, size=512, border=2):
+    """UTM coords of the pixel centres of tile (L,i,j) with `border` extra pixels on each side."""
     x0, z0, x1, z1 = tile_bounds(L, i, j)
     S = x1 - x0; px = S / size
     n = size + 2 * border

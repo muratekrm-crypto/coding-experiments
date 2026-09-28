@@ -166,9 +166,9 @@ void main() {
     vec4 d = detailSample(layer, uv * lut.b * 4.0);
     if (rockW > 0.01) d = mix(d, detailSample(4.0, uv * 0.5), rockW);
     float k = fadeD * uDetailParams.z * (1.0 - msk.r);
-    alb *= mix(1.0, 0.55 + 0.9 * d.r, k);
+    alb *= mix(1.0, 0.72 + 0.56 * d.r, k);
     vec2 dn = (d.gb * 2.0 - 1.0) * k;
-    Nd = normalize(N + vec3(dn.x, 0.0, dn.y) * 0.9);
+    Nd = normalize(N + vec3(dn.x, 0.0, dn.y) * 0.6);
   }
 
   // ---- lighting ----
@@ -179,16 +179,23 @@ void main() {
   vec3 col = alb * E * RECIPROCAL_PI;
 
   // ---- night: distant city-light carpet from the built-up mask ----
-  if (tNight > 0.01 && msk.a > 0.02) {
+  float nightK = smoothstep(0.45, 0.95, tNight);
+  if (nightK > 0.0 && msk.a > 0.05) {
     float rf = smoothstep(uNightParams.x, uNightParams.x + uNightParams.y, camDist);
     if (rf > 0.0) {
-      // sparkle pattern in ~25 m cells, band-limited with distance
-      vec2 cell = floor(vWorld.xz / 25.0);
+      // one potential light per 20 m cell at a random spot (street-light-like dots, radius ~1.6 m);
+      // when a dot gets smaller than a pixel it is replaced by its area-average (energy-preserving, no aliasing)
+      vec2 cell = floor(vWorld.xz / 20.0);
       float h1 = hash12(cell), h2 = hash12(cell + 17.3);
-      float pix = camDist * 0.0015;                     // rough metres per pixel at 1080p
-      float sparkle = mix(step(0.55, h1) * (0.2 + 0.8 * h2), 0.12, smoothstep(10.0, 40.0, pix));
-      vec3 lc = mix(vec3(1.0, 0.62, 0.28), vec3(1.0, 0.9, 0.75), h2);   // sodium / LED
-      col += lc * (msk.a * msk.a) * sparkle * tNight * rf * uNightParams.z;
+      vec2 lp = (cell + 0.2 + 0.6 * hash22(cell + 5.1)) * 20.0;
+      float lit = step(0.45, h1) * (0.5 + 0.5 * h2);
+      float fw = max(length(fwidth(vWorld.xz)), 1e-3);
+      float r = 1.6;
+      float dotv = 1.0 - smoothstep(r - fw * 0.5, r + fw * 0.5, distance(vWorld.xz, lp));
+      float avg = 3.14159 * r * r / 400.0 * 0.55 * 0.75;
+      float I = mix(dotv * lit, avg, smoothstep(r * 0.5, r * 2.0, fw));
+      vec3 lc = mix(vec3(1.0, 0.55, 0.22), vec3(1.0, 0.85, 0.65), step(0.7, h2));   // sodium / warm LED
+      col += lc * msk.a * I * nightK * rf * uNightParams.z;
     }
   }
   gl_FragColor = vec4(col, 1.0);

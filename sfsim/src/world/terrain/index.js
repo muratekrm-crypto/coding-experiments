@@ -12,6 +12,7 @@ import { TERRAIN_VERT, terrainFrag, FALLBACK_LIGHTING, GROUND_TEXTURE_GLSL } fro
 import { createDetailTexture, createClassLUT } from './detail.js';
 import { maxArrayLayers } from './gpu.js';
 import { createFallbackGround } from './fallback.js';
+import { createFarLand } from './far.js';
 
 const STRIDE = 32;          // floats per instance (8 x vec4)
 const MAX_INST = 3072;
@@ -116,11 +117,15 @@ class TerrainSystem {
     gu.tgPageTable.value = this.imagery.ptTex; gu.tgImagery.value = this.imagery.arr.texture;
     gu.tgRoot.value.set(this.root.x0, this.root.z0, 1 / this.root.size, 1 << PT_LEVEL);
     gu.tgImg.value.set(this.imagery.border, this.imagery.inner, this.imagery.size);
+    // far ring: A1's far data when available (todo), else a coarse land ring from the root edge
+    this.far = null;
+    try { this.farLand = createFarLand(this.engine, tiles, this.root, this.groundTexture); this.group.add(this.farLand.mesh); } catch (err) { console.warn('[terrain] far land ring failed', err); }
   }
 
   _teardown() {
     if (this.fallback) { this.group.remove(this.fallback.mesh); this.fallback.dispose(); this.fallback = null; }
     if (this.mesh) { this.group.remove(this.mesh); this.mesh.geometry.dispose(); this.material.dispose(); this.mesh = null; }
+    if (this.farLand) { this.group.remove(this.farLand.mesh); this.farLand.dispose(); this.farLand = null; }
     this.heights?.dispose(); this.masks?.dispose(); this.imagery?.dispose(); this.detailTex?.dispose(); this.classLUT?.dispose();
     this.heights = this.masks = this.imagery = this.selector = null;
   }
@@ -178,10 +183,10 @@ class TerrainSystem {
   _applySettingsToMaterial(m) {
     const s = this.engine.settings, u = m.uniforms;
     const detail = s.get('terrainDetail') ?? 2;
-    u.uDetailParams.value.set(detail >= 3 ? 250 : 160, detail >= 3 ? 900 : 650, 0.85, detail >= 1 ? 1 : 0);
+    u.uDetailParams.value.set(detail >= 3 ? 150 : 100, detail >= 3 ? 550 : 400, 0.85, detail >= 1 ? 1 : 0);
     const far = s.get('cityFarRadius') ?? 20000;
     const start = this.engine.city ? far * 0.85 : 1200;
-    u.uNightParams.value.set(start, Math.max(500, far * 0.15), 1.0, 0);
+    u.uNightParams.value.set(start, Math.max(500, far * 0.15), 3.0, 0);
   }
 
   // ------------------------------------------------------------------------------------------------
@@ -205,8 +210,8 @@ class TerrainSystem {
     const c = this._lodFactor(cam);
     this.material.uniforms.uLodC.value = c;
     const img = this.imagery;
-    img.pending = 0; this.heights.uploads = 0; this.masks.uploads = 0;
-    for (const pe of this._pinImg) { img.want(pe, -1, this.frame); if (pe.state === RESIDENT) img.pin(pe); }
+    img.pending = 0; this.heights.uploads = 0; this.masks.uploads = 0; this.masks.pending = 0;
+    for (let k = 0; k < this._pinImg.length; k++) { const pe = this._pinImg[k]; img.want(pe, -1, this.frame); if (pe.state === RESIDENT) img.pin(pe); }
     this.selector.maxL = this.maxL;
     this.selector.run(cam, c);
     this._fill(t);
@@ -214,7 +219,7 @@ class TerrainSystem {
     this._prefetch(dt, cam, c);
     img.update(this.frame, t);
     img.flushPageTable();
-    this.pending = img.pending + (this._hPending || 0) + img.ready.length;
+    this.pending = img.pending + (this._hPending || 0) + img.ready.length + this.masks.pending;
     const st = this.stats;
     st.nodes = this.selector.count; st.instances = this.geometry.instanceCount; st.lodC = c;
     st.heightUploads = this.heights.totalUploads; st.imageryUploads = img.totalUploads; st.inFlight = img.inFlight;
@@ -285,7 +290,7 @@ class TerrainSystem {
         putTileAbs(arr, o + 16, cSlot, cL, cI, cJ, root);
         putTile(arr, o + 20, mSlot, mL, i, j, L, root);
         arr[o + 24] = fade; arr[o + 25] = skirt; arr[o + 26] = 0; arr[o + 27] = 0;
-        if (node.minH < wMaxH) { warr.set(arr.subarray(o, o + STRIDE), nw * STRIDE); nw++; }
+        if (node.minH < wMaxH) { const ow = nw * STRIDE; for (let k = 0; k < STRIDE; k++) warr[ow + k] = arr[o + k]; nw++; }
         n++;
       }
     }

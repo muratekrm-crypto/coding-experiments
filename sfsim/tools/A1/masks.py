@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 
 MD = f'{WORK}/mask'
+MASK_MAXL = 6
 ST = f'{WORK}/stage/m'
 OV = f'{WORK}/ov'
 RASTERS = {'m16': dict(x0=-65536.0, z0=-65536.0, res=16.0, n=8192), 'm4': dict(x0=-18432.0, z0=-18432.0, res=4.0, n=8704)}
@@ -184,7 +185,7 @@ def build_tiles():
     pyr[7] = (m4, -18432.0, 4.0)
     pyr[6] = ({k: down2(v, k == 'cls') for k, v in m4.items()}, -18432.0, 8.0)
     # per-level simplification (PNG size): smooth + quantise canopy/built, majority-filter classes
-    SIMP = {0: (2.0, 4, 5), 1: (2.0, 4, 5), 2: (2.0, 4, 5), 3: (2.0, 4, 5), 4: (1.5, 4, 5), 5: (1.5, 4, 5), 6: (1.0, 4, 3), 7: (1.0, 5, 3)}
+    SIMP = {0: (2.0, 3, 5), 1: (2.0, 3, 5), 2: (2.0, 3, 5), 3: (2.0, 3, 5), 4: (2.0, 3, 5), 5: (1.5, 3, 5), 6: (1.2, 4, 3), 7: (1.0, 5, 3)}
     for L in range(0, 8):
         R = pyr[L][0]; sig, lev, mk = SIMP[L]
         for k in ('canopy', 'built'):
@@ -195,7 +196,7 @@ def build_tiles():
         R['water'] = np.where(w < 6, 0, np.where(w > 249, 255, w)).astype(np.uint8)
     L7_RECTS = [(-12900, -13200, 3300, 2300), (-4300, 6100, 4300, 15500), (-15400, -17400, -7200, -11200), (3300, -10600, 10300, -4400)]
     uniform = []; present = {}; tot = 0; cnt = 0
-    for L in range(0, 8):
+    for L in range(0, MASK_MAXL + 1):
         R, gx0, res = pyr[L]; nt = 1 << L; S = tile_size(L)
         for i in range(nt):
             for j in range(nt):

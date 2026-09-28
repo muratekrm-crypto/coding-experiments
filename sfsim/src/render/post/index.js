@@ -82,7 +82,7 @@ class Pipeline {
   _makeMaterials() {
     const su = this.engine.sharedUniforms;
     this.uInvProj = { value: new THREE.Matrix4() };
-    this.mHalfDepth = this._mat(S.FS_HALF_DEPTH, { tDepth: { value: null }, uSrcSize: { value: new THREE.Vector2() }, uLogDepthFC: su.uLogDepthFC, uInvProj: this.uInvProj });
+    this.mHalfDepth = this._mat(S.FS_HALF_DEPTH, { tDepth: { value: null }, uSrcSize: { value: new THREE.Vector2() }, uFar: { value: 1e7 }, uLogDepthFC: su.uLogDepthFC, uInvProj: this.uInvProj });
     this.mGtao = this._mat(S.FS_GTAO, { tHalfDepth: { value: null }, uSize: { value: new THREE.Vector2() }, uAo: { value: new THREE.Vector4(3, 0.4, 300, 60) },
       uSlices: { value: 3 }, uSteps: { value: 5 }, uFrame: { value: 0 }, uLogDepthFC: su.uLogDepthFC, uInvProj: this.uInvProj });
     this.mAoBlur = this._mat(S.FS_AO_BLUR, { tAo: { value: null }, tHalfDepth: { value: null }, uSize: { value: new THREE.Vector2() } });
@@ -91,7 +91,7 @@ class Pipeline {
     this.mBloomDown4 = this._mat(S.FS_BLOOM_DOWN4, { tSrc: { value: null }, uSrcTexel: { value: new THREE.Vector2() } });
     this.mBloomUp = this._mat(S.FS_BLOOM_UP, { tSmall: { value: null }, tCur: { value: null }, uSmallTexel: { value: new THREE.Vector2() }, uRadius: { value: 1 } });
     this.mMeter = this._mat(S.FS_METER, { tSrc: { value: null }, uSrcSize: { value: new THREE.Vector2() } });
-    this.mAdapt = this._mat(S.FS_ADAPT, { tMeter: { value: null }, tPrev: { value: null }, uExp: { value: new THREE.Vector4(1, 0.016, 1, 0.16) }, uExpRange: { value: new THREE.Vector4(0.5, 1.8, 1.4, 2.4) } });
+    this.mAdapt = this._mat(S.FS_ADAPT, { tMeter: { value: null }, tPrev: { value: null }, uExp: { value: new THREE.Vector4(1, 0.016, 1, 0.16) }, uExpRange: { value: new THREE.Vector4(0.5, 2.3, 1.4, 2.4) } });
     this.mTonemap = this._mat(S.FS_TONEMAP, { tColor: { value: null }, tBloom: { value: null }, tExposure: { value: null }, uBloom: { value: 0.05 }, uBloomNorm: { value: 1 / 6 }, uManualExposure: { value: 0 },
       uOperator: { value: 0 }, uGrade: { value: new THREE.Vector4(1, 1, 0.15, 0) }, uResolution: { value: new THREE.Vector2() }, uOutputLdrLuma: { value: 0 }, uFrame: { value: 0 } });
     this.mFxaa = this._mat(S.FS_FXAA, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uSharpen: { value: 0 } });
@@ -135,7 +135,9 @@ class Pipeline {
     } else this.sceneRT.setSize(w, h);
     const mk = (name, W, H, o) => { if (!this[name]) this[name] = rt(W, H, o); else this[name].setSize(W, H); this[name].texture.name = 'pipeline.' + name; return this[name]; };
     mk('colorA', w, h); mk('colorB', w, h);
-    mk('halfDepthRT', hw, hh, { type: THREE.FloatType, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+    const floatOk = this.renderer.extensions.has('EXT_color_buffer_float');
+    this.farDepth = floatOk ? 1e7 : 6.5e4;   // half-res depth value for sky pixels
+    mk('halfDepthRT', hw, hh, { type: floatOk ? THREE.FloatType : THREE.HalfFloatType, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     mk('aoRT', hw, hh, { type: THREE.UnsignedByteType, format: THREE.RGBAFormat });
     mk('aoBlurRT', hw, hh, { type: THREE.UnsignedByteType, format: THREE.RGBAFormat });
     mk('ldrRT', w, h, { type: THREE.UnsignedByteType });
@@ -248,12 +250,14 @@ class Pipeline {
     c.depthTex = depthTex; c.halfDepthTex = this.halfDepthRT.texture;
 
     // ---- half-res depth (AO + hooks) ----
-    const hd = this.mHalfDepth.uniforms;
-    hd.tDepth.value = depthTex; hd.uSrcSize.value.set(W, H);
-    this.fullscreen(this.mHalfDepth, this.halfDepthRT);
+    const aoOn = this.aoMode !== 'off' && this.debug !== 'noao';
+    if (aoOn || this.passes.length) {
+      const hd = this.mHalfDepth.uniforms;
+      hd.tDepth.value = depthTex; hd.uSrcSize.value.set(W, H); hd.uFar.value = this.farDepth;
+      this.fullscreen(this.mHalfDepth, this.halfDepthRT);
+    }
 
     // ---- AO ----
-    const aoOn = this.aoMode !== 'off' && this.debug !== 'noao';
     if (aoOn) {
       const g = this.mGtao.uniforms, high = this.aoMode === 'high';
       g.tHalfDepth.value = this.halfDepthRT.texture; g.uSize.value.set(this.halfW, this.halfH);

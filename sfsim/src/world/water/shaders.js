@@ -2,6 +2,30 @@
 // (env.skyEquirect / planar reflection), GGX sun & moon glitter (HDR), depth/turbidity body colour,
 // whitecaps, Ocean-Beach-style surf bands, shoreline foam and a soft, depth-based shore transparency.
 
+import * as THREE from 'three';
+
+// Ocean / Bay dividing line (north -> south; west = open Pacific). Crosses water only in the Golden Gate.
+export const POLY_LONLAT = [[-123.8, 40.4], [-122.62, 38.02], [-122.535, 37.905], [-122.495, 37.845], [-122.4805, 37.8325],
+  [-122.4775, 37.806], [-122.47, 37.785], [-122.48, 37.70], [-122.40, 37.30], [-121.5, 35.8]];
+
+/** Square ring of quads around the root square (±65536 m, unit scale) out to ±524288 m; y from heightFn. */
+export function makeRing(seg = 16, heightFn = null) {
+  const pos = [], idx = [];
+  const radii = [65536, 131072, 262144, 524288];
+  const ringPts = (R) => { const pts = []; for (let s = 0; s < seg; s++) pts.push([-R + (2 * R * s) / seg, -R]); for (let s = 0; s < seg; s++) pts.push([R, -R + (2 * R * s) / seg]);
+    for (let s = 0; s < seg; s++) pts.push([R - (2 * R * s) / seg, R]); for (let s = 0; s < seg; s++) pts.push([-R, R - (2 * R * s) / seg]); return pts; };
+  const rings = radii.map(ringPts), n = rings[0].length;
+  rings.forEach((r, k) => { for (const [x, z] of r) pos.push(x, heightFn ? heightFn(x, z, k) : 0, z); });
+  for (let k = 0; k < rings.length - 1; k++) for (let s = 0; s < n; s++) {
+    const a = k * n + s, b = k * n + ((s + 1) % n), c = (k + 1) * n + ((s + 1) % n), d = (k + 1) * n + s;
+    idx.push(a, c, b, a, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  return g;
+}
+
 export const WATER_COMMON = /* glsl */ `
 uniform vec4 uPoly[5];        // ocean/bay dividing polyline, 10 points (north -> south), world xz
 float oceanExposure(vec2 p) {
@@ -248,7 +272,7 @@ void main() {
   vec3 foamCol = vec3(0.8) * Eb * RECIPROCAL_PI;
 
   // ---- composite (blend over the seabed; shallow water is clear) ----
-  float aBody = 1.0 - exp(-depth * mix(0.28, 0.12, ex));
+  float aBody = 1.0 - exp(-depth * mix(0.11, 0.16, ex));
   float aOut = 1.0 - (1.0 - F) * (1.0 - aBody);
   vec3 col = (F * refl + (1.0 - F) * aBody * body) / max(aOut, 1e-3);
   col = mix(col, foamCol, foam);

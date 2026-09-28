@@ -16,8 +16,8 @@ const results = {};
 const P = {
   c172p: { toFlaps: 1 / 3, vr: 55, rotPitch: 8, climbKt: 74, climbFlaps: 0, cruiseAltFt: 5000, cruiseThrottle: 0.78, cruiseKt: 105,
     turnKt: 100, appKt: 65, appFlaps: 1, flareFt: 12, tdPitch: 5, stallAltFt: 5000, gearUpFt: null, maxClimbPitch: 12, climbSpeedGain: 0.6 },
-  a320: { toFlaps: 10 / 40, vr: 145, rotPitch: 12.5, climbKt: 250, climbFlaps: 0, cruiseAltFt: 10000, cruiseThrottle: 0.75, cruiseKt: 250,
-    turnKt: 250, appKt: 137, appFlaps: 1, flareFt: 30, tdPitch: 5, stallAltFt: 10000, gearUpFt: 50, maxClimbPitch: 18, climbSpeedGain: 0.25 },
+  a320: { toFlaps: 0.2, vr: 145, rotPitch: 12.5, climbKt: 250, climbFlaps: 0, cruiseAltFt: 10000, cruiseThrottle: 0.75, cruiseKt: 250,
+    turnKt: 250, appKt: 137, appFlaps: 1, flareFt: 40, tdPitch: 5, stallAltFt: 10000, gearUpFt: 50, maxClimbPitch: 18, climbSpeedGain: 0.25 },
   f16: { toFlaps: 0, vr: 150, rotPitch: 11, climbKt: 350, climbFlaps: 0, cruiseAltFt: 20000, cruiseThrottle: 0.7, cruiseKt: 420,
     turnKt: 350, appKt: 155, appFlaps: 0, flareFt: 25, tdPitch: 10, stallAltFt: 15000, gearUpFt: 50, maxClimbPitch: 25, climbSpeedGain: 0.2 },
 };
@@ -44,7 +44,10 @@ async function takeoff(id) {
     if (!rotating && kias >= p.vr) { rotating = true; r.vrTime = t; r.vrDist = runwayCoords(world, fm.pose.position).along - x0; }
     if (!airborne) {
       steerCentreline(fm, world, pilot);
-      if (rotating) pilot.pitchTo(Math.min(p.rotPitch, s.pitch + 3 * 1.5), 1 / 120, { kp: 0.08, kd: 0.08 }); else fm.cmd.pitch = 0;
+      if (rotating) {
+        if (fm.cfg.fbw) fm.cmd.pitch = s.pitch < p.rotPitch - 1 ? clamp(0.3 + (3 - pilot.q()) * 0.15, 0, 0.9) : clamp((p.rotPitch - s.pitch) * 0.1, -0.3, 0.3);
+        else pilot.pitchTo(Math.min(p.rotPitch, s.pitch + 3 * 1.5), 1 / 120, { kp: 0.08, kd: 0.08 });
+      } else fm.cmd.pitch = 0;
       if (rotating && !s.onGround && agl > 1) {
         airborne = true; r.liftoffTime = t; r.liftoffKt = kias; r.liftoffDist = runwayCoords(world, fm.pose.position).along - x0; r.liftoffPitch = s.pitch;
       }
@@ -58,7 +61,7 @@ async function takeoff(id) {
       if (agl > 400 && fm.cmd.flaps !== p.climbFlaps) fm.cmd.flaps = p.climbFlaps;
       if (!climb && agl > 1000) climb = { t, alt: s.altitudeMSL };
       if (climb && agl > 2000 && !r.climbFpm) { r.climbFpm = (s.altitudeMSL - climb.alt) / (t - climb.t) / FPMs; r.climbKt = kias; r.climbPitch = s.pitch; break; }
-      if (id === 'a320' && agl > 1500 && fm.cmd.throttle[0] > 0.9) for (let i = 0; i < fm.cfg.engines; i++) fm.cmd.throttle[i] = 0.9;   // CLB detent-ish
+      if (id === 'a320' && agl > 1000 && fm.cmd.throttle[0] > 0.7) for (let i = 0; i < fm.cfg.engines; i++) fm.cmd.throttle[i] = 0.625;   // CL detent
     }
     fm.step(); t += 1 / 120;
   }
@@ -75,13 +78,14 @@ async function cruise(id) {
   const trim = { throttle: fm.cmd.throttle[0], ok: fm.trimmed };
   const out = { trimThrottle: trim.throttle, trimmed: trim.ok };
   // full-throttle level acceleration (hold altitude)
-  for (let i = 0; i < fm.cfg.engines; i++) fm.cmd.throttle[i] = id === 'f16' ? fm.cfg.abDetent : 1;
+  const fullPower = id !== 'a320';          // A320 normal law has high-speed protection: measure N1 in level flight instead
+  if (fullPower) for (let i = 0; i < fm.cfg.engines; i++) fm.cmd.throttle[i] = id === 'f16' ? fm.cfg.abDetent : 1;
   const alt0 = s.altitudeMSL;
   let t = 0;
-  for (let k = 0; k < 120 * 300 && !fm.crash; k++) {
-    const vs = s.verticalSpeed, altErr = alt0 - s.altitudeMSL;
-    pilot.pitchTo(s.pitch + clamp(altErr * 0.02 - vs * 0.3, -2, 2), 1 / 120, { kp: 0.05, kd: 0.06, ki: 0.03 });
+  for (let k = 0; k < 120 * (fullPower ? 300 : 60) && !fm.crash; k++) {
+    pilot.altTo(alt0, 1 / 120);
     pilot.bankTo(0, 1 / 120); pilot.coordinate();
+    if (!fullPower) { const th = clamp(fm.cmd.throttle[0] + (p.cruiseKt - s.ias / KT) * 0.0005, 0, 1); for (let i = 0; i < fm.cfg.engines; i++) fm.cmd.throttle[i] = th; }
     fm.step(); t += 1 / 120;
   }
   out.maxLevelKtas = s.tas / KT; out.maxLevelKias = s.ias / KT; out.mach = s.mach; out.altFt = s.altitudeMSL / FT;
@@ -99,8 +103,7 @@ async function turn(id) {
   let t = 0, gMax = 0, hdgPrev = s.heading, turned = 0, gSum = 0, gN = 0, altMin = alt0, altMax = alt0;
   for (let k = 0; k < 120 * 70 && !fm.crash; k++) {
     pilot.bankTo(30, 1 / 120);
-    const altErr = alt0 - s.altitudeMSL;
-    pilot.pitchTo(s.pitch + clamp(altErr * 0.02 - s.verticalSpeed * 0.3, -2, 2), 1 / 120, { kp: 0.05, kd: 0.06, ki: 0.03 });
+    pilot.altTo(alt0, 1 / 120);
     // hold speed with throttle
     const th = clamp(fm.cmd.throttle[0] + (spd0 - s.ias) * 0.002, 0, 1); for (let i = 0; i < fm.cfg.engines; i++) fm.cmd.throttle[i] = th;
     pilot.coordinate();
@@ -135,12 +138,13 @@ async function landing(id) {
       const vsTgt = -Math.tan(gs) * s.gs + clamp(e * 0.15, -3, 3);
       if (!flare && agl < p.flareFt) { flare = true; out.flareKt = kias; }
       if (!flare) {
-        pilot.pitchTo(s.pitch + clamp((vsTgt - s.verticalSpeed) * 0.6, -2, 2), 1 / 120, { kp: 0.06, kd: 0.06, ki: 0.03 });
+        pilot.vsTo(vsTgt, 1 / 120);
         thr = clamp(thr + (p.appKt - kias) * 0.004 * (1 / 120) * 30, 0.02, 1);
       } else {
         thr = Math.max(0, thr - 0.5 / 120);
         const tgtVs = -Math.max(0.5, agl * 0.08) * 0.3048 * 3;
-        pilot.pitchTo(clamp(s.pitch + (tgtVs - s.verticalSpeed) * 1.5, -2, p.tdPitch + 3), 1 / 120, { kp: 0.08, kd: 0.05, ki: 0.02 });
+        if (fm.cfg.fbw) fm.cmd.pitch = clamp((tgtVs - s.verticalSpeed) * 0.09 + (p.tdPitch - s.pitch) * 0.02 - pilot.q() * 0.02, -0.3, 0.8);
+        else pilot.pitchTo(clamp(s.pitch + (tgtVs - s.verticalSpeed) * 1.5, -2, p.tdPitch + 3), 1 / 120, { kp: 0.08, kd: 0.05, ki: 0.02 });
       }
       for (let i = 0; i < fm.cfg.engines; i++) fm.cmd.throttle[i] = thr;
       // lateral: track the centreline
@@ -154,6 +158,7 @@ async function landing(id) {
       if (t - td.t > 1) { fm.cmd.brakeL = fm.cmd.brakeR = 0.8; fm.cmd.speedbrake = 1; fm.cmd.spoilers = 1; }
       if (s.gs < 0.5) { stopped = true; out.rollDist = rc.along - td.along; out.rollTime = t - td.t; break; }
     }
+    if (process.env.DBG && k % 600 === 0) console.log('app t', t.toFixed(0), 'along', rc.along.toFixed(0), 'alt', s.altitudeMSL.toFixed(1), 'agl', (s.altitudeAGL / FT).toFixed(0), 'vs', s.verticalSpeed.toFixed(2), 'ias', (s.ias / KT).toFixed(1), 'pitch', s.pitch.toFixed(1), 'cmd', fm.cmd.pitch.toFixed(2), 'thr', fm.cmd.throttle[0].toFixed(2), 'flare', flare);
     fm.step(); t += 1 / 120;
     for (const e of fm.events) if (e.type === 'touchdown' && !td) { td = { t, along: runwayCoords(world, fm.pose.position).along }; out.tdSinkFpm = e.sink / FPMs; out.tdKt = e.ias / KT; out.tdPitch = e.pitch; out.tdAlong = td.along; }
     fm.events.length = 0;
@@ -175,8 +180,7 @@ async function stall(id) {
     let t = 0, warnKt = null, stallKt = null, minKt = 999, maxAlpha = 0, stallAlpha = null;
     for (let k = 0; k < 120 * 120 && !fm.crash; k++) {
       // hold altitude -> speed bleeds ~1 kt/s
-      const e = alt0 - s.altitudeMSL;
-      pilot.pitchTo(s.pitch + clamp(e * 0.03 - s.verticalSpeed * 0.3, -1.5, 1.5), 1 / 120, { kp: 0.05, kd: 0.05, ki: 0.03 });
+      pilot.altTo(alt0, 1 / 120, 4);
       pilot.bankTo(0, 1 / 120); pilot.coordinate();
       fm.step(); t += 1 / 120;
       const kias = s.ias / KT;
