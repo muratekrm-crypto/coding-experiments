@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E: landmarks viewer</title>
+<base href="../">
+<link rel="icon" href="data:,">
+<script type="importmap">
+{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #ui-root { position: absolute; inset: 0; pointer-events: none; }
+  #hud { position: absolute; left: 8px; top: 6px; color: #fff; font: 12px monospace; text-shadow: 0 0 3px #000; pointer-events: none; white-space: pre; }
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0"></canvas><div id="ui-root"></div><div id="hud"></div>
+<script type="module">
+// Sandbox for agent E: renders the landmarks with a stand-in sun/sky/water/terrain (R/T/A1 not required).
+// URL: ?view=<preset> | pos=x,y,z&look=x,y,z  time=18.4  night=1  fov=50  lod=0|1|2  hud=0  exposure=1
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Engine, ORDER } from './src/core/engine.js';
+import { env } from './src/core/env.js';
+import { initFileMap, fetchImageBitmap, readPixels } from './src/core/net.js';
+
+const q = new URLSearchParams(location.search);
+const num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
+const vec = (k) => (q.get(k) ? q.get(k).split(',').map(Number) : null);
+const sim = { THREE, ready: false, phase: 'loading', loadErrors: [] };
+window.__sim = sim;
+
+const VIEWS = {
+  'gg-sw':      { pos: [-9150, 150, -9450], look: [-8690, 120, -10520], time: 18.45 },   // 500 ft south-west, golden hour
+  'gg-tower':   { pos: [-8585, 118, -9955], look: [-8630, 150, -9880], time: 16.5 },
+  'gg-deck':    { pos: [-8636, 77.5, -9800], look: [-8660, 120, -10150], time: 15.5 },
+  'gg-under':   { pos: [-8660, 30, -10300], look: [-8700, 70, -10560], time: 14.0 },
+  'gg-far':     { pos: [-4500, 450, -6800], look: [-8690, 120, -10520], time: 17.8 },
+  'gg-fortpoint': { pos: [-8470, 45, -9440], look: [-8590, 50, -9560], time: 15 },
+  'gg-north':   { pos: [-8950, 140, -12050], look: [-8740, 120, -11160], time: 16 },
+  'gg-night':   { pos: [-9150, 150, -9450], look: [-8690, 120, -10520], time: 21.5, night: 1 },
+  'bay-emb':    { pos: [-900, 25, -7250], look: [0, 90, -8000], time: 17.5 },
+  'bay-air':    { pos: [-2200, 700, -6000], look: [600, 60, -8600], time: 16.5 },
+  'bay-sas':    { pos: [2400, 120, -9700], look: [1890, 100, -10020], time: 16.5 },
+  'skyline':    { pos: [1200, 300, -6200], look: [-1600, 150, -7400], time: 17 },
+  'alcatraz':   { pos: [-3300, 180, -10500], look: [-3800, 20, -11300], time: 16 },
+};
+const view = VIEWS[q.get('view')] || {};
+const pos = vec('pos') || view.pos || [-9150, 150, -9450];
+const look = vec('look') || view.look || [-8690, 120, -10520];
+const hours = num('time', view.time ?? 17.0);
+const night = q.has('night') ? num('night', 0) : (view.night ?? 0);
+
+const engine = new Engine({ canvas: document.getElementById('gl'), uiRoot: document.getElementById('ui-root'), params: { test: q.get('test') === '1' } });
+sim.engine = engine;
+const { renderer, scene, camera } = engine;
+const EXPOSURE = num('exposure', night ? 6.0 : 1.0);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+camera.fov = num('fov', 50); camera.near = 0.5; camera.far = 120000; camera.updateProjectionMatrix();
+
+// ---------------------------------------------------------------- sun + sky stand-in
+function sunDir(h) {
+  const lat = 37.75 * Math.PI / 180, dec = -1.9 * Math.PI / 180, H = (h - 1.0 - 12) * 15 * Math.PI / 180;
+  const el = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat) - Math.tan(dec) * Math.cos(lat)) + Math.PI;
+  return new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
+}
+const sd = sunDir(hours);
+const elev = Math.asin(sd.y) * 180 / Math.PI;
+const warm = THREE.MathUtils.clamp(1 - (elev - 3) / 25, 0, 1);
+const sunCol = new THREE.Color(1, 0.96, 0.9).lerp(new THREE.Color(1, 0.62, 0.32), warm);
+const sunI = night ? 0 : 3.0 * THREE.MathUtils.clamp((elev + 1) / 6, 0, 1);
+const sun = new THREE.DirectionalLight(sunCol, sunI);
+sun.castShadow = sunI > 0; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
+const lookV = new THREE.Vector3(...look), posV = new THREE.Vector3(...pos);
+const sc = sun.shadow.camera; const span = Math.min(2500, Math.max(300, posV.distanceTo(lookV) * 1.4));
+sc.left = -span; sc.right = span; sc.top = span; sc.bottom = -span; sc.near = 10; sc.far = 12000;
+sun.target.position.copy(lookV); sun.position.copy(lookV).addScaledVector(sd, 5000);
+scene.add(sun, sun.target);
+const skyTop = night ? new THREE.Color(0.004, 0.006, 0.014) : new THREE.Color(0.16, 0.33, 0.7);
+const skyHor = night ? new THREE.Color(0.02, 0.025, 0.04) : new THREE.Color(0.62, 0.72, 0.85).lerp(new THREE.Color(0.95, 0.68, 0.45), warm * 0.8);
+const hemi = new THREE.HemisphereLight(skyTop.clone().lerp(skyHor, 0.5), new THREE.Color(0.18, 0.17, 0.15), night ? 0.02 : 0.25);
+scene.add(hemi);
+scene.background = skyHor.clone();
+{ // gradient sky dome
+  const g = new THREE.SphereGeometry(100000, 32, 16);
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { top: { value: skyTop }, hor: { value: skyHor }, sd: { value: sd }, sc: { value: sunCol } },
+    vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }',
+    fragmentShader: 'uniform vec3 top, hor, sd, sc; varying vec3 vD; void main(){ float h = max(vD.y, 0.0); vec3 c = mix(hor, top, pow(h, 0.45)); c += sc * pow(max(dot(normalize(vD), sd), 0.0), 600.0) * 20.0 + sc * pow(max(dot(normalize(vD), sd), 0.0), 8.0) * 0.25; gl_FragColor = vec4(c, 1.0);\n}' });
+  const dome = new THREE.Mesh(g, m); dome.frustumCulled = false; dome.renderOrder = -10;
+  scene.add(dome);
+  engine.addSystem({ name: 'dome', order: ORDER.CAMERA + 5, update() { dome.position.copy(camera.position); } });
+  const envScene = new THREE.Scene(); const d2 = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), m); envScene.add(d2);
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(envScene, 0.02).texture;
+  scene.environmentIntensity = night ? 0.3 : 0.9;
+}
+env.nightFactor = night ? 1 : THREE.MathUtils.clamp((2 - elev) / 10, 0, 1);
+env.sunDir.copy(sd);
+
+// ---------------------------------------------------------------- mini HDR pipeline: MSAA HalfFloat target -> bloom -> ACES -> sRGB
+{
+  const size = new THREE.Vector2(); renderer.getDrawingBufferSize(size);
+  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 });
+  const bw = Math.max(1, size.x >> 2), bh = Math.max(1, size.y >> 2);
+  const bA = new THREE.WebGLRenderTarget(bw, bh, { type: THREE.HalfFloatType }), bB = bA.clone();
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); const qs = new THREE.Scene(); qs.add(quad); const qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  const bright = new THREE.ShaderMaterial({ uniforms: { t: { value: null } }, vertexShader: VS, fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(max(c.r,c.g),c.b); gl_FragColor = vec4(c * smoothstep(1.5, 6.0, l), 1.0); }' });
+  const blur = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, dir: { value: new THREE.Vector2() } }, vertexShader: VS, fragmentShader: 'uniform sampler2D t; uniform vec2 dir; varying vec2 vUv; void main(){ vec3 c = vec3(0.0); float w[5]; w[0]=0.227; w[1]=0.194; w[2]=0.122; w[3]=0.054; w[4]=0.016; c += texture2D(t, vUv).rgb * w[0]; for (int i = 1; i < 5; i++) { c += texture2D(t, vUv + dir * float(i)).rgb * w[i]; c += texture2D(t, vUv - dir * float(i)).rgb * w[i]; } gl_FragColor = vec4(c, 1.0); }' });
+  const fin = new THREE.ShaderMaterial({ uniforms: { t: { value: rt.texture }, b: { value: bA.texture }, exposure: { value: EXPOSURE } }, vertexShader: VS,
+    fragmentShader: 'uniform sampler2D t, b; uniform float exposure; varying vec2 vUv; vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); } void main(){ vec3 c = texture2D(t, vUv).rgb + texture2D(b, vUv).rgb * 0.35; c = aces(c * exposure * 0.8); gl_FragColor = vec4(pow(c, vec3(1.0/2.2)), 1.0); }' });
+  fin.toneMapped = false;
+  engine.pipeline = { name: 'E-pipe', render() {
+    renderer.setRenderTarget(rt); renderer.render(scene, camera);
+    quad.material = bright; bright.uniforms.t.value = rt.texture; renderer.setRenderTarget(bA); renderer.render(qs, qc);
+    for (let i = 0; i < 2; i++) {
+      quad.material = blur; blur.uniforms.t.value = bA.texture; blur.uniforms.dir.value.set(1.5 / bw, 0); renderer.setRenderTarget(bB); renderer.render(qs, qc);
+      blur.uniforms.t.value = bB.texture; blur.uniforms.dir.value.set(0, 1.5 / bh); renderer.setRenderTarget(bA); renderer.render(qs, qc);
+    }
+    quad.material = fin; renderer.setRenderTarget(null); renderer.render(qs, qc);
+  } };
+}
+
+// ---------------------------------------------------------------- water + DEM terrain stand-in
+const water = new THREE.Mesh(new THREE.PlaneGeometry(200000, 200000), new THREE.MeshStandardMaterial({ color: night ? 0x061018 : 0x1f4152, roughness: 0.18, metalness: 0.0 }));
+water.rotation.x = -Math.PI / 2; water.receiveShadow = true; scene.add(water);
+async function loadDem() {
+  const X0 = -14000, Z0 = -15000, STEP = 25;
+  const img = await fetchImageBitmap('sandbox/E-dem.png');
+  const px = readPixels(img); const W = img.width, H = img.height;
+  const hAt = (i, j) => { const k = (j * W + i) * 4; return ((px[k] << 8) | px[k + 1]) / 50 - 100; };
+  const getHeight = (x, z) => {
+    const fx = (x - X0) / STEP, fz = (z - Z0) / STEP;
+    if (fx < 0 || fz < 0 || fx >= W - 1 || fz >= H - 1) return -5;
+    const i = Math.floor(fx), j = Math.floor(fz), a = fx - i, b = fz - j;
+    return (hAt(i, j) * (1 - a) + hAt(i + 1, j) * a) * (1 - b) + (hAt(i, j + 1) * (1 - a) + hAt(i + 1, j + 1) * a) * b;
+  };
+  engine.world.setTerrain({ getHeight, getNormal: (x, z, o) => o.set(0, 1, 0), isWater: (x, z) => getHeight(x, z) < 0.3 });
+  const S = 2, nx = Math.floor((W - 1) / S), nz = Math.floor((H - 1) / S);
+  const geo = new THREE.PlaneGeometry(nx * S * STEP, nz * S * STEP, nx, nz); geo.rotateX(-Math.PI / 2);
+  geo.translate(X0 + nx * S * STEP / 2, 0, Z0 + nz * S * STEP / 2);
+  const p = geo.attributes.position, cols = new Float32Array(p.count * 3);
+  for (let k = 0; k < p.count; k++) {
+    const h = getHeight(p.getX(k), p.getZ(k)); p.setY(k, h < 0.2 ? h - 3 : h);
+    const c = h < 2 ? [0.55, 0.5, 0.42] : h < 60 ? [0.28, 0.3, 0.2] : [0.34, 0.33, 0.24];
+    cols.set(c.map((v) => v * (0.85 + 0.3 * Math.sin(p.getX(k) * 0.013) * Math.cos(p.getZ(k) * 0.011))), k * 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); geo.computeVertexNormals();
+  const terr = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
+  terr.receiveShadow = true; terr.castShadow = false; scene.add(terr);
+}
+
+// ---------------------------------------------------------------- boot
+async function boot() {
+  await initFileMap();
+  if (q.get('terrain') !== '0') { try { await loadDem(); } catch (e) { console.warn('[E-viewer] dem failed', e); } }
+  let lm = null;
+  try { lm = await import('./src/world/landmarks/index.js'); } catch (e) { sim.loadErrors.push({ module: 'landmarks', message: String(e?.message || e) }); console.error(e); }
+  if (lm) {
+    try { const sys = await lm.create(engine, {}); if (sys) { engine.addSystem(sys); engine.landmarks = sys; } }
+    catch (e) { sim.loadErrors.push({ module: 'landmarks', message: String(e?.message || e), stack: e?.stack }); console.error(e); }
+  }
+  camera.position.copy(posV); camera.lookAt(lookV);
+  const controls = new OrbitControls(camera, renderer.domElement); controls.target.copy(lookV); controls.update();
+  sim.setView = (p, l, fov) => { camera.position.set(...p); controls.target.set(...l); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } controls.update();
+    const L = new THREE.Vector3(...l), span = Math.min(2500, Math.max(250, camera.position.distanceTo(L) * 1.4));
+    Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span }); sun.shadow.camera.updateProjectionMatrix();
+    sun.target.position.copy(L); sun.position.copy(L).addScaledVector(sd, 5000); sun.target.updateMatrixWorld(); };
+  sim.views = VIEWS;
+  engine.addSystem({ name: 'orbit', order: ORDER.CAMERA, update() { controls.update(); } });
+  if (q.has('lod') && engine.landmarks) {
+    const lv = Number(q.get('lod'));
+    engine.landmarks.ctx.lod.update = function () { this.forceLevel(lv); };
+  }
+  const hud = document.getElementById('hud');
+  if (q.get('hud') !== '0') engine.addSystem({ name: 'hud', order: ORDER.UI, afterRender() {
+    if (engine.time.frame % 10) return;
+    const i = renderer.info, c = camera.position;
+    hud.textContent = `calls ${i.render.calls}  tris ${(i.render.triangles / 1e3).toFixed(0)}k  fps ${engine.stats.fps.toFixed(0)}\ncam ${c.x.toFixed(0)},${c.y.toFixed(0)},${c.z.toFixed(0)}  t=${hours}  sunEl ${elev.toFixed(1)}`;
+  } });
+  engine.start();
+  for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
+  sim.ready = true; sim.phase = 'flying'; engine.ready = true;
+}
+boot().catch((e) => { console.error(e); sim.loadErrors.push({ module: 'boot', message: String(e?.message || e) }); sim.phase = 'error'; });
+</script>
+</body>
+</html>

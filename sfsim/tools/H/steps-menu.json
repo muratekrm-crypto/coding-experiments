@@ -1,0 +1,6 @@
+[
+  { "frames": 20, "out": "shots/H/menu.png" },
+  { "eval": "document.querySelectorAll('.hx-tab')[1].click();", "frames": 6, "out": "shots/H/menu-departure.png" },
+  { "eval": "document.querySelectorAll('.hx-tab')[2].click(); document.querySelector('.hx-chip[data-v=\"18.25\"]').click();", "frames": 8, "out": "shots/H/menu-conditions.png" },
+  { "eval": "document.querySelector('.hx-top-btn').click();", "frames": 8, "out": "shots/H/menu-settings.png" }
+]

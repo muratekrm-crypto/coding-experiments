@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>A2 city data viewer</title>
+<script type="importmap">
+{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #9fb8cf; font: 12px system-ui, sans-serif; }
+  #info { position: fixed; left: 8px; top: 8px; color: #fff; background: rgba(0,0,0,.55); padding: 6px 8px; border-radius: 4px; white-space: pre; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="info">loading…</div>
+<script type="module">
+// Quick three.js viewer for the A2 city tiles (not the production renderer — that is agent D).
+// URL: ?tile=i,j | ?place=downtown|mission|ggpark|sfo|sunset|oakland|presidio ; &r=1 (tile radius) &view=oblique|top
+//      &az=<deg camera azimuth from north> &el=<deg elevation> &dist=<m> &layers=b,t,r,a,l,rl
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { loadCityData } from './src/data/city.js';
+import { lonLatToLocal, PLACES } from './src/core/geo.js';
+
+const q = new URLSearchParams(location.search);
+const info = document.getElementById('info');
+const errors = [];
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fb8cf);
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 2, 60000);
+const sim = { ready: false, phase: 'loading', loadErrors: [], engine: { errors, renderer, systems: [], camera }, THREE };
+window.__sim = sim;
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x6b665e, 1.4));
+const sun = new THREE.DirectionalLight(0xfff2dd, 2.2); sun.position.set(-0.5, 1.0, 0.35).multiplyScalar(1000); scene.add(sun);
+
+const PLACE = { downtown: 'salesforce', mission: [-122.4190, 37.7600], ggpark: 'goldenGatePark', sfo: 'sfo', sunset: [-122.4930, 37.7530],
+  oakland: 'oaklandDowntown', presidio: 'presidio', richmond: [-122.4800, 37.7800], twinpeaks: 'twinPeaks', fidi: 'transamerica', treasure: 'treasureIsland' };
+let cx, cz;
+const layers = new Set((q.get('layers') || 'b,t,r,a,l,rl').split(','));
+try {
+  const city = await loadCityData(null, null);
+  if (!city) throw new Error('no city data');
+  AREA_NAMES = city.enums.areaClass || [];
+  if (q.get('tile')) { const [i, j] = q.get('tile').split(',').map(Number); cx = city.x0 + (i + 0.5) * city.tileSize; cz = city.z0 + (j + 0.5) * city.tileSize; }
+  else {
+    const p = PLACE[q.get('place') || 'downtown'];
+    const ll = typeof p === 'string' ? [PLACES[p].lon, PLACES[p].lat] : p;
+    ({ x: cx, z: cz } = lonLatToLocal(ll[0], ll[1]));
+  }
+  const R = Number(q.get('r') ?? 1) * city.tileSize + 1;
+  const near = city.tilesNear(cx, cz, R);
+  const tiles = (await Promise.all(near.map((t) => city.loadTile(t.i, t.j)))).filter(Boolean);
+  let nb = 0, nt = 0, nr = 0, nl = 0, gmin = Infinity, gsum = 0, gcnt = 0;
+  for (const t of tiles) {
+    const g = new THREE.Group(); g.position.set(t.x0, 0, t.z0); scene.add(g);
+    if (t.buildings && layers.has('b')) { g.add(buildingMesh(t.buildings)); nb += t.buildings.count;
+      for (let k = 0; k < t.buildings.count; k++) { const d = Math.hypot(t.x0 + t.buildings.xz[2 * t.buildings.vertStart[t.buildings.ringStart[k]]] - cx, t.z0 + t.buildings.xz[2 * t.buildings.vertStart[t.buildings.ringStart[k]] + 1] - cz); if (d < 1500) { gmin = Math.min(gmin, t.buildings.ground[k]); gsum += t.buildings.ground[k]; gcnt++; } } }
+    if (t.areas && layers.has('a')) g.add(areaMesh(t.areas));
+    if (t.roads && layers.has('r')) { g.add(lineMesh(t.roads, ROAD_COL, 0.4)); nr += t.roads.count; }
+    if (t.rails && layers.has('rl')) g.add(lineMesh(t.rails, () => 0x5a3d2b, 0.5));
+    if (t.trees && layers.has('t')) { g.add(treeMesh(t.trees)); nt += t.trees.count; }
+    if (t.lights && layers.has('l')) { g.add(lightMesh(t.lights)); nl += t.lights.count; }
+  }
+  if (!isFinite(gmin)) gmin = 0;
+  const gAvg = gcnt ? gsum / gcnt : 0;
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000), new THREE.MeshLambertMaterial({ color: 0x8a8f80 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.set(cx, gmin - 0.5, cz); scene.add(ground);
+  // camera
+  const az = THREE.MathUtils.degToRad(Number(q.get('az') ?? 200)), el = THREE.MathUtils.degToRad(Number(q.get('el') ?? (q.get('view') === 'top' ? 89 : 32)));
+  const dist = Number(q.get('dist') ?? 1500);
+  const target = new THREE.Vector3(cx, gAvg, cz);
+  camera.position.set(cx + Math.sin(az) * Math.cos(el) * dist, gAvg + Math.sin(el) * dist, cz - Math.cos(az) * Math.cos(el) * dist);
+  camera.lookAt(target);
+  const controls = new OrbitControls(camera, renderer.domElement); controls.target.copy(target); controls.update();
+  info.textContent = `A2 city viewer  tiles ${tiles.length}  buildings ${nb}  trees ${nt}  roads ${nr}  lights ${nl}\ncentre x=${cx.toFixed(0)} z=${cz.toFixed(0)}  ground≈${gAvg.toFixed(1)} m`;
+  const loop = () => { renderer.render(scene, camera); requestAnimationFrame(loop); };
+  loop();
+  sim.ready = true; sim.phase = 'ready';
+} catch (err) { console.error(err); sim.loadErrors.push({ module: 'A2-city', message: String(err?.message || err) }); info.textContent = 'error: ' + err; sim.phase = 'error'; }
+
+function ROAD_COL(c) { return [0xff5a36, 0xff8a3d, 0xffc03d, 0xfff07a, 0xffffff, 0xe8e8e8, 0xd8d8d8, 0xbbbbbb, 0xdddddd, 0xcfc6b0, 0x9aa28f, 0x6fa7c7, 0xa89a82, 0x8a7d6b, 0xb09a78, 0x999999, 0x999999][c] ?? 0xffffff; }
+const AREA_COL = { park: 0x5f8f4a, grass: 0x78a55a, garden: 0x6a9a50, forest: 0x2f5a2c, scrub: 0x6d7a4a, pitch: 0x4f9f4f, track: 0xb0553a, playground: 0xc8b070,
+  golf: 0x7fb35a, golf_green: 0x5fcf5a, golf_bunker: 0xe8dcae, cemetery: 0x6f8f5f, parking: 0x6a6a6e, pier: 0x8a7458, marina: 0x5a7a9a, beach: 0xe6d8a8,
+  plaza: 0xb8b0a0, stadium: 0x5a9a5a, school: 0xb8a890, industrial: 0x9a8f88, commercial: 0xa8a0a0, residential: 0x9c9890, military: 0x8a8a6a,
+  construction: 0xa89070, wetland: 0x5a7a5a, swimming_pool: 0x3aa0d8, dog_park: 0x7aa55a, farmland: 0xb0a060, bridge: 0x777777, railway: 0x7a6a5a,
+  water: 0x3a6a9a, breakwater: 0x888888, baseball: 0xb07a4a, tennis: 0x3a7ab0, basketball: 0xc07040, soccer: 0x4aa04a, airport: 0x8a8a8a, zoo: 0x7a9a5a };
+
+function buildingMesh(B) {
+  const pos = [], col = [], cW = new THREE.Color(), cR = new THREE.Color();
+  const push = (x, y, z, c) => { pos.push(x, y, z); col.push(c.r, c.g, c.b); };
+  const RS = ['flat', 'gabled', 'hipped', 'pyramidal', 'dome', 'skillion', 'gambrel', 'mansard', 'half_hipped', 'onion', 'round', 'cone'];
+  for (let b = 0; b < B.count; b++) {
+    if (B.flags[b] & 8) continue; // outline replaced by parts
+    cW.setRGB(B.wallColor[3 * b] / 255, B.wallColor[3 * b + 1] / 255, B.wallColor[3 * b + 2] / 255, THREE.SRGBColorSpace);
+    cR.setRGB(B.roofColor[3 * b] / 255, B.roofColor[3 * b + 1] / 255, B.roofColor[3 * b + 2] / 255, THREE.SRGBColorSpace);
+    const y0 = B.base[b], y1 = B.eave[b], y2 = B.top[b];
+    const rings = [];
+    for (let r = B.ringStart[b]; r < B.ringStart[b + 1]; r++) {
+      const ring = []; for (let v = B.vertStart[r]; v < B.vertStart[r + 1]; v++) ring.push(new THREE.Vector2(B.xz[2 * v], B.xz[2 * v + 1]));
+      rings.push(ring);
+    }
+    const shade = (f) => new THREE.Color(cW.r * f, cW.g * f, cW.b * f);
+    for (const ring of rings) for (let k = 0; k < ring.length; k++) {
+      const a = ring[k], c = ring[(k + 1) % ring.length];
+      const nx = c.y - a.y, nz = -(c.x - a.x), len = Math.hypot(nx, nz) || 1;
+      const f = 0.75 + 0.25 * ((nx / len) * -0.5 + (nz / len) * 0.35 + 0.3);
+      const s = shade(Math.max(0.55, Math.min(1.05, f)));
+      push(a.x, y0, a.y, s); push(c.x, y0, c.y, s); push(c.x, y1, c.y, s);
+      push(a.x, y0, a.y, s); push(c.x, y1, c.y, s); push(a.x, y1, a.y, s);
+    }
+    const shape = RS[B.roofShape[b]];
+    if (shape === 'flat' || y2 - y1 < 0.3) {
+      const tris = THREE.ShapeUtils.triangulateShape(rings[0], rings.slice(1));
+      const all = rings.flat();
+      for (const t of tris) for (const idx of [t[0], t[2], t[1]]) push(all[idx].x, y1, all[idx].y, cR);
+    } else {
+      // roof on the footprint's box in the ridge frame
+      const a = B.roofDir[b], ux = Math.cos(a), uz = Math.sin(a);
+      let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+      for (const p of rings[0]) { const u = p.x * ux + p.y * uz, v = -p.x * uz + p.y * ux; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+      const P = (u, v, y) => [u * ux - v * uz, y, u * uz + v * ux];
+      const tri = (p, q2, r, c) => { for (const w of [p, r, q2]) push(w[0], w[1], w[2], c); };
+      const vm = (v0 + v1) / 2, um = (u0 + u1) / 2, hw = (v1 - v0) / 2;
+      const c00 = P(u0, v0, y1), c10 = P(u1, v0, y1), c11 = P(u1, v1, y1), c01 = P(u0, v1, y1);
+      if (shape === 'skillion') { // slopes down along roofDir
+        const d0 = P(u0, v0, y2), d1 = P(u0, v1, y2);
+        tri(d0, c10, c11, cR); tri(d0, c11, d1, cR); tri(c00, c10, d0, cW); tri(c01, d1, c11, cW); tri(c00, d0, d1, cW); tri(c00, d1, c01, cW);
+      } else if (shape === 'pyramidal' || shape === 'dome' || shape === 'onion' || shape === 'cone' || (u1 - u0) < 1.2 * hw * 2 && shape === 'hipped' && false) {
+        const apex = P(um, vm, y2);
+        tri(c00, c10, apex, cR); tri(c10, c11, apex, cR); tri(c11, c01, apex, cR); tri(c01, c00, apex, cR);
+      } else {
+        const inset = (shape === 'hipped' || shape === 'mansard' || shape === 'half_hipped') ? Math.min(hw, (u1 - u0) / 2) * (shape === 'half_hipped' ? 0.5 : 1) : 0;
+        const r0 = P(u0 + inset, vm, y2), r1 = P(u1 - inset, vm, y2);
+        tri(c00, c10, r1, cR); tri(c00, r1, r0, cR); tri(c11, c01, r0, cR); tri(c11, r0, r1, cR);
+        tri(c01, c00, r0, inset ? cR : cW); tri(c10, c11, r1, inset ? cR : cW);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+}
+
+function lineMesh(L, colFn, lift) {
+  const pos = [], col = [], c = new THREE.Color();
+  for (let k = 0; k < L.count; k++) {
+    c.setHex(colFn(L.cls[k]));
+    const tun = L.flags[k] & 8;
+    if (tun) c.multiplyScalar(0.3);
+    for (let v = L.vertStart[k]; v < L.vertStart[k + 1] - 1; v++) {
+      pos.push(L.xz[2 * v], L.y[v] + lift, L.xz[2 * v + 1], L.xz[2 * v + 2], L.y[v + 1] + lift, L.xz[2 * v + 3]);
+      col.push(c.r, c.g, c.b, c.r, c.g, c.b);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true }));
+}
+
+function areaMesh(A) {
+  const pos = [], col = [], c = new THREE.Color();
+  for (let k = 0; k < A.count; k++) {
+    const rings = [];
+    for (let r = A.ringStart[k]; r < A.ringStart[k + 1]; r++) { const ring = []; for (let v = A.vertStart[r]; v < A.vertStart[r + 1]; v++) ring.push(new THREE.Vector2(A.xz[2 * v], A.xz[2 * v + 1])); rings.push(ring); }
+    if (rings[0].length < 3) continue;
+    c.setHex(AREA_COL[AREA_NAMES[A.cls[k]]] ?? 0x888888);
+    const tris = THREE.ShapeUtils.triangulateShape(rings[0], rings.slice(1)), all = rings.flat();
+    for (const t of tris) for (const idx of [t[0], t[2], t[1]]) { pos.push(all[idx].x, A.y[k] + 0.15, all[idx].y); col.push(c.r, c.g, c.b); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }));
+}
+var AREA_NAMES;
+
+function treeMesh(T) {
+  const g = new THREE.Group();
+  const cone = new THREE.ConeGeometry(1, 1, 7); cone.translate(0, 0.5, 0);
+  const ball = new THREE.IcosahedronGeometry(1, 1);
+  const palm = new THREE.IcosahedronGeometry(1, 0);
+  const types = [[ball, 0x4d7a3a], [cone, 0x2f5530], [cone, 0x3a5a36], [palm, 0x6f9a4a], [ball, 0x6f8a5f], [ball, 0x5f7a45]];
+  const m = new THREE.Matrix4(), s = new THREE.Vector3(), p = new THREE.Vector3(), qq = new THREE.Quaternion();
+  types.forEach(([geo, colr], ty) => {
+    const idx = []; for (let k = 0; k < T.count; k++) if (T.type[k] === ty) idx.push(k);
+    if (!idx.length) return;
+    const im = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: colr }), idx.length);
+    idx.forEach((k, n) => {
+      const h = T.height[k], r = Math.max(0.8, T.radius[k]);
+      if (geo === cone) { p.set(T.xz[2 * k], T.y[k] + h * 0.15, T.xz[2 * k + 1]); s.set(r, h * 0.85, r); }
+      else { const ch = Math.min(h * 0.55, r * 1.2); p.set(T.xz[2 * k], T.y[k] + h - ch, T.xz[2 * k + 1]); s.set(r, ch, r); }
+      m.compose(p, qq, s); im.setMatrixAt(n, m);
+    });
+    g.add(im);
+  });
+  return g;
+}
+
+function lightMesh(Lt) {
+  const pos = []; for (let k = 0; k < Lt.count; k++) pos.push(Lt.xz[2 * k], Lt.y[k], Lt.xz[2 * k + 1]);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffe08a, size: 3, sizeAttenuation: true }));
+}
+</script>
+</body>
+</html>

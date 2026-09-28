@@ -36,3 +36,13 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OVERTURE_RELEASE = os.environ.get('OVERTURE_RELEASE', '2026-09-23.1')
 # Area fetched from Overture (lon/lat): SF, SFO, Marin waterfront, Treasure Island, East Bay shore.
 FETCH_BBOX = (-122.56, 37.57, -122.17, 37.92)
+
+# ---- enums shared by the pipeline, the packer, src/data/city.js and docs/agents/A2.md ----
+BUILDING_CLASSES = ['unknown', 'house', 'apartments', 'commercial', 'retail', 'office', 'hotel', 'industrial', 'warehouse',
+                    'civic', 'education', 'religious', 'medical', 'transportation', 'hangar', 'parking', 'garage',
+                    'outbuilding', 'roof', 'entertainment', 'military', 'agricultural', 'service', 'houseboat']
+ROOF_SHAPES = ['flat', 'gabled', 'hipped', 'pyramidal', 'dome', 'skillion', 'gambrel', 'mansard', 'half_hipped', 'onion', 'round', 'cone']
+FACADE_STYLES = ['generic', 'victorian', 'stucco', 'glass_tower', 'masonry_office', 'modern_midrise', 'brick_warehouse',
+                 'industrial_shed', 'civic_classical', 'suburban_house', 'apartment_block', 'mixed_use', 'airport',
+                 'church', 'institutional', 'parking_garage', 'houseboat', 'military_historic']
+BF_LIDAR, BF_ESTIMATED, BF_PART, BF_OUTLINE, BF_ROOF_FIT, BF_ATTACHED, BF_ELEVATED, BF_MESH = 1, 2, 4, 8, 16, 32, 64, 128

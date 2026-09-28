@@ -15,7 +15,7 @@ const CSS = `
 .tc-btn.on{background:rgba(255,138,76,.55)}
 .tc-menu{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:12px;background:rgba(8,12,18,.55);border:1.5px solid rgba(220,235,255,.28);display:flex;align-items:center;justify-content:center;pointer-events:auto;font-size:16px}`;
 const LABELS = { en: { flapsUp: 'FLAPS −', flapsDown: 'FLAPS +', gear: 'GEAR', cam: 'VIEW', brake: 'BRAKE' }, tr: { flapsUp: 'FLAP −', flapsDown: 'FLAP +', gear: 'İNİŞ T.', cam: 'KAMERA', brake: 'FREN' } };
-const KEY = { gear: 'KeyG', flapsDown: 'KeyF', flapsUp: 'KeyV', cam: 'KeyC', menu: 'Escape' };
+const KEY = { gear: 'KeyG', flapsDown: 'BracketRight', flapsUp: 'BracketLeft', cam: 'KeyV', menu: 'Escape' };
 
 export class TouchControls {
   constructor(engine) {
@@ -70,7 +70,7 @@ export class TouchControls {
     if (this.root) this.root.hidden = !(this.input.flightEnabled && !e.time.paused && e.ready);
     const expo = (a) => Math.sign(a) * (0.35 * Math.abs(a) + 0.65 * a * a);
     v.roll = expo(this.stick.x); v.pitch = expo(this.stick.y); v.yaw = 0; v.throttle = this.thr;
-    const shown = this.thr ?? e.aircraft?.player?.state?.controls?.throttle ?? 0;
+    const shown = this.thr ?? e.aircraft?.player?.controls?.throttle ?? 0;
     if (this.fill) { this.fill.style.height = `${(shown * 100).toFixed(1)}%`; this.val.textContent = `${Math.round(shown * 100)}%`; }
   }
 }
