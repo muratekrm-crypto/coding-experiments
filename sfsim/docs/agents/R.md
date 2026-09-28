@@ -197,6 +197,9 @@ when the sun moves > 0.4° / weather or altitude changes (amortised over 2 frame
 * **M/E/F**: transparent glass (canopies, windows) should use `depthWrite: false`, otherwise the world
   seen through it gets the aerial perspective of the glass depth (none).
 * **All**: do not set `scene.fog`, `scene.background`, tone mapping or add directional/ambient lights.
+* **T**: a main-app run with `only=terrain,water` logged `GL_INVALID_OPERATION: glDrawElementsInstanced:
+  Mismatch between texture format and sampler type` (not seen in R's sandbox / `only=none`); likely the
+  raw-GL layer textures in `terrain/gpu.js` or a sampler/unit mismatch — please check.
 * **C**: write `sharedUniforms.uCloudShadowTex/Params` (strength in `.w`); cloud shadows then apply to
   every lit material automatically. Use the hook API above for the clouds.
 * **T**: water reflections: `env.skyEquirect` + analytic sun/moon glints. Terrain shader: please use
