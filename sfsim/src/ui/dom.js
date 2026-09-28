@@ -89,7 +89,7 @@ export function icon(name, cls = '') {
 /** Key cap rendering: 'Shift+KeyO' -> [Shift] + [O]. */
 const KEYNAMES = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', BracketLeft: '[', BracketRight: ']', Slash: '/', Period: '.',
   Equal: '=', Minus: '−', Backquote: '`', Escape: 'Esc', PageUp: 'PgUp', PageDown: 'PgDn', NumpadAdd: 'Num +', NumpadSubtract: 'Num −',
-  NumpadEnter: 'Num Enter', Space: 'Space', Tab: 'Tab', Home: 'Home', End: 'End', Wheel: 'Wheel', Drag: 'Drag' };
+  NumpadEnter: 'Num Enter', Digits: '1 – 6', Space: 'Space', Tab: 'Tab', Home: 'Home', End: 'End', Wheel: 'Wheel', Drag: 'Drag' };
 export function keyLabel(code) {
   if (KEYNAMES[code]) return KEYNAMES[code];
   if (/^Key[A-Z]$/.test(code)) return code.slice(3);

@@ -227,7 +227,8 @@
 .hx-key-text { color: var(--hx-text-2); }
 .hx-key-label { min-width: 0; }
 .hx-key-caps { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
-.hx-key-combo { display: inline-flex; align-items: center; gap: 3px; color: var(--hx-text-3); font-size: 11px; }
+.hx-key-combo { display: inline-flex; align-items: center; gap: 3px; color: var(--hx-text-3); font-size: 11px; white-space: nowrap; }
+.hx-qh-col .hx-key-caps { flex-wrap: nowrap; flex: none; }
 .hx-key-or { margin: 0 3px; color: var(--hx-text-3); }
 .hx-cr-sec { margin-top: 10px; }
 .hx-cr-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 10px 2px; border-bottom: 1px solid var(--hx-line); }
@@ -375,6 +376,8 @@
   .hx-toast { font-size: 12.5px; min-height: 34px; }
 }
 @media (max-width: 480px) {
+  .hx-hud-unit { display: none; }
+  .hx-hud-k { letter-spacing: .1em; }
   .hx-top-actions .hx-seg { display: none; }
   .hx-brand-sm .hx-brand-title { font-size: 14px; letter-spacing: .14em; white-space: nowrap; }
   .hx-brand-sm { gap: 9px; min-width: 0; }
@@ -387,7 +390,7 @@
 .hx-touch .hx-hud { top: calc(10px + var(--hx-safe-t)); bottom: auto; }
 .hx-touch .hx-toasts { top: calc(74px + var(--hx-safe-t)); }
 .hx-touch .hx-hud-bar { padding-left: 50px; }
-.hx-touch .hx-pfd { display: none; }
+.hx-touch .hx-pfd, .hx-touch .hx-pause-hint { display: none; }
 
 /* ---------------------------------------------------------------- core touch controls restyle (src/core/touch.js) */
 html body .tc-root.hx-skin { font-family: var(--hx-font); color: var(--hx-text); }

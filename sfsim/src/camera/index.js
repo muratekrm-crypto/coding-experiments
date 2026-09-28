@@ -212,7 +212,7 @@ class CameraRig {
     // portrait screens: keep a sensible horizontal field of view
     const aspect = this.cam.aspect || 1.7, minH = mode === 'cockpit' ? 72 : 58;
     const minV = 2 * Math.atan(Math.tan((minH * DEG) / 2) / aspect) / DEG;
-    if (aspect < 1.2 && mode !== 'tower') fov = Math.max(fov, Math.min(minV, 100));
+    if (aspect < 1.2 && mode !== 'tower') fov = Math.max(fov, Math.min(minV, mode === 'cockpit' ? 90 : 80));
     if (this.blend) {
       const b = this.blend; b.t += dt / b.dur;
       const s = b.t >= 1 ? 1 : b.t * b.t * (3 - 2 * b.t);

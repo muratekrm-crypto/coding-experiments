@@ -38,7 +38,7 @@ elevation/distance → lag in turns, acceleration fall-back, drag to orbit, whee
 `flyby` (placed ahead on the track, repositions after the pass, eye height on the runway, mild zoom), `tower` (SFO tower
 from `engine.data.airport.tower` or 37.61714 N 122.38328 W at ~200 ft AGL, auto-zoom), `free` (drone; drag look,
 Shift+Arrows move, wheel speed). Never below `world.getGround()+margin`. Without an aircraft: orbit/free around the spawn point.
-Portrait screens keep a minimum horizontal FOV.
+Portrait screens keep a minimum horizontal FOV (vertical FOV capped at 80°, cockpit 90°).
 
 **Audio** `engine.audio`: `unlock()` (automatic on first pointer/key gesture), `play(name, {gain, rate, where})`,
 `setMuted / toggleMute / muted`, `debug()`. Master = `volume`² × !`muted`; silent while paused. Sounds decode in the
@@ -66,7 +66,21 @@ layer weighting, near/far layers, Doppler from aircraft vs camera velocity (chas
 `node tools/shot.mjs --url "/?autostart=1&test=1&only=none&camera=chase"` → ok:true (HUD + chase with P's C172).
 `--url "/?autostart=1&test=1&only=none&camera=free&pos=-420,40,13200&look=-250,3,12950"` (free camera, no world).
 `--url "/?test=1" --wait-phase menu` (main menu). Sandbox: `/sandbox/H-ui.html?test=1[&autostart=1]`.
-Shots in `shots/H/` (menu, menu-departure, menu-conditions, menu-settings, loading, flight-*, pause*, phone-*-tr, main-*).
+Shots in `shots/H/`: `app-menu` (main menu over the live scene with P/M's C172), `app-quickhelp`, `app-crash`, `hud-chase`,
+`main-free|chase|cockpit`, `phone-menu-tr|phone-flight-tr|phone-pause-tr` (390×844, Turkish, touch skin), `loading`,
+sandbox `menu*`, `flight-*`, `pause*`. Audio verified headless: after `engine.audio.unlock()` the context runs, the C172
+profile loads (15 sounds) and the idle/engine layers track rpm; engine layers mute on crash; no engine errors.
+
+## Performance
+UI: HUD text diffed at 12 Hz, PFD canvas at 30 Hz (~0.2 ms), no per-frame DOM writes otherwise. Camera: allocation-free
+springs (< 0.05 ms). Audio: ~40 AudioParam updates per frame, skipped when the value changes < 0.2 %; decoding happens
+off the critical path (OfflineAudioContext after `ready`). Budget: audio 2.7 MB + UI images 0.36 MB (≤ 8 MB).
+
+## Known issues
+* The hero images are illustrations until real screenshots are dropped in. Card thumbnails are FlightGear renders.
+* Tower view uses only the SFO tower (MSFS switches to the nearest tower).
+* Audio mixes were transcribed from the FlightGear XML and calibrated by RMS, not by ear (headless machine).
+* The build currently fails in `src/aircraft/models/displays/index.js` (missing `./a320.js`, `./f16.js`) — agent M's files.
 
 ## Requests / notes for the lead
 * **build.mjs**: copy `src/ui/img/` into `dist/` (same relative path) so card thumbnails and hero images work in the build.

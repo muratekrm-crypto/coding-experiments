@@ -11,7 +11,7 @@ export const FLIGHT_KEYS = [
   ['k.speedbrake', ['Slash']], ['k.trim', ['Home', 'End']], ['k.engine', ['KeyE']], ['k.lights', ['KeyL']], ['k.ap', ['KeyA']], ['k.reset', ['Shift+KeyR']],
 ];
 export const CAMERA_KEYS = [
-  ['k.views', ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6']], ['k.cycle', ['KeyV', 'Shift+KeyV']],
+  ['k.views', ['Digits']], ['k.cycle', ['KeyV', 'Shift+KeyV']],
   ['k.look', ['Drag', 'Shift+ArrowLeft', 'Shift+ArrowRight']], ['k.zoom', ['Wheel']], ['k.drone', ['Shift+ArrowUp', 'Shift+ArrowDown']],
 ];
 export const SIM_KEYS = [
