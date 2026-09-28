@@ -24,7 +24,9 @@ class ShapeService {
       for (let i = 0; i < this.n; i++) {
         const w = new Worker(new URL("./shapeWorker.js", import.meta.url), { type: "module" });
         w.onmessage = (e) => { const cb = this.pending.get(e.data.id); if (cb) { this.pending.delete(e.data.id); cb(e.data); } };
-        w.onerror = () => { this.ok = false; };
+        // a worker that cannot load (e.g. blocked by the page's security policy) must not leave
+        // jobs waiting forever: finish every pending job on the main thread instead
+        w.onerror = () => { this.ok = false; const cbs = [...this.pending.values()]; this.pending.clear(); for (const cb of cbs) cb({}); };
         this.workers.push(w);
       }
     } catch (err) { this.ok = false; }
